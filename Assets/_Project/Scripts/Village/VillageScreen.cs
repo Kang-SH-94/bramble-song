@@ -38,9 +38,13 @@ namespace BrambleSong.Village
         private string hudLine;
         private int hudCoins = int.MinValue, hudDay = -1, hudMaterialsHash = -1;
 
+        /// <summary>건물 창이 열려 있는지. 일시정지 메뉴가 같은 Esc로 함께 열리지 않게 UI 쪽이 읽는다.</summary>
+        public static bool IsPanelOpen { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
+            IsPanelOpen = false; // 도메인 다시 불러오기를 끈 에디터 설정에서도 지난 Play 값이 남지 않게
             GameRoot.ScreenFactories[GameScreen.Village] = Create;
         }
 
@@ -164,6 +168,7 @@ namespace BrambleSong.Village
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
             walker.InputLocked = openPanel != null;
+            IsPanelOpen = openPanel != null;
             if (root.FocusPaused) return;
             UpdateToast();
 
@@ -183,6 +188,11 @@ namespace BrambleSong.Village
             }
 
             if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
+        }
+
+        private void OnDestroy()
+        {
+            IsPanelOpen = false;
         }
 
         private void ClosePanel()
