@@ -48,6 +48,10 @@ options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new k
 options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
 action.move	이동	Move	移動	移动
+action.move_up	위로	Move Up	上へ	向上
+action.move_down	아래로	Move Down	下へ	向下
+action.move_left	왼쪽으로	Move Left	左へ	向左
+action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
 action.play1	연주: 도	Play: Do	演奏: ド	演奏：Do
 action.play2	연주: 레	Play: Re	演奏: レ	演奏：Re
