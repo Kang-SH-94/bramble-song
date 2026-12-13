@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# 역할: Unity 6에서 폐기(Obsolete)됐거나 이 프로젝트에서 못 쓰는 API를 C# 파일에서 찾는다 (작업 규칙 11번 마지막 줄).
+# 왜: 자동 검사의 compile-check는 Unity 6 참조를 받을 수 없어 UnityEngine 2021.3으로 컴파일한다.
+#     그래서 2021에는 있고 Unity 6에서 폐기된 API는 거기서 잡히지 않는다. 그 빈틈을 이름 검사로 메운다.
+# 실행: python3 tools/check_obsolete_api.py   (찾으면 파일:줄과 대신 쓸 것을 보여 주고 1로 끝난다)
+import os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "_Project")
+
+# (찾을 글 정규식, 대신 쓸 것). 새로 알게 된 폐기 API는 여기 한 줄씩 더한다.
+RULES = [
+    (r"\bFindObjectOfType\b", "FindAnyObjectByType 또는 FindFirstObjectByType"),
+    (r"\bFindObjectsOfType\b", "FindObjectsByType"),
+    (r"\bFindSceneObjectsOfType\b", "FindObjectsByType"),
+    (r"\.velocity\b", "Rigidbody2D.linearVelocity"),
+    (r"\.angularDrag\b", "angularDamping"),
+    (r"(?<!linear)\.drag\b", "linearDamping"),
+    (r"\.isKinematic\b", "Rigidbody2D.bodyType = RigidbodyType2D.Kinematic"),
+    (r"\.refreshRate\b", "refreshRateRatio"),
+    (r"\bWWW\b", "UnityWebRequest"),
+    (r"\bGUIText\b|\bGUITexture\b", "UI 글자/그림"),
+    (r"\bApplication\.LoadLevel", "SceneManager.LoadScene"),
+    (r"\bSceneManager\.UnloadScene\(", "SceneManager.UnloadSceneAsync"),
+    (r"\bplaymodeStateChanged\b", "EditorApplication.playModeStateChanged"),
+    (r"\bPhysics2D\.autoSimulation\b", "Physics2D.simulationMode"),
+    (r"\bPlayerSettings\.\w+\(\s*BuildTargetGroup\b", "NamedBuildTarget"),
+    (r"\.spritesheet\b", "ISpriteEditorDataProvider (2D Sprite 패키지)"),
+    (r"\bTexture2D\b[^;]*\.Resize\(|\btex\w*\.Resize\(", "Texture2D.Reinitialize"),
+    (r"\bScreen\.lockCursor\b", "Cursor.lockState"),
+    # 이 프로젝트는 Input System만 쓴다 (예전 입력 관리자를 끄면 UnityEngine.Input은 예외를 던진다).
+    (r"(?<![\w.])Input\.(GetKey|GetAxis|GetButton|GetMouseButton|anyKey|mousePosition)", "BrambleSong.Controls.GameInput"),
+]
+COMPILED = [(re.compile(p), fix) for p, fix in RULES]
+
+
+def strip_comments_and_strings(text):
+    # 주석과 글자 안의 낱말은 코드가 아니므로 지운다 (줄 수는 그대로 둬서 줄 번호가 맞게).
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("\n" * text.count("\n", i, j)); i = j
+        elif c == '"' or (c == "@" and i + 1 < n and text[i + 1] == '"'):
+            verbatim = c == "@"
+            i += 2 if verbatim else 1
+            while i < n:
+                if verbatim and text[i] == '"' and i + 1 < n and text[i + 1] == '"': i += 2; continue
+                if not verbatim and text[i] == "\\": i += 2; continue
+                if text[i] == '"': i += 1; break
+                if text[i] == "\n": out.append("\n")
+                i += 1
+            out.append('""')
+        elif c == "'" and i + 2 < n and (text[i + 2] == "'" or text[i + 1] == "\\"):
+            j = text.find("'", i + 2 if text[i + 1] == "\\" else i + 1)
+            i = (j + 1) if j > 0 else i + 1
+            out.append("' '")
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
+def scan(root):
+    problems = []
+    for dirpath, _, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".cs"):
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, encoding="utf-8-sig") as f:
+                code = strip_comments_and_strings(f.read())
+            for lineno, line in enumerate(code.split("\n"), 1):
+                for rx, fix in COMPILED:
+                    if rx.search(line):
+                        problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), lineno, line.strip(), fix))
+    return problems
+
+
+def main():
+    problems = scan(ROOT)
+    for path, lineno, line, fix in problems:
+        print(f"{path}:{lineno}: {line}\n    → 대신: {fix}")
+    if problems:
+        print(f"\n폐기된 API {len(problems)}곳. 위의 '대신'으로 바꿔 주세요.")
+        return 1
+    print("폐기 API 없음")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
