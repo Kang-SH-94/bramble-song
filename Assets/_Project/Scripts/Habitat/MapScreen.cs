@@ -100,6 +100,7 @@ namespace BrambleSong
             root.PendingHabitat = h;
             root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
             root.Day.NextSlot++;
+            root.StoreSave(); // 서식지에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기).
             root.GoTo(GameScreen.Habitat);
         }
 

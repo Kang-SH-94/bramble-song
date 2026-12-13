@@ -52,6 +52,7 @@ namespace BrambleSong.Logic
             }
             save.Eggs.Clear();
             save.Day++;
+            save.ClearToday();
             return report;
         }
     }

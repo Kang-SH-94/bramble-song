@@ -11,7 +11,7 @@ namespace BrambleSong
     /// <summary>저장되지 않지만 숫자를 직접 적어 둔다(작업 규칙 9번 습관).</summary>
     public enum GameScreen { Village = 0, Map = 1, Habitat = 2 }
 
-    /// <summary>오늘 하루 동안만 기억하는 것(저장하지 않는다. 게임을 껐다 켜면 그날 아침부터).</summary>
+    /// <summary>오늘 하루 동안만 기억하는 것. 저장할 때 SaveData의 Day* 칸에 함께 적어서, 껐다 켜도 이어진다.</summary>
     public sealed class DayProgress
     {
         /// <summary>다음에 갈 시간대(0 아침 ~ 3 밤). 4면 오늘은 끝.</summary>
@@ -23,6 +23,23 @@ namespace BrambleSong
         public TimeSlot CurrentSlot;
 
         public bool IsOver { get { return NextSlot > (int)TimeSlot.Night; } }
+
+        public static DayProgress FromSave(SaveData save)
+        {
+            var d = new DayProgress { NextSlot = save.DayNextSlot };
+            if (save.DayFled != null) d.FledToday.AddRange(save.DayFled);
+            if (save.DayDowned != null) d.DownedToday.AddRange(save.DayDowned);
+            return d;
+        }
+
+        public void WriteTo(SaveData save)
+        {
+            save.DayNextSlot = NextSlot;
+            save.DayFled.Clear();
+            save.DayFled.AddRange(FledToday);
+            save.DayDowned.Clear();
+            save.DayDowned.AddRange(DownedToday);
+        }
     }
 
     public sealed class GameRoot : MonoBehaviour
@@ -63,7 +80,7 @@ namespace BrambleSong
             Instance = this;
             // 프레임 제한·수직동기화는 옵션(GameSettings)이 씬보다 먼저 정한다. 여기서 덮어쓰지 않는다.
             Save = SaveService.Load();
-            Day = new DayProgress();
+            Day = DayProgress.FromSave(Save);
             SetupCamera();
         }
 
@@ -88,6 +105,7 @@ namespace BrambleSong
 
         public void StoreSave()
         {
+            Day.WriteTo(Save);
             SaveService.Store(Save);
         }
 
@@ -138,11 +156,11 @@ namespace BrambleSong
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
 
-        /// <summary>저장 파일에서 다시 불러와 그날 아침으로 (일시정지 메뉴의 "타이틀로"가 부른다).</summary>
+        /// <summary>저장 파일에서 다시 불러와 마지막으로 저장한 때로 (일시정지 메뉴의 "타이틀로"가 부른다).</summary>
         public void ReloadFromSave()
         {
             Save = SaveService.Load();
-            Day = new DayProgress();
+            Day = DayProgress.FromSave(Save);
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
     }
