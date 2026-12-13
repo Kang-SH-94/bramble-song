@@ -15,6 +15,9 @@ namespace BrambleSong
         public Rect ScreenRect { get; private set; }
         public int Scale { get; private set; }
 
+        /// <summary>주변광 색. 그림판을 화면에 옮길 때 곱한다(AmbientLightController가 시간대마다 바꾼다). 흰색이면 그대로.</summary>
+        public static Color AmbientTint = Color.white;
+
         private void Awake()
         {
             cam = GetComponent<Camera>();
@@ -54,8 +57,9 @@ namespace BrambleSong
             ScreenRect = new Rect(Mathf.Floor((Screen.width - w) / 2), Mathf.Floor((Screen.height - h) / 2), w, h);
             GUI.color = Color.black;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            GUI.color = AmbientTint;
             GUI.DrawTexture(ScreenRect, target, ScaleMode.StretchToFill, false);
+            GUI.color = Color.white;
         }
     }
 }
