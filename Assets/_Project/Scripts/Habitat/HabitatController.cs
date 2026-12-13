@@ -25,6 +25,8 @@ namespace BrambleSong
         public FaintTrace Trace;
         public bool Examined;
         public bool Done;
+        /// <summary>바닥 단서 그림(없으면 null).</summary>
+        public SpriteRenderer Clue;
     }
 
     /// <summary>함께 다니는 동료(이번 방문 동안의 체력).</summary>
@@ -190,6 +192,13 @@ namespace BrambleSong
                 go.transform.position = b.Pos;
                 b.Renderer = go.AddComponent<SpriteRenderer>();
                 b.Renderer.sprite = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                // 바닥 단서: 숨은 괴물 곁에는 그 괴물의 흔적, 못 나온 괴물 곁에는 흐린 옛 흔적.
+                string clue = b.TargetId != null ? ClueKey(b.TargetId) : b.Trace != null && b.Trace.SpeciesId != null ? "clue.dim" : null;
+                if (clue != null)
+                {
+                    b.Clue = HabitatWorld.Place(transform, clue, b.Pos + new Vector2(0.9f, -0.7f));
+                    b.Clue.sortingOrder = -60;
+                }
                 Bushes.Add(b);
             }
         }
@@ -207,6 +216,22 @@ namespace BrambleSong
                 n++;
                 var a = Actor.Create(transform, "Companion" + id, MonsterKey(m), start + new Vector2(-0.8f * n, -0.4f), "s");
                 Companions.Add(new CompanionState { Monster = m, Spec = spec, Actor = a, Hp = m.Hp });
+            }
+        }
+
+        /// <summary>괴물마다 남기는 흔적 그림. 큰 짐승은 큰 발자국, 새는 깃털, 털 많은 괴물은 털 뭉치.</summary>
+        public static string ClueKey(string speciesId)
+        {
+            switch (speciesId)
+            {
+                case "bird": return "clue.feather";
+                case "bear":
+                case "deer":
+                case "wolf":
+                case "boar": return "clue.tracks.large";
+                case "fox":
+                case "mouse": return "clue.fur";
+                default: return "clue.tracks.small";
             }
         }
 
@@ -1044,6 +1069,7 @@ namespace BrambleSong
                 float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
                 b.Renderer.transform.position = b.Pos + new Vector2(wobble, 0);
                 b.Renderer.color = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+                if (b.Clue != null && b.Done && b.Clue.enabled) b.Clue.enabled = false;
             }
         }
 
