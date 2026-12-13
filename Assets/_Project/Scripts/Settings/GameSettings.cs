@@ -1,0 +1,151 @@
+// 역할: 옵션 값을 settings.json에서 읽고 쓰고, 화면·소리·언어에 실제로 적용하는 창구.
+// 붙이는 곳: 없음 (정적 도구). Play를 누르면 씬이 뜨기 전에 스스로 읽고 적용한다 (RuntimeInitializeOnLoadMethod).
+// 다른 코드는 값만 읽는다: GameSettings.ScreenShake, GameSettings.AudioOffsetMs, GameSettings.MusicGain, GameSettings.SfxGain.
+// 옵션 화면은 Data를 바꾼 뒤 Commit()을 부른다. 그러면 적용 + 저장 + Changed 알림이 한 번에 된다.
+// 저장(save.json)과 파일을 나눈 이유: 새로 시작해서 저장을 지워도 옵션은 남아야 하기 때문이다.
+using System;
+using System.IO;
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Settings
+{
+    public static class GameSettings
+    {
+        private const string FileName = "settings.json";
+
+        private static SettingsData data;
+
+        /// <summary>
+        /// 옵션이 바뀌어 적용된 뒤 울린다.
+        /// 받는 곳: 옵션 화면(칸 글자 새로 쓰기), 소리 스레드의 음악·효과음 재생기(MusicGain·SfxGain 다시 읽기).
+        /// </summary>
+        public static event Action Changed;
+
+        public static SettingsData Data
+        {
+            get
+            {
+                if (data == null) Load();
+                return data;
+            }
+        }
+
+        public static bool ScreenShake { get { return Data.ScreenShake; } }
+        public static int AudioOffsetMs { get { return Data.AudioOffsetMs; } }
+
+        /// <summary>배경음 크기(0~1). 전체 음량은 AudioListener.volume에 이미 들어가 있으니 곱하지 않는다.</summary>
+        public static float MusicGain { get { return SettingsRules.VolumeToGain(Data.MusicVolume); } }
+        public static float SfxGain { get { return SettingsRules.VolumeToGain(Data.SfxVolume); } }
+
+        private static string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            data = null;
+            Changed = null;
+        }
+
+        // 첫 화면이 뜨기 전에 언어·프레임 제한을 맞춰야 깜빡이며 바뀌지 않는다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Boot()
+        {
+            Apply(Data, true);
+        }
+
+        public static void Load()
+        {
+            data = null;
+            try
+            {
+                if (File.Exists(FilePath))
+                {
+                    var loaded = JsonUtility.FromJson<SettingsData>(File.ReadAllText(FilePath));
+                    if (loaded != null && SettingsRules.Migrate(loaded)) data = loaded;
+                    else Debug.LogWarning("[Settings] 읽을 수 없는 옵션 파일이라 기본값으로 시작해요");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Settings] 옵션 파일을 읽다 오류가 나서 기본값으로 시작해요: " + e.Message);
+            }
+            if (data == null) data = new SettingsData();
+            SettingsRules.Sanitize(data);
+        }
+
+        /// <summary>바꾼 값을 적용하고 저장하고 알린다. 옵션 화면에서 칸 하나를 바꿀 때마다 부른다.</summary>
+        public static void Commit()
+        {
+            SettingsRules.Sanitize(Data);
+            Apply(Data, false);
+            Store();
+            if (Changed != null) Changed();
+        }
+
+        /// <summary>기본값으로 되돌린다. 언어와 키 설정은 남긴다 (키는 조작 탭의 따로 된 버튼으로 되돌린다).</summary>
+        public static void ResetToDefaults()
+        {
+            var keep = Data;
+            data = new SettingsData { Language = keep.Language, KeyBindings = keep.KeyBindings };
+            Commit();
+        }
+
+        private static void Store()
+        {
+            try
+            {
+                // 쓰는 도중 꺼져도 옛 파일이 남게, 임시 파일에 쓴 뒤 바꿔 끼운다 (SaveService와 같은 방식).
+                string tmp = FilePath + ".tmp";
+                File.WriteAllText(tmp, JsonUtility.ToJson(data, true));
+                if (File.Exists(FilePath)) File.Delete(FilePath);
+                File.Move(tmp, FilePath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[Settings] 옵션을 저장하지 못했어요: " + e.Message);
+            }
+        }
+
+        private static void Apply(SettingsData d, bool firstTime)
+        {
+            // 수직동기화를 켜면 targetFrameRate는 무시된다. 끄면 고른 프레임 제한을 쓴다.
+            QualitySettings.vSyncCount = d.VSync ? 1 : 0;
+            Application.targetFrameRate = d.VSync ? -1 : d.FrameLimit;
+
+            AudioListener.volume = SettingsRules.VolumeToGain(d.MasterVolume);
+
+            Loc.SetLanguage(d.Language >= 0 ? LanguageCodes.Sanitize(d.Language) : Loc.DetectSystemLanguage());
+
+            // 에디터 Game 창 크기는 바꾸지 않는다 (에디터에서는 해상도 적용이 무시되고 경고만 난다).
+            if (!Application.isEditor) ApplyScreen(d, firstTime);
+        }
+
+        private static void ApplyScreen(SettingsData d, bool firstTime)
+        {
+            var mode = ToUnityMode(d.WindowMode);
+            int width = d.ResolutionWidth;
+            int height = d.ResolutionHeight;
+            // 테두리 없는 창은 항상 모니터 크기를 꽉 채운다. 해상도를 0으로 둔 경우도 모니터 크기.
+            if (d.WindowMode == WindowMode.Borderless || width <= 0 || height <= 0)
+            {
+                width = Display.main.systemWidth;
+                height = Display.main.systemHeight;
+            }
+            // 처음 켤 때 이미 같은 상태면 다시 설정하지 않는다 (창이 한 번 깜빡이는 것을 막는다).
+            if (firstTime && Screen.width == width && Screen.height == height && Screen.fullScreenMode == mode) return;
+            Screen.SetResolution(width, height, mode);
+        }
+
+        private static FullScreenMode ToUnityMode(WindowMode mode)
+        {
+            switch (mode)
+            {
+                case WindowMode.Fullscreen: return FullScreenMode.ExclusiveFullScreen;
+                case WindowMode.Windowed: return FullScreenMode.Windowed;
+                default: return FullScreenMode.FullScreenWindow;
+            }
+        }
+    }
+}
