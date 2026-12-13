@@ -172,3 +172,23 @@ village.hud.coins	{0}냥	{0} coins	{0}コイン	{0}金币
 instrument.flute.name	피리	Flute	笛	笛子
 instrument.drum.name	북	Drum	太鼓	鼓
 instrument.harp.name	하프	Harp	ハープ	竖琴
+# 튜토리얼
+options.tutorial	튜토리얼 안내	Tutorial Tips	チュートリアル	新手引导
+options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 괴물 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce monsters, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴な魔物など）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛怪物等）仍会显示
+tutorial.card_title	도움말	Tip	ヒント	提示
+tutorial.ok	알았어요	Got it	わかった	知道了
+tutorial.start	배우며 시작하기	Start with tips	教わりながら始める	边学边玩
+tutorial.skip	튜토리얼 건너뛰기	Skip tutorial	チュートリアルを飛ばす	跳过引导
+tutorial.welcome	덤불 속에는 괴물이 숨어 있어요. 괴물이 좋아하는 악기로 박자에 맞춰 연주하면 친구가 돼요. 친구는 목장에서 키우고, 동료로 데려가 더 깊은 곳의 괴물을 만나요.	Monsters hide in the brambles. Play their favorite instrument in time with the beat and they become your friends. Raise them on your ranch and bring them along to meet monsters deeper in the wild.	茂みには魔物が隠れています。好きな楽器でリズムに合わせて演奏すると友だちになります。友だちは牧場で育て、仲間として連れて行き、さらに奥の魔物に会いに行きましょう。	灌木丛里藏着怪物。用它们喜欢的乐器跟着节拍演奏，就能成为朋友。在牧场养育朋友，带上伙伴去见更深处的怪物。
+tutorial.go_to_map	마을 출구로 나가 서식지 지도를 열어요	Leave through the village exit to open the habitat map	村の出口から出て生息地マップを開こう	从村口出去打开栖息地地图
+tutorial.pick_habitat	가 볼 서식지를 골라요. 시간대마다 나오는 괴물이 달라요	Pick a habitat. Different monsters appear at different times of day	行く生息地を選ぼう。時間帯で出る魔物が変わります	选择要去的栖息地。不同时段出现的怪物不同
+tutorial.move	걸어서 둘러봐요	Walk around	歩いて見て回ろう	四处走走
+tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 괴물이 덜 놀라요	Hold while walking to sneak. Quieter steps startle monsters less	押しながら歩くと忍び足。足音が小さく魔物が驚きにくい	按住行走即可潜行。脚步声小，怪物不易受惊
+tutorial.find_bush	흔들리는 덤불 앞에서 살펴보기	Inspect a rustling bush	揺れる茂みの前で調べる	在晃动的灌木前调查
+tutorial.probe	숫자 키로 악기를 하나씩 들려줘요. 좋아하는 악기면 모습을 드러내요	Play each instrument with the number keys. The right one makes it appear	数字キーで楽器を一つずつ聞かせよう。好きな楽器なら姿を見せます	用数字键逐一演奏乐器。喜欢的乐器会让它现身
+tutorial.calm	음이 선에 닿을 때 그 음을 연주해요. 틀리면 경계가 올라요	Play each note when it reaches the line. Mistakes raise alertness	音が線に届いたらその音を演奏。間違えると警戒が上がります	音符到线时演奏对应的音。出错会提高警觉
+tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
+tutorial.companion	목장에서 친해진 괴물을 동료로 골라 다음에 데려가요	At the ranch, pick a befriended monster as your companion	牧場で仲良くなった魔物を仲間に選んで連れて行こう	在牧场选一只交好的怪物作为伙伴
+tutorial.once.fierce	사나운 괴물이 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 달래서 길들일 수 있어요.	A fierce monster noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can soothe and tame it.	凶暴な魔物に気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればなだめて手なずけられます。	凶猛怪物发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以安抚驯服。
+tutorial.once.calm_failed	괴물이 놀라 달아났어요. 오늘은 다시 나오지 않아요. 다음에는 [{0}]를 누른 채 살금살금 다가가고 박자를 놓치지 마세요.	The monster got scared and ran. It won't come back today. Next time hold [{0}] to sneak closer and keep to the beat.	魔物が驚いて逃げました。今日はもう出てきません。次は[{0}]を押しながら忍び足で近づき、リズムを外さないように。	怪物受惊逃走了，今天不会再出现。下次按住 [{0}] 潜行靠近，别错过节拍。
+tutorial.once.village	건물마다 하는 일이 달라요. 서식지에서 모은 재료로 건물을 키우면 새 악기와 시설이 열려요.	Each building does something different. Upgrade them with materials from the habitats to unlock new instruments and facilities.	建物ごとに役割が違います。生息地で集めた素材で建物を育てると、新しい楽器や施設が開きます。	每座建筑作用不同。用栖息地收集的材料升级建筑，可解锁新乐器和设施。

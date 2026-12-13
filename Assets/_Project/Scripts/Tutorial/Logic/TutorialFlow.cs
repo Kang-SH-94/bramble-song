@@ -1,0 +1,267 @@
+// 역할: 처음 하는 사람에게 하나씩 가르치는 순서(튜토리얼)와 각 단계를 끝내는 조건.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). Unity 쪽 TutorialDirector가 화면 이름·신호·시간을 넘기고, 보여 줄 안내를 받아 그린다.
+// 원칙(참고: docs/design-references.md): 한 번에 하나만, 직접 해 보면 끝나고, 설명 카드는 꼭 필요할 때만 짧게.
+// 저장(tutorial.json)에 들어가므로 enum 숫자를 직접 적고 끝에만 더한다 (작업 규칙 9번).
+using System;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>튜토리얼이 보고 있는 화면. GameScreen과 따로 두는 이유: 규칙 코드는 Unity 쪽 enum을 모른다.</summary>
+    public enum TutorialScreen { Other = 0, Village = 1, Map = 2, Habitat = 3 }
+
+    /// <summary>다른 화면 코드가 알려 주는 일. Tutorial.Report(TutorialSignal.X)로 보낸다.</summary>
+    public enum TutorialSignal
+    {
+        None = 0,
+        BushInspected = 1,   // 덤불 앞에서 살펴보기를 눌러 악기 알아보기가 열렸다
+        InstrumentFound = 2, // 좋아하는 악기를 찾았다
+        CalmStarted = 3,     // 달래기(리듬)가 시작됐다
+        CalmSucceeded = 4,   // 친해졌다
+        CalmFailed = 5,      // 경계가 가득 차 달아났다
+        FierceNoticed = 6,   // 사나운 괴물이 알아챘다 (전투 시작)
+        CheerPlayed = 7,     // 응원 연주를 했다
+        CompanionPicked = 8, // 오두막·목장에서 동료를 골랐다
+        PanelOpened = 9,     // 마을 건물 창을 열었다
+    }
+
+    /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
+    public enum TutorialStage
+    {
+        Welcome = 0,       // 카드: 이 게임에서 하는 일 (왜)
+        GoToMap = 1,       // 마을 출구로 나가 지도 열기
+        PickHabitat = 2,   // 지도에서 서식지 고르기
+        Move = 3,          // 걸어 보기
+        Sneak = 4,         // 살금살금 걸어 보기
+        FindBush = 5,      // 흔들리는 덤불 앞에서 살펴보기
+        Probe = 6,         // 숫자 키로 악기 들려주기
+        Calm = 7,          // 달래기 리듬
+        ReturnHome = 8,    // 마을로 돌아가기
+        Companion = 9,     // 동료 고르기
+        Done = 10,
+    }
+
+    /// <summary>한 번만 뜨는 상황 카드 (순서와 상관없이 그 일이 처음 일어날 때).</summary>
+    [Flags]
+    public enum TutorialOnce
+    {
+        None = 0,
+        FierceIntro = 1,  // 사나운 괴물: 동료가 싸우고 응원 연주, 동료가 없으면 도망
+        CalmFailed = 2,   // 달아났을 때: 살금살금, 박자 지키기
+        VillageIntro = 4, // 마을 건물 창을 처음 열었을 때
+    }
+
+    public enum PromptKind { None = 0, Hint = 1, Card = 2 }
+
+    /// <summary>지금 보여 줄 안내. 글은 번역 키이고 {0}에는 그 단계의 키 이름이 들어간다.</summary>
+    public struct TutorialPrompt
+    {
+        public PromptKind Kind;
+        public string TextKey;
+        /// <summary>키 그림 칸에 넣을 행동 ("Move", "Sneak", "Interact", "Play", "Cheer"). 없으면 null.</summary>
+        public string KeyAction;
+        /// <summary>안내가 보일 화면. Other면 아무 화면.</summary>
+        public TutorialScreen Screen;
+        /// <summary>시간을 채워 끝내는 단계의 진행(0~1). 없으면 -1.</summary>
+        public float Progress;
+    }
+
+    [Serializable]
+    public sealed class TutorialData
+    {
+        public const int CurrentVersion = 1;
+        public int Version = CurrentVersion;
+        public TutorialStage Stage = TutorialStage.Welcome;
+        public TutorialOnce Seen = TutorialOnce.None;
+    }
+
+    public sealed class TutorialFlow
+    {
+        /// <summary>걸어 보기·살금살금 단계를 끝내는 데 필요한 시간(초).</summary>
+        public const float MoveSeconds = 2.5f;
+        public const float SneakSeconds = 2.0f;
+
+        public readonly TutorialData Data;
+        private float meter;
+        /// <summary>지금 떠 있는 한 번 카드 (닫을 때까지 순서 안내보다 먼저 보인다).</summary>
+        private TutorialOnce pendingCard = TutorialOnce.None;
+        private bool stageCardDismissed;
+
+        public TutorialFlow(TutorialData data)
+        {
+            Data = data ?? new TutorialData();
+            Sanitize(Data);
+        }
+
+        public static void Sanitize(TutorialData d)
+        {
+            if (d.Version > TutorialData.CurrentVersion || !Enum.IsDefined(typeof(TutorialStage), d.Stage))
+            {
+                d.Stage = TutorialStage.Done; // 모르는 값이면 가르치지 않는다 (같은 걸 또 보는 것보다 낫다)
+            }
+            d.Version = TutorialData.CurrentVersion;
+        }
+
+        public bool IsDone { get { return Data.Stage == TutorialStage.Done; } }
+        public float Meter01 { get { return meter; } }
+
+        /// <summary>지금 보여 줄 안내.</summary>
+        public TutorialPrompt Current(TutorialScreen screen)
+        {
+            if (pendingCard != TutorialOnce.None) return OnceCard(pendingCard);
+            if (IsDone) return default(TutorialPrompt);
+            var p = StagePrompt(Data.Stage);
+            if (p.Kind == PromptKind.Card && stageCardDismissed) return default(TutorialPrompt);
+            if (p.Screen != TutorialScreen.Other && p.Screen != screen) return default(TutorialPrompt);
+            return p;
+        }
+
+        private TutorialPrompt StagePrompt(TutorialStage stage)
+        {
+            switch (stage)
+            {
+                case TutorialStage.Welcome: return Card("tutorial.welcome", null, TutorialScreen.Other);
+                case TutorialStage.GoToMap: return Hint("tutorial.go_to_map", null, TutorialScreen.Village);
+                case TutorialStage.PickHabitat: return Hint("tutorial.pick_habitat", null, TutorialScreen.Map);
+                case TutorialStage.Move: return Hint("tutorial.move", "Move", TutorialScreen.Habitat, meter / MoveSeconds);
+                case TutorialStage.Sneak: return Hint("tutorial.sneak", "Sneak", TutorialScreen.Habitat, meter / SneakSeconds);
+                case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Interact", TutorialScreen.Habitat);
+                case TutorialStage.Probe: return Hint("tutorial.probe", "Play", TutorialScreen.Habitat);
+                case TutorialStage.Calm: return Hint("tutorial.calm", "Play", TutorialScreen.Habitat);
+                case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Other);
+                case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);
+                default: return default(TutorialPrompt);
+            }
+        }
+
+        private static TutorialPrompt OnceCard(TutorialOnce once)
+        {
+            switch (once)
+            {
+                case TutorialOnce.FierceIntro: return Card("tutorial.once.fierce", "Cheer", TutorialScreen.Other);
+                case TutorialOnce.CalmFailed: return Card("tutorial.once.calm_failed", "Sneak", TutorialScreen.Other);
+                case TutorialOnce.VillageIntro: return Card("tutorial.once.village", null, TutorialScreen.Other);
+                default: return default(TutorialPrompt);
+            }
+        }
+
+        private static TutorialPrompt Hint(string key, string keyAction, TutorialScreen screen, float progress = -1f)
+        {
+            if (progress > 1f) progress = 1f;
+            return new TutorialPrompt { Kind = PromptKind.Hint, TextKey = key, KeyAction = keyAction, Screen = screen, Progress = progress };
+        }
+
+        private static TutorialPrompt Card(string key, string keyAction, TutorialScreen screen)
+        {
+            return new TutorialPrompt { Kind = PromptKind.Card, TextKey = key, KeyAction = keyAction, Screen = screen, Progress = -1f };
+        }
+
+        /// <summary>설명 카드를 닫았다 (확인 키). 순서 카드면 다음 단계로, 한 번 카드면 본 것으로 적는다. 바뀌었으면 true.</summary>
+        public bool DismissCard()
+        {
+            if (pendingCard != TutorialOnce.None)
+            {
+                Data.Seen |= pendingCard;
+                pendingCard = TutorialOnce.None;
+                return true;
+            }
+            if (!IsDone && StagePrompt(Data.Stage).Kind == PromptKind.Card)
+            {
+                stageCardDismissed = true;
+                Advance();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 화면이 바뀌었다. 화면 이동으로 끝나는 단계(지도 열기, 서식지 고르기, 돌아가기)를 넘긴다.
+        /// 앞 단계를 건너뛰고 먼저 해 버린 경우도 받아 준다 (예: 바로 서식지로 가면 지도 단계도 끝난 것).
+        /// </summary>
+        public bool OnScreen(TutorialScreen screen)
+        {
+            var s = Data.Stage;
+            if (screen == TutorialScreen.Map && s == TutorialStage.GoToMap) return Advance();
+            if (screen == TutorialScreen.Habitat && (s == TutorialStage.GoToMap || s == TutorialStage.PickHabitat)) return JumpTo(TutorialStage.Move);
+            // 서식지 단계 도중 마을로 돌아오면 다음에 서식지에 갔을 때 이어서 가르친다. 다 배웠으면 동료 단계.
+            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome) return Advance();
+            return false;
+        }
+
+        /// <summary>
+        /// 놀이 중 시간이 흘렀다. moving = 이동 키를 누르고 있음, sneaking = 살금살금 키도 같이 누름.
+        /// 걷기·살금살금 단계는 실제로 그만큼 해 보면 끝난다 (글을 읽기만 해서는 안 끝남).
+        /// </summary>
+        public bool Tick(float deltaSeconds, bool moving, bool sneaking)
+        {
+            if (pendingCard != TutorialOnce.None) return false;
+            if (Data.Stage == TutorialStage.Move && moving)
+            {
+                meter += deltaSeconds;
+                if (meter >= MoveSeconds) return Advance();
+            }
+            else if (Data.Stage == TutorialStage.Sneak && moving && sneaking)
+            {
+                meter += deltaSeconds;
+                if (meter >= SneakSeconds) return Advance();
+            }
+            return false;
+        }
+
+        /// <summary>다른 화면이 알려 준 일. 단계를 넘기거나 한 번 카드를 띄운다. 바뀌었으면 true.</summary>
+        public bool OnSignal(TutorialSignal signal)
+        {
+            switch (signal)
+            {
+                case TutorialSignal.FierceNoticed: return ShowOnce(TutorialOnce.FierceIntro);
+                case TutorialSignal.CalmFailed: return ShowOnce(TutorialOnce.CalmFailed);
+                case TutorialSignal.PanelOpened: return ShowOnce(TutorialOnce.VillageIntro);
+            }
+            var s = Data.Stage;
+            switch (signal)
+            {
+                // 덤불을 살펴봤으면 걷기·살금살금을 덜 했어도 넘긴다 (이미 할 줄 안다는 뜻).
+                case TutorialSignal.BushInspected:
+                    if (s >= TutorialStage.Move && s <= TutorialStage.FindBush) return JumpTo(TutorialStage.Probe);
+                    break;
+                case TutorialSignal.InstrumentFound:
+                    if (s >= TutorialStage.Move && s <= TutorialStage.Probe) return JumpTo(TutorialStage.Calm);
+                    break;
+                case TutorialSignal.CalmSucceeded:
+                    if (s >= TutorialStage.Move && s <= TutorialStage.Calm) return JumpTo(TutorialStage.ReturnHome);
+                    break;
+                case TutorialSignal.CompanionPicked:
+                    if (s == TutorialStage.Companion || s == TutorialStage.ReturnHome) return JumpTo(TutorialStage.Done);
+                    break;
+            }
+            return false;
+        }
+
+        private bool ShowOnce(TutorialOnce once)
+        {
+            if ((Data.Seen & once) != 0 || pendingCard != TutorialOnce.None) return false;
+            pendingCard = once;
+            return true;
+        }
+
+        /// <summary>튜토리얼 건너뛰기 (옵션에서 끄거나 "건너뛰기"를 눌렀을 때).</summary>
+        public void Skip()
+        {
+            pendingCard = TutorialOnce.None;
+            JumpTo(TutorialStage.Done);
+        }
+
+        private bool Advance()
+        {
+            return JumpTo(Data.Stage + 1);
+        }
+
+        private bool JumpTo(TutorialStage stage)
+        {
+            if (stage <= Data.Stage) return false;
+            Data.Stage = stage > TutorialStage.Done ? TutorialStage.Done : stage;
+            meter = 0f;
+            stageCardDismissed = false;
+            return true;
+        }
+    }
+}

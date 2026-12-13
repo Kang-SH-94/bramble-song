@@ -1,0 +1,118 @@
+// 역할: 튜토리얼 순서, 해 보면 끝나는 단계, 건너뛰어 먼저 한 경우, 한 번 카드, 망가진 저장 값 테스트.
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class TutorialTests
+    {
+        private static TutorialFlow Fresh()
+        {
+            return new TutorialFlow(new TutorialData());
+        }
+
+        [Test]
+        public void WelcomeCardThenGoToMapInVillage()
+        {
+            var t = Fresh();
+            Assert.AreEqual(PromptKind.Card, t.Current(TutorialScreen.Village).Kind);
+            Assert.IsTrue(t.DismissCard());
+            Assert.AreEqual(TutorialStage.GoToMap, t.Data.Stage);
+            Assert.AreEqual("tutorial.go_to_map", t.Current(TutorialScreen.Village).TextKey);
+            Assert.AreEqual(PromptKind.None, t.Current(TutorialScreen.Habitat).Kind); // 다른 화면에서는 안 보인다
+        }
+
+        [Test]
+        public void FullHappyPath()
+        {
+            var t = Fresh();
+            t.DismissCard();
+            Assert.IsTrue(t.OnScreen(TutorialScreen.Map));
+            Assert.IsTrue(t.OnScreen(TutorialScreen.Habitat));
+            Assert.AreEqual(TutorialStage.Move, t.Data.Stage);
+            Assert.IsFalse(t.Tick(1f, false, false)); // 가만히 있으면 안 끝난다
+            t.Tick(1.5f, true, false);
+            Assert.IsTrue(t.Tick(1.1f, true, false));
+            Assert.AreEqual(TutorialStage.Sneak, t.Data.Stage);
+            Assert.IsFalse(t.Tick(5f, true, false)); // 그냥 걸으면 살금살금이 아니다
+            Assert.IsTrue(t.Tick(2.1f, true, true));
+            Assert.AreEqual(TutorialStage.FindBush, t.Data.Stage);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BushInspected));
+            Assert.IsTrue(t.OnSignal(TutorialSignal.InstrumentFound));
+            Assert.IsTrue(t.OnSignal(TutorialSignal.CalmSucceeded));
+            Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
+            Assert.IsTrue(t.OnScreen(TutorialScreen.Village));
+            Assert.AreEqual(TutorialStage.Companion, t.Data.Stage);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.CompanionPicked));
+            Assert.IsTrue(t.IsDone);
+            Assert.AreEqual(PromptKind.None, t.Current(TutorialScreen.Village).Kind);
+        }
+
+        [Test]
+        public void DoingLaterThingFirstSkipsEarlierSteps()
+        {
+            var t = Fresh();
+            t.DismissCard();
+            Assert.IsTrue(t.OnScreen(TutorialScreen.Habitat)); // 지도 단계 없이 바로 서식지
+            Assert.AreEqual(TutorialStage.Move, t.Data.Stage);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BushInspected)); // 걷기·살금살금 다 안 했어도
+            Assert.AreEqual(TutorialStage.Probe, t.Data.Stage);
+            Assert.IsFalse(t.OnSignal(TutorialSignal.BushInspected)); // 뒤로 돌아가지 않는다
+        }
+
+        [Test]
+        public void SignalsBeforeHabitatDoNothing()
+        {
+            var t = Fresh();
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.CalmSucceeded));
+            Assert.AreEqual(TutorialStage.GoToMap, t.Data.Stage);
+        }
+
+        [Test]
+        public void OnceCardShowsOnlyOnceAndBlocksTicks()
+        {
+            var t = Fresh();
+            t.DismissCard();
+            t.OnScreen(TutorialScreen.Habitat);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.FierceNoticed));
+            var p = t.Current(TutorialScreen.Habitat);
+            Assert.AreEqual(PromptKind.Card, p.Kind);
+            Assert.AreEqual("tutorial.once.fierce", p.TextKey);
+            Assert.IsFalse(t.Tick(10f, true, false)); // 카드가 떠 있는 동안은 단계가 안 넘어간다
+            Assert.IsTrue(t.DismissCard());
+            Assert.AreEqual(TutorialStage.Move, t.Data.Stage);
+            Assert.IsFalse(t.OnSignal(TutorialSignal.FierceNoticed));
+        }
+
+        [Test]
+        public void OnceCardsStillShowAfterDone()
+        {
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.IsDone);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.CalmFailed));
+            Assert.AreEqual(PromptKind.Card, t.Current(TutorialScreen.Habitat).Kind);
+        }
+
+        [Test]
+        public void BrokenSaveValueMeansDone()
+        {
+            var d = new TutorialData { Stage = (TutorialStage)77 };
+            Assert.IsTrue(new TutorialFlow(d).IsDone);
+            var newer = new TutorialData { Version = TutorialData.CurrentVersion + 1, Stage = TutorialStage.Move };
+            Assert.IsTrue(new TutorialFlow(newer).IsDone);
+        }
+
+        [Test]
+        public void ProgressReportedForTimedSteps()
+        {
+            var t = Fresh();
+            t.DismissCard();
+            t.OnScreen(TutorialScreen.Habitat);
+            t.Tick(TutorialFlow.MoveSeconds / 2, true, false);
+            Assert.AreEqual(0.5f, t.Current(TutorialScreen.Habitat).Progress, 0.001f);
+            Assert.AreEqual(-1f, Fresh().Current(TutorialScreen.Village).Progress);
+        }
+    }
+}
