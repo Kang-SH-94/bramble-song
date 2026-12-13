@@ -76,6 +76,9 @@ namespace BrambleSong.Village
             RebuildDynamic();
             SpawnPlayer();
             RefreshPrompts();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            gameObject.AddComponent<VillageDevKeys>().Toast = Toast;
+#endif
             if (root.Day.IsOver)
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
             else if (ctx.Save.Ranch.Count == 0)
