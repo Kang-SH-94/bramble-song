@@ -1,0 +1,14 @@
+<!-- 역할: Unity 없이 모든 소리를 WAV로 뽑아 보는 도구(미리듣기 웹 페이지와 소리 검사용). 결과물은 저장소에 올리지 않는다. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Project/Scripts/**/Logic/**/*.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

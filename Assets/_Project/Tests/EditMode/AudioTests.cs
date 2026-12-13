@@ -1,0 +1,196 @@
+// 역할: 소리 코드 규칙 테스트. 달래기 악보 형식(박자 약속), 난이도, 소리 키 목록, 소리 크기·이음매를 지킨다.
+// 붙이는 곳: 없음 (EditMode 테스트, 자동 검사에서도 돈다).
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class AudioTests
+    {
+        [Test]
+        public void EveryMonsterHasChartsForItsMoods()
+        {
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                Assert.IsTrue(CalmSongBook.Has(spec.Id, spec.StartMood), spec.Id + " 시작 기분 악보");
+                if (!spec.IsFierce)
+                {
+                    // 달래기 중 불안 ↔ 궁금으로 바뀔 수 있다.
+                    Assert.IsTrue(CalmSongBook.Has(spec.Id, Mood.Anxious), spec.Id + " 불안 악보");
+                    Assert.IsTrue(CalmSongBook.Has(spec.Id, Mood.Curious), spec.Id + " 궁금 악보");
+                }
+            }
+        }
+
+        [Test]
+        public void GetNeverReturnsNull()
+        {
+            Assert.IsNotNull(CalmSongBook.Get("boar", Mood.Anxious));
+            Assert.IsNotNull(CalmSongBook.Get("없는괴물", Mood.Curious));
+        }
+
+        [Test]
+        public void ChartsAreWellFormed()
+        {
+            foreach (var c in CalmSongBook.All.Values)
+            {
+                string name = c.BackingKey;
+                Assert.AreEqual(2, c.StepsPerBeat, name);
+                Assert.AreEqual(0, c.Steps.Length % 8, name + ": 마디(8칸) 단위여야 반주와 맞는다");
+                Assert.IsTrue(c.Steps.All(s => s >= -1 && s <= 3), name + ": 줄은 0~3");
+                Assert.GreaterOrEqual(c.NoteCount, 4, name);
+                Assert.GreaterOrEqual(c.Steps[0], 0, name + ": 첫 칸은 음으로 시작한다(준비 박 다음 바로 칠 음이 보이게)");
+                int d = c.LanePitches[0];
+                CollectionAssert.AreEqual(new[] { d, d + 2, d + 4, d + 7 }, c.LanePitches, name + ": 도 레 미 솔");
+                Assert.That(c.Difficulty, Is.InRange(1, 5), name);
+                double chordBeats = Notation.Progression(c.Chords).Sum(x => x.Length);
+                Assert.AreEqual(c.LoopBeats, chordBeats, 1e-9, name + ": 화음 진행 길이 = 악보 한 바퀴");
+                Assert.AreEqual(c.LoopSeconds, c.Steps.Length * c.StepSeconds, 1e-9, name);
+            }
+        }
+
+        [Test]
+        public void HarderMonstersSoundMoreLikeMusic()
+        {
+            foreach (var c in CalmSongBook.All.Values)
+            {
+                var spec = MonsterCatalog.Get(c.SpeciesId);
+                bool offbeat = Enumerable.Range(0, c.Steps.Length).Any(i => i % 2 == 1 && c.Steps[i] >= 0);
+                int bars = c.Steps.Length / 8;
+                int lanes = c.Steps.Where(s => s >= 0).Distinct().Count();
+                if (c.Difficulty == 1)
+                {
+                    // 약한 괴물: 4분음표만(박 위에만 음).
+                    Assert.IsFalse(offbeat, c.BackingKey + ": 난이도 1은 박 위에만");
+                }
+                if (spec.IsFierce) Assert.AreEqual(5, c.Difficulty, c.BackingKey);
+                else if (spec.IsRare) Assert.AreEqual(4, c.Difficulty, c.BackingKey);
+                if (c.Difficulty >= 4)
+                {
+                    Assert.IsTrue(offbeat, c.BackingKey + ": 어려운 곡은 엇박이 있다");
+                    Assert.GreaterOrEqual(bars, 8, c.BackingKey + ": 어려운 곡은 8마디");
+                    Assert.AreEqual(4, lanes, c.BackingKey + ": 네 음을 모두 쓴다");
+                    Assert.GreaterOrEqual(Notation.Progression(c.Chords).Select(x => x.Name).Distinct().Count(), 4, c.BackingKey + ": 화음 진행");
+                }
+            }
+            Assert.AreEqual(1, CalmSongBook.Get("mouse", Mood.Anxious).Difficulty);
+        }
+
+        [Test]
+        public void BackingLoopIsExactlyOneChartLoop()
+        {
+            // 반주 클립의 샘플 수가 악보 한 바퀴와 같아야, 클립을 이어 틀어도 판정 시간이 밀리지 않는다.
+            foreach (var key in new[] { "mouse", "bear" })
+            {
+                var chart = CalmSongBook.Get(key, Mood.Anxious);
+                var backing = Mixer.Render(CalmSongBook.BuildBacking(chart));
+                var harmony = Mixer.Render(CalmSongBook.BuildHarmony(chart));
+                int expected = (int)Math.Round(chart.LoopSeconds * SoundMath.SampleRate);
+                Assert.AreEqual(expected, backing.Frames, key);
+                Assert.AreEqual(expected, harmony.Frames, key);
+                Assert.Less(Math.Abs(backing.Frames - chart.LoopSeconds * SoundMath.SampleRate), 1.0);
+            }
+        }
+
+        [Test]
+        public void AllSoundKeysExistAndAreUnique()
+        {
+            var keys = SoundBank.All().Select(e => e.Key).ToList();
+            Assert.AreEqual(keys.Count, keys.Distinct().Count(), "키가 겹친다");
+            Assert.AreEqual(keys.Count, keys.Select(SoundBank.FileName).Distinct().Count(), "파일 이름이 겹친다");
+            var set = new HashSet<string>(keys);
+            foreach (var f in typeof(SoundKeys).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral))
+            {
+                Assert.IsTrue(set.Contains((string)f.GetValue(null)), "SoundBank에 없음: " + f.Name);
+            }
+            foreach (var c in CalmSongBook.All.Values)
+            {
+                Assert.IsTrue(set.Contains(c.BackingKey));
+                Assert.IsTrue(set.Contains(c.HarmonyKey));
+                foreach (Instrument inst in Enum.GetValues(typeof(Instrument)))
+                {
+                    foreach (int p in c.LanePitches) Assert.IsTrue(set.Contains(CalmSongBook.NoteKey(inst, p)), CalmSongBook.NoteKey(inst, p));
+                }
+            }
+            foreach (HabitatId h in Enum.GetValues(typeof(HabitatId)))
+            {
+                Assert.IsTrue(set.Contains(SoundKeys.HabitatMusic(h)));
+                foreach (TimeSlot t in Enum.GetValues(typeof(TimeSlot))) Assert.IsTrue(set.Contains(SoundKeys.HabitatAmbience(h, t)));
+            }
+        }
+
+        [Test]
+        public void EffectsAreShortQuietAndClean()
+        {
+            foreach (var e in SoundBank.All().Where(x => x.Category == SoundCategory.Sfx || x.Category == SoundCategory.Note))
+            {
+                var s = e.Render();
+                Assert.Greater(s.Frames, 100, e.Key);
+                Assert.LessOrEqual(s.Seconds, 4.0, e.Key + ": 효과음은 짧게");
+                Assert.IsFalse(s.Samples.Any(float.IsNaN), e.Key);
+                // 갑자기 큰 소리 금지: 최고 크기 0.8 이하(소리 규칙).
+                Assert.LessOrEqual(Mixer.Peak(s.Samples), 0.801f, e.Key);
+                Assert.AreEqual(1, s.Channels, e.Key + ": 효과음은 모노(용량)");
+            }
+        }
+
+        [Test]
+        public void LoopsHaveNoClickAtTheSeam()
+        {
+            foreach (var key in new[] { "calm.mouse.anxious", SoundKeys.AmbGlade })
+            {
+                var s = SoundBank.All().First(e => e.Key == key).Render();
+                int ch = s.Channels;
+                int n = s.Frames;
+                // 끝 샘플과 첫 샘플의 차이가 평소 이웃 샘플 차이의 몇 배 안이면 이음매에서 딸깍 소리가 안 난다.
+                double typical = 0;
+                for (int i = 1; i < n; i++) typical = Math.Max(typical, Math.Abs(s.Samples[i * ch] - s.Samples[(i - 1) * ch]));
+                double seam = Math.Abs(s.Samples[0] - s.Samples[(n - 1) * ch]);
+                Assert.LessOrEqual(seam, typical * 1.01 + 1e-4, key);
+                Assert.LessOrEqual(Mixer.Peak(s.Samples), 0.801f, key);
+            }
+        }
+
+        [Test]
+        public void RenderingIsDeterministic()
+        {
+            var e = SoundBank.All().First(x => x.Key == SoundKeys.BushRustle);
+            CollectionAssert.AreEqual(e.Render().Samples, e.Render().Samples);
+        }
+
+        [Test]
+        public void NoteNamesAndNotation()
+        {
+            Assert.AreEqual(60, SoundMath.NoteNameToMidi("C4"));
+            Assert.AreEqual(69, SoundMath.NoteNameToMidi("A4"));
+            Assert.AreEqual(54, SoundMath.NoteNameToMidi("F#3"));
+            Assert.AreEqual(82, SoundMath.NoteNameToMidi("Bb5"));
+            var part = new Part(Voice.Flute, 1f);
+            double end = Notation.Melody(part, 4, "C5:1 r:.5 D5:.5 E5!", 0.8f);
+            Assert.AreEqual(6.5, end, 1e-9);
+            Assert.AreEqual(3, part.Notes.Count);
+            Assert.AreEqual(5.5, part.Notes[1].Beat, 1e-9);
+            CollectionAssert.AreEqual(new[] { -1, 0, 3, -1 }, CalmSongBook.ParseSteps("-1|4-"));
+        }
+
+        [Test]
+        public void PlayerNotesAreInTune()
+        {
+            // 피리 A4(440Hz)를 그려 영점 교차 수로 높이를 잰다. 줄 뜯기(하프)는 소수 지연으로 맞췄는지 같이 본다.
+            foreach (var voice in new[] { Voice.Flute, Voice.Harp })
+            {
+                var b = Voices.Render(voice, 69, 0.5, 1f, 1);
+                int from = 4410, to = 4410 + 11025; // 0.1초 뒤부터 0.25초
+                int crossings = 0;
+                for (int i = from + 1; i < to; i++) if (b[i - 1] < 0 && b[i] >= 0) crossings++;
+                double hz = crossings / 0.25;
+                Assert.AreEqual(440, hz, 12, voice.ToString());
+            }
+        }
+    }
+}

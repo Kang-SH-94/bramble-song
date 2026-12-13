@@ -1,0 +1,127 @@
+// 역할: 에디터 메뉴 "Bramble Song → 소리 다시 만들기". 코드(SoundBank)로 모든 소리를 WAV로 그려 Audio/Generated에 넣는다.
+// 붙이는 곳: 없음 (에디터 전용). Unity가 열릴 때 소리 파일이 없거나 SoundBank.Version이 바뀌었으면 묻지 않고 스스로 만든다.
+// 결과물 규칙: Generated 폴더는 git에 올리지 않는다(.gitignore). 원본은 Scripts/Audio/Logic의 코드다.
+// 내용이 같은 파일은 다시 쓰지 않아서, 다시 만들어도 Unity가 바뀐 소리만 새로 가져온다.
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using BrambleSong.Logic.Sound;
+using UnityEditor;
+using UnityEngine;
+
+namespace BrambleSong.Audio.Editor
+{
+    [InitializeOnLoad]
+    public static class AudioGenerator
+    {
+        public const string GeneratedRoot = "Assets/_Project/Audio/Generated";
+        public const string OutputFolder = GeneratedRoot + "/Resources/" + SoundBank.ResourceFolder;
+        private const string VersionFile = GeneratedRoot + "/version.txt";
+
+        private static Dictionary<string, SoundCategory> categoryByFile;
+
+        static AudioGenerator()
+        {
+            // 에디터가 다 뜬 뒤 한 번 확인한다. 컴파일 직후 바로 쓰면 AssetDatabase가 아직 바쁠 수 있다.
+            EditorApplication.delayCall += AutoGenerateIfNeeded;
+        }
+
+        /// <summary>파일 이름(확장자 없이)으로 소리 종류를 찾는다. 가져오기 설정(AudioImportRules)이 쓴다.</summary>
+        public static bool TryGetCategory(string fileName, out SoundCategory category)
+        {
+            if (categoryByFile == null)
+            {
+                categoryByFile = new Dictionary<string, SoundCategory>();
+                foreach (var e in SoundBank.All()) categoryByFile[SoundBank.FileName(e.Key)] = e.Category;
+            }
+            return categoryByFile.TryGetValue(fileName, out category);
+        }
+
+        private static void AutoGenerateIfNeeded()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            string expected = VersionText();
+            if (File.Exists(VersionFile) && File.ReadAllText(VersionFile) == expected && Directory.Exists(OutputFolder)) return;
+            Debug.Log("[Audio] 소리 파일이 없거나 소리 코드가 바뀌어서 새로 만들어요.");
+            Generate();
+        }
+
+        [MenuItem("Bramble Song/소리 다시 만들기 (Generate Audio)")]
+        private static void Menu()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                // 작업 규칙 4번: Play 중에는 만들지 않고 안내만 한다.
+                var view = EditorWindow.focusedWindow;
+                if (view != null) view.ShowNotification(new GUIContent("Play를 멈춘 뒤 다시 눌러 주세요"));
+                Debug.LogWarning("[Audio] Play를 멈춘 뒤 다시 눌러 주세요.");
+                return;
+            }
+            Generate();
+        }
+
+        private static string VersionText()
+        {
+            return "SoundBank " + SoundBank.Version;
+        }
+
+        public static void Generate()
+        {
+            var entries = SoundBank.All().ToList();
+            var bytes = new byte[entries.Count][];
+            Directory.CreateDirectory(OutputFolder);
+            try
+            {
+                EditorUtility.DisplayProgressBar("소리 만들기", "곡과 효과음을 그리는 중…", 0f);
+                // 소리 하나하나는 서로 상관없는 계산이라 여러 CPU에서 나눠 그린다(시간 단축).
+                int done = 0;
+                Parallel.For(0, entries.Count, i =>
+                {
+                    var sound = entries[i].Render();
+                    bytes[i] = WavFile.Encode(sound.Samples, sound.Channels, SoundMath.SampleRate);
+                    System.Threading.Interlocked.Increment(ref done);
+                });
+
+                EditorUtility.DisplayProgressBar("소리 만들기", "파일에 쓰는 중…", 0.9f);
+                var keep = new HashSet<string>();
+                int written = 0;
+                AssetDatabase.StartAssetEditing();
+                try
+                {
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        string path = OutputFolder + "/" + SoundBank.FileName(entries[i].Key) + ".wav";
+                        keep.Add(Path.GetFileName(path));
+                        if (File.Exists(path) && SameBytes(path, bytes[i])) continue;
+                        File.WriteAllBytes(path, bytes[i]);
+                        written++;
+                    }
+                    // 목록에서 빠진 옛 소리는 지운다(쓰지 않는 에셋은 바로 지운다는 규칙).
+                    foreach (var file in Directory.GetFiles(OutputFolder, "*.wav"))
+                    {
+                        if (!keep.Contains(Path.GetFileName(file))) AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
+                    }
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
+                }
+                File.WriteAllText(VersionFile, VersionText());
+                AssetDatabase.Refresh();
+                Debug.Log("[Audio] 소리 " + entries.Count + "개 확인, " + written + "개 새로 씀 → " + OutputFolder);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+        }
+
+        private static bool SameBytes(string path, byte[] data)
+        {
+            var info = new FileInfo(path);
+            if (info.Length != data.Length) return false;
+            return File.ReadAllBytes(path).SequenceEqual(data);
+        }
+    }
+}

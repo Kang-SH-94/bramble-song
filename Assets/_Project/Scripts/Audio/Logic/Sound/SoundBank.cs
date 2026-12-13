@@ -1,0 +1,70 @@
+// 역할: 게임에 들어가는 모든 소리의 목록(키, 종류, 만드는 함수). 소리 만들기 메뉴와 미리듣기 도구가 이 목록을 그대로 돈다.
+// 붙이는 곳: 없음 (엔진 없는 코드).
+// 소리를 고치면 Version을 올린다. Unity가 열릴 때 버전이 다르면 소리를 다시 만든다.
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic.Sound
+{
+    /// <summary>소리 종류. 종류마다 Unity 가져오기 설정(압축 방식)이 다르다.</summary>
+    public enum SoundCategory
+    {
+        Music = 0,        // 배경음악: Vorbis, 메모리에 압축해 둔 채로 재생
+        CalmBacking = 1,  // 달래기 반주: Vorbis, 박자를 맞추려고 불러올 때 풀어 둔다
+        CalmHarmony = 2,  // 어울림 겹: 반주와 같다
+        Note = 3,         // 플레이어 악기 음: ADPCM, 짧고 자주 나서 풀어 둔다
+        Sfx = 4,          // 효과음: ADPCM
+        Ambience = 5,     // 환경음(바람, 물): Vorbis
+        Jingle = 6,       // 짧은 곡(친해짐, 하루 끝): Vorbis
+    }
+
+    public sealed class SoundEntry
+    {
+        public string Key;
+        public SoundCategory Category;
+        public Func<RenderedSound> Render;
+
+        public bool Loops
+        {
+            get { return Category == SoundCategory.Music || Category == SoundCategory.CalmBacking || Category == SoundCategory.CalmHarmony || Category == SoundCategory.Ambience; }
+        }
+    }
+
+    public static class SoundBank
+    {
+        /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
+        public const int Version = 1;
+
+        /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
+        public const string ResourceFolder = "Sound";
+
+        /// <summary>파일 이름에는 점 대신 밑줄을 쓴다(확장자와 헷갈리지 않게).</summary>
+        public static string FileName(string key)
+        {
+            return key.Replace('.', '_');
+        }
+
+        public static IEnumerable<SoundEntry> All()
+        {
+            foreach (var chart in BrambleSong.Logic.CalmSongBook.All.Values)
+            {
+                var c = chart;
+                yield return new SoundEntry { Key = c.BackingKey, Category = SoundCategory.CalmBacking, Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildBacking(c)) };
+                yield return new SoundEntry { Key = c.HarmonyKey, Category = SoundCategory.CalmHarmony, Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildHarmony(c)) };
+            }
+            foreach (var pair in BrambleSong.Logic.CalmSongBook.AllPlayerNotes())
+            {
+                var p = pair;
+                yield return new SoundEntry
+                {
+                    Key = BrambleSong.Logic.CalmSongBook.NoteKey(p.Key, p.Value),
+                    Category = SoundCategory.Note,
+                    Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildPlayerNote(p.Key, p.Value), true),
+                };
+            }
+            foreach (var e in MusicBook.Entries()) yield return e;
+            foreach (var e in SfxBook.Entries()) yield return e;
+            foreach (var e in AmbienceBook.Entries()) yield return e;
+        }
+    }
+}

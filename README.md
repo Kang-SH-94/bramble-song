@@ -19,12 +19,13 @@ Assets/_Project/
   Scripts/<기능>/Logic/  엔진 없는 게임 규칙 (BrambleSong.Logic 어셈블리)
   Tests/EditMode/        규칙 테스트 (Unity Test Runner와 자동 검사에서 함께 돈다)
   Art/Source/            그림 원본(글자 격자). 메뉴 Bramble Song → 그림 만들기가 Art/Generated에 PNG·아틀라스를 만든다(git 제외)
-  Prefabs/  Scenes/  Audio/  Localization/
+  Prefabs/  Scenes/  Localization/
+  Audio/                 소리 만들기 메뉴가 만드는 결과물(git에 안 올림)
 tests/LogicTests/        Unity 없이 규칙 테스트를 돌리는 dotnet 프로젝트
 tools/                   자동 검사 도구, tools/art/preview.py는 Unity 없이 그림 시안을 그린다
 ```
 
-기능 폴더: `Core`(공통), `Monsters`(괴물), `Calming`(악기 알아보기·달래기·경계·사나운 괴물), `Ranch`(목장·먹이·번식·판매), `Save`(저장).
+기능 폴더: `Core`(공통), `Monsters`(괴물), `Calming`(악기 알아보기·달래기·경계·사나운 괴물), `Ranch`(목장·먹이·번식·판매), `Save`(저장), `Audio`(소리 재생, 작곡·합성 코드).
 
 ## 자동 검사
 
@@ -34,3 +35,12 @@ PR마다 GitHub Actions(깃허브 자동 실행)가 규칙 테스트와 `.meta` 
 dotnet test tests/LogicTests/LogicTests.csproj
 python3 tools/check_meta.py
 ```
+
+## 소리
+
+모든 음악·효과음은 `Scripts/Audio/Logic`의 코드로 작곡·합성한다(녹음·외부 곡 없음). Unity를 열면 소리 파일이 없을 때 스스로 만들고, 다시 만들려면 `Bramble Song → 소리 다시 만들기`를 누른다. Unity 없이 WAV로 뽑아 들어 보려면:
+
+```
+dotnet run -c Release --project tools/AudioPreview -- 출력폴더
+```
+
