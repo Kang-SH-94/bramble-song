@@ -17,14 +17,18 @@ namespace BrambleSong.Logic
         public List<string> HintKeys = new List<string>();
     }
 
+    /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
     [Serializable]
     public sealed class EggData
     {
         public string SpeciesId;
-        public int ParentA;
-        public int ParentB;
-        public int LaidDay;
+        public double Hp;
+        public double Attack;
+        public double Speed;
+        public bool ParentVariant;
     }
+
+
 
     [Serializable]
     public sealed class SaveData
@@ -41,7 +45,41 @@ namespace BrambleSong.Logic
         public List<Instrument> OwnedInstruments = new List<Instrument> { Instrument.Flute };
         public bool HasSoftBoots;
         public bool HasMossCloak;
-        public List<Facility> Facilities = new List<Facility>();
+        /// <summary>건물 레벨. 순서는 BuildingId 숫자. 목장과 먹이 창고는 처음부터 1레벨.</summary>
+        public List<int> BuildingLevels = NewBuildingLevels();
+        /// <summary>재료 개수. 순서는 CraftMaterial 숫자.</summary>
+        public List<int> Materials = new List<int>();
+
+        public static List<int> NewBuildingLevels()
+        {
+            return new List<int> { 1, 0, 0, 1, 0, 0 };
+        }
+
+        public int LevelOf(BuildingId b)
+        {
+            int i = (int)b;
+            return i < BuildingLevels.Count ? BuildingLevels[i] : 0;
+        }
+
+        public void SetLevel(BuildingId b, int level)
+        {
+            int i = (int)b;
+            while (BuildingLevels.Count <= i) BuildingLevels.Add(0);
+            BuildingLevels[i] = level;
+        }
+
+        public int MaterialCount(CraftMaterial m)
+        {
+            int i = (int)m;
+            return i < Materials.Count ? Materials[i] : 0;
+        }
+
+        public void AddMaterial(CraftMaterial m, int amount)
+        {
+            int i = (int)m;
+            while (Materials.Count <= i) Materials.Add(0);
+            Materials[i] += amount;
+        }
         public List<DexEntry> Dex = new List<DexEntry>();
         public List<EggData> Eggs = new List<EggData>();
 
@@ -89,7 +127,8 @@ namespace BrambleSong.Logic
             if (data.Ranch == null) data.Ranch = new List<MonsterInstance>();
             if (data.CompanionIds == null) data.CompanionIds = new List<int>();
             if (data.OwnedInstruments == null || data.OwnedInstruments.Count == 0) data.OwnedInstruments = new List<Instrument> { Instrument.Flute };
-            if (data.Facilities == null) data.Facilities = new List<Facility>();
+            if (data.BuildingLevels == null || data.BuildingLevels.Count == 0) data.BuildingLevels = SaveData.NewBuildingLevels();
+            if (data.Materials == null) data.Materials = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
             data.Version = SaveData.CurrentVersion;

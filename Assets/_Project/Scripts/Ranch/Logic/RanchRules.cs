@@ -11,27 +11,31 @@ namespace BrambleSong.Logic
 
     public static class RanchRules
     {
-        public static int FoodCost(Food food)
+        /// <param name="pantryLevel">먹이 창고 레벨. 2 이상이면 1냥 싸다.</param>
+        public static int FoodCost(Food food, int pantryLevel = 1)
         {
-            return food == Food.Berry ? 3 : 4;
+            int cost = food == Food.Berry ? 3 : 4;
+            return pantryLevel >= 2 ? cost - 1 : cost;
         }
 
         /// <summary>
         /// 괴물마다 하루 한 번만 먹일 수 있다. 성공하면 돈을 빼고 능력치를 올린다.
         /// 고기: 힘 +1, 열매: 체력 +2, 꿀: 빠르기 +1.
         /// </summary>
-        public static FeedResult Feed(MonsterInstance monster, Food food, int today, ref int coins)
+        public static FeedResult Feed(MonsterInstance monster, Food food, int today, ref int coins, int pantryLevel = 1)
         {
             if (monster.LastFedDay == today) return FeedResult.AlreadyFedToday;
-            int cost = FoodCost(food);
+            int cost = FoodCost(food, pantryLevel);
             if (coins < cost) return FeedResult.NotEnoughCoins;
             coins -= cost;
             monster.LastFedDay = today;
+            // 먹이 창고 3레벨: 먹이 효과가 하나 더 크다.
+            int extra = pantryLevel >= 3 ? 1 : 0;
             switch (food)
             {
-                case Food.Meat: monster.Attack += 1; break;
-                case Food.Berry: monster.Hp += 2; break;
-                case Food.Honey: monster.Speed += 1; break;
+                case Food.Meat: monster.Attack += 1 + extra; break;
+                case Food.Berry: monster.Hp += 2 + extra; break;
+                case Food.Honey: monster.Speed += 1 + extra; break;
             }
             return FeedResult.Fed;
         }
@@ -42,11 +46,11 @@ namespace BrambleSong.Logic
             return spec.RanchValue * 3 + (monster.Level - 1) * 3 + (monster.IsVariant ? 15 : 0);
         }
 
-        /// <summary>한 마리의 하루 목장 수입. 꽃밭이 있으면 20% 더.</summary>
-        public static int DailyIncome(MonsterInstance monster, MonsterSpec spec, bool hasFlowerBed)
+        /// <summary>한 마리의 하루 목장 수입. 마을에 좋아하는 자리가 있으면(기분 좋음) 25% 더.</summary>
+        public static int DailyIncome(MonsterInstance monster, MonsterSpec spec, bool isHappy)
         {
             int raw = spec.RanchValue + (monster.IsVariant ? 4 : 0) + monster.Level / 3;
-            return (int)Math.Round(raw * (hasFlowerBed ? 1.2 : 1.0));
+            return (int)Math.Round(raw * (isHappy ? 1.25 : 1.0));
         }
 
         public const int BreedCost = 5;
@@ -57,22 +61,36 @@ namespace BrambleSong.Logic
             return a != null && b != null && a.Id != b.Id && a.SpeciesId == b.SpeciesId && coins >= BreedCost;
         }
 
+        /// <summary>짝짓기: 돈을 빼고 알을 만든다. 알은 다음 날 아침에 깨어난다.</summary>
+        public static EggData Breed(MonsterInstance a, MonsterInstance b, ref int coins)
+        {
+            coins -= BreedCost;
+            return new EggData
+            {
+                SpeciesId = a.SpeciesId,
+                Hp = (a.Hp + b.Hp) / 2.0,
+                Attack = (a.Attack + b.Attack) / 2.0,
+                Speed = (a.Speed + b.Speed) / 2.0,
+                ParentVariant = a.IsVariant || b.IsVariant,
+            };
+        }
+
         /// <summary>
         /// 새끼: 부모 능력치 평균에서 ±10% 흔들린다. 변종은 12%(부모 중 변종이 있으면 30%) 확률로 나오고 20% 강하다.
         /// </summary>
-        public static MonsterInstance Hatch(int id, MonsterInstance a, MonsterInstance b, IRandom random)
+        /// <param name="variantBonus">부화장 레벨로 오르는 변종 확률(0~).</param>
+        public static MonsterInstance Hatch(int id, EggData egg, IRandom random, double variantBonus = 0)
         {
-            bool parentVariant = a.IsVariant || b.IsVariant;
-            bool variant = random.NextDouble() < (parentVariant ? 0.3 : 0.12);
+            bool variant = random.NextDouble() < (egg.ParentVariant ? 0.3 : 0.12) + variantBonus;
             double f = variant ? 1.2 : 1.0;
             return new MonsterInstance
             {
                 Id = id,
-                SpeciesId = a.SpeciesId,
+                SpeciesId = egg.SpeciesId,
                 IsVariant = variant,
-                Hp = MonsterInstance.Roll((a.Hp + b.Hp) / 2.0, f, random),
-                Attack = MonsterInstance.Roll((a.Attack + b.Attack) / 2.0, f, random),
-                Speed = MonsterInstance.Roll((a.Speed + b.Speed) / 2.0, f, random),
+                Hp = MonsterInstance.Roll(egg.Hp, f, random),
+                Attack = MonsterInstance.Roll(egg.Attack, f, random),
+                Speed = MonsterInstance.Roll(egg.Speed, f, random),
             };
         }
     }

@@ -22,5 +22,12 @@ namespace BrambleSong.Logic
         Calm = 4,   // 모든 경계가 덜 오른다
     }
 
-    public enum Facility { None = 0, Pond = 1, FlowerBed = 2 }
+    /// <summary>목장 안의 구역. 목장 레벨이 오르면 열린다. 괴물마다 좋아하는 구역이 있다.</summary>
+    public enum RanchArea { None = 0, Water = 1, Shade = 2, Flowers = 3, Rocks = 4, Light = 5, Hay = 6 }
+
+    /// <summary>서식지에서 모으는 건물 재료.</summary>
+    public enum CraftMaterial { Wood = 0, Reed = 1, Stone = 2, Moss = 3, Fang = 4 }
+
+    /// <summary>마을 건물. 레벨 0은 아직 안 지은 것.</summary>
+    public enum BuildingId { Ranch = 0, Workshop = 1, Nursery = 2, Pantry = 3, TrainingYard = 4, Lookout = 5 }
 }
