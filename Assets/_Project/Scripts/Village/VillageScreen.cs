@@ -38,13 +38,18 @@ namespace BrambleSong.Village
         private string hudLine;
         private int hudCoins = int.MinValue, hudDay = -1, hudMaterialsHash = -1;
 
-        /// <summary>건물 창이 열려 있는지. 일시정지 메뉴가 같은 Esc로 함께 열리지 않게 UI 쪽이 읽는다.</summary>
-        public static bool IsPanelOpen { get; private set; }
+        /// <summary>
+        /// 건물 창이 열려 있는지(이번 프레임이나 바로 앞 프레임). 일시정지 메뉴가 창을 닫는 같은 Esc로 함께 열리지 않게 UI 쪽이 읽는다.
+        /// 앞 프레임까지 보는 까닭: 어느 스크립트의 Update가 먼저 도는지 정해져 있지 않아서, 창이 닫힌 그 프레임에도 true여야 한다.
+        /// </summary>
+        public static bool IsPanelOpen { get { return Time.frameCount - lastPanelFrame <= 1; } }
+
+        private static int lastPanelFrame = -10;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
-            IsPanelOpen = false; // 도메인 다시 불러오기를 끈 에디터 설정에서도 지난 Play 값이 남지 않게
+            lastPanelFrame = -10; // 도메인 다시 불러오기를 끈 에디터 설정에서도 지난 Play 값이 남지 않게
             GameRoot.ScreenFactories[GameScreen.Village] = Create;
         }
 
@@ -168,7 +173,7 @@ namespace BrambleSong.Village
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
             walker.InputLocked = openPanel != null;
-            IsPanelOpen = openPanel != null;
+            if (openPanel != null) lastPanelFrame = Time.frameCount;
             if (root.FocusPaused) return;
             UpdateToast();
 
@@ -188,11 +193,6 @@ namespace BrambleSong.Village
             }
 
             if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
-        }
-
-        private void OnDestroy()
-        {
-            IsPanelOpen = false;
         }
 
         private void ClosePanel()
