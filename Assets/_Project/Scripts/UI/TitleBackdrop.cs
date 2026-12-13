@@ -1,5 +1,5 @@
 // 역할: 타이틀 화면 뒤 그림. 밤 숲의 덤불 실루엣 겹을 코드로 그린 작은 텍스처(픽셀)를 화면에 정수배로 키워 깐다.
-// 붙이는 곳: 없음 (정적 도구). 그림 스레드가 타이틀 그림을 만들면 이 파일만 바꾸면 된다.
+// 붙이는 곳: 없음 (정적 도구). 그림 스레드의 타이틀 그림(ui.title.backdrop)이 있으면 그걸 깔고, 없으면 코드로 그린 그림을 깐다.
 // 텍스처는 한 번만 만들고 다시 쓴다. 저장하지 않는다 (코드로 만드는 결과물은 git에 올리지 않는다).
 using UnityEngine;
 
@@ -16,8 +16,15 @@ namespace BrambleSong.UI
             texture = null;
         }
 
+        /// <summary>그림 스레드의 타이틀 그림 키 (240×135, 글자 없음).</summary>
+        public const string ArtKey = "ui.title.backdrop";
+
         public static void Draw(int logicalW, int logicalH)
         {
+            // 그림 표가 있으면(그림 만들기 메뉴를 돌렸으면) 그림 스레드의 타이틀 그림을 쓴다.
+            // Provider를 직접 묻는 이유: SpriteRegistry.Get은 그림이 없을 때 임시 덩어리를 주는데, 타이틀엔 코드 배경이 낫다.
+            var art = SpriteRegistry.Provider != null ? SpriteRegistry.Provider(ArtKey) : null;
+            if (art != null) { DrawSprite(art); return; }
             if (texture == null) texture = Build();
             // 화면비가 달라도(21:9 등) 비율을 지키고 넘치는 쪽은 잘라서 채운다. 빈 곳은 하늘색으로.
             MenuDraw.FillScreen(new Rect(0, 0, Screen.width, Screen.height), Sky(0.5f));
@@ -25,6 +32,18 @@ namespace BrambleSong.UI
             float s = Mathf.Ceil(scale); // 정수배로 키워 픽셀 크기를 고르게
             float w = TexW * s, h = TexH * s;
             GUI.DrawTexture(new Rect((Screen.width - w) / 2, Screen.height - h, w, h), texture);
+        }
+
+        private static void DrawSprite(Sprite art)
+        {
+            var tr = art.textureRect;
+            float scale = Mathf.Ceil(Mathf.Max(Screen.width / tr.width, Screen.height / tr.height)); // 정수배로 키워 픽셀을 고르게
+            float w = tr.width * scale, h = tr.height * scale;
+            MenuDraw.FillScreen(new Rect(0, 0, Screen.width, Screen.height), Sky(0.5f));
+            var tex = art.texture;
+            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            // 넘치는 쪽은 가운데를 기준으로 잘린다 (21:9면 위아래, 16:10이면 양옆).
+            GUI.DrawTextureWithTexCoords(new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h), tex, uv);
         }
 
         private static Color Sky(float t)
