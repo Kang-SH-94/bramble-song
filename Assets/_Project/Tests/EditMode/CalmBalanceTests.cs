@@ -71,5 +71,17 @@ namespace BrambleSong.Tests
             Assert.AreEqual(-1, Simulate("deer", 2, 0));
             Assert.AreEqual(-1, Simulate("wolf", 2, 0));
         }
+
+        [Test]
+        public void GradeRanks()
+        {
+            Assert.AreEqual(CalmRank.S, CalmGrade.Rank(10, 1, 0));
+            Assert.AreEqual(CalmRank.A, CalmGrade.Rank(9, 1, 1));
+            Assert.AreEqual(CalmRank.B, CalmGrade.Rank(4, 4, 3));
+            Assert.AreEqual(CalmRank.C, CalmGrade.Rank(1, 2, 6));
+            Assert.AreEqual(CalmRank.C, CalmGrade.Rank(0, 0, 0));
+            Assert.AreEqual(3, CalmGrade.Bonus(CalmRank.S));
+            Assert.AreEqual(0, CalmGrade.Bonus(CalmRank.C));
+        }
     }
 }

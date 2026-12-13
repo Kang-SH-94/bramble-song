@@ -238,6 +238,12 @@ namespace BrambleSong
             string title = res.Fierce ? Hud.Text("result.title_fierce", "사나운 괴물을 길들였어요!") : Hud.Text("result.title", "길들였어요!");
             if (m.IsVariant) title += "  " + Hud.Text("result.variant", "★ 반짝이");
             GUI.Label(new Rect(r.x, r.y + 8 * s, r.width, 22 * s), title, Hud.Style(14, TextAnchor.MiddleCenter, true));
+            // 연주 등급: 오른쪽 위에 크게.
+            var rs = Hud.Style(24, TextAnchor.MiddleCenter, true);
+            var oldC = rs.normal.textColor;
+            rs.normal.textColor = RankColor(res.Rank);
+            GUI.Label(new Rect(r.xMax - 52 * s, r.y + 34 * s, 40 * s, 34 * s), res.Rank.ToString(), rs);
+            rs.normal.textColor = oldC;
 
             var portrait = new Rect(r.x + 14 * s, r.y + 40 * s, 76 * s, 76 * s);
             Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
@@ -254,12 +260,24 @@ namespace BrambleSong
             GUI.Label(new Rect(r.x + 14 * s, r.y + 142 * s, r.width - 28 * s, 18 * s),
                 Hud.Format("result.rhythm", "완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}", res.Perfect, res.Good, res.Miss, res.BestCombo), Hud.Style(11));
             string reward = Hud.Format("result.reward", "보상 +{0}냥", res.Reward);
+            if (res.RankBonus > 0) reward += " " + Hud.Format("result.rank_bonus", "(연주 {0} +{1})", res.Rank.ToString(), res.RankBonus);
             if (res.Fierce) reward += " · " + Hud.Format("result.fang", "{0} +{1}", HintText.MaterialName(CraftMaterial.Fang), BuildingRules.FangsFromFierce);
             GUI.Label(new Rect(r.x + 14 * s, r.y + 160 * s, r.width - 28 * s, 18 * s), reward, Hud.Style(11, TextAnchor.UpperLeft, true));
             if (res.RanchFull)
                 GUI.Label(new Rect(r.x + 14 * s, r.y + 178 * s, r.width - 28 * s, 18 * s),
                     Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요."), Hud.Style(11));
             Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+        }
+
+        private static Color RankColor(CalmRank r)
+        {
+            switch (r)
+            {
+                case CalmRank.S: return new Color(1f, 0.85f, 0.35f);
+                case CalmRank.A: return new Color(0.6f, 0.9f, 0.6f);
+                case CalmRank.B: return new Color(0.6f, 0.78f, 0.95f);
+                default: return new Color(0.8f, 0.76f, 0.7f);
+            }
         }
 
         /// <summary>스프라이트 한 장을 칸 안에 비율 맞춰 그린다(정수배로 키워 픽셀이 고르게).</summary>
