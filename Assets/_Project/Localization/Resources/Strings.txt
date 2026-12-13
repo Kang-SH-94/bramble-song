@@ -364,3 +364,4 @@ calm.note.do	도	Do	ド	Do
 calm.note.re	레	Re	レ	Re
 calm.note.mi	미	Mi	ミ	Mi
 calm.note.sol	솔	Sol	ソ	Sol
+village.ranch.wants	{0} 구역을 좋아해요(목장 {1}레벨)	Likes the {0} area (Ranch Lv {1})	{0}エリアが好き(牧場レベル{1})	喜欢{0}区(牧场等级{1})

@@ -36,6 +36,14 @@ namespace BrambleSong.Logic
             return save.Ranch.Count + save.Eggs.Count < RanchCapacity(save);
         }
 
+        /// <summary>이 구역이 열리는 목장 레벨. 어느 레벨에서도 안 열리면 0.</summary>
+        public static int RanchLevelFor(RanchArea area)
+        {
+            for (int lv = 1; lv <= BuildingRules.MaxLevel; lv++)
+                if (BuildingRules.OpenAreas(lv).Contains(area)) return lv;
+            return 0;
+        }
+
         // ---------- 부화장 ----------
 
         /// <summary>번식 버튼을 흐리게 할지, 안 되면 왜 안 되는지 화면에 알릴 때 쓴다.</summary>

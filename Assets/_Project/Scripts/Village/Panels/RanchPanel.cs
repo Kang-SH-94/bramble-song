@@ -15,6 +15,7 @@ namespace BrambleSong.Village
         private readonly BuildingSection building;
         // 괴물 줄 글자는 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private readonly List<string> rowTexts = new List<string>();
+        private readonly List<string> moodTexts = new List<string>();
         private readonly List<string> foodLabels = new List<string>();
         private string header;
         private int builtForVersion = -1;
@@ -38,7 +39,7 @@ namespace BrambleSong.Village
             version++;
         }
 
-        private float RowHeight { get { return 46 * VillageGui.S; } }
+        private float RowHeight { get { return 60 * VillageGui.S; } }
 
         protected override float ContentHeight(float width)
         {
@@ -55,15 +56,23 @@ namespace BrambleSong.Village
                 save.Ranch.Count, VillageRules.RanchCapacity(save), save.CompanionIds.Count, save.CompanionSlots);
             var areas = Ctx.Root.RanchAreas();
             rowTexts.Clear();
+            moodTexts.Clear();
             foreach (var m in save.Ranch)
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 bool happy = spec != null && spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea);
                 int income = spec != null ? RanchRules.DailyIncome(m, spec, happy) : 0;
                 string name = VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : "");
+                // 기분이 좋으면 그렇다고, 아니면 좋아하는 구역과 그 구역이 열리는 목장 레벨을 알려 목장을 키울 이유를 보여 준다.
+                string mood = "";
+                if (happy) mood = VillageText.Get("village.ranch.happy", "기분 좋음");
+                else if (spec != null && spec.FavoriteArea != RanchArea.None)
+                    mood = VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
+                        HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
+                // 줄이 길어 칸을 넘지 않게 기분은 둘째 줄에 따로 쓴다.
                 rowTexts.Add(VillageText.Format("village.ranch.row", "{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}냥{6}",
-                    name, m.Level, m.Hp, m.Attack, m.Speed, income,
-                    happy ? " · " + VillageText.Get("village.ranch.happy", "기분 좋음") : ""));
+                    name, m.Level, m.Hp, m.Attack, m.Speed, income, ""));
+                moodTexts.Add(mood);
             }
             foodLabels.Clear();
             int pantry = save.LevelOf(BuildingId.Pantry);
@@ -89,8 +98,9 @@ namespace BrambleSong.Village
             {
                 var m = save.Ranch[i];
                 VillageGui.Label(new Rect(r.x, y, r.width, 18 * s), rowTexts[i], 11);
+                VillageGui.Label(new Rect(r.x + 8 * s, y + 17 * s, r.width - 8 * s, 16 * s), moodTexts[i], 10, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 float x = r.x;
-                float by = y + 20 * s;
+                float by = y + 34 * s;
                 bool isCompanion = save.CompanionIds.Contains(m.Id);
                 // 오늘 서식지에서 쓰러진 괴물은 그날은 쉰다(동료로 못 고른다). 이미 동료였다면 빼기만 할 수 있다.
                 bool downed = Ctx.Root.Day.DownedToday.Contains(m.Id);
