@@ -101,9 +101,8 @@ namespace BrambleSong.Guide
                 else if (flow.Meter01 != before) shown.Progress = -2f; // 진행 막대만 새로 (글은 그대로)
             }
 
-            var prompt = flow.Current(screen);
-            // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내는 숨긴다.
-            if (!Tutorial.Enabled && prompt.Kind == PromptKind.Hint) prompt = default(TutorialPrompt);
+            // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내(첫 환영 카드 포함)는 숨긴다.
+            var prompt = flow.Current(screen, Tutorial.Enabled);
 
             if (prompt.Kind == PromptKind.Card && UiRoot.Instance != null && !UiRoot.Instance.IsOpen<TutorialCardScreen>())
             {
