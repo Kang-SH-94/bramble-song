@@ -1,0 +1,144 @@
+// 역할: 옵션 값(화면, 소리, 언어, 키 설정)과 그 값을 허용 범위로 바로잡는 규칙.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 파일 읽기·쓰기와 실제 적용은 Unity 쪽 GameSettings가 맡는다.
+// 저장 파일(settings.json)에 버전을 넣고, 형식이 바뀌면 Migrate에서 옮긴다 (작업 규칙 8번).
+using System;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>화면 모드. 옵션 파일에 숫자로 들어가므로 끝에만 추가한다.</summary>
+    public enum WindowMode
+    {
+        Fullscreen = 0, // 전용 전체 화면
+        Borderless = 1, // 테두리 없는 창 (Alt+Tab이 빠르다, 기본값)
+        Windowed = 2,
+    }
+
+    [Serializable]
+    public sealed class SettingsData
+    {
+        public const int CurrentVersion = 1;
+
+        public int Version = CurrentVersion;
+
+        /// <summary>Language 숫자. -1이면 아직 안 골랐다는 뜻이라 컴퓨터 언어를 따른다.</summary>
+        public int Language = -1;
+
+        public WindowMode WindowMode = WindowMode.Borderless;
+        /// <summary>0이면 모니터 해상도를 그대로 쓴다.</summary>
+        public int ResolutionWidth;
+        public int ResolutionHeight;
+
+        public int FrameLimit = 60;
+        public bool VSync = true;
+
+        /// <summary>음량 0~100.</summary>
+        public int MasterVolume = 70;
+        public int MusicVolume = 60;
+        public int SfxVolume = 70;
+
+        /// <summary>판정 때 소리 지연을 얼마나 보정할지(ms). +면 늦게 누른 것도 맞게 친다.</summary>
+        public int AudioOffsetMs;
+
+        /// <summary>화면 흔들림 (작업 규칙 10번: 끌 수 있어야 한다).</summary>
+        public bool ScreenShake = true;
+
+        /// <summary>Input System의 바뀐 키 목록(SaveBindingOverridesAsJson 결과). 비어 있으면 기본 키.</summary>
+        public string KeyBindings = string.Empty;
+
+        public SettingsData Clone()
+        {
+            return (SettingsData)MemberwiseClone();
+        }
+    }
+
+    public static class SettingsRules
+    {
+        /// <summary>프레임 제한 고르기 칸 (작업 규칙 1번 목표 수치).</summary>
+        public static readonly int[] FrameLimitOptions = { 30, 60, 120, 144, 165 };
+
+        public const int VolumeMin = 0;
+        public const int VolumeMax = 100;
+        public const int VolumeStep = 10;
+
+        public const int AudioOffsetMin = -150;
+        public const int AudioOffsetMax = 150;
+        public const int AudioOffsetStep = 5;
+
+        /// <summary>창 모드에서 너무 작은 창은 글자가 잘려서 막는다.</summary>
+        public const int MinWidth = 960;
+        public const int MinHeight = 540;
+
+        /// <summary>읽은 값이 망가졌거나 범위를 벗어났어도 게임이 켜지게 바로잡는다.</summary>
+        public static void Sanitize(SettingsData data)
+        {
+            if (data.Language < -1 || data.Language >= LanguageCodes.All.Length) data.Language = -1;
+            if (!Enum.IsDefined(typeof(WindowMode), data.WindowMode)) data.WindowMode = WindowMode.Borderless;
+            if (data.ResolutionWidth < MinWidth || data.ResolutionHeight < MinHeight)
+            {
+                data.ResolutionWidth = 0;
+                data.ResolutionHeight = 0;
+            }
+            data.FrameLimit = NearestFrameLimit(data.FrameLimit);
+            data.MasterVolume = Clamp(data.MasterVolume, VolumeMin, VolumeMax);
+            data.MusicVolume = Clamp(data.MusicVolume, VolumeMin, VolumeMax);
+            data.SfxVolume = Clamp(data.SfxVolume, VolumeMin, VolumeMax);
+            data.AudioOffsetMs = Clamp(data.AudioOffsetMs, AudioOffsetMin, AudioOffsetMax);
+            if (data.KeyBindings == null) data.KeyBindings = string.Empty;
+        }
+
+        /// <summary>옛 버전 옵션을 지금 형식으로 옮긴다. 지금보다 새 버전이면 false(기본값으로 시작).</summary>
+        public static bool Migrate(SettingsData data)
+        {
+            if (data.Version > SettingsData.CurrentVersion) return false;
+            // 버전 1이 첫 형식이다. 형식이 바뀌면 if (data.Version == 1) { ...; data.Version = 2; } 를 여기에 더한다.
+            data.Version = SettingsData.CurrentVersion;
+            Sanitize(data);
+            return true;
+        }
+
+        public static int NearestFrameLimit(int fps)
+        {
+            int best = FrameLimitOptions[0];
+            for (int i = 1; i < FrameLimitOptions.Length; i++)
+            {
+                if (Math.Abs(FrameLimitOptions[i] - fps) < Math.Abs(best - fps)) best = FrameLimitOptions[i];
+            }
+            return best;
+        }
+
+        /// <summary>고르기 칸에서 왼쪽(-1)·오른쪽(+1)으로 옮긴 값. 끝에서는 반대쪽으로 돈다.</summary>
+        public static int StepOption(int[] options, int current, int direction)
+        {
+            int index = Array.IndexOf(options, current);
+            if (index < 0) index = 0;
+            int n = options.Length;
+            return options[((index + direction) % n + n) % n];
+        }
+
+        public static int StepClamped(int value, int step, int min, int max, int direction)
+        {
+            return Clamp(value + step * direction, min, max);
+        }
+
+        /// <summary>
+        /// 음량 칸(0~100)을 실제 소리 크기(0~1)로 바꾼다. 사람 귀는 소리 크기를 로그로 느껴서,
+        /// 그대로 나누면 위쪽 칸은 차이가 거의 없다. 제곱 곡선으로 칸마다 비슷하게 커지게 한다.
+        /// </summary>
+        public static float VolumeToGain(int volume)
+        {
+            float v = Clamp(volume, VolumeMin, VolumeMax) / 100f;
+            return v * v;
+        }
+
+        /// <summary>수직동기화를 켜면 모니터 주사율을 따르므로 프레임 제한은 쓰이지 않는다 (옵션 칸을 흐리게 한다).</summary>
+        public static bool FrameLimitApplies(SettingsData data)
+        {
+            return !data.VSync;
+        }
+
+        private static int Clamp(int v, int min, int max)
+        {
+            return v < min ? min : v > max ? max : v;
+        }
+    }
+}

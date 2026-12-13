@@ -54,7 +54,7 @@ namespace BrambleSong
         private void Awake()
         {
             Instance = this;
-            Application.targetFrameRate = 60;
+            // 프레임 제한·수직동기화는 옵션(GameSettings)이 씬보다 먼저 정한다. 여기서 덮어쓰지 않는다.
             Save = SaveService.Load();
             Day = new DayProgress();
             SetupCamera();
