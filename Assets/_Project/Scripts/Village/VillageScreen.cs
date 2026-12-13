@@ -170,8 +170,8 @@ namespace BrambleSong.Village
             var spread = new SeededRandom(save.Ranch.Count * 31 + save.Day);
             foreach (var m in save.Ranch)
             {
-                // 동료는 울타리 안이 아니라 플레이어 뒤를 따라온다.
-                if (save.CompanionIds.Contains(m.Id)) continue;
+                // 동료는 울타리 안이 아니라 플레이어 뒤를 따라온다. 오늘 쓰러진 동료는 울타리에서 쉰다.
+                if (IsFollowing(m.Id)) continue;
                 float x = pen.X + 1f + (float)spread.NextDouble() * (pen.W - 2f);
                 float y = pen.Y + 1f + (float)spread.NextDouble() * (pen.H - 2f);
                 var sr = Place("monster", x, y, OrderStanding, monsterRoot);
@@ -182,17 +182,24 @@ namespace BrambleSong.Village
             RefreshPrompts();
         }
 
+        private bool IsFollowing(int monsterId)
+        {
+            return ctx.Save.CompanionIds.Contains(monsterId) && !ctx.Root.Day.DownedToday.Contains(monsterId);
+        }
+
         private void SpawnCompanions()
         {
             if (walker == null) return;
             var save = ctx.Save;
+            int order = 0;
             for (int i = 0; i < save.CompanionIds.Count; i++)
             {
+                if (!IsFollowing(save.CompanionIds[i])) continue;
                 var m = save.FindMonster(save.CompanionIds[i]);
                 if (m == null) continue;
                 var sr = Place("monster", walker.transform.position.x, walker.transform.position.y, OrderStanding, monsterRoot);
                 sr.gameObject.name = "Companion_" + m.Id;
-                sr.gameObject.AddComponent<CompanionFollower>().Setup(m, walker, i);
+                sr.gameObject.AddComponent<CompanionFollower>().Setup(m, walker, order++);
             }
         }
 
