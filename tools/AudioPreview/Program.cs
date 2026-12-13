@@ -21,6 +21,52 @@ public static class Program
             File.WriteAllBytes(Path.Combine(outDir, SoundBank.FileName(entry.Key) + ".wav"), WavFile.Encode(sound.Samples, sound.Channels, SoundMath.SampleRate));
             Console.WriteLine($"{entry.Key}\t{entry.Category}\t{sound.Seconds:0.00}s\tpeak {Mixer.Peak(sound.Samples):0.00}\trms {Mixer.RmsDb(sound.Samples):0.0}dB\t{sw.ElapsedMilliseconds}ms");
         }
+        // 미리듣기용: 달래기 곡을 "잘 쳤을 때" 소리로. 첫 바퀴는 반주 + 플레이어 음, 둘째 바퀴는 어울림 겹까지.
+        if (filter == "" || filter == "preview")
+        {
+            foreach (var chart in BrambleSong.Logic.CalmSongBook.All.Values)
+            {
+                var song = BrambleSong.Logic.CalmSongBook.BuildBacking(chart);
+                var harmony = BrambleSong.Logic.CalmSongBook.BuildHarmony(chart);
+                song.Loop = false;
+                double loop = chart.LoopBeats;
+                int times = loop < 12 ? 3 : 2;
+                var baseParts = new System.Collections.Generic.List<Part>(song.Parts);
+                foreach (var p in baseParts)
+                {
+                    var copy = new System.Collections.Generic.List<NoteEvent>(p.Notes);
+                    for (int k = 1; k < times; k++)
+                        foreach (var n in copy) p.Notes.Add(new NoteEvent { Beat = n.Beat + loop * k, Length = n.Length, Midi = n.Midi, Velocity = n.Velocity });
+                }
+                var player = song.NewPart(BrambleSong.Logic.CalmSongBook.VoiceFor(chart.Instrument), 0.9f, 0.05f, 0.25f);
+                var hum = song.NewPart(Voice.Hum, 0.55f, 0.25f, 0.5f);
+                for (int k = 0; k < times; k++)
+                {
+                    for (int i = 0; i < chart.Steps.Length; i++)
+                    {
+                        if (chart.Steps[i] < 0) continue;
+                        player.Add(loop * k + i / 2.0, 0.45, chart.LanePitches[chart.Steps[i]], 0.85f);
+                    }
+                    if (k == times - 1)
+                        foreach (var n in harmony.Parts[0].Notes) hum.Add(n.Beat + loop * k, n.Length, n.Midi, n.Velocity);
+                }
+                song.LengthBeats = loop * times;
+                song.TargetRmsDb = -20;
+                var sound = Mixer.Render(song);
+                File.WriteAllBytes(Path.Combine(outDir, "preview_" + SoundBank.FileName(chart.BackingKey) + ".wav"), WavFile.Encode(sound.Samples, sound.Channels, SoundMath.SampleRate));
+            }
+        }
+        // 미리듣기 페이지용 악보 목록.
+        var json = new System.Text.StringBuilder("[");
+        foreach (var c in BrambleSong.Logic.CalmSongBook.All.Values)
+        {
+            if (json.Length > 1) json.Append(',');
+            json.Append("{\"id\":\"").Append(c.SpeciesId).Append("\",\"mood\":\"").Append(c.Mood.ToString().ToLowerInvariant())
+                .Append("\",\"bpm\":").Append(c.Bpm).Append(",\"difficulty\":").Append(c.Difficulty)
+                .Append(",\"instrument\":\"").Append(c.Instrument.ToString().ToLowerInvariant()).Append("\",\"chords\":\"").Append(c.Chords)
+                .Append("\",\"steps\":[").Append(string.Join(",", c.Steps)).Append("]}");
+        }
+        File.WriteAllText(Path.Combine(outDir, "charts.json"), json.Append(']').ToString());
         Console.WriteLine($"total {total.ElapsedMilliseconds}ms");
         return 0;
     }
