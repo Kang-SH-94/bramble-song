@@ -57,8 +57,8 @@ namespace BrambleSong.Village
             closeRequested = false;
             float s = VillageGui.S;
             Hud.Box(area, 0.92f);
-            VillageGui.Label(new Rect(area.x + 10 * s, area.y + 6 * s, area.width - 90 * s, 20 * s), Title, 14, TextAnchor.MiddleLeft, true);
-            if (VillageGui.Button(new Rect(area.xMax - 70 * s, area.y + 6 * s, 62 * s, 18 * s), VillageText.Get("village.close", "닫기 (Esc)")))
+            VillageGui.Label(new Rect(area.x + 10 * s, area.y + 6 * s, area.width - 104 * s, 20 * s), Title, 14, TextAnchor.MiddleLeft, true);
+            if (VillageGui.Button(new Rect(area.xMax - 92 * s, area.y + 6 * s, 84 * s, 18 * s), VillageText.Get("village.close", "닫기 (Esc)")))
                 closeRequested = true;
 
             float y = area.y + 30 * s;

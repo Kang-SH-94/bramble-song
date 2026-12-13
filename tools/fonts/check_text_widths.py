@@ -47,6 +47,14 @@ RULES = [
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
     ("credits.title", 600), ("credits.line.", multi(2, 608)),
+    # 마을 창 버튼 (Scripts/Village/Panels의 버튼 너비 - 안쪽 여백 8). 버튼 너비를 바꾸면 여기도 고친다.
+    ("village.close", 84 - 8), ("village.workshop.craft", 70 - 8), ("village.shop.buy", 104 - 8),
+    ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
+    ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
+    ("village.build", 110 - 8), ("village.upgrade", 110 - 8), ("village.nursery.breed", 140 - 8),
+    ("village.cabin.sleep_confirm", 360 - 8), ("village.cabin.sleep", 130 - 8),
+    ("village.tab.", 80 - 8),
+    ("food.", 72 - 8 - 16),  # 먹이 버튼은 "이름 + 값(두 자리)"
 ]
 
 
