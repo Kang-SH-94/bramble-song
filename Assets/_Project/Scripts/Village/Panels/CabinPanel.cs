@@ -12,6 +12,9 @@ namespace BrambleSong.Village
     {
         private string reportText;
 
+        /// <summary>"도감 보기"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 도감을 연다.</summary>
+        public bool DexRequested;
+
         public CabinPanel(VillageContext ctx) : base(ctx) { }
 
         public override string Title { get { return VillageText.Get("village.cabin.name", "오두막"); } }
@@ -25,11 +28,12 @@ namespace BrambleSong.Village
         {
             base.Open();
             reportText = null;
+            DexRequested = false;
         }
 
         protected override float ContentHeight(float width)
         {
-            return 170 * VillageGui.S;
+            return 200 * VillageGui.S;
         }
 
         protected override void DrawContent(Rect r)
@@ -68,6 +72,9 @@ namespace BrambleSong.Village
                 ok = ConfirmButton(new Rect(r.x, y, 260 * s, 24 * s), "sleep", sleep,
                     VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left));
             if (ok) Sleep();
+            y += 30 * s;
+            if (VillageGui.Button(new Rect(r.x, y, 130 * s, 22 * s), VillageText.Get("village.cabin.dex", "괴물 도감 보기")))
+                DexRequested = true;
         }
 
         private void Sleep()
