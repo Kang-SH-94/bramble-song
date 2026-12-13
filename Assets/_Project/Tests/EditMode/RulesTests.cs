@@ -193,6 +193,14 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CloakCountsOnceForFootsteps()
+        {
+            double plain = FootstepRules.Rise(1, false, new AlertModifiers());
+            double cloak = FootstepRules.Rise(1, false, new AlertModifiers { HasCloak = true });
+            Assert.AreEqual(plain * 0.75, cloak, 1e-9);
+        }
+
+        [Test]
         public void NewerSaveIsNotTouched()
         {
             var data = new SaveData { Version = SaveData.CurrentVersion + 1 };
