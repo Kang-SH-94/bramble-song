@@ -106,9 +106,10 @@ namespace BrambleSong.Village
                 bool downed = Ctx.Root.Day.DownedToday.Contains(m.Id);
                 string companionLabel = downed && !isCompanion ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
                     : isCompanion ? VillageText.Get("village.ranch.companion_on", "함께 가요") : VillageText.Get("village.ranch.companion_off", "동료로");
-                if (VillageGui.Button(new Rect(x, by, 70 * s, 20 * s), companionLabel, !downed || isCompanion, isCompanion))
+                // 버튼 너비는 네 언어 중 가장 긴 글에 맞춘다 (tools/fonts/check_text_widths.py의 마을 버튼 표와 같이 고친다).
+                if (VillageGui.Button(new Rect(x, by, 96 * s, 20 * s), companionLabel, !downed || isCompanion, isCompanion))
                     ToggleCompanion(m);
-                x += 76 * s;
+                x += 102 * s;
                 bool fed = m.LastFedDay == save.Day;
                 if (fed)
                 {
@@ -119,15 +120,15 @@ namespace BrambleSong.Village
                 {
                     for (int f = 0; f < Foods.Length; f++)
                     {
-                        if (VillageGui.Button(new Rect(x, by, 50 * s, 20 * s), foodLabels[f])) Feed(m, Foods[f]);
-                        x += 52 * s;
+                        if (VillageGui.Button(new Rect(x, by, 72 * s, 20 * s), foodLabels[f])) Feed(m, Foods[f]);
+                        x += 74 * s;
                     }
                 }
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 int price = spec != null ? RanchRules.SellPrice(m, spec) : 0;
                 string sellLabel = VillageText.Format("village.ranch.sell", "팔기 {0}냥", price);
                 string confirm = VillageText.Get("village.ranch.sell_confirm", "한 번 더 누르면 팔아요");
-                if (ConfirmButton(new Rect(x + 6 * s, by, 120 * s, 20 * s), "sell" + m.Id, sellLabel, confirm, spec != null))
+                if (ConfirmButton(new Rect(x + 6 * s, by, 150 * s, 20 * s), "sell" + m.Id, sellLabel, confirm, spec != null))
                     sellId = m.Id;
                 y += RowHeight;
             }

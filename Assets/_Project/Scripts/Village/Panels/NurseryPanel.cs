@@ -60,7 +60,7 @@ namespace BrambleSong.Village
             var check = VillageRules.CheckBreed(save, a, b);
             string pairText = (a != null ? VillageText.MonsterName(a.SpeciesId) : "?") + " + " + (b != null ? VillageText.MonsterName(b.SpeciesId) : "?");
             VillageGui.Label(new Rect(r.x, y, 180 * s, 22 * s), pairText, 12, TextAnchor.MiddleLeft, true);
-            if (VillageGui.Button(new Rect(r.x + 184 * s, y, 110 * s, 22 * s),
+            if (VillageGui.Button(new Rect(r.x + 184 * s, y, 140 * s, 22 * s),
                     VillageText.Format("village.nursery.breed", "짝짓기 {0}냥", RanchRules.BreedCost), check == BreedCheck.Ok))
             {
                 if (VillageRules.Breed(save, a, b) == BreedCheck.Ok)

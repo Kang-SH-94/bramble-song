@@ -69,7 +69,7 @@ namespace BrambleSong.Village
             if (root.Day.IsOver)
                 ok = VillageGui.Button(new Rect(r.x, y, 130 * s, 24 * s), sleep);
             else
-                ok = ConfirmButton(new Rect(r.x, y, 260 * s, 24 * s), "sleep", sleep,
+                ok = ConfirmButton(new Rect(r.x, y, 360 * s, 24 * s), "sleep", sleep,
                     VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left));
             if (ok) Sleep();
             y += 30 * s;
@@ -121,7 +121,7 @@ namespace BrambleSong.Village
             {
                 VillageGui.Label(new Rect(r.x + 310 * s, y, 120 * s, 22 * s), VillageText.UpgradeReason(UpgradeResult.AlreadyOwned), 11, TextAnchor.MiddleLeft, false, VillageGui.Good);
             }
-            else if (VillageGui.Button(new Rect(r.x + 310 * s, y, 90 * s, 22 * s), VillageText.Format("village.shop.buy", "사기 {0}냥", price), Ctx.Save.Coins >= price))
+            else if (VillageGui.Button(new Rect(r.x + 310 * s, y, 104 * s, 22 * s), VillageText.Format("village.shop.buy", "사기 {0}냥", price), Ctx.Save.Coins >= price))
             {
                 var result = item == 0 ? ShopRules.BuySoftBoots(Ctx.Save) : item == 1 ? ShopRules.BuyMossCloak(Ctx.Save) : ShopRules.BuyCompanionSlot(Ctx.Save);
                 if (result == BuyResult.Bought)
