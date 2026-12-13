@@ -160,6 +160,39 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void MigrateV1StartsTodayFresh()
+        {
+            var data = new SaveData { Version = 1, DayNextSlot = 3, DayFled = null, DayDowned = null };
+            Assert.IsTrue(SaveMigrator.Migrate(data));
+            Assert.AreEqual(2, data.Version);
+            Assert.AreEqual(0, data.DayNextSlot);
+            Assert.IsNotNull(data.DayFled);
+            Assert.IsNotNull(data.DayDowned);
+        }
+
+        [Test]
+        public void TodayProgressKeptOnCurrentVersion()
+        {
+            var data = new SaveData { DayNextSlot = 2 };
+            data.DayDowned.Add(7);
+            Assert.IsTrue(SaveMigrator.Migrate(data));
+            Assert.AreEqual(2, data.DayNextSlot);
+            CollectionAssert.Contains(data.DayDowned, 7);
+        }
+
+        [Test]
+        public void EndDayClearsToday()
+        {
+            var data = new SaveData { DayNextSlot = 4 };
+            data.DayFled.Add("mouse");
+            data.DayDowned.Add(1);
+            DayFlow.EndDay(data, new SeededRandom(1));
+            Assert.AreEqual(0, data.DayNextSlot);
+            Assert.IsEmpty(data.DayFled);
+            Assert.IsEmpty(data.DayDowned);
+        }
+
+        [Test]
         public void NewerSaveIsNotTouched()
         {
             var data = new SaveData { Version = SaveData.CurrentVersion + 1 };

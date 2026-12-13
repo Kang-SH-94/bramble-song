@@ -33,7 +33,7 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
         public int Day = 1;
@@ -85,6 +85,20 @@ namespace BrambleSong.Logic
             Materials[i] += amount;
         }
         public List<DexEntry> Dex = new List<DexEntry>();
+        /// <summary>오늘 다음에 갈 시간대(0 아침 ~ 3 밤, 4면 끝). 껐다 켜도 같은 시간대를 다시 돌지 못하게 저장한다(버전 2부터).</summary>
+        public int DayNextSlot;
+        /// <summary>오늘 달아난 괴물 종 Id.</summary>
+        public List<string> DayFled = new List<string>();
+        /// <summary>오늘 쓰러진 동료 괴물 Id.</summary>
+        public List<int> DayDowned = new List<int>();
+
+        /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
+        public void ClearToday()
+        {
+            DayNextSlot = 0;
+            DayFled.Clear();
+            DayDowned.Clear();
+        }
         public List<EggData> Eggs = new List<EggData>();
 
         public DexEntry DexFor(string speciesId)
@@ -127,7 +141,14 @@ namespace BrambleSong.Logic
         public static bool Migrate(SaveData data)
         {
             if (data.Version > SaveData.CurrentVersion) return false;
-            // 버전 1이 첫 형식이라 아직 옮길 단계가 없다. 형식이 바뀌면 여기에 if (data.Version == 1) { ...; data.Version = 2; } 를 더한다.
+            // 버전 1 → 2: 오늘 진행(시간대, 달아난 괴물, 쓰러진 동료)을 저장하기 시작했다. 옛 저장은 그날 아침부터.
+            if (data.Version <= 1)
+            {
+                data.DayNextSlot = 0;
+                data.DayFled = new List<string>();
+                data.DayDowned = new List<int>();
+                data.Version = 2;
+            }
             if (data.Ranch == null) data.Ranch = new List<MonsterInstance>();
             if (data.CompanionIds == null) data.CompanionIds = new List<int>();
             if (data.OwnedInstruments == null || data.OwnedInstruments.Count == 0) data.OwnedInstruments = new List<Instrument> { Instrument.Flute };
@@ -136,6 +157,9 @@ namespace BrambleSong.Logic
             if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
+            if (data.DayFled == null) data.DayFled = new List<string>();
+            if (data.DayDowned == null) data.DayDowned = new List<int>();
+            if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;
         }
