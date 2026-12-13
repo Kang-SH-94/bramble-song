@@ -47,6 +47,14 @@ options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默�
 options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new key (Esc to cancel)	新しいキーを押してください (Escでキャンセル)	请按新按键 (Esc 取消)
 options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
+menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved day yet. Start a new game	セーブデータがありません。はじめから遊んでください	暂无存档，请开始新游戏
+options.resolution_note	테두리 없는 창은 늘 모니터 크기를 써요. 해상도를 고르려면 창 모드나 전체 화면으로 바꾸세요	Borderless always uses your monitor size. Switch to Windowed or Fullscreen to pick a resolution	ボーダーレスは常にモニターの解像度です。解像度を選ぶにはウィンドウかフルスクリーンにしてください	无边框窗口始终使用显示器分辨率。要选择分辨率，请切换到窗口或全屏
+options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽	Adjust if notes always feel early or late. Use + if you tend to press late	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调
+options.audio_offset.apply	적용	Apply	適用	应用
+options.keys.help	[{0}]를 눌러 키를 바꿔요. 다른 행동이 쓰던 키면 서로 바뀌어요	Press [{0}] to change the key. If another action uses it, they swap	[{0}]でキーを変更。他の操作で使用中なら入れ替わります	按 [{0}] 更改按键。若已被其他操作使用则互换
+options.reset.note	언어와 키 설정은 그대로 두고 나머지를 처음 값으로 돌려요	Resets everything except language and keys	言語とキー設定以外を初期値に戻します	除语言和按键外全部恢复默认
+action.change	바꾸기	Change	変更	更改
+action.tab	탭	Tab	タブ	标签
 action.move	이동	Move	移動	移动
 action.move_up	위로	Move Up	上へ	向上
 action.move_down	아래로	Move Down	下へ	向下

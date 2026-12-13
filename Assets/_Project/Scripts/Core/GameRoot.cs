@@ -34,8 +34,11 @@ namespace BrambleSong
         public Camera WorldCamera { get; private set; }
         public LowResView View { get; private set; }
 
-        /// <summary>창이 포커스를 잃어 멈춘 상태. 화면들은 이때 입력과 시간을 멈춘다 (작업 규칙 2번).</summary>
-        public bool FocusPaused { get; private set; }
+        /// <summary>
+        /// 게임이 멈춘 상태(창 포커스 잃음, Esc 메뉴, 타이틀, 튜토리얼 설명). 화면들은 이때 입력과 시간을 멈춘다 (작업 규칙 2번).
+        /// 멈춤은 UI 쪽 PauseService 한곳에서 정한다. 이름은 처음 만든 그대로 둔다(화면 코드가 이미 읽고 있어서).
+        /// </summary>
+        public bool FocusPaused { get { return BrambleSong.UI.PauseService.IsPaused; } }
 
         /// <summary>서식지 화면이 받을 인자(어느 서식지로 가는지).</summary>
         public HabitatId PendingHabitat { get; set; }
@@ -115,30 +118,27 @@ namespace BrambleSong
             View = camGo.AddComponent<LowResView>();
         }
 
-        private void OnApplicationFocus(bool hasFocus)
+        // 포커스 잃음 감지와 "누르면 이어서" 안내는 UI 쪽 UiRoot가 맡는다 (멈춤 이유를 한곳에서 세려고).
+
+        /// <summary>
+        /// 새로 시작: 저장을 지우고 첫날 아침으로. 타이틀의 "새로 시작"이 부른다.
+        /// 판을 새로 시작할 때 되돌릴 상태는 모두 여기서 되돌린다 (작업 규칙 2번: 되돌리기는 한곳에서).
+        /// </summary>
+        public void NewGame()
         {
-            if (!hasFocus) FocusPaused = true;
+            SaveService.Delete();
+            Save = new SaveData();
+            Day = new DayProgress();
+            StoreSave();
+            GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
 
-        private void Update()
+        /// <summary>저장 파일에서 다시 불러와 그날 아침으로 (일시정지 메뉴의 "타이틀로"가 부른다).</summary>
+        public void ReloadFromSave()
         {
-            // 포커스를 다시 얻은 뒤 아무 키나 마우스를 누르면 이어서 한다.
-            if (!FocusPaused || !Application.isFocused) return;
-            var k = UnityEngine.InputSystem.Keyboard.current;
-            var m = UnityEngine.InputSystem.Mouse.current;
-            if ((k != null && k.anyKey.wasPressedThisFrame) || (m != null && m.leftButton.wasPressedThisFrame))
-                FocusPaused = false;
-        }
-
-        private void OnGUI()
-        {
-            if (!FocusPaused) return;
-            GUI.depth = -100;
-            var r = new Rect(0, 0, Screen.width, Screen.height);
-            GUI.color = new Color(0, 0, 0, 0.55f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(r, Hud.Text("common.paused", "멈췄어요. 누르면 이어서 해요"), Hud.Style(22, TextAnchor.MiddleCenter));
+            Save = SaveService.Load();
+            Day = new DayProgress();
+            GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
     }
 }

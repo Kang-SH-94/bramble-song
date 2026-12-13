@@ -1,0 +1,135 @@
+// 역할: 타이틀 화면. 이어하기 / 새로 시작 / 옵션 / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
+// 붙이는 곳: 없음 (UiRoot가 처음에 띄운다).
+using System.IO;
+using BrambleSong.Controls;
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.UI
+{
+    public sealed class TitleScreen : MenuScreen
+    {
+        private const int Continue = 0, NewGame = 1, Options = 2, Quit = 3;
+
+        private readonly string[] labels = new string[4];
+        private readonly ConfirmTwice confirm = new ConfirmTwice();
+        private string title, subtitle, confirmText, noSaveText;
+        private string keyNav, keyConfirm, actNav, actConfirm;
+        private bool hasSave;
+        private UiRect[] rects = new UiRect[0];
+        private int rectsForW, rectsForH;
+
+        public override PauseReason PausesFor { get { return PauseReason.Title; } }
+        public override int ItemCount { get { return 4; } }
+
+        public override void OnOpen()
+        {
+            hasSave = File.Exists(SaveService.SavePath);
+            Cursor.Set(hasSave ? Continue : NewGame);
+            UiAudio.RequestMusic(MusicCue.Title);
+            base.OnOpen();
+        }
+
+        public override void OnClose()
+        {
+            UiAudio.RequestMusic(MusicCue.None); // 놀이 배경음은 화면(마을·서식지)이 정한다
+        }
+
+        public override void Refresh()
+        {
+            title = Loc.Get("game.title");
+            // 부제는 다른 언어 제목: 한국어면 영어 이름, 그 밖이면 한국어 이름 대신 영어 이름을 작게.
+            subtitle = Loc.Current == Language.English ? Loc.GetIn("game.title", Language.Korean) : Loc.GetIn("game.title", Language.English);
+            labels[Continue] = Loc.Get("menu.continue");
+            labels[NewGame] = Loc.Get("menu.new_game");
+            labels[Options] = Loc.Get("menu.options");
+            labels[Quit] = Loc.Get("menu.quit");
+            confirmText = Loc.Get("menu.new_game_confirm");
+            noSaveText = Loc.Get("menu.no_save");
+            keyNav = "↑↓";
+            keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
+            actNav = Loc.Get("action.navigate");
+            actConfirm = Loc.Get("action.confirm");
+        }
+
+        public override bool Selectable(int index)
+        {
+            return index != Continue || hasSave;
+        }
+
+        public override UiRect ItemRect(int index)
+        {
+            EnsureRects();
+            return rects[index];
+        }
+
+        private void EnsureRects()
+        {
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            if (rects.Length == 4 && w == rectsForW && h == rectsForH) return;
+            rectsForW = w;
+            rectsForH = h;
+            rects = MenuLayout.VerticalList(w, h, 4, 200, h / 2 + 10);
+        }
+
+        protected override void OnCursorMoved()
+        {
+            confirm.Cancel();
+        }
+
+        protected override void Activate(int index)
+        {
+            switch (index)
+            {
+                case Continue:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Pop(this);
+                    break;
+                case NewGame:
+                    // 저장이 있으면 한 번 더 눌러야 지운다 (되돌릴 수 없는 일).
+                    if (hasSave && !confirm.Press(NewGame, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
+                    UiAudio.Play(UiSfx.Confirm);
+                    if (GameRoot.Instance != null) GameRoot.Instance.NewGame();
+                    Root.Pop(this);
+                    break;
+                case Options:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new OptionsScreen());
+                    break;
+                case Quit:
+                    UiAudio.Play(UiSfx.Back);
+                    Application.Quit();
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#endif
+                    break;
+            }
+        }
+
+        // 타이틀에서 Esc는 아무것도 하지 않는다 (실수로 끝내지 않게).
+        protected override void Back() { }
+
+        public override void Draw()
+        {
+            EnsureRects();
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            TitleBackdrop.Draw(w, h);
+            MenuDraw.Text(new UiRect(0, h / 2 - 90, w, 40), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            MenuDraw.Text(new UiRect(0, h / 2 - 54, w, 20), subtitle, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            for (int i = 0; i < 4; i++)
+                MenuDraw.Item(rects[i], labels[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
+
+            var note = new UiRect(0, rects[3].Bottom + 8, w, 20);
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (confirm.IsArmed(NewGame, now)) MenuDraw.Text(note, confirmText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            else if (!hasSave && Selected == NewGame) MenuDraw.Text(note, noSaveText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+
+            var bar = MenuLayout.BottomBar(w, h);
+            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actConfirm);
+            int x = bar.X + (bar.W - total) / 2;
+            x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);
+            MenuDraw.KeyHint(x, bar.Y, keyConfirm, actConfirm);
+        }
+    }
+}
