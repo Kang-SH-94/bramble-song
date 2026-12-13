@@ -2,6 +2,8 @@
 //       아래쪽 길 끝으로 나가면 서식지 지도로 간다. 위쪽에 날짜·냥·재료를 보여 주고, 얻은 것은 알림으로 띄운다.
 // 붙이는 곳: 직접 붙이지 않는다. 게임이 켜질 때 GameRoot.ScreenFactories[Village]에 스스로 등록되고, GoTo(Village)가 만든다.
 using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -71,6 +73,8 @@ namespace BrambleSong.Village
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), new CabinPanel(ctx),
             };
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
+            AudioService.PlayMusic(SoundKeys.MusicVillage);
+            AudioService.PlayAmbience(SoundKeys.AmbVillage);
             decor = VillageDecor.Generate(DecorSeed);
             BuildStatic();
             RebuildDynamic();
@@ -204,6 +208,7 @@ namespace BrambleSong.Village
             {
                 openPanel = panels[nearSpot];
                 openPanel.Open();
+                AudioService.PlaySfx(SoundKeys.Door);
                 return;
             }
 
@@ -213,6 +218,7 @@ namespace BrambleSong.Village
         private void ClosePanel()
         {
             openPanel = null;
+            AudioService.PlaySfx(SoundKeys.Door);
             // 창 안에서 건물을 지었을 수 있으니 [E] 안내 글을 맞춘다.
             RefreshPrompts();
         }
@@ -239,6 +245,7 @@ namespace BrambleSong.Village
                 // 오늘은 더 나갈 수 없다: 길 위로 되돌려 보내고 이유를 알린다.
                 var e = VillageLayout.Exit;
                 walker.PlaceAt(e.CenterX, e.YMax + 1f);
+                AudioService.PlaySfx(SoundKeys.UiError);
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
                 return;
             }

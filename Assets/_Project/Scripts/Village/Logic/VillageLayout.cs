@@ -73,6 +73,14 @@ namespace BrambleSong.Logic
             new TileRect(-12f, -5f, 9.5f, 1.4f),
         };
 
+        /// <summary>길 위인지(발소리를 자갈 소리로 바꿀 때 쓴다).</summary>
+        public static bool IsOnPath(float x, float y)
+        {
+            for (int i = 0; i < Paths.Length; i++)
+                if (Paths[i].Contains(x, y)) return true;
+            return false;
+        }
+
         public static TileRect Footprint(VillageSpot spot)
         {
             switch (spot)

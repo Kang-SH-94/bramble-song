@@ -1,6 +1,8 @@
 // 역할: 마을 건물 창의 공통 틀(제목, 탭, 닫기)과 창들이 함께 쓰는 마을 상태(VillageContext).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 E를 누른 건물의 창을 열고 OnGUI에서 Draw를 부른다.
 using System;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -70,6 +72,7 @@ namespace BrambleSong.Village
                     if (VillageGui.Button(new Rect(x, y, w, 18 * s), tabs[i], true, Tab == i) && Tab != i)
                     {
                         Tab = i;
+                        AudioService.PlaySfx(SoundKeys.UiTab);
                         scroll = Vector2.zero;
                         PendingConfirm = null;
                     }
@@ -104,6 +107,7 @@ namespace BrambleSong.Village
             if (!VillageGui.Button(r, armed ? confirmLabel : label, enabled, armed)) return false;
             if (armed) { PendingConfirm = null; return true; }
             PendingConfirm = id;
+            AudioService.PlaySfx(SoundKeys.UiArm);
             return false;
         }
     }

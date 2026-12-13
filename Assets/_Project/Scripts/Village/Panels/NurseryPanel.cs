@@ -1,5 +1,7 @@
 // 역할: 부화장 창. 같은 종 두 마리를 골라 알을 얻고(번식), 품은 알을 보고, 부화장을 짓거나 올린다.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 부화장 문 앞(또는 빈 터)에서 E를 누르면 연다.
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -63,6 +65,7 @@ namespace BrambleSong.Village
             {
                 if (VillageRules.Breed(save, a, b) == BreedCheck.Ok)
                 {
+                    AudioService.PlaySfx(SoundKeys.Feed);
                     Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
                     pickA = pickB = -1;
                     Ctx.Commit();
@@ -95,6 +98,7 @@ namespace BrambleSong.Village
 
         private void Pick(int id)
         {
+            AudioService.PlaySfx(SoundKeys.UiToggle);
             if (pickA == id) { pickA = -1; return; }
             if (pickB == id) { pickB = -1; return; }
             if (pickA < 0) pickA = id;

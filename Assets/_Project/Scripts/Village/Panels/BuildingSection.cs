@@ -1,5 +1,7 @@
 // 역할: 건물 창 안의 "짓기·레벨 올리기" 칸(지금 효과, 다음 효과, 드는 값, 버튼).
 // 붙이는 곳: 없음 (일반 C# 클래스). 목장·공방·부화장 창이 같이 쓴다.
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -53,6 +55,13 @@ namespace BrambleSong.Village
                 if (BuildingRules.Upgrade(save, building) == UpgradeResult.Done)
                 {
                     int now = save.LevelOf(building);
+                    // 처음 지으면 망치 소리 + 완성 소리, 레벨이 오르면 축하 가락.
+                    if (now == 1)
+                    {
+                        AudioService.PlaySfx(SoundKeys.BuildHammer);
+                        AudioService.PlaySfx(SoundKeys.BuildDone);
+                    }
+                    else AudioService.PlaySfx(SoundKeys.JingleLevelUp);
                     ctx.Toast(VillageText.Format("village.toast.upgraded", "{0}이(가) {1}레벨이 됐어요! {2}",
                         VillageText.BuildingName(building), now, VillageText.Effect(building, now)));
                     ctx.Commit(true);

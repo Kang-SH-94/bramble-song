@@ -1,5 +1,7 @@
 // 역할: 악기 공방 창. 악기 만들기와 공방 짓기·레벨 올리기.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 공방 문 앞(또는 빈 터)에서 E를 누르면 연다.
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -65,6 +67,7 @@ namespace BrambleSong.Village
         private void Craft(Instrument inst)
         {
             if (BuildingRules.CraftInstrument(Ctx.Save, inst) != UpgradeResult.Done) return;
+            AudioService.PlaySfx(SoundKeys.Craft);
             Ctx.Toast(VillageText.Format("village.toast.crafted", "{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요",
                 VillageText.InstrumentName(inst), "Q"));
             Ctx.Commit();
