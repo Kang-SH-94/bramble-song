@@ -1,0 +1,62 @@
+# 재료: 서식지 바닥에 놓이는 줍는 물건이자 화면 아이콘.
+colors C=c0 L=s5 W=e5 Y=y2 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink t=e1 u=e2 v=e3 x=s1 y=y1 z=y3
+
+sprite material.wood
+size 11 8
+pivot 5 0
+frame -
+...........
+..oooooooo.
+.ouuuuuuvWo
+ottuuuuuvWo
+.oooooooooo
+.ouuvuuvWo.
+ottuuuuuWo.
+.ooooooooo.
+
+sprite material.reed
+size 9 8
+pivot 4 0
+frame -
+...o.o...
+..oYoYo..
+..oYoYoo.
+..oyoyoYo
+..oyoyoyo
+.oooooooo
+oWWzWWzWo
+.oooooooo
+
+sprite material.stone
+size 9 6
+pivot 4 0
+frame -
+...oooo..
+..olllmo.
+.ollmmmxo
+.olmmmmxo
+..oxxxxo.
+...oooo..
+
+sprite material.moss
+size 9 5
+pivot 4 0
+frame -
+..oooo...
+.ojjiio..
+ojjiiiho.
+oiiihhho.
+.oooooo..
+
+sprite material.fang
+size 7 8
+pivot 3 0
+frame -
+...oo..
+..oCo..
+..oCo..
+.oCLo..
+.oCLo..
+oCLlo..
+oLLo...
+.oo....

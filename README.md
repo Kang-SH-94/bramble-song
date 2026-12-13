@@ -18,9 +18,10 @@ Assets/_Project/
   Scripts/<기능>/        화면·입력·물리를 맡는 MonoBehaviour
   Scripts/<기능>/Logic/  엔진 없는 게임 규칙 (BrambleSong.Logic 어셈블리)
   Tests/EditMode/        규칙 테스트 (Unity Test Runner와 자동 검사에서 함께 돈다)
-  Prefabs/  Scenes/  Art/  Audio/  Localization/
+  Art/Source/            그림 원본(글자 격자). 메뉴 Bramble Song → 그림 만들기가 Art/Generated에 PNG·아틀라스를 만든다(git 제외)
+  Prefabs/  Scenes/  Audio/  Localization/
 tests/LogicTests/        Unity 없이 규칙 테스트를 돌리는 dotnet 프로젝트
-tools/                   자동 검사 도구
+tools/                   자동 검사 도구, tools/art/preview.py는 Unity 없이 그림 시안을 그린다
 ```
 
 기능 폴더: `Core`(공통), `Monsters`(괴물), `Calming`(악기 알아보기·달래기·경계·사나운 괴물), `Ranch`(목장·먹이·번식·판매), `Save`(저장).

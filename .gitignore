@@ -39,3 +39,7 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# 그림 만들기 메뉴가 만드는 결과물 (원본은 Art/Source 글자 격자). 폴더와 그 .meta만 올린다
+/Assets/_Project/Art/Generated/*
+!/Assets/_Project/Art/Generated/.gitkeep

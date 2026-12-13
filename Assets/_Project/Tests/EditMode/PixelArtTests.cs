@@ -1,0 +1,172 @@
+// 역할: 그림 원본 읽기 규칙과 실제 원본 파일(접지, 빠진 키, 변종)을 검사한다.
+using System.Collections.Generic;
+using System.IO;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class PixelSheetParserTests
+    {
+        private static PixelPalette Pal()
+        {
+            return PixelPalette.Parse("# 설명\nink #2a1f2b\ngold #e8bc4c\nshade #1f3a3260\n");
+        }
+
+        private const string Sheet =
+            "colors o=ink b=shade\n" +
+            "sprite test.box\n" +
+            "size 3 2\n" +
+            "pivot 1 0\n" +
+            "fps walk 8\n" +
+            "variant o=gold\n" +
+            "frame walk\n" +
+            "o..\n" +
+            ".bo\n" +
+            "frame walk\n" +
+            "...\n" +
+            "ooo\n";
+
+        [Test]
+        public void PaletteReadsAlpha()
+        {
+            Assert.AreEqual(0x2a1f2bFFu, Pal().Colors["ink"]);
+            Assert.AreEqual(0x1f3a3260u, Pal().Colors["shade"]);
+        }
+
+        [Test]
+        public void FramesGetKeysAndBottomUpPixels()
+        {
+            var list = PixelSheetParser.Parse(Sheet, Pal(), "test");
+            Assert.AreEqual(2, list.Count); // 원래 그림 + 변종
+            var s = list[0];
+            Assert.AreEqual("test.box.walk.0", s.Frames[0].Key);
+            Assert.AreEqual("test.box.walk.1", s.Frames[1].Key);
+            Assert.AreEqual(8f, s.Fps["walk"]);
+            // 글자 격자 맨 위 줄 "o.."는 텍스처의 맨 위(1번 줄)
+            Assert.AreEqual(0x2a1f2bFFu, s.Frames[0].Pixels[1 * 3 + 0]);
+            Assert.AreEqual(0u, s.Frames[0].Pixels[0 * 3 + 0]);
+            Assert.AreEqual(0x1f3a3260u, s.Frames[0].Pixels[0 * 3 + 1]);
+        }
+
+        [Test]
+        public void VariantRecolorsOnlyMappedLetters()
+        {
+            var v = PixelSheetParser.Parse(Sheet, Pal(), "test")[1];
+            Assert.AreEqual("test.box.variant.walk.0", v.Frames[0].Key);
+            Assert.IsTrue(v.IsVariant);
+            Assert.AreEqual(0xe8bc4cFFu, v.Frames[0].Pixels[1 * 3 + 0]);
+            Assert.AreEqual(0x1f3a3260u, v.Frames[0].Pixels[0 * 3 + 1]);
+        }
+
+        [Test]
+        public void SingleFrameUsesPlainKey()
+        {
+            var list = PixelSheetParser.Parse("colors o=ink\nsprite a.b\nsize 1 1\nframe -\no\n", Pal(), "t");
+            Assert.AreEqual("a.b", list[0].Frames[0].Key);
+        }
+
+        [Test]
+        public void WrongWidthUnknownLetterAndUnknownColorFail()
+        {
+            Assert.Throws<PixelSheetException>(() =>
+                PixelSheetParser.Parse("colors o=ink\nsprite a\nsize 2 1\nframe -\no\n", Pal(), "t"));
+            Assert.Throws<PixelSheetException>(() =>
+                PixelSheetParser.Parse("colors o=ink\nsprite a\nsize 1 1\nframe -\nx\n", Pal(), "t"));
+            Assert.Throws<PixelSheetException>(() =>
+                PixelSheetParser.Parse("colors o=neon\nsprite a\nsize 1 1\nframe -\no\n", Pal(), "t"));
+            Assert.Throws<PixelSheetException>(() =>
+                PixelSheetParser.Parse("colors o=ink\nsprite a\nsize 1 2\nframe -\no\n", Pal(), "t"));
+        }
+
+        [Test]
+        public void FloatingSpriteIsReported()
+        {
+            var list = PixelSheetParser.Parse("colors o=ink\nsprite a\nsize 1 2\npivot 0 0\nframe -\no\n.\n", Pal(), "t");
+            CollectionAssert.IsNotEmpty(PixelArtSources.FindProblems(list));
+        }
+    }
+
+    /// <summary>저장소에 들어 있는 실제 그림 원본 검사.</summary>
+    public class PixelArtSourceTests
+    {
+        private static List<PixelSprite> sprites;
+        private static Dictionary<string, PixelSprite> byName;
+
+        private static void Load()
+        {
+            if (sprites != null) return;
+            var root = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory())
+                       ?? PixelArtSources.FindSourceRoot(TestContext.CurrentContext.TestDirectory);
+            Assert.IsNotNull(root, "그림 원본 폴더를 찾지 못했다");
+            sprites = PixelArtSources.LoadAll(root);
+            byName = new Dictionary<string, PixelSprite>();
+            foreach (var s in sprites) byName[s.Name] = s;
+        }
+
+        [Test]
+        public void AllSourcesFollowArtRules()
+        {
+            Load();
+            CollectionAssert.IsEmpty(PixelArtSources.FindProblems(sprites));
+        }
+
+        [Test]
+        public void EveryMonsterHasIdleWalkAndVariant()
+        {
+            Load();
+            foreach (var id in MonsterCatalog.All.Keys)
+            {
+                foreach (var name in new[] { "monster." + id, "monster." + id + ".variant" })
+                {
+                    Assert.IsTrue(byName.ContainsKey(name), name + " 그림이 없다");
+                    Assert.AreEqual(2, byName[name].CountOf("idle"), name + " 대기 장 수");
+                    Assert.AreEqual(4, byName[name].CountOf("walk"), name + " 걷기 장 수");
+                }
+            }
+            Assert.AreEqual(2, byName["player"].CountOf("idle"));
+            Assert.AreEqual(4, byName["player"].CountOf("walk"));
+        }
+
+        [Test]
+        public void EveryHabitatHasSceneKeys()
+        {
+            Load();
+            var keys = new HashSet<string>();
+            foreach (var s in sprites) foreach (var f in s.Frames) keys.Add(f.Key);
+            foreach (var h in new[] { "glade", "spring", "swamp", "cave" })
+            {
+                foreach (var k in new[] { "ground", "bush", "bush.rustle.0", "bush.rustle.1", "tree", "rock", "reed", "exit" })
+                    Assert.IsTrue(keys.Contains("habitat." + h + "." + k), "habitat." + h + "." + k + " 그림이 없다");
+            }
+        }
+
+        [Test]
+        public void VillageKeysExist()
+        {
+            Load();
+            var keys = new HashSet<string>();
+            foreach (var s in sprites) foreach (var f in s.Frames) keys.Add(f.Key);
+            foreach (var b in new[] { "ranch", "workshop", "nursery" })
+                for (int lv = 1; lv <= 3; lv++)
+                    Assert.IsTrue(keys.Contains("building." + b + ".lv" + lv), b + " lv" + lv);
+            foreach (var k in new[] { "building.plot", "building.cabin", "village.ground", "village.path", "village.fence", "village.tree", "village.bush",
+                                      "village.sign", "village.rock", "village.flower", "village.grass", "material.wood", "material.reed", "material.stone", "material.moss", "material.fang" })
+                Assert.IsTrue(keys.Contains(k), k + " 그림이 없다");
+        }
+
+        [Test]
+        public void TilesAre16AndCentered()
+        {
+            Load();
+            foreach (var s in sprites)
+            {
+                if (!(s.Name.EndsWith(".ground") || s.Name.EndsWith(".path"))) continue;
+                Assert.AreEqual(PixelArtSources.PixelsPerUnit, s.Width, s.Name);
+                Assert.AreEqual(PixelArtSources.PixelsPerUnit, s.Height, s.Name);
+                Assert.AreEqual(8, s.PivotX, s.Name);
+                Assert.AreEqual(8, s.PivotY, s.Name);
+            }
+        }
+    }
+}
