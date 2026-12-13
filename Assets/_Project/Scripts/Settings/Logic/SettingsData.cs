@@ -42,6 +42,9 @@ namespace BrambleSong.Logic
         /// <summary>화면 흔들림 (작업 규칙 10번: 끌 수 있어야 한다).</summary>
         public bool ScreenShake = true;
 
+        /// <summary>튜토리얼 안내를 보일지. 끄면 남은 단계를 건너뛴다 (옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다).</summary>
+        public bool ShowTutorial = true;
+
         /// <summary>Input System의 바뀐 키 목록(SaveBindingOverridesAsJson 결과). 비어 있으면 기본 키.</summary>
         public string KeyBindings = string.Empty;
 

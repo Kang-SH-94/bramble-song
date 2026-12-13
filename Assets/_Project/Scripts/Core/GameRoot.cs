@@ -131,6 +131,7 @@ namespace BrambleSong
         public void NewGame()
         {
             SaveService.Delete();
+            BrambleSong.Guide.Tutorial.ResetForNewGame(); // 새로 시작하면 튜토리얼도 처음부터
             Save = new SaveData();
             Day = new DayProgress();
             StoreSave();
