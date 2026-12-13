@@ -143,6 +143,31 @@ namespace BrambleSong.Guide
             DrawHint();
         }
 
+        /// <summary>
+        /// 안내 상자의 최대 너비(논리 픽셀). 서식지 위쪽의 왼쪽 상자(x 8~238)와 오른쪽 경계 막대(오른쪽 끝 228)를 피하려면
+        /// 960 논리 폭에서 가운데 480 정도가 안전하다. 길면 글이 잘리므로 번역은 이 안에 들어가게 짧게 쓴다.
+        /// </summary>
+        private const int MaxHintWidth = 480;
+
+        /// <summary>
+        /// 화면마다 HUD와 겹치지 않는 안내 자리 (작업 규칙 10번 UI: 화면 글자는 서로 겹치지 않는다).
+        /// - 서식지: 위쪽 왼쪽·오른쪽 상자(y 8~54) 아래, 달래기 판(아래 가운데)과 먼 위쪽 가운데.
+        /// - 마을: 위쪽 줄(y 6~28)과 알림(y 36~58) 아래. 건물 창이 열리면 창이 가운데를 덮으므로 아래쪽(알림 줄 위).
+        /// - 지도: 서식지 카드가 위쪽을 채우므로 아래 키 안내 줄 바로 위.
+        /// </summary>
+        private static int HintY(TutorialScreen screen, int logicalH, int boxH)
+        {
+            switch (screen)
+            {
+                case TutorialScreen.Village:
+                    return BrambleSong.Village.VillageScreen.IsPanelOpen ? logicalH - 34 - 6 - boxH : 62;
+                case TutorialScreen.Map:
+                    return logicalH - 26 - 8 - boxH;
+                default:
+                    return 60;
+            }
+        }
+
         private void DrawHint()
         {
             int w = MenuDraw.LogicalWidth;
@@ -158,15 +183,17 @@ namespace BrambleSong.Guide
             }
             int textW = measuredWidth;
             int keyW = string.IsNullOrEmpty(hintKey) ? 0 : MenuDraw.KeyHintWidth(hintKey, string.Empty) - 4;
-            int boxW = Mathf.Min(w - 24, textW + keyW + 24);
+            int boxW = Mathf.Min(MaxHintWidth, textW + keyW + 24);
+            // 한 줄에 안 들어가면 두 줄로 접는다 (잘리지 않게).
+            bool twoLines = textW + keyW + 24 > MaxHintWidth;
             bool hasBar = Tutorial.Flow.Meter01 > 0f && (shown.TextKey == "tutorial.move" || shown.TextKey == "tutorial.sneak");
-            int boxH = hasBar ? 34 : 28;
-            // 위쪽 가운데: 리듬 악보·상태창(화면 아래)과 겹치지 않는 자리
-            var box = new UiRect((w - boxW) / 2, 30, boxW, boxH);
+            int boxH = (twoLines ? 44 : 28) + (hasBar ? 6 : 0);
+            var box = new UiRect((w - boxW) / 2, HintY(lastScreen, MenuDraw.LogicalHeight, boxH), boxW, boxH);
             MenuDraw.Panel(box);
             int x = box.X + 10;
             if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;
-            MenuDraw.Text(new UiRect(x, box.Y + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
+            if (twoLines) MenuDraw.Wrapped(new UiRect(x, box.Y + 6, box.Right - x - 8, 36), hintText, MenuDraw.TextColor);
+            else MenuDraw.Text(new UiRect(x, box.Y + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
             if (hasBar)
             {
                 float need = shown.TextKey == "tutorial.move" ? TutorialFlow.MoveSeconds : TutorialFlow.SneakSeconds;
