@@ -28,6 +28,12 @@ namespace BrambleSong.Village
         private readonly Sprite[] walkFrames = new Sprite[4];
         private readonly Sprite[] idleFrames = new Sprite[2];
 
+        // 발자취: 지나온 자리를 일정 간격으로 고리 모양 배열에 적어 둔다(새 메모리 할당 없음). 동료가 이 자리를 밟아 따라온다.
+        private const float TrailStep = 0.1f;
+        private readonly Vector2[] trail = new Vector2[64];
+        private int trailHead;
+        private int trailCount;
+
         public void Setup(List<DecorItem> decorItems)
         {
             decor = decorItems;
@@ -35,6 +41,42 @@ namespace BrambleSong.Village
             for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame("player", "walk", i);
             for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame("player", "idle", i);
             body.sprite = idleFrames[0];
+            ResetTrail();
+        }
+
+        private void ResetTrail()
+        {
+            trail[0] = transform.position;
+            trailHead = 0;
+            trailCount = 1;
+        }
+
+        private void RecordTrail()
+        {
+            Vector2 p = transform.position;
+            if ((p - trail[trailHead]).sqrMagnitude < TrailStep * TrailStep) return;
+            trailHead = (trailHead + 1) % trail.Length;
+            trail[trailHead] = p;
+            if (trailCount < trail.Length) trailCount++;
+        }
+
+        /// <summary>
+        /// 발자취를 따라 distance(타일)만큼 뒤의 자리. 아직 그만큼 걷지 않았으면 가장 오래된 자리.
+        /// 처음 들어왔을 때는 동료가 플레이어 아래쪽(길 쪽)에 줄 서 있게 한다.
+        /// </summary>
+        public Vector2 TrailPoint(float distance)
+        {
+            float left = distance;
+            int idx = trailHead;
+            for (int i = 1; i < trailCount; i++)
+            {
+                int prev = (idx - 1 + trail.Length) % trail.Length;
+                float seg = Vector2.Distance(trail[idx], trail[prev]);
+                if (seg >= left) return Vector2.Lerp(trail[idx], trail[prev], seg > 0 ? left / seg : 0);
+                left -= seg;
+                idx = prev;
+            }
+            return trail[idx] + new Vector2(0, -left * 0.5f);
         }
 
         private void Update()
@@ -54,6 +96,7 @@ namespace BrambleSong.Village
                 if (!VillageLayout.IsBlocked(p.x + dx, p.y, VillageLayout.BodyRadius, decor)) p.x += dx;
                 if (!VillageLayout.IsBlocked(p.x, p.y + dy, VillageLayout.BodyRadius, decor)) p.y += dy;
                 transform.position = p;
+                RecordTrail();
                 if (Mathf.Abs(move.x) > 0.01f) body.flipX = move.x < 0;
             }
             Animate(walking, walking && PlayInput.Sneak ? sneakSpeed / walkSpeed : 1f);
@@ -81,6 +124,7 @@ namespace BrambleSong.Village
         public void PlaceAt(float x, float y)
         {
             transform.position = new Vector3(x, y, 0);
+            ResetTrail();
         }
     }
 }
