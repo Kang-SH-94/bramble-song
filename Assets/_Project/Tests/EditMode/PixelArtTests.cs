@@ -169,7 +169,7 @@ namespace BrambleSong.Tests
             Load();
             foreach (var k in new[] { "clue.tracks.small", "clue.tracks.large", "clue.feather", "clue.fur", "clue.dim",
                                       "icon.flute", "icon.drum", "icon.harp", "icon.meat", "icon.berry", "icon.honey", "icon.coin",
-                                      "icon.mood.anxious", "icon.mood.curious", "icon.mood.angry" })
+                                      "icon.mood.anxious", "icon.mood.curious", "icon.mood.angry", "ui.title.backdrop" })
                 Assert.IsTrue(byName.ContainsKey(k), k + " 그림이 없다");
         }
 
