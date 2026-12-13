@@ -1,0 +1,424 @@
+// 역할: 게임의 모든 소리 재생 창구(배경음악, 달래기 반주 예약, 플레이어 악기 음, 효과음, 환경음).
+// 붙이는 곳: 직접 붙이지 않는다. Play를 누르면 스스로 하나 만들어진다(RuntimeInitializeOnLoadMethod).
+// 다른 코드는 정적 함수만 부른다. 예: AudioService.PlaySfx(SoundKeys.UiConfirm); AudioService.PlayMusic(SoundKeys.MusicVillage);
+// 소리 파일은 에디터 메뉴(Bramble Song → 소리 다시 만들기)가 Audio/Generated/Resources/Sound에 만든다. 없으면 경고 한 번만 찍고 조용히 넘어간다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using BrambleSong.Settings;
+using BrambleSong.UI;
+using UnityEngine;
+
+namespace BrambleSong.Audio
+{
+    public sealed class AudioService : MonoBehaviour
+    {
+        private const int SfxVoices = 14;
+        private const int ScheduledVoices = 8;
+        // 같은 효과음이 이 시간 안에 또 오면 무시한다. 여러 개가 겹쳐 갑자기 커지는 것을 막는다(소리 규칙).
+        private const float SameSfxCooldown = 0.045f;
+
+        private static AudioService instance;
+
+        private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+        private readonly HashSet<string> missing = new HashSet<string>();
+        private readonly Dictionary<string, float> lastSfxTime = new Dictionary<string, float>();
+        // 악기 음 키 글자를 미리 만들어 둔다. 키를 누를 때마다 글자를 합치면 메모리를 새로 쓴다(성능 규칙).
+        private readonly Dictionary<int, string>[] noteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
+
+        private AudioSource[] music;
+        private int activeMusic;
+        private string currentMusicKey;
+        private readonly float[] musicFade = new float[2];
+        private readonly float[] musicFadeTarget = new float[2];
+        private readonly float[] musicFadeSpeed = new float[2];
+
+        private AudioSource[] ambience;
+        private string currentAmbienceKey;
+        private string currentWeatherKey;
+        private readonly float[] ambFade = new float[2];
+        private readonly float[] ambTarget = new float[2];
+
+        private AudioSource[] sfx;
+        private int nextSfx;
+
+        // 달래기: 반주 둘, 어울림 겹 둘을 번갈아 예약해서 바퀴가 이음매 없이 이어진다.
+        private AudioSource[] calmBacking;
+        private AudioSource[] calmHarmony;
+        private int nextCalm;
+        private float calmHarmonyLevel;
+        private float calmHarmonyTarget;
+        private float calmLevel = 1f;
+        private float calmTarget = 1f;
+
+        private AudioSource[] scheduled;
+        private int nextScheduled;
+
+        private float musicGain = 1f;
+        private float sfxGain = 1f;
+
+        // ---------------- 다른 코드가 부르는 정적 함수 ----------------
+
+        /// <summary>배경음악을 바꾼다. 같은 곡이 이미 나오면 아무것도 안 한다. key가 null이면 멈춘다.</summary>
+        public static void PlayMusic(string key, float fadeSeconds = 1.5f)
+        {
+            Get().PlayMusicInternal(key, fadeSeconds);
+        }
+
+        public static void StopMusic(float fadeSeconds = 1.5f)
+        {
+            Get().PlayMusicInternal(null, fadeSeconds);
+        }
+
+        /// <summary>
+        /// 달래기 악보 한 바퀴의 반주(와 어울림 겹)를 dspTime에 맞춰 예약한다. 핵심 놀이 쪽이 바퀴마다 한 번 부른다.
+        /// 반환값: 실제로 예약한 시작 시간(dspTime). 소리 파일이 없으면 그래도 dspTime을 그대로 돌려준다(박자 판정은 계속 돈다).
+        /// </summary>
+        public static double ScheduleCalmLoop(CalmChart chart, double dspTime)
+        {
+            return Get().ScheduleCalmLoopInternal(chart, dspTime);
+        }
+
+        /// <summary>CalmChart 없이 키만으로 예약할 때(예: 다른 반주). 반주 한 겹만 예약한다.</summary>
+        public static void PlayMusicScheduled(string key, double dspTime)
+        {
+            Get().ScheduleOneShot(key, dspTime, Get().musicGain);
+        }
+
+        /// <summary>준비 박(카운트인) 소리를 박마다 예약한다. 첫 박은 조금 세게.</summary>
+        public static void ScheduleCountIn(double bpm, double dspStart, int beats)
+        {
+            var s = Get();
+            double beat = 60.0 / bpm;
+            for (int i = 0; i < beats; i++)
+            {
+                s.ScheduleOneShot(i == 0 ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dspStart + i * beat, s.sfxGain);
+            }
+        }
+
+        /// <summary>어울림(콤보 8부터) 켜기·끄기. 괴물이 3도 위로 따라 부르는 겹이 서서히 커지거나 작아진다.</summary>
+        public static void SetCalmHarmony(bool on)
+        {
+            Get().calmHarmonyTarget = on ? 1f : 0f;
+        }
+
+        /// <summary>달래기가 끝나면 부른다. 예약된 반주를 서서히 줄이고 멈춘다.</summary>
+        public static void StopCalm(float fadeSeconds = 0.6f)
+        {
+            var s = Get();
+            s.calmTarget = 0f;
+            s.calmFadeSpeed = fadeSeconds <= 0 ? 1000f : 1f / fadeSeconds;
+            s.calmHarmonyTarget = 0f;
+        }
+
+        /// <summary>플레이어가 연주한 악기 음. midi는 CalmChart.LanePitches 값.</summary>
+        public static void PlayNote(Instrument instrument, int midi, float volume = 1f)
+        {
+            var s = Get();
+            s.PlaySfxInternal(s.NoteKeyCached(instrument, midi), volume, 0f, false);
+        }
+
+        /// <param name="pitchJitter">발소리처럼 자주 나는 소리는 0.05 정도로 높이를 살짝 흔들어 같은 소리처럼 안 들리게 한다.</param>
+        public static void PlaySfx(string key, float volume = 1f, float pitchJitter = 0f)
+        {
+            Get().PlaySfxInternal(key, volume, pitchJitter, true);
+        }
+
+        /// <summary>서식지·마을 환경음(바람, 물, 벌레). null이면 멈춘다.</summary>
+        public static void PlayAmbience(string key)
+        {
+            var s = Get();
+            if (s.currentAmbienceKey == key) return;
+            s.currentAmbienceKey = key;
+            s.SwapLoop(s.ambience, 0, key, s.ambTarget);
+        }
+
+        /// <summary>날씨 환경음(비). 서식지 환경음 위에 겹친다. null이면 멈춘다.</summary>
+        public static void PlayWeatherAmbience(string key)
+        {
+            var s = Get();
+            if (s.currentWeatherKey == key) return;
+            s.currentWeatherKey = key;
+            s.SwapLoop(s.ambience, 1, key, s.ambTarget);
+        }
+
+        /// <summary>시작할 때 끊김 없이 나오게 미리 불러 둔다(예: 달래기 시작 전에 그 괴물 반주).</summary>
+        public static void Preload(string key)
+        {
+            Get().Clip(key);
+        }
+
+        // ---------------- 안쪽 ----------------
+
+        private float calmFadeSpeed = 2f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            instance = null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            Get();
+        }
+
+        private static AudioService Get()
+        {
+            if (instance == null)
+            {
+                var go = new GameObject("AudioService");
+                DontDestroyOnLoad(go);
+                instance = go.AddComponent<AudioService>();
+            }
+            return instance;
+        }
+
+        private void Awake()
+        {
+            instance = this;
+            // 일시정지 때 AudioListener.pause가 켜진다(UI 쪽). 배경음과 메뉴 효과음은 일시정지 화면에서도 나야 해서
+            // ignoreListenerPause를 켜고, 환경음·달래기 반주·예약 소리는 같이 멈추게 둔다.
+            music = MakeSources("Music", 2, true, true);
+            ambience = MakeSources("Ambience", 2, true, false);
+            sfx = MakeSources("Sfx", SfxVoices, false, true);
+            calmBacking = MakeSources("CalmBacking", 2, false, false);
+            calmHarmony = MakeSources("CalmHarmony", 2, false, false);
+            scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
+            ReadGains();
+        }
+
+        // 알림 등록은 Start에서 한다(작업 규칙 2번).
+        private void Start()
+        {
+            // 보내는 곳: GameSettings.Commit(옵션 음량), UiAudio(메뉴·튜토리얼 화면의 소리 자리).
+            GameSettings.Changed += ReadGains;
+            UiAudio.SfxRequested += OnUiSfx;
+            UiAudio.MusicRequested += OnUiMusic;
+            ReadGains();
+            // 이 재생기보다 메뉴가 먼저 곡을 요청했을 수 있어 지금 곡을 한 번 맞춘다.
+            OnUiMusic(UiAudio.CurrentMusic);
+        }
+
+        private void OnDestroy()
+        {
+            GameSettings.Changed -= ReadGains;
+            UiAudio.SfxRequested -= OnUiSfx;
+            UiAudio.MusicRequested -= OnUiMusic;
+        }
+
+        private void OnUiSfx(UiSfx sfx)
+        {
+            PlaySfxInternal(UiSfxKey(sfx), 1f, 0f, true);
+        }
+
+        private void OnUiMusic(MusicCue cue)
+        {
+            // None은 "놀이 화면이 정한다"는 뜻이라 지금 곡을 건드리지 않는다.
+            if (cue == MusicCue.None) return;
+            PlayMusicInternal(UiMusicKey(cue), 1.2f);
+        }
+
+        /// <summary>메뉴 효과음 자리 → 소리 키.</summary>
+        public static string UiSfxKey(UiSfx sfx)
+        {
+            switch (sfx)
+            {
+                case UiSfx.Move: return SoundKeys.UiMove;
+                case UiSfx.Confirm: return SoundKeys.UiConfirm;
+                case UiSfx.Back: return SoundKeys.UiCancel;
+                case UiSfx.Change: return SoundKeys.UiToggle;
+                case UiSfx.Denied: return SoundKeys.UiError;
+                case UiSfx.Open: return SoundKeys.UiOpen;
+                case UiSfx.Arm: return SoundKeys.UiArm;
+                case UiSfx.TutorialStep: return SoundKeys.UiTutorialStep;
+                default: return SoundKeys.UiMove;
+            }
+        }
+
+        public static string UiMusicKey(MusicCue cue)
+        {
+            switch (cue)
+            {
+                case MusicCue.Options: return SoundKeys.MusicOptions;
+                case MusicCue.Tutorial: return SoundKeys.MusicTutorial;
+                default: return SoundKeys.MusicTitle;
+            }
+        }
+
+        private AudioSource[] MakeSources(string name, int count, bool loop, bool ignorePause)
+        {
+            var holder = new GameObject(name);
+            holder.transform.SetParent(transform, false);
+            var list = new AudioSource[count];
+            for (int i = 0; i < count; i++)
+            {
+                var src = holder.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.loop = loop;
+                src.spatialBlend = 0f;
+                src.ignoreListenerPause = ignorePause;
+                list[i] = src;
+            }
+            return list;
+        }
+
+        private void ReadGains()
+        {
+            musicGain = GameSettings.MusicGain;
+            sfxGain = GameSettings.SfxGain;
+        }
+
+        private AudioClip Clip(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            AudioClip clip;
+            if (clips.TryGetValue(key, out clip)) return clip;
+            if (missing.Contains(key)) return null;
+            clip = Resources.Load<AudioClip>(SoundBank.ResourceFolder + "/" + SoundBank.FileName(key));
+            if (clip == null)
+            {
+                missing.Add(key);
+                Debug.LogWarning("[Audio] 소리 파일이 없어요: " + key + " (메뉴 Bramble Song → 소리 다시 만들기)");
+                return null;
+            }
+            clips[key] = clip;
+            return clip;
+        }
+
+        private string NoteKeyCached(Instrument instrument, int midi)
+        {
+            var table = noteKeys[(int)instrument];
+            string key;
+            if (!table.TryGetValue(midi, out key))
+            {
+                key = CalmSongBook.NoteKey(instrument, midi);
+                table[midi] = key;
+            }
+            return key;
+        }
+
+        private void PlayMusicInternal(string key, float fadeSeconds)
+        {
+            if (key == currentMusicKey) return;
+            currentMusicKey = key;
+            float speed = fadeSeconds <= 0 ? 1000f : 1f / fadeSeconds;
+            // 지금 곡은 줄이고, 새 곡은 다른 소스에서 0부터 키운다(교차 페이드).
+            musicFadeTarget[activeMusic] = 0f;
+            musicFadeSpeed[activeMusic] = speed;
+            var clip = Clip(key);
+            if (clip == null) return;
+            activeMusic = 1 - activeMusic;
+            var src = music[activeMusic];
+            src.clip = clip;
+            src.time = 0f;
+            musicFade[activeMusic] = 0f;
+            musicFadeTarget[activeMusic] = 1f;
+            musicFadeSpeed[activeMusic] = speed;
+            src.volume = 0f;
+            src.Play();
+        }
+
+        private void SwapLoop(AudioSource[] sources, int index, string key, float[] targets)
+        {
+            var src = sources[index];
+            var clip = Clip(key);
+            if (clip == null)
+            {
+                targets[index] = 0f;
+                return;
+            }
+            src.clip = clip;
+            src.Play();
+            ambFade[index] = 0f;
+            targets[index] = 1f;
+        }
+
+        private double ScheduleCalmLoopInternal(CalmChart chart, double dspTime)
+        {
+            calmTarget = 1f;
+            calmLevel = Mathf.Max(calmLevel, 0.999f);
+            var backing = Clip(chart.BackingKey);
+            var harmony = Clip(chart.HarmonyKey);
+            int i = nextCalm;
+            nextCalm = 1 - nextCalm;
+            if (backing != null)
+            {
+                var src = calmBacking[i];
+                src.clip = backing;
+                src.volume = musicGain * calmLevel;
+                src.PlayScheduled(dspTime);
+            }
+            if (harmony != null)
+            {
+                var src = calmHarmony[i];
+                src.clip = harmony;
+                src.volume = musicGain * calmLevel * calmHarmonyLevel;
+                src.PlayScheduled(dspTime);
+            }
+            return dspTime;
+        }
+
+        private void ScheduleOneShot(string key, double dspTime, float volume)
+        {
+            var clip = Clip(key);
+            if (clip == null) return;
+            var src = scheduled[nextScheduled];
+            nextScheduled = (nextScheduled + 1) % scheduled.Length;
+            src.clip = clip;
+            src.volume = volume;
+            src.pitch = 1f;
+            src.PlayScheduled(dspTime);
+        }
+
+        private void PlaySfxInternal(string key, float volume, float pitchJitter, bool useCooldown)
+        {
+            var clip = Clip(key);
+            if (clip == null) return;
+            float now = Time.unscaledTime;
+            if (useCooldown)
+            {
+                float last;
+                if (lastSfxTime.TryGetValue(key, out last) && now - last < SameSfxCooldown) return;
+                lastSfxTime[key] = now;
+            }
+            var src = sfx[nextSfx];
+            nextSfx = (nextSfx + 1) % sfx.Length;
+            src.pitch = pitchJitter > 0 ? 1f + Random.Range(-pitchJitter, pitchJitter) : 1f;
+            src.PlayOneShot(clip, Mathf.Clamp01(volume) * sfxGain);
+        }
+
+        private void Update()
+        {
+            // 일시정지(timeScale 0) 중에도 페이드는 돌아야 해서 unscaledDeltaTime을 쓴다.
+            float dt = Time.unscaledDeltaTime;
+            for (int i = 0; i < 2; i++)
+            {
+                musicFade[i] = Mathf.MoveTowards(musicFade[i], musicFadeTarget[i], musicFadeSpeed[i] * dt);
+                var src = music[i];
+                src.volume = musicFade[i] * musicGain;
+                if (musicFade[i] <= 0f && src.isPlaying && musicFadeTarget[i] <= 0f) src.Stop();
+
+                ambFade[i] = Mathf.MoveTowards(ambFade[i], ambTarget[i], 0.6f * dt);
+                var amb = ambience[i];
+                // 환경음은 효과음 음량을 따르고, 배경음보다 작게 둔다.
+                amb.volume = ambFade[i] * sfxGain * 0.7f;
+                if (ambFade[i] <= 0f && amb.isPlaying && ambTarget[i] <= 0f) amb.Stop();
+            }
+
+            calmHarmonyLevel = Mathf.MoveTowards(calmHarmonyLevel, calmHarmonyTarget, 1.5f * dt);
+            calmLevel = Mathf.MoveTowards(calmLevel, calmTarget, calmFadeSpeed * dt);
+            for (int i = 0; i < 2; i++)
+            {
+                calmBacking[i].volume = musicGain * calmLevel;
+                calmHarmony[i].volume = musicGain * calmLevel * calmHarmonyLevel;
+                if (calmLevel <= 0f)
+                {
+                    if (calmBacking[i].isPlaying) calmBacking[i].Stop();
+                    if (calmHarmony[i].isPlaying) calmHarmony[i].Stop();
+                }
+            }
+        }
+    }
+}

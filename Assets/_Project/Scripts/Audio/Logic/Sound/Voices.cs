@@ -1,0 +1,351 @@
+// 역할: 악기 음색 하나하나를 숫자로 만들어 내는 곳(음 하나를 그려 float 배열로 돌려준다).
+// 붙이는 곳: 없음 (엔진 없는 코드). Mixer가 곡의 음마다 부른다.
+// 녹음한 소리 없이 코드로만 만들어서 저작권 문제가 없고, 저장소에는 코드만 올라간다.
+using System;
+
+namespace BrambleSong.Logic.Sound
+{
+    /// <summary>음색 종류. 곡 데이터에만 쓰고 저장 파일에는 안 들어가지만, 그래도 끝에만 추가한다.</summary>
+    public enum Voice
+    {
+        Flute = 0,      // 피리: 부드러운 사인 + 숨소리 + 늦게 들어오는 떨림
+        Harp = 1,       // 하프: 줄 뜯는 소리(Karplus-Strong)
+        HandDrum = 2,   // 플레이어의 북: 음 높이가 있는 손북
+        Bass = 3,       // 뜯는 베이스
+        Pad = 4,        // 깔리는 화음(느리게 커지는 부드러운 소리)
+        Bell = 5,       // 종(FM 합성)
+        Marimba = 6,    // 나무 실로폰
+        Kalimba = 7,    // 엄지 피아노
+        Reed = 8,       // 아코디언 비슷한 리드 소리 (마을)
+        Strings = 9,    // 현악 합주 비슷한 소리
+        Hum = 10,       // 괴물이 같이 부르는 콧노래 (어울림)
+        Kick = 11,      // 큰북(부드럽게)
+        Rim = 12,       // 테두리 치는 소리
+        Shaker = 13,    // 셰이커
+        FrameDrum = 14, // 테 북(낮고 둥근 소리)
+        Tick = 15,      // 박자 소리
+        Pluck = 16,     // 짧게 뜯는 높은 줄(피치카토)
+        Snap = 17,      // 손가락 튕기기 비슷한 소리
+        MusicBox = 18,  // 오르골
+    }
+
+    public static class Voices
+    {
+        private const float TwoPi = (float)(Math.PI * 2.0);
+
+        /// <summary>음이 끝난 뒤에도 울림이 남는 시간(초). 이만큼 더 그린다.</summary>
+        public static double TailSeconds(Voice voice)
+        {
+            switch (voice)
+            {
+                case Voice.Harp: return 2.2;
+                case Voice.Bell: return 2.5;
+                case Voice.MusicBox: return 1.8;
+                case Voice.Kalimba: return 1.4;
+                case Voice.Marimba: return 0.9;
+                case Voice.Pad: return 0.9;
+                case Voice.Strings: return 0.5;
+                case Voice.Bass: return 0.6;
+                case Voice.Pluck: return 0.6;
+                case Voice.HandDrum: return 0.7;
+                case Voice.FrameDrum: return 0.9;
+                case Voice.Kick: return 0.5;
+                default: return 0.25;
+            }
+        }
+
+        /// <param name="midi">음 높이. 타악기는 음 높이로 음색을 조금 바꾼다.</param>
+        /// <param name="seconds">누르고 있는 시간(초).</param>
+        /// <param name="velocity">세기 0~1.</param>
+        /// <param name="seed">숨소리·뜯는 소리에 쓰는 난수 씨앗(같은 값이면 같은 소리).</param>
+        public static float[] Render(Voice voice, double midi, double seconds, float velocity, uint seed)
+        {
+            double hz = SoundMath.MidiToHz(midi);
+            int length = (int)((seconds + TailSeconds(voice)) * SoundMath.SampleRate);
+            var buffer = new float[Math.Max(1, length)];
+            int held = (int)(seconds * SoundMath.SampleRate);
+            var rng = new NoiseRng(seed * 2654435761u + 17u);
+            switch (voice)
+            {
+                case Voice.Flute: Flute(buffer, hz, held, ref rng, 0.04f, true); break;
+                case Voice.Hum: Flute(buffer, hz, held, ref rng, 0.01f, false); break;
+                case Voice.Harp: PluckedString(buffer, hz, ref rng, 0.996, 3500, 0.5f); break;
+                case Voice.Pluck: PluckedString(buffer, hz, ref rng, 0.985, 2500, 0.65f); break;
+                case Voice.Bass: Bass(buffer, hz, held); break;
+                case Voice.HandDrum: HandDrum(buffer, hz, ref rng, 0.32); break;
+                case Voice.FrameDrum: HandDrum(buffer, hz, ref rng, 0.45); break;
+                case Voice.Pad: Pad(buffer, hz, held, 0.45, 0.8, 1400, ref rng); break;
+                case Voice.Strings: Pad(buffer, hz, held, 0.12, 0.4, 2600, ref rng); break;
+                case Voice.Reed: Reed(buffer, hz, held); break;
+                case Voice.Bell: Fm(buffer, hz, 3.5, 2.2, 1.6, 0.9); break;
+                case Voice.MusicBox: Fm(buffer, hz, 5.0, 1.2, 1.1, 0.25); break;
+                case Voice.Kalimba: Fm(buffer, hz, 7.0, 1.5, 0.7, 0.05); break;
+                case Voice.Marimba: Marimba(buffer, hz, ref rng); break;
+                case Voice.Kick: Kick(buffer); break;
+                case Voice.Rim: Rim(buffer, ref rng); break;
+                case Voice.Shaker: NoiseHit(buffer, ref rng, 6000, 0.7, 0.008, 0.07); break;
+                case Voice.Snap: NoiseHit(buffer, ref rng, 2200, 2.0, 0.002, 0.05); break;
+                case Voice.Tick: Tick(buffer, hz); break;
+            }
+            if (velocity != 1f)
+            {
+                for (int i = 0; i < buffer.Length; i++) buffer[i] *= velocity;
+            }
+            return buffer;
+        }
+
+        // 끝을 짧게 줄여서 뚝 끊기는 소리(딸깍)가 나지 않게 한다.
+        private static void FadeEdges(float[] b, int fadeIn, int fadeOut)
+        {
+            fadeIn = Math.Min(fadeIn, b.Length);
+            for (int i = 0; i < fadeIn; i++) b[i] *= (float)i / fadeIn;
+            fadeOut = Math.Min(fadeOut, b.Length);
+            for (int i = 0; i < fadeOut; i++) b[b.Length - 1 - i] *= (float)i / fadeOut;
+        }
+
+        private static void Flute(float[] b, double hz, int held, ref NoiseRng rng, float breath, bool vibrato)
+        {
+            int sr = SoundMath.SampleRate;
+            double phase = 0;
+            int attack = (int)(0.05 * sr);
+            int release = (int)(0.14 * sr);
+            var breathFilter = new StateVariableFilter(hz * 2, 2);
+            var tone = new OnePoleLowpass(Math.Min(6000, hz * 5));
+            for (int i = 0; i < b.Length; i++)
+            {
+                float env;
+                if (i < attack) env = (float)i / attack;
+                else if (i < held) env = 1f - 0.12f * Math.Min(1f, (float)(i - attack) / sr);
+                else env = Math.Max(0f, 0.88f * (1f - (float)(i - held) / release));
+                if (env <= 0 && i > held) break;
+                double vib = 0;
+                double t = (double)i / sr;
+                // 떨림(비브라토)은 음이 길 때만 늦게 들어온다. 처음부터 떨면 음 높이가 흐리게 들린다.
+                if (vibrato && t > 0.18) vib = 0.0035 * Math.Min(1.0, (t - 0.18) * 3) * Math.Sin(TwoPi * 5.2 * t);
+                phase += TwoPi * hz * (1 + vib) / sr;
+                float s = (float)(Math.Sin(phase) + 0.22 * Math.Sin(2 * phase) + 0.07 * Math.Sin(3 * phase));
+                breathFilter.Process(rng.NextSigned());
+                // 숨소리는 처음에 조금 더 크다(불기 시작하는 소리).
+                float chiff = i < attack * 2 ? 2.5f : 1f;
+                b[i] = tone.Process(s * 0.8f + breathFilter.Band * breath * chiff * 6f) * env;
+            }
+        }
+
+        // Karplus-Strong: 소음 한 덩어리를 짧은 지연 줄에 넣고 평균을 내며 돌리면 줄 뜯는 소리가 된다.
+        private static void PluckedString(float[] b, double hz, ref NoiseRng rng, double decay, double brightness, float pickPosition)
+        {
+            int sr = SoundMath.SampleRate;
+            // 평균 내기가 반 샘플을 늦추므로 0.5를 빼서 음 높이를 맞춘다.
+            double delay = sr / hz - 0.5;
+            int size = (int)delay + 2;
+            var line = new float[size];
+            var soft = new OnePoleLowpass(brightness);
+            // 처음 줄 모양: 손가락으로 당긴 세모 모양 + 약한 소음. 소음만 쓰면 높은 음에서 기본음이 약해질 때가 있다.
+            float peakAt = Math.Max(1, size * pickPosition * 0.5f);
+            for (int i = 0; i < size; i++)
+            {
+                float tri = i < peakAt ? i / peakAt : (size - i) / (size - peakAt);
+                line[i] = soft.Process((tri - 0.5f) * 1.6f + rng.NextSigned() * 0.35f);
+            }
+            // 평균을 0으로 맞춘다(한쪽으로 치우친 값이 남으면 끝에 낮은 웅 소리가 남는다).
+            float mean = 0;
+            for (int i = 0; i < size; i++) mean += line[i];
+            mean /= size;
+            for (int i = 0; i < size; i++) line[i] -= mean;
+            int whole = (int)Math.Floor(delay);
+            double frac = delay - whole;
+            int write = 0;
+            float prev = 0;
+            // 높은 음은 빨리 사라지므로 음 높이에 따라 줄어드는 정도를 맞춘다.
+            float fb = (float)Math.Pow(decay, 220.0 / Math.Max(60, hz) * 0.5 + 0.5);
+            for (int i = 0; i < b.Length; i++)
+            {
+                // whole 칸 전과 whole+1 칸 전 사이를 섞어 읽어(소수 지연) 높은 음도 음 높이가 맞게 한다.
+                float a0 = line[(write - whole + size * 2) % size];
+                float a1 = line[(write - whole - 1 + size * 2) % size];
+                float x = (float)(a0 * (1 - frac) + a1 * frac);
+                float y = 0.5f * (x + prev) * fb;
+                prev = x;
+                line[write] = y;
+                write = (write + 1) % size;
+                b[i] = x;
+            }
+            FadeEdges(b, 16, (int)(0.05 * sr));
+        }
+
+        private static void Bass(float[] b, double hz, int held)
+        {
+            int sr = SoundMath.SampleRate;
+            double phase = 0;
+            int release = (int)(0.08 * sr);
+            var lp = new OnePoleLowpass(900);
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                float env = (float)Math.Exp(-t * 2.2);
+                if (i > held) env *= Math.Max(0f, 1f - (float)(i - held) / release);
+                phase += TwoPi * hz / sr;
+                // 사인에 약한 배음을 더해 작은 스피커에서도 들리게 한다.
+                double s = Math.Sin(phase) + 0.35 * Math.Sin(2 * phase) * Math.Exp(-t * 6) + 0.1 * Math.Sin(3 * phase) * Math.Exp(-t * 10);
+                b[i] = lp.Process((float)s) * env;
+            }
+            FadeEdges(b, 40, 200);
+        }
+
+        private static void HandDrum(float[] b, double hz, ref NoiseRng rng, double decaySeconds)
+        {
+            int sr = SoundMath.SampleRate;
+            double phase = 0;
+            var slap = new StateVariableFilter(hz * 4, 1.5);
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                // 북은 치는 순간 음이 조금 높았다가 내려온다.
+                double f = hz * (1 + 0.5 * Math.Exp(-t * 60));
+                phase += TwoPi * f / sr;
+                float body = (float)(Math.Sin(phase) + 0.25 * Math.Sin(phase * 1.59) * Math.Exp(-t * 18));
+                slap.Process(rng.NextSigned());
+                float hit = slap.Band * (float)Math.Exp(-t * 120) * 1.2f;
+                b[i] = (body * (float)Math.Exp(-t / decaySeconds * 3) + hit) * 0.9f;
+            }
+            FadeEdges(b, 8, 200);
+        }
+
+        private static void Pad(float[] b, double hz, int held, double attackSec, double releaseSec, double cutoff, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(attackSec * sr);
+            int release = (int)(releaseSec * sr);
+            // 살짝 다르게 맞춘 톱니파 셋을 겹쳐 넓게 퍼지는 소리를 만들고, 필터로 날카로움을 깎는다.
+            double[] detune = { 1.0, 1.0042, 0.9961 };
+            var phase = new double[3];
+            for (int k = 0; k < 3; k++) phase[k] = rng.Next01();
+            var lp1 = new OnePoleLowpass(cutoff);
+            var lp2 = new OnePoleLowpass(cutoff);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float env;
+                if (i < attack) env = (float)i / attack;
+                else if (i < held) env = 1f;
+                else env = Math.Max(0f, 1f - (float)(i - held) / release);
+                if (i > held && env <= 0) break;
+                float s = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    phase[k] += hz * detune[k] / sr;
+                    phase[k] -= Math.Floor(phase[k]);
+                    s += (float)(phase[k] * 2 - 1);
+                }
+                b[i] = lp2.Process(lp1.Process(s * 0.33f)) * env;
+            }
+        }
+
+        private static void Reed(float[] b, double hz, int held)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(0.03 * sr);
+            int release = (int)(0.1 * sr);
+            double p1 = 0, p2 = 0.3;
+            var lp = new OnePoleLowpass(2200);
+            var lp2 = new OnePoleLowpass(3000);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float env;
+                if (i < attack) env = (float)i / attack;
+                else if (i < held) env = 1f;
+                else env = Math.Max(0f, 1f - (float)(i - held) / release);
+                if (i > held && env <= 0) break;
+                p1 += hz / sr; p1 -= Math.Floor(p1);
+                p2 += hz * 1.003 / sr; p2 -= Math.Floor(p2);
+                // 폭이 좁은 펄스파 두 개(살짝 어긋난 높이)가 아코디언처럼 맥놀이를 낸다.
+                float s = (p1 < 0.3 ? 1f : -0.43f) + (p2 < 0.3 ? 1f : -0.43f);
+                b[i] = lp2.Process(lp.Process(s * 0.4f)) * env;
+            }
+        }
+
+        // FM 합성: 사인파의 위상을 다른 사인파로 흔들어 종·오르골·칼림바 같은 쇠 소리를 낸다.
+        private static void Fm(float[] b, double hz, double ratio, double index, double decaySeconds, double indexDecay)
+        {
+            int sr = SoundMath.SampleRate;
+            double pc = 0, pm = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                double idx = index * Math.Exp(-t / Math.Max(0.02, indexDecay));
+                pm += TwoPi * hz * ratio / sr;
+                pc += TwoPi * hz / sr;
+                double env = Math.Exp(-t / decaySeconds * 2.5);
+                b[i] = (float)(Math.Sin(pc + idx * Math.Sin(pm)) * env);
+            }
+            FadeEdges(b, 30, 400);
+        }
+
+        private static void Marimba(float[] b, double hz, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            double p = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                p += TwoPi * hz / sr;
+                // 나무 건반은 기본음 + 약 4배 높이 배음이 빨리 사라지는 소리다.
+                double s = Math.Sin(p) * Math.Exp(-t * 4.5) + 0.25 * Math.Sin(p * 3.93) * Math.Exp(-t * 28);
+                float click = i < 200 ? rng.NextSigned() * 0.08f * (1 - i / 200f) : 0f;
+                b[i] = (float)s + click;
+            }
+            FadeEdges(b, 20, 300);
+        }
+
+        private static void Kick(float[] b)
+        {
+            int sr = SoundMath.SampleRate;
+            double p = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                double f = 48 + 70 * Math.Exp(-t * 35);
+                p += TwoPi * f / sr;
+                b[i] = (float)(Math.Sin(p) * Math.Exp(-t * 9));
+            }
+            FadeEdges(b, 30, 300);
+        }
+
+        private static void Rim(float[] b, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            var bp = new StateVariableFilter(1800, 3);
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                bp.Process(rng.NextSigned());
+                b[i] = (float)((Math.Sin(TwoPi * 820 * t) * 0.6 + bp.Band * 1.5) * Math.Exp(-t * 70));
+            }
+            FadeEdges(b, 4, 100);
+        }
+
+        private static void NoiseHit(float[] b, ref NoiseRng rng, double centerHz, double resonance, double attackSec, double decaySec)
+        {
+            int sr = SoundMath.SampleRate;
+            var bp = new StateVariableFilter(centerHz, resonance);
+            int attack = Math.Max(1, (int)(attackSec * sr));
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                bp.Process(rng.NextSigned());
+                double env = i < attack ? (double)i / attack : Math.Exp(-(t - attackSec) / decaySec * 3);
+                b[i] = (float)(bp.Band * env * 1.6);
+            }
+        }
+
+        private static void Tick(float[] b, double hz)
+        {
+            int sr = SoundMath.SampleRate;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                b[i] = (float)(Math.Sin(TwoPi * hz * t) * Math.Exp(-t * 90));
+            }
+            FadeEdges(b, 10, 50);
+        }
+    }
+}

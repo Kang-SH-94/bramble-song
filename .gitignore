@@ -31,11 +31,19 @@ crashlytics-build.properties
 *.user
 *.userprefs
 !/tests/**/*.csproj
+!/tools/**/*.csproj
 !/tools/compile-check/*.csproj
 
 # 자동 검사용 dotnet 결과물
 /tests/**/bin/
 /tests/**/obj/
+/tools/**/bin/
+/tools/**/obj/
+
+# 소리 만들기 메뉴가 만드는 소리 파일. Audio 폴더 전체가 결과물이다(원본은 Scripts/Audio의 코드).
+# 소리는 Resources로만 불러서 GUID를 다른 에셋이 쓰지 않으므로 .meta도 올리지 않는다.
+/Assets/_Project/Audio/
+/Assets/_Project/Audio.meta
 
 # OS
 .DS_Store

@@ -1,0 +1,179 @@
+// 역할: 곡(Song)을 실제 소리 샘플로 그린다. 파트마다 음을 그려 섞고, 울림을 더하고, 되풀이 이음매를 맞추고, 소리 크기를 맞춘다.
+// 붙이는 곳: 없음 (엔진 없는 코드). 소리 만들기 메뉴(에디터)와 미리듣기 도구만 부른다. 게임 실행 중에는 부르지 않는다.
+using System;
+
+namespace BrambleSong.Logic.Sound
+{
+    public sealed class RenderedSound
+    {
+        public float[] Samples; // 채널이 번갈아 든 샘플
+        public int Channels;
+        public int Frames { get { return Samples.Length / Channels; } }
+        public double Seconds { get { return (double)Frames / SoundMath.SampleRate; } }
+    }
+
+    public static class Mixer
+    {
+        private const double ReverbTailSeconds = 3.0;
+
+        /// <summary>되풀이 곡 한 바퀴의 샘플 수. 달래기 박자 판정과 같은 식이어야 해서 한 곳에만 둔다.</summary>
+        public static int LoopFrames(double lengthBeats, double bpm)
+        {
+            return (int)Math.Round(lengthBeats * 60.0 / bpm * SoundMath.SampleRate);
+        }
+
+        public static RenderedSound Render(Song song, bool mono = false)
+        {
+            int sr = SoundMath.SampleRate;
+            double spb = song.SecondsPerBeat;
+            int loopFrames = LoopFrames(song.LengthBeats, song.Bpm);
+            int total = loopFrames + (int)(ReverbTailSeconds * sr);
+            var dryL = new float[total];
+            var dryR = new float[total];
+            var sendL = new float[total];
+            var sendR = new float[total];
+            uint noteIndex = 1;
+            foreach (var part in song.Parts)
+            {
+                // 고르게 퍼지는 팬(가운데에서 소리가 작아지지 않게).
+                double angle = (part.Pan + 1) * Math.PI / 4;
+                float gl = (float)Math.Cos(angle) * part.Gain;
+                float gr = (float)Math.Sin(angle) * part.Gain;
+                var rng = new NoiseRng(0xA5A5u + (uint)part.Voice * 977u + noteIndex);
+                foreach (var note in part.Notes)
+                {
+                    noteIndex++;
+                    double offset = part.Humanize > 0 ? rng.NextSigned() * part.Humanize : 0;
+                    int start = (int)Math.Round((note.Beat * spb + offset) * sr);
+                    if (start < 0) start = 0;
+                    var buf = Voices.Render(part.Voice, note.Midi, note.Length * spb, note.Velocity, noteIndex);
+                    for (int i = 0; i < buf.Length; i++)
+                    {
+                        int j = start + i;
+                        if (j >= total) break;
+                        float s = buf[i];
+                        dryL[j] += s * gl;
+                        dryR[j] += s * gr;
+                        sendL[j] += s * gl * part.Reverb;
+                        sendR[j] += s * gr * part.Reverb;
+                    }
+                }
+            }
+
+            new Reverb(song.RoomSize).Process(sendL, sendR, dryL, dryR, 1f);
+
+            int frames;
+            if (song.Loop)
+            {
+                // 되풀이 이음매: 한 바퀴 뒤로 넘친 울림을 처음에 더한다. 그래서 끝에서 처음으로 넘어갈 때 끊기는 소리가 없다.
+                for (int i = loopFrames; i < total; i++)
+                {
+                    int k = (i - loopFrames) % loopFrames;
+                    dryL[k] += dryL[i];
+                    dryR[k] += dryR[i];
+                }
+                frames = loopFrames;
+            }
+            else
+            {
+                frames = TrimSilence(dryL, dryR, total);
+            }
+
+            // 마지막으로 아주 높은 소리를 조금 깎는다(귀 피로 방지).
+            var lpL = new OnePoleLowpass(12000);
+            var lpR = new OnePoleLowpass(12000);
+            if (song.Loop)
+            {
+                // 필터 상태를 끝부분으로 미리 맞춰 둬야 이음매에서 튀지 않는다.
+                for (int i = Math.Max(0, frames - 2000); i < frames; i++) { lpL.Process(dryL[i]); lpR.Process(dryR[i]); }
+            }
+            for (int i = 0; i < frames; i++)
+            {
+                dryL[i] = lpL.Process(dryL[i]);
+                dryR[i] = lpR.Process(dryR[i]);
+            }
+
+            int channels = mono ? 1 : 2;
+            var outBuf = new float[frames * channels];
+            for (int i = 0; i < frames; i++)
+            {
+                if (mono) outBuf[i] = (dryL[i] + dryR[i]) * 0.5f;
+                else
+                {
+                    outBuf[i * 2] = dryL[i];
+                    outBuf[i * 2 + 1] = dryR[i];
+                }
+            }
+            if (!song.Loop)
+            {
+                int fade = Math.Min(frames, sr / 50);
+                for (int i = 0; i < fade; i++)
+                {
+                    float g = (float)i / fade;
+                    for (int c = 0; c < channels; c++) outBuf[(frames - 1 - i) * channels + c] *= g;
+                }
+            }
+            if (song.TargetPeak > 0) NormalizePeak(outBuf, (float)song.TargetPeak);
+            else Normalize(outBuf, song.TargetRmsDb);
+            return new RenderedSound { Samples = outBuf, Channels = channels };
+        }
+
+        private static int TrimSilence(float[] l, float[] r, int total)
+        {
+            const float threshold = 0.0003f;
+            int end = total;
+            while (end > 1 && Math.Abs(l[end - 1]) < threshold && Math.Abs(r[end - 1]) < threshold) end--;
+            return Math.Max(1, end);
+        }
+
+        /// <summary>최고 크기를 peak로 맞춘다.</summary>
+        public static void NormalizePeak(float[] s, float peak)
+        {
+            float p = Peak(s);
+            if (p <= 1e-6f) return;
+            float g = peak / p;
+            for (int i = 0; i < s.Length; i++) s[i] *= g;
+        }
+
+        public static double RmsDb(float[] s)
+        {
+            double sum = 0;
+            for (int i = 0; i < s.Length; i++) sum += s[i] * s[i];
+            double rms = Math.Sqrt(sum / Math.Max(1, s.Length));
+            return 20 * Math.Log10(Math.Max(1e-9, rms));
+        }
+
+        public static float Peak(float[] s)
+        {
+            float p = 0;
+            for (int i = 0; i < s.Length; i++) p = Math.Max(p, Math.Abs(s[i]));
+            return p;
+        }
+
+        /// <summary>
+        /// 평균 크기(RMS)를 목표에 맞추고, 그래도 넘치는 순간만 부드럽게 눌러 최고 크기를 0.8 안으로 둔다.
+        /// 모든 소리를 같은 기준으로 맞춰야 갑자기 큰 소리가 없다(소리 규칙).
+        /// </summary>
+        public static void Normalize(float[] s, double targetRmsDb)
+        {
+            double current = RmsDb(s);
+            if (current < -120) return;
+            float gain = (float)SoundMath.DbToGain(targetRmsDb - current);
+            const float knee = 0.6f;
+            const float ceiling = 0.8f;
+            for (int i = 0; i < s.Length; i++)
+            {
+                float x = s[i] * gain;
+                float a = Math.Abs(x);
+                if (a > knee)
+                {
+                    // knee 위는 tanh 모양으로 눌러 ceiling을 넘지 않게 한다.
+                    float over = (a - knee) / (ceiling - knee);
+                    a = knee + (ceiling - knee) * (float)Math.Tanh(over);
+                    x = x < 0 ? -a : a;
+                }
+                s[i] = x;
+            }
+        }
+    }
+}

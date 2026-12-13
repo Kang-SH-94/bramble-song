@@ -1,0 +1,131 @@
+// 역할: 다른 코드가 소리를 부를 때 쓰는 키 이름 모음. 글자를 직접 적다 틀리면 소리가 조용히 안 나므로 여기 상수만 쓴다.
+// 붙이는 곳: 없음 (엔진 없는 코드). 테스트가 이 키가 모두 SoundBank에 있는지 검사한다.
+// 달래기 반주·어울림 겹·악기 음 키는 CalmChart.BackingKey / HarmonyKey, CalmSongBook.NoteKey로 얻는다.
+namespace BrambleSong.Logic.Sound
+{
+    public static class SoundKeys
+    {
+        // 배경음악
+        public const string MusicTitle = "music.title";       // 메인화면
+        public const string MusicOptions = "music.options";   // 옵션 창
+        public const string MusicTutorial = "music.tutorial"; // 튜토리얼
+        public const string MusicVillage = "music.village";   // 마을
+        public const string MusicMap = "music.map";           // 서식지 지도
+        public const string MusicGlade = "music.glade";       // 숲속 빈터
+        public const string MusicSpring = "music.spring";     // 샘가
+        public const string MusicSwamp = "music.swamp";       // 늪
+        public const string MusicCave = "music.cave";         // 동굴 입구
+        public const string MusicBattle = "music.battle";     // 사나운 괴물과 싸움
+
+        // 짧은 곡
+        public const string JingleBefriend = "jingle.befriend";   // 친해짐
+        public const string JingleTame = "jingle.tame";           // 사나운 괴물 길들임
+        public const string JingleFlee = "jingle.flee";           // 괴물이 달아남(달래기 실패)
+        public const string JingleLevelUp = "jingle.levelup";     // 건물 레벨 오름, 괴물 레벨 오름
+        public const string JingleDayStart = "jingle.daystart";   // 아침
+        public const string JingleDayEnd = "jingle.dayend";       // 하루 끝, 목장 수입
+        public const string JingleDiscovery = "jingle.discovery"; // 도감에 처음 오름
+
+        // 화면(UI)
+        public const string UiMove = "ui.move";
+        public const string UiConfirm = "ui.confirm";
+        public const string UiCancel = "ui.cancel";
+        public const string UiOpen = "ui.open";
+        public const string UiClose = "ui.close";
+        public const string UiError = "ui.error";       // 할 수 없음(돈 모자람 등)
+        public const string UiTab = "ui.tab";
+        public const string UiSlider = "ui.slider";
+        public const string UiToggle = "ui.toggle";
+        public const string UiArm = "ui.arm";                   // "한 번 더 누르면 확정" 첫 누름
+        public const string UiTutorialStep = "ui.tutorialstep"; // 튜토리얼 단계 넘어감
+
+        // 걷기 (살금살금은 같은 소리를 volume 0.35로)
+        public const string StepGrass = "step.grass";
+        public const string StepStone = "step.stone";
+        public const string StepMud = "step.mud";
+        public const string StepWood = "step.wood";
+
+        // 서식지
+        public const string BushRustle = "bush.rustle";           // 덤불 흔들림(단서)
+        public const string BushRustleWarn = "bush.rustle.warn";  // 경계 60% 넘음
+        public const string Gather = "gather";                    // 재료 줍기
+        public const string Clue = "clue";                        // 단서 찾음
+        public const string ProbeRight = "probe.right";           // 맞는 악기, 괴물 모습이 드러남
+        public const string ProbeWrong = "probe.wrong";           // 틀린 악기
+        public const string MonsterFlee = "monster.flee";         // 괴물이 달아남(휙)
+
+        // 달래기
+        public const string CalmCountIn = "calm.countin";
+        public const string CalmCountInAccent = "calm.countin.accent";
+        public const string CalmGo = "calm.go";
+        public const string CalmPerfect = "calm.perfect";
+        public const string CalmGood = "calm.good";
+        public const string CalmMiss = "calm.miss";
+        public const string CalmEmpty = "calm.empty";             // 음표 없는 곳 헛누름
+        public const string CalmHarmony = "calm.harmony";         // 어울림 시작(콤보 8)
+        public const string CalmMoodChange = "calm.moodchange";
+
+        // 사나운 괴물, 전투
+        public const string FierceNotice = "fierce.notice";       // 눈치챔
+        public const string FierceTired = "fierce.tired";         // 지침(길들일 수 있음)
+        public const string BattleHit = "battle.hit";
+        public const string BattleHitHeavy = "battle.hit.heavy";
+        public const string BattleCheer = "battle.cheer";         // 응원 연주
+        public const string BattleCompanionDown = "battle.companion.down";
+
+        // 마을, 목장
+        public const string BuildHammer = "build.hammer";
+        public const string BuildDone = "build.done";
+        public const string Craft = "craft";                      // 악기 만들기
+        public const string Feed = "feed";
+        public const string EggHatch = "egg.hatch";
+        public const string Coin = "coin";
+        public const string Sell = "sell";
+        public const string ItemGet = "item.get";
+        public const string Door = "door";                        // 건물 들어가기·나오기
+
+        // 지도
+        public const string MapSelect = "map.select";
+        public const string MapTravel = "map.travel";
+
+        // 환경음 (되풀이)
+        public const string AmbGlade = "amb.glade";
+        public const string AmbSpring = "amb.spring";
+        public const string AmbSwamp = "amb.swamp";
+        public const string AmbCave = "amb.cave";
+        public const string AmbRain = "amb.rain";
+        public const string AmbNight = "amb.night";
+        public const string AmbVillage = "amb.village";
+
+        /// <summary>서식지 배경음악 키.</summary>
+        public static string HabitatMusic(HabitatId id)
+        {
+            switch (id)
+            {
+                case HabitatId.Spring: return MusicSpring;
+                case HabitatId.Swamp: return MusicSwamp;
+                case HabitatId.Cave: return MusicCave;
+                default: return MusicGlade;
+            }
+        }
+
+        /// <summary>서식지 환경음 키. 밤에는 벌레 소리로 바뀐다(동굴은 그대로).</summary>
+        public static string HabitatAmbience(HabitatId id, TimeSlot time)
+        {
+            if (time == TimeSlot.Night && id != HabitatId.Cave) return AmbNight;
+            switch (id)
+            {
+                case HabitatId.Spring: return AmbSpring;
+                case HabitatId.Swamp: return AmbSwamp;
+                case HabitatId.Cave: return AmbCave;
+                default: return AmbGlade;
+            }
+        }
+
+        /// <summary>날씨 환경음. 비 오는 날만 있다. 없으면 null.</summary>
+        public static string WeatherAmbience(Weather weather)
+        {
+            return weather == Weather.Rain ? AmbRain : null;
+        }
+    }
+}
