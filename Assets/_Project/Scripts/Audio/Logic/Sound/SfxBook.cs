@@ -91,6 +91,13 @@ namespace BrambleSong.Logic.Sound
                 Fx.Note(b, 0, Voice.Strings, 58, 0.4, 0.45f, 5);
                 Fx.Note(b, 0, Voice.FrameDrum, 40, 0.3, 1f, 6);
             }, 1.4, 0.15f, 0.5f);
+            yield return Custom(SoundKeys.FierceWindup, b =>
+            {
+                // 공격 예고: 낮은 으르렁(떨리는 낮은 소음)과 점점 커지는 낮은 현. 끝이 공격 순간이라 끝으로 갈수록 커진다.
+                Fx.Noise(b, 0, 0.6, 180, 320, 3, 1f, 0.5, 101, 0.25f, true);
+                Fx.Note(b, 0.05, Voice.Strings, 40, 0.55, 0.5f, 102);
+                Fx.Note(b, 0.05, Voice.Strings, 46, 0.55, 0.35f, 103);
+            }, 0.75, 0.05f, 0.42f);
             yield return Tonal(SoundKeys.FierceTired, 0.36, 0.3, Voice.Hum, "A4:.25 F4:.25 D4:.6");
             yield return Custom(SoundKeys.BattleHit, b =>
             {

@@ -68,6 +68,7 @@ namespace BrambleSong.Logic.Sound
         // 사나운 괴물, 전투
         public const string FierceNotice = "fierce.notice";       // 눈치챔
         public const string FierceTired = "fierce.tired";         // 지침(길들일 수 있음)
+        public const string FierceWindup = "fierce.windup";       // 공격 예고(으르렁 + 커지는 낮은 현)
         public const string BattleHit = "battle.hit";
         public const string BattleHitHeavy = "battle.hit.heavy";
         public const string BattleCheer = "battle.cheer";         // 응원 연주
