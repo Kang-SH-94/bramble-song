@@ -13,7 +13,7 @@
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../Assets/_Project/Scripts/**/*.cs" Exclude="../../Assets/_Project/Scripts/Input/GameInput.cs" />
+    <Compile Include="../../Assets/_Project/Scripts/**/*.cs" Exclude="../../Assets/_Project/Scripts/Input/GameInput.cs;../../Assets/_Project/Scripts/**/Editor/**/*.cs" />
     <Compile Include="stubs/*.cs" />
   </ItemGroup>
 </Project>

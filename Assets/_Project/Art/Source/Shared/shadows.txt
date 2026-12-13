@@ -1,0 +1,33 @@
+# 발밑 그림자: 괴물·사람·소품 아래에 깔아 땅에 붙어 보이게 한다. 피벗은 가운데.
+colors a=shadow
+
+sprite shadow.s
+size 10 4
+pivot 5 2
+frame -
+..aaaaaa..
+aaaaaaaaaa
+aaaaaaaaaa
+..aaaaaa..
+
+sprite shadow.m
+size 16 5
+pivot 8 2
+frame -
+...aaaaaaaaaa...
+.aaaaaaaaaaaaaa.
+aaaaaaaaaaaaaaaa
+.aaaaaaaaaaaaaa.
+...aaaaaaaaaa...
+
+sprite shadow.l
+size 26 7
+pivot 13 3
+frame -
+......aaaaaaaaaaaaaa......
+..aaaaaaaaaaaaaaaaaaaaaa..
+.aaaaaaaaaaaaaaaaaaaaaaaa.
+aaaaaaaaaaaaaaaaaaaaaaaaaa
+.aaaaaaaaaaaaaaaaaaaaaaaa.
+..aaaaaaaaaaaaaaaaaaaaaa..
+......aaaaaaaaaaaaaa......

@@ -65,3 +65,102 @@ action.confirm	고르기	Select	決定	确定
 action.cancel	뒤로	Back	戻る	返回
 action.navigate	옮기기	Navigate	選択	选择
 ui.press_again	한 번 더 누르면 확정	Press again to confirm	もう一度押すと確定	再按一次确认
+# 마을 (건물, 재료, 먹이, 상점, 마을 화면)
+building.ranch.name	목장	Ranch	牧場	牧场
+building.workshop.name	악기 공방	Instrument Workshop	楽器工房	乐器工坊
+building.nursery.name	부화장	Nursery	ふ化小屋	孵化屋
+building.effect.none	아직 짓지 않았어요	Not built yet	まだ建てていません	还没有建造
+building.ranch.effect.1	괴물 {0}마리, 건초·꽃밭 구역	{0} monsters, hay and flower areas	モンスター{0}匹、干し草・花畑エリア	可养{0}只怪物，干草和花田区
+building.ranch.effect.2	괴물 {0}마리, 물·그늘 구역 열림	{0} monsters, water and shade areas open	モンスター{0}匹、水辺・日かげエリアが開く	可养{0}只怪物，开放水边和树荫区
+building.ranch.effect.3	괴물 {0}마리, 바위·등불 구역 열림	{0} monsters, rock and lantern areas open	モンスター{0}匹、岩・ランタンエリアが開く	可养{0}只怪物，开放岩石和灯火区
+building.workshop.effect.1	북을 만들 수 있어요	You can craft the drum	太鼓を作れます	可以制作鼓
+building.workshop.effect.2	하프를 만들 수 있어요	You can craft the harp	ハープを作れます	可以制作竖琴
+building.workshop.effect.3	악기를 손봐서 박자 판정이 넉넉해져요	Tuned instruments give a wider timing window	楽器を調整してリズム判定がゆるくなります	调好乐器，节拍判定更宽松
+building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
+building.nursery.effect.2	변종이 나올 확률 +{0}%	Variant chance +{0}%	変種が出る確率 +{0}%	变种出现几率 +{0}%
+building.nursery.effect.3	변종이 나올 확률 +{0}%	Variant chance +{0}%	変種が出る確率 +{0}%	变种出现几率 +{0}%
+material.wood.name	나무	Wood	木	木材
+material.reed.name	갈대	Reed	アシ	芦苇
+material.stone.name	돌	Stone	石	石头
+material.moss.name	이끼	Moss	コケ	青苔
+material.fang.name	송곳니	Fang	キバ	尖牙
+food.meat.name	고기	Meat	肉	肉
+food.berry.name	열매	Berry	木の実	果实
+food.honey.name	꿀	Honey	はちみつ	蜂蜜
+item.soft_boots.name	부드러운 신발	Soft Boots	やわらかい靴	软底鞋
+item.soft_boots.desc	뛸 때 발소리가 절반으로 줄어요	Running footsteps are half as loud	走るときの足音が半分になります	奔跑时脚步声减半
+item.moss_cloak.name	이끼 망토	Moss Cloak	コケのマント	青苔斗篷
+item.moss_cloak.desc	경계가 덜 올라요	Alertness rises more slowly	警戒が上がりにくくなります	警觉上升得更慢
+item.companion_slot.name	동료 칸 ({0}/{1})	Companion Slot ({0}/{1})	仲間の枠 ({0}/{1})	同伴栏位 ({0}/{1})
+item.companion_slot.desc	서식지에 함께 데려갈 동료가 한 마리 늘어요	Bring one more companion to habitats	すみかに連れて行ける仲間が1匹増えます	可多带一只同伴去栖息地
+village.build	짓기	Build	建てる	建造
+village.upgrade	레벨 올리기	Upgrade	レベルアップ	升级
+village.level	{0}레벨	Lv {0}	レベル{0}	等级{0}
+village.not_built	아직 짓지 않았어요	Not built yet	まだ建てていません	还没有建造
+village.now	지금	Now	いま	当前
+village.next	다음	Next	次	下一级
+village.coins	냥	Coins	コイン	金币
+village.close	닫기 (Esc)	Close (Esc)	閉じる (Esc)	关闭 (Esc)
+village.tab.monsters	괴물	Monsters	モンスター	怪物
+village.tab.building	건물	Building	建物	建筑
+village.tab.instruments	악기	Instruments	楽器	乐器
+village.tab.breed	짝짓기	Breeding	ペアにする	配对
+village.tab.rest	쉬기	Rest	休む	休息
+village.tab.shop	상점	Shop	お店	商店
+village.reason.max_level	가장 높은 레벨이에요	Already at max level	最高レベルです	已经是最高等级
+village.reason.coins	냥이 모자라요	Not enough coins	コインが足りません	金币不够
+village.reason.materials	재료가 모자라요. 서식지에서 주워 와요	Not enough materials. Gather them in habitats	材料が足りません。すみかで拾ってきましょう	材料不够。去栖息地捡一些吧
+village.reason.workshop	공방 레벨이 더 높아야 해요	The workshop needs a higher level	工房のレベルが足りません	工坊等级不够
+village.reason.owned	이미 가지고 있어요	Already owned	もう持っています	已经拥有
+village.reason.no_nursery	부화장을 먼저 지어요	Build the nursery first	先にふ化小屋を建てましょう	请先建造孵化屋
+village.reason.ranch_full	목장이 가득 찼어요 (알도 자리를 차지해요)	The ranch is full (eggs take space too)	牧場がいっぱいです (卵も場所をとります)	牧场满了 (蛋也占位置)
+village.reason.not_pair	같은 종 두 마리를 골라요	Pick two of the same kind	同じ種類を2匹選びましょう	请选两只同种的怪物
+village.ranch.header	괴물 {0}/{1}마리 · 동료 {2}/{3}	Monsters {0}/{1} · Companions {2}/{3}	モンスター {0}/{1}匹 · 仲間 {2}/{3}	怪物 {0}/{1}只 · 同伴 {2}/{3}
+village.ranch.row	{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}냥{6}	{0}  Lv {1} · HP {2} STR {3} SPD {4} · {5} coins/day{6}	{0}  レベル{1} · 体力{2} 力{3} 素早さ{4} · 1日{5}コイン{6}	{0}  等级{1} · 体力{2} 力量{3} 速度{4} · 每天{5}金币{6}
+village.ranch.happy	기분 좋음	Happy	ごきげん	心情好
+village.ranch.companion_on	함께 가요	In party	いっしょに行く	同行中
+village.ranch.companion_off	동료로	Take along	仲間にする	设为同伴
+village.ranch.full	오늘은 배불러요	Full for today	今日はおなかいっぱい	今天吃饱了
+village.ranch.sell	팔기 {0}냥	Sell {0} coins	売る {0}コイン	卖出 {0}金币
+village.ranch.sell_confirm	한 번 더 누르면 팔아요	Press again to sell	もう一度押すと売ります	再按一次卖出
+village.ranch.empty	아직 목장에 괴물이 없어요. 서식지에서 달래 데려와요	No monsters yet. Calm some in the habitats	まだモンスターがいません。すみかでなだめて連れてきましょう	牧场里还没有怪物。去栖息地安抚它们带回来吧
+village.ranch.slots_full	동료 칸이 가득 찼어요. 오두막 상점에서 늘릴 수 있어요	Companion slots are full. Buy more at the cabin shop	仲間の枠がいっぱいです。小屋のお店で増やせます	同伴栏位满了。可以在小屋商店增加
+village.stat.attack	힘	STR	力	力量
+village.stat.hp	체력	HP	体力	体力
+village.stat.speed	빠르기	SPD	素早さ	速度
+village.workshop.flute	처음부터 가지고 있어요	Owned from the start	最初から持っています	一开始就有
+village.workshop.craft	만들기	Craft	作る	制作
+village.nursery.help	같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick two of the same kind for an egg. It hatches the next morning	同じ種類を2匹選ぶと卵ができ、次の朝に生まれます	选两只同种的怪物就会有蛋，第二天早上孵化
+village.nursery.breed	짝짓기 {0}냥	Pair {0} coins	ペアにする {0}コイン	配对 {0}金币
+village.nursery.eggs	품은 알 {0}개	Eggs: {0}	卵 {0}個	蛋 {0}个
+village.nursery.egg_row	{0} 알 · 내일 아침에 깨요	{0} egg · hatches tomorrow morning	{0}の卵 · 明日の朝に生まれます	{0}的蛋 · 明天早上孵化
+village.cabin.name	오두막	Cabin	小屋	小屋
+village.cabin.day	{0}일째 · 오늘 남은 나들이 {1}번	Day {0} · {1} outings left today	{0}日目 · 今日のお出かけ残り{1}回	第{0}天 · 今天还能出门{1}次
+village.cabin.income	오늘 밤 목장 수입 {0}냥	Ranch income tonight: {0} coins	今夜の牧場の収入 {0}コイン	今晚牧场收入 {0}金币
+village.cabin.eggs	알 {0}개가 내일 아침에 깨요	{0} eggs hatch tomorrow morning	卵{0}個が明日の朝に生まれます	{0}个蛋明天早上孵化
+village.cabin.sleep	자고 내일로	Sleep until tomorrow	寝て明日へ	睡到明天
+village.cabin.sleep_confirm	아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요	You can still go out {0} more times. Press again to sleep	まだ{0}回出かけられます。もう一度押すと寝ます	还能出门{0}次。再按一次睡觉
+village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の朝です	第{0}天早上了
+village.report.income	목장 수입 +{0}냥	Ranch income +{0} coins	牧場の収入 +{0}コイン	牧场收入 +{0}金币
+village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an egg!	{0}が卵から生まれました!	{0}从蛋里出来了!
+village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} monsters leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只怪物升级了
+village.shop.buy	사기 {0}냥	Buy {0} coins	買う {0}コイン	购买 {0}金币
+village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments are crafted at the workshop	楽器は楽器工房で作ります	乐器在乐器工坊制作
+village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
+village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
+village.toast.sold	{0}을(를) 보냈어요. +{1}냥	Said goodbye to {0}. +{1} coins	{0}を送り出しました。+{1}コイン	送走了{0}。+{1}金币
+village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요	Crafted the {0}! Switch to it in habitats with {1}	{0}を作りました! すみかで{1}で持ちかえられます	制作了{0}! 在栖息地按{1}切换
+village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化
+village.toast.bought	{0}을(를) 샀어요	Bought {0}	{0}を買いました	买了{0}
+village.toast.evening	오늘은 늦었어요. 오두막에서 쉬어요	It's late. Rest at the cabin	今日はもう遅いです。小屋で休みましょう	今天太晚了。去小屋休息吧
+village.prompt.build	{0} 짓기	Build {0}	{0}を建てる	建造{0}
+village.prompt.enter	{0} 들어가기	Enter {0}	{0}に入る	进入{0}
+village.help.move	걷기	Walk	歩く	行走
+village.help.sneak	천천히	Slow	ゆっくり	慢走
+village.help.interact	건물 들어가기	Enter building	建物に入る	进入建筑
+village.help.exit	아래쪽 길 끝으로 가면 서식지 지도	Walk down the path to the habitat map	下の道の先から すみかの地図へ	沿下方小路走到尽头前往栖息地地图
+village.hud.day	{0}일째	Day {0}	{0}日目	第{0}天
+village.hud.coins	{0}냥	{0} coins	{0}コイン	{0}金币
+instrument.flute.name	피리	Flute	笛	笛子
+instrument.drum.name	북	Drum	太鼓	鼓
+instrument.harp.name	하프	Harp	ハープ	竖琴

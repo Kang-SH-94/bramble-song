@@ -1,0 +1,81 @@
+# 솜털쥐 (mouse): 대기 2장, 걷기 4장. 오른쪽을 본다(왼쪽은 뒤집어 쓴다).
+# 변종(variant)은 몸 색 글자 b, d, l만 금빛으로 바꾼다.
+colors b=e5 d=e4 f=e1 k=ink l=c1 o=e1 p=k2 t=k1
+
+sprite monster.mouse
+size 16 11
+pivot 8 0
+fps idle 2 walk 8
+variant b=y2 d=y1 l=y3
+frame idle
+................
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+....ooff..ooff..
+frame idle
+................
+................
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+frame walk
+................
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+...offoff.offf..
+frame walk
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+....ooff..oobo..
+....off....off..
+frame walk
+................
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+....offf.offoff.
+frame walk
+..........oo....
+.........opto...
+.......oooppo...
+....oolllbbboo..
+...olllbbbbbkbo.
+...obbbbbbbbbbbo
+tt.obbbbbbbbbbpo
+.ttobdbbbbbbbbo.
+...oodddddddoo..
+....oobo..ooff..
+.....off..off...

@@ -1,0 +1,170 @@
+// 역할: 목장 창. 괴물 목록(동료 고르기, 먹이 주기, 팔기)과 목장 레벨 올리기.
+// 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 목장 문 앞에서 E를 누르면 연다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class RanchPanel : VillagePanel
+    {
+        private static readonly Food[] Foods = { Food.Meat, Food.Berry, Food.Honey };
+
+        private readonly BuildingSection building;
+        // 괴물 줄 글자는 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        private readonly List<string> rowTexts = new List<string>();
+        private readonly List<string> foodLabels = new List<string>();
+        private string header;
+        private int builtForVersion = -1;
+        private int version;
+
+        public RanchPanel(VillageContext ctx) : base(ctx)
+        {
+            building = new BuildingSection(ctx, BuildingId.Ranch);
+        }
+
+        public override string Title { get { return VillageText.BuildingName(BuildingId.Ranch); } }
+
+        protected override string[] Tabs
+        {
+            get { return new[] { VillageText.Get("village.tab.monsters", "괴물"), VillageText.Get("village.tab.building", "건물") }; }
+        }
+
+        public override void Open()
+        {
+            base.Open();
+            version++;
+        }
+
+        private float RowHeight { get { return 46 * VillageGui.S; } }
+
+        protected override float ContentHeight(float width)
+        {
+            if (Tab == 1) return building.Height;
+            return 24 * VillageGui.S + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
+        }
+
+        private void Rebuild()
+        {
+            if (builtForVersion == version) return;
+            builtForVersion = version;
+            var save = Ctx.Save;
+            header = VillageText.Format("village.ranch.header", "괴물 {0}/{1}마리 · 동료 {2}/{3}",
+                save.Ranch.Count, VillageRules.RanchCapacity(save), save.CompanionIds.Count, save.CompanionSlots);
+            var areas = Ctx.Root.RanchAreas();
+            rowTexts.Clear();
+            foreach (var m in save.Ranch)
+            {
+                var spec = MonsterCatalog.Get(m.SpeciesId);
+                bool happy = spec != null && spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea);
+                int income = spec != null ? RanchRules.DailyIncome(m, spec, happy) : 0;
+                string name = VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : "");
+                rowTexts.Add(VillageText.Format("village.ranch.row", "{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}냥{6}",
+                    name, m.Level, m.Hp, m.Attack, m.Speed, income,
+                    happy ? " · " + VillageText.Get("village.ranch.happy", "기분 좋음") : ""));
+            }
+            foodLabels.Clear();
+            int pantry = save.LevelOf(BuildingId.Pantry);
+            foreach (var f in Foods) foodLabels.Add(VillageText.FoodName(f) + " " + RanchRules.FoodCost(f, pantry));
+        }
+
+        protected override void DrawContent(Rect r)
+        {
+            if (Tab == 1) { building.Draw(r); return; }
+            Rebuild();
+            float s = VillageGui.S;
+            var save = Ctx.Save;
+            VillageGui.Label(new Rect(r.x, r.y, r.width, 20 * s), header, 11, TextAnchor.MiddleLeft, true);
+            float y = r.y + 24 * s;
+            if (save.Ranch.Count == 0)
+            {
+                VillageGui.Label(new Rect(r.x, y, r.width, 20 * s), VillageText.Get("village.ranch.empty", "아직 목장에 괴물이 없어요. 서식지에서 달래 데려와요"), 11, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                return;
+            }
+            // 목록을 도는 중에 팔기로 목록이 바뀌면 안 되므로, 누른 일은 기억했다가 다 그린 뒤 한다.
+            int sellId = -1;
+            for (int i = 0; i < save.Ranch.Count && i < rowTexts.Count; i++)
+            {
+                var m = save.Ranch[i];
+                VillageGui.Label(new Rect(r.x, y, r.width, 18 * s), rowTexts[i], 11);
+                float x = r.x;
+                float by = y + 20 * s;
+                bool isCompanion = save.CompanionIds.Contains(m.Id);
+                if (VillageGui.Button(new Rect(x, by, 70 * s, 20 * s),
+                        isCompanion ? VillageText.Get("village.ranch.companion_on", "함께 가요") : VillageText.Get("village.ranch.companion_off", "동료로"), true, isCompanion))
+                    ToggleCompanion(m);
+                x += 76 * s;
+                bool fed = m.LastFedDay == save.Day;
+                if (fed)
+                {
+                    VillageGui.Label(new Rect(x, by, 150 * s, 20 * s), VillageText.Get("village.ranch.full", "오늘은 배불러요"), 11, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                    x += 154 * s;
+                }
+                else
+                {
+                    for (int f = 0; f < Foods.Length; f++)
+                    {
+                        if (VillageGui.Button(new Rect(x, by, 50 * s, 20 * s), foodLabels[f])) Feed(m, Foods[f]);
+                        x += 52 * s;
+                    }
+                }
+                var spec = MonsterCatalog.Get(m.SpeciesId);
+                int price = spec != null ? RanchRules.SellPrice(m, spec) : 0;
+                string sellLabel = VillageText.Format("village.ranch.sell", "팔기 {0}냥", price);
+                string confirm = VillageText.Get("village.ranch.sell_confirm", "한 번 더 누르면 팔아요");
+                if (ConfirmButton(new Rect(x + 6 * s, by, 120 * s, 20 * s), "sell" + m.Id, sellLabel, confirm, spec != null))
+                    sellId = m.Id;
+                y += RowHeight;
+            }
+            if (sellId >= 0) Sell(sellId);
+        }
+
+        private void ToggleCompanion(MonsterInstance m)
+        {
+            PendingConfirm = null;
+            if (!Ctx.Save.ToggleCompanion(m.Id))
+                Ctx.Toast(VillageText.Get("village.ranch.slots_full", "동료 칸이 가득 찼어요. 오두막 상점에서 늘릴 수 있어요"));
+            version++;
+            Ctx.Commit();
+        }
+
+        private void Feed(MonsterInstance m, Food food)
+        {
+            PendingConfirm = null;
+            var save = Ctx.Save;
+            int coins = save.Coins;
+            var result = RanchRules.Feed(m, food, save.Day, ref coins, save.LevelOf(BuildingId.Pantry));
+            save.Coins = coins;
+            if (result == FeedResult.NotEnoughCoins)
+            {
+                Ctx.Toast(VillageText.UpgradeReason(UpgradeResult.NotEnoughCoins));
+                return;
+            }
+            if (result == FeedResult.Fed)
+            {
+                string stat = food == Food.Meat ? VillageText.Get("village.stat.attack", "힘")
+                    : food == Food.Berry ? VillageText.Get("village.stat.hp", "체력") : VillageText.Get("village.stat.speed", "빠르기");
+                int amount = food == Food.Berry ? 2 : 1;
+                Ctx.Toast(VillageText.Format("village.toast.fed", "{0}의 {1} +{2}", VillageText.MonsterName(m.SpeciesId), stat, amount));
+            }
+            version++;
+            Ctx.Commit();
+        }
+
+        private void Sell(int id)
+        {
+            var save = Ctx.Save;
+            var m = save.FindMonster(id);
+            if (m == null) return;
+            var spec = MonsterCatalog.Get(m.SpeciesId);
+            if (spec == null) return;
+            int price = RanchRules.SellPrice(m, spec);
+            string name = VillageText.MonsterName(m.SpeciesId);
+            if (!save.RemoveMonster(id)) return;
+            save.Coins += price;
+            Ctx.Toast(VillageText.Format("village.toast.sold", "{0}을(를) 보냈어요. +{1}냥", name, price));
+            version++;
+            Ctx.Commit(true);
+        }
+    }
+}
