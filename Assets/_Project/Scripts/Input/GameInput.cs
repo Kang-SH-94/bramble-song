@@ -50,6 +50,9 @@ namespace BrambleSong.Controls
         public static InputAction Navigate { get; private set; }
         public static InputAction Confirm { get; private set; }
         public static InputAction Cancel { get; private set; }
+        /// <summary>옵션 화면 탭 넘기기 (Q / E).</summary>
+        public static InputAction TabPrev { get; private set; }
+        public static InputAction TabNext { get; private set; }
 
         /// <summary>옵션 화면에 보여 줄 키 바꾸기 칸 목록 (순서대로 보인다). 일시정지(Esc)는 잠김을 막으려고 바꿀 수 없게 뺐다.</summary>
         public static readonly List<RebindSlot> RebindSlots = new List<RebindSlot>();
@@ -61,6 +64,8 @@ namespace BrambleSong.Controls
         private static readonly Dictionary<InputAction, string> labelCache = new Dictionary<InputAction, string>();
 
         private static InputActionRebindingExtensions.RebindingOperation activeRebind;
+        // 키 바꾸기 전에 놀이 입력이 켜져 있었는지. 옵션 화면(일시정지 중)에서 바꾸면 끝난 뒤에도 꺼진 채 둬야 한다.
+        private static bool gameplayWasEnabled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -121,6 +126,10 @@ namespace BrambleSong.Controls
             Confirm.AddBinding("<Keyboard>/numpadEnter");
             Cancel = Ui.AddAction("Cancel", InputActionType.Button, "<Keyboard>/escape");
             Cancel.AddBinding("<Keyboard>/backspace");
+            TabPrev = Ui.AddAction("TabPrev", InputActionType.Button, "<Keyboard>/q");
+            TabPrev.AddBinding("<Keyboard>/pageUp");
+            TabNext = Ui.AddAction("TabNext", InputActionType.Button, "<Keyboard>/e");
+            TabNext.AddBinding("<Keyboard>/pageDown");
 
             // ---- 옵션에서 바꿀 수 있는 칸 ----
             // Move의 연결 번호: 0 = 첫 묶음 머리, 1~4 = 위·아래·왼쪽·오른쪽 (AddCompositeBinding 순서 그대로).
@@ -189,6 +198,7 @@ namespace BrambleSong.Controls
         {
             if (activeRebind != null) return;
             string oldPath = slot.EffectivePath;
+            gameplayWasEnabled = Gameplay.enabled;
             Gameplay.Disable(); // 바꾸는 동안 누른 키가 놀이 행동으로 새지 않게 끈다
             activeRebind = slot.Action.PerformInteractiveRebinding(slot.BindingIndex)
                 .WithControlsHavingToMatchPath("<Keyboard>")
@@ -228,7 +238,7 @@ namespace BrambleSong.Controls
         private static void FinishRebind()
         {
             if (activeRebind != null) { activeRebind.Dispose(); activeRebind = null; }
-            Gameplay.Enable();
+            if (gameplayWasEnabled) Gameplay.Enable();
             SaveOverrides();
         }
 

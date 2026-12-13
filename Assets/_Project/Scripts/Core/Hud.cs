@@ -37,9 +37,11 @@ namespace BrambleSong
 
         public static GUIStyle Style(int size, TextAnchor anchor = TextAnchor.UpperLeft, bool bold = false)
         {
-            // 화면이 클수록 글자도 키운다(480×270 기준 크기 × 화면 배율의 절반 정도).
-            float k = Mathf.Max(1f, Screen.height / 540f);
-            int px = Mathf.RoundToInt(size * k);
+            // 픽셀 글꼴(12px 격자)이 번지지 않게 글자 크기는 12의 정수배로만 쓴다.
+            // size는 예전 기준 크기(11~20)이고, 화면 배율(정수)을 곱한 뒤 가장 가까운 12의 배수로 맞춘다.
+            int k = IntScale;
+            int steps = Mathf.Max(1, Mathf.RoundToInt(size * k / 12f));
+            int px = steps * 12;
             int id = px * 100 + (int)anchor * 2 + (bold ? 1 : 0);
             GUIStyle st;
             if (styles.TryGetValue(id, out st))
@@ -61,7 +63,10 @@ namespace BrambleSong
             return st;
         }
 
-        public static float UiScale { get { return Mathf.Max(1f, Screen.height / 540f); } }
+        /// <summary>화면 배율(정수). 540줄마다 1씩 오른다: 1080p는 2, 1440p는 2, 2160p는 4.</summary>
+        public static int IntScale { get { return Mathf.Max(1, Screen.height / 540); } }
+
+        public static float UiScale { get { return IntScale; } }
 
         public static void Box(Rect r, float alpha = 0.78f)
         {

@@ -122,10 +122,18 @@ namespace BrambleSong.Tests
                     Assert.IsTrue(byName.ContainsKey(name), name + " 그림이 없다");
                     Assert.AreEqual(2, byName[name].CountOf("idle"), name + " 대기 장 수");
                     Assert.AreEqual(4, byName[name].CountOf("walk"), name + " 걷기 장 수");
+                    // 공격 전에는 눈에 보이는 예고 동작이 있다 (작업 규칙 10번): 0 = 움츠림, 1 = 덮치기
+                    Assert.AreEqual(2, byName[name].CountOf("attack"), name + " 공격 장 수");
                 }
             }
             Assert.AreEqual(2, byName["player"].CountOf("idle"));
             Assert.AreEqual(4, byName["player"].CountOf("walk"));
+            // 모든 상호작용은 그 일에 맞는 동작이 있다 (작업 규칙 10번)
+            foreach (var act in new[] { "flute", "drum", "harp", "pickup", "cheer" })
+                Assert.AreEqual(2, byName["player.act"].CountOf(act), "player.act." + act);
+            // 동작 그림과 기본 그림의 발 위치가 같아야 바꿔 끼울 때 미끄러지지 않는다
+            Assert.AreEqual(byName["player"].PivotX, byName["player.act"].PivotX);
+            Assert.AreEqual(byName["player"].Height, byName["player.act"].Height);
         }
 
         [Test]
@@ -151,7 +159,7 @@ namespace BrambleSong.Tests
                 for (int lv = 1; lv <= 3; lv++)
                     Assert.IsTrue(keys.Contains("building." + b + ".lv" + lv), b + " lv" + lv);
             foreach (var k in new[] { "building.plot", "building.cabin", "village.ground", "village.path", "village.fence", "village.tree", "village.bush",
-                                      "village.sign", "village.rock", "village.flower", "village.grass", "material.wood", "material.reed", "material.stone", "material.moss", "material.fang" })
+                                      "village.sign", "village.fence.side", "village.rock", "village.flower", "village.grass", "material.wood", "material.reed", "material.stone", "material.moss", "material.fang" })
                 Assert.IsTrue(keys.Contains(k), k + " 그림이 없다");
         }
 
