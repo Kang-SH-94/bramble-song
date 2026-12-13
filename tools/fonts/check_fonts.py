@@ -1,0 +1,41 @@
+"""역할: 번역표(Strings.txt)의 모든 글자가 그 언어 글꼴에 들어 있는지 검사한다 (자동 검사에서 돈다, 작업 규칙 6번).
+없으면 빠진 글자를 찍고 실패한다. 고치는 법: python3 tools/fonts/build_fonts.py 를 다시 돌려 글꼴을 새로 만든다."""
+import os
+import sys
+
+from fontTools.ttLib import TTFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RES = os.path.join(ROOT, "Assets", "_Project", "Localization", "Resources")
+# 열 번호(번역표) -> 그 글을 그리는 글꼴. 영어(2)는 한국어 글꼴로 그린다 (LocFonts.cs와 같은 규칙).
+COLUMN_FONT = {1: "ko", 2: "ko", 3: "ja", 4: "zh"}
+
+cmaps = {}
+for code in set(COLUMN_FONT.values()):
+    path = os.path.join(RES, "Fonts", "BrambleFont-%s.otf" % code)
+    cmaps[code] = set(TTFont(path).getBestCmap())
+
+missing = {}
+with open(os.path.join(RES, "Strings.txt"), encoding="utf-8") as f:
+    for line in f:
+        if line.startswith("#"):
+            continue
+        cells = line.rstrip("\n").split("\t")
+        for col, code in COLUMN_FONT.items():
+            if col >= len(cells):
+                continue
+            text = cells[col].replace("\\n", "")
+            for ch in text:
+                if ord(ch) not in cmaps[code]:
+                    missing.setdefault(code, set()).add(ch)
+            # 비어 있는 칸은 영어로 보이므로 영어 글자도 그 글꼴에 있어야 한다
+            if not text.strip() and len(cells) > 2:
+                for ch in cells[2]:
+                    if ord(ch) not in cmaps[code]:
+                        missing.setdefault(code, set()).add(ch)
+
+for code, chars in missing.items():
+    print("%s 글꼴에 없는 글자: %s" % (code, "".join(sorted(chars))))
+if missing:
+    print("python3 tools/fonts/build_fonts.py 를 다시 돌려 주세요")
+sys.exit(1 if missing else 0)

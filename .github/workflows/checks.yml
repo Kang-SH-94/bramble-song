@@ -1,5 +1,5 @@
 # 역할: PR과 main에 올라온 변경마다 자동 검사를 돌린다 (작업 규칙 9번).
-# 규칙 테스트(Unity 없이 dotnet으로), .meta 짝 검사. 빨간불이면 합치지 않는다.
+# 규칙 테스트(Unity 없이 dotnet으로), .meta 짝 검사, 번역표 글자가 글꼴에 있는지 검사. 빨간불이면 합치지 않는다.
 name: checks
 
 on:
@@ -24,3 +24,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: .meta 짝 검사
         run: python3 tools/check_meta.py
+
+  font-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 번역표 글자가 글꼴에 모두 있는지 검사
+        run: |
+          pip install fonttools==4.55.3
+          python3 tools/fonts/check_fonts.py
