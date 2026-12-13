@@ -81,6 +81,12 @@ namespace BrambleSong.Logic
             return r;
         }
 
+        /// <summary>망토·동료까지 더한 초당 상승량. 망토는 modifiers 쪽에서 한 번만 센다.</summary>
+        public static double Rise(double distance, bool hasSoftBoots, AlertModifiers modifiers)
+        {
+            return RisePerSecond(distance, hasSoftBoots, false) * modifiers.Multiplier;
+        }
+
         /// <summary>뛰지 않을 때 초당 내려가는 양. 덤불 가까이 있으면 천천히 내려간다.</summary>
         public static double DecayPerSecond(double distance)
         {

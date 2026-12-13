@@ -422,7 +422,7 @@ namespace BrambleSong
             double dist = Units.ToProto(Vector2.Distance(Player.transform.position, t.Pos));
             if (Player.Moving && !Sneaking)
             {
-                double rise = FootstepRules.RisePerSecond(dist, save.HasSoftBoots, save.HasMossCloak) * Modifiers().Multiplier;
+                double rise = FootstepRules.Rise(dist, save.HasSoftBoots, Modifiers());
                 ExploreAlert = System.Math.Min(AlertGauge.Max, ExploreAlert + rise * dt);
                 if (rise > 0 && ExploreAlert >= FootstepRules.WarnAt && !footstepWarned)
                 {
