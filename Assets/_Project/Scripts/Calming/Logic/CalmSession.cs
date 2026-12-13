@@ -107,16 +107,34 @@ namespace BrambleSong.Logic
             this.random = random;
             this.modifiers = modifiers;
             this.extraWindow = Math.Max(0, extraWindow);
-            need = Math.Max(4, spec.CalmNeed - (day <= 2 ? 2 : 0));
             Alert = new AlertGauge();
             scheduleMood = spec.StartMood;
             var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
+            need = NeedFor(spec, first, day);
             StartTime = now + MoodMelodies.CountInBeats * first.SecondsPerBeat;
             // 준비 박도 같은 빠르기의 음악으로 깔아 준다(박자를 귀로 먼저 익히게).
             loops.Add(new LoopEvent { StartTime = now, Chart = CountInChart(first) });
             scheduledUntil = StartTime;
             // 첫 바퀴는 바로 만들어 둔다(준비 박 동안 화면에 흘러들어오게).
             Schedule(StartTime);
+        }
+
+        /// <summary>다 맞혔을 때 편안함이 다 차는 음표 수.</summary>
+        public int Need { get { return need; } }
+
+        /// <summary>
+        /// 편안함이 다 차는 음표 수. 리듬이 이 게임의 중심이라, 완벽하게 쳐도 곡을 어느 정도 듣게
+        /// 괴물마다 목표 시간(약한 괴물 12초 ~ 드문 괴물 27초)에 그 악보의 음표 밀도를 곱해 정한다.
+        /// 너무 빽빽한 곡은 CalmNeed의 3배에서 멈추고, 첫 이틀은 25% 적다.
+        /// </summary>
+        public static int NeedFor(MonsterSpec spec, MoodChart chart, int day)
+        {
+            double density = chart.LoopSeconds > 0 ? chart.Notes.Length / chart.LoopSeconds : 1;
+            double target = 12 + 3 * Math.Max(0, spec.CalmNeed - 5);
+            double n = Math.Round(density * target);
+            n = Math.Max(spec.CalmNeed, Math.Min(spec.CalmNeed * 3, n));
+            if (day <= 2) n = Math.Round(n * 0.75);
+            return Math.Max(4, (int)n);
         }
 
         /// <summary>지금 연주 중인 기분(화면 표시용).</summary>

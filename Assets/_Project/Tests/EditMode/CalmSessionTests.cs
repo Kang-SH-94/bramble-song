@@ -44,14 +44,15 @@ namespace BrambleSong.Tests
             var s = New(day: 5);
             int hits = 0;
             PlayOutcome o = default(PlayOutcome);
-            while (!s.IsCompleted && hits < 40)
+            while (!s.IsCompleted && hits < 80)
             {
                 o = HitNext(s);
                 Assert.AreEqual(Judgement.Perfect, o.Judgement);
                 hits++;
             }
             Assert.IsTrue(o.Completed);
-            Assert.AreEqual(5, hits); // 솜털쥐는 5개
+            Assert.AreEqual(s.Need, hits); // 콤보 8 전에 끝나면 딱 Need개, 어울림이 붙으면 더 적게
+            Assert.LessOrEqual(hits, s.Need);
             Assert.AreEqual(0, s.Alert.Value);
         }
 
@@ -116,7 +117,7 @@ namespace BrambleSong.Tests
             Assert.IsTrue(s.IsHarmony);
             double before = s.Calm;
             HitNext(s);
-            Assert.AreEqual(100.0 / 10 * CalmSession.HarmonyBonus, s.Calm - before, 1e-9);
+            Assert.AreEqual(100.0 / s.Need * CalmSession.HarmonyBonus, s.Calm - before, 1e-9);
         }
 
         [Test]
