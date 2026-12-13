@@ -145,6 +145,9 @@ namespace BrambleSong
             ctx.CompanionSpecies = party;
             ctx.FledToday = root.Day.FledToday;
             Plan = EncounterRules.Plan(Habitat, ctx);
+            // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
+            escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm;
+            BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
             BuildBushes();
@@ -955,8 +958,11 @@ namespace BrambleSong
             if (messages.Count > 5) messages.RemoveAt(0);
         }
 
+        private System.Func<bool> escBlocker;
+
         private void OnDestroy()
         {
+            if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
             CalmSound.Current.StopMusic();
         }
     }
