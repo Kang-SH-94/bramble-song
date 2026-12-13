@@ -1,0 +1,156 @@
+// 역할: 달래기 소리(악기 음, 배경 음악 예약, 효과음)를 내는 한곳.
+// 붙이는 곳: 없음 (정적 도구). 소리 스레드의 AudioService가 Backend를 꽂으면 그쪽 소리를 쓰고,
+// 없으면 아래 임시 합성음(작게, 귀가 편하게, 작업 규칙 10번)을 쓴다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public interface ICalmSoundBackend
+    {
+        /// <param name="note">0 도, 1 레, 2 미, 3 솔.</param>
+        /// <param name="octave">불안한 괴물에게는 0.5(한 옥타브 아래).</param>
+        void PlayNote(Instrument instrument, string speciesId, Mood mood, int note, double octave);
+
+        /// <summary>배경 음악 한 바퀴를 소리 시계 dspTime에 맞춰 예약한다.</summary>
+        void ScheduleLoop(string speciesId, LoopEvent loop, double dspTime);
+
+        void StopMusic();
+
+        /// <summary>효과음. 키: calm.perfect, calm.good, calm.miss, calm.harmony, calm.success, calm.fail, ui.blip, habitat.rustle, habitat.gather</summary>
+        void PlaySfx(string key);
+    }
+
+    public static class CalmSound
+    {
+        public static ICalmSoundBackend Backend;
+
+        /// <summary>
+        /// 입력 지연 보정(초). 옵션의 "소리 맞춤"(밀리초)을 그대로 쓴다. 양수면 소리가 늦게 들리는 기기:
+        /// 판정 시계를 그만큼 늦추고, 음악은 진짜 소리 시계에 그대로 예약한다.
+        /// </summary>
+        public static double InputOffsetSeconds { get { return BrambleSong.Settings.GameSettings.AudioOffsetMs / 1000.0; } }
+
+        private static FallbackSynth fallback;
+
+        public static ICalmSoundBackend Current
+        {
+            get
+            {
+                if (Backend != null) return Backend;
+                if (fallback == null) fallback = new FallbackSynth();
+                return fallback;
+            }
+        }
+
+        /// <summary>소리 스레드 작업 전 임시 소리. 사인파·삼각파를 미리 만들어 둔다.</summary>
+        private sealed class FallbackSynth : ICalmSoundBackend
+        {
+            private static readonly float[] Freq = { 261.63f, 293.66f, 329.63f, 392.0f };
+            private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+            private readonly AudioSource oneShot;
+            private readonly List<AudioSource> music = new List<AudioSource>();
+            private readonly GameObject host;
+
+            public FallbackSynth()
+            {
+                host = new GameObject("CalmSoundFallback");
+                Object.DontDestroyOnLoad(host);
+                oneShot = host.AddComponent<AudioSource>();
+                oneShot.playOnAwake = false;
+            }
+
+            public void PlayNote(Instrument instrument, string speciesId, Mood mood, int note, double octave)
+            {
+                var key = "n" + (int)instrument + "_" + note + "_" + octave;
+                AudioClip clip;
+                if (!clips.TryGetValue(key, out clip))
+                {
+                    float f = Freq[Mathf.Clamp(note, 0, 3)] * (float)octave;
+                    if (instrument == Instrument.Drum) f *= 0.25f;
+                    float dur = instrument == Instrument.Harp ? 0.8f : instrument == Instrument.Drum ? 0.2f : 0.4f;
+                    clip = Tone(key, f, dur, instrument == Instrument.Flute ? 0 : 1);
+                    clips[key] = clip;
+                }
+                oneShot.PlayOneShot(clip, 0.35f * BrambleSong.Settings.GameSettings.SfxGain);
+            }
+
+            public void ScheduleLoop(string speciesId, LoopEvent loop, double dspTime)
+            {
+                // 박자 소리만: 한 박마다 낮은 톡, 첫 박은 조금 더 크게.
+                var key = "loop_" + loop.Chart.Bpm + "_" + loop.Chart.LoopBeats;
+                AudioClip clip;
+                if (!clips.TryGetValue(key, out clip))
+                {
+                    int rate = AudioSettings.outputSampleRate;
+                    int len = (int)(loop.Chart.LoopSeconds * rate);
+                    var data = new float[len];
+                    int beatLen = (int)(loop.Chart.SecondsPerBeat * rate);
+                    for (int b = 0; b < loop.Chart.LoopBeats; b++)
+                    {
+                        float amp = b % 4 == 0 ? 0.22f : 0.12f;
+                        for (int i = 0; i < rate / 12 && b * beatLen + i < len; i++)
+                        {
+                            float t = (float)i / rate;
+                            data[b * beatLen + i] += amp * Mathf.Sin(2 * Mathf.PI * 110 * t) * Mathf.Exp(-t * 40);
+                        }
+                    }
+                    clip = AudioClip.Create(key, len, 1, rate, false);
+                    clip.SetData(data, 0);
+                    clips[key] = clip;
+                }
+                var src = host.AddComponent<AudioSource>();
+                src.clip = clip;
+                src.volume = 0.6f * BrambleSong.Settings.GameSettings.MusicGain;
+                src.PlayScheduled(dspTime);
+                music.Add(src);
+                // 다 쓴 소리 칸은 정리한다.
+                for (int i = music.Count - 1; i >= 0; i--)
+                {
+                    if (music[i] != src && !music[i].isPlaying && music.Count > 3)
+                    {
+                        Object.Destroy(music[i]);
+                        music.RemoveAt(i);
+                    }
+                }
+            }
+
+            public void StopMusic()
+            {
+                foreach (var m in music) if (m != null) Object.Destroy(m);
+                music.Clear();
+            }
+
+            public void PlaySfx(string key)
+            {
+                AudioClip clip;
+                if (!clips.TryGetValue("sfx_" + key, out clip))
+                {
+                    float f = key.EndsWith("miss") || key.EndsWith("fail") ? 140 : key.EndsWith("perfect") || key.EndsWith("success") ? 660 : 440;
+                    clip = Tone("sfx_" + key, f, 0.15f, 0);
+                    clips["sfx_" + key] = clip;
+                }
+                oneShot.PlayOneShot(clip, 0.2f * BrambleSong.Settings.GameSettings.SfxGain);
+            }
+
+            private static AudioClip Tone(string name, float freq, float seconds, int wave)
+            {
+                int rate = AudioSettings.outputSampleRate;
+                int len = (int)(seconds * rate);
+                var data = new float[len];
+                for (int i = 0; i < len; i++)
+                {
+                    float t = (float)i / rate;
+                    float ph = freq * t;
+                    float v = wave == 0 ? Mathf.Sin(2 * Mathf.PI * ph) : 1 - 4 * Mathf.Abs(ph - Mathf.Floor(ph + 0.5f));
+                    float env = Mathf.Min(1, t * 80) * Mathf.Exp(-t * 6 / seconds);
+                    data[i] = v * env * 0.5f;
+                }
+                var clip = AudioClip.Create(name, len, 1, rate, false);
+                clip.SetData(data, 0);
+                return clip;
+            }
+        }
+    }
+}

@@ -38,9 +38,11 @@ namespace BrambleSong.Logic
 
     public static class HabitatCatalog
     {
-        // 서식지 화면 크기(타일). 480×270 화면에 16픽셀 타일이면 30×17이다.
-        public const int Width = 30;
-        public const int Height = 17;
+        // 서식지 크기(타일). 화면(30×17)의 두 배쯤이라 카메라가 플레이어를 따라간다.
+        public const int Width = 64;
+        public const int Height = 36;
+        /// <summary>들어오고 나가는 곳(아래 가운데).</summary>
+        public static readonly GridPoint Entrance = new GridPoint(32, 1);
 
         private static Dictionary<HabitatId, HabitatSpec> all;
 
@@ -66,13 +68,13 @@ namespace BrambleSong.Logic
 
         private static Dictionary<HabitatId, HabitatSpec> Build()
         {
-            // 시험판 자리(320×200 픽셀)를 30×17 타일로 옮겼다: x×30/320, y는 위아래를 뒤집어 (200-y)×17/200.
+            // 덤불 자리 8곳: 입구(아래 가운데)에서 가까운 곳부터 먼 구석까지 고르게 흩었다.
             return new Dictionary<HabitatId, HabitatSpec>
             {
-                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(6, 11, 23, 12, 20, 5, 9, 5), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar" } } },
-                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(6, 12, 25, 10, 9, 4, 22, 4), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar" } } },
-                { HabitatId.Swamp, new HabitatSpec { Id = HabitatId.Swamp, Spots = Pts(7, 11, 23, 11, 14, 7, 25, 4), DangerByTime = new[] { 0.15, 0.15, 0.35, 0.5 }, FierceIds = new[] { "snake" } } },
-                { HabitatId.Cave, new HabitatSpec { Id = HabitatId.Cave, Spots = Pts(8, 9, 22, 9, 15, 12, 11, 4), DangerByTime = new[] { 0.3, 0.3, 0.5, 0.6 }, FierceIds = new[] { "boar", "snake" } } },
+                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(12, 24, 50, 27, 44, 10, 18, 9, 30, 30, 57, 16, 7, 15, 36, 19), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar" } } },
+                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(13, 26, 54, 22, 20, 8, 47, 8, 32, 31, 8, 17, 58, 31, 38, 15), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar" } } },
+                { HabitatId.Swamp, new HabitatSpec { Id = HabitatId.Swamp, Spots = Pts(14, 23, 49, 23, 30, 14, 55, 8, 9, 8, 22, 31, 44, 31, 6, 28), DangerByTime = new[] { 0.15, 0.15, 0.35, 0.5 }, FierceIds = new[] { "snake" } } },
+                { HabitatId.Cave, new HabitatSpec { Id = HabitatId.Cave, Spots = Pts(17, 19, 46, 19, 32, 26, 22, 8, 56, 12, 9, 29, 52, 31, 32, 12), DangerByTime = new[] { 0.3, 0.3, 0.5, 0.6 }, FierceIds = new[] { "boar", "snake" } } },
             };
         }
 
