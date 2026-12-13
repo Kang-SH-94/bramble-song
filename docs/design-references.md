@@ -22,3 +22,4 @@
 - 박자 줄: 노트 사이 빈 박이 있어도 박자를 놓치지 않게, 박마다 옅은 세로줄과 마디마다 진한 줄을 같이 흘린다(osu!mania 등의 박자선).
 - Rhythm Quest 개발 일지 10(지연 보정, https://ddrkirbyisq.itch.io/rhythm-quest/devlog/281351/devlog-10-latency-calibration): 박자 소리에 맞춰 여러 번 누르게 하고, 크게 빗나간 누름은 빼고 대푯값으로 보정 값을 정한다. 우리는 8번 누르고 ±250ms 밖은 빼고 중앙값을 5ms 단위로 추천한다.
 - 픽셀 게임 메뉴(Celeste, Stardew Valley 등): 글자와 판을 정수배로만 키워 픽셀이 번지지 않게 하고, 다른 창을 누르면 바로 멈춘다. 우리는 화면 높이 540마다 배율 1을 올리고(1080p = 2배), 포커스를 잃으면 멈춘 뒤 "아무 키나 누르면 이어서"를 띄운다.
+- PC Gamer "How developers build the tutorials you skip"(https://www.pcgamer.com/how-developers-build-the-tutorials-you-skip): 사람들은 긴 글을 안 읽는다, 왜 → 무엇 → 어떻게 순서로, 기본 조작만 짧은 안내로 띄우고 나머지는 해 보며 배우게(Octodad). 우리는 단계마다 키 그림 칸 + 한 줄 안내를 띄우고 실제로 해 보면 넘어가며, 설명 카드는 처음(왜)과 위험한 순간(사나운 괴물, 달아남)에만 띄운다.

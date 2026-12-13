@@ -276,6 +276,8 @@ namespace BrambleSong.Village
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             DrawHud(view, s);
+            // 멈춘 동안(일시정지 메뉴, 포커스 잃음)에는 창 버튼이 눌리지 않게 위 줄만 그린다.
+            if (root.FocusPaused) return;
 
             if (openPanel != null)
             {
