@@ -1,0 +1,171 @@
+// 역할: 서식지 지도. 오늘 날씨와 지금 시간대를 보여 주고, 서식지 4곳 중 하나를 골라 다녀온다.
+//       서식지마다 지금 시간대의 위험도(사나운 괴물이 나올 수 있는지)와 그곳 사나운 괴물 이름을 미리 보여 준다.
+//       하루는 아침·낮·저녁·밤 네 번 다녀오면 끝나고, 마을로 돌아가 하루를 마친다.
+// 붙이는 곳: 없음. Play를 누르면 스스로 등록된다 (RuntimeInitializeOnLoadMethod).
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public sealed class MapScreen : MonoBehaviour
+    {
+        private int selected;
+        private DayEndReport lastReport;
+        private bool showReport;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            GameRoot.ScreenFactories[GameScreen.Map] = parent =>
+            {
+                var go = new GameObject("Map");
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MapScreen>();
+                return go;
+            };
+        }
+
+        private static bool HasVillage { get { return GameRoot.ScreenFactories.ContainsKey(GameScreen.Village); } }
+
+        private void Start()
+        {
+            var cam = GameRoot.Instance.WorldCamera;
+            if (cam != null) cam.transform.position = new Vector3(0, 0, -10);
+        }
+
+        private void Update()
+        {
+            var root = GameRoot.Instance;
+            if (root == null || root.FocusPaused) return;
+            if (showReport)
+            {
+                if (PlayInput.Confirm || PlayInput.Interact) showReport = false;
+                return;
+            }
+            if (root.Day.IsOver)
+            {
+                if (PlayInput.Confirm || PlayInput.Interact) FinishDay(root);
+                return;
+            }
+            var move = PlayInput.Move;
+            if (Mathf.Abs(move.y) > 0.5f || Mathf.Abs(move.x) > 0.5f)
+            {
+                if (!held)
+                {
+                    int dir = move.y > 0.5f || move.x < -0.5f ? -1 : 1;
+                    selected = (selected + dir + 4) % 4;
+                    held = true;
+                }
+            }
+            else held = false;
+            int k = PlayInput.NotePressed;
+            if (k >= 0) selected = k;
+            if (PlayInput.Confirm || PlayInput.Interact) Go(root, (HabitatId)selected);
+            else if (PlayInput.Back && HasVillage) root.GoTo(GameScreen.Village);
+        }
+
+        private bool held;
+
+        private void Go(GameRoot root, HabitatId h)
+        {
+            root.PendingHabitat = h;
+            root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
+            root.Day.NextSlot++;
+            root.GoTo(GameScreen.Habitat);
+        }
+
+        private void FinishDay(GameRoot root)
+        {
+            // 마을 화면이 있으면 마을에서 하루를 마친다(수입·알 깨기 결과를 마을이 보여 준다).
+            if (HasVillage)
+            {
+                root.GoTo(GameScreen.Village);
+                return;
+            }
+            lastReport = root.EndDay();
+            showReport = true;
+        }
+
+        private void OnGUI()
+        {
+            var root = GameRoot.Instance;
+            if (root == null || root.View == null) return;
+            var area = root.View.ScreenRect;
+            if (area.width <= 0) return;
+            float s = Hud.UiScale;
+            var save = root.Save;
+            Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
+
+            var weather = DayRules.WeatherOf(save.Day);
+            GUI.Label(new Rect(area.x + 16 * s, area.y + 10 * s, area.width - 32 * s, 24 * s),
+                Hud.Format("map.title", "{0}일째 · {1} · 코인 {2}", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
+
+            if (showReport)
+            {
+                DrawReport(area, s);
+                return;
+            }
+            if (root.Day.IsOver)
+            {
+                var r = new Rect(area.center.x - 180 * s, area.center.y - 40 * s, 360 * s, 80 * s);
+                Hud.Box(r);
+                GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.day_over", "오늘은 밤까지 다 다녀왔어요."), Hud.Style(12, TextAnchor.MiddleCenter, true));
+                Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"));
+                return;
+            }
+
+            var slot = (TimeSlot)root.Day.NextSlot;
+            GUI.Label(new Rect(area.x + 16 * s, area.y + 34 * s, area.width - 32 * s, 18 * s),
+                Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
+
+            float cw = (area.width - 40 * s) / 2, ch = 92 * s;
+            for (int i = 0; i < 4; i++)
+            {
+                var h = (HabitatId)i;
+                var spec = HabitatCatalog.Get(h);
+                var r = new Rect(area.x + 16 * s + (i % 2) * (cw + 8 * s), area.y + 60 * s + (i / 2) * (ch + 8 * s), cw, ch);
+                Hud.Box(r, i == selected ? 0.95f : 0.6f);
+                if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), (i + 1) + ". " + HintText.HabitatName(h), Hud.Style(12, TextAnchor.UpperLeft, true));
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
+                var level = HabitatCatalog.LevelOf(spec.Danger(slot));
+                string danger;
+                Color dc;
+                switch (level)
+                {
+                    case DangerLevel.Safe: danger = Hud.Text("map.safe", "안전"); dc = new Color(0.6f, 0.9f, 0.6f); break;
+                    case DangerLevel.Normal: danger = Hud.Text("map.normal", "조금 위험"); dc = new Color(0.98f, 0.82f, 0.4f); break;
+                    default: danger = Hud.Text("map.danger", "위험"); dc = new Color(0.95f, 0.45f, 0.4f); break;
+                }
+                if (level != DangerLevel.Safe)
+                {
+                    string names = "";
+                    foreach (var f in spec.FierceIds) names += (names.Length > 0 ? ", " : "") + HintText.MonsterName(f);
+                    danger += " · " + Hud.Format("map.fierce", "사나운 괴물: {0}", names);
+                }
+                var st = Hud.Style(11, TextAnchor.UpperLeft, true);
+                var old = st.normal.textColor;
+                st.normal.textColor = dc;
+                GUI.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), danger, st);
+                st.normal.textColor = old;
+            }
+
+            float y = area.yMax - 26 * s;
+            float x = area.x + 16 * s;
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"));
+            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"));
+        }
+
+        private void DrawReport(Rect area, float s)
+        {
+            var r = new Rect(area.center.x - 180 * s, area.center.y - 60 * s, 360 * s, 120 * s);
+            Hud.Box(r);
+            GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.report", "하루를 마쳤어요"), Hud.Style(12, TextAnchor.MiddleCenter, true));
+            if (lastReport != null)
+                GUI.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
+                    Hud.Format("map.report_income", "목장 수입 +{0}코인", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+        }
+    }
+}

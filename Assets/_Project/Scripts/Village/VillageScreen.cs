@@ -107,7 +107,7 @@ namespace BrambleSong.Village
             foreach (var d in decor)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
 
-            // 울타리: 말뚝 그림을 1타일마다 땅에 박는다. 위·아래·양옆을 두르고, 비는 칸 없이 막는다.
+            // 울타리: 1타일마다 땅에 박는다. 위·아래는 가로 울타리, 양옆은 세로 울타리 그림(돌려 쓰지 않는다, 작업 규칙 10번).
             var pen = VillageLayout.Pen;
             for (float x = pen.X + 0.5f; x < pen.XMax; x += 1f)
             {
@@ -116,8 +116,8 @@ namespace BrambleSong.Village
             }
             for (float y = pen.Y + 1f; y < pen.YMax; y += 1f)
             {
-                Place("village.fence", pen.X, y, OrderStanding);
-                Place("village.fence", pen.XMax, y, OrderStanding);
+                Place("village.fence.side", pen.X, y, OrderStanding);
+                Place("village.fence.side", pen.XMax, y, OrderStanding);
             }
 
             var cabin = VillageLayout.Footprint(VillageSpot.Cabin);

@@ -17,6 +17,10 @@ namespace BrambleSong
         /// <summary>다음에 갈 시간대(0 아침 ~ 3 밤). 4면 오늘은 끝.</summary>
         public int NextSlot;
         public readonly List<string> FledToday = new List<string>();
+        /// <summary>오늘 쓰러진 동료(괴물 Id). 그날은 동료로 못 데려간다.</summary>
+        public readonly List<int> DownedToday = new List<int>();
+        /// <summary>지금 다녀오는 시간대. 지도에서 서식지를 고를 때 정한다.</summary>
+        public TimeSlot CurrentSlot;
 
         public bool IsOver { get { return NextSlot > (int)TimeSlot.Night; } }
     }

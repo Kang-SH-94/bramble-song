@@ -1,0 +1,142 @@
+// 역할: 서식지 화면을 GameRoot에 등록하고, 돌아다닐 때의 글자 화면(HUD)을 그린다.
+//       악기 알아보기·달래기·결과창은 CalmHud가 그린다.
+// 붙이는 곳: 없음. Play를 누르면 스스로 등록된다 (RuntimeInitializeOnLoadMethod).
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public sealed class HabitatScreen : MonoBehaviour
+    {
+        private HabitatController ctrl;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            GameRoot.ScreenFactories[GameScreen.Habitat] = parent =>
+            {
+                var go = new GameObject("Habitat");
+                go.transform.SetParent(parent, false);
+                var c = go.AddComponent<HabitatController>();
+                go.AddComponent<HabitatScreen>().ctrl = c;
+                var root = GameRoot.Instance;
+                c.Begin(root, root.PendingHabitat, root.Day.CurrentSlot);
+                return go;
+            };
+        }
+
+        private void OnGUI()
+        {
+            if (ctrl == null || ctrl.Player == null) return;
+            var root = GameRoot.Instance;
+            if (root == null || root.View == null) return;
+            var area = root.View.ScreenRect;
+            if (area.width <= 0) return;
+            float s = Hud.UiScale;
+
+            DrawTopLeft(area, s);
+            DrawAlert(area, s);
+            DrawFierceBar(root, s);
+            DrawCompanionBars(root, s);
+            DrawPrompt(root, s);
+            DrawMessages(area, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
+            CalmHud.Draw(ctrl, area, s);
+        }
+
+        private void DrawTopLeft(Rect area, float s)
+        {
+            var r = new Rect(area.x + 8 * s, area.y + 8 * s, 230 * s, 46 * s);
+            Hud.Box(r);
+            GUI.Label(new Rect(r.x + 8 * s, r.y + 4 * s, r.width - 16 * s, 18 * s), HintText.HabitatName(ctrl.Habitat.Id), Hud.Style(12, TextAnchor.UpperLeft, true));
+            var line = HintText.TimeName(ctrl.Time) + " · " + HintText.WeatherName(ctrl.Weather);
+            int alive = 0;
+            foreach (var c in ctrl.Companions) if (!c.Down) alive++;
+            line += " · " + Hud.Format("habitat.companions", "동료 {0}", alive);
+            GUI.Label(new Rect(r.x + 8 * s, r.y + 22 * s, r.width - 16 * s, 18 * s), line, Hud.Style(11));
+        }
+
+        private void DrawAlert(Rect area, float s)
+        {
+            if (ctrl.Phase != HabitatPhase.Explore && ctrl.Phase != HabitatPhase.Probe) return;
+            if (ctrl.ExploreAlert <= 0.5) return;
+            var r = new Rect(area.center.x - 110 * s, area.y + 8 * s, 220 * s, 34 * s);
+            Hud.Box(r);
+            GUI.Label(new Rect(r.x + 8 * s, r.y + 2 * s, 200 * s, 16 * s), Hud.Text("habitat.alert", "괴물의 경계"), Hud.Style(11));
+            float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
+            Hud.Bar(new Rect(r.x + 8 * s, r.y + 20 * s, r.width - 16 * s, 8 * s), v, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v));
+        }
+
+        private void DrawFierceBar(GameRoot root, float s)
+        {
+            var f = ctrl.Fierce;
+            if (f == null || f.Tamed || f.Actor == null) return;
+            var p = root.View.WorldToGui(f.Actor.transform.position + new Vector3(0, 1.6f, 0));
+            var r = new Rect(p.x - 26 * s, p.y - 6 * s, 52 * s, 6 * s);
+            Hud.Bar(r, f.Hp / f.MaxHp, f.Tired ? new Color(0.6f, 0.75f, 0.9f) : new Color(0.9f, 0.35f, 0.3f));
+            if (f.Tired)
+                GUI.Label(new Rect(p.x - 60 * s, p.y - 24 * s, 120 * s, 16 * s), Hud.Text("habitat.tired", "지쳤어요"), Hud.Style(11, TextAnchor.MiddleCenter, true));
+        }
+
+        private void DrawCompanionBars(GameRoot root, float s)
+        {
+            if (ctrl.Fierce == null || !ctrl.Fierce.Aware || ctrl.Fierce.Tamed) return;
+            foreach (var c in ctrl.Companions)
+            {
+                if (c.Down) continue;
+                var p = root.View.WorldToGui(c.Actor.transform.position + new Vector3(0, 1.2f, 0));
+                Hud.Bar(new Rect(p.x - 14 * s, p.y, 28 * s, 4 * s), c.Hp / Mathf.Max(1, c.Monster.Hp), new Color(0.5f, 0.85f, 0.45f));
+            }
+        }
+
+        private void DrawPrompt(GameRoot root, float s)
+        {
+            var text = ctrl.InteractPrompt();
+            if (text == null) return;
+            var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
+            var st = Hud.Style(11);
+            float w = st.CalcSize(new GUIContent(text)).x + 40 * s;
+            var r = new Rect(p.x - w / 2, p.y - 12 * s, w, 22 * s);
+            Hud.Box(r, 0.7f);
+            Hud.KeyCap(r.x + 4 * s, r.y + 1 * s, PlayInput.KeyName("Interact"), text);
+        }
+
+        private void DrawMessages(Rect area, float s)
+        {
+            var list = ctrl.Messages;
+            float y = area.yMax - 8 * s;
+            if (ctrl.Phase == HabitatPhase.Calm || ctrl.Phase == HabitatPhase.Probe) y = area.yMax - (CalmHud.PanelHeight + 16) * s;
+            else y -= 26 * s;
+            var st = Hud.Style(11);
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                float age = ctrl.Elapsed - list[i].At;
+                float a = Mathf.Clamp01(6f - age);
+                float h = st.CalcHeight(new GUIContent(list[i].Text), 420 * s) + 6 * s;
+                y -= h + 2 * s;
+                var r = new Rect(area.x + 8 * s, y, 430 * s, h);
+                var c = GUI.color;
+                GUI.color = new Color(1, 1, 1, a);
+                Hud.Box(r, 0.6f);
+                GUI.Label(new Rect(r.x + 6 * s, r.y + 3 * s, 420 * s, h), list[i].Text, st);
+                GUI.color = c;
+            }
+        }
+
+        private void DrawKeys(Rect area, float s)
+        {
+            float y = area.yMax - 26 * s;
+            float x = area.x + 8 * s;
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("key.move", "이동"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), Hud.Text("key.sneak", "살금살금"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.interact", "살피기"));
+            if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
+            {
+                string cheer = ctrl.CheerCooldownLeft > 0
+                    ? Hud.Format("key.cheer_wait", "응원 ({0:0}초)", ctrl.CheerCooldownLeft)
+                    : Hud.Text("key.cheer", "응원");
+                Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer);
+            }
+        }
+    }
+}

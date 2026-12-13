@@ -192,3 +192,24 @@ oooooooooooooo
 .....otuo.....
 .....otuo.....
 .....otuo.....
+
+sprite village.fence.side
+size 6 16
+pivot 3 0
+frame -
+.ovuo.
+.ovuo.
+.ovuo.
+.ovuo.
+.ovuo.
+.ovuo.
+.oooo.
+ouuuto
+ovuuto
+ouuuto
+ouuuto
+ovuuto
+ouuuto
+ouuuto
+ovuuto
+.oooo.
