@@ -282,7 +282,7 @@ namespace BrambleSong.Logic
 
         private static MoodChart CountInChart(MoodChart like)
         {
-            return new MoodChart { Mood = like.Mood, Bpm = like.Bpm, LoopBeats = MoodMelodies.CountInBeats, Notes = new ChartNote[0] };
+            return new MoodChart { Mood = like.Mood, Bpm = like.Bpm, LoopBeats = MoodMelodies.CountInBeats, Notes = new ChartNote[0], IsCountIn = true, Song = like.Song };
         }
     }
 }

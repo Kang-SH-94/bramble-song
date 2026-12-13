@@ -2,6 +2,8 @@
 //       서식지마다 지금 시간대의 위험도(사나운 괴물이 나올 수 있는지)와 그곳 사나운 괴물 이름을 미리 보여 준다.
 //       하루는 아침·낮·저녁·밤 네 번 다녀오면 끝나고, 마을로 돌아가 하루를 마친다.
 // 붙이는 곳: 없음. Play를 누르면 스스로 등록된다 (RuntimeInitializeOnLoadMethod).
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -31,6 +33,9 @@ namespace BrambleSong
         {
             var cam = GameRoot.Instance.WorldCamera;
             if (cam != null) cam.transform.position = new Vector3(0, 0, -10);
+            AudioService.PlayMusic(SoundKeys.MusicMap);
+            AudioService.PlayAmbience(null);
+            AudioService.PlayWeatherAmbience(null);
         }
 
         private void Update()
@@ -54,12 +59,17 @@ namespace BrambleSong
                 {
                     int dir = move.y > 0.5f || move.x < -0.5f ? -1 : 1;
                     selected = (selected + dir + 4) % 4;
+                    AudioService.PlaySfx(SoundKeys.MapSelect);
                     held = true;
                 }
             }
             else held = false;
             int k = PlayInput.NotePressed;
-            if (k >= 0) selected = k;
+            if (k >= 0 && k != selected)
+            {
+                selected = k;
+                AudioService.PlaySfx(SoundKeys.MapSelect);
+            }
             if (PlayInput.Confirm || PlayInput.Interact) Go(root, (HabitatId)selected);
             else if (PlayInput.Back && HasVillage) root.GoTo(GameScreen.Village);
         }
@@ -68,6 +78,7 @@ namespace BrambleSong
 
         private void Go(GameRoot root, HabitatId h)
         {
+            AudioService.PlaySfx(SoundKeys.MapTravel);
             root.PendingHabitat = h;
             root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
             root.Day.NextSlot++;

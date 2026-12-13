@@ -2,6 +2,8 @@
 //       악기 알아보기, 달래기(리듬), 사나운 괴물과 동료 자동 전투, 응원, 나가기를 맡는다.
 // 붙이는 곳: HabitatScreen이 코드로 만든 "Habitat" 오브젝트. 규칙 계산은 Logic 쪽 코드에 맡기고 여기서는 이어 붙이기만 한다.
 using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Guide;
 using BrambleSong.Logic;
 using UnityEngine;
@@ -160,6 +162,9 @@ namespace BrambleSong
             Player.WalkFps = 8;
             BuildCompanions(start);
             SnapCamera(true);
+            PlayHabitatMusic();
+            AudioService.PlayAmbience(SoundKeys.HabitatAmbience(habitatId, time));
+            AudioService.PlayWeatherAmbience(SoundKeys.WeatherAmbience(Weather));
             // 시간대 빛과 날씨(그림 스레드). 날씨 효과는 세계 그림 위, 글자 화면 아래에 그려진다.
             gameObject.AddComponent<BrambleSong.Art.AmbientLightController>().SetTarget(time, Weather, habitatId, true);
             gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
@@ -325,12 +330,36 @@ namespace BrambleSong
             Player.WalkFps = Sneaking ? 4 : 8;
             if (Mathf.Abs(move.x) > 0.01f) Player.FacingX = Mathf.Sign(move.x);
 
+            // 발소리: 걸음 빠르기에 맞춰. 살금살금은 작게.
+            if (Player.Moving)
+            {
+                stepTimer -= dt;
+                if (stepTimer <= 0)
+                {
+                    stepTimer = Sneaking ? 0.5f : 0.32f;
+                    AudioService.PlaySfx(StepKey(), Sneaking ? 0.35f : 0.8f, 0.05f);
+                }
+            }
+            else stepTimer = 0;
+
             trailTimer += dt;
             if (Player.Moving && trailTimer > 0.08f)
             {
                 trailTimer = 0;
                 trail.Insert(0, p);
                 if (trail.Count > 60) trail.RemoveAt(trail.Count - 1);
+            }
+        }
+
+        private float stepTimer;
+
+        private string StepKey()
+        {
+            switch (Habitat.Id)
+            {
+                case HabitatId.Cave: return SoundKeys.StepStone;
+                case HabitatId.Swamp: return SoundKeys.StepMud;
+                default: return SoundKeys.StepGrass;
             }
         }
 
@@ -372,6 +401,7 @@ namespace BrambleSong
                 if (rise > 0 && ExploreAlert >= FootstepRules.WarnAt && !footstepWarned)
                 {
                     footstepWarned = true;
+                    AudioService.PlaySfx(SoundKeys.BushRustleWarn);
                     Say(Hud.Text("habitat.footstep_warn", "발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요."));
                 }
                 if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
@@ -388,7 +418,7 @@ namespace BrambleSong
             b.Done = true;
             root.Day.FledToday.Add(EncounterRules.FledKey(Habitat.Id, b.TargetId));
             ExploreAlert = 0;
-            CalmSound.Current.PlaySfx("calm.fail");
+            AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
             Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
         }
@@ -427,11 +457,11 @@ namespace BrambleSong
                 return;
             }
 
-            CalmSound.Current.PlaySfx("habitat.rustle");
+            AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
             MaterialCost got;
             if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
             {
-                CalmSound.Current.PlaySfx("habitat.gather");
+                AudioService.PlaySfx(SoundKeys.Gather);
                 Player.PlayAction("act.pickup", 0.5f);
                 Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
             }
@@ -441,6 +471,7 @@ namespace BrambleSong
                 var dex = save.DexFor(spec.Id);
                 var key = HintText.HintKey(b.Trace.Reason);
                 if (!dex.HintKeys.Contains(key)) dex.HintKeys.Add(key);
+                AudioService.PlaySfx(SoundKeys.Clue);
                 Say(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
             }
             else if (!b.Examined && (got.Amount <= 0))
@@ -498,6 +529,7 @@ namespace BrambleSong
                     break;
                 case ProbeResult.Liked:
                     CalmSound.Current.PlayNote(inst, CalmSpec.Id, CalmSpec.StartMood, 2, MoodMelodies.Octave(CalmSpec.StartMood));
+                    AudioService.PlaySfx(SoundKeys.ProbeRight);
                     save.DexFor(CalmSpec.Id).KnowsInstrument = true;
                     Tutorial.Report(TutorialSignal.InstrumentFound);
                     Say(Hud.Format("habitat.liked", "{0} 소리에 괴물이 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
@@ -506,6 +538,7 @@ namespace BrambleSong
                 case ProbeResult.NoReaction:
                 case ProbeResult.NoOwnedInstrumentFits:
                     CalmSound.Current.PlayNote(inst, CalmSpec.Id, Mood.Anxious, 0, 1);
+                    AudioService.PlaySfx(SoundKeys.ProbeWrong);
                     if (AddProbeAlert())
                         return;
                     if (r == ProbeResult.NoReaction) Say(Hud.Format("habitat.no_reaction", "{0}에는 반응이 없어요.", HintText.InstrumentName(inst)));
@@ -541,13 +574,22 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>서식지 곡(싸우는 중이면 전투 곡)으로 돌아간다. 같은 곡이면 아무 일도 없다.</summary>
+        private void PlayHabitatMusic()
+        {
+            bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed;
+            AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id));
+        }
+
         private void EndProbe()
         {
+            bool wasCalming = Phase == HabitatPhase.Calm;
             if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
             CalmSpec = null;
             Phase = HabitatPhase.Explore;
+            if (wasCalming) PlayHabitatMusic();
         }
 
         // ---------- 달래기(리듬) ----------
@@ -555,6 +597,8 @@ namespace BrambleSong
         private void StartCalm(Instrument instrument)
         {
             CalmInstrument = instrument;
+            // 서식지 곡을 줄이고 달래기 반주만 들리게 한다.
+            AudioService.StopMusic(0.8f);
             double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
             if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
             // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
@@ -592,8 +636,9 @@ namespace BrambleSong
             if (tick.Misses > 0)
             {
                 Judge(Judgement.Miss, 0);
-                CalmSound.Current.PlaySfx("calm.miss");
+                AudioService.PlaySfx(SoundKeys.CalmMiss);
             }
+            if (tick.MoodChanged) AudioService.PlaySfx(SoundKeys.CalmMoodChange, 0.7f);
             if (tick.MoodChanged)
                 Say(Hud.Format("habitat.mood_changed", "기분이 바뀌었어요: {0}. {1}", HintText.MoodName(Session.CurrentMood), HintText.MoodHow(Session.CurrentMood)));
             if (tick.Failed || Session.IsFailed)
@@ -616,10 +661,20 @@ namespace BrambleSong
             bool wasHarmony = Session.IsHarmony;
             var o = Session.Play(k, now);
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
-            if (o.Judgement == Judgement.WrongNote || o.Judgement == Judgement.Miss) CalmSound.Current.PlaySfx("calm.miss");
+            switch (o.Judgement)
+            {
+                case Judgement.Perfect: AudioService.PlaySfx(SoundKeys.CalmPerfect, 0.6f); break;
+                case Judgement.Good: AudioService.PlaySfx(SoundKeys.CalmGood, 0.6f); break;
+                case Judgement.Stray: AudioService.PlaySfx(SoundKeys.CalmEmpty); break;
+                case Judgement.WrongNote:
+                case Judgement.Miss: AudioService.PlaySfx(SoundKeys.CalmMiss); break;
+            }
+            // 어울림 겹(괴물이 3도 위로 따라 부름)은 콤보가 이어지는 동안만.
+            if (wasHarmony && !Session.IsHarmony) AudioService.SetCalmHarmony(false);
             if (!wasHarmony && Session.IsHarmony)
             {
-                CalmSound.Current.PlaySfx("calm.harmony");
+                AudioService.PlaySfx(SoundKeys.CalmHarmony);
+                AudioService.SetCalmHarmony(true);
                 Say(Hud.Text("habitat.harmony", "어울림! 괴물이 같이 노래해요. 편안함이 더 빨리 올라요."));
             }
             if (o.Failed)
@@ -649,7 +704,7 @@ namespace BrambleSong
         private void CalmFailed()
         {
             CalmSound.Current.StopMusic();
-            CalmSound.Current.PlaySfx("calm.fail");
+            AudioService.PlaySfx(SoundKeys.JingleFlee);
             Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
             var spec = CalmSpec;
@@ -674,7 +729,8 @@ namespace BrambleSong
         private void CalmSucceeded()
         {
             CalmSound.Current.StopMusic();
-            CalmSound.Current.PlaySfx("calm.success");
+            AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
+            if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
             Tutorial.Report(TutorialSignal.CalmSucceeded);
             var spec = CalmSpec;
             var s = Session;
@@ -715,6 +771,7 @@ namespace BrambleSong
             ExploreAlert = 0;
             root.StoreSave();
             Phase = HabitatPhase.Result;
+            PlayHabitatMusic();
         }
 
         // ---------- 사나운 괴물 ----------
@@ -760,7 +817,8 @@ namespace BrambleSong
                 if (notice)
                 {
                     f.Aware = true;
-                    CalmSound.Current.PlaySfx("calm.fail");
+                    AudioService.PlaySfx(SoundKeys.FierceNotice);
+                    AudioService.PlayMusic(SoundKeys.MusicBattle, 0.5f);
                     Tutorial.Report(TutorialSignal.FierceNoticed);
                     Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
                 }
@@ -807,7 +865,7 @@ namespace BrambleSong
             {
                 f.Windup = 0.35f;
                 f.Actor.PlayAction("attack", 0.5f);
-                CalmSound.Current.PlaySfx("habitat.windup");
+                AudioService.PlaySfx(SoundKeys.BattleHit, 0.4f, 0.1f);
                 return;
             }
             if (to.magnitude <= FierceAttackRange * 1.3f && f.Cooldown <= 0)
@@ -816,6 +874,7 @@ namespace BrambleSong
                 if (targetC != null)
                 {
                     targetC.Hp -= f.Spec.BaseAttack;
+                    AudioService.PlaySfx(SoundKeys.BattleHitHeavy, 1f, 0.05f);
                     HabitatFx.Hit(transform, targetC.Actor.transform.position);
                     if (targetC.Hp <= 0) CompanionDown(targetC);
                 }
@@ -882,6 +941,7 @@ namespace BrambleSong
             c.Down = true;
             root.Day.DownedToday.Add(c.Monster.Id);
             HabitatFx.Poof(transform, c.Actor.transform.position);
+            AudioService.PlaySfx(SoundKeys.BattleCompanionDown);
             c.Actor.gameObject.SetActive(false);
             Say(Hud.Format("habitat.companion_down", "{0} 쓰러졌어요. 오늘은 더 못 데려가요.", HintText.J(HintText.MonsterName(c.Spec.Id), "이", "가")));
         }
@@ -894,7 +954,7 @@ namespace BrambleSong
             CheerLeft = CheerDuration;
             Player.PlayAction("act.cheer", 0.8f);
             Tutorial.Report(TutorialSignal.CheerPlayed);
-            CalmSound.Current.PlaySfx("calm.harmony");
+            AudioService.PlaySfx(SoundKeys.BattleCheer);
             foreach (var c in Companions)
             {
                 if (c.Down) continue;
@@ -927,12 +987,15 @@ namespace BrambleSong
                         c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
                         float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
                         Fierce.Hp -= dmg;
+                        AudioService.PlaySfx(SoundKeys.BattleHit, 0.8f, 0.08f);
                         HabitatFx.Hit(transform, goal);
                         if (FierceRules.IsTired(Mathf.CeilToInt(Fierce.Hp), Fierce.MaxHp))
                         {
                             Fierce.Tired = true;
                             Fierce.Hp = Mathf.Max(1, Fierce.Hp);
                             wonFight = true;
+                            AudioService.PlaySfx(SoundKeys.FierceTired);
+                            PlayHabitatMusic();
                             Say(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 E로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가")));
                         }
                     }
@@ -1008,6 +1071,7 @@ namespace BrambleSong
             {
                 if (c.Down) continue;
                 int ups = c.Monster.GainExp(exp, random);
+                if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
                 if (ups > 0) Say(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
             CalmSound.Current.StopMusic();
