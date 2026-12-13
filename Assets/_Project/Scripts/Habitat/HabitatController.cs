@@ -726,6 +726,12 @@ namespace BrambleSong
             var f = Fierce;
             if (f == null || f.Tamed) return;
             Vector2 fp = f.Actor.transform.position;
+            // 살금살금이면 인식 범위 원도 좁아져 보인다(원 그림은 반지름 2타일로 그렸다).
+            if (f.Ring != null)
+            {
+                f.Ring.enabled = !f.Aware;
+                f.Ring.transform.localScale = Vector3.one * (Units.FromProto(FierceRules.AwareRadiusFor(Sneaking)) / 2f);
+            }
             float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4);
 
             if (f.Tired)
