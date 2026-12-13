@@ -32,6 +32,7 @@ namespace BrambleSong.Village
 
         private VillagePanel[] panels;
         private VillagePanel openPanel;
+        private CabinPanel cabinPanel;
         private int nearSpot = -1;
         private string[] promptTexts;
 
@@ -70,7 +71,7 @@ namespace BrambleSong.Village
             ctx = new VillageContext { Root = root, Toast = Toast, WorldChanged = RebuildDynamic };
             panels = new VillagePanel[]
             {
-                new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), new CabinPanel(ctx),
+                new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), cabinPanel = new CabinPanel(ctx),
             };
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
             AudioService.PlayMusic(SoundKeys.MusicVillage);
@@ -209,14 +210,29 @@ namespace BrambleSong.Village
         {
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
-            walker.InputLocked = openPanel != null;
-            if (openPanel != null) lastPanelFrame = Time.frameCount;
+            walker.InputLocked = openPanel != null || DexPanel.IsOpen;
+            if (walker.InputLocked) lastPanelFrame = Time.frameCount;
             if (root.FocusPaused) return;
             UpdateToast();
+
+            // 도감(핵심 놀이 쪽 공용 창): 열려 있는 동안 위아래 고르기와 Esc·Q 닫기는 도감이 맡는다.
+            if (DexPanel.IsOpen)
+            {
+                DexPanel.Update();
+                return;
+            }
 
             if (openPanel != null)
             {
                 if (PlayInput.Back || PlayInput.Interact) ClosePanel();
+                return;
+            }
+
+            // 지도 화면과 같은 키(악기 바꾸기 키, 기본 Q)로 마을에서도 도감을 연다.
+            if (PlayInput.SwitchInstrument)
+            {
+                DexPanel.Open();
+                AudioService.PlaySfx(SoundKeys.UiTab);
                 return;
             }
 
@@ -326,6 +342,18 @@ namespace BrambleSong.Village
                 bool close;
                 openPanel.Draw(area, out close);
                 if (close) ClosePanel();
+                else if (cabinPanel.DexRequested)
+                {
+                    // 오두막의 "도감 보기": 오두막 창을 닫고 도감 창을 연다(두 창을 겹쳐 그리지 않는다).
+                    cabinPanel.DexRequested = false;
+                    openPanel = null;
+                    DexPanel.Open();
+                }
+            }
+            else if (DexPanel.IsOpen)
+            {
+                float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 40 * s, 320 * s);
+                DexPanel.Draw(new Rect(view.x + (view.width - w) / 2, view.y + 30 * s, w, h), s);
             }
             else if (nearSpot >= 0)
             {
@@ -337,7 +365,8 @@ namespace BrambleSong.Village
                 float x = view.x + 10 * s, y = view.yMax - 28 * s;
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), VillageText.Get("village.help.move", "걷기"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
-                Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"));
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"));
+                Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
             }
@@ -372,6 +401,12 @@ namespace BrambleSong.Village
             var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, 22 * s);
             Hud.Box(bar, 0.7f);
             VillageGui.Label(new Rect(bar.x + 8 * s, bar.y, bar.width - 16 * s, bar.height), hudLine, 11);
+        }
+
+        private void OnDestroy()
+        {
+            // 도감은 정적 창이라 화면을 떠날 때 닫아 둔다(다음 화면에 열린 채 남지 않게).
+            DexPanel.Close();
         }
     }
 }

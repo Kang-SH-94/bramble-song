@@ -170,6 +170,7 @@ village.prompt.enter	{0} 들어가기	Enter {0}	{0}に入る	进入{0}
 village.help.move	걷기	Walk	歩く	行走
 village.help.sneak	천천히	Slow	ゆっくり	慢走
 village.help.interact	건물 들어가기	Enter building	建物に入る	进入建筑
+village.cabin.dex	괴물 도감 보기	Open monster book	怪物図鑑を見る	查看怪物图鉴
 village.help.exit	아래쪽 길 끝으로 가면 서식지 지도	Walk down the path to the habitat map	下の道の先から すみかの地図へ	沿下方小路走到尽头前往栖息地地图
 village.hud.day	{0}일째	Day {0}	{0}日目	第{0}天
 village.hud.coins	{0}냥	{0} coins	{0}コイン	{0}金币
