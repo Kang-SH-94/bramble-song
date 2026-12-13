@@ -72,10 +72,14 @@ namespace BrambleSong
 
         private static string GameInput_PlayLabel(int i)
         {
-            var keys = PlayInput.KeyName("Play");
-            // "1 2 3 4"처럼 빈칸으로 나뉜 글에서 i번째를 고른다. 모양이 다르면 숫자를 쓴다.
-            var parts = keys != null ? keys.Split(' ') : null;
-            return parts != null && parts.Length == 4 ? parts[i] : (i + 1).ToString();
+            // 연주 키 i번(옵션에서 바꾼 키 이름). 입력이 아직 준비되지 않았으면 숫자.
+            var play = BrambleSong.Controls.GameInput.Play;
+            if (play != null && i < play.Length && play[i] != null)
+            {
+                var label = BrambleSong.Controls.GameInput.KeyLabel(play[i]);
+                if (!string.IsNullOrEmpty(label)) return label;
+            }
+            return (i + 1).ToString();
         }
 
         // ---------- 달래기 ----------
