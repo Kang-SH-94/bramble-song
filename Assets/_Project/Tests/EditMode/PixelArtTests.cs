@@ -164,6 +164,14 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ClueKeysExist()
+        {
+            Load();
+            foreach (var k in new[] { "clue.tracks.small", "clue.tracks.large", "clue.feather", "clue.fur", "clue.dim" })
+                Assert.IsTrue(byName.ContainsKey(k), k + " 그림이 없다");
+        }
+
+        [Test]
         public void TilesAre16AndCentered()
         {
             Load();
