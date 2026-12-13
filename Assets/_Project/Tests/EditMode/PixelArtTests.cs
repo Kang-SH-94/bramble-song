@@ -122,6 +122,8 @@ namespace BrambleSong.Tests
                     Assert.IsTrue(byName.ContainsKey(name), name + " 그림이 없다");
                     Assert.AreEqual(2, byName[name].CountOf("idle"), name + " 대기 장 수");
                     Assert.AreEqual(4, byName[name].CountOf("walk"), name + " 걷기 장 수");
+                    // 공격 전에는 눈에 보이는 예고 동작이 있다 (작업 규칙 10번): 0 = 움츠림, 1 = 덮치기
+                    Assert.AreEqual(2, byName[name].CountOf("attack"), name + " 공격 장 수");
                 }
             }
             Assert.AreEqual(2, byName["player"].CountOf("idle"));

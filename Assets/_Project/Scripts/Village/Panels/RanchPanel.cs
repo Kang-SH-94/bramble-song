@@ -127,6 +127,8 @@ namespace BrambleSong.Village
             PendingConfirm = null;
             if (!Ctx.Save.ToggleCompanion(m.Id))
                 Ctx.Toast(VillageText.Get("village.ranch.slots_full", "동료 칸이 가득 찼어요. 오두막 상점에서 늘릴 수 있어요"));
+            else if (Ctx.Save.CompanionIds.Contains(m.Id))
+                BrambleSong.Guide.Tutorial.Report(BrambleSong.Logic.TutorialSignal.CompanionPicked); // 받는 곳: 튜토리얼(동료 고르기 단계)
             version++;
             Ctx.Commit();
         }
