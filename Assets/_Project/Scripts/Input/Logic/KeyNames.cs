@@ -1,0 +1,57 @@
+// 역할: 입력 경로("<Keyboard>/leftShift")를 안내 글·키 그림 칸에 넣을 짧은 이름("Shift")으로 바꾸고,
+//       키를 바꿀 때 이미 다른 행동이 쓰는 키인지 찾는다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). Unity 쪽 GameInput이 부른다.
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    public static class KeyNames
+    {
+        private static readonly Dictionary<string, string> special = new Dictionary<string, string>
+        {
+            { "leftshift", "Shift" }, { "rightshift", "Shift" }, { "shift", "Shift" },
+            { "leftctrl", "Ctrl" }, { "rightctrl", "Ctrl" }, { "ctrl", "Ctrl" },
+            { "leftalt", "Alt" }, { "rightalt", "Alt" }, { "alt", "Alt" },
+            { "space", "Space" }, { "enter", "Enter" }, { "numpadenter", "Enter" }, { "escape", "Esc" },
+            { "tab", "Tab" }, { "backspace", "Back" }, { "capslock", "Caps" },
+            { "uparrow", "↑" }, { "downarrow", "↓" }, { "leftarrow", "←" }, { "rightarrow", "→" },
+            { "backquote", "`" }, { "quote", "'" }, { "semicolon", ";" }, { "comma", "," }, { "period", "." },
+            { "slash", "/" }, { "backslash", "\\" }, { "leftbracket", "[" }, { "rightbracket", "]" },
+            { "minus", "-" }, { "equals", "=" },
+            { "leftbutton", "LMB" }, { "rightbutton", "RMB" }, { "middlebutton", "MMB" },
+        };
+
+        /// <summary>
+        /// "&lt;Keyboard&gt;/e" -> "E", "&lt;Keyboard&gt;/leftShift" -> "Shift", "&lt;Keyboard&gt;/1" -> "1", "&lt;Keyboard&gt;/f5" -> "F5".
+        /// 모르는 경로면 마지막 조각을 그대로 쓴다. 키 그림 칸이 좁아 짧게 쓴다.
+        /// </summary>
+        public static string Short(string controlPath)
+        {
+            if (string.IsNullOrEmpty(controlPath)) return string.Empty;
+            int slash = controlPath.LastIndexOf('/');
+            string last = slash >= 0 ? controlPath.Substring(slash + 1) : controlPath;
+            string lower = last.ToLowerInvariant();
+            string name;
+            if (special.TryGetValue(lower, out name)) return name;
+            if (lower.StartsWith("numpad") && lower.Length > 6) return "Num" + Short(lower.Substring(6));
+            if (lower.StartsWith("digit") && lower.Length > 5) return lower.Substring(5);
+            return lower.ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// 키를 바꿀 때, 새 키를 이미 쓰는 다른 칸 번호를 찾는다. 없으면 -1.
+        /// paths는 바꿀 수 있는 칸들의 지금 키, changing은 바꾸는 칸 번호.
+        /// 찾으면 두 칸의 키를 서로 바꿔서 한 키가 두 행동을 하지 않게 한다 (옵션 화면이 안내 글을 띄운다).
+        /// </summary>
+        public static int FindConflict(IList<string> paths, int changing, string newPath)
+        {
+            if (string.IsNullOrEmpty(newPath)) return -1;
+            for (int i = 0; i < paths.Count; i++)
+            {
+                if (i == changing) continue;
+                if (string.Equals(paths[i], newPath, System.StringComparison.OrdinalIgnoreCase)) return i;
+            }
+            return -1;
+        }
+    }
+}
