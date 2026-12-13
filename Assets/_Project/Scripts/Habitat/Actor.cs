@@ -26,6 +26,45 @@ namespace BrambleSong
         private Sprite[] walkFrames;
         private string cachedKey;
 
+        // 동작 그림(목동의 연주·줍기·응원). "player.act.flute.0~1" 같은 키를 쓴다.
+        private string actionAnim;
+        private float actionUntil;
+        private Sprite[] actionFrames;
+        private readonly System.Collections.Generic.Dictionary<string, Sprite[]> actionCache = new System.Collections.Generic.Dictionary<string, Sprite[]>();
+
+        /// <summary>동작을 계속 보여 준다(연주하는 동안). StopAction으로 끝낸다.</summary>
+        public void HoldAction(string anim)
+        {
+            SetAction(anim, float.MaxValue);
+        }
+
+        /// <summary>동작을 잠깐 보여 준다(줍기, 응원).</summary>
+        public void PlayAction(string anim, float seconds)
+        {
+            SetAction(anim, animTime + seconds);
+        }
+
+        public void StopAction()
+        {
+            actionAnim = null;
+            lastFrame = -1;
+        }
+
+        private void SetAction(string anim, float until)
+        {
+            Sprite[] frames;
+            if (!actionCache.TryGetValue(anim, out frames))
+            {
+                frames = new Sprite[2];
+                for (int i = 0; i < 2; i++) frames[i] = SpriteRegistry.Frame(SpriteKey + ".act", anim, i);
+                actionCache[anim] = frames;
+            }
+            actionAnim = anim;
+            actionFrames = frames;
+            actionUntil = until;
+            lastFrame = -1;
+        }
+
         private void CacheFrames()
         {
             cachedKey = SpriteKey;
@@ -62,6 +101,21 @@ namespace BrambleSong
             // 일시정지 중에는 애니메이션도 멈춘다.
             if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) return;
             animTime += Time.deltaTime;
+            if (actionAnim != null)
+            {
+                if (animTime >= actionUntil) StopAction();
+                else
+                {
+                    int af = (int)(animTime * 4) % 2;
+                    if (af != lastFrame)
+                    {
+                        body.sprite = actionFrames[af];
+                        lastFrame = af;
+                    }
+                    body.flipX = FacingX < 0;
+                    return;
+                }
+            }
             int frame = Moving ? (int)(animTime * WalkFps) % 4 : (int)(animTime * 2) % 2;
             if (frame != lastFrame || Moving != lastMoving)
             {

@@ -172,3 +172,168 @@ village.hud.coins	{0}냥	{0} coins	{0}コイン	{0}金币
 instrument.flute.name	피리	Flute	笛	笛子
 instrument.drum.name	북	Drum	太鼓	鼓
 instrument.harp.name	하프	Harp	ハープ	竖琴
+# 핵심 놀이: 서식지, 지도, 악기 알아보기, 달래기, 결과창, 괴물·서식지 이름
+map.title	{0}일째 · {1} · 코인 {2}	Day {0} · {1} · {2} coins	{0}日目 · {1} · コイン {2}	第{0}天 · {1} · 金币 {2}
+map.day_over	오늘은 밤까지 다 다녀왔어요.	You've visited until night today.	今日は夜まで回りました。	今天已经走到夜晚了。
+map.to_village	마을로 돌아가기	Back to the village	村に戻る	回到村子
+map.end_day	하루 마치기	End the day	一日を終える	结束这一天
+map.slot	지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)	It's {0}. Where to? (Four trips a day: morning · day · evening · night)	今は{0}。どこへ行く？（一日四回：朝 · 昼 · 夕方 · 夜）	现在是{0}。去哪里？（一天四次：早上 · 白天 · 傍晚 · 夜晚）
+map.safe	안전	Safe	安全	安全
+map.normal	조금 위험	A bit risky	少し危険	有点危险
+map.danger	위험	Dangerous	危険	危险
+map.fierce	사나운 괴물: {0}	Fierce monster: {0}	荒ぶる怪物：{0}	凶猛怪物：{0}
+map.key.pick	서식지 고르기	Pick a habitat	すみかを選ぶ	选择栖息地
+map.key.go	가기	Go	行く	出发
+map.key.village	마을	Village	村	村子
+map.report	하루를 마쳤어요	The day is over	一日が終わりました	一天结束了
+map.report_income	목장 수입 +{0}코인	Ranch income +{0} coins	牧場の収入 +{0}コイン	牧场收入 +{0} 金币
+result.continue	계속	Continue	続ける	继续
+habitat.enter	{0}에 왔어요. {1}, {2}.	You arrived at {0}. {1}, {2}.	{0}に来ました。{1}、{2}。	来到了{0}。{1}，{2}。
+habitat.no_target	지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요.	No monster seems to be out right now. Check the traces for clues.	今は出てくる怪物がいないようです。足あとを調べて手がかりを集めましょう。	现在似乎没有怪物出没。调查痕迹收集线索吧。
+habitat.has_target	어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요.	A bush is rustling somewhere. Sneak up (Shift) and check it with E.	どこかの茂みが揺れています。そっと（Shift）近づいてEで調べましょう。	某处的草丛在晃动。悄悄（Shift）靠近，按E查看。
+habitat.calm_paused	잠깐 멈춰서 달래기를 그만뒀어요. 다시 E로 시작할 수 있어요.	You paused, so the calming stopped. Press E to start again.	一時停止したので、なだめるのをやめました。Eでまた始められます。	暂停了，所以安抚中断了。按E可以重新开始。
+habitat.prompt.leave	서식지 나가기	Leave the habitat	すみかを出る	离开栖息地
+habitat.prompt.tame	지친 괴물 달래기	Calm the tired monster	疲れた怪物をなだめる	安抚疲惫的怪物
+habitat.prompt.listen	덤불에 악기 들려주기	Play to the bush	茂みに楽器を聞かせる	对草丛演奏
+habitat.prompt.examine	덤불 살피기	Check the bush	茂みを調べる	查看草丛
+habitat.footstep_warn	발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요.	Your footsteps are scaring the monster! Hold Shift to sneak.	足音で怪物が不安がっています！Shiftでそっと歩きましょう。	脚步声让怪物不安！按住Shift悄悄走。
+habitat.fled_footsteps	발소리에 놀라 {0} 달아났어요.	Startled by your footsteps, {0} ran away.	足音に驚いて{0}が逃げました。	{0}被脚步声吓跑了。
+habitat.fled_hint	오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요.	It won't come out here again today. Try another habitat or tomorrow.	今日はこのすみかにもう出てきません。別のすみかか明日をねらいましょう。	今天它不会再在这里出现了。去别的栖息地或明天再来吧。
+habitat.ranch_full	목장이 가득 찼어요. 마을에서 목장을 넓히거나 괴물을 팔아 자리를 만들어요.	The ranch is full. Expand it in the village or sell a monster to make room.	牧場がいっぱいです。村で牧場を広げるか、怪物を売って場所を空けましょう。	牧场满了。在村子里扩建牧场，或卖掉怪物腾出位置。
+habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
+habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
+habitat.empty_bush	아무것도 없는 덤불이에요.	Nothing in this bush.	何もない茂みです。	这个草丛里什么也没有。
+habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
+habitat.need_instrument	이 괴물은 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.	This monster likes the {0}. Make one at the village workshop.	この怪物は{0}が好きです。村の楽器工房で作ってきましょう。	这只怪物喜欢{0}。去村子的乐器工坊做一个吧。
+habitat.probe_start	어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요.	Which sound will it like? Pick an instrument with the number keys.	どんな楽器が好きかな？数字キーで楽器を選んで聞かせましょう。	它会喜欢哪种乐器呢？用数字键选择乐器演奏。
+habitat.not_owned	{0} 아직 없어요.	You don't have the {0} yet.	{0}はまだありません。	还没有{0}。
+habitat.liked	{0} 소리에 괴물이 귀를 쫑긋! 모습을 드러냈어요.	The monster perks up at the {0}! It came out.	{0}の音に怪物が耳をぴんと立てて、姿を見せました！	怪物听到{0}竖起了耳朵，现身了！
+habitat.no_reaction	{0}에는 반응이 없어요.	No reaction to the {0}.	{0}には反応がありません。	对{0}没有反应。
+habitat.no_instrument_fits	가진 악기로는 반응이 없어요. 다른 악기가 필요해요(마을 악기 공방).	None of your instruments work. You need another one (village workshop).	持っている楽器では反応がありません。別の楽器が必要です（村の楽器工房）。	手上的乐器都没有反应。需要别的乐器（村子的乐器工坊）。
+habitat.fled_probe	엉뚱한 소리에 놀라 괴물이 달아났어요.	Startled by the odd sound, the monster ran away.	変な音に驚いて怪物が逃げました。	怪物被奇怪的声音吓跑了。
+habitat.mood_changed	기분이 바뀌었어요: {0}. {1}	Its mood changed: {0}. {1}	気分が変わりました：{0}。{1}	心情变了：{0}。{1}
+habitat.calm_stopped	달래기를 그만뒀어요.	You stopped calming.	なだめるのをやめました。	停止了安抚。
+habitat.harmony	어울림! 괴물이 같이 노래해요. 편안함이 더 빨리 올라요.	Harmony! The monster sings along. Calm fills faster.	ハーモニー！怪物がいっしょに歌います。安らぎが早くたまります。	和鸣！怪物跟着一起唱。安心值涨得更快。
+habitat.fled_calm	경계가 가득 차서 {0} 달아났어요.	Too alert, {0} ran away.	警戒がいっぱいになって{0}が逃げました。	警戒满了，{0}逃走了。
+habitat.fierce_recovered	사나운 괴물이 화를 내며 기운을 차렸어요!	The fierce monster got angry and recovered!	荒ぶる怪物が怒って元気を取り戻しました！	凶猛怪物发怒，恢复了力气！
+habitat.fierce_up	사나운 괴물이 다시 일어났어요!	The fierce monster got back up!	荒ぶる怪物がまた起き上がりました！	凶猛怪物又站起来了！
+habitat.fierce_noticed	{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!	{0} noticed you! Your companions fight back. Space to cheer!	{0}に気づかれました！仲間が立ち向かいます。Spaceで応援！	{0}发现你了！同伴们迎战。按Space加油！
+habitat.player_fled	사나운 괴물에게 쫓겨 서식지를 빠져나왔어요.	Chased by the fierce monster, you fled the habitat.	荒ぶる怪物に追われて、すみかから逃げ出しました。	被凶猛怪物追赶，逃出了栖息地。
+habitat.fierce_appear	어디선가 {0}의 울음소리가 들려요. 점선 원 안에 들어가면 알아채요.	You hear a {0} cry somewhere. It notices you inside the dotted circle.	どこかで{0}の鳴き声がします。点線の円に入ると気づかれます。	远处传来{0}的叫声。进入虚线圆圈就会被发现。
+habitat.companion_down	{0} 쓰러졌어요. 오늘은 더 못 데려가요.	{0} is down. It can't come along again today.	{0}が倒れました。今日はもう連れて行けません。	{0}倒下了。今天不能再带它出门了。
+habitat.cheer	응원! 동료의 힘이 잠깐 세지고 체력이 조금 차요.	Cheer! Your companions get stronger for a moment and heal a little.	応援！仲間の力が少しの間強くなり、体力が少し回復します。	加油！同伴的力量暂时变强，体力也恢复一点。
+habitat.fierce_tired	{0} 지쳤어요! 다가가 E로 달래면 길들일 수 있어요.	{0} is tired! Go up and press E to calm and tame it.	{0}が疲れました！近づいてEでなだめれば手なずけられます。	{0}累了！靠近按E安抚就能驯服它。
+habitat.level_up	{0} 레벨 업! ({1})	{0} leveled up! ({1})	{0}レベルアップ！（{1}）	{0}升级了！（{1}）
+hint.wrong_time	{0}에 다시 와 볼까?	Maybe come back in the {0}?	{0}にまた来てみようか？	{0}再来看看吧？
+hint.wrong_weather	날씨가 {0}일 때 나올 것 같아요	It might come out when it's {0}	天気が{0}のときに出てきそう	天气{0}时也许会出现
+hint.needs_companion	{0}처럼 든든한 동료가 있어야 나올 것 같아요	It might come out with a sturdy companion like {0}	{0}のような頼もしい仲間がいれば出てきそう	有{0}这样可靠的同伴也许会出现
+hint.fled_today	오늘은 놀라서 숨어 버렸어요	It got startled and hid for today	今日は驚いて隠れてしまいました	今天受惊躲起来了
+hint.needs_area	목장에 {0} 구역이 있으면 따라올 것 같아요	It might follow you if the ranch had a {0} area	牧場に{0}のエリアがあればついてきそう	牧场有{0}区域的话也许会跟来
+monster.mouse.name	솜털쥐	Fluffmouse	わたネズミ	绒毛鼠
+monster.fox.name	가시여우	Thornfox	トゲギツネ	刺狐
+monster.bird.name	바람참새	Windsparrow	カゼスズメ	风雀
+monster.bear.name	꿀곰	Honeybear	ハチミツグマ	蜜熊
+monster.toad.name	버섯두꺼비	Shroomtoad	キノコガエル	蘑菇蟾
+monster.bat.name	동굴박쥐	Cavebat	ドウクツコウモリ	洞穴蝠
+monster.turtle.name	이끼거북	Mosstle	コケガメ	苔龟
+monster.deer.name	반딧불사슴	Glowdeer	ホタルジカ	萤火鹿
+monster.wolf.name	그림자늑대	Shadewolf	カゲオオカミ	影狼
+monster.boar.name	성난 멧돼지	Raging Boar	あばれイノシシ	暴怒野猪
+monster.snake.name	가시뱀	Thornsnake	トゲヘビ	刺蛇
+monster.mouse.desc	숲속 빈터 풀밭에 사는 겁 많은 쥐예요. 아침 이슬을 마시러 나왔다가 작은 소리에도 덤불로 숨어 버려요. 털이 솜처럼 부드러워 목장 아이들이 제일 좋아해요.	A timid mouse of the glade's grass. It comes out for morning dew and hides in the bushes at the smallest sound. Its fur is soft as cotton, and ranch kids love it most.	広場の草むらにすむ臆病なネズミ。朝つゆを飲みに出てきて、小さな音でも茂みに隠れてしまいます。綿のようにやわらかい毛で、牧場の子どもたちに一番人気です。	住在林间空地草丛里的胆小老鼠。早上出来喝露水，一点声响就躲进草丛。毛像棉花一样柔软，最受牧场孩子们喜爱。
+monster.fox.desc	등에 부드러운 가시가 난 여우예요. 해 질 녘이면 냄새를 따라 빈터를 돌아다니고, 낯선 가락에 호기심이 많아 고개를 갸웃해요.	A fox with soft spines on its back. At dusk it follows scents around the glade, and it tilts its head at strange tunes.	背中にやわらかいトゲが生えたキツネ。夕暮れになると においをたどって広場を歩き回り、知らない曲に首をかしげます。	背上长着软刺的狐狸。黄昏时循着气味在空地上转悠，听到陌生的曲子会好奇地歪头。
+monster.bird.desc	맑은 날 아침에만 바람을 타고 내려오는 참새예요. 박자 감각이 좋아서 옆에 있으면 연주가 한결 여유로워져요.	A sparrow that rides the wind down only on clear mornings. It has a great sense of rhythm, so playing is easier with it nearby.	晴れた朝だけ風に乗って下りてくるスズメ。リズム感がよく、そばにいると演奏に余裕ができます。	只在晴朗的早晨乘风飞下来的麻雀。节奏感很好，在身边演奏会更从容。
+monster.bear.desc	샘가 벌집 근처에서 낮잠을 자는 큰 곰이에요. 덩치와 달리 겁이 많아 북소리처럼 낮고 묵직한 소리에 마음을 놓아요.	A big bear napping near the hives by the spring. Despite its size it's shy, and low, heavy sounds like a drum put it at ease.	泉のそばのハチの巣の近くで昼寝する大きなクマ。体は大きいのに臆病で、太鼓のような低く重い音に安心します。	在泉边蜂巢附近午睡的大熊。块头大却很胆小，听到鼓声一样低沉的声音就会放心。
+monster.toad.desc	비 오는 날 늪에 버섯이 돋으면 함께 나타나는 두꺼비예요. 늪길을 잘 알아서 데리고 가면 늪에서 덜 들켜요.	A toad that appears with the mushrooms on rainy days in the swamp. It knows the swamp paths, so you get noticed less there with it.	雨の日に沼にキノコが生えると一緒に現れるカエル。沼の道にくわしく、連れて行くと沼で気づかれにくくなります。	下雨天沼泽长出蘑菇时一起出现的蟾蜍。熟悉沼泽的路，带上它在沼泽里不容易被发现。
+monster.bat.desc	밤의 동굴 천장에 매달려 사는 박쥐예요. 아주 작은 소리도 들어서 숨은 괴물이 어디 있는지 먼저 알아채요.	A bat that hangs from the cave ceiling at night. It hears the tiniest sounds and finds hidden monsters first.	夜の洞くつの天井にぶら下がってすむコウモリ。とても小さな音も聞こえて、隠れた怪物の居場所に先に気づきます。	夜晚倒挂在洞顶的蝙蝠。连很小的声音都听得见，能先察觉隐藏的怪物在哪。
+monster.turtle.desc	안개 낀 아침 늪에서 천천히 떠오르는 오래된 거북이에요. 등에 이끼가 두껍게 자랐고, 곁에 있으면 모두의 마음이 느긋해져요. 살 연못이 있어야 따라와요.	An old turtle that slowly surfaces in the swamp on foggy mornings. Thick moss grows on its back, and everyone relaxes near it. It needs a pond to follow you.	霧の朝に沼からゆっくり浮かんでくる年老いたカメ。背中に苔が厚く生え、そばにいるとみんなの心がのんびりします。すむ池がないとついてきません。	雾天早晨从沼泽里慢慢浮上来的老龟。背上长满厚厚的苔藓，在它身边大家都会放松。要有池塘它才会跟来。
+monster.deer.desc	맑은 날 밤 샘가에만 나타나는 드문 사슴이에요. 뿔 끝에서 반딧불이 빛나고, 하프 소리를 들으면 가까이 다가와요.	A rare deer seen only by the spring on clear nights. Fireflies glow at its antler tips, and it comes close to the sound of a harp.	晴れた夜の泉にだけ現れる珍しいシカ。角の先でホタルが光り、ハープの音を聞くと近づいてきます。	只在晴朗夜晚的泉边出现的稀有鹿。角尖闪着萤火，听到竖琴声就会靠近。
+monster.wolf.desc	안개 낀 저녁과 밤에 동굴 깊은 곳을 지키는 늑대예요. 의심이 많아 든든한 꿀곰이 곁에 있어야 겨우 마음을 열어요.	A wolf guarding the deep cave on foggy evenings and nights. It's suspicious and only opens up with a sturdy Honeybear nearby.	霧の夕方と夜に洞くつの奥を守るオオカミ。疑い深く、頼もしいハチミツグマがそばにいてやっと心を開きます。	雾天傍晚和夜晚守着洞穴深处的狼。疑心很重，要有可靠的蜜熊在身边才肯敞开心扉。
+monster.boar.desc	서식지를 들쑤시고 다니는 성난 멧돼지예요. 눈에 띄면 곧장 달려들지만, 실컷 싸우고 지치면 묵직한 북소리에 화가 풀려요.	A raging boar that tears through habitats. It charges when it sees you, but once worn out from fighting, a heavy drumbeat calms its anger.	すみかを荒らし回るイノシシ。見つかるとすぐに突進してきますが、たっぷり戦って疲れると重い太鼓の音で怒りがおさまります。	在栖息地横冲直撞的暴怒野猪。被它看到就会冲过来，但打累了以后，低沉的鼓声能平息它的怒火。
+monster.snake.desc	늪과 동굴 바위틈에 숨어 사는 가시뱀이에요. 빠르고 날카롭게 물지만, 지쳤을 때 피리 가락을 들려주면 조용히 똬리를 틀어요.	A spiny snake hiding in the rocks of swamps and caves. It bites fast and sharp, but when it's tired, a flute tune makes it quietly coil up.	沼や洞くつの岩のすき間に隠れてすむトゲヘビ。すばやく鋭くかみつきますが、疲れたときに笛の曲を聞かせると静かにとぐろを巻きます。	藏在沼泽和洞穴岩缝里的刺蛇。咬得又快又狠，但累了的时候听到笛声会安静地盘起来。
+monster.mouse.ability	능력 없음	No ability	能力なし	没有能力
+monster.fox.ability	숨은 괴물의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden monsters rustle from far away	隠れた怪物の茂みが遠くからでも揺れて見えます	远处也能看到藏着怪物的草丛在晃动
+monster.bird.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+monster.bear.ability	든든해서 그림자늑대가 믿고 나와요	So sturdy that Shadewolf trusts it and comes out	頼もしいので、カゲオオカミが安心して出てきます	很可靠，影狼会放心出来
+monster.toad.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
+monster.bat.ability	숨은 괴물의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden monsters rustle from far away	隠れた怪物の茂みが遠くからでも揺れて見えます	远处也能看到藏着怪物的草丛在晃动
+monster.turtle.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+monster.deer.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+monster.wolf.ability	능력 없음, 대신 힘이 세요	No ability, but strong	能力なし、そのかわり力が強い	没有能力，但力气大
+monster.boar.ability	사나운 괴물: 힘과 체력이 높아요	Fierce monster: high strength and health	荒ぶる怪物：力と体力が高い	凶猛怪物：力量和体力高
+monster.snake.ability	사나운 괴물: 빠르고 힘이 세요	Fierce monster: fast and strong	荒ぶる怪物：すばやくて力が強い	凶猛怪物：又快又有力
+habitat.glade.name	숲속 빈터	Glade	森の広場	林间空地
+habitat.spring.name	샘가	Spring	泉のほとり	泉边
+habitat.swamp.name	늪	Swamp	沼	沼泽
+habitat.cave.name	동굴 입구	Cave Mouth	洞くつの入口	洞穴入口
+habitat.glade.desc	덤불과 들꽃이 있는 밝은 풀밭	A bright meadow with bushes and wildflowers	茂みと野の花がある明るい草原	有草丛和野花的明亮草地
+habitat.spring.desc	맑은 샘과 바위가 있는 조용한 곳	A quiet place with a clear spring and rocks	きれいな泉と岩がある静かな場所	有清泉和岩石的安静地方
+habitat.swamp.desc	갈대와 진흙, 비 오는 날 시끌벅적	Reeds and mud, lively on rainy days	アシと泥、雨の日はにぎやか	芦苇和泥地，下雨天很热闹
+habitat.cave.desc	바위 사이 어두운 입구	A dark entrance between the rocks	岩の間の暗い入口	岩石间的昏暗入口
+time.morning	아침	morning	朝	早上
+time.day	낮	day	昼	白天
+time.evening	저녁	evening	夕方	傍晚
+time.night	밤	night	夜	夜晚
+weather.sun	맑음	clear	晴れ	晴天
+weather.rain	비	rainy	雨	下雨
+weather.fog	안개	foggy	霧	起雾
+instrument.flute	피리	flute	笛	笛子
+instrument.drum	북	drum	太鼓	鼓
+instrument.harp	하프	harp	ハープ	竖琴
+mood.anxious	불안해해요	Anxious	不安そう	不安
+mood.curious	궁금해해요	Curious	気になっている	好奇
+mood.angry	화가 났어요	Angry	怒っている	生气
+mood.anxious.how	낮고 느린 자장가	a low, slow lullaby	低くゆっくりした子守歌	低沉缓慢的摇篮曲
+mood.curious.how	높고 통통 튀는 가락	a high, bouncy tune	高くはずむ曲	高亢跳跃的曲调
+mood.angry.how	세게 두드리는 가락	a hard-hitting beat	強くたたく曲	用力敲击的节奏
+material.wood	나무	Wood	木	木头
+material.reed	갈대	Reed	アシ	芦苇
+material.stone	돌	Stone	石	石头
+material.moss	이끼	Moss	苔	苔藓
+material.fang	송곳니	Fang	きば	獠牙
+area.water	물	water	水	水
+area.shade	그늘	shade	日かげ	树荫
+area.flowers	꽃밭	flower bed	花畑	花圃
+area.rocks	바위	rock	岩	岩石
+area.light	등불	lantern	あかり	灯火
+area.hay	건초	hay	干し草	干草
+common.or	이나 	 or 	か	或
+habitat.companions	동료 {0}	Companions {0}	仲間 {0}	同伴 {0}
+habitat.alert	괴물의 경계	Monster's alert	怪物の警戒	怪物的警戒
+habitat.tired	지쳤어요	Tired	疲れた	累了
+key.move	이동	Move	移動	移动
+key.sneak	살금살금	Sneak	そっと歩く	潜行
+key.interact	살피기	Check	調べる	查看
+key.cheer_wait	응원 ({0:0}초)	Cheer ({0:0}s)	応援（{0:0}秒）	加油（{0:0}秒）
+key.cheer	응원	Cheer	応援	加油
+calm.probe.title	악기 알아보기: 어떤 소리를 좋아할까요?	Find the instrument: which sound will it like?	楽器さがし：どんな音が好きかな？	寻找乐器：它喜欢什么声音？
+calm.probe.not_owned	아직 없어요	Not yet	まだない	还没有
+calm.probe.no_reaction	반응 없음	No reaction	反応なし	没有反应
+calm.probe.try	들려주기	Play	聞かせる	演奏
+calm.probe.help	틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누르면 그만둬요.	Wrong instruments raise alert. Move away or press Esc to stop.	まちがった楽器は警戒を上げます。離れるかEscでやめます。	用错乐器会提高警戒。走远或按Esc停止。
+calm.calm	편안함	Calm	安らぎ	安心
+calm.alert	경계	Alert	警戒	警戒
+calm.combo	콤보 {0}	Combo {0}	コンボ {0}	连击 {0}
+calm.harmony	어울림 ×1.5	Harmony ×1.5	ハーモニー ×1.5	和鸣 ×1.5
+calm.countin	박자를 들어요. 노트가 선에 닿을 때 눌러요.	Listen to the beat. Press when a note reaches the line.	リズムを聞いて。ノートが線に届いたら押します。	先听节拍。音符碰到线时按键。
+calm.help	처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기	The first two notes are practice. Harmony from combo 8! Esc to stop	最初の二音は練習です。コンボ8からハーモニー！Escでやめる	前两个音是练习。连击8开始和鸣！Esc停止
+calm.j.perfect	완벽!	Perfect!	パーフェクト！	完美！
+calm.j.good	좋아요	Good	グッド	不错
+calm.j.early	(빠름)	(early)	（はやい）	（偏早）
+calm.j.late	(느림)	(late)	（おそい）	（偏晚）
+calm.j.wrong	엉뚱한 음	Wrong note	ちがう音	错音
+calm.j.stray	헛누름	Stray	空振り	空按
+calm.j.miss	놓침	Miss	ミス	失误
+result.title_fierce	사나운 괴물을 길들였어요!	You tamed a fierce monster!	荒ぶる怪物を手なずけました！	驯服了凶猛怪物！
+result.title	길들였어요!	Befriended!	なかよくなりました！	成为朋友了！
+result.variant	★ 반짝이	★ Shiny	★ キラキラ	★ 闪光
+result.stats	체력 {0} · 힘 {1} · 빠르기 {2}	HP {0} · STR {1} · SPD {2}	体力 {0} · 力 {1} · 速さ {2}	体力 {0} · 力量 {1} · 速度 {2}
+result.income	목장에 두면 하루 {0}코인 (좋아하는 구역이면 더)	{0} coins a day at the ranch (more in its favorite area)	牧場に置くと一日{0}コイン（好きなエリアならもっと）	放在牧场每天 {0} 金币（在喜欢的区域更多）
+result.rhythm	완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}	Perfect {0} · Good {1} · Miss {2} · Best combo {3}	パーフェクト {0} · グッド {1} · ミス {2} · 最高コンボ {3}	完美 {0} · 不错 {1} · 失误 {2} · 最高连击 {3}
+result.reward	보상 +{0}코인	Reward +{0} coins	ほうび +{0}コイン	奖励 +{0} 金币
+result.fang	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
+result.ranch_full	목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.	The ranch was full, so you let it go back to the forest. It's recorded in your book.	牧場がいっぱいなので森に帰しました。図鑑には記録されました。	牧场满了，只好放回森林。已经记进图鉴。
+calm.note.do	도	Do	ド	Do
+calm.note.re	레	Re	レ	Re
+calm.note.mi	미	Mi	ミ	Mi
+calm.note.sol	솔	Sol	ソ	Sol

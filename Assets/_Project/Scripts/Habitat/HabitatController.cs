@@ -412,6 +412,7 @@ namespace BrambleSong
             if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
             {
                 CalmSound.Current.PlaySfx("habitat.gather");
+                Player.PlayAction("pickup", 0.5f);
                 Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
             }
             if (b.Trace != null && b.Trace.SpeciesId != null)
@@ -452,6 +453,7 @@ namespace BrambleSong
                 return;
             }
             Phase = HabitatPhase.Probe;
+            Player.HoldAction("flute");
             Say(Hud.Text("habitat.probe_start", "어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요."));
         }
 
@@ -467,6 +469,7 @@ namespace BrambleSong
             if (k < 0 || k > 2) return;
             var inst = (Instrument)k;
             var r = Probe.Try(inst, save.OwnedInstruments);
+            if (r != ProbeResult.NotOwned) Player.HoldAction(ActionOf(inst));
             switch (r)
             {
                 case ProbeResult.NotOwned:
@@ -506,8 +509,19 @@ namespace BrambleSong
             return true;
         }
 
+        public static string ActionOf(Instrument i)
+        {
+            switch (i)
+            {
+                case Instrument.Drum: return "drum";
+                case Instrument.Harp: return "harp";
+                default: return "flute";
+            }
+        }
+
         private void EndProbe()
         {
+            if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
             CalmSpec = null;
@@ -529,6 +543,7 @@ namespace BrambleSong
             ScheduleMusic();
             Phase = HabitatPhase.Calm;
             Player.Moving = false;
+            Player.HoldAction(ActionOf(instrument));
             LastJudgeAt = -10;
         }
 
@@ -667,6 +682,7 @@ namespace BrambleSong
                 Fierce.Actor.gameObject.SetActive(false);
             }
             Result = res;
+            Player.StopAction();
             Session = null;
             Probe = null;
             ActiveBush = null;
@@ -831,6 +847,7 @@ namespace BrambleSong
             if (CheerCooldownLeft > 0) return;
             CheerCooldownLeft = CheerCooldown;
             CheerLeft = CheerDuration;
+            Player.PlayAction("cheer", 0.8f);
             CalmSound.Current.PlaySfx("calm.harmony");
             foreach (var c in Companions)
             {
