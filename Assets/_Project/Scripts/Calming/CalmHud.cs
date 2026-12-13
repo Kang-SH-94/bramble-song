@@ -246,10 +246,10 @@ namespace BrambleSong
                 Hud.Format("result.stats", "체력 {0} · 힘 {1} · 빠르기 {2}", m.Hp, m.Attack, m.Speed), Hud.Style(11));
             int income = RanchRules.DailyIncome(m, res.Spec, false);
             GUI.Label(new Rect(r.x + 14 * s, r.y + 124 * s, r.width - 28 * s, 18 * s),
-                Hud.Format("result.income", "목장에 두면 하루 {0}코인 (좋아하는 구역이면 더)", income), Hud.Style(11));
+                Hud.Format("result.income", "목장에 두면 하루 {0}냥 (좋아하는 구역이면 더)", income), Hud.Style(11));
             GUI.Label(new Rect(r.x + 14 * s, r.y + 142 * s, r.width - 28 * s, 18 * s),
                 Hud.Format("result.rhythm", "완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}", res.Perfect, res.Good, res.Miss, res.BestCombo), Hud.Style(11));
-            string reward = Hud.Format("result.reward", "보상 +{0}코인", res.Reward);
+            string reward = Hud.Format("result.reward", "보상 +{0}냥", res.Reward);
             if (res.Fierce) reward += " · " + Hud.Format("result.fang", "{0} +{1}", HintText.MaterialName(CraftMaterial.Fang), BuildingRules.FangsFromFierce);
             GUI.Label(new Rect(r.x + 14 * s, r.y + 160 * s, r.width - 28 * s, 18 * s), reward, Hud.Style(11, TextAnchor.UpperLeft, true));
             if (res.RanchFull)

@@ -1080,7 +1080,7 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 코인 +50·재료 +5,
+        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 냥 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
@@ -1099,7 +1099,7 @@ namespace BrambleSong
             {
                 save.Coins += 50;
                 for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 5);
-                Say("[시험] 코인 +50, 재료 +5");
+                Say("[시험] +50냥, 재료 +5");
             }
             if (k.f3Key.wasPressedThisFrame && Phase == HabitatPhase.Calm && Session != null)
             {

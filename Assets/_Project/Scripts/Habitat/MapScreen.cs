@@ -127,7 +127,7 @@ namespace BrambleSong
 
             var weather = DayRules.WeatherOf(save.Day);
             GUI.Label(new Rect(area.x + 16 * s, area.y + 10 * s, area.width - 32 * s, 24 * s),
-                Hud.Format("map.title", "{0}일째 · {1} · 코인 {2}", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
+                Hud.Format("map.title", "{0}일째 · {1} · {2}냥", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
 
             if (showReport)
             {
@@ -200,7 +200,7 @@ namespace BrambleSong
             GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.report", "하루를 마쳤어요"), Hud.Style(12, TextAnchor.MiddleCenter, true));
             if (lastReport != null)
                 GUI.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
-                    Hud.Format("map.report_income", "목장 수입 +{0}코인", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
+                    Hud.Format("map.report_income", "목장 수입 +{0}냥", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
             Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
         }
     }
