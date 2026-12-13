@@ -1,0 +1,19 @@
+{
+    "name": "BrambleSong.Art.Editor",
+    "rootNamespace": "BrambleSong.Art.EditorTools",
+    "references": [
+        "BrambleSong.Logic",
+        "BrambleSong.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

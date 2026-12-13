@@ -18,6 +18,8 @@ def body(path, is_dir):
         return f"fileFormatVersion: 2\nguid: {g}\nAssemblyDefinitionImporter:\n  externalObjects: {{}}\n" + TAIL
     if path.endswith(".asmref"):
         return f"fileFormatVersion: 2\nguid: {g}\nAssemblyDefinitionReferenceImporter:\n  externalObjects: {{}}\n" + TAIL
+    if path.endswith((".txt", ".md", ".json", ".csv", ".xml", ".yaml", ".bytes")):
+        return f"fileFormatVersion: 2\nguid: {g}\nTextScriptImporter:\n  externalObjects: {{}}\n" + TAIL
     return f"fileFormatVersion: 2\nguid: {g}\nDefaultImporter:\n  externalObjects: {{}}\n" + TAIL
 
 
