@@ -1,4 +1,5 @@
-// 역할: 달래기 미니게임 규칙 테스트.
+// 역할: 달래기(리듬 미니게임) 규칙 테스트.
+using System.Linq;
 using BrambleSong.Logic;
 using NUnit.Framework;
 
@@ -6,128 +7,161 @@ namespace BrambleSong.Tests
 {
     public class CalmSessionTests
     {
-        private static MonsterSpec Mouse { get { return MonsterCatalog.Get("mouse"); } }
-
-        private static CalmSession NewSession(int day = 5, double rand = 0.99)
+        private static CalmSession New(string id = "mouse", int day = 5, double rand = 0.99, double extra = 0)
         {
-            return new CalmSession(Mouse, 0, day, false, new AlertModifiers(), new FixedRandom(rand));
+            return new CalmSession(MonsterCatalog.Get(id), 0, day, extra, new AlertModifiers(), new FixedRandom(rand));
         }
 
-        /// <summary>박자마다 맞는 음을 쳐서 끝까지 간다.</summary>
-        private static PlayResult PlayPerfect(CalmSession s, int maxBeats)
+        /// <summary>다음 음표를 정확히 친다. 친 음표를 돌려준다.</summary>
+        private static PlayOutcome HitNext(CalmSession s, double offset = 0, int wrongBy = 0)
         {
-            PlayResult last = PlayResult.Ignored;
-            for (int i = 0; i < maxBeats && !s.IsCompleted; i++)
+            var n = s.Notes.First(x => !x.Judged);
+            // 판정 시간이 지나 "놓침"이 되기 전 시각까지만 흘려 보낸다.
+            s.Tick(n.Time - 0.2);
+            return s.Play((n.Note + wrongBy) % 4, n.Time + offset);
+        }
+
+        [Test]
+        public void CountInComesFirstAndKeysAreIgnored()
+        {
+            var s = New();
+            Assert.AreEqual(4.0, s.StartTime, 1e-9); // 60 BPM 준비 4박
+            Assert.AreEqual(4, s.CountInLeft(0.01));
+            Assert.AreEqual(Judgement.Ignored, s.Play(0, 1.0).Judgement);
+            Assert.AreEqual(0, s.Alert.Value);
+        }
+
+        [Test]
+        public void FirstNoteIsOnTheBeatAfterCountIn()
+        {
+            var s = New();
+            Assert.AreEqual(s.StartTime, s.Notes.Min(n => n.Time), 1e-9);
+        }
+
+        [Test]
+        public void PerfectHitsCompleteWithNeededNotes()
+        {
+            var s = New(day: 5);
+            int hits = 0;
+            PlayOutcome o = default(PlayOutcome);
+            while (!s.IsCompleted && hits < 40)
             {
-                double t = s.NextBeatTime;
-                last = s.Play(s.ExpectedNote, t);
-                s.Tick(t + 1); // 판정 시간이 지나 다음 박자로
+                o = HitNext(s);
+                Assert.AreEqual(Judgement.Perfect, o.Judgement);
+                hits++;
             }
-            return last;
-        }
-
-        [Test]
-        public void KeysDuringCountdownAreIgnored()
-        {
-            var s = NewSession();
-            Assert.AreEqual(PlayResult.Ignored, s.Play(0, 1.0));
+            Assert.IsTrue(o.Completed);
+            Assert.AreEqual(5, hits); // 솜털쥐는 5개
             Assert.AreEqual(0, s.Alert.Value);
         }
 
         [Test]
-        public void PerfectPlayCompletesWithNeededNotes()
+        public void GoodGivesLessCalmThanPerfect()
         {
-            var s = NewSession(day: 5);
-            Assert.AreEqual(PlayResult.Completed, PlayPerfect(s, 20));
+            var a = New();
+            var b = New();
+            HitNext(a, 0.0);
+            var o = HitNext(b, 0.1);
+            Assert.AreEqual(Judgement.Good, o.Judgement);
+            Assert.Less(b.Calm, a.Calm);
+            Assert.Greater(o.Offset, 0); // 느림
+        }
+
+        [Test]
+        public void ExtraWindowTurnsLateHitIntoGood()
+        {
+            var plain = New();
+            var wide = New(extra: 0.08);
+            Assert.AreEqual(Judgement.Miss, HitNext(plain, 0.18).Judgement);
+            Assert.AreEqual(Judgement.Good, HitNext(wide, 0.18).Judgement);
+        }
+
+        [Test]
+        public void WarmupNotesHaveNoPenalty()
+        {
+            var s = New();
+            HitNext(s, 0, wrongBy: 1);
+            HitNext(s, 0.2);
             Assert.AreEqual(0, s.Alert.Value);
-        }
-
-        [Test]
-        public void FirstTwoDaysNeedTwoFewerNotesButAtLeastFour()
-        {
-            var s = NewSession(day: 1);
-            int beats = 0;
-            while (!s.IsCompleted && beats < 20)
-            {
-                double t = s.NextBeatTime;
-                s.Play(s.ExpectedNote, t);
-                s.Tick(t + 1);
-                beats++;
-            }
-            Assert.AreEqual(4, beats); // 솜털쥐 5개 - 2 = 3 이지만 최소 4
-        }
-
-        [Test]
-        public void WarmupBeatsHaveNoPenalty()
-        {
-            var s = NewSession();
-            double t = s.NextBeatTime;
-            s.Play((s.ExpectedNote + 1) % 4, t);
-            Assert.AreEqual(0, s.Alert.Value);
-            s.Tick(t + 1);
-            s.Tick(s.NextBeatTime + 1); // 연습 둘째 박자를 놓쳐도 벌점 없음
-            Assert.AreEqual(0, s.Alert.Value);
-        }
-
-        [Test]
-        public void MissedBeatAfterWarmupRaisesAlert()
-        {
-            var s = NewSession();
-            s.Tick(s.NextBeatTime + 1);
-            s.Tick(s.NextBeatTime + 1);
-            Assert.AreEqual(TickResult.BeatMissed, s.Tick(s.NextBeatTime + 1));
-            Assert.AreEqual(AlertPenalty.MissedBeat, s.Alert.Value);
-        }
-
-        [Test]
-        public void WrongNoteRaisesAlertAfterWarmup()
-        {
-            var s = NewSession();
-            s.Tick(s.NextBeatTime + 1);
-            s.Tick(s.NextBeatTime + 1);
-            Assert.AreEqual(PlayResult.WrongNote, s.Play((s.ExpectedNote + 1) % 4, s.NextBeatTime));
+            var o = HitNext(s, 0, wrongBy: 1);
+            Assert.AreEqual(Judgement.WrongNote, o.Judgement);
             Assert.AreEqual(AlertPenalty.WrongNote, s.Alert.Value);
+        }
+
+        [Test]
+        public void PassingNotesAreMissedAndRaiseAlertAfterWarmup()
+        {
+            var s = New();
+            var r = s.Tick(s.StartTime + 3.5); // 60 BPM: 0,1,2 박 음표가 지나감(앞의 둘은 연습)
+            Assert.AreEqual(3, r.Misses);
+            Assert.AreEqual(AlertPenalty.MissedBeat, s.Alert.Value);
+            Assert.AreEqual(0, s.Combo);
+        }
+
+        [Test]
+        public void StrayPressIsLight()
+        {
+            var s = New();
+            // 60 BPM 악보: 3박째는 쉼표. 3박 시각에 누르면 근처(±0.25초)에 음표가 없다.
+            var o = s.Play(0, s.StartTime + 3.0);
+            Assert.AreEqual(Judgement.Stray, o.Judgement);
+            Assert.AreEqual(AlertPenalty.Stray, s.Alert.Value);
+        }
+
+        [Test]
+        public void HarmonyAfterEightComboBoostsCalm()
+        {
+            var s = New("deer", rand: 0.99);
+            for (int i = 0; i < CalmSession.HarmonyCombo; i++) HitNext(s);
+            Assert.IsTrue(s.IsHarmony);
+            double before = s.Calm;
+            HitNext(s);
+            Assert.AreEqual(100.0 / 10 * CalmSession.HarmonyBonus, s.Calm - before, 1e-9);
         }
 
         [Test]
         public void FailingStopsTheSessionAndLaterCallsDoNothing()
         {
-            var s = NewSession();
-            s.Tick(s.NextBeatTime + 1);
-            s.Tick(s.NextBeatTime + 1);
-            TickResult r = TickResult.None;
-            for (int i = 0; i < 40 && r != TickResult.Failed; i++) r = s.Tick(s.NextBeatTime + 1);
-            Assert.AreEqual(TickResult.Failed, r);
+            var s = New();
+            TickReport r = default(TickReport);
+            for (double t = 0; t < 200 && !r.Failed; t += 0.5) r = s.Tick(t);
+            Assert.IsTrue(r.Failed);
             Assert.IsTrue(s.IsFailed);
             // 실패 뒤 다시 불러도 오류 없이 아무 일도 없어야 한다 (시험판에서 멈춤 버그가 있었던 경로)
-            Assert.AreEqual(TickResult.None, s.Tick(s.NextBeatTime + 1));
-            Assert.AreEqual(PlayResult.Ignored, s.Play(0, s.NextBeatTime));
+            Assert.AreEqual(0, s.Tick(500).Misses);
+            Assert.AreEqual(Judgement.Ignored, s.Play(0, 500).Judgement);
         }
 
         [Test]
-        public void MoodCanChangeAtEndOfMelodyAndStartsNewMelodyFromTop()
+        public void MoodCanChangeOnLaterLoopsAndTempoFollows()
         {
-            var s = new CalmSession(MonsterCatalog.Get("deer"), 0, 5, false, new AlertModifiers(), new FixedRandom(0.0));
-            Mood start = s.Mood;
-            PlayResult r = PlayResult.Ignored;
-            for (int i = 0; i < 8; i++)
+            var s = New("deer", rand: 0.0); // 늘 바뀜
+            bool changed = false;
+            for (double t = 0; t < 30 && !changed; t += 0.05)
             {
-                double t = s.NextBeatTime;
-                r = s.Play(s.ExpectedNote, t);
-                if (r == PlayResult.MoodChanged) break;
-                s.Tick(t + 1);
+                // 치지 않고 시간만 보낸다. 놓침이 쌓이지만 두 바퀴 안에는 경계가 다 차지 않는다.
+                changed = s.Tick(t).MoodChanged;
+                if (s.IsFailed) break;
             }
-            Assert.AreEqual(PlayResult.MoodChanged, r);
-            Assert.AreNotEqual(start, s.Mood);
-            Assert.DoesNotThrow(() => { int n = s.ExpectedNote; });
-            s.Tick(s.NextBeatTime + 1);
-            Assert.AreEqual(0, s.Position);
+            Assert.IsTrue(changed);
+            Assert.AreNotEqual(MonsterCatalog.Get("deer").StartMood, s.CurrentMood);
+            Assert.AreEqual(60, s.CurrentChart.Bpm); // 궁금(84) → 불안(60)
         }
 
         [Test]
-        public void SameSpeciesAlwaysGetsSameMelody()
+        public void FierceMonsterStaysAngry()
         {
-            CollectionAssert.AreEqual(MoodMelodies.MelodyFor("fox", Mood.Curious), MoodMelodies.MelodyFor("fox", Mood.Curious));
+            var s = New("boar", rand: 0.0);
+            for (double t = 0; t < 20; t += 0.5) s.Tick(t);
+            Assert.IsTrue(s.Loops.All(l => l.Chart.Mood == Mood.Angry));
+        }
+
+        [Test]
+        public void SameSpeciesAlwaysGetsSameChart()
+        {
+            var a = MoodMelodies.ForSpecies("fox", Mood.Curious).Notes.Select(n => n.Note).ToArray();
+            var b = MoodMelodies.ForSpecies("fox", Mood.Curious).Notes.Select(n => n.Note).ToArray();
+            CollectionAssert.AreEqual(a, b);
         }
     }
 }

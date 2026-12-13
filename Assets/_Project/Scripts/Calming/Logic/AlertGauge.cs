@@ -27,6 +27,8 @@ namespace BrambleSong.Logic
     public static class AlertPenalty
     {
         public const double MissedBeat = 4;
+        /// <summary>근처에 음표가 없는데 눌렀을 때. 리듬게임처럼 가볍게 둔다.</summary>
+        public const double Stray = 3;
         public const double WrongTiming = 6;
         public const double WrongNote = 10;
         public const double WrongInstrumentProbe = 8;
