@@ -36,6 +36,8 @@ namespace BrambleSong.Logic.Sound
         public const string UiTab = "ui.tab";
         public const string UiSlider = "ui.slider";
         public const string UiToggle = "ui.toggle";
+        public const string UiArm = "ui.arm";                   // "한 번 더 누르면 확정" 첫 누름
+        public const string UiTutorialStep = "ui.tutorialstep"; // 튜토리얼 단계 넘어감
 
         // 걷기 (살금살금은 같은 소리를 volume 0.35로)
         public const string StepGrass = "step.grass";

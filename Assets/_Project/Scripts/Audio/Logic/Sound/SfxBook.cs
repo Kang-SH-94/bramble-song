@@ -20,6 +20,8 @@ namespace BrambleSong.Logic.Sound
             yield return Tonal(SoundKeys.UiTab, 0.22, 0.1, Voice.Marimba, "C5:.1");
             yield return Tonal(SoundKeys.UiSlider, 0.15, 0, Voice.Tick, "G5:.03");
             yield return Tonal(SoundKeys.UiToggle, 0.25, 0.1, Voice.Kalimba, "E5:.06 A5:.15");
+            yield return Tonal(SoundKeys.UiArm, 0.28, 0.1, Voice.Marimba, "E5:.1 E5:.15");
+            yield return Tonal(SoundKeys.UiTutorialStep, 0.3, 0.3, Voice.Kalimba, "C5:.08 G5:.08 C6:.3");
 
             // ---------- 발소리 (살금살금은 같은 소리를 작게) ----------
             yield return Custom(SoundKeys.StepGrass, b =>

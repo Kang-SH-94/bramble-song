@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using BrambleSong.Logic;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Settings;
+using BrambleSong.UI;
 using UnityEngine;
 
 namespace BrambleSong.Audio
@@ -186,13 +187,64 @@ namespace BrambleSong.Audio
             calmHarmony = MakeSources("CalmHarmony", 2, false, false);
             scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
             ReadGains();
-            // 받는 곳: 이 스크립트(옵션에서 음량을 바꾸면 바로 반영). 보내는 곳: GameSettings.Commit.
+        }
+
+        // 알림 등록은 Start에서 한다(작업 규칙 2번).
+        private void Start()
+        {
+            // 보내는 곳: GameSettings.Commit(옵션 음량), UiAudio(메뉴·튜토리얼 화면의 소리 자리).
             GameSettings.Changed += ReadGains;
+            UiAudio.SfxRequested += OnUiSfx;
+            UiAudio.MusicRequested += OnUiMusic;
+            ReadGains();
+            // 이 재생기보다 메뉴가 먼저 곡을 요청했을 수 있어 지금 곡을 한 번 맞춘다.
+            OnUiMusic(UiAudio.CurrentMusic);
         }
 
         private void OnDestroy()
         {
             GameSettings.Changed -= ReadGains;
+            UiAudio.SfxRequested -= OnUiSfx;
+            UiAudio.MusicRequested -= OnUiMusic;
+        }
+
+        private void OnUiSfx(UiSfx sfx)
+        {
+            PlaySfxInternal(UiSfxKey(sfx), 1f, 0f, true);
+        }
+
+        private void OnUiMusic(MusicCue cue)
+        {
+            // None은 "놀이 화면이 정한다"는 뜻이라 지금 곡을 건드리지 않는다.
+            if (cue == MusicCue.None) return;
+            PlayMusicInternal(UiMusicKey(cue), 1.2f);
+        }
+
+        /// <summary>메뉴 효과음 자리 → 소리 키.</summary>
+        public static string UiSfxKey(UiSfx sfx)
+        {
+            switch (sfx)
+            {
+                case UiSfx.Move: return SoundKeys.UiMove;
+                case UiSfx.Confirm: return SoundKeys.UiConfirm;
+                case UiSfx.Back: return SoundKeys.UiCancel;
+                case UiSfx.Change: return SoundKeys.UiToggle;
+                case UiSfx.Denied: return SoundKeys.UiError;
+                case UiSfx.Open: return SoundKeys.UiOpen;
+                case UiSfx.Arm: return SoundKeys.UiArm;
+                case UiSfx.TutorialStep: return SoundKeys.UiTutorialStep;
+                default: return SoundKeys.UiMove;
+            }
+        }
+
+        public static string UiMusicKey(MusicCue cue)
+        {
+            switch (cue)
+            {
+                case MusicCue.Options: return SoundKeys.MusicOptions;
+                case MusicCue.Tutorial: return SoundKeys.MusicTutorial;
+                default: return SoundKeys.MusicTitle;
+            }
         }
 
         private AudioSource[] MakeSources(string name, int count, bool loop, bool ignorePause)
