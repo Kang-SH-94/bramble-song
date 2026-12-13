@@ -177,12 +177,14 @@ namespace BrambleSong.Audio
         private void Awake()
         {
             instance = this;
-            music = MakeSources("Music", 2, true);
-            ambience = MakeSources("Ambience", 2, true);
-            sfx = MakeSources("Sfx", SfxVoices, false);
-            calmBacking = MakeSources("CalmBacking", 2, false);
-            calmHarmony = MakeSources("CalmHarmony", 2, false);
-            scheduled = MakeSources("Scheduled", ScheduledVoices, false);
+            // 일시정지 때 AudioListener.pause가 켜진다(UI 쪽). 배경음과 메뉴 효과음은 일시정지 화면에서도 나야 해서
+            // ignoreListenerPause를 켜고, 환경음·달래기 반주·예약 소리는 같이 멈추게 둔다.
+            music = MakeSources("Music", 2, true, true);
+            ambience = MakeSources("Ambience", 2, true, false);
+            sfx = MakeSources("Sfx", SfxVoices, false, true);
+            calmBacking = MakeSources("CalmBacking", 2, false, false);
+            calmHarmony = MakeSources("CalmHarmony", 2, false, false);
+            scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
             ReadGains();
             // 받는 곳: 이 스크립트(옵션에서 음량을 바꾸면 바로 반영). 보내는 곳: GameSettings.Commit.
             GameSettings.Changed += ReadGains;
@@ -193,7 +195,7 @@ namespace BrambleSong.Audio
             GameSettings.Changed -= ReadGains;
         }
 
-        private AudioSource[] MakeSources(string name, int count, bool loop)
+        private AudioSource[] MakeSources(string name, int count, bool loop, bool ignorePause)
         {
             var holder = new GameObject(name);
             holder.transform.SetParent(transform, false);
@@ -204,6 +206,7 @@ namespace BrambleSong.Audio
                 src.playOnAwake = false;
                 src.loop = loop;
                 src.spatialBlend = 0f;
+                src.ignoreListenerPause = ignorePause;
                 list[i] = src;
             }
             return list;
