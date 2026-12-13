@@ -98,7 +98,7 @@ namespace BrambleSong.Tests
             Assert.AreEqual(15, RanchRules.SellPrice(Mon(), fox));
             Assert.AreEqual(15 + 6 + 15, RanchRules.SellPrice(Mon(3, true), fox));
             Assert.AreEqual(5, RanchRules.DailyIncome(Mon(), fox, false));
-            Assert.AreEqual(6, RanchRules.DailyIncome(Mon(), fox, true));
+            Assert.AreEqual(6, RanchRules.DailyIncome(Mon(), fox, true)); // 5 × 1.25 = 6.25 → 6
         }
 
         [Test]
@@ -110,6 +110,22 @@ namespace BrambleSong.Tests
             Assert.AreEqual(2, m.Level);
             Assert.AreEqual(12, m.Hp);
             Assert.AreEqual(4, m.Attack);
+        }
+
+        [Test]
+        public void EggKeepsParentStatsEvenIfParentsAreSold()
+        {
+            var a = Mon();
+            var b = new MonsterInstance { Id = 2, SpeciesId = "fox", Hp = 14, Attack = 5, Speed = 5, IsVariant = true };
+            int coins = 10;
+            var egg = RanchRules.Breed(a, b, ref coins);
+            Assert.AreEqual(5, coins);
+            Assert.AreEqual(12, egg.Hp, 1e-9);
+            Assert.IsTrue(egg.ParentVariant);
+            var baby = RanchRules.Hatch(9, egg, new FixedRandom(0.9, 0.5, 0.5, 0.5));
+            Assert.IsFalse(baby.IsVariant); // 0.9 ≥ 0.3
+            Assert.AreEqual(12, baby.Hp);
+            Assert.AreEqual("fox", baby.SpeciesId);
         }
 
         [Test]

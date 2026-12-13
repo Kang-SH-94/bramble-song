@@ -1,0 +1,210 @@
+// 역할: 마을 건물 규칙(짓기·레벨 올리기 비용, 레벨별 효과, 악기 만들기, 재료 모으기).
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 마을 화면은 이 함수만 부르고 효과 숫자를 직접 쓰지 않는다.
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    public struct MaterialCost
+    {
+        public CraftMaterial Kind;
+        public int Amount;
+
+        public MaterialCost(CraftMaterial material, int amount)
+        {
+            Kind = material;
+            Amount = amount;
+        }
+    }
+
+    public sealed class BuildCost
+    {
+        public int Coins;
+        public MaterialCost[] Materials = new MaterialCost[0];
+    }
+
+    public enum UpgradeResult { Done = 0, MaxLevel = 1, NotEnoughCoins = 2, NotEnoughMaterials = 3, NeedsWorkshop = 4, AlreadyOwned = 5 }
+
+    public static class BuildingRules
+    {
+        public const int MaxLevel = 3;
+
+        public static string NameKey(BuildingId b)
+        {
+            return "building." + b.ToString().ToLowerInvariant() + ".name";
+        }
+
+        /// <summary>다음 레벨로 올리는 비용. 최고 레벨이면 null.</summary>
+        public static BuildCost CostToReach(BuildingId b, int nextLevel)
+        {
+            if (nextLevel < 1 || nextLevel > MaxLevel) return null;
+            int n = nextLevel; // 1, 2, 3
+            switch (b)
+            {
+                case BuildingId.Ranch:
+                    return Cost(20 * n, M(CraftMaterial.Wood, 4 * n), M(CraftMaterial.Stone, 2 * n));
+                case BuildingId.Workshop:
+                    return Cost(15 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Reed, 2 * n));
+                case BuildingId.Nursery:
+                    return Cost(20 * n, M(CraftMaterial.Moss, 3 * n), M(CraftMaterial.Reed, 2 * n));
+                case BuildingId.Pantry:
+                    return Cost(12 * n, M(CraftMaterial.Wood, 2 * n), M(CraftMaterial.Reed, 2 * n));
+                case BuildingId.TrainingYard:
+                    return Cost(18 * n, M(CraftMaterial.Stone, 3 * n), M(CraftMaterial.Fang, n));
+                case BuildingId.Lookout:
+                    return Cost(15 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Stone, 2 * n));
+            }
+            return null;
+        }
+
+        public static bool CanAfford(SaveData save, BuildCost cost)
+        {
+            if (save.Coins < cost.Coins) return false;
+            foreach (var m in cost.Materials) if (save.MaterialCount(m.Kind) < m.Amount) return false;
+            return true;
+        }
+
+        public static UpgradeResult Upgrade(SaveData save, BuildingId b)
+        {
+            int next = save.LevelOf(b) + 1;
+            var cost = CostToReach(b, next);
+            if (cost == null) return UpgradeResult.MaxLevel;
+            var r = Pay(save, cost);
+            if (r != UpgradeResult.Done) return r;
+            save.SetLevel(b, next);
+            return UpgradeResult.Done;
+        }
+
+        // ---------- 목장 ----------
+
+        /// <summary>목장에 둘 수 있는 괴물 수.</summary>
+        public static int RanchCapacity(int ranchLevel)
+        {
+            return ranchLevel <= 1 ? 6 : ranchLevel == 2 ? 10 : 16;
+        }
+
+        /// <summary>목장 레벨마다 열리는 구역. 괴물마다 좋아하는 구역이 열려 있으면 기분이 좋아 수입이 는다.</summary>
+        public static HashSet<RanchArea> OpenAreas(int ranchLevel)
+        {
+            var s = new HashSet<RanchArea>();
+            if (ranchLevel >= 1) { s.Add(RanchArea.Hay); s.Add(RanchArea.Flowers); }
+            if (ranchLevel >= 2) { s.Add(RanchArea.Water); s.Add(RanchArea.Shade); }
+            if (ranchLevel >= 3) { s.Add(RanchArea.Rocks); s.Add(RanchArea.Light); }
+            return s;
+        }
+
+        // ---------- 악기 공방 ----------
+
+        /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다.</summary>
+        public static int WorkshopLevelFor(Instrument i)
+        {
+            return i == Instrument.Drum ? 1 : i == Instrument.Harp ? 2 : 0;
+        }
+
+        public static BuildCost InstrumentCost(Instrument i)
+        {
+            if (i == Instrument.Drum) return Cost(10, M(CraftMaterial.Wood, 3), M(CraftMaterial.Stone, 2));
+            if (i == Instrument.Harp) return Cost(25, M(CraftMaterial.Wood, 4), M(CraftMaterial.Reed, 4));
+            return Cost(0);
+        }
+
+        public static UpgradeResult CraftInstrument(SaveData save, Instrument i)
+        {
+            if (save.OwnedInstruments.Contains(i)) return UpgradeResult.AlreadyOwned;
+            if (save.LevelOf(BuildingId.Workshop) < WorkshopLevelFor(i)) return UpgradeResult.NeedsWorkshop;
+            var r = Pay(save, InstrumentCost(i));
+            if (r != UpgradeResult.Done) return r;
+            save.OwnedInstruments.Add(i);
+            return UpgradeResult.Done;
+        }
+
+        /// <summary>공방 3레벨: 악기를 손봐서 박자 판정이 넉넉해진다(초).</summary>
+        public static double TuningWindowBonus(int workshopLevel)
+        {
+            return workshopLevel >= 3 ? 0.04 : 0;
+        }
+
+        // ---------- 부화장, 먹이 창고, 훈련장, 망루 ----------
+
+        public static bool CanBreed(int nurseryLevel)
+        {
+            return nurseryLevel >= 1;
+        }
+
+        /// <summary>부화장 2레벨부터 변종이 더 잘 나온다.</summary>
+        public static double VariantBonus(int nurseryLevel)
+        {
+            return nurseryLevel >= 3 ? 0.15 : nurseryLevel >= 2 ? 0.08 : 0;
+        }
+
+        /// <summary>훈련장: 서식지에 안 데려간 괴물이 하루에 받는 경험치.</summary>
+        public static int TrainingExp(int trainingLevel)
+        {
+            return trainingLevel <= 0 ? 0 : trainingLevel == 1 ? 3 : trainingLevel == 2 ? 6 : 10;
+        }
+
+        /// <summary>망루 1레벨: 지도에서 지금 숨은 괴물이 있는 서식지를 표시.</summary>
+        public static bool ShowsHiddenMonsters(int lookoutLevel)
+        {
+            return lookoutLevel >= 1;
+        }
+
+        /// <summary>망루 2레벨: 드문 괴물이 숨어 있으면 따로 표시.</summary>
+        public static bool ShowsRareMonsters(int lookoutLevel)
+        {
+            return lookoutLevel >= 2;
+        }
+
+        /// <summary>망루 3레벨: 내일 날씨를 미리 본다.</summary>
+        public static bool ShowsTomorrowWeather(int lookoutLevel)
+        {
+            return lookoutLevel >= 3;
+        }
+
+        // ---------- 재료 ----------
+
+        /// <summary>서식지마다 나오는 재료.</summary>
+        public static CraftMaterial[] MaterialsOf(HabitatId h)
+        {
+            switch (h)
+            {
+                case HabitatId.Glade: return new[] { CraftMaterial.Wood, CraftMaterial.Reed };
+                case HabitatId.Spring: return new[] { CraftMaterial.Stone, CraftMaterial.Reed };
+                case HabitatId.Swamp: return new[] { CraftMaterial.Reed, CraftMaterial.Moss };
+                default: return new[] { CraftMaterial.Stone, CraftMaterial.Moss };
+            }
+        }
+
+        /// <summary>덤불·흔적을 살피면 재료 1~2개. 같은 자리는 한 번만.</summary>
+        public static MaterialCost Gather(HabitatId h, IRandom random)
+        {
+            var list = MaterialsOf(h);
+            var m = list[(int)(random.NextDouble() * list.Length)];
+            return new MaterialCost(m, random.NextDouble() < 0.35 ? 2 : 1);
+        }
+
+        /// <summary>사나운 괴물을 지치게 하면 송곳니를 얻는다.</summary>
+        public const int FangsFromFierce = 1;
+
+        // ---------- 내부 ----------
+
+        private static UpgradeResult Pay(SaveData save, BuildCost cost)
+        {
+            if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
+            foreach (var m in cost.Materials)
+                if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            save.Coins -= cost.Coins;
+            foreach (var m in cost.Materials) save.AddMaterial(m.Kind, -m.Amount);
+            return UpgradeResult.Done;
+        }
+
+        private static BuildCost Cost(int coins, params MaterialCost[] materials)
+        {
+            return new BuildCost { Coins = coins, Materials = materials };
+        }
+
+        private static MaterialCost M(CraftMaterial m, int amount)
+        {
+            return new MaterialCost(m, amount);
+        }
+    }
+}

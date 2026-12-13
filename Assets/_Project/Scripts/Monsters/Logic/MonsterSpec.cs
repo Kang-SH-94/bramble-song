@@ -25,7 +25,10 @@ namespace BrambleSong.Logic
         public bool IsRare;
         /// <summary>사나운 괴물: 서식지에 끼어들어 싸우고, 지치게 한 뒤에만 달랠 수 있다.</summary>
         public bool IsFierce;
-        public Facility RequiredFacility;
+        /// <summary>목장에 이 구역이 있어야 따라온다(예: 이끼거북은 물). None이면 조건 없음.</summary>
+        public RanchArea RequiredArea;
+        /// <summary>목장에서 좋아하는 구역. 열려 있으면 기분이 좋아져 수입이 는다.</summary>
+        public RanchArea FavoriteArea;
         /// <summary>함께 있어야 따라오는 동료 종 Id. 없으면 null.</summary>
         public string RequiredCompanionId;
         public CompanionAbility Ability;
@@ -82,7 +85,18 @@ namespace BrambleSong.Logic
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;
-            map["turtle"].RequiredFacility = Facility.Pond;
+            map["turtle"].RequiredArea = RanchArea.Water;
+            map["mouse"].FavoriteArea = RanchArea.Hay;
+            map["fox"].FavoriteArea = RanchArea.Shade;
+            map["bird"].FavoriteArea = RanchArea.Flowers;
+            map["bear"].FavoriteArea = RanchArea.Flowers;
+            map["toad"].FavoriteArea = RanchArea.Water;
+            map["bat"].FavoriteArea = RanchArea.Rocks;
+            map["turtle"].FavoriteArea = RanchArea.Water;
+            map["deer"].FavoriteArea = RanchArea.Light;
+            map["wolf"].FavoriteArea = RanchArea.Rocks;
+            map["boar"].FavoriteArea = RanchArea.Hay;
+            map["snake"].FavoriteArea = RanchArea.Shade;
             map["deer"].IsRare = true;
             map["wolf"].IsRare = true;
             map["wolf"].RequiredCompanionId = "bear";

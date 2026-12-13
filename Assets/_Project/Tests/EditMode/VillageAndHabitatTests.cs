@@ -1,0 +1,175 @@
+// 역할: 서식지 만남, 마을 건물, 하루 끝 규칙 테스트.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class EncounterTests
+    {
+        private static VisitContext Ctx(TimeSlot t, Weather w)
+        {
+            return new VisitContext { Day = 1, Time = t, Weather = w };
+        }
+
+        [Test]
+        public void MouseHidesInGladeOnFirstMorning()
+        {
+            var plan = EncounterRules.Plan(HabitatCatalog.Get(HabitatId.Glade), Ctx(TimeSlot.Morning, Weather.Sun));
+            // 아침 맑은 빈터에는 솜털쥐와 바람참새가 나올 수 있다
+            Assert.That(plan.TargetId, Is.EqualTo("mouse").Or.EqualTo("bird"));
+        }
+
+        [Test]
+        public void SamePlanForSameSeed()
+        {
+            var h = HabitatCatalog.Get(HabitatId.Cave);
+            var a = EncounterRules.Plan(h, Ctx(TimeSlot.Night, Weather.Fog));
+            var b = EncounterRules.Plan(h, Ctx(TimeSlot.Night, Weather.Fog));
+            Assert.AreEqual(a.TargetId, b.TargetId);
+            Assert.AreEqual(a.TargetSpot.X, b.TargetSpot.X);
+            Assert.AreEqual(a.FierceAt, b.FierceAt);
+            Assert.AreEqual(h.Spots.Length, a.Traces.Count + (a.TargetId != null ? 1 : 0));
+        }
+
+        [Test]
+        public void TurtleNeedsWaterAreaAndWolfNeedsBear()
+        {
+            var ctx = Ctx(TimeSlot.Morning, Weather.Fog);
+            CollectionAssert.Contains(EncounterRules.Eligibility(MonsterCatalog.Get("turtle"), HabitatId.Swamp, ctx), AbsenceReason.NeedsRanchArea);
+            ctx.RanchAreas = new List<RanchArea> { RanchArea.Water };
+            Assert.AreEqual(0, EncounterRules.Eligibility(MonsterCatalog.Get("turtle"), HabitatId.Swamp, ctx).Count);
+
+            var night = Ctx(TimeSlot.Night, Weather.Fog);
+            CollectionAssert.Contains(EncounterRules.Eligibility(MonsterCatalog.Get("wolf"), HabitatId.Cave, night), AbsenceReason.NeedsCompanion);
+            Assert.IsNull(EncounterRules.Eligibility(MonsterCatalog.Get("wolf"), HabitatId.Glade, night));
+        }
+
+        [Test]
+        public void FledMonsterDoesNotReturnToday()
+        {
+            var ctx = Ctx(TimeSlot.Morning, Weather.Sun);
+            ctx.FledToday = new List<string> { EncounterRules.FledKey(HabitatId.Glade, "mouse") };
+            CollectionAssert.Contains(EncounterRules.Eligibility(MonsterCatalog.Get("mouse"), HabitatId.Glade, ctx), AbsenceReason.FledToday);
+        }
+
+        [Test]
+        public void SafeHabitatHasNoFierce()
+        {
+            var plan = EncounterRules.Plan(HabitatCatalog.Get(HabitatId.Glade), Ctx(TimeSlot.Day, Weather.Sun));
+            Assert.AreEqual(-1, plan.FierceAt);
+            Assert.AreEqual(DangerLevel.Safe, HabitatCatalog.LevelOf(HabitatCatalog.Get(HabitatId.Glade).Danger(TimeSlot.Day)));
+            Assert.AreEqual(DangerLevel.Dangerous, HabitatCatalog.LevelOf(HabitatCatalog.Get(HabitatId.Cave).Danger(TimeSlot.Night)));
+        }
+    }
+
+    public class BuildingTests
+    {
+        [Test]
+        public void NewSaveHasRanchAndPantry()
+        {
+            var s = new SaveData();
+            Assert.AreEqual(1, s.LevelOf(BuildingId.Ranch));
+            Assert.AreEqual(1, s.LevelOf(BuildingId.Pantry));
+            Assert.AreEqual(0, s.LevelOf(BuildingId.Workshop));
+        }
+
+        [Test]
+        public void UpgradeNeedsCoinsAndMaterials()
+        {
+            var s = new SaveData { Coins = 100 };
+            Assert.AreEqual(UpgradeResult.NotEnoughMaterials, BuildingRules.Upgrade(s, BuildingId.Workshop));
+            s.AddMaterial(CraftMaterial.Wood, 3);
+            s.AddMaterial(CraftMaterial.Reed, 2);
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.Upgrade(s, BuildingId.Workshop));
+            Assert.AreEqual(1, s.LevelOf(BuildingId.Workshop));
+            Assert.AreEqual(85, s.Coins);
+            Assert.AreEqual(0, s.MaterialCount(CraftMaterial.Wood));
+        }
+
+        [Test]
+        public void CannotGoPastMaxLevel()
+        {
+            var s = new SaveData();
+            s.SetLevel(BuildingId.Lookout, BuildingRules.MaxLevel);
+            Assert.AreEqual(UpgradeResult.MaxLevel, BuildingRules.Upgrade(s, BuildingId.Lookout));
+        }
+
+        [Test]
+        public void DrumNeedsWorkshopThenMaterials()
+        {
+            var s = new SaveData { Coins = 100 };
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Drum));
+            s.SetLevel(BuildingId.Workshop, 1);
+            Assert.AreEqual(UpgradeResult.NotEnoughMaterials, BuildingRules.CraftInstrument(s, Instrument.Drum));
+            s.AddMaterial(CraftMaterial.Wood, 3);
+            s.AddMaterial(CraftMaterial.Stone, 2);
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Drum));
+            CollectionAssert.Contains(s.OwnedInstruments, Instrument.Drum);
+            Assert.AreEqual(UpgradeResult.AlreadyOwned, BuildingRules.CraftInstrument(s, Instrument.Drum));
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Harp));
+        }
+
+        [Test]
+        public void RanchLevelOpensAreas()
+        {
+            CollectionAssert.DoesNotContain(BuildingRules.OpenAreas(1), RanchArea.Water);
+            CollectionAssert.Contains(BuildingRules.OpenAreas(2), RanchArea.Water);
+            Assert.AreEqual(6, BuildingRules.RanchCapacity(1));
+            Assert.AreEqual(16, BuildingRules.RanchCapacity(3));
+        }
+
+        [Test]
+        public void GatherGivesHabitatMaterial()
+        {
+            var g = BuildingRules.Gather(HabitatId.Swamp, new FixedRandom(0.0, 0.9));
+            Assert.AreEqual(CraftMaterial.Reed, g.Kind);
+            Assert.AreEqual(1, g.Amount);
+        }
+    }
+
+    public class DayFlowTests
+    {
+        [Test]
+        public void EndDayPaysIncomeHatchesEggsAndAdvances()
+        {
+            var s = new SaveData { Coins = 0 };
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 }); // 건초 좋아함, 목장 1레벨에 열림
+            s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "fox", Hp = 10, Attack = 3, Speed = 5 });  // 그늘 좋아함, 아직 닫힘
+            s.Eggs.Add(new EggData { SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 });
+            s.NextMonsterId = 3;
+            var r = DayFlow.EndDay(s, new FixedRandom(0.99, 0.5));
+            // 솜털쥐: 2 × 1.25 = 2.5 → 2 (Math.Round는 짝수 쪽으로 반올림), 가시여우: 5 (그늘 구역이 아직 닫힘)
+            Assert.AreEqual(2 + 5, r.Income);
+            Assert.AreEqual(2, s.Day);
+            Assert.AreEqual(3, s.Ranch.Count);
+            Assert.AreEqual(0, s.Eggs.Count);
+        }
+
+        [Test]
+        public void TrainingYardGivesExpToMonstersLeftHome()
+        {
+            var s = new SaveData();
+            s.SetLevel(BuildingId.TrainingYard, 3);
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 });
+            s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 });
+            s.CompanionIds.Add(2);
+            DayFlow.EndDay(s, new FixedRandom(0.5));
+            Assert.AreEqual(10, s.Ranch[0].Exp);
+            Assert.AreEqual(0, s.Ranch[1].Exp);
+        }
+    }
+
+    public class ShopTests
+    {
+        [Test]
+        public void CompanionSlotsCapAtThree()
+        {
+            var s = new SaveData { Coins = 1000 };
+            Assert.AreEqual(BuyResult.Bought, ShopRules.BuyCompanionSlot(s));
+            Assert.AreEqual(BuyResult.Bought, ShopRules.BuyCompanionSlot(s));
+            Assert.AreEqual(BuyResult.AlreadyOwned, ShopRules.BuyCompanionSlot(s));
+            Assert.AreEqual(3, s.CompanionSlots);
+        }
+    }
+}
