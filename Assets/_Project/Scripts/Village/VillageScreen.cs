@@ -1,0 +1,325 @@
+// 역할: 마을 화면. 마을을 그리고(땅, 길, 건물, 장식, 목장 괴물), 플레이어가 걸어 다니다 건물 앞에서 E로 창을 열고,
+//       아래쪽 길 끝으로 나가면 서식지 지도로 간다. 위쪽에 날짜·냥·재료를 보여 주고, 얻은 것은 알림으로 띄운다.
+// 붙이는 곳: 직접 붙이지 않는다. 게임이 켜질 때 GameRoot.ScreenFactories[Village]에 스스로 등록되고, GoTo(Village)가 만든다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class VillageScreen : MonoBehaviour
+    {
+        /// <summary>마을 장식 씨앗. 마을 모양은 날마다 바뀌지 않는다.</summary>
+        private const int DecorSeed = 1;
+
+        [SerializeField, Tooltip("알림 한 줄이 떠 있는 시간(초)")] private float toastSeconds = 3.5f;
+
+        // 그림 정렬 순서 표 (작업 규칙 10번: 순서가 섞이면 안 되는 것은 한 곳에 적는다).
+        // 같은 순서 안에서는 카메라의 Transparency Sort Axis(0,1,0)가 아래쪽(y 낮은) 물체를 앞에 그린다.
+        private const int OrderGround = -300;
+        private const int OrderPath = -290;
+        private const int OrderFlat = -100;   // 꽃·풀: 늘 발밑
+        private const int OrderStanding = 0;  // 건물, 나무, 울타리, 괴물, 플레이어
+
+        private VillageContext ctx;
+        private VillageWalker walker;
+        private List<DecorItem> decor;
+        private readonly Dictionary<BuildingId, SpriteRenderer> buildingRenderers = new Dictionary<BuildingId, SpriteRenderer>();
+        private Transform monsterRoot;
+
+        private VillagePanel[] panels;
+        private VillagePanel openPanel;
+        private int nearSpot = -1;
+        private string[] promptTexts;
+
+        private readonly Queue<string> toasts = new Queue<string>();
+        private string currentToast;
+        private float toastLeft;
+        private string hudLine;
+        private int hudCoins = int.MinValue, hudDay = -1, hudMaterialsHash = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            GameRoot.ScreenFactories[GameScreen.Village] = Create;
+        }
+
+        private static GameObject Create(Transform parent)
+        {
+            var go = new GameObject("VillageScreen");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<VillageScreen>();
+            return go;
+        }
+
+        private void Start()
+        {
+            var root = GameRoot.Instance;
+            ctx = new VillageContext { Root = root, Toast = Toast, WorldChanged = RebuildDynamic };
+            panels = new VillagePanel[]
+            {
+                new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), new CabinPanel(ctx),
+            };
+            root.WorldCamera.transform.position = new Vector3(0, 0, -10);
+            decor = VillageDecor.Generate(DecorSeed);
+            BuildStatic();
+            RebuildDynamic();
+            SpawnPlayer();
+            RefreshPrompts();
+            if (root.Day.IsOver)
+                Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+        }
+
+        // ---------- 그림 놓기 ----------
+
+        private SpriteRenderer Place(string key, float x, float y, int order, Transform parent = null)
+        {
+            var go = new GameObject(key);
+            go.transform.SetParent(parent != null ? parent : transform, false);
+            go.transform.localPosition = new Vector3(x, y, 0);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = VillageArt.Get(key);
+            sr.sortingOrder = order;
+            return sr;
+        }
+
+        /// <summary>바뀌지 않는 것: 땅, 길, 장식, 울타리, 오두막, 출구 팻말.</summary>
+        private void BuildStatic()
+        {
+            var ground = Place("village.ground", 0, 0, OrderGround);
+            ground.drawMode = SpriteDrawMode.Tiled;
+            ground.size = new Vector2(VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2 + 1);
+            foreach (var p in VillageLayout.Paths)
+            {
+                var path = Place("village.path", p.CenterX, p.Y + p.H / 2, OrderPath);
+                path.drawMode = SpriteDrawMode.Tiled;
+                path.size = new Vector2(p.W, p.H);
+            }
+            foreach (var d in decor)
+                Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
+
+            // 울타리: 말뚝 그림을 1타일마다 땅에 박는다. 위·아래·양옆을 두르고, 비는 칸 없이 막는다.
+            var pen = VillageLayout.Pen;
+            for (float x = pen.X + 0.5f; x < pen.XMax; x += 1f)
+            {
+                Place("village.fence", x, pen.YMax, OrderStanding);
+                Place("village.fence", x, pen.Y, OrderStanding);
+            }
+            for (float y = pen.Y + 1f; y < pen.YMax; y += 1f)
+            {
+                Place("village.fence", pen.X, y, OrderStanding);
+                Place("village.fence", pen.XMax, y, OrderStanding);
+            }
+
+            var cabin = VillageLayout.Footprint(VillageSpot.Cabin);
+            Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding);
+            var exit = VillageLayout.Exit;
+            Place("village.sign", exit.XMax + 0.8f, exit.YMax + 0.2f, OrderStanding);
+        }
+
+        /// <summary>바뀌는 것: 건물(레벨마다 그림), 목장 괴물. 짓기·팔기·알 깨기 뒤에 다시 부른다.</summary>
+        private void RebuildDynamic()
+        {
+            var save = ctx.Save;
+            foreach (var b in VillageRules.FirstVersionBuildings)
+            {
+                var foot = VillageLayout.Footprint(VillageLayout.SpotOf(b));
+                SpriteRenderer sr;
+                if (!buildingRenderers.TryGetValue(b, out sr))
+                {
+                    sr = Place(VillageArt.BuildingKey(b, 0), foot.CenterX, foot.Y, OrderStanding);
+                    buildingRenderers[b] = sr;
+                }
+                sr.sprite = VillageArt.Get(VillageArt.BuildingKey(b, save.LevelOf(b)));
+            }
+
+            if (monsterRoot != null) Destroy(monsterRoot.gameObject);
+            monsterRoot = new GameObject("PenMonsters").transform;
+            monsterRoot.SetParent(transform, false);
+            var pen = VillageLayout.Pen;
+            var spread = new SeededRandom(save.Ranch.Count * 31 + save.Day);
+            foreach (var m in save.Ranch)
+            {
+                float x = pen.X + 1f + (float)spread.NextDouble() * (pen.W - 2f);
+                float y = pen.Y + 1f + (float)spread.NextDouble() * (pen.H - 2f);
+                var sr = Place("monster", x, y, OrderStanding, monsterRoot);
+                sr.gameObject.name = "Monster_" + m.Id;
+                sr.gameObject.AddComponent<PenMonster>().Setup(m);
+            }
+            RefreshPrompts();
+        }
+
+        private void SpawnPlayer()
+        {
+            var sr = Place("player", VillageLayout.SpawnX, VillageLayout.SpawnY, OrderStanding);
+            sr.gameObject.name = "Player";
+            walker = sr.gameObject.AddComponent<VillageWalker>();
+            walker.Setup(decor);
+        }
+
+        // ---------- 매 프레임 ----------
+
+        private void Update()
+        {
+            var root = GameRoot.Instance;
+            if (root == null || walker == null) return;
+            walker.InputLocked = openPanel != null;
+            if (root.FocusPaused) return;
+            UpdateToast();
+
+            if (openPanel != null)
+            {
+                if (PlayInput.Back || PlayInput.Interact) ClosePanel();
+                return;
+            }
+
+            var p = walker.transform.position;
+            nearSpot = NearestSpot(p.x, p.y);
+            if (nearSpot >= 0 && PlayInput.Interact)
+            {
+                openPanel = panels[nearSpot];
+                openPanel.Open();
+                return;
+            }
+
+            if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
+        }
+
+        private void ClosePanel()
+        {
+            openPanel = null;
+            // 창 안에서 건물을 지었을 수 있으니 [E] 안내 글을 맞춘다.
+            RefreshPrompts();
+        }
+
+        private int NearestSpot(float x, float y)
+        {
+            int best = -1;
+            float bestD = VillageLayout.InteractRadius * VillageLayout.InteractRadius;
+            for (int i = 0; i <= (int)VillageSpot.Cabin; i++)
+            {
+                float dx, dy;
+                VillageLayout.DoorOf((VillageSpot)i, out dx, out dy);
+                float d = (x - dx) * (x - dx) + (y - dy) * (y - dy);
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        private void LeaveForMap()
+        {
+            var root = GameRoot.Instance;
+            if (root.Day.IsOver)
+            {
+                // 오늘은 더 나갈 수 없다: 길 위로 되돌려 보내고 이유를 알린다.
+                var e = VillageLayout.Exit;
+                walker.PlaceAt(e.CenterX, e.YMax + 1f);
+                Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+                return;
+            }
+            root.StoreSave();
+            root.GoTo(GameScreen.Map);
+        }
+
+        // ---------- 알림 ----------
+
+        private void Toast(string text)
+        {
+            toasts.Enqueue(text);
+            if (currentToast == null) NextToast();
+        }
+
+        private void NextToast()
+        {
+            currentToast = toasts.Count > 0 ? toasts.Dequeue() : null;
+            toastLeft = toastSeconds;
+        }
+
+        private void UpdateToast()
+        {
+            if (currentToast == null) return;
+            toastLeft -= Time.deltaTime;
+            if (toastLeft <= 0) NextToast();
+        }
+
+        /// <summary>[E] 안내 글은 건물 레벨이 바뀔 때만 다시 만든다.</summary>
+        private void RefreshPrompts()
+        {
+            if (promptTexts == null) promptTexts = new string[(int)VillageSpot.Cabin + 1];
+            var save = ctx.Save;
+            foreach (var b in VillageRules.FirstVersionBuildings)
+            {
+                int i = (int)VillageLayout.SpotOf(b);
+                promptTexts[i] = save.LevelOf(b) <= 0
+                    ? VillageText.Format("village.prompt.build", "{0} 짓기", VillageText.BuildingName(b))
+                    : VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.BuildingName(b));
+            }
+            promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
+        }
+
+        // ---------- 화면 글자 ----------
+
+        private void OnGUI()
+        {
+            var root = GameRoot.Instance;
+            if (root == null || ctx == null) return;
+            var view = root.View.ScreenRect;
+            float s = Hud.UiScale;
+            DrawHud(view, s);
+
+            if (openPanel != null)
+            {
+                float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 60 * s, 300 * s);
+                var area = new Rect(view.x + (view.width - w) / 2, view.y + 34 * s, w, h);
+                bool close;
+                openPanel.Draw(area, out close);
+                if (close) ClosePanel();
+            }
+            else if (nearSpot >= 0)
+            {
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), promptTexts[nearSpot]);
+            }
+            else
+            {
+                // 조작 안내 (작업 규칙 10번: 키 그림 칸)
+                float x = view.x + 10 * s, y = view.yMax - 28 * s;
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), VillageText.Get("village.help.move", "걷기"));
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
+                Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"));
+                VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
+                    VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
+            }
+
+            if (currentToast != null)
+            {
+                var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
+                float tw = Mathf.Min(view.width - 20 * s, st.CalcSize(new GUIContent(currentToast)).x + 24 * s);
+                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null ? view.height - 30 * s : 36 * s), tw, 22 * s);
+                Hud.Box(tr, 0.9f);
+                GUI.Label(tr, currentToast, st);
+            }
+        }
+
+        private void DrawHud(Rect view, float s)
+        {
+            var save = ctx.Save;
+            int matHash = 17;
+            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) matHash = matHash * 31 + save.MaterialCount((CraftMaterial)i);
+            if (hudLine == null || hudCoins != save.Coins || hudDay != save.Day || hudMaterialsHash != matHash)
+            {
+                hudCoins = save.Coins;
+                hudDay = save.Day;
+                hudMaterialsHash = matHash;
+                var sb = new System.Text.StringBuilder();
+                sb.Append(VillageText.Format("village.hud.day", "{0}일째", save.Day)).Append("   ");
+                sb.Append(VillageText.Format("village.hud.coins", "{0}냥", save.Coins));
+                for (int i = 0; i <= (int)CraftMaterial.Fang; i++)
+                    sb.Append("   ").Append(VillageText.MaterialName((CraftMaterial)i)).Append(' ').Append(save.MaterialCount((CraftMaterial)i));
+                hudLine = sb.ToString();
+            }
+            var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, 22 * s);
+            Hud.Box(bar, 0.7f);
+            VillageGui.Label(new Rect(bar.x + 8 * s, bar.y, bar.width - 16 * s, bar.height), hudLine, 11);
+        }
+    }
+}

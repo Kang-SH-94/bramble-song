@@ -1,0 +1,119 @@
+// 역할: 마을 화면에 쓰는 글자를 번역표 키로 꺼낸다. 표에 아직 없으면 한국어 기본 글자를 쓴다.
+// 붙이는 곳: 없음 (정적 도구). 괴물·악기·재료 이름 키는 번역표(Strings.txt) 약속을 따른다.
+using BrambleSong.Logic;
+
+namespace BrambleSong.Village
+{
+    public static class VillageText
+    {
+        public static string Get(string key, string korean)
+        {
+            return Hud.Text(key, korean);
+        }
+
+        public static string Format(string key, string korean, params object[] args)
+        {
+            return Hud.Format(key, korean, args);
+        }
+
+        public static string BuildingName(BuildingId b)
+        {
+            switch (b)
+            {
+                case BuildingId.Ranch: return Get(BuildingRules.NameKey(b), "목장");
+                case BuildingId.Workshop: return Get(BuildingRules.NameKey(b), "악기 공방");
+                case BuildingId.Nursery: return Get(BuildingRules.NameKey(b), "부화장");
+                default: return Get(BuildingRules.NameKey(b), b.ToString());
+            }
+        }
+
+        /// <summary>레벨별 효과 한 줄. 숫자는 BuildingRules에서 꺼내 넣어 표와 어긋나지 않게 한다.</summary>
+        public static string Effect(BuildingId b, int level)
+        {
+            string key = VillageRules.EffectKey(b, level);
+            if (level <= 0) return Get("building.effect.none", "아직 짓지 않았어요");
+            switch (b)
+            {
+                case BuildingId.Ranch:
+                    return Format(key, level == 1 ? "괴물 {0}마리, 건초·꽃밭 구역" : level == 2 ? "괴물 {0}마리, 물·그늘 구역 열림" : "괴물 {0}마리, 바위·등불 구역 열림",
+                        BuildingRules.RanchCapacity(level));
+                case BuildingId.Workshop:
+                    return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "악기를 손봐서 박자 판정이 넉넉해져요");
+                case BuildingId.Nursery:
+                    return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "변종이 나올 확률 +{0}%",
+                        UnityEngine.Mathf.RoundToInt((float)(BuildingRules.VariantBonus(level) * 100)));
+            }
+            return key;
+        }
+
+        public static string MaterialName(CraftMaterial m)
+        {
+            string ko = m == CraftMaterial.Wood ? "나무" : m == CraftMaterial.Reed ? "갈대" : m == CraftMaterial.Stone ? "돌" : m == CraftMaterial.Moss ? "이끼" : "송곳니";
+            return Get(VillageRules.MaterialNameKey(m), ko);
+        }
+
+        public static string InstrumentName(Instrument i)
+        {
+            string ko = i == Instrument.Flute ? "피리" : i == Instrument.Drum ? "북" : "하프";
+            return Get("instrument." + i.ToString().ToLowerInvariant() + ".name", ko);
+        }
+
+        public static string FoodName(Food f)
+        {
+            string ko = f == Food.Meat ? "고기" : f == Food.Berry ? "열매" : "꿀";
+            return Get("food." + f.ToString().ToLowerInvariant() + ".name", ko);
+        }
+
+        /// <summary>괴물 이름. 번역표 키(monster.&lt;id&gt;.name)가 아직 없으면 시험판 3의 이름을 쓴다.</summary>
+        public static string MonsterName(string speciesId)
+        {
+            var spec = MonsterCatalog.Get(speciesId);
+            string key = spec != null ? spec.NameKey : "monster." + speciesId + ".name";
+            return Get(key, KoreanMonsterName(speciesId));
+        }
+
+        private static string KoreanMonsterName(string id)
+        {
+            switch (id)
+            {
+                case "mouse": return "솜털쥐";
+                case "fox": return "가시여우";
+                case "bird": return "바람참새";
+                case "bear": return "꿀곰";
+                case "toad": return "버섯두꺼비";
+                case "bat": return "동굴박쥐";
+                case "turtle": return "이끼거북";
+                case "deer": return "반딧불사슴";
+                case "wolf": return "그림자늑대";
+                case "boar": return "성난 멧돼지";
+                case "snake": return "가시뱀";
+                default: return id;
+            }
+        }
+
+        public static string UpgradeReason(UpgradeResult r)
+        {
+            switch (r)
+            {
+                case UpgradeResult.MaxLevel: return Get("village.reason.max_level", "가장 높은 레벨이에요");
+                case UpgradeResult.NotEnoughCoins: return Get("village.reason.coins", "냥이 모자라요");
+                case UpgradeResult.NotEnoughMaterials: return Get("village.reason.materials", "재료가 모자라요. 서식지에서 주워 와요");
+                case UpgradeResult.NeedsWorkshop: return Get("village.reason.workshop", "공방 레벨이 더 높아야 해요");
+                case UpgradeResult.AlreadyOwned: return Get("village.reason.owned", "이미 가지고 있어요");
+                default: return string.Empty;
+            }
+        }
+
+        public static string BreedReason(BreedCheck r)
+        {
+            switch (r)
+            {
+                case BreedCheck.NoNursery: return Get("village.reason.no_nursery", "부화장을 먼저 지어요");
+                case BreedCheck.RanchFull: return Get("village.reason.ranch_full", "목장이 가득 찼어요 (알도 자리를 차지해요)");
+                case BreedCheck.NotAPair: return Get("village.reason.not_pair", "같은 종 두 마리를 골라요");
+                case BreedCheck.NotEnoughCoins: return Get("village.reason.coins", "냥이 모자라요");
+                default: return string.Empty;
+            }
+        }
+    }
+}
