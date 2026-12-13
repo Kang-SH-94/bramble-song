@@ -60,7 +60,8 @@ namespace BrambleSong
         {
             if (ctrl.Phase != HabitatPhase.Explore && ctrl.Phase != HabitatPhase.Probe) return;
             if (ctrl.ExploreAlert <= 0.5) return;
-            var r = new Rect(area.center.x - 110 * s, area.y + 8 * s, 220 * s, 34 * s);
+            // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
+            var r = new Rect(area.xMax - 228 * s, area.y + 8 * s, 220 * s, 34 * s);
             Hud.Box(r);
             GUI.Label(new Rect(r.x + 8 * s, r.y + 2 * s, 200 * s, 16 * s), Hud.Text("habitat.alert", "괴물의 경계"), Hud.Style(11));
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
