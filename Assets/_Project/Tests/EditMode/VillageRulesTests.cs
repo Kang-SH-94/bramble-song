@@ -118,6 +118,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EveryFavoriteAreaOpensAtSomeRanchLevel()
+        {
+            Assert.AreEqual(1, VillageRules.RanchLevelFor(RanchArea.Hay));
+            Assert.AreEqual(2, VillageRules.RanchLevelFor(RanchArea.Water));
+            Assert.AreEqual(3, VillageRules.RanchLevelFor(RanchArea.Rocks));
+            // 괴물이 좋아하는 구역은 모두 목장을 올리면 열려야 한다(영영 기분 좋을 수 없는 괴물이 없게).
+            foreach (var spec in MonsterCatalog.All.Values)
+                if (spec.FavoriteArea != RanchArea.None)
+                    Assert.Greater(VillageRules.RanchLevelFor(spec.FavoriteArea), 0, spec.Id);
+        }
+
+        [Test]
         public void FirstVersionShowsThreeBuildings()
         {
             CollectionAssert.AreEqual(new[] { BuildingId.Ranch, BuildingId.Workshop, BuildingId.Nursery }, VillageRules.FirstVersionBuildings);
