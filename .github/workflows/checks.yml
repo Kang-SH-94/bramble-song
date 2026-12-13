@@ -1,0 +1,26 @@
+# 역할: PR과 main에 올라온 변경마다 자동 검사를 돌린다 (작업 규칙 9번).
+# 규칙 테스트(Unity 없이 dotnet으로), .meta 짝 검사. 빨간불이면 합치지 않는다.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  logic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: 규칙 테스트
+        run: dotnet test tests/LogicTests/LogicTests.csproj --filter "TestCategory!=NeedsUnityEngine"
+
+  meta-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: .meta 짝 검사
+        run: python3 tools/check_meta.py

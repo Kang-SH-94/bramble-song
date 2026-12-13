@@ -1,0 +1,173 @@
+// 역할: 악기 알아보기, 발소리, 사나운 괴물, 목장, 저장 규칙 테스트.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class InstrumentProbeTests
+    {
+        [Test]
+        public void FindsLikedInstrument()
+        {
+            var p = new InstrumentProbe(MonsterCatalog.Get("bear"), false);
+            var owned = new List<Instrument> { Instrument.Flute, Instrument.Drum };
+            Assert.AreEqual(ProbeResult.NoReaction, p.Try(Instrument.Flute, owned));
+            Assert.AreEqual(ProbeResult.Liked, p.Try(Instrument.Drum, owned));
+            Assert.AreEqual(Instrument.Drum, p.Found);
+        }
+
+        [Test]
+        public void TellsWhenNoOwnedInstrumentFits()
+        {
+            var p = new InstrumentProbe(MonsterCatalog.Get("deer"), false);
+            var owned = new List<Instrument> { Instrument.Flute };
+            Assert.AreEqual(ProbeResult.NotOwned, p.Try(Instrument.Harp, owned));
+            Assert.AreEqual(ProbeResult.NoOwnedInstrumentFits, p.Try(Instrument.Flute, owned));
+            Assert.IsNull(p.Found);
+        }
+
+        [Test]
+        public void KnownMonsterStartsFound()
+        {
+            var p = new InstrumentProbe(MonsterCatalog.Get("toad"), true);
+            Assert.AreEqual(Instrument.Drum, p.Found);
+        }
+    }
+
+    public class FootstepAndFierceTests
+    {
+        [Test]
+        public void FootstepsFillGaugeInAFewSecondsNearBush()
+        {
+            double rate = FootstepRules.RisePerSecond(20, false, false);
+            Assert.That(100 / rate, Is.InRange(2.0, 4.0));
+            Assert.AreEqual(0, FootstepRules.RisePerSecond(FootstepRules.HearingRange, false, false));
+            Assert.AreEqual(rate * 0.5, FootstepRules.RisePerSecond(20, true, false), 1e-9);
+        }
+
+        [Test]
+        public void SneakingShrinksAwareness()
+        {
+            Assert.IsTrue(FierceRules.NoticesPlayer(40, false));
+            Assert.IsFalse(FierceRules.NoticesPlayer(40, true));
+            Assert.IsFalse(FierceRules.NoticesCompanion(40, false));
+        }
+
+        [Test]
+        public void TiredBelowThirtyPercent()
+        {
+            Assert.IsTrue(FierceRules.IsTired(6, 20));
+            Assert.IsFalse(FierceRules.IsTired(7, 20));
+        }
+    }
+
+    public class RanchTests
+    {
+        private static MonsterInstance Mon(int lv = 1, bool variant = false)
+        {
+            return new MonsterInstance { Id = 1, SpeciesId = "fox", Level = lv, IsVariant = variant, Hp = 10, Attack = 3, Speed = 5 };
+        }
+
+        [Test]
+        public void FeedOncePerDay()
+        {
+            var m = Mon();
+            int coins = 10;
+            Assert.AreEqual(FeedResult.Fed, RanchRules.Feed(m, Food.Berry, 3, ref coins));
+            Assert.AreEqual(12, m.Hp);
+            Assert.AreEqual(7, coins);
+            Assert.AreEqual(FeedResult.AlreadyFedToday, RanchRules.Feed(m, Food.Meat, 3, ref coins));
+            Assert.AreEqual(7, coins);
+            Assert.AreEqual(FeedResult.Fed, RanchRules.Feed(m, Food.Meat, 4, ref coins));
+        }
+
+        [Test]
+        public void FeedNeedsCoins()
+        {
+            var m = Mon();
+            int coins = 2;
+            Assert.AreEqual(FeedResult.NotEnoughCoins, RanchRules.Feed(m, Food.Berry, 1, ref coins));
+            Assert.AreEqual(0, m.LastFedDay);
+        }
+
+        [Test]
+        public void SellPriceAndIncome()
+        {
+            var fox = MonsterCatalog.Get("fox");
+            Assert.AreEqual(15, RanchRules.SellPrice(Mon(), fox));
+            Assert.AreEqual(15 + 6 + 15, RanchRules.SellPrice(Mon(3, true), fox));
+            Assert.AreEqual(5, RanchRules.DailyIncome(Mon(), fox, false));
+            Assert.AreEqual(6, RanchRules.DailyIncome(Mon(), fox, true));
+        }
+
+        [Test]
+        public void LevelUpAddsStats()
+        {
+            var m = Mon();
+            int ups = m.GainExp(20, new FixedRandom(0.1));
+            Assert.AreEqual(1, ups);
+            Assert.AreEqual(2, m.Level);
+            Assert.AreEqual(12, m.Hp);
+            Assert.AreEqual(4, m.Attack);
+        }
+
+        [Test]
+        public void BreedOnlySameSpecies()
+        {
+            var a = Mon();
+            var b = new MonsterInstance { Id = 2, SpeciesId = "fox" };
+            var c = new MonsterInstance { Id = 3, SpeciesId = "mouse" };
+            Assert.IsTrue(RanchRules.CanBreed(a, b, 5));
+            Assert.IsFalse(RanchRules.CanBreed(a, c, 5));
+            Assert.IsFalse(RanchRules.CanBreed(a, a, 5));
+            Assert.IsFalse(RanchRules.CanBreed(a, b, 4));
+        }
+    }
+
+    public class SaveAndDayTests
+    {
+        [Test]
+        public void WeatherIsDeterministicAndFirstDayIsSunny()
+        {
+            Assert.AreEqual(Weather.Sun, DayRules.WeatherOf(1));
+            for (int d = 2; d < 30; d++) Assert.AreEqual(DayRules.WeatherOf(d), DayRules.WeatherOf(d));
+        }
+
+        [Test]
+        public void MigrateFillsMissingLists()
+        {
+            var data = new SaveData { Ranch = null, OwnedInstruments = null, Dex = null };
+            Assert.IsTrue(SaveMigrator.Migrate(data));
+            Assert.IsNotNull(data.Ranch);
+            CollectionAssert.Contains(data.OwnedInstruments, Instrument.Flute);
+        }
+
+        [Test]
+        public void NewerSaveIsNotTouched()
+        {
+            var data = new SaveData { Version = SaveData.CurrentVersion + 1 };
+            Assert.IsFalse(SaveMigrator.Migrate(data));
+        }
+
+        [Test]
+        public void SellingRemovesFromCompanions()
+        {
+            var data = new SaveData();
+            data.Ranch.Add(new MonsterInstance { Id = 7, SpeciesId = "mouse" });
+            Assert.IsTrue(data.ToggleCompanion(7));
+            Assert.IsTrue(data.RemoveMonster(7));
+            CollectionAssert.DoesNotContain(data.CompanionIds, 7);
+        }
+
+        [Test]
+        public void CompanionSlotsAreLimited()
+        {
+            var data = new SaveData();
+            data.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse" });
+            data.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "mouse" });
+            Assert.IsTrue(data.ToggleCompanion(1));
+            Assert.IsFalse(data.ToggleCompanion(2));
+        }
+    }
+}

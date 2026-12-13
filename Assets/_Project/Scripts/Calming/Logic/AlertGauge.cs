@@ -1,0 +1,88 @@
+// 역할: 경계 게이지(0~100). 가득 차면 괴물이 달아난다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드).
+using System;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>경계를 줄여 주는 것들. 장비와 동료 능력에서 온다.</summary>
+    public struct AlertModifiers
+    {
+        public bool HasCloak;          // 이끼 망토: 25% 덜 오른다
+        public bool HasCalmCompanion;  // 이끼거북 동료: 30% 덜 오른다
+        public bool SwampHelperInSwamp; // 늪에서 버섯두꺼비 동료: 절반
+
+        public double Multiplier
+        {
+            get
+            {
+                double m = 1.0;
+                if (HasCloak) m *= 0.75;
+                if (HasCalmCompanion) m *= 0.7;
+                if (SwampHelperInSwamp) m *= 0.5;
+                return m;
+            }
+        }
+    }
+
+    public static class AlertPenalty
+    {
+        public const double MissedBeat = 4;
+        public const double WrongTiming = 6;
+        public const double WrongNote = 10;
+        public const double WrongInstrumentProbe = 8;
+        /// <summary>달래는 중 괴물에게서 너무 멀어졌을 때 초당.</summary>
+        public const double TooFarPerSecond = 40;
+    }
+
+    public sealed class AlertGauge
+    {
+        public const double Max = 100;
+        public double Value { get; private set; }
+        public bool IsFull { get { return Value >= Max; } }
+
+        /// <summary>경계를 올리고, 가득 찼으면 true.</summary>
+        public bool Add(double amount, AlertModifiers modifiers)
+        {
+            Value = Math.Min(Max, Value + amount * modifiers.Multiplier);
+            return IsFull;
+        }
+
+        public void Decay(double amount)
+        {
+            Value = Math.Max(0, Value - amount);
+        }
+
+        public void Reset()
+        {
+            Value = 0;
+        }
+    }
+
+    /// <summary>
+    /// 덤불 주변에서 뛸 때의 발소리 경계.
+    /// 거리는 "타일" 단위(시험판의 픽셀 값 ÷ 16)가 아니라 시험판 픽셀 값 그대로 쓴다. Unity 쪽에서 단위를 바꿔 넘긴다.
+    /// </summary>
+    public static class FootstepRules
+    {
+        /// <summary>이 거리 안에서 뛰면 경계가 오른다.</summary>
+        public const double HearingRange = 80;
+        /// <summary>경고 문구를 띄우는 경계 값.</summary>
+        public const double WarnAt = 60;
+
+        /// <summary>초당 오르는 양. 가까울수록 빠르다. 범위 밖이면 0.</summary>
+        public static double RisePerSecond(double distance, bool hasSoftBoots, bool hasCloak)
+        {
+            if (distance >= HearingRange) return 0;
+            double r = 12 + 38 * (1 - distance / HearingRange);
+            if (hasSoftBoots) r *= 0.5;
+            if (hasCloak) r *= 0.75;
+            return r;
+        }
+
+        /// <summary>뛰지 않을 때 초당 내려가는 양. 덤불 가까이 있으면 천천히 내려간다.</summary>
+        public static double DecayPerSecond(double distance)
+        {
+            return distance < HearingRange ? 3 : 8;
+        }
+    }
+}

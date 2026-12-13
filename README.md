@@ -1,0 +1,35 @@
+# 덤불 속 노래 (Bramble Song)
+
+숨은 괴물에게 맞는 악기와 가락을 박자에 맞춰 연주해 달래고, 목장에서 키우는 2D 픽셀 게임.
+
+- 기획서: [docs/game-design.md](docs/game-design.md)
+- 참고한 게임: [docs/design-references.md](docs/design-references.md)
+- 작업 규칙: [CLAUDE.md](CLAUDE.md)
+- 나중에 할 일: [LATER.md](LATER.md), 사용한 에셋: [CREDITS.md](CREDITS.md)
+
+## 여는 법
+
+Unity Hub(유니티 허브)에서 `Add(추가) → Add project from disk(디스크에서 프로젝트 추가)`로 이 폴더를 고르고, 최신 Unity 6 버전으로 연다.
+
+## 폴더 구조
+
+```
+Assets/_Project/
+  Scripts/<기능>/        화면·입력·물리를 맡는 MonoBehaviour
+  Scripts/<기능>/Logic/  엔진 없는 게임 규칙 (BrambleSong.Logic 어셈블리)
+  Tests/EditMode/        규칙 테스트 (Unity Test Runner와 자동 검사에서 함께 돈다)
+  Prefabs/  Scenes/  Art/  Audio/  Localization/
+tests/LogicTests/        Unity 없이 규칙 테스트를 돌리는 dotnet 프로젝트
+tools/                   자동 검사 도구
+```
+
+기능 폴더: `Core`(공통), `Monsters`(괴물), `Calming`(악기 알아보기·달래기·경계·사나운 괴물), `Ranch`(목장·먹이·번식·판매), `Save`(저장).
+
+## 자동 검사
+
+PR마다 GitHub Actions(깃허브 자동 실행)가 규칙 테스트와 `.meta` 짝 검사를 돌린다. 직접 돌리려면:
+
+```
+dotnet test tests/LogicTests/LogicTests.csproj
+python3 tools/check_meta.py
+```
