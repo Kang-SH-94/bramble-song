@@ -166,7 +166,7 @@ namespace BrambleSong.Tests
             {
                 int w, h;
                 Logical(s, out w, out h);
-                var items = MenuLayout.VerticalList(w, h, 4, 200, h / 2);
+                var items = MenuLayout.VerticalList(w, h, 5, 200, h / 2 - 4); // 타이틀: 5칸
                 var bar = MenuLayout.BottomBar(w, h);
                 foreach (var r in items)
                 {
