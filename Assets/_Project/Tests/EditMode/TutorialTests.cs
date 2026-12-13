@@ -114,5 +114,18 @@ namespace BrambleSong.Tests
             Assert.AreEqual(0.5f, t.Current(TutorialScreen.Habitat).Progress, 0.001f);
             Assert.AreEqual(-1f, Fresh().Current(TutorialScreen.Village).Progress);
         }
-    }
+    
+        [Test]
+        public void TurnedOffHidesWelcomeCardButKeepsOnceCards()
+        {
+            // 옵션에서 튜토리얼을 끈 사람에게 첫 환영 카드가 뜨던 버그
+            var flow = new TutorialFlow(new TutorialData());
+            Assert.AreEqual(PromptKind.None, flow.Current(TutorialScreen.Village, false).Kind);
+            Assert.AreEqual(PromptKind.Card, flow.Current(TutorialScreen.Village, true).Kind);
+            flow.OnSignal(TutorialSignal.FierceNoticed);
+            var p = flow.Current(TutorialScreen.Habitat, false);
+            Assert.AreEqual(PromptKind.Card, p.Kind);
+            Assert.AreEqual("tutorial.once.fierce", p.TextKey);
+        }
+}
 }

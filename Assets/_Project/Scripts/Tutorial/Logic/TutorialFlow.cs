@@ -115,6 +115,16 @@ namespace BrambleSong.Logic
             return p;
         }
 
+        /// <summary>
+        /// 지금 보여 줄 안내. includeStages가 false(옵션에서 튜토리얼을 끔)면 순서 안내(첫 카드 포함)는 숨기고,
+        /// 한 번 카드(사나운 괴물 등 안전 안내)만 돌려준다. 끈 사람에게 환영 카드가 뜨던 문제를 막는다.
+        /// </summary>
+        public TutorialPrompt Current(TutorialScreen screen, bool includeStages)
+        {
+            if (pendingCard != TutorialOnce.None) return OnceCard(pendingCard);
+            return includeStages ? Current(screen) : default(TutorialPrompt);
+        }
+
         private TutorialPrompt StagePrompt(TutorialStage stage)
         {
             switch (stage)
