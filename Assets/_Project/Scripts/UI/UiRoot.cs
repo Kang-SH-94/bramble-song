@@ -49,11 +49,19 @@ namespace BrambleSong.UI
             GameSettings.Changed += RefreshAll;
             GameInput.BindingsChanged += RefreshAll;
             RefreshAll();
+            // 마을 건물 창은 Esc로 닫는다. 창이 열려 있으면 Esc로 일시정지 메뉴를 열지 않는다 (두 일이 한 번에 일어나지 않게).
+            PauseService.EscBlockers.Add(VillagePanelOpen);
             if (!SkipTitle) Push(new TitleScreen());
+        }
+
+        private static bool VillagePanelOpen()
+        {
+            return BrambleSong.Village.VillageScreen.IsPanelOpen;
         }
 
         private void OnDestroy()
         {
+            PauseService.EscBlockers.Remove(VillagePanelOpen);
             Loc.LanguageChanged -= RefreshAll;
             GameSettings.Changed -= RefreshAll;
             GameInput.BindingsChanged -= RefreshAll;
