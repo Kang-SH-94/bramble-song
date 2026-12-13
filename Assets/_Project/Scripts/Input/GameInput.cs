@@ -202,11 +202,20 @@ namespace BrambleSong.Controls
             Gameplay.Disable(); // 바꾸는 동안 누른 키가 놀이 행동으로 새지 않게 끈다
             activeRebind = slot.Action.PerformInteractiveRebinding(slot.BindingIndex)
                 .WithControlsHavingToMatchPath("<Keyboard>")
-                .WithControlsExcluding("<Keyboard>/escape")
+                // Esc는 빼지 않는다: 뺀 키는 아예 후보에서 사라져 취소(WithCancelingThrough)까지 막힐 수 있다. Esc는 취소로만 쓰인다.
+                // "아무 키"(anyKey)도 WithControlsExcluding으로 빼지 않는다: 경로 앞부분이 같은 키("a")까지 빠지는 버그 보고가 있어서,
+                // 대신 끝난 뒤 검사해 되돌린다 (OnComplete).
                 .WithCancelingThrough("<Keyboard>/escape")
                 .OnMatchWaitForAnother(0.05f)
                 .OnComplete(op =>
                 {
+                    if (slot.EffectivePath.EndsWith("/anyKey", StringComparison.OrdinalIgnoreCase))
+                    {
+                        slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath); // 묶음 키가 잡혔으면 원래 키로
+                        FinishRebind();
+                        if (onDone != null) onDone(null);
+                        return;
+                    }
                     RebindSlot swapped = SwapIfConflict(slot, oldPath);
                     FinishRebind();
                     if (onDone != null) onDone(swapped);
