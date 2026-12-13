@@ -1,0 +1,101 @@
+"""역할: 번역표 글이 그 글이 들어가는 칸 너비 안에 들어가는지 검사한다 (작업 규칙 10번 UI: 글자가 칸에 다 들어가야 한다).
+글꼴의 글자 너비(12px 픽셀 글꼴)로 네 언어 글의 너비를 재서, 칸 너비(논리 픽셀, 가장 좁은 화면 기준)와 비교한다.
+칸 너비는 Scripts/UI/Logic/MenuLayout.cs와 각 화면 코드의 값에서 왔다. 화면 배치를 바꾸면 아래 표도 같이 고친다.
+여러 줄 칸은 (줄 수 × 너비 × 0.85)로 본다 (줄바꿈 때 남는 자리 몫). 자동 검사(font-check)에서 돈다."""
+import os
+import sys
+
+from fontTools.ttLib import TTFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RES = os.path.join(ROOT, "Assets", "_Project", "Localization", "Resources")
+COLUMN_FONT = {1: "ko", 2: "ko", 3: "ja", 4: "zh"}
+LANG_NAME = {1: "ko", 2: "en", 3: "ja", 4: "zh"}
+PX = 12  # 글꼴 격자 = 배율 1의 글자 크기
+
+# 가장 좁은 논리 화면: 960×540 (1920×1080을 배율 2로) -> 옵션 판 720, 안쪽 700.
+INNER = 700
+TWO_COL_LABEL = (INNER - 14) // 2 * 11 // 20 - 6   # 조작 탭 칸 이름 = 182
+ONE_COL_LABEL = INNER * 11 // 20 - 6               # 다른 탭 칸 이름 = 379
+TAB = INNER // 4 - 4                               # 탭 = 171
+
+
+def multi(lines, width):
+    return int(lines * width * 0.85)
+
+
+# (키 앞부분 또는 정확한 키, 최대 너비). 위에서부터 처음 맞는 줄을 쓴다.
+RULES = [
+    ("lang.name", 120),
+    ("game.title", 900),
+    ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940),
+    ("menu.", 196), ("pause.title", 240), ("pause.focus_lost", 290), ("pause.", 212),
+    ("options.tab.", TAB - 8),
+    ("options.title", 680),
+    ("options.keys.reset", TWO_COL_LABEL),
+    ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
+    ("options.audio_offset.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
+    ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100),
+    ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
+    ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
+    ("options.", ONE_COL_LABEL),
+    ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL),
+    ("action.switch_instrument", TWO_COL_LABEL), ("action.interact", TWO_COL_LABEL), ("action.cheer", TWO_COL_LABEL),
+    ("action.", 90),  # 키 안내 줄의 짧은 동작 글 (다섯 개가 한 줄에 들어가야 한다)
+    ("ui.", multi(2, INNER)),
+    ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
+    ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
+    ("tutorial.", multi(2, 380)),
+    ("credits.title", 600), ("credits.line.", multi(2, 608)),
+]
+
+
+def limit_for(key):
+    for prefix, width in RULES:
+        if key == prefix or key.startswith(prefix):
+            return width
+    return None  # 다른 작업 줄기의 글은 그쪽 화면이 맞춘다
+
+
+def main():
+    fonts = {}
+    for code in set(COLUMN_FONT.values()):
+        f = TTFont(os.path.join(RES, "Fonts", "BrambleFont-%s.otf" % code))
+        fonts[code] = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
+
+    def width(text, code):
+        cmap, hmtx, upem = fonts[code]
+        total = 0
+        for ch in text:
+            g = cmap.get(ord(ch))
+            total += hmtx[g][0] if g else upem
+        return total * PX / upem
+
+    problems = []
+    with open(os.path.join(RES, "Strings.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or line.startswith("key\t"):
+                continue
+            cells = line.rstrip("\n").split("\t")
+            if len(cells) < 2:
+                continue
+            key = cells[0]
+            limit = limit_for(key)
+            if limit is None:
+                continue
+            for col in (1, 2, 3, 4):
+                text = cells[col] if col < len(cells) and cells[col] else (cells[2] if len(cells) > 2 else "")
+                # 자리표시는 대략 키 이름·숫자 길이(4글자)로 본다
+                sample = text.replace("\\n", "")
+                for n in range(4):
+                    sample = sample.replace("{%d}" % n, "0000")
+                w = width(sample, COLUMN_FONT[col])
+                if w > limit:
+                    problems.append("%s (%s): %d > %d  %s" % (key, LANG_NAME[col], w, limit, text))
+    for p in problems:
+        print("칸보다 긴 글:", p)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
