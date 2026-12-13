@@ -1,6 +1,6 @@
 // 역할: 마을 그림 키로 Sprite를 받는다. 그림 스레드의 그림이 없으면 건물 크기에 맞는 임시 그림을 준다.
 // 붙이는 곳: 없음 (정적 도구). 키 약속: building.<ranch|workshop|nursery>.lv1~3, building.plot, building.cabin,
-//   village.ground, village.path, village.fence, village.sign, village.tree / rock / bush / flower / grass.
+//   village.ground, village.path, village.fence, village.fence.side, village.sign, village.tree / rock / bush / flower / grass.
 // 공용 SpriteRegistry의 임시 그림은 작은 덩어리라 건물로 쓰기 어려워서, 마을 것만 여기서 따로 만든다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
@@ -59,6 +59,7 @@ namespace BrambleSong.Village
             else if (key == "village.ground") { tiled = true; body = new Color(0.36f, 0.5f, 0.3f); }
             else if (key == "village.path") { tiled = true; body = new Color(0.6f, 0.52f, 0.38f); }
             else if (key == "village.fence") { w = 16; h = 14; body = new Color(0.52f, 0.38f, 0.24f); }
+            else if (key == "village.fence.side") { w = 4; h = 16; body = new Color(0.52f, 0.38f, 0.24f); }
             else if (key == "village.sign") { w = 14; h = 18; body = new Color(0.6f, 0.46f, 0.3f); }
             else if (key == "village.tree") { w = 28; h = 40; round = true; body = new Color(0.2f, 0.4f, 0.25f); }
             else if (key == "village.rock") { w = 18; h = 12; round = true; body = new Color(0.5f, 0.5f, 0.48f); }

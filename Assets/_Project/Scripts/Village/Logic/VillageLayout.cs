@@ -52,7 +52,7 @@ namespace BrambleSong.Logic
         public static readonly TileRect Exit = new TileRect(-4.5f, -HalfHeight, 2f, 0.8f);
 
         /// <summary>괴물이 노는 목장 울타리 안. 플레이어는 들어가지 않는다(울타리가 막는다).</summary>
-        public static readonly TileRect Pen = new TileRect(3f, -6.5f, 10.5f, 7f);
+        public static readonly TileRect Pen = new TileRect(3f, -5.8f, 10.5f, 6.3f);
 
         // 건물 밑동(막히는 곳). 그림은 밑동 가운데를 기준점(Pivot)으로 놓는다.
         // 가로는 그림 폭과 같게(목장 64px = 4타일, 나머지 48px = 3타일), 세로는 그림 높이(37~44px)보다 조금 낮게 해서
