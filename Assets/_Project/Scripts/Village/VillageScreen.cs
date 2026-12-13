@@ -25,6 +25,7 @@ namespace BrambleSong.Village
         private VillageWalker walker;
         private List<DecorItem> decor;
         private readonly Dictionary<BuildingId, SpriteRenderer> buildingRenderers = new Dictionary<BuildingId, SpriteRenderer>();
+        private readonly Dictionary<BuildingId, int> shownLevels = new Dictionary<BuildingId, int>();
         private Transform monsterRoot;
 
         private VillagePanel[] panels;
@@ -77,6 +78,8 @@ namespace BrambleSong.Village
             RefreshPrompts();
             if (root.Day.IsOver)
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+            else if (ctx.Save.Ranch.Count == 0)
+                Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 괴물을 달래 데려와요"));
         }
 
         // ---------- 그림 놓기 ----------
@@ -134,12 +137,21 @@ namespace BrambleSong.Village
             {
                 var foot = VillageLayout.Footprint(VillageLayout.SpotOf(b));
                 SpriteRenderer sr;
+                int level = save.LevelOf(b);
                 if (!buildingRenderers.TryGetValue(b, out sr))
                 {
                     sr = Place(VillageArt.BuildingKey(b, 0), foot.CenterX, foot.Y, OrderStanding);
+                    sr.gameObject.AddComponent<BuildingBounce>();
                     buildingRenderers[b] = sr;
+                    shownLevels[b] = level;
                 }
-                sr.sprite = VillageArt.Get(VillageArt.BuildingKey(b, save.LevelOf(b)));
+                sr.sprite = VillageArt.Get(VillageArt.BuildingKey(b, level));
+                // 방금 짓거나 올린 건물은 살짝 튀어서 바뀐 것을 눈으로 알린다.
+                if (shownLevels[b] != level)
+                {
+                    shownLevels[b] = level;
+                    sr.GetComponent<BuildingBounce>().Play();
+                }
             }
 
             if (monsterRoot != null) Destroy(monsterRoot.gameObject);

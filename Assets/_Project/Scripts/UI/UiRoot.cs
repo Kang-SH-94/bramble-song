@@ -107,6 +107,7 @@ namespace BrambleSong.UI
             for (int i = 0; i < stack.Count; i++) want |= stack[i].PausesFor;
             PauseService.Set(PauseReason.Menu, (want & PauseReason.Menu) != 0);
             PauseService.Set(PauseReason.Title, (want & PauseReason.Title) != 0);
+            PauseService.Set(PauseReason.Tutorial, (want & PauseReason.Tutorial) != 0);
         }
 
         private void RefreshAll()

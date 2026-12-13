@@ -1,0 +1,180 @@
+// 역할: 지금 화면과 입력을 보고 튜토리얼 단계를 넘기고, 화면 위쪽에 짧은 안내(키 그림 칸 + 글 + 진행 막대)를 그린다.
+//       설명 카드가 필요한 단계면 카드 화면(TutorialCardScreen)을 띄운다 (그동안 게임이 멈춘다).
+// 붙이는 곳: 직접 붙이지 않는다. Play를 누르면 스스로 하나 만들어진다 (RuntimeInitializeOnLoadMethod).
+using BrambleSong.Controls;
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using BrambleSong.Settings;
+using BrambleSong.UI;
+using UnityEngine;
+
+namespace BrambleSong.Guide
+{
+    public sealed class TutorialDirector : MonoBehaviour
+    {
+        private TutorialScreen lastScreen = TutorialScreen.Other;
+        private TutorialPrompt shown;
+        private string hintText, hintKey;
+        private bool dirty = true;
+        private bool panelWasOpen;
+        private readonly GUIContent measureContent = new GUIContent();
+        private string measuredText;
+        private int measuredScale, measuredWidth;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            var go = new GameObject("TutorialDirector");
+            DontDestroyOnLoad(go);
+            go.AddComponent<TutorialDirector>();
+        }
+
+        private void Start()
+        {
+            Tutorial.Changed += MarkDirty;
+            Loc.LanguageChanged += MarkDirty;
+            GameInput.BindingsChanged += MarkDirty;
+            GameSettings.Changed += OnSettingsChanged;
+        }
+
+        private void OnDestroy()
+        {
+            Tutorial.Changed -= MarkDirty;
+            Loc.LanguageChanged -= MarkDirty;
+            GameInput.BindingsChanged -= MarkDirty;
+            GameSettings.Changed -= OnSettingsChanged;
+        }
+
+        private void MarkDirty()
+        {
+            dirty = true;
+        }
+
+        private void OnSettingsChanged()
+        {
+            // 옵션에서 튜토리얼을 끄면 남은 단계를 건너뛴다. 다시 켜도 이미 지나간 단계는 돌아오지 않는다 (한 번 카드는 계속 뜬다).
+            if (!Tutorial.Enabled && !Tutorial.Flow.IsDone) Tutorial.SkipAll();
+            dirty = true;
+        }
+
+        private static TutorialScreen CurrentScreen()
+        {
+            var root = GameRoot.Instance;
+            if (root == null) return TutorialScreen.Other;
+            switch (root.Current)
+            {
+                case GameScreen.Village: return TutorialScreen.Village;
+                case GameScreen.Map: return TutorialScreen.Map;
+                case GameScreen.Habitat: return TutorialScreen.Habitat;
+                default: return TutorialScreen.Other;
+            }
+        }
+
+        /// <summary>메뉴·타이틀·포커스로 멈춘 동안에는 튜토리얼도 쉰다. 튜토리얼 카드로 멈춘 것은 예외.</summary>
+        private static bool BlockedByOtherPause()
+        {
+            return PauseService.Has(PauseReason.Title) || PauseService.Has(PauseReason.Menu) || PauseService.Has(PauseReason.FocusLost);
+        }
+
+        private void Update()
+        {
+            if (BlockedByOtherPause()) return;
+            var flow = Tutorial.Flow;
+            var screen = CurrentScreen();
+            if (screen != lastScreen)
+            {
+                lastScreen = screen;
+                if (Tutorial.Enabled && flow.OnScreen(screen)) Tutorial.Store();
+            }
+
+            // 마을 건물 창을 처음 연 것은 여기서 본다 (마을 화면 코드를 고치지 않으려고 마을 스레드가 열어 둔 값을 읽는다).
+            bool panelOpen = screen == TutorialScreen.Village && BrambleSong.Village.VillageScreen.IsPanelOpen;
+            if (panelOpen && !panelWasOpen) Tutorial.Report(TutorialSignal.PanelOpened);
+            panelWasOpen = panelOpen;
+
+            if (Tutorial.Enabled && screen == TutorialScreen.Habitat && !PauseService.IsPaused)
+            {
+                bool moving = GameInput.Move.ReadValue<Vector2>().sqrMagnitude > 0.1f;
+                bool sneaking = GameInput.Sneak.IsPressed();
+                float before = flow.Meter01;
+                if (flow.Tick(Time.deltaTime, moving, sneaking)) Tutorial.Store();
+                else if (flow.Meter01 != before) shown.Progress = -2f; // 진행 막대만 새로 (글은 그대로)
+            }
+
+            var prompt = flow.Current(screen);
+            // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내는 숨긴다.
+            if (!Tutorial.Enabled && prompt.Kind == PromptKind.Hint) prompt = default(TutorialPrompt);
+
+            if (prompt.Kind == PromptKind.Card && UiRoot.Instance != null && !UiRoot.Instance.IsOpen<TutorialCardScreen>())
+            {
+                UiAudio.Play(UiSfx.TutorialStep);
+                UiRoot.Instance.Push(new TutorialCardScreen(prompt));
+            }
+
+            if (dirty || prompt.TextKey != shown.TextKey || prompt.Kind != shown.Kind)
+            {
+                if (shown.Kind == PromptKind.Hint && prompt.TextKey != shown.TextKey && prompt.Kind != PromptKind.None) UiAudio.Play(UiSfx.TutorialStep);
+                dirty = false;
+                hintText = prompt.TextKey != null ? Loc.Get(prompt.TextKey) : string.Empty;
+                hintKey = KeyFor(prompt.KeyAction);
+            }
+            shown = prompt;
+        }
+
+        /// <summary>안내에 넣을 지금 설정된 키 이름 (작업 규칙 10번).</summary>
+        public static string KeyFor(string action)
+        {
+            switch (action)
+            {
+                case "Move": return GameInput.KeyLabel(GameInput.Move);
+                case "Sneak": return GameInput.KeyLabel(GameInput.Sneak);
+                case "Interact": return GameInput.KeyLabel(GameInput.Interact);
+                case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
+                case "Play": return GameInput.PlayKeysLabel;
+                default: return null;
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (shown.Kind != PromptKind.Hint || BlockedByOtherPause() || string.IsNullOrEmpty(hintText)) return;
+            GUI.depth = -40; // 놀이 HUD보다 앞, 메뉴(-50)보다 뒤
+            DrawHint();
+        }
+
+        private void DrawHint()
+        {
+            int w = MenuDraw.LogicalWidth;
+            var ls = MenuDraw.Style(1, TextAnchor.MiddleLeft);
+            int s = MenuDraw.Scale;
+            // 글 너비는 글이나 배율이 바뀔 때만 잰다 (OnGUI는 매 프레임 돌아서 새 GUIContent를 만들지 않으려고).
+            if (!ReferenceEquals(measuredText, hintText) || measuredScale != s)
+            {
+                measuredText = hintText;
+                measuredScale = s;
+                measureContent.text = hintText;
+                measuredWidth = Mathf.CeilToInt(ls.CalcSize(measureContent).x / s);
+            }
+            int textW = measuredWidth;
+            int keyW = string.IsNullOrEmpty(hintKey) ? 0 : MenuDraw.KeyHintWidth(hintKey, string.Empty) - 4;
+            int boxW = Mathf.Min(w - 24, textW + keyW + 24);
+            bool hasBar = Tutorial.Flow.Meter01 > 0f && (shown.TextKey == "tutorial.move" || shown.TextKey == "tutorial.sneak");
+            int boxH = hasBar ? 34 : 28;
+            // 위쪽 가운데: 리듬 악보·상태창(화면 아래)과 겹치지 않는 자리
+            var box = new UiRect((w - boxW) / 2, 30, boxW, boxH);
+            MenuDraw.Panel(box);
+            int x = box.X + 10;
+            if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;
+            MenuDraw.Text(new UiRect(x, box.Y + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
+            if (hasBar)
+            {
+                float need = shown.TextKey == "tutorial.move" ? TutorialFlow.MoveSeconds : TutorialFlow.SneakSeconds;
+                float t = Mathf.Clamp01(Tutorial.Flow.Meter01 / need);
+                var bar = new UiRect(box.X + 10, box.Bottom - 7, box.W - 20, 3);
+                MenuDraw.Fill(bar, MenuDraw.HoverColor);
+                MenuDraw.Fill(new UiRect(bar.X, bar.Y, Mathf.RoundToInt(bar.W * t), bar.H), MenuDraw.AccentText);
+            }
+        }
+    }
+}
