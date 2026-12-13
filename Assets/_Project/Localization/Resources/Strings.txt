@@ -387,3 +387,4 @@ map.visit.materials	재료: {0}	Materials: {0}	素材：{0}	材料：{0}
 map.visit.coins	+{0}냥	+{0} coins	+{0}コイン	+{0} 金币
 map.visit.hints	새 단서 {0}개 (도감에 적었어요)	{0} new clues (noted in the book)	新しい手がかり{0}個（図鑑に記録）	新线索{0}条（已记入图鉴）
 map.visit.downed	쓰러진 동료: {0} (오늘은 쉬어요)	Fallen companions: {0} (resting today)	倒れた仲間：{0}（今日は休み）	倒下的伙伴：{0}（今天休息）
+result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演奏{0} +{1}）

@@ -64,6 +64,8 @@ namespace BrambleSong
         public MonsterSpec Spec;
         public int Reward;
         public int Perfect, Good, Miss, BestCombo;
+        public CalmRank Rank;
+        public int RankBonus;
         public bool Fierce;
         public bool RanchFull;
     }
@@ -813,6 +815,9 @@ namespace BrambleSong
                 Perfect = s.PerfectCount, Good = s.GoodCount, Miss = s.MissCount, BestCombo = s.BestCombo,
                 Reward = fierce ? 6 : 2,
             };
+            res.Rank = CalmGrade.Rank(res.Perfect, res.Good, res.Miss);
+            res.RankBonus = CalmGrade.Bonus(res.Rank);
+            res.Reward += res.RankBonus;
             if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
             else res.RanchFull = true;
             save.Coins += res.Reward;
