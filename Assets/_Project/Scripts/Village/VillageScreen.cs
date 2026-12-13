@@ -32,6 +32,9 @@ namespace BrambleSong.Village
         private int nearSpot = -1;
         private string[] promptTexts;
 
+        // 일시정지 메뉴가 창을 닫는 Esc로 함께 열리지 않게 넣는 함수. 같은 것을 Remove하려고 한 번 만들어 둔다.
+        private static readonly System.Func<bool> escBlocker = () => IsPanelOpen;
+
         private readonly Queue<string> toasts = new Queue<string>();
         private string currentToast;
         private float toastLeft;
@@ -70,6 +73,7 @@ namespace BrambleSong.Village
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), new CabinPanel(ctx),
             };
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
+            BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
             decor = VillageDecor.Generate(DecorSeed);
             BuildStatic();
             RebuildDynamic();
@@ -195,6 +199,11 @@ namespace BrambleSong.Village
             if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
         }
 
+        private void OnDestroy()
+        {
+            BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
+        }
+
         private void ClosePanel()
         {
             openPanel = null;
@@ -276,6 +285,8 @@ namespace BrambleSong.Village
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             DrawHud(view, s);
+            // 멈춘 동안(일시정지 메뉴, 포커스 잃음)에는 창 버튼이 눌리지 않게 위 줄만 그린다.
+            if (root.FocusPaused) return;
 
             if (openPanel != null)
             {
