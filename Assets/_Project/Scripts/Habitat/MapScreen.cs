@@ -27,6 +27,13 @@ namespace BrambleSong
             };
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void BlockEsc()
+        {
+            // 도감이 열려 있으면 Esc는 도감 닫기라 일시정지 메뉴를 열지 않는다.
+            BrambleSong.UI.PauseService.EscBlockers.Add(() => DexPanel.IsOpen);
+        }
+
         private static bool HasVillage { get { return GameRoot.ScreenFactories.ContainsKey(GameScreen.Village); } }
 
         private void Start()
@@ -45,6 +52,17 @@ namespace BrambleSong
             if (showReport)
             {
                 if (PlayInput.Confirm || PlayInput.Interact) showReport = false;
+                return;
+            }
+            if (DexPanel.IsOpen)
+            {
+                DexPanel.Update();
+                return;
+            }
+            if (PlayInput.SwitchInstrument)
+            {
+                DexPanel.Open();
+                AudioService.PlaySfx(SoundKeys.UiOpen);
                 return;
             }
             if (root.Day.IsOver)
@@ -165,7 +183,14 @@ namespace BrambleSong
             float x = area.x + 16 * s;
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
             if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"));
+            DexPanel.Draw(area, s);
+        }
+
+        private void OnDestroy()
+        {
+            DexPanel.Close();
         }
 
         private void DrawReport(Rect area, float s)
