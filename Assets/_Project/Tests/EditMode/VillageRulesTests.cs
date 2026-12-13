@@ -88,17 +88,6 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void TuningWidensBeatWindowOnTopOfSlowCompanion()
-        {
-            var s = new SaveData();
-            Assert.AreEqual(CalmSession.NormalWindow, VillageRules.BeatWindow(s, false), 1e-9);
-            Assert.AreEqual(CalmSession.WideWindow, VillageRules.BeatWindow(s, true), 1e-9);
-            s.SetLevel(BuildingId.Workshop, 3);
-            Assert.Greater(VillageRules.BeatWindow(s, false), CalmSession.NormalWindow);
-            Assert.Greater(VillageRules.BeatWindow(s, true), CalmSession.WideWindow);
-        }
-
-        [Test]
         public void SpotIsGatheredOncePerDay()
         {
             var s = new SaveData { Day = 3 };
@@ -111,6 +100,9 @@ namespace BrambleSong.Tests
 
             Assert.AreEqual(0, VillageRules.GatherSpot(s, HabitatId.Glade, 0, new FixedRandom(0.0)).Amount);
             Assert.AreEqual(got.Amount, s.MaterialCount(got.Kind), "두 번 줍지 못한다");
+
+            MaterialCost again;
+            Assert.IsFalse(VillageRules.TryGather(s, HabitatId.Glade, 0, new FixedRandom(0.0), out again));
 
             s.Day = 4;
             Assert.IsFalse(VillageRules.IsSpotGathered(s, HabitatId.Glade, 0), "다음 날은 다시 찬다");

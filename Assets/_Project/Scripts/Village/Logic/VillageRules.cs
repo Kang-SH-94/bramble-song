@@ -98,18 +98,6 @@ namespace BrambleSong.Logic
             return "material." + m.ToString().ToLowerInvariant() + ".name";
         }
 
-        // ---------- 달래기 ----------
-
-        /// <summary>
-        /// 달래기 박자 판정 시간(초, 한쪽). 동료 Slow 능력과 공방 3레벨 조율이 겹치면 둘 다 더한다.
-        /// CalmSession을 만들 때 이 값을 넘긴다.
-        /// </summary>
-        public static double BeatWindow(SaveData save, bool hasSlowCompanion)
-        {
-            double w = hasSlowCompanion ? CalmSession.WideWindow : CalmSession.NormalWindow;
-            return w + BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
-        }
-
         // ---------- 재료 줍기 ----------
 
         /// <summary>오늘 이 서식지의 이 자리를 이미 주웠는지. 서식지 장면은 주운 자리에 재료를 놓지 않는다.</summary>
@@ -135,6 +123,13 @@ namespace BrambleSong.Logic
             var got = BuildingRules.Gather(habitat, random);
             save.AddMaterial(got.Kind, got.Amount);
             return got;
+        }
+
+        /// <summary>서식지 화면용: 주웠으면 true와 주운 재료, 오늘 이미 주운 자리면 false.</summary>
+        public static bool TryGather(SaveData save, HabitatId habitat, int spotIndex, IRandom random, out MaterialCost got)
+        {
+            got = GatherSpot(save, habitat, spotIndex, random);
+            return got.Amount > 0;
         }
 
         private static int SpotKey(HabitatId habitat, int spotIndex)
