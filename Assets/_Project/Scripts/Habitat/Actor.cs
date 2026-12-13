@@ -26,7 +26,7 @@ namespace BrambleSong
         private Sprite[] walkFrames;
         private string cachedKey;
 
-        // 동작 그림(목동의 연주·줍기·응원). "player.act.flute.0~1" 같은 키를 쓴다.
+        // 동작 그림: 목동의 연주·줍기·응원("act.flute" → "player.act.flute.0~1"), 괴물의 공격("attack" → "monster.boar.attack.0~1").
         private string actionAnim;
         private float actionUntil;
         private Sprite[] actionFrames;
@@ -56,7 +56,7 @@ namespace BrambleSong
             if (!actionCache.TryGetValue(anim, out frames))
             {
                 frames = new Sprite[2];
-                for (int i = 0; i < 2; i++) frames[i] = SpriteRegistry.Frame(SpriteKey + ".act", anim, i);
+                for (int i = 0; i < 2; i++) frames[i] = SpriteRegistry.Frame(SpriteKey, anim, i);
                 actionCache[anim] = frames;
             }
             actionAnim = anim;

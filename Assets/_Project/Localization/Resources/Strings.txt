@@ -211,7 +211,7 @@ result.continue	계속	Continue	続ける	继续
 habitat.enter	{0}에 왔어요. {1}, {2}.	You arrived at {0}. {1}, {2}.	{0}に来ました。{1}、{2}。	来到了{0}。{1}，{2}。
 habitat.no_target	지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요.	No monster seems to be out right now. Check the traces for clues.	今は出てくる怪物がいないようです。足あとを調べて手がかりを集めましょう。	现在似乎没有怪物出没。调查痕迹收集线索吧。
 habitat.has_target	어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요.	A bush is rustling somewhere. Sneak up (Shift) and check it with E.	どこかの茂みが揺れています。そっと（Shift）近づいてEで調べましょう。	某处的草丛在晃动。悄悄（Shift）靠近，按E查看。
-habitat.calm_paused	잠깐 멈춰서 달래기를 그만뒀어요. 다시 E로 시작할 수 있어요.	You paused, so the calming stopped. Press E to start again.	一時停止したので、なだめるのをやめました。Eでまた始められます。	暂停了，所以安抚中断了。按E可以重新开始。
+habitat.calm_paused	잠깐 멈췄어요. 준비 박부터 다시 시작해요.	Paused for a moment. Starting again from the count-in.	少し止まりました。準備の拍からやり直します。	暂停了一下。从预备拍重新开始。
 habitat.prompt.leave	서식지 나가기	Leave the habitat	すみかを出る	离开栖息地
 habitat.prompt.tame	지친 괴물 달래기	Calm the tired monster	疲れた怪物をなだめる	安抚疲惫的怪物
 habitat.prompt.listen	덤불에 악기 들려주기	Play to the bush	茂みに楽器を聞かせる	对草丛演奏
