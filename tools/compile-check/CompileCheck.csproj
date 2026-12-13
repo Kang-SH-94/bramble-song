@@ -1,0 +1,19 @@
+<!-- 역할: Unity 없이 게임 코드(엔진 쪽 포함)를 대략 컴파일해 본다. Unity 6 대신 NuGet의 UnityEngine 2021.3 참조를 쓰고,
+     Input System과 GameInput은 stubs/의 빈 껍데기로 바꿔 끼운다. 그래서 통과해도 Unity에서 꼭 다시 확인한다.
+     실행: dotnet build tools/compile-check/CompileCheck.csproj -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0414;CS0649;CS0169;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Project/Scripts/**/*.cs" Exclude="../../Assets/_Project/Scripts/Input/GameInput.cs" />
+    <Compile Include="stubs/*.cs" />
+  </ItemGroup>
+</Project>

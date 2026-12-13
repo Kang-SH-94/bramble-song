@@ -31,6 +31,7 @@ crashlytics-build.properties
 *.user
 *.userprefs
 !/tests/**/*.csproj
+!/tools/compile-check/*.csproj
 
 # 자동 검사용 dotnet 결과물
 /tests/**/bin/
