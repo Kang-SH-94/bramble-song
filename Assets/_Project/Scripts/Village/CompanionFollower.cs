@@ -1,0 +1,56 @@
+// 역할: 동료로 고른 괴물이 마을에서 플레이어 뒤를 줄지어 따라온다(누가 동료인지 눈으로 보이게).
+// 붙이는 곳: VillageScreen이 동료마다 만드는 오브젝트에 스스로 붙인다. 연출 Update는 따라오는 괴물 자신에 둔다.
+// 플레이어가 지나온 자리(VillageWalker의 발자취)를 그대로 밟아서, 따로 길 찾기나 막힘 검사를 하지 않아도 벽을 뚫지 않는다.
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class CompanionFollower : MonoBehaviour
+    {
+        [SerializeField, Tooltip("앞사람과의 거리(타일)")] private float spacing = 1.1f;
+        [SerializeField, Tooltip("걷기 애니메이션 초당 장 수")] private float walkFps = 8f;
+
+        private SpriteRenderer body;
+        private VillageWalker leader;
+        private int order;
+        private readonly Sprite[] walkFrames = new Sprite[4];
+        private readonly Sprite[] idleFrames = new Sprite[2];
+        private float animTime;
+
+        /// <param name="order">줄 순서(0이 플레이어 바로 뒤).</param>
+        public void Setup(MonsterInstance monster, VillageWalker leaderWalker, int order)
+        {
+            body = GetComponent<SpriteRenderer>();
+            leader = leaderWalker;
+            this.order = order;
+            string key = "monster." + monster.SpeciesId + (monster.IsVariant ? ".variant" : "");
+            for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame(key, "walk", i);
+            for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame(key, "idle", i);
+            body.sprite = idleFrames[0];
+            Vector2 p = leader.TrailPoint(spacing * (order + 1));
+            transform.position = new Vector3(p.x, p.y, 0);
+        }
+
+        private void Update()
+        {
+            if (body == null || leader == null) return;
+            if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) return;
+            Vector2 target = leader.TrailPoint(spacing * (order + 1));
+            Vector2 p = transform.position;
+            Vector2 delta = target - p;
+            bool moving = delta.sqrMagnitude > 0.0004f;
+            transform.position = new Vector3(target.x, target.y, 0);
+            animTime += Time.deltaTime;
+            if (moving)
+            {
+                if (Mathf.Abs(delta.x) > 0.001f) body.flipX = delta.x < 0;
+                body.sprite = walkFrames[(int)(animTime * walkFps) % walkFrames.Length];
+            }
+            else
+            {
+                body.sprite = idleFrames[(int)(animTime * 2f) % idleFrames.Length];
+            }
+        }
+    }
+}

@@ -147,7 +147,7 @@ namespace BrambleSong.Village
             if (Ctx.Save.CompanionIds.Contains(m.Id))
                 BrambleSong.Guide.Tutorial.Report(BrambleSong.Logic.TutorialSignal.CompanionPicked); // 받는 곳: 튜토리얼(동료 고르기 단계)
             version++;
-            Ctx.Commit();
+            Ctx.Commit(true); // 동료가 울타리에서 나와 플레이어 뒤로 오게 마을을 다시 놓는다
         }
 
         private void Feed(MonsterInstance m, Food food)
