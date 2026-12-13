@@ -10,9 +10,9 @@ namespace BrambleSong.UI
 {
     public sealed class TitleScreen : MenuScreen
     {
-        private const int Continue = 0, NewGame = 1, Options = 2, Quit = 3;
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, Count = 5;
 
-        private readonly string[] labels = new string[4];
+        private readonly string[] labels = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private string title, subtitle, confirmText, noSaveText;
         private string keyNav, keyConfirm, actNav, actConfirm;
@@ -21,7 +21,7 @@ namespace BrambleSong.UI
         private int rectsForW, rectsForH;
 
         public override PauseReason PausesFor { get { return PauseReason.Title; } }
-        public override int ItemCount { get { return 4; } }
+        public override int ItemCount { get { return Count; } }
 
         public override void OnOpen()
         {
@@ -44,6 +44,7 @@ namespace BrambleSong.UI
             labels[Continue] = Loc.Get("menu.continue");
             labels[NewGame] = Loc.Get("menu.new_game");
             labels[Options] = Loc.Get("menu.options");
+            labels[Credits] = Loc.Get("menu.credits");
             labels[Quit] = Loc.Get("menu.quit");
             confirmText = Loc.Get("menu.new_game_confirm");
             noSaveText = Loc.Get("menu.no_save");
@@ -67,10 +68,10 @@ namespace BrambleSong.UI
         private void EnsureRects()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            if (rects.Length == 4 && w == rectsForW && h == rectsForH) return;
+            if (rects.Length == Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.VerticalList(w, h, 4, 200, h / 2 + 10);
+            rects = MenuLayout.VerticalList(w, h, Count, 200, h / 2 - 4);
         }
 
         protected override void OnCursorMoved()
@@ -97,6 +98,10 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new OptionsScreen());
                     break;
+                case Credits:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new CreditsScreen());
+                    break;
                 case Quit:
                     UiAudio.Play(UiSfx.Back);
                     Application.Quit();
@@ -117,10 +122,10 @@ namespace BrambleSong.UI
             TitleBackdrop.Draw(w, h);
             MenuDraw.Text(new UiRect(0, h / 2 - 90, w, 40), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             MenuDraw.Text(new UiRect(0, h / 2 - 54, w, 20), subtitle, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Count; i++)
                 MenuDraw.Item(rects[i], labels[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
 
-            var note = new UiRect(0, rects[3].Bottom + 8, w, 20);
+            var note = new UiRect(0, rects[Count - 1].Bottom + 6, w, 20);
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(NewGame, now)) MenuDraw.Text(note, confirmText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             else if (!hasSave && Selected == NewGame) MenuDraw.Text(note, noSaveText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
