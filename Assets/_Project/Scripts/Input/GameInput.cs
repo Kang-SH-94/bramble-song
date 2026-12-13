@@ -1,0 +1,263 @@
+// 역할: 게임의 모든 입력 행동(Input System)을 코드로 만들고, 바꾼 키를 옵션 파일에 저장·복원한다.
+// 붙이는 곳: 없음 (정적 도구). Play를 누르면 씬보다 먼저 스스로 만들어진다.
+// 화면 코드는 키를 직접 읽지 않고 GameInput.Interact.WasPressedThisFrame()처럼 행동을 읽는다 (작업 규칙 10번: 키는 옵션에서 바꿀 수 있어야 한다).
+// .inputactions 파일 대신 코드로 만드는 이유: 행동 목록이 기획서 조작표와 한눈에 맞는지 보이고, 결과 파일이 git 변경 목록에 뜨지 않는다.
+using System;
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using BrambleSong.Settings;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BrambleSong.Controls
+{
+    /// <summary>옵션 화면의 키 바꾸기 칸 하나 (행동 + 그 행동의 몇 번째 연결인지 + 칸 이름 번역 키).</summary>
+    public sealed class RebindSlot
+    {
+        public readonly InputAction Action;
+        public readonly int BindingIndex;
+        public readonly string LabelKey;
+
+        public RebindSlot(InputAction action, int bindingIndex, string labelKey)
+        {
+            Action = action;
+            BindingIndex = bindingIndex;
+            LabelKey = labelKey;
+        }
+
+        public string EffectivePath { get { return Action.bindings[BindingIndex].effectivePath; } }
+    }
+
+    public static class GameInput
+    {
+        public static InputActionAsset Asset { get; private set; }
+
+        /// <summary>놀이 행동. 일시정지 중에는 꺼져서 눌린 키가 풀린다.</summary>
+        public static InputActionMap Gameplay { get; private set; }
+
+        /// <summary>메뉴 행동. 항상 켜져 있다.</summary>
+        public static InputActionMap Ui { get; private set; }
+
+        public static InputAction Move { get; private set; }
+        public static InputAction Sneak { get; private set; }
+        /// <summary>연주 도·레·미·솔 (0~3).</summary>
+        public static InputAction[] Play { get; private set; }
+        public static InputAction SwitchInstrument { get; private set; }
+        public static InputAction Interact { get; private set; }
+        public static InputAction Cheer { get; private set; }
+
+        public static InputAction Pause { get; private set; }
+        public static InputAction Navigate { get; private set; }
+        public static InputAction Confirm { get; private set; }
+        public static InputAction Cancel { get; private set; }
+
+        /// <summary>옵션 화면에 보여 줄 키 바꾸기 칸 목록 (순서대로 보인다). 일시정지(Esc)는 잠김을 막으려고 바꿀 수 없게 뺐다.</summary>
+        public static readonly List<RebindSlot> RebindSlots = new List<RebindSlot>();
+
+        /// <summary>키 이름이 바뀌면(키 변경, 되돌리기) 울린다. 받는 곳: 조작 안내 칸, 옵션 화면 조작 탭.</summary>
+        public static event Action BindingsChanged;
+
+        // 행동별 안내용 키 이름. 매 프레임 문자열을 만들지 않게 키가 바뀔 때만 새로 만든다 (작업 규칙 1번).
+        private static readonly Dictionary<InputAction, string> labelCache = new Dictionary<InputAction, string>();
+
+        private static InputActionRebindingExtensions.RebindingOperation activeRebind;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            if (activeRebind != null) { activeRebind.Dispose(); activeRebind = null; }
+            if (Asset != null) { Asset.Disable(); UnityEngine.Object.Destroy(Asset); }
+            Asset = null;
+            RebindSlots.Clear();
+            labelCache.Clear();
+            BindingsChanged = null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Boot()
+        {
+            Build();
+            LoadOverrides(GameSettings.Data.KeyBindings);
+            Asset.Enable();
+        }
+
+        private static void Build()
+        {
+            Asset = ScriptableObject.CreateInstance<InputActionAsset>();
+            Asset.name = "GameInput";
+
+            // ---- 놀이 (기획서 조작표) ----
+            Gameplay = Asset.AddActionMap("Gameplay");
+
+            Move = Gameplay.AddAction("Move", InputActionType.Value, expectedControlLayout: "Vector2");
+            // 첫 번째 묶음(WASD)은 바꿀 수 있고, 두 번째 묶음(방향키)은 늘 같이 쓸 수 있게 둔다.
+            Move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            Move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+
+            Sneak = Gameplay.AddAction("Sneak", InputActionType.Button, "<Keyboard>/leftShift");
+            Play = new InputAction[4];
+            for (int i = 0; i < 4; i++)
+                Play[i] = Gameplay.AddAction("Play" + (i + 1), InputActionType.Button, "<Keyboard>/" + (i + 1));
+            SwitchInstrument = Gameplay.AddAction("SwitchInstrument", InputActionType.Button, "<Keyboard>/q");
+            Interact = Gameplay.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            Cheer = Gameplay.AddAction("Cheer", InputActionType.Button, "<Keyboard>/space");
+
+            // ---- 메뉴 ----
+            Ui = Asset.AddActionMap("UI");
+            Pause = Ui.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            Navigate = Ui.AddAction("Navigate", InputActionType.Value, expectedControlLayout: "Vector2");
+            Navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+            Navigate.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            Confirm = Ui.AddAction("Confirm", InputActionType.Button, "<Keyboard>/enter");
+            Confirm.AddBinding("<Keyboard>/space");
+            Confirm.AddBinding("<Keyboard>/numpadEnter");
+            Cancel = Ui.AddAction("Cancel", InputActionType.Button, "<Keyboard>/escape");
+            Cancel.AddBinding("<Keyboard>/backspace");
+
+            // ---- 옵션에서 바꿀 수 있는 칸 ----
+            // Move의 연결 번호: 0 = 첫 묶음 머리, 1~4 = 위·아래·왼쪽·오른쪽 (AddCompositeBinding 순서 그대로).
+            RebindSlots.Add(new RebindSlot(Move, 1, "action.move_up"));
+            RebindSlots.Add(new RebindSlot(Move, 2, "action.move_down"));
+            RebindSlots.Add(new RebindSlot(Move, 3, "action.move_left"));
+            RebindSlots.Add(new RebindSlot(Move, 4, "action.move_right"));
+            RebindSlots.Add(new RebindSlot(Sneak, 0, "action.sneak"));
+            for (int i = 0; i < 4; i++) RebindSlots.Add(new RebindSlot(Play[i], 0, "action.play" + (i + 1)));
+            RebindSlots.Add(new RebindSlot(SwitchInstrument, 0, "action.switch_instrument"));
+            RebindSlots.Add(new RebindSlot(Interact, 0, "action.interact"));
+            RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
+
+            RefreshLabels();
+        }
+
+        /// <summary>
+        /// 안내 글에 넣을 지금 키 이름 (작업 규칙 10번: 안내에는 지금 설정된 키 이름).
+        /// 미리 만들어 둔 글자를 돌려주므로 매 프레임 불러도 메모리를 새로 쓰지 않는다.
+        /// </summary>
+        public static string KeyLabel(InputAction action)
+        {
+            string label;
+            return action != null && labelCache.TryGetValue(action, out label) ? label : string.Empty;
+        }
+
+        /// <summary>연주 키 넷을 한 줄로 ("1 2 3 4").</summary>
+        public static string PlayKeysLabel { get; private set; }
+
+        private static void RefreshLabels()
+        {
+            labelCache.Clear();
+            foreach (var map in Asset.actionMaps)
+            {
+                foreach (var action in map.actions)
+                {
+                    if (action == Move)
+                    {
+                        // 이동은 묶음 네 칸을 이어서 보여 준다 ("WASD").
+                        labelCache[action] = KeyNames.Short(Move.bindings[1].effectivePath) + KeyNames.Short(Move.bindings[3].effectivePath)
+                            + KeyNames.Short(Move.bindings[2].effectivePath) + KeyNames.Short(Move.bindings[4].effectivePath);
+                        continue;
+                    }
+                    labelCache[action] = action.bindings.Count > 0 ? KeyNames.Short(FirstPlainBinding(action).effectivePath) : string.Empty;
+                }
+            }
+            PlayKeysLabel = KeyLabel(Play[0]) + " " + KeyLabel(Play[1]) + " " + KeyLabel(Play[2]) + " " + KeyLabel(Play[3]);
+        }
+
+        private static InputBinding FirstPlainBinding(InputAction action)
+        {
+            for (int i = 0; i < action.bindings.Count; i++)
+                if (!action.bindings[i].isComposite && !action.bindings[i].isPartOfComposite) return action.bindings[i];
+            return action.bindings[0];
+        }
+
+        // ---------------- 키 바꾸기 ----------------
+
+        public static bool IsRebinding { get { return activeRebind != null; } }
+
+        /// <summary>
+        /// 키 바꾸기를 시작한다. 다음에 누른 키가 새 키가 되고, Esc는 취소다.
+        /// 다른 칸이 이미 그 키를 쓰면 두 칸의 키를 서로 바꾸고 onDone(겹친 칸)을 알려 준다. 겹침이 없거나 취소면 null.
+        /// </summary>
+        public static void StartRebind(RebindSlot slot, Action<RebindSlot> onDone)
+        {
+            if (activeRebind != null) return;
+            string oldPath = slot.EffectivePath;
+            Gameplay.Disable(); // 바꾸는 동안 누른 키가 놀이 행동으로 새지 않게 끈다
+            activeRebind = slot.Action.PerformInteractiveRebinding(slot.BindingIndex)
+                .WithControlsHavingToMatchPath("<Keyboard>")
+                .WithControlsExcluding("<Keyboard>/escape")
+                .WithCancelingThrough("<Keyboard>/escape")
+                .OnMatchWaitForAnother(0.05f)
+                .OnComplete(op =>
+                {
+                    RebindSlot swapped = SwapIfConflict(slot, oldPath);
+                    FinishRebind();
+                    if (onDone != null) onDone(swapped);
+                })
+                .OnCancel(op =>
+                {
+                    FinishRebind();
+                    if (onDone != null) onDone(null);
+                })
+                .Start();
+        }
+
+        private static RebindSlot SwapIfConflict(RebindSlot changed, string oldPath)
+        {
+            var paths = new List<string>(RebindSlots.Count);
+            int changedIndex = -1;
+            for (int i = 0; i < RebindSlots.Count; i++)
+            {
+                paths.Add(RebindSlots[i].EffectivePath);
+                if (RebindSlots[i] == changed) changedIndex = i;
+            }
+            int other = KeyNames.FindConflict(paths, changedIndex, changed.EffectivePath);
+            if (other < 0) return null;
+            var slot = RebindSlots[other];
+            slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath);
+            return slot;
+        }
+
+        private static void FinishRebind()
+        {
+            if (activeRebind != null) { activeRebind.Dispose(); activeRebind = null; }
+            Gameplay.Enable();
+            SaveOverrides();
+        }
+
+        /// <summary>모든 키를 기본값으로 되돌린다.</summary>
+        public static void ResetAllBindings()
+        {
+            Asset.RemoveAllBindingOverrides();
+            SaveOverrides();
+        }
+
+        private static void LoadOverrides(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+            try { Asset.LoadBindingOverridesFromJson(json); }
+            catch (Exception e)
+            {
+                // 망가진 키 설정 때문에 게임이 안 켜지면 안 되므로 기본 키로 시작한다.
+                Debug.LogWarning("[Input] 저장된 키 설정을 읽지 못해 기본 키로 시작해요: " + e.Message);
+                Asset.RemoveAllBindingOverrides();
+            }
+            RefreshLabels();
+        }
+
+        private static void SaveOverrides()
+        {
+            RefreshLabels();
+            GameSettings.Data.KeyBindings = Asset.SaveBindingOverridesAsJson();
+            GameSettings.Commit();
+            if (BindingsChanged != null) BindingsChanged();
+        }
+    }
+}

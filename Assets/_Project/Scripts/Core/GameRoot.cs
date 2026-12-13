@@ -1,0 +1,144 @@
+// 역할: 게임 전체의 뿌리. 저장 데이터, 오늘의 진행(시간대, 달아난 괴물), 화면 넘기기(마을 ↔ 지도 ↔ 서식지), 창 포커스 일시정지.
+// 붙이는 곳: 직접 붙이지 않는다. Play를 누르면 어떤 씬에서든 스스로 하나 만들어진다(RuntimeInitializeOnLoadMethod).
+// 화면은 각 스레드가 ScreenFactories에 등록한다. 예: GameRoot.ScreenFactories[GameScreen.Village] = parent => VillageScreen.Create(parent);
+using System;
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    /// <summary>저장되지 않지만 숫자를 직접 적어 둔다(작업 규칙 9번 습관).</summary>
+    public enum GameScreen { Village = 0, Map = 1, Habitat = 2 }
+
+    /// <summary>오늘 하루 동안만 기억하는 것(저장하지 않는다. 게임을 껐다 켜면 그날 아침부터).</summary>
+    public sealed class DayProgress
+    {
+        /// <summary>다음에 갈 시간대(0 아침 ~ 3 밤). 4면 오늘은 끝.</summary>
+        public int NextSlot;
+        public readonly List<string> FledToday = new List<string>();
+
+        public bool IsOver { get { return NextSlot > (int)TimeSlot.Night; } }
+    }
+
+    public sealed class GameRoot : MonoBehaviour
+    {
+        public static GameRoot Instance { get; private set; }
+
+        /// <summary>화면 만들기 함수. 받은 부모 아래에 화면 오브젝트를 만들어 돌려준다.</summary>
+        public static readonly Dictionary<GameScreen, Func<Transform, GameObject>> ScreenFactories = new Dictionary<GameScreen, Func<Transform, GameObject>>();
+
+        public SaveData Save { get; private set; }
+        public DayProgress Day { get; private set; }
+        public GameScreen Current { get; private set; }
+        public Camera WorldCamera { get; private set; }
+        public LowResView View { get; private set; }
+
+        /// <summary>창이 포커스를 잃어 멈춘 상태. 화면들은 이때 입력과 시간을 멈춘다 (작업 규칙 2번).</summary>
+        public bool FocusPaused { get; private set; }
+
+        /// <summary>서식지 화면이 받을 인자(어느 서식지로 가는지).</summary>
+        public HabitatId PendingHabitat { get; set; }
+
+        private GameObject screenRoot;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("GameRoot");
+            DontDestroyOnLoad(go);
+            go.AddComponent<GameRoot>();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            // 프레임 제한·수직동기화는 옵션(GameSettings)이 씬보다 먼저 정한다. 여기서 덮어쓰지 않는다.
+            Save = SaveService.Load();
+            Day = new DayProgress();
+            SetupCamera();
+        }
+
+        private void Start()
+        {
+            // 마을 화면이 아직 없으면(마을 스레드 작업 전) 지도부터 시작한다.
+            GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
+        }
+
+        public void GoTo(GameScreen screen)
+        {
+            if (screenRoot != null) Destroy(screenRoot);
+            Current = screen;
+            Func<Transform, GameObject> factory;
+            if (!ScreenFactories.TryGetValue(screen, out factory))
+            {
+                Debug.LogError("[GameRoot] 이 화면을 만드는 코드가 등록되지 않았어요: " + screen);
+                return;
+            }
+            screenRoot = factory(transform);
+        }
+
+        public void StoreSave()
+        {
+            SaveService.Store(Save);
+        }
+
+        /// <summary>하루를 끝낸다: 수입, 알 깨기, 날짜 넘기기, 저장. 마을 화면이 결과를 보여 준다.</summary>
+        public DayEndReport EndDay()
+        {
+            var report = DayFlow.EndDay(Save, new SeededRandom(Save.Day * 7919 + 13));
+            Day = new DayProgress();
+            StoreSave();
+            return report;
+        }
+
+        /// <summary>지금 목장 레벨로 열린 구역(괴물 등장 조건 검사용).</summary>
+        public HashSet<RanchArea> RanchAreas()
+        {
+            return BuildingRules.OpenAreas(Save.LevelOf(BuildingId.Ranch));
+        }
+
+        private void SetupCamera()
+        {
+            var camGo = new GameObject("WorldCamera");
+            camGo.transform.SetParent(transform, false);
+            WorldCamera = camGo.AddComponent<Camera>();
+            WorldCamera.orthographic = true;
+            WorldCamera.orthographicSize = Units.ScreenHeight / 2f / Units.PixelsPerUnit;
+            WorldCamera.clearFlags = CameraClearFlags.SolidColor;
+            WorldCamera.backgroundColor = new Color(0.08f, 0.1f, 0.09f);
+            WorldCamera.transform.position = new Vector3(0, 0, -10);
+            // 탑뷰라 아래쪽(y가 낮은) 물체가 앞에 오게 한다 (작업 규칙 10번).
+            WorldCamera.transparencySortMode = TransparencySortMode.CustomAxis;
+            WorldCamera.transparencySortAxis = new Vector3(0, 1, 0);
+            View = camGo.AddComponent<LowResView>();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) FocusPaused = true;
+        }
+
+        private void Update()
+        {
+            // 포커스를 다시 얻은 뒤 아무 키나 마우스를 누르면 이어서 한다.
+            if (!FocusPaused || !Application.isFocused) return;
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            var m = UnityEngine.InputSystem.Mouse.current;
+            if ((k != null && k.anyKey.wasPressedThisFrame) || (m != null && m.leftButton.wasPressedThisFrame))
+                FocusPaused = false;
+        }
+
+        private void OnGUI()
+        {
+            if (!FocusPaused) return;
+            GUI.depth = -100;
+            var r = new Rect(0, 0, Screen.width, Screen.height);
+            GUI.color = new Color(0, 0, 0, 0.55f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(r, Hud.Text("common.paused", "멈췄어요. 누르면 이어서 해요"), Hud.Style(22, TextAnchor.MiddleCenter));
+        }
+    }
+}
