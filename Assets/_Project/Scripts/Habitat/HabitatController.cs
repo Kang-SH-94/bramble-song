@@ -68,6 +68,20 @@ namespace BrambleSong
         public bool RanchFull;
     }
 
+    /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
+    public sealed class VisitSummary
+    {
+        public HabitatId Habitat;
+        public TimeSlot Time;
+        public readonly List<string> Caught = new List<string>();
+        public readonly int[] Materials = new int[(int)CraftMaterial.Fang + 1];
+        public int Coins;
+        public int Hints;
+        public readonly List<string> LevelUps = new List<string>();
+        public readonly List<string> Downed = new List<string>();
+        public bool ChasedOut;
+    }
+
     public sealed class HabitatController : MonoBehaviour
     {
         // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
@@ -126,6 +140,7 @@ namespace BrambleSong
         private float trailTimer;
         private int scheduledLoops;
         private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
+        private VisitSummary summary;
 
         public IReadOnlyList<HabitatMessage> Messages { get { return messages; } }
 
@@ -141,6 +156,7 @@ namespace BrambleSong
             Weather = DayRules.WeatherOf(save.Day);
             random = new SeededRandom(EncounterRules.Seed(save.Day, time, habitatId) * 31 + 7);
             layout = HabitatLayout.Generate(Habitat);
+            summary = new VisitSummary { Habitat = habitatId, Time = time };
 
             var ctx = new VisitContext { Day = save.Day, Time = time, Weather = Weather, RanchAreas = root.RanchAreas() };
             var party = new List<string>();
@@ -490,13 +506,18 @@ namespace BrambleSong
                 AudioService.PlaySfx(SoundKeys.Gather);
                 Player.PlayAction("act.pickup", 0.5f);
                 Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
+                summary.Materials[(int)got.Kind] += got.Amount;
             }
             if (b.Trace != null && b.Trace.SpeciesId != null)
             {
                 var spec = MonsterCatalog.Get(b.Trace.SpeciesId);
                 var dex = save.DexFor(spec.Id);
                 var key = HintText.HintKey(b.Trace.Reason);
-                if (!dex.HintKeys.Contains(key)) dex.HintKeys.Add(key);
+                if (!dex.HintKeys.Contains(key))
+                {
+                    dex.HintKeys.Add(key);
+                    summary.Hints++;
+                }
                 AudioService.PlaySfx(SoundKeys.Clue);
                 Say(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
             }
@@ -795,6 +816,8 @@ namespace BrambleSong
             if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
             else res.RanchFull = true;
             save.Coins += res.Reward;
+            summary.Coins += res.Reward;
+            if (!res.RanchFull) summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
             var dex = save.DexFor(spec.Id);
             dex.Caught = true;
             dex.KnowsInstrument = true;
@@ -808,6 +831,7 @@ namespace BrambleSong
                 Fierce.Tamed = true;
                 tamedFierce = true;
                 save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
+                summary.Materials[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
                 if (Fierce.Ring != null) Fierce.Ring.enabled = false;
                 Fierce.Actor.gameObject.SetActive(false);
             }
@@ -933,6 +957,7 @@ namespace BrambleSong
                 {
                     // 동료가 없으면 플레이어가 놀라 서식지에서 도망친다.
                     Say(Hud.Text("habitat.player_fled", "사나운 괴물에게 쫓겨 서식지를 빠져나왔어요."));
+                    summary.ChasedOut = true;
                     Leave();
                 }
             }
@@ -991,6 +1016,7 @@ namespace BrambleSong
         {
             c.Down = true;
             root.Day.DownedToday.Add(c.Monster.Id);
+            summary.Downed.Add(HintText.MonsterName(c.Spec.Id));
             HabitatFx.Poof(transform, c.Actor.transform.position);
             AudioService.PlaySfx(SoundKeys.BattleCompanionDown);
             c.Actor.gameObject.SetActive(false);
@@ -1139,10 +1165,11 @@ namespace BrambleSong
                 if (c.Down) continue;
                 int ups = c.Monster.GainExp(exp, random);
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
-                if (ups > 0) Say(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
+                if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
             CalmSound.Current.StopMusic();
             root.StoreSave();
+            MapScreen.PendingSummary = summary;
             root.GoTo(GameScreen.Map);
         }
 
