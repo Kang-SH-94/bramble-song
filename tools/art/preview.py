@@ -288,6 +288,65 @@ def rowh_of(places, y0, scale):
     return max(im.height * scale for _, im, _, y in places if y == y0)
 
 
+def ambient(time, weather, habitat):
+    """AmbientLightRules.For와 같은 값(시안용)."""
+    a = {"morning": [1.0, .95, .85, .95], "day": [1, 1, 1, 1], "evening": [1.0, .80, .72, .82], "night": [.58, .68, .95, .55]}[time]
+    if weather == "rain":
+        a[0] *= .88; a[1] *= .92; a[3] *= .85
+    elif weather == "fog":
+        a = [a[0] * .8 + .18, a[1] * .8 + .18, a[2] * .8 + .2, a[3] * .9]
+    if habitat == "spring":
+        a[2] = min(1, a[2] * 1.05)
+    elif habitat == "swamp":
+        a[0] *= .92; a[2] *= .9; a[3] *= .92
+    elif habitat == "cave":
+        a[0] *= .9; a[1] *= .88; a[3] *= .8
+    a = [min(1, max(0, v)) for v in a[:3]] + [max(.38, a[3])]
+    return [v * a[3] for v in a[:3]]
+
+
+def tint(im, rgb):
+    r, g, b = im.convert("RGB").split()
+    return Image.merge("RGB", [ch.point(lambda v, k=k: int(v * k)) for ch, k in zip((r, g, b), rgb)])
+
+
+def weather_layer(art, kind, seed=1):
+    lay = Image.new("RGBA", (BW, BH), (0, 0, 0, 0)); r = random.Random(seed)
+    if kind == "rain":
+        for _ in range(70):
+            lay.alpha_composite(art["fx.rain"][0], (r.randrange(BW), r.randrange(BH)))
+        for _ in range(20):
+            lay.alpha_composite(art["fx.splash"][0], (r.randrange(BW), r.randrange(60, BH)))
+    elif kind == "fog":
+        for _ in range(7):
+            lay.alpha_composite(art["fx.fog"][0], (r.randrange(-40, BW), r.randrange(40, BH - 20)))
+    return lay
+
+
+def times_sheet(art):
+    names = [("morning", "아침"), ("day", "낮"), ("evening", "저녁"), ("night", "밤")]
+    out = Image.new("RGB", (BW * 2 * 2 + 30, BH * 2 * 2 + 30), (34, 30, 36)); d = ImageDraw.Draw(out)
+    base = habitat_scene(art, "glade").resize((BW * 2, BH * 2), Image.NEAREST)
+    for i, (k, label) in enumerate(names):
+        im = tint(base, ambient(k, "sun", "glade"))
+        x, y = 10 + (i % 2) * (BW * 2 + 10), 10 + (i // 2) * (BH * 2 + 10)
+        out.paste(im, (x, y)); d.rounded_rectangle((x + 8, y + BH * 2 - 44, x + 160, y + BH * 2 - 8), 6, fill=(30, 26, 32))
+        d.text((x + 18, y + BH * 2 - 40), "숲속 빈터 · " + label, font=font(20), fill=(240, 163, 60))
+    return out
+
+
+def weather_sheet(art):
+    out = Image.new("RGB", (BW * 2 * 2 + 30, BH * 2 + 20), (34, 30, 36)); d = ImageDraw.Draw(out)
+    for i, (hid, w, t, label) in enumerate([("swamp", "rain", "day", "늪 · 비 · 낮"), ("cave", "fog", "evening", "동굴 입구 · 안개 · 저녁")]):
+        s = habitat_scene(art, hid).resize((BW, BH), Image.NEAREST).convert("RGBA")
+        s.alpha_composite(weather_layer(art, w))
+        im = tint(s.resize((BW * 2, BH * 2), Image.NEAREST), ambient(t, w, hid))
+        x = 10 + i * (BW * 2 + 10); out.paste(im, (x, 10))
+        d.rounded_rectangle((x + 8, BH * 2 - 34, x + 280, BH * 2 + 2), 6, fill=(30, 26, 32))
+        d.text((x + 18, BH * 2 - 30), label, font=font(20), fill=(240, 163, 60))
+    return out
+
+
 def main(outdir):
     os.makedirs(outdir, exist_ok=True)
     art, sprites = load()
@@ -306,6 +365,8 @@ def main(outdir):
     for hid in HABITAT:
         keys = [k for k in art if k.startswith(f"habitat.{hid}.")]
         props_sheet(art, f"{HABITAT[hid][0]} 타일과 소품 (4배)", keys).convert("RGB").save(os.path.join(outdir, f"props-{hid}.png"))
+    times_sheet(art).save(os.path.join(outdir, "light-times.png"))
+    weather_sheet(art).save(os.path.join(outdir, "light-weather.png"))
     print("시안 저장:", outdir)
 
 
