@@ -1,0 +1,158 @@
+// 역할: 괴물 도감 창. 왼쪽에 괴물 목록(잡은 수/전체), 오른쪽에 고른 괴물의 그림·설명·알아낸 것.
+//       잡은 괴물: 그림, 이름, 설명, 좋아하는 악기, 나오는 서식지·시간·날씨, 필요한 동료·목장 구역, 능력.
+//       못 잡은 괴물: 그림자와 "???", 지금까지 모은 단서만.
+// 붙이는 곳: 없음 (정적 도구). 지도 화면이 Q로 열고 닫는다. 마을 화면에서도 Open/Update/Draw를 부르면 같은 창을 쓴다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public static class DexPanel
+    {
+        public static bool IsOpen { get; private set; }
+        private static int selected;
+        private static List<string> order;
+        private static bool held;
+
+        public static void Open()
+        {
+            IsOpen = true;
+            if (order == null)
+            {
+                order = new List<string>(MonsterCatalog.All.Keys);
+                // 기획 순서(약한 괴물 → 드문 괴물 → 사나운 괴물)대로: 사나운 괴물을 맨 뒤로.
+                order.Sort((a, b) =>
+                {
+                    var sa = MonsterCatalog.Get(a);
+                    var sb = MonsterCatalog.Get(b);
+                    int fa = sa.IsFierce ? 2 : sa.IsRare ? 1 : 0;
+                    int fb = sb.IsFierce ? 2 : sb.IsRare ? 1 : 0;
+                    if (fa != fb) return fa.CompareTo(fb);
+                    return sa.CalmNeed.CompareTo(sb.CalmNeed);
+                });
+            }
+        }
+
+        public static void Close()
+        {
+            IsOpen = false;
+        }
+
+        /// <summary>열려 있을 때 매 프레임 부른다. 위아래로 고르고, 뒤로(Esc) 키로 닫는다.</summary>
+        public static void Update()
+        {
+            if (!IsOpen) return;
+            var move = PlayInput.Move;
+            if (Mathf.Abs(move.y) > 0.5f)
+            {
+                if (!held)
+                {
+                    selected = (selected + (move.y > 0 ? -1 : 1) + order.Count) % order.Count;
+                    held = true;
+                }
+            }
+            else held = false;
+            if (PlayInput.Back || PlayInput.SwitchInstrument) Close();
+        }
+
+        public static void Draw(Rect area, float s)
+        {
+            if (!IsOpen || order == null) return;
+            var save = GameRoot.Instance.Save;
+            var r = new Rect(area.x + 12 * s, area.y + 12 * s, area.width - 24 * s, area.height - 24 * s);
+            Hud.Box(r, 0.96f);
+            int caught = 0;
+            foreach (var id in order) if (save.DexFor(id).Caught) caught++;
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s),
+                Hud.Format("dex.title", "괴물 도감  {0} / {1}", caught, order.Count), Hud.Style(12, TextAnchor.UpperLeft, true));
+
+            // 목록
+            float ly = r.y + 30 * s;
+            float lw = 150 * s;
+            for (int i = 0; i < order.Count; i++)
+            {
+                var dex = save.DexFor(order[i]);
+                var row = new Rect(r.x + 8 * s, ly + i * 18 * s, lw, 17 * s);
+                if (i == selected) Hud.Fill(row, new Color(0.25f, 0.33f, 0.24f));
+                string name = dex.Caught ? HintText.MonsterName(order[i]) : "???";
+                string mark = dex.Caught ? "★ " : dex.HintKeys.Count > 0 ? "· " : "  ";
+                GUI.Label(new Rect(row.x + 4 * s, row.y, row.width - 4 * s, row.height), mark + name, Hud.Style(11, TextAnchor.MiddleLeft));
+            }
+
+            // 고른 괴물
+            var id0 = order[selected];
+            var spec = MonsterCatalog.Get(id0);
+            var d = save.DexFor(id0);
+            float dx = r.x + lw + 20 * s, dw = r.xMax - dx - 10 * s;
+            var portrait = new Rect(dx, r.y + 30 * s, 64 * s, 64 * s);
+            Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            var sp = SpriteRegistry.Frame("monster." + id0, "idle", 0);
+            var c = GUI.color;
+            if (!d.Caught) GUI.color = new Color(0, 0, 0, 0.85f); // 못 잡은 괴물은 그림자로
+            CalmHud.DrawSprite(portrait, sp);
+            GUI.color = c;
+
+            float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
+            GUI.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
+            string tag = spec.IsFierce ? Hud.Text("dex.fierce", "사나운 괴물") : spec.IsRare ? Hud.Text("dex.rare", "드문 괴물") : "";
+            GUI.Label(new Rect(tx, portrait.y + 18 * s, tw, 16 * s), tag, Hud.Style(11));
+            if (d.Caught)
+                GUI.Label(new Rect(tx, portrait.y + 34 * s, tw, 32 * s), HintText.AbilityText(id0), Hud.Style(11));
+
+            float y = portrait.yMax + 8 * s;
+            var st = Hud.Style(11);
+            if (d.Caught)
+            {
+                y = Line(dx, y, dw, s, HintText.MonsterDescription(id0), st);
+                y = Line(dx, y, dw, s, Hud.Format("dex.where", "나오는 곳: {0}", Habitats(spec)), st);
+                y = Line(dx, y, dw, s, Hud.Format("dex.when", "때: {0} · 날씨: {1}",
+                    spec.Times.Length > 0 ? HintText.Times(spec.Times) : Hud.Text("dex.any", "언제나"),
+                    spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : Hud.Text("dex.any", "언제나")), st);
+                if (spec.RequiredCompanionId != null)
+                    y = Line(dx, y, dw, s, Hud.Format("dex.needs_companion", "함께 가야 할 동료: {0}", HintText.MonsterName(spec.RequiredCompanionId)), st);
+                if (spec.RequiredArea != RanchArea.None)
+                    y = Line(dx, y, dw, s, Hud.Format("dex.needs_area", "목장에 있어야 할 구역: {0}", HintText.AreaName(spec.RequiredArea)), st);
+            }
+            if (d.KnowsInstrument)
+                y = Line(dx, y, dw, s, Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)), st);
+            if (!d.Caught)
+            {
+                if (d.HintKeys.Count == 0)
+                    y = Line(dx, y, dw, s, Hud.Text("dex.unknown", "아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요."), st);
+                foreach (var key in d.HintKeys)
+                    y = Line(dx, y, dw, s, "· " + HintFromKey(spec, key), st);
+            }
+
+            Hud.KeyCap(r.x + 10 * s, r.yMax - 24 * s, PlayInput.KeyName("Move"), Hud.Text("dex.key.pick", "고르기"));
+            Hud.KeyCap(r.x + 120 * s, r.yMax - 24 * s, "Esc", Hud.Text("dex.key.close", "닫기"));
+        }
+
+        private static float Line(float x, float y, float w, float s, string text, GUIStyle st)
+        {
+            float h = st.CalcHeight(new GUIContent(text), w);
+            GUI.Label(new Rect(x, y, w, h), text, st);
+            return y + h + 3 * s;
+        }
+
+        private static string Habitats(MonsterSpec spec)
+        {
+            var parts = new string[spec.Habitats.Length];
+            for (int i = 0; i < parts.Length; i++) parts[i] = HintText.HabitatName(spec.Habitats[i]);
+            return string.Join(", ", parts);
+        }
+
+        private static string HintFromKey(MonsterSpec spec, string key)
+        {
+            switch (key)
+            {
+                case "hint.wrong_time": return HintText.Describe(spec, AbsenceReason.WrongTime);
+                case "hint.wrong_weather": return HintText.Describe(spec, AbsenceReason.WrongWeather);
+                case "hint.needs_companion": return HintText.Describe(spec, AbsenceReason.NeedsCompanion);
+                case "hint.needs_area": return HintText.Describe(spec, AbsenceReason.NeedsRanchArea);
+                case "hint.needs_instrument": return Hud.Text("hint.needs_instrument", "가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.");
+                default: return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
+            }
+        }
+    }
+}

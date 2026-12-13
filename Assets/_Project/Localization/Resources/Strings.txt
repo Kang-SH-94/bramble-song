@@ -365,3 +365,17 @@ calm.note.re	레	Re	レ	Re
 calm.note.mi	미	Mi	ミ	Mi
 calm.note.sol	솔	Sol	ソ	Sol
 village.ranch.wants	{0} 구역을 좋아해요(목장 {1}레벨)	Likes the {0} area (Ranch Lv {1})	{0}エリアが好き(牧場レベル{1})	喜欢{0}区(牧场等级{1})
+dex.title	괴물 도감  {0} / {1}	Monster Book  {0} / {1}	怪物図鑑  {0} / {1}	怪物图鉴  {0} / {1}
+dex.fierce	사나운 괴물	Fierce monster	荒ぶる怪物	凶猛怪物
+dex.rare	드문 괴물	Rare monster	珍しい怪物	稀有怪物
+dex.where	나오는 곳: {0}	Found in: {0}	出る場所：{0}	出没地点：{0}
+dex.when	때: {0} · 날씨: {1}	Time: {0} · Weather: {1}	時間：{0} · 天気：{1}	时间：{0} · 天气：{1}
+dex.any	언제나	any	いつでも	任何时候
+dex.needs_companion	함께 가야 할 동료: {0}	Bring along: {0}	いっしょに行く仲間：{0}	需要同伴：{0}
+dex.needs_area	목장에 있어야 할 구역: {0}	Ranch area needed: {0}	牧場に必要なエリア：{0}	牧场需要的区域：{0}
+dex.instrument	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器：{0}	喜欢的乐器：{0}
+dex.unknown	아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요.	Nothing known yet. Check traces in the habitats.	まだ何もわかりません。すみかの足あとを調べましょう。	还什么都不知道。去调查栖息地的痕迹吧。
+dex.key.pick	고르기	Select	選ぶ	选择
+dex.key.close	닫기	Close	閉じる	关闭
+hint.needs_instrument	가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.	None of your instruments worked. You need another one.	持っている楽器では反応がありませんでした。別の楽器が必要です。	手上的乐器都没有反应。需要别的乐器。
+map.key.dex	도감	Book	図鑑	图鉴

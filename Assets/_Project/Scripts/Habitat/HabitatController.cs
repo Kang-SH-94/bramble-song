@@ -863,9 +863,9 @@ namespace BrambleSong
             }
             else if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
             {
-                f.Windup = 0.35f;
+                f.Windup = 0.5f;
                 f.Actor.PlayAction("attack", 0.5f);
-                AudioService.PlaySfx(SoundKeys.BattleHit, 0.4f, 0.1f);
+                AudioService.PlaySfx(SoundKeys.FierceWindup);
                 return;
             }
             if (to.magnitude <= FierceAttackRange * 1.3f && f.Cooldown <= 0)

@@ -206,14 +206,14 @@ namespace BrambleSong
             }
         }
 
-        private static string Times(TimeSlot[] ts)
+        public static string Times(TimeSlot[] ts)
         {
             var parts = new string[ts.Length];
             for (int i = 0; i < ts.Length; i++) parts[i] = TimeName(ts[i]);
             return string.Join(Hud.Text("common.or", "이나 "), parts);
         }
 
-        private static string Weathers(Weather[] ws)
+        public static string Weathers(Weather[] ws)
         {
             var parts = new string[ws.Length];
             for (int i = 0; i < ws.Length; i++) parts[i] = WeatherName(ws[i]);
