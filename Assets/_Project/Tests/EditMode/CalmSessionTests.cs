@@ -25,7 +25,7 @@ namespace BrambleSong.Tests
         public void CountInComesFirstAndKeysAreIgnored()
         {
             var s = New();
-            Assert.AreEqual(4.0, s.StartTime, 1e-9); // 60 BPM 준비 4박
+            Assert.AreEqual(4 * MoodMelodies.ForSpecies("mouse", MonsterCatalog.Get("mouse").StartMood).SecondsPerBeat, s.StartTime, 1e-9); // 준비 4박
             Assert.AreEqual(4, s.CountInLeft(0.01));
             Assert.AreEqual(Judgement.Ignored, s.Play(0, 1.0).Judgement);
             Assert.AreEqual(0, s.Alert.Value);
@@ -135,17 +135,16 @@ namespace BrambleSong.Tests
         [Test]
         public void MoodCanChangeOnLaterLoopsAndTempoFollows()
         {
-            var s = New("deer", rand: 0.0); // 늘 바뀜
+            // 늘 바뀌게(rand 0). 이끼 망토와 이끼거북 동료로 놓침 경계를 줄여, 치지 않고도 두 바퀴를 넘기게 한다.
+            var mods = new AlertModifiers { HasCloak = true, HasCalmCompanion = true };
+            var s = new CalmSession(MonsterCatalog.Get("deer"), 0, 5, 0, mods, new FixedRandom(0.0));
             bool changed = false;
-            for (double t = 0; t < 30 && !changed; t += 0.05)
-            {
-                // 치지 않고 시간만 보낸다. 놓침이 쌓이지만 두 바퀴 안에는 경계가 다 차지 않는다.
+            for (double t = 0; t < 120 && !changed && !s.IsFailed; t += 0.05)
                 changed = s.Tick(t).MoodChanged;
-                if (s.IsFailed) break;
-            }
             Assert.IsTrue(changed);
             Assert.AreNotEqual(MonsterCatalog.Get("deer").StartMood, s.CurrentMood);
-            Assert.AreEqual(60, s.CurrentChart.Bpm); // 궁금(84) → 불안(60)
+            // 빠르기도 바뀐 기분의 악보를 따른다.
+            Assert.AreEqual(MoodMelodies.ForSpecies("deer", s.CurrentMood).Bpm, s.CurrentChart.Bpm);
         }
 
         [Test]
@@ -154,6 +153,22 @@ namespace BrambleSong.Tests
             var s = New("boar", rand: 0.0);
             for (double t = 0; t < 20; t += 0.5) s.Tick(t);
             Assert.IsTrue(s.Loops.All(l => l.Chart.Mood == Mood.Angry));
+        }
+
+        [Test]
+        public void SongBookChartsBecomeJudgedNotes()
+        {
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                var c = MoodMelodies.ForSpecies(spec.Id, spec.StartMood);
+                Assert.Greater(c.Notes.Length, 0, spec.Id);
+                Assert.Greater(c.LoopBeats, 0, spec.Id);
+                foreach (var n in c.Notes)
+                {
+                    Assert.That(n.Note, Is.InRange(0, 3), spec.Id);
+                    Assert.That(n.Beat, Is.LessThan(c.LoopBeats), spec.Id);
+                }
+            }
         }
 
         [Test]
