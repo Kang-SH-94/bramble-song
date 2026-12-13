@@ -281,7 +281,8 @@ namespace BrambleSong
                     if (PlayInput.Confirm || PlayInput.Interact) Phase = HabitatPhase.Explore;
                     break;
             }
-            if (Phase != HabitatPhase.Calm) UpdateFierce(dt);
+            // 달래기와 결과창 동안에는 사나운 괴물도 멈춘다(결과를 읽는 중에 물리지 않게).
+            if (Phase == HabitatPhase.Explore || Phase == HabitatPhase.Probe) UpdateFierce(dt);
             UpdateCompanions(dt);
             UpdateBushVisuals();
             SnapCamera(false);
@@ -606,9 +607,31 @@ namespace BrambleSong
             AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id));
         }
 
+        // 달래는 동안 덤불 앞에 나와 있는 괴물 그림.
+        private Actor revealed;
+
+        private void ShowRevealed()
+        {
+            if (ActiveBush == null || CalmSpec == null) return;
+            if (revealed == null)
+            {
+                revealed = Actor.Create(transform, "Revealed", "monster." + CalmSpec.Id, ActiveBush.Pos + new Vector2(0, -0.7f), "s");
+                revealed.FacingX = Player.transform.position.x < ActiveBush.Pos.x ? -1 : 1;
+            }
+        }
+
+        private void HideRevealed(bool poof)
+        {
+            if (revealed == null) return;
+            if (poof) HabitatFx.Poof(transform, revealed.transform.position);
+            Destroy(revealed.gameObject);
+            revealed = null;
+        }
+
         private void EndProbe()
         {
             bool wasCalming = Phase == HabitatPhase.Calm;
+            HideRevealed(false);
             if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
@@ -634,6 +657,7 @@ namespace BrambleSong
             ScheduleMusic();
             Phase = HabitatPhase.Calm;
             Player.Moving = false;
+            ShowRevealed();
             Player.HoldAction(ActionOf(instrument));
             Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
@@ -788,6 +812,7 @@ namespace BrambleSong
                 Fierce.Actor.gameObject.SetActive(false);
             }
             Result = res;
+            HideRevealed(true);
             Player.StopAction();
             Session = null;
             Probe = null;
