@@ -172,3 +172,5 @@ village.hud.coins	{0}냥	{0} coins	{0}コイン	{0}金币
 instrument.flute.name	피리	Flute	笛	笛子
 instrument.drum.name	북	Drum	太鼓	鼓
 instrument.harp.name	하프	Harp	ハープ	竖琴
+village.toast.first	아래 길로 나가 서식지에서 괴물을 달래 데려와요	Head down the path and calm a monster in the habitats	下の道から出て、すみかでモンスターをなだめて連れてきましょう	沿下方小路出去，到栖息地安抚怪物带回来吧
+village.ranch.resting	오늘은 쉬어요	Resting today	今日はお休み	今天休息

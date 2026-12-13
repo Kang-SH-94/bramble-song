@@ -90,8 +90,11 @@ namespace BrambleSong.Village
                 float x = r.x;
                 float by = y + 20 * s;
                 bool isCompanion = save.CompanionIds.Contains(m.Id);
-                if (VillageGui.Button(new Rect(x, by, 70 * s, 20 * s),
-                        isCompanion ? VillageText.Get("village.ranch.companion_on", "함께 가요") : VillageText.Get("village.ranch.companion_off", "동료로"), true, isCompanion))
+                // 오늘 서식지에서 쓰러진 괴물은 그날은 쉰다(동료로 못 고른다). 이미 동료였다면 빼기만 할 수 있다.
+                bool downed = Ctx.Root.Day.DownedToday.Contains(m.Id);
+                string companionLabel = downed && !isCompanion ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
+                    : isCompanion ? VillageText.Get("village.ranch.companion_on", "함께 가요") : VillageText.Get("village.ranch.companion_off", "동료로");
+                if (VillageGui.Button(new Rect(x, by, 70 * s, 20 * s), companionLabel, !downed || isCompanion, isCompanion))
                     ToggleCompanion(m);
                 x += 76 * s;
                 bool fed = m.LastFedDay == save.Day;
