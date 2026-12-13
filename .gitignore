@@ -46,3 +46,7 @@ Thumbs.db
 # 그림 만들기 메뉴가 만드는 결과물 (원본은 Art/Source 글자 격자). 폴더와 그 .meta만 올린다
 /Assets/_Project/Art/Generated/*
 !/Assets/_Project/Art/Generated/.gitkeep
+
+# 파이썬이 스스로 만드는 캐시
+__pycache__/
+*.pyc
