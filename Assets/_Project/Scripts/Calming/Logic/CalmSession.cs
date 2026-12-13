@@ -1,67 +1,133 @@
-// 역할: 달래기 미니게임 한 번의 규칙(준비 시간, 연습 박자, 박자 판정, 가락, 편안함, 기분 바뀜).
-// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 화면 쪽은 매 프레임 Tick(지금 시간)을 부르고, 키를 누르면 Play를 부른다.
+// 역할: 달래기(리듬 미니게임) 한 번의 규칙: 준비 박, 배경 음악에 맞춘 악보, 판정(완벽·좋음·놓침), 콤보와 어울림, 편안함, 기분 바뀜.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 화면 쪽은 매 프레임 Tick(지금)을, 키를 누르면 Play(음, 지금)를 부른다.
+// "지금"은 소리 시계(AudioSettings.dspTime)에서 소리 지연 보정을 뺀 값을 넘긴다. Time.time은 소리와 어긋난다.
 // 실패하면 IsFailed가 켜지고 그 뒤로는 아무것도 하지 않는다. 부르는 쪽은 결과를 보고 바로 빠져나온다 (작업 규칙 2번).
 using System;
+using System.Collections.Generic;
 
 namespace BrambleSong.Logic
 {
-    public enum PlayResult
+    public enum Judgement
     {
-        Ignored = 0,      // 준비 시간이거나 이미 끝남
-        WrongTiming = 1,  // 박자가 안 맞음
-        WrongNote = 2,    // 다른 음
-        Good = 3,         // 맞음
-        Completed = 4,    // 맞았고 편안함이 다 찼다
-        MoodChanged = 5,  // 맞았고 가락 한 바퀴가 끝나 기분이 바뀌었다
+        Ignored = 0,   // 준비 박이거나 이미 끝남
+        Perfect = 1,
+        Good = 2,
+        Miss = 3,      // 박자가 너무 빠르거나 늦음, 또는 지나감
+        WrongNote = 4, // 박자는 맞았지만 다른 음
+        Stray = 5,     // 근처에 음표가 없는데 누름
     }
 
-    public enum TickResult { None = 0, BeatPassed = 1, BeatMissed = 2, Failed = 3 }
+    public struct PlayOutcome
+    {
+        public Judgement Judgement;
+        /// <summary>누른 시각 - 음표 시각(초). 음수면 빠름, 양수면 느림.</summary>
+        public double Offset;
+        public bool Completed;
+        public bool Failed;
+    }
+
+    public struct TickReport
+    {
+        public int Misses;
+        public bool Failed;
+        /// <summary>이번 Tick에서 새 바퀴로 넘어가며 기분이 바뀌었다.</summary>
+        public bool MoodChanged;
+    }
+
+    /// <summary>악보에 놓인 음표 하나(절대 시각).</summary>
+    public sealed class NoteEvent
+    {
+        public double Time;
+        public int Note;
+        /// <summary>달래기 전체에서 몇 번째 음표인지(0부터). 처음 몇 개는 연습이다.</summary>
+        public int Index;
+        public bool Judged;
+        public Judgement Result;
+    }
+
+    /// <summary>배경 음악 한 바퀴. 화면 쪽은 StartTime에 맞춰 이 빠르기의 음악을 예약 재생한다.</summary>
+    public sealed class LoopEvent
+    {
+        public double StartTime;
+        public MoodChart Chart;
+    }
 
     public sealed class CalmSession
     {
-        public const double CountdownSeconds = 3;
-        public const int WarmupBeats = 2;
-        public const double NormalWindow = 0.2;
-        public const double WideWindow = 0.28; // 바람참새·반딧불사슴 동료(Slow 능력)
+        public const double PerfectWindow = 0.06;
+        public const double GoodWindow = 0.13;
+        /// <summary>이 거리 안에 음표가 없으면 "헛누름".</summary>
+        public const double StrayWindow = 0.25;
+        public const int WarmupNotes = 2;
+        public const int HarmonyCombo = 8;
+        public const double GoodRatio = 0.7;
+        public const double HarmonyBonus = 1.5;
+        /// <summary>몇 초 앞까지 악보를 미리 만들어 둘지(화면에 흘러오는 거리).</summary>
+        public const double LookAhead = 4.0;
 
         private readonly MonsterSpec spec;
         private readonly IRandom random;
         private readonly AlertModifiers modifiers;
-        private readonly double window;
+        private readonly double extraWindow;
         private readonly int need;
-        private bool restartMelody;
+        private readonly List<NoteEvent> notes = new List<NoteEvent>();
+        private readonly List<LoopEvent> loops = new List<LoopEvent>();
+        private double scheduledUntil;
+        private Mood scheduleMood;
+        private int nextIndex;
+        private int loopIndexAtNow;
 
         public AlertGauge Alert { get; private set; }
-        public Mood Mood { get; private set; }
-        public int[] Melody { get; private set; }
-        public int Position { get; private set; }
-        public double NextBeatTime { get; private set; }
         public double StartTime { get; private set; }
-        public int WarmupLeft { get; private set; }
-        public bool HitThisBeat { get; private set; }
-        /// <summary>편안함 0~100.</summary>
         public double Calm { get; private set; }
+        public int Combo { get; private set; }
+        public int BestCombo { get; private set; }
+        public int PerfectCount { get; private set; }
+        public int GoodCount { get; private set; }
+        public int MissCount { get; private set; }
         public bool IsCompleted { get; private set; }
         public bool IsFailed { get; private set; }
-        /// <summary>이번 박자에 쳐야 할 음. 기분이 막 바뀐 박자에는 이미 친 뒤라 화면에서만 쓴다.</summary>
-        public int ExpectedNote { get { return Melody[Position % Melody.Length]; } }
+        public bool IsHarmony { get { return Combo >= HarmonyCombo; } }
 
-        /// <param name="now">지금 시간(초).</param>
-        /// <param name="day">며칠째인지. 첫 이틀은 필요한 음이 2개 적다(처음 하는 사람용).</param>
-        /// <param name="wideWindow">Slow 능력 동료가 있으면 true.</param>
-        public CalmSession(MonsterSpec spec, double now, int day, bool wideWindow, AlertModifiers modifiers, IRandom random)
+        /// <summary>지금 화면에 보일 음표들(지나간 것은 잠시 남았다 지워진다).</summary>
+        public IReadOnlyList<NoteEvent> Notes { get { return notes; } }
+
+        /// <summary>예약된 배경 음악 바퀴들.</summary>
+        public IReadOnlyList<LoopEvent> Loops { get { return loops; } }
+
+        public double PerfectLimit { get { return PerfectWindow + extraWindow; } }
+        public double GoodLimit { get { return GoodWindow + extraWindow; } }
+
+        /// <param name="now">지금(초, 소리 시계).</param>
+        /// <param name="day">며칠째인지. 첫 이틀은 필요한 음이 2개 적다.</param>
+        /// <param name="extraWindow">판정 여유(초). 바람참새 동료 +0.04, 악기 공방 3레벨 +0.04.</param>
+        public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random)
         {
             this.spec = spec;
             this.random = random;
             this.modifiers = modifiers;
-            window = wideWindow ? WideWindow : NormalWindow;
+            this.extraWindow = Math.Max(0, extraWindow);
             need = Math.Max(4, spec.CalmNeed - (day <= 2 ? 2 : 0));
             Alert = new AlertGauge();
-            Mood = spec.StartMood;
-            Melody = MoodMelodies.MelodyFor(spec.Id, Mood);
-            StartTime = now + CountdownSeconds;
-            NextBeatTime = StartTime + MoodMelodies.BeatSeconds(Mood);
-            WarmupLeft = WarmupBeats;
+            scheduleMood = spec.StartMood;
+            var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
+            StartTime = now + MoodMelodies.CountInBeats * first.SecondsPerBeat;
+            // 준비 박도 같은 빠르기의 음악으로 깔아 준다(박자를 귀로 먼저 익히게).
+            loops.Add(new LoopEvent { StartTime = now, Chart = CountInChart(first) });
+            scheduledUntil = StartTime;
+            // 첫 바퀴는 바로 만들어 둔다(준비 박 동안 화면에 흘러들어오게).
+            Schedule(StartTime);
+        }
+
+        /// <summary>지금 연주 중인 기분(화면 표시용).</summary>
+        public Mood CurrentMood
+        {
+            get { return loops.Count > loopIndexAtNow ? loops[loopIndexAtNow].Chart.Mood : spec.StartMood; }
+        }
+
+        public MoodChart CurrentChart
+        {
+            get { return loops[Math.Min(loopIndexAtNow, loops.Count - 1)].Chart; }
         }
 
         public bool IsCountingDown(double now)
@@ -69,83 +135,154 @@ namespace BrambleSong.Logic
             return now < StartTime;
         }
 
-        public bool IsWarmup { get { return WarmupLeft > 0; } }
-
-        /// <summary>매 프레임 부른다. 박자 판정 시간이 지나면 다음 박자로 넘어간다.</summary>
-        public TickResult Tick(double now)
+        /// <summary>준비 박이 몇 박 남았는지(4, 3, 2, 1). 끝났으면 0.</summary>
+        public int CountInLeft(double now)
         {
-            if (IsFailed || IsCompleted || now < StartTime) return TickResult.None;
-            if (now <= NextBeatTime + window) return TickResult.None;
+            if (now >= StartTime) return 0;
+            return (int)Math.Ceiling((StartTime - now) / loops[0].Chart.SecondsPerBeat);
+        }
 
-            bool missed = !HitThisBeat && WarmupLeft <= 0;
-            NextBeatTime += NextBeatLength();
-            HitThisBeat = false;
-            Position = restartMelody ? 0 : (Position + 1) % Melody.Length;
-            restartMelody = false;
-            if (WarmupLeft > 0) WarmupLeft--;
-            if (!missed) return TickResult.BeatPassed;
-            if (Alert.Add(AlertPenalty.MissedBeat, modifiers))
+        public TickReport Tick(double now)
+        {
+            var r = new TickReport();
+            if (IsFailed || IsCompleted) return r;
+            Schedule(now);
+
+            // 바퀴가 넘어갔는지(기분 바뀜 알림)
+            while (loopIndexAtNow + 1 < loops.Count && now >= loops[loopIndexAtNow + 1].StartTime)
             {
-                IsFailed = true;
-                return TickResult.Failed;
+                var before = loops[loopIndexAtNow].Chart.Mood;
+                loopIndexAtNow++;
+                if (loopIndexAtNow > 1 && loops[loopIndexAtNow].Chart.Mood != before) r.MoodChanged = true;
             }
-            return TickResult.BeatMissed;
+
+            foreach (var n in notes)
+            {
+                if (n.Judged || now <= n.Time + GoodLimit) continue;
+                n.Judged = true;
+                n.Result = Judgement.Miss;
+                r.Misses++;
+                BreakCombo();
+                MissCount++;
+                if (!IsWarmup(n) && AddAlert(AlertPenalty.MissedBeat))
+                {
+                    r.Failed = true;
+                    return r;
+                }
+            }
+            notes.RemoveAll(n => n.Judged && now > n.Time + 0.6);
+            return r;
         }
 
         /// <param name="note">0 도, 1 레, 2 미, 3 솔.</param>
-        public PlayResult Play(int note, double now)
+        public PlayOutcome Play(int note, double now)
         {
-            if (IsFailed || IsCompleted || now < StartTime) return PlayResult.Ignored;
+            var o = new PlayOutcome { Judgement = Judgement.Ignored };
+            if (IsFailed || IsCompleted || now < StartTime - GoodLimit) return o;
 
-            if (Math.Abs(now - NextBeatTime) > window || HitThisBeat)
+            NoteEvent target = null;
+            double best = double.MaxValue;
+            foreach (var n in notes)
             {
-                AddAlert(IsWarmup ? 0 : AlertPenalty.WrongTiming);
-                return PlayResult.WrongTiming;
+                if (n.Judged) continue;
+                double d = Math.Abs(now - n.Time);
+                if (d < best)
+                {
+                    best = d;
+                    target = n;
+                }
             }
 
-            HitThisBeat = true;
-            if (note != ExpectedNote)
+            if (target == null || best > StrayWindow)
             {
-                AddAlert(IsWarmup ? 0 : AlertPenalty.WrongNote);
-                return PlayResult.WrongNote;
+                o.Judgement = Judgement.Stray;
+                o.Failed = AddAlert(AlertPenalty.Stray);
+                return o;
             }
 
-            Calm = Math.Min(100, Calm + 100.0 / need);
+            o.Offset = now - target.Time;
+            target.Judged = true;
+            bool warm = IsWarmup(target);
+
+            if (best > GoodLimit)
+            {
+                target.Result = o.Judgement = Judgement.Miss;
+                MissCount++;
+                BreakCombo();
+                o.Failed = !warm && AddAlert(AlertPenalty.WrongTiming);
+                return o;
+            }
+            if (note != target.Note)
+            {
+                target.Result = o.Judgement = Judgement.WrongNote;
+                MissCount++;
+                BreakCombo();
+                o.Failed = !warm && AddAlert(AlertPenalty.WrongNote);
+                return o;
+            }
+
+            bool perfect = best <= PerfectLimit;
+            target.Result = o.Judgement = perfect ? Judgement.Perfect : Judgement.Good;
+            if (perfect) PerfectCount++;
+            else GoodCount++;
+            Combo++;
+            if (Combo > BestCombo) BestCombo = Combo;
+            double gain = 100.0 / need * (perfect ? 1.0 : GoodRatio) * (IsHarmony ? HarmonyBonus : 1.0);
+            Calm = Math.Min(100, Calm + gain);
+            // 어울림 중에는 괴물이 같이 노래해서 경계가 조금씩 풀린다.
+            if (IsHarmony) Alert.Decay(2);
             if (Calm >= 100)
             {
                 IsCompleted = true;
-                return PlayResult.Completed;
+                o.Completed = true;
             }
-
-            // 가락 한 바퀴의 마지막 음에서 기분이 바뀔 수 있다(드문 괴물이 더 잘 바뀐다). 사나운 괴물은 바뀌지 않는다.
-            if (!spec.IsFierce && Position == Melody.Length - 1 && random.NextDouble() < (spec.IsRare ? 0.5 : 0.3))
-            {
-                Mood = Mood == Mood.Anxious ? Mood.Curious : Mood.Anxious;
-                Melody = MoodMelodies.MelodyFor(spec.Id, Mood);
-                // 다음 박자부터 새 가락의 처음 음으로 시작한다. Position을 -1로 두면 화면 쪽이 읽다가 오류가 나므로 표시만 해 둔다.
-                restartMelody = true;
-                return PlayResult.MoodChanged;
-            }
-            return PlayResult.Good;
+            return o;
         }
 
-        /// <summary>달래는 중 너무 멀어졌을 때 등, 밖에서 경계를 올린다.</summary>
-        public void AddAlertFromOutside(double amount)
+        /// <summary>달래는 중 괴물에게서 너무 멀어졌을 때 등, 밖에서 경계를 올린다. 실패하면 true.</summary>
+        public bool AddAlertFromOutside(double amount)
         {
-            AddAlert(amount);
+            return AddAlert(amount);
         }
 
-        private void AddAlert(double amount)
+        private bool IsWarmup(NoteEvent n)
         {
-            if (amount <= 0) return;
+            return n.Index < WarmupNotes;
+        }
+
+        private void BreakCombo()
+        {
+            Combo = 0;
+        }
+
+        private bool AddAlert(double amount)
+        {
+            if (amount <= 0 || IsFailed) return IsFailed;
             if (Alert.Add(amount, modifiers)) IsFailed = true;
+            return IsFailed;
         }
 
-        private double NextBeatLength()
+        /// <summary>지금부터 LookAhead초 앞까지 악보 바퀴를 이어 붙인다.</summary>
+        private void Schedule(double now)
         {
-            double len = MoodMelodies.BeatSeconds(Mood);
-            if (Mood == Mood.Angry) len *= 0.8 + random.NextDouble() * 0.4;
-            return len;
+            while (scheduledUntil < now + LookAhead)
+            {
+                // 두 번째 바퀴부터는 바퀴가 시작될 때 기분이 바뀔 수 있다(드문 괴물이 더 잘 바뀐다). 사나운 괴물은 늘 화나 있다.
+                bool firstLoop = loops.Count == 1;
+                if (!firstLoop && !spec.IsFierce && random.NextDouble() < (spec.IsRare ? 0.5 : 0.3))
+                    scheduleMood = scheduleMood == Mood.Anxious ? Mood.Curious : Mood.Anxious;
+                var chart = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
+                double start = scheduledUntil;
+                loops.Add(new LoopEvent { StartTime = start, Chart = chart });
+                foreach (var cn in chart.Notes)
+                    notes.Add(new NoteEvent { Time = start + cn.Beat * chart.SecondsPerBeat, Note = cn.Note, Index = nextIndex++ });
+                scheduledUntil = start + chart.LoopSeconds;
+            }
+        }
+
+        private static MoodChart CountInChart(MoodChart like)
+        {
+            return new MoodChart { Mood = like.Mood, Bpm = like.Bpm, LoopBeats = MoodMelodies.CountInBeats, Notes = new ChartNote[0] };
         }
     }
 }
