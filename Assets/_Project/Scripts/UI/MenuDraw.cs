@@ -1,0 +1,219 @@
+// 역할: 메뉴 화면을 OnGUI로 그리는 도구. 위치는 논리 픽셀(MenuLayout)로 받고, 정수 UI 배율을 곱해 화면에 그린다.
+// 붙이는 곳: 없음 (정적 도구). OnGUI 안에서만 부른다. 스타일은 한 번 만들고 다시 쓴다 (매 프레임 할당 줄이기).
+// UI Toolkit 대신 OnGUI를 쓰는 이유: 세계 화면(LowResView)이 OnGUI로 그려져서, UI Toolkit 패널은 그 뒤에 깔려 안 보인다.
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.UI
+{
+    public static class MenuDraw
+    {
+        // 색: 이끼 낀 숲 밤 색 위에 크림색 글자. 채도를 낮춰 오래 봐도 눈이 편하게 (작업 규칙 10번).
+        public static readonly Color PanelColor = new Color(0.07f, 0.10f, 0.08f, 0.94f);
+        public static readonly Color BorderColor = new Color(0.86f, 0.82f, 0.70f, 0.35f);
+        public static readonly Color TextColor = new Color(0.95f, 0.92f, 0.84f);
+        public static readonly Color DimTextColor = new Color(0.56f, 0.57f, 0.52f);
+        public static readonly Color AccentText = new Color(0.98f, 0.86f, 0.55f);
+        public static readonly Color SelectedColor = new Color(0.22f, 0.34f, 0.25f, 1f);
+        public static readonly Color HoverColor = new Color(0.16f, 0.24f, 0.18f, 1f);
+        public static readonly Color KeyCapColor = new Color(0.90f, 0.86f, 0.74f);
+        public static readonly Color KeyCapText = new Color(0.16f, 0.11f, 0.06f);
+        public static readonly Color BackdropColor = new Color(0.03f, 0.05f, 0.04f, 0.6f);
+
+        /// <summary>정수 UI 배율 (1080p = 2). 픽셀 글꼴이 12px 격자에 맞아 번지지 않는다.</summary>
+        public static int Scale { get { return MenuLayout.UiScale(Screen.height); } }
+
+        public static int LogicalWidth { get { return Screen.width / Scale; } }
+        public static int LogicalHeight { get { return Screen.height / Scale; } }
+
+        // 스타일 묶음: [크기 단계 1·2][정렬 0 왼쪽, 1 가운데, 2 오른쪽][글꼴 칸 0 지금 언어, 1 ja, 2 zh, 3 ko]
+        private static readonly GUIStyle[,,] styles = new GUIStyle[3, 3, 4];
+        private static int stylesForScale;
+        private static Font stylesForFont;
+
+        public static Rect ToScreen(UiRect r)
+        {
+            int s = Scale;
+            // 논리 화면이 실제 화면보다 조금 작을 수 있어(나눗셈 나머지) 가운데로 민다.
+            float ox = (Screen.width - LogicalWidth * s) / 2;
+            float oy = (Screen.height - LogicalHeight * s) / 2;
+            return new Rect(ox + r.X * s, oy + r.Y * s, r.W * s, r.H * s);
+        }
+
+        /// <summary>마우스 위치(화면 GUI 좌표)를 논리 좌표로.</summary>
+        public static Vector2 ToLogical(Vector2 gui)
+        {
+            int s = Scale;
+            float ox = (Screen.width - LogicalWidth * s) / 2;
+            float oy = (Screen.height - LogicalHeight * s) / 2;
+            return new Vector2((gui.x - ox) / s, (gui.y - oy) / s);
+        }
+
+        public static void Fill(UiRect r, Color c)
+        {
+            FillScreen(ToScreen(r), c);
+        }
+
+        public static void FillScreen(Rect r, Color c)
+        {
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        public static void Backdrop(Color c)
+        {
+            FillScreen(new Rect(0, 0, Screen.width, Screen.height), c);
+        }
+
+        /// <summary>판: 어두운 바탕 + 1픽셀(논리) 테두리 + 모서리 한 칸 깎기 (네모 그대로 두지 않는다, 작업 규칙 10번).</summary>
+        public static void Panel(UiRect r)
+        {
+            Fill(new UiRect(r.X + 1, r.Y, r.W - 2, r.H), PanelColor);
+            Fill(new UiRect(r.X, r.Y + 1, 1, r.H - 2), PanelColor);
+            Fill(new UiRect(r.Right - 1, r.Y + 1, 1, r.H - 2), PanelColor);
+            Fill(new UiRect(r.X + 2, r.Y + 1, r.W - 4, 1), BorderColor);
+            Fill(new UiRect(r.X + 2, r.Bottom - 2, r.W - 4, 1), BorderColor);
+            Fill(new UiRect(r.X + 1, r.Y + 2, 1, r.H - 4), BorderColor);
+            Fill(new UiRect(r.Right - 2, r.Y + 2, 1, r.H - 4), BorderColor);
+        }
+
+        public static GUIStyle Style(int sizeStep, TextAnchor anchor)
+        {
+            return StyleFor(sizeStep, anchor, 0, LocFonts.Current);
+        }
+
+        /// <summary>다른 언어 글꼴로 그리는 스타일 (언어 고르기 칸에서 각 언어 이름을 그 언어 글꼴로).</summary>
+        public static GUIStyle StyleIn(Language language, int sizeStep, TextAnchor anchor)
+        {
+            int slot = language == Language.Japanese ? 1 : language == Language.ChineseSimplified ? 2 : 3;
+            return StyleFor(sizeStep, anchor, slot, LocFonts.For(language));
+        }
+
+        private static GUIStyle StyleFor(int sizeStep, TextAnchor anchor, int fontSlot, Font font)
+        {
+            int s = Scale;
+            if (stylesForScale != s || stylesForFont != LocFonts.Current)
+            {
+                // 배율·언어가 바뀌면 스타일을 새로 만든다 (드문 일).
+                System.Array.Clear(styles, 0, styles.Length);
+                stylesForScale = s;
+                stylesForFont = LocFonts.Current;
+            }
+            int a = anchor == TextAnchor.MiddleCenter || anchor == TextAnchor.UpperCenter ? 1
+                : anchor == TextAnchor.MiddleRight || anchor == TextAnchor.UpperRight ? 2 : 0;
+            int step = Mathf.Clamp(sizeStep, 1, 2);
+            var st = styles[step, a, fontSlot];
+            if (st == null)
+            {
+                st = new GUIStyle(GUI.skin.label)
+                {
+                    font = font,
+                    fontSize = LocFonts.SizeFor(step * s),
+                    alignment = anchor,
+                    wordWrap = false,
+                    clipping = TextClipping.Overflow,
+                    padding = new RectOffset(0, 0, 0, 0),
+                    margin = new RectOffset(0, 0, 0, 0),
+                };
+                st.normal.textColor = TextColor;
+                styles[step, a, fontSlot] = st;
+            }
+            return st;
+        }
+
+        /// <summary>글자. 색은 잠깐 바꿨다 되돌린다. 칸보다 길면 에디터에서 알린다 (화면 글자 잘림 규칙).</summary>
+        public static void Text(UiRect r, string text, GUIStyle style, Color color)
+        {
+            var rect = ToScreen(r);
+            var old = style.normal.textColor;
+            style.normal.textColor = color;
+            GUI.Label(rect, text, style);
+            style.normal.textColor = old;
+#if UNITY_EDITOR
+            OverflowCheck.Check(text, style, rect.width);
+#endif
+        }
+
+        public static void Text(UiRect r, string text, Color color)
+        {
+            Text(r, text, Style(1, TextAnchor.MiddleLeft), color);
+        }
+
+        /// <summary>여러 줄 글 (안내 칸). 칸 너비에서 줄을 바꾼다.</summary>
+        public static void Wrapped(UiRect r, string text, Color color)
+        {
+            var st = Style(1, TextAnchor.UpperLeft);
+            st.wordWrap = true;
+            var old = st.normal.textColor;
+            st.normal.textColor = color;
+            GUI.Label(ToScreen(r), text, st);
+            st.normal.textColor = old;
+            st.wordWrap = false;
+        }
+
+        /// <summary>
+        /// 키 그림 칸 + 짧은 동작 글 (작업 규칙 10번). x부터 그리고, 다음 칸이 시작할 논리 x를 돌려준다.
+        /// </summary>
+        public static int KeyHint(int x, int y, string key, string action)
+        {
+            var ks = Style(1, TextAnchor.MiddleCenter);
+            int s = Scale;
+            int keyW = Mathf.Max(16, Mathf.CeilToInt(ks.CalcSize(TempContent(key)).x / s) + 8);
+            var keyRect = new UiRect(x, y + 2, keyW, MenuLayout.FooterHeight - 4);
+            Fill(new UiRect(keyRect.X + 1, keyRect.Y, keyRect.W - 2, keyRect.H), KeyCapColor);
+            Fill(new UiRect(keyRect.X, keyRect.Y + 1, keyRect.W, keyRect.H - 2), KeyCapColor);
+            Fill(new UiRect(keyRect.X + 1, keyRect.Bottom - 1, keyRect.W - 2, 1), new Color(0.6f, 0.56f, 0.46f)); // 키 아래 그림자
+            Text(keyRect, key, ks, KeyCapText);
+            var ls = Style(1, TextAnchor.MiddleLeft);
+            int labelW = Mathf.CeilToInt(ls.CalcSize(TempContent(action)).x / s);
+            Text(new UiRect(keyRect.Right + 4, y, labelW + 2, MenuLayout.FooterHeight), action, ls, TextColor);
+            return keyRect.Right + 4 + labelW + 12;
+        }
+
+        /// <summary>키 안내 줄의 전체 너비(가운데 맞춤용). KeyHint와 같은 계산.</summary>
+        public static int KeyHintWidth(string key, string action)
+        {
+            int s = Scale;
+            int keyW = Mathf.Max(16, Mathf.CeilToInt(Style(1, TextAnchor.MiddleCenter).CalcSize(TempContent(key)).x / s) + 8);
+            int labelW = Mathf.CeilToInt(Style(1, TextAnchor.MiddleLeft).CalcSize(TempContent(action)).x / s);
+            return keyW + 4 + labelW + 12;
+        }
+
+        private static readonly GUIContent tempContent = new GUIContent();
+
+        private static GUIContent TempContent(string text)
+        {
+            tempContent.text = text;
+            return tempContent;
+        }
+
+        /// <summary>메뉴 칸 하나 (고른 칸은 밝게, 흐린 칸은 흐린 글자).</summary>
+        public static void Item(UiRect r, string text, bool selected, bool enabled, TextAnchor anchor)
+        {
+            if (selected) Fill(r, SelectedColor);
+            if (selected) Fill(new UiRect(r.X, r.Y, 2, r.H), AccentText); // 왼쪽 표시 막대: 고른 칸이 색만으로 구분되지 않게
+            var st = Style(1, anchor);
+            var pad = anchor == TextAnchor.MiddleLeft ? new UiRect(r.X + 8, r.Y, r.W - 8, r.H) : r;
+            Text(pad, text, st, !enabled ? DimTextColor : selected ? AccentText : TextColor);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>에디터에서만: 칸보다 긴 글자를 한 번씩 알린다. 번역이 길어져 잘리는 것을 테스트 전에 잡는다.</summary>
+        private static class OverflowCheck
+        {
+            private static readonly System.Collections.Generic.HashSet<string> reported = new System.Collections.Generic.HashSet<string>();
+
+            public static void Check(string text, GUIStyle style, float width)
+            {
+                if (string.IsNullOrEmpty(text) || style.wordWrap) return;
+                float w = style.CalcSize(TempContent(text)).x;
+                if (w <= width + 1 || !reported.Add(text)) return;
+                Debug.LogWarning("[UI] 칸보다 긴 글자 (잘림): \"" + text + "\" " + Mathf.RoundToInt(w) + " > " + Mathf.RoundToInt(width));
+            }
+        }
+#endif
+    }
+}

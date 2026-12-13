@@ -1,0 +1,179 @@
+// 역할: 일시정지 이유, 메뉴 칸 옮기기, 두 번 눌러 확정, 박자 보정 추천, 메뉴 배치(16:9·16:10·21:9) 테스트.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class PauseStateTests
+    {
+        [Test]
+        public void StaysPausedWhileAnyReasonRemains()
+        {
+            var p = new PauseState();
+            Assert.IsTrue(p.Set(PauseReason.Menu, true));
+            Assert.IsTrue(p.Set(PauseReason.FocusLost, true));
+            Assert.IsTrue(p.Set(PauseReason.FocusLost, false)); // 포커스가 돌아와도
+            Assert.IsTrue(p.IsPaused);                           // 메뉴는 그대로 열려 있다
+            Assert.IsTrue(p.Has(PauseReason.Menu));
+            p.Set(PauseReason.Menu, false);
+            Assert.IsFalse(p.IsPaused);
+        }
+
+        [Test]
+        public void SettingSameReasonTwiceIsNoChange()
+        {
+            var p = new PauseState();
+            p.Set(PauseReason.Title, true);
+            Assert.IsFalse(p.Set(PauseReason.Title, true));
+            Assert.IsFalse(p.Set(PauseReason.Menu, false));
+        }
+    }
+
+    public class MenuCursorTests
+    {
+        [Test]
+        public void SkipsDisabledAndWraps()
+        {
+            var c = new MenuCursor();
+            var enabled = new[] { true, false, true, true };
+            c.Move(+1, 4, i => enabled[i]);
+            Assert.AreEqual(2, c.Index);
+            c.Move(+1, 4, i => enabled[i]);
+            c.Move(+1, 4, i => enabled[i]);
+            Assert.AreEqual(0, c.Index);
+            c.Move(-1, 4, i => enabled[i]);
+            Assert.AreEqual(3, c.Index);
+        }
+
+        [Test]
+        public void ClampMovesOffDisabledItem()
+        {
+            var c = new MenuCursor();
+            c.Set(0);
+            c.Clamp(3, i => i != 0); // "이어하기"가 흐리면 "새로 시작"으로
+            Assert.AreEqual(1, c.Index);
+            c.Set(9);
+            c.Clamp(3, null);
+            Assert.AreEqual(2, c.Index);
+        }
+
+        [Test]
+        public void ConfirmTwiceNeedsSameItemInTime()
+        {
+            var t = new ConfirmTwice();
+            Assert.IsFalse(t.Press(1, 10.0));
+            Assert.IsTrue(t.IsArmed(1, 11.0));
+            Assert.IsTrue(t.Press(1, 11.0));
+            Assert.IsFalse(t.Press(1, 20.0));
+            Assert.IsFalse(t.Press(1, 20.0 + ConfirmTwice.WindowSeconds + 0.1)); // 늦으면 다시 첫 누름
+            Assert.IsFalse(t.Press(2, 30.0));
+            t.Cancel();
+            Assert.IsFalse(t.Press(2, 30.5));
+        }
+    }
+
+    public class CalibrationTests
+    {
+        [Test]
+        public void DeltaUsesNearestBeat()
+        {
+            Assert.AreEqual(40, CalibrationRules.DeltaToNearestBeat(1.64, 1.0, 0.6), 0.001);   // 둘째 박자보다 40ms 늦음
+            Assert.AreEqual(-30, CalibrationRules.DeltaToNearestBeat(2.17, 1.0, 0.6), 0.001);  // 셋째 박자보다 30ms 이름
+        }
+
+        [Test]
+        public void SuggestsRoundedMedianIgnoringOutliers()
+        {
+            var d = new List<double> { 42, 38, 51, 40, 47, 400, 44, -300 };
+            Assert.AreEqual(45, CalibrationRules.Suggest(d));
+        }
+
+        [Test]
+        public void NeedsEnoughGoodPresses()
+        {
+            Assert.IsNull(CalibrationRules.Suggest(new List<double> { 10, 500, 600, 700 }));
+        }
+
+        [Test]
+        public void ClampsToAllowedRange()
+        {
+            Assert.AreEqual(150, CalibrationRules.Suggest(new List<double> { 240, 240, 240, 240 }));
+        }
+    }
+
+    public class MenuLayoutTests
+    {
+        // 논리 해상도 = 화면 ÷ UI 배율. 1920x1080(16:9), 1920x1200(16:10), 2560x1080(21:9), 1280x720, 1366x768, 1280x800, 3440x1440.
+        private static readonly int[][] Screens =
+        {
+            new[] { 1920, 1080 }, new[] { 1920, 1200 }, new[] { 2560, 1080 }, new[] { 1280, 720 },
+            new[] { 1366, 768 }, new[] { 1280, 800 }, new[] { 3440, 1440 }, new[] { 3840, 2160 },
+        };
+
+        private static void Logical(int[] s, out int w, out int h)
+        {
+            int scale = MenuLayout.UiScale(s[1]);
+            w = s[0] / scale;
+            h = s[1] / scale;
+        }
+
+        [Test]
+        public void UiScaleIsInteger()
+        {
+            Assert.AreEqual(2, MenuLayout.UiScale(1080));
+            Assert.AreEqual(1, MenuLayout.UiScale(720));
+            Assert.AreEqual(1, MenuLayout.UiScale(400));
+            Assert.AreEqual(4, MenuLayout.UiScale(2160));
+        }
+
+        // 옵션 화면에서 가장 칸이 많은 탭: 조작 탭(키 13칸 + 되돌리기 = 14칸, 2열).
+        [TestCase(14, 2)]
+        [TestCase(5, 1)]
+        [TestCase(4, 1)]
+        public void OptionsFitAndDoNotOverlap(int items, int columns)
+        {
+            foreach (var s in Screens)
+            {
+                int w, h;
+                Logical(s, out w, out h);
+                var screen = new UiRect(0, 0, w, h);
+                var l = MenuLayout.Options(w, h, items, columns);
+                string at = s[0] + "x" + s[1];
+                Assert.IsTrue(l.Panel.Inside(screen), "판이 화면 밖: " + at);
+                var parts = new[] { l.Title, l.Tabs, l.Rows, l.Note, l.Footer };
+                foreach (var p in parts) Assert.IsTrue(p.Inside(l.Panel), "칸이 판 밖: " + at + " " + p);
+                for (int i = 0; i < parts.Length; i++)
+                    for (int j = i + 1; j < parts.Length; j++)
+                        Assert.IsFalse(parts[i].Overlaps(parts[j]), "겹침: " + at + " " + parts[i] + " " + parts[j]);
+                for (int i = 0; i < items; i++)
+                {
+                    Assert.IsTrue(l.Row(i).Inside(l.Rows), "항목이 칸 밖: " + at + " #" + i);
+                    for (int j = i + 1; j < items; j++) Assert.IsFalse(l.Row(i).Overlaps(l.Row(j)), "항목 겹침: " + at);
+                }
+                for (int t = 0; t < 4; t++) Assert.IsTrue(l.Tab(t, 4).Inside(l.Tabs));
+                // 값 칸에 "< 1920 × 1080 >"이 들어갈 너비(12px 글꼴, 약 15글자 = 100 논리 픽셀)가 있어야 한다.
+                UiRect label, value;
+                OptionsLayout.Split(l.Row(0), out label, out value);
+                Assert.GreaterOrEqual(value.W, 100, "값 칸이 좁음: " + at);
+            }
+        }
+
+        [Test]
+        public void VerticalMenuFitsAboveBottomBar()
+        {
+            foreach (var s in Screens)
+            {
+                int w, h;
+                Logical(s, out w, out h);
+                var items = MenuLayout.VerticalList(w, h, 4, 200, h / 2);
+                var bar = MenuLayout.BottomBar(w, h);
+                foreach (var r in items)
+                {
+                    Assert.IsTrue(r.Inside(new UiRect(0, 0, w, h)));
+                    Assert.IsFalse(r.Overlaps(bar));
+                }
+            }
+        }
+    }
+}

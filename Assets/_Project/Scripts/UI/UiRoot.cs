@@ -1,0 +1,176 @@
+// 역할: 메뉴 화면들(타이틀, 일시정지, 옵션, 박자 맞춰 보기)을 쌓아 두고 맨 위 화면에 입력을 주고 그린다.
+//       창 포커스를 잃으면 멈추고, 돌아오면 "아무 키나 누르면 이어서" 안내를 띄운다 (작업 규칙 2번).
+// 붙이는 곳: 직접 붙이지 않는다. Play를 누르면 스스로 하나 만들어진다 (RuntimeInitializeOnLoadMethod).
+using System.Collections.Generic;
+using BrambleSong.Controls;
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using BrambleSong.Settings;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BrambleSong.UI
+{
+    public sealed class UiRoot : MonoBehaviour
+    {
+        public static UiRoot Instance { get; private set; }
+
+        /// <summary>타이틀 화면을 띄우지 않고 바로 놀이로 들어간다 (개발 중 빠른 확인용, Inspector가 아니라 코드 스위치).</summary>
+        public static bool SkipTitle;
+
+        private readonly List<MenuScreen> stack = new List<MenuScreen>();
+        private bool openedThisFrame;
+        private string focusText;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("UiRoot");
+            DontDestroyOnLoad(go);
+            go.AddComponent<UiRoot>();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void Start()
+        {
+            // 알림 등록은 Start에서 한다 (작업 규칙 2번: Awake에서 끄면 Start가 밀려 등록이 안 도는 문제를 피하는 습관).
+            Loc.LanguageChanged += RefreshAll;
+            GameSettings.Changed += RefreshAll;
+            GameInput.BindingsChanged += RefreshAll;
+            RefreshAll();
+            if (!SkipTitle) Push(new TitleScreen());
+        }
+
+        private void OnDestroy()
+        {
+            Loc.LanguageChanged -= RefreshAll;
+            GameSettings.Changed -= RefreshAll;
+            GameInput.BindingsChanged -= RefreshAll;
+            if (Instance == this) Instance = null;
+        }
+
+        public MenuScreen Top { get { return stack.Count > 0 ? stack[stack.Count - 1] : null; } }
+        public bool IsOpen<T>() where T : MenuScreen
+        {
+            for (int i = 0; i < stack.Count; i++) if (stack[i] is T) return true;
+            return false;
+        }
+
+        public void Push(MenuScreen screen)
+        {
+            screen.Attach(this);
+            stack.Add(screen);
+            openedThisFrame = true; // 연 그 프레임의 키(Esc 등)가 새 화면에서 또 쓰이지 않게
+            screen.OnOpen();
+            UpdatePauseReasons();
+        }
+
+        public void Pop(MenuScreen screen)
+        {
+            if (!stack.Remove(screen)) return;
+            screen.OnClose();
+            openedThisFrame = true;
+            if (Top != null) Top.Refresh();
+            UpdatePauseReasons();
+        }
+
+        /// <summary>모든 메뉴를 닫는다 (타이틀로 나가기 직전 등).</summary>
+        public void CloseAll()
+        {
+            for (int i = stack.Count - 1; i >= 0; i--) stack[i].OnClose();
+            stack.Clear();
+            UpdatePauseReasons();
+        }
+
+        private void UpdatePauseReasons()
+        {
+            var want = PauseReason.None;
+            for (int i = 0; i < stack.Count; i++) want |= stack[i].PausesFor;
+            PauseService.Set(PauseReason.Menu, (want & PauseReason.Menu) != 0);
+            PauseService.Set(PauseReason.Title, (want & PauseReason.Title) != 0);
+        }
+
+        private void RefreshAll()
+        {
+            focusText = Loc.Get("pause.focus_lost");
+            for (int i = 0; i < stack.Count; i++) stack[i].Refresh();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            // 포커스를 잃으면 바로 멈춘다. 돌아왔을 때 바로 풀지 않고 "누르면 이어서"를 기다린다.
+            if (!hasFocus) PauseService.Set(PauseReason.FocusLost, true);
+        }
+
+        private void Update()
+        {
+            if (PauseService.Has(PauseReason.FocusLost))
+            {
+                if (Application.isFocused && AnyPressThisFrame()) PauseService.Set(PauseReason.FocusLost, false);
+                return; // 안내가 떠 있는 동안에는 메뉴도 움직이지 않는다
+            }
+
+            if (openedThisFrame) { openedThisFrame = false; return; }
+
+            var top = Top;
+            if (top != null)
+            {
+                top.Tick();
+                return;
+            }
+
+            // 놀이 중 Esc: 화면이 Esc를 쓰는 중(대화창 등)이 아니면 일시정지 메뉴를 연다.
+            if (GameInput.Pause.WasPressedThisFrame() && !PauseService.EscBlocked())
+            {
+                UiAudio.Play(UiSfx.Open);
+                Push(new PauseMenu());
+            }
+        }
+
+        private static bool AnyPressThisFrame()
+        {
+            var k = Keyboard.current;
+            var m = Mouse.current;
+            return (k != null && k.anyKey.wasPressedThisFrame)
+                || (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame));
+        }
+
+        private void OnGUI()
+        {
+            GUI.depth = -50; // 놀이 HUD(0)와 세계 화면(100)보다 앞
+            var e = Event.current;
+
+            if (stack.Count > 0)
+            {
+                // 뒤에 깔린 화면부터 그린다 (옵션이 일시정지 위에 뜨면 일시정지도 보이게).
+                int first = stack.Count - 1;
+                while (first > 0 && stack[first].DrawsOverPrevious) first--;
+                if (e.type == EventType.Repaint)
+                    for (int i = first; i < stack.Count; i++) stack[i].Draw();
+                if (!PauseService.Has(PauseReason.FocusLost)) Top.HandleMouse(e);
+            }
+
+            if (PauseService.Has(PauseReason.FocusLost) && e.type == EventType.Repaint) DrawFocusNotice();
+        }
+
+        private void DrawFocusNotice()
+        {
+            MenuDraw.Backdrop(MenuDraw.BackdropColor);
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            var box = new UiRect(w / 2 - 150, h / 2 - 20, 300, 40);
+            MenuDraw.Panel(box);
+            MenuDraw.Text(box, focusText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.TextColor);
+        }
+    }
+}
