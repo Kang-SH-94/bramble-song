@@ -925,6 +925,7 @@ namespace BrambleSong
                 {
                     targetC.Hp -= f.Spec.BaseAttack;
                     AudioService.PlaySfx(SoundKeys.BattleHitHeavy, 1f, 0.05f);
+                    Shake(0.18f);
                     HabitatFx.Hit(transform, targetC.Actor.transform.position);
                     if (targetC.Hp <= 0) CompanionDown(targetC);
                 }
@@ -1036,6 +1037,7 @@ namespace BrambleSong
                     {
                         c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
                         float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
+                        c.Actor.PlayAction("attack", 0.3f);
                         Fierce.Hp -= dmg;
                         AudioService.PlaySfx(SoundKeys.BattleHit, 0.8f, 0.08f);
                         HabitatFx.Hit(transform, goal);
@@ -1098,6 +1100,14 @@ namespace BrambleSong
             }
         }
 
+        private float shakeLeft;
+
+        /// <summary>화면 흔들림(옵션에서 끌 수 있다). 사나운 괴물에게 물릴 때.</summary>
+        private void Shake(float seconds)
+        {
+            if (BrambleSong.Settings.GameSettings.ScreenShake) shakeLeft = Mathf.Max(shakeLeft, seconds);
+        }
+
         private void SnapCamera(bool instant)
         {
             var cam = root.WorldCamera;
@@ -1110,6 +1120,12 @@ namespace BrambleSong
             Vector2 c = instant ? goal : Vector2.Lerp(new Vector2(cur.x, cur.y), goal, 1 - Mathf.Exp(-UnityEngine.Time.deltaTime * 8));
             // 픽셀 격자에 맞춰 떨림 없이(작업 규칙 10번: 픽셀이 번지지 않게).
             float ppu = Units.PixelsPerUnit;
+            if (shakeLeft > 0)
+            {
+                shakeLeft -= UnityEngine.Time.deltaTime;
+                // 1~2픽셀만 흔든다(픽셀 격자 그대로).
+                c += new Vector2(Random.Range(-2, 3), Random.Range(-1, 2)) / ppu;
+            }
             cam.transform.position = new Vector3(Mathf.Round(c.x * ppu) / ppu, Mathf.Round(c.y * ppu) / ppu, -10);
         }
 
