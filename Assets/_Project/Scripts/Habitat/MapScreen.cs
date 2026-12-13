@@ -14,6 +14,9 @@ namespace BrambleSong
         private int selected;
         private DayEndReport lastReport;
         private bool showReport;
+        /// <summary>서식지에서 돌아올 때 서식지가 넣어 둔다. 지도가 한 번 보여 주고 비운다.</summary>
+        public static VisitSummary PendingSummary;
+        private VisitSummary summary;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -43,6 +46,8 @@ namespace BrambleSong
             AudioService.PlayMusic(SoundKeys.MusicMap);
             AudioService.PlayAmbience(null);
             AudioService.PlayWeatherAmbience(null);
+            summary = PendingSummary;
+            PendingSummary = null;
         }
 
         private void Update()
@@ -52,6 +57,11 @@ namespace BrambleSong
             if (showReport)
             {
                 if (PlayInput.Confirm || PlayInput.Interact) showReport = false;
+                return;
+            }
+            if (summary != null)
+            {
+                if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back) summary = null;
                 return;
             }
             if (DexPanel.IsOpen)
@@ -135,6 +145,11 @@ namespace BrambleSong
                 DrawReport(area, s);
                 return;
             }
+            if (summary != null)
+            {
+                DrawSummary(area, s, summary);
+                return;
+            }
             if (root.Day.IsOver)
             {
                 var r = new Rect(area.center.x - 180 * s, area.center.y - 40 * s, 360 * s, 80 * s);
@@ -192,6 +207,32 @@ namespace BrambleSong
         private void OnDestroy()
         {
             DexPanel.Close();
+        }
+
+        private static void DrawSummary(Rect area, float s, VisitSummary v)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            lines.Add(v.Caught.Count > 0
+                ? Hud.Format("map.visit.caught", "데려온 괴물: {0}", string.Join(", ", v.Caught.ToArray()))
+                : Hud.Text("map.visit.none", "이번에는 데려온 괴물이 없어요."));
+            string mats = "";
+            for (int i = 0; i < v.Materials.Length; i++)
+                if (v.Materials[i] > 0) mats += (mats.Length > 0 ? ", " : "") + HintText.MaterialName((CraftMaterial)i) + " +" + v.Materials[i];
+            if (mats.Length > 0) lines.Add(Hud.Format("map.visit.materials", "재료: {0}", mats));
+            if (v.Coins > 0) lines.Add(Hud.Format("map.visit.coins", "+{0}냥", v.Coins));
+            if (v.Hints > 0) lines.Add(Hud.Format("map.visit.hints", "새 단서 {0}개 (도감에 적었어요)", v.Hints));
+            lines.AddRange(v.LevelUps);
+            if (v.Downed.Count > 0) lines.Add(Hud.Format("map.visit.downed", "쓰러진 동료: {0} (오늘은 쉬어요)", string.Join(", ", v.Downed.ToArray())));
+            if (v.ChasedOut) lines.Add(Hud.Text("habitat.player_fled", "사나운 괴물에게 쫓겨 서식지를 빠져나왔어요."));
+
+            float lh = 18 * s;
+            var r = new Rect(area.center.x - 190 * s, area.center.y - (40 + lines.Count * 18) * s / 2 - 10 * s, 380 * s, (64 + lines.Count * 18) * s);
+            Hud.Box(r);
+            GUI.Label(new Rect(r.x, r.y + 8 * s, r.width, 20 * s),
+                Hud.Format("map.visit.title", "{0} · {1} 다녀왔어요", HintText.HabitatName(v.Habitat), HintText.TimeName(v.Time)), Hud.Style(12, TextAnchor.MiddleCenter, true));
+            for (int i = 0; i < lines.Count; i++)
+                GUI.Label(new Rect(r.x + 16 * s, r.y + 32 * s + i * lh, r.width - 32 * s, lh), lines[i], Hud.Style(11));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
         }
 
         private void DrawReport(Rect area, float s)

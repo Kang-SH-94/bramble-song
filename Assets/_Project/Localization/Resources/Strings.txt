@@ -380,3 +380,10 @@ dex.key.pick	고르기	Select	選ぶ	选择
 dex.key.close	닫기	Close	閉じる	关闭
 hint.needs_instrument	가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.	None of your instruments worked. You need another one.	持っている楽器では反応がありませんでした。別の楽器が必要です。	手上的乐器都没有反应。需要别的乐器。
 map.key.dex	도감	Book	図鑑	图鉴
+map.visit.title	{0} · {1} 다녀왔어요	Back from {0} ({1})	{0}（{1}）から戻りました	从{0}（{1}）回来了
+map.visit.caught	데려온 괴물: {0}	Brought home: {0}	連れ帰った怪物：{0}	带回的怪物：{0}
+map.visit.none	이번에는 데려온 괴물이 없어요.	No monster came home this time.	今回は連れ帰った怪物はいません。	这次没有带回怪物。
+map.visit.materials	재료: {0}	Materials: {0}	素材：{0}	材料：{0}
+map.visit.coins	+{0}냥	+{0} coins	+{0}コイン	+{0} 金币
+map.visit.hints	새 단서 {0}개 (도감에 적었어요)	{0} new clues (noted in the book)	新しい手がかり{0}個（図鑑に記録）	新线索{0}条（已记入图鉴）
+map.visit.downed	쓰러진 동료: {0} (오늘은 쉬어요)	Fallen companions: {0} (resting today)	倒れた仲間：{0}（今日は休み）	倒下的伙伴：{0}（今天休息）
