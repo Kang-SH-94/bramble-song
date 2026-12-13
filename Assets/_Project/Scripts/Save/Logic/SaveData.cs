@@ -49,6 +49,10 @@ namespace BrambleSong.Logic
         public List<int> BuildingLevels = NewBuildingLevels();
         /// <summary>재료 개수. 순서는 CraftMaterial 숫자.</summary>
         public List<int> Materials = new List<int>();
+        /// <summary>GatheredSpots가 어느 날 것인지. 날이 바뀌면 목록을 비운다 (VillageRules.GatherSpot).</summary>
+        public int GatheredDay;
+        /// <summary>오늘 이미 주운 재료 자리(서식지 숫자 × 100 + 자리 번호). 같은 자리를 두 번 줍지 못하게 한다.</summary>
+        public List<int> GatheredSpots = new List<int>();
 
         public static List<int> NewBuildingLevels()
         {
@@ -129,6 +133,7 @@ namespace BrambleSong.Logic
             if (data.OwnedInstruments == null || data.OwnedInstruments.Count == 0) data.OwnedInstruments = new List<Instrument> { Instrument.Flute };
             if (data.BuildingLevels == null || data.BuildingLevels.Count == 0) data.BuildingLevels = SaveData.NewBuildingLevels();
             if (data.Materials == null) data.Materials = new List<int>();
+            if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
             data.Version = SaveData.CurrentVersion;
