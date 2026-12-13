@@ -1,0 +1,966 @@
+// 역할: 서식지 한 번 다녀오기의 두뇌. 돌아다니기, 덤불 살피기와 재료 줍기, 발소리 경계,
+//       악기 알아보기, 달래기(리듬), 사나운 괴물과 동료 자동 전투, 응원, 나가기를 맡는다.
+// 붙이는 곳: HabitatScreen이 코드로 만든 "Habitat" 오브젝트. 규칙 계산은 Logic 쪽 코드에 맡기고 여기서는 이어 붙이기만 한다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public enum HabitatPhase { Explore = 0, Probe = 1, Calm = 2, Result = 3 }
+
+    /// <summary>덤불 하나(괴물이 숨은 곳, 흔적, 빈 덤불).</summary>
+    public sealed class BushSpot
+    {
+        public int Index;
+        public GridPoint Cell;
+        public Vector2 Pos;
+        public SpriteRenderer Renderer;
+        /// <summary>숨은 괴물(목표)이면 종 Id.</summary>
+        public string TargetId;
+        /// <summary>흔적이면 그 괴물과 못 나온 까닭.</summary>
+        public FaintTrace Trace;
+        public bool Examined;
+        public bool Done;
+    }
+
+    /// <summary>함께 다니는 동료(이번 방문 동안의 체력).</summary>
+    public sealed class CompanionState
+    {
+        public MonsterInstance Monster;
+        public MonsterSpec Spec;
+        public Actor Actor;
+        public float Hp;
+        public float Cooldown;
+        public bool Down;
+    }
+
+    /// <summary>사나운 괴물.</summary>
+    public sealed class FierceState
+    {
+        public MonsterSpec Spec;
+        public Actor Actor;
+        public SpriteRenderer Ring;
+        public float Hp;
+        public int MaxHp;
+        public bool Aware;
+        public bool Tired;
+        public bool Tamed;
+        public float Cooldown;
+        public Vector2 WanderTarget;
+        public float WanderTimer;
+    }
+
+    public sealed class TamingResult
+    {
+        public MonsterInstance Monster;
+        public MonsterSpec Spec;
+        public int Reward;
+        public int Perfect, Good, Miss, BestCombo;
+        public bool Fierce;
+        public bool RanchFull;
+    }
+
+    public sealed class HabitatController : MonoBehaviour
+    {
+        // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
+        public const float WalkSpeed = 5.4f;
+        public const float SneakSpeed = 2.25f;
+        public const float InteractRange = 2f;
+        public const float ProbeCancelRange = 4.7f;
+        public const float PlayerRadius = 0.3f;
+        public const float FierceAttackRange = 1.5f;
+        public const float CheerCooldown = 5f;
+        public const float CheerDuration = 3f;
+        /// <summary>숨은 괴물 덤불이 흔들려 보이는 거리(바람참새 동료가 있으면 끝없이).</summary>
+        public const float RustleRange = 7f;
+
+        public HabitatSpec Habitat { get; private set; }
+        public TimeSlot Time { get; private set; }
+        public Weather Weather { get; private set; }
+        public VisitPlan Plan { get; private set; }
+        public HabitatPhase Phase { get; private set; }
+        public Actor Player { get; private set; }
+        public readonly List<BushSpot> Bushes = new List<BushSpot>();
+        public readonly List<CompanionState> Companions = new List<CompanionState>();
+        public FierceState Fierce { get; private set; }
+
+        /// <summary>발소리 경계(0~100). 숨은 괴물이 있을 때만 오른다.</summary>
+        public double ExploreAlert { get; private set; }
+        public bool Sneaking { get; private set; }
+        public BushSpot ActiveBush { get; private set; }
+        public InstrumentProbe Probe { get; private set; }
+        public CalmSession Session { get; private set; }
+        public Instrument CalmInstrument { get; private set; }
+        public MonsterSpec CalmSpec { get; private set; }
+        public TamingResult Result { get; private set; }
+        public float CheerLeft { get; private set; }
+        public float CheerCooldownLeft { get; private set; }
+        public float Elapsed { get; private set; }
+        public bool NearExit { get; private set; }
+        /// <summary>달래기 화면에 띄울 마지막 판정.</summary>
+        public Judgement LastJudgement { get; private set; }
+        public double LastOffset { get; private set; }
+        public float LastJudgeAt { get; private set; } = -10;
+        /// <summary>마지막으로 누른 연주 키(줄 밝히기용)와 시각.</summary>
+        public int LastLane { get; private set; } = -1;
+        public float LastLaneAt { get; private set; } = -10;
+
+        private HabitatLayout layout;
+        private GameRoot root;
+        private SaveData save;
+        private IRandom random;
+        private bool wonFight;
+        private bool tamedFierce;
+        private bool fierceSpawned;
+        private bool footstepWarned;
+        private readonly List<Vector2> trail = new List<Vector2>();
+        private float trailTimer;
+        private int scheduledLoops;
+        private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
+
+        public IReadOnlyList<HabitatMessage> Messages { get { return messages; } }
+
+        /// <summary>달래기 시계(초). 소리 시계에서 입력 지연 보정을 뺀다.</summary>
+        public double CalmNow { get { return AudioSettings.dspTime - CalmSound.InputOffsetSeconds; } }
+
+        public void Begin(GameRoot gameRoot, HabitatId habitatId, TimeSlot time)
+        {
+            root = gameRoot;
+            save = root.Save;
+            Habitat = HabitatCatalog.Get(habitatId);
+            Time = time;
+            Weather = DayRules.WeatherOf(save.Day);
+            random = new SeededRandom(EncounterRules.Seed(save.Day, time, habitatId) * 31 + 7);
+            layout = HabitatLayout.Generate(Habitat);
+
+            var ctx = new VisitContext { Day = save.Day, Time = time, Weather = Weather, RanchAreas = root.RanchAreas() };
+            var party = new List<string>();
+            foreach (var id in save.CompanionIds)
+            {
+                if (root.Day.DownedToday.Contains(id)) continue;
+                var m = save.FindMonster(id);
+                if (m != null) party.Add(m.SpeciesId);
+            }
+            ctx.CompanionSpecies = party;
+            ctx.FledToday = root.Day.FledToday;
+            Plan = EncounterRules.Plan(Habitat, ctx);
+
+            HabitatWorld.Build(transform, Habitat, layout);
+            BuildBushes();
+            var start = new Vector2(HabitatCatalog.Entrance.X + 0.5f, HabitatCatalog.Entrance.Y + 1.5f);
+            Player = Actor.Create(transform, "Player", "player", start, "s");
+            Player.WalkFps = 8;
+            BuildCompanions(start);
+            SnapCamera(true);
+
+            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
+            if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
+            else Say(Hud.Text("habitat.has_target", "어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요."));
+        }
+
+        // ---------- 만들기 ----------
+
+        private void BuildBushes()
+        {
+            for (int i = 0; i < Habitat.Spots.Length; i++)
+            {
+                var cell = Habitat.Spots[i];
+                var b = new BushSpot { Index = i, Cell = cell, Pos = new Vector2(cell.X + 0.5f, cell.Y + 0.3f) };
+                if (Plan.TargetId != null && Plan.TargetSpot.X == cell.X && Plan.TargetSpot.Y == cell.Y) b.TargetId = Plan.TargetId;
+                foreach (var t in Plan.Traces)
+                    if (t.Spot.X == cell.X && t.Spot.Y == cell.Y) b.Trace = t;
+                var go = new GameObject("Bush" + i);
+                go.transform.SetParent(transform, false);
+                go.transform.position = b.Pos;
+                b.Renderer = go.AddComponent<SpriteRenderer>();
+                b.Renderer.sprite = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                Bushes.Add(b);
+            }
+        }
+
+        private void BuildCompanions(Vector2 start)
+        {
+            int n = 0;
+            foreach (var id in save.CompanionIds)
+            {
+                if (root.Day.DownedToday.Contains(id)) continue;
+                var m = save.FindMonster(id);
+                if (m == null) continue;
+                var spec = MonsterCatalog.Get(m.SpeciesId);
+                if (spec == null) continue;
+                n++;
+                var a = Actor.Create(transform, "Companion" + id, MonsterKey(m), start + new Vector2(-0.8f * n, -0.4f), "s");
+                Companions.Add(new CompanionState { Monster = m, Spec = spec, Actor = a, Hp = m.Hp });
+            }
+        }
+
+        public static string MonsterKey(MonsterInstance m)
+        {
+            return "monster." + m.SpeciesId + (m.IsVariant ? ".variant" : "");
+        }
+
+        // ---------- 매 프레임 ----------
+
+        private void Update()
+        {
+            if (root == null) return;
+            if (root.FocusPaused)
+            {
+                // 일시정지되면 달래기는 공정하게 끝낼 수 없으니 그만두고, 괴물은 덤불로 돌아간다(작업 규칙 2번: 포커스).
+                if (Phase == HabitatPhase.Calm) CancelCalm(Hud.Text("habitat.calm_paused", "잠깐 멈춰서 달래기를 그만뒀어요. 다시 E로 시작할 수 있어요."));
+                return;
+            }
+            float dt = UnityEngine.Time.deltaTime;
+            Elapsed += dt;
+            for (int i = messages.Count - 1; i >= 0; i--)
+                if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
+
+            switch (Phase)
+            {
+                case HabitatPhase.Explore: UpdateExplore(dt); break;
+                case HabitatPhase.Probe: UpdateProbe(dt); break;
+                case HabitatPhase.Calm: UpdateCalm(dt); break;
+                case HabitatPhase.Result:
+                    if (PlayInput.Confirm || PlayInput.Interact) Phase = HabitatPhase.Explore;
+                    break;
+            }
+            if (Phase != HabitatPhase.Calm) UpdateFierce(dt);
+            UpdateCompanions(dt);
+            UpdateBushVisuals();
+            SnapCamera(false);
+        }
+
+        private void UpdateExplore(float dt)
+        {
+            MovePlayer(dt);
+            UpdateFootsteps(dt);
+            NearExit = Mathf.Abs(Player.transform.position.x - (HabitatCatalog.Entrance.X + 0.5f)) < 2.2f && Player.transform.position.y < HabitatCatalog.Entrance.Y + 1.4f;
+
+            if (PlayInput.Cheer) Cheer();
+            if (!PlayInput.Interact) return;
+            if (NearExit)
+            {
+                Leave();
+                return;
+            }
+            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
+            {
+                StartProbe(null, Fierce.Spec);
+                return;
+            }
+            var b = NearestBush();
+            if (b != null) Examine(b);
+        }
+
+        public BushSpot NearestBush()
+        {
+            BushSpot best = null;
+            float bd = InteractRange;
+            foreach (var b in Bushes)
+            {
+                float d = Vector2.Distance(Player.transform.position, b.Pos);
+                if (d < bd)
+                {
+                    bd = d;
+                    best = b;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
+        public string InteractPrompt()
+        {
+            if (Phase != HabitatPhase.Explore) return null;
+            if (NearExit) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
+                return Hud.Text("habitat.prompt.tame", "지친 괴물 달래기");
+            var b = NearestBush();
+            if (b == null) return null;
+            if (b.TargetId != null && !b.Done) return Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기");
+            return Hud.Text("habitat.prompt.examine", "덤불 살피기");
+        }
+
+        private void MovePlayer(float dt)
+        {
+            var move = PlayInput.Move;
+            Sneaking = PlayInput.Sneak;
+            float speed = Sneaking ? SneakSpeed : WalkSpeed;
+            Vector2 p = Player.transform.position;
+            Vector2 delta = move * speed * dt;
+            // 축마다 따로 막혀 있는지 본다(벽을 따라 미끄러지게).
+            var nx = new Vector2(p.x + delta.x, p.y);
+            if (!Blocked(nx)) p = nx;
+            var ny = new Vector2(p.x, p.y + delta.y);
+            if (!Blocked(ny)) p = ny;
+            Player.transform.position = p;
+            Player.Moving = move.sqrMagnitude > 0.01f;
+            Player.WalkFps = Sneaking ? 4 : 8;
+            if (Mathf.Abs(move.x) > 0.01f) Player.FacingX = Mathf.Sign(move.x);
+
+            trailTimer += dt;
+            if (Player.Moving && trailTimer > 0.08f)
+            {
+                trailTimer = 0;
+                trail.Insert(0, p);
+                if (trail.Count > 60) trail.RemoveAt(trail.Count - 1);
+            }
+        }
+
+        public bool Blocked(Vector2 pos)
+        {
+            if (pos.x < 1 + PlayerRadius || pos.x > HabitatCatalog.Width - 1 - PlayerRadius) return true;
+            if (pos.y < 0.5f || pos.y > HabitatCatalog.Height - 1 - PlayerRadius) return true;
+            // 발밑 네 귀퉁이가 막힌 칸에 들어가는지.
+            for (int i = 0; i < 4; i++)
+            {
+                float x = pos.x + (i % 2 == 0 ? -PlayerRadius : PlayerRadius);
+                float y = pos.y + (i < 2 ? 0 : PlayerRadius);
+                if (layout.IsBlocked(Mathf.FloorToInt(x), Mathf.FloorToInt(y))) return true;
+            }
+            return false;
+        }
+
+        // ---------- 발소리 경계 ----------
+
+        private BushSpot HiddenTarget()
+        {
+            foreach (var b in Bushes) if (b.TargetId != null && !b.Done) return b;
+            return null;
+        }
+
+        private void UpdateFootsteps(float dt)
+        {
+            var t = HiddenTarget();
+            if (t == null)
+            {
+                ExploreAlert = 0;
+                return;
+            }
+            double dist = Units.ToProto(Vector2.Distance(Player.transform.position, t.Pos));
+            if (Player.Moving && !Sneaking)
+            {
+                double rise = FootstepRules.RisePerSecond(dist, save.HasSoftBoots, save.HasMossCloak) * Modifiers().Multiplier;
+                ExploreAlert = System.Math.Min(AlertGauge.Max, ExploreAlert + rise * dt);
+                if (rise > 0 && ExploreAlert >= FootstepRules.WarnAt && !footstepWarned)
+                {
+                    footstepWarned = true;
+                    Say(Hud.Text("habitat.footstep_warn", "발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요."));
+                }
+                if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
+            }
+            else
+            {
+                ExploreAlert = System.Math.Max(0, ExploreAlert - FootstepRules.DecayPerSecond(dist) * dt);
+                if (ExploreAlert < 30) footstepWarned = false;
+            }
+        }
+
+        private void TargetFlees(BushSpot b, string message)
+        {
+            b.Done = true;
+            root.Day.FledToday.Add(EncounterRules.FledKey(Habitat.Id, b.TargetId));
+            ExploreAlert = 0;
+            CalmSound.Current.PlaySfx("calm.fail");
+            Say(message);
+            Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
+        }
+
+        public AlertModifiers Modifiers()
+        {
+            var m = new AlertModifiers { HasCloak = save.HasMossCloak };
+            foreach (var c in Companions)
+            {
+                if (c.Down) continue;
+                if (c.Spec.Ability == CompanionAbility.Calm) m.HasCalmCompanion = true;
+                if (c.Spec.Ability == CompanionAbility.Swamp && Habitat.Id == HabitatId.Swamp) m.SwampHelperInSwamp = true;
+            }
+            return m;
+        }
+
+        public bool HasAbility(CompanionAbility a)
+        {
+            foreach (var c in Companions) if (!c.Down && c.Spec.Ability == a) return true;
+            return false;
+        }
+
+        // ---------- 덤불 살피기 ----------
+
+        private void Examine(BushSpot b)
+        {
+            if (b.TargetId != null && !b.Done)
+            {
+                var spec = MonsterCatalog.Get(b.TargetId);
+                if (!VillageRules.HasRanchRoom(save))
+                {
+                    Say(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 괴물을 팔아 자리를 만들어요."));
+                    return;
+                }
+                StartProbe(b, spec);
+                return;
+            }
+
+            CalmSound.Current.PlaySfx("habitat.rustle");
+            MaterialCost got;
+            if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
+            {
+                CalmSound.Current.PlaySfx("habitat.gather");
+                Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
+            }
+            if (b.Trace != null && b.Trace.SpeciesId != null)
+            {
+                var spec = MonsterCatalog.Get(b.Trace.SpeciesId);
+                var dex = save.DexFor(spec.Id);
+                var key = HintText.HintKey(b.Trace.Reason);
+                if (!dex.HintKeys.Contains(key)) dex.HintKeys.Add(key);
+                Say(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
+            }
+            else if (!b.Examined && (got.Amount <= 0))
+            {
+                Say(Hud.Text("habitat.empty_bush", "아무것도 없는 덤불이에요."));
+            }
+            b.Examined = true;
+        }
+
+        // ---------- 악기 알아보기 ----------
+
+        private void StartProbe(BushSpot b, MonsterSpec spec)
+        {
+            ActiveBush = b;
+            CalmSpec = spec;
+            var dex = save.DexFor(spec.Id);
+            Probe = new InstrumentProbe(spec, dex.KnowsInstrument);
+            Player.Moving = false;
+            if (Probe.Found.HasValue && save.OwnedInstruments.Contains(Probe.Found.Value))
+            {
+                Say(Hud.Format("habitat.known_instrument", "도감에 적힌 대로 {0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Probe.Found.Value), "을", "를")));
+                StartCalm(Probe.Found.Value);
+                return;
+            }
+            if (Probe.Found.HasValue)
+            {
+                Say(Hud.Format("habitat.need_instrument", "이 괴물은 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.", HintText.J(HintText.InstrumentName(Probe.Found.Value), "을", "를")));
+                Probe = null;
+                ActiveBush = null;
+                return;
+            }
+            Phase = HabitatPhase.Probe;
+            Say(Hud.Text("habitat.probe_start", "어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요."));
+        }
+
+        private void UpdateProbe(float dt)
+        {
+            Vector2 at = ActiveBush != null ? ActiveBush.Pos : (Vector2)Fierce.Actor.transform.position;
+            if (PlayInput.Back || Vector2.Distance(Player.transform.position, at) > ProbeCancelRange)
+            {
+                EndProbe();
+                return;
+            }
+            int k = PlayInput.NotePressed;
+            if (k < 0 || k > 2) return;
+            var inst = (Instrument)k;
+            var r = Probe.Try(inst, save.OwnedInstruments);
+            switch (r)
+            {
+                case ProbeResult.NotOwned:
+                    Say(Hud.Format("habitat.not_owned", "{0} 아직 없어요.", HintText.J(HintText.InstrumentName(inst), "은", "는")));
+                    break;
+                case ProbeResult.Liked:
+                    CalmSound.Current.PlayNote(inst, CalmSpec.Id, CalmSpec.StartMood, 2, MoodMelodies.Octave(CalmSpec.StartMood));
+                    save.DexFor(CalmSpec.Id).KnowsInstrument = true;
+                    Say(Hud.Format("habitat.liked", "{0} 소리에 괴물이 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
+                    StartCalm(inst);
+                    break;
+                case ProbeResult.NoReaction:
+                case ProbeResult.NoOwnedInstrumentFits:
+                    CalmSound.Current.PlayNote(inst, CalmSpec.Id, Mood.Anxious, 0, 1);
+                    if (AddProbeAlert())
+                        return;
+                    if (r == ProbeResult.NoReaction) Say(Hud.Format("habitat.no_reaction", "{0}에는 반응이 없어요.", HintText.InstrumentName(inst)));
+                    else
+                    {
+                        var dex = save.DexFor(CalmSpec.Id);
+                        if (!dex.HintKeys.Contains("hint.needs_instrument")) dex.HintKeys.Add("hint.needs_instrument");
+                        Say(Hud.Text("habitat.no_instrument_fits", "가진 악기로는 반응이 없어요. 다른 악기가 필요해요(마을 악기 공방)."));
+                        EndProbe();
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>틀린 악기를 들려주면 경계가 오른다. 다 차서 달아나면 true.</summary>
+        private bool AddProbeAlert()
+        {
+            ExploreAlert = System.Math.Min(AlertGauge.Max, ExploreAlert + AlertPenalty.WrongInstrumentProbe * Modifiers().Multiplier);
+            if (ExploreAlert < AlertGauge.Max) return false;
+            var b = ActiveBush;
+            EndProbe();
+            if (b != null) TargetFlees(b, Hud.Text("habitat.fled_probe", "엉뚱한 소리에 놀라 괴물이 달아났어요."));
+            return true;
+        }
+
+        private void EndProbe()
+        {
+            Probe = null;
+            ActiveBush = null;
+            CalmSpec = null;
+            Phase = HabitatPhase.Explore;
+        }
+
+        // ---------- 달래기(리듬) ----------
+
+        private void StartCalm(Instrument instrument)
+        {
+            CalmInstrument = instrument;
+            double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
+            if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
+            // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
+            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random);
+            // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
+            if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
+            scheduledLoops = 0;
+            ScheduleMusic();
+            Phase = HabitatPhase.Calm;
+            Player.Moving = false;
+            LastJudgeAt = -10;
+        }
+
+        private void ScheduleMusic()
+        {
+            // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
+            // 판정 시계도 그만큼(입력 보정) 늦으니 들리는 순간 누르면 딱 맞는다.
+            var loops = Session.Loops;
+            while (scheduledLoops < loops.Count)
+            {
+                var loop = loops[scheduledLoops];
+                double at = System.Math.Max(loop.StartTime, AudioSettings.dspTime + 0.02);
+                CalmSound.Current.ScheduleLoop(CalmSpec.Id, loop, at);
+                scheduledLoops++;
+            }
+        }
+
+        private void UpdateCalm(float dt)
+        {
+            double now = CalmNow;
+            var tick = Session.Tick(now);
+            ScheduleMusic();
+            if (tick.Misses > 0)
+            {
+                Judge(Judgement.Miss, 0);
+                CalmSound.Current.PlaySfx("calm.miss");
+            }
+            if (tick.MoodChanged)
+                Say(Hud.Format("habitat.mood_changed", "기분이 바뀌었어요: {0}. {1}", HintText.MoodName(Session.CurrentMood), HintText.MoodHow(Session.CurrentMood)));
+            if (tick.Failed || Session.IsFailed)
+            {
+                CalmFailed();
+                return;
+            }
+
+            if (PlayInput.Back)
+            {
+                CancelCalm(Hud.Text("habitat.calm_stopped", "달래기를 그만뒀어요."));
+                return;
+            }
+
+            int k = PlayInput.NotePressed;
+            if (k < 0) return;
+            LastLane = k;
+            LastLaneAt = Elapsed;
+            CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
+            bool wasHarmony = Session.IsHarmony;
+            var o = Session.Play(k, now);
+            if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
+            if (o.Judgement == Judgement.WrongNote || o.Judgement == Judgement.Miss) CalmSound.Current.PlaySfx("calm.miss");
+            if (!wasHarmony && Session.IsHarmony)
+            {
+                CalmSound.Current.PlaySfx("calm.harmony");
+                Say(Hud.Text("habitat.harmony", "어울림! 괴물이 같이 노래해요. 편안함이 더 빨리 올라요."));
+            }
+            if (o.Failed)
+            {
+                CalmFailed();
+                return;
+            }
+            if (o.Completed) CalmSucceeded();
+        }
+
+        private void Judge(Judgement j, double offset)
+        {
+            LastJudgement = j;
+            LastOffset = offset;
+            LastJudgeAt = Elapsed;
+        }
+
+        private void CancelCalm(string message)
+        {
+            CalmSound.Current.StopMusic();
+            Session = null;
+            ExploreAlert = System.Math.Min(ExploreAlert, 50);
+            EndProbe();
+            Say(message);
+        }
+
+        private void CalmFailed()
+        {
+            CalmSound.Current.StopMusic();
+            CalmSound.Current.PlaySfx("calm.fail");
+            var b = ActiveBush;
+            var spec = CalmSpec;
+            // 실패 처리 뒤에는 비워진 상태를 다시 쓰지 않고 바로 빠져나온다(작업 규칙 2번: 실패·종료 처리).
+            Session = null;
+            EndProbe();
+            if (b != null)
+            {
+                TargetFlees(b, Hud.Format("habitat.fled_calm", "경계가 가득 차서 {0} 달아났어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
+            }
+            else if (Fierce != null)
+            {
+                // 사나운 괴물은 기운을 차리고 다시 덤빈다.
+                Fierce.Tired = false;
+                Fierce.Aware = true;
+                Fierce.Hp = Mathf.Max(Fierce.Hp, (float)(Fierce.MaxHp * FierceRules.HpAfterFailedTaming));
+                Say(Hud.Text("habitat.fierce_recovered", "사나운 괴물이 화를 내며 기운을 차렸어요!"));
+            }
+            ExploreAlert = 0;
+        }
+
+        private void CalmSucceeded()
+        {
+            CalmSound.Current.StopMusic();
+            CalmSound.Current.PlaySfx("calm.success");
+            var spec = CalmSpec;
+            var s = Session;
+            bool fierce = ActiveBush == null;
+            bool variant = random.NextDouble() < 0.06;
+            var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
+            var res = new TamingResult
+            {
+                Monster = m, Spec = spec, Fierce = fierce,
+                Perfect = s.PerfectCount, Good = s.GoodCount, Miss = s.MissCount, BestCombo = s.BestCombo,
+                Reward = fierce ? 6 : 2,
+            };
+            if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
+            else res.RanchFull = true;
+            save.Coins += res.Reward;
+            var dex = save.DexFor(spec.Id);
+            dex.Caught = true;
+            dex.KnowsInstrument = true;
+
+            if (ActiveBush != null)
+            {
+                ActiveBush.Done = true;
+            }
+            else if (Fierce != null)
+            {
+                Fierce.Tamed = true;
+                tamedFierce = true;
+                save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
+                if (Fierce.Ring != null) Fierce.Ring.enabled = false;
+                Fierce.Actor.gameObject.SetActive(false);
+            }
+            Result = res;
+            Session = null;
+            Probe = null;
+            ActiveBush = null;
+            CalmSpec = null;
+            ExploreAlert = 0;
+            root.StoreSave();
+            Phase = HabitatPhase.Result;
+        }
+
+        // ---------- 사나운 괴물 ----------
+
+        private void UpdateFierce(float dt)
+        {
+            if (!fierceSpawned && Plan.FierceId != null && Plan.FierceAt >= 0 && Elapsed >= Plan.FierceAt && Phase == HabitatPhase.Explore)
+                SpawnFierce();
+            var f = Fierce;
+            if (f == null || f.Tamed) return;
+            Vector2 fp = f.Actor.transform.position;
+            float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4);
+
+            if (f.Tired)
+            {
+                f.Actor.Moving = false;
+                if (Phase != HabitatPhase.Probe)
+                {
+                    f.Hp = Mathf.Min(f.MaxHp, f.Hp + 0.8f * dt);
+                    if (f.Hp >= f.MaxHp * FierceRules.RecoverAt)
+                    {
+                        f.Tired = false;
+                        f.Aware = true;
+                        Say(Hud.Text("habitat.fierce_up", "사나운 괴물이 다시 일어났어요!"));
+                    }
+                }
+                return;
+            }
+
+            // 알아채기: 플레이어나 동료가 인식 범위 안에 들어오면.
+            if (!f.Aware)
+            {
+                double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp));
+                bool notice = FierceRules.NoticesPlayer(pd, Sneaking);
+                foreach (var c in Companions)
+                    if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)), Sneaking)) notice = true;
+                if (notice)
+                {
+                    f.Aware = true;
+                    CalmSound.Current.PlaySfx("calm.fail");
+                    Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
+                }
+                else
+                {
+                    Wander(f, dt, speed * 0.4f);
+                    return;
+                }
+            }
+
+            // 싸우기: 가장 가까운 동료(없으면 플레이어)에게 다가가 문다.
+            Transform target = Player.transform;
+            CompanionState targetC = null;
+            float best = float.MaxValue;
+            foreach (var c in Companions)
+            {
+                if (c.Down) continue;
+                float d = Vector2.Distance(c.Actor.transform.position, fp);
+                if (d < best)
+                {
+                    best = d;
+                    target = c.Actor.transform;
+                    targetC = c;
+                }
+            }
+            Vector2 to = (Vector2)target.position - fp;
+            if (to.magnitude > FierceAttackRange * 0.8f)
+            {
+                var step = fp + to.normalized * speed * dt;
+                if (!Blocked(step)) f.Actor.transform.position = step;
+                f.Actor.Moving = true;
+                f.Actor.FacingX = Mathf.Sign(to.x);
+            }
+            else f.Actor.Moving = false;
+
+            f.Cooldown -= dt;
+            if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
+            {
+                f.Cooldown = Mathf.Max(0.6f, 1.6f - f.Spec.BaseSpeed * 0.1f);
+                if (targetC != null)
+                {
+                    targetC.Hp -= f.Spec.BaseAttack;
+                    HabitatFx.Hit(transform, targetC.Actor.transform.position);
+                    if (targetC.Hp <= 0) CompanionDown(targetC);
+                }
+                else
+                {
+                    // 동료가 없으면 플레이어가 놀라 서식지에서 도망친다.
+                    Say(Hud.Text("habitat.player_fled", "사나운 괴물에게 쫓겨 서식지를 빠져나왔어요."));
+                    Leave();
+                }
+            }
+        }
+
+        private void Wander(FierceState f, float dt, float speed)
+        {
+            f.WanderTimer -= dt;
+            Vector2 fp = f.Actor.transform.position;
+            if (f.WanderTimer <= 0 || Vector2.Distance(fp, f.WanderTarget) < 0.3f)
+            {
+                f.WanderTimer = 2 + (float)random.NextDouble() * 3;
+                f.WanderTarget = fp + new Vector2((float)random.NextDouble() * 6 - 3, (float)random.NextDouble() * 6 - 3);
+            }
+            Vector2 to = f.WanderTarget - fp;
+            var step = fp + to.normalized * speed * dt;
+            if (to.magnitude > 0.3f && !Blocked(step))
+            {
+                f.Actor.transform.position = step;
+                f.Actor.Moving = true;
+                f.Actor.FacingX = Mathf.Sign(to.x);
+            }
+            else
+            {
+                f.Actor.Moving = false;
+                f.WanderTimer = 0;
+            }
+        }
+
+        private void SpawnFierce()
+        {
+            fierceSpawned = true;
+            var spec = MonsterCatalog.Get(Plan.FierceId);
+            if (spec == null) return;
+            // 플레이어에게서 가장 먼 덤불 근처에서 나온다.
+            Vector2 at = Bushes[0].Pos;
+            float far = -1;
+            foreach (var b in Bushes)
+            {
+                float d = Vector2.Distance(Player.transform.position, b.Pos);
+                if (d > far)
+                {
+                    far = d;
+                    at = b.Pos + new Vector2(1.2f, 0);
+                }
+            }
+            if (Blocked(at)) at += new Vector2(-2.4f, 0);
+            int max = FierceRules.MaxHpOnDay(spec, save.Day);
+            Fierce = new FierceState { Spec = spec, MaxHp = max, Hp = max, WanderTarget = at };
+            Fierce.Actor = Actor.Create(transform, "Fierce", "monster." + spec.Id, at, "l");
+            Fierce.Ring = HabitatFx.Ring(Fierce.Actor.transform, Units.FromProto(FierceRules.AwareRadius));
+            Say(Hud.Format("habitat.fierce_appear", "어디선가 {0}의 울음소리가 들려요. 점선 원 안에 들어가면 알아채요.", HintText.MonsterName(spec.Id)));
+        }
+
+        private void CompanionDown(CompanionState c)
+        {
+            c.Down = true;
+            root.Day.DownedToday.Add(c.Monster.Id);
+            HabitatFx.Poof(transform, c.Actor.transform.position);
+            c.Actor.gameObject.SetActive(false);
+            Say(Hud.Format("habitat.companion_down", "{0} 쓰러졌어요. 오늘은 더 못 데려가요.", HintText.J(HintText.MonsterName(c.Spec.Id), "이", "가")));
+        }
+
+        private void Cheer()
+        {
+            if (Fierce == null || !Fierce.Aware || Fierce.Tired || Fierce.Tamed) return;
+            if (CheerCooldownLeft > 0) return;
+            CheerCooldownLeft = CheerCooldown;
+            CheerLeft = CheerDuration;
+            CalmSound.Current.PlaySfx("calm.harmony");
+            foreach (var c in Companions)
+            {
+                if (c.Down) continue;
+                c.Hp = Mathf.Min(c.Monster.Hp, c.Hp + 2);
+            }
+            Say(Hud.Text("habitat.cheer", "응원! 동료의 힘이 잠깐 세지고 체력이 조금 차요."));
+        }
+
+        // ---------- 동료 ----------
+
+        private void UpdateCompanions(float dt)
+        {
+            if (CheerLeft > 0) CheerLeft -= dt;
+            if (CheerCooldownLeft > 0) CheerCooldownLeft -= dt;
+            bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed && Phase != HabitatPhase.Calm;
+            int n = 0;
+            foreach (var c in Companions)
+            {
+                if (c.Down) continue;
+                n++;
+                Vector2 cp = c.Actor.transform.position;
+                Vector2 goal;
+                if (fighting)
+                {
+                    goal = Fierce.Actor.transform.position;
+                    c.Cooldown -= dt;
+                    float d = Vector2.Distance(cp, goal);
+                    if (d <= FierceAttackRange && c.Cooldown <= 0)
+                    {
+                        c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
+                        float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
+                        Fierce.Hp -= dmg;
+                        HabitatFx.Hit(transform, goal);
+                        if (FierceRules.IsTired(Mathf.CeilToInt(Fierce.Hp), Fierce.MaxHp))
+                        {
+                            Fierce.Tired = true;
+                            Fierce.Hp = Mathf.Max(1, Fierce.Hp);
+                            wonFight = true;
+                            Say(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 E로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가")));
+                        }
+                    }
+                    if (d < FierceAttackRange * 0.7f) goal = cp;
+                }
+                else
+                {
+                    int idx = Mathf.Min(trail.Count - 1, n * 6);
+                    goal = idx >= 0 ? trail[idx] : (Vector2)Player.transform.position;
+                    if (Vector2.Distance(cp, Player.transform.position) < 0.9f * n) goal = cp;
+                }
+                Vector2 to = goal - cp;
+                float sp = Units.FromProto(30 + c.Monster.Speed * 4);
+                if (to.magnitude > 0.15f)
+                {
+                    float step = Mathf.Min(to.magnitude, sp * dt * (to.magnitude > 4 ? 2f : 1f));
+                    c.Actor.transform.position = cp + to.normalized * step;
+                    c.Actor.Moving = true;
+                    if (Mathf.Abs(to.x) > 0.05f) c.Actor.FacingX = Mathf.Sign(to.x);
+                }
+                else c.Actor.Moving = false;
+            }
+        }
+
+        // ---------- 보이는 것 ----------
+
+        private Sprite bushIdle;
+        private readonly Sprite[] bushRustle = new Sprite[2];
+
+        private void UpdateBushVisuals()
+        {
+            if (bushIdle == null)
+            {
+                bushIdle = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                for (int i = 0; i < 2; i++) bushRustle[i] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush.rustle." + i));
+            }
+            bool clue = HasAbility(CompanionAbility.Clue);
+            foreach (var b in Bushes)
+            {
+                bool hidden = b.TargetId != null && !b.Done;
+                bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
+                bool rustle = hidden && !calming && (clue || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange);
+                var sp = rustle ? bushRustle[(int)(Elapsed * 4) % 2] : bushIdle;
+                if (b.Renderer.sprite != sp) b.Renderer.sprite = sp;
+                // 임시 그림일 때는 흔들림을 좌우로 살짝 움직여 보여 준다.
+                float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
+                b.Renderer.transform.position = b.Pos + new Vector2(wobble, 0);
+                b.Renderer.color = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+            }
+        }
+
+        private void SnapCamera(bool instant)
+        {
+            var cam = root.WorldCamera;
+            if (cam == null || Player == null) return;
+            float halfW = Units.ScreenWidth / 2f / Units.PixelsPerUnit;
+            float halfH = Units.ScreenHeight / 2f / Units.PixelsPerUnit;
+            Vector2 p = Player.transform.position;
+            Vector3 cur = cam.transform.position;
+            Vector2 goal = new Vector2(Mathf.Clamp(p.x, halfW, HabitatCatalog.Width - halfW), Mathf.Clamp(p.y, halfH, HabitatCatalog.Height - halfH));
+            Vector2 c = instant ? goal : Vector2.Lerp(new Vector2(cur.x, cur.y), goal, 1 - Mathf.Exp(-UnityEngine.Time.deltaTime * 8));
+            // 픽셀 격자에 맞춰 떨림 없이(작업 규칙 10번: 픽셀이 번지지 않게).
+            float ppu = Units.PixelsPerUnit;
+            cam.transform.position = new Vector3(Mathf.Round(c.x * ppu) / ppu, Mathf.Round(c.y * ppu) / ppu, -10);
+        }
+
+        // ---------- 나가기 ----------
+
+        private void Leave()
+        {
+            int exp = EncounterRules.VisitExp(wonFight, tamedFierce);
+            foreach (var c in Companions)
+            {
+                if (c.Down) continue;
+                int ups = c.Monster.GainExp(exp, random);
+                if (ups > 0) Say(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
+            }
+            CalmSound.Current.StopMusic();
+            root.StoreSave();
+            root.GoTo(GameScreen.Map);
+        }
+
+        public void Say(string text)
+        {
+            messages.Add(new HabitatMessage { Text = text, At = Elapsed });
+            if (messages.Count > 5) messages.RemoveAt(0);
+        }
+
+        private void OnDestroy()
+        {
+            CalmSound.Current.StopMusic();
+        }
+    }
+
+    public struct HabitatMessage
+    {
+        public string Text;
+        public float At;
+    }
+}

@@ -36,3 +36,13 @@ jobs:
         run: |
           pip install fonttools==4.55.3
           python3 tools/fonts/check_fonts.py
+
+  compile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: 게임 코드 대략 컴파일 (Unity 없이, UnityEngine 2021.3 참조)
+        run: dotnet build tools/compile-check/CompileCheck.csproj

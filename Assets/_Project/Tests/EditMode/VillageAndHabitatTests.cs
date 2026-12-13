@@ -173,3 +173,41 @@ namespace BrambleSong.Tests
         }
     }
 }
+
+namespace BrambleSong.Tests
+{
+    public class HabitatLayoutTests
+    {
+        [Test]
+        public void EverySpotIsReachableFromEntranceInEveryHabitat()
+        {
+            foreach (var h in HabitatCatalog.All.Values)
+            {
+                var layout = HabitatLayout.Generate(h);
+                Assert.IsFalse(layout.IsBlocked(HabitatCatalog.Entrance.X, HabitatCatalog.Entrance.Y), h.Id + " 입구가 막힘");
+                foreach (var s in h.Spots)
+                {
+                    Assert.IsFalse(layout.IsBlocked(s.X, s.Y), h.Id + " 덤불 자리가 막힘");
+                    Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, s), h.Id + " 덤불에 못 감: " + s.X + "," + s.Y);
+                }
+            }
+        }
+
+        [Test]
+        public void SameHabitatSameLayout()
+        {
+            var h = HabitatCatalog.Get(HabitatId.Swamp);
+            Assert.AreEqual(HabitatLayout.Generate(h).Props.Count, HabitatLayout.Generate(h).Props.Count);
+        }
+
+        [Test]
+        public void HabitatHasEnoughSpotsAndProps()
+        {
+            foreach (var h in HabitatCatalog.All.Values)
+            {
+                Assert.AreEqual(8, h.Spots.Length);
+                Assert.Greater(HabitatLayout.Generate(h).Props.Count, 100);
+            }
+        }
+    }
+}
