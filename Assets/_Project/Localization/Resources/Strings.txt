@@ -1,0 +1,63 @@
+# 역할: 화면에 보이는 모든 글자의 번역표. 열은 탭으로 나눈다: key, ko(한국어), en(영어), ja(일본어), zh(중국어 간체).
+# 규칙: 화면 글자는 코드에 직접 쓰지 않고 여기 키를 더해 Loc.Get("키")로 부른다. 번역이 없으면 영어 칸을 같이 채운다(빈 칸은 영어로 보인다).
+# 칸 안 줄바꿈은 \n 두 글자로 쓴다. 키는 영어 소문자를 점으로 잇는다 (예: menu.start). 자동 검사가 빠진 칸·자리표시({0})를 검사한다.
+# 일본어·중국어는 아직 원어민 검수 전이다.
+key	ko	en	ja	zh
+lang.name	한국어	English	日本語	简体中文
+game.title	덤불 속 노래	Bramble Song	茂みの歌	荆丛之歌
+menu.continue	이어하기	Continue	つづきから	继续游戏
+menu.new_game	새로 시작	New Game	はじめから	新游戏
+menu.new_game_confirm	저장된 하루가 지워져요. 한 번 더 누르면 새로 시작해요	Your saved day will be erased. Press again to start over	セーブデータが消えます。もう一度押すと始めます	存档将被清除。再按一次重新开始
+menu.options	옵션	Options	オプション	设置
+menu.quit	끝내기	Quit	終了	退出
+pause.title	일시정지	Paused	ポーズ	暂停
+pause.resume	계속하기	Resume	再開	继续
+pause.to_title	타이틀로	Back to Title	タイトルへ	返回标题
+pause.to_title_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 나가요	Unsaved progress will be lost. Press again to leave	保存していない進行は消えます。もう一度押すと戻ります	未保存的进度将丢失。再按一次离开
+pause.focus_lost	아무 키나 누르면 이어서	Press any key to continue	何かキーを押すと再開	按任意键继续
+options.title	옵션	Options	オプション	设置
+options.tab.video	화면	Video	画面	画面
+options.tab.audio	소리	Audio	サウンド	声音
+options.tab.controls	조작	Controls	操作	操作
+options.tab.game	게임	Game	ゲーム	游戏
+options.resolution	해상도	Resolution	解像度	分辨率
+options.window_mode	화면 모드	Display Mode	表示モード	显示模式
+options.window_mode.fullscreen	전체 화면	Fullscreen	フルスクリーン	全屏
+options.window_mode.borderless	테두리 없는 창	Borderless	ボーダーレス	无边框窗口
+options.window_mode.windowed	창 모드	Windowed	ウィンドウ	窗口
+options.frame_limit	프레임 제한	Frame Limit	フレームレート上限	帧率上限
+options.frame_limit.value	{0} fps	{0} fps	{0} fps	{0} fps
+options.vsync	수직동기화	V-Sync	垂直同期	垂直同步
+options.vsync_note	수직동기화가 켜져 있으면 화면 주사율에 맞춰져 프레임 제한은 쓰이지 않아요	With V-Sync on, the frame rate follows your monitor and the frame limit is not used	垂直同期がオンのときはモニターに合わせるため、上限は使われません	开启垂直同步时帧率跟随显示器，帧率上限不生效
+options.on	켜짐	On	オン	开
+options.off	꺼짐	Off	オフ	关
+options.volume.master	전체 음량	Master Volume	全体音量	总音量
+options.volume.music	배경음	Music	BGM	音乐
+options.volume.sfx	효과음	Sound Effects	効果音	音效
+options.volume.value	{0}%	{0}%	{0}%	{0}%
+options.audio_offset	소리 지연 보정	Audio Offset	音ズレ補正	音频延迟校准
+options.audio_offset.value	{0} ms	{0} ms	{0} ms	{0} ms
+options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	节拍校准
+options.audio_offset.help	소리를 듣고 박자에 맞춰 [{0}]를 누르세요. 8번 누르면 보정 값을 알려 줘요	Press [{0}] on each beat you hear. After 8 presses the offset is suggested	音に合わせて[{0}]を押してください。8回押すと補正値を提案します	听到节拍时按 [{0}]。按 8 次后给出校准值
+options.audio_offset.result	권장 값 {0} ms. [{1}] 적용	Suggested {0} ms. [{1}] Apply	おすすめ {0} ms。[{1}] 適用	建议 {0} ms。[{1}] 应用
+options.screen_shake	화면 흔들림	Screen Shake	画面の揺れ	画面震动
+options.language	언어	Language	言語	语言
+options.back	돌아가기	Back	戻る	返回
+options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默认
+options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new key (Esc to cancel)	新しいキーを押してください (Escでキャンセル)	请按新按键 (Esc 取消)
+options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
+options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
+action.move	이동	Move	移動	移动
+action.sneak	살금살금	Sneak	忍び足	潜行
+action.play1	연주: 도	Play: Do	演奏: ド	演奏：Do
+action.play2	연주: 레	Play: Re	演奏: レ	演奏：Re
+action.play3	연주: 미	Play: Mi	演奏: ミ	演奏：Mi
+action.play4	연주: 솔	Play: Sol	演奏: ソ	演奏：Sol
+action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
+action.interact	살펴보기 / 달래기	Interact / Soothe	調べる / なだめる	调查 / 安抚
+action.cheer	응원 연주	Cheer	応援演奏	助威演奏
+action.pause	일시정지	Pause	ポーズ	暂停
+action.confirm	고르기	Select	決定	确定
+action.cancel	뒤로	Back	戻る	返回
+action.navigate	옮기기	Navigate	選択	选择
+ui.press_again	한 번 더 누르면 확정	Press again to confirm	もう一度押すと確定	再按一次确认
