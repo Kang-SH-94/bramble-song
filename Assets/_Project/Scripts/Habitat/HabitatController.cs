@@ -2,6 +2,7 @@
 //       악기 알아보기, 달래기(리듬), 사나운 괴물과 동료 자동 전투, 응원, 나가기를 맡는다.
 // 붙이는 곳: HabitatScreen이 코드로 만든 "Habitat" 오브젝트. 규칙 계산은 Logic 쪽 코드에 맡기고 여기서는 이어 붙이기만 한다.
 using System.Collections.Generic;
+using BrambleSong.Guide;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -47,6 +48,8 @@ namespace BrambleSong
         public bool Tired;
         public bool Tamed;
         public float Cooldown;
+        /// <summary>공격 예고가 남은 시간.</summary>
+        public float Windup;
         public Vector2 WanderTarget;
         public float WanderTimer;
     }
@@ -114,6 +117,7 @@ namespace BrambleSong
         private bool tamedFierce;
         private bool fierceSpawned;
         private bool footstepWarned;
+        private bool restartCalmAfterPause;
         private readonly List<Vector2> trail = new List<Vector2>();
         private float trailTimer;
         private int scheduledLoops;
@@ -213,15 +217,31 @@ namespace BrambleSong
             if (root == null) return;
             if (root.FocusPaused)
             {
-                // 일시정지되면 달래기는 공정하게 끝낼 수 없으니 그만두고, 괴물은 덤불로 돌아간다(작업 규칙 2번: 포커스).
-                if (Phase == HabitatPhase.Calm) CancelCalm(Hud.Text("habitat.calm_paused", "잠깐 멈춰서 달래기를 그만뒀어요. 다시 E로 시작할 수 있어요."));
+                // 멈춘 동안에도 소리 시계는 흐르므로, 달래기는 멈출 때 음악을 끊고 다시 이어 할 때 준비 박부터 새로 시작한다
+                // (작업 규칙 2번: 포커스. 튜토리얼 카드가 떠도 같은 길을 탄다).
+                if (Phase == HabitatPhase.Calm && Session != null)
+                {
+                    CalmSound.Current.StopMusic();
+                    Session = null;
+                    restartCalmAfterPause = true;
+                }
                 return;
+            }
+            if (restartCalmAfterPause)
+            {
+                restartCalmAfterPause = false;
+                if (Phase == HabitatPhase.Calm && CalmSpec != null)
+                {
+                    Say(Hud.Text("habitat.calm_paused", "잠깐 멈췄어요. 준비 박부터 다시 시작해요."));
+                    StartCalm(CalmInstrument);
+                }
             }
             float dt = UnityEngine.Time.deltaTime;
             Elapsed += dt;
             for (int i = messages.Count - 1; i >= 0; i--)
                 if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
 
+            DevKeys();
             switch (Phase)
             {
                 case HabitatPhase.Explore: UpdateExplore(dt); break;
@@ -412,6 +432,7 @@ namespace BrambleSong
             if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
             {
                 CalmSound.Current.PlaySfx("habitat.gather");
+                Player.PlayAction("act.pickup", 0.5f);
                 Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
             }
             if (b.Trace != null && b.Trace.SpeciesId != null)
@@ -452,6 +473,8 @@ namespace BrambleSong
                 return;
             }
             Phase = HabitatPhase.Probe;
+            Player.HoldAction("act.flute");
+            Tutorial.Report(TutorialSignal.BushInspected);
             Say(Hud.Text("habitat.probe_start", "어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요."));
         }
 
@@ -467,6 +490,7 @@ namespace BrambleSong
             if (k < 0 || k > 2) return;
             var inst = (Instrument)k;
             var r = Probe.Try(inst, save.OwnedInstruments);
+            if (r != ProbeResult.NotOwned) Player.HoldAction(ActionOf(inst));
             switch (r)
             {
                 case ProbeResult.NotOwned:
@@ -475,6 +499,7 @@ namespace BrambleSong
                 case ProbeResult.Liked:
                     CalmSound.Current.PlayNote(inst, CalmSpec.Id, CalmSpec.StartMood, 2, MoodMelodies.Octave(CalmSpec.StartMood));
                     save.DexFor(CalmSpec.Id).KnowsInstrument = true;
+                    Tutorial.Report(TutorialSignal.InstrumentFound);
                     Say(Hud.Format("habitat.liked", "{0} 소리에 괴물이 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
                     StartCalm(inst);
                     break;
@@ -506,8 +531,19 @@ namespace BrambleSong
             return true;
         }
 
+        public static string ActionOf(Instrument i)
+        {
+            switch (i)
+            {
+                case Instrument.Drum: return "act.drum";
+                case Instrument.Harp: return "act.harp";
+                default: return "act.flute";
+            }
+        }
+
         private void EndProbe()
         {
+            if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
             CalmSpec = null;
@@ -529,6 +565,8 @@ namespace BrambleSong
             ScheduleMusic();
             Phase = HabitatPhase.Calm;
             Player.Moving = false;
+            Player.HoldAction(ActionOf(instrument));
+            Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
         }
 
@@ -612,6 +650,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             CalmSound.Current.PlaySfx("calm.fail");
+            Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
             var spec = CalmSpec;
             // 실패 처리 뒤에는 비워진 상태를 다시 쓰지 않고 바로 빠져나온다(작업 규칙 2번: 실패·종료 처리).
@@ -636,6 +675,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             CalmSound.Current.PlaySfx("calm.success");
+            Tutorial.Report(TutorialSignal.CalmSucceeded);
             var spec = CalmSpec;
             var s = Session;
             bool fierce = ActiveBush == null;
@@ -667,6 +707,7 @@ namespace BrambleSong
                 Fierce.Actor.gameObject.SetActive(false);
             }
             Result = res;
+            Player.StopAction();
             Session = null;
             Probe = null;
             ActiveBush = null;
@@ -714,6 +755,7 @@ namespace BrambleSong
                 {
                     f.Aware = true;
                     CalmSound.Current.PlaySfx("calm.fail");
+                    Tutorial.Report(TutorialSignal.FierceNoticed);
                     Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
                 }
                 else
@@ -749,7 +791,20 @@ namespace BrambleSong
             else f.Actor.Moving = false;
 
             f.Cooldown -= dt;
-            if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
+            // 공격은 움츠려 예고(0.35초, 소리와 함께) → 덮치기 순서라, 보고 피하거나 응원할 틈이 있다.
+            if (f.Windup > 0)
+            {
+                f.Windup -= dt;
+                if (f.Windup > 0) return;
+            }
+            else if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
+            {
+                f.Windup = 0.35f;
+                f.Actor.PlayAction("attack", 0.5f);
+                CalmSound.Current.PlaySfx("habitat.windup");
+                return;
+            }
+            if (to.magnitude <= FierceAttackRange * 1.3f && f.Cooldown <= 0)
             {
                 f.Cooldown = Mathf.Max(0.6f, 1.6f - f.Spec.BaseSpeed * 0.1f);
                 if (targetC != null)
@@ -831,6 +886,8 @@ namespace BrambleSong
             if (CheerCooldownLeft > 0) return;
             CheerCooldownLeft = CheerCooldown;
             CheerLeft = CheerDuration;
+            Player.PlayAction("act.cheer", 0.8f);
+            Tutorial.Report(TutorialSignal.CheerPlayed);
             CalmSound.Current.PlaySfx("calm.harmony");
             foreach (var c in Companions)
             {
@@ -950,6 +1007,49 @@ namespace BrambleSong
             CalmSound.Current.StopMusic();
             root.StoreSave();
             root.GoTo(GameScreen.Map);
+        }
+
+        /// <summary>
+        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 코인 +50·재료 +5,
+        /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기.
+        /// 출시 빌드에는 들어가지 않는다.
+        /// </summary>
+        private void DevKeys()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            if (k == null) return;
+            if (k.f1Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
+            {
+                var t = HiddenTarget();
+                if (t != null) Player.transform.position = t.Pos + new Vector2(0, -1.2f);
+                Say(t != null ? "[시험] 숨은 괴물 덤불 앞으로 왔어요." : "[시험] 지금 숨은 괴물이 없어요.");
+            }
+            if (k.f2Key.wasPressedThisFrame)
+            {
+                save.Coins += 50;
+                for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 5);
+                Say("[시험] 코인 +50, 재료 +5");
+            }
+            if (k.f3Key.wasPressedThisFrame && Phase == HabitatPhase.Calm && Session != null)
+            {
+                Say("[시험] 달래기 바로 성공");
+                CalmSucceeded();
+            }
+            if (k.f4Key.wasPressedThisFrame && Fierce == null)
+            {
+                if (Plan.FierceId == null) Plan.FierceId = Habitat.FierceIds[0];
+                SpawnFierce();
+            }
+            if (k.f5Key.wasPressedThisFrame && Fierce != null && !Fierce.Tamed)
+            {
+                Fierce.Aware = true;
+                Fierce.Tired = true;
+                Fierce.Hp = Fierce.MaxHp * 0.2f;
+                wonFight = true;
+                Say("[시험] 사나운 괴물이 지쳤어요.");
+            }
+#endif
         }
 
         public void Say(string text)

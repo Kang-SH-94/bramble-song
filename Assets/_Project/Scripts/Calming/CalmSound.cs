@@ -18,7 +18,7 @@ namespace BrambleSong
 
         void StopMusic();
 
-        /// <summary>효과음. 키: calm.perfect, calm.good, calm.miss, calm.harmony, calm.success, calm.fail, ui.blip, habitat.rustle, habitat.gather</summary>
+        /// <summary>효과음. 키: calm.perfect, calm.good, calm.miss, calm.harmony, calm.success, calm.fail, ui.blip, habitat.rustle, habitat.gather, habitat.windup(사나운 괴물 공격 예고)</summary>
         void PlaySfx(string key);
     }
 

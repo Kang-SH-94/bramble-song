@@ -1,0 +1,172 @@
+# 화면(UI) 아이콘 12×12: 악기, 먹이, 냥, 기분. 피벗은 가운데. 글 없이 모양만으로 읽히게 그린다.
+colors o=ink W=e4 V=e3 t=e1 D=r1 R=r2 E=e5 G=y2 Y=y1 N=c0 r=r2 q=r1 k=k2 h=y3 j=y2 a=b2 c=b3 m=g3 n=g4 x=o2 X=o1 z=y0
+
+sprite icon.flute
+size 12 12
+pivot 6 6
+frame -
+..........oo
+.........oWo
+........oWVo
+.......oWoo.
+......oWVo..
+.....oWoo...
+....oWVo....
+...oWoo.....
+..oWVo......
+.oWVo.......
+oWVo........
+.oo.........
+
+sprite icon.drum
+size 12 12
+pivot 6 6
+frame -
+.o.......o..
+..o.....o...
+...oooooo...
+.ooEEEEEEoo.
+oEEEEEEEEEEo
+oooEEEEEEooo
+oDDooooooDDo
+oDRDDRDDRDDo
+oDDRDDRDDRDo
+oDDDDDDDDDDo
+.ooDDDDDDoo.
+...oooooo...
+
+sprite icon.harp
+size 12 12
+pivot 6 6
+frame -
+........oo..
+.......oGGo.
+......oGooGo
+.....oGN.oo.
+....oGoN.No.
+...oG.N.N.No
+..oGN.N.N.No
+..oG.N.N.N.o
+.oGN.N.N.N.o
+.oGGGGGGGGGo
+.oYYYYYYYYYo
+..ooooooooo.
+
+sprite icon.meat
+size 12 12
+pivot 6 6
+frame -
+............
+...oooo.....
+..oqrrro....
+.oqrrkrro...
+.oqrrrrrro..
+.oqqrrrrro..
+..oqqqrrro..
+...oooqqo.o.
+......ooNNo.
+.......oNNNo
+........oNo.
+.........o..
+
+sprite icon.berry
+size 12 12
+pivot 6 6
+frame -
+.....mm.....
+....mnnm....
+.....om.....
+...oaao.....
+..oacaaooo..
+..oaaaaoacao
+..oaaaoaaaao
+...oooaaaaao
+....oacaao..
+...oaaaaao..
+...oaaaaao..
+....ooooo...
+
+sprite icon.honey
+size 12 12
+pivot 6 6
+frame -
+....oooo....
+...oWWWWo...
+...oooooo...
+..oYjjjjYo..
+.oYjjhjjjYo.
+.oYjjhjjjYo.
+.oYjjjjjjYo.
+.oYYjjjjYYo.
+.ozYYYYYYzo.
+..ozzzzzzo..
+...oooooo...
+............
+
+sprite icon.coin
+size 12 12
+pivot 6 6
+frame -
+............
+...oooooo...
+..oYjjjjYo..
+.oYjhhhjjYo.
+.oYjhjjjjYo.
+.oYjhjjjjYo.
+.oYjjjjjjYo.
+.oYjjjjjjYo.
+.ozYjjjjYzo.
+..ozzzzzzo..
+...oooooo...
+............
+
+sprite icon.mood.anxious
+size 12 12
+pivot 6 6
+frame -
+...oooooo...
+..occcccco..
+.occcccccco.
+occooccoocco
+occcccccccco
+occocccoccco
+occcccccccco
+occcooooccco
+occcoccoccco
+.occcccccco.
+..occcccco..
+...oooooo...
+
+sprite icon.mood.curious
+size 12 12
+pivot 6 6
+frame -
+...oooooo...
+..ohhhhhho..
+.ohhhhhhhho.
+ohhohhhhohho
+ohhohhhhohho
+ohhhhhhhhhho
+ohhhhhhhhhho
+ohhhhoohhhho
+ohhhhoohhhho
+.ohhhhhhhho.
+..ohhhhhho..
+...oooooo...
+
+sprite icon.mood.angry
+size 12 12
+pivot 6 6
+frame -
+...oooooo...
+..oxxxxxxo..
+.oxxxxxxxxo.
+oxoxxxxxxoxo
+oxxoxxxxoxxo
+oxxoxxxxoxxo
+oxxxxxxxxxxo
+oxxxxxxxxxxo
+oxxxooooxxxo
+.oxoxxxxoxo.
+..oxxxxxxo..
+...oooooo...
