@@ -55,10 +55,12 @@ namespace BrambleSong.Logic
         public static readonly TileRect Pen = new TileRect(3f, -6.5f, 10.5f, 7f);
 
         // 건물 밑동(막히는 곳). 그림은 밑동 가운데를 기준점(Pivot)으로 놓는다.
-        private static readonly TileRect RanchFoot = new TileRect(9f, 2.4f, 4f, 2.4f);
+        // 가로는 그림 폭과 같게(목장 64px = 4타일, 나머지 48px = 3타일), 세로는 그림 높이(37~44px)보다 조금 낮게 해서
+        // 지붕 끝은 막지 않는다. 보이는 벽보다 바깥에서 막히지 않게 한다 (작업 규칙 10번).
+        private static readonly TileRect RanchFoot = new TileRect(9f, 2.4f, 4f, 2f);
         private static readonly TileRect WorkshopFoot = new TileRect(-5f, 2.2f, 3f, 2f);
         private static readonly TileRect NurseryFoot = new TileRect(-12f, -3.4f, 3f, 2f);
-        private static readonly TileRect CabinFoot = new TileRect(-13f, 2.2f, 4f, 2.2f);
+        private static readonly TileRect CabinFoot = new TileRect(-12.5f, 2.2f, 3f, 2f);
 
         /// <summary>
         /// 길(보호 구역). 장식을 놓지 않고, 모든 문과 출구가 이 길로 이어진다.
