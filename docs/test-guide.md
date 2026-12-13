@@ -8,8 +8,9 @@
 1. GitHub Desktop(깃허브 데스크톱)에서 `Fetch origin(원격 확인)` → `Pull origin(받아오기)`.
 2. Unity Hub(유니티 허브)에서 프로젝트를 연다. "Input System(입력 시스템)을 켤까요?" 창이 뜨면 `Yes(예)`를 누른다 (Unity가 다시 켜진다).
 3. 메뉴 `Bramble Song → 그림 만들기 (Build Pixel Art)`를 한 번 누른다.
-4. 빈 씬에서 Play(재생)를 누른다. 게임은 어느 씬에서든 스스로 만들어진다.
-5. 끝나고 GitHub Desktop의 변경 목록이 비어 있는지 본다. 뭔가 떠 있으면 파일 이름을 알려 주세요.
+4. 시작 씬(`Assets/_Project/Scenes/Boot.unity`)은 에디터를 열 때 스스로 만들어지고 Build Settings(빌드 설정)에 등록된다. 씬이 안 보이면 메뉴 `Bramble Song → 시작 씬 다시 만들기 (Build Settings 등록)`를 누른다.
+5. Boot 씬이 열린 상태에서 Play(재생)를 누른다. 타이틀 화면부터 뜬다.
+6. 끝나고 GitHub Desktop의 변경 목록이 비어 있는지 본다. 뭔가 떠 있으면 파일 이름을 알려 주세요.
 
 ## 2. 조작 키 (모두)
 
