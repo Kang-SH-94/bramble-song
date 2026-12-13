@@ -1,6 +1,8 @@
 // 역할: 목장 창. 괴물 목록(동료 고르기, 먹이 주기, 팔기)과 목장 레벨 올리기.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 목장 문 앞에서 E를 누르면 연다.
 using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -126,8 +128,13 @@ namespace BrambleSong.Village
         {
             PendingConfirm = null;
             if (!Ctx.Save.ToggleCompanion(m.Id))
+            {
+                AudioService.PlaySfx(SoundKeys.UiError);
                 Ctx.Toast(VillageText.Get("village.ranch.slots_full", "동료 칸이 가득 찼어요. 오두막 상점에서 늘릴 수 있어요"));
-            else if (Ctx.Save.CompanionIds.Contains(m.Id))
+                return;
+            }
+            AudioService.PlaySfx(SoundKeys.UiToggle);
+            if (Ctx.Save.CompanionIds.Contains(m.Id))
                 BrambleSong.Guide.Tutorial.Report(BrambleSong.Logic.TutorialSignal.CompanionPicked); // 받는 곳: 튜토리얼(동료 고르기 단계)
             version++;
             Ctx.Commit();
@@ -142,11 +149,13 @@ namespace BrambleSong.Village
             save.Coins = coins;
             if (result == FeedResult.NotEnoughCoins)
             {
+                AudioService.PlaySfx(SoundKeys.UiError);
                 Ctx.Toast(VillageText.UpgradeReason(UpgradeResult.NotEnoughCoins));
                 return;
             }
             if (result == FeedResult.Fed)
             {
+                AudioService.PlaySfx(SoundKeys.Feed);
                 string stat = food == Food.Meat ? VillageText.Get("village.stat.attack", "힘")
                     : food == Food.Berry ? VillageText.Get("village.stat.hp", "체력") : VillageText.Get("village.stat.speed", "빠르기");
                 int amount = food == Food.Berry ? 2 : 1;
@@ -167,6 +176,8 @@ namespace BrambleSong.Village
             string name = VillageText.MonsterName(m.SpeciesId);
             if (!save.RemoveMonster(id)) return;
             save.Coins += price;
+            AudioService.PlaySfx(SoundKeys.Sell);
+            AudioService.PlaySfx(SoundKeys.Coin);
             Ctx.Toast(VillageText.Format("village.toast.sold", "{0}을(를) 보냈어요. +{1}냥", name, price));
             version++;
             Ctx.Commit(true);

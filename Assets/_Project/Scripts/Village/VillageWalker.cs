@@ -2,6 +2,8 @@
 // 붙이는 곳: VillageScreen이 만드는 Player 오브젝트에 스스로 붙인다.
 // 물리(Rigidbody2D)를 쓰지 않고 VillageLayout.IsBlocked 표로 막는다(보이는 건물 밑동과 막히는 곳이 같은 표).
 using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -63,9 +65,16 @@ namespace BrambleSong.Village
             animTime += Time.deltaTime * rate;
             var frames = walking ? walkFrames : idleFrames;
             int frame = (int)(animTime * (walking ? walkFps : idleFps)) % frames.Length;
-            if (frame == lastFrame && !walking) return;
+            if (frame == lastFrame) return;
             lastFrame = frame;
             body.sprite = frames[frame];
+            // 발이 땅에 닿는 장(0, 2)마다 발소리. 길은 자갈, 나머지는 풀. 천천히 걸으면 작게.
+            if (walking && (frame == 0 || frame == 2))
+            {
+                var p = transform.position;
+                AudioService.PlaySfx(VillageLayout.IsOnPath(p.x, p.y) ? SoundKeys.StepStone : SoundKeys.StepGrass,
+                    PlayInput.Sneak ? 0.35f : 1f, 0.05f);
+            }
         }
 
         /// <summary>출구에서 되돌려 보낼 때(오늘은 늦었을 때) 쓴다.</summary>

@@ -1,6 +1,8 @@
 // 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기)와 상점(장비, 동료 칸).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
 using System.Text;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -71,6 +73,9 @@ namespace BrambleSong.Village
         private void Sleep()
         {
             var report = Ctx.Root.EndDay();
+            AudioService.PlaySfx(SoundKeys.JingleDayEnd);
+            if (report.Income > 0) AudioService.PlaySfx(SoundKeys.Coin);
+            if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
             var sb = new StringBuilder();
             sb.Append(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day)).Append('\n');
             sb.Append(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income)).Append('\n');
@@ -114,6 +119,7 @@ namespace BrambleSong.Village
                 var result = item == 0 ? ShopRules.BuySoftBoots(Ctx.Save) : item == 1 ? ShopRules.BuyMossCloak(Ctx.Save) : ShopRules.BuyCompanionSlot(Ctx.Save);
                 if (result == BuyResult.Bought)
                 {
+                    AudioService.PlaySfx(SoundKeys.Coin);
                     Ctx.Toast(VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", name));
                     Ctx.Commit();
                 }
