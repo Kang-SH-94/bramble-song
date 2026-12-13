@@ -126,6 +126,12 @@ namespace BrambleSong.Tests
             }
             Assert.AreEqual(2, byName["player"].CountOf("idle"));
             Assert.AreEqual(4, byName["player"].CountOf("walk"));
+            // 모든 상호작용은 그 일에 맞는 동작이 있다 (작업 규칙 10번)
+            foreach (var act in new[] { "flute", "drum", "harp", "pickup", "cheer" })
+                Assert.AreEqual(2, byName["player.act"].CountOf(act), "player.act." + act);
+            // 동작 그림과 기본 그림의 발 위치가 같아야 바꿔 끼울 때 미끄러지지 않는다
+            Assert.AreEqual(byName["player"].PivotX, byName["player.act"].PivotX);
+            Assert.AreEqual(byName["player"].Height, byName["player.act"].Height);
         }
 
         [Test]
