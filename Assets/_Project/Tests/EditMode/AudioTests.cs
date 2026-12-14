@@ -121,6 +121,16 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void VillageMusicGrowsWithBuildings()
+        {
+            var keys = new HashSet<string>(SoundBank.All().Select(e => e.Key));
+            Assert.AreEqual(SoundKeys.MusicVillageSmall, SoundKeys.VillageMusic(SaveData.NewBuildingLevels().Sum()), "새 게임은 작은 마을 곡");
+            Assert.AreEqual(SoundKeys.MusicVillage, SoundKeys.VillageMusic(7));
+            Assert.AreEqual(SoundKeys.MusicVillageFull, SoundKeys.VillageMusic(18));
+            foreach (int n in new[] { 0, 2, 5, 10, 18 }) Assert.IsTrue(keys.Contains(SoundKeys.VillageMusic(n)), n.ToString());
+        }
+
+        [Test]
         public void DrumLanesSoundLikeDifferentDrums()
         {
             var voices = new[] { PhraseBook.DrumLow, PhraseBook.DrumMid, PhraseBook.DrumHigh, PhraseBook.DrumSlap }

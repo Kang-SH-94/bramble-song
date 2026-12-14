@@ -11,7 +11,20 @@ namespace BrambleSong.Logic.Sound
         public const string MusicTitle = "music.title";       // 메인화면
         public const string MusicOptions = "music.options";   // 옵션 창
         public const string MusicTutorial = "music.tutorial"; // 튜토리얼
-        public const string MusicVillage = "music.village";   // 마을
+        public const string MusicVillage = "music.village";   // 마을 (중간 크기)
+        public const string MusicVillageSmall = "music.village.small"; // 막 시작한 작은 마을
+        public const string MusicVillageFull = "music.village.full";   // 다 자란 마을
+
+        /// <summary>
+        /// 마을이 자라면 곡도 풍성해진다(마을은 "꾸미기"보다 "성장"). totalBuildingLevels = 모든 건물 레벨의 합(처음 2, 최대 18).
+        /// 4 이하 작은 마을(리드와 기타만), 9 이하 중간(하프·북), 그 위는 다 자란 마을(피리·현·종까지).
+        /// </summary>
+        public static string VillageMusic(int totalBuildingLevels)
+        {
+            if (totalBuildingLevels <= 4) return MusicVillageSmall;
+            if (totalBuildingLevels <= 9) return MusicVillage;
+            return MusicVillageFull;
+        }
         public const string MusicMap = "music.map";           // 서식지 지도
         public const string MusicGlade = "music.glade";       // 숲속 빈터
         public const string MusicSpring = "music.spring";     // 샘가
