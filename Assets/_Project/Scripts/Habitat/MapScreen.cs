@@ -53,6 +53,9 @@ namespace BrambleSong
         private void Update()
         {
             var root = GameRoot.Instance;
+            // 마우스로 누른 카드는 OnGUI가 적어 두고 여기서 한 번만 쓴다 (화면 바꾸기는 OnGUI 이벤트 도중이 아니라 Update에서).
+            int clicked = clickedCard;
+            clickedCard = -1;
             if (root == null || root.FocusPaused) return;
             if (showReport)
             {
@@ -98,11 +101,16 @@ namespace BrambleSong
                 selected = k;
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
-            if (PlayInput.Confirm || PlayInput.Interact) Go(root, (HabitatId)selected);
+            if (clicked >= 0 || PlayInput.Confirm || PlayInput.Interact) Go(root, (HabitatId)selected);
             else if (PlayInput.Back && HasVillage) root.GoTo(GameScreen.Village);
         }
 
         private bool held;
+
+        // 마우스로 고르기: OnGUI가 그린 카드 자리를 기억해 두고, 올리면 고르고 누르면 간다.
+        private readonly Rect[] cardRects = new Rect[4];
+        private int clickedCard = -1;
+        private Vector2 lastMouse = new Vector2(-1, -1);
 
         private void Go(GameRoot root, HabitatId h)
         {
@@ -194,7 +202,9 @@ namespace BrambleSong
                 st.normal.textColor = dc;
                 GUI.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), danger, st);
                 st.normal.textColor = old;
+                cardRects[i] = r;
             }
+            HandleCardMouse(Event.current);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
@@ -208,6 +218,32 @@ namespace BrambleSong
         private void OnDestroy()
         {
             DexPanel.Close();
+        }
+
+        /// <summary>카드 위에 마우스를 올리면 그 카드를 고르고, 왼쪽 단추로 누르면 그곳으로 간다.</summary>
+        private void HandleCardMouse(Event e)
+        {
+            if (BrambleSong.UI.PauseService.IsPaused || DexPanel.IsOpen) return;
+            if (e.type != EventType.MouseMove && e.type != EventType.MouseDown && e.type != EventType.Repaint) return;
+            // 마우스가 실제로 움직였을 때만 고르기를 옮긴다 (키보드로 고른 카드를 가만히 있는 마우스가 빼앗지 않게).
+            bool moved = (e.mousePosition - lastMouse).sqrMagnitude > 0.5f;
+            lastMouse = e.mousePosition;
+            int hit = -1;
+            for (int i = 0; i < cardRects.Length; i++)
+                if (cardRects[i].Contains(e.mousePosition)) { hit = i; break; }
+            if (hit < 0) return;
+            if (e.type == EventType.MouseDown)
+            {
+                if (e.button != 0) return;
+                selected = hit;
+                clickedCard = hit;
+                e.Use();
+            }
+            else if (moved && hit != selected)
+            {
+                selected = hit;
+                AudioService.PlaySfx(SoundKeys.MapSelect);
+            }
         }
 
         private static void DrawSummary(Rect area, float s, VisitSummary v)
