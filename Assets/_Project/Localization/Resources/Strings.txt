@@ -117,6 +117,12 @@ village.now	지금	Now	いま	当前
 village.next	다음	Next	次	下一级
 village.coins	냥	Coins	コイン	金币
 village.close	닫기 (Esc)	Close (Esc)	閉じる (Esc)	关闭 (Esc)
+village.close_short	닫기	Close	閉じる	关闭
+village.cost	드는 것	Cost	必要なもの	所需
+village.ranch.stats	체력 {0} · 힘 {1} · 빠르기 {2}	HP {0} · Str {1} · Spd {2}	体力 {0} · 力 {1} · 速さ {2}	体力 {0} · 力量 {1} · 速度 {2}
+village.ranch.income_day	+{0} /일	+{0} /day	+{0} /日	+{0} /天
+village.ranch.tonight	오늘 밤 +{0}	Tonight +{0}	今夜 +{0}	今晚 +{0}
+village.workshop.needs_level	공방 {0}레벨에서 만들어요	Made at workshop Lv {0}	工房レベル{0}で作れます	工坊{0}级可制作
 village.tab.monsters	괴물	Monsters	モンスター	怪物
 village.tab.building	건물	Building	建物	建筑
 village.tab.instruments	악기	Instruments	楽器	乐器

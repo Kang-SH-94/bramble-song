@@ -382,8 +382,10 @@ namespace BrambleSong.Village
 
             if (openPanel != null)
             {
-                float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 60 * s, 300 * s);
-                var area = new Rect(view.x + (view.width - w) / 2, view.y + 34 * s, w, h);
+                // 창 높이는 내용에 맞춘다(빈 곳이 크게 남지 않게). 화면보다 크면 화면에 맞추고 안에서 굴려 본다.
+                float w = Mathf.Min(view.width - 20 * s, VillagePanel.Width * s);
+                float h = Mathf.Min(view.height - 44 * s, openPanel.PreferredHeight(w));
+                var area = new Rect(Mathf.Round(view.x + (view.width - w) / 2), view.y + 34 * s, w, h);
                 bool close;
                 openPanel.Draw(area, out close);
                 if (close) ClosePanel();

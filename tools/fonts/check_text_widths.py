@@ -47,14 +47,39 @@ RULES = [
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
     ("credits.title", 600), ("credits.line.", multi(2, 608)),
-    # 마을 창 버튼 (Scripts/Village/Panels의 버튼 너비 - 안쪽 여백 8). 버튼 너비를 바꾸면 여기도 고친다.
-    ("village.close", 84 - 8), ("village.workshop.craft", 70 - 8), ("village.shop.buy", 104 - 8),
+    # 마을 창 (Scripts/Village/Panels). 창 너비 640, 내용 종이 620, 굴려 보기 막대 16을 뺀 카드 너비 592 기준.
+    # 칸 너비를 바꾸면 여기도 고친다. 버튼은 (버튼 너비 - 안쪽 여백 8).
+    ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
+    ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
+("village.shop.instruments", 580),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
-    ("village.build", 110 - 8), ("village.upgrade", 110 - 8), ("village.nursery.breed", 140 - 8),
-    ("village.cabin.sleep_confirm", 360 - 8), ("village.cabin.sleep", 130 - 8),
-    ("village.tab.", 80 - 8),
-    ("food.", 72 - 8 - 16),  # 먹이 버튼은 "이름 + 값(두 자리)"
+    ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
+    ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
+    ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
+    ("village.build", 170 - 8), ("village.upgrade", 170 - 8), ("village.nursery.breed", 150 - 8),
+    ("village.nursery.help", 580), ("village.nursery.egg_row", 570), ("village.nursery.eggs", 580),
+    ("village.reason.", 464),  # 이유 글은 온 줄(부화장 짝 카드가 가장 좁다: 592 - 128)
+    ("village.cabin.sleep_confirm", 580), ("village.cabin.sleep", 580), ("village.cabin.dex", 580),
+    ("village.cabin.", 576),
+    ("village.tab.", 300),  # 탭은 글 너비에 맞춰 늘어난다
+    ("village.level", 60),  # 괴물 카드 이름 옆 레벨
+    ("village.now", 40), ("village.next", 40),
+    ("building.ranch.effect.", 540), ("building.workshop.effect.", 540), ("building.nursery.effect.", 540),
+    ("item.", 472),  # 상점 카드 이름·설명 (카드 592 - 버튼 104 - 여백 16)
+    # 부화장 고르기 카드 이름 칸 (+ " ★"): 괴물 이름만 (설명·능력은 도감 화면이 맞춘다)
+    ("monster.mouse.name", 140),
+    ("monster.fox.name", 140),
+    ("monster.bird.name", 140),
+    ("monster.bear.name", 140),
+    ("monster.toad.name", 140),
+    ("monster.bat.name", 140),
+    ("monster.turtle.name", 140),
+    ("monster.deer.name", 140),
+    ("monster.wolf.name", 140),
+    ("monster.boar.name", 140),
+    ("monster.snake.name", 140),
+    ("food.", 82 - 8 - 14 - 12),  # 먹이 버튼은 "아이콘 + 이름 + 값(한 자리)"
 ]
 
 
