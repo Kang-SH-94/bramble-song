@@ -162,7 +162,7 @@ village.song.known	악보 있음	Written	楽譜あり	已有乐谱
 village.song.sequence	부는 순서: {0}	Play: {0}	奏で方：{0}	演奏顺序：{0}
 village.song.hint.stone	노래하는 돌을 따라 부르면 들을 수 있어요	Heard by singing along with a singing stone	歌う石に合わせて歌うと聴けます	跟着会唱歌的石头唱就能听到
 village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있어요	Heard by luring a passing herd with a tune	通りかかる群れを調べで誘うと聴けます	用曲调引来路过的兽群就能听到
-village.song.hint.trail	흔적 길 끝의 괴물을 데려오면 들을 수 있어요	Heard by bringing home the monster at a trail's end	足あとの道の先の怪物を連れ帰ると聴けます	带回痕迹之路尽头的怪物就能听到
+village.song.hint.trail	흔적 길 끝 괴물이나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end monster or a firefly chorus	足あとの道の先の怪物や、ホタルの合唱で聴けます	可以从痕迹之路尽头的怪物或萤火虫合唱中听到
 village.toast.song_written	{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요	Wrote {0}! Play {1} in a habitat	{0}の楽譜ができました！すみかで{1}の順に奏でます	写好了{0}的乐谱！在栖息地按{1}的顺序演奏
 village.nursery.help	같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick two of the same kind for an egg. It hatches the next morning	同じ種類を2匹選ぶと卵ができ、次の朝に生まれます	选两只同种的怪物就会有蛋，第二天早上孵化
 village.nursery.breed	짝짓기 {0}냥	Pair {0} coins	ペアにする {0}コイン	配对 {0}金币
