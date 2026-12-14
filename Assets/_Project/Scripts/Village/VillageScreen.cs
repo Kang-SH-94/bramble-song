@@ -91,7 +91,10 @@ namespace BrambleSong.Village
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
-            AudioService.PlayMusic(SoundKeys.MusicVillage);
+            // 마을이 자란 만큼 곡에 악기가 늘어난다(건물 레벨 합).
+            int totalLevels = 0;
+            foreach (BuildingId building in System.Enum.GetValues(typeof(BuildingId))) totalLevels += root.Save.LevelOf(building);
+            AudioService.PlayMusic(SoundKeys.VillageMusic(totalLevels));
             AudioService.PlayAmbience(SoundKeys.AmbVillage);
             decor = VillageDecor.Generate(DecorSeed);
             BuildStatic();
