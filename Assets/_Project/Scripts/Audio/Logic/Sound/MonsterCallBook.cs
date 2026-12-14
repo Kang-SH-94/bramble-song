@@ -1,0 +1,214 @@
+// 역할: 괴물 31종의 울음소리(눈치챘을 때, 친해졌을 때 한 번). 종마다 그 동물다운 소리를 합성한다.
+// 붙이는 곳: 없음 (엔진 없는 코드). SoundBank가 목록에 넣고, 놀이 쪽은 AudioService.PlaySfx(SoundKeys.MonsterCall(id))로 튼다.
+// 소리 규칙: 날카로운 고음·갑자기 큰 소리를 피한다. 모두 짧고(1.5초 안) 작게(최고 0.35) 둔다.
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic.Sound
+{
+    public static class MonsterCallBook
+    {
+        /// <summary>울음소리가 있는 종. 새 종은 여기와 Draw에 함께 넣는다(없는 종은 SoundKeys.MonsterCall이 기본 소리를 준다).</summary>
+        public static readonly string[] Species =
+        {
+            "mouse", "fox", "bird", "bear", "toad", "bat", "turtle", "deer", "wolf", "boar", "snake",
+            "squirrel", "snail", "moth", "mole", "butterfly", "otter", "hedgehog", "newt", "carp", "owl",
+            "sheep", "crab", "raccoon", "rabbit", "lizard", "wisp", "hawk", "panther", "croc", "songbird",
+        };
+
+        public static IEnumerable<SoundEntry> Entries()
+        {
+            uint seed = 9100;
+            foreach (var id in Species)
+            {
+                string species = id;
+                uint s = seed++;
+                yield return new SoundEntry
+                {
+                    Key = "monster.call." + species,
+                    Category = SoundCategory.Sfx,
+                    Render = () =>
+                    {
+                        var b = Fx.Buffer(1.6);
+                        float reverb = Draw(species, b, s);
+                        return Fx.Finish(b, reverb, 0.35f);
+                    },
+                };
+            }
+        }
+
+        /// <summary>종의 울음을 b에 그린다. 반환: 울림 양.</summary>
+        private static float Draw(string id, float[] b, uint seed)
+        {
+            switch (id)
+            {
+                // ---- 작은 짐승: 짧고 높은 찍찍·끽끽 ----
+                case "mouse": Squeaks(b, 1900, 3, 0.07, 0.09); return 0.15f;
+                case "squirrel": Squeaks(b, 1600, 5, 0.04, 0.055); return 0.15f;
+                case "otter": Squeaks(b, 1300, 4, 0.06, 0.08); Fx.Tone(b, 0.36, 0.18, 1100, 1500, 0.4f, 10); return 0.2f;
+                case "raccoon": Chitter(b, 1100, 7, 0.045, seed); return 0.15f;
+                case "rabbit": Fx.Tone(b, 0, 0.1, 1500, 1800, 0.35f, 25); Thump(b, 0.2, seed); Thump(b, 0.32, seed + 1); return 0.15f;
+                case "hedgehog": Sniffs(b, 3, seed); Squeaks(b, 1400, 2, 0.05, 0.3); return 0.12f;
+                case "mole": Sniffs(b, 4, seed); return 0.1f;
+                case "bat": Squeaks(b, 2400, 6, 0.03, 0.045); return 0.25f;
+
+                // ---- 새: 미끄러지는 짹짹, 부엉, 매의 긴 외침 ----
+                case "bird": Chirps(b, 2600, 3500, 3, 0.11); return 0.25f;
+                case "owl":
+                    Fx.Tone(b, 0, 0.32, 370, 330, 0.7f, 3, 0.04);
+                    Fx.Tone(b, 0.45, 0.5, 400, 340, 0.6f, 2.5, 0.06);
+                    return 0.4f;
+                case "hawk":
+                    Fx.Tone(b, 0, 0.6, 2000, 1500, 0.55f, 3, 0.03);
+                    Fx.Noise(b, 0, 0.55, 2200, 1700, 4, 0.2f, 0.03, seed);
+                    return 0.35f;
+                case "songbird":
+                    // 전설의 새: 피리 같은 짧은 가락(솔 미 라 솔 높은 도).
+                    Fx.Note(b, 0.00, Voice.Flute, 79, 0.14, 0.7f, seed);
+                    Fx.Note(b, 0.14, Voice.Flute, 76, 0.14, 0.6f, seed + 1);
+                    Fx.Note(b, 0.28, Voice.Flute, 81, 0.12, 0.6f, seed + 2);
+                    Fx.Note(b, 0.40, Voice.Flute, 79, 0.12, 0.6f, seed + 3);
+                    Fx.Note(b, 0.52, Voice.Flute, 84, 0.4, 0.7f, seed + 4);
+                    return 0.45f;
+
+                // ---- 개과·고양이과: 캥, 하울, 그르렁 ----
+                case "fox":
+                    Fx.Tone(b, 0, 0.14, 700, 1100, 0.6f, 12, 0.01);
+                    Fx.Noise(b, 0, 0.12, 1200, 900, 3, 0.15f, 0.01, seed);
+                    Fx.Tone(b, 0.22, 0.12, 750, 1050, 0.45f, 14, 0.01);
+                    return 0.2f;
+                case "wolf":
+                    // 낮게 시작해 올라갔다 내려오는 긴 울음.
+                    Fx.Tone(b, 0, 1.3, 380, 560, 0.5f, 0.8, 0.15);
+                    Fx.Tone(b, 0.7, 0.6, 560, 360, 0.35f, 2, 0.05);
+                    return 0.5f;
+                case "panther": Growl(b, 85, 0.9, seed); return 0.25f;
+
+                // ---- 큰 짐승: 낮은 끙 ----
+                case "bear": Grunt(b, 110, 0.35, seed); Grunt(b, 95, 0.4, seed + 1, 0.45); return 0.2f;
+                case "boar": Grunt(b, 140, 0.18, seed); Grunt(b, 130, 0.18, seed + 1, 0.22); Grunt(b, 120, 0.25, seed + 2, 0.44); return 0.15f;
+                case "turtle": Grunt(b, 150, 0.5, seed, 0, 0.5f); return 0.3f;
+                case "deer":
+                    // 사슴: 맑고 높은 부름이 내려온다.
+                    Fx.Tone(b, 0, 0.55, 900, 600, 0.55f, 3, 0.04);
+                    Fx.Tone(b, 0, 0.55, 1800, 1200, 0.12f, 4, 0.04);
+                    return 0.45f;
+                case "sheep":
+                    // 매-에: 진동하는 음 여러 조각.
+                    for (int i = 0; i < 6; i++) Fx.Tone(b, i * 0.07, 0.08, 430, 410, 0.45f, 8, 0.01);
+                    Fx.Noise(b, 0, 0.42, 900, 800, 2, 0.08f, 0.02, seed);
+                    return 0.25f;
+
+                // ---- 물가: 개굴, 꼬르륵 ----
+                case "toad": Croak(b, 170, 3, seed); return 0.2f;
+                case "newt": Croak(b, 380, 2, seed); return 0.15f;
+                case "carp": Bubbles(b, 450, 5, seed); return 0.3f;
+                case "snail": Bubbles(b, 800, 3, seed); return 0.35f;
+                case "croc": Growl(b, 65, 0.8, seed); Fx.Noise(b, 0.75, 0.4, 3000, 2500, 1, 0.12f, 0.05, seed + 7); return 0.2f;
+
+                // ---- 쉬익, 딸깍 ----
+                case "snake": Fx.Noise(b, 0, 0.7, 4200, 3800, 1.2, 0.5f, 0.08, seed); return 0.1f;
+                case "lizard": Clicks(b, 4, 2500, seed); Fx.Noise(b, 0.3, 0.3, 4000, 3600, 1.2, 0.3f, 0.04, seed + 3); return 0.15f;
+                case "crab": Clicks(b, 7, 1800, seed); return 0.15f;
+
+                // ---- 날개·빛: 파닥, 반짝 ----
+                case "moth": Fx.Noise(b, 0, 0.5, 400, 300, 1, 0.5f, 0.02, seed, 0.5f, true); return 0.2f;
+                case "butterfly":
+                    Fx.Note(b, 0, Voice.MusicBox, 88, 0.3, 0.5f, seed);
+                    Fx.Note(b, 0.09, Voice.MusicBox, 91, 0.3, 0.4f, seed + 1);
+                    return 0.4f;
+                case "wisp":
+                    Fx.Note(b, 0, Voice.Bell, 81, 0.8, 0.5f, seed);
+                    Fx.Note(b, 0.15, Voice.Bell, 88, 0.8, 0.35f, seed + 1);
+                    Fx.Note(b, 0.3, Voice.Bell, 85, 0.8, 0.3f, seed + 2);
+                    return 0.6f;
+                default: Squeaks(b, 1500, 2, 0.08, 0.1); return 0.2f;
+            }
+        }
+
+        private static void Squeaks(float[] b, double hz, int count, double length, double gap)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                double h = hz * (1 + 0.06 * (i % 2));
+                Fx.Tone(b, i * gap, length, h, h * 1.25, 0.5f, 18, 0.005);
+            }
+        }
+
+        private static void Chirps(float[] b, double fromHz, double toHz, int count, double gap)
+        {
+            for (int i = 0; i < count; i++) Fx.Tone(b, i * gap, 0.08, fromHz, toHz * (1 - i * 0.04), 0.5f, 20, 0.004);
+        }
+
+        private static void Chitter(float[] b, double hz, int count, double gap, uint seed)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Fx.Tone(b, i * gap, 0.035, hz * (1 + 0.1 * (i % 3)), hz, 0.45f, 40, 0.003);
+                Fx.Noise(b, i * gap, 0.02, hz * 2, hz * 2, 3, 0.1f, 0.002, seed + (uint)i);
+            }
+        }
+
+        private static void Sniffs(float[] b, int count, uint seed)
+        {
+            for (int i = 0; i < count; i++) Fx.Noise(b, i * 0.09, 0.06, 2500, 1800, 1.5, 0.45f, 0.01, seed + (uint)i);
+        }
+
+        private static void Thump(float[] b, double start, uint seed)
+        {
+            Fx.Tone(b, start, 0.12, 120, 70, 0.6f, 30);
+            Fx.Noise(b, start, 0.04, 400, 300, 1, 0.2f, 0.002, seed, 0f, true);
+        }
+
+        private static void Grunt(float[] b, double hz, double length, uint seed, double start = 0, float gain = 0.7f)
+        {
+            // 낮은 음 + 목에서 긁히는 낮은 소음.
+            Fx.Tone(b, start, length, hz * 1.15, hz, gain, 4, 0.02);
+            Fx.Tone(b, start, length, hz * 2.3, hz * 2, gain * 0.35f, 6, 0.02);
+            Fx.Noise(b, start, length, 500, 350, 2, gain * 0.5f, 0.02, seed, 0.3f, true);
+        }
+
+        private static void Growl(float[] b, double hz, double length, uint seed)
+        {
+            // 그르렁: 낮은 음을 짧게 끊어 떨리게 한다.
+            int pulses = (int)(length / 0.045);
+            for (int i = 0; i < pulses; i++)
+                Fx.Tone(b, i * 0.045, 0.05, hz * (1 + 0.03 * Math.Sin(i)), hz, 0.55f * (1 - (float)i / pulses * 0.5f), 20, 0.004);
+            Fx.Noise(b, 0, length, 300, 220, 2, 0.35f, 0.05, seed, 0.4f, true);
+        }
+
+        private static void Croak(float[] b, double hz, int count, uint seed)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                double t = i * 0.22;
+                // 개굴: 낮은 음을 빠르게 두드려 울대가 떨리는 소리.
+                for (int k = 0; k < 6; k++) Fx.Tone(b, t + k * 0.022, 0.03, hz, hz * 0.95, 0.5f, 30, 0.002);
+                Fx.Noise(b, t, 0.13, hz * 3, hz * 2.5, 3, 0.12f, 0.005, seed + (uint)i);
+            }
+        }
+
+        private static void Clicks(float[] b, int count, double hz, uint seed)
+        {
+            // 딸깍: 아주 짧은 높은 두드림을 고르지 않은 간격으로.
+            var rng = new NoiseRng(seed);
+            double t = 0;
+            for (int i = 0; i < count; i++)
+            {
+                Fx.Tone(b, t, 0.02, hz * 1.4, hz, 0.4f, 120, 0.001);
+                Fx.Noise(b, t, 0.015, hz * 2, hz * 2, 4, 0.25f, 0.001, seed + (uint)i);
+                t += 0.05 + rng.Next01() * 0.05;
+            }
+        }
+
+        private static void Bubbles(float[] b, double hz, int count, uint seed)
+        {
+            var rng = new NoiseRng(seed);
+            for (int i = 0; i < count; i++)
+            {
+                double h = hz * (0.8 + rng.Next01() * 0.5);
+                Fx.Tone(b, i * 0.09 + rng.Next01() * 0.03, 0.06, h, h * 1.8, 0.45f, 35, 0.003);
+            }
+        }
+    }
+}
