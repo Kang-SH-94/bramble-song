@@ -180,6 +180,7 @@ village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔
 village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化
 village.toast.bought	{0}을(를) 샀어요	Bought {0}	{0}を買いました	买了{0}
 village.toast.evening	오늘은 늦었어요. 오두막에서 쉬어요	It's late. Rest at the cabin	今日はもう遅いです。小屋で休みましょう	今天太晚了。去小屋休息吧
+village.toast.ranch_full_exit	목장이 가득 찼어요. 괴물을 데려올 자리가 없어요. 그래도 가려면 다시 나가요	The ranch is full, so no new monster can come home. Walk out again to go anyway	牧場がいっぱいで、怪物を連れて帰れません。それでも行くなら、もう一度出てください	牧场已满，带不回新的怪物。如果还是要去，请再走出去一次
 village.prompt.build	{0} 짓기	Build {0}	{0}を建てる	建造{0}
 village.prompt.enter	{0} 들어가기	Enter {0}	{0}に入る	进入{0}
 village.help.move	걷기	Walk	歩く	行走

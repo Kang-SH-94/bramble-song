@@ -145,5 +145,15 @@ namespace BrambleSong.Tests
                 if (m != CraftMaterial.Fang) Assert.Greater(BuildingRules.HabitatsWith(m).Length, 0, m.ToString());
             Assert.AreEqual(0, BuildingRules.HabitatsWith(CraftMaterial.Fang).Length);
         }
+
+        [Test]
+        public void ExitWarnsOnceWhenRanchIsFull()
+        {
+            var save = new SaveData();
+            Assert.IsFalse(VillageRules.ExitNeedsRanchWarning(save, false), "자리가 있으면 경고하지 않는다");
+            while (VillageRules.HasRanchRoom(save)) save.Eggs.Add(new EggData());
+            Assert.IsTrue(VillageRules.ExitNeedsRanchWarning(save, false), "가득 차면 경고한다");
+            Assert.IsFalse(VillageRules.ExitNeedsRanchWarning(save, true), "한 번 경고한 뒤에는 그대로 나간다");
+        }
     }
 }
