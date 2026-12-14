@@ -60,7 +60,7 @@ RULES = [
     # 달래기 창 (Scripts/Calming/CalmHud.cs): 노트 길 양옆 세로 칸 안쪽 너비 = SideWidth 196 - 20 = 176.
     # 칸 너비를 바꾸면 여기도 고친다.
     ("calm.help", multi(4, CALM_SIDE)), ("calm.countin", multi(4, CALM_SIDE)),
-    ("calm.calm", CALM_SIDE // 2), ("calm.alert", CALM_SIDE // 2),
+    ("calm.calm", CALM_SIDE), ("calm.alert", CALM_SIDE),
     ("calm.combo", CALM_SIDE * 2 // 3), ("calm.harmony", CALM_SIDE),  # 콤보는 1.5배 글자
     ("calm.probe.", None),  # 악기 알아보기 창은 아래 가로 판 그대로
     ("mood.*.how", multi(2, CALM_SIDE)), ("mood.", CALM_SIDE),

@@ -28,7 +28,7 @@ RULES = [
     (r"calm\.probe\.(not_owned|no_reaction|try)", 186 - 12, 1, 11, "CalmHud.DrawProbe 악기 칸"),
     (r"calm\.probe\.help", 600 - 20, 1, 11, "CalmHud.DrawProbe 아래 도움말"),
     # 달래기 창: 노트 길 양옆 세로 칸(SideWidth 196, 안쪽 176). 도움말 칸은 안쪽 높이 48 = 세 줄.
-    (r"calm\.(calm|alert)", 176 // 2, 1, 11, "CalmHud 오른쪽 칸 세로 막대 이름"),
+    (r"calm\.(calm|alert)", 176, 1, 11, "CalmHud 오른쪽 칸 가로 막대 이름"),
     (r"calm\.countin", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸(준비 박 안내)"),
     (r"calm\.help", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸"),
     (r"calm\.harmony", 176, 1, 11, "CalmHud 오른쪽 칸 어울림 줄"),

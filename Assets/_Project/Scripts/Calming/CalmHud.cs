@@ -1,5 +1,5 @@
 // 역할: 악기 알아보기 창, 달래기(리듬) 창, 길들이기 결과창을 그린다(OnGUI).
-//       달래기 창: 화면 가운데 세로 4줄 노트 길, 왼쪽 세로 칸에 괴물(초상, 이름, 기분, 연주법), 오른쪽 세로 칸에 콤보와 편안함·경계 세로 막대.
+//       달래기 창: 화면 가운데 세로 4줄 노트 길, 왼쪽 세로 칸에 괴물(초상, 이름, 기분, 연주법), 오른쪽 세로 칸에 콤보와 편안함·경계 가로 막대.
 //       노트는 위에서 떨어져 아래 판정선에 닿을 때 누른다(세로로 떨어지는 리듬게임 방식). 판정(완벽/좋아요/놓침)과 빠름·느림, 콤보, 어울림을 보여 준다.
 // 붙이는 곳: 없음 (HabitatScreen.OnGUI가 부른다).
 using BrambleSong.Logic;
@@ -178,7 +178,7 @@ namespace BrambleSong
             var spec = c.CalmSpec;
             double now = c.CalmNow;
 
-            // 배치: 화면 가운데 세로 4줄 노트 길. 왼쪽 칸은 괴물(초상·이름·기분·연주법), 오른쪽 칸은 연주 상태(콤보·편안함·경계),
+            // 배치: 화면 가운데 세로 4줄 노트 길. 왼쪽 칸은 괴물(초상·이름·기분·연주법), 오른쪽 칸은 연주 상태(콤보·편안함·경계 가로 막대),
             // 두 칸은 같은 크기로 길 양옆에 붙여 좌우 균형을 맞춘다. 오른쪽 아래는 도움말, 왼쪽 아래는 알림 글 자리.
             var lanes = LaneRect(area, s);
             float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
@@ -237,13 +237,12 @@ namespace BrambleSong
                 GUI.Label(new Rect(rx0, right.y + 40 * s, inner, 16 * s), Hud.Text("calm.harmony", "어울림 ×1.5"), hs);
                 hs.normal.textColor = old;
             }
-            // 세로 막대 둘: 왼쪽 편안함(차오르면 달래기 성공), 오른쪽 경계(차면 실패). 아래에서 위로 찬다.
-            float barTop = right.y + 62 * s, barHeight = 110 * s, colWidth = inner / 2;
+            // 가로 막대 둘: 위 편안함(차오르면 달래기 성공), 아래 경계(차면 실패). 이름 줄 아래에 칸 너비 가득 눕힌다.
             float alert = (float)(ses.Alert.Value / AlertGauge.Max);
-            VerticalBar(new Rect(rx0 + colWidth / 2 - 8 * s, barTop, 16 * s, barHeight), (float)(ses.Calm / 100), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.55f, 0.85f, 0.6f));
-            VerticalBar(new Rect(rx0 + colWidth * 1.5f - 8 * s, barTop, 16 * s, barHeight), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
-            GUI.Label(new Rect(rx0, barTop + barHeight + 4 * s, colWidth, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11, TextAnchor.UpperCenter));
-            GUI.Label(new Rect(rx0 + colWidth, barTop + barHeight + 4 * s, colWidth, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11, TextAnchor.UpperCenter));
+            GUI.Label(new Rect(rx0, right.y + 72 * s, inner, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
+            Hud.Bar(new Rect(rx0, right.y + 92 * s, inner, 12 * s), (float)(ses.Calm / 100), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.55f, 0.85f, 0.6f));
+            GUI.Label(new Rect(rx0, right.y + 126 * s, inner, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
+            Hud.Bar(new Rect(rx0, right.y + 146 * s, inner, 12 * s), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
 
             // 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 노트 길 바닥에 맞춘다.
             var help = new Rect(right.x, lanes.yMax + 4 * s - HelpHeight * s, SideWidth * s, HelpHeight * s);
@@ -339,14 +338,6 @@ namespace BrambleSong
                 var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
                 GUI.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
             }
-        }
-
-        /// <summary>아래에서 위로 차는 세로 막대(0~1).</summary>
-        private static void VerticalBar(Rect r, float value, Color fill)
-        {
-            Hud.Fill(r, new Color(0.14f, 0.22f, 0.17f));
-            float h = Mathf.Round(r.height * Mathf.Clamp01(value));
-            Hud.Fill(new Rect(r.x, r.yMax - h, r.width, h), fill);
         }
 
         private static void JudgementText(Judgement j, double offset, double perfectLimit, out string text, out Color color)
