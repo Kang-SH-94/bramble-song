@@ -57,7 +57,13 @@ namespace BrambleSong
             AudioService.PlayWeatherAmbience(null);
             summary = PendingSummary;
             PendingSummary = null;
+            // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
+            // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
+            escBlocker = () => summary != null || HasVillage;
+            BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
+
+        private System.Func<bool> escBlocker;
 
         private void Update()
         {
@@ -89,7 +95,7 @@ namespace BrambleSong
             }
             if (root.Day.IsOver)
             {
-                if (PlayInput.Confirm || PlayInput.Interact) FinishDay(root);
+                if (PlayInput.Confirm || PlayInput.Interact || (PlayInput.Back && HasVillage)) FinishDay(root);
                 return;
             }
             var move = PlayInput.Move;
@@ -251,6 +257,7 @@ namespace BrambleSong
         private void OnDestroy()
         {
             DexPanel.Close();
+            if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
         }
 
         /// <summary>카드 위에 마우스를 올리면 그 카드를 고르고, 왼쪽 단추로 누르면 그곳으로 간다.</summary>
