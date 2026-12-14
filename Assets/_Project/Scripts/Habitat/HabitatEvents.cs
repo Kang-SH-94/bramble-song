@@ -1,5 +1,6 @@
 // 역할: 서식지의 우연한 사건을 화면에 놓고 돌린다. 노래하는 돌(돌이 부르는 가락 토막을 따라 불기),
-//       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기), 길 잃은 괴물(우는 가락에 대답해 둥지 덤불까지 데려다주기).
+//       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기), 길 잃은 괴물(우는 가락에 대답해 둥지 덤불까지 데려다주기),
+//       반딧불 합창(저녁·밤, 토막 네 가지를 모두 들려주면 반딧불이 다 켜짐).
 // 붙이는 곳: 없음. HabitatController가 Begin에서 만들고(평범한 클래스) 매 프레임 Update를, 토막을 불 때 OnPhrase를 부른다.
 //            글자 화면은 HabitatScreen이 DrawGui를 부른다.
 // 규칙(언제, 어디에, 무엇을 얻는지)은 Logic/HabitatEventRules가 정한다.
@@ -30,6 +31,11 @@ namespace BrambleSong
         /// <summary>무리가 보이고 아직 꾀지 않았는지(연주 키 안내를 띄울 때).</summary>
         public bool HerdLurable { get { return herdSpawned && !herdGone && !herdLured && !herdStartled; } }
         /// <summary>대답을 기다리는 길 잃은 괴물이 가까이 있는지(악기 꺼내기 안내를 띄울 때).</summary>
+        public bool FireflyNear(Vector2 player)
+        {
+            return Plan.Kind == HabitatEventKind.FireflyChoir && !FireflyDone && Vector2.Distance(player, fireflyCenter) < HabitatEventRules.FireflyRange;
+        }
+
         public bool LostNear(Vector2 player)
         {
             return Plan.Kind == HabitatEventKind.LostOne && Lost == LostState.Waiting && lostActor != null
@@ -62,10 +68,37 @@ namespace BrambleSong
         /// <summary>길 잃은 괴물이 마지막으로 운 시각(게임 시간). 머리 위 말풍선을 잠깐 띄운다.</summary>
         public float LostCriedAt { get; private set; } = -10;
 
+        // 반딧불 합창
+        public const int FireflyCount = 9;
+        private SpriteRenderer[] fireflies;
+        private Vector2[] fireflyOffsets;
+        private Vector2 fireflyCenter;
+        private readonly bool[] fireflyHeard = new bool[4];
+        private int fireflyLit;
+        private float fireflyAlpha = 0.2f;
+        private bool fireflyNoticed;
+        public bool FireflyDone { get { return fireflyLit >= 4; } }
+
         public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout, HabitatSpec habitat)
         {
             if (plan == null) return null;
             var ev = new HabitatEvents { Plan = plan };
+            if (plan.Kind == HabitatEventKind.FireflyChoir)
+            {
+                ev.fireflyCenter = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.8f);
+                ev.fireflies = new SpriteRenderer[FireflyCount];
+                ev.fireflyOffsets = new Vector2[FireflyCount];
+                // 반딧불 자리는 씨앗으로 정한다(같은 사건이면 같은 모양). 무릎~머리 높이에 흩어 둔다.
+                var rng = new SeededRandom(plan.At.X * 131 + plan.At.Y * 7);
+                for (int i = 0; i < FireflyCount; i++)
+                {
+                    ev.fireflyOffsets[i] = new Vector2((float)(rng.NextDouble() * 3 - 1.5), (float)(rng.NextDouble() * 1.6 - 0.4));
+                    var r = HabitatWorld.Place(parent, "fx.firefly", ev.fireflyCenter + ev.fireflyOffsets[i]);
+                    r.sortingOrder = 40; // 사람·괴물 위에 떠 있는 빛
+                    r.color = new Color(1, 1, 1, ev.fireflyAlpha);
+                    ev.fireflies[i] = r;
+                }
+            }
             if (plan.Kind == HabitatEventKind.LostOne)
             {
                 ev.lostActor = Actor.Create(parent, "LostOne", "monster." + plan.HerdSpecies, new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.3f), "s");
@@ -112,7 +145,52 @@ namespace BrambleSong
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) UpdateStone(ctrl, dt);
             else if (Plan.Kind == HabitatEventKind.LostOne) UpdateLost(ctrl, save, dt);
+            else if (Plan.Kind == HabitatEventKind.FireflyChoir) UpdateFireflies(ctrl, dt);
             else UpdateHerd(ctrl, dt);
+        }
+
+        // ---------- 반딧불 합창 ----------
+
+        private void UpdateFireflies(HabitatController ctrl, float dt)
+        {
+            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f)
+            {
+                fireflyNoticed = true;
+                ctrl.Say(Hud.Text("event.firefly.appear", "희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?"));
+            }
+            // 밝기는 켜진 수를 따라 천천히 오른다(깜빡임 없이, 작업 규칙 10번). 위치는 천천히 떠돈다.
+            float target = 0.2f + 0.2f * fireflyLit;
+            fireflyAlpha = Mathf.MoveTowards(fireflyAlpha, target, dt * 0.8f);
+            float t = ctrl.Elapsed;
+            for (int i = 0; i < fireflies.Length; i++)
+            {
+                var o = fireflyOffsets[i];
+                var drift = new Vector2(Mathf.Sin(t * 0.7f + i * 1.3f) * 0.25f, Mathf.Sin(t * 0.5f + i * 2.1f) * 0.18f);
+                fireflies[i].transform.position = fireflyCenter + o + drift;
+                var c = fireflies[i].color;
+                if (Mathf.Abs(c.a - fireflyAlpha) > 0.004f) fireflies[i].color = new Color(1, 1, 1, fireflyAlpha);
+            }
+        }
+
+        private bool FireflyPhrase(HabitatController ctrl, SaveData save, PhraseKind kind)
+        {
+            if (FireflyDone) return false;
+            if (Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) > HabitatEventRules.FireflyRange) return false;
+            if (fireflyHeard[(int)kind])
+            {
+                ctrl.Say(Hud.Text("event.firefly.same", "이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요."));
+                return true;
+            }
+            fireflyHeard[(int)kind] = true;
+            fireflyLit++;
+            if (!FireflyDone) return true;
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            var r = HabitatEventRules.FireflyReward(save);
+            ctrl.ShowAllHidden();
+            ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 괴물 덤불이 어디서든 흔들려 보여요."));
+            ctrl.NoteEventReward(r);
+            ctrl.HearSong(HabitatEventKind.FireflyChoir);
+            return true;
         }
 
         // ---------- 길 잃은 괴물 ----------
@@ -233,6 +311,7 @@ namespace BrambleSong
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) return StonePhrase(ctrl, save, random, kind);
             if (Plan.Kind == HabitatEventKind.LostOne) return LostPhrase(ctrl, kind);
+            if (Plan.Kind == HabitatEventKind.FireflyChoir) return FireflyPhrase(ctrl, save, kind);
             return HerdPhrase(ctrl, save, kind);
         }
 

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace BrambleSong.Logic
 {
     /// <summary>사건 종류. 저장·번역 키에 쓰므로 숫자를 직접 적고 끝에만 더한다.</summary>
-    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3 }
+    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3, FireflyChoir = 4 }
 
     public sealed class HabitatEventPlan
     {
@@ -78,16 +78,28 @@ namespace BrambleSong.Logic
             // 길 잃은 괴물은 밤이 아닐 때(밤에는 둥지에 들어가 있다).
             bool herdOk = ctx.Time == TimeSlot.Morning || ctx.Time == TimeSlot.Day;
             bool lostOk = ctx.Time != TimeSlot.Night;
+            // 반딧불 합창은 저녁·밤만(어두워야 반딧불이 보인다).
+            bool fireflyOk = ctx.Time == TimeSlot.Evening || ctx.Time == TimeSlot.Night;
             double r = rng.NextDouble();
             if (herdOk && r < 0.34) return Herd(habitat, layout, ctx, rng);
             if (lostOk && r >= 0.67) return Lost(habitat, layout, avoid, rng);
+            if (fireflyOk && r < 0.4) return Firefly(habitat, layout, avoid, rng);
             return Stone(habitat, layout, ctx, avoid, rng);
         }
 
-        private static HabitatEventPlan Lost(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng)
+        /// <summary>반딧불 합창: 토막 네 가지를 모두 들려주면 반딧불이 다 켜진다.</summary>
+        public const double FireflyRange = 4;
+
+        private static HabitatEventPlan Firefly(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng)
         {
-            var pool = CommonSpecies(habitat);
-            if (pool.Count == 0) return null;
+            var cell = OpenCell(habitat, layout, avoid, rng, 3);
+            if (!cell.HasValue) return null;
+            return new HabitatEventPlan { Kind = HabitatEventKind.FireflyChoir, At = cell.Value };
+        }
+
+        /// <summary>입구에서 걸어갈 수 있고 덤불·막힌 자리·피할 곳에서 gap칸 넘게 떨어진, 입구에서 8칸 넘는 칸 하나.</summary>
+        private static GridPoint? OpenCell(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng, double gap)
+        {
             var reach = TrailRules.ReachableFrom(layout, HabitatCatalog.Entrance);
             var e = HabitatCatalog.Entrance;
             var cands = new List<GridPoint>();
@@ -96,13 +108,30 @@ namespace BrambleSong.Logic
                 {
                     if (!reach[x, y]) continue;
                     if (TrailRules.Dist(x, y, e.X, e.Y) < 8) continue;
-                    if (!Far(habitat.Spots, x, y, 3)) continue;
-                    if (!FarFromGates(habitat, x, y, 3)) continue;
-                    if (avoid != null && !Far(avoid, x, y, 3)) continue;
+                    if (!Far(habitat.Spots, x, y, gap)) continue;
+                    if (!FarFromGates(habitat, x, y, gap)) continue;
+                    if (avoid != null && !Far(avoid, x, y, gap)) continue;
                     cands.Add(new GridPoint(x, y));
                 }
             if (cands.Count == 0) return null;
-            var plan = new HabitatEventPlan { Kind = HabitatEventKind.LostOne, At = cands[(int)(rng.NextDouble() * cands.Count)] };
+            return cands[(int)(rng.NextDouble() * cands.Count)];
+        }
+
+        /// <summary>반딧불 합창 보상: 냥 조금(효과는 화면 쪽이 준다: 숨은 덤불이 어디서든 흔들림).</summary>
+        public static EventReward FireflyReward(SaveData save)
+        {
+            var r = new EventReward { Coins = 3 };
+            Apply(save, r);
+            return r;
+        }
+
+        private static HabitatEventPlan Lost(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng)
+        {
+            var pool = CommonSpecies(habitat);
+            if (pool.Count == 0) return null;
+            var at = OpenCell(habitat, layout, avoid, rng, 3);
+            if (!at.HasValue) return null;
+            var plan = new HabitatEventPlan { Kind = HabitatEventKind.LostOne, At = at.Value };
             plan.HerdSpecies = pool[(int)(rng.NextDouble() * pool.Count)];
             plan.LostCall = (PhraseKind)(int)(rng.NextDouble() * 4);
             // 둥지 덤불: 멀리 있는 덤불 중 하나(데려다주는 길이 생기게).

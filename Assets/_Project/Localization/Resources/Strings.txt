@@ -545,3 +545,6 @@ event.lost.follow	졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기
 event.lost.wait	너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해 줘요.	You went too far and it stopped. Go back and answer it again.	離れすぎて立ち止まりました。戻ってもう一度答えよう。	离得太远，它停下了。回去再回应它一次。
 event.lost.home_learned	{0} 둥지 덤불로 돌아갔어요! 덤불 속에서 {1} 소리를 좋아한다는 노래가 들려요. 도감에 적었어요.	The {0} is back in its home bush! A song from inside says they love the {1}. Noted in the guide.	{0}が巣の茂みに帰りました！茂みの中から{1}の音が好きだという歌が聞こえます。図鑑に書きました。	{0}回到了巢穴草丛！草丛里传来喜欢{1}声音的歌。已记入图鉴。
 event.lost.home	{0} 둥지 덤불로 돌아갔어요! 고마움의 선물을 두고 갔어요.	The {0} is back in its home bush! It left a thank-you gift.	{0}が巣の茂みに帰りました！お礼の贈り物を置いていきました。	{0}回到了巢穴草丛！留下了谢礼。
+event.firefly.appear	희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?	Faint fireflies are gathered here. What if you play them all four phrases?	かすかなホタルが集まっています。4つの調べを全部聞かせたら？	这里聚着微弱的萤火虫。把四种旋律都演奏给它们听会怎样？
+event.firefly.same	이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요.	They already glowed for that one. Play a different phrase.	この調べにはもう光りました。別の調べを聞かせよう。	这段旋律已经亮过了。换一段旋律吧。
+event.firefly.done	반딧불이 모두 켜져 서식지를 비춰요! 숨은 괴물 덤불이 어디서든 흔들려 보여요.	All the fireflies light up the habitat! Bushes hiding monsters rustle wherever you are.	ホタルが全部灯り、すみかを照らします！怪物が隠れた茂みがどこからでも揺れて見えます。	萤火虫全部亮起，照亮了栖息地！藏着怪物的草丛在哪里都看得见晃动。

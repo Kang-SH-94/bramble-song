@@ -597,6 +597,12 @@ namespace BrambleSong
             Say(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
         }
 
+        /// <summary>반딧불 합창: 이번 방문 동안 숨은 괴물 덤불이 어디서든 흔들려 보인다(바람의 노래와 같은 효과).</summary>
+        public void ShowAllHidden()
+        {
+            WindSong = true;
+        }
+
         /// <summary>노래하는 돌·무리·흔적 끝 괴물에게서 새 가락을 듣는다. 마을 악기 공방에서 악보로 만들 수 있다.</summary>
         public void HearSong(HabitatEventKind source)
         {
@@ -770,7 +776,7 @@ namespace BrambleSong
         {
             float range = (float)HabitatPhraseBook.HearRange;
             if (Trail != null && Trail.NearestReadable(p, range) >= 0) return true;
-            if (Events != null && (Events.HerdLurable || Events.LostNear(p))) return true;
+            if (Events != null && (Events.HerdLurable || Events.LostNear(p) || Events.FireflyNear(p))) return true;
             foreach (var b in Bushes)
                 if (BushHasSomething(b) && Vector2.Distance(p, b.Pos) < range) return true;
             return false;

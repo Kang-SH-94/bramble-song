@@ -70,7 +70,7 @@ namespace BrambleSong.Tests
         [Test]
         public void EventsAreReachableAndPhrasesNeverRepeatBackToBack()
         {
-            int stones = 0, herds = 0, lost = 0;
+            int stones = 0, herds = 0, lost = 0, fireflies = 0;
             foreach (var h in HabitatCatalog.All.Values)
                 for (int day = 1; day <= 12; day++)
                     foreach (TimeSlot t in new[] { TimeSlot.Morning, TimeSlot.Day, TimeSlot.Evening, TimeSlot.Night })
@@ -88,6 +88,12 @@ namespace BrambleSong.Tests
                             for (int i = 1; i < plan.Phrase.Length; i++) Assert.AreNotEqual(plan.Phrase[i - 1], plan.Phrase[i]);
                             // 돌 앞(아래 칸)에 서서 들을 수 있어야 한다
                             Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, new GridPoint(plan.At.X, plan.At.Y - 1)));
+                        }
+                        else if (plan.Kind == HabitatEventKind.FireflyChoir)
+                        {
+                            fireflies++;
+                            Assert.IsTrue(t == TimeSlot.Evening || t == TimeSlot.Night, "반딧불은 저녁·밤만");
+                            Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, plan.At));
                         }
                         else if (plan.Kind == HabitatEventKind.LostOne)
                         {
@@ -109,6 +115,7 @@ namespace BrambleSong.Tests
             Assert.Greater(stones, 0);
             Assert.Greater(herds, 0);
             Assert.Greater(lost, 0);
+            Assert.Greater(fireflies, 0);
         }
 
         [Test]
