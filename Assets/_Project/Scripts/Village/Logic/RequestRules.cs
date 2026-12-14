@@ -1,0 +1,208 @@
+// 역할: 마을 의뢰 게시판 규칙. 아침마다 의뢰를 붙이고, 다 했는지 보고, 보상을 준다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 마을 게시판 창(RequestPanel)이 부른다.
+// 참고: Stardew Valley 의뢰판(하루 한 장, 물건 가져다주기·잡기), Ooblets(기한 없이 느긋하게 하는 작은 할 일).
+// 평화로운 분위기를 지키려고 기한과 실패는 없다. 하기 싫은 의뢰는 내려놓으면 다음 아침에 새 의뢰가 붙는다.
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>의뢰 종류. 저장에 숫자로 들어가므로 끝에만 추가한다(작업 규칙 9번).</summary>
+    public enum RequestKind
+    {
+        DeliverMaterial = 0,
+        ShowMonster = 1,
+        HappyMonsters = 2,
+        FeedMonsters = 3,
+    }
+
+    [Serializable]
+    public sealed class RequestData
+    {
+        public RequestKind Kind;
+        /// <summary>의뢰를 붙인 마을 사람 번호(번역표 request.giver.N).</summary>
+        public int Giver;
+        /// <summary>가져다줄 재료(DeliverMaterial).</summary>
+        public CraftMaterial Material;
+        /// <summary>재료 개수, 기분 좋은 괴물 수, 먹이 줄 괴물 수.</summary>
+        public int Amount;
+        /// <summary>목장에 데려올 괴물 종(ShowMonster). 다른 종류는 빈 글.</summary>
+        public string SpeciesId = "";
+        public int RewardCoins;
+        public CraftMaterial RewardMaterial;
+        /// <summary>0이면 재료 보상 없음.</summary>
+        public int RewardMaterialAmount;
+    }
+
+    public static class RequestRules
+    {
+        /// <summary>게시판에 붙는 의뢰 수.</summary>
+        public const int MaxOpen = 3;
+
+        /// <summary>마을 사람 수(번역표 request.giver.0 ~ 3).</summary>
+        public const int GiverCount = 4;
+
+        /// <summary>
+        /// 아침이면 빈 자리에 새 의뢰를 붙인다. 같은 날 여러 번 불러도 한 번만 붙는다.
+        /// 같은 날짜면 같은 의뢰가 나온다(날짜 씨앗, 버그 재현용).
+        /// </summary>
+        public static bool Refill(SaveData save)
+        {
+            if (save.RequestBoardDay == save.Day) return false;
+            save.RequestBoardDay = save.Day;
+            var random = new SeededRandom(save.Day * 7349 + 101);
+            bool added = false;
+            int guard = 0;
+            while (save.Requests.Count < MaxOpen && guard++ < 20)
+            {
+                var r = Make(save, random);
+                if (r == null) continue;
+                save.Requests.Add(r);
+                added = true;
+            }
+            return added;
+        }
+
+        /// <summary>새 의뢰 하나. 지금 만들 수 없는 종류가 나오면 null(다시 뽑는다).</summary>
+        public static RequestData Make(SaveData save, IRandom random)
+        {
+            double roll = random.NextDouble();
+            var kind = roll < 0.4 ? RequestKind.DeliverMaterial : roll < 0.65 ? RequestKind.ShowMonster : roll < 0.82 ? RequestKind.FeedMonsters : RequestKind.HappyMonsters;
+            var r = new RequestData { Kind = kind, Giver = (int)(random.NextDouble() * GiverCount) };
+            int day = Math.Max(1, save.Day);
+            switch (kind)
+            {
+                case RequestKind.DeliverMaterial:
+                {
+                    // 덤불에서 나오는 네 가지만 (송곳니는 사나운 괴물에게서만 나와 첫날부터 부탁하면 막힌다).
+                    r.Material = (CraftMaterial)(int)(random.NextDouble() * 4);
+                    if (HasSame(save, kind, r.Material, null)) return null;
+                    r.Amount = Math.Min(8, 3 + (int)(random.NextDouble() * 3) + day / 6);
+                    r.RewardCoins = r.Amount * 5 + 4;
+                    break;
+                }
+                case RequestKind.ShowMonster:
+                {
+                    string id = PickSpecies(save, random);
+                    if (id == null || HasSame(save, kind, 0, id)) return null;
+                    r.SpeciesId = id;
+                    r.Amount = 1;
+                    r.RewardCoins = 15 + MonsterCatalog.Get(id).RanchValue * 4;
+                    break;
+                }
+                case RequestKind.FeedMonsters:
+                {
+                    if (save.Ranch.Count < 2 || HasSame(save, kind, 0, null)) return null;
+                    r.Amount = Math.Min(save.Ranch.Count, 2 + (int)(random.NextDouble() * 2));
+                    r.RewardCoins = 10 + r.Amount * 4;
+                    break;
+                }
+                default:
+                {
+                    // 기분 좋은 괴물은 목장 구역이 열려야 생긴다.
+                    if (save.LevelOf(BuildingId.Ranch) <= 0 || HasSame(save, kind, 0, null)) return null;
+                    r.Amount = Math.Min(4, 2 + day / 8);
+                    r.RewardCoins = 20 + r.Amount * 8;
+                    break;
+                }
+            }
+            // 열에 넷은 재료도 덤으로 준다(돌처럼 모자라기 쉬운 재료를 다른 길로도 얻게).
+            if (random.NextDouble() < 0.4)
+            {
+                r.RewardMaterial = (CraftMaterial)(int)(random.NextDouble() * 4);
+                r.RewardMaterialAmount = 2 + (int)(random.NextDouble() * 2);
+                if (kind == RequestKind.DeliverMaterial && r.RewardMaterial == r.Material) r.RewardMaterialAmount = 0;
+            }
+            return r;
+        }
+
+        /// <summary>지금 얼마나 했는지(재료 수, 기분 좋은 괴물 수 등). 다 하면 Amount 이상.</summary>
+        public static int Progress(SaveData save, RequestData r)
+        {
+            switch (r.Kind)
+            {
+                case RequestKind.DeliverMaterial: return save.MaterialCount(r.Material);
+                case RequestKind.ShowMonster:
+                    foreach (var m in save.Ranch) if (m.SpeciesId == r.SpeciesId) return 1;
+                    return 0;
+                case RequestKind.FeedMonsters:
+                {
+                    int n = 0;
+                    foreach (var m in save.Ranch) if (m.LastFedDay == save.Day) n++;
+                    return n;
+                }
+                default: return HappyCount(save);
+            }
+        }
+
+        public static bool CanComplete(SaveData save, RequestData r)
+        {
+            return Progress(save, r) >= r.Amount;
+        }
+
+        /// <summary>다 했으면 보상을 주고 게시판에서 뗀다. 재료 의뢰는 재료를 가져간다.</summary>
+        public static bool Complete(SaveData save, RequestData r)
+        {
+            if (!save.Requests.Contains(r) || !CanComplete(save, r)) return false;
+            if (r.Kind == RequestKind.DeliverMaterial) save.AddMaterial(r.Material, -r.Amount);
+            save.Coins += r.RewardCoins;
+            if (r.RewardMaterialAmount > 0) save.AddMaterial(r.RewardMaterial, r.RewardMaterialAmount);
+            save.Requests.Remove(r);
+            save.RequestsDone++;
+            return true;
+        }
+
+        /// <summary>의뢰를 내려놓는다. 다음 아침에 빈 자리에 새 의뢰가 붙는다.</summary>
+        public static bool Drop(SaveData save, RequestData r)
+        {
+            return save.Requests.Remove(r);
+        }
+
+        /// <summary>좋아하는 목장 구역이 열려 기분 좋은 괴물 수(목장 수입 규칙과 같은 판단).</summary>
+        public static int HappyCount(SaveData save)
+        {
+            var areas = BuildingRules.OpenAreas(save.LevelOf(BuildingId.Ranch));
+            int n = 0;
+            foreach (var m in save.Ranch)
+            {
+                var spec = MonsterCatalog.Get(m.SpeciesId);
+                if (spec != null && spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)) n++;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 데려올 괴물 고르기. 아직 목장에 없는 종을 먼저 고른다(노리는 괴물을 찾아가는 핵심 재미를 돕는다).
+        /// 사나운 괴물은 빼고, 첫 사흘은 처음 가진 피리로 달랠 수 있는 괴물만 고른다.
+        /// </summary>
+        private static string PickSpecies(SaveData save, IRandom random)
+        {
+            var pool = new List<string>();
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                if (spec.IsFierce) continue;
+                if (save.Day <= 3 && spec.LikedInstrument != Instrument.Flute) continue;
+                bool have = false;
+                foreach (var m in save.Ranch) if (m.SpeciesId == spec.Id) { have = true; break; }
+                if (!have) pool.Add(spec.Id);
+            }
+            // 모든 종이 이미 목장에 있으면 이 종류는 쉬어 간다(가만히 있어도 끝나는 의뢰는 재미가 없다).
+            if (pool.Count == 0) return null;
+            // Dictionary 순서에 기대지 않게 이름순으로 맞춘 뒤 뽑는다(같은 씨앗이면 같은 의뢰).
+            pool.Sort(string.CompareOrdinal);
+            return pool[(int)(random.NextDouble() * pool.Count)];
+        }
+
+        private static bool HasSame(SaveData save, RequestKind kind, CraftMaterial material, string speciesId)
+        {
+            foreach (var r in save.Requests)
+            {
+                if (r.Kind != kind) continue;
+                if (kind == RequestKind.DeliverMaterial && r.Material != material) continue;
+                if (kind == RequestKind.ShowMonster && r.SpeciesId != speciesId) continue;
+                return true;
+            }
+            return false;
+        }
+    }
+}
