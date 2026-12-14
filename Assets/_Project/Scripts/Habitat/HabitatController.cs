@@ -463,6 +463,8 @@ namespace BrambleSong
                 {
                     footstepWarned = true;
                     AudioService.PlaySfx(SoundKeys.BushRustleWarn);
+                    // 덤불 속 괴물이 제 울음으로 불안을 알린다(어떤 괴물인지 소리로도 알 수 있게).
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(t.TargetId), 0.6f);
                     Say(Hud.Text("habitat.footstep_warn", "발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요."));
                 }
                 if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
@@ -929,6 +931,8 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
+            // 친해진 괴물이 기뻐서 운다.
+            AudioService.PlaySfx(SoundKeys.MonsterCall(CalmSpec.Id), 0.7f);
             if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
             Tutorial.Report(TutorialSignal.CalmSucceeded);
             var spec = CalmSpec;
@@ -1025,6 +1029,7 @@ namespace BrambleSong
                 {
                     f.Aware = true;
                     AudioService.PlaySfx(SoundKeys.FierceNotice);
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.8f);
                     AudioService.PlayMusic(SoundKeys.MusicBattle, 0.5f);
                     Tutorial.Report(TutorialSignal.FierceNoticed);
                     Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));

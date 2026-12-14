@@ -33,7 +33,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 7;
+        public const int Version = 8;
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
         public const string ResourceFolder = "Sound";
@@ -70,6 +70,7 @@ namespace BrambleSong.Logic.Sound
             }
             foreach (var e in MusicBook.Entries()) yield return e;
             foreach (var e in SfxBook.Entries()) yield return e;
+            foreach (var e in MonsterCallBook.Entries()) yield return e;
             foreach (var e in AmbienceBook.Entries()) yield return e;
         }
     }
