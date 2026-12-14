@@ -127,6 +127,7 @@ namespace BrambleSong.Tests
                     if (r.Kind != RequestKind.ShowMonster) continue;
                     var spec = MonsterCatalog.Get(r.SpeciesId);
                     Assert.IsFalse(spec.IsFierce, r.SpeciesId);
+                    Assert.IsFalse(spec.IsRare, r.SpeciesId);
                     Assert.AreNotEqual("mouse", r.SpeciesId);
                     if (day <= 3) Assert.AreEqual(Instrument.Flute, spec.LikedInstrument, r.SpeciesId);
                 }
