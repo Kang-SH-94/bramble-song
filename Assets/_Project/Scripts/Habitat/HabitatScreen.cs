@@ -9,6 +9,7 @@ namespace BrambleSong
     public sealed class HabitatScreen : MonoBehaviour
     {
         private HabitatController ctrl;
+        private readonly GUIContent measure = new GUIContent();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -114,7 +115,8 @@ namespace BrambleSong
             {
                 float age = ctrl.Elapsed - list[i].At;
                 float a = Mathf.Clamp01(6f - age);
-                float h = st.CalcHeight(new GUIContent(list[i].Text), 420 * s) + 6 * s;
+                measure.text = list[i].Text; // OnGUI는 프레임마다 여러 번 돌아서 GUIContent를 새로 만들지 않는다(작업 규칙 1번)
+                float h = st.CalcHeight(measure, 420 * s) + 6 * s;
                 y -= h + 2 * s;
                 var r = new Rect(area.x + 8 * s, y, 430 * s, h);
                 var c = GUI.color;
