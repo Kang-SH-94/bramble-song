@@ -174,6 +174,18 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>
+        /// 이 재료가 나오는 서식지들(MaterialsOf를 거꾸로 찾은 것). 송곳니처럼 덤불에서 안 나오는 재료는 빈 배열.
+        /// 건물 창이 "돌은 샘가 · 동굴 입구에서 나와요"를 알려 줄 때 쓴다(테스트 지적: 돌이 어디서 나오는지 몰랐다).
+        /// </summary>
+        public static HabitatId[] HabitatsWith(CraftMaterial m)
+        {
+            var found = new System.Collections.Generic.List<HabitatId>();
+            foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                if (System.Array.IndexOf(MaterialsOf(h), m) >= 0) found.Add(h);
+            return found.ToArray();
+        }
+
         /// <summary>덤불·흔적을 살피면 재료 1~2개. 같은 자리는 한 번만.</summary>
         public static MaterialCost Gather(HabitatId h, IRandom random)
         {

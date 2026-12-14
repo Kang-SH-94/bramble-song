@@ -289,6 +289,7 @@ namespace BrambleSong
                 if (Phase == HabitatPhase.Calm && CalmSpec != null)
                 {
                     Say(Hud.Text("habitat.calm_paused", "잠깐 멈췄어요. 준비 박부터 다시 시작해요."));
+                    // 창은 그대로 두고 다시 "누르면 시작"으로 돌아간다(StartCalm).
                     StartCalm(CalmInstrument);
                 }
             }
@@ -723,11 +724,29 @@ namespace BrambleSong
 
         // ---------- 달래기(리듬) ----------
 
+        /// <summary>
+        /// 달래기 창을 연다. 바로 시작하지 않고 "누르면 시작" 상태(Session == null)로 기다린다.
+        /// 왜: 괴물 이름·기분·연주법·BPM을 읽을 틈이 필요하다는 시험 소감. 시작 키를 누르면 BeginCalmSession이 준비 박부터 연다.
+        /// </summary>
         private void StartCalm(Instrument instrument)
         {
             CalmInstrument = instrument;
-            // 서식지 곡을 줄이고 달래기 반주만 들리게 한다.
+            // 서식지 곡을 줄여, 준비 박이 시작되면 달래기 반주만 들리게 한다.
             AudioService.StopMusic(0.8f);
+            Session = null;
+            Phase = HabitatPhase.Calm;
+            Player.Moving = false;
+            ShowRevealed();
+            Player.HoldAction(ActionOf(instrument));
+            Tutorial.Report(TutorialSignal.CalmStarted);
+            LastJudgeAt = -10;
+        }
+
+        /// <summary>달래기 창이 열린 채 시작 키를 기다리는 중인지(CalmHud가 "누르면 시작"을 그린다).</summary>
+        public bool CalmWaitingForStart { get { return Phase == HabitatPhase.Calm && Session == null && CalmSpec != null; } }
+
+        private void BeginCalmSession()
+        {
             double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
             if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
             // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
@@ -736,11 +755,6 @@ namespace BrambleSong
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
             ScheduleMusic();
-            Phase = HabitatPhase.Calm;
-            Player.Moving = false;
-            ShowRevealed();
-            Player.HoldAction(ActionOf(instrument));
-            Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
         }
 
@@ -760,6 +774,17 @@ namespace BrambleSong
 
         private void UpdateCalm(float dt)
         {
+            if (Session == null)
+            {
+                // 시작 키를 기다리는 중: 정보를 읽고 E(또는 Enter·Space)로 시작, Esc로 그만두기.
+                if (PlayInput.Back)
+                {
+                    CancelCalm(Hud.Text("habitat.calm_stopped", "달래기를 그만뒀어요."));
+                    return;
+                }
+                if (PlayInput.Interact || PlayInput.Confirm) BeginCalmSession();
+                return;
+            }
             double now = CalmNow;
             var tick = Session.Tick(now);
             ScheduleMusic();
