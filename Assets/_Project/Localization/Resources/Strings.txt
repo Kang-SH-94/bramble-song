@@ -143,6 +143,7 @@ village.reason.not_pair	같은 종 두 마리를 골라요	Pick two of the same 
 village.ranch.header	괴물 {0}/{1}마리 · 동료 {2}/{3}	Monsters {0}/{1} · Companions {2}/{3}	モンスター {0}/{1}匹 · 仲間 {2}/{3}	怪物 {0}/{1}只 · 同伴 {2}/{3}
 village.ranch.row	{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}냥{6}	{0}  Lv {1} · HP {2} STR {3} SPD {4} · {5} coins/day{6}	{0}  レベル{1} · 体力{2} 力{3} 素早さ{4} · 1日{5}コイン{6}	{0}  等级{1} · 体力{2} 力量{3} 速度{4} · 每天{5}金币{6}
 village.ranch.happy	기분 좋음	Happy	ごきげん	心情好
+village.ranch.happy_song	연주를 듣고 기분 좋음	Happy from the music	演奏を聴いてごきげん	听了演奏心情好
 village.ranch.companion_on	함께 가요	In party	いっしょに行く	同行中
 village.ranch.companion_off	동료로	Take along	仲間にする	设为同伴
 village.ranch.full	오늘은 배불러요	Full for today	今日はおなかいっぱい	今天吃饱了
@@ -177,6 +178,12 @@ village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
 village.toast.gift_hint	먹이를 먹은 괴물은 다음 아침에 재료를 물어 오기도 해요	Fed monsters sometimes bring back materials the next morning	エサを食べた怪物は、次の朝に素材をくわえてくることがあります	吃过饲料的怪物，第二天早上有时会叼回材料
+village.serenade.title	저녁 연주	Evening song	夕べの演奏	傍晚演奏
+village.serenade.button	{0} · {1}마리	{0} · {1} fans	{0}・{1}匹	{0}·{1}只
+village.serenade.done	오늘 저녁 연주: {0} · {1}마리가 들었어요	Tonight's song: {0} · {1} monsters listened	今日の演奏：{0}・{1}匹が聴きました	今天的演奏：{0}·{1}只听了
+village.serenade.help	좋아하는 악기 소리를 들은 괴물은 오늘 기분이 좋고 조금 자라요	Monsters who hear their favorite instrument are happy today and grow a little	好きな楽器を聴いた怪物は今日ごきげんで、少し育ちます	听到喜欢的乐器的怪物今天心情好，还会成长一点
+village.toast.serenade	{0}마리가 연주를 듣고 기분이 좋아졌어요	{0} monsters enjoyed the song and feel happy	{0}匹が演奏を聴いてごきげんになりました	{0}只怪物听了演奏，心情变好了
+village.toast.serenade_level	레벨이 오른 괴물 {0}마리	{0} monsters leveled up	レベルが上がった怪物：{0}匹	升级的怪物：{0}只
 village.toast.sold	{0}을(를) 보냈어요. +{1}냥	Said goodbye to {0}. +{1} coins	{0}を送り出しました。+{1}コイン	送走了{0}。+{1}金币
 village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요	Crafted the {0}! Switch to it in habitats with {1}	{0}を作りました! すみかで{1}で持ちかえられます	制作了{0}! 在栖息地按{1}切换
 village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化

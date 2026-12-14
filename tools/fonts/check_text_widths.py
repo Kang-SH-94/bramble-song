@@ -63,6 +63,9 @@ RULES = [
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
     ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
     ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
+    # 목장 저녁 연주 칸(RanchPanel.DrawSerenade): 제목 + 악기 버튼 셋(134, 아이콘 몫 14+12), 결과·설명은 온 줄(592 - 16).
+    ("village.serenade.title", 96), ("village.serenade.button", 134 - 8 - 14 - 12),
+    ("village.serenade.done", 576), ("village.serenade.help", 576),
     ("village.build", 170 - 8), ("village.upgrade", 170 - 8), ("village.nursery.breed", 150 - 8),
     ("village.nursery.help", 580), ("village.nursery.egg_row", 570), ("village.nursery.eggs", 580),
     ("village.reason.", 464),  # 이유 글은 온 줄(부화장 짝 카드가 가장 좁다: 592 - 128)

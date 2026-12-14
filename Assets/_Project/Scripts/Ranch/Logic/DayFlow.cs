@@ -16,7 +16,7 @@ namespace BrambleSong.Logic
 
     public static class DayFlow
     {
-        /// <summary>하루 수입 합계. 기분 좋은 괴물은 25% 더 번다.</summary>
+        /// <summary>하루 수입 합계. 기분 좋은 괴물(좋아하는 구역 또는 오늘 저녁 연주를 들음, SerenadeRules.IsHappy)은 25% 더 번다.</summary>
         public static int TotalIncome(SaveData save)
         {
             var areas = BuildingRules.OpenAreas(save.LevelOf(BuildingId.Ranch));
@@ -25,7 +25,7 @@ namespace BrambleSong.Logic
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 if (spec == null) continue;
-                bool happy = spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea);
+                bool happy = SerenadeRules.IsHappy(save, spec, areas);
                 sum += RanchRules.DailyIncome(m, spec, happy);
             }
             return sum;

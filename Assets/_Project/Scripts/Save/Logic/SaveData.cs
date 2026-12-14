@@ -108,6 +108,11 @@ namespace BrambleSong.Logic
         /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
         public int RequestsDone;
 
+        /// <summary>목장 저녁 연주를 마지막으로 한 날(SerenadeRules). 하루 한 번만 연주한다.</summary>
+        public int SerenadeDay;
+        /// <summary>그날 연주한 악기. 이 악기를 좋아하는 괴물이 그날 기분이 좋다.</summary>
+        public Instrument SerenadeInstrument;
+
         public DexEntry DexFor(string speciesId)
         {
             foreach (var d in Dex) if (d.SpeciesId == speciesId) return d;

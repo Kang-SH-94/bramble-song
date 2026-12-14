@@ -158,7 +158,7 @@ namespace BrambleSong.Logic
             return save.Requests.Remove(r);
         }
 
-        /// <summary>좋아하는 목장 구역이 열려 기분 좋은 괴물 수(목장 수입 규칙과 같은 판단).</summary>
+        /// <summary>기분 좋은 목장 괴물 수(좋아하는 구역 또는 오늘 저녁 연주, 목장 수입 규칙과 같은 판단).</summary>
         public static int HappyCount(SaveData save)
         {
             var areas = BuildingRules.OpenAreas(save.LevelOf(BuildingId.Ranch));
@@ -166,7 +166,7 @@ namespace BrambleSong.Logic
             foreach (var m in save.Ranch)
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
-                if (spec != null && spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)) n++;
+                if (SerenadeRules.IsHappy(save, spec, areas)) n++;
             }
             return n;
         }

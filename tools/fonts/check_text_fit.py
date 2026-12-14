@@ -64,6 +64,7 @@ COMPOSITES = [
     # 마을 건물·공방 창의 이유 줄(재료가 어디서 나오는지). 가장 좁은 이유 줄 464, 자리표시는 가장 긴 재료·서식지 이름으로 잰다.
     # 의뢰 게시판 목표 글: 괴물·재료 이름 자리에 가장 긴 이름을 넣어 잰다(굵은 글자 몫으로 칸을 조금 좁힌다).
     ([r"request\.(deliver|show|feed|happy)"], 378 - 30, 1, 11, "의뢰 게시판 목표 글", "Windsparrow"),
+    ([r"village\.serenade\.done"], 576, 1, 11, "목장 저녁 연주 결과 줄", "Flute"),
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
     ([r"village\.reason\.material_fierce"], 464, 1, 11, "마을 창 이유 줄(송곳니)", "Fang"),
     ([r"map\.(normal|danger)", "= · ", r"map\.fierce"], (VIEW_W - 40) // 2 - 20, 1, 11, "MapScreen 카드 위험 줄", "Raging Boar, Shadewolf"),
