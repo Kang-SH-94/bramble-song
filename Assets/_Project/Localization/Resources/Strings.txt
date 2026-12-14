@@ -498,6 +498,10 @@ milestone.species_all	순한 괴물 {0}종 모두와 친해지기	Befriend all {
 milestone.fierce	사나운 괴물 길들이기	Tame a fierce monster	荒ぶる怪物を手なずける	驯服一只凶猛怪物
 milestone.variant	금빛 변종 괴물 키우기	Raise a golden variant	金色の変種を育てる	养一只金色变种
 milestone.requests	의뢰 {0}개 마치기	Finish {0} requests	依頼を{0}件終える	完成{0}个委托
+milestone.instruments	악기 셋 모두 갖기	Own all three instruments	楽器を3つともそろえる	集齐三种乐器
+milestone.serenades	저녁 연주 {0}번 하기	Play {0} evening songs	夕べの演奏を{0}回する	进行{0}次傍晚演奏
+milestone.friends_all	이웃 넷 모두와 ♥{0}	♥{0} with all four neighbors	隣人4人みんなと♥{0}	和四位邻居都达到♥{0}
+milestone.best_friend	이웃 한 명과 ♥{0}	♥{0} with one neighbor	隣人ひとりと♥{0}	和一位邻居达到♥{0}
 calm.g.part.tail	꼬리	Tail	しっぽ	尾巴
 calm.g.part.paw	앞발	Paw	前足	前爪
 calm.g.part.ear	귀	Ears	耳	耳朵

@@ -78,5 +78,35 @@ namespace BrambleSong.Tests
             Assert.IsTrue(SaveMigrator.Migrate(s));
             Assert.IsNotNull(s.ClaimedMilestones);
         }
+    
+        [Test]
+        public void MusicAndNeighborMilestones()
+        {
+            var s = new SaveData { Day = 3 };
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse" });
+            Assert.IsFalse(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.AllInstruments)));
+            s.OwnedInstruments.Add(Instrument.Drum);
+            s.OwnedInstruments.Add(Instrument.Harp);
+            Assert.IsTrue(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.AllInstruments)));
+
+            // 저녁 연주는 하루 한 번씩 센다.
+            int l, u;
+            for (int d = 0; d < 10; d++)
+            {
+                SerenadeRules.Play(s, Instrument.Flute, new FixedRandom(0.5), out l, out u);
+                SerenadeRules.Play(s, Instrument.Flute, new FixedRandom(0.5), out l, out u); // 같은 날 두 번째는 안 센다
+                s.Day++;
+            }
+            Assert.AreEqual(10, s.SerenadesDone);
+            Assert.IsTrue(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.Serenades10)));
+
+            FriendGift g;
+            for (int k = 0; k < 9; k++) FriendshipRules.AddHeart(s, NeighborId.Bori, out g);
+            Assert.IsTrue(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.BestFriend)));
+            Assert.IsFalse(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.FriendsAll)));
+            for (int n = 1; n < NeighborRules.Count; n++)
+                for (int k = 0; k < 3; k++) FriendshipRules.AddHeart(s, (NeighborId)n, out g);
+            Assert.IsTrue(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.FriendsAll)));
+        }
     }
 }
