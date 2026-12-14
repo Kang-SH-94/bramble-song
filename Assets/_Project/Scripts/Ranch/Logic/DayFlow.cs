@@ -10,6 +10,8 @@ namespace BrambleSong.Logic
         public List<MonsterInstance> Hatched = new List<MonsterInstance>();
         /// <summary>훈련장에서 경험치를 받아 레벨이 오른 괴물 수.</summary>
         public int TrainedLevelUps;
+        /// <summary>목장 괴물이 아침에 물어 온 재료(재료 번호별 개수, RanchGiftRules).</summary>
+        public int[] Gifts = new int[(int)CraftMaterial.Fang + 1];
     }
 
     public static class DayFlow
@@ -43,6 +45,9 @@ namespace BrambleSong.Logic
                     if (m.GainExp(trainExp, random) > 0) report.TrainedLevelUps++;
                 }
             }
+            // 아침 선물: 오늘 먹이를 먹은 괴물이 재료를 물어 온다. 날짜를 넘기기 전에(LastFedDay가 오늘인 동안) 센다.
+            // 선물은 따로 씨앗을 쓴다: 알 깨기 등 기존 결과의 난수 순서를 바꾸지 않게.
+            RanchGiftRules.Collect(save, new SeededRandom(save.Day * 4099 + 7), report.Gifts);
             int nursery = save.LevelOf(BuildingId.Nursery);
             foreach (var egg in save.Eggs)
             {
