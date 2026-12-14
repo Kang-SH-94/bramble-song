@@ -28,35 +28,60 @@ namespace BrambleSong.Art.EditorTools
         {
             // 컴파일 직후에는 AssetDatabase가 바쁠 수 있어 에디터가 한숨 돌린 뒤 확인한다 (소리 만들기와 같은 방식).
             EditorApplication.delayCall += BuildIfNeeded;
+            // Play를 누른 순간(아직 편집 상태일 때)에도 한 번 더 확인한다: 받아오기 뒤 에디터를 다시 열지 않고 바로 Play 해도
+            // 나뉘어 있던 그림 원본이 하나로 만들어진 상태로 시작하게.
+            EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        private static void OnPlayModeChanged(PlayModeStateChange change)
+        {
+            if (change != PlayModeStateChange.ExitingEditMode) return;
+            try
+            {
+                Run();
+            }
+            catch (System.Exception e)
+            {
+                // 여기서 오류가 나도 Play는 막지 않는다: 에디터 Play는 원본에서 바로 그리는 안전망이 있다.
+                Debug.LogWarning("[Art] Play 직전 그림 확인 중 오류: " + e.Message);
+            }
         }
 
         private static void BuildIfNeeded()
         {
             // 작업 규칙 4번: Play 중에는 만들지 않는다.
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            Run();
+        }
+
+        private static void Run()
+        {
             string sourceRoot = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory());
             if (sourceRoot == null) return; // 원본이 없으면 PixelArtBuilder가 오류를 알린다. 여기서는 조용히 넘어간다.
 
+            EnsureSpriteAtlasV2();
             string expected = ComputeHash(sourceRoot);
             bool upToDate = File.Exists(LibraryFile) && File.Exists(HashFile) && File.ReadAllText(HashFile) == expected;
             if (upToDate) return;
 
-            EnsureSpriteAtlasV2();
             Debug.Log("[Art] 그림 결과물이 없거나 그림 원본이 바뀌어서 그림을 새로 만들어요.");
-            PixelArtBuilder.Build();
-            // 만들기에 실패해 그림 표가 없으면 표시를 남기지 않는다: 다음에 에디터를 열 때 다시 해 본다.
-            if (File.Exists(LibraryFile)) File.WriteAllText(HashFile, expected);
+            bool ok = PixelArtBuilder.Build();
+            // 만들기에 실패했거나 그림 표가 없으면 표시를 남기지 않는다: 다음에 에디터를 열거나 Play 할 때 다시 해 본다.
+            if (ok && File.Exists(LibraryFile)) File.WriteAllText(HashFile, expected);
         }
 
         /// <summary>
         /// 아틀라스는 Sprite Atlas V2가 켜져 있어야 만들어진다. 꺼져 있으면 사람이 설정 창을 찾아가야 해서, 여기서 켠다.
+        /// "빌드에서만 묶기(Enabled for Builds)"를 쓴다: 에디터 Play에서는 낱장 그림을 그대로 써서 아틀라스 묶기 상태에 따라
+        /// 그림이 안 보이는 일이 없고, 출시 빌드에서는 묶여서 그리기 호출이 줄어든다.
         /// 이 값은 프로젝트 설정(ProjectSettings/EditorSettings.asset)이라 모든 PC에 같이 쓰인다.
         /// </summary>
         private static void EnsureSpriteAtlasV2()
         {
-            if (EditorSettings.spritePackerMode.ToString().StartsWith("SpriteAtlasV2")) return;
-            EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2;
-            Debug.Log("[Art] Sprite Packer(스프라이트 패커)를 Sprite Atlas V2 - Enabled(켜짐)로 바꿨어요.");
+            if (EditorSettings.spritePackerMode == SpritePackerMode.SpriteAtlasV2Build) return;
+            EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2Build;
+            Debug.Log("[Art] Sprite Packer(스프라이트 패커)를 Sprite Atlas V2 - Enabled for Builds(빌드에서만 묶기)로 바꿨어요.");
         }
 
         /// <summary>원본 폴더와 만드는 코드의 파일 이름·내용을 순서대로 이어 MD5로 줄인다.</summary>

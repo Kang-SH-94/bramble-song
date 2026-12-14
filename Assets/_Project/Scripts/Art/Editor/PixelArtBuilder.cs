@@ -34,13 +34,14 @@ namespace BrambleSong.Art.EditorTools
             Build();
         }
 
-        public static void Build()
+        /// <summary>그림을 만든다. 모든 그림이 Sprite로 들어갔으면 true.</summary>
+        public static bool Build()
         {
             var root = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory());
             if (root == null)
             {
                 Debug.LogError("그림 원본 폴더가 없다: " + PixelArtSources.SourceFolder);
-                return;
+                return false;
             }
             var sprites = PixelArtSources.LoadAll(root);
             foreach (var p in PixelArtSources.FindProblems(sprites)) Debug.LogWarning("그림 규칙: " + p);
@@ -90,13 +91,61 @@ namespace BrambleSong.Art.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
 
-            // 3) 그림 표
+            // 2-1) 확인: 가져오기가 늦거나 설정이 안 먹어 Sprite가 안 생긴 그림은 하나씩 다시 가져온다.
+            // 왜: 프로젝트가 3D 기본값이라 새 PNG는 먼저 일반 텍스처로 들어온다. 설정 바꾸기가 한 번에 안 먹으면 그림 표가 비어
+            // Play 화면이 단색 덩어리로만 나왔다.
+            int missing = RetryMissingSprites(sprites);
+
+            // 3) 그림 표. 아틀라스보다 먼저 저장해 둔다: 아틀라스에서 문제가 나도 그림 표는 남게.
             BuildLibrary(sprites);
-            // 4) 아틀라스: 같은 화면에 함께 나오는 작은 그림이 많아 하나로 묶어 그리기 호출을 줄인다
-            EnsureAtlas();
             AssetDatabase.SaveAssets();
+            // 4) 아틀라스: 같은 화면에 함께 나오는 작은 그림이 많아 하나로 묶어 그리기 호출을 줄인다
+            try
+            {
+                EnsureAtlas();
+                AssetDatabase.SaveAssets();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("아틀라스를 만들지 못했어요(그림은 낱장으로 쓰여요): " + e.Message);
+            }
             PixelArtLibrary.ClearCache();
+            if (missing > 0)
+            {
+                Debug.LogError("그림 만들기: Sprite로 들어오지 않은 그림이 " + missing + "장 있어요. 에디터 Play에서는 원본에서 바로 그려 보여 줘요.");
+                return false;
+            }
             Debug.Log("그림 만들기 끝: 그림 " + wanted.Count + "장 (새로 쓴 것 " + written + "장)");
+            return true;
+        }
+
+        /// <summary>Sprite가 안 생긴 그림을 하나씩 동기 가져오기로 다시 넣는다. 그래도 남은 장 수를 돌려준다.</summary>
+        private static int RetryMissingSprites(List<PixelSprite> sprites)
+        {
+            int missing = 0;
+            foreach (var s in sprites)
+                foreach (var f in s.Frames)
+                {
+                    var path = SpritesFolder + "/" + f.Key + ".png";
+                    if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null) continue;
+                    var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                    if (ti == null)
+                    {
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                        ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                    }
+                    if (ti != null)
+                    {
+                        ApplyImportSettings(ti, s);
+                        ti.SaveAndReimport();
+                    }
+                    if (AssetDatabase.LoadAssetAtPath<Sprite>(path) == null)
+                    {
+                        if (missing < 5) Debug.LogWarning("그림 만들기: Sprite가 안 생김 " + path);
+                        missing++;
+                    }
+                }
+            return missing;
         }
 
         private static byte[] Encode(int w, int h, uint[] pixels)
