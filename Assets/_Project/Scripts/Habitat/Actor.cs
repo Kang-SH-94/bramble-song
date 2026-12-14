@@ -44,6 +44,17 @@ namespace BrambleSong
             SetAction(anim, animTime + seconds);
         }
 
+        /// <summary>
+        /// 그림만 이만큼(픽셀) 위로 띄운다. 그림자는 땅에 그대로 두어 "뛰어올랐다"로 읽히게 한다(달래기 몸짓 등).
+        /// 0이면 제자리. 픽셀 격자에 맞춰 반올림한다.
+        /// </summary>
+        public void Hop(float pixels)
+        {
+            hopPixels = Mathf.Max(0, Mathf.Round(pixels));
+        }
+
+        private float hopPixels;
+
         public void StopAction()
         {
             actionAnim = null;
@@ -138,7 +149,7 @@ namespace BrambleSong
             Vector3 w = transform.position;
             float ppu = Units.PixelsPerUnit;
             var offset = new Vector3(Mathf.Round(w.x * ppu) / ppu - w.x, Mathf.Round(w.y * ppu) / ppu - w.y, 0f);
-            if (body != null) body.transform.localPosition = offset;
+            if (body != null) body.transform.localPosition = offset + new Vector3(0f, hopPixels / ppu, 0f);
             if (shadow != null) shadow.transform.localPosition = offset;
         }
 
