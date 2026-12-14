@@ -134,18 +134,21 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void MoodCanChangeOnLaterLoopsAndTempoFollows()
+        public void SongKeepsStartMoodAndTempoForWholeCalm()
         {
-            // 늘 바뀌게(rand 0). 이끼 망토와 이끼거북 동료로 놓침 경계를 줄여, 치지 않고도 두 바퀴를 넘기게 한다.
+            // 난수가 늘 0이어도(예전 규칙이면 바퀴마다 바뀜) 처음 곡과 빠르기가 끝까지 그대로여야 한다.
+            // 시험 소감: 가시여우가 104 BPM 궁금 곡에서 74 BPM 불안 곡으로 바뀌며 박자를 놓치고 곡 느낌이 사라졌다.
             var mods = new AlertModifiers { HasCloak = true, HasCalmCompanion = true };
-            var s = new CalmSession(MonsterCatalog.Get("deer"), 0, 5, 0, mods, new FixedRandom(0.0));
+            var spec = MonsterCatalog.Get("fox");
+            var s = new CalmSession(spec, 0, 5, 0, mods, new FixedRandom(0.0));
             bool changed = false;
-            for (double t = 0; t < 120 && !changed && !s.IsFailed; t += 0.05)
-                changed = s.Tick(t).MoodChanged;
-            Assert.IsTrue(changed);
-            Assert.AreNotEqual(MonsterCatalog.Get("deer").StartMood, s.CurrentMood);
-            // 빠르기도 바뀐 기분의 악보를 따른다.
-            Assert.AreEqual(MoodMelodies.ForSpecies("deer", s.CurrentMood).Bpm, s.CurrentChart.Bpm);
+            for (double t = 0; t < 60 && !s.IsFailed; t += 0.05)
+                changed |= s.Tick(t).MoodChanged;
+            Assert.IsFalse(changed);
+            Assert.Greater(s.Loops.Count, 3);
+            double bpm = MoodMelodies.ForSpecies("fox", spec.StartMood).Bpm;
+            Assert.IsTrue(s.Loops.All(l => l.Chart.Mood == spec.StartMood));
+            Assert.IsTrue(s.Loops.All(l => l.Chart.Bpm == bpm));
         }
 
         [Test]
