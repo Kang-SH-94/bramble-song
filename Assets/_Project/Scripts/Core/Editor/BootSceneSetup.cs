@@ -29,18 +29,21 @@ namespace BrambleSong.EditorTools
         [MenuItem("Bramble Song/시작 씬 다시 만들기 (Build Settings 등록)")]
         private static void Rebuild()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                UnityEngine.Debug.LogWarning("[Bramble Song] Play를 멈춘 뒤 다시 눌러 주세요.");
+                return;
+            }
             Ensure(true);
         }
 
         private static void Ensure(bool force)
         {
+            bool openedBoot = false;
             if (force || !File.Exists(Path))
             {
                 if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/_Project", "Scenes");
-                // 지금 열린 씬을 건드리지 않게 새 씬을 따로 열어 저장하고 닫는다.
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-                EditorSceneManager.SaveScene(scene, Path);
-                EditorSceneManager.CloseScene(scene, true);
+                if (!CreateBootScene(out openedBoot)) return;
                 AssetDatabase.Refresh();
             }
             var scenes = EditorBuildSettings.scenes;
@@ -50,9 +53,53 @@ namespace BrambleSong.EditorTools
                 UnityEngine.Debug.Log("[Bramble Song] Build Settings에 시작 씬을 등록했어요: " + Path);
             }
             // 처음 열었을 때 아무 씬도 없으면(Untitled) 시작 씬을 연다.
-            var active = SceneManager.GetActiveScene();
-            if (string.IsNullOrEmpty(active.path) && !active.isDirty && SceneManager.sceneCount == 1)
+            if (!openedBoot && IsOnlyEmptyUntitledScene())
                 EditorSceneManager.OpenScene(Path, OpenSceneMode.Single);
+        }
+
+        // 빈 Boot 씬을 만들어 Path에 저장한다. 만들었으면 true.
+        // openedBoot: 만든 Boot 씬이 지금 열린 씬으로 남았는지.
+        private static bool CreateBootScene(out bool openedBoot)
+        {
+            openedBoot = false;
+            // 왜 경우를 나누나: Unity는 저장 안 된 Untitled(제목 없는) 씬이 열려 있으면
+            // Additive(덧붙여 열기)로 새 씬을 못 만들고 InvalidOperationException을 낸다.
+            // 저장소를 처음 받아 열면 늘 Untitled 씬 하나만 열려 있으므로 첫 열기에서 꼭 이 경우가 된다.
+            if (IsOnlyEmptyUntitledScene())
+            {
+                // 버릴 것이 없는 빈 Untitled 씬뿐이면 그 자리에 Boot 씬을 만들고 그대로 열어 둔다.
+                var single = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(single, Path);
+                openedBoot = true;
+                return true;
+            }
+            if (HasUntitledScene())
+            {
+                // 사용자가 손댄 Untitled 씬이 있으면 그 내용을 지우지 않도록 만들지 않고 안내만 한다(묻는 창은 띄우지 않는다).
+                UnityEngine.Debug.LogWarning("[Bramble Song] 저장 안 된 Untitled 씬이 열려 있어 시작 씬을 아직 못 만들었어요. " +
+                    "File(파일) → New Scene(새 씬)으로 바꾼 뒤 메뉴 Bramble Song → 시작 씬 다시 만들기를 눌러 주세요.");
+                return false;
+            }
+            // 저장된 씬만 열려 있으면 그 씬을 건드리지 않게 새 씬을 따로 열어 저장하고 닫는다.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            EditorSceneManager.SaveScene(scene, Path);
+            EditorSceneManager.CloseScene(scene, true);
+            return true;
+        }
+
+        // 열린 씬이 손대지 않은 Untitled 씬 하나뿐인지(에디터를 처음 연 상태).
+        private static bool IsOnlyEmptyUntitledScene()
+        {
+            if (SceneManager.sceneCount != 1) return false;
+            var active = SceneManager.GetActiveScene();
+            return string.IsNullOrEmpty(active.path) && !active.isDirty;
+        }
+
+        private static bool HasUntitledScene()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path)) return true;
+            return false;
         }
     }
 }
