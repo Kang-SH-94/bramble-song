@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using BrambleSong.Logic.Sound;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Audio.Editor
 {
@@ -19,6 +20,7 @@ namespace BrambleSong.Audio.Editor
         public const string OutputFolder = GeneratedRoot + "/Resources/" + SoundBank.ResourceFolder;
         private const string VersionFile = GeneratedRoot + "/version.txt";
 
+        [NoAutoStaticsCleanup] // 에디터 도구의 표라 Play와 상관없이 에디터 내내 남아도 된다
         private static Dictionary<string, SoundCategory> categoryByFile;
 
         static AudioGenerator()
