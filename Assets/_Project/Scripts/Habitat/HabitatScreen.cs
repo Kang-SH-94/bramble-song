@@ -10,6 +10,11 @@ namespace BrambleSong
     {
         private HabitatController ctrl;
         private readonly GUIContent measure = new GUIContent();
+        // 왼쪽 위 줄·응원 대기 글: 값(동료 수, 남은 초, 언어)이 바뀔 때만 다시 만든다.
+        // OnGUI는 한 프레임에 여러 번 불려서 매번 합치면 서식지에서 가비지가 계속 쌓인다(끊김 원인).
+        private string topLine, cheerWaitText;
+        private int topLineAlive = -1, cheerWaitSeconds = -1;
+        private Language topLineLang, cheerWaitLang;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -51,11 +56,17 @@ namespace BrambleSong
             var r = new Rect(area.x + 8 * s, area.y + 8 * s, 230 * s, 46 * s);
             Hud.Box(r);
             GUI.Label(new Rect(r.x + 8 * s, r.y + 4 * s, r.width - 16 * s, 18 * s), HintText.HabitatName(ctrl.Habitat.Id), Hud.Style(12, TextAnchor.UpperLeft, true));
-            var line = HintText.TimeName(ctrl.Time) + " · " + HintText.WeatherName(ctrl.Weather);
             int alive = 0;
-            foreach (var c in ctrl.Companions) if (!c.Down) alive++;
-            line += " · " + Hud.Format("habitat.companions", "동료 {0}", alive);
-            GUI.Label(new Rect(r.x + 8 * s, r.y + 22 * s, r.width - 16 * s, 18 * s), line, Hud.Style(11));
+            for (int i = 0; i < ctrl.Companions.Count; i++) if (!ctrl.Companions[i].Down) alive++;
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (topLine == null || alive != topLineAlive || lang != topLineLang)
+            {
+                topLineAlive = alive;
+                topLineLang = lang;
+                topLine = HintText.TimeName(ctrl.Time) + " · " + HintText.WeatherName(ctrl.Weather)
+                    + " · " + Hud.Format("habitat.companions", "동료 {0}", alive);
+            }
+            GUI.Label(new Rect(r.x + 8 * s, r.y + 22 * s, r.width - 16 * s, 18 * s), topLine, Hud.Style(11));
         }
 
         private void DrawAlert(Rect area, float s)
@@ -136,9 +147,21 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.interact", "살피기"));
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
-                string cheer = ctrl.CheerCooldownLeft > 0
-                    ? Hud.Format("key.cheer_wait", "응원 ({0:0}초)", ctrl.CheerCooldownLeft)
-                    : Hud.Text("key.cheer", "응원");
+                string cheer;
+                if (ctrl.CheerCooldownLeft > 0)
+                {
+                    // {0:0}과 같은 반올림(정수 초)이 바뀔 때만 새로 만든다
+                    int sec = Mathf.RoundToInt((float)ctrl.CheerCooldownLeft);
+                    var lang = BrambleSong.Localization.Loc.Current;
+                    if (cheerWaitText == null || sec != cheerWaitSeconds || lang != cheerWaitLang)
+                    {
+                        cheerWaitSeconds = sec;
+                        cheerWaitLang = lang;
+                        cheerWaitText = Hud.Format("key.cheer_wait", "응원 ({0:0}초)", sec);
+                    }
+                    cheer = cheerWaitText;
+                }
+                else cheer = Hud.Text("key.cheer", "응원");
                 Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer);
             }
         }
