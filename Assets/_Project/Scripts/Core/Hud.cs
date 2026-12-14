@@ -133,11 +133,23 @@ namespace BrambleSong
 
         public static float KeyCap(float x, float y, string key, string action)
         {
+            return KeyCap(x, y, key, action, ClickAction.None);
+        }
+
+        /// <summary>
+        /// 키 안내 칸. click을 주면 마우스로 칸(키+글)을 눌러도 그 행동을 한 것으로 친다(사용자 요청: 되도록 클릭으로).
+        /// 마우스를 올리면 키 판이 밝아져 누를 수 있다는 것을 보여 준다.
+        /// </summary>
+        public static float KeyCap(float x, float y, string key, string action, ClickAction click)
+        {
             float s = UiScale;
             var ks = Style(11, TextAnchor.MiddleCenter, true);
             float kw = Mathf.Max(22 * s, TextWidth(key, ks) + 10 * s);
             var kr = new Rect(x, y, kw, 20 * s);
-            Fill(kr, new Color(0.93f, 0.89f, 0.78f));
+            var ls0 = Style(11, TextAnchor.MiddleLeft);
+            float totalW = kw + 5 * s + TextWidth(action, ls0) + 4;
+            bool hover = click != ClickAction.None && ClickArea(new Rect(x, y, totalW, 20 * s), click);
+            Fill(kr, hover ? new Color(1f, 0.97f, 0.86f) : new Color(0.93f, 0.89f, 0.78f));
             var c = ks.normal.textColor;
             ks.normal.textColor = new Color(0.16f, 0.1f, 0.05f);
             GUI.Label(kr, key, ks);
@@ -146,6 +158,23 @@ namespace BrambleSong
             float lw = TextWidth(action, ls);
             GUI.Label(new Rect(kr.xMax + 5 * s, y, lw + 4, 20 * s), action, ls);
             return kr.xMax + 5 * s + lw + 14 * s;
+        }
+
+        /// <summary>
+        /// 마우스가 칸 위에 있는지 알려 주고, 왼쪽 단추로 누르면 행동을 넣는다. 일시정지 중에는 누르지 않는다.
+        /// 고르기 칸(악기, 도감 줄 등)도 이걸로 누를 수 있게 한다.
+        /// </summary>
+        public static bool ClickArea(Rect r, ClickAction click)
+        {
+            var e = Event.current;
+            if (e == null || BrambleSong.UI.PauseService.IsPaused) return false;
+            bool inside = r.Contains(e.mousePosition);
+            if (inside && e.type == EventType.MouseDown && e.button == 0)
+            {
+                PlayInput.Click(click);
+                e.Use();
+            }
+            return inside;
         }
 
         private static Font CurrentFont()

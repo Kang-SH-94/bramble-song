@@ -430,7 +430,7 @@ namespace BrambleSong.Village
             }
             else if (nearSpot >= 0)
             {
-                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), promptTexts[nearSpot]);
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), promptTexts[nearSpot], ClickAction.Interact);
             }
             else
             {
@@ -438,8 +438,8 @@ namespace BrambleSong.Village
                 float x = view.x + 10 * s, y = view.yMax - 28 * s;
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), VillageText.Get("village.help.move", "걷기"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
-                x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"));
-                Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"), ClickAction.Interact);
+                Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
             }
