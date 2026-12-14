@@ -196,6 +196,8 @@ namespace BrambleSong
             // 시간대 빛과 날씨(그림 스레드). 날씨 효과는 세계 그림 위, 글자 화면 아래에 그려진다.
             gameObject.AddComponent<BrambleSong.Art.AmbientLightController>().EnterTime(time, Weather, habitatId);
             gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
+            // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
+            gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
 
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
