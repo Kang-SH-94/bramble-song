@@ -415,3 +415,5 @@ dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
 dev.songtest.stopped	연주를 그만뒀어요.	Stopped playing.	演奏をやめました。	已停止演奏。
 dev.songtest.result	{0} 성공! 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓침 {4} · 최고 콤보 {5}	{0} calmed! Rank {1} · Perfect {2} · Good {3} · Miss {4} · Best combo {5}	{0} 成功！ランク {1}・パーフェクト {2}・グッド {3}・ミス {4}・最高コンボ {5}	{0} 成功！等级 {1}・完美 {2}・不错 {3}・失误 {4}・最高连击 {5}
 dev.songtest.failed	{0} 실패(경계 가득). 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓침 {4} · 최고 콤보 {5}	{0} failed (alert full). Rank {1} · Perfect {2} · Good {3} · Miss {4} · Best combo {5}	{0} 失敗（警戒いっぱい）。ランク {1}・パーフェクト {2}・グッド {3}・ミス {4}・最高コンボ {5}	{0} 失败（警戒已满）。等级 {1}・完美 {2}・不错 {3}・失误 {4}・最高连击 {5}
+calm.ready_help	괴물 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the monster, then start when ready. Esc to stop	怪物の情報を見て、準備ができたら始めます。Escでやめる	看看怪物信息，准备好就开始。Esc停止
+calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
