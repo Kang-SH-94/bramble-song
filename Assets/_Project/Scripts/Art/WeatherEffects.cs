@@ -21,6 +21,10 @@ namespace BrambleSong.Art
         private Transform[] fogs = new Transform[0];
         private Weather weather;
         private System.Random rng;
+        // 왜: 이 컴포넌트는 서식지 오브젝트("Habitat")에 바로 붙는다. 그 오브젝트의 자식에는 바닥·덤불·플레이어가 있으므로
+        // 비·안개 그림은 반드시 전용 자식("Weather") 아래에만 만들고 지운다. transform의 자식을 지우면 서식지가 통째로 사라진다
+        // (2026-12-14 테스트: 서식지 빈 화면 + destroyed Actor 오류).
+        private Transform effectRoot;
 
         public void Begin(Weather todayWeather, Camera worldCamera, int seed)
         {
@@ -52,7 +56,7 @@ namespace BrambleSong.Art
             for (int i = 0; i < count; i++)
             {
                 var go = new GameObject(key);
-                go.transform.SetParent(transform, false);
+                go.transform.SetParent(EffectRoot(), false);
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = sprite;
                 sr.sortingOrder = sortingOrder;
@@ -62,9 +66,23 @@ namespace BrambleSong.Art
             return pool;
         }
 
+        /// <summary>비·안개 그림만 담는 전용 부모. 없으면 만든다.</summary>
+        private Transform EffectRoot()
+        {
+            if (effectRoot == null)
+            {
+                var go = new GameObject("Weather");
+                go.transform.SetParent(transform, false);
+                effectRoot = go.transform;
+            }
+            return effectRoot;
+        }
+
         private void Clear()
         {
-            for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject);
+            // 전용 부모 아래만 지운다(위 effectRoot 설명). 서식지의 다른 자식은 건드리지 않는다.
+            if (effectRoot != null)
+                for (int i = effectRoot.childCount - 1; i >= 0; i--) Destroy(effectRoot.GetChild(i).gameObject);
             drops = new Transform[0];
             splashes = new Transform[0];
             splashLife = new float[0];
