@@ -65,6 +65,14 @@ namespace BrambleSong.Logic
         /// <summary>몇 초 앞까지 악보를 미리 만들어 둘지(화면에 흘러오는 거리).</summary>
         public const double LookAhead = 4.0;
 
+        /// <summary>
+        /// 기능 스위치: 달래는 도중 바퀴가 넘어갈 때 기분(곡·빠르기)이 바뀌게 할지.
+        /// 꺼 둔 이유: 곡 중간에 빠르기가 확 바뀌면(가시여우 104→74 BPM) 박자를 놓치기 쉽고,
+        /// 느린 곡으로 넘어간 뒤에는 음이 성겨서 곡처럼 들리지 않는다는 시험 소감이 있었다.
+        /// 켜면 예전처럼 두 번째 바퀴부터 30%(드문 괴물 50%) 확률로 바뀐다.
+        /// </summary>
+        public static readonly bool MoodShiftsDuringCalm = false;
+
         private readonly MonsterSpec spec;
         private readonly IRandom random;
         private readonly AlertModifiers modifiers;
@@ -285,9 +293,9 @@ namespace BrambleSong.Logic
         {
             while (scheduledUntil < now + LookAhead)
             {
-                // 두 번째 바퀴부터는 바퀴가 시작될 때 기분이 바뀔 수 있다(드문 괴물이 더 잘 바뀐다). 사나운 괴물은 늘 화나 있다.
+                // 스위치(MoodShiftsDuringCalm)가 켜져 있으면 두 번째 바퀴부터 기분이 바뀔 수 있다(드문 괴물이 더 잘 바뀐다). 사나운 괴물은 늘 화나 있다.
                 bool firstLoop = loops.Count == 1;
-                if (!firstLoop && !spec.IsFierce && random.NextDouble() < (spec.IsRare ? 0.5 : 0.3))
+                if (MoodShiftsDuringCalm && !firstLoop && !spec.IsFierce && random.NextDouble() < (spec.IsRare ? 0.5 : 0.3))
                     scheduleMood = scheduleMood == Mood.Anxious ? Mood.Curious : Mood.Anxious;
                 var chart = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
                 double start = scheduledUntil;
