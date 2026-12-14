@@ -359,19 +359,21 @@ namespace BrambleSong.Logic
             return "note." + instrument.ToString().ToLowerInvariant() + "." + midi;
         }
 
-        /// <summary>모든 악보에서 쓰는 (악기, 음) 묶음. 악기를 알아볼 때 다른 악기로도 치므로 세 악기 모두 만든다.</summary>
+        /// <summary>
+        /// 만들 (악기, 음) 묶음. 가락 토막(PhraseBook)이 화음에서 아무 높이나 고를 수 있어 NoteMin~NoteMax를 빠짐없이 만든다.
+        /// 악기를 알아볼 때 다른 악기로도 치므로 세 악기 모두 만든다.
+        /// </summary>
         public static IEnumerable<KeyValuePair<Instrument, int>> AllPlayerNotes()
         {
-            var seen = new HashSet<int>();
+            var seen = new SortedSet<int>();
+            for (int p = PhraseBook.NoteMin; p <= PhraseBook.NoteMax; p++) seen.Add(p);
             foreach (var chart in All.Values)
             {
                 foreach (int p in chart.LanePitches) seen.Add(p);
             }
-            var sorted = new List<int>(seen);
-            sorted.Sort();
             foreach (Instrument inst in new[] { Instrument.Flute, Instrument.Drum, Instrument.Harp })
             {
-                foreach (int p in sorted) yield return new KeyValuePair<Instrument, int>(inst, p);
+                foreach (int p in seen) yield return new KeyValuePair<Instrument, int>(inst, p);
             }
         }
     }
