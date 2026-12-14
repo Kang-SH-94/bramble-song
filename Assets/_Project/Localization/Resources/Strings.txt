@@ -212,7 +212,7 @@ tutorial.move	걸어서 둘러봐요	Walk around	歩いて見て回ろう	四处
 tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 괴물이 덜 놀라요	Hold while walking to sneak. Quieter steps startle monsters less	押しながら歩くと忍び足。足音が小さく魔物が驚きにくい	按住行走即可潜行。脚步声小，怪物不易受惊
 tutorial.find_bush	흔들리는 덤불 앞에서 살펴보기	Inspect a rustling bush	揺れる茂みの前で調べる	在晃动的灌木前调查
 tutorial.probe	숫자 키로 악기를 하나씩 들려줘요. 좋아하는 악기면 모습을 드러내요	Play each instrument with the number keys. The right one makes it appear	数字キーで楽器を一つずつ聞かせよう。好きな楽器なら姿を見せます	用数字键逐一演奏乐器。喜欢的乐器会让它现身
-tutorial.calm	음이 선에 닿을 때 그 음을 연주해요. 틀리면 경계가 올라요	Play each note when it reaches the line. Mistakes raise alertness	音が線に届いたらその音を演奏。間違えると警戒が上がります	音符到线时演奏对应的音。出错会提高警觉
+tutorial.calm	괴물이 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the monster gestures, answer with the same keys next bar	怪物の仕草に、次の小節で同じキーでこたえて	怪物做动作后，下一小节用同样的键回应
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 친해진 괴물을 동료로 골라 다음에 데려가요	At the ranch, pick a befriended monster as your companion	牧場で仲良くなった魔物を仲間に選んで連れて行こう	在牧场选一只交好的怪物作为伙伴
 tutorial.once.fierce	사나운 괴물이 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 달래서 길들일 수 있어요.	A fierce monster noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can soothe and tame it.	凶暴な魔物に気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればなだめて手なずけられます。	凶猛怪物发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以安抚驯服。
