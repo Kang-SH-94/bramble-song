@@ -1,5 +1,5 @@
 # 마을 바닥 타일과 장식.
-colors C=c0 P=k2 W=e5 a=g4 b=g3 c=g5 e=g1 g=g0 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink s=s2 t=e1 u=e2 v=e3 w=e4 x=s1
+colors C=c0 P=k2 W=e5 a=g4 b=g3 c=g5 e=g1 g=g0 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink s=s2 t=e1 u=e2 v=e3 w=e4 x=s1 R=r2 D=s5
 
 sprite village.ground
 size 16 16
@@ -213,3 +213,30 @@ ouuuto
 ouuuto
 ovuuto
 .oooo.
+
+sprite village.board
+size 24 22
+pivot 12 0
+frame -
+.oooooooooooooooooooooo.
+.otttttttttttttttttttto.
+.otvvvvvvvCCRCDvvvvvvto.
+.otuCCRCDuCCCCDuCCRCDto.
+.otvCCCCDvCmmmDvCCCCDto.
+.otvCmmmDvCmmmDvCmmmDto.
+.otuCmmmDuCmmCDuCmmmDto.
+.otvCmmCDvCCCCDvCmmCDto.
+.otvCCCCDvDDDDDvCCCCDto.
+.otuDDDDDuuuuuuuDDDDDto.
+.otvvvvvvvvvvvvvvvvvvto.
+.otttttttttttttttttttto.
+.oooooooooooooooooooooo.
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...
+...otuo..........otuo...

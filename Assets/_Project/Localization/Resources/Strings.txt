@@ -482,3 +482,52 @@ dev.songtest.result	{0} 성공! 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓
 dev.songtest.failed	{0} 실패(경계 가득). 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓침 {4} · 최고 콤보 {5}	{0} failed (alert full). Rank {1} · Perfect {2} · Good {3} · Miss {4} · Best combo {5}	{0} 失敗（警戒いっぱい）。ランク {1}・パーフェクト {2}・グッド {3}・ミス {4}・最高コンボ {5}	{0} 失败（警戒已满）。等级 {1}・完美 {2}・不错 {3}・失误 {4}・最高连击 {5}
 calm.ready_help	괴물 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the monster, then start when ready. Esc to stop	怪物の情報を見て、準備ができたら始めます。Escでやめる	看看怪物信息，准备好就开始。Esc停止
 calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
+village.board.name	의뢰 게시판	Request Board	依頼の掲示板	委托告示板
+village.board.empty	붙은 의뢰가 없어요. 내일 아침에 새 의뢰가 붙어요	No requests right now. New ones are posted in the morning	依頼はありません。明日の朝に新しい依頼が貼られます	现在没有委托。明天早上会贴出新的委托
+village.board.done	지금까지 마친 의뢰 {0}개	Requests finished so far: {0}	これまでに終えた依頼 {0}件	已完成的委托 {0}个
+village.board.give	건네기	Hand over	渡す	交付
+village.board.drop	내려놓기	Take down	はがす	撤下
+village.board.drop_confirm	다시 누르기	Press again	もう一度押す	再按一次
+village.board.ready	끝낸 의뢰 {0}개	{0} ready to hand in	達成した依頼 {0}件	可交付的委托 {0}个
+village.prompt.board	의뢰 게시판 보기	Read the request board	依頼の掲示板を見る	查看委托告示板
+village.toast.board_new	의뢰 게시판에 새 의뢰가 붙었어요	New requests are on the board	掲示板に新しい依頼が貼られました	告示板上贴出了新的委托
+village.toast.request_done	의뢰 완료: {0} (+{1}냥)	Request done: {0} (+{1} coins)	依頼達成：{0}（+{1}コイン）	委托完成：{0}（+{1} 金币）
+village.toast.request_bonus	덤으로 {0} {1}개를 받았어요	You also got {0} x{1}	おまけに{0}を{1}個もらいました	另外得到了{0} {1}个
+request.deliver	{0} {1}개 가져다주기	Bring {1} {0}	{0}を{1}個届ける	送去{1}个{0}
+request.show	목장에 {0} 데려오기	Bring a {0} to the ranch	牧場に{0}を連れてくる	把{0}带回牧场
+request.feed	오늘 괴물 {0}마리에게 먹이 주기	Feed {0} monsters today	今日、怪物{0}匹にエサをあげる	今天给{0}只怪物喂食
+request.happy	기분 좋은 괴물 {0}마리 키우기	Keep {0} happy monsters	ごきげんな怪物を{0}匹育てる	养{0}只心情好的怪物
+request.giver.0	목수 보리	Bori the carpenter	大工のボリ	木匠波莉
+request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药人米露
+request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
+request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
+calm.g.part.tail	꼬리	Tail	しっぽ	尾巴
+calm.g.part.paw	앞발	Paw	前足	前爪
+calm.g.part.ear	귀	Ears	耳	耳朵
+calm.g.part.head	고개	Head	首	头
+calm.g.phrase.fall	내려오는 가락	Falling tune	下りる旋律	下行旋律
+calm.g.phrase.swell	포근한 화음	Warm chord	やさしい和音	温柔和弦
+calm.g.phrase.bounce	통통 튀는 가락	Bouncy tune	はねる旋律	跳跃旋律
+calm.g.phrase.trill	반짝이는 떨림	Sparkle trill	きらめくトリル	闪烁颤音
+calm.taste.1	좋아함: 내려오는 가락	Likes: falling tune	好き: 下りる旋律	喜欢：下行旋律
+calm.taste.2	좋아함: 포근한 화음	Likes: warm chord	好き: やさしい和音	喜欢：温柔和弦
+calm.taste.3	좋아함: 통통 튀는 가락	Likes: bouncy tune	好き: はねる旋律	喜欢：跳跃旋律
+calm.taste.4	좋아함: 반짝이는 떨림	Likes: sparkle trill	好き: きらめくトリル	喜欢：闪烁颤音
+calm.taste.5	좋아함: 바뀌는 가락	Likes: changing tunes	好き: 変わる旋律	喜欢：变化的旋律
+calm.taste.6	좋아함: 같은 가락 묵직하게	Likes: steady repeats	好き: 同じ旋律を重く	喜欢：沉稳地重复
+calm.taste.7	싫어함: 반짝이는 떨림	Dislikes: sparkle trill	苦手: きらめくトリル	讨厌：闪烁颤音
+calm.taste.8	싫어함: 쉴 틈 없이 불기	Dislikes: nonstop playing	苦手: 休まず吹く	讨厌：不停地吹
+calm.taste.9	싫어함: 같은 가락 반복	Dislikes: same tune again	苦手: 同じ旋律のくり返し	讨厌：重复同一旋律
+calm.taste.10	싫어함: 통통 튀는 가락	Dislikes: bouncy tune	苦手: はねる旋律	讨厌：跳跃旋律
+calm.g.call	괴물 부름	Monster calls	よびかけ	怪物呼唤
+calm.g.answer	내 대답 (빈 박은 자유)	Your answer (free on empty beats)	こたえ (空き拍は自由)	你的回应 (空拍自由)
+calm.g.your_turn	대답해요!	Your turn!	こたえて！	该你了！
+calm.g.learned	알아낸 취향	Tastes learned	わかった好み	已知喜好
+calm.g.learned_empty	대답 마디의 빈 박에 더 불어 보세요	Try playing on empty beats	空いた拍で吹いてみよう	在空拍上多吹吹看
+calm.g.clean	마음이 통했어요!	In tune!	心が通じた！	心意相通！
+calm.g.motif	좋아하는 가락!	Favorite tune!	好きな旋律！	最爱的旋律！
+calm.g.wrong	다른 몸짓이었어요	Different gesture	ちがう仕草	不是这个动作
+calm.g.interrupt	아직 부르는 중이에요	Still calling	まだよんでいる	还在呼唤
+calm.g.free	자유 가락	Free tune	自由な旋律	自由旋律
+calm.g.countin	괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.	The monster calls with gestures. Answer with the same keys next bar.	怪物が仕草でよびかけます。次の小節で同じキーでこたえて。	怪物先用动作呼唤，下一小节用同样的键回应。
+habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올라요.	You found its favorite tune! Calm rises a lot.	好きな旋律を見つけた！やすらぎが大きく上がります。	找到了它最爱的旋律！安心值大幅上升。

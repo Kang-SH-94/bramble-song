@@ -33,7 +33,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 3;
+        public const int Version = 6;
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
         public const string ResourceFolder = "Sound";
@@ -61,6 +61,12 @@ namespace BrambleSong.Logic.Sound
                     Category = SoundCategory.Note,
                     Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildPlayerNote(p.Key, p.Value), true),
                 };
+            }
+            foreach (var backing in BrambleSong.Logic.HabitatBackingBook.All)
+            {
+                var b = backing;
+                // 박에 맞춰 토막을 얹으므로 달래기 반주처럼 불러올 때 풀어 두고 이음매 없이 되풀이한다.
+                yield return new SoundEntry { Key = b.Key, Category = SoundCategory.CalmBacking, Render = () => Mixer.Render(BrambleSong.Logic.HabitatBackingBook.BuildSong(b)) };
             }
             foreach (var e in MusicBook.Entries()) yield return e;
             foreach (var e in SfxBook.Entries()) yield return e;

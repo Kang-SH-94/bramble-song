@@ -19,6 +19,24 @@ namespace BrambleSong.Logic
         /// <summary>수정도마뱀(Tire): 사나운 괴물에게 주는 피해 배율(더 빨리 지친다).</summary>
         public const double TireDamageMultiplier = 1.5;
 
+        /// <summary>이끼양(Warmth): 달래기를 이만큼(0~100) 찬 편안함으로 시작.</summary>
+        public const double WarmthStartCalm = 20;
+        /// <summary>달빛토끼(Harmony): 어울림이 시작되는 콤보를 이만큼 줄인다.</summary>
+        public const int HarmonyComboCut = 2;
+        /// <summary>덤불노래새(Chorus): 편안함이 차는 양 배율.</summary>
+        public const double ChorusGainMultiplier = 1.25;
+
+        /// <summary>함께 간 동료 능력(쓰러진 동료 제외)으로 달래기 도움 값을 만든다. 같은 능력은 한 번만 센다.</summary>
+        public static CalmBoosts Boosts(bool warmth, bool harmony, bool chorus)
+        {
+            return new CalmBoosts
+            {
+                StartCalm = warmth ? WarmthStartCalm : 0,
+                HarmonyComboCut = harmony ? HarmonyComboCut : 0,
+                GainMultiplier = chorus ? ChorusGainMultiplier : 1,
+            };
+        }
+
         /// <summary>서식지를 나올 때 동료가 가져오는 재료. 없으면 false.</summary>
         public static bool LeaveGift(CompanionAbility ability, out CraftMaterial kind)
         {

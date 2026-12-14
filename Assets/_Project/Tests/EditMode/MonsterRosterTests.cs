@@ -113,6 +113,19 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CalmHelpersFillBoosts()
+        {
+            var none = AbilityRules.Boosts(false, false, false);
+            Assert.AreEqual(0, none.StartCalm);
+            Assert.AreEqual(0, none.HarmonyComboCut);
+            Assert.AreEqual(1, none.GainMultiplier);
+            var all = AbilityRules.Boosts(true, true, true);
+            Assert.Greater(all.StartCalm, 0);
+            Assert.Greater(all.HarmonyComboCut, 0);
+            Assert.Greater(all.GainMultiplier, 1);
+        }
+
+        [Test]
         public void HabitatSetRewardsOnlyOnce()
         {
             var save = new SaveData();

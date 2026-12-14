@@ -38,14 +38,18 @@ public static class Program
                     for (int k = 1; k < times; k++)
                         foreach (var n in copy) p.Notes.Add(new NoteEvent { Beat = n.Beat + loop * k, Length = n.Length, Midi = n.Midi, Velocity = n.Velocity });
                 }
-                var player = song.NewPart(BrambleSong.Logic.CalmSongBook.VoiceFor(chart.Instrument), 0.9f, 0.05f, 0.25f);
+                var playerParts = new System.Collections.Generic.Dictionary<Voice, Part>();
                 var hum = song.NewPart(Voice.Hum, 0.55f, 0.25f, 0.5f);
                 for (int k = 0; k < times; k++)
                 {
                     for (int i = 0; i < chart.Steps.Length; i++)
                     {
                         if (chart.Steps[i] < 0) continue;
-                        player.Add(loop * k + i / 2.0, 0.45, chart.LanePitches[chart.Steps[i]], 0.85f);
+                        int midi = chart.LanePitches[chart.Steps[i]];
+                        var v = BrambleSong.Logic.CalmSongBook.PlayerVoice(chart.Instrument, midi);
+                        Part player;
+                        if (!playerParts.TryGetValue(v, out player)) playerParts[v] = player = song.NewPart(v, 0.9f, 0.05f, 0.25f);
+                        player.Add(loop * k + i / 2.0, 0.45, midi, 0.85f);
                     }
                     if (k == times - 1)
                         foreach (var n in harmony.Parts[0].Notes) hum.Add(n.Beat + loop * k, n.Length, n.Midi, n.Velocity);
