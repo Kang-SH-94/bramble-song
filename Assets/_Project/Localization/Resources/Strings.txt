@@ -69,6 +69,10 @@ action.play1	연주: 도	Play: Do	演奏: ド	演奏：Do
 action.play2	연주: 레	Play: Re	演奏: レ	演奏：Re
 action.play3	연주: 미	Play: Mi	演奏: ミ	演奏：Mi
 action.play4	연주: 솔	Play: Sol	演奏: ソ	演奏：Sol
+action.rhythm1	리듬: 도	Rhythm: Do	リズム: ド	节奏：Do
+action.rhythm2	리듬: 레	Rhythm: Re	リズム: レ	节奏：Re
+action.rhythm3	리듬: 미	Rhythm: Mi	リズム: ミ	节奏：Mi
+action.rhythm4	리듬: 솔	Rhythm: Sol	リズム: ソ	节奏：Sol
 action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
 action.interact	살펴보기 / 달래기	Interact / Soothe	調べる / なだめる	调查 / 安抚
 action.cheer	응원 연주	Cheer	応援演奏	助威演奏

@@ -725,7 +725,7 @@ namespace BrambleSong
                 return;
             }
 
-            int k = PlayInput.NotePressed;
+            int k = PlayInput.RhythmPressed;
             if (k < 0) return;
             LastLane = k;
             LastLaneAt = Elapsed;

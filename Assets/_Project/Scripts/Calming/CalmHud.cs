@@ -77,6 +77,20 @@ namespace BrambleSong
                 Hud.Text("calm.probe.help", "틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누르면 그만둬요."), Hud.Style(11));
         }
 
+        private static string GameInput_RhythmLabel(int i)
+        {
+            // 리듬 키 i번(옵션에서 바꾼 키 이름). 입력이 아직 준비되지 않았으면 기본 D F J K.
+            var keys = BrambleSong.Controls.GameInput.Rhythm;
+            if (keys != null && i < keys.Length && keys[i] != null)
+            {
+                var label = BrambleSong.Controls.GameInput.KeyLabel(keys[i]);
+                if (!string.IsNullOrEmpty(label)) return label;
+            }
+            return DefaultRhythmLabels[i];
+        }
+
+        private static readonly string[] DefaultRhythmLabels = { "D", "F", "J", "K" };
+
         private static string GameInput_PlayLabel(int i)
         {
             // 연주 키 i번(옵션에서 바꾼 키 이름). 입력이 아직 준비되지 않았으면 숫자.
@@ -120,7 +134,7 @@ namespace BrambleSong
             if (ses.IsHarmony) combo += "  " + Hud.Text("calm.harmony", "어울림 ×1.5");
             GUI.Label(new Rect(bx, r.y + 38 * s, 202 * s, 16 * s), combo, Hud.Style(11, TextAnchor.UpperRight, true));
 
-            // 노트 길: 화면 오른쪽 세로 4줄. 왼쪽부터 도·레·미·솔(키 1·2·3·4와 같은 순서), 아래 판정선.
+            // 노트 길: 화면 오른쪽 세로 4줄. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선.
             float hw = LaneWidth * 4 * s;
             var lanes = new Rect(area.xMax - hw - 12 * s, area.y + HighwayTop * s, hw, area.height - (HighwayTop + 8) * s);
             float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
@@ -140,7 +154,7 @@ namespace BrambleSong
                 }
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                GUI.Label(new Rect(keyCell.x, keyCell.y, keyCell.width, keyCell.height * 0.55f), GameInput_PlayLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                GUI.Label(new Rect(keyCell.x, keyCell.y, keyCell.width, keyCell.height * 0.55f), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
                 GUI.Label(new Rect(keyCell.x, keyCell.y + keyCell.height * 0.45f, keyCell.width, keyCell.height * 0.55f), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 

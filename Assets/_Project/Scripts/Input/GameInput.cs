@@ -49,6 +49,13 @@ namespace BrambleSong.Controls
         /// <summary>연주 도·레·미·솔 (0~3).</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Play { get; private set; }
+        /// <summary>
+        /// 달래기(리듬) 연주 키 넷. 다른 4키 리듬게임(DJMAX, osu!mania 4K)처럼 두 손을 가운데 줄에 올리는 D F J K.
+        /// 숫자 1~4(Play)는 서식지 고르기·악기 알아보기에 남기고, 리듬은 따로 둔다: D가 이동(오른쪽)과 겹치지만
+        /// 달래기 중에는 걷지 않으므로 부딪히지 않는다.
+        /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static InputAction[] Rhythm { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction SwitchInstrument { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -129,6 +136,10 @@ namespace BrambleSong.Controls
             Play = new InputAction[4];
             for (int i = 0; i < 4; i++)
                 Play[i] = Gameplay.AddAction("Play" + (i + 1), InputActionType.Button, "<Keyboard>/" + (i + 1));
+            Rhythm = new InputAction[4];
+            string[] rhythmKeys = { "d", "f", "j", "k" };
+            for (int i = 0; i < 4; i++)
+                Rhythm[i] = Gameplay.AddAction("Rhythm" + (i + 1), InputActionType.Button, "<Keyboard>/" + rhythmKeys[i]);
             SwitchInstrument = Gameplay.AddAction("SwitchInstrument", InputActionType.Button, "<Keyboard>/q");
             Interact = Gameplay.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
             Cheer = Gameplay.AddAction("Cheer", InputActionType.Button, "<Keyboard>/space");
@@ -161,6 +172,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Move, 4, "action.move_right"));
             RebindSlots.Add(new RebindSlot(Sneak, 0, "action.sneak"));
             for (int i = 0; i < 4; i++) RebindSlots.Add(new RebindSlot(Play[i], 0, "action.play" + (i + 1)));
+            for (int i = 0; i < 4; i++) RebindSlots.Add(new RebindSlot(Rhythm[i], 0, "action.rhythm" + (i + 1)));
             RebindSlots.Add(new RebindSlot(SwitchInstrument, 0, "action.switch_instrument"));
             RebindSlots.Add(new RebindSlot(Interact, 0, "action.interact"));
             RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
@@ -182,6 +194,10 @@ namespace BrambleSong.Controls
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static string PlayKeysLabel { get; private set; }
 
+        /// <summary>리듬 키 넷을 한 줄로 ("D F J K").</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static string RhythmKeysLabel { get; private set; }
+
         private static void RefreshLabels()
         {
             labelCache.Clear();
@@ -200,6 +216,7 @@ namespace BrambleSong.Controls
                 }
             }
             PlayKeysLabel = KeyLabel(Play[0]) + " " + KeyLabel(Play[1]) + " " + KeyLabel(Play[2]) + " " + KeyLabel(Play[3]);
+            RhythmKeysLabel = KeyLabel(Rhythm[0]) + " " + KeyLabel(Rhythm[1]) + " " + KeyLabel(Rhythm[2]) + " " + KeyLabel(Rhythm[3]);
         }
 
         private static InputBinding FirstPlainBinding(InputAction action)
