@@ -11,6 +11,7 @@ menu.new_game_confirm	저장된 하루가 지워져요. 한 번 더 누르면 �
 menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
+credits.maker	만든 사람: 악센트	Made by ACCENT	制作: ACCENT	制作：ACCENT
 credits.line.1	글꼴: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	Font: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	フォント: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	字体：Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1
 credits.line.2	글꼴에 포함: Ark Pixel Font (TakWolf), Galmuri (이민서) — OFL 1.1, Cubic 11 · JF Dot M+H 12 · M+ BITMAP — 자유 이용 허락	Included in the font: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1; Cubic 11, JF Dot M+H 12, M+ BITMAP — free license	フォントに含む: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1、Cubic 11・JF Dot M+H 12・M+ BITMAP — 自由利用	字体包含：Ark Pixel Font (TakWolf)、Galmuri (Lee Minseo) — OFL 1.1；Cubic 11、JF Dot M+H 12、M+ BITMAP — 自由许可
 menu.quit	끝내기	Quit	終了	退出
@@ -169,6 +170,7 @@ village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔
 village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化
 village.toast.bought	{0}을(를) 샀어요	Bought {0}	{0}を買いました	买了{0}
 village.toast.evening	오늘은 늦었어요. 오두막에서 쉬어요	It's late. Rest at the cabin	今日はもう遅いです。小屋で休みましょう	今天太晚了。去小屋休息吧
+village.toast.ranch_full_exit	목장이 가득 찼어요. 괴물을 데려올 자리가 없어요. 그래도 가려면 다시 나가요	The ranch is full, so no new monster can come home. Walk out again to go anyway	牧場がいっぱいで、怪物を連れて帰れません。それでも行くなら、もう一度出てください	牧场已满，带不回新的怪物。如果还是要去，请再走出去一次
 village.prompt.build	{0} 짓기	Build {0}	{0}を建てる	建造{0}
 village.prompt.enter	{0} 들어가기	Enter {0}	{0}に入る	进入{0}
 village.help.move	걷기	Walk	歩く	行走
@@ -389,6 +391,7 @@ map.visit.title	{0} · {1} 다녀왔어요	Back from {0} ({1})	{0}（{1}）か�
 map.visit.caught	데려온 괴물: {0}	Brought home: {0}	連れ帰った怪物：{0}	带回的怪物：{0}
 map.visit.none	이번에는 데려온 괴물이 없어요.	No monster came home this time.	今回は連れ帰った怪物はいません。	这次没有带回怪物。
 map.visit.materials	재료: {0}	Materials: {0}	素材：{0}	材料：{0}
+map.materials	재료: {0}	Materials: {0}	素材：{0}	材料：{0}
 map.visit.coins	+{0}냥	+{0} coins	+{0}コイン	+{0} 金币
 map.visit.hints	새 단서 {0}개 (도감에 적었어요)	{0} new clues (noted in the book)	新しい手がかり{0}個（図鑑に記録）	新线索{0}条（已记入图鉴）
 map.visit.downed	쓰러진 동료: {0} (오늘은 쉬어요)	Fallen companions: {0} (resting today)	倒れた仲間：{0}（今日は休み）	倒下的伙伴：{0}（今天休息）

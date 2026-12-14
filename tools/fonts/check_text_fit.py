@@ -27,10 +27,15 @@ RULES = [
     (r"calm\.probe\.title", 600 - 20, 1, 12, "CalmHud.DrawProbe 제목"),
     (r"calm\.probe\.(not_owned|no_reaction|try)", 186 - 12, 1, 11, "CalmHud.DrawProbe 악기 칸"),
     (r"calm\.probe\.help", 600 - 20, 1, 11, "CalmHud.DrawProbe 아래 도움말"),
-    (r"calm\.(calm|alert)", 60, 1, 11, "CalmHud 막대 이름(막대 앞 62)"),
-    (r"calm\.countin", 600, 1, 11, "CalmHud 준비 박 안내"),
-    (r"calm\.help", 600 - 20, 1, 11, "CalmHud 아래 도움말"),
-    (r"calm\.harmony", 202 - 70, 1, 11, "CalmHud 콤보 줄(콤보 글 자리 70을 뺌)"),
+    # 달래기 창: 노트 길 양옆 세로 칸(SideWidth 196, 안쪽 176). 도움말 칸은 안쪽 높이 48 = 세 줄.
+    (r"calm\.(calm|alert)", 176, 1, 11, "CalmHud 오른쪽 칸 가로 막대 이름"),
+    (r"calm\.countin", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸(준비 박 안내)"),
+    (r"calm\.help", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸"),
+    (r"calm\.harmony", 176, 1, 11, "CalmHud 오른쪽 칸 어울림 줄"),
+    (r"calm\.combo", 176, 1, 18, "CalmHud 오른쪽 칸 콤보(큰 글자)"),
+    (r"mood\.[a-z]+", 176, 1, 11, "CalmHud 왼쪽 칸 기분"),
+    (r"mood\.[a-z]+\.how", 176, 2, 11, "CalmHud 왼쪽 칸 연주법"),
+    (r"instrument\.[a-z]+\.name", 176, 1, 12, "CalmHud 왼쪽 칸 악기(굵게)"),
     (r"calm\.j\..*", 160, 1, 14, "CalmHud 판정 글"),
     (r"calm\.note\..*", 38 - 2, 1, 11, "CalmHud 노트 길 아래 음 이름"),
     (r"habitat\.alert", 200, 1, 11, "HabitatScreen 경계 막대 이름"),
@@ -53,10 +58,10 @@ RULES = [
 # 여러 글을 이어 붙이는 줄: 칸마다 그 언어에서 가장 긴 값을 넣어 본다.
 # (조각 목록, 칸 너비, 줄 수, 크기, 위치[, 자리표시 값]). 조각은 키 정규식 또는 '=글자'(그대로 붙임).
 COMPOSITES = [
-    ([r"monster\.[a-z]+\.name", "=  ·  ", r"mood\.[a-z]+"], 220, 1, 12, "CalmHud 달래기 창 첫 줄(이름 · 기분)"),
-    ([r"instrument\.[a-z]+\.name", "= · ", r"mood\.[a-z]+\.how", "= · 120 BPM"], 260, 2, 11, "CalmHud 달래기 창 둘째 줄"),
     ([r"time\.[a-z]+", "= · ", r"weather\.[a-z]+", "= · ", r"habitat\.companions"], 230 - 16, 1, 11, "HabitatScreen 왼쪽 위 둘째 줄", "3"),
     ([r"map\.(normal|danger)", "= · ", r"map\.fierce"], (VIEW_W - 40) // 2 - 20, 1, 11, "MapScreen 카드 위험 줄", "Raging Boar, Shadewolf"),
+    # 카드 제목 줄: 왼쪽 "1. 서식지 이름" + 오른쪽 "재료: 돌 · 갈대". 둘이 겹치지 않게 사이 띄움(=    )까지 넣어 잰다.
+    (["=1. ", r"habitat\.[a-z]+\.name", "=    ", r"map\.materials"], (VIEW_W - 40) // 2 - 20, 1, 12, "MapScreen 카드 제목 줄", "Stone · Moss"),
 ]
 
 # 자리표시({0})는 그 자리에 올 수 있는 가장 긴 값으로 본다: 이름 6글자 정도.
