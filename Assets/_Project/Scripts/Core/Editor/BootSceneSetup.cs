@@ -62,6 +62,22 @@ namespace BrambleSong.EditorTools
         private static bool CreateBootScene(out bool openedBoot)
         {
             openedBoot = false;
+            // 왜: Boot 씬이 이미 열려 있으면 같은 경로로 저장할 수 없다
+            // ("Overwriting the same path as another open scene is not allowed"). 메뉴로 다시 만들 때 생긴다.
+            // Boot는 코드가 만드는 빈 씬이라 버려도 잃을 것이 없으므로, 먼저 비우고 새로 만든다.
+            var openBoot = SceneManager.GetSceneByPath(Path);
+            if (openBoot.IsValid())
+            {
+                if (SceneManager.sceneCount == 1)
+                {
+                    // 열린 씬이 Boot 하나뿐이면 닫을 수 없으니(Unity는 씬 0개를 허용하지 않는다) 그 자리를 새 씬으로 바꾼다.
+                    var replaced = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    EditorSceneManager.SaveScene(replaced, Path);
+                    openedBoot = true;
+                    return true;
+                }
+                EditorSceneManager.CloseScene(openBoot, true);
+            }
             // 왜 경우를 나누나: Unity는 저장 안 된 Untitled(제목 없는) 씬이 열려 있으면
             // Additive(덧붙여 열기)로 새 씬을 못 만들고 InvalidOperationException을 낸다.
             // 저장소를 처음 받아 열면 늘 Untitled 씬 하나만 열려 있으므로 첫 열기에서 꼭 이 경우가 된다.
