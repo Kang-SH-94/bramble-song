@@ -119,7 +119,13 @@ namespace BrambleSong
         {
             var list = ctrl.Messages;
             float y = area.yMax - 8 * s;
-            if (ctrl.Phase == HabitatPhase.Calm || ctrl.Phase == HabitatPhase.Probe) y = area.yMax - ((ctrl.Phase == HabitatPhase.Probe ? CalmHud.ProbeHeight : CalmHud.PanelHeight) + 16) * s;
+            float x = area.x + 8 * s, w = 430 * s, top = area.y;
+            if (ctrl.Phase == HabitatPhase.Calm)
+            {
+                // 달래는 동안은 노트 길 왼쪽 세로 칸 아래에 좁게 쌓는다(넓게 두면 왼쪽 상태 칸과 겹친다).
+                CalmHud.MessageColumn(area, s, out x, out w, out top, out y);
+            }
+            else if (ctrl.Phase == HabitatPhase.Probe) y = area.yMax - (CalmHud.ProbeHeight + 16) * s;
             else y -= 26 * s;
             var st = Hud.Style(11);
             for (int i = list.Count - 1; i >= 0; i--)
@@ -127,13 +133,15 @@ namespace BrambleSong
                 float age = ctrl.Elapsed - list[i].At;
                 float a = Mathf.Clamp01(6f - age);
                 measure.text = list[i].Text; // OnGUI는 프레임마다 여러 번 돌아서 GUIContent를 새로 만들지 않는다(작업 규칙 1번)
-                float h = st.CalcHeight(measure, 420 * s) + 6 * s;
+                float h = st.CalcHeight(measure, w - 10 * s) + 6 * s;
+                // 쌓을 자리 위로 넘치는 옛 알림은 그리지 않는다(다른 칸과 겹치지 않게).
+                if (y - h - 2 * s < top) break;
                 y -= h + 2 * s;
-                var r = new Rect(area.x + 8 * s, y, 430 * s, h);
+                var r = new Rect(x, y, w, h);
                 var c = GUI.color;
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.Box(r, 0.6f);
-                GUI.Label(new Rect(r.x + 6 * s, r.y + 3 * s, 420 * s, h), list[i].Text, st);
+                GUI.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h), list[i].Text, st);
                 GUI.color = c;
             }
         }

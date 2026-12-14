@@ -2,6 +2,7 @@
 글꼴의 글자 너비(12px 픽셀 글꼴)로 네 언어 글의 너비를 재서, 칸 너비(논리 픽셀, 가장 좁은 화면 기준)와 비교한다.
 칸 너비는 Scripts/UI/Logic/MenuLayout.cs와 각 화면 코드의 값에서 왔다. 화면 배치를 바꾸면 아래 표도 같이 고친다.
 여러 줄 칸은 (줄 수 × 너비 × 0.85)로 본다 (줄바꿈 때 남는 자리 몫). 자동 검사(font-check)에서 돈다."""
+import fnmatch
 import os
 import sys
 
@@ -18,6 +19,7 @@ INNER = 700
 TWO_COL_LABEL = (INNER - 14) // 2 * 11 // 20 - 6   # 조작 탭 칸 이름 = 182
 ONE_COL_LABEL = INNER * 11 // 20 - 6               # 다른 탭 칸 이름 = 379
 TAB = INNER // 4 - 4                               # 탭 = 171
+CALM_SIDE = 196 - 20                               # 달래기 세로 칸 안쪽 = 176
 
 
 def multi(lines, width):
@@ -55,12 +57,25 @@ RULES = [
     ("village.cabin.sleep_confirm", 360 - 8), ("village.cabin.sleep", 130 - 8),
     ("village.tab.", 80 - 8),
     ("food.", 72 - 8 - 16),  # 먹이 버튼은 "이름 + 값(두 자리)"
+    # 달래기 창 (Scripts/Calming/CalmHud.cs): 노트 길 양옆 세로 칸 안쪽 너비 = SideWidth 196 - 20 = 176.
+    # 칸 너비를 바꾸면 여기도 고친다.
+    ("calm.help", multi(4, CALM_SIDE)), ("calm.countin", multi(4, CALM_SIDE)),
+    ("calm.calm", CALM_SIDE // 2), ("calm.alert", CALM_SIDE // 2),
+    ("calm.combo", CALM_SIDE * 2 // 3), ("calm.harmony", CALM_SIDE),  # 콤보는 1.5배 글자
+    ("calm.probe.", None),  # 악기 알아보기 창은 아래 가로 판 그대로
+    ("mood.*.how", multi(2, CALM_SIDE)), ("mood.", CALM_SIDE),
+    ("monster.*.name", CALM_SIDE * 11 // 12),  # 굵은 글자 몫
+    ("instrument.*.name", CALM_SIDE),
 ]
 
 
 def limit_for(key):
     for prefix, width in RULES:
-        if key == prefix or key.startswith(prefix):
+        # "*"가 든 줄은 글자 무늬(예: monster.*.name)로 맞춘다.
+        if "*" in prefix:
+            if fnmatch.fnmatchcase(key, prefix):
+                return width
+        elif key == prefix or key.startswith(prefix):
             return width
     return None  # 다른 작업 줄기의 글은 그쪽 화면이 맞춘다
 
