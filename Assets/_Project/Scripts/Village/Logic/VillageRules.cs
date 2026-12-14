@@ -36,6 +36,15 @@ namespace BrambleSong.Logic
             return save.Ranch.Count + save.Eggs.Count < RanchCapacity(save);
         }
 
+        /// <summary>
+        /// 마을 출구에서 "목장이 가득 찼어요" 경고를 띄울지. 가득 차 있고 아직 이번에 경고하지 않았으면 true.
+        /// 한 번 경고한 뒤 다시 출구로 가면 그대로 나간다(재료만 모으러 갈 수도 있으니 막지는 않는다).
+        /// </summary>
+        public static bool ExitNeedsRanchWarning(SaveData save, bool alreadyWarned)
+        {
+            return !alreadyWarned && !HasRanchRoom(save);
+        }
+
         /// <summary>이 구역이 열리는 목장 레벨. 어느 레벨에서도 안 열리면 0.</summary>
         public static int RanchLevelFor(RanchArea area)
         {

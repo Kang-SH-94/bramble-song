@@ -57,7 +57,13 @@ namespace BrambleSong
             AudioService.PlayWeatherAmbience(null);
             summary = PendingSummary;
             PendingSummary = null;
+            // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
+            // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
+            escBlocker = () => summary != null || HasVillage;
+            BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
+
+        private System.Func<bool> escBlocker;
 
         private void Update()
         {
@@ -89,7 +95,7 @@ namespace BrambleSong
             }
             if (root.Day.IsOver)
             {
-                if (PlayInput.Confirm || PlayInput.Interact) FinishDay(root);
+                if (PlayInput.Confirm || PlayInput.Interact || (PlayInput.Back && HasVillage)) FinishDay(root);
                 return;
             }
             var move = PlayInput.Move;
@@ -190,6 +196,8 @@ namespace BrambleSong
                 Hud.Box(r, i == selected ? 0.95f : 0.6f);
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), (i + 1) + ". " + HintText.HabitatName(h), Hud.Style(12, TextAnchor.UpperLeft, true));
+                // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
                 var level = HabitatCatalog.LevelOf(spec.Danger(slot));
                 string danger;
@@ -224,9 +232,32 @@ namespace BrambleSong
             DexPanel.Draw(area, s);
         }
 
+        // 카드마다 "재료: 돌 · 갈대" 글. OnGUI는 한 프레임에 여러 번 불리니 언어가 바뀔 때만 다시 만든다.
+        private readonly string[] materialsTexts = new string[4];
+        private Language materialsLanguage;
+        private bool materialsBuilt;
+
+        private string MaterialsText(HabitatId h)
+        {
+            if (!materialsBuilt || materialsLanguage != BrambleSong.Localization.Loc.Current)
+            {
+                materialsBuilt = true;
+                materialsLanguage = BrambleSong.Localization.Loc.Current;
+                for (int i = 0; i < materialsTexts.Length; i++)
+                {
+                    var mats = BuildingRules.MaterialsOf((HabitatId)i);
+                    string names = "";
+                    for (int m = 0; m < mats.Length; m++) names += (m > 0 ? " · " : "") + HintText.MaterialName(mats[m]);
+                    materialsTexts[i] = Hud.Format("map.materials", "재료: {0}", names);
+                }
+            }
+            return materialsTexts[(int)h];
+        }
+
         private void OnDestroy()
         {
             DexPanel.Close();
+            if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
         }
 
         /// <summary>카드 위에 마우스를 올리면 그 카드를 고르고, 왼쪽 단추로 누르면 그곳으로 간다.</summary>

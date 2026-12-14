@@ -321,9 +321,24 @@ namespace BrambleSong.Village
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
                 return;
             }
+            if (VillageRules.ExitNeedsRanchWarning(root.Save, ranchFullWarned))
+            {
+                // 테스트 요청: 목장이 가득 찼으면 나가기 전에 알린다. 서식지에서 괴물을 달래도 데려올 자리가 없기 때문.
+                // 길 위로 한 걸음 되돌리고 알린 뒤, 다시 출구로 가면 그대로 나간다(재료만 모으러 갈 수도 있다).
+                ranchFullWarned = true;
+                var e = VillageLayout.Exit;
+                walker.PlaceAt(e.CenterX, e.YMax + 1f);
+                AudioService.PlaySfx(SoundKeys.UiError);
+                Toast(VillageText.Get("village.toast.ranch_full_exit", "목장이 가득 찼어요. 괴물을 데려올 자리가 없어요. 그래도 가려면 다시 나가요"));
+                return;
+            }
+            ranchFullWarned = false;
             root.StoreSave();
             root.GoTo(GameScreen.Map);
         }
+
+        // 이번에 마을에 있는 동안 "목장이 가득 찼어요" 경고를 이미 했는지. 나갈 때 되돌린다.
+        private bool ranchFullWarned;
 
         // ---------- 알림 ----------
 
