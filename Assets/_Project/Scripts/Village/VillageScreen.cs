@@ -86,7 +86,10 @@ namespace BrambleSong.Village
             panels = new VillagePanel[]
             {
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), cabinPanel = new CabinPanel(ctx),
+                new RequestPanel(ctx),
             };
+            // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
+            if (RequestRules.Refill(root.Save)) root.StoreSave();
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
             AudioService.PlayMusic(SoundKeys.MusicVillage);
             AudioService.PlayAmbience(SoundKeys.AmbVillage);
@@ -153,6 +156,8 @@ namespace BrambleSong.Village
             Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding);
             var exit = VillageLayout.Exit;
             Place("village.sign", exit.XMax + 0.8f, exit.YMax + 0.2f, OrderStanding);
+            var board = VillageLayout.Footprint(VillageSpot.Board);
+            Place("village.board", board.CenterX, board.Y, OrderStanding);
         }
 
         /// <summary>바뀌는 것: 건물(레벨마다 그림), 목장 괴물. 짓기·팔기·알 깨기 뒤에 다시 부른다.</summary>
@@ -300,7 +305,7 @@ namespace BrambleSong.Village
         {
             int best = -1;
             float bestD = VillageLayout.InteractRadius * VillageLayout.InteractRadius;
-            for (int i = 0; i <= (int)VillageSpot.Cabin; i++)
+            for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
                 float dx, dy;
                 VillageLayout.DoorOf((VillageSpot)i, out dx, out dy);
@@ -367,8 +372,8 @@ namespace BrambleSong.Village
         /// <summary>[E] 안내 글은 건물 레벨이 바뀔 때만 다시 만든다.</summary>
         private void RefreshPrompts()
         {
-            if (promptTexts == null) promptTexts = new string[(int)VillageSpot.Cabin + 1];
-            if (plotSignTexts == null) plotSignTexts = new string[(int)VillageSpot.Cabin + 1];
+            if (promptTexts == null) promptTexts = new string[VillageLayout.SpotCount];
+            if (plotSignTexts == null) plotSignTexts = new string[VillageLayout.SpotCount];
             var save = ctx.Save;
             foreach (var b in VillageRules.FirstVersionBuildings)
             {
@@ -382,6 +387,11 @@ namespace BrambleSong.Village
             }
             exitMarkerText = VillageText.Get("village.exit_marker", "서식지 지도");
             promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
+            promptTexts[(int)VillageSpot.Board] = VillageText.Get("village.prompt.board", "의뢰 게시판 보기");
+            // 끝낼 수 있는 의뢰가 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
+            int ready = 0;
+            foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
         }
 
         // ---------- 화면 글자 ----------
@@ -413,6 +423,12 @@ namespace BrambleSong.Village
                     openPanel = null;
                     for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
                     cabinPanel.ReportLines.Clear();
+                    // 새 아침: 게시판에 새 의뢰를 붙이고 알린다.
+                    if (RequestRules.Refill(ctx.Save))
+                    {
+                        ctx.Root.StoreSave();
+                        Toast(VillageText.Get("village.toast.board_new", "의뢰 게시판에 새 의뢰가 붙었어요"));
+                    }
                     RefreshPrompts();
                 }
                 else if (cabinPanel.DexRequested)

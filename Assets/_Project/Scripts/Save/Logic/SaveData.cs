@@ -101,6 +101,13 @@ namespace BrambleSong.Logic
         }
         public List<EggData> Eggs = new List<EggData>();
 
+        /// <summary>마을 의뢰 게시판에 붙은 의뢰(RequestRules). 버전 2 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
+        public List<RequestData> Requests = new List<RequestData>();
+        /// <summary>게시판에 마지막으로 새 의뢰를 붙인 날. 같은 날 다시 붙이지 않는다.</summary>
+        public int RequestBoardDay;
+        /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
+        public int RequestsDone;
+
         public DexEntry DexFor(string speciesId)
         {
             foreach (var d in Dex) if (d.SpeciesId == speciesId) return d;
@@ -157,6 +164,9 @@ namespace BrambleSong.Logic
             if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
+            // 의뢰 게시판 칸은 옛 저장에 없다: 빈 게시판으로 시작하면 다음에 마을에 오면 붙는다.
+            if (data.Requests == null) data.Requests = new List<RequestData>();
+            if (data.RequestsDone < 0) data.RequestsDone = 0;
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
