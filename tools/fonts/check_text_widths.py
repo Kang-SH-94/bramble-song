@@ -27,7 +27,7 @@ def multi(lines, width):
 # (키 앞부분 또는 정확한 키, 최대 너비). 위에서부터 처음 맞는 줄을 쓴다.
 RULES = [
     ("lang.name", 120),
-    ("game.title", 900),
+    ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
     ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940),
     ("menu.", 196), ("pause.title", 240), ("pause.focus_lost", 290), ("pause.", 212),
     ("options.tab.", TAB - 8),
