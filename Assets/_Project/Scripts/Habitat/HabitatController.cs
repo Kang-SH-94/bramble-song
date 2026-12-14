@@ -1057,13 +1057,16 @@ namespace BrambleSong
             var f = Fierce;
             if (f == null || f.Tamed) return;
             Vector2 fp = f.Actor.transform.position;
+            // 종마다 싸움 버릇(알아채는 거리·빠르기·예고 시간)이 다르다. 구조체라 매 프레임 불러도 할당이 없다.
+            var style = FierceRules.StyleOf(f.Spec.Id);
+            float aware = (float)style.AwareMultiplier;
             // 살금살금이면 인식 범위 원도 좁아져 보인다(원 그림은 반지름 2타일로 그렸다).
             if (f.Ring != null)
             {
                 f.Ring.enabled = !f.Aware;
-                f.Ring.transform.localScale = Vector3.one * (Units.FromProto(FierceRules.AwareRadiusFor(Sneaking)) / 2f);
+                f.Ring.transform.localScale = Vector3.one * (Units.FromProto(FierceRules.AwareRadiusFor(Sneaking) * aware) / 2f);
             }
-            float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4);
+            float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4) * (float)style.SpeedMultiplier;
 
             if (f.Tired)
             {
@@ -1084,10 +1087,11 @@ namespace BrambleSong
             // 알아채기: 플레이어나 동료가 인식 범위 안에 들어오면.
             if (!f.Aware)
             {
-                double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp));
+                // 알아채는 거리 배율은 거리를 나눠서 적용한다(배율 1.4면 1.4배 먼 곳까지 알아챈다).
+                double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp)) / aware;
                 bool notice = FierceRules.NoticesPlayer(pd, Sneaking);
                 foreach (var c in Companions)
-                    if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)), Sneaking)) notice = true;
+                    if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)) / aware, Sneaking)) notice = true;
                 if (notice)
                 {
                     f.Aware = true;
@@ -1098,7 +1102,8 @@ namespace BrambleSong
                 }
                 else
                 {
-                    Wander(f, dt, speed * 0.4f);
+                    if (style.Wanders) Wander(f, dt, speed * 0.4f);
+                    else f.Actor.Moving = false; // 늪악어: 진흙 속에서 가만히 기다린다
                     return;
                 }
             }
@@ -1137,8 +1142,8 @@ namespace BrambleSong
             }
             else if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
             {
-                f.Windup = 0.5f;
-                f.Actor.PlayAction("attack", 0.5f);
+                f.Windup = (float)style.Windup;
+                f.Actor.PlayAction("attack", f.Windup);
                 AudioService.PlaySfx(SoundKeys.FierceWindup);
                 return;
             }

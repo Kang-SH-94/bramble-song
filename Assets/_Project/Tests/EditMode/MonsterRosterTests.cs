@@ -126,6 +126,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EveryFierceStyleGivesTimeToReact()
+        {
+            // 공격 전에는 눈에 보이는 예고가 있어야 한다(작업 규칙 10번). 모든 사나운 괴물의 예고는 0.35초 이상.
+            foreach (var s in MonsterCatalog.All.Values)
+            {
+                if (!s.IsFierce) continue;
+                var style = FierceRules.StyleOf(s.Id);
+                Assert.GreaterOrEqual(style.Windup, 0.35, s.Id);
+                Assert.Greater(style.AwareMultiplier, 0, s.Id);
+                Assert.Greater(style.SpeedMultiplier, 0, s.Id);
+            }
+            Assert.IsFalse(FierceRules.StyleOf("croc").Wanders, "늪악어는 제자리에서 기다린다");
+            Assert.Greater(FierceRules.StyleOf("hawk").AwareMultiplier, 1.0, "폭풍매는 멀리서 알아챈다");
+        }
+
+        [Test]
         public void HabitatSetRewardsOnlyOnce()
         {
             var save = new SaveData();
