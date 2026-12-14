@@ -148,6 +148,22 @@ namespace BrambleSong
             }
             if (d.KnowsInstrument)
                 y = Line(dx, y, dw, s, Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)), st);
+            // 달래며 알아낸 취향과 좋아하는 가락(몸짓 방식). 도감 창은 메뉴라 글을 그때그때 만든다.
+            if (d.CalmTastes != null && d.CalmTastes.Count > 0)
+            {
+                var names = new string[d.CalmTastes.Count];
+                for (int i = 0; i < names.Length; i++) names[i] = GestureCalmHud.TasteName((TasteCue)d.CalmTastes[i]);
+                y = Line(dx, y, dw, s, Hud.Format("dex.calm_tastes", "알아낸 취향: {0}", string.Join(", ", names)), st);
+            }
+            if (d.FoundMotifs != null)
+            {
+                foreach (int m in d.FoundMotifs)
+                {
+                    var motif = new PhraseKind[3];
+                    GestureRules.FavoriteMotif(id0, (Mood)m, motif);
+                    y = Line(dx, y, dw, s, HintText.MoodName((Mood)m) + " · " + GestureCalmHud.MotifLine(motif), st);
+                }
+            }
             if (!d.Caught)
             {
                 if (d.HintKeys.Count == 0)

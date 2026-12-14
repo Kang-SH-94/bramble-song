@@ -712,6 +712,10 @@ namespace BrambleSong
             // 능력이 주는 도움(CalmBoosts)은 핵심 놀이 쪽 괴물 능력이 채운다. 지금은 효과 없음.
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, default(CalmBoosts));
             PrepareCalmPhrases();
+            // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
+            var known = save.DexFor(CalmSpec.Id);
+            CalmMemory.Recall(known, Session);
+            Session.MotifKnown = CalmMemory.KnowsMotif(known, Session.CurrentMood);
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
@@ -868,6 +872,14 @@ namespace BrambleSong
             if (o.Completed) CalmSucceeded();
         }
 
+        /// <summary>달래기가 실패·그만두기로 끝나도 알아낸 취향은 도감에 남긴다(다음에 다시 올 이유).</summary>
+        private void RememberCalm()
+        {
+            if (Session == null || CalmSpec == null) return;
+            if (CalmMemory.Record(save.DexFor(CalmSpec.Id), Session, Session.CurrentMood) > 0)
+                Say(Hud.Text("habitat.calm_tastes_saved", "알아낸 취향을 도감에 적었어요."));
+        }
+
         private void Judge(Judgement j, double offset)
         {
             LastJudgement = j;
@@ -879,6 +891,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
+            RememberCalm();
             Session = null;
             ExploreAlert = System.Math.Min(ExploreAlert, 50);
             EndProbe();
@@ -889,6 +902,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
+            RememberCalm();
             AudioService.PlaySfx(SoundKeys.JingleFlee);
             Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
@@ -939,6 +953,7 @@ namespace BrambleSong
             var dex = save.DexFor(spec.Id);
             dex.Caught = true;
             dex.KnowsInstrument = true;
+            CalmMemory.Record(dex, s, s.CurrentMood);
 
             if (ActiveBush != null)
             {

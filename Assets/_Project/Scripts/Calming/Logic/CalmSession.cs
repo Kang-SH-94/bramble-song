@@ -147,6 +147,15 @@ namespace BrambleSong.Logic
         /// <summary>(몸짓 방식) 숨은 좋아하는 가락. 불어서 찾으면 MotifFound가 켜진다.</summary>
         public IReadOnlyList<PhraseKind> Motif { get { return motif; } }
         public bool MotifFound { get; private set; }
+        /// <summary>(몸짓 방식) 도감으로 이미 아는 좋아하는 가락이면 화면에 보여 준다.</summary>
+        public bool MotifKnown { get; set; }
+
+        /// <summary>(몸짓 방식) 도감에서 꺼낸 취향을 "알아낸 취향"에 미리 넣는다.</summary>
+        public void RememberTaste(TasteCue cue)
+        {
+            if (cue == TasteCue.None || learnedTastes.Contains(cue)) return;
+            learnedTastes.Add(cue);
+        }
         /// <summary>(몸짓 방식) 화면 효과용 시각들(판정 시계). 아직 없으면 -99.</summary>
         public double LastPhraseCleanAt { get; private set; } = -99;
         public double LastMotifAt { get; private set; } = -99;

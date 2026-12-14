@@ -466,3 +466,6 @@ calm.g.interrupt	아직 부르는 중이에요	Still calling	まだよんでい�
 calm.g.free	자유 가락	Free tune	自由な旋律	自由旋律
 calm.g.countin	괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.	The monster calls with gestures. Answer with the same keys next bar.	怪物が仕草でよびかけます。次の小節で同じキーでこたえて。	怪物先用动作呼唤，下一小节用同样的键回应。
 habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올라요.	You found its favorite tune! Calm rises a lot.	好きな旋律を見つけた！やすらぎが大きく上がります。	找到了它最爱的旋律！安心值大幅上升。
+habitat.calm_tastes_saved	알아낸 취향을 도감에 적었어요.	Tastes you learned were added to the guide.	わかった好みを図鑑に書きました。	已将了解到的喜好记入图鉴。
+calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: {0}	最爱旋律：{0}
+dex.calm_tastes	알아낸 취향: {0}	Tastes: {0}	わかった好み: {0}	已知喜好：{0}
