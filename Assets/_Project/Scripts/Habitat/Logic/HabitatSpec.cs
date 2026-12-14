@@ -70,13 +70,13 @@ namespace BrambleSong.Logic
 
         private static Dictionary<HabitatId, HabitatSpec> Build()
         {
-            // 덤불 자리 8곳: 입구(아래 가운데)에서 가까운 곳부터 먼 구석까지 고르게 흩었다.
+            // 덤불 자리 16곳: 넓은 서식지(64×36)를 빈틈없이 둘러보게, 서로 7칸 넘게 떨어뜨려 입구 근처부터 먼 구석까지 고르게 흩었다.
             return new Dictionary<HabitatId, HabitatSpec>
             {
-                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(12, 24, 50, 27, 44, 10, 18, 9, 30, 30, 57, 16, 7, 15, 36, 19), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar" } } },
-                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(13, 26, 54, 22, 20, 8, 47, 8, 32, 31, 8, 17, 58, 31, 38, 15), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar" } } },
-                { HabitatId.Swamp, new HabitatSpec { Id = HabitatId.Swamp, Spots = Pts(14, 23, 49, 23, 30, 14, 55, 8, 9, 8, 22, 31, 44, 31, 6, 28), DangerByTime = new[] { 0.15, 0.15, 0.35, 0.5 }, FierceIds = new[] { "snake" } } },
-                { HabitatId.Cave, new HabitatSpec { Id = HabitatId.Cave, Spots = Pts(17, 19, 46, 19, 32, 26, 22, 8, 56, 12, 9, 29, 52, 31, 32, 12), DangerByTime = new[] { 0.3, 0.3, 0.5, 0.6 }, FierceIds = new[] { "boar", "snake" } } },
+                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(12, 24, 50, 27, 44, 10, 18, 9, 30, 30, 57, 16, 7, 15, 36, 19, 31, 13, 56, 23, 15, 16, 44, 22, 57, 5, 7, 29, 19, 30, 35, 7), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar" } } },
+                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(13, 26, 54, 22, 20, 8, 47, 8, 32, 31, 8, 17, 58, 31, 38, 15, 7, 5, 12, 11, 21, 28, 34, 22, 34, 8, 26, 14, 5, 24, 55, 13), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar" } } },
+                { HabitatId.Swamp, new HabitatSpec { Id = HabitatId.Swamp, Spots = Pts(14, 23, 49, 23, 30, 14, 55, 8, 9, 8, 22, 31, 44, 31, 6, 28, 26, 7, 38, 10, 56, 28, 19, 7, 36, 29, 26, 22, 20, 15, 51, 15), DangerByTime = new[] { 0.15, 0.15, 0.35, 0.5 }, FierceIds = new[] { "snake" } } },
+                { HabitatId.Cave, new HabitatSpec { Id = HabitatId.Cave, Spots = Pts(17, 19, 46, 19, 32, 26, 22, 8, 56, 12, 9, 29, 52, 31, 32, 12, 6, 17, 58, 22, 7, 5, 44, 30, 43, 5, 48, 10, 16, 26, 13, 9), DangerByTime = new[] { 0.3, 0.3, 0.5, 0.6 }, FierceIds = new[] { "boar", "snake" } } },
             };
         }
 

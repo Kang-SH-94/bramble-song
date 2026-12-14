@@ -205,7 +205,7 @@ namespace BrambleSong.Tests
         {
             foreach (var h in HabitatCatalog.All.Values)
             {
-                Assert.AreEqual(8, h.Spots.Length);
+                Assert.AreEqual(16, h.Spots.Length);
                 Assert.Greater(HabitatLayout.Generate(h).Props.Count, 100);
             }
         }
