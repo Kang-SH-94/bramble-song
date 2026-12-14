@@ -133,6 +133,23 @@ namespace BrambleSong.Logic
             return got;
         }
 
+        /// <summary>
+        /// 오늘 이 자리를 쓴 것으로 적는다(막힌 자리 열기 등, 재료 대신 다른 보상을 주는 자리). 오늘 이미 썼으면 false.
+        /// 날이 바뀌면 목록을 비우는 것은 GatherSpot과 같다.
+        /// </summary>
+        public static bool MarkSpot(SaveData save, HabitatId habitat, int spotIndex)
+        {
+            if (save.GatheredDay != save.Day)
+            {
+                save.GatheredDay = save.Day;
+                save.GatheredSpots.Clear();
+            }
+            int key = SpotKey(habitat, spotIndex);
+            if (save.GatheredSpots.Contains(key)) return false;
+            save.GatheredSpots.Add(key);
+            return true;
+        }
+
         /// <summary>서식지 화면용: 주웠으면 true와 주운 재료, 오늘 이미 주운 자리면 false.</summary>
         public static bool TryGather(SaveData save, HabitatId habitat, int spotIndex, IRandom random, out MaterialCost got)
         {

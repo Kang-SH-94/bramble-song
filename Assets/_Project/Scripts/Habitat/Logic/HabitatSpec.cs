@@ -25,6 +25,8 @@ namespace BrambleSong.Logic
         /// <summary>시간대(아침, 낮, 저녁, 밤)마다 사나운 괴물이 나올 확률.</summary>
         public double[] DangerByTime;
         public string[] FierceIds;
+        /// <summary>막힌 자리(동료 능력·힘이 있어야 여는 곳). 서식지마다 고정이라 외울 수 있다.</summary>
+        public GateSpot[] Gates = new GateSpot[0];
 
         public string NameKey { get { return "habitat." + Id.ToString().ToLowerInvariant() + ".name"; } }
         public string DescriptionKey { get { return "habitat." + Id.ToString().ToLowerInvariant() + ".desc"; } }
@@ -69,6 +71,22 @@ namespace BrambleSong.Logic
         }
 
         private static Dictionary<HabitatId, HabitatSpec> Build()
+        {
+            // 막힌 자리 3곳: 덤불에서 5칸, 입구에서 8칸 넘게 떨어진 트인 땅 중에서 서로 멀리 고른 자리(TrailRules 도구로 뽑음).
+            // 서식지마다 필요한 동료가 달라서 "오늘 어디에 누구를 데려갈까"가 생긴다.
+            var gates = new Dictionary<HabitatId, GateSpot[]>
+            {
+                { HabitatId.Glade, new[] { new GateSpot(GateKind.Burrow, 53, 13), new GateSpot(GateKind.HighNest, 5, 24), new GateSpot(GateKind.Boulder, 25, 5) } },
+                { HabitatId.Spring, new[] { new GateSpot(GateKind.HighNest, 36, 28), new GateSpot(GateKind.Boulder, 5, 10), new GateSpot(GateKind.Hive, 58, 5) } },
+                { HabitatId.Swamp, new[] { new GateSpot(GateKind.DeepMud, 8, 17), new GateSpot(GateKind.Hive, 58, 23), new GateSpot(GateKind.Burrow, 31, 30) } },
+                { HabitatId.Cave, new[] { new GateSpot(GateKind.Burrow, 56, 27), new GateSpot(GateKind.Boulder, 5, 10), new GateSpot(GateKind.DeepMud, 27, 30) } },
+            };
+            var map = Build16();
+            foreach (var kv in map) kv.Value.Gates = gates[kv.Key];
+            return map;
+        }
+
+        private static Dictionary<HabitatId, HabitatSpec> Build16()
         {
             // 덤불 자리 16곳: 넓은 서식지(64×36)를 빈틈없이 둘러보게, 서로 7칸 넘게 떨어뜨려 입구 근처부터 먼 구석까지 고르게 흩었다.
             return new Dictionary<HabitatId, HabitatSpec>
