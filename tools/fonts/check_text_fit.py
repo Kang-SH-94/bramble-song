@@ -63,6 +63,8 @@ COMPOSITES = [
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
     ([r"village\.reason\.material_fierce"], 464, 1, 11, "마을 창 이유 줄(송곳니)", "Fang"),
     ([r"map\.(normal|danger)", "= · ", r"map\.fierce"], (VIEW_W - 40) // 2 - 20, 1, 11, "MapScreen 카드 위험 줄", "Raging Boar, Shadewolf"),
+    # 카드 제목 줄: 왼쪽 "1. 서식지 이름" + 오른쪽 "재료: 돌 · 갈대". 둘이 겹치지 않게 사이 띄움(=    )까지 넣어 잰다.
+    (["=1. ", r"habitat\.[a-z]+\.name", "=    ", r"map\.materials"], (VIEW_W - 40) // 2 - 20, 1, 12, "MapScreen 카드 제목 줄", "Stone · Moss"),
 ]
 
 # 자리표시({0})는 그 자리에 올 수 있는 가장 긴 값으로 본다: 이름 6글자 정도.

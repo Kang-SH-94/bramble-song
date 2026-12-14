@@ -48,7 +48,7 @@ RULES = [
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
-    ("credits.title", 600), ("credits.line.", multi(2, 608)),
+    ("credits.title", 600), ("credits.maker", 600), ("credits.line.", multi(2, 608)),
     # 마을 창 (Scripts/Village/Panels). 창 너비 640, 내용 종이 620, 굴려 보기 막대 16을 뺀 카드 너비 592 기준.
     # 칸 너비를 바꾸면 여기도 고친다. 버튼은 (버튼 너비 - 안쪽 여백 8).
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
