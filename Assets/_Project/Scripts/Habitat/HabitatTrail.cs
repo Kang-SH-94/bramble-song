@@ -16,6 +16,8 @@ namespace BrambleSong
             public GridPoint Cell;
             public Vector2 Pos;
             public SpriteRenderer Renderer;
+            /// <summary>안 읽은 흔적 위의 반짝임(작은 흔적 그림은 어두운 바닥에서 안 보여서 따로 띄운다).</summary>
+            public SpriteRenderer Glint;
             public bool Revealed;
             public bool Read;
         }
@@ -24,8 +26,7 @@ namespace BrambleSong
         /// <summary>끝 덤불까지 다 따라갔는지.</summary>
         public bool Finished { get; private set; }
         private readonly List<Mark> marks = new List<Mark>();
-        // 금빛이 섞인 흔적 색(배경과 확실히 다르게, 작업 규칙 10번: 줍는 물건·단서는 한눈에 읽혀야).
-        private static readonly Color Fresh = new Color(1f, 0.88f, 0.5f);
+        private static readonly Color Fresh = Color.white;
         private static readonly Color Old = new Color(0.75f, 0.7f, 0.6f, 0.7f);
 
         public static HabitatTrail Create(Transform parent, TrailPlan plan, bool showAll)
@@ -39,9 +40,13 @@ namespace BrambleSong
                 var m = new Mark { Cell = c, Pos = new Vector2(c.X + 0.5f, c.Y + 0.3f) };
                 m.Renderer = HabitatWorld.Place(parent, key, m.Pos);
                 m.Renderer.sortingOrder = -60; // 바닥에 붙은 단서(덤불 단서와 같은 층)
+                // 반짝임: 배경과 확실히 다른 밝은 금빛(작업 규칙 10번: 단서는 한눈에 읽혀야).
+                m.Glint = HabitatWorld.Place(parent, "clue.glint", m.Pos + new Vector2(0, 0.45f));
+                m.Glint.sortingOrder = -58;
                 // 처음엔 첫 흔적만 보인다. 가시여우·동굴박쥐(단서 능력) 동료가 있으면 길 전체가 보인다.
                 m.Revealed = i == 0 || showAll;
                 m.Renderer.enabled = m.Revealed;
+                m.Glint.enabled = m.Revealed;
                 t.marks.Add(m);
             }
             return t;
@@ -133,12 +138,17 @@ namespace BrambleSong
             {
                 var m = marks[i];
                 if (m.Renderer.enabled != m.Revealed) m.Renderer.enabled = m.Revealed;
+                bool glint = m.Revealed && !m.Read;
+                if (m.Glint.enabled != glint) m.Glint.enabled = glint;
                 if (!m.Revealed) continue;
                 var col = m.Read ? Old : Fresh;
                 if (m.Renderer.color != col) m.Renderer.color = col;
-                // 안 읽은 흔적은 한 픽셀씩 천천히 오르내려 눈에 띄게(깜빡임 대신, 작업 규칙 10번: 눈이 편하게).
-                float bob = m.Read ? 0 : (Mathf.Sin(elapsed * 3f + i) > 0 ? 1f / Units.PixelsPerUnit : 0);
-                m.Renderer.transform.position = m.Pos + new Vector2(0, bob);
+                // 반짝임은 한 픽셀씩 천천히 오르내려 눈에 띄게(깜빡임 대신, 작업 규칙 10번: 눈이 편하게).
+                if (glint)
+                {
+                    float bob = Mathf.Sin(elapsed * 3f + i) > 0 ? 1f / Units.PixelsPerUnit : 0;
+                    m.Glint.transform.position = m.Pos + new Vector2(0, 0.45f + bob);
+                }
             }
         }
     }

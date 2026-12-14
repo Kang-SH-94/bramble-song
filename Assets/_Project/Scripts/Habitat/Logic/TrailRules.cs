@@ -36,6 +36,8 @@ namespace BrambleSong.Logic
         public const double MinDenDistance = 14;
         /// <summary>마지막 흔적과 끝 덤불 사이 최대 거리(타일). 화면 안에서 덤불이 보여야 한다.</summary>
         public const double MaxLastGap = 8;
+        /// <summary>흔적 하나를 따라갈 때마다 끝 덤불에 이만큼(타일) 넘게 가까워진다.</summary>
+        public const double MinProgress = 2;
 
         /// <summary>흔적 k번째(0부터)를 살폈을 때 알게 되는 것.</summary>
         public static TrailClue ClueAt(int index)
@@ -85,15 +87,18 @@ namespace BrambleSong.Logic
             plan.Den = habitat.Spots[plan.DenSpotIndex];
 
             var reach = ReachableFrom(layout, e);
+            // 흔적마다 끝 덤불에 확실히 가까워지게 한다(되돌아가는 흔적은 길을 헷갈리게 한다).
+            double prevDen = Dist(e.X, e.Y, plan.Den.X, plan.Den.Y);
             for (int k = 1; k <= MarkCount; k++)
             {
                 // 입구에서 끝 덤불까지 곧은 선 위의 점에 조금 흔들림을 더한다(구불구불 이어지게).
                 double t = k / (MarkCount + 0.5);
-                double tx = e.X + (plan.Den.X - e.X) * t + (rng.NextDouble() - 0.5) * 6;
-                double ty = e.Y + 2 + (plan.Den.Y - e.Y - 2) * t + (rng.NextDouble() - 0.5) * 4;
+                double tx = e.X + (plan.Den.X - e.X) * t + (rng.NextDouble() - 0.5) * 5;
+                double ty = e.Y + 2 + (plan.Den.Y - e.Y - 2) * t + (rng.NextDouble() - 0.5) * 3;
                 GridPoint cell;
-                if (!NearestFreeCell(habitat, reach, plan.Marks, avoid, tx, ty, out cell)) return null;
+                if (!NearestFreeCell(habitat, reach, plan.Marks, avoid, tx, ty, plan.Den, prevDen - MinProgress, out cell)) return null;
                 plan.Marks.Add(cell);
+                prevDen = Dist(cell.X, cell.Y, plan.Den.X, plan.Den.Y);
             }
             var last = plan.Marks[plan.Marks.Count - 1];
             if (Dist(last.X, last.Y, plan.Den.X, plan.Den.Y) > MaxLastGap) return null;
@@ -124,7 +129,7 @@ namespace BrambleSong.Logic
             }
         }
 
-        private static bool NearestFreeCell(HabitatSpec habitat, bool[,] reach, List<GridPoint> taken, IList<GridPoint> avoid, double tx, double ty, out GridPoint cell)
+        private static bool NearestFreeCell(HabitatSpec habitat, bool[,] reach, List<GridPoint> taken, IList<GridPoint> avoid, double tx, double ty, GridPoint den, double maxDenDist, out GridPoint cell)
         {
             cell = default(GridPoint);
             double best = double.MaxValue;
@@ -140,6 +145,7 @@ namespace BrambleSong.Logic
                     if (!FarFrom(taken, x, y, MinMarkGap)) continue;
                     var e = HabitatCatalog.Entrance;
                     if (Dist(x, y, e.X, e.Y) < 4) continue;
+                    if (Dist(x, y, den.X, den.Y) > maxDenDist) continue;
                     double d = Dist(x, y, tx, ty);
                     if (d < best)
                     {

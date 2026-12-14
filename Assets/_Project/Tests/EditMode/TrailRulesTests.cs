@@ -60,6 +60,14 @@ namespace BrambleSong.Tests
                             for (int j = 0; j < i; j++)
                                 Assert.GreaterOrEqual(TrailRules.Dist(m.X, m.Y, p.Marks[j].X, p.Marks[j].Y), TrailRules.MinMarkGap);
                         }
+                        // 흔적마다 끝 덤불에 가까워진다(되돌아가지 않는다)
+                        double prev = TrailRules.Dist(HabitatCatalog.Entrance.X, HabitatCatalog.Entrance.Y, p.Den.X, p.Den.Y);
+                        foreach (var m in p.Marks)
+                        {
+                            double d = TrailRules.Dist(m.X, m.Y, p.Den.X, p.Den.Y);
+                            Assert.Less(d, prev - TrailRules.MinProgress + 0.001);
+                            prev = d;
+                        }
                         var last = p.Marks[p.Marks.Count - 1];
                         Assert.LessOrEqual(TrailRules.Dist(last.X, last.Y, p.Den.X, p.Den.Y), TrailRules.MaxLastGap);
                     }
