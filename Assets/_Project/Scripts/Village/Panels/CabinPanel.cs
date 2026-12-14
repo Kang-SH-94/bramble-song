@@ -109,7 +109,11 @@ namespace BrambleSong.Village
             ShopRow(r, y, VillageText.Format("item.companion_slot.name", "동료 칸 ({0}/{1})", save.CompanionSlots, ShopRules.MaxCompanionSlots),
                 VillageText.Get("item.companion_slot.desc", "서식지에 함께 데려갈 동료가 한 마리 늘어요"),
                 ShopRules.CompanionSlotPrice(save.CompanionSlots), maxSlots, 2);
-            VillageGui.Label(new Rect(r.x, r.y + 120 * s, r.width, 20 * s), VillageText.Get("village.shop.instruments", "악기는 악기 공방에서 만들어요"), 10, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
+            string where = Ctx.Save.LevelOf(BuildingId.Workshop) <= 0
+                ? VillageText.Get("village.shop.instruments_build", "악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요")
+                : VillageText.Get("village.shop.instruments", "악기는 악기 공방에서 만들어요");
+            VillageGui.Label(new Rect(r.x, r.y + 120 * s, r.width, 20 * s), where, 11, TextAnchor.MiddleLeft);
         }
 
         private float ShopRow(Rect r, float y, string name, string desc, int price, bool owned, int item)
