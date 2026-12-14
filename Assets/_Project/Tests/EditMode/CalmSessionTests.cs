@@ -175,6 +175,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void StartMoodCanBeChosenForSongTest()
+        {
+            // 노래 테스트(시험용 화면)는 괴물의 시작 기분이 아닌 곡도 고를 수 있어야 한다.
+            var spec = MonsterCatalog.Get("fox");
+            var other = spec.StartMood == Mood.Curious ? Mood.Anxious : Mood.Curious;
+            var s = new CalmSession(spec, 0, 5, 0, new AlertModifiers(), new FixedRandom(0.5), other);
+            for (double t = 0; t < 20 && !s.IsFailed; t += 0.5) s.Tick(t);
+            Assert.IsTrue(s.Loops.All(l => l.Chart.Mood == other));
+            Assert.AreEqual(MoodMelodies.ForSpecies("fox", other).Bpm, s.CurrentChart.Bpm);
+        }
+
+        [Test]
         public void FierceMonsterStaysAngry()
         {
             var s = New("boar", rand: 0.0);
