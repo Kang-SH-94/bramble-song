@@ -190,6 +190,8 @@ namespace BrambleSong
                 Hud.Box(r, i == selected ? 0.95f : 0.6f);
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), (i + 1) + ". " + HintText.HabitatName(h), Hud.Style(12, TextAnchor.UpperLeft, true));
+                // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
                 var level = HabitatCatalog.LevelOf(spec.Danger(slot));
                 string danger;
@@ -222,6 +224,28 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
             if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"));
             DexPanel.Draw(area, s);
+        }
+
+        // 카드마다 "재료: 돌 · 갈대" 글. OnGUI는 한 프레임에 여러 번 불리니 언어가 바뀔 때만 다시 만든다.
+        private readonly string[] materialsTexts = new string[4];
+        private Language materialsLanguage;
+        private bool materialsBuilt;
+
+        private string MaterialsText(HabitatId h)
+        {
+            if (!materialsBuilt || materialsLanguage != BrambleSong.Localization.Loc.Current)
+            {
+                materialsBuilt = true;
+                materialsLanguage = BrambleSong.Localization.Loc.Current;
+                for (int i = 0; i < materialsTexts.Length; i++)
+                {
+                    var mats = BuildingRules.MaterialsOf((HabitatId)i);
+                    string names = "";
+                    for (int m = 0; m < mats.Length; m++) names += (m > 0 ? " · " : "") + HintText.MaterialName(mats[m]);
+                    materialsTexts[i] = Hud.Format("map.materials", "재료: {0}", names);
+                }
+            }
+            return materialsTexts[(int)h];
         }
 
         private void OnDestroy()
