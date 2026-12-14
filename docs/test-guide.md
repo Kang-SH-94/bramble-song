@@ -7,16 +7,15 @@
 
 1. GitHub Desktop(깃허브 데스크톱)에서 `Fetch origin(원격 확인)` → `Pull origin(받아오기)`.
 2. Unity Hub(유니티 허브)에서 프로젝트를 연다. "이 버전의 에디터가 없어요"(`Missing Editor Version(에디터 버전 없음)`) 창이 뜨면 PC에 깔린 Unity 6 버전을 고르고 `Change Editor version(에디터 버전 바꾸기)` 또는 `Continue(계속)`를 누른다. 처음 열 때는 패키지를 받느라 몇 분 걸린다.
-3. "Input System(입력 시스템)을 켤까요?" 창이 뜨면 `Yes(예)`를 누른다 (Unity가 다시 켜진다).
+3. 입력 설정은 저장소에 들어 있어서 "Input System(입력 시스템)을 켤까요?" 창은 보통 뜨지 않는다. 뜨면 `Yes(예)`를 누른다 (Unity가 다시 켜진다).
 4. 다 뜨면 아래는 에디터가 스스로 한다. Console(콘솔)에서 이 줄들이 보이면 된다:
    - `[Art] … 그림을 새로 만들어요` → `그림 만들기 끝: 그림 N장` (그림. 받아온 뒤 그림 원본이 바뀌었을 때도 스스로 다시 만든다)
    - `[Audio] … 새로 만들어요` (소리)
    - `[Bramble Song] Build Settings에 시작 씬을 등록했어요` (시작 씬 `Assets/_Project/Scenes/Boot.unity`)
    - 안 보이면 메뉴 `Bramble Song → 그림 만들기 (Build Pixel Art)`, `소리 다시 만들기 (Generate Audio)`, `시작 씬 다시 만들기 (Build Settings 등록)`를 차례로 누른다.
 5. Boot 씬이 열린 상태에서 Play(재생)를 누른다. 타이틀 화면부터 뜬다. (다른 씬이 열려 있어도 Play하면 타이틀부터 뜬다.)
-6. GitHub Desktop의 변경 목록을 본다.
-   - 처음 한 번은 `ProjectSettings/` 안 파일 여러 개, `Packages/manifest.json`이 뜰 수 있다. Unity가 처음 만든 프로젝트 설정이라 정상이다. 요약에 `Unity 첫 설정`이라고 적고 `Commit to main(main에 올리기)` → `Push origin(올리기)`.
-   - 그 밖의 파일(`Assets/` 안 등)이 뜨면 파일 이름을 알려 주세요.
+6. GitHub Desktop의 변경 목록을 본다. 비어 있어야 한다 (프로젝트 설정은 저장소에 들어 있다).
+   - 파일이 뜨면 올리지 말고 파일 이름을 알려 주세요.
 
 ## 2. 조작 키 (모두)
 
