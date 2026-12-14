@@ -89,6 +89,15 @@ namespace BrambleSong
             {
                 var dex = save.DexFor(order[i]);
                 var row = new Rect(r.x + 8 * s, ly + i * 18 * s, lw, 17 * s);
+                // 목록 줄을 마우스로 누르면 그 괴물을 고른다.
+                var ev = Event.current;
+                if (ev.type == EventType.MouseDown && ev.button == 0 && row.Contains(ev.mousePosition))
+                {
+                    selected = i;
+                    ev.Use();
+                }
+                else if (i != selected && ev.type == EventType.Repaint && row.Contains(ev.mousePosition))
+                    Hud.Fill(row, new Color(0.18f, 0.24f, 0.18f));
                 if (i == selected) Hud.Fill(row, new Color(0.25f, 0.33f, 0.24f));
                 string name = dex.Caught ? HintText.MonsterName(order[i]) : "???";
                 string mark = dex.Caught ? "★ " : dex.HintKeys.Count > 0 ? "· " : "  ";
@@ -148,7 +157,7 @@ namespace BrambleSong
             }
 
             Hud.KeyCap(r.x + 10 * s, r.yMax - 24 * s, PlayInput.KeyName("Move"), Hud.Text("dex.key.pick", "고르기"));
-            Hud.KeyCap(r.x + 120 * s, r.yMax - 24 * s, "Esc", Hud.Text("dex.key.close", "닫기"));
+            Hud.KeyCap(r.x + 120 * s, r.yMax - 24 * s, "Esc", Hud.Text("dex.key.close", "닫기"), ClickAction.Back);
         }
 
         private static float Line(float x, float y, float w, float s, string text, GUIStyle st)

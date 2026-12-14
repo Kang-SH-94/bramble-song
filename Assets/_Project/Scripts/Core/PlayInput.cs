@@ -3,11 +3,49 @@
 // 매 프레임 호출되므로 메모리 할당을 하지 않는다 (작업 규칙 1번).
 using BrambleSong.Controls;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
+    /// <summary>마우스로 누를 수 있는 행동. 키 안내 칸(Hud.KeyCap)이나 고르기 칸을 누르면 이 행동을 한 번 누른 것으로 친다.</summary>
+    public enum ClickAction
+    {
+        None = 0,
+        Interact = 1,
+        Back = 2,
+        SwitchInstrument = 3,
+        Cheer = 4,
+        Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
+    }
+
     public static class PlayInput
     {
+        // 마우스 클릭은 OnGUI(프레임 끝)에서 들어오고, 화면은 Update(다음 프레임 앞)에서 입력을 읽는다.
+        // 그래서 "다음 프레임에 이 행동이 눌렸다"로 적어 두고 그 프레임에만 참이 되게 한다(키보드 입력과 같은 길로 처리).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static ClickAction clicked;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int clickedFrame = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            clicked = ClickAction.None;
+            clickedFrame = -1;
+        }
+
+        /// <summary>마우스로 행동을 눌렀다(OnGUI에서 부른다). 다음 프레임의 Update가 키를 누른 것처럼 읽는다.</summary>
+        public static void Click(ClickAction action)
+        {
+            clicked = action;
+            clickedFrame = Time.frameCount + 1;
+        }
+
+        private static bool Clicked(ClickAction action)
+        {
+            return clicked == action && Time.frameCount == clickedFrame;
+        }
+
         public static Vector2 Move
         {
             get
@@ -25,7 +63,7 @@ namespace BrambleSong
             get
             {
                 for (int i = 0; i < 4; i++)
-                    if (GameInput.Play[i].WasPressedThisFrame()) return i;
+                    if (GameInput.Play[i].WasPressedThisFrame() || Clicked(ClickAction.Note0 + i)) return i;
                 return -1;
             }
         }
@@ -41,11 +79,11 @@ namespace BrambleSong
             }
         }
 
-        public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame(); } }
-        public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame(); } }
-        public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame(); } }
+        public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }
+        public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame() || Clicked(ClickAction.Interact); } }
+        public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }
         public static bool Confirm { get { return GameInput.Confirm.WasPressedThisFrame(); } }
-        public static bool Back { get { return GameInput.Cancel.WasPressedThisFrame(); } }
+        public static bool Back { get { return GameInput.Cancel.WasPressedThisFrame() || Clicked(ClickAction.Back); } }
 
         /// <summary>안내 글에 넣을 키 이름(지금 설정된 키). 미리 만든 글자라 매 프레임 불러도 된다.</summary>
         public static string KeyName(string action)
