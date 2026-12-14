@@ -27,6 +27,8 @@ namespace BrambleSong
         public bool Done;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
         public bool IsTrailDen;
+        /// <summary>가락에 답해 흔들리는 시각(게임 시간)까지.</summary>
+        public float RustleUntil;
         /// <summary>바닥 단서 그림(없으면 null).</summary>
         public SpriteRenderer Clue;
     }
@@ -113,6 +115,18 @@ namespace BrambleSong
         public HabitatTrail Trail { get; private set; }
         /// <summary>막힌 자리(동료 능력·힘으로 여는 곳). HabitatGates가 그림과 열기를 맡는다.</summary>
         public HabitatGates Gates { get; private set; }
+        /// <summary>목동의 연주(연주 자세, 가락 토막 소리). 서식지의 거의 모든 행동은 가락 토막으로 한다.</summary>
+        public HabitatPlayer Sound { get; private set; }
+        /// <summary>이번 방문의 우연한 사건(노래하는 돌, 지나가는 무리). 없으면 null.</summary>
+        public HabitatEvents Events { get; private set; }
+        /// <summary>동료와 합주 중인 막힌 자리(동료가 부른 가락에 대답하는 중). 없으면 null.</summary>
+        public HabitatGates.Gate DuetGate { get; private set; }
+        public PhraseKind[] DuetCall { get; private set; }
+        public int DuetAnswered { get; private set; }
+        /// <summary>동료가 부르는 동안(이 시각까지)은 대답을 받지 않는다.</summary>
+        public float DuetListenUntil { get; private set; }
+        /// <summary>오늘 이 서식지 덤불이 좋아하는 토막(첫 흔적이나 우연히 맞혀서 알게 된다).</summary>
+        public PhraseKind BushFavorite { get; private set; }
 
         /// <summary>발소리 경계(0~100). 숨은 괴물이 있을 때만 오른다.</summary>
         public double ExploreAlert { get; private set; }
@@ -178,7 +192,8 @@ namespace BrambleSong
             ctx.FledToday = root.Day.FledToday;
             Plan = EncounterRules.Plan(Habitat, ctx);
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
-            escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm;
+            // 연주 자세에서도 Esc는 "악기 넣기"다.
+            escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
@@ -193,6 +208,12 @@ namespace BrambleSong
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
             var trailPlan = TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
             Trail = HabitatTrail.Create(transform, trailPlan, HasAbility(CompanionAbility.Clue));
+            // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
+            var avoid = new List<GridPoint>(gateCells);
+            if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
+            Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout);
+            Sound = new HabitatPlayer(habitatId, save);
+            BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
             SnapCamera(true);
             PlayHabitatMusic();
             AudioService.PlayAmbience(SoundKeys.HabitatAmbience(habitatId, time));
@@ -203,8 +224,8 @@ namespace BrambleSong
 
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
-            else Say(Hud.Text("habitat.has_target", "어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요."));
-            if (Trail != null) Say(Hud.Text("trail.enter", "입구 근처에 반짝이는 흔적이 있어요. 따라가 보세요."));
+            else Say(Hud.Text("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요."));
+            if (Trail != null) Say(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
         }
 
         // ---------- 만들기 ----------
@@ -315,6 +336,7 @@ namespace BrambleSong
             }
             // 달래기와 결과창 동안에는 사나운 괴물도 멈춘다(결과를 읽는 중에 물리지 않게).
             if (Phase == HabitatPhase.Explore || Phase == HabitatPhase.Probe) UpdateFierce(dt);
+            if (Events != null) Events.Update(this, save, dt);
             UpdateCompanions(dt);
             UpdateBushVisuals();
             SnapCamera(false);
@@ -322,6 +344,11 @@ namespace BrambleSong
 
         private void UpdateExplore(float dt)
         {
+            if (Sound.Raised)
+            {
+                UpdateStance();
+                return;
+            }
             MovePlayer(dt);
             UpdateFootsteps(dt);
             NearExit = Mathf.Abs(Player.transform.position.x - (HabitatCatalog.Entrance.X + 0.5f)) < 2.2f && Player.transform.position.y < HabitatCatalog.Entrance.Y + 1.4f;
@@ -338,29 +365,306 @@ namespace BrambleSong
                 StartProbe(null, Fierce.Spec);
                 return;
             }
-            int mark = Trail != null ? Trail.NearestReadable(Player.transform.position) : -1;
-            if (mark >= 0)
+            if (Events != null && Events.NearStone(Player.transform.position))
             {
-                ReadTrail(mark);
+                RaiseInstrument();
+                Events.StartStone(this);
                 return;
             }
             var gate = Gates.Nearest(Player.transform.position);
             if (gate != null)
             {
-                OpenGate(gate);
+                StartDuet(gate);
                 return;
             }
-            var b = NearestBush();
-            if (b != null) Examine(b);
+            // 그 밖에는 E = 악기 꺼내기. 덤불·흔적·무리·숨은 괴물은 모두 가락 토막으로 대한다.
+            RaiseInstrument();
+        }
+
+        // ---------- 연주 자세 ----------
+
+        private void RaiseInstrument()
+        {
+            Sound.Raise(save);
+            Player.Moving = false;
+            Player.HoldAction(ActionOf(Sound.Instrument));
+            var t = HiddenTarget();
+            if (t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange) Tutorial.Report(TutorialSignal.BushInspected);
+        }
+
+        private void LowerInstrument()
+        {
+            Sound.Lower();
+            DuetGate = null;
+            if (Player != null) Player.StopAction();
+        }
+
+        /// <summary>연주 자세: D F J K(또는 1~4, 칸 누르기)로 토막, Q로 악기 바꾸기, E·Esc로 넣기. 걷지 않는다(D가 이동 키와 겹쳐서).</summary>
+        private void UpdateStance()
+        {
+            Player.Moving = false;
+            if (PlayInput.Back || PlayInput.Interact)
+            {
+                LowerInstrument();
+                return;
+            }
+            if (PlayInput.Cheer) Cheer();
+            if (PlayInput.SwitchInstrument && Sound.Cycle(save))
+            {
+                Player.HoldAction(ActionOf(Sound.Instrument));
+                Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
+            }
+            if (DuetGate != null && Vector2.Distance(Player.transform.position, DuetGate.Pos) > HabitatGates.OpenRange + 2f) DuetGate = null;
+            int k = PlayInput.RhythmPressed;
+            if (k < 0) k = PlayInput.NotePressed;
+            if (k < 0 || k > 3) return;
+            OnPhrase((PhraseKind)k);
+        }
+
+        /// <summary>목동이 토막 하나를 불었다. 가까운 것부터 듣는다: 합주 → 돌·무리 → 흔적 → 숨은 괴물·덤불.</summary>
+        private void OnPhrase(PhraseKind kind)
+        {
+            Sound.Play(kind, Elapsed);
+            CheckSong();
+            if (DuetGate != null)
+            {
+                DuetPhrase(kind);
+                return;
+            }
+            if (Events != null && Events.OnPhrase(this, save, random, kind)) return;
+            Vector2 p = Player.transform.position;
+            int mark = Trail != null ? Trail.NearestReadable(p, (float)HabitatPhraseBook.HearRange) : -1;
+            if (mark >= 0) ReadTrail(mark, kind);
+            GatherByPhrase(kind);
+            var t = HiddenTarget();
+            if (t != null && Vector2.Distance(p, t.Pos) < HabitatPhraseBook.TargetRange) ListenTarget(t);
+        }
+
+        /// <summary>가락이 닿는 덤불이 모두 답한다: 재료가 떨어지고 흔적이 드러난다. 오늘 덤불이 좋아하는 토막이면 재료가 두 배.</summary>
+        private void GatherByPhrase(PhraseKind kind)
+        {
+            Vector2 p = Player.transform.position;
+            bool favorite = kind == BushFavorite;
+            bool any = false;
+            foreach (var b in Bushes)
+            {
+                if (b.TargetId != null && !b.Done) continue; // 숨은 괴물 덤불은 악기로 따로 듣는다
+                if (!BushHasSomething(b)) continue;
+                if (Vector2.Distance(p, b.Pos) > HabitatPhraseBook.HearRange) continue;
+                any = true;
+                Examine(b, favorite);
+            }
+            if (any && favorite && !favoriteFound)
+            {
+                favoriteFound = true;
+                Say(Hud.Format("habitat.bush_favorite", "덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.", PhraseName(kind)));
+            }
+        }
+
+        private bool favoriteFound;
+
+        public static string PhraseName(PhraseKind k)
+        {
+            string ko;
+            switch (k)
+            {
+                case PhraseKind.Swell: ko = "포근한 화음"; break;
+                case PhraseKind.Bounce: ko = "통통 가락"; break;
+                case PhraseKind.Trill: ko = "반짝 떨림"; break;
+                default: ko = "내려오는 가락"; break;
+            }
+            return Hud.Text(HabitatPhraseBook.NameKey(k), ko);
+        }
+
+        // 숨은 괴물에게 들려준 악기 기록(덤불마다 새로). 틀린 악기는 경계를 올린다.
+        private InstrumentProbe targetProbe;
+        private BushSpot targetProbeFor;
+
+        /// <summary>숨은 괴물 덤불 앞에서 분 가락: 좋아하는 악기면 모습을 드러내 달래기가 열린다.</summary>
+        private void ListenTarget(BushSpot b)
+        {
+            var spec = MonsterCatalog.Get(b.TargetId);
+            if (!VillageRules.HasRanchRoom(save))
+            {
+                Say(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 괴물을 팔아 자리를 만들어요."));
+                return;
+            }
+            if (targetProbeFor != b)
+            {
+                targetProbeFor = b;
+                targetProbe = new InstrumentProbe(spec, save.DexFor(spec.Id).KnowsInstrument);
+                Tutorial.Report(TutorialSignal.BushInspected);
+            }
+            var inst = Sound.Instrument;
+            // 도감으로 이미 아는 악기가 아니면 벌 없이 알려 준다(아는 걸 또 틀리게 하지 않게).
+            if (targetProbe.Found.HasValue && targetProbe.Found.Value != inst)
+            {
+                bool owned = save.OwnedInstruments.Contains(targetProbe.Found.Value);
+                Say(owned
+                    ? Hud.Format("habitat.known_switch", "이 괴물은 {0} 좋아해요. Q로 악기를 바꿔요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를"))
+                    : Hud.Format("habitat.need_instrument", "이 괴물은 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
+                return;
+            }
+            var r = targetProbe.Try(inst, save.OwnedInstruments);
+            switch (r)
+            {
+                case ProbeResult.Liked:
+                    AudioService.PlaySfx(SoundKeys.ProbeRight);
+                    save.DexFor(spec.Id).KnowsInstrument = true;
+                    Tutorial.Report(TutorialSignal.InstrumentFound);
+                    Say(Hud.Format("habitat.liked", "{0} 소리에 괴물이 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
+                    LowerInstrument();
+                    ActiveBush = b;
+                    CalmSpec = spec;
+                    Probe = null;
+                    targetProbeFor = null;
+                    StartCalm(inst);
+                    break;
+                case ProbeResult.NoReaction:
+                    AudioService.PlaySfx(SoundKeys.ProbeWrong);
+                    if (AddTargetAlert(b)) return;
+                    Say(Hud.Format("habitat.no_reaction_switch", "{0}에는 반응이 없어요. Q로 다른 악기를 꺼내 봐요.", HintText.InstrumentName(inst)));
+                    break;
+                case ProbeResult.NoOwnedInstrumentFits:
+                    AudioService.PlaySfx(SoundKeys.ProbeWrong);
+                    if (AddTargetAlert(b)) return;
+                    var dex = save.DexFor(spec.Id);
+                    if (!dex.HintKeys.Contains("hint.needs_instrument")) dex.HintKeys.Add("hint.needs_instrument");
+                    Say(Hud.Text("habitat.no_instrument_fits", "가진 악기로는 반응이 없어요. 다른 악기가 필요해요(마을 악기 공방)."));
+                    break;
+            }
+        }
+
+        /// <summary>숨은 괴물에게 틀린 악기를 들려주면 경계가 오른다. 다 차서 달아나면 true.</summary>
+        private bool AddTargetAlert(BushSpot b)
+        {
+            ExploreAlert = System.Math.Min(AlertGauge.Max, ExploreAlert + AlertPenalty.WrongInstrumentProbe * Modifiers().Multiplier);
+            if (ExploreAlert < AlertGauge.Max) return false;
+            LowerInstrument();
+            targetProbeFor = null;
+            TargetFlees(b, Hud.Text("habitat.fled_probe", "엉뚱한 소리에 놀라 괴물이 달아났어요."));
+            return true;
+        }
+
+        // ---------- 악보 곡 ----------
+
+        // 곡마다 이번 방문에 이미 불었는지(효과는 한 번만). 크기는 SongId 수.
+        private readonly bool[] songUsed = new bool[4];
+        /// <summary>바람의 노래: 숨은 괴물 덤불이 어디서든 흔들려 보인다.</summary>
+        public bool WindSong { get; private set; }
+        /// <summary>풍요의 노래: 덤불 재료 +1.</summary>
+        private int plentyBonus;
+        /// <summary>달빛 자장가: 사나운 괴물이 덜 알아챈다.</summary>
+        public bool MoonSong { get; private set; }
+
+        /// <summary>방금 분 토막들의 끝이 아는 악보 곡이면 곡의 힘이 생긴다(방문마다 곡 하나에 한 번).</summary>
+        private void CheckSong()
+        {
+            var id = SongRules.Match(Sound.Recent, save.KnownSongs);
+            if (!id.HasValue) return;
+            Sound.Recent.Clear();
+            int i = (int)id.Value;
+            string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
+            if (i < songUsed.Length && songUsed[i])
+            {
+                Say(Hud.Format("song.already", "{0}는 이번엔 이미 불었어요.", name));
+                return;
+            }
+            if (i < songUsed.Length) songUsed[i] = true;
+            switch (id.Value)
+            {
+                case SongId.Wind: WindSong = true; break;
+                case SongId.Plenty: plentyBonus = 1; break;
+                case SongId.Moon: MoonSong = true; break;
+                case SongId.Echo: if (Trail != null) Trail.RevealAll(); break;
+            }
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            Say(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
+        }
+
+        /// <summary>노래하는 돌·무리·흔적 끝 괴물에게서 새 가락을 듣는다. 마을 악기 공방에서 악보로 만들 수 있다.</summary>
+        public void HearSong(HabitatEventKind source)
+        {
+            var id = SongRules.HearFrom(source, save, random);
+            if (!id.HasValue) return;
+            SongRules.MarkHeard(save, id.Value);
+            Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
+            root.StoreSave();
+        }
+
+        /// <summary>사건에서 얻은 것을 "다녀왔어요" 창에 더한다.</summary>
+        public void NoteEventReward(EventReward r)
+        {
+            summary.Coins += r.Coins;
+            foreach (var m in r.Materials) summary.Materials[(int)m.Kind] += m.Amount;
+            root.StoreSave();
+        }
+
+        // ---------- 동료와 합주(막힌 자리) ----------
+
+        private void StartDuet(HabitatGates.Gate gate)
+        {
+            var party = HabitatGates.Party(Companions);
+            if (!GateRules.CanOpen(gate.Spot.Kind, party))
+            {
+                // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
+                AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
+                Say(HabitatGates.NeedText(gate.Spot.Kind));
+                return;
+            }
+            RaiseInstrument();
+            DuetGate = gate;
+            DuetCall = HabitatPhraseBook.CompanionCall(gate.Spot.Kind);
+            CallDuet();
+        }
+
+        /// <summary>동료가 몸짓과 함께 두 토막을 부른다. 다 부를 때까지는 대답을 받지 않는다.</summary>
+        private void CallDuet()
+        {
+            DuetAnswered = 0;
+            var helper = HabitatGates.HelperFor(DuetGate.Spot.Kind, Companions);
+            double wait = 0;
+            for (int i = 0; i < DuetCall.Length; i++) wait = Sound.Voice(DuetCall[i], 1 + i * HabitatPhraseBook.PhraseBeats);
+            DuetListenUntil = Elapsed + (float)(wait + HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat * 0.75);
+            if (helper != null)
+            {
+                helper.Actor.FacingX = Mathf.Sign(Player.transform.position.x - helper.Actor.transform.position.x);
+                helper.Actor.PlayAction("attack", 0.4f);
+                Say(Hud.Format("gate.duet.call", "{0} 가락을 불러요. 같은 가락으로 대답해요!", HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가")));
+            }
+        }
+
+        private void DuetPhrase(PhraseKind kind)
+        {
+            if (Elapsed < DuetListenUntil) return; // 동료가 부르는 중
+            if (!HabitatPhraseBook.AnswerMatches(DuetCall, DuetAnswered, kind))
+            {
+                Say(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."));
+                CallDuet();
+                return;
+            }
+            DuetAnswered++;
+            if (DuetAnswered < DuetCall.Length) return;
+            var gate = DuetGate;
+            LowerInstrument();
+            AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);
+            OpenGate(gate);
         }
 
         // ---------- 흔적 길 ----------
 
-        private void ReadTrail(int mark)
+        /// <summary>흔적 곁에서 분 가락에 메아리가 답한다: 다음 흔적이 같은 토막으로 되울리며 드러난다.</summary>
+        private void ReadTrail(int mark, PhraseKind kind)
         {
             AudioService.PlaySfx(SoundKeys.Clue);
-            Player.PlayAction("act.pickup", 0.5f);
+            Sound.Voice(kind, HabitatPhraseBook.PhraseBeats);
             Say(Trail.Read(mark, save));
+            // 첫 흔적은 오늘 덤불이 좋아하는 가락도 알려 준다(흔적을 따라가는 보람).
+            if (mark == 0 && !favoriteFound)
+            {
+                favoriteFound = true;
+                Say(Hud.Format("trail.bush_favorite", "메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.", PhraseName(BushFavorite)));
+            }
             if (!Trail.Finished) return;
             // 끝 덤불에 금빛 변종이 숨어든다. 이제부터는 보통 숨은 괴물과 같은 길(흔들림, 발소리 경계, 악기, 달래기)을 탄다.
             var den = Bushes[Trail.Plan.DenSpotIndex];
@@ -436,13 +740,25 @@ namespace BrambleSong
             if (NearExit) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
             if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
                 return Hud.Text("habitat.prompt.tame", "지친 괴물 달래기");
-            if (Trail != null && Trail.NearestReadable(Player.transform.position) >= 0) return Hud.Text("habitat.prompt.trail", "흔적 살피기");
-            var gate = Gates != null ? Gates.Nearest(Player.transform.position) : null;
-            if (gate != null) return HabitatGates.Prompt(gate);
-            var b = NearestBush();
-            if (b == null) return null;
-            if (b.TargetId != null && !b.Done) return Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기");
-            return Hud.Text("habitat.prompt.examine", "덤불 살피기");
+            if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
+            Vector2 p = Player.transform.position;
+            if (Events != null && Events.NearStone(p)) return Hud.Text("event.stone.prompt", "돌의 노래 듣기");
+            var gate = Gates != null ? Gates.Nearest(p) : null;
+            if (gate != null)
+                return GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate);
+            if (SomethingHears(p)) return Hud.Text("habitat.prompt.play", "악기 꺼내기");
+            return null;
+        }
+
+        /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
+        private bool SomethingHears(Vector2 p)
+        {
+            float range = (float)HabitatPhraseBook.HearRange;
+            if (Trail != null && Trail.NearestReadable(p, range) >= 0) return true;
+            if (Events != null && Events.HerdLurable) return true;
+            foreach (var b in Bushes)
+                if (BushHasSomething(b) && Vector2.Distance(p, b.Pos) < range) return true;
+            return false;
         }
 
         private void MovePlayer(float dt)
@@ -589,28 +905,21 @@ namespace BrambleSong
 
         // ---------- 덤불 살피기 ----------
 
-        private void Examine(BushSpot b)
+        /// <summary>가락이 닿은 덤불 하나가 답한다(재료·흔적). 숨은 괴물 덤불은 ListenTarget이 맡는다.</summary>
+        private void Examine(BushSpot b, bool favorite)
         {
-            if (b.TargetId != null && !b.Done)
-            {
-                var spec = MonsterCatalog.Get(b.TargetId);
-                if (!VillageRules.HasRanchRoom(save))
-                {
-                    Say(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 괴물을 팔아 자리를 만들어요."));
-                    return;
-                }
-                StartProbe(b, spec);
-                return;
-            }
-
             AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
+            b.RustleUntil = Elapsed + 0.6f;
             MaterialCost got;
             if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
             {
+                // 좋아하는 가락이면 두 배, 풍요의 노래를 불었으면 +1(저장에는 TryGather가 넣은 만큼에 더한다).
+                int extra = (favorite ? got.Amount : 0) + plentyBonus;
+                if (extra > 0) save.AddMaterial(got.Kind, extra);
+                int total = got.Amount + extra;
                 AudioService.PlaySfx(SoundKeys.Gather);
-                Player.PlayAction("act.pickup", 0.5f);
-                Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), got.Amount));
-                summary.Materials[(int)got.Kind] += got.Amount;
+                Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total));
+                summary.Materials[(int)got.Kind] += total;
             }
             if (b.Trace != null && b.Trace.SpeciesId != null)
             {
@@ -774,6 +1083,7 @@ namespace BrambleSong
         private void StartCalm(Instrument instrument)
         {
             CalmInstrument = instrument;
+            if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 서식지 곡을 줄여, 준비 박이 시작되면 달래기 반주만 들리게 한다.
             AudioService.StopMusic(0.8f);
             Session = null;
@@ -940,6 +1250,7 @@ namespace BrambleSong
             {
                 variant = true;
                 MarkTrailDone();
+                HearSong(HabitatEventKind.None);
             }
             var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
             var res = new TamingResult
@@ -1023,6 +1334,8 @@ namespace BrambleSong
             if (!f.Aware)
             {
                 double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp));
+                // 달빛 자장가: 사나운 괴물이 졸려 덜 알아챈다(거리를 더 멀게 쳐서 인식 범위가 약 0.6배).
+                if (MoonSong) pd /= 0.6;
                 bool notice = FierceRules.NoticesPlayer(pd, Sneaking);
                 foreach (var c in Companions)
                     if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)), Sneaking)) notice = true;
@@ -1253,7 +1566,7 @@ namespace BrambleSong
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
-                bool rustle = hidden && !calming && (clue || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange);
+                bool rustle = (hidden && !calming && (clue || WindSong || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
                 var sp = rustle ? bushRustle[(int)(Elapsed * 4) % 2] : bushIdle;
                 if (b.Renderer.sprite != sp) b.Renderer.sprite = sp;
                 // 임시 그림일 때는 흔들림을 좌우로 살짝 움직여 보여 준다.
@@ -1308,6 +1621,7 @@ namespace BrambleSong
                 if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
             CalmSound.Current.StopMusic();
+            Sound.Silence();
             root.StoreSave();
             MapScreen.PendingSummary = summary;
             root.GoTo(GameScreen.Map);
@@ -1316,7 +1630,7 @@ namespace BrambleSong
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 냥 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
-        /// F6 다음 흔적(흔적 길) 앞으로 순간이동.
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -1352,6 +1666,15 @@ namespace BrambleSong
                 bool ok = Trail != null && Trail.NextUnreadPos(out at);
                 if (ok) Player.transform.position = at + new Vector2(0, -1.2f);
                 Say(ok ? "[시험] 다음 흔적 앞으로 왔어요." : "[시험] 지금 따라갈 흔적이 없어요.");
+            }
+            if (k.f7Key.wasPressedThisFrame)
+            {
+                foreach (var id in SongRules.All)
+                {
+                    SongRules.MarkHeard(save, id);
+                    if (!SongRules.Known(save, id)) save.KnownSongs.Add((int)id);
+                }
+                Say("[시험] 악보 곡을 모두 알게 됐어요.");
             }
             if (k.f5Key.wasPressedThisFrame && Fierce != null && !Fierce.Tamed)
             {

@@ -1,0 +1,195 @@
+// 역할: 서식지 연주 놀이(가락 토막 규칙, 노래하는 돌·무리 사건, 악보 곡) 규칙 테스트.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class HabitatMusicTests
+    {
+        // ---------- 가락 토막 ----------
+
+        [Test]
+        public void HabitatChordsParseAndRenderForEveryInstrument()
+        {
+            var buffer = new PhraseNote[PhraseBook.MaxNotes];
+            foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+            {
+                var table = PhraseBook.ChordsPerBeat(HabitatPhraseBook.Chords(h));
+                Assert.AreEqual(16, table.Length, h + " 화음 흐름은 4마디");
+                foreach (Instrument inst in System.Enum.GetValues(typeof(Instrument)))
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int n = PhraseBook.Render((PhraseKind)k, inst, PhraseBook.ChordAt(table, 5), HabitatPhraseBook.BaseMidi, HabitatPhraseBook.StepSeconds, buffer);
+                        Assert.Greater(n, 0);
+                        // 다음 토막을 이어 불 수 있는 길이(2박) 안에서 음이 시작한다(박자에 맞게 이어지도록).
+                        for (int i = 0; i < n; i++) Assert.Less(buffer[i].Offset, HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat + 1e-9);
+                    }
+            }
+        }
+
+        [Test]
+        public void NextHalfBeatIsOnTheGridAndNotBeforeNow()
+        {
+            double half = HabitatPhraseBook.SecondsPerBeat / 2;
+            foreach (var now in new[] { 0.0, 0.01, 0.29, 0.3, 12.345 })
+            {
+                double t = HabitatPhraseBook.NextHalfBeat(now);
+                Assert.GreaterOrEqual(t, now - 1e-6);
+                Assert.Less(t - now, half + 1e-6);
+                Assert.AreEqual(0, System.Math.Abs(t / half - System.Math.Round(t / half)), 1e-6);
+            }
+        }
+
+        [Test]
+        public void BushFavoriteIsSameForSameDayAndVaries()
+        {
+            var seen = new HashSet<PhraseKind>();
+            for (int day = 1; day <= 20; day++)
+            {
+                Assert.AreEqual(HabitatPhraseBook.BushFavorite(day, HabitatId.Swamp), HabitatPhraseBook.BushFavorite(day, HabitatId.Swamp));
+                seen.Add(HabitatPhraseBook.BushFavorite(day, HabitatId.Glade));
+            }
+            Assert.GreaterOrEqual(seen.Count, 3, "날마다 좋아하는 토막이 바뀐다");
+        }
+
+        [Test]
+        public void CompanionCallsAreTwoPhrasesAndAnswerChecksOrder()
+        {
+            var calls = new HashSet<string>();
+            foreach (GateKind g in System.Enum.GetValues(typeof(GateKind)))
+            {
+                var c = HabitatPhraseBook.CompanionCall(g);
+                Assert.AreEqual(2, c.Length);
+                calls.Add(c[0] + "-" + c[1]);
+            }
+            Assert.AreEqual(5, calls.Count, "막힌 자리마다 부름이 다르다");
+            var call = HabitatPhraseBook.CompanionCall(GateKind.HighNest);
+            Assert.IsTrue(HabitatPhraseBook.AnswerMatches(call, 0, call[0]));
+            Assert.IsFalse(HabitatPhraseBook.AnswerMatches(call, 0, call[1]));
+            Assert.IsTrue(HabitatPhraseBook.AnswerMatches(call, 1, call[1]));
+            Assert.IsFalse(HabitatPhraseBook.AnswerMatches(call, 2, call[1]), "다 대답한 뒤에는 맞는 것이 없다");
+        }
+
+        // ---------- 사건 ----------
+
+        private static VisitContext Ctx(int day, TimeSlot t)
+        {
+            return new VisitContext { Day = day, Time = t, Weather = Weather.Sun, RanchAreas = new List<RanchArea> { RanchArea.Water } };
+        }
+
+        [Test]
+        public void EventsAreReachableAndPhrasesNeverRepeatBackToBack()
+        {
+            int stones = 0, herds = 0;
+            foreach (var h in HabitatCatalog.All.Values)
+                for (int day = 1; day <= 12; day++)
+                    foreach (TimeSlot t in new[] { TimeSlot.Morning, TimeSlot.Day, TimeSlot.Evening, TimeSlot.Night })
+                    {
+                        var layout = HabitatLayout.Generate(h);
+                        var plan = HabitatEventRules.Plan(h, layout, Ctx(day, t), null);
+                        var again = HabitatEventRules.Plan(h, HabitatLayout.Generate(h), Ctx(day, t), null);
+                        Assert.AreEqual(plan == null, again == null, "같은 씨앗이면 같은 사건");
+                        if (plan == null) continue;
+                        Assert.AreEqual(plan.Kind, again.Kind);
+                        if (plan.Kind == HabitatEventKind.SingingStone)
+                        {
+                            stones++;
+                            Assert.AreEqual(HabitatEventRules.PhraseLength(day), plan.Phrase.Length);
+                            for (int i = 1; i < plan.Phrase.Length; i++) Assert.AreNotEqual(plan.Phrase[i - 1], plan.Phrase[i]);
+                            // 돌 앞(아래 칸)에 서서 들을 수 있어야 한다
+                            Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, new GridPoint(plan.At.X, plan.At.Y - 1)));
+                        }
+                        else
+                        {
+                            herds++;
+                            Assert.IsNotNull(plan.HerdPath);
+                            foreach (var c in plan.HerdPath) Assert.IsFalse(layout.IsBlocked(c.X, c.Y), "무리도 막힌 칸은 못 지나간다");
+                            Assert.IsTrue(t == TimeSlot.Morning || t == TimeSlot.Day, "무리는 밝을 때만");
+                        }
+                    }
+            Assert.Greater(stones, 0);
+            Assert.Greater(herds, 0);
+        }
+
+        [Test]
+        public void LuringNeedsSeveralPhrasesFavoriteCountsDouble()
+        {
+            var plan = new HabitatEventPlan { HerdFavorite = PhraseKind.Bounce };
+            Assert.AreEqual(2, HabitatEventRules.LureGain(plan, PhraseKind.Bounce));
+            Assert.AreEqual(1, HabitatEventRules.LureGain(plan, PhraseKind.Fall));
+            Assert.Greater(HabitatEventRules.LureNeeded, 2, "토막 하나로는 안 끌린다");
+        }
+
+        [Test]
+        public void EchoMatchesOnlyInOrder()
+        {
+            var phrase = new[] { PhraseKind.Fall, PhraseKind.Trill, PhraseKind.Swell };
+            Assert.IsTrue(HabitatEventRules.EchoMatches(phrase, 0, PhraseKind.Fall));
+            Assert.IsFalse(HabitatEventRules.EchoMatches(phrase, 1, PhraseKind.Fall));
+            Assert.IsFalse(HabitatEventRules.EchoMatches(phrase, 3, PhraseKind.Swell));
+        }
+
+        // ---------- 악보 곡 ----------
+
+        [Test]
+        public void CraftSongNeedsHeardWorkshopAndCost()
+        {
+            var save = new SaveData { Coins = 100 };
+            Assert.AreEqual(CraftSongResult.NotHeard, SongRules.Check(save, SongId.Wind));
+            Assert.IsTrue(SongRules.MarkHeard(save, SongId.Wind));
+            Assert.IsFalse(SongRules.MarkHeard(save, SongId.Wind), "두 번 들어도 한 번");
+            save.SetLevel(BuildingId.Workshop, 0);
+            Assert.AreEqual(CraftSongResult.NeedsWorkshop, SongRules.Check(save, SongId.Wind));
+            save.SetLevel(BuildingId.Workshop, 1);
+            Assert.AreEqual(CraftSongResult.NotEnoughMaterials, SongRules.Check(save, SongId.Wind));
+            save.AddMaterial(CraftMaterial.Reed, 2);
+            save.AddMaterial(CraftMaterial.Wood, 1);
+            Assert.AreEqual(CraftSongResult.Done, SongRules.Craft(save, SongId.Wind));
+            Assert.AreEqual(92, save.Coins);
+            Assert.AreEqual(0, save.MaterialCount(CraftMaterial.Reed));
+            Assert.IsTrue(SongRules.Known(save, SongId.Wind));
+            Assert.AreEqual(CraftSongResult.AlreadyKnown, SongRules.Craft(save, SongId.Wind));
+        }
+
+        [Test]
+        public void SongMatchesOnlyKnownSongAtTheEnd()
+        {
+            var known = new List<int> { (int)SongId.Moon };
+            var recent = new List<PhraseKind> { PhraseKind.Trill, PhraseKind.Fall, PhraseKind.Swell, PhraseKind.Fall };
+            Assert.AreEqual(SongId.Moon, SongRules.Match(recent, known));
+            recent.Add(PhraseKind.Bounce);
+            Assert.IsNull(SongRules.Match(recent, known), "끝 토막이 곡과 달라지면 아니다");
+            var wind = new List<PhraseKind>(SongRules.Sequence(SongId.Wind));
+            Assert.IsNull(SongRules.Match(wind, known), "모르는 곡은 불어도 안 된다");
+        }
+
+        [Test]
+        public void SongSequencesAreDistinctAndHearFromSkipsHeard()
+        {
+            var seqs = new HashSet<string>();
+            foreach (var id in SongRules.All) seqs.Add(string.Join(",", SongRules.Sequence(id)));
+            Assert.AreEqual(SongRules.All.Length, seqs.Count);
+            var save = new SaveData();
+            var rnd = new SeededRandom(3);
+            Assert.AreEqual(SongId.Plenty, SongRules.HearFrom(HabitatEventKind.PassingHerd, save, rnd));
+            SongRules.MarkHeard(save, SongId.Plenty);
+            Assert.IsNull(SongRules.HearFrom(HabitatEventKind.PassingHerd, save, rnd));
+            SongRules.MarkHeard(save, SongId.Wind);
+            Assert.AreEqual(SongId.Echo, SongRules.HearFrom(HabitatEventKind.SingingStone, save, rnd));
+        }
+
+        [Test]
+        public void OldSaveGetsEmptySongLists()
+        {
+            var data = new SaveData { Version = 2, HeardSongs = null, KnownSongs = null };
+            SaveMigrator.Migrate(data);
+            Assert.IsNotNull(data.HeardSongs);
+            Assert.IsNotNull(data.KnownSongs);
+            data = new SaveData { Version = SaveData.CurrentVersion, HeardSongs = null, KnownSongs = null };
+            SaveMigrator.Migrate(data);
+            Assert.IsNotNull(data.HeardSongs, "같은 버전이라도 빈 칸은 채운다");
+        }
+    }
+}

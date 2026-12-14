@@ -55,8 +55,14 @@ namespace BrambleSong
         /// <summary>플레이어 곁의 아직 안 읽은(보이는) 흔적 번호. 없으면 -1.</summary>
         public int NearestReadable(Vector2 player)
         {
+            return NearestReadable(player, ReadRange);
+        }
+
+        /// <summary>range 안에서 가장 가까운 안 읽은(보이는) 흔적. 가락은 멀리 퍼지니 HearRange로 부른다.</summary>
+        public int NearestReadable(Vector2 player, float range)
+        {
             int best = -1;
-            float bd = ReadRange;
+            float bd = range;
             for (int i = 0; i < marks.Count; i++)
             {
                 var m = marks[i];
@@ -69,6 +75,12 @@ namespace BrambleSong
                 }
             }
             return best;
+        }
+
+        /// <summary>메아리 노래: 흔적이 모두 보인다.</summary>
+        public void RevealAll()
+        {
+            foreach (var m in marks) m.Revealed = true;
         }
 
         /// <summary>보이는 흔적 중 아직 안 읽은 첫 자리(시험용 키 F6).</summary>

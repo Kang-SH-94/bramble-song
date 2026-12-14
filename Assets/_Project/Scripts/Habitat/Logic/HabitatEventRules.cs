@@ -17,8 +17,10 @@ namespace BrambleSong.Logic
         public GridPoint At;
         /// <summary>무리가 걸어 나가는 칸.</summary>
         public GridPoint To;
-        /// <summary>노래하는 돌의 가락(0 도, 1 레, 2 미, 3 솔).</summary>
-        public int[] Phrase = new int[0];
+        /// <summary>노래하는 돌이 부르는 가락 토막 순서(목동이 같은 순서로 따라 분다).</summary>
+        public PhraseKind[] Phrase = new PhraseKind[0];
+        /// <summary>무리가 좋아하는 토막. 이 토막으로 꾀면 두 배로 끌린다.</summary>
+        public PhraseKind HerdFavorite;
         public string HerdSpecies;
         public int HerdCount;
         /// <summary>들어온 뒤 몇 초에 무리가 나타나는지.</summary>
@@ -39,16 +41,25 @@ namespace BrambleSong.Logic
     {
         /// <summary>들를 때 사건이 생길 확률. 흔적 길(열에 여섯)과 겹치면 할 일이 넘치지 않게 둘 다 반쯤.</summary>
         public const double Chance = 0.45;
-        /// <summary>무리를 "지켜봤다"고 치는 거리(타일)와 시간(초).</summary>
-        public const double WatchRange = 4.5;
-        public const double WatchSeconds = 2.5;
+        /// <summary>무리가 목동의 가락을 듣는 거리(타일).</summary>
+        public const double LureRange = 6;
+        /// <summary>무리를 꾀어 다가오게 하는 데 필요한 끌림. 좋아하는 토막은 2, 다른 토막은 1.</summary>
+        public const int LureNeeded = 4;
+        /// <summary>노래하는 돌을 따라 부르다 이만큼 틀리면 돌이 조용해진다(그 방문 동안).</summary>
+        public const int StoneTries = 3;
         /// <summary>이 거리 안에서 뛰면 무리가 놀라 달아난다.</summary>
         public const double StartleRange = 5;
 
-        /// <summary>날이 갈수록 가락이 조금 길어진다(4 → 5 → 6음).</summary>
+        /// <summary>날이 갈수록 가락이 조금 길어진다(토막 3 → 4 → 5개).</summary>
         public static int PhraseLength(int day)
         {
-            return day <= 3 ? 4 : day <= 7 ? 5 : 6;
+            return day <= 3 ? 3 : day <= 7 ? 4 : 5;
+        }
+
+        /// <summary>무리를 꾈 때 토막 하나가 주는 끌림.</summary>
+        public static int LureGain(HabitatEventPlan plan, PhraseKind kind)
+        {
+            return kind == plan.HerdFavorite ? 2 : 1;
         }
 
         public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
@@ -80,14 +91,14 @@ namespace BrambleSong.Logic
             if (cands.Count == 0) return null;
             var plan = new HabitatEventPlan { Kind = HabitatEventKind.SingingStone, At = cands[(int)(rng.NextDouble() * cands.Count)] };
             int n = PhraseLength(ctx.Day);
-            plan.Phrase = new int[n];
+            plan.Phrase = new PhraseKind[n];
             for (int i = 0; i < n; i++)
             {
-                // 같은 음이 세 번 이어지지 않게(따라 부르기 지루하지 않게).
-                int note;
-                do note = (int)(rng.NextDouble() * 4);
-                while (i >= 2 && note == plan.Phrase[i - 1] && note == plan.Phrase[i - 2]);
-                plan.Phrase[i] = note;
+                // 같은 토막이 두 번 이어지지 않게(따라 부르기 지루하지 않고, 몇 번 불었는지 헷갈리지 않게).
+                PhraseKind k;
+                do k = (PhraseKind)(int)(rng.NextDouble() * 4);
+                while (i >= 1 && k == plan.Phrase[i - 1]);
+                plan.Phrase[i] = k;
             }
             return plan;
         }
@@ -107,6 +118,7 @@ namespace BrambleSong.Logic
             plan.HerdSpecies = pool[(int)(rng.NextDouble() * pool.Count)];
             plan.HerdCount = 3 + (int)(rng.NextDouble() * 2);
             plan.HerdAt = 8 + rng.NextDouble() * 14;
+            plan.HerdFavorite = (PhraseKind)(int)(rng.NextDouble() * 4);
             // 왼쪽 끝에서 오른쪽 끝으로(또는 반대로), 서식지 가운데 높이쯤을 가로지른다.
             bool leftToRight = rng.NextDouble() < 0.5;
             int y0 = 10 + (int)(rng.NextDouble() * 16), y1 = 10 + (int)(rng.NextDouble() * 16);
@@ -137,8 +149,8 @@ namespace BrambleSong.Logic
             return false;
         }
 
-        /// <summary>따라 부르기: index번째 음으로 pressed를 눌렀을 때 맞는지.</summary>
-        public static bool EchoMatches(int[] phrase, int index, int pressed)
+        /// <summary>따라 부르기: index번째 토막으로 pressed를 불었을 때 맞는지.</summary>
+        public static bool EchoMatches(PhraseKind[] phrase, int index, PhraseKind pressed)
         {
             return index >= 0 && index < phrase.Length && phrase[index] == pressed;
         }
@@ -153,7 +165,7 @@ namespace BrambleSong.Logic
             return r;
         }
 
-        /// <summary>무리를 조용히 지켜봤을 때: 그 괴물이 좋아하는 악기를 알게 된다. 이미 알면 떨어진 털 대신 냥.</summary>
+        /// <summary>무리를 가락으로 꾀었을 때: 그 괴물이 좋아하는 악기를 알게 된다. 이미 알면 떨어진 털 대신 냥.</summary>
         public static EventReward HerdReward(SaveData save, string speciesId)
         {
             var r = new EventReward();

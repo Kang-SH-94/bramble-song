@@ -93,6 +93,10 @@ namespace BrambleSong.Logic
         public List<int> DayDowned = new List<int>();
         /// <summary>오늘 흔적 길을 끝낸 서식지(HabitatId 숫자). 흔적 길은 서식지마다 하루 한 번이다(버전 3부터).</summary>
         public List<int> DayTrailsDone = new List<int>();
+        /// <summary>서식지에서 들은 가락(SongId 숫자). 마을 악기 공방에서 악보로 만들 수 있다(버전 3부터).</summary>
+        public List<int> HeardSongs = new List<int>();
+        /// <summary>악보로 만든 곡(SongId 숫자). 서식지에서 토막 셋을 순서대로 불면 효과가 난다(버전 3부터).</summary>
+        public List<int> KnownSongs = new List<int>();
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
@@ -156,6 +160,8 @@ namespace BrambleSong.Logic
             if (data.Version <= 2)
             {
                 data.DayTrailsDone = new List<int>();
+                data.HeardSongs = new List<int>();
+                data.KnownSongs = new List<int>();
                 data.Version = 3;
             }
             if (data.Ranch == null) data.Ranch = new List<MonsterInstance>();
@@ -169,6 +175,8 @@ namespace BrambleSong.Logic
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();
+            if (data.HeardSongs == null) data.HeardSongs = new List<int>();
+            if (data.KnownSongs == null) data.KnownSongs = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;
