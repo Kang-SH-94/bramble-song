@@ -127,6 +127,12 @@ namespace BrambleSong
                 Hud.Text("calm.probe.help", "틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누르면 그만둬요."), Hud.Style(11));
         }
 
+        /// <summary>리듬 키 i번의 지금 이름(몸짓 방식 화면도 쓴다).</summary>
+        public static string RhythmKeyLabel(int i)
+        {
+            return GameInput_RhythmLabel(i);
+        }
+
         private static string GameInput_RhythmLabel(int i)
         {
             // 리듬 키 i번(옵션에서 바꾼 키 이름). 입력이 아직 준비되지 않았으면 기본 D F J K.
@@ -213,6 +219,16 @@ namespace BrambleSong
             Hud.Box(left, 0.88f);
             var portrait = new Rect(left.center.x - 32 * s, left.y + pad, 64 * s, 64 * s);
             Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            // 몸짓 방식: 괴물이 몸짓하면 초상이 톡 튀고 그 몸짓 색으로 테두리가 빛난다.
+            int gestureKind;
+            float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
+            if (!waiting && gestureKind >= 0)
+            {
+                var gc = GestureCalmHud.KindColors[gestureKind];
+                Hud.Fill(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), new Color(gc.r, gc.g, gc.b, 0.5f));
+                Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            }
+            portrait.y -= Mathf.Round(hop * s);
             if (portraitSpecId != spec.Id || portraitSprite == null)
             {
                 portraitSpecId = spec.Id;
@@ -266,14 +282,32 @@ namespace BrambleSong
 
             // 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 노트 길 바닥에 맞춘다.
             var help = new Rect(right.x, lanes.yMax + 4 * s - HelpHeight * s, SideWidth * s, HelpHeight * s);
+            bool gesture = waiting ? GestureRules.Enabled && c is HabitatController : ses.Style == CalmStyle.GestureAnswer;
+            if (gesture && !waiting && !ses.IsCountingDown(now))
+            {
+                // 몸짓 방식: 도움말 자리에 "알아낸 취향"(빈 박에 더한 가락에 괴물이 보인 반응)을 보여 준다.
+                var tastes = new Rect(help.x, help.y - 12 * s, help.width, help.height + 12 * s);
+                GestureCalmHud.DrawTastes(ses, tastes, s, now);
+                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight);
+                DrawCountIn(ses, lanes, now, s);
+                return;
+            }
             Hud.Box(help, 0.88f);
-            int left4 = waiting ? 0 : ses.CountInLeft(now);
             string helpText = waiting
                 ? Hud.Text("calm.ready_help", "괴물 정보를 확인하고 준비되면 시작해요. Esc 그만두기")
+                : gesture
+                ? Hud.Text("calm.g.countin", "괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.")
                 : ses.IsCountingDown(now)
                 ? Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요.")
                 : Hud.Text("calm.help", "처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기");
             GUI.Label(new Rect(help.x + pad, help.y + 6 * s, inner, help.height - 12 * s), helpText, Hud.Style(11, TextAnchor.MiddleCenter));
+
+            if (gesture && !waiting)
+            {
+                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight);
+                DrawCountIn(ses, lanes, now, s);
+                return;
+            }
 
             // ---- 가운데: 노트 길. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선 ----
             Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.88f);
@@ -293,7 +327,7 @@ namespace BrambleSong
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
                 GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), gesture ? GestureCalmHud.PartName(i) : Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
             if (waiting)
@@ -366,12 +400,16 @@ namespace BrambleSong
                 st.normal.textColor = old;
             }
 
-            // 준비 박 숫자.
-            if (left4 > 0)
-            {
-                var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
-                GUI.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
-            }
+            DrawCountIn(ses, lanes, now, s);
+        }
+
+        /// <summary>준비 박 숫자(4·3·2·1).</summary>
+        private static void DrawCountIn(CalmSession ses, Rect lanes, double now, float s)
+        {
+            int left4 = ses.CountInLeft(now);
+            if (left4 <= 0) return;
+            var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
+            GUI.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
         }
 
         /// <summary>시작 전 화면의 BPM. 악보를 찾으면 글자 합치기(메모리)가 생겨 괴물이 바뀔 때만 찾는다.</summary>
