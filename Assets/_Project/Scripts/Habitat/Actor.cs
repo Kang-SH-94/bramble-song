@@ -127,6 +127,21 @@ namespace BrambleSong
             body.flipX = FacingX < 0;
         }
 
+        /// <summary>
+        /// 그림만 픽셀 격자(1/16 타일)에 맞춘다. 실제 위치(transform)는 그대로 두고 그림(몸·그림자) 자식만 옮긴다.
+        /// 왜: 카메라는 픽셀 격자에 맞춰 움직이는데 캐릭터는 소수 위치라, 480×270 그림판에 그릴 때 둘이 따로 반올림되어
+        /// 캐릭터가 배경에 대해 1픽셀씩 앞뒤로 떨렸다("움직임이 끊긴다", 2026-12-14 테스트). 그림을 격자에 맞추면 함께 움직인다.
+        /// LateUpdate: 이번 프레임 이동(HabitatController.Update)이 끝난 뒤에 맞춘다.
+        /// </summary>
+        private void LateUpdate()
+        {
+            Vector3 w = transform.position;
+            float ppu = Units.PixelsPerUnit;
+            var offset = new Vector3(Mathf.Round(w.x * ppu) / ppu - w.x, Mathf.Round(w.y * ppu) / ppu - w.y, 0f);
+            if (body != null) body.transform.localPosition = offset;
+            if (shadow != null) shadow.transform.localPosition = offset;
+        }
+
         public void SetAlpha(float a)
         {
             var c = body.color;
