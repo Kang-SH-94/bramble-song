@@ -1,22 +1,22 @@
 # 화면(UI) 아이콘 12×12: 악기, 먹이, 냥, 기분. 피벗은 가운데. 글 없이 모양만으로 읽히게 그린다.
-colors o=ink W=e4 V=e3 t=e1 D=r1 R=r2 E=e5 G=y2 Y=y1 N=c0 r=r2 q=r1 k=k2 h=y3 j=y2 a=b2 c=b3 m=g3 n=g4 x=o2 X=o1 z=y0
+colors D=r1 E=e5 G=y2 N=c0 R=r2 V=e3 W=e4 X=o1 Y=y1 a=b2 b=ink2 c=b3 d=g1 e=p0 g=p1 h=y3 i=g2 j=y2 k=k2 l=c1 m=g3 n=g4 o=ink p=b1 q=r1 r=r2 s=e0 t=e1 u=e2 v=r0 x=o2 z=y0
 
 sprite icon.flute
 size 12 12
 pivot 6 6
 frame -
-..........oo
-.........oWo
-........oWVo
-.......oWoo.
-......oWVo..
-.....oWoo...
-....oWVo....
-...oWoo.....
-..oWVo......
-.oWVo.......
-oWVo........
-.oo.........
+.........t..
+........tVb.
+.......tWVVb
+......tWVob.
+.....tWWVb..
+....tWWob...
+...tWWVb....
+..tWVob.....
+.tVVVb......
+tVRVb.......
+tRVb........
+.bb.........
 
 sprite icon.drum
 size 12 12
@@ -73,52 +73,52 @@ sprite icon.berry
 size 12 12
 pivot 6 6
 frame -
-.....mm.....
-....mnnm....
-.....om.....
-...oaao.....
-..oacaaooo..
-..oaaaaoacao
-..oaaaoaaaao
-...oooaaaaao
-....oacaao..
-...oaaaaao..
-...oaaaaao..
-....ooooo...
+.......dnb..
+....eeennmb.
+...eccgmib..
+...eclaeb...
+..eaaapgeb..
+.ecpppgggb..
+ealgggelgpb.
+eaaaeeggapeb
+epppgeappgeb
+.bggeegggeb.
+..bbbbbbbb..
+............
 
 sprite icon.honey
 size 12 12
 pivot 6 6
 frame -
-....oooo....
-...oWWWWo...
-...oooooo...
-..oYjjjjYo..
-.oYjjhjjjYo.
-.oYjjhjjjYo.
-.oYjjjjjjYo.
-.oYYjjjjYYo.
-.ozYYYYYYzo.
-..ozzzzzzo..
-...oooooo...
-............
+...ssssss...
+..sVVVuutb..
+..stttsssb..
+.vRRRRRRDDb.
+.zGGGGYYzzb.
+.zhhhlhGGYb.
+zhhhlhhGGYzb
+zhhhlhGGYYzb
+.bGGGGNNYzb.
+.zGGGYNNzzb.
+..bYYYzzzb..
+...bbbbbb...
 
 sprite icon.coin
 size 12 12
 pivot 6 6
 frame -
-............
-...oooooo...
-..oYjjjjYo..
-.oYjhhhjjYo.
-.oYjhjjjjYo.
-.oYjhjjjjYo.
-.oYjjjjjjYo.
-.oYjjjjjjYo.
-.ozYjjjjYzo.
-..ozzzzzzo..
-...oooooo...
-............
+..zzhhhbz...
+.zllGYYhGb..
+zlllhhGzGYb.
+zllhhhttzYb.
+hGhhhGtGtzzb
+hYGGGGtGGzzb
+GYGGGGtGGzzb
+bGzGtttGzzb.
+zYGzttGzzzb.
+.bYYzzzzzb..
+..bbzzzbb...
+....bbb.....
 
 sprite icon.mood.anxious
 size 12 12
@@ -177,18 +177,18 @@ sprite icon.sun
 size 12 12
 pivot 6 6
 frame -
-....oooo....
-..ooHHHYoo..
-.oHHHHYYYYo.
-.oHHHYYYYYo.
-oHHHYYYYYYyo
-oHHYYYYYYYyo
-oHYYYYYYYyyo
-oYYYYYYYYyyo
-.oYYYYYYyyo.
-.oYYYYYyyyo.
-..ooyyyyoo..
-....oooo....
+.....Gy.....
+.y..zzz...G.
+..yzhhGb.G..
+..zllhhGb...
+.zhllhGGzb..
+GzhhhhGyzb.y
+yzGhGGyyzb.G
+..byyyzzb...
+...bzzzb....
+..G.bbb..y..
+.G........y.
+.....yG.....
 
 sprite icon.moon
 size 12 12
