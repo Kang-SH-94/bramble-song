@@ -4,12 +4,27 @@
 // 색을 곱하는 방식으로 주변광을 낮춘다(검은 판을 덮지 않는다, 작업 규칙 10번). URP 2D로 바꾸면 같은 규칙 값을 Global Light 2D에 넣는다.
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Art
 {
     public sealed class AmbientLightController : MonoBehaviour
     {
         [SerializeField, Tooltip("다음 빛으로 바뀌는 데 걸리는 시간(초)")] private float blendSeconds = 1.5f;
+
+        [SerializeField, Tooltip("시간대가 바뀌어 들어올 때 빛이 이전 시간대에서 새 시간대로 바뀌는 시간(초). 하늘 띠 연출과 같은 길이")]
+        private float timeChangeSeconds = DayTransitionView.DurationSeconds;
+
+        // 마지막으로 보여 준 시간대(-1 = 아직 없음). 화면이 바뀌어도 기억해야 해서 정적 값이다.
+        [NoAutoStaticsCleanup] // 빠른 Play: 아래 ResetStatics가 Play마다 직접 되돌린다
+        private static int lastShownSlot = -1;
+
+        // 빠른 Play(도메인 다시 읽기 끔)에서 지난 Play의 시간대가 남지 않게 한다
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            lastShownSlot = -1;
+        }
 
         private AmbientLight from;
         private AmbientLight to;
@@ -23,11 +38,33 @@ namespace BrambleSong.Art
             Apply(instant ? to : from);
         }
 
+        /// <summary>
+        /// 화면에 들어올 때 부른다. 지난번에 보여 준 시간대와 다르면(낮 → 밤 등) 이전 시간대 빛에서 천천히 바꾸고
+        /// 해·달이 움직이는 하늘 띠를 잠깐 보여 준다. 같거나 처음이면 바로 그 빛으로 둔다.
+        /// </summary>
+        public void EnterTime(TimeSlot time, Weather weather, HabitatId habitat)
+        {
+            int previous = lastShownSlot;
+            lastShownSlot = (int)time;
+            if (!SkyArcRules.ShouldAnimate(previous, time))
+            {
+                SetTarget(time, weather, habitat, true);
+                return;
+            }
+            from = AmbientLightRules.For((TimeSlot)previous, weather, habitat);
+            to = AmbientLightRules.For(time, weather, habitat);
+            blendSeconds = timeChangeSeconds;
+            t = 0f;
+            Apply(from);
+            gameObject.AddComponent<DayTransitionView>().Begin((TimeSlot)previous, time);
+        }
+
         private void Update()
         {
             if (t >= 1f) return;
             t += Time.unscaledDeltaTime / Mathf.Max(0.01f, blendSeconds);
-            Apply(AmbientLight.Lerp(from, to, t));
+            // 하늘 띠와 같은 부드러운 곡선으로 바꿔 해가 지는 것과 빛이 어두워지는 것이 맞아 보이게 한다
+            Apply(AmbientLight.Lerp(from, to, SkyArcRules.Ease(t)));
         }
 
         private void OnDestroy()

@@ -97,7 +97,7 @@ namespace BrambleSong.Village
             RefreshPrompts();
             // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
             ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
-            UpdateAmbientLight(root, true);
+            UpdateAmbientLight(root);
 #if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
             gameObject.AddComponent<VillageDevKeys>().Toast = Toast;
 #endif
@@ -233,7 +233,7 @@ namespace BrambleSong.Village
         {
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
-            UpdateAmbientLight(root, false);
+            UpdateAmbientLight(root);
             walker.InputLocked = openPanel != null || DexPanel.IsOpen;
             if (walker.InputLocked) lastPanelFrame = Time.frameCount;
             if (root.FocusPaused) return;
@@ -282,7 +282,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>시간대나 날짜가 바뀌었을 때만 빛 목표를 다시 정한다(정수 비교만 하므로 매 프레임 불러도 가볍다).</summary>
-        private void UpdateAmbientLight(GameRoot root, bool instant)
+        private void UpdateAmbientLight(GameRoot root)
         {
             if (ambientLight == null || root.Save == null) return;
             int slot = (int)AmbientLightRules.VillageSlot(root.Day.NextSlot);
@@ -290,7 +290,9 @@ namespace BrambleSong.Village
             if (slot == lightSlot && day == lightDay) return;
             lightSlot = slot;
             lightDay = day;
-            ambientLight.SetTarget((TimeSlot)slot, DayRules.WeatherOf(day), HabitatId.Glade, instant);
+            // EnterTime: 지난번에 보여 준 시간대와 다르면(서식지에서 돌아와 저녁 → 밤, 쉬고 나서 밤 → 아침)
+            // 하늘 띠와 함께 빛을 천천히 바꾸고, 같으면 바로 둔다. 서식지와 같은 기억을 써서 같은 바뀜을 두 번 보여 주지 않는다.
+            ambientLight.EnterTime((TimeSlot)slot, DayRules.WeatherOf(day), HabitatId.Glade);
         }
 
         private int NearestSpot(float x, float y)
