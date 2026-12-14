@@ -117,13 +117,19 @@ namespace BrambleSong.Logic
         /// <param name="day">며칠째인지. 첫 이틀은 필요한 음이 2개 적다.</param>
         /// <param name="extraWindow">판정 여유(초). 바람참새 동료 +0.04, 악기 공방 3레벨 +0.04.</param>
         public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random)
+            : this(spec, now, day, extraWindow, modifiers, random, spec.StartMood)
+        {
+        }
+
+        /// <summary>시작 기분을 정해서 연다. 노래 테스트(시험용 화면)가 괴물마다 모든 기분의 곡을 들어 볼 때 쓴다.</summary>
+        public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random, Mood startMood)
         {
             this.spec = spec;
             this.random = random;
             this.modifiers = modifiers;
             this.extraWindow = Math.Max(0, extraWindow);
             Alert = new AlertGauge();
-            scheduleMood = spec.StartMood;
+            scheduleMood = startMood;
             var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
             need = NeedFor(spec, first, day);
             // 준비 박(숫자 4·3·2·1) 동안에는 노트가 보이지 않게 한다(시험 소감: 숫자를 세는데 노트가 벌써 내려옴).
