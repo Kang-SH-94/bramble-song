@@ -170,6 +170,9 @@ namespace BrambleSong.Tests
             {
                 Assert.IsTrue(set.Contains(SoundKeys.HabitatMusic(h)));
                 foreach (TimeSlot t in Enum.GetValues(typeof(TimeSlot))) Assert.IsTrue(set.Contains(SoundKeys.HabitatAmbience(h, t)));
+                foreach (TimeSlot t in Enum.GetValues(typeof(TimeSlot))) Assert.IsTrue(set.Contains(SoundKeys.HabitatMusic(h, t)), h + " " + t);
+                // 밤에는 동굴 말고 자장가 변주가 나온다.
+                if (h != HabitatId.Cave) Assert.AreNotEqual(SoundKeys.HabitatMusic(h), SoundKeys.HabitatMusic(h, TimeSlot.Night), h.ToString());
             }
         }
 

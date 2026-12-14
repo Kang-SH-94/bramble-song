@@ -17,6 +17,9 @@ namespace BrambleSong.Logic.Sound
         public const string MusicSpring = "music.spring";     // 샘가
         public const string MusicSwamp = "music.swamp";       // 늪
         public const string MusicCave = "music.cave";         // 동굴 입구
+        public const string MusicGladeNight = "music.glade.night";   // 숲속 빈터 밤(자장가)
+        public const string MusicSpringNight = "music.spring.night"; // 샘가 밤
+        public const string MusicSwampNight = "music.swamp.night";   // 늪 밤
         public const string MusicBattle = "music.battle";     // 사나운 괴물과 싸움
 
         // 짧은 곡
@@ -128,6 +131,21 @@ namespace BrambleSong.Logic.Sound
                 case HabitatId.Swamp: return "habitat.backing.swamp";
                 case HabitatId.Cave: return "habitat.backing.cave";
                 default: return "habitat.backing.glade";
+            }
+        }
+
+        /// <summary>
+        /// 시간대에 맞는 서식지 배경음악 키. 밤에는 같은 조의 느린 자장가 변주가 나온다(동굴은 늘 어두워 하나).
+        /// </summary>
+        public static string HabitatMusic(HabitatId id, TimeSlot time)
+        {
+            if (time != TimeSlot.Night) return HabitatMusic(id);
+            switch (id)
+            {
+                case HabitatId.Spring: return MusicSpringNight;
+                case HabitatId.Swamp: return MusicSwampNight;
+                case HabitatId.Cave: return MusicCave;
+                default: return MusicGladeNight;
             }
         }
 

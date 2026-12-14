@@ -646,7 +646,7 @@ namespace BrambleSong
         private void PlayHabitatMusic()
         {
             bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed;
-            AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id));
+            AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id, Time));
         }
 
         // 달래는 동안 덤불 앞에 나와 있는 괴물 그림.

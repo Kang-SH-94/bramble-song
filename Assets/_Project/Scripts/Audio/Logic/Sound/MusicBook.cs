@@ -19,6 +19,9 @@ namespace BrambleSong.Logic.Sound
             yield return Music(SoundKeys.MusicSpring, Spring);
             yield return Music(SoundKeys.MusicSwamp, Swamp);
             yield return Music(SoundKeys.MusicCave, Cave);
+            yield return Music(SoundKeys.MusicGladeNight, GladeNight);
+            yield return Music(SoundKeys.MusicSpringNight, SpringNight);
+            yield return Music(SoundKeys.MusicSwampNight, SwampNight);
             yield return Music(SoundKeys.MusicBattle, Battle);
         }
 
@@ -266,6 +269,56 @@ namespace BrambleSong.Logic.Sound
                 "C6:3 r:1 B5:2 A5:2 | F5:3 r:1 A5:2 D5:2 | C5:4 A4:4 | G#4:4 B4:4", 0.55f);
             // 낮은 하프를 아주 드물게 뜯어 공간이 넓게 느껴지게 한다.
             Arrange.Arpeggio(s.NewPart(Voice.Harp, 0.2f, -0.35f, 0.8f), chords, 45, 2, new[] { 0, -1, 2, -1 }, 0.45f, 2);
+            return s;
+        }
+
+        // ------------------------------------------------------------
+        // 밤 변주: 낮 곡과 같은 조·화음으로, 느리게, 북 없이, 오르골·종·하프가 자장가처럼. 밤 환경음(귀뚜라미)이 아래 깔린다.
+        // ------------------------------------------------------------
+        private static Song GladeNight()
+        {
+            var s = NewSong(SoundKeys.MusicGladeNight, 66, 16, 0.75f, -25);
+            var chords = Notation.Progression("C:4 F:4 Am:4 G:4 C:4 F:4 Dm:4 G:4 F:4 C:4 Am:4 Em:4 F:4 C:4 Dm:2 G:2 C:4");
+            var box = s.NewPart(Voice.MusicBox, 0.42f, 0.15f, 0.55f);
+            box.Humanize = 0.008;
+            Notation.Melody(box, 0,
+                "E5:2 G5:2 | C6:2 A5:2 | G5:2 E5:2 | D5:4 | E5:2 G5:2 | A5:2 F5:2 | F5:2 D5:2 | G4:4 |" +
+                "r:16 | A5:2 C6:2 | G5:2 E5:2 | F5:2 D5:2 | C5:4", 0.55f);
+            // 비워 둔 마디 9~12는 낮은 하프가 천천히 화음을 펼친다.
+            Arrange.Arpeggio(s.NewPart(Voice.Harp, 0.26f, -0.25f, 0.6f), chords, 48, 1, new[] { 0, 1, 2, 1 }, 0.45f, 2);
+            Arrange.Pad(s.NewPart(Voice.Pad, 0.2f, 0, 0.6f), chords, 48, 0.45f);
+            Arrange.Bass(s.NewPart(Voice.Bass, 0.3f), chords, 36, 4, "R", 0.5f);
+            return s;
+        }
+
+        private static Song SpringNight()
+        {
+            var s = NewSong(SoundKeys.MusicSpringNight, 60, 16, 0.8f, -25);
+            var chords = Notation.Progression("D:4 Gmaj7:4 Bm:4 A:4 D:4 Gmaj7:4 Em7:4 A:4 G:4 A:4 F#m:4 Bm:4 G:4 A:4 Bm:4 A:4");
+            // 칼림바 물방울을 4분음표로 느리게, 종이 낮 가락을 한 번만 짚고 뒤 여덟 마디는 현이 이어 노래한다.
+            Arrange.Arpeggio(s.NewPart(Voice.Kalimba, 0.24f, -0.25f, 0.6f), chords, 62, 1, new[] { 0, 2, 1, 2 }, 0.45f, 1.5);
+            Notation.Melody(s.NewPart(Voice.Bell, 0.26f, 0.2f, 0.7f), 0,
+                "F#5:2 A5:2 | B5:2 F#5:2 | D6:2 B5:2 | C#6:2 A5:2 | F#5:2 A5:1 D6:1 | B5:4 | G5:2 D6:2 | C#6:4", 0.5f);
+            Notation.Melody(s.NewPart(Voice.Strings, 0.2f, 0.1f, 0.6f), Bar(9),
+                "B4:2 G4:2 | A4:2 E4:2 | F#4:2 C#4:2 | D4:4 | B4:2 D5:2 | C#5:2 A4:2 | B4:2 F#4:2 | E4:4", 0.5f);
+            Arrange.Pad(s.NewPart(Voice.Pad, 0.2f, 0, 0.6f), chords, 50, 0.45f);
+            Arrange.Bass(s.NewPart(Voice.Bass, 0.3f), chords, 36, 4, "R", 0.5f);
+            return s;
+        }
+
+        private static Song SwampNight()
+        {
+            var s = NewSong(SoundKeys.MusicSwampNight, 60, 16, 0.75f, -25);
+            var chords = Notation.Progression("Dm:4 Dm:4 C:4 Dm:4 Dm:4 G:4 C:4 Dm:4 Bb:4 C:4 Dm:4 Am:4 Bb:4 C:4 G:4 Dm:4");
+            // 마림바 대신 낮은 하프가 드문드문, 테 북은 느린 심장처럼 마디에 한 번, 리드가 멀리서 낮 가락을 부른다.
+            Arrange.Arpeggio(s.NewPart(Voice.Harp, 0.24f, -0.2f, 0.55f), chords, 50, 1, new[] { 0, -1, 2, 1 }, 0.45f, 1.5);
+            var reed = s.NewPart(Voice.Reed, 0.22f, 0.15f, 0.6f);
+            reed.Humanize = 0.01;
+            Notation.Melody(reed, Bar(5), "D5:1.5 C5:.5 A4:2 | B4:1 D5:1 G4:2 | E5:1.5 D5:.5 C5:2 | D5:4", 0.5f, -12);
+            Notation.Melody(reed, Bar(13), "F5:1.5 D5:.5 Bb4:2 | E5:1.5 G5:.5 E5:2 | D5:1 B4:1 G4:2 | A4:4", 0.5f, -12);
+            Arrange.Drum(s.NewPart(Voice.FrameDrum, 0.18f, 0, 0.4f), 0, s.LengthBeats, 4, "x", 41, 0.45f);
+            Arrange.Pad(s.NewPart(Voice.Pad, 0.2f, 0, 0.55f), chords, 45, 0.45f);
+            Arrange.Bass(s.NewPart(Voice.Bass, 0.34f), chords, 36, 2, "R5", 0.5f);
             return s;
         }
 
