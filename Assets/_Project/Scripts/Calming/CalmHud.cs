@@ -38,6 +38,9 @@ namespace BrambleSong
 
         private static readonly string[] NoteNames = { "도", "레", "미", "솔" };
         private static readonly string[] NoteKeys = { "calm.note.do", "calm.note.re", "calm.note.mi", "calm.note.sol" };
+        // 북 괴물 곡은 네 길이 음 높이가 아니라 북 네 소리(낮은 북·가운데·높은 테·손바닥, PhraseBook.Drum*)라 이름도 북 소리로 쓴다.
+        private static readonly string[] DrumNames = { "둥", "덩", "딱", "탁" };
+        private static readonly string[] DrumKeys = { "calm.drum.low", "calm.drum.mid", "calm.drum.high", "calm.drum.slap" };
 
         // ---- 글 캐시 ----
         // 왜: 달래기 창은 OnGUI로 프레임마다 2번 이상 그린다. 글을 그때마다 합치면 메모리를 새로 써서 쓰레기 수거(GC)가
@@ -293,7 +296,8 @@ namespace BrambleSong
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
                 GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
+                string laneName = c.CalmInstrument == Instrument.Drum ? Hud.Text(DrumKeys[i], DrumNames[i]) : Hud.Text(NoteKeys[i], NoteNames[i]);
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), laneName, Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
             if (waiting)
