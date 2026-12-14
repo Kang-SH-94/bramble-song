@@ -61,7 +61,7 @@ namespace BrambleSong.Village
                 descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
                 checks[k] = VillageRules.CheckCraft(save, inst);
                 costs[k].Set(checks[k] == UpgradeResult.AlreadyOwned ? null : BuildingRules.InstrumentCost(inst), save);
-                reasons[k] = checks[k] == UpgradeResult.Done || checks[k] == UpgradeResult.AlreadyOwned ? null : VillageText.UpgradeReason(checks[k]);
+                reasons[k] = checks[k] == UpgradeResult.Done || checks[k] == UpgradeResult.AlreadyOwned ? null : VillageText.UpgradeReason(checks[k], costs[k]);
             }
         }
 

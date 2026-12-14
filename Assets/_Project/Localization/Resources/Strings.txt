@@ -132,6 +132,8 @@ village.tab.shop	상점	Shop	お店	商店
 village.reason.max_level	가장 높은 레벨이에요	Already at max level	最高レベルです	已经是最高等级
 village.reason.coins	냥이 모자라요	Not enough coins	コインが足りません	金币不够
 village.reason.materials	재료가 모자라요. 서식지에서 주워 와요	Not enough materials. Gather them in habitats	材料が足りません。すみかで拾ってきましょう	材料不够。去栖息地捡一些吧
+village.reason.material_where	{0}이(가) 모자라요. {1}에서 주워 와요	Not enough {0}. Gather it at {1}	{0}が足りません。{1}で拾えます	{0}不够。可以在{1}采集
+village.reason.material_fierce	{0}이(가) 모자라요. 사나운 괴물을 지치게 하면 얻어요	Not enough {0}. Tire out a fierce monster to get some	{0}が足りません。荒ぶる怪物を疲れさせると手に入ります	{0}不够。让凶猛怪物精疲力尽就能得到
 village.reason.workshop	공방 레벨이 더 높아야 해요	The workshop needs a higher level	工房のレベルが足りません	工坊等级不够
 village.reason.owned	이미 가지고 있어요	Already owned	もう持っています	已经拥有
 village.reason.no_nursery	부화장을 먼저 지어요	Build the nursery first	先にふ化小屋を建てましょう	请先建造孵化屋

@@ -57,7 +57,7 @@ namespace BrambleSong.Village
                 check = VillageRules.CheckUpgrade(save, building);
             }
             buttonLabel = level <= 0 ? VillageText.Get("village.build", "짓기") : VillageText.Get("village.upgrade", "레벨 올리기");
-            reason = check == UpgradeResult.Done || atMax ? null : VillageText.UpgradeReason(check);
+            reason = check == UpgradeResult.Done || atMax ? null : VillageText.UpgradeReason(check, cost);
         }
 
         public void Draw(Rect r)

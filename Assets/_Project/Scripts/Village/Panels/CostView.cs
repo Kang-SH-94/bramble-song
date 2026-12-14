@@ -13,15 +13,22 @@ namespace BrambleSong.Village
         public int Count;
         /// <summary>모자란 것의 이름(이유 글에 쓴다). 다 있으면 null.</summary>
         public string FirstShortName;
+        /// <summary>모자란 첫 재료(냥이 모자란 것은 빼고). 다 있으면 null. 이유 글에 "어디서 나오는지"를 붙일 때 쓴다.</summary>
+        public CraftMaterial? FirstShortMaterial;
 
         public void Set(BuildCost cost, SaveData save)
         {
             Count = 0;
             FirstShortName = null;
+            FirstShortMaterial = null;
             if (cost == null) return;
             Add(VillageGui.CoinIcon, VillageText.Get("village.coins", "냥"), save.Coins, cost.Coins);
             foreach (var m in cost.Materials)
-                Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), save.MaterialCount(m.Kind), m.Amount);
+            {
+                int have = save.MaterialCount(m.Kind);
+                if (have < m.Amount && FirstShortMaterial == null) FirstShortMaterial = m.Kind;
+                Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), have, m.Amount);
+            }
         }
 
         private void Add(string icon, string name, int have, int need)
