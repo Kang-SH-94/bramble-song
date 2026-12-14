@@ -94,7 +94,8 @@ namespace BrambleSong.Logic
             var all = new List<string>();
             foreach (var s in MonsterCatalog.All.Values)
             {
-                if (s.IsFierce) continue;
+                // 사나운 괴물과 드문 괴물(전설 포함)의 알은 팔지 않는다: 만나는 조건을 돈으로 건너뛰지 않게.
+                if (s.IsFierce || s.IsRare) continue;
                 all.Add(s.Id);
                 bool caught = false;
                 foreach (var e in save.Dex) if (e.SpeciesId == s.Id && e.Caught) { caught = true; break; }

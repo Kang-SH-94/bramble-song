@@ -63,6 +63,7 @@ namespace BrambleSong.Tests
             var s = new SaveData { Day = 3, Coins = 500 };
             var egg = PeddlerRules.Offers(s, 3)[2];
             Assert.IsFalse(MonsterCatalog.Get(egg.SpeciesId).IsFierce);
+            Assert.IsFalse(MonsterCatalog.Get(egg.SpeciesId).IsRare, "드문 괴물 알은 팔지 않는다");
             Assert.AreEqual(PeddlerBuyResult.Bought, PeddlerRules.Buy(s, 2));
             Assert.AreEqual(1, s.Eggs.Count);
             var report = DayFlow.EndDay(s, new SeededRandom(3));
@@ -83,9 +84,9 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData();
             foreach (var spec in MonsterCatalog.All.Values)
-                if (!spec.IsFierce && spec.Id != "deer") s.DexFor(spec.Id).Caught = true;
+                if (!spec.IsFierce && spec.Id != "bear") s.DexFor(spec.Id).Caught = true;
             for (int day = 3; day <= 30; day += 3)
-                Assert.AreEqual("deer", PeddlerRules.Offers(s, day)[2].SpeciesId);
+                Assert.AreEqual("bear", PeddlerRules.Offers(s, day)[2].SpeciesId);
         }
     }
 }
