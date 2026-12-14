@@ -10,7 +10,7 @@ namespace BrambleSong.Art
     {
         [SerializeField, Tooltip("빗줄기 개수. 많을수록 세찬 비")] private int rainDrops = 70;
         [SerializeField, Tooltip("빗줄기 떨어지는 빠르기(유닛/초)")] private float rainSpeed = 9f;
-        [SerializeField, Tooltip("안개 덩어리 개수")] private int fogPuffs = 7;
+        [SerializeField, Tooltip("안개 가닥 개수 (굵은 것과 가는 것을 반씩)")] private int fogPuffs = 10;
         [SerializeField, Tooltip("안개 흐르는 빠르기(유닛/초)")] private float fogSpeed = 0.25f;
         [SerializeField, Tooltip("효과가 그려지는 순서(다른 그림보다 위)")] private int sortingOrder = 30000;
 
@@ -19,6 +19,7 @@ namespace BrambleSong.Art
         private Transform[] splashes = new Transform[0];
         private float[] splashLife = new float[0];
         private Transform[] fogs = new Transform[0];
+        private const float FogWrapMargin = 6f; // 가장 긴 안개 가닥 절반(5유닛) + 1
         private Weather weather;
         private System.Random rng;
         // 왜: 이 컴포넌트는 서식지 오브젝트("Habitat")에 바로 붙는다. 그 오브젝트의 자식에는 바닥·덤불·플레이어가 있으므로
@@ -43,9 +44,21 @@ namespace BrambleSong.Art
             }
             else if (weather == Weather.Fog)
             {
-                fogs = MakePool("fx.fog", fogPuffs, 1f);
+                // 굵은 가닥과 가는 가닥을 섞어 겹겹이 흐르게 한다(둥근 덩어리 하나만 쓰면 안개로 안 보였다).
+                var thick = MakePool("fx.fog", fogPuffs / 2, 1f);
+                var thin = MakePool("fx.fog.thin", fogPuffs - fogPuffs / 2, 1f);
+                fogs = new Transform[thick.Length + thin.Length];
+                System.Array.Copy(thick, 0, fogs, 0, thick.Length);
+                System.Array.Copy(thin, 0, fogs, thick.Length, thin.Length);
                 var area = Area();
-                foreach (var f in fogs) f.position = RandomIn(area);
+                for (int i = 0; i < fogs.Length; i++)
+                {
+                    // 가닥마다 높이 칸을 나눠 고르게 겹치게 하고, 칸 안에서만 조금 흔든다(한쪽에 몰리지 않게)
+                    // 굵은 가닥은 짝수 칸, 가는 가닥은 홀수 칸에 두어 굵기가 번갈아 겹친다
+                    int slot = i < thick.Length ? i * 2 : (i - thick.Length) * 2 + 1;
+                    float row = (Mathf.Min(slot, fogs.Length - 1) + 0.2f + (float)rng.NextDouble() * 0.6f) / fogs.Length;
+                    fogs[i].position = new Vector3(area.xMin + (float)rng.NextDouble() * area.width, area.yMin + row * area.height, 0f);
+                }
             }
         }
 
@@ -132,8 +145,10 @@ namespace BrambleSong.Art
             for (int i = 0; i < fogs.Length; i++)
             {
                 var p = fogs[i].position;
-                p.x += fogSpeed * (0.6f + (i % 3) * 0.2f) * dt;
-                if (p.x > area.xMax + 3f) p.x = area.xMin - 3f;
+                // 가닥마다 빠르기를 달리해 겹이 서로 미끄러지듯 흐른다(앞뒤 깊이감)
+                p.x += fogSpeed * (0.5f + (i % 3) * 0.25f) * dt;
+                // 가닥이 10유닛(160픽셀)이라 화면 밖으로 다 나간 뒤 반대쪽에서 들어오게 여유를 둔다
+                if (p.x > area.xMax + FogWrapMargin) p.x = area.xMin - FogWrapMargin;
                 if (p.y < area.yMin || p.y > area.yMax) p.y = area.yMin + (float)rng.NextDouble() * area.height;
                 fogs[i].position = p;
             }
