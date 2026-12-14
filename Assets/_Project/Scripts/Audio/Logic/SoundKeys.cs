@@ -1,6 +1,8 @@
 // 역할: 다른 코드가 소리를 부를 때 쓰는 키 이름 모음. 글자를 직접 적다 틀리면 소리가 조용히 안 나므로 여기 상수만 쓴다.
 // 붙이는 곳: 없음 (엔진 없는 코드). 테스트가 이 키가 모두 SoundBank에 있는지 검사한다.
 // 달래기 반주·어울림 겹·악기 음 키는 CalmChart.BackingKey / HarmonyKey, CalmSongBook.NoteKey로 얻는다.
+using Unity.Scripting.LifecycleManagement;
+
 namespace BrambleSong.Logic.Sound
 {
     public static class SoundKeys
@@ -9,12 +11,28 @@ namespace BrambleSong.Logic.Sound
         public const string MusicTitle = "music.title";       // 메인화면
         public const string MusicOptions = "music.options";   // 옵션 창
         public const string MusicTutorial = "music.tutorial"; // 튜토리얼
-        public const string MusicVillage = "music.village";   // 마을
+        public const string MusicVillage = "music.village";   // 마을 (중간 크기)
+        public const string MusicVillageSmall = "music.village.small"; // 막 시작한 작은 마을
+        public const string MusicVillageFull = "music.village.full";   // 다 자란 마을
+
+        /// <summary>
+        /// 마을이 자라면 곡도 풍성해진다(마을은 "꾸미기"보다 "성장"). totalBuildingLevels = 모든 건물 레벨의 합(처음 2, 최대 18).
+        /// 4 이하 작은 마을(리드와 기타만), 9 이하 중간(하프·북), 그 위는 다 자란 마을(피리·현·종까지).
+        /// </summary>
+        public static string VillageMusic(int totalBuildingLevels)
+        {
+            if (totalBuildingLevels <= 4) return MusicVillageSmall;
+            if (totalBuildingLevels <= 9) return MusicVillage;
+            return MusicVillageFull;
+        }
         public const string MusicMap = "music.map";           // 서식지 지도
         public const string MusicGlade = "music.glade";       // 숲속 빈터
         public const string MusicSpring = "music.spring";     // 샘가
         public const string MusicSwamp = "music.swamp";       // 늪
         public const string MusicCave = "music.cave";         // 동굴 입구
+        public const string MusicGladeNight = "music.glade.night";   // 숲속 빈터 밤(자장가)
+        public const string MusicSpringNight = "music.spring.night"; // 샘가 밤
+        public const string MusicSwampNight = "music.swamp.night";   // 늪 밤
         public const string MusicBattle = "music.battle";     // 사나운 괴물과 싸움
 
         // 짧은 곡
@@ -98,6 +116,25 @@ namespace BrambleSong.Logic.Sound
         public const string AmbNight = "amb.night";
         public const string AmbVillage = "amb.village";
 
+        /// <summary>
+        /// 괴물 울음소리 키(눈치챘을 때, 친해졌을 때). 울음이 없는 종은 기본 울음을 준다.
+        /// 글자를 매번 합치지 않게 종마다 한 번만 만들어 둔다(성능 규칙).
+        /// </summary>
+        public static string MonsterCall(string speciesId)
+        {
+            if (string.IsNullOrEmpty(speciesId)) return MonsterCallDefault;
+            string key;
+            if (callKeys.TryGetValue(speciesId, out key)) return key;
+            key = System.Array.IndexOf(MonsterCallBook.Species, speciesId) >= 0 ? "monster.call." + speciesId : MonsterCallDefault;
+            callKeys[speciesId] = key;
+            return key;
+        }
+
+        public const string MonsterCallDefault = "monster.call.mouse";
+
+        [NoAutoStaticsCleanup] // 바뀌지 않는 글자 표라 빠른 Play에서 남아도 된다
+        private static readonly System.Collections.Generic.Dictionary<string, string> callKeys = new System.Collections.Generic.Dictionary<string, string>();
+
         /// <summary>서식지 연주 놀이 반주 키(HabitatBackingBook). 가락 없이 화음만 흐른다.</summary>
         public static string HabitatBacking(HabitatId id)
         {
@@ -107,6 +144,21 @@ namespace BrambleSong.Logic.Sound
                 case HabitatId.Swamp: return "habitat.backing.swamp";
                 case HabitatId.Cave: return "habitat.backing.cave";
                 default: return "habitat.backing.glade";
+            }
+        }
+
+        /// <summary>
+        /// 시간대에 맞는 서식지 배경음악 키. 밤에는 같은 조의 느린 자장가 변주가 나온다(동굴은 늘 어두워 하나).
+        /// </summary>
+        public static string HabitatMusic(HabitatId id, TimeSlot time)
+        {
+            if (time != TimeSlot.Night) return HabitatMusic(id);
+            switch (id)
+            {
+                case HabitatId.Spring: return MusicSpringNight;
+                case HabitatId.Swamp: return MusicSwampNight;
+                case HabitatId.Cave: return MusicCave;
+                default: return MusicGladeNight;
             }
         }
 

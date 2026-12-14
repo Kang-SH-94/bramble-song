@@ -70,7 +70,7 @@ namespace BrambleSong.Tests
         [Test]
         public void EventsAreReachableAndPhrasesNeverRepeatBackToBack()
         {
-            int stones = 0, herds = 0;
+            int stones = 0, herds = 0, lost = 0, fireflies = 0;
             foreach (var h in HabitatCatalog.All.Values)
                 for (int day = 1; day <= 12; day++)
                     foreach (TimeSlot t in new[] { TimeSlot.Morning, TimeSlot.Day, TimeSlot.Evening, TimeSlot.Night })
@@ -89,6 +89,21 @@ namespace BrambleSong.Tests
                             // 돌 앞(아래 칸)에 서서 들을 수 있어야 한다
                             Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, new GridPoint(plan.At.X, plan.At.Y - 1)));
                         }
+                        else if (plan.Kind == HabitatEventKind.FireflyChoir)
+                        {
+                            fireflies++;
+                            Assert.IsTrue(t == TimeSlot.Evening || t == TimeSlot.Night, "반딧불은 저녁·밤만");
+                            Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, plan.At));
+                        }
+                        else if (plan.Kind == HabitatEventKind.LostOne)
+                        {
+                            lost++;
+                            Assert.AreNotEqual(TimeSlot.Night, t, "밤에는 길 잃은 괴물이 없다");
+                            Assert.IsTrue(layout.Reachable(HabitatCatalog.Entrance, plan.At), "길 잃은 괴물에게 갈 수 있다");
+                            var home = h.Spots[plan.LostHomeSpot];
+                            Assert.GreaterOrEqual(TrailRules.Dist(home.X, home.Y, plan.At.X, plan.At.Y), HabitatEventRules.LostMinTrip);
+                            Assert.AreEqual(plan.LostCall, again.LostCall);
+                        }
                         else
                         {
                             herds++;
@@ -99,6 +114,21 @@ namespace BrambleSong.Tests
                     }
             Assert.Greater(stones, 0);
             Assert.Greater(herds, 0);
+            Assert.Greater(lost, 0);
+            Assert.Greater(fireflies, 0);
+        }
+
+        [Test]
+        public void LostOneRewardTeachesInstrumentOnce()
+        {
+            var save = new SaveData();
+            int coins = save.Coins;
+            var r = HabitatEventRules.LostReward(save, HabitatId.Glade, "mouse", new SeededRandom(1));
+            Assert.IsTrue(r.LearnedInstrument);
+            Assert.AreEqual(coins + 5, save.Coins);
+            Assert.AreEqual(1, r.Materials.Count);
+            var again = HabitatEventRules.LostReward(save, HabitatId.Glade, "mouse", new SeededRandom(1));
+            Assert.IsFalse(again.LearnedInstrument);
         }
 
         [Test]

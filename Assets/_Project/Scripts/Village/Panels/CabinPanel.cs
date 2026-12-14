@@ -130,6 +130,9 @@ namespace BrambleSong.Village
             ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
             foreach (var baby in report.Hatched)
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
+            for (int i = 0; i < report.Gifts.Length; i++)
+                if (report.Gifts[i] > 0)
+                    ReportLines.Add(VillageText.Format("village.report.gift", "목장 괴물들이 {0} {1}개를 물어 왔어요", VillageText.MaterialName((CraftMaterial)i), report.Gifts[i]));
             if (report.TrainedLevelUps > 0)
                 ReportLines.Add(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps));
             SleepStarted = true;

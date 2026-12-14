@@ -1,5 +1,6 @@
-// 역할: 서식지의 우연한 사건을 화면에 놓고 돌린다. 노래하는 돌(돌이 부르는 가락 토막을 따라 불기)과
-//       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기).
+// 역할: 서식지의 우연한 사건을 화면에 놓고 돌린다. 노래하는 돌(돌이 부르는 가락 토막을 따라 불기),
+//       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기), 길 잃은 괴물(우는 가락에 대답해 둥지 덤불까지 데려다주기),
+//       반딧불 합창(저녁·밤, 토막 네 가지를 모두 들려주면 반딧불이 다 켜짐).
 // 붙이는 곳: 없음. HabitatController가 Begin에서 만들고(평범한 클래스) 매 프레임 Update를, 토막을 불 때 OnPhrase를 부른다.
 //            글자 화면은 HabitatScreen이 DrawGui를 부른다.
 // 규칙(언제, 어디에, 무엇을 얻는지)은 Logic/HabitatEventRules가 정한다.
@@ -29,6 +30,17 @@ namespace BrambleSong
         public bool StoneBusy { get { return Stone == StoneState.Singing || Stone == StoneState.Echo; } }
         /// <summary>무리가 보이고 아직 꾀지 않았는지(연주 키 안내를 띄울 때).</summary>
         public bool HerdLurable { get { return herdSpawned && !herdGone && !herdLured && !herdStartled; } }
+        /// <summary>대답을 기다리는 길 잃은 괴물이 가까이 있는지(악기 꺼내기 안내를 띄울 때).</summary>
+        public bool FireflyNear(Vector2 player)
+        {
+            return Plan.Kind == HabitatEventKind.FireflyChoir && !FireflyDone && Vector2.Distance(player, fireflyCenter) < HabitatEventRules.FireflyRange;
+        }
+
+        public bool LostNear(Vector2 player)
+        {
+            return Plan.Kind == HabitatEventKind.LostOne && Lost == LostState.Waiting && lostActor != null
+                && Vector2.Distance(player, lostActor.transform.position) < HabitatEventRules.LostHearRange;
+        }
         public int HerdCharm { get; private set; }
 
         private SpriteRenderer stoneRenderer;
@@ -46,10 +58,54 @@ namespace BrambleSong
         private float herdPause; // 가락을 듣고 멈춰 서서 바라보는 남은 시간
         private Vector2 lastPlayer;
 
-        public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout)
+        // 길 잃은 괴물
+        public enum LostState { Waiting = 0, Following = 1, Home = 2 }
+        public LostState Lost { get; private set; }
+        private Actor lostActor;
+        private Vector2 lostHome;
+        private float lostCryTimer = 1f;
+        private bool lostNoticed;
+        /// <summary>길 잃은 괴물이 마지막으로 운 시각(게임 시간). 머리 위 말풍선을 잠깐 띄운다.</summary>
+        public float LostCriedAt { get; private set; } = -10;
+
+        // 반딧불 합창
+        public const int FireflyCount = 9;
+        private SpriteRenderer[] fireflies;
+        private Vector2[] fireflyOffsets;
+        private Vector2 fireflyCenter;
+        private readonly bool[] fireflyHeard = new bool[4];
+        private int fireflyLit;
+        private float fireflyAlpha = 0.2f;
+        private bool fireflyNoticed;
+        public bool FireflyDone { get { return fireflyLit >= 4; } }
+
+        public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout, HabitatSpec habitat)
         {
             if (plan == null) return null;
             var ev = new HabitatEvents { Plan = plan };
+            if (plan.Kind == HabitatEventKind.FireflyChoir)
+            {
+                ev.fireflyCenter = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.8f);
+                ev.fireflies = new SpriteRenderer[FireflyCount];
+                ev.fireflyOffsets = new Vector2[FireflyCount];
+                // 반딧불 자리는 씨앗으로 정한다(같은 사건이면 같은 모양). 무릎~머리 높이에 흩어 둔다.
+                var rng = new SeededRandom(plan.At.X * 131 + plan.At.Y * 7);
+                for (int i = 0; i < FireflyCount; i++)
+                {
+                    ev.fireflyOffsets[i] = new Vector2((float)(rng.NextDouble() * 3 - 1.5), (float)(rng.NextDouble() * 1.6 - 0.4));
+                    var r = HabitatWorld.Place(parent, "fx.firefly", ev.fireflyCenter + ev.fireflyOffsets[i]);
+                    r.sortingOrder = 40; // 사람·괴물 위에 떠 있는 빛
+                    r.color = new Color(1, 1, 1, ev.fireflyAlpha);
+                    ev.fireflies[i] = r;
+                }
+            }
+            if (plan.Kind == HabitatEventKind.LostOne)
+            {
+                ev.lostActor = Actor.Create(parent, "LostOne", "monster." + plan.HerdSpecies, new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.3f), "s");
+                ev.lostActor.WalkFps = 8;
+                var home = habitat.Spots[plan.LostHomeSpot];
+                ev.lostHome = new Vector2(home.X + 0.5f, home.Y + 0.3f);
+            }
             if (plan.Kind == HabitatEventKind.SingingStone)
             {
                 ev.StonePos = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.1f);
@@ -88,7 +144,140 @@ namespace BrambleSong
         public void Update(HabitatController ctrl, SaveData save, float dt)
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) UpdateStone(ctrl, dt);
+            else if (Plan.Kind == HabitatEventKind.LostOne) UpdateLost(ctrl, save, dt);
+            else if (Plan.Kind == HabitatEventKind.FireflyChoir) UpdateFireflies(ctrl, dt);
             else UpdateHerd(ctrl, dt);
+        }
+
+        // ---------- 반딧불 합창 ----------
+
+        private void UpdateFireflies(HabitatController ctrl, float dt)
+        {
+            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f)
+            {
+                fireflyNoticed = true;
+                ctrl.Say(Hud.Text("event.firefly.appear", "희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?"));
+            }
+            // 밝기는 켜진 수를 따라 천천히 오른다(깜빡임 없이, 작업 규칙 10번). 위치는 천천히 떠돈다.
+            float target = 0.2f + 0.2f * fireflyLit;
+            fireflyAlpha = Mathf.MoveTowards(fireflyAlpha, target, dt * 0.8f);
+            float t = ctrl.Elapsed;
+            for (int i = 0; i < fireflies.Length; i++)
+            {
+                var o = fireflyOffsets[i];
+                var drift = new Vector2(Mathf.Sin(t * 0.7f + i * 1.3f) * 0.25f, Mathf.Sin(t * 0.5f + i * 2.1f) * 0.18f);
+                fireflies[i].transform.position = fireflyCenter + o + drift;
+                var c = fireflies[i].color;
+                if (Mathf.Abs(c.a - fireflyAlpha) > 0.004f) fireflies[i].color = new Color(1, 1, 1, fireflyAlpha);
+            }
+        }
+
+        private bool FireflyPhrase(HabitatController ctrl, SaveData save, PhraseKind kind)
+        {
+            if (FireflyDone) return false;
+            if (Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) > HabitatEventRules.FireflyRange) return false;
+            if (fireflyHeard[(int)kind])
+            {
+                ctrl.Say(Hud.Text("event.firefly.same", "이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요."));
+                return true;
+            }
+            fireflyHeard[(int)kind] = true;
+            fireflyLit++;
+            if (!FireflyDone) return true;
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            var r = HabitatEventRules.FireflyReward(save);
+            ctrl.ShowAllHidden();
+            ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 괴물 덤불이 어디서든 흔들려 보여요."));
+            ctrl.NoteEventReward(r);
+            ctrl.HearSong(HabitatEventKind.FireflyChoir);
+            return true;
+        }
+
+        // ---------- 길 잃은 괴물 ----------
+
+        private void UpdateLost(HabitatController ctrl, SaveData save, float dt)
+        {
+            if (Lost == LostState.Home) return;
+            Vector2 player = ctrl.Player.transform.position;
+            Vector2 pos = lostActor.transform.position;
+            float d = Vector2.Distance(player, pos);
+            if (Lost == LostState.Waiting)
+            {
+                lostActor.Moving = false;
+                if (d > 9f || ctrl.Phase != HabitatPhase.Explore) return;
+                if (!lostNoticed)
+                {
+                    lostNoticed = true;
+                    ctrl.Say(Hud.Format("event.lost.appear", "길 잃은 {0} 울고 있어요. 우는 가락과 같은 가락으로 대답해 볼까요?", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")));
+                }
+                // 몇 초마다 운다(같은 토막을 괴물 목소리로). 목동이 듣고 따라 할 수 있게 느긋하게.
+                lostCryTimer -= dt;
+                if (lostCryTimer > 0) return;
+                lostCryTimer = 5f;
+                Cry(ctrl);
+                return;
+            }
+            // 따라오기: 목동 뒤 1.4칸까지 걸어온다. 막힌 칸은 피하고(땅 규칙), 너무 멀어지면 멈춰 기다린다.
+            if (d > 11f)
+            {
+                Lost = LostState.Waiting;
+                lostCryTimer = 1.5f;
+                ctrl.Say(Hud.Text("event.lost.wait", "너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해 줘요."));
+                return;
+            }
+            bool walk = d > 1.4f;
+            if (walk)
+            {
+                var next = Vector2.MoveTowards(pos, player, 4.6f * dt);
+                if (ctrl.Blocked(next))
+                {
+                    // 축마다 따로 시도해 벽을 따라 미끄러진다(목동 걷기와 같은 방식).
+                    var nx = new Vector2(next.x, pos.y);
+                    var ny = new Vector2(pos.x, next.y);
+                    next = !ctrl.Blocked(nx) ? nx : !ctrl.Blocked(ny) ? ny : pos;
+                }
+                if (Mathf.Abs(next.x - pos.x) > 0.001f) lostActor.FacingX = Mathf.Sign(next.x - pos.x);
+                lostActor.transform.position = next;
+            }
+            lostActor.Moving = walk;
+            if (Vector2.Distance(lostActor.transform.position, lostHome) > HabitatEventRules.LostHomeRange) return;
+            // 둥지 덤불에 닿았다: 덤불로 쏙 들어가고 고마움의 선물.
+            Lost = LostState.Home;
+            HabitatFx.Poof(ctrl.transform, lostActor.transform.position);
+            lostActor.gameObject.SetActive(false);
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            var r = HabitatEventRules.LostReward(save, ctrl.Habitat.Id, Plan.HerdSpecies, ctrl.VisitRandom);
+            var spec = MonsterCatalog.Get(Plan.HerdSpecies);
+            if (r.LearnedInstrument && spec != null)
+                ctrl.Say(Hud.Format("event.lost.home_learned", "{0} 둥지 덤불로 돌아갔어요! 덤불 속에서 {1} 소리를 좋아한다는 노래가 들려요. 도감에 적었어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가"), HintText.InstrumentName(spec.LikedInstrument)));
+            else
+                ctrl.Say(Hud.Format("event.lost.home", "{0} 둥지 덤불로 돌아갔어요! 고마움의 선물을 두고 갔어요.", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")));
+            ctrl.NoteEventReward(r);
+        }
+
+        private void Cry(HabitatController ctrl)
+        {
+            ctrl.Sound.Voice(Plan.LostCall, 0);
+            LostCriedAt = ctrl.Elapsed;
+        }
+
+        private bool LostPhrase(HabitatController ctrl, PhraseKind kind)
+        {
+            if (Lost != LostState.Waiting) return false;
+            if (Vector2.Distance(ctrl.Player.transform.position, lostActor.transform.position) > HabitatEventRules.LostHearRange) return false;
+            if (kind != Plan.LostCall)
+            {
+                ctrl.Say(Hud.Text("event.lost.other", "고개를 갸웃해요. 우는 가락을 잘 듣고 같은 가락으로 대답해요."));
+                lostCryTimer = 2.5f;
+                return true;
+            }
+            Lost = LostState.Following;
+            AudioService.PlaySfx(SoundKeys.ProbeRight, 0.7f);
+            var home = ctrl.Habitat.Spots[Plan.LostHomeSpot];
+            string dir = HabitatTrail.DirectionName(TrailRules.DirectionKey(Plan.At, home));
+            ctrl.Say(Hud.Format("event.lost.follow", "졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기를 넣고(E) 데려다줘요.", dir));
+            ctrl.Bushes[Plan.LostHomeSpot].RustleUntil = ctrl.Elapsed + 4f;
+            return true;
         }
 
         // ---------- 노래하는 돌 ----------
@@ -121,6 +310,8 @@ namespace BrambleSong
         public bool OnPhrase(HabitatController ctrl, SaveData save, IRandom random, PhraseKind kind)
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) return StonePhrase(ctrl, save, random, kind);
+            if (Plan.Kind == HabitatEventKind.LostOne) return LostPhrase(ctrl, kind);
+            if (Plan.Kind == HabitatEventKind.FireflyChoir) return FireflyPhrase(ctrl, save, kind);
             return HerdPhrase(ctrl, save, kind);
         }
 
@@ -299,6 +490,11 @@ namespace BrambleSong
         /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다.</summary>
         public void DrawGui(HabitatController ctrl, GameRoot root, float s)
         {
+            if (Plan.Kind == HabitatEventKind.LostOne)
+            {
+                DrawLostBubble(ctrl, root, s);
+                return;
+            }
             if (Plan.Kind != HabitatEventKind.SingingStone || !StoneBusy) return;
             var p = root.View.WorldToGui(new Vector3(StonePos.x, StonePos.y + 2.3f, 0));
             int n = Plan.Phrase.Length;
@@ -317,6 +513,19 @@ namespace BrambleSong
                 Hud.Fill(r, c);
                 if (shown) GUI.Label(r, PhraseKeyLabel(Plan.Phrase[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
             }
+        }
+
+        /// <summary>길 잃은 괴물이 울 때 머리 위 말풍선에 우는 가락의 키를 잠깐 띄운다(소리를 못 들어도 알 수 있게).</summary>
+        private void DrawLostBubble(HabitatController ctrl, GameRoot root, float s)
+        {
+            if (Lost != LostState.Waiting || ctrl.Elapsed - LostCriedAt > 2f) return;
+            var p = root.View.WorldToGui(lostActor.transform.position + new Vector3(0, 1.5f, 0));
+            float cell = 24 * s;
+            var box = new Rect(p.x - cell / 2 - 4 * s, p.y - cell - 8 * s, cell + 8 * s, cell + 8 * s);
+            Hud.Box(box, 0.75f);
+            var r = new Rect(box.x + 4 * s, box.y + 4 * s, cell, cell);
+            Hud.Fill(r, new Color(0.95f, 0.85f, 0.5f));
+            GUI.Label(r, PhraseKeyLabel(Plan.LostCall), Hud.Style(11, TextAnchor.MiddleCenter, true));
         }
 
         public static string PhraseKeyLabel(PhraseKind k)
