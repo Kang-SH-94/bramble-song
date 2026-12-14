@@ -66,3 +66,6 @@ __pycache__/
 # 빌드 설정: BootSceneSetup이 에디터를 열 때마다 시작 씬을 등록한다. 시작 씬의 .meta(GUID)가 git에 없어
 # PC마다 GUID가 달라지므로 이 파일도 PC마다 달라진다(작업 규칙 4번).
 /ProjectSettings/EditorBuildSettings.asset
+
+# Unity 6가 PC마다 따로 만드는 패키지 관리 서명 파일(내용이 PC·계정마다 다르다)
+/ProjectSettings/PackageManager.policy
