@@ -113,6 +113,10 @@ namespace BrambleSong.Village
             switch (id)
             {
                 case MilestoneId.FirstFierce: return VillageText.Get("milestone.fierce", "사나운 괴물 길들이기");
+                case MilestoneId.AllInstruments: return VillageText.Get("milestone.instruments", "악기 셋 모두 갖기");
+                case MilestoneId.Serenades10: return VillageText.Format("milestone.serenades", "저녁 연주 {0}번 하기", target);
+                case MilestoneId.FriendsAll: return VillageText.Format("milestone.friends_all", "이웃 넷 모두와 ♥{0}", FriendshipRules.HeartsPerGift);
+                case MilestoneId.BestFriend: return VillageText.Format("milestone.best_friend", "이웃 한 명과 ♥{0}", target);
                 case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 괴물 키우기");
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return VillageText.Format("milestone.requests", "의뢰 {0}개 마치기", target);
@@ -126,6 +130,10 @@ namespace BrambleSong.Village
             switch (id)
             {
                 case MilestoneId.FirstFierce: return "monster.boar.idle.0";
+                case MilestoneId.AllInstruments: return "icon.harp";
+                case MilestoneId.Serenades10: return "icon.flute";
+                case MilestoneId.FriendsAll: return "neighbor.soso.idle.0";
+                case MilestoneId.BestFriend: return "neighbor.daon.idle.0";
                 case MilestoneId.FirstVariant: return "monster.mouse.variant.idle.0";
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return "village.board";

@@ -126,6 +126,8 @@ namespace BrambleSong.Logic
         public int SerenadeDay;
         /// <summary>그날 연주한 악기. 이 악기를 좋아하는 괴물이 그날 기분이 좋다.</summary>
         public Instrument SerenadeInstrument;
+        /// <summary>지금까지 저녁 연주를 한 횟수(수집 기록 "저녁 연주 10번").</summary>
+        public int SerenadesDone;
 
         public DexEntry DexFor(string speciesId)
         {

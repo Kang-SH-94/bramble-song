@@ -50,6 +50,7 @@ namespace BrambleSong.Logic
             var check = Check(save, instrument);
             if (check != SerenadeResult.Played) return check;
             save.SerenadeDay = save.Day;
+            save.SerenadesDone++;
             save.SerenadeInstrument = instrument;
             foreach (var m in save.Ranch)
             {
