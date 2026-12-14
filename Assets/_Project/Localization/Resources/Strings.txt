@@ -169,12 +169,14 @@ village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の
 village.report.income	목장 수입 +{0}냥	Ranch income +{0} coins	牧場の収入 +{0}コイン	牧场收入 +{0}金币
 village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an egg!	{0}が卵から生まれました!	{0}从蛋里出来了!
 village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} monsters leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只怪物升级了
+village.report.gift	목장 괴물들이 {0} {1}개를 물어 왔어요	Your ranch monsters brought back {0} x{1}	牧場の怪物たちが{0}を{1}個くわえてきました	牧场的怪物们叼回了{1}个{0}
 village.shop.buy	사기 {0}냥	Buy {0} coins	買う {0}コイン	购买 {0}金币
 village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments are crafted at the workshop	楽器は楽器工房で作ります	乐器在乐器工坊制作
 village.plot_sign	{0} 지을 곳	{0} (empty lot)	{0}の建設予定地	{0}建造地
 village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
+village.toast.gift_hint	먹이를 먹은 괴물은 다음 아침에 재료를 물어 오기도 해요	Fed monsters sometimes bring back materials the next morning	エサを食べた怪物は、次の朝に素材をくわえてくることがあります	吃过饲料的怪物，第二天早上有时会叼回材料
 village.toast.sold	{0}을(를) 보냈어요. +{1}냥	Said goodbye to {0}. +{1} coins	{0}を送り出しました。+{1}コイン	送走了{0}。+{1}金币
 village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요	Crafted the {0}! Switch to it in habitats with {1}	{0}を作りました! すみかで{1}で持ちかえられます	制作了{0}! 在栖息地按{1}切换
 village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化
@@ -436,3 +438,33 @@ request.giver.0	목수 보리	Bori the carpenter	大工のボリ	木匠波莉
 request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药人米露
 request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
 request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
+calm.g.part.tail	꼬리	Tail	しっぽ	尾巴
+calm.g.part.paw	앞발	Paw	前足	前爪
+calm.g.part.ear	귀	Ears	耳	耳朵
+calm.g.part.head	고개	Head	首	头
+calm.g.phrase.fall	내려오는 가락	Falling tune	下りる旋律	下行旋律
+calm.g.phrase.swell	포근한 화음	Warm chord	やさしい和音	温柔和弦
+calm.g.phrase.bounce	통통 튀는 가락	Bouncy tune	はねる旋律	跳跃旋律
+calm.g.phrase.trill	반짝이는 떨림	Sparkle trill	きらめくトリル	闪烁颤音
+calm.taste.1	좋아함: 내려오는 가락	Likes: falling tune	好き: 下りる旋律	喜欢：下行旋律
+calm.taste.2	좋아함: 포근한 화음	Likes: warm chord	好き: やさしい和音	喜欢：温柔和弦
+calm.taste.3	좋아함: 통통 튀는 가락	Likes: bouncy tune	好き: はねる旋律	喜欢：跳跃旋律
+calm.taste.4	좋아함: 반짝이는 떨림	Likes: sparkle trill	好き: きらめくトリル	喜欢：闪烁颤音
+calm.taste.5	좋아함: 바뀌는 가락	Likes: changing tunes	好き: 変わる旋律	喜欢：变化的旋律
+calm.taste.6	좋아함: 같은 가락 묵직하게	Likes: steady repeats	好き: 同じ旋律を重く	喜欢：沉稳地重复
+calm.taste.7	싫어함: 반짝이는 떨림	Dislikes: sparkle trill	苦手: きらめくトリル	讨厌：闪烁颤音
+calm.taste.8	싫어함: 쉴 틈 없이 불기	Dislikes: nonstop playing	苦手: 休まず吹く	讨厌：不停地吹
+calm.taste.9	싫어함: 같은 가락 반복	Dislikes: same tune again	苦手: 同じ旋律のくり返し	讨厌：重复同一旋律
+calm.taste.10	싫어함: 통통 튀는 가락	Dislikes: bouncy tune	苦手: はねる旋律	讨厌：跳跃旋律
+calm.g.call	괴물 부름	Monster calls	よびかけ	怪物呼唤
+calm.g.answer	내 대답 (빈 박은 자유)	Your answer (free on empty beats)	こたえ (空き拍は自由)	你的回应 (空拍自由)
+calm.g.your_turn	대답해요!	Your turn!	こたえて！	该你了！
+calm.g.learned	알아낸 취향	Tastes learned	わかった好み	已知喜好
+calm.g.learned_empty	대답 마디의 빈 박에 더 불어 보세요	Try playing on empty beats	空いた拍で吹いてみよう	在空拍上多吹吹看
+calm.g.clean	마음이 통했어요!	In tune!	心が通じた！	心意相通！
+calm.g.motif	좋아하는 가락!	Favorite tune!	好きな旋律！	最爱的旋律！
+calm.g.wrong	다른 몸짓이었어요	Different gesture	ちがう仕草	不是这个动作
+calm.g.interrupt	아직 부르는 중이에요	Still calling	まだよんでいる	还在呼唤
+calm.g.free	자유 가락	Free tune	自由な旋律	自由旋律
+calm.g.countin	괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.	The monster calls with gestures. Answer with the same keys next bar.	怪物が仕草でよびかけます。次の小節で同じキーでこたえて。	怪物先用动作呼唤，下一小节用同样的键回应。
+habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올라요.	You found its favorite tune! Calm rises a lot.	好きな旋律を見つけた！やすらぎが大きく上がります。	找到了它最爱的旋律！安心值大幅上升。
