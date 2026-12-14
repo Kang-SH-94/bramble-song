@@ -29,6 +29,7 @@ namespace BrambleSong
         {
             fallbackFont = null;
             styles.Clear(); // 지난 Play의 글꼴을 쥔 글자 모양을 버린다
+            measureContent.text = null;
             // Localizer·CustomFont는 LocHookup이 BeforeSceneLoad에서 다시 꽂는다.
         }
 
@@ -112,11 +113,29 @@ namespace BrambleSong
         }
 
         /// <summary>키 그림 칸(작업 규칙 10번: 조작 안내는 키 판 + 짧은 동작 글).</summary>
+        // 글 크기를 잴 때 쓰는 그릇. OnGUI는 한 프레임에 여러 번 불려서 new GUIContent를 하면 가비지가 쌓인다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly GUIContent measureContent = new GUIContent();
+
+        /// <summary>글이 칸 너비에서 줄바꿈된 높이. 길이가 바뀌는 글은 이걸로 칸 높이를 정한다(작업 규칙 2번).</summary>
+        public static float TextHeight(string text, GUIStyle style, float width)
+        {
+            measureContent.text = text;
+            return style.CalcHeight(measureContent, width);
+        }
+
+        /// <summary>글이 한 줄일 때의 너비.</summary>
+        public static float TextWidth(string text, GUIStyle style)
+        {
+            measureContent.text = text;
+            return style.CalcSize(measureContent).x;
+        }
+
         public static float KeyCap(float x, float y, string key, string action)
         {
             float s = UiScale;
             var ks = Style(11, TextAnchor.MiddleCenter, true);
-            float kw = Mathf.Max(22 * s, ks.CalcSize(new GUIContent(key)).x + 10 * s);
+            float kw = Mathf.Max(22 * s, TextWidth(key, ks) + 10 * s);
             var kr = new Rect(x, y, kw, 20 * s);
             Fill(kr, new Color(0.93f, 0.89f, 0.78f));
             var c = ks.normal.textColor;
@@ -124,7 +143,7 @@ namespace BrambleSong
             GUI.Label(kr, key, ks);
             ks.normal.textColor = c;
             var ls = Style(11, TextAnchor.MiddleLeft);
-            float lw = ls.CalcSize(new GUIContent(action)).x;
+            float lw = TextWidth(action, ls);
             GUI.Label(new Rect(kr.xMax + 5 * s, y, lw + 4, 20 * s), action, ls);
             return kr.xMax + 5 * s + lw + 14 * s;
         }

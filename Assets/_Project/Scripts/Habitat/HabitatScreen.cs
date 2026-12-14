@@ -109,7 +109,7 @@ namespace BrambleSong
             if (text == null) return;
             var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
             var st = Hud.Style(11);
-            float w = st.CalcSize(new GUIContent(text)).x + 40 * s;
+            float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
             var r = new Rect(p.x - w / 2, p.y - 12 * s, w, 22 * s);
             Hud.Box(r, 0.7f);
             Hud.KeyCap(r.x + 4 * s, r.y + 1 * s, PlayInput.KeyName("Interact"), text);
