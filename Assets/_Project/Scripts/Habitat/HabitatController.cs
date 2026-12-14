@@ -25,6 +25,8 @@ namespace BrambleSong
         public FaintTrace Trace;
         public bool Examined;
         public bool Done;
+        /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
+        public bool IsTrailDen;
         /// <summary>바닥 단서 그림(없으면 null).</summary>
         public SpriteRenderer Clue;
     }
@@ -107,6 +109,8 @@ namespace BrambleSong
         public readonly List<BushSpot> Bushes = new List<BushSpot>();
         public readonly List<CompanionState> Companions = new List<CompanionState>();
         public FierceState Fierce { get; private set; }
+        /// <summary>오늘의 흔적 길(없으면 null). HabitatTrail이 그림과 살피기를 맡는다.</summary>
+        public HabitatTrail Trail { get; private set; }
 
         /// <summary>발소리 경계(0~100). 숨은 괴물이 있을 때만 오른다.</summary>
         public double ExploreAlert { get; private set; }
@@ -181,6 +185,9 @@ namespace BrambleSong
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
+            // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
+            var trailPlan = TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId));
+            Trail = HabitatTrail.Create(transform, trailPlan, HasAbility(CompanionAbility.Clue));
             SnapCamera(true);
             PlayHabitatMusic();
             AudioService.PlayAmbience(SoundKeys.HabitatAmbience(habitatId, time));
@@ -192,6 +199,7 @@ namespace BrambleSong
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Text("habitat.has_target", "어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요."));
+            if (Trail != null) Say(Hud.Text("trail.enter", "입구 근처에 반짝이는 흔적이 있어요. 따라가 보세요."));
         }
 
         // ---------- 만들기 ----------
@@ -324,8 +332,35 @@ namespace BrambleSong
                 StartProbe(null, Fierce.Spec);
                 return;
             }
+            int mark = Trail != null ? Trail.NearestReadable(Player.transform.position) : -1;
+            if (mark >= 0)
+            {
+                ReadTrail(mark);
+                return;
+            }
             var b = NearestBush();
             if (b != null) Examine(b);
+        }
+
+        // ---------- 흔적 길 ----------
+
+        private void ReadTrail(int mark)
+        {
+            AudioService.PlaySfx(SoundKeys.Clue);
+            Player.PlayAction("act.pickup", 0.5f);
+            Say(Trail.Read(mark, save));
+            if (!Trail.Finished) return;
+            // 끝 덤불에 금빛 변종이 숨어든다. 이제부터는 보통 숨은 괴물과 같은 길(흔들림, 발소리 경계, 악기, 달래기)을 탄다.
+            var den = Bushes[Trail.Plan.DenSpotIndex];
+            den.TargetId = Trail.Plan.SpeciesId;
+            den.IsTrailDen = true;
+            den.Done = false;
+        }
+
+        /// <summary>흔적 길은 서식지마다 하루 한 번: 잡았거나 놓치면 끝.</summary>
+        private void MarkTrailDone()
+        {
+            if (!save.DayTrailsDone.Contains((int)Habitat.Id)) save.DayTrailsDone.Add((int)Habitat.Id);
         }
 
         public BushSpot NearestBush()
@@ -359,6 +394,7 @@ namespace BrambleSong
             if (NearExit) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
             if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
                 return Hud.Text("habitat.prompt.tame", "지친 괴물 달래기");
+            if (Trail != null && Trail.NearestReadable(Player.transform.position) >= 0) return Hud.Text("habitat.prompt.trail", "흔적 살피기");
             var b = NearestBush();
             if (b == null) return null;
             if (b.TargetId != null && !b.Done) return Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기");
@@ -431,10 +467,22 @@ namespace BrambleSong
 
         // ---------- 발소리 경계 ----------
 
+        /// <summary>가장 가까운 숨은 괴물 덤불(흔적 길 끝 덤불이 열리면 숨은 괴물이 둘일 수 있다).</summary>
         private BushSpot HiddenTarget()
         {
-            foreach (var b in Bushes) if (b.TargetId != null && !b.Done) return b;
-            return null;
+            BushSpot best = null;
+            float bd = float.MaxValue;
+            foreach (var b in Bushes)
+            {
+                if (b.TargetId == null || b.Done) continue;
+                float d = Player != null ? Vector2.Distance(Player.transform.position, b.Pos) : 0;
+                if (d < bd)
+                {
+                    bd = d;
+                    best = b;
+                }
+            }
+            return best;
         }
 
         private void UpdateFootsteps(float dt)
@@ -468,7 +516,9 @@ namespace BrambleSong
         private void TargetFlees(BushSpot b, string message)
         {
             b.Done = true;
-            root.Day.FledToday.Add(EncounterRules.FledKey(Habitat.Id, b.TargetId));
+            // 흔적 길 괴물은 그날의 흔적 길만 끝내고, 같은 종의 보통 만남은 막지 않는다.
+            if (b.IsTrailDen) MarkTrailDone();
+            else root.Day.FledToday.Add(EncounterRules.FledKey(Habitat.Id, b.TargetId));
             ExploreAlert = 0;
             AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
@@ -816,6 +866,13 @@ namespace BrambleSong
             var s = Session;
             bool fierce = ActiveBush == null;
             bool variant = random.NextDouble() < 0.06;
+            // 흔적 길 끝에서 만난 괴물은 늘 금빛 변종(따라온 보상).
+            bool trailDen = ActiveBush != null && ActiveBush.IsTrailDen;
+            if (trailDen)
+            {
+                variant = true;
+                MarkTrailDone();
+            }
             var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
             var res = new TamingResult
             {
@@ -1137,6 +1194,7 @@ namespace BrambleSong
                 b.Renderer.color = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
                 if (b.Clue != null && b.Done && b.Clue.enabled) b.Clue.enabled = false;
             }
+            if (Trail != null) Trail.UpdateVisuals(Elapsed);
         }
 
         private float shakeLeft;
@@ -1188,7 +1246,8 @@ namespace BrambleSong
 
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 냥 +50·재료 +5,
-        /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기.
+        /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -1217,6 +1276,13 @@ namespace BrambleSong
             {
                 if (Plan.FierceId == null) Plan.FierceId = Habitat.FierceIds[0];
                 SpawnFierce();
+            }
+            if (k.f6Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
+            {
+                Vector2 at = Vector2.zero;
+                bool ok = Trail != null && Trail.NextUnreadPos(out at);
+                if (ok) Player.transform.position = at + new Vector2(0, -1.2f);
+                Say(ok ? "[시험] 다음 흔적 앞으로 왔어요." : "[시험] 지금 따라갈 흔적이 없어요.");
             }
             if (k.f5Key.wasPressedThisFrame && Fierce != null && !Fierce.Tamed)
             {
