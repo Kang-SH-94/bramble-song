@@ -127,6 +127,51 @@ namespace BrambleSong.Logic
             return ((long)x << 32) | (uint)y;
         }
 
+        /// <summary>그 방문에만 놓이는 물건(노래하는 돌 등)의 칸을 막는다. 서식지 배치는 들를 때마다 새로 만들므로 다음 방문에 남지 않는다.</summary>
+        public void BlockCell(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= HabitatCatalog.Width || y >= HabitatCatalog.Height) return;
+            blocked[x, y] = true;
+        }
+
+        /// <summary>두 칸 사이 걸어가는 길(4방향, 가장 짧은 길). 못 가면 null. 지나가는 괴물 무리가 땅 규칙을 지키게 쓴다.</summary>
+        public List<GridPoint> FindPath(GridPoint from, GridPoint to)
+        {
+            int w = HabitatCatalog.Width, h = HabitatCatalog.Height;
+            var prev = new int[w, h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) prev[x, y] = -1;
+            var q = new Queue<GridPoint>();
+            q.Enqueue(from);
+            prev[from.X, from.Y] = from.Y * w + from.X;
+            while (q.Count > 0)
+            {
+                var p = q.Dequeue();
+                if (p.X == to.X && p.Y == to.Y)
+                {
+                    var path = new List<GridPoint>();
+                    var c = p;
+                    while (!(c.X == from.X && c.Y == from.Y))
+                    {
+                        path.Add(c);
+                        int v = prev[c.X, c.Y];
+                        c = new GridPoint(v % w, v / w);
+                    }
+                    path.Add(from);
+                    path.Reverse();
+                    return path;
+                }
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = p.X + (d == 0 ? 1 : d == 1 ? -1 : 0);
+                    int ny = p.Y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    if (IsBlocked(nx, ny) || prev[nx, ny] >= 0) continue;
+                    prev[nx, ny] = p.Y * w + p.X;
+                    q.Enqueue(new GridPoint(nx, ny));
+                }
+            }
+            return null;
+        }
+
         /// <summary>입구에서 걸어서 닿는 칸인지(테스트와 디버그용, 4방향 너비 우선 탐색).</summary>
         public bool Reachable(GridPoint from, GridPoint to)
         {

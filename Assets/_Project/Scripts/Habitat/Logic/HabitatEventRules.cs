@@ -1,0 +1,191 @@
+// 역할: 서식지의 "우연한 사건"을 정한다. 들를 때 가끔 노래하는 돌이 놓이거나, 괴물 무리가 서식지를 가로질러 지나간다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 화면 쪽은 HabitatEvents가 그림·소리·입력을 붙인다.
+// 왜: 같은 서식지라도 들를 때마다 다른 일이 생겨 다시 가 볼 맛을 준다(슬레이 더 스파이어의 ? 방 참고).
+//     둘 다 이 게임의 핵심(가락, 살금살금 다가가기)을 짧게 써 보는 일이다. 같은 날·시간대·서식지면 같은 사건(맵 씨앗).
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>사건 종류. 저장·번역 키에 쓰므로 숫자를 직접 적고 끝에만 더한다.</summary>
+    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2 }
+
+    public sealed class HabitatEventPlan
+    {
+        public HabitatEventKind Kind;
+        /// <summary>노래하는 돌 자리 / 무리가 나타나는 칸.</summary>
+        public GridPoint At;
+        /// <summary>무리가 걸어 나가는 칸.</summary>
+        public GridPoint To;
+        /// <summary>노래하는 돌의 가락(0 도, 1 레, 2 미, 3 솔).</summary>
+        public int[] Phrase = new int[0];
+        public string HerdSpecies;
+        public int HerdCount;
+        /// <summary>들어온 뒤 몇 초에 무리가 나타나는지.</summary>
+        public double HerdAt;
+        /// <summary>무리가 걷는 길(칸). 땅 규칙(막힌 칸)을 지킨다.</summary>
+        public List<GridPoint> HerdPath;
+    }
+
+    public sealed class EventReward
+    {
+        public int Coins;
+        public readonly List<MaterialCost> Materials = new List<MaterialCost>();
+        /// <summary>무리를 지켜보다 알아낸 좋아하는 악기(도감에 적힘). 이미 알던 괴물이면 false.</summary>
+        public bool LearnedInstrument;
+    }
+
+    public static class HabitatEventRules
+    {
+        /// <summary>들를 때 사건이 생길 확률. 흔적 길(열에 여섯)과 겹치면 할 일이 넘치지 않게 둘 다 반쯤.</summary>
+        public const double Chance = 0.45;
+        /// <summary>무리를 "지켜봤다"고 치는 거리(타일)와 시간(초).</summary>
+        public const double WatchRange = 4.5;
+        public const double WatchSeconds = 2.5;
+        /// <summary>이 거리 안에서 뛰면 무리가 놀라 달아난다.</summary>
+        public const double StartleRange = 5;
+
+        /// <summary>날이 갈수록 가락이 조금 길어진다(4 → 5 → 6음).</summary>
+        public static int PhraseLength(int day)
+        {
+            return day <= 3 ? 4 : day <= 7 ? 5 : 6;
+        }
+
+        public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
+        {
+            var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11));
+            if (rng.NextDouble() >= Chance) return null;
+            // 무리는 밝을 때(아침·낮), 노래하는 돌은 아무 때나. 밤에 무리가 지나가면 잘 안 보인다.
+            bool herdOk = ctx.Time == TimeSlot.Morning || ctx.Time == TimeSlot.Day;
+            var kind = herdOk && rng.NextDouble() < 0.5 ? HabitatEventKind.PassingHerd : HabitatEventKind.SingingStone;
+            return kind == HabitatEventKind.PassingHerd ? Herd(habitat, layout, ctx, rng) : Stone(habitat, layout, ctx, avoid, rng);
+        }
+
+        private static HabitatEventPlan Stone(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid, SeededRandom rng)
+        {
+            var reach = TrailRules.ReachableFrom(layout, HabitatCatalog.Entrance);
+            var e = HabitatCatalog.Entrance;
+            var cands = new List<GridPoint>();
+            for (int y = 4; y < HabitatCatalog.Height - 3; y++)
+                for (int x = 4; x < HabitatCatalog.Width - 4; x++)
+                {
+                    // 돌 아래 칸(서서 듣는 자리)도 트여 있어야 한다.
+                    if (!reach[x, y] || !reach[x, y - 1]) continue;
+                    if (TrailRules.Dist(x, y, e.X, e.Y) < 8) continue;
+                    if (!Far(habitat.Spots, x, y, 4)) continue;
+                    if (!FarFromGates(habitat, x, y, 4)) continue;
+                    if (avoid != null && !Far(avoid, x, y, 4)) continue;
+                    cands.Add(new GridPoint(x, y));
+                }
+            if (cands.Count == 0) return null;
+            var plan = new HabitatEventPlan { Kind = HabitatEventKind.SingingStone, At = cands[(int)(rng.NextDouble() * cands.Count)] };
+            int n = PhraseLength(ctx.Day);
+            plan.Phrase = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                // 같은 음이 세 번 이어지지 않게(따라 부르기 지루하지 않게).
+                int note;
+                do note = (int)(rng.NextDouble() * 4);
+                while (i >= 2 && note == plan.Phrase[i - 1] && note == plan.Phrase[i - 2]);
+                plan.Phrase[i] = note;
+            }
+            return plan;
+        }
+
+        private static HabitatEventPlan Herd(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, SeededRandom rng)
+        {
+            var ids = new List<string>(MonsterCatalog.All.Keys);
+            ids.Sort(StringComparer.Ordinal);
+            var pool = new List<string>();
+            foreach (var id in ids)
+            {
+                var s = MonsterCatalog.All[id];
+                if (!s.IsFierce && !s.IsRare && Array.IndexOf(s.Habitats, habitat.Id) >= 0) pool.Add(id);
+            }
+            if (pool.Count == 0) return null;
+            var plan = new HabitatEventPlan { Kind = HabitatEventKind.PassingHerd };
+            plan.HerdSpecies = pool[(int)(rng.NextDouble() * pool.Count)];
+            plan.HerdCount = 3 + (int)(rng.NextDouble() * 2);
+            plan.HerdAt = 8 + rng.NextDouble() * 14;
+            // 왼쪽 끝에서 오른쪽 끝으로(또는 반대로), 서식지 가운데 높이쯤을 가로지른다.
+            bool leftToRight = rng.NextDouble() < 0.5;
+            int y0 = 10 + (int)(rng.NextDouble() * 16), y1 = 10 + (int)(rng.NextDouble() * 16);
+            GridPoint a, b;
+            if (!EdgeCell(layout, leftToRight ? 3 : HabitatCatalog.Width - 4, y0, out a)) return null;
+            if (!EdgeCell(layout, leftToRight ? HabitatCatalog.Width - 4 : 3, y1, out b)) return null;
+            plan.At = a;
+            plan.To = b;
+            plan.HerdPath = layout.FindPath(a, b);
+            return plan.HerdPath == null ? null : plan;
+        }
+
+        /// <summary>가장자리 근처에서 막히지 않은 칸(위아래로 찾는다).</summary>
+        private static bool EdgeCell(HabitatLayout layout, int x, int y, out GridPoint cell)
+        {
+            for (int d = 0; d < 12; d++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int yy = y + d * sign;
+                    if (yy < 2 || yy >= HabitatCatalog.Height - 3) continue;
+                    if (!layout.IsBlocked(x, yy) && layout.Reachable(HabitatCatalog.Entrance, new GridPoint(x, yy)))
+                    {
+                        cell = new GridPoint(x, yy);
+                        return true;
+                    }
+                }
+            cell = default(GridPoint);
+            return false;
+        }
+
+        /// <summary>따라 부르기: index번째 음으로 pressed를 눌렀을 때 맞는지.</summary>
+        public static bool EchoMatches(int[] phrase, int index, int pressed)
+        {
+            return index >= 0 && index < phrase.Length && phrase[index] == pressed;
+        }
+
+        /// <summary>노래하는 돌을 끝까지 따라 불렀을 때. 가락이 길수록 조금 더.</summary>
+        public static EventReward StoneReward(SaveData save, HabitatId habitat, int phraseLength, IRandom random)
+        {
+            var r = new EventReward { Coins = 2 + phraseLength };
+            var mats = BuildingRules.MaterialsOf(habitat);
+            r.Materials.Add(new MaterialCost(mats[(int)(random.NextDouble() * mats.Length)], 2));
+            Apply(save, r);
+            return r;
+        }
+
+        /// <summary>무리를 조용히 지켜봤을 때: 그 괴물이 좋아하는 악기를 알게 된다. 이미 알면 떨어진 털 대신 냥.</summary>
+        public static EventReward HerdReward(SaveData save, string speciesId)
+        {
+            var r = new EventReward();
+            var dex = save.DexFor(speciesId);
+            if (!dex.KnowsInstrument)
+            {
+                dex.KnowsInstrument = true;
+                r.LearnedInstrument = true;
+            }
+            else r.Coins = 4;
+            Apply(save, r);
+            return r;
+        }
+
+        private static void Apply(SaveData save, EventReward r)
+        {
+            save.Coins += r.Coins;
+            foreach (var m in r.Materials) save.AddMaterial(m.Kind, m.Amount);
+        }
+
+        private static bool FarFromGates(HabitatSpec habitat, int x, int y, double min)
+        {
+            foreach (var g in habitat.Gates)
+                if (TrailRules.Dist(x, y, g.At.X, g.At.Y) < min) return false;
+            return true;
+        }
+
+        private static bool Far(IList<GridPoint> pts, int x, int y, double min)
+        {
+            for (int i = 0; i < pts.Count; i++)
+                if (TrailRules.Dist(pts[i].X, pts[i].Y, x, y) < min) return false;
+            return true;
+        }
+    }
+}
