@@ -1,5 +1,5 @@
 # 마을 바닥 타일과 장식.
-colors C=c0 P=k2 W=e5 a=g4 b=g3 c=g5 e=g1 g=g0 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink s=s2 t=e1 u=e2 v=e3 w=e4 x=s1 R=r2 D=s5
+colors C=c0 P=k2 W=e5 a=g4 b=g3 c=g5 e=g1 g=g0 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink s=s2 t=e1 u=e2 v=e3 w=e4 x=s1 R=r2 D=s5 K=k1 Y=y2
 
 sprite village.ground
 size 16 16
@@ -240,3 +240,77 @@ frame -
 ...otuo..........otuo...
 ...otuo..........otuo...
 ...otuo..........otuo...
+
+sprite village.stall.empty
+size 40 32
+pivot 20 0
+frame -
+........................................
+oooooooooooooooooooooooooooooooooooooooo
+owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwo
+ouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuo
+ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo
+ouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuo
+ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo
+ouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuo
+oooooooooooooooooooooooooooooooooooooooo
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+...otuo...........................otuo..
+.oooooooooooooooooooooooooooooooooooooo.
+.owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwo.
+.ovvvvvvvvvvvvvvoooooooovvvvvvvvvvvvvvo.
+.ovvvvvvvvvvvvvvoCCCCCCovvvvvvvvvvvvvvo.
+.ouuuuuuuuuuuuuuCCmmmmCCuuuuuuuuuuuuuuo.
+.ovvvvvvvvvvvvvvCCmmmCCCvvvvvvvvvvvvvvo.
+.ovvvvvvvvvvvvvvCCCCCCCCvvvvvvvvvvvvvvo.
+.ouuuuuuuuuuuuuuoooooooouuuuuuuuuuuuuuo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.otttttttttttttttttttttttttttttttttttto.
+.oooooooooooooooooooooooooooooooooooooo.
+...otuo...........................otuo..
+...otuo...........................otuo..
+
+sprite village.stall.open
+size 40 32
+pivot 20 0
+frame -
+oooooooooooooooooooooooooooooooooooooooo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKKCCCCKKKKCCCCKKKKCCCCKKKKCCCCKKKKCCDo
+oKKooCCooKKooCCooKKooCCooKKooCCooKKooCCo
+.oootoo..oo..oo..oo..oo..oo..oo..ootuoo.
+...otuo...........................otuo..
+...otuo..........l.l..............otuo..
+...otuo..tt......m.m........CC....otuo..
+...otuoowwwwo...m.m.mm.....CCCC...otuo..
+...otuowwwwww..oooooooo....CYCD...bbuo..
+...otuowwwwww..ouuuuuuo....CCCD..hhhho..
+...otuowwwwww..uuuuuuuu....CCYC..hhhho..
+...otuowwwwww..uuuuuuuu...WWWWWW.hhhho..
+...otuovvvvvv..tttttttt...WWWWWW.hhhho..
+.oooooooooooooooooooooooooooooooooooooo.
+.owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.ouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.ouuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuo.
+.ovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo.
+.otttttttttttttttttttttttttttttttttttto.
+.oooooooooooooooooooooooooooooooooooooo.
+...otuo...........................otuo..
+...otuo...........................otuo..

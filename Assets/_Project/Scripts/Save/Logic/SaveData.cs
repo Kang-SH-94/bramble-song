@@ -107,6 +107,12 @@ namespace BrambleSong.Logic
         public int RequestBoardDay;
         /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
         public int RequestsDone;
+        /// <summary>떠돌이 상인에게 산 물건(PeddlerSold 번호)이 어느 날 것인지. 날이 바뀌면 목록을 비운다.</summary>
+        public int PeddlerSoldDay;
+        /// <summary>오늘 상인에게 산 물건 번호. 같은 물건은 하루 한 번만 판다.</summary>
+        public List<int> PeddlerSold = new List<int>();
+        /// <summary>"상인이 왔어요" 알림을 띄운 날. 하루에 한 번만 알린다.</summary>
+        public int PeddlerGreetDay;
 
         public DexEntry DexFor(string speciesId)
         {
@@ -167,6 +173,7 @@ namespace BrambleSong.Logic
             // 의뢰 게시판 칸은 옛 저장에 없다: 빈 게시판으로 시작하면 다음에 마을에 오면 붙는다.
             if (data.Requests == null) data.Requests = new List<RequestData>();
             if (data.RequestsDone < 0) data.RequestsDone = 0;
+            if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;

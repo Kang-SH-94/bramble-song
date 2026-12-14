@@ -436,3 +436,15 @@ request.giver.0	목수 보리	Bori the carpenter	大工のボリ	木匠波莉
 request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药人米露
 request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
 request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
+village.peddler.name	떠돌이 상인	Wandering Peddler	旅の行商人	流浪商人
+village.peddler.sign	떠돌이 상인이 왔어요	The peddler is here	行商人が来ています	流浪商人来了
+village.peddler.away	상인은 사흘마다 와요. 다음에는 {0}일째에 와요	The peddler comes every three days. Next visit: day {0}	行商人は三日ごとに来ます。次は{0}日目です	商人每三天来一次。下次是第{0}天
+village.peddler.help	오늘만 파는 물건이에요. 알은 다음 아침에 깨요	Today only. Eggs hatch the next morning	今日だけの品物です。卵は次の朝にかえります	只在今天出售。蛋会在第二天早上孵化
+village.peddler.sold	팔렸어요	Sold	売り切れ	已售出
+village.peddler.egg	{0}의 알	{0} egg	{0}の卵	{0}的蛋
+village.peddler.egg_desc	품으면 다음 아침에 깨어나 목장에서 살아요	Hatches the next morning and lives on your ranch	次の朝にかえって牧場で暮らします	第二天早上孵化，住进牧场
+village.peddler.bundle	{0} 꾸러미 ({1}개)	{0} bundle (x{1})	{0}のたば（{1}個）	{0}一捆（{1}个）
+village.peddler.bundle_desc	창고에 바로 들어가요	Goes straight into storage	すぐ倉庫に入ります	直接放进仓库
+village.prompt.peddler	떠돌이 상인 보기	Visit the peddler	行商人を見る	看看流浪商人
+village.prompt.stall	빈 장터 살피기	Look at the empty stall	空いた屋台を見る	看看空摊位
+village.toast.peddler	떠돌이 상인이 왔어요. 아랫길 장터에 들러 보세요	The peddler is here. Visit the stall on the lower path	行商人が来ました。下の道の屋台に寄ってみましょう	流浪商人来了。去下方小路的摊位看看吧
