@@ -281,9 +281,9 @@ sprite habitat.glade.log
 size 25 6
 pivot 12 0
 frame -
-...ooobbbboooooooooo.....
-..ouuuuuuuuuuuuuuuuuoo...
-.ovvvvvvvvvvvvvvvvvvovvo.
-.ouuvuuuuuvuuuuuuvuuovWvo
-.ouuuuuuuuuuuuuuuuuuovvo.
-..oooooooooooooooooooo...
+..rrrrvvvvvvvvvugrrruqg..
+.rvvbavvvbavvvbauutrqqqg.
+rvvrrvvvvvvrruuuuttrqvqvg
+ruvvvvvrruuuuutrrtrrquWug
+.ggtttttttttttrrrrrggvvg.
+...gggggggggggggggg..gg..
