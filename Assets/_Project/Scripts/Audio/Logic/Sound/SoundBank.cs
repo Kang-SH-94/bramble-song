@@ -62,6 +62,12 @@ namespace BrambleSong.Logic.Sound
                     Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildPlayerNote(p.Key, p.Value), true),
                 };
             }
+            foreach (var backing in BrambleSong.Logic.HabitatBackingBook.All)
+            {
+                var b = backing;
+                // 박에 맞춰 토막을 얹으므로 달래기 반주처럼 불러올 때 풀어 두고 이음매 없이 되풀이한다.
+                yield return new SoundEntry { Key = b.Key, Category = SoundCategory.CalmBacking, Render = () => Mixer.Render(BrambleSong.Logic.HabitatBackingBook.BuildSong(b)) };
+            }
             foreach (var e in MusicBook.Entries()) yield return e;
             foreach (var e in SfxBook.Entries()) yield return e;
             foreach (var e in AmbienceBook.Entries()) yield return e;
