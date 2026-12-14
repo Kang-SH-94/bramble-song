@@ -141,6 +141,14 @@ namespace BrambleSong
         private readonly List<Vector2> trail = new List<Vector2>();
         private float trailTimer;
         private int scheduledLoops;
+
+        // ---- 몸짓 방식 달래기의 소리: 키 하나 = 가락 한 토막(PhraseBook), 음은 반주 화음에서 고른다 ----
+        private ChordSpan[] calmChords;
+        private int calmBaseMidi;
+        private double calmStepSeconds;
+        private readonly PhraseNote[] phraseBuffer = new PhraseNote[PhraseBook.MaxNotes];
+        /// <summary>괴물 부름 가락을 어디까지 예약했는지(판정 시계). 소리 자리(16개)를 미리 다 쓰지 않게 바로 앞 것만 예약한다.</summary>
+        private double cueVoicedUntil;
         private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
         private VisitSummary summary;
 
@@ -455,6 +463,8 @@ namespace BrambleSong
                 {
                     footstepWarned = true;
                     AudioService.PlaySfx(SoundKeys.BushRustleWarn);
+                    // 덤불 속 괴물이 제 울음으로 불안을 알린다(어떤 괴물인지 소리로도 알 수 있게).
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(t.TargetId), 0.6f);
                     Say(Hud.Text("habitat.footstep_warn", "발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요."));
                 }
                 if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
@@ -664,6 +674,9 @@ namespace BrambleSong
         {
             bool wasCalming = Phase == HabitatPhase.Calm;
             HideRevealed(false);
+            // 달래기 도중 끝나도 사나운 괴물 그림이 공중에 남지 않게 되돌린다.
+            if (Fierce != null && Fierce.Actor != null) Fierce.Actor.Hop(0);
+            lastGestureKind = -1;
             if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
@@ -700,12 +713,96 @@ namespace BrambleSong
             double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
             if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
             // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
-            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random);
+            var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
+            // 능력이 주는 도움(CalmBoosts)은 핵심 놀이 쪽 괴물 능력이 채운다. 지금은 효과 없음.
+            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, default(CalmBoosts));
+            PrepareCalmPhrases();
+            // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
+            var known = save.DexFor(CalmSpec.Id);
+            CalmMemory.Recall(known, Session);
+            Session.MotifKnown = CalmMemory.KnowsMotif(known, Session.CurrentMood);
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
             ScheduleMusic();
             LastJudgeAt = -10;
+        }
+
+        /// <summary>달래기 곡의 박별 화음 표와 가락 높이를 한 번만 만든다(누를 때마다 찾지 않게).</summary>
+        private void PrepareCalmPhrases()
+        {
+            calmChords = null;
+            cueVoicedUntil = 0;
+            var song = Session.CurrentChart.Song ?? CalmSongBook.Get(CalmSpec.Id, Session.CurrentMood);
+            if (song == null || string.IsNullOrEmpty(song.Chords)) return;
+            calmChords = PhraseBook.ChordsPerBeat(song.Chords);
+            var pitches = song.MelodyPitches;
+            calmBaseMidi = pitches != null && pitches.Length > 0 ? pitches[0] : 60;
+            calmStepSeconds = song.StepSeconds;
+        }
+
+        /// <summary>
+        /// 가락 토막 하나를 소리 시계에 예약한다. 시작은 가장 가까운 반 박에 맞춘다(조금 일찍 누르면 박에 맞춰 나오고,
+        /// 늦게 누르면 바로 나온다). 음은 그 박의 반주 화음에서 고른다. 그래서 무엇을 눌러도 곡의 한 부분처럼 들린다.
+        /// </summary>
+        private void PlayPhrase(Instrument instrument, PhraseKind kind, double at, float volume)
+        {
+            if (calmChords == null || Session == null) return;
+            double spb = Session.SecondsPerBeat;
+            double beat = PhraseBook.SnapToHalfBeat((at - Session.StartTime) / spb);
+            double start = Session.StartTime + beat * spb;
+            double dspNow = AudioSettings.dspTime + 0.01;
+            if (start < dspNow) start = dspNow;
+            var chord = PhraseBook.ChordAt(calmChords, System.Math.Max(0, beat));
+            int n = PhraseBook.Render(kind, instrument, chord, calmBaseMidi, calmStepSeconds, phraseBuffer);
+            for (int i = 0; i < n; i++)
+            {
+                var pn = phraseBuffer[i];
+                AudioService.ScheduleNote(instrument, pn.Midi, start + pn.Offset, pn.Velocity * volume);
+            }
+        }
+
+        /// <summary>괴물 목소리 악기: 플레이어 악기와 다른 소리로 불러 누가 부르는지 귀로도 나뉘게 한다.</summary>
+        private Instrument MonsterVoice()
+        {
+            return CalmInstrument == Instrument.Harp ? Instrument.Flute : Instrument.Harp;
+        }
+
+        /// <summary>괴물 부름 몸짓을 그 가락으로 조용히 불러 준다(바로 앞 0.25초 안에 올 것만 예약).</summary>
+        private void VoiceCues(double now)
+        {
+            if (Session == null || Session.Style != CalmStyle.GestureAnswer) return;
+            var cues = Session.Cues;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                var q = cues[i];
+                if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
+                cueVoicedUntil = q.Time;
+                PlayPhrase(MonsterVoice(), q.Kind, q.Time, 0.45f);
+            }
+        }
+
+        // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
+        private static readonly string[] GestureAnims = { "gesture_tail", "gesture_paw", "gesture_ear", "gesture_head" };
+        private int lastGestureKind = -1;
+
+        /// <summary>
+        /// 몸짓 방식: 괴물이 부르는 몸짓마다 세계의 괴물도 톡 뛰고, 몸짓 그림이 있으면 0.3초 그 자세를 보인다.
+        /// 왜: 상호작용은 눈에 보이는 동작이 있어야 한다(작업 규칙 10번). 그림이 아직 없으면 뛰기만 한다.
+        /// </summary>
+        private void AnimateGesture(double now)
+        {
+            var actor = revealed != null ? revealed : Fierce != null ? Fierce.Actor : null;
+            if (actor == null) return;
+            int kind;
+            float hop = GestureCalmHud.PortraitHop(Session, now, out kind);
+            actor.Hop(hop * 0.5f);
+            if (kind != lastGestureKind)
+            {
+                lastGestureKind = kind;
+                if (kind >= 0 && SpriteRegistry.HasFrame(actor.SpriteKey, GestureAnims[kind]))
+                    actor.PlayAction(GestureAnims[kind], 0.3f);
+            }
         }
 
         private void ScheduleMusic()
@@ -738,6 +835,9 @@ namespace BrambleSong
             double now = CalmNow;
             var tick = Session.Tick(now);
             ScheduleMusic();
+            VoiceCues(now);
+            if (Session.Style == CalmStyle.GestureAnswer) AnimateGesture(now);
+            if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)
             {
                 Judge(Judgement.Miss, 0);
@@ -762,15 +862,26 @@ namespace BrambleSong
             if (k < 0) return;
             LastLane = k;
             LastLaneAt = Elapsed;
-            CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
+            bool gesture = Session.Style == CalmStyle.GestureAnswer;
+            // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 줄 방식은 예전처럼 음 하나.
+            if (gesture && calmChords != null) PlayPhrase(CalmInstrument, (PhraseKind)k, now, 1f);
+            else CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
             bool wasHarmony = Session.IsHarmony;
             var o = Session.Play(k, now);
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
+            if (o.Motif)
+            {
+                AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.6f);
+                Say(Hud.Text("habitat.calm_motif", "좋아하는 가락을 찾았어요! 편안함이 크게 올라요."));
+            }
+            // 몸짓 방식은 가락 토막 자체가 소리라 판정 소리는 작게 깐다(가락을 덮지 않게).
+            float judgeVol = gesture ? 0.25f : 0.6f;
             switch (o.Judgement)
             {
-                case Judgement.Perfect: AudioService.PlaySfx(SoundKeys.CalmPerfect, 0.6f); break;
-                case Judgement.Good: AudioService.PlaySfx(SoundKeys.CalmGood, 0.6f); break;
-                case Judgement.Stray: AudioService.PlaySfx(SoundKeys.CalmEmpty); break;
+                case Judgement.Perfect: AudioService.PlaySfx(SoundKeys.CalmPerfect, judgeVol); break;
+                case Judgement.Good: AudioService.PlaySfx(SoundKeys.CalmGood, judgeVol); break;
+                case Judgement.Stray: AudioService.PlaySfx(SoundKeys.CalmEmpty, gesture ? 0.4f : 1f); break;
+                case Judgement.Interrupt: if (Session.Tier != null && Session.Tier.InterruptPenalty > 0) AudioService.PlaySfx(SoundKeys.CalmEmpty, 0.5f); break;
                 case Judgement.WrongNote:
                 case Judgement.Miss: AudioService.PlaySfx(SoundKeys.CalmMiss); break;
             }
@@ -790,6 +901,14 @@ namespace BrambleSong
             if (o.Completed) CalmSucceeded();
         }
 
+        /// <summary>달래기가 실패·그만두기로 끝나도 알아낸 취향은 도감에 남긴다(다음에 다시 올 이유).</summary>
+        private void RememberCalm()
+        {
+            if (Session == null || CalmSpec == null) return;
+            if (CalmMemory.Record(save.DexFor(CalmSpec.Id), Session, Session.CurrentMood) > 0)
+                Say(Hud.Text("habitat.calm_tastes_saved", "알아낸 취향을 도감에 적었어요."));
+        }
+
         private void Judge(Judgement j, double offset)
         {
             LastJudgement = j;
@@ -800,6 +919,8 @@ namespace BrambleSong
         private void CancelCalm(string message)
         {
             CalmSound.Current.StopMusic();
+            AudioService.StopPhrases();
+            RememberCalm();
             Session = null;
             ExploreAlert = System.Math.Min(ExploreAlert, 50);
             EndProbe();
@@ -809,6 +930,8 @@ namespace BrambleSong
         private void CalmFailed()
         {
             CalmSound.Current.StopMusic();
+            AudioService.StopPhrases();
+            RememberCalm();
             AudioService.PlaySfx(SoundKeys.JingleFlee);
             Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
@@ -835,6 +958,8 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
+            // 친해진 괴물이 기뻐서 운다.
+            AudioService.PlaySfx(SoundKeys.MonsterCall(CalmSpec.Id), 0.7f);
             if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
             Tutorial.Report(TutorialSignal.CalmSucceeded);
             var spec = CalmSpec;
@@ -859,6 +984,7 @@ namespace BrambleSong
             var dex = save.DexFor(spec.Id);
             dex.Caught = true;
             dex.KnowsInstrument = true;
+            CalmMemory.Record(dex, s, s.CurrentMood);
 
             if (ActiveBush != null)
             {
@@ -930,6 +1056,7 @@ namespace BrambleSong
                 {
                     f.Aware = true;
                     AudioService.PlaySfx(SoundKeys.FierceNotice);
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.8f);
                     AudioService.PlayMusic(SoundKeys.MusicBattle, 0.5f);
                     Tutorial.Report(TutorialSignal.FierceNoticed);
                     Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));

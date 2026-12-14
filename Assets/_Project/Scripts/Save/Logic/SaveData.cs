@@ -15,6 +15,10 @@ namespace BrambleSong.Logic
         public bool KnowsInstrument;
         /// <summary>번역표 키 목록(단서).</summary>
         public List<string> HintKeys = new List<string>();
+        /// <summary>달래며 알아낸 취향(TasteCue 숫자). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 목록으로 읽힌다.</summary>
+        public List<int> CalmTastes = new List<int>();
+        /// <summary>숨은 좋아하는 가락을 찾은 기분(Mood 숫자). 찾으면 도감과 다음 달래기에 그 가락이 보인다.</summary>
+        public List<int> FoundMotifs = new List<int>();
     }
 
     /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
@@ -113,6 +117,8 @@ namespace BrambleSong.Logic
         public List<int> PeddlerSold = new List<int>();
         /// <summary>"상인이 왔어요" 알림을 띄운 날. 하루에 한 번만 알린다.</summary>
         public int PeddlerGreetDay;
+        /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
+        public List<int> ClaimedMilestones = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -174,6 +180,7 @@ namespace BrambleSong.Logic
             if (data.Requests == null) data.Requests = new List<RequestData>();
             if (data.RequestsDone < 0) data.RequestsDone = 0;
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
+            if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;

@@ -36,6 +36,12 @@ namespace BrambleSong
             return Placeholder(key);
         }
 
+        /// <summary>그 애니메이션의 첫 프레임 그림이 실제로 있는지(임시 그림 말고). 새 동작 그림이 아직 없을 때 건너뛰는 데 쓴다.</summary>
+        public static bool HasFrame(string baseKey, string anim)
+        {
+            return Provider != null && Provider(baseKey + "." + anim + ".0") != null;
+        }
+
         /// <summary>애니메이션 프레임. 그 프레임이 없으면 0번, 그것도 없으면 키 그대로.</summary>
         public static Sprite Frame(string baseKey, string anim, int frame)
         {

@@ -1,6 +1,8 @@
 // 역할: 다른 코드가 소리를 부를 때 쓰는 키 이름 모음. 글자를 직접 적다 틀리면 소리가 조용히 안 나므로 여기 상수만 쓴다.
 // 붙이는 곳: 없음 (엔진 없는 코드). 테스트가 이 키가 모두 SoundBank에 있는지 검사한다.
 // 달래기 반주·어울림 겹·악기 음 키는 CalmChart.BackingKey / HarmonyKey, CalmSongBook.NoteKey로 얻는다.
+using Unity.Scripting.LifecycleManagement;
+
 namespace BrambleSong.Logic.Sound
 {
     public static class SoundKeys
@@ -97,6 +99,37 @@ namespace BrambleSong.Logic.Sound
         public const string AmbRain = "amb.rain";
         public const string AmbNight = "amb.night";
         public const string AmbVillage = "amb.village";
+
+        /// <summary>
+        /// 괴물 울음소리 키(눈치챘을 때, 친해졌을 때). 울음이 없는 종은 기본 울음을 준다.
+        /// 글자를 매번 합치지 않게 종마다 한 번만 만들어 둔다(성능 규칙).
+        /// </summary>
+        public static string MonsterCall(string speciesId)
+        {
+            if (string.IsNullOrEmpty(speciesId)) return MonsterCallDefault;
+            string key;
+            if (callKeys.TryGetValue(speciesId, out key)) return key;
+            key = System.Array.IndexOf(MonsterCallBook.Species, speciesId) >= 0 ? "monster.call." + speciesId : MonsterCallDefault;
+            callKeys[speciesId] = key;
+            return key;
+        }
+
+        public const string MonsterCallDefault = "monster.call.mouse";
+
+        [NoAutoStaticsCleanup] // 바뀌지 않는 글자 표라 빠른 Play에서 남아도 된다
+        private static readonly System.Collections.Generic.Dictionary<string, string> callKeys = new System.Collections.Generic.Dictionary<string, string>();
+
+        /// <summary>서식지 연주 놀이 반주 키(HabitatBackingBook). 가락 없이 화음만 흐른다.</summary>
+        public static string HabitatBacking(HabitatId id)
+        {
+            switch (id)
+            {
+                case HabitatId.Spring: return "habitat.backing.spring";
+                case HabitatId.Swamp: return "habitat.backing.swamp";
+                case HabitatId.Cave: return "habitat.backing.cave";
+                default: return "habitat.backing.glade";
+            }
+        }
 
         /// <summary>서식지 배경음악 키.</summary>
         public static string HabitatMusic(HabitatId id)

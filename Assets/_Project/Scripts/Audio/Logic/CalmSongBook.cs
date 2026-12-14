@@ -167,6 +167,80 @@ namespace BrambleSong.Logic
             Add(map, "snake", Mood.Angry, 5, 120, 70,
                 "3-2-1-3-|4-3-2---|-3-2-1-2|1-------|3-2-1-3-|4-44-3-4|-2-3-2-1|2-------",
                 "Gm:4 Eb:4 F:4 Gm:4 Gm:4 Eb:4 Cm:4 D7:4");
+
+            // ---- 새 괴물 20종 (괴물 표 monster-roster). 같은 묻고 답하기 틀, 조·빠르기·악기 역할로 구별한다. ----
+            // 난이도 1
+            Add(map, "squirrel", Mood.Curious, 1, 100, 74, "1-2-3-4-|3-2-1---|2-3-4-3-|1-------", "D:4 G:4 A:4 D:4", Instrument.Flute);
+            Add(map, "squirrel", Mood.Anxious, 1, 88, 74, "1-2-3---|2-1-----|3-2-1-2-|1-------", "D:4 A:4 G:4 D:4", Instrument.Flute);
+            Add(map, "snail", Mood.Anxious, 1, 86, 65, "1-3-4---|3-1-----|1-3-4-3-|2-------", "F:4 Dm:4 F:4 C:4", Instrument.Harp);
+            Add(map, "snail", Mood.Curious, 1, 98, 65, "1-3-4-3-|1-3-4---|4-3-2-3-|1-------", "F:4 Dm:4 C:4 F:4", Instrument.Harp);
+            Add(map, "moth", Mood.Curious, 1, 100, 69, "3-4-3-1-|2-3-4---|3-1-2-3-|1-------", "A:4 E:4 F#m:4 A:4", Instrument.Flute);
+            Add(map, "moth", Mood.Anxious, 1, 88, 69, "3-2-1---|2-3-4---|3-2-1-2-|1-------", "A:4 E:4 F#m:4 A:4", Instrument.Flute);
+            AddDrum(map, "mole", Mood.Anxious, 1, 88, 60, "1---3---|1---3---|1-1-3---|1---3-4-", "1-2-3---|2-1-----|1-2-3-4-|3-------", "C:4 G:4 Am:4 C:4");
+            AddDrum(map, "mole", Mood.Curious, 1, 100, 60, "1-3-1-3-|1-3-1-3-|1-3-1-3-|1-2-3---", "1-2-3-1-|4-3-2---|1-2-3-4-|3-------", "C:4 G:4 Am:4 C:4");
+            Add(map, "butterfly", Mood.Curious, 1, 104, 72, "1-3-4-3-|4-3-1---|2-4-2-4-|1-------", "C:4 Am:4 G:4 C:4", Instrument.Harp);
+            Add(map, "butterfly", Mood.Anxious, 1, 90, 72, "1-3-4---|3-1-----|2-4-2---|1-------", "C:4 Am:4 G:4 C:4", Instrument.Harp);
+
+            // 난이도 2
+            Add(map, "otter", Mood.Curious, 2, 106, 67, "1-3-4-3-|1-3-4---|4-34-2-1|2-1-----", "G:4 Em:4 D:4 G:4", Instrument.Harp);
+            Add(map, "otter", Mood.Anxious, 2, 92, 67, "1-3-4---|3-2-1---|1-3-4-3-|2-------", "G:4 Em:4 G:4 D:4", Instrument.Harp);
+            AddDrum(map, "hedgehog", Mood.Anxious, 2, 90, 62, "1---3---|1-1-3---|1---3---|1-2-3--4", "3-2-1---|3-4-3---|2-1-2---|1-------", "D:4 A:4 G:4 D:4");
+            AddDrum(map, "hedgehog", Mood.Curious, 2, 104, 62, "1-3-1-34|1-3-1-3-|1-3-1-34|1-2-3---", "1-1-3-1-|4-3-1---|2-2-4-2-|3-------", "D:4 D:4 A:4 D:4");
+            AddDrum(map, "newt", Mood.Anxious, 2, 88, 63, "1---3-2-|1---3---|1---3-2-|1-2-3---", "1-2-1---|3-2-1---|1-2-3-4-|3-2-----", "Eb:4 Cm:4 Eb:4 Bb:4");
+            AddDrum(map, "newt", Mood.Curious, 2, 102, 63, "1-3-1-3-|1-1-3-3-|1-3-1-3-|1-3-1234", "1-2-3-1-|4-3-2---|1-2-3-4-|3-2-1---", "Eb:4 Bb:4 Cm:4 Eb:4");
+            Add(map, "carp", Mood.Anxious, 2, 84, 64, "3-4-3-1-|2-------|3-4-3-2-|1-------", "E:4 B:4 E:4 B:2 E:2", Instrument.Harp);
+            Add(map, "carp", Mood.Curious, 2, 98, 64, "1-3-4-3-|4-34-3-1|2-4-2-4-|1-------", "E:4 C#m:4 B:4 E:4", Instrument.Harp);
+
+            // 난이도 3
+            Add(map, "owl", Mood.Curious, 3, 96, 70, "1-2-3-1-|4-34-2--|3-4-3-1-|2-1-----", "Bb:4 F:4 Gm:4 F:2 Bb:2", Instrument.Flute);
+            Add(map, "owl", Mood.Anxious, 3, 86, 70, "3-2-1---|3--4--3-|2-1-2---|1-------", "Bb:4 Gm:4 F:4 Bb:4", Instrument.Flute);
+            Add(map, "sheep", Mood.Curious, 3, 100, 67, "1-3-4-3-|1-3-4-34|3-1-2-3-|1-------", "G:4 Em:4 D:4 G:4", Instrument.Harp);
+            Add(map, "sheep", Mood.Anxious, 3, 88, 67, "1-3-4---|3-2-1-2-|3-4-3---|2--1----", "G:4 D:4 Em:4 D:2 G:2", Instrument.Harp);
+            AddDrum(map, "crab", Mood.Anxious, 3, 90, 57, "1--13---|1-1-3-2-|1--13---|1-2-3-4-", "1-2-3---|4-3-2-1-|3-2-1---|2--1----", "A:4 E:4 F#m:4 E:2 A:2");
+            AddDrum(map, "crab", Mood.Curious, 3, 106, 57, "1-3-1-34|1-3-1-3-|1-3-1-34|1-2-3-4-", "1-1-3-1-|4-3-1---|2-2-4-2-|3-------", "A:4 A:4 E:4 A:4");
+            Add(map, "raccoon", Mood.Curious, 3, 110, 72, "1-1-2-3-|4-3-2---|3-3-4-3-|2-1-----", "C:4 G:4 Am:4 G:2 C:2", Instrument.Flute);
+            Add(map, "raccoon", Mood.Anxious, 3, 92, 72, "1-2-1---|3-2-1---|1-2-3-4-|3-2-----", "C:4 Am:4 C:4 G:4", Instrument.Flute);
+
+            // 난이도 4 (드문 괴물): 8마디
+            Add(map, "rabbit", Mood.Curious, 4, 104, 74,
+                "1-3-4-3-|1-3-4---|2-4-2-4-|3-------|1-3-4-3-|4-34-3-1|2-3-2-1-|1-------",
+                "D:4 Bm:4 A:4 F#m:4 D:4 Bm:4 Em7:2 A:2 D:4", Instrument.Harp);
+            Add(map, "rabbit", Mood.Anxious, 4, 90, 74,
+                "3-2-1---|2-3-4---|3-2-1-2-|3-------|4-3-2-1-|2--3--4-|3-2-1-2-|1-------",
+                "D:4 Em7:4 Bm:4 F#m:4 G:4 Em7:4 A:4 D:4", Instrument.Harp);
+            AddDrum(map, "lizard", Mood.Anxious, 4, 94, 64,
+                "1---3-2-|1-1-3---|1---3-2-|1-2-3-4-|1--13-2-|1-1-3--4|1---3-2-|1-2-3---",
+                "3-2-1---|2-3-4---|3-2-1-2-|3-------|4-3-2-1-|2--3--4-|3-2-1-2-|1-------",
+                "E:4 F#m7:4 C#m:4 G#m:4 A:4 F#m7:4 B:4 E:4");
+            AddDrum(map, "lizard", Mood.Curious, 4, 110, 64,
+                "1-3-1-3-|1-3-113-|1-3-1-3-|1-2-3-4-|1-3-1-34|1-3-1134|1-3-1-3-|1234-1--",
+                "1-2-3-1-|4-3-2---|1-2-3-4-|3-------|3-4-3-1-|2-34-2-1|2-3-2-1-|1-------",
+                "E:4 B:4 C#m:4 A:4 E:4 B:4 A:2 B:2 E:4");
+            Add(map, "wisp", Mood.Anxious, 4, 84, 69,
+                "3-4-3-1-|2---1---|3-4-3-2-|2-------|4-3-2-1-|4--1--4-|2-1-2-3-|1-------",
+                "F#m:4 D:4 A:4 E:4 F#m:4 D:4 Bm:2 E:2 A:4", Instrument.Harp);
+            Add(map, "wisp", Mood.Curious, 4, 100, 69,
+                "1-3-4-3-|2-1-----|3-4-3-1-|2-------|4-34-3-1|2-3-4---|3-2-1-2-|1-------",
+                "A:4 D:4 F#m:4 E:4 F#m:4 D:4 E:4 A:4", Instrument.Harp);
+
+            // 난이도 5 (사나운 괴물): 화남 한 곡
+            Add(map, "hawk", Mood.Angry, 5, 128, 65,
+                "1-3-4-3-|2-1-----|-1-3-4-3|2-------|4-4-3-1-|2-3-4-34|-3-2-1-2|2-------",
+                "Dm:4 Bb:4 F:4 C:4 Dm:4 Bb:4 Gm:4 A7:4", Instrument.Flute);
+            AddDrum(map, "panther", Mood.Angry, 5, 126, 62,
+                "1-3-1-3-|1-3-1134|1-3-1-3-|1-2-3-44|1-1-3-1-|1-3-1134|1-1-3-1-|12341234",
+                "3-2-1-3-|4-3-2---|1-1-2-1-|2-------|3-2-1-3-|4-34-3-2|1-2-3-2-|3-------",
+                "Bm:4 D:4 G:4 A:4 Bm:4 D:4 Em:4 F#:4");
+            AddDrum(map, "croc", Mood.Angry, 5, 118, 60,
+                "1--1--3-|1--1--34|1--1--3-|1-2-3-44|1--1--3-|1--1--34|1-2-1-3-|1234-34-",
+                "3-3-2-1-|1-------|2-2-3-4-|3-------|3-3-2-1-|1-34-3-1|-2-1-2-3|2-------",
+                "Am:4 F:4 G:4 Am:4 Am:4 F:4 Dm:4 E7:4");
+
+            // 전설: 덤불노래새. 다른 30종을 모두 길들인 뒤 한 번 나오는 곡이라 16마디, 하프가 숲 전체를 노래한다.
+            Add(map, "songbird", Mood.Curious, 5, 100, 67,
+                "1-3-4-3-|1-3-4---|3-4-3-1-|2-------|4-34-3-1|2-3-4---|3-4-3-2-|1-------|" +
+                "1-3-4-34|3-1-2-3-|4-34-3-1|2-------|3-4-3-1-|2-34-2-1|2-3-2-1-|1-------",
+                "G:4 Em:4 Bm:4 D:4 Cmaj7:4 Am7:4 D:4 G:4 Cmaj7:4 D:4 Bm:4 Em:4 Am7:4 D:4 Cmaj7:2 D:2 G:4", Instrument.Harp);
             return map;
         }
 
@@ -272,7 +346,8 @@ namespace BrambleSong.Logic
                 return song;
             }
 
-            if (chart.Difficulty <= 4 && harp)
+            // 하프 곡은 난이도 5(전설 덤불노래새)도 같은 짜임에 더 풍성한 겹을 얹는다. 화남 곡만 아래 거친 반주.
+            if (harp && !angry)
             {
                 // 하프 곡: 하프가 화음을 펼치므로 반주는 넓고 느리게 숨 쉰다. 큰북 대신 테 북이 마디 첫 박만 심장처럼 짚고,
                 // 현이 길게 깔리고, 피리(리드)가 화음의 3·5음을 길게 노래하는 맞선율을 맡는다. 긴 쉼마다 하프 훑기(글리산도).
@@ -294,6 +369,20 @@ namespace BrambleSong.Logic
                     // 오르골 펼침화음이 한 옥타브 위에서 반짝인다.
                     Arrange.Arpeggio(song.NewPart(Voice.MusicBox, 0.1f, 0.4f, 0.5f), chords, doMidi + 12, 0.5,
                         new[] { 0, -1, 1, -1, 2, -1, 1, -1 }, 0.45f, 1);
+                }
+                if (chart.Difficulty >= 4)
+                {
+                    // 드문·전설 괴물: 두 마디마다 종이 화음의 맨 위 음을 길게 울려 곡이 넓어진다.
+                    var bell = song.NewPart(Voice.Bell, 0.08f, 0.45f, 0.65f);
+                    foreach (var c in chords)
+                        if (((int)(c.Beat / 4)) % 2 == 1) bell.Add(c.Beat, 2, c.Voicing(doMidi + 12)[c.Intervals.Length - 1], 0.45f);
+                }
+                if (chart.Difficulty >= 5)
+                {
+                    // 전설: 숲 전체가 노래하듯 낮은 첼로풍 현과 칼림바 반짝임을 더한다.
+                    Arrange.Pad(song.NewPart(Voice.Strings, 0.18f, -0.2f, 0.6f), chords, padBase - 12, 0.5f);
+                    Arrange.Arpeggio(song.NewPart(Voice.Kalimba, 0.08f, -0.45f, 0.55f), chords, doMidi + 12, 0.5,
+                        new[] { -1, 2, -1, 1, -1, 3, -1, 2 }, 0.4f, 1);
                 }
                 AddGlissandoFills(song, chart, chords);
                 return song;

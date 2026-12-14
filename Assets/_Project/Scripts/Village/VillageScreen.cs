@@ -414,6 +414,7 @@ namespace BrambleSong.Village
             // 끝낼 수 있는 의뢰가 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            ready += MilestoneRules.ClaimableCount(save); // 받을 수 있는 수집 기록 보상도 같이 알린다
             plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
         }
 

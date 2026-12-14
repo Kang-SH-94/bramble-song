@@ -1,0 +1,451 @@
+// 역할: 새 달래기 방식 "몸짓 읽고 대답하기"의 가운데 칸을 그린다(OnGUI): 괴물 부름 4박 칸, 큰 몸짓 표시, 내 대답 4박 칸, 키 칸,
+//       그리고 효과(박마다 칸이 숨 쉬듯 밝아짐, 맞히면 번지는 고리와 불꽃, 마디를 다 맞히면 금빛 물결, 좋아하는 가락이면 별 터짐, 빈 박 취향 글).
+// 붙이는 곳: 없음 (CalmHud.DrawCalm이 Session.Style이 GestureAnswer일 때 노트 길 대신 부른다).
+// 성능: 불꽃은 정해 둔 배열 칸(MaxSparks)을 돌려 쓰고, 위치는 생긴 시각에서 계산해 매 프레임 메모리를 새로 쓰지 않는다(작업 규칙 1번).
+using BrambleSong.Logic;
+using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong
+{
+    public static class GestureCalmHud
+    {
+        /// <summary>몸짓(가락) 종류별 색: 꼬리(내려오는 가락), 앞발(화음), 귀(튀는 가락), 고개(떨림). 노트 길 색과 같은 순서.</summary>
+        public static readonly Color[] KindColors =
+        {
+            new Color(0.55f, 0.8f, 0.95f),
+            new Color(0.6f, 0.9f, 0.55f),
+            new Color(0.98f, 0.82f, 0.4f),
+            new Color(0.95f, 0.55f, 0.6f),
+        };
+
+        private static readonly string[] PartKeys = { "calm.g.part.tail", "calm.g.part.paw", "calm.g.part.ear", "calm.g.part.head" };
+        private static readonly string[] PartNames = { "꼬리", "앞발", "귀", "고개" };
+        private static readonly string[] PhraseKeys = { "calm.g.phrase.fall", "calm.g.phrase.swell", "calm.g.phrase.bounce", "calm.g.phrase.trill" };
+        private static readonly string[] PhraseNames = { "내려오는 가락", "포근한 화음", "통통 튀는 가락", "반짝이는 떨림" };
+        private static readonly string[] TasteKeys =
+        {
+            "", "calm.taste.1", "calm.taste.2", "calm.taste.3", "calm.taste.4", "calm.taste.5",
+            "calm.taste.6", "calm.taste.7", "calm.taste.8", "calm.taste.9", "calm.taste.10",
+        };
+        private static readonly string[] TasteNames =
+        {
+            "", "좋아함: 내려오는 가락", "좋아함: 포근한 화음", "좋아함: 통통 튀는 가락", "좋아함: 반짝이는 떨림", "좋아함: 바뀌는 가락",
+            "좋아함: 같은 가락 묵직하게", "싫어함: 반짝이는 떨림", "싫어함: 쉴 틈 없이 불기", "싫어함: 같은 가락 반복", "싫어함: 통통 튀는 가락",
+        };
+
+        private const float SlotHeight = 44;
+        private const float LabelHeight = 16;
+        private const int MaxSparks = 48;
+
+        // 불꽃: 생긴 시각·자리·속도·색. 위치는 시각에서 계산한다(따로 움직이는 코드가 없다).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly float[] sparkAt = new float[MaxSparks];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Vector2[] sparkPos = new Vector2[MaxSparks];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Vector2[] sparkVel = new Vector2[MaxSparks];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Color[] sparkCol = new Color[MaxSparks];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int sparkNext;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float seenJudgeAt = -10;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static double seenMotifAt = -99;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static double seenCleanAt = -99;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float burstAt = -10;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Vector2 burstPos;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Color burstCol;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float cleanFxAt = -10;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float motifFxAt = -10;
+        // "좋아하는 가락: 꼬리 → 앞발 → 꼬리" 글. 달래기(세션)나 언어가 바뀔 때만 만든다(매 프레임 글 합치기 없음).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static CalmSession motifSession;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string motifText, motifFormat;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            for (int i = 0; i < MaxSparks; i++) sparkAt[i] = -10;
+            sparkNext = 0;
+            seenJudgeAt = -10;
+            seenMotifAt = seenCleanAt = -99;
+            burstAt = cleanFxAt = motifFxAt = -10;
+            motifSession = null;
+            motifText = motifFormat = null;
+        }
+
+        /// <summary>좋아하는 가락 세 토막을 몸짓 이름으로 적은 글(도감에서도 쓴다).</summary>
+        public static string MotifLine(System.Collections.Generic.IReadOnlyList<PhraseKind> motif)
+        {
+            return Hud.Format("calm.g.motif_known", "좋아하는 가락: {0}",
+                PartName((int)motif[0]) + " → " + PartName((int)motif[1]) + " → " + PartName((int)motif[2]));
+        }
+
+        public static string PartName(int kind)
+        {
+            return Hud.Text(PartKeys[kind], PartNames[kind]);
+        }
+
+        public static string PhraseName(int kind)
+        {
+            return Hud.Text(PhraseKeys[kind], PhraseNames[kind]);
+        }
+
+        public static string TasteName(TasteCue cue)
+        {
+            int i = (int)cue;
+            if (i <= 0 || i >= TasteKeys.Length) return "";
+            return Hud.Text(TasteKeys[i], TasteNames[i]);
+        }
+
+        /// <summary>괴물 초상이 몸짓할 때 위로 튀는 높이(배율 1 기준 픽셀). CalmHud가 초상을 그릴 때 쓴다.</summary>
+        public static float PortraitHop(CalmSession ses, double now, out int kind)
+        {
+            kind = -1;
+            if (ses == null || ses.Style != CalmStyle.GestureAnswer) return 0;
+            var cues = ses.Cues;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                double age = now - cues[i].Time;
+                if (age < 0 || age > 0.3) continue;
+                kind = (int)cues[i].Kind;
+                return Mathf.Sin((float)(age / 0.3) * Mathf.PI) * 6f;
+            }
+            return 0;
+        }
+
+        /// <summary>노트 길 자리(lanes)에 몸짓 방식 화면을 그린다. keyRow는 아래 키 칸 높이(배율 1).</summary>
+        public static void Draw(ICalmView c, Rect lanes, float s, float keyRow)
+        {
+            var ses = c.Session;
+            double now = c.CalmNow;
+            float t = c.Elapsed;
+            var tier = ses.Tier;
+            double spb = ses.SecondsPerBeat;
+            int cycle;
+            double cb = ses.CycleBeat(now, out cycle);
+            bool counting = ses.IsCountingDown(now);
+            bool harmony = ses.IsHarmony;
+
+            // ---- 바탕: 박마다 숨 쉬듯 밝아진다(마디 첫 박은 더). 어울림이면 금빛 ----
+            float beatPhase = (float)(cb - System.Math.Floor(cb));
+            if (counting) beatPhase = (float)(((now - ses.CountInStart) / spb) % 1.0);
+            bool barStart = !counting && ((int)System.Math.Floor(cb)) % 4 == 0;
+            float pulse = Mathf.Clamp01(1f - beatPhase * 5f) * (barStart ? 0.10f : 0.05f);
+            var bg = harmony ? new Color(0.22f, 0.18f, 0.08f) : new Color(0.07f, 0.1f, 0.085f);
+            Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.9f);
+            Hud.Fill(lanes, bg + new Color(pulse, pulse, pulse * 0.8f, 0));
+            // 위아래로 옅은 띠를 깔아 판이 평평해 보이지 않게(한 장 그림 대신 칠 두 겹).
+            Hud.Fill(new Rect(lanes.x, lanes.y, lanes.width, 3 * s), new Color(1, 1, 1, 0.05f));
+            if (harmony)
+            {
+                float sh = 0.25f + 0.15f * Mathf.Sin(t * 6f);
+                var gold = new Color(1f, 0.85f, 0.4f, sh);
+                Hud.Fill(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, 2 * s), gold);
+                Hud.Fill(new Rect(lanes.x - 4 * s, lanes.yMax + 2 * s, lanes.width + 8 * s, 2 * s), gold);
+            }
+
+            float slotW = lanes.width / 4f;
+            float y = lanes.y + 6 * s;
+            bool inCall = !counting && cb < GestureRules.CallBeats;
+
+            // ---- 괴물 부름 줄 ----
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "괴물 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
+            y += (LabelHeight + 2) * s;
+            var callRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
+            DrawSlots(callRow, slotW, s, inCall ? cb : -1);
+            var cues = ses.Cues;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                var q = cues[i];
+                if (q.Cycle != cycle || now < q.Time - 0.02) continue;
+                float age = (float)(now - q.Time);
+                var r = SlotCell(callRow, slotW, q.Beat, s);
+                float pop = age < 0.15f ? 1f + (0.15f - age) * 2f : 1f;
+                DrawMark(r, (int)q.Kind, s, pop, 1f);
+            }
+            y += (SlotHeight + 8) * s;
+
+            // ---- 가운데: 지금 몸짓을 크게(부름 마디) / 대답 안내(대답 마디) ----
+            var big = new Rect(lanes.x + 6 * s, y, lanes.width - 12 * s, 64 * s);
+            int bigKind = -1;
+            float bigAge = 99;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                float age = (float)(now - cues[i].Time);
+                if (age >= -0.02f && age < bigAge && age < 0.6f)
+                {
+                    bigAge = age;
+                    bigKind = (int)cues[i].Kind;
+                }
+            }
+            if (bigKind >= 0 && inCall)
+            {
+                var col = KindColors[bigKind];
+                float a = Mathf.Clamp01(1.2f - bigAge * 2f);
+                float grow = (1f - Mathf.Clamp01(bigAge * 4f)) * 6f * s;
+                Hud.Fill(new Rect(big.x - grow, big.y - grow, big.width + grow * 2, big.height + grow * 2), new Color(col.r, col.g, col.b, 0.18f * a));
+                Label(new Rect(big.x, big.y + 6 * s, big.width, 24 * s), PartName(bigKind), 18, new Color(col.r, col.g, col.b, a), true);
+                Label(new Rect(big.x, big.y + 36 * s, big.width, 18 * s), PhraseName(bigKind), 11, new Color(0.95f, 0.92f, 0.84f, a));
+            }
+            else if (!counting && !inCall)
+            {
+                float bob = Mathf.Sin(t * 5f) * 2f * s;
+                Label(new Rect(big.x, big.y + 14 * s + bob, big.width, 24 * s), Hud.Text("calm.g.your_turn", "대답해요!"), 16, new Color(0.6f, 0.92f, 0.6f), true);
+            }
+            y += 72 * s;
+
+            // ---- 내 대답 줄 ----
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, !inCall && !counting ? new Color(0.6f, 0.92f, 0.6f) : new Color(0.7f, 0.72f, 0.66f));
+            y += (LabelHeight + 2) * s;
+            var ansRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
+            DrawSlots(ansRow, slotW, s, !inCall && !counting ? cb - GestureRules.CallBeats : -1);
+            bool hint = tier.ShowHint(cycle);
+            var notes = ses.Notes;
+            for (int i = 0; i < notes.Count; i++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
+            {
+                var n = notes[i];
+                if (n.Cycle != cycle) continue;
+                var r = SlotCell(ansRow, slotW, n.Beat, s);
+                if (n.Judged)
+                {
+                    bool ok = n.Result == Judgement.Perfect || n.Result == Judgement.Good;
+                    if (ok) DrawMark(r, n.Note, s, 1f, 1f);
+                    else Hud.Fill(new Rect(r.center.x - 6 * s, r.center.y - 1 * s, 12 * s, 2 * s), new Color(0.95f, 0.4f, 0.35f, 0.9f));
+                }
+                else if (hint && !inCall)
+                {
+                    DrawMark(r, n.Note, s, 1f, 0.35f); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
+                }
+            }
+            y += (SlotHeight + 6) * s;
+
+            // ---- 판정·취향 글 ----
+            float jAge = t - c.LastJudgeAt;
+            if (jAge < 0.7f)
+            {
+                string jt;
+                Color jc;
+                JudgeText(ses, c.LastJudgement, out jt, out jc);
+                jc.a = Mathf.Clamp01(1.4f - jAge * 2f);
+                Label(new Rect(lanes.x - 30 * s, y - jAge * 12 * s, lanes.width + 60 * s, 18 * s), jt, 12, jc, true);
+            }
+
+            // ---- 아래: 키 칸(키 이름 + 몸짓 이름). 누르면 그 색으로 빛난다 ----
+            float keyY = lanes.yMax - keyRow * s;
+            for (int i = 0; i < 4; i++)
+            {
+                var cell = new Rect(lanes.x + i * slotW + 1, keyY, slotW - 2, keyRow * s);
+                bool pressed = c.LastLane == i && t - c.LastLaneAt < 0.14f;
+                Hud.Fill(cell, pressed ? KindColors[i] * 0.85f : new Color(0.13f, 0.19f, 0.15f));
+                Hud.Fill(new Rect(cell.x, cell.y, cell.width, 2 * s), KindColors[i] * (pressed ? 1f : 0.6f));
+                Label(new Rect(cell.x, cell.y + 2 * s, cell.width, 16 * s), CalmHud.RhythmKeyLabel(i), 11, Color.white, true);
+                Label(new Rect(cell.x, cell.y + 17 * s, cell.width, 16 * s), PartName(i), 11, new Color(0.95f, 0.92f, 0.84f));
+            }
+
+            // ---- 효과 생성: 새 판정·마디 맞힘·좋아하는 가락 ----
+            if (c.LastJudgeAt != seenJudgeAt)
+            {
+                seenJudgeAt = c.LastJudgeAt;
+                if ((c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good) && c.LastLane >= 0)
+                {
+                    var cell = new Rect(lanes.x + c.LastLane * slotW, keyY, slotW, keyRow * s);
+                    burstAt = t;
+                    burstPos = new Vector2(cell.center.x, ansRow.center.y);
+                    burstCol = KindColors[c.LastLane];
+                    Sparks(burstPos, burstCol, c.LastJudgement == Judgement.Perfect ? 10 : 6, 70 * s, t);
+                }
+            }
+            if (ses.LastPhraseCleanAt != seenCleanAt)
+            {
+                seenCleanAt = ses.LastPhraseCleanAt;
+                if (seenCleanAt > 0)
+                {
+                    cleanFxAt = t;
+                    Sparks(new Vector2(lanes.center.x, ansRow.center.y), new Color(1f, 0.86f, 0.45f), 14, 110 * s, t);
+                }
+            }
+            if (ses.LastMotifAt != seenMotifAt)
+            {
+                seenMotifAt = ses.LastMotifAt;
+                if (seenMotifAt > 0)
+                {
+                    motifFxAt = t;
+                    Sparks(new Vector2(lanes.center.x, big.center.y), new Color(1f, 0.95f, 0.7f), 20, 140 * s, t);
+                }
+            }
+
+            // 맞힘 고리: 맞힌 칸에서 번지는 네모 고리.
+            float bAge = t - burstAt;
+            if (bAge < 0.35f)
+            {
+                float rr = (8 + bAge * 90) * s;
+                var bc = new Color(burstCol.r, burstCol.g, burstCol.b, 1f - bAge / 0.35f);
+                Ring(burstPos, rr, Mathf.Max(1, 2 * s), bc);
+            }
+            // 마디 맞힘: 판 전체에 금빛 물결 + 글.
+            float cAge = t - cleanFxAt;
+            if (cAge < 1.0f)
+            {
+                float a = 1f - cAge;
+                Hud.Fill(lanes, new Color(1f, 0.85f, 0.4f, 0.12f * a));
+                Label(new Rect(lanes.x - 40 * s, big.y + 20 * s - cAge * 14 * s, lanes.width + 80 * s, 22 * s), Hud.Text("calm.g.clean", "마음이 통했어요!"), 14, new Color(1f, 0.88f, 0.5f, a), true);
+            }
+            // 좋아하는 가락: 큰 별 터짐 + 글.
+            float mAge = t - motifFxAt;
+            if (mAge < 1.4f)
+            {
+                float a = Mathf.Clamp01(1.4f - mAge);
+                Ring(new Vector2(lanes.center.x, big.center.y), (10 + mAge * 160) * s, Mathf.Max(1, 2 * s), new Color(1f, 0.95f, 0.7f, a * 0.8f));
+                Label(new Rect(lanes.x - 50 * s, big.y - 4 * s, lanes.width + 100 * s, 24 * s), Hud.Text("calm.g.motif", "좋아하는 가락!"), 18, new Color(1f, 0.92f, 0.6f, a), true);
+            }
+
+            // 불꽃
+            for (int i = 0; i < MaxSparks; i++)
+            {
+                float age = t - sparkAt[i];
+                if (age < 0 || age > 0.7f) continue;
+                var p = sparkPos[i] + sparkVel[i] * age + new Vector2(0, 120 * s) * (age * age);
+                var col = sparkCol[i];
+                col.a = 1f - age / 0.7f;
+                float sz = Mathf.Max(1, Mathf.Round((3 - age * 3) * s));
+                Hud.Fill(new Rect(Mathf.Round(p.x), Mathf.Round(p.y), sz, sz), col);
+            }
+        }
+
+        /// <summary>오른쪽 칸 아래 "알아낸 취향" 목록(최대 4줄). CalmHud가 도움말 칸 대신 부른다.</summary>
+        public static void DrawTastes(CalmSession ses, Rect box, float s, double now)
+        {
+            Hud.Box(box, 0.88f);
+            float pad = 8 * s;
+            Label(new Rect(box.x + pad, box.y + 4 * s, box.width - pad * 2, 16 * s), Hud.Text("calm.g.learned", "알아낸 취향"), 11, new Color(1f, 0.85f, 0.45f), true);
+            var learned = ses.LearnedTastes;
+            if (learned.Count == 0)
+            {
+                Label(new Rect(box.x + pad, box.y + 22 * s, box.width - pad * 2, 32 * s), Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), 11, new Color(0.7f, 0.72f, 0.66f));
+                return;
+            }
+            bool showMotif = ses.MotifKnown || ses.MotifFound;
+            if (showMotif)
+            {
+                string fmt = Hud.Text("calm.g.motif_known", "좋아하는 가락: {0}");
+                if (!ReferenceEquals(ses, motifSession) || !ReferenceEquals(fmt, motifFormat))
+                {
+                    motifSession = ses;
+                    motifFormat = fmt;
+                    motifText = MotifLine(ses.Motif);
+                }
+                Label(new Rect(box.x + pad, box.yMax - 18 * s, box.width - pad * 2, 16 * s), motifText, 11, new Color(1f, 0.95f, 0.7f), true);
+            }
+            float y = box.y + 22 * s;
+            int start = Mathf.Max(0, learned.Count - (showMotif ? 2 : 3)); // 칸 높이에 맞춰 최근 줄만
+            for (int i = start; i < learned.Count; i++)
+            {
+                var cue = learned[i];
+                bool like = GestureRules.IsLike(cue);
+                bool fresh = now - ses.LastFreeAt < 0.6 && i == learned.Count - 1;
+                var col = like ? new Color(1f, 0.86f, 0.5f) : new Color(0.98f, 0.6f, 0.5f);
+                if (fresh) Hud.Fill(new Rect(box.x + 2 * s, y, box.width - 4 * s, 16 * s), new Color(col.r, col.g, col.b, 0.18f));
+                Label(new Rect(box.x + pad, y, box.width - pad * 2, 16 * s), TasteName(cue), 11, col);
+                y += 16 * s;
+            }
+        }
+
+        private static void JudgeText(CalmSession ses, Judgement j, out string text, out Color color)
+        {
+            switch (j)
+            {
+                case Judgement.Perfect: text = Hud.Text("calm.j.perfect", "완벽!"); color = new Color(1f, 0.86f, 0.4f); return;
+                case Judgement.Good: text = Hud.Text("calm.j.good", "좋아요"); color = new Color(0.6f, 0.9f, 0.6f); return;
+                case Judgement.WrongNote: text = Hud.Text("calm.g.wrong", "다른 몸짓이었어요"); color = new Color(0.98f, 0.6f, 0.3f); return;
+                case Judgement.Interrupt: text = Hud.Text("calm.g.interrupt", "아직 부르는 중이에요"); color = new Color(0.85f, 0.75f, 0.6f); return;
+                case Judgement.Free:
+                    if (ses.LastFreeTasteCount > 0)
+                    {
+                        var cue = ses.LastTastes[0];
+                        text = TasteName(cue);
+                        color = GestureRules.IsLike(cue) ? new Color(1f, 0.86f, 0.5f) : new Color(0.98f, 0.6f, 0.5f);
+                        return;
+                    }
+                    text = Hud.Text("calm.g.free", "자유 가락");
+                    color = new Color(0.8f, 0.85f, 0.95f);
+                    return;
+                case Judgement.Stray: text = Hud.Text("calm.j.stray", "헛누름"); color = new Color(0.75f, 0.75f, 0.75f); return;
+                default: text = Hud.Text("calm.j.miss", "놓침"); color = new Color(0.95f, 0.4f, 0.35f); return;
+            }
+        }
+
+        /// <summary>박 칸 4개(반 박 눈금 포함). current는 지금 박(0~4), 아니면 -1.</summary>
+        private static void DrawSlots(Rect row, float slotW, float s, double current)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var cell = new Rect(row.x + i * slotW + 2 * s, row.y, slotW - 4 * s, row.height);
+                bool on = current >= i && current < i + 1;
+                Hud.Fill(cell, on ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.04f));
+                // 박 점: 칸 아래 가운데. 지금 박이면 밝다.
+                Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
+                // 반 박 눈금(칸 사이)
+                if (i < 3) Hud.Fill(new Rect(row.x + (i + 1) * slotW, row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
+            }
+        }
+
+        /// <summary>박 자리(0~3.5)에 해당하는 칸 안 네모. 반 박은 칸 경계에 걸친다.</summary>
+        private static Rect SlotCell(Rect row, float slotW, double beat, float s)
+        {
+            float cx = row.x + (float)(beat + 0.5) * slotW;
+            return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 12 * s);
+        }
+
+        /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>
+        private static void DrawMark(Rect r, int kind, float s, float scale, float alpha)
+        {
+            var col = KindColors[kind];
+            var rr = new Rect(r.center.x - r.width * scale / 2, r.center.y - r.height * scale / 2, r.width * scale, r.height * scale);
+            Hud.Fill(rr, new Color(col.r * 0.5f, col.g * 0.5f, col.b * 0.5f, 0.9f * alpha));
+            Hud.Fill(new Rect(rr.x + 1 * s, rr.y + 1 * s, rr.width - 2 * s, rr.height - 2 * s), new Color(col.r, col.g, col.b, 0.85f * alpha));
+            Label(rr, PartName(kind), 11, new Color(0.1f, 0.12f, 0.1f, alpha), true);
+        }
+
+        private static void Ring(Vector2 c, float r, float w, Color col)
+        {
+            Hud.Fill(new Rect(c.x - r, c.y - r, r * 2, w), col);
+            Hud.Fill(new Rect(c.x - r, c.y + r - w, r * 2, w), col);
+            Hud.Fill(new Rect(c.x - r, c.y - r, w, r * 2), col);
+            Hud.Fill(new Rect(c.x + r - w, c.y - r, w, r * 2), col);
+        }
+
+        private static void Sparks(Vector2 at, Color col, int count, float speed, float t)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                int k = sparkNext;
+                sparkNext = (sparkNext + 1) % MaxSparks;
+                float ang = (i + 0.37f * (k % 3)) / count * Mathf.PI * 2f;
+                float sp = speed * (0.6f + 0.4f * ((k * 7) % 5) / 4f);
+                sparkAt[k] = t;
+                sparkPos[k] = at;
+                sparkVel[k] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) - 0.4f) * sp;
+                sparkCol[k] = col;
+            }
+        }
+
+        private static void Label(Rect r, string text, int size, Color color, bool bold = false)
+        {
+            var st = Hud.Style(size, TextAnchor.MiddleCenter, bold);
+            var old = st.normal.textColor;
+            st.normal.textColor = color;
+            GUI.Label(r, text, st);
+            st.normal.textColor = old;
+        }
+    }
+}

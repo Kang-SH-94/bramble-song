@@ -63,6 +63,7 @@ COMPOSITES = [
     ([r"time\.[a-z]+", "= · ", r"weather\.[a-z]+", "= · ", r"habitat\.companions"], 230 - 16, 1, 11, "HabitatScreen 왼쪽 위 둘째 줄", "3"),
     # 마을 건물·공방 창의 이유 줄(재료가 어디서 나오는지). 가장 좁은 이유 줄 464, 자리표시는 가장 긴 재료·서식지 이름으로 잰다.
     # 의뢰 게시판 목표 글: 괴물·재료 이름 자리에 가장 긴 이름을 넣어 잰다(굵은 글자 몫으로 칸을 조금 좁힌다).
+    ([r"milestone\.[a-z_]+"], 395 - 30, 1, 11, "수집 기록 이름(굵은 글자 몫)", "11"),
     ([r"request\.(deliver|show|feed|happy)"], 378 - 30, 1, 11, "의뢰 게시판 목표 글", "Windsparrow"),
     ([r"village\.peddler\.(egg|bundle)$"], 428 - 20, 1, 11, "장터 물건 이름(굵은 글자 몫)", "Windsparrow"),
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
