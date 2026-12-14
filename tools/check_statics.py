@@ -37,8 +37,9 @@ def main():
                 continue
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, ROOT)
-            if "Editor" in rel.split(os.sep) or "Tests" in rel.split(os.sep):
-                continue  # 에디터 코드는 Play와 상관없이 에디터 내내 산다(검사기도 보지 않는다)
+            if "Tests" in rel.split(os.sep):
+                continue
+            is_editor = "Editor" in rel.split(os.sep)  # 에디터 코드도 검사기가 표시를 요구한다. 되돌리기(규칙 2)는 Play용 코드만.
             lines = open(path, encoding="utf-8").read().split("\n")
             needs_reset = False
             for i, line in enumerate(lines):
@@ -57,7 +58,7 @@ def main():
                     problems.append(f"{rel}:{i + 1}: 정적 값 위에 [NoAutoStaticsCleanup](+ResetStatics에서 되돌리기)를 붙이세요: {s}")
                 elif "ResetStatics" in prev:
                     needs_reset = True
-            if needs_reset and "Logic" not in rel.split(os.sep):
+            if needs_reset and not is_editor and "Logic" not in rel.split(os.sep):
                 src = "\n".join(lines)
                 if not re.search(r"SubsystemRegistration\)\]\s*\n\s*private static void \w+\(\)", src):
                     problems.append(f"{rel}: [NoAutoStaticsCleanup]에 ResetStatics라고 적었는데 SubsystemRegistration으로 도는 ResetStatics가 없어요")

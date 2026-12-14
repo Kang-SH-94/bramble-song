@@ -54,6 +54,13 @@
 - 에디터를 열 때 스스로 도는 코드(`[InitializeOnLoad]`, `delayCall`)는 "갓 받은 저장소를 처음 연 상태"(저장 안 된 Untitled 씬 하나, 결과물 없음)에서 오류 없이 돌아야 한다. 이때 새 씬은 `NewSceneMode.Additive`로 만들 수 없으니(Unity가 막는다) 열린 씬 상태를 보고 나눈다.
 - OnGUI로 그리는 스크립트는 `OnGUI` 맨 앞(어떤 `return`보다 먼저)에서 `GUI.depth = GuiOrder.X;`로 순서를 정한다. Unity는 Layout(배치) 이벤트 때 순서를 정해서, Repaint 때만 정하면 세계 화면이 HUD·안내를 덮는다. 숫자는 `GuiOrder` 표에만 적는다 (자동 검사 `check_gui_depth.py`).
 - 물리 이동은 `FixedUpdate`에서, 입력 읽기는 `Update`에서 한다. 빠른 물체(총알 등)는 `Rigidbody2D`의 Collision Detection(충돌 감지)을 Continuous(연속)로 두어 벽을 뚫지 않게 한다.
+- 이 프로젝트는 빠른 Play(도메인 다시 읽기 끔)를 쓴다. 정적(static) 필드·자동 속성·이벤트는 모두 `[NoAutoStaticsCleanup]`을 붙이고, 같은 클래스의 `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] ResetStatics()`에서 Play마다 되돌린다. 안 그러면 지난 Play의 값(열린 창, 지워진 오브젝트)이 다음 Play를 깨뜨린다 (자동 검사 `check_statics.py`).
+- 자식 오브젝트를 지우는 컴포넌트는 자기가 만든 전용 부모 아래만 지운다. 다른 오브젝트에 `AddComponent`로 붙으면 `transform`의 자식은 남의 것이다(날씨 효과가 서식지 전체를 지운 버그).
+- 게임 내내 남는 서비스(소리 재생기 등)는 Play 멈춤·게임 종료 중(`OnDestroy` 뒤)에는 다시 만들지 않는다. 다른 오브젝트의 `OnDestroy`가 불러도 새로 생기면 "Some objects were not cleaned up" 경고가 뜬다.
+- 소리는 `AudioListener`가 씬에 정확히 하나 있어야 들린다. 카메라를 코드로 만들면 귀도 코드로 하나 붙인다.
+- 화면 글자(HUD·알림·튜토리얼 안내) 위치는 모두 같은 기준(세계 그림 영역 `LowResView.ScreenRect`)으로 잡는다. 기준이 다르면 창 크기에 따라 서로 겹친다.
+- 따라가는 카메라와 움직이는 캐릭터 그림은 같은 픽셀 격자에 맞춘다(카메라는 바로 따라가고, 그림 자식만 격자에 맞춘다). 따로 반올림하면 캐릭터가 1픽셀씩 떨려 끊겨 보인다.
+- 매 프레임 오류나 경고가 Console(콘솔)에 찍히면 그 자체로 에디터가 크게 느려진다. 테스트 전에 Console을 0으로 만든다.
 
 ## 3. 작업 방식
 
@@ -212,7 +219,7 @@ PR을 올리거나 합치기 전에 확인한다.
 - [ ] 버그를 고쳤다면 그 버그를 다시 일으키는 테스트를 같이 넣었다 (9번)
 - [ ] 화면 글자가 겹치거나 잘리지 않는다 (16:9, 16:10, 21:9)
 - [ ] 정렬 순서(앞뒤)와 접지(뜬 물체 없음)를 게임 화면에서 확인했다
-- [ ] "테스트 준비 끝"이라고 하기 전에 실제 Unity와 같은 조건(모든 어셈블리)으로 컴파일을 확인했다
+- [ ] "테스트 준비 끝"이라고 하기 전에 실제 Unity와 같은 조건(모든 어셈블리)으로 컴파일을 확인했다 (클라우드에서는 사용자 PC의 Unity 6.7 참조·분석기로 컴파일해 오류·경고 0을 본다)
 - [ ] 쓰는 Unity 버전에서 폐기된 API를 쓰지 않았다 (예: `FindObjectOfType` → `FindAnyObjectByType`, `Rigidbody2D.velocity` → `linearVelocity`)
 
 ## 12. 테스트 안내
