@@ -13,14 +13,12 @@ namespace BrambleSong
         /// <summary>악기 알아보기 창 높이(배율 1 기준).</summary>
         public const float ProbeHeight = 112;
         private const float PanelWidth = 600;
-        /// <summary>노트가 1초에 떨어지는 거리(배율 1 기준 픽셀). 길 높이가 약 400이라 2초 남짓 미리 보인다.</summary>
-        private const float NoteSpeed = 180;
         /// <summary>세로 노트 길 한 줄의 너비(배율 1 기준).</summary>
         private const float LaneWidth = 38;
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 96;
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
-        private const float KeyRowHeight = 24;
+        private const float KeyRowHeight = 30; // 키 이름과 음 이름 두 줄(12px씩)이 겹치지 않게
         /// <summary>노트 길 양옆 세로 상태 칸의 너비·높이(배율 1 기준). 좌우 칸을 같은 크기로 둬 균형을 맞춘다.</summary>
         public const float SideWidth = 196;
         public const float SideHeight = 206;
@@ -184,6 +182,10 @@ namespace BrambleSong
             // 두 칸은 같은 크기로 길 양옆에 붙여 좌우 균형을 맞춘다. 오른쪽 아래는 도움말, 왼쪽 아래는 알림 글 자리.
             var lanes = LaneRect(area, s);
             float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
+            // 떨어지는 빠르기: 노트가 길 맨 위에서 판정선까지 정확히 다가오는 시간(ApproachSeconds)에 닿게 한다.
+            // 그래야 준비 숫자가 끝난 순간 첫 노트가 맨 위에서 나타난다(숫자 세는 동안 노트가 안 보이게).
+            float speed = (float)((hitY - lanes.y) / System.Math.Max(0.5, ses.ApproachSeconds));
+            bool showNotes = now >= ses.NotesShowFrom;
             float sideTop = lanes.y - 4 * s;
             float pad = 10 * s;
             float inner = (SideWidth - 20) * s;
@@ -247,7 +249,7 @@ namespace BrambleSong
             var help = new Rect(right.x, lanes.yMax + 4 * s - HelpHeight * s, SideWidth * s, HelpHeight * s);
             Hud.Box(help, 0.88f);
             int left4 = ses.CountInLeft(now);
-            string helpText = left4 > 0
+            string helpText = ses.IsCountingDown(now)
                 ? Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요.")
                 : Hud.Text("calm.help", "처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기");
             GUI.Label(new Rect(help.x + pad, help.y + 6 * s, inner, help.height - 12 * s), helpText, Hud.Style(11, TextAnchor.MiddleCenter));
@@ -269,8 +271,8 @@ namespace BrambleSong
                 }
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                GUI.Label(new Rect(keyCell.x, keyCell.y, keyCell.width, keyCell.height * 0.55f), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + keyCell.height * 0.45f, keyCell.width, keyCell.height * 0.55f), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 14 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 15 * s, keyCell.width, 14 * s), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
             // 박자 줄: 박마다 옅은 가로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
@@ -278,7 +280,7 @@ namespace BrambleSong
             double firstBeat = ses.StartTime + System.Math.Ceiling((now - 0.3 - ses.StartTime) / spb) * spb;
             for (double t = firstBeat; ; t += spb)
             {
-                float y = hitY - (float)(t - now) * NoteSpeed * s;
+                float y = hitY - (float)(t - now) * speed;
                 if (y < lanes.y) break;
                 if (y > hitY) continue;
                 int beatIndex = (int)System.Math.Round((t - ses.StartTime) / spb);
@@ -291,10 +293,10 @@ namespace BrambleSong
 
             // 노트: 위에서 떨어진다.
             var notes = ses.Notes;
-            for (int ni = 0; ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
+            for (int ni = 0; showNotes && ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
             {
                 var n = notes[ni];
-                float y = hitY - (float)(n.Time - now) * NoteSpeed * s;
+                float y = hitY - (float)(n.Time - now) * speed;
                 if (y < lanes.y + 4 * s || y > hitY + 10 * s) continue;
                 float lx = lanes.x + n.Note * LaneWidth * s;
                 var nr = new Rect(lx + 4 * s, y - 5 * s, (LaneWidth - 8) * s, 10 * s);
