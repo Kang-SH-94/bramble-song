@@ -45,8 +45,21 @@ namespace BrambleSong.Tests
                 Assert.IsTrue(c.Steps.All(s => s >= -1 && s <= 3), name + ": 줄은 0~3");
                 Assert.GreaterOrEqual(c.NoteCount, 4, name);
                 Assert.GreaterOrEqual(c.Steps[0], 0, name + ": 첫 칸은 음으로 시작한다(준비 박 다음 바로 칠 음이 보이게)");
-                int d = c.LanePitches[0];
-                CollectionAssert.AreEqual(new[] { d, d + 2, d + 4, d + 7 }, c.LanePitches, name + ": 도 레 미 솔");
+                if (c.Instrument == Instrument.Drum)
+                {
+                    // 북 곡: 플레이어는 북 네 종류로 박을 치고, 가락은 반주가 부른다(사용자 의견: 북으로 가락을 치면 밋밋하다).
+                    CollectionAssert.AreEqual(new[] { PhraseBook.DrumLow, PhraseBook.DrumMid, PhraseBook.DrumHigh, PhraseBook.DrumSlap }, c.LanePitches, name + ": 북 네 종류");
+                    Assert.IsNotNull(c.LeadSteps, name + ": 북 곡은 반주가 가락을 부른다");
+                    Assert.AreEqual(c.Steps.Length, c.LeadSteps.Length, name + ": 가락과 북 악보 길이");
+                    int l = c.LeadPitches[0];
+                    CollectionAssert.AreEqual(new[] { l, l + 2, l + 4, l + 7 }, c.LeadPitches, name + ": 가락 도 레 미 솔");
+                }
+                else
+                {
+                    int d = c.LanePitches[0];
+                    CollectionAssert.AreEqual(new[] { d, d + 2, d + 4, d + 7 }, c.LanePitches, name + ": 도 레 미 솔");
+                    Assert.IsNull(c.LeadSteps, name + ": 피리·하프 곡은 플레이어가 가락");
+                }
                 Assert.That(c.Difficulty, Is.InRange(1, 5), name);
                 double chordBeats = Notation.Progression(c.Chords).Sum(x => x.Length);
                 Assert.AreEqual(c.LoopBeats, chordBeats, 1e-9, name + ": 화음 진행 길이 = 악보 한 바퀴");
@@ -79,6 +92,16 @@ namespace BrambleSong.Tests
                 }
             }
             Assert.AreEqual(1, CalmSongBook.Get("mouse", Mood.Anxious).Difficulty);
+        }
+
+        [Test]
+        public void DrumLanesSoundLikeDifferentDrums()
+        {
+            var voices = new[] { PhraseBook.DrumLow, PhraseBook.DrumMid, PhraseBook.DrumHigh, PhraseBook.DrumSlap }
+                .Select(m => CalmSongBook.PlayerVoice(Instrument.Drum, m)).ToList();
+            Assert.AreEqual(Voice.FrameDrum, voices[0]);
+            Assert.AreEqual(Voice.Rim, voices[3]);
+            Assert.AreEqual(Voice.Harp, CalmSongBook.PlayerVoice(Instrument.Harp, 60));
         }
 
         [Test]
