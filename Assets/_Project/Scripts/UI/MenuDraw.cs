@@ -27,8 +27,11 @@ namespace BrambleSong.UI
         public static int LogicalWidth { get { return Screen.width / Scale; } }
         public static int LogicalHeight { get { return Screen.height / Scale; } }
 
-        // 스타일 묶음: [크기 단계 1·2][정렬 0 왼쪽, 1 가운데, 2 오른쪽][글꼴 칸 0 지금 언어, 1 ja, 2 zh, 3 ko]
-        private static readonly GUIStyle[,,] styles = new GUIStyle[3, 3, 4];
+        /// <summary>가장 큰 글자 단계. 5 = 60px(논리) — 타이틀 화면 게임 이름에 쓴다.</summary>
+        public const int MaxSizeStep = 5;
+
+        // 스타일 묶음: [크기 단계 1~5][정렬 0 왼쪽, 1 가운데, 2 오른쪽][글꼴 칸 0 지금 언어, 1 ja, 2 zh, 3 ko]
+        private static readonly GUIStyle[,,] styles = new GUIStyle[MaxSizeStep + 1, 3, 4];
         private static int stylesForScale;
         private static Font stylesForFont;
 
@@ -104,7 +107,7 @@ namespace BrambleSong.UI
             }
             int a = anchor == TextAnchor.MiddleCenter || anchor == TextAnchor.UpperCenter ? 1
                 : anchor == TextAnchor.MiddleRight || anchor == TextAnchor.UpperRight ? 2 : 0;
-            int step = Mathf.Clamp(sizeStep, 1, 2);
+            int step = Mathf.Clamp(sizeStep, 1, MaxSizeStep);
             var st = styles[step, a, fontSlot];
             if (st == null)
             {
@@ -130,7 +133,7 @@ namespace BrambleSong.UI
             var rect = ToScreen(r);
             var old = style.normal.textColor;
             style.normal.textColor = color;
-            GUI.Label(rect, text, style);
+            DrawPlain(rect, text, style);
             style.normal.textColor = old;
 #if UNITY_EDITOR
             OverflowCheck.Check(text, style, rect.width);
@@ -149,7 +152,7 @@ namespace BrambleSong.UI
             st.wordWrap = true;
             var old = st.normal.textColor;
             st.normal.textColor = color;
-            GUI.Label(ToScreen(r), text, st);
+            DrawPlain(ToScreen(r), text, st);
             st.normal.textColor = old;
             st.wordWrap = false;
         }
@@ -183,6 +186,16 @@ namespace BrambleSong.UI
         }
 
         private static readonly GUIContent tempContent = new GUIContent();
+
+        /// <summary>
+        /// 글자만 그린다. GUI.Label 대신 쓰는 이유: Label은 마우스가 올라가면 hover(올림) 상태 색으로 바뀔 수 있어
+        /// 제목 같은 그냥 글이 버튼처럼 반응해 보였다. 칸이 골라졌는지는 Item이 바탕색으로 따로 보여 준다.
+        /// </summary>
+        private static void DrawPlain(Rect rect, string text, GUIStyle style)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            style.Draw(rect, TempContent(text), false, false, false, false);
+        }
 
         private static GUIContent TempContent(string text)
         {

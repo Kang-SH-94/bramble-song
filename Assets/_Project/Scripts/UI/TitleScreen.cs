@@ -17,6 +17,9 @@ namespace BrambleSong.UI
         private string title, subtitle, confirmText, noSaveText;
         private string keyNav, keyConfirm, actNav, actConfirm;
         private bool hasSave;
+        // 제목 그림자: 오른쪽 아래로 3픽셀(논리). 밤 숲 배경 위에서 글자가 떠 보이게 하는 짙은 초록 (검정보다 눈이 편하다).
+        private const int TitleShadow = 3;
+        private static readonly Color TitleShadowColor = new Color(0.04f, 0.07f, 0.05f, 0.85f);
         private UiRect[] rects = new UiRect[0];
         private int rectsForW, rectsForH;
 
@@ -120,8 +123,11 @@ namespace BrambleSong.UI
             EnsureRects();
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             TitleBackdrop.Draw(w, h);
-            MenuDraw.Text(new UiRect(0, h / 2 - 90, w, 40), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            MenuDraw.Text(new UiRect(0, h / 2 - 54, w, 20), subtitle, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            // 게임 이름은 배경에 비해 작아 보이지 않게 가장 큰 글자(60px)로, 메뉴 칸과 헷갈리지 않게 그림자를 깔아 로고처럼 그린다.
+            var titleStyle = MenuDraw.Style(MenuDraw.MaxSizeStep, TextAnchor.MiddleCenter);
+            MenuDraw.Text(new UiRect(TitleShadow, h / 2 - 176 + TitleShadow, w, 64), title, titleStyle, TitleShadowColor);
+            MenuDraw.Text(new UiRect(0, h / 2 - 176, w, 64), title, titleStyle, MenuDraw.AccentText);
+            MenuDraw.Text(new UiRect(0, h / 2 - 104, w, 24), subtitle, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
             for (int i = 0; i < Count; i++)
                 MenuDraw.Item(rects[i], labels[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
 
