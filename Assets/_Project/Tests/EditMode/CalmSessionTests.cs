@@ -25,7 +25,9 @@ namespace BrambleSong.Tests
         public void CountInComesFirstAndKeysAreIgnored()
         {
             var s = New();
-            Assert.AreEqual(4 * MoodMelodies.ForSpecies("mouse", MonsterCatalog.Get("mouse").StartMood).SecondsPerBeat, s.StartTime, 1e-9); // 준비 4박
+            double spb = MoodMelodies.ForSpecies("mouse", MonsterCatalog.Get("mouse").StartMood).SecondsPerBeat;
+            // 준비 4박 + 노트가 다가오는 박
+            Assert.AreEqual((4 + CalmSession.LeadBeatsFor(spb)) * spb, s.StartTime, 1e-9);
             Assert.AreEqual(4, s.CountInLeft(0.01));
             Assert.AreEqual(Judgement.Ignored, s.Play(0, 1.0).Judgement);
             Assert.AreEqual(0, s.Alert.Value);
@@ -36,6 +38,24 @@ namespace BrambleSong.Tests
         {
             var s = New();
             Assert.AreEqual(s.StartTime, s.Notes.Min(n => n.Time), 1e-9);
+        }
+
+        [Test]
+        public void NoNoteIsVisibleWhileCountingIn()
+        {
+            // 시험 소감: 준비 숫자를 세는 동안 노트가 벌써 내려왔다.
+            // 노트는 (음표 시각 - 다가오는 시간)에 길 맨 위에 나타난다. 그 시각이 준비 숫자가 끝난 뒤여야 한다.
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                var s = new CalmSession(spec, 10, 5, 0, new AlertModifiers(), new FixedRandom(0.5));
+                Assert.AreEqual(0, s.CountInLeft(s.NotesShowFrom), spec.Id);
+                Assert.Greater(s.CountInLeft(s.NotesShowFrom - 0.01), 0, spec.Id);
+                Assert.GreaterOrEqual(s.ApproachSeconds, CalmSession.MinApproachSeconds - 1e-9, spec.Id);
+                foreach (var n in s.Notes)
+                    Assert.GreaterOrEqual(n.Time - s.ApproachSeconds, s.NotesShowFrom - 1e-9, spec.Id);
+                // 준비 박 소리는 예약 자리 8개 안에 들어간다.
+                Assert.LessOrEqual(s.Loops[0].Chart.LoopBeats, 8, spec.Id);
+            }
         }
 
         [Test]
