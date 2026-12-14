@@ -21,6 +21,9 @@ namespace BrambleSong
         {
             try
             {
+                // 바꿔 끼우기 전에 꺼져 임시 파일만 남았으면 그것을 쓴다(다 쓴 뒤에만 바꿔 끼우므로 내용은 온전하다).
+                string tmp = PathOf("save.tmp");
+                if (!File.Exists(SavePath) && File.Exists(tmp)) File.Move(tmp, SavePath);
                 if (!File.Exists(SavePath)) return new SaveData();
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
                 if (data == null || !SaveMigrator.Migrate(data))
@@ -46,8 +49,9 @@ namespace BrambleSong
                 // 쓰는 도중 꺼져도 옛 파일이 남게, 임시 파일에 쓴 뒤 바꿔 끼운다.
                 string tmp = PathOf("save.tmp");
                 File.WriteAllText(tmp, JsonUtility.ToJson(data));
-                if (File.Exists(SavePath)) File.Delete(SavePath);
-                File.Move(tmp, SavePath);
+                // 왜 Replace: 지운 뒤 옮기면 그 사이에 꺼질 때 저장 파일이 하나도 없다. Replace는 한 번에 바꿔 끼운다.
+                if (File.Exists(SavePath)) File.Replace(tmp, SavePath, null);
+                else File.Move(tmp, SavePath);
             }
             catch (Exception e)
             {
@@ -58,6 +62,8 @@ namespace BrambleSong
         public static void Delete()
         {
             if (File.Exists(SavePath)) File.Delete(SavePath);
+            string tmp = PathOf("save.tmp");
+            if (File.Exists(tmp)) File.Delete(tmp); // 새로 시작할 때 남은 임시 파일이 옛 저장으로 되살아나지 않게
         }
 
         private static void Backup()

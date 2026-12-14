@@ -67,8 +67,8 @@ namespace BrambleSong.Guide
             {
                 string tmp = FilePath + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(Flow.Data));
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(tmp, FilePath);
+                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); // 지우고 옮기는 사이에 꺼져도 파일이 남게
+                else File.Move(tmp, FilePath);
             }
             catch (Exception e)
             {

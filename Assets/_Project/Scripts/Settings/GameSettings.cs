@@ -102,8 +102,8 @@ namespace BrambleSong.Settings
                 // 쓰는 도중 꺼져도 옛 파일이 남게, 임시 파일에 쓴 뒤 바꿔 끼운다 (SaveService와 같은 방식).
                 string tmp = FilePath + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(data, true));
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(tmp, FilePath);
+                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); // 지우고 옮기는 사이에 꺼져도 파일이 남게
+                else File.Move(tmp, FilePath);
             }
             catch (Exception e)
             {
