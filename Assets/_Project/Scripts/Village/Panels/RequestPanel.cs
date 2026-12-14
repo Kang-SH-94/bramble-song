@@ -1,0 +1,179 @@
+// 역할: 마을 의뢰 게시판 창. 붙은 의뢰(최대 3개)를 카드로 보여 주고, 다 한 의뢰는 "건네기"로 보상을 받는다.
+// 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 게시판 앞에서 E를 누르면 연다. 규칙은 RequestRules(엔진 없는 코드).
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class RequestPanel : VillagePanel
+    {
+        private const int Slots = RequestRules.MaxOpen;
+        private const float CardH = 60, ButtonW = 96;
+
+        public RequestPanel(VillageContext ctx) : base(ctx) { }
+
+        public override string Title { get { return VillageText.Get("village.board.name", "의뢰 게시판"); } }
+
+        protected override string HeaderThumb { get { return "village.board"; } }
+
+        public override void Open()
+        {
+            base.Open();
+            stamp = int.MinValue;
+        }
+
+        // 카드 글은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        private int stamp = int.MinValue;
+        private int count;
+        private readonly RequestData[] shown = new RequestData[Slots];
+        private readonly string[] givers = new string[Slots], goals = new string[Slots], progress = new string[Slots], icons = new string[Slots];
+        private readonly string[] rewardMatTexts = new string[Slots], rewardMatIcons = new string[Slots], rewardCoinTexts = new string[Slots];
+        private readonly bool[] ready = new bool[Slots];
+        private string emptyText, doneText, giveText, dropText, dropConfirmText;
+
+        private void Rebuild()
+        {
+            var save = Ctx.Save;
+            int fed = 0;
+            foreach (var m in save.Ranch) if (m.LastFedDay == save.Day) fed++;
+            int now;
+            unchecked { now = ((VillageGui.Stamp(save) * 31 + save.Requests.Count) * 31 + save.RequestsDone) * 31 + fed; }
+            if (now == stamp) return;
+            stamp = now;
+            count = Mathf.Min(Slots, save.Requests.Count);
+            for (int i = 0; i < count; i++)
+            {
+                var r = save.Requests[i];
+                shown[i] = r;
+                givers[i] = VillageText.Get("request.giver." + r.Giver, "마을 사람");
+                goals[i] = Goal(r);
+                icons[i] = Icon(r);
+                int have = Mathf.Min(RequestRules.Progress(save, r), r.Amount);
+                progress[i] = have + "/" + r.Amount;
+                ready[i] = RequestRules.CanComplete(save, r);
+                rewardCoinTexts[i] = r.RewardCoins.ToString();
+                if (r.RewardMaterialAmount > 0)
+                {
+                    rewardMatIcons[i] = VillageGui.MaterialIcon(r.RewardMaterial);
+                    rewardMatTexts[i] = VillageText.MaterialName(r.RewardMaterial) + " " + r.RewardMaterialAmount;
+                }
+                else
+                {
+                    rewardMatIcons[i] = null;
+                    rewardMatTexts[i] = null;
+                }
+            }
+            emptyText = VillageText.Get("village.board.empty", "붙은 의뢰가 없어요. 내일 아침에 새 의뢰가 붙어요");
+            doneText = VillageText.Format("village.board.done", "지금까지 마친 의뢰 {0}개", save.RequestsDone);
+            giveText = VillageText.Get("village.board.give", "건네기");
+            dropText = VillageText.Get("village.board.drop", "내려놓기");
+            dropConfirmText = VillageText.Get("village.board.drop_confirm", "다시 누르기");
+        }
+
+        private static string Goal(RequestData r)
+        {
+            switch (r.Kind)
+            {
+                case RequestKind.DeliverMaterial:
+                    return VillageText.Format("request.deliver", "{0} {1}개 가져다주기", VillageText.MaterialName(r.Material), r.Amount);
+                case RequestKind.ShowMonster:
+                    return VillageText.Format("request.show", "목장에 {0} 데려오기", VillageText.MonsterName(r.SpeciesId));
+                case RequestKind.FeedMonsters:
+                    return VillageText.Format("request.feed", "오늘 괴물 {0}마리에게 먹이 주기", r.Amount);
+                default:
+                    return VillageText.Format("request.happy", "기분 좋은 괴물 {0}마리 키우기", r.Amount);
+            }
+        }
+
+        private static string Icon(RequestData r)
+        {
+            switch (r.Kind)
+            {
+                case RequestKind.DeliverMaterial: return VillageGui.MaterialIcon(r.Material);
+                case RequestKind.ShowMonster: return "monster." + r.SpeciesId + ".idle.0";
+                case RequestKind.FeedMonsters: return "icon.berry";
+                default: return "icon.sun";
+            }
+        }
+
+        protected override float ContentHeight(float width)
+        {
+            Rebuild();
+            float s = VillageGui.S;
+            int rows = Mathf.Max(1, count);
+            return (4 + rows * (CardH + 4) + 22) * s;
+        }
+
+        protected override void DrawContent(Rect r)
+        {
+            Rebuild();
+            float s = VillageGui.S;
+            float y = r.y + 4 * s;
+            if (count == 0)
+            {
+                var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, CardH * s);
+                VillageGui.Card(card);
+                VillageGui.Label(new Rect(card.x + 10 * s, card.y, card.width - 20 * s, card.height), emptyText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                y = card.yMax + 4 * s;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, CardH * s);
+                VillageGui.Card(card, ready[i]);
+                var well = new Rect(card.x + 8 * s, card.y + 8 * s, 44 * s, 44 * s);
+                VillageGui.Well(well);
+                VillageGui.Icon(well, icons[i], 2);
+
+                float tx = well.xMax + 10 * s;
+                var give = new Rect(card.xMax - (ButtonW + 8) * s, card.y + 8 * s, ButtonW * s, 22 * s);
+                float tw = give.x - tx - 8 * s;
+                VillageGui.Label(new Rect(tx, card.y + 4 * s, tw, 16 * s), givers[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Gold);
+                // 목표 글 + 지금 얼마나 했는지(4/5). 다 하면 초록, 아니면 흐린 주황.
+                float pw = VillageGui.TextWidth(progress[i], VillageGui.BodySize, true) + 6 * s;
+                VillageGui.Label(new Rect(tx, card.y + 21 * s, tw - pw, 18 * s), goals[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+                VillageGui.Label(new Rect(tx + tw - pw, card.y + 21 * s, pw, 18 * s), progress[i], VillageGui.BodySize, TextAnchor.MiddleRight, true, ready[i] ? VillageGui.Good : VillageGui.Short);
+                // 보상: 냥 + 덤 재료
+                var row = new Rect(tx, card.y + 40 * s, tw, 16 * s);
+                float cx = VillageGui.Chip(tx, row, VillageGui.CoinIcon, rewardCoinTexts[i]);
+                if (rewardMatTexts[i] != null) VillageGui.Chip(cx, row, rewardMatIcons[i], rewardMatTexts[i]);
+
+                if (VillageGui.Button(give, giveText, ready[i]))
+                {
+                    Complete(i);
+                    return; // 목록이 바뀌었다: 이번 그리기는 여기서 끝낸다(지운 의뢰를 이어 그리지 않게).
+                }
+                // 내려놓기는 실수로 누르지 않게 두 번 누른다(확인 글도 버튼 칸에 들어가는 짧은 글).
+                var drop = new Rect(give.x, card.y + 34 * s, give.width, 18 * s);
+                if (ConfirmButton(drop, DropId(i), dropText, dropConfirmText))
+                {
+                    RequestRules.Drop(Ctx.Save, shown[i]);
+                    AudioService.PlaySfx(SoundKeys.UiTab);
+                    stamp = int.MinValue;
+                    Ctx.Commit();
+                    return;
+                }
+                y = card.yMax + 4 * s;
+            }
+            VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 16 * s), doneText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+        }
+
+        // 확인 버튼 표시 이름. 칸마다 미리 만든 글을 써서 그리기마다 글을 새로 만들지 않는다.
+        private readonly string[] dropIds = { "drop0", "drop1", "drop2" };
+        private string DropId(int i) { return dropIds[i]; }
+
+        private void Complete(int i)
+        {
+            var r = shown[i];
+            string goal = goals[i];
+            if (!RequestRules.Complete(Ctx.Save, r)) return;
+            AudioService.PlaySfx(SoundKeys.Coin);
+            Ctx.Toast(VillageText.Format("village.toast.request_done", "의뢰 완료: {0} (+{1}냥)", goal, r.RewardCoins));
+            if (r.RewardMaterialAmount > 0)
+                Ctx.Toast(VillageText.Format("village.toast.request_bonus", "덤으로 {0} {1}개를 받았어요", VillageText.MaterialName(r.RewardMaterial), r.RewardMaterialAmount));
+            stamp = int.MinValue;
+            Ctx.Commit();
+        }
+    }
+}

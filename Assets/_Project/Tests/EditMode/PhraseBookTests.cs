@@ -1,4 +1,4 @@
-// 역할: 가락 토막(PhraseBook) 규칙 테스트. 음 높이가 소리 파일 범위 안, 화음 음 사용, 악기마다 다른 모양, 화음표, 메모리 안 쓰기.
+// 역할: 가락 토막(PhraseBook)과 서식지 반주(HabitatBackingBook) 규칙 테스트. 음 높이가 소리 파일 범위 안, 화음 음 사용, 악기마다 다른 모양, 화음표, 메모리 안 쓰기.
 // 붙이는 곳: 없음 (EditMode 테스트, 자동 검사에서도 돈다).
 using System.Collections.Generic;
 using BrambleSong.Logic;
@@ -101,6 +101,27 @@ namespace BrambleSong.Tests
         {
             var chord = Notation.Progression("C:4")[0];
             Assert.Throws<System.ArgumentException>(() => PhraseBook.Render(PhraseKind.Fall, Instrument.Flute, chord, 72, 0.3, new PhraseNote[3]));
+        }
+
+        [Test]
+        public void EveryHabitatHasAQuietBackingLoopWithChords()
+        {
+            var keys = new HashSet<string>();
+            foreach (var e in SoundBank.All()) keys.Add(e.Key);
+            foreach (HabitatId id in System.Enum.GetValues(typeof(HabitatId)))
+            {
+                var b = HabitatBackingBook.Get(id);
+                Assert.AreEqual(id, b.Habitat);
+                Assert.IsTrue(keys.Contains(b.Key), b.Key);
+                var table = PhraseBook.ChordsPerBeat(b.Chords);
+                Assert.AreEqual(b.LoopBeats, table.Length, 1e-9, b.Key + ": 화음 길이 = 한 바퀴");
+                Assert.AreEqual(0, b.LoopBeats % 4, 1e-9, b.Key + ": 마디 단위");
+            }
+            // 한 바퀴 샘플 수가 정확해야 이어 틀어도 박이 밀리지 않는다.
+            var glade = HabitatBackingBook.Get(HabitatId.Glade);
+            var sound = Mixer.Render(HabitatBackingBook.BuildSong(glade));
+            Assert.AreEqual((int)System.Math.Round(glade.LoopSeconds * SoundMath.SampleRate), sound.Frames);
+            Assert.Less(Mixer.Peak(sound.Samples), 0.5f, "조용한 반주");
         }
 
         private static bool SameShape(PhraseNote[] a, PhraseNote[] b)
