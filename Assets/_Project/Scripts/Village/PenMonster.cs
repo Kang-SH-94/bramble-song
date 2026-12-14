@@ -38,6 +38,8 @@ namespace BrambleSong.Village
             for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame(key, "walk", i);
             for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame(key, "idle", i);
             body.sprite = idleFrames[0];
+            // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
+            if (monster.IsVariant) BrambleSong.Art.VariantSparkle.Attach(body);
             speed = Mathf.Min(maxSpeed, baseSpeed + monster.Speed * speedPerStat);
             restLeft = (float)random.NextDouble() * 2f;
             PickTarget();
