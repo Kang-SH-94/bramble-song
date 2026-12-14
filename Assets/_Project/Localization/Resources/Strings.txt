@@ -449,6 +449,28 @@ request.giver.0	목수 보리	Bori the carpenter	大工のボリ	木匠波莉
 request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药人米露
 request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
 request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
+village.prompt.talk	{0}에게 말 걸기	Talk to {0}	{0}に話しかける	和{0}说话
+neighbor.bori.build_workshop	공방 지을 자리 봤지? 나무랑 갈대만 모아 오면 뚝딱 지어 줄게.	See the spot for the workshop? Bring wood and reeds and I'll build it in no time.	工房の場所、見たかい？木と葦を集めてくれたらすぐ建てるよ。	看到建工坊的地方了吗？带来木头和芦苇，我马上帮你盖。
+neighbor.bori.drum	북을 만들려면 돌이 있어야 해. 샘가나 동굴에서 주워 와.	A drum needs stone. Pick some up at the spring or the cave.	太鼓を作るには石がいるよ。泉か洞窟で拾っておいで。	做鼓需要石头。去泉边或洞穴捡一些吧。
+neighbor.bori.harp	하프는 섬세해서 공방이 {3}레벨은 돼야 만들 수 있어.	A harp is delicate. The workshop needs to be level {3} to make one.	ハープは繊細でね。工房がレベル{3}ないと作れないんだ。	竖琴很精细，工坊要到{3}级才能做。
+neighbor.bori.build_nursery	부화장을 지으면 같은 괴물 둘에게서 알을 얻을 수 있어. 아랫길 끝 빈 터야.	Build a hatchery and two of the same monster can give you an egg. It's the empty lot on the lower path.	ふ化小屋を建てれば、同じ怪物2匹から卵がもらえるよ。下の道の空き地さ。	建了孵化屋，两只同种怪物就能生蛋。就在下面小路的空地。
+neighbor.bori.chat.0	망치 소리가 좋아. 나한텐 그게 음악이지.	I love the sound of a hammer. That's music to me.	金づちの音が好きでね。わたしにはあれが音楽さ。	我喜欢锤子的声音。对我来说那就是音乐。
+neighbor.bori.chat.1	마을이 커지는 걸 보면 뿌듯해. 다음엔 뭘 지을까?	Watching the village grow makes me proud. What should we build next?	村が大きくなるのを見ると誇らしいよ。次は何を建てようか？	看着村子变大真骄傲。下次盖什么好呢？
+neighbor.miru.rumor_time	{0}? {1}에서 봤다는 얘기가 있어요. {4}에 나온대요.	{0}? Someone saw one at the {1}. It comes out in the {4}.	{0}？{1}で見たって話よ。{4}に出るんですって。	{0}？听说有人在{1}见过。据说{4}出现。
+neighbor.miru.rumor_weather	{0}? {1}에서 봤다는 얘기가 있어요. {4} 날씨에 나온대요.	{0}? Someone saw one at the {1}. It comes out in {4} weather.	{0}？{1}で見たって話よ。{4}の日に出るんですって。	{0}？听说有人在{1}见过。据说{4}天出现。
+neighbor.miru.rumor_any	{0}? {1}에서 봤다는 얘기가 있어요. 언제 가도 만날 수 있대요.	{0}? Someone saw one at the {1}. You can meet it any time.	{0}？{1}で見たって話よ。いつ行っても会えるんですって。	{0}？听说有人在{1}见过。什么时候去都能遇到。
+neighbor.miru.all_met	순한 괴물은 다 만나 봤군요! 드문 괴물 소문은 아직 못 들었어요.	You've met all the gentle monsters! No rumors of the rare ones yet.	おだやかな怪物にはみんな会えたのね！珍しい怪物の噂はまだ聞かないわ。	温顺的怪物你都见过了！稀有怪物的传闻还没听说。
+neighbor.miru.chat.0	비 온 뒤 늪 냄새가 참 좋아요. 약초도 잘 자라고요.	The swamp smells lovely after rain. Herbs grow well, too.	雨上がりの沼はいい匂い。薬草もよく育つの。	雨后的沼泽味道真好，草药也长得好。
+neighbor.miru.chat.1	괴물들도 노래를 들으면 마음이 편해지나 봐요.	Monsters seem to relax when they hear a song, too.	怪物も歌を聴くと心がやすらぐみたい。	怪物听到歌声好像也会安心。
+neighbor.daon.empty	목장이 비었어요! 괴물 친구 데려오면 나도 보여 줘요!	The ranch is empty! Bring a monster friend and show me!	牧場がからっぽ！怪物の友だちを連れてきたら見せてね！	牧场空空的！带怪物朋友回来给我看看！
+neighbor.daon.likes	{0} 정말 귀여워요! {2} 소리를 들으면 좋아한대요. 저녁 연주 해 줘요!	{0} is so cute! It loves the sound of the {2}. Play it an evening song!	{0}すっごくかわいい！{2}の音が好きなんだって。夕べの演奏をしてあげて！	{0}好可爱！它喜欢{2}的声音。给它来段傍晚演奏吧！
+neighbor.daon.chat.0	나도 커서 목동이 될 거예요. 피리 부는 법 알려 줘요!	I'm going to be a herder when I grow up. Teach me the flute!	大きくなったら牧人になるの。笛の吹き方教えて！	我长大也要当牧人。教我吹笛子吧！
+neighbor.daon.chat.1	울타리 너머로 괴물들 구경하는 게 제일 재밌어요.	Watching the monsters over the fence is the best.	柵の向こうの怪物を見るのがいちばん楽しい！	隔着栅栏看怪物最有意思了。
+neighbor.soso.ready	게시판에 끝낼 수 있는 의뢰가 {3}개 있어요. 얼른 건네 주세요!	There are {3} requests on the board you can finish. Go hand them in!	掲示板に終えられる依頼が{3}件ありますよ。早く渡してあげて！	布告栏上有{3}个可以完成的委托，快去交吧！
+neighbor.soso.peddler_here	오늘 떠돌이 상인이 아랫길 장터에 왔어요. 알도 판대요!	The wandering peddler is at the lower-path market today. Eggs, too!	今日は行商人が下の道の市場に来てますよ。卵も売ってるって！	今天流浪商人来了下面小路的集市，还卖蛋呢！
+neighbor.soso.peddler_next	떠돌이 상인은 {3}일째에 온대요. 냥을 모아 두세요.	The wandering peddler comes on day {3}. Save up some coins.	行商人は{3}日目に来るそうです。コインをためておいて。	流浪商人第{3}天会来，先攒点金币吧。
+neighbor.soso.chat.0	오늘도 편지가 한 가득! 바람이 등을 밀어 줘서 다행이에요.	A bag full of letters again! Good thing the wind is at my back.	今日も手紙がいっぱい！追い風で助かります。	今天信也是满满一袋！幸好顺风。
+neighbor.soso.chat.1	서식지 소식이요? 밤에는 다른 괴물들이 나온다더라고요.	News from the habitats? They say different monsters come out at night.	すみかの知らせ？夜には別の怪物が出るらしいですよ。	栖息地的消息？听说晚上会出现别的怪物。
 village.peddler.name	떠돌이 상인	Wandering Peddler	旅の行商人	流浪商人
 village.peddler.sign	떠돌이 상인이 왔어요	The peddler is here	行商人が来ています	流浪商人来了
 village.peddler.away	상인은 사흘마다 와요. 다음에는 {0}일째에 와요	The peddler comes every three days. Next visit: day {0}	行商人は三日ごとに来ます。次は{0}日目です	商人每三天来一次。下次是第{0}天

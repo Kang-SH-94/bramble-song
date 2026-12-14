@@ -35,6 +35,17 @@ namespace BrambleSong.Village
         private VillagePanel openPanel;
         private CabinPanel cabinPanel;
         private int nearSpot = -1;
+        // 이웃(NeighborRules): 가까운 이웃, 말 건 횟수(날이 바뀌면 처음부터), 말풍선.
+        [SerializeField, Tooltip("이웃 말풍선이 떠 있는 시간(초)")] private float bubbleSeconds = 5f;
+        [SerializeField, Tooltip("이 거리(타일)보다 멀어지면 말풍선을 닫는다")] private float bubbleKeepDistance = 3f;
+        private int nearNeighbor = -1;
+        private readonly int[] talkCounts = new int[NeighborRules.Count];
+        private int talkDay = -1;
+        private readonly string[] neighborPrompts = new string[NeighborRules.Count];
+        private int bubbleNeighbor = -1;
+        private string bubbleText;
+        private float bubbleLeft, bubbleHeight, bubbleWidth, bubbleScale;
+        private readonly GUIContent bubbleMeasure = new GUIContent();
         private string[] promptTexts;
         private string exitMarkerText;
         private string[] plotSignTexts;
@@ -162,6 +173,15 @@ namespace BrambleSong.Village
             Place("village.sign", exit.XMax + 0.8f, exit.YMax + 0.2f, OrderStanding);
             var board = VillageLayout.Footprint(VillageSpot.Board);
             Place("village.board", board.CenterX, board.Y, OrderStanding);
+
+            // 이웃 넷: 제자리에서 숨쉬며 선다. 오른쪽 끝 소소만 마을 가운데(왼쪽)를 본다.
+            for (int i = 0; i < NeighborRules.Count; i++)
+            {
+                float nx, ny;
+                NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
+                var sr = Place("neighbor." + ((NeighborId)i).ToString().ToLowerInvariant() + ".idle.0", nx, ny, OrderStanding);
+                sr.gameObject.AddComponent<NeighborIdle>().Setup((NeighborId)i, (NeighborId)i == NeighborId.Soso);
+            }
         }
 
         /// <summary>바뀌는 것: 건물(레벨마다 그림), 목장 괴물. 짓기·팔기·알 깨기 뒤에 다시 부른다.</summary>
@@ -277,11 +297,20 @@ namespace BrambleSong.Village
 
             var p = walker.transform.position;
             nearSpot = NearestSpot(p.x, p.y);
+            // 문이 더 가까이 있으면 문이 먼저다(이웃은 문 앞을 비켜 서 있다).
+            nearNeighbor = nearSpot >= 0 ? -1 : NearestNeighbor(p.x, p.y);
+            UpdateBubble(p.x, p.y);
             if (nearSpot >= 0 && PlayInput.Interact)
             {
+                bubbleNeighbor = -1;
                 openPanel = panels[nearSpot];
                 openPanel.Open();
                 AudioService.PlaySfx(SoundKeys.Door);
+                return;
+            }
+            if (nearNeighbor >= 0 && PlayInput.Interact)
+            {
+                Talk(nearNeighbor);
                 return;
             }
 
@@ -321,6 +350,76 @@ namespace BrambleSong.Village
             save.PeddlerGreetDay = save.Day;
             ctx.Root.StoreSave();
             Toast(VillageText.Get("village.toast.peddler", "떠돌이 상인이 왔어요. 아랫길 장터에 들러 보세요"));
+        }
+
+        private int NearestNeighbor(float x, float y)
+        {
+            int best = -1;
+            float bestD = VillageLayout.InteractRadius * VillageLayout.InteractRadius;
+            for (int i = 0; i < NeighborRules.Count; i++)
+            {
+                float nx, ny;
+                NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
+                float d = (x - nx) * (x - nx) + (y - ny) * (y - ny);
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>이웃에게 말을 건다. 같은 날 다시 걸면 다음 말을 한다(첫마디는 늘 가장 쓸모 있는 귀띔).</summary>
+        private void Talk(int index)
+        {
+            var save = ctx.Save;
+            if (talkDay != save.Day)
+            {
+                talkDay = save.Day;
+                for (int i = 0; i < talkCounts.Length; i++) talkCounts[i] = 0;
+            }
+            var line = NeighborRules.Line(save, (NeighborId)index, talkCounts[index]++);
+            bubbleText = NeighborText.Format(line);
+            bubbleNeighbor = index;
+            bubbleLeft = bubbleSeconds;
+            bubbleScale = 0; // 글이 바뀌었으니 크기를 다시 잰다
+            AudioService.PlaySfx(SoundKeys.UiTab);
+        }
+
+        /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
+        private void UpdateBubble(float x, float y)
+        {
+            if (bubbleNeighbor < 0) return;
+            bubbleLeft -= Time.deltaTime;
+            float nx, ny;
+            NeighborRules.PositionOf((NeighborId)bubbleNeighbor, out nx, out ny);
+            float far = bubbleKeepDistance * bubbleKeepDistance;
+            if (bubbleLeft <= 0 || (x - nx) * (x - nx) + (y - ny) * (y - ny) > far) bubbleNeighbor = -1;
+        }
+
+        /// <summary>
+        /// 이웃 머리 위 말풍선. 글은 칸 너비에서 줄을 바꾸고, 높이는 CalcHeight로 잰다(작업 규칙 2번: 길이가 바뀌는 글은 높이를 고정하지 않는다).
+        /// 크기는 글이나 화면 배율이 바뀔 때만 잰다(OnGUI는 매 프레임 돈다).
+        /// </summary>
+        private void DrawBubble(LowResView view, float s)
+        {
+            if (bubbleNeighbor < 0 || string.IsNullOrEmpty(bubbleText)) return;
+            var st = Hud.Style(11, TextAnchor.MiddleLeft, false);
+            if (bubbleScale != s)
+            {
+                bubbleScale = s;
+                bubbleMeasure.text = bubbleText;
+                float maxW = 240 * s;
+                bubbleWidth = Mathf.Min(maxW, st.CalcSize(bubbleMeasure).x) + 2 * s;
+                bubbleHeight = st.CalcHeight(bubbleMeasure, bubbleWidth);
+            }
+            float nx, ny;
+            NeighborRules.PositionOf((NeighborId)bubbleNeighbor, out nx, out ny);
+            // 머리(24px = 1.5타일) 위로 띄운다. 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
+            Vector2 anchor = view.WorldToGui(new Vector3(nx, ny + 1.75f, 0));
+            var rect = view.ScreenRect;
+            float w = Mathf.Round(bubbleWidth + 14 * s), h = Mathf.Round(bubbleHeight + 10 * s);
+            float bx = Mathf.Clamp(anchor.x - w / 2, rect.x + 4 * s, rect.xMax - w - 4 * s);
+            var box = new Rect(Mathf.Round(bx), Mathf.Round(anchor.y - h), w, h);
+            Hud.Box(box, 0.92f);
+            GUI.Label(new Rect(box.x + 7 * s, box.y + 5 * s, bubbleWidth, bubbleHeight), bubbleText, st);
         }
 
         private int NearestSpot(float x, float y)
@@ -418,6 +517,8 @@ namespace BrambleSong.Village
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
             ready += MilestoneRules.ClaimableCount(save); // 받을 수 있는 수집 기록 보상도 같이 알린다
+            for (int i = 0; i < NeighborRules.Count; i++)
+                neighborPrompts[i] = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", NeighborText.Name((NeighborId)i));
             plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
         }
 
@@ -476,6 +577,10 @@ namespace BrambleSong.Village
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), promptTexts[nearSpot], ClickAction.Interact);
             }
+            else if (nearNeighbor >= 0)
+            {
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), neighborPrompts[nearNeighbor], ClickAction.Interact);
+            }
             else
             {
                 // 조작 안내 (작업 규칙 10번: 키 그림 칸)
@@ -492,6 +597,8 @@ namespace BrambleSong.Village
             if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
             // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지)
             if (openPanel == null && !DexPanel.IsOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts);
+            // 이웃 말풍선 (창·도감이 떠 있으면 숨긴다)
+            if (openPanel == null && !DexPanel.IsOpen) DrawBubble(root.View, s);
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
