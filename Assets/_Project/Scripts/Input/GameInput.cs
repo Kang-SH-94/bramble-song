@@ -8,6 +8,7 @@ using BrambleSong.Logic;
 using BrambleSong.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Controls
 {
@@ -30,47 +31,68 @@ namespace BrambleSong.Controls
 
     public static class GameInput
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputActionAsset Asset { get; private set; }
 
         /// <summary>놀이 행동. 일시정지 중에는 꺼져서 눌린 키가 풀린다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputActionMap Gameplay { get; private set; }
 
         /// <summary>메뉴 행동. 항상 켜져 있다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputActionMap Ui { get; private set; }
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Move { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Sneak { get; private set; }
         /// <summary>연주 도·레·미·솔 (0~3).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Play { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction SwitchInstrument { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Interact { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Cheer { get; private set; }
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Pause { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Navigate { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Confirm { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Cancel { get; private set; }
         /// <summary>옵션 화면 탭 넘기기 (Q / E).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction TabPrev { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction TabNext { get; private set; }
 
         /// <summary>옵션 화면에 보여 줄 키 바꾸기 칸 목록 (순서대로 보인다). 일시정지(Esc)는 잠김을 막으려고 바꿀 수 없게 뺐다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static readonly List<RebindSlot> RebindSlots = new List<RebindSlot>();
 
         /// <summary>키 이름이 바뀌면(키 변경, 되돌리기) 울린다. 받는 곳: 조작 안내 칸, 옵션 화면 조작 탭.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action BindingsChanged;
 
         // 행동별 안내용 키 이름. 매 프레임 문자열을 만들지 않게 키가 바뀔 때만 새로 만든다 (작업 규칙 1번).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<InputAction, string> labelCache = new Dictionary<InputAction, string>();
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static InputActionRebindingExtensions.RebindingOperation activeRebind;
         // 키 바꾸기 전에 놀이 입력이 켜져 있었는지. 옵션 화면(일시정지 중)에서 바꾸면 끝난 뒤에도 꺼진 채 둬야 한다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool gameplayWasEnabled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             if (activeRebind != null) { activeRebind.Dispose(); activeRebind = null; }
+            gameplayWasEnabled = false;
             if (Asset != null) { Asset.Disable(); UnityEngine.Object.Destroy(Asset); }
             Asset = null;
             RebindSlots.Clear();
@@ -157,6 +179,7 @@ namespace BrambleSong.Controls
         }
 
         /// <summary>연주 키 넷을 한 줄로 ("1 2 3 4").</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static string PlayKeysLabel { get; private set; }
 
         private static void RefreshLabels()

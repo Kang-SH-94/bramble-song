@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using BrambleSong.Logic.Sound;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
@@ -51,6 +52,7 @@ namespace BrambleSong.Logic
 
     public static class CalmSongBook
     {
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<string, CalmChart> all;
 
         public static IReadOnlyDictionary<string, CalmChart> All

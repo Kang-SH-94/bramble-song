@@ -2,12 +2,14 @@
 // 붙이는 곳: 없음 (정적 도구). 그림 스레드의 타이틀 그림(ui.title.backdrop)이 있으면 그걸 깔고, 없으면 코드로 그린 그림을 깐다.
 // 텍스처는 한 번만 만들고 다시 쓴다. 저장하지 않는다 (코드로 만드는 결과물은 git에 올리지 않는다).
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
     public static class TitleBackdrop
     {
         private const int TexW = 240, TexH = 135; // 480×270 세계 화면의 절반. 1080p에서 8배라 픽셀이 큼직하게 보인다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Texture2D texture;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

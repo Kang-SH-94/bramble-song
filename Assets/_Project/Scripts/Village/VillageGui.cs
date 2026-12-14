@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음 (정적 도구). OnGUI 안에서만 부른다. 스타일은 한 번 만들고 다시 쓴다.
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Village
 {
@@ -13,9 +14,21 @@ namespace BrambleSong.Village
         public static readonly Color Short = new Color(0.9f, 0.55f, 0.4f);
         public static readonly Color Good = new Color(0.62f, 0.82f, 0.55f);
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static GUIStyle button;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int buttonSize;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Texture2D buttonTex, buttonHoverTex, buttonOnTex;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            button = null;
+            buttonSize = 0;
+            buttonTex = buttonHoverTex = buttonOnTex = null;
+        }
 
         public static float S { get { return Hud.UiScale; } }
 

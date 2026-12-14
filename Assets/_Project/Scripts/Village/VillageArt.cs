@@ -5,12 +5,21 @@
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Village
 {
     public static class VillageArt
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<string, Sprite> placeholders = new Dictionary<string, Sprite>();
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            placeholders.Clear();
+        }
 
         /// <summary>건물 그림 키. 0레벨(아직 안 지음)은 공사 자리 그림.</summary>
         public static string BuildingKey(BuildingId b, int level)

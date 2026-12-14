@@ -20,6 +20,7 @@ RULES = [
     (r"\bWWW\b", "UnityWebRequest"),
     (r"\bGUIText\b|\bGUITexture\b", "UI 글자/그림"),
     (r"\bApplication\.LoadLevel", "SceneManager.LoadScene"),
+    (r"#\s*(el)?if\b[^\n]*\bDEVELOPMENT_BUILD\b", "UNITY_EDITOR || DEBUG (Unity 6.7 경고 UAC0009)"),
     (r"\bSceneManager\.UnloadScene\(", "SceneManager.UnloadSceneAsync"),
     (r"\bplaymodeStateChanged\b", "EditorApplication.playModeStateChanged"),
     (r"\bPhysics2D\.autoSimulation\b", "Physics2D.simulationMode"),

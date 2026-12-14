@@ -5,6 +5,7 @@
 // 키 이름으로 찾으면 어느 PC에서 메뉴를 돌려도 연결이 유지된다.
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Art
 {
@@ -18,11 +19,16 @@ namespace BrambleSong.Art
         [SerializeField, Tooltip("동작의 장 수")] private int[] animationFrameCounts = new int[0];
         [SerializeField, Tooltip("동작의 초당 장 수")] private float[] animationFps = new float[0];
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> byKey;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite[]> framesByAnimation;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, float> fpsByAnimation;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Sprite[] NoFrames = new Sprite[0];
         // 에디터 안전망 경고에 붙일 이유 (표가 없는지, 그림이 비었는지)
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string missingReason = "그림 표에 없는 그림이 있어요.";
 
         /// <summary>키에 맞는 그림. 없으면 null (부르는 쪽이 임시 그림을 쓴다).</summary>
@@ -72,6 +78,7 @@ namespace BrambleSong.Art
             byKey = null;
             framesByAnimation = null;
             fpsByAnimation = null;
+            missingReason = "그림 표에 없는 그림이 있어요."; // 지난 Play(그림 다시 만들기 전)의 까닭이 남지 않게
         }
 
         // 도메인 다시 읽기를 끈 설정(빠른 Play)에서도 지난 Play의 표가 남지 않게 한다

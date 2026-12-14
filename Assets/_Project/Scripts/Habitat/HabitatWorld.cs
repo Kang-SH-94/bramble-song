@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음 (HabitatController.Begin이 부른다).
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
@@ -94,8 +95,18 @@ namespace BrambleSong
     /// <summary>짧은 효과: 맞을 때 번쩍, 쓰러질 때 흩어짐, 인식 범위 점선 원.</summary>
     public static class HabitatFx
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Sprite dot;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Sprite ring;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            dot = null;
+            ring = null;
+        }
 
         public static void Hit(Transform parent, Vector2 at)
         {

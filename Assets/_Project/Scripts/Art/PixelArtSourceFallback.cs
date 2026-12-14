@@ -8,14 +8,19 @@ using System.Collections.Generic;
 using System.IO;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Art
 {
     public static class PixelArtSourceFallback
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> byKey;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite[]> framesByAnimation;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, float> fpsByAnimation;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool warned;
 
         /// <summary>키에 맞는 그림을 원본에서 만든다. 없으면 null.</summary>

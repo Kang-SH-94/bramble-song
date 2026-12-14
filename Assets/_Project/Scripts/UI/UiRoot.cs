@@ -8,14 +8,17 @@ using BrambleSong.Logic;
 using BrambleSong.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
     public sealed class UiRoot : MonoBehaviour
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static UiRoot Instance { get; private set; }
 
         /// <summary>타이틀 화면을 띄우지 않고 바로 놀이로 들어간다 (개발 중 빠른 확인용, Inspector가 아니라 코드 스위치).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static bool SkipTitle;
 
         private readonly List<MenuScreen> stack = new List<MenuScreen>();
@@ -26,6 +29,7 @@ namespace BrambleSong.UI
         private static void ResetStatics()
         {
             Instance = null;
+            SkipTitle = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

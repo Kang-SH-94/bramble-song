@@ -3,6 +3,7 @@
 // 받는 곳: 소리 스레드의 재생기 (SfxRequested, MusicRequested를 구독). 구독이 없으면 소리 없이 조용히 넘어간다 (작업 규칙 2번: 받는 쪽 확인 필요).
 // 일시정지 중에도 들려야 하므로 재생기의 AudioSource는 ignoreListenerPause = true로 둔다.
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
@@ -30,10 +31,13 @@ namespace BrambleSong.UI
 
     public static class UiAudio
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action<UiSfx> SfxRequested;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action<MusicCue> MusicRequested;
 
         /// <summary>마지막으로 요청한 배경음. 재생기가 늦게 켜져도 지금 곡을 알 수 있게 남긴다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static MusicCue CurrentMusic { get; private set; }
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -2,6 +2,7 @@
 // 붙이는 곳: GameRoot가 만드는 WorldCamera에 스스로 붙는다.
 // URP 설정 없이도 동작하게 렌더 텍스처 + OnGUI로 그린다. 그림 스레드가 URP 2D와 Pixel Perfect Camera로 바꾸면 이 컴포넌트는 끈다.
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
@@ -16,7 +17,15 @@ namespace BrambleSong
         public int Scale { get; private set; }
 
         /// <summary>주변광 색. 그림판을 화면에 옮길 때 곱한다(AmbientLightController가 시간대마다 바꾼다). 흰색이면 그대로.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static Color AmbientTint = Color.white;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            AmbientTint = Color.white; // 지난 Play의 밤 색이 타이틀에 남지 않게
+        }
 
         private void Awake()
         {

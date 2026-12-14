@@ -8,6 +8,7 @@ using BrambleSong.Logic.Sound;
 using BrambleSong.Settings;
 using BrambleSong.UI;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Audio
 {
@@ -18,7 +19,10 @@ namespace BrambleSong.Audio
         // 같은 효과음이 이 시간 안에 또 오면 무시한다. 여러 개가 겹쳐 갑자기 커지는 것을 막는다(소리 규칙).
         private const float SameSfxCooldown = 0.045f;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static AudioService instance;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool shuttingDown;
 
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly HashSet<string> missing = new HashSet<string>();
@@ -62,12 +66,14 @@ namespace BrambleSong.Audio
         /// <summary>배경음악을 바꾼다. 같은 곡이 이미 나오면 아무것도 안 한다. key가 null이면 멈춘다.</summary>
         public static void PlayMusic(string key, float fadeSeconds = 1.5f)
         {
-            Get().PlayMusicInternal(key, fadeSeconds);
+            var s = Get();
+            if (s != null) s.PlayMusicInternal(key, fadeSeconds);
         }
 
         public static void StopMusic(float fadeSeconds = 1.5f)
         {
-            Get().PlayMusicInternal(null, fadeSeconds);
+            var s = Get();
+            if (s != null) s.PlayMusicInternal(null, fadeSeconds);
         }
 
         /// <summary>
@@ -76,19 +82,22 @@ namespace BrambleSong.Audio
         /// </summary>
         public static double ScheduleCalmLoop(CalmChart chart, double dspTime)
         {
-            return Get().ScheduleCalmLoopInternal(chart, dspTime);
+            var s = Get();
+            return s != null ? s.ScheduleCalmLoopInternal(chart, dspTime) : dspTime;
         }
 
         /// <summary>CalmChart 없이 키만으로 예약할 때(예: 다른 반주). 반주 한 겹만 예약한다.</summary>
         public static void PlayMusicScheduled(string key, double dspTime)
         {
-            Get().ScheduleOneShot(key, dspTime, Get().musicGain);
+            var s = Get();
+            if (s != null) s.ScheduleOneShot(key, dspTime, s.musicGain);
         }
 
         /// <summary>준비 박(카운트인) 소리를 박마다 예약한다. 첫 박은 조금 세게.</summary>
         public static void ScheduleCountIn(double bpm, double dspStart, int beats)
         {
             var s = Get();
+            if (s == null) return;
             double beat = 60.0 / bpm;
             for (int i = 0; i < beats; i++)
             {
@@ -99,13 +108,15 @@ namespace BrambleSong.Audio
         /// <summary>어울림(콤보 8부터) 켜기·끄기. 괴물이 3도 위로 따라 부르는 겹이 서서히 커지거나 작아진다.</summary>
         public static void SetCalmHarmony(bool on)
         {
-            Get().calmHarmonyTarget = on ? 1f : 0f;
+            var s = Get();
+            if (s != null) s.calmHarmonyTarget = on ? 1f : 0f;
         }
 
         /// <summary>달래기가 끝나면 부른다. 예약된 반주를 서서히 줄이고 멈춘다.</summary>
         public static void StopCalm(float fadeSeconds = 0.6f)
         {
             var s = Get();
+            if (s == null) return;
             s.calmTarget = 0f;
             s.calmFadeSpeed = fadeSeconds <= 0 ? 1000f : 1f / fadeSeconds;
             s.calmHarmonyTarget = 0f;
@@ -115,20 +126,22 @@ namespace BrambleSong.Audio
         public static void PlayNote(Instrument instrument, int midi, float volume = 1f)
         {
             var s = Get();
+            if (s == null) return;
             s.PlaySfxInternal(s.NoteKeyCached(instrument, midi), volume, 0f, false);
         }
 
         /// <param name="pitchJitter">발소리처럼 자주 나는 소리는 0.05 정도로 높이를 살짝 흔들어 같은 소리처럼 안 들리게 한다.</param>
         public static void PlaySfx(string key, float volume = 1f, float pitchJitter = 0f)
         {
-            Get().PlaySfxInternal(key, volume, pitchJitter, true);
+            var s = Get();
+            if (s != null) s.PlaySfxInternal(key, volume, pitchJitter, true);
         }
 
         /// <summary>서식지·마을 환경음(바람, 물, 벌레). null이면 멈춘다.</summary>
         public static void PlayAmbience(string key)
         {
             var s = Get();
-            if (s.currentAmbienceKey == key) return;
+            if (s == null || s.currentAmbienceKey == key) return;
             s.currentAmbienceKey = key;
             s.SwapLoop(s.ambience, 0, key, s.ambTarget);
         }
@@ -137,7 +150,7 @@ namespace BrambleSong.Audio
         public static void PlayWeatherAmbience(string key)
         {
             var s = Get();
-            if (s.currentWeatherKey == key) return;
+            if (s == null || s.currentWeatherKey == key) return;
             s.currentWeatherKey = key;
             s.SwapLoop(s.ambience, 1, key, s.ambTarget);
         }
@@ -145,7 +158,8 @@ namespace BrambleSong.Audio
         /// <summary>시작할 때 끊김 없이 나오게 미리 불러 둔다(예: 달래기 시작 전에 그 괴물 반주).</summary>
         public static void Preload(string key)
         {
-            Get().Clip(key);
+            var s = Get();
+            if (s != null) s.Clip(key);
         }
 
         // ---------------- 안쪽 ----------------
@@ -156,6 +170,7 @@ namespace BrambleSong.Audio
         private static void ResetStatics()
         {
             instance = null;
+            shuttingDown = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -164,8 +179,12 @@ namespace BrambleSong.Audio
             Get();
         }
 
+        /// <summary>재생기를 돌려준다. 게임을 끄는 중(Play 멈춤 포함)이면 새로 만들지 않고 null을 준다.</summary>
         private static AudioService Get()
         {
+            // 왜: Play를 멈추면 화면 오브젝트의 OnDestroy가 "음악 멈춤"을 부르는데, 재생기가 먼저 지워졌으면 여기서 새로 만들어져
+            // "Some objects were not cleaned up when closing the scene: AudioService" 경고가 떴다(2026-12-14 테스트).
+            if (instance == null && shuttingDown) return null;
             if (instance == null)
             {
                 var go = new GameObject("AudioService");
@@ -203,6 +222,8 @@ namespace BrambleSong.Audio
 
         private void OnDestroy()
         {
+            // 게임 내내 남는 재생기가 지워지는 때는 Play 멈춤·게임 종료뿐이다. 그 뒤에는 새로 만들지 않는다.
+            if (instance == this) shuttingDown = true;
             GameSettings.Changed -= ReadGains;
             UiAudio.SfxRequested -= OnUiSfx;
             UiAudio.MusicRequested -= OnUiMusic;

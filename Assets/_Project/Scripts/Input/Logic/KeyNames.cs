@@ -2,11 +2,13 @@
 //       키를 바꿀 때 이미 다른 행동이 쓰는 키인지 찾는다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). Unity 쪽 GameInput이 부른다.
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
     public static class KeyNames
     {
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static readonly Dictionary<string, string> special = new Dictionary<string, string>
         {
             { "leftshift", "Shift" }, { "rightshift", "Shift" }, { "shift", "Shift" },
