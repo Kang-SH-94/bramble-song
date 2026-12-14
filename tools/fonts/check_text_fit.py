@@ -31,6 +31,8 @@ RULES = [
     (r"calm\.(calm|alert)", 176, 1, 11, "CalmHud 오른쪽 칸 가로 막대 이름"),
     (r"calm\.countin", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸(준비 박 안내)"),
     (r"calm\.help", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸"),
+    (r"calm\.ready_help", 176, 3, 11, "CalmHud 오른쪽 아래 도움말 칸(시작 전)"),
+    (r"calm\.press_start", 38 * 4, 2, 12, "CalmHud 빈 노트 길 가운데 시작 안내"),
     (r"calm\.harmony", 176, 1, 11, "CalmHud 오른쪽 칸 어울림 줄"),
     (r"calm\.combo", 176, 1, 18, "CalmHud 오른쪽 칸 콤보(큰 글자)"),
     (r"mood\.[a-z]+", 176, 1, 11, "CalmHud 왼쪽 칸 기분"),
