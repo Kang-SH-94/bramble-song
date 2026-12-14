@@ -11,6 +11,8 @@ namespace UnityEngine.InputSystem
         public bool WasPressedThisFrame() { return false; }
         public bool WasReleasedThisFrame() { return false; }
         public T ReadValue<T>() where T : struct { return default(T); }
+        public void Enable() { }
+        public void Disable() { }
         public string name;
     }
     public class InputActionMap { public void Enable() { } public void Disable() { } public bool enabled; }

@@ -1,4 +1,4 @@
-// 역할: 타이틀 화면. 이어하기 / 새로 시작 / 옵션 / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
+// 역할: 타이틀 화면. 이어하기 / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
 // 붙이는 곳: 없음 (UiRoot가 처음에 띄운다).
 using System.IO;
 using BrambleSong.Controls;
@@ -10,7 +10,11 @@ namespace BrambleSong.UI
 {
     public sealed class TitleScreen : MenuScreen
     {
+#if UNITY_EDITOR || DEBUG // 시험용 "노래 테스트"는 에디터·개발 빌드에서만 보인다(출시 빌드에는 없다)
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, SongTest = 4, Quit = 5, Count = 6;
+#else
         private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, Count = 5;
+#endif
 
         private readonly string[] labels = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
@@ -49,6 +53,9 @@ namespace BrambleSong.UI
             labels[Options] = Loc.Get("menu.options");
             labels[Credits] = Loc.Get("menu.credits");
             labels[Quit] = Loc.Get("menu.quit");
+#if UNITY_EDITOR || DEBUG
+            labels[SongTest] = Loc.Get("dev.songtest.menu");
+#endif
             confirmText = Loc.Get("menu.new_game_confirm");
             noSaveText = Loc.Get("menu.no_save");
             keyNav = "↑↓";
@@ -105,6 +112,12 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new CreditsScreen());
                     break;
+#if UNITY_EDITOR || DEBUG
+                case SongTest:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new SongTestScreen());
+                    break;
+#endif
                 case Quit:
                     UiAudio.Play(UiSfx.Back);
                     Application.Quit();

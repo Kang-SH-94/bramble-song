@@ -179,7 +179,7 @@ namespace BrambleSong
                 var r = new Rect(area.center.x - 180 * s, area.center.y - 40 * s, 360 * s, 80 * s);
                 Hud.Box(r);
                 GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.day_over", "오늘은 밤까지 다 다녀왔어요."), Hud.Style(12, TextAnchor.MiddleCenter, true));
-                Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"));
+                Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"), ClickAction.Interact);
                 return;
             }
 
@@ -226,9 +226,9 @@ namespace BrambleSong
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
-            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"), ClickAction.Back);
             DexPanel.Draw(area, s);
         }
 
@@ -318,7 +318,7 @@ namespace BrambleSong
                 GUI.Label(new Rect(r.x + 16 * s, ly, lineW, lh), lines[i], lineStyle);
                 ly += lh;
             }
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
 
         private void DrawReport(Rect area, float s)
@@ -329,7 +329,7 @@ namespace BrambleSong
             if (lastReport != null)
                 GUI.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
                     Hud.Format("map.report_income", "목장 수입 +{0}냥", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
     }
 }
