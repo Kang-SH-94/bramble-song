@@ -52,6 +52,7 @@
 - 게임 창이 포커스를 잃으면(다른 창 클릭, Alt+Tab) 눌린 키를 모두 풀고 일시정지한다. 다시 돌아오면 "누르면 이어서" 안내를 띄운다(`OnApplicationFocus`). 안 그러면 키가 눌린 채 남거나 입력이 끊긴 것처럼 보인다.
 - 실패·종료 처리(예: 미니게임 실패)가 상태를 비우는(null) 함수를 부른 뒤에는, 부른 쪽이 그 상태를 다시 쓰지 않고 바로 빠져나온다. 비워진 상태를 이어서 쓰면 오류로 게임 전체가 멈춘다. 실패 경로는 테스트로 한 번씩 돌려 본다.
 - 에디터를 열 때 스스로 도는 코드(`[InitializeOnLoad]`, `delayCall`)는 "갓 받은 저장소를 처음 연 상태"(저장 안 된 Untitled 씬 하나, 결과물 없음)에서 오류 없이 돌아야 한다. 이때 새 씬은 `NewSceneMode.Additive`로 만들 수 없으니(Unity가 막는다) 열린 씬 상태를 보고 나눈다.
+- OnGUI로 그리는 스크립트는 `OnGUI` 맨 앞(어떤 `return`보다 먼저)에서 `GUI.depth = GuiOrder.X;`로 순서를 정한다. Unity는 Layout(배치) 이벤트 때 순서를 정해서, Repaint 때만 정하면 세계 화면이 HUD·안내를 덮는다. 숫자는 `GuiOrder` 표에만 적는다 (자동 검사 `check_gui_depth.py`).
 - 물리 이동은 `FixedUpdate`에서, 입력 읽기는 `Update`에서 한다. 빠른 물체(총알 등)는 `Rigidbody2D`의 Collision Detection(충돌 감지)을 Continuous(연속)로 두어 벽을 뚫지 않게 한다.
 
 ## 3. 작업 방식

@@ -45,8 +45,9 @@ namespace BrambleSong
 
         private void OnGUI()
         {
+            // 순서는 모든 이벤트(Layout 포함)에서 return보다 먼저 정한다 (GuiOrder 설명 참고).
+            GUI.depth = GuiOrder.World; // 다른 OnGUI(HUD)보다 뒤에 그린다
             if (Event.current.type != EventType.Repaint) return;
-            GUI.depth = 100; // 다른 OnGUI(HUD)보다 뒤에 그린다
             int scale = Mathf.Max(1, Mathf.Min(Screen.width / Units.ScreenWidth, Screen.height / Units.ScreenHeight));
             // 창이 480×270보다 작으면 1배 아래로 줄이되 비율은 지킨다.
             float s = scale;
