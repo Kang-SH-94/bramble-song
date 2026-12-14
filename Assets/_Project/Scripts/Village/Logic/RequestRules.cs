@@ -140,15 +140,26 @@ namespace BrambleSong.Logic
             return Progress(save, r) >= r.Amount;
         }
 
-        /// <summary>다 했으면 보상을 주고 게시판에서 뗀다. 재료 의뢰는 재료를 가져간다.</summary>
+        /// <summary>다 했으면 보상을 주고 게시판에서 뗀다. 재료 의뢰는 재료를 가져간다. 의뢰인 이웃의 마음도 오른다.</summary>
         public static bool Complete(SaveData save, RequestData r)
         {
+            int tier;
+            FriendGift gift;
+            return Complete(save, r, out tier, out gift);
+        }
+
+        /// <summary>Complete와 같고, 이웃 선물을 받았으면 단계(1~3)와 선물을 알려 준다(화면 알림용). 없으면 tier 0.</summary>
+        public static bool Complete(SaveData save, RequestData r, out int giftTier, out FriendGift gift)
+        {
+            giftTier = 0;
+            gift = default(FriendGift);
             if (!save.Requests.Contains(r) || !CanComplete(save, r)) return false;
             if (r.Kind == RequestKind.DeliverMaterial) save.AddMaterial(r.Material, -r.Amount);
             save.Coins += r.RewardCoins;
             if (r.RewardMaterialAmount > 0) save.AddMaterial(r.RewardMaterial, r.RewardMaterialAmount);
             save.Requests.Remove(r);
             save.RequestsDone++;
+            giftTier = FriendshipRules.AddHeart(save, (NeighborId)r.Giver, out gift);
             return true;
         }
 
