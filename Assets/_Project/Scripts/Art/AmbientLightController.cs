@@ -29,6 +29,10 @@ namespace BrambleSong.Art
         private AmbientLight from;
         private AmbientLight to;
         private float t = 1f;
+        private DayTransitionView transitionView;
+
+        /// <summary>하늘 띠 연출이 화면에 떠 있는 중인지. 화면은 이 동안 위쪽 알림을 미뤄 띠와 겹치지 않게 한다.</summary>
+        public bool TransitionPlaying { get { return transitionView != null && transitionView.enabled; } }
 
         public void SetTarget(TimeSlot time, Weather weather, HabitatId habitat, bool instant)
         {
@@ -56,7 +60,8 @@ namespace BrambleSong.Art
             blendSeconds = timeChangeSeconds;
             t = 0f;
             Apply(from);
-            gameObject.AddComponent<DayTransitionView>().Begin((TimeSlot)previous, time);
+            transitionView = gameObject.AddComponent<DayTransitionView>();
+            transitionView.Begin((TimeSlot)previous, time);
         }
 
         private void Update()

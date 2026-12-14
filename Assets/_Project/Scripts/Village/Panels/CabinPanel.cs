@@ -1,6 +1,6 @@
 // 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기)와 상점(장비, 동료 칸).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
-using System.Text;
+using System.Collections.Generic;
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
@@ -10,7 +10,12 @@ namespace BrambleSong.Village
 {
     public sealed class CabinPanel : VillagePanel
     {
-        private string reportText;
+        /// <summary>
+        /// "자고 내일로"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 아침 소식(ReportLines)을 알림으로 띄운다.
+        /// 예전에는 창 안에 소식을 띄워 둬서, 밤→아침 하늘 연출을 창이 가렸다.
+        /// </summary>
+        public bool SleepStarted;
+        public readonly List<string> ReportLines = new List<string>();
 
         /// <summary>"도감 보기"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 도감을 연다.</summary>
         public bool DexRequested;
@@ -27,8 +32,9 @@ namespace BrambleSong.Village
         public override void Open()
         {
             base.Open();
-            reportText = null;
             DexRequested = false;
+            SleepStarted = false;
+            ReportLines.Clear();
         }
 
         protected override float ContentHeight(float width)
@@ -48,11 +54,6 @@ namespace BrambleSong.Village
             var root = Ctx.Root;
             var save = Ctx.Save;
             float y = r.y;
-            if (reportText != null)
-            {
-                VillageGui.Label(new Rect(r.x, y, r.width, r.height), reportText, 12, TextAnchor.UpperLeft);
-                return;
-            }
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - root.Day.NextSlot);
             VillageGui.Label(new Rect(r.x, y, r.width, 20 * s), VillageText.Format("village.cabin.day", "{0}일째 · 오늘 남은 나들이 {1}번", save.Day, left), 12, TextAnchor.MiddleLeft, true);
             y += 24 * s;
@@ -83,15 +84,14 @@ namespace BrambleSong.Village
             AudioService.PlaySfx(SoundKeys.JingleDayEnd);
             if (report.Income > 0) AudioService.PlaySfx(SoundKeys.Coin);
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
-            var sb = new StringBuilder();
-            sb.Append(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day)).Append('\n');
-            sb.Append(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income)).Append('\n');
+            ReportLines.Clear();
+            ReportLines.Add(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day));
+            ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
             foreach (var baby in report.Hatched)
-                sb.Append(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : ""))).Append('\n');
+                ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             if (report.TrainedLevelUps > 0)
-                sb.Append(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps)).Append('\n');
-            reportText = sb.ToString();
-            Ctx.Toast(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
+                ReportLines.Add(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps));
+            SleepStarted = true;
             // EndDay가 이미 저장했다. 새로 깬 괴물을 목장에 놓으려고 그림만 다시 놓는다.
             if (Ctx.WorldChanged != null) Ctx.WorldChanged();
         }

@@ -18,7 +18,7 @@ namespace BrambleSong
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 96;
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
-        private const float KeyRowHeight = 30; // 키 이름과 음 이름 두 줄(12px씩)이 겹치지 않게
+        private const float KeyRowHeight = 34; // 키 이름과 음 이름 두 줄(12px 글꼴 한 줄 = 16)이 겹치지 않게
         /// <summary>노트 길 양옆 세로 상태 칸의 너비·높이(배율 1 기준). 좌우 칸을 같은 크기로 둬 균형을 맞춘다.</summary>
         public const float SideWidth = 196;
         public const float SideHeight = 206;
@@ -208,14 +208,14 @@ namespace BrambleSong
             Hud.Fill(new Rect(lx0, left.y + 122 * s, inner, Mathf.Max(1, s)), new Color(1, 1, 1, 0.15f));
             GUI.Label(new Rect(lx0, left.y + 128 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
             // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
-            GUI.Label(new Rect(lx0, left.y + 146 * s, inner, 30 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            GUI.Label(new Rect(lx0, left.y + 146 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
             int bpm = Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
             if (bpm != bpmValue || bpmText == null)
             {
                 bpmValue = bpm;
                 bpmText = bpm + " BPM"; // 빠르기가 바뀔 때만 만든다(달래는 동안은 한 번)
             }
-            GUI.Label(new Rect(lx0, left.y + 180 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+            GUI.Label(new Rect(lx0, left.y + 182 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
 
             // ---- 오른쪽: 연주 상태 칸 ----
             var right = new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, SideHeight * s);
@@ -271,8 +271,8 @@ namespace BrambleSong
                 }
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 14 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 15 * s, keyCell.width, 14 * s), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
             // 박자 줄: 박마다 옅은 가로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
