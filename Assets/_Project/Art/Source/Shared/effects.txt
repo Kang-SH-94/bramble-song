@@ -1,5 +1,5 @@
 # 날씨·빛 효과: 비 줄기, 물튀김, 안개 가닥, 반딧불. 화면 효과는 은은하게(작업 규칙 10번).
-colors a=fogA b=fogB r=rain g=glow Y=y3 W=c1 O=y2 R=r2 P=k2 K=ink2 Q=r1
+colors K=ink2 O=y2 P=k2 Q=r1 R=r2 W=c1 Y=y3 a=fogA b=fogB c=g4 d=g3 e=g2 g=glow h=e2 i=k1 j=m1 k=m2 r=rain
 
 sprite fx.rain
 size 1 5
@@ -77,9 +77,9 @@ sprite fx.firefly
 size 3 3
 pivot 1 1
 frame -
-.g.
-ggg
-.g.
+.Y.
+YWY
+.Y.
 
 # 반짝임(금빛 변종 둘레, 얻었을 때): fx.sparkle.loop.0~2, 작게 → 십자 → 흩어짐. 떠 있다.
 sprite fx.sparkle
@@ -132,3 +132,63 @@ frame loop
 .KRRRK.
 ..KRK..
 ...K...
+
+# 떨어지는 잎(숲속 빈터 낮): 팔랑이는 4장
+sprite fx.leaf
+size 5 4
+pivot 2 2
+fps fall 6
+float
+frame fall
+..cd.
+.cdde
+cdde.
+he...
+frame fall
+....h
+.ccd.
+cdde.
+.ee..
+frame fall
+.....
+h....
+.cdde
+.....
+frame fall
+....c
+...cd
+..cde
+.hde.
+
+# 떨어지는 꽃잎(샘 낮)
+sprite fx.petal
+size 3 3
+pivot 1 1
+fps fall 6
+float
+frame fall
+WP.
+PPi
+.i.
+frame fall
+.W.
+WPi
+...
+frame fall
+...
+WPi
+...
+frame fall
+.WP
+Pi.
+i..
+
+# 동굴 포자: 천천히 떠오르는 빛 알갱이
+sprite fx.spore
+size 3 3
+pivot 1 1
+float
+frame -
+.j.
+jkj
+.j.

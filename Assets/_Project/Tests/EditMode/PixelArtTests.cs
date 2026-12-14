@@ -175,6 +175,24 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void AmbientMoteKeysExist()
+        {
+            // AmbientMotes가 부르는 그림: 없으면 임시 색 덩어리가 화면을 떠다닌다(오류 없음).
+            Load();
+            foreach (TimeSlot t in System.Enum.GetValues(typeof(TimeSlot)))
+                foreach (Weather w in System.Enum.GetValues(typeof(Weather)))
+                    foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                    {
+                        var plan = AmbientMoteRules.For(h, t, w);
+                        if (plan.Count == 0) continue;
+                        bool flutter = plan.Kind == MoteKind.Leaf || plan.Kind == MoteKind.Petal;
+                        Assert.IsTrue(byName.ContainsKey(plan.SpriteKey), plan.SpriteKey + " 그림이 없다");
+                        // 팔랑이는 것은 AmbientMotes가 fall 0~3장을 부른다
+                        if (flutter) Assert.AreEqual(4, byName[plan.SpriteKey].CountOf("fall"), plan.SpriteKey + " 팔랑임 장 수");
+                    }
+        }
+
+        [Test]
         public void TilesAre16AndCentered()
         {
             Load();
