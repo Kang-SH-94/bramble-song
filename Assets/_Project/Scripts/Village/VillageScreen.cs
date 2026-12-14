@@ -342,6 +342,8 @@ namespace BrambleSong.Village
         private void UpdateToast()
         {
             if (currentToast == null) return;
+            // 밤→아침 하늘 띠가 위쪽에 떠 있는 동안은 알림을 미룬다(같은 자리라 겹친다). 띠가 끝나면 아침 소식이 이어진다.
+            if (ambientLight != null && ambientLight.TransitionPlaying) return;
             toastLeft -= Time.deltaTime;
             if (toastLeft <= 0) NextToast();
         }
@@ -382,6 +384,15 @@ namespace BrambleSong.Village
                 bool close;
                 openPanel.Draw(area, out close);
                 if (close) ClosePanel();
+                else if (cabinPanel.SleepStarted)
+                {
+                    // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 아침 소식은 위쪽 알림으로 차례로 띄운다.
+                    cabinPanel.SleepStarted = false;
+                    openPanel = null;
+                    for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
+                    cabinPanel.ReportLines.Clear();
+                    RefreshPrompts();
+                }
                 else if (cabinPanel.DexRequested)
                 {
                     // 오두막의 "도감 보기": 오두막 창을 닫고 도감 창을 연다(두 창을 겹쳐 그리지 않는다).
@@ -414,7 +425,7 @@ namespace BrambleSong.Village
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
 
-            if (currentToast != null)
+            if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
                 float tw = Mathf.Min(view.width - 20 * s, st.CalcSize(new GUIContent(currentToast)).x + 24 * s);
