@@ -11,34 +11,22 @@ namespace BrambleSong.Tests
         // ---------- 가락 토막 ----------
 
         [Test]
-        public void HabitatChordsParseAndRenderForEveryInstrument()
+        public void HabitatBackingsRenderPhrasesForEveryInstrument()
         {
             var buffer = new PhraseNote[PhraseBook.MaxNotes];
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
             {
-                var table = PhraseBook.ChordsPerBeat(HabitatPhraseBook.Chords(h));
-                Assert.AreEqual(16, table.Length, h + " 화음 흐름은 4마디");
+                var b = HabitatBackingBook.Get(h);
+                var table = PhraseBook.ChordsPerBeat(b.Chords);
+                Assert.AreEqual((int)b.LoopBeats, table.Length, h + " 화음표는 반주 한 바퀴");
                 foreach (Instrument inst in System.Enum.GetValues(typeof(Instrument)))
                     for (int k = 0; k < 4; k++)
                     {
-                        int n = PhraseBook.Render((PhraseKind)k, inst, PhraseBook.ChordAt(table, 5), HabitatPhraseBook.BaseMidi, HabitatPhraseBook.StepSeconds, buffer);
+                        int n = PhraseBook.Render((PhraseKind)k, inst, PhraseBook.ChordAt(table, 5), b.BaseMidi, b.StepSeconds, buffer);
                         Assert.Greater(n, 0);
                         // 다음 토막을 이어 불 수 있는 길이(2박) 안에서 음이 시작한다(박자에 맞게 이어지도록).
-                        for (int i = 0; i < n; i++) Assert.Less(buffer[i].Offset, HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat + 1e-9);
+                        for (int i = 0; i < n; i++) Assert.Less(buffer[i].Offset, HabitatPhraseBook.PhraseBeats * 60.0 / b.Bpm + 1e-9);
                     }
-            }
-        }
-
-        [Test]
-        public void NextHalfBeatIsOnTheGridAndNotBeforeNow()
-        {
-            double half = HabitatPhraseBook.SecondsPerBeat / 2;
-            foreach (var now in new[] { 0.0, 0.01, 0.29, 0.3, 12.345 })
-            {
-                double t = HabitatPhraseBook.NextHalfBeat(now);
-                Assert.GreaterOrEqual(t, now - 1e-6);
-                Assert.Less(t - now, half + 1e-6);
-                Assert.AreEqual(0, System.Math.Abs(t / half - System.Math.Round(t / half)), 1e-6);
             }
         }
 

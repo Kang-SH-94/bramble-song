@@ -91,6 +91,28 @@ namespace BrambleSong.Audio
             return s != null ? s.ScheduleCalmLoopInternal(chart, dspTime) : dspTime;
         }
 
+        /// <summary>
+        /// 서식지 연주 반주(HabitatBackingBook) 한 바퀴를 달래기 반주 칸에 예약한다. 달래기 반주 칸을 쓰는 까닭:
+        /// 악기를 넣으면 StopCalm으로 서서히 줄여 멈출 수 있어서(그냥 예약한 소리는 바퀴 끝까지 울린다).
+        /// 서식지 연주와 달래기는 동시에 돌지 않는다(달래기를 시작하면 서식지 연주 자세가 끝난다).
+        /// </summary>
+        public static void ScheduleBackingLoop(string key, double dspTime)
+        {
+            var s = Get();
+            if (s == null) return;
+            var clip = s.Clip(key);
+            if (clip == null) return;
+            s.calmTarget = 1f;
+            s.calmFadeSpeed = 2f;
+            s.calmLevel = Mathf.Max(s.calmLevel, 0.999f);
+            int i = s.nextCalm;
+            s.nextCalm = 1 - s.nextCalm;
+            var src = s.calmBacking[i];
+            src.clip = clip;
+            src.volume = s.musicGain * s.calmLevel;
+            src.PlayScheduled(dspTime);
+        }
+
         /// <summary>CalmChart 없이 키만으로 예약할 때(예: 다른 반주). 반주 한 겹만 예약한다.</summary>
         public static void PlayMusicScheduled(string key, double dspTime)
         {

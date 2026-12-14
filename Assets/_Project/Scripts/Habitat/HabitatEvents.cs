@@ -80,7 +80,7 @@ namespace BrambleSong
                 double wait = ctrl.Sound.Voice(Plan.Phrase[i], 2 + i * HabitatPhraseBook.PhraseBeats);
                 stoneAt[i] = ctrl.Elapsed + (float)wait;
             }
-            stoneTimer = stoneAt[Plan.Phrase.Length - 1] - ctrl.Elapsed + (float)(HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat);
+            stoneTimer = stoneAt[Plan.Phrase.Length - 1] - ctrl.Elapsed + (float)ctrl.Sound.PhraseSeconds;
             ctrl.Say(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."));
         }
 

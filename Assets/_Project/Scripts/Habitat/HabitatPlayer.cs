@@ -26,26 +26,56 @@ namespace BrambleSong
         // 토막 음을 받을 배열은 한 번만 만든다(키를 누를 때 메모리를 새로 쓰지 않게, 작업 규칙 1번).
         private readonly PhraseNote[] buffer = new PhraseNote[PhraseBook.MaxNotes];
         private readonly ChordSpan[] chords;
+        private readonly HabitatBacking backing;
         private double busyUntil;
+        // 박자 시계: anchor(소리 시계 초)가 반주 첫 박. 악기를 꺼낼 때마다 다음 반 박으로 새로 잡고 반주를 그때부터 튼다.
+        private double anchor;
+        private double nextLoopAt;
+
+        /// <summary>한 박(초). 서식지 반주의 빠르기를 따른다(빈터 84, 샘가 72, 늪 70, 동굴 60 BPM).</summary>
+        public double SecondsPerBeat { get { return 60.0 / backing.Bpm; } }
 
         public HabitatPlayer(HabitatId habitat, SaveData save)
         {
-            chords = PhraseBook.ChordsPerBeat(HabitatPhraseBook.Chords(habitat));
+            backing = HabitatBackingBook.Get(habitat);
+            chords = PhraseBook.ChordsPerBeat(backing.Chords);
             Instrument = save.OwnedInstruments.Count > 0 ? save.OwnedInstruments[0] : Instrument.Flute;
         }
 
         private static double Now { get { return AudioSettings.dspTime; } }
 
+        /// <summary>악기를 꺼낸다. 서식지 배경음악을 줄이고 조용한 반주를 다음 반 박부터 튼다(부르는 쪽이 배경음악을 멈춘다).</summary>
         public void Raise(SaveData save)
         {
             Raised = true;
             if (!save.OwnedInstruments.Contains(Instrument) && save.OwnedInstruments.Count > 0) Instrument = save.OwnedInstruments[0];
+            anchor = Now + 0.15;
+            nextLoopAt = anchor;
+            busyUntil = 0;
+            Tick();
         }
 
         public void Lower()
         {
             Raised = false;
             Recent.Clear();
+            AudioService.StopCalm(0.8f);
+        }
+
+        /// <summary>매 프레임(연주 자세일 때): 반주 다음 바퀴를 끝나기 조금 전에 미리 예약한다.</summary>
+        public void Tick()
+        {
+            if (!Raised) return;
+            if (Now < nextLoopAt - 1.0) return;
+            AudioService.ScheduleBackingLoop(backing.Key, nextLoopAt);
+            nextLoopAt += backing.LoopSeconds;
+        }
+
+        /// <summary>지금 이후 첫 반 박(anchor 기준). 누른 순간이 아니라 박에 맞춰 시작해야 음악처럼 들린다.</summary>
+        private double NextHalfBeat(double t)
+        {
+            double half = SecondsPerBeat / 2;
+            return anchor + System.Math.Ceiling((t - anchor) / half - 1e-6) * half;
         }
 
         /// <summary>가진 악기 중 다음 것으로(Q). 바뀌었으면 true.</summary>
@@ -62,9 +92,9 @@ namespace BrambleSong
         /// <summary>목동이 토막 하나를 분다. 다음 반 박(앞 토막이 아직 울리면 그 뒤)부터 소리가 난다.</summary>
         public void Play(PhraseKind kind, float gameTime)
         {
-            double start = System.Math.Max(HabitatPhraseBook.NextHalfBeat(Now + 0.03), busyUntil);
-            Emit(kind, Instrument, HabitatPhraseBook.BaseMidi, start, 0.9f);
-            busyUntil = start + HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat;
+            double start = System.Math.Max(NextHalfBeat(Now + 0.03), busyUntil);
+            Emit(kind, Instrument, backing.BaseMidi, start, 0.9f);
+            busyUntil = start + HabitatPhraseBook.PhraseBeats * SecondsPerBeat;
             LastPhrase = kind;
             LastAt = gameTime;
             Recent.Add(kind);
@@ -77,17 +107,17 @@ namespace BrambleSong
         /// </summary>
         public double Voice(PhraseKind kind, double delayBeats)
         {
-            double start = HabitatPhraseBook.NextHalfBeat(Now + 0.03) + delayBeats * HabitatPhraseBook.SecondsPerBeat;
-            Emit(kind, Instrument.Harp, HabitatPhraseBook.BaseMidi + 12, start, 0.6f);
+            double start = NextHalfBeat(Now + 0.03) + delayBeats * SecondsPerBeat;
+            Emit(kind, Instrument.Harp, backing.BaseMidi + 12, start, 0.6f);
             return start - Now;
         }
 
         private void Emit(PhraseKind kind, Instrument inst, int baseMidi, double start, float volume)
         {
-            // 박 위치(서식지에 들어온 뒤가 아니라 소리 시계 기준)로 그때의 화음을 고른다. 매 4박마다 화음이 바뀐다.
-            double beat = start / HabitatPhraseBook.SecondsPerBeat;
+            // 반주 첫 박(anchor)부터 센 박 위치로 그때 반주가 치는 화음을 고른다(토막 음이 반주와 어울리게).
+            double beat = (start - anchor) / SecondsPerBeat;
             var chord = PhraseBook.ChordAt(chords, beat);
-            int n = PhraseBook.Render(kind, inst, chord, baseMidi, HabitatPhraseBook.StepSeconds, buffer);
+            int n = PhraseBook.Render(kind, inst, chord, baseMidi, backing.StepSeconds, buffer);
             for (int i = 0; i < n; i++)
                 AudioService.ScheduleNote(inst, buffer[i].Midi, start + buffer[i].Offset, buffer[i].Velocity * volume);
         }
@@ -98,5 +128,8 @@ namespace BrambleSong
             AudioService.StopPhrases();
             busyUntil = 0;
         }
+
+        /// <summary>토막 길이(초): 부르는 쪽이 "다 불렀다"를 셀 때 쓴다.</summary>
+        public double PhraseSeconds { get { return HabitatPhraseBook.PhraseBeats * SecondsPerBeat; } }
     }
 }

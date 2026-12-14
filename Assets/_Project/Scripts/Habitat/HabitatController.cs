@@ -394,6 +394,8 @@ namespace BrambleSong
         private void RaiseInstrument()
         {
             Sound.Raise(save);
+            // 서식지 배경음악 대신 같은 서식지의 조용한 반주(화음만)를 튼다. 토막이 그 화음에서 음을 골라 어울린다.
+            AudioService.StopMusic(0.6f);
             Player.Moving = false;
             Player.HoldAction(ActionOf(Sound.Instrument));
             var t = HiddenTarget();
@@ -402,15 +404,18 @@ namespace BrambleSong
 
         private void LowerInstrument()
         {
+            if (!Sound.Raised) return;
             Sound.Lower();
             DuetGate = null;
             if (Player != null) Player.StopAction();
+            PlayHabitatMusic();
         }
 
         /// <summary>연주 자세: D F J K(또는 1~4, 칸 누르기)로 토막, Q로 악기 바꾸기, E·Esc로 넣기. 걷지 않는다(D가 이동 키와 겹쳐서).</summary>
         private void UpdateStance()
         {
             Player.Moving = false;
+            Sound.Tick();
             if (PlayInput.Back || PlayInput.Interact)
             {
                 LowerInstrument();
@@ -633,7 +638,7 @@ namespace BrambleSong
             var helper = HabitatGates.HelperFor(DuetGate.Spot.Kind, Companions);
             double wait = 0;
             for (int i = 0; i < DuetCall.Length; i++) wait = Sound.Voice(DuetCall[i], 1 + i * HabitatPhraseBook.PhraseBeats);
-            DuetListenUntil = Elapsed + (float)(wait + HabitatPhraseBook.PhraseBeats * HabitatPhraseBook.SecondsPerBeat * 0.75);
+            DuetListenUntil = Elapsed + (float)(wait + Sound.PhraseSeconds * 0.75);
             if (helper != null)
             {
                 helper.Actor.FacingX = Mathf.Sign(Player.transform.position.x - helper.Actor.transform.position.x);
@@ -1701,6 +1706,7 @@ namespace BrambleSong
                 if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
             CalmSound.Current.StopMusic();
+            LowerInstrument();
             Sound.Silence();
             root.StoreSave();
             MapScreen.PendingSummary = summary;
