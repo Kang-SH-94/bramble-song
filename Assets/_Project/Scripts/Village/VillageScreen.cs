@@ -35,6 +35,7 @@ namespace BrambleSong.Village
         private CabinPanel cabinPanel;
         private int nearSpot = -1;
         private string[] promptTexts;
+        private string exitMarkerText;
 
         private readonly Queue<string> toasts = new Queue<string>();
         private string currentToast;
@@ -327,6 +328,7 @@ namespace BrambleSong.Village
                     ? VillageText.Format("village.prompt.build", "{0} 짓기", VillageText.BuildingName(b))
                     : VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.BuildingName(b));
             }
+            exitMarkerText = VillageText.Get("village.exit_marker", "서식지 지도");
             promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
         }
 
@@ -378,6 +380,9 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
             }
+
+            // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
+            if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
 
             if (currentToast != null)
             {
