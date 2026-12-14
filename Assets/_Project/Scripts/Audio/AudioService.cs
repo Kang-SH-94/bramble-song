@@ -178,6 +178,10 @@ namespace BrambleSong.Audio
         private void Awake()
         {
             instance = this;
+            // 왜: 소리는 AudioListener(듣는 귀)가 씬에 하나 있어야 들린다. 카메라를 코드로 만들어서 기본 귀가 없었고,
+            // "There are no audio listeners in the scene" 경고가 매 프레임 찍히며 소리가 하나도 안 났다(2026-12-14 테스트).
+            // 모든 소리가 2D(spatialBlend 0)라 귀의 위치는 상관없으니, 게임 내내 남는 이 재생기에 하나만 붙인다.
+            if (GetComponent<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             // 일시정지 때 AudioListener.pause가 켜진다(UI 쪽). 배경음과 메뉴 효과음은 일시정지 화면에서도 나야 해서
             // ignoreListenerPause를 켜고, 환경음·달래기 반주·예약 소리는 같이 멈추게 둔다.
             music = MakeSources("Music", 2, true, true);
