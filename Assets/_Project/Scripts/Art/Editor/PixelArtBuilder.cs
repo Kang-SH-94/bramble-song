@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음 (에디터 메뉴). 결과물은 Art/Generated 아래에 생기고 git에 올리지 않는다(작업 규칙 4번).
 // 묻지 않고 덮어쓴다. Play 중에는 만들지 않고 안내만 띄운다.
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -59,9 +60,13 @@ namespace BrambleSong.Art.EditorTools
                     var path = SpritesFolder + "/" + f.Key + ".png";
                     wanted.Add(path);
                     var png = Encode(s.Width, s.Height, f.Pixels);
-                    if (File.Exists(path) && SameBytes(File.ReadAllBytes(path), png)) continue;
-                    File.WriteAllBytes(path, png);
-                    if (!File.Exists(path + ".meta")) WriteStableMeta(path);
+                    // .meta에 가져오기 설정을 미리 적어 둔다: Unity가 처음 가져올 때부터 Sprite로 들어온다.
+                    // 왜: 프로젝트 기본값이 3D라 설정 없는 새 PNG는 일반 텍스처(Default)로 들어오고, 뒤에서 설정을 바꿔
+                    // 다시 가져오는 방법은 실제 PC에서 293장 모두 Sprite가 안 생겨 실패했다.
+                    bool metaChanged = EnsureSpriteMeta(path, s);
+                    bool pngSame = File.Exists(path) && SameBytes(File.ReadAllBytes(path), png);
+                    if (pngSame && !metaChanged) continue;
+                    if (!pngSame) File.WriteAllBytes(path, png);
                     written++;
                 }
             }
@@ -112,11 +117,26 @@ namespace BrambleSong.Art.EditorTools
             PixelArtLibrary.ClearCache();
             if (missing > 0)
             {
-                Debug.LogError("그림 만들기: Sprite로 들어오지 않은 그림이 " + missing + "장 있어요. 에디터 Play에서는 원본에서 바로 그려 보여 줘요.");
+                // 가져오기가 이번 호출 안에 끝나지 않았을 수 있어, 에디터가 한숨 돌린 뒤 그림 표만 한 번 더 채운다.
+                EditorApplication.delayCall += () => RefillLibraryLater(sprites);
+                Debug.LogWarning("그림 만들기: 아직 Sprite로 들어오지 않은 그림이 " + missing + "장 있어 잠시 뒤 다시 확인해요.");
                 return false;
             }
             Debug.Log("그림 만들기 끝: 그림 " + wanted.Count + "장 (새로 쓴 것 " + written + "장)");
             return true;
+        }
+
+        private static void RefillLibraryLater(List<PixelSprite> sprites)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            int missing = RetryMissingSprites(sprites);
+            BuildLibrary(sprites);
+            AssetDatabase.SaveAssets();
+            PixelArtLibrary.ClearCache();
+            if (missing > 0)
+                Debug.LogError("그림 만들기: Sprite로 들어오지 않은 그림이 " + missing + "장 있어요. 에디터 Play에서는 원본에서 바로 그려 보여 줘요. 이 줄과 바로 위 노란 줄을 알려 주세요.");
+            else
+                Debug.Log("그림 만들기 끝: 늦게 들어온 그림까지 그림 표에 넣었어요.");
         }
 
         /// <summary>Sprite가 안 생긴 그림을 하나씩 동기 가져오기로 다시 넣는다. 그래도 남은 장 수를 돌려준다.</summary>
@@ -173,17 +193,63 @@ namespace BrambleSong.Art.EditorTools
 
         // 왜: 결과물 .meta는 git에 없어서 PC마다 GUID가 달라질 수 있다. 경로로 GUID를 정하면
         // 어느 PC에서 만들어도 같은 GUID라, 혹시 프리팹이 그림을 직접 가리켜도 연결이 끊기지 않는다.
-        private static void WriteStableMeta(string assetPath)
+        private static string StableGuid(string assetPath)
         {
-            string guid;
             using (var md5 = MD5.Create())
             {
                 var hash = md5.ComputeHash(Encoding.UTF8.GetBytes("bramble-song:" + assetPath));
                 var sb = new StringBuilder(32);
                 foreach (var b in hash) sb.Append(b.ToString("x2"));
-                guid = sb.ToString();
+                return sb.ToString();
             }
-            File.WriteAllText(assetPath + ".meta", "fileFormatVersion: 2\nguid: " + guid + "\n");
+        }
+
+        /// <summary>
+        /// Sprite 가져오기 설정을 담은 .meta를 쓴다. 이미 같은 표시(userData)가 있으면 그대로 두고 false.
+        /// Unity는 가져온 뒤 .meta 칸을 스스로 채워 다시 쓰지만 userData는 남기므로, 표시로 "이미 맞춤"을 알아본다.
+        /// 설정: Sprite(8), Single(1), 16 PPU, Point 필터(0), 밉맵 없음, 압축 없음(0), 기준점 Custom(9), FullRect(0), Clamp(1).
+        /// </summary>
+        private static bool EnsureSpriteMeta(string assetPath, PixelSprite s)
+        {
+            float px = s.PivotX / (float)s.Width, py = s.PivotY / (float)s.Height;
+            string pivot = "{x: " + px.ToString("R", CultureInfo.InvariantCulture) + ", y: " + py.ToString("R", CultureInfo.InvariantCulture) + "}";
+            string marker = "bramble-pixel-v1 " + pivot;
+            string metaPath = assetPath + ".meta";
+            if (File.Exists(metaPath) && File.ReadAllText(metaPath).Contains(marker)) return false;
+            var meta = new StringBuilder(2048);
+            meta.Append("fileFormatVersion: 2\n");
+            meta.Append("guid: ").Append(StableGuid(assetPath)).Append("\n");
+            meta.Append("TextureImporter:\n");
+            meta.Append("  internalIDToNameTable: []\n");
+            meta.Append("  externalObjects: {}\n");
+            meta.Append("  serializedVersion: 13\n");
+            meta.Append("  mipmaps:\n    mipMapMode: 0\n    enableMipMap: 0\n    sRGBTexture: 1\n    linearTexture: 0\n");
+            meta.Append("  isReadable: 0\n");
+            meta.Append("  textureFormat: 1\n");
+            meta.Append("  maxTextureSize: 2048\n");
+            meta.Append("  textureSettings:\n    serializedVersion: 2\n    filterMode: 0\n    aniso: 1\n    mipBias: 0\n    wrapU: 1\n    wrapV: 1\n    wrapW: 1\n");
+            meta.Append("  nPOTScale: 0\n");
+            meta.Append("  lightmap: 0\n");
+            meta.Append("  compressionQuality: 50\n");
+            meta.Append("  spriteMode: 1\n");
+            meta.Append("  spriteExtrude: 1\n");
+            meta.Append("  spriteMeshType: 0\n");
+            meta.Append("  alignment: 9\n");
+            meta.Append("  spritePivot: ").Append(pivot).Append("\n");
+            meta.Append("  spritePixelsToUnits: ").Append(PixelArtSources.PixelsPerUnit).Append("\n");
+            meta.Append("  spriteBorder: {x: 0, y: 0, z: 0, w: 0}\n");
+            meta.Append("  spriteGenerateFallbackPhysicsShape: 0\n");
+            meta.Append("  alphaUsage: 1\n");
+            meta.Append("  alphaIsTransparency: 1\n");
+            meta.Append("  textureType: 8\n");
+            meta.Append("  textureShape: 1\n");
+            meta.Append("  platformSettings:\n");
+            meta.Append("  - serializedVersion: 4\n    buildTarget: DefaultTexturePlatform\n    maxTextureSize: 2048\n    resizeAlgorithm: 0\n    textureFormat: -1\n    textureCompression: 0\n    compressionQuality: 50\n    crunchedCompression: 0\n    allowsAlphaSplitting: 0\n    overridden: 0\n");
+            meta.Append("  userData: ").Append(marker).Append("\n");
+            meta.Append("  assetBundleName: \n");
+            meta.Append("  assetBundleVariant: \n");
+            File.WriteAllText(metaPath, meta.ToString());
+            return true;
         }
 
         /// <summary>설정이 원하는 값과 다르면 바꾸고 true.</summary>
