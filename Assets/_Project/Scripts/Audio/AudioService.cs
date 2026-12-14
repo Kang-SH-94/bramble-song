@@ -414,8 +414,69 @@ namespace BrambleSong.Audio
             src.PlayOneShot(clip, Mathf.Clamp01(volume) * sfxGain);
         }
 
+        // ---- 모든 소리 멈춤 (창 포커스 잃음, 에디터 일시정지 버튼, Play 멈춤) ----
+        // 왜: 배경음·메뉴 효과음은 Esc 일시정지 메뉴에서도 들리게 ignoreListenerPause를 켜 두었다. 그래서 다른 창을 누르거나
+        // 에디터의 Pause(일시정지) 버튼을 눌러도 음악이 계속 나왔다(2026-12-14 테스트). 이때는 모든 소리를 직접 멈춘다.
+        private bool hardPaused;
+        private bool editorPaused;
+
+        private void SetHardPause(bool paused)
+        {
+            if (hardPaused == paused) return;
+            hardPaused = paused;
+            PauseAll(music, paused);
+            PauseAll(ambience, paused);
+            PauseAll(sfx, paused);
+            PauseAll(calmBacking, paused);
+            PauseAll(calmHarmony, paused);
+            PauseAll(scheduled, paused);
+        }
+
+        private static void PauseAll(AudioSource[] sources, bool paused)
+        {
+            if (sources == null) return;
+            for (int i = 0; i < sources.Length; i++)
+            {
+                if (sources[i] == null) continue;
+                if (paused) sources[i].Pause();
+                else sources[i].UnPause();
+            }
+        }
+
+        private void OnEnable()
+        {
+#if UNITY_EDITOR
+            // 에디터 일시정지 중에는 Update가 돌지 않으므로 알림으로 바로 멈춘다.
+            UnityEditor.EditorApplication.pauseStateChanged += OnEditorPause;
+#endif
+        }
+
+        private void OnDisable()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.pauseStateChanged -= OnEditorPause;
+#endif
+            // Play 멈춤·게임 종료: 지워지기 전에 소리를 모두 끊는다(남은 예약 소리가 이어지지 않게).
+            StopAll(music); StopAll(ambience); StopAll(sfx); StopAll(calmBacking); StopAll(calmHarmony); StopAll(scheduled);
+        }
+
+        private static void StopAll(AudioSource[] sources)
+        {
+            if (sources == null) return;
+            for (int i = 0; i < sources.Length; i++) if (sources[i] != null) sources[i].Stop();
+        }
+
+#if UNITY_EDITOR
+        private void OnEditorPause(UnityEditor.PauseState state)
+        {
+            editorPaused = state == UnityEditor.PauseState.Paused;
+            SetHardPause(editorPaused || PauseService.Has(PauseReason.FocusLost));
+        }
+#endif
+
         private void Update()
         {
+            SetHardPause(editorPaused || PauseService.Has(PauseReason.FocusLost));
             // 일시정지(timeScale 0) 중에도 페이드는 돌아야 해서 unscaledDeltaTime을 쓴다.
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < 2; i++)
