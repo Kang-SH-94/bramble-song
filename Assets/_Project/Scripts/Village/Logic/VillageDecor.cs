@@ -119,7 +119,7 @@ namespace BrambleSong.Logic
                     queue.Enqueue(ny * w + nx);
                 }
             }
-            for (int i = 0; i <= (int)VillageSpot.Cabin; i++)
+            for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
                 float dx, dy;
                 VillageLayout.DoorOf((VillageSpot)i, out dx, out dy);
