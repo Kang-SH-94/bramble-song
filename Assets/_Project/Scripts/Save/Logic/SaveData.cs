@@ -15,6 +15,10 @@ namespace BrambleSong.Logic
         public bool KnowsInstrument;
         /// <summary>번역표 키 목록(단서).</summary>
         public List<string> HintKeys = new List<string>();
+        /// <summary>달래며 알아낸 취향(TasteCue 숫자). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 목록으로 읽힌다.</summary>
+        public List<int> CalmTastes = new List<int>();
+        /// <summary>숨은 좋아하는 가락을 찾은 기분(Mood 숫자). 찾으면 도감과 다음 달래기에 그 가락이 보인다.</summary>
+        public List<int> FoundMotifs = new List<int>();
     }
 
     /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
