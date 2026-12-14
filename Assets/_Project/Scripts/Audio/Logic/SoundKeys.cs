@@ -98,6 +98,18 @@ namespace BrambleSong.Logic.Sound
         public const string AmbNight = "amb.night";
         public const string AmbVillage = "amb.village";
 
+        /// <summary>서식지 연주 놀이 반주 키(HabitatBackingBook). 가락 없이 화음만 흐른다.</summary>
+        public static string HabitatBacking(HabitatId id)
+        {
+            switch (id)
+            {
+                case HabitatId.Spring: return "habitat.backing.spring";
+                case HabitatId.Swamp: return "habitat.backing.swamp";
+                case HabitatId.Cave: return "habitat.backing.cave";
+                default: return "habitat.backing.glade";
+            }
+        }
+
         /// <summary>서식지 배경음악 키.</summary>
         public static string HabitatMusic(HabitatId id)
         {
