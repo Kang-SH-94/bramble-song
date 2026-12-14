@@ -28,6 +28,23 @@ namespace BrambleSong
             };
             target.Create();
             cam.targetTexture = target;
+            CreateScreenCamera();
+        }
+
+        /// <summary>
+        /// 화면에 바로 그리는 카메라가 하나도 없으면 Game 창에 "Display 1 No cameras rendering" 안내가 뜬다.
+        /// 세계는 그림판에 그리고 OnGUI로 옮기므로, 아무것도 안 그리고 검게 지우기만 하는 작은 카메라를 하나 둔다.
+        /// </summary>
+        private void CreateScreenCamera()
+        {
+            var go = new GameObject("ScreenClearCamera");
+            go.transform.SetParent(transform, false);
+            var clear = go.AddComponent<Camera>();
+            clear.cullingMask = 0;
+            clear.clearFlags = CameraClearFlags.SolidColor;
+            clear.backgroundColor = Color.black;
+            clear.depth = cam.depth - 1;
+            clear.orthographic = true;
         }
 
         private void OnDestroy()
