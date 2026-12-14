@@ -15,6 +15,10 @@ namespace BrambleSong.Logic
         public bool KnowsInstrument;
         /// <summary>번역표 키 목록(단서).</summary>
         public List<string> HintKeys = new List<string>();
+        /// <summary>달래며 알아낸 취향(TasteCue 숫자). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 목록으로 읽힌다.</summary>
+        public List<int> CalmTastes = new List<int>();
+        /// <summary>숨은 좋아하는 가락을 찾은 기분(Mood 숫자). 찾으면 도감과 다음 달래기에 그 가락이 보인다.</summary>
+        public List<int> FoundMotifs = new List<int>();
     }
 
     /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
@@ -110,6 +114,14 @@ namespace BrambleSong.Logic
         public int RequestBoardDay;
         /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
         public int RequestsDone;
+        /// <summary>떠돌이 상인에게 산 물건(PeddlerSold 번호)이 어느 날 것인지. 날이 바뀌면 목록을 비운다.</summary>
+        public int PeddlerSoldDay;
+        /// <summary>오늘 상인에게 산 물건 번호. 같은 물건은 하루 한 번만 판다.</summary>
+        public List<int> PeddlerSold = new List<int>();
+        /// <summary>"상인이 왔어요" 알림을 띄운 날. 하루에 한 번만 알린다.</summary>
+        public int PeddlerGreetDay;
+        /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
+        public List<int> ClaimedMilestones = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -176,6 +188,8 @@ namespace BrambleSong.Logic
             // 의뢰 게시판 칸은 옛 저장에 없다: 빈 게시판으로 시작하면 다음에 마을에 오면 붙는다.
             if (data.Requests == null) data.Requests = new List<RequestData>();
             if (data.RequestsDone < 0) data.RequestsDone = 0;
+            if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
+            if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();

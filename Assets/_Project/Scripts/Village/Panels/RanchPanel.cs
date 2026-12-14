@@ -217,6 +217,10 @@ namespace BrambleSong.Village
                     : food == Food.Berry ? VillageText.Get("village.stat.hp", "체력") : VillageText.Get("village.stat.speed", "빠르기");
                 int amount = food == Food.Berry ? 2 : 1;
                 Ctx.Toast(VillageText.Format("village.toast.fed", "{0}의 {1} +{2}", VillageText.MonsterName(m.SpeciesId), stat, amount));
+                // 오늘 처음 먹이를 줬으면 아침 선물(RanchGiftRules)을 한 번 알려 준다(돌보기의 보답이 있다는 걸 알게).
+                int fedToday = 0;
+                foreach (var x in save.Ranch) if (x.LastFedDay == save.Day) fedToday++;
+                if (fedToday == 1) Ctx.Toast(VillageText.Get("village.toast.gift_hint", "먹이를 먹은 괴물은 다음 아침에 재료를 물어 오기도 해요"));
             }
             version++;
             Ctx.Commit();

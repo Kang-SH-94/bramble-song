@@ -34,12 +34,12 @@ namespace BrambleSong.Logic
 
     /// <summary>마을에서 E로 들어가는 곳. 건물 셋 + 오두막.</summary>
     /// <summary>문(상호작용 자리)이 있는 곳. 끝에만 추가한다.</summary>
-    public enum VillageSpot { Ranch = 0, Workshop = 1, Nursery = 2, Cabin = 3, Board = 4 }
+    public enum VillageSpot { Ranch = 0, Workshop = 1, Nursery = 2, Cabin = 3, Board = 4, Stall = 5 }
 
     public static class VillageLayout
     {
         /// <summary>VillageSpot 개수. 문을 도는 반복은 이 값을 쓴다(새 자리를 더해도 빠지지 않게).</summary>
-        public const int SpotCount = 5;
+        public const int SpotCount = 6;
 
         public const float HalfWidth = 15f;
         public const float HalfHeight = 8.4f;
@@ -67,6 +67,8 @@ namespace BrambleSong.Logic
         private static readonly TileRect CabinFoot = new TileRect(-12.5f, 2.2f, 3f, 2f);
         // 의뢰 게시판: 윗길 바로 위, 공방과 목장 사이 빈터. 그림 24px = 1.5타일, 기둥 두 개라 밑동은 얇게.
         private static readonly TileRect BoardFoot = new TileRect(0.5f, 2.3f, 1.5f, 0.5f);
+        // 장터(떠돌이 상인 좌판): 아랫길 바로 위, 부화장과 큰길 사이. 그림 40px = 2.5타일. 상인이 없는 날도 빈 좌판이 서 있어서 늘 막힌다.
+        private static readonly TileRect StallFoot = new TileRect(-8f, -3.4f, 2.5f, 1.2f);
 
         /// <summary>
         /// 길(보호 구역). 장식을 놓지 않고, 모든 문과 출구가 이 길로 이어진다.
@@ -95,6 +97,7 @@ namespace BrambleSong.Logic
                 case VillageSpot.Workshop: return WorkshopFoot;
                 case VillageSpot.Nursery: return NurseryFoot;
                 case VillageSpot.Board: return BoardFoot;
+                case VillageSpot.Stall: return StallFoot;
                 default: return CabinFoot;
             }
         }
