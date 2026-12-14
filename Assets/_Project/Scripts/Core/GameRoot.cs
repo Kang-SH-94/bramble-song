@@ -138,6 +138,17 @@ namespace BrambleSong
             WorldCamera.transparencySortMode = TransparencySortMode.CustomAxis;
             WorldCamera.transparencySortAxis = new Vector3(0, 1, 0);
             View = camGo.AddComponent<LowResView>();
+
+            // 왜: WorldCamera는 그림판(RenderTexture)에만 그려서 화면에 직접 그리는 카메라가 없다.
+            // 그러면 에디터 Game 창 가운데에 "Display 1 No cameras rendering" 안내가 떠서 타이틀 메뉴를 가린다.
+            // 아무것도 찍지 않고(cullingMask 0) 화면만 검게 지우는 카메라를 하나 둔다. 그림은 그대로 LowResView가 OnGUI로 올린다.
+            var screenGo = new GameObject("ScreenClearCamera");
+            screenGo.transform.SetParent(transform, false);
+            var screenCam = screenGo.AddComponent<Camera>();
+            screenCam.cullingMask = 0;
+            screenCam.clearFlags = CameraClearFlags.SolidColor;
+            screenCam.backgroundColor = Color.black;
+            screenCam.depth = -100;
         }
 
         // 포커스 잃음 감지와 "누르면 이어서" 안내는 UI 쪽 UiRoot가 맡는다 (멈춤 이유를 한곳에서 세려고).
