@@ -39,5 +39,18 @@ namespace BrambleSong.Tests
             Assert.AreEqual(0.5f, AmbientLight.Lerp(a, b, 0.5f).Intensity, 1e-5);
             Assert.AreEqual(1f, AmbientLight.Lerp(a, b, 3f).R, 1e-5);
         }
+
+        [Test]
+        public void VillageUsesTimeOfNextOutingAndNightWhenDayIsOver()
+        {
+            // 마을 빛은 "다음에 나갈 시간대"를 따른다. 밤까지 다녀와 하루가 끝났으면(4) 밤이다.
+            Assert.AreEqual(TimeSlot.Morning, AmbientLightRules.VillageSlot(0));
+            Assert.AreEqual(TimeSlot.Night, AmbientLightRules.VillageSlot(3));
+            Assert.AreEqual(TimeSlot.Night, AmbientLightRules.VillageSlot(4));
+            Assert.AreEqual(TimeSlot.Morning, AmbientLightRules.VillageSlot(-1));
+            var night = AmbientLightRules.ForVillage(4, Weather.Sun);
+            Assert.Less(night.Intensity, AmbientLightRules.ForVillage(1, Weather.Sun).Intensity);
+            Assert.GreaterOrEqual(night.Intensity, AmbientLightRules.MinimumIntensity);
+        }
     }
 }

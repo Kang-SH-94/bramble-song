@@ -52,6 +52,23 @@ namespace BrambleSong.Logic
             return a;
         }
 
+        /// <summary>
+        /// 마을에서 보이는 시간대. 마을은 "다음에 나갈 시간대"의 빛을 쓴다(0 아침 ~ 3 밤).
+        /// 밤까지 다녀와 하루가 끝난 상태(4)는 밤으로 둔다.
+        /// </summary>
+        public static TimeSlot VillageSlot(int nextSlot)
+        {
+            if (nextSlot < 0) return TimeSlot.Morning;
+            if (nextSlot > (int)TimeSlot.Night) return TimeSlot.Night;
+            return (TimeSlot)nextSlot;
+        }
+
+        /// <summary>마을 주변광. 마을은 서식지가 아니므로 숲 공터(Glade)와 같은 기본 색을 쓴다.</summary>
+        public static AmbientLight ForVillage(int nextSlot, Weather weather)
+        {
+            return For(VillageSlot(nextSlot), weather, HabitatId.Glade);
+        }
+
         private static float Clamp01(float v)
         {
             return v < 0f ? 0f : (v > 1f ? 1f : v);

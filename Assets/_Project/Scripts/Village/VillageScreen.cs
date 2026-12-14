@@ -42,6 +42,9 @@ namespace BrambleSong.Village
         private string currentToast;
         private float toastLeft;
         private string hudLine;
+        // 마을 빛(시간대·날씨). 쉬기(다음 날)처럼 마을 안에서 시간이 바뀌면 다시 맞춘다.
+        private BrambleSong.Art.AmbientLightController ambientLight;
+        private int lightSlot = -1, lightDay = -1;
         private int hudCoins = int.MinValue, hudDay = -1, hudMaterialsHash = -1;
 
         /// <summary>
@@ -92,6 +95,9 @@ namespace BrambleSong.Village
             SpawnPlayer();
             SpawnCompanions();
             RefreshPrompts();
+            // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
+            ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
+            UpdateAmbientLight(root, true);
 #if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
             gameObject.AddComponent<VillageDevKeys>().Toast = Toast;
 #endif
@@ -227,6 +233,7 @@ namespace BrambleSong.Village
         {
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
+            UpdateAmbientLight(root, false);
             walker.InputLocked = openPanel != null || DexPanel.IsOpen;
             if (walker.InputLocked) lastPanelFrame = Time.frameCount;
             if (root.FocusPaused) return;
@@ -272,6 +279,18 @@ namespace BrambleSong.Village
             AudioService.PlaySfx(SoundKeys.Door);
             // 창 안에서 건물을 지었을 수 있으니 [E] 안내 글을 맞춘다.
             RefreshPrompts();
+        }
+
+        /// <summary>시간대나 날짜가 바뀌었을 때만 빛 목표를 다시 정한다(정수 비교만 하므로 매 프레임 불러도 가볍다).</summary>
+        private void UpdateAmbientLight(GameRoot root, bool instant)
+        {
+            if (ambientLight == null || root.Save == null) return;
+            int slot = (int)AmbientLightRules.VillageSlot(root.Day.NextSlot);
+            int day = root.Save.Day;
+            if (slot == lightSlot && day == lightDay) return;
+            lightSlot = slot;
+            lightDay = day;
+            ambientLight.SetTarget((TimeSlot)slot, DayRules.WeatherOf(day), HabitatId.Glade, instant);
         }
 
         private int NearestSpot(float x, float y)
