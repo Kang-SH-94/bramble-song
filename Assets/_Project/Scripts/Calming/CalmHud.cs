@@ -4,6 +4,7 @@
 // 붙이는 곳: 없음 (HabitatScreen.OnGUI가 부른다).
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
@@ -26,6 +27,46 @@ namespace BrambleSong
 
         private static readonly string[] NoteNames = { "도", "레", "미", "솔" };
         private static readonly string[] NoteKeys = { "calm.note.do", "calm.note.re", "calm.note.mi", "calm.note.sol" };
+
+        // ---- 글 캐시 ----
+        // 왜: 달래기 창은 OnGUI로 프레임마다 2번 이상 그린다. 글을 그때마다 합치면 메모리를 새로 써서 쓰레기 수거(GC)가
+        // 리듬 도중에 끊김을 만든다(작업 규칙 1번). 재료 글(번역표에서 받은 같은 문자열)이 바뀔 때만 다시 합친다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string line1, line1A, line1B;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string line2, line2A, line2B;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int line2Bpm = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string comboText;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int comboValue = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool comboHarmony;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly string[] laneText = new string[4], laneKey = new string[4], laneName = new string[4];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string portraitSpecId;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Sprite portraitSprite;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string goodEarly, goodLate, goodBase, earlyBase, lateBase;
+        private static readonly string[] Digits = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            line1 = line1A = line1B = null;
+            line2 = line2A = line2B = null;
+            line2Bpm = -1;
+            comboText = null;
+            comboValue = -1;
+            comboHarmony = false;
+            for (int i = 0; i < 4; i++) laneText[i] = laneKey[i] = laneName[i] = null;
+            portraitSpecId = null;
+            portraitSprite = null; // 지난 Play의 그림(다시 만들어졌을 수 있다)을 쥐지 않게
+            goodEarly = goodLate = goodBase = earlyBase = lateBase = null;
+        }
 
         public static void Draw(HabitatController c, Rect area, float s)
         {
@@ -95,13 +136,29 @@ namespace BrambleSong
             // 상태 줄: 초상, 이름, 기분과 연주법, 막대.
             var portrait = new Rect(r.x + 8 * s, r.y + 8 * s, 44 * s, 44 * s);
             Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
-            DrawSprite(portrait, SpriteRegistry.Frame("monster." + spec.Id, "idle", 0));
+            if (portraitSpecId != spec.Id || portraitSprite == null)
+            {
+                portraitSpecId = spec.Id;
+                portraitSprite = SpriteRegistry.Frame("monster." + spec.Id, "idle", 0);
+            }
+            DrawSprite(portrait, portraitSprite);
             float tx = portrait.xMax + 8 * s;
             var mood = ses.CurrentMood;
-            GUI.Label(new Rect(tx, r.y + 6 * s, 220 * s, 18 * s),
-                HintText.MonsterName(spec.Id) + "  ·  " + HintText.MoodName(mood), Hud.Style(12, TextAnchor.UpperLeft, true));
-            GUI.Label(new Rect(tx, r.y + 24 * s, 260 * s, 30 * s),
-                HintText.InstrumentName(c.CalmInstrument) + " · " + HintText.MoodHow(mood) + " · " + Mathf.RoundToInt((float)ses.CurrentChart.Bpm) + " BPM", Hud.Style(11));
+            string a1 = HintText.MonsterName(spec.Id), b1 = HintText.MoodName(mood);
+            if (!ReferenceEquals(a1, line1A) || !ReferenceEquals(b1, line1B))
+            {
+                line1A = a1; line1B = b1;
+                line1 = a1 + "  ·  " + b1;
+            }
+            GUI.Label(new Rect(tx, r.y + 6 * s, 220 * s, 18 * s), line1, Hud.Style(12, TextAnchor.UpperLeft, true));
+            string a2 = HintText.InstrumentName(c.CalmInstrument), b2 = HintText.MoodHow(mood);
+            int bpm = Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
+            if (!ReferenceEquals(a2, line2A) || !ReferenceEquals(b2, line2B) || bpm != line2Bpm)
+            {
+                line2A = a2; line2B = b2; line2Bpm = bpm;
+                line2 = a2 + " · " + b2 + " · " + bpm + " BPM";
+            }
+            GUI.Label(new Rect(tx, r.y + 24 * s, 260 * s, 30 * s), line2, Hud.Style(11));
 
             float bx = r.x + r.width - 210 * s;
             GUI.Label(new Rect(bx, r.y + 6 * s, 80 * s, 14 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
@@ -109,9 +166,15 @@ namespace BrambleSong
             GUI.Label(new Rect(bx, r.y + 22 * s, 80 * s, 14 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
             float alert = (float)(ses.Alert.Value / AlertGauge.Max);
             Hud.Bar(new Rect(bx + 62 * s, r.y + 26 * s, 140 * s, 8 * s), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
-            string combo = ses.Combo > 1 ? Hud.Format("calm.combo", "콤보 {0}", ses.Combo) : "";
-            if (ses.IsHarmony) combo += "  " + Hud.Text("calm.harmony", "어울림 ×1.5");
-            GUI.Label(new Rect(bx, r.y + 38 * s, 202 * s, 16 * s), combo, Hud.Style(11, TextAnchor.UpperRight, true));
+            if (comboText == null || ses.Combo != comboValue || ses.IsHarmony != comboHarmony)
+            {
+                // 콤보가 바뀔 때(노트 하나마다 한 번)만 글을 만든다.
+                comboValue = ses.Combo;
+                comboHarmony = ses.IsHarmony;
+                comboText = ses.Combo > 1 ? Hud.Format("calm.combo", "콤보 {0}", ses.Combo) : "";
+                if (ses.IsHarmony) comboText += "  " + Hud.Text("calm.harmony", "어울림 ×1.5");
+            }
+            GUI.Label(new Rect(bx, r.y + 38 * s, 202 * s, 16 * s), comboText, Hud.Style(11, TextAnchor.UpperRight, true));
 
             // 노트 길.
             var lanes = new Rect(r.x + 8 * s, r.y + 60 * s, r.width - 16 * s, LaneHeight * 4 * s);
@@ -126,8 +189,13 @@ namespace BrambleSong
                 bool pressed = c.LastLane == i && c.Elapsed - c.LastLaneAt < 0.12f;
                 Hud.Fill(new Rect(lane.x, lane.yMax - 1, lane.width, 1), new Color(1, 1, 1, 0.08f));
                 Hud.Fill(new Rect(lane.x, lane.y, labelW, lane.height), pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                GUI.Label(new Rect(lane.x + 4 * s, lane.y, labelW - 6 * s, lane.height),
-                    GameInput_PlayLabel(i) + "  " + Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleLeft, true));
+                string key = GameInput_PlayLabel(i), noteName = Hud.Text(NoteKeys[i], NoteNames[i]);
+                if (!ReferenceEquals(key, laneKey[i]) || !ReferenceEquals(noteName, laneName[i]))
+                {
+                    laneKey[i] = key; laneName[i] = noteName;
+                    laneText[i] = key + "  " + noteName;
+                }
+                GUI.Label(new Rect(lane.x + 4 * s, lane.y, labelW - 6 * s, lane.height), laneText[i], Hud.Style(11, TextAnchor.MiddleLeft, true));
             }
 
             // 박자 줄: 박마다 옅은 세로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
@@ -147,8 +215,10 @@ namespace BrambleSong
             Hud.Fill(new Rect(hitX - 1 * s, lanes.y - 2 * s, 3 * s, lanes.height + 4 * s), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.95f, 0.92f, 0.84f, 0.9f));
 
             // 노트.
-            foreach (var n in ses.Notes)
+            var notes = ses.Notes;
+            for (int ni = 0; ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
             {
+                var n = notes[ni];
                 float x = hitX + (float)(n.Time - now) * NoteSpeed * s;
                 if (x > lanes.xMax - 6 * s || x < lanes.x + labelW - 10 * s) continue;
                 float ly = lanes.y + (3 - n.Note) * LaneHeight * s;
@@ -191,7 +261,7 @@ namespace BrambleSong
             if (left > 0)
             {
                 var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
-                GUI.Label(new Rect(lanes.center.x - 120 * s, lanes.y, 240 * s, lanes.height * 0.6f), left.ToString(), st);
+                GUI.Label(new Rect(lanes.center.x - 120 * s, lanes.y, 240 * s, lanes.height * 0.6f), left < Digits.Length ? Digits[left] : left.ToString(), st);
                 GUI.Label(new Rect(lanes.center.x - 160 * s, lanes.y + lanes.height * 0.55f, 320 * s, 18 * s),
                     Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요."), Hud.Style(11, TextAnchor.MiddleCenter));
             }
@@ -209,7 +279,14 @@ namespace BrambleSong
                     color = new Color(1f, 0.86f, 0.4f);
                     return;
                 case Judgement.Good:
-                    text = Hud.Text("calm.j.good", "좋아요") + " " + (offset < 0 ? Hud.Text("calm.j.early", "(빠름)") : Hud.Text("calm.j.late", "(느림)"));
+                    string g = Hud.Text("calm.j.good", "좋아요"), e = Hud.Text("calm.j.early", "(빠름)"), l = Hud.Text("calm.j.late", "(느림)");
+                    if (!ReferenceEquals(g, goodBase) || !ReferenceEquals(e, earlyBase) || !ReferenceEquals(l, lateBase))
+                    {
+                        goodBase = g; earlyBase = e; lateBase = l;
+                        goodEarly = g + " " + e;
+                        goodLate = g + " " + l;
+                    }
+                    text = offset < 0 ? goodEarly : goodLate;
                     color = new Color(0.6f, 0.9f, 0.6f);
                     return;
                 case Judgement.WrongNote:
