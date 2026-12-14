@@ -39,7 +39,7 @@ RULES = [
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
     ("options.", ONE_COL_LABEL),
-    ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL),
+    ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL), ("action.rhythm", TWO_COL_LABEL),
     ("action.switch_instrument", TWO_COL_LABEL), ("action.interact", TWO_COL_LABEL), ("action.cheer", TWO_COL_LABEL),
     ("action.", 90),  # 키 안내 줄의 짧은 동작 글 (다섯 개가 한 줄에 들어가야 한다)
     ("ui.", multi(2, INNER)),

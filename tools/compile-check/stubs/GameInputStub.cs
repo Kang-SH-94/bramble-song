@@ -36,9 +36,11 @@ namespace BrambleSong.Controls
         public static InputActionMap Gameplay, Ui;
         public static InputAction Move, Sneak, SwitchInstrument, Interact, Cheer, Pause, Navigate, Confirm, Cancel, TabPrev, TabNext;
         public static InputAction[] Play;
+        public static InputAction[] Rhythm;
         public static readonly List<RebindSlot> RebindSlots = new List<RebindSlot>();
         public static event Action BindingsChanged;
         public static string PlayKeysLabel;
+        public static string RhythmKeysLabel;
         public static bool IsRebinding;
         public static string KeyLabel(InputAction a) { return ""; }
         public static void StartRebind(RebindSlot slot, Action<RebindSlot> onDone) { }

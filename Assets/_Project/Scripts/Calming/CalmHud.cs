@@ -1,6 +1,6 @@
 // 역할: 악기 알아보기 창, 달래기(리듬) 창, 길들이기 결과창을 그린다(OnGUI).
-//       달래기 창: 괴물 상태(초상, 기분, 연주법, 편안함·경계 막대) 바로 아래에 4줄 노트 길.
-//       노트는 오른쪽에서 흘러와 왼쪽 판정선에 닿을 때 누른다. 판정(완벽/좋아요/놓침)과 빠름·느림, 콤보, 어울림을 보여 준다.
+//       달래기 창: 아래 가운데에 괴물 상태(초상, 기분, 연주법, 편안함·경계 막대), 오른쪽에 세로 4줄 노트 길.
+//       노트는 위에서 떨어져 아래 판정선에 닿을 때 누른다(세로로 떨어지는 리듬게임 방식). 판정(완벽/좋아요/놓침)과 빠름·느림, 콤보, 어울림을 보여 준다.
 // 붙이는 곳: 없음 (HabitatScreen.OnGUI가 부른다).
 using BrambleSong.Logic;
 using UnityEngine;
@@ -11,11 +11,18 @@ namespace BrambleSong
     public static class CalmHud
     {
         /// <summary>아래 창 높이(배율 1 기준). 알림 글이 이 위에 뜬다.</summary>
-        public const float PanelHeight = 168;
+        public const float PanelHeight = 84;
+        /// <summary>악기 알아보기 창 높이(배율 1 기준).</summary>
+        public const float ProbeHeight = 112;
         private const float PanelWidth = 600;
-        /// <summary>노트가 1초에 흐르는 거리(배율 1 기준 픽셀).</summary>
-        private const float NoteSpeed = 150;
-        private const float LaneHeight = 20;
+        /// <summary>노트가 1초에 떨어지는 거리(배율 1 기준 픽셀). 길 높이가 약 400이라 2초 남짓 미리 보인다.</summary>
+        private const float NoteSpeed = 180;
+        /// <summary>세로 노트 길 한 줄의 너비(배율 1 기준).</summary>
+        private const float LaneWidth = 38;
+        /// <summary>노트 길 위쪽 여백: 오른쪽 위 HUD(경계 칸)와 겹치지 않게.</summary>
+        private const float HighwayTop = 96;
+        /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
+        private const float KeyRowHeight = 24;
 
         private static readonly Color[] LaneColors =
         {
@@ -44,8 +51,6 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool comboHarmony;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static readonly string[] laneText = new string[4], laneKey = new string[4], laneName = new string[4];
-        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string portraitSpecId;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Sprite portraitSprite;
@@ -62,7 +67,6 @@ namespace BrambleSong
             comboText = null;
             comboValue = -1;
             comboHarmony = false;
-            for (int i = 0; i < 4; i++) laneText[i] = laneKey[i] = laneName[i] = null;
             portraitSpecId = null;
             portraitSprite = null; // 지난 Play의 그림(다시 만들어졌을 수 있다)을 쥐지 않게
             goodEarly = goodLate = goodBase = earlyBase = lateBase = null;
@@ -90,7 +94,7 @@ namespace BrambleSong
 
         private static void DrawProbe(HabitatController c, Rect area, float s)
         {
-            var r = Panel(area, s, 112);
+            var r = Panel(area, s, ProbeHeight);
             Hud.Box(r, 0.85f);
             GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), Hud.Text("calm.probe.title", "악기 알아보기: 어떤 소리를 좋아할까요?"), Hud.Style(12, TextAnchor.UpperLeft, true));
             float x = r.x + 10 * s;
@@ -113,6 +117,20 @@ namespace BrambleSong
             GUI.Label(new Rect(r.x + 10 * s, r.yMax - 20 * s, r.width - 20 * s, 16 * s),
                 Hud.Text("calm.probe.help", "틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누르면 그만둬요."), Hud.Style(11));
         }
+
+        private static string GameInput_RhythmLabel(int i)
+        {
+            // 리듬 키 i번(옵션에서 바꾼 키 이름). 입력이 아직 준비되지 않았으면 기본 D F J K.
+            var keys = BrambleSong.Controls.GameInput.Rhythm;
+            if (keys != null && i < keys.Length && keys[i] != null)
+            {
+                var label = BrambleSong.Controls.GameInput.KeyLabel(keys[i]);
+                if (!string.IsNullOrEmpty(label)) return label;
+            }
+            return DefaultRhythmLabels[i];
+        }
+
+        private static readonly string[] DefaultRhythmLabels = { "D", "F", "J", "K" };
 
         private static string GameInput_PlayLabel(int i)
         {
@@ -179,53 +197,55 @@ namespace BrambleSong
             }
             GUI.Label(new Rect(bx, r.y + 38 * s, 202 * s, 16 * s), comboText, Hud.Style(11, TextAnchor.UpperRight, true));
 
-            // 노트 길.
-            var lanes = new Rect(r.x + 8 * s, r.y + 60 * s, r.width - 16 * s, LaneHeight * 4 * s);
-            float labelW = 54 * s;
-            float hitX = lanes.x + labelW + 18 * s;
+            // 노트 길: 화면 오른쪽 세로 4줄. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선.
+            float hw = LaneWidth * 4 * s;
+            var lanes = new Rect(area.xMax - hw - 12 * s, area.y + HighwayTop * s, hw, area.height - (HighwayTop + 8) * s);
+            float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
+            Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.88f);
             Hud.Fill(lanes, ses.IsHarmony ? new Color(0.24f, 0.2f, 0.1f) : new Color(0.08f, 0.11f, 0.09f));
             for (int i = 0; i < 4; i++)
             {
-                // 위에서부터 솔, 미, 레, 도(높은 음이 위).
-                float ly = lanes.y + (3 - i) * LaneHeight * s;
-                var lane = new Rect(lanes.x, ly, lanes.width, LaneHeight * s);
+                float lx = lanes.x + i * LaneWidth * s;
                 bool pressed = c.LastLane == i && c.Elapsed - c.LastLaneAt < 0.12f;
-                Hud.Fill(new Rect(lane.x, lane.yMax - 1, lane.width, 1), new Color(1, 1, 1, 0.08f));
-                Hud.Fill(new Rect(lane.x, lane.y, labelW, lane.height), pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                string key = GameInput_PlayLabel(i), noteName = Hud.Text(NoteKeys[i], NoteNames[i]);
-                if (!ReferenceEquals(key, laneKey[i]) || !ReferenceEquals(noteName, laneName[i]))
+                if (i > 0) Hud.Fill(new Rect(lx, lanes.y, 1, lanes.height), new Color(1, 1, 1, 0.08f));
+                // 누른 줄은 판정선 아래가 잠깐 밝아진다.
+                if (pressed)
                 {
-                    laneKey[i] = key; laneName[i] = noteName;
-                    laneText[i] = key + "  " + noteName;
+                    var glow = LaneColors[i];
+                    glow.a = 0.25f;
+                    Hud.Fill(new Rect(lx, lanes.y, LaneWidth * s, hitY - lanes.y), glow);
                 }
-                GUI.Label(new Rect(lane.x + 4 * s, lane.y, labelW - 6 * s, lane.height), laneText[i], Hud.Style(11, TextAnchor.MiddleLeft, true));
+                var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
+                Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
+                GUI.Label(new Rect(keyCell.x, keyCell.y, keyCell.width, keyCell.height * 0.55f), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                GUI.Label(new Rect(keyCell.x, keyCell.y + keyCell.height * 0.45f, keyCell.width, keyCell.height * 0.55f), Hud.Text(NoteKeys[i], NoteNames[i]), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
-            // 박자 줄: 박마다 옅은 세로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
+            // 박자 줄: 박마다 옅은 가로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
             double spb = ses.CurrentChart.SecondsPerBeat;
             double firstBeat = ses.StartTime + System.Math.Ceiling((now - 0.3 - ses.StartTime) / spb) * spb;
             for (double t = firstBeat; ; t += spb)
             {
-                float x = hitX + (float)(t - now) * NoteSpeed * s;
-                if (x > lanes.xMax) break;
-                if (x < lanes.x + labelW) continue;
+                float y = hitY - (float)(t - now) * NoteSpeed * s;
+                if (y < lanes.y) break;
+                if (y > hitY) continue;
                 int beatIndex = (int)System.Math.Round((t - ses.StartTime) / spb);
                 bool bar = ((beatIndex % 4) + 4) % 4 == 0;
-                Hud.Fill(new Rect(x, lanes.y, Mathf.Max(1, s), lanes.height), new Color(1, 1, 1, bar ? 0.22f : 0.08f));
+                Hud.Fill(new Rect(lanes.x, y, lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.22f : 0.08f));
             }
 
             // 판정선.
-            Hud.Fill(new Rect(hitX - 1 * s, lanes.y - 2 * s, 3 * s, lanes.height + 4 * s), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.95f, 0.92f, 0.84f, 0.9f));
+            Hud.Fill(new Rect(lanes.x - 2 * s, hitY - 1 * s, lanes.width + 4 * s, 3 * s), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.95f, 0.92f, 0.84f, 0.9f));
 
-            // 노트.
+            // 노트: 위에서 떨어진다.
             var notes = ses.Notes;
             for (int ni = 0; ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
             {
                 var n = notes[ni];
-                float x = hitX + (float)(n.Time - now) * NoteSpeed * s;
-                if (x > lanes.xMax - 6 * s || x < lanes.x + labelW - 10 * s) continue;
-                float ly = lanes.y + (3 - n.Note) * LaneHeight * s;
-                var nr = new Rect(x - 6 * s, ly + 3 * s, 12 * s, (LaneHeight - 6) * s);
+                float y = hitY - (float)(n.Time - now) * NoteSpeed * s;
+                if (y < lanes.y + 4 * s || y > hitY + 10 * s) continue;
+                float lx = lanes.x + n.Note * LaneWidth * s;
+                var nr = new Rect(lx + 4 * s, y - 5 * s, (LaneWidth - 8) * s, 10 * s);
                 if (n.Judged)
                 {
                     if (n.Result == Judgement.Perfect || n.Result == Judgement.Good)
@@ -233,7 +253,7 @@ namespace BrambleSong
                         float age = (float)(now - n.Time);
                         var glow = LaneColors[n.Note];
                         glow.a = Mathf.Clamp01(0.6f - age * 2);
-                        Hud.Fill(new Rect(hitX - 8 * s, ly + 1 * s, 16 * s, (LaneHeight - 2) * s), glow);
+                        Hud.Fill(new Rect(lx + 1 * s, hitY - 8 * s, (LaneWidth - 2) * s, 16 * s), glow);
                     }
                     continue;
                 }
@@ -255,7 +275,7 @@ namespace BrambleSong
                 var st = Hud.Style(14, TextAnchor.MiddleCenter, true);
                 var old = st.normal.textColor;
                 st.normal.textColor = jc;
-                GUI.Label(new Rect(hitX - 60 * s, lanes.y - 24 * s - jAge * 10 * s, 160 * s, 22 * s), jt, st);
+                GUI.Label(new Rect(lanes.center.x - 80 * s, hitY - 60 * s - jAge * 10 * s, 160 * s, 22 * s), jt, st);
                 st.normal.textColor = old;
             }
 
@@ -264,8 +284,9 @@ namespace BrambleSong
             if (left > 0)
             {
                 var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
-                GUI.Label(new Rect(lanes.center.x - 120 * s, lanes.y, 240 * s, lanes.height * 0.6f), left < Digits.Length ? Digits[left] : left.ToString(), st);
-                GUI.Label(new Rect(lanes.center.x - 160 * s, lanes.y + lanes.height * 0.55f, 320 * s, 18 * s),
+                GUI.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left < Digits.Length ? Digits[left] : left.ToString(), st);
+                // 안내 글은 길이 좁아 아래 상태 창 위에 띄운다.
+                GUI.Label(new Rect(r.x, r.y - 22 * s, r.width, 18 * s),
                     Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요."), Hud.Style(11, TextAnchor.MiddleCenter));
             }
 

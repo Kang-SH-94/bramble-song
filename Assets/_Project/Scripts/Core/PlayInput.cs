@@ -30,6 +30,17 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>이번 프레임에 누른 리듬 키(달래기 전용, 기본 D F J K = 0 도 ~ 3 솔). 없으면 -1.</summary>
+        public static int RhythmPressed
+        {
+            get
+            {
+                for (int i = 0; i < 4; i++)
+                    if (GameInput.Rhythm[i].WasPressedThisFrame()) return i;
+                return -1;
+            }
+        }
+
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame(); } }
         public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame(); } }
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame(); } }
@@ -48,6 +59,7 @@ namespace BrambleSong
                 case "Move": return GameInput.KeyLabel(GameInput.Move);
                 case "Pause": return GameInput.KeyLabel(GameInput.Pause);
                 case "Play": return GameInput.PlayKeysLabel;
+                case "Rhythm": return GameInput.RhythmKeysLabel;
                 default: return action;
             }
         }

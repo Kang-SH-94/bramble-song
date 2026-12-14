@@ -108,7 +108,7 @@ namespace BrambleSong
         {
             var list = ctrl.Messages;
             float y = area.yMax - 8 * s;
-            if (ctrl.Phase == HabitatPhase.Calm || ctrl.Phase == HabitatPhase.Probe) y = area.yMax - (CalmHud.PanelHeight + 16) * s;
+            if (ctrl.Phase == HabitatPhase.Calm || ctrl.Phase == HabitatPhase.Probe) y = area.yMax - ((ctrl.Phase == HabitatPhase.Probe ? CalmHud.ProbeHeight : CalmHud.PanelHeight) + 16) * s;
             else y -= 26 * s;
             var st = Hud.Style(11);
             for (int i = list.Count - 1; i >= 0; i--)
