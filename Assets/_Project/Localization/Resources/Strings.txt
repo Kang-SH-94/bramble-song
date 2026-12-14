@@ -374,6 +374,7 @@ habitat.retry	{0} 덕분에 괴물이 기다려 줘요. 다시 살펴 달래 봐
 map.rare_here	★ 드문 괴물	★ Rare monster	★ めずらしい怪物	★ 稀有怪物
 habitat.set_complete	{0}의 괴물을 모두 모았어요! 보상: {1}냥과 재료	You've gathered every monster of {0}! Reward: {1} coins and materials	{0}の怪物をすべて集めました！ごほうび：{1}コインと材料	你集齐了{0}的所有怪物！奖励：{1}金币和材料
 dex.legend	전설의 괴물	Legendary monster	伝説の怪物	传说怪物
+dex.set_progress	서식지 모으기: {0}	Habitat collection: {0}	生息地コレクション：{0}	栖息地收集：{0}
 habitat.glade.name	숲속 빈터	Glade	森の広場	林间空地
 habitat.spring.name	샘가	Spring	泉のほとり	泉边
 habitat.swamp.name	늪	Swamp	沼	沼泽

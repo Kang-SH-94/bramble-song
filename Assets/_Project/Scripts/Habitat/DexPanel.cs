@@ -159,6 +159,8 @@ namespace BrambleSong
             {
                 y = Line(dx, y, dw, s, HintText.MonsterDescription(id0), st);
                 y = Line(dx, y, dw, s, Hud.Format("dex.where", "나오는 곳: {0}", Habitats(spec)), st);
+                if (spec.Habitats.Length > 0 && !spec.IsLegend)
+                    y = Line(dx, y, dw, s, Hud.Format("dex.set_progress", "서식지 모으기: {0}", SetProgress(save, spec)), st);
                 y = Line(dx, y, dw, s, Hud.Format("dex.when", "때: {0} · 날씨: {1}",
                     spec.Times.Length > 0 ? HintText.Times(spec.Times) : Hud.Text("dex.any", "언제나"),
                     spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : Hud.Text("dex.any", "언제나")), st);
@@ -209,6 +211,19 @@ namespace BrambleSong
             var parts = new string[spec.Habitats.Length];
             for (int i = 0; i < parts.Length; i++) parts[i] = HintText.HabitatName(spec.Habitats[i]);
             return string.Join(", ", parts);
+        }
+
+        /// <summary>"숲속 빈터 3/9 · 샘가 8/8 ★"처럼 이 괴물이 사는 서식지마다 모은 수. 도감은 메뉴라 그릴 때 만든다.</summary>
+        private static string SetProgress(SaveData save, MonsterSpec spec)
+        {
+            var parts = new string[spec.Habitats.Length];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int caught, total;
+                CollectionRules.Progress(save, spec.Habitats[i], out caught, out total);
+                parts[i] = HintText.HabitatName(spec.Habitats[i]) + " " + caught + "/" + total + (caught >= total ? " ★" : "");
+            }
+            return string.Join(" · ", parts);
         }
 
         private static string HintFromKey(MonsterSpec spec, string key)
