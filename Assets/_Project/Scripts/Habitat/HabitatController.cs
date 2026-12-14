@@ -674,6 +674,9 @@ namespace BrambleSong
         {
             bool wasCalming = Phase == HabitatPhase.Calm;
             HideRevealed(false);
+            // 달래기 도중 끝나도 사나운 괴물 그림이 공중에 남지 않게 되돌린다.
+            if (Fierce != null && Fierce.Actor != null) Fierce.Actor.Hop(0);
+            lastGestureKind = -1;
             if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
@@ -779,6 +782,29 @@ namespace BrambleSong
             }
         }
 
+        // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
+        private static readonly string[] GestureAnims = { "gesture_tail", "gesture_paw", "gesture_ear", "gesture_head" };
+        private int lastGestureKind = -1;
+
+        /// <summary>
+        /// 몸짓 방식: 괴물이 부르는 몸짓마다 세계의 괴물도 톡 뛰고, 몸짓 그림이 있으면 0.3초 그 자세를 보인다.
+        /// 왜: 상호작용은 눈에 보이는 동작이 있어야 한다(작업 규칙 10번). 그림이 아직 없으면 뛰기만 한다.
+        /// </summary>
+        private void AnimateGesture(double now)
+        {
+            var actor = revealed != null ? revealed : Fierce != null ? Fierce.Actor : null;
+            if (actor == null) return;
+            int kind;
+            float hop = GestureCalmHud.PortraitHop(Session, now, out kind);
+            actor.Hop(hop * 0.5f);
+            if (kind != lastGestureKind)
+            {
+                lastGestureKind = kind;
+                if (kind >= 0 && SpriteRegistry.HasFrame(actor.SpriteKey, GestureAnims[kind]))
+                    actor.PlayAction(GestureAnims[kind], 0.3f);
+            }
+        }
+
         private void ScheduleMusic()
         {
             // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
@@ -810,6 +836,7 @@ namespace BrambleSong
             var tick = Session.Tick(now);
             ScheduleMusic();
             VoiceCues(now);
+            if (Session.Style == CalmStyle.GestureAnswer) AnimateGesture(now);
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)
             {
