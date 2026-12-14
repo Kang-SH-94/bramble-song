@@ -25,7 +25,9 @@ namespace BrambleSong.Tests
         public void CountInComesFirstAndKeysAreIgnored()
         {
             var s = New();
-            Assert.AreEqual(4 * MoodMelodies.ForSpecies("mouse", MonsterCatalog.Get("mouse").StartMood).SecondsPerBeat, s.StartTime, 1e-9); // 준비 4박
+            double spb = MoodMelodies.ForSpecies("mouse", MonsterCatalog.Get("mouse").StartMood).SecondsPerBeat;
+            // 준비 4박 + 노트가 다가오는 박
+            Assert.AreEqual((4 + CalmSession.LeadBeatsFor(spb)) * spb, s.StartTime, 1e-9);
             Assert.AreEqual(4, s.CountInLeft(0.01));
             Assert.AreEqual(Judgement.Ignored, s.Play(0, 1.0).Judgement);
             Assert.AreEqual(0, s.Alert.Value);
@@ -36,6 +38,24 @@ namespace BrambleSong.Tests
         {
             var s = New();
             Assert.AreEqual(s.StartTime, s.Notes.Min(n => n.Time), 1e-9);
+        }
+
+        [Test]
+        public void NoNoteIsVisibleWhileCountingIn()
+        {
+            // 시험 소감: 준비 숫자를 세는 동안 노트가 벌써 내려왔다.
+            // 노트는 (음표 시각 - 다가오는 시간)에 길 맨 위에 나타난다. 그 시각이 준비 숫자가 끝난 뒤여야 한다.
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                var s = new CalmSession(spec, 10, 5, 0, new AlertModifiers(), new FixedRandom(0.5));
+                Assert.AreEqual(0, s.CountInLeft(s.NotesShowFrom), spec.Id);
+                Assert.Greater(s.CountInLeft(s.NotesShowFrom - 0.01), 0, spec.Id);
+                Assert.GreaterOrEqual(s.ApproachSeconds, CalmSession.MinApproachSeconds - 1e-9, spec.Id);
+                foreach (var n in s.Notes)
+                    Assert.GreaterOrEqual(n.Time - s.ApproachSeconds, s.NotesShowFrom - 1e-9, spec.Id);
+                // 준비 박 소리는 예약 자리 8개 안에 들어간다.
+                Assert.LessOrEqual(s.Loops[0].Chart.LoopBeats, 8, spec.Id);
+            }
         }
 
         [Test]
@@ -51,7 +71,8 @@ namespace BrambleSong.Tests
                 hits++;
             }
             Assert.IsTrue(o.Completed);
-            Assert.AreEqual(s.Need, hits); // 콤보 8 전에 끝나면 딱 Need개, 어울림이 붙으면 더 적게
+            // 콤보 8 전에 끝나면 딱 Need개, 어울림이 붙으면 더 적게. 어느 쪽인지는 그 괴물 곡의 Need에 달려 있다.
+            if (s.Need <= CalmSession.HarmonyCombo) Assert.AreEqual(s.Need, hits);
             Assert.LessOrEqual(hits, s.Need);
             Assert.AreEqual(0, s.Alert.Value);
         }
@@ -93,7 +114,9 @@ namespace BrambleSong.Tests
         public void PassingNotesAreMissedAndRaiseAlertAfterWarmup()
         {
             var s = New();
-            var r = s.Tick(s.StartTime + 3.5); // 60 BPM: 0,1,2 박 음표가 지나감(앞의 둘은 연습)
+            // 넷째 음표 직전까지 흘려 보내 앞의 세 음표가 지나가게 한다(악보가 바뀌어도 같은 뜻이 되게 음표 시간으로 잰다).
+            var fourth = s.Notes.OrderBy(n => n.Time).ElementAt(3).Time;
+            var r = s.Tick(fourth - 0.2);
             Assert.AreEqual(3, r.Misses);
             Assert.AreEqual(AlertPenalty.MissedBeat, s.Alert.Value);
             Assert.AreEqual(0, s.Combo);

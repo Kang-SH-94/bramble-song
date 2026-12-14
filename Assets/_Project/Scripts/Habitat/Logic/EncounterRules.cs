@@ -50,6 +50,19 @@ namespace BrambleSong.Logic
     public static class EncounterRules
     {
         /// <summary>
+        /// 덤불을 [E]로 살폈을 때 무슨 일이 생기는지. false면 안내 글·가까운 덤불 고르기에서 뺀다
+        /// (이미 살핀 빈 덤불에 [E] 안내가 떠도 누르면 아무 일도 없던 버그).
+        /// </summary>
+        /// <param name="hasActiveTarget">아직 달래지 않은 숨은 괴물이 있다</param>
+        /// <param name="hasTrace">흔적(단서)이 있다. 흔적은 다시 읽을 수 있다</param>
+        /// <param name="gatheredToday">오늘 이 자리의 재료를 이미 주웠다</param>
+        /// <param name="examined">이번 방문에서 이미 살폈다</param>
+        public static bool BushHasSomething(bool hasActiveTarget, bool hasTrace, bool gatheredToday, bool examined)
+        {
+            return hasActiveTarget || hasTrace || !gatheredToday || !examined;
+        }
+
+        /// <summary>
         /// 서식지에 사는 괴물인지, 지금 나올 수 있는지. 서식지에 안 살면 null,
         /// 나올 수 있으면 빈 목록, 못 나오면 이유 목록.
         /// </summary>

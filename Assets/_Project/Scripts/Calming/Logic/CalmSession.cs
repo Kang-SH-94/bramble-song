@@ -84,9 +84,16 @@ namespace BrambleSong.Logic
         private Mood scheduleMood;
         private int nextIndex;
         private int loopIndexAtNow;
+        private readonly int leadBeats;
 
         public AlertGauge Alert { get; private set; }
         public double StartTime { get; private set; }
+        /// <summary>준비 박이 시작된 시각.</summary>
+        public double CountInStart { get; private set; }
+        /// <summary>이 시각부터 노트를 보여 준다(준비 숫자가 끝난 때). 그 전에는 길에 노트를 그리지 않는다.</summary>
+        public double NotesShowFrom { get; private set; }
+        /// <summary>노트가 길 맨 위에서 판정선까지 오는 시간(초). 화면은 길 높이를 이 시간으로 나눠 떨어지는 빠르기를 정한다.</summary>
+        public double ApproachSeconds { get; private set; }
         public double Calm { get; private set; }
         public int Combo { get; private set; }
         public int BestCombo { get; private set; }
@@ -119,9 +126,16 @@ namespace BrambleSong.Logic
             scheduleMood = spec.StartMood;
             var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
             need = NeedFor(spec, first, day);
-            StartTime = now + MoodMelodies.CountInBeats * first.SecondsPerBeat;
-            // 준비 박도 같은 빠르기의 음악으로 깔아 준다(박자를 귀로 먼저 익히게).
-            loops.Add(new LoopEvent { StartTime = now, Chart = CountInChart(first) });
+            // 준비 박(숫자 4·3·2·1) 동안에는 노트가 보이지 않게 한다(시험 소감: 숫자를 세는데 노트가 벌써 내려옴).
+            // 그래서 숫자가 끝난 뒤 "다가오는 박"(LeadBeats) 동안 첫 노트가 길 맨 위에서 판정선까지 내려온다.
+            // 이 동안에도 박자 소리는 이어서 친다.
+            leadBeats = LeadBeatsFor(first.SecondsPerBeat);
+            CountInStart = now;
+            NotesShowFrom = now + MoodMelodies.CountInBeats * first.SecondsPerBeat;
+            ApproachSeconds = leadBeats * first.SecondsPerBeat;
+            StartTime = NotesShowFrom + ApproachSeconds;
+            // 준비 박도 같은 빠르기로 깔아 준다(박자를 귀로 먼저 익히게).
+            loops.Add(new LoopEvent { StartTime = now, Chart = CountInChart(first, MoodMelodies.CountInBeats + leadBeats) });
             scheduledUntil = StartTime;
             // 첫 바퀴는 바로 만들어 둔다(준비 박 동안 화면에 흘러들어오게).
             Schedule(StartTime);
@@ -164,9 +178,20 @@ namespace BrambleSong.Logic
         /// <summary>준비 박이 몇 박 남았는지(4, 3, 2, 1). 끝났으면 0.</summary>
         public int CountInLeft(double now)
         {
-            if (now >= StartTime) return 0;
-            return (int)Math.Ceiling((StartTime - now) / loops[0].Chart.SecondsPerBeat);
+            if (now >= NotesShowFrom || now < CountInStart) return 0;
+            return (int)Math.Ceiling((NotesShowFrom - now) / loops[0].Chart.SecondsPerBeat);
         }
+
+        /// <summary>노트가 다가오는 시간을 맞출 박 수: 약 1.6초 이상이 되는 가장 작은 박 수(2~4박).
+        /// 4박을 넘기지 않는 이유: 준비 박 소리(4박 + 이 박)가 소리 예약 자리 8개 안에 들어가야 한다(AudioService.ScheduledVoices).</summary>
+        public static int LeadBeatsFor(double secondsPerBeat)
+        {
+            int beats = (int)Math.Ceiling(MinApproachSeconds / secondsPerBeat);
+            return Math.Max(2, Math.Min(4, beats));
+        }
+
+        /// <summary>노트가 다가오는 최소 시간(초). 이보다 짧으면 읽을 틈이 없다.</summary>
+        public const double MinApproachSeconds = 1.6;
 
         public TickReport Tick(double now)
         {
@@ -306,9 +331,9 @@ namespace BrambleSong.Logic
             }
         }
 
-        private static MoodChart CountInChart(MoodChart like)
+        private static MoodChart CountInChart(MoodChart like, int beats)
         {
-            return new MoodChart { Mood = like.Mood, Bpm = like.Bpm, LoopBeats = MoodMelodies.CountInBeats, Notes = new ChartNote[0], IsCountIn = true, Song = like.Song };
+            return new MoodChart { Mood = like.Mood, Bpm = like.Bpm, LoopBeats = beats, Notes = new ChartNote[0], IsCountIn = true, Song = like.Song };
         }
     }
 }

@@ -44,6 +44,8 @@ jobs:
           python3 tools/fonts/check_fonts.py
       - name: 번역 글이 메뉴 칸 너비에 들어가는지 검사
         run: python3 tools/fonts/check_text_widths.py
+      - name: 높이가 정해진 글 칸에 줄바꿈까지 해서 들어가는지 검사
+        run: python3 tools/fonts/check_text_fit.py
 
   compile-check:
     runs-on: ubuntu-latest

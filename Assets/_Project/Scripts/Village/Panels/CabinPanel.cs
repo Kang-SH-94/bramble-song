@@ -1,6 +1,6 @@
 // 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기)와 상점(장비, 동료 칸).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
-using System.Text;
+using System.Collections.Generic;
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
@@ -10,7 +10,12 @@ namespace BrambleSong.Village
 {
     public sealed class CabinPanel : VillagePanel
     {
-        private string reportText;
+        /// <summary>
+        /// "자고 내일로"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 아침 소식(ReportLines)을 알림으로 띄운다.
+        /// 예전에는 창 안에 소식을 띄워 둬서, 밤→아침 하늘 연출을 창이 가렸다.
+        /// </summary>
+        public bool SleepStarted;
+        public readonly List<string> ReportLines = new List<string>();
 
         /// <summary>"도감 보기"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 도감을 연다.</summary>
         public bool DexRequested;
@@ -27,8 +32,9 @@ namespace BrambleSong.Village
         public override void Open()
         {
             base.Open();
-            reportText = null;
             DexRequested = false;
+            SleepStarted = false;
+            ReportLines.Clear();
         }
 
         // 쉬기·상점 글은 저장 값이나 남은 나들이가 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
@@ -78,27 +84,7 @@ namespace BrambleSong.Village
             float s = VillageGui.S;
             Rebuild();
             if (Tab == 1) return (4 + 3 * (ShopCardH + 4) + 24) * s;
-            if (reportText != null)
-            {
-                // 하루 결과는 줄 수가 바뀐다(알에서 나온 괴물 수). 글 높이를 재서 창을 늘린다(작업 규칙: 길이가 바뀌는 글은 높이를 고정하지 않는다).
-                return ReportHeight(width) + (8 + 30) * s;
-            }
             return (4 + 64 + 8 + 26 + 6 + 24 + 4) * s;
-        }
-
-        private readonly GUIContent reportContent = new GUIContent();
-        private float reportWidth = -1, reportHeight;
-        private string reportMeasured;
-
-        private float ReportHeight(float width)
-        {
-            // 글과 너비가 같으면 잰 값을 다시 쓴다(매 프레임 재지 않게).
-            if (ReferenceEquals(reportMeasured, reportText) && reportWidth == width) return reportHeight;
-            reportMeasured = reportText;
-            reportWidth = width;
-            reportContent.text = reportText;
-            reportHeight = Hud.Style(VillageGui.BodySize, TextAnchor.UpperLeft).CalcHeight(reportContent, width - 28 * VillageGui.S);
-            return reportHeight;
         }
 
         protected override void DrawContent(Rect r)
@@ -113,17 +99,6 @@ namespace BrambleSong.Village
             float s = VillageGui.S;
             var root = Ctx.Root;
             float y = r.y + 4 * s;
-            if (reportText != null)
-            {
-                float h = ReportHeight(r.width);
-                var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, h + 8 * s);
-                VillageGui.Card(card);
-                VillageGui.Wrapped(new Rect(card.x + 8 * s, card.y + 4 * s, card.width - 16 * s, h), reportText, VillageGui.Ink);
-                y = card.yMax + 8 * s;
-                if (VillageGui.Button(new Rect(r.x + 6 * s, y, Mathf.Max(130 * s, VillageGui.TextWidth(dexText) + 24 * s), 22 * s), dexText))
-                    DexRequested = true;
-                return;
-            }
             // 오늘 상황 카드
             var info = new Rect(r.x + 6 * s, y, r.width - 12 * s, 64 * s);
             VillageGui.Card(info);
@@ -150,15 +125,14 @@ namespace BrambleSong.Village
             AudioService.PlaySfx(SoundKeys.JingleDayEnd);
             if (report.Income > 0) AudioService.PlaySfx(SoundKeys.Coin);
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
-            var sb = new StringBuilder();
-            sb.Append(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day)).Append('\n');
-            sb.Append(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income)).Append('\n');
+            ReportLines.Clear();
+            ReportLines.Add(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day));
+            ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
             foreach (var baby in report.Hatched)
-                sb.Append(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : ""))).Append('\n');
+                ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             if (report.TrainedLevelUps > 0)
-                sb.Append(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps)).Append('\n');
-            reportText = sb.ToString();
-            Ctx.Toast(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
+                ReportLines.Add(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps));
+            SleepStarted = true;
             // EndDay가 이미 저장했다. 새로 깬 괴물을 목장에 놓으려고 그림만 다시 놓는다.
             if (Ctx.WorldChanged != null) Ctx.WorldChanged();
         }
