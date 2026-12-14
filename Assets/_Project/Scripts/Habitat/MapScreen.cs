@@ -128,6 +128,7 @@ namespace BrambleSong
 
         private void OnGUI()
         {
+            GUI.depth = GuiOrder.Hud; // 세계 화면 위, 메뉴 아래. return보다 먼저 정한다 (GuiOrder 설명 참고).
             var root = GameRoot.Instance;
             if (root == null || root.View == null) return;
             var area = root.View.ScreenRect;

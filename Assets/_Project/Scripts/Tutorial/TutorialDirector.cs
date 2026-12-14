@@ -136,9 +136,10 @@ namespace BrambleSong.Guide
 
         private void OnGUI()
         {
+            // 순서는 모든 이벤트(Layout 포함)에서 return보다 먼저 정한다 (GuiOrder 설명 참고).
+            GUI.depth = GuiOrder.TutorialHint; // 놀이 HUD보다 앞, 메뉴보다 뒤
             if (Event.current.type != EventType.Repaint) return;
             if (shown.Kind != PromptKind.Hint || BlockedByOtherPause() || string.IsNullOrEmpty(hintText)) return;
-            GUI.depth = -40; // 놀이 HUD보다 앞, 메뉴(-50)보다 뒤
             DrawHint();
         }
 

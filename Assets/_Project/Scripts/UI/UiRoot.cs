@@ -157,7 +157,7 @@ namespace BrambleSong.UI
 
         private void OnGUI()
         {
-            GUI.depth = -50; // 놀이 HUD(0)와 세계 화면(100)보다 앞
+            GUI.depth = GuiOrder.Menu; // 놀이 HUD와 세계 화면보다 앞
             var e = Event.current;
 
             if (stack.Count > 0)
