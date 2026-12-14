@@ -136,6 +136,17 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void StoneComesFromSpringAndCave()
+        {
+            // 테스트 지적(북에 쓸 돌이 안 나온다): 건물 창이 알려 주는 "어디서 나오는지"가 실제 줍기 규칙과 같아야 한다.
+            CollectionAssert.AreEquivalent(new[] { HabitatId.Spring, HabitatId.Cave }, BuildingRules.HabitatsWith(CraftMaterial.Stone));
+            // 건물·악기에 드는 재료는 송곳니 말고 모두 어느 서식지에서든 나와야 한다(구할 길 없는 재료가 없게).
+            foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial)))
+                if (m != CraftMaterial.Fang) Assert.Greater(BuildingRules.HabitatsWith(m).Length, 0, m.ToString());
+            Assert.AreEqual(0, BuildingRules.HabitatsWith(CraftMaterial.Fang).Length);
+        }
+
+        [Test]
         public void ExitWarnsOnceWhenRanchIsFull()
         {
             var save = new SaveData();

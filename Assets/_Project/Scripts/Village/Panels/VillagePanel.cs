@@ -27,6 +27,10 @@ namespace BrambleSong.Village
 
     public abstract class VillagePanel
     {
+        // 창 틀 칸 (논리 픽셀, 화면 배율 S를 곱해 쓴다). 시안: /mnt/project-files/village/ui/panel-all.png
+        public const float Width = 640;
+        private const float Pad = 10, HeaderHeight = 62, TabHeight = 20, FooterHeight = 26;
+
         protected readonly VillageContext Ctx;
         protected int Tab;
         private Vector2 scroll;
@@ -34,12 +38,23 @@ namespace BrambleSong.Village
         /// <summary>두 번 눌러야 하는 버튼(팔기, 하루 끝내기)의 첫 누름 표시. 다른 것을 누르면 풀린다.</summary>
         protected string PendingConfirm;
 
+        // 머리줄 글(가진 냥·재료, 레벨)은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        private readonly string[] resourceTexts = new string[1 + (int)CraftMaterial.Fang + 1];
+        private string levelText, thumbKey;
+        private int headerStamp = int.MinValue;
+
         protected VillagePanel(VillageContext ctx)
         {
             Ctx = ctx;
         }
 
         public abstract string Title { get; }
+
+        /// <summary>머리줄에 레벨 칸을 보일 건물. 없으면(오두막) null.</summary>
+        protected virtual BuildingId? HeaderBuilding { get { return null; } }
+
+        /// <summary>머리줄 그림(레벨이 없는 창). 건물 창은 레벨에 맞는 건물 그림을 쓴다.</summary>
+        protected virtual string HeaderThumb { get { return "building.cabin"; } }
 
         /// <summary>탭 이름들. 탭이 하나면 null.</summary>
         protected virtual string[] Tabs { get { return null; } }
@@ -49,41 +64,92 @@ namespace BrambleSong.Village
             Tab = 0;
             scroll = Vector2.zero;
             PendingConfirm = null;
+            headerStamp = int.MinValue;
         }
 
-        /// <summary>창 전체를 그린다: 제목줄, 탭, 내용(넘치면 굴려 보기), 닫기 안내.</summary>
+        /// <summary>내용에 맞춘 창 높이(화면 픽셀). 빈 곳이 크게 남지 않게 VillageScreen이 이 높이로 창을 잡는다.</summary>
+        public float PreferredHeight(float width)
+        {
+            float s = VillageGui.S;
+            return ContentTop() * s + ContentHeight(width - 2 * Pad * s) + (8 + FooterHeight) * s;
+        }
+
+        private float ContentTop()
+        {
+            return Pad + HeaderHeight + (Tabs != null ? TabHeight + 4 : 4);
+        }
+
+        /// <summary>창 전체를 그린다: 머리줄(건물 그림·이름·레벨·가진 것), 탭, 내용(넘치면 굴려 보기), 닫기 키.</summary>
         public void Draw(Rect area, out bool closeRequested)
         {
             closeRequested = false;
             float s = VillageGui.S;
-            Hud.Box(area, 0.92f);
-            VillageGui.Label(new Rect(area.x + 10 * s, area.y + 6 * s, area.width - 104 * s, 20 * s), Title, 14, TextAnchor.MiddleLeft, true);
-            if (VillageGui.Button(new Rect(area.xMax - 92 * s, area.y + 6 * s, 84 * s, 18 * s), VillageText.Get("village.close", "닫기 (Esc)")))
-                closeRequested = true;
+            var save = Ctx.Save;
+            RebuildHeader(save);
+            VillageGui.Frame(area);
 
-            float y = area.y + 30 * s;
+            // 머리줄: 건물 그림 칸, 이름, 레벨 칸
+            var thumb = new Rect(area.x + Pad * s, area.y + Pad * s, 56 * s, 48 * s);
+            VillageGui.Well(thumb);
+            VillageGui.IconBottom(new Rect(thumb.x + 2 * s, thumb.y + 2 * s, thumb.width - 4 * s, thumb.height - 4 * s), thumbKey, 1);
+            float tx = thumb.xMax + 10 * s;
+
+            // 가진 냥·재료 (오른쪽 위). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
+            float stripW = 0;
+            for (int i = 0; i < resourceTexts.Length; i++) stripW += 14 * s + VillageGui.TextWidth(resourceTexts[i]) + 10 * s;
+            var strip = new Rect(area.xMax - Pad * s - stripW - 4 * s, area.y + 12 * s, stripW + 4 * s, 18 * s);
+            VillageGui.PaperBox(strip);
+            float cx = strip.x + 4 * s;
+            var row = new Rect(cx, strip.y, stripW, strip.height);
+            cx = VillageGui.Chip(cx, row, VillageGui.CoinIcon, resourceTexts[0]);
+            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) cx = VillageGui.Chip(cx, row, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
+
+            VillageGui.Label(new Rect(tx, area.y + 10 * s, strip.x - tx - 8 * s, 26 * s), Title, VillageGui.TitleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            if (HeaderBuilding.HasValue)
+            {
+                float px = VillageGui.Pips(tx + 2 * s, area.y + 46 * s, save.LevelOf(HeaderBuilding.Value), BuildingRules.MaxLevel);
+                VillageGui.Label(new Rect(px + 4 * s, area.y + 40 * s, strip.xMax - px, 18 * s), levelText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            }
+
+            // 탭 (폴더 모양: 고른 탭은 아래 종이와 이어진다)
+            float y = area.y + (Pad + HeaderHeight) * s;
             var tabs = Tabs;
             if (tabs != null)
             {
-                float x = area.x + 10 * s;
+                float x = area.x + (Pad + 2) * s;
                 for (int i = 0; i < tabs.Length; i++)
                 {
-                    float w = 80 * s;
-                    if (VillageGui.Button(new Rect(x, y, w, 18 * s), tabs[i], true, Tab == i) && Tab != i)
+                    float w = Mathf.Max(72 * s, VillageGui.TextWidth(tabs[i]) + 24 * s);
+                    var tr = new Rect(x, y, w, TabHeight * s);
+                    if (Tab == i)
                     {
-                        Tab = i;
-                        AudioService.PlaySfx(SoundKeys.UiTab);
-                        scroll = Vector2.zero;
-                        PendingConfirm = null;
+                        VillageGui.PaperBox(tr);
+                        VillageGui.Label(tr, tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Gold);
+                    }
+                    else
+                    {
+                        Hud.Fill(new Rect(tr.x, tr.y + 3 * s, tr.width, tr.height - 3 * s), VillageGui.CardLo);
+                        VillageGui.Label(new Rect(tr.x, tr.y + 3 * s, tr.width, tr.height - 3 * s), tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
+                        if (GUI.Button(tr, GUIContent.none, GUIStyle.none))
+                        {
+                            Tab = i;
+                            AudioService.PlaySfx(SoundKeys.UiTab);
+                            scroll = Vector2.zero;
+                            PendingConfirm = null;
+                        }
                     }
                     x += w + 4 * s;
                 }
-                y += 24 * s;
+                y += TabHeight * s;
             }
+            else y += 4 * s;
 
-            var content = new Rect(area.x + 10 * s, y, area.width - 20 * s, area.yMax - y - 8 * s);
+            // 내용 종이
+            var paper = new Rect(area.x + Pad * s, y, area.width - 2 * Pad * s, area.yMax - y - FooterHeight * s);
+            VillageGui.PaperBox(paper);
+            var content = new Rect(paper.x, paper.y + 4 * s, paper.width, paper.height - 8 * s);
             float h = ContentHeight(content.width);
-            if (h > content.height)
+            if (h > content.height + 0.5f)
             {
                 scroll = GUI.BeginScrollView(content, scroll, new Rect(0, 0, content.width - 16 * s, h));
                 DrawContent(new Rect(0, 0, content.width - 16 * s, h));
@@ -93,6 +159,26 @@ namespace BrambleSong.Village
             {
                 DrawContent(content);
             }
+
+            // 아래 줄: [Esc] 닫기 (눌러도 닫힌다)
+            if (VillageGui.KeyHintRight(area.xMax - (Pad + 4) * s, area.yMax - 21 * s, "Esc", VillageText.Get("village.close_short", "닫기")))
+                closeRequested = true;
+        }
+
+        private void RebuildHeader(SaveData save)
+        {
+            int stamp = VillageGui.Stamp(save);
+            if (stamp == headerStamp && thumbKey != null) return;
+            headerStamp = stamp;
+            resourceTexts[0] = save.Coins.ToString();
+            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) resourceTexts[i + 1] = save.MaterialCount((CraftMaterial)i).ToString();
+            if (HeaderBuilding.HasValue)
+            {
+                int level = save.LevelOf(HeaderBuilding.Value);
+                levelText = level <= 0 ? VillageText.Get("village.not_built", "아직 짓지 않았어요") : VillageText.Format("village.level", "{0}레벨", level);
+                thumbKey = VillageArt.BuildingKey(HeaderBuilding.Value, level);
+            }
+            else thumbKey = HeaderThumb;
         }
 
         /// <summary>내용 높이(굴려 보기를 켤지 정한다).</summary>
