@@ -118,6 +118,26 @@ namespace BrambleSong
             Burst(parent, at + new Vector2(0, 0.4f), new Color(0.81f, 0.78f, 0.69f), 12, 0.5f);
         }
 
+        /// <summary>
+        /// 길들이기에 성공한 순간 괴물 머리 위로 하트 세 개가 천천히 떠올랐다 사라진다(그림 fx.heart.loop, 7×6).
+        /// 세 번뿐인 연출이라 풀 없이 만들고, FxParticle이 수명이 다하면 스스로 지운다.
+        /// </summary>
+        public static void Hearts(Transform parent, Vector2 at)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var go = new GameObject("FxHeart");
+                go.transform.SetParent(parent, false);
+                go.transform.position = at + new Vector2((i - 1) * 0.45f, 1.1f + (i % 2) * 0.2f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = SpriteRegistry.Frame("fx.heart", "loop", i % 2);
+                sr.sortingOrder = 50;
+                var p = go.AddComponent<FxParticle>();
+                p.Velocity = new Vector2(0, 1.6f + i * 0.2f);
+                p.Life = 1.1f;
+            }
+        }
+
         private static void Burst(Transform parent, Vector2 at, Color color, int count, float life)
         {
             for (int i = 0; i < count; i++)
