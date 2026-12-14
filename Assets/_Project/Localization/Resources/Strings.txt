@@ -11,6 +11,7 @@ menu.new_game_confirm	저장된 하루가 지워져요. 한 번 더 누르면 �
 menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
+credits.maker	만든 사람: 악센트	Made by ACCENT	制作: ACCENT	制作：ACCENT
 credits.line.1	글꼴: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	Font: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	フォント: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	字体：Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1
 credits.line.2	글꼴에 포함: Ark Pixel Font (TakWolf), Galmuri (이민서) — OFL 1.1, Cubic 11 · JF Dot M+H 12 · M+ BITMAP — 자유 이용 허락	Included in the font: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1; Cubic 11, JF Dot M+H 12, M+ BITMAP — free license	フォントに含む: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1、Cubic 11・JF Dot M+H 12・M+ BITMAP — 自由利用	字体包含：Ark Pixel Font (TakWolf)、Galmuri (Lee Minseo) — OFL 1.1；Cubic 11、JF Dot M+H 12、M+ BITMAP — 自由许可
 menu.quit	끝내기	Quit	終了	退出
