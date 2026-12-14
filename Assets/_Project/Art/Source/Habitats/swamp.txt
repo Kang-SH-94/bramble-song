@@ -1,6 +1,6 @@
 # 늪 (swamp): 바닥 타일(16x16, 피벗 가운데)과 소품(피벗 밑동).
 # bush는 괴물이 숨는 덤불, bush.rustle은 흔들리는 2장, exit는 나가는 길 표시.
-colors B=e0 D=w0 F=e2 G=g3 a=g2 b=g1 c=e2 d=e1 e=g0 h=e1 i=g1 j=g2 k=ink l=w1 m=s2 n=s3 o=g0 r=r2 s=s1 u=e2 v=e3 x=s0 y=w2 z=g3
+colors B=e0 D=w0 F=e2 G=g3 a=g2 b=g1 c=e2 d=e1 e=g0 g=e4 h=e1 i=g1 j=g2 k=ink l=w1 m=s2 n=s3 o=g0 p=e5 q=g4 r=r2 s=s1 u=e2 v=e3 x=s0 y=w2 z=g3
 
 sprite habitat.swamp.ground
 size 16 16
@@ -8,37 +8,71 @@ pivot 8 8
 frame -
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aazaaaaaaaaaabaa
-zabbaaaaaaaaaaaz
+aaGaaaaaaaaaabaa
+GabbaaaaaaaaaaaG
 aaaaaaaaaaaaaaaa
-aaaaaazaaaaaaaaa
-aaaaaabaaaaaaaaz
+aaaaaaGaaaaaaaaa
+aaaaaabaaaaaaaaG
 aaaaabbbbaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaazaaaaaaaaa
+aaaaaaGaaaaaaaaa
 aaaaaabaaaaaaaaa
-aaaaaaaaaaaaaaaz
-aaaaaaaaaazzaaab
-aaaaazaaaaaaaaaa
+aaaaaaaaaaaaaaaG
+aaaaaaaaaaGGaaab
+aaaaaGaaaaaaaaaa
 aaaaaaaaaaaaabaa
 abbaaaaaaaaaaaaa
 frame alt
 aaaaaaaaaaaaaaaa
-aaazzaaaaaaaazaa
-aaaaaaaaaaabbaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaaabaaaaaa
-aaaaaaaaaaaaaazz
+aaGaaaaaaaaaabaa
+GabbaaaaaaaaaaaG
 aaaaaaaaaaaaaaaa
-aaaabaaaaaaaaaaa
-aaaaaaaaaabaaaaa
-aaaaaaaabbaaaaaa
-azzaaaaaaaaaaaaa
+aaaaaaGaaaaaaaaa
+aaaaaabaaaaaaaaG
+aaaaaFFFFFFaaaaa
+aaaaddllddddaaaa
+aaaaaddddddaaaaa
+aaaaaabaaaaaaaaa
+aaaaaaaaaaaaaaaG
+aaaaaaaaaaGGaaab
+aaaaaGaaaaaaaaaa
+aaaaaaaaaaaaabaa
+abbaaaaaaaaaaaaa
+frame alt
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaabbaaaaaaaaa
+aaGaaaaaaaaaabaa
+GabbaaaaaaaaaaaG
+aaaaaaaaaaaaaaaa
+aaaaaaGaaaaaaaaa
+aaaaaabaaagaaaaG
+aaaaabbbbaggaaaa
+aaaaaagaaapaaaaa
+aaaaaggaaaaaaaaa
+aaaaaapaaGaaaaaa
+aaaaaaaGaeaaaaaG
+aaaaaaaaeaeGaaab
+aaaaaGaaaaaaaaaa
+aaaaaaaaaaaaabaa
+abbaaaaaaaaaaaaa
+frame alt
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
+aaGaaaaaaaaaabaa
+GabbaaaaaaaaaaaG
+aaaaaaaaaaaaaaaa
+aaaaaGGaaaaaaaaa
+aaaGaebaaaaqaaaG
+aaaaebebbaaaaaaa
+aaaaaaaaaaGaaaaa
+aaaaaaGaGaeaaaaa
+aaaaaabaaeaeaaaa
+aaaaaaaGaaaaaaaG
+aaaaaGaeaaGGaaab
+aaaaaGeaeaaaaaaa
+aaaaaaaaaaaaabaa
+abbaaaaaaaaaaaaa
 
 sprite habitat.swamp.tree
 size 46 50

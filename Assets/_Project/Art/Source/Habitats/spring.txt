@@ -1,6 +1,6 @@
 # 샘가 (spring): 바닥 타일(16x16, 피벗 가운데)과 소품(피벗 밑동).
 # bush는 괴물이 숨는 덤불, bush.rustle은 흔들리는 2장, exit는 나가는 길 표시.
-colors B=c1 C=s4 D=w1 F=e4 a=g3 b=g2 c=g4 e=g0 h=g1 i=g2 j=g3 k=ink l=w2 m=s3 n=s4 o=g0 s=s2 u=e2 v=e3 w=c0 x=s1 y=w3
+colors B=c1 C=s4 D=w1 F=e4 a=g3 b=g2 c=g4 d=b3 e=g0 h=g1 i=g2 j=g3 k=ink l=w2 m=s3 n=s4 o=g0 s=s2 u=e2 v=e3 w=c0 x=s1 y=w3
 
 sprite habitat.spring.ground
 size 16 16
@@ -23,39 +23,56 @@ aaaaaaaaaaaaaaaa
 aaaaaaaaaabaaaca
 aaaaaaaaacaaaaaa
 frame alt
-aabaaaaaaaaaaaaa
+aaaaabbaabaaaaaa
+aacaaaaaaaaaaaaa
+aacaaaaaaaaacaaa
+aabaaccaaaaabaaa
+aaaaaaaaaaaaaaaa
 aaaaaacaaaaaaaaa
-aaaaaaabaaaaaaaa
+aaaaCmaaaaaaaaaa
+aaaassxaaaaaaaaa
+aacaaaaaaaaaaaca
+aaaaaaaaaCmmaaaa
+aaaaaaaaasssxaaa
+aaaaaaCmacaaaaaa
+aaaaaassxbaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaaaaabbaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaacc
-aaaaaaaaaaaaaaac
-aaaaaaaaaaaaaaaa
-aaccaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaabaaaaaaaaaaaa
-aaaabbaaaaaaaaaa
-aaaaaaaaaaabaaaa
+aaaaaaaaaabaaaca
+aaaaaaaaacaaaaaa
 frame alt
+aaaaabbaabaaaaaa
+aacaaaaaaaaaaaaa
+aacaaaaaaaaacaaa
+aabaaccaacaabaaa
+aaaaaaacahaaaaaa
+aaaaaacahahaaaaa
+aaaaadaaaaaaaaaa
+aaaadBdaaaaaaaaa
+aacaadaaaaaaaaca
+aaaaaaaaaadaaaaa
+aaaaaaaaadBdaaaa
+aaaaaaaaacdaaaaa
+aaaaaaaaabaaaaaa
 aaaaaaaaaaaaaaaa
+aaaaaaaaaabaaaca
+aaaaaaaaacaaaaaa
+frame alt
+aaaaabbaabaaaaaa
+aacaaaaaaaaaaaaa
+aacaaaaaaaaacaaa
+aabaaccaaaaabaaa
 aaaaaaaaaaaaaaaa
+aaaaaacaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaaaaaacaaa
-aaaaaaaaaaaabaaa
-aaaaaaabbaaaaaaa
+aaaaaabaaaaaaaaa
+aacaayByyyyaaaca
+aaaallllllllaaaa
+aaaaacaaaaaaaaaa
+aaacahaaacaaaaaa
+aaaahahaabaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaccacaacaaaa
-bbaacaaabaabaaaa
-aaaaabbbcaaaaaaa
-aaaaaaaaaaaaacca
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-caaaaaaaaaacaaac
-aaaacaaaccabaaaa
-aaaaaaaaaaaaaaaa
+aaaaaaaaaabaaaca
+aaaaaaaaacaaaaaa
 
 sprite habitat.spring.tree
 size 40 54
