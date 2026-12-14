@@ -54,6 +54,7 @@ RULES = [
     (r"monster\.[a-z]+\.ability", 682, 2, 11, "DexPanel 능력 글(초상 오른쪽)"),
     (r"monster\.[a-z]+\.name", 150 - 4 - 16, 1, 11, "DexPanel 목록 줄(★ 표시 포함)"),
     (r"village\.toast\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 위쪽 알림"),
+    (r"neighbor\..*", 240, 3, 11, "VillageScreen 이웃 말풍선"),
     (r"village\.report\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 아침 소식 알림"),
 ]
 
