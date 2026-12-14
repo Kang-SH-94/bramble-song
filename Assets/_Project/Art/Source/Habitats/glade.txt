@@ -1,6 +1,6 @@
 # 숲속 빈터 (glade): 바닥 타일(16x16, 피벗 가운데)과 소품(피벗 밑동).
 # bush는 괴물이 숨는 덤불, bush.rustle은 흔들리는 2장, exit는 나가는 길 표시.
-colors W=e4 a=g4 b=g3 c=g5 d=c1 e=g1 f=y3 h=g2 i=g3 j=g4 k=ink m=s3 n=s4 o=g0 p=k2 s=s2 t=e1 u=e2 v=e3 w=c0 x=s1
+colors W=e4 a=g4 b=g3 c=g5 d=c1 e=g1 f=y3 g=ink2 h=g2 i=g3 j=g4 k=ink l=s0 m=s3 n=s4 o=g0 p=k2 q=e5 r=e0 s=s2 t=e1 u=e2 v=e3 w=c0 x=s1 y=k1 z=y2
 
 sprite habitat.glade.ground
 size 16 16
@@ -207,18 +207,18 @@ sprite habitat.glade.rock
 size 18 12
 pivot 9 0
 frame -
-..................
-.....oooo.........
-...oobbnboooo.....
-..obbnnnmbbbboo...
-..onnnnmmmnnmbmo..
-.onnnnmmmmmmmmmo..
-.onnmmmmmmmmmmmbo.
-.onmmmmmsmmmmssso.
-.ommmmmssmmssssso.
-..ommmsssmsssssso.
-..osmsssmsssssso..
-...oosssssssxxxo..
+....oaaabbg.......
+...oaaabbbhg......
+..oaaabbfhheg.....
+..oabpbbhheeog....
+.lmssxbhheeeogl...
+.lmmmmxxlleoxmsg..
+.lmmmmmsslssmmsxg.
+.llxxmsslnnmmmsxg.
+.lnmslsslmmmmsxxg.
+lnmmslxxlmmsssxlg.
+lmssxlxxlsssxxllg.
+.gxlllllllxxxllg..
 
 sprite habitat.glade.reed
 size 10 7
@@ -236,34 +236,34 @@ sprite habitat.glade.exit
 size 32 14
 pivot 16 0
 frame -
-................................
-................................
-................................
-................................
-...oooo.................oooo....
-..onnnmo....ooooooo....onnnno...
-.onnnmmmo..ovvvvvvvo..onnnnmmo..
-onnnmmmmso.ovvkkkvvo.onnnmmmmmo.
-onnmmmmsso.ovvvkvvvo.onmmmmssso.
-ommmmmssso..ooooooo..ommmmsssso.
-ommmmsssso....ouo....ommmssssxo.
-.osssssxo.....ouo.....omssssxo..
-..ossxxo......ouo......osssxo...
-...oooo.......ouo.......oooo....
+...........vqqqqWWWWg...........
+...........vqqqqrWWWg...........
+...........vqqrqrWrWg...........
+...........vqqqrrrWWg...........
+...........vqqqqrWWWg...........
+...........vqqqqWWWWg...........
+...lll......gggtrggg......lll...
+..lnmmg.......rutg.......lnmmg..
+.lnbabsg.....uuutgu.....lnbabsg.
+.lnmmsxguuuuuWuutuWguuuulnmmsxg.
+.lmmssxgWWWWWWuutuWWWWWWgmmssxg.
+.lssxxluWWWWWWuutuWWWWWWussxxlg.
+..gxxlgWWWWWWWuutuWWWWWWWgxxlg..
+...ggg.ggggWWWWuuWWWWgggg.ggg...
 
 sprite habitat.glade.flowers
 size 16 9
 pivot 8 0
 frame -
 ................
-...f............
-..fff......f.pp.
-.fff......fffppp
-..hh.......h.hh.
-..hh.p....wh.hh.
-..hhppp..www.hh.
-..hh.h....hh.hh.
-..hh.h....hh.hh.
+......d.....y...
+...p.dzd...yzy..
+..pzpodoofooyo..
+..opbhebfzfbhed.
+.obbhhoeefbhedzd
+obeeeoebhoeooodo
+.ohooohheeooooo.
+..oooeoooooooo..
 
 sprite habitat.glade.grass
 size 14 7
