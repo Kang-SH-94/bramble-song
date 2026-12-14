@@ -15,6 +15,8 @@ namespace BrambleSong.Logic
         Miss = 3,      // 박자가 너무 빠르거나 늦음, 또는 지나감
         WrongNote = 4, // 박자는 맞았지만 다른 음
         Stray = 5,     // 근처에 음표가 없는데 누름
+        Interrupt = 6, // (몸짓 방식) 괴물이 부르는 마디에 끼어들어 붊
+        Free = 7,      // (몸짓 방식) 대답 마디의 빈 박에 더한 가락. 기분 취향으로 판단한다(LastTastes)
     }
 
     public struct PlayOutcome
@@ -24,6 +26,10 @@ namespace BrambleSong.Logic
         public double Offset;
         public bool Completed;
         public bool Failed;
+        /// <summary>(몸짓 방식) 이번 누름으로 생긴 취향 반응 수. 내용은 CalmSession.LastTastes.</summary>
+        public int TasteCount;
+        /// <summary>(몸짓 방식) 숨은 좋아하는 가락을 불었다.</summary>
+        public bool Motif;
     }
 
     public struct TickReport
@@ -32,6 +38,9 @@ namespace BrambleSong.Logic
         public bool Failed;
         /// <summary>이번 Tick에서 새 바퀴로 넘어가며 기분이 바뀌었다.</summary>
         public bool MoodChanged;
+        /// <summary>(몸짓 방식) 주고받기 한 번이 끝났다. PhraseClean이면 모두 맞혔다.</summary>
+        public bool PhraseEnded;
+        public bool PhraseClean;
     }
 
     /// <summary>악보에 놓인 음표 하나(절대 시각).</summary>
@@ -43,6 +52,10 @@ namespace BrambleSong.Logic
         public int Index;
         public bool Judged;
         public Judgement Result;
+        /// <summary>(몸짓 방식) 몇 번째 주고받기의 대답인지. 줄 방식은 -1.</summary>
+        public int Cycle = -1;
+        /// <summary>(몸짓 방식) 마디 안에서 몇 박째(0~3.5).</summary>
+        public double Beat;
     }
 
     /// <summary>배경 음악 한 바퀴. 화면 쪽은 StartTime에 맞춰 이 빠르기의 음악을 예약 재생한다.</summary>
@@ -85,6 +98,24 @@ namespace BrambleSong.Logic
         private int nextIndex;
         private int loopIndexAtNow;
         private readonly int leadBeats;
+        private readonly CalmBoosts boosts;
+        private readonly int harmonyCombo;
+
+        // ---- 몸짓 방식(CalmStyle.GestureAnswer) ----
+        private readonly List<GestureCue> cues = new List<GestureCue>();
+        private readonly double[] callPositions = new double[8];
+        private readonly PhraseKind[] callKinds = new PhraseKind[8];
+        private readonly TasteCue[] lastTastes = new TasteCue[3];
+        private readonly List<TasteCue> learnedTastes = new List<TasteCue>();
+        private readonly PhraseKind[] motif = new PhraseKind[3];
+        private readonly int[] recentKinds = { -1, -1, -1 };
+        private readonly double[] recentTimes = new double[3];
+        private int lastTasteCount;
+        private double gestureSpb;
+        private double cyclesUntil;
+        private int cycleCount;
+        private int closedCycles;
+        private Mood gestureMood;
 
         public AlertGauge Alert { get; private set; }
         public double StartTime { get; private set; }
@@ -102,7 +133,26 @@ namespace BrambleSong.Logic
         public int MissCount { get; private set; }
         public bool IsCompleted { get; private set; }
         public bool IsFailed { get; private set; }
-        public bool IsHarmony { get { return Combo >= HarmonyCombo; } }
+        public bool IsHarmony { get { return Combo >= harmonyCombo; } }
+
+        public CalmStyle Style { get; private set; }
+        /// <summary>(몸짓 방식) 난이도 단계 규칙. 줄 방식은 null.</summary>
+        public GestureTierRules Tier { get; private set; }
+        /// <summary>(몸짓 방식) 괴물이 부른 몸짓들(지나간 것은 잠시 남았다 지워진다).</summary>
+        public IReadOnlyList<GestureCue> Cues { get { return cues; } }
+        /// <summary>(몸짓 방식) 마지막 누름의 취향 반응(앞에서 PlayOutcome.TasteCount개).</summary>
+        public IReadOnlyList<TasteCue> LastTastes { get { return lastTastes; } }
+        /// <summary>(몸짓 방식) 이번 달래기에서 알아낸 취향(처음 나온 순서).</summary>
+        public IReadOnlyList<TasteCue> LearnedTastes { get { return learnedTastes; } }
+        /// <summary>(몸짓 방식) 숨은 좋아하는 가락. 불어서 찾으면 MotifFound가 켜진다.</summary>
+        public IReadOnlyList<PhraseKind> Motif { get { return motif; } }
+        public bool MotifFound { get; private set; }
+        /// <summary>(몸짓 방식) 화면 효과용 시각들(판정 시계). 아직 없으면 -99.</summary>
+        public double LastPhraseCleanAt { get; private set; } = -99;
+        public double LastMotifAt { get; private set; } = -99;
+        public double LastFreeAt { get; private set; } = -99;
+        public int LastFreeTasteCount { get { return lastTasteCount; } }
+        public double SecondsPerBeat { get { return gestureSpb; } }
 
         /// <summary>지금 화면에 보일 음표들(지나간 것은 잠시 남았다 지워진다).</summary>
         public IReadOnlyList<NoteEvent> Notes { get { return notes; } }
@@ -123,15 +173,40 @@ namespace BrambleSong.Logic
 
         /// <summary>시작 기분을 정해서 연다. 노래 테스트(시험용 화면)가 괴물마다 모든 기분의 곡을 들어 볼 때 쓴다.</summary>
         public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random, Mood startMood)
+            : this(spec, now, day, extraWindow, modifiers, random, startMood, CalmStyle.Lanes, default(CalmBoosts))
+        {
+        }
+
+        /// <summary>방식(줄·몸짓)과 능력 도움(CalmBoosts)을 정해서 연다. 서식지는 이것을 쓴다.</summary>
+        public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random, CalmStyle style, CalmBoosts boosts)
+            : this(spec, now, day, extraWindow, modifiers, random, spec.StartMood, style, boosts)
+        {
+        }
+
+        public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random, Mood startMood, CalmStyle style, CalmBoosts boosts)
         {
             this.spec = spec;
+            Style = style;
+            this.boosts = boosts;
+            harmonyCombo = Math.Max(3, HarmonyCombo - Math.Max(0, boosts.HarmonyComboCut));
             this.random = random;
             this.modifiers = modifiers;
             this.extraWindow = Math.Max(0, extraWindow);
             Alert = new AlertGauge();
             scheduleMood = startMood;
             var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
-            need = NeedFor(spec, first, day);
+            gestureMood = startMood;
+            gestureSpb = first.SecondsPerBeat;
+            if (style == CalmStyle.GestureAnswer)
+            {
+                int difficulty = first.Song != null ? first.Song.Difficulty : (spec.IsRare || spec.IsFierce ? 4 : 2);
+                Tier = GestureRules.Rules(GestureRules.TierFor(difficulty), first.Bpm);
+                this.extraWindow = Math.Max(0, extraWindow) + (Tier.Window - GoodWindow);
+                GestureRules.FavoriteMotif(spec.Id, startMood, motif);
+                need = GestureNeedFor(spec, Tier, first.SecondsPerBeat, day);
+            }
+            else need = NeedFor(spec, first, day);
+            Calm = Math.Max(0, Math.Min(99, boosts.StartCalm));
             // 준비 박(숫자 4·3·2·1) 동안에는 노트가 보이지 않게 한다(시험 소감: 숫자를 세는데 노트가 벌써 내려옴).
             // 그래서 숫자가 끝난 뒤 "다가오는 박"(LeadBeats) 동안 첫 노트가 길 맨 위에서 판정선까지 내려온다.
             // 이 동안에도 박자 소리는 이어서 친다.
@@ -143,6 +218,7 @@ namespace BrambleSong.Logic
             // 준비 박도 같은 빠르기로 깔아 준다(박자를 귀로 먼저 익히게).
             loops.Add(new LoopEvent { StartTime = now, Chart = CountInChart(first, MoodMelodies.CountInBeats + leadBeats) });
             scheduledUntil = StartTime;
+            cyclesUntil = StartTime;
             // 첫 바퀴는 바로 만들어 둔다(준비 박 동안 화면에 흘러들어오게).
             Schedule(StartTime);
         }
@@ -215,19 +291,34 @@ namespace BrambleSong.Logic
 
             foreach (var n in notes)
             {
-                if (n.Judged || now <= n.Time + GoodLimit) continue;
+                // 쉬움(자리 안 따짐)은 마디 끝까지 기다렸다가 놓침으로 친다. 같은 가락을 다른 박에 불어도 맞힐 수 있게.
+                double missAt = Tier != null && !Tier.Exact && n.Cycle >= 0 ? CycleStart(n.Cycle + 1) - 0.02 : n.Time + GoodLimit;
+                if (n.Judged || now <= missAt) continue;
                 n.Judged = true;
                 n.Result = Judgement.Miss;
                 r.Misses++;
                 BreakCombo();
                 MissCount++;
-                if (!IsWarmup(n) && AddAlert(AlertPenalty.MissedBeat))
+                if (!IsWarmup(n) && AddAlert(Tier != null ? Tier.MissPenalty : AlertPenalty.MissedBeat))
                 {
                     r.Failed = true;
                     return r;
                 }
             }
-            notes.RemoveAll(n => n.Judged && now > n.Time + 0.6);
+            if (Style == CalmStyle.GestureAnswer) CloseCycles(now, ref r);
+            if (IsCompleted) return r;
+            // 지나간 음표·몸짓을 지운다. 람다(RemoveAll)는 매 프레임 메모리를 새로 써서 뒤에서부터 지운다(작업 규칙 1번).
+            // 몸짓 방식은 주고받기가 닫힐 때까지(CloseCycles가 맞힘을 셀 때까지) 남겨 둔다.
+            for (int i = notes.Count - 1; i >= 0; i--)
+            {
+                var n = notes[i];
+                if (n.Judged && now > n.Time + 0.6 && n.Cycle < closedCycles) notes.RemoveAt(i);
+            }
+            double cueLife = GestureRules.CycleBeats * gestureSpb;
+            for (int i = cues.Count - 1; i >= 0; i--)
+            {
+                if (now > cues[i].Time + cueLife) cues.RemoveAt(i);
+            }
             return r;
         }
 
@@ -236,6 +327,7 @@ namespace BrambleSong.Logic
         {
             var o = new PlayOutcome { Judgement = Judgement.Ignored };
             if (IsFailed || IsCompleted || now < StartTime - GoodLimit) return o;
+            if (Style == CalmStyle.GestureAnswer) return PlayGesture(note, now);
 
             NoteEvent target = null;
             double best = double.MaxValue;
@@ -284,7 +376,7 @@ namespace BrambleSong.Logic
             else GoodCount++;
             Combo++;
             if (Combo > BestCombo) BestCombo = Combo;
-            double gain = 100.0 / need * (perfect ? 1.0 : GoodRatio) * (IsHarmony ? HarmonyBonus : 1.0);
+            double gain = NoteGain() * (perfect ? 1.0 : GoodRatio);
             Calm = Math.Min(100, Calm + gain);
             // 어울림 중에는 괴물이 같이 노래해서 경계가 조금씩 풀린다.
             if (IsHarmony) Alert.Decay(2);
@@ -331,10 +423,242 @@ namespace BrambleSong.Logic
                 var chart = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
                 double start = scheduledUntil;
                 loops.Add(new LoopEvent { StartTime = start, Chart = chart });
-                foreach (var cn in chart.Notes)
-                    notes.Add(new NoteEvent { Time = start + cn.Beat * chart.SecondsPerBeat, Note = cn.Note, Index = nextIndex++ });
+                if (Style == CalmStyle.Lanes)
+                {
+                    foreach (var cn in chart.Notes)
+                        notes.Add(new NoteEvent { Time = start + cn.Beat * chart.SecondsPerBeat, Note = cn.Note, Index = nextIndex++ });
+                }
                 scheduledUntil = start + chart.LoopSeconds;
             }
+            if (Style == CalmStyle.GestureAnswer) ScheduleCycles(now);
+        }
+
+        // ================= 몸짓 방식(CalmStyle.GestureAnswer) =================
+
+        /// <summary>
+        /// 몸짓 방식에서 편안함이 다 차는 "맞힌 몸짓" 수. 줄 방식처럼 괴물마다 목표 시간(12~27초)을 두되,
+        /// 반은 괴물이 부르는 마디라 대답 수는 주고받기 수 × 평균 몸짓 수로 센다. 첫 이틀은 25% 적다.
+        /// </summary>
+        public static int GestureNeedFor(MonsterSpec spec, GestureTierRules tier, double secondsPerBeat, int day)
+        {
+            double target = 12 + 3 * Math.Max(0, spec.CalmNeed - 5);
+            double cycleSeconds = GestureRules.CycleBeats * Math.Max(0.2, secondsPerBeat);
+            double avg = (tier.MinGestures + tier.MaxGestures) * 0.5;
+            double n = Math.Round(target / cycleSeconds * avg);
+            if (day <= 2) n = Math.Round(n * 0.75);
+            // 너무 금방 끝나면 곡을 듣기도 전에 끝난다. 적어도 몸짓 5개는 대답하게 한다.
+            return Math.Max(5, (int)n);
+        }
+
+        /// <summary>맞힌 음 하나가 채우는 편안함(%).</summary>
+        private double NoteGain()
+        {
+            double mult = boosts.GainMultiplier > 0 ? boosts.GainMultiplier : 1.0;
+            return 100.0 / need * (IsHarmony ? HarmonyBonus : 1.0) * mult;
+        }
+
+        /// <summary>몇 번째 주고받기의 시작 시각.</summary>
+        public double CycleStart(int cycle)
+        {
+            return StartTime + cycle * GestureRules.CycleBeats * gestureSpb;
+        }
+
+        /// <summary>지금이 몇 번째 주고받기의 몇 박째인지(준비 중이면 음수 박).</summary>
+        public double CycleBeat(double now, out int cycle)
+        {
+            double beats = (now - StartTime) / gestureSpb;
+            cycle = (int)Math.Floor(beats / GestureRules.CycleBeats);
+            return beats - cycle * GestureRules.CycleBeats;
+        }
+
+        private void ScheduleCycles(double now)
+        {
+            double cycleSeconds = GestureRules.CycleBeats * gestureSpb;
+            while (cyclesUntil < now + LookAhead)
+            {
+                int cycle = cycleCount++;
+                double start = cyclesUntil;
+                int n = GestureRules.BuildCall(Tier, gestureMood, Calm / 100.0, random, callPositions, callKinds);
+                for (int i = 0; i < n; i++)
+                {
+                    double beat = callPositions[i];
+                    cues.Add(new GestureCue { Time = start + beat * gestureSpb, Kind = callKinds[i], Beat = beat, Cycle = cycle });
+                    notes.Add(new NoteEvent
+                    {
+                        Time = start + (GestureRules.CallBeats + beat) * gestureSpb,
+                        Note = (int)callKinds[i],
+                        Index = nextIndex++,
+                        Cycle = cycle,
+                        Beat = beat,
+                    });
+                }
+                cyclesUntil = start + cycleSeconds;
+            }
+        }
+
+        /// <summary>대답 마디가 끝난 주고받기를 닫는다. 모두 맞혔으면 더 채운다.</summary>
+        private void CloseCycles(double now, ref TickReport r)
+        {
+            while (closedCycles < cycleCount && now > CycleStart(closedCycles + 1) - 0.01)
+            {
+                int cycle = closedCycles++;
+                bool any = false, clean = true;
+                foreach (var n in notes)
+                {
+                    if (n.Cycle != cycle) continue;
+                    any = true;
+                    if (n.Result != Judgement.Perfect && n.Result != Judgement.Good) clean = false;
+                }
+                if (!any) continue;
+                r.PhraseEnded = true;
+                r.PhraseClean = clean;
+                if (clean)
+                {
+                    AddCalm(NoteGain() * GestureRules.PhraseBonus);
+                    LastPhraseCleanAt = now;
+                }
+            }
+        }
+
+        private void AddCalm(double amount)
+        {
+            Calm = Math.Min(100, Calm + Math.Max(0, amount));
+            if (Calm >= 100) IsCompleted = true;
+        }
+
+        private PlayOutcome PlayGesture(int note, double now)
+        {
+            var o = new PlayOutcome { Judgement = Judgement.Ignored };
+            var kind = (PhraseKind)Math.Max(0, Math.Min(3, note));
+            int cycle;
+            double beat = CycleBeat(now, out cycle);
+            // 대답 마디(4박~8박). 판정 폭만큼 앞에서 누른 것도 대답으로 본다.
+            bool inAnswer = beat >= GestureRules.CallBeats - GoodLimit / gestureSpb;
+
+            NoteEvent target = null;
+            double best = double.MaxValue;
+            foreach (var n in notes)
+            {
+                if (n.Judged) continue;
+                double d = Math.Abs(now - n.Time);
+                if (d < best)
+                {
+                    best = d;
+                    target = n;
+                }
+            }
+            bool near = target != null && best <= GoodLimit;
+
+            if (near && target.Note == note)
+            {
+                Hit(target, best <= PerfectLimit, now, ref o);
+                Remember(kind, now);
+                CheckMotif(ref o, now);
+                return o;
+            }
+            if (near && Tier.Exact)
+            {
+                o.Offset = now - target.Time;
+                target.Judged = true;
+                target.Result = o.Judgement = Judgement.WrongNote;
+                MissCount++;
+                BreakCombo();
+                o.Failed = !IsWarmup(target) && AddAlert(Tier.WrongPenalty);
+                Remember(kind, now);
+                return o;
+            }
+
+            bool onGrid = Math.Abs(beat * 2 - Math.Round(beat * 2)) * 0.5 * gestureSpb <= Math.Max(0.09, GoodLimit * 0.7);
+            if (!inAnswer)
+            {
+                // 괴물이 부르는 중에 끼어들었다. 쉬움은 벌점 없이 소리만 난다.
+                o.Judgement = Judgement.Interrupt;
+                o.Failed = AddAlert(Tier.InterruptPenalty);
+                return o;
+            }
+            if (!Tier.Exact && onGrid)
+            {
+                // 쉬움: 이 마디의 같은 몸짓이면 자리가 달라도 맞힌 것으로 본다.
+                foreach (var n in notes)
+                {
+                    if (n.Judged || n.Cycle != cycle || n.Note != note) continue;
+                    Hit(n, false, now, ref o);
+                    Remember(kind, now);
+                    CheckMotif(ref o, now);
+                    return o;
+                }
+            }
+            if (!onGrid)
+            {
+                o.Judgement = Judgement.Stray;
+                o.Failed = AddAlert(Tier.OffBeatPenalty);
+                return o;
+            }
+
+            // 빈 박에 더한 가락: 기분 취향으로 판단한다(3번 방식의 즉흥 연주).
+            double gap = recentKinds[0] >= 0 ? (now - recentTimes[0]) / gestureSpb : 99;
+            lastTasteCount = GestureRules.Taste(gestureMood, kind, recentKinds[0], recentKinds[1], gap, lastTastes);
+            int likes = 0, dislikes = 0;
+            for (int i = 0; i < lastTasteCount; i++)
+            {
+                if (GestureRules.IsLike(lastTastes[i])) likes++;
+                else dislikes++;
+                if (!learnedTastes.Contains(lastTastes[i])) learnedTastes.Add(lastTastes[i]);
+            }
+            o.Judgement = Judgement.Free;
+            o.TasteCount = lastTasteCount;
+            LastFreeAt = now;
+            Remember(kind, now);
+            double gain = dislikes > 0 ? 0 : NoteGain() * (GestureRules.FreeGain + GestureRules.FreeLikeGain * likes);
+            AddCalm(gain);
+            if (dislikes > 0 && AddAlert(Tier.DislikePenalty * dislikes))
+            {
+                o.Failed = true;
+                return o;
+            }
+            CheckMotif(ref o, now);
+            o.Completed = IsCompleted;
+            return o;
+        }
+
+        private void Hit(NoteEvent target, bool perfect, double now, ref PlayOutcome o)
+        {
+            o.Offset = now - target.Time;
+            target.Judged = true;
+            target.Result = o.Judgement = perfect ? Judgement.Perfect : Judgement.Good;
+            if (perfect) PerfectCount++;
+            else GoodCount++;
+            Combo++;
+            if (Combo > BestCombo) BestCombo = Combo;
+            AddCalm(NoteGain() * (perfect ? 1.0 : GoodRatio));
+            if (IsHarmony) Alert.Decay(2);
+            o.Completed = IsCompleted;
+        }
+
+        private void Remember(PhraseKind kind, double now)
+        {
+            recentKinds[2] = recentKinds[1];
+            recentKinds[1] = recentKinds[0];
+            recentKinds[0] = (int)kind;
+            recentTimes[2] = recentTimes[1];
+            recentTimes[1] = recentTimes[0];
+            recentTimes[0] = now;
+        }
+
+        /// <summary>최근 세 가락이 숨은 좋아하는 가락이면 크게 채운다. 한 번 찾은 뒤에도 다시 불면 또 채운다.</summary>
+        private void CheckMotif(ref PlayOutcome o, double now)
+        {
+            if (IsCompleted) return;
+            if (recentKinds[2] != (int)motif[0] || recentKinds[1] != (int)motif[1] || recentKinds[0] != (int)motif[2]) return;
+            if ((recentTimes[0] - recentTimes[2]) / gestureSpb > GestureRules.MotifBeats) return;
+            MotifFound = true;
+            o.Motif = true;
+            LastMotifAt = now;
+            Alert.Decay(GestureRules.MotifAlertRelief);
+            AddCalm(GestureRules.MotifCalm);
+            // 같은 세 가락이 겹쳐서 바로 또 잡히지 않게 기억을 비운다.
+            recentKinds[0] = recentKinds[1] = recentKinds[2] = -1;
+            o.Completed = IsCompleted;
         }
 
         private static MoodChart CountInChart(MoodChart like, int beats)
