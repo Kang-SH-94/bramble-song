@@ -11,6 +11,10 @@ namespace BrambleSong.Village
     public sealed class RanchPanel : VillagePanel
     {
         private static readonly Food[] Foods = { Food.Meat, Food.Berry, Food.Honey };
+        private static readonly Instrument[] Instruments = { Instrument.Flute, Instrument.Drum, Instrument.Harp };
+        // 저녁 연주 가락(자장가처럼 내려앉는 여섯 음). 키 하나=가락 토막 원칙대로 음은 화음 안에서만 고른다.
+        private static readonly int[] LullabyNotes = { 72, 76, 79, 76, 74, 72 };
+        private const double LullabyStep = 0.32;
 
         private readonly BuildingSection building;
         // 괴물 줄 글자는 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
@@ -24,6 +28,9 @@ namespace BrambleSong.Village
         private readonly List<string> portraitKeys = new List<string>();
         private readonly List<bool> happyFlags = new List<bool>();
         private readonly List<string> sellIds = new List<string>();
+        private readonly string[] serenadeLabels = new string[3];
+        private readonly int[] serenadeCounts = new int[3];
+        private string serenadeDone;
         private string tonight;
         private string header;
         private int builtForVersion = -1;
@@ -52,11 +59,13 @@ namespace BrambleSong.Village
         // 괴물 카드 칸(논리 픽셀). 오른쪽 250은 버튼 두 줄(동료·팔기 / 먹이 셋), 왼쪽은 그림 칸과 글 세 줄.
         private const float CardH = 58, ButtonsW = 250;
         private float RowHeight { get { return (CardH + 4) * VillageGui.S; } }
+        // 저녁 연주 칸(제목·악기 버튼 한 줄 + 설명 한 줄) 높이.
+        private const float SerenadeH = 46;
 
         protected override float ContentHeight(float width)
         {
             if (Tab == 1) return building.Height;
-            return 26 * VillageGui.S + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
+            return (26 + SerenadeH + 4) * VillageGui.S + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
         }
 
         private void Rebuild()
@@ -80,11 +89,13 @@ namespace BrambleSong.Village
             foreach (var m in save.Ranch)
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
-                bool happy = spec != null && spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea);
+                bool happy = SerenadeRules.IsHappy(save, spec, areas);
                 int income = spec != null ? RanchRules.DailyIncome(m, spec, happy) : 0;
                 // 기분이 좋으면 그렇다고, 아니면 좋아하는 구역과 그 구역이 열리는 목장 레벨을 알려 목장을 키울 이유를 보여 준다.
                 string mood = "";
-                if (happy) mood = VillageText.Get("village.ranch.happy", "기분 좋음");
+                if (happy && SerenadeRules.Heard(save, spec) && !(spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)))
+                    mood = VillageText.Get("village.ranch.happy_song", "연주를 듣고 기분 좋음");
+                else if (happy) mood = VillageText.Get("village.ranch.happy", "기분 좋음");
                 else if (spec != null && spec.FavoriteArea != RanchArea.None)
                     mood = VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
                         HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
@@ -97,6 +108,15 @@ namespace BrambleSong.Village
                 sellIds.Add("sell" + m.Id);
                 portraitKeys.Add("monster." + m.SpeciesId + (m.IsVariant ? ".variant" : "") + ".idle.0");
             }
+            for (int k = 0; k < Instruments.Length; k++)
+            {
+                serenadeCounts[k] = SerenadeRules.ListenerCount(save, Instruments[k]);
+                serenadeLabels[k] = VillageText.Format("village.serenade.button", "{0} · {1}마리", VillageText.InstrumentName(Instruments[k]), serenadeCounts[k]);
+            }
+            serenadeDone = SerenadeRules.PlayedToday(save)
+                ? VillageText.Format("village.serenade.done", "오늘 저녁 연주: {0} · {1}마리가 들었어요",
+                    VillageText.InstrumentName(save.SerenadeInstrument), SerenadeRules.ListenerCount(save, save.SerenadeInstrument))
+                : null;
             foodLabels.Clear();
             int pantry = save.LevelOf(BuildingId.Pantry);
             foreach (var f in Foods) foodLabels.Add(VillageText.FoodName(f) + " " + RanchRules.FoodCost(f, pantry));
@@ -119,6 +139,11 @@ namespace BrambleSong.Village
             float tw = VillageGui.TextWidth(tonight) + 14 * s;
             VillageGui.Chip(top.xMax - tw, top, VillageGui.CoinIcon, tonight);
             float y = r.y + 26 * s;
+            if (save.Ranch.Count > 0)
+            {
+                DrawSerenade(new Rect(r.x + 6 * s, y, r.width - 12 * s, SerenadeH * s));
+                y += (SerenadeH + 4) * s;
+            }
             if (save.Ranch.Count == 0)
             {
                 VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 20 * s), VillageText.Get("village.ranch.empty", "아직 목장에 괴물이 없어요. 서식지에서 달래 데려와요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
@@ -174,6 +199,61 @@ namespace BrambleSong.Village
                 y += RowHeight;
             }
             if (sellId >= 0) Sell(sellId);
+        }
+
+        /// <summary>저녁 연주 칸: 가진 악기마다 버튼(그 악기를 좋아해서 들을 괴물 수), 연주한 날은 결과 한 줄.</summary>
+        private void DrawSerenade(Rect card)
+        {
+            float s = VillageGui.S;
+            var save = Ctx.Save;
+            VillageGui.Card(card, false);
+            var line1 = new Rect(card.x + 8 * s, card.y + 3 * s, card.width - 16 * s, 20 * s);
+            var line2 = new Rect(card.x + 8 * s, card.y + 24 * s, card.width - 16 * s, 18 * s);
+            VillageGui.Label(line2, VillageText.Get("village.serenade.help", "좋아하는 악기 소리를 들은 괴물은 오늘 기분이 좋고 조금 자라요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            if (serenadeDone != null)
+            {
+                VillageGui.Label(line1, serenadeDone, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Good);
+                return;
+            }
+            string title = VillageText.Get("village.serenade.title", "저녁 연주");
+            float tw = VillageGui.TextWidth(title, VillageGui.BodySize, true);
+            VillageGui.Label(new Rect(line1.x, line1.y, tw + 2 * s, line1.height), title, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            float bx = line1.x + tw + 10 * s;
+            for (int k = 0; k < Instruments.Length; k++)
+            {
+                if (!save.OwnedInstruments.Contains(Instruments[k])) continue;
+                // 버튼 너비는 네 언어 중 가장 긴 글에 맞춘다 (check_text_widths.py 마을 버튼 표와 같이 고친다).
+                var b = new Rect(bx, line1.y, 134 * s, 20 * s);
+                if (VillageGui.Button(b, serenadeLabels[k], serenadeCounts[k] > 0, false, InstrumentIcon(Instruments[k])))
+                    Serenade(Instruments[k]);
+                bx += 138 * s;
+            }
+        }
+
+        private static string InstrumentIcon(Instrument i)
+        {
+            return i == Instrument.Flute ? "icon.flute" : i == Instrument.Drum ? "icon.drum" : "icon.harp";
+        }
+
+        private void Serenade(Instrument instrument)
+        {
+            PendingConfirm = null;
+            var save = Ctx.Save;
+            int listeners, levelUps;
+            var result = SerenadeRules.Play(save, instrument, new SeededRandom(save.Day * 3371 + 13), out listeners, out levelUps);
+            if (result != SerenadeResult.Played)
+            {
+                AudioService.PlaySfx(SoundKeys.UiError);
+                return;
+            }
+            // 고른 악기로 짧은 자장가를 예약해 들려준다(서식지와 같은 악기 소리).
+            double at = AudioSettings.dspTime + 0.05;
+            for (int k = 0; k < LullabyNotes.Length; k++)
+                AudioService.ScheduleNote(instrument, LullabyNotes[k], at + k * LullabyStep, 0.8f);
+            Ctx.Toast(VillageText.Format("village.toast.serenade", "{0}마리가 연주를 듣고 기분이 좋아졌어요", listeners));
+            if (levelUps > 0) Ctx.Toast(VillageText.Format("village.toast.serenade_level", "레벨이 오른 괴물 {0}마리", levelUps));
+            version++;
+            Ctx.Commit(true); // 울타리 괴물 위에 음표를 띄우려고 마을을 다시 놓는다
         }
 
         private void ToggleCompanion(MonsterInstance m)

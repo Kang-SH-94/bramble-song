@@ -241,6 +241,20 @@ frame -
 ...otuo..........otuo...
 ...otuo..........otuo...
 
+# 저녁 연주를 들은 목장 괴물 머리 위에 오르내리는 음표. 크림색 몸 + 잉크 테두리(풀밭 위에서도 보이게).
+sprite fx.note
+size 7 8
+pivot 3 0
+frame -
+...oooo
+...oWWo
+...oWoo
+...oWo.
+.oooWo.
+oWWWWo.
+oWWWWo.
+.oooo..
+
 sprite village.stall.empty
 size 40 32
 pivot 20 0

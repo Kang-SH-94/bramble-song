@@ -120,6 +120,11 @@ namespace BrambleSong.Logic
         /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
         public List<int> ClaimedMilestones = new List<int>();
 
+        /// <summary>목장 저녁 연주를 마지막으로 한 날(SerenadeRules). 하루 한 번만 연주한다.</summary>
+        public int SerenadeDay;
+        /// <summary>그날 연주한 악기. 이 악기를 좋아하는 괴물이 그날 기분이 좋다.</summary>
+        public Instrument SerenadeInstrument;
+
         public DexEntry DexFor(string speciesId)
         {
             foreach (var d in Dex) if (d.SpeciesId == speciesId) return d;

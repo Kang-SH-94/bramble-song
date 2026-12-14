@@ -207,7 +207,7 @@ namespace BrambleSong.Village
                 float y = pen.Y + 1f + (float)spread.NextDouble() * (pen.H - 2f);
                 var sr = Place("monster", x, y, OrderStanding, monsterRoot);
                 sr.gameObject.name = "Monster_" + m.Id;
-                sr.gameObject.AddComponent<PenMonster>().Setup(m);
+                sr.gameObject.AddComponent<PenMonster>().Setup(m, SerenadeRules.Heard(save, MonsterCatalog.Get(m.SpeciesId)));
             }
             SpawnCompanions();
             RefreshPrompts();
