@@ -107,6 +107,8 @@ namespace BrambleSong.Logic
         public int RequestBoardDay;
         /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
         public int RequestsDone;
+        /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
+        public List<int> ClaimedMilestones = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -167,6 +169,7 @@ namespace BrambleSong.Logic
             // 의뢰 게시판 칸은 옛 저장에 없다: 빈 게시판으로 시작하면 다음에 마을에 오면 붙는다.
             if (data.Requests == null) data.Requests = new List<RequestData>();
             if (data.RequestsDone < 0) data.RequestsDone = 0;
+            if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;

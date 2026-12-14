@@ -436,3 +436,13 @@ request.giver.0	목수 보리	Bori the carpenter	大工のボリ	木匠波莉
 request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药人米露
 request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
 request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
+village.tab.requests	의뢰	Requests	依頼	委托
+village.tab.milestones	수집 기록	Records	収集記録	收集记录
+village.board.claim	받기	Claim	受け取る	领取
+village.board.claimed	받았어요	Claimed	受け取り済み	已领取
+village.toast.milestone	수집 기록 보상: {0} (+{1}냥)	Record reward: {0} (+{1} coins)	収集記録の報酬：{0}（+{1}コイン）	收集记录奖励：{0}（+{1} 金币）
+milestone.species	괴물 {0}종과 친해지기	Befriend {0} kinds of monsters	{0}種類の怪物と仲良くなる	和{0}种怪物成为朋友
+milestone.species_all	순한 괴물 {0}종 모두와 친해지기	Befriend all {0} gentle monsters	おだやかな怪物{0}種類すべてと仲良くなる	和全部{0}种温顺怪物成为朋友
+milestone.fierce	사나운 괴물 길들이기	Tame a fierce monster	荒ぶる怪物を手なずける	驯服一只凶猛怪物
+milestone.variant	금빛 변종 괴물 키우기	Raise a golden variant	金色の変種を育てる	养一只金色变种
+milestone.requests	의뢰 {0}개 마치기	Finish {0} requests	依頼を{0}件終える	完成{0}个委托
