@@ -22,13 +22,23 @@ namespace BrambleSong.Art
         private static Dictionary<string, Sprite[]> framesByAnimation;
         private static Dictionary<string, float> fpsByAnimation;
         private static readonly Sprite[] NoFrames = new Sprite[0];
+        // 에디터 안전망 경고에 붙일 이유 (표가 없는지, 그림이 비었는지)
+        private static string missingReason = "그림 표에 없는 그림이 있어요.";
 
         /// <summary>키에 맞는 그림. 없으면 null (부르는 쪽이 임시 그림을 쓴다).</summary>
         public static Sprite Find(string key)
         {
             EnsureLoaded();
             Sprite s;
-            return key != null && byKey.TryGetValue(key, out s) ? s : null;
+            if (key != null && byKey.TryGetValue(key, out s)) return s;
+#if UNITY_EDITOR
+            // 표가 없거나 그 그림만 빠졌으면 원본에서 바로 그린다(에디터 전용 안전망). 원본에도 없는 키면 null.
+            s = PixelArtSourceFallback.Find(key);
+            if (s != null) PixelArtSourceFallback.WarnOnce(missingReason);
+            return s;
+#else
+            return null;
+#endif
         }
 
         /// <summary>동작의 모든 장. animationKey는 "monster.fox.walk"처럼 그림 이름 + "." + 동작. 없으면 빈 배열.</summary>
@@ -36,14 +46,24 @@ namespace BrambleSong.Art
         {
             EnsureLoaded();
             Sprite[] f;
-            return animationKey != null && framesByAnimation.TryGetValue(animationKey, out f) ? f : NoFrames;
+            if (animationKey != null && framesByAnimation.TryGetValue(animationKey, out f)) return f;
+#if UNITY_EDITOR
+            f = PixelArtSourceFallback.FramesOf(animationKey);
+            if (f != null) { PixelArtSourceFallback.WarnOnce(missingReason); return f; }
+#endif
+            return NoFrames;
         }
 
         public static float FpsOf(string animationKey)
         {
             EnsureLoaded();
             float v;
-            return animationKey != null && fpsByAnimation.TryGetValue(animationKey, out v) ? v : 0f;
+            if (animationKey != null && fpsByAnimation.TryGetValue(animationKey, out v)) return v;
+#if UNITY_EDITOR
+            return PixelArtSourceFallback.FpsOf(animationKey);
+#else
+            return 0f;
+#endif
         }
 
         /// <summary>메뉴로 그림을 다시 만든 뒤 부른다.</summary>
@@ -70,22 +90,35 @@ namespace BrambleSong.Art
             var lib = Resources.Load<PixelArtLibrary>(ResourcePath);
             if (lib == null)
             {
+                missingReason = "그림 표(PixelArtLibrary)가 없어요.";
+#if !UNITY_EDITOR
                 Debug.LogWarning("그림 표가 없다. 메뉴 Bramble Song → 그림 만들기를 먼저 실행한다.");
+#endif
                 return;
             }
+            int empty = 0;
             for (int i = 0; i < lib.keys.Length && i < lib.sprites.Length; i++)
-                if (lib.sprites[i] != null) byKey[lib.keys[i]] = lib.sprites[i];
+            {
+                // 텍스처가 없는 그림(가져오기 실패, 아틀라스가 아직 안 묶임)은 그려지지 않고 OnGUI에서 오류를 내므로 표에 넣지 않는다.
+                // 이 확인은 처음 읽을 때 한 번만 돈다(매 프레임 아님).
+                if (lib.sprites[i] != null && lib.sprites[i].texture != null) byKey[lib.keys[i]] = lib.sprites[i];
+                else empty++;
+            }
+            if (empty > 0) missingReason = "그림 표에 빈 그림이 " + empty + "장 있어요.";
             for (int a = 0; a < lib.animationKeys.Length; a++)
             {
                 var name = lib.animationKeys[a];
                 var frames = new Sprite[lib.animationFrameCounts[a]];
+                bool complete = true;
                 for (int i = 0; i < frames.Length; i++)
                 {
                     Sprite s;
-                    byKey.TryGetValue(name + "." + i, out s);
+                    complete &= byKey.TryGetValue(name + "." + i, out s);
                     frames[i] = s;
                 }
-                framesByAnimation[name] = frames;
+                // 빠진 장이 있으면 넣지 않는다: 에디터에서는 원본에서 다시 그린 온전한 장들을 쓰게 하고,
+                // 빌드에서는 빈 배열이라 부르는 쪽이 한 장짜리 그림으로 버틴다(null 장이 섞여 그림이 깜빡이지 않게).
+                if (complete) framesByAnimation[name] = frames;
                 fpsByAnimation[name] = lib.animationFps[a];
             }
         }

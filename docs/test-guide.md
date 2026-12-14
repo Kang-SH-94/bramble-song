@@ -156,7 +156,8 @@ Game(게임) 창을 한 번 눌러 포커스를 준 뒤 눌러야 한다. 개발
 
 **그림 만들기** (1번 준비 4단계, 에디터가 스스로 돌린다)
 - [ ] Console(콘솔)에 "그림 만들기 끝: 그림 N장"이 뜬다. 노란 "그림 규칙:" 경고가 있으면 그 줄을 알려 주세요.
-- [ ] Sprite Packer(스프라이트 패커)는 스스로 Sprite Atlas V2로 켜진다. 그래도 "Sprite Atlas V2가 꺼져 있어" 경고가 뜨면 `Edit(편집) → Project Settings(프로젝트 설정) → Editor(에디터) → Sprite Packer(스프라이트 패커) → Mode(모드)`를 `Sprite Atlas V2 - Enabled(켜짐)`로 바꾸고 메뉴 `Bramble Song → 그림 만들기`를 누른다.
+- [ ] Sprite Packer(스프라이트 패커)는 스스로 `Sprite Atlas V2 - Enabled for Builds(빌드에서만 묶기)`로 맞춰진다. 에디터 Play는 낱장 그림을 쓰고, 출시 빌드에서만 아틀라스로 묶인다.
+- [ ] Play를 누르면 바뀐 그림 원본이 있을 때 Play 직전에 스스로 다시 만든다. 그래도 노란 "[Art] … 그림 원본에서 바로 그려서 보여 줘요" 경고가 뜨면 그 줄과 바로 위 "Sprite가 안 생김" 줄을 알려 주세요(그림은 그대로 보인다).
 - [ ] Unity를 껐다 다시 열면 "[Art] … 새로 만들어요"가 다시 뜨지 않는다(바뀐 원본이 없으니까).
 - [ ] Project(프로젝트) 창 `Assets/_Project/Art/Generated/Sprites`에 PNG가 생기고, 아무 그림이나 골라 Inspector(인스펙터)에서 Pixels Per Unit(유닛당 픽셀) 16, Filter Mode(필터) Point(점), Compression(압축) None(없음)인지 본다.
 - [ ] 메뉴를 한 번 더 눌러도 "새로 쓴 것 0장"이고, GitHub Desktop 변경 목록이 비어 있다.
