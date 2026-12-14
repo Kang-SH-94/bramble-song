@@ -15,9 +15,9 @@ namespace BrambleSong.Village
 
         private static readonly GUIContent measure = new GUIContent();
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): ResetStatics가 Play마다 직접 되돌린다
-        private static readonly string[] measuredText = new string[(int)VillageSpot.Cabin + 1];
+        private static readonly string[] measuredText = new string[VillageLayout.SpotCount];
         [NoAutoStaticsCleanup]
-        private static readonly float[] measuredWidth = new float[(int)VillageSpot.Cabin + 1];
+        private static readonly float[] measuredWidth = new float[VillageLayout.SpotCount];
         [NoAutoStaticsCleanup]
         private static float measuredScale;
 

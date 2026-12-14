@@ -16,6 +16,8 @@ namespace BrambleSong.Audio
     {
         private const int SfxVoices = 14;
         private const int ScheduledVoices = 8;
+        // 가락 토막 음은 한 토막에 최대 12음, 앞 토막 꼬리와 겹칠 수 있어 넉넉히 둔다.
+        private const int PhraseVoices = 24;
         // 같은 효과음이 이 시간 안에 또 오면 무시한다. 여러 개가 겹쳐 갑자기 커지는 것을 막는다(소리 규칙).
         private const float SameSfxCooldown = 0.045f;
 
@@ -57,6 +59,9 @@ namespace BrambleSong.Audio
 
         private AudioSource[] scheduled;
         private int nextScheduled;
+
+        private AudioSource[] phraseVoices;
+        private int nextPhrase;
 
         private float musicGain = 1f;
         private float sfxGain = 1f;
@@ -116,6 +121,7 @@ namespace BrambleSong.Audio
             foreach (var src in s.calmBacking) src.ignoreListenerPause = on;
             foreach (var src in s.calmHarmony) src.ignoreListenerPause = on;
             foreach (var src in s.scheduled) src.ignoreListenerPause = on;
+            foreach (var src in s.phraseVoices) src.ignoreListenerPause = on;
         }
 
         /// <summary>어울림(콤보 8부터) 켜기·끄기. 괴물이 3도 위로 따라 부르는 겹이 서서히 커지거나 작아진다.</summary>
@@ -141,6 +147,33 @@ namespace BrambleSong.Audio
             var s = Get();
             if (s == null) return;
             s.PlaySfxInternal(s.NoteKeyCached(instrument, midi), volume, 0f, false);
+        }
+
+        /// <summary>
+        /// 악기 음 하나를 dspTime에 맞춰 예약한다(가락 토막용: PhraseBook.Render가 준 음을 토막 시작 + Offset에 하나씩).
+        /// 소리 파일은 PhraseBook.NoteMin~NoteMax 높이마다 있다. 효과음 음량을 따른다.
+        /// </summary>
+        public static void ScheduleNote(Instrument instrument, int midi, double dspTime, float volume = 1f)
+        {
+            var s = Get();
+            if (s == null) return;
+            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi)));
+            if (clip == null) return;
+            var src = s.phraseVoices[s.nextPhrase];
+            s.nextPhrase = (s.nextPhrase + 1) % s.phraseVoices.Length;
+            src.Stop();
+            src.clip = clip;
+            src.volume = Mathf.Clamp01(volume) * s.sfxGain;
+            src.pitch = 1f;
+            src.PlayScheduled(dspTime);
+        }
+
+        /// <summary>예약해 둔 가락 토막 음을 모두 멈춘다(달래기·연주가 끝날 때).</summary>
+        public static void StopPhrases()
+        {
+            var s = Get();
+            if (s == null) return;
+            foreach (var src in s.phraseVoices) src.Stop();
         }
 
         /// <param name="pitchJitter">발소리처럼 자주 나는 소리는 0.05 정도로 높이를 살짝 흔들어 같은 소리처럼 안 들리게 한다.</param>
@@ -222,6 +255,7 @@ namespace BrambleSong.Audio
             calmBacking = MakeSources("CalmBacking", 2, false, false);
             calmHarmony = MakeSources("CalmHarmony", 2, false, false);
             scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
+            phraseVoices = MakeSources("PhraseNotes", PhraseVoices, false, false);
             ReadGains();
         }
 
@@ -443,6 +477,7 @@ namespace BrambleSong.Audio
             PauseAll(calmBacking, paused);
             PauseAll(calmHarmony, paused);
             PauseAll(scheduled, paused);
+            PauseAll(phraseVoices, paused);
         }
 
         private static void PauseAll(AudioSource[] sources, bool paused)
