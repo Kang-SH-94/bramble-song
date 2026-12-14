@@ -6,11 +6,17 @@
 ## 1. 준비
 
 1. GitHub Desktop(깃허브 데스크톱)에서 `Fetch origin(원격 확인)` → `Pull origin(받아오기)`.
-2. Unity Hub(유니티 허브)에서 프로젝트를 연다. "Input System(입력 시스템)을 켤까요?" 창이 뜨면 `Yes(예)`를 누른다 (Unity가 다시 켜진다).
-3. 메뉴 `Bramble Song → 그림 만들기 (Build Pixel Art)`를 한 번 누른다.
-4. 시작 씬(`Assets/_Project/Scenes/Boot.unity`)은 에디터를 열 때 스스로 만들어지고 Build Settings(빌드 설정)에 등록된다. 씬이 안 보이면 메뉴 `Bramble Song → 시작 씬 다시 만들기 (Build Settings 등록)`를 누른다.
-5. Boot 씬이 열린 상태에서 Play(재생)를 누른다. 타이틀 화면부터 뜬다.
-6. 끝나고 GitHub Desktop의 변경 목록이 비어 있는지 본다. 뭔가 떠 있으면 파일 이름을 알려 주세요.
+2. Unity Hub(유니티 허브)에서 프로젝트를 연다. "이 버전의 에디터가 없어요"(`Missing Editor Version(에디터 버전 없음)`) 창이 뜨면 PC에 깔린 Unity 6 버전을 고르고 `Change Editor version(에디터 버전 바꾸기)` 또는 `Continue(계속)`를 누른다. 처음 열 때는 패키지를 받느라 몇 분 걸린다.
+3. "Input System(입력 시스템)을 켤까요?" 창이 뜨면 `Yes(예)`를 누른다 (Unity가 다시 켜진다).
+4. 다 뜨면 아래는 에디터가 스스로 한다. Console(콘솔)에서 이 줄들이 보이면 된다:
+   - `[Art] … 그림을 새로 만들어요` → `그림 만들기 끝: 그림 N장` (그림. 받아온 뒤 그림 원본이 바뀌었을 때도 스스로 다시 만든다)
+   - `[Audio] … 새로 만들어요` (소리)
+   - `[Bramble Song] Build Settings에 시작 씬을 등록했어요` (시작 씬 `Assets/_Project/Scenes/Boot.unity`)
+   - 안 보이면 메뉴 `Bramble Song → 그림 만들기 (Build Pixel Art)`, `소리 다시 만들기 (Generate Audio)`, `시작 씬 다시 만들기 (Build Settings 등록)`를 차례로 누른다.
+5. Boot 씬이 열린 상태에서 Play(재생)를 누른다. 타이틀 화면부터 뜬다. (다른 씬이 열려 있어도 Play하면 타이틀부터 뜬다.)
+6. GitHub Desktop의 변경 목록을 본다.
+   - 처음 한 번은 `ProjectSettings/` 안 파일 여러 개, `Packages/manifest.json`이 뜰 수 있다. Unity가 처음 만든 프로젝트 설정이라 정상이다. 요약에 `Unity 첫 설정`이라고 적고 `Commit to main(main에 올리기)` → `Push origin(올리기)`.
+   - 그 밖의 파일(`Assets/` 안 등)이 뜨면 파일 이름을 알려 주세요.
 
 ## 2. 조작 키 (모두)
 
@@ -30,7 +36,18 @@
 | 메뉴: 뒤로 | Esc, Backspace |
 | 옵션 탭 넘기기 | Q / E, PageUp / PageDown, 탭 클릭 |
 
-개발용 키 (에디터·개발 빌드만): 서식지 안 F1~F5(4번 참고), 마을 F5(냥 100, 재료 10개씩, 5번 참고). 개발용 스위치: `UiRoot.SkipTitle = true`면 타이틀 없이 시작 (코드에서만).
+개발용 키 (에디터·개발 빌드만, 키 변경 안 됨):
+
+| 어디서 | 키 | 하는 일 |
+|---|---|---|
+| 서식지 | F1 | 숨은 괴물 덤불 앞으로 순간이동 (걸어 다닐 때) |
+| 서식지 | F2 | 냥 +50, 재료 5가지 +5씩 |
+| 서식지 | F3 | 지금 달래기 바로 성공 (달래기 중) |
+| 서식지 | F4 | 사나운 괴물 바로 나오기 |
+| 서식지 | F5 | 사나운 괴물 지치게 하기 (나와 있을 때) |
+| 마을 | F5 | 냥 100, 재료 5가지(나무·갈대·돌·이끼·송곳니) 10개씩 |
+
+Game(게임) 창을 한 번 눌러 포커스를 준 뒤 눌러야 한다. 개발용 스위치: `UiRoot.SkipTitle = true`면 타이틀 없이 시작 (코드에서만).
 
 ## 3. 메뉴·옵션·튜토리얼 (UI)
 
@@ -138,9 +155,10 @@
 
 ## 6. 그림 (그림)
 
-**그림 만들기 메뉴** (1번 준비 3단계)
-- [ ] 메뉴를 누르면 Console(콘솔)에 "그림 만들기 끝: 그림 N장"이 뜬다. 노란 "그림 규칙:" 경고가 있으면 그 줄을 알려 주세요.
-- [ ] "Sprite Atlas V2가 꺼져 있어" 경고가 뜨면 `Edit(편집) → Project Settings(프로젝트 설정) → Editor(에디터) → Sprite Packer(스프라이트 패커) → Mode(모드)`를 `Sprite Atlas V2 - Enabled(켜짐)`로 바꾸고 메뉴를 다시 누른다.
+**그림 만들기** (1번 준비 4단계, 에디터가 스스로 돌린다)
+- [ ] Console(콘솔)에 "그림 만들기 끝: 그림 N장"이 뜬다. 노란 "그림 규칙:" 경고가 있으면 그 줄을 알려 주세요.
+- [ ] Sprite Packer(스프라이트 패커)는 스스로 Sprite Atlas V2로 켜진다. 그래도 "Sprite Atlas V2가 꺼져 있어" 경고가 뜨면 `Edit(편집) → Project Settings(프로젝트 설정) → Editor(에디터) → Sprite Packer(스프라이트 패커) → Mode(모드)`를 `Sprite Atlas V2 - Enabled(켜짐)`로 바꾸고 메뉴 `Bramble Song → 그림 만들기`를 누른다.
+- [ ] Unity를 껐다 다시 열면 "[Art] … 새로 만들어요"가 다시 뜨지 않는다(바뀐 원본이 없으니까).
 - [ ] Project(프로젝트) 창 `Assets/_Project/Art/Generated/Sprites`에 PNG가 생기고, 아무 그림이나 골라 Inspector(인스펙터)에서 Pixels Per Unit(유닛당 픽셀) 16, Filter Mode(필터) Point(점), Compression(압축) None(없음)인지 본다.
 - [ ] 메뉴를 한 번 더 눌러도 "새로 쓴 것 0장"이고, GitHub Desktop 변경 목록이 비어 있다.
 - [ ] Play 중에 메뉴를 누르면 만들지 않고 "Play를 멈춘 뒤 다시" 안내만 뜬다.
