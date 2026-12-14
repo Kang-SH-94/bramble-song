@@ -8,6 +8,7 @@ using System.IO;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Settings
 {
@@ -15,12 +16,14 @@ namespace BrambleSong.Settings
     {
         private const string FileName = "settings.json";
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static SettingsData data;
 
         /// <summary>
         /// 옵션이 바뀌어 적용된 뒤 울린다.
         /// 받는 곳: 옵션 화면(칸 글자 새로 쓰기), 소리 스레드의 음악·효과음 재생기(MusicGain·SfxGain 다시 읽기).
         /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action Changed;
 
         public static SettingsData Data
@@ -127,6 +130,7 @@ namespace BrambleSong.Settings
         // ProjectSettings/QualitySettings.asset에 저장되어 GitHub Desktop 변경 목록에 뜬다(작업 규칙 4번).
         // 그래서 처음 바꾸기 전 값을 기억해 두었다가 Play를 멈출 때 되돌린다. 빌드에서는 아무 일도 안 한다.
 #if UNITY_EDITOR
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int editorVSyncBeforePlay = -1;
 
         private static void RememberEditorVSync()

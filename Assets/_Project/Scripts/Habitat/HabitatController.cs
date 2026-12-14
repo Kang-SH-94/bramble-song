@@ -1185,7 +1185,7 @@ namespace BrambleSong
         /// </summary>
         private void DevKeys()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
             var k = UnityEngine.InputSystem.Keyboard.current;
             if (k == null) return;
             if (k.f1Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)

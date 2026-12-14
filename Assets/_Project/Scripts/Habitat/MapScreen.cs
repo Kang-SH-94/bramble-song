@@ -6,6 +6,7 @@ using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
@@ -15,7 +16,15 @@ namespace BrambleSong
         private DayEndReport lastReport;
         private bool showReport;
         /// <summary>서식지에서 돌아올 때 서식지가 넣어 둔다. 지도가 한 번 보여 주고 비운다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static VisitSummary PendingSummary;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            PendingSummary = null; // 지난 Play의 다녀온 결과가 첫 지도에 뜨지 않게
+        }
         private VisitSummary summary;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

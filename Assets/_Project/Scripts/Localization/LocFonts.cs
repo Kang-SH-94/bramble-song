@@ -4,6 +4,7 @@
 using BrambleSong.Logic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Localization
 {
@@ -12,6 +13,7 @@ namespace BrambleSong.Localization
         /// <summary>이 글꼴은 12px 격자로 그려졌다. 글자 크기를 이 수의 배수로 써야 픽셀이 번지지 않는다.</summary>
         public const int PixelGrid = 12;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Font[] cache = new Font[3];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -5,15 +5,26 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
     public static class SpriteRegistry
     {
         /// <summary>그림 스레드가 꽂는다. 모르는 키는 null을 돌려준다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static Func<string, Sprite> Provider;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<string, Sprite> placeholders = new Dictionary<string, Sprite>();
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            placeholders.Clear();
+            // Provider는 PixelArtRegistryHook이 BeforeSceneLoad에서 다시 꽂는다.
+        }
 
         public static Sprite Get(string key)
         {

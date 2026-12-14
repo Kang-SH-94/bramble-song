@@ -4,6 +4,7 @@
 using BrambleSong.Localization;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
@@ -32,8 +33,18 @@ namespace BrambleSong.UI
 
         // 스타일 묶음: [크기 단계 1~5][정렬 0 왼쪽, 1 가운데, 2 오른쪽][글꼴 칸 0 지금 언어, 1 ja, 2 zh, 3 ko]
         private static readonly GUIStyle[,,] styles = new GUIStyle[MaxSizeStep + 1, 3, 4];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int stylesForScale;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Font stylesForFont;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            stylesForScale = 0;
+            stylesForFont = null; // 글자 모양 표를 다음에 그릴 때 새로 만든다
+        }
 
         public static Rect ToScreen(UiRect r)
         {
@@ -217,6 +228,7 @@ namespace BrambleSong.UI
         /// <summary>에디터에서만: 칸보다 긴 글자를 한 번씩 알린다. 번역이 길어져 잘리는 것을 테스트 전에 잡는다.</summary>
         private static class OverflowCheck
         {
+            [NoAutoStaticsCleanup] // 에디터 경고를 한 번만 찍으려는 기록이라 Play 사이에 남아도 된다
             private static readonly System.Collections.Generic.HashSet<string> reported = new System.Collections.Generic.HashSet<string>();
 
             public static void Check(string text, GUIStyle style, float width)

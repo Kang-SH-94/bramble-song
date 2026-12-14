@@ -28,6 +28,8 @@ jobs:
         run: python3 tools/check_obsolete_api.py
       - name: OnGUI 그리기 순서(GUI.depth)를 맨 앞에서 정하는지 검사
         run: python3 tools/check_gui_depth.py
+      - name: 정적 변수가 빠른 Play에서 지난 값을 끌고 오지 않는지 검사
+        run: python3 tools/check_statics.py
 
   font-check:
     runs-on: ubuntu-latest

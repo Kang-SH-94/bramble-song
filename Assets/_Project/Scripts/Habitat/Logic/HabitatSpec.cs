@@ -1,6 +1,7 @@
 // 역할: 서식지 한 곳의 정해진 값(숨는 자리, 시간대별 위험도, 나오는 사나운 괴물).
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 자리 좌표는 서식지 화면 왼쪽 아래를 (0,0)으로 한 타일 단위다.
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
@@ -44,6 +45,7 @@ namespace BrambleSong.Logic
         /// <summary>들어오고 나가는 곳(아래 가운데).</summary>
         public static readonly GridPoint Entrance = new GridPoint(32, 1);
 
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<HabitatId, HabitatSpec> all;
 
         public static IReadOnlyDictionary<HabitatId, HabitatSpec> All

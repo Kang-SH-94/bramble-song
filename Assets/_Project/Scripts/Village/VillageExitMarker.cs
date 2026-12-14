@@ -4,6 +4,7 @@
 // 움직임은 천천히 1픽셀 위아래로만 (깜빡임·번쩍임 없이, 눈이 편하게).
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Village
 {
@@ -16,8 +17,19 @@ namespace BrambleSong.Village
 
         private static readonly Color ArrowColor = new Color(0.98f, 0.86f, 0.55f);
         private static readonly GUIContent measure = new GUIContent();
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string measuredText;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float measuredScale, measuredWidth;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            measuredText = null;
+            measuredScale = 0;
+            measuredWidth = 0;
+        }
 
         public static void Draw(LowResView view, float s, string text)
         {

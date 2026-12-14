@@ -7,15 +7,18 @@ using System.IO;
 using BrambleSong.Logic;
 using BrambleSong.Settings;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Guide
 {
     public static class Tutorial
     {
         private const string FileName = "tutorial.json";
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static TutorialFlow flow;
 
         /// <summary>단계가 바뀌었을 때 울린다. 받는 곳: TutorialDirector(안내 글 새로 만들기).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action Changed;
 
         private static string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }

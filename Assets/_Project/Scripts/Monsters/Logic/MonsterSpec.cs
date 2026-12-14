@@ -1,6 +1,7 @@
 // 역할: 괴물 한 종의 정해진 값(사는 곳, 나오는 때, 좋아하는 악기, 기분, 능력치 기본값).
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). Unity 쪽 MonsterDefinition(ScriptableObject)이 이 값을 만들어 넘긴다.
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
@@ -50,6 +51,7 @@ namespace BrambleSong.Logic
     /// <summary>첫 버전 괴물 목록. 웹 시험판 3의 값을 그대로 옮겼다.</summary>
     public static class MonsterCatalog
     {
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<string, MonsterSpec> all;
 
         public static IReadOnlyDictionary<string, MonsterSpec> All

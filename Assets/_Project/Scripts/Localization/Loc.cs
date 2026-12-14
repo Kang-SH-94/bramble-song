@@ -4,6 +4,7 @@
 using System;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Localization
 {
@@ -11,11 +12,15 @@ namespace BrambleSong.Localization
     {
         private const string TableResourcePath = "Strings";
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static LocalizationTable table;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Language current = Language.Korean;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool languageChosen;
 
         /// <summary>언어가 바뀐 뒤 울린다. 받는 곳: 메뉴·옵션·HUD 화면(글자를 다시 넣는다), LocFonts(글꼴 바꾸기).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action LanguageChanged;
 
         public static Language Current

@@ -8,6 +8,7 @@ using BrambleSong.Localization;
 using BrambleSong.Logic;
 using BrambleSong.Settings;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
@@ -17,7 +18,15 @@ namespace BrambleSong.UI
         private const double LeadIn = 1.2;        // 첫 박자까지 두 박 쉬기
         private const int BeatsToSchedule = 24;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static AudioClip clickClip;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            clickClip = null;
+        }
 
         private readonly List<double> deltas = new List<double>();
         private GameObject audioObject;

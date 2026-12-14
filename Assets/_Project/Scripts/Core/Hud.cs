@@ -4,19 +4,33 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
     public static class Hud
     {
         /// <summary>번역표에서 글자를 찾는다. 없으면 null. UI 스레드의 Loc.Get을 꽂는다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static Func<string, string> Localizer;
 
         /// <summary>UI 스레드가 꽂는 글꼴. 없으면 OS 한글 글꼴을 쓴다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static Font CustomFont;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Font fallbackFont;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<int, GUIStyle> styles = new Dictionary<int, GUIStyle>();
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            fallbackFont = null;
+            styles.Clear(); // 지난 Play의 글꼴을 쥔 글자 모양을 버린다
+            // Localizer·CustomFont는 LocHookup이 BeforeSceneLoad에서 다시 꽂는다.
+        }
 
         /// <summary>번역 키로 글자를 받는다. 번역표에 없으면 한국어 기본 글자를 쓴다.</summary>
         public static string Text(string key, string koreanFallback)

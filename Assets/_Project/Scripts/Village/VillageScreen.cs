@@ -6,6 +6,7 @@ using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Village
 {
@@ -49,7 +50,15 @@ namespace BrambleSong.Village
         /// </summary>
         public static bool IsPanelOpen { get { return Time.frameCount - lastPanelFrame <= 1; } }
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int lastPanelFrame = -10;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            lastPanelFrame = -10;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -83,7 +92,7 @@ namespace BrambleSong.Village
             SpawnPlayer();
             SpawnCompanions();
             RefreshPrompts();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
             gameObject.AddComponent<VillageDevKeys>().Toast = Toast;
 #endif
             if (root.Day.IsOver)

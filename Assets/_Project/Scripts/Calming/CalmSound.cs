@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong
 {
@@ -24,6 +25,7 @@ namespace BrambleSong
 
     public static class CalmSound
     {
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static ICalmSoundBackend Backend;
 
         /// <summary>
@@ -32,7 +34,16 @@ namespace BrambleSong
         /// </summary>
         public static double InputOffsetSeconds { get { return BrambleSong.Settings.GameSettings.AudioOffsetMs / 1000.0; } }
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static FallbackSynth fallback;
+
+        // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Backend = null; // AudioCalmBackend가 BeforeSceneLoad에서 다시 꽂는다
+            fallback = null; // 지난 Play의 임시 소리 오브젝트는 이미 지워졌다
+        }
 
         public static ICalmSoundBackend Current
         {
