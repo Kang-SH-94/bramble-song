@@ -37,6 +37,7 @@ namespace BrambleSong.Village
         private int nearSpot = -1;
         private string[] promptTexts;
         private string exitMarkerText;
+        private string[] plotSignTexts;
 
         private readonly Queue<string> toasts = new Queue<string>();
         private string currentToast;
@@ -367,10 +368,14 @@ namespace BrambleSong.Village
         private void RefreshPrompts()
         {
             if (promptTexts == null) promptTexts = new string[(int)VillageSpot.Cabin + 1];
+            if (plotSignTexts == null) plotSignTexts = new string[(int)VillageSpot.Cabin + 1];
             var save = ctx.Save;
             foreach (var b in VillageRules.FirstVersionBuildings)
             {
                 int i = (int)VillageLayout.SpotOf(b);
+                plotSignTexts[i] = save.LevelOf(b) <= 0
+                    ? VillageText.Format("village.plot_sign", "{0} 지을 곳", VillageText.BuildingName(b))
+                    : null;
                 promptTexts[i] = save.LevelOf(b) <= 0
                     ? VillageText.Format("village.prompt.build", "{0} 짓기", VillageText.BuildingName(b))
                     : VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.BuildingName(b));
@@ -394,8 +399,10 @@ namespace BrambleSong.Village
 
             if (openPanel != null)
             {
-                float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 60 * s, 300 * s);
-                var area = new Rect(view.x + (view.width - w) / 2, view.y + 34 * s, w, h);
+                // 창 높이는 내용에 맞춘다(빈 곳이 크게 남지 않게). 화면보다 크면 화면에 맞추고 안에서 굴려 본다.
+                float w = Mathf.Min(view.width - 20 * s, VillagePanel.Width * s);
+                float h = Mathf.Min(view.height - 44 * s, openPanel.PreferredHeight(w));
+                var area = new Rect(Mathf.Round(view.x + (view.width - w) / 2), view.y + 34 * s, w, h);
                 bool close;
                 openPanel.Draw(area, out close);
                 if (close) ClosePanel();
@@ -439,6 +446,8 @@ namespace BrambleSong.Village
 
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
+            // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지)
+            if (openPanel == null && !DexPanel.IsOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts);
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {

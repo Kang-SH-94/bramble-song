@@ -104,6 +104,22 @@ namespace BrambleSong.Village
             }
         }
 
+        /// <summary>
+        /// 이유 글. 재료가 모자라면 무슨 재료를 어디서 구하는지까지 알려 준다(테스트 지적: 북에 쓸 돌이 어디서 나오는지 몰랐다).
+        /// 저장 값이 바뀔 때만 불린다(창이 글을 만들어 둔다).
+        /// </summary>
+        public static string UpgradeReason(UpgradeResult r, CostView cost)
+        {
+            if (r != UpgradeResult.NotEnoughMaterials || cost == null || cost.FirstShortMaterial == null) return UpgradeReason(r);
+            var m = cost.FirstShortMaterial.Value;
+            var where = BuildingRules.HabitatsWith(m);
+            if (where.Length == 0)
+                return Format("village.reason.material_fierce", "{0}이(가) 모자라요. 사나운 괴물을 지치게 하면 얻어요", MaterialName(m));
+            string names = "";
+            for (int i = 0; i < where.Length; i++) names += (i > 0 ? " · " : "") + BrambleSong.HintText.HabitatName(where[i]);
+            return Format("village.reason.material_where", "{0}이(가) 모자라요. {1}에서 주워 와요", MaterialName(m), names);
+        }
+
         public static string BreedReason(BreedCheck r)
         {
             switch (r)
