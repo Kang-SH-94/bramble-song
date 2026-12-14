@@ -449,6 +449,10 @@ calm.note.do	도	Do	ド	Do
 calm.note.re	레	Re	レ	Re
 calm.note.mi	미	Mi	ミ	Mi
 calm.note.sol	솔	Sol	ソ	Sol
+calm.drum.low	둥	Boom	ドン	咚
+calm.drum.mid	덩	Dum	ドコ	嘭
+calm.drum.high	딱	Tak	カッ	嗒
+calm.drum.slap	탁	Slap	パン	啪
 village.ranch.wants	{0} 구역을 좋아해요(목장 {1}레벨)	Likes the {0} area (Ranch Lv {1})	{0}エリアが好き(牧場レベル{1})	喜欢{0}区(牧场等级{1})
 dex.title	괴물 도감  {0} / {1}	Monster Book  {0} / {1}	怪物図鑑  {0} / {1}	怪物图鉴  {0} / {1}
 dex.fierce	사나운 괴물	Fierce monster	荒ぶる怪物	凶猛怪物
@@ -533,3 +537,6 @@ calm.g.interrupt	아직 부르는 중이에요	Still calling	まだよんでい�
 calm.g.free	자유 가락	Free tune	自由な旋律	自由旋律
 calm.g.countin	괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.	The monster calls with gestures. Answer with the same keys next bar.	怪物が仕草でよびかけます。次の小節で同じキーでこたえて。	怪物先用动作呼唤，下一小节用同样的键回应。
 habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올라요.	You found its favorite tune! Calm rises a lot.	好きな旋律を見つけた！やすらぎが大きく上がります。	找到了它最爱的旋律！安心值大幅上升。
+habitat.calm_tastes_saved	알아낸 취향을 도감에 적었어요.	Tastes you learned were added to the guide.	わかった好みを図鑑に書きました。	已将了解到的喜好记入图鉴。
+calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: {0}	最爱旋律：{0}
+dex.calm_tastes	알아낸 취향: {0}	Tastes: {0}	わかった好み: {0}	已知喜好：{0}
