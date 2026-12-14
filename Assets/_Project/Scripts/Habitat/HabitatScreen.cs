@@ -112,7 +112,7 @@ namespace BrambleSong
             float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
             var r = new Rect(p.x - w / 2, p.y - 12 * s, w, 22 * s);
             Hud.Box(r, 0.7f);
-            Hud.KeyCap(r.x + 4 * s, r.y + 1 * s, PlayInput.KeyName("Interact"), text);
+            Hud.KeyCap(r.x + 4 * s, r.y + 1 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
 
         private void DrawMessages(Rect area, float s)
@@ -152,7 +152,7 @@ namespace BrambleSong
             float x = area.x + 8 * s;
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("key.move", "이동"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), Hud.Text("key.sneak", "살금살금"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.interact", "살피기"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.interact", "살피기"), ClickAction.Interact);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;
@@ -170,7 +170,7 @@ namespace BrambleSong
                     cheer = cheerWaitText;
                 }
                 else cheer = Hud.Text("key.cheer", "응원");
-                Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer);
+                Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer, ClickAction.Cheer);
             }
         }
     }

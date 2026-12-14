@@ -112,7 +112,9 @@ namespace BrambleSong
                 bool owned = GameRoot.Instance.Save.OwnedInstruments.Contains(inst);
                 bool tried = c.Probe != null && c.Probe.WasTried(inst);
                 var box = new Rect(x, y, 186 * s, 44 * s);
-                Hud.Fill(box, owned ? (tried ? new Color(0.2f, 0.16f, 0.14f) : new Color(0.16f, 0.24f, 0.19f)) : new Color(0.12f, 0.12f, 0.12f));
+                // 악기 칸을 마우스로 눌러도 그 악기를 들려준다(숫자 키와 같은 길). 올리면 조금 밝아진다.
+                bool hover = owned && !tried && Hud.ClickArea(box, ClickAction.Note0 + i);
+                Hud.Fill(box, owned ? (tried ? new Color(0.2f, 0.16f, 0.14f) : hover ? new Color(0.22f, 0.32f, 0.25f) : new Color(0.16f, 0.24f, 0.19f)) : new Color(0.12f, 0.12f, 0.12f));
                 string key = GameInput_PlayLabel(i);
                 string label = HintText.InstrumentName(inst);
                 string state = !owned ? Hud.Text("calm.probe.not_owned", "아직 없어요") : tried ? Hud.Text("calm.probe.no_reaction", "반응 없음") : Hud.Text("calm.probe.try", "들려주기");
@@ -299,7 +301,9 @@ namespace BrambleSong
                 // 빈 길 가운데에 시작 키 안내. 키 이름은 지금 설정된 키(옵션에서 바꾼 키)로 보여 준다.
                 Hud.Fill(new Rect(lanes.x - 2 * s, hitY - 1 * s, lanes.width + 4 * s, 3 * s), new Color(0.95f, 0.92f, 0.84f, 0.9f));
                 float py = lanes.y + lanes.height * 0.35f;
-                Hud.KeyCap(lanes.center.x - 18 * s, py, PlayInput.KeyName("Interact"), "");
+                // 빈 길 전체를 눌러도 시작한다(마우스로도 할 수 있게). 올려 두면 길이 살짝 밝아진다.
+                if (Hud.ClickArea(lanes, ClickAction.Interact)) Hud.Fill(lanes, new Color(1, 1, 1, 0.05f));
+                Hud.KeyCap(lanes.center.x - 18 * s, py, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
                 GUI.Label(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true));
                 return;
             }
@@ -519,7 +523,7 @@ namespace BrambleSong
             GUI.Label(new Rect(lx, ly, fw, rhythmH), resRhythm, body); ly += rhythmH;
             GUI.Label(new Rect(lx, ly, fw, rewardH), resReward, bold); ly += rewardH;
             if (resRanchFull != null) GUI.Label(new Rect(lx, ly, fw, fullH), resRanchFull, body);
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), resContinue); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), resContinue, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
         }
 
         private static Color RankColor(CalmRank r)

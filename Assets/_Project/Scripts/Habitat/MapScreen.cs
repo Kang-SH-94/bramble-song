@@ -57,7 +57,13 @@ namespace BrambleSong
             AudioService.PlayWeatherAmbience(null);
             summary = PendingSummary;
             PendingSummary = null;
+            // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
+            // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
+            escBlocker = () => summary != null || HasVillage;
+            BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
+
+        private System.Func<bool> escBlocker;
 
         private void Update()
         {
@@ -89,7 +95,7 @@ namespace BrambleSong
             }
             if (root.Day.IsOver)
             {
-                if (PlayInput.Confirm || PlayInput.Interact) FinishDay(root);
+                if (PlayInput.Confirm || PlayInput.Interact || (PlayInput.Back && HasVillage)) FinishDay(root);
                 return;
             }
             var move = PlayInput.Move;
@@ -173,7 +179,7 @@ namespace BrambleSong
                 var r = new Rect(area.center.x - 180 * s, area.center.y - 40 * s, 360 * s, 80 * s);
                 Hud.Box(r);
                 GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.day_over", "오늘은 밤까지 다 다녀왔어요."), Hud.Style(12, TextAnchor.MiddleCenter, true));
-                Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"));
+                Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"), ClickAction.Interact);
                 return;
             }
 
@@ -190,6 +196,8 @@ namespace BrambleSong
                 Hud.Box(r, i == selected ? 0.95f : 0.6f);
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), (i + 1) + ". " + HintText.HabitatName(h), Hud.Style(12, TextAnchor.UpperLeft, true));
+                // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
                 var level = HabitatCatalog.LevelOf(spec.Danger(slot));
                 string danger;
@@ -218,15 +226,38 @@ namespace BrambleSong
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"));
-            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"), ClickAction.Back);
             DexPanel.Draw(area, s);
+        }
+
+        // 카드마다 "재료: 돌 · 갈대" 글. OnGUI는 한 프레임에 여러 번 불리니 언어가 바뀔 때만 다시 만든다.
+        private readonly string[] materialsTexts = new string[4];
+        private Language materialsLanguage;
+        private bool materialsBuilt;
+
+        private string MaterialsText(HabitatId h)
+        {
+            if (!materialsBuilt || materialsLanguage != BrambleSong.Localization.Loc.Current)
+            {
+                materialsBuilt = true;
+                materialsLanguage = BrambleSong.Localization.Loc.Current;
+                for (int i = 0; i < materialsTexts.Length; i++)
+                {
+                    var mats = BuildingRules.MaterialsOf((HabitatId)i);
+                    string names = "";
+                    for (int m = 0; m < mats.Length; m++) names += (m > 0 ? " · " : "") + HintText.MaterialName(mats[m]);
+                    materialsTexts[i] = Hud.Format("map.materials", "재료: {0}", names);
+                }
+            }
+            return materialsTexts[(int)h];
         }
 
         private void OnDestroy()
         {
             DexPanel.Close();
+            if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
         }
 
         /// <summary>카드 위에 마우스를 올리면 그 카드를 고르고, 왼쪽 단추로 누르면 그곳으로 간다.</summary>
@@ -287,7 +318,7 @@ namespace BrambleSong
                 GUI.Label(new Rect(r.x + 16 * s, ly, lineW, lh), lines[i], lineStyle);
                 ly += lh;
             }
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
 
         private void DrawReport(Rect area, float s)
@@ -298,7 +329,7 @@ namespace BrambleSong
             if (lastReport != null)
                 GUI.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
                     Hud.Format("map.report_income", "목장 수입 +{0}냥", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"));
+            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
     }
 }
