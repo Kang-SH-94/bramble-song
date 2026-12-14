@@ -55,7 +55,7 @@ namespace BrambleSong.Tests
         [Test]
         public void DoorsAreOnPathsAndNotBlocked()
         {
-            for (int i = 0; i <= (int)VillageSpot.Cabin; i++)
+            for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
                 float x, y;
                 VillageLayout.DoorOf((VillageSpot)i, out x, out y);
@@ -71,7 +71,7 @@ namespace BrambleSong.Tests
         {
             Assert.LessOrEqual(VillageLayout.Pen.XMax, VillageLayout.HalfWidth);
             Assert.GreaterOrEqual(VillageLayout.Pen.Y, -VillageLayout.HalfHeight);
-            for (int i = 0; i <= (int)VillageSpot.Cabin; i++)
+            for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
                 var f = VillageLayout.Footprint((VillageSpot)i);
                 Assert.GreaterOrEqual(f.X, -VillageLayout.HalfWidth);

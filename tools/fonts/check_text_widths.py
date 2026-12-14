@@ -51,6 +51,10 @@ RULES = [
     ("credits.title", 600), ("credits.maker", 600), ("credits.line.", multi(2, 608)),
     # 마을 창 (Scripts/Village/Panels). 창 너비 640, 내용 종이 620, 굴려 보기 막대 16을 뺀 카드 너비 592 기준.
     # 칸 너비를 바꾸면 여기도 고친다. 버튼은 (버튼 너비 - 안쪽 여백 8).
+    # 의뢰 게시판 창(RequestPanel): 카드 592 - 그림 칸 62 - 버튼 104 - 여백 8 = 글 칸 418, 진행 "8/8" 자리 40을 뺀 목표 글 378.
+    ("village.board.give", 96 - 8), ("village.board.drop_confirm", 96 - 8), ("village.board.drop", 96 - 8),
+    ("village.board.empty", 572), ("village.board.done", 580), ("village.board.name", 254),
+    ("request.giver.", 418), ("request.", 378),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
     ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
 ("village.shop.instruments", 580),
