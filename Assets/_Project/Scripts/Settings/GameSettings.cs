@@ -111,6 +111,7 @@ namespace BrambleSong.Settings
         private static void Apply(SettingsData d, bool firstTime)
         {
             // 수직동기화를 켜면 targetFrameRate는 무시된다. 끄면 고른 프레임 제한을 쓴다.
+            RememberEditorVSync();
             QualitySettings.vSyncCount = d.VSync ? 1 : 0;
             Application.targetFrameRate = d.VSync ? -1 : d.FrameLimit;
 
@@ -121,6 +122,30 @@ namespace BrambleSong.Settings
             // 에디터 Game 창 크기는 바꾸지 않는다 (에디터에서는 해상도 적용이 무시되고 경고만 난다).
             if (!Application.isEditor) ApplyScreen(d, firstTime);
         }
+
+        // 왜: 에디터에서 Play 중에 QualitySettings를 바꾸면 Play를 멈춰도 되돌아가지 않고
+        // ProjectSettings/QualitySettings.asset에 저장되어 GitHub Desktop 변경 목록에 뜬다(작업 규칙 4번).
+        // 그래서 처음 바꾸기 전 값을 기억해 두었다가 Play를 멈출 때 되돌린다. 빌드에서는 아무 일도 안 한다.
+#if UNITY_EDITOR
+        private static int editorVSyncBeforePlay = -1;
+
+        private static void RememberEditorVSync()
+        {
+            if (editorVSyncBeforePlay >= 0) return;
+            editorVSyncBeforePlay = QualitySettings.vSyncCount;
+            UnityEditor.EditorApplication.playModeStateChanged += RestoreEditorVSync;
+        }
+
+        private static void RestoreEditorVSync(UnityEditor.PlayModeStateChange change)
+        {
+            if (change != UnityEditor.PlayModeStateChange.ExitingPlayMode) return;
+            UnityEditor.EditorApplication.playModeStateChanged -= RestoreEditorVSync;
+            QualitySettings.vSyncCount = editorVSyncBeforePlay;
+            editorVSyncBeforePlay = -1;
+        }
+#else
+        private static void RememberEditorVSync() { }
+#endif
 
         private static void ApplyScreen(SettingsData d, bool firstTime)
         {
