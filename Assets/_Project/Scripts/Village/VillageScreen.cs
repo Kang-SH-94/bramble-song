@@ -518,7 +518,11 @@ namespace BrambleSong.Village
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
             ready += MilestoneRules.ClaimableCount(save); // 받을 수 있는 수집 기록 보상도 같이 알린다
             for (int i = 0; i < NeighborRules.Count; i++)
+            {
                 neighborPrompts[i] = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", NeighborText.Name((NeighborId)i));
+                int hearts = FriendshipRules.Hearts(save, (NeighborId)i);
+                if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
+            }
             plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
         }
 

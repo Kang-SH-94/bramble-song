@@ -84,7 +84,7 @@ namespace BrambleSong.Logic
         {
             string id = UnmetSpecies(save);
             if (id != null) lines.Add(new NeighborLine { Key = RumorKey(MonsterCatalog.Get(id)), Monster = id });
-            else lines.Add(new NeighborLine { Key = "neighbor.miru.all_met" });
+            else lines.Add(new NeighborLine { Key = FriendshipRules.MiruTellsRare(save) ? "neighbor.miru.all_met_rare" : "neighbor.miru.all_met" });
         }
 
         // 꼬마: 목장 괴물 하나가 좋아하는 악기(저녁 연주를 고르는 데 쓴다).
@@ -121,15 +121,18 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 아직 친해지지 않은 순한 괴물 하나(날마다 바뀐다). 드문·사나운 괴물은 빼서 쉬운 목표부터 알려 준다.
+        /// 아직 친해지지 않은 괴물 하나(날마다 바뀐다). 사나운 괴물은 빼고, 드문 괴물은 미루와 친해진 뒤에만(쉬운 목표부터).
         /// Dictionary 순서에 기대지 않게 이름순으로 정렬한다. 모두 만났으면 null.
         /// </summary>
         public static string UnmetSpecies(SaveData save)
         {
+            bool rare = FriendshipRules.MiruTellsRare(save);
             var pool = new List<string>();
             foreach (var spec in MonsterCatalog.All.Values)
             {
-                if (spec.IsFierce || spec.IsRare || spec.Habitats.Length == 0) continue;
+                // 사나운 괴물은 늘 빼고, 드문 괴물(전설 포함)은 미루와 친해진 뒤에만 알려 준다(FriendshipRules).
+                if (spec.IsFierce || spec.Habitats.Length == 0) continue;
+                if (spec.IsRare && !rare) continue;
                 bool met = false;
                 foreach (var d in save.Dex) if (d.SpeciesId == spec.Id && d.Caught) { met = true; break; }
                 if (!met) pool.Add(spec.Id);

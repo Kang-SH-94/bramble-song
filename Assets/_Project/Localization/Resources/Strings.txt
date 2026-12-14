@@ -441,6 +441,10 @@ village.prompt.board	의뢰 게시판 보기	Read the request board	依頼の掲
 village.toast.board_new	의뢰 게시판에 새 의뢰가 붙었어요	New requests are on the board	掲示板に新しい依頼が貼られました	告示板上贴出了新的委托
 village.toast.request_done	의뢰 완료: {0} (+{1}냥)	Request done: {0} (+{1} coins)	依頼達成：{0}（+{1}コイン）	委托完成：{0}（+{1} 金币）
 village.toast.request_bonus	덤으로 {0} {1}개를 받았어요	You also got {0} x{1}	おまけに{0}を{1}個もらいました	另外得到了{0} {1}个
+village.hearts	♥{0}	♥{0}	♥{0}	♥{0}
+village.toast.friend_gift	{0}의 선물(♥{1}): {2} {3}개	Gift from {0} (♥{1}): {2} ×{3}	{0}からの贈り物（♥{1}）：{2} ×{3}	{0}的礼物（♥{1}）：{2} ×{3}
+village.toast.friend_gift_coins	{0}의 선물(♥{1}): {2} {3}개, +{4}냥	Gift from {0} (♥{1}): {2} ×{3}, +{4} coins	{0}からの贈り物（♥{1}）：{2} ×{3}、+{4}コイン	{0}的礼物（♥{1}）：{2} ×{3}，+{4} 金币
+village.toast.miru_rare	약초꾼 미루가 이제 드문 괴물 소문도 알려 줘요	Miru the herbalist now shares rumors of rare monsters	薬草摘みのミルが珍しい怪物の噂も教えてくれるようになりました	采药人米露现在也会告诉你稀有怪物的传闻
 request.deliver	{0} {1}개 가져다주기	Bring {1} {0}	{0}を{1}個届ける	送去{1}个{0}
 request.show	목장에 {0} 데려오기	Bring a {0} to the ranch	牧場に{0}を連れてくる	把{0}带回牧场
 request.feed	오늘 괴물 {0}마리에게 먹이 주기	Feed {0} monsters today	今日、怪物{0}匹にエサをあげる	今天给{0}只怪物喂食
@@ -460,6 +464,7 @@ neighbor.miru.rumor_time	{0}? {1}에서 봤다는 얘기가 있어요. {4}에 �
 neighbor.miru.rumor_weather	{0}? {1}에서 봤다는 얘기가 있어요. {4} 날씨에 나온대요.	{0}? Someone saw one at the {1}. It comes out in {4} weather.	{0}？{1}で見たって話よ。{4}の日に出るんですって。	{0}？听说有人在{1}见过。据说{4}天出现。
 neighbor.miru.rumor_any	{0}? {1}에서 봤다는 얘기가 있어요. 언제 가도 만날 수 있대요.	{0}? Someone saw one at the {1}. You can meet it any time.	{0}？{1}で見たって話よ。いつ行っても会えるんですって。	{0}？听说有人在{1}见过。什么时候去都能遇到。
 neighbor.miru.all_met	순한 괴물은 다 만나 봤군요! 드문 괴물 소문은 아직 못 들었어요.	You've met all the gentle monsters! No rumors of the rare ones yet.	おだやかな怪物にはみんな会えたのね！珍しい怪物の噂はまだ聞かないわ。	温顺的怪物你都见过了！稀有怪物的传闻还没听说。
+neighbor.miru.all_met_rare	소문난 괴물은 정말 다 만났네요! 이제 제가 배워야겠어요.	You've truly met every monster I've heard of! Now I should learn from you.	噂の怪物にほんとうに全部会えたのね！今度はわたしが教わらなきゃ。	传闻中的怪物你真的全见过了！现在该我向你学习了。
 neighbor.miru.chat.0	비 온 뒤 늪 냄새가 참 좋아요. 약초도 잘 자라고요.	The swamp smells lovely after rain. Herbs grow well, too.	雨上がりの沼はいい匂い。薬草もよく育つの。	雨后的沼泽味道真好，草药也长得好。
 neighbor.miru.chat.1	괴물들도 노래를 들으면 마음이 편해지나 봐요.	Monsters seem to relax when they hear a song, too.	怪物も歌を聴くと心がやすらぐみたい。	怪物听到歌声好像也会安心。
 neighbor.daon.empty	목장이 비었어요! 괴물 친구 데려오면 나도 보여 줘요!	The ranch is empty! Bring a monster friend and show me!	牧場がからっぽ！怪物の友だちを連れてきたら見せてね！	牧场空空的！带怪物朋友回来给我看看！
