@@ -1,6 +1,6 @@
 # 숲속 빈터 (glade): 바닥 타일(16x16, 피벗 가운데)과 소품(피벗 밑동).
 # bush는 괴물이 숨는 덤불, bush.rustle은 흔들리는 2장, exit는 나가는 길 표시.
-colors W=e4 a=g4 b=g3 c=g5 e=g1 f=y3 h=g2 i=g3 j=g4 k=ink m=s3 n=s4 o=g0 p=k2 s=s2 t=e1 u=e2 v=e3 w=c0 x=s1
+colors W=e4 a=g4 b=g3 c=g5 d=c1 e=g1 f=y3 h=g2 i=g3 j=g4 k=ink m=s3 n=s4 o=g0 p=k2 s=s2 t=e1 u=e2 v=e3 w=c0 x=s1
 
 sprite habitat.glade.ground
 size 16 16
@@ -23,39 +23,56 @@ aaaaaaaaaabbbaaa
 acaaaaaaaaaaaaaa
 ababaaaaaaaaaaca
 frame alt
-accaaaaaaaaaaaaa
+baaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-abbaaaaaaaaaaaaa
+aaaaccaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-acaaabbaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaacaaaaaaaaaa
-aaaaabbaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaacaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaccaaa
-aaaaaaaaaaaaaaaa
+aaaaaaaaaacaacaa
+aaaccaaacahaabaa
+aaaaaaaaahahaaaa
+caaaacaabaaaaaaa
+aaacahaaaaaaaaaa
+aaaahahaaaaaaabb
+aaaaaaaacaaaaaaa
+aaaaaaccbaaaaaac
+baaaaaababaaaaab
+aaaaaaaaaabbbaaa
+acaaaaaaaaaaaaaa
+ababaaaaaaaaaaca
 frame alt
-aaaaaaaaaababbaa
+baaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaab
+aaaaccaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaafcaaaaaaa
-aaaaaaaabaaaaaaa
-aaaaaaaaaaaaacaf
-aaaacaaaaaaaabaa
-caaaaaaaaaaaaaac
-abaaaaaaaaaaapaa
-aaaaaaaaaaaacaaa
-aaaabbaaaaaabaaa
-aaaaaaaaaaaaapaa
+aaaaaaaaaaaaacaa
+aaaccdaaaaahabaa
+aaaadfdaaaaaaaaa
+caaaadaabaaaaaaa
+aaaaaaaaaapaaaaa
+aaaaaaaaapfpaabb
+aaahaaaaaapaaaaa
+aaaaaaadaaaaaaac
+baaaaadfdaaaaaab
+aaaaaaadaabbbaaa
+acaaaaaaaaaaaaaa
+ababaaaaaaaaaaca
+frame alt
+baaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
+aaaaccaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-aaaaaaaapacaaaap
+aaaaaaaaaaaaacaa
+aaaccaaaaanmabaa
+aaaaaaaaaassxaaa
+caaaaccabaaaaaaa
+aaaaachaaaaaaaaa
+aaaaaaaaaccaaabb
+aaaaaaaaaachaaaa
+aaaaaaachaaaaaac
+baaaaaabaaaaaaab
+aaaaaaaaaabbbaaa
+acaaaaaaaaaaaaaa
+ababaaaaaaaaaaca
 
 sprite habitat.glade.tree
 size 46 50
