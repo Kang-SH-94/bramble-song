@@ -65,6 +65,7 @@ COMPOSITES = [
     # 의뢰 게시판 목표 글: 괴물·재료 이름 자리에 가장 긴 이름을 넣어 잰다(굵은 글자 몫으로 칸을 조금 좁힌다).
     ([r"milestone\.[a-z_]+"], 395 - 30, 1, 11, "수집 기록 이름(굵은 글자 몫)", "11"),
     ([r"request\.(deliver|show|feed|happy)"], 378 - 30, 1, 11, "의뢰 게시판 목표 글", "Windsparrow"),
+    ([r"village\.peddler\.(egg|bundle)$"], 428 - 20, 1, 11, "장터 물건 이름(굵은 글자 몫)", "Windsparrow"),
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
     ([r"village\.reason\.material_fierce"], 464, 1, 11, "마을 창 이유 줄(송곳니)", "Fang"),
     ([r"map\.(normal|danger)", "= · ", r"map\.fierce"], (VIEW_W - 40) // 2 - 20, 1, 11, "MapScreen 카드 위험 줄", "Raging Boar, Shadewolf"),

@@ -31,6 +31,7 @@
 - 픽셀 게임 안개(Stardew Valley 비 오는 날 아침 안개, Hyper Light Drifter의 흐르는 안개 층): 안개는 둥근 덩어리가 아니라 가로로 길고 얇은 띠가 여러 겹 다른 빠르기로 흐르고, 가장자리는 점무늬로 흐려진다. 우리는 굵은 가닥(160×26)과 가는 가닥(112×16)을 높이 칸마다 번갈아 깔고 겹마다 빠르기를 달리한다.
 - Stardew Valley 의뢰판(Help Wanted): 마을 게시판에 하루 한 장, 물건 가져다주기·잡기 같은 짧은 부탁과 보상 → 마을 의뢰 게시판(가져다주기, 목장에 데려오기, 먹이 주기, 기분 좋은 괴물).
 - Ooblets: 기한 없이 느긋하게 해 나가는 작은 할 일이 평화로운 분위기를 지킨다 → 의뢰는 기한·실패가 없고, 내려놓으면 다음 아침에 새로 붙는다.
+- Animal Crossing 떠돌이 상인·Stardew Valley 떠돌이 수레: 정해진 날에만 와서 그날만 다른 물건을 판다 → 사흘마다 오는 장터 상인(재료 꾸러미 2 + 아직 못 만난 괴물의 알 1).
 - Pokémon 도감 보상·Stardew Valley 박물관 기증 보상: 모은 수가 고비를 넘을 때마다 한 번씩 보상 → 의뢰 게시판 "수집 기록" 탭.
 - Rhythm Heaven·Melatonin(주고받기 리듬, https://www.gamedeveloper.com/design/finding-the-beat-through-environmental-cues-in-the-rhythm-game-melatonin): 노트 길 없이 화면 속 사물의 움직임과 소리로 박을 알려 준다. 우리는 괴물 몸짓(꼬리·앞발·귀·고개)이 부름이 되고 다음 마디에 대답하는 방식으로 따른다.
 - Wandersong(https://en.wikipedia.org/wiki/Wandersong): 정해진 악보 없이 노래 바퀴로 자유롭게 불어 세상과 이야기한다. 우리는 대답 마디의 빈 박을 자유 연주로 두고, 괴물 기분의 취향(좋아함·싫어함)을 알아내는 수집으로 잇는다.

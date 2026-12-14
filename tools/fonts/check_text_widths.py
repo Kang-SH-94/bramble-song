@@ -55,6 +55,9 @@ RULES = [
     ("village.board.give", 96 - 8), ("village.board.drop_confirm", 96 - 8), ("village.board.drop", 96 - 8),
     ("village.board.empty", 572), ("village.board.done", 580), ("village.board.name", 254),
     ("request.giver.", 418), ("request.", 378),
+    # 장터 창(PeddlerPanel): 카드 592 - 그림 칸 52 - 버튼 104 - 여백 8 = 글 칸 428.
+    ("village.peddler.away", 572), ("village.peddler.help", 580), ("village.peddler.sold", 96), ("village.peddler.name", 254),
+    ("village.peddler.", 428),
     # 수집 기록 탭: 카드 592 - 그림 칸 41 - 버튼 104 - 여백 8 = 439, 진행 "11/11" 자리 44를 뺀 이름 칸 395.
     ("milestone.", 395), ("village.board.claim", 96 - 8), ("village.board.claimed", 96), ("village.tab.requests", 300), ("village.tab.milestones", 300),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
