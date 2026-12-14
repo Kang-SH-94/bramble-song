@@ -154,17 +154,19 @@ namespace BrambleSong.Guide
         /// - 서식지: 위쪽 왼쪽·오른쪽 상자(y 8~54) 아래, 달래기 판(아래 가운데)과 먼 위쪽 가운데.
         /// - 마을: 위쪽 줄(y 6~28)과 알림(y 36~58) 아래. 건물 창이 열리면 창이 가운데를 덮으므로 아래쪽(알림 줄 위).
         /// - 지도: 서식지 카드가 위쪽을 채우므로 아래 키 안내 줄 바로 위.
+        /// 왜 viewTop·viewBottom: 마을·서식지·지도 HUD는 세계 그림(LowResView.ScreenRect) 기준으로 그린다. 창 크기가 480×270의 정수배가
+        /// 아니면 그림 위아래에 검은 띠가 생겨 그림이 아래로 내려온다. 화면 맨 위 기준으로 놓으면 마을 알림과 겹쳤다(2026-12-14 테스트).
         /// </summary>
-        private static int HintY(TutorialScreen screen, int logicalH, int boxH)
+        private static int HintY(TutorialScreen screen, int viewTop, int viewBottom, int boxH)
         {
             switch (screen)
             {
                 case TutorialScreen.Village:
-                    return BrambleSong.Village.VillageScreen.IsPanelOpen ? logicalH - 34 - 6 - boxH : 62;
+                    return BrambleSong.Village.VillageScreen.IsPanelOpen ? viewBottom - 34 - 6 - boxH : viewTop + 62;
                 case TutorialScreen.Map:
-                    return logicalH - 26 - 8 - boxH;
+                    return viewBottom - 26 - 8 - boxH;
                 default:
-                    return 60;
+                    return viewTop + 60;
             }
         }
 
@@ -188,7 +190,15 @@ namespace BrambleSong.Guide
             bool twoLines = textW + keyW + 24 > MaxHintWidth;
             bool hasBar = Tutorial.Flow.Meter01 > 0f && (shown.TextKey == "tutorial.move" || shown.TextKey == "tutorial.sneak");
             int boxH = (twoLines ? 44 : 28) + (hasBar ? 6 : 0);
-            var box = new UiRect((w - boxW) / 2, HintY(lastScreen, MenuDraw.LogicalHeight, boxH), boxW, boxH);
+            // 세계 그림 영역(논리 픽셀). GameRoot가 없으면(타이틀 등) 화면 전체.
+            int viewTop = 0, viewBottom = MenuDraw.LogicalHeight;
+            var root = GameRoot.Instance;
+            if (root != null && root.View != null && root.View.ScreenRect.height > 0)
+            {
+                viewTop = Mathf.CeilToInt(root.View.ScreenRect.y / s);
+                viewBottom = Mathf.FloorToInt(root.View.ScreenRect.yMax / s);
+            }
+            var box = new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
             MenuDraw.Panel(box);
             int x = box.X + 10;
             if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;

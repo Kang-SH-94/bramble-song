@@ -1146,9 +1146,9 @@ namespace BrambleSong
             float halfW = Units.ScreenWidth / 2f / Units.PixelsPerUnit;
             float halfH = Units.ScreenHeight / 2f / Units.PixelsPerUnit;
             Vector2 p = Player.transform.position;
-            Vector3 cur = cam.transform.position;
-            Vector2 goal = new Vector2(Mathf.Clamp(p.x, halfW, HabitatCatalog.Width - halfW), Mathf.Clamp(p.y, halfH, HabitatCatalog.Height - halfH));
-            Vector2 c = instant ? goal : Vector2.Lerp(new Vector2(cur.x, cur.y), goal, 1 - Mathf.Exp(-UnityEngine.Time.deltaTime * 8));
+            // 카메라는 플레이어를 바로 따라간다(늦게 따라가며 반올림하면 플레이어가 배경에 대해 1픽셀씩 떨려 끊겨 보였다).
+            // 플레이어 그림도 같은 픽셀 격자에 맞추므로(Actor.LateUpdate) 화면 가운데에 고정되어 부드럽게 보인다.
+            Vector2 c = new Vector2(Mathf.Clamp(p.x, halfW, HabitatCatalog.Width - halfW), Mathf.Clamp(p.y, halfH, HabitatCatalog.Height - halfH));
             // 픽셀 격자에 맞춰 떨림 없이(작업 규칙 10번: 픽셀이 번지지 않게).
             float ppu = Units.PixelsPerUnit;
             if (shakeLeft > 0)
