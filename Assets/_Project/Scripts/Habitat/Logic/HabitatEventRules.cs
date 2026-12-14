@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace BrambleSong.Logic
 {
     /// <summary>사건 종류. 저장·번역 키에 쓰므로 숫자를 직접 적고 끝에만 더한다.</summary>
-    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2 }
+    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3 }
 
     public sealed class HabitatEventPlan
     {
@@ -21,6 +21,9 @@ namespace BrambleSong.Logic
         public PhraseKind[] Phrase = new PhraseKind[0];
         /// <summary>무리가 좋아하는 토막. 이 토막으로 꾀면 두 배로 끌린다.</summary>
         public PhraseKind HerdFavorite;
+        /// <summary>길 잃은 괴물이 우는 가락(같은 토막으로 대답하면 따라온다)과 돌아갈 덤불 번호.</summary>
+        public PhraseKind LostCall;
+        public int LostHomeSpot = -1;
         public string HerdSpecies;
         public int HerdCount;
         /// <summary>들어온 뒤 몇 초에 무리가 나타나는지.</summary>
@@ -45,6 +48,11 @@ namespace BrambleSong.Logic
         public const double LureRange = 6;
         /// <summary>무리를 꾀어 다가오게 하는 데 필요한 끌림. 좋아하는 토막은 2, 다른 토막은 1.</summary>
         public const int LureNeeded = 4;
+        /// <summary>길 잃은 괴물: 이 거리(타일) 안에서 대답해야 듣고, 이 거리 안에 둥지 덤불이 오면 돌아간 것으로 친다.</summary>
+        public const double LostHearRange = 4;
+        public const double LostHomeRange = 2.5;
+        /// <summary>길 잃은 괴물과 둥지 덤불 사이 최소 거리(타일). 데려다주는 길이 짧으면 재미가 없다.</summary>
+        public const double LostMinTrip = 12;
         /// <summary>노래하는 돌을 따라 부르다 이만큼 틀리면 돌이 조용해진다(그 방문 동안).</summary>
         public const int StoneTries = 3;
         /// <summary>이 거리 안에서 뛰면 무리가 놀라 달아난다.</summary>
@@ -67,9 +75,73 @@ namespace BrambleSong.Logic
             var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11));
             if (rng.NextDouble() >= Chance) return null;
             // 무리는 밝을 때(아침·낮), 노래하는 돌은 아무 때나. 밤에 무리가 지나가면 잘 안 보인다.
+            // 길 잃은 괴물은 밤이 아닐 때(밤에는 둥지에 들어가 있다).
             bool herdOk = ctx.Time == TimeSlot.Morning || ctx.Time == TimeSlot.Day;
-            var kind = herdOk && rng.NextDouble() < 0.5 ? HabitatEventKind.PassingHerd : HabitatEventKind.SingingStone;
-            return kind == HabitatEventKind.PassingHerd ? Herd(habitat, layout, ctx, rng) : Stone(habitat, layout, ctx, avoid, rng);
+            bool lostOk = ctx.Time != TimeSlot.Night;
+            double r = rng.NextDouble();
+            if (herdOk && r < 0.34) return Herd(habitat, layout, ctx, rng);
+            if (lostOk && r >= 0.67) return Lost(habitat, layout, avoid, rng);
+            return Stone(habitat, layout, ctx, avoid, rng);
+        }
+
+        private static HabitatEventPlan Lost(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng)
+        {
+            var pool = CommonSpecies(habitat);
+            if (pool.Count == 0) return null;
+            var reach = TrailRules.ReachableFrom(layout, HabitatCatalog.Entrance);
+            var e = HabitatCatalog.Entrance;
+            var cands = new List<GridPoint>();
+            for (int y = 4; y < HabitatCatalog.Height - 3; y++)
+                for (int x = 4; x < HabitatCatalog.Width - 4; x++)
+                {
+                    if (!reach[x, y]) continue;
+                    if (TrailRules.Dist(x, y, e.X, e.Y) < 8) continue;
+                    if (!Far(habitat.Spots, x, y, 3)) continue;
+                    if (!FarFromGates(habitat, x, y, 3)) continue;
+                    if (avoid != null && !Far(avoid, x, y, 3)) continue;
+                    cands.Add(new GridPoint(x, y));
+                }
+            if (cands.Count == 0) return null;
+            var plan = new HabitatEventPlan { Kind = HabitatEventKind.LostOne, At = cands[(int)(rng.NextDouble() * cands.Count)] };
+            plan.HerdSpecies = pool[(int)(rng.NextDouble() * pool.Count)];
+            plan.LostCall = (PhraseKind)(int)(rng.NextDouble() * 4);
+            // 둥지 덤불: 멀리 있는 덤불 중 하나(데려다주는 길이 생기게).
+            var homes = new List<int>();
+            for (int i = 0; i < habitat.Spots.Length; i++)
+                if (TrailRules.Dist(habitat.Spots[i].X, habitat.Spots[i].Y, plan.At.X, plan.At.Y) >= LostMinTrip) homes.Add(i);
+            if (homes.Count == 0) return null;
+            plan.LostHomeSpot = homes[(int)(rng.NextDouble() * homes.Count)];
+            return plan;
+        }
+
+        /// <summary>서식지의 흔한(사납지도 드물지도 않은) 괴물. 이름 순으로 정렬해 씨앗이 같으면 같은 괴물.</summary>
+        private static List<string> CommonSpecies(HabitatSpec habitat)
+        {
+            var ids = new List<string>(MonsterCatalog.All.Keys);
+            ids.Sort(StringComparer.Ordinal);
+            var pool = new List<string>();
+            foreach (var id in ids)
+            {
+                var s = MonsterCatalog.All[id];
+                if (!s.IsFierce && !s.IsRare && Array.IndexOf(s.Habitats, habitat.Id) >= 0) pool.Add(id);
+            }
+            return pool;
+        }
+
+        /// <summary>길 잃은 괴물을 둥지에 데려다줬을 때: 좋아하는 악기를 알게 되고 냥 조금, 그 서식지 재료 하나.</summary>
+        public static EventReward LostReward(SaveData save, HabitatId habitat, string speciesId, IRandom random)
+        {
+            var r = new EventReward { Coins = 5 };
+            var dex = save.DexFor(speciesId);
+            if (!dex.KnowsInstrument)
+            {
+                dex.KnowsInstrument = true;
+                r.LearnedInstrument = true;
+            }
+            var mats = BuildingRules.MaterialsOf(habitat);
+            r.Materials.Add(new MaterialCost(mats[(int)(random.NextDouble() * mats.Length)], 1));
+            Apply(save, r);
+            return r;
         }
 
         private static HabitatEventPlan Stone(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid, SeededRandom rng)
@@ -105,14 +177,7 @@ namespace BrambleSong.Logic
 
         private static HabitatEventPlan Herd(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, SeededRandom rng)
         {
-            var ids = new List<string>(MonsterCatalog.All.Keys);
-            ids.Sort(StringComparer.Ordinal);
-            var pool = new List<string>();
-            foreach (var id in ids)
-            {
-                var s = MonsterCatalog.All[id];
-                if (!s.IsFierce && !s.IsRare && Array.IndexOf(s.Habitats, habitat.Id) >= 0) pool.Add(id);
-            }
+            var pool = CommonSpecies(habitat);
             if (pool.Count == 0) return null;
             var plan = new HabitatEventPlan { Kind = HabitatEventKind.PassingHerd };
             plan.HerdSpecies = pool[(int)(rng.NextDouble() * pool.Count)];

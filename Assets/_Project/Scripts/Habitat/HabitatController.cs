@@ -109,6 +109,8 @@ namespace BrambleSong
         public HabitatPhase Phase { get; private set; }
         public Actor Player { get; private set; }
         public readonly List<BushSpot> Bushes = new List<BushSpot>();
+        /// <summary>이번 방문의 씨앗 난수(사건 보상도 같은 흐름을 쓴다).</summary>
+        public IRandom VisitRandom { get { return random; } }
         public readonly List<CompanionState> Companions = new List<CompanionState>();
         public FierceState Fierce { get; private set; }
         /// <summary>오늘의 흔적 길(없으면 null). HabitatTrail이 그림과 살피기를 맡는다.</summary>
@@ -219,7 +221,7 @@ namespace BrambleSong
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
             if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
-            Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout);
+            Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
             SnapCamera(true);
@@ -768,7 +770,7 @@ namespace BrambleSong
         {
             float range = (float)HabitatPhraseBook.HearRange;
             if (Trail != null && Trail.NearestReadable(p, range) >= 0) return true;
-            if (Events != null && Events.HerdLurable) return true;
+            if (Events != null && (Events.HerdLurable || Events.LostNear(p))) return true;
             foreach (var b in Bushes)
                 if (BushHasSomething(b) && Vector2.Distance(p, b.Pos) < range) return true;
             return false;
