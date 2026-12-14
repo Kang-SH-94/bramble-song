@@ -96,6 +96,31 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EveryMonsterHasAShortQuietCall()
+        {
+            var keys = new HashSet<string>(SoundBank.All().Select(e => e.Key));
+            foreach (var spec in MonsterCatalog.All.Values)
+                Assert.IsTrue(keys.Contains(SoundKeys.MonsterCall(spec.Id)), spec.Id + " 울음");
+            foreach (var id in MonsterCallBook.Species)
+            {
+                Assert.AreEqual("monster.call." + id, SoundKeys.MonsterCall(id));
+                // 모든 곡이 있는 종은 울음도 있다(새 종을 넣을 때 빠뜨리지 않게).
+                Assert.IsTrue(CalmSongBook.Has(id, Mood.Anxious) || CalmSongBook.Has(id, Mood.Curious) || CalmSongBook.Has(id, Mood.Angry), id);
+            }
+            foreach (var chart in CalmSongBook.All.Values)
+                Assert.That(MonsterCallBook.Species, Does.Contain(chart.SpeciesId), chart.SpeciesId + " 울음이 없다");
+            Assert.AreEqual(SoundKeys.MonsterCallDefault, SoundKeys.MonsterCall("없는괴물"));
+            foreach (var e in MonsterCallBook.Entries())
+            {
+                var sound = e.Render();
+                Assert.AreEqual(1, sound.Channels, e.Key);
+                Assert.Less(sound.Seconds, 2.3, e.Key + " 짧게");
+                Assert.LessOrEqual(Mixer.Peak(sound.Samples), 0.36f, e.Key + " 작게");
+                Assert.Greater(Mixer.Peak(sound.Samples), 0.1f, e.Key + " 들린다");
+            }
+        }
+
+        [Test]
         public void DrumLanesSoundLikeDifferentDrums()
         {
             var voices = new[] { PhraseBook.DrumLow, PhraseBook.DrumMid, PhraseBook.DrumHigh, PhraseBook.DrumSlap }
@@ -145,6 +170,9 @@ namespace BrambleSong.Tests
             {
                 Assert.IsTrue(set.Contains(SoundKeys.HabitatMusic(h)));
                 foreach (TimeSlot t in Enum.GetValues(typeof(TimeSlot))) Assert.IsTrue(set.Contains(SoundKeys.HabitatAmbience(h, t)));
+                foreach (TimeSlot t in Enum.GetValues(typeof(TimeSlot))) Assert.IsTrue(set.Contains(SoundKeys.HabitatMusic(h, t)), h + " " + t);
+                // 밤에는 동굴 말고 자장가 변주가 나온다.
+                if (h != HabitatId.Cave) Assert.AreNotEqual(SoundKeys.HabitatMusic(h), SoundKeys.HabitatMusic(h, TimeSlot.Night), h.ToString());
             }
         }
 

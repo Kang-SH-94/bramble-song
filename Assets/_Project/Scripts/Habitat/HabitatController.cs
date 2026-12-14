@@ -463,6 +463,8 @@ namespace BrambleSong
                 {
                     footstepWarned = true;
                     AudioService.PlaySfx(SoundKeys.BushRustleWarn);
+                    // 덤불 속 괴물이 제 울음으로 불안을 알린다(어떤 괴물인지 소리로도 알 수 있게).
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(t.TargetId), 0.6f);
                     Say(Hud.Text("habitat.footstep_warn", "발소리에 괴물이 불안해해요! Shift로 살금살금 걸어요."));
                 }
                 if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
@@ -644,7 +646,7 @@ namespace BrambleSong
         private void PlayHabitatMusic()
         {
             bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed;
-            AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id));
+            AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id, Time));
         }
 
         // 달래는 동안 덤불 앞에 나와 있는 괴물 그림.
@@ -672,6 +674,9 @@ namespace BrambleSong
         {
             bool wasCalming = Phase == HabitatPhase.Calm;
             HideRevealed(false);
+            // 달래기 도중 끝나도 사나운 괴물 그림이 공중에 남지 않게 되돌린다.
+            if (Fierce != null && Fierce.Actor != null) Fierce.Actor.Hop(0);
+            lastGestureKind = -1;
             if (Player != null) Player.StopAction();
             Probe = null;
             ActiveBush = null;
@@ -712,6 +717,10 @@ namespace BrambleSong
             // 능력이 주는 도움(CalmBoosts)은 핵심 놀이 쪽 괴물 능력이 채운다. 지금은 효과 없음.
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, default(CalmBoosts));
             PrepareCalmPhrases();
+            // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
+            var known = save.DexFor(CalmSpec.Id);
+            CalmMemory.Recall(known, Session);
+            Session.MotifKnown = CalmMemory.KnowsMotif(known, Session.CurrentMood);
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
@@ -773,6 +782,29 @@ namespace BrambleSong
             }
         }
 
+        // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
+        private static readonly string[] GestureAnims = { "gesture_tail", "gesture_paw", "gesture_ear", "gesture_head" };
+        private int lastGestureKind = -1;
+
+        /// <summary>
+        /// 몸짓 방식: 괴물이 부르는 몸짓마다 세계의 괴물도 톡 뛰고, 몸짓 그림이 있으면 0.3초 그 자세를 보인다.
+        /// 왜: 상호작용은 눈에 보이는 동작이 있어야 한다(작업 규칙 10번). 그림이 아직 없으면 뛰기만 한다.
+        /// </summary>
+        private void AnimateGesture(double now)
+        {
+            var actor = revealed != null ? revealed : Fierce != null ? Fierce.Actor : null;
+            if (actor == null) return;
+            int kind;
+            float hop = GestureCalmHud.PortraitHop(Session, now, out kind);
+            actor.Hop(hop * 0.5f);
+            if (kind != lastGestureKind)
+            {
+                lastGestureKind = kind;
+                if (kind >= 0 && SpriteRegistry.HasFrame(actor.SpriteKey, GestureAnims[kind]))
+                    actor.PlayAction(GestureAnims[kind], 0.3f);
+            }
+        }
+
         private void ScheduleMusic()
         {
             // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
@@ -804,6 +836,7 @@ namespace BrambleSong
             var tick = Session.Tick(now);
             ScheduleMusic();
             VoiceCues(now);
+            if (Session.Style == CalmStyle.GestureAnswer) AnimateGesture(now);
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)
             {
@@ -868,6 +901,14 @@ namespace BrambleSong
             if (o.Completed) CalmSucceeded();
         }
 
+        /// <summary>달래기가 실패·그만두기로 끝나도 알아낸 취향은 도감에 남긴다(다음에 다시 올 이유).</summary>
+        private void RememberCalm()
+        {
+            if (Session == null || CalmSpec == null) return;
+            if (CalmMemory.Record(save.DexFor(CalmSpec.Id), Session, Session.CurrentMood) > 0)
+                Say(Hud.Text("habitat.calm_tastes_saved", "알아낸 취향을 도감에 적었어요."));
+        }
+
         private void Judge(Judgement j, double offset)
         {
             LastJudgement = j;
@@ -879,6 +920,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
+            RememberCalm();
             Session = null;
             ExploreAlert = System.Math.Min(ExploreAlert, 50);
             EndProbe();
@@ -889,6 +931,7 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
+            RememberCalm();
             AudioService.PlaySfx(SoundKeys.JingleFlee);
             Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
@@ -915,6 +958,8 @@ namespace BrambleSong
         {
             CalmSound.Current.StopMusic();
             AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
+            // 친해진 괴물이 기뻐서 운다.
+            AudioService.PlaySfx(SoundKeys.MonsterCall(CalmSpec.Id), 0.7f);
             if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
             Tutorial.Report(TutorialSignal.CalmSucceeded);
             var spec = CalmSpec;
@@ -939,6 +984,7 @@ namespace BrambleSong
             var dex = save.DexFor(spec.Id);
             dex.Caught = true;
             dex.KnowsInstrument = true;
+            CalmMemory.Record(dex, s, s.CurrentMood);
 
             if (ActiveBush != null)
             {
@@ -1010,6 +1056,7 @@ namespace BrambleSong
                 {
                     f.Aware = true;
                     AudioService.PlaySfx(SoundKeys.FierceNotice);
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.8f);
                     AudioService.PlayMusic(SoundKeys.MusicBattle, 0.5f);
                     Tutorial.Report(TutorialSignal.FierceNoticed);
                     Say(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));

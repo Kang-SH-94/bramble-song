@@ -86,7 +86,7 @@ namespace BrambleSong.Village
             panels = new VillagePanel[]
             {
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), cabinPanel = new CabinPanel(ctx),
-                new RequestPanel(ctx),
+                new RequestPanel(ctx), new PeddlerPanel(ctx),
             };
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
@@ -99,6 +99,7 @@ namespace BrambleSong.Village
             SpawnPlayer();
             SpawnCompanions();
             RefreshPrompts();
+            GreetPeddler();
             // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
             ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
             UpdateAmbientLight(root);
@@ -184,6 +185,11 @@ namespace BrambleSong.Village
                     sr.GetComponent<BuildingBounce>().Play();
                 }
             }
+
+            // 장터: 상인이 온 날은 차양과 물건이 있는 좌판, 아닌 날은 빈 좌판(날이 바뀌면 다시 고른다).
+            var stall = VillageLayout.Footprint(VillageSpot.Stall);
+            if (stallRenderer == null) stallRenderer = Place("village.stall.empty", stall.CenterX, stall.Y, OrderStanding);
+            stallRenderer.sprite = VillageArt.Get(PeddlerRules.IsHere(save.Day) ? "village.stall.open" : "village.stall.empty");
 
             if (monsterRoot != null) Destroy(monsterRoot.gameObject);
             monsterRoot = new GameObject("PenMonsters").transform;
@@ -301,6 +307,19 @@ namespace BrambleSong.Village
             ambientLight.EnterTime((TimeSlot)slot, DayRules.WeatherOf(day), HabitatId.Glade);
         }
 
+        // 장터 좌판 그림(상인이 온 날·아닌 날 그림을 바꾼다).
+        private SpriteRenderer stallRenderer;
+
+        /// <summary>상인이 온 날, 마을에 처음 들어오면 한 번 알린다.</summary>
+        private void GreetPeddler()
+        {
+            var save = ctx.Save;
+            if (!PeddlerRules.IsHere(save.Day) || save.PeddlerGreetDay == save.Day) return;
+            save.PeddlerGreetDay = save.Day;
+            ctx.Root.StoreSave();
+            Toast(VillageText.Get("village.toast.peddler", "떠돌이 상인이 왔어요. 아랫길 장터에 들러 보세요"));
+        }
+
         private int NearestSpot(float x, float y)
         {
             int best = -1;
@@ -388,9 +407,14 @@ namespace BrambleSong.Village
             exitMarkerText = VillageText.Get("village.exit_marker", "서식지 지도");
             promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
             promptTexts[(int)VillageSpot.Board] = VillageText.Get("village.prompt.board", "의뢰 게시판 보기");
+            promptTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day)
+                ? VillageText.Get("village.prompt.peddler", "떠돌이 상인 보기")
+                : VillageText.Get("village.prompt.stall", "빈 장터 살피기");
+            plotSignTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day) ? VillageText.Get("village.peddler.sign", "떠돌이 상인이 왔어요") : null;
             // 끝낼 수 있는 의뢰가 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            ready += MilestoneRules.ClaimableCount(save); // 받을 수 있는 수집 기록 보상도 같이 알린다
             plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
         }
 
@@ -430,6 +454,7 @@ namespace BrambleSong.Village
                         Toast(VillageText.Get("village.toast.board_new", "의뢰 게시판에 새 의뢰가 붙었어요"));
                     }
                     RefreshPrompts();
+                    GreetPeddler();
                 }
                 else if (cabinPanel.DexRequested)
                 {

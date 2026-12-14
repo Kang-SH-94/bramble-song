@@ -18,9 +18,18 @@ namespace BrambleSong.Village
 
         protected override string HeaderThumb { get { return "village.board"; } }
 
+        protected override string[] Tabs
+        {
+            get { return tabNames ?? (tabNames = new[] { VillageText.Get("village.tab.requests", "의뢰"), VillageText.Get("village.tab.milestones", "수집 기록") }); }
+        }
+
+        // 탭 이름은 창을 열 때마다 다시 만든다(언어가 바뀌었을 수 있다). 그리기마다 새 배열을 만들지 않게 담아 둔다.
+        private string[] tabNames;
+
         public override void Open()
         {
             base.Open();
+            tabNames = null;
             stamp = int.MinValue;
         }
 
@@ -33,13 +42,23 @@ namespace BrambleSong.Village
         private readonly bool[] ready = new bool[Slots];
         private string emptyText, doneText, giveText, dropText, dropConfirmText;
 
+        // 수집 기록 탭
+        private const float MileH = 38;
+        private readonly string[] mileNames = new string[MilestoneRules.All.Length], mileProgress = new string[MilestoneRules.All.Length];
+        private readonly string[] mileIcons = new string[MilestoneRules.All.Length], mileRewardCoins = new string[MilestoneRules.All.Length];
+        private readonly string[] mileRewardMat = new string[MilestoneRules.All.Length], mileRewardMatIcon = new string[MilestoneRules.All.Length];
+        private readonly bool[] mileClaimable = new bool[MilestoneRules.All.Length], mileClaimed = new bool[MilestoneRules.All.Length];
+        private string claimText, claimedText;
+
         private void Rebuild()
         {
             var save = Ctx.Save;
             int fed = 0;
             foreach (var m in save.Ranch) if (m.LastFedDay == save.Day) fed++;
             int now;
-            unchecked { now = ((VillageGui.Stamp(save) * 31 + save.Requests.Count) * 31 + save.RequestsDone) * 31 + fed; }
+            int caught = 0;
+            foreach (var e in save.Dex) if (e.Caught) caught++;
+            unchecked { now = ((((VillageGui.Stamp(save) * 31 + save.Requests.Count) * 31 + save.RequestsDone) * 31 + fed) * 31 + caught) * 31 + save.ClaimedMilestones.Count; }
             if (now == stamp) return;
             stamp = now;
             count = Mathf.Min(Slots, save.Requests.Count);
@@ -70,6 +89,49 @@ namespace BrambleSong.Village
             giveText = VillageText.Get("village.board.give", "건네기");
             dropText = VillageText.Get("village.board.drop", "내려놓기");
             dropConfirmText = VillageText.Get("village.board.drop_confirm", "다시 누르기");
+            claimText = VillageText.Get("village.board.claim", "받기");
+            claimedText = VillageText.Get("village.board.claimed", "받았어요");
+            for (int i = 0; i < MilestoneRules.All.Length; i++)
+            {
+                var d = MilestoneRules.All[i];
+                int target = MilestoneRules.TargetOf(d);
+                mileNames[i] = MilestoneName(d.Id, target);
+                mileProgress[i] = Mathf.Min(MilestoneRules.Progress(save, d), target) + "/" + target;
+                mileIcons[i] = MilestoneIcon(d.Id);
+                mileClaimed[i] = MilestoneRules.IsClaimed(save, d.Id);
+                mileClaimable[i] = MilestoneRules.CanClaim(save, d);
+                mileRewardCoins[i] = d.RewardCoins.ToString();
+                mileRewardMat[i] = d.RewardAmount > 0 ? VillageText.MaterialName(d.RewardMaterial) + " " + d.RewardAmount : null;
+                mileRewardMatIcon[i] = d.RewardAmount > 0 ? VillageGui.MaterialIcon(d.RewardMaterial) : null;
+            }
+        }
+
+        private static string MilestoneName(MilestoneId id, int target)
+        {
+            switch (id)
+            {
+                case MilestoneId.FirstFierce: return VillageText.Get("milestone.fierce", "사나운 괴물 길들이기");
+                case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 괴물 키우기");
+                case MilestoneId.Requests5:
+                case MilestoneId.Requests15: return VillageText.Format("milestone.requests", "의뢰 {0}개 마치기", target);
+                case MilestoneId.SpeciesAll: return VillageText.Format("milestone.species_all", "순한 괴물 {0}종 모두와 친해지기", target);
+                default: return VillageText.Format("milestone.species", "괴물 {0}종과 친해지기", target);
+            }
+        }
+
+        private static string MilestoneIcon(MilestoneId id)
+        {
+            switch (id)
+            {
+                case MilestoneId.FirstFierce: return "monster.boar.idle.0";
+                case MilestoneId.FirstVariant: return "monster.mouse.variant.idle.0";
+                case MilestoneId.Requests5:
+                case MilestoneId.Requests15: return "village.board";
+                case MilestoneId.SpeciesAll: return "monster.deer.idle.0";
+                case MilestoneId.Species7: return "monster.bear.idle.0";
+                case MilestoneId.Species5: return "monster.fox.idle.0";
+                default: return "monster.mouse.idle.0";
+            }
         }
 
         private static string Goal(RequestData r)
@@ -102,6 +164,7 @@ namespace BrambleSong.Village
         {
             Rebuild();
             float s = VillageGui.S;
+            if (Tab == 1) return (4 + MilestoneRules.All.Length * (MileH + 4)) * s;
             int rows = Mathf.Max(1, count);
             return (4 + rows * (CardH + 4) + 22) * s;
         }
@@ -109,6 +172,11 @@ namespace BrambleSong.Village
         protected override void DrawContent(Rect r)
         {
             Rebuild();
+            if (Tab == 1)
+            {
+                DrawMilestones(r);
+                return;
+            }
             float s = VillageGui.S;
             float y = r.y + 4 * s;
             if (count == 0)
@@ -157,6 +225,44 @@ namespace BrambleSong.Village
                 y = card.yMax + 4 * s;
             }
             VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 16 * s), doneText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+        }
+
+        private void DrawMilestones(Rect r)
+        {
+            float s = VillageGui.S;
+            float y = r.y + 4 * s;
+            for (int i = 0; i < MilestoneRules.All.Length; i++)
+            {
+                var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, MileH * s);
+                VillageGui.Card(card, mileClaimable[i]);
+                var well = new Rect(card.x + 5 * s, card.y + 5 * s, 28 * s, 28 * s);
+                VillageGui.Well(well);
+                VillageGui.Icon(well, mileIcons[i], 1);
+                float tx = well.xMax + 8 * s;
+                var btn = new Rect(card.xMax - (ButtonW + 8) * s, card.y + 8 * s, ButtonW * s, 22 * s);
+                float tw = btn.x - tx - 8 * s;
+                float pw = VillageGui.TextWidth(mileProgress[i], VillageGui.BodySize, true) + 6 * s;
+                VillageGui.Label(new Rect(tx, card.y + 2 * s, tw - pw, 18 * s), mileNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true, mileClaimed[i] ? VillageGui.Dim : (Color?)null);
+                VillageGui.Label(new Rect(tx + tw - pw, card.y + 2 * s, pw, 18 * s), mileProgress[i], VillageGui.BodySize, TextAnchor.MiddleRight, true, mileClaimable[i] || mileClaimed[i] ? VillageGui.Good : VillageGui.Dim);
+                var row = new Rect(tx, card.y + 20 * s, tw, 16 * s);
+                float cx = VillageGui.Chip(tx, row, VillageGui.CoinIcon, mileRewardCoins[i]);
+                if (mileRewardMat[i] != null) VillageGui.Chip(cx, row, mileRewardMatIcon[i], mileRewardMat[i]);
+                if (mileClaimed[i])
+                    VillageGui.Label(btn, claimedText, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Good);
+                else if (VillageGui.Button(btn, claimText, mileClaimable[i]))
+                {
+                    var d = MilestoneRules.All[i];
+                    if (MilestoneRules.Claim(Ctx.Save, d.Id))
+                    {
+                        AudioService.PlaySfx(SoundKeys.Coin);
+                        Ctx.Toast(VillageText.Format("village.toast.milestone", "수집 기록 보상: {0} (+{1}냥)", mileNames[i], d.RewardCoins));
+                        stamp = int.MinValue;
+                        Ctx.Commit();
+                    }
+                    return;
+                }
+                y = card.yMax + 4 * s;
+            }
         }
 
         // 확인 버튼 표시 이름. 칸마다 미리 만든 글을 써서 그리기마다 글을 새로 만들지 않는다.

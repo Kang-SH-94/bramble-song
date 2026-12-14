@@ -65,6 +65,11 @@ namespace BrambleSong
         private static float cleanFxAt = -10;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float motifFxAt = -10;
+        // "좋아하는 가락: 꼬리 → 앞발 → 꼬리" 글. 달래기(세션)나 언어가 바뀔 때만 만든다(매 프레임 글 합치기 없음).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static CalmSession motifSession;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string motifText, motifFormat;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -74,6 +79,15 @@ namespace BrambleSong
             seenJudgeAt = -10;
             seenMotifAt = seenCleanAt = -99;
             burstAt = cleanFxAt = motifFxAt = -10;
+            motifSession = null;
+            motifText = motifFormat = null;
+        }
+
+        /// <summary>좋아하는 가락 세 토막을 몸짓 이름으로 적은 글(도감에서도 쓴다).</summary>
+        public static string MotifLine(System.Collections.Generic.IReadOnlyList<PhraseKind> motif)
+        {
+            return Hud.Format("calm.g.motif_known", "좋아하는 가락: {0}",
+                PartName((int)motif[0]) + " → " + PartName((int)motif[1]) + " → " + PartName((int)motif[2]));
         }
 
         public static string PartName(int kind)
@@ -320,8 +334,20 @@ namespace BrambleSong
                 Label(new Rect(box.x + pad, box.y + 22 * s, box.width - pad * 2, 32 * s), Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), 11, new Color(0.7f, 0.72f, 0.66f));
                 return;
             }
+            bool showMotif = ses.MotifKnown || ses.MotifFound;
+            if (showMotif)
+            {
+                string fmt = Hud.Text("calm.g.motif_known", "좋아하는 가락: {0}");
+                if (!ReferenceEquals(ses, motifSession) || !ReferenceEquals(fmt, motifFormat))
+                {
+                    motifSession = ses;
+                    motifFormat = fmt;
+                    motifText = MotifLine(ses.Motif);
+                }
+                Label(new Rect(box.x + pad, box.yMax - 18 * s, box.width - pad * 2, 16 * s), motifText, 11, new Color(1f, 0.95f, 0.7f), true);
+            }
             float y = box.y + 22 * s;
-            int start = Mathf.Max(0, learned.Count - 3); // 칸 높이에 맞춰 최근 세 줄
+            int start = Mathf.Max(0, learned.Count - (showMotif ? 2 : 3)); // 칸 높이에 맞춰 최근 줄만
             for (int i = start; i < learned.Count; i++)
             {
                 var cue = learned[i];

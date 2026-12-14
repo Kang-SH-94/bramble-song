@@ -180,7 +180,8 @@ namespace BrambleSong.Logic
             var pool = new List<string>();
             foreach (var spec in MonsterCatalog.All.Values)
             {
-                if (spec.IsFierce) continue;
+                // 사나운 괴물과 드문 괴물(전설 포함)은 부탁하지 않는다: 조건이 까다로워 오래 못 끝내는 의뢰가 된다.
+                if (spec.IsFierce || spec.IsRare) continue;
                 if (save.Day <= 3 && spec.LikedInstrument != Instrument.Flute) continue;
                 bool have = false;
                 foreach (var m in save.Ranch) if (m.SpeciesId == spec.Id) { have = true; break; }
