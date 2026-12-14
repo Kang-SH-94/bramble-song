@@ -84,7 +84,7 @@ namespace BrambleSong
         public bool ChasedOut;
     }
 
-    public sealed class HabitatController : MonoBehaviour
+    public sealed class HabitatController : MonoBehaviour, ICalmView
     {
         // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
         public const float WalkSpeed = 5.4f;

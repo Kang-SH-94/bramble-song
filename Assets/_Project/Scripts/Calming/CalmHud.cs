@@ -172,7 +172,13 @@ namespace BrambleSong
             bottom = lanes.yMax + 4 * s;
         }
 
-        private static void DrawCalm(HabitatController c, Rect area, float s)
+        /// <summary>달래기 창 하나만 그린다(노래 테스트 화면처럼 서식지 밖에서 쓸 때).</summary>
+        public static void DrawCalmView(ICalmView c, Rect area, float s)
+        {
+            if (c.Session != null) DrawCalm(c, area, s);
+        }
+
+        private static void DrawCalm(ICalmView c, Rect area, float s)
         {
             var ses = c.Session;
             var spec = c.CalmSpec;

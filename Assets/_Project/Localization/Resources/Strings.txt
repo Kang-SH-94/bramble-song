@@ -393,3 +393,12 @@ map.visit.coins	+{0}냥	+{0} coins	+{0}コイン	+{0} 金币
 map.visit.hints	새 단서 {0}개 (도감에 적었어요)	{0} new clues (noted in the book)	新しい手がかり{0}個（図鑑に記録）	新线索{0}条（已记入图鉴）
 map.visit.downed	쓰러진 동료: {0} (오늘은 쉬어요)	Fallen companions: {0} (resting today)	倒れた仲間：{0}（今日は休み）	倒下的伙伴：{0}（今天休息）
 result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演奏{0} +{1}）
+dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
+dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
+dev.songtest.help	괴물과 기분을 골라 그 곡을 연주해 봐요. 저장에는 남지 않아요.	Pick a monster and mood and play its song. Nothing is saved.	怪物と気分を選んで曲を演奏します。セーブには残りません。	选择怪物和心情来演奏它的曲子。不会保存。
+dev.songtest.pick	괴물·기분	Monster / mood	怪物・気分	怪物・心情
+dev.songtest.play	연주	Play	演奏	演奏
+dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
+dev.songtest.stopped	연주를 그만뒀어요.	Stopped playing.	演奏をやめました。	已停止演奏。
+dev.songtest.result	{0} 성공! 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓침 {4} · 최고 콤보 {5}	{0} calmed! Rank {1} · Perfect {2} · Good {3} · Miss {4} · Best combo {5}	{0} 成功！ランク {1}・パーフェクト {2}・グッド {3}・ミス {4}・最高コンボ {5}	{0} 成功！等级 {1}・完美 {2}・不错 {3}・失误 {4}・最高连击 {5}
+dev.songtest.failed	{0} 실패(경계 가득). 등급 {1} · 완벽 {2} · 좋아요 {3} · 놓침 {4} · 최고 콤보 {5}	{0} failed (alert full). Rank {1} · Perfect {2} · Good {3} · Miss {4} · Best combo {5}	{0} 失敗（警戒いっぱい）。ランク {1}・パーフェクト {2}・グッド {3}・ミス {4}・最高コンボ {5}	{0} 失败（警戒已满）。等级 {1}・完美 {2}・不错 {3}・失误 {4}・最高连击 {5}
