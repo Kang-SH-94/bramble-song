@@ -179,12 +179,12 @@ namespace BrambleSong
                 line2A = a2; line2B = b2; line2Bpm = bpm;
                 line2 = a2 + " · " + b2 + " · " + bpm + " BPM";
             }
-            GUI.Label(new Rect(tx, r.y + 24 * s, 260 * s, 30 * s), line2, Hud.Style(11));
+            GUI.Label(new Rect(tx, r.y + 24 * s, 260 * s, 32 * s), line2, Hud.Style(11)); // 두 줄(16×2)이 다 들어가게. 예전 30은 둘째 줄 아래가 잘렸다
 
             float bx = r.x + r.width - 210 * s;
-            GUI.Label(new Rect(bx, r.y + 6 * s, 80 * s, 14 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
+            GUI.Label(new Rect(bx, r.y + 6 * s, 60 * s, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
             Hud.Bar(new Rect(bx + 62 * s, r.y + 10 * s, 140 * s, 8 * s), (float)(ses.Calm / 100), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.55f, 0.85f, 0.6f));
-            GUI.Label(new Rect(bx, r.y + 22 * s, 80 * s, 14 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
+            GUI.Label(new Rect(bx, r.y + 22 * s, 60 * s, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
             float alert = (float)(ses.Alert.Value / AlertGauge.Max);
             Hud.Bar(new Rect(bx + 62 * s, r.y + 26 * s, 140 * s, 8 * s), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
             if (comboText == null || ses.Combo != comboValue || ses.IsHarmony != comboHarmony)

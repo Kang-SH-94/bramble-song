@@ -428,7 +428,7 @@ namespace BrambleSong.Village
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
-                float tw = Mathf.Min(view.width - 20 * s, st.CalcSize(new GUIContent(currentToast)).x + 24 * s);
+                float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
                 var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null ? view.height - 30 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
                 GUI.Label(tr, currentToast, st);

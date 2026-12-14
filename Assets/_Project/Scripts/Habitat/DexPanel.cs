@@ -112,10 +112,18 @@ namespace BrambleSong
             GUI.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
             string tag = spec.IsFierce ? Hud.Text("dex.fierce", "사나운 괴물") : spec.IsRare ? Hud.Text("dex.rare", "드문 괴물") : "";
             GUI.Label(new Rect(tx, portrait.y + 18 * s, tw, 16 * s), tag, Hud.Style(11));
+            float abilityBottom = 0f;
             if (d.Caught)
-                GUI.Label(new Rect(tx, portrait.y + 34 * s, tw, 32 * s), HintText.AbilityText(id0), Hud.Style(11));
+            {
+                // 능력 글은 언어마다 줄 수가 달라 높이를 재서 놓고, 아래 줄은 초상과 이 글 중 더 아래부터 시작한다.
+                string ability = HintText.AbilityText(id0);
+                var abilityStyle = Hud.Style(11);
+                float ah = Hud.TextHeight(ability, abilityStyle, tw);
+                GUI.Label(new Rect(tx, portrait.y + 34 * s, tw, ah), ability, abilityStyle);
+                abilityBottom = portrait.y + 34 * s + ah;
+            }
 
-            float y = portrait.yMax + 8 * s;
+            float y = Mathf.Max(portrait.yMax, abilityBottom) + 8 * s;
             var st = Hud.Style(11);
             if (d.Caught)
             {
@@ -145,7 +153,7 @@ namespace BrambleSong
 
         private static float Line(float x, float y, float w, float s, string text, GUIStyle st)
         {
-            float h = st.CalcHeight(new GUIContent(text), w);
+            float h = Hud.TextHeight(text, st, w);
             GUI.Label(new Rect(x, y, w, h), text, st);
             return y + h + 3 * s;
         }
