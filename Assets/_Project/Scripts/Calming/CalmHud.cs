@@ -15,8 +15,6 @@ namespace BrambleSong
         /// <summary>악기 알아보기 창 높이(배율 1 기준).</summary>
         public const float ProbeHeight = 112;
         private const float PanelWidth = 600;
-        /// <summary>노트가 1초에 떨어지는 거리(배율 1 기준 픽셀). 길 높이가 약 400이라 2초 남짓 미리 보인다.</summary>
-        private const float NoteSpeed = 180;
         /// <summary>세로 노트 길 한 줄의 너비(배율 1 기준).</summary>
         private const float LaneWidth = 38;
         /// <summary>노트 길 위쪽 여백: 오른쪽 위 HUD(경계 칸)와 겹치지 않게.</summary>
@@ -201,6 +199,10 @@ namespace BrambleSong
             float hw = LaneWidth * 4 * s;
             var lanes = new Rect(area.xMax - hw - 12 * s, area.y + HighwayTop * s, hw, area.height - (HighwayTop + 8) * s);
             float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
+            // 떨어지는 빠르기: 노트가 길 맨 위에서 판정선까지 정확히 다가오는 시간(ApproachSeconds)에 닿게 한다.
+            // 그래야 준비 숫자가 끝난 순간 첫 노트가 맨 위에서 나타난다(숫자 세는 동안 노트가 안 보이게).
+            float speed = (float)((hitY - lanes.y) / System.Math.Max(0.5, ses.ApproachSeconds));
+            bool showNotes = now >= ses.NotesShowFrom;
             Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.88f);
             Hud.Fill(lanes, ses.IsHarmony ? new Color(0.24f, 0.2f, 0.1f) : new Color(0.08f, 0.11f, 0.09f));
             for (int i = 0; i < 4; i++)
@@ -226,7 +228,7 @@ namespace BrambleSong
             double firstBeat = ses.StartTime + System.Math.Ceiling((now - 0.3 - ses.StartTime) / spb) * spb;
             for (double t = firstBeat; ; t += spb)
             {
-                float y = hitY - (float)(t - now) * NoteSpeed * s;
+                float y = hitY - (float)(t - now) * speed;
                 if (y < lanes.y) break;
                 if (y > hitY) continue;
                 int beatIndex = (int)System.Math.Round((t - ses.StartTime) / spb);
@@ -239,10 +241,10 @@ namespace BrambleSong
 
             // 노트: 위에서 떨어진다.
             var notes = ses.Notes;
-            for (int ni = 0; ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
+            for (int ni = 0; showNotes && ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
             {
                 var n = notes[ni];
-                float y = hitY - (float)(n.Time - now) * NoteSpeed * s;
+                float y = hitY - (float)(n.Time - now) * speed;
                 if (y < lanes.y + 4 * s || y > hitY + 10 * s) continue;
                 float lx = lanes.x + n.Note * LaneWidth * s;
                 var nr = new Rect(lx + 4 * s, y - 5 * s, (LaneWidth - 8) * s, 10 * s);
