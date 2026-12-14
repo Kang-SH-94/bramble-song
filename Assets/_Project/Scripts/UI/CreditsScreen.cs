@@ -12,7 +12,7 @@ namespace BrambleSong.UI
     {
         private const int MaxLines = 30;
         private readonly List<string> lines = new List<string>();
-        private string title, keyBack, actBack;
+        private string title, maker, keyBack, actBack;
 
         public override bool DrawsOverPrevious { get { return true; } }
         public override int ItemCount { get { return 0; } }
@@ -22,6 +22,7 @@ namespace BrambleSong.UI
         public override void Refresh()
         {
             title = Loc.Get("credits.title");
+            maker = Loc.Get("credits.maker");
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
             actBack = Loc.Get("action.cancel");
             lines.Clear();
@@ -43,12 +44,14 @@ namespace BrambleSong.UI
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             int pw = Mathf.Min(w - 24, 640);
-            int ph = Mathf.Min(h - 24, 60 + lines.Count * 34 + 30);
+            int ph = Mathf.Min(h - 24, 90 + lines.Count * 34 + 30);
             var panel = new UiRect((w - pw) / 2, (h - ph) / 2, pw, ph);
             MenuDraw.Backdrop(new Color(0.03f, 0.05f, 0.04f, 0.85f));
             MenuDraw.Panel(panel);
             MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            int y = panel.Y + 38;
+            // 게임을 만든 사람을 에셋 목록보다 먼저, 눈에 띄게 둔다.
+            MenuDraw.Text(new UiRect(panel.X, panel.Y + 36, panel.W, 22), maker, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.TextColor);
+            int y = panel.Y + 68;
             for (int i = 0; i < lines.Count && y + 32 < panel.Bottom - 28; i++, y += 34)
                 MenuDraw.Wrapped(new UiRect(panel.X + 16, y, panel.W - 32, 32), lines[i], i == 0 ? MenuDraw.TextColor : MenuDraw.DimTextColor);
             MenuDraw.KeyHint(panel.X + 16, panel.Bottom - 26, keyBack, actBack);

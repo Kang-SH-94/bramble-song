@@ -48,7 +48,7 @@ RULES = [
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
-    ("credits.title", 600), ("credits.line.", multi(2, 608)),
+    ("credits.title", 600), ("credits.maker", 600), ("credits.line.", multi(2, 608)),
     # 마을 창 버튼 (Scripts/Village/Panels의 버튼 너비 - 안쪽 여백 8). 버튼 너비를 바꾸면 여기도 고친다.
     ("village.close", 84 - 8), ("village.workshop.craft", 70 - 8), ("village.shop.buy", 104 - 8),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
