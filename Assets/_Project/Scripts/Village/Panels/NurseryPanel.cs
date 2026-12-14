@@ -30,70 +30,132 @@ namespace BrambleSong.Village
 
         private bool ShowsBuilding { get { return Tabs == null || Tab == 1; } }
 
+        protected override BuildingId? HeaderBuilding { get { return BuildingId.Nursery; } }
+
         public override void Open()
         {
             base.Open();
             pickA = pickB = -1;
+            stamp = int.MinValue;
         }
 
-        private float RowHeight { get { return 24 * VillageGui.S; } }
+        // 괴물 고르기 칸: 세 줄로 놓는 작은 카드(그림 + 이름 + 레벨).
+        private const int Columns = 3;
+        private const float PickH = 40, PairH = 52;
+
+        private int stamp = int.MinValue;
+        private string helpText, pairText, breedLabel, reason, eggsTitle;
+        private BreedCheck check;
+        private readonly System.Collections.Generic.List<string> names = new System.Collections.Generic.List<string>();
+        private readonly System.Collections.Generic.List<string> levels = new System.Collections.Generic.List<string>();
+        private readonly System.Collections.Generic.List<string> portraits = new System.Collections.Generic.List<string>();
+        private readonly System.Collections.Generic.List<string> eggTexts = new System.Collections.Generic.List<string>();
+
+        private void Rebuild()
+        {
+            var save = Ctx.Save;
+            int now = (VillageGui.Stamp(save) * 31 + pickA) * 31 + pickB;
+            if (now == stamp) return;
+            stamp = now;
+            helpText = VillageText.Get("village.nursery.help", "같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요");
+            var a = save.FindMonster(pickA);
+            var b = save.FindMonster(pickB);
+            check = VillageRules.CheckBreed(save, a, b);
+            pairText = (a != null ? VillageText.MonsterName(a.SpeciesId) : "?") + " + " + (b != null ? VillageText.MonsterName(b.SpeciesId) : "?");
+            breedLabel = VillageText.Format("village.nursery.breed", "짝짓기 {0}냥", RanchRules.BreedCost);
+            reason = check != BreedCheck.Ok && (a != null || b != null) ? VillageText.BreedReason(check) : null;
+            names.Clear(); levels.Clear(); portraits.Clear(); eggTexts.Clear();
+            foreach (var m in save.Ranch)
+            {
+                names.Add(VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""));
+                levels.Add(VillageText.Format("village.level", "{0}레벨", m.Level));
+                portraits.Add("monster." + m.SpeciesId + (m.IsVariant ? ".variant" : "") + ".idle.0");
+            }
+            eggsTitle = VillageText.Format("village.nursery.eggs", "품은 알 {0}개", save.Eggs.Count);
+            foreach (var egg in save.Eggs)
+                eggTexts.Add(VillageText.Format("village.nursery.egg_row", "{0} 알 · 내일 아침에 깨요", VillageText.MonsterName(egg.SpeciesId)));
+        }
+
+        private int PickRows { get { return (Ctx.Save.Ranch.Count + Columns - 1) / Columns; } }
 
         protected override float ContentHeight(float width)
         {
             if (ShowsBuilding) return building.Height;
-            var save = Ctx.Save;
-            return 110 * VillageGui.S + (save.Ranch.Count + save.Eggs.Count) * RowHeight;
+            Rebuild();
+            float s = VillageGui.S;
+            return (4 + 20 + PairH + 8 + PickRows * (PickH + 4) + 6 + 20 + eggTexts.Count * 18 + 6) * s;
         }
 
         protected override void DrawContent(Rect r)
         {
             if (ShowsBuilding) { building.Draw(r); return; }
+            Rebuild();
             float s = VillageGui.S;
             var save = Ctx.Save;
-            float y = r.y;
-            VillageGui.Label(new Rect(r.x, y, r.width, 20 * s),
-                VillageText.Get("village.nursery.help", "같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요"), 11, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            y += 24 * s;
+            float y = r.y + 4 * s;
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), helpText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            y += 20 * s;
 
-            var a = save.FindMonster(pickA);
-            var b = save.FindMonster(pickB);
-            var check = VillageRules.CheckBreed(save, a, b);
-            string pairText = (a != null ? VillageText.MonsterName(a.SpeciesId) : "?") + " + " + (b != null ? VillageText.MonsterName(b.SpeciesId) : "?");
-            VillageGui.Label(new Rect(r.x, y, 180 * s, 22 * s), pairText, 12, TextAnchor.MiddleLeft, true);
-            if (VillageGui.Button(new Rect(r.x + 184 * s, y, 140 * s, 22 * s),
-                    VillageText.Format("village.nursery.breed", "짝짓기 {0}냥", RanchRules.BreedCost), check == BreedCheck.Ok))
-            {
-                if (VillageRules.Breed(save, a, b) == BreedCheck.Ok)
-                {
-                    AudioService.PlaySfx(SoundKeys.Feed);
-                    Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
-                    pickA = pickB = -1;
-                    Ctx.Commit();
-                }
-            }
-            if (check != BreedCheck.Ok && (a != null || b != null))
-                VillageGui.Label(new Rect(r.x + 300 * s, y, r.width - 300 * s, 22 * s), VillageText.BreedReason(check), 10, TextAnchor.MiddleLeft, false, VillageGui.Short);
-            y += 30 * s;
+            // 짝 카드: 고른 두 마리 그림 + 짝짓기 버튼, 안 되는 이유는 아래 자기 줄에.
+            var pair = new Rect(r.x + 6 * s, y, r.width - 12 * s, PairH * s);
+            VillageGui.Card(pair);
+            var wa = new Rect(pair.x + 6 * s, pair.y + 6 * s, 40 * s, 40 * s);
+            var wb = new Rect(wa.xMax + 18 * s, wa.y, 40 * s, 40 * s);
+            VillageGui.Well(wa);
+            VillageGui.Well(wb);
+            var ma = save.FindMonster(pickA);
+            var mb = save.FindMonster(pickB);
+            if (ma != null) VillageGui.Icon(wa, PortraitOf(ma), 2);
+            if (mb != null) VillageGui.Icon(wb, PortraitOf(mb), 2);
+            VillageGui.Label(new Rect(wa.xMax, wa.y, 18 * s, wa.height), "+", VillageGui.BodySize, TextAnchor.MiddleCenter, true, VillageGui.Gold);
+            float tx = wb.xMax + 10 * s;
+            var btn = new Rect(pair.xMax - 158 * s, pair.y + 6 * s, 150 * s, 22 * s);
+            VillageGui.Label(new Rect(tx, pair.y + 6 * s, btn.x - tx - 8 * s, 20 * s), pairText, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            if (VillageGui.Button(btn, breedLabel, check == BreedCheck.Ok)) Breed(ma, mb);
+            if (reason != null)
+                VillageGui.Label(new Rect(tx, pair.y + 30 * s, pair.xMax - tx - 8 * s, 18 * s), reason, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Short);
+            y = pair.yMax + 8 * s;
 
-            // 괴물 목록: 누르면 짝으로 고른다. 같은 괴물을 다시 누르면 뺀다.
-            foreach (var m in save.Ranch)
+            // 괴물 고르기: 누르면 짝으로 고른다. 같은 괴물을 다시 누르면 뺀다.
+            float cw = (r.width - 12 * s - (Columns - 1) * 4 * s) / Columns;
+            for (int i = 0; i < save.Ranch.Count && i < names.Count; i++)
             {
+                var m = save.Ranch[i];
+                var card = new Rect(r.x + 6 * s + (i % Columns) * (cw + 4 * s), y + (i / Columns) * (PickH + 4) * s, cw, PickH * s);
                 bool picked = m.Id == pickA || m.Id == pickB;
-                string label = VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : "") + "  " + VillageText.Format("village.level", "{0}레벨", m.Level);
-                if (VillageGui.Button(new Rect(r.x, y, 220 * s, 20 * s), label, true, picked)) Pick(m.Id);
-                y += RowHeight;
+                VillageGui.Card(card, picked);
+                var well = new Rect(card.x + 4 * s, card.y + 4 * s, 32 * s, 32 * s);
+                VillageGui.Well(well);
+                VillageGui.Icon(well, portraits[i], 1);
+                VillageGui.Label(new Rect(well.xMax + 6 * s, card.y + 3 * s, card.xMax - well.xMax - 10 * s, 18 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+                VillageGui.Label(new Rect(well.xMax + 6 * s, card.y + 20 * s, card.xMax - well.xMax - 10 * s, 16 * s), levels[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Gold);
+                if (GUI.Button(card, GUIContent.none, GUIStyle.none)) Pick(m.Id);
             }
-            y += 6 * s;
+            y += PickRows * (PickH + 4) * s + 6 * s;
 
-            VillageGui.Label(new Rect(r.x, y, r.width, 20 * s),
-                VillageText.Format("village.nursery.eggs", "품은 알 {0}개", save.Eggs.Count), 11, TextAnchor.MiddleLeft, true);
-            y += 22 * s;
-            foreach (var egg in save.Eggs)
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), eggsTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            y += 20 * s;
+            for (int i = 0; i < eggTexts.Count; i++)
             {
-                VillageGui.Label(new Rect(r.x + 8 * s, y, r.width, 20 * s),
-                    VillageText.Format("village.nursery.egg_row", "{0} 알 · 내일 아침에 깨요", VillageText.MonsterName(egg.SpeciesId)), 11);
-                y += RowHeight;
+                VillageGui.Label(new Rect(r.x + 16 * s, y, r.width - 24 * s, 18 * s), eggTexts[i], VillageGui.BodySize);
+                y += 18 * s;
             }
+        }
+
+        private string PortraitOf(MonsterInstance m)
+        {
+            int i = Ctx.Save.Ranch.IndexOf(m);
+            return i >= 0 && i < portraits.Count ? portraits[i] : null;
+        }
+
+        private void Breed(MonsterInstance a, MonsterInstance b)
+        {
+            if (VillageRules.Breed(Ctx.Save, a, b) != BreedCheck.Ok) return;
+            AudioService.PlaySfx(SoundKeys.Feed);
+            Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
+            pickA = pickB = -1;
+            stamp = int.MinValue;
+            Ctx.Commit();
         }
 
         private void Pick(int id)

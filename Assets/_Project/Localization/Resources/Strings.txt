@@ -118,6 +118,12 @@ village.now	지금	Now	いま	当前
 village.next	다음	Next	次	下一级
 village.coins	냥	Coins	コイン	金币
 village.close	닫기 (Esc)	Close (Esc)	閉じる (Esc)	关闭 (Esc)
+village.close_short	닫기	Close	閉じる	关闭
+village.cost	드는 것	Cost	必要なもの	所需
+village.ranch.stats	체력 {0} · 힘 {1} · 빠르기 {2}	HP {0} · Str {1} · Spd {2}	体力 {0} · 力 {1} · 速さ {2}	体力 {0} · 力量 {1} · 速度 {2}
+village.ranch.income_day	+{0} /일	+{0} /day	+{0} /日	+{0} /天
+village.ranch.tonight	오늘 밤 +{0}	Tonight +{0}	今夜 +{0}	今晚 +{0}
+village.workshop.needs_level	공방 {0}레벨에서 만들어요	Made at workshop Lv {0}	工房レベル{0}で作れます	工坊{0}级可制作
 village.tab.monsters	괴물	Monsters	モンスター	怪物
 village.tab.building	건물	Building	建物	建筑
 village.tab.instruments	악기	Instruments	楽器	乐器
@@ -127,6 +133,8 @@ village.tab.shop	상점	Shop	お店	商店
 village.reason.max_level	가장 높은 레벨이에요	Already at max level	最高レベルです	已经是最高等级
 village.reason.coins	냥이 모자라요	Not enough coins	コインが足りません	金币不够
 village.reason.materials	재료가 모자라요. 서식지에서 주워 와요	Not enough materials. Gather them in habitats	材料が足りません。すみかで拾ってきましょう	材料不够。去栖息地捡一些吧
+village.reason.material_where	{0}이(가) 모자라요. {1}에서 주워 와요	Not enough {0}. Gather it at {1}	{0}が足りません。{1}で拾えます	{0}不够。可以在{1}采集
+village.reason.material_fierce	{0}이(가) 모자라요. 사나운 괴물을 지치게 하면 얻어요	Not enough {0}. Tire out a fierce monster to get some	{0}が足りません。荒ぶる怪物を疲れさせると手に入ります	{0}不够。让凶猛怪物精疲力尽就能得到
 village.reason.workshop	공방 레벨이 더 높아야 해요	The workshop needs a higher level	工房のレベルが足りません	工坊等级不够
 village.reason.owned	이미 가지고 있어요	Already owned	もう持っています	已经拥有
 village.reason.no_nursery	부화장을 먼저 지어요	Build the nursery first	先にふ化小屋を建てましょう	请先建造孵化屋
@@ -163,6 +171,8 @@ village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an e
 village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} monsters leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只怪物升级了
 village.shop.buy	사기 {0}냥	Buy {0} coins	買う {0}コイン	购买 {0}金币
 village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments are crafted at the workshop	楽器は楽器工房で作ります	乐器在乐器工坊制作
+village.plot_sign	{0} 지을 곳	{0} (empty lot)	{0}の建設予定地	{0}建造地
+village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
 village.toast.sold	{0}을(를) 보냈어요. +{1}냥	Said goodbye to {0}. +{1} coins	{0}を送り出しました。+{1}コイン	送走了{0}。+{1}金币
