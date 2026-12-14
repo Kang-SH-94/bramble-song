@@ -85,6 +85,11 @@ namespace BrambleSong.Logic
             Materials[i] += amount;
         }
         public List<DexEntry> Dex = new List<DexEntry>();
+        /// <summary>
+        /// 괴물을 모두 모아 보상을 받은 서식지(HabitatId 숫자). 없던 칸을 더한 것뿐이라 옛 저장은 빈 목록으로 읽히고
+        /// 뜻이 바뀌는 값이 없어 버전을 올리지 않는다(Migrate가 null만 채운다).
+        /// </summary>
+        public List<int> CompletedSets = new List<int>();
         /// <summary>오늘 다음에 갈 시간대(0 아침 ~ 3 밤, 4면 끝). 껐다 켜도 같은 시간대를 다시 돌지 못하게 저장한다(버전 2부터).</summary>
         public int DayNextSlot;
         /// <summary>오늘 달아난 괴물 종 Id.</summary>
@@ -156,6 +161,7 @@ namespace BrambleSong.Logic
             if (data.Materials == null) data.Materials = new List<int>();
             if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
+            if (data.CompletedSets == null) data.CompletedSets = new List<int>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();

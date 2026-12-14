@@ -41,10 +41,12 @@ namespace BrambleSong
                 {
                     var sa = MonsterCatalog.Get(a);
                     var sb = MonsterCatalog.Get(b);
-                    int fa = sa.IsFierce ? 2 : sa.IsRare ? 1 : 0;
-                    int fb = sb.IsFierce ? 2 : sb.IsRare ? 1 : 0;
+                    int fa = sa.IsLegend ? 3 : sa.IsFierce ? 2 : sa.IsRare ? 1 : 0;
+                    int fb = sb.IsLegend ? 3 : sb.IsFierce ? 2 : sb.IsRare ? 1 : 0;
                     if (fa != fb) return fa.CompareTo(fb);
-                    return sa.CalmNeed.CompareTo(sb.CalmNeed);
+                    int need = sa.CalmNeed.CompareTo(sb.CalmNeed);
+                    // List.Sort는 같은 값의 순서를 지키지 않으니 Id로 마저 정해 늘 같은 순서가 되게 한다.
+                    return need != 0 ? need : string.CompareOrdinal(a, b);
                 });
             }
         }
@@ -85,10 +87,29 @@ namespace BrambleSong
             // 목록
             float ly = r.y + 30 * s;
             float lw = 150 * s;
-            for (int i = 0; i < order.Count; i++)
+            // 31종은 한 화면에 다 안 들어가므로(18px × 31 > 창 높이) 고른 줄이 보이게 보이는 만큼만 그린다.
+            int visible = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 8 * s - ly) / (18 * s)));
+            int first = Mathf.Clamp(selected - visible / 2, 0, Mathf.Max(0, order.Count - visible));
+            int last = Mathf.Min(order.Count, first + visible);
+            if (visible < order.Count)
+            {
+                // 목록 오른쪽 스크롤 막대(글꼴에 없는 화살표 기호 대신 칸으로 그린다).
+                var track = new Rect(r.x + 8 * s + lw + 2 * s, ly, 3 * s, visible * 18 * s);
+                Hud.Fill(track, new Color(0.18f, 0.24f, 0.18f));
+                float th = track.height * visible / order.Count;
+                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * first / Mathf.Max(1, order.Count - visible), track.width, th), new Color(0.6f, 0.7f, 0.5f));
+            }
+            var wheel = Event.current;
+            if (wheel.type == EventType.ScrollWheel && new Rect(r.x, ly, lw + 16 * s, visible * 18 * s).Contains(wheel.mousePosition))
+            {
+                // 마우스 휠로도 목록을 넘긴다 (보이지 않는 줄은 클릭할 수 없으니).
+                selected = Mathf.Clamp(selected + (wheel.delta.y > 0 ? 1 : -1), 0, order.Count - 1);
+                wheel.Use();
+            }
+            for (int i = first; i < last; i++)
             {
                 var dex = save.DexFor(order[i]);
-                var row = new Rect(r.x + 8 * s, ly + i * 18 * s, lw, 17 * s);
+                var row = new Rect(r.x + 8 * s, ly + (i - first) * 18 * s, lw, 17 * s);
                 // 목록 줄을 마우스로 누르면 그 괴물을 고른다.
                 var ev = Event.current;
                 if (ev.type == EventType.MouseDown && ev.button == 0 && row.Contains(ev.mousePosition))
@@ -119,7 +140,7 @@ namespace BrambleSong
 
             float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
             GUI.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
-            string tag = spec.IsFierce ? Hud.Text("dex.fierce", "사나운 괴물") : spec.IsRare ? Hud.Text("dex.rare", "드문 괴물") : "";
+            string tag = spec.IsLegend ? Hud.Text("dex.legend", "전설의 괴물") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 괴물") : spec.IsRare ? Hud.Text("dex.rare", "드문 괴물") : "";
             GUI.Label(new Rect(tx, portrait.y + 18 * s, tw, 16 * s), tag, Hud.Style(11));
             float abilityBottom = 0f;
             if (d.Caught)
@@ -182,6 +203,7 @@ namespace BrambleSong
                 case "hint.wrong_weather": return HintText.Describe(spec, AbsenceReason.WrongWeather);
                 case "hint.needs_companion": return HintText.Describe(spec, AbsenceReason.NeedsCompanion);
                 case "hint.needs_area": return HintText.Describe(spec, AbsenceReason.NeedsRanchArea);
+                case "hint.needs_all_friends": return HintText.Describe(spec, AbsenceReason.NeedsAllFriends);
                 case "hint.needs_instrument": return Hud.Text("hint.needs_instrument", "가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.");
                 default: return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
             }

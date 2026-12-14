@@ -120,6 +120,30 @@ namespace BrambleSong.Logic
             return result;
         }
 
+        /// <summary>
+        /// 줄이 많아 한 열에 다 안 들어가면 여러 열로 나눠 놓는 목록(위→아래, 다음 열). 칸 순서는 위아래 이동 순서와 같다.
+        /// 아래 안내 줄과 결과 글(40) 자리를 남긴다.
+        /// </summary>
+        public static UiRect[] GridList(int screenW, int screenH, int count, int topY)
+        {
+            int step = RowHeight + 4;
+            int bottomLimit = screenH - Margin - FooterHeight - 50;
+            int perColumn = System.Math.Max(1, (bottomLimit - topY) / step);
+            int columns = System.Math.Max(1, (count + perColumn - 1) / perColumn);
+            int gap = 10;
+            int itemW = System.Math.Min(380, (screenW - Margin * 2 - gap * (columns - 1)) / columns);
+            int rows = System.Math.Min(count, perColumn);
+            int total = itemW * columns + gap * (columns - 1);
+            int x0 = (screenW - total) / 2;
+            var result = new UiRect[count];
+            for (int i = 0; i < count; i++)
+            {
+                int col = i / perColumn, row = i % perColumn;
+                result[i] = new UiRect(x0 + col * (itemW + gap), topY + row * step, itemW, RowHeight);
+            }
+            return result;
+        }
+
         /// <summary>화면 아래 가운데의 안내 줄.</summary>
         public static UiRect BottomBar(int screenW, int screenH)
         {

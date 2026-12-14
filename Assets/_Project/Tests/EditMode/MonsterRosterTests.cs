@@ -1,0 +1,145 @@
+// 역할: 31종으로 늘린 괴물 표·능력·모으기 보상·전설 조건 테스트.
+// 붙이는 곳: 없음 (EditMode 테스트).
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class MonsterRosterTests
+    {
+        [Test]
+        public void RosterHasThirtyOneSpeciesSpreadOverEveryHabitat()
+        {
+            Assert.AreEqual(31, MonsterCatalog.All.Count);
+            // 서식지마다 숨는 괴물이 5종 넘게 있어야 모으는 재미가 남는다.
+            foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                Assert.GreaterOrEqual(CollectionRules.SetOf(h).Count, 5, h + " 서식지 괴물이 너무 적어요");
+        }
+
+        [Test]
+        public void CompanionAbilitiesDoNotRepeatAmongNewSpecies()
+        {
+            // 새로 더한 능력(5 이상)은 한 종만 가진다: 어떤 괴물을 데려갈지 고르는 이유가 된다.
+            var seen = new Dictionary<CompanionAbility, string>();
+            foreach (var s in MonsterCatalog.All.Values)
+            {
+                if ((int)s.Ability < (int)CompanionAbility.Forage) continue;
+                string other;
+                Assert.IsFalse(seen.TryGetValue(s.Ability, out other), s.Id + "와 " + other + "의 능력이 같아요");
+                seen[s.Ability] = s.Id;
+            }
+        }
+
+        [Test]
+        public void CompanionNeedsPointAtRealNonFierceSpecies()
+        {
+            foreach (var s in MonsterCatalog.All.Values)
+            {
+                if (s.RequiredCompanionId == null) continue;
+                var need = MonsterCatalog.Get(s.RequiredCompanionId);
+                Assert.IsNotNull(need, s.Id);
+                Assert.IsFalse(need.IsFierce, s.Id);
+                Assert.IsFalse(need.IsRare, s.Id + "의 짝이 드문 괴물이면 너무 어려워요");
+            }
+        }
+
+        [Test]
+        public void EveryFierceSpeciesIsListedInSomeHabitat()
+        {
+            var listed = new HashSet<string>();
+            foreach (var h in HabitatCatalog.All.Values) foreach (var f in h.FierceIds) listed.Add(f);
+            foreach (var s in MonsterCatalog.All.Values)
+                if (s.IsFierce) Assert.IsTrue(listed.Contains(s.Id), s.Id + "이(가) 어느 서식지에도 안 나와요");
+            foreach (var f in listed) Assert.IsTrue(MonsterCatalog.Get(f).IsFierce, f);
+        }
+
+        [Test]
+        public void LegendWaitsUntilEveryOtherMonsterIsCaught()
+        {
+            var legend = MonsterCatalog.Get("songbird");
+            Assert.IsTrue(legend.IsLegend);
+            var ctx = new VisitContext { Day = 1, Time = TimeSlot.Morning, Weather = Weather.Sun };
+            CollectionAssert.Contains(EncounterRules.Eligibility(legend, HabitatId.Glade, ctx), AbsenceReason.NeedsAllFriends);
+
+            var caught = new List<string>();
+            foreach (var s in MonsterCatalog.All.Values) if (!s.IsLegend) caught.Add(s.Id);
+            caught.Remove("croc");
+            ctx.CaughtSpecies = caught;
+            CollectionAssert.Contains(EncounterRules.Eligibility(legend, HabitatId.Glade, ctx), AbsenceReason.NeedsAllFriends);
+            caught.Add("croc");
+            CollectionAssert.IsEmpty(EncounterRules.Eligibility(legend, HabitatId.Glade, ctx));
+        }
+
+        [Test]
+        public void WardHalvesFierceVisits()
+        {
+            int without = 0, with = 0;
+            var none = new List<string>();
+            var ward = new List<string> { "wisp" };
+            for (int d = 1; d <= 60; d++)
+                foreach (var h in HabitatCatalog.All.Values)
+                {
+                    if (EncounterRules.Plan(h, new VisitContext { Day = d, Time = TimeSlot.Night, Weather = Weather.Fog, CompanionSpecies = none }).FierceId != null) without++;
+                    if (EncounterRules.Plan(h, new VisitContext { Day = d, Time = TimeSlot.Night, Weather = Weather.Fog, CompanionSpecies = ward }).FierceId != null) with++;
+                }
+            Assert.Greater(without, 0);
+            Assert.Less(with, without * 0.75, "늪불 정령이 있어도 사나운 괴물이 거의 그대로 나와요");
+        }
+
+        [Test]
+        public void GlowAndRainHelpersLowerAlert()
+        {
+            var plain = new AlertModifiers();
+            var glow = new AlertModifiers { GlowHelper = true };
+            var rain = new AlertModifiers { RainHelper = true };
+            Assert.Less(glow.Multiplier, plain.Multiplier);
+            Assert.Less(rain.Multiplier, plain.Multiplier);
+            Assert.IsTrue(AbilityRules.GlowActive(TimeSlot.Night));
+            Assert.IsFalse(AbilityRules.GlowActive(TimeSlot.Day));
+        }
+
+        [Test]
+        public void ShieldHalvesFierceDamageAndGiftsAreMossAndStone()
+        {
+            Assert.AreEqual(3f, AbilityRules.FierceDamage(6, true));
+            Assert.AreEqual(6f, AbilityRules.FierceDamage(6, false));
+            CraftMaterial kind;
+            Assert.IsTrue(AbilityRules.LeaveGift(CompanionAbility.Moss, out kind));
+            Assert.AreEqual(CraftMaterial.Moss, kind);
+            Assert.IsTrue(AbilityRules.LeaveGift(CompanionAbility.Dig, out kind));
+            Assert.AreEqual(CraftMaterial.Stone, kind);
+            Assert.IsFalse(AbilityRules.LeaveGift(CompanionAbility.Clue, out kind));
+        }
+
+        [Test]
+        public void HabitatSetRewardsOnlyOnce()
+        {
+            var save = new SaveData();
+            CollectionAssert.IsEmpty(CollectionRules.NewlyCompleted(save));
+            foreach (var id in CollectionRules.SetOf(HabitatId.Cave)) save.DexFor(id).Caught = true;
+            CollectionAssert.AreEqual(new[] { HabitatId.Cave }, CollectionRules.NewlyCompleted(save));
+            CollectionAssert.IsEmpty(CollectionRules.NewlyCompleted(save), "같은 서식지 보상을 두 번 줬어요");
+        }
+
+        [Test]
+        public void OldSaveWithoutCompletedSetsLoadsAsEmpty()
+        {
+            var save = new SaveData { CompletedSets = null };
+            Assert.IsTrue(SaveMigrator.Migrate(save));
+            Assert.IsNotNull(save.CompletedSets);
+        }
+
+        [Test]
+        public void SongTestGridFitsAllSpeciesOnScreen()
+        {
+            var rects = MenuLayout.GridList(960, 540, MonsterCatalog.All.Count, 70);
+            var screen = new UiRect(0, 0, 960, 540);
+            for (int i = 0; i < rects.Length; i++)
+            {
+                Assert.IsTrue(rects[i].Inside(screen), "칸 " + i + "이 화면 밖이에요");
+                for (int j = i + 1; j < rects.Length; j++) Assert.IsFalse(rects[i].Overlaps(rects[j]), i + "와 " + j + "가 겹쳐요");
+            }
+        }
+    }
+}
