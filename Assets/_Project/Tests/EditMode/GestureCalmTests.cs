@@ -105,7 +105,8 @@ namespace BrambleSong.Tests
             for (int i = 0; i < 400 && !s.IsCompleted; i++)
             {
                 var o = AnswerNext(s);
-                Assert.IsTrue(o.Judgement == Judgement.Perfect, o.Judgement.ToString());
+                // 마디를 다 맞힌 덤(Tick)으로 먼저 다 찰 수 있다. 그때는 누름이 무시된다.
+                Assert.IsTrue(o.Judgement == Judgement.Perfect || s.IsCompleted, o.Judgement.ToString());
             }
             Assert.IsTrue(s.IsCompleted);
             Assert.IsFalse(s.IsFailed);

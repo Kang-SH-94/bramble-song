@@ -220,7 +220,7 @@ namespace BrambleSong
             var portrait = new Rect(left.center.x - 32 * s, left.y + pad, 64 * s, 64 * s);
             Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
             // 몸짓 방식: 괴물이 몸짓하면 초상이 톡 튀고 그 몸짓 색으로 테두리가 빛난다.
-            int gestureKind;
+            int gestureKind = -1;
             float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
             if (!waiting && gestureKind >= 0)
             {
