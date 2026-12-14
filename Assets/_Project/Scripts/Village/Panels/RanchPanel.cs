@@ -65,7 +65,9 @@ namespace BrambleSong.Village
         protected override float ContentHeight(float width)
         {
             if (Tab == 1) return building.Height;
-            return (26 + SerenadeH + 4) * VillageGui.S + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
+            // 저녁 연주 칸은 목장에 괴물이 있을 때만 그린다(빈 목장 창에 빈 자리가 남지 않게 DrawContent와 같이 판단).
+            float serenade = Ctx.Save.Ranch.Count > 0 ? (SerenadeH + 4) * VillageGui.S : 0;
+            return 26 * VillageGui.S + serenade + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
         }
 
         private void Rebuild()
