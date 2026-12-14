@@ -4,7 +4,9 @@
 // 박자 약속 (핵심 놀이 쪽과 맞춘 것):
 //  - 칸 하나 = 8분음표 (StepsPerBeat = 2). 칸 i의 정박 시간 = 반주 시작 dspTime + i * 60 / Bpm / StepsPerBeat.
 //  - 반주 클립 길이는 정확히 Steps.Length 칸이고, 0번 샘플이 0번 칸이다. 클립을 이어 붙이면 악보도 처음부터 되풀이된다.
-//  - 반주에는 가락이 없다. 플레이어가 치는 음(LanePitches)이 가락을 채운다. 그래서 놓치면 그 음이 비어서 바로 들린다.
+//  - 피리·하프 곡: 반주에는 가락이 없다. 플레이어가 치는 음(LanePitches)이 가락을 채운다. 그래서 놓치면 그 음이 비어서 바로 들린다.
+//  - 북 곡: 플레이어가 박자(둥·덩·딱·탁 북 네 종류)를 이끌고, 가락(LeadSteps)은 반주가 노래한다.
+//    북으로 가락을 치면 높이만 다른 북소리라 곡이 밋밋해졌다(사용자 의견). 악기마다 맡는 역할을 바꿔 곡의 느낌을 살린다.
 //  - 어울림(콤보 8부터)에는 같은 길이의 "어울림 겹"(HarmonyKey)을 반주와 같이 틀어 괴물이 3도 위로 따라 부른다.
 //
 // 난이도(Difficulty): 1 약한 괴물은 4분음표만 쓰고 반주도 깔린 소리와 박자 소리뿐이라 "음악"보다 신호에 가깝다.
@@ -31,6 +33,14 @@ namespace BrambleSong.Logic
         public Instrument Instrument;
         /// <summary>화음 진행(박 단위). 반주와 어울림 겹을 만들 때 쓴다.</summary>
         public string Chords;
+        /// <summary>북 곡에서 반주가 부르는 가락(Steps와 같은 형식·길이). 피리·하프 곡은 null(플레이어가 가락).</summary>
+        public int[] LeadSteps;
+        /// <summary>LeadSteps 줄마다의 MIDI 음(그 조의 도 레 미 솔). LeadSteps가 없으면 null.</summary>
+        public int[] LeadPitches;
+
+        /// <summary>곡의 가락: 북 곡은 반주가 부르는 가락, 그 밖에는 플레이어 악보.</summary>
+        public int[] MelodySteps { get { return LeadSteps ?? Steps; } }
+        public int[] MelodyPitches { get { return LeadPitches ?? LanePitches; } }
 
         public double StepSeconds { get { return 60.0 / Bpm / StepsPerBeat; } }
         public double LoopBeats { get { return (double)Steps.Length / StepsPerBeat; } }
@@ -123,12 +133,13 @@ namespace BrambleSong.Logic
             Add(map, "bird", Mood.Anxious, 2, 92, 62, "3-2-1---|2-3-4---|3-2-1-2-|1-------", "D:4 Em7:4 Bm:4 D:4");
             Add(map, "bat", Mood.Curious, 2, 104, 76, "1-1-2-3-|4-3-2---|1-1-2-3-|2-1-----", "E:4 B:4 A:4 B:1 E:3");
             Add(map, "bat", Mood.Anxious, 2, 88, 64, "1-2-1---|3-2-1---|1-2-3-4-|3-2-----", "E:4 C#m:4 A:4 B:4");
-            Add(map, "toad", Mood.Curious, 2, 104, 48, "1-1-3-1-|4-3-1---|1-1-3-4-|3-2-1---", "C:4 G:4 F:4 G:2 C:2");
-            Add(map, "toad", Mood.Anxious, 2, 90, 48, "1-3-1---|2-4-2---|1-3-4-3-|2-------", "C:4 G:4 C:4 G:4");
+            // 북 곡: 앞 글은 플레이어가 치는 박자(1 낮은 북 둥, 2 가운데 북 덩, 3 높은 북 딱, 4 테 탁), 뒤 글은 반주가 부르는 가락.
+            AddDrum(map, "toad", Mood.Curious, 2, 104, 60, "1-3-1-3-|1-3-113-|1-3-1-3-|1-2-3---", "1-1-3-1-|4-3-1---|1-1-3-4-|3-2-1---", "C:4 G:4 F:4 G:2 C:2");
+            AddDrum(map, "toad", Mood.Anxious, 2, 90, 60, "1---3---|1-1-3---|1---3---|1-2-3---", "1-3-1---|2-4-2---|1-3-4-3-|2-------", "C:4 G:4 C:4 G:4");
 
             // 난이도 3: 곰, 이끼거북. 8분음표 짝과 엇박이 조금.
-            Add(map, "bear", Mood.Anxious, 3, 92, 50, "1-2-3---|4-3-2-1-|1-2-3-4-|3--2--1-", "D:4 A:4 G:4 D:4");
-            Add(map, "bear", Mood.Curious, 3, 108, 50, "1-2-3-1-|4-34-2--|1-2-3-1-|2-1-1---", "D:4 A:4 G:4 A:2 D:2");
+            AddDrum(map, "bear", Mood.Anxious, 3, 92, 62, "1---3---|1-1-3---|1---3-2-|1-2-34--", "1-2-3---|4-3-2-1-|1-2-3-4-|3--2--1-", "D:4 A:4 G:4 D:4");
+            AddDrum(map, "bear", Mood.Curious, 3, 108, 62, "1-3-1-3-|1-3-1-34|1-3-1-3-|1-2-3-4-", "1-2-3-1-|4-34-2--|1-2-3-1-|2-1-1---", "D:4 A:4 G:4 A:2 D:2");
             Add(map, "turtle", Mood.Anxious, 3, 86, 56, "3-4-3-1-|2---1---|3-4-3-2-|1--2--1-", "Ab:4 Db:4 Fm:4 Eb:2 Ab:2");
             Add(map, "turtle", Mood.Curious, 3, 100, 68, "1-2-3-1-|4-3-2-34|3-2-1-2-|1-------", "Ab:4 Eb:4 Db:4 Ab:4");
 
@@ -139,15 +150,18 @@ namespace BrambleSong.Logic
             Add(map, "deer", Mood.Curious, 4, 108, 74,
                 "1-2-3-1-|4-3-2---|1-2-3-4-|3-------|3-4-3-1-|2-34-2-1|2-3-2-1-|1-------",
                 "D:4 A:4 Bm:4 G:4 D:4 A:4 G:2 A:2 D:4");
-            Add(map, "wolf", Mood.Anxious, 4, 92, 48,
+            AddDrum(map, "wolf", Mood.Anxious, 4, 92, 60,
+                "1---3---|1-1-3---|1---3-2-|1-2-3-4-|1---3---|1-1-3--4|1---3-2-|1-2-3---",
                 "3-2-1---|3-4-3---|2-1-2---|1-------|3-2-1-3-|4-34-3-2|1-2-3-2-|1-------",
                 "Am:4 F:4 G:4 Am:4 Am:4 F:4 Dm:2 G:2 Am:4");
-            Add(map, "wolf", Mood.Curious, 4, 112, 48,
+            AddDrum(map, "wolf", Mood.Curious, 4, 112, 60,
+                "1-3-1-3-|1-3-113-|1-3-1-3-|1-2-3-4-|1-3-1-3-|1-3-1134|1-3-1-3-|1234-1--",
                 "1-1-3-1-|4-3-1---|2-2-4-2-|3-------|1-1-3-1-|4-34-3-1|2-3-2-1-|1-------",
                 "C:4 G:4 Dm:4 C:4 Am:4 F:4 G:4 C:4");
 
             // 난이도 5: 사나운 괴물(멧돼지, 뱀). 같은 묻고 답하기를 빠르게, 엇박과 몰아치는 북.
-            Add(map, "boar", Mood.Angry, 5, 124, 45,
+            AddDrum(map, "boar", Mood.Angry, 5, 124, 57,
+                "1-3-1-3-|1-3-1134|1-3-1-3-|1-2-3-44|1-3-1-3-|1-3-1134|1-3-1-3-|1234-1--",
                 "1-2-3-1-|4-3-2---|11-3-1-4|-3-2----|1-2-3-1-|4-3-2-34|-3-2-1-2|1-------",
                 "F#m:4 D:4 F#m:4 E:4 F#m:4 D:4 Bm:4 E:2 A:2");
             Add(map, "snake", Mood.Angry, 5, 120, 70,
@@ -156,7 +170,20 @@ namespace BrambleSong.Logic
             return map;
         }
 
-        private static void Add(Dictionary<string, CalmChart> map, string id, Mood mood, int difficulty, double bpm, int doMidi, string steps, string chords)
+        /// <summary>
+        /// 북 곡: 플레이어는 북 네 종류로 박자를, 반주는 leadSteps 가락을 leadDoMidi 조로 부른다.
+        /// </summary>
+        private static void AddDrum(Dictionary<string, CalmChart> map, string id, Mood mood, int difficulty, double bpm, int leadDoMidi, string groove, string leadSteps, string chords)
+        {
+            Add(map, id, mood, difficulty, bpm, leadDoMidi, groove, chords, Instrument.Drum);
+            var chart = map[Key(id, mood)];
+            chart.LanePitches = new[] { PhraseBook.DrumLow, PhraseBook.DrumMid, PhraseBook.DrumHigh, PhraseBook.DrumSlap };
+            chart.LeadSteps = ParseSteps(leadSteps);
+            chart.LeadPitches = new[] { leadDoMidi, leadDoMidi + 2, leadDoMidi + 4, leadDoMidi + 7 };
+            if (chart.LeadSteps.Length != chart.Steps.Length) throw new ArgumentException(id + ": 가락과 북 악보 길이가 달라요");
+        }
+
+        private static void Add(Dictionary<string, CalmChart> map, string id, Mood mood, int difficulty, double bpm, int doMidi, string steps, string chords, Instrument? instrument = null)
         {
             var spec = MonsterCatalog.Get(id);
             var chart = new CalmChart
@@ -168,7 +195,8 @@ namespace BrambleSong.Logic
                 Steps = ParseSteps(steps),
                 // 도 레 미 솔 = 도에서 0, 2, 4, 7 반음 위. 키 1~4의 이름(도 레 미 솔)과 맞춘다.
                 LanePitches = new[] { doMidi, doMidi + 2, doMidi + 4, doMidi + 7 },
-                Instrument = spec != null ? spec.LikedInstrument : Instrument.Flute,
+                // 괴물 표에 있으면 그 악기, 아직 없는 종(다른 작업이 추가 중)은 곡 표에 적은 악기.
+                Instrument = spec != null ? spec.LikedInstrument : instrument ?? Instrument.Flute,
                 Chords = chords,
             };
             map[Key(id, mood)] = chart;
@@ -187,6 +215,18 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>
+        /// 플레이어 음 하나의 음색. 북은 높이에 따라 다른 북을 친다: 낮은 음은 큰 테 북(둥), 가운데는 손북(덩·딱), 높은 음은 테 치기(탁).
+        /// 그래서 북 곡의 네 줄(PhraseBook.DrumLow/Mid/High/Slap)이 서로 다른 북으로 들린다.
+        /// </summary>
+        public static Voice PlayerVoice(Instrument instrument, int midi)
+        {
+            if (instrument != Instrument.Drum) return VoiceFor(instrument);
+            if (midi < 49) return Voice.FrameDrum;
+            if (midi >= 63) return Voice.Rim;
+            return Voice.HandDrum;
+        }
+
         /// <summary>반주 곡. 길이는 악보 한 바퀴와 정확히 같다.</summary>
         public static Song BuildBacking(CalmChart chart)
         {
@@ -202,13 +242,62 @@ namespace BrambleSong.Logic
             };
             var chords = Notation.Progression(chart.Chords);
             double len = chart.LoopBeats;
-            int doMidi = chart.LanePitches[0];
+            // 북 곡은 LanePitches가 북 종류라, 조의 높이는 가락(MelodyPitches)에서 읽는다.
+            int doMidi = chart.MelodyPitches[0];
             // 반주 화음은 플레이어 음보다 아래에 두어 가락을 가리지 않는다.
             int padBase = Math.Max(45, Math.Min(57, doMidi - 12));
             // 베이스는 C2~B2 사이에서 근음을 잡는다.
             const int bassBase = 36;
             bool anxious = chart.Mood == Mood.Anxious;
             bool angry = chart.Mood == Mood.Angry;
+
+            bool drum = chart.Instrument == Instrument.Drum && chart.LeadSteps != null;
+            bool harp = chart.Instrument == Instrument.Harp;
+            if (drum) AddLead(song, chart, angry);
+
+            if (chart.Difficulty <= 4 && drum)
+            {
+                // 북 곡: 플레이어가 박을 치므로 반주에는 큰북·손뼉을 넣지 않는다(겹치면 플레이어 북이 묻힌다).
+                // 대신 가락(AddLead)과 걷는 베이스, 화음이 곡을 끌고, 셰이커만 아주 작게 박을 잡아 준다(놓쳐도 박을 잃지 않게).
+                Arrange.Pad(song.NewPart(chart.Difficulty >= 4 ? Voice.Strings : Voice.Pad, 0.3f, 0, 0.45f), chords, padBase, 0.55f);
+                Arrange.Bass(song.NewPart(Voice.Bass, 0.5f), chords, bassBase, 0.5, anxious ? "R---5---" : "R-R-5-3-", 0.65f);
+                Arrange.Drum(song.NewPart(Voice.Shaker, 0.12f, 0.35f, 0.1f), 0, len, 0.5, "oxox", 80, 0.5f);
+                if (chart.Difficulty >= 3)
+                {
+                    // 마림바 펼침화음이 북 사이 빈자리를 채워 춤곡처럼 굴러간다.
+                    Arrange.Arpeggio(song.NewPart(Voice.Marimba, 0.15f, -0.3f, 0.35f), chords, padBase + 12, 0.5,
+                        anxious ? new[] { 0, -1, 2, -1, 1, -1, 2, -1 } : new[] { 0, 2, 1, 2, 0, 2, 3, 2 }, 0.5f, 0.5);
+                }
+                AddCallAndResponse(song, chart, chords);
+                return song;
+            }
+
+            if (chart.Difficulty <= 4 && harp)
+            {
+                // 하프 곡: 하프가 화음을 펼치므로 반주는 넓고 느리게 숨 쉰다. 큰북 대신 테 북이 마디 첫 박만 심장처럼 짚고,
+                // 현이 길게 깔리고, 피리(리드)가 화음의 3·5음을 길게 노래하는 맞선율을 맡는다. 긴 쉼마다 하프 훑기(글리산도).
+                Arrange.Pad(song.NewPart(Voice.Strings, 0.32f, 0, 0.55f), chords, padBase, 0.55f);
+                Arrange.Bass(song.NewPart(Voice.Bass, 0.42f), chords, bassBase, 1, "R--5", 0.6f);
+                Arrange.Drum(song.NewPart(Voice.FrameDrum, 0.3f, -0.1f, 0.35f), 0, len, 1, anxious ? "x---" : "x-o-", 45, 0.55f);
+                Arrange.Drum(song.NewPart(Voice.Shaker, anxious ? 0.08f : 0.12f, 0.3f, 0.1f), 0, len, 0.5, "-o-x", 80, 0.5f);
+                var line = song.NewPart(chart.Difficulty >= 3 ? Voice.Flute : Voice.Reed, 0.16f, -0.25f, 0.55f);
+                foreach (var c in chords)
+                {
+                    int[] v = c.Voicing(doMidi + 12);
+                    // 화음 하나에 두 음: 3음을 먼저 길게, 화음 끝에서 5음으로 넘어가며 다음 화음을 부른다.
+                    double half = Math.Max(1, c.Length / 2);
+                    line.Add(c.Beat, half * 0.95, v[1], 0.55f);
+                    if (c.Length > half) line.Add(c.Beat + half, (c.Length - half) * 0.95, v[2], 0.5f);
+                }
+                if (chart.Difficulty >= 3)
+                {
+                    // 오르골 펼침화음이 한 옥타브 위에서 반짝인다.
+                    Arrange.Arpeggio(song.NewPart(Voice.MusicBox, 0.1f, 0.4f, 0.5f), chords, doMidi + 12, 0.5,
+                        new[] { 0, -1, 1, -1, 2, -1, 1, -1 }, 0.45f, 1);
+                }
+                AddGlissandoFills(song, chart, chords);
+                return song;
+            }
 
             if (chart.Difficulty <= 4)
             {
@@ -248,6 +337,13 @@ namespace BrambleSong.Logic
                     Arrange.Arpeggio(song.NewPart(Voice.Strings, 0.24f, 0, 0.35f), chords, padBase, 1, new[] { 0, -1, 0, 0 }, 0.6f, 0.4);
                     Arrange.Arpeggio(song.NewPart(Voice.Strings, 0.16f, 0.2f, 0.35f), chords, padBase, 1, new[] { 2, -1, 2, 1 }, 0.55f, 0.4);
                     Arrange.Bass(song.NewPart(Voice.Bass, 0.6f), chords, bassBase, 0.5, "RRRRRR5R", 0.7f);
+                    if (drum)
+                    {
+                        // 북 곡은 플레이어가 북을 몰아친다. 반주는 큰북을 마디 첫 박만 작게, 나머지 북은 빼서 플레이어 북이 들리게 한다.
+                        Arrange.Drum(song.NewPart(Voice.Kick, 0.4f), 0, len, 1, "x---", 40, 0.6f);
+                        Arrange.Drum(song.NewPart(Voice.Shaker, 0.14f, 0.4f, 0.1f), 0, len, 0.25, "xoxo", 80, 0.5f);
+                        break;
+                    }
                     Arrange.Drum(song.NewPart(Voice.Kick, 0.6f), 0, len, 0.5, "X--x-xX-", 40, 0.75f);
                     Arrange.Drum(song.NewPart(Voice.FrameDrum, 0.4f, -0.25f, 0.25f), 0, len, 0.5, "--x---xx", 52, 0.65f);
                     Arrange.Drum(song.NewPart(Voice.FrameDrum, 0.35f, 0.25f, 0.25f), 0, len, 0.5, "----X---", 47, 0.7f);
@@ -275,15 +371,16 @@ namespace BrambleSong.Logic
         {
             var voice = chart.Instrument == Instrument.Flute ? Voice.Kalimba : chart.Instrument == Instrument.Harp ? Voice.MusicBox : Voice.Pluck;
             var fill = song.NewPart(voice, 0.16f, 0.35f, 0.45f);
-            int n = chart.Steps.Length;
-            int doMidi = chart.LanePitches[0];
+            int[] steps = chart.MelodySteps;
+            int n = steps.Length;
+            int doMidi = chart.MelodyPitches[0];
             // 대답은 가락과 같은 높이대(낮은 악기는 한 옥타브 위)에 둔다.
             int fillBase = doMidi < 60 ? doMidi + 12 : doMidi;
             for (int i = 0; i < n; i++)
             {
-                if (chart.Steps[i] < 0) continue;
+                if (steps[i] < 0) continue;
                 int rest = 0;
-                while (i + 1 + rest < n && chart.Steps[i + 1 + rest] < 0) rest++;
+                while (i + 1 + rest < n && steps[i + 1 + rest] < 0) rest++;
                 if (rest < 4) continue;
                 // 긴 음 하나 뒤 한 박 쉬고, 남은 쉼 동안 8분음표로 화음을 내려온다.
                 double start = (double)(i + 2) / chart.StepsPerBeat;
@@ -295,6 +392,57 @@ namespace BrambleSong.Logic
                     double beat = start + k * 0.5;
                     if (beat >= chart.LoopBeats) break;
                     fill.Add(beat, 0.45, v[v.Length - 1 - k], k == 0 ? 0.6f : 0.5f);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 북 곡의 가락: 반주가 LeadSteps를 노래한다. 궁금=마림바+칼림바(통통 튀는 춤곡), 불안=리드(따뜻한 갈대 피리),
+        /// 화남=리드+현(거칠고 굵게). 긴 음은 다음 음까지 끈다.
+        /// </summary>
+        private static void AddLead(Song song, CalmChart chart, bool angry)
+        {
+            bool anxious = chart.Mood == Mood.Anxious;
+            var main = song.NewPart(angry ? Voice.Reed : anxious ? Voice.Reed : Voice.Marimba, angry ? 0.36f : 0.4f, 0.1f, 0.4f);
+            var twin = song.NewPart(angry ? Voice.Strings : anxious ? Voice.Flute : Voice.Kalimba, 0.16f, -0.2f, 0.5f);
+            int[] steps = chart.LeadSteps;
+            for (int i = 0; i < steps.Length; i++)
+            {
+                if (steps[i] < 0) continue;
+                int hold = 1;
+                while (i + hold < steps.Length && steps[i + hold] < 0 && hold < 6) hold++;
+                double beat = (double)i / chart.StepsPerBeat;
+                double length = hold / (double)chart.StepsPerBeat * 0.92;
+                int midi = chart.LeadPitches[steps[i]];
+                main.Add(beat, length, midi, 0.8f);
+                // 두 번째 소리는 한 옥타브 위(화남은 아래)에서 겹쳐 가락을 굵게 한다.
+                twin.Add(beat, length, midi + (angry ? -12 : 12), 0.6f);
+            }
+        }
+
+        /// <summary>하프 곡: 가락이 반 마디 넘게 쉬는 곳에 반주 하프가 화음을 위로 훑는다(글리산도).</summary>
+        private static void AddGlissandoFills(Song song, CalmChart chart, List<ChordSpan> chords)
+        {
+            var gliss = song.NewPart(Voice.Harp, 0.18f, 0.35f, 0.55f);
+            int[] steps = chart.Steps;
+            int n = steps.Length;
+            int doMidi = chart.LanePitches[0];
+            for (int i = 0; i < n; i++)
+            {
+                if (steps[i] < 0) continue;
+                int rest = 0;
+                while (i + 1 + rest < n && steps[i + 1 + rest] < 0) rest++;
+                if (rest < 4) continue;
+                double start = (double)(i + 2) / chart.StepsPerBeat;
+                var chord = ChordAt(chords, start);
+                int r = chord.RootNear(doMidi - 12);
+                int[] tones = { r, r + chord.Intervals[1], r + chord.Intervals[2], r + 12, r + 12 + chord.Intervals[1], r + 12 + chord.Intervals[2] };
+                // 한 박 안에 여섯 음을 쓸어 올린다. 음이 길게 남아 하나의 화음으로 번진다.
+                for (int k = 0; k < tones.Length; k++)
+                {
+                    double beat = start + k / 6.0;
+                    if (beat >= chart.LoopBeats) break;
+                    gliss.Add(beat, 1.5, tones[k], 0.45f + k * 0.04f);
                 }
             }
         }
@@ -323,17 +471,20 @@ namespace BrambleSong.Logic
             var hum = song.NewPart(Voice.Hum, 1f, 0.25f, 0.5f);
             // 도→미, 레→파, 미→솔, 솔→시: 장음계 3도 위(반음 수).
             int[] thirdAbove = { 4, 3, 3, 4 };
-            int doMidi = chart.LanePitches[0];
-            // 낮은 악기(북)의 가락은 괴물 목소리로 부르기엔 너무 낮아 한 옥타브 올린다.
+            // 북 곡은 플레이어 북이 아니라 반주 가락(MelodySteps)에 화음을 얹는다(북 높이에 3도를 얹으면 노래가 안 된다).
+            int[] steps = chart.MelodySteps;
+            int[] pitches = chart.MelodyPitches;
+            int doMidi = pitches[0];
+            // 낮은 가락은 괴물 목소리로 부르기엔 너무 낮아 한 옥타브 올린다.
             int octave = doMidi < 55 ? 24 : doMidi < 62 ? 12 : 0;
-            for (int i = 0; i < chart.Steps.Length; i++)
+            for (int i = 0; i < steps.Length; i++)
             {
-                int lane = chart.Steps[i];
+                int lane = steps[i];
                 if (lane < 0) continue;
                 int hold = 1;
-                while (i + hold < chart.Steps.Length && chart.Steps[i + hold] < 0 && hold < 4) hold++;
+                while (i + hold < steps.Length && steps[i + hold] < 0 && hold < 4) hold++;
                 double beat = (double)i / chart.StepsPerBeat;
-                hum.Add(beat, hold / (double)chart.StepsPerBeat * 0.9, chart.LanePitches[lane] + thirdAbove[lane] + octave, 0.7f);
+                hum.Add(beat, hold / (double)chart.StepsPerBeat * 0.9, pitches[lane] + thirdAbove[lane] + octave, 0.7f);
             }
             return song;
         }
@@ -350,7 +501,7 @@ namespace BrambleSong.Logic
                 RoomSize = 0.4f,
                 TargetRmsDb = -19,
             };
-            song.NewPart(VoiceFor(instrument), 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
+            song.NewPart(PlayerVoice(instrument, midi), 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
             return song;
         }
 
