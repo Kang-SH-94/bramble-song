@@ -334,6 +334,8 @@ namespace BrambleSong
             float bd = InteractRange;
             foreach (var b in Bushes)
             {
+                // 살펴도 아무 일 없는 덤불은 고르지 않는다: 안내 글도 안 뜨고, 옆의 쓸 수 있는 덤불이 골라진다.
+                if (!BushHasSomething(b)) continue;
                 float d = Vector2.Distance(Player.transform.position, b.Pos);
                 if (d < bd)
                 {
@@ -342,6 +344,12 @@ namespace BrambleSong
                 }
             }
             return best;
+        }
+
+        private bool BushHasSomething(BushSpot b)
+        {
+            return EncounterRules.BushHasSomething(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null,
+                VillageRules.IsSpotGathered(save, Habitat.Id, b.Index), b.Examined);
         }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
