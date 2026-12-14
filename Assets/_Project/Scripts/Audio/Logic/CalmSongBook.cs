@@ -107,48 +107,51 @@ namespace BrambleSong.Logic
         {
             var map = new Dictionary<string, CalmChart>();
             // 숫자 뜻: 종, 기분, 난이도, 빠르기(BPM), 도의 MIDI 음, 악보, 화음 진행.
-            // 불안: 낮고 느린 자장가. 궁금: 높고 통통 튀는 가락. 화남(사나운 괴물): 빠르고 엇박이 많은 북 가락.
+            // 모든 곡은 가시여우(궁금) 첫 부분의 느낌을 바탕으로 한다(사용자 요청): 2마디씩 묻고 답하는 가락,
+            // 4분음표로 계단처럼 오르다 솔로 뛰고 내려와 긴 음(쉼)으로 숨 쉬기, 1·3박 큰북 + 8분 셰이커 + 근음·오도 베이스,
+            // 마디마다 바뀌는 화음. 괴물마다 조(키)와 빠르기를 달리해 구별되게 한다.
+            // 불안은 궁금보다 조금만 느리게(88~96 BPM) 둔다. 너무 느리면 박자를 놓치기 쉽고 곡이 성겨진다.
 
-            // 난이도 1: 쥐. 4분음표만, 반주는 깔린 소리 + 박자 소리.
-            Add(map, "mouse", Mood.Anxious, 1, 72, 65, "1---3---|2---1---", "F:8");
-            Add(map, "mouse", Mood.Curious, 1, 100, 72, "1-3-1-3-|2-4-1---", "C:8");
+            // 난이도 1: 쥐. 4분음표만.
+            Add(map, "mouse", Mood.Anxious, 1, 88, 65, "1-2-3---|2-1-----|1-2-3-4-|3-------", "F:4 C:4 Bb:4 F:4");
+            Add(map, "mouse", Mood.Curious, 1, 104, 72, "1-2-3-1-|4-3-2---|3-4-3-2-|1-------", "C:4 G:4 F:4 C:4");
 
-            // 난이도 2: 새, 여우, 박쥐, 두꺼비. 8분음표 조금, 화음 둘~넷, 가벼운 셰이커.
-            Add(map, "bird", Mood.Anxious, 2, 76, 62, "3-2-1---|2-3-4---|3-2-1-2-|1-------", "D:4 Em7:4 Bm:4 D:4");
-            Add(map, "bird", Mood.Curious, 2, 108, 74, "1-3-4-3-|2-4-3---|1-3-4-34|2-1-----", "D:4 A:4 D:4 A:4");
-            Add(map, "fox", Mood.Anxious, 2, 74, 63, "4---3-2-|1---2---|3---2-1-|2-------", "Eb:4 Ab:4 Cm:4 Bb:4");
-            Add(map, "fox", Mood.Curious, 2, 104, 75, "1-2-3-1-|4-3-2---|1-2-3-4-|3-------", "Eb:4 Bb:4 Ab:4 Eb:4");
-            Add(map, "bat", Mood.Anxious, 2, 70, 64, "1--2--3-|2-------|1--2--4-|3-------", "E:4 B:4 C#m:4 A:4");
-            Add(map, "bat", Mood.Curious, 2, 100, 76, "3-3-4-3-|2-1-2---|3-3-4-3-|1-------", "E:4 B:4 A:4 E:4");
-            Add(map, "toad", Mood.Anxious, 2, 78, 48, "1-1-3---|2-2-1---|1-1-3-4-|2-------", "C:4 Dm:4 C:4 G:4");
-            Add(map, "toad", Mood.Curious, 2, 104, 48, "1-31-3-4|3-2-1---|1-31-3-4|2-1-1---", "C:4 F:4 C:4 G:4");
+            // 난이도 2: 새, 여우, 박쥐, 두꺼비. 4분음표 중심에 8분음표 조금.
+            Add(map, "fox", Mood.Curious, 2, 104, 75, "1-2-3-1-|4-3-2---|3-4-3-1-|2-1-----", "Eb:4 Bb:4 Ab:4 Bb:1 Eb:3");
+            Add(map, "fox", Mood.Anxious, 2, 90, 63, "1-2-3---|4-3-2---|1-2-3-1-|2-------", "Eb:4 Bb:4 Ab:4 Bb:4");
+            Add(map, "bird", Mood.Curious, 2, 108, 74, "3-4-3-1-|2-3-4---|3-4-3-1-|2-1-----", "D:4 A:4 Bm:4 A:1 D:3");
+            Add(map, "bird", Mood.Anxious, 2, 92, 62, "3-2-1---|2-3-4---|3-2-1-2-|1-------", "D:4 Em7:4 Bm:4 D:4");
+            Add(map, "bat", Mood.Curious, 2, 104, 76, "1-1-2-3-|4-3-2---|1-1-2-3-|2-1-----", "E:4 B:4 A:4 B:1 E:3");
+            Add(map, "bat", Mood.Anxious, 2, 88, 64, "1-2-1---|3-2-1---|1-2-3-4-|3-2-----", "E:4 C#m:4 A:4 B:4");
+            Add(map, "toad", Mood.Curious, 2, 104, 48, "1-1-3-1-|4-3-1---|1-1-3-4-|3-2-1---", "C:4 G:4 F:4 G:2 C:2");
+            Add(map, "toad", Mood.Anxious, 2, 90, 48, "1-3-1---|2-4-2---|1-3-4-3-|2-------", "C:4 G:4 C:4 G:4");
 
-            // 난이도 3: 곰, 이끼거북. 3+3+2 엇박 리듬, 베이스, 북.
-            Add(map, "bear", Mood.Anxious, 3, 80, 50, "1--1--3-|2--2--1-|3--3--4-|3-2-1---", "D:4 Em:4 G:4 A:2 D:2");
-            Add(map, "bear", Mood.Curious, 3, 108, 50, "1-3-4-3-|2-34-2-1|1-3-4-3-|2-3-1---", "D:4 A:4 D:4 G:2 D:2");
-            Add(map, "turtle", Mood.Anxious, 3, 68, 56, "3-4-3-2-|1---2---|3-4-3-2-|2---1---", "Ab:4 Db:4 Fm:4 Eb:2 Ab:2");
-            Add(map, "turtle", Mood.Curious, 3, 96, 68, "1-3-4-3-|2-3-2-1-|1-3-4-34|3-2-1---", "Ab:4 Eb:4 Db:4 Eb:2 Ab:2");
+            // 난이도 3: 곰, 이끼거북. 8분음표 짝과 엇박이 조금.
+            Add(map, "bear", Mood.Anxious, 3, 92, 50, "1-2-3---|4-3-2-1-|1-2-3-4-|3--2--1-", "D:4 A:4 G:4 D:4");
+            Add(map, "bear", Mood.Curious, 3, 108, 50, "1-2-3-1-|4-34-2--|1-2-3-1-|2-1-1---", "D:4 A:4 G:4 A:2 D:2");
+            Add(map, "turtle", Mood.Anxious, 3, 86, 56, "3-4-3-1-|2---1---|3-4-3-2-|1--2--1-", "Ab:4 Db:4 Fm:4 Eb:2 Ab:2");
+            Add(map, "turtle", Mood.Curious, 3, 100, 68, "1-2-3-1-|4-3-2-34|3-2-1-2-|1-------", "Ab:4 Eb:4 Db:4 Ab:4");
 
-            // 난이도 4: 반딧불사슴, 늑대(드문 괴물). 8마디 곡, 엇박, 화음 진행, 펼침화음, 맞선율.
-            Add(map, "deer", Mood.Anxious, 4, 72, 62,
-                "3--4--3-|2---1---|2--3--2-|1-----4-|3--4--3-|2--1--2-|3---2---|1-------",
-                "D:4 Bm:4 Gmaj7:4 Asus4:2 A:2 D:4 Bm:4 Em7:2 A7:2 D:4");
-            Add(map, "deer", Mood.Curious, 4, 112, 74,
-                "1-3-4-3-|4-3-2---|1-2-3-1-|-2--3-2-|1-3-4-3-|4-34-3-2|1-2-3-2-|1-------",
-                "D:4 A:4 Bm:4 Em:4 D:4 A:4 G:2 A:2 D:4");
-            Add(map, "wolf", Mood.Anxious, 4, 84, 48,
-                "1-1-3--1|3-4-3---|2-2-1--2|1-------|1-1-3--1|3-4-4-3-|2-3-2-1-|1-------",
+            // 난이도 4: 반딧불사슴, 그림자늑대(드문 괴물). 8마디, 앞 4마디가 묻고 뒤 4마디가 답한다. 엇박과 화음 진행.
+            Add(map, "deer", Mood.Anxious, 4, 88, 62,
+                "3-2-1---|2-3-4---|3-2-1-2-|3-------|4-3-2-1-|2--3--4-|3-2-1-2-|1-------",
+                "D:4 Em7:4 Bm:4 F#m:4 G:4 Em7:4 A:4 D:4");
+            Add(map, "deer", Mood.Curious, 4, 108, 74,
+                "1-2-3-1-|4-3-2---|1-2-3-4-|3-------|3-4-3-1-|2-34-2-1|2-3-2-1-|1-------",
+                "D:4 A:4 Bm:4 G:4 D:4 A:4 G:2 A:2 D:4");
+            Add(map, "wolf", Mood.Anxious, 4, 92, 48,
+                "3-2-1---|3-4-3---|2-1-2---|1-------|3-2-1-3-|4-34-3-2|1-2-3-2-|1-------",
                 "Am:4 F:4 G:4 Am:4 Am:4 F:4 Dm:2 G:2 Am:4");
             Add(map, "wolf", Mood.Curious, 4, 112, 48,
-                "1-31-3-4|3-1-2---|1-31-3-4|-4-3-2--|1-31-3-4|3-1-2-3-|4-3-2-1-|2---1---",
-                "C:4 G:4 Am:4 F:4 C:4 G:4 F:4 G:2 C:2");
+                "1-1-3-1-|4-3-1---|2-2-4-2-|3-------|1-1-3-1-|4-34-3-1|2-3-2-1-|1-------",
+                "C:4 G:4 Dm:4 C:4 Am:4 F:4 G:4 C:4");
 
-            // 난이도 5: 사나운 괴물(멧돼지, 뱀). 빠르고 엇박이 많고, 단조 진행과 몰아치는 북.
-            Add(map, "boar", Mood.Angry, 5, 126, 45,
-                "11-3-1-4|-3-1-2--|11-3-1-4|-4-3-2--|11-3-1-4|-3-1-2-3|4-4-3-3-|2-2-1---",
+            // 난이도 5: 사나운 괴물(멧돼지, 뱀). 같은 묻고 답하기를 빠르게, 엇박과 몰아치는 북.
+            Add(map, "boar", Mood.Angry, 5, 124, 45,
+                "1-2-3-1-|4-3-2---|11-3-1-4|-3-2----|1-2-3-1-|4-3-2-34|-3-2-1-2|1-------",
                 "F#m:4 D:4 F#m:4 E:4 F#m:4 D:4 Bm:4 E:2 A:2");
             Add(map, "snake", Mood.Angry, 5, 120, 70,
-                "3-2-1-2-|3-4-3---|-3-2-1-2|1-------|3-2-1-2-|3-44-3-4|-2-3-2-1|2-------",
+                "3-2-1-3-|4-3-2---|-3-2-1-2|1-------|3-2-1-3-|4-44-3-4|-2-3-2-1|2-------",
                 "Gm:4 Eb:4 F:4 Gm:4 Gm:4 Eb:4 Cm:4 D7:4");
             return map;
         }
@@ -207,83 +210,38 @@ namespace BrambleSong.Logic
             bool anxious = chart.Mood == Mood.Anxious;
             bool angry = chart.Mood == Mood.Angry;
 
-            switch (chart.Difficulty)
+            if (chart.Difficulty <= 4)
             {
-                case 1:
+                // 가시여우 첫 부분의 반주 짜임을 모든 곡의 바탕으로 쓴다: 마디마다 화음, 근음·오도 베이스, 1·3박 큰북, 8분 셰이커.
+                // 불안한 괴물은 같은 짜임을 더 부드럽게(큰북을 약하게, 셰이커를 4분음표로).
+                Arrange.Pad(song.NewPart(chart.Difficulty >= 4 ? Voice.Strings : Voice.Pad, 0.34f, 0, 0.45f), chords, padBase, 0.6f);
+                Arrange.Bass(song.NewPart(Voice.Bass, 0.5f), chords, bassBase, 1, chart.Difficulty >= 3 && !anxious ? "R-5R" : "R-5-", 0.65f);
+                Arrange.Drum(song.NewPart(Voice.Kick, anxious ? 0.38f : 0.5f), 0, len, 1, "x-x-", 40, 0.6f);
+                Arrange.Drum(song.NewPart(Voice.Shaker, anxious ? 0.16f : 0.22f, 0.3f, 0.1f), 0, len, 0.5, anxious ? "x-o-" : "oxox", 80, 0.6f);
+                if (chart.Difficulty >= 2 && !anxious)
+                    Arrange.Drum(song.NewPart(Voice.Snap, 0.2f, 0.2f, 0.2f), 0, len, 1, "-x-x", 70, 0.55f);
+                if (chart.Difficulty >= 3)
                 {
-                    // 근음과 오도만 길게 깔고 4분음표마다 박자 소리. "음악"이라기보다 박자 신호다.
-                    var drone = song.NewPart(Voice.Pad, 0.5f, 0, 0.4f);
-                    foreach (var c in chords)
-                    {
-                        int r = c.RootNear(padBase - 12);
-                        drone.Add(c.Beat, c.Length, r, 0.7f).Add(c.Beat, c.Length, r + 7, 0.5f);
-                    }
-                    var tick = song.NewPart(Voice.Tick, 0.25f, 0, 0.1f);
-                    Arrange.Drum(tick, 0, len, 1, "Xxxx", 84, 0.6f);
-                    break;
-                }
-                case 2:
-                {
-                    Arrange.Pad(song.NewPart(Voice.Pad, 0.38f, 0, 0.45f), chords, padBase, 0.6f);
-                    if (anxious)
-                    {
-                        Arrange.Drum(song.NewPart(Voice.Tick, 0.18f, 0, 0.1f), 0, len, 1, "Xxxx", 84, 0.6f);
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.45f), chords, bassBase, 2, "R5", 0.6f);
-                    }
-                    else
-                    {
-                        Arrange.Drum(song.NewPart(Voice.Kick, 0.5f), 0, len, 1, "x-x-", 40, 0.6f);
-                        Arrange.Drum(song.NewPart(Voice.Shaker, 0.22f, 0.3f, 0.1f), 0, len, 0.5, "oxox", 80, 0.6f);
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.45f), chords, bassBase, 1, "R-5-", 0.6f);
-                    }
-                    break;
-                }
-                case 3:
-                {
-                    Arrange.Pad(song.NewPart(Voice.Pad, 0.32f, 0, 0.45f), chords, padBase, 0.6f);
-                    if (anxious)
-                    {
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.55f), chords, bassBase, 1, "R--5", 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.FrameDrum, 0.45f, -0.2f, 0.25f), 0, len, 0.5, "X-----x-", 45, 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.Rim, 0.18f, 0.3f, 0.2f), 0, len, 1, "--x-", 70, 0.5f);
-                        Arrange.Arpeggio(song.NewPart(Voice.Kalimba, 0.18f, 0.35f, 0.4f), chords, padBase + 12, 1, new[] { 0, 2, 1, 2 }, 0.5f, 1);
-                    }
-                    else
-                    {
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.55f), chords, bassBase, 0.5, "R--5-RO-", 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.Kick, 0.55f), 0, len, 0.5, "X---x-x-", 40, 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.Snap, 0.25f, 0.2f, 0.2f), 0, len, 1, "-x-x", 70, 0.6f);
-                        Arrange.Drum(song.NewPart(Voice.Shaker, 0.2f, 0.35f, 0.1f), 0, len, 0.5, "oxox", 80, 0.6f);
-                    }
-                    break;
-                }
-                case 4:
-                {
-                    Arrange.Pad(song.NewPart(Voice.Strings, 0.26f, 0, 0.5f), chords, padBase, 0.55f);
+                    // 펼침화음: 가락보다 한 옥타브 아래에서 8분음표로 굴러 곡이 앞으로 가는 느낌을 준다.
                     var arpVoice = chart.Instrument == Instrument.Harp ? Voice.Marimba : Voice.Harp;
-                    if (anxious)
-                    {
-                        Arrange.Arpeggio(song.NewPart(arpVoice, 0.22f, -0.3f, 0.45f), chords, padBase, 0.5, new[] { 0, 1, 2, 3, 2, 1, 2, 1 }, 0.5f, 1);
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.55f), chords, bassBase, 1, "R-5-", 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.FrameDrum, 0.4f, -0.1f, 0.3f), 0, len, 0.5, "X--x--x-", 45, 0.65f);
-                        Arrange.Drum(song.NewPart(Voice.Shaker, 0.14f, 0.35f, 0.1f), 0, len, 0.5, "-o-x-o-x", 80, 0.5f);
-                    }
-                    else
-                    {
-                        Arrange.Arpeggio(song.NewPart(Voice.Pluck, 0.2f, -0.3f, 0.35f), chords, padBase + 12, 0.5, new[] { 0, 2, 1, 2, 0, 2, 3, 2 }, 0.55f);
-                        Arrange.Bass(song.NewPart(Voice.Bass, 0.55f), chords, bassBase, 0.5, "R-5-O-5R", 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.Kick, 0.55f), 0, len, 0.5, "X--x-x--", 40, 0.7f);
-                        Arrange.Drum(song.NewPart(Voice.Snap, 0.25f, 0.2f, 0.2f), 0, len, 1, "-x-x", 70, 0.6f);
-                        Arrange.Drum(song.NewPart(Voice.Shaker, 0.18f, 0.35f, 0.1f), 0, len, 0.5, "oxox", 80, 0.6f);
-                    }
-                    // 맞선율: 마디 둘마다 화음의 3도를 종소리로 길게. 플레이어 가락 사이 빈 곳을 채워 곡처럼 들리게 한다.
-                    var counter = song.NewPart(Voice.Bell, 0.12f, 0.4f, 0.6f);
+                    Arrange.Arpeggio(song.NewPart(arpVoice, 0.17f, -0.3f, 0.4f), chords, padBase, 0.5,
+                        anxious ? new[] { 0, 1, 2, 1, 3, 2, 1, 2 } : new[] { 0, 2, 1, 2, 0, 2, 3, 2 }, 0.5f, 1);
+                }
+                if (chart.Difficulty >= 4)
+                {
+                    // 맞선율: 두 마디마다 화음의 3도를 종으로 길게.
+                    var counter = song.NewPart(Voice.Bell, 0.1f, 0.4f, 0.6f);
                     foreach (var c in chords)
                     {
                         if (((int)(c.Beat / 4)) % 2 == 1) counter.Add(c.Beat + 2, 2, c.Voicing(doMidi + 12)[1], 0.5f);
                     }
-                    break;
                 }
+                AddCallAndResponse(song, chart, chords);
+                return song;
+            }
+
+            switch (chart.Difficulty)
+            {
                 default:
                 {
                     // 화남: 낮은 현 끊어 치기 + 몰아치는 테 북 + 8분음표 베이스.
@@ -307,6 +265,44 @@ namespace BrambleSong.Logic
                 }
             }
             return song;
+        }
+
+        /// <summary>
+        /// 묻고 답하기: 가락이 반 마디 넘게 쉬는 곳(긴 음 뒤)에 반주가 짧은 대답(화음 음 두세 개)을 넣는다.
+        /// 그래서 어울림 겹이 꺼져도 곡이 비지 않고 이어진다(사용자 의견: 어울림이 깨지면 음악 느낌이 사라짐).
+        /// </summary>
+        private static void AddCallAndResponse(Song song, CalmChart chart, List<ChordSpan> chords)
+        {
+            var voice = chart.Instrument == Instrument.Flute ? Voice.Kalimba : chart.Instrument == Instrument.Harp ? Voice.MusicBox : Voice.Pluck;
+            var fill = song.NewPart(voice, 0.16f, 0.35f, 0.45f);
+            int n = chart.Steps.Length;
+            int doMidi = chart.LanePitches[0];
+            // 대답은 가락과 같은 높이대(낮은 악기는 한 옥타브 위)에 둔다.
+            int fillBase = doMidi < 60 ? doMidi + 12 : doMidi;
+            for (int i = 0; i < n; i++)
+            {
+                if (chart.Steps[i] < 0) continue;
+                int rest = 0;
+                while (i + 1 + rest < n && chart.Steps[i + 1 + rest] < 0) rest++;
+                if (rest < 4) continue;
+                // 긴 음 하나 뒤 한 박 쉬고, 남은 쉼 동안 8분음표로 화음을 내려온다.
+                double start = (double)(i + 2) / chart.StepsPerBeat;
+                var chord = ChordAt(chords, start);
+                int[] v = chord.Voicing(fillBase);
+                int count = Math.Min(3, (rest - 1) / 1);
+                for (int k = 0; k < count && k < v.Length; k++)
+                {
+                    double beat = start + k * 0.5;
+                    if (beat >= chart.LoopBeats) break;
+                    fill.Add(beat, 0.45, v[v.Length - 1 - k], k == 0 ? 0.6f : 0.5f);
+                }
+            }
+        }
+
+        private static ChordSpan ChordAt(List<ChordSpan> chords, double beat)
+        {
+            foreach (var c in chords) if (beat >= c.Beat && beat < c.Beat + c.Length) return c;
+            return chords[chords.Count - 1];
         }
 
         /// <summary>
