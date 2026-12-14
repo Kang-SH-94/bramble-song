@@ -1,5 +1,5 @@
 # 마을 바닥 타일과 장식.
-colors C=c0 D=s5 K=k1 P=k2 R=r2 W=e5 Y=y2 a=g4 b=g3 c=g5 d=ink2 e=g1 g=g0 h=g2 i=g3 j=g4 k=r3 l=s4 m=s3 n=r1 o=ink p=r0 q=e0 s=s2 t=e1 u=e2 v=e3 w=e4 x=s1
+colors A=y1 C=c0 D=s5 K=k1 P=k2 R=r2 W=e5 Y=y2 a=g4 b=g3 c=g5 d=ink2 e=g1 g=g0 h=g2 i=g3 j=g4 k=r3 l=s4 m=s3 n=r1 o=ink p=r0 q=e0 r=y3 s=s2 t=e1 u=e2 v=e3 w=e4 x=s1 y=s0 z=c1
 
 sprite village.ground
 size 16 16
@@ -136,39 +136,39 @@ sprite village.rock
 size 18 12
 pivot 9 0
 frame -
-..................
-.....oooo.........
-...oobbbloooo.....
-..obblllmbblboo...
-..ollllmmmllmmmo..
-.oblllmmmmmmmmmo..
-.olmmmmmmmmmmmmbo.
-.ommmmmmsmmmmmsso.
-.ommmmmssmmssssso.
-..omsssssmsssssso.
-..osssssmsssssso..
-...oossssssssxxo..
+....gaaabbd.......
+...gaaabbbhd......
+..gaaabbrhhed.....
+..gabPbbhheegd....
+.ymssxbhheeegdy...
+.ymmmmxxyyegxmsd..
+.ymmmmmssyssmmsxd.
+.yyxxmssyllmmmsxd.
+.ylmsyssymmmmsxxd.
+ylmmsyxxymmsssxyd.
+ymssxyxxysssxxyyd.
+.dxyyyyyyyxxxyyd..
 
 sprite village.flower
 size 8 6
 pivot 4 0
 frame -
-........
-.C......
-CCC..C..
-.h..CCC.
-.h...h..
-.h...h..
+....r...
+.P.rRYz.
+PAK.YzAC
+.K..h.C.
+.h..h.h.
+.hb.hbh.
 
 sprite village.grass
 size 8 5
 pivot 4 0
 frame -
 ........
-...i.i..
-iiii.iii
-hhhhhhhh
-hhhhhhhh
+..c...c.
+.bb.cca.
+.hbbaba.
+.hbhaba.
 
 sprite village.sign
 size 14 18
