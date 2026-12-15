@@ -342,6 +342,36 @@ namespace BrambleSong.Audio
             return s.phraseGeneration[i] * PhraseVoices + i;
         }
 
+        /// <summary>
+        /// 길이에서 반드시 끊기는 악기 음(서식지 가락 토막용). 긴 피리 음은 긴 파일을 쓰고, 짧은 음도 소리 파일 끝까지 울리지 않고
+        /// dspTime + lengthSeconds에서 부드럽게 줄인다(박 칸에 맞게). 기존 ScheduleNote(길이)는 달래기·밴드가 쓰므로 그대로 둔다.
+        /// </summary>
+        public static void ScheduleNoteCut(Instrument instrument, int midi, double dspTime, float volume, double lengthSeconds)
+        {
+            var s = Get();
+            if (s == null) return;
+            if (CalmSongBook.HasLongNotes(instrument) && lengthSeconds > CalmSongBook.ShortFluteSeconds)
+            {
+                ScheduleNote(instrument, midi, dspTime, volume, lengthSeconds);
+                return;
+            }
+            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi)));
+            if (clip == null) return;
+            int i = s.nextPhrase;
+            var src = s.TakePhraseVoice();
+            src.clip = clip;
+            float v = Mathf.Clamp01(volume) * s.sfxGain;
+            src.volume = v;
+            src.pitch = 1f;
+            src.PlayScheduled(dspTime);
+            // 파일이 길이보다 짧으면 저절로 끝나고, 길면 길이에서 NoteReleaseSeconds 동안 줄여 멈춘다(ReleaseLongNotes).
+            if (clip.length > lengthSeconds)
+            {
+                s.phraseEnd[i] = dspTime + System.Math.Max(0.02, lengthSeconds - NoteReleaseSeconds);
+                s.phraseVolume[i] = v;
+            }
+        }
+
         /// <summary>홀드를 일찍 뗐을 때: 그 음만 지금부터 부드럽게 줄인다. 이미 다른 음에 자리를 내줬으면 아무것도 안 한다.</summary>
         public static void ReleaseNote(int handle)
         {
