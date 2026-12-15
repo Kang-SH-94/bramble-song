@@ -37,12 +37,31 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static FallbackSynth fallback;
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static StallProofClock clock = new StallProofClock();
+
+        /// <summary>
+        /// 달래기 판정 시계(초) = 소리 시계 - 입력 보정. dspTime을 바로 읽지 않고 이것을 쓴다:
+        /// 에디터에서 소리 장치가 바뀌면 dspTime이 멈춰 노트·준비 숫자·키 입력이 모두 멈춘 것처럼 보이기 때문이다(StallProofClock).
+        /// </summary>
+        public static double JudgeNow
+        {
+            get { return clock.Sample(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble) - InputOffsetSeconds; }
+        }
+
+        /// <summary>판정 시계로 정한 소리 시각(악보 바퀴 시작 등)을 실제 소리 장치 시각으로 바꾼다. 소리를 예약할 때 쓴다.</summary>
+        public static double ToDsp(double judgeClockTime)
+        {
+            return clock.ToDsp(judgeClockTime);
+        }
+
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             Backend = null; // AudioCalmBackend가 BeforeSceneLoad에서 다시 꽂는다
             fallback = null; // 지난 Play의 임시 소리 오브젝트는 이미 지워졌다
+            clock = new StallProofClock(); // 지난 Play에서 쌓인 멈춤 보정을 버린다
         }
 
         public static ICalmSoundBackend Current

@@ -179,7 +179,7 @@ namespace BrambleSong
         public IReadOnlyList<HabitatMessage> Messages { get { return messages; } }
 
         /// <summary>달래기 시계(초). 소리 시계에서 입력 지연 보정을 뺀다.</summary>
-        public double CalmNow { get { return AudioSettings.dspTime - CalmSound.InputOffsetSeconds; } }
+        public double CalmNow { get { return CalmSound.JudgeNow; } }
 
         public void Begin(GameRoot gameRoot, HabitatId habitatId, TimeSlot time)
         {
@@ -1228,6 +1228,8 @@ namespace BrambleSong
             double spb = Session.SecondsPerBeat;
             double beat = PhraseBook.SnapToHalfBeat((at - Session.StartTime) / spb);
             double start = Session.StartTime + beat * spb;
+            // start는 판정 시계 시각이라 소리 장치 시각으로 바꿔 예약한다(dspTime이 멈췄던 만큼 어긋남 보정).
+            start = CalmSound.ToDsp(start);
             double dspNow = AudioSettings.dspTime + 0.01;
             if (start < dspNow) start = dspNow;
             var chord = PhraseBook.ChordAt(calmChords, System.Math.Max(0, beat));
@@ -1290,7 +1292,7 @@ namespace BrambleSong
             while (scheduledLoops < loops.Count)
             {
                 var loop = loops[scheduledLoops];
-                double at = System.Math.Max(loop.StartTime, AudioSettings.dspTime + 0.02);
+                double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
                 CalmSound.Current.ScheduleLoop(CalmSpec.Id, loop, at);
                 scheduledLoops++;
             }
