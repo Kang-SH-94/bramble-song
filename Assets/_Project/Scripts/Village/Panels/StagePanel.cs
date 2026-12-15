@@ -40,6 +40,12 @@ namespace BrambleSong.Village
         private readonly List<string> pickPortraits = new List<string>();
         private readonly string[] comboNames = new string[BandRules.ComboCount];
         private readonly string[] comboDescs = new string[BandRules.ComboCount];
+        // 목장 합주에서 들은(아직 공연으로 못 찾은) 궁합의 힌트 줄. null이면 힌트 없음(줄을 그리지 않는다).
+        // hintSpecies: 그 합주의 라비 이름들. 칸 너비가 바뀔 때만 다시 맞춰 hintShown에 넣는다(매 프레임 문자열 만들기 금지).
+        private readonly string[][] hintSpecies = new string[BandRules.ComboCount][];
+        private readonly string[] hintShown = new string[BandRules.ComboCount];
+        private float hintFitWidth = -1;
+        private const float HintLineH = 14;
         private readonly string[] comboBonus = new string[BandRules.ComboCount];
         private ConcertResult check, canPlay;
         private readonly string[] diffLabels = new string[BandChart.DifficultyCount];
@@ -133,6 +139,7 @@ namespace BrambleSong.Village
             foreach (var e in save.BandBoard) now = now * 31 + e.Score;
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
             for (int i = 0; i < save.BandSeats.Count; i++) now = now * 31 + save.BandSeats[i];
+            now = (now * 31 + save.JamHints.Count) * 31 + save.RanchJamDay; // 목장 합주 힌트가 늘거나 바뀌면 다시 만든다
             now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + save.BandPracticeSpeed * 2 + (save.BandPracticeLoop ? 1 : 0);
             if (now == stamp) return;
             stamp = now;
@@ -233,11 +240,20 @@ namespace BrambleSong.Village
             RebuildRecords(save);
             RebuildPractice(save, song, diff);
 
+            hintFitWidth = -1; // 힌트가 바뀌었을 수 있으니 다음 그리기에서 다시 맞춘다
             comboCount = VillageText.Format("band.combo.found", "찾은 궁합 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
             for (int i = 0; i < BandRules.ComboCount; i++)
             {
                 var c = (BandCombo)i;
                 comboNames[i] = save.FoundCombos.Contains(i) ? ComboName(c) : "???";
+                var hint = save.FoundCombos.Contains(i) ? null : RanchJamRules.HintFor(save, c);
+                if (hint == null) hintSpecies[i] = null;
+                else
+                {
+                    var names = new string[hint.Species.Count];
+                    for (int k = 0; k < names.Length; k++) names[k] = VillageText.MonsterName(hint.Species[k]);
+                    hintSpecies[i] = names;
+                }
                 comboDescs[i] = VillageText.Get(BandRules.ComboDescKey(c), ComboDescKo(c));
                 comboBonus[i] = "+" + Mathf.RoundToInt((float)(BandRules.ComboBonus(c) * 100)) + "%";
             }
@@ -261,7 +277,7 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + 6) * s;
+            if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + HintRows() * HintLineH + 6) * s;
             if (Tab == 2) return RecordsHeight() * s;
             if (Tab == 3) return (4 + 20 + 24 + 4 * (18 + SongH + 6) + 4 + ConcertH + 4 + 18 + 6) * s;
             return (4 + 20 + SeatH + 6 + SongH + 6 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
@@ -408,21 +424,54 @@ namespace BrambleSong.Village
             }
         }
 
+        private int HintRows()
+        {
+            int n = 0;
+            for (int i = 0; i < hintSpecies.Length; i++) if (hintSpecies[i] != null) n++;
+            return n;
+        }
+
+        /// <summary>힌트 줄을 칸 너비에 맞춘다: 라비 이름이 다 들어가지 않으면 뒤를 "외 N"으로 줄인다(글이 잘리지 않게).</summary>
+        private void FitHints(float width)
+        {
+            hintFitWidth = width;
+            for (int i = 0; i < hintSpecies.Length; i++)
+            {
+                var names = hintSpecies[i];
+                if (names == null) { hintShown[i] = null; continue; }
+                string text = null;
+                for (int keep = names.Length; keep >= 1; keep--)
+                {
+                    string list = string.Join(", ", names, 0, keep);
+                    if (keep < names.Length) list = VillageText.Format("band.combo.jam_more", "{0} 외 {1}", list, names.Length - keep);
+                    text = VillageText.Format("band.combo.jam_hint", "목장 합주에서 들었어요: {0}", list);
+                    if (VillageGui.TextWidth(text) <= width) break;
+                }
+                hintShown[i] = text;
+            }
+        }
+
         private void DrawCombos(Rect r)
         {
             float s = VillageGui.S;
+            float hintW = r.width - 28 * s;
+            if (hintW != hintFitWidth) FitHints(hintW);
             float y = r.y + 4 * s;
             VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), comboCount, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
             y += 20 * s;
             for (int i = 0; i < BandRules.ComboCount; i++)
             {
-                var row = new Rect(r.x + 6 * s, y, r.width - 12 * s, (ComboRowH + 14) * s);
+                float extra = hintShown[i] != null ? HintLineH : 0;
+                var row = new Rect(r.x + 6 * s, y, r.width - 12 * s, (ComboRowH + 14 + extra) * s);
                 VillageGui.Card(row, combos.Contains((BandCombo)i));
                 bool found = Ctx.Save.FoundCombos.Contains(i);
                 VillageGui.Label(new Rect(row.x + 8 * s, row.y + 2 * s, 200 * s, 16 * s), comboNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true, found ? VillageGui.Gold : VillageGui.Dim);
                 VillageGui.Label(new Rect(row.xMax - 60 * s, row.y + 2 * s, 54 * s, 16 * s), comboBonus[i], VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
                 VillageGui.Label(new Rect(row.x + 8 * s, row.y + 17 * s, row.width - 16 * s, 16 * s), comboDescs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-                y += (ComboRowH + 18) * s;
+                // 목장 합주 힌트: 이 궁합을 낸 라비들. 이름은 아직 "???"로 두고 누구를 세우면 되는지만 알려 준다.
+                if (hintShown[i] != null)
+                    VillageGui.Label(new Rect(row.x + 8 * s, row.y + 31 * s, row.width - 16 * s, 14 * s), hintShown[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Good);
+                y += (ComboRowH + 18 + extra) * s;
             }
         }
 

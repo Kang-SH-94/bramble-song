@@ -194,6 +194,10 @@ namespace BrambleSong.Logic
         public bool BandPracticeLoop = true;
         /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
         public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
+        /// <summary>목장 합주(RanchJamRules) 여부를 마지막으로 정한 날. 하루 한 번만 정한다.</summary>
+        public int RanchJamDay;
+        /// <summary>목장 합주에서 들은 궁합 힌트(무대 창 궁합 탭). 덧붙임 칸.</summary>
+        public List<JamHint> JamHints = new List<JamHint>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -274,6 +278,7 @@ namespace BrambleSong.Logic
             if (data.KnownSongs == null) data.KnownSongs = new List<int>();
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
+            if (data.JamHints == null) data.JamHints = new List<JamHint>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
