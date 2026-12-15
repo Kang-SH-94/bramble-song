@@ -87,6 +87,8 @@ namespace BrambleSong.Logic.Sound
         public const string CalmEmpty = "calm.empty";             // 음표 없는 곳 헛누름
         public const string CalmHarmony = "calm.harmony";         // 어울림 시작(콤보 8)
         public const string CalmMoodChange = "calm.moodchange";
+        public const string BandHit = "band.hit";                  // 공연에서 노트를 맞힘: 짧은 나무 "탁"(음 높이 없음, 곡 화음과 안 부딪힘)
+        public const string BandHitPerfect = "band.hit.perfect";   // 완벽: "탁" + 아주 작은 반짝임
 
         // 사나운 괴물, 전투
         public const string FierceNotice = "fierce.notice";       // 눈치챔

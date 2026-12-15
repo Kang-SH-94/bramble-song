@@ -28,6 +28,7 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("플레이어가 맞힌 음 크기 배율. 반주보다 앞에 들리게 반주보다 크게 둔다")] private float hitGain = 1.5f;
         [SerializeField, Tooltip("플레이어가 맞힌 음의 가장 작은 크기(0~1). 여린 음 노트도 친 소리가 들리게")] private float hitMinVolume = 0.75f;
         [SerializeField, Tooltip("완성곡 갈래 소리 크기(0~1). 갈래 다섯이 더해져 미리듣기 곡 크기가 된다")] private float stemVolume = 1f;
+        [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡은 이미 다 울리므로 내가 쳤다는 손맛만 더한다")] private float hitTapVolume = 0.5f;
         [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다")] private float stemMissLevel = 0.2f;
 
         public Phase State { get; private set; }
@@ -385,10 +386,22 @@ namespace BrambleSong.Village
             }
             broken.Clear();
             var hits = Session.HitSources;
+            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
+            double lastTapStep = -1;
             for (int i = 0; i < hits.Count; i++)
             {
                 var n = arranged[hits[i]];
                 if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = SongTime;
+                // 손맛 소리: 그 노트의 박 자리에 짧은 "탁"(완벽이면 작은 반짝임). 한 칸에 여러 노트(화음)여도 한 번만.
+                if (n.Step != lastTapStep)
+                {
+                    lastTapStep = n.Step;
+                    double at = startClock + n.Step * stepSec;
+                    double when = BandHitSound.When(at, soundNow + 0.005);
+                    double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
+                    string key = Session.LastJudge == BandJudge.Perfect ? SoundKeys.BandHitPerfect : SoundKeys.BandHit;
+                    AudioService.ScheduleSfx(key, dsp, hitTapVolume);
+                }
                 int p = (int)n.Part;
                 if (!stemDucked[p]) continue;
                 stemDucked[p] = false;
