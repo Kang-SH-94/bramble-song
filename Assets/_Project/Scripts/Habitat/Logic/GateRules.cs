@@ -64,8 +64,24 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>
+        /// 그 능력 말고도 열 수 있는 두 번째 능력. 깊은 진흙은 물을 건너는 갈대수달(Wade)도, 무거운 바위는 미는 바위게(Push)도 연다.
+        /// 없으면 None.
+        /// </summary>
+        public static CompanionAbility AltAbilityFor(GateKind k)
+        {
+            switch (k)
+            {
+                case GateKind.DeepMud: return CompanionAbility.Wade;
+                case GateKind.Boulder: return CompanionAbility.Push;
+                default: return CompanionAbility.None;
+            }
+        }
+
         public static bool CanOpen(GateKind k, PartyInfo party)
         {
+            var alt = AltAbilityFor(k);
+            if (alt != CompanionAbility.None && party.Abilities.Contains(alt)) return true;
             if (k == GateKind.Boulder) return party.MaxAttack >= BoulderStrength;
             return party.Abilities.Contains(AbilityFor(k));
         }
