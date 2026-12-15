@@ -24,6 +24,12 @@ namespace BrambleSong
         /// </summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int laneKeys = 4;
+        // 몸짓 방식인지(장 너비를 정할 때 쓴다). 그릴 때마다 다시 정한다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): ResetStatics가 Play마다 되돌린다
+        private static bool laneGesture;
+        // 몸짓 방식 장의 가장 좁은 너비(배율 1). 엇박 방울(반 박 간격)이 겹치지 않고 마지막 엇박(3.5박) 방울이
+        // 유리 밖으로 나가지 않게 줄 방식(38×4)보다 넓힌다(시험 소감: 노트가 겹치고 화면을 벗어남).
+        private const float GestureLaneMinWidth = 232;
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 100; // 장 꼭대기(22)와 어울림 글(18)이 위 칸들 아래에 오게
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
@@ -80,6 +86,7 @@ namespace BrambleSong
             bpmValue = -1;
             bpmGrade = -1;
             laneKeys = 4;
+            laneGesture = false;
             waitingSpecId = null;
             waitingBpm = 0;
             comboText = null;
@@ -182,6 +189,7 @@ namespace BrambleSong
         private static Rect LaneRect(Rect area, float s)
         {
             float hw = (laneKeys > 4 ? WideKeyWidth * laneKeys : LaneWidth * 4) * s;
+            if (laneGesture) hw = Mathf.Max(hw, GestureLaneMinWidth * s);
             float top = area.y + HighwayTop * s;
             float bottom = area.yMax - (8 + CalmCabinet.StageHeight) * s;
             return new Rect(Mathf.Round(area.center.x - hw / 2), top, hw, bottom - top);
@@ -224,6 +232,7 @@ namespace BrambleSong
             // 몸짓 방식은 악기 키 수(4·6·8)만큼 키 칸을 둔다. 줄 방식은 늘 4줄.
             laneKeys = waiting ? (GestureRules.Enabled ? c.CalmKeyCount : 4) : (ses.Style == CalmStyle.GestureAnswer ? ses.KeyCount : 4);
             bool gesture = waiting ? GestureRules.Enabled && c is HabitatController : ses.Style == CalmStyle.GestureAnswer;
+            laneGesture = gesture;
 
             // 배치("나무 라디오 장"): 가운데 유리 노트 길을 나무 장이 두르고, 꼭대기에 LED(콤보), 아래 받침 무대에 라비와 스피커(빠르기·콤보 숫자).
             // 장 양옆에 세로 유리관 게이지(왼쪽 편안함, 오른쪽 경계), 그 바깥 왼쪽에 라비 정보 칸, 오른쪽 아래에 도움말(몸짓 방식은 알아낸 취향).

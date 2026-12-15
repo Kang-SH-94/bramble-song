@@ -58,6 +58,8 @@ namespace BrambleSong.Audio
         private float calmHarmonyTarget;
         private float calmLevel = 1f;
         private float calmTarget = 1f;
+        // 달래기 반주 바닥 음량(0~1). 몸짓 방식은 라비 부름 가락이 반주에 묻히지 않게 반주를 줄인다(SetCalmBedGain).
+        private float calmBed = 1f;
 
         private AudioSource[] scheduled;
         private int nextScheduled;
@@ -107,6 +109,7 @@ namespace BrambleSong.Audio
             if (s == null) return;
             if (!s.calmFocus) s.musicAfterCalm = s.currentMusicKey;
             s.calmFocus = true;
+            s.calmBed = 1f;
             // 시작 키를 기다리는 동안에도 그 괴물의 곡이 들리게, 같은 반주를 배경음악 칸에서 되풀이한다.
             s.PlayMusicInternal(theme != null ? theme.BackingKey : null, 0.8f);
         }
@@ -124,6 +127,7 @@ namespace BrambleSong.Audio
             var s = Get();
             if (s == null || !s.calmFocus) return;
             s.calmFocus = false;
+            s.calmBed = 1f;
             string key = s.musicAfterCalm;
             s.musicAfterCalm = null;
             if (resume) s.PlayMusicInternal(key, 1.2f);
@@ -165,8 +169,25 @@ namespace BrambleSong.Audio
             s.nextCalm = 1 - s.nextCalm;
             var src = s.calmBacking[i];
             src.clip = clip;
-            src.volume = s.musicGain * s.calmLevel;
+            src.volume = s.musicGain * s.calmLevel * s.calmBed;
             src.PlayScheduled(dspTime);
+        }
+
+        /// <summary>
+        /// 달래기 반주 바닥 음량(0~1, 기본 1). 몸짓 방식은 0.6 정도로 낮춰 라비 부름과 내 가락이 앞에 나오게 한다.
+        /// BeginCalmFocus·EndCalmFocus가 1로 되돌린다(다음 달래기·공연에 남지 않게).
+        /// </summary>
+        public static void SetCalmBedGain(float gain)
+        {
+            var s = Get();
+            if (s != null) s.calmBed = Mathf.Clamp01(gain);
+        }
+
+        /// <summary>효과음 하나를 dspTime에 예약한다(박에 맞춰 내야 하는 라비 울음 등).</summary>
+        public static void ScheduleSfx(string key, double dspTime, float volume = 1f)
+        {
+            var s = Get();
+            if (s != null) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume) * s.sfxGain);
         }
 
         /// <summary>CalmChart 없이 키만으로 예약할 때(예: 다른 반주). 반주 한 겹만 예약한다.</summary>
@@ -632,14 +653,14 @@ namespace BrambleSong.Audio
             {
                 var src = calmBacking[i];
                 src.clip = backing;
-                src.volume = musicGain * calmLevel;
+                src.volume = musicGain * calmLevel * calmBed;
                 src.PlayScheduled(dspTime);
             }
             if (harmony != null)
             {
                 var src = calmHarmony[i];
                 src.clip = harmony;
-                src.volume = musicGain * calmLevel * calmHarmonyLevel;
+                src.volume = musicGain * calmLevel * calmBed * calmHarmonyLevel;
                 src.PlayScheduled(dspTime);
             }
             return dspTime;
@@ -759,8 +780,8 @@ namespace BrambleSong.Audio
             calmLevel = Mathf.MoveTowards(calmLevel, calmTarget, calmFadeSpeed * dt);
             for (int i = 0; i < 2; i++)
             {
-                calmBacking[i].volume = musicGain * calmLevel;
-                calmHarmony[i].volume = musicGain * calmLevel * calmHarmonyLevel;
+                calmBacking[i].volume = musicGain * calmLevel * calmBed;
+                calmHarmony[i].volume = musicGain * calmLevel * calmBed * calmHarmonyLevel;
                 if (calmLevel <= 0f)
                 {
                     if (calmBacking[i].isPlaying) calmBacking[i].Stop();

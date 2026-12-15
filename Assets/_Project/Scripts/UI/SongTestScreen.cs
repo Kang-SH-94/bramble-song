@@ -159,13 +159,13 @@ namespace BrambleSong.UI
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
             var boosts = new CalmBoosts { KeyCount = CalmKeyCount };
             Session = new CalmSession(spec, CalmNow + 0.1, 5, 0, new AlertModifiers(), random, mood, style, boosts);
-            voice.Prepare(Session, spec.Id);
             scheduledLoops = 0;
             LastJudgeAt = -10;
             LastLaneAt = -10;
             // 연주하는 동안 타이틀 배경음악을 끄고 라비 곡만 들리게 한다(작업 규칙 2번).
             // 왜: 빼먹어서 배경음악과 라비 곡이 겹쳐 테마곡이 들리는지도 알 수 없었다(사용자 테스트).
             AudioService.BeginCalmFocus(null);
+            voice.Prepare(Session, spec.Id); // BeginCalmFocus 뒤에: 반주 바닥 음량을 여기서 정한다
             ScheduleMusic();
         }
 
@@ -202,7 +202,7 @@ namespace BrambleSong.UI
             double now = CalmNow;
             var tick = Session.Tick(now);
             ScheduleMusic();
-            voice.VoiceCues(Session, CalmInstrument, now);
+            voice.VoiceCues(Session, CalmInstrument, CalmSpec.LikedInstrument, CalmSpec.Id, now);
             bool gesture = Session.Style == CalmStyle.GestureAnswer;
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)

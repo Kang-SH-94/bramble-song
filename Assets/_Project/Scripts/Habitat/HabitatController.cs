@@ -1433,7 +1433,7 @@ namespace BrambleSong
         /// <summary>괴물 부름 몸짓을 그 가락으로 조용히 불러 준다(CalmVoice.VoiceCues).</summary>
         private void VoiceCues(double now)
         {
-            calmVoice.VoiceCues(Session, CalmInstrument, now);
+            calmVoice.VoiceCues(Session, CalmInstrument, CalmSpec.LikedInstrument, CalmSpec.Id, now);
         }
 
         // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
