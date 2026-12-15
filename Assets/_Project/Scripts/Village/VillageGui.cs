@@ -59,15 +59,10 @@ namespace BrambleSong.Village
         /// <summary>창 바깥 틀: 어두운 테두리 + 밝은 나무 선 + 불투명 바탕(뒤의 마을이 비치지 않게). 모서리는 1칸 깎는다.</summary>
         public static void Frame(Rect r)
         {
-            float s = S;
-            Hud.Fill(new Rect(r.x + 2 * s, r.y, r.width - 4 * s, r.height), FrameOut);
-            Hud.Fill(new Rect(r.x, r.y + 2 * s, r.width, r.height - 4 * s), FrameOut);
-            Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), FrameOut);
-            Hud.Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, r.height - 4 * s), FrameBorder);
-            Hud.Fill(new Rect(r.x + 3 * s, r.y + 3 * s, r.width - 6 * s, r.height - 6 * s), PanelFill);
+            // 테는 모든 창과 같은 나무 테(UiSkin), 안쪽만 마을 창의 종이색으로.
+            UiSkin.Frame(r, S, PanelFill);
         }
 
-        /// <summary>도드라진 판: 위 1줄 밝게, 아래 1줄 어둡게, 모서리 1칸 깎기.</summary>
         public static void Bevel(Rect r, Color fill, Color hi, Color lo)
         {
             float s = S;
@@ -145,7 +140,7 @@ namespace BrambleSong.Village
             bool wrap = st.wordWrap;
             st.wordWrap = false;
             if (color.HasValue) st.normal.textColor = color.Value;
-            GUI.Label(r, text, st);
+            Hud.Label(r, text, st);
             st.normal.textColor = c;
             st.wordWrap = wrap;
         }
@@ -157,7 +152,7 @@ namespace BrambleSong.Village
             var st = Hud.Style(size, TextAnchor.UpperLeft, false);
             var c = st.normal.textColor;
             st.normal.textColor = color;
-            GUI.Label(r, text, st);
+            Hud.Label(r, text, st);
             st.normal.textColor = c;
         }
 

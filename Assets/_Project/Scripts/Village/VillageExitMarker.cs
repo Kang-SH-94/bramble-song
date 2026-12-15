@@ -49,7 +49,7 @@ namespace BrambleSong.Village
             float w = Mathf.Round(measuredWidth + 16 * s), h = 18 * s;
             var box = new Rect(Mathf.Round(anchor.x - w / 2), Mathf.Round(anchor.y - h - 4 * s + bob), w, h);
             Hud.Box(box, 0.88f);
-            GUI.Label(box, text, st);
+            Hud.Label(box, text, st);
             // 아래를 가리키는 화살표 (픽셀 3줄 삼각형). 글꼴에 없는 기호(▼)를 쓰지 않으려고 칸으로 그린다.
             float ax = Mathf.Round(anchor.x);
             for (int i = 0; i < 3; i++)
