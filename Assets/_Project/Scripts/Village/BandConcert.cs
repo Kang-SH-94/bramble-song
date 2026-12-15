@@ -75,6 +75,9 @@ namespace BrambleSong.Village
         private BandScore score;
         // 파트별: 놓친 뒤 갈래가 줄어든 상태인지(맞히면 되돌린다).
         private readonly bool[] stemDucked = new bool[BandRules.PartCount];
+        // 박 시계를 실제 음악 위치에 맞춘다(완성곡만).
+        private readonly BandMusicSync musicSync = new BandMusicSync();
+        private double stemRate = 1;
 
         public bool Active { get { return State != Phase.Idle; } }
 
@@ -195,6 +198,8 @@ namespace BrambleSong.Village
             endTime = Math.Min(endStep, BandArranger.TotalSteps(Song)) * stepSec;
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
+            // 완성곡 갈래는 시각을 정하기 전에 다 불러 둔다(푸는 동안 화면이 잠깐 멈춰도 박 계산이 밀리지 않게).
+            if (score != null) AudioService.PreloadBandStems(score.StemKeys);
             // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
             // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
             double leadIn = BandCountIn.LeadSeconds(BeatSeconds);
@@ -212,6 +217,8 @@ namespace BrambleSong.Village
                 // 갈래 다섯을 곡 0칸 시각에 함께 건다(연습 구간이면 그 자리부터). 노트 음은 따로 예약하지 않는다.
                 nextSchedule = arranged.Count;
                 float rate = (float)(Song.StepSeconds / stepSec);
+                stemRate = rate;
+                musicSync.Reset();
                 AudioService.ScheduleBandStems(score.StemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
             }
             State = Phase.Playing;
@@ -231,6 +238,16 @@ namespace BrambleSong.Village
             if (PlayInput.Back) { Interrupt(); return; }
 
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; // 박 보정 없는 소리 시계
+            if (score != null)
+            {
+                // 음악이 기준: 갈래가 실제로 있는 위치와 박 시계를 견줘 어긋나면 박 시계(노트·판정)를 음악 쪽으로 옮긴다.
+                double clipSec;
+                if (AudioService.TryGetBandStemTime(out clipSec))
+                {
+                    double move = musicSync.Measure(soundNow - startClock, clipSec / stemRate);
+                    if (move != 0) startClock -= move;
+                }
+            }
             double until = soundNow + lookAheadSeconds;
             while (nextSchedule < arranged.Count)
             {

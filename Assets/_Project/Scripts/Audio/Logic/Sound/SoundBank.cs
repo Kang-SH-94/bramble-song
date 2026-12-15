@@ -16,7 +16,7 @@ namespace BrambleSong.Logic.Sound
         Sfx = 4,          // 효과음: ADPCM
         Ambience = 5,     // 환경음(바람, 물): Vorbis
         Jingle = 6,       // 짧은 곡(친해짐, 하루 끝): Vorbis
-        BandStem = 7,     // 공연 완성곡의 파트 갈래: Vorbis, 압축한 채로 메모리에(곡이 길고 갈래가 다섯이라)
+        BandStem = 7,     // 공연 완성곡의 파트 갈래: Vorbis, 공연 직전에 풀어 두고 끝나면 내린다(박을 정확히)
     }
 
     public sealed class SoundEntry
@@ -34,7 +34,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 17;
+        public const int Version = 18;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
