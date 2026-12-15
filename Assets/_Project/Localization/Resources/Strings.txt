@@ -963,6 +963,8 @@ band.result.timing	누른 때 {0}ms · 흔들림 ±{1}ms	Timing {0}ms · spread 
 band.result.timing_hint	늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천	Always {0}. Try Audio Offset {1}ms	いつも{0}。音ズレ補正 {1}ms がおすすめ	总是{0}。建议声音校准 {1}ms
 band.result.late	늦게	late	遅れて	晚
 band.result.early	일찍	early	早めに	早
+band.result.apply_offset	소리 맞춤 {0}ms 적용	Apply offset {0}ms	補正 {0}ms を適用	应用校准 {0}ms
+band.result.offset_applied	소리 맞춤을 {0}ms로 바꿨어요	Audio offset set to {0}ms	音ズレ補正を{0}msにしました	声音校准已设为 {0}ms
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
