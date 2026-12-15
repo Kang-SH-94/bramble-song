@@ -83,6 +83,8 @@ namespace BrambleSong.Village
         private readonly BandTimingLog timingLog = new BandTimingLog();
         /// <summary>마지막으로 쓴 기록 파일 경로(결과창 안내용). 없으면 null.</summary>
         public string LastLogPath { get; private set; }
+        /// <summary>결과창에서 바로 적용할 수 있는 소리 맞춤 새 값(ms). 추천이 없거나 이미 적용했으면 null.</summary>
+        public int? SuggestedOffsetMs { get; private set; }
         private double stemRate = 1;
 
         public bool Active { get { return State != Phase.Idle; } }
@@ -443,6 +445,7 @@ namespace BrambleSong.Village
         /// <summary>한 판 기록을 파일로 쓰고, 결과창에 누른 때 요약 한 줄을 더한다(ResultNotes를 채운 뒤 부른다).</summary>
         private void SaveTimingLog()
         {
+            SuggestedOffsetMs = null;
             if (timingLog.Entries.Count == 0) return;
             LastLogPath = BandTimingLogFile.Write(timingLog);
             if (AutoPlay) return;
@@ -454,7 +457,8 @@ namespace BrambleSong.Village
             var shift = BandTimingLog.SuggestShiftMs(sum);
             if (shift.HasValue)
             {
-                int next = BrambleSong.Settings.GameSettings.AudioOffsetMs + shift.Value;
+                int next = Math.Max(SettingsRules.AudioOffsetMin, Math.Min(SettingsRules.AudioOffsetMax, BrambleSong.Settings.GameSettings.AudioOffsetMs + shift.Value));
+                if (next != BrambleSong.Settings.GameSettings.AudioOffsetMs) SuggestedOffsetMs = next;
                 ResultNotes.Add(VillageText.Format("band.result.timing_hint", "늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천",
                     shift.Value > 0 ? VillageText.Get("band.result.late", "늦게") : VillageText.Get("band.result.early", "일찍"),
                     next > 0 ? "+" + next : next.ToString()));
@@ -558,6 +562,17 @@ namespace BrambleSong.Village
         }
 
         /// <summary>같은 곡·난이도로 다시(결과창 버튼).</summary>
+        /// <summary>결과창 "소리 맞춤 적용": 추천 값을 옵션에 저장한다. 다음 판부터 판정 시계가 그만큼 옮겨진다.</summary>
+        public void ApplySuggestedOffset()
+        {
+            if (!SuggestedOffsetMs.HasValue) return;
+            BrambleSong.Settings.GameSettings.Data.AudioOffsetMs = SuggestedOffsetMs.Value;
+            BrambleSong.Settings.GameSettings.Commit();
+            AudioService.PlaySfx(SoundKeys.UiConfirm);
+            ResultNotes.Add(VillageText.Format("band.result.offset_applied", "소리 맞춤을 {0}ms로 바꿨어요", SuggestedOffsetMs.Value > 0 ? "+" + SuggestedOffsetMs.Value : SuggestedOffsetMs.Value.ToString()));
+            SuggestedOffsetMs = null;
+        }
+
         public void Retry()
         {
             AudioService.PlaySfx(SoundKeys.UiConfirm);
