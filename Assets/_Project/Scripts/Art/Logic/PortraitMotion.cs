@@ -58,6 +58,20 @@ namespace BrambleSong.Logic
         /// <summary>꼬리 살랑 사이(초)와 길이.</summary>
         public const double TailGap = 2.2, TailLength = 0.5;
 
+        /// <summary>
+        /// 매끈한 큰 그림(고퀄 초상)에서 움직임 한 칸 = 캔버스 높이 / 이 값(텍스처 픽셀).
+        /// 왜: 움직임 수치는 높이 40칸 남짓한 픽셀 초상에 맞춰 정했다. 높이 256 그림에 1픽셀씩 움직이면 숨·뛰기가 안 보인다.
+        /// 60이면 높이 256 그림에서 한 칸 ≈ 4.3픽셀: 숨 한 번이 몸 높이의 약 2%, 기쁨 뛰기가 약 7%.
+        /// </summary>
+        public const float SmoothUnitDivisor = 60f;
+
+        /// <summary>움직임 한 칸의 크기(텍스처 픽셀). 픽셀 그림(smooth=false)은 늘 1.</summary>
+        public static float MotionUnit(float canvasHeight, bool smooth)
+        {
+            if (!smooth || canvasHeight <= 0) return 1f;
+            return Math.Max(1f, canvasHeight / SmoothUnitDivisor);
+        }
+
         /// <summary>반응이 이어지는 시간(초). 이보다 오래되면 반응 없음과 같다.</summary>
         public static double ReactionLength(PortraitReaction r)
         {

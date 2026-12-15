@@ -4,7 +4,8 @@
 // 그림을 찾는 순서 (먼저 있는 것을 쓴다):
 //   1) 고퀄 그림(외주·구매): Resources/RabiPortraits/<종 id>/ 폴더의 body, head, tail, ear, leg_front, leg_back
 //      (+ 다른 모양 head_blink, tail_alt, ear_alt). 모두 같은 캔버스 크기 PNG, Texture Type(텍스처 종류) = Sprite.
-//      Filter Mode(필터)가 Point가 아니면 매끈한 그림으로 보고 칸에 꼭 맞게(소수 배율) 키운다.
+//      Filter Mode(필터)가 Point가 아니면 매끈한 그림으로 보고 칸에 꼭 맞게(소수 배율) 키우고, 움직임도 캔버스 크기에 맞춰 키운다.
+//      지금 31종 모두 이 방식의 그림이 Art/Portraits/Resources/RabiPortraits/ 에 있다(CREDITS.md).
 //   2) 픽셀 초상(임시본): 그림 원본 Art/Source/Portraits/<id>.txt 의 portrait.<id>.<부위> 층.
 //   3) 둘 다 없으면 게임 속 라비 그림(monster.<id>)을 정수배로 키워 쓴다. 대기 2장 + 달래기 몸짓 그림 + 뛰기·떨기.
 // 그래서 31종 모두 언제나 무언가 보이고, 그림이 생기면 파일만 넣으면 바뀐다(코드 수정 없음). 자세한 법은 README "라비 초상" 절.
@@ -41,6 +42,8 @@ namespace BrambleSong
         private static readonly Sprite[] gestureFrames = new Sprite[4];
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Sprite blinkHead, shadow;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float u = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -54,6 +57,7 @@ namespace BrambleSong
             System.Array.Clear(idleFrames, 0, idleFrames.Length);
             System.Array.Clear(gestureFrames, 0, gestureFrames.Length);
             blinkHead = shadow = null;
+            u = 1f;
         }
 
         /// <summary>이 종에 따로 그린 초상(고퀄 또는 픽셀 층)이 있는지. 없으면 게임 그림을 키워 쓴다.</summary>
@@ -83,7 +87,9 @@ namespace BrambleSong
         {
             var body = parts[Body];
             var tr = body.textureRect;
-            float k = Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom));
+            // 움직임 한 칸의 크기(텍스처 픽셀). 픽셀 초상은 1, 큰 매끈한 그림은 캔버스 높이에 비례해 키운다(안 그러면 숨·뛰기가 안 보일 만큼 작다).
+            u = PortraitMotion.MotionUnit(tr.height, smooth);
+            float k = Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom * u));
             if (!smooth) k = Mathf.Max(1f, Mathf.Floor(k)); // 픽셀 그림은 정수배라야 칸 크기가 고르다
             float w = tr.width * k, h = tr.height * k;
             float x0 = Mathf.Round(box.center.x - w / 2);
@@ -155,9 +161,10 @@ namespace BrambleSong
                 new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
         }
 
+        /// <summary>움직임 값(칸)을 텍스처 픽셀로. 픽셀 그림은 칸 단위로 반올림(반 칸은 번져 보인다), 매끈한 그림은 그대로 키운다.</summary>
         private static float Snap(float v)
         {
-            return smooth ? v : Mathf.Round(v);
+            return smooth ? v * u : Mathf.Round(v);
         }
 
         /// <summary>종이 바뀔 때만 그림을 찾는다(그릴 때마다 찾지 않게).</summary>
