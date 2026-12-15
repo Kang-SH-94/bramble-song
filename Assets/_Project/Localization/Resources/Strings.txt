@@ -88,6 +88,10 @@ action.rhythm1	리듬: 도	Rhythm: Do	リズム: ド	节奏：Do
 action.rhythm2	리듬: 레	Rhythm: Re	リズム: レ	节奏：Re
 action.rhythm3	리듬: 미	Rhythm: Mi	リズム: ミ	节奏：Mi
 action.rhythm4	리듬: 솔	Rhythm: Sol	リズム: ソ	节奏：Sol
+action.rhythm5	리듬: 발 (6키)	Rhythm: Feet (6 keys)	リズム: 足 (6キー)	节奏：脚（6键）
+action.rhythm6	리듬: 몸 (6키)	Rhythm: Body (6 keys)	リズム: 体 (6キー)	节奏：身（6键）
+action.rhythm7	리듬: 등 (8키)	Rhythm: Back (8 keys)	リズム: 背 (8キー)	节奏：背（8键）
+action.rhythm8	리듬: 입 (8키)	Rhythm: Mouth (8 keys)	リズム: 口 (8キー)	节奏：口（8键）
 action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
 action.interact	살펴보기 / 달래기	Interact / Soothe	調べる / なだめる	调查 / 安抚
 action.cheer	응원 연주	Cheer	応援演奏	助威演奏
@@ -170,6 +174,13 @@ village.stat.hp	체력	HP	体力	体力
 village.stat.speed	빠르기	SPD	素早さ	速度
 village.workshop.flute	처음부터 가지고 있어요	Owned from the start	最初から持っています	一开始就有
 village.workshop.craft	만들기	Craft	作る	制作
+village.workshop.upgrade	다듬기	Upgrade	仕上げる	改造
+village.workshop.grade	{0} · 키 {1}개	{0} · {1} keys	{0} · {1}キー	{0} · {1}键
+village.workshop.grade_next	다음: {0} (키 {1}개, 공방 {2}레벨)	Next: {0} ({1} keys, workshop Lv {2})	次: {0} ({1}キー、工房レベル{2})	下一级：{0}（{1}键，工坊{2}级）
+village.workshop.grade_max	가장 높은 등급이에요	Highest grade	最高の等級です	已是最高等级
+instrument.grade.1	나무 악기	Wooden	木の楽器	木制乐器
+instrument.grade.2	전자 악기	Electric	電子楽器	电子乐器
+instrument.grade.3	신시사이저	Synthesizer	シンセサイザー	合成器
 village.tab.songs	악보	Sheet music	楽譜	乐谱
 village.song.help	서식지에서 들은 가락을 악보로 만들면, 서식지에서 순서대로 불어 쓸 수 있어요	Write tunes you heard into sheet music, then play them in order in a habitat	聴いた調べを楽譜にすると、すみかで順番に奏でて使えます	把听到的曲调写成乐谱，就能在栖息地按顺序演奏
 village.song.write	악보로	Write	楽譜にする	写成乐谱
@@ -209,6 +220,7 @@ village.toast.serenade	{0}마리가 연주를 듣고 기분이 좋아졌어요	{
 village.toast.serenade_level	레벨이 오른 라비 {0}마리	{0} Labi leveled up	レベルが上がったラビ：{0}匹	升级的拉比：{0}只
 village.toast.sold	{0}을(를) 보냈어요. +{1}멜	Said goodbye to {0}. +{1} Mel	{0}を送り出しました。+{1}メル	送走了{0}。+{1}梅尔
 village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요	Crafted the {0}! Switch to it in habitats with {1}	{0}を作りました! すみかで{1}で持ちかえられます	制作了{0}! 在栖息地按{1}切换
+village.toast.graded	{0}을(를) {1}(으)로 다듬었어요! 이제 달랠 때 키 {2}개로 불어요	Upgraded the {0} to {1}! You now calm with {2} keys	{0}を{1}に仕上げました! これからは{2}キーでなだめます	已将{0}改造为{1}！现在安抚时可用{2}个键
 village.toast.egg	{0} 알이 생겼어요! 내일 아침에 깨요	Got a {0} egg! It hatches tomorrow morning	{0}の卵ができました! 明日の朝に生まれます	得到了{0}的蛋! 明天早上孵化
 village.toast.bought	{0}을(를) 샀어요	Bought {0}	{0}を買いました	买了{0}
 village.toast.evening	오늘은 늦었어요. 오두막에서 쉬어요	It's late. Rest at the cabin	今日はもう遅いです。小屋で休みましょう	今天太晚了。去小屋休息吧
@@ -601,10 +613,18 @@ calm.g.part.tail	꼬리	Tail	しっぽ	尾巴
 calm.g.part.paw	앞발	Paw	前足	前爪
 calm.g.part.ear	귀	Ears	耳	耳朵
 calm.g.part.head	고개	Head	首	头
+calm.g.part.feet	발	Feet	足	脚
+calm.g.part.body	몸	Body	体	身
+calm.g.part.back	등	Back	背	背
+calm.g.part.mouth	입	Mouth	口	口
 calm.g.phrase.fall	내려오는 가락	Falling tune	下りる旋律	下行旋律
 calm.g.phrase.swell	포근한 화음	Warm chord	やさしい和音	温柔和弦
 calm.g.phrase.bounce	통통 튀는 가락	Bouncy tune	はねる旋律	跳跃旋律
 calm.g.phrase.trill	반짝이는 떨림	Sparkle trill	きらめくトリル	闪烁颤音
+calm.g.phrase.leap	껑충 뛰는 가락	Leaping tune	はね上がる旋律	跳升旋律
+calm.g.phrase.turn	빙글 도는 가락	Turning tune	くるりと回る旋律	回旋旋律
+calm.g.phrase.climb	차곡차곡 오르는 가락	Climbing tune	一段ずつ上る旋律	层层上行旋律
+calm.g.phrase.hush	숨 고르는 긴 음	Long resting note	息をととのえる長い音	舒缓长音
 calm.taste.1	좋아함: 내려오는 가락	Likes: falling tune	好き: 下りる旋律	喜欢：下行旋律
 calm.taste.2	좋아함: 포근한 화음	Likes: warm chord	好き: やさしい和音	喜欢：温柔和弦
 calm.taste.3	좋아함: 통통 튀는 가락	Likes: bouncy tune	好き: はねる旋律	喜欢：跳跃旋律
@@ -615,6 +635,10 @@ calm.taste.7	싫어함: 반짝이는 떨림	Dislikes: sparkle trill	苦手: き�
 calm.taste.8	싫어함: 쉴 틈 없이 불기	Dislikes: nonstop playing	苦手: 休まず吹く	讨厌：不停地吹
 calm.taste.9	싫어함: 같은 가락 반복	Dislikes: same tune again	苦手: 同じ旋律のくり返し	讨厌：重复同一旋律
 calm.taste.10	싫어함: 통통 튀는 가락	Dislikes: bouncy tune	苦手: はねる旋律	讨厌：跳跃旋律
+calm.taste.11	좋아함: 껑충 뛰는 가락	Likes: leaping tune	好き: はね上がる旋律	喜欢：跳升旋律
+calm.taste.12	좋아함: 빙글 도는 가락	Likes: turning tune	好き: くるりと回る旋律	喜欢：回旋旋律
+calm.taste.13	좋아함: 차곡차곡 오르는 가락	Likes: climbing tune	好き: 一段ずつ上る旋律	喜欢：层层上行旋律
+calm.taste.14	좋아함: 숨 고르는 긴 음	Likes: long resting note	好き: 息をととのえる長い音	喜欢：舒缓长音
 calm.g.call	라비 부름	Labi calls	よびかけ	拉比呼唤
 calm.g.answer	내 대답 (빈 박은 자유)	Your answer (free on empty beats)	こたえ (空き拍は自由)	你的回应 (空拍自由)
 calm.g.your_turn	대답해요!	Your turn!	こたえて！	该你了！

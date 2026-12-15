@@ -1196,6 +1196,8 @@ namespace BrambleSong
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
             // 동료 능력이 주는 달래기 도움: 이끼양(편안함 조금 찬 채 시작), 달빛토끼(어울림 콤보 빨리), 덤불노래새(편안함 더).
             var boosts = AbilityRules.Boosts(HasAbility(CompanionAbility.Warmth), HasAbility(CompanionAbility.Harmony), HasAbility(CompanionAbility.Chorus));
+            // 악기 등급(공방에서 다듬기)이 키 수를 정한다: 나무 4키, 전자 6키, 신시사이저 8키.
+            boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, boosts);
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
@@ -1268,7 +1270,8 @@ namespace BrambleSong
         }
 
         // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
-        private static readonly string[] GestureAnims = { "gesture_tail", "gesture_paw", "gesture_ear", "gesture_head" };
+        // 앞 넷은 그림 스레드가 31종 모두 그렸다. 뒤 넷(6·8키 몸짓)은 그림이 없으면 몸만 톡 뛴다(HasFrame 검사).
+        private static readonly string[] GestureAnims = { "gesture_tail", "gesture_paw", "gesture_ear", "gesture_head", "gesture_feet", "gesture_body", "gesture_back", "gesture_mouth" };
         private int lastGestureKind = -1;
 
         /// <summary>
@@ -1285,7 +1288,7 @@ namespace BrambleSong
             if (kind != lastGestureKind)
             {
                 lastGestureKind = kind;
-                if (kind >= 0 && SpriteRegistry.HasFrame(actor.SpriteKey, GestureAnims[kind]))
+                if (kind >= 0 && kind < GestureAnims.Length && SpriteRegistry.HasFrame(actor.SpriteKey, GestureAnims[kind]))
                     actor.PlayAction(GestureAnims[kind], 0.3f);
             }
         }
@@ -1343,7 +1346,8 @@ namespace BrambleSong
                 return;
             }
 
-            int k = PlayInput.RhythmPressed;
+            // 몸짓 방식은 악기 키 수(4·6·8)만큼 읽는다. 줄 방식은 늘 4줄.
+            int k = PlayInput.RhythmPressedFor(Session.Style == CalmStyle.GestureAnswer ? Session.KeyCount : 4);
             if (k < 0) return;
             LastLane = k;
             LastLaneAt = Elapsed;

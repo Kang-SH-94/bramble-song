@@ -9,7 +9,7 @@ namespace BrambleSong.Tests
 {
     public class PhraseBookTests
     {
-        private static readonly PhraseKind[] Kinds = { PhraseKind.Fall, PhraseKind.Swell, PhraseKind.Bounce, PhraseKind.Trill };
+        private static readonly PhraseKind[] Kinds = { PhraseKind.Fall, PhraseKind.Swell, PhraseKind.Bounce, PhraseKind.Trill, PhraseKind.Leap, PhraseKind.Turn, PhraseKind.Climb, PhraseKind.Hush };
         private static readonly Instrument[] Instruments = { Instrument.Flute, Instrument.Drum, Instrument.Harp };
 
         [Test]

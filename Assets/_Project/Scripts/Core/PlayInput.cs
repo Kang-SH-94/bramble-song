@@ -16,6 +16,8 @@ namespace BrambleSong
         SwitchInstrument = 3,
         Cheer = 4,
         Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
+        // 달래기 키 칸을 마우스로 누름(리듬 키 0~7).
+        Rhythm0 = 20, Rhythm1 = 21, Rhythm2 = 22, Rhythm3 = 23, Rhythm4 = 24, Rhythm5 = 25, Rhythm6 = 26, Rhythm7 = 27,
     }
 
     public static class PlayInput
@@ -71,12 +73,20 @@ namespace BrambleSong
         /// <summary>이번 프레임에 누른 리듬 키(달래기 전용, 기본 D F J K = 0 도 ~ 3 솔). 없으면 -1.</summary>
         public static int RhythmPressed
         {
-            get
-            {
-                for (int i = 0; i < 4; i++)
-                    if (GameInput.Rhythm[i].WasPressedThisFrame()) return i;
-                return -1;
-            }
+            get { return RhythmPressedFor(4); }
+        }
+
+        /// <summary>
+        /// 리듬 키 앞 keyCount개(악기 키 수 4·6·8) 중 이번 프레임에 누른 키 번호. 키 칸을 마우스로 눌러도 된다. 없으면 -1.
+        /// 6·8키에서만 S·A 같은 이동 키 자리를 읽는다(달래기 밖에서는 늘 4키로 부른다).
+        /// </summary>
+        public static int RhythmPressedFor(int keyCount)
+        {
+            var keys = GameInput.Rhythm;
+            int n = keys == null ? 0 : System.Math.Min(keyCount, keys.Length);
+            for (int i = 0; i < n; i++)
+                if (keys[i].WasPressedThisFrame() || Clicked(ClickAction.Rhythm0 + i)) return i;
+            return -1;
         }
 
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }

@@ -72,6 +72,8 @@ RULES = [
     # 공방 악보 탭(SongSection): 카드 592 - 안쪽 여백 20 = 572, 버튼 84.
     ("village.song.write", 84 - 8), ("village.song.known", 200), ("village.song.", 572),
     ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
+    ("village.workshop.upgrade", 84 - 8), ("village.workshop.grade_max", 300), ("village.workshop.grade_next", 420),
+    ("instrument.grade.", 90),
 ("village.shop.instruments", 580),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),

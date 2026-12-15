@@ -138,6 +138,8 @@ namespace BrambleSong.Logic
         public CalmStyle Style { get; private set; }
         /// <summary>(몸짓 방식) 난이도 단계 규칙. 줄 방식은 null.</summary>
         public GestureTierRules Tier { get; private set; }
+        /// <summary>플레이어 악기의 키 수(4·6·8). 몸짓 방식에서 누를 수 있는 가락 토막 수.</summary>
+        public int KeyCount { get; private set; }
         /// <summary>(몸짓 방식) 괴물이 부른 몸짓들(지나간 것은 잠시 남았다 지워진다).</summary>
         public IReadOnlyList<GestureCue> Cues { get { return cues; } }
         /// <summary>(몸짓 방식) 마지막 누름의 취향 반응(앞에서 PlayOutcome.TasteCount개).</summary>
@@ -195,6 +197,7 @@ namespace BrambleSong.Logic
         public CalmSession(MonsterSpec spec, double now, int day, double extraWindow, AlertModifiers modifiers, IRandom random, Mood startMood, CalmStyle style, CalmBoosts boosts)
         {
             this.spec = spec;
+            KeyCount = boosts.KeyCount <= 0 ? 4 : Math.Max(4, Math.Min(GestureRules.KindTotal, boosts.KeyCount));
             Style = style;
             this.boosts = boosts;
             harmonyCombo = Math.Max(3, HarmonyCombo - Math.Max(0, boosts.HarmonyComboCut));
@@ -211,6 +214,8 @@ namespace BrambleSong.Logic
                 // 라비 등급(★1~5)이 난이도를 정한다. 등급은 곡 난이도와 같게 맞춰 두었다(테스트로 확인).
                 int grade = spec.Grade > 0 ? spec.Grade : (first.Song != null ? first.Song.Difficulty : 2);
                 Tier = GestureRules.ForGrade(grade, first.Bpm);
+                // 라비가 부르는 몸짓은 플레이어 악기 키로 누를 수 있는 것까지만.
+                Tier.KindCount = Math.Min(Tier.KindCount, KeyCount);
                 this.extraWindow = Math.Max(0, extraWindow) + (Tier.Window - GoodWindow);
                 GestureRules.FavoriteMotif(spec.Id, startMood, motif);
                 need = GestureNeedFor(spec, Tier, first.SecondsPerBeat, day);
@@ -539,7 +544,7 @@ namespace BrambleSong.Logic
         private PlayOutcome PlayGesture(int note, double now)
         {
             var o = new PlayOutcome { Judgement = Judgement.Ignored };
-            var kind = (PhraseKind)Math.Max(0, Math.Min(3, note));
+            var kind = (PhraseKind)Math.Max(0, Math.Min(KeyCount - 1, note));
             int cycle;
             double beat = CycleBeat(now, out cycle);
             // 대답 마디(4박~8박). 판정 폭만큼 앞에서 누른 것도 대답으로 본다.

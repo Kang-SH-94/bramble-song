@@ -1,4 +1,4 @@
-// 역할: 악기 공방 창. 악기 만들기, 악보 만들기(SongSection), 공방 짓기·레벨 올리기.
+// 역할: 악기 공방 창. 악기 만들기, 악기 다듬기(등급 1 나무 4키 → 2 전자 6키 → 3 신시사이저 8키), 악보 만들기(SongSection), 공방 짓기·레벨 올리기.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 공방 문 앞(또는 빈 터)에서 E를 누르면 연다.
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
@@ -46,7 +46,10 @@ namespace BrambleSong.Village
         private readonly CostView[] costs = { new CostView(), new CostView(), new CostView() };
         private readonly string[] names = new string[3], descs = new string[3], reasons = new string[3];
         private readonly UpgradeResult[] checks = new UpgradeResult[3];
-        private string ownedText, craftLabel;
+        // 가진 악기는 "다듬기"(악기 등급 올리기) 칸이 된다. gradeChecks가 MaxLevel이면 최고 등급.
+        private readonly bool[] owned = new bool[3];
+        private readonly UpgradeResult[] gradeChecks = new UpgradeResult[3];
+        private string craftLabel, upgradeLabel, maxGradeText;
         private int stamp = int.MinValue;
 
         private void Rebuild(SaveData save)
@@ -54,23 +57,54 @@ namespace BrambleSong.Village
             int now = VillageGui.Stamp(save);
             if (now == stamp) return;
             stamp = now;
-            ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             craftLabel = VillageText.Get("village.workshop.craft", "만들기");
-            names[0] = VillageText.InstrumentName(Instrument.Flute);
-            descs[0] = VillageText.Get("village.workshop.flute", "처음부터 가지고 있어요");
-            checks[0] = UpgradeResult.AlreadyOwned;
-            reasons[0] = null;
-            costs[0].Set(null, save);
-            var list = VillageRules.CraftableInstruments;
-            for (int i = 0; i < list.Length && i + 1 < names.Length; i++)
+            upgradeLabel = VillageText.Get("village.workshop.upgrade", "다듬기");
+            maxGradeText = VillageText.Get("village.workshop.grade_max", "가장 높은 등급이에요");
+            for (int k = 0; k < Count && k < names.Length; k++)
             {
-                var inst = list[i];
-                int k = i + 1;
+                var inst = InstrumentAt(k);
                 names[k] = VillageText.InstrumentName(inst);
-                descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
-                checks[k] = VillageRules.CheckCraft(save, inst);
-                costs[k].Set(checks[k] == UpgradeResult.AlreadyOwned ? null : BuildingRules.InstrumentCost(inst), save);
-                reasons[k] = checks[k] == UpgradeResult.Done || checks[k] == UpgradeResult.AlreadyOwned ? null : VillageText.UpgradeReason(checks[k], costs[k]);
+                owned[k] = save.OwnedInstruments.Contains(inst);
+                if (!owned[k])
+                {
+                    descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
+                    checks[k] = VillageRules.CheckCraft(save, inst);
+                    costs[k].Set(BuildingRules.InstrumentCost(inst), save);
+                    reasons[k] = checks[k] == UpgradeResult.Done ? null : VillageText.UpgradeReason(checks[k], costs[k]);
+                    continue;
+                }
+                // 가진 악기: 지금 등급과 키 수, 다음 등급으로 다듬는 값.
+                checks[k] = UpgradeResult.AlreadyOwned;
+                int grade = save.InstrumentGradeOf(inst);
+                descs[k] = VillageText.Format("village.workshop.grade", "{0} · 키 {1}개", GradeName(grade), BuildingRules.KeyCountFor(grade));
+                gradeChecks[k] = BuildingRules.CheckInstrumentGrade(save, inst);
+                if (gradeChecks[k] == UpgradeResult.MaxLevel)
+                {
+                    costs[k].Set(null, save);
+                    reasons[k] = null;
+                    continue;
+                }
+                int next = grade + 1;
+                costs[k].Set(BuildingRules.InstrumentGradeCost(inst, next), save);
+                string nextText = VillageText.Format("village.workshop.grade_next", "다음: {0} (키 {1}개, 공방 {2}레벨)",
+                    GradeName(next), BuildingRules.KeyCountFor(next), BuildingRules.WorkshopLevelForGrade(next));
+                reasons[k] = gradeChecks[k] == UpgradeResult.Done || gradeChecks[k] == UpgradeResult.NeedsWorkshop
+                    ? nextText : VillageText.UpgradeReason(gradeChecks[k], costs[k]);
+            }
+        }
+
+        private static Instrument InstrumentAt(int k)
+        {
+            return k == 0 ? Instrument.Flute : VillageRules.CraftableInstruments[k - 1];
+        }
+
+        public static string GradeName(int grade)
+        {
+            switch (grade)
+            {
+                case 3: return VillageText.Get("instrument.grade.3", "신시사이저");
+                case 2: return VillageText.Get("instrument.grade.2", "전자 악기");
+                default: return VillageText.Get("instrument.grade.1", "나무 악기");
             }
         }
 
@@ -110,9 +144,10 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(tx, card.y + 4 * s, 90 * s, 18 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
                 VillageGui.Label(new Rect(tx, card.y + 22 * s, card.xMax - tx - 8 * s, 16 * s), descs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 var btn = new Rect(card.xMax - 92 * s, card.y + 11 * s, 84 * s, 22 * s);
-                if (checks[i] == UpgradeResult.AlreadyOwned)
+                bool maxed = owned[i] && gradeChecks[i] == UpgradeResult.MaxLevel;
+                if (maxed)
                 {
-                    VillageGui.Label(new Rect(card.x, card.y, card.width - 12 * s, CardH * s), ownedText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
+                    VillageGui.Label(new Rect(card.x, card.y, card.width - 12 * s, CardH * s), maxGradeText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
                 }
                 else
                 {
@@ -120,8 +155,13 @@ namespace BrambleSong.Village
                     float cx = tx + 96 * s;
                     var row = new Rect(cx, card.y + 4 * s, btn.x - cx - 8 * s, 18 * s);
                     for (int c = 0; c < costs[i].Count; c++) cx = VillageGui.Chip(cx, row, costs[i].Icons[c], costs[i].Texts[c], costs[i].Enough[c]);
-                    if (VillageGui.Button(btn, craftLabel, checks[i] == UpgradeResult.Done))
-                        Craft(VillageRules.CraftableInstruments[i - 1]);
+                    if (owned[i])
+                    {
+                        if (VillageGui.Button(btn, upgradeLabel, gradeChecks[i] == UpgradeResult.Done))
+                            Upgrade(InstrumentAt(i));
+                    }
+                    else if (VillageGui.Button(btn, craftLabel, checks[i] == UpgradeResult.Done))
+                        Craft(InstrumentAt(i));
                     // 이유는 자기 줄을 따로 쓴다(좁은 칸에 끼우면 낱말 중간에서 줄이 끊겼다).
                     if (reasons[i] != null)
                         VillageGui.Label(new Rect(tx, card.y + 38 * s, card.xMax - tx - 8 * s, 16 * s), reasons[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Short);
@@ -133,6 +173,17 @@ namespace BrambleSong.Village
         private static string InstrumentIcon(int i)
         {
             return i == 0 ? "icon.flute" : i == 1 ? "icon.drum" : "icon.harp";
+        }
+
+        private void Upgrade(Instrument inst)
+        {
+            if (BuildingRules.UpgradeInstrumentGrade(Ctx.Save, inst) != UpgradeResult.Done) return;
+            AudioService.PlaySfx(SoundKeys.Craft);
+            int grade = Ctx.Save.InstrumentGradeOf(inst);
+            Ctx.Toast(VillageText.Format("village.toast.graded", "{0}을(를) {1}(으)로 다듬었어요! 이제 달랠 때 키 {2}개로 불어요",
+                VillageText.InstrumentName(inst), GradeName(grade), BuildingRules.KeyCountFor(grade)));
+            stamp = int.MinValue;
+            Ctx.Commit();
         }
 
         private void Craft(Instrument inst)

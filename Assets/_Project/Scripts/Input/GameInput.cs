@@ -56,6 +56,8 @@ namespace BrambleSong.Controls
         /// </summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Rhythm { get; private set; }
+        /// <summary>리듬 키 수(악기 3단계 8키).</summary>
+        public const int RhythmKeyTotal = 8;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction SwitchInstrument { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -136,9 +138,12 @@ namespace BrambleSong.Controls
             Play = new InputAction[4];
             for (int i = 0; i < 4; i++)
                 Play[i] = Gameplay.AddAction("Play" + (i + 1), InputActionType.Button, "<Keyboard>/" + (i + 1));
-            Rhythm = new InputAction[4];
-            string[] rhythmKeys = { "d", "f", "j", "k" };
-            for (int i = 0; i < 4; i++)
+            // 리듬 키 8개. 0~3은 처음부터(D F J K), 4~5는 악기 2단계(6키: S L), 6~7은 3단계(8키: A ;).
+            // 번호 = 가락 토막(PhraseKind) 번호라 옛 키 설정이 그대로 맞는다. 화면에는 손가락 자리 순서(A S D F J K L ;)로 놓는다.
+            // S·A는 이동 키와 같지만 달래기 동안에는 걷지 않고, 6·8키 악기로 달랠 때만 읽는다(PlayInput.RhythmPressedFor).
+            Rhythm = new InputAction[RhythmKeyTotal];
+            string[] rhythmKeys = { "d", "f", "j", "k", "s", "l", "a", "semicolon" };
+            for (int i = 0; i < RhythmKeyTotal; i++)
                 Rhythm[i] = Gameplay.AddAction("Rhythm" + (i + 1), InputActionType.Button, "<Keyboard>/" + rhythmKeys[i]);
             SwitchInstrument = Gameplay.AddAction("SwitchInstrument", InputActionType.Button, "<Keyboard>/q");
             Interact = Gameplay.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
@@ -172,7 +177,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Move, 4, "action.move_right"));
             RebindSlots.Add(new RebindSlot(Sneak, 0, "action.sneak"));
             for (int i = 0; i < 4; i++) RebindSlots.Add(new RebindSlot(Play[i], 0, "action.play" + (i + 1)));
-            for (int i = 0; i < 4; i++) RebindSlots.Add(new RebindSlot(Rhythm[i], 0, "action.rhythm" + (i + 1)));
+            for (int i = 0; i < RhythmKeyTotal; i++) RebindSlots.Add(new RebindSlot(Rhythm[i], 0, "action.rhythm" + (i + 1)));
             RebindSlots.Add(new RebindSlot(SwitchInstrument, 0, "action.switch_instrument"));
             RebindSlots.Add(new RebindSlot(Interact, 0, "action.interact"));
             RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
