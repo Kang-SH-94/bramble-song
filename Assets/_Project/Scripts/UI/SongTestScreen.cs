@@ -46,6 +46,8 @@ namespace BrambleSong.UI
         private int scheduledLoops;
         // 실제 달래기(서식지)와 같은 소리 코드: 키 = 가락 토막, 라비 부름 가락, 판정 종, 끝 화음.
         private readonly CalmVoice voice = new CalmVoice();
+        // 누른 때·노트 때를 파일로 남긴다(Logs/CalmPlay). 사용자가 들리는 대로 쳐 본 기록으로 박을 맞추려고.
+        private readonly CalmTimingRecorder timing = new CalmTimingRecorder();
         private readonly SeededRandom random = new SeededRandom(1234);
 
         public override int ItemCount { get { return Session != null ? 0 : specs.Count; } }
@@ -88,6 +90,7 @@ namespace BrambleSong.UI
 
         public override void OnClose()
         {
+            timing.End("stopped"); // 연주 중에 화면을 닫아도 그때까지 기록은 남긴다(끝난 판이면 아무것도 안 한다)
             StopPlaying();
             AudioService.EndCalmFocus(); // 혹시 남은 달래기 상태도 풀어 타이틀 배경음악을 되돌린다
             AudioService.SetCalmPlaysWhilePaused(false);
@@ -181,6 +184,8 @@ namespace BrambleSong.UI
             scheduledLoops = 0;
             LastJudgeAt = -10;
             LastLaneAt = -10;
+            var gradeOf = AudioService.InstrumentGrade;
+            timing.Begin(Session, spec, CalmInstrument, gradeOf != null ? gradeOf(CalmInstrument) : 1, true);
             // 연주하는 동안 타이틀 배경음악을 끄고 라비 곡만 들리게 한다(작업 규칙 2번).
             // 왜: 빼먹어서 배경음악과 라비 곡이 겹쳐 테마곡이 들리는지도 알 수 없었다(사용자 테스트).
             AudioService.BeginCalmFocus(null);
@@ -223,6 +228,7 @@ namespace BrambleSong.UI
             {
                 UiAudio.Play(UiSfx.Back);
                 lastResult = Loc.Get("dev.songtest.stopped");
+                timing.End("stopped");
                 StopPlaying();
                 return;
             }
@@ -234,6 +240,7 @@ namespace BrambleSong.UI
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)
             {
+                timing.Missed(tick.Misses, now);
                 Judge(Judgement.Miss, 0);
                 voice.JudgeSound(Session, Judgement.Miss, now, gesture);
             }
@@ -249,6 +256,7 @@ namespace BrambleSong.UI
                 if (released >= 0)
                 {
                     var ro = Session.Release(released, now);
+                    timing.Release(Session, released, now, ro.Judgement);
                     if (ro.Judgement == Judgement.HoldBroken) voice.BreakHold(CalmInstrument);
                     if (ro.Judgement != Judgement.Ignored) Judge(ro.Judgement, 0);
                     if (ro.Failed) { Finish(false); return; }
@@ -263,6 +271,7 @@ namespace BrambleSong.UI
             bool wasHarmony = Session.IsHarmony;
             double holdStartedBefore = Session.LastHoldStartAt;
             var o = Session.Play(k, now);
+            timing.Press(Session, k, now, o.Judgement);
             // 몸짓 방식은 키 하나 = 가락 한 토막. 길게 누르는 몸짓을 시작했으면 끝음을 홀드 끝까지 이어 분다.
             if (gesture && voice.HasChords)
             {
@@ -288,6 +297,7 @@ namespace BrambleSong.UI
         private void Finish(bool success)
         {
             var s = Session;
+            timing.End(success ? "success" : "failed");
             var rank = CalmGrade.Rank(s.PerfectCount, s.GoodCount, s.MissCount);
             lastResult = Loc.Format(success ? "dev.songtest.result" : "dev.songtest.failed",
                 HintText.MonsterName(CalmSpec.Id), rank, s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
