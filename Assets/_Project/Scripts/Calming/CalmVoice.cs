@@ -25,6 +25,8 @@ namespace BrambleSong
         private double cueVoicedUntil;
         /// <summary>세기 마디(4·3·2·1) 소리를 예약한 마지막 주고받기 번호.</summary>
         private int countedCycle = -1;
+        /// <summary>은은한 박 소리를 다음에 예약할 주고받기 번호와 그 안의 박(-1이면 처음부터).</summary>
+        private int guideCycle = -1, guideBeat;
         /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
         private int heldNoteHandle = -1;
 
@@ -40,6 +42,8 @@ namespace BrambleSong
             startChords = null;
             cueVoicedUntil = 0;
             countedCycle = -1;
+            guideCycle = -1;
+            guideBeat = 0;
             heldNoteHandle = -1;
             // 기분이 바뀌면 다른 곡(다른 조·화음)으로 넘어간다. 토막·장식 소리가 지금 곡의 화음을 따르게 기분마다 표를 만든다.
             for (int m = 0; m < moodChords.Length; m++)
@@ -141,10 +145,24 @@ namespace BrambleSong
         /// <param name="sustainUntil">0보다 크면 토막 끝음을 이 시각(판정 시계)까지 이어 분다(길게 누르는 몸짓). 북은 끝음 뒤를 작은 굴리기(롤)로 채운다.</param>
         public void PlayPhrase(CalmSession session, Instrument instrument, PhraseKind kind, double at, float volume, bool player = false, double sustainUntil = 0)
         {
+            PlayPhrase(session, instrument, kind, at, volume, player, sustainUntil, true);
+        }
+
+        /// <summary>이 판정의 내 가락을 박 자리에 맞춰 낼지. 맞힘·빈 박 가락만 박에 맞추고, 박을 벗어난 누름은 누른 순간에 낸다.</summary>
+        public static bool SnapsToBeat(Judgement j)
+        {
+            return j == Judgement.Perfect || j == Judgement.Good || j == Judgement.Free;
+        }
+
+        /// <param name="snapToBeat">false면 가장 가까운 반 박으로 옮기지 않고 누른 순간에 낸다. 박을 벗어난 누름(빠름·늦음·틀림)에 쓴다.
+        /// 왜: 늦게 누른 소리가 다음 반 박으로 옮겨 나서 엇박처럼 들렸고, 그 소리를 따라 다음 박까지 어긋났다(시험 소감).</param>
+        public void PlayPhrase(CalmSession session, Instrument instrument, PhraseKind kind, double at, float volume, bool player, double sustainUntil, bool snapToBeat)
+        {
             ChordSpan chord;
             double snapped;
             int mood;
             if (!BeatAt(session, at, out chord, out snapped, out mood)) return;
+            if (!snapToBeat) snapped = at;
             // snapped는 판정 시계 시각이라 소리 장치 시각으로 바꿔 예약한다(dspTime이 멈췄던 만큼 어긋남 보정).
             double start = DspAt(snapped);
             int n = PhraseBook.Render(kind, instrument, chord, moodBaseMidi[mood], moodStepSeconds[mood], phraseBuffer);
@@ -209,8 +227,9 @@ namespace BrambleSong
         /// <summary>라비 부름 음 길이 상한(가락 한 칸 길이에 곱함). 음 사이에 틈이 생겨 박이 들린다. 길게 하는 몸짓 끝음은 예외.</summary>
         public const double CallNoteRatio = 0.55;
 
-        /// <summary>몸짓 방식에서 반주 바닥 음량. 라비 부름 가락이 반주에 묻혀 무슨 가락인지 안 들렸다(시험 소감).</summary>
-        public const float GestureBedGain = 0.6f;
+        /// <summary>몸짓 방식에서 반주 바닥 음량. 부름은 이제 음색이 다른 라비 울음이라 묻히지 않아 조금만 낮춘다
+        /// (0.6까지 낮췄더니 반주의 박 악기까지 묻혀 박을 잡기 어려웠다 — 시험 소감).</summary>
+        public const float GestureBedGain = 0.85f;
         /// <summary>라비 부름 가락 음량(내 가락은 1). 예전 0.45는 반주에 묻혔다.</summary>
         public const float CallVolume = 0.9f;
         /// <summary>부름 마디 첫 몸짓에 겹치는 그 라비 울음 음량. 가락이 "라비가 내는 소리"로 들리게 하는 표시라 작게.</summary>
@@ -248,6 +267,31 @@ namespace BrambleSong
                 if (q.Beat < 1e-6) AudioService.ScheduleSfx(SoundKeys.MonsterCall(speciesId), DspAt(q.Time), CallCryVolume);
             }
             ScheduleAnswerCount(session, now);
+            ScheduleGuideBeats(session, now);
+        }
+
+        /// <summary>부름·대답 마디의 은은한 박 소리 음량(세기 마디 박은 1). 귀가 박을 계속 따라가게 하는 메트로놈.</summary>
+        public const float GuideTickVolume = 0.35f;
+
+        /// <summary>
+        /// 부름·대답 마디에도 박마다 은은한 박 소리를 깐다(세기 마디는 ScheduleAnswerCount가 또렷하게 친다).
+        /// 왜: 세기가 끝나면 귀로 따라갈 박이 없어 대답 박을 놓쳤고, 한 번 놓치면 되찾기 어려웠다(시험 소감 "지속적으로 가이드음").
+        /// 바로 앞 0.25초 안에 올 박만 하나씩 예약한다(예약 소리 자리를 미리 다 쓰지 않게).
+        /// </summary>
+        private void ScheduleGuideBeats(CalmSession session, double now)
+        {
+            if (!GestureRules.GuideBeatsEnabled || session.IsCompleted || session.IsFailed || now < session.StartTime - 0.25) return;
+            double spb = session.SecondsPerBeat;
+            int cycleBeats = GestureRules.CycleBeats;
+            for (int guard = 0; guard < 4; guard++)
+            {
+                if (guideCycle < 0) { guideCycle = 0; guideBeat = 0; }
+                double t = session.CycleStart(guideCycle) + guideBeat * spb;
+                if (t > now + 0.25) return;
+                bool inCount = guideBeat >= GestureRules.CallBeats && guideBeat < GestureRules.AnswerStart;
+                if (!inCount && t >= now - 0.05) AudioService.ScheduleSfx(SoundKeys.CalmCountIn, DspAt(t), GuideTickVolume);
+                if (++guideBeat >= cycleBeats) { guideBeat = 0; guideCycle++; }
+            }
         }
 
         /// <summary>

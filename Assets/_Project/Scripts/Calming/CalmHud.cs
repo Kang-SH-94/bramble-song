@@ -506,7 +506,10 @@ namespace BrambleSong
                     color = new Color(0.98f, 0.6f, 0.3f);
                     return;
                 case Judgement.Stray:
-                    text = Hud.Text("calm.j.stray", "헛누름");
+                    // 박을 벗어난 누름은 빠름·늦음을 알려 준다(어느 쪽으로 고칠지 몰라 계속 어긋났다 — 시험 소감).
+                    text = offset < -0.01 ? Hud.Text("calm.j.too_early", "너무 빨라요")
+                        : offset > 0.01 ? Hud.Text("calm.j.too_late", "너무 늦어요")
+                        : Hud.Text("calm.j.stray", "헛누름");
                     color = new Color(0.75f, 0.75f, 0.75f);
                     return;
                 default:

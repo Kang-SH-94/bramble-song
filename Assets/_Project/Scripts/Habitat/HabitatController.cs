@@ -1559,7 +1559,7 @@ namespace BrambleSong
             if (gesture && calmVoice.HasChords)
             {
                 bool holdStarted = Session.LastHoldStartAt != holdStartedBefore && Session.Holding != null;
-                calmVoice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
+                calmVoice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0, CalmVoice.SnapsToBeat(o.Judgement));
             }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
             if (o.Motif)

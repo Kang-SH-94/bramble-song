@@ -626,6 +626,21 @@ namespace BrambleSong.Logic
                 CheckMotif(ref o, now);
                 return o;
             }
+            if (near && target.Note != note)
+            {
+                // 이웃 몸짓 키를 조금 늦게·일찍 누른 것: 바로 앞(막 놓친) 또는 바로 뒤 몸짓이 이 키면, 지금 몸짓을 "틀림"으로 먹지 않고
+                // 늦음·빠름으로만 알린다. 왜: 한 박 늦으면 그 키가 반 박 뒤 몸짓 판정 폭에 들어가 뒤 몸짓까지 잃어,
+                // 한 번 틀리면 뒤를 복구할 수 없었다(시험 소감). 앞 몸짓은 이미 놓침 벌점을 받았으므로 더 벌하지 않는다.
+                NoteEvent neighbor = NeighborWithKey(note, now, target);
+                if (neighbor != null)
+                {
+                    o.Judgement = Judgement.Stray;
+                    o.Offset = now - neighbor.Time;
+                    if (neighbor.Time > now && !neighbor.Judged) o.Failed = AddAlert(Tier.OffBeatPenalty);
+                    Remember(kind, now);
+                    return o;
+                }
+            }
             if (near && Tier.Exact)
             {
                 o.Offset = now - target.Time;
@@ -663,6 +678,8 @@ namespace BrambleSong.Logic
             if (!onGrid)
             {
                 o.Judgement = Judgement.Stray;
+                // 가장 가까운 반 박보다 얼마나 빠르고 늦었는지(화면이 "너무 빨라요/늦어요"로 알려 다음 박을 고칠 수 있게).
+                o.Offset = (beat - Math.Round(beat * 2) * 0.5) * gestureSpb;
                 o.Failed = AddAlert(Tier.OffBeatPenalty);
                 return o;
             }
@@ -691,6 +708,29 @@ namespace BrambleSong.Logic
             CheckMotif(ref o, now);
             o.Completed = IsCompleted;
             return o;
+        }
+
+        /// <summary>
+        /// target 말고, 이 키(note)를 쓰는 바로 옆 몸짓(막 놓친 앞 몸짓 또는 곧 올 뒤 몸짓)을 찾는다. GestureRules.NeighborGrace초 안만.
+        /// </summary>
+        private NoteEvent NeighborWithKey(int note, double now, NoteEvent target)
+        {
+            NoteEvent best = null;
+            double bestD = double.MaxValue;
+            foreach (var n in notes)
+            {
+                if (n == target || n.Note != note) continue;
+                bool passedMiss = n.Judged && n.Result == Judgement.Miss && n.Time < now;
+                bool upcoming = !n.Judged && n.Time > now;
+                if (!passedMiss && !upcoming) continue;
+                double d = Math.Abs(now - n.Time);
+                if (d <= GestureRules.NeighborGrace && d < bestD)
+                {
+                    bestD = d;
+                    best = n;
+                }
+            }
+            return best;
         }
 
         private void Hit(NoteEvent target, bool perfect, double now, ref PlayOutcome o)
