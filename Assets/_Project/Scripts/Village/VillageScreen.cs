@@ -426,7 +426,7 @@ namespace BrambleSong.Village
             float bx = Mathf.Clamp(anchor.x - w / 2, rect.x + 4 * s, rect.xMax - w - 4 * s);
             var box = new Rect(Mathf.Round(bx), Mathf.Round(anchor.y - h), w, h);
             Hud.Box(box, 0.92f);
-            GUI.Label(new Rect(box.x + 7 * s, box.y + 5 * s, bubbleWidth, bubbleHeight), bubbleText, st);
+            Hud.Label(new Rect(box.x + 7 * s, box.y + 5 * s, bubbleWidth, bubbleHeight), bubbleText, st);
         }
 
         private int NearestSpot(float x, float y)
@@ -617,7 +617,7 @@ namespace BrambleSong.Village
                 float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
                 var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null ? view.height - 30 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
-                GUI.Label(tr, currentToast, st);
+                Hud.Label(tr, currentToast, st);
             }
         }
 

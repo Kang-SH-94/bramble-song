@@ -189,7 +189,7 @@ namespace BrambleSong
             Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
 
             var weather = DayRules.WeatherOf(save.Day);
-            GUI.Label(new Rect(area.x + 16 * s, area.y + 10 * s, area.width - 32 * s, 24 * s),
+            Hud.Label(new Rect(area.x + 16 * s, area.y + 10 * s, area.width - 32 * s, 24 * s),
                 Hud.Format("map.title", "{0}일째 · {1} · {2}멜", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
 
             if (showReport)
@@ -206,13 +206,13 @@ namespace BrambleSong
             {
                 var r = new Rect(area.center.x - 180 * s, area.center.y - 40 * s, 360 * s, 80 * s);
                 Hud.Box(r);
-                GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.day_over", "오늘은 밤까지 다 다녀왔어요."), Hud.Style(12, TextAnchor.MiddleCenter, true));
+                Hud.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.day_over", "오늘은 밤까지 다 다녀왔어요."), Hud.Style(12, TextAnchor.MiddleCenter, true));
                 Hud.KeyCap(r.center.x - 60 * s, r.y + 44 * s, PlayInput.KeyName("Interact"), HasVillage ? Hud.Text("map.to_village", "마을로 돌아가기") : Hud.Text("map.end_day", "하루 마치기"), ClickAction.Interact);
                 return;
             }
 
             var slot = (TimeSlot)root.Day.NextSlot;
-            GUI.Label(new Rect(area.x + 16 * s, area.y + 34 * s, area.width - 32 * s, 18 * s),
+            Hud.Label(new Rect(area.x + 16 * s, area.y + 34 * s, area.width - 32 * s, 18 * s),
                 Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
 
             if (Event.current.type == EventType.Layout) RefreshScout(root, slot);
@@ -226,7 +226,7 @@ namespace BrambleSong
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
                 var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
                 string title = (i + 1) + ". " + HintText.HabitatName(h);
-                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), title, titleStyle);
+                Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), title, titleStyle);
                 if (rareHere[i])
                 {
                     // 제목 바로 오른쪽에 금빛 ★. 오른쪽 끝 재료 글과 겹치지 않게 제목 너비를 재서 붙인다.
@@ -235,12 +235,12 @@ namespace BrambleSong
                     var rs = Hud.Style(11, TextAnchor.UpperLeft, true);
                     var rc = rs.normal.textColor;
                     rs.normal.textColor = new Color(1f, 0.85f, 0.4f);
-                    GUI.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 라비"), rs);
+                    Hud.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 라비"), rs);
                     rs.normal.textColor = rc;
                 }
                 // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
-                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
-                GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
+                Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
+                Hud.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
                 var level = HabitatCatalog.LevelOf(spec.Danger(slot));
                 string danger;
                 Color dc;
@@ -259,7 +259,7 @@ namespace BrambleSong
                 var st = Hud.Style(11, TextAnchor.UpperLeft, true);
                 var old = st.normal.textColor;
                 st.normal.textColor = dc;
-                GUI.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), danger, st);
+                Hud.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), danger, st);
                 st.normal.textColor = old;
                 cardRects[i] = r;
             }
@@ -351,13 +351,13 @@ namespace BrambleSong
             float boxH = 64 * s + linesH;
             var r = new Rect(area.center.x - 190 * s, Mathf.Max(area.y, area.center.y - boxH / 2 - 10 * s), 380 * s, boxH);
             Hud.Box(r);
-            GUI.Label(new Rect(r.x, r.y + 8 * s, r.width, 20 * s),
+            Hud.Label(new Rect(r.x, r.y + 8 * s, r.width, 20 * s),
                 Hud.Format("map.visit.title", "{0} · {1} 다녀왔어요", HintText.HabitatName(v.Habitat), HintText.TimeName(v.Time)), Hud.Style(12, TextAnchor.MiddleCenter, true));
             float ly = r.y + 32 * s;
             for (int i = 0; i < lines.Count; i++)
             {
                 float lh = Mathf.Max(18 * s, Hud.TextHeight(lines[i], lineStyle, lineW) + 2 * s);
-                GUI.Label(new Rect(r.x + 16 * s, ly, lineW, lh), lines[i], lineStyle);
+                Hud.Label(new Rect(r.x + 16 * s, ly, lineW, lh), lines[i], lineStyle);
                 ly += lh;
             }
             Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
@@ -367,9 +367,9 @@ namespace BrambleSong
         {
             var r = new Rect(area.center.x - 180 * s, area.center.y - 60 * s, 360 * s, 120 * s);
             Hud.Box(r);
-            GUI.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.report", "하루를 마쳤어요"), Hud.Style(12, TextAnchor.MiddleCenter, true));
+            Hud.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.report", "하루를 마쳤어요"), Hud.Style(12, TextAnchor.MiddleCenter, true));
             if (lastReport != null)
-                GUI.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
+                Hud.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
                     Hud.Format("map.report_income", "목장 수입 +{0}멜", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
             Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }

@@ -50,9 +50,30 @@ namespace BrambleSong.UI
             if (rects.Length == Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            int panelH = 40 + Count * (MenuLayout.RowHeight + 4) + 26;
+            // 제목 칸 + 아이콘 줄 + 묶음 사이 틈(이어 하기 / 저장·옵션 / 나가기)
+            const int rowH = 26, gap = 8;
+            int panelH = 48 + Count * (rowH + 4) + gap * 2 + 14;
             panel = new UiRect(w / 2 - 130, h / 2 - panelH / 2, 260, panelH);
-            rects = MenuLayout.VerticalList(w, h, Count, 220, panel.Y + 36);
+            rects = new UiRect[Count];
+            int y = panel.Y + 46;
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == SaveGame || i == ToTitle) y += gap;
+                rects[i] = new UiRect(panel.X + 20, y, panel.W - 40, rowH);
+                y += rowH + 4;
+            }
+        }
+
+        private static UiIcon IconOf(int index)
+        {
+            switch (index)
+            {
+                case Resume: return UiIcon.Play;
+                case SaveGame: return UiIcon.Disk;
+                case Options: return UiIcon.Gear;
+                case ToTitle: return UiIcon.Home;
+                default: return UiIcon.Door;
+            }
         }
 
         protected override void OnCursorMoved()
@@ -102,8 +123,14 @@ namespace BrambleSong.UI
             EnsureRects();
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             MenuDraw.Panel(panel);
-            MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            for (int i = 0; i < Count; i++) MenuDraw.Item(rects[i], labels[i], i == Selected, true, TextAnchor.MiddleCenter);
+            // 제목은 본문보다 한 단계 큰 글자로, 아래 나눔 선으로 칸을 나눈다.
+            MenuDraw.Text(new UiRect(panel.X, panel.Y + 10, panel.W, 26), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            MenuDraw.Divider(panel.X + 14, panel.Y + 38, panel.W - 28);
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == SaveGame || i == ToTitle) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - 6, rects[i].W - 16);
+                MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, true);
+            }
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(ToTitle, now) || confirm.IsArmed(Quit, now))
             {
@@ -112,6 +139,7 @@ namespace BrambleSong.UI
             }
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             var bar = MenuLayout.BottomBar(w, h);
+            MenuDraw.KeyStrip(bar);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyBack, actBack);
             int x = bar.X + (bar.W - total) / 2;
             x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);

@@ -80,7 +80,30 @@ namespace BrambleSong.UI
             if (rects.Length == Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.VerticalList(w, h, Count, 200, h / 2 - 4);
+            // 아이콘 줄 + 묶음 사이 틈(시작하기 / 설정·정보 / 끝내기). 칸이 나뉘어 보이게 (사용자 요청).
+            rects = new UiRect[Count];
+            int x = (w - ItemWidth) / 2, y = h / 2 - 8;
+            for (int i = 0; i < Count; i++)
+            {
+                if (i == Options || i == Quit) y += GroupGap;
+                rects[i] = new UiRect(x, y, ItemWidth, RowH);
+                y += RowH + 4;
+            }
+        }
+
+        private const int ItemWidth = 220, RowH = 26, GroupGap = 8, FramePad = 12;
+
+        private static UiIcon IconOf(int index)
+        {
+            switch (index)
+            {
+                case Continue: return UiIcon.Play;
+                case NewGame: return UiIcon.New;
+                case Options: return UiIcon.Gear;
+                case Credits: return UiIcon.Book;
+                case Quit: return UiIcon.Door;
+                default: return UiIcon.Note; // 노래 시험(개발용)
+            }
         }
 
         protected override void OnCursorMoved()
@@ -141,17 +164,28 @@ namespace BrambleSong.UI
             // 게임 이름은 배경에 비해 작아 보이지 않게 가장 큰 글자(60px)로, 메뉴 칸과 헷갈리지 않게 그림자를 깔아 로고처럼 그린다.
             var titleStyle = MenuDraw.Style(MenuDraw.MaxSizeStep, TextAnchor.MiddleCenter);
             MenuDraw.Text(new UiRect(TitleShadow, h / 2 - 176 + TitleShadow, w, 64), title, titleStyle, TitleShadowColor);
-            MenuDraw.Text(new UiRect(0, h / 2 - 176, w, 64), title, titleStyle, MenuDraw.AccentText);
-            MenuDraw.Text(new UiRect(0, h / 2 - 104, w, 24), subtitle, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            MenuDraw.OutlinedText(new UiRect(0, h / 2 - 176, w, 64), title, titleStyle, MenuDraw.AccentText);
+            // 부제는 작은 어두운 띠 위에 (배경 하늘에 묻히지 않게)
+            var subStyle = MenuDraw.Style(1, TextAnchor.MiddleCenter);
+            int subW = Mathf.CeilToInt(subStyle.CalcSize(Hud.Content(subtitle)).x / MenuDraw.Scale) + 32;
+            MenuDraw.Fill(new UiRect((w - subW) / 2, h / 2 - 108, subW, 18), new Color(0.1f, 0.08f, 0.06f, 0.8f));
+            MenuDraw.Text(new UiRect(0, h / 2 - 108, w, 18), subtitle, subStyle, MenuDraw.TextColor);
+            var first = rects[0];
+            var last = rects[Count - 1];
+            MenuDraw.Panel(new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2));
             for (int i = 0; i < Count; i++)
-                MenuDraw.Item(rects[i], labels[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
+            {
+                if (i == Options || i == Quit) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - GroupGap / 2 - 2, rects[i].W - 16);
+                MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, Selectable(i));
+            }
 
-            var note = new UiRect(0, rects[Count - 1].Bottom + 6, w, 20);
+            var note = new UiRect(0, rects[Count - 1].Bottom + FramePad + 6, w, 20);
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(NewGame, now)) MenuDraw.Text(note, confirmText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             else if (!hasSave && Selected == NewGame) MenuDraw.Text(note, noSaveText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
 
             var bar = MenuLayout.BottomBar(w, h);
+            MenuDraw.KeyStrip(bar);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actConfirm);
             int x = bar.X + (bar.W - total) / 2;
             x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);

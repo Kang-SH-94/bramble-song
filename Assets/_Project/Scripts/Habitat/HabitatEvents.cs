@@ -511,7 +511,7 @@ namespace BrambleSong
                 if (Stone == StoneState.Echo) c = i < StoneIndex ? new Color(0.62f, 0.86f, 0.78f) : new Color(0.3f, 0.29f, 0.32f);
                 else c = i == StoneSinging ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
                 Hud.Fill(r, c);
-                if (shown) GUI.Label(r, PhraseKeyLabel(Plan.Phrase[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
             }
         }
 
@@ -525,7 +525,7 @@ namespace BrambleSong
             Hud.Box(box, 0.75f);
             var r = new Rect(box.x + 4 * s, box.y + 4 * s, cell, cell);
             Hud.Fill(r, new Color(0.95f, 0.85f, 0.5f));
-            GUI.Label(r, PhraseKeyLabel(Plan.LostCall), Hud.Style(11, TextAnchor.MiddleCenter, true));
+            Hud.Label(r, PhraseKeyLabel(Plan.LostCall), Hud.Style(11, TextAnchor.MiddleCenter, true));
         }
 
         public static string PhraseKeyLabel(PhraseKind k)

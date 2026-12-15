@@ -28,6 +28,8 @@ RULES = [
     (r"\.spritesheet\b", "ISpriteEditorDataProvider (2D Sprite 패키지)"),
     (r"\bTexture2D\b[^;]*\.Resize\(|\btex\w*\.Resize\(", "Texture2D.Reinitialize"),
     (r"\bScreen\.lockCursor\b", "Cursor.lockState"),
+    # 버튼이 아닌 글은 마우스를 올려도 바뀌면 안 된다 (GUI.Label은 hover 상태로 그려 색이 바뀐다, 사용자 지적 2026-12-15).
+    (r"(?<![\w.])GUI\.Label\(", "Hud.Label 또는 MenuDraw.Text (보통 상태로만 그림)"),
     # 이 프로젝트는 Input System만 쓴다 (예전 입력 관리자를 끄면 UnityEngine.Input은 예외를 던진다).
     (r"(?<![\w.])Input\.(GetKey|GetAxis|GetButton|GetMouseButton|anyKey|mousePosition)", "BrambleSong.Controls.GameInput"),
 ]
