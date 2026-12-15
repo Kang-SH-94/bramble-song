@@ -200,6 +200,12 @@ namespace BrambleSong
                 if (q.Cycle != cycle || now < q.Time - 0.02) continue;
                 float age = (float)(now - q.Time);
                 var r = SlotCell(callRow, slotW, q.Beat, s);
+                // 길게 하는 몸짓: 몸짓 칸에서 끝 박까지 이어지는 띠. 라비가 몸짓하는 동안 띠가 차오른다.
+                if (q.HoldBeats > 0)
+                {
+                    float fill = Mathf.Clamp01((float)(age / (q.HoldBeats * spb)));
+                    DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f);
+                }
                 float pop = age < 0.15f ? 1f + (0.15f - age) * 2f : 1f;
                 DrawMark(r, (int)q.Kind, s, pop, 1f);
             }
@@ -246,6 +252,16 @@ namespace BrambleSong
                 var n = notes[i];
                 if (n.Cycle != cycle) continue;
                 var r = SlotCell(ansRow, slotW, n.Beat, s);
+                if (n.IsHold && (n.Judged || (hint && !inCall)))
+                {
+                    // 대답의 홀드 띠: 누르고 있는 동안 차오르고, 다 이으면 금빛, 일찍 떼면 빨갛게 끊긴다.
+                    float fill = 0f;
+                    if (n.HoldDone) fill = 1f;
+                    else if (ses.Holding == n) fill = Mathf.Clamp01(1f - (float)((n.HoldEndAt - now) / (n.HoldBeats * spb)));
+                    float a = n.Judged ? 1f : 0.35f;
+                    if (n.HoldBroken) DrawHoldTail(r, slotW, n.HoldBeats, -1, s, 0.4f, 0f, 1f);
+                    else DrawHoldTail(r, slotW, n.HoldBeats, n.Note, s, 0.35f * a, fill, a);
+                }
                 if (n.Judged)
                 {
                     bool ok = n.Result == Judgement.Perfect || n.Result == Judgement.Good;
@@ -423,6 +439,8 @@ namespace BrambleSong
                     color = new Color(0.8f, 0.85f, 0.95f);
                     return;
                 case Judgement.Stray: text = Hud.Text("calm.j.stray", "헛누름"); color = new Color(0.75f, 0.75f, 0.75f); return;
+                case Judgement.HoldDone: text = Hud.Text("calm.g.hold_done", "길게 이었어요!"); color = new Color(1f, 0.86f, 0.4f); return;
+                case Judgement.HoldBroken: text = Hud.Text("calm.g.hold_broken", "조금 더 길게 눌러요"); color = new Color(0.98f, 0.6f, 0.4f); return;
                 default: text = Hud.Text("calm.j.miss", "놓침"); color = new Color(0.95f, 0.4f, 0.35f); return;
             }
         }
@@ -447,6 +465,22 @@ namespace BrambleSong
         {
             float cx = row.x + (float)(beat + 0.5) * slotW;
             return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 12 * s);
+        }
+
+        /// <summary>
+        /// 홀드 띠: 몸짓 칸 가운데에서 holdBeats 박 뒤까지 가로 띠. fill(0~1)만큼 밝게 차오른다. kind가 -1이면 끊긴(빨간) 띠.
+        /// </summary>
+        private static void DrawHoldTail(Rect mark, float slotW, double holdBeats, int kind, float s, float baseAlpha, float fill, float alpha)
+        {
+            var col = kind >= 0 ? KindColors[kind] : new Color(0.95f, 0.4f, 0.35f);
+            float x0 = mark.center.x;
+            float w = (float)holdBeats * slotW;
+            float h = Mathf.Max(2, Mathf.Round(mark.height * 0.35f));
+            var bar = new Rect(x0, mark.center.y - h / 2, w, h);
+            Hud.Fill(bar, new Color(col.r, col.g, col.b, baseAlpha));
+            if (fill > 0) Hud.Fill(new Rect(bar.x, bar.y, bar.width * fill, bar.height), new Color(col.r, col.g, col.b, 0.9f * alpha));
+            // 끝 표시: 띠 끝의 짧은 세로 눈금(어디서 떼는지 보이게).
+            Hud.Fill(new Rect(bar.xMax - Mathf.Max(1, s), bar.y - 2 * s, Mathf.Max(1, 2 * s), bar.height + 4 * s), new Color(col.r, col.g, col.b, Mathf.Max(baseAlpha, 0.6f * alpha)));
         }
 
         /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>

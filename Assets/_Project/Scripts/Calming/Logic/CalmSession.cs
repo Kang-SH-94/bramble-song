@@ -17,6 +17,8 @@ namespace BrambleSong.Logic
         Stray = 5,     // 근처에 음표가 없는데 누름
         Interrupt = 6, // (몸짓 방식) 괴물이 부르는 마디에 끼어들어 붊
         Free = 7,      // (몸짓 방식) 대답 마디의 빈 박에 더한 가락. 기분 취향으로 판단한다(LastTastes)
+        HoldBroken = 8, // (몸짓 방식) 길게 누르는 몸짓을 끝나기 전에 뗌
+        HoldDone = 9,   // (몸짓 방식) 길게 누르는 몸짓을 끝까지 이어 붊
     }
 
     public struct PlayOutcome
@@ -41,6 +43,8 @@ namespace BrambleSong.Logic
         /// <summary>(몸짓 방식) 주고받기 한 번이 끝났다. PhraseClean이면 모두 맞혔다.</summary>
         public bool PhraseEnded;
         public bool PhraseClean;
+        /// <summary>(몸짓 방식) 길게 누르는 몸짓을 끝까지 이어 불었다(Tick에서 끝 시각이 지남).</summary>
+        public bool HoldDone;
     }
 
     /// <summary>악보에 놓인 음표 하나(절대 시각).</summary>
@@ -56,6 +60,15 @@ namespace BrambleSong.Logic
         public int Cycle = -1;
         /// <summary>(몸짓 방식) 마디 안에서 몇 박째(0~3.5).</summary>
         public double Beat;
+        /// <summary>(몸짓 방식) 길게 누르는 몸짓이면 누르고 있어야 하는 박 수(0이면 짧게 누름).</summary>
+        public double HoldBeats;
+        /// <summary>(몸짓 방식) 길게 누르기를 시작한 뒤 떼도 되는 시각(판정 시계). 누른 시각 + HoldBeats 박.</summary>
+        public double HoldEndAt;
+        /// <summary>길게 누르기를 끝까지 이었다.</summary>
+        public bool HoldDone;
+        /// <summary>길게 누르기를 일찍 뗐다(마디를 다 맞힌 것으로 치지 않는다).</summary>
+        public bool HoldBroken;
+        public bool IsHold { get { return HoldBeats > 0; } }
     }
 
     /// <summary>배경 음악 한 바퀴. 화면 쪽은 StartTime에 맞춰 이 빠르기의 음악을 예약 재생한다.</summary>
@@ -105,6 +118,9 @@ namespace BrambleSong.Logic
         private readonly List<GestureCue> cues = new List<GestureCue>();
         private readonly double[] callPositions = new double[8];
         private readonly PhraseKind[] callKinds = new PhraseKind[8];
+        private readonly double[] callHolds = new double[8];
+        /// <summary>지금 길게 누르고 있는 몸짓(없으면 null).</summary>
+        private NoteEvent holding;
         private readonly TasteCue[] lastTastes = new TasteCue[3];
         private readonly List<TasteCue> learnedTastes = new List<TasteCue>();
         private readonly PhraseKind[] motif = new PhraseKind[3];
@@ -320,6 +336,11 @@ namespace BrambleSong.Logic
                     return r;
                 }
             }
+            if (holding != null && now >= holding.HoldEndAt)
+            {
+                FinishHold(now);
+                r.HoldDone = true;
+            }
             if (Style == CalmStyle.GestureAnswer) CloseCycles(now, ref r);
             if (IsCompleted) return r;
             // 지나간 음표·몸짓을 지운다. 람다(RemoveAll)는 매 프레임 메모리를 새로 써서 뒤에서부터 지운다(작업 규칙 1번).
@@ -494,10 +515,11 @@ namespace BrambleSong.Logic
                 int cycle = cycleCount++;
                 double start = cyclesUntil;
                 int n = GestureRules.BuildCall(Tier, gestureMood, Calm / 100.0, random, callPositions, callKinds);
+                GestureRules.AssignHolds(Tier, callPositions, n, random, callHolds);
                 for (int i = 0; i < n; i++)
                 {
                     double beat = callPositions[i];
-                    cues.Add(new GestureCue { Time = start + beat * gestureSpb, Kind = callKinds[i], Beat = beat, Cycle = cycle });
+                    cues.Add(new GestureCue { Time = start + beat * gestureSpb, Kind = callKinds[i], Beat = beat, Cycle = cycle, HoldBeats = callHolds[i] });
                     notes.Add(new NoteEvent
                     {
                         Time = start + (GestureRules.CallBeats + beat) * gestureSpb,
@@ -505,6 +527,7 @@ namespace BrambleSong.Logic
                         Index = nextIndex++,
                         Cycle = cycle,
                         Beat = beat,
+                        HoldBeats = callHolds[i],
                     });
                 }
                 cyclesUntil = start + cycleSeconds;
@@ -522,7 +545,7 @@ namespace BrambleSong.Logic
                 {
                     if (n.Cycle != cycle) continue;
                     any = true;
-                    if (n.Result != Judgement.Perfect && n.Result != Judgement.Good) clean = false;
+                    if ((n.Result != Judgement.Perfect && n.Result != Judgement.Good) || n.HoldBroken) clean = false;
                 }
                 if (!any) continue;
                 r.PhraseEnded = true;
@@ -647,7 +670,57 @@ namespace BrambleSong.Logic
             if (Combo > BestCombo) BestCombo = Combo;
             AddCalm(NoteGain() * (perfect ? 1.0 : GoodRatio));
             if (IsHarmony) Alert.Decay(2);
+            if (target.IsHold)
+            {
+                // 길게 누르기: 누른 때부터 HoldBeats 박 동안 이어 불어야 한다(쉬움은 다른 박에 눌러도 그때부터 센다).
+                if (holding != null) FinishHold(now);
+                holding = target;
+                target.HoldEndAt = now + target.HoldBeats * gestureSpb;
+                LastHoldStartAt = now;
+            }
             o.Completed = IsCompleted;
+        }
+
+        /// <summary>지금 길게 누르고 있는 몸짓(화면이 이어지는 막대를 그린다). 없으면 null.</summary>
+        public NoteEvent Holding { get { return holding; } }
+        public double LastHoldStartAt { get; private set; } = -99;
+        public double LastHoldDoneAt { get; private set; } = -99;
+        public double LastHoldBrokenAt { get; private set; } = -99;
+
+        private void FinishHold(double now)
+        {
+            if (holding == null) return;
+            holding.HoldDone = true;
+            holding = null;
+            LastHoldDoneAt = now;
+            AddCalm(NoteGain() * GestureRules.HoldBonus);
+        }
+
+        /// <summary>
+        /// 키를 뗐다. 길게 누르는 몸짓을 하던 키면 끝까지 이었는지 본다.
+        /// 끝 조금 전(HoldReleaseGrace 박)까지 이었으면 다 이은 것으로 치고, 더 일찍 떼면 끊긴 것(경계 조금, 콤보 끊김, 쉬움은 벌 없음).
+        /// </summary>
+        public PlayOutcome Release(int note, double now)
+        {
+            var o = new PlayOutcome { Judgement = Judgement.Ignored };
+            if (holding == null || holding.Note != note || IsFailed || IsCompleted) return o;
+            if (now >= holding.HoldEndAt - GestureRules.HoldReleaseGrace * gestureSpb)
+            {
+                FinishHold(now);
+                o.Judgement = Judgement.HoldDone;
+                o.Completed = IsCompleted;
+                return o;
+            }
+            holding.HoldBroken = true;
+            holding = null;
+            LastHoldBrokenAt = now;
+            o.Judgement = Judgement.HoldBroken;
+            if (Tier != null && Tier.Exact)
+            {
+                BreakCombo();
+                o.Failed = AddAlert(Tier.MissPenalty * 0.5);
+            }
+            return o;
         }
 
         private void Remember(PhraseKind kind, double now)

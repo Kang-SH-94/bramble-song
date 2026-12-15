@@ -66,6 +66,8 @@ namespace BrambleSong.Logic
         public double Beat;
         /// <summary>몇 번째 주고받기인지(0부터).</summary>
         public int Cycle;
+        /// <summary>길게 하는 몸짓이면 이어지는 박 수(0이면 짧은 몸짓). 대답도 그만큼 길게 누른다.</summary>
+        public double HoldBeats;
     }
 
     /// <summary>단계마다 다른 값. 숫자는 시험판(달래기 새 방식 시험판 4·5·6)에서 맞춘 값이다.</summary>
@@ -78,6 +80,8 @@ namespace BrambleSong.Logic
         public int KindCount = 4;
         /// <summary>첫 몸짓 뒤 몸짓 하나가 반 박(엇박) 자리에 놓일 확률. HalfBeats가 꺼져 있으면 쓰지 않는다.</summary>
         public double OffBeatChance;
+        /// <summary>몸짓 하나가 길게 하는 몸짓(홀드)일 확률. 뒤 몸짓까지 1박 넘게 비어 있을 때만.</summary>
+        public double HoldChance;
         public int MinGestures;
         public int MaxGestures;
         /// <summary>반 박 자리에도 몸짓이 나온다(빠른 곡은 끈다).</summary>
@@ -105,6 +109,9 @@ namespace BrambleSong.Logic
         /// </summary>
         public static readonly bool Enabled = true;
 
+        /// <summary>기능 스위치(작업 규칙 9번): 길게 누르는 몸짓(홀드). 끄면 모든 몸짓이 짧게 누르기로 돌아간다.</summary>
+        public static readonly bool HoldsEnabled = true;
+
         /// <summary>한 주고받기 = 괴물 부름 4박 + 대답 4박.</summary>
         public const int CycleBeats = 8;
         public const int CallBeats = 4;
@@ -116,6 +123,12 @@ namespace BrambleSong.Logic
         /// <summary>숨은 좋아하는 가락(세 토막)을 불면 더 차는 양(편안함 %).</summary>
         public const double MotifCalm = 12;
         public const double MotifAlertRelief = 15;
+        /// <summary>길게 누르는 몸짓을 끝까지 이으면 더 차는 양(음 하나가 채우는 양의 배수).</summary>
+        public const double HoldBonus = 0.6;
+        /// <summary>끝나기 이 박 전부터는 떼도 끝까지 이은 것으로 본다(손을 떼는 순간이 조금 빨라도 괜찮게).</summary>
+        public const double HoldReleaseGrace = 0.25;
+        /// <summary>길게 누르는 몸짓의 가장 긴 길이(박).</summary>
+        public const double MaxHoldBeats = 2;
         /// <summary>좋아하는 가락 세 토막은 이 박 안에 불어야 한 덩어리로 본다.</summary>
         public const double MotifBeats = 3;
 
@@ -143,21 +156,21 @@ namespace BrambleSong.Logic
                 case 5:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, KindCount = 8,
+                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, HoldChance = 0.3, KindCount = 8,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 7, WrongPenalty = 13, MissPenalty = 11, OffBeatPenalty = 4, DislikePenalty = 9,
                     };
                 case 4:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, KindCount = 8,
+                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, HoldChance = 0.35, KindCount = 8,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 6, WrongPenalty = 12, MissPenalty = 10, OffBeatPenalty = 4, DislikePenalty = 8,
                     };
                 case 3:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, KindCount = 6,
+                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, HoldChance = 0.4, KindCount = 6,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 6, WrongPenalty = 11, MissPenalty = 9, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
@@ -165,7 +178,7 @@ namespace BrambleSong.Logic
                     // 예전 "어려움"을 빠른 곡(폭풍매 128 BPM)에서 할 때의 느낌: 정박 3~4개, 표시 없음, 틀리면 경계가 크게 오른다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, HoldChance = 0.4, KindCount = 4,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
@@ -173,7 +186,7 @@ namespace BrambleSong.Logic
                     // ★1 = 예전 "쉬움"(가시여우 곡 느낌): 틀려도 경계가 오르지 않고, 대답 마디 아무 박에 불어도 맞다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, HoldChance = 0.5, KindCount = 4,
                         Exact = false, HintCycles = -1, Window = SharedWindow,
                         InterruptPenalty = 0, WrongPenalty = 0, MissPenalty = 0, OffBeatPenalty = 0, DislikePenalty = 0,
                     };
@@ -268,6 +281,24 @@ namespace BrambleSong.Logic
             Array.Sort(positions, 0, n);
             for (int i = 0; i < n; i++) kinds[i] = PickKind(mood, random, rules.KindCount);
             return n;
+        }
+
+        /// <summary>
+        /// 부름의 몸짓마다 길게 할지 정해 holds에 박 수를 채운다(0 = 짧게).
+        /// 뒤 몸짓까지(마지막이면 마디 끝까지) 1.5박 이상 비어 있을 때만 홀드가 되고, 길이는 빈 박에서 반 박을 뺀 만큼(최대 2박).
+        /// 그래야 홀드를 떼고 다음 몸짓을 누를 틈이 있다. 음이 이어져야 할 긴 자리를 홀드로 채워 곡이 툭 끊기지 않게 한다.
+        /// </summary>
+        public static void AssignHolds(GestureTierRules rules, double[] positions, int count, IRandom random, double[] holds)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                holds[i] = 0;
+                if (!HoldsEnabled) continue;
+                double next = i + 1 < count ? positions[i + 1] : CallBeats;
+                double gap = next - positions[i];
+                if (gap < 1.5 || random.NextDouble() >= rules.HoldChance) continue;
+                holds[i] = Math.Min(MaxHoldBeats, Math.Floor((gap - 0.5) * 2) / 2);
+            }
         }
 
         /// <summary>
