@@ -23,5 +23,18 @@ namespace BrambleSong.Logic
             smooth = true;
             return fit;
         }
+    
+        /// <summary>
+        /// 칸(boxW×boxH, 화면 픽셀)에 그림(texW×texH 텍스처 칸, 해상도 배율 art)을 설계 픽셀 기준 정수배로 가장 크게 넣는
+        /// 텍스처 1칸당 화면 픽셀. 1배 그림(16칸, art 1)과 두 배 그림(32칸, art 2)이 같은 크기가 된다. extraH는 위 여유(설계 픽셀).
+        /// </summary>
+        public static float ArtFit(float texW, float texH, float art, float boxW, float boxH, float extraH = 0f, float maxDesignScale = float.MaxValue)
+        {
+            if (art <= 0f) art = 1f;
+            float kd = (float)System.Math.Floor(System.Math.Min(boxW / (texW / art), boxH / (texH / art + extraH)));
+            if (kd < 1f) kd = 1f;
+            if (kd > maxDesignScale) kd = maxDesignScale;
+            return kd / art;
+        }
     }
 }

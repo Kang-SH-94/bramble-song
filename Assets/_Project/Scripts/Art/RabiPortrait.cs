@@ -117,12 +117,14 @@ namespace BrambleSong
             if (g >= 0 && g < 4 && gestureFrames[g] != null && age < PortraitMotion.ReactionLength(reaction)) sp = gestureFrames[g];
             if (sp == null || sp.texture == null) return;
             var tr = sp.textureRect;
-            float k = Mathf.Max(1f, Mathf.Floor(Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom))));
+            // 게임 그림은 두 배 해상도(res 2)일 수 있다: 설계 픽셀 기준 정수배(kd)로 맞추고, 텍스처 배율 k는 kd / 해상도.
+            float k = Units.FitScale(sp, box.width, box.height, HopRoom);
+            float kd = k * Units.ArtScale(sp);
             float w = tr.width * k, h = tr.height * k;
             float x0 = Mathf.Round(box.center.x - w / 2), y0 = Mathf.Round(box.yMax - h);
-            DrawShadow(x0 + w / 2, box.yMax, w * 0.7f, k, p.AllY);
-            // 게임 그림은 한 장이라 숨은 대기 2장이 맡고, 여기서는 뛰기·떨기만 더한다(다리가 땅에서 뜨지 않게).
-            Blit(sp, x0 + Mathf.Round(p.AllX) * k, y0 - Mathf.Round(p.AllY) * k, k);
+            DrawShadow(x0 + w / 2, box.yMax, w * 0.7f, kd, p.AllY);
+            // 게임 그림은 한 장이라 숨은 대기 2장이 맡고, 여기서는 뛰기·떨기만 더한다(다리가 땅에서 뜨지 않게). 움직임은 설계 픽셀 단위.
+            Blit(sp, x0 + Mathf.Round(p.AllX) * kd, y0 - Mathf.Round(p.AllY) * kd, k);
         }
 
         /// <summary>발밑 그림자: 뛰면 조금 작아진다(땅에 붙어 있다가 떠오른 게 보이게, 작업 규칙 10번 접지).</summary>
@@ -131,8 +133,11 @@ namespace BrambleSong
             if (shadow == null || shadow.texture == null) return;
             var tr = shadow.textureRect;
             float shrink = 1f - Mathf.Clamp01(hop / 10f) * 0.3f;
-            float sk = Mathf.Max(1f, Mathf.Round(width * shrink / tr.width));
-            float w = tr.width * sk, h = tr.height * Mathf.Max(1f, Mathf.Round(k * 0.75f));
+            // 그림자 그림이 두 배 해상도(res 2)여도 같은 크기가 되게 설계 픽셀(tw, th)로 계산한다. k는 설계 픽셀 배율.
+            float art = Units.ArtScale(shadow);
+            float tw = tr.width / art, th = tr.height / art;
+            float sk = Mathf.Max(1f, Mathf.Round(width * shrink / tw));
+            float w = tw * sk, h = th * Mathf.Max(1f, Mathf.Round(k * 0.75f));
             var old = GUI.color;
             GUI.color = new Color(old.r, old.g, old.b, old.a * 0.8f);
             var tex = shadow.texture;

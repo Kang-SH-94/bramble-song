@@ -257,7 +257,7 @@ namespace BrambleSong
             if (monster != null && monster.texture != null)
             {
                 var tr = monster.textureRect;
-                float k = Mathf.Max(1, Mathf.Floor(Mathf.Min(64 * s / tr.width, (StageHeight - 14) * s / tr.height)));
+                float k = Units.FitScale(monster, 64 * s, (StageHeight - 14) * s); // 1배·2배 그림이 같은 크기로
                 float w = tr.width * k, h = tr.height * k;
                 var dst = new Rect(Mathf.Round(cx - w / 2), Mathf.Round(rugY + 7 * s - h - hop), w, h);
                 var tex = monster.texture;

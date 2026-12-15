@@ -105,8 +105,7 @@ namespace BrambleSong.Village
             var sp = SpriteRegistry.Get(key);
             if (sp == null || sp.texture == null) return;
             var tr = sp.textureRect;
-            float k = Mathf.Floor(Mathf.Min(box.width / tr.width, box.height / tr.height));
-            k = Mathf.Clamp(k, 1, maxScale * S);
+            float k = Units.FitScale(sp, box.width, box.height, 0f, maxScale * S); // 1배·2배 그림이 같은 크기로
             float w = tr.width * k, h = tr.height * k;
             var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.center.y - h / 2), w, h);
             var tex = sp.texture;
