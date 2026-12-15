@@ -44,5 +44,16 @@ namespace BrambleSong.Tests
             Assert.IsTrue(smooth);
             Assert.Less(s, 1f);
         }
+    
+        [Test]
+        public void DoubleResArtFitsSameSizeAsSingle()
+        {
+            // 칸 48: 1배(16칸)는 3배, 2배(32칸, art 2)는 1.5배로 둘 다 48픽셀.
+            Assert.AreEqual(48f, 16 * ViewFit.ArtFit(16, 16, 1, 48, 48));
+            Assert.AreEqual(48f, 32 * ViewFit.ArtFit(32, 32, 2, 48, 48));
+            // 위 여유(뛰기 4픽셀)와 최대 배율도 설계 픽셀 기준
+            Assert.AreEqual(2f / 2f, ViewFit.ArtFit(32, 32, 2, 100, 40, 4));
+            Assert.AreEqual(2f / 2f, ViewFit.ArtFit(32, 32, 2, 160, 160, 0, 2));
+        }
     }
 }

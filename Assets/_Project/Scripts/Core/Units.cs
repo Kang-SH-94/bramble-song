@@ -29,6 +29,17 @@ namespace BrambleSong
             return sprite != null && sprite.pixelsPerUnit > 0 ? sprite.pixelsPerUnit / PixelsPerUnit : 1f;
         }
 
+        /// <summary>
+        /// 칸(boxW×boxH, 화면 픽셀)에 그림을 정수배(설계 픽셀 기준)로 가장 크게 넣는 배율을 돌려준다: 텍스처 1칸당 화면 픽셀.
+        /// 왜: 두 배 그림(res 2)을 텍스처 칸으로 정수배하면 1배 그림보다 작게 그려졌다. 설계 픽셀로 정수배하면 1배·2배 그림이 같은 크기다.
+        /// extraH: 위에 남길 여유(설계 픽셀, 뛰기 등).
+        /// </summary>
+        public static float FitScale(UnityEngine.Sprite sprite, float boxW, float boxH, float extraH = 0f, float maxDesignScale = float.MaxValue)
+        {
+            var tr = sprite.textureRect;
+            return BrambleSong.Logic.ViewFit.ArtFit(tr.width, tr.height, ArtScale(sprite), boxW, boxH, extraH, maxDesignScale);
+        }
+
         /// <summary>시험판 화면(가로 320픽셀)은 서식지 가로 30타일이었다.</summary>
         private const float ProtoPixelsPerTile = 320f / 30f;
 
