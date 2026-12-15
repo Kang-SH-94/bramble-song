@@ -521,7 +521,9 @@ namespace BrambleSong
             var mat = ZoneGatherRules.MaterialOf(node.Kind);
             Player.PlayAction("act.pickup", 0.5f);
             AudioService.PlaySfx(SoundKeys.Gather);
-            Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got));
+            var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got);
+            Say(gainText);
+            Gains.Add(gainText, node.Pos.x, node.Pos.y, Elapsed); // 얻은 자리 위로 떠오르게(눈이 오른쪽 아래까지 가지 않게)
             summary.Materials[(int)mat] += got;
         }
 
@@ -617,6 +619,8 @@ namespace BrambleSong
 
         /// <summary>방금 분 토막과 대상별 성공·실패(목동 머리 위에 그린다).</summary>
         public readonly PlayFeedbackLog PlayLog = new PlayFeedbackLog();
+        /// <summary>얻은 자리 위로 떠오르는 글("갈대 +2"). HabitatScreen이 그린다.</summary>
+        public readonly GainPopupLog Gains = new GainPopupLog();
         /// <summary>맞춰 가는 중인 악보 곡과 맞은 토막 수(머리 위 "바람의 노래 2/3"). 없으면 null.</summary>
         public SongId? SongWatch { get; private set; }
         public int SongWatchProgress { get; private set; }
@@ -1326,7 +1330,9 @@ namespace BrambleSong
                 if (extra > 0) save.AddMaterial(got.Kind, extra);
                 int total = got.Amount + extra;
                 AudioService.PlaySfx(SoundKeys.Gather);
-                Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total));
+                var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total);
+                Say(gainText);
+                Gains.Add(gainText, b.Pos.x, b.Pos.y, Elapsed); // 얻은 덤불 위로 떠오르게
                 summary.Materials[(int)got.Kind] += total;
                 gotTotal = total;
             }
