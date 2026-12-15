@@ -978,7 +978,8 @@ node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
 zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
 zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
 zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
-play.nobody	가까이 들은 것이 없어요	Nothing nearby heard it	近くで聞いたものはいない	附近没有谁听到
+play.nobody	근처에 연주에 답할 것이 없어요	Nothing nearby answers your playing	近くに演奏に応えるものはない	附近没有回应演奏的东西
+play.nothing_lower	근처에 얻을 것이 없어 악기를 넣어요	Nothing to find nearby, putting the instrument away	近くに得るものがないので楽器をしまいます	附近没有可得的东西，收起乐器
 play.ranch_full	숨은 라비: 목장이 가득 찼어요	Hidden Labi: the ranch is full	隠れたラビ：牧場がいっぱい	藏着的拉比：牧场满了
 play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れたラビ：{0}が好き	藏着的拉比：喜欢{0}
 play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！
