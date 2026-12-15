@@ -530,6 +530,8 @@ result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演�
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
 dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
 dev.songtest.help	라비와 기분을 골라 그 곡을 연주해 봐요. 저장에는 남지 않아요.	Pick a Labi and mood and play its song. Nothing is saved.	ラビと気分を選んで曲を演奏します。セーブには残りません。	选择拉比和心情来演奏它的曲子。不会保存。
+dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
+dev.songtest.grade_pick	악기 단계	Tier	段階	阶段
 dev.songtest.pick	라비·기분	Labi / mood	ラビ・気分	拉比・心情
 dev.songtest.play	연주	Play	演奏	演奏
 dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
