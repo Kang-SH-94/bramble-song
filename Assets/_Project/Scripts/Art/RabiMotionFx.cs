@@ -121,7 +121,7 @@ namespace BrambleSong.Art
                 }
                 pieces[i].Pos += pieces[i].Vel * dt;
                 // 픽셀 격자에 맞춰 놓아 떨려 보이지 않게 한다(16 PPU).
-                pieces[i].Renderer.transform.position = new Vector3(Mathf.Round(pieces[i].Pos.x * 16f) / 16f, Mathf.Round(pieces[i].Pos.y * 16f) / 16f, 0f);
+                pieces[i].Renderer.transform.position = new Vector3(Units.SnapToRender(pieces[i].Pos.x), Units.SnapToRender(pieces[i].Pos.y), 0f);
                 int f = Mathf.Min(2, (int)(pieces[i].Age / pieces[i].Life * 3f));
                 pieces[i].Renderer.sprite = pieces[i].Frames[f];
             }

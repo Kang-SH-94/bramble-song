@@ -2255,14 +2255,14 @@ namespace BrambleSong
             // 플레이어 그림도 같은 픽셀 격자에 맞추므로(Actor.LateUpdate) 화면 가운데에 고정되어 부드럽게 보인다.
             Vector2 c = new Vector2(Mathf.Clamp(p.x, halfW, HabitatCatalog.Width - halfW), Mathf.Clamp(p.y, halfH, HabitatCatalog.Height - halfH));
             // 픽셀 격자에 맞춰 떨림 없이(작업 규칙 10번: 픽셀이 번지지 않게).
-            float ppu = Units.PixelsPerUnit;
+            float ppu = Units.PixelsPerUnit; // 흔들림 크기는 설계 픽셀 기준(1~2픽셀)
             if (shakeLeft > 0)
             {
                 shakeLeft -= UnityEngine.Time.deltaTime;
                 // 1~2픽셀만 흔든다(픽셀 격자 그대로).
                 c += new Vector2(Random.Range(-2, 3), Random.Range(-1, 2)) / ppu;
             }
-            cam.transform.position = new Vector3(Mathf.Round(c.x * ppu) / ppu, Mathf.Round(c.y * ppu) / ppu, -10);
+            cam.transform.position = new Vector3(Units.SnapToRender(c.x), Units.SnapToRender(c.y), -10); // 캐릭터 그림(Actor)과 같은 격자
         }
 
         // ---------- 나가기 ----------

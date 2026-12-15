@@ -81,7 +81,7 @@ namespace BrambleSong.Art
                 var seen = new HashSet<string>();
                 foreach (var f in s.Frames)
                 {
-                    byKey[f.Key] = MakeSprite(s.Width, s.Height, f.Pixels, pivot, f.Key);
+                    byKey[f.Key] = MakeSprite(s.Width, s.Height, f.Pixels, pivot, f.Key, s.PixelsPerUnit);
                     if (f.Animation == "-" || !seen.Add(f.Animation)) continue;
                     string animKey = s.Name + "." + f.Animation;
                     float v;
@@ -109,7 +109,7 @@ namespace BrambleSong.Art
             Debug.LogWarning("[Art] " + reason + " 그림 원본에서 바로 그려서 보여 줘요(에디터 전용). 메뉴 Bramble Song → 그림 만들기를 한 번 눌러 주세요.");
         }
 
-        private static Sprite MakeSprite(int w, int h, uint[] pixels, Vector2 pivot, string key)
+        private static Sprite MakeSprite(int w, int h, uint[] pixels, Vector2 pivot, string key, int pixelsPerUnit)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
@@ -125,7 +125,7 @@ namespace BrambleSong.Art
             }
             tex.SetPixels32(cols);
             tex.Apply(false, true); // 다 쓴 뒤 CPU 쪽 사본은 버려 메모리를 아낀다
-            var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), pivot, PixelArtSources.PixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect); // 두 배 그림(res 2)은 PPU도 두 배
             sprite.name = key;
             return sprite;
         }

@@ -89,6 +89,10 @@ namespace BrambleSong.Logic
         public int PivotY;
         public bool Floats;
         public bool IsVariant;
+        /// <summary>그림 해상도 배율(res 줄). 1 = 기본 16 PPU, 2 = 두 배로 세밀하게 그린 그림(32 PPU). 세계 속 크기는 같다.</summary>
+        public int Res = 1;
+        /// <summary>이 그림의 유닛당 픽셀. 해상도 배율만큼 늘려 세계 속 크기를 지킨다.</summary>
+        public int PixelsPerUnit { get { return PixelArtSources.PixelsPerUnit * Res; } }
         public readonly Dictionary<string, float> Fps = new Dictionary<string, float>();
         public readonly List<PixelFrame> Frames = new List<PixelFrame>();
 
@@ -189,6 +193,12 @@ namespace BrambleSong.Logic
                             variant[kv.Key] = kv.Value;
                         }
                         break;
+                    case "res":
+                        // 두 배 해상도 그림: 칸은 두 배지만 세계 속 크기는 같게(유닛당 픽셀도 두 배)
+                        Need(cur, sourceName, lineNo);
+                        cur.Res = Int(parts, 1, sourceName, lineNo);
+                        if (cur.Res < 1 || cur.Res > 4) throw new PixelSheetException(sourceName, lineNo, "res는 1~4");
+                        break;
                     case "float":
                         Need(cur, sourceName, lineNo);
                         cur.Floats = true;
@@ -247,6 +257,7 @@ namespace BrambleSong.Logic
                 PivotY = src.PivotY,
                 Floats = src.Floats,
                 IsVariant = true,
+                Res = src.Res,
             };
             foreach (var kv in src.Fps) v.Fps[kv.Key] = kv.Value;
             foreach (var f in src.Frames)

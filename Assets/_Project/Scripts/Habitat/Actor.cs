@@ -154,9 +154,10 @@ namespace BrambleSong
         private void LateUpdate()
         {
             Vector3 w = transform.position;
-            float ppu = Units.PixelsPerUnit;
-            var offset = new Vector3(Mathf.Round(w.x * ppu) / ppu - w.x, Mathf.Round(w.y * ppu) / ppu - w.y, 0f);
-            if (body != null) body.transform.localPosition = offset + new Vector3(0f, hopPixels / ppu, 0f);
+            // 세계 그림판(두 배 해상도) 격자에 맞춘다. 카메라(HabitatController.SnapCamera)와 같은 격자라야 떨리지 않는다.
+            var offset = new Vector3(Units.SnapToRender(w.x) - w.x, Units.SnapToRender(w.y) - w.y, 0f);
+            // 뛰기 높이(hopPixels)는 설계 픽셀(16 PPU) 단위다.
+            if (body != null) body.transform.localPosition = offset + new Vector3(0f, hopPixels / Units.PixelsPerUnit, 0f);
             if (shadow != null) shadow.transform.localPosition = offset;
         }
 
