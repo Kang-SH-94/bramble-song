@@ -52,6 +52,26 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SwapReplacesInPlaceOncePerDay()
+        {
+            // "다른 의뢰"는 빈자리를 남기지 않고 같은 자리에 다른 의뢰를 바로 붙인다. 하루 한 번.
+            var s = new SaveData { Day = 3 };
+            RequestRules.Refill(s);
+            var old = s.Requests[1];
+            Assert.IsTrue(RequestRules.Swap(s, old));
+            Assert.AreEqual(RequestRules.MaxOpen, s.Requests.Count, "바꾼 뒤에도 의뢰 수는 그대로");
+            var now = s.Requests[1];
+            Assert.IsFalse(ReferenceEquals(old, now));
+            Assert.IsFalse(old.Kind == now.Kind && old.Material == now.Material && old.SpeciesId == now.SpeciesId, "같은 의뢰로 바꾸지 않는다");
+            Assert.IsTrue(RequestRules.SwappedToday(s));
+            Assert.IsFalse(RequestRules.Swap(s, s.Requests[0]), "같은 날 두 번 바꾸지 않는다");
+            Assert.IsFalse(RequestRules.Refill(s), "바꾸기가 오늘 아침 붙이기를 다시 돌리지 않는다");
+            s.Day = 4;
+            Assert.IsFalse(RequestRules.SwappedToday(s));
+            Assert.IsTrue(RequestRules.Swap(s, s.Requests[0]), "다음 날은 다시 바꿀 수 있다");
+        }
+
+        [Test]
         public void DeliverTakesMaterialsAndPays()
         {
             var s = new SaveData { Coins = 0 };

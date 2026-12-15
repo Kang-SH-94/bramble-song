@@ -123,6 +123,8 @@ namespace BrambleSong.Logic
         public int RequestBoardDay;
         /// <summary>지금까지 마친 의뢰 수(게시판 아래 기록).</summary>
         public int RequestsDone;
+        /// <summary>의뢰를 다른 의뢰로 바꾼 날(하루 한 번, RequestRules.Swap).</summary>
+        public int RequestSwapDay;
         /// <summary>떠돌이 상인에게 산 물건(PeddlerSold 번호)이 어느 날 것인지. 날이 바뀌면 목록을 비운다.</summary>
         public int PeddlerSoldDay;
         /// <summary>오늘 상인에게 산 물건 번호. 같은 물건은 하루 한 번만 판다.</summary>
