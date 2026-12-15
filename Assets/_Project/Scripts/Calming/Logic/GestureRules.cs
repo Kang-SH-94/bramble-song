@@ -32,6 +32,11 @@ namespace BrambleSong.Logic
         DislikesRushing = 8,
         DislikesRepeat = 9,
         DislikesBounce = 10,
+        // 악기 2·3단계 가락(6키·8키)에 대한 취향.
+        LikesLeap = 11,
+        LikesTurn = 12,
+        LikesClimb = 13,
+        LikesHush = 14,
     }
 
     /// <summary>능력·건물이 달래기를 돕는 값. 기본값(default)은 아무 효과 없음.</summary>
@@ -43,6 +48,11 @@ namespace BrambleSong.Logic
         public int HarmonyComboCut;
         /// <summary>편안함이 차는 양에 곱한다. 0이면 1로 본다.</summary>
         public double GainMultiplier;
+        /// <summary>
+        /// 플레이어 악기의 키 수(악기 등급: 1단계 4, 2단계 6, 3단계 8). 0이면 4로 본다.
+        /// 라비 부름의 몸짓 종류는 이 수를 넘지 않는다(누를 수 없는 몸짓을 부르지 않게).
+        /// </summary>
+        public int KeyCount;
     }
 
     /// <summary>괴물이 부르는 마디 안의 몸짓 하나.</summary>
@@ -170,10 +180,15 @@ namespace BrambleSong.Logic
             }
         }
 
-        // 기분마다 자주 나오는 몸짓(가락) 비율. 순서: Fall, Swell, Bounce, Trill.
-        private static readonly double[] AnxiousWeights = { 3, 3, 1.5, 0.5 };
-        private static readonly double[] CuriousWeights = { 1, 1.5, 3, 3 };
-        private static readonly double[] AngryWeights = { 2.5, 3, 0.5, 1 };
+        // 기분마다 자주 나오는 몸짓(가락) 비율. 순서: Fall, Swell, Bounce, Trill, Leap, Turn, Climb, Hush.
+        // 앞 넷은 예전 값 그대로라 4키 악기에서 부름이 예전과 같다.
+        private static readonly double[] AnxiousWeights = { 3, 3, 1.5, 0.5, 0.5, 1, 1.5, 2.5 };
+        private static readonly double[] CuriousWeights = { 1, 1.5, 3, 3, 2.5, 2.5, 1.5, 0.5 };
+        private static readonly double[] AngryWeights = { 2.5, 3, 0.5, 1, 1.5, 0.5, 2.5, 2 };
+        /// <summary>몸짓 종류 수(PhraseKind 개수).</summary>
+        public const int KindTotal = 8;
+        /// <summary>숨은 좋아하는 가락은 4키 악기로도 불 수 있게 앞 네 몸짓에서만 고른다.</summary>
+        private const int MotifKinds = 4;
 
         private static double[] WeightsFor(Mood mood)
         {
@@ -187,46 +202,31 @@ namespace BrambleSong.Logic
 
         public static PhraseKind PickKind(Mood mood, IRandom random)
         {
-            return PickKind(mood, random, 4);
+            return PickKind(mood, random, MotifKinds);
         }
 
         /// <summary>
-        /// 그 기분이 자주 쓰는 몸짓 kindCount가지 안에서만 고른다(낮은 등급은 외울 몸짓이 적게).
-        /// 비율이 같으면 앞(Fall 쪽) 몸짓을 먼저 넣는다. 메모리 새로 안 씀.
+        /// 앞에서부터 kindCount가지 몸짓(키 kindCount개로 누를 수 있는 가락) 안에서 기분 비율대로 고른다. 메모리 새로 안 씀.
         /// </summary>
         public static PhraseKind PickKind(Mood mood, IRandom random, int kindCount)
         {
             var w = WeightsFor(mood);
             kindCount = Math.Max(1, Math.Min(w.Length, kindCount));
             double sum = 0;
-            for (int i = 0; i < w.Length; i++) if (IsTopKind(w, i, kindCount)) sum += w[i];
+            for (int i = 0; i < kindCount; i++) sum += w[i];
             double r = random.NextDouble() * sum;
-            int last = 0;
-            for (int i = 0; i < w.Length; i++)
+            for (int i = 0; i < kindCount; i++)
             {
-                if (!IsTopKind(w, i, kindCount)) continue;
-                last = i;
                 r -= w[i];
                 if (r < 0) return (PhraseKind)i;
             }
-            return (PhraseKind)last;
+            return (PhraseKind)(kindCount - 1);
         }
 
-        /// <summary>i번 몸짓이 비율 순위 kindCount 안에 드는지(같은 비율이면 번호가 작은 쪽이 앞).</summary>
-        private static bool IsTopKind(double[] w, int i, int kindCount)
+        /// <summary>그 몸짓 종류 수로 부를 수 있는 몸짓인지(화면 안내·테스트용).</summary>
+        public static bool KindInUse(PhraseKind kind, int kindCount)
         {
-            int better = 0;
-            for (int j = 0; j < w.Length; j++)
-            {
-                if (w[j] > w[i] || (w[j] == w[i] && j < i)) better++;
-            }
-            return better < kindCount;
-        }
-
-        /// <summary>그 등급·기분의 부름에 나올 수 있는 몸짓인지(화면 안내·테스트용).</summary>
-        public static bool KindInUse(Mood mood, PhraseKind kind, int kindCount)
-        {
-            return IsTopKind(WeightsFor(mood), (int)kind, Math.Max(1, Math.Min(4, kindCount)));
+            return (int)kind >= 0 && (int)kind < kindCount;
         }
 
         /// <summary>
@@ -284,18 +284,22 @@ namespace BrambleSong.Logic
             switch (mood)
             {
                 case Mood.Curious:
+                    if (kind == PhraseKind.Leap) cues[n++] = TasteCue.LikesLeap;
+                    if (kind == PhraseKind.Turn) cues[n++] = TasteCue.LikesTurn;
                     if (kind == PhraseKind.Bounce) cues[n++] = TasteCue.LikesBounce;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.LikesTrill;
                     if (prevKind >= 0 && prevKind != k && n < 3) cues[n++] = TasteCue.LikesChange;
                     if (prevKind == k && prev2Kind == k && n < 3) cues[n++] = TasteCue.DislikesRepeat;
                     break;
                 case Mood.Angry:
+                    if (kind == PhraseKind.Climb) cues[n++] = TasteCue.LikesClimb;
                     if (kind == PhraseKind.Swell) cues[n++] = TasteCue.LikesSwell;
                     if (prevKind == k && gapBeats >= 0.9) cues[n++] = TasteCue.LikesSteady;
                     if (kind == PhraseKind.Bounce) cues[n++] = TasteCue.DislikesBounce;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.DislikesTrill;
                     break;
                 default:
+                    if (kind == PhraseKind.Hush) cues[n++] = TasteCue.LikesHush;
                     if (kind == PhraseKind.Fall) cues[n++] = TasteCue.LikesFall;
                     if (kind == PhraseKind.Swell) cues[n++] = TasteCue.LikesSwell;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.DislikesTrill;
@@ -307,7 +311,7 @@ namespace BrambleSong.Logic
 
         public static bool IsLike(TasteCue cue)
         {
-            return cue >= TasteCue.LikesFall && cue <= TasteCue.LikesSteady;
+            return (cue >= TasteCue.LikesFall && cue <= TasteCue.LikesSteady) || (cue >= TasteCue.LikesLeap && cue <= TasteCue.LikesHush);
         }
 
         /// <summary>
@@ -320,7 +324,7 @@ namespace BrambleSong.Logic
             string id = speciesId ?? "";
             for (int i = 0; i < id.Length; i++) h = (h ^ id[i]) * 16777619;
             h = (h ^ (uint)mood) * 16777619;
-            var w = WeightsFor(mood);
+            var w = mood == Mood.Curious ? CuriousMotif : mood == Mood.Angry ? AngryMotif : AnxiousMotif;
             for (int i = 0; i < 3; i++)
             {
                 h = h * 1103515245 + 12345;
@@ -328,6 +332,11 @@ namespace BrambleSong.Logic
                 motif[i] = PickWeighted(w, r);
             }
         }
+
+        // 좋아하는 가락용: 앞 네 몸짓의 비율만(4키 악기로도 찾을 수 있게). 위 표의 앞 넷과 같다.
+        private static readonly double[] AnxiousMotif = { 3, 3, 1.5, 0.5 };
+        private static readonly double[] CuriousMotif = { 1, 1.5, 3, 3 };
+        private static readonly double[] AngryMotif = { 2.5, 3, 0.5, 1 };
 
         private static PhraseKind PickWeighted(double[] w, double r01)
         {
