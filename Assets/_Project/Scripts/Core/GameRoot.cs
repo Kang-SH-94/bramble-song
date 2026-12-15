@@ -3,6 +3,7 @@
 // 화면은 각 스레드가 ScreenFactories에 등록한다. 예: GameRoot.ScreenFactories[GameScreen.Village] = parent => VillageScreen.Create(parent);
 using System;
 using System.Collections.Generic;
+using BrambleSong.Audio;
 using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
@@ -92,7 +93,14 @@ namespace BrambleSong
             // 프레임 제한·수직동기화는 옵션(GameSettings)이 씬보다 먼저 정한다. 여기서 덮어쓰지 않는다.
             Save = SaveService.Load();
             Day = DayProgress.FromSave(Save);
+            // 악기 음색은 단계(나무·전자·신시)를 따른다. 저장 칸을 바꿔 불러와도 늘 지금 Save를 보게 함수로 넘긴다.
+            AudioService.InstrumentGrade = InstrumentGradeNow;
             SetupCamera();
+        }
+
+        private int InstrumentGradeNow(Instrument instrument)
+        {
+            return Save != null ? Save.InstrumentGradeOf(instrument) : 1;
         }
 
         private void Start()

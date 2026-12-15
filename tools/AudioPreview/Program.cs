@@ -13,6 +13,10 @@ public static class Program
         string outDir = args.Length > 0 ? args[0] : "audio-preview";
         string filter = args.Length > 1 ? args[1] : "";
         Directory.CreateDirectory(outDir);
+        // 게임과 같게 악기 녹음(SoundSamples)을 먼저 읽는다(Unity의 AudioGenerator와 같은 순서).
+        string samples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../SoundSamples"));
+        if (!Directory.Exists(samples)) samples = Path.GetFullPath("SoundSamples");
+        Console.WriteLine("녹음 " + SampleLibrary.LoadFolder(samples) + "개: " + samples);
         var total = Stopwatch.StartNew();
         foreach (var entry in SoundBank.All())
         {

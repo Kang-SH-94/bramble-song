@@ -125,6 +125,22 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치: 모든 박(세기 마디 포함)에 끊김 없이 은은한 박 소리(메트로놈)를 깐다.</summary>
         public static readonly bool GuideBeatsEnabled = true;
 
+        /// <summary>
+        /// 기능 스위치: 박 방식 3번(미리듣기에서 사용자가 고름). 마디 첫 박은 낮은 테 북(강), 나머지 박은 나무 블록(약),
+        /// 박 사이(반 박)에 작은 셰이커, 세기는 솔·미·레 뒤 높은 도. 끄면 모든 박이 같은 나무 블록, 세기는 같은 음 셋 뒤 높은 음.
+        /// </summary>
+        public static readonly bool AccentedGuide = true;
+
+        /// <summary>한 주고받기 안의 박(0부터)이 마디 첫 박(강)인지. 부름·세기·대답이 4박씩이라 4박마다.</summary>
+        public static bool IsBarStart(int beatInCycle) { return beatInCycle % 4 == 0; }
+
+        /// <summary>세기 박 소리 높이 차례(0~3): 솔·미·레·높은 도. 마지막(높은 도)이 "이제 대답" 신호다.</summary>
+        public static int CountToneIndex(int countIndex, int countBeats)
+        {
+            if (countIndex >= countBeats - 1) return 3;
+            return AccentedGuide ? Math.Min(countIndex, 2) : 0;
+        }
+
         /// <summary>기능 스위치: 몸짓 방식에서 반주(곡)를 깔지. 끄면 가이드 박·라비 울음·내 가락만 들린다.</summary>
         public static readonly bool BackingEnabled = false;
 

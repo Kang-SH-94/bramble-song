@@ -27,6 +27,9 @@ namespace BrambleSong.Logic.Sound
         Pluck = 16,     // 짧게 뜯는 높은 줄(피치카토)
         Snap = 17,      // 손가락 튕기기 비슷한 소리
         MusicBox = 18,  // 오르골
+        Ocarina = 19,   // 녹음 오카리나(SampleLibrary). 녹음이 없으면 Flute로 낸다
+        FolkHarp = 20,  // 녹음 민속 하프(SampleLibrary). 없으면 Harp
+        FmPiano = 21,   // 녹음 전자 피아노(SampleLibrary, 2·3단계 악기). 없으면 Kalimba
     }
 
     public static class Voices
@@ -39,6 +42,9 @@ namespace BrambleSong.Logic.Sound
             switch (voice)
             {
                 case Voice.Harp: return 2.2;
+                case Voice.FolkHarp: return 1.6;
+                case Voice.FmPiano: return 1.1;
+                case Voice.Ocarina: return 0.15;
                 case Voice.Bell: return 2.5;
                 case Voice.MusicBox: return 1.8;
                 case Voice.Kalimba: return 1.4;
@@ -65,7 +71,15 @@ namespace BrambleSong.Logic.Sound
             var buffer = new float[Math.Max(1, length)];
             int held = (int)(seconds * SoundMath.SampleRate);
             var rng = new NoiseRng(seed * 2654435761u + 17u);
-            switch (voice)
+            // 녹음 음색은 녹음이 있으면 녹음으로, 없으면 비슷한 코드 음색으로 낸다(자동 검사·녹음 폴더가 없는 경우).
+            if (voice == Voice.Ocarina || voice == Voice.FolkHarp || voice == Voice.FmPiano)
+            {
+                if (SampleLibrary.Has(voice)) SampleLibrary.Render(voice, buffer, midi, held, voice == Voice.Ocarina ? 0.12 : 0.3, voice == Voice.Ocarina);
+                else if (voice == Voice.Ocarina) Flute(buffer, hz, held, ref rng, 0.04f, true);
+                else if (voice == Voice.FolkHarp) PluckedString(buffer, hz, ref rng, 0.996, 3500, 0.5f);
+                else Fm(buffer, hz, 7.0, 1.5, 0.7, 0.05);
+            }
+            else switch (voice)
             {
                 case Voice.Flute: Flute(buffer, hz, held, ref rng, 0.04f, true); break;
                 case Voice.Hum: Flute(buffer, hz, held, ref rng, 0.01f, false); break;

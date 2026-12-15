@@ -9,3 +9,4 @@
 - 게임패드 조작(행동에 게임패드 연결 더하기, 옵션 조작 탭에 게임패드 칸)
 - 서식지 배경음악 아침 변주, 계절별 마을 음악
 - 스팀 순위표 실제 연결(출시 준비 때): Steamworks.NET + SteamBandLeaderboard 구현, BandLeaderboardService.Create에서 끼우기. 자리와 순위표 이름은 이미 있다
+- 추가 악기 "플루트": 녹음 플루트(VSCO 2 CE, CC0, https://github.com/sgossner/VSCO-2-CE)를 새 악기로. 달래기 악기 소리 미리듣기의 피리 3번 소리
