@@ -100,6 +100,12 @@ namespace BrambleSong.Logic.Sound
                 Fx.Noise(b, 0, 0.015, 3200, 2600, 1.2, 0.35f, 0.0005, 54);
                 Fx.Noise(b, 0.01, 0.09, 9000, 7000, 2.5, 0.22f, 0.004, 55); // 아주 작은 "찰랑" 반짝임
             }, 0.15, 0.1f, 0.32f);
+            // 공연 놓침 소리: 놓쳤는데 아무 소리가 없어 이상하다는 소감. 음 높이가 흐린 낮은 "툭"이라 화음과 안 부딪히고, 작게 낸다.
+            yield return Custom(SoundKeys.BandMiss, b =>
+            {
+                Fx.Tone(b, 0, 0.12, 150, 95, 0.7f, 30);
+                Fx.Noise(b, 0, 0.04, 700, 500, 1, 0.25f, 0.002, 56, 0f, true);
+            }, 0.16, 0.03f, 0.22f);
             yield return Custom(SoundKeys.CalmEmpty, b => Fx.Noise(b, 0, 0.05, 900, 700, 1.5, 1f, 0.002, 42), 0.08, 0f, 0.14f);
             yield return Tonal(SoundKeys.CalmHarmony, 0.32, 0.5, Voice.Bell, "C6:.08 E6:.08 G6:.08 C7:.8");
             yield return Tonal(SoundKeys.CalmMoodChange, 0.3, 0.4, Voice.Harp, "G5:.05 E5:.05 C5:.05 E5:.05 G5:.05 C6:.4");
