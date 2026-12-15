@@ -488,6 +488,9 @@ village.ranch.wants	{0} 구역을 좋아해요(목장 {1}레벨)	Likes the {0} a
 dex.title	라비 도감  {0} / {1}	Labi Book  {0} / {1}	ラビ図鑑  {0} / {1}	拉比图鉴  {0} / {1}
 dex.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛拉比
 dex.rare	드문 라비	Rare Labi	珍しいラビ	稀有拉比
+dex.grade.1	흔한 라비	Common Labi	よくいるラビ	常见拉比
+dex.grade.2	보통 라비	Uncommon Labi	ふつうのラビ	普通拉比
+dex.grade.3	귀한 라비	Precious Labi	貴重なラビ	珍贵拉比
 dex.where	나오는 곳: {0}	Found in: {0}	出る場所：{0}	出没地点：{0}
 dex.when	때: {0} · 날씨: {1}	Time: {0} · Weather: {1}	時間：{0} · 天気：{1}	时间：{0} · 天气：{1}
 dex.any	언제나	any	いつでも	任何时候

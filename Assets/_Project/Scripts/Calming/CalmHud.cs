@@ -50,6 +50,8 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int bpmValue = -1;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int bpmGrade = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string waitingSpecId;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int waitingBpm;
@@ -72,6 +74,7 @@ namespace BrambleSong
         {
             bpmText = null;
             bpmValue = -1;
+            bpmGrade = -1;
             waitingSpecId = null;
             waitingBpm = 0;
             comboText = null;
@@ -247,10 +250,12 @@ namespace BrambleSong
             // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
             GUI.Label(new Rect(lx0, left.y + 146 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
             int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
-            if (bpm != bpmValue || bpmText == null)
+            if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
             {
                 bpmValue = bpm;
-                bpmText = bpm + " BPM"; // 빠르기가 바뀔 때만 만든다(달래는 동안은 한 번)
+                bpmGrade = spec.Grade;
+                // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
+                bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
             }
             GUI.Label(new Rect(lx0, left.y + 182 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
 
