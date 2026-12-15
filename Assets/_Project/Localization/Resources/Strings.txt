@@ -671,7 +671,7 @@ calm.g.interrupt	아직 부르는 중이에요	Still calling	まだよんでい�
 calm.g.free	자유 가락	Free tune	自由な旋律	自由旋律
 calm.g.hold_done	길게 이었어요!	Held it long!	長くつなげました!	长音接上了！
 calm.g.hold_broken	조금 더 길게 눌러요	Hold a little longer	もう少し長く押して	再按久一点
-calm.g.countin	라비가 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.	The Labi calls with gestures. Answer with the same keys next bar.	ラビが仕草でよびかけます。次の小節で同じキーでこたえて。	拉比先用动作呼唤，下一小节用同样的键回应。
+calm.g.countin	라비가 먼저 몸짓으로 불러요. 4·3·2·1을 센 뒤 방울에 적힌 키로 대답해요.	The Labi calls with gestures. After 4-3-2-1, answer with the keys shown in the bubbles.	ラビが仕草でよびかけます。4・3・2・1のあと、玉に書かれたキーでこたえて。	拉比先用动作呼唤。数完4·3·2·1后，按气泡上的键回应。
 habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올라요.	You found its favorite tune! Calm rises a lot.	好きな旋律を見つけた！やすらぎが大きく上がります。	找到了它最爱的旋律！安心值大幅上升。
 habitat.calm_tastes_saved	알아낸 취향을 도감에 적었어요.	Tastes you learned were added to the guide.	わかった好みを図鑑に書きました。	已将了解到的喜好记入图鉴。
 calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: {0}	最爱旋律：{0}

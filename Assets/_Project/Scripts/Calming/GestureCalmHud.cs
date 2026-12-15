@@ -56,7 +56,8 @@ namespace BrambleSong
             "좋아함: 껑충 뛰는 가락", "좋아함: 빙글 도는 가락", "좋아함: 차곡차곡 오르는 가락", "좋아함: 숨 고르는 긴 음",
         };
 
-        private const float SlotHeight = 44;
+        // 칸 = 방울(32) + 그 밑 몸짓 이름(12) + 박 점. 방울에는 키 글자를 쓰고 몸짓 이름은 밑에 작게(키를 외우지 않게, 시험 소감).
+        private const float SlotHeight = 56;
         private const float LabelHeight = 16;
         private const int MaxSparks = 48;
 
@@ -294,7 +295,10 @@ namespace BrambleSong
                     DrawMark(r, n.Note, s, 1f, 0.35f); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
                 }
             }
-            y += (SlotHeight + 6) * s;
+            y += (SlotHeight + 4) * s;
+            // 키 칸은 대답 줄 바로 밑에 둔다(눈이 대답 줄과 키 사이를 멀리 오가지 않게, 시험 소감).
+            float keyY = y;
+            y += (keyRow + 8) * s;
 
             // ---- 판정·취향 글 ----
             float jAge = t - c.LastJudgeAt;
@@ -307,9 +311,8 @@ namespace BrambleSong
                 Label(new Rect(lanes.x - 30 * s, y - jAge * 12 * s, lanes.width + 60 * s, 18 * s), jt, 12, jc, true);
             }
 
-            // ---- 아래: 키 칸(키 이름 + 몸짓 이름). 누르면 그 색으로 빛난다. 마우스로 눌러도 된다 ----
+            // ---- 대답 줄 밑: 키 칸(키 이름 + 몸짓 이름). 누르면 그 색으로 빛난다. 마우스로 눌러도 된다 ----
             // 키 수(악기 등급 4·6·8)만큼 칸을 손가락 자리 순서로 놓는다.
-            float keyY = lanes.yMax - keyRow * s;
             var columns = ColumnsFor(ses.KeyCount);
             float keyW = lanes.width / columns.Length;
             var ev = Event.current;
@@ -485,7 +488,7 @@ namespace BrambleSong
         private static Rect SlotCell(Rect row, float slotW, double beat, float s)
         {
             float cx = row.x + (float)(beat + 0.5) * slotW;
-            return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 12 * s);
+            return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 24 * s);
         }
 
         /// <summary>
@@ -508,7 +511,10 @@ namespace BrambleSong
             var col = KindColors[kind];
             float d = Mathf.Min(r.width, r.height) / s * scale;
             CalmCabinet.Note(r.center, d, col, alpha, s);
-            Label(r, PartName(kind), 11, new Color(0.1f, 0.12f, 0.1f, alpha), true);
+            // 방울 속은 누를 키 글자(옵션에서 바꾼 키도 그대로), 밑에는 몸짓 이름을 작게.
+            // 왜: 몸짓 이름만 있으면 아래 키 칸에서 그 이름을 찾아야 해서 외워야 했다(시험 소감).
+            Label(r, CalmHud.RhythmKeyLabel(kind), 12, new Color(0.1f, 0.12f, 0.1f, alpha), true);
+            Label(new Rect(r.x - 8 * s, r.yMax + s, r.width + 16 * s, 12 * s), PartName(kind), 11, new Color(0.86f, 0.84f, 0.76f, alpha));
         }
 
         private static void Ring(Vector2 c, float r, float w, Color col)
