@@ -64,16 +64,63 @@ namespace BrambleSong.Audio
         private int nextPhrase;
 
         private float musicGain = 1f;
+        // 달래기 중에는 배경음악 요청을 미뤄 둔다(BeginCalmFocus).
+        private bool calmFocus;
+        private string musicAfterCalm;
         private float sfxGain = 1f;
 
         // ---------------- 다른 코드가 부르는 정적 함수 ----------------
 
-        /// <summary>배경음악을 바꾼다. 같은 곡이 이미 나오면 아무것도 안 한다. key가 null이면 멈춘다.</summary>
+        /// <summary>
+        /// 배경음악을 바꾼다. 같은 곡이 이미 나오면 아무것도 안 한다. key가 null이면 멈춘다.
+        /// 달래기 중(BeginCalmFocus ~ EndCalmFocus)에는 바로 틀지 않고 기억만 했다가 달래기가 끝나면 튼다.
+        /// </summary>
         public static void PlayMusic(string key, float fadeSeconds = 1.5f)
         {
             var s = Get();
-            if (s != null) s.PlayMusicInternal(key, fadeSeconds);
+            if (s == null) return;
+            if (s.calmFocus)
+            {
+                s.musicAfterCalm = key;
+                return;
+            }
+            s.PlayMusicInternal(key, fadeSeconds);
         }
+
+        /// <summary>
+        /// 달래기 시작(괴물이 모습을 드러낸 순간): 배경음악을 끄고 그 괴물의 테마곡(달래기 반주)을 튼다.
+        /// 달래기 동안에는 다른 코드가 PlayMusic을 불러도(예: 사나운 괴물이 알아챔, 날씨) 배경음악이 끼어들지 않는다.
+        /// 왜: 달래기 중에도 서식지·전투 배경음악이 흘러 괴물 노래에 맞춰 연주하는 느낌이 안 났다(사용자 테스트).
+        /// </summary>
+        public static void BeginCalmFocus(CalmChart theme)
+        {
+            var s = Get();
+            if (s == null) return;
+            if (!s.calmFocus) s.musicAfterCalm = s.currentMusicKey;
+            s.calmFocus = true;
+            // 시작 키를 기다리는 동안에도 그 괴물의 곡이 들리게, 같은 반주를 배경음악 칸에서 되풀이한다.
+            s.PlayMusicInternal(theme != null ? theme.BackingKey : null, 0.8f);
+        }
+
+        /// <summary>달래기 연주가 박에 맞춰 시작될 때: 미리 듣던 테마곡을 짧게 줄이고 박에 맞춘 반주(ScheduleCalmLoop)에 자리를 넘긴다.</summary>
+        public static void FadeCalmPreview(float fadeSeconds = 0.25f)
+        {
+            var s = Get();
+            if (s != null && s.calmFocus) s.PlayMusicInternal(null, fadeSeconds);
+        }
+
+        /// <summary>달래기가 끝나면: 달래기 동안 미뤄 둔 배경음악(없으면 달래기 전 곡)을 다시 튼다. resume이 false면 틀지 않는다(화면을 떠날 때).</summary>
+        public static void EndCalmFocus(bool resume = true)
+        {
+            var s = Get();
+            if (s == null || !s.calmFocus) return;
+            s.calmFocus = false;
+            string key = s.musicAfterCalm;
+            s.musicAfterCalm = null;
+            if (resume) s.PlayMusicInternal(key, 1.2f);
+        }
+
+        public static bool InCalmFocus { get { var s = Get(); return s != null && s.calmFocus; } }
 
         public static void StopMusic(float fadeSeconds = 1.5f)
         {
