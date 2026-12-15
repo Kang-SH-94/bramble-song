@@ -79,6 +79,9 @@ namespace BrambleSong.Village
         /// <summary>공연 순위표(지금은 내 순위표, 출시 때 스팀 순위표가 끼워질 자리: BandLeaderboardService).</summary>
         public readonly IBandLeaderboard Board = BandLeaderboardService.Create();
 
+        /// <summary>공연을 띄운 화면이 스스로 건 일시정지 이유(공연 테스트: 타이틀·메뉴). 이 이유로는 공연을 멈추지 않는다(BandPause).</summary>
+        public PauseReason AllowedPause = PauseReason.None;
+
         /// <summary>연습실 판이면 true. 기록·보상·주간 의뢰에 들어가지 않는다.</summary>
         public bool Practice { get; private set; }
         /// <summary>연습 구간 시작 시각(곡 시작부터 초). 공연이면 0. "준비…"는 이 시각 전에 보인다.</summary>
@@ -175,7 +178,7 @@ namespace BrambleSong.Village
         private void UpdatePlaying()
         {
             // 일시정지·포커스 잃음·Esc: 공연을 멈춘다(박에 맞춘 소리를 중간에서 다시 이을 수 없어서). 기록과 보상은 없다.
-            if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) { Interrupt(); return; }
+            if (BandPause.ShouldStop(BrambleSong.UI.PauseService.Reasons, AllowedPause)) { Interrupt(); return; }
             if (PlayInput.Back) { Interrupt(); return; }
 
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; // 박 보정 없는 소리 시계
