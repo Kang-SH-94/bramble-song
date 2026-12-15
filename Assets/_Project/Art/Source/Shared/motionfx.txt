@@ -1,0 +1,203 @@
+# 라비 동작 이펙트(RabiMotionFx): 걸을 때·공격할 때만 잠깐 나오는 작은 조각. 3장 = 생겨남 → 퍼짐 → 사라짐.
+# 늘 떠 있지 않게 해서 눈이 피로하지 않다(작업 규칙 10번). 공중에 뜨는 그림이라 float.
+colors a=c1 b=w3 c=w4 d=p2 e=p1 g=glow h=y3 i=y2 j=m1 k=m0 l=c0 m=g3 n=g1 o=g2 p=e4 q=e3
+
+sprite fx.motion.wind
+size 8 5
+pivot 4 2
+float
+frame loop
+..aaaa..
+.a......
+........
+...bbbb.
+........
+frame loop
+.aaaaaaa
+a.......
+........
+..bbbbbb
+.b......
+frame loop
+ccc.....
+........
+........
+ccc.....
+........
+
+sprite fx.motion.shadow
+size 6 5
+pivot 3 2
+float
+frame loop
+..d...
+.dee..
+deee..
+.ee...
+......
+frame loop
+..dd..
+.deed.
+deeeed
+.eeee.
+..ee..
+frame loop
+.d..d.
+..e...
+.e..e.
+......
+......
+
+sprite fx.motion.firefly
+size 3 3
+pivot 1 1
+float
+frame loop
+...
+.g.
+...
+frame loop
+.h.
+hgh
+.h.
+frame loop
+...
+.i.
+...
+
+sprite fx.motion.ember
+size 3 3
+pivot 1 1
+float
+frame loop
+.j.
+jaj
+.j.
+frame loop
+j..
+.j.
+...
+frame loop
+...
+.k.
+...
+
+sprite fx.motion.mist
+size 6 3
+pivot 3 1
+float
+frame loop
+..cc..
+.cllc.
+......
+frame loop
+..ccc.
+.clllc
+ccllcc
+frame loop
+.c..c.
+c.cc.c
+......
+
+sprite fx.motion.spark
+size 5 6
+pivot 2 3
+float
+frame loop
+...h.
+..h..
+.hhh.
+..h..
+.h...
+.....
+frame loop
+...a.
+..a..
+.aaa.
+..a..
+.a...
+a....
+frame loop
+.....
+...i.
+..i..
+.i...
+.....
+.....
+
+sprite fx.motion.crystal
+size 5 5
+pivot 2 2
+float
+frame loop
+.....
+..k..
+.kak.
+..k..
+.....
+frame loop
+..k..
+.kjk.
+kjjjk
+.kjk.
+..k..
+frame loop
+.....
+.j.j.
+.....
+.j.j.
+.....
+
+sprite fx.motion.thorn
+size 3 3
+pivot 1 1
+float
+frame loop
+.m.
+mn.
+...
+frame loop
+..m
+.mn
+mn.
+frame loop
+.o.
+.n.
+...
+
+sprite fx.motion.dust
+size 5 3
+pivot 2 1
+float
+frame loop
+..p..
+.pqp.
+.....
+frame loop
+..pp.
+.pqqp
+pqqqp
+frame loop
+p..p.
+.p..p
+.....
+
+sprite fx.motion.note
+size 4 4
+pivot 2 2
+float
+frame loop
+.hh.
+.h..
+hh..
+hh..
+frame loop
+.hhh
+.h.h
+hh.h
+hhhh
+frame loop
+..i.
+..i.
+.ii.
+....

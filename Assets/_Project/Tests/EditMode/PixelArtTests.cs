@@ -186,6 +186,20 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void MotionFxKeysExist()
+        {
+            // RabiMotionFx가 부르는 그림 3장: 없으면 임시 색 덩어리가 라비 뒤에 흩날린다(오류 없음).
+            Load();
+            foreach (MotionFxKind k in System.Enum.GetValues(typeof(MotionFxKind)))
+            {
+                var key = RabiMotionFxRules.SpriteKey(k);
+                if (key == null) continue;
+                Assert.IsTrue(byName.ContainsKey(key), key + " 그림이 없다");
+                Assert.AreEqual(3, byName[key].CountOf("loop"), key + " 장 수");
+            }
+        }
+
+        [Test]
         public void AmbientMoteKeysExist()
         {
             // AmbientMotes가 부르는 그림: 없으면 임시 색 덩어리가 화면을 떠다닌다(오류 없음).
