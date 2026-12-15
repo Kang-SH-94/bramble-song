@@ -202,6 +202,47 @@ namespace BrambleSong
             return Mathf.Clamp01(1f - beatPhase * 5f) * (barStart ? 0.08f : 0.04f);
         }
 
+        /// <summary>
+        /// 몸짓 방식의 시작 대기 화면: 실제 달래기와 같은 배치(라비 부름 줄, 가운데 안내, 내 대답 줄, 키 칸)를 비운 채 그리고
+        /// 가운데에 시작 키를 띄운다. 왜: 대기 화면만 옛 "내려오는 노트 길"이라 시작하면 화면이 통째로 바뀌어 어색했다(서식지 시험 소감).
+        /// </summary>
+        public static void DrawWaiting(ICalmView c, Rect lanes, float s, float keyRow)
+        {
+            float rowX = lanes.x + RowInset * s, rowW = lanes.width - 2 * RowInset * s;
+            float slotW = rowW / 4f;
+            float y = lanes.y + 6 * s;
+            var dim = new Color(0.7f, 0.72f, 0.66f);
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, dim);
+            y += (LabelHeight + 2) * s;
+            DrawSlots(new Rect(rowX, y, rowW, SlotHeight * s), slotW, s, -9);
+            y += (SlotHeight + 8) * s;
+
+            // 가운데: 시작 키(지금 설정된 키 이름). 줄 전체를 눌러도 시작한다(마우스로도 할 수 있게).
+            var big = new Rect(lanes.x + 6 * s, y, lanes.width - 12 * s, 64 * s);
+            if (Hud.ClickArea(big, ClickAction.Interact)) UiSkin.Fill(big, new Color(1, 1, 1, 0.05f));
+            Hud.KeyCap(big.center.x - 18 * s, big.y + 4 * s, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
+            UiSkin.OutlinedLabel(new Rect(big.x, big.y + 32 * s, big.width, 24 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Text, s);
+            y += 72 * s;
+
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, dim);
+            y += (LabelHeight + 2) * s;
+            DrawSlots(new Rect(rowX, y, rowW, SlotHeight * s), slotW, s, -9);
+            y += (SlotHeight + 8) * s;
+
+            // 키 칸: 시작 전에 어느 키가 어느 몸짓인지 미리 본다(누르기는 시작 뒤부터).
+            var columns = ColumnsFor(c.CalmKeyCount);
+            float keyW = lanes.width / columns.Length;
+            var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var nameStyle = Hud.Style(11, TextAnchor.UpperCenter);
+            CalmCabinet.KeyRow(new Rect(lanes.x, y, lanes.width, keyRow * s), s);
+            for (int col = 0; col < columns.Length; col++)
+            {
+                int i = columns[col];
+                var cell = new Rect(lanes.x + col * keyW, y, keyW, keyRow * s);
+                CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(i), PartName(i), KindColors[i], false, s, keyStyle, nameStyle);
+            }
+        }
+
         /// <summary>노트 길 자리(lanes)에 몸짓 방식 화면을 그린다. keyRow는 아래 키 칸 높이(배율 1).</summary>
         public static void Draw(ICalmView c, Rect lanes, float s, float keyRow)
         {
