@@ -5,7 +5,7 @@
 //   1) 고퀄 그림(외주·구매): Resources/RabiPortraits/<종 id>/ 폴더의 body, head, tail, ear, leg_front, leg_back
 //      (+ 다른 모양 head_blink, tail_alt, ear_alt). 모두 같은 캔버스 크기 PNG, Texture Type(텍스처 종류) = Sprite.
 //      Filter Mode(필터)가 Point가 아니면 매끈한 그림으로 보고 칸에 꼭 맞게(소수 배율) 키우고, 움직임도 캔버스 크기에 맞춰 키운다.
-//      지금 31종 모두 이 방식의 그림이 Art/Portraits/Resources/RabiPortraits/ 에 있다(CREDITS.md).
+//      같은 이름의 .bytes(PNG 바이트)도 찾는다: 지금 31종은 이 방식으로 Art/Portraits/Resources/RabiPortraits/ 에 있다(CREDITS.md, PortraitPngLoader).
 //   2) 픽셀 초상(임시본): 그림 원본 Art/Source/Portraits/<id>.txt 의 portrait.<id>.<부위> 층.
 //   3) 둘 다 없으면 게임 속 라비 그림(monster.<id>)을 정수배로 키워 쓴다. 대기 2장 + 달래기 몸짓 그림 + 뛰기·떨기.
 // 그래서 31종 모두 언제나 무언가 보이고, 그림이 생기면 파일만 넣으면 바뀐다(코드 수정 없음). 자세한 법은 README "라비 초상" 절.
@@ -171,6 +171,7 @@ namespace BrambleSong
         private static void Load(string id)
         {
             if (id == cachedId) return;
+            PortraitPngLoader.ReleaseAll(); // 앞 종을 위해 만든 그림을 지운다
             ResetStatics();
             cachedId = id;
             seed = PortraitMotion.SeedOf(id);
@@ -190,6 +191,21 @@ namespace BrambleSong
                     altParts[i] = Resources.Load<Sprite>(folder + PartNames[i] + "_alt");
                 }
                 blinkHead = Resources.Load<Sprite>(folder + "head_blink");
+                return;
+            }
+
+            // 1-2) 고퀄 그림을 PNG 바이트(.bytes)로 둔 것: Unity가 .meta를 다시 쓰지 않게 이렇게 둔다(PortraitPngLoader 맨 위 설명)
+            var hqBytes = PortraitPngLoader.Load(folder + "body");
+            if (hqBytes != null)
+            {
+                layered = true;
+                smooth = true;
+                for (int i = 0; i < PartCount; i++)
+                {
+                    parts[i] = i == Body ? hqBytes : PortraitPngLoader.Load(folder + PartNames[i]);
+                    altParts[i] = PortraitPngLoader.Load(folder + PartNames[i] + "_alt");
+                }
+                blinkHead = PortraitPngLoader.Load(folder + "head_blink");
                 return;
             }
 
