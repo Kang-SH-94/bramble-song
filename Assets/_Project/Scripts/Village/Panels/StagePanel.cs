@@ -43,6 +43,8 @@ namespace BrambleSong.Village
         private readonly string[] comboBonus = new string[BandRules.ComboCount];
         private ConcertResult check, canPlay;
         private readonly string[] diffLabels = new string[BandChart.DifficultyCount];
+        private readonly string[] modLabels = new string[5];
+        private string modTitle, modLine;
         private string diffTitle, rewardLine, previewLabel, stopPreviewLabel, startLabel, recordLine;
         private int seatCount;
 
@@ -106,7 +108,7 @@ namespace BrambleSong.Village
         private void Rebuild()
         {
             var save = Ctx.Save;
-            int now = (VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7;
+            int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
             for (int i = 0; i < save.BandSeats.Count; i++) now = now * 31 + save.BandSeats[i];
             if (now == stamp) return;
@@ -135,6 +137,14 @@ namespace BrambleSong.Village
             stopPreviewLabel = VillageText.Get("band.preview.stop", "듣기 멈추기");
             startLabel = VillageText.Get("band.start", "공연 시작");
             diffTitle = VillageText.Get("band.diff.title", "난이도");
+            modTitle = VillageText.Get("band.mod.title", "도전");
+            for (int i = 0; i < BandModifiers.All.Length; i++)
+                modLabels[i] = ModifierName(BandModifiers.All[i]) + " +" + Mathf.RoundToInt((float)(BandModifiers.Bonus(BandModifiers.All[i]) * 100)) + "%";
+            int mods = save.BandModifierPick;
+            modLine = mods == 0
+                ? VillageText.Get("band.mod.none", "도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요")
+                : VillageText.Format("band.mod.line", "보상 ×{0} · S 이상이면 금빛 기운 알 {1}%", BandModifiers.Multiplier(mods).ToString("0.00"),
+                    Mathf.RoundToInt((float)(BandModifiers.GoldenEggChance(mods, BandRank.S) * 100)));
 
             helpText = VillageText.Get("band.help", "라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요");
             for (int i = 0; i < BandRules.MaxSeats; i++)
@@ -226,7 +236,7 @@ namespace BrambleSong.Village
             Rebuild();
             float s = VillageGui.S;
             if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + 6) * s;
-            return (4 + 20 + SeatH + 6 + SongH + 6 + SongH + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
+            return (4 + 20 + SeatH + 6 + SongH + 6 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
         }
 
         protected override void DrawContent(Rect r)
@@ -299,6 +309,23 @@ namespace BrambleSong.Village
                 }
             }
             y += (SongH + 6) * s;
+
+            // 챌린지 수식어(켜고 끄기). 켤수록 보상 배율과 금빛 기운 알 확률이 오른다.
+            VillageGui.Label(new Rect(r.x + 8 * s, y, 30 * s, SongH * s), modTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            float mw = (r.xMax - 6 * s - bx - gap * (BandModifiers.All.Length - 1)) / BandModifiers.All.Length;
+            for (int i = 0; i < BandModifiers.All.Length; i++)
+            {
+                var m = BandModifiers.All[i];
+                if (VillageGui.Button(new Rect(bx + i * (mw + gap), y, mw, SongH * s), modLabels[i], !playing, BandModifiers.Has(save.BandModifierPick, m)))
+                {
+                    save.BandModifierPick = BandModifiers.Toggle(save.BandModifierPick, m);
+                    AudioService.PlaySfx(SoundKeys.UiToggle);
+                    Ctx.Commit();
+                }
+            }
+            y += (SongH + 2) * s;
+            VillageGui.Label(new Rect(bx, y, r.xMax - bx - 6 * s, 16 * s), modLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            y += (16 + 6) * s;
 
             VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), comboLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
                 combos.Count > 0 ? VillageGui.Good : VillageGui.Dim);
@@ -386,7 +413,7 @@ namespace BrambleSong.Village
         private void StartConcert()
         {
             if (player != null && player.Playing) player.Stop();
-            if (concert == null || !concert.Begin(SelectedSong, SelectedDifficulty)) { AudioService.PlaySfx(SoundKeys.UiError); return; }
+            if (concert == null || !concert.Begin(SelectedSong, SelectedDifficulty, Ctx.Save.BandModifierPick)) { AudioService.PlaySfx(SoundKeys.UiError); return; }
             AudioService.PlaySfx(SoundKeys.UiConfirm);
             ConcertStarted = true;
         }
@@ -413,6 +440,27 @@ namespace BrambleSong.Village
             var song = BandSongBook.Get(id);
             string ko = id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
             return VillageText.Get(song.NameKey, ko);
+        }
+
+        public static string ModifierName(BandModifier m)
+        {
+            switch (m)
+            {
+                case BandModifier.Fast: return VillageText.Get("band.mod.fast", "빠르게");
+                case BandModifier.Hidden: return VillageText.Get("band.mod.hidden", "노트 숨김");
+                case BandModifier.Mirror: return VillageText.Get("band.mod.mirror", "거울");
+                case BandModifier.SuddenDeath: return VillageText.Get("band.mod.sudden", "놓치면 끝");
+                default: return VillageText.Get("band.mod.blind", "블라인드");
+            }
+        }
+
+        /// <summary>공연 화면 제목 뒤에 붙일 켠 수식어 이름(" · 빠르게 · 거울"). 공연을 시작할 때 한 번만 부른다.</summary>
+        public static string ModifierTag(int mods)
+        {
+            if (mods == 0) return "";
+            var sb = new System.Text.StringBuilder();
+            foreach (var m in BandModifiers.All) if (BandModifiers.Has(mods, m)) sb.Append(" · ").Append(ModifierName(m));
+            return sb.ToString();
         }
 
         public static string DifficultyName(BandDifficulty d)

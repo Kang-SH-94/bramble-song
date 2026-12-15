@@ -32,6 +32,7 @@ namespace BrambleSong.Village
         private string scoreText, comboText, titleText;
         private BandSong titleSong;
         private BandDifficulty titleDiff;
+        private int titleMods;
         private int resultStamp = -1;
         private string resultRank, resultScore, resultCounts, resultCombo, resultBadge, retryLabel, closeLabel;
         private readonly string[] seatNames = new string[BandRules.MaxSeats];
@@ -56,21 +57,27 @@ namespace BrambleSong.Village
             else DrawResults(view, s);
         }
 
+        private bool blind;
+
         private void DrawTop(Rect view, float s)
         {
+            blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
             var ses = concert.Session;
-            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleText == null)
+            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titleText == null)
             {
+                titleMods = concert.Modifiers;
                 titleSong = concert.Song;
                 titleDiff = concert.Difficulty;
-                titleText = StagePanel.SongName(concert.Song.Id) + " · " + StagePanel.DifficultyName(concert.Difficulty);
+                titleText = StagePanel.SongName(concert.Song.Id) + " · " + StagePanel.DifficultyName(concert.Difficulty) + StagePanel.ModifierTag(concert.Modifiers);
             }
             if (ses.Score != shownScore) { shownScore = ses.Score; scoreText = shownScore.ToString("N0"); }
             if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboText = shownCombo >= 2 ? Hud.Format("band.hud.combo", "{0} 콤보", shownCombo) : null; }
             var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, 24 * s);
             Hud.Box(bar, 0.85f);
             VillageGui.Label(new Rect(bar.x + 8 * s, bar.y, bar.width / 2, bar.height), titleText, 12, TextAnchor.MiddleLeft, true, VillageGui.Gold);
-            VillageGui.Label(new Rect(bar.xMax - 168 * s, bar.y, 160 * s, bar.height), scoreText, 12, TextAnchor.MiddleRight, true);
+            // 블라인드: 연주 중에는 점수를 숨긴다(결과창에서만).
+            if (!(blind && concert.State == BandConcert.Phase.Playing))
+                VillageGui.Label(new Rect(bar.xMax - 168 * s, bar.y, 160 * s, bar.height), scoreText, 12, TextAnchor.MiddleRight, true);
         }
 
         private void DrawSeats(Rect view, float s)
@@ -120,6 +127,8 @@ namespace BrambleSong.Village
             float speed = scrollSpeed * s;
             var notes = ses.Notes;
             float noteH = 8 * s;
+            // 노트 숨김: 판정선에서 길 높이의 일정 비율 안으로 들어온 노트 머리는 그리지 않는다.
+            float hideBelow = BandModifiers.Has(concert.Modifiers, BandModifier.Hidden) ? judgeY - (judgeY - lanes.y) * BandModifiers.HiddenFraction : float.MaxValue;
             for (int i = 0; i < notes.Count; i++)
             {
                 var n = notes[i];
@@ -134,9 +143,10 @@ namespace BrambleSong.Village
                 {
                     float tailY = judgeY - (float)((ses.EndTimeOf(n) - now) * speed);
                     float top = Mathf.Max(lanes.y, tailY), bottom = holding ? judgeY : headY;
+                    bottom = Mathf.Min(bottom, hideBelow);
                     if (bottom > top) Hud.Fill(new Rect(x + nw * 0.25f, top, nw * 0.5f, bottom - top), color * new Color(1, 1, 1, holding ? 0.9f : 0.55f));
                 }
-                if (pending && headY <= lanes.yMax)
+                if (pending && headY <= lanes.yMax && headY < hideBelow)
                 {
                     var r = new Rect(x, Mathf.Round(headY - noteH / 2), nw, noteH);
                     Hud.Fill(r, color);
@@ -161,9 +171,9 @@ namespace BrambleSong.Village
             }
 
             // 판정 글과 콤보: 판정 선 위 가운데.
-            if (ses.LastJudge != BandJudge.None && now - ses.LastJudgeTime < judgeShowSeconds)
+            if (!blind && ses.LastJudge != BandJudge.None && now - ses.LastJudgeTime < judgeShowSeconds)
                 VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 60 * s, lanes.width + 80 * s, 20 * s), JudgeText(ses.LastJudge), 14, TextAnchor.MiddleCenter, true, JudgeColor(ses.LastJudge));
-            if (comboText != null)
+            if (!blind && comboText != null)
                 VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 84 * s, lanes.width + 80 * s, 20 * s), comboText, 12, TextAnchor.MiddleCenter, true, VillageGui.Ink);
             if (now < 0)
                 VillageGui.Label(new Rect(lanes.x - 60 * s, lanes.y + 40 * s, lanes.width + 120 * s, 20 * s), Hud.Text("band.hud.ready", "준비…"), 14, TextAnchor.MiddleCenter, true, VillageGui.Gold);

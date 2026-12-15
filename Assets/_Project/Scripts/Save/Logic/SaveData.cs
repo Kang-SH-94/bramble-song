@@ -183,6 +183,8 @@ namespace BrambleSong.Logic
         public List<BandRecord> BandRecords = new List<BandRecord>();
         /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
         public int BandDifficultyPick = 1;
+        /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
+        public int BandModifierPick;
 
         public DexEntry DexFor(string speciesId)
         {
