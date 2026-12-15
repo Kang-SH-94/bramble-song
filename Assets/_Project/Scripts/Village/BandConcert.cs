@@ -153,30 +153,21 @@ namespace BrambleSong.Village
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
-            if (score != null)
-            {
-                // 완성곡: 손으로 쓴 악보가 이미 꽉 차 있어 꾸밈음을 더하지 않는다. 난이도는 BandChart가 고르는 양으로 나뉜다.
-                BandScoreBook.ToNotes(score, Members, arranged);
-            }
-            else
-            {
-                BandArranger.Arrange(Song, Members, arranged);
-                BandEmbellisher.Embellish(Song, Members, difficulty, arranged); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
-            }
-            BandChart.Build(Song, arranged, Members, difficulty, chart);
-            BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
             if (Practice)
             {
                 BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
                 firstStep = BandPractice.FirstStep(practiceFrom);
                 endStep = BandPractice.EndStep(practiceTo);
-                BandPractice.Trim(chart, firstStep, endStep);
             }
             else
             {
                 firstStep = 0;
                 endStep = BandArranger.TotalSteps(Song);
             }
+            // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
+            // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 BandCountIn.ApproachSeconds 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
+            BandConcertChart.Build(Song, Members, difficulty, modifiers, stepSec, firstStep * stepSec,
+                Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
