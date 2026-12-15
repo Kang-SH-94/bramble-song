@@ -1,0 +1,213 @@
+// 역할: 공연 리듬 판정. 노트를 누른 시각을 받아 완벽·좋아요·놓침을 매기고, 콤보·점수(100만 점)·랭크(C~SSS)를 낸다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 공연 화면(BandConcert)이 매 프레임 Tick과 Press/Release를 부른다.
+// 판정 폭은 달래기와 같다(CalmSession.PerfectWindow·GoodWindow, 사용자 결정: 판정 폭은 바꾸지 않는다).
+// 홀드: 머리를 맞힌 뒤 끝(끝 1/4박 전부터)까지 누르고 있으면 꼬리도 맞힘. 일찍 떼면 꼬리 놓침(콤보 끊김).
+// 빈 곳을 눌러도 벌점은 없다(리듬게임 고수들이 박을 손으로 세며 누르는 것을 막지 않는다).
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>공연 판정 결과. 화면 글자·색에 쓴다.</summary>
+    public enum BandJudge { None = 0, Perfect = 1, Good = 2, Miss = 3, HoldDone = 4, HoldBroken = 5 }
+
+    /// <summary>랭크. 기록 저장에 숫자로 들어가므로 끝에만 추가한다.</summary>
+    public enum BandRank { C = 0, B = 1, A = 2, S = 3, SS = 4, SSS = 5 }
+
+    public sealed class BandPlaySession
+    {
+        public const int MaxScore = 1000000;
+        /// <summary>점수 가운데 정확도 몫. 나머지는 최대 콤보 몫.</summary>
+        public const int AccuracyShare = 900000;
+        public const double GoodWeight = 0.6;
+
+        private readonly List<BandChartNote> notes;
+        private readonly double stepSeconds;
+        private readonly double perfect, good;
+        private readonly double holdGrace;
+        // 노트마다 상태: 0 아직, 1 맞힘(홀드면 누르는 중), 2 끝(맞힘·놓침 모두)
+        private readonly byte[] state;
+        private readonly int[] holdingNote; // 길마다 지금 누르고 있는 홀드 노트 번호(-1 없음)
+        private int firstOpen; // 판정이 남은 첫 노트(앞쪽은 건너뛰어 매 프레임 훑는 양을 줄인다)
+
+        public int Perfect { get; private set; }
+        public int Good { get; private set; }
+        public int Miss { get; private set; }
+        public int HoldDone { get; private set; }
+        public int HoldBroken { get; private set; }
+        public int Combo { get; private set; }
+        public int MaxCombo { get; private set; }
+        public int Units { get; private set; }
+        public int Judged { get; private set; }
+
+        /// <summary>마지막 판정과 그 길·시각(화면 효과용).</summary>
+        public BandJudge LastJudge { get; private set; }
+        public int LastLane { get; private set; }
+        public double LastJudgeTime { get; private set; }
+        /// <summary>맞힌 노트(편곡 음을 울려야 할 것). 화면이 꺼내 소리를 내고 비운다.</summary>
+        public readonly List<int> HitSources = new List<int>();
+        /// <summary>일찍 뗀 홀드 노트(긴 음을 줄여야 할 것).</summary>
+        public readonly List<int> BrokenHolds = new List<int>();
+        /// <summary>놓치면 끝(챌린지) 중에 놓쳐서 공연이 끝났는지.</summary>
+        public bool Failed { get; private set; }
+        public bool SuddenDeath { get; set; }
+
+        public BandPlaySession(List<BandChartNote> notes, double stepSeconds)
+        {
+            this.notes = notes;
+            this.stepSeconds = stepSeconds;
+            perfect = CalmSession.PerfectWindow;
+            good = CalmSession.GoodWindow;
+            holdGrace = stepSeconds * BandSongBook.StepsPerBeat * 0.25; // 1/4박
+            state = new byte[notes.Count];
+            holdingNote = new int[8];
+            for (int i = 0; i < holdingNote.Length; i++) holdingNote[i] = -1;
+            Units = BandChart.JudgeUnits(notes);
+            LastLane = -1;
+        }
+
+        public IList<BandChartNote> Notes { get { return notes; } }
+
+        public double TimeOf(BandChartNote n) { return n.Step * stepSeconds; }
+        public double EndTimeOf(BandChartNote n) { return (n.Step + n.HoldSteps) * stepSeconds; }
+
+        /// <summary>이 노트가 아직 판정 전인지(화면이 그릴지 정할 때).</summary>
+        public bool IsPending(int i) { return state[i] == 0; }
+        /// <summary>홀드를 누르고 있는 중인지.</summary>
+        public bool IsHolding(int i) { return state[i] == 1; }
+
+        public bool Finished { get { return Failed || Judged >= Units; } }
+
+        /// <summary>길(lane)을 now(곡 시작부터 초, 박 보정 반영)에 눌렀다.</summary>
+        public BandJudge Press(int lane, double now)
+        {
+            if (Failed) return BandJudge.None;
+            int best = -1;
+            double bestDiff = good + 1e-9;
+            for (int i = firstOpen; i < notes.Count; i++)
+            {
+                if (state[i] != 0 || notes[i].Lane != lane) continue;
+                double t = TimeOf(notes[i]);
+                if (t - now > good) break; // 칸 순서라 뒤는 더 늦다
+                double diff = System.Math.Abs(t - now);
+                if (diff < bestDiff) { bestDiff = diff; best = i; }
+            }
+            if (best < 0) return BandJudge.None;
+            var j = bestDiff <= perfect ? BandJudge.Perfect : BandJudge.Good;
+            if (j == BandJudge.Perfect) Perfect++; else Good++;
+            Count(j, lane, now);
+            HitSources.Add(notes[best].Source);
+            if (notes[best].HoldSteps > 0)
+            {
+                state[best] = 1;
+                if (lane < holdingNote.Length) holdingNote[lane] = best;
+            }
+            else state[best] = 2;
+            return j;
+        }
+
+        /// <summary>길을 뗐다. 누르던 홀드가 끝 1/4박 전보다 일찍 떼어졌으면 꼬리 놓침.</summary>
+        public BandJudge Release(int lane, double now)
+        {
+            if (lane < 0 || lane >= holdingNote.Length) return BandJudge.None;
+            int i = holdingNote[lane];
+            if (i < 0) return BandJudge.None;
+            holdingNote[lane] = -1;
+            if (state[i] != 1) return BandJudge.None;
+            state[i] = 2;
+            if (now >= EndTimeOf(notes[i]) - holdGrace)
+            {
+                HoldDone++;
+                Count(BandJudge.HoldDone, lane, now);
+                return BandJudge.HoldDone;
+            }
+            HoldBroken++;
+            BrokenHolds.Add(notes[i].Source);
+            Count(BandJudge.HoldBroken, lane, now);
+            return BandJudge.HoldBroken;
+        }
+
+        /// <summary>매 프레임: 지나간 노트는 놓침, 끝까지 누른 홀드는 저절로 맞힘.</summary>
+        public void Tick(double now)
+        {
+            if (Failed) return;
+            for (int i = firstOpen; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                double t = TimeOf(n);
+                if (t - now > good) break;
+                if (state[i] == 0 && now - t > good)
+                {
+                    state[i] = 2;
+                    Miss++;
+                    Count(BandJudge.Miss, n.Lane, now);
+                    // 홀드 머리를 놓치면 꼬리도 놓침(두 번 센다: 분모가 두 칸이므로)
+                    if (n.HoldSteps > 0) { Miss++; Count(BandJudge.Miss, n.Lane, now); }
+                }
+                else if (state[i] == 1 && now >= EndTimeOf(n))
+                {
+                    state[i] = 2;
+                    if (n.Lane < holdingNote.Length && holdingNote[n.Lane] == i) holdingNote[n.Lane] = -1;
+                    HoldDone++;
+                    Count(BandJudge.HoldDone, n.Lane, now);
+                }
+            }
+            while (firstOpen < notes.Count && state[firstOpen] == 2) firstOpen++;
+        }
+
+        private void Count(BandJudge j, int lane, double now)
+        {
+            Judged++;
+            LastJudge = j;
+            LastLane = lane;
+            LastJudgeTime = now;
+            if (j == BandJudge.Miss || j == BandJudge.HoldBroken)
+            {
+                Combo = 0;
+                if (SuddenDeath) Failed = true;
+            }
+            else
+            {
+                Combo++;
+                if (Combo > MaxCombo) MaxCombo = Combo;
+            }
+        }
+
+        /// <summary>정확도 0~1: (완벽 + 0.6×좋아요 + 홀드 끝)/판정 수.</summary>
+        public double Accuracy
+        {
+            get { return Units <= 0 ? 0 : (Perfect + GoodWeight * Good + HoldDone) / Units; }
+        }
+
+        public int Score
+        {
+            get
+            {
+                if (Units <= 0) return 0;
+                double s = AccuracyShare * Accuracy + (MaxScore - AccuracyShare) * (double)MaxCombo / Units;
+                return (int)System.Math.Round(System.Math.Min(MaxScore, s));
+            }
+        }
+
+        public bool FullCombo { get { return !Failed && Judged >= Units && Miss == 0 && HoldBroken == 0; } }
+        public bool AllPerfect { get { return FullCombo && Good == 0; } }
+
+        public BandRank Rank { get { return Failed ? BandRank.C : RankFor(Score); } }
+
+        public static BandRank RankFor(int score)
+        {
+            if (score >= 990000) return BandRank.SSS;
+            if (score >= 970000) return BandRank.SS;
+            if (score >= 930000) return BandRank.S;
+            if (score >= 850000) return BandRank.A;
+            if (score >= 750000) return BandRank.B;
+            return BandRank.C;
+        }
+
+        public static string RankText(BandRank r)
+        {
+            return RankTexts[(int)r];
+        }
+
+        private static readonly string[] RankTexts = { "C", "B", "A", "S", "SS", "SSS" };
+    }
+}

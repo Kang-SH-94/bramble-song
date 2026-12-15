@@ -277,9 +277,18 @@ namespace BrambleSong.Logic
 
         public static ConcertResult Check(SaveData save, BandSongId song)
         {
+            var r = CanPlay(save, song);
+            if (r != ConcertResult.Played) return r;
+            return PlayedToday(save) ? ConcertResult.AlreadyPlayed : ConcertResult.Played;
+        }
+
+        /// <summary>
+        /// 무대에 올라 연주할 수 있는지(보상과 상관없이). 오늘 보상을 받았어도 기록 도전은 몇 번이고 할 수 있다.
+        /// </summary>
+        public static ConcertResult CanPlay(SaveData save, BandSongId song)
+        {
             if (save.LevelOf(BuildingId.Stage) <= 0) return ConcertResult.NoStage;
             if (!BandSongBook.IsUnlocked(save, song)) return ConcertResult.SongLocked;
-            if (PlayedToday(save)) return ConcertResult.AlreadyPlayed;
             for (int i = 0; i < save.BandSeats.Count; i++)
                 if (save.BandSeats[i] != 0 && save.FindMonster(save.BandSeats[i]) != null) return ConcertResult.Played;
             return ConcertResult.NoMembers;
@@ -315,6 +324,15 @@ namespace BrambleSong.Logic
         public static ConcertResult Perform(SaveData save, BandSongId song, IRandom random, List<MonsterInstance> members,
             List<BandCombo> combos, List<BandCombo> newCombos, out int coins, out int levelUps)
         {
+            return Perform(save, song, random, members, combos, newCombos, 1.0, out coins, out levelUps);
+        }
+
+        /// <summary>
+        /// 공연 보상을 받는다(하루 한 번). multiplier는 연주 결과 배율(랭크 × 난이도 × 챌린지, BandRecords).
+        /// </summary>
+        public static ConcertResult Perform(SaveData save, BandSongId song, IRandom random, List<MonsterInstance> members,
+            List<BandCombo> combos, List<BandCombo> newCombos, double multiplier, out int coins, out int levelUps)
+        {
             coins = 0;
             levelUps = 0;
             newCombos.Clear();
@@ -323,7 +341,7 @@ namespace BrambleSong.Logic
             if (check != ConcertResult.Played) return check;
             Members(save, members);
             Combos(members, song, combos);
-            coins = PreviewCoins(members, combos);
+            coins = (int)System.Math.Round(PreviewCoins(members, combos) * System.Math.Max(0, multiplier));
             save.Coins += coins;
             save.ConcertDay = save.Day;
             save.ConcertsDone++;
