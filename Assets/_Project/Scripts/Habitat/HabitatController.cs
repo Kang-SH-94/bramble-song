@@ -675,6 +675,7 @@ namespace BrambleSong
             {
                 // 얻을 것이 없으면 토막 소리가 끝난 뒤 악기를 저절로 넣는다(사용자 요청). 이유를 머리 위에 분명히 적는다.
                 PlayResult(PlayVerdict.Info, Hud.Text("play.nothing_lower", "근처에 얻을 것이 없어 악기를 넣어요"));
+                Say(Hud.Text("play.nothing_lower", "근처에 얻을 것이 없어 악기를 넣어요")); // 넣은 뒤 머리 위 줄은 지워지니 알림 칸에도 남긴다
                 autoLowerAt = Elapsed + (float)(Sound.PhraseSeconds + AutoLowerRules.LowerAfterPhrasePadding);
             }
             else if (!resultThisPhrase && !SongWatch.HasValue && !handled)
