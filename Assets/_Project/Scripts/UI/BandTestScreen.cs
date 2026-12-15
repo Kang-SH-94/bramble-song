@@ -15,11 +15,13 @@ namespace BrambleSong.UI
 {
     public sealed class BandTestScreen : MenuScreen
     {
-        // 줄: 곡, 난이도, 편성, 자리 5개, 빠르기, 도전 5개, 시작
-        // 편성은 추천 6가지 + "직접 고르기". 직접 고르기면 자리 줄에서 ←→로 라비를 한 마리씩 바꾼다(실제 무대처럼).
+        // 줄: 곡, 난이도, 편성, 자리 5개, 빠르기, 자동 연주, 도전 5개, 시작
+        // 편성은 추천 6가지 + "직접 고르기". 직접 고르기면 자리 줄을 눌러(Enter·클릭) 라비 고르기 창을 연다(31종을 ←→로 하나씩 넘기면 오래 걸려서).
+        // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
         private const int RowSong = 0, RowDifficulty = 1, RowLineup = 2, RowSeatFirst = 3;
         private static readonly int RowSpeed = RowSeatFirst + BandRules.MaxSeats;
-        private static readonly int RowModFirst = RowSpeed + 1;
+        private static readonly int RowAuto = RowSpeed + 1;
+        private static readonly int RowModFirst = RowAuto + 1;
         private static readonly int RowStart = RowModFirst + BandModifiers.All.Length;
         private static readonly int RowCount = RowStart + 1;
 
@@ -47,21 +49,39 @@ namespace BrambleSong.UI
         private int rectsForW, rectsForH;
         private string title, help, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
 
+        private bool autoPlay;
+
+        // ---- 라비 고르기 창: 세로 PickRows줄 × 가로 칸. 칸 순서는 위→아래, 다음 열(←→는 열을 옮긴다). 0번 칸은 "비우기" ----
+        private const int PickRows = 8, PickCellW = 200, PickCellH = 22, PickTop = 84;
+        private int pickingSeat = -1; // 고르는 중인 자리(없으면 -1)
+        private int listCursor;       // 고르기 창을 닫으면 돌아갈 목록 칸
+        private string[] pickText = new string[0];
+        private string pickTitle;
+        private UiRect[] pickRects = new UiRect[0];
+        private int pickRectsW, pickRectsH;
+        private bool Picking { get { return pickingSeat >= 0; } }
+
         private GameObject host;
         private BandConcert concert;
         private VillageContext ctx;
         private bool playing;
 
-        public override int ItemCount { get { return playing ? 0 : RowCount; } }
+        public override int ItemCount { get { return playing ? 0 : Picking ? allSpecies.Count + 1 : RowCount; } }
 
         public override UiRect ItemRect(int index)
         {
+            if (Picking)
+            {
+                EnsurePickRects();
+                return pickRects[index];
+            }
             EnsureRects();
             return rects[index];
         }
 
         public override bool Selectable(int index)
         {
+            if (Picking) return true;
             // 추천 편성일 때 자리 줄은 보여 주기만 한다(바꾸려면 편성을 "직접 고르기"로).
             if (index >= RowSeatFirst && index < RowSeatFirst + BandRules.MaxSeats) return lineup == CustomLineup;
             return true;
@@ -121,6 +141,11 @@ namespace BrambleSong.UI
             actPlay = Loc.Get("dev.bandtest.choose");
             actBack = Loc.Get("action.cancel");
             for (int i = 0; i < RowCount; i++) RowText(i);
+            // 고르기 창 칸 글: 0번은 비우기, 나머지는 이름 · 파트(글을 바꿀 때만 만든다).
+            pickText = new string[allSpecies.Count + 1];
+            pickText[0] = Loc.Get("dev.bandtest.empty");
+            for (int i = 0; i < allSpecies.Count; i++)
+                pickText[i + 1] = HintText.MonsterName(allSpecies[i]) + " · " + StagePanel.PartName(BandRules.VoiceOf(MonsterCatalog.Get(allSpecies[i])).Part);
             RebuildCombos();
         }
 
@@ -179,6 +204,7 @@ namespace BrambleSong.UI
             }
             else if (i == RowSpeed)
                 rowText[i] = Loc.Get("dev.bandtest.speed") + "   ◀ " + Mathf.RoundToInt((float)(BandPractice.Speeds[speed] * 100)) + "% ▶";
+            else if (i == RowAuto) rowText[i] = Loc.Get("dev.bandtest.auto") + "   " + Loc.Get(autoPlay ? "dev.bandtest.on" : "dev.bandtest.off");
             else if (i == RowStart) rowText[i] = Loc.Get("dev.bandtest.start");
             else
             {
@@ -205,11 +231,57 @@ namespace BrambleSong.UI
             if (rects.Length == RowCount && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.VerticalList(w, h, RowCount, 480, 72);
+            // 줄이 18개라 보통 목록(줄 간격 26)으로는 아래 키 안내 줄과 겹친다. 간격 24로 촘촘히(540 높이에서 마지막 줄 끝 500).
+            rects = new UiRect[RowCount];
+            int x = (w - 480) / 2;
+            for (int i = 0; i < RowCount; i++) rects[i] = new UiRect(x, 70 + i * (MenuLayout.RowHeight + 2), 480, MenuLayout.RowHeight);
+        }
+
+        private void EnsurePickRects()
+        {
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            int n = allSpecies.Count + 1;
+            if (pickRects.Length == n && w == pickRectsW && h == pickRectsH) return;
+            pickRectsW = w;
+            pickRectsH = h;
+            pickRects = new UiRect[n];
+            int cols = (n + PickRows - 1) / PickRows;
+            int left = (w - cols * PickCellW) / 2;
+            for (int i = 0; i < n; i++)
+                pickRects[i] = new UiRect(left + (i / PickRows) * PickCellW, PickTop + (i % PickRows) * (PickCellH + 2), PickCellW - 8, PickCellH);
+        }
+
+        private void OpenPicker(int seat)
+        {
+            listCursor = Cursor.Index;
+            pickingSeat = seat;
+            pickTitle = Loc.Format("dev.bandtest.pick_title", seat + 1);
+            int cur = seatSpecies[seat] == null ? 0 : allSpecies.IndexOf(seatSpecies[seat]) + 1;
+            Cursor.Set(cur < 0 ? 0 : cur);
+            UiAudio.Play(UiSfx.Confirm);
+        }
+
+        private void ClosePicker()
+        {
+            pickingSeat = -1;
+            Cursor.Set(listCursor);
+        }
+
+        protected override void Back()
+        {
+            if (Picking) { ClosePicker(); UiAudio.Play(UiSfx.Back); return; }
+            base.Back();
         }
 
         protected override void Step(int index, int direction)
         {
+            if (Picking)
+            {
+                // ←→는 옆 열로(같은 줄). 끝 열 밖이면 그대로.
+                int next = index + direction * PickRows;
+                if (next >= 0 && next < ItemCount) { Cursor.Set(next); UiAudio.Play(UiSfx.Move); }
+                return;
+            }
             if (index == RowSong) song = Wrap(song + direction, BandSongBook.Order.Length);
             else if (index == RowDifficulty) difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
             else if (index == RowLineup)
@@ -221,6 +293,7 @@ namespace BrambleSong.UI
             else if (index >= RowSeatFirst && index < RowSeatFirst + BandRules.MaxSeats)
             {
                 if (lineup != CustomLineup) { UiAudio.Play(UiSfx.Denied); return; }
+                // ←→: 이름 순으로 한 칸씩(가까운 종 바꾸기). 많이 옮길 때는 Enter로 고르기 창.
                 // 비어 있음(-1) → 종 0 → … → 마지막 종 → 비어 있음
                 int seat = index - RowSeatFirst;
                 int cur = seatSpecies[seat] == null ? -1 : allSpecies.IndexOf(seatSpecies[seat]);
@@ -228,6 +301,7 @@ namespace BrambleSong.UI
                 seatSpecies[seat] = next < 0 ? null : allSpecies[next];
             }
             else if (index == RowSpeed) speed = Wrap(speed + direction, BandPractice.Speeds.Length);
+            else if (index == RowAuto) autoPlay = !autoPlay;
             else if (index >= RowModFirst && index < RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
             else { UiAudio.Play(UiSfx.Denied); return; }
             RowText(index);
@@ -242,6 +316,22 @@ namespace BrambleSong.UI
 
         protected override void Activate(int index)
         {
+            if (Picking)
+            {
+                seatSpecies[pickingSeat] = index == 0 ? null : allSpecies[index - 1];
+                int row = RowSeatFirst + pickingSeat;
+                ClosePicker();
+                RowText(row);
+                RebuildCombos();
+                UiAudio.Play(UiSfx.Confirm);
+                return;
+            }
+            if (index >= RowSeatFirst && index < RowSeatFirst + BandRules.MaxSeats)
+            {
+                if (lineup != CustomLineup) { UiAudio.Play(UiSfx.Denied); return; }
+                OpenPicker(index - RowSeatFirst);
+                return;
+            }
             if (index >= RowModFirst && index < RowStart) { Step(index, 1); return; }
             if (index != RowStart) { Step(index, 1); return; }
             UiAudio.Play(UiSfx.Confirm);
@@ -257,6 +347,7 @@ namespace BrambleSong.UI
             var s = BandSongBook.Get(id);
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
             // 연습으로 돌린다: 곡 전체 구간, 고른 빠르기, 반복 없음. 기록·보상은 남지 않는다.
+            concert.AutoPlay = autoPlay;
             playing = concert.BeginPractice(id, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), BandPractice.Speeds[speed], false);
             if (!playing) UiAudio.Play(UiSfx.Denied);
         }
@@ -301,14 +392,35 @@ namespace BrambleSong.UI
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             TitleBackdrop.Draw(w, h);
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
+            if (Picking)
+            {
+                DrawPicker(w, h);
+                return;
+            }
             EnsureRects();
-            // 줄이 많아(16줄) 위쪽을 촘촘히: 제목, 안내, 지금 편성의 궁합, 그 아래 목록.
+            // 줄이 많아(17줄) 위쪽을 촘촘히: 제목, 안내, 지금 편성의 궁합, 그 아래 목록.
             MenuDraw.Text(new UiRect(0, 6, w, 26), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             MenuDraw.Text(new UiRect(0, 32, w, 18), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
             MenuDraw.Text(new UiRect(0, 50, w, 18), comboLine, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             for (int i = 0; i < RowCount; i++)
                 MenuDraw.Item(rects[i], rowText[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
 
+            var bar = MenuLayout.BottomBar(w, h);
+            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
+            int x = bar.X + (bar.W - total) / 2;
+            x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);
+            x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actPlay);
+            MenuDraw.KeyHint(x, bar.Y, keyBack, actBack);
+        }
+
+        private void DrawPicker(int w, int h)
+        {
+            EnsurePickRects();
+            MenuDraw.Text(new UiRect(0, 6, w, 26), pickTitle, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            MenuDraw.Text(new UiRect(0, 32, w, 18), comboLine, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            int n = allSpecies.Count + 1;
+            for (int i = 0; i < n; i++)
+                MenuDraw.Item(pickRects[i], pickText[i], i == Selected, true, TextAnchor.MiddleLeft);
             var bar = MenuLayout.BottomBar(w, h);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
             int x = bar.X + (bar.W - total) / 2;

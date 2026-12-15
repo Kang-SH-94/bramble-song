@@ -72,6 +72,11 @@ namespace BrambleSong.Village
 
         public bool Active { get { return State != Phase.Idle; } }
 
+        /// <summary>자동 연주(시험용, 공연 테스트 메뉴에서만 켠다): 노트를 정확한 박에 대신 쳐 준다(BandAutoPlay).</summary>
+        public bool AutoPlay;
+        private readonly List<int> autoLanes = new List<int>();
+        private readonly double[] autoUpAt = new double[8];
+
         /// <summary>곡 시작부터 판정 시각(초). 시작 전이면 음수.</summary>
         public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
 
@@ -225,6 +230,29 @@ namespace BrambleSong.Village
             }
 
             double t = SongTime;
+            if (AutoPlay)
+            {
+                // 자동 연주: 키는 읽지 않는다(눌러도 놓침이 생기지 않게). 누른 칸은 잠깐(홀드는 끝까지) 빛난다.
+                BandAutoPlay.Step(Session, t, autoLanes);
+                for (int i = 0; i < autoLanes.Count; i++)
+                {
+                    int lane = autoLanes[i];
+                    if (lane < 0 || lane >= LaneDown.Length) continue;
+                    LaneDown[lane] = true;
+                    autoUpAt[lane] = t + 0.1;
+                    MarkHit(lane, BandJudge.Perfect, t);
+                }
+                for (int lane = 0; lane < LaneDown.Length; lane++)
+                    if (LaneDown[lane] && t >= autoUpAt[lane] && !Session.IsHoldingLane(lane)) LaneDown[lane] = false;
+                Session.Tick(t);
+                PlayHits(t);
+                if (Session.Finished && t > endTime + tailSeconds || t > endTime + tailSeconds + 4)
+                {
+                    if (Practice) FinishPractice();
+                    else Finish();
+                }
+                return;
+            }
             int key = PlayInput.RhythmPressedFor(KeyCount);
             if (key >= 0)
             {
