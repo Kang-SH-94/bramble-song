@@ -127,6 +127,9 @@ namespace BrambleSong.Logic
 
         /// <summary>기능 스위치: 몸짓 방식에서 반주(곡)를 깔지. 끄면 가이드 박·라비 울음·내 가락만 들린다.</summary>
         public static readonly bool BackingEnabled = false;
+
+        /// <summary>기능 스위치: 편안함이 다 차도 지금 주고받기(대답 마디) 끝까지 치고 끝낸다. 끄면 다 찬 순간 끝난다.</summary>
+        public static readonly bool FinishAtCycleEnd = true;
         /// <summary>괴물 부름 마디 박 수.</summary>
         public const int CallBeats = 4;
         /// <summary>내 대답 마디 박 수.</summary>
