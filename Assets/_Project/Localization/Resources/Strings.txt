@@ -774,6 +774,7 @@ building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽�
 building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 band.tab.band	악단	Band	楽団	乐团
 band.tab.combos	궁합	Combos	相性	搭配
+band.tab.records	기록	Records	記録	记录
 band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
@@ -857,6 +858,18 @@ band.mod.hidden	노트 숨김	Hidden	ノーツ隠し	隐藏音符
 band.mod.mirror	거울	Mirror	ミラー	镜像
 band.mod.sudden	놓치면 끝	Sudden Death	ミスで終わり	失误即止
 band.mod.blind	블라인드	Blind	ブラインド	盲打
+band.weekly.title	이번 주 공연 의뢰 · {0}일 남음	This week's request · {0} days left	今週の公演依頼・残り{0}日	本周演出委托・剩余{0}天
+band.weekly.reward	보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알	Reward: +{0} Mel · Fang +{1} · a golden egg from a stage Labi	報酬:+{0}メル・牙+{1}・舞台のラビの金色の卵	奖励:+{0}梅尔・獠牙+{1}・舞台拉比的金色蛋
+band.weekly.state_done	이번 주 의뢰를 깼어요! 다음 주에 새 의뢰가 와요	Request cleared! A new one comes next week	今週の依頼クリア!来週新しい依頼が来ます	本周委托完成!下周会有新委托
+band.weekly.state_open	오늘 공연 보상을 받은 뒤에도 의뢰는 도전할 수 있어요	You can still try this after today's reward	今日の報酬の後も依頼には挑戦できます	领取今日奖励后仍可挑战委托
+band.weekly.pick	이 곡으로 맞추기	Set up this song	この曲に合わせる	设为此曲
+band.weekly.done	이번 주 공연 의뢰 성공! +{0}멜, 송곳니 +{1}	Weekly request cleared! +{0} Mel, Fang +{1}	今週の依頼成功!+{0}メル、牙+{1}	本周委托成功!+{0}梅尔,獠牙+{1}
+band.weekly.cond.rank	조건: {0} 이상	Goal: {0} or better	条件:{0}以上	条件:{0}以上
+band.weekly.cond.without	조건: {0} 파트 없이 A 이상	Goal: A or better without {0}	条件:{0}パートなしでA以上	条件:不用{0}声部达到A以上
+band.weekly.cond.combo	조건: 궁합 '{0}'을 이루고 A 이상	Goal: A or better with combo '{0}'	条件:相性「{0}」でA以上	条件:达成搭配「{0}」并A以上
+band.weekly.cond.mod	조건: 도전 '{0}'을 켜고 A 이상	Goal: A or better with '{0}' on	条件:チャレンジ「{0}」でA以上	条件:开启挑战「{0}」并A以上
+band.weekly.cond.full	조건: 풀 콤보	Goal: Full combo	条件:フルコンボ	条件:全连
+band.records.title	곡별 최고 랭크 (★ 풀 콤보)	Best rank per song (★ full combo)	曲ごとの最高ランク(★フルコンボ)	各曲最高评级(★全连)
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
 band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
 band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)

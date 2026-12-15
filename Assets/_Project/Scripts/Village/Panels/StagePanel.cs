@@ -47,6 +47,12 @@ namespace BrambleSong.Village
         private string modTitle, modLine;
         private string diffTitle, rewardLine, previewLabel, stopPreviewLabel, startLabel, recordLine;
         private int seatCount;
+        // 기록 탭: 주간 의뢰 카드 + 곡별 최고 랭크 표
+        private string weeklyTitle, weeklyTarget, weeklyCond, weeklyReward, weeklyState, weeklyPickLabel, recordsTitle;
+        private bool weeklyDone;
+        private readonly string[] recordSongNames = new string[BandSongBook.Order.Length];
+        private readonly string[,] recordCells = new string[BandSongBook.Order.Length, BandChart.DifficultyCount];
+        private const float WeeklyH = 104, RecordRowH = 20;
 
 
         public StagePanel(VillageContext ctx, BandConcertPlayer player, BandConcert concert) : base(ctx)
@@ -67,12 +73,13 @@ namespace BrambleSong.Village
                 if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return null;
                 return new[]
                 {
-                    VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("village.tab.building", "건물"),
+                    VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("band.tab.records", "기록"),
+                    VillageText.Get("village.tab.building", "건물"),
                 };
             }
         }
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 2; } }
+        private bool ShowsBuilding { get { return Tabs == null || Tab == 3; } }
 
         public override void Open()
         {
@@ -110,6 +117,7 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
+            if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
             for (int i = 0; i < save.BandSeats.Count; i++) now = now * 31 + save.BandSeats[i];
             if (now == stamp) return;
             stamp = now;
@@ -207,6 +215,8 @@ namespace BrambleSong.Village
                 pickPortraits.Add(Portrait(m));
             }
 
+            RebuildRecords(save);
+
             comboCount = VillageText.Format("band.combo.found", "찾은 궁합 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
             for (int i = 0; i < BandRules.ComboCount; i++)
             {
@@ -236,6 +246,7 @@ namespace BrambleSong.Village
             Rebuild();
             float s = VillageGui.S;
             if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + 6) * s;
+            if (Tab == 2) return RecordsHeight() * s;
             return (4 + 20 + SeatH + 6 + SongH + 6 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
         }
 
@@ -245,6 +256,7 @@ namespace BrambleSong.Village
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
             if (Tab == 1) { DrawCombos(r); return; }
+            if (Tab == 2) { DrawRecords(r); return; }
             float s = VillageGui.S;
             var save = Ctx.Save;
             bool playing = player != null && player.Playing;
@@ -394,6 +406,103 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(row.x + 8 * s, row.y + 17 * s, row.width - 16 * s, 16 * s), comboDescs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 y += (ComboRowH + 18) * s;
             }
+        }
+
+        // ---------- 기록 탭 ----------
+
+        /// <summary>기록 탭 높이(논리 픽셀). 순위표 칸을 더할 때 여기만 늘린다.</summary>
+        private float RecordsHeight()
+        {
+            return 4 + 20 + WeeklyH + 10 + 20 + BandSongBook.Order.Length * (RecordRowH + 2) + 6;
+        }
+
+        private void RebuildRecords(SaveData save)
+        {
+            bool changed;
+            var w = BandWeeklyRules.Current(save, out changed);
+            if (changed) Ctx.Commit(); // 처음 본 의뢰를 저장에 적어 두어 주 중간에 바뀌지 않게
+            weeklyDone = w.Done;
+            weeklyTitle = VillageText.Format("band.weekly.title", "이번 주 공연 의뢰 · {0}일 남음", BandWeeklyRules.DaysLeft(save.Day));
+            weeklyTarget = SongName((BandSongId)w.Song) + " · " + DifficultyName((BandDifficulty)w.Difficulty) + " "
+                + BandChart.KeyCount((BandDifficulty)w.Difficulty) + VillageText.Get("band.keys", "키");
+            weeklyCond = WeeklyConditionText(w);
+            weeklyReward = VillageText.Format("band.weekly.reward", "보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알", BandWeeklyRules.RewardCoins(w), BandWeeklyRules.FangReward);
+            weeklyState = w.Done ? VillageText.Get("band.weekly.state_done", "이번 주 의뢰를 깼어요! 다음 주에 새 의뢰가 와요")
+                : VillageText.Get("band.weekly.state_open", "오늘 공연 보상을 받은 뒤에도 의뢰는 도전할 수 있어요");
+            weeklyPickLabel = VillageText.Get("band.weekly.pick", "이 곡으로 맞추기");
+            recordsTitle = VillageText.Get("band.records.title", "곡별 최고 랭크 (★ 풀 콤보)");
+            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            {
+                var id = BandSongBook.Order[i];
+                recordSongNames[i] = BandSongBook.IsUnlocked(save, id) ? SongName(id) : VillageText.Get("band.song.locked", "악보 필요");
+                for (int d = 0; d < BandChart.DifficultyCount; d++)
+                {
+                    var rec = BandRecords.Find(save, id, (BandDifficulty)d);
+                    string rank = rec != null && rec.BestScore > 0 ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : "-";
+                    recordCells[i, d] = DifficultyName((BandDifficulty)d) + " " + rank;
+                }
+            }
+        }
+
+        public static string WeeklyConditionText(BandWeeklyData w)
+        {
+            switch ((BandWeeklyCondition)w.Condition)
+            {
+                case BandWeeklyCondition.RankAtLeast:
+                    return VillageText.Format("band.weekly.cond.rank", "조건: {0} 이상", BandPlaySession.RankText((BandRank)w.Param));
+                case BandWeeklyCondition.WithoutPart:
+                    return VillageText.Format("band.weekly.cond.without", "조건: {0} 파트 없이 A 이상", PartName((BandPart)w.Param));
+                case BandWeeklyCondition.WithCombo:
+                    return VillageText.Format("band.weekly.cond.combo", "조건: 궁합 '{0}'을 이루고 A 이상", ComboName((BandCombo)w.Param));
+                case BandWeeklyCondition.WithModifier:
+                    return VillageText.Format("band.weekly.cond.mod", "조건: 도전 '{0}'을 켜고 A 이상", ModifierName((BandModifier)w.Param));
+                default:
+                    return VillageText.Get("band.weekly.cond.full", "조건: 풀 콤보");
+            }
+        }
+
+        private void DrawRecords(Rect r)
+        {
+            float s = VillageGui.S;
+            var save = Ctx.Save;
+            float y = r.y + 4 * s;
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), weeklyTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            y += 20 * s;
+            var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, WeeklyH * s);
+            VillageGui.Card(card, weeklyDone);
+            float lx = card.x + 8 * s, lw = card.width - 16 * s;
+            VillageGui.Label(new Rect(lx, card.y + 4 * s, lw, 18 * s), weeklyTarget, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            VillageGui.Label(new Rect(lx, card.y + 22 * s, lw, 18 * s), weeklyCond, VillageGui.BodySize, TextAnchor.MiddleLeft, false);
+            VillageGui.Label(new Rect(lx, card.y + 40 * s, lw, 18 * s), weeklyReward, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Good);
+            VillageGui.Label(new Rect(lx, card.y + 58 * s, lw, 18 * s), weeklyState, VillageGui.BodySize, TextAnchor.MiddleLeft, false, weeklyDone ? VillageGui.Gold : VillageGui.Dim);
+            var w = save.BandWeekly;
+            bool open = w != null && !weeklyDone && BandSongBook.IsUnlocked(save, (BandSongId)w.Song);
+            if (VillageGui.Button(new Rect(card.xMax - 128 * s, card.y + 78 * s, 120 * s, 22 * s), weeklyPickLabel, open)) PickWeekly(w);
+            y += (WeeklyH + 10) * s;
+
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), recordsTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            y += 20 * s;
+            float nameW = 84 * s;
+            float cw = (r.width - 16 * s - nameW) / BandChart.DifficultyCount;
+            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            {
+                VillageGui.Label(new Rect(r.x + 8 * s, y, nameW, RecordRowH * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false);
+                for (int d = 0; d < BandChart.DifficultyCount; d++)
+                    VillageGui.Label(new Rect(r.x + 8 * s + nameW + d * cw, y, cw, RecordRowH * s), recordCells[i, d], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                y += (RecordRowH + 2) * s;
+            }
+        }
+
+        /// <summary>의뢰의 곡·난이도(도전 조건이면 그 도전도)를 골라 두고 악단 탭으로 돌아간다.</summary>
+        private void PickWeekly(BandWeeklyData w)
+        {
+            var save = Ctx.Save;
+            save.BandSong = w.Song;
+            save.BandDifficultyPick = w.Difficulty;
+            if ((BandWeeklyCondition)w.Condition == BandWeeklyCondition.WithModifier) save.BandModifierPick |= w.Param;
+            AudioService.PlaySfx(SoundKeys.UiConfirm);
+            Ctx.Commit();
+            Tab = 0;
         }
 
         private void Toggle(int monsterId)
