@@ -151,7 +151,8 @@ namespace BrambleSong
             float tx = Mathf.Round(r.center.x);
             for (int i = 0; i < 3; i++)
                 UiSkin.Fill(new Rect(tx - (3 - i) * s, r.yMax + i * s, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
-            Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
+            if (ctrl.PromptIsInstrument) Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Instrument"), text, ClickAction.Instrument);
+            else Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
 
         /// <summary>탐험 중 알림 칸 너비(설계 픽셀). 글은 CalcHeight로 줄을 늘리니 잘리지 않는다.</summary>
@@ -379,12 +380,13 @@ namespace BrambleSong
                         Hud.Fill(new Rect(x0, y + 21 * s, x - x0 - 10 * s, 2 * s), new Color(0.62f, 0.86f, 0.78f));
                 }
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
-                Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.lower", "넣기"), ClickAction.Interact);
+                Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.lower", "넣기"), ClickAction.Instrument);
                 return;
             }
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("key.move", "이동"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), Hud.Text("key.sneak", "살금살금"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.inspect", "살피기·줍기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;

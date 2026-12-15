@@ -95,6 +95,7 @@ action.rhythm8	리듬: 입 (8키)	Rhythm: Mouth (8 keys)	リズム: 口 (8キー
 action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
 action.interact	살펴보기 / 달래기	Interact / Soothe	調べる / なだめる	调查 / 安抚
 action.cheer	응원 연주	Cheer	応援演奏	助威演奏
+action.instrument	악기 꺼내기·넣기	Instrument out / away	楽器を出す・しまう	拿出/收起乐器
 action.pause	일시정지	Pause	ポーズ	暂停
 action.confirm	고르기	Select	決定	确定
 action.cancel	뒤로	Back	戻る	返回
@@ -739,8 +740,11 @@ phrase.swell	포근한 화음	Swell	ふくらむ和音	温暖和弦
 phrase.bounce	통통 가락	Bounce	はずむ調べ	跳跃旋律
 phrase.trill	반짝 떨림	Trill	きらめくトリル	闪烁颤音
 key.play	악기 꺼내기	Play	楽器を出す	拿出乐器
+key.inspect	살피기·줍기	Search / pick up	調べる・拾う	查看/拾取
 key.lower	넣기	Put away	しまう	收起
 habitat.prompt.play	악기 꺼내기	Take out instrument	楽器を出す	拿出乐器
+habitat.prompt.bush	덤불 살피기	Search the bush	茂みを調べる	查看灌木
+habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! [{0}]로 악기를 꺼내 들려줘요.	A Labi is hiding in the bush! Press [{0}] to take out your instrument and play for it.	茂みにラビが隠れています！[{0}]で楽器を出して聴かせよう。	灌木里藏着拉比！按 [{0}] 拿出乐器演奏给它听。
 habitat.has_target_play	어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요.	A bush is rustling somewhere. Sneak close, take out your instrument (E) and play.	どこかで茂みが揺れています。そっと近づき楽器を出して(E)調べを聞かせよう。	某处的草丛在晃动。悄悄靠近，拿出乐器(E)演奏旋律吧。
 trail.enter_play	입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요.	Glinting tracks lie near the entrance. Play beside them and an echo shows the way.	入口の近くにきらめく足あとがあります。そばで奏でるとこだまが道を教えてくれます。	入口附近有闪光的痕迹。在旁边演奏，回声会指引道路。
 trail.bush_favorite	메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.	The echo carries the bushes' favorite phrase: {0}.	こだまに茂みの好きな調べ「{0}」がまじっています。	回声里夹着草丛喜欢的旋律：{0}。
