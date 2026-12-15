@@ -122,7 +122,7 @@ namespace BrambleSong.Logic
         /// </summary>
         public const double NeighborGrace = 0.4;
 
-        /// <summary>기능 스위치: 부름·대답 마디에도 박마다 은은한 박 소리(메트로놈)를 깐다.</summary>
+        /// <summary>기능 스위치: 모든 박(세기 마디 포함)에 끊김 없이 은은한 박 소리(메트로놈)를 깐다.</summary>
         public static readonly bool GuideBeatsEnabled = true;
 
         /// <summary>기능 스위치: 몸짓 방식에서 반주(곡)를 깔지. 끄면 가이드 박·라비 울음·내 가락만 들린다.</summary>
