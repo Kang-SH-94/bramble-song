@@ -951,6 +951,10 @@ band.practice.loop_off	한 번만	Once	1回だけ	仅一次
 band.practice.start	연습 시작	Start practice	練習開始	开始练习
 band.practice.calibrate	박 보정 (지금 {0}ms)	Calibrate timing (now {0}ms)	タイミング調整(今 {0}ms)	节拍校准(当前 {0}ms)
 band.practice.result	연습이라 기록과 보상은 없어요	Practice: no records or rewards	練習なので記録と報酬はありません	练习不计记录和奖励
+band.result.timing	누른 때 {0}ms · 흔들림 ±{1}ms	Timing {0}ms · spread ±{1}ms	タイミング {0}ms・ぶれ ±{1}ms	时机 {0}ms・波动 ±{1}ms
+band.result.timing_hint	늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천	Always {0}. Try Audio Offset {1}ms	いつも{0}。音ズレ補正 {1}ms がおすすめ	总是{0}。建议声音校准 {1}ms
+band.result.late	늦게	late	遅れて	晚
+band.result.early	일찍	early	早めに	早
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋

@@ -81,6 +81,21 @@ namespace BrambleSong.Logic
 
         public bool Finished { get { return Failed || Judged >= Units; } }
 
+        /// <summary>길 lane에서 now와 가장 가까운 노트 시각(이미 판정된 노트 포함). lane이 −1이면 모든 길. 없으면 NaN. 누를 때만 부른다(기록용).</summary>
+        public double NearestNoteTime(int lane, double now)
+        {
+            double best = double.NaN, bestDiff = double.MaxValue;
+            for (int i = 0; i < notes.Count; i++)
+            {
+                if (lane >= 0 && notes[i].Lane != lane) continue;
+                double t = TimeOf(notes[i]);
+                double diff = System.Math.Abs(t - now);
+                if (diff < bestDiff) { bestDiff = diff; best = t; }
+                else if (t > now) break; // 칸 순서라 더 뒤는 더 멀다
+            }
+            return best;
+        }
+
         /// <summary>길(lane)을 now(곡 시작부터 초, 박 보정 반영)에 눌렀다.</summary>
         public BandJudge Press(int lane, double now)
         {
