@@ -171,6 +171,7 @@ namespace BrambleSong.Logic
             // 길 놓기: 파트 자리 근처에서, 같은 칸 노트·아직 눌린 홀드와 겹치지 않는 가장 가까운 길.
             var laneBusyUntil = new double[keys];
             for (int i = 0; i < keys; i++) laneBusyUntil[i] = -1;
+            int lastHoldBar = -1;
             var lastPitch = new int[BandRules.PartCount];
             var lastLane = new int[BandRules.PartCount];
             for (int i = 0; i < lastLane.Length; i++) lastLane[i] = -1;
@@ -192,8 +193,13 @@ namespace BrambleSong.Logic
                 int lane = FreeLane(want, keys, c.Step, laneBusyUntil);
                 if (lane < 0) continue; // 빈 길이 없으면 이 노트는 빼고 반주가 낸다
                 double hold = 0;
-                if (AllowsHolds(d) && n.Part != BandPart.Rhythm && n.Length >= 2)
+                // 홀드는 드물게: 주선율·베이스의 1박 반 이상 긴 음만, 마디에 하나까지(롱노트가 너무 많아 손가락으로 누르기 힘들다는 소감).
+                int barIndex = (int)(c.Step / BandSongBook.StepsPerBar);
+                if (AllowsHolds(d) && (n.Part == BandPart.Melody || n.Part == BandPart.Bass) && n.Length >= MinHoldSteps && barIndex != lastHoldBar)
+                {
                     hold = System.Math.Min(n.Length, 4); // 홀드는 2박까지(달래기 홀드와 같은 한도)
+                    lastHoldBar = barIndex;
+                }
                 // 홀드 끝이 같은 길 다음 노트를 넘지 않게 나중에 잘라 낸다.
                 laneBusyUntil[lane] = c.Step + (hold > 0 ? hold : 0.01);
                 lastLane[p] = lane;
@@ -201,6 +207,44 @@ namespace BrambleSong.Logic
                 result.Add(new BandChartNote { Step = c.Step, Lane = lane, HoldSteps = hold, Source = c.Source, Part = n.Part, Seat = n.Seat });
             }
             TrimHolds(result, grid);
+            KeepHoldsPlayable(result, keys);
+        }
+
+        /// <summary>홀드로 삼을 가장 짧은 음 길이(칸). 1박 반 미만은 한 번 누르기로 친다.</summary>
+        public const double MinHoldSteps = 3;
+
+        /// <summary>
+        /// 사람 손으로 칠 수 있게: 홀드를 누르는 동안 같은 손(키 판 같은 반쪽)으로 칠 노트가 없게 한다.
+        /// 보통·어려움은 그런 홀드를 한 번 누르기로 바꾸고(홀드가 줄어든다), 마스터는 홀드를 살리고 겹친 같은 손 노트를 뺀다
+        /// (빠진 음은 반주가 낸다). 반대 손 한 번 누르기는 마스터에서만 허락한다.
+        /// 왜: 한 손가락으로 누른 채 같은 손으로 다른 칸을 치는 배치가 많아 손가락이 꼬였다(테스트 소감).
+        /// </summary>
+        private static void KeepHoldsPlayable(List<BandChartNote> notes, int keys)
+        {
+            bool master = keys >= 8;
+            var drop = new bool[notes.Count];
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var h = notes[i];
+                if (h.HoldSteps <= 0 || drop[i]) continue;
+                double end = h.Step + h.HoldSteps;
+                bool leftHand = h.Lane < keys / 2;
+                for (int j = 0; j < notes.Count; j++)
+                {
+                    if (j == i || drop[j]) continue;
+                    var o = notes[j];
+                    if (o.Step < h.Step - 1e-6 || o.Step >= end - 1e-6) continue;
+                    bool otherHand = (o.Lane < keys / 2) != leftHand;
+                    if (master && otherHand && o.HoldSteps <= 0) continue;
+                    if (master) { drop[j] = true; continue; }
+                    h.HoldSteps = 0;
+                    break;
+                }
+                notes[i] = h;
+            }
+            int w = 0;
+            for (int i = 0; i < notes.Count; i++) if (!drop[i]) notes[w++] = notes[i];
+            notes.RemoveRange(w, notes.Count - w);
         }
 
         private static bool OnGrid(double step, double grid)

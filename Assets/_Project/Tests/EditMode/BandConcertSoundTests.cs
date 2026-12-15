@@ -92,5 +92,41 @@ namespace BrambleSong.Tests
                 foreach (var c in chart) Assert.GreaterOrEqual(arranged[c.Source].Seat, 0, "무대 반주 음은 악보에 안 들어간다");
             }
         }
+
+        [Test]
+        public void HoldsAreFewAndPlayableByHand()
+        {
+            // 롱노트가 너무 많아 손가락으로 누르기 힘들다는 소감: 마디에 하나까지, 누르는 동안 같은 손으로 칠 노트가 없게.
+            var full = new List<MonsterInstance>
+            {
+                new MonsterInstance { Id = 1, SpeciesId = "mole" }, new MonsterInstance { Id = 2, SpeciesId = "bear" },
+                new MonsterInstance { Id = 3, SpeciesId = "deer" }, new MonsterInstance { Id = 4, SpeciesId = "mouse" },
+                new MonsterInstance { Id = 5, SpeciesId = "butterfly" },
+            };
+            foreach (var id in BandSongBook.Order)
+                foreach (var d in new[] { BandDifficulty.Normal, BandDifficulty.Hard, BandDifficulty.Master })
+                {
+                    var song = BandSongBook.Get(id);
+                    var arranged = new List<BandNote>();
+                    BandArranger.Arrange(song, full, arranged);
+                    BandEmbellisher.Embellish(song, full, d, arranged);
+                    var chart = new List<BandChartNote>();
+                    BandChart.Build(song, arranged, full, d, chart);
+                    int keys = BandChart.KeyCount(d);
+                    var holdBars = new HashSet<int>();
+                    foreach (var h in chart)
+                    {
+                        if (h.HoldSteps <= 0) continue;
+                        Assert.IsTrue(holdBars.Add((int)(h.Step / BandSongBook.StepsPerBar)), id + " " + d + ": 홀드는 마디에 하나까지");
+                        foreach (var o in chart)
+                        {
+                            if (o.Step <= h.Step - 1e-6 || o.Step >= h.Step + h.HoldSteps - 1e-6) continue;
+                            if (o.Step == h.Step && o.Lane == h.Lane) continue;
+                            bool otherHand = (o.Lane < keys / 2) != (h.Lane < keys / 2);
+                            Assert.IsTrue(keys >= 8 && otherHand && o.HoldSteps <= 0, id + " " + d + ": 홀드를 누르는 동안 같은 손 노트가 있으면 안 된다");
+                        }
+                    }
+                }
+        }
     }
 }
