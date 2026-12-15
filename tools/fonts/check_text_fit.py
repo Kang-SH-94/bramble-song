@@ -52,7 +52,7 @@ RULES = [
     (r"map\.report_income", 360 - 28, 2, 11, "MapScreen 하루 마침 수입"),
     (r"map\.visit\.title", 380, 1, 12, "MapScreen 다녀온 결과 제목"),
     (r"result\.(title|title_fierce)", 380, 1, 14, "CalmHud 결과창 제목(+반짝이)"),
-    (r"monster\.[a-z]+\.ability", 682, 2, 11, "DexPanel 능력 글(초상 오른쪽)"),
+    (r"monster\.[a-z]+\.ability", 570, 4, 11, "DexPanel 능력 글(큰 초상 176 오른쪽)"),
     (r"monster\.[a-z]+\.name", 150 - 4 - 16, 1, 11, "DexPanel 목록 줄(★ 표시 포함)"),
     (r"village\.toast\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 위쪽 알림"),
     (r"neighbor\..*", 240, 3, 11, "VillageScreen 이웃 말풍선"),

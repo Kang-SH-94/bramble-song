@@ -19,6 +19,13 @@ namespace BrambleSong
         private static List<string> order;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool held;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float pokeAt = -10f;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int pokeSelected = -1;
+
+        /// <summary>큰 라비 그림 칸(배율 1). 이끼양 초상(52×40)이 3배로 들어가고, 오른쪽에 이름·능력 글이 놓인다.</summary>
+        private const float PortraitWidth = 176, PortraitHeight = 150;
 
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -28,6 +35,8 @@ namespace BrambleSong
             selected = 0;
             order = null;
             held = false;
+            pokeAt = -10f;
+            pokeSelected = -1;
         }
 
         public static void Open()
@@ -134,13 +143,36 @@ namespace BrambleSong
             var spec = MonsterCatalog.Get(id0);
             var d = save.DexFor(id0);
             float dx = r.x + lw + 30 * s, dw = r.xMax - dx - 16 * s;
-            var portrait = new Rect(dx, r.y + 36 * s, 64 * s, 64 * s);
+            // 큰 라비 그림(초상): 숨 쉬고 깜빡이며, 누르면 톡 뛴다. 못 만난 라비는 그림자로(움직임은 그대로라 살아 있는 느낌).
+            // 기능 스위치를 끄면 예전 작은 칸(64)에 게임 그림 한 장.
+            bool big = PortraitMotion.Enabled;
+            var portrait = big ? new Rect(dx, r.y + 36 * s, PortraitWidth * s, PortraitHeight * s) : new Rect(dx, r.y + 36 * s, 64 * s, 64 * s);
             UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, new Color32(30, 42, 34, 255));
-            var sp = SpriteRegistry.Frame("monster." + id0, "idle", 0);
-            var c = GUI.color;
-            if (!d.Caught) GUI.color = new Color(0, 0, 0, 0.85f); // 못 잡은 괴물은 그림자로
-            CalmHud.DrawSprite(portrait, sp);
-            GUI.color = c;
+            if (big)
+            {
+                var ev = Event.current;
+                if (ev.type == EventType.MouseDown && ev.button == 0 && portrait.Contains(ev.mousePosition))
+                {
+                    pokeAt = Time.unscaledTime;
+                    ev.Use();
+                }
+                if (selected != pokeSelected)
+                {
+                    // 다른 라비를 고르면 반갑게 한 번 뛴다(바뀐 것이 눈에 띄게).
+                    pokeSelected = selected;
+                    pokeAt = Time.unscaledTime;
+                }
+                var inner = new Rect(portrait.x + 6 * s, portrait.y + 6 * s, portrait.width - 12 * s, portrait.height - 10 * s);
+                RabiPortrait.Draw(inner, id0, Time.unscaledTime, PortraitReaction.Poke, Time.unscaledTime - pokeAt, !d.Caught);
+            }
+            else
+            {
+                var sp = SpriteRegistry.Frame("monster." + id0, "idle", 0);
+                var c = GUI.color;
+                if (!d.Caught) GUI.color = new Color(0, 0, 0, 0.85f); // 못 잡은 괴물은 그림자로
+                CalmHud.DrawSprite(portrait, sp);
+                GUI.color = c;
+            }
 
             float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
             Hud.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));

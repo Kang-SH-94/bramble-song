@@ -27,6 +27,20 @@ tools/                   자동 검사 도구, tools/art/preview.py는 Unity 없
 
 기능 폴더: `Core`(공통), `Monsters`(괴물), `Calming`(악기 알아보기·달래기·경계·사나운 괴물), `Ranch`(목장·먹이·번식·판매), `Save`(저장), `Audio`(소리 재생, 작곡·합성 코드).
 
+## 라비 초상 (도감·달래기 큰 그림)
+
+도감과 달래기 화면에는 게임 속 작은 그림과 따로 큰 라비 그림이 숨 쉬고 반응한다(`Scripts/Art/RabiPortrait.cs`, 움직임 규칙 `Scripts/Art/Logic/PortraitMotion.cs`).
+그림은 아래 순서로 찾고, 없으면 다음 것을 쓴다. 그래서 그림 파일만 넣으면 바뀌고 코드는 고치지 않는다.
+
+1. 고퀄 그림(외주·구매): `Assets/_Project/Art/Portraits/Resources/RabiPortraits/<종 id>/` 에 PNG를 넣는다.
+   - 파일 이름: `body`(꼭), `head`, `tail`, `ear`, `leg_front`, `leg_back`, 다른 모양 `head_blink`(감은 눈), `tail_alt`, `ear_alt`.
+   - 모든 층은 같은 캔버스 크기(포토샵 레이어를 캔버스 그대로 내보내기), 오른쪽을 보게, 발이 캔버스 맨 아래에 닿게.
+   - Unity에서 Texture Type(텍스처 종류)을 Sprite(스프라이트)로. 픽셀 그림이면 Filter Mode(필터) Point(포인트), 매끈한 그림이면 Bilinear(이중 선형)로 두면 칸에 꼭 맞게 키운다. 최대 1024px.
+2. 픽셀 초상(임시본): 그림 원본 `Art/Source/Portraits/<종 id>.txt` 의 `portrait.<id>.<층>` 그림. 지금은 이끼양(`sheep`)만 있다.
+3. 둘 다 없으면 게임 속 그림(`monster.<id>`)을 정수배로 키워 대기 2장과 달래기 몸짓 그림으로 움직인다.
+
+종 id는 `Scripts/Monsters/Logic/MonsterSpec.cs`의 이름(예: `fox` 가시여우, `sheep` 이끼양). 끄려면 `PortraitMotion.Enabled`를 false로.
+
 ## 자동 검사
 
 PR마다 GitHub Actions(깃허브 자동 실행)가 규칙 테스트와 `.meta` 짝 검사를 돌린다. 직접 돌리려면:
