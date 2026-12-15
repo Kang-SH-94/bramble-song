@@ -1,0 +1,41 @@
+// 역할: 이야기 장면을 띄우는 곳 한 군데. 새로 시작할 때의 도입과, 전설의 라비와 친구가 된 뒤 마을에 오면 엔딩.
+// 붙이는 곳: 없음 (정적 함수). TitleScreen이 ShowIntro를, VillageScreen이 매 프레임 TryShowEnding을 부른다.
+// 왜 마을에서 엔딩: 덤불노래새는 서식지에서 친해지는데, 그 자리 결과창·달래기 창과 겹치지 않게 하고
+//     "노래가 마을 위로 퍼진다"는 장면에 맞게 마을로 돌아왔을 때 보인다.
+using BrambleSong.Logic;
+using BrambleSong.UI;
+
+namespace BrambleSong.Story
+{
+    public static class StoryDirector
+    {
+        public static void ShowIntro()
+        {
+            if (UiRoot.Instance == null) return;
+            UiRoot.Instance.Push(new StoryScreen(StoryRules.IntroPages, "story.begin"));
+        }
+
+        /// <summary>
+        /// 엔딩을 볼 때면 띄우고 true. 다른 창(메뉴·튜토리얼 카드)이 떠 있으면 기다린다.
+        /// 띄우는 순간 "봤음"을 저장한다: Esc로 건너뛰어도 다시 뜨지 않게. (EndingDue가 매 프레임 도감을 훑지만
+        /// 도감은 수십 줄이고 할당이 없어서 괜찮다. 본 뒤에는 첫 비교에서 끝난다.)
+        /// </summary>
+        public static bool TryShowEnding(GameRoot root)
+        {
+            if (root == null || UiRoot.Instance == null || UiRoot.Instance.Top != null) return false;
+            var save = root.Save;
+            if (!StoryRules.EndingDue(save)) return false;
+            save.StoryEndingSeen = true;
+            root.StoreSave();
+            UiRoot.Instance.Push(new StoryScreen(StoryRules.EndingPages(save), "story.continue"));
+            return true;
+        }
+
+        /// <summary>개발용(마을 F6): 저장을 바꾸지 않고 엔딩 장면만 띄운다.</summary>
+        public static void ShowEndingPreview(SaveData save)
+        {
+            if (UiRoot.Instance == null || UiRoot.Instance.Top != null) return;
+            UiRoot.Instance.Push(new StoryScreen(StoryRules.EndingPages(save), "story.continue"));
+        }
+    }
+}

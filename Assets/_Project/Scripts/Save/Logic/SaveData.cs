@@ -145,6 +145,9 @@ namespace BrambleSong.Logic
         /// <summary>지금까지 저녁 연주를 한 횟수(수집 기록 "저녁 연주 10번").</summary>
         public int SerenadesDone;
 
+        /// <summary>엔딩(첫 자장가 장면)을 보았는지(StoryRules.EndingDue). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false로 읽힌다.</summary>
+        public bool StoryEndingSeen;
+
         public DexEntry DexFor(string speciesId)
         {
             foreach (var d in Dex) if (d.SpeciesId == speciesId) return d;

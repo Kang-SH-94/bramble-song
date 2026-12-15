@@ -708,3 +708,18 @@ neighbor.daon.story.2	어젯밤에 목장 라비가 흥얼거리는 걸 들었�
 neighbor.soso.story.0	마을이 한창일 땐 편지가 하루에 백 통도 넘었대요. 지금은 떠난 분들께 가는 편지뿐이에요.	When the village was thriving, over a hundred letters came a day. Now they all go to people who left.	村がにぎやかだったころは、手紙が一日百通を超えたそうです。今は去った人あての手紙ばかり。	听说村子兴旺时，一天有一百多封信。现在只剩寄给离开的人的信了。
 neighbor.soso.story.1	주소 없는 편지가 한 통 있어요. 겉봉엔 "다음 목동에게"라고만 적혀 있고요.	I have one letter with no address. The envelope just says "To the next herder."	宛先のない手紙が一通あるんです。封筒には「次の牧人へ」とだけ。	我有一封没有地址的信。信封上只写着“致下一位牧人”。
 neighbor.soso.story.2	이제 드릴게요. 옛 목동의 편지예요. "노래는 사라진 게 아니라 흩어졌을 뿐. 라비들이 기억하고 있다네."	This is yours now. From the old herder: "The song isn't gone, only scattered. The Labi remember."	どうぞ、昔の牧人の手紙です。「歌は消えたのではなく、散っただけ。ラビたちが覚えている」	给你，这是从前那位牧人的信：“歌没有消失，只是散落了。拉比们都记得。”
+story.title	첫 자장가	The First Lullaby	はじまりの子守歌	最初的摇篮曲
+story.next	다음	Next	次へ	下一页
+story.begin	시작하기	Begin	はじめる	开始
+story.continue	이어서 하기	Keep playing	つづける	继续游戏
+story.skip	건너뛰기	Skip	スキップ	跳过
+story.intro.0	아주 옛날, 세상은 한 곡의 자장가로 잠들고 깨어났어요. 사람들은 그 노래를 "첫 자장가"라고 불렀어요.	Long ago, the world fell asleep and awoke to a single lullaby. People called it "the First Lullaby."	むかしむかし、世界はひとつの子守歌で眠り、目覚めていました。人々はその歌を「はじまりの子守歌」と呼びました。	很久以前，世界随着一首摇篮曲入睡、醒来。人们称它为“最初的摇篮曲”。
+story.intro.1	노래의 조각들은 숲과 샘, 늪과 동굴에 스며들어 모습을 얻었어요. 그들이 바로 라비예요. 사람들은 라비에게 연주를 들려주며 함께 살았어요.	Pieces of the song seeped into forests, springs, swamps and caves, and took shape. These were the Labi. People lived beside them and played music for them.	歌のかけらは森や泉、沼や洞窟にしみこみ、姿を得ました。それがラビです。人々はラビに演奏を聴かせ、ともに暮らしていました。	歌的碎片渗入森林、泉边、沼泽和洞窟，化成了形体。它们就是拉比。人们为拉比演奏，与它们一起生活。
+story.intro.2	그런데 언제부턴가 노래가 흩어지기 시작했어요. 노래를 잃은 라비는 불안해져 사나워졌고, 사람들은 하나둘 마을을 떠났어요.	But one day the song began to scatter. Labi who lost their song grew uneasy and fierce, and one by one, people left the village.	ところがいつからか、歌が散りはじめました。歌を失ったラビは不安になって荒ぶり、人々はひとり、またひとりと村を去りました。	可不知从何时起，歌开始散落。失去歌声的拉比变得不安而凶猛，人们一个接一个离开了村子。
+story.intro.3	그리고 오늘, 낡은 피리 하나를 든 떠돌이 음악가가 쓸쓸한 작은 마을에 닿았어요. 텅 빈 목장, 무너진 공방 자리. 여기서부터 다시 시작해 볼까요?	And today, a wandering musician with an old flute arrives in a lonely little village. An empty ranch. The ruins of a workshop. Shall we start again from here?	そして今日、古い笛をひとつ持った旅の音楽家が、さびれた小さな村にたどり着きました。からっぽの牧場に、崩れた工房の跡。ここからもう一度はじめてみましょうか。	而今天，一位带着旧笛子的流浪乐师来到了一个冷清的小村。空荡的牧场，倒塌的工坊旧址。就从这里重新开始吧？
+story.ending.0	노래의 주인이 날개를 펴자, 라비들이 저마다 기억하던 소절이 하나로 이어졌어요.	As the keeper of the song spread its wings, the verses each Labi remembered joined into one.	歌のあるじが翼を広げると、ラビたちがそれぞれ覚えていた節がひとつにつながりました。	歌之主展开双翼，拉比们各自记得的小节连成了一首。
+story.ending.1	첫 자장가의 마지막 소절이 마을 위로 퍼졌어요. 사나웠던 라비들도 조용히 귀를 기울였어요.	The last verse of the First Lullaby spread over the village. Even the fierce Labi grew still and listened.	はじまりの子守歌の最後の節が村の上に広がりました。荒ぶっていたラビたちも、静かに耳をすませました。	最初的摇篮曲的最后一节在村子上空回荡。曾经凶猛的拉比们也静静地倾听。
+story.ending.2	떠났던 사람들에게도 노랫소리가 닿았대요. 소소의 우편 가방이 다시 편지로 가득해졌어요.	They say the song reached the people who had left, too. Soso's mailbag is full of letters again.	村を去った人たちにも歌声が届いたそうです。ソソの郵便かばんが、また手紙でいっぱいになりました。	据说歌声也传到了离开的人们那里。苏苏的邮包又装满了信。
+story.ending.fragments	공방 벽에는 네 조각을 이어 쓴 첫 자장가 악보가 걸렸어요. 보리는 그 앞에 새 무대를 짓겠다며 망치를 들었어요.	On the workshop wall hangs the First Lullaby, written out from all four pieces. Bori has picked up a hammer to build a new stage before it.	工房の壁には、四つのかけらをつないだはじまりの子守歌の楽譜がかかりました。ボリはその前に新しい舞台を建てるんだと金づちを手にしました。	工坊墙上挂起了由四个碎片连成的最初的摇篮曲乐谱。波莉拿起锤子，说要在它前面搭一座新舞台。
+story.ending.3	이야기는 여기까지예요. 하지만 목장의 하루는 계속돼요. 라비들과 함께 다음 노래를 불러요.	That is where this story ends. But life on the ranch goes on. Let's sing the next song with the Labi.	お話はここまで。でも牧場の毎日はつづきます。ラビたちといっしょに、次の歌を歌いましょう。	故事就到这里。但牧场的日子还在继续。和拉比们一起，唱下一首歌吧。
+village.song.fragments	첫 자장가 조각 {0} / {1}	First Lullaby pieces {0} / {1}	はじまりの子守歌のかけら {0} / {1}	最初的摇篮曲碎片 {0} / {1}

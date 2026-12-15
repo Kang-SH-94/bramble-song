@@ -275,6 +275,9 @@ namespace BrambleSong.Village
             if (root.FocusPaused) return;
             UpdateToast();
 
+            // 전설의 라비와 친구가 된 뒤 처음 마을에 오면 엔딩 장면(StoryDirector). 건물 창·도감이 닫혀 있을 때만.
+            if (openPanel == null && !DexPanel.IsOpen && BrambleSong.Story.StoryDirector.TryShowEnding(root)) return;
+
             // 도감(핵심 놀이 쪽 공용 창): 열려 있는 동안 위아래 고르기와 Esc·Q 닫기는 도감이 맡는다.
             if (DexPanel.IsOpen)
             {
