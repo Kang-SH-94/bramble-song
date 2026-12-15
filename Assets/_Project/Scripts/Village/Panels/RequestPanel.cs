@@ -217,7 +217,7 @@ namespace BrambleSong.Village
                 float pw = VillageGui.TextWidth(progress[i], VillageGui.BodySize, true) + 6 * s;
                 VillageGui.Label(new Rect(tx, card.y + 21 * s, tw - pw, 18 * s), goals[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
                 VillageGui.Label(new Rect(tx + tw - pw, card.y + 21 * s, pw, 18 * s), progress[i], VillageGui.BodySize, TextAnchor.MiddleRight, true, ready[i] ? VillageGui.Good : VillageGui.Short);
-                // 보상: 냥 + 덤 재료
+                // 보상: 멜 + 덤 재료
                 var row = new Rect(tx, card.y + 40 * s, tw, 16 * s);
                 float cx = VillageGui.Chip(tx, row, VillageGui.CoinIcon, rewardCoinTexts[i]);
                 if (rewardMatTexts[i] != null) VillageGui.Chip(cx, row, rewardMatIcons[i], rewardMatTexts[i]);
@@ -272,7 +272,7 @@ namespace BrambleSong.Village
                     if (MilestoneRules.Claim(Ctx.Save, d.Id))
                     {
                         AudioService.PlaySfx(SoundKeys.Coin);
-                        Ctx.Toast(VillageText.Format("village.toast.milestone", "수집 기록 보상: {0} (+{1}냥)", mileNames[i], d.RewardCoins));
+                        Ctx.Toast(VillageText.Format("village.toast.milestone", "수집 기록 보상: {0} (+{1}멜)", mileNames[i], d.RewardCoins));
                         stamp = int.MinValue;
                         Ctx.Commit();
                     }
@@ -294,7 +294,7 @@ namespace BrambleSong.Village
             int hearts = tier * FriendshipRules.HeartsPerGift;
             string what = VillageText.MaterialName(gift.Material);
             Ctx.Toast(gift.Coins > 0
-                ? VillageText.Format("village.toast.friend_gift_coins", "{0}의 선물(♥{1}): {2} {3}개, +{4}냥", who, hearts, what, gift.Amount, gift.Coins)
+                ? VillageText.Format("village.toast.friend_gift_coins", "{0}의 선물(♥{1}): {2} {3}개, +{4}멜", who, hearts, what, gift.Amount, gift.Coins)
                 : VillageText.Format("village.toast.friend_gift", "{0}의 선물(♥{1}): {2} {3}개", who, hearts, what, gift.Amount));
             if (id == NeighborId.Miru && hearts == FriendshipRules.MiruRareRumorHearts)
                 Ctx.Toast(VillageText.Get("village.toast.miru_rare", "약초꾼 미루가 이제 드문 라비 소문도 알려 줘요"));
@@ -308,7 +308,7 @@ namespace BrambleSong.Village
             FriendGift gift;
             if (!RequestRules.Complete(Ctx.Save, r, out giftTier, out gift)) return;
             AudioService.PlaySfx(SoundKeys.Coin);
-            Ctx.Toast(VillageText.Format("village.toast.request_done", "의뢰 완료: {0} (+{1}냥)", goal, r.RewardCoins));
+            Ctx.Toast(VillageText.Format("village.toast.request_done", "의뢰 완료: {0} (+{1}멜)", goal, r.RewardCoins));
             if (r.RewardMaterialAmount > 0)
                 Ctx.Toast(VillageText.Format("village.toast.request_bonus", "덤으로 {0} {1}개를 받았어요", VillageText.MaterialName(r.RewardMaterial), r.RewardMaterialAmount));
             if (giftTier > 0) ToastFriendGift((NeighborId)r.Giver, giftTier, gift);

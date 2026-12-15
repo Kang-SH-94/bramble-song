@@ -42,7 +42,7 @@ namespace BrambleSong.Tests
             return true;
         }
 
-        /// <summary>괴물 3마리(쥐, 여우, 곰)로 매일 재료를 다 모으면 첫 버전 건물·악기를 다 갖추는 날. 지금 숫자로는 약 23일(냥이 먼저 모자람).</summary>
+        /// <summary>괴물 3마리(쥐, 여우, 곰)로 매일 재료를 다 모으면 첫 버전 건물·악기를 다 갖추는 날. 지금 숫자로는 약 23일(멜이 먼저 모자람).</summary>
         private static int DaysToFinish(int seed)
         {
             var save = new SaveData();
@@ -134,7 +134,7 @@ namespace BrambleSong.Tests
         [Test]
         public void MigrateKeepsVillageProgress()
         {
-            // 옛 저장(재료 줍기 기록이 없던 형식)을 옮겨도 건물 레벨·재료·냥이 그대로다.
+            // 옛 저장(재료 줍기 기록이 없던 형식)을 옮겨도 건물 레벨·재료·멜이 그대로다.
             var save = new SaveData { Coins = 77, GatheredSpots = null };
             save.SetLevel(BuildingId.Workshop, 2);
             save.AddMaterial(CraftMaterial.Wood, 9);

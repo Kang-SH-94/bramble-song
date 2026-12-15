@@ -54,7 +54,7 @@ namespace BrambleSong.Village
             stamp = now;
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
             dayText = VillageText.Format("village.cabin.day", "{0}일째 · 오늘 남은 나들이 {1}번", save.Day, left);
-            incomeText = VillageText.Format("village.cabin.income", "오늘 밤 목장 수입 {0}냥", DayFlow.TotalIncome(save));
+            incomeText = VillageText.Format("village.cabin.income", "오늘 밤 목장 수입 {0}멜", DayFlow.TotalIncome(save));
             eggsText = save.Eggs.Count > 0 ? VillageText.Format("village.cabin.eggs", "알 {0}개가 내일 아침에 깨요", save.Eggs.Count) : null;
             sleepText = VillageText.Get("village.cabin.sleep", "자고 내일로");
             sleepConfirmText = VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left);
@@ -127,7 +127,7 @@ namespace BrambleSong.Village
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
             ReportLines.Clear();
             ReportLines.Add(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day));
-            ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}냥", report.Income));
+            ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}멜", report.Income));
             foreach (var baby in report.Hatched)
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             for (int i = 0; i < report.Gifts.Length; i++)

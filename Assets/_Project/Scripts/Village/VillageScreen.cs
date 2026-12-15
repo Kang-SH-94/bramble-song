@@ -1,5 +1,5 @@
 // 역할: 마을 화면. 마을을 그리고(땅, 길, 건물, 장식, 목장 괴물), 플레이어가 걸어 다니다 건물 앞에서 E로 창을 열고,
-//       아래쪽 길 끝으로 나가면 서식지 지도로 간다. 위쪽에 날짜·냥·재료를 보여 주고, 얻은 것은 알림으로 띄운다.
+//       아래쪽 길 끝으로 나가면 서식지 지도로 간다. 위쪽에 날짜·멜·재료를 보여 주고, 얻은 것은 알림으로 띄운다.
 // 붙이는 곳: 직접 붙이지 않는다. 게임이 켜질 때 GameRoot.ScreenFactories[Village]에 스스로 등록되고, GoTo(Village)가 만든다.
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -633,7 +633,7 @@ namespace BrambleSong.Village
                 hudMaterialsHash = matHash;
                 var sb = new System.Text.StringBuilder();
                 sb.Append(VillageText.Format("village.hud.day", "{0}일째", save.Day)).Append("   ");
-                sb.Append(VillageText.Format("village.hud.coins", "{0}냥", save.Coins));
+                sb.Append(VillageText.Format("village.hud.coins", "{0}멜", save.Coins));
                 for (int i = 0; i <= (int)CraftMaterial.Fang; i++)
                     sb.Append("   ").Append(VillageText.MaterialName((CraftMaterial)i)).Append(' ').Append(save.MaterialCount((CraftMaterial)i));
                 hudLine = sb.ToString();

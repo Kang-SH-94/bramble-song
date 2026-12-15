@@ -963,7 +963,7 @@ namespace BrambleSong
             return false;
         }
 
-        /// <summary>서식지 하나의 괴물을 모두 길들였으면 한 번 보상(냥 + 그 서식지 재료)을 주고 알린다.</summary>
+        /// <summary>서식지 하나의 괴물을 모두 길들였으면 한 번 보상(멜 + 그 서식지 재료)을 주고 알린다.</summary>
         private void GiveSetRewards()
         {
             foreach (var h in CollectionRules.NewlyCompleted(save))
@@ -976,7 +976,7 @@ namespace BrambleSong
                     summary.Materials[(int)m] += CollectionRules.SetRewardMaterials;
                 }
                 AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.7f);
-                Say(Hud.Format("habitat.set_complete", "{0}의 라비를 모두 모았어요! 보상: {1}냥과 재료", HintText.HabitatName(h), CollectionRules.SetRewardCoins));
+                Say(Hud.Format("habitat.set_complete", "{0}의 라비를 모두 모았어요! 보상: {1}멜과 재료", HintText.HabitatName(h), CollectionRules.SetRewardCoins));
             }
         }
 
@@ -1858,7 +1858,7 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 냥 +50·재료 +5,
+        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
         /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기.
         /// 출시 빌드에는 들어가지 않는다.
@@ -1878,7 +1878,7 @@ namespace BrambleSong
             {
                 save.Coins += 50;
                 for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 5);
-                Say("[시험] +50냥, 재료 +5");
+                Say("[시험] +50멜, 재료 +5");
             }
             if (k.f3Key.wasPressedThisFrame && Phase == HabitatPhase.Calm && Session != null)
             {

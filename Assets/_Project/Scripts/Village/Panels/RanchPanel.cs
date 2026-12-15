@@ -126,7 +126,7 @@ namespace BrambleSong.Village
             foreach (var m in save.Ranch)
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
-                sellLabels.Add(VillageText.Format("village.ranch.sell", "팔기 {0}냥", spec != null ? RanchRules.SellPrice(m, spec) : 0));
+                sellLabels.Add(VillageText.Format("village.ranch.sell", "팔기 {0}멜", spec != null ? RanchRules.SellPrice(m, spec) : 0));
             }
         }
 
@@ -321,7 +321,7 @@ namespace BrambleSong.Village
             save.Coins += price;
             AudioService.PlaySfx(SoundKeys.Sell);
             AudioService.PlaySfx(SoundKeys.Coin);
-            Ctx.Toast(VillageText.Format("village.toast.sold", "{0}을(를) 보냈어요. +{1}냥", name, price));
+            Ctx.Toast(VillageText.Format("village.toast.sold", "{0}을(를) 보냈어요. +{1}멜", name, price));
             version++;
             Ctx.Commit(true);
         }

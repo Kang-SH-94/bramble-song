@@ -38,7 +38,7 @@ namespace BrambleSong.Village
         /// <summary>두 번 눌러야 하는 버튼(팔기, 하루 끝내기)의 첫 누름 표시. 다른 것을 누르면 풀린다.</summary>
         protected string PendingConfirm;
 
-        // 머리줄 글(가진 냥·재료, 레벨)은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        // 머리줄 글(가진 멜·재료, 레벨)은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private readonly string[] resourceTexts = new string[1 + (int)CraftMaterial.Fang + 1];
         private string levelText, thumbKey;
         private int headerStamp = int.MinValue;
@@ -94,7 +94,7 @@ namespace BrambleSong.Village
             VillageGui.IconBottom(new Rect(thumb.x + 2 * s, thumb.y + 2 * s, thumb.width - 4 * s, thumb.height - 4 * s), thumbKey, 1);
             float tx = thumb.xMax + 10 * s;
 
-            // 가진 냥·재료 (오른쪽 위). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
+            // 가진 멜·재료 (오른쪽 위). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
             float stripW = 0;
             for (int i = 0; i < resourceTexts.Length; i++) stripW += 14 * s + VillageGui.TextWidth(resourceTexts[i]) + 10 * s;
             var strip = new Rect(area.xMax - Pad * s - stripW - 4 * s, area.y + 12 * s, stripW + 4 * s, 18 * s);

@@ -487,9 +487,9 @@ namespace BrambleSong
             resDesc = HintText.MonsterDescription(res.Spec.Id);
             resStats = Hud.Format("result.stats", "체력 {0} · 힘 {1} · 빠르기 {2}", m.Hp, m.Attack, m.Speed);
             int income = RanchRules.DailyIncome(m, res.Spec, false);
-            resIncome = Hud.Format("result.income", "목장에 두면 하루 {0}냥 (좋아하는 구역이면 더)", income);
+            resIncome = Hud.Format("result.income", "목장에 두면 하루 {0}멜 (좋아하는 구역이면 더)", income);
             resRhythm = Hud.Format("result.rhythm", "완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}", res.Perfect, res.Good, res.Miss, res.BestCombo);
-            resReward = Hud.Format("result.reward", "보상 +{0}냥", res.Reward);
+            resReward = Hud.Format("result.reward", "보상 +{0}멜", res.Reward);
             if (res.RankBonus > 0) resReward += " " + Hud.Format("result.rank_bonus", "(연주 {0} +{1})", resRank, res.RankBonus);
             if (res.Fierce) resReward += " · " + Hud.Format("result.fang", "{0} +{1}", HintText.MaterialName(CraftMaterial.Fang), BuildingRules.FangsFromFierce);
             resRanchFull = res.RanchFull ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.") : null;

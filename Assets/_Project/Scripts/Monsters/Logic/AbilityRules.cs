@@ -6,7 +6,7 @@ namespace BrambleSong.Logic
     {
         /// <summary>솔방울다람쥐(Forage): 재료를 주울 때 더 얻는 개수.</summary>
         public const int ForageExtra = 1;
-        /// <summary>광석너구리(Coins): 달래기에 성공하면 더 받는 냥.</summary>
+        /// <summary>광석너구리(Coins): 달래기에 성공하면 더 받는 멜.</summary>
         public const int CoinsExtra = 1;
         /// <summary>반딧불나방(Glow): 저녁·밤 경계 배율.</summary>
         public const double GlowAlertMultiplier = 0.7;

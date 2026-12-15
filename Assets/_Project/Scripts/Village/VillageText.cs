@@ -96,7 +96,7 @@ namespace BrambleSong.Village
             switch (r)
             {
                 case UpgradeResult.MaxLevel: return Get("village.reason.max_level", "가장 높은 레벨이에요");
-                case UpgradeResult.NotEnoughCoins: return Get("village.reason.coins", "냥이 모자라요");
+                case UpgradeResult.NotEnoughCoins: return Get("village.reason.coins", "멜이 모자라요");
                 case UpgradeResult.NotEnoughMaterials: return Get("village.reason.materials", "재료가 모자라요. 서식지에서 주워 와요");
                 case UpgradeResult.NeedsWorkshop: return Get("village.reason.workshop", "공방 레벨이 더 높아야 해요");
                 case UpgradeResult.AlreadyOwned: return Get("village.reason.owned", "이미 가지고 있어요");
@@ -127,7 +127,7 @@ namespace BrambleSong.Village
                 case BreedCheck.NoNursery: return Get("village.reason.no_nursery", "부화장을 먼저 지어요");
                 case BreedCheck.RanchFull: return Get("village.reason.ranch_full", "목장이 가득 찼어요 (알도 자리를 차지해요)");
                 case BreedCheck.NotAPair: return Get("village.reason.not_pair", "같은 종 두 마리를 골라요");
-                case BreedCheck.NotEnoughCoins: return Get("village.reason.coins", "냥이 모자라요");
+                case BreedCheck.NotEnoughCoins: return Get("village.reason.coins", "멜이 모자라요");
                 default: return string.Empty;
             }
         }

@@ -6,7 +6,7 @@ namespace BrambleSong.Logic
 {
     public static class CollectionRules
     {
-        /// <summary>서식지 하나를 다 모았을 때 받는 냥.</summary>
+        /// <summary>서식지 하나를 다 모았을 때 받는 멜.</summary>
         public const int SetRewardCoins = 20;
         /// <summary>서식지 하나를 다 모았을 때 받는, 그 서식지에서 나는 재료 개수.</summary>
         public const int SetRewardMaterials = 3;
