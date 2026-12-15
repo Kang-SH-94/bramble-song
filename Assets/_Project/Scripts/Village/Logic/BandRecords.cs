@@ -1,0 +1,103 @@
+// 역할: 공연 기록(곡 × 난이도마다 최고 점수·랭크·풀콤보·올 퍼펙트·횟수)과 공연 보상 배율(랭크·난이도).
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 공연이 끝나면 BandConcert가 Submit을 부르고, 무대 창이 기록을 보여 준다.
+// 기록은 날마다 몇 번이고 다시 도전할 수 있다(점수 경쟁). 멜 보상은 하루 한 번(BandRules.Perform)만.
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    [Serializable]
+    public sealed class BandRecord
+    {
+        /// <summary>BandSongId 숫자.</summary>
+        public int Song;
+        /// <summary>BandDifficulty 숫자.</summary>
+        public int Difficulty;
+        public int BestScore;
+        /// <summary>BandRank 숫자.</summary>
+        public int BestRank;
+        public bool FullCombo;
+        public bool AllPerfect;
+        public int BestCombo;
+        public int Plays;
+    }
+
+    /// <summary>한 번 공연한 결과(기록·보상·순위표에 넘기는 값).</summary>
+    public struct BandResult
+    {
+        public BandSongId Song;
+        public BandDifficulty Difficulty;
+        public int Score;
+        public BandRank Rank;
+        public int MaxCombo;
+        public bool FullCombo;
+        public bool AllPerfect;
+        public bool Failed;
+        /// <summary>챌린지 수식어(BandModifiers 비트). 수식어가 없으면 0.</summary>
+        public int Modifiers;
+    }
+
+    public static class BandRecords
+    {
+        public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d)
+        {
+            foreach (var r in save.BandRecords)
+                if (r.Song == (int)song && r.Difficulty == (int)d) return r;
+            return null;
+        }
+
+        /// <summary>결과를 기록한다. 최고 점수가 바뀌었으면 true.</summary>
+        public static bool Submit(SaveData save, BandResult result)
+        {
+            var r = Find(save, result.Song, result.Difficulty);
+            if (r == null)
+            {
+                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty };
+                save.BandRecords.Add(r);
+            }
+            r.Plays++;
+            if (result.Failed) return false;
+            bool best = result.Score > r.BestScore;
+            if (best) r.BestScore = result.Score;
+            if ((int)result.Rank > r.BestRank) r.BestRank = (int)result.Rank;
+            if (result.MaxCombo > r.BestCombo) r.BestCombo = result.MaxCombo;
+            if (result.FullCombo) r.FullCombo = true;
+            if (result.AllPerfect) r.AllPerfect = true;
+            return best;
+        }
+
+        /// <summary>랭크별 멜 배율. C도 0이 아니다(못 해도 마을 사람들은 박수 친다).</summary>
+        public static double RankMultiplier(BandRank r)
+        {
+            switch (r)
+            {
+                case BandRank.SSS: return 1.5;
+                case BandRank.SS: return 1.3;
+                case BandRank.S: return 1.15;
+                case BandRank.A: return 1.0;
+                case BandRank.B: return 0.8;
+                default: return 0.6;
+            }
+        }
+
+        public static double DifficultyMultiplier(BandDifficulty d)
+        {
+            switch (d)
+            {
+                case BandDifficulty.Master: return 1.4;
+                case BandDifficulty.Hard: return 1.2;
+                case BandDifficulty.Normal: return 1.0;
+                default: return 0.8;
+            }
+        }
+
+        /// <summary>이 곡에서 깬 난이도 수(B 이상). 무대 창 곡 버튼 옆 별.</summary>
+        public static int ClearedDifficulties(SaveData save, BandSongId song)
+        {
+            int n = 0;
+            foreach (var r in save.BandRecords)
+                if (r.Song == (int)song && r.BestRank >= (int)BandRank.B) n++;
+            return n;
+        }
+    }
+}

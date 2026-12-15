@@ -34,6 +34,9 @@ namespace BrambleSong.Village
         private VillagePanel[] panels;
         private VillagePanel openPanel;
         private CabinPanel cabinPanel;
+        private StagePanel stagePanel;
+        private BandConcert concert;
+        private int concertClosedFrame = -1;
         private int nearSpot = -1;
         // 이웃(NeighborRules): 가까운 이웃, 말 건 횟수(날이 바뀌면 처음부터), 말풍선.
         [SerializeField, Tooltip("이웃 말풍선이 떠 있는 시간(초)")] private float bubbleSeconds = 5f;
@@ -99,8 +102,11 @@ namespace BrambleSong.Village
             {
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), cabinPanel = new CabinPanel(ctx),
                 new RequestPanel(ctx), new PeddlerPanel(ctx),
-                new StagePanel(ctx, gameObject.AddComponent<BandConcertPlayer>()),
+                stagePanel = new StagePanel(ctx, gameObject.AddComponent<BandConcertPlayer>(), concert = gameObject.AddComponent<BandConcert>()),
             };
+            concert.Setup(ctx);
+            concert.Closed = OnConcertClosed;
+            gameObject.AddComponent<BandConcertHud>().Setup(concert);
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
             root.WorldCamera.transform.position = new Vector3(0, 0, -10);
@@ -271,8 +277,11 @@ namespace BrambleSong.Village
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
             UpdateAmbientLight(root);
-            walker.InputLocked = openPanel != null || DexPanel.IsOpen;
+            walker.InputLocked = openPanel != null || DexPanel.IsOpen || (concert != null && concert.Active);
             if (walker.InputLocked) lastPanelFrame = Time.frameCount;
+            // 공연(리듬 놀이) 중: 키는 공연이 모두 맡는다(Esc 멈추기 포함). 멈춤 처리도 공연이 한다.
+            // 공연을 닫은 그 프레임의 Esc·E가 다시 연 무대 창을 바로 닫지 않게 한 프레임 쉰다(Update 순서는 정해져 있지 않다).
+            if ((concert != null && concert.Active) || concertClosedFrame == Time.frameCount) return;
             if (root.FocusPaused) return;
             UpdateToast();
 
@@ -320,6 +329,15 @@ namespace BrambleSong.Village
             }
 
             if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
+        }
+
+        /// <summary>공연 결과창에서 "무대로": 무대 창을 다시 연다(편성을 바꿔 다시 도전하기 쉽게).</summary>
+        private void OnConcertClosed()
+        {
+            concertClosedFrame = Time.frameCount;
+            openPanel = stagePanel;
+            openPanel.Open();
+            RefreshPrompts();
         }
 
         private void ClosePanel()
@@ -543,6 +561,7 @@ namespace BrambleSong.Village
             GUI.depth = GuiOrder.Hud; // 세계 화면 위, 메뉴 아래. return보다 먼저 정한다 (GuiOrder 설명 참고).
             var root = GameRoot.Instance;
             if (root == null || ctx == null) return;
+            if (concert != null && concert.Active) return; // 공연 화면(BandConcertHud)이 화면 전체를 맡는다(같은 GUI 순서라 겹치지 않게)
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             DrawHud(view, s);
@@ -573,6 +592,12 @@ namespace BrambleSong.Village
                     }
                     RefreshPrompts();
                     GreetPeddler();
+                }
+                else if (stagePanel.ConcertStarted)
+                {
+                    // 공연이 시작되면 무대 창을 닫고 공연 화면(BandConcertHud)에 자리를 넘긴다.
+                    stagePanel.ConcertStarted = false;
+                    openPanel = null;
                 }
                 else if (cabinPanel.DexRequested)
                 {

@@ -808,8 +808,6 @@ band.combo.starsolo.desc	금빛이나 드문 라비가 주선율을 맡아요	A 
 band.combo.bigbeat.desc	리듬이 둘 이상	Two or more on rhythm	リズムが2匹以上	节奏有两只以上
 band.combo.songmatch.desc	곡이 살리는 파트가 무대에 있어요	The part this song features is on stage	曲が引き立てるパートがいる	有这首曲子突出的声部
 band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three or more who all appear at night	3匹以上がみんな夜に会えるラビ	三只以上都是夜里出现的拉比
-band.concert.button	공연 열기 · +{0}멜	Perform · +{0} Mel	公演する · +{0}メル	开演 · +{0}梅尔
-band.concert.playing	공연 중… (창을 닫으면 멈춰요)	Performing… (closing stops it)	公演中…(閉じると止まります)	演出中…(关闭会停止)
 band.ranch.title	목장 라비 · 누르면 무대에 세우고, 한 번 더 누르면 내려요	Ranch Labi · click to put on stage, again to take off	牧場のラビ · 押すとステージへ、もう一度で下ろす	牧场拉比 · 点击上台，再点一次下台
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.full	무대 자리가 다 찼어요. 무대를 올리면 자리가 늘어요	The stage is full. Upgrade it for more seats	ステージが満席です。レベルを上げると席が増えます	舞台满了。升级舞台可以增加位置
@@ -820,3 +818,34 @@ band.reason.done	오늘은 이미 공연했어요	Already performed today	今日
 band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステージにラビを立てましょう	让拉比上台吧
 band.reason.locked	공방에서 악보를 만들어야 해요	Make the score at the workshop first	工房で楽譜を作りましょう	要先在工坊制作乐谱
 band.reason.no_stage	무대를 먼저 지어요	Build the stage first	先にステージを建てましょう	请先建造舞台
+band.keys	키	K	キー	键
+band.diff.title	난이도	Level	難易度	难度
+band.diff.easy	쉬움	Easy	かんたん	简单
+band.diff.normal	보통	Normal	ふつう	普通
+band.diff.hard	어려움	Hard	むずかしい	困难
+band.diff.master	마스터	Master	マスター	大师
+band.record.line	최고 {0}점 · {1} · 최대 콤보 {2} · {3}번 공연	Best {0} · {1} · Max combo {2} · {3} plays	ベスト {0}点 · {1} · 最大コンボ {2} · {3}回公演	最高 {0}分 · {1} · 最大连击 {2} · 演出{3}次
+band.record.none	아직 기록이 없어요	No record yet	まだ記録がありません	还没有记录
+band.preview	미리 듣기	Listen	試聴	试听
+band.preview.stop	듣기 멈추기	Stop	試聴を止める	停止试听
+band.start	공연 시작	Start Show	公演スタート	开始演出
+band.reward.done	오늘 보상은 받았어요 · 기록 도전은 몇 번이고 할 수 있어요	Today's reward is claimed · you can still chase records	今日の報酬は受け取り済み · 記録挑戦は何度でも	今天的奖励已领取 · 可以反复挑战记录
+band.reward.line	오늘 보상 약 +{0}멜 × 랭크(C 0.6 ~ SSS 1.5) × 난이도(쉬움 0.8 ~ 마스터 1.4)	Today's reward ~+{0} Mel × rank (C 0.6 – SSS 1.5) × level (Easy 0.8 – Master 1.4)	今日の報酬 約+{0}メル × ランク(C 0.6〜SSS 1.5) × 難易度(かんたん 0.8〜マスター 1.4)	今日奖励 约+{0}梅尔 × 评级(C 0.6~SSS 1.5) × 难度(简单 0.8~大师 1.4)
+band.hud.combo	{0} 콤보	{0} Combo	{0} コンボ	{0} 连击
+band.hud.ready	준비…	Ready…	準備…	准备…
+band.hud.stop	멈추기	Stop	やめる	停止
+band.judge.perfect	완벽	Perfect	パーフェクト	完美
+band.judge.good	좋아요	Good	グッド	不错
+band.judge.hold	끝까지!	Held!	ホールド!	坚持!
+band.judge.broken	끊김	Broken	途切れ	中断
+band.judge.miss	놓침	Miss	ミス	错过
+band.result.counts	완벽 {0} · 좋아요 {1} · 놓침 {2} · 홀드 {3}	Perfect {0} · Good {1} · Miss {2} · Hold {3}	パーフェクト {0} · グッド {1} · ミス {2} · ホールド {3}	完美 {0} · 不错 {1} · 错过 {2} · 长按 {3}
+band.result.combo	최대 콤보 {0}	Max combo {0}	最大コンボ {0}	最大连击 {0}
+band.result.all_perfect	올 퍼펙트!	All Perfect!	オールパーフェクト!	全完美!
+band.result.full_combo	풀 콤보!	Full Combo!	フルコンボ!	全连击!
+band.result.new_best	최고 기록!	New Best!	ベスト更新!	新纪录!
+band.result.retry	다시 하기	Retry	もう一度	再来一次
+band.result.close	무대로	Back to Stage	ステージへ	回到舞台
+band.result.stopped	공연을 멈췄어요. 기록과 보상은 없어요	Show stopped. No record or reward	公演を止めました。記録と報酬はありません	演出已停止。没有记录和奖励
+band.result.failed	놓쳐서 공연이 멈췄어요. 보상은 다음에	You missed and the show stopped. Reward next time	ミスで公演が止まりました。報酬はまた今度	失误导致演出中止。下次再领奖励
+band.result.no_reward	오늘 보상은 이미 받았어요. 기록만 남아요	Today's reward is already claimed. Only the record is kept	今日の報酬は受け取り済み。記録だけ残ります	今天的奖励已领取。只保留记录

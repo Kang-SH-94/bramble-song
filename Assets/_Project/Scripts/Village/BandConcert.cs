@@ -1,0 +1,270 @@
+// 역할: 하모니 밴드 공연(리듬 놀이)을 돌린다. 악단 반주를 박에 맞춰 틀고, 플레이어 키를 판정(BandPlaySession)에 넘기고,
+//       끝나면 기록(BandRecords)·보상(BandRules.Perform)을 정리한다. 그리기는 BandConcertHud가 이 상태를 읽어서 한다.
+// 붙이는 곳: 직접 붙이지 않는다. 마을 화면(VillageScreen)이 시작할 때 자기 오브젝트에 하나 붙인다.
+// 소리: 플레이어가 칠 음(악보 노트)은 반주에서 빼 두었다가, 맞히면 그때 울린다. 놓치면 그 음이 비어서 바로 들린다
+//       (달래기와 같은 약속: 연주하는 손맛). 나머지 악단 음은 0.25초 앞서 예약한다.
+// 시계: 달래기와 같은 판정 시계(CalmSound.JudgeNow = 소리 시계 - 박 보정)를 쓴다. 에디터에서 소리 장치가 멈춰도 멈춘 것처럼 보이지 않는다.
+using System;
+using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Controls;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class BandConcert : MonoBehaviour
+    {
+        public enum Phase { Idle = 0, Playing = 1, Results = 2 }
+
+        [SerializeField, Tooltip("반주 음을 몇 초 앞서 예약할지")] private double lookAheadSeconds = 0.25;
+        [SerializeField, Tooltip("시작 전 준비 시간(초). 노트가 위에서 내려올 시간")] private double leadInSeconds = 2.0;
+        [SerializeField, Tooltip("마지막 노트 뒤 결과창까지 기다리는 시간(초)")] private double tailSeconds = 1.6;
+
+        public Phase State { get; private set; }
+        public BandSong Song { get; private set; }
+        public BandDifficulty Difficulty { get; private set; }
+        public BandPlaySession Session { get; private set; }
+        public int KeyCount { get; private set; }
+        /// <summary>화면 칸(왼쪽부터) → 리듬 키 번호. 달래기와 같은 손가락 순서 표.</summary>
+        public int[] Columns { get; private set; }
+        /// <summary>칸마다 지금 눌려 있는지(키 칸 불빛).</summary>
+        public readonly bool[] LaneDown = new bool[8];
+        /// <summary>자리마다 마지막으로 음을 낸 곡 시각(초). 자리 카드 반짝임.</summary>
+        public readonly double[] SeatLastSound = new double[BandRules.MaxSeats];
+        public readonly List<MonsterInstance> Members = new List<MonsterInstance>();
+        public readonly List<BandCombo> Combos = new List<BandCombo>();
+
+        // 결과
+        public BandResult Result { get; private set; }
+        public bool NewBest { get; private set; }
+        public int RewardCoins { get; private set; }
+        public bool RewardGiven { get; private set; }
+        public bool Interrupted { get; private set; }
+        public readonly List<string> ResultNotes = new List<string>();
+
+        /// <summary>결과창을 닫으면(무대로) 부른다. 마을 화면이 무대 창을 다시 연다.</summary>
+        public Action Closed;
+
+        private readonly List<BandNote> arranged = new List<BandNote>();
+        private readonly List<BandChartNote> chart = new List<BandChartNote>();
+        private bool[] owned = new bool[0];
+        private int nextSchedule, nextLight;
+        private double startClock; // 곡 0칸의 소리 시계(박 보정 없는 시각)
+        private double endTime;
+        private readonly Dictionary<int, int> holdHandles = new Dictionary<int, int>();
+        private readonly List<BandCombo> newCombos = new List<BandCombo>();
+        private VillageContext ctx;
+        private BandSongId songId;
+
+        public bool Active { get { return State != Phase.Idle; } }
+
+        /// <summary>곡 시작부터 판정 시각(초). 시작 전이면 음수.</summary>
+        public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
+
+        public double StepSeconds { get { return Song != null ? Song.StepSeconds : 0.3; } }
+
+        public void Setup(VillageContext context)
+        {
+            ctx = context;
+        }
+
+        /// <summary>공연을 시작한다. 무대에 선 라비가 없거나 곡이 잠겨 있으면 false.</summary>
+        public bool Begin(BandSongId id, BandDifficulty difficulty)
+        {
+            var save = ctx.Save;
+            BandRules.Normalize(save);
+            if (BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
+            songId = id;
+            Song = BandSongBook.Get(id);
+            Difficulty = difficulty;
+            BandRules.Members(save, Members);
+            BandRules.Combos(Members, id, Combos);
+            BandArranger.Arrange(Song, Members, arranged);
+            BandChart.Build(Song, arranged, Members, difficulty, chart);
+            if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
+            for (int i = 0; i < owned.Length; i++) owned[i] = false;
+            foreach (var n in chart) owned[n.Source] = true;
+            Session = new BandPlaySession(chart, Song.StepSeconds);
+            KeyCount = BandChart.KeyCount(difficulty);
+            Columns = GestureCalmHud.ColumnsFor(KeyCount);
+            for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
+            for (int i = 0; i < SeatLastSound.Length; i++) SeatLastSound[i] = -100;
+            nextSchedule = nextLight = 0;
+            holdHandles.Clear();
+            ResultNotes.Clear();
+            Interrupted = false;
+            NewBest = false;
+            RewardGiven = false;
+            RewardCoins = 0;
+            endTime = BandArranger.TotalSteps(Song) * Song.StepSeconds;
+            AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
+            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + leadInSeconds;
+            State = Phase.Playing;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (State == Phase.Playing) UpdatePlaying();
+            else if (State == Phase.Results) UpdateResults();
+        }
+
+        private void UpdatePlaying()
+        {
+            // 일시정지·포커스 잃음·Esc: 공연을 멈춘다(박에 맞춘 소리를 중간에서 다시 이을 수 없어서). 기록과 보상은 없다.
+            if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) { Interrupt(); return; }
+            if (PlayInput.Back) { Interrupt(); return; }
+
+            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; // 박 보정 없는 소리 시계
+            double until = soundNow + lookAheadSeconds;
+            while (nextSchedule < arranged.Count)
+            {
+                var n = arranged[nextSchedule];
+                double at = startClock + n.Step * Song.StepSeconds;
+                if (at > until) break;
+                if (!owned[nextSchedule] && at >= soundNow - 0.02)
+                    AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), n.Velocity);
+                nextSchedule++;
+            }
+            double songSound = soundNow - startClock;
+            while (nextLight < arranged.Count && arranged[nextLight].Step * Song.StepSeconds <= songSound)
+            {
+                var n = arranged[nextLight];
+                if (!owned[nextLight] && n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = songSound;
+                nextLight++;
+            }
+
+            double t = SongTime;
+            int key = PlayInput.RhythmPressedFor(KeyCount);
+            if (key >= 0)
+            {
+                int lane = Array.IndexOf(Columns, key);
+                if (lane >= 0)
+                {
+                    LaneDown[lane] = true;
+                    Session.Press(lane, t);
+                }
+            }
+            int up = PlayInput.RhythmReleasedFor(KeyCount);
+            if (up >= 0)
+            {
+                int lane = Array.IndexOf(Columns, up);
+                if (lane >= 0)
+                {
+                    LaneDown[lane] = false;
+                    Session.Release(lane, t);
+                }
+            }
+            Session.Tick(t);
+            PlayHits(t);
+
+            if (Session.Failed || (Session.Finished && t > endTime + tailSeconds) || t > endTime + tailSeconds + 4)
+                Finish();
+        }
+
+        /// <summary>맞힌 노트의 음을 지금 울리고, 일찍 뗀 홀드의 긴 음은 줄인다.</summary>
+        private void PlayHits(double t)
+        {
+            var hits = Session.HitSources;
+            for (int i = 0; i < hits.Count; i++)
+            {
+                var n = arranged[hits[i]];
+                double len = n.Length * Song.StepSeconds;
+                int handle = AudioService.ScheduleNote(n.Tone, n.Midi, AudioSettings.dspTime + 0.005, Mathf.Max(n.Velocity, 0.45f), len);
+                if (handle >= 0) holdHandles[hits[i]] = handle;
+                if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = t;
+            }
+            hits.Clear();
+            var broken = Session.BrokenHolds;
+            for (int i = 0; i < broken.Count; i++)
+            {
+                int h;
+                if (holdHandles.TryGetValue(broken[i], out h)) AudioService.ReleaseNote(h);
+            }
+            broken.Clear();
+        }
+
+        private void Interrupt()
+        {
+            Interrupted = true;
+            StopSound(true);
+            State = Phase.Results;
+            ResultNotes.Clear();
+            ResultNotes.Add(VillageText.Get("band.result.stopped", "공연을 멈췄어요. 기록과 보상은 없어요"));
+        }
+
+        private void Finish()
+        {
+            var save = ctx.Save;
+            if (Session.Failed) StopSound(true);
+            else AudioService.EndCalmFocus();
+            var r = new BandResult
+            {
+                Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
+                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = 0,
+            };
+            Result = r;
+            NewBest = BandRecords.Submit(save, r);
+            ResultNotes.Clear();
+            if (!r.Failed && !BandRules.PlayedToday(save))
+            {
+                double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty);
+                int coins, ups;
+                var tmpMembers = new List<MonsterInstance>();
+                if (BandRules.Perform(save, songId, new SeededRandom(save.Day * 4517 + 29), tmpMembers, Combos, newCombos, mult, out coins, out ups) == ConcertResult.Played)
+                {
+                    RewardGiven = true;
+                    RewardCoins = coins;
+                    ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
+                    foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
+                    if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
+                }
+            }
+            else if (r.Failed) ResultNotes.Add(VillageText.Get("band.result.failed", "놓쳐서 공연이 멈췄어요. 보상은 다음에"));
+            else ResultNotes.Add(VillageText.Get("band.result.no_reward", "오늘 보상은 이미 받았어요. 기록만 남아요"));
+            ctx.Commit();
+            AudioService.PlaySfx(r.Failed ? SoundKeys.UiError : SoundKeys.Coin);
+            State = Phase.Results;
+        }
+
+        private void UpdateResults()
+        {
+            if (PlayInput.Back) Close();
+            else if (PlayInput.Interact || PlayInput.Confirm) Retry();
+        }
+
+        /// <summary>같은 곡·난이도로 다시(결과창 버튼).</summary>
+        public void Retry()
+        {
+            AudioService.PlaySfx(SoundKeys.UiConfirm);
+            if (!Begin(songId, Difficulty)) Close();
+        }
+
+        /// <summary>결과창을 닫고 무대로.</summary>
+        public void Close()
+        {
+            if (State == Phase.Playing) StopSound(true);
+            State = Phase.Idle;
+            if (Closed != null) Closed();
+        }
+
+        private void StopSound(bool resumeMusic)
+        {
+            AudioService.StopPhrases();
+            AudioService.EndCalmFocus(resumeMusic);
+        }
+
+        private void OnDestroy()
+        {
+            // 화면을 떠날 때: 공연 중이었으면 소리만 멈추고 배경음악은 다음 화면에 맡긴다.
+            if (State == Phase.Playing)
+            {
+                State = Phase.Idle;
+                AudioService.StopPhrases();
+                AudioService.EndCalmFocus(false);
+            }
+        }
+    }
+}

@@ -179,6 +179,10 @@ namespace BrambleSong.Logic
         public int ConcertsDone;
         /// <summary>한 번이라도 이룬 궁합(BandCombo 숫자). 무대 창 궁합 목록에서 찾은 것과 못 찾은 것을 나눈다.</summary>
         public List<int> FoundCombos = new List<int>();
+        /// <summary>공연 기록(곡 × 난이도, BandRecords). 덧붙임 칸.</summary>
+        public List<BandRecord> BandRecords = new List<BandRecord>();
+        /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
+        public int BandDifficultyPick = 1;
 
         public DexEntry DexFor(string speciesId)
         {
@@ -259,6 +263,7 @@ namespace BrambleSong.Logic
             if (data.KnownSongs == null) data.KnownSongs = new List<int>();
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
+            if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;
