@@ -23,7 +23,7 @@ namespace BrambleSong.Logic
             return CalmRank.C;
         }
 
-        /// <summary>등급 보너스 냥. S +3, A +2, B +1, C 0.</summary>
+        /// <summary>등급 보너스 멜. S +3, A +2, B +1, C 0.</summary>
         public static int Bonus(CalmRank rank)
         {
             return (int)rank;

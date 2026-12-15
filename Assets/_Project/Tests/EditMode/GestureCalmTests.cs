@@ -56,7 +56,7 @@ namespace BrambleSong.Tests
         public void EasyTierNeverRaisesAlert()
         {
             var s = New("mouse");
-            // 부르는 마디에 끼어들기, 틀린 가락, 박자 어긋남, 그냥 흘려보내기 모두 벌점 없음.
+            // 부르는 마디에 끼어들기, 틀린 가락, 박자 어긋남, 그멜 흘려보내기 모두 벌점 없음.
             s.Tick(s.StartTime + 0.1);
             Assert.AreEqual(Judgement.Interrupt, s.Play(0, s.StartTime + 0.1).Judgement);
             var n = s.Notes.First(x => !x.Judged);

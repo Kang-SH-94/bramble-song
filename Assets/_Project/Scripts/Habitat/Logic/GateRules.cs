@@ -143,7 +143,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 막힌 자리를 연다: 오늘 연 것으로 적고 보상을 창고·냥·알에 넣는다. 오늘 이미 열었으면 null.
+        /// 막힌 자리를 연다: 오늘 연 것으로 적고 보상을 창고·멜·알에 넣는다. 오늘 이미 열었으면 null.
         /// 능력 검사는 부르는 쪽이 CanOpen으로 먼저 한다.
         /// </summary>
         public static GateReward Open(SaveData save, HabitatId h, int gateIndex, GateKind k, IRandom random)
@@ -154,7 +154,7 @@ namespace BrambleSong.Logic
             switch (k)
             {
                 case GateKind.Burrow:
-                    // 묻어 둔 것: 누가 숨긴 냥 몇 닢과 그 서식지 재료
+                    // 묻어 둔 것: 누가 숨긴 멜 몇 닢과 그 서식지 재료
                     r.Coins = 4 + (int)(random.NextDouble() * 4);
                     Add(r, mats[(int)(random.NextDouble() * mats.Length)], 2);
                     break;
@@ -178,7 +178,7 @@ namespace BrambleSong.Logic
                     Add(r, CraftMaterial.Reed, 2);
                     break;
                 case GateKind.Hive:
-                    // 꿀은 마을에 팔아 냥으로
+                    // 꿀은 마을에 팔아 멜로
                     r.Coins = 8 + (int)(random.NextDouble() * 5);
                     break;
                 default:

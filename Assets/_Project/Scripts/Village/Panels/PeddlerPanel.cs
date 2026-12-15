@@ -102,7 +102,7 @@ namespace BrambleSong.Village
                 var btn = new Rect(card.xMax - (ButtonW + 8) * s, card.y + 13 * s, ButtonW * s, 22 * s);
                 float tw = btn.x - tx - 8 * s;
                 VillageGui.Label(new Rect(tx, card.y + 5 * s, tw, 18 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-                // 살 수 없는 이유(자리 없음, 냥 모자람)가 있으면 설명 자리에 주황 글로 보인다.
+                // 살 수 없는 이유(자리 없음, 멜 모자람)가 있으면 설명 자리에 주황 글로 보인다.
                 if (reasons[i] != null && !sold[i])
                     VillageGui.Label(new Rect(tx, card.y + 25 * s, tw, 16 * s), reasons[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Short);
                 else

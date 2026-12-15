@@ -1,4 +1,4 @@
-// 역할: 개발용 키. 마을에서 F5를 누르면 냥 100과 재료 5가지를 10개씩 얻는다(짓기·레벨 올리기·악기 만들기 시험용).
+// 역할: 개발용 키. 마을에서 F5를 누르면 멜 100과 재료 5가지를 10개씩 얻는다(짓기·레벨 올리기·악기 만들기 시험용).
 //       F6은 엔딩 장면을 바로 본다(저장은 바꾸지 않는다. 라비 30종을 다 모으지 않고 엔딩 글을 확인하려고).
 // 붙이는 곳: VillageScreen이 에디터와 개발 빌드(Development Build)에서만 스스로 붙인다. 출시 빌드에는 들어가지 않는다.
 // 개발용이라 키 변경(Input System 행동)에 넣지 않고 F5를 직접 읽는다.
@@ -11,7 +11,7 @@ namespace BrambleSong.Village
 {
     public sealed class VillageDevKeys : MonoBehaviour
     {
-        [SerializeField, Tooltip("F5 한 번에 얻는 냥")] private int coins = 100;
+        [SerializeField, Tooltip("F5 한 번에 얻는 멜")] private int coins = 100;
         [SerializeField, Tooltip("F5 한 번에 얻는 재료(종류마다)")] private int materials = 10;
 
         /// <summary>얻은 뒤 화면 알림을 띄우는 곳(VillageScreen이 넣는다).</summary>
@@ -32,7 +32,7 @@ namespace BrambleSong.Village
             root.Save.Coins += coins;
             for (int i = 0; i <= (int)CraftMaterial.Fang; i++) root.Save.AddMaterial((CraftMaterial)i, materials);
             root.StoreSave();
-            if (Toast != null) Toast(VillageText.Format("village.dev.gift", "[개발용] +{0}냥, 재료 +{1}", coins, materials));
+            if (Toast != null) Toast(VillageText.Format("village.dev.gift", "[개발용] +{0}멜, 재료 +{1}", coins, materials));
         }
     }
 }

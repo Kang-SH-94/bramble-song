@@ -34,7 +34,7 @@ namespace BrambleSong.Tests
             t.Tick(1.5f, true, false);
             Assert.IsTrue(t.Tick(1.1f, true, false));
             Assert.AreEqual(TutorialStage.Sneak, t.Data.Stage);
-            Assert.IsFalse(t.Tick(5f, true, false)); // 그냥 걸으면 살금살금이 아니다
+            Assert.IsFalse(t.Tick(5f, true, false)); // 그멜 걸으면 살금살금이 아니다
             Assert.IsTrue(t.Tick(2.1f, true, true));
             Assert.AreEqual(TutorialStage.FindBush, t.Data.Stage);
             Assert.IsTrue(t.OnSignal(TutorialSignal.BushInspected));

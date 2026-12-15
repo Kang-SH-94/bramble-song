@@ -117,7 +117,7 @@ namespace BrambleSong.Logic
             return cands[(int)(rng.NextDouble() * cands.Count)];
         }
 
-        /// <summary>반딧불 합창 보상: 냥 조금(효과는 화면 쪽이 준다: 숨은 덤불이 어디서든 흔들림).</summary>
+        /// <summary>반딧불 합창 보상: 멜 조금(효과는 화면 쪽이 준다: 숨은 덤불이 어디서든 흔들림).</summary>
         public static EventReward FireflyReward(SaveData save)
         {
             var r = new EventReward { Coins = 3 };
@@ -157,7 +157,7 @@ namespace BrambleSong.Logic
             return pool;
         }
 
-        /// <summary>길 잃은 괴물을 둥지에 데려다줬을 때: 좋아하는 악기를 알게 되고 냥 조금, 그 서식지 재료 하나.</summary>
+        /// <summary>길 잃은 괴물을 둥지에 데려다줬을 때: 좋아하는 악기를 알게 되고 멜 조금, 그 서식지 재료 하나.</summary>
         public static EventReward LostReward(SaveData save, HabitatId habitat, string speciesId, IRandom random)
         {
             var r = new EventReward { Coins = 5 };
@@ -259,7 +259,7 @@ namespace BrambleSong.Logic
             return r;
         }
 
-        /// <summary>무리를 가락으로 꾀었을 때: 그 괴물이 좋아하는 악기를 알게 된다. 이미 알면 떨어진 털 대신 냥.</summary>
+        /// <summary>무리를 가락으로 꾀었을 때: 그 괴물이 좋아하는 악기를 알게 된다. 이미 알면 떨어진 털 대신 멜.</summary>
         public static EventReward HerdReward(SaveData save, string speciesId)
         {
             var r = new EventReward();
