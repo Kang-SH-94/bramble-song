@@ -475,6 +475,7 @@ namespace BrambleSong
             if (coins <= 0)
             {
                 Say(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."));
+                PlayResult(PlayVerdict.Info, Hud.Text("play.pole_again", "노래 자리: 오늘은 이미 퍼졌어요"));
                 return;
             }
             // 무언가 남은 자리(숨은 라비·흔적·안 주운 재료)를 모두 잠깐 흔들어 보여 준다.
@@ -483,6 +484,7 @@ namespace BrambleSong
                 if (BushHasSomething(b)) b.RustleUntil = until;
             summary.Coins += coins;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            PlayResult(PlayVerdict.Success, Hud.Text("play.pole_ok", "노래 자리: 성공, 노래가 퍼졌어요!"));
             Say(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins));
         }
 
@@ -504,6 +506,9 @@ namespace BrambleSong
             if (!Sound.Raised) return;
             Sound.Lower();
             DuetGate = null;
+            // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).
+            SongWatch = null;
+            SongWatchProgress = 0;
             if (Player != null) Player.StopAction();
             PlayHabitatMusic();
         }
@@ -521,6 +526,8 @@ namespace BrambleSong
             if (PlayInput.Cheer) Cheer();
             if (PlayInput.SwitchInstrument && Sound.Cycle(save))
             {
+                SongWatch = null; // 악보 곡은 한 악기로 이어 불어야 한다(Cycle이 Recent를 비운다)
+                SongWatchProgress = 0;
                 Player.HoldAction(HeldAction(Sound.Instrument));
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
@@ -531,11 +538,69 @@ namespace BrambleSong
             OnPhrase((PhraseKind)k);
         }
 
+        // ---------- 연주 결과 표시 ----------
+
+        /// <summary>방금 분 토막과 대상별 성공·실패(목동 머리 위에 그린다).</summary>
+        public readonly PlayFeedbackLog PlayLog = new PlayFeedbackLog();
+        /// <summary>맞춰 가는 중인 악보 곡과 맞은 토막 수(머리 위 "바람의 노래 2/3"). 없으면 null.</summary>
+        public SongId? SongWatch { get; private set; }
+        public int SongWatchProgress { get; private set; }
+        private bool resultThisPhrase;
+
+        /// <summary>연주에 대한 결과 한 줄을 머리 위에 띄운다.</summary>
+        public void PlayResult(PlayVerdict outcome, string text)
+        {
+            PlayLog.AddResult(outcome, text, Elapsed);
+            resultThisPhrase = true;
+        }
+
+        /// <summary>"노래하는 돌 2/4" 같은 진행 글.</summary>
+        public string StepText(string key, string koName, int done, int total)
+        {
+            return Hud.Format(key, koName + " {0}/{1}", done, total);
+        }
+
+        /// <summary>곡 진행을 따라가며, 맞춰 가던 곡이 끊기면 실패 줄을 띄운다. Sound.Recent에 새 토막이 들어간 뒤 부른다.</summary>
+        private void TrackSong()
+        {
+            if (SongWatch.HasValue)
+            {
+                var seq = SongRules.Sequence(SongWatch.Value);
+                int after = SongProgressRules.Progress(Sound.Recent, seq);
+                if (SongProgressRules.Broke(SongWatchProgress, after, seq.Length))
+                    PlayResult(PlayVerdict.Fail, Hud.Format("play.song_broke", "{0}: 순서가 달라요", Hud.Text(SongRules.NameKey(SongWatch.Value), SongWatch.Value.ToString())));
+            }
+            int p;
+            var best = SongProgressRules.Best(Sound.Recent, save.KnownSongs, out p);
+            // 다 맞은 곡은 CheckSong이 "성공"을 띄운다. 맞춰 가는 중일 때만 진행을 보인다.
+            if (best.HasValue && p < SongRules.Sequence(best.Value).Length)
+            {
+                SongWatch = best;
+                SongWatchProgress = p;
+            }
+            else
+            {
+                SongWatch = null;
+                SongWatchProgress = 0;
+            }
+        }
+
         /// <summary>목동이 토막 하나를 불었다. 가까운 것부터 듣는다: 합주 → 돌·무리 → 흔적 → 숨은 괴물·덤불.</summary>
         private void OnPhrase(PhraseKind kind)
         {
             Sound.Play(kind, Elapsed);
+            PlayLog.AddPhrase(kind, Elapsed);
+            resultThisPhrase = false;
+            TrackSong();
             CheckSong();
+            HearPhrase(kind);
+            // 아무도 듣지 않았고 곡을 맞춰 가는 중도 아니면 그렇다고 알려 준다(눌렀는데 아무 일 없는 것처럼 보이지 않게).
+            if (!resultThisPhrase && !SongWatch.HasValue)
+                PlayResult(PlayVerdict.Info, Hud.Text("play.nobody", "가까이 들은 것이 없어요"));
+        }
+
+        private void HearPhrase(PhraseKind kind)
+        {
             if (DuetGate != null)
             {
                 DuetPhrase(kind);
@@ -564,6 +629,9 @@ namespace BrambleSong
                 any = true;
                 Examine(b, favorite);
             }
+            if (any) PlayResult(PlayVerdict.Success, favorite
+                ? Hud.Text("play.bush_fav", "덤불: 좋아하는 가락! 재료 두 배")
+                : Hud.Text("play.bush", "덤불이 답했어요"));
             if (any && favorite && !favoriteFound)
             {
                 favoriteFound = true;
@@ -597,6 +665,7 @@ namespace BrambleSong
             if (!VillageRules.HasRanchRoom(save))
             {
                 Say(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요."));
+                PlayResult(PlayVerdict.Fail, Hud.Text("play.ranch_full", "숨은 라비: 목장이 가득 찼어요"));
                 return;
             }
             if (targetProbeFor != b)
@@ -610,6 +679,7 @@ namespace BrambleSong
             if (targetProbe.Found.HasValue && targetProbe.Found.Value != inst)
             {
                 bool owned = save.OwnedInstruments.Contains(targetProbe.Found.Value);
+                PlayResult(PlayVerdict.Fail, Hud.Format("play.target_other", "숨은 라비: {0} 좋아해요", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
                 Say(owned
                     ? Hud.Format("habitat.known_switch", "이 라비는 {0} 좋아해요. Q로 악기를 바꿔요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를"))
                     : Hud.Format("habitat.need_instrument", "이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
@@ -620,6 +690,7 @@ namespace BrambleSong
             {
                 case ProbeResult.Liked:
                     AudioService.PlaySfx(SoundKeys.ProbeRight);
+                    PlayResult(PlayVerdict.Success, Hud.Text("play.target_ok", "숨은 라비: 성공, 모습을 드러냈어요!"));
                     save.DexFor(spec.Id).KnowsInstrument = true;
                     Tutorial.Report(TutorialSignal.InstrumentFound);
                     Say(Hud.Format("habitat.liked", "{0} 소리에 라비가 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
@@ -632,11 +703,13 @@ namespace BrambleSong
                     break;
                 case ProbeResult.NoReaction:
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
+                    PlayResult(PlayVerdict.Fail, Hud.Format("play.target_no", "숨은 라비: {0}에는 반응이 없어요", HintText.InstrumentName(inst)));
                     if (AddTargetAlert(b)) return;
                     Say(Hud.Format("habitat.no_reaction_switch", "{0}에는 반응이 없어요. Q로 다른 악기를 꺼내 봐요.", HintText.InstrumentName(inst)));
                     break;
                 case ProbeResult.NoOwnedInstrumentFits:
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
+                    PlayResult(PlayVerdict.Fail, Hud.Text("play.target_none", "숨은 라비: 가진 악기로는 반응이 없어요"));
                     if (AddTargetAlert(b)) return;
                     var dex = save.DexFor(spec.Id);
                     if (!dex.HintKeys.Contains("hint.needs_instrument")) dex.HintKeys.Add("hint.needs_instrument");
@@ -679,11 +752,13 @@ namespace BrambleSong
                 Exits.SideOpened = true;
                 AudioService.PlaySfx(SoundKeys.CalmHarmony);
                 Say(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"));
+                PlayResult(PlayVerdict.Success, Hud.Text("play.side_ok", "샛길: 성공, 길이 열렸어요!"));
             }
             // 노래 자리(확성기 기둥) 곁에서 부른 곡은 구역에 퍼져 숨은 자리가 모두 흔들린다(구역마다 하루 한 번).
             if (Extras.NearPole(Player.transform.position)) PlayAtPole();
             int i = (int)id.Value;
             string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
+            PlayResult(PlayVerdict.Success, Hud.Format("play.song_ok", "{0} 연주 성공!", name));
             if (i < songUsed.Length && songUsed[i])
             {
                 Say(Hud.Format("song.already", "{0}는 이번엔 이미 불었어요.", name));
@@ -761,15 +836,25 @@ namespace BrambleSong
 
         private void DuetPhrase(PhraseKind kind)
         {
-            if (Elapsed < DuetListenUntil) return; // 동료가 부르는 중
+            if (Elapsed < DuetListenUntil)
+            {
+                PlayResult(PlayVerdict.Info, Hud.Text("play.duet_wait", "합주: 동료가 부르는 중이에요"));
+                return; // 동료가 부르는 중
+            }
             if (!HabitatPhraseBook.AnswerMatches(DuetCall, DuetAnswered, kind))
             {
                 Say(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."));
+                PlayResult(PlayVerdict.Fail, Hud.Text("play.duet_wrong", "합주: 가락이 달라요"));
                 CallDuet();
                 return;
             }
             DuetAnswered++;
-            if (DuetAnswered < DuetCall.Length) return;
+            if (DuetAnswered < DuetCall.Length)
+            {
+                PlayResult(PlayVerdict.Success, StepText("play.duet_step", "합주", DuetAnswered, DuetCall.Length));
+                return;
+            }
+            PlayResult(PlayVerdict.Success, Hud.Text("play.duet_ok", "합주: 성공!"));
             var gate = DuetGate;
             LowerInstrument();
             AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);
@@ -783,6 +868,7 @@ namespace BrambleSong
         {
             AudioService.PlaySfx(SoundKeys.Clue);
             Sound.Voice(kind, HabitatPhraseBook.PhraseBeats);
+            PlayResult(PlayVerdict.Success, Hud.Text("play.trail", "흔적: 메아리가 답했어요"));
             Say(Trail.Read(mark, save));
             // 첫 흔적은 오늘 덤불이 좋아하는 가락도 알려 준다(흔적을 따라가는 보람).
             if (mark == 0 && !favoriteFound)

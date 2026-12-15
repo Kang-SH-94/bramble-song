@@ -951,3 +951,34 @@ node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
 zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
 zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
 zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
+play.nobody	가까이 들은 것이 없어요	Nothing nearby heard it	近くで聞いたものはいない	附近没有谁听到
+play.bush_fav	덤불: 좋아하는 가락! 재료 두 배	Bush: favorite tune! Double materials	茂み：好きな節！素材2倍	灌木：喜欢的旋律！材料翻倍
+play.bush	덤불이 답했어요	The bushes answered	茂みが応えた	灌木回应了
+play.ranch_full	숨은 라비: 목장이 가득 찼어요	Hidden Labi: the ranch is full	隠れたラビ：牧場がいっぱい	藏着的拉比：牧场满了
+play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れたラビ：{0}が好き	藏着的拉比：喜欢{0}
+play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！
+play.target_no	숨은 라비: {0}에는 반응이 없어요	Hidden Labi: no reaction to {0}	隠れたラビ：{0}には反応なし	藏着的拉比：对{0}没有反应
+play.target_none	숨은 라비: 가진 악기로는 반응이 없어요	Hidden Labi: none of your instruments work	隠れたラビ：手持ちの楽器では反応なし	藏着的拉比：现有乐器都没反应
+play.duet_wait	합주: 동료가 부르는 중이에요	Duet: your companion is still playing	合奏：仲間が演奏中	合奏：同伴还在演奏
+play.duet_wrong	합주: 가락이 달라요	Duet: different tune	合奏：節が違う	合奏：旋律不对
+play.duet_step	합주 {0}/{1}	Duet {0}/{1}	合奏 {0}/{1}	合奏 {0}/{1}
+play.duet_ok	합주: 성공!	Duet: success!	合奏：成功！	合奏：成功！
+play.trail	흔적: 메아리가 답했어요	Trace: the echo answered	痕跡：こだまが応えた	痕迹：回声回应了
+play.side_ok	샛길: 성공, 길이 열렸어요!	Side path: success, it opened!	脇道：成功、道が開いた！	小路：成功，路打开了！
+play.song_ok	{0} 연주 성공!	{0} played successfully!	{0} 演奏成功！	{0} 演奏成功！
+play.song_broke	{0}: 순서가 달라요	{0}: wrong order	{0}：順番が違う	{0}：顺序不对
+play.song_progress	{0} {1}/{2}	{0} {1}/{2}	{0} {1}/{2}	{0} {1}/{2}
+play.pole_again	노래 자리: 오늘은 이미 퍼졌어요	Song spot: already spread today	歌の場所：今日はもう広がった	歌唱点：今天已经传开了
+play.pole_ok	노래 자리: 성공, 노래가 퍼졌어요!	Song spot: success, the song spread!	歌の場所：成功、歌が広がった！	歌唱点：成功，歌声传开了！
+play.stone_fail	노래하는 돌: 실패, 돌이 조용해졌어요	Singing stone: failed, it fell silent	歌う石：失敗、石が静かになった	歌唱之石：失败，石头安静了
+play.stone_wrong	노래하는 돌: 가락이 달라요	Singing stone: different tune	歌う石：節が違う	歌唱之石：旋律不对
+play.stone_step	노래하는 돌 {0}/{1}	Singing stone {0}/{1}	歌う石 {0}/{1}	歌唱之石 {0}/{1}
+play.stone_ok	노래하는 돌: 성공!	Singing stone: success!	歌う石：成功！	歌唱之石：成功！
+play.firefly_same	반딧불: 이미 들려준 가락이에요	Fireflies: already heard that tune	ホタル：もう聞かせた節	萤火虫：这段已经听过了
+play.firefly_step	반딧불 {0}/{1}	Fireflies {0}/{1}	ホタル {0}/{1}	萤火虫 {0}/{1}
+play.firefly_ok	반딧불 합창: 성공!	Firefly choir: success!	ホタルの合唱：成功！	萤火虫合唱：成功！
+play.herd_fav	무리: 좋아하는 가락이에요!	Herd: their favorite tune!	群れ：好きな節だ！	兽群：喜欢的旋律！
+play.herd	무리: 귀를 기울여요	Herd: they're listening	群れ：耳を傾けている	兽群：在倾听
+play.herd_ok	무리: 성공, 가까이 왔어요!	Herd: success, they came close!	群れ：成功、近くに来た！	兽群：成功，靠近了！
+play.lost_wrong	길 잃은 라비: 우는 가락과 달라요	Lost Labi: not the tune it cried	迷子のラビ：鳴いた節と違う	迷路的拉比：和它的叫声旋律不同
+play.lost_ok	길 잃은 라비: 성공, 따라와요!	Lost Labi: success, it follows you!	迷子のラビ：成功、ついてくる！	迷路的拉比：成功，跟上来了！
