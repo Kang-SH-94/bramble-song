@@ -37,6 +37,44 @@ namespace BrambleSong.Logic.Sound
             }
         }
 
+        /// <summary>달래기 몸짓 울음 길이(초). 한 박(0.5초 안팎)마다 울어도 앞 울음과 겹치지 않게 울음 앞부분만 쓴다.</summary>
+        public const double GestureSeconds = 0.36;
+        /// <summary>몸짓 울음 최고 음량. 달래기 부름의 주 소리라 보통 울음(0.35)보다 또렷하게, 그래도 작게.</summary>
+        public const float GesturePeak = 0.55f;
+
+        /// <summary>
+        /// 달래기에서 라비가 몸짓할 때 내는 짧은 울음("monster.gesture.종"). 같은 울음을 앞부분만 잘라 끝을 부드럽게 줄인다.
+        /// 몸짓마다 음 높이는 재생할 때 바꾼다(AudioService.ScheduleSfxPitched) — 종×몸짓 수만큼 파일을 만들지 않으려고(용량 규칙).
+        /// </summary>
+        public static IEnumerable<SoundEntry> GestureEntries()
+        {
+            uint seed = 9100; // 보통 울음과 같은 씨앗: 같은 울음의 앞부분
+            foreach (var id in Species)
+            {
+                string species = id;
+                uint s = seed++;
+                yield return new SoundEntry
+                {
+                    Key = "monster.gesture." + species,
+                    Category = SoundCategory.Sfx,
+                    Render = () =>
+                    {
+                        var full = Fx.Buffer(1.6);
+                        float reverb = Draw(species, full, s);
+                        var b = Fx.Buffer(GestureSeconds + 0.25); // 뒤 0.25초는 울림 꼬리 자리
+                        int cut = (int)(GestureSeconds * SoundMath.SampleRate);
+                        int fade = SoundMath.SampleRate / 12;
+                        for (int i = 0; i < cut && i < full.Length; i++)
+                        {
+                            float g = i < cut - fade ? 1f : (float)(cut - i) / fade;
+                            b[i] = full[i] * g;
+                        }
+                        return Fx.Finish(b, reverb * 0.6f, GesturePeak);
+                    },
+                };
+            }
+        }
+
         /// <summary>종의 울음을 b에 그린다. 반환: 울림 양.</summary>
         private static float Draw(string id, float[] b, uint seed)
         {

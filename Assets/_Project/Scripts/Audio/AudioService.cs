@@ -15,7 +15,8 @@ namespace BrambleSong.Audio
     public sealed class AudioService : MonoBehaviour
     {
         private const int SfxVoices = 14;
-        private const int ScheduledVoices = 8;
+        // 세기 박 4개 + 몸짓 울음(엇박·길게 하는 몸짓의 되울음)이 한꺼번에 예약돼도 앞 소리를 빼앗지 않게 넉넉히.
+        private const int ScheduledVoices = 12;
         // 가락 토막 음은 한 토막에 최대 12음, 앞 토막 꼬리와 겹칠 수 있어 넉넉히 둔다.
         private const int PhraseVoices = 24;
         // 같은 효과음이 이 시간 안에 또 오면 무시한다. 여러 개가 겹쳐 갑자기 커지는 것을 막는다(소리 규칙).
@@ -188,6 +189,13 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s != null) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume) * s.sfxGain);
+        }
+
+        /// <summary>효과음을 dspTime에 음 높이(pitch 배율, 1 = 그대로)를 바꿔 예약한다. 달래기 몸짓 울음처럼 한 소리를 여러 높이로 쓸 때.</summary>
+        public static void ScheduleSfxPitched(string key, double dspTime, float volume, float pitch)
+        {
+            var s = Get();
+            if (s != null) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume) * s.sfxGain, pitch);
         }
 
         /// <summary>CalmChart 없이 키만으로 예약할 때(예: 다른 반주). 반주 한 겹만 예약한다.</summary>
@@ -682,7 +690,7 @@ namespace BrambleSong.Audio
             return dspTime;
         }
 
-        private void ScheduleOneShot(string key, double dspTime, float volume)
+        private void ScheduleOneShot(string key, double dspTime, float volume, float pitch = 1f)
         {
             var clip = Clip(key);
             if (clip == null) return;
@@ -690,7 +698,7 @@ namespace BrambleSong.Audio
             nextScheduled = (nextScheduled + 1) % scheduled.Length;
             src.clip = clip;
             src.volume = volume;
-            src.pitch = 1f;
+            src.pitch = pitch;
             src.PlayScheduled(dspTime);
         }
 

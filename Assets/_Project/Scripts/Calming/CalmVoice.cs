@@ -215,6 +215,8 @@ namespace BrambleSong
         public const float CallVolume = 0.9f;
         /// <summary>부름 마디 첫 몸짓에 겹치는 그 라비 울음 음량. 가락이 "라비가 내는 소리"로 들리게 하는 표시라 작게.</summary>
         public const float CallCryVolume = 0.35f;
+        /// <summary>몸짓 울음 음량(GestureCry.Enabled일 때 부름의 주 소리).</summary>
+        public const float GestureCryVolume = 0.9f;
 
         /// <summary>
         /// 괴물 부름 몸짓을 그 가락으로 불러 준다(바로 앞 0.25초 안에 올 것만 예약).
@@ -231,6 +233,16 @@ namespace BrambleSong
                 var q = cues[i];
                 if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
                 cueVoicedUntil = q.Time;
+                if (GestureCry.Enabled)
+                {
+                    // 몸짓 하나 = 그 라비 울음 한 번(몸짓마다 높이만 다르게). 길게 하는 몸짓은 박마다 작게 한 번 더 울어 "길다"를 귀로 알린다.
+                    string cry = SoundKeys.MonsterGesture(speciesId);
+                    float pitch = GestureCry.PitchFor(q.Kind);
+                    AudioService.ScheduleSfxPitched(cry, DspAt(q.Time), GestureCryVolume, pitch);
+                    for (int b = 1; b <= q.HoldBeats; b++)
+                        AudioService.ScheduleSfxPitched(cry, DspAt(q.Time + b * session.SecondsPerBeat), GestureCryVolume * GestureCry.HoldRepeatVolume, pitch);
+                    continue;
+                }
                 // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
                 PlayPhrase(session, voice, q.Kind, q.Time, CallVolume, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
                 if (q.Beat < 1e-6) AudioService.ScheduleSfx(SoundKeys.MonsterCall(speciesId), DspAt(q.Time), CallCryVolume);
