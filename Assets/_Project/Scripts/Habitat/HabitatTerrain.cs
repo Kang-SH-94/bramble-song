@@ -35,7 +35,9 @@ namespace BrambleSong
         private void Paint(HabitatSpec habitat)
         {
             var map = habitat.Map;
-            int ppu = Units.PixelsPerUnit;
+            // 세계 그림판(두 배 해상도)과 같은 칸으로 칠한다: 가장자리 선·잔물결·잔돌이 1배 그림보다 곱다.
+            // 64×36칸 × 32 = 2048×1152, 아틀라스 상한(2048) 안이다.
+            int ppu = Units.RenderPixelsPerUnit;
             int w = ZoneMap.W * ppu, h = ZoneMap.H * ppu;
             texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
@@ -75,17 +77,18 @@ namespace BrambleSong
                 case ZoneTerrain.Path:
                     if (id == HabitatId.Swamp && nearWater)
                     {
-                        // 나무 둑길: 세로 4픽셀마다 판자 틈.
-                        if (y % 4 == 0) return E1;
+                        // 나무 둑길: 세로 8칸(설계 4픽셀)마다 판자 틈.
+                        if (y % 8 == 0) return E1;
                         return n % 7 == 0 ? E3 : E2;
                     }
                     if (id == HabitatId.Spring && nearWater)
                     {
                         // 여울의 징검돌: 물 위 둥근 돌.
-                        int dx = x - 8, dy = y - 8;
+                        // 칸 가운데(32칸 타일의 16)를 중심으로 한 둥근 돌. 반지름 기준은 두 배 칸에 맞춰 4배(거리 제곱).
+                        int dx = x - 16, dy = y - 16;
                         int r2 = dx * dx + dy * dy;
-                        if (r2 > 42) return r2 > 52 ? W1 : W2;
-                        return r2 > 30 ? S2 : (dx < 0 && dy > 0 ? S4 : S3);
+                        if (r2 > 168) return r2 > 208 ? W1 : W2;
+                        return r2 > 120 ? S2 : (dx < 0 && dy > 0 ? S4 : S3);
                     }
                     if (cave)
                     {
