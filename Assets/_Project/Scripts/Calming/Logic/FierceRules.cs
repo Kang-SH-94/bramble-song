@@ -35,10 +35,41 @@ namespace BrambleSong.Logic
             return hp <= maxHp * TiredAt;
         }
 
+        /// <summary>
+        /// 종마다 다른 싸움 버릇. 이름·설정과 맞게(작업 규칙 10번: 습성은 설정과 맞아야 한다):
+        /// 폭풍매는 하늘에서 멀리 보고 빠르게 내리꽂지만 예고가 길고, 그림자표범은 가까이 와야 알아채지만 빠르게 덮치고,
+        /// 늪악어는 진흙 속에서 움직이지 않고 기다리다 가까이 오면 느리게 쫓는다. 예고는 모두 0.35초 이상이라 보고 피할 수 있다.
+        /// </summary>
+        public static FierceStyle StyleOf(string speciesId)
+        {
+            switch (speciesId)
+            {
+                case "hawk": return new FierceStyle { AwareMultiplier = 1.4, SpeedMultiplier = 1.3, Windup = 0.7, Wanders = true };
+                case "panther": return new FierceStyle { AwareMultiplier = 0.8, SpeedMultiplier = 1.2, Windup = 0.4, Wanders = true };
+                case "croc": return new FierceStyle { AwareMultiplier = 0.7, SpeedMultiplier = 0.6, Windup = 0.6, Wanders = false };
+                default: return FierceStyle.Plain;
+            }
+        }
+
         /// <summary>날이 갈수록 사나운 괴물의 체력이 조금씩 는다(이틀마다 +2).</summary>
         public static int MaxHpOnDay(MonsterSpec spec, int day)
         {
             return spec.BaseHp + (day / 2) * 2;
         }
+    }
+
+    /// <summary>사나운 괴물 한 종의 싸움 버릇(FierceRules.StyleOf).</summary>
+    public struct FierceStyle
+    {
+        /// <summary>알아채는 거리 배율.</summary>
+        public double AwareMultiplier;
+        /// <summary>움직이는 빠르기 배율.</summary>
+        public double SpeedMultiplier;
+        /// <summary>덮치기 전 움츠리는(예고) 시간, 초.</summary>
+        public double Windup;
+        /// <summary>알아채기 전에 어슬렁거리는지(false면 제자리에서 기다린다).</summary>
+        public bool Wanders;
+
+        public static readonly FierceStyle Plain = new FierceStyle { AwareMultiplier = 1, SpeedMultiplier = 1, Windup = 0.5, Wanders = true };
     }
 }

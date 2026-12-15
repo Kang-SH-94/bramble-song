@@ -316,6 +316,72 @@ monster.deer.ability	박자 판정이 넉넉해져요	Timing windows get wider	�
 monster.wolf.ability	능력 없음, 대신 힘이 세요	No ability, but strong	能力なし、そのかわり力が強い	没有能力，但力气大
 monster.boar.ability	사나운 괴물: 힘과 체력이 높아요	Fierce monster: high strength and health	荒ぶる怪物：力と体力が高い	凶猛怪物：力量和体力高
 monster.snake.ability	사나운 괴물: 빠르고 힘이 세요	Fierce monster: fast and strong	荒ぶる怪物：すばやくて力が強い	凶猛怪物：又快又有力
+monster.squirrel.name	솔방울다람쥐	Conesquirrel	マツボックリス	松果松鼠
+monster.snail.name	이슬달팽이	Dewsnail	ツユカタツムリ	露珠蜗牛
+monster.moth.name	반딧불나방	Glowmoth	ホタルガ	萤光蛾
+monster.mole.name	조약돌두더지	Pebblemole	コイシモグラ	卵石鼹鼠
+monster.butterfly.name	꽃잎나비	Petalfly	ハナビラチョウ	花瓣蝶
+monster.otter.name	갈대수달	Reedotter	アシカワウソ	芦苇水獭
+monster.hedgehog.name	버섯고슴도치	Shroomhog	キノコハリネズミ	蘑菇刺猬
+monster.newt.name	진흙도롱뇽	Mudnewt	ドロイモリ	泥蝾螈
+monster.carp.name	연못잉어	Pondcarp	イケゴイ	池鲤
+monster.owl.name	안개올빼미	Mistowl	キリフクロウ	雾鸮
+monster.sheep.name	이끼양	Mossheep	コケヒツジ	苔绵羊
+monster.crab.name	바위게	Rockcrab	イワガニ	岩蟹
+monster.raccoon.name	광석너구리	Orecoon	コウセキダヌキ	矿石浣熊
+monster.rabbit.name	달빛토끼	Moonhare	ツキウサギ	月光兔
+monster.lizard.name	수정도마뱀	Crystalizard	スイショウトカゲ	水晶蜥蜴
+monster.wisp.name	늪불 정령	Marshwisp	ヌマビノセイ	沼火精灵
+monster.hawk.name	폭풍매	Stormhawk	アラシタカ	风暴鹰
+monster.panther.name	그림자표범	Shadepanther	カゲヒョウ	影豹
+monster.croc.name	늪악어	Marshcroc	ヌマワニ	沼鳄
+monster.songbird.name	덤불노래새	Bramblesong Bird	ヤブウタドリ	荆棘歌鸟
+monster.squirrel.desc	숲속 빈터 나무 위를 바삐 오르내리는 다람쥐예요. 솔방울을 꼭 안고 다니고, 떨어진 열매나 재료를 누구보다 먼저 찾아내요.	A busy squirrel that darts up and down the glade trees. It always hugs a pinecone and spots fallen seeds and materials before anyone else.	森の空き地の木を忙しく上り下りするリス。いつも松ぼっくりを抱えていて、落ちた木の実や材料を誰よりも先に見つけます。	在林间空地的树上忙碌上下的松鼠。总是抱着松果，比谁都先找到掉落的果实和材料。
+monster.snail.desc	비 오는 아침 샘가 돌 위를 천천히 기어가는 달팽이예요. 껍데기에 이끼가 자라서, 함께 다니면 돌아올 때 이끼를 조금 나눠 줘요.	A snail that slowly crawls over spring stones on rainy mornings. Moss grows on its shell, and it shares a little when you head home together.	雨の朝、泉のほとりの石をゆっくり這うカタツムリ。殻に苔が生えていて、一緒に帰るとき少し分けてくれます。	雨天早晨在泉边石头上慢慢爬行的蜗牛。壳上长着苔藓，一起回去时会分你一点苔藓。
+monster.moth.desc	저녁이 되면 늪 위를 날아다니는 털북숭이 나방이에요. 배가 은은하게 빛나서, 곁에 있으면 어둠 속에서도 덜 들켜요.	A fluffy moth that flutters over the swamp at dusk. Its belly glows softly, so with it nearby you're harder to notice in the dark.	夕方になると沼の上を飛ぶふわふわの蛾。お腹がほのかに光り、そばにいると暗がりで気づかれにくくなります。	傍晚在沼泽上飞舞的毛茸茸飞蛾。腹部发出柔光，有它在身边，在黑暗中更不容易被发现。
+monster.mole.desc	동굴 입구 흙 속을 파고 다니는 두더지예요. 머리에 조약돌을 얹고 다니고, 함께 다니면 돌아올 때 쓸 만한 돌을 하나 파 와요.	A mole that tunnels through the soil at the cave mouth. It carries a pebble on its head and digs up a useful stone when you head home.	洞窟の入り口の土を掘り進むモグラ。頭に小石をのせていて、一緒に帰るとき使える石をひとつ掘ってきます。	在洞口泥土里钻来钻去的鼹鼠。头上顶着卵石，一起回去时会挖来一块有用的石头。
+monster.butterfly.desc	맑은 아침 빈터 꽃밭에만 내려앉는 나비예요. 날개가 꽃잎처럼 생겼고, 꽃향기 덕분에 곁의 괴물들이 금방 마음을 놓아요.	A butterfly that only lands on glade flowers on clear mornings. Its wings look like petals, and its scent helps nearby monsters relax quickly.	晴れた朝だけ空き地の花畑に降りるチョウ。羽が花びらのようで、花の香りでまわりの怪物がすぐ落ち着きます。	只在晴朗早晨落在空地花丛的蝴蝶。翅膀像花瓣，花香让周围的怪物很快放下戒心。
+monster.otter.desc	낮에 늪과 샘가 물길을 헤엄치는 수달이에요. 갈대 한 줄기를 입에 물고 다니고, 물이 깊은 길도 거뜬히 건너요.	An otter that swims the waterways of the swamp and spring by day. It carries a reed in its mouth and crosses even deep water with ease.	昼に沼や泉の水路を泳ぐカワウソ。アシを一本くわえていて、深い水の道もすいすい渡ります。	白天在沼泽和泉边水道游泳的水獭。嘴里叼着一根芦苇，深水也能轻松渡过。
+monster.hedgehog.desc	안개 낀 저녁 빈터에 나타나는 고슴도치예요. 가시 사이에 작은 버섯이 자라고, 사나운 괴물 앞에서 몸을 말아 동료를 지켜 줘요.	A hedgehog that appears in the glade on foggy evenings. Tiny mushrooms grow between its spines, and it curls up to shield friends from fierce monsters.	霧の夕方に空き地に現れるハリネズミ。トゲの間に小さなキノコが生え、荒ぶる怪物の前では丸まって仲間を守ります。	雾蒙蒙的傍晚出现在空地的刺猬。刺间长着小蘑菇，面对凶猛怪物时会缩成一团保护同伴。
+monster.newt.desc	비 오는 날 늪 진흙에서 기어 나오는 도롱뇽이에요. 주황색 배가 귀엽고, 빗소리에 맞춰 함께 걸으면 발소리가 잘 묻혀요.	A newt that crawls out of the swamp mud on rainy days. Its orange belly is cute, and walking with it in the rain hides your footsteps.	雨の日に沼の泥から這い出すイモリ。オレンジのお腹がかわいく、雨音に合わせて歩くと足音がよく紛れます。	雨天从沼泽泥里爬出来的蝾螈。橙色肚皮很可爱，跟着雨声一起走，脚步声就不易察觉。
+monster.carp.desc	낮에 샘가 연못 위로 떠오르는 긴 수염 잉어예요. 느긋한 성격이라 연주가 한 번 틀려도 기다려 줘요. 살 연못이 있어야 따라와요.	A long-whiskered carp that rises in the spring pond by day. It's so easygoing it waits for you even after one failed song. It needs a pond to follow you.	昼に泉の池に浮かんでくる長いひげのコイ。のんびり屋で、演奏を一度しくじっても待ってくれます。住める池がないとついてきません。	白天浮上泉边池塘的长须鲤鱼。性子悠闲，演奏失败一次也会等你。要有池塘才会跟来。
+monster.owl.desc	안개 낀 밤 빈터 나뭇가지에 앉아 있는 올빼미예요. 큰 노란 눈으로 멀리까지 보고, 오늘 드문 괴물이 어디 숨었는지 알려 줘요.	An owl perched in the glade on foggy nights. Its big yellow eyes see far, and it tells you where today's rare monsters are hiding.	霧の夜、空き地の枝にとまるフクロウ。大きな黄色い目で遠くまで見て、今日めずらしい怪物がどこに隠れているか教えてくれます。	雾夜栖在空地树枝上的猫头鹰。黄色大眼睛看得很远，会告诉你今天的稀有怪物藏在哪里。
+monster.sheep.desc	맑은 아침 샘가 풀밭을 거니는 양이에요. 털이 폭신한 이끼이고 작은 꽃이 피어 있어서, 곁에 있으면 괴물들이 처음부터 편안해해요.	A sheep that strolls the spring meadow on clear mornings. Its wool is soft moss dotted with tiny flowers, so monsters feel at ease from the start.	晴れた朝に泉の草地を歩くヒツジ。毛はふかふかの苔で小さな花が咲き、そばにいると怪物たちは最初から安らぎます。	晴朗早晨在泉边草地漫步的绵羊。羊毛是蓬松的苔藓，还开着小花，有它在怪物们一开始就很安心。
+monster.crab.desc	동굴과 늪 바위틈에 사는 게예요. 등딱지가 바위처럼 단단하고, 힘이 세서 길을 막은 바위도 밀어내요.	A crab living in rock cracks of caves and swamps. Its shell is hard as stone, and it's strong enough to push aside boulders blocking the way.	洞窟や沼の岩の隙間に住むカニ。甲羅は岩のように固く、力持ちで道をふさぐ岩も押しのけます。	住在洞穴和沼泽岩缝里的螃蟹。壳像岩石一样硬，力气大到能推开挡路的岩石。
+monster.raccoon.desc	저녁과 밤에 동굴을 뒤지는 너구리예요. 반짝이는 돌을 좋아해서, 함께 다니면 달래기 보상으로 냥을 조금 더 받아요.	A raccoon that rummages through the cave in the evening and at night. It loves shiny things, so with it you earn a little more coin from calming.	夕方から夜に洞窟をあさるタヌキ。きらきらしたものが好きで、一緒だとなだめのごほうびのコインが少し増えます。	傍晚和夜里在洞穴里翻找的浣熊。喜欢闪亮的东西，有它在安抚奖励的金币会多一点。
+monster.rabbit.desc	맑은 밤 빈터 언덕에 나타나는 드문 토끼예요. 은빛 털이 달빛에 빛나고, 솔방울다람쥐와 친해서 함께 있어야 나와요. 곁에 있으면 연주가 금방 어울려요.	A rare hare that appears on the glade hill on clear nights. Its silver fur shines in the moonlight; it only comes out with its friend Conesquirrel. With it, your songs blend in quickly.	晴れた夜、空き地の丘に現れるめずらしいウサギ。銀の毛が月明かりに光り、マツボックリスと仲良しで一緒でないと出てきません。そばにいると演奏がすぐ調和します。	晴朗夜晚出现在空地山丘上的稀有兔子。银色的毛在月光下发亮，和松果松鼠是好朋友，要一起才会出现。有它在演奏很快就能和谐。
+monster.lizard.desc	동굴 깊은 곳 수정 사이에 숨은 드문 도마뱀이에요. 조약돌두더지가 파 놓은 굴을 따라 나오고, 사나운 괴물을 빨리 지치게 해요.	A rare lizard hiding among the crystals deep in the cave. It follows the tunnels Pebblemole digs, and it tires fierce monsters out faster.	洞窟の奥の水晶の間に隠れるめずらしいトカゲ。コイシモグラの掘ったトンネルをたどって出てきて、荒ぶる怪物を早く疲れさせます。	藏在洞穴深处水晶之间的稀有蜥蜴。沿着卵石鼹鼠挖的隧道出来，能让凶猛怪物更快疲惫。
+monster.wisp.desc	안개 낀 밤 늪 위에 떠도는 푸른 불꽃 정령이에요. 반딧불나방의 빛을 따라 나오고, 곁에 있으면 사나운 괴물이 다가오기를 꺼려요.	A blue flame spirit drifting over the swamp on foggy nights. It follows the light of Glowmoth, and fierce monsters keep their distance while it's near.	霧の夜、沼の上をただよう青い炎の精。ホタルガの光について出てきて、そばにいると荒ぶる怪物が近寄りたがりません。	雾夜在沼泽上飘荡的蓝色火焰精灵。追随萤光蛾的光出现，有它在凶猛怪物不愿靠近。
+monster.hawk.desc	폭풍이 오기 전 빈터와 샘가 하늘을 맴도는 사나운 매예요. 빠르게 내리꽂지만, 지쳤을 때 피리 가락을 들으면 날개를 접어요.	A fierce hawk circling over the glade and spring before a storm. It dives fast, but once tired it folds its wings at the sound of a flute.	嵐の前に空き地や泉の空を旋回する荒ぶるタカ。すばやく急降下しますが、疲れたとき笛の調べを聞くと翼をたたみます。	暴风雨前在空地和泉边上空盘旋的凶猛老鹰。俯冲很快，但疲惫时听到笛声就会收起翅膀。
+monster.panther.desc	동굴 그림자 속을 소리 없이 걷는 사나운 표범이에요. 갑자기 덮치지만, 지쳐서 숨을 고를 때 낮은 북소리에 마음을 놓아요.	A fierce panther that pads silently through the cave shadows. It pounces suddenly, but when tired it calms to a low drumbeat.	洞窟の影を音もなく歩く荒ぶるヒョウ。突然襲いかかりますが、疲れて息を整えるとき低い太鼓の音に心を許します。	在洞穴阴影中无声行走的凶猛豹子。会突然扑来，但疲惫喘息时会在低沉鼓声中放下戒心。
+monster.croc.desc	늪 진흙 속에 숨어 있다가 덥석 무는 사나운 악어예요. 느리지만 아주 튼튼하고, 지치면 묵직한 북소리에 눈을 감아요.	A fierce crocodile that lurks in swamp mud and snaps. It's slow but very tough, and once tired it closes its eyes to a heavy drumbeat.	沼の泥に潜んでいてがぶりとかみつく荒ぶるワニ。動きは遅いけれどとても頑丈で、疲れると重い太鼓の音に目を閉じます。	潜伏在沼泽泥里猛地咬人的凶猛鳄鱼。行动慢但非常结实，疲惫时会在厚重的鼓声中闭上眼睛。
+monster.songbird.desc	덤불 속 노래의 주인이라 전해지는 전설의 새예요. 숲의 모든 괴물과 친구가 된 사람 앞에만 맑은 아침 빈터에 내려앉아요. 곁에 있으면 연주가 숲 전체에 퍼져요.	A legendary bird said to be the owner of the song in the brambles. It lands in the glade on a morning only for someone who has befriended every monster in the forest. With it, your songs spread through the whole forest.	やぶの中の歌の主と伝えられる伝説の鳥。森のすべての怪物と友だちになった人の前にだけ、朝の空き地に舞い降ります。そばにいると演奏が森じゅうに広がります。	传说中荆棘丛之歌的主人。只在与森林所有怪物成为朋友的人面前，于早晨降落在空地。有它在，演奏会传遍整片森林。
+monster.squirrel.ability	재료를 주울 때 하나 더 주워요	Gathers one extra material	材料を拾うとき、もうひとつ拾います	捡材料时多捡一个
+monster.snail.ability	서식지에서 나올 때 이끼를 1개 가져와요	Brings back 1 moss when leaving a habitat	生息地から出るとき苔を1つ持ち帰ります	离开栖息地时带回1个苔藓
+monster.moth.ability	저녁과 밤에 경계가 덜 올라요	Alert rises less in the evening and at night	夕方と夜は警戒が上がりにくくなります	傍晚和夜里警戒上升较少
+monster.mole.ability	서식지에서 나올 때 돌을 1개 파 와요	Digs up 1 stone when leaving a habitat	生息地から出るとき石を1つ掘ってきます	离开栖息地时挖来1块石头
+monster.butterfly.ability	오른 경계가 빨리 가라앉아요	Raised alert settles down faster	上がった警戒が早く落ち着きます	升高的警戒会更快平复
+monster.otter.ability	물에 막힌 길을 건너게 해 줘요	Lets you cross paths blocked by water	水でふさがれた道を渡れるようにします	能渡过被水挡住的路
+monster.hedgehog.ability	사나운 괴물에게 받는 피해가 절반이 돼요	Halves damage from fierce monsters	荒ぶる怪物から受けるダメージが半分になります	受到凶猛怪物的伤害减半
+monster.newt.ability	비 오는 날 경계가 덜 올라요	Alert rises less on rainy days	雨の日は警戒が上がりにくくなります	雨天警戒上升较少
+monster.carp.ability	방문마다 한 번, 달래기에 실패해도 괴물이 달아나지 않아요	Once per visit, a monster stays even if calming fails	訪れるたび一度だけ、なだめに失敗しても怪物が逃げません	每次造访一次，安抚失败怪物也不会逃走
+monster.owl.ability	지도에서 지금 드문 괴물이 숨은 곳이 보여요	Shows on the map where a rare monster is hiding now	地図で、いまめずらしい怪物が隠れている場所が見えます	在地图上显示稀有怪物现在藏在哪里
+monster.sheep.ability	달래기를 편안함이 조금 찬 채로 시작해요	Calming starts with some calm already filled	なだめを安らぎが少したまった状態で始めます	安抚开始时安心值已有一些
+monster.crab.ability	바위에 막힌 길을 밀어서 열어요	Pushes open paths blocked by boulders	岩でふさがれた道を押して開けます	推开被岩石挡住的路
+monster.raccoon.ability	달래기에 성공하면 냥을 1 더 받아요	Get 1 extra coin when calming succeeds	なだめに成功するとコインを1多くもらえます	安抚成功时多得1金币
+monster.rabbit.ability	어울림 콤보가 더 빨리 차요	The harmony combo fills sooner	ハーモニーコンボが早くたまります	和谐连击更快达成
+monster.lizard.ability	사나운 괴물이 더 빨리 지쳐요	Fierce monsters tire faster	荒ぶる怪物が早く疲れます	凶猛怪物更快疲惫
+monster.wisp.ability	사나운 괴물이 덜 나타나요	Fierce monsters appear less often	荒ぶる怪物が現れにくくなります	凶猛怪物较少出现
+monster.hawk.ability	사나운 괴물: 아주 빨라요	Fierce monster: very fast	荒ぶる怪物：とても速い	凶猛怪物：非常快
+monster.panther.ability	사나운 괴물: 빠르고 힘이 세요	Fierce monster: fast and strong	荒ぶる怪物：速くて力が強い	凶猛怪物：又快又有力
+monster.croc.ability	사나운 괴물: 느리지만 체력이 아주 높아요	Fierce monster: slow but very tough	荒ぶる怪物：遅いけれど体力がとても高い	凶猛怪物：慢但体力很高
+monster.songbird.ability	달래기 편안함이 더 많이 올라요	Calm rises more while calming	なだめの安らぎがより多く上がります	安抚时安心值上升更多
+hint.needs_all_friends	숲의 모든 괴물과 친구가 되면 노래가 들려올 것 같아요	A song might be heard once you befriend every monster in the forest	森のすべての怪物と友だちになれば、歌が聞こえてきそう	和森林里所有怪物成为朋友后，也许会听到歌声
+habitat.retry	{0} 덕분에 괴물이 기다려 줘요. 다시 살펴 달래 봐요.	Thanks to {0}, the monster waits for you. Look again and try calming it.	{0}のおかげで怪物が待ってくれます。もう一度調べてなだめてみましょう。	多亏了{0}，怪物在等你。再查看一次试着安抚吧。
+map.rare_here	★ 드문 괴물	★ Rare monster	★ めずらしい怪物	★ 稀有怪物
+habitat.set_complete	{0}의 괴물을 모두 모았어요! 보상: {1}냥과 재료	You've gathered every monster of {0}! Reward: {1} coins and materials	{0}の怪物をすべて集めました！ごほうび：{1}コインと材料	你集齐了{0}的所有怪物！奖励：{1}金币和材料
+dex.legend	전설의 괴물	Legendary monster	伝説の怪物	传说怪物
+dex.set_progress	서식지 모으기: {0}	Habitat collection: {0}	生息地コレクション：{0}	栖息地收集：{0}
 habitat.glade.name	숲속 빈터	Glade	森の広場	林间空地
 habitat.spring.name	샘가	Spring	泉のほとり	泉边
 habitat.swamp.name	늪	Swamp	沼	沼泽

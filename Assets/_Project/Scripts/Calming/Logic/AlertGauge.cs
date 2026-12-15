@@ -10,6 +10,8 @@ namespace BrambleSong.Logic
         public bool HasCloak;          // 이끼 망토: 25% 덜 오른다
         public bool HasCalmCompanion;  // 이끼거북 동료: 30% 덜 오른다
         public bool SwampHelperInSwamp; // 늪에서 버섯두꺼비 동료: 절반
+        public bool GlowHelper;        // 저녁·밤에 반딧불나방 동료
+        public bool RainHelper;        // 비 오는 날 진흙도롱뇽 동료
 
         public double Multiplier
         {
@@ -19,6 +21,8 @@ namespace BrambleSong.Logic
                 if (HasCloak) m *= 0.75;
                 if (HasCalmCompanion) m *= 0.7;
                 if (SwampHelperInSwamp) m *= 0.5;
+                if (GlowHelper) m *= AbilityRules.GlowAlertMultiplier;
+                if (RainHelper) m *= AbilityRules.RainAlertMultiplier;
                 return m;
             }
         }

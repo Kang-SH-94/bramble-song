@@ -121,7 +121,7 @@ namespace BrambleSong.UI
             if (rects.Length == specs.Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.VerticalList(w, h, specs.Count, 380, 70);
+            rects = MenuLayout.GridList(w, h, specs.Count, 70);
         }
 
         protected override void Step(int index, int direction)
@@ -263,7 +263,12 @@ namespace BrambleSong.UI
             for (int i = 0; i < specs.Count; i++)
                 MenuDraw.Item(rects[i], rowText[i], i == Selected, true, TextAnchor.MiddleCenter);
             if (lastResult != null && rects.Length > 0)
-                MenuDraw.Wrapped(new UiRect(w / 2 - 300, rects[rects.Length - 1].Bottom + 10, 600, 40), lastResult, MenuDraw.AccentText);
+            {
+                // 여러 열로 놓이면 마지막 칸이 맨 아래가 아니니, 가장 아래 칸 밑에 결과를 쓴다.
+                int bottom = 0;
+                for (int i = 0; i < rects.Length; i++) bottom = Mathf.Max(bottom, rects[i].Bottom);
+                MenuDraw.Wrapped(new UiRect(w / 2 - 300, bottom + 10, 600, 40), lastResult, MenuDraw.AccentText);
+            }
 
             var bar = MenuLayout.BottomBar(w, h);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
