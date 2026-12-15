@@ -11,6 +11,16 @@ namespace BrambleSong.Village
     {
         [SerializeField, Tooltip("노트가 내려오는 빠르기(논리 픽셀/초). 클수록 노트 간격이 넓어 읽기 쉽다")] private float scrollSpeed = 220f;
         [SerializeField, Tooltip("판정 글이 떠 있는 시간(초)")] private float judgeShowSeconds = 0.45f;
+        [SerializeField, Tooltip("노트를 맞혔을 때 이펙트(빛기둥·퍼지는 테·불티)가 이어지는 시간(초)")] private float hitFxSeconds = 0.34f;
+        [SerializeField, Tooltip("맞힘 빛기둥 높이(논리 픽셀)")] private float hitBeamHeight = 96f;
+        [SerializeField, Tooltip("맞힘 불티가 날아가는 거리(논리 픽셀)")] private float sparkDistance = 30f;
+
+        // 불티가 날아가는 방향(위쪽 부채꼴). 완벽은 8개 모두, 좋아요는 앞 5개만.
+        private static readonly Vector2[] SparkDirs =
+        {
+            new Vector2(-0.5f, -1f), new Vector2(0.5f, -1f), new Vector2(0f, -1.15f), new Vector2(-1f, -0.6f), new Vector2(1f, -0.6f),
+            new Vector2(-0.8f, -1.1f), new Vector2(0.8f, -1.1f), new Vector2(-1.2f, -0.25f),
+        };
 
         private BandConcert concert;
 
@@ -173,9 +183,17 @@ namespace BrambleSong.Village
                 }
             }
 
+            DrawHitFx(lanes, laneW, judgeY, now, s);
+
             // 판정 글과 콤보: 판정 선 위 가운데.
             if (!blind && ses.LastJudge != BandJudge.None && now - ses.LastJudgeTime < judgeShowSeconds)
-                VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 60 * s, lanes.width + 80 * s, 20 * s), JudgeText(ses.LastJudge), 14, TextAnchor.MiddleCenter, true, JudgeColor(ses.LastJudge));
+            {
+                // 판정 글은 떠오르며 옅어진다(제자리에 박혀 있으면 연달아 맞혀도 바뀐 줄 모른다).
+                float jk = (float)((now - ses.LastJudgeTime) / judgeShowSeconds);
+                var jc = JudgeColor(ses.LastJudge);
+                jc.a = 1f - jk * jk;
+                VillageGui.Label(new Rect(lanes.x - 40 * s, Mathf.Round(judgeY - (60 + 8 * jk) * s), lanes.width + 80 * s, 20 * s), JudgeText(ses.LastJudge), 14, TextAnchor.MiddleCenter, true, jc);
+            }
             if (!blind && comboText != null)
                 VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 84 * s, lanes.width + 80 * s, 20 * s), comboText, 12, TextAnchor.MiddleCenter, true, VillageGui.Ink);
             if (now < concert.StartTime)
@@ -183,6 +201,59 @@ namespace BrambleSong.Village
 
             // 아래 안내: Esc 멈추기
             VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 22 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
+        }
+
+        /// <summary>
+        /// 노트를 맞힌 칸마다: 판정선에서 위로 옅어지는 빛기둥, 납작하게 퍼지는 테, 위로 튀었다 떨어지는 불티.
+        /// 완벽(과 홀드 끝까지)은 금빛에 불티를 더 많이. 번쩍임은 넣지 않고 0.34초 동안 부드럽게 옅어진다(작업 규칙 10번: 눈이 편하게).
+        /// 노트 길 위에 그린다(위치는 픽셀 격자에 맞춰 번지지 않게).
+        /// </summary>
+        private void DrawHitFx(Rect lanes, float laneW, float judgeY, double now, float s)
+        {
+            if (blind) return; // 블라인드: 맞힘 여부를 화면으로 알리지 않는다
+            for (int lane = 0; lane < concert.KeyCount && lane < concert.LaneHitTime.Length; lane++)
+            {
+                double age = now - concert.LaneHitTime[lane];
+                if (age < 0 || age > hitFxSeconds) continue;
+                float k = (float)(age / hitFxSeconds);
+                float fade = 1f - k;
+                var j = concert.LaneHitJudge[lane];
+                bool great = j == BandJudge.Perfect || j == BandJudge.HoldDone;
+                var c = JudgeColor(j);
+                float cx = lanes.x + lane * laneW + laneW / 2;
+
+                // 1) 빛기둥: 세 겹으로 아래가 진하고 위로 옅게.
+                for (int b = 0; b < 3; b++)
+                {
+                    float h = Mathf.Round(hitBeamHeight * s * (1f - b * 0.3f) * (0.6f + 0.4f * fade));
+                    float w = laneW - (4 + b * 4) * s;
+                    Hud.Fill(new Rect(Mathf.Round(cx - w / 2), judgeY - h, w, h), new Color(c.r, c.g, c.b, 0.1f * fade));
+                }
+                // 2) 퍼지는 테: 판정선을 중심으로 납작한 네모 테가 칸보다 크게 벌어진다.
+                float size = Mathf.Lerp(laneW * 0.55f, laneW * (great ? 1.7f : 1.35f), Mathf.Sqrt(k));
+                float hh = size * 0.42f;
+                float t = Mathf.Max(1f, Mathf.Round(2 * s));
+                var ring = new Rect(Mathf.Round(cx - size / 2), Mathf.Round(judgeY - hh / 2), Mathf.Round(size), Mathf.Round(hh));
+                var rc = new Color(c.r, c.g, c.b, 0.85f * fade);
+                Hud.Fill(new Rect(ring.x, ring.y, ring.width, t), rc);
+                Hud.Fill(new Rect(ring.x, ring.yMax - t, ring.width, t), rc);
+                Hud.Fill(new Rect(ring.x, ring.y, t, ring.height), rc);
+                Hud.Fill(new Rect(ring.xMax - t, ring.y, t, ring.height), rc);
+                // 판정선 위 칸 안쪽이 잠깐 환해진다(맞힌 자리를 눈으로 확인).
+                Hud.Fill(new Rect(lanes.x + lane * laneW + 1, judgeY - 5 * s, laneW - 2, 10 * s), new Color(1f, 0.97f, 0.85f, 0.35f * fade));
+                // 3) 불티: 위로 튀었다가 조금 떨어진다(k² 만큼 아래로).
+                int sparks = great ? SparkDirs.Length : 5;
+                float px = Mathf.Round((great ? 3 : 2) * s);
+                var sc = new Color(Mathf.Lerp(c.r, 1f, 0.5f), Mathf.Lerp(c.g, 1f, 0.5f), Mathf.Lerp(c.b, 1f, 0.5f), fade);
+                for (int i = 0; i < sparks; i++)
+                {
+                    var d = SparkDirs[i];
+                    float dist = sparkDistance * s * Mathf.Sqrt(k);
+                    float x = cx + d.x * dist;
+                    float y = judgeY + d.y * dist + 18 * s * k * k;
+                    Hud.Fill(new Rect(Mathf.Round(x - px / 2), Mathf.Round(y - px / 2), px, px), sc);
+                }
+            }
         }
 
         private static string JudgeText(BandJudge j)

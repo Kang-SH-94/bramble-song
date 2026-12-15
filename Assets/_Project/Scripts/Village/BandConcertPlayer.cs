@@ -15,6 +15,7 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("음을 몇 초 앞서 예약할지. 너무 크면 소리 칸이 모자라 음이 끊긴다")] private double lookAheadSeconds = 0.25;
         [SerializeField, Tooltip("공연 시작 전 잠깐 쉬는 시간(초). 버튼 소리와 첫 음이 겹치지 않게")] private double leadInSeconds = 0.6;
         [SerializeField, Tooltip("자리 불빛이 음을 낸 뒤 켜져 있는 칸 수")] private double litSteps = 1.0;
+        [SerializeField, Tooltip("음 크기 배율(공연 반주와 같게). 1보다 크면 편곡 세기보다 크게 낸다(최대 1)")] private float gain = 1.3f;
 
         private readonly List<BandNote> notes = new List<BandNote>();
         private int nextToSchedule, nextToLight;
@@ -74,7 +75,8 @@ namespace BrambleSong.Village
                 var n = notes[nextToSchedule];
                 double at = startDsp + n.Step * stepSeconds;
                 if (at > until) break;
-                if (at >= now - 0.02) AudioService.ScheduleNote(n.Tone, n.Midi, at, n.Velocity);
+                // 길이대로 긴 음 파일로 울린다(짧은 음 파일만 쓰면 화음·베이스가 0.3초 만에 끊겨 반주가 비어 들린다).
+                if (at >= now - 0.02) AudioService.ScheduleNote(n.Tone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain), n.Length * stepSeconds);
                 nextToSchedule++;
             }
             double step = (now - startDsp) / stepSeconds;
