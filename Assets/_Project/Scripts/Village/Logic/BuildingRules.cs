@@ -50,6 +50,8 @@ namespace BrambleSong.Logic
                     return Cost(12 * n, M(CraftMaterial.Wood, 2 * n), M(CraftMaterial.Reed, 2 * n));
                 case BuildingId.TrainingYard:
                     return Cost(18 * n, M(CraftMaterial.Stone, 3 * n), M(CraftMaterial.Fang, n));
+                case BuildingId.Stage:
+                    return Cost(25 * n, M(CraftMaterial.Wood, 4 * n), M(CraftMaterial.Reed, 3 * n));
                 case BuildingId.Lookout:
                     return Cost(15 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Stone, 2 * n));
             }

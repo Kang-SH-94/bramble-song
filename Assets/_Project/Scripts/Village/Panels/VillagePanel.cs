@@ -67,6 +67,9 @@ namespace BrambleSong.Village
             headerStamp = int.MinValue;
         }
 
+        /// <summary>창이 닫힐 때(Esc, E, 닫기 누름). 창 안에서 돌던 것(공연 소리 등)을 멈춘다.</summary>
+        public virtual void OnClosed() { }
+
         /// <summary>내용에 맞춘 창 높이(화면 픽셀). 빈 곳이 크게 남지 않게 VillageScreen이 이 높이로 창을 잡는다.</summary>
         public float PreferredHeight(float width)
         {

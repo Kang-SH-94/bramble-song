@@ -1,0 +1,107 @@
+// 역할: 하모니 밴드 공연 소리를 박에 맞춰 튼다. 편곡된 음 목록(BandArranger)을 조금씩 앞서 AudioService.ScheduleNote로 예약한다.
+// 붙이는 곳: 직접 붙이지 않는다. 마을 화면(VillageScreen)이 시작할 때 자기 오브젝트에 하나 붙여 무대 창에 넘긴다.
+// 왜 한꺼번에 예약하지 않나: 가락 음 소리 칸(AudioService의 PhraseVoices)이 정해져 있어서, 곡 전체(수백 음)를 미리 넣으면
+//     앞서 넣은 음이 소리 칸을 빼앗겨 사라진다. 그래서 0.25초 앞까지만 예약한다(달래기 반주와 같은 방식).
+// 공연 동안은 배경음악을 끈다(작업 규칙: 미니게임 동안은 그 곡만 들리게 BeginCalmFocus/EndCalmFocus).
+using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public sealed class BandConcertPlayer : MonoBehaviour
+    {
+        [SerializeField, Tooltip("음을 몇 초 앞서 예약할지. 너무 크면 소리 칸이 모자라 음이 끊긴다")] private double lookAheadSeconds = 0.25;
+        [SerializeField, Tooltip("공연 시작 전 잠깐 쉬는 시간(초). 버튼 소리와 첫 음이 겹치지 않게")] private double leadInSeconds = 0.6;
+        [SerializeField, Tooltip("자리 불빛이 음을 낸 뒤 켜져 있는 칸 수")] private double litSteps = 1.0;
+
+        private readonly List<BandNote> notes = new List<BandNote>();
+        private int nextToSchedule, nextToLight;
+        private double startDsp, stepSeconds;
+        private int totalSteps;
+        private readonly double[] seatLastStep = new double[BandRules.MaxSeats];
+
+        public bool Playing { get; private set; }
+        /// <summary>방금 끝난 공연이 있으면 true. 무대 창이 결과를 알린 뒤 false로 돌린다.</summary>
+        public bool JustFinished { get; set; }
+
+        /// <summary>곡 안 지금 칸(시작 전이면 음수).</summary>
+        public double CurrentStep { get { return Playing ? (AudioSettings.dspTime - startDsp) / stepSeconds : 0; } }
+
+        /// <summary>0~1 진행.</summary>
+        public float Progress { get { return Playing && totalSteps > 0 ? Mathf.Clamp01((float)(CurrentStep / totalSteps)) : 0; } }
+
+        /// <summary>이 자리 라비가 방금 음을 냈는지(무대 창에서 자리 카드를 반짝이게).</summary>
+        public bool SeatLit(int seat)
+        {
+            if (!Playing || seat < 0 || seat >= seatLastStep.Length) return false;
+            double now = CurrentStep;
+            return now - seatLastStep[seat] < litSteps && now >= seatLastStep[seat];
+        }
+
+        public void Begin(BandSong song, List<BandNote> arranged)
+        {
+            Stop();
+            notes.Clear();
+            notes.AddRange(arranged);
+            nextToSchedule = nextToLight = 0;
+            stepSeconds = song.StepSeconds;
+            totalSteps = BandArranger.TotalSteps(song);
+            for (int i = 0; i < seatLastStep.Length; i++) seatLastStep[i] = -100;
+            AudioService.BeginCalmFocus(null); // 배경음악 끄기(공연 곡만 들리게)
+            startDsp = AudioSettings.dspTime + leadInSeconds;
+            Playing = true;
+            JustFinished = false;
+        }
+
+        /// <summary>공연을 멈춘다(창을 닫거나 화면을 떠날 때). 예약된 음도 지운다.</summary>
+        public void Stop()
+        {
+            if (!Playing) return;
+            Playing = false;
+            AudioService.StopPhrases();
+            AudioService.EndCalmFocus();
+        }
+
+        private void Update()
+        {
+            if (!Playing) return;
+            double now = AudioSettings.dspTime;
+            double until = now + lookAheadSeconds;
+            while (nextToSchedule < notes.Count)
+            {
+                var n = notes[nextToSchedule];
+                double at = startDsp + n.Step * stepSeconds;
+                if (at > until) break;
+                if (at >= now - 0.02) AudioService.ScheduleNote(n.Tone, n.Midi, at, n.Velocity);
+                nextToSchedule++;
+            }
+            double step = (now - startDsp) / stepSeconds;
+            while (nextToLight < notes.Count && notes[nextToLight].Step <= step)
+            {
+                var n = notes[nextToLight];
+                if (n.Seat >= 0 && n.Seat < seatLastStep.Length) seatLastStep[n.Seat] = n.Step;
+                nextToLight++;
+            }
+            // 끝맺음 화음이 울릴 시간을 조금 두고 끝낸다.
+            if (step > totalSteps + 2)
+            {
+                Playing = false;
+                JustFinished = true;
+                AudioService.EndCalmFocus();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            // 화면을 떠날 때: 공연 중이었으면 배경음악 미룸만 풀고 다시 틀지는 않는다(다음 화면이 자기 곡을 튼다).
+            if (Playing)
+            {
+                Playing = false;
+                AudioService.StopPhrases();
+                AudioService.EndCalmFocus(false);
+            }
+        }
+    }
+}
