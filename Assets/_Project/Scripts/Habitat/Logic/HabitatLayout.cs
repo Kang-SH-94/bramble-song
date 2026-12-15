@@ -136,6 +136,12 @@ namespace BrambleSong.Logic
             foreach (var g in habitat.Gates)
                 foreach (var c in GateRules.BlockedCells(g))
                     if (c.X >= 0 && c.Y >= 0 && c.X < W && c.Y < H) layout.blocked[c.X, c.Y] = true;
+            // 나뭇가지(나무 줄기)·바위 틈 자리는 지나갈 수 없다(보이는 모양에 맞춰, 작업 규칙 10번). 곁에 서서 연주한다.
+            for (int i = 0; i < habitat.Spots.Length; i++)
+            {
+                var k = habitat.KindOf(i);
+                if (k == SpotKind.Branch || k == SpotKind.Crevice) layout.blocked[habitat.Spots[i].X, habitat.Spots[i].Y] = true;
+            }
             return layout;
         }
 

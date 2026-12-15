@@ -53,7 +53,7 @@ namespace BrambleSong.Logic
         {
             var why = EncounterRules.Eligibility(s, habitat, ctx);
             if (why == null) return false;
-            return !why.Contains(AbsenceReason.NeedsCompanion) && !why.Contains(AbsenceReason.NeedsRanchArea);
+            return !why.Contains(AbsenceReason.NeedsCompanion) && !why.Contains(AbsenceReason.NeedsRanchArea) && !why.Contains(AbsenceReason.TooShallow);
         }
 
         /// <param name="avoid">흔적을 두면 안 되는 다른 자리(막힌 자리 등). null이면 덤불만 피한다.</param>

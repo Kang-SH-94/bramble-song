@@ -37,6 +37,15 @@ namespace BrambleSong.Logic
         public GridPoint Entrance = HabitatCatalog.Entrance;
         /// <summary>오늘 주운 자리 기록(SaveData.GatheredSpots)에서 이 구역 덤불·막힌 자리 번호에 더하는 값. 구역끼리 겹치지 않게.</summary>
         public int SpotOffset;
+        /// <summary>자리마다 숨는 곳 종류(Spots와 같은 순서). null이면 모두 덤불(옛 한 판).</summary>
+        public SpotKind[] SpotKinds;
+        /// <summary>자리 그림을 놓는 칸(물가는 물 위). null이면 Spots 그대로.</summary>
+        public GridPoint[] SpotShow;
+
+        public SpotKind KindOf(int spotIndex)
+        {
+            return SpotKinds != null && spotIndex < SpotKinds.Length ? SpotKinds[spotIndex] : SpotKind.Bush;
+        }
         public int GateOffset;
 
         public string NameKey { get { return "habitat." + Id.ToString().ToLowerInvariant() + ".name"; } }

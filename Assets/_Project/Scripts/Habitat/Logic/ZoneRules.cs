@@ -36,6 +36,15 @@ namespace BrambleSong.Logic
         Side = 2,    // 이웃 서식지 2구역으로 잇는 샛길
     }
 
+    /// <summary>라비가 숨는 곳의 종류. 덤불 말고도 물가·나뭇가지·바위 틈에 숨는다. 끝에만 더한다(작업 규칙 9번).</summary>
+    public enum SpotKind
+    {
+        Bush = 0,    // 덤불
+        Water = 1,   // 물가(수련잎 아래, 거품이 오른다)
+        Branch = 2,  // 나뭇가지(잎덩이 속 둥지)
+        Crevice = 3, // 바위 틈
+    }
+
     public struct ZoneRoom
     {
         public int X, Y, Rx, Ry;
@@ -489,6 +498,8 @@ namespace BrambleSong.Logic
             var map = BuildMap(habitat.Id, zone, out exits);
             var spots = PickSpotsLoosening(map, exits, new List<GridPoint>(), SpotsPerZone, 5);
             var gateAt = PickSpotsLoosening(map, exits, spots, GatesPerZone, 4);
+            GridPoint[] show;
+            var spotKinds = AssignSpotKinds(map, spots, out show);
             var kinds = GateKindsOf(habitat.Id, zone);
             var gates = new GateSpot[gateAt.Count];
             for (int i = 0; i < gates.Length; i++) gates[i] = new GateSpot(kinds[i % kinds.Length], gateAt[i].X, gateAt[i].Y);
@@ -505,9 +516,80 @@ namespace BrambleSong.Logic
                 Map = map,
                 Exits = exits.ToArray(),
                 Entrance = new GridPoint(exits[0].At.X, 1),
+                SpotKinds = spotKinds,
+                SpotShow = show,
                 SpotOffset = zone * SpotStride,
                 GateOffset = zone * GateStride,
             };
+        }
+
+        /// <summary>
+        /// 숨는 곳 종류 정하기: 물 가까운 자리는 물가(샘가·늪), 숲 가장자리 자리는 나뭇가지(숲속 빈터·샘가),
+        /// 굴 벽 가까운 자리는 바위 틈(동굴). 서식지마다 몇 곳까지만, 나머지는 덤불.
+        /// show는 그림을 놓을 칸(물가는 가장 가까운 물 칸, 나머지는 자리 그대로).
+        /// </summary>
+        public static SpotKind[] AssignSpotKinds(ZoneMap map, List<GridPoint> spots, out GridPoint[] show)
+        {
+            var kinds = new SpotKind[spots.Count];
+            show = spots.ToArray();
+            int water = 0, branch = 0, crevice = 0;
+            int maxWater = map.Shape == ZoneShape.Islands ? 5 : map.Shape == ZoneShape.Stream ? 4 : 0;
+            int maxBranch = map.Shape == ZoneShape.Clearings ? 4 : map.Shape == ZoneShape.Stream ? 2 : 0;
+            int maxCrevice = map.Shape == ZoneShape.Chambers ? 5 : 0;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                var s = spots[i];
+                GridPoint w;
+                // 자리에서 2칸 안의 물 칸에 그림을 둔다. 살필 때는 그 물가 뭍에 서면 된다(테스트가 물가 옆 뭍 칸에 닿는지 본다).
+                if (water < maxWater && NearestOf(map, s, ZoneTerrain.Water, 2, out w))
+                {
+                    kinds[i] = SpotKind.Water;
+                    show[i] = w;
+                    water++;
+                    continue;
+                }
+                GridPoint wall;
+                bool nearWall = NearestOf(map, s, ZoneTerrain.Wall, 3, out wall);
+                if (nearWall && branch < maxBranch) { kinds[i] = SpotKind.Branch; branch++; continue; }
+                if (nearWall && crevice < maxCrevice) { kinds[i] = SpotKind.Crevice; crevice++; continue; }
+            }
+            return kinds;
+        }
+
+        private static bool NearestOf(ZoneMap map, GridPoint from, ZoneTerrain t, int radius, out GridPoint found)
+        {
+            found = from;
+            double best = double.MaxValue;
+            for (int dx = -radius; dx <= radius; dx++)
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    if (map.At(from.X + dx, from.Y + dy) != t) continue;
+                    double d = dx * dx + dy * dy;
+                    if (d < best) { best = d; found = new GridPoint(from.X + dx, from.Y + dy); }
+                }
+            return best < double.MaxValue;
+        }
+
+        /// <summary>그 종이 좋아하는 숨는 곳. 새는 나뭇가지, 물 라비는 물가, 굴 라비는 바위 틈, 나머지는 덤불.</summary>
+        public static SpotKind PreferredSpot(string speciesId)
+        {
+            switch (speciesId)
+            {
+                case "bird":
+                case "owl":
+                case "songbird":
+                case "squirrel": return SpotKind.Branch;
+                case "otter":
+                case "carp":
+                case "newt":
+                case "turtle":
+                case "toad": return SpotKind.Water;
+                case "bat":
+                case "mole":
+                case "lizard":
+                case "crab": return SpotKind.Crevice;
+                default: return SpotKind.Bush;
+            }
         }
 
         /// <summary>
