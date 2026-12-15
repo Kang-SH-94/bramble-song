@@ -36,6 +36,7 @@ namespace BrambleSong.Village
         private CabinPanel cabinPanel;
         private StagePanel stagePanel;
         private BandConcert concert;
+        private RanchJam ranchJam;
         private int concertClosedFrame = -1;
         private int nearSpot = -1;
         // 이웃(NeighborRules): 가까운 이웃, 말 건 횟수(날이 바뀌면 처음부터), 말풍선.
@@ -120,13 +121,18 @@ namespace BrambleSong.Village
             RebuildDynamic();
             SpawnPlayer();
             SpawnCompanions();
+            // 목장 합주(듣기만 하는 무작위 이벤트). 공연·무대 창은 자기 소리를 내므로 그동안은 합주를 멈춘다.
+            ranchJam = gameObject.AddComponent<RanchJam>();
+            ranchJam.Setup(ctx, walker, () => monsterRoot, () => (concert != null && concert.Active) || openPanel == stagePanel);
             RefreshPrompts();
             GreetPeddler();
             // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
             ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
             UpdateAmbientLight(root);
 #if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
-            gameObject.AddComponent<VillageDevKeys>().Toast = Toast;
+            var devKeys = gameObject.AddComponent<VillageDevKeys>();
+            devKeys.Toast = Toast;
+            devKeys.ForceJam = ranchJam.ForceStart;
 #endif
             if (root.Day.IsOver)
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));

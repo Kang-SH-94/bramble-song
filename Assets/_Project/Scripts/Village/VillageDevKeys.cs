@@ -1,5 +1,6 @@
 // 역할: 개발용 키. 마을에서 F5를 누르면 멜 100과 재료 5가지를 10개씩 얻는다(짓기·레벨 올리기·악기 만들기 시험용).
 //       F6은 엔딩 장면을 바로 본다(저장은 바꾸지 않는다. 라비 30종을 다 모으지 않고 엔딩 글을 확인하려고).
+//       F7은 목장 합주를 바로 연다(확률·하루 한 번을 건너뛴다. 무작위 이벤트라 기다리지 않고 확인하려고).
 // 붙이는 곳: VillageScreen이 에디터와 개발 빌드(Development Build)에서만 스스로 붙인다. 출시 빌드에는 들어가지 않는다.
 // 개발용이라 키 변경(Input System 행동)에 넣지 않고 F5를 직접 읽는다.
 #if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
@@ -16,6 +17,8 @@ namespace BrambleSong.Village
 
         /// <summary>얻은 뒤 화면 알림을 띄우는 곳(VillageScreen이 넣는다).</summary>
         public System.Action<string> Toast;
+        /// <summary>F7: 목장 합주를 바로 연다(VillageScreen이 넣는다).</summary>
+        public System.Action ForceJam;
 
         private void Update()
         {
@@ -26,6 +29,11 @@ namespace BrambleSong.Village
             if (k.f6Key.wasPressedThisFrame)
             {
                 BrambleSong.Story.StoryDirector.ShowEndingPreview(root.Save);
+                return;
+            }
+            if (k.f7Key.wasPressedThisFrame)
+            {
+                if (ForceJam != null) ForceJam();
                 return;
             }
             if (!k.f5Key.wasPressedThisFrame) return;
