@@ -2,7 +2,8 @@
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 공연 화면(BandConcert)이 이 악보로 판정(BandPlaySession)과 그림을 돌린다.
 // 왜 편곡에서 뽑나: "편곡 도전" — 무대에 세운 라비가 곧 악보다. 리듬 라비가 많으면 마디마다 칠 음이 늘어 빽빽해지고,
 //     주선율이 둘이면 화음 노트가 생긴다. 같은 곡이라도 편성을 바꿔 "가장 어려운 조합"을 찾는 놀이가 된다.
-// 난이도: 쉬움(4키, 4분음표만), 보통(4키, 8분음표·홀드), 어려움(6키, 동시 누르기 2), 마스터(8키, 16분음표·동시 3).
+// 난이도: 쉬움(4키, 1·3박만 = 마디에 둘), 보통(4키, 4분음표·홀드), 어려움(6키, 8분음표·동시 누르기 2), 마스터(8키, 16분음표·동시 3).
+// 쉬움은 처음 해 보는 사람도 칠 수 있게 낮췄다(쉬움도 어렵다는 테스트 소감).
 // 노트 길 번호는 화면 왼쪽부터(0 = 맨 왼쪽). 키와의 연결은 화면 쪽 ColumnsFor 표가 맡는다.
 using System.Collections.Generic;
 
@@ -40,10 +41,16 @@ namespace BrambleSong.Logic
             return d == BandDifficulty.Master ? 3 : d == BandDifficulty.Hard ? 2 : 1;
         }
 
-        /// <summary>노트를 놓을 수 있는 가장 짧은 간격(칸). 쉬움은 4분음표, 마스터는 16분음표.</summary>
+        /// <summary>노트를 놓을 수 있는 가장 짧은 간격(칸). 쉬움은 2분음표(1·3박), 보통은 4분음표, 어려움은 8분음표, 마스터는 16분음표.</summary>
         public static double Grid(BandDifficulty d)
         {
-            return d == BandDifficulty.Easy ? 2 : d == BandDifficulty.Master ? 0.5 : 1;
+            switch (d)
+            {
+                case BandDifficulty.Easy: return 4;
+                case BandDifficulty.Normal: return 2;
+                case BandDifficulty.Hard: return 1;
+                default: return 0.5;
+            }
         }
 
         public static bool AllowsHolds(BandDifficulty d)
@@ -59,11 +66,11 @@ namespace BrambleSong.Logic
             int baseN, perRhythm, cap;
             switch (d)
             {
-                // 난이도마다 밀도가 확실히 달라지게 벌려 둔다(쉬움 ≈ 한 박에 하나, 마스터 ≈ 한 박에 둘 반 이상).
-                case BandDifficulty.Easy: baseN = 4; perRhythm = 0; cap = 4; break;
-                case BandDifficulty.Normal: baseN = 8; perRhythm = 1; cap = 10; break;
-                case BandDifficulty.Hard: baseN = 10; perRhythm = 2; cap = 14; break;
-                default: baseN = 15; perRhythm = 3; cap = 22; break;
+                // 난이도마다 밀도가 확실히 달라지게 벌려 둔다(쉬움 = 두 박에 하나, 보통 ≈ 한 박에 하나, 마스터 ≈ 한 박에 셋).
+                case BandDifficulty.Easy: baseN = 2; perRhythm = 0; cap = 2; break;
+                case BandDifficulty.Normal: baseN = 4; perRhythm = 0; cap = 4; break;
+                case BandDifficulty.Hard: baseN = 8; perRhythm = 1; cap = 10; break;
+                default: baseN = 12; perRhythm = 2; cap = 16; break;
             }
             int n = baseN + perRhythm * rhythmMembers;
             return n > cap ? cap : n;
@@ -129,6 +136,7 @@ namespace BrambleSong.Logic
                 {
                     var n = arranged[i];
                     if (n.Step < from || n.Step >= to) continue;
+                    if (n.Seat < 0 || n.IsCue) continue; // 무대 반주(BandHouseBand)는 치는 음이 아니다
                     if (!OnGrid(n.Step, grid)) continue;
                     // 셰이커 같은 아주 작은 소리는 쉬움·보통에서 치지 않는다(놓쳐도 티가 안 나서 억울하다).
                     if (n.Velocity < 0.3f && d < BandDifficulty.Hard) continue;

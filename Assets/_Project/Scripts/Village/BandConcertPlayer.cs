@@ -76,7 +76,11 @@ namespace BrambleSong.Village
                 double at = startDsp + n.Step * stepSeconds;
                 if (at > until) break;
                 // 길이대로 긴 음 파일로 울린다(짧은 음 파일만 쓰면 화음·베이스가 0.3초 만에 끊겨 반주가 비어 들린다).
-                if (at >= now - 0.02) AudioService.ScheduleNote(n.Tone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain), n.Length * stepSeconds);
+                if (at >= now - 0.02)
+                {
+                    if (n.IsCue) AudioService.ScheduleTone(n.CueTone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain));
+                    else AudioService.ScheduleNote(n.Tone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain), n.Length * stepSeconds);
+                }
                 nextToSchedule++;
             }
             double step = (now - startDsp) / stepSeconds;

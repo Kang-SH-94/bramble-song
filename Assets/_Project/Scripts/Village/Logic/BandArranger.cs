@@ -19,6 +19,9 @@ namespace BrambleSong.Logic
         /// <summary>이 음을 낸 무대 자리(0부터). 끝맺음 화음도 그 자리 라비 것.</summary>
         public int Seat;
         public BandPart Part;
+        /// <summary>true면 악기 음이 아니라 장식 소리(CalmTone: 베이스·허밍)로 울린다. 무대 반주(BandHouseBand)가 쓴다.</summary>
+        public bool IsCue;
+        public CalmTone CueTone;
     }
 
     public static class BandArranger
@@ -62,6 +65,7 @@ namespace BrambleSong.Logic
                 }
                 Ending(result, seat, voice, song);
             }
+            BandHouseBand.Add(song, members, result); // 라비가 맡지 않은 파트를 무대 반주가 조용히 받친다(노래처럼 들리게)
             result.Sort((a, b) => a.Step.CompareTo(b.Step));
         }
 
@@ -266,7 +270,7 @@ namespace BrambleSong.Logic
             return midi;
         }
 
-        private static int FitMelody(int midi)
+        public static int FitMelody(int midi)
         {
             return Fold(midi, PhraseBook.NoteMin + 12, PhraseBook.NoteMax);
         }
