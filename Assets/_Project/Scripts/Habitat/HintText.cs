@@ -46,7 +46,7 @@ namespace BrambleSong
                 case AbsenceReason.FledToday:
                     return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
                 case AbsenceReason.NeedsAllFriends:
-                    return Hud.Text("hint.needs_all_friends", "숲의 모든 괴물과 친구가 되면 노래가 들려올 것 같아요");
+                    return Hud.Text("hint.needs_all_friends", "숲의 모든 라비와 친구가 되면 노래가 들려올 것 같아요");
                 default:
                     return Hud.Format("hint.needs_area", "목장에 {0} 구역이 있으면 따라올 것 같아요", AreaName(s.RequiredArea));
             }
@@ -84,7 +84,7 @@ namespace BrambleSong
                 case "bird": return Hud.Text("monster.bird.desc", "맑은 날 아침에만 바람을 타고 내려오는 참새예요. 박자 감각이 좋아서 옆에 있으면 연주가 한결 여유로워져요.");
                 case "bear": return Hud.Text("monster.bear.desc", "샘가 벌집 근처에서 낮잠을 자는 큰 곰이에요. 덩치와 달리 겁이 많아 북소리처럼 낮고 묵직한 소리에 마음을 놓아요.");
                 case "toad": return Hud.Text("monster.toad.desc", "비 오는 날 늪에 버섯이 돋으면 함께 나타나는 두꺼비예요. 늪길을 잘 알아서 데리고 가면 늪에서 덜 들켜요.");
-                case "bat": return Hud.Text("monster.bat.desc", "밤의 동굴 천장에 매달려 사는 박쥐예요. 아주 작은 소리도 들어서 숨은 괴물이 어디 있는지 먼저 알아채요.");
+                case "bat": return Hud.Text("monster.bat.desc", "밤의 동굴 천장에 매달려 사는 박쥐예요. 아주 작은 소리도 들어서 숨은 라비가 어디 있는지 먼저 알아채요.");
                 case "turtle": return Hud.Text("monster.turtle.desc", "안개 낀 아침 늪에서 천천히 떠오르는 오래된 거북이에요. 등에 이끼가 두껍게 자랐고, 곁에 있으면 모두의 마음이 느긋해져요. 살 연못이 있어야 따라와요.");
                 case "deer": return Hud.Text("monster.deer.desc", "맑은 날 밤 샘가에만 나타나는 드문 사슴이에요. 뿔 끝에서 반딧불이 빛나고, 하프 소리를 들으면 가까이 다가와요.");
                 case "wolf": return Hud.Text("monster.wolf.desc", "안개 낀 저녁과 밤에 동굴 깊은 곳을 지키는 늑대예요. 의심이 많아 든든한 꿀곰이 곁에 있어야 겨우 마음을 열어요.");
@@ -102,16 +102,16 @@ namespace BrambleSong
             switch (id)
             {
                 case "mouse": return Hud.Text("monster.mouse.ability", "능력 없음");
-                case "fox": return Hud.Text("monster.fox.ability", "숨은 괴물의 덤불이 멀리서도 흔들려 보여요");
+                case "fox": return Hud.Text("monster.fox.ability", "숨은 라비의 덤불이 멀리서도 흔들려 보여요");
                 case "bird": return Hud.Text("monster.bird.ability", "박자 판정이 넉넉해져요");
                 case "bear": return Hud.Text("monster.bear.ability", "든든해서 그림자늑대가 믿고 나와요");
                 case "toad": return Hud.Text("monster.toad.ability", "늪에서 경계가 절반만 올라요");
-                case "bat": return Hud.Text("monster.bat.ability", "숨은 괴물의 덤불이 멀리서도 흔들려 보여요");
+                case "bat": return Hud.Text("monster.bat.ability", "숨은 라비의 덤불이 멀리서도 흔들려 보여요");
                 case "turtle": return Hud.Text("monster.turtle.ability", "모든 경계가 천천히 올라요");
                 case "deer": return Hud.Text("monster.deer.ability", "박자 판정이 넉넉해져요");
                 case "wolf": return Hud.Text("monster.wolf.ability", "능력 없음, 대신 힘이 세요");
-                case "boar": return Hud.Text("monster.boar.ability", "사나운 괴물: 힘과 체력이 높아요");
-                case "snake": return Hud.Text("monster.snake.ability", "사나운 괴물: 빠르고 힘이 세요");
+                case "boar": return Hud.Text("monster.boar.ability", "사나운 라비: 힘과 체력이 높아요");
+                case "snake": return Hud.Text("monster.snake.ability", "사나운 라비: 빠르고 힘이 세요");
                 default:
                     var spec = id != null ? MonsterCatalog.Get(id) : null;
                     return spec != null ? Hud.Text(spec.AbilityKey, "") : "";

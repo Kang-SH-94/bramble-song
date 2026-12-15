@@ -159,7 +159,7 @@ namespace BrambleSong
             bool inCall = !counting && cb < GestureRules.CallBeats;
 
             // ---- 괴물 부름 줄 ----
-            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "괴물 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
             var callRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
             DrawSlots(callRow, slotW, s, inCall ? cb : -1);

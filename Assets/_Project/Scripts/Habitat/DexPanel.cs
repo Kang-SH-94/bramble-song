@@ -82,7 +82,7 @@ namespace BrambleSong
             int caught = 0;
             foreach (var id in order) if (save.DexFor(id).Caught) caught++;
             GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s),
-                Hud.Format("dex.title", "괴물 도감  {0} / {1}", caught, order.Count), Hud.Style(12, TextAnchor.UpperLeft, true));
+                Hud.Format("dex.title", "라비 도감  {0} / {1}", caught, order.Count), Hud.Style(12, TextAnchor.UpperLeft, true));
 
             // 목록
             float ly = r.y + 30 * s;
@@ -140,7 +140,7 @@ namespace BrambleSong
 
             float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
             GUI.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
-            string tag = spec.IsLegend ? Hud.Text("dex.legend", "전설의 괴물") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 괴물") : spec.IsRare ? Hud.Text("dex.rare", "드문 괴물") : "";
+            string tag = spec.IsLegend ? Hud.Text("dex.legend", "전설의 라비") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 라비") : spec.IsRare ? Hud.Text("dex.rare", "드문 라비") : "";
             GUI.Label(new Rect(tx, portrait.y + 18 * s, tw, 16 * s), tag, Hud.Style(11));
             float abilityBottom = 0f;
             if (d.Caught)

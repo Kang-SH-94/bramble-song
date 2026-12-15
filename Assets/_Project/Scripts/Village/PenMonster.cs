@@ -8,11 +8,11 @@ namespace BrambleSong.Village
 {
     public sealed class PenMonster : MonoBehaviour
     {
-        [SerializeField, Tooltip("가장 느린 괴물의 걷는 빠르기(타일/초)")] private float baseSpeed = 0.8f;
+        [SerializeField, Tooltip("가장 느린 라비의 걷는 빠르기(타일/초)")] private float baseSpeed = 0.8f;
         [SerializeField, Tooltip("빠르기 능력치 1당 더하는 걷는 빠르기(타일/초)")] private float speedPerStat = 0.08f;
-        [SerializeField, Tooltip("가장 빠른 괴물의 걷는 빠르기(타일/초)")] private float maxSpeed = 2.2f;
+        [SerializeField, Tooltip("가장 빠른 라비의 걷는 빠르기(타일/초)")] private float maxSpeed = 2.2f;
         [SerializeField, Tooltip("걷기 애니메이션 초당 장 수 (빠르기 1타일/초 기준, 빨라지면 같이 빨라진다)")] private float walkFpsPerTile = 6f;
-        [SerializeField, Tooltip("저녁 연주를 들은 괴물 머리 위 음표가 오르내리는 높이(유닛)")] private float noteBob = 0.12f;
+        [SerializeField, Tooltip("저녁 연주를 들은 라비 머리 위 음표가 오르내리는 높이(유닛)")] private float noteBob = 0.12f;
         [SerializeField, Tooltip("음표가 한 번 오르내리는 데 걸리는 초")] private float noteBobSeconds = 1.6f;
 
         private SpriteRenderer body;

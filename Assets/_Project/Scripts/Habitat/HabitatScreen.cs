@@ -78,7 +78,7 @@ namespace BrambleSong
             // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
             var r = new Rect(area.xMax - 228 * s, area.y + 8 * s, 220 * s, 34 * s);
             Hud.Box(r);
-            GUI.Label(new Rect(r.x + 8 * s, r.y + 2 * s, 200 * s, 16 * s), Hud.Text("habitat.alert", "괴물의 경계"), Hud.Style(11));
+            GUI.Label(new Rect(r.x + 8 * s, r.y + 2 * s, 200 * s, 16 * s), Hud.Text("habitat.alert", "라비의 경계"), Hud.Style(11));
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
             Hud.Bar(new Rect(r.x + 8 * s, r.y + 20 * s, r.width - 16 * s, 8 * s), v, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v));
         }
