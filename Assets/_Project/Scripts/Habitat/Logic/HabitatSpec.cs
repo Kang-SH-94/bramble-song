@@ -42,6 +42,14 @@ namespace BrambleSong.Logic
         /// <summary>자리 그림을 놓는 칸(물가는 물 위). null이면 Spots 그대로.</summary>
         public GridPoint[] SpotShow;
 
+        /// <summary>지형 재료 자리(구역만). 하루 한 번 E로 줍는다.</summary>
+        public GridPoint[] Nodes = new GridPoint[0];
+        /// <summary>재료 자리 종류(Nodes와 같은 순서, 길이가 더 길 수 있다).</summary>
+        public TerrainNode[] NodeKinds = new TerrainNode[0];
+        /// <summary>구역 노래 자리(확성기 기둥). HasSongSpot이 false면 없다.</summary>
+        public GridPoint SongSpot;
+        public bool HasSongSpot;
+
         public SpotKind KindOf(int spotIndex)
         {
             return SpotKinds != null && spotIndex < SpotKinds.Length ? SpotKinds[spotIndex] : SpotKind.Bush;

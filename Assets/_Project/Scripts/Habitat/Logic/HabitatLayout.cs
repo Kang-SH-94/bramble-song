@@ -142,15 +142,19 @@ namespace BrambleSong.Logic
                 var k = habitat.KindOf(i);
                 if (k == SpotKind.Branch || k == SpotKind.Crevice) layout.blocked[habitat.Spots[i].X, habitat.Spots[i].Y] = true;
             }
+            // 노래 자리 기둥도 막힌다(기둥은 땅에 박힌 구조물). 곁에 서서 연주한다.
+            if (habitat.HasSongSpot) layout.blocked[habitat.SongSpot.X, habitat.SongSpot.Y] = true;
             return layout;
         }
 
-        /// <summary>구역에서 장식을 두지 않는 곳: 덤불·막힌 자리 둘레 2칸, 출구 둘레 3칸.</summary>
+        /// <summary>구역에서 장식을 두지 않는 곳: 덤불·막힌 자리·재료 자리·노래 자리 둘레 2칸, 출구 둘레 3칸.</summary>
         private static HashSet<long> ZoneKeepClear(HabitatSpec habitat)
         {
             var set = new HashSet<long>();
             var around = new List<GridPoint>(habitat.Spots);
             foreach (var g in habitat.Gates) around.Add(g.At);
+            around.AddRange(habitat.Nodes);
+            if (habitat.HasSongSpot) around.Add(habitat.SongSpot);
             foreach (var s in around)
                 for (int dx = -2; dx <= 2; dx++)
                     for (int dy = -2; dy <= 2; dy++) set.Add(Key(s.X + dx, s.Y + dy));

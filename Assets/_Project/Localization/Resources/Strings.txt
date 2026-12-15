@@ -918,3 +918,10 @@ guard.lulled	차분한 동료의 자장가에 길목지기가 깊이 잠들었�
 guard.calmed	길목지기가 마음을 열고 길을 비켜 줬어요.	The path guard opens up and steps aside.	道の番人が心を開いて道をゆずってくれました。	守路者敞开心扉，让开了路。
 guard.calm_failed	길목지기가 잠이 깨서 길을 더 단단히 막아요.	The path guard wakes up and blocks the way even harder.	道の番人が目を覚まし、さらにしっかり道をふさぎます。	守路者醒了，把路挡得更严了。
 hint.too_shallow	이 서식지 더 깊은 구역에서 지내는 것 같아요	It seems to live deeper in this habitat	この生息地のもっと奥にいるみたい	好像住在这个栖息地更深的地方
+node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵石
+node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
+node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
+node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
+zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
+zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
+zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。

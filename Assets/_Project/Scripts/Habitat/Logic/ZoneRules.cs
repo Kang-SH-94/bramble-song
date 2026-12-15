@@ -480,7 +480,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>좁은 구역(굴 방)에서 자리가 모자라면 간격을 한 칸씩 줄여 다시 고른다(최소 2칸).</summary>
-        private static List<GridPoint> PickSpotsLoosening(ZoneMap map, List<ZoneExit> exits, List<GridPoint> avoid, int count, double gap)
+        public static List<GridPoint> PickSpotsLoosening(ZoneMap map, List<ZoneExit> exits, List<GridPoint> avoid, int count, double gap)
         {
             var r = PickSpots(map, exits, avoid, count, gap);
             while (r.Count < count && gap > 2)
@@ -500,6 +500,16 @@ namespace BrambleSong.Logic
             var gateAt = PickSpotsLoosening(map, exits, spots, GatesPerZone, 4);
             GridPoint[] show;
             var spotKinds = AssignSpotKinds(map, spots, out show);
+            // 재료 자리·노래 자리는 덤불·막힌 자리를 고른 뒤에 고른다(기존 자리가 바뀌지 않게).
+            GridPoint[] nodes = new GridPoint[0];
+            GridPoint song = new GridPoint(0, 0);
+            bool hasSong = false;
+            if (ZoneGatherRules.Enabled)
+            {
+                var taken = new List<GridPoint>(spots);
+                taken.AddRange(gateAt);
+                ZoneGatherRules.Place(map, exits, taken, out nodes, out song, out hasSong);
+            }
             var kinds = GateKindsOf(habitat.Id, zone);
             var gates = new GateSpot[gateAt.Count];
             for (int i = 0; i < gates.Length; i++) gates[i] = new GateSpot(kinds[i % kinds.Length], gateAt[i].X, gateAt[i].Y);
@@ -518,6 +528,10 @@ namespace BrambleSong.Logic
                 Entrance = new GridPoint(exits[0].At.X, 1),
                 SpotKinds = spotKinds,
                 SpotShow = show,
+                Nodes = nodes,
+                NodeKinds = ZoneGatherRules.NodesOf(habitat.Id),
+                SongSpot = song,
+                HasSongSpot = hasSong,
                 SpotOffset = zone * SpotStride,
                 GateOffset = zone * GateStride,
             };

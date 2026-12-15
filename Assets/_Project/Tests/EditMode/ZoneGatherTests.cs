@@ -1,0 +1,83 @@
+// 역할: 구역 재료 자리·노래 자리 규칙 테스트 (구역마다 있음, 걸어서 닿음, 하루 한 번, 깊을수록 많이, 저장 번호가 겹치지 않음).
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class ZoneGatherTests
+    {
+        private static readonly HabitatId[] Habitats = { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave };
+
+        [Test]
+        public void EveryZoneHasNodesAndSongSpotWithinReach()
+        {
+            foreach (var h in Habitats)
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    var zone = HabitatCatalog.Zone(h, z);
+                    var layout = HabitatLayout.Generate(zone);
+                    string at = h + " " + z;
+                    Assert.AreEqual(ZoneGatherRules.NodesPerZone, zone.Nodes.Length, at + " 재료 자리 수");
+                    Assert.IsTrue(zone.HasSongSpot, at + " 노래 자리가 없다");
+                    foreach (var n in zone.Nodes)
+                    {
+                        Assert.IsFalse(layout.IsBlocked(n.X, n.Y), at + " 재료 자리가 막혔다");
+                        Assert.IsTrue(layout.Reachable(zone.Entrance, n), at + " 재료 자리에 못 간다");
+                        foreach (var s in zone.Spots) Assert.IsFalse(s.X == n.X && s.Y == n.Y, at + " 덤불과 겹친다");
+                    }
+                    // 기둥은 막히고, 곁에 서서 연주할 수 있어야 한다.
+                    var p = zone.SongSpot;
+                    Assert.IsTrue(layout.IsBlocked(p.X, p.Y), at + " 기둥 칸이 막히지 않았다");
+                    bool near = false;
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
+                            if (!layout.IsBlocked(p.X + dx, p.Y + dy) && layout.Reachable(zone.Entrance, new GridPoint(p.X + dx, p.Y + dy))) near = true;
+                    Assert.IsTrue(near, at + " 노래 자리 곁에 못 간다");
+                }
+        }
+
+        [Test]
+        public void NodesGiveTerrainMaterialOncePerDayAndMoreDeeper()
+        {
+            var save = new SaveData { Day = 3 };
+            int before = save.MaterialCount(CraftMaterial.Stone);
+            int got = ZoneGatherRules.Gather(save, HabitatId.Spring, 0, 0, TerrainNode.Pebbles);
+            Assert.AreEqual(2, got);
+            Assert.AreEqual(before + 2, save.MaterialCount(CraftMaterial.Stone));
+            Assert.AreEqual(0, ZoneGatherRules.Gather(save, HabitatId.Spring, 0, 0, TerrainNode.Pebbles), "하루 두 번 줍지 못한다");
+            Assert.IsTrue(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0));
+            // 다른 구역의 같은 번호 자리는 따로다.
+            Assert.AreEqual(3, ZoneGatherRules.Gather(save, HabitatId.Spring, 1, 0, TerrainNode.Pebbles), "깊은 구역은 더 많이");
+            Assert.AreEqual(5, ZoneGatherRules.AmountOf(TerrainNode.Crystal, 2));
+            save.Day = 4;
+            Assert.IsFalse(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0), "다음 날 다시 생긴다");
+        }
+
+        [Test]
+        public void SongSpotPaysOncePerZonePerDay()
+        {
+            var save = new SaveData { Day = 2 };
+            int coins = save.Coins;
+            Assert.AreEqual(ZoneGatherRules.SongCoins, ZoneGatherRules.PlaySong(save, HabitatId.Glade, 0));
+            Assert.AreEqual(0, ZoneGatherRules.PlaySong(save, HabitatId.Glade, 0));
+            Assert.AreEqual(ZoneGatherRules.SongCoins + 2, ZoneGatherRules.PlaySong(save, HabitatId.Glade, 2));
+            Assert.AreEqual(coins + ZoneGatherRules.SongCoins * 2 + 2, save.Coins);
+        }
+
+        [Test]
+        public void SaveIndexesDoNotOverlap()
+        {
+            var used = new HashSet<int>();
+            for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+            {
+                var zone = HabitatCatalog.Zone(HabitatId.Cave, z);
+                for (int i = 0; i < zone.Spots.Length; i++) Assert.IsTrue(used.Add(zone.SpotOffset + i), "덤불 " + z);
+                for (int i = 0; i < zone.Gates.Length; i++) Assert.IsTrue(used.Add(GateRules.SpotIndexBase + zone.GateOffset + i), "막힌 자리 " + z);
+                for (int i = 0; i < ZoneGatherRules.NodeStride; i++) Assert.IsTrue(used.Add(ZoneGatherRules.NodeIndex(z, i)), "재료 자리 " + z);
+                Assert.IsTrue(used.Add(ZoneGatherRules.SongIndex(z)), "노래 자리 " + z);
+            }
+            foreach (var k in used) Assert.Less(k, 100, "서식지 번호(×100)와 겹친다");
+        }
+    }
+}
