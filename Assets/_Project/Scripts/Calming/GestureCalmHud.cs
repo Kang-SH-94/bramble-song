@@ -142,6 +142,26 @@ namespace BrambleSong
             return 0;
         }
 
+        /// <summary>
+        /// 라비가 마지막으로 시작한 몸짓(지금 이전 것 중 가장 최근)과 그 뒤 지난 초. 없으면 kind -1.
+        /// 큰 그림(RabiPortrait)이 그 몸짓 부위를 움직이는 데 쓴다. 몸짓 방식이 아니면 늘 -1.
+        /// </summary>
+        public static int LatestCue(CalmSession ses, double now, out double age)
+        {
+            age = 99;
+            int kind = -1;
+            if (ses == null || ses.Style != CalmStyle.GestureAnswer) return kind;
+            var cues = ses.Cues;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                double a = now - cues[i].Time;
+                if (a < 0 || a >= age) continue;
+                age = a;
+                kind = (int)cues[i].Kind;
+            }
+            return kind;
+        }
+
         /// <summary>박마다 숨 쉬듯 밝아지는 정도(0~0.1). 마디 첫 박은 더. CalmHud가 유리 바탕에 더한다.</summary>
         public static float BeatPulse(CalmSession ses, double now)
         {

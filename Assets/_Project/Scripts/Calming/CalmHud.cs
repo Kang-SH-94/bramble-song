@@ -287,6 +287,12 @@ namespace BrambleSong
             CalmCabinet.DrawStage(lanes, s, portraitSprite, Mathf.Round(hop * s), glow,
                 bpmNumber, Hud.Text("calm.bpm", "BPM"), combo > 0 ? comboNumber : "-", Hud.Text("calm.combo_label", "콤보"), small);
 
+            // ---- 오른쪽 위: 큰 라비 그림(초상). 도움말·취향 칸 위 빈 자리를 쓴다. 몸짓·기쁨·움찔에 반응한다 ----
+            // 칸 높이는 그림에 맞춰 PortraitHeight까지만(위로 빈 판이 길게 남지 않게), 아래 도움말 칸 바로 위에 붙인다.
+            float portraitBottom = lanes.yMax + CalmCabinet.StageHeight * s - HelpHeight * s - PortraitGap * s;
+            float portraitH = Mathf.Min(PortraitHeight * s, portraitBottom - sideTop);
+            DrawPortrait(c, ses, spec, now, waiting, new Rect(SideX(lanes, s, 1), portraitBottom - portraitH, SideWidth * s, portraitH), s);
+
             // ---- 장 양옆: 세로 유리관 게이지(위로 찰수록 편안함이 달래기 성공, 경계가 차면 실패) ----
             float alert = waiting ? 0 : (float)(ses.Alert.Value / AlertGauge.Max);
             float calm = waiting ? 0 : (float)(ses.Calm / 100);
@@ -622,6 +628,32 @@ namespace BrambleSong
                 case CalmRank.B: return new Color(0.6f, 0.78f, 0.95f);
                 default: return new Color(0.8f, 0.76f, 0.7f);
             }
+        }
+
+        /// <summary>초상 칸과 아래 도움말 칸 사이. 몸짓 방식의 "알아낸 취향" 칸이 도움말보다 12 위로 올라오므로 그보다 넉넉히.</summary>
+        private const float PortraitGap = 20;
+        /// <summary>초상 칸 최대 높이(배율 1). 초상 52×40이 3배로 들어가고 뛸 자리가 남는다.</summary>
+        private const float PortraitHeight = 180;
+
+        /// <summary>
+        /// 달래기 창 오른쪽의 큰 라비 그림. 칸(액자)만 이 화면이 그리고, 그림과 움직임은 RabiPortrait가 맡는다.
+        /// 반응은 CalmPortraitRules가 고른다(라비 몸짓 → 그 부위, 깨끗한 대답·좋아하는 가락 → 기쁨, 실수 → 움찔).
+        /// </summary>
+        private static void DrawPortrait(ICalmView c, CalmSession ses, MonsterSpec spec, double now, bool waiting, Rect box, float s)
+        {
+            if (!PortraitMotion.Enabled || box.height < 80 * s) return; // 화면이 너무 낮으면(아주 작은 창) 그리지 않는다
+            UiSkin.Section(box, s, null, null);
+            var reaction = PortraitReaction.None;
+            double age = 0;
+            if (!waiting)
+            {
+                double cueAge;
+                int cue = GestureCalmHud.LatestCue(ses, now, out cueAge);
+                double happyAge = now - System.Math.Max(ses.LastPhraseCleanAt, ses.LastMotifAt);
+                reaction = CalmPortraitRules.Pick(cue, cueAge, happyAge, c.LastJudgement, c.Elapsed - c.LastJudgeAt, out age);
+            }
+            var inner = new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, box.height - 16 * s);
+            RabiPortrait.Draw(inner, spec.Id, c.Elapsed, reaction, (float)age, false);
         }
 
         /// <summary>스프라이트 한 장을 칸 안에 비율 맞춰 그린다(정수배로 키워 픽셀이 고르게).</summary>
