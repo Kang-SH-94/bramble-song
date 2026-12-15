@@ -89,6 +89,19 @@ namespace BrambleSong
             return -1;
         }
 
+        /// <summary>
+        /// 리듬 키 앞 keyCount개 중 이번 프레임에 뗀 키 번호(길게 누르는 몸짓용). 없으면 -1.
+        /// 마우스로 누른 키 칸은 뗌을 알 수 없어 끝까지 이은 것으로 본다(마우스로도 할 수 있게).
+        /// </summary>
+        public static int RhythmReleasedFor(int keyCount)
+        {
+            var keys = GameInput.Rhythm;
+            int n = keys == null ? 0 : System.Math.Min(keyCount, keys.Length);
+            for (int i = 0; i < n; i++)
+                if (keys[i].WasReleasedThisFrame()) return i;
+            return -1;
+        }
+
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }
         public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame() || Clicked(ClickAction.Interact); } }
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }

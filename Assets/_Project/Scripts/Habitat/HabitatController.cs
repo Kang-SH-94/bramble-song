@@ -1335,7 +1335,11 @@ namespace BrambleSong
         /// 가락 토막 하나를 소리 시계에 예약한다. 시작은 가장 가까운 반 박에 맞춘다(조금 일찍 누르면 박에 맞춰 나오고,
         /// 늦게 누르면 바로 나온다). 음은 그 박의 반주 화음에서 고른다. 그래서 무엇을 눌러도 곡의 한 부분처럼 들린다.
         /// </summary>
-        private void PlayPhrase(Instrument instrument, PhraseKind kind, double at, float volume, bool player = false)
+        /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
+        private int heldNoteHandle = -1;
+
+        /// <param name="sustainUntil">0보다 크면 토막 끝음을 이 시각(판정 시계)까지 이어 분다(길게 누르는 몸짓). 북은 끝음 뒤를 작은 굴리기(롤)로 채운다.</param>
+        private void PlayPhrase(Instrument instrument, PhraseKind kind, double at, float volume, bool player = false, double sustainUntil = 0)
         {
             if (Session == null) return;
             ChordSpan chord;
@@ -1357,6 +1361,13 @@ namespace BrambleSong
                 // 북은 가운데·높은 북을 그 박 화음 높이의 손북으로 친다. 높이 없는 북은 반주 위에서 음악이 아니라 소리로만 들린다(시험 소감).
                 if (drum && CalmCueBook.TuneDrum(chord, ref midi)) AudioService.ScheduleTone(CalmTone.Tom, midi, start + pn.Offset, pn.Velocity * volume);
                 // 긴 끝음은 길이를 넘겨 짧은 음 파일에서 툭 끊기지 않고 이어지게 한다.
+                else if (sustainUntil > 0 && i == n - 1)
+                {
+                    // 홀드: 끝음을 홀드 끝까지 늘린다(일찍 떼면 그 음만 줄인다).
+                    double len = System.Math.Max(pn.Length, CalmDspAt(sustainUntil) - (start + pn.Offset));
+                    int handle = AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume, len);
+                    if (player) heldNoteHandle = handle;
+                }
                 else AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume, pn.Length);
                 if (hum && hums < 3 && pn.Length >= longNote)
                 {
@@ -1366,6 +1377,16 @@ namespace BrambleSong
             }
             // 북 토막은 첫 박에 그 화음의 베이스를 받쳐 준다(박을 이끄는 북이 화음 흐름도 같이 이끌게).
             if (drum) AudioService.ScheduleTone(CalmTone.Bass, CalmCueBook.ChordTone(chord, 0, 36), start, 0.55f * volume);
+            // 북 홀드: 북은 길게 울리지 않으니 토막 뒤를 16분음표 굴리기로 점점 세게 채워 "이어지는" 소리를 낸다.
+            if (drum && sustainUntil > 0 && n > 0)
+            {
+                double step = moodStepSeconds[mood] * 0.5;
+                double rollFrom = start + phraseBuffer[n - 1].Offset + step;
+                double rollTo = CalmDspAt(sustainUntil);
+                int count = 0;
+                for (double t = rollFrom; t < rollTo && count < 24; t += step, count++)
+                    AudioService.ScheduleNote(Instrument.Drum, PhraseBook.DrumMid, t, volume * (0.2f + 0.02f * count));
+            }
         }
 
         /// <summary>괴물 목소리 악기: 플레이어 악기와 다른 소리로 불러 누가 부르는지 귀로도 나뉘게 한다.</summary>
@@ -1384,7 +1405,8 @@ namespace BrambleSong
                 var q = cues[i];
                 if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
                 cueVoicedUntil = q.Time;
-                PlayPhrase(MonsterVoice(), q.Kind, q.Time, 0.45f);
+                // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
+                PlayPhrase(MonsterVoice(), q.Kind, q.Time, 0.45f, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * Session.SecondsPerBeat : 0);
             }
         }
 
@@ -1477,17 +1499,46 @@ namespace BrambleSong
                 return;
             }
 
+            if (tick.HoldDone) Judge(Judgement.HoldDone, 0);
+            // 길게 누르는 몸짓: 키를 떼면 끝까지 이었는지 본다. 일찍 떼면 이어지던 음도 그때 부드럽게 줄인다.
+            if (Session.Holding != null)
+            {
+                int released = PlayInput.RhythmReleasedFor(Session.KeyCount);
+                if (released >= 0)
+                {
+                    var ro = Session.Release(released, now);
+                    if (ro.Judgement == Judgement.HoldBroken)
+                    {
+                        AudioService.ReleaseNote(heldNoteHandle);
+                        heldNoteHandle = -1;
+                        if (CalmInstrument == Instrument.Drum) AudioService.StopPhrases(); // 북 굴리기(롤) 예약을 멈춘다
+                    }
+                    if (ro.Judgement != Judgement.Ignored) Judge(ro.Judgement, 0);
+                    if (ro.Failed)
+                    {
+                        CalmFailed();
+                        return;
+                    }
+                }
+            }
+
             // 몸짓 방식은 악기 키 수(4·6·8)만큼 읽는다. 줄 방식은 늘 4줄.
             int k = PlayInput.RhythmPressedFor(Session.Style == CalmStyle.GestureAnswer ? Session.KeyCount : 4);
             if (k < 0) return;
             LastLane = k;
             LastLaneAt = Elapsed;
             bool gesture = Session.Style == CalmStyle.GestureAnswer;
-            // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 줄 방식은 예전처럼 음 하나.
-            if (gesture && calmChords != null) PlayPhrase(CalmInstrument, (PhraseKind)k, now, 1f, true);
-            else CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
+            if (!gesture) CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
             bool wasHarmony = Session.IsHarmony;
+            double holdStartedBefore = Session.LastHoldStartAt;
             var o = Session.Play(k, now);
+            // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 판정을 먼저 보고 소리를 낸다(같은 프레임이라 늦지 않다):
+            // 길게 누르는 몸짓을 시작했으면 토막 끝음을 홀드 끝까지 이어 분다(음이 툭 끊기지 않게).
+            if (gesture && calmChords != null)
+            {
+                bool holdStarted = Session.LastHoldStartAt != holdStartedBefore && Session.Holding != null;
+                PlayPhrase(CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
+            }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
             if (o.Motif)
             {
