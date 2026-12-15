@@ -87,7 +87,7 @@ namespace BrambleSong.Tests
             var s = Session("turtle", 8);
             double spb = s.SecondsPerBeat;
             // 대답 마디에서 대답 노트가 없는 반 박을 찾아 8번째 키(숨 고르기)를 분다: 자유 가락으로 받아 준다.
-            double start = s.CycleStart(0) + 4 * spb;
+            double start = s.CycleStart(0) + GestureRules.AnswerStart * spb;
             double at = -1;
             for (int h = 0; h < 8 && at < 0; h++)
             {

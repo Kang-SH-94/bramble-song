@@ -112,9 +112,21 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치(작업 규칙 9번): 길게 누르는 몸짓(홀드). 끄면 모든 몸짓이 짧게 누르기로 돌아간다.</summary>
         public static readonly bool HoldsEnabled = true;
 
-        /// <summary>한 주고받기 = 괴물 부름 4박 + 대답 4박.</summary>
-        public const int CycleBeats = 8;
+        /// <summary>기능 스위치(작업 규칙 9번): 부름과 대답 사이 세기 마디(4·3·2·1). 끄면 부름 바로 뒤에 대답이 온다.
+        /// 왜: 부름이 끝나자마자 대답이 시작돼 첫 박을 잡기 어려웠다(시험 소감).</summary>
+        public static readonly bool AnswerCountInEnabled = true;
+        /// <summary>괴물 부름 마디 박 수.</summary>
         public const int CallBeats = 4;
+        /// <summary>내 대답 마디 박 수.</summary>
+        public const int AnswerBeats = 4;
+        /// <summary>세기 마디 박 수. 한 마디(4박)라 곡의 마디 흐름(4박자)이 어긋나지 않는다.</summary>
+        public const int AnswerCountInBeats = 4;
+        /// <summary>부름과 대답 사이 박 수(스위치가 꺼지면 0).</summary>
+        public static int GapBeats { get { return AnswerCountInEnabled ? AnswerCountInBeats : 0; } }
+        /// <summary>주고받기 안에서 대답 마디가 시작하는 박.</summary>
+        public static int AnswerStart { get { return CallBeats + GapBeats; } }
+        /// <summary>한 주고받기 = 괴물 부름 4박 + 세기 4박 + 대답 4박.</summary>
+        public static int CycleBeats { get { return CallBeats + GapBeats + AnswerBeats; } }
         /// <summary>마디를 다 맞히면 더 차는 양(음 하나가 채우는 양의 배수).</summary>
         public const double PhraseBonus = 1.5;
         /// <summary>빈 박에 더한 가락이 채우는 양(음 하나의 배수). 좋아하면 더, 싫어하면 0.</summary>

@@ -656,6 +656,7 @@ calm.taste.14	좋아함: 숨 고르는 긴 음	Likes: long resting note	好き: 
 calm.g.call	라비 부름	Labi calls	よびかけ	拉比呼唤
 calm.g.answer	내 대답 (빈 박은 자유)	Your answer (free on empty beats)	こたえ (空き拍は自由)	你的回应 (空拍自由)
 calm.g.your_turn	대답해요!	Your turn!	こたえて！	该你了！
+calm.g.get_ready	대답 준비	Get ready	準備して	准备回应
 calm.g.learned	알아낸 취향	Tastes learned	わかった好み	已知喜好
 calm.g.learned_empty	대답 마디의 빈 박에 더 불어 보세요	Try playing on empty beats	空いた拍で吹いてみよう	在空拍上多吹吹看
 calm.g.clean	마음이 통했어요!	In tune!	心が通じた！	心意相通！

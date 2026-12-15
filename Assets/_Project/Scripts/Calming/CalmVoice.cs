@@ -23,6 +23,8 @@ namespace BrambleSong
         public readonly CueNote[] Cues = new CueNote[CalmCueBook.MaxCues];
         /// <summary>괴물 부름 가락을 어디까지 예약했는지(판정 시계). 소리 자리(16개)를 미리 다 쓰지 않게 바로 앞 것만 예약한다.</summary>
         private double cueVoicedUntil;
+        /// <summary>세기 마디(4·3·2·1) 소리를 예약한 마지막 주고받기 번호.</summary>
+        private int countedCycle = -1;
         /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
         private int heldNoteHandle = -1;
 
@@ -37,6 +39,7 @@ namespace BrambleSong
         {
             startChords = null;
             cueVoicedUntil = 0;
+            countedCycle = -1;
             heldNoteHandle = -1;
             // 기분이 바뀌면 다른 곡(다른 조·화음)으로 넘어간다. 토막·장식 소리가 지금 곡의 화음을 따르게 기분마다 표를 만든다.
             for (int m = 0; m < moodChords.Length; m++)
@@ -211,6 +214,23 @@ namespace BrambleSong
                 // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
                 PlayPhrase(session, voice, q.Kind, q.Time, 0.45f, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
             }
+            ScheduleAnswerCount(session, now);
+        }
+
+        /// <summary>
+        /// 부름과 대답 사이 세기 마디에 박 소리(4·3·2·1)를 깐다. 첫 박이 0.25초 안으로 다가오면 한 번만 예약한다.
+        /// 왜: 부름 바로 뒤 대답 첫 박을 잡기 어려웠다(시험 소감). 화면 숫자와 같은 박에 난다.
+        /// </summary>
+        private void ScheduleAnswerCount(CalmSession session, double now)
+        {
+            if (GestureRules.GapBeats <= 0 || session.IsCompleted || session.IsFailed || now < session.StartTime) return;
+            int cycle;
+            session.CycleBeat(now, out cycle);
+            if (cycle <= countedCycle) return;
+            double at = session.CountInStartOf(cycle);
+            if (at > now + 0.25 || at < now - 0.05) return;
+            countedCycle = cycle;
+            AudioService.ScheduleCountIn(60.0 / session.SecondsPerBeat, DspAt(at), GestureRules.GapBeats);
         }
 
         /// <summary>

@@ -10,6 +10,9 @@ namespace BrambleSong
 {
     public static class GestureCalmHud
     {
+        // 세기 숫자 글(매 프레임 숫자를 글로 바꾸지 않게 미리 둔다).
+        private static readonly string[] CountDigits = { "", "1", "2", "3", "4" };
+
         /// <summary>몸짓(가락) 종류별 색: 꼬리(내려오는 가락), 앞발(화음), 귀(튀는 가락), 고개(떨림). 노트 길 색과 같은 순서.</summary>
         public static readonly Color[] KindColors = CalmCabinet.LaneColors; // 6·8키 넷(발·몸·등·입)은 앞 넷과 헷갈리지 않게 색상환의 빈자리 색. 색은 CalmCabinet 한곳에서 정한다
 
@@ -193,6 +196,9 @@ namespace BrambleSong
             float slotW = lanes.width / 4f;
             float y = lanes.y + 6 * s;
             bool inCall = !counting && cb < GestureRules.CallBeats;
+            // 부름과 대답 사이 세기 마디(4·3·2·1). 0이면 세기 마디가 아니다.
+            int countLeft = counting ? 0 : ses.AnswerCountLeft(now);
+            bool answering = !counting && !inCall && countLeft == 0;
 
             // ---- 괴물 부름 줄 ----
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
@@ -239,7 +245,16 @@ namespace BrambleSong
                 Label(new Rect(big.x, big.y + 6 * s, big.width, 24 * s), PartName(bigKind), 18, new Color(col.r, col.g, col.b, a), true);
                 Label(new Rect(big.x, big.y + 36 * s, big.width, 18 * s), PhraseName(bigKind), 11, new Color(0.95f, 0.92f, 0.84f, a));
             }
-            else if (!counting && !inCall)
+            else if (countLeft > 0)
+            {
+                // 박마다 숫자가 밝게 떴다 조금 흐려진다(글자 크기는 바꾸지 않는다: 크기마다 글꼴 그림이 새로 생긴다). 마지막 1은 대답 색으로.
+                float phase = (float)(cb - System.Math.Floor(cb));
+                float glow = 0.7f + Mathf.Clamp01(1f - phase * 3f) * 0.3f;
+                var numCol = countLeft == 1 ? new Color(0.6f, 0.92f, 0.6f, glow) : new Color(0.95f, 0.92f, 0.84f, glow);
+                Label(new Rect(big.x, big.y + 2 * s, big.width, 34 * s), CountDigits[countLeft < CountDigits.Length ? countLeft : 0], 24, numCol, true);
+                Label(new Rect(big.x, big.y + 40 * s, big.width, 18 * s), Hud.Text("calm.g.get_ready", "대답 준비"), 11, new Color(0.7f, 0.72f, 0.66f));
+            }
+            else if (answering)
             {
                 float bob = Mathf.Sin(t * 5f) * 2f * s;
                 Label(new Rect(big.x, big.y + 14 * s + bob, big.width, 24 * s), Hud.Text("calm.g.your_turn", "대답해요!"), 16, new Color(0.6f, 0.92f, 0.6f), true);
@@ -247,10 +262,10 @@ namespace BrambleSong
             y += 72 * s;
 
             // ---- 내 대답 줄 ----
-            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, !inCall && !counting ? new Color(0.6f, 0.92f, 0.6f) : new Color(0.7f, 0.72f, 0.66f));
+            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, answering ? new Color(0.6f, 0.92f, 0.6f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
             var ansRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
-            DrawSlots(ansRow, slotW, s, !inCall && !counting ? cb - GestureRules.CallBeats : -1);
+            DrawSlots(ansRow, slotW, s, answering ? cb - GestureRules.AnswerStart : -1);
             bool hint = tier.ShowHint(cycle);
             var notes = ses.Notes;
             for (int i = 0; i < notes.Count; i++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
