@@ -132,6 +132,22 @@ namespace BrambleSong.Logic.Sound
 
         public const string MonsterCallDefault = "monster.call.mouse";
 
+        /// <summary>달래기 몸짓 울음 키(MonsterCallBook.GestureEntries). 울음이 없는 종은 쥐 울음. 종마다 한 번만 만든다.</summary>
+        public static string MonsterGesture(string speciesId)
+        {
+            if (string.IsNullOrEmpty(speciesId)) return MonsterGestureDefault;
+            string key;
+            if (gestureKeys.TryGetValue(speciesId, out key)) return key;
+            key = System.Array.IndexOf(MonsterCallBook.Species, speciesId) >= 0 ? "monster.gesture." + speciesId : MonsterGestureDefault;
+            gestureKeys[speciesId] = key;
+            return key;
+        }
+
+        public const string MonsterGestureDefault = "monster.gesture.mouse";
+
+        [NoAutoStaticsCleanup] // 바뀌지 않는 글자 표라 빠른 Play에서 남아도 된다
+        private static readonly System.Collections.Generic.Dictionary<string, string> gestureKeys = new System.Collections.Generic.Dictionary<string, string>();
+
         [NoAutoStaticsCleanup] // 바뀌지 않는 글자 표라 빠른 Play에서 남아도 된다
         private static readonly System.Collections.Generic.Dictionary<string, string> callKeys = new System.Collections.Generic.Dictionary<string, string>();
 

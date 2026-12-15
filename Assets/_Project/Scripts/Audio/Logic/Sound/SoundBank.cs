@@ -82,6 +82,7 @@ namespace BrambleSong.Logic.Sound
             foreach (var e in MusicBook.Entries()) yield return e;
             foreach (var e in SfxBook.Entries()) yield return e;
             foreach (var e in MonsterCallBook.Entries()) yield return e;
+            foreach (var e in MonsterCallBook.GestureEntries()) yield return e;
             foreach (var e in AmbienceBook.Entries()) yield return e;
         }
     }

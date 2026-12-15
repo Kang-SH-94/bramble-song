@@ -69,8 +69,9 @@ namespace BrambleSong.Logic.Sound
             }, 0.7, 0.1f, 0.4f);
 
             // ---------- 달래기: 판정 소리는 아주 자주 나므로 가장 짧고 작다 ----------
-            yield return Tonal(SoundKeys.CalmCountIn, 0.22, 0, Voice.Tick, "C6:.03");
-            yield return Tonal(SoundKeys.CalmCountInAccent, 0.3, 0, Voice.Tick, "G6:.03");
+            // 세는 박은 "가이드"라 판정 소리보다 또렷하게: 나무 실로폰 음. 예전 0.03초 째깍은 반주에 묻혀 세는 동안 아무 소리도 안 들렸다(시험 소감).
+            yield return Tonal(SoundKeys.CalmCountIn, 0.5, 0.1, Voice.Marimba, "G5:.14");
+            yield return Tonal(SoundKeys.CalmCountInAccent, 0.55, 0.15, Voice.Marimba, "C6:.18");
             yield return Tonal(SoundKeys.CalmGo, 0.34, 0.4, Voice.Bell, "C6:.5", "G5:.5");
             yield return Tonal(SoundKeys.CalmPerfect, 0.18, 0.25, Voice.MusicBox, "G6:.08");
             yield return Tonal(SoundKeys.CalmGood, 0.12, 0.15, Voice.MusicBox, "D6:.06");

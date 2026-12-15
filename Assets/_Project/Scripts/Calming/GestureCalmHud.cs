@@ -260,8 +260,13 @@ namespace BrambleSong
                 float phase = (float)(cb - System.Math.Floor(cb));
                 float glow = 0.7f + Mathf.Clamp01(1f - phase * 3f) * 0.3f;
                 var numCol = countLeft == 1 ? new Color(0.6f, 0.92f, 0.6f, glow) : new Color(0.95f, 0.92f, 0.84f, glow);
-                Label(new Rect(big.x, big.y + 2 * s, big.width, 34 * s), CountDigits[countLeft < CountDigits.Length ? countLeft : 0], 24, numCol, true);
-                Label(new Rect(big.x, big.y + 40 * s, big.width, 18 * s), Hud.Text("calm.g.get_ready", "대답 준비"), 11, new Color(0.7f, 0.72f, 0.66f));
+                DrawCount(big, CountDigits[countLeft < CountDigits.Length ? countLeft : 0], Hud.Text("calm.g.get_ready", "대답 준비"), numCol, s);
+            }
+            else if (counting)
+            {
+                // 처음 준비 박(4·3·2·1)도 같은 자리에. 예전엔 길 높이의 1/4 자리에 따로 그려 창 크기에 따라 부름 줄 글과 겹쳤다.
+                int left4 = ses.CountInLeft(now);
+                if (left4 > 0) DrawCount(big, CountDigits[left4 < CountDigits.Length ? left4 : 0], null, new Color(0.95f, 0.92f, 0.84f), s);
             }
             else if (answering)
             {
@@ -573,6 +578,32 @@ namespace BrambleSong
                 sparkVel[k] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) - 0.4f) * sp;
                 sparkCol[k] = col;
             }
+        }
+
+        /// <summary>
+        /// 세는 숫자와 "대답 준비"를 한 줄에 나란히(글 왼쪽, 숫자 오른쪽) 그린다.
+        /// 왜: 위아래로 쌓으면 큰 숫자 글꼴의 줄 높이가 칸보다 커서 아래 글과 겹쳤다(시험 소감). 나란히 두면 세로로 겹칠 수 없다.
+        /// 글 너비는 재서 정한다(번역마다 길이가 달라서). 너무 길면 칸 안에서 줄바꿈한다.
+        /// </summary>
+        private static void DrawCount(Rect big, string digit, string caption, Color numCol, float s)
+        {
+            var numSt = Hud.Style(24, TextAnchor.MiddleCenter, true);
+            float numW = Hud.TextWidth(digit, numSt) + 8 * s;
+            if (string.IsNullOrEmpty(caption))
+            {
+                Label(new Rect(big.x, big.y, big.width, big.height), digit, 24, numCol, true);
+                return;
+            }
+            var capSt = Hud.Style(11, TextAnchor.MiddleRight);
+            float gap = 8 * s;
+            float capW = Mathf.Min(Hud.TextWidth(caption, capSt) + 4 * s, big.width - numW - gap);
+            float x = Mathf.Round(big.center.x - (capW + gap + numW) / 2);
+            var capCol = new Color(0.7f, 0.72f, 0.66f);
+            var old = capSt.normal.textColor;
+            capSt.normal.textColor = capCol;
+            Hud.Label(new Rect(x, big.y, capW, big.height), caption, capSt);
+            capSt.normal.textColor = old;
+            Label(new Rect(x + capW + gap, big.y, numW, big.height), digit, 24, numCol, true);
         }
 
         private static void Label(Rect r, string text, int size, Color color, bool bold = false)

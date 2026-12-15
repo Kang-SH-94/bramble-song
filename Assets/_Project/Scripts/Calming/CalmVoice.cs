@@ -153,10 +153,18 @@ namespace BrambleSong
             bool hum = player && session.IsHarmony && !drum;
             int hums = 0;
             double longNote = moodStepSeconds[mood] * 0.9;
+            // 라비 부름(player=false)은 낮게, 짧게 끊어 부른다. 왜: 높은 음이 이어져 듣기 싫고 박자가 안 느껴졌다(시험 소감).
+            bool call = !player;
+            double callLen = moodStepSeconds[mood] * CallNoteRatio;
             for (int i = 0; i < n; i++)
             {
                 var pn = phraseBuffer[i];
                 int midi = pn.Midi;
+                if (call && !drum)
+                {
+                    while (midi > CallPitchCeiling && midi - 12 >= PhraseBook.NoteMin) midi -= 12;
+                    if (!(sustainUntil > 0 && i == n - 1) && pn.Length > callLen) pn.Length = callLen;
+                }
                 // 북은 가운데·높은 북을 그 박 화음 높이의 손북으로 친다. 높이 없는 북은 반주 위에서 음악이 아니라 소리로만 들린다(시험 소감).
                 if (drum && CalmCueBook.TuneDrum(chord, ref midi)) AudioService.ScheduleTone(CalmTone.Tom, midi, start + pn.Offset, pn.Velocity * volume);
                 // 긴 끝음은 길이를 넘겨 짧은 음 파일에서 툭 끊기지 않고 이어지게 한다.
@@ -196,12 +204,19 @@ namespace BrambleSong
             if (instrument == Instrument.Drum) AudioService.StopPhrases(); // 북 굴리기(롤) 예약을 멈춘다
         }
 
+        /// <summary>라비 부름 가락의 가장 높은 음(MIDI 74 = 레5). 이보다 높은 음은 한 옥타브 내린다.</summary>
+        public const int CallPitchCeiling = 74;
+        /// <summary>라비 부름 음 길이 상한(가락 한 칸 길이에 곱함). 음 사이에 틈이 생겨 박이 들린다. 길게 하는 몸짓 끝음은 예외.</summary>
+        public const double CallNoteRatio = 0.55;
+
         /// <summary>몸짓 방식에서 반주 바닥 음량. 라비 부름 가락이 반주에 묻혀 무슨 가락인지 안 들렸다(시험 소감).</summary>
         public const float GestureBedGain = 0.6f;
         /// <summary>라비 부름 가락 음량(내 가락은 1). 예전 0.45는 반주에 묻혔다.</summary>
         public const float CallVolume = 0.9f;
         /// <summary>부름 마디 첫 몸짓에 겹치는 그 라비 울음 음량. 가락이 "라비가 내는 소리"로 들리게 하는 표시라 작게.</summary>
         public const float CallCryVolume = 0.35f;
+        /// <summary>몸짓 울음 음량(GestureCry.Enabled일 때 부름의 주 소리).</summary>
+        public const float GestureCryVolume = 0.9f;
 
         /// <summary>
         /// 괴물 부름 몸짓을 그 가락으로 불러 준다(바로 앞 0.25초 안에 올 것만 예약).
@@ -218,6 +233,16 @@ namespace BrambleSong
                 var q = cues[i];
                 if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
                 cueVoicedUntil = q.Time;
+                if (GestureCry.Enabled)
+                {
+                    // 몸짓 하나 = 그 라비 울음 한 번(몸짓마다 높이만 다르게). 길게 하는 몸짓은 박마다 작게 한 번 더 울어 "길다"를 귀로 알린다.
+                    string cry = SoundKeys.MonsterGesture(speciesId);
+                    float pitch = GestureCry.PitchFor(q.Kind);
+                    AudioService.ScheduleSfxPitched(cry, DspAt(q.Time), GestureCryVolume, pitch);
+                    for (int b = 1; b <= q.HoldBeats; b++)
+                        AudioService.ScheduleSfxPitched(cry, DspAt(q.Time + b * session.SecondsPerBeat), GestureCryVolume * GestureCry.HoldRepeatVolume, pitch);
+                    continue;
+                }
                 // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
                 PlayPhrase(session, voice, q.Kind, q.Time, CallVolume, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
                 if (q.Beat < 1e-6) AudioService.ScheduleSfx(SoundKeys.MonsterCall(speciesId), DspAt(q.Time), CallCryVolume);
@@ -236,9 +261,13 @@ namespace BrambleSong
             session.CycleBeat(now, out cycle);
             if (cycle <= countedCycle) return;
             double at = session.CountInStartOf(cycle);
-            if (at > now + 0.25 || at < now - 0.05) return;
+            if (at > now + 0.25) return;
+            // 늦게 왔으면(화면이 잠깐 멈춤) 이미 지난 박만 건너뛰고 남은 박은 친다.
+            double spb = session.SecondsPerBeat;
+            int first = at >= now - 0.05 ? 0 : (int)System.Math.Ceiling((now - 0.05 - at) / spb);
+            if (first >= GestureRules.GapBeats) return;
             countedCycle = cycle;
-            AudioService.ScheduleCountIn(60.0 / session.SecondsPerBeat, DspAt(at), GestureRules.GapBeats, false);
+            AudioService.ScheduleAnswerCount(60.0 / spb, DspAt(at), first, GestureRules.GapBeats);
         }
 
         /// <summary>
