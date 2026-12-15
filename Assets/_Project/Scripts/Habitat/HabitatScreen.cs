@@ -220,6 +220,8 @@ namespace BrambleSong
             for (int i = 0; i < log.ResultCount; i++)
                 if (PlayFeedbackLog.Alpha(log.ResultAt(i).At, now) > 0) anyResult = true;
             bool raised = ctrl.Sound != null && ctrl.Sound.Raised;
+            // 악기를 넣으면 머리 위 토막 칸·결과 줄을 바로 지운다. 흐려지며 남으면 뒤에 뜨는 안내 말풍선과 겹쳤다(사용자 지적).
+            if (!PlayFeedbackRules.Visible(raised)) return;
             if (phraseAlpha <= 0 && !anyResult && !raised) return;
 
             var head = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
