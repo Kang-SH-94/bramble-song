@@ -601,3 +601,18 @@ habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올�
 habitat.calm_tastes_saved	알아낸 취향을 도감에 적었어요.	Tastes you learned were added to the guide.	わかった好みを図鑑に書きました。	已将了解到的喜好记入图鉴。
 calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: {0}	最爱旋律：{0}
 dex.calm_tastes	알아낸 취향: {0}	Tastes: {0}	わかった好み: {0}	已知喜好：{0}
+trail.enter	입구 근처에 반짝이는 흔적이 있어요. 따라가 보세요.	There are glinting tracks near the entrance. Try following them.	入り口の近くにきらめく足あとがあります。たどってみましょう。	入口附近有闪闪发亮的痕迹。跟着看看吧。
+trail.direction	반짝이는 흔적이에요. {0} 쪽으로 이어져요.	Glinting tracks. They lead {0}.	きらめく足あとです。{0}へ続いています。	闪亮的痕迹。往{0}延伸。
+trail.species	{0}의 흔적이에요. 금빛 털이 섞여 있어요! {1} 쪽으로 이어져요.	Tracks of {0}, with golden fur mixed in! They lead {1}.	{0}の足あとです。金色の毛が混じっています！{1}へ続いています。	是{0}的痕迹，还夹着金色的毛！往{1}延伸。
+trail.instrument	흔적 둘레에 {0} 소리를 좋아하는 괴물의 표시가 있어요. {1} 쪽으로 이어져요.	Signs around the tracks show it loves the {0}. They lead {1}.	足あとのまわりに、{0}の音が好きなしるしがあります。{1}へ続いています。	痕迹周围有喜欢{0}声音的记号。往{1}延伸。
+trail.den	흔적이 {0} 쪽 덤불로 들어갔어요! 살금살금 다가가 보세요.	The tracks go into a bush {0}! Sneak up on it.	足あとが{0}の茂みに入りました！そっと近づきましょう。	痕迹钻进了{0}的草丛！悄悄靠近吧。
+habitat.prompt.trail	흔적 살피기	Read the tracks	足あとを調べる	查看痕迹
+dir.n	위	up	上	上方
+dir.ne	오른쪽 위	up and right	右上	右上方
+dir.e	오른쪽	right	右	右方
+dir.se	오른쪽 아래	down and right	右下	右下方
+dir.s	아래	down	下	下方
+dir.sw	왼쪽 아래	down and left	左下	左下方
+dir.w	왼쪽	left	左	左方
+dir.nw	왼쪽 위	up and left	左上	左上方
+dir.here	바로 옆	right here	すぐそば	就在旁边

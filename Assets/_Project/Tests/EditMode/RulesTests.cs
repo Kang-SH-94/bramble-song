@@ -164,7 +164,7 @@ namespace BrambleSong.Tests
         {
             var data = new SaveData { Version = 1, DayNextSlot = 3, DayFled = null, DayDowned = null };
             Assert.IsTrue(SaveMigrator.Migrate(data));
-            Assert.AreEqual(2, data.Version);
+            Assert.AreEqual(SaveData.CurrentVersion, data.Version); // 1 → 2 → 3(지금) 차례로 옮겨진다
             Assert.AreEqual(0, data.DayNextSlot);
             Assert.IsNotNull(data.DayFled);
             Assert.IsNotNull(data.DayDowned);

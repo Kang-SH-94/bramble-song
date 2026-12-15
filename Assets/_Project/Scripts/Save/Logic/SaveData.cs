@@ -37,7 +37,7 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
         public int Day = 1;
@@ -100,6 +100,8 @@ namespace BrambleSong.Logic
         public List<string> DayFled = new List<string>();
         /// <summary>오늘 쓰러진 동료 괴물 Id.</summary>
         public List<int> DayDowned = new List<int>();
+        /// <summary>오늘 흔적 길을 끝낸 서식지(HabitatId 숫자). 흔적 길은 서식지마다 하루 한 번이다(버전 3부터).</summary>
+        public List<int> DayTrailsDone = new List<int>();
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
@@ -107,6 +109,7 @@ namespace BrambleSong.Logic
             DayNextSlot = 0;
             DayFled.Clear();
             DayDowned.Clear();
+            DayTrailsDone.Clear();
         }
         public List<EggData> Eggs = new List<EggData>();
 
@@ -182,6 +185,12 @@ namespace BrambleSong.Logic
                 data.DayDowned = new List<int>();
                 data.Version = 2;
             }
+            // 버전 2 → 3: 서식지 흔적 길(하루 한 번)을 저장하기 시작했다. 옛 저장은 오늘 끝낸 흔적 길이 없다.
+            if (data.Version <= 2)
+            {
+                data.DayTrailsDone = new List<int>();
+                data.Version = 3;
+            }
             if (data.Ranch == null) data.Ranch = new List<MonsterInstance>();
             if (data.CompanionIds == null) data.CompanionIds = new List<int>();
             if (data.OwnedInstruments == null || data.OwnedInstruments.Count == 0) data.OwnedInstruments = new List<Instrument> { Instrument.Flute };
@@ -199,6 +208,7 @@ namespace BrambleSong.Logic
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
+            if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;
