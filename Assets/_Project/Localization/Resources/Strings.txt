@@ -917,3 +917,4 @@ guard.block	{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나�
 guard.lulled	차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요.	Your calm companion's lullaby sends the path guard into a deep sleep. You can pass.	落ち着いた仲間の子守歌で道の番人がぐっすり眠りました。通れます。	安静的伙伴唱起摇篮曲，守路者睡熟了。可以过去了。
 guard.calmed	길목지기가 마음을 열고 길을 비켜 줬어요.	The path guard opens up and steps aside.	道の番人が心を開いて道をゆずってくれました。	守路者敞开心扉，让开了路。
 guard.calm_failed	길목지기가 잠이 깨서 길을 더 단단히 막아요.	The path guard wakes up and blocks the way even harder.	道の番人が目を覚まし、さらにしっかり道をふさぎます。	守路者醒了，把路挡得更严了。
+hint.too_shallow	이 서식지 더 깊은 구역에서 지내는 것 같아요	It seems to live deeper in this habitat	この生息地のもっと奥にいるみたい	好像住在这个栖息地更深的地方

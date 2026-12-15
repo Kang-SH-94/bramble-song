@@ -34,10 +34,26 @@ namespace BrambleSong.Tests
                 var layout = HabitatLayout.Generate(zone);
                 string at = zone.Id + " " + zone.Zone;
                 Assert.IsFalse(layout.IsBlocked(zone.Entrance.X, zone.Entrance.Y), at + " 입구가 막혔다");
-                foreach (var s in zone.Spots)
+                for (int i = 0; i < zone.Spots.Length; i++)
                 {
+                    var s = zone.Spots[i];
+                    var kind = zone.KindOf(i);
+                    if (kind == SpotKind.Branch || kind == SpotKind.Crevice)
+                    {
+                        // 나뭇가지·바위 틈은 그 칸 자체가 막힌다(나무·바위). 바로 옆 칸까지 걸어갈 수 있으면 된다.
+                        Assert.IsTrue(layout.IsBlocked(s.X, s.Y), at + " 나뭇가지·바위 틈 칸이 막히지 않았다");
+                        Assert.IsTrue(NeighborReachable(layout, zone.Entrance, s), at + " 숨는 곳 옆에 못 간다 " + s.X + "," + s.Y);
+                        continue;
+                    }
                     Assert.IsFalse(layout.IsBlocked(s.X, s.Y), at + " 덤불 칸이 막혔다");
                     Assert.IsTrue(layout.Reachable(zone.Entrance, s), at + " 덤불에 못 간다 " + s.X + "," + s.Y);
+                    if (kind == SpotKind.Water)
+                    {
+                        // 물가 자리 그림은 물 위에 있고, 바로 옆(대각선 포함) 뭍 칸에 걸어가 살필 수 있어야 한다(살피기 거리 2칸).
+                        var show = zone.SpotShow[i];
+                        Assert.AreEqual(ZoneTerrain.Water, zone.Map.At(show.X, show.Y), at + " 물가 그림이 물 위가 아니다");
+                        Assert.IsTrue(ShoreReachable(layout, zone.Entrance, show), at + " 물가 그림 옆 뭍에 못 간다 " + show.X + "," + show.Y);
+                    }
                 }
                 foreach (var g in zone.Gates)
                 {
@@ -47,6 +63,28 @@ namespace BrambleSong.Tests
                 foreach (var e in zone.Exits)
                     Assert.IsTrue(layout.Reachable(zone.Entrance, e.At), at + " 출구 " + e.Kind + "에 못 간다");
             }
+        }
+
+        private static bool ShoreReachable(HabitatLayout layout, GridPoint from, GridPoint water)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    var n = new GridPoint(water.X + dx, water.Y + dy);
+                    if (!layout.IsBlocked(n.X, n.Y) && layout.Reachable(from, n)) return true;
+                }
+            return false;
+        }
+
+        private static bool NeighborReachable(HabitatLayout layout, GridPoint from, GridPoint cell)
+        {
+            int[] dx = { 1, -1, 0, 0 }, dy = { 0, 0, 1, -1 };
+            for (int d = 0; d < 4; d++)
+            {
+                var n = new GridPoint(cell.X + dx[d], cell.Y + dy[d]);
+                if (!layout.IsBlocked(n.X, n.Y) && layout.Reachable(from, n)) return true;
+            }
+            return false;
         }
 
         [Test]

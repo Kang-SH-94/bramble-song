@@ -18,6 +18,8 @@ namespace BrambleSong
         public int Index;
         public GridPoint Cell;
         public Vector2 Pos;
+        /// <summary>숨는 곳 종류(덤불·물가·나뭇가지·바위 틈). 그림과 흔들림 모양이 달라진다.</summary>
+        public SpotKind Kind;
         public SpriteRenderer Renderer;
         /// <summary>숨은 괴물(목표)이면 종 Id.</summary>
         public string TargetId;
@@ -231,6 +233,8 @@ namespace BrambleSong
             summary = carried ?? new VisitSummary { Habitat = habitatId, Time = time };
 
             var ctx = MakeContext(root, time);
+            // 구역 서식지에서만 "깊은 구역일수록 드문 라비" 규칙을 쓴다(지도 정찰은 구역을 모르니 -1 그대로).
+            ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             Plan = EncounterRules.Plan(Habitat, ctx);
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
             Guard = GuardRules.GuardFor(Habitat, root.Day.FledToday);
@@ -284,7 +288,10 @@ namespace BrambleSong
             for (int i = 0; i < Habitat.Spots.Length; i++)
             {
                 var cell = Habitat.Spots[i];
-                var b = new BushSpot { Index = i, Cell = cell, Pos = new Vector2(cell.X + 0.5f, cell.Y + 0.3f) };
+                var kind = Habitat.KindOf(i);
+                // 물가 자리는 판정 칸(뭍)과 보이는 칸(물)이 다르다: 그림은 물 위, 판정은 걸어서 닿는 물가.
+                var show = Habitat.SpotShow != null && i < Habitat.SpotShow.Length ? Habitat.SpotShow[i] : cell;
+                var b = new BushSpot { Index = i, Cell = cell, Kind = kind, Pos = new Vector2(show.X + 0.5f, show.Y + 0.3f) };
                 if (Plan.TargetId != null && Plan.TargetSpot.X == cell.X && Plan.TargetSpot.Y == cell.Y) b.TargetId = Plan.TargetId;
                 foreach (var t in Plan.Traces)
                     if (t.Spot.X == cell.X && t.Spot.Y == cell.Y) b.Trace = t;
@@ -292,7 +299,7 @@ namespace BrambleSong
                 go.transform.SetParent(transform, false);
                 go.transform.position = b.Pos;
                 b.Renderer = go.AddComponent<SpriteRenderer>();
-                b.Renderer.sprite = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                b.Renderer.sprite = SpotIdle(kind);
                 // 바닥 단서: 숨은 괴물 곁에는 그 괴물의 흔적, 못 나온 괴물 곁에는 흐린 옛 흔적.
                 string clue = b.TargetId != null ? ClueKey(b.TargetId) : b.Trace != null && b.Trace.SpeciesId != null ? "clue.dim" : null;
                 if (clue != null)
@@ -2122,23 +2129,48 @@ namespace BrambleSong
 
         // ---------- 보이는 것 ----------
 
-        private Sprite bushIdle;
-        private readonly Sprite[] bushRustle = new Sprite[2];
+        // 숨는 곳 종류마다 가만히·흔들림 그림 2장을 한 번만 찾아 둔다(매 프레임 찾지 않게).
+        private readonly Sprite[] spotIdle = new Sprite[4];
+        private readonly Sprite[,] spotRustle = new Sprite[4, 2];
+
+        private Sprite SpotIdle(SpotKind kind)
+        {
+            int k = (int)kind;
+            if (spotIdle[k] == null)
+            {
+                switch (kind)
+                {
+                    case SpotKind.Water:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.water");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.water", "bubble", i);
+                        break;
+                    case SpotKind.Branch:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.branch");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.branch", "rustle", i);
+                        break;
+                    case SpotKind.Crevice:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.crevice");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.crevice", "rustle", i);
+                        break;
+                    default:
+                        spotIdle[k] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush.rustle." + i));
+                        break;
+                }
+            }
+            return spotIdle[k];
+        }
 
         private void UpdateBushVisuals()
         {
-            if (bushIdle == null)
-            {
-                bushIdle = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
-                for (int i = 0; i < 2; i++) bushRustle[i] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush.rustle." + i));
-            }
             bool clue = HasAbility(CompanionAbility.Clue);
             foreach (var b in Bushes)
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
                 bool rustle = (hidden && !calming && (clue || WindSong || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
-                var sp = rustle ? bushRustle[(int)(Elapsed * 4) % 2] : bushIdle;
+                var idle = SpotIdle(b.Kind);
+                var sp = rustle ? spotRustle[(int)b.Kind, (int)(Elapsed * 4) % 2] : idle;
                 if (b.Renderer.sprite != sp) b.Renderer.sprite = sp;
                 // 임시 그림일 때는 흔들림을 좌우로 살짝 움직여 보여 준다.
                 float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
@@ -2276,7 +2308,7 @@ namespace BrambleSong
             if (k.f1Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
             {
                 var t = HiddenTarget();
-                if (t != null) Player.transform.position = t.Pos + new Vector2(0, -1.2f);
+                if (t != null) Player.transform.position = t.Kind == SpotKind.Water ? new Vector2(t.Cell.X + 0.5f, t.Cell.Y + 0.5f) : t.Pos + new Vector2(0, -1.2f); // 물가 자리는 물 위로 보내지 않고 뭍에 세운다
                 Say(t != null ? "[시험] 숨은 라비 덤불 앞으로 왔어요." : "[시험] 지금 숨은 라비가 없어요.");
             }
             if (k.f2Key.wasPressedThisFrame)

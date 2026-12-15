@@ -72,20 +72,30 @@ namespace BrambleSong.Logic
 
         public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
         {
-            var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11));
-            if (rng.NextDouble() >= Chance) return null;
+            var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11 + habitat.Zone * 389));
+            bool roaming = habitat.Map != null && habitat.Zone == RoamingZone;
+            if (!roaming && rng.NextDouble() >= Chance) return null;
             // 무리는 밝을 때(아침·낮), 노래하는 돌은 아무 때나. 밤에 무리가 지나가면 잘 안 보인다.
             // 길 잃은 괴물은 밤이 아닐 때(밤에는 둥지에 들어가 있다).
             bool herdOk = ctx.Time == TimeSlot.Morning || ctx.Time == TimeSlot.Day;
             bool lostOk = ctx.Time != TimeSlot.Night;
             // 반딧불 합창은 저녁·밤만(어두워야 반딧불이 보인다).
             bool fireflyOk = ctx.Time == TimeSlot.Evening || ctx.Time == TimeSlot.Night;
+            if (roaming)
+            {
+                // 2구역에는 늘 라비가 돌아다닌다: 밝을 때 지나가는 무리, 어두울 때 반딧불 합창.
+                var roam = herdOk ? Herd(habitat, layout, ctx, rng) : Firefly(habitat, layout, avoid, rng);
+                if (roam != null) return roam;
+            }
             double r = rng.NextDouble();
             if (herdOk && r < 0.34) return Herd(habitat, layout, ctx, rng);
             if (lostOk && r >= 0.67) return Lost(habitat, layout, avoid, rng);
             if (fireflyOk && r < 0.4) return Firefly(habitat, layout, avoid, rng);
             return Stone(habitat, layout, ctx, avoid, rng);
         }
+
+        /// <summary>돌아다니는 라비가 늘 있는 구역 번호(2구역). 다른 구역은 반쯤 우연한 사건이 생긴다.</summary>
+        public const int RoamingZone = 1;
 
         /// <summary>반딧불 합창: 토막 네 가지를 모두 들려주면 반딧불이 다 켜진다.</summary>
         public const double FireflyRange = 4;
