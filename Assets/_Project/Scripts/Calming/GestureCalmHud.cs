@@ -59,8 +59,6 @@ namespace BrambleSong
         private const float LabelHeight = 16;
         /// <summary>박 줄을 장 안쪽으로 들이는 폭(배율 1). 마지막 엇박 방울 반쪽이 들어갈 자리.</summary>
         private const float RowInset = 12;
-        /// <summary>붙은 엇박 방울 지름 = 박 칸 너비 × 이 값(반 박 간격 0.5보다 작아야 안 겹친다).</summary>
-        private const float CrowdedMarkRatio = 0.46f;
         private const int MaxSparks = 48;
 
         // 불꽃: 생긴 시각·자리·속도·색. 위치는 시각에서 계산한다(따로 움직이는 코드가 없다).
@@ -288,7 +286,8 @@ namespace BrambleSong
                     float fill = Mathf.Clamp01((float)(age / (q.HoldBeats * spb)));
                     DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f);
                 }
-                float pop = age < 0.15f ? 1f + (0.15f - age) * 2f : 1f;
+                // 나타날 때 살짝 커졌다 돌아온다(최대 MaxPop: 커져도 줄 밖으로 안 나가게 MarkCell이 자리를 잡아 둔다).
+                float pop = age < 0.15f ? 1f + (0.15f - age) / 0.15f * (MarkLayoutRules.MaxPop - 1f) : 1f;
                 DrawMark(r, (int)q.Kind, s, pop, 1f, !crowded);
             }
             y += (SlotHeight + 8) * s;
@@ -569,13 +568,6 @@ namespace BrambleSong
             }
         }
 
-        /// <summary>박 자리(0~3.5)에 해당하는 칸 안 네모. 반 박은 칸 경계에 걸친다.</summary>
-        private static Rect SlotCell(Rect row, float slotW, double beat, float s)
-        {
-            float cx = row.x + (float)(beat + 0.5) * slotW;
-            return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 24 * s);
-        }
-
         /// <summary>
         /// 홀드 띠: 몸짓 칸 가운데에서 holdBeats 박 뒤까지 가로 띠. fill(0~1)만큼 밝게 차오른다. kind가 -1이면 끊긴(빨간) 띠.
         /// </summary>
@@ -589,17 +581,17 @@ namespace BrambleSong
             CalmCabinet.HoldRibbon(from, new Vector2(from.x + w, from.y), h, col, baseAlpha, fill, alpha, s);
         }
 
-        /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>
         /// <summary>
-        /// 몸짓 칸 네모. 반 박 옆에 다른 몸짓이 있으면(엇박이 붙은 자리) 반 박 간격에 맞는 작은 방울로 줄인다.
-        /// 왜: 큰 방울(박 칸의 80%)을 반 박 간격으로 놓으면 서로 겹쳐 무슨 키인지 안 보였다(시험 소감).
+        /// 몸짓 방울 네모. 모든 방울이 같은 크기(반 박 간격에도 안 겹침)이고, 줄 끝 엇박도 줄 안에 들어오게 당긴다(MarkLayoutRules).
+        /// 왜: 붙은 엇박만 작고 나머지는 커서 크기가 들쭉날쭉했고, 마지막 엇박 큰 방울은 게임 화면 밖으로 나갔다(시험 소감).
+        /// crowded는 이제 이름을 숨길지만 정한다(크기는 같다).
         /// </summary>
         private static Rect MarkCell(Rect row, float slotW, double beat, float s, bool crowded)
         {
-            var r = SlotCell(row, slotW, beat, s);
-            if (!crowded) return r;
-            float d = Mathf.Min(r.height, slotW * CrowdedMarkRatio);
-            return new Rect(r.center.x - d / 2, r.center.y - d / 2, d, d);
+            float top = row.y + 3 * s, inner = row.height - 24 * s;
+            float d = MarkLayoutRules.Diameter(slotW, inner);
+            float cx = MarkLayoutRules.CenterX(row.x, row.width, slotW, beat, d);
+            return new Rect(cx - d / 2, top + (inner - d) / 2, d, d);
         }
 
         /// <summary>같은 주고받기에 반 박 거리(1박 미만)로 붙은 다른 몸짓이 있는지. 대답 노트도 부름과 같은 박이라 부름으로 본다.</summary>
