@@ -208,8 +208,9 @@ namespace BrambleSong.Logic
             gestureSpb = first.SecondsPerBeat;
             if (style == CalmStyle.GestureAnswer)
             {
-                int difficulty = first.Song != null ? first.Song.Difficulty : (spec.IsRare || spec.IsFierce ? 4 : 2);
-                Tier = GestureRules.Rules(GestureRules.TierFor(difficulty), first.Bpm);
+                // 라비 등급(★1~5)이 난이도를 정한다. 등급은 곡 난이도와 같게 맞춰 두었다(테스트로 확인).
+                int grade = spec.Grade > 0 ? spec.Grade : (first.Song != null ? first.Song.Difficulty : 2);
+                Tier = GestureRules.ForGrade(grade, first.Bpm);
                 this.extraWindow = Math.Max(0, extraWindow) + (Tier.Window - GoodWindow);
                 GestureRules.FavoriteMotif(spec.Id, startMood, motif);
                 need = GestureNeedFor(spec, Tier, first.SecondsPerBeat, day);

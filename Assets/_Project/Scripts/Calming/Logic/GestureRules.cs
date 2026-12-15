@@ -9,7 +9,10 @@ namespace BrambleSong.Logic
     /// <summary>달래기 방식. 저장·Inspector에 들어갈 수 있어 숫자를 직접 적는다.</summary>
     public enum CalmStyle { Lanes = 0, GestureAnswer = 1 }
 
-    /// <summary>난이도 단계. 곡의 Difficulty(1~5)에서 정한다: 1~2 쉬움, 3 보통, 4~5 어려움.</summary>
+    /// <summary>
+    /// 난이도 이름표(쉬움·보통·어려움). 실제 값은 라비 등급(★1~5, MonsterSpec.Grade)마다 따로 정한다(GestureRules.ForGrade).
+    /// ★1 쉬움, ★2~3 보통, ★4~5 어려움.
+    /// </summary>
     public enum GestureTier { Easy = 0, Normal = 1, Hard = 2 }
 
     /// <summary>
@@ -59,6 +62,12 @@ namespace BrambleSong.Logic
     public sealed class GestureTierRules
     {
         public GestureTier Tier;
+        /// <summary>라비 등급 ★1~5. 등급마다 값이 모두 달라 체감 차이가 나게 한다(시험 소감: 다 1단계 같음).</summary>
+        public int Grade;
+        /// <summary>부름에 쓰는 몸짓 종류 수(2~4). 적을수록 외우기 쉽다. 그 기분이 자주 쓰는 몸짓부터 고른다.</summary>
+        public int KindCount = 4;
+        /// <summary>첫 몸짓 뒤 몸짓 하나가 반 박(엇박) 자리에 놓일 확률. HalfBeats가 꺼져 있으면 쓰지 않는다.</summary>
+        public double OffBeatChance;
         public int MinGestures;
         public int MaxGestures;
         /// <summary>반 박 자리에도 몸짓이 나온다(빠른 곡은 끈다).</summary>
@@ -99,8 +108,6 @@ namespace BrambleSong.Logic
         public const double MotifAlertRelief = 15;
         /// <summary>좋아하는 가락 세 토막은 이 박 안에 불어야 한 덩어리로 본다.</summary>
         public const double MotifBeats = 3;
-        /// <summary>이 BPM 이상인 곡은 반 박 몸짓을 쓰지 않는다(너무 촘촘하다).</summary>
-        public const double HalfBeatMaxBpm = 100;
 
         public static GestureTier TierFor(int songDifficulty)
         {
@@ -109,28 +116,56 @@ namespace BrambleSong.Logic
             return GestureTier.Easy;
         }
 
-        public static GestureTierRules Rules(GestureTier tier, double bpm)
+        /// <summary>판정 폭(초). 등급과 상관없이 같다(사용자 결정: 판정 폭으로 어렵게 하지 않는다). CalmSession.GoodWindow와 같은 값.</summary>
+        public const double SharedWindow = 0.13;
+
+        /// <summary>
+        /// 라비 등급(★1~5)마다의 값. 기준(사용자 결정): 예전 가시여우 곡 느낌이 ★1, 예전 폭풍매 곡 느낌이 ★2.
+        /// 그 위로 부름 몸짓 수, 엇박(반 박) 비율, 몸짓 종류, 틀렸을 때 경계가 한 단계씩 오른다.
+        /// 판정 폭은 모든 등급이 같다. 곡 빠르기는 곡 표(CalmSongBook)에서 이미 등급을 따라 오른다.
+        /// 몸짓 종류(KindCount)는 플레이어 악기의 키 수를 넘지 않게 CalmSession이 다시 줄인다.
+        /// bpm은 지금 쓰지 않지만 곡이 아주 빠를 때 몸짓 수를 줄이는 자리로 남겨 둔다.
+        /// </summary>
+        public static GestureTierRules ForGrade(int grade, double bpm)
         {
-            switch (tier)
+            switch (Math.Max(1, Math.Min(5, grade)))
             {
-                case GestureTier.Hard:
+                case 5:
                     return new GestureTierRules
                     {
-                        Tier = tier, MinGestures = 3, MaxGestures = 5, HalfBeats = bpm < HalfBeatMaxBpm, Exact = true, HintCycles = 0,
-                        Window = 0.11, InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
+                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, KindCount = 8,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 7, WrongPenalty = 13, MissPenalty = 11, OffBeatPenalty = 4, DislikePenalty = 9,
                     };
-                case GestureTier.Normal:
+                case 4:
                     return new GestureTierRules
                     {
-                        Tier = tier, MinGestures = 2, MaxGestures = 3, HalfBeats = false, Exact = true, HintCycles = 2,
-                        Window = 0.13, InterruptPenalty = 3, WrongPenalty = 6, MissPenalty = 5, OffBeatPenalty = 2, DislikePenalty = 4,
+                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, KindCount = 8,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 6, WrongPenalty = 12, MissPenalty = 10, OffBeatPenalty = 4, DislikePenalty = 8,
+                    };
+                case 3:
+                    return new GestureTierRules
+                    {
+                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, KindCount = 6,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 6, WrongPenalty = 11, MissPenalty = 9, OffBeatPenalty = 3, DislikePenalty = 7,
+                    };
+                case 2:
+                    // 예전 "어려움"을 빠른 곡(폭풍매 128 BPM)에서 할 때의 느낌: 정박 3~4개, 표시 없음, 틀리면 경계가 크게 오른다.
+                    return new GestureTierRules
+                    {
+                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
                 default:
-                    // 쉬움: 틀려도 경계가 오르지 않는다. 처음 하는 사람과 약한 괴물을 위한 단계.
+                    // ★1 = 예전 "쉬움"(가시여우 곡 느낌): 틀려도 경계가 오르지 않고, 대답 마디 아무 박에 불어도 맞다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Easy, MinGestures = 1, MaxGestures = 2, HalfBeats = false, Exact = false, HintCycles = -1,
-                        Window = 0.16, InterruptPenalty = 0, WrongPenalty = 0, MissPenalty = 0, OffBeatPenalty = 0, DislikePenalty = 0,
+                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Exact = false, HintCycles = -1, Window = SharedWindow,
+                        InterruptPenalty = 0, WrongPenalty = 0, MissPenalty = 0, OffBeatPenalty = 0, DislikePenalty = 0,
                     };
             }
         }
@@ -152,16 +187,46 @@ namespace BrambleSong.Logic
 
         public static PhraseKind PickKind(Mood mood, IRandom random)
         {
+            return PickKind(mood, random, 4);
+        }
+
+        /// <summary>
+        /// 그 기분이 자주 쓰는 몸짓 kindCount가지 안에서만 고른다(낮은 등급은 외울 몸짓이 적게).
+        /// 비율이 같으면 앞(Fall 쪽) 몸짓을 먼저 넣는다. 메모리 새로 안 씀.
+        /// </summary>
+        public static PhraseKind PickKind(Mood mood, IRandom random, int kindCount)
+        {
             var w = WeightsFor(mood);
+            kindCount = Math.Max(1, Math.Min(w.Length, kindCount));
             double sum = 0;
-            for (int i = 0; i < w.Length; i++) sum += w[i];
+            for (int i = 0; i < w.Length; i++) if (IsTopKind(w, i, kindCount)) sum += w[i];
             double r = random.NextDouble() * sum;
+            int last = 0;
             for (int i = 0; i < w.Length; i++)
             {
+                if (!IsTopKind(w, i, kindCount)) continue;
+                last = i;
                 r -= w[i];
                 if (r < 0) return (PhraseKind)i;
             }
-            return PhraseKind.Fall;
+            return (PhraseKind)last;
+        }
+
+        /// <summary>i번 몸짓이 비율 순위 kindCount 안에 드는지(같은 비율이면 번호가 작은 쪽이 앞).</summary>
+        private static bool IsTopKind(double[] w, int i, int kindCount)
+        {
+            int better = 0;
+            for (int j = 0; j < w.Length; j++)
+            {
+                if (w[j] > w[i] || (w[j] == w[i] && j < i)) better++;
+            }
+            return better < kindCount;
+        }
+
+        /// <summary>그 등급·기분의 부름에 나올 수 있는 몸짓인지(화면 안내·테스트용).</summary>
+        public static bool KindInUse(Mood mood, PhraseKind kind, int kindCount)
+        {
+            return IsTopKind(WeightsFor(mood), (int)kind, Math.Max(1, Math.Min(4, kindCount)));
         }
 
         /// <summary>
@@ -174,22 +239,34 @@ namespace BrambleSong.Logic
             int span = rules.MaxGestures - rules.MinGestures + 1;
             int count = rules.MinGestures + (int)Math.Floor(Math.Max(0, Math.Min(0.999, progress)) * span);
             count = Math.Max(1, Math.Min(rules.MaxGestures, count));
-            int slots = rules.HalfBeats ? 8 : 4;
-            count = Math.Min(count, slots);
+            // 정박 자리 1·2·3박, 엇박 자리 0.5·1.5·2.5·3.5박. 첫 몸짓은 늘 0박.
+            int onSlots = 3;
+            int offSlots = rules.HalfBeats ? 4 : 0;
+            count = Math.Min(count, 1 + onSlots + offSlots);
             positions[0] = 0;
             int n = 1;
             int guard = 0;
-            while (n < count && guard++ < 64)
+            while (n < count && guard++ < 128)
             {
-                int slot = 1 + (int)(random.NextDouble() * (slots - 1));
-                double beat = rules.HalfBeats ? slot * 0.5 : slot;
+                bool off = offSlots > 0 && random.NextDouble() < rules.OffBeatChance;
+                double beat = off ? 0.5 + (int)(random.NextDouble() * offSlots) : 1 + (int)(random.NextDouble() * onSlots);
                 bool used = false;
                 for (int i = 0; i < n; i++) if (Math.Abs(positions[i] - beat) < 1e-6) used = true;
                 if (used) continue;
                 positions[n++] = beat;
             }
+            // 난수가 계속 같은 자리를 고르면(고정 난수 테스트 등) 빈 자리를 앞에서부터 채워 개수를 맞춘다.
+            for (int h = 1; h < 8 && n < count; h++)
+            {
+                double beat = h * 0.5;
+                bool isOff = (h % 2) == 1;
+                if (isOff && offSlots == 0) continue;
+                bool used = false;
+                for (int i = 0; i < n; i++) if (Math.Abs(positions[i] - beat) < 1e-6) used = true;
+                if (!used) positions[n++] = beat;
+            }
             Array.Sort(positions, 0, n);
-            for (int i = 0; i < n; i++) kinds[i] = PickKind(mood, random);
+            for (int i = 0; i < n; i++) kinds[i] = PickKind(mood, random, rules.KindCount);
             return n;
         }
 

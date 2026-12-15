@@ -35,6 +35,11 @@ namespace BrambleSong.Logic
         public CompanionAbility Ability;
         /// <summary>전설 괴물: 전설이 아닌 길들일 수 있는 괴물을 모두 길들인 뒤에만 나온다.</summary>
         public bool IsLegend;
+        /// <summary>
+        /// 라비 등급 ★1~5. 달래기 난이도(부름 길이·엇박·판정 폭, GestureRules.ForGrade)와 곡 난이도(CalmSongBook.Difficulty)가 이 값을 따른다.
+        /// ★1 흔한, ★2 보통, ★3 귀한, ★4 드문, ★5 사나운·전설.
+        /// </summary>
+        public int Grade = 1;
 
         // 키 글자는 OnGUI에서 매 프레임 쓰이므로 처음 한 번만 만들어 둔다 (매 프레임 문자열 합치기 금지).
         private string nameKey, descriptionKey, abilityKey;
@@ -165,7 +170,18 @@ namespace BrambleSong.Logic
             map["wisp"].RequiredCompanionId = "moth";
             foreach (var id in new[] { "hawk", "panther", "croc" }) map[id].IsFierce = true;
             map["songbird"].IsLegend = true;
+            // 등급표. 곡 표(CalmSongBook)의 난이도와 같아야 한다(테스트 GradeMatchesSongDifficulty).
+            SetGrade(map, 1, "mouse", "squirrel", "snail", "moth", "mole", "butterfly");
+            SetGrade(map, 2, "fox", "bird", "bat", "toad", "otter", "hedgehog", "newt", "carp");
+            SetGrade(map, 3, "bear", "turtle", "owl", "sheep", "crab", "raccoon");
+            SetGrade(map, 4, "deer", "wolf", "rabbit", "lizard", "wisp");
+            SetGrade(map, 5, "boar", "snake", "hawk", "panther", "croc", "songbird");
             return map;
+        }
+
+        private static void SetGrade(Dictionary<string, MonsterSpec> map, int grade, params string[] ids)
+        {
+            foreach (var id in ids) map[id].Grade = grade;
         }
 
         private static MonsterSpec Spec(string id, HabitatId[] habitats, TimeSlot[] times, Weather[] weathers,
