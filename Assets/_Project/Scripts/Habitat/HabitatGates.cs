@@ -1,4 +1,5 @@
-// 역할: 서식지의 막힌 자리(흙더미, 높은 둥지, 깊은 진흙, 잠든 벌집, 무거운 바위)를 놓고, [E]로 열기를 맡는다.
+// 역할: 서식지의 막힌 자리(흙더미, 높은 둥지, 깊은 진흙, 잠든 벌집, 무거운 바위)를 놓고, 열기를 맡는다.
+//       여는 방법은 동료와 합주: 알맞은 동료가 부르는 두 토막을 같은 가락으로 대답하면 연다(HabitatController.StartDuet).
 // 붙이는 곳: 없음. HabitatController가 Begin에서 만들고(평범한 클래스) 매 프레임 UpdateVisuals를 부른다.
 // 규칙(누가 열 수 있는지, 무엇을 얻는지)은 Logic/GateRules가 정하고 여기서는 그림·소리·글만 붙인다.
 using System.Collections.Generic;
@@ -97,7 +98,7 @@ namespace BrambleSong
                 lines.Add(NeedText(g.Spot.Kind));
                 return lines;
             }
-            helper = Helper(g.Spot.Kind, ctrl.Companions);
+            helper = HelperFor(g.Spot.Kind, ctrl.Companions);
             var r = GateRules.Open(save, ctrl.Habitat.Id, g.Index, g.Spot.Kind, random);
             g.Opened = true;
             if (r == null) return lines;
@@ -111,7 +112,8 @@ namespace BrambleSong
             return lines;
         }
 
-        private static CompanionState Helper(GateKind k, List<CompanionState> companions)
+        /// <summary>이 막힌 자리를 여는 동료(합주에서 가락을 부르는 동료). 없으면 null.</summary>
+        public static CompanionState HelperFor(GateKind k, List<CompanionState> companions)
         {
             CompanionState best = null;
             foreach (var c in companions)

@@ -1,0 +1,61 @@
+# 노래하는 돌(서식지 사건): 귀를 기울이면 짧은 가락을 들려주고 따라 부르게 한다. 피벗 가운데 아래(땅에 박힌 밑동).
+# 키 그대로는 조용한 모습, event.stone.glow.0은 노래하는 모습(홈이 옅은 청록으로 빛남, 번쩍이지 않게 옅게).
+colors B=ink a=e1 b=e2 i=g3 n=m1 o=m2 s=s1 t=s2 u=s3 v=s4 x=s0
+
+sprite event.stone
+size 18 26
+pivot 9 0
+frame -
+..................
+..................
+.......BBBB.......
+.....BBvvvvBB.....
+....BvvvvvvuuB....
+...BvvvvuuuuuuB...
+...BvvvuuuuuuuB...
+..BvvvuuuuuutttB..
+..BvvuuuusuttttB..
+..BvuxxuuxxttxtB..
+..BuuuuxxttxxttB..
+...BuututtttttB...
+..BvvvvuuuuuuuuB..
+..BvvvuuusuututB..
+..BvvxxuuxxttxtB..
+..BvuuuxxutxxttB..
+..BuuuuuuttttttB..
+..BuuuuuttttttsB..
+..BvvvvuusuuuttB..
+..BvuxxuuxxutxtB..
+..BuuuuxxuuxxttB..
+..BuuuuutttttttB..
+..BuuuuttttttttB..
+...BuuttttttttBi..
+...iittttttstsi...
+..baaiaaaaaaaaaab.
+frame glow
+..................
+..................
+.......BBBB.......
+.....BBvvvvBB.....
+....BvvvvvvuuB....
+...BvvvvuuuuuuB...
+...BvvvuuuuuuuB...
+..BvvvuuuuuutttB..
+..BvvuuuuouttttB..
+..BvunnuunnttntB..
+..BuuuunnttnnttB..
+...BuututtttttB...
+..BvvvvuuuuuuuuB..
+..BvvvuuuouututB..
+..BvvnnuunnttntB..
+..BvuuunnutnnttB..
+..BuuuuuuttttttB..
+..BuuuuuttttttsB..
+..BvvvvuuouuuttB..
+..BvunnuunnutntB..
+..BuuuunnuunnttB..
+..BuuuuutttttttB..
+..BuuuuttttttttB..
+...BuuttttttttBi..
+...iittttttstsi...
+..baaiaaaaaaaaaab.

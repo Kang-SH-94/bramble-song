@@ -135,7 +135,7 @@ namespace BrambleSong.Logic
                 case TutorialStage.Move: return Hint("tutorial.move", "Move", TutorialScreen.Habitat, meter / MoveSeconds);
                 case TutorialStage.Sneak: return Hint("tutorial.sneak", "Sneak", TutorialScreen.Habitat, meter / SneakSeconds);
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Interact", TutorialScreen.Habitat);
-                case TutorialStage.Probe: return Hint("tutorial.probe", "Play", TutorialScreen.Habitat);
+                case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Other);
                 case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);

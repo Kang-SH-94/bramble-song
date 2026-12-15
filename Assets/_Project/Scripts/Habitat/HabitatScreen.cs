@@ -46,6 +46,8 @@ namespace BrambleSong
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
             DrawPrompt(root, s);
+            if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
+            DrawDuet(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
@@ -146,13 +148,49 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>동료와 합주: 막힌 자리 위에 동료가 부른 두 토막(키 이름)과 대답한 수를 그린다.</summary>
+        private void DrawDuet(GameRoot root, float s)
+        {
+            var g = ctrl.DuetGate;
+            if (g == null || ctrl.DuetCall == null) return;
+            var p = root.View.WorldToGui(new Vector3(g.Pos.x, g.Pos.y + 2.4f, 0));
+            int n = ctrl.DuetCall.Length;
+            float cell = 26 * s, gap = 4 * s;
+            float w = cell * n + gap * (n - 1);
+            var box = new Rect(p.x - w / 2 - 6 * s, p.y - cell - 12 * s, w + 12 * s, cell + 12 * s);
+            Hud.Box(box, 0.75f);
+            bool listening = ctrl.Elapsed < ctrl.DuetListenUntil;
+            for (int i = 0; i < n; i++)
+            {
+                var r = new Rect(box.x + 6 * s + i * (cell + gap), box.y + 6 * s, cell, cell);
+                var c = i < ctrl.DuetAnswered ? new Color(0.62f, 0.86f, 0.78f) : listening ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
+                Hud.Fill(r, c);
+                GUI.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
+            }
+        }
+
         private void DrawKeys(Rect area, float s)
         {
             float y = area.yMax - 26 * s;
             float x = area.x + 8 * s;
+            if (ctrl.Sound != null && ctrl.Sound.Raised)
+            {
+                // 연주 자세: 토막 네 칸(누르면 분다), 악기 바꾸기, 넣기. 방금 분 토막 칸 밑에 짧은 밑줄.
+                for (int i = 0; i < 4; i++)
+                {
+                    var kind = (PhraseKind)i;
+                    float x0 = x;
+                    x = Hud.KeyCap(x, y, HabitatEvents.PhraseKeyLabel(kind), HabitatController.PhraseName(kind), ClickAction.Note0 + i);
+                    if (ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.8f)
+                        Hud.Fill(new Rect(x0, y + 21 * s, x - x0 - 10 * s, 2 * s), new Color(0.62f, 0.86f, 0.78f));
+                }
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
+                Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.lower", "넣기"), ClickAction.Interact);
+                return;
+            }
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("key.move", "이동"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), Hud.Text("key.sneak", "살금살금"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.interact", "살피기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Interact);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;
