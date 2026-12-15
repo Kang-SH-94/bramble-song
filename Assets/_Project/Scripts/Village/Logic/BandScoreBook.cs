@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
         }
     }
 
-    public static class BandScoreBook
+    public static partial class BandScoreBook
     {
         /// <summary>갈래 소리 순서(BandPart 번호 순).</summary>
         public static readonly BandPart[] StemParts = { BandPart.Rhythm, BandPart.Bass, BandPart.Harmony, BandPart.Melody, BandPart.Sparkle };
@@ -49,6 +49,9 @@ namespace BrambleSong.Logic
             {
                 all = new Dictionary<BandSongId, BandScore>();
                 all[BandSongId.Festival] = Finish(VillageFair());
+                all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
+                all[BandSongId.ForestRun] = Finish(ForestRun());
+                all[BandSongId.RainyTeahouse] = Finish(RainyTeahouse());
             }
             BandScore sc;
             return all.TryGetValue(id, out sc) ? sc : null;
