@@ -135,6 +135,8 @@ namespace BrambleSong.Logic
         public List<int> ClaimedMilestones = new List<int>();
         /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
         public List<int> NeighborHearts = new List<int>();
+        /// <summary>들은 이웃 사연(NeighborRules.StoryIndex: 이웃 번호 × 3 + 사연 번호). 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
+        public List<int> HeardNeighborStories = new List<int>();
 
         /// <summary>목장 저녁 연주를 마지막으로 한 날(SerenadeRules). 하루 한 번만 연주한다.</summary>
         public int SerenadeDay;
@@ -217,6 +219,7 @@ namespace BrambleSong.Logic
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
+            if (data.HeardNeighborStories == null) data.HeardNeighborStories = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();
