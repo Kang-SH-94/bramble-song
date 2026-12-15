@@ -56,6 +56,7 @@ namespace BrambleSong.UI
             host = new GameObject("BandTest");
             concert = host.AddComponent<BandConcert>();
             concert.Setup(ctx);
+            concert.AllowedPause = PauseReason.Title | PauseReason.Menu; // 이 화면 자체가 타이틀 위 메뉴라 늘 일시정지 상태다
             concert.Closed = OnConcertClosed;
             host.AddComponent<BandConcertHud>().Setup(concert);
             // 일시정지(타이틀이 깔려 있음) 중에도 공연 소리와 리듬 키가 돌게 한다. 닫을 때 되돌린다.
@@ -201,15 +202,18 @@ namespace BrambleSong.UI
             }
         }
 
+        private int closedFrame = -1;
+
         private void OnConcertClosed()
         {
             playing = false;
+            closedFrame = Time.frameCount; // 결과창을 닫은 Esc가 같은 프레임에 이 화면까지 닫지 않게
         }
 
         public override void Tick()
         {
             // 공연 중에는 BandConcert가 키(리듬·Esc·Enter)를 읽는다. 메뉴 이동은 쉰다.
-            if (playing) return;
+            if (playing || closedFrame == Time.frameCount) return;
             base.Tick();
         }
 
