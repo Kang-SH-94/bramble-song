@@ -594,6 +594,55 @@ namespace BrambleSong.Logic
             return song;
         }
 
+        /// <summary>
+        /// 길게 이어지는 피리 음 파일의 길이(초). 토막의 긴 끝음·홀드(길게 누르기)는 이 파일을 틀고 정한 길이에서 부드럽게 줄인다.
+        /// 피리만 만든다: 하프는 뜯은 줄이 2초 넘게 울리고(TailSeconds), 북은 이어지는 음이 없다.
+        /// </summary>
+        public const double LongNoteSeconds = 2.4;
+        /// <summary>긴 음 파일은 이 간격(반음)마다 하나, 사이 높이는 재생 속도로 옮긴다(최대 ±1반음, 피리 음색이 안 변하는 폭).</summary>
+        public const int LongNoteStep = 3;
+        /// <summary>짧은 악기 음 파일로 충분한 길이(초). 이보다 긴 피리 음은 긴 파일을 쓴다.</summary>
+        public const double ShortFluteSeconds = 0.45;
+
+        public static bool HasLongNotes(Instrument instrument) { return instrument == Instrument.Flute; }
+
+        /// <summary>그 높이를 낼 긴 음 파일의 높이. pitch에 재생 속도를 돌려준다.</summary>
+        public static int LongNoteAnchor(int midi, out float pitch)
+        {
+            midi = PhraseBook.FitRange(midi);
+            int k = (int)System.Math.Round((midi - PhraseBook.NoteMin) / (double)LongNoteStep);
+            int anchor = PhraseBook.NoteMin + k * LongNoteStep;
+            if (anchor > PhraseBook.NoteMax + 1) anchor -= LongNoteStep;
+            pitch = (float)System.Math.Pow(2.0, (midi - anchor) / 12.0);
+            return anchor;
+        }
+
+        public static IEnumerable<int> LongNoteAnchors()
+        {
+            for (int m = PhraseBook.NoteMin; m <= PhraseBook.NoteMax + 1; m += LongNoteStep) yield return m;
+        }
+
+        public static string LongNoteKey(Instrument instrument, int anchorMidi)
+        {
+            return "note." + instrument.ToString().ToLowerInvariant() + ".long." + anchorMidi;
+        }
+
+        /// <summary>길게 부는 피리 음: 떨림이 천천히 들어오고, 끝은 AudioService가 정한 길이에서 줄인다.</summary>
+        public static Song BuildLongNote(Instrument instrument, int midi)
+        {
+            var song = new Song
+            {
+                Key = LongNoteKey(instrument, midi),
+                Bpm = 60,
+                LengthBeats = LongNoteSeconds,
+                Loop = false,
+                RoomSize = 0.4f,
+                TargetRmsDb = -19,
+            };
+            song.NewPart(PlayerVoice(instrument, midi), 1f, 0, 0.18f).Add(0, LongNoteSeconds, midi, 0.85f);
+            return song;
+        }
+
         public static string NoteKey(Instrument instrument, int midi)
         {
             return "note." + instrument.ToString().ToLowerInvariant() + "." + midi;
