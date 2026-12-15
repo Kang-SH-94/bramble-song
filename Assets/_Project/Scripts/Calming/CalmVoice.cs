@@ -59,7 +59,9 @@ namespace BrambleSong
             }
             startChords = moodChords[(int)session.CurrentMood];
             // 몸짓 방식은 반주를 낮춰 라비 부름·내 가락이 앞에 나오게 한다(EndCalmFocus가 되돌린다).
-            AudioService.SetCalmBedGain(session.Style == CalmStyle.GestureAnswer ? GestureBedGain : 1f);
+            // 반주를 끄면(GestureRules.BackingEnabled=false) 가이드 박·라비 울음·내 가락만 들린다.
+            // 왜: 뒤에서 도는 반주(테마음)가 박과 맞지 않게 들려 박을 잡기 어려웠다(시험 소감 "일단 꺼 버려, 가이드만").
+            AudioService.SetCalmBedGain(session.Style != CalmStyle.GestureAnswer ? 1f : GestureRules.BackingEnabled ? GestureBedGain : 0f);
         }
 
         /// <summary>

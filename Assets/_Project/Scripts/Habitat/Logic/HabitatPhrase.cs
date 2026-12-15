@@ -8,7 +8,7 @@ namespace BrambleSong.Logic
 {
     public static class HabitatPhraseBook
     {
-        /// <summary>다음 토막을 이어 불 수 있을 때까지(박). 토막 끝 음이 울리는 동안 다음 토막을 겹쳐 시작할 수 있다.</summary>
+        /// <summary>토막 한 칸 길이(박). 키 하나 = 토막 하나 = 2박. 모든 음은 이 칸 안에서 끝난다(HabitatPhraseFit).</summary>
         public const double PhraseBeats = 2;
         /// <summary>토막이 퍼지는 거리(타일). 이 안의 덤불·흔적·무리가 듣는다.</summary>
         public const double HearRange = 3.6;

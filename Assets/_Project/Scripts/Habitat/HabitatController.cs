@@ -529,6 +529,13 @@ namespace BrambleSong
                 LowerInstrument();
                 return;
             }
+            // 걷기 시작하면 악기를 저절로 넣는다(E를 따로 누르지 않아도 되게). 연주 키와 겹치는 이동 키(D)는 토막으로 읽는다.
+            // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
+            if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
+            {
+                LowerInstrument();
+                return;
+            }
             if (PlayInput.Cheer) Cheer();
             if (PlayInput.SwitchInstrument && Sound.Cycle(save))
             {
@@ -627,18 +634,25 @@ namespace BrambleSong
             Vector2 p = Player.transform.position;
             bool favorite = kind == BushFavorite;
             bool any = false;
+            int materials = 0, traces = 0;
             foreach (var b in Bushes)
             {
                 if (b.TargetId != null && !b.Done) continue; // 숨은 괴물 덤불은 악기로 따로 듣는다
                 // 이미 살펴 다 준 덤불은 다시 답하지 않는다. 예전에는 흔적 덤불이 토막마다 흔들리며 같은 흔적 글을 되풀이했다.
                 if (!EncounterRules.BushAnswersPhrase(b.Examined, VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index))) continue;
                 if (Vector2.Distance(p, b.Pos) > HabitatPhraseBook.HearRange) continue;
+                int got;
+                bool trace;
+                // 빈 덤불은 답하지 않는다(사용자 지적: "답했다"는 무언가 있을 때만). 살핀 것으로만 적는다.
+                if (!Examine(b, favorite, out got, out trace)) continue;
                 any = true;
-                Examine(b, favorite);
+                materials += got;
+                if (trace) traces++;
             }
-            if (any) PlayResult(PlayVerdict.Success, favorite
-                ? Hud.Text("play.bush_fav", "덤불: 좋아하는 가락! 재료 두 배")
-                : Hud.Text("play.bush", "덤불이 답했어요"));
+            if (materials > 0) PlayResult(PlayVerdict.Success, favorite
+                ? Hud.Format("play.bush_fav_n", "덤불: 좋아하는 가락! 재료 +{0}", materials)
+                : Hud.Format("play.bush_n", "덤불: 재료 +{0}", materials));
+            if (traces > 0) PlayResult(PlayVerdict.Success, Hud.Text("play.bush_trace", "덤불: 라비 흔적을 찾았어요"));
             if (any && favorite && !favoriteFound)
             {
                 favoriteFound = true;
@@ -1180,10 +1194,11 @@ namespace BrambleSong
         // ---------- 덤불 살피기 ----------
 
         /// <summary>가락이 닿은 덤불 하나가 답한다(재료·흔적). 숨은 괴물 덤불은 ListenTarget이 맡는다.</summary>
-        private void Examine(BushSpot b, bool favorite)
+        /// <summary>덤불 하나를 살핀다. 재료나 흔적이 있으면 흔들리며 답하고 true. 빈 덤불은 조용히 살핀 것으로만 적고 false.</summary>
+        private bool Examine(BushSpot b, bool favorite, out int gotTotal, out bool foundTrace)
         {
-            AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
-            b.RustleUntil = Elapsed + 0.6f;
+            gotTotal = 0;
+            foundTrace = false;
             MaterialCost got;
             if (VillageRules.TryGather(save, Habitat.Id, Habitat.SpotOffset + b.Index, random, out got))
             {
@@ -1200,6 +1215,7 @@ namespace BrambleSong
                 AudioService.PlaySfx(SoundKeys.Gather);
                 Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total));
                 summary.Materials[(int)got.Kind] += total;
+                gotTotal = total;
             }
             if (b.Trace != null && b.Trace.SpeciesId != null)
             {
@@ -1213,12 +1229,13 @@ namespace BrambleSong
                 }
                 AudioService.PlaySfx(SoundKeys.Clue);
                 Say(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
-            }
-            else if (!b.Examined && (got.Amount <= 0))
-            {
-                Say(Hud.Text("habitat.empty_bush", "아무것도 없는 덤불이에요."));
+                foundTrace = true;
             }
             b.Examined = true;
+            if (gotTotal <= 0 && !foundTrace) return false;
+            AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
+            b.RustleUntil = Elapsed + 0.6f;
+            return true;
         }
 
         // ---------- 악기 알아보기 ----------
