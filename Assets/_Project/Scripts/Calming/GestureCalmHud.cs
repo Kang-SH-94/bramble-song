@@ -59,6 +59,10 @@ namespace BrambleSong
         // 칸 = 방울(32) + 그 밑 몸짓 이름(12) + 박 점. 방울에는 키 글자를 쓰고 몸짓 이름은 밑에 작게(키를 외우지 않게, 시험 소감).
         private const float SlotHeight = 56;
         private const float LabelHeight = 16;
+        /// <summary>박 줄을 장 안쪽으로 들이는 폭(배율 1). 마지막 엇박 방울 반쪽이 들어갈 자리.</summary>
+        private const float RowInset = 12;
+        /// <summary>붙은 엇박 방울 지름 = 박 칸 너비 × 이 값(반 박 간격 0.5보다 작아야 안 겹친다).</summary>
+        private const float CrowdedMarkRatio = 0.46f;
         private const int MaxSparks = 48;
 
         // 불꽃: 생긴 시각·자리·속도·색. 위치는 시각에서 계산한다(따로 움직이는 코드가 없다).
@@ -194,7 +198,10 @@ namespace BrambleSong
 
             // 바탕(유리·장 틀·박마다 숨 쉬는 빛)은 CalmHud가 CalmCabinet.DrawFrame으로 먼저 그린다(BeatPulse).
 
-            float slotW = lanes.width / 4f;
+            // 박 줄은 장 안쪽으로 조금 들인다: 마지막 엇박(3.5박) 방울은 줄 오른쪽 끝에 걸쳐 그려져서,
+            // 들이지 않으면 반쪽이 유리 밖으로 나갔다(시험 소감).
+            float rowX = lanes.x + RowInset * s, rowW = lanes.width - 2 * RowInset * s;
+            float slotW = rowW / 4f;
             float y = lanes.y + 6 * s;
             bool inCall = !counting && cb < GestureRules.CallBeats;
             // 부름과 대답 사이 세기 마디(4·3·2·1). 0이면 세기 마디가 아니다.
@@ -204,7 +211,7 @@ namespace BrambleSong
             // ---- 괴물 부름 줄 ----
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
-            var callRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
+            var callRow = new Rect(rowX, y, rowW, SlotHeight * s);
             DrawSlots(callRow, slotW, s, inCall ? cb : -1);
             var cues = ses.Cues;
             for (int i = 0; i < cues.Count; i++)
@@ -212,7 +219,8 @@ namespace BrambleSong
                 var q = cues[i];
                 if (q.Cycle != cycle || now < q.Time - 0.02) continue;
                 float age = (float)(now - q.Time);
-                var r = SlotCell(callRow, slotW, q.Beat, s);
+                bool crowded = Crowded(cues, cycle, q.Beat);
+                var r = MarkCell(callRow, slotW, q.Beat, s, crowded);
                 // 길게 하는 몸짓: 몸짓 칸에서 끝 박까지 이어지는 띠. 라비가 몸짓하는 동안 띠가 차오른다.
                 if (q.HoldBeats > 0)
                 {
@@ -220,7 +228,7 @@ namespace BrambleSong
                     DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f);
                 }
                 float pop = age < 0.15f ? 1f + (0.15f - age) * 2f : 1f;
-                DrawMark(r, (int)q.Kind, s, pop, 1f);
+                DrawMark(r, (int)q.Kind, s, pop, 1f, !crowded);
             }
             y += (SlotHeight + 8) * s;
 
@@ -265,7 +273,7 @@ namespace BrambleSong
             // ---- 내 대답 줄 ----
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, answering ? new Color(0.6f, 0.92f, 0.6f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
-            var ansRow = new Rect(lanes.x, y, lanes.width, SlotHeight * s);
+            var ansRow = new Rect(rowX, y, rowW, SlotHeight * s);
             DrawSlots(ansRow, slotW, s, answering ? cb - GestureRules.AnswerStart : -1);
             bool hint = tier.ShowHint(cycle);
             var notes = ses.Notes;
@@ -273,7 +281,8 @@ namespace BrambleSong
             {
                 var n = notes[i];
                 if (n.Cycle != cycle) continue;
-                var r = SlotCell(ansRow, slotW, n.Beat, s);
+                bool crowded = Crowded(cues, cycle, n.Beat);
+                var r = MarkCell(ansRow, slotW, n.Beat, s, crowded);
                 if (n.IsHold && (n.Judged || (hint && !inCall)))
                 {
                     // 대답의 홀드 띠: 누르고 있는 동안 차오르고, 다 이으면 금빛, 일찍 떼면 빨갛게 끊긴다.
@@ -287,12 +296,12 @@ namespace BrambleSong
                 if (n.Judged)
                 {
                     bool ok = n.Result == Judgement.Perfect || n.Result == Judgement.Good;
-                    if (ok) DrawMark(r, n.Note, s, 1f, 1f);
+                    if (ok) DrawMark(r, n.Note, s, 1f, 1f, !crowded);
                     else Hud.Fill(new Rect(r.center.x - 6 * s, r.center.y - 1 * s, 12 * s, 2 * s), new Color(0.95f, 0.4f, 0.35f, 0.9f));
                 }
                 else if (hint && !inCall)
                 {
-                    DrawMark(r, n.Note, s, 1f, 0.35f); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
+                    DrawMark(r, n.Note, s, 1f, 0.35f, !crowded); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
                 }
             }
             y += (SlotHeight + 4) * s;
@@ -505,7 +514,32 @@ namespace BrambleSong
         }
 
         /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>
-        private static void DrawMark(Rect r, int kind, float s, float scale, float alpha)
+        /// <summary>
+        /// 몸짓 칸 네모. 반 박 옆에 다른 몸짓이 있으면(엇박이 붙은 자리) 반 박 간격에 맞는 작은 방울로 줄인다.
+        /// 왜: 큰 방울(박 칸의 80%)을 반 박 간격으로 놓으면 서로 겹쳐 무슨 키인지 안 보였다(시험 소감).
+        /// </summary>
+        private static Rect MarkCell(Rect row, float slotW, double beat, float s, bool crowded)
+        {
+            var r = SlotCell(row, slotW, beat, s);
+            if (!crowded) return r;
+            float d = Mathf.Min(r.height, slotW * CrowdedMarkRatio);
+            return new Rect(r.center.x - d / 2, r.center.y - d / 2, d, d);
+        }
+
+        /// <summary>같은 주고받기에 반 박 거리(1박 미만)로 붙은 다른 몸짓이 있는지. 대답 노트도 부름과 같은 박이라 부름으로 본다.</summary>
+        private static bool Crowded(System.Collections.Generic.IReadOnlyList<GestureCue> cues, int cycle, double beat)
+        {
+            for (int i = 0; i < cues.Count; i++) // foreach는 열거자를 새로 만든다(메모리 할당)
+            {
+                var q = cues[i];
+                if (q.Cycle != cycle) continue;
+                double d = System.Math.Abs(q.Beat - beat);
+                if (d > 1e-6 && d < 0.75) return true;
+            }
+            return false;
+        }
+
+        private static void DrawMark(Rect r, int kind, float s, float scale, float alpha, bool showName = true)
         {
             // 둥근 소리 방울(줄 방식 노트와 같은 모양) + 가운데 크림 속에 몸짓 이름(어두운 글).
             var col = KindColors[kind];
@@ -514,7 +548,8 @@ namespace BrambleSong
             // 방울 속은 누를 키 글자(옵션에서 바꾼 키도 그대로), 밑에는 몸짓 이름을 작게.
             // 왜: 몸짓 이름만 있으면 아래 키 칸에서 그 이름을 찾아야 해서 외워야 했다(시험 소감).
             Label(r, CalmHud.RhythmKeyLabel(kind), 12, new Color(0.1f, 0.12f, 0.1f, alpha), true);
-            Label(new Rect(r.x - 8 * s, r.yMax + s, r.width + 16 * s, 12 * s), PartName(kind), 11, new Color(0.86f, 0.84f, 0.76f, alpha));
+            // 붙은 엇박 방울은 이름이 옆 이름과 겹치므로 키 글자만 둔다(누를 키는 방울 속 글자로 충분).
+            if (showName) Label(new Rect(r.x - 8 * s, r.yMax + s, r.width + 16 * s, 12 * s), PartName(kind), 11, new Color(0.86f, 0.84f, 0.76f, alpha));
         }
 
         private static void Ring(Vector2 c, float r, float w, Color col)

@@ -54,6 +54,8 @@ namespace BrambleSong
                 moodStepSeconds[m] = song.StepSeconds;
             }
             startChords = moodChords[(int)session.CurrentMood];
+            // 몸짓 방식은 반주를 낮춰 라비 부름·내 가락이 앞에 나오게 한다(EndCalmFocus가 되돌린다).
+            AudioService.SetCalmBedGain(session.Style == CalmStyle.GestureAnswer ? GestureBedGain : 1f);
         }
 
         /// <summary>
@@ -194,25 +196,31 @@ namespace BrambleSong
             if (instrument == Instrument.Drum) AudioService.StopPhrases(); // 북 굴리기(롤) 예약을 멈춘다
         }
 
-        /// <summary>괴물 목소리 악기: 플레이어 악기와 다른 소리로 불러 누가 부르는지 귀로도 나뉘게 한다.</summary>
-        public static Instrument MonsterVoiceFor(Instrument player)
-        {
-            return player == Instrument.Harp ? Instrument.Flute : Instrument.Harp;
-        }
+        /// <summary>몸짓 방식에서 반주 바닥 음량. 라비 부름 가락이 반주에 묻혀 무슨 가락인지 안 들렸다(시험 소감).</summary>
+        public const float GestureBedGain = 0.6f;
+        /// <summary>라비 부름 가락 음량(내 가락은 1). 예전 0.45는 반주에 묻혔다.</summary>
+        public const float CallVolume = 0.9f;
+        /// <summary>부름 마디 첫 몸짓에 겹치는 그 라비 울음 음량. 가락이 "라비가 내는 소리"로 들리게 하는 표시라 작게.</summary>
+        public const float CallCryVolume = 0.35f;
 
-        /// <summary>괴물 부름 몸짓을 그 가락으로 조용히 불러 준다(바로 앞 0.25초 안에 올 것만 예약).</summary>
-        public void VoiceCues(CalmSession session, Instrument player, double now)
+        /// <summary>
+        /// 괴물 부름 몸짓을 그 가락으로 불러 준다(바로 앞 0.25초 안에 올 것만 예약).
+        /// 라비는 자기가 좋아하는 악기(labiInstrument, 북 라비는 북)로 부르고, 마디 첫 몸짓에는 그 라비 울음을 작게 겹친다.
+        /// 왜: 늘 하프로 불러 라비가 내는 소리 같지 않았다(시험 소감). 울음만으로 부르면 가락이 안 들려 악기 가락 + 울음 표시로 한다.
+        /// </summary>
+        public void VoiceCues(CalmSession session, Instrument player, Instrument labiInstrument, string speciesId, double now)
         {
             if (session == null || session.Style != CalmStyle.GestureAnswer) return;
             var cues = session.Cues;
-            var voice = MonsterVoiceFor(player);
+            var voice = labiInstrument;
             for (int i = 0; i < cues.Count; i++)
             {
                 var q = cues[i];
                 if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
                 cueVoicedUntil = q.Time;
                 // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
-                PlayPhrase(session, voice, q.Kind, q.Time, 0.45f, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
+                PlayPhrase(session, voice, q.Kind, q.Time, CallVolume, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
+                if (q.Beat < 1e-6) AudioService.ScheduleSfx(SoundKeys.MonsterCall(speciesId), DspAt(q.Time), CallCryVolume);
             }
             ScheduleAnswerCount(session, now);
         }
