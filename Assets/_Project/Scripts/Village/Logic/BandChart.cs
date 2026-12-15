@@ -59,10 +59,11 @@ namespace BrambleSong.Logic
             int baseN, perRhythm, cap;
             switch (d)
             {
+                // 난이도마다 밀도가 확실히 달라지게 벌려 둔다(쉬움 ≈ 한 박에 하나, 마스터 ≈ 한 박에 둘 반 이상).
                 case BandDifficulty.Easy: baseN = 4; perRhythm = 0; cap = 4; break;
-                case BandDifficulty.Normal: baseN = 6; perRhythm = 1; cap = 8; break;
-                case BandDifficulty.Hard: baseN = 8; perRhythm = 2; cap = 13; break;
-                default: baseN = 11; perRhythm = 3; cap = 20; break;
+                case BandDifficulty.Normal: baseN = 8; perRhythm = 1; cap = 10; break;
+                case BandDifficulty.Hard: baseN = 10; perRhythm = 2; cap = 14; break;
+                default: baseN = 15; perRhythm = 3; cap = 22; break;
             }
             int n = baseN + perRhythm * rhythmMembers;
             return n > cap ? cap : n;
