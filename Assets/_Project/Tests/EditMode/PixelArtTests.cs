@@ -175,6 +175,17 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ModernInstrumentArtExists()
+        {
+            // 최신 악기(전자 키보드, 일렉 기타, 신스)와 노래 채집기: 아이콘과 목동 연주 동작 2장씩.
+            Load();
+            foreach (var k in new[] { "icon.keyboard", "icon.guitar", "icon.synth", "icon.collector" })
+                Assert.IsTrue(byName.ContainsKey(k), k + " 그림이 없다");
+            foreach (var a in new[] { "keyboard", "guitar", "synth" })
+                Assert.AreEqual(2, byName["player.act"].CountOf(a), "player.act." + a + " 장 수");
+        }
+
+        [Test]
         public void AmbientMoteKeysExist()
         {
             // AmbientMotes가 부르는 그림: 없으면 임시 색 덩어리가 화면을 떠다닌다(오류 없음).
