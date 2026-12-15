@@ -15,6 +15,7 @@ namespace BrambleSong
         Back = 2,
         SwitchInstrument = 3,
         Cheer = 4,
+        Instrument = 5,
         Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
         // 달래기 키 칸을 마우스로 누름(리듬 키 0~7).
         Rhythm0 = 20, Rhythm1 = 21, Rhythm2 = 22, Rhythm3 = 23, Rhythm4 = 24, Rhythm5 = 25, Rhythm6 = 26, Rhythm7 = 27,
@@ -116,6 +117,8 @@ namespace BrambleSong
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }
         public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame() || Clicked(ClickAction.Interact); } }
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }
+        /// <summary>악기 꺼내기·넣기(기본 R).</summary>
+        public static bool Instrument { get { return GameInput.Instrument.WasPressedThisFrame() || Clicked(ClickAction.Instrument); } }
         public static bool Confirm { get { return GameInput.Confirm.WasPressedThisFrame(); } }
         public static bool Back { get { return GameInput.Cancel.WasPressedThisFrame() || Clicked(ClickAction.Back); } }
 
@@ -127,6 +130,7 @@ namespace BrambleSong
                 case "Interact": return GameInput.KeyLabel(GameInput.Interact);
                 case "Sneak": return GameInput.KeyLabel(GameInput.Sneak);
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
+                case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "SwitchInstrument": return GameInput.KeyLabel(GameInput.SwitchInstrument);
                 case "Move": return GameInput.KeyLabel(GameInput.Move);
                 case "Pause": return GameInput.KeyLabel(GameInput.Pause);

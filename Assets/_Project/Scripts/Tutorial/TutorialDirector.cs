@@ -131,6 +131,7 @@ namespace BrambleSong.Guide
                 case "Sneak": return GameInput.KeyLabel(GameInput.Sneak);
                 case "Interact": return GameInput.KeyLabel(GameInput.Interact);
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
+                case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "Play": return GameInput.PlayKeysLabel;
                 case "Rhythm": return GameInput.RhythmKeysLabel;
                 default: return null;

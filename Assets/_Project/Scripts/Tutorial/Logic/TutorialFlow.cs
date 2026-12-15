@@ -57,7 +57,7 @@ namespace BrambleSong.Logic
     {
         public PromptKind Kind;
         public string TextKey;
-        /// <summary>키 그림 칸에 넣을 행동 ("Move", "Sneak", "Interact", "Play", "Rhythm", "Cheer"). 없으면 null.</summary>
+        /// <summary>키 그림 칸에 넣을 행동 ("Move", "Sneak", "Interact", "Instrument", "Play", "Rhythm", "Cheer"). 없으면 null.</summary>
         public string KeyAction;
         /// <summary>안내가 보일 화면. Other면 아무 화면.</summary>
         public TutorialScreen Screen;
@@ -134,7 +134,7 @@ namespace BrambleSong.Logic
                 case TutorialStage.PickHabitat: return Hint("tutorial.pick_habitat", null, TutorialScreen.Map);
                 case TutorialStage.Move: return Hint("tutorial.move", "Move", TutorialScreen.Habitat, meter / MoveSeconds);
                 case TutorialStage.Sneak: return Hint("tutorial.sneak", "Sneak", TutorialScreen.Habitat, meter / SneakSeconds);
-                case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Interact", TutorialScreen.Habitat);
+                case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
                 case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Other);
