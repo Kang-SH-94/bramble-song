@@ -235,16 +235,17 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void TilesAre16AndCentered()
+        public void TilesAreOneUnitAndCentered()
         {
             Load();
             foreach (var s in sprites)
             {
                 if (!(s.Name.EndsWith(".ground") || s.Name.EndsWith(".path"))) continue;
-                Assert.AreEqual(PixelArtSources.PixelsPerUnit, s.Width, s.Name);
-                Assert.AreEqual(PixelArtSources.PixelsPerUnit, s.Height, s.Name);
-                Assert.AreEqual(8, s.PivotX, s.Name);
-                Assert.AreEqual(8, s.PivotY, s.Name);
+                // 타일 한 장 = 1유닛. 두 배 해상도 타일(res 2)은 32칸이고 PPU도 32라 세계 속 크기가 같다.
+                Assert.AreEqual(s.PixelsPerUnit, s.Width, s.Name);
+                Assert.AreEqual(s.PixelsPerUnit, s.Height, s.Name);
+                Assert.AreEqual(s.PixelsPerUnit / 2, s.PivotX, s.Name);
+                Assert.AreEqual(s.PixelsPerUnit / 2, s.PivotY, s.Name);
             }
         }
     }
