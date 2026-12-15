@@ -104,6 +104,7 @@
   - 모든 PC가 같이 써야 하는 프로젝트 설정(`ProjectSettings/*.asset`, 패키지가 `Assets/` 바로 아래 만드는 설정 에셋과 `.meta`)은 저장소에 올린다. 새 Unity 버전이나 패키지가 새 설정 파일을 만들면 PC마다 다른지 보고 올리거나 `.gitignore`에 넣는다.
   - Play 중 코드가 바꾼 프로젝트 설정(예: `QualitySettings.vSyncCount`)은 에디터에서 Play를 멈출 때 되돌린다. 안 그러면 설정 파일이 바뀌어 변경 목록에 뜬다.
   - Unity나 패키지가 스스로 만드는 PC마다 다른 설정 파일(`packages-lock.json` 등)이 변경 목록에 뜨면 바로 `.gitignore`에 넣는다. 미루지 않는다.
+  - 그림(PNG 등)의 `.meta`를 Unity 밖에서 손으로 만들어 올리지 않는다. Unity가 처음 열 때 자기 형식(내부 ID 표 등)으로 다시 써서 변경 목록에 뜬다(큰 라비 그림 236개). 클라우드에서 넣는 그림은 Unity가 만든 `.meta`를 받아 올리거나, PNG를 `.bytes`(글 자산)로 두고 코드로 읽는다(`PortraitPngLoader`).
 
 ## 5. 에셋 라이선스
 

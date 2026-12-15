@@ -1,5 +1,5 @@
 // 역할: 도감·달래기 큰 라비 그림(고퀄 초상, Art/Portraits/Resources/RabiPortraits/<id>/)의 파일 규칙을 검사한다.
-// 왜: 그림 층은 코드가 이름으로만 찾는다(Resources.Load). 이름이 틀리거나 층 크기가 다르면 오류 없이 어긋나 그려진다(작업 규칙 9번).
+// 그림은 PNG 바이트를 .bytes로 둔다(PortraitPngLoader). 왜: 그림 층은 코드가 이름으로만 찾는다(Resources.Load). 이름이 틀리거나 층 크기가 다르면 오류 없이 어긋나 그려진다(작업 규칙 9번).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -52,9 +52,9 @@ namespace BrambleSong.Tests
             foreach (var id in MonsterCatalog.All.Keys)
             {
                 string dir = Path.Combine(root, id);
-                Assert.IsTrue(File.Exists(Path.Combine(dir, "body.png")), id + ": body.png 없음(초상이 게임 그림 확대로 돌아간다)");
-                Assert.IsTrue(File.Exists(Path.Combine(dir, "head.png")), id + ": head.png 없음");
-                Assert.IsTrue(File.Exists(Path.Combine(dir, "head_blink.png")) || id == "butterfly", id + ": head_blink.png 없음(깜빡임이 안 보인다)");
+                Assert.IsTrue(File.Exists(Path.Combine(dir, "body.bytes")), id + ": body.bytes 없음(초상이 게임 그림 확대로 돌아간다)");
+                Assert.IsTrue(File.Exists(Path.Combine(dir, "head.bytes")), id + ": head.bytes 없음");
+                Assert.IsTrue(File.Exists(Path.Combine(dir, "head_blink.bytes")) || id == "butterfly", id + ": head_blink.bytes 없음(깜빡임이 안 보인다)");
             }
         }
 
@@ -67,15 +67,19 @@ namespace BrambleSong.Tests
             {
                 string id = Path.GetFileName(dir);
                 Assert.IsNotNull(MonsterCatalog.Get(id), "없는 종 id 폴더: " + id);
-                PngSize(Path.Combine(dir, "body.png"), out int bw, out int bh);
+                PngSize(Path.Combine(dir, "body.bytes"), out int bw, out int bh);
                 // 최대 512(작업 규칙 1번: 낱장 그림은 작게). 블록 압축이 되게 4의 배수.
                 Assert.That(bw, Is.LessThanOrEqualTo(512)); Assert.That(bh, Is.LessThanOrEqualTo(512));
                 Assert.AreEqual(0, bw % 4, id); Assert.AreEqual(0, bh % 4, id);
-                foreach (string png in Directory.GetFiles(dir, "*.png"))
+                foreach (string png in Directory.GetFiles(dir, "*.bytes"))
                 {
                     string name = Path.GetFileNameWithoutExtension(png);
                     Assert.IsTrue(KnownLayers.Contains(name), id + ": 모르는 층 이름 " + name);
                     Assert.IsTrue(File.Exists(png + ".meta"), id + ": .meta 없음 " + name);
+                    // 그림(TextureImporter) .meta는 Unity가 처음 열 때 자기 형식으로 다시 써서 변경 목록에 뜬다(236개 버그).
+                    // 글 자산(TextScriptImporter)으로 두어야 받아오기 → Play 뒤 변경 목록이 빈다(작업 규칙 4번).
+                    string meta = File.ReadAllText(png + ".meta");
+                    StringAssert.Contains("TextScriptImporter:", meta, id + "/" + name + " .meta가 글 자산이 아님");
                     PngSize(png, out int w, out int h);
                     Assert.AreEqual(bw, w, id + "/" + name + " 캔버스 너비가 body와 다름");
                     Assert.AreEqual(bh, h, id + "/" + name + " 캔버스 높이가 body와 다름");
