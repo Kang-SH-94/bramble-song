@@ -499,6 +499,24 @@ namespace BrambleSong.Logic
             return StartTime + cycle * GestureRules.CycleBeats * gestureSpb;
         }
 
+        /// <summary>
+        /// 부름과 대답 사이 세기 마디라면 남은 박 수(4·3·2·1), 아니면 0. 화면의 큰 숫자와 세기 소리가 쓴다.
+        /// </summary>
+        public int AnswerCountLeft(double now)
+        {
+            if (Style != CalmStyle.GestureAnswer || GestureRules.GapBeats <= 0 || now < StartTime) return 0;
+            int cycle;
+            double beat = CycleBeat(now, out cycle);
+            if (beat < GestureRules.CallBeats || beat >= GestureRules.AnswerStart) return 0;
+            return GestureRules.AnswerStart - (int)Math.Floor(beat);
+        }
+
+        /// <summary>몇 번째 주고받기의 세기 마디가 시작하는 시각.</summary>
+        public double CountInStartOf(int cycle)
+        {
+            return CycleStart(cycle) + GestureRules.CallBeats * gestureSpb;
+        }
+
         /// <summary>지금이 몇 번째 주고받기의 몇 박째인지(준비 중이면 음수 박).</summary>
         public double CycleBeat(double now, out int cycle)
         {
@@ -522,7 +540,7 @@ namespace BrambleSong.Logic
                     cues.Add(new GestureCue { Time = start + beat * gestureSpb, Kind = callKinds[i], Beat = beat, Cycle = cycle, HoldBeats = callHolds[i] });
                     notes.Add(new NoteEvent
                     {
-                        Time = start + (GestureRules.CallBeats + beat) * gestureSpb,
+                        Time = start + (GestureRules.AnswerStart + beat) * gestureSpb,
                         Note = (int)callKinds[i],
                         Index = nextIndex++,
                         Cycle = cycle,
@@ -570,8 +588,10 @@ namespace BrambleSong.Logic
             var kind = (PhraseKind)Math.Max(0, Math.Min(KeyCount - 1, note));
             int cycle;
             double beat = CycleBeat(now, out cycle);
-            // 대답 마디(4박~8박). 판정 폭만큼 앞에서 누른 것도 대답으로 본다.
-            bool inAnswer = beat >= GestureRules.CallBeats - GoodLimit / gestureSpb;
+            // 대답 마디(세기 마디 뒤 4박). 판정 폭만큼 앞에서 누른 것도 대답으로 본다.
+            bool inAnswer = beat >= GestureRules.AnswerStart - GoodLimit / gestureSpb;
+            // 세기 마디(4·3·2·1) 중에 누른 것은 벌점 없이 소리만 낸다(대답을 미리 연습해 보는 손을 막지 않게).
+            bool inCountIn = beat >= GestureRules.CallBeats;
 
             NoteEvent target = null;
             double best = double.MaxValue;
@@ -610,6 +630,8 @@ namespace BrambleSong.Logic
             if (!inAnswer)
             {
                 // 괴물이 부르는 중에 끼어들었다. 쉬움은 벌점 없이 소리만 난다.
+                // 세기 마디는 판정 없이 지나간다(가락 소리만 난다).
+                if (inCountIn) return o;
                 o.Judgement = Judgement.Interrupt;
                 o.Failed = AddAlert(Tier.InterruptPenalty);
                 return o;

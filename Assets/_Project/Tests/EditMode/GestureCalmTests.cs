@@ -114,7 +114,7 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void MonsterCallsFirstThenAnswersFollowFourBeatsLater()
+        public void MonsterCallsFirstThenAnswersFollowAfterCountInBar()
         {
             var s = New("mouse");
             double spb = s.SecondsPerBeat;
@@ -122,7 +122,7 @@ namespace BrambleSong.Tests
             var first = s.Cues.First();
             Assert.AreEqual(s.StartTime, first.Time, 1e-9, "첫 몸짓은 마디 첫 박");
             var answer = s.Notes.First();
-            Assert.AreEqual(first.Time + 4 * spb, answer.Time, 1e-9);
+            Assert.AreEqual(first.Time + GestureRules.AnswerStart * spb, answer.Time, 1e-9);
             Assert.AreEqual((int)first.Kind, answer.Note);
             // 대답만 노트로 남는다(괴물 부름 마디에는 대답할 노트가 없다).
             foreach (var n in s.Notes)
@@ -238,7 +238,7 @@ namespace BrambleSong.Tests
             // 대답 마디에서 대답 노트가 없는 박을 찾아 분다.
             double spb = s.SecondsPerBeat;
             double t = -1;
-            for (int b = 4; b < 8 && t < 0; b++)
+            for (int b = GestureRules.AnswerStart; b < GestureRules.CycleBeats && t < 0; b++)
             {
                 double at = s.CycleStart(0) + b * spb;
                 if (s.Notes.All(n => System.Math.Abs(n.Time - at) > 0.3)) t = at;
@@ -264,7 +264,7 @@ namespace BrambleSong.Tests
             var m = s.Motif.ToArray();
             double spb = s.SecondsPerBeat;
             // 대답 마디의 빈 반 박들에 숨은 가락 세 토막을 분다(대답 노트를 피해서).
-            double start = s.CycleStart(0) + 4 * spb;
+            double start = s.CycleStart(0) + GestureRules.AnswerStart * spb;
             int played = 0;
             PlayOutcome last = default(PlayOutcome);
             for (int h = 0; h < 8 && played < 3; h++)
