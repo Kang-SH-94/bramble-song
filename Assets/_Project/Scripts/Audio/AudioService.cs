@@ -217,6 +217,22 @@ namespace BrambleSong.Audio
         }
 
         /// <summary>
+        /// 대답 앞 세기 마디(4·3·2·1)의 가이드 박. firstBeat번째 박부터 beats-1번째 박까지 예약하고, 마지막 "1"만 한 음 높게 쳐서
+        /// "다음 박이 내 차례"를 귀로 알린다. 첫 박을 세게 치면 "4"가 "하나"처럼 들렸다(PR 219).
+        /// firstBeat: 화면이 잠깐 멈춰 늦게 예약할 때 이미 지난 박은 건너뛴다(예전엔 마디 전체를 빼먹어 소리가 안 났다).
+        /// </summary>
+        public static void ScheduleAnswerCount(double bpm, double dspStart, int firstBeat, int beats)
+        {
+            var s = Get();
+            if (s == null) return;
+            double beat = 60.0 / bpm;
+            for (int i = firstBeat < 0 ? 0 : firstBeat; i < beats; i++)
+            {
+                s.ScheduleOneShot(i == beats - 1 ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dspStart + i * beat, s.sfxGain);
+            }
+        }
+
+        /// <summary>
         /// 시험용 노래 테스트 화면(타이틀 메뉴, 에디터·개발 빌드 전용)은 일시정지 중에 달래기 곡을 튼다.
         /// 그동안 달래기 반주·어울림 겹·준비 박 소리가 일시정지(AudioListener.pause)에 멈추지 않게 한다. 닫을 때 false로 되돌린다.
         /// </summary>

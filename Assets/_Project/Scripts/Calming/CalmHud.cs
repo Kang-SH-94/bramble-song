@@ -296,11 +296,12 @@ namespace BrambleSong
             CalmCabinet.DrawStage(lanes, s, portraitSprite, Mathf.Round(hop * s), glow,
                 bpmNumber, Hud.Text("calm.bpm", "BPM"), combo > 0 ? comboNumber : "-", Hud.Text("calm.combo_label", "콤보"), small);
 
-            // ---- 오른쪽 위: 큰 라비 그림(초상). 도움말·취향 칸 위 빈 자리를 쓴다. 몸짓·기쁨·움찔에 반응한다 ----
-            // 칸 높이는 그림에 맞춰 PortraitHeight까지만(위로 빈 판이 길게 남지 않게), 아래 도움말 칸 바로 위에 붙인다.
+            // ---- 오른쪽 위: 큰 라비 그림(초상). 몸짓·기쁨·움찔에 반응한다 ----
+            // 맨 위(라비 정보 칸과 같은 높이)에 붙인다. 왜: 눈은 위쪽 부름 줄을 보는데 그림이 아래에 있어 라비 몸짓을 볼 틈이 없었다(시험 소감).
+            // 칸 높이는 그림에 맞춰 PortraitHeight까지만, 아래 도움말·취향 칸과는 PortraitGap만큼 띄운다.
             float portraitBottom = lanes.yMax + CalmCabinet.StageHeight * s - HelpHeight * s - PortraitGap * s;
             float portraitH = Mathf.Min(PortraitHeight * s, portraitBottom - sideTop);
-            DrawPortrait(c, ses, spec, now, waiting, new Rect(SideX(lanes, s, 1), portraitBottom - portraitH, SideWidth * s, portraitH), s);
+            DrawPortrait(c, ses, spec, now, waiting, new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, portraitH), s);
 
             // ---- 장 양옆: 세로 유리관 게이지(위로 찰수록 편안함이 달래기 성공, 경계가 차면 실패) ----
             float alert = waiting ? 0 : (float)(ses.Alert.Value / AlertGauge.Max);
@@ -322,8 +323,7 @@ namespace BrambleSong
                 // 몸짓 방식: 도움말 자리에 "알아낸 취향"(빈 박에 더한 가락에 라비가 보인 반응)을 보여 준다.
                 var tastes = new Rect(help.x, help.y - 12 * s, help.width, help.height + 12 * s);
                 GestureCalmHud.DrawTastes(ses, tastes, s, now);
-                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight);
-                DrawCountIn(ses, lanes, now, s);
+                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight); // 준비 숫자도 GestureCalmHud가 가운데 칸에 그린다
                 return;
             }
             Hud.Box(help, 0.9f);
@@ -338,8 +338,7 @@ namespace BrambleSong
 
             if (gesture && !waiting)
             {
-                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight);
-                DrawCountIn(ses, lanes, now, s);
+                GestureCalmHud.Draw(c, lanes, s, KeyRowHeight); // 준비 숫자도 GestureCalmHud가 가운데 칸에 그린다
                 return;
             }
 

@@ -153,10 +153,18 @@ namespace BrambleSong
             bool hum = player && session.IsHarmony && !drum;
             int hums = 0;
             double longNote = moodStepSeconds[mood] * 0.9;
+            // 라비 부름(player=false)은 낮게, 짧게 끊어 부른다. 왜: 높은 음이 이어져 듣기 싫고 박자가 안 느껴졌다(시험 소감).
+            bool call = !player;
+            double callLen = moodStepSeconds[mood] * CallNoteRatio;
             for (int i = 0; i < n; i++)
             {
                 var pn = phraseBuffer[i];
                 int midi = pn.Midi;
+                if (call && !drum)
+                {
+                    while (midi > CallPitchCeiling && midi - 12 >= PhraseBook.NoteMin) midi -= 12;
+                    if (!(sustainUntil > 0 && i == n - 1) && pn.Length > callLen) pn.Length = callLen;
+                }
                 // 북은 가운데·높은 북을 그 박 화음 높이의 손북으로 친다. 높이 없는 북은 반주 위에서 음악이 아니라 소리로만 들린다(시험 소감).
                 if (drum && CalmCueBook.TuneDrum(chord, ref midi)) AudioService.ScheduleTone(CalmTone.Tom, midi, start + pn.Offset, pn.Velocity * volume);
                 // 긴 끝음은 길이를 넘겨 짧은 음 파일에서 툭 끊기지 않고 이어지게 한다.
@@ -195,6 +203,11 @@ namespace BrambleSong
             heldNoteHandle = -1;
             if (instrument == Instrument.Drum) AudioService.StopPhrases(); // 북 굴리기(롤) 예약을 멈춘다
         }
+
+        /// <summary>라비 부름 가락의 가장 높은 음(MIDI 74 = 레5). 이보다 높은 음은 한 옥타브 내린다.</summary>
+        public const int CallPitchCeiling = 74;
+        /// <summary>라비 부름 음 길이 상한(가락 한 칸 길이에 곱함). 음 사이에 틈이 생겨 박이 들린다. 길게 하는 몸짓 끝음은 예외.</summary>
+        public const double CallNoteRatio = 0.55;
 
         /// <summary>몸짓 방식에서 반주 바닥 음량. 라비 부름 가락이 반주에 묻혀 무슨 가락인지 안 들렸다(시험 소감).</summary>
         public const float GestureBedGain = 0.6f;
@@ -236,9 +249,13 @@ namespace BrambleSong
             session.CycleBeat(now, out cycle);
             if (cycle <= countedCycle) return;
             double at = session.CountInStartOf(cycle);
-            if (at > now + 0.25 || at < now - 0.05) return;
+            if (at > now + 0.25) return;
+            // 늦게 왔으면(화면이 잠깐 멈춤) 이미 지난 박만 건너뛰고 남은 박은 친다.
+            double spb = session.SecondsPerBeat;
+            int first = at >= now - 0.05 ? 0 : (int)System.Math.Ceiling((now - 0.05 - at) / spb);
+            if (first >= GestureRules.GapBeats) return;
             countedCycle = cycle;
-            AudioService.ScheduleCountIn(60.0 / session.SecondsPerBeat, DspAt(at), GestureRules.GapBeats, false);
+            AudioService.ScheduleAnswerCount(60.0 / spb, DspAt(at), first, GestureRules.GapBeats);
         }
 
         /// <summary>
