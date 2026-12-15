@@ -222,12 +222,51 @@ namespace BrambleSong.Audio
             s.stemTarget[part] = Mathf.Clamp01(volume);
         }
 
+        /// <summary>
+        /// 갈래 소리를 미리 불러 둔다. 공연 시각을 정하기 전에 부른다: 불러오는 동안(풀기) 화면이 잠깐 멈춰도 박 계산이 밀리지 않게.
+        /// </summary>
+        public static void PreloadBandStems(string[] keys)
+        {
+            var s = Get();
+            if (s == null || keys == null) return;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var clip = s.Clip(keys[i]);
+                if (clip != null && clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData();
+            }
+        }
+
+        /// <summary>
+        /// 지금 울리는 갈래의 곡 위치(초, 갈래 파일 기준). 울리는 갈래가 없으면 false.
+        /// 공연은 이 값을 박 시계와 견줘 어긋나면 판정 시계를 음악 쪽으로 당긴다(음악이 기준).
+        /// </summary>
+        public static bool TryGetBandStemTime(out double clipSeconds)
+        {
+            clipSeconds = 0;
+            var s = Get();
+            if (s == null) return false;
+            for (int i = 0; i < s.bandStems.Length; i++)
+            {
+                var src = s.bandStems[i];
+                if (src.clip == null || !src.isPlaying) continue;
+                clipSeconds = (double)src.timeSamples / src.clip.frequency;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>공연 갈래를 모두 멈춘다.</summary>
         public static void StopBandStems()
         {
             var s = Get();
             if (s == null) return;
-            for (int i = 0; i < s.bandStems.Length; i++) s.bandStems[i].Stop();
+            for (int i = 0; i < s.bandStems.Length; i++)
+            {
+                var src = s.bandStems[i];
+                src.Stop();
+                // 갈래는 풀어 둔 채 메모리에 올리므로(정확한 박) 공연이 끝나면 내린다. 다음 공연 때 다시 불러온다.
+                if (src.clip != null) src.clip.UnloadAudioData();
+            }
         }
 
         /// <summary>효과음 하나를 dspTime에 예약한다(박에 맞춰 내야 하는 라비 울음 등).</summary>

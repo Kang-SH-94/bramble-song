@@ -16,6 +16,7 @@ namespace BrambleSong.Tests
             { 14, 0xf353de13u },
             { 15, 0x88bfa944u },
             { 16, 0x88bfa944u },
+            { 17, 0x88bfa944u },
         };
 
         [Test]
