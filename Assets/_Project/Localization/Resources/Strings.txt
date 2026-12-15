@@ -851,3 +851,12 @@ band.result.close	무대로	Back to Stage	ステージへ	回到舞台
 band.result.stopped	공연을 멈췄어요. 기록과 보상은 없어요	Show stopped. No record or reward	公演を止めました。記録と報酬はありません	演出已停止。没有记录和奖励
 band.result.failed	놓쳐서 공연이 멈췄어요. 보상은 다음에	You missed and the show stopped. Reward next time	ミスで公演が止まりました。報酬はまた今度	失误导致演出中止。下次再领奖励
 band.result.no_reward	오늘 보상은 이미 받았어요. 기록만 남아요	Today's reward is already claimed. Only the record is kept	今日の報酬は受け取り済み。記録だけ残ります	今天的奖励已领取。只保留记录
+band.mod.title	도전	Mods	チャレンジ	挑战
+band.mod.fast	빠르게	Fast	はやい	加速
+band.mod.hidden	노트 숨김	Hidden	ノーツ隠し	隐藏音符
+band.mod.mirror	거울	Mirror	ミラー	镜像
+band.mod.sudden	놓치면 끝	Sudden Death	ミスで終わり	失误即止
+band.mod.blind	블라인드	Blind	ブラインド	盲打
+band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
+band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
+band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)

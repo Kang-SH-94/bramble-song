@@ -57,13 +57,17 @@ namespace BrambleSong.Village
         private readonly List<BandCombo> newCombos = new List<BandCombo>();
         private VillageContext ctx;
         private BandSongId songId;
+        private double stepSec = 0.3;
 
         public bool Active { get { return State != Phase.Idle; } }
 
         /// <summary>곡 시작부터 판정 시각(초). 시작 전이면 음수.</summary>
         public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
 
-        public double StepSeconds { get { return Song != null ? Song.StepSeconds : 0.3; } }
+        public double StepSeconds { get { return stepSec; } }
+        /// <summary>이번 공연에 켠 챌린지 수식어(BandModifier 비트).</summary>
+        public int Modifiers { get; private set; }
+        public string GoldenEggSpecies { get; private set; }
 
         public void Setup(VillageContext context)
         {
@@ -71,7 +75,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>공연을 시작한다. 무대에 선 라비가 없거나 곡이 잠겨 있으면 false.</summary>
-        public bool Begin(BandSongId id, BandDifficulty difficulty)
+        public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
@@ -79,14 +83,18 @@ namespace BrambleSong.Village
             songId = id;
             Song = BandSongBook.Get(id);
             Difficulty = difficulty;
+            Modifiers = modifiers;
+            GoldenEggSpecies = null;
+            stepSec = Song.StepSeconds / BandModifiers.Tempo(modifiers); // 빠르게: 칸이 짧아진다(음 높이는 그대로)
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             BandArranger.Arrange(Song, Members, arranged);
             BandChart.Build(Song, arranged, Members, difficulty, chart);
+            BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
-            Session = new BandPlaySession(chart, Song.StepSeconds);
+            Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
             KeyCount = BandChart.KeyCount(difficulty);
             Columns = GestureCalmHud.ColumnsFor(KeyCount);
             for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
@@ -98,7 +106,7 @@ namespace BrambleSong.Village
             NewBest = false;
             RewardGiven = false;
             RewardCoins = 0;
-            endTime = BandArranger.TotalSteps(Song) * Song.StepSeconds;
+            endTime = BandArranger.TotalSteps(Song) * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
             startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + leadInSeconds;
             State = Phase.Playing;
@@ -122,14 +130,14 @@ namespace BrambleSong.Village
             while (nextSchedule < arranged.Count)
             {
                 var n = arranged[nextSchedule];
-                double at = startClock + n.Step * Song.StepSeconds;
+                double at = startClock + n.Step * stepSec;
                 if (at > until) break;
                 if (!owned[nextSchedule] && at >= soundNow - 0.02)
                     AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), n.Velocity);
                 nextSchedule++;
             }
             double songSound = soundNow - startClock;
-            while (nextLight < arranged.Count && arranged[nextLight].Step * Song.StepSeconds <= songSound)
+            while (nextLight < arranged.Count && arranged[nextLight].Step * stepSec <= songSound)
             {
                 var n = arranged[nextLight];
                 if (!owned[nextLight] && n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = songSound;
@@ -171,7 +179,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < hits.Count; i++)
             {
                 var n = arranged[hits[i]];
-                double len = n.Length * Song.StepSeconds;
+                double len = n.Length * stepSec;
                 int handle = AudioService.ScheduleNote(n.Tone, n.Midi, AudioSettings.dspTime + 0.005, Mathf.Max(n.Velocity, 0.45f), len);
                 if (handle >= 0) holdHandles[hits[i]] = handle;
                 if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = t;
@@ -203,14 +211,14 @@ namespace BrambleSong.Village
             var r = new BandResult
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
-                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = 0,
+                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
             };
             Result = r;
             NewBest = BandRecords.Submit(save, r);
             ResultNotes.Clear();
             if (!r.Failed && !BandRules.PlayedToday(save))
             {
-                double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty);
+                double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty) * BandModifiers.Multiplier(Modifiers);
                 int coins, ups;
                 var tmpMembers = new List<MonsterInstance>();
                 if (BandRules.Perform(save, songId, new SeededRandom(save.Day * 4517 + 29), tmpMembers, Combos, newCombos, mult, out coins, out ups) == ConcertResult.Played)
@@ -220,6 +228,10 @@ namespace BrambleSong.Village
                     ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
                     foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
                     if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
+                    // 챌린지를 켜고 S 이상이면 금빛 기운 알을 얻을 수 있다(BandModifiers.GoldenEggChance).
+                    GoldenEggSpecies = BandModifiers.RollGoldenEgg(save, Members, Modifiers, r.Rank, new SeededRandom(save.Day * 7349 + r.Score));
+                    if (GoldenEggSpecies != null)
+                        ResultNotes.Add(VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(GoldenEggSpecies)));
                 }
             }
             else if (r.Failed) ResultNotes.Add(VillageText.Get("band.result.failed", "놓쳐서 공연이 멈췄어요. 보상은 다음에"));
@@ -239,7 +251,7 @@ namespace BrambleSong.Village
         public void Retry()
         {
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            if (!Begin(songId, Difficulty)) Close();
+            if (!Begin(songId, Difficulty, Modifiers)) Close();
         }
 
         /// <summary>결과창을 닫고 무대로.</summary>
