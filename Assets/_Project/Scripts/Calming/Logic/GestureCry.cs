@@ -25,6 +25,25 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>AudioSource.pitch에 줄 배율(1 = 그대로).</summary>
+        /// <summary>기능 스위치: 몸짓 달래기에서 내 대답도 라비 울음처럼 몸짓 하나 = 짧은 악기 음 하나로 낸다(끄면 예전 가락 토막).
+        /// 왜: 라비 부름(짧은 울음)은 깔끔한데 내 대답은 가락 토막이라 음이 길고 다음 박까지 이어져 맞지 않게 들렸다(시험 소감).</summary>
+        public static readonly bool AnswerSingleNote = true;
+
+        /// <summary>내 대답 음 길이(초). 가장 빠른 곡(128 BPM)의 반 박보다 짧게 끊어 다음 박과 안 겹친다. 길게 하는 몸짓만 끝까지 늘린다.</summary>
+        public const double AnswerSeconds = 0.22;
+
+        /// <summary>대답 음 높이 범위(MIDI). 날카로운 고음(작업 규칙 10번)과 너무 낮아 뭉개지는 음을 피한다.</summary>
+        public const int AnswerMidiLow = 55, AnswerMidiHigh = 74;
+
+        /// <summary>내 대답 음 높이: 그 기분의 기준음 + 몸짓별 반음(라비 울음과 같은 높낮이 차이). 범위 밖이면 옥타브를 옮긴다.</summary>
+        public static int AnswerMidi(int baseMidi, PhraseKind kind)
+        {
+            int midi = baseMidi + SemitonesFor(kind);
+            while (midi > AnswerMidiHigh) midi -= 12;
+            while (midi < AnswerMidiLow) midi += 12;
+            return midi;
+        }
+
         public static float PitchFor(PhraseKind kind)
         {
             return (float)Math.Pow(2.0, SemitonesFor(kind) / 12.0);

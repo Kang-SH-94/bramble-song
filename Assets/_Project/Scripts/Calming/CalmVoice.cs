@@ -165,6 +165,19 @@ namespace BrambleSong
             if (!snapToBeat) snapped = at;
             // snapped는 판정 시계 시각이라 소리 장치 시각으로 바꿔 예약한다(dspTime이 멈췄던 만큼 어긋남 보정).
             double start = DspAt(snapped);
+            // 몸짓 달래기의 내 대답: 라비 울음처럼 몸짓 하나 = 짧은 음 하나(몸짓별 높이). 가락 토막은 음이 길고 다음 박까지 이어져
+            // 라비 부름과 안 맞게 들렸다(시험 소감 "음 하나가 너무 길게 느껴져"). 북은 예전처럼 북 토막.
+            if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument != Instrument.Drum)
+            {
+                int answerMidi = GestureCry.AnswerMidi(moodBaseMidi[mood], kind);
+                if (sustainUntil > 0)
+                {
+                    double held = System.Math.Max(GestureCry.AnswerSeconds, DspAt(sustainUntil) - start);
+                    heldNoteHandle = AudioService.ScheduleNote(instrument, answerMidi, start, volume, held);
+                }
+                else AudioService.ScheduleNote(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
+                return;
+            }
             int n = PhraseBook.Render(kind, instrument, chord, moodBaseMidi[mood], moodStepSeconds[mood], phraseBuffer);
             bool drum = instrument == Instrument.Drum;
             // 어울림(콤보) 동안에는 라비가 내가 친 긴 음에 화음 음(3도쯤 위)으로 같이 부른다. 짧은 꾸밈음까지 따라 하면 흐려져서 3음까지만.
