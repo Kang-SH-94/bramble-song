@@ -296,8 +296,30 @@ namespace BrambleSong.Logic
         /// </summary>
         public static readonly bool RecordedInstruments = true;
 
-        /// <summary>2·3단계(전자·신시사이저) 악기의 음색. 북은 단계와 상관없이 북 소리다.</summary>
+        /// <summary>2·3단계(전자·신시사이저) 악기의 음색이 따로 있는지. 북은 단계와 상관없이 북 소리다.</summary>
         public static bool HasElectricTone(Instrument instrument) { return instrument != Instrument.Drum; }
+
+        /// <summary>악기 단계(1 나무, 2 전자, 3 신시사이저)를 음색 단계로. 범위 밖 값은 1·3으로 붙인다.</summary>
+        public static int ToneTier(int grade) { return grade >= 3 ? 3 : grade == 2 ? 2 : 1; }
+
+        /// <summary>
+        /// 단계별 플레이어 음색. 1단계 = 녹음 오카리나·민속 하프, 2단계 = 피리는 전자 오르간·하프는 녹음 전자 피아노,
+        /// 3단계 = 피리·하프 모두 부드러운 신스. 북은 단계와 상관없이 손북이다.
+        /// </summary>
+        public static Voice PlayerVoice(Instrument instrument, int midi, int tier)
+        {
+            tier = ToneTier(tier);
+            if (tier == 1 || !HasElectricTone(instrument)) return PlayerVoice(instrument, midi);
+            if (tier == 3) return Voice.SynthLead;
+            return instrument == Instrument.Harp ? Voice.EPiano : Voice.ElectricOrgan;
+        }
+
+        /// <summary>그 음색이 숨처럼 이어지는 소리인지(긴 음 파일이 필요). 뜯는 하프·건반 피아노·북은 저절로 잦아든다.</summary>
+        public static bool HasLongNotes(Instrument instrument, int tier)
+        {
+            var v = PlayerVoice(instrument, 60, tier);
+            return v == Voice.Ocarina || v == Voice.Flute || v == Voice.ElectricOrgan || v == Voice.SynthLead;
+        }
 
         /// <summary>플레이어 악기(피리·하프)의 음색. 녹음 스위치가 꺼지면 반주와 같은 코드 음색.</summary>
         public static Voice RecordedVoice(Instrument instrument)
@@ -601,18 +623,25 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>플레이어가 키를 눌렀을 때 내는 악기 음 하나. 소리 키는 NoteKey와 같다.</summary>
-        public static Song BuildPlayerNote(Instrument instrument, int midi)
+        public static Song BuildPlayerNote(Instrument instrument, int midi) { return BuildPlayerNote(instrument, midi, 1); }
+
+        /// <summary>단계별 플레이어 음 하나. 소리 키는 NoteKey(악기, 음, 단계)와 같다.</summary>
+        public static Song BuildPlayerNote(Instrument instrument, int midi, int tier)
         {
+            tier = ToneTier(tier);
+            var voice = PlayerVoice(instrument, midi, tier);
+            // 건반 피아노는 손을 떼도 울림이 남아 조금 길게, 이어지는 음색은 피리와 같게, 하프·북은 짧게.
+            double length = voice == Voice.EPiano ? 0.6 : HasLongNotes(instrument, tier) ? 0.45 : 0.3;
             var song = new Song
             {
-                Key = NoteKey(instrument, midi),
+                Key = NoteKey(instrument, midi, tier),
                 Bpm = 60,
-                LengthBeats = instrument == Instrument.Flute ? 0.45 : 0.3,
+                LengthBeats = length,
                 Loop = false,
                 RoomSize = 0.4f,
                 TargetRmsDb = -19,
             };
-            song.NewPart(PlayerVoice(instrument, midi), 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
+            song.NewPart(voice, 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
             return song;
         }
 
@@ -626,7 +655,7 @@ namespace BrambleSong.Logic
         /// <summary>짧은 악기 음 파일로 충분한 길이(초). 이보다 긴 피리 음은 긴 파일을 쓴다.</summary>
         public const double ShortFluteSeconds = 0.45;
 
-        public static bool HasLongNotes(Instrument instrument) { return instrument == Instrument.Flute; }
+        public static bool HasLongNotes(Instrument instrument) { return HasLongNotes(instrument, 1); }
 
         /// <summary>그 높이를 낼 긴 음 파일의 높이. pitch에 재생 속도를 돌려준다.</summary>
         public static int LongNoteAnchor(int midi, out float pitch)
@@ -649,19 +678,31 @@ namespace BrambleSong.Logic
             return "note." + instrument.ToString().ToLowerInvariant() + ".long." + anchorMidi;
         }
 
+        /// <summary>단계별 긴 음 파일 키. 1단계는 예전 키 그대로(이미 만든 파일을 다시 쓰게).</summary>
+        public static string LongNoteKey(Instrument instrument, int anchorMidi, int tier)
+        {
+            tier = ToneTier(tier);
+            if (tier == 1) return LongNoteKey(instrument, anchorMidi);
+            return "note." + instrument.ToString().ToLowerInvariant() + TierSuffix(tier) + ".long." + anchorMidi;
+        }
+
+        private static string TierSuffix(int tier) { return tier == 3 ? ".s" : ".e"; }
+
         /// <summary>길게 부는 피리 음: 떨림이 천천히 들어오고, 끝은 AudioService가 정한 길이에서 줄인다.</summary>
-        public static Song BuildLongNote(Instrument instrument, int midi)
+        public static Song BuildLongNote(Instrument instrument, int midi) { return BuildLongNote(instrument, midi, 1); }
+
+        public static Song BuildLongNote(Instrument instrument, int midi, int tier)
         {
             var song = new Song
             {
-                Key = LongNoteKey(instrument, midi),
+                Key = LongNoteKey(instrument, midi, tier),
                 Bpm = 60,
                 LengthBeats = LongNoteSeconds,
                 Loop = false,
                 RoomSize = 0.4f,
                 TargetRmsDb = -19,
             };
-            song.NewPart(PlayerVoice(instrument, midi), 1f, 0, 0.18f).Add(0, LongNoteSeconds, midi, 0.85f);
+            song.NewPart(PlayerVoice(instrument, midi, tier), 1f, 0, 0.18f).Add(0, LongNoteSeconds, midi, 0.85f);
             return song;
         }
 
@@ -670,27 +711,12 @@ namespace BrambleSong.Logic
             return "note." + instrument.ToString().ToLowerInvariant() + "." + midi;
         }
 
-        /// <summary>2·3단계 악기(전자) 음 파일 키. 북은 전자 음이 없어 보통 키를 돌려준다.</summary>
-        public static string NoteKey(Instrument instrument, int midi, bool electric)
+        /// <summary>단계별 악기 음 파일 키. 1단계와 북은 보통 키, 2단계는 ".e", 3단계는 ".s"가 붙는다.</summary>
+        public static string NoteKey(Instrument instrument, int midi, int tier)
         {
-            if (!electric || !HasElectricTone(instrument)) return NoteKey(instrument, midi);
-            return "note." + instrument.ToString().ToLowerInvariant() + ".e." + midi;
-        }
-
-        /// <summary>전자 악기 음 하나(녹음 전자 피아노). 손을 떼도 건반 울림이 남는 소리라 긴 음 파일은 따로 없다.</summary>
-        public static Song BuildElectricNote(Instrument instrument, int midi)
-        {
-            var song = new Song
-            {
-                Key = NoteKey(instrument, midi, true),
-                Bpm = 60,
-                LengthBeats = 0.6,
-                Loop = false,
-                RoomSize = 0.4f,
-                TargetRmsDb = -19,
-            };
-            song.NewPart(Voice.FmPiano, 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
-            return song;
+            tier = ToneTier(tier);
+            if (tier == 1 || !HasElectricTone(instrument)) return NoteKey(instrument, midi);
+            return "note." + instrument.ToString().ToLowerInvariant() + TierSuffix(tier) + "." + midi;
         }
 
         /// <summary>

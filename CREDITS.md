@@ -8,4 +8,4 @@
 | └ 포함된 글꼴: Ark Pixel Font, Galmuri, Cubic 11 / JF Dot M+H 12 / M+ BITMAP | 위 글꼴 안에 포함 | OFL 1.1, 자유 이용 허락 (`licenses/fonts/`) |
 | 도감·달래기 큰 라비 그림(초상) 31종 — `Art/Portraits/Resources/RabiPortraits/`. 그림 생성 모델 FLUX.2 [klein] 4B(Black Forest Labs, Cloudflare Workers AI에서 실행)로 만든 뒤 배경을 지우고(rembg, isnet-general-use) 부위로 나눠 움직임을 붙임. AI로 만든 그림이다(Steam 출시 때 AI 사용 공개 항목에 적는다). 만든 글·설정 기록: 프로젝트 파일 `art-concepts/portraits-flux/*.json` | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | 모델 Apache 2.0 — 출력물 상업 이용 가능(모델 카드). 9B·dev 모델은 비상업 라이선스라 쓰지 않는다 |
 | 플레이어 악기 녹음: 오카리나(피리), 민속 하프(하프) — `SoundSamples/ocarina/`, `SoundSamples/folkharp/`. 음 몇 개만 골라 잘라 16비트 모노 32000Hz로 바꿔 씀 | Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL | CC0 1.0 (출처 표기 의무 없음) |
-| 2·3단계 악기 음색 녹음: Yamaha TX81Z "FM Piano" — `SoundSamples/fmpiano/`. 같은 방식으로 잘라 씀 | VCSL (Electrophones/TX81Z), https://github.com/sgossner/VCSL | CC0 1.0 |
+| 2단계 하프 음색 녹음(전자 피아노): Yamaha TX81Z "Piano 1" — `SoundSamples/epiano/`. 같은 방식으로 잘라 씀 | VCSL (Electrophones/TX81Z), https://github.com/sgossner/VCSL | CC0 1.0 |
