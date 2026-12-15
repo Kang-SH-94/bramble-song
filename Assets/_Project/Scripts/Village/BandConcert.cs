@@ -27,6 +27,8 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("악단 반주 음 크기 배율. 1보다 크면 편곡의 세기보다 크게 낸다(최대 1)")] private float backingGain = 1.3f;
         [SerializeField, Tooltip("플레이어가 맞힌 음 크기 배율. 반주보다 앞에 들리게 반주보다 크게 둔다")] private float hitGain = 1.5f;
         [SerializeField, Tooltip("플레이어가 맞힌 음의 가장 작은 크기(0~1). 여린 음 노트도 친 소리가 들리게")] private float hitMinVolume = 0.75f;
+        [SerializeField, Tooltip("완성곡 갈래 소리 크기(0~1). 갈래 다섯이 더해져 미리듣기 곡 크기가 된다")] private float stemVolume = 1f;
+        [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다")] private float stemMissLevel = 0.2f;
 
         public Phase State { get; private set; }
         public BandSong Song { get; private set; }
@@ -69,6 +71,10 @@ namespace BrambleSong.Village
         private VillageContext ctx;
         private BandSongId songId;
         private double stepSec = 0.3;
+        // 완성곡(BandScoreBook)이면 그 악보. 소리는 파트 갈래(stem)가 내고, 노트는 무대에 선 라비 파트에서 뽑는다.
+        private BandScore score;
+        // 파트별: 놓친 뒤 갈래가 줄어든 상태인지(맞히면 되돌린다).
+        private readonly bool[] stemDucked = new bool[BandRules.PartCount];
 
         public bool Active { get { return State != Phase.Idle; } }
 
@@ -142,8 +148,17 @@ namespace BrambleSong.Village
             if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
-            BandArranger.Arrange(Song, Members, arranged);
-            BandEmbellisher.Embellish(Song, Members, difficulty, arranged); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
+            score = BandScoreBook.Get(id);
+            if (score != null)
+            {
+                // 완성곡: 손으로 쓴 악보가 이미 꽉 차 있어 꾸밈음을 더하지 않는다. 난이도는 BandChart가 고르는 양으로 나뉜다.
+                BandScoreBook.ToNotes(score, Members, arranged);
+            }
+            else
+            {
+                BandArranger.Arrange(Song, Members, arranged);
+                BandEmbellisher.Embellish(Song, Members, difficulty, arranged); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
+            }
             BandChart.Build(Song, arranged, Members, difficulty, chart);
             BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
             if (Practice)
@@ -190,6 +205,14 @@ namespace BrambleSong.Village
             {
                 double at = soundNow + leadIn - (BandCountIn.Beats - k) * BeatSeconds;
                 AudioService.ScheduleNote(Instrument.Drum, k == 0 ? PhraseBook.DrumLow : PhraseBook.DrumHigh, CalmSound.ToDsp(at), k == 0 ? countInVolume : countInVolume * 0.8f);
+            }
+            for (int i = 0; i < stemDucked.Length; i++) stemDucked[i] = false;
+            if (score != null)
+            {
+                // 갈래 다섯을 곡 0칸 시각에 함께 건다(연습 구간이면 그 자리부터). 노트 음은 따로 예약하지 않는다.
+                nextSchedule = arranged.Count;
+                float rate = (float)(Song.StepSeconds / stepSec);
+                AudioService.ScheduleBandStems(score.StemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
             }
             State = Phase.Playing;
             return true;
@@ -295,6 +318,8 @@ namespace BrambleSong.Village
         /// <summary>맞힌 노트의 음을 그 음의 박 자리에 울리고(이미 지났으면 지금), 일찍 뗀 홀드의 긴 음은 줄인다.</summary>
         private void PlayHits(double t)
         {
+            if (score != null) { UpdateStems(); return; }
+            Session.MissedSources.Clear(); // 조합식 곡은 놓친 목록을 쓰지 않는다(쌓이지 않게 비운다)
             var hits = Session.HitSources;
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
             for (int i = 0; i < hits.Count; i++)
@@ -318,6 +343,43 @@ namespace BrambleSong.Village
             broken.Clear();
         }
 
+        /// <summary>
+        /// 완성곡: 놓친 파트의 갈래를 줄이고, 그 파트를 다시 맞히면 되돌린다(리듬 게임에서 흔한 방식: 틀리면 그 악기가 빠진다).
+        /// 맞힌 음은 갈래가 이미 제 박에 내므로 따로 울리지 않는다.
+        /// </summary>
+        private void UpdateStems()
+        {
+            var missed = Session.MissedSources;
+            for (int i = 0; i < missed.Count; i++)
+            {
+                int p = (int)arranged[missed[i]].Part;
+                if (stemDucked[p]) continue;
+                stemDucked[p] = true;
+                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
+            }
+            missed.Clear();
+            var broken = Session.BrokenHolds;
+            for (int i = 0; i < broken.Count; i++)
+            {
+                int p = (int)arranged[broken[i]].Part;
+                if (stemDucked[p]) continue;
+                stemDucked[p] = true;
+                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
+            }
+            broken.Clear();
+            var hits = Session.HitSources;
+            for (int i = 0; i < hits.Count; i++)
+            {
+                var n = arranged[hits[i]];
+                if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = SongTime;
+                int p = (int)n.Part;
+                if (!stemDucked[p]) continue;
+                stemDucked[p] = false;
+                AudioService.SetBandStemVolume(p, stemVolume);
+            }
+            hits.Clear();
+        }
+
         private void Interrupt()
         {
             Interrupted = true;
@@ -331,11 +393,13 @@ namespace BrambleSong.Village
         /// <summary>연습 끝: 반복이면 바로 다시, 아니면 결과창(기록·보상 없음).</summary>
         private void FinishPractice()
         {
+            AudioService.StopBandStems(); // 연습 구간은 곡 중간에서 끝나므로 갈래를 바로 멈춘다
             if (practiceLoop && !Session.Failed)
             {
                 // 반복: 집중(BeginCalmFocus)은 그대로 둔 채 남은 음만 멈춘다. EndCalmFocus를 부르면 연습 전 마을 곡 기억이
                 // 지워져, 연습을 마친 뒤 마을 음악이 돌아오지 않는다.
                 AudioService.StopPhrases();
+                AudioService.StopBandStems();
                 if (StartRun(songId, Difficulty, Modifiers)) return;
             }
             if (Session.Failed) StopSound(true);
@@ -426,6 +490,7 @@ namespace BrambleSong.Village
         private void StopSound(bool resumeMusic)
         {
             AudioService.StopPhrases();
+            AudioService.StopBandStems();
             AudioService.EndCalmFocus(resumeMusic);
         }
 
@@ -436,6 +501,7 @@ namespace BrambleSong.Village
             {
                 State = Phase.Idle;
                 AudioService.StopPhrases();
+                AudioService.StopBandStems();
                 AudioService.EndCalmFocus(false);
             }
         }

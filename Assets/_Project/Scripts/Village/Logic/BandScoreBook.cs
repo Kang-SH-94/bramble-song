@@ -2,9 +2,12 @@
 // 붙이는 곳: 없음 (엔진 없는 작곡 데이터). 미리듣기 도구(tools/AudioPreview, "bandscore")가 WAV로 뽑는다.
 // 왜: 작업 방식이 바뀌었다 — 먼저 라비에 맞춘 완성곡을 만들고(완성도 우선), 그 곡을 바탕으로 공연 악보·놀이를 만든다.
 //     조합식 편곡(BandArranger)은 이 완성곡들에서 규칙을 배워 다듬는다.
-// 파트와 라비: 리듬 = 두더지(땅을 두드림), 베이스 = 곰, 화음 = 사슴, 주선율 = 쥐(피리), 반짝이 = 나비.
+// 공연에서: 곡은 파트마다 갈래 소리(stem)로 미리 만들어 함께 튼다(SoundBank). 무대에 선 라비의 파트만 악보가 되고,
+//     놓치면 그 파트 갈래만 작아진다. 라비가 없는 파트는 그대로 울려서 언제나 완성곡 느낌이 난다.
+using System;
 using System.Collections.Generic;
 using BrambleSong.Logic.Sound;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
@@ -15,6 +18,10 @@ namespace BrambleSong.Logic
         public string TitleKo;
         public Song Song;
         public readonly Dictionary<BandPart, List<Part>> Parts = new Dictionary<BandPart, List<Part>>();
+        /// <summary>박 위치별 화음(무대 곡 표 BandSong을 만들 때 마디 화음으로 쓴다).</summary>
+        public readonly List<ChordSpan> Chords = new List<ChordSpan>();
+        /// <summary>파트별 갈래 소리 키(BandPart 번호 순). 공연 중 글자를 합치지 않게 미리 만든다(성능 규칙).</summary>
+        public string[] StemKeys;
 
         public Part Add(BandPart part, Voice voice, float gain, float pan = 0f, float reverb = 0.25f)
         {
@@ -29,6 +36,130 @@ namespace BrambleSong.Logic
 
     public static class BandScoreBook
     {
+        /// <summary>갈래 소리 순서(BandPart 번호 순).</summary>
+        public static readonly BandPart[] StemParts = { BandPart.Rhythm, BandPart.Bass, BandPart.Harmony, BandPart.Melody, BandPart.Sparkle };
+
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 곡 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
+        private static Dictionary<BandSongId, BandScore> all;
+
+        /// <summary>완성곡이 있는 무대 곡이면 그 악보, 아니면 null(옛 조합식 곡).</summary>
+        public static BandScore Get(BandSongId id)
+        {
+            if (all == null)
+            {
+                all = new Dictionary<BandSongId, BandScore>();
+                all[BandSongId.Festival] = Finish(VillageFair());
+            }
+            BandScore sc;
+            return all.TryGetValue(id, out sc) ? sc : null;
+        }
+
+        /// <summary>소리 목록(SoundBank)에 넣을 완성곡 전부.</summary>
+        public static IEnumerable<BandScore> All()
+        {
+            Get(BandSongId.Festival);
+            return all.Values;
+        }
+
+        public static string StemKey(string scoreId, BandPart part)
+        {
+            return "band." + scoreId + "." + part.ToString().ToLowerInvariant();
+        }
+
+        private static BandScore Finish(BandScore sc)
+        {
+            sc.StemKeys = new string[StemParts.Length];
+            for (int i = 0; i < StemParts.Length; i++) sc.StemKeys[(int)StemParts[i]] = StemKey(sc.Id, StemParts[i]);
+            return sc;
+        }
+
+        /// <summary>한 파트 갈래 소리를 만든다(크기·길이는 전체 곡과 같다).</summary>
+        public static RenderedSound RenderStem(BandScore sc, BandPart part)
+        {
+            List<Part> mine;
+            sc.Parts.TryGetValue(part, out mine);
+            return Mixer.RenderStem(sc.Song, p => mine != null && mine.Contains(p));
+        }
+
+        /// <summary>
+        /// 무대 곡 표(BandSong)를 완성곡에서 만든다: 마디 화음(장음계 도수)과 주선율 칸.
+        /// 왜: 무대 창 미리듣기·목장 합주·연습 구간처럼 옛 조합식 편곡(BandArranger)을 쓰는 곳도 이 곡을 알아듣게.
+        /// </summary>
+        public static BandSong ToBandSong(BandScore sc, BandSongId id, BandPart featured)
+        {
+            int bars = (int)Math.Round((sc.Song.LengthBeats - 4) / 4); // 마지막 4박은 끝맺음 마디
+            var chords = new int[bars];
+            for (int b = 0; b < bars; b++)
+            {
+                var c = ChordAt(sc.Chords, b * 4);
+                chords[b] = DegreeOf(c.RootNear(60) % 12);
+            }
+            var melody = new int[bars * BandSongBook.StepsPerBar];
+            for (int i = 0; i < melody.Length; i++) melody[i] = BandSongBook.Rest;
+            List<Part> parts;
+            if (sc.Parts.TryGetValue(BandPart.Melody, out parts) && parts.Count > 0)
+            {
+                foreach (var n in parts[0].Notes)
+                {
+                    double st = n.Beat * BandSongBook.StepsPerBeat;
+                    int step = (int)Math.Round(st);
+                    if (Math.Abs(st - step) > 1e-6 || step < 0 || step >= melody.Length) continue; // 8분음표보다 잘게 쪼갠 음은 뺀다
+                    int semis = (int)Math.Round(n.Midi) - 72;
+                    int oct = semis >= 0 ? semis / 12 : -((-semis + 11) / 12);
+                    melody[step] = oct * 7 + DegreeOf(semis - oct * 12);
+                    int len = (int)Math.Round(n.Length / 0.92 * BandSongBook.StepsPerBeat); // 악보 길이(소리 길이는 92%)
+                    for (int k = 1; k < len && step + k < melody.Length; k++) melody[step + k] = BandSongBook.Hold;
+                }
+            }
+            return new BandSong { Id = id, Bpm = sc.Song.Bpm, RootMidi = 72, BarChords = chords, Melody = melody, FeaturedPart = featured };
+        }
+
+        /// <summary>반음 수(0~11) → C장조 도수(음계 밖 음은 바로 아래 음계 음).</summary>
+        private static int DegreeOf(int pitchClass)
+        {
+            int[] major = { 0, 2, 4, 5, 7, 9, 11 };
+            int d = 0;
+            for (int i = 0; i < major.Length; i++) if (major[i] <= pitchClass) d = i;
+            return d;
+        }
+
+        /// <summary>
+        /// 공연 악보 재료: 무대에 선 라비 파트의 음만 칸 단위 음 목록으로 바꾼다. 같은 파트 라비가 둘이면 첫째 자리가 맡는다.
+        /// 라비가 없는 파트는 넣지 않는다(갈래 소리가 그대로 울린다). result는 칸 순서로 정렬된다.
+        /// </summary>
+        public static void ToNotes(BandScore sc, IList<MonsterInstance> members, List<BandNote> result)
+        {
+            result.Clear();
+            var seatOf = new int[BandRules.PartCount];
+            var toneOf = new Instrument[BandRules.PartCount];
+            for (int i = 0; i < seatOf.Length; i++) seatOf[i] = -1;
+            for (int seat = 0; seat < members.Count; seat++)
+            {
+                var v = BandRules.VoiceOf(MonsterCatalog.Get(members[seat].SpeciesId));
+                if (seatOf[(int)v.Part] >= 0) continue;
+                seatOf[(int)v.Part] = seat;
+                toneOf[(int)v.Part] = v.Tone;
+            }
+            foreach (var kv in sc.Parts)
+            {
+                int seat = seatOf[(int)kv.Key];
+                if (seat < 0) continue;
+                foreach (var part in kv.Value)
+                    foreach (var n in part.Notes)
+                        result.Add(new BandNote
+                        {
+                            Step = n.Beat * BandSongBook.StepsPerBeat,
+                            Length = n.Length * BandSongBook.StepsPerBeat,
+                            Tone = toneOf[(int)kv.Key],
+                            Midi = (int)Math.Round(n.Midi),
+                            Velocity = n.Velocity,
+                            Seat = seat,
+                            Part = kv.Key,
+                        });
+            }
+            result.Sort((a, b) => a.Step.CompareTo(b.Step));
+        }
+
         /// <summary>
         /// "마을 축제" (C장조, 104 BPM, 4/4, 32마디 ≈ 74초).
         /// 짜임: 도입 4 → 가 8 → 나 8 → 가' 8 → 마무리 4. 가는 밝게 통통, 나는 가락이 올라가며 화음이 넓게 깔린다.
@@ -46,7 +177,7 @@ namespace BrambleSong.Logic
             string bCh = "F:4 G:4 Em:4 Am:4 F:4 G:4 Am:4 Gsus4:2 G:2";
             string a2Ch = "C:4 Am:4 F:4 G:4 C:4 Am:4 Dm7:2 G:2 C:4";
             string outroCh = "F:4 G:4 C:4 C:4";
-            var chords = new List<ChordSpan>();
+            var chords = sc.Chords;
             chords.AddRange(Notation.Progression(introCh, Intro));
             chords.AddRange(Notation.Progression(aCh, A1));
             chords.AddRange(Notation.Progression(bCh, B));

@@ -24,6 +24,39 @@ namespace BrambleSong.Logic.Sound
 
         public static RenderedSound Render(Song song, bool mono = false)
         {
+            int channels;
+            var outBuf = Core(song, mono, null, -1, out channels);
+            if (song.TargetPeak > 0) NormalizePeak(outBuf, (float)song.TargetPeak);
+            else Normalize(outBuf, song.TargetRmsDb);
+            return new RenderedSound { Samples = outBuf, Channels = channels };
+        }
+
+        /// <summary>
+        /// 곡의 한 갈래(stem)만 뽑는다. keep이 true인 파트만 울리고, 크기·길이는 전체 곡과 똑같이 맞춘다.
+        /// 왜: 공연은 파트마다 따로 틀었다가 놓치면 그 파트만 줄인다. 갈래를 모두 더하면 전체 곡과 같아야
+        /// 미리듣기에서 들은 느낌 그대로 나온다(갈래마다 따로 크기를 맞추면 섞었을 때 균형이 깨진다).
+        /// </summary>
+        public static RenderedSound RenderStem(Song song, Predicate<Part> keep)
+        {
+            int channels;
+            var full = Core(song, false, null, -1, out channels);
+            int frames = full.Length / channels;
+            // 전체 곡에 곱해질 크기 배율을 구한다(가장 큰 표본으로 전과 후를 비교).
+            int peakAt = 0;
+            for (int i = 1; i < full.Length; i++) if (Math.Abs(full[i]) > Math.Abs(full[peakAt])) peakAt = i;
+            float before = full[peakAt];
+            if (song.TargetPeak > 0) NormalizePeak(full, (float)song.TargetPeak);
+            else Normalize(full, song.TargetRmsDb);
+            float scale = Math.Abs(before) > 1e-9f ? full[peakAt] / before : 1f;
+            int ch;
+            var stem = Core(song, false, keep, frames, out ch);
+            for (int i = 0; i < stem.Length; i++) stem[i] *= scale;
+            return new RenderedSound { Samples = stem, Channels = ch };
+        }
+
+        /// <summary>크기 맞추기 전 소리. keep이 null이면 모든 파트, forceFrames가 0보다 크면 그 길이로 자른다(갈래용).</summary>
+        private static float[] Core(Song song, bool mono, Predicate<Part> keep, int forceFrames, out int channelsOut)
+        {
             int sr = SoundMath.SampleRate;
             double spb = song.SecondsPerBeat;
             int loopFrames = LoopFrames(song.LengthBeats, song.Bpm);
@@ -35,6 +68,8 @@ namespace BrambleSong.Logic.Sound
             uint noteIndex = 1;
             foreach (var part in song.Parts)
             {
+                // 빠진 파트도 음 번호는 넘긴다: 번호가 음마다 흔들림·잡음의 씨앗이라, 안 넘기면 갈래 소리가 전체 곡과 달라진다.
+                if (keep != null && !keep(part)) { noteIndex += (uint)part.Notes.Count; continue; }
                 // 고르게 퍼지는 팬(가운데에서 소리가 작아지지 않게).
                 double angle = (part.Pan + 1) * Math.PI / 4;
                 float gl = (float)Math.Cos(angle) * part.Gain;
@@ -73,6 +108,10 @@ namespace BrambleSong.Logic.Sound
                     dryR[k] += dryR[i];
                 }
                 frames = loopFrames;
+            }
+            else if (forceFrames > 0)
+            {
+                frames = Math.Min(forceFrames, total);
             }
             else
             {
@@ -113,9 +152,8 @@ namespace BrambleSong.Logic.Sound
                     for (int c = 0; c < channels; c++) outBuf[(frames - 1 - i) * channels + c] *= g;
                 }
             }
-            if (song.TargetPeak > 0) NormalizePeak(outBuf, (float)song.TargetPeak);
-            else Normalize(outBuf, song.TargetRmsDb);
-            return new RenderedSound { Samples = outBuf, Channels = channels };
+            channelsOut = channels;
+            return outBuf;
         }
 
         private static int TrimSilence(float[] l, float[] r, int total)

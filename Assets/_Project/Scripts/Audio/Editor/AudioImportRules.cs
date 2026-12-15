@@ -38,6 +38,15 @@ namespace BrambleSong.Audio.Editor
                     s.preloadAudioData = true;
                     importer.loadInBackground = false;
                     break;
+                case SoundCategory.BandStem:
+                    // 공연 갈래: 77초짜리 다섯 개라 풀어 두면 메모리가 크다(70MB쯤). 압축한 채로 두되 공연 시작 전에 미리 불러 둔다.
+                    // PlayScheduled는 압축 곡도 샘플 단위로 같이 시작하므로 다섯 갈래가 어긋나지 않는다.
+                    s.loadType = AudioClipLoadType.CompressedInMemory;
+                    s.compressionFormat = AudioCompressionFormat.Vorbis;
+                    s.quality = 0.45f;
+                    s.preloadAudioData = true;
+                    importer.loadInBackground = false;
+                    break;
                 case SoundCategory.Jingle:
                     s.loadType = AudioClipLoadType.DecompressOnLoad;
                     s.compressionFormat = AudioCompressionFormat.Vorbis;

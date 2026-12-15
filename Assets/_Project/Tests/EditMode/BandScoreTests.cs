@@ -1,0 +1,104 @@
+// 역할: 완성곡(BandScoreBook) 규칙 테스트 — 갈래 소리를 더하면 전체 곡이 되는지, 무대 라비 파트만 악보가 되는지, 쉬움이 순한지.
+// 붙이는 곳: 없음 (EditMode 테스트).
+using System;
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class BandScoreTests
+    {
+        [Test]
+        public void StemsAddUpToFullSong()
+        {
+            // 짧은 곡으로 본다(완성곡 전체를 그리면 테스트가 느리다).
+            var song = new Song { Key = "t", Bpm = 120, LengthBeats = 4, Loop = false, TargetRmsDb = -18f };
+            var a = song.NewPart(Voice.Flute, 0.6f, 0.2f, 0.3f);
+            var b = song.NewPart(Voice.Bass, 0.8f, 0f, 0.1f);
+            a.Humanize = b.Humanize = 0.006;
+            Notation.Melody(a, 0, "C5:1 E5:1 G5:2");
+            Notation.Melody(b, 0, "C3:2 G2:2");
+            var full = Mixer.Render(song);
+            var sa = Mixer.RenderStem(song, p => p == a);
+            var sb = Mixer.RenderStem(song, p => p == b);
+            Assert.AreEqual(full.Samples.Length, sa.Samples.Length);
+            Assert.AreEqual(full.Samples.Length, sb.Samples.Length);
+            double err = 0;
+            for (int i = 0; i < full.Samples.Length; i++) err = Math.Max(err, Math.Abs(full.Samples[i] - sa.Samples[i] - sb.Samples[i]));
+            Assert.Less(err, 1e-3, "갈래를 더하면 전체 곡과 같아야 미리듣기 느낌 그대로 들린다");
+        }
+
+        [Test]
+        public void FestivalHasScoreAndStemsForEveryPart()
+        {
+            var sc = BandScoreBook.Get(BandSongId.Festival);
+            Assert.IsNotNull(sc);
+            foreach (var p in BandScoreBook.StemParts)
+            {
+                Assert.IsTrue(sc.Parts.ContainsKey(p), p.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(sc.StemKeys[(int)p]), p.ToString());
+            }
+            var song = BandSongBook.Get(BandSongId.Festival);
+            Assert.AreEqual(32, song.Bars);
+            Assert.AreEqual(sc.Song.Bpm, song.Bpm);
+            Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, "공연 길이 = 갈래 길이");
+        }
+
+        [Test]
+        public void OnlySeatedPartsBecomeNotes()
+        {
+            var sc = BandScoreBook.Get(BandSongId.Festival);
+            var members = new List<MonsterInstance>();
+            var melodySpecies = FirstSpeciesOf(BandPart.Melody);
+            members.Add(new MonsterInstance { SpeciesId = melodySpecies });
+            members.Add(new MonsterInstance { SpeciesId = melodySpecies }); // 같은 파트 둘째는 맡지 않는다
+            var notes = new List<BandNote>();
+            BandScoreBook.ToNotes(sc, members, notes);
+            Assert.Greater(notes.Count, 50);
+            foreach (var n in notes)
+            {
+                Assert.AreEqual(BandPart.Melody, n.Part);
+                Assert.AreEqual(0, n.Seat);
+            }
+            for (int i = 1; i < notes.Count; i++) Assert.LessOrEqual(notes[i - 1].Step, notes[i].Step);
+        }
+
+        [Test]
+        public void FestivalEasyIsGentle()
+        {
+            var sc = BandScoreBook.Get(BandSongId.Festival);
+            var song = BandSongBook.Get(BandSongId.Festival);
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
+            var notes = new List<BandNote>();
+            BandScoreBook.ToNotes(sc, members, notes);
+            var chart = new List<BandChartNote>();
+            BandChart.Build(song, notes, members, BandDifficulty.Easy, chart);
+            Assert.Greater(chart.Count, 30, "쉬움도 곡 내내 칠 거리가 있다");
+            var perBar = new Dictionary<int, int>();
+            foreach (var c in chart)
+            {
+                Assert.AreEqual(0, c.Step % 4, 1e-9, "쉬움은 1·3박만");
+                Assert.AreEqual(0, c.HoldSteps, 1e-9, "쉬움은 롱노트 없음");
+                int bar = (int)(c.Step / 8);
+                int k;
+                perBar.TryGetValue(bar, out k);
+                perBar[bar] = k + 1;
+            }
+            foreach (var kv in perBar) Assert.LessOrEqual(kv.Value, 2, "쉬움은 마디에 둘까지");
+            var master = new List<BandChartNote>();
+            BandChart.Build(song, notes, members, BandDifficulty.Master, master);
+            Assert.Greater(master.Count, chart.Count * 3, "마스터는 쉬움보다 확실히 많다");
+        }
+
+        private static string FirstSpeciesOf(BandPart part)
+        {
+            foreach (var spec in MonsterCatalog.All.Values)
+                if (BandRules.VoiceOf(spec).Part == part) return spec.Id;
+            Assert.Fail("파트 " + part + " 라비가 없다");
+            return null;
+        }
+    }
+}

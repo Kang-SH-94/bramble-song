@@ -47,6 +47,8 @@ namespace BrambleSong.Logic
         public readonly List<int> HitSources = new List<int>();
         /// <summary>일찍 뗀 홀드 노트(긴 음을 줄여야 할 것).</summary>
         public readonly List<int> BrokenHolds = new List<int>();
+        /// <summary>이번 Tick에 놓친 노트의 편곡 번호(Source). 부르는 쪽이 읽고 비운다(완성곡 공연은 그 파트 갈래를 줄인다).</summary>
+        public readonly List<int> MissedSources = new List<int>();
         /// <summary>놓치면 끝(챌린지) 중에 놓쳐서 공연이 끝났는지.</summary>
         public bool Failed { get; private set; }
         public bool SuddenDeath { get; set; }
@@ -142,6 +144,7 @@ namespace BrambleSong.Logic
                     state[i] = 2;
                     Miss++;
                     Count(BandJudge.Miss, n.Lane, now);
+                    MissedSources.Add(n.Source);
                     // 홀드 머리를 놓치면 꼬리도 놓침(두 번 센다: 분모가 두 칸이므로)
                     if (n.HoldSteps > 0) { Miss++; Count(BandJudge.Miss, n.Lane, now); }
                 }

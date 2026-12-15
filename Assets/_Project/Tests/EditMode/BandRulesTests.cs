@@ -188,7 +188,8 @@ namespace BrambleSong.Tests
             foreach (var id in BandSongBook.Order)
             {
                 var song = BandSongBook.Get(id);
-                Assert.AreEqual(8, song.Bars, id.ToString());
+                // 조합식 곡은 8마디. 완성곡(BandScoreBook)은 곡 길이 그대로(규칙 바뀜: 완성곡 먼저 만들기).
+                if (BandScoreBook.Get(id) == null) Assert.AreEqual(8, song.Bars, id.ToString());
                 Assert.AreEqual(song.Bars * BandSongBook.StepsPerBar, song.StepCount, id.ToString());
                 Assert.AreNotEqual(BandSongBook.Hold, song.Melody[0], id + " 첫 칸은 끌기일 수 없다");
             }
