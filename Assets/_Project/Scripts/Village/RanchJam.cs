@@ -102,6 +102,9 @@ namespace BrambleSong.Village
                 if (parent.Find("Monster_" + m.Id) != null) pen.Add(m);
         }
 
+        // 완성곡 목장 합주 구간(칸, 8분음표): 5~12마디(가 부분).
+        private const int JamFromStep = 4 * BandSongBook.StepsPerBar, JamToStep = 12 * BandSongBook.StepsPerBar;
+
         private void StartJam()
         {
             var save = ctx.Save;
@@ -111,8 +114,19 @@ namespace BrambleSong.Village
             ctx.Root.StoreSave();
 
             var song = BandSongBook.Get(plan.Song);
-            BandArranger.Arrange(song, plan.Members, arranged);
-            player.Begin(song, arranged);
+            var score = BandScoreBook.Get(plan.Song);
+            if (score != null)
+            {
+                // 완성곡: 모인 라비 파트의 갈래 소리만 튼다(빈 파트 0). 공연에서 듣는 바로 그 곡의 한 조각이라 궁합 힌트가 그대로 들린다.
+                BandScoreBook.ToNotes(score, plan.Members, arranged);
+                // 가 부분(5~12마디)만: 잠깐 듣는 일이라. 모든 완성곡이 도입 4마디 + 가 8마디로 시작한다.
+                player.Begin(song, arranged, score, 0f, JamFromStep, JamToStep);
+            }
+            else
+            {
+                BandArranger.Arrange(song, plan.Members, arranged);
+                player.Begin(song, arranged);
+            }
 
             // 울타리 가운데에 반원으로 모인다. 자리 번호 = 편곡의 자리 번호(불빛·들썩임이 맞게).
             var penRect = VillageLayout.Pen;
