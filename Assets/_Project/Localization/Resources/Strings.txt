@@ -57,7 +57,7 @@ options.volume.value	{0}%	{0}%	{0}%	{0}%
 options.audio_offset	소리 지연 보정	Audio Offset	音ズレ補正	音频延迟校准
 options.audio_offset.value	{0} ms	{0} ms	{0} ms	{0} ms
 options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	节拍校准
-options.audio_offset.help	소리를 듣고 박자에 맞춰 [{0}]를 누르세요. 8번 누르면 보정 값을 알려 줘요	Press [{0}] on each beat you hear. After 8 presses the offset is suggested	音に合わせて[{0}]を押してください。8回押すと補正値を提案します	听到节拍时按 [{0}]。按 8 次后给出校准值
+options.audio_offset.help	눈을 감고 소리만 듣고 박에 맞춰 [{0}]를 16번 누르세요. 가운데 값으로 맞춰 줘요	Close your eyes and press [{0}] on each beat you hear, 16 times	目を閉じて音だけを聞き、拍に合わせて[{0}]を16回押してください	闭上眼睛只听声音，跟着节拍按 [{0}] 16 次
 options.audio_offset.result	권장 값 {0} ms. [{1}] 적용	Suggested {0} ms. [{1}] Apply	おすすめ {0} ms。[{1}] 適用	建议 {0} ms。[{1}] 应用
 options.screen_shake	화면 흔들림	Screen Shake	画面の揺れ	画面震动
 options.language	언어	Language	言語	语言
@@ -70,6 +70,11 @@ menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved 
 options.resolution_note	테두리 없는 창은 늘 모니터 크기를 써요. 해상도를 고르려면 창 모드나 전체 화면으로 바꾸세요	Borderless always uses your monitor size. Switch to Windowed or Fullscreen to pick a resolution	ボーダーレスは常にモニターの解像度です。解像度を選ぶにはウィンドウかフルスクリーンにしてください	无边框窗口始终使用显示器分辨率。要选择分辨率，请切换到窗口或全屏
 options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽	Adjust if notes always feel early or late. Use + if you tend to press late	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调
 options.audio_offset.apply	적용	Apply	適用	应用
+options.audio_offset.retry	다시 하기	Retry	やり直す	重试
+options.audio_offset.unsteady	누른 때가 많이 흔들렸어요(±{0} ms). [{1}] 다시 하기	Your taps were unsteady (±{0} ms). [{1}] Retry	押すタイミングがぶれました（±{0} ms）。[{1}] やり直す	按键波动较大（±{0} ms）。[{1}] 重试
+options.audio_offset.spread	흔들림 ±{0} ms	Spread ±{0} ms	ぶれ ±{0} ms	波动 ±{0} ms
+options.audio_offset.early	일찍	Early	早い	早
+options.audio_offset.late	늦게	Late	遅い	晚
 options.keys.help	[{0}]를 눌러 키를 바꿔요. 다른 행동이 쓰던 키면 서로 바뀌어요	Press [{0}] to change the key. If another action uses it, they swap	[{0}]でキーを変更。他の操作で使用中なら入れ替わります	按 [{0}] 更改按键。若已被其他操作使用则互换
 options.reset.note	언어와 키 설정은 그대로 두고 나머지를 처음 값으로 돌려요	Resets everything except language and keys	言語とキー設定以外を初期値に戻します	除语言和按键外全部恢复默认
 action.change	바꾸기	Change	変更	更改
