@@ -1155,6 +1155,10 @@ namespace BrambleSong
             CalmMemory.Record(dex, s, s.CurrentMood);
             GiveSetRewards();
 
+            // 마음이 통한 순간: 괴물이 있던 자리에서 하트가 떠오른다(괴물 그림이 사라지기 전 위치).
+            if (revealed != null) HabitatFx.Hearts(transform, revealed.transform.position);
+            else if (Fierce != null) HabitatFx.Hearts(transform, Fierce.Actor.transform.position);
+
             if (ActiveBush != null)
             {
                 ActiveBush.Done = true;
