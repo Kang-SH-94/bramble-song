@@ -812,6 +812,14 @@ band.part.sparkle	반짝이	Sparkle	きらめき	闪光
 band.combo.label	궁합	Combos	相性	搭配
 band.combo.none	궁합 없음 · 파트를 섞어 세워 봐요	No combo · try mixing parts	相性なし · パートを混ぜてみましょう	没有搭配 · 试着混合声部
 band.combo.found	찾은 궁합 {0}/{1}	Combos found {0}/{1}	見つけた相性 {0}/{1}	已发现搭配 {0}/{1}
+band.combo.jam_hint	목장 합주에서 들었어요: {0}	Heard at a ranch jam: {0}	牧場の合奏で聴いた: {0}	在牧场合奏中听到：{0}
+band.combo.jam_more	{0} 외 {1}	{0} +{1} more	{0} ほか{1}	{0} 等{1}只
+village.jam.start	목장 라비들이 모여 합주를 시작했어요 · {0}	The ranch Labi gathered for a jam · {0}	牧場のラビたちが集まって合奏を始めた · {0}	牧场的拉比们聚在一起开始合奏 · {0}
+village.jam.members	연주: {0}	Playing: {0}	演奏: {0}	演奏：{0}
+village.jam.hint	잘 어울렸어요! 무대 창 궁합 탭에 힌트가 남았어요: {0}	What harmony! A hint was added to the Stage combos tab: {0}	よく合っていた！ステージの相性タブにヒントが残った: {0}	配合得真好！舞台搭配页留下了提示：{0}
+village.jam.good	잘 어울렸어요: {0}	They sounded great together: {0}	よく合っていた: {0}	配合得真好：{0}
+village.jam.plain	합주가 끝났어요. 오늘은 어울림이 없었어요	The jam ended. No combos clicked today	合奏が終わった。今日は相性が合わなかった	合奏结束了。今天没有形成搭配
+village.jam.too_few	목장에 라비가 둘 이상 있어야 합주해요	A jam needs at least two Labi in the ranch	合奏には牧場にラビが2匹以上必要	牧场里至少要有两只拉比才能合奏
 band.combo.groove	그루브	Groove	グルーヴ	律动
 band.combo.fullband	풀 편성	Full Band	フル編成	全编制
 band.combo.hometown	고향 친구	Hometown Friends	ふるさと仲間	同乡伙伴

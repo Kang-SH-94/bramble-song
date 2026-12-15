@@ -1,6 +1,7 @@
 // 역할: 목장 울타리 안에서 괴물 한 마리가 돌아다니고 쉬게 한다(걷기·대기 애니메이션).
 // 붙이는 곳: VillageScreen이 목장 괴물마다 만드는 오브젝트에 스스로 붙인다.
 // 연출 Update는 움직이는 괴물 자신에 둔다 (작업 규칙 2번: 꺼지지 않는 곳에 둔다).
+// 목장 합주(RanchJam) 동안은 정해 준 자리로 걸어가 가운데를 보고 서서, 자기 음이 날 때마다 몸을 들썩인다.
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -27,6 +28,41 @@ namespace BrambleSong.Village
         private float noteBaseY;
         // 음표는 세계 그림 위에 늘 보이게 서 있는 물체들보다 위에 그린다(작은 효과라 가려지면 안 보인다).
         private const int NoteOrder = 50;
+
+        // 목장 합주(RanchJam): 모일 자리, 자리 가운데 x(바라볼 쪽), 지금 자기 음이 울리는지.
+        private bool jamming;
+        private Vector2 jamSpot;
+        private float jamFaceX;
+        private bool jamBeat;
+        private bool noteForJamOnly;
+
+        /// <summary>목장 합주에 불렀다. spot으로 걸어가 faceX 쪽을 보고 선다.</summary>
+        public void JoinJam(Vector2 spot, float faceX)
+        {
+            jamming = true;
+            jamSpot = spot;
+            jamFaceX = faceX;
+            jamBeat = false;
+            // 저녁 연주 음표가 없던 라비도 합주 동안은 머리 위 음표로 "연주 중"을 알린다.
+            if (note == null) { MakeNote(); noteForJamOnly = true; }
+            note.gameObject.SetActive(true);
+        }
+
+        /// <summary>합주가 끝났다. 다시 울타리 안을 돌아다닌다.</summary>
+        public void LeaveJam()
+        {
+            if (!jamming) return;
+            jamming = false;
+            if (noteForJamOnly && note != null) note.gameObject.SetActive(false);
+            restLeft = 0.5f + (float)random.NextDouble();
+            PickTarget();
+        }
+
+        /// <summary>자기 음이 방금 울렸는지(합주가 매 프레임 알려 준다). 울리면 들썩이는 그림으로 바꾼다.</summary>
+        public void SetJamBeat(bool on)
+        {
+            jamBeat = on;
+        }
 
         /// <param name="heardSerenade">오늘 저녁 연주를 들었으면 머리 위에 음표를 띄운다(SerenadeRules.Heard).</param>
         public void Setup(MonsterInstance monster, bool heardSerenade = false)
@@ -62,6 +98,27 @@ namespace BrambleSong.Village
             note = go.transform;
         }
 
+        private void UpdateJam()
+        {
+            Vector2 p = transform.position;
+            Vector2 to = jamSpot - p;
+            float dist = to.magnitude;
+            float stepLen = speed * Time.deltaTime;
+            if (dist > stepLen)
+            {
+                // 자리까지 걸어간다(합주 시작 첫 박 전에 0.6초 쉼이 있어 가까운 라비는 거의 제때 닿는다).
+                p += to / dist * stepLen;
+                transform.position = new Vector3(p.x, p.y, 0);
+                if (Mathf.Abs(to.x) > 0.01f) body.flipX = to.x < 0;
+                body.sprite = walkFrames[(int)(animTime * walkFpsPerTile * speed) % walkFrames.Length];
+                return;
+            }
+            transform.position = new Vector3(jamSpot.x, jamSpot.y, 0);
+            body.flipX = jamFaceX < jamSpot.x;
+            // 자기 음이 날 때 대기 둘째 장(숨 들이쉰 자세)으로 들썩인다. 새 그림 없이 박에 맞는 움직임을 낸다.
+            body.sprite = idleFrames[jamBeat ? 1 % idleFrames.Length : 0];
+        }
+
         private void PickTarget()
         {
             var pen = VillageLayout.Pen;
@@ -80,6 +137,11 @@ namespace BrambleSong.Village
                 // 음표는 픽셀 격자(1/16)에 맞춰 오르내린다: 소수 위치면 번져 보인다.
                 float bob = Units.SnapToRender(Mathf.Sin(animTime * Mathf.PI * 2f / noteBobSeconds) * noteBob);
                 note.localPosition = new Vector3(0, noteBaseY + bob, 0);
+            }
+            if (jamming)
+            {
+                UpdateJam();
+                return;
             }
             if (restLeft > 0)
             {
