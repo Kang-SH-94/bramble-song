@@ -2,6 +2,7 @@
 // Unity 메뉴와 같은 코드(SoundBank)를 쓰므로 여기서 들리는 소리가 게임 소리와 같다.
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
 using BrambleSong.Logic.Sound;
 
@@ -59,6 +60,24 @@ public static class Program
                 var sound = Mixer.Render(song);
                 File.WriteAllBytes(Path.Combine(outDir, "preview_" + SoundBank.FileName(chart.BackingKey) + ".wav"), WavFile.Encode(sound.Samples, sound.Channels, SoundMath.SampleRate));
             }
+        }
+        // 하모니 밴드 완성곡(BandScoreBook): 전체 합주 + 파트 하나씩 뺀 소리(어느 라비가 무슨 소리를 내는지 들어 보게).
+        if (filter == "bandscore")
+        {
+            var sc = BrambleSong.Logic.BandScoreBook.VillageFair();
+            var full = Mixer.Render(sc.Song);
+            File.WriteAllBytes(Path.Combine(outDir, "band_" + sc.Id + ".wav"), WavFile.Encode(full.Samples, full.Channels, SoundMath.SampleRate));
+            Console.WriteLine($"band_{sc.Id}\t{full.Seconds:0.00}s\tpeak {Mixer.Peak(full.Samples):0.00}\trms {Mixer.RmsDb(full.Samples):0.0}dB");
+            // 파트마다 혼자 들어 보기(다른 파트 소리 0).
+            foreach (var kv in sc.Parts)
+            {
+                var keep = new Dictionary<Part, float>();
+                foreach (var p in sc.Song.Parts) { keep[p] = p.Gain; if (!kv.Value.Contains(p)) p.Gain = 0f; }
+                var solo = Mixer.Render(sc.Song);
+                File.WriteAllBytes(Path.Combine(outDir, "band_" + sc.Id + "_" + kv.Key.ToString().ToLowerInvariant() + ".wav"), WavFile.Encode(solo.Samples, solo.Channels, SoundMath.SampleRate));
+                foreach (var p in sc.Song.Parts) p.Gain = keep[p];
+            }
+            return 0;
         }
         // 미리듣기 페이지용 악보 목록.
         var json = new System.Text.StringBuilder("[");
