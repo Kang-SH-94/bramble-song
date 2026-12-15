@@ -48,6 +48,7 @@ namespace BrambleSong.Village
         private readonly UpgradeResult[] checks = new UpgradeResult[3];
         // 가진 악기는 "다듬기"(악기 등급 올리기) 칸이 된다. gradeChecks가 MaxLevel이면 최고 등급.
         private readonly bool[] owned = new bool[3];
+        private readonly string[] icons = new string[3];
         private readonly UpgradeResult[] gradeChecks = new UpgradeResult[3];
         private string craftLabel, upgradeLabel, maxGradeText;
         private int stamp = int.MinValue;
@@ -65,6 +66,7 @@ namespace BrambleSong.Village
                 var inst = InstrumentAt(k);
                 names[k] = VillageText.InstrumentName(inst);
                 owned[k] = save.OwnedInstruments.Contains(inst);
+                icons[k] = InstrumentIcon(inst, owned[k] ? save.InstrumentGradeOf(inst) : 1);
                 if (!owned[k])
                 {
                     descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
@@ -139,7 +141,7 @@ namespace BrambleSong.Village
                 VillageGui.Card(card);
                 var well = new Rect(card.x + 6 * s, card.y + 6 * s, 32 * s, 32 * s);
                 VillageGui.Well(well);
-                VillageGui.Icon(well, InstrumentIcon(i), 2);
+                VillageGui.Icon(well, icons[i], 2);
                 float tx = well.xMax + 8 * s;
                 VillageGui.Label(new Rect(tx, card.y + 4 * s, 90 * s, 18 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
                 VillageGui.Label(new Rect(tx, card.y + 22 * s, card.xMax - tx - 8 * s, 16 * s), descs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
@@ -170,9 +172,12 @@ namespace BrambleSong.Village
             }
         }
 
-        private static string InstrumentIcon(int i)
+        /// <summary>악기 그림. 등급이 오르면 최신 악기 그림(2등급 키보드·일렉 기타, 3등급 신시사이저).</summary>
+        private static string InstrumentIcon(Instrument inst, int grade)
         {
-            return i == 0 ? "icon.flute" : i == 1 ? "icon.drum" : "icon.harp";
+            if (grade >= 3) return "icon.synth";
+            if (grade == 2) return inst == Instrument.Harp ? "icon.guitar" : "icon.keyboard";
+            return inst == Instrument.Drum ? "icon.drum" : inst == Instrument.Harp ? "icon.harp" : "icon.flute";
         }
 
         private void Upgrade(Instrument inst)

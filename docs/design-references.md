@@ -38,6 +38,7 @@
 - Pokémon 도감 보상·Stardew Valley 박물관 기증 보상: 모은 수가 고비를 넘을 때마다 한 번씩 보상 → 의뢰 게시판 "수집 기록" 탭.
 - Rhythm Heaven·Melatonin(주고받기 리듬, https://www.gamedeveloper.com/design/finding-the-beat-through-environmental-cues-in-the-rhythm-game-melatonin): 노트 길 없이 화면 속 사물의 움직임과 소리로 박을 알려 준다. 우리는 괴물 몸짓(꼬리·앞발·귀·고개)이 부름이 되고 다음 마디에 대답하는 방식으로 따른다.
 - Rhythm Heaven 난이도 곡선: 같은 놀이를 뒤 단계에서 더 촘촘한 박과 엇박(당김음), 짧은 예고로 어렵게 한다. 우리는 라비 등급 ★1~5마다 부름 몸짓 수·엇박 비율·몸짓 종류·판정 폭·힌트를 한 단계씩 벌린다.
+- DJMAX·osu!mania 키 모드(4K·6K·8K): 키가 늘면 홈 줄 가운데(D F J K)에서 바깥(S L, A ;)으로 손가락을 넓힌다. 우리는 악기 등급마다 같은 순서로 키를 더하고, 옛 4키 번호는 그대로 둔다.
 - Wandersong(https://en.wikipedia.org/wiki/Wandersong): 정해진 악보 없이 노래 바퀴로 자유롭게 불어 세상과 이야기한다. 우리는 대답 마디의 빈 박을 자유 연주로 두고, 괴물 기분의 취향(좋아함·싫어함)을 알아내는 수집으로 잇는다.
 - 키 하나 = 가락 한 토막: 키가 음 하나면 "노트 치기"로 느껴진다는 시험 소감. 키는 가락의 모양만 고르고 음은 반주 화음이 정해, 무엇을 눌러도 곡처럼 들리게 했다.
 - Stardew Valley 동물·Slime Rancher: 돌본 생물이 다음 날 산물을 낸다 → 먹이를 먹은 목장 괴물이 아침에 고향 재료를 물어 온다(상한 4개로 값이 무너지지 않게).

@@ -137,6 +137,8 @@ namespace BrambleSong
         public InstrumentProbe Probe { get; private set; }
         public CalmSession Session { get; private set; }
         public Instrument CalmInstrument { get; private set; }
+        /// <summary>달래는 악기의 키 수(악기 등급, 공방에서 다듬기).</summary>
+        public int CalmKeyCount { get { return BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument)); } }
         public MonsterSpec CalmSpec { get; private set; }
         public TamingResult Result { get; private set; }
         public float CheerLeft { get; private set; }
@@ -405,7 +407,7 @@ namespace BrambleSong
             // 서식지 배경음악 대신 같은 서식지의 조용한 반주(화음만)를 튼다. 토막이 그 화음에서 음을 골라 어울린다.
             AudioService.StopMusic(0.6f);
             Player.Moving = false;
-            Player.HoldAction(ActionOf(Sound.Instrument));
+            Player.HoldAction(HeldAction(Sound.Instrument));
             var t = HiddenTarget();
             if (t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange) Tutorial.Report(TutorialSignal.BushInspected);
         }
@@ -432,7 +434,7 @@ namespace BrambleSong
             if (PlayInput.Cheer) Cheer();
             if (PlayInput.SwitchInstrument && Sound.Cycle(save))
             {
-                Player.HoldAction(ActionOf(Sound.Instrument));
+                Player.HoldAction(HeldAction(Sound.Instrument));
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
             if (DuetGate != null && Vector2.Distance(Player.transform.position, DuetGate.Pos) > HabitatGates.OpenRange + 2f) DuetGate = null;
@@ -1066,7 +1068,7 @@ namespace BrambleSong
             if (k < 0 || k > 2) return;
             var inst = (Instrument)k;
             var r = Probe.Try(inst, save.OwnedInstruments);
-            if (r != ProbeResult.NotOwned) Player.HoldAction(ActionOf(inst));
+            if (r != ProbeResult.NotOwned) Player.HoldAction(HeldAction(inst));
             switch (r)
             {
                 case ProbeResult.NotOwned:
@@ -1107,6 +1109,23 @@ namespace BrambleSong
             EndProbe();
             if (b != null) TargetFlees(b, Hud.Text("habitat.fled_probe", "엉뚱한 소리에 놀라 라비가 달아났어요."));
             return true;
+        }
+
+        /// <summary>
+        /// 목동이 드는 악기 그림. 악기 등급이 오르면 최신 악기로 바뀐다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
+        /// 2등급: 피리·북은 전자 키보드, 하프는 일렉 기타. 3등급: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
+        /// </summary>
+        private string HeldAction(Instrument i)
+        {
+            string act = ActionOf(i, save.InstrumentGradeOf(i));
+            return SpriteRegistry.HasFrame("player", act) ? act : ActionOf(i);
+        }
+
+        public static string ActionOf(Instrument i, int grade)
+        {
+            if (grade >= 3) return "act.synth";
+            if (grade == 2) return i == Instrument.Harp ? "act.guitar" : "act.keyboard";
+            return ActionOf(i);
         }
 
         public static string ActionOf(Instrument i)
@@ -1180,7 +1199,7 @@ namespace BrambleSong
             Phase = HabitatPhase.Calm;
             Player.Moving = false;
             ShowRevealed();
-            Player.HoldAction(ActionOf(instrument));
+            Player.HoldAction(HeldAction(instrument));
             Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
         }

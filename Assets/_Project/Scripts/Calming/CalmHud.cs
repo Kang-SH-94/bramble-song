@@ -16,6 +16,13 @@ namespace BrambleSong
         private const float PanelWidth = 600;
         /// <summary>세로 노트 길 한 줄의 너비(배율 1 기준).</summary>
         private const float LaneWidth = 38;
+        /// <summary>몸짓 방식 6키·8키에서 키 칸 하나의 너비. 키가 늘면 가운데 칸을 넓힌다(4키는 예전 너비 그대로).</summary>
+        private const float WideKeyWidth = 32;
+        /// <summary>
+        /// 지금 가운데 칸의 키 수. DrawCalm이 그리기 전에 정하고, 같은 프레임의 MessageColumn이 같은 너비를 쓴다.
+        /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int laneKeys = 4;
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 96;
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
@@ -75,6 +82,7 @@ namespace BrambleSong
             bpmText = null;
             bpmValue = -1;
             bpmGrade = -1;
+            laneKeys = 4;
             waitingSpecId = null;
             waitingBpm = 0;
             comboText = null;
@@ -151,7 +159,7 @@ namespace BrambleSong
             return DefaultRhythmLabels[i];
         }
 
-        private static readonly string[] DefaultRhythmLabels = { "D", "F", "J", "K" };
+        private static readonly string[] DefaultRhythmLabels = { "D", "F", "J", "K", "S", "L", "A", ";" };
 
         private static string GameInput_PlayLabel(int i)
         {
@@ -170,7 +178,7 @@ namespace BrambleSong
         /// <summary>가운데 노트 길의 바깥 테두리를 뺀 길 자리(배율 반영 화면 좌표).</summary>
         private static Rect LaneRect(Rect area, float s)
         {
-            float hw = LaneWidth * 4 * s;
+            float hw = (laneKeys > 4 ? WideKeyWidth * laneKeys : LaneWidth * 4) * s;
             return new Rect(Mathf.Round(area.center.x - hw / 2), area.y + HighwayTop * s, hw, area.height - (HighwayTop + 8) * s);
         }
 
@@ -207,6 +215,8 @@ namespace BrambleSong
             // 시작 키를 기다리는 중(Session 없음): 괴물 정보와 빈 노트 길, "누르면 시작" 안내만 그린다.
             bool waiting = ses == null;
             bool harmony = !waiting && ses.IsHarmony;
+            // 몸짓 방식은 악기 키 수(4·6·8)만큼 키 칸을 둔다. 줄 방식은 늘 4줄.
+            laneKeys = waiting ? (GestureRules.Enabled ? c.CalmKeyCount : 4) : (ses.Style == CalmStyle.GestureAnswer ? ses.KeyCount : 4);
 
             // 배치: 화면 가운데 세로 4줄 노트 길. 왼쪽 칸은 괴물(초상·이름·기분·연주법), 오른쪽 칸은 연주 상태(콤보·편안함·경계 가로 막대),
             // 두 칸은 같은 크기로 길 양옆에 붙여 좌우 균형을 맞춘다. 오른쪽 아래는 도움말, 왼쪽 아래는 알림 글 자리.
@@ -320,20 +330,25 @@ namespace BrambleSong
             // ---- 가운데: 노트 길. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선 ----
             Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.88f);
             Hud.Fill(lanes, harmony ? new Color(0.24f, 0.2f, 0.1f) : new Color(0.08f, 0.11f, 0.09f));
-            for (int i = 0; i < 4; i++)
+            // 몸짓 방식(시작 대기 화면)은 악기 키 수만큼 손가락 자리 순서로, 줄 방식은 4줄.
+            var columns = gesture ? GestureCalmHud.ColumnsFor(laneKeys) : GestureCalmHud.ColumnsFor(4);
+            float colW = lanes.width / columns.Length;
+            for (int col = 0; col < columns.Length; col++)
             {
-                float lx = lanes.x + i * LaneWidth * s;
+                int i = columns[col];
+                float lx = lanes.x + col * colW;
+                var laneColor = gesture ? GestureCalmHud.KindColors[i] : LaneColors[i];
                 bool pressed = c.LastLane == i && c.Elapsed - c.LastLaneAt < 0.12f;
-                if (i > 0) Hud.Fill(new Rect(lx, lanes.y, 1, lanes.height), new Color(1, 1, 1, 0.08f));
+                if (col > 0) Hud.Fill(new Rect(lx, lanes.y, 1, lanes.height), new Color(1, 1, 1, 0.08f));
                 // 누른 줄은 판정선 위가 잠깐 밝아진다.
                 if (pressed)
                 {
-                    var glow = LaneColors[i];
+                    var glow = laneColor;
                     glow.a = 0.25f;
-                    Hud.Fill(new Rect(lx, lanes.y, LaneWidth * s, hitY - lanes.y), glow);
+                    Hud.Fill(new Rect(lx, lanes.y, colW, hitY - lanes.y), glow);
                 }
-                var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
-                Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
+                var keyCell = new Rect(lx + 1, hitY + 6 * s, colW - 2, KeyRowHeight * s);
+                Hud.Fill(keyCell, pressed ? laneColor * 0.8f : new Color(0.14f, 0.2f, 0.16f));
                 Hud.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
                 // 몸짓 대답 방식은 키마다 가락 토막 이름, 길 방식은 북 곡이면 북 소리, 아니면 음 이름.
                 string laneName = gesture ? GestureCalmHud.PartName(i)
