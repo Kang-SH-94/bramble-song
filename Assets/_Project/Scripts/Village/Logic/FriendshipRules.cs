@@ -1,11 +1,11 @@
 // 역할: 마을 이웃과 친해지기. 이웃이 낸 의뢰를 마칠 때마다 그 이웃의 마음(♥)이 하나 오르고, 세 개마다 선물을 준다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). RequestRules.Complete가 부르고, 의뢰 카드·말 걸기 안내가 마음 수를 보여 준다.
-// 왜: 의뢰가 냥·재료로 끝나면 금방 같은 일의 반복이 된다. 누구의 부탁을 들어줬는지가 쌓여 이웃마다 다른 선물과
+// 왜: 의뢰가 멜·재료로 끝나면 금방 같은 일의 반복이 된다. 누구의 부탁을 들어줬는지가 쌓여 이웃마다 다른 선물과
 //     새 이야기(약초꾼 미루는 드문 괴물 소문)로 이어지게 해서 오래 가는 목표를 하나 더 둔다.
 // 참고: Stardew Valley 친밀도 하트(선물·부탁으로 오르고 단계마다 편지·선물), Animal Crossing 주민 우정.
 namespace BrambleSong.Logic
 {
-    /// <summary>이웃 선물 하나: 냥과 재료 한 가지.</summary>
+    /// <summary>이웃 선물 하나: 멜과 재료 한 가지.</summary>
     public struct FriendGift
     {
         public int Coins;
@@ -48,7 +48,7 @@ namespace BrambleSong.Logic
             return tier;
         }
 
-        /// <summary>이웃마다 일에 맞는 선물. 단계가 오를수록 드문 재료(돌·송곳니)와 냥이 는다.</summary>
+        /// <summary>이웃마다 일에 맞는 선물. 단계가 오를수록 드문 재료(돌·송곳니)와 멜이 는다.</summary>
         public static FriendGift GiftOf(NeighborId id, int tier)
         {
             switch (id)

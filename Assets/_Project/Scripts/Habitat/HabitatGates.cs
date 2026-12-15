@@ -106,7 +106,7 @@ namespace BrambleSong
             lines.Add(Hud.Format("gate.opened." + g.Spot.Kind.ToString().ToLowerInvariant(), "{0} 열었어요!", who));
             if (r.EggSpecies != null)
                 lines.Add(Hud.Format("gate.egg", "{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.", HintText.MonsterName(r.EggSpecies)));
-            if (r.Coins > 0) lines.Add(Hud.Format("gate.coins", "+{0}냥", r.Coins));
+            if (r.Coins > 0) lines.Add(Hud.Format("gate.coins", "+{0}멜", r.Coins));
             foreach (var m in r.Materials) lines.Add(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(m.Kind), m.Amount));
             ctrl.NoteGateReward(r);
             return lines;

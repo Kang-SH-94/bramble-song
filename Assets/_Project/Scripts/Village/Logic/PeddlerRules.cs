@@ -52,7 +52,7 @@ namespace BrambleSong.Logic
             return Math.Max(VisitEvery, next);
         }
 
-        /// <summary>재료 하나 값(냥). 덤불에서 흔한 것일수록 싸고, 사나운 괴물에게서만 나오는 송곳니는 비싸다.</summary>
+        /// <summary>재료 하나 값(멜). 덤불에서 흔한 것일수록 싸고, 사나운 괴물에게서만 나오는 송곳니는 비싸다.</summary>
         public static int UnitPrice(CraftMaterial m)
         {
             switch (m)

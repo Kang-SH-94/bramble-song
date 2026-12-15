@@ -200,7 +200,7 @@ namespace BrambleSong.UI
 
         /// <summary>
         /// 글자만 그린다. GUI.Label 대신 쓰는 이유: Label은 마우스가 올라가면 hover(올림) 상태 색으로 바뀔 수 있어
-        /// 제목 같은 그냥 글이 버튼처럼 반응해 보였다. 칸이 골라졌는지는 Item이 바탕색으로 따로 보여 준다.
+        /// 제목 같은 그멜 글이 버튼처럼 반응해 보였다. 칸이 골라졌는지는 Item이 바탕색으로 따로 보여 준다.
         /// </summary>
         private static void DrawPlain(Rect rect, string text, GUIStyle style)
         {

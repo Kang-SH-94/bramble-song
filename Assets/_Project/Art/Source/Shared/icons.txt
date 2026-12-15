@@ -1,4 +1,4 @@
-# 화면(UI) 아이콘 12×12: 악기, 먹이, 냥, 기분. 피벗은 가운데. 글 없이 모양만으로 읽히게 그린다.
+# 화면(UI) 아이콘 12×12: 악기, 먹이, 멜, 기분. 피벗은 가운데. 글 없이 모양만으로 읽히게 그린다.
 colors D=r1 E=e5 G=y2 N=c0 R=r2 V=e3 W=e4 X=o1 Y=y1 a=b2 b=ink2 c=b3 d=g1 e=p0 g=p1 h=y3 i=g2 j=y2 k=k2 l=c1 m=g3 n=g4 o=ink p=b1 q=r1 r=r2 s=e0 t=e1 u=e2 v=r0 x=o2 z=y0
 
 sprite icon.flute

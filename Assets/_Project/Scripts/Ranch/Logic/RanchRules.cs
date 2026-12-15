@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
 
     public static class RanchRules
     {
-        /// <param name="pantryLevel">먹이 창고 레벨. 2 이상이면 1냥 싸다.</param>
+        /// <param name="pantryLevel">먹이 창고 레벨. 2 이상이면 1멜 싸다.</param>
         public static int FoodCost(Food food, int pantryLevel = 1)
         {
             int cost = food == Food.Berry ? 3 : 4;

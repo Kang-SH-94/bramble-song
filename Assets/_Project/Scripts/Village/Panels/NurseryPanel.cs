@@ -62,7 +62,7 @@ namespace BrambleSong.Village
             var b = save.FindMonster(pickB);
             check = VillageRules.CheckBreed(save, a, b);
             pairText = (a != null ? VillageText.MonsterName(a.SpeciesId) : "?") + " + " + (b != null ? VillageText.MonsterName(b.SpeciesId) : "?");
-            breedLabel = VillageText.Format("village.nursery.breed", "짝짓기 {0}냥", RanchRules.BreedCost);
+            breedLabel = VillageText.Format("village.nursery.breed", "짝짓기 {0}멜", RanchRules.BreedCost);
             reason = check != BreedCheck.Ok && (a != null || b != null) ? VillageText.BreedReason(check) : null;
             names.Clear(); levels.Clear(); portraits.Clear(); eggTexts.Clear();
             foreach (var m in save.Ranch)
