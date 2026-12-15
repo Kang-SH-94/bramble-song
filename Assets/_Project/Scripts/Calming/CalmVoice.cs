@@ -272,7 +272,7 @@ namespace BrambleSong
         }
 
         /// <summary>모든 박(부름·세기·대답)에 끊김 없이 나는 은은한 박 소리 음량. 귀가 박을 계속 따라가게 하는 메트로놈.</summary>
-        public const float GuideTickVolume = 0.35f;
+        public const float GuideTickVolume = 0.45f;
 
         /// <summary>세기 마디(4·3·2·1)에 가이드 박 위로 얹는 세기 소리 음량. 마지막 박("1")은 높은 음으로 강세.</summary>
         public const float CountLayerVolume = 0.8f;
@@ -297,7 +297,7 @@ namespace BrambleSong
                 if (t >= now - 0.05)
                 {
                     double dsp = DspAt(t);
-                    if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmCountIn, dsp, GuideTickVolume);
+                    if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmGuide, dsp, GuideTickVolume);
                     int countIndex = guideBeat - GestureRules.CallBeats;
                     if (countIndex >= 0 && countIndex < GestureRules.GapBeats)
                     {

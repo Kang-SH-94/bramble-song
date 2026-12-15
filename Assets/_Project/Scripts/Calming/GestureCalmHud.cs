@@ -510,9 +510,10 @@ namespace BrambleSong
             for (int i = 0; i < 4; i++)
             {
                 var cell = new Rect(row.x + i * slotW + 2 * s, row.y, slotW - 4 * s, row.height);
-                // 박 i는 칸 i의 가운데(SlotCell)라, 그 박 앞뒤 반 박 동안 칸을 밝힌다(예전엔 박이 온 뒤에야 밝아져 눈이 박보다 늦었다).
-                bool on = current >= i - 0.5 && current < i + 0.5;
-                Hud.Fill(cell, on ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.04f));
+                // 칸은 박 순간(지나가는 선이 칸 가운데에 닿을 때)에 번쩍이고 그 박 동안 흐려진다(BeatGlowRules).
+                // 예전엔 박 반 박 앞에서 밝아져 화면이 가이드 박 소리 사이에 바뀌었다(시험 소감 "노트 움직임과 박이 안 맞음").
+                bool on = BeatGlowRules.IsCurrent(current, i);
+                Hud.Fill(cell, new Color(1, 1, 1, BeatGlowRules.Glow(current, i)));
                 // 박 점: 칸 아래 가운데. 지금 박이면 밝다.
                 Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
                 // 반 박 눈금(칸 사이)

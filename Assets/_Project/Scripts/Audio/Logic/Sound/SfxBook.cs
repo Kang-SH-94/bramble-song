@@ -72,6 +72,9 @@ namespace BrambleSong.Logic.Sound
             // 세는 박은 "가이드"라 판정 소리보다 또렷하게: 나무 실로폰 음. 예전 0.03초 째깍은 반주에 묻혀 세는 동안 아무 소리도 안 들렸다(시험 소감).
             yield return Tonal(SoundKeys.CalmCountIn, 0.5, 0.1, Voice.Marimba, "G5:.14");
             yield return Tonal(SoundKeys.CalmCountInAccent, 0.55, 0.15, Voice.Marimba, "C6:.18");
+            // 몸짓 달래기 가이드 박: 울림 없는 짧은 나무 블록(테두리 치는 소리). 나무 실로폰은 울림이 남아 종소리처럼 들렸다(시험 소감).
+            // 시작이 바로 세게 나는 소리라 박 자리가 또렷하다.
+            yield return Tonal(SoundKeys.CalmGuide, 0.42, 0, Voice.Rim, "C5:.06");
             yield return Tonal(SoundKeys.CalmGo, 0.34, 0.4, Voice.Bell, "C6:.5", "G5:.5");
             yield return Tonal(SoundKeys.CalmPerfect, 0.18, 0.25, Voice.MusicBox, "G6:.08");
             yield return Tonal(SoundKeys.CalmGood, 0.12, 0.15, Voice.MusicBox, "D6:.06");

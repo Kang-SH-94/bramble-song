@@ -13,6 +13,7 @@ namespace BrambleSong.Tests
         private static readonly Dictionary<int, uint> KnownFingerprints = new Dictionary<int, uint>
         {
             { 13, 0xd5801d84u },
+            { 14, 0xf353de13u },
         };
 
         [Test]

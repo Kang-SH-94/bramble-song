@@ -75,6 +75,7 @@ namespace BrambleSong.Logic.Sound
         // 달래기
         public const string CalmCountIn = "calm.countin";
         public const string CalmCountInAccent = "calm.countin.accent";
+        public const string CalmGuide = "calm.guide";             // 몸짓 달래기 가이드 박(짧은 나무 블록)
         public const string CalmGo = "calm.go";
         public const string CalmPerfect = "calm.perfect";
         public const string CalmGood = "calm.good";
