@@ -1,0 +1,208 @@
+// 역할: 서식지 구역 규칙 테스트 (모양이 서식지마다 다름, 모든 덤불·막힌 자리·출구에 걸어서 닿음, 같은 씨앗 같은 구역,
+//       출구 짝(다음 구역·자물쇠·샛길), 저장 번호가 구역끼리 겹치지 않음).
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class ZoneRulesTests
+    {
+        private static readonly HabitatId[] Habitats = { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave };
+
+        private static IEnumerable<HabitatSpec> AllZones()
+        {
+            foreach (var h in Habitats)
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++) yield return HabitatCatalog.Zone(h, z);
+        }
+
+        [Test]
+        public void EveryZoneHasEnoughBushesAndGates()
+        {
+            foreach (var zone in AllZones())
+            {
+                Assert.GreaterOrEqual(zone.Spots.Length, 8, zone.Id + " " + zone.Zone + " 덤불이 너무 적다");
+                Assert.AreEqual(ZoneRules.GatesPerZone, zone.Gates.Length, zone.Id + " " + zone.Zone);
+            }
+        }
+
+        [Test]
+        public void EverySpotGateAndExitIsReachableFromEntrance()
+        {
+            foreach (var zone in AllZones())
+            {
+                var layout = HabitatLayout.Generate(zone);
+                string at = zone.Id + " " + zone.Zone;
+                Assert.IsFalse(layout.IsBlocked(zone.Entrance.X, zone.Entrance.Y), at + " 입구가 막혔다");
+                foreach (var s in zone.Spots)
+                {
+                    Assert.IsFalse(layout.IsBlocked(s.X, s.Y), at + " 덤불 칸이 막혔다");
+                    Assert.IsTrue(layout.Reachable(zone.Entrance, s), at + " 덤불에 못 간다 " + s.X + "," + s.Y);
+                }
+                foreach (var g in zone.Gates)
+                {
+                    // 막힌 자리 바로 아래 칸(서서 여는 자리)까지 걸어갈 수 있어야 한다.
+                    Assert.IsTrue(layout.Reachable(zone.Entrance, new GridPoint(g.At.X, g.At.Y - 1)), at + " 막힌 자리 앞에 못 간다");
+                }
+                foreach (var e in zone.Exits)
+                    Assert.IsTrue(layout.Reachable(zone.Entrance, e.At), at + " 출구 " + e.Kind + "에 못 간다");
+            }
+        }
+
+        [Test]
+        public void ZonesAreDeterministic()
+        {
+            List<ZoneExit> a, b;
+            var m1 = ZoneRules.BuildMap(HabitatId.Swamp, 1, out a);
+            var m2 = ZoneRules.BuildMap(HabitatId.Swamp, 1, out b);
+            for (int x = 0; x < ZoneMap.W; x++)
+                for (int y = 0; y < ZoneMap.H; y++) Assert.AreEqual(m1.At(x, y), m2.At(x, y));
+            Assert.AreEqual(a.Count, b.Count);
+        }
+
+        [Test]
+        public void HabitatsHaveDifferentShapes()
+        {
+            // 서식지마다 모양 규칙이 달라야 한다(사용자: 구조가 다 똑같은 모양이면 안 된다).
+            var shapes = new HashSet<ZoneShape>();
+            foreach (var h in Habitats) shapes.Add(ZoneRules.ShapeOf(h));
+            Assert.AreEqual(4, shapes.Count);
+            // 늪은 물이, 샘가는 개울이 있어야 하고, 숲속 빈터는 물이 없다.
+            Assert.Greater(Count(HabitatCatalog.Zone(HabitatId.Swamp, 0).Map, ZoneTerrain.Water), 200);
+            Assert.Greater(Count(HabitatCatalog.Zone(HabitatId.Spring, 0).Map, ZoneTerrain.Water), 40);
+            Assert.AreEqual(0, Count(HabitatCatalog.Zone(HabitatId.Glade, 0).Map, ZoneTerrain.Water));
+        }
+
+        [Test]
+        public void ZonesOfOneHabitatDiffer()
+        {
+            var a = HabitatCatalog.Zone(HabitatId.Glade, 0).Map;
+            var b = HabitatCatalog.Zone(HabitatId.Glade, 1).Map;
+            int diff = 0;
+            for (int x = 0; x < ZoneMap.W; x++)
+                for (int y = 0; y < ZoneMap.H; y++) if (a.At(x, y) != b.At(x, y)) diff++;
+            Assert.Greater(diff, 300);
+        }
+
+        [Test]
+        public void ExitsLinkZonesInOrder()
+        {
+            foreach (var h in Habitats)
+            {
+                var z0 = HabitatCatalog.Zone(h, 0);
+                var z1 = HabitatCatalog.Zone(h, 1);
+                var z2 = HabitatCatalog.Zone(h, 2);
+                Assert.AreEqual(ZoneExitKind.Village, z0.Exits[0].Kind);
+                var next0 = Find(z0, ZoneExitKind.Next);
+                Assert.AreEqual(1, next0.ToZone);
+                Assert.IsFalse(next0.Locked, "1구역 → 2구역은 열려 있다");
+                var next1 = Find(z1, ZoneExitKind.Next);
+                Assert.AreEqual(2, next1.ToZone);
+                Assert.IsTrue(next1.Locked, "3구역 입구는 동료 능력 자물쇠");
+                Assert.AreEqual(ZoneRules.LockOf(h), next1.LockKind);
+                Assert.IsNull(Find(z2, ZoneExitKind.Next), "3구역이 끝");
+                // 샛길: 2구역끼리, 짝끼리 서로 반대쪽 가장자리.
+                var side = Find(z1, ZoneExitKind.Side);
+                Assert.IsNotNull(side);
+                Assert.IsTrue(side.NeedsSong);
+                Assert.AreEqual(ZoneRules.SidePartner(h), side.ToHabitat);
+                var back = Find(HabitatCatalog.Zone(side.ToHabitat, 1), ZoneExitKind.Side);
+                Assert.AreEqual(h, back.ToHabitat);
+                Assert.AreNotEqual(side.Side, back.Side);
+                Assert.IsNull(Find(z0, ZoneExitKind.Side));
+            }
+        }
+
+        [Test]
+        public void SideArrivalLandsOnWalkableCell()
+        {
+            foreach (var h in Habitats)
+            {
+                var z1 = HabitatCatalog.Zone(h, 1);
+                var c = ZoneRules.ArrivalCell(z1, ZoneExitKind.Side);
+                var layout = HabitatLayout.Generate(z1);
+                Assert.IsFalse(layout.IsBlocked(c.X, c.Y), h + " 샛길 도착 칸이 막혔다");
+                Assert.IsTrue(layout.Reachable(z1.Entrance, c));
+            }
+        }
+
+        [Test]
+        public void SaveSpotNumbersDoNotOverlapBetweenZones()
+        {
+            // 오늘 주운 덤불·연 막힌 자리 기록(서식지×100 + 번호)이 구역끼리, 덤불과 막힌 자리끼리 겹치면
+            // 1구역 덤불을 주웠더니 2구역 덤불도 주운 것으로 보인다.
+            var used = new HashSet<int>();
+            for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+            {
+                var zone = HabitatCatalog.Zone(HabitatId.Glade, z);
+                for (int i = 0; i < zone.Spots.Length; i++) Assert.IsTrue(used.Add(zone.SpotOffset + i));
+                for (int i = 0; i < zone.Gates.Length; i++) Assert.IsTrue(used.Add(GateRules.SpotIndexBase + zone.GateOffset + i));
+            }
+            foreach (var n in used) Assert.Less(n, 100, "다른 서식지 번호와 겹친다");
+            foreach (var n in used) if (n < GateRules.SpotIndexBase) Assert.Less(n, GateRules.SpotIndexBase);
+        }
+
+        [Test]
+        public void FirstZoneKeepsOldEncounterSeed()
+        {
+            // 1구역은 예전 한 판과 같은 씨앗(구역 번호 0을 섞어도 그대로)이라 같은 날 같은 라비가 고른다.
+            var ctx = new VisitContext { Day = 4, Time = TimeSlot.Morning, Weather = DayRules.WeatherOf(4) };
+            var old = EncounterRules.Plan(HabitatCatalog.Get(HabitatId.Glade), ctx);
+            var zone = EncounterRules.Plan(HabitatCatalog.Zone(HabitatId.Glade, 0), ctx);
+            Assert.AreEqual(old.TargetId, zone.TargetId);
+            Assert.AreEqual(old.FierceId, zone.FierceId);
+        }
+
+        [Test]
+        public void DeeperZonesAreALittleMoreDangerous()
+        {
+            var z0 = HabitatCatalog.Zone(HabitatId.Swamp, 0);
+            var z2 = HabitatCatalog.Zone(HabitatId.Swamp, 2);
+            Assert.Greater(z2.Danger(TimeSlot.Night), z0.Danger(TimeSlot.Night));
+        }
+
+        [Test]
+        public void TrailsAndEventsWorkInZones()
+        {
+            // 흔적 길과 우연한 사건이 구역 입구 기준으로 자리를 찾는다(예전 고정 입구 칸은 구역에서 벽일 수 있다).
+            int trails = 0, events = 0;
+            foreach (var zone in AllZones())
+            {
+                var layout = HabitatLayout.Generate(zone);
+                for (int day = 1; day <= 6; day++)
+                {
+                    var ctx = new VisitContext { Day = day, Time = TimeSlot.Day, Weather = DayRules.WeatherOf(day), CompanionSpecies = new List<string>() };
+                    var plan = EncounterRules.Plan(zone, ctx);
+                    var t = TrailRules.Plan(zone, layout, ctx, plan, false);
+                    if (t != null)
+                    {
+                        trails++;
+                        foreach (var m in t.Marks) Assert.IsTrue(layout.Reachable(zone.Entrance, m), zone.Id + " " + zone.Zone + " 흔적에 못 간다");
+                    }
+                    var ev = HabitatEventRules.Plan(zone, layout, ctx, new List<GridPoint>());
+                    if (ev != null && ev.Kind != HabitatEventKind.None)
+                    {
+                        events++;
+                        Assert.IsTrue(layout.Reachable(zone.Entrance, ev.At), zone.Id + " " + zone.Zone + " 사건 자리에 못 간다");
+                    }
+                }
+            }
+            Assert.Greater(trails, 0);
+            Assert.Greater(events, 0);
+        }
+
+        private static ZoneExit Find(HabitatSpec zone, ZoneExitKind kind)
+        {
+            foreach (var e in zone.Exits) if (e.Kind == kind) return e;
+            return null;
+        }
+
+        private static int Count(ZoneMap map, ZoneTerrain t)
+        {
+            int n = 0;
+            for (int x = 0; x < ZoneMap.W; x++)
+                for (int y = 0; y < ZoneMap.H; y++) if (map.At(x, y) == t) n++;
+            return n;
+        }
+    }
+}

@@ -117,6 +117,22 @@ namespace BrambleSong
         public HabitatTrail Trail { get; private set; }
         /// <summary>막힌 자리(동료 능력·힘으로 여는 곳). HabitatGates가 그림과 열기를 맡는다.</summary>
         public HabitatGates Gates { get; private set; }
+        /// <summary>나가는 길(마을로, 더 깊은 구역으로, 샛길)과 이정표.</summary>
+        public HabitatExits Exits { get; private set; }
+        /// <summary>곁에 있는 나가는 길(없으면 null). 안내 글과 [E]에 쓴다.</summary>
+        public ZoneExit ExitHere { get; private set; }
+
+        /// <summary>화면에 보이는 이름: "숲속 빈터 1 · 솔바람 들머리". 구역을 끄면 서식지 이름만.</summary>
+        public string ZoneName
+        {
+            get
+            {
+                string h = HintText.HabitatName(Habitat.Id);
+                if (Habitat.Map == null) return h;
+                return Hud.Format("zone.title", "{0} {1} · {2}", h, Habitat.Zone + 1, Hud.Text(ZoneRules.NameKey(Habitat.Id, Habitat.Zone), ""));
+            }
+        }
+
         /// <summary>목동의 연주(연주 자세, 가락 토막 소리). 서식지의 거의 모든 행동은 가락 토막으로 한다.</summary>
         public HabitatPlayer Sound { get; private set; }
         /// <summary>이번 방문의 우연한 사건(노래하는 돌, 지나가는 무리). 없으면 null.</summary>
@@ -167,6 +183,7 @@ namespace BrambleSong
         private readonly List<Vector2> trail = new List<Vector2>();
         private float trailTimer;
         private int scheduledLoops;
+        private int devExitIndex;
 
         // ---- 몸짓 방식 달래기의 소리: 키 하나 = 가락 한 토막(PhraseBook), 음은 반주 화음에서 고른다 ----
         // 기분(Mood)마다 곡이 달라 조·화음·빠르기가 바뀐다. 칸 = Mood 번호. 달래기 시작 때 한 번씩만 만든다.
@@ -192,12 +209,16 @@ namespace BrambleSong
         {
             root = gameRoot;
             save = root.Save;
-            Habitat = HabitatCatalog.Get(habitatId);
+            // 구역: 지도에서 들어오면 1구역, 구역 출구로 왔으면 맡겨 둔 구역(HabitatZoneTravel).
+            ZoneExitKind arrival;
+            VisitSummary carried;
+            int zone = HabitatZoneTravel.Take(out arrival, out carried);
+            Habitat = ZoneRules.Enabled ? HabitatCatalog.Zone(habitatId, zone) : HabitatCatalog.Get(habitatId);
             Time = time;
             Weather = DayRules.WeatherOf(save.Day);
             random = new SeededRandom(EncounterRules.Seed(save.Day, time, habitatId) * 31 + 7);
             layout = HabitatLayout.Generate(Habitat);
-            summary = new VisitSummary { Habitat = habitatId, Time = time };
+            summary = carried ?? new VisitSummary { Habitat = habitatId, Time = time };
 
             var ctx = MakeContext(root, time);
             Plan = EncounterRules.Plan(Habitat, ctx);
@@ -208,8 +229,10 @@ namespace BrambleSong
 
             HabitatWorld.Build(transform, Habitat, layout);
             Gates = HabitatGates.Create(transform, Habitat, save);
+            Exits = HabitatExits.Create(transform, Habitat);
             BuildBushes();
-            var start = new Vector2(HabitatCatalog.Entrance.X + 0.5f, HabitatCatalog.Entrance.Y + 1.5f);
+            var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
+            var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side ? 0.5f : 1.5f));
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
@@ -234,7 +257,7 @@ namespace BrambleSong
             // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
             gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
 
-            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
+            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Text("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요."));
             if (Trail != null) Say(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
@@ -374,13 +397,14 @@ namespace BrambleSong
             }
             MovePlayer(dt);
             UpdateFootsteps(dt);
-            NearExit = Mathf.Abs(Player.transform.position.x - (HabitatCatalog.Entrance.X + 0.5f)) < 2.2f && Player.transform.position.y < HabitatCatalog.Entrance.Y + 1.4f;
+            ExitHere = Exits.Near(Player.transform.position);
+            NearExit = ExitHere != null;
 
             if (PlayInput.Cheer) Cheer();
             if (!PlayInput.Interact) return;
-            if (NearExit)
+            if (ExitHere != null)
             {
-                Leave();
+                UseExit(ExitHere);
                 return;
             }
             if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
@@ -591,6 +615,13 @@ namespace BrambleSong
             var id = SongRules.Match(Sound.Recent, save.KnownSongs);
             if (!id.HasValue) return;
             Sound.Recent.Clear();
+            // 샛길 곁에서 부른 곡은 덤불에 덮인 샛길을 연다(곡 효과를 이미 썼어도 열린다).
+            if (!Exits.SideOpened && Exits.SideNear(Player.transform.position, SideSongRange) != null)
+            {
+                Exits.SideOpened = true;
+                AudioService.PlaySfx(SoundKeys.CalmHarmony);
+                Say(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"));
+            }
             int i = (int)id.Value;
             string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
             if (i < songUsed.Length && songUsed[i])
@@ -764,14 +795,14 @@ namespace BrambleSong
         private bool BushHasSomething(BushSpot b)
         {
             return EncounterRules.BushHasSomething(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null,
-                VillageRules.IsSpotGathered(save, Habitat.Id, b.Index), b.Examined);
+                VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index), b.Examined);
         }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
         public string InteractPrompt()
         {
             if (Phase != HabitatPhase.Explore) return null;
-            if (NearExit) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            if (ExitHere != null) return ExitPrompt(ExitHere);
             if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
                 return Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
@@ -997,7 +1028,7 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
             b.RustleUntil = Elapsed + 0.6f;
             MaterialCost got;
-            if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
+            if (VillageRules.TryGather(save, Habitat.Id, Habitat.SpotOffset + b.Index, random, out got))
             {
                 if (HasAbility(CompanionAbility.Forage))
                 {
@@ -2037,6 +2068,62 @@ namespace BrambleSong
 
         // ---------- 나가기 ----------
 
+        /// <summary>샛길 이정표에서 이 거리(타일) 안에서 악보 곡을 불면 샛길이 열린다.</summary>
+        public const float SideSongRange = 5f;
+
+        private string ExitPrompt(ZoneExit e)
+        {
+            if (e.Kind == ZoneExitKind.Village) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            var to = HabitatCatalog.Zone(e.ToHabitat, e.ToZone);
+            string name = Hud.Text(ZoneRules.NameKey(to.Id, to.Zone), "");
+            return Hud.Format("zone.prompt.go", "{0}(으)로 가기", name);
+        }
+
+        /// <summary>나가는 길을 쓴다: 마을 길은 서식지를 나가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
+        private void UseExit(ZoneExit e)
+        {
+            if (e.Kind == ZoneExitKind.Village)
+            {
+                Leave();
+                return;
+            }
+            if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
+            {
+                Say(Hud.Text("zone.locked", "길이 막혀 있어요."));
+                Say(HabitatGates.NeedText(e.LockKind));
+                return;
+            }
+            if (e.NeedsSong && !Exits.SideOpened)
+            {
+                Say(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
+                return;
+            }
+            if (root.Day.NextSlot > (int)TimeSlot.Night)
+            {
+                Say(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
+                return;
+            }
+            TravelTo(e);
+        }
+
+        /// <summary>
+        /// 다른 구역으로 옮긴다: 시간대가 하나 흐르고(지도에서 서식지를 고를 때와 같다), 이번 나들이 결과는 그대로 이어진다.
+        /// 서식지 화면을 새로 만들므로 이 함수 뒤에는 아무것도 하지 않는다.
+        /// </summary>
+        private void TravelTo(ZoneExit e)
+        {
+            CalmSound.Current.StopMusic();
+            LowerInstrument();
+            Sound.Silence();
+            AudioService.PlaySfx(SoundKeys.MapTravel);
+            HabitatZoneTravel.Set(e.ToZone, e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : ZoneExitKind.Next, summary);
+            root.PendingHabitat = e.ToHabitat;
+            root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
+            root.Day.NextSlot++;
+            root.StoreSave(); // 구역에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기, 지도와 같다).
+            root.GoTo(GameScreen.Habitat);
+        }
+
         private void Leave()
         {
             int exp = EncounterRules.VisitExp(wonFight, tamedFierce);
@@ -2065,7 +2152,7 @@ namespace BrambleSong
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
-        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기.
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -2110,6 +2197,21 @@ namespace BrambleSong
                     if (!SongRules.Known(save, id)) save.KnownSongs.Add((int)id);
                 }
                 Say("[시험] 악보 곡을 모두 알게 됐어요.");
+            }
+            if (k.f8Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
+            {
+                // 다음 구역 길(없으면 샛길) 끝으로 순간이동. 누를 때마다 다음 출구로 돈다.
+                int n = Exits.Exits.Count;
+                for (int step = 1; step <= n; step++)
+                {
+                    var e = Exits.Exits[(devExitIndex + step) % n];
+                    if (e.Kind == ZoneExitKind.Village) continue;
+                    devExitIndex = Exits.Exits.IndexOf(e);
+                    float ox = e.Side == 2 ? 1.6f : e.Side == 3 ? -1.6f : 0, oy = e.Side == 1 ? -1.6f : e.Side == 0 ? 1.6f : 0;
+                    Player.transform.position = new Vector2(e.At.X + 0.5f + ox, e.At.Y + 0.5f + oy);
+                    Say("[시험] 구역 출구 앞으로 왔어요.");
+                    break;
+                }
             }
             if (k.f5Key.wasPressedThisFrame && Fierce != null && !Fierce.Tamed)
             {

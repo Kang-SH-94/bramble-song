@@ -135,7 +135,8 @@ namespace BrambleSong.Logic
 
         public static VisitPlan Plan(HabitatSpec habitat, VisitContext ctx)
         {
-            var rng = new SeededRandom(Mix(Seed(ctx.Day, ctx.Time, habitat.Id)));
+            // 구역마다 숨는 라비·흔적이 달라지게 구역 번호를 섞는다(1구역은 예전과 같은 씨앗).
+            var rng = new SeededRandom(Mix(Seed(ctx.Day, ctx.Time, habitat.Id) + habitat.Zone * 7393));
             var plan = new VisitPlan { Habitat = habitat.Id, Time = ctx.Time };
             var spots = new List<GridPoint>(habitat.Spots);
 

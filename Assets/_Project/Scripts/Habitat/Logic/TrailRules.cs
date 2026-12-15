@@ -71,7 +71,7 @@ namespace BrambleSong.Logic
                 if (CanLead(MonsterCatalog.All[id], habitat.Id, ctx)) leads.Add(id);
             if (leads.Count == 0) return null;
 
-            var e = HabitatCatalog.Entrance;
+            var e = habitat.Entrance;
             var dens = new List<int>();
             for (int i = 0; i < habitat.Spots.Length; i++)
             {
@@ -143,7 +143,7 @@ namespace BrambleSong.Logic
                     if (!FarFrom(habitat.Spots, x, y, KeepAwayFromSpots)) continue;
                     if (avoid != null && !FarFrom(avoid, x, y, KeepAwayFromSpots)) continue;
                     if (!FarFrom(taken, x, y, MinMarkGap)) continue;
-                    var e = HabitatCatalog.Entrance;
+                    var e = habitat.Entrance;
                     if (Dist(x, y, e.X, e.Y) < 4) continue;
                     if (Dist(x, y, den.X, den.Y) > maxDenDist) continue;
                     double d = Dist(x, y, tx, ty);

@@ -14,7 +14,8 @@ namespace BrambleSong
         // OnGUI는 한 프레임에 여러 번 불려서 매번 합치면 서식지에서 가비지가 계속 쌓인다(끊김 원인).
         private string topLine, timeText, weatherText, cheerWaitText;
         private int topLineAlive = -1, cheerWaitSeconds = -1;
-        private Language topLineLang, cheerWaitLang;
+        private Language topLineLang, cheerWaitLang, zoneTitleLang;
+        private string zoneTitle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -60,7 +61,14 @@ namespace BrambleSong
             Hud.Box(r);
             UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 16 * s, 16 * s), UiIcon.Leaf, UiSkin.Good);
             var nameStyle = Hud.Style(12, TextAnchor.MiddleLeft, true);
-            UiSkin.Label(new Rect(r.x + 32 * s, r.y + 7 * s, r.width - 40 * s, 20 * s), HintText.HabitatName(ctrl.Habitat.Id), nameStyle, UiSkin.Accent);
+            var nameLang = BrambleSong.Localization.Loc.Current;
+            if (zoneTitle == null || nameLang != zoneTitleLang)
+            {
+                // 구역 이름("숲속 빈터 1 · 솔바람 들머리")은 언어가 바뀔 때만 만든다(매 프레임 문자열을 만들지 않게).
+                zoneTitle = ctrl.ZoneName;
+                zoneTitleLang = nameLang;
+            }
+            UiSkin.Label(new Rect(r.x + 32 * s, r.y + 7 * s, r.width - 40 * s, 20 * s), zoneTitle, nameStyle, UiSkin.Accent);
             int alive = 0;
             for (int i = 0; i < ctrl.Companions.Count; i++) if (!ctrl.Companions[i].Down) alive++;
             var lang = BrambleSong.Localization.Loc.Current;

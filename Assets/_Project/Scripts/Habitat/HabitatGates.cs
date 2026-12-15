@@ -17,6 +17,8 @@ namespace BrambleSong
         public sealed class Gate
         {
             public int Index;
+            /// <summary>오늘 연 자리 기록 번호(구역마다 겹치지 않게 HabitatSpec.GateOffset을 더한 값).</summary>
+            public int SaveIndex;
             public GateSpot Spot;
             public Vector2 Pos;
             public SpriteRenderer Renderer;
@@ -40,7 +42,8 @@ namespace BrambleSong
                 g.closedSprites[i] = SpriteRegistry.Get(key);
                 g.openSprites[i] = SpriteRegistry.Get(key + ".open.0");
                 gate.Renderer = HabitatWorld.Place(parent, key, gate.Pos);
-                gate.Opened = GateRules.OpenedToday(save, habitat.Id, i);
+                gate.SaveIndex = habitat.GateOffset + i;
+                gate.Opened = GateRules.OpenedToday(save, habitat.Id, gate.SaveIndex);
                 gate.Renderer.sprite = gate.Opened ? g.openSprites[i] : g.closedSprites[i];
                 // 흙더미·진흙 웅덩이는 바닥에 붙은 그림이라 사람·괴물 뒤에 그린다.
                 if (GateRules.Footprint(spot.Kind) == 0 || spot.Kind == GateKind.DeepMud) gate.Renderer.sortingOrder = -55;
@@ -99,7 +102,7 @@ namespace BrambleSong
                 return lines;
             }
             helper = HelperFor(g.Spot.Kind, ctrl.Companions);
-            var r = GateRules.Open(save, ctrl.Habitat.Id, g.Index, g.Spot.Kind, random);
+            var r = GateRules.Open(save, ctrl.Habitat.Id, g.SaveIndex, g.Spot.Kind, random);
             g.Opened = true;
             if (r == null) return lines;
             string who = helper != null ? HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가") : ""; // 한국어 조사(이/가)를 이름에 붙인다

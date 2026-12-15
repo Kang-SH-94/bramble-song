@@ -27,6 +27,17 @@ namespace BrambleSong.Logic
         public string[] FierceIds;
         /// <summary>막힌 자리(동료 능력·힘이 있어야 여는 곳). 서식지마다 고정이라 외울 수 있다.</summary>
         public GateSpot[] Gates = new GateSpot[0];
+        /// <summary>구역 번호(0~2). 구역이 아닌 옛 한 판(HabitatCatalog.Get)은 0이고 Map이 null이다.</summary>
+        public int Zone;
+        /// <summary>구역 땅 지도(트인 땅·벽·물·길). null이면 옛 한 판 배치(HabitatLayout의 가장자리 나무 띠).</summary>
+        public ZoneMap Map;
+        /// <summary>나가는 길(마을·다음 구역·샛길). 옛 한 판은 아래 가운데 출구 하나라 비어 있다.</summary>
+        public ZoneExit[] Exits = new ZoneExit[0];
+        /// <summary>마을에서 걸어 들어오는 칸. 길 닿는지 검사와 흔적·사건 자리 고르기의 기준.</summary>
+        public GridPoint Entrance = HabitatCatalog.Entrance;
+        /// <summary>오늘 주운 자리 기록(SaveData.GatheredSpots)에서 이 구역 덤불·막힌 자리 번호에 더하는 값. 구역끼리 겹치지 않게.</summary>
+        public int SpotOffset;
+        public int GateOffset;
 
         public string NameKey { get { return "habitat." + Id.ToString().ToLowerInvariant() + ".name"; } }
         public string DescriptionKey { get { return "habitat." + Id.ToString().ToLowerInvariant() + ".desc"; } }
@@ -62,6 +73,25 @@ namespace BrambleSong.Logic
         public static HabitatSpec Get(HabitatId id)
         {
             return All[id];
+        }
+
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
+        private static Dictionary<int, HabitatSpec> zones;
+
+        /// <summary>서식지의 구역(0~2). 지형·덤불·출구를 씨앗으로 한 번 만들어 둔다(같은 구역은 늘 같은 모양).</summary>
+        public static HabitatSpec Zone(HabitatId id, int zone)
+        {
+            if (zones == null) zones = new Dictionary<int, HabitatSpec>();
+            if (zone < 0) zone = 0;
+            if (zone >= ZoneRules.ZonesPerHabitat) zone = ZoneRules.ZonesPerHabitat - 1;
+            int key = (int)id * 10 + zone;
+            HabitatSpec spec;
+            if (!zones.TryGetValue(key, out spec))
+            {
+                spec = ZoneRules.BuildSpec(Get(id), zone);
+                zones[key] = spec;
+            }
+            return spec;
         }
 
         public static DangerLevel LevelOf(double danger)

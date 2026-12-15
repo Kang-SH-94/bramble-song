@@ -19,6 +19,8 @@ namespace BrambleSong
             var root = new GameObject("World").transform;
             root.SetParent(parent, false);
             BuildGround(root, habitat);
+            // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
+            if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
             foreach (var p in layout.Props)
             {
                 string part;
@@ -32,8 +34,7 @@ namespace BrambleSong
                 var sr = Place(root, Key(habitat.Id, part), new Vector2(p.At.X + 0.5f, p.At.Y + 0.1f));
                 if (!p.Blocks) sr.sortingOrder = -5;
             }
-            var exit = Place(root, Key(habitat.Id, "exit"), new Vector2(HabitatCatalog.Entrance.X + 0.5f, HabitatCatalog.Entrance.Y - 0.6f));
-            exit.sortingOrder = -50;
+            // 나가는 길 표시(이정표·가로등·옛 출구 그림)는 HabitatExits가 놓는다.
         }
 
         private static void BuildGround(Transform root, HabitatSpec habitat)
@@ -59,6 +60,8 @@ namespace BrambleSong
                 int x = 1 + (int)(rng.NextDouble() * (HabitatCatalog.Width - 2));
                 int y = 1 + (int)(rng.NextDouble() * (HabitatCatalog.Height - 2));
                 int alt = (int)(rng.NextDouble() * 3);
+                // 구역에서는 트인 땅에만 무늬를 놓는다(길·물·숲 그늘 위에 풀 무늬가 뜨지 않게).
+                if (habitat.Map != null && habitat.Map.At(x, y) != ZoneTerrain.Open) continue;
                 // 무늬는 덩어리로: 옆 칸에도 한두 장 더.
                 int n = 1 + (int)(rng.NextDouble() * 3);
                 for (int k = 0; k < n; k++)
@@ -79,6 +82,15 @@ namespace BrambleSong
                 case HabitatId.Cave: return new Color(0.7f, 0.7f, 0.75f);
                 default: return Color.white;
             }
+        }
+
+        /// <summary>그림이 아직 없으면(그림 스레드가 그리는 중) 비슷한 다른 그림으로 대신 놓는다. 임시 색 덩어리 대신.</summary>
+        public static SpriteRenderer PlaceOr(Transform parent, string key, string fallback, Vector2 pos)
+        {
+            var sr = Place(parent, key, pos);
+            var real = SpriteRegistry.Provider != null ? SpriteRegistry.Provider(key) : null;
+            if (real == null) sr.sprite = SpriteRegistry.Get(fallback);
+            return sr;
         }
 
         public static SpriteRenderer Place(Transform parent, string key, Vector2 pos)
