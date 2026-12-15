@@ -63,6 +63,8 @@ RULES = [
     # 마을 이웃 말풍선(VillageScreen.DrawBubble): 너비 240, 세 줄까지. 말 걸기 안내는 키 그림 칸 한 줄.
     ("neighbor.", multi(3, 240)), ("village.prompt.talk", 300),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
+    # 공방 악보 탭(SongSection): 카드 592 - 안쪽 여백 20 = 572, 버튼 84.
+    ("village.song.write", 84 - 8), ("village.song.known", 200), ("village.song.", 572),
     ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
 ("village.shop.instruments", 580),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),

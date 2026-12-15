@@ -1,4 +1,4 @@
-// 역할: 악기 공방 창. 악기 만들기와 공방 짓기·레벨 올리기.
+// 역할: 악기 공방 창. 악기 만들기, 악보 만들기(SongSection), 공방 짓기·레벨 올리기.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 공방 문 앞(또는 빈 터)에서 E를 누르면 연다.
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
@@ -10,10 +10,19 @@ namespace BrambleSong.Village
     public sealed class WorkshopPanel : VillagePanel
     {
         private readonly BuildingSection building;
+        private readonly SongSection songs;
+        private const int TabInstruments = 0, TabSongs = 1, TabBuilding = 2;
 
         public WorkshopPanel(VillageContext ctx) : base(ctx)
         {
             building = new BuildingSection(ctx, BuildingId.Workshop);
+            songs = new SongSection(ctx);
+        }
+
+        public override void Open()
+        {
+            base.Open();
+            songs.Invalidate();
         }
 
         public override string Title { get { return VillageText.BuildingName(BuildingId.Workshop); } }
@@ -24,11 +33,11 @@ namespace BrambleSong.Village
             {
                 // 아직 안 지었으면 만들 것이 없으니 짓기 칸만 보인다.
                 if (Ctx.Save.LevelOf(BuildingId.Workshop) <= 0) return null;
-                return new[] { VillageText.Get("village.tab.instruments", "악기"), VillageText.Get("village.tab.building", "건물") };
+                return new[] { VillageText.Get("village.tab.instruments", "악기"), VillageText.Get("village.tab.songs", "악보"), VillageText.Get("village.tab.building", "건물") };
             }
         }
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 1; } }
+        private bool ShowsBuilding { get { return Ctx.Save.LevelOf(BuildingId.Workshop) <= 0 || Tab == TabBuilding; } }
 
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Workshop; } }
 
@@ -75,6 +84,7 @@ namespace BrambleSong.Village
         protected override float ContentHeight(float width)
         {
             if (ShowsBuilding) return building.Height;
+            if (Tab == TabSongs) return songs.Height;
             Rebuild(Ctx.Save);
             float h = 4 * VillageGui.S;
             for (int i = 0; i < Count; i++) h += CardHeight(i) + 4 * VillageGui.S;
@@ -84,6 +94,7 @@ namespace BrambleSong.Village
         protected override void DrawContent(Rect r)
         {
             if (ShowsBuilding) { building.Draw(r); return; }
+            if (Tab == TabSongs) { songs.Draw(r); return; }
             float s = VillageGui.S;
             var save = Ctx.Save;
             Rebuild(save);

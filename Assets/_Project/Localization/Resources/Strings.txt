@@ -156,6 +156,15 @@ village.stat.hp	체력	HP	体力	体力
 village.stat.speed	빠르기	SPD	素早さ	速度
 village.workshop.flute	처음부터 가지고 있어요	Owned from the start	最初から持っています	一开始就有
 village.workshop.craft	만들기	Craft	作る	制作
+village.tab.songs	악보	Sheet music	楽譜	乐谱
+village.song.help	서식지에서 들은 가락을 악보로 만들면, 서식지에서 순서대로 불어 쓸 수 있어요	Write tunes you heard into sheet music, then play them in order in a habitat	聴いた調べを楽譜にすると、すみかで順番に奏でて使えます	把听到的曲调写成乐谱，就能在栖息地按顺序演奏
+village.song.write	악보로	Write	楽譜にする	写成乐谱
+village.song.known	악보 있음	Written	楽譜あり	已有乐谱
+village.song.sequence	부는 순서: {0}	Play: {0}	奏で方：{0}	演奏顺序：{0}
+village.song.hint.stone	노래하는 돌을 따라 부르면 들을 수 있어요	Heard by singing along with a singing stone	歌う石に合わせて歌うと聴けます	跟着会唱歌的石头唱就能听到
+village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있어요	Heard by luring a passing herd with a tune	通りかかる群れを調べで誘うと聴けます	用曲调引来路过的兽群就能听到
+village.song.hint.trail	흔적 길 끝 괴물이나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end monster or a firefly chorus	足あとの道の先の怪物や、ホタルの合唱で聴けます	可以从痕迹之路尽头的怪物或萤火虫合唱中听到
+village.toast.song_written	{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요	Wrote {0}! Play {1} in a habitat	{0}の楽譜ができました！すみかで{1}の順に奏でます	写好了{0}的乐谱！在栖息地按{1}的顺序演奏
 village.nursery.help	같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick two of the same kind for an egg. It hatches the next morning	同じ種類を2匹選ぶと卵ができ、次の朝に生まれます	选两只同种的怪物就会有蛋，第二天早上孵化
 village.nursery.breed	짝짓기 {0}냥	Pair {0} coins	ペアにする {0}コイン	配对 {0}金币
 village.nursery.eggs	품은 알 {0}개	Eggs: {0}	卵 {0}個	蛋 {0}个

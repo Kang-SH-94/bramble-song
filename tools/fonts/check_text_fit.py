@@ -66,6 +66,9 @@ COMPOSITES = [
     # 의뢰 게시판 목표 글: 괴물·재료 이름 자리에 가장 긴 이름을 넣어 잰다(굵은 글자 몫으로 칸을 조금 좁힌다).
     ([r"milestone\.[a-z_]+"], 395 - 30, 1, 11, "수집 기록 이름(굵은 글자 몫)", "11"),
     ([r"request\.(deliver|show|feed|happy)"], 378 - 30, 1, 11, "의뢰 게시판 목표 글", "Windsparrow"),
+    # 공방 악보 탭: 곡 효과 줄(카드 572 - 버튼 몫 없음, 한 줄).
+    ([r"song\.[a-z]+\.effect"], 572, 1, 11, "공방 악보 카드 효과 줄", ""),
+    ([r"village\.song\.sequence"], 572, 1, 11, "공방 악보 부는 순서", "Space Space Space"),
     ([r"village\.serenade\.done"], 576, 1, 11, "목장 저녁 연주 결과 줄", "Flute"),
     ([r"village\.peddler\.(egg|bundle)$"], 428 - 20, 1, 11, "장터 물건 이름(굵은 글자 몫)", "Windsparrow"),
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
