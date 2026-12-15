@@ -297,9 +297,9 @@ namespace BrambleSong
             }
             Hud.Box(help, 0.88f);
             string helpText = waiting
-                ? Hud.Text("calm.ready_help", "괴물 정보를 확인하고 준비되면 시작해요. Esc 그만두기")
+                ? Hud.Text("calm.ready_help", "라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기")
                 : gesture
-                ? Hud.Text("calm.g.countin", "괴물이 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.")
+                ? Hud.Text("calm.g.countin", "라비가 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.")
                 : ses.IsCountingDown(now)
                 ? Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요.")
                 : Hud.Text("calm.help", "처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기");
@@ -480,7 +480,7 @@ namespace BrambleSong
         private static void BuildResultTexts(TamingResult res)
         {
             var m = res.Monster;
-            resTitle = res.Fierce ? Hud.Text("result.title_fierce", "사나운 괴물을 길들였어요!") : Hud.Text("result.title", "길들였어요!");
+            resTitle = res.Fierce ? Hud.Text("result.title_fierce", "사나운 라비를 길들였어요!") : Hud.Text("result.title", "길들였어요!");
             if (m.IsVariant) resTitle += "  " + Hud.Text("result.variant", "★ 반짝이");
             resRank = res.Rank.ToString();
             resName = HintText.MonsterName(res.Spec.Id) + "  Lv." + m.Level;

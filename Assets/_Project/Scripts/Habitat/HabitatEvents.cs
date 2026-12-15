@@ -187,7 +187,7 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.FireflyReward(save);
             ctrl.ShowAllHidden();
-            ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 괴물 덤불이 어디서든 흔들려 보여요."));
+            ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요."));
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.FireflyChoir);
             return true;

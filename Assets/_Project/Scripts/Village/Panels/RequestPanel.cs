@@ -117,16 +117,16 @@ namespace BrambleSong.Village
         {
             switch (id)
             {
-                case MilestoneId.FirstFierce: return VillageText.Get("milestone.fierce", "사나운 괴물 길들이기");
+                case MilestoneId.FirstFierce: return VillageText.Get("milestone.fierce", "사나운 라비 길들이기");
                 case MilestoneId.AllInstruments: return VillageText.Get("milestone.instruments", "악기 셋 모두 갖기");
                 case MilestoneId.Serenades10: return VillageText.Format("milestone.serenades", "저녁 연주 {0}번 하기", target);
                 case MilestoneId.FriendsAll: return VillageText.Format("milestone.friends_all", "이웃 넷 모두와 ♥{0}", FriendshipRules.HeartsPerGift);
                 case MilestoneId.BestFriend: return VillageText.Format("milestone.best_friend", "이웃 한 명과 ♥{0}", target);
-                case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 괴물 키우기");
+                case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 라비 키우기");
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return VillageText.Format("milestone.requests", "의뢰 {0}개 마치기", target);
-                case MilestoneId.SpeciesAll: return VillageText.Format("milestone.species_all", "순한 괴물 {0}종 모두와 친해지기", target);
-                default: return VillageText.Format("milestone.species", "괴물 {0}종과 친해지기", target);
+                case MilestoneId.SpeciesAll: return VillageText.Format("milestone.species_all", "순한 라비 {0}종 모두와 친해지기", target);
+                default: return VillageText.Format("milestone.species", "라비 {0}종과 친해지기", target);
             }
         }
 
@@ -158,9 +158,9 @@ namespace BrambleSong.Village
                 case RequestKind.ShowMonster:
                     return VillageText.Format("request.show", "목장에 {0} 데려오기", VillageText.MonsterName(r.SpeciesId));
                 case RequestKind.FeedMonsters:
-                    return VillageText.Format("request.feed", "오늘 괴물 {0}마리에게 먹이 주기", r.Amount);
+                    return VillageText.Format("request.feed", "오늘 라비 {0}마리에게 먹이 주기", r.Amount);
                 default:
-                    return VillageText.Format("request.happy", "기분 좋은 괴물 {0}마리 키우기", r.Amount);
+                    return VillageText.Format("request.happy", "기분 좋은 라비 {0}마리 키우기", r.Amount);
             }
         }
 
@@ -297,7 +297,7 @@ namespace BrambleSong.Village
                 ? VillageText.Format("village.toast.friend_gift_coins", "{0}의 선물(♥{1}): {2} {3}개, +{4}냥", who, hearts, what, gift.Amount, gift.Coins)
                 : VillageText.Format("village.toast.friend_gift", "{0}의 선물(♥{1}): {2} {3}개", who, hearts, what, gift.Amount));
             if (id == NeighborId.Miru && hearts == FriendshipRules.MiruRareRumorHearts)
-                Ctx.Toast(VillageText.Get("village.toast.miru_rare", "약초꾼 미루가 이제 드문 괴물 소문도 알려 줘요"));
+                Ctx.Toast(VillageText.Get("village.toast.miru_rare", "약초꾼 미루가 이제 드문 라비 소문도 알려 줘요"));
         }
 
         private void Complete(int i)

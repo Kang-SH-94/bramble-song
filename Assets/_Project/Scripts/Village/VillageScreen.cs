@@ -123,7 +123,7 @@ namespace BrambleSong.Village
             if (root.Day.IsOver)
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
             else if (ctx.Save.Ranch.Count == 0)
-                Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 괴물을 달래 데려와요"));
+                Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 라비를 달래 데려와요"));
         }
 
         // ---------- 그림 놓기 ----------
@@ -456,7 +456,7 @@ namespace BrambleSong.Village
                 var e = VillageLayout.Exit;
                 walker.PlaceAt(e.CenterX, e.YMax + 1f);
                 AudioService.PlaySfx(SoundKeys.UiError);
-                Toast(VillageText.Get("village.toast.ranch_full_exit", "목장이 가득 찼어요. 괴물을 데려올 자리가 없어요. 그래도 가려면 다시 나가요"));
+                Toast(VillageText.Get("village.toast.ranch_full_exit", "목장이 가득 찼어요. 라비를 데려올 자리가 없어요. 그래도 가려면 다시 나가요"));
                 return;
             }
             ranchFullWarned = false;

@@ -58,7 +58,7 @@ namespace BrambleSong.Village
             eggsText = save.Eggs.Count > 0 ? VillageText.Format("village.cabin.eggs", "알 {0}개가 내일 아침에 깨요", save.Eggs.Count) : null;
             sleepText = VillageText.Get("village.cabin.sleep", "자고 내일로");
             sleepConfirmText = VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left);
-            dexText = VillageText.Get("village.cabin.dex", "괴물 도감 보기");
+            dexText = VillageText.Get("village.cabin.dex", "라비 도감 보기");
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             itemNames[0] = VillageText.Get("item.soft_boots.name", "부드러운 신발");
             itemDescs[0] = VillageText.Get("item.soft_boots.desc", "뛸 때 발소리가 절반으로 줄어요");
@@ -132,7 +132,7 @@ namespace BrambleSong.Village
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             for (int i = 0; i < report.Gifts.Length; i++)
                 if (report.Gifts[i] > 0)
-                    ReportLines.Add(VillageText.Format("village.report.gift", "목장 괴물들이 {0} {1}개를 물어 왔어요", VillageText.MaterialName((CraftMaterial)i), report.Gifts[i]));
+                    ReportLines.Add(VillageText.Format("village.report.gift", "목장 라비들이 {0} {1}개를 물어 왔어요", VillageText.MaterialName((CraftMaterial)i), report.Gifts[i]));
             if (report.TrainedLevelUps > 0)
                 ReportLines.Add(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps));
             SleepStarted = true;

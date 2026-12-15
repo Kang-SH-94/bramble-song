@@ -235,7 +235,7 @@ namespace BrambleSong
                     var rs = Hud.Style(11, TextAnchor.UpperLeft, true);
                     var rc = rs.normal.textColor;
                     rs.normal.textColor = new Color(1f, 0.85f, 0.4f);
-                    GUI.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 괴물"), rs);
+                    GUI.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 라비"), rs);
                     rs.normal.textColor = rc;
                 }
                 // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
@@ -254,7 +254,7 @@ namespace BrambleSong
                 {
                     string names = "";
                     foreach (var f in spec.FierceIds) names += (names.Length > 0 ? ", " : "") + HintText.MonsterName(f);
-                    danger += " · " + Hud.Format("map.fierce", "사나운 괴물: {0}", names);
+                    danger += " · " + Hud.Format("map.fierce", "사나운 라비: {0}", names);
                 }
                 var st = Hud.Style(11, TextAnchor.UpperLeft, true);
                 var old = st.normal.textColor;
@@ -332,8 +332,8 @@ namespace BrambleSong
         {
             var lines = new System.Collections.Generic.List<string>();
             lines.Add(v.Caught.Count > 0
-                ? Hud.Format("map.visit.caught", "데려온 괴물: {0}", string.Join(", ", v.Caught.ToArray()))
-                : Hud.Text("map.visit.none", "이번에는 데려온 괴물이 없어요."));
+                ? Hud.Format("map.visit.caught", "데려온 라비: {0}", string.Join(", ", v.Caught.ToArray()))
+                : Hud.Text("map.visit.none", "이번에는 데려온 라비가 없어요."));
             string mats = "";
             for (int i = 0; i < v.Materials.Length; i++)
                 if (v.Materials[i] > 0) mats += (mats.Length > 0 ? ", " : "") + HintText.MaterialName((CraftMaterial)i) + " +" + v.Materials[i];
@@ -342,7 +342,7 @@ namespace BrambleSong
             if (v.Hints > 0) lines.Add(Hud.Format("map.visit.hints", "새 단서 {0}개 (도감에 적었어요)", v.Hints));
             lines.AddRange(v.LevelUps);
             if (v.Downed.Count > 0) lines.Add(Hud.Format("map.visit.downed", "쓰러진 동료: {0} (오늘은 쉬어요)", string.Join(", ", v.Downed.ToArray())));
-            if (v.ChasedOut) lines.Add(Hud.Text("habitat.player_fled", "사나운 괴물에게 쫓겨 서식지를 빠져나왔어요."));
+            if (v.ChasedOut) lines.Add(Hud.Text("habitat.player_fled", "사나운 라비에게 쫓겨 서식지를 빠져나왔어요."));
 
             // 줄마다 높이를 잰다: 재료·쓰러진 동료 줄은 언어에 따라 두 줄이 되어 아래 줄과 겹쳤다.
             var lineStyle = Hud.Style(11);

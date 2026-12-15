@@ -86,7 +86,7 @@ namespace BrambleSong.Village
                 case SongId.Wind:
                 case SongId.Echo: return VillageText.Get("village.song.hint.stone", "노래하는 돌을 따라 부르면 들을 수 있어요");
                 case SongId.Plenty: return VillageText.Get("village.song.hint.herd", "지나가는 무리를 가락으로 꾀면 들을 수 있어요");
-                default: return VillageText.Get("village.song.hint.trail", "흔적 길 끝 괴물이나 반딧불 합창에서 들을 수 있어요");
+                default: return VillageText.Get("village.song.hint.trail", "흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요");
             }
         }
 

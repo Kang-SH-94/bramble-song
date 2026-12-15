@@ -35,7 +35,7 @@ namespace BrambleSong.Village
             switch (b)
             {
                 case BuildingId.Ranch:
-                    return Format(key, level == 1 ? "괴물 {0}마리, 건초·꽃밭 구역" : level == 2 ? "괴물 {0}마리, 물·그늘 구역 열림" : "괴물 {0}마리, 바위·등불 구역 열림",
+                    return Format(key, level == 1 ? "라비 {0}마리, 건초·꽃밭 구역" : level == 2 ? "라비 {0}마리, 물·그늘 구역 열림" : "라비 {0}마리, 바위·등불 구역 열림",
                         BuildingRules.RanchCapacity(level));
                 case BuildingId.Workshop:
                     return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "악기를 손봐서 박자 판정이 넉넉해져요");
@@ -114,7 +114,7 @@ namespace BrambleSong.Village
             var m = cost.FirstShortMaterial.Value;
             var where = BuildingRules.HabitatsWith(m);
             if (where.Length == 0)
-                return Format("village.reason.material_fierce", "{0}이(가) 모자라요. 사나운 괴물을 지치게 하면 얻어요", MaterialName(m));
+                return Format("village.reason.material_fierce", "{0}이(가) 모자라요. 사나운 라비를 지치게 하면 얻어요", MaterialName(m));
             string names = "";
             for (int i = 0; i < where.Length; i++) names += (i > 0 ? " · " : "") + BrambleSong.HintText.HabitatName(where[i]);
             return Format("village.reason.material_where", "{0}이(가) 모자라요. {1}에서 주워 와요", MaterialName(m), names);

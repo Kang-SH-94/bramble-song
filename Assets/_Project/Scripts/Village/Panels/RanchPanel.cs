@@ -45,7 +45,7 @@ namespace BrambleSong.Village
 
         protected override string[] Tabs
         {
-            get { return new[] { VillageText.Get("village.tab.monsters", "괴물"), VillageText.Get("village.tab.building", "건물") }; }
+            get { return new[] { VillageText.Get("village.tab.monsters", "라비"), VillageText.Get("village.tab.building", "건물") }; }
         }
 
         public override void Open()
@@ -76,7 +76,7 @@ namespace BrambleSong.Village
             int stamp = VillageGui.Stamp(save) * 31 + version;
             if (builtForVersion == stamp) return;
             builtForVersion = stamp;
-            header = VillageText.Format("village.ranch.header", "괴물 {0}/{1}마리 · 동료 {2}/{3}",
+            header = VillageText.Format("village.ranch.header", "라비 {0}/{1}마리 · 동료 {2}/{3}",
                 save.Ranch.Count, VillageRules.RanchCapacity(save), save.CompanionIds.Count, save.CompanionSlots);
             tonight = VillageText.Format("village.ranch.tonight", "오늘 밤 +{0}", DayFlow.TotalIncome(save));
             var areas = Ctx.Root.RanchAreas();
@@ -148,7 +148,7 @@ namespace BrambleSong.Village
             }
             if (save.Ranch.Count == 0)
             {
-                VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 20 * s), VillageText.Get("village.ranch.empty", "아직 목장에 괴물이 없어요. 서식지에서 달래 데려와요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 20 * s), VillageText.Get("village.ranch.empty", "아직 목장에 라비가 없어요. 서식지에서 달래 데려와요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 return;
             }
             string confirm = VillageText.Get("village.ranch.sell_confirm", "한 번 더 누르면 팔아요");
@@ -211,7 +211,7 @@ namespace BrambleSong.Village
             VillageGui.Card(card, false);
             var line1 = new Rect(card.x + 8 * s, card.y + 3 * s, card.width - 16 * s, 20 * s);
             var line2 = new Rect(card.x + 8 * s, card.y + 24 * s, card.width - 16 * s, 18 * s);
-            VillageGui.Label(line2, VillageText.Get("village.serenade.help", "좋아하는 악기 소리를 들은 괴물은 오늘 기분이 좋고 조금 자라요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            VillageGui.Label(line2, VillageText.Get("village.serenade.help", "좋아하는 악기 소리를 들은 라비는 오늘 기분이 좋고 조금 자라요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             if (serenadeDone != null)
             {
                 VillageGui.Label(line1, serenadeDone, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Good);
@@ -253,7 +253,7 @@ namespace BrambleSong.Village
             for (int k = 0; k < LullabyNotes.Length; k++)
                 AudioService.ScheduleNote(instrument, LullabyNotes[k], at + k * LullabyStep, 0.8f);
             Ctx.Toast(VillageText.Format("village.toast.serenade", "{0}마리가 연주를 듣고 기분이 좋아졌어요", listeners));
-            if (levelUps > 0) Ctx.Toast(VillageText.Format("village.toast.serenade_level", "레벨이 오른 괴물 {0}마리", levelUps));
+            if (levelUps > 0) Ctx.Toast(VillageText.Format("village.toast.serenade_level", "레벨이 오른 라비 {0}마리", levelUps));
             version++;
             Ctx.Commit(true); // 울타리 괴물 위에 음표를 띄우려고 마을을 다시 놓는다
         }
@@ -302,7 +302,7 @@ namespace BrambleSong.Village
                 // 오늘 처음 먹이를 줬으면 아침 선물(RanchGiftRules)을 한 번 알려 준다(돌보기의 보답이 있다는 걸 알게).
                 int fedToday = 0;
                 foreach (var x in save.Ranch) if (x.LastFedDay == save.Day) fedToday++;
-                if (fedToday == 1) Ctx.Toast(VillageText.Get("village.toast.gift_hint", "먹이를 먹은 괴물은 다음 아침에 재료를 물어 오기도 해요"));
+                if (fedToday == 1) Ctx.Toast(VillageText.Get("village.toast.gift_hint", "먹이를 먹은 라비는 다음 아침에 재료를 물어 오기도 해요"));
             }
             version++;
             Ctx.Commit();

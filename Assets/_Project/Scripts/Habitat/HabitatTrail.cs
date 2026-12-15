@@ -115,7 +115,7 @@ namespace BrambleSong
                     var spec = MonsterCatalog.Get(Plan.SpeciesId);
                     if (spec != null) save.DexFor(spec.Id).KnowsInstrument = true;
                     var inst = spec != null ? HintText.InstrumentName(spec.LikedInstrument) : "";
-                    return Hud.Format("trail.instrument", "흔적 둘레에 {0} 소리를 좋아하는 괴물의 표시가 있어요. {1} 쪽으로 이어져요.", inst, dir);
+                    return Hud.Format("trail.instrument", "흔적 둘레에 {0} 소리를 좋아하는 라비의 표시가 있어요. {1} 쪽으로 이어져요.", inst, dir);
                 }
                 case TrailClue.Den:
                     Finished = true;
