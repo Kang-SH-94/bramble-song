@@ -1,4 +1,5 @@
-// 역할: 하모니 밴드 공연 화면을 그린다. 가운데 노트 길(4·6·8키, 위에서 아래로), 왼쪽 무대 자리(음을 내면 반짝),
+// 역할: 하모니 밴드 공연 화면을 그린다. 가운데 노트 길(4·6·8키, 위에서 아래로)은 달래기와 같은 "나무 라디오 장"(CalmCabinet),
+//       왼쪽 무대 자리(음을 내면 반짝), 시작 전 4박 카운트다운,
 //       위쪽 곡·난이도·점수·콤보, 판정 글, 끝나면 결과창(랭크·점수·판정 수·보상·다시/무대로).
 // 붙이는 곳: 직접 붙이지 않는다. VillageScreen이 BandConcert와 같은 오브젝트에 붙인다. BandConcert 상태만 읽는다.
 // 매 프레임 그리는 글(점수·콤보)은 값이 바뀔 때만 다시 만든다(매 프레임 문자열 합치기 금지, 작업 규칙 1번).
@@ -24,18 +25,6 @@ namespace BrambleSong.Village
 
         private BandConcert concert;
 
-        // 파트 색(눈이 편한 차분한 색, 작업 규칙 10번)
-        private static readonly Color[] PartColors =
-        {
-            new Color(0.86f, 0.55f, 0.34f), // 리듬
-            new Color(0.42f, 0.6f, 0.82f),  // 베이스
-            new Color(0.52f, 0.74f, 0.5f),  // 화음
-            new Color(0.95f, 0.8f, 0.42f),  // 주선율
-            new Color(0.86f, 0.6f, 0.72f),  // 반짝이
-        };
-        private static readonly Color LaneBg = new Color(0.08f, 0.1f, 0.12f, 0.82f);
-        private static readonly Color LaneLine = new Color(1f, 1f, 1f, 0.06f);
-        private static readonly Color JudgeLine = new Color(0.98f, 0.86f, 0.55f, 0.9f);
 
         // 바뀔 때만 다시 만드는 글
         private int shownScore = -1, shownCombo = -1;
@@ -122,26 +111,100 @@ namespace BrambleSong.Village
             }
         }
 
+        // ---- 노트 길: 달래기와 같은 "나무 라디오 장" 디자인(CalmCabinet). 길 너비·판정선·키 줄 높이도 달래기(CalmHud)와 같은 값 ----
+        private const float LaneWidth4 = 38;   // 4키 한 칸
+        private const float LaneWidthWide = 32; // 6·8키 한 칸
+        private const float LanesTop = 72;      // 위 곡 띠(6~30) 아래로 안테나(장 꼭대기 22 + 14)가 겹치지 않게
+        private const float KeyRowHeight = 34;
+        private Sprite stageSprite;
+        private int stageStamp = -1, stageSeat;
+        private int shownBpm = -1, shownComboDigits = -1;
+        private string bpmText, comboDigits;
+        private static readonly string[] CountDigits = { "", "1", "2", "3", "4" };
+
         private void DrawLanes(Rect view, float s)
         {
             var ses = concert.Session;
             int keys = concert.KeyCount;
-            float laneW = 34 * s;
-            float w = laneW * keys;
-            var lanes = new Rect(Mathf.Round(view.center.x - w / 2), view.y + 36 * s, w, view.height - 44 * s);
-            Hud.Fill(lanes, LaneBg);
-            for (int i = 1; i < keys; i++) Hud.Fill(new Rect(lanes.x + i * laneW, lanes.y, 1, lanes.height), LaneLine);
-            float keyH = 30 * s;
-            float judgeY = lanes.yMax - keyH - 4 * s;
-            Hud.Fill(new Rect(lanes.x, judgeY - 1 * s, lanes.width, 2 * s), JudgeLine);
-
-            // 노트: 판정 선까지 남은 시간 × 빠르기만큼 위에. 화면 위로 넘친 노트는 아직 안 그린다(칸 순서라 거기서 멈춘다).
+            float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
+            float w = colW * keys;
+            float top = view.y + LanesTop * s;
+            float bottom = view.yMax - (8 + CalmCabinet.StageHeight) * s;
+            var lanes = new Rect(Mathf.Round(view.center.x - w / 2), top, w, bottom - top);
+            float judgeY = lanes.yMax - KeyRowHeight * s - 8 * s;
             double now = concert.SongTime;
+            int combo = ses.Combo;
+
+            // 장 틀: 꼭대기 LED 8개는 콤보 8마다 하나씩 켜지고, 다 켜지면 유리가 노을빛(달래기 어울림과 같은 모양).
+            int lit = Mathf.Min(CalmCabinet.HarmonyLeds, combo / 8);
+            bool glow = lit >= CalmCabinet.HarmonyLeds;
+            double beat = concert.BeatSeconds;
+            float pulse = 0f;
+            if (now >= 0 && beat > 0)
+            {
+                // 박마다 유리가 숨 쉬듯 살짝 밝아진다(달래기 BeatPulse와 같은 크기). 번쩍이지 않게 아주 옅게.
+                double ph = now / beat - System.Math.Floor(now / beat);
+                pulse = (float)(0.05 * (1 - ph) * (1 - ph));
+            }
+            CalmCabinet.DrawFrame(lanes, s, glow, lit, pulse);
+            DrawStage(lanes, s, now, combo);
+
+            // 키 줄(키 판 + 길 색 눈금). 누르면 길 색으로 찬다. 마우스로 눌러도 된다.
+            var keyRow = new Rect(lanes.x, judgeY + 8 * s, lanes.width, lanes.yMax - judgeY - 8 * s);
+            CalmCabinet.KeyRow(keyRow, s);
+            var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var nameStyle = Hud.Style(11, TextAnchor.UpperCenter);
+            var ev = Event.current;
+            for (int col = 0; col < keys; col++)
+            {
+                int key = concert.Columns[col];
+                float lx = lanes.x + col * colW;
+                var laneColor = CalmCabinet.LaneColors[key];
+                bool down = concert.LaneDown[col];
+                if (col > 0) UiSkin.Fill(new Rect(Mathf.Round(lx), lanes.y, Mathf.Max(1, s * 0.5f), judgeY - lanes.y), new Color(1, 1, 1, 0.07f));
+                if (down) UiSkin.Fill(new Rect(lx, lanes.y, colW, judgeY - lanes.y), new Color(laneColor.r, laneColor.g, laneColor.b, 0.16f));
+                var cell = new Rect(lx, keyRow.y, colW, keyRow.height);
+                CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(key), "", laneColor, down, s, keyStyle, nameStyle);
+                if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
+                {
+                    PlayInput.Click(ClickAction.Rhythm0 + key);
+                    ev.Use();
+                }
+            }
+            CalmCabinet.JudgeLine(lanes, judgeY, glow, s);
+            float noteD = Mathf.Min(18f, colW / s - 8f); // 방울 지름(논리 픽셀): 좁은 8키 길에서도 양옆이 남게
+            for (int col = 0; col < keys; col++)
+                CalmCabinet.Receptor(new Vector2(lanes.x + (col + 0.5f) * colW, judgeY), noteD + 2, CalmCabinet.LaneColors[concert.Columns[col]], concert.LaneDown[col], s);
+
+            // 흐린 큰 콤보: 노트 뒤 길 위쪽에(콤보 2부터). 흐름을 느끼게 하는 배경 글이라 옅게.
+            if (!blind && combo > 1)
+            {
+                float cy = lanes.y + lanes.height * 0.2f;
+                UiSkin.Label(new Rect(lanes.x, cy - 22 * s, lanes.width, 16 * s), Hud.Text("calm.combo_label", "콤보"), Hud.Style(11, TextAnchor.MiddleCenter), new Color(0.8f, 0.86f, 0.82f, 0.45f));
+                UiSkin.Label(new Rect(lanes.x - 20 * s, cy - 4 * s, lanes.width + 40 * s, 40 * s), comboDigits, Hud.Style(36, TextAnchor.MiddleCenter, true), new Color(0.86f, 0.92f, 0.88f, 0.28f));
+            }
+
+            // 박자 줄: 박마다 옅은 가로줄, 마디(8칸)마다 진한 줄. 소리와 같은 시계라 귀와 눈이 맞는다.
             float speed = scrollSpeed * s;
+            if (beat > 0)
+            {
+                double first = System.Math.Ceiling((now - 0.3) / beat) * beat;
+                for (double bt = first; ; bt += beat)
+                {
+                    float y = judgeY - (float)((bt - now) * speed);
+                    if (y < lanes.y) break;
+                    if (y > judgeY) continue;
+                    int bi = (int)System.Math.Round(bt / beat);
+                    bool bar = ((bi % 4) + 4) % 4 == 0;
+                    UiSkin.Fill(new Rect(lanes.x, Mathf.Round(y), lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.14f : 0.05f));
+                }
+            }
+
+            // 노트: 위에서 떨어지는 둥근 소리 방울(달래기와 같은 그림), 홀드는 점선 리본.
             var notes = ses.Notes;
-            float noteH = 8 * s;
             // 노트 숨김: 판정선에서 길 높이의 일정 비율 안으로 들어온 노트 머리는 그리지 않는다.
             float hideBelow = BandModifiers.Has(concert.Modifiers, BandModifier.Hidden) ? judgeY - (judgeY - lanes.y) * BandModifiers.HiddenFraction : float.MaxValue;
+            float topLimit = lanes.y + 8 * s;
             for (int i = 0; i < notes.Count; i++)
             {
                 var n = notes[i];
@@ -149,64 +212,74 @@ namespace BrambleSong.Village
                 if (!pending && !holding) continue;
                 double headT = ses.TimeOf(n);
                 float headY = judgeY - (float)((headT - now) * speed);
-                if (headY < lanes.y - noteH) break;
-                var color = PartColors[(int)n.Part];
-                float x = lanes.x + n.Lane * laneW + 3 * s, nw = laneW - 6 * s;
+                if (headY < lanes.y - noteD * s) break;
+                var color = CalmCabinet.LaneColors[concert.Columns[n.Lane]];
+                float cx = lanes.x + (n.Lane + 0.5f) * colW;
                 if (n.HoldSteps > 0)
                 {
                     float tailY = judgeY - (float)((ses.EndTimeOf(n) - now) * speed);
-                    float top = Mathf.Max(lanes.y, tailY), bottom = holding ? judgeY : headY;
-                    bottom = Mathf.Min(bottom, hideBelow);
-                    if (bottom > top) Hud.Fill(new Rect(x + nw * 0.25f, top, nw * 0.5f, bottom - top), color * new Color(1, 1, 1, holding ? 0.9f : 0.55f));
+                    float from = Mathf.Min(holding ? judgeY : headY, hideBelow);
+                    float to = Mathf.Max(topLimit, tailY);
+                    if (from > to) CalmCabinet.HoldRibbon(new Vector2(cx, from), new Vector2(cx, to), Mathf.Max(6, noteD * 0.5f), color, 0.35f, holding ? 1f : 0f, 1f, s);
                 }
-                if (pending && headY <= lanes.yMax && headY < hideBelow)
-                {
-                    var r = new Rect(x, Mathf.Round(headY - noteH / 2), nw, noteH);
-                    Hud.Fill(r, color);
-                    Hud.Fill(new Rect(r.x, r.y, r.width, 2 * s), Color.Lerp(color, Color.white, 0.45f));
-                }
+                if (pending && headY >= topLimit && headY <= judgeY + 10 * s && headY < hideBelow)
+                    CalmCabinet.Note(new Vector2(cx, headY), noteD, color, 1f, s);
             }
 
-            // 키 칸: 손가락 순서(ColumnsFor). 누르면 빛난다. 마우스로 눌러도 된다.
-            var ev = Event.current;
-            for (int col = 0; col < keys; col++)
-            {
-                int key = concert.Columns[col];
-                var cell = new Rect(lanes.x + col * laneW + 1, lanes.yMax - keyH, laneW - 2, keyH);
-                bool down = concert.LaneDown[col];
-                Hud.Fill(cell, down ? new Color(0.98f, 0.86f, 0.55f, 0.85f) : new Color(0.16f, 0.2f, 0.18f, 0.95f));
-                VillageGui.Label(cell, CalmHud.RhythmKeyLabel(key), 11, TextAnchor.MiddleCenter, true, down ? new Color(0.15f, 0.1f, 0.05f) : Color.white);
-                if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
-                {
-                    PlayInput.Click(ClickAction.Rhythm0 + key);
-                    ev.Use();
-                }
-            }
+            DrawHitFx(lanes, colW, judgeY, now, s);
 
-            DrawHitFx(lanes, laneW, judgeY, now, s);
-
-            // 판정 글과 콤보: 판정 선 위 가운데.
+            // 판정 글: 길 가운데 판정선 위, 테두리 글(달래기와 같은 크기). 떠오르며 옅어진다.
             if (!blind && ses.LastJudge != BandJudge.None && now - ses.LastJudgeTime < judgeShowSeconds)
             {
-                // 판정 글은 떠오르며 옅어진다(제자리에 박혀 있으면 연달아 맞혀도 바뀐 줄 모른다).
                 float jk = (float)((now - ses.LastJudgeTime) / judgeShowSeconds);
                 var jc = JudgeColor(ses.LastJudge);
                 jc.a = 1f - jk * jk;
-                VillageGui.Label(new Rect(lanes.x - 40 * s, Mathf.Round(judgeY - (60 + 8 * jk) * s), lanes.width + 80 * s, 20 * s), JudgeText(ses.LastJudge), 14, TextAnchor.MiddleCenter, true, jc);
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 30 * s, Mathf.Round(judgeY - (56 + 10 * jk) * s), lanes.width + 60 * s, 30 * s), JudgeText(ses.LastJudge), Hud.Style(24, TextAnchor.MiddleCenter, true), jc, s);
             }
-            if (!blind && comboText != null)
-                VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 84 * s, lanes.width + 80 * s, 20 * s), comboText, 12, TextAnchor.MiddleCenter, true, VillageGui.Ink);
-            if (now < concert.StartTime)
-                VillageGui.Label(new Rect(lanes.x - 60 * s, lanes.y + 40 * s, lanes.width + 120 * s, 20 * s), Hud.Text("band.hud.ready", "준비…"), 14, TextAnchor.MiddleCenter, true, VillageGui.Gold);
+
+            // 카운트다운 4·3·2·1: 박마다 하나씩(박 소리와 같은 시계, BandCountIn).
+            int left = BandCountIn.Left(now, concert.StartTime, beat);
+            if (left > 0)
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 20 * s, lanes.y + lanes.height * 0.3f, lanes.width + 40 * s, 40 * s), CountDigits[left], Hud.Style(36, TextAnchor.MiddleCenter, true), UiSkin.Accent, s);
+            else if (now < concert.StartTime)
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 40 * s, lanes.y + lanes.height * 0.3f, lanes.width + 80 * s, 24 * s), Hud.Text("band.hud.ready", "준비…"), Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.Accent, s);
 
             // 아래 안내: Esc 멈추기
             VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 22 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
         }
 
         /// <summary>
-        /// 노트를 맞힌 칸마다: 판정선에서 위로 옅어지는 빛기둥, 납작하게 퍼지는 테, 위로 튀었다 떨어지는 불티.
-        /// 완벽(과 홀드 끝까지)은 금빛에 불티를 더 많이. 번쩍임은 넣지 않고 0.34초 동안 부드럽게 옅어진다(작업 규칙 10번: 눈이 편하게).
-        /// 노트 길 위에 그린다(위치는 픽셀 격자에 맞춰 번지지 않게).
+        /// 받침 무대(달래기와 같은 모양): 가운데 깔개에 주선율 라비(없으면 첫 자리), 자기 음이 나면 톡 튄다.
+        /// 왼쪽 스피커 숫자 창은 BPM, 오른쪽은 콤보.
+        /// </summary>
+        private void DrawStage(Rect lanes, float s, double now, int combo)
+        {
+            int stamp = concert.Members.Count;
+            for (int i = 0; i < concert.Members.Count; i++) stamp = stamp * 31 + concert.Members[i].Id;
+            if (stamp != stageStamp)
+            {
+                stageStamp = stamp;
+                stageSeat = 0;
+                for (int i = 0; i < concert.Members.Count; i++)
+                    if (BandRules.VoiceOf(MonsterCatalog.Get(concert.Members[i].SpeciesId)).Part == BandPart.Melody) { stageSeat = i; break; }
+                var m = concert.Members.Count > 0 ? concert.Members[stageSeat] : null;
+                stageSprite = m != null ? SpriteRegistry.Frame("monster." + m.SpeciesId + (m.IsVariant ? ".variant" : ""), "idle", 0) : null;
+            }
+            int bpm = Mathf.RoundToInt((float)(60.0 / System.Math.Max(0.01, concert.BeatSeconds)));
+            if (bpm != shownBpm || bpmText == null) { shownBpm = bpm; bpmText = bpm.ToString(); }
+            if (combo != shownComboDigits || comboDigits == null) { shownComboDigits = combo; comboDigits = combo > 0 ? combo.ToString() : "-"; }
+            float hop = 0;
+            if (stageSeat < concert.SeatLastSound.Length)
+            {
+                double since = now - concert.SeatLastSound[stageSeat];
+                if (since >= 0 && since < 0.15) hop = Mathf.Round(3 * s * (float)(1 - since / 0.15));
+            }
+            CalmCabinet.DrawStage(lanes, s, stageSprite, hop, Color.clear, bpmText, Hud.Text("calm.bpm", "BPM"), comboDigits, Hud.Text("calm.combo_label", "콤보"), Hud.Style(11, TextAnchor.MiddleCenter));
+        }
+
+        /// <summary>
+        /// 노트를 맞힌 칸마다: 판정선에서 위로 옅어지는 빛기둥, 달래기와 같은 둥근 고리(CalmCabinet.HitFx) + 크게 퍼지는 고리, 위로 튀는 불티.
+        /// 완벽(과 홀드 끝까지)은 금빛에 불티를 더 많이. 번쩍임 없이 0.34초 동안 부드럽게 옅어진다(작업 규칙 10번: 눈이 편하게).
         /// </summary>
         private void DrawHitFx(Rect lanes, float laneW, float judgeY, double now, float s)
         {
@@ -219,28 +292,20 @@ namespace BrambleSong.Village
                 float fade = 1f - k;
                 var j = concert.LaneHitJudge[lane];
                 bool great = j == BandJudge.Perfect || j == BandJudge.HoldDone;
-                var c = JudgeColor(j);
+                var c = great ? UiSkin.Accent : CalmCabinet.LaneColors[concert.Columns[lane]];
                 float cx = lanes.x + lane * laneW + laneW / 2;
+                var center = new Vector2(Mathf.Round(cx), judgeY);
 
                 // 1) 빛기둥: 세 겹으로 아래가 진하고 위로 옅게.
                 for (int b = 0; b < 3; b++)
                 {
                     float h = Mathf.Round(hitBeamHeight * s * (1f - b * 0.3f) * (0.6f + 0.4f * fade));
                     float w = laneW - (4 + b * 4) * s;
-                    Hud.Fill(new Rect(Mathf.Round(cx - w / 2), judgeY - h, w, h), new Color(c.r, c.g, c.b, 0.1f * fade));
+                    UiSkin.Fill(new Rect(Mathf.Round(cx - w / 2), judgeY - h, w, h), new Color(c.r, c.g, c.b, 0.1f * fade));
                 }
-                // 2) 퍼지는 테: 판정선을 중심으로 납작한 네모 테가 칸보다 크게 벌어진다.
-                float size = Mathf.Lerp(laneW * 0.55f, laneW * (great ? 1.7f : 1.35f), Mathf.Sqrt(k));
-                float hh = size * 0.42f;
-                float t = Mathf.Max(1f, Mathf.Round(2 * s));
-                var ring = new Rect(Mathf.Round(cx - size / 2), Mathf.Round(judgeY - hh / 2), Mathf.Round(size), Mathf.Round(hh));
-                var rc = new Color(c.r, c.g, c.b, 0.85f * fade);
-                Hud.Fill(new Rect(ring.x, ring.y, ring.width, t), rc);
-                Hud.Fill(new Rect(ring.x, ring.yMax - t, ring.width, t), rc);
-                Hud.Fill(new Rect(ring.x, ring.y, t, ring.height), rc);
-                Hud.Fill(new Rect(ring.xMax - t, ring.y, t, ring.height), rc);
-                // 판정선 위 칸 안쪽이 잠깐 환해진다(맞힌 자리를 눈으로 확인).
-                Hud.Fill(new Rect(lanes.x + lane * laneW + 1, judgeY - 5 * s, laneW - 2, 10 * s), new Color(1f, 0.97f, 0.85f, 0.35f * fade));
+                // 2) 둥근 고리: 달래기 맞춤 효과 + 완벽이면 한 겹 더 크게 퍼진다.
+                CalmCabinet.HitFx(center, c, k, s);
+                if (great) CalmCabinet.RingAt(center, 24 + k * 22, new Color(c.r, c.g, c.b, 0.6f * fade), s);
                 // 3) 불티: 위로 튀었다가 조금 떨어진다(k² 만큼 아래로).
                 int sparks = great ? SparkDirs.Length : 5;
                 float px = Mathf.Round((great ? 3 : 2) * s);
@@ -251,7 +316,7 @@ namespace BrambleSong.Village
                     float dist = sparkDistance * s * Mathf.Sqrt(k);
                     float x = cx + d.x * dist;
                     float y = judgeY + d.y * dist + 18 * s * k * k;
-                    Hud.Fill(new Rect(Mathf.Round(x - px / 2), Mathf.Round(y - px / 2), px, px), sc);
+                    UiSkin.Fill(new Rect(Mathf.Round(x - px / 2), Mathf.Round(y - px / 2), px, px), sc);
                 }
             }
         }

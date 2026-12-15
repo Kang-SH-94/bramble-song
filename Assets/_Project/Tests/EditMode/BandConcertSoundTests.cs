@@ -43,5 +43,90 @@ namespace BrambleSong.Tests
                     Assert.LessOrEqual(off, added * 0.5, id + " " + d + ": 더한 꾸밈음의 절반 넘게 엇박이면 박이 흐려진다");
                 }
         }
+
+        private static List<MonsterInstance> Duo()
+        {
+            return new List<MonsterInstance> { new MonsterInstance { Id = 1, SpeciesId = "mole" }, new MonsterInstance { Id = 2, SpeciesId = "mouse" } };
+        }
+
+        [Test]
+        public void EasyIsGentle()
+        {
+            // 쉬움도 어렵다는 소감: 쉬움은 마디에 둘, 1·3박에만.
+            foreach (var id in BandSongBook.Order)
+            {
+                var song = BandSongBook.Get(id);
+                var members = Duo();
+                var arranged = new List<BandNote>();
+                BandArranger.Arrange(song, members, arranged);
+                var chart = new List<BandChartNote>();
+                BandChart.Build(song, arranged, members, BandDifficulty.Easy, chart);
+                foreach (var n in chart) Assert.AreEqual(0, n.Step % 4, 1e-9, id + ": 쉬움 노트는 1·3박에만");
+                Assert.LessOrEqual(chart.Count, (song.Bars + 1) * 2, id + ": 쉬움은 마디에 둘까지");
+            }
+        }
+
+        [Test]
+        public void HouseBandFillsMissingPartsButIsNotCharted()
+        {
+            // 라비 둘(리듬+주선율)만 세워도 베이스·화음이 들려야 노래처럼 들린다. 무대 반주는 치는 노트가 아니다.
+            var song = BandSongBook.Get(BandSongId.Village);
+            var members = Duo();
+            var arranged = new List<BandNote>();
+            BandArranger.Arrange(song, members, arranged);
+            bool bass = false, hum = false, houseDrum = false;
+            foreach (var n in arranged)
+            {
+                if (n.Seat != BandHouseBand.Seat) continue;
+                if (n.IsCue && n.CueTone == CalmTone.Bass) bass = true;
+                if (n.IsCue && n.CueTone == CalmTone.Hum) hum = true;
+                if (n.Part == BandPart.Rhythm) houseDrum = true;
+            }
+            Assert.IsTrue(bass, "베이스 라비가 없으면 무대 반주가 베이스를 낸다");
+            Assert.IsTrue(hum, "화음 라비가 없으면 허밍 화음");
+            Assert.IsFalse(houseDrum, "리듬 라비가 있으면 무대 반주 북은 비켜 준다");
+            foreach (var d in new[] { BandDifficulty.Easy, BandDifficulty.Normal, BandDifficulty.Hard, BandDifficulty.Master })
+            {
+                var chart = new List<BandChartNote>();
+                BandChart.Build(song, arranged, members, d, chart);
+                foreach (var c in chart) Assert.GreaterOrEqual(arranged[c.Source].Seat, 0, "무대 반주 음은 악보에 안 들어간다");
+            }
+        }
+
+        [Test]
+        public void HoldsAreFewAndPlayableByHand()
+        {
+            // 롱노트가 너무 많아 손가락으로 누르기 힘들다는 소감: 마디에 하나까지, 누르는 동안 같은 손으로 칠 노트가 없게.
+            var full = new List<MonsterInstance>
+            {
+                new MonsterInstance { Id = 1, SpeciesId = "mole" }, new MonsterInstance { Id = 2, SpeciesId = "bear" },
+                new MonsterInstance { Id = 3, SpeciesId = "deer" }, new MonsterInstance { Id = 4, SpeciesId = "mouse" },
+                new MonsterInstance { Id = 5, SpeciesId = "butterfly" },
+            };
+            foreach (var id in BandSongBook.Order)
+                foreach (var d in new[] { BandDifficulty.Normal, BandDifficulty.Hard, BandDifficulty.Master })
+                {
+                    var song = BandSongBook.Get(id);
+                    var arranged = new List<BandNote>();
+                    BandArranger.Arrange(song, full, arranged);
+                    BandEmbellisher.Embellish(song, full, d, arranged);
+                    var chart = new List<BandChartNote>();
+                    BandChart.Build(song, arranged, full, d, chart);
+                    int keys = BandChart.KeyCount(d);
+                    var holdBars = new HashSet<int>();
+                    foreach (var h in chart)
+                    {
+                        if (h.HoldSteps <= 0) continue;
+                        Assert.IsTrue(holdBars.Add((int)(h.Step / BandSongBook.StepsPerBar)), id + " " + d + ": 홀드는 마디에 하나까지");
+                        foreach (var o in chart)
+                        {
+                            if (o.Step <= h.Step - 1e-6 || o.Step >= h.Step + h.HoldSteps - 1e-6) continue;
+                            if (o.Step == h.Step && o.Lane == h.Lane) continue;
+                            bool otherHand = (o.Lane < keys / 2) != (h.Lane < keys / 2);
+                            Assert.IsTrue(keys >= 8 && otherHand && o.HoldSteps <= 0, id + " " + d + ": 홀드를 누르는 동안 같은 손 노트가 있으면 안 된다");
+                        }
+                    }
+                }
+        }
     }
 }

@@ -22,7 +22,7 @@ namespace BrambleSong.Village
         public enum Phase { Idle = 0, Playing = 1, Results = 2 }
 
         [SerializeField, Tooltip("반주 음을 몇 초 앞서 예약할지")] private double lookAheadSeconds = 0.25;
-        [SerializeField, Tooltip("시작 전 준비 시간(초). 노트가 위에서 내려올 시간")] private double leadInSeconds = 2.0;
+        [SerializeField, Tooltip("카운트다운 박 소리 크기(0~1). 첫 박은 조금 더 크게")] private float countInVolume = 0.55f;
         [SerializeField, Tooltip("마지막 노트 뒤 결과창까지 기다리는 시간(초)")] private double tailSeconds = 1.6;
         [SerializeField, Tooltip("악단 반주 음 크기 배율. 1보다 크면 편곡의 세기보다 크게 낸다(최대 1)")] private float backingGain = 1.3f;
         [SerializeField, Tooltip("플레이어가 맞힌 음 크기 배율. 반주보다 앞에 들리게 반주보다 크게 둔다")] private float hitGain = 1.5f;
@@ -76,6 +76,8 @@ namespace BrambleSong.Village
         public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
 
         public double StepSeconds { get { return stepSec; } }
+        /// <summary>한 박(4분음표) 길이(초). 악보 한 칸은 8분음표라 두 칸.</summary>
+        public double BeatSeconds { get { return stepSec * 2; } }
         /// <summary>이번 공연에 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int Modifiers { get; private set; }
         public string GoldenEggSpecies { get; private set; }
@@ -174,7 +176,16 @@ namespace BrambleSong.Village
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
             // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
-            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + leadInSeconds - StartTime;
+            // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
+            double leadIn = BandCountIn.LeadSeconds(BeatSeconds);
+            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
+            startClock = soundNow + leadIn - StartTime;
+            // 카운트다운 박 소리: 곡 첫 칸 앞 4박에 북을 친다(첫 박은 낮고 크게). 숫자(BandConcertHud)와 같은 시계라 눈과 귀가 맞는다.
+            for (int k = 0; k < BandCountIn.Beats; k++)
+            {
+                double at = soundNow + leadIn - (BandCountIn.Beats - k) * BeatSeconds;
+                AudioService.ScheduleNote(Instrument.Drum, k == 0 ? PhraseBook.DrumLow : PhraseBook.DrumHigh, CalmSound.ToDsp(at), k == 0 ? countInVolume : countInVolume * 0.8f);
+            }
             State = Phase.Playing;
             return true;
         }
@@ -199,7 +210,10 @@ namespace BrambleSong.Village
                 double at = startClock + n.Step * stepSec;
                 if (at > until || n.Step >= endStep) break;
                 if (!owned[nextSchedule] && at >= soundNow - 0.02)
-                    AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), Mathf.Clamp01(n.Velocity * backingGain), n.Length * stepSec);
+                {
+                    if (n.IsCue) AudioService.ScheduleTone(n.CueTone, n.Midi, CalmSound.ToDsp(at), Mathf.Clamp01(n.Velocity * backingGain));
+                    else AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), Mathf.Clamp01(n.Velocity * backingGain), n.Length * stepSec);
+                }
                 nextSchedule++;
             }
             double songSound = soundNow - startClock;
