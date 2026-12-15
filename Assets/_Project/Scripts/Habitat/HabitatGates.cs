@@ -116,9 +116,11 @@ namespace BrambleSong
         public static CompanionState HelperFor(GateKind k, List<CompanionState> companions)
         {
             CompanionState best = null;
+            var alt = GateRules.AltAbilityFor(k);
             foreach (var c in companions)
             {
                 if (c.Down) continue;
+                if (alt != CompanionAbility.None && c.Spec.Ability == alt) return c;
                 if (k == GateKind.Boulder)
                 {
                     if (c.Monster.Attack >= GateRules.BoulderStrength && (best == null || c.Monster.Attack > best.Monster.Attack)) best = c;
@@ -133,8 +135,16 @@ namespace BrambleSong
         {
             string kind = k.ToString().ToLowerInvariant();
             if (k == GateKind.Boulder)
-                return Hud.Format("gate.need.boulder", "무거운 바위예요. 힘이 {0} 넘는 동료가 있으면 밀 수 있어요(목장에서 고기를 먹이면 힘이 올라요).", GateRules.BoulderStrength - 1);
+            {
+                // 힘센 동료 말고도 미는 능력(바위게)이 있으면 연다. 그 괴물 이름도 같이 알려 준다.
+                var pushers = GateRules.SpeciesWith(CompanionAbility.Push);
+                string who = "";
+                for (int i = 0; i < pushers.Count; i++) who += (i > 0 ? ", " : "") + HintText.MonsterName(pushers[i]);
+                return Hud.Format("gate.need.boulder_push", "무거운 바위예요. 힘이 {0} 넘는 동료나 미는 동료({1})가 있으면 밀 수 있어요.", GateRules.BoulderStrength - 1, who);
+            }
             var names = GateRules.SpeciesWith(GateRules.AbilityFor(k));
+            var alt = GateRules.AltAbilityFor(k);
+            if (alt != CompanionAbility.None) names.AddRange(GateRules.SpeciesWith(alt));
             string list = "";
             for (int i = 0; i < names.Count; i++) list += (i > 0 ? ", " : "") + HintText.MonsterName(names[i]);
             return Hud.Format("gate.need." + kind, "{0} 같은 동료가 있으면 열 수 있어요.", list);

@@ -138,5 +138,16 @@ namespace BrambleSong.Tests
                 }
             }
         }
+
+        [Test]
+        public void OtterWadesMudAndCrabPushesBoulder()
+        {
+            Assert.IsTrue(GateRules.CanOpen(GateKind.DeepMud, Party(1, CompanionAbility.Wade)), "갈대수달은 진흙을 건넌다");
+            Assert.IsTrue(GateRules.CanOpen(GateKind.Boulder, Party(1, CompanionAbility.Push)), "바위게는 힘이 약해도 바위를 민다");
+            Assert.IsFalse(GateRules.CanOpen(GateKind.Hive, Party(1, CompanionAbility.Wade, CompanionAbility.Push)));
+            Assert.IsFalse(GateRules.CanOpen(GateKind.Boulder, Party(1, CompanionAbility.Wade)));
+            CollectionAssert.Contains(GateRules.SpeciesWith(CompanionAbility.Wade), "otter");
+            CollectionAssert.Contains(GateRules.SpeciesWith(CompanionAbility.Push), "crab");
+        }
     }
 }
