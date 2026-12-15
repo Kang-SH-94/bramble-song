@@ -168,7 +168,13 @@ namespace BrambleSong.UI
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             MenuDraw.Backdrop(new Color(0.03f, 0.05f, 0.04f, 0.85f));
             MenuDraw.Panel(panel);
-            MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            // 제목: 저장 아이콘 + 본문보다 큰 글자, 아래 나눔 선
+            var titleStyle = MenuDraw.Style(2, TextAnchor.MiddleLeft);
+            int titleW = Mathf.CeilToInt(titleStyle.CalcSize(Hud.Content(title)).x / MenuDraw.Scale);
+            int tx0 = panel.X + (panel.W - titleW - 22) / 2;
+            UiSkin.Icon(MenuDraw.ToScreen(new UiRect(tx0, panel.Y + 10, 16, 16)), UiIcon.Disk, UiSkin.Accent);
+            MenuDraw.Text(new UiRect(tx0 + 22, panel.Y + 6, titleW + 4, 24), title, titleStyle, MenuDraw.AccentText);
+            MenuDraw.Divider(panel.X + 14, panel.Y + TitleH - 4, panel.W - 28);
 
             var nameStyle = MenuDraw.Style(1, TextAnchor.MiddleLeft);
             var timeStyle = MenuDraw.Style(1, TextAnchor.MiddleRight);
@@ -195,18 +201,23 @@ namespace BrambleSong.UI
             var r = rects[i];
             bool selected = i == Selected;
             bool enabled = Selectable(i);
-            MenuDraw.Fill(r, selected ? MenuDraw.SelectedColor : MenuDraw.HoverColor);
-            if (selected) MenuDraw.Fill(new UiRect(r.X, r.Y, 2, r.H), MenuDraw.AccentText); // 고른 칸이 색만으로 구분되지 않게
+            // 칸마다 어두운 칸 + 선, 고른 칸은 밝은 바탕과 금색 막대 (색만으로 구분되지 않게)
+            var sr = MenuDraw.ToScreen(r);
+            if (selected) UiSkin.SelectBar(sr, MenuDraw.Scale);
+            else UiSkin.Section(sr, MenuDraw.Scale, null, null);
+            bool auto = SlotOf(i) == SaveSlotRules.AutoSlot;
+            UiSkin.Icon(MenuDraw.ToScreen(new UiRect(r.X + 10, r.Y + (r.H - 16) / 2, 16, 16)), auto ? UiIcon.Sun : UiIcon.Disk,
+                !filled[i] ? MenuDraw.DimTextColor : selected ? (Color)UiSkin.Accent : (Color)UiSkin.Dim);
 
-            var top = new UiRect(r.X + 8, r.Y + 2, r.W - 16, 18);
-            var bottom = new UiRect(r.X + 8, r.Y + 20, r.W - 16, 18);
+            var top = new UiRect(r.X + 34, r.Y + 2, r.W - 42, 18);
+            var bottom = new UiRect(r.X + 34, r.Y + 20, r.W - 42, 18);
             if (SlotOf(i) == SaveSlotRules.AutoSlot)
             {
                 // "자동 저장" 표시: 밝은 바탕에 짙은 글자 판으로 직접 저장 칸 이름과 한눈에 구분되게.
                 measure.text = names[i]; // 매 프레임 새 GUIContent를 만들지 않게 하나를 다시 쓴다
                 int bw = Mathf.CeilToInt(nameStyle.CalcSize(measure).x / MenuDraw.Scale) + BadgePad * 2;
                 var badge = new UiRect(top.X, top.Y, bw, top.H);
-                MenuDraw.Fill(badge, MenuDraw.KeyCapColor);
+                UiSkin.KeyFaceRect(MenuDraw.ToScreen(badge), MenuDraw.Scale, false);
                 MenuDraw.Text(badge, names[i], MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.KeyCapText);
             }
             else

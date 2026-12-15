@@ -81,12 +81,16 @@ namespace BrambleSong
             Hud.Box(r, 0.96f);
             int caught = 0;
             foreach (var id in order) if (save.DexFor(id).Caught) caught++;
-            Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s),
-                Hud.Format("dex.title", "라비 도감  {0} / {1}", caught, order.Count), Hud.Style(12, TextAnchor.UpperLeft, true));
+            // 제목: 책 아이콘 + 금색 큰 글자. 아래로 목록 칸과 자세히 칸을 나눈다 (사용자 요청: 칸 나누기).
+            UiSkin.Icon(new Rect(r.x + 12 * s, r.y + 9 * s, 16 * s, 16 * s), UiIcon.Book, UiSkin.Accent);
+            UiSkin.Label(new Rect(r.x + 34 * s, r.y + 7 * s, r.width - 44 * s, 20 * s),
+                Hud.Format("dex.title", "라비 도감  {0} / {1}", caught, order.Count), Hud.Style(14, TextAnchor.MiddleLeft, true), UiSkin.Accent);
 
             // 목록
-            float ly = r.y + 30 * s;
+            float ly = r.y + 34 * s;
             float lw = 150 * s;
+            UiSkin.Section(new Rect(r.x + 6 * s, ly - 4 * s, lw + 12 * s, r.yMax - ly - 4 * s), s, null, null);
+            UiSkin.Section(new Rect(r.x + lw + 22 * s, ly - 4 * s, r.xMax - (r.x + lw + 22 * s) - 8 * s, r.yMax - ly - 4 * s), s, null, null);
             // 31종은 한 화면에 다 안 들어가므로(18px × 31 > 창 높이) 고른 줄이 보이게 보이는 만큼만 그린다.
             int visible = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 8 * s - ly) / (18 * s)));
             int first = Mathf.Clamp(selected - visible / 2, 0, Mathf.Max(0, order.Count - visible));
@@ -119,7 +123,7 @@ namespace BrambleSong
                 }
                 else if (i != selected && ev.type == EventType.Repaint && row.Contains(ev.mousePosition))
                     Hud.Fill(row, new Color(0.18f, 0.24f, 0.18f));
-                if (i == selected) Hud.Fill(row, new Color(0.25f, 0.33f, 0.24f));
+                if (i == selected) UiSkin.SelectBar(row, s);
                 string name = dex.Caught ? HintText.MonsterName(order[i]) : "???";
                 string mark = dex.Caught ? "★ " : dex.HintKeys.Count > 0 ? "· " : "  ";
                 Hud.Label(new Rect(row.x + 4 * s, row.y, row.width - 4 * s, row.height), mark + name, Hud.Style(11, TextAnchor.MiddleLeft));
@@ -129,9 +133,9 @@ namespace BrambleSong
             var id0 = order[selected];
             var spec = MonsterCatalog.Get(id0);
             var d = save.DexFor(id0);
-            float dx = r.x + lw + 20 * s, dw = r.xMax - dx - 10 * s;
-            var portrait = new Rect(dx, r.y + 30 * s, 64 * s, 64 * s);
-            Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            float dx = r.x + lw + 30 * s, dw = r.xMax - dx - 16 * s;
+            var portrait = new Rect(dx, r.y + 36 * s, 64 * s, 64 * s);
+            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, new Color32(30, 42, 34, 255));
             var sp = SpriteRegistry.Frame("monster." + id0, "idle", 0);
             var c = GUI.color;
             if (!d.Caught) GUI.color = new Color(0, 0, 0, 0.85f); // 못 잡은 괴물은 그림자로

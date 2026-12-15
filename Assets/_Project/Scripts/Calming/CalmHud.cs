@@ -221,7 +221,7 @@ namespace BrambleSong
             var left = new Rect(SideX(lanes, s, 0), sideTop, SideWidth * s, SideHeight * s);
             Hud.Box(left, 0.88f);
             var portrait = new Rect(left.center.x - 32 * s, left.y + pad, 64 * s, 64 * s);
-            Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, UiSkin.SectionFill); // 초상도 액자처럼 테를 둘러 칸으로 읽히게
             // 몸짓 방식: 괴물이 몸짓하면 초상이 톡 튀고 그 몸짓 색으로 테두리가 빛난다.
             int gestureKind = -1;
             float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
@@ -530,12 +530,12 @@ namespace BrambleSong
             float descH = TextHeight(resDesc, body, tw, line);
             float statsH = TextHeight(resStats, body, tw, line);
             float rightBottom = 38 * s + nameH + descH + 2 * s + statsH;
-            float y = Mathf.Max(40 * s + 76 * s, rightBottom) + 8 * s;   // 초상·오른쪽 글 중 더 긴 쪽 아래부터
+            float y = Mathf.Max(40 * s + 76 * s, rightBottom) + 14 * s; // 아래 칸 테두리·안쪽 여백 자리   // 초상·오른쪽 글 중 더 긴 쪽 아래부터
             float incomeH = TextHeight(resIncome, body, fw, line);
             float rhythmH = TextHeight(resRhythm, body, fw, line);
             float rewardH = TextHeight(resReward, bold, fw, line);
             float fullH = resRanchFull != null ? TextHeight(resRanchFull, body, fw, line) : 0f;
-            float contentBottom = y + incomeH + rhythmH + rewardH + fullH;
+            float contentBottom = y + incomeH + rhythmH + rewardH + fullH + 6 * s;
             float height = Mathf.Max(240 * s, contentBottom + 40 * s);  // 아래에 [키] 계속 자리
             height = Mathf.Min(height, area.height);
 
@@ -543,6 +543,8 @@ namespace BrambleSong
             var r = new Rect(area.center.x - width * 0.5f, top, width, height);
             Hud.Box(r, 0.92f);
             Hud.Label(new Rect(r.x, r.y + 8 * s, r.width, 22 * s), resTitle, Hud.Style(14, TextAnchor.MiddleCenter, true));
+            // 제목 아래 가는 선: 제목과 내용을 눈으로 나눈다(글만 나열되면 읽기 어렵다는 지적).
+            UiSkin.Fill(new Rect(r.x + 14 * s, r.y + 31 * s, r.width - 28 * s, s), UiSkin.Line);
             // 연주 등급: 오른쪽 위에 크게. 오른쪽 글 칸(tw)은 이 자리를 비워 둔다.
             var rs = Hud.Style(24, TextAnchor.MiddleCenter, true);
             var oldC = rs.normal.textColor;
@@ -551,7 +553,7 @@ namespace BrambleSong
             rs.normal.textColor = oldC;
 
             var portrait = new Rect(r.x + 14 * s, r.y + 40 * s, 76 * s, 76 * s);
-            Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
+            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, UiSkin.SectionFill); // 초상도 액자처럼 테를 둘러 칸으로 읽히게
             DrawSprite(portrait, SpriteRegistry.Frame(HabitatController.MonsterKey(m), "idle", 0));
 
             float ry = r.y + 38 * s;
@@ -563,6 +565,8 @@ namespace BrambleSong
 
             float ly = r.y + y;
             float lx = r.x + 14 * s;
+            // 수입·박자·보상 줄은 한 칸에 묶는다. 글 너비는 그대로 두고 테를 바깥에 그린다.
+            UiSkin.Section(new Rect(lx - 6 * s, ly - 5 * s, fw + 12 * s, contentBottom - y + 4 * s), s, null, null);
             Hud.Label(new Rect(lx, ly, fw, incomeH), resIncome, body); ly += incomeH;
             Hud.Label(new Rect(lx, ly, fw, rhythmH), resRhythm, body); ly += rhythmH;
             Hud.Label(new Rect(lx, ly, fw, rewardH), resReward, bold); ly += rewardH;
