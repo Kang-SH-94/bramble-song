@@ -78,7 +78,7 @@ namespace BrambleSong.Village
             if (note != null)
             {
                 // 음표는 픽셀 격자(1/16)에 맞춰 오르내린다: 소수 위치면 번져 보인다.
-                float bob = Mathf.Round(Mathf.Sin(animTime * Mathf.PI * 2f / noteBobSeconds) * noteBob * 16f) / 16f;
+                float bob = Units.SnapToRender(Mathf.Sin(animTime * Mathf.PI * 2f / noteBobSeconds) * noteBob);
                 note.localPosition = new Vector3(0, noteBaseY + bob, 0);
             }
             if (restLeft > 0)

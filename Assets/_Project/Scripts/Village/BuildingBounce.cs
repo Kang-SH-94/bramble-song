@@ -30,7 +30,7 @@ namespace BrambleSong.Village
             float t = Mathf.Clamp01(time / duration);
             // 위로 올랐다가 내려오는 반원. 픽셀 단위로 끊어 떨림 없이 움직인다.
             float up = Mathf.Sin(t * Mathf.PI) * height;
-            up = Mathf.Round(up * Units.PixelsPerUnit) / Units.PixelsPerUnit;
+            up = Units.SnapToRender(up); // 세계 그림판 격자(두 배 해상도)
             transform.localPosition = restPosition + new Vector3(0, up, 0);
             if (t >= 1f)
             {

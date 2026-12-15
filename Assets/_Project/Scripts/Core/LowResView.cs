@@ -1,4 +1,5 @@
-// 역할: 세계를 480×270 그림판에 그린 뒤, 화면에 정수배로 키워 보여 준다(픽셀이 번지거나 떨리지 않게, 작업 규칙 10번).
+// 역할: 세계를 960×540 그림판(두 배 해상도)에 그린 뒤 창에 맞춰 키워 보여 준다. 정수배로 딱 맞으면 점 필터(가장 선명),
+// 아니면 창을 채우도록 부드럽게 늘린다(ViewFit). HUD는 ScreenRect 기준으로 480×270 설계 배치를 쓴다.
 // 붙이는 곳: GameRoot가 만드는 WorldCamera에 스스로 붙는다.
 // URP 설정 없이도 동작하게 렌더 텍스처 + OnGUI로 그린다. 그림 스레드가 URP 2D와 Pixel Perfect Camera로 바꾸면 이 컴포넌트는 끈다.
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace BrambleSong
         private void Awake()
         {
             cam = GetComponent<Camera>();
-            target = new RenderTexture(Units.ScreenWidth, Units.ScreenHeight, 16, RenderTextureFormat.ARGB32)
+            target = new RenderTexture(Units.RenderWidth, Units.RenderHeight, 16, RenderTextureFormat.ARGB32)
             {
                 filterMode = FilterMode.Point,
                 name = "LowResTarget",
@@ -57,13 +58,14 @@ namespace BrambleSong
             // 순서는 모든 이벤트(Layout 포함)에서 return보다 먼저 정한다 (GuiOrder 설명 참고).
             GUI.depth = GuiOrder.World; // 다른 OnGUI(HUD)보다 뒤에 그린다
             if (Event.current.type != EventType.Repaint) return;
-            int scale = Mathf.Max(1, Mathf.Min(Screen.width / Units.ScreenWidth, Screen.height / Units.ScreenHeight));
-            // 창이 480×270보다 작으면 1배 아래로 줄이되 비율은 지킨다.
-            float s = scale;
-            if (Screen.width < Units.ScreenWidth || Screen.height < Units.ScreenHeight)
-                s = Mathf.Min((float)Screen.width / Units.ScreenWidth, (float)Screen.height / Units.ScreenHeight);
-            Scale = scale;
-            float w = Units.ScreenWidth * s, h = Units.ScreenHeight * s;
+            bool smooth;
+            float s = BrambleSong.Logic.ViewFit.Scale(Screen.width, Screen.height, Units.RenderWidth, Units.RenderHeight, out smooth);
+            // 딱 맞는 정수배가 아니면 부드럽게 늘려 창을 채운다(1440p 등). 바뀔 때만 필터를 바꾼다(매 프레임 쓰기 없음).
+            var filter = smooth ? FilterMode.Bilinear : FilterMode.Point;
+            if (target.filterMode != filter) target.filterMode = filter;
+            // Scale: 480×270 설계 기준 배율(정수). HUD 글자 배율 계산에 쓰던 값이라 뜻을 지킨다.
+            Scale = Mathf.Max(1, Mathf.FloorToInt(s * Units.RenderScale));
+            float w = Units.RenderWidth * s, h = Units.RenderHeight * s;
             ScreenRect = new Rect(Mathf.Floor((Screen.width - w) / 2), Mathf.Floor((Screen.height - h) / 2), w, h);
             GUI.color = Color.black;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);

@@ -50,6 +50,23 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ResDoublesPixelsPerUnitAndCarriesToVariant()
+        {
+            // 두 배 해상도 그림(res 2)은 PPU도 두 배라 세계 속 크기가 1배 그림과 같다.
+            var list = PixelSheetParser.Parse(Sheet.Replace("pivot 1 0\n", "pivot 1 0\nres 2\n"), Pal(), "test");
+            Assert.AreEqual(2, list[0].Res);
+            Assert.AreEqual(PixelArtSources.PixelsPerUnit * 2, list[0].PixelsPerUnit);
+            Assert.AreEqual(2, list[1].Res); // 변종도 같은 해상도
+            Assert.AreEqual(1, PixelSheetParser.Parse(Sheet, Pal(), "test")[0].Res); // 없으면 1배
+        }
+
+        [Test]
+        public void ResOutOfRangeIsRejected()
+        {
+            Assert.Throws<PixelSheetException>(() => PixelSheetParser.Parse(Sheet.Replace("pivot 1 0\n", "pivot 1 0\nres 9\n"), Pal(), "test"));
+        }
+
+        [Test]
         public void VariantRecolorsOnlyMappedLetters()
         {
             var v = PixelSheetParser.Parse(Sheet, Pal(), "test")[1];

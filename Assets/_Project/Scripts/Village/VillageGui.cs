@@ -120,9 +120,12 @@ namespace BrambleSong.Village
             var sp = SpriteRegistry.Get(key);
             if (sp == null || sp.texture == null) return;
             var tr = sp.textureRect;
-            float k = scale * S;
+            // 두 배 해상도 그림(res 2)은 칸이 두 배라 배율을 그만큼 나눠 같은 크기로 그린다.
+            float art = Units.ArtScale(sp);
+            float step = S / art;
+            float k = scale * step;
             // 칸보다 크면 한 단계씩 줄인다(잘리지 않게).
-            while (k > S && (tr.width * k > box.width || tr.height * k > box.height)) k -= S;
+            while (k > step && (tr.width * k > box.width || tr.height * k > box.height)) k -= step;
             float w = tr.width * k, h = tr.height * k;
             var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.yMax - h), w, h);
             var tex = sp.texture;

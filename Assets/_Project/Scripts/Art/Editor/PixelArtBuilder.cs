@@ -213,7 +213,7 @@ namespace BrambleSong.Art.EditorTools
         {
             float px = s.PivotX / (float)s.Width, py = s.PivotY / (float)s.Height;
             string pivot = "{x: " + px.ToString("R", CultureInfo.InvariantCulture) + ", y: " + py.ToString("R", CultureInfo.InvariantCulture) + "}";
-            string marker = "bramble-pixel-v1 " + pivot;
+            string marker = "bramble-pixel-v1 " + pivot + (s.Res == 1 ? "" : " res" + s.Res); // 해상도가 바뀌면 .meta를 새로 쓴다
             string metaPath = assetPath + ".meta";
             if (File.Exists(metaPath) && File.ReadAllText(metaPath).Contains(marker)) return false;
             var meta = new StringBuilder(2048);
@@ -236,7 +236,7 @@ namespace BrambleSong.Art.EditorTools
             meta.Append("  spriteMeshType: 0\n");
             meta.Append("  alignment: 9\n");
             meta.Append("  spritePivot: ").Append(pivot).Append("\n");
-            meta.Append("  spritePixelsToUnits: ").Append(PixelArtSources.PixelsPerUnit).Append("\n");
+            meta.Append("  spritePixelsToUnits: ").Append(s.PixelsPerUnit).Append("\n");
             meta.Append("  spriteBorder: {x: 0, y: 0, z: 0, w: 0}\n");
             meta.Append("  spriteGenerateFallbackPhysicsShape: 0\n");
             meta.Append("  alphaUsage: 1\n");
@@ -260,7 +260,7 @@ namespace BrambleSong.Art.EditorTools
             ti.ReadTextureSettings(settings);
             bool ok = ti.textureType == TextureImporterType.Sprite
                       && ti.spriteImportMode == SpriteImportMode.Single
-                      && Mathf.Approximately(ti.spritePixelsPerUnit, PixelArtSources.PixelsPerUnit)
+                      && Mathf.Approximately(ti.spritePixelsPerUnit, s.PixelsPerUnit)
                       && ti.filterMode == FilterMode.Point
                       && !ti.mipmapEnabled
                       && ti.textureCompression == TextureImporterCompression.Uncompressed
@@ -270,7 +270,7 @@ namespace BrambleSong.Art.EditorTools
             if (ok) return false;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
-            ti.spritePixelsPerUnit = PixelArtSources.PixelsPerUnit;
+            ti.spritePixelsPerUnit = s.PixelsPerUnit;
             ti.filterMode = FilterMode.Point;
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
