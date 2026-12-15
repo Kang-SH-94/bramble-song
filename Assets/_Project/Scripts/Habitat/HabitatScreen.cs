@@ -358,7 +358,12 @@ namespace BrambleSong
                 var r = new Rect(box.x + 6 * s + i * (cell + gap), box.y + 6 * s, cell, cell);
                 var c = i < ctrl.DuetAnswered ? new Color(0.62f, 0.86f, 0.78f) : listening ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
                 Hud.Fill(r, c);
-                Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                // 밝은 칸(금빛·초록) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
+                var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
+                var tc = st.normal.textColor;
+                if (c.grayscale > 0.45f) st.normal.textColor = HabitatEvents.StoneKeyDark;
+                Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), st);
+                st.normal.textColor = tc;
             }
         }
 

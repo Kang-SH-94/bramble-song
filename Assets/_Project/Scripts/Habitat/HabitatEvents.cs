@@ -531,11 +531,11 @@ namespace BrambleSong
                 return;
             }
             if (Plan.Kind != HabitatEventKind.SingingStone || !StoneBusy) return;
-            // 돌의 가락 칸은 돌 머리 위가 아니라 화면 아래 가운데(조작 안내 띠 바로 위)에 크게 둔다.
-            // 돌 가까이 선 목동의 머리 위 박 가이드·토막 칸을 가리던 문제(사용자 지적) 때문이다.
+            // 돌의 가락 칸은 돌 머리 위가 아니라 화면 위 가운데에 크게 둔다(사용자 요청: 아래 말고 위로).
+            // 돌 가까이 선 목동의 머리 위 박 가이드·토막 칸을 가리지 않게 화면 맨 위에 붙인다.
             var area = root.View.ScreenRect;
             int n = Plan.Phrase.Length;
-            float cell = 38 * s, gap = 6 * s, pad = 8 * s, head = 18 * s;
+            float cell = 36 * s, gap = 6 * s, pad = 6 * s, head = 18 * s;
             bool wrong = StoneWrongIndex >= 0;
             string title = wrong ? Hud.Text("event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요")
                 : Stone == StoneState.Echo
@@ -545,12 +545,12 @@ namespace BrambleSong
             float cellsW = cell * n + gap * (n - 1);
             float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2;
             float h = pad + head + cell + pad;
-            float bottom = area.yMax - StoneGuideBottomGap * s;
-            var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(bottom - h), w, h);
+            var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(area.y + StoneGuideTopGap * s), w, h);
             Hud.Box(box, 0.8f);
             Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
             float x0 = box.x + (box.width - cellsW) / 2;
             var keyStyle = Hud.Style(14, TextAnchor.MiddleCenter, true);
+            var keyColor = keyStyle.normal.textColor;
             for (int i = 0; i < n; i++)
             {
                 var r = new Rect(x0 + i * (cell + gap), box.y + pad + head, cell, cell);
@@ -564,13 +564,18 @@ namespace BrambleSong
                 // 다음에 불러야 할 칸은 밝은 테두리로 짚어 준다.
                 if (!wrong && Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
+                // 밝은 칸(금빛·초록·빨강) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
+                keyStyle.normal.textColor = c.grayscale > 0.45f ? StoneKeyDark : keyColor;
                 if (wrong && i == StoneWrongIndex) Hud.Label(r, PhraseKeyLabel(StoneWrongKind), keyStyle);
                 else if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
             }
+            keyStyle.normal.textColor = keyColor; // 같은 스타일을 다른 곳도 쓰니 되돌린다
         }
 
-        /// <summary>돌 가락 칸 아래 끝과 화면 아래의 간격(설계 픽셀). 조작 안내 띠(26) 위에 떨어져 놓인다.</summary>
-        public const float StoneGuideBottomGap = 40f;
+        /// <summary>돌 가락 칸 위 끝과 화면 위의 간격(설계 픽셀). 왼쪽 위 서식지 이름 칸과 같은 높이에서 시작한다.</summary>
+        public const float StoneGuideTopGap = 8f;
+        // 밝은 칸 위 키 글씨 색(진한 밤색). 흰 글씨는 금빛·초록 칸에서 대비가 낮아 안 보였다.
+        internal static readonly Color StoneKeyDark = new Color(0.16f, 0.12f, 0.1f);
 
         /// <summary>길 잃은 괴물이 울 때 머리 위 말풍선에 우는 가락의 키를 잠깐 띄운다(소리를 못 들어도 알 수 있게).</summary>
         private void DrawLostBubble(HabitatController ctrl, GameRoot root, float s)
@@ -582,7 +587,12 @@ namespace BrambleSong
             Hud.Box(box, 0.75f);
             var r = new Rect(box.x + 4 * s, box.y + 4 * s, cell, cell);
             Hud.Fill(r, new Color(0.95f, 0.85f, 0.5f));
-            Hud.Label(r, PhraseKeyLabel(Plan.LostCall), Hud.Style(11, TextAnchor.MiddleCenter, true));
+            // 금빛 칸 위에는 어두운 글씨(흰 글씨는 안 보인다).
+            var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var tc = st.normal.textColor;
+            st.normal.textColor = StoneKeyDark;
+            Hud.Label(r, PhraseKeyLabel(Plan.LostCall), st);
+            st.normal.textColor = tc;
         }
 
         public static string PhraseKeyLabel(PhraseKind k)
