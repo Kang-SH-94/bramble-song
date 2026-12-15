@@ -1,6 +1,6 @@
 // 역할: 무료 녹음(CC0) 악기 음을 담아 두고, 원하는 높이·길이의 음 하나로 늘이고 줄여 돌려준다. 엔진 없는 코드.
 // 붙이는 곳: 없음. 소리 만들기(에디터 AudioGenerator, 미리듣기 도구)가 저장소의 SoundSamples 폴더를 먼저 읽어 둔다(LoadFolder).
-// 왜: 코드로 만든 피리·하프가 "피리 같지 않다(트럼펫 같다)"는 시험 소감 → 미리듣기에서 사용자가 녹음 오카리나·민속 하프·전자 피아노를 골랐다.
+// 왜: 코드로 만든 피리·하프가 "피리 같지 않다(트럼펫 같다)"는 시험 소감 → 미리듣기에서 사용자가 녹음 오카리나·민속 하프·전자 피아노 2를 골랐다.
 //     녹음 원본은 Assets 밖(SoundSamples)에 두어 Unity가 따로 불러오지 않게 하고, 게임에는 지금처럼 만들어진 음 파일만 들어간다.
 //     읽어 둔 녹음이 없으면(자동 검사·옛 저장소) Has가 false라서 부른 쪽이 코드 음색으로 대신 낸다.
 using System;
@@ -28,7 +28,7 @@ namespace BrambleSong.Logic.Sound
         {
             new KeyValuePair<string, Voice>("ocarina", Voice.Ocarina),
             new KeyValuePair<string, Voice>("folkharp", Voice.FolkHarp),
-            new KeyValuePair<string, Voice>("fmpiano", Voice.FmPiano),
+            new KeyValuePair<string, Voice>("epiano", Voice.EPiano),
         };
 
         public static bool Has(Voice voice)
