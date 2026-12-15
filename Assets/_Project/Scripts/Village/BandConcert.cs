@@ -264,7 +264,9 @@ namespace BrambleSong.Village
         {
             if (practiceLoop && !Session.Failed)
             {
-                StopSound(false);
+                // 반복: 집중(BeginCalmFocus)은 그대로 둔 채 남은 음만 멈춘다. EndCalmFocus를 부르면 연습 전 마을 곡 기억이
+                // 지워져, 연습을 마친 뒤 마을 음악이 돌아오지 않는다.
+                AudioService.StopPhrases();
                 if (StartRun(songId, Difficulty, Modifiers)) return;
             }
             if (Session.Failed) StopSound(true);
