@@ -532,6 +532,10 @@ dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テス�
 dev.songtest.help	라비와 기분을 골라 그 곡을 연주해 봐요. 저장에는 남지 않아요.	Pick a Labi and mood and play its song. Nothing is saved.	ラビと気分を選んで曲を演奏します。セーブには残りません。	选择拉比和心情来演奏它的曲子。不会保存。
 dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
 dev.songtest.grade_pick	악기 단계	Tier	段階	阶段
+dev.songtest.timing	누른 때: 박보다 가운데 {0}ms ({1}) · 흔들림 {2}ms	Timing: median {0}ms vs beat ({1}) · spread {2}ms	押したタイミング：拍との中央値 {0}ms（{1}）・ばらつき {2}ms	按键时机：与节拍中位差 {0}ms（{1}）・波动 {2}ms
+dev.songtest.late	늦게	late	遅め	偏晚
+dev.songtest.early	일찍	early	早め	偏早
+dev.songtest.on_time	딱 맞게	on time	ぴったり	正好
 dev.songtest.pick	라비·기분	Labi / mood	ラビ・気分	拉比・心情
 dev.songtest.play	연주	Play	演奏	演奏
 dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
