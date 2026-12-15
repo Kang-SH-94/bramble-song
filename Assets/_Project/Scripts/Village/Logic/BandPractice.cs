@@ -1,0 +1,60 @@
+// 역할: 공연 연습실 규칙. 구간(마디) 고르기, 느리게 듣기 빠르기, 구간 밖 노트 거르기.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandConcert.BeginPractice가 이걸로 악보를 자르고, 무대 창 연습 탭이 값을 고른다.
+// 왜: 고수는 어려운 마디만 떼어 느리게 반복해서 익힌다. 연습은 기록·보상·주간 의뢰에 들어가지 않는다(느린 빠르기로 기록을 얻지 않게).
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    public static class BandPractice
+    {
+        /// <summary>고를 수 있는 빠르기(곡 빠르기에 곱한다). 음 높이는 그대로다(음을 하나씩 합성해 내므로).</summary>
+        public static readonly double[] Speeds = { 0.5, 0.75, 1.0 };
+        public const int DefaultSpeedIndex = 2;
+
+        /// <summary>곡의 마디 수(끝 맺음 화음 마디 포함). 연습 구간은 1 ~ 이 값.</summary>
+        public static int BarCount(BandSong song)
+        {
+            return (BandArranger.TotalSteps(song) + BandSongBook.StepsPerBar - 1) / BandSongBook.StepsPerBar;
+        }
+
+        /// <summary>저장된 빠르기 번호를 실제 배율로(범위 밖이면 1.0).</summary>
+        public static double Speed(int index)
+        {
+            return index >= 0 && index < Speeds.Length ? Speeds[index] : 1.0;
+        }
+
+        /// <summary>구간을 곡 안으로 맞춘다(마디 번호는 1부터, 끝은 시작보다 앞일 수 없다).</summary>
+        public static void ClampRange(BandSong song, ref int fromBar, ref int toBar)
+        {
+            int bars = BarCount(song);
+            fromBar = Math.Max(1, Math.Min(bars, fromBar));
+            toBar = Math.Max(fromBar, Math.Min(bars, toBar));
+        }
+
+        /// <summary>구간 첫 칸(포함).</summary>
+        public static int FirstStep(int fromBar)
+        {
+            return (fromBar - 1) * BandSongBook.StepsPerBar;
+        }
+
+        /// <summary>구간 끝 칸(제외).</summary>
+        public static int EndStep(int toBar)
+        {
+            return toBar * BandSongBook.StepsPerBar;
+        }
+
+        /// <summary>구간 안에서 시작하는 노트만 남긴다(다시 쓰는 목록을 그 자리에서 거른다).</summary>
+        public static void Trim(List<BandChartNote> chart, int firstStep, int endStep)
+        {
+            int w = 0;
+            for (int i = 0; i < chart.Count; i++)
+            {
+                var n = chart[i];
+                if (n.Step < firstStep || n.Step >= endStep) continue;
+                chart[w++] = n;
+            }
+            chart.RemoveRange(w, chart.Count - w);
+        }
+    }
+}
