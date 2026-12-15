@@ -73,6 +73,47 @@ namespace BrambleSong.Logic
             return sc;
         }
 
+        /// <summary>
+        /// 마을 배경음악: 마을 축제에서 클라이맥스(나 8마디)와 도입·마무리를 빼고 가(8마디) + 가'(8마디)를 이어 되풀이한다(사용자 요청).
+        /// 마을이 자라면(stage 1~3) 파트가 늘어난다: 1 주선율·베이스·하프 찍기·셰이커, 2 + 킥·테두리, 3 + 오르골 메아리·테 북 채움.
+        /// 왜 완성곡에서 잘라 쓰나: 공연에서 듣는 곡과 마을 곡이 같은 노래라 마을이 "축제 준비 중"처럼 이어져 들린다.
+        /// </summary>
+        public static Song VillageLoop(string key, int stage)
+        {
+            var src = VillageFair();
+            var s = new Song { Key = key, Bpm = src.Song.Bpm, LengthBeats = 64, Loop = true, RoomSize = src.Song.RoomSize, TargetRmsDb = -22f };
+            foreach (var kv in src.Parts)
+            {
+                foreach (var part in kv.Value)
+                {
+                    if (!InVillageStage(part.Voice, stage)) continue;
+                    if (part.Voice == Voice.Strings) continue; // 현악 깔림은 도입·나·마무리에만 있다
+                    var p = s.NewPart(part.Voice, part.Gain, part.Pan, part.Reverb);
+                    p.Humanize = part.Humanize;
+                    foreach (var n in part.Notes)
+                    {
+                        // 가 = 박 16~48 → 0~32, 가' = 박 80~112 → 32~64.
+                        double at = n.Beat >= 16 && n.Beat < 48 ? n.Beat - 16 : n.Beat >= 80 && n.Beat < 112 ? n.Beat - 48 : -1;
+                        if (at < 0) continue;
+                        p.Add(at, n.Length, n.Midi, n.Velocity);
+                    }
+                }
+            }
+            return s;
+        }
+
+        private static bool InVillageStage(Voice v, int stage)
+        {
+            switch (v)
+            {
+                case Voice.Kick:
+                case Voice.Rim: return stage >= 2;
+                case Voice.MusicBox:
+                case Voice.FrameDrum: return stage >= 3;
+                default: return true;
+            }
+        }
+
         /// <summary>한 파트 갈래 소리를 만든다(크기·길이는 전체 곡과 같다).</summary>
         public static RenderedSound RenderStem(BandScore sc, BandPart part)
         {

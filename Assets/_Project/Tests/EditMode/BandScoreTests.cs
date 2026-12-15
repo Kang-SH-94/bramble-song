@@ -93,6 +93,22 @@ namespace BrambleSong.Tests
             Assert.Greater(master.Count, chart.Count * 3, "마스터는 쉬움보다 확실히 많다");
         }
 
+        [Test]
+        public void VillageLoopSkipsClimaxAndGrowsWithVillage()
+        {
+            var small = BandScoreBook.VillageLoop("t1", 1);
+            var full = BandScoreBook.VillageLoop("t3", 3);
+            Assert.IsTrue(small.Loop);
+            Assert.AreEqual(64, small.LengthBeats, 1e-9, "가 + 가' = 16마디");
+            Assert.Less(small.Parts.Count, full.Parts.Count, "마을이 자라면 파트가 늘어난다");
+            // 클라이맥스(나)의 가장 높은 음 D6은 주선율에 없다(가'의 끝 C6까지만).
+            foreach (var p in full.Parts)
+                if (p.Voice == Voice.Flute)
+                    foreach (var n in p.Notes) Assert.Less(n.Midi, 86, "주선율 D6은 나(클라이맥스)에만");
+            foreach (var p in full.Parts)
+                foreach (var n in p.Notes) Assert.Less(n.Beat, 64, "되풀이 길이 안");
+        }
+
         private static string FirstSpeciesOf(BandPart part)
         {
             foreach (var spec in MonsterCatalog.All.Values)
