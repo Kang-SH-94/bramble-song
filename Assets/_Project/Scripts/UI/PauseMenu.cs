@@ -1,4 +1,4 @@
-// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 옵션 / 타이틀로 / 끝내기.
+// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 저장하기(칸 고르기) / 옵션 / 타이틀로 / 끝내기.
 // 붙이는 곳: 없음 (UiRoot가 Esc를 보고 띄운다).
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -9,9 +9,9 @@ namespace BrambleSong.UI
 {
     public sealed class PauseMenu : MenuScreen
     {
-        private const int Resume = 0, Options = 1, ToTitle = 2, Quit = 3;
+        private const int Resume = 0, SaveGame = 1, Options = 2, ToTitle = 3, Quit = 4, Count = 5;
 
-        private readonly string[] labels = new string[4];
+        private readonly string[] labels = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private string title, leaveText;
         private string keyNav, keyConfirm, keyBack, actNav, actConfirm, actBack;
@@ -19,12 +19,13 @@ namespace BrambleSong.UI
         private UiRect[] rects = new UiRect[0];
         private int rectsForW, rectsForH;
 
-        public override int ItemCount { get { return 4; } }
+        public override int ItemCount { get { return Count; } }
 
         public override void Refresh()
         {
             title = Loc.Get("pause.title");
             labels[Resume] = Loc.Get("pause.resume");
+            labels[SaveGame] = Loc.Get("save.menu");
             labels[Options] = Loc.Get("menu.options");
             labels[ToTitle] = Loc.Get("pause.to_title");
             labels[Quit] = Loc.Get("menu.quit");
@@ -46,12 +47,12 @@ namespace BrambleSong.UI
         private void EnsureRects()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            if (rects.Length == 4 && w == rectsForW && h == rectsForH) return;
+            if (rects.Length == Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            int panelH = 40 + 4 * (MenuLayout.RowHeight + 4) + 26;
+            int panelH = 40 + Count * (MenuLayout.RowHeight + 4) + 26;
             panel = new UiRect(w / 2 - 130, h / 2 - panelH / 2, 260, panelH);
-            rects = MenuLayout.VerticalList(w, h, 4, 220, panel.Y + 36);
+            rects = MenuLayout.VerticalList(w, h, Count, 220, panel.Y + 36);
         }
 
         protected override void OnCursorMoved()
@@ -67,13 +68,17 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Back);
                     Root.Pop(this);
                     break;
+                case SaveGame:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new SaveSlotScreen(SaveSlotScreen.Mode.Save));
+                    break;
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new OptionsScreen());
                     break;
                 case ToTitle:
                 case Quit:
-                    // 오늘 진행은 저장되지 않으므로 한 번 더 눌러야 나간다.
+                    // 마지막 저장 뒤의 진행은 사라지므로 한 번 더 눌러야 나간다.
                     if (!confirm.Press(index, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
                     UiAudio.Play(UiSfx.Confirm);
                     if (index == Quit)
@@ -98,7 +103,7 @@ namespace BrambleSong.UI
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             MenuDraw.Panel(panel);
             MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            for (int i = 0; i < 4; i++) MenuDraw.Item(rects[i], labels[i], i == Selected, true, TextAnchor.MiddleCenter);
+            for (int i = 0; i < Count; i++) MenuDraw.Item(rects[i], labels[i], i == Selected, true, TextAnchor.MiddleCenter);
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(ToTitle, now) || confirm.IsArmed(Quit, now))
             {

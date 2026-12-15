@@ -7,7 +7,7 @@ lang.name	한국어	English	日本語	简体中文
 game.title	룰라비스트	Lullabeast	ルラビースト	鲁拉比斯特
 menu.continue	이어하기	Continue	つづきから	继续游戏
 menu.new_game	새로 시작	New Game	はじめから	新游戏
-menu.new_game_confirm	저장된 하루가 지워져요. 한 번 더 누르면 새로 시작해요	Your saved day will be erased. Press again to start over	セーブデータが消えます。もう一度押すと始めます	存档将被清除。再按一次重新开始
+menu.new_game_confirm	자동 저장이 지워져요(직접 저장한 칸은 남아요). 한 번 더 누르면 새로 시작해요	Your autosave will be erased (manual saves stay). Press again to start over	オートセーブが消えます（手動セーブは残ります）。もう一度押すと始めます	自动存档将被清除（手动存档保留）。再按一次重新开始
 menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
@@ -20,6 +20,20 @@ pause.resume	계속하기	Resume	再開	继续
 pause.to_title	타이틀로	Back to Title	タイトルへ	返回标题
 pause.to_title_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 나가요	Unsaved progress will be lost. Press again to leave	保存していない進行は消えます。もう一度押すと戻ります	未保存的进度将丢失。再按一次离开
 pause.focus_lost	아무 키나 누르면 이어서	Press any key to continue	何かキーを押すと再開	按任意键继续
+save.menu	저장하기	Save Game	セーブ	保存游戏
+save.title_save	어느 칸에 저장할까요?	Save to which slot?	どこにセーブしますか？	保存到哪个存档位？
+save.title_load	어느 저장에서 이어 할까요?	Continue from which save?	どのデータから続けますか？	从哪个存档继续？
+save.auto	자동 저장	Autosave	オートセーブ	自动存档
+save.slot	칸 {0}	Slot {0}	スロット {0}	存档 {0}
+save.empty	비어 있음	Empty	空き	空
+save.broken	읽을 수 없는 저장	Unreadable save	読み込めないデータ	无法读取的存档
+save.summary	{0}일째 · {1}냥 · 라비 {2}마리	Day {0} · {1} coins · {2} Labi	{0}日目 · {1}コイン · ラビ{2}匹	第{0}天 · {1}金币 · {2}只拉比
+save.overwrite_confirm	이미 저장이 있어요. 한 번 더 누르면 덮어써요	This slot has a save. Press again to overwrite	データがあります。もう一度押すと上書きします	已有存档。再按一次覆盖
+save.done	칸 {0}에 저장했어요	Saved to slot {0}	スロット {0} にセーブしました	已保存到存档 {0}
+save.failed	저장하지 못했어요. 다시 해 주세요	Could not save. Please try again	セーブできませんでした。もう一度お試しください	保存失败，请重试
+save.auto_note	자동 저장은 중요한 일이 있을 때마다 저절로 돼요	Autosave happens on its own after every important step	オートセーブは大事な出来事のたびに自動で行われます	每次重要进展后都会自动存档
+save.action_save	저장	Save	セーブ	保存
+save.action_load	불러오기	Load	ロード	读取
 options.title	옵션	Options	オプション	设置
 options.tab.video	화면	Video	画面	画面
 options.tab.audio	소리	Audio	サウンド	声音

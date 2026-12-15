@@ -178,6 +178,31 @@ namespace BrambleSong
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
 
+        /// <summary>
+        /// 지금 진행을 직접 저장 칸(1~5)에 쓴다 (일시정지 메뉴의 "저장하기"). 자동 저장 칸도 같은 내용으로 맞춘다.
+        /// 잘 썼으면 true.
+        /// </summary>
+        public bool SaveToSlot(int slot)
+        {
+            if (!SaveSlotRules.IsManual(slot)) return false;
+            StoreSave();
+            return SaveService.Store(Save, slot);
+        }
+
+        /// <summary>
+        /// 고른 칸(자동 또는 1~5)을 불러와 그 저장의 마을부터 이어 한다 (타이틀의 "이어하기").
+        /// 직접 저장 칸을 불렀으면 자동 저장 칸도 곧바로 그 내용으로 쓴다:
+        /// 안 그러면 "타이틀로"(자동 칸에서 다시 불러오기)가 고르기 전의 옛 진행으로 돌아간다.
+        /// </summary>
+        public void LoadSlot(int slot)
+        {
+            if (!SaveSlotRules.IsValid(slot)) return;
+            Save = SaveService.Load(slot);
+            Day = DayProgress.FromSave(Save);
+            if (slot != SaveSlotRules.AutoSlot) StoreSave();
+            GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
+        }
+
         /// <summary>저장 파일에서 다시 불러와 마지막으로 저장한 때로 (일시정지 메뉴의 "타이틀로"가 부른다).</summary>
         public void ReloadFromSave()
         {
