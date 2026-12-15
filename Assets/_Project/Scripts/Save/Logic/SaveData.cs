@@ -89,6 +89,11 @@ namespace BrambleSong.Logic
             Materials[i] += amount;
         }
         public List<DexEntry> Dex = new List<DexEntry>();
+        /// <summary>
+        /// 괴물을 모두 모아 보상을 받은 서식지(HabitatId 숫자). 없던 칸을 더한 것뿐이라 옛 저장은 빈 목록으로 읽히고
+        /// 뜻이 바뀌는 값이 없어 버전을 올리지 않는다(Migrate가 null만 채운다).
+        /// </summary>
+        public List<int> CompletedSets = new List<int>();
         /// <summary>오늘 다음에 갈 시간대(0 아침 ~ 3 밤, 4면 끝). 껐다 켜도 같은 시간대를 다시 돌지 못하게 저장한다(버전 2부터).</summary>
         public int DayNextSlot;
         /// <summary>오늘 달아난 괴물 종 Id.</summary>
@@ -126,6 +131,15 @@ namespace BrambleSong.Logic
         public int PeddlerGreetDay;
         /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
         public List<int> ClaimedMilestones = new List<int>();
+        /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
+        public List<int> NeighborHearts = new List<int>();
+
+        /// <summary>목장 저녁 연주를 마지막으로 한 날(SerenadeRules). 하루 한 번만 연주한다.</summary>
+        public int SerenadeDay;
+        /// <summary>그날 연주한 악기. 이 악기를 좋아하는 괴물이 그날 기분이 좋다.</summary>
+        public Instrument SerenadeInstrument;
+        /// <summary>지금까지 저녁 연주를 한 횟수(수집 기록 "저녁 연주 10번").</summary>
+        public int SerenadesDone;
 
         public DexEntry DexFor(string speciesId)
         {
@@ -190,12 +204,14 @@ namespace BrambleSong.Logic
             if (data.Materials == null) data.Materials = new List<int>();
             if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();
+            if (data.CompletedSets == null) data.CompletedSets = new List<int>();
             if (data.Eggs == null) data.Eggs = new List<EggData>();
             // 의뢰 게시판 칸은 옛 저장에 없다: 빈 게시판으로 시작하면 다음에 마을에 오면 붙는다.
             if (data.Requests == null) data.Requests = new List<RequestData>();
             if (data.RequestsDone < 0) data.RequestsDone = 0;
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
+            if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
             if (data.DayDowned == null) data.DayDowned = new List<int>();
             if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();

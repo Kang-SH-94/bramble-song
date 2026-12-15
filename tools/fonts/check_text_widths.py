@@ -60,6 +60,8 @@ RULES = [
     ("village.peddler.", 428),
     # 수집 기록 탭: 카드 592 - 그림 칸 41 - 버튼 104 - 여백 8 = 439, 진행 "11/11" 자리 44를 뺀 이름 칸 395.
     ("milestone.", 395), ("village.board.claim", 96 - 8), ("village.board.claimed", 96), ("village.tab.requests", 300), ("village.tab.milestones", 300),
+    # 마을 이웃 말풍선(VillageScreen.DrawBubble): 너비 240, 세 줄까지. 말 걸기 안내는 키 그림 칸 한 줄.
+    ("neighbor.", multi(3, 240)), ("village.prompt.talk", 300),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
     ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
 ("village.shop.instruments", 580),
@@ -68,6 +70,9 @@ RULES = [
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
     ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
     ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
+    # 목장 저녁 연주 칸(RanchPanel.DrawSerenade): 제목 + 악기 버튼 셋(134, 아이콘 몫 14+12), 결과·설명은 온 줄(592 - 16).
+    ("village.serenade.title", 96), ("village.serenade.button", 134 - 8 - 14 - 12),
+    ("village.serenade.done", 576), ("village.serenade.help", 576),
     ("village.build", 170 - 8), ("village.upgrade", 170 - 8), ("village.nursery.breed", 150 - 8),
     ("village.nursery.help", 580), ("village.nursery.egg_row", 570), ("village.nursery.eggs", 580),
     ("village.reason.", 464),  # 이유 글은 온 줄(부화장 짝 카드가 가장 좁다: 592 - 128)

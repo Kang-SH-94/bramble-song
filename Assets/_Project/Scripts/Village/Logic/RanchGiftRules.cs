@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
         /// <summary>한 아침에 받는 선물 상한. 괴물이 많아져도 재료 값이 무너지지 않게.</summary>
         public const int MaxGiftsPerMorning = 4;
 
-        /// <summary>먹이를 먹은 괴물이 선물을 가져올 확률. 좋아하는 구역이 열려 기분이 좋으면 반드시 가져온다.</summary>
+        /// <summary>먹이를 먹은 괴물이 선물을 가져올 확률. 기분이 좋으면(좋아하는 구역·저녁 연주) 반드시 가져온다.</summary>
         public const double FedChance = 0.5;
 
         /// <summary>
@@ -28,7 +28,7 @@ namespace BrambleSong.Logic
                 if (m.LastFedDay != save.Day) continue;
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 if (spec == null) continue;
-                bool happy = spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea);
+                bool happy = SerenadeRules.IsHappy(save, spec, areas);
                 // 확률은 늘 한 번 뽑는다: 기분이 좋은지에 따라 난수 순서가 달라지지 않게(같은 씨앗이면 같은 결과).
                 double roll = random.NextDouble();
                 if (!happy && roll >= FedChance) continue;

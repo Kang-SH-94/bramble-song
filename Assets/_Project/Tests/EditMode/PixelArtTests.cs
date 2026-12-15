@@ -144,7 +144,8 @@ namespace BrambleSong.Tests
             foreach (var s in sprites) foreach (var f in s.Frames) keys.Add(f.Key);
             foreach (var h in new[] { "glade", "spring", "swamp", "cave" })
             {
-                foreach (var k in new[] { "ground", "bush", "bush.rustle.0", "bush.rustle.1", "tree", "rock", "reed", "exit" })
+                // ground.alt.0~2: HabitatWorld.BuildGround가 무늬 조각 세 장 중 하나를 골라 놓는다(빠지면 임시 색 덩어리가 깔린다)
+                foreach (var k in new[] { "ground", "ground.alt.0", "ground.alt.1", "ground.alt.2", "bush", "bush.rustle.0", "bush.rustle.1", "tree", "rock", "reed", "exit" })
                     Assert.IsTrue(keys.Contains("habitat." + h + "." + k), "habitat." + h + "." + k + " 그림이 없다");
             }
         }
@@ -171,6 +172,24 @@ namespace BrambleSong.Tests
                                       "icon.flute", "icon.drum", "icon.harp", "icon.meat", "icon.berry", "icon.honey", "icon.coin",
                                       "icon.mood.anxious", "icon.mood.curious", "icon.mood.angry", "ui.title.backdrop" })
                 Assert.IsTrue(byName.ContainsKey(k), k + " 그림이 없다");
+        }
+
+        [Test]
+        public void AmbientMoteKeysExist()
+        {
+            // AmbientMotes가 부르는 그림: 없으면 임시 색 덩어리가 화면을 떠다닌다(오류 없음).
+            Load();
+            foreach (TimeSlot t in System.Enum.GetValues(typeof(TimeSlot)))
+                foreach (Weather w in System.Enum.GetValues(typeof(Weather)))
+                    foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                    {
+                        var plan = AmbientMoteRules.For(h, t, w);
+                        if (plan.Count == 0) continue;
+                        bool flutter = plan.Kind == MoteKind.Leaf || plan.Kind == MoteKind.Petal;
+                        Assert.IsTrue(byName.ContainsKey(plan.SpriteKey), plan.SpriteKey + " 그림이 없다");
+                        // 팔랑이는 것은 AmbientMotes가 fall 0~3장을 부른다
+                        if (flutter) Assert.AreEqual(4, byName[plan.SpriteKey].CountOf("fall"), plan.SpriteKey + " 팔랑임 장 수");
+                    }
         }
 
         [Test]

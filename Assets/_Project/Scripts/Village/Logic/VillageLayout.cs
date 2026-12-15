@@ -125,6 +125,14 @@ namespace BrambleSong.Logic
             for (int i = 0; i < SpotCount; i++)
                 if (Footprint((VillageSpot)i).ContainsWithMargin(x, y, radius)) return true;
             if (Pen.ContainsWithMargin(x, y, radius)) return true;
+            // 이웃(사람)은 지나갈 수 없다. 작은 원으로 막아 좁은 길은 막지 않는다.
+            for (int i = 0; i < NeighborRules.Count; i++)
+            {
+                float nx, ny;
+                NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
+                float dx = x - nx, dy = y - ny, r = radius + NeighborRules.BodyRadius;
+                if (dx * dx + dy * dy < r * r) return true;
+            }
             if (decor != null)
             {
                 for (int i = 0; i < decor.Count; i++)
@@ -151,6 +159,13 @@ namespace BrambleSong.Logic
                 if ((x - dx) * (x - dx) + (y - dy) * (y - dy) < 4f) return true;
             }
             if (Pen.ContainsWithMargin(x, y, 0.8f)) return true;
+            // 이웃이 서는 자리와 그 앞(말 거는 곳)에는 장식을 두지 않는다.
+            for (int i = 0; i < NeighborRules.Count; i++)
+            {
+                float nx, ny;
+                NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
+                if ((x - nx) * (x - nx) + (y - ny) * (y - ny) < 2.25f) return true;
+            }
             if (Exit.ContainsWithMargin(x, y, 1.5f)) return true;
             if ((x - SpawnX) * (x - SpawnX) + (y - SpawnY) * (y - SpawnY) < 4f) return true;
             return false;

@@ -157,6 +157,8 @@ namespace BrambleSong
         private IRandom random;
         private bool wonFight;
         private bool tamedFierce;
+        /// <summary>연못잉어(Retry) 기회를 이번 방문에 썼는지.</summary>
+        private bool retryUsed;
         private bool fierceSpawned;
         private bool footstepWarned;
         private bool restartCalmAfterPause;
@@ -190,16 +192,7 @@ namespace BrambleSong
             layout = HabitatLayout.Generate(Habitat);
             summary = new VisitSummary { Habitat = habitatId, Time = time };
 
-            var ctx = new VisitContext { Day = save.Day, Time = time, Weather = Weather, RanchAreas = root.RanchAreas() };
-            var party = new List<string>();
-            foreach (var id in save.CompanionIds)
-            {
-                if (root.Day.DownedToday.Contains(id)) continue;
-                var m = save.FindMonster(id);
-                if (m != null) party.Add(m.SpeciesId);
-            }
-            ctx.CompanionSpecies = party;
-            ctx.FledToday = root.Day.FledToday;
+            var ctx = MakeContext(root, time);
             Plan = EncounterRules.Plan(Habitat, ctx);
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
@@ -231,6 +224,8 @@ namespace BrambleSong
             // 시간대 빛과 날씨(그림 스레드). 날씨 효과는 세계 그림 위, 글자 화면 아래에 그려진다.
             gameObject.AddComponent<BrambleSong.Art.AmbientLightController>().EnterTime(time, Weather, habitatId);
             gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
+            // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
+            gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
 
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 괴물이 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
@@ -286,13 +281,22 @@ namespace BrambleSong
         {
             switch (speciesId)
             {
-                case "bird": return "clue.feather";
+                case "bird":
+                case "owl":
+                case "hawk":
+                case "songbird": return "clue.feather";
                 case "bear":
                 case "deer":
                 case "wolf":
-                case "boar": return "clue.tracks.large";
+                case "boar":
+                case "panther":
+                case "croc": return "clue.tracks.large";
                 case "fox":
-                case "mouse": return "clue.fur";
+                case "mouse":
+                case "squirrel":
+                case "sheep":
+                case "rabbit":
+                case "raccoon": return "clue.fur";
                 default: return "clue.tracks.small";
             }
         }
@@ -891,7 +895,9 @@ namespace BrambleSong
             }
             else
             {
-                ExploreAlert = System.Math.Max(0, ExploreAlert - FootstepRules.DecayPerSecond(dist) * dt);
+                double decay = FootstepRules.DecayPerSecond(dist);
+                if (HasAbility(CompanionAbility.Bloom)) decay *= AbilityRules.BloomDecayMultiplier;
+                ExploreAlert = System.Math.Max(0, ExploreAlert - decay * dt);
                 if (ExploreAlert < 30) footstepWarned = false;
             }
         }
@@ -916,14 +922,62 @@ namespace BrambleSong
                 if (c.Down) continue;
                 if (c.Spec.Ability == CompanionAbility.Calm) m.HasCalmCompanion = true;
                 if (c.Spec.Ability == CompanionAbility.Swamp && Habitat.Id == HabitatId.Swamp) m.SwampHelperInSwamp = true;
+                if (c.Spec.Ability == CompanionAbility.Glow && AbilityRules.GlowActive(Time)) m.GlowHelper = true;
+                if (c.Spec.Ability == CompanionAbility.RainCalm && Weather == Weather.Rain) m.RainHelper = true;
             }
             return m;
+        }
+
+        /// <summary>
+        /// 방문 계획에 넘길 플레이어 쪽 상황. 서식지에 들어갈 때와 지도(안개올빼미가 드문 괴물을 미리 볼 때)가 같은 값을 써야
+        /// 지도에 보인 괴물이 실제로 나온다.
+        /// </summary>
+        public static VisitContext MakeContext(GameRoot root, TimeSlot time)
+        {
+            var save = root.Save;
+            var ctx = new VisitContext { Day = save.Day, Time = time, Weather = DayRules.WeatherOf(save.Day), RanchAreas = root.RanchAreas() };
+            var party = new List<string>();
+            foreach (var id in save.CompanionIds)
+            {
+                if (root.Day.DownedToday.Contains(id)) continue;
+                var m = save.FindMonster(id);
+                if (m != null) party.Add(m.SpeciesId);
+            }
+            ctx.CompanionSpecies = party;
+            ctx.FledToday = root.Day.FledToday;
+            ctx.CaughtSpecies = CaughtSpecies(save);
+            return ctx;
+        }
+
+        /// <summary>도감에서 길들인 종 목록(전설 괴물 조건). 서식지에 들어갈 때 한 번만 만든다.</summary>
+        public static List<string> CaughtSpecies(SaveData data)
+        {
+            var list = new List<string>();
+            foreach (var d in data.Dex) if (d.Caught) list.Add(d.SpeciesId);
+            return list;
         }
 
         public bool HasAbility(CompanionAbility a)
         {
             foreach (var c in Companions) if (!c.Down && c.Spec.Ability == a) return true;
             return false;
+        }
+
+        /// <summary>서식지 하나의 괴물을 모두 길들였으면 한 번 보상(냥 + 그 서식지 재료)을 주고 알린다.</summary>
+        private void GiveSetRewards()
+        {
+            foreach (var h in CollectionRules.NewlyCompleted(save))
+            {
+                save.Coins += CollectionRules.SetRewardCoins;
+                summary.Coins += CollectionRules.SetRewardCoins;
+                foreach (var m in BuildingRules.MaterialsOf(h))
+                {
+                    save.AddMaterial(m, CollectionRules.SetRewardMaterials);
+                    summary.Materials[(int)m] += CollectionRules.SetRewardMaterials;
+                }
+                AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.7f);
+                Say(Hud.Format("habitat.set_complete", "{0}의 괴물을 모두 모았어요! 보상: {1}냥과 재료", HintText.HabitatName(h), CollectionRules.SetRewardCoins));
+            }
         }
 
         // ---------- 덤불 살피기 ----------
@@ -936,6 +990,12 @@ namespace BrambleSong
             MaterialCost got;
             if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
             {
+                if (HasAbility(CompanionAbility.Forage))
+                {
+                    // 솔방울다람쥐: TryGather가 이미 가방에 넣었으니 더 얻는 몫만 더한다.
+                    save.AddMaterial(got.Kind, AbilityRules.ForageExtra);
+                    got.Amount += AbilityRules.ForageExtra;
+                }
                 // 좋아하는 가락이면 두 배, 풍요의 노래를 불었으면 +1(저장에는 TryGather가 넣은 만큼에 더한다).
                 int extra = (favorite ? got.Amount : 0) + plentyBonus;
                 if (extra > 0) save.AddMaterial(got.Kind, extra);
@@ -1130,8 +1190,9 @@ namespace BrambleSong
             if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
             // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
-            // 능력이 주는 도움(CalmBoosts)은 핵심 놀이 쪽 괴물 능력이 채운다. 지금은 효과 없음.
-            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, default(CalmBoosts));
+            // 동료 능력이 주는 달래기 도움: 이끼양(편안함 조금 찬 채 시작), 달빛토끼(어울림 콤보 빨리), 덤불노래새(편안함 더).
+            var boosts = AbilityRules.Boosts(HasAbility(CompanionAbility.Warmth), HasAbility(CompanionAbility.Harmony), HasAbility(CompanionAbility.Chorus));
+            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, boosts);
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
             var known = save.DexFor(CalmSpec.Id);
@@ -1355,7 +1416,13 @@ namespace BrambleSong
             // 실패 처리 뒤에는 비워진 상태를 다시 쓰지 않고 바로 빠져나온다(작업 규칙 2번: 실패·종료 처리).
             Session = null;
             EndProbe();
-            if (b != null)
+            if (b != null && !retryUsed && HasAbility(CompanionAbility.Retry))
+            {
+                // 연못잉어: 방문마다 한 번은 괴물이 달아나지 않고 덤불에 남는다. 다시 E로 살펴 처음부터 달랜다.
+                retryUsed = true;
+                Say(Hud.Format("habitat.retry", "{0} 덕분에 괴물이 기다려 줘요. 다시 살펴 달래 봐요.", HintText.MonsterName("carp")));
+            }
+            else if (b != null)
             {
                 TargetFlees(b, Hud.Format("habitat.fled_calm", "경계가 가득 차서 {0} 달아났어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
             }
@@ -1400,6 +1467,7 @@ namespace BrambleSong
             res.Rank = CalmGrade.Rank(res.Perfect, res.Good, res.Miss);
             res.RankBonus = CalmGrade.Bonus(res.Rank);
             res.Reward += res.RankBonus;
+            if (HasAbility(CompanionAbility.Coins)) res.Reward += AbilityRules.CoinsExtra;
             if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
             else res.RanchFull = true;
             save.Coins += res.Reward;
@@ -1409,6 +1477,7 @@ namespace BrambleSong
             dex.Caught = true;
             dex.KnowsInstrument = true;
             CalmMemory.Record(dex, s, s.CurrentMood);
+            GiveSetRewards();
 
             if (ActiveBush != null)
             {
@@ -1445,13 +1514,16 @@ namespace BrambleSong
             var f = Fierce;
             if (f == null || f.Tamed) return;
             Vector2 fp = f.Actor.transform.position;
+            // 종마다 싸움 버릇(알아채는 거리·빠르기·예고 시간)이 다르다. 구조체라 매 프레임 불러도 할당이 없다.
+            var style = FierceRules.StyleOf(f.Spec.Id);
+            float aware = (float)style.AwareMultiplier;
             // 살금살금이면 인식 범위 원도 좁아져 보인다(원 그림은 반지름 2타일로 그렸다).
             if (f.Ring != null)
             {
                 f.Ring.enabled = !f.Aware;
-                f.Ring.transform.localScale = Vector3.one * (Units.FromProto(FierceRules.AwareRadiusFor(Sneaking)) / 2f);
+                f.Ring.transform.localScale = Vector3.one * (Units.FromProto(FierceRules.AwareRadiusFor(Sneaking) * aware) / 2f);
             }
-            float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4);
+            float speed = Units.FromProto(20 + f.Spec.BaseSpeed * 4) * (float)style.SpeedMultiplier;
 
             if (f.Tired)
             {
@@ -1472,12 +1544,13 @@ namespace BrambleSong
             // 알아채기: 플레이어나 동료가 인식 범위 안에 들어오면.
             if (!f.Aware)
             {
-                double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp));
+                // 알아채는 거리 배율은 거리를 나눠서 적용한다(배율 1.4면 1.4배 먼 곳까지 알아챈다).
+                double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp)) / aware;
                 // 달빛 자장가: 사나운 괴물이 졸려 덜 알아챈다(거리를 더 멀게 쳐서 인식 범위가 약 0.6배).
                 if (MoonSong) pd /= 0.6;
                 bool notice = FierceRules.NoticesPlayer(pd, Sneaking);
                 foreach (var c in Companions)
-                    if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)), Sneaking)) notice = true;
+                    if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)) / aware, Sneaking)) notice = true;
                 if (notice)
                 {
                     f.Aware = true;
@@ -1489,7 +1562,8 @@ namespace BrambleSong
                 }
                 else
                 {
-                    Wander(f, dt, speed * 0.4f);
+                    if (style.Wanders) Wander(f, dt, speed * 0.4f);
+                    else f.Actor.Moving = false; // 늪악어: 진흙 속에서 가만히 기다린다
                     return;
                 }
             }
@@ -1528,8 +1602,8 @@ namespace BrambleSong
             }
             else if (to.magnitude <= FierceAttackRange && f.Cooldown <= 0)
             {
-                f.Windup = 0.5f;
-                f.Actor.PlayAction("attack", 0.5f);
+                f.Windup = (float)style.Windup;
+                f.Actor.PlayAction("attack", f.Windup);
                 AudioService.PlaySfx(SoundKeys.FierceWindup);
                 return;
             }
@@ -1538,7 +1612,7 @@ namespace BrambleSong
                 f.Cooldown = Mathf.Max(0.6f, 1.6f - f.Spec.BaseSpeed * 0.1f);
                 if (targetC != null)
                 {
-                    targetC.Hp -= f.Spec.BaseAttack;
+                    targetC.Hp -= AbilityRules.FierceDamage(f.Spec.BaseAttack, HasAbility(CompanionAbility.Shield));
                     AudioService.PlaySfx(SoundKeys.BattleHitHeavy, 1f, 0.05f);
                     Shake(0.18f);
                     HabitatFx.Hit(transform, targetC.Actor.transform.position);
@@ -1638,6 +1712,7 @@ namespace BrambleSong
             if (CheerLeft > 0) CheerLeft -= dt;
             if (CheerCooldownLeft > 0) CheerCooldownLeft -= dt;
             bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed && Phase != HabitatPhase.Calm;
+            bool hasTire = fighting && HasAbility(CompanionAbility.Tire);
             int n = 0;
             foreach (var c in Companions)
             {
@@ -1654,6 +1729,7 @@ namespace BrambleSong
                     {
                         c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
                         float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
+                        if (hasTire) dmg *= (float)AbilityRules.TireDamageMultiplier;
                         c.Actor.PlayAction("attack", 0.3f);
                         Fierce.Hp -= dmg;
                         AudioService.PlaySfx(SoundKeys.BattleHit, 0.8f, 0.08f);
@@ -1756,6 +1832,13 @@ namespace BrambleSong
             foreach (var c in Companions)
             {
                 if (c.Down) continue;
+                CraftMaterial gift;
+                if (AbilityRules.LeaveGift(c.Spec.Ability, out gift))
+                {
+                    // 이슬달팽이(이끼)·조약돌두더지(돌): 나올 때 재료 하나를 가져온다.
+                    save.AddMaterial(gift, 1);
+                    summary.Materials[(int)gift] += 1;
+                }
                 int ups = c.Monster.GainExp(exp, random);
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
                 if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));

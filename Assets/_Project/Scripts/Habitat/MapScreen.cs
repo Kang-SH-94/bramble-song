@@ -127,6 +127,34 @@ namespace BrambleSong
         private int clickedCard = -1;
         private Vector2 lastMouse = new Vector2(-1, -1);
 
+        // 안개올빼미(Scout): 지금 시간대에 드문 괴물이 숨은 서식지에 ★ 표시. 날·시간대·동료가 바뀔 때만 다시 계산한다
+        // (OnGUI는 한 프레임에 여러 번 불리므로 매번 방문 계획을 만들지 않는다).
+        private readonly bool[] rareHere = new bool[4];
+        private int scoutDay = -1, scoutSlot = -1, scoutParty = -1;
+        private readonly GUIContent scoutMeasure = new GUIContent();
+
+        private void RefreshScout(GameRoot root, TimeSlot slot)
+        {
+            var save = root.Save;
+            // 동료 구성·쓰러짐·달아남이 바뀌면 다시 계산하도록 값들을 섞은 열쇠 (정확한 해시일 필요는 없다).
+            int partyKey = root.Day.DownedToday.Count * 7919 + root.Day.FledToday.Count * 104729;
+            for (int i = 0; i < save.CompanionIds.Count; i++) partyKey = unchecked(partyKey * 31 + save.CompanionIds[i] + 1);
+            if (scoutDay == save.Day && scoutSlot == (int)slot && scoutParty == partyKey) return;
+            scoutDay = save.Day;
+            scoutSlot = (int)slot;
+            scoutParty = partyKey;
+            var ctx = HabitatController.MakeContext(root, slot);
+            bool scout = EncounterRules.PartyHas(ctx.CompanionSpecies, CompanionAbility.Scout);
+            for (int i = 0; i < rareHere.Length; i++)
+            {
+                rareHere[i] = false;
+                if (!scout) continue;
+                var plan = EncounterRules.Plan(HabitatCatalog.Get((HabitatId)i), ctx);
+                var target = plan.TargetId != null ? MonsterCatalog.Get(plan.TargetId) : null;
+                rareHere[i] = target != null && target.IsRare;
+            }
+        }
+
         private void Go(GameRoot root, HabitatId h)
         {
             AudioService.PlaySfx(SoundKeys.MapTravel);
@@ -187,6 +215,7 @@ namespace BrambleSong
             GUI.Label(new Rect(area.x + 16 * s, area.y + 34 * s, area.width - 32 * s, 18 * s),
                 Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
 
+            if (Event.current.type == EventType.Layout) RefreshScout(root, slot);
             float cw = (area.width - 40 * s) / 2, ch = 92 * s;
             for (int i = 0; i < 4; i++)
             {
@@ -195,7 +224,20 @@ namespace BrambleSong
                 var r = new Rect(area.x + 16 * s + (i % 2) * (cw + 8 * s), area.y + 60 * s + (i / 2) * (ch + 8 * s), cw, ch);
                 Hud.Box(r, i == selected ? 0.95f : 0.6f);
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
-                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), (i + 1) + ". " + HintText.HabitatName(h), Hud.Style(12, TextAnchor.UpperLeft, true));
+                var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
+                string title = (i + 1) + ". " + HintText.HabitatName(h);
+                GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), title, titleStyle);
+                if (rareHere[i])
+                {
+                    // 제목 바로 오른쪽에 금빛 ★. 오른쪽 끝 재료 글과 겹치지 않게 제목 너비를 재서 붙인다.
+                    scoutMeasure.text = title;
+                    float tx = r.x + 10 * s + titleStyle.CalcSize(scoutMeasure).x + 6 * s;
+                    var rs = Hud.Style(11, TextAnchor.UpperLeft, true);
+                    var rc = rs.normal.textColor;
+                    rs.normal.textColor = new Color(1f, 0.85f, 0.4f);
+                    GUI.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 괴물"), rs);
+                    rs.normal.textColor = rc;
+                }
                 // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
                 GUI.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));

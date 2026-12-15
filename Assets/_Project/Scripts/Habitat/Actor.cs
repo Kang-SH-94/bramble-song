@@ -104,6 +104,8 @@ namespace BrambleSong
             b.transform.SetParent(go.transform, false);
             a.body = b.AddComponent<SpriteRenderer>();
             a.body.sprite = SpriteRegistry.Frame(spriteKey, "idle", 0);
+            // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
+            if (spriteKey.EndsWith(".variant")) BrambleSong.Art.VariantSparkle.Attach(a.body);
             return a;
         }
 

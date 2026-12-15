@@ -27,6 +27,7 @@ namespace BrambleSong
                 case AbsenceReason.WrongWeather: return "hint.wrong_weather";
                 case AbsenceReason.NeedsCompanion: return "hint.needs_companion";
                 case AbsenceReason.FledToday: return "hint.fled_today";
+                case AbsenceReason.NeedsAllFriends: return "hint.needs_all_friends";
                 default: return "hint.needs_area";
             }
         }
@@ -44,6 +45,8 @@ namespace BrambleSong
                     return Hud.Format("hint.needs_companion", "{0}처럼 든든한 동료가 있어야 나올 것 같아요", MonsterName(s.RequiredCompanionId));
                 case AbsenceReason.FledToday:
                     return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
+                case AbsenceReason.NeedsAllFriends:
+                    return Hud.Text("hint.needs_all_friends", "숲의 모든 괴물과 친구가 되면 노래가 들려올 것 같아요");
                 default:
                     return Hud.Format("hint.needs_area", "목장에 {0} 구역이 있으면 따라올 것 같아요", AreaName(s.RequiredArea));
             }
@@ -64,7 +67,10 @@ namespace BrambleSong
                 case "wolf": return Hud.Text("monster.wolf.name", "그림자늑대");
                 case "boar": return Hud.Text("monster.boar.name", "성난 멧돼지");
                 case "snake": return Hud.Text("monster.snake.name", "가시뱀");
-                default: return id;
+                default:
+                    // 31종으로 늘린 괴물은 번역표에서만 읽는다 (한국어 기본값은 번역표 ko 칸).
+                    var spec = id != null ? MonsterCatalog.Get(id) : null;
+                    return spec != null ? Hud.Text(spec.NameKey, id) : id;
             }
         }
 
@@ -84,7 +90,9 @@ namespace BrambleSong
                 case "wolf": return Hud.Text("monster.wolf.desc", "안개 낀 저녁과 밤에 동굴 깊은 곳을 지키는 늑대예요. 의심이 많아 든든한 꿀곰이 곁에 있어야 겨우 마음을 열어요.");
                 case "boar": return Hud.Text("monster.boar.desc", "서식지를 들쑤시고 다니는 성난 멧돼지예요. 눈에 띄면 곧장 달려들지만, 실컷 싸우고 지치면 묵직한 북소리에 화가 풀려요.");
                 case "snake": return Hud.Text("monster.snake.desc", "늪과 동굴 바위틈에 숨어 사는 가시뱀이에요. 빠르고 날카롭게 물지만, 지쳤을 때 피리 가락을 들려주면 조용히 똬리를 틀어요.");
-                default: return "";
+                default:
+                    var spec = id != null ? MonsterCatalog.Get(id) : null;
+                    return spec != null ? Hud.Text(spec.DescriptionKey, "") : "";
             }
         }
 
@@ -104,7 +112,9 @@ namespace BrambleSong
                 case "wolf": return Hud.Text("monster.wolf.ability", "능력 없음, 대신 힘이 세요");
                 case "boar": return Hud.Text("monster.boar.ability", "사나운 괴물: 힘과 체력이 높아요");
                 case "snake": return Hud.Text("monster.snake.ability", "사나운 괴물: 빠르고 힘이 세요");
-                default: return "";
+                default:
+                    var spec = id != null ? MonsterCatalog.Get(id) : null;
+                    return spec != null ? Hud.Text(spec.AbilityKey, "") : "";
             }
         }
 
