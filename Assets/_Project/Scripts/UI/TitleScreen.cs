@@ -10,7 +10,7 @@ namespace BrambleSong.UI
     public sealed class TitleScreen : MenuScreen
     {
 #if UNITY_EDITOR || DEBUG // 시험용 "노래 테스트"는 에디터·개발 빌드에서만 보인다(출시 빌드에는 없다)
-        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, SongTest = 4, Quit = 5, Count = 6;
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, SongTest = 4, BandTest = 5, Quit = 6, Count = 7;
 #else
         private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, Count = 5;
 #endif
@@ -54,6 +54,7 @@ namespace BrambleSong.UI
             labels[Quit] = Loc.Get("menu.quit");
 #if UNITY_EDITOR || DEBUG
             labels[SongTest] = Loc.Get("dev.songtest.menu");
+            labels[BandTest] = Loc.Get("dev.bandtest.menu");
 #endif
             confirmText = Loc.Get("menu.new_game_confirm");
             noSaveText = Loc.Get("menu.no_save");
@@ -141,6 +142,10 @@ namespace BrambleSong.UI
                 case SongTest:
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new SongTestScreen());
+                    break;
+                case BandTest:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new BandTestScreen());
                     break;
 #endif
                 case Quit:

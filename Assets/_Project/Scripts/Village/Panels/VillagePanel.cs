@@ -16,10 +16,14 @@ namespace BrambleSong.Village
         /// <summary>건물 레벨이나 목장 괴물이 바뀌면 마을 그림을 다시 놓는다.</summary>
         public Action WorldChanged;
 
-        public SaveData Save { get { return Root.Save; } }
+        /// <summary>시험용 저장(공연 테스트). 있으면 진짜 저장 대신 이것을 쓰고, Commit은 파일에 쓰지 않는다.</summary>
+        public SaveData TestSave;
+
+        public SaveData Save { get { return TestSave ?? Root.Save; } }
 
         public void Commit(bool worldChanged = false)
         {
+            if (TestSave != null) return; // 시험용 저장은 파일에 남기지 않는다
             Root.StoreSave();
             if (worldChanged && WorldChanged != null) WorldChanged();
         }
