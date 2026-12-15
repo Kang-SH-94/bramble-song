@@ -23,6 +23,11 @@ namespace BrambleSong
         public StoneState Stone { get; private set; }
         /// <summary>따라 부르기 중 맞힌 토막 수.</summary>
         public int StoneIndex { get; private set; }
+        /// <summary>따라 부르다 틀린 칸 번호(없으면 -1). 이 동안 칸이 빨갛게 보이고, 잠시 뒤 돌이 다시 부른다.</summary>
+        public int StoneWrongIndex { get; private set; } = -1;
+        /// <summary>틀린 칸에서 목동이 실제로 분 토막(빨간 칸에 그 키를 보여 준다).</summary>
+        public PhraseKind StoneWrongKind { get; private set; }
+        private float stoneRestartAt;
         /// <summary>돌이 지금 부르는 토막 번호(노래 중), 없으면 -1.</summary>
         public int StoneSinging { get; private set; } = -1;
         public Vector2 StonePos { get; private set; }
@@ -129,6 +134,7 @@ namespace BrambleSong
         {
             Stone = StoneState.Singing;
             StoneIndex = 0;
+            StoneWrongIndex = -1;
             stoneStart = ctrl.Elapsed;
             for (int i = 0; i < Plan.Phrase.Length; i++)
             {
@@ -302,6 +308,12 @@ namespace BrambleSong
                 StoneSinging = -1;
                 return;
             }
+            if (StoneWrongIndex >= 0)
+            {
+                // 틀린 칸을 잠깐 보여 준 뒤 돌이 처음부터 다시 불러 준다.
+                if (ctrl.Elapsed >= stoneRestartAt) StartStone(ctrl);
+                return;
+            }
             if (Stone != StoneState.Singing) return;
             StoneSinging = -1;
             for (int i = 0; i < stoneAt.Length; i++)
@@ -327,11 +339,12 @@ namespace BrambleSong
         {
             if (Stone == StoneState.Singing) return true; // 듣는 중에는 덤불에도 안 보낸다(겹쳐 울리지 않게)
             if (Stone != StoneState.Echo) return false;
+            if (StoneWrongIndex >= 0) return true; // 틀린 칸을 보여 주는 중에는 누름을 받지 않는다
             if (!HabitatEventRules.EchoMatches(Plan.Phrase, StoneIndex, kind))
             {
                 stoneMisses++;
                 AudioService.PlaySfx(SoundKeys.CalmMiss, 0.5f);
-                if (stoneMisses >= HabitatEventRules.StoneTries)
+                if (HabitatEventRules.StoneGivesUp(stoneMisses))
                 {
                     Stone = StoneState.Silent;
                     ctrl.Say(Hud.Text("event.stone.fail", "가락이 어긋나자 돌이 조용해졌어요."));
@@ -341,7 +354,10 @@ namespace BrambleSong
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
                 ctrl.Say(Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."));
                 ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"));
-                StartStone(ctrl);
+                // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
+                StoneWrongIndex = StoneIndex;
+                StoneWrongKind = kind;
+                stoneRestartAt = ctrl.Elapsed + (float)HabitatEventRules.StoneWrongPause;
                 return true;
             }
             StoneIndex++;
@@ -520,7 +536,9 @@ namespace BrambleSong
             var area = root.View.ScreenRect;
             int n = Plan.Phrase.Length;
             float cell = 38 * s, gap = 6 * s, pad = 8 * s, head = 18 * s;
-            string title = Stone == StoneState.Echo
+            bool wrong = StoneWrongIndex >= 0;
+            string title = wrong ? Hud.Text("event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요")
+                : Stone == StoneState.Echo
                 ? Hud.Text("event.stone.hud_echo", "노래하는 돌: 따라 불러요")
                 : Hud.Text("event.stone.hud_listen", "노래하는 돌: 잘 들어요");
             var titleStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
@@ -539,12 +557,15 @@ namespace BrambleSong
                 // 돌이 부르는 동안은 지금까지 부른 토막만 보여 주고, 따라 부를 때는 모두 보여 주며 맞힌 칸을 밝힌다.
                 bool shown = Stone == StoneState.Echo || i <= StoneSinging;
                 Color c;
-                if (Stone == StoneState.Echo) c = i < StoneIndex ? new Color(0.62f, 0.86f, 0.78f) : new Color(0.3f, 0.29f, 0.32f);
+                // 맞힌 칸은 초록, 틀린 칸은 빨강(그 칸에 내가 분 키를 보여 준다), 아직 안 친 칸은 어둡게.
+                if (wrong && i == StoneWrongIndex) c = new Color(0.86f, 0.36f, 0.32f);
+                else if (Stone == StoneState.Echo) c = i < StoneIndex ? new Color(0.48f, 0.82f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
                 else c = i == StoneSinging ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
                 // 다음에 불러야 할 칸은 밝은 테두리로 짚어 준다.
-                if (Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
+                if (!wrong && Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
-                if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
+                if (wrong && i == StoneWrongIndex) Hud.Label(r, PhraseKeyLabel(StoneWrongKind), keyStyle);
+                else if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
             }
         }
 

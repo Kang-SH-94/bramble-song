@@ -55,6 +55,20 @@ namespace BrambleSong.Logic
         public const double LostMinTrip = 12;
         /// <summary>노래하는 돌을 따라 부르다 이만큼 틀리면 돌이 조용해진다(그 방문 동안).</summary>
         public const int StoneTries = 3;
+        /// <summary>
+        /// 기능 스위치: 켜면 노래하는 돌은 조용해지지 않고 맞힐 때까지 다시 불러 준다.
+        /// 첫 연주를 배우는 튜토리얼 같은 자리라 성공할 때까지 해 보게 한다(사용자 요청).
+        /// </summary>
+        public static readonly bool StoneRetryUntilSuccess = true;
+        /// <summary>틀린 칸을 빨갛게 보여 주고 돌이 다시 부르기 전까지 쉬는 시간(초). 바로 다시 부르면 무엇이 틀렸는지 못 본다.</summary>
+        public const double StoneWrongPause = 1.4;
+
+        /// <summary>이만큼 틀렸을 때 돌이 조용해지는지(그 방문 동안).</summary>
+        public static bool StoneGivesUp(int misses)
+        {
+            if (StoneRetryUntilSuccess) return false;
+            return misses >= StoneTries;
+        }
         /// <summary>이 거리 안에서 뛰면 무리가 놀라 달아난다.</summary>
         public const double StartleRange = 5;
 

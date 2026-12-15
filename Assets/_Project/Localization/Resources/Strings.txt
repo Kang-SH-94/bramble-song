@@ -770,6 +770,7 @@ event.stone.fail	가락이 어긋나자 돌이 조용해졌어요.	The tune went
 event.stone.done	돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요.	The stone rings with joy! Something rolls out of a crack.	石がうれしそうに響きます！すき間から何かが転がり出ました。	石头欢快地鸣响！石缝里滚出了什么。
 event.stone.hud_listen	노래하는 돌: 잘 들어요	Singing stone: listen	歌う石：よく聴いて	唱歌的石头：仔细听
 event.stone.hud_echo	노래하는 돌: 따라 불러요	Singing stone: your turn	歌う石：まねして奏でよう	唱歌的石头：跟着演奏
+event.stone.hud_wrong	틀렸어요! 돌이 다시 불러 줘요	Wrong! The stone sings it again	違います！石がもう一度歌います	错了！石头再唱一遍
 event.herd.appear	{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?	A herd of {0} is crossing the habitat. Sneak close and lure them with a tune?	{0}の群れがすみかを横切っていきます。そっと近づいて調べで誘ってみる？	一群{0}正穿过栖息地。悄悄靠近，用旋律引诱它们吧？
 event.herd.likes	무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요.	The herd loves this phrase! Their ears perk up.	群れはこの調べが好き！耳をぴんと立てます。	兽群喜欢这段旋律！竖起了耳朵。
 event.herd.learned	{0} 무리가 다가와 가락에 맞춰 몸을 흔들어요. {1} 소리를 좋아하는 것 같아요. 도감에 적었어요.	The {0} herd comes close and sways to the tune. They seem to like the {1}. Noted in the guide.	{0}の群れが近づき調べに合わせて体を揺らします。{1}の音が好きみたい。図鑑に書きました。	{0}群靠过来随旋律摇摆。它们似乎喜欢{1}的声音。已记入图鉴。
