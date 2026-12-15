@@ -153,8 +153,13 @@ namespace BrambleSong
             double beat = (start - anchor) / SecondsPerBeat;
             var chord = PhraseBook.ChordAt(chords, beat);
             int n = PhraseBook.Render(kind, inst, chord, baseMidi, backing.StepSeconds, buffer);
+            // 음 길이를 토막 칸(2박)과 반 박 칸에 맞추고, 그 길이에서 끊어 울린다(박과 따로 놀지 않게).
+            HabitatPhraseFit.Fit(buffer, n, backing.StepSeconds, PhraseSeconds);
             for (int i = 0; i < n; i++)
-                AudioService.ScheduleNote(inst, buffer[i].Midi, start + buffer[i].Offset, buffer[i].Velocity * volume);
+            {
+                if (buffer[i].Length <= 0) continue;
+                AudioService.ScheduleNoteCut(inst, buffer[i].Midi, start + buffer[i].Offset, buffer[i].Velocity * volume, buffer[i].Length);
+            }
         }
 
         /// <summary>서식지를 떠나거나 달래기를 시작할 때 예약된 음을 멈춘다.</summary>

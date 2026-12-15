@@ -1,0 +1,28 @@
+// 역할: 소리 목록(키)이 바뀌면 SoundBank.Version도 올렸는지 검사한다.
+// 붙이는 곳: 없음 (EditMode 테스트). 버그: 몸짓 울음 소리를 새로 넣고 Version을 안 올려 Unity가 소리 파일을 안 만들었고,
+// 라비 부름이 무음이었다. 키를 더하거나 빼면 아래 표에 새 Version과 지문을 한 줄 더한다.
+using System.Collections.Generic;
+using BrambleSong.Logic.Sound;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class SoundVersionTests
+    {
+        /// <summary>Version → 그 버전의 키 지문. 키가 바뀌었는데 Version이 그대로면 지문이 달라 실패한다.</summary>
+        private static readonly Dictionary<int, uint> KnownFingerprints = new Dictionary<int, uint>
+        {
+            { 13, 0xd5801d84u },
+        };
+
+        [Test]
+        public void KeyListChangeBumpsVersion()
+        {
+            uint now = SoundBank.KeysFingerprint();
+            uint known;
+            Assert.IsTrue(KnownFingerprints.TryGetValue(SoundBank.Version, out known),
+                "SoundBank.Version " + SoundBank.Version + "의 지문이 표에 없다. 표에 { " + SoundBank.Version + ", 0x" + now.ToString("x8") + "u } 를 더한다.");
+            Assert.AreEqual(known, now, "소리 키가 바뀌었는데 SoundBank.Version을 올리지 않았다(Unity가 소리를 다시 안 만든다). 지금 지문 0x" + now.ToString("x8"));
+        }
+    }
+}

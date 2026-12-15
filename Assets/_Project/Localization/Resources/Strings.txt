@@ -479,6 +479,8 @@ calm.j.early	(빠름)	(early)	（はやい）	（偏早）
 calm.j.late	(느림)	(late)	（おそい）	（偏晚）
 calm.j.wrong	엉뚱한 음	Wrong note	ちがう音	错音
 calm.j.stray	헛누름	Stray	空振り	空按
+calm.j.too_early	너무 빨라요	Too early	早すぎ	太早了
+calm.j.too_late	너무 늦어요	Too late	遅すぎ	太晚了
 calm.j.miss	놓침	Miss	ミス	失误
 result.title_fierce	사나운 라비를 길들였어요!	You tamed a fierce Labi!	荒ぶるラビを手なずけました！	驯服了凶猛拉比！
 result.title	길들였어요!	Befriended!	なかよくなりました！	成为朋友了！
