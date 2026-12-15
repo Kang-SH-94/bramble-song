@@ -189,7 +189,10 @@ namespace BrambleSong
             Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
 
             var weather = DayRules.WeatherOf(save.Day);
-            Hud.Label(new Rect(area.x + 16 * s, area.y + 10 * s, area.width - 32 * s, 24 * s),
+            // 위쪽 머리 칸: 지도 아이콘 + 날짜·날씨·돈(큰 글자) + 아래 줄에 지금 시간대 안내. 카드들과 칸으로 나눈다.
+            Hud.Box(new Rect(area.x + 8 * s, area.y + 4 * s, area.width - 16 * s, 54 * s), 0.9f);
+            UiSkin.Icon(new Rect(area.x + 18 * s, area.y + 14 * s, 16 * s, 16 * s), UiIcon.Map, UiSkin.Accent);
+            Hud.Label(new Rect(area.x + 40 * s, area.y + 10 * s, area.width - 56 * s, 24 * s),
                 Hud.Format("map.title", "{0}일째 · {1} · {2}멜", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
 
             if (showReport)
@@ -212,7 +215,7 @@ namespace BrambleSong
             }
 
             var slot = (TimeSlot)root.Day.NextSlot;
-            Hud.Label(new Rect(area.x + 16 * s, area.y + 34 * s, area.width - 32 * s, 18 * s),
+            Hud.Label(new Rect(area.x + 40 * s, area.y + 34 * s, area.width - 56 * s, 18 * s),
                 Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
 
             if (Event.current.type == EventType.Layout) RefreshScout(root, slot);
@@ -221,7 +224,7 @@ namespace BrambleSong
             {
                 var h = (HabitatId)i;
                 var spec = HabitatCatalog.Get(h);
-                var r = new Rect(area.x + 16 * s + (i % 2) * (cw + 8 * s), area.y + 60 * s + (i / 2) * (ch + 8 * s), cw, ch);
+                var r = new Rect(area.x + 16 * s + (i % 2) * (cw + 8 * s), area.y + 66 * s + (i / 2) * (ch + 8 * s), cw, ch);
                 Hud.Box(r, i == selected ? 0.95f : 0.6f);
                 if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
                 var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
@@ -256,17 +259,17 @@ namespace BrambleSong
                     foreach (var f in spec.FierceIds) names += (names.Length > 0 ? ", " : "") + HintText.MonsterName(f);
                     danger += " · " + Hud.Format("map.fierce", "사나운 라비: {0}", names);
                 }
-                var st = Hud.Style(11, TextAnchor.UpperLeft, true);
-                var old = st.normal.textColor;
-                st.normal.textColor = dc;
-                Hud.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), danger, st);
-                st.normal.textColor = old;
+                // 위험 줄: 나눔 선 아래, 위험 색 눈 아이콘 + 같은 색 글 (설명과 칸으로 나눈다)
+                Hud.Fill(new Rect(r.x + 8 * s, r.yMax - 27 * s, r.width - 16 * s, s), UiSkin.Line);
+                UiSkin.Icon(new Rect(r.x + 10 * s, r.yMax - 19 * s, 8 * s, 8 * s), UiIcon.Eye, dc);
+                UiSkin.Label(new Rect(r.x + 22 * s, r.yMax - 22 * s, r.width - 32 * s, 18 * s), danger, Hud.Style(11, TextAnchor.UpperLeft, true), dc);
                 cardRects[i] = r;
             }
             HandleCardMouse(Event.current);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
+            UiSkin.Strip(new Rect(area.x, y - 5 * s, area.width, area.yMax - y + 5 * s), s);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
