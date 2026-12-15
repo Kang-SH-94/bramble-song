@@ -492,6 +492,10 @@ namespace BrambleSong
 
         private void RaiseInstrument()
         {
+            // 새로 꺼낼 때마다 머리 위 기록을 비운다(지난번에 분 토막·결과가 남아 보이던 버그).
+            PlayLog.Clear();
+            SongWatch = null;
+            SongWatchProgress = 0;
             Sound.Raise(save);
             // 서식지 배경음악 대신 같은 서식지의 조용한 반주(화음만)를 튼다. 토막이 그 화음에서 음을 골라 어울린다.
             AudioService.StopMusic(0.6f);
@@ -624,7 +628,8 @@ namespace BrambleSong
             foreach (var b in Bushes)
             {
                 if (b.TargetId != null && !b.Done) continue; // 숨은 괴물 덤불은 악기로 따로 듣는다
-                if (!BushHasSomething(b)) continue;
+                // 이미 살펴 다 준 덤불은 다시 답하지 않는다. 예전에는 흔적 덤불이 토막마다 흔들리며 같은 흔적 글을 되풀이했다.
+                if (!EncounterRules.BushAnswersPhrase(b.Examined, VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index))) continue;
                 if (Vector2.Distance(p, b.Pos) > HabitatPhraseBook.HearRange) continue;
                 any = true;
                 Examine(b, favorite);

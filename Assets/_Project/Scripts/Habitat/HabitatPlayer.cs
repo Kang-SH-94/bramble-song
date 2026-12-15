@@ -31,6 +31,8 @@ namespace BrambleSong
         // 박자 시계: anchor(소리 시계 초)가 반주 첫 박. 악기를 꺼낼 때마다 다음 반 박으로 새로 잡고 반주를 그때부터 튼다.
         private double anchor;
         private double nextLoopAt;
+        // 다음에 예약할 길잡이 북 박 번호(anchor부터 센다).
+        private long nextGuideBeat;
 
         /// <summary>한 박(초). 서식지 반주의 빠르기를 따른다(빈터 84, 샘가 72, 늪 70, 동굴 60 BPM).</summary>
         public double SecondsPerBeat { get { return 60.0 / backing.Bpm; } }
@@ -51,6 +53,7 @@ namespace BrambleSong
             if (!save.OwnedInstruments.Contains(Instrument) && save.OwnedInstruments.Count > 0) Instrument = save.OwnedInstruments[0];
             anchor = Now + 0.15;
             nextLoopAt = anchor;
+            nextGuideBeat = 0;
             busyUntil = 0;
             Tick();
         }
@@ -66,9 +69,41 @@ namespace BrambleSong
         public void Tick()
         {
             if (!Raised) return;
+            ScheduleGuide();
             if (Now < nextLoopAt - 1.0) return;
             AudioService.ScheduleBackingLoop(backing.Key, nextLoopAt);
             nextLoopAt += backing.LoopSeconds;
+        }
+
+        /// <summary>
+        /// 가이드 리듬: 반주(화음만)에 조용한 북 박을 얹어 박을 느끼게 한다. 조금 앞서 한 박씩 예약한다.
+        /// 프레임이 오래 멈췄다 돌아오면 지난 박은 건너뛴다(한꺼번에 몰아 울리지 않게).
+        /// </summary>
+        private void ScheduleGuide()
+        {
+            if (!BeatGuideRules.Enabled) return;
+            double spb = SecondsPerBeat;
+            double now = Now;
+            while (anchor + nextGuideBeat * spb < now + BeatGuideRules.LookAheadSeconds)
+            {
+                double t = anchor + nextGuideBeat * spb;
+                if (t >= now - 0.02)
+                    AudioService.ScheduleNote(Instrument.Drum, BeatGuideRules.MidiFor(nextGuideBeat), t, BeatGuideRules.VolumeFor(nextGuideBeat));
+                nextGuideBeat++;
+            }
+        }
+
+        /// <summary>반주 첫 박부터 센 지금 박 위치(소수). 화면 박 점이 쓴다. 악기를 안 들었으면 -1.</summary>
+        public double BeatPosition { get { return Raised ? (Now - anchor) / SecondsPerBeat : -1; } }
+
+        /// <summary>지금 누르면 토막이 시작될 박 위치(반 박에 맞춤, 앞 토막이 울리면 그 뒤).</summary>
+        public double NextStartBeat
+        {
+            get
+            {
+                double start = System.Math.Max(NextHalfBeat(Now + 0.03), busyUntil);
+                return (start - anchor) / SecondsPerBeat;
+            }
         }
 
         /// <summary>지금 이후 첫 반 박(anchor 기준). 누른 순간이 아니라 박에 맞춰 시작해야 음악처럼 들린다.</summary>

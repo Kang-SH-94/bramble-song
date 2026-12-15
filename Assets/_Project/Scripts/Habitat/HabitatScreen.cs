@@ -208,11 +208,14 @@ namespace BrambleSong
             bool anyResult = false;
             for (int i = 0; i < log.ResultCount; i++)
                 if (PlayFeedbackLog.Alpha(log.ResultAt(i).At, now) > 0) anyResult = true;
-            if (phraseAlpha <= 0 && !anyResult) return;
+            bool raised = ctrl.Sound != null && ctrl.Sound.Raised;
+            if (phraseAlpha <= 0 && !anyResult && !raised) return;
 
             var head = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
             float y = head.y;
             var c0 = GUI.color;
+
+            if (raised && BeatGuideRules.Enabled) y = DrawBeatGuide(head.x, y, area, s);
 
             if (phraseAlpha > 0)
             {
@@ -273,6 +276,43 @@ namespace BrambleSong
                 lineStyle.normal.textColor = tc;
             }
             GUI.color = c0;
+        }
+
+        /// <summary>
+        /// 가이드 리듬 박 점 네 개(마디 첫 박은 조금 크게). 지금 박이 밝게 켜졌다 흐려지고, 지금 누르면 토막이 시작될 박에
+        /// 작은 삼각 표시가 붙는다(반 박에 맞춰 시작하므로 "언제 울리는지"가 보이게). 아래 y를 돌려준다.
+        /// </summary>
+        private float DrawBeatGuide(float cx, float y, Rect area, float s)
+        {
+            double pos = ctrl.Sound.BeatPosition;
+            if (pos < -0.5) return y;
+            float dot = 7 * s, gap = 9 * s;
+            float w = BeatGuideRules.BeatsPerBar * dot + (BeatGuideRules.BeatsPerBar - 1) * gap;
+            float x = Mathf.Clamp(cx - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
+            y -= dot + 8 * s;
+            long beat = (long)System.Math.Floor(pos);
+            int cur = pos < 0 ? -1 : BeatGuideRules.BeatInBar(beat);
+            float glow = 1f - (float)BeatGuideRules.Phase(pos);
+            double start = ctrl.Sound.NextStartBeat;
+            long startBeat = (long)System.Math.Floor(start + 1e-6);
+            // 시작 박이 이번 마디 안이면 그 박 자리에, 반 박이면 두 점 사이에 표시한다.
+            double startInBar = BeatGuideRules.BeatInBar(startBeat) + (start - startBeat);
+            bool startThisBar = startBeat - beat < BeatGuideRules.BeatsPerBar - (cur < 0 ? 0 : cur);
+            Hud.PlainBox(new Rect(x - 5 * s, y - 3 * s, w + 10 * s, dot + 6 * s), 0.7f);
+            for (int i = 0; i < BeatGuideRules.BeatsPerBar; i++)
+            {
+                float size = i == 0 ? dot : dot - 2 * s;
+                var r = new Rect(x + i * (dot + gap) + (dot - size) / 2, y + (dot - size) / 2, size, size);
+                var col = i == cur ? Color.Lerp(UiSkin.Line, UiSkin.Accent, 0.35f + 0.65f * glow) : UiSkin.Line;
+                UiSkin.Fill(r, col);
+            }
+            if (startThisBar && pos >= 0)
+            {
+                float sx = x + (float)startInBar * (dot + gap) + dot / 2;
+                for (int i = 0; i < 3; i++)
+                    UiSkin.Fill(new Rect(sx - (3 - i) * s, y + dot + 1 * s + i * s, (6 - 2 * i) * s, s), UiSkin.Good);
+            }
+            return y - 4 * s;
         }
 
         private string SongChip()
