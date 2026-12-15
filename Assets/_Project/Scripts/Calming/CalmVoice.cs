@@ -230,7 +230,7 @@ namespace BrambleSong
             double at = session.CountInStartOf(cycle);
             if (at > now + 0.25 || at < now - 0.05) return;
             countedCycle = cycle;
-            AudioService.ScheduleCountIn(60.0 / session.SecondsPerBeat, DspAt(at), GestureRules.GapBeats);
+            AudioService.ScheduleCountIn(60.0 / session.SecondsPerBeat, DspAt(at), GestureRules.GapBeats, false);
         }
 
         /// <summary>

@@ -211,6 +211,8 @@ namespace BrambleSong.UI
                 voice.JudgeSound(Session, Judgement.Miss, now, gesture);
             }
             if (tick.Failed || Session.IsFailed) { Finish(false); return; }
+            // 대답 마디를 다 맞힌 덤으로 편안함이 다 차면 키를 누르지 않아도 여기서 끝난다.
+            if (tick.Completed) { Finish(true); return; }
             if (tick.HoldDone) Judge(Judgement.HoldDone, 0);
 
             // 길게 누르는 몸짓: 키를 떼면 끝까지 이었는지 본다(서식지 달래기와 같은 순서).

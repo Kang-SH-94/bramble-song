@@ -45,6 +45,11 @@ namespace BrambleSong.Logic
         public bool PhraseClean;
         /// <summary>(몸짓 방식) 길게 누르는 몸짓을 끝까지 이어 불었다(Tick에서 끝 시각이 지남).</summary>
         public bool HoldDone;
+        /// <summary>
+        /// 편안함이 다 찼다(성공). 대답 마디를 다 맞힌 덤·홀드 끝처럼 키를 누르지 않은 순간(Tick)에도 다 찰 수 있다.
+        /// 부르는 쪽은 Play 결과뿐 아니라 이것도 보고 성공 처리를 한다(안 보면 곡만 계속 돌고 몸짓이 멈춘다: 시험 소감).
+        /// </summary>
+        public bool Completed;
     }
 
     /// <summary>악보에 놓인 음표 하나(절대 시각).</summary>
@@ -307,6 +312,13 @@ namespace BrambleSong.Logic
         public const double MinApproachSeconds = 1.6;
 
         public TickReport Tick(double now)
+        {
+            var r = TickCore(now);
+            r.Completed = IsCompleted && !IsFailed && !r.Failed;
+            return r;
+        }
+
+        private TickReport TickCore(double now)
         {
             var r = new TickReport();
             if (IsFailed || IsCompleted) return r;

@@ -1497,6 +1497,13 @@ namespace BrambleSong
                 CalmFailed();
                 return;
             }
+            // 대답 마디를 다 맞힌 덤·홀드 끝으로 편안함이 다 차면 키를 누르지 않은 프레임에도 성공이다.
+            // 왜: Play 결과만 보면 곡만 계속 돌고 몸짓이 더 안 나왔다(시험 소감).
+            if (tick.Completed)
+            {
+                CalmSucceeded();
+                return;
+            }
 
             if (PlayInput.Back)
             {
