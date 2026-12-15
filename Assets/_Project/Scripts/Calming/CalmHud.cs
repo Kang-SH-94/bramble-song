@@ -342,6 +342,12 @@ namespace BrambleSong
                 GestureCalmHud.Draw(c, lanes, s, KeyRowHeight); // 준비 숫자도 GestureCalmHud가 가운데 칸에 그린다
                 return;
             }
+            if (gesture)
+            {
+                // 몸짓 방식 시작 대기: 옛 노트 길 대신 실제 달래기와 같은 배치를 비워 둔 채 보여 준다.
+                GestureCalmHud.DrawWaiting(c, lanes, s, KeyRowHeight);
+                return;
+            }
 
             // ---- 가운데: 노트 길. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선과 키 줄 ----
             // 몸짓 방식(시작 대기 화면)은 악기 키 수만큼 손가락 자리 순서로, 줄 방식은 4줄.
