@@ -65,3 +65,4 @@
 - beatoraja 연습 모드(https://github-wiki-see.page/m/wcko87/beatoraja-english-guide/wiki/Practice-Mode)·Beat Saber 연습 모드: 곡 빠르기를 늦추고 시작 지점을 골라 어려운 부분만 친다 → 연습실(마디 구간, 50·75·100%, 반복). 느린 빠르기로 기록을 얻지 않게 연습은 기록·보상에서 뺀다.
 - Steamworks 순위표(https://partner.steamgames.com/doc/features/leaderboards): 이름으로 찾거나 만들고(FindOrCreateLeaderboard), 최고 점수만 남기기(KeepBest)로 올리며, 친구·내 주변 순위를 받아 온다 → 공연 순위표 창구(IBandLeaderboard)를 같은 모양(올리기·상위 받기)으로 만들고 곡 × 난이도마다 순위표 이름을 정해 두었다.
 - 포켓몬스터 시리즈 같은 탑뷰 타일 RPG 마을(짜임새만 참고): 숲이 여러 겹 둘러 경계를 막고, 큰 건물이 한 줄로 서서 길 하나로 이어지며, 출구는 숲 사이 빈틈으로 보인다 → 마을 3판: 침엽수 두 겹 둘레, 윗길에 부화장·공방·게시판·무대·목장, 큰길이 아래 숲 빈틈 출구로, 아랫길이 오두막·장터로. 건물 모양·색은 시골 + 최신 기술(안테나, 태양판, 연구소 유리창)로 우리 것.
+- 젤다의 전설 신들의 트라이포스 들판·스타듀밸리 신더샙 숲(https://stardewvalleywiki.com/Cindersap_Forest): 지역을 화면 몇 장 크기로 나누고 길이 숲 틈으로 가장자리까지 이어져 다음 지역 입구가 된다 → 서식지를 구역 셋으로 나누고 출구를 숲 틈 길 + 이정표로, 깊은 구역은 동료 능력 자물쇠(메트로배니아식 되돌아오기), 이웃 서식지끼리 샛길로 고리를 만들었다.

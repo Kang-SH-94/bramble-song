@@ -100,8 +100,8 @@ namespace BrambleSong.Logic
         /// <summary>입구에서 걸어갈 수 있고 덤불·막힌 자리·피할 곳에서 gap칸 넘게 떨어진, 입구에서 8칸 넘는 칸 하나.</summary>
         private static GridPoint? OpenCell(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng, double gap)
         {
-            var reach = TrailRules.ReachableFrom(layout, HabitatCatalog.Entrance);
-            var e = HabitatCatalog.Entrance;
+            var reach = TrailRules.ReachableFrom(layout, habitat.Entrance);
+            var e = habitat.Entrance;
             var cands = new List<GridPoint>();
             for (int y = 4; y < HabitatCatalog.Height - 3; y++)
                 for (int x = 4; x < HabitatCatalog.Width - 4; x++)
@@ -175,8 +175,8 @@ namespace BrambleSong.Logic
 
         private static HabitatEventPlan Stone(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid, SeededRandom rng)
         {
-            var reach = TrailRules.ReachableFrom(layout, HabitatCatalog.Entrance);
-            var e = HabitatCatalog.Entrance;
+            var reach = TrailRules.ReachableFrom(layout, habitat.Entrance);
+            var e = habitat.Entrance;
             var cands = new List<GridPoint>();
             for (int y = 4; y < HabitatCatalog.Height - 3; y++)
                 for (int x = 4; x < HabitatCatalog.Width - 4; x++)
@@ -217,28 +217,32 @@ namespace BrambleSong.Logic
             bool leftToRight = rng.NextDouble() < 0.5;
             int y0 = 10 + (int)(rng.NextDouble() * 16), y1 = 10 + (int)(rng.NextDouble() * 16);
             GridPoint a, b;
-            if (!EdgeCell(layout, leftToRight ? 3 : HabitatCatalog.Width - 4, y0, out a)) return null;
-            if (!EdgeCell(layout, leftToRight ? HabitatCatalog.Width - 4 : 3, y1, out b)) return null;
+            if (!EdgeCell(layout, habitat.Entrance, leftToRight ? 3 : HabitatCatalog.Width - 4, y0, leftToRight ? 1 : -1, out a)) return null;
+            if (!EdgeCell(layout, habitat.Entrance, leftToRight ? HabitatCatalog.Width - 4 : 3, y1, leftToRight ? -1 : 1, out b)) return null;
             plan.At = a;
             plan.To = b;
             plan.HerdPath = layout.FindPath(a, b);
             return plan.HerdPath == null ? null : plan;
         }
 
-        /// <summary>가장자리 근처에서 막히지 않은 칸(위아래로 찾는다).</summary>
-        private static bool EdgeCell(HabitatLayout layout, int x, int y, out GridPoint cell)
+        /// <summary>
+        /// 가장자리 근처에서 막히지 않은 칸. 위아래로 찾고, 없으면 안쪽(inward 방향)으로 한 칸씩 들어가며 찾는다
+        /// (구역은 가장자리가 숲·바위라 끝 열에 트인 칸이 없을 수 있다).
+        /// </summary>
+        private static bool EdgeCell(HabitatLayout layout, GridPoint entrance, int x, int y, int inward, out GridPoint cell)
         {
-            for (int d = 0; d < 12; d++)
-                for (int sign = -1; sign <= 1; sign += 2)
-                {
-                    int yy = y + d * sign;
-                    if (yy < 2 || yy >= HabitatCatalog.Height - 3) continue;
-                    if (!layout.IsBlocked(x, yy) && layout.Reachable(HabitatCatalog.Entrance, new GridPoint(x, yy)))
+            for (int step = 0; step < 24; step++, x += inward)
+                for (int d = 0; d < 12; d++)
+                    for (int sign = -1; sign <= 1; sign += 2)
                     {
-                        cell = new GridPoint(x, yy);
-                        return true;
+                        int yy = y + d * sign;
+                        if (yy < 2 || yy >= HabitatCatalog.Height - 3) continue;
+                        if (!layout.IsBlocked(x, yy) && layout.Reachable(entrance, new GridPoint(x, yy)))
+                        {
+                            cell = new GridPoint(x, yy);
+                            return true;
+                        }
                     }
-                }
             cell = default(GridPoint);
             return false;
         }
