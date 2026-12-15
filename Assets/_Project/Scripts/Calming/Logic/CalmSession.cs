@@ -153,6 +153,8 @@ namespace BrambleSong.Logic
         public int GoodCount { get; private set; }
         public int MissCount { get; private set; }
         public bool IsCompleted { get; private set; }
+        /// <summary>(몸짓 방식) 편안함이 다 찼고, 지금 주고받기가 끝나면 달래기가 끝난다. 그동안 경계는 오르지 않는다.</summary>
+        public bool CompletePending { get; private set; }
         public bool IsFailed { get; private set; }
         public bool IsHarmony { get { return Combo >= harmonyCombo; } }
 
@@ -454,7 +456,8 @@ namespace BrambleSong.Logic
 
         private bool AddAlert(double amount)
         {
-            if (amount <= 0 || IsFailed) return IsFailed;
+            // 편안함이 다 차서 마디 끝을 기다리는 동안은 경계가 오르지 않는다(다 찬 뒤 마지막 박 실수로 실패하지 않게).
+            if (amount <= 0 || IsFailed || CompletePending) return IsFailed;
             if (Alert.Add(amount, modifiers)) IsFailed = true;
             return IsFailed;
         }
@@ -570,6 +573,13 @@ namespace BrambleSong.Logic
             while (closedCycles < cycleCount && now > CycleStart(closedCycles + 1) - 0.01)
             {
                 int cycle = closedCycles++;
+                if (CompletePending)
+                {
+                    // 편안함이 다 찬 주고받기가 끝났다: 여기서 달래기를 끝낸다(남은 마디는 열지 않는다).
+                    CompletePending = false;
+                    IsCompleted = true; // 끝 소리는 화면이 성공 처리에서 낸다(마디 맞힘 소리와 겹치지 않게 PhraseEnded는 안 올린다)
+                    return;
+                }
                 bool any = false, clean = true;
                 foreach (var n in notes)
                 {
@@ -591,7 +601,10 @@ namespace BrambleSong.Logic
         private void AddCalm(double amount)
         {
             Calm = Math.Min(100, Calm + Math.Max(0, amount));
-            if (Calm >= 100) IsCompleted = true;
+            if (Calm < 100) return;
+            // 몸짓 방식은 지금 주고받기(대답 마디)가 끝날 때 끝낸다(CloseCycles). 왜: 다 차는 순간 끝내니 연주 중간에 갑자기 끊겼다(시험 소감).
+            if (Style == CalmStyle.GestureAnswer && GestureRules.FinishAtCycleEnd) CompletePending = true;
+            else IsCompleted = true;
         }
 
         private PlayOutcome PlayGesture(int note, double now)
