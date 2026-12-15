@@ -255,7 +255,7 @@ tutorial.move	걸어서 둘러봐요	Walk around	歩いて見て回ろう	四处
 tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 덜 놀라요	Hold while walking to sneak. Quieter steps startle Labi less	押しながら歩くと忍び足。足音が小さく魔物が驚きにくい	按住行走即可潜行。脚步声小，拉比不易受惊
 tutorial.calm	라비가 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the Labi gestures, answer with the same keys next bar	ラビの仕草に、次の小節で同じキーでこたえて	拉比做动作后，下一小节用同样的键回应
 tutorial.find_bush	흔들리는 덤불 곁에서 악기 꺼내기	Take out your instrument by a rustling bush	揺れる茂みのそばで楽器を出す	在晃动的草丛旁拿出乐器
-tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 Q로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with Q	調べキーで奏でよう。反応がなければQで楽器を替えよう	用旋律键演奏。没有反应就按Q换乐器
+tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 [{0}]로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with [{0}]	調べキーで奏でよう。反応がなければ[{0}]で楽器を替えよう	用旋律键演奏。没有反应就按 [{0}] 换乐器
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 친해진 라비를 동료로 골라 다음에 데려가요	At the ranch, pick a befriended Labi as your companion	牧場で仲良くなった魔物を仲間に選んで連れて行こう	在牧场选一只交好的拉比作为伙伴
 tutorial.once.fierce	사나운 라비가 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 달래서 길들일 수 있어요.	A fierce Labi noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can soothe and tame it.	凶暴な魔物に気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればなだめて手なずけられます。	凶猛拉比发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以安抚驯服。
@@ -311,7 +311,7 @@ habitat.player_fled	사나운 라비에게 쫓겨 서식지를 빠져나왔어�
 habitat.fierce_appear	어디선가 {0}의 울음소리가 들려요. 점선 원 안에 들어가면 알아채요.	You hear a {0} cry somewhere. It notices you inside the dotted circle.	どこかで{0}の鳴き声がします。点線の円に入ると気づかれます。	远处传来{0}的叫声。进入虚线圆圈就会被发现。
 habitat.companion_down	{0} 쓰러졌어요. 오늘은 더 못 데려가요.	{0} is down. It can't come along again today.	{0}が倒れました。今日はもう連れて行けません。	{0}倒下了。今天不能再带它出门了。
 habitat.cheer	응원! 동료의 힘이 잠깐 세지고 체력이 조금 차요.	Cheer! Your companions get stronger for a moment and heal a little.	応援！仲間の力が少しの間強くなり、体力が少し回復します。	加油！同伴的力量暂时变强，体力也恢复一点。
-habitat.fierce_tired	{0} 지쳤어요! 다가가 E로 달래면 길들일 수 있어요.	{0} is tired! Go up and press E to calm and tame it.	{0}が疲れました！近づいてEでなだめれば手なずけられます。	{0}累了！靠近按E安抚就能驯服它。
+habitat.fierce_tired	{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.	{0} is tired! Go up and press [{1}] to calm and tame it.	{0}が疲れました！近づいて[{1}]でなだめれば手なずけられます。	{0}累了！靠近按 [{1}] 安抚就能驯服它。
 habitat.level_up	{0} 레벨 업! ({1})	{0} leveled up! ({1})	{0}レベルアップ！（{1}）	{0}升级了！（{1}）
 hint.wrong_time	{0}에 다시 와 볼까?	Maybe come back in the {0}?	{0}にまた来てみようか？	{0}再来看看吧？
 hint.wrong_weather	날씨가 {0}일 때 나올 것 같아요	It might come out when it's {0}	天気が{0}のときに出てきそう	天气{0}时也许会出现
@@ -530,6 +530,8 @@ result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演�
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
 dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
 dev.songtest.help	라비와 기분을 골라 그 곡을 연주해 봐요. 저장에는 남지 않아요.	Pick a Labi and mood and play its song. Nothing is saved.	ラビと気分を選んで曲を演奏します。セーブには残りません。	选择拉比和心情来演奏它的曲子。不会保存。
+dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
+dev.songtest.grade_pick	악기 단계	Tier	段階	阶段
 dev.songtest.pick	라비·기분	Labi / mood	ラビ・気分	拉比・心情
 dev.songtest.play	연주	Play	演奏	演奏
 dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
@@ -746,14 +748,14 @@ key.inspect	살피기·줍기	Search / pick up	調べる・拾う	查看/拾取
 key.lower	넣기	Put away	しまう	收起
 habitat.prompt.play	악기 꺼내기	Take out instrument	楽器を出す	拿出乐器
 habitat.prompt.bush	덤불 살피기	Search the bush	茂みを調べる	查看灌木
-habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! [{0}]로 악기를 꺼내 들려줘요.	A Labi is hiding in the bush! Press [{0}] to take out your instrument and play for it.	茂みにラビが隠れています！[{0}]で楽器を出して聴かせよう。	灌木里藏着拉比！按 [{0}] 拿出乐器演奏给它听。
-habitat.has_target_play	어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요.	A bush is rustling somewhere. Sneak close, take out your instrument (E) and play.	どこかで茂みが揺れています。そっと近づき楽器を出して(E)調べを聞かせよう。	某处的草丛在晃动。悄悄靠近，拿出乐器(E)演奏旋律吧。
+habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the bush! Play it a phrase on the instrument it likes.	茂みにラビが隠れています！好きな楽器で調べを聴かせよう。	灌木里藏着拉比！用它喜欢的乐器演奏给它听。
+habitat.has_target_play	어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.	A bush is rustling somewhere. Sneak close, take out your instrument ([{0}]) and play.	どこかで茂みが揺れています。そっと近づき楽器を出して([{0}])調べを聞かせよう。	某处的草丛在晃动。悄悄靠近，拿出乐器([{0}])演奏旋律吧。
 trail.enter_play	입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요.	Glinting tracks lie near the entrance. Play beside them and an echo shows the way.	入口の近くにきらめく足あとがあります。そばで奏でるとこだまが道を教えてくれます。	入口附近有闪光的痕迹。在旁边演奏，回声会指引道路。
 trail.bush_favorite	메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.	The echo carries the bushes' favorite phrase: {0}.	こだまに茂みの好きな調べ「{0}」がまじっています。	回声里夹着草丛喜欢的旋律：{0}。
 habitat.bush_favorite	덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.	The bushes love {0}! Materials drop double.	茂みは「{0}」が好き！素材が2倍落ちます。	草丛喜欢{0}！材料掉落翻倍。
 habitat.instrument_switched	{0} 꺼냈어요.	Took out the {0}.	{0}を出しました。	拿出了{0}。
-habitat.known_switch	이 라비는 {0} 좋아해요. Q로 악기를 바꿔요.	This Labi likes the {0}. Switch with Q.	このラビは{0}が好き。Qで楽器を替えよう。	这只拉比喜欢{0}。按Q换乐器。
-habitat.no_reaction_switch	{0}에는 반응이 없어요. Q로 다른 악기를 꺼내 봐요.	No reaction to the {0}. Try another instrument with Q.	{0}には反応がありません。Qで別の楽器を出そう。	对{0}没有反应。按Q换别的乐器试试。
+habitat.known_switch	이 라비는 {0} 좋아해요. [{1}]로 악기를 바꿔요.	This Labi likes the {0}. Switch with [{1}].	このラビは{0}が好き。[{1}]で楽器を替えよう。	这只拉比喜欢{0}。按 [{1}] 换乐器。
+habitat.no_reaction_switch	{0}에는 반응이 없어요. [{1}]로 다른 악기를 꺼내 봐요.	No reaction to the {0}. Try another instrument with [{1}].	{0}には反応がありません。[{1}]で別の楽器を出そう。	对{0}没有反应。按 [{1}] 换别的乐器试试。
 song.already	{0}는 이번엔 이미 불었어요.	You already played {0} this visit.	{0}は今回もう奏でました。	这次已经演奏过{0}了。
 song.played	{0}! {1}	{0}! {1}	{0}！{1}	{0}！{1}
 song.heard	새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.	You heard a new tune: {0}. Turn it into sheet music at the village workshop.	新しい調べを聴きました：{0}。村の楽器工房で楽譜にできます。	听到了新曲调：{0}。可以在村里的乐器工坊做成乐谱。
@@ -949,6 +951,10 @@ band.practice.loop_off	한 번만	Once	1回だけ	仅一次
 band.practice.start	연습 시작	Start practice	練習開始	开始练习
 band.practice.calibrate	박 보정 (지금 {0}ms)	Calibrate timing (now {0}ms)	タイミング調整(今 {0}ms)	节拍校准(当前 {0}ms)
 band.practice.result	연습이라 기록과 보상은 없어요	Practice: no records or rewards	練習なので記録と報酬はありません	练习不计记录和奖励
+band.result.timing	누른 때 {0}ms · 흔들림 ±{1}ms	Timing {0}ms · spread ±{1}ms	タイミング {0}ms・ぶれ ±{1}ms	时机 {0}ms・波动 ±{1}ms
+band.result.timing_hint	늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천	Always {0}. Try Audio Offset {1}ms	いつも{0}。音ズレ補正 {1}ms がおすすめ	总是{0}。建议声音校准 {1}ms
+band.result.late	늦게	late	遅れて	晚
+band.result.early	일찍	early	早めに	早
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
@@ -973,8 +979,8 @@ zone.side.need_song	샛길이 덤불에 덮여 있어요. 이정표 곁에서 �
 zone.side.opened	곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!	The bushes part to the song and a side path opens!	曲に合わせて茂みが分かれ、わき道が開きました！	灌木随着曲子分开，小路打开了！
 zone.too_late	날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요.	It's too late to go farther. Head back to the village.	日が暮れてこれ以上は行けません。村へ帰りましょう。	天黑了，不能再往前走了。回村子吧。
 guard.prompt	길목지기 달래기	Calm the path guard	道の番人をなだめる	安抚守路者
-guard.appear	{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 E로 달래 보세요.	{0} is guarding the path. Sneak past while it dozes, or go up and calm it with E.	{0}が道を守っています。うとうとしている間に忍び足で通るか、近づいてEでなだめましょう。	{0}守着路口。趁它睡着时悄悄走过去，或者靠近按E安抚它。
-guard.block	{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, E로 달래 보세요.	{0} blocks the way. When a "z" floats over its head, sneak past, or calm it with E.	{0}が道をふさいでいます。頭の上にzが出たら忍び足で通るか、Eでなだめましょう。	{0}挡住了路。头上出现z时悄悄走过去，或者按E安抚它。
+guard.appear	{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 [{1}]로 달래 보세요.	{0} is guarding the path. Sneak past while it dozes, or go up and calm it with [{1}].	{0}が道を守っています。うとうとしている間に忍び足で通るか、近づいて[{1}]でなだめましょう。	{0}守着路口。趁它睡着时悄悄走过去，或者靠近按 [{1}] 安抚它。
+guard.block	{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, [{1}]로 달래 보세요.	{0} blocks the way. When a "z" floats over its head, sneak past, or calm it with [{1}].	{0}が道をふさいでいます。頭の上にzが出たら忍び足で通るか、[{1}]でなだめましょう。	{0}挡住了路。头上出现z时悄悄走过去，或者按 [{1}] 安抚它。
 guard.lulled	차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요.	Your calm companion's lullaby sends the path guard into a deep sleep. You can pass.	落ち着いた仲間の子守歌で道の番人がぐっすり眠りました。通れます。	安静的伙伴唱起摇篮曲，守路者睡熟了。可以过去了。
 guard.calmed	길목지기가 마음을 열고 길을 비켜 줬어요.	The path guard opens up and steps aside.	道の番人が心を開いて道をゆずってくれました。	守路者敞开心扉，让开了路。
 guard.calm_failed	길목지기가 잠이 깨서 길을 더 단단히 막아요.	The path guard wakes up and blocks the way even harder.	道の番人が目を覚まし、さらにしっかり道をふさぎます。	守路者醒了，把路挡得更严了。

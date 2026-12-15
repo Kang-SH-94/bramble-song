@@ -79,6 +79,10 @@ namespace BrambleSong.Village
         private readonly bool[] stemDucked = new bool[BandRules.PartCount];
         // 박 시계를 실제 음악 위치에 맞춘다(완성곡만).
         private readonly BandMusicSync musicSync = new BandMusicSync();
+        // 누른 기록(로그): 한 판이 끝나면 파일로 쓴다(BandTimingLogFile). 사용자가 들리는 대로 눌러 본 기록을 분석해 박을 맞춘다.
+        private readonly BandTimingLog timingLog = new BandTimingLog();
+        /// <summary>마지막으로 쓴 기록 파일 경로(결과창 안내용). 없으면 null.</summary>
+        public string LastLogPath { get; private set; }
         private double stemRate = 1;
 
         public bool Active { get { return State != Phase.Idle; } }
@@ -174,6 +178,16 @@ namespace BrambleSong.Village
             foreach (var n in chart) owned[n.Source] = true;
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
             KeyCount = BandChart.KeyCount(difficulty);
+            timingLog.Clear();
+            timingLog.SongName = songId.ToString();
+            timingLog.Difficulty = difficulty.ToString();
+            timingLog.StepSeconds = stepSec;
+            timingLog.Bpm = 60.0 / (stepSec * BandSongBook.StepsPerBeat);
+            timingLog.AudioOffsetMs = BrambleSong.Settings.GameSettings.AudioOffsetMs;
+            timingLog.OutputLatencyMs = CalmSound.OutputLatencySeconds * 1000;
+            timingLog.AutoPlay = AutoPlay;
+            timingLog.Practice = Practice;
+            timingLog.Started = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
             Columns = GestureCalmHud.ColumnsFor(KeyCount);
             for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
             for (int i = 0; i < SeatLastSound.Length; i++) SeatLastSound[i] = -100;
@@ -238,7 +252,7 @@ namespace BrambleSong.Village
                 if (AudioService.TryGetBandStemTime(out clipSec))
                 {
                     double move = musicSync.Measure(soundNow - startClock, clipSec / stemRate);
-                    if (move != 0) startClock -= move;
+                    if (move != 0) { startClock -= move; timingLog.MusicSyncMs += move * 1000; }
                 }
             }
             double until = soundNow + lookAheadSeconds;
@@ -295,6 +309,7 @@ namespace BrambleSong.Village
                     LaneDown[lane] = true;
                     var j = Session.Press(lane, t);
                     if (j != BandJudge.None) MarkHit(lane, j, t);
+                    timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
                 }
             }
             int up = PlayInput.RhythmReleasedFor(KeyCount);
@@ -306,6 +321,7 @@ namespace BrambleSong.Village
                     LaneDown[lane] = false;
                     var j = Session.Release(lane, t);
                     if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
+                    if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
                 }
             }
             Session.Tick(t);
@@ -330,6 +346,7 @@ namespace BrambleSong.Village
         {
             if (score != null) { UpdateStems(); return; }
             if (Session.MissedSources.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
+            LogMisses();
             Session.MissedSources.Clear(); // 조합식 곡은 놓친 목록을 소리로만 쓴다(쌓이지 않게 비운다)
             var hits = Session.HitSources;
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
@@ -362,6 +379,7 @@ namespace BrambleSong.Village
         {
             var missed = Session.MissedSources;
             if (missed.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
+            LogMisses();
             for (int i = 0; i < missed.Count; i++)
             {
                 int p = (int)arranged[missed[i]].Part;
@@ -411,6 +429,38 @@ namespace BrambleSong.Village
             AudioService.ScheduleSfx(SoundKeys.BandMiss, AudioSettings.dspTime + 0.005, missVolume);
         }
 
+        /// <summary>놓친 노트를 기록에 남긴다(노트 시각만, 길은 모름 = −1).</summary>
+        private void LogMisses()
+        {
+            var missed = Session.MissedSources;
+            for (int i = 0; i < missed.Count; i++)
+            {
+                double nt = arranged[missed[i]].Step * stepSec;
+                timingLog.Add(BandTimingKind.Miss, SongTime, -1, BandJudge.Miss, nt, nt);
+            }
+        }
+
+        /// <summary>한 판 기록을 파일로 쓰고, 결과창에 누른 때 요약 한 줄을 더한다(ResultNotes를 채운 뒤 부른다).</summary>
+        private void SaveTimingLog()
+        {
+            if (timingLog.Entries.Count == 0) return;
+            LastLogPath = BandTimingLogFile.Write(timingLog);
+            if (AutoPlay) return;
+            var sum = timingLog.Summarize();
+            if (sum.Count < 4) return;
+            int med = (int)Math.Round(sum.MedianMs);
+            string medText = med > 0 ? "+" + med : med.ToString();
+            ResultNotes.Add(VillageText.Format("band.result.timing", "누른 때 {0}ms · 흔들림 ±{1}ms", medText, (int)Math.Round(sum.SpreadMs)));
+            var shift = BandTimingLog.SuggestShiftMs(sum);
+            if (shift.HasValue)
+            {
+                int next = BrambleSong.Settings.GameSettings.AudioOffsetMs + shift.Value;
+                ResultNotes.Add(VillageText.Format("band.result.timing_hint", "늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천",
+                    shift.Value > 0 ? VillageText.Get("band.result.late", "늦게") : VillageText.Get("band.result.early", "일찍"),
+                    next > 0 ? "+" + next : next.ToString()));
+            }
+        }
+
         private void Interrupt()
         {
             Interrupted = true;
@@ -419,6 +469,7 @@ namespace BrambleSong.Village
             ResultNotes.Clear();
             ResultNotes.Add(Practice ? VillageText.Get("band.practice.stopped", "연습을 멈췄어요")
                 : VillageText.Get("band.result.stopped", "공연을 멈췄어요. 기록과 보상은 없어요"));
+            SaveTimingLog();
         }
 
         /// <summary>연습 끝: 반복이면 바로 다시, 아니면 결과창(기록·보상 없음).</summary>
@@ -431,6 +482,7 @@ namespace BrambleSong.Village
                 // 지워져, 연습을 마친 뒤 마을 음악이 돌아오지 않는다.
                 AudioService.StopPhrases();
                 AudioService.StopBandStems();
+                if (timingLog.Entries.Count > 0) LastLogPath = BandTimingLogFile.Write(timingLog); // 반복마다 한 파일
                 if (StartRun(songId, Difficulty, Modifiers)) return;
             }
             if (Session.Failed) StopSound(true);
@@ -444,6 +496,7 @@ namespace BrambleSong.Village
             WeeklyDone = false;
             ResultNotes.Clear();
             ResultNotes.Add(VillageText.Get("band.practice.result", "연습이라 기록과 보상은 없어요"));
+            SaveTimingLog();
             State = Phase.Results;
         }
 
@@ -492,6 +545,7 @@ namespace BrambleSong.Village
                 if (weeklyEgg != null)
                     ResultNotes.Add(VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(weeklyEgg)));
             }
+            SaveTimingLog();
             ctx.Commit();
             AudioService.PlaySfx(r.Failed ? SoundKeys.UiError : SoundKeys.Coin);
             State = Phase.Results;

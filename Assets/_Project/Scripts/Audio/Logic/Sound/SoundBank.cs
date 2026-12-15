@@ -34,7 +34,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 20;
+        public const int Version = 21;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -80,23 +80,36 @@ namespace BrambleSong.Logic.Sound
                 };
                 if (BrambleSong.Logic.CalmSongBook.HasElectricTone(p.Key))
                 {
-                    yield return new SoundEntry
+                    for (int t = 2; t <= 3; t++)
                     {
-                        Key = BrambleSong.Logic.CalmSongBook.NoteKey(p.Key, p.Value, true),
-                        Category = SoundCategory.Note,
-                        Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildElectricNote(p.Key, p.Value), true),
-                    };
+                        int tier = t;
+                        yield return new SoundEntry
+                        {
+                            Key = BrambleSong.Logic.CalmSongBook.NoteKey(p.Key, p.Value, tier),
+                            Category = SoundCategory.Note,
+                            Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildPlayerNote(p.Key, p.Value, tier), true),
+                        };
+                    }
                 }
             }
-            foreach (int anchor in BrambleSong.Logic.CalmSongBook.LongNoteAnchors())
+            // 긴 음 파일: 이어지는 음색(오카리나·전자 오르간·신스)만, 악기·단계마다.
+            foreach (var inst in new[] { BrambleSong.Logic.Instrument.Flute, BrambleSong.Logic.Instrument.Harp })
             {
-                int m = anchor;
-                yield return new SoundEntry
+                for (int t = 1; t <= 3; t++)
                 {
-                    Key = BrambleSong.Logic.CalmSongBook.LongNoteKey(BrambleSong.Logic.Instrument.Flute, m),
-                    Category = SoundCategory.Note,
-                    Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildLongNote(BrambleSong.Logic.Instrument.Flute, m), true),
-                };
+                    if (!BrambleSong.Logic.CalmSongBook.HasLongNotes(inst, t)) continue;
+                    foreach (int anchor in BrambleSong.Logic.CalmSongBook.LongNoteAnchors())
+                    {
+                        int m = anchor, tier = t;
+                        var instrument = inst;
+                        yield return new SoundEntry
+                        {
+                            Key = BrambleSong.Logic.CalmSongBook.LongNoteKey(instrument, m, tier),
+                            Category = SoundCategory.Note,
+                            Render = () => Mixer.Render(BrambleSong.Logic.CalmSongBook.BuildLongNote(instrument, m, tier), true),
+                        };
+                    }
+                }
             }
             foreach (var backing in BrambleSong.Logic.HabitatBackingBook.All)
             {
