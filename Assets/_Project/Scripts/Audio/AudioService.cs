@@ -65,6 +65,11 @@ namespace BrambleSong.Audio
         private AudioSource[] scheduled;
         private int nextScheduled;
 
+        // 공연 완성곡 갈래(파트마다 하나, BandPart 번호 순). 같은 dspTime에 함께 시작해 한 곡처럼 들린다.
+        private AudioSource[] bandStems;
+        private readonly float[] stemLevel = new float[5];
+        private readonly float[] stemTarget = new float[5];
+
         private AudioSource[] phraseVoices;
         private int nextPhrase;
         // 긴 음(피리 긴 파일) 자리마다: 줄이기 시작할 dspTime(0 = 없음), 원래 음량, 자리를 다시 쓴 횟수(오래된 손잡이 무시용).
@@ -182,6 +187,47 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s != null) s.calmBed = Mathf.Clamp01(gain);
+        }
+
+        /// <summary>
+        /// 공연 완성곡 갈래들을 dspTime에 함께 시작한다. keys는 BandPart 번호 순(BandScore.StemKeys).
+        /// 갈래가 다 같은 길이·같은 크기로 만들어져 있어 다 더하면 미리듣기와 같은 곡이 된다.
+        /// </summary>
+        /// <param name="offsetSeconds">곡 처음부터 몇 초 뒤부터 틀지(연습 구간). 곡 시간 기준.</param>
+        /// <param name="rate">재생 빠르기(빠르게 수식어·느린 연습). 소리 높이도 같이 바뀐다.</param>
+        public static void ScheduleBandStems(string[] keys, double dspTime, float volume, double offsetSeconds, float rate)
+        {
+            var s = Get();
+            if (s == null || keys == null) return;
+            for (int i = 0; i < s.bandStems.Length && i < keys.Length; i++)
+            {
+                var src = s.bandStems[i];
+                src.Stop();
+                var clip = s.Clip(keys[i]);
+                if (clip == null) continue;
+                src.clip = clip;
+                src.pitch = rate > 0 ? rate : 1f;
+                src.time = Mathf.Clamp((float)offsetSeconds, 0f, Mathf.Max(0f, clip.length - 0.01f));
+                s.stemLevel[i] = s.stemTarget[i] = Mathf.Clamp01(volume);
+                src.volume = s.stemLevel[i] * s.musicGain;
+                src.PlayScheduled(dspTime);
+            }
+        }
+
+        /// <summary>갈래 하나의 음량 목표(0~1). 놓치면 줄이고 맞히면 되돌린다. 갑자기 바뀌면 "뚝" 소리가 나서 짧게 미끄러지듯 바꾼다.</summary>
+        public static void SetBandStemVolume(int part, float volume)
+        {
+            var s = Get();
+            if (s == null || part < 0 || part >= s.stemTarget.Length) return;
+            s.stemTarget[part] = Mathf.Clamp01(volume);
+        }
+
+        /// <summary>공연 갈래를 모두 멈춘다.</summary>
+        public static void StopBandStems()
+        {
+            var s = Get();
+            if (s == null) return;
+            for (int i = 0; i < s.bandStems.Length; i++) s.bandStems[i].Stop();
         }
 
         /// <summary>효과음 하나를 dspTime에 예약한다(박에 맞춰 내야 하는 라비 울음 등).</summary>
@@ -498,6 +544,7 @@ namespace BrambleSong.Audio
             calmHarmony = MakeSources("CalmHarmony", 2, false, false);
             scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
             phraseVoices = MakeSources("PhraseNotes", PhraseVoices, false, false);
+            bandStems = MakeSources("BandStems", 5, false, false);
             phraseEnd = new double[PhraseVoices];
             phraseVolume = new float[PhraseVoices];
             phraseGeneration = new int[PhraseVoices];
@@ -830,6 +877,11 @@ namespace BrambleSong.Audio
             }
 
             ReleaseLongNotes(dt);
+            for (int i = 0; i < bandStems.Length; i++)
+            {
+                stemLevel[i] = Mathf.MoveTowards(stemLevel[i], stemTarget[i], 6f * dt); // 0.15초쯤에 다 바뀐다
+                if (bandStems[i].isPlaying) bandStems[i].volume = stemLevel[i] * musicGain;
+            }
             calmHarmonyLevel = Mathf.MoveTowards(calmHarmonyLevel, calmHarmonyTarget, 1.5f * dt);
             calmLevel = Mathf.MoveTowards(calmLevel, calmTarget, calmFadeSpeed * dt);
             for (int i = 0; i < 2; i++)

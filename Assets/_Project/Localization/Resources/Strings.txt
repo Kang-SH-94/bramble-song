@@ -838,6 +838,7 @@ band.song.wind	바람	Wind	風	风
 band.song.plenty	풍요	Plenty	実り	丰收
 band.song.moon	달빛	Moonlight	月明かり	月光
 band.song.echo	메아리	Echo	こだま	回声
+band.song.festival	마을 축제	Village Fair	村祭り	村庄庆典
 band.part.rhythm	리듬	Rhythm	リズム	节奏
 band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声

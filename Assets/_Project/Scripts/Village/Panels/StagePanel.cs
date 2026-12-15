@@ -774,7 +774,7 @@ namespace BrambleSong.Village
         public static string SongName(BandSongId id)
         {
             var song = BandSongBook.Get(id);
-            string ko = id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
+            string ko = id == BandSongId.Festival ? "마을 축제" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
             return VillageText.Get(song.NameKey, ko);
         }
 
