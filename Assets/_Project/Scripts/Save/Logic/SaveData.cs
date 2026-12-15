@@ -192,6 +192,8 @@ namespace BrambleSong.Logic
         public int BandPracticeTo = 2;
         public int BandPracticeSpeed = BandPractice.DefaultSpeedIndex;
         public bool BandPracticeLoop = true;
+        /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
+        public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -273,6 +275,7 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
+            if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;

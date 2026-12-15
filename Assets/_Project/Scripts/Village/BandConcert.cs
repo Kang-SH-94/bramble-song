@@ -76,6 +76,9 @@ namespace BrambleSong.Village
             ctx = context;
         }
 
+        /// <summary>공연 순위표(지금은 내 순위표, 출시 때 스팀 순위표가 끼워질 자리: BandLeaderboardService).</summary>
+        public readonly IBandLeaderboard Board = BandLeaderboardService.Create();
+
         /// <summary>연습실 판이면 true. 기록·보상·주간 의뢰에 들어가지 않는다.</summary>
         public bool Practice { get; private set; }
         /// <summary>연습 구간 시작 시각(곡 시작부터 초). 공연이면 0. "준비…"는 이 시각 전에 보인다.</summary>
@@ -290,6 +293,7 @@ namespace BrambleSong.Village
             };
             Result = r;
             NewBest = BandRecords.Submit(save, r);
+            if (!r.Failed) Board.Submit(save, r);
             ResultNotes.Clear();
             WeeklyDone = false;
             if (!r.Failed && !BandRules.PlayedToday(save))

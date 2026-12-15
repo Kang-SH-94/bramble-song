@@ -871,6 +871,11 @@ band.weekly.cond.combo	조건: 궁합 '{0}'을 이루고 A 이상	Goal: A or bet
 band.weekly.cond.mod	조건: 도전 '{0}'을 켜고 A 이상	Goal: A or better with '{0}' on	条件:チャレンジ「{0}」でA以上	条件:开启挑战「{0}」并A以上
 band.weekly.cond.full	조건: 풀 콤보	Goal: Full combo	条件:フルコンボ	条件:全连
 band.records.title	곡별 최고 랭크 (★ 풀 콤보)	Best rank per song (★ full combo)	曲ごとの最高ランク(★フルコンボ)	各曲最高评级(★全连)
+band.board.title	내 순위표 · {0} {1} (상위 5)	My best runs · {0} {1} (top 5)	自己ベスト・{0} {1}(上位5)	我的排行・{0} {1}(前5)
+band.board.title_online	순위표 · {0} {1}	Leaderboard · {0} {1}	ランキング・{0} {1}	排行榜・{0} {1}
+band.board.empty	아직 기록이 없어요. 공연을 끝내면 여기에 남아요	No runs yet. Finish a concert to log one	まだ記録がありません。公演を終えるとここに残ります	还没有记录。完成演出后会记录在这里
+band.board.day	{0}일째	Day {0}	{0}日目	第{0}天
+band.board.row	{0}위  {1}점  {2}  {3}	#{0}  {1}  {2}  {3}	{0}位  {1}点  {2}  {3}	第{0}名  {1}分  {2}  {3}
 band.practice.help	어려운 마디만 골라 느리게 반복해요. 연습은 기록·보상·주간 의뢰에 들어가지 않아요	Loop hard bars slowly. Practice gives no records, rewards or weekly credit	難しい小節だけゆっくり繰り返します。練習は記録・報酬・週間依頼に入りません	只挑难的小节慢速反复。练习不计入记录、奖励和每周委托
 band.practice.target	곡: {0} · {1} {2}키{3} (곡·난이도·도전은 악단 탭에서)	Song: {0} · {1} {2} keys{3} (change on the Band tab)	曲:{0}・{1} {2}キー{3}(曲・難易度・チャレンジは楽団タブで)	曲目:{0}・{1} {2}键{3}(曲目・难度・挑战在乐团页更改)
 band.practice.from	시작 마디	Start bar	開始小節	起始小节
