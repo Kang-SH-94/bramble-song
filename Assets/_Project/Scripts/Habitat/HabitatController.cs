@@ -275,7 +275,7 @@ namespace BrambleSong
 
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
-            else Say(Hud.Text("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요."));
+            else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
             if (Trail != null) Say(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
         }
 
@@ -493,14 +493,16 @@ namespace BrambleSong
         /// </summary>
         private void InspectBush(BushSpot b)
         {
-            Player.PlayAction("act.pickup", 0.5f);
             if (b.TargetId != null && !b.Done)
             {
+                // 숨은 라비 덤불에서 E를 누르면 바로 악기를 꺼낸다. 흔들기만 하고 R을 다시 누르게 하면 템포가 끊겼다.
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
                 b.RustleUntil = Elapsed + 0.6f;
-                Say(Hud.Format("habitat.bush_hidden", "덤불 속에 라비가 숨어 있어요! [{0}]로 악기를 꺼내 들려줘요.", PlayInput.KeyName("Instrument")));
+                Say(Hud.Text("habitat.bush_hidden", "덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요."));
+                RaiseInstrument();
                 return;
             }
+            Player.PlayAction("act.pickup", 0.5f);
             int got;
             bool trace;
             Examine(b, false, out got, out trace);
@@ -1081,7 +1083,11 @@ namespace BrambleSong
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate));
-            if (NearestReachBush() != null) return Prompt(HabitatPrompt.Bush, Hud.Text("habitat.prompt.bush", "덤불 살피기"));
+            var reach = NearestReachBush();
+            if (reach != null)
+                return Prompt(HabitatPrompt.Bush, reach.TargetId != null && !reach.Done
+                    ? Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기")
+                    : Hud.Text("habitat.prompt.bush", "덤불 살피기"));
             // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
             if (SomethingHears(p)) return Prompt(HabitatPrompt.Play, Hud.Text("habitat.prompt.play", "악기 꺼내기"));
             return null;
