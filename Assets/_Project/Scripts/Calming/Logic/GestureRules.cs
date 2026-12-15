@@ -116,10 +116,14 @@ namespace BrambleSong.Logic
             return GestureTier.Easy;
         }
 
+        /// <summary>판정 폭(초). 등급과 상관없이 같다(사용자 결정: 판정 폭으로 어렵게 하지 않는다). CalmSession.GoodWindow와 같은 값.</summary>
+        public const double SharedWindow = 0.13;
+
         /// <summary>
-        /// 라비 등급(★1~5)마다의 값. 등급이 오를수록 부름이 길고(몸짓 수), 엇박이 늘고, 몸짓 종류가 늘고,
-        /// 판정 폭이 좁고, 대답 칸 힌트가 빨리 사라지고, 틀렸을 때 경계가 더 오른다.
-        /// 곡 빠르기는 곡 표(CalmSongBook)에서 이미 등급을 따라 오른다. 리듬 천국류처럼 "같은 놀이, 더 촘촘한 박"으로 어려워진다.
+        /// 라비 등급(★1~5)마다의 값. 기준(사용자 결정): 예전 가시여우 곡 느낌이 ★1, 예전 폭풍매 곡 느낌이 ★2.
+        /// 그 위로 부름 몸짓 수, 엇박(반 박) 비율, 몸짓 종류, 틀렸을 때 경계가 한 단계씩 오른다.
+        /// 판정 폭은 모든 등급이 같다. 곡 빠르기는 곡 표(CalmSongBook)에서 이미 등급을 따라 오른다.
+        /// 몸짓 종류(KindCount)는 플레이어 악기의 키 수를 넘지 않게 CalmSession이 다시 줄인다.
         /// bpm은 지금 쓰지 않지만 곡이 아주 빠를 때 몸짓 수를 줄이는 자리로 남겨 둔다.
         /// </summary>
         public static GestureTierRules ForGrade(int grade, double bpm)
@@ -129,37 +133,38 @@ namespace BrambleSong.Logic
                 case 5:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.75, KindCount = 4,
-                        Exact = true, HintCycles = 0, Window = 0.09,
-                        InterruptPenalty = 6, WrongPenalty = 12, MissPenalty = 10, OffBeatPenalty = 4, DislikePenalty = 8,
+                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, KindCount = 8,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 7, WrongPenalty = 13, MissPenalty = 11, OffBeatPenalty = 4, DislikePenalty = 9,
                     };
                 case 4:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.5, KindCount = 4,
-                        Exact = true, HintCycles = 0, Window = 0.11,
-                        InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
+                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, KindCount = 8,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 6, WrongPenalty = 12, MissPenalty = 10, OffBeatPenalty = 4, DislikePenalty = 8,
                     };
                 case 3:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Normal, Grade = 3, MinGestures = 3, MaxGestures = 4, HalfBeats = true, OffBeatChance = 0.3, KindCount = 4,
-                        Exact = true, HintCycles = 1, Window = 0.13,
-                        InterruptPenalty = 3, WrongPenalty = 6, MissPenalty = 5, OffBeatPenalty = 2, DislikePenalty = 4,
+                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, KindCount = 6,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 6, WrongPenalty = 11, MissPenalty = 9, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
                 case 2:
+                    // 예전 "어려움"을 빠른 곡(폭풍매 128 BPM)에서 할 때의 느낌: 정박 3~4개, 표시 없음, 틀리면 경계가 크게 오른다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 2, MaxGestures = 3, HalfBeats = false, OffBeatChance = 0, KindCount = 3,
-                        Exact = true, HintCycles = 3, Window = 0.15,
-                        InterruptPenalty = 2, WrongPenalty = 4, MissPenalty = 3, OffBeatPenalty = 1, DislikePenalty = 2,
+                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
                 default:
-                    // ★1: 틀려도 경계가 오르지 않고, 대답 마디 아무 박에 불어도 맞다. 처음 하는 사람과 약한 라비를 위한 단계.
+                    // ★1 = 예전 "쉬움"(가시여우 곡 느낌): 틀려도 경계가 오르지 않고, 대답 마디 아무 박에 불어도 맞다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, KindCount = 2,
-                        Exact = false, HintCycles = -1, Window = 0.18,
+                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Exact = false, HintCycles = -1, Window = SharedWindow,
                         InterruptPenalty = 0, WrongPenalty = 0, MissPenalty = 0, OffBeatPenalty = 0, DislikePenalty = 0,
                     };
             }

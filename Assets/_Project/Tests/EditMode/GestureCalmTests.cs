@@ -59,12 +59,12 @@ namespace BrambleSong.Tests
                 Assert.AreEqual(g, lo.Grade);
                 Assert.Greater(hi.MaxGestures, lo.MaxGestures, "부름 몸짓 수 " + g);
                 Assert.Greater(hi.MinGestures, lo.MinGestures, "부름 몸짓 수 " + g);
-                Assert.Less(hi.Window, lo.Window, "판정 폭 " + g);
+                Assert.AreEqual(lo.Window, hi.Window, 1e-9, "판정 폭은 등급과 상관없이 같다");
                 Assert.GreaterOrEqual(hi.KindCount, lo.KindCount);
                 Assert.GreaterOrEqual(hi.OffBeatChance, lo.OffBeatChance);
                 Assert.Greater(hi.MissPenalty + hi.WrongPenalty, lo.MissPenalty + lo.WrongPenalty, "벌점 " + g);
             }
-            // ★1만 아무 박 대답·벌점 없음, ★3부터 엇박.
+            // ★1만 아무 박 대답·벌점 없음, ★2는 정박만, ★3부터 엇박.
             Assert.IsFalse(GestureRules.ForGrade(1, 100).Exact);
             Assert.IsTrue(GestureRules.ForGrade(2, 100).Exact);
             Assert.IsFalse(GestureRules.ForGrade(2, 100).HalfBeats);
@@ -80,7 +80,7 @@ namespace BrambleSong.Tests
             var kinds = new PhraseKind[8];
             var r = new FixedRandom(0.1, 0.3, 0.6, 0.9, 0.2, 0.75, 0.45, 0.05, 0.85, 0.5);
             int n5 = GestureRules.BuildCall(GestureRules.ForGrade(5, 120), Mood.Angry, 0.9, r, pos, kinds);
-            Assert.AreEqual(6, n5);
+            Assert.AreEqual(7, n5);
             Assert.AreEqual(0, pos[0], 1e-9);
             int offBeats = 0;
             for (int i = 0; i < n5; i++) if (pos[i] % 1 > 0.25) offBeats++;
@@ -90,15 +90,13 @@ namespace BrambleSong.Tests
             {
                 var rr = new FixedRandom(seed / 20.0, (seed * 7 % 20) / 20.0, (seed * 13 % 20) / 20.0);
                 int n2 = GestureRules.BuildCall(GestureRules.ForGrade(2, 100), Mood.Curious, seed / 20.0, rr, pos, kinds);
-                Assert.That(n2, Is.InRange(2, 3));
+                Assert.That(n2, Is.InRange(3, 4));
                 for (int i = 0; i < n2; i++)
                 {
                     Assert.AreEqual(0, pos[i] % 1, 1e-9, "★2는 정박만");
-                    Assert.IsTrue(GestureRules.KindInUse(Mood.Curious, kinds[i], 3), kinds[i].ToString());
                 }
                 int n1 = GestureRules.BuildCall(GestureRules.ForGrade(1, 100), Mood.Anxious, seed / 20.0, rr, pos, kinds);
-                for (int i = 0; i < n1; i++)
-                    Assert.IsTrue(kinds[i] == PhraseKind.Fall || kinds[i] == PhraseKind.Swell, "★1 불안은 꼬리·앞발 두 가지만");
+                Assert.That(n1, Is.InRange(1, 2));
             }
         }
 
@@ -110,9 +108,9 @@ namespace BrambleSong.Tests
             Assert.AreEqual(3, New("turtle").Tier.Grade);
             Assert.AreEqual(4, New("deer").Tier.Grade);
             Assert.AreEqual(5, New("boar").Tier.Grade);
-            // 완벽 폭은 판정 폭의 절반이라 ★5에서도 0.04초 넘게 남는다.
-            Assert.Greater(New("boar").PerfectLimit, 0.04);
-            Assert.Less(New("boar").GoodLimit, New("mouse").GoodLimit);
+            // 판정 폭은 모든 등급이 같다(사용자 결정).
+            Assert.AreEqual(New("mouse").GoodLimit, New("boar").GoodLimit, 1e-9);
+            Assert.AreEqual(CalmSession.GoodWindow, New("boar").GoodLimit, 1e-9);
         }
 
         [Test]
@@ -234,7 +232,7 @@ namespace BrambleSong.Tests
         {
             // 보통 단계(자리까지 맞춰야 함): 빈 박의 가락은 대답으로 옮겨 치지 않고 취향으로 판단한다.
             var s = New("turtle");
-            Assert.AreEqual(GestureTier.Normal, s.Tier.Tier);
+            Assert.IsTrue(s.Tier.Exact, "자리까지 맞춰야 하는 등급");
             var mood = MonsterCatalog.Get("turtle").StartMood;
             int liked = mood == Mood.Curious ? (int)PhraseKind.Bounce : (int)PhraseKind.Swell;
             // 대답 마디에서 대답 노트가 없는 박을 찾아 분다.

@@ -169,11 +169,7 @@ namespace BrambleSong.Logic
         /// <summary>예약된 배경 음악 바퀴들.</summary>
         public IReadOnlyList<LoopEvent> Loops { get { return loops; } }
 
-        /// <summary>
-        /// 완벽 폭. 몸짓 방식은 등급마다 판정 폭이 달라(±0.18~0.09초) 그 폭의 절반을 완벽으로 본다.
-        /// 고정 값(0.06초)에 폭 차이를 더하면 ★5에서 완벽이 0.02초까지 좁아져 거의 나오지 않는다.
-        /// </summary>
-        public double PerfectLimit { get { return Tier != null ? GoodLimit * 0.5 : PerfectWindow + extraWindow; } }
+        public double PerfectLimit { get { return PerfectWindow + extraWindow; } }
         public double GoodLimit { get { return GoodWindow + extraWindow; } }
 
         /// <param name="now">지금(초, 소리 시계).</param>
