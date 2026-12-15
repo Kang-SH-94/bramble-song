@@ -44,6 +44,8 @@ namespace BrambleSong
         private static Sprite blinkHead, shadow;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float u = 1f;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float sx = 1f, mirrorX;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -58,6 +60,8 @@ namespace BrambleSong
             System.Array.Clear(gestureFrames, 0, gestureFrames.Length);
             blinkHead = shadow = null;
             u = 1f;
+            sx = 1f;
+            mirrorX = 0f;
         }
 
         /// <summary>이 종에 따로 그린 초상(고퀄 또는 픽셀 층)이 있는지. 없으면 게임 그림을 키워 쓴다.</summary>
@@ -73,8 +77,19 @@ namespace BrambleSong
         /// </summary>
         public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette)
         {
+            // 보는 쪽은 종마다 다르게 시작한다(도감을 넘기면 왼쪽·오른쪽이 섞인다).
+            Draw(box, id, time, reaction, reactionAge, silhouette, PortraitMotion.SeedOf(id));
+        }
+
+        /// <summary>
+        /// facingSeed로 처음 보는 쪽과 돌아서는 때를 정한다(PortraitFacing). 달래기는 판마다 다른 수를 주어 판마다 다르게 시작한다.
+        /// </summary>
+        public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed)
+        {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(id)) return; // 그림은 Repaint 때만(Layout 때 두 번 그리지 않게)
             Load(id);
+            sx = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
+            mirrorX = box.center.x;
             var pose = PortraitMotion.Compute(time, seed, reaction, reactionAge);
             var old = GUI.color;
             if (silhouette) GUI.color = new Color(0f, 0f, 0f, 0.85f * old.a);
@@ -157,8 +172,12 @@ namespace BrambleSong
             var tex = sp.texture;
             if (tex == null) return;
             var tr = sp.textureRect;
-            GUI.DrawTextureWithTexCoords(new Rect(x, y, tr.width * k, tr.height * k), tex,
-                new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
+            float w = tr.width * k;
+            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            // 보는 쪽(sx): 칸 가운데 세로줄을 기준으로 좌우를 접는다. 음수면 텍스처 좌표를 뒤집어 그린다(그림을 따로 두지 않는다).
+            float a = mirrorX + (x - mirrorX) * sx, b = mirrorX + (x + w - mirrorX) * sx;
+            if (sx < 0) uv = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
+            GUI.DrawTextureWithTexCoords(new Rect(Mathf.Min(a, b), y, Mathf.Abs(b - a), tr.height * k), tex, uv);
         }
 
         /// <summary>움직임 값(칸)을 텍스처 픽셀로. 픽셀 그림은 칸 단위로 반올림(반 칸은 번져 보인다), 매끈한 그림은 그대로 키운다.</summary>
