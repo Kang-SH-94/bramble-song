@@ -2,69 +2,121 @@
 colors a=ink2 b=s2 c=s1 d=y2 e=m1 g=c1 h=ink i=s4 j=e3 k=e2 l=r0 m=r3 n=r1 o=r2 p=s3 q=p2 r=p0 s=p1 t=w0 u=m2 v=c0
 
 sprite icon.keyboard
-size 12 12
-pivot 6 6
+size 24 24
+pivot 12 12
+res 2
 frame -
-............
-............
-aaaaaaaaaaaa
-bbbbbbbbbbbb
-ccdccccccecc
-cghhghghhggc
-cghhghghhggc
-cgigigigigic
-cccccccccccc
-aaaaaaaaaaaa
-............
-............
+........................
+........................
+........................
+........................
+.aaaaaaaaaaaaaaaaaaaaaa.
+aabbbbbbbbbbbbbbbbbbbbaa
+bbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbb
+ccccddcccccccccccceecccc
+ccccddcccccccccccceecccc
+cccghhhhgghhgghhhhgggccc
+cggghhhhgghhgghhhhgggggc
+cggghhhhgghhgghhhhgggggc
+cggghhhggghhggghhhgggggc
+cgggiiggiiggiiggiigggiic
+cccgiiggiiggiiggiiggiccc
+cccccccccccccccccccccccc
+cccccccccccccccccccccccc
+aaccccccccccccccccccccaa
+.aaaaaaaaaaaaaaaaaaaaaa.
+........................
+........................
+........................
+........................
 
 sprite icon.guitar
-size 12 12
-pivot 6 6
+size 24 24
+pivot 12 12
+res 2
 frame -
-..........cc
-..........cc
-.........jk.
-........jk..
-..llllljk...
-.lmnmmjk....
-lmmnojkla...
-lmoolnla....
-loogolla....
-lopnnla.....
-.anlla......
-..aaa.......
+.....................cc.
+....................cccc
+....................cccc
+....................ccc.
+...................jkk..
+.................jjjk...
+.................jkkk...
+...............jjjk.....
+.....llllllllljjkkk.....
+...llmnnmmmmjjjjk.......
+...llmnnmmmmjjjkk.......
+.llmmmnnmmmjjkkk........
+.llmmmnnoojjjkklaa......
+lmmmmmnooojjkllaaa......
+lmmmmooollnnlllaa.......
+lmmooooollnnllla........
+loooooggolllllla........
+loooooggoolllaa.........
+loooopnnnnlllaa.........
+.loopnnnnllaa...........
+..annnnllllaa...........
+...aanlllaa.............
+...aanlllaa.............
+.....aaaa...............
 
 sprite icon.synth
-size 12 12
-pivot 6 6
+size 24 24
+pivot 12 12
+res 2
 frame -
-............
-aaaaaaaaaaaa
-qqqqqqqqqqqr
-ssssssstuttr
-ssdsoseuttur
-sssssssttutr
-sssssssssssr
-svhvhvvhvhvr
-svvvvvvvvvvr
-sssssssssssr
-aaaaaaaaaaaa
-............
+........................
+........................
+.aaaaaaaaaaaaaaaaaaaaaa.
+aaqqqqqqqqqqqqqqqqqqqqaa
+qqqqqqqqqqqqqqqqqqqqqqqr
+qqqqqqqqqqqqqqqqqqqqqqqr
+ssssssssssssssttuutttttr
+sssssssssssssstuuutttttr
+ssssddssoosseeuuutttuuur
+ssssddssoosseeuutttuuuur
+ssssssssssssssttttuuuttr
+ssssssssssssssstttuutttr
+sssssssssssssssssssssssr
+sssssssssssssssssssssssr
+sssvhhvvhhvvvvhhvvhhvvvr
+svvvhhvvhhvvvvhhvvhhvvvr
+svvvvvvvvvvvvvvvvvvvvvvr
+sssvvvvvvvvvvvvvvvvvvvvr
+sssssssssssssssssssssssr
+sssssssssssssssssssssssr
+aassssssssssssssssssssaa
+.aaaaaaaaaaaaaaaaaaaaaa.
+........................
+........................
 
 sprite icon.collector
-size 12 12
-pivot 6 6
+size 24 24
+pivot 12 12
+res 2
 frame -
-.......aeua.
-.......aca..
-..aaaaaaca..
-.apppppppca.
-.abtttuttca.
-.abtutttuca.
-.abutututca.
-.abttttttca.
-.abbbbbbbca.
-.abbobbdbca.
-.abbbccbbca.
-.abbbbbbbca.
+...............aeeuuaa..
+..............aaccuaaa..
+..............accccaa...
+.............aacccca....
+.....aaaaaaaaaaaccca....
+...aappppppppaaacccaa...
+...aappppppppppppccaa...
+..apppppppppppppppccca..
+..abbbttttttuuttttccca..
+..abbbttttttuuttttccca..
+..abbbttuuttttttuuccca..
+..abbbtuuuuttttuuuccca..
+..abbbuuttuuttuuutccca..
+..abbbuuttuuttuuttccca..
+..abbbttttttttttttccca..
+..abbbbtttttttttttccca..
+..abbbbbbbbbbbbbbbccca..
+..abbbbbbbbbbbbbbbccca..
+..abbbbboobbbbddbbccca..
+..abbbbboobbbbddbbccca..
+..abbbbbbbccccbbbbccca..
+..abbbbbbbccccbbbbccca..
+..aabbbbbbccccbbbbccaa..
+...abbbbbbbbbbbbbbcca...
