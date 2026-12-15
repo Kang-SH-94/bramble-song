@@ -92,7 +92,7 @@ namespace BrambleSong.Village
         public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             Practice = false;
-            return Start(id, difficulty, modifiers);
+            return StartRun(id, difficulty, modifiers);
         }
 
         /// <summary>
@@ -106,10 +106,10 @@ namespace BrambleSong.Village
             practiceTo = toBar;
             practiceSpeed = speed > 0 ? speed : 1;
             practiceLoop = loop;
-            return Start(id, difficulty, modifiers);
+            return StartRun(id, difficulty, modifiers);
         }
 
-        private bool Start(BandSongId id, BandDifficulty difficulty, int modifiers)
+        private bool StartRun(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
@@ -265,7 +265,7 @@ namespace BrambleSong.Village
             if (practiceLoop && !Session.Failed)
             {
                 StopSound(false);
-                if (Start(songId, Difficulty, Modifiers)) return;
+                if (StartRun(songId, Difficulty, Modifiers)) return;
             }
             if (Session.Failed) StopSound(true);
             else AudioService.EndCalmFocus();
@@ -341,7 +341,7 @@ namespace BrambleSong.Village
         public void Retry()
         {
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            if (!Start(songId, Difficulty, Modifiers)) Close(); // 연습이면 같은 구간·빠르기로
+            if (!StartRun(songId, Difficulty, Modifiers)) Close(); // 연습이면 같은 구간·빠르기로
         }
 
         /// <summary>결과창을 닫고 무대로.</summary>
