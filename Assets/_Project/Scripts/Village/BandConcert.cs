@@ -124,6 +124,7 @@ namespace BrambleSong.Village
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             BandArranger.Arrange(Song, Members, arranged);
+            BandEmbellisher.Embellish(Song, Members, difficulty, arranged); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
             BandChart.Build(Song, arranged, Members, difficulty, chart);
             BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
             if (Practice)
