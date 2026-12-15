@@ -101,8 +101,27 @@ def scan(root):
     return problems
 
 
+def check_pausable_sources(root):
+    """
+    AudioService에서 일시정지에 멈추는 소리 자리(MakeSources(..., false, false))는 모두
+    SetCalmPlaysWhilePaused 안에서도 풀어 줘야 한다. 공연 갈래(bandStems)를 빠뜨려
+    공연 테스트(늘 일시정지인 타이틀 위 메뉴)에서 곡이 안 들린 버그(12-16)를 다시 막는다.
+    환경음(ambience)은 일시정지 때 멈추는 게 맞아서 뺀다.
+    """
+    path = os.path.join(root, "Scripts", "Audio", "AudioService.cs")
+    if not os.path.exists(path):
+        return []
+    text = open(path, encoding="utf-8").read()
+    fields = re.findall(r"(\w+)\s*=\s*MakeSources\([^,]+,[^,]+,\s*\w+,\s*false\)", text)
+    m = re.search(r"void SetCalmPlaysWhilePaused\(bool on\)\s*\{(.*?)\n        \}", text, re.S)
+    body = m.group(1) if m else ""
+    missing = [f for f in fields if f != "ambience" and ("s." + f) not in body]
+    return [(os.path.relpath(path, os.path.join(root, "..", "..")), 0, "소리 자리 " + f + "가 SetCalmPlaysWhilePaused에 없다",
+             "SetCalmPlaysWhilePaused에 foreach (var src in s." + f + ") src.ignoreListenerPause = on; 추가") for f in missing]
+
+
 def main():
-    problems = scan(ROOT)
+    problems = scan(ROOT) + check_pausable_sources(ROOT)
     for path, lineno, line, fix in problems:
         print(f"{path}:{lineno}: {line}\n    → 대신: {fix}")
     if problems:
