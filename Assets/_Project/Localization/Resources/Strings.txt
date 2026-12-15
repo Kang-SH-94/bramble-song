@@ -768,3 +768,57 @@ story.ending.2	떠났던 사람들에게도 노랫소리가 닿았대요. 소소
 story.ending.fragments	공방 벽에는 네 조각을 이어 쓴 첫 자장가 악보가 걸렸어요. 보리는 그 앞에 새 무대를 짓겠다며 망치를 들었어요.	On the workshop wall hangs the First Lullaby, written out from all four pieces. Bori has picked up a hammer to build a new stage before it.	工房の壁には、四つのかけらをつないだはじまりの子守歌の楽譜がかかりました。ボリはその前に新しい舞台を建てるんだと金づちを手にしました。	工坊墙上挂起了由四个碎片连成的最初的摇篮曲乐谱。波莉拿起锤子，说要在它前面搭一座新舞台。
 story.ending.3	이야기는 여기까지예요. 하지만 목장의 하루는 계속돼요. 라비들과 함께 다음 노래를 불러요.	That is where this story ends. But life on the ranch goes on. Let's sing the next song with the Labi.	お話はここまで。でも牧場の毎日はつづきます。ラビたちといっしょに、次の歌を歌いましょう。	故事就到这里。但牧场的日子还在继续。和拉比们一起，唱下一首歌吧。
 village.song.fragments	첫 자장가 조각 {0} / {1}	First Lullaby pieces {0} / {1}	はじまりの子守歌のかけら {0} / {1}	最初的摇篮曲碎片 {0} / {1}
+building.stage.name	무대	Stage	ステージ	舞台
+building.stage.effect.1	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
+building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
+building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
+band.tab.band	악단	Band	楽団	乐团
+band.tab.combos	궁합	Combos	相性	搭配
+band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
+band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
+band.seat.empty	빈 자리	Empty	空席	空位
+band.song.title	곡	Song	曲	曲目
+band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
+band.song.village	마을 노래	Village	村の歌	村庄之歌
+band.song.wind	바람	Wind	風	风
+band.song.plenty	풍요	Plenty	実り	丰收
+band.song.moon	달빛	Moonlight	月明かり	月光
+band.song.echo	메아리	Echo	こだま	回声
+band.part.rhythm	리듬	Rhythm	リズム	节奏
+band.part.bass	베이스	Bass	ベース	贝斯
+band.part.harmony	화음	Harmony	和音	和声
+band.part.melody	주선율	Melody	主旋律	主旋律
+band.part.sparkle	반짝이	Sparkle	きらめき	闪光
+band.combo.label	궁합	Combos	相性	搭配
+band.combo.none	궁합 없음 · 파트를 섞어 세워 봐요	No combo · try mixing parts	相性なし · パートを混ぜてみましょう	没有搭配 · 试着混合声部
+band.combo.found	찾은 궁합 {0}/{1}	Combos found {0}/{1}	見つけた相性 {0}/{1}	已发现搭配 {0}/{1}
+band.combo.groove	그루브	Groove	グルーヴ	律动
+band.combo.fullband	풀 편성	Full Band	フル編成	全编制
+band.combo.hometown	고향 친구	Hometown Friends	ふるさと仲間	同乡伙伴
+band.combo.onevoice	한목소리	One Voice	ひとつの声	同一声音
+band.combo.duet	이중창	Duet	二重唱	二重唱
+band.combo.starsolo	별빛 솔로	Starlight Solo	星明かりソロ	星光独奏
+band.combo.bigbeat	큰 북소리	Big Beat	ビッグビート	大鼓声
+band.combo.songmatch	곡과 어울림	Song Match	曲にぴったり	与曲相配
+band.combo.nightchorus	밤의 합창	Night Chorus	夜の合唱	夜之合唱
+band.combo.groove.desc	리듬과 베이스가 함께 서요	Rhythm and bass on stage together	リズムとベースが一緒に立つ	节奏和贝斯同台
+band.combo.fullband.desc	다섯 파트가 모두 서요	All five parts on stage	5パートがすべて揃う	五个声部全部到齐
+band.combo.hometown.desc	같은 서식지 라비가 셋 이상	Three or more Labi from the same habitat	同じ生息地のラビが3匹以上	三只以上来自同一栖息地的拉比
+band.combo.onevoice.desc	셋 이상이 모두 같은 악기를 좋아해요	Three or more who all love the same instrument	3匹以上がみんな同じ楽器好き	三只以上都喜欢同一种乐器
+band.combo.duet.desc	주선율이 둘 이상	Two or more on melody	主旋律が2匹以上	主旋律有两只以上
+band.combo.starsolo.desc	금빛이나 드문 라비가 주선율을 맡아요	A golden or rare Labi takes the melody	金色かめずらしいラビが主旋律	金色或稀有拉比担任主旋律
+band.combo.bigbeat.desc	리듬이 둘 이상	Two or more on rhythm	リズムが2匹以上	节奏有两只以上
+band.combo.songmatch.desc	곡이 살리는 파트가 무대에 있어요	The part this song features is on stage	曲が引き立てるパートがいる	有这首曲子突出的声部
+band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three or more who all appear at night	3匹以上がみんな夜に会えるラビ	三只以上都是夜里出现的拉比
+band.concert.button	공연 열기 · +{0}멜	Perform · +{0} Mel	公演する · +{0}メル	开演 · +{0}梅尔
+band.concert.playing	공연 중… (창을 닫으면 멈춰요)	Performing… (closing stops it)	公演中…(閉じると止まります)	演出中…(关闭会停止)
+band.ranch.title	목장 라비 · 누르면 무대에 세우고, 한 번 더 누르면 내려요	Ranch Labi · click to put on stage, again to take off	牧場のラビ · 押すとステージへ、もう一度で下ろす	牧场拉比 · 点击上台，再点一次下台
+band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
+band.toast.full	무대 자리가 다 찼어요. 무대를 올리면 자리가 늘어요	The stage is full. Upgrade it for more seats	ステージが満席です。レベルを上げると席が増えます	舞台满了。升级舞台可以增加位置
+band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
+band.toast.new_combo	새 궁합을 찾았어요: {0}	New combo found: {0}	新しい相性を見つけた: {0}	发现新搭配: {0}
+band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
+band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了
+band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステージにラビを立てましょう	让拉比上台吧
+band.reason.locked	공방에서 악보를 만들어야 해요	Make the score at the workshop first	工房で楽譜を作りましょう	要先在工坊制作乐谱
+band.reason.no_stage	무대를 먼저 지어요	Build the stage first	先にステージを建てましょう	请先建造舞台

@@ -23,6 +23,7 @@ namespace BrambleSong.Village
                 case BuildingId.Ranch: return Get(BuildingRules.NameKey(b), "목장");
                 case BuildingId.Workshop: return Get(BuildingRules.NameKey(b), "악기 공방");
                 case BuildingId.Nursery: return Get(BuildingRules.NameKey(b), "부화장");
+                case BuildingId.Stage: return Get(BuildingRules.NameKey(b), "무대");
                 default: return Get(BuildingRules.NameKey(b), b.ToString());
             }
         }
@@ -42,6 +43,8 @@ namespace BrambleSong.Village
                 case BuildingId.Nursery:
                     return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "변종이 나올 확률 +{0}%",
                         UnityEngine.Mathf.RoundToInt((float)(BuildingRules.VariantBonus(level) * 100)));
+                case BuildingId.Stage:
+                    return Format(key, "라비 악단 {0}자리", BandRules.SeatCount(level));
             }
             return key;
         }

@@ -65,7 +65,7 @@ namespace BrambleSong.Logic
 
         public static List<int> NewBuildingLevels()
         {
-            return new List<int> { 1, 0, 0, 1, 0, 0 };
+            return new List<int> { 1, 0, 0, 1, 0, 0, 0 };
         }
 
         public int InstrumentGradeOf(Instrument i)
@@ -168,6 +168,18 @@ namespace BrambleSong.Logic
         /// <summary>엔딩(첫 자장가 장면)을 보았는지(StoryRules.EndingDue). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false로 읽힌다.</summary>
         public bool StoryEndingSeen;
 
+        // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
+        /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
+        public List<int> BandSeats = new List<int>();
+        /// <summary>마지막으로 고른 공연 곡(BandSongId 숫자).</summary>
+        public int BandSong;
+        /// <summary>공연을 마지막으로 한 날. 하루 한 번만 공연한다.</summary>
+        public int ConcertDay;
+        /// <summary>지금까지 공연한 횟수.</summary>
+        public int ConcertsDone;
+        /// <summary>한 번이라도 이룬 궁합(BandCombo 숫자). 무대 창 궁합 목록에서 찾은 것과 못 찾은 것을 나눈다.</summary>
+        public List<int> FoundCombos = new List<int>();
+
         public DexEntry DexFor(string speciesId)
         {
             foreach (var d in Dex) if (d.SpeciesId == speciesId) return d;
@@ -245,6 +257,8 @@ namespace BrambleSong.Logic
             if (data.DayTrailsDone == null) data.DayTrailsDone = new List<int>();
             if (data.HeardSongs == null) data.HeardSongs = new List<int>();
             if (data.KnownSongs == null) data.KnownSongs = new List<int>();
+            if (data.BandSeats == null) data.BandSeats = new List<int>();
+            if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;
