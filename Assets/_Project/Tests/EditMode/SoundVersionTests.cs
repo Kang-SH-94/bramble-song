@@ -20,6 +20,8 @@ namespace BrambleSong.Tests
             { 18, 0x5d38d48du },
             { 19, 0xc175769au },
             { 20, 0x021cd443u },
+            { 21, 0x5374d03du },
+            { 22, 0xf4f7ac9du },
         };
 
         [Test]

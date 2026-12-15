@@ -345,6 +345,10 @@ namespace BrambleSong.Village
             }
         }
 
+        // 결과창 "소리 맞춤 적용" 버튼 글(값이 바뀔 때만 새로 만든다).
+        private int offsetLabelFor = int.MinValue;
+        private string offsetLabel;
+
         private void DrawResults(Rect view, float s)
         {
             var ses = concert.Session;
@@ -368,7 +372,8 @@ namespace BrambleSong.Village
                 closeLabel = Hud.Text("band.result.close", "무대로") + " [Esc]";
             }
             float w = Mathf.Min(view.width - 40 * s, 360 * s);
-            float h = (150 + concert.ResultNotes.Count * 18) * s;
+            bool offerOffset = concert.SuggestedOffsetMs.HasValue;
+            float h = (150 + concert.ResultNotes.Count * 18 + (offerOffset ? 28 : 0)) * s;
             var box = new Rect(Mathf.Round(view.center.x - w / 2), Mathf.Round(view.center.y - h / 2), w, h);
             VillageGui.Frame(box);
             float y = box.y + 12 * s;
@@ -386,6 +391,15 @@ namespace BrambleSong.Village
             {
                 VillageGui.Label(new Rect(box.x + 10 * s, y, box.width - 20 * s, 16 * s), concert.ResultNotes[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Gold);
                 y += 18 * s;
+            }
+            if (offerOffset)
+            {
+                if (offsetLabelFor != concert.SuggestedOffsetMs.Value)
+                {
+                    offsetLabelFor = concert.SuggestedOffsetMs.Value;
+                    offsetLabel = Hud.Format("band.result.apply_offset", "소리 맞춤 {0}ms 적용", offsetLabelFor > 0 ? "+" + offsetLabelFor : offsetLabelFor.ToString());
+                }
+                if (VillageGui.Button(new Rect(box.center.x - 90 * s, y + 2 * s, 180 * s, 22 * s), offsetLabel)) concert.ApplySuggestedOffset();
             }
             float bw = 110 * s;
             var retry = new Rect(box.center.x - bw - 4 * s, box.yMax - 30 * s, bw, 22 * s);

@@ -48,6 +48,7 @@ namespace BrambleSong
             DrawCompanionBars(root, s);
             DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -288,6 +289,32 @@ namespace BrambleSong
                 Hud.Label(new Rect(r.x + tag + 6 * s, r.y, w - tag - 8 * s, lh), line.Text, lineStyle);
                 lineStyle.normal.textColor = tc;
             }
+            GUI.color = c0;
+        }
+
+        /// <summary>얻은 자리(덤불·재료 자리) 위로 "갈대 +2"가 떠오르며 흐려진다. 글은 얻을 때 한 번 만든 것을 그대로 쓴다.</summary>
+        private void DrawGains(GameRoot root, Rect area, float s)
+        {
+            var gains = ctrl.Gains;
+            float now = ctrl.Elapsed;
+            var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var tc = st.normal.textColor;
+            var c0 = GUI.color;
+            for (int i = 0; i < gains.Count; i++)
+            {
+                var g = gains.Get(i);
+                float a = GainPopupLog.Alpha(g.At, now);
+                if (a <= 0 || g.Text == null) continue;
+                var p = root.View.WorldToGui(new Vector3(g.X, g.Y + 1.2f + GainPopupLog.Rise(g.At, now), 0));
+                float w = Hud.TextWidth(g.Text, st) + 12 * s, h = 18 * s;
+                var r = new Rect(Mathf.Round(p.x - w / 2), Mathf.Round(p.y - h), w, h);
+                if (!area.Overlaps(r)) continue;
+                GUI.color = new Color(1, 1, 1, a);
+                Hud.PlainBox(r, 0.75f);
+                st.normal.textColor = UiSkin.Good;
+                Hud.Label(r, g.Text, st);
+            }
+            st.normal.textColor = tc;
             GUI.color = c0;
         }
 

@@ -57,7 +57,7 @@ options.volume.value	{0}%	{0}%	{0}%	{0}%
 options.audio_offset	소리 지연 보정	Audio Offset	音ズレ補正	音频延迟校准
 options.audio_offset.value	{0} ms	{0} ms	{0} ms	{0} ms
 options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	节拍校准
-options.audio_offset.help	소리를 듣고 박자에 맞춰 [{0}]를 누르세요. 8번 누르면 보정 값을 알려 줘요	Press [{0}] on each beat you hear. After 8 presses the offset is suggested	音に合わせて[{0}]を押してください。8回押すと補正値を提案します	听到节拍时按 [{0}]。按 8 次后给出校准值
+options.audio_offset.help	눈을 감고 소리만 듣고 박에 맞춰 [{0}]를 16번 누르세요. 가운데 값으로 맞춰 줘요	Close your eyes and press [{0}] on each beat you hear, 16 times	目を閉じて音だけを聞き、拍に合わせて[{0}]を16回押してください	闭上眼睛只听声音，跟着节拍按 [{0}] 16 次
 options.audio_offset.result	권장 값 {0} ms. [{1}] 적용	Suggested {0} ms. [{1}] Apply	おすすめ {0} ms。[{1}] 適用	建议 {0} ms。[{1}] 应用
 options.screen_shake	화면 흔들림	Screen Shake	画面の揺れ	画面震动
 options.language	언어	Language	言語	语言
@@ -70,6 +70,11 @@ menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved 
 options.resolution_note	테두리 없는 창은 늘 모니터 크기를 써요. 해상도를 고르려면 창 모드나 전체 화면으로 바꾸세요	Borderless always uses your monitor size. Switch to Windowed or Fullscreen to pick a resolution	ボーダーレスは常にモニターの解像度です。解像度を選ぶにはウィンドウかフルスクリーンにしてください	无边框窗口始终使用显示器分辨率。要选择分辨率，请切换到窗口或全屏
 options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽	Adjust if notes always feel early or late. Use + if you tend to press late	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调
 options.audio_offset.apply	적용	Apply	適用	应用
+options.audio_offset.retry	다시 하기	Retry	やり直す	重试
+options.audio_offset.unsteady	누른 때가 많이 흔들렸어요(±{0} ms). [{1}] 다시 하기	Your taps were unsteady (±{0} ms). [{1}] Retry	押すタイミングがぶれました（±{0} ms）。[{1}] やり直す	按键波动较大（±{0} ms）。[{1}] 重试
+options.audio_offset.spread	흔들림 ±{0} ms	Spread ±{0} ms	ぶれ ±{0} ms	波动 ±{0} ms
+options.audio_offset.early	일찍	Early	早い	早
+options.audio_offset.late	늦게	Late	遅い	晚
 options.keys.help	[{0}]를 눌러 키를 바꿔요. 다른 행동이 쓰던 키면 서로 바뀌어요	Press [{0}] to change the key. If another action uses it, they swap	[{0}]でキーを変更。他の操作で使用中なら入れ替わります	按 [{0}] 更改按键。若已被其他操作使用则互换
 options.reset.note	언어와 키 설정은 그대로 두고 나머지를 처음 값으로 돌려요	Resets everything except language and keys	言語とキー設定以外を初期値に戻します	除语言和按键外全部恢复默认
 action.change	바꾸기	Change	変更	更改
@@ -530,6 +535,12 @@ result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演�
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
 dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
 dev.songtest.help	라비와 기분을 골라 그 곡을 연주해 봐요. 저장에는 남지 않아요.	Pick a Labi and mood and play its song. Nothing is saved.	ラビと気分を選んで曲を演奏します。セーブには残りません。	选择拉比和心情来演奏它的曲子。不会保存。
+dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
+dev.songtest.grade_pick	악기 단계	Tier	段階	阶段
+dev.songtest.timing	누른 때: 박보다 가운데 {0}ms ({1}) · 흔들림 {2}ms	Timing: median {0}ms vs beat ({1}) · spread {2}ms	押したタイミング：拍との中央値 {0}ms（{1}）・ばらつき {2}ms	按键时机：与节拍中位差 {0}ms（{1}）・波动 {2}ms
+dev.songtest.late	늦게	late	遅め	偏晚
+dev.songtest.early	일찍	early	早め	偏早
+dev.songtest.on_time	딱 맞게	on time	ぴったり	正好
 dev.songtest.pick	라비·기분	Labi / mood	ラビ・気分	拉比・心情
 dev.songtest.play	연주	Play	演奏	演奏
 dev.songtest.play_help	Esc 그만두기	Esc to stop	Escでやめる	Esc停止
@@ -840,6 +851,9 @@ band.song.plenty	풍요	Plenty	実り	丰收
 band.song.moon	달빛	Moonlight	月明かり	月光
 band.song.echo	메아리	Echo	こだま	回声
 band.song.festival	마을 축제	Village Fair	村祭り	村庄庆典
+band.song.moonlullaby	달빛 자장가	Moonlight Lullaby	月明かりの子守唄	月光摇篮曲
+band.song.forestrun	숲길 달리기	Forest Run	森の小道を駆けて	林间奔跑
+band.song.rainyteahouse	비 오는 찻집	Rainy Tea House	雨の喫茶店	雨天茶馆
 band.part.rhythm	리듬	Rhythm	リズム	节奏
 band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声
@@ -950,6 +964,12 @@ band.practice.loop_off	한 번만	Once	1回だけ	仅一次
 band.practice.start	연습 시작	Start practice	練習開始	开始练习
 band.practice.calibrate	박 보정 (지금 {0}ms)	Calibrate timing (now {0}ms)	タイミング調整(今 {0}ms)	节拍校准(当前 {0}ms)
 band.practice.result	연습이라 기록과 보상은 없어요	Practice: no records or rewards	練習なので記録と報酬はありません	练习不计记录和奖励
+band.result.timing	누른 때 {0}ms · 흔들림 ±{1}ms	Timing {0}ms · spread ±{1}ms	タイミング {0}ms・ぶれ ±{1}ms	时机 {0}ms・波动 ±{1}ms
+band.result.timing_hint	늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천	Always {0}. Try Audio Offset {1}ms	いつも{0}。音ズレ補正 {1}ms がおすすめ	总是{0}。建议声音校准 {1}ms
+band.result.late	늦게	late	遅れて	晚
+band.result.early	일찍	early	早めに	早
+band.result.apply_offset	소리 맞춤 {0}ms 적용	Apply offset {0}ms	補正 {0}ms を適用	应用校准 {0}ms
+band.result.offset_applied	소리 맞춤을 {0}ms로 바꿨어요	Audio offset set to {0}ms	音ズレ補正を{0}msにしました	声音校准已设为 {0}ms
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋

@@ -29,7 +29,9 @@ namespace BrambleSong.Logic.Sound
         MusicBox = 18,  // 오르골
         Ocarina = 19,   // 녹음 오카리나(SampleLibrary). 녹음이 없으면 Flute로 낸다
         FolkHarp = 20,  // 녹음 민속 하프(SampleLibrary). 없으면 Harp
-        FmPiano = 21,   // 녹음 전자 피아노(SampleLibrary, 2·3단계 악기). 없으면 Kalimba
+        EPiano = 21,    // 녹음 전자 피아노(TX81Z 피아노 1, SampleLibrary). 2단계 하프. 없으면 Kalimba
+        SynthLead = 22, // 부드러운 신스(두 겹 사각파를 낮은 쪽만). 3단계 피리·하프
+        ElectricOrgan = 23, // 전자 오르간(배음 넷 + 누를 때 짧은 딸깍). 2단계 피리
     }
 
     public static class Voices
@@ -43,7 +45,9 @@ namespace BrambleSong.Logic.Sound
             {
                 case Voice.Harp: return 2.2;
                 case Voice.FolkHarp: return 1.6;
-                case Voice.FmPiano: return 1.1;
+                case Voice.EPiano: return 1.1;
+                case Voice.SynthLead: return 0.25;
+                case Voice.ElectricOrgan: return 0.15;
                 case Voice.Ocarina: return 0.15;
                 case Voice.Bell: return 2.5;
                 case Voice.MusicBox: return 1.8;
@@ -72,7 +76,7 @@ namespace BrambleSong.Logic.Sound
             int held = (int)(seconds * SoundMath.SampleRate);
             var rng = new NoiseRng(seed * 2654435761u + 17u);
             // 녹음 음색은 녹음이 있으면 녹음으로, 없으면 비슷한 코드 음색으로 낸다(자동 검사·녹음 폴더가 없는 경우).
-            if (voice == Voice.Ocarina || voice == Voice.FolkHarp || voice == Voice.FmPiano)
+            if (voice == Voice.Ocarina || voice == Voice.FolkHarp || voice == Voice.EPiano)
             {
                 if (SampleLibrary.Has(voice)) SampleLibrary.Render(voice, buffer, midi, held, voice == Voice.Ocarina ? 0.12 : 0.3, voice == Voice.Ocarina);
                 else if (voice == Voice.Ocarina) Flute(buffer, hz, held, ref rng, 0.04f, true);
@@ -82,6 +86,8 @@ namespace BrambleSong.Logic.Sound
             else switch (voice)
             {
                 case Voice.Flute: Flute(buffer, hz, held, ref rng, 0.04f, true); break;
+                case Voice.SynthLead: SynthLead(buffer, hz, held); break;
+                case Voice.ElectricOrgan: ElectricOrgan(buffer, hz, held, ref rng); break;
                 case Voice.Hum: Flute(buffer, hz, held, ref rng, 0.01f, false); break;
                 case Voice.Harp: PluckedString(buffer, hz, ref rng, 0.996, 3500, 0.5f); break;
                 case Voice.Pluck: PluckedString(buffer, hz, ref rng, 0.985, 2500, 0.65f); break;
@@ -142,6 +148,50 @@ namespace BrambleSong.Logic.Sound
                 // 숨소리는 처음에 조금 더 크다(불기 시작하는 소리).
                 float chiff = i < attack * 2 ? 2.5f : 1f;
                 b[i] = tone.Process(s * 0.8f + breathFilter.Band * breath * chiff * 6f) * env;
+            }
+        }
+
+        // 부드러운 신스: 살짝 어긋난 두 겹 사각파(홀수 배음 1·3·5·7)를 한 극 거르개로 낮은 쪽만 남긴다.
+        // 왜: 칩 소리 같은 날카로운 사각파는 귀가 피로하다(소리 규칙). 떨림은 늦게, 작게.
+        private static void SynthLead(float[] b, double hz, int held)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(0.015 * sr), release = (int)(0.2 * sr);
+            var lp = new OnePoleLowpass(2500);
+            double p1 = 0, p2 = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                double vib = 1 + 0.004 * Math.Sin(TwoPi * 5 * t) * Math.Max(0, Math.Min(1, (t - 0.15) * 3));
+                p1 += TwoPi * hz * 0.997 * vib / sr;
+                p2 += TwoPi * hz * 1.003 * vib / sr;
+                double s = 0;
+                for (int k = 1; k <= 7; k += 2)
+                {
+                    double w = 1.0 / Math.Pow(k, 1.6);
+                    s += w * (Math.Sin(k * p1) + Math.Sin(k * p2));
+                }
+                float env = i < attack ? (float)i / attack : (i < held ? 1f : Math.Max(0f, 1f - (float)(i - held) / release));
+                if (env <= 0 && i > held) break;
+                b[i] = lp.Process((float)(s * 0.35)) * env;
+            }
+        }
+
+        // 전자 오르간(드로바): 1·2·3·4배음 사인을 더하고, 아주 느린 떨림 + 누를 때 짧은 딸깍(건반 접점 소리).
+        private static void ElectricOrgan(float[] b, double hz, int held, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(0.008 * sr), release = (int)(0.1 * sr);
+            double phase = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                phase += TwoPi * hz * (1 + 0.0015 * Math.Sin(TwoPi * 6.5 * t)) / sr;
+                double s = Math.Sin(phase) + 0.6 * Math.Sin(2 * phase) + 0.35 * Math.Sin(3 * phase) + 0.2 * Math.Sin(4 * phase);
+                float click = (float)(Math.Exp(-t / 0.004) * rng.NextSigned() * 0.08);
+                float env = i < attack ? (float)i / attack : (i < held ? 1f : Math.Max(0f, 1f - (float)(i - held) / release));
+                if (env <= 0 && i > held) break;
+                b[i] = ((float)(s * 0.4) + click) * env;
             }
         }
 

@@ -2,6 +2,8 @@
 // 붙이는 곳: 직접 붙이지 않는다. 마을 화면(VillageScreen)이 시작할 때 자기 오브젝트에 하나 붙여 무대 창에 넘긴다.
 // 왜 한꺼번에 예약하지 않나: 가락 음 소리 칸(AudioService의 PhraseVoices)이 정해져 있어서, 곡 전체(수백 음)를 미리 넣으면
 //     앞서 넣은 음이 소리 칸을 빼앗겨 사라진다. 그래서 0.25초 앞까지만 예약한다(달래기 반주와 같은 방식).
+// 완성곡(BandScoreBook)은 음을 하나씩 내지 않고 공연처럼 파트 갈래 소리를 함께 튼다. 무대에 선 라비 파트는 크게, 빈 파트는 작게
+//     울려서 "지금 편성이 맡는 소리"를 들어 볼 수 있다(예전에는 완성곡도 옛 조합식 편곡으로 들려 공연과 다른 곡처럼 들렸다).
 // 공연 동안은 배경음악을 끈다(작업 규칙: 미니게임 동안은 그 곡만 들리게 BeginCalmFocus/EndCalmFocus).
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -16,12 +18,17 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("공연 시작 전 잠깐 쉬는 시간(초). 버튼 소리와 첫 음이 겹치지 않게")] private double leadInSeconds = 0.6;
         [SerializeField, Tooltip("자리 불빛이 음을 낸 뒤 켜져 있는 칸 수")] private double litSteps = 1.0;
         [SerializeField, Tooltip("음 크기 배율(공연 반주와 같게). 1보다 크면 편곡 세기보다 크게 낸다(최대 1)")] private float gain = 1.3f;
+        [SerializeField, Tooltip("완성곡 미리 듣기에서 무대에 라비가 없는 파트 갈래의 크기(0~1). 선 라비 파트는 1")] private float emptyPartLevel = 0.3f;
 
         private readonly List<BandNote> notes = new List<BandNote>();
         private int nextToSchedule, nextToLight;
         private double startDsp, stepSeconds;
         private int totalSteps;
         private readonly double[] seatLastStep = new double[BandRules.MaxSeats];
+        private bool stems; // 완성곡: 갈래 소리로 튼다(음 예약 없음)
+        private int firstStep;
+        private bool fading; // 구간 끝: 갈래 소리를 줄이는 중
+        private bool section; // 곡 일부만 트는 중(목장 합주)
 
         public bool Playing { get; private set; }
         /// <summary>방금 끝난 공연이 있으면 true. 무대 창이 결과를 알린 뒤 false로 돌린다.</summary>
@@ -31,7 +38,7 @@ namespace BrambleSong.Village
         public double CurrentStep { get { return Playing ? (AudioSettings.dspTime - startDsp) / stepSeconds : 0; } }
 
         /// <summary>0~1 진행.</summary>
-        public float Progress { get { return Playing && totalSteps > 0 ? Mathf.Clamp01((float)(CurrentStep / totalSteps)) : 0; } }
+        public float Progress { get { return Playing && totalSteps > firstStep ? Mathf.Clamp01((float)((CurrentStep - firstStep) / (totalSteps - firstStep))) : 0; } }
 
         /// <summary>이 자리 라비가 방금 음을 냈는지(무대 창에서 자리 카드를 반짝이게).</summary>
         public bool SeatLit(int seat)
@@ -43,15 +50,52 @@ namespace BrambleSong.Village
 
         public void Begin(BandSong song, List<BandNote> arranged)
         {
+            Begin(song, arranged, null);
+        }
+
+        /// <summary>score가 있으면 완성곡: arranged는 자리 불빛용(무대 라비 파트 음, BandScoreBook.ToNotes), 소리는 갈래로.</summary>
+        public void Begin(BandSong song, List<BandNote> arranged, BandScore score)
+        {
+            Begin(song, arranged, score, emptyPartLevel);
+        }
+
+        /// <summary>emptyLevel = 라비가 없는 파트 갈래 크기(목장 합주는 0: 모인 라비 소리만).</summary>
+        public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel)
+        {
+            Begin(song, arranged, score, emptyLevel, 0, -1);
+        }
+
+        /// <summary>
+        /// 곡의 한 구간 [fromStep, toStep)만 튼다(toStep −1 = 끝까지). 완성곡이면 끝에서 갈래 소리를 짧게 줄여 닫는다.
+        /// 왜: 목장 합주는 잠깐 듣는 일이라 완성곡 전체(1분 넘게)가 아니라 가 부분(8마디)만 튼다.
+        /// </summary>
+        public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep)
+        {
             Stop();
             notes.Clear();
-            notes.AddRange(arranged);
+            foreach (var n in arranged)
+                if (n.Step >= fromStep && (toStep < 0 || n.Step < toStep)) notes.Add(n);
             nextToSchedule = nextToLight = 0;
             stepSeconds = song.StepSeconds;
-            totalSteps = BandArranger.TotalSteps(song);
+            totalSteps = toStep >= 0 ? toStep : BandArranger.TotalSteps(song);
+            firstStep = fromStep;
+            fading = false;
+            section = toStep >= 0;
             for (int i = 0; i < seatLastStep.Length; i++) seatLastStep[i] = -100;
             AudioService.BeginCalmFocus(null); // 배경음악 끄기(공연 곡만 들리게)
-            startDsp = AudioSettings.dspTime + leadInSeconds;
+            stems = score != null;
+            if (stems) AudioService.PreloadBandStems(score.StemKeys); // 시각을 정하기 전에 풀어 둔다(공연과 같은 이유)
+            startDsp = AudioSettings.dspTime + leadInSeconds - fromStep * stepSeconds; // 곡 칸 = 구간 첫 칸부터 센다
+            if (stems)
+            {
+                AudioService.ScheduleBandStems(score.StemKeys, startDsp + fromStep * stepSeconds, 1f, fromStep * stepSeconds, 1f);
+                for (int p = 0; p < BandRules.PartCount; p++)
+                {
+                    bool seated = false;
+                    for (int i = 0; i < notes.Count && !seated; i++) seated = (int)notes[i].Part == p;
+                    AudioService.SetBandStemVolume(p, seated ? 1f : emptyLevel);
+                }
+            }
             Playing = true;
             JustFinished = false;
         }
@@ -62,6 +106,7 @@ namespace BrambleSong.Village
             if (!Playing) return;
             Playing = false;
             AudioService.StopPhrases();
+            if (stems) AudioService.StopBandStems();
             AudioService.EndCalmFocus();
         }
 
@@ -76,7 +121,7 @@ namespace BrambleSong.Village
                 double at = startDsp + n.Step * stepSeconds;
                 if (at > until) break;
                 // 길이대로 긴 음 파일로 울린다(짧은 음 파일만 쓰면 화음·베이스가 0.3초 만에 끊겨 반주가 비어 들린다).
-                if (at >= now - 0.02)
+                if (at >= now - 0.02 && !stems)
                 {
                     if (n.IsCue) AudioService.ScheduleTone(n.CueTone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain));
                     else AudioService.ScheduleNote(n.Tone, n.Midi, at, Mathf.Clamp01(n.Velocity * gain), n.Length * stepSeconds);
@@ -90,11 +135,18 @@ namespace BrambleSong.Village
                 if (n.Seat >= 0 && n.Seat < seatLastStep.Length) seatLastStep[n.Seat] = n.Step;
                 nextToLight++;
             }
-            // 끝맺음 화음이 울릴 시간을 조금 두고 끝낸다.
-            if (step > totalSteps + 2)
+            // 구간으로 자른 완성곡: 구간 끝에서 갈래를 짧게 줄여(뚝 끊기지 않게) 닫는다.
+            if (stems && section && !fading && step >= totalSteps)
+            {
+                fading = true;
+                for (int p = 0; p < BandRules.PartCount; p++) AudioService.SetBandStemVolume(p, 0f);
+            }
+            // 끝맺음 화음이 울릴 시간을 조금 두고 끝낸다. 완성곡 전체면 마지막 화음(4박 = 8칸)이 다 울린 뒤.
+            if (step > totalSteps + (stems && !section ? 8 : 2))
             {
                 Playing = false;
                 JustFinished = true;
+                if (stems) AudioService.StopBandStems();
                 AudioService.EndCalmFocus();
             }
         }
@@ -106,6 +158,7 @@ namespace BrambleSong.Village
             {
                 Playing = false;
                 AudioService.StopPhrases();
+                if (stems) AudioService.StopBandStems();
                 AudioService.EndCalmFocus(false);
             }
         }

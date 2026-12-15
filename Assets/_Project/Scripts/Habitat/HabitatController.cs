@@ -367,6 +367,7 @@ namespace BrambleSong
                 if (Phase == HabitatPhase.Calm && Session != null)
                 {
                     CalmSound.Current.StopMusic();
+                    calmTiming.End("paused");
                     Session = null;
                     restartCalmAfterPause = true;
                 }
@@ -521,7 +522,9 @@ namespace BrambleSong
             var mat = ZoneGatherRules.MaterialOf(node.Kind);
             Player.PlayAction("act.pickup", 0.5f);
             AudioService.PlaySfx(SoundKeys.Gather);
-            Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got));
+            var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got);
+            Say(gainText);
+            Gains.Add(gainText, node.Pos.x, node.Pos.y, Elapsed); // 얻은 자리 위로 떠오르게(눈이 오른쪽 아래까지 가지 않게)
             summary.Materials[(int)mat] += got;
         }
 
@@ -617,6 +620,8 @@ namespace BrambleSong
 
         /// <summary>방금 분 토막과 대상별 성공·실패(목동 머리 위에 그린다).</summary>
         public readonly PlayFeedbackLog PlayLog = new PlayFeedbackLog();
+        /// <summary>얻은 자리 위로 떠오르는 글("갈대 +2"). HabitatScreen이 그린다.</summary>
+        public readonly GainPopupLog Gains = new GainPopupLog();
         /// <summary>맞춰 가는 중인 악보 곡과 맞은 토막 수(머리 위 "바람의 노래 2/3"). 없으면 null.</summary>
         public SongId? SongWatch { get; private set; }
         public int SongWatchProgress { get; private set; }
@@ -1333,7 +1338,9 @@ namespace BrambleSong
                 if (extra > 0) save.AddMaterial(got.Kind, extra);
                 int total = got.Amount + extra;
                 AudioService.PlaySfx(SoundKeys.Gather);
-                Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total));
+                var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(got.Kind), total);
+                Say(gainText);
+                Gains.Add(gainText, b.Pos.x, b.Pos.y, Elapsed); // 얻은 덤불 위로 떠오르게
                 summary.Materials[(int)got.Kind] += total;
                 gotTotal = total;
             }
@@ -1537,6 +1544,9 @@ namespace BrambleSong
         /// <summary>달래기 창이 열린 채 시작 키를 기다리는 중인지(CalmHud가 "누르면 시작"을 그린다).</summary>
         public bool CalmWaitingForStart { get { return Phase == HabitatPhase.Calm && Session == null && CalmSpec != null; } }
 
+        // 누른 때·노트 때를 파일로 남긴다(Logs/CalmPlay, 사용자 "달래기도 로그 분석 가능하게").
+        private readonly CalmTimingRecorder calmTiming = new CalmTimingRecorder();
+
         private void BeginCalmSession()
         {
             double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
@@ -1556,6 +1566,7 @@ namespace BrambleSong
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
+            calmTiming.Begin(Session, CalmSpec, CalmInstrument, save.InstrumentGradeOf(CalmInstrument), false);
             // 미리 듣던 테마곡을 줄이고 박에 맞춘 같은 곡(준비 박 + 반주)으로 넘어간다.
             AudioService.FadeCalmPreview();
             ScheduleMusic();
@@ -1630,6 +1641,7 @@ namespace BrambleSong
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
             if (tick.Misses > 0)
             {
+                calmTiming.Missed(tick.Misses, now);
                 Judge(Judgement.Miss, 0);
                 JudgeSound(Judgement.Miss, now, Session.Style == CalmStyle.GestureAnswer);
             }
@@ -1663,6 +1675,7 @@ namespace BrambleSong
                 if (released >= 0)
                 {
                     var ro = Session.Release(released, now);
+                    calmTiming.Release(Session, released, now, ro.Judgement);
                     if (ro.Judgement == Judgement.HoldBroken)
                     {
                         calmVoice.BreakHold(CalmInstrument);
@@ -1686,6 +1699,7 @@ namespace BrambleSong
             bool wasHarmony = Session.IsHarmony;
             double holdStartedBefore = Session.LastHoldStartAt;
             var o = Session.Play(k, now);
+            calmTiming.Press(Session, k, now, o.Judgement);
             // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 판정을 먼저 보고 소리를 낸다(같은 프레임이라 늦지 않다):
             // 길게 누르는 몸짓을 시작했으면 토막 끝음을 홀드 끝까지 이어 분다(음이 툭 끊기지 않게).
             if (gesture && calmVoice.HasChords)
@@ -1735,6 +1749,7 @@ namespace BrambleSong
 
         private void CancelCalm(string message)
         {
+            calmTiming.End("stopped");
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
             RememberCalm();
@@ -1746,6 +1761,7 @@ namespace BrambleSong
 
         private void CalmFailed()
         {
+            calmTiming.End("failed");
             AudioService.StopPhrases();
             // 실패: 반주를 천천히(2.5초) 줄이고, 라비가 힘없이 내려가는 세 음을 부른다. 징글이 곡을 끊지 않게.
             AudioService.StopCalm(2.5f);
@@ -1786,6 +1802,7 @@ namespace BrambleSong
 
         private void CalmSucceeded()
         {
+            calmTiming.End("success");
             CalmSound.Current.StopMusic();
             // 성공: 징글 대신 지금 곡의 마지막 화음 → 첫 화음으로 닫고, 라비가 따라 부른다(곡이 끝난 것처럼).
             // 다음 박에 맞춰 시작한다. 화음표가 없으면 예전 징글.
