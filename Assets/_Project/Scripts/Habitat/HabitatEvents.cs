@@ -515,24 +515,41 @@ namespace BrambleSong
                 return;
             }
             if (Plan.Kind != HabitatEventKind.SingingStone || !StoneBusy) return;
-            var p = root.View.WorldToGui(new Vector3(StonePos.x, StonePos.y + 2.3f, 0));
+            // 돌의 가락 칸은 돌 머리 위가 아니라 화면 아래 가운데(조작 안내 띠 바로 위)에 크게 둔다.
+            // 돌 가까이 선 목동의 머리 위 박 가이드·토막 칸을 가리던 문제(사용자 지적) 때문이다.
+            var area = root.View.ScreenRect;
             int n = Plan.Phrase.Length;
-            float cell = 26 * s, gap = 4 * s;
-            float w = cell * n + gap * (n - 1);
-            var box = new Rect(p.x - w / 2 - 6 * s, p.y - cell - 12 * s, w + 12 * s, cell + 12 * s);
-            Hud.Box(box, 0.75f);
+            float cell = 38 * s, gap = 6 * s, pad = 8 * s, head = 18 * s;
+            string title = Stone == StoneState.Echo
+                ? Hud.Text("event.stone.hud_echo", "노래하는 돌: 따라 불러요")
+                : Hud.Text("event.stone.hud_listen", "노래하는 돌: 잘 들어요");
+            var titleStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            float cellsW = cell * n + gap * (n - 1);
+            float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2;
+            float h = pad + head + cell + pad;
+            float bottom = area.yMax - StoneGuideBottomGap * s;
+            var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(bottom - h), w, h);
+            Hud.Box(box, 0.8f);
+            Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
+            float x0 = box.x + (box.width - cellsW) / 2;
+            var keyStyle = Hud.Style(14, TextAnchor.MiddleCenter, true);
             for (int i = 0; i < n; i++)
             {
-                var r = new Rect(box.x + 6 * s + i * (cell + gap), box.y + 6 * s, cell, cell);
+                var r = new Rect(x0 + i * (cell + gap), box.y + pad + head, cell, cell);
                 // 돌이 부르는 동안은 지금까지 부른 토막만 보여 주고, 따라 부를 때는 모두 보여 주며 맞힌 칸을 밝힌다.
                 bool shown = Stone == StoneState.Echo || i <= StoneSinging;
                 Color c;
                 if (Stone == StoneState.Echo) c = i < StoneIndex ? new Color(0.62f, 0.86f, 0.78f) : new Color(0.3f, 0.29f, 0.32f);
                 else c = i == StoneSinging ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
+                // 다음에 불러야 할 칸은 밝은 테두리로 짚어 준다.
+                if (Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
-                if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
             }
         }
+
+        /// <summary>돌 가락 칸 아래 끝과 화면 아래의 간격(설계 픽셀). 조작 안내 띠(26) 위에 떨어져 놓인다.</summary>
+        public const float StoneGuideBottomGap = 40f;
 
         /// <summary>길 잃은 괴물이 울 때 머리 위 말풍선에 우는 가락의 키를 잠깐 띄운다(소리를 못 들어도 알 수 있게).</summary>
         private void DrawLostBubble(HabitatController ctrl, GameRoot root, float s)
