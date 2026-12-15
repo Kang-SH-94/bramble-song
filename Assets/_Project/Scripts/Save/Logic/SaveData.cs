@@ -185,6 +185,8 @@ namespace BrambleSong.Logic
         public int BandDifficultyPick = 1;
         /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int BandModifierPick;
+        /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
+        public BandWeeklyData BandWeekly;
 
         public DexEntry DexFor(string speciesId)
         {

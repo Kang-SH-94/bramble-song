@@ -61,3 +61,4 @@
 - My Singing Monsters(https://mysingingmonsters.fandom.com/wiki/My_Singing_Monsters_(Game)): 괴물마다 섬 노래의 한 겹을 부르고 모일수록 곡이 완성된다 → 라비를 무대에 더할수록 곡에 겹이 붙고, 같은 파트라도 종마다 버릇이 달라 편성이 곧 편곡이 된다.
 - osu! 모드(https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier)·태고의 달인 "도롱"(노트 숨김)·"아베코베"(뒤집기): 고수는 같은 곡을 스스로 어렵게 만들어 다시 친다. 어렵게 하는 모드는 점수 배율을 높인다 → 공연 도전 5가지(빠르게·노트 숨김·거울·놓치면 끝·블라인드), 켤수록 멜 배율과 금빛 기운 알 확률이 오른다.
 - 리듬게임 판정·랭크(beatmania IIDX·사운드 볼텍스의 100만 점 점수와 S·AA 등급, 풀 콤보·올 퍼펙트 표시): 점수 100만 점, C~SSS, 곡 × 난이도마다 최고 기록과 풀 콤보 별.
+- osu!(lazer) 데일리 챌린지(https://osu.ppy.sh/wiki/en/Gameplay/Daily_challenge): 날마다 정해진 곡과 모드 조건을 모두에게 내고 기간 안에 깨면 보상 → 주간 공연 의뢰(곡·난이도·조건 하나, 주에 한 번 보상). 조건에 편성(파트 빼기·궁합)을 섞어 평소 안 쓰는 라비 조합을 써 보게 한다.

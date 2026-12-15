@@ -42,6 +42,8 @@ namespace BrambleSong.Village
         public int RewardCoins { get; private set; }
         public bool RewardGiven { get; private set; }
         public bool Interrupted { get; private set; }
+        /// <summary>이번 판으로 주간 의뢰를 깼으면 true(결과창 표시용).</summary>
+        public bool WeeklyDone { get; private set; }
         public readonly List<string> ResultNotes = new List<string>();
 
         /// <summary>결과창을 닫으면(무대로) 부른다. 마을 화면이 무대 창을 다시 연다.</summary>
@@ -216,6 +218,7 @@ namespace BrambleSong.Village
             Result = r;
             NewBest = BandRecords.Submit(save, r);
             ResultNotes.Clear();
+            WeeklyDone = false;
             if (!r.Failed && !BandRules.PlayedToday(save))
             {
                 double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty) * BandModifiers.Multiplier(Modifiers);
@@ -236,6 +239,16 @@ namespace BrambleSong.Village
             }
             else if (r.Failed) ResultNotes.Add(VillageText.Get("band.result.failed", "놓쳐서 공연이 멈췄어요. 보상은 다음에"));
             else ResultNotes.Add(VillageText.Get("band.result.no_reward", "오늘 보상은 이미 받았어요. 기록만 남아요"));
+            // 주간 의뢰는 하루 보상과 따로 본다(오늘 보상을 받은 뒤에도 의뢰 도전은 할 수 있게). 주에 한 번만 준다.
+            int weeklyCoins;
+            string weeklyEgg;
+            if (BandWeeklyRules.TryComplete(save, r, Members, Combos, new SeededRandom(save.Day * 6151 + r.Score), out weeklyCoins, out weeklyEgg))
+            {
+                WeeklyDone = true;
+                ResultNotes.Add(VillageText.Format("band.weekly.done", "이번 주 공연 의뢰 성공! +{0}멜, 송곳니 +{1}", weeklyCoins, BandWeeklyRules.FangReward));
+                if (weeklyEgg != null)
+                    ResultNotes.Add(VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(weeklyEgg)));
+            }
             ctx.Commit();
             AudioService.PlaySfx(r.Failed ? SoundKeys.UiError : SoundKeys.Coin);
             State = Phase.Results;
