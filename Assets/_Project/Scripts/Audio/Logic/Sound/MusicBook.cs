@@ -13,9 +13,9 @@ namespace BrambleSong.Logic.Sound
             yield return Music(SoundKeys.MusicTitle, Title);
             yield return Music(SoundKeys.MusicOptions, Options);
             yield return Music(SoundKeys.MusicTutorial, Tutorial);
-            yield return Music(SoundKeys.MusicVillageSmall, () => Village(SoundKeys.MusicVillageSmall, 1));
-            yield return Music(SoundKeys.MusicVillage, () => Village(SoundKeys.MusicVillage, 2));
-            yield return Music(SoundKeys.MusicVillageFull, () => Village(SoundKeys.MusicVillageFull, 3));
+            yield return Music(SoundKeys.MusicVillageSmall, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageSmall, 1));
+            yield return Music(SoundKeys.MusicVillage, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillage, 2));
+            yield return Music(SoundKeys.MusicVillageFull, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageFull, 3));
             yield return Music(SoundKeys.MusicMap, Map);
             yield return Music(SoundKeys.MusicGlade, Glade);
             yield return Music(SoundKeys.MusicSpring, Spring);
@@ -134,53 +134,7 @@ namespace BrambleSong.Logic.Sound
             return s;
         }
 
-        // ------------------------------------------------------------
-        // 마을: D장조, 104 BPM, 24마디. 아코디언 같은 리드 가락 + 쿵짝 반주. 아늑하고 정겨운 느낌.
-        // ------------------------------------------------------------
-        // 마을이 자라면(stage 1 작은 마을, 2 중간, 3 다 자란 마을) 같은 곡에 악기가 하나씩 늘어난다.
-        private static Song Village(string key, int stage)
-        {
-            var s = NewSong(key, 104, 24, 0.5f);
-            const string aChords = "D:4 G:4 A:4 D:4 Bm:4 G:4 Em7:2 A:2 D:4";
-            const string bChords = "G:4 A:4 F#m:4 Bm:4 G:4 A:4 Bm:4 A:4";
-            var chords = Notation.Progression(aChords + " " + bChords + " " + aChords);
-            const string aMel =
-                "F#5:1 A5:1 A5:1.5 F#5:.5 | G5:1 B5:1 B5:1.5 G5:.5 | A5:.5 G5:.5 F#5:.5 E5:.5 E5:1 C#5:1 | D5:3 r:1 |" +
-                "F#5:1 D5:1 B4:1 D5:1 | G5:1.5 F#5:.5 E5:1 D5:1 | E5:1 G5:1 C#5:1 E5:1 | D5:2 A4:2";
-            const string bMel =
-                "B5:1.5 A5:.5 G5:1 D5:1 | C#5:1 E5:1 A5:2 | A5:1.5 F#5:.5 C#5:1 F#5:1 | D5:1 F#5:1 B5:2 |" +
-                "B5:1 A5:1 G5:1 F#5:1 | E5:1 F#5:1 G5:1 A5:1 | F#5:1.5 E5:.5 D5:1 B4:1 | C#5:2 E5:2";
-            var reed = s.NewPart(Voice.Reed, 0.42f, 0.1f, 0.3f);
-            reed.Humanize = 0.008;
-            Notation.Melody(reed, 0, aMel, 0.7f);
-            Notation.Melody(reed, Bar(17), aMel, 0.7f);
-            // 가운데(B)는 하프가 가락을 받고 리드는 쉰다. 같은 소리만 이어지면 귀가 지친다.
-            // 작은 마을은 하프가 아직 없어서 뜯는 기타(Pluck)가 B 가락을 조용히 받는다.
-            var harpMel = s.NewPart(stage >= 2 ? Voice.Harp : Voice.Pluck, stage >= 2 ? 0.45f : 0.3f, -0.1f, 0.35f);
-            Notation.Melody(harpMel, Bar(9), bMel, 0.7f);
-            // 쿵(베이스 1·3박) 짝(뜯는 화음 2·4박).
-            Arrange.Bass(s.NewPart(Voice.Bass, 0.5f), chords, 36, 1, stage >= 3 ? "R-5R" : "R-5-", 0.65f);
-            Arrange.Arpeggio(s.NewPart(Voice.Pluck, 0.18f, -0.3f, 0.25f), chords, 57, 1, new[] { -1, 1, -1, 1 }, 0.5f, 0.5);
-            Arrange.Arpeggio(s.NewPart(Voice.Pluck, 0.16f, 0.3f, 0.25f), chords, 57, 1, new[] { -1, 2, -1, 2 }, 0.5f, 0.5);
-            Arrange.Drum(s.NewPart(Voice.Shaker, 0.14f, 0.35f, 0.1f), 0, s.LengthBeats, 0.5, "ox", 80, 0.5f);
-            if (stage >= 2)
-            {
-                Arrange.Drum(s.NewPart(Voice.Kick, 0.35f), 0, s.LengthBeats, 1, "x-x-", 40, 0.55f);
-                Arrange.Pad(s.NewPart(Voice.Pad, 0.14f), chords, 50, 0.45f);
-            }
-            if (stage >= 3)
-            {
-                // 다 자란 마을: 피리가 A 가락을 한 옥타브 위에서 겹치고(마지막 A만), 현이 깔리고, 종이 B에서 맞선율을, 손뼉이 뒷박을.
-                var flute = s.NewPart(Voice.Flute, 0.22f, -0.2f, 0.4f);
-                flute.Humanize = 0.01;
-                Notation.Melody(flute, Bar(17), aMel, 0.6f, 12);
-                Arrange.Pad(s.NewPart(Voice.Strings, 0.14f, 0, 0.45f), chords, 57, 0.45f);
-                var bell = s.NewPart(Voice.Bell, 0.1f, 0.4f, 0.55f);
-                Notation.Melody(bell, Bar(9), "D6:4 | E6:4 | C#6:4 | D6:4 | B5:4 | C#6:4 | D6:4 | E6:4", 0.5f);
-                Arrange.Drum(s.NewPart(Voice.Snap, 0.16f, 0.2f, 0.2f), 0, s.LengthBeats, 1, "-x-x", 70, 0.5f);
-            }
-            return s;
-        }
+        // 마을 곡은 공연 완성곡 "마을 축제"의 되풀이판이다(BandScoreBook.VillageLoop, 마을이 자라면 파트가 늘어난다).
 
         // ------------------------------------------------------------
         // 서식지 지도: 주제가 A를 조금 빠르게(92 BPM), 하프와 피리만으로 가볍게. 16마디.

@@ -17,7 +17,7 @@ namespace BrambleSong.Logic.Sound
 
         /// <summary>
         /// 마을이 자라면 곡도 풍성해진다(마을은 "꾸미기"보다 "성장"). totalBuildingLevels = 모든 건물 레벨의 합(처음 2, 최대 18).
-        /// 4 이하 작은 마을(리드와 기타만), 9 이하 중간(하프·북), 그 위는 다 자란 마을(피리·현·종까지).
+        /// 곡은 "마을 축제" 되풀이판: 4 이하 작은 마을(주선율·베이스·하프 찍기·셰이커), 9 이하 중간(+ 킥·테두리), 그 위는 다 자란 마을(+ 오르골·테 북).
         /// </summary>
         public static string VillageMusic(int totalBuildingLevels)
         {
