@@ -672,7 +672,8 @@ namespace BrambleSong
                 reaction = CalmPortraitRules.Pick(cue, cueAge, happyAge, c.LastJudgement, c.Elapsed - c.LastJudgeAt, out age);
             }
             var inner = new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, box.height - 16 * s);
-            RabiPortrait.Draw(inner, spec.Id, c.Elapsed, reaction, (float)age, false);
+            // 보는 쪽은 판마다 무작위로 시작하고, 가끔 돌아선다(노래 테스트 포함, PortraitFacingPicker·PortraitFacing).
+            RabiPortrait.Draw(inner, spec.Id, c.Elapsed, reaction, (float)age, false, PortraitFacingPicker.Seed(ses, spec.Id));
         }
 
         /// <summary>스프라이트 한 장을 칸 안에 비율 맞춰 그린다(정수배로 키워 픽셀이 고르게).</summary>
