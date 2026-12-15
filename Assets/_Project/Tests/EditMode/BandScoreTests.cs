@@ -109,6 +109,36 @@ namespace BrambleSong.Tests
                 foreach (var n in p.Notes) Assert.Less(n.Beat, 64, "되풀이 길이 안");
         }
 
+        /// <summary>새 완성곡 셋(12-16)도 다섯 파트·갈래 키·곡 표 길이가 맞고, 쉬움이 순하며 모든 난이도에 칠 거리가 있다.</summary>
+        [Test]
+        public void EveryScoreSongIsCompleteAndPlayable()
+        {
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
+            foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse })
+            {
+                var sc = BandScoreBook.Get(id);
+                Assert.IsNotNull(sc, id.ToString());
+                foreach (var p in BandScoreBook.StemParts) Assert.IsTrue(sc.Parts.ContainsKey(p), id + " " + p);
+                var song = BandSongBook.Get(id);
+                Assert.AreEqual(id, song.Id);
+                Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, id + ": 공연 길이 = 갈래 길이");
+                Assert.IsTrue(BandSongBook.IsUnlocked(new SaveData(), id), id + ": 처음부터 열림");
+                var notes = new List<BandNote>();
+                BandScoreBook.ToNotes(sc, members, notes);
+                int last = -1;
+                for (int d = 0; d < BandChart.DifficultyCount; d++)
+                {
+                    var chart = new List<BandChartNote>();
+                    BandChart.Build(song, notes, members, (BandDifficulty)d, chart);
+                    Assert.Greater(chart.Count, 30, id + " " + (BandDifficulty)d);
+                    Assert.Greater(chart.Count, last, id + ": 난이도가 오를수록 노트가 많다");
+                    last = chart.Count;
+                    if (d == 0) foreach (var c in chart) Assert.AreEqual(0, c.HoldSteps, 1e-9, id + " 쉬움은 롱노트 없음");
+                }
+            }
+        }
+
         private static string FirstSpeciesOf(BandPart part)
         {
             foreach (var spec in MonsterCatalog.All.Values)

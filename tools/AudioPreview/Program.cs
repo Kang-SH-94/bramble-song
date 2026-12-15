@@ -66,9 +66,13 @@ public static class Program
             }
         }
         // 하모니 밴드 완성곡(BandScoreBook): 전체 합주 + 파트 하나씩 뺀 소리(어느 라비가 무슨 소리를 내는지 들어 보게).
-        if (filter == "bandscore")
+        if (filter == "bandscore" || filter.StartsWith("bandscore:"))
         {
-            var sc = BrambleSong.Logic.BandScoreBook.VillageFair();
+            // bandscore = 마을 축제, bandscore:moon_lullaby 처럼 완성곡 이름을 붙이면 그 곡.
+            string want = filter.Length > 10 ? filter.Substring(10) : "village_fair";
+            BrambleSong.Logic.BandScore sc = null;
+            foreach (var x in BrambleSong.Logic.BandScoreBook.All()) if (x.Id == want) sc = x;
+            if (sc == null) { Console.WriteLine("그런 완성곡이 없어요: " + want); return 1; }
             var full = Mixer.Render(sc.Song);
             File.WriteAllBytes(Path.Combine(outDir, "band_" + sc.Id + ".wav"), WavFile.Encode(full.Samples, full.Channels, SoundMath.SampleRate));
             Console.WriteLine($"band_{sc.Id}\t{full.Seconds:0.00}s\tpeak {Mixer.Peak(full.Samples):0.00}\trms {Mixer.RmsDb(full.Samples):0.0}dB");

@@ -9,7 +9,7 @@ using Unity.Scripting.LifecycleManagement;
 namespace BrambleSong.Logic
 {
     /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
-    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5 }
+    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8 }
 
     public sealed class BandSong
     {
@@ -42,7 +42,7 @@ namespace BrambleSong.Logic
         public const int Hold = -101;
 
         // 마을 축제(완성곡, BandScoreBook)를 맨 앞에: 처음부터 열려 있고 공연의 기준 곡이다.
-        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
+        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
 
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<BandSongId, BandSong> all;
@@ -97,6 +97,10 @@ namespace BrambleSong.Logic
             // 마을 축제: 손으로 쓴 완성곡(BandScoreBook). 32마디, 처음부터 열려 있다. 주선율이 살린다.
             var fair = BandScoreBook.Get(BandSongId.Festival);
             if (fair != null) map[BandSongId.Festival] = BandScoreBook.ToBandSong(fair, BandSongId.Festival, BandPart.Melody);
+            // 분위기가 다른 완성곡 셋(12-16 사용자 요청). 처음부터 열려 있다.
+            map[BandSongId.MoonLullaby] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.MoonLullaby), BandSongId.MoonLullaby, BandPart.Harmony);
+            map[BandSongId.ForestRun] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.ForestRun), BandSongId.ForestRun, BandPart.Rhythm);
+            map[BandSongId.RainyTeahouse] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.RainyTeahouse), BandSongId.RainyTeahouse, BandPart.Bass);
             return map;
         }
 
