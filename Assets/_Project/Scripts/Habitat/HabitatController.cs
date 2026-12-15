@@ -59,6 +59,14 @@ namespace BrambleSong
         /// <summary>공격 예고가 남은 시간.</summary>
         public float Windup;
         public Vector2 WanderTarget;
+        /// <summary>길목지기(출구 길목을 지키는 사나운 라비). 돌아다니지 않고, 싸우지 않고, 졸 때 몰래 지나가거나 달래서 비키게 한다.</summary>
+        public bool Guard;
+        /// <summary>졸기 주기를 다시 셀 기준 시각(뛰어서 깨우면 지금으로).</summary>
+        public float WakeOffset;
+        /// <summary>차분한 동료의 자장가로 깊이 잠들었다(그날 방문 동안 늘 지나간다).</summary>
+        public bool Lulled;
+        public SpriteRenderer Doze;
+        public float NextBlockSay;
         public float WanderTimer;
     }
 
@@ -119,6 +127,8 @@ namespace BrambleSong
         public HabitatGates Gates { get; private set; }
         /// <summary>나가는 길(마을로, 더 깊은 구역으로, 샛길)과 이정표.</summary>
         public HabitatExits Exits { get; private set; }
+        /// <summary>이 구역의 길목지기 계획(없거나 오늘 이미 비켜 줬으면 null).</summary>
+        public GuardPlan Guard { get; private set; }
         /// <summary>곁에 있는 나가는 길(없으면 null). 안내 글과 [E]에 쓴다.</summary>
         public ZoneExit ExitHere { get; private set; }
 
@@ -222,6 +232,9 @@ namespace BrambleSong
 
             var ctx = MakeContext(root, time);
             Plan = EncounterRules.Plan(Habitat, ctx);
+            // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
+            Guard = GuardRules.GuardFor(Habitat, root.Day.FledToday);
+            if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
             escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
@@ -236,6 +249,7 @@ namespace BrambleSong
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
+            if (Guard != null) SpawnGuard();
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
@@ -407,7 +421,7 @@ namespace BrambleSong
                 UseExit(ExitHere);
                 return;
             }
-            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
+            if (CanCalmFierceHere())
             {
                 StartProbe(null, Fierce.Spec);
                 return;
@@ -803,8 +817,8 @@ namespace BrambleSong
         {
             if (Phase != HabitatPhase.Explore) return null;
             if (ExitHere != null) return ExitPrompt(ExitHere);
-            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
-                return Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
+            if (CanCalmFierceHere())
+                return Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
             if (Events != null && Events.NearStone(p)) return Hud.Text("event.stone.prompt", "돌의 노래 듣기");
@@ -1652,6 +1666,12 @@ namespace BrambleSong
             {
                 TargetFlees(b, Hud.Format("habitat.fled_calm", "경계가 가득 차서 {0} 달아났어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
             }
+            else if (Fierce != null && Fierce.Guard)
+            {
+                // 길목지기는 싸우지 않고, 잠이 깨서 한동안 길을 단단히 막는다.
+                Fierce.WakeOffset = Elapsed;
+                Say(Hud.Text("guard.calm_failed", "길목지기가 잠이 깨서 길을 더 단단히 막아요."));
+            }
             else if (Fierce != null)
             {
                 // 사나운 괴물은 기운을 차리고 다시 덤빈다.
@@ -1729,6 +1749,12 @@ namespace BrambleSong
             {
                 Fierce.Tamed = true;
                 tamedFierce = true;
+                if (Fierce.Guard)
+                {
+                    // 달래 준 길목지기는 그날 다시 길목을 지키지 않는다(구역에 다시 와도).
+                    root.Day.FledToday.Add(GuardRules.PassedKey(Habitat.Id, Habitat.Zone));
+                    Say(Hud.Text("guard.calmed", "길목지기가 마음을 열고 길을 비켜 줬어요."));
+                }
                 save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
                 summary.Materials[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
                 if (Fierce.Ring != null) Fierce.Ring.enabled = false;
@@ -1755,6 +1781,11 @@ namespace BrambleSong
                 SpawnFierce();
             var f = Fierce;
             if (f == null || f.Tamed) return;
+            if (f.Guard)
+            {
+                UpdateGuard(f);
+                return;
+            }
             Vector2 fp = f.Actor.transform.position;
             // 종마다 싸움 버릇(알아채는 거리·빠르기·예고 시간)이 다르다. 구조체라 매 프레임 불러도 할당이 없다.
             var style = FierceRules.StyleOf(f.Spec.Id);
@@ -1891,6 +1922,88 @@ namespace BrambleSong
             {
                 f.Actor.Moving = false;
                 f.WanderTimer = 0;
+            }
+        }
+
+        /// <summary>지금 E로 사나운 라비를 달랠 수 있는지: 지친 사나운 라비 곁, 또는 길목지기가 알아채는 거리 바로 밖.</summary>
+        private bool CanCalmFierceHere()
+        {
+            if (Fierce == null || Fierce.Tamed) return false;
+            float d = Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position);
+            if (Fierce.Guard) return d < (float)GuardRules.WatchRadius + 1f;
+            return Fierce.Tired && d < InteractRange + 0.5f;
+        }
+
+        private Sprite guardDoze0, guardDoze1;
+
+        private void SpawnGuard()
+        {
+            var spec = MonsterCatalog.Get(Guard.SpeciesId);
+            if (spec == null)
+            {
+                Guard = null;
+                return;
+            }
+            fierceSpawned = true;
+            var at = new Vector2(Guard.At.X + 0.5f, Guard.At.Y + 0.3f);
+            int max = FierceRules.MaxHpOnDay(spec, save.Day);
+            Fierce = new FierceState { Spec = spec, MaxHp = max, Hp = max, WanderTarget = at, Guard = true };
+            Fierce.Actor = Actor.Create(transform, "Guard", "monster." + spec.Id, at, "l");
+            Fierce.Ring = HabitatFx.Ring(Fierce.Actor.transform, (float)GuardRules.WatchRadius);
+            // 조는 표시(작은 z): 그림은 미리 찾아 두고 매 프레임 켜고 끄기만 한다(작업 규칙 1번).
+            guardDoze0 = SpriteRegistry.Frame("fx.doze", "loop", 0);
+            guardDoze1 = SpriteRegistry.Frame("fx.doze", "loop", 1);
+            var dz = new GameObject("Doze");
+            dz.transform.SetParent(Fierce.Actor.transform, false);
+            dz.transform.localPosition = new Vector3(0.6f, 1.5f, 0);
+            Fierce.Doze = dz.AddComponent<SpriteRenderer>();
+            Fierce.Doze.sprite = guardDoze0;
+            Fierce.Doze.sortingOrder = 60;
+            Fierce.Doze.enabled = false;
+            Say(Hud.Format("guard.appear", "{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 E로 달래 보세요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
+        }
+
+        /// <summary>
+        /// 길목지기: 제자리에서 졸았다 깼다 한다. 깨어 있을 때 알아채는 거리 안에 들어오면 목동을 원 밖으로 밀어낸다.
+        /// 졸 때 살금살금이면 지나가고, 졸 때 뛰면 깬다. 차분한 동료가 있으면 자장가로 재워 그날은 늘 지나간다.
+        /// </summary>
+        private void UpdateGuard(FierceState f)
+        {
+            Vector2 fp = f.Actor.transform.position;
+            f.Actor.Moving = false;
+            bool dozing = f.Lulled || GuardRules.Dozing(Elapsed, f.WakeOffset);
+            if (f.Doze != null)
+            {
+                f.Doze.enabled = dozing;
+                if (dozing) f.Doze.sprite = ((int)(Elapsed * 2f)) % 2 == 0 ? guardDoze0 : guardDoze1;
+            }
+            if (Phase != HabitatPhase.Explore) return;
+            Vector2 p = Player.transform.position;
+            float d = Vector2.Distance(p, fp);
+            if (!f.Lulled && d < GuardRules.WatchRadius + 1.5f && HasAbility(CompanionAbility.Calm))
+            {
+                f.Lulled = true;
+                Say(Hud.Text("guard.lulled", "차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요."));
+                return;
+            }
+            if (dozing && !f.Lulled && !Sneaking && Player.Moving && d < GuardRules.WatchRadius)
+            {
+                // 졸 때 뛰면 발소리에 깬다: 지금부터 깨어 있는 시간을 처음부터 센다.
+                f.WakeOffset = Elapsed;
+                dozing = false;
+            }
+            if (!GuardRules.Blocks(d, dozing, Sneaking, f.Lulled)) return;
+            Vector2 dir = p - fp;
+            if (dir.sqrMagnitude < 0.0001f) dir = Vector2.down;
+            dir.Normalize();
+            var np = fp + dir * ((float)GuardRules.WatchRadius + 0.05f);
+            if (!Blocked(np)) Player.transform.position = np;
+            f.Actor.FacingX = Mathf.Sign(dir.x);
+            if (Elapsed >= f.NextBlockSay)
+            {
+                f.NextBlockSay = Elapsed + 4f;
+                AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.5f);
+                Say(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, E로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
             }
         }
 
