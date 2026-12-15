@@ -470,6 +470,8 @@ calm.calm	편안함	Calm	安らぎ	安心
 calm.alert	경계	Alert	警戒	警戒
 calm.combo	콤보 {0}	Combo {0}	コンボ {0}	连击 {0}
 calm.harmony	어울림 ×1.5	Harmony ×1.5	ハーモニー ×1.5	和鸣 ×1.5
+calm.bpm	BPM	BPM	BPM	BPM
+calm.combo_label	콤보	Combo	コンボ	连击
 calm.countin	박자를 들어요. 노트가 선에 닿을 때 눌러요.	Listen to the beat. Press when a note reaches the line.	リズムを聞いて。ノートが線に届いたら押します。	先听节拍。音符碰到线时按键。
 calm.help	처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기	The first two notes are practice. Harmony from combo 8! Esc to stop	最初の二音は練習です。コンボ8からハーモニー！Escでやめる	前两个音是练习。连击8开始和鸣！Esc停止
 calm.j.perfect	완벽!	Perfect!	パーフェクト！	完美！

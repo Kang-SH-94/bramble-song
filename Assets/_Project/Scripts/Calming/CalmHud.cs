@@ -1,5 +1,6 @@
 // 역할: 악기 알아보기 창, 달래기(리듬) 창, 길들이기 결과창을 그린다(OnGUI).
-//       달래기 창: 화면 가운데 세로 4줄 노트 길, 왼쪽 세로 칸에 괴물(초상, 이름, 기분, 연주법), 오른쪽 세로 칸에 콤보와 편안함·경계 가로 막대.
+//       달래기 창: "나무 라디오 장"(CalmCabinet이 그림) 안의 세로 노트 길, 장 양옆 유리관 게이지(편안함·경계), 아래 무대의 라비,
+//       왼쪽 칸에 라비 정보(이름, 기분, 연주법, 빠르기), 오른쪽 아래에 도움말.
 //       창이 열리면 바로 시작하지 않고 "눌러서 시작"을 기다린다(정보를 읽을 틈). 시작 키를 누르면 준비 박부터 간다.
 //       노트는 위에서 떨어져 아래 판정선에 닿을 때 누른다(세로로 떨어지는 리듬게임 방식). 판정(완벽/좋아요/놓침)과 빠름·느림, 콤보, 어울림을 보여 준다.
 // 붙이는 곳: 없음 (HabitatScreen.OnGUI가 부른다).
@@ -24,24 +25,16 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int laneKeys = 4;
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
-        private const float HighwayTop = 96;
+        private const float HighwayTop = 100; // 장 꼭대기(22)와 어울림 글(18)이 위 칸들 아래에 오게
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
         private const float KeyRowHeight = 34; // 키 이름과 음 이름 두 줄(12px 글꼴 한 줄 = 16)이 겹치지 않게
         /// <summary>노트 길 양옆 세로 상태 칸의 너비·높이(배율 1 기준). 좌우 칸을 같은 크기로 둬 균형을 맞춘다.</summary>
         public const float SideWidth = 196;
-        public const float SideHeight = 206;
+        public const float SideHeight = 136;
         /// <summary>노트 길 테두리와 옆 칸 사이.</summary>
-        private const float SideGap = 10;
+        private const float SideGap = 22; // 게이지 이름(48 너비)이 관 양옆으로 17씩 넘친다
         /// <summary>오른쪽 아래 도움말 칸 높이(세 줄).</summary>
         private const float HelpHeight = 60;
-
-        private static readonly Color[] LaneColors =
-        {
-            new Color(0.55f, 0.8f, 0.95f),
-            new Color(0.6f, 0.9f, 0.55f),
-            new Color(0.98f, 0.82f, 0.4f),
-            new Color(0.95f, 0.55f, 0.6f),
-        };
 
         private static readonly string[] NoteNames = { "도", "레", "미", "솔" };
         private static readonly string[] NoteKeys = { "calm.note.do", "calm.note.re", "calm.note.mi", "calm.note.sol" };
@@ -74,6 +67,10 @@ namespace BrambleSong
         private static Sprite portraitSprite;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string goodEarly, goodLate, goodBase, earlyBase, lateBase;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string bpmNumber = "", comboNumber = "0", calmPctText, alertPctText;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int calmPct = -1, alertPct = -1;
         private static readonly string[] Digits = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -91,6 +88,10 @@ namespace BrambleSong
             portraitSpecId = null;
             portraitSprite = null; // 지난 Play의 그림(다시 만들어졌을 수 있다)을 쥐지 않게
             goodEarly = goodLate = goodBase = earlyBase = lateBase = null;
+            bpmNumber = "";
+            comboNumber = "0";
+            calmPctText = alertPctText = null;
+            calmPct = alertPct = -1;
             resultCached = null;
             resTitle = resRank = resName = resDesc = resStats = resIncome = resRhythm = resReward = resRanchFull = resContinue = null;
             measureContent.text = null;
@@ -175,30 +176,35 @@ namespace BrambleSong
 
         // ---------- 달래기 ----------
 
-        /// <summary>가운데 노트 길의 바깥 테두리를 뺀 길 자리(배율 반영 화면 좌표).</summary>
+        /// <summary>
+        /// 가운데 노트 길(유리)의 자리(배율 반영 화면 좌표). 위에 장 꼭대기(CalmCabinet.CrestHeight), 아래에 받침 무대(StageHeight)를 둔다.
+        /// </summary>
         private static Rect LaneRect(Rect area, float s)
         {
             float hw = (laneKeys > 4 ? WideKeyWidth * laneKeys : LaneWidth * 4) * s;
-            return new Rect(Mathf.Round(area.center.x - hw / 2), area.y + HighwayTop * s, hw, area.height - (HighwayTop + 8) * s);
+            float top = area.y + HighwayTop * s;
+            float bottom = area.yMax - (8 + CalmCabinet.StageHeight) * s;
+            return new Rect(Mathf.Round(area.center.x - hw / 2), top, hw, bottom - top);
         }
 
-        /// <summary>노트 길 왼쪽(0)·오른쪽(1) 세로 상태 칸의 x. 길 테두리(4)와 사이(SideGap)를 띄운다.</summary>
+        /// <summary>왼쪽(0)·오른쪽(1) 칸의 x. 장 기둥 + 유리관 게이지 + 게이지 이름이 넘치는 자리(SideGap)를 띄운다.</summary>
         private static float SideX(Rect lanes, float s, int side)
         {
-            return side == 0 ? lanes.x - (4 + SideGap + SideWidth) * s : lanes.xMax + (4 + SideGap) * s;
+            float off = (CalmCabinet.Pillar + CalmCabinet.TubeGap + CalmCabinet.TubeWidth + SideGap) * s;
+            return side == 0 ? lanes.x - off - SideWidth * s : lanes.xMax + off;
         }
 
         /// <summary>
-        /// 달래는 동안 알림 글을 쌓을 자리: 왼쪽 세로 칸 아래(괴물 정보 칸 밑)부터 노트 길 바닥까지.
-        /// 왜: 화면 왼쪽 아래에 넓게 쌓으면 왼쪽 상태 칸과 겹친다(작업 규칙 10번 UI). HabitatScreen이 부른다.
+        /// 달래는 동안 알림 글을 쌓을 자리: 왼쪽 라비 정보 칸 아래부터 받침 무대 바닥까지.
+        /// 왜: 화면 왼쪽 아래에 넓게 쌓으면 왼쪽 칸·게이지와 겹친다(작업 규칙 10번 UI). HabitatScreen이 부른다.
         /// </summary>
         public static void MessageColumn(Rect area, float s, out float x, out float width, out float top, out float bottom)
         {
             var lanes = LaneRect(area, s);
             x = SideX(lanes, s, 0);
             width = SideWidth * s;
-            top = lanes.y - 4 * s + (SideHeight + 8) * s;
-            bottom = lanes.yMax + 4 * s;
+            top = lanes.y - CalmCabinet.CrestHeight * s + (SideHeight + 8) * s;
+            bottom = lanes.yMax + CalmCabinet.StageHeight * s;
         }
 
         /// <summary>달래기 창 하나만 그린다(노래 테스트 화면처럼 서식지 밖에서 쓸 때).</summary>
@@ -212,53 +218,39 @@ namespace BrambleSong
             var ses = c.Session;
             var spec = c.CalmSpec;
             double now = c.CalmNow;
-            // 시작 키를 기다리는 중(Session 없음): 괴물 정보와 빈 노트 길, "누르면 시작" 안내만 그린다.
+            // 시작 키를 기다리는 중(Session 없음): 라비 정보와 빈 노트 길, "누르면 시작" 안내만 그린다.
             bool waiting = ses == null;
             bool harmony = !waiting && ses.IsHarmony;
             // 몸짓 방식은 악기 키 수(4·6·8)만큼 키 칸을 둔다. 줄 방식은 늘 4줄.
             laneKeys = waiting ? (GestureRules.Enabled ? c.CalmKeyCount : 4) : (ses.Style == CalmStyle.GestureAnswer ? ses.KeyCount : 4);
+            bool gesture = waiting ? GestureRules.Enabled && c is HabitatController : ses.Style == CalmStyle.GestureAnswer;
 
-            // 배치: 화면 가운데 세로 4줄 노트 길. 왼쪽 칸은 괴물(초상·이름·기분·연주법), 오른쪽 칸은 연주 상태(콤보·편안함·경계 가로 막대),
-            // 두 칸은 같은 크기로 길 양옆에 붙여 좌우 균형을 맞춘다. 오른쪽 아래는 도움말, 왼쪽 아래는 알림 글 자리.
+            // 배치("나무 라디오 장"): 가운데 유리 노트 길을 나무 장이 두르고, 꼭대기에 LED(콤보), 아래 받침 무대에 라비와 스피커(빠르기·콤보 숫자).
+            // 장 양옆에 세로 유리관 게이지(왼쪽 편안함, 오른쪽 경계), 그 바깥 왼쪽에 라비 정보 칸, 오른쪽 아래에 도움말(몸짓 방식은 알아낸 취향).
             var lanes = LaneRect(area, s);
-            float hitY = lanes.yMax - KeyRowHeight * s - 6 * s;
+            float hitY = lanes.yMax - KeyRowHeight * s - 8 * s;
             // 떨어지는 빠르기: 노트가 길 맨 위에서 판정선까지 정확히 다가오는 시간(ApproachSeconds)에 닿게 한다.
             // 그래야 준비 숫자가 끝난 순간 첫 노트가 맨 위에서 나타난다(숫자 세는 동안 노트가 안 보이게).
             float speed = waiting ? 0 : (float)((hitY - lanes.y) / System.Math.Max(0.5, ses.ApproachSeconds));
             bool showNotes = !waiting && now >= ses.NotesShowFrom;
-            float sideTop = lanes.y - 4 * s;
+            float sideTop = lanes.y - CalmCabinet.CrestHeight * s;
             float pad = 10 * s;
             float inner = (SideWidth - 20) * s;
+            int combo = waiting ? 0 : ses.Combo;
+            UpdateComboText(combo, harmony);
 
-            // ---- 왼쪽: 괴물 칸 ----
+            // ---- 왼쪽: 라비 정보 칸(초상은 아래 무대로 옮겼다) ----
             var left = new Rect(SideX(lanes, s, 0), sideTop, SideWidth * s, SideHeight * s);
-            Hud.Box(left, 0.88f);
-            var portrait = new Rect(left.center.x - 32 * s, left.y + pad, 64 * s, 64 * s);
-            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, UiSkin.SectionFill); // 초상도 액자처럼 테를 둘러 칸으로 읽히게
-            // 몸짓 방식: 괴물이 몸짓하면 초상이 톡 튀고 그 몸짓 색으로 테두리가 빛난다.
-            int gestureKind = -1;
-            float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
-            if (!waiting && gestureKind >= 0)
-            {
-                var gc = GestureCalmHud.KindColors[gestureKind];
-                Hud.Fill(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), new Color(gc.r, gc.g, gc.b, 0.5f));
-                Hud.Fill(portrait, new Color(0.12f, 0.18f, 0.14f));
-            }
-            portrait.y -= Mathf.Round(hop * s);
-            if (portraitSpecId != spec.Id || portraitSprite == null)
-            {
-                portraitSpecId = spec.Id;
-                portraitSprite = SpriteRegistry.Frame("monster." + spec.Id, "idle", 0);
-            }
-            DrawSprite(portrait, portraitSprite);
+            Hud.Box(left, 0.9f);
             float lx0 = left.x + pad;
             var mood = waiting ? spec.StartMood : ses.CurrentMood;
-            Hud.Label(new Rect(lx0, left.y + 80 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true));
-            Hud.Label(new Rect(lx0, left.y + 100 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.Fill(new Rect(lx0, left.y + 122 * s, inner, Mathf.Max(1, s)), new Color(1, 1, 1, 0.15f));
-            Hud.Label(new Rect(lx0, left.y + 128 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
+            UiSkin.Label(new Rect(lx0, left.y + 8 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Accent);
+            UiSkin.Fill(new Rect(lx0, left.y + 29 * s, inner, s), UiSkin.Line);
+            Hud.Label(new Rect(lx0, left.y + 34 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 52 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
             // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
-            Hud.Label(new Rect(lx0, left.y + 146 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 70 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            UiSkin.Fill(new Rect(lx0, left.y + 106 * s, inner, s), UiSkin.Line);
             int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
             if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
             {
@@ -266,51 +258,60 @@ namespace BrambleSong
                 bpmGrade = spec.Grade;
                 // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
                 bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
+                bpmNumber = bpm.ToString();
             }
-            Hud.Label(new Rect(lx0, left.y + 182 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 112 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
 
-            // ---- 오른쪽: 연주 상태 칸 ----
-            var right = new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, SideHeight * s);
-            Hud.Box(right, 0.88f);
-            float rx0 = right.x + pad;
-            int combo = waiting ? 0 : ses.Combo;
-            if (comboText == null || combo != comboValue || harmony != comboHarmony)
-            {
-                // 콤보가 바뀔 때(노트 하나마다 한 번)만 글을 만든다.
-                comboValue = combo;
-                comboHarmony = harmony;
-                comboText = combo > 1 ? Hud.Format("calm.combo", "콤보 {0}", combo) : "";
-            }
-            Hud.Label(new Rect(rx0, right.y + pad, inner, 28 * s), comboText, Hud.Style(18, TextAnchor.MiddleCenter, true));
+            // ---- 장 틀 + 받침 무대(라비) ----
+            int lit = harmony ? CalmCabinet.HarmonyLeds : Mathf.Min(combo, CalmCabinet.HarmonyLeds - 1);
+            float pulse = gesture && !waiting ? GestureCalmHud.BeatPulse(ses, now) : 0f;
+            CalmCabinet.DrawFrame(lanes, s, harmony, lit, pulse);
             if (harmony)
             {
-                var hs = Hud.Style(11, TextAnchor.UpperCenter, true);
-                var old = hs.normal.textColor;
-                hs.normal.textColor = new Color(1f, 0.85f, 0.4f);
-                Hud.Label(new Rect(rx0, right.y + 40 * s, inner, 16 * s), Hud.Text("calm.harmony", "어울림 ×1.5"), hs);
-                hs.normal.textColor = old;
+                // 어울림: 장 꼭대기 위에 금빛 글(글 너비만큼만 차지해 안테나와 겹치지 않게).
+                var hs = Hud.Style(11, TextAnchor.MiddleCenter, true);
+                string ht = Hud.Text("calm.harmony", "어울림 ×1.5");
+                float hw = Hud.TextWidth(ht, hs) + 8 * s;
+                UiSkin.OutlinedLabel(new Rect(Mathf.Round(lanes.center.x - hw / 2), sideTop - 18 * s, hw, 16 * s), ht, hs, UiSkin.Accent, s);
             }
-            // 가로 막대 둘: 위 편안함(차오르면 달래기 성공), 아래 경계(차면 실패). 이름 줄 아래에 칸 너비 가득 눕힌다.
+            if (portraitSpecId != spec.Id || portraitSprite == null)
+            {
+                portraitSpecId = spec.Id;
+                portraitSprite = SpriteRegistry.Frame("monster." + spec.Id, "idle", 0);
+            }
+            // 몸짓 방식: 라비가 몸짓하면 무대 위에서 톡 튀고, 깔개가 그 몸짓 색으로 빛난다.
+            int gestureKind = -1;
+            float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
+            var glow = gestureKind >= 0 ? CalmCabinet.LaneColors[gestureKind] : Color.clear;
+            var small = Hud.Style(11, TextAnchor.MiddleCenter);
+            CalmCabinet.DrawStage(lanes, s, portraitSprite, Mathf.Round(hop * s), glow,
+                bpmNumber, Hud.Text("calm.bpm", "BPM"), combo > 0 ? comboNumber : "-", Hud.Text("calm.combo_label", "콤보"), small);
+
+            // ---- 장 양옆: 세로 유리관 게이지(위로 찰수록 편안함이 달래기 성공, 경계가 차면 실패) ----
             float alert = waiting ? 0 : (float)(ses.Alert.Value / AlertGauge.Max);
             float calm = waiting ? 0 : (float)(ses.Calm / 100);
-            Hud.Label(new Rect(rx0, right.y + 72 * s, inner, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
-            Hud.Bar(new Rect(rx0, right.y + 92 * s, inner, 12 * s), calm, harmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.55f, 0.85f, 0.6f));
-            Hud.Label(new Rect(rx0, right.y + 126 * s, inner, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
-            Hud.Bar(new Rect(rx0, right.y + 146 * s, inner, 12 * s), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
+            UpdateGaugeText(calm, alert);
+            float tubeTop = lanes.y + 8 * s;
+            float tubeH = lanes.yMax - tubeTop - 34 * s; // 아래 이름·값 두 줄 자리
+            var ls = Hud.Style(11, TextAnchor.MiddleCenter);
+            CalmCabinet.Tube(new Rect(CalmCabinet.OuterLeft(lanes, s) - (CalmCabinet.TubeGap + CalmCabinet.TubeWidth) * s, tubeTop, CalmCabinet.TubeWidth * s, tubeH),
+                calm, harmony ? UiSkin.Accent : CalmGaugeBottom, CalmGaugeTop, s, Hud.Text("calm.calm", "편안함"), calmPctText, UiSkin.Good, ls);
+            CalmCabinet.Tube(new Rect(CalmCabinet.OuterRight(lanes, s) + CalmCabinet.TubeGap * s, tubeTop, CalmCabinet.TubeWidth * s, tubeH),
+                alert, AlertGaugeBottom, AlertGaugeTop, s, Hud.Text("calm.alert", "경계"), alertPctText, UiSkin.Warn, ls);
 
-            // 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 노트 길 바닥에 맞춘다.
-            var help = new Rect(right.x, lanes.yMax + 4 * s - HelpHeight * s, SideWidth * s, HelpHeight * s);
-            bool gesture = waiting ? GestureRules.Enabled && c is HabitatController : ses.Style == CalmStyle.GestureAnswer;
+            // ---- 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 받침 무대 바닥에 맞춘다 ----
+            float rightX = SideX(lanes, s, 1);
+            var help = new Rect(rightX, lanes.yMax + CalmCabinet.StageHeight * s - HelpHeight * s, SideWidth * s, HelpHeight * s);
             if (gesture && !waiting && !ses.IsCountingDown(now))
             {
-                // 몸짓 방식: 도움말 자리에 "알아낸 취향"(빈 박에 더한 가락에 괴물이 보인 반응)을 보여 준다.
+                // 몸짓 방식: 도움말 자리에 "알아낸 취향"(빈 박에 더한 가락에 라비가 보인 반응)을 보여 준다.
                 var tastes = new Rect(help.x, help.y - 12 * s, help.width, help.height + 12 * s);
                 GestureCalmHud.DrawTastes(ses, tastes, s, now);
                 GestureCalmHud.Draw(c, lanes, s, KeyRowHeight);
                 DrawCountIn(ses, lanes, now, s);
                 return;
             }
-            Hud.Box(help, 0.88f);
+            Hud.Box(help, 0.9f);
             string helpText = waiting
                 ? Hud.Text("calm.ready_help", "라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기")
                 : gesture
@@ -327,45 +328,54 @@ namespace BrambleSong
                 return;
             }
 
-            // ---- 가운데: 노트 길. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선 ----
-            Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.88f);
-            Hud.Fill(lanes, harmony ? new Color(0.24f, 0.2f, 0.1f) : new Color(0.08f, 0.11f, 0.09f));
+            // ---- 가운데: 노트 길. 왼쪽부터 도·레·미·솔(리듬 키 D·F·J·K와 같은 순서), 아래 판정선과 키 줄 ----
             // 몸짓 방식(시작 대기 화면)은 악기 키 수만큼 손가락 자리 순서로, 줄 방식은 4줄.
             var columns = gesture ? GestureCalmHud.ColumnsFor(laneKeys) : GestureCalmHud.ColumnsFor(4);
             float colW = lanes.width / columns.Length;
+            float noteD = Mathf.Min(18f, colW / s - 8f); // 방울 지름(논리 픽셀): 좁은 8키 길에서도 양옆이 남게
+            var keyRow = new Rect(lanes.x, hitY + 8 * s, lanes.width, lanes.yMax - hitY - 8 * s);
+            CalmCabinet.KeyRow(keyRow, s);
+            var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var nameStyle = Hud.Style(11, TextAnchor.UpperCenter);
             for (int col = 0; col < columns.Length; col++)
             {
                 int i = columns[col];
                 float lx = lanes.x + col * colW;
-                var laneColor = gesture ? GestureCalmHud.KindColors[i] : LaneColors[i];
+                var laneColor = CalmCabinet.LaneColors[i];
                 bool pressed = c.LastLane == i && c.Elapsed - c.LastLaneAt < 0.12f;
-                if (col > 0) Hud.Fill(new Rect(lx, lanes.y, 1, lanes.height), new Color(1, 1, 1, 0.08f));
-                // 누른 줄은 판정선 위가 잠깐 밝아진다.
-                if (pressed)
-                {
-                    var glow = laneColor;
-                    glow.a = 0.25f;
-                    Hud.Fill(new Rect(lx, lanes.y, colW, hitY - lanes.y), glow);
-                }
-                var keyCell = new Rect(lx + 1, hitY + 6 * s, colW - 2, KeyRowHeight * s);
-                Hud.Fill(keyCell, pressed ? laneColor * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                Hud.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
-                // 몸짓 대답 방식은 키마다 가락 토막 이름, 길 방식은 북 곡이면 북 소리, 아니면 음 이름.
+                if (col > 0) UiSkin.Fill(new Rect(Mathf.Round(lx), lanes.y, Mathf.Max(1, s * 0.5f), hitY - lanes.y), new Color(1, 1, 1, 0.07f));
+                // 누른 줄은 판정선 위가 잠깐 그 색으로 비친다.
+                if (pressed) UiSkin.Fill(new Rect(lx, lanes.y, colW, hitY - lanes.y), new Color(laneColor.r, laneColor.g, laneColor.b, 0.16f));
+                // 몸짓 대답 방식은 키마다 몸짓 이름, 길 방식은 북 곡이면 북 소리, 아니면 음 이름.
                 string laneName = gesture ? GestureCalmHud.PartName(i)
                     : c.CalmInstrument == Instrument.Drum ? Hud.Text(DrumKeys[i], DrumNames[i]) : Hud.Text(NoteKeys[i], NoteNames[i]);
-                Hud.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), laneName, Hud.Style(11, TextAnchor.MiddleCenter));
+                CalmCabinet.KeyCell(new Rect(lx, keyRow.y, colW, keyRow.height), GameInput_RhythmLabel(i), laneName, laneColor, pressed, s, keyStyle, nameStyle);
+            }
+            CalmCabinet.JudgeLine(lanes, hitY, harmony, s);
+            for (int col = 0; col < columns.Length; col++)
+            {
+                int i = columns[col];
+                bool pressed = c.LastLane == i && c.Elapsed - c.LastLaneAt < 0.12f;
+                CalmCabinet.Receptor(new Vector2(lanes.x + (col + 0.5f) * colW, hitY), noteD + 2, CalmCabinet.LaneColors[i], pressed, s);
             }
 
             if (waiting)
             {
                 // 빈 길 가운데에 시작 키 안내. 키 이름은 지금 설정된 키(옵션에서 바꾼 키)로 보여 준다.
-                Hud.Fill(new Rect(lanes.x - 2 * s, hitY - 1 * s, lanes.width + 4 * s, 3 * s), new Color(0.95f, 0.92f, 0.84f, 0.9f));
                 float py = lanes.y + lanes.height * 0.35f;
                 // 빈 길 전체를 눌러도 시작한다(마우스로도 할 수 있게). 올려 두면 길이 살짝 밝아진다.
-                if (Hud.ClickArea(lanes, ClickAction.Interact)) Hud.Fill(lanes, new Color(1, 1, 1, 0.05f));
+                if (Hud.ClickArea(lanes, ClickAction.Interact)) UiSkin.Fill(lanes, new Color(1, 1, 1, 0.05f));
                 Hud.KeyCap(lanes.center.x - 18 * s, py, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
-                Hud.Label(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true));
+                UiSkin.OutlinedLabel(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Text, s);
                 return;
+            }
+
+            // 흐린 큰 콤보: 노트 뒤 길 위쪽에(콤보 2부터). 읽기용이 아니라 흐름을 느끼게 하는 배경 글이라 옅게.
+            if (combo > 1)
+            {
+                float cy = lanes.y + lanes.height * 0.2f;
+                UiSkin.Label(new Rect(lanes.x, cy - 22 * s, lanes.width, 16 * s), Hud.Text("calm.combo_label", "콤보"), Hud.Style(11, TextAnchor.MiddleCenter), new Color(0.8f, 0.86f, 0.82f, 0.45f));
+                UiSkin.Label(new Rect(lanes.x - 20 * s, cy - 4 * s, lanes.width + 40 * s, 40 * s), comboNumber, Hud.Style(36, TextAnchor.MiddleCenter, true), new Color(0.86f, 0.92f, 0.88f, 0.28f));
             }
 
             // 박자 줄: 박마다 옅은 가로줄, 마디(4박)마다 진한 줄. 음악과 같은 시계라 귀와 눈이 맞는다.
@@ -378,40 +388,30 @@ namespace BrambleSong
                 if (y > hitY) continue;
                 int beatIndex = (int)System.Math.Round((t - ses.StartTime) / spb);
                 bool bar = ((beatIndex % 4) + 4) % 4 == 0;
-                Hud.Fill(new Rect(lanes.x, y, lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.22f : 0.08f));
+                UiSkin.Fill(new Rect(lanes.x, y, lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.14f : 0.05f));
             }
 
-            // 판정선.
-            Hud.Fill(new Rect(lanes.x - 2 * s, hitY - 1 * s, lanes.width + 4 * s, 3 * s), ses.IsHarmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.95f, 0.92f, 0.84f, 0.9f));
-
-            // 노트: 위에서 떨어진다.
+            // 노트: 위에서 떨어지는 둥근 소리 방울. 맞힌 노트는 판정 고리에서 퍼지는 고리로 바뀐다.
             var notes = ses.Notes;
             for (int ni = 0; showNotes && ni < notes.Count; ni++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
             {
                 var n = notes[ni];
                 float y = hitY - (float)(n.Time - now) * speed;
-                if (y < lanes.y + 4 * s || y > hitY + 10 * s) continue;
-                float lx = lanes.x + n.Note * LaneWidth * s;
-                var nr = new Rect(lx + 4 * s, y - 5 * s, (LaneWidth - 8) * s, 10 * s);
+                if (y > hitY + 10 * s) continue;
+                float cx = lanes.x + (n.Note + 0.5f) * colW;
+                var col = CalmCabinet.LaneColors[n.Note];
                 if (n.Judged)
                 {
                     if (n.Result == Judgement.Perfect || n.Result == Judgement.Good)
-                    {
-                        float age = (float)(now - n.Time);
-                        var glow = LaneColors[n.Note];
-                        glow.a = Mathf.Clamp01(0.6f - age * 2);
-                        Hud.Fill(new Rect(lx + 1 * s, hitY - 8 * s, (LaneWidth - 2) * s, 16 * s), glow);
-                    }
+                        CalmCabinet.HitFx(new Vector2(cx, hitY), col, (float)(now - n.Time) / 0.35f, s);
                     continue;
                 }
+                if (y < lanes.y + 8 * s) continue;
                 bool warm = n.Index < CalmSession.WarmupNotes;
-                var col = LaneColors[n.Note];
-                if (warm) col.a = 0.55f;
-                Hud.Fill(nr, col * 0.6f + new Color(0, 0, 0, 0.4f));
-                Hud.Fill(new Rect(nr.x + 1 * s, nr.y + 1 * s, nr.width - 2 * s, nr.height - 2 * s), col);
+                CalmCabinet.Note(new Vector2(cx, y), noteD, col, warm ? 0.55f : 1f, s);
             }
 
-            // 판정 글: 길 가운데, 판정선 위.
+            // 판정 글: 길 가운데, 판정선 위. 테두리 글이라 유리·노트 위에서도 읽힌다.
             float jAge = c.Elapsed - c.LastJudgeAt;
             if (jAge < 0.6f)
             {
@@ -419,15 +419,34 @@ namespace BrambleSong
                 Color jc;
                 JudgementText(c.LastJudgement, c.LastOffset, ses.PerfectLimit, out jt, out jc);
                 jc.a = Mathf.Clamp01(1.2f - jAge * 2);
-                var st = Hud.Style(14, TextAnchor.MiddleCenter, true);
-                var old = st.normal.textColor;
-                st.normal.textColor = jc;
-                Hud.Label(new Rect(lanes.center.x - 80 * s, hitY - 60 * s - jAge * 10 * s, 160 * s, 22 * s), jt, st);
-                st.normal.textColor = old;
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 30 * s, hitY - 56 * s - jAge * 10 * s, lanes.width + 60 * s, 30 * s), jt, Hud.Style(24, TextAnchor.MiddleCenter, true), jc, s);
             }
 
             DrawCountIn(ses, lanes, now, s);
         }
+
+        /// <summary>콤보 글·숫자: 콤보가 바뀔 때(노트 하나마다 한 번)만 만든다.</summary>
+        private static void UpdateComboText(int combo, bool harmony)
+        {
+            if (comboText != null && combo == comboValue && harmony == comboHarmony) return;
+            comboValue = combo;
+            comboHarmony = harmony;
+            comboText = combo > 1 ? Hud.Format("calm.combo", "콤보 {0}", combo) : "";
+            comboNumber = combo < Digits.Length ? Digits[combo] : combo.ToString();
+        }
+
+        /// <summary>게이지 아래 "62%" 글: 정수 퍼센트가 바뀔 때만 만든다.</summary>
+        private static void UpdateGaugeText(float calm, float alert)
+        {
+            int cp = Mathf.RoundToInt(Mathf.Clamp01(calm) * 100), ap = Mathf.RoundToInt(Mathf.Clamp01(alert) * 100);
+            if (cp != calmPct || calmPctText == null) { calmPct = cp; calmPctText = cp + "%"; }
+            if (ap != alertPct || alertPctText == null) { alertPct = ap; alertPctText = ap + "%"; }
+        }
+
+        private static readonly Color CalmGaugeBottom = new Color32(120, 196, 120, 255);
+        private static readonly Color CalmGaugeTop = new Color32(250, 214, 110, 255);
+        private static readonly Color AlertGaugeBottom = new Color32(240, 196, 90, 255);
+        private static readonly Color AlertGaugeTop = new Color32(232, 110, 80, 255);
 
         /// <summary>준비 박 숫자(4·3·2·1).</summary>
         private static void DrawCountIn(CalmSession ses, Rect lanes, double now, float s)
