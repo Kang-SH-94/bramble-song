@@ -13,14 +13,15 @@ namespace BrambleSong.Village
     public sealed class SongSection
     {
         // 카드: 이름 줄(드는 것·버튼), 효과 줄, 부는 순서(또는 들을 곳) 줄 + 이유 줄(모자랄 때만).
-        private const float CardH = 60, ReasonH = 16, HelpH = 22;
+        // 도움말 아래 한 줄: 모은 첫 자장가 조각 수(이야기 목표, StoryRules).
+        private const float CardH = 60, ReasonH = 16, HelpH = 22, FragmentH = 18;
 
         private readonly VillageContext ctx;
         private readonly int count = SongRules.All.Length;
         private readonly CostView[] costs;
         private readonly string[] names, effects, thirds, reasons;
         private readonly CraftSongResult[] checks;
-        private string help, writeLabel, knownLabel;
+        private string help, fragments, writeLabel, knownLabel;
         private int stamp = int.MinValue;
 
         public SongSection(VillageContext ctx)
@@ -47,6 +48,7 @@ namespace BrambleSong.Village
             if (now == stamp) return;
             stamp = now;
             help = VillageText.Get("village.song.help", "서식지에서 들은 가락을 악보로 만들면, 서식지에서 순서대로 불어 쓸 수 있어요");
+            fragments = VillageText.Format("village.song.fragments", "첫 자장가 조각 {0} / {1}", StoryRules.FragmentCount(save), StoryRules.FragmentTotal);
             writeLabel = VillageText.Get("village.song.write", "악보로");
             knownLabel = VillageText.Get("village.song.known", "악보 있음");
             for (int i = 0; i < count; i++)
@@ -111,7 +113,7 @@ namespace BrambleSong.Village
             get
             {
                 Rebuild(ctx.Save);
-                float h = (4 + HelpH) * VillageGui.S;
+                float h = (4 + HelpH + FragmentH) * VillageGui.S;
                 for (int i = 0; i < count; i++) h += CardHeight(i) + 4 * VillageGui.S;
                 return h;
             }
@@ -123,7 +125,8 @@ namespace BrambleSong.Village
             var save = ctx.Save;
             Rebuild(save);
             VillageGui.Label(new Rect(r.x + 8 * s, r.y + 2 * s, r.width - 16 * s, 18 * s), help, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            float y = r.y + (4 + HelpH) * s;
+            VillageGui.Label(new Rect(r.x + 8 * s, r.y + (2 + HelpH) * s, r.width - 16 * s, 16 * s), fragments, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Ink);
+            float y = r.y + (4 + HelpH + FragmentH) * s;
             for (int i = 0; i < count; i++)
             {
                 var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, CardHeight(i));

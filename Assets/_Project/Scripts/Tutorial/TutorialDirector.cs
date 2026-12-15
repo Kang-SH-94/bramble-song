@@ -104,7 +104,9 @@ namespace BrambleSong.Guide
             // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내(첫 환영 카드 포함)는 숨긴다.
             var prompt = flow.Current(screen, Tutorial.Enabled);
 
-            if (prompt.Kind == PromptKind.Card && UiRoot.Instance != null && !UiRoot.Instance.IsOpen<TutorialCardScreen>())
+            // 이야기 장면(도입·엔딩)이 떠 있으면 카드는 그 창이 닫힌 뒤에 띄운다(도입 위에 환영 카드가 겹치지 않게).
+            if (prompt.Kind == PromptKind.Card && UiRoot.Instance != null && !UiRoot.Instance.IsOpen<TutorialCardScreen>()
+                && !UiRoot.Instance.IsOpen<BrambleSong.Story.StoryScreen>())
             {
                 UiAudio.Play(UiSfx.TutorialStep);
                 UiRoot.Instance.Push(new TutorialCardScreen(prompt));
