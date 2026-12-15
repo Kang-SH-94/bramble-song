@@ -85,6 +85,11 @@ def scan(root):
             with open(path, encoding="utf-8-sig") as f:
                 code = strip_comments_and_strings(f.read())
             mono = MONOBEHAVIOUR.search(code) is not None
+            # 달래기를 여는 화면은 그동안 배경음악을 꺼야 한다(작업 규칙 2번: BeginCalmFocus/EndCalmFocus).
+            # 노래 테스트가 이걸 빼먹어 타이틀 배경음악과 라비 곡이 겹쳤다(사용자 테스트).
+            if "new CalmSession(" in code and "/Tests/" not in path.replace(os.sep, "/") and ("BeginCalmFocus(" not in code or "EndCalmFocus(" not in code):
+                problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), 1, "new CalmSession(",
+                                 "달래기를 여는 화면은 AudioService.BeginCalmFocus / EndCalmFocus를 같이 부른다"))
             for lineno, line in enumerate(code.split("\n"), 1):
                 m = UNITY_MESSAGES.search(line) if mono else None
                 if m:

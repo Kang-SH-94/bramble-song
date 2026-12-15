@@ -78,6 +78,7 @@ namespace BrambleSong.UI
         public override void OnClose()
         {
             StopPlaying();
+            AudioService.EndCalmFocus(); // 혹시 남은 달래기 상태도 풀어 타이틀 배경음악을 되돌린다
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
         }
@@ -155,6 +156,9 @@ namespace BrambleSong.UI
             scheduledLoops = 0;
             LastJudgeAt = -10;
             LastLaneAt = -10;
+            // 연주하는 동안 타이틀 배경음악을 끄고 라비 곡만 들리게 한다(작업 규칙 2번).
+            // 왜: 빼먹어서 배경음악과 라비 곡이 겹쳐 테마곡이 들리는지도 알 수 없었다(사용자 테스트).
+            AudioService.BeginCalmFocus(null);
             ScheduleMusic();
         }
 
@@ -163,6 +167,7 @@ namespace BrambleSong.UI
             if (Session == null) return;
             CalmSound.Current.StopMusic();
             AudioService.SetCalmHarmony(false);
+            AudioService.EndCalmFocus(); // 끝나면 타이틀 배경음악을 다시 튼다
             Session = null;
         }
 
