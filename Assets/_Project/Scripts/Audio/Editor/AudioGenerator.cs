@@ -65,7 +65,7 @@ namespace BrambleSong.Audio.Editor
 
         private static string VersionText()
         {
-            return "SoundBank " + SoundBank.Version;
+            return "SoundBank " + SoundBank.Version + " keys " + SoundBank.KeysFingerprint().ToString("x8");
         }
 
         public static void Generate()

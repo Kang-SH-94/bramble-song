@@ -33,7 +33,23 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 12;
+        public const int Version = 13;
+
+        /// <summary>
+        /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
+        /// 왜: 새 소리(몸짓 울음)를 넣고 Version을 안 올려 Unity가 파일을 안 만들었고, 라비 부름이 무음이 됐다(시험 소감).
+        /// 키를 더하거나 빼면 Version을 잊어도 다시 만든다. 소리 내용만 바꿀 때는 여전히 Version을 올린다.
+        /// </summary>
+        public static uint KeysFingerprint()
+        {
+            uint h = 2166136261;
+            foreach (var e in All())
+            {
+                foreach (char c in e.Key) { h ^= c; h *= 16777619; }
+                h ^= '|'; h *= 16777619;
+            }
+            return h;
+        }
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
         public const string ResourceFolder = "Sound";

@@ -240,7 +240,7 @@ namespace BrambleSong.UI
             if (gesture && voice.HasChords)
             {
                 bool holdStarted = Session.LastHoldStartAt != holdStartedBefore && Session.Holding != null;
-                voice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
+                voice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0, CalmVoice.SnapsToBeat(o.Judgement));
             }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
             if (o.Motif) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.6f);
