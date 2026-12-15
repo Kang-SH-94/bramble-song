@@ -6,3 +6,4 @@
 |---|---|---|
 | Fusion Pixel Font 12px Proportional (2026.08.11) — 게임 글꼴(한·영·일·중). 필요한 글자만 남겨 `Localization/Resources/Fonts/BrambleFont-*.otf`로 씀 | https://github.com/TakWolf/fusion-pixel-font | SIL OFL 1.1 (`licenses/fonts/`) |
 | └ 포함된 글꼴: Ark Pixel Font, Galmuri, Cubic 11 / JF Dot M+H 12 / M+ BITMAP | 위 글꼴 안에 포함 | OFL 1.1, 자유 이용 허락 (`licenses/fonts/`) |
+| 도감·달래기 큰 라비 그림(초상) 31종 — `Art/Portraits/Resources/RabiPortraits/`. 그림 생성 모델 FLUX.2 [klein] 4B(Black Forest Labs, Cloudflare Workers AI에서 실행)로 만든 뒤 배경을 지우고(rembg, isnet-general-use) 부위로 나눠 움직임을 붙임. AI로 만든 그림이다(Steam 출시 때 AI 사용 공개 항목에 적는다). 만든 글·설정 기록: 프로젝트 파일 `art-concepts/portraits-flux/*.json` | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B | 모델 Apache 2.0 — 출력물 상업 이용 가능(모델 카드). 9B·dev 모델은 비상업 라이선스라 쓰지 않는다 |

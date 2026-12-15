@@ -32,7 +32,8 @@ tools/                   자동 검사 도구, tools/art/preview.py는 Unity 없
 도감과 달래기 화면에는 게임 속 작은 그림과 따로 큰 라비 그림이 숨 쉬고 반응한다(`Scripts/Art/RabiPortrait.cs`, 움직임 규칙 `Scripts/Art/Logic/PortraitMotion.cs`).
 그림은 아래 순서로 찾고, 없으면 다음 것을 쓴다. 그래서 그림 파일만 넣으면 바뀌고 코드는 고치지 않는다.
 
-1. 고퀄 그림(외주·구매): `Assets/_Project/Art/Portraits/Resources/RabiPortraits/<종 id>/` 에 PNG를 넣는다.
+1. 고퀄 그림: `Assets/_Project/Art/Portraits/Resources/RabiPortraits/<종 id>/` 의 PNG. 지금 31종 모두 들어 있다(FLUX.2 klein 4B로 만든 그림, 출처는 CREDITS.md). 외주·구매 그림으로 바꿀 때도 같은 자리에 같은 이름으로 넣는다.
+   - 매끈한 그림은 움직임 한 칸을 캔버스 높이/60 픽셀로 키운다(`PortraitMotion.MotionUnit`). 지금 캔버스는 320×256.
    - 파일 이름: `body`(꼭), `head`, `tail`, `ear`, `leg_front`, `leg_back`, 다른 모양 `head_blink`(감은 눈), `tail_alt`, `ear_alt`.
    - 모든 층은 같은 캔버스 크기(포토샵 레이어를 캔버스 그대로 내보내기), 오른쪽을 보게, 발이 캔버스 맨 아래에 닿게.
    - Unity에서 Texture Type(텍스처 종류)을 Sprite(스프라이트)로. 픽셀 그림이면 Filter Mode(필터) Point(포인트), 매끈한 그림이면 Bilinear(이중 선형)로 두면 칸에 꼭 맞게 키운다. 최대 1024px.
