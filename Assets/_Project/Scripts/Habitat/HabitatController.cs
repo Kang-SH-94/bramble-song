@@ -133,6 +133,8 @@ namespace BrambleSong
         public GuardPlan Guard { get; private set; }
         /// <summary>곁에 있는 나가는 길(없으면 null). 안내 글과 [E]에 쓴다.</summary>
         public ZoneExit ExitHere { get; private set; }
+        /// <summary>구역의 재료 자리·노래 자리(구역이 아닌 옛 한 판이면 자리 0개).</summary>
+        public HabitatZoneExtras Extras { get; private set; }
 
         /// <summary>화면에 보이는 이름: "숲속 빈터 1 · 솔바람 들머리". 구역을 끄면 서식지 이름만.</summary>
         public string ZoneName
@@ -247,6 +249,7 @@ namespace BrambleSong
             HabitatWorld.Build(transform, Habitat, layout);
             Gates = HabitatGates.Create(transform, Habitat, save);
             Exits = HabitatExits.Create(transform, Habitat);
+            Extras = HabitatZoneExtras.Create(transform, Habitat, save);
             BuildBushes();
             var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
             var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side ? 0.5f : 1.5f));
@@ -262,6 +265,9 @@ namespace BrambleSong
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
             if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
+            // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
+            avoid.AddRange(Habitat.Nodes);
+            if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
             Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
@@ -439,6 +445,12 @@ namespace BrambleSong
                 Events.StartStone(this);
                 return;
             }
+            var node = Extras.NearNode(Player.transform.position);
+            if (node != null)
+            {
+                GatherNode(node);
+                return;
+            }
             var gate = Gates.Nearest(Player.transform.position);
             if (gate != null)
             {
@@ -447,6 +459,41 @@ namespace BrambleSong
             }
             // 그 밖에는 E = 악기 꺼내기. 덤불·흔적·무리·숨은 괴물은 모두 가락 토막으로 대한다.
             RaiseInstrument();
+        }
+
+        // ---------- 구역 재료 자리·노래 자리 ----------
+
+        // 안내 글 키를 미리 만들어 둔다(매 프레임 문자열 합치기를 하지 않게). TerrainNode 순서와 같다.
+        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt" };
+
+        private void GatherNode(HabitatZoneExtras.Node node)
+        {
+            int got = ZoneGatherRules.Gather(save, Habitat.Id, Habitat.Zone, node.Index, node.Kind);
+            Extras.MarkTaken(node);
+            if (got <= 0) return;
+            var mat = ZoneGatherRules.MaterialOf(node.Kind);
+            Player.PlayAction("act.pickup", 0.5f);
+            AudioService.PlaySfx(SoundKeys.Gather);
+            Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got));
+            summary.Materials[(int)mat] += got;
+        }
+
+        private void PlayAtPole()
+        {
+            Extras.Ring(Elapsed);
+            int coins = ZoneGatherRules.PlaySong(save, Habitat.Id, Habitat.Zone);
+            if (coins <= 0)
+            {
+                Say(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."));
+                return;
+            }
+            // 무언가 남은 자리(숨은 라비·흔적·안 주운 재료)를 모두 잠깐 흔들어 보여 준다.
+            float until = Elapsed + ZoneGatherRules.RevealSeconds;
+            foreach (var b in Bushes)
+                if (BushHasSomething(b)) b.RustleUntil = until;
+            summary.Coins += coins;
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            Say(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins));
         }
 
         // ---------- 연주 자세 ----------
@@ -643,6 +690,8 @@ namespace BrambleSong
                 AudioService.PlaySfx(SoundKeys.CalmHarmony);
                 Say(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"));
             }
+            // 노래 자리(확성기 기둥) 곁에서 부른 곡은 구역에 퍼져 숨은 자리가 모두 흔들린다(구역마다 하루 한 번).
+            if (Extras.NearPole(Player.transform.position)) PlayAtPole();
             int i = (int)id.Value;
             string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
             if (i < songUsed.Length && songUsed[i])
@@ -829,6 +878,10 @@ namespace BrambleSong
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
             if (Events != null && Events.NearStone(p)) return Hud.Text("event.stone.prompt", "돌의 노래 듣기");
+            var node = Extras != null ? Extras.NearNode(p) : null;
+            if (node != null) return Hud.Text(NodePromptKeys[(int)node.Kind], "줍기");
+            if (Extras != null && Extras.NearPole(p) && !ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone))
+                return Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기");
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate);
@@ -2180,6 +2233,7 @@ namespace BrambleSong
             }
             if (Trail != null) Trail.UpdateVisuals(Elapsed);
             if (Gates != null) Gates.UpdateVisuals();
+            if (Extras != null) Extras.UpdateVisuals(Elapsed);
         }
 
         private float shakeLeft;
