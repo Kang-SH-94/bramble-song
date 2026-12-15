@@ -33,7 +33,8 @@ namespace BrambleSong
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 100; // 장 꼭대기(22)와 어울림 글(18)이 위 칸들 아래에 오게
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>
-        private const float KeyRowHeight = 34; // 키 이름과 음 이름 두 줄(12px 글꼴 한 줄 = 16)이 겹치지 않게
+        // 키 판(위 3 + 14) + 이름 한 줄(1 + 16) + 밑 색 줄(2) + 여유 2. 34였을 때 이름 아래가 잘리고 색 줄과 겹쳤다(시험 소감).
+        private const float KeyRowHeight = 38;
         /// <summary>노트 길 양옆 세로 상태 칸의 너비·높이(배율 1 기준). 좌우 칸을 같은 크기로 둬 균형을 맞춘다.</summary>
         public const float SideWidth = 196;
         public const float SideHeight = 136;

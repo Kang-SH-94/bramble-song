@@ -2,6 +2,7 @@
 //       그리고 효과(박마다 칸이 숨 쉬듯 밝아짐, 맞히면 번지는 고리와 불꽃, 마디를 다 맞히면 금빛 물결, 좋아하는 가락이면 별 터짐, 빈 박 취향 글).
 // 붙이는 곳: 없음 (CalmHud.DrawCalm이 Session.Style이 GestureAnswer일 때 노트 길 대신 부른다).
 // 성능: 불꽃은 정해 둔 배열 칸(MaxSparks)을 돌려 쓰고, 위치는 생긴 시각에서 계산해 매 프레임 메모리를 새로 쓰지 않는다(작업 규칙 1번).
+using BrambleSong.Core.Logic;
 using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
@@ -105,6 +106,8 @@ namespace BrambleSong
             motifSession = null;
             motifText = motifFormat = null;
             partKeys = GestureBodyParts.KeysFor(null);
+            wrapSource = wrapResult = null;
+            wrapWidth = 0;
         }
 
         /// <summary>좋아하는 가락 세 토막을 몸짓 이름으로 적은 글(도감에서도 쓴다).</summary>
@@ -489,7 +492,9 @@ namespace BrambleSong
             var learned = ses.LearnedTastes;
             if (learned.Count == 0)
             {
-                Label(new Rect(box.x + pad, box.y + 22 * s, box.width - pad * 2, 32 * s), Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), 11, new Color(0.7f, 0.72f, 0.66f));
+                // 낱말 자리에서만 줄을 바꾼다(Unity는 한글을 글자 단위로 끊어 "보/세요"처럼 잘랐다, 시험 소감).
+                float w = box.width - pad * 2;
+                Label(new Rect(box.x + pad, box.y + 22 * s, w, 34 * s), WrappedOnce(Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), w, Hud.Style(11, TextAnchor.MiddleCenter)), 11, new Color(0.7f, 0.72f, 0.66f));
                 return;
             }
             bool showMotif = ses.MotifKnown || ses.MotifFound;
@@ -617,7 +622,8 @@ namespace BrambleSong
             // 왜: 몸짓 이름만 있으면 아래 키 칸에서 그 이름을 찾아야 해서 외워야 했다(시험 소감).
             Label(r, CalmHud.RhythmKeyLabel(kind), 12, new Color(0.1f, 0.12f, 0.1f, alpha), true);
             // 붙은 엇박 방울은 이름이 옆 이름과 겹치므로 키 글자만 둔다(누를 키는 방울 속 글자로 충분).
-            if (showName) Label(new Rect(r.x - 8 * s, r.yMax + s, r.width + 16 * s, 12 * s), PartName(kind), 11, new Color(0.86f, 0.84f, 0.76f, alpha));
+            // 이름 칸은 한 줄 높이(16). 12로 두면 한글 아래가 잘렸다(시험 소감). 방울 밑~박 칸 밑 사이에 들어간다(MarkCell 참고).
+            if (showName) Label(new Rect(r.x - 8 * s, r.yMax + s, r.width + 16 * s, CalmCabinet.LineHeight * s), PartName(kind), 11, new Color(0.86f, 0.84f, 0.76f, alpha));
         }
 
         private static void Ring(Vector2 c, float r, float w, Color col)
@@ -667,6 +673,22 @@ namespace BrambleSong
             Hud.Label(new Rect(x, big.y, capW, big.height), caption, capSt);
             capSt.normal.textColor = old;
             Label(new Rect(x + capW + gap, big.y, numW, big.height), digit, 24, numCol, true);
+        }
+
+        [NoAutoStaticsCleanup] private static string wrapSource;
+        [NoAutoStaticsCleanup] private static float wrapWidth;
+        [NoAutoStaticsCleanup] private static string wrapResult;
+
+        /// <summary>
+        /// 낱말 단위로 줄바꿈한 글. 글·너비가 그대로면 지난 결과를 다시 쓴다(매 프레임 새 문자열을 만들지 않게).
+        /// </summary>
+        private static string WrappedOnce(string text, float width, GUIStyle style)
+        {
+            if (text == wrapSource && Mathf.Approximately(width, wrapWidth)) return wrapResult;
+            wrapSource = text;
+            wrapWidth = width;
+            wrapResult = WordWrapRules.Wrap(text, width, x => Hud.TextWidth(x, style));
+            return wrapResult;
         }
 
         private static void Label(Rect r, string text, int size, Color color, bool bold = false)

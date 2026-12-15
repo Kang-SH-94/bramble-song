@@ -376,6 +376,9 @@ namespace BrambleSong
         }
 
         /// <summary>키 칸 하나: 키 판(눌리면 길 색) + 그 아래 이름 + 길 색 눈금.</summary>
+        /// <summary>12px 글꼴 한 줄 높이(배율 1). 글 칸 높이는 이보다 작으면 글 아래가 잘린다.</summary>
+        public const float LineHeight = 16;
+
         public static void KeyCell(Rect cell, string key, string name, Color col, bool pressed, float s, GUIStyle keyStyle, GUIStyle nameStyle)
         {
             float kw = Mathf.Max(16 * s, Mathf.Min(cell.width - 4 * s, Hud.TextWidth(key, keyStyle) + 8 * s));
@@ -387,7 +390,8 @@ namespace BrambleSong
             }
             else UiSkin.KeyFaceRect(face, s, false);
             UiSkin.Label(new Rect(face.x, face.y - s, face.width, face.height), key, keyStyle, UiSkin.KeyText);
-            UiSkin.Label(new Rect(cell.x, face.yMax + s, cell.width, 14 * s), name, nameStyle, UiSkin.Text);
+            // 이름 칸은 12px 글꼴 한 줄(16) 높이. 14로 두면 한글 아래가 잘리고 밑의 색 줄과 겹쳤다(시험 소감).
+            UiSkin.Label(new Rect(cell.x, face.yMax + s, cell.width, LineHeight * s), name, nameStyle, UiSkin.Text);
             UiSkin.Fill(new Rect(cell.center.x - 4 * s, cell.yMax - 2 * s, 8 * s, 2 * s), col);
         }
 

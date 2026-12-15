@@ -1,0 +1,39 @@
+// 역할: 낱말 단위 줄바꿈(WordWrapRules) 테스트. 붙이는 곳: 없음(EditMode 테스트).
+using BrambleSong.Core.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class WordWrapRulesTests
+    {
+        // 글자마다 너비 1로 잰다(띄어쓰기 포함).
+        private static float Len(string s) { return s.Length; }
+
+        [Test]
+        public void Breaks_only_at_spaces_not_inside_words()
+        {
+            // "알아낸 취향" 칸 버그: "불어 보/세요"처럼 낱말 가운데가 끊겼다.
+            string r = WordWrapRules.Wrap("대답 마디의 빈 박에 더 불어 보세요", 16, Len);
+            foreach (var line in r.Split('\n'))
+            {
+                Assert.LessOrEqual(line.Length, 16, line);
+                StringAssert.DoesNotStartWith(" ", line);
+            }
+            StringAssert.Contains("보세요", r);
+            Assert.AreEqual("대답 마디의 빈 박에 더 불어 보세요", r.Replace('\n', ' '));
+        }
+
+        [Test]
+        public void Short_text_and_text_without_spaces_are_unchanged()
+        {
+            Assert.AreEqual("짧은 글", WordWrapRules.Wrap("짧은 글", 20, Len));
+            Assert.AreEqual("空いた拍で吹いてみよう", WordWrapRules.Wrap("空いた拍で吹いてみよう", 4, Len));
+        }
+
+        [Test]
+        public void Long_single_word_stays_on_its_own_line()
+        {
+            Assert.AreEqual("가\n나다라마바사\n아", WordWrapRules.Wrap("가 나다라마바사 아", 3, Len));
+        }
+    }
+}
