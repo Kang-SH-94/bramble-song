@@ -1,6 +1,5 @@
-// 역할: 타이틀 화면. 이어하기 / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
+// 역할: 타이틀 화면. 이어하기(저장 칸 고르기) / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
 // 붙이는 곳: 없음 (UiRoot가 처음에 띄운다).
-using System.IO;
 using BrambleSong.Controls;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
@@ -32,7 +31,7 @@ namespace BrambleSong.UI
 
         public override void OnOpen()
         {
-            hasSave = File.Exists(SaveService.SavePath);
+            hasSave = SaveService.AnyExists(); // 자동 칸이든 직접 저장 칸이든 하나라도 있으면 이어하기를 켠다
             Cursor.Set(hasSave ? Continue : NewGame);
             UiAudio.RequestMusic(MusicCue.Title);
             base.OnOpen();
@@ -94,12 +93,13 @@ namespace BrambleSong.UI
             switch (index)
             {
                 case Continue:
+                    // 어느 저장에서 이어 할지 고른다 (맨 위 자동 저장 + 직접 저장 칸 5개). 고르면 그 화면이 타이틀까지 닫는다.
                     UiAudio.Play(UiSfx.Confirm);
-                    Root.Pop(this);
+                    Root.Push(new SaveSlotScreen(SaveSlotScreen.Mode.Load));
                     break;
                 case NewGame:
-                    // 저장이 있으면 한 번 더 눌러야 지운다 (되돌릴 수 없는 일).
-                    if (hasSave && !confirm.Press(NewGame, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
+                    // 자동 저장이 있으면 한 번 더 눌러야 지운다 (되돌릴 수 없는 일). 직접 저장한 칸은 지우지 않는다.
+                    if (SaveService.Exists(SaveSlotRules.AutoSlot) && !confirm.Press(NewGame, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
                     UiAudio.Play(UiSfx.Confirm);
                     if (GameRoot.Instance != null) GameRoot.Instance.NewGame();
                     Root.Pop(this);
