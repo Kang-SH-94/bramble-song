@@ -16,12 +16,10 @@ namespace BrambleSong
         /// <summary>몸짓(가락) 종류별 색: 꼬리(내려오는 가락), 앞발(화음), 귀(튀는 가락), 고개(떨림). 노트 길 색과 같은 순서.</summary>
         public static readonly Color[] KindColors = CalmCabinet.LaneColors; // 6·8키 넷(발·몸·등·입)은 앞 넷과 헷갈리지 않게 색상환의 빈자리 색. 색은 CalmCabinet 한곳에서 정한다
 
-        private static readonly string[] PartKeys =
-        {
-            "calm.g.part.tail", "calm.g.part.paw", "calm.g.part.ear", "calm.g.part.head",
-            "calm.g.part.feet", "calm.g.part.body", "calm.g.part.back", "calm.g.part.mouth",
-        };
         private static readonly string[] PartNames = { "꼬리", "앞발", "귀", "고개", "발", "몸", "등", "입" };
+        /// <summary>지금 달래는 라비의 몸짓 부위 키(GestureBodyParts). 꼬리 없는 라비에 "꼬리"가 뜨지 않게 종마다 다르다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string[] partKeys = GestureBodyParts.KeysFor(null);
         private static readonly string[] PhraseKeys =
         {
             "calm.g.phrase.fall", "calm.g.phrase.swell", "calm.g.phrase.bounce", "calm.g.phrase.trill",
@@ -108,6 +106,7 @@ namespace BrambleSong
             burstAt = cleanFxAt = motifFxAt = -10;
             motifSession = null;
             motifText = motifFormat = null;
+            partKeys = GestureBodyParts.KeysFor(null);
         }
 
         /// <summary>좋아하는 가락 세 토막을 몸짓 이름으로 적은 글(도감에서도 쓴다).</summary>
@@ -117,9 +116,28 @@ namespace BrambleSong
                 PartName((int)motif[0]) + " → " + PartName((int)motif[1]) + " → " + PartName((int)motif[2]));
         }
 
+        /// <summary>그 종의 몸 부위 이름으로 적은 좋아하는 가락(도감).</summary>
+        public static string MotifLine(string speciesId, System.Collections.Generic.IReadOnlyList<PhraseKind> motif)
+        {
+            return Hud.Format("calm.g.motif_known", "좋아하는 가락: {0}",
+                PartName(speciesId, (int)motif[0]) + " → " + PartName(speciesId, (int)motif[1]) + " → " + PartName(speciesId, (int)motif[2]));
+        }
+
         public static string PartName(int kind)
         {
-            return Hud.Text(PartKeys[kind], PartNames[kind]);
+            return Hud.Text(partKeys[kind], PartNames[kind]);
+        }
+
+        /// <summary>그 종의 몸짓 부위 이름(도감처럼 달래기 밖에서 쓸 때).</summary>
+        public static string PartName(string speciesId, int kind)
+        {
+            return Hud.Text(GestureBodyParts.KeysFor(speciesId)[kind], PartNames[kind]);
+        }
+
+        /// <summary>이 라비의 몸짓 이름 표를 쓴다. 달래기 창을 그리기 전에 부른다(종이 바뀔 때만 표를 찾는다).</summary>
+        public static void UseSpecies(string speciesId)
+        {
+            partKeys = GestureBodyParts.KeysFor(speciesId);
         }
 
         public static string PhraseName(int kind)

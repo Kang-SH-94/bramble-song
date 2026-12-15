@@ -114,7 +114,8 @@ namespace BrambleSong.UI
             {
                 if (GameInput.Confirm.WasPressedThisFrame())
                 {
-                    GameSettings.Data.AudioOffsetMs = suggestion.Value;
+                    // 잰 값은 출력 지연까지 포함한 전체라, 달래기가 자동으로 더하는 지연(CalmSound.OutputLatencySeconds)을 빼고 나머지만 저장한다.
+                    GameSettings.Data.AudioOffsetMs = AudioLatencyRules.ResidualMs(suggestion.Value, CalmSound.OutputLatencySeconds);
                     GameSettings.Commit();
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Pop(this);

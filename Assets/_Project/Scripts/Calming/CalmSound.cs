@@ -32,7 +32,29 @@ namespace BrambleSong
         /// 입력 지연 보정(초). 옵션의 "소리 맞춤"(밀리초)을 그대로 쓴다. 양수면 소리가 늦게 들리는 기기:
         /// 판정 시계를 그만큼 늦추고, 음악은 진짜 소리 시계에 그대로 예약한다.
         /// </summary>
-        public static double InputOffsetSeconds { get { return BrambleSong.Settings.GameSettings.AudioOffsetMs / 1000.0; } }
+        public static double InputOffsetSeconds { get { return BrambleSong.Settings.GameSettings.AudioOffsetMs / 1000.0 + OutputLatencySeconds; } }
+
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static double outputLatency = -1;
+
+        /// <summary>
+        /// 소리 장치 출력 지연 어림(초, AudioLatencyRules). 처음 한 번만 잰다(매 프레임 묻지 않게).
+        /// 판정·화면 시계를 이만큼 늦춰, 화면 몸짓·박 소리·판정이 귀에 들리는 소리와 같은 순간이 되게 한다.
+        /// </summary>
+        public static double OutputLatencySeconds
+        {
+            get
+            {
+                if (!AudioLatencyRules.AutoEnabled) return 0;
+                if (outputLatency < 0)
+                {
+                    int length, count;
+                    AudioSettings.GetDSPBufferSize(out length, out count);
+                    outputLatency = AudioLatencyRules.Estimate(length, count, AudioSettings.outputSampleRate);
+                }
+                return outputLatency;
+            }
+        }
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static FallbackSynth fallback;
@@ -62,6 +84,7 @@ namespace BrambleSong
             Backend = null; // AudioCalmBackend가 BeforeSceneLoad에서 다시 꽂는다
             fallback = null; // 지난 Play의 임시 소리 오브젝트는 이미 지워졌다
             clock = new StallProofClock(); // 지난 Play에서 쌓인 멈춤 보정을 버린다
+            outputLatency = -1; // 소리 장치 설정이 바뀌었을 수 있어 다시 잰다
         }
 
         public static ICalmSoundBackend Current

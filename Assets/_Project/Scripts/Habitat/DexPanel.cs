@@ -223,7 +223,7 @@ namespace BrambleSong
                 {
                     var motif = new PhraseKind[3];
                     GestureRules.FavoriteMotif(id0, (Mood)m, motif);
-                    y = Line(dx, y, dw, s, HintText.MoodName((Mood)m) + " · " + GestureCalmHud.MotifLine(motif), st);
+                    y = Line(dx, y, dw, s, HintText.MoodName((Mood)m) + " · " + GestureCalmHud.MotifLine(id0, motif), st);
                 }
             }
             if (!d.Caught)
