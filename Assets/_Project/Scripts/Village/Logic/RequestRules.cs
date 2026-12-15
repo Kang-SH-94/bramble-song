@@ -163,6 +163,43 @@ namespace BrambleSong.Logic
             return true;
         }
 
+        /// <summary>오늘 이미 다른 의뢰로 바꿨는지(하루 한 번).</summary>
+        public static bool SwappedToday(SaveData save)
+        {
+            return save.RequestSwapDay == save.Day && save.Day > 0;
+        }
+
+        /// <summary>
+        /// 의뢰 하나를 바로 다른 의뢰로 바꾼다. 하루 한 번(게시판 전체). 같은 자리에 새 의뢰가 붙고,
+        /// 바꾼 의뢰와 같은 종류·같은 대상은 다시 나오지 않는다. 바꿨으면 true.
+        /// 왜 하루 한 번: 마음대로 바꾸면 쉬운 의뢰만 골라 받게 되어 의뢰가 목표 노릇을 못 한다.
+        /// </summary>
+        public static bool Swap(SaveData save, RequestData r)
+        {
+            if (SwappedToday(save)) return false;
+            int index = save.Requests.IndexOf(r);
+            if (index < 0) return false;
+            save.Requests.RemoveAt(index);
+            var random = new SeededRandom(save.Day * 9157 + 37 + save.RequestsDone);
+            RequestData next = null;
+            for (int guard = 0; guard < 40 && next == null; guard++)
+            {
+                var c = Make(save, random);
+                if (c == null) continue;
+                bool same = c.Kind == r.Kind && c.Material == r.Material && c.SpeciesId == r.SpeciesId;
+                if (!same) next = c;
+            }
+            if (next == null)
+            {
+                // 바꿀 의뢰를 못 만들면 되돌린다(의뢰가 사라지지 않게).
+                save.Requests.Insert(index, r);
+                return false;
+            }
+            save.Requests.Insert(index, next);
+            save.RequestSwapDay = save.Day;
+            return true;
+        }
+
         /// <summary>의뢰를 내려놓는다. 다음 아침에 빈 자리에 새 의뢰가 붙는다.</summary>
         public static bool Drop(SaveData save, RequestData r)
         {

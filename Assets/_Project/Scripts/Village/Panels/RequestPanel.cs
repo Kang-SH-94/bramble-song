@@ -40,7 +40,8 @@ namespace BrambleSong.Village
         private readonly string[] givers = new string[Slots], goals = new string[Slots], progress = new string[Slots], icons = new string[Slots];
         private readonly string[] rewardMatTexts = new string[Slots], rewardMatIcons = new string[Slots], rewardCoinTexts = new string[Slots];
         private readonly bool[] ready = new bool[Slots];
-        private string emptyText, doneText, giveText, dropText, dropConfirmText;
+        private string emptyText, doneText, giveText, dropText, dropConfirmText, swapNote;
+        private bool swappedToday;
 
         // 수집 기록 탭
         private const float MileH = 38;
@@ -89,7 +90,11 @@ namespace BrambleSong.Village
             emptyText = VillageText.Get("village.board.empty", "붙은 의뢰가 없어요. 내일 아침에 새 의뢰가 붙어요");
             doneText = VillageText.Format("village.board.done", "지금까지 마친 의뢰 {0}개", save.RequestsDone);
             giveText = VillageText.Get("village.board.give", "건네기");
-            dropText = VillageText.Get("village.board.drop", "내려놓기");
+            dropText = VillageText.Get("village.board.swap", "다른 의뢰");
+            swappedToday = RequestRules.SwappedToday(save);
+            swapNote = swappedToday
+                ? VillageText.Get("village.board.swap_used", "오늘은 의뢰를 바꿨어요. 내일 다시 바꿀 수 있어요")
+                : VillageText.Get("village.board.swap_help", "\"다른 의뢰\"는 하루에 한 번, 의뢰 하나를 바로 바꿔 줘요");
             dropConfirmText = VillageText.Get("village.board.drop_confirm", "다시 누르기");
             claimText = VillageText.Get("village.board.claim", "받기");
             claimedText = VillageText.Get("village.board.claimed", "받았어요");
@@ -176,7 +181,7 @@ namespace BrambleSong.Village
             float s = VillageGui.S;
             if (Tab == 1) return (4 + MilestoneRules.All.Length * (MileH + 4)) * s;
             int rows = Mathf.Max(1, count);
-            return (4 + rows * (CardH + 4) + 22) * s;
+            return (4 + rows * (CardH + 4) + 22 + 18) * s;
         }
 
         protected override void DrawContent(Rect r)
@@ -222,11 +227,12 @@ namespace BrambleSong.Village
                     Complete(i);
                     return; // 목록이 바뀌었다: 이번 그리기는 여기서 끝낸다(지운 의뢰를 이어 그리지 않게).
                 }
-                // 내려놓기는 실수로 누르지 않게 두 번 누른다(확인 글도 버튼 칸에 들어가는 짧은 글).
+                // 다른 의뢰로 바꾸기는 실수로 누르지 않게 두 번 누른다(확인 글도 버튼 칸에 들어가는 짧은 글). 하루 한 번.
                 var drop = new Rect(give.x, card.y + 34 * s, give.width, 18 * s);
-                if (ConfirmButton(drop, DropId(i), dropText, dropConfirmText))
+                if (ConfirmButton(drop, DropId(i), dropText, dropConfirmText, !swappedToday))
                 {
-                    RequestRules.Drop(Ctx.Save, shown[i]);
+                    if (RequestRules.Swap(Ctx.Save, shown[i]))
+                        Ctx.Toast(VillageText.Get("village.toast.request_swapped", "다른 의뢰로 바꿨어요"));
                     AudioService.PlaySfx(SoundKeys.UiTab);
                     stamp = int.MinValue;
                     Ctx.Commit();
@@ -235,6 +241,7 @@ namespace BrambleSong.Village
                 y = card.yMax + 4 * s;
             }
             VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 16 * s), doneText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            VillageGui.Label(new Rect(r.x + 10 * s, y + 20 * s, r.width - 20 * s, 16 * s), swapNote, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
         }
 
         private void DrawMilestones(Rect r)
