@@ -298,6 +298,9 @@ namespace BrambleSong.Audio
             foreach (var src in s.calmHarmony) src.ignoreListenerPause = on;
             foreach (var src in s.scheduled) src.ignoreListenerPause = on;
             foreach (var src in s.phraseVoices) src.ignoreListenerPause = on;
+            // 공연 완성곡 갈래도 같이. 빠뜨려서 공연 테스트(늘 일시정지 상태인 타이틀 위 메뉴)에서 곡이 하나도 안 들렸다(12-16 소감).
+            // 놀이 소리 자리를 새로 만들면 여기에도 꼭 넣는다.
+            foreach (var src in s.bandStems) src.ignoreListenerPause = on;
         }
 
         /// <summary>어울림(콤보 8부터) 켜기·끄기. 괴물이 3도 위로 따라 부르는 겹이 서서히 커지거나 작아진다.</summary>
