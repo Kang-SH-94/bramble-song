@@ -199,18 +199,8 @@ namespace BrambleSong
         private int scheduledLoops;
         private int devExitIndex;
 
-        // ---- 몸짓 방식 달래기의 소리: 키 하나 = 가락 한 토막(PhraseBook), 음은 반주 화음에서 고른다 ----
-        // 기분(Mood)마다 곡이 달라 조·화음·빠르기가 바뀐다. 칸 = Mood 번호. 달래기 시작 때 한 번씩만 만든다.
-        // calmChords는 시작 기분의 표(화음이 있는 곡인지 확인용).
-        private ChordSpan[] calmChords;
-        private readonly ChordSpan[][] moodChords = new ChordSpan[3][];
-        private readonly int[] moodBaseMidi = new int[3];
-        private readonly double[] moodStepSeconds = new double[3];
-        private readonly PhraseNote[] phraseBuffer = new PhraseNote[PhraseBook.MaxNotes];
-        // 판정 종·막힌 음·끝 화음 같은 곡 장식 소리(CalmCueBook)를 채울 칸.
-        private readonly CueNote[] cueBuffer = new CueNote[CalmCueBook.MaxCues];
-        /// <summary>괴물 부름 가락을 어디까지 예약했는지(판정 시계). 소리 자리(16개)를 미리 다 쓰지 않게 바로 앞 것만 예약한다.</summary>
-        private double cueVoicedUntil;
+        // ---- 몸짓 방식 달래기의 소리(가락 토막·부름·판정 종): 노래 테스트와 같은 코드를 쓴다(CalmVoice) ----
+        private readonly CalmVoice calmVoice = new CalmVoice();
         private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
         private VisitSummary summary;
 
@@ -1345,174 +1335,19 @@ namespace BrambleSong
         /// <summary>달래기 곡의 박별 화음 표와 가락 높이를 한 번만 만든다(누를 때마다 찾지 않게).</summary>
         private void PrepareCalmPhrases()
         {
-            calmChords = null;
-            cueVoicedUntil = 0;
-            // 기분이 바뀌면 다른 곡(다른 조·화음)으로 넘어간다. 토막·장식 소리가 지금 곡의 화음을 따르게 기분마다 표를 만든다.
-            for (int m = 0; m < moodChords.Length; m++)
-            {
-                moodChords[m] = null;
-                var song = CalmSongBook.Get(CalmSpec.Id, (Mood)m);
-                if ((Mood)m == Session.CurrentMood && Session.CurrentChart.Song != null) song = Session.CurrentChart.Song;
-                if (song == null || string.IsNullOrEmpty(song.Chords)) continue;
-                moodChords[m] = PhraseBook.ChordsPerBeat(song.Chords);
-                var pitches = song.MelodyPitches;
-                moodBaseMidi[m] = pitches != null && pitches.Length > 0 ? pitches[0] : 60;
-                moodStepSeconds[m] = song.StepSeconds;
-            }
-            calmChords = moodChords[(int)Session.CurrentMood];
+            calmVoice.Prepare(Session, CalmSpec.Id);
         }
 
-        /// <summary>
-        /// at(판정 시계)에 도는 바퀴를 찾아 그 곡의 화음과, 가장 가까운 반 박에 맞춘 시각을 돌려준다.
-        /// 바퀴는 곡 처음에서 시작하므로 박 위치는 바퀴 시작에서 센다(기분이 바뀌어 빠르기가 달라져도 맞는다).
-        /// </summary>
-        private bool CalmBeatAt(double at, out ChordSpan chord, out double snapped, out int mood)
-        {
-            chord = default(ChordSpan);
-            snapped = at;
-            mood = (int)Session.CurrentMood;
-            var loops = Session.Loops;
-            LoopEvent loop = null;
-            for (int i = loops.Count - 1; i >= 0; i--)
-            {
-                if (loops[i].StartTime <= at + 1e-6) { loop = loops[i]; break; }
-            }
-            if (loop == null && loops.Count > 0) loop = loops[0];
-            if (loop != null) mood = (int)loop.Chart.Mood;
-            var table = moodChords[mood];
-            if (table == null) { mood = (int)Session.CurrentMood; table = calmChords; }
-            if (table == null) return false;
-            double spb = loop != null ? loop.Chart.SecondsPerBeat : Session.SecondsPerBeat;
-            double origin = loop != null ? loop.StartTime : Session.StartTime;
-            double beat = PhraseBook.SnapToHalfBeat((at - origin) / spb);
-            snapped = origin + beat * spb;
-            chord = PhraseBook.ChordAt(table, System.Math.Max(0, beat));
-            return true;
-        }
-
-        /// <summary>판정 시계 시각을 소리 장치 시각으로 바꾸고, 이미 지났으면 지금 바로로 당긴다.</summary>
-        private static double CalmDspAt(double judgeTime)
-        {
-            double t = CalmSound.ToDsp(judgeTime);
-            double dspNow = AudioSettings.dspTime + 0.01;
-            return t < dspNow ? dspNow : t;
-        }
-
-        /// <summary>
-        /// 판정 소리를 곡에 얹는다: 완벽·좋음은 그 박 화음의 작은 종, 놓침·틀린 음·헛누름은 박에 맞춘 막힌 음.
-        /// 화음표가 없는 곡(옛 줄 방식 곡)은 예전 효과음을 쓴다.
-        /// </summary>
+        /// <summary>판정 소리를 곡에 얹는다(CalmVoice.JudgeSound).</summary>
         private void JudgeSound(Judgement j, double at, bool gesture)
         {
-            ChordSpan chord;
-            double snapped;
-            int mood;
-            if (Session == null || !CalmBeatAt(at, out chord, out snapped, out mood))
-            {
-                switch (j)
-                {
-                    case Judgement.Perfect: AudioService.PlaySfx(SoundKeys.CalmPerfect, gesture ? 0.25f : 0.6f); break;
-                    case Judgement.Good: AudioService.PlaySfx(SoundKeys.CalmGood, gesture ? 0.25f : 0.6f); break;
-                    case Judgement.Stray: AudioService.PlaySfx(SoundKeys.CalmEmpty, gesture ? 0.4f : 1f); break;
-                    case Judgement.Interrupt: AudioService.PlaySfx(SoundKeys.CalmEmpty, 0.5f); break;
-                    case Judgement.WrongNote:
-                    case Judgement.Miss: AudioService.PlaySfx(SoundKeys.CalmMiss); break;
-                }
-                return;
-            }
-            int n;
-            float vol;
-            switch (j)
-            {
-                // 몸짓 방식은 가락 토막 자체가 소리라 종은 작게 깐다(가락을 덮지 않게).
-                case Judgement.Perfect: n = CalmCueBook.JudgeChime(chord, true, cueBuffer); vol = gesture ? 0.6f : 1f; break;
-                case Judgement.Good: n = CalmCueBook.JudgeChime(chord, false, cueBuffer); vol = gesture ? 0.6f : 1f; break;
-                case Judgement.Stray: n = CalmCueBook.MissNote(chord, cueBuffer); vol = 0.45f; break;
-                case Judgement.Interrupt: n = CalmCueBook.MissNote(chord, cueBuffer); vol = 0.4f; break;
-                case Judgement.WrongNote:
-                case Judgement.Miss: n = CalmCueBook.MissNote(chord, cueBuffer); vol = 0.8f; break;
-                default: return;
-            }
-            AudioService.ScheduleCues(cueBuffer, n, CalmDspAt(snapped), vol);
+            calmVoice.JudgeSound(Session, j, at, gesture);
         }
 
-        /// <summary>
-        /// 가락 토막 하나를 소리 시계에 예약한다. 시작은 가장 가까운 반 박에 맞춘다(조금 일찍 누르면 박에 맞춰 나오고,
-        /// 늦게 누르면 바로 나온다). 음은 그 박의 반주 화음에서 고른다. 그래서 무엇을 눌러도 곡의 한 부분처럼 들린다.
-        /// </summary>
-        /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
-        private int heldNoteHandle = -1;
-
-        /// <param name="sustainUntil">0보다 크면 토막 끝음을 이 시각(판정 시계)까지 이어 분다(길게 누르는 몸짓). 북은 끝음 뒤를 작은 굴리기(롤)로 채운다.</param>
-        private void PlayPhrase(Instrument instrument, PhraseKind kind, double at, float volume, bool player = false, double sustainUntil = 0)
-        {
-            if (Session == null) return;
-            ChordSpan chord;
-            double snapped;
-            int mood;
-            if (!CalmBeatAt(at, out chord, out snapped, out mood)) return;
-            // snapped는 판정 시계 시각이라 소리 장치 시각으로 바꿔 예약한다(dspTime이 멈췄던 만큼 어긋남 보정).
-            double start = CalmDspAt(snapped);
-            int n = PhraseBook.Render(kind, instrument, chord, moodBaseMidi[mood], moodStepSeconds[mood], phraseBuffer);
-            bool drum = instrument == Instrument.Drum;
-            // 어울림(콤보) 동안에는 라비가 내가 친 긴 음에 화음 음(3도쯤 위)으로 같이 부른다. 짧은 꾸밈음까지 따라 하면 흐려져서 3음까지만.
-            bool hum = player && Session.IsHarmony && !drum;
-            int hums = 0;
-            double longNote = moodStepSeconds[mood] * 0.9;
-            for (int i = 0; i < n; i++)
-            {
-                var pn = phraseBuffer[i];
-                int midi = pn.Midi;
-                // 북은 가운데·높은 북을 그 박 화음 높이의 손북으로 친다. 높이 없는 북은 반주 위에서 음악이 아니라 소리로만 들린다(시험 소감).
-                if (drum && CalmCueBook.TuneDrum(chord, ref midi)) AudioService.ScheduleTone(CalmTone.Tom, midi, start + pn.Offset, pn.Velocity * volume);
-                // 긴 끝음은 길이를 넘겨 짧은 음 파일에서 툭 끊기지 않고 이어지게 한다.
-                else if (sustainUntil > 0 && i == n - 1)
-                {
-                    // 홀드: 끝음을 홀드 끝까지 늘린다(일찍 떼면 그 음만 줄인다).
-                    double len = System.Math.Max(pn.Length, CalmDspAt(sustainUntil) - (start + pn.Offset));
-                    int handle = AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume, len);
-                    if (player) heldNoteHandle = handle;
-                }
-                else AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume, pn.Length);
-                if (hum && hums < 3 && pn.Length >= longNote)
-                {
-                    AudioService.ScheduleTone(CalmTone.Hum, CalmCueBook.HarmonyAbove(chord, midi), start + pn.Offset, pn.Velocity * volume * 0.45f);
-                    hums++;
-                }
-            }
-            // 북 토막은 첫 박에 그 화음의 베이스를 받쳐 준다(박을 이끄는 북이 화음 흐름도 같이 이끌게).
-            if (drum) AudioService.ScheduleTone(CalmTone.Bass, CalmCueBook.ChordTone(chord, 0, 36), start, 0.55f * volume);
-            // 북 홀드: 북은 길게 울리지 않으니 토막 뒤를 16분음표 굴리기로 점점 세게 채워 "이어지는" 소리를 낸다.
-            if (drum && sustainUntil > 0 && n > 0)
-            {
-                double step = moodStepSeconds[mood] * 0.5;
-                double rollFrom = start + phraseBuffer[n - 1].Offset + step;
-                double rollTo = CalmDspAt(sustainUntil);
-                int count = 0;
-                for (double t = rollFrom; t < rollTo && count < 24; t += step, count++)
-                    AudioService.ScheduleNote(Instrument.Drum, PhraseBook.DrumMid, t, volume * (0.2f + 0.02f * count));
-            }
-        }
-
-        /// <summary>괴물 목소리 악기: 플레이어 악기와 다른 소리로 불러 누가 부르는지 귀로도 나뉘게 한다.</summary>
-        private Instrument MonsterVoice()
-        {
-            return CalmInstrument == Instrument.Harp ? Instrument.Flute : Instrument.Harp;
-        }
-
-        /// <summary>괴물 부름 몸짓을 그 가락으로 조용히 불러 준다(바로 앞 0.25초 안에 올 것만 예약).</summary>
+        /// <summary>괴물 부름 몸짓을 그 가락으로 조용히 불러 준다(CalmVoice.VoiceCues).</summary>
         private void VoiceCues(double now)
         {
-            if (Session == null || Session.Style != CalmStyle.GestureAnswer) return;
-            var cues = Session.Cues;
-            for (int i = 0; i < cues.Count; i++)
-            {
-                var q = cues[i];
-                if (q.Time <= cueVoicedUntil || q.Time > now + 0.25) continue;
-                cueVoicedUntil = q.Time;
-                // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
-                PlayPhrase(MonsterVoice(), q.Kind, q.Time, 0.45f, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * Session.SecondsPerBeat : 0);
-            }
+            calmVoice.VoiceCues(Session, CalmInstrument, now);
         }
 
         // 몸짓 그림 이름(그림 스레드가 괴물마다 그려 넣으면 쓰인다). 글을 매번 합치지 않게 미리 둔다.
@@ -1541,28 +1376,7 @@ namespace BrambleSong
 
         private void ScheduleMusic()
         {
-            // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
-            // 판정 시계도 그만큼(입력 보정) 늦으니 들리는 순간 누르면 딱 맞는다.
-            var loops = Session.Loops;
-            while (scheduledLoops < loops.Count)
-            {
-                var loop = loops[scheduledLoops];
-                double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
-                CalmSound.Current.ScheduleLoop(CalmSpec.Id, loop, at);
-                // 기분이 바뀌어 다른 곡으로 넘어가는 바퀴: 앞 바퀴 마지막 박에 새 곡 첫 화음으로 올라가는 장식을 깔아
-                // 뚝 끊기지 않고 마디 끝에서 자연스럽게 넘어가게 한다. (0번은 준비 박, 1번은 첫 바퀴라 건너뛴다.)
-                if (scheduledLoops >= 2 && loop.Chart.Mood != loops[scheduledLoops - 1].Chart.Mood)
-                {
-                    var table = moodChords[(int)loop.Chart.Mood];
-                    if (table != null)
-                    {
-                        double spb = loop.Chart.SecondsPerBeat;
-                        int n = CalmCueBook.Pickup(table[0], spb, cueBuffer);
-                        AudioService.ScheduleCues(cueBuffer, n, System.Math.Max(at - spb, AudioSettings.dspTime + 0.02));
-                    }
-                }
-                scheduledLoops++;
-            }
+            scheduledLoops = calmVoice.ScheduleLoops(Session, CalmSpec.Id, scheduledLoops);
         }
 
         private void UpdateCalm(float dt)
@@ -1614,9 +1428,7 @@ namespace BrambleSong
                     var ro = Session.Release(released, now);
                     if (ro.Judgement == Judgement.HoldBroken)
                     {
-                        AudioService.ReleaseNote(heldNoteHandle);
-                        heldNoteHandle = -1;
-                        if (CalmInstrument == Instrument.Drum) AudioService.StopPhrases(); // 북 굴리기(롤) 예약을 멈춘다
+                        calmVoice.BreakHold(CalmInstrument);
                     }
                     if (ro.Judgement != Judgement.Ignored) Judge(ro.Judgement, 0);
                     if (ro.Failed)
@@ -1639,10 +1451,10 @@ namespace BrambleSong
             var o = Session.Play(k, now);
             // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 판정을 먼저 보고 소리를 낸다(같은 프레임이라 늦지 않다):
             // 길게 누르는 몸짓을 시작했으면 토막 끝음을 홀드 끝까지 이어 분다(음이 툭 끊기지 않게).
-            if (gesture && calmChords != null)
+            if (gesture && calmVoice.HasChords)
             {
                 bool holdStarted = Session.LastHoldStartAt != holdStartedBefore && Session.Holding != null;
-                PlayPhrase(CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
+                calmVoice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
             }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
             if (o.Motif)
@@ -1700,15 +1512,7 @@ namespace BrambleSong
             AudioService.StopPhrases();
             // 실패: 반주를 천천히(2.5초) 줄이고, 라비가 힘없이 내려가는 세 음을 부른다. 징글이 곡을 끊지 않게.
             AudioService.StopCalm(2.5f);
-            ChordSpan chord;
-            double snapped;
-            int mood;
-            if (Session != null && CalmBeatAt(CalmNow, out chord, out snapped, out mood))
-            {
-                int n = CalmCueBook.Sigh(chord, moodStepSeconds[mood] * 2, cueBuffer);
-                AudioService.ScheduleCues(cueBuffer, n, CalmDspAt(snapped));
-            }
-            else AudioService.PlaySfx(SoundKeys.JingleFlee);
+            if (!calmVoice.PlaySigh(Session, CalmNow)) AudioService.PlaySfx(SoundKeys.JingleFlee);
             RememberCalm();
             Tutorial.Report(TutorialSignal.CalmFailed);
             var b = ActiveBush;
@@ -1748,17 +1552,7 @@ namespace BrambleSong
             CalmSound.Current.StopMusic();
             // 성공: 징글 대신 지금 곡의 마지막 화음 → 첫 화음으로 닫고, 라비가 따라 부른다(곡이 끝난 것처럼).
             // 다음 박에 맞춰 시작한다. 화음표가 없으면 예전 징글.
-            ChordSpan chord;
-            double snapped;
-            int mood;
-            if (Session != null && CalmBeatAt(CalmNow, out chord, out snapped, out mood) && moodChords[mood] != null)
-            {
-                double spb = moodStepSeconds[mood] * 2;
-                int n = CalmCueBook.Cadence(moodChords[mood], spb, cueBuffer);
-                double at = snapped < CalmNow ? snapped + spb * 0.5 : snapped;
-                AudioService.ScheduleCues(cueBuffer, n, CalmDspAt(at));
-            }
-            else AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
+            if (!calmVoice.PlayCadence(Session, CalmNow)) AudioService.PlaySfx(ActiveBush == null ? SoundKeys.JingleTame : SoundKeys.JingleBefriend);
             // 친해진 괴물이 기뻐서 운다(끝 화음 노래보다 작게).
             AudioService.PlaySfx(SoundKeys.MonsterCall(CalmSpec.Id), 0.45f);
             if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
