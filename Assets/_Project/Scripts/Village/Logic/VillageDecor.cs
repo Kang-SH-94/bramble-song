@@ -21,20 +21,21 @@ namespace BrambleSong.Logic
         private const int DecorStageSalt = 0x5EC0;
 
         /// <summary>
-        /// 덩어리 중심 후보(타일). 가장자리를 두르고, 건물 뒤·빈 구석을 채운다.
+        /// 안쪽 장식 덩어리 중심 후보(타일). 둘레의 숲은 ForestRows가 따로 채운다.
         /// 중심이 보호 구역에 걸려도 덩어리 안의 각 장식을 따로 검사해서 걸리는 것만 뺀다.
         /// </summary>
         private static readonly float[] ClusterCenters =
         {
-            // 위 가장자리
-            -13.5f, 7.6f,  -10f, 7.8f,  -6.5f, 7.6f,  -3f, 7.8f,  0.5f, 7.6f,  4f, 7.8f,  7.5f, 7.6f,  11f, 7.8f,  14f, 7.4f,
-            // 아래 가장자리 (출구 둘레는 보호 구역이라 비워진다)
-            -13.5f, -7.8f,  -10f, -7.9f,  -7f, -7.8f,  0.5f, -7.9f,  4f, -7.9f,  7.5f, -7.9f,  11f, -7.9f,  14f, -7.6f,
-            // 왼쪽·오른쪽 가장자리
-            -14.4f, 4.5f,  -14.4f, -1f,  -14.4f, -4.5f,  14.4f, 4f,  14.4f, 0.5f,  14.4f, -3.5f,
-            // 안쪽 빈 구석
-            0f, 4.4f,  5.5f, 4.6f,  -7.5f, 5f,  -7f, -2f,  -0.5f, -2.5f,  -0.5f, -6f,  -8f, -6.8f,
+            // 건물 뒤(숲과 지붕 사이)
+            -10.4f, 5.2f,  -4.6f, 5.4f,  2.6f, 5.2f,  8.2f, 5.4f,
+            // 길 사이 빈터와 아래 숲 앞
+            -7.0f, -1.4f,  0.4f, -1.2f,  -8.6f, -6.6f,  0.2f, -6.8f,  -11.6f, -0.6f,  11.6f, 4.4f,
         };
+
+        /// <summary>숲 줄: (시작 x, 끝 x, y) 또는 세로 줄 (x, 시작 y, 끝 y). 침엽수를 촘촘히 두 겹으로 둘러 맵 경계를 자연스럽게 막는다.</summary>
+        private static readonly float[] ForestRowsH = { -14.6f, 14.6f, 7.9f,  -14.0f, 14.0f, 6.8f,  -14.6f, 14.6f, -8.0f,  -14.0f, 14.0f, -7.1f };
+        private static readonly float[] ForestRowsV = { -14.5f, -6.2f, 6.2f,  -13.3f, -6.0f, 6.0f,  14.5f, -6.2f, 6.2f,  13.3f, -6.0f, 6.0f };
+        private const float ForestSpacing = 1.2f;
 
         public static bool Blocks(DecorKind k)
         {
@@ -51,16 +52,20 @@ namespace BrambleSong.Logic
         {
             var list = new List<DecorItem>();
             var rng = new SeededRandom(unchecked(seed * 92821 + DecorStageSalt));
+            // 1) 둘레 숲: 줄마다 조금씩 흔들어 반듯한 벽처럼 보이지 않게 한다. 출구 둘레는 보호 구역이라 저절로 비워진다.
+            for (int r = 0; r < ForestRowsH.Length; r += 3)
+                for (float x = ForestRowsH[r]; x <= ForestRowsH[r + 1]; x += ForestSpacing)
+                    TryAdd(list, DecorKind.Tree, x + (float)(rng.NextDouble() - 0.5) * 0.4f, ForestRowsH[r + 2] + (float)(rng.NextDouble() - 0.5) * 0.3f);
+            for (int r = 0; r < ForestRowsV.Length; r += 3)
+                for (float y = ForestRowsV[r + 1]; y <= ForestRowsV[r + 2]; y += ForestSpacing)
+                    TryAdd(list, DecorKind.Tree, ForestRowsV[r] + (float)(rng.NextDouble() - 0.5) * 0.3f, y + (float)(rng.NextDouble() - 0.5) * 0.4f);
+            // 2) 안쪽 덩어리: 바위나 덤불 하나가 중심(길을 막지 않게 작게), 둘레에 덤불·꽃·풀.
             for (int c = 0; c < ClusterCenters.Length; c += 2)
             {
                 float cx = ClusterCenters[c] + (float)(rng.NextDouble() - 0.5) * 1.2f;
                 float cy = ClusterCenters[c + 1] + (float)(rng.NextDouble() - 0.5) * 0.8f;
-                bool edge = cx < -13.8f || cx > 13.8f || cy > 7f || cy < -7f;
-                // 가장자리 덩어리는 나무가 중심, 안쪽 덩어리는 바위나 덤불이 중심(길을 막지 않게 작게).
-                DecorKind core = edge ? DecorKind.Tree : (rng.NextDouble() < 0.4 ? DecorKind.Rock : DecorKind.Bush);
-                int cores = edge ? 3 + (int)(rng.NextDouble() * 3) : 1;
-                for (int i = 0; i < cores; i++)
-                    TryAdd(list, core, cx + (float)(rng.NextDouble() - 0.5) * 3.2f, cy + (float)(rng.NextDouble() - 0.5) * 1.4f);
+                DecorKind core = rng.NextDouble() < 0.4 ? DecorKind.Rock : DecorKind.Bush;
+                TryAdd(list, core, cx + (float)(rng.NextDouble() - 0.5) * 3.2f, cy + (float)(rng.NextDouble() - 0.5) * 1.4f);
                 // 중심 둘레에 덤불·꽃·풀을 빽빽하게.
                 int smalls = 6 + (int)(rng.NextDouble() * 5);
                 for (int i = 0; i < smalls; i++)

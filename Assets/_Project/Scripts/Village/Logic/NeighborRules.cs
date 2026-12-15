@@ -36,10 +36,11 @@ namespace BrambleSong.Logic
         {
             switch (id)
             {
-                case NeighborId.Bori: x = -6.4f; y = 2.6f; return;
-                case NeighborId.Miru: x = -13.4f; y = -2.2f; return;
+                // 마을 3판 배치: 건물 사이 빈터와 길가에 선다(밑동·문 앞을 막지 않게).
+                case NeighborId.Bori: x = -7.5f; y = 2.4f; return;
+                case NeighborId.Miru: x = -11.8f; y = -2.6f; return;
                 case NeighborId.Daon: x = 2.1f; y = -2.2f; return;
-                default: x = 2.8f; y = 2.6f; return;
+                default: x = 5.5f; y = 2.4f; return;
             }
         }
 

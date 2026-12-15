@@ -55,33 +55,33 @@ namespace BrambleSong.Logic
         /// <summary>아래쪽 가운데 길 끝: 여기로 걸어가면 서식지 지도로 간다.</summary>
         public static readonly TileRect Exit = new TileRect(-4.5f, -HalfHeight, 2f, 0.8f);
 
-        /// <summary>괴물이 노는 목장 울타리 안. 플레이어는 들어가지 않는다(울타리가 막는다).</summary>
-        public static readonly TileRect Pen = new TileRect(3f, -5.8f, 10.5f, 6.3f);
+        /// <summary>라비가 노는 목장 울타리 안(오른쪽 아래). 플레이어는 들어가지 않는다(울타리가 막는다).</summary>
+        public static readonly TileRect Pen = new TileRect(3f, -6.2f, 9f, 5.4f);
 
-        // 건물 밑동(막히는 곳). 그림은 밑동 가운데를 기준점(Pivot)으로 놓는다.
-        // 가로는 그림 폭과 같게(목장 64px = 4타일, 나머지 48px = 3타일), 세로는 그림 높이(37~44px)보다 조금 낮게 해서
-        // 지붕 끝은 막지 않는다. 보이는 벽보다 바깥에서 막히지 않게 한다 (작업 규칙 10번).
-        private static readonly TileRect RanchFoot = new TileRect(9f, 2.4f, 4f, 2f);
-        private static readonly TileRect WorkshopFoot = new TileRect(-5f, 2.2f, 3f, 2f);
-        private static readonly TileRect NurseryFoot = new TileRect(-12f, -3.4f, 3f, 2f);
-        private static readonly TileRect CabinFoot = new TileRect(-12.5f, 2.2f, 3f, 2f);
-        // 의뢰 게시판: 윗길 바로 위, 공방과 목장 사이 빈터. 그림 24px = 1.5타일, 기둥 두 개라 밑동은 얇게.
-        private static readonly TileRect BoardFoot = new TileRect(0.5f, 2.3f, 1.5f, 0.5f);
-        // 장터(떠돌이 상인 좌판): 아랫길 바로 위, 부화장과 큰길 사이. 그림 40px = 2.5타일. 상인이 없는 날도 빈 좌판이 서 있어서 늘 막힌다.
-        private static readonly TileRect StallFoot = new TileRect(-8f, -3.4f, 2.5f, 1.2f);
-        // 무대(하모니 밴드): 윗길 위, 의뢰 게시판과 목장 사이. 그림 64px = 4타일. 왼쪽 이웃 소소(2.8, 2.6)와 0.8타일 넘게 띄운다.
-        // 마루가 낮은 열린 무대라 밑동도 낮게 잡는다(뒤 가림막 위는 막지 않는다).
-        private static readonly TileRect StageFoot = new TileRect(3.9f, 2.3f, 4f, 1.6f);
+        // 마을 3판 배치: 숲이 둘레를 감싸고, 윗줄에 큰 건물이 나란히 서고, 아래쪽에 오두막·장터·목장 우리가 있다.
+        // 건물 밑동(막히는 곳)은 그림의 벽 폭에 맞춘다(지붕 처마·사일로 옆 팻말은 막지 않는다). 그림은 밑동 가운데를 기준점으로 놓는다.
+        // 보이는 벽보다 바깥에서 막히지 않게 한다 (작업 규칙 10번). 그림 폭: 공방 74px 벽, 목장 50px 벽, 부화장 44px 돔, 오두막 54px 벽.
+        private static readonly TileRect NurseryFoot = new TileRect(-11.2f, 2f, 2.8f, 1.6f);
+        private static readonly TileRect WorkshopFoot = new TileRect(-6.6f, 2f, 4.6f, 1.8f);
+        // 의뢰 게시판: 공방과 무대 사이, 윗길 바로 위. 그림 24px = 1.5타일, 기둥 두 개라 밑동은 얇게.
+        private static readonly TileRect BoardFoot = new TileRect(-1.5f, 2.2f, 1.5f, 0.5f);
+        // 무대(하모니 밴드): 마루가 낮은 열린 무대라 밑동도 낮게 잡는다(뒤 가림막 위는 막지 않는다).
+        private static readonly TileRect StageFoot = new TileRect(0.6f, 2f, 4f, 1.6f);
+        private static readonly TileRect RanchFoot = new TileRect(6.4f, 2f, 3.2f, 1.8f);
+        private static readonly TileRect CabinFoot = new TileRect(-10.6f, -4f, 3.4f, 1.6f);
+        // 장터(떠돌이 상인 좌판): 아랫길 위, 큰길 오른쪽. 상인이 없는 날도 빈 좌판이 서 있어서 늘 막힌다.
+        private static readonly TileRect StallFoot = new TileRect(-1.5f, -3.8f, 2.5f, 1.2f);
 
         /// <summary>
-        /// 길(보호 구역). 장식을 놓지 않고, 모든 문과 출구가 이 길로 이어진다.
-        /// 큰길은 출구에서 위로, 윗길은 오두막·공방·목장 문 앞을 지나고, 아랫길은 부화장 문 앞으로 간다.
+        /// 길(보호 구역). 장식을 놓지 않고, 모든 문과 출구가 이 길로 이어진다(끊긴 길 없음).
+        /// 큰길은 출구에서 위로 올라 윗길과 만나고, 윗길은 부화장·공방·게시판·무대·목장 문 앞을 지나고,
+        /// 아랫길은 오두막 문에서 큰길을 건너 장터 앞까지 간다.
         /// </summary>
         public static readonly TileRect[] Paths =
         {
-            new TileRect(-4.5f, -HalfHeight, 2f, HalfHeight + 2f),
-            new TileRect(-12.5f, 0.6f, 25f, 1.4f),
-            new TileRect(-12f, -5f, 9.5f, 1.4f),
+            new TileRect(-4.5f, -HalfHeight, 2f, HalfHeight + 1.8f),
+            new TileRect(-11.6f, 0.4f, 22.4f, 1.4f),
+            new TileRect(-11f, -5.4f, 12.6f, 1.4f),
         };
 
         /// <summary>길 위인지(발소리를 자갈 소리로 바꿀 때 쓴다).</summary>
