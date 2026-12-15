@@ -24,14 +24,18 @@ namespace BrambleSong.UI
         private UiRect[] rects = new UiRect[0];
         private int rectsForW, rectsForH;
         private string title, help, playHelp, lastResult;
-        private string keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
+        private string keyNav, keyConfirm, keyBack, actNav, actPlay, actBack, keyGrade, actGrade, gradeText;
+        // 악기 단계(1 나무 4키, 2 전자 6키, 3 신시사이저 8키). 왜: 2·3단계 음색·키를 공방 없이 바로 들어 보게(사용자 "테스트 가능하게").
+        private int grade = 1;
+        private System.Func<Instrument, int> previousGrade;
+        private System.Func<Instrument, int> gradeLookup;
 
         // 연주 중 상태 (ICalmView: CalmHud가 그대로 그린다)
         public CalmSession Session { get; private set; }
         public MonsterSpec CalmSpec { get; private set; }
         public Instrument CalmInstrument { get; private set; }
-        /// <summary>노래 테스트는 1단계 악기(4키)로 친다.</summary>
-        public int CalmKeyCount { get { return 4; } }
+        /// <summary>고른 악기 단계의 키 수(4·6·8).</summary>
+        public int CalmKeyCount { get { return BuildingRules.KeyCountFor(grade); } }
         public double CalmNow { get { return CalmSound.JudgeNow; } }
         public float Elapsed { get { return Time.unscaledTime; } }
         public int LastLane { get; private set; } = -1;
@@ -75,6 +79,10 @@ namespace BrambleSong.UI
             // 일시정지(타이틀이 깔려 있음) 중에도 달래기 곡과 리듬 키가 돌게 한다. 닫을 때 되돌린다.
             AudioService.SetCalmPlaysWhilePaused(true);
             SetRhythmKeys(true);
+            // 악기 음색 단계를 이 화면이 고른 값으로 바꾸고, 닫을 때 저장 기준(GameRoot)으로 되돌린다.
+            previousGrade = AudioService.InstrumentGrade;
+            if (gradeLookup == null) gradeLookup = GradeOf;
+            AudioService.InstrumentGrade = gradeLookup;
             base.OnOpen();
         }
 
@@ -84,7 +92,10 @@ namespace BrambleSong.UI
             AudioService.EndCalmFocus(); // 혹시 남은 달래기 상태도 풀어 타이틀 배경음악을 되돌린다
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
+            AudioService.InstrumentGrade = previousGrade;
         }
+
+        private int GradeOf(Instrument instrument) { return grade; }
 
         private static void SetRhythmKeys(bool on)
         {
@@ -110,6 +121,9 @@ namespace BrambleSong.UI
             actNav = Loc.Get("dev.songtest.pick");
             actPlay = Loc.Get("dev.songtest.play");
             actBack = Loc.Get("action.cancel");
+            keyGrade = GameInput.KeyLabel(GameInput.TabPrev) + "/" + GameInput.KeyLabel(GameInput.TabNext);
+            actGrade = Loc.Get("dev.songtest.grade_pick");
+            GradeText();
             for (int i = 0; i < specs.Count; i++) RowText(i);
         }
 
@@ -121,13 +135,18 @@ namespace BrambleSong.UI
             rowText[i] = HintText.MonsterName(specs[i].Id) + "   ◀ " + HintText.MoodName(m) + " ▶   " + Mathf.RoundToInt((float)chart.Bpm) + " BPM";
         }
 
+        private void GradeText()
+        {
+            gradeText = Loc.Format("dev.songtest.grade", Loc.Get("instrument.grade." + grade), CalmKeyCount);
+        }
+
         private void EnsureRects()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             if (rects.Length == specs.Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.GridList(w, h, specs.Count, 70);
+            rects = MenuLayout.GridList(w, h, specs.Count, 88); // 위 세 줄(제목·도움말·악기 단계) 아래부터
         }
 
         protected override void Step(int index, int direction)
@@ -189,6 +208,14 @@ namespace BrambleSong.UI
         {
             if (Session == null)
             {
+                int d = GameInput.TabNext.WasPressedThisFrame() ? 1 : GameInput.TabPrev.WasPressedThisFrame() ? -1 : 0;
+                if (d != 0)
+                {
+                    grade = (grade - 1 + d + 3) % 3 + 1;
+                    GradeText();
+                    UiAudio.Play(UiSfx.Move);
+                    return;
+                }
                 base.Tick();
                 return;
             }
@@ -295,6 +322,7 @@ namespace BrambleSong.UI
             EnsureRects();
             MenuDraw.Text(new UiRect(0, 16, w, 28), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             MenuDraw.Text(new UiRect(0, 44, w, 20), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            MenuDraw.Text(new UiRect(0, 64, w, 20), gradeText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             for (int i = 0; i < specs.Count; i++)
                 MenuDraw.Item(rects[i], rowText[i], i == Selected, true, TextAnchor.MiddleCenter);
             if (lastResult != null && rects.Length > 0)
@@ -306,9 +334,10 @@ namespace BrambleSong.UI
             }
 
             var bar = MenuLayout.BottomBar(w, h);
-            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
+            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyGrade, actGrade) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
             int x = bar.X + (bar.W - total) / 2;
             x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);
+            x = MenuDraw.KeyHint(x, bar.Y, keyGrade, actGrade);
             x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actPlay);
             MenuDraw.KeyHint(x, bar.Y, keyBack, actBack);
         }
