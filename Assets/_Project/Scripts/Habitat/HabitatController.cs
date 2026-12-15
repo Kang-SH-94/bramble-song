@@ -781,7 +781,7 @@ namespace BrambleSong
                 bool owned = save.OwnedInstruments.Contains(targetProbe.Found.Value);
                 PlayResult(PlayVerdict.Fail, Hud.Format("play.target_other", "숨은 라비: {0} 좋아해요", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
                 Say(owned
-                    ? Hud.Format("habitat.known_switch", "이 라비는 {0} 좋아해요. Q로 악기를 바꿔요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를"))
+                    ? Hud.Format("habitat.known_switch", "이 라비는 {0} 좋아해요. [{1}]로 악기를 바꿔요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를"), PlayInput.KeyName("SwitchInstrument"))
                     : Hud.Format("habitat.need_instrument", "이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
                 return;
             }
@@ -819,7 +819,7 @@ namespace BrambleSong
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
                     PlayResult(PlayVerdict.Fail, Hud.Format("play.target_no", "숨은 라비: {0}에는 반응이 없어요", HintText.InstrumentName(inst)));
                     if (AddTargetAlert(b)) return;
-                    Say(Hud.Format("habitat.no_reaction_switch", "{0}에는 반응이 없어요. Q로 다른 악기를 꺼내 봐요.", HintText.InstrumentName(inst)));
+                    Say(Hud.Format("habitat.no_reaction_switch", "{0}에는 반응이 없어요. [{1}]로 다른 악기를 꺼내 봐요.", HintText.InstrumentName(inst), PlayInput.KeyName("SwitchInstrument")));
                     break;
                 case ProbeResult.NoOwnedInstrumentFits:
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
@@ -2038,7 +2038,7 @@ namespace BrambleSong
             Fierce.Doze.sprite = guardDoze0;
             Fierce.Doze.sortingOrder = 60;
             Fierce.Doze.enabled = false;
-            Say(Hud.Format("guard.appear", "{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 E로 달래 보세요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
+            Say(Hud.Format("guard.appear", "{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 [{1}]로 달래 보세요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
         }
 
         /// <summary>
@@ -2081,7 +2081,7 @@ namespace BrambleSong
             {
                 f.NextBlockSay = Elapsed + 4f;
                 AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.5f);
-                Say(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, E로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
+                Say(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, [{1}]로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
             }
         }
 
@@ -2174,7 +2174,7 @@ namespace BrambleSong
                             wonFight = true;
                             AudioService.PlaySfx(SoundKeys.FierceTired);
                             PlayHabitatMusic();
-                            Say(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 E로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가")));
+                            Say(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
                         }
                     }
                     if (d < FierceAttackRange * 0.7f) goal = cp;
