@@ -11,18 +11,7 @@ namespace BrambleSong
     public static class GestureCalmHud
     {
         /// <summary>몸짓(가락) 종류별 색: 꼬리(내려오는 가락), 앞발(화음), 귀(튀는 가락), 고개(떨림). 노트 길 색과 같은 순서.</summary>
-        public static readonly Color[] KindColors =
-        {
-            new Color(0.55f, 0.8f, 0.95f),
-            new Color(0.6f, 0.9f, 0.55f),
-            new Color(0.98f, 0.82f, 0.4f),
-            new Color(0.95f, 0.55f, 0.6f),
-            // 6·8키: 발(껑충), 몸(돌기), 등(오르기), 입(숨 고르기). 앞 넷과 헷갈리지 않게 색상환의 빈자리 색.
-            new Color(0.75f, 0.6f, 0.95f),
-            new Color(0.5f, 0.88f, 0.82f),
-            new Color(0.98f, 0.66f, 0.42f),
-            new Color(0.78f, 0.78f, 0.72f),
-        };
+        public static readonly Color[] KindColors = CalmCabinet.LaneColors; // 6·8키 넷(발·몸·등·입)은 앞 넷과 헷갈리지 않게 색상환의 빈자리 색. 색은 CalmCabinet 한곳에서 정한다
 
         private static readonly string[] PartKeys =
         {
@@ -153,6 +142,20 @@ namespace BrambleSong
             return 0;
         }
 
+        /// <summary>박마다 숨 쉬듯 밝아지는 정도(0~0.1). 마디 첫 박은 더. CalmHud가 유리 바탕에 더한다.</summary>
+        public static float BeatPulse(CalmSession ses, double now)
+        {
+            if (ses == null || ses.Style != CalmStyle.GestureAnswer) return 0f;
+            double spb = ses.SecondsPerBeat;
+            int cycle;
+            double cb = ses.CycleBeat(now, out cycle);
+            bool counting = ses.IsCountingDown(now);
+            float beatPhase = (float)(cb - System.Math.Floor(cb));
+            if (counting) beatPhase = (float)(((now - ses.CountInStart) / spb) % 1.0);
+            bool barStart = !counting && ((int)System.Math.Floor(cb)) % 4 == 0;
+            return Mathf.Clamp01(1f - beatPhase * 5f) * (barStart ? 0.08f : 0.04f);
+        }
+
         /// <summary>노트 길 자리(lanes)에 몸짓 방식 화면을 그린다. keyRow는 아래 키 칸 높이(배율 1).</summary>
         public static void Draw(ICalmView c, Rect lanes, float s, float keyRow)
         {
@@ -164,25 +167,8 @@ namespace BrambleSong
             int cycle;
             double cb = ses.CycleBeat(now, out cycle);
             bool counting = ses.IsCountingDown(now);
-            bool harmony = ses.IsHarmony;
 
-            // ---- 바탕: 박마다 숨 쉬듯 밝아진다(마디 첫 박은 더). 어울림이면 금빛 ----
-            float beatPhase = (float)(cb - System.Math.Floor(cb));
-            if (counting) beatPhase = (float)(((now - ses.CountInStart) / spb) % 1.0);
-            bool barStart = !counting && ((int)System.Math.Floor(cb)) % 4 == 0;
-            float pulse = Mathf.Clamp01(1f - beatPhase * 5f) * (barStart ? 0.10f : 0.05f);
-            var bg = harmony ? new Color(0.22f, 0.18f, 0.08f) : new Color(0.07f, 0.1f, 0.085f);
-            Hud.Box(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, lanes.height + 8 * s), 0.9f);
-            Hud.Fill(lanes, bg + new Color(pulse, pulse, pulse * 0.8f, 0));
-            // 위아래로 옅은 띠를 깔아 판이 평평해 보이지 않게(한 장 그림 대신 칠 두 겹).
-            Hud.Fill(new Rect(lanes.x, lanes.y, lanes.width, 3 * s), new Color(1, 1, 1, 0.05f));
-            if (harmony)
-            {
-                float sh = 0.25f + 0.15f * Mathf.Sin(t * 6f);
-                var gold = new Color(1f, 0.85f, 0.4f, sh);
-                Hud.Fill(new Rect(lanes.x - 4 * s, lanes.y - 4 * s, lanes.width + 8 * s, 2 * s), gold);
-                Hud.Fill(new Rect(lanes.x - 4 * s, lanes.yMax + 2 * s, lanes.width + 8 * s, 2 * s), gold);
-            }
+            // 바탕(유리·장 틀·박마다 숨 쉬는 빛)은 CalmHud가 CalmCabinet.DrawFrame으로 먼저 그린다(BeatPulse).
 
             float slotW = lanes.width / 4f;
             float y = lanes.y + 6 * s;
@@ -293,16 +279,16 @@ namespace BrambleSong
             float keyW = lanes.width / columns.Length;
             var ev = Event.current;
             int lastColumn = -1;
+            var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var nameStyle = Hud.Style(11, TextAnchor.UpperCenter);
+            CalmCabinet.KeyRow(new Rect(lanes.x, keyY, lanes.width, keyRow * s), s);
             for (int col = 0; col < columns.Length; col++)
             {
                 int i = columns[col];
                 if (i == c.LastLane) lastColumn = col;
-                var cell = new Rect(lanes.x + col * keyW + 1, keyY, keyW - 2, keyRow * s);
+                var cell = new Rect(lanes.x + col * keyW, keyY, keyW, keyRow * s);
                 bool pressed = c.LastLane == i && t - c.LastLaneAt < 0.14f;
-                Hud.Fill(cell, pressed ? KindColors[i] * 0.85f : new Color(0.13f, 0.19f, 0.15f));
-                Hud.Fill(new Rect(cell.x, cell.y, cell.width, 2 * s), KindColors[i] * (pressed ? 1f : 0.6f));
-                Label(new Rect(cell.x, cell.y + 2 * s, cell.width, 16 * s), CalmHud.RhythmKeyLabel(i), 11, Color.white, true);
-                Label(new Rect(cell.x, cell.y + 17 * s, cell.width, 16 * s), PartName(i), 11, new Color(0.95f, 0.92f, 0.84f));
+                CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(i), PartName(i), KindColors[i], pressed, s, keyStyle, nameStyle);
                 // 마우스로 키 칸을 누르면 그 키를 누른 것으로 친다(작업 규칙: 마우스로도 할 수 있게).
                 if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
                 {
@@ -473,32 +459,29 @@ namespace BrambleSong
         private static void DrawHoldTail(Rect mark, float slotW, double holdBeats, int kind, float s, float baseAlpha, float fill, float alpha)
         {
             var col = kind >= 0 ? KindColors[kind] : new Color(0.95f, 0.4f, 0.35f);
-            float x0 = mark.center.x;
+            // 점선 리본(CalmCabinet.HoldRibbon): 줄 방식 홀드와 같은 모양. 끝 작은 방울이 떼는 자리.
             float w = (float)holdBeats * slotW;
-            float h = Mathf.Max(2, Mathf.Round(mark.height * 0.35f));
-            var bar = new Rect(x0, mark.center.y - h / 2, w, h);
-            Hud.Fill(bar, new Color(col.r, col.g, col.b, baseAlpha));
-            if (fill > 0) Hud.Fill(new Rect(bar.x, bar.y, bar.width * fill, bar.height), new Color(col.r, col.g, col.b, 0.9f * alpha));
-            // 끝 표시: 띠 끝의 짧은 세로 눈금(어디서 떼는지 보이게).
-            Hud.Fill(new Rect(bar.xMax - Mathf.Max(1, s), bar.y - 2 * s, Mathf.Max(1, 2 * s), bar.height + 4 * s), new Color(col.r, col.g, col.b, Mathf.Max(baseAlpha, 0.6f * alpha)));
+            float h = Mathf.Max(4f, Mathf.Round(mark.height * 0.35f / s));
+            var from = new Vector2(mark.center.x, Mathf.Round(mark.center.y));
+            CalmCabinet.HoldRibbon(from, new Vector2(from.x + w, from.y), h, col, baseAlpha, fill, alpha, s);
         }
 
         /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>
         private static void DrawMark(Rect r, int kind, float s, float scale, float alpha)
         {
+            // 둥근 소리 방울(줄 방식 노트와 같은 모양) + 가운데 크림 속에 몸짓 이름(어두운 글).
             var col = KindColors[kind];
-            var rr = new Rect(r.center.x - r.width * scale / 2, r.center.y - r.height * scale / 2, r.width * scale, r.height * scale);
-            Hud.Fill(rr, new Color(col.r * 0.5f, col.g * 0.5f, col.b * 0.5f, 0.9f * alpha));
-            Hud.Fill(new Rect(rr.x + 1 * s, rr.y + 1 * s, rr.width - 2 * s, rr.height - 2 * s), new Color(col.r, col.g, col.b, 0.85f * alpha));
-            Label(rr, PartName(kind), 11, new Color(0.1f, 0.12f, 0.1f, alpha), true);
+            float d = Mathf.Min(r.width, r.height) / s * scale;
+            CalmCabinet.Note(r.center, d, col, alpha, s);
+            Label(r, PartName(kind), 11, new Color(0.1f, 0.12f, 0.1f, alpha), true);
         }
 
         private static void Ring(Vector2 c, float r, float w, Color col)
         {
-            Hud.Fill(new Rect(c.x - r, c.y - r, r * 2, w), col);
-            Hud.Fill(new Rect(c.x - r, c.y + r - w, r * 2, w), col);
-            Hud.Fill(new Rect(c.x - r, c.y - r, w, r * 2), col);
-            Hud.Fill(new Rect(c.x + r - w, c.y - r, w, r * 2), col);
+            // 둥근 고리(예전 네모 고리 대신). w는 예전 두께 인자: 고리 텍스처가 1픽셀이라 두 겹 그린다.
+            float px = Hud.UiScale;
+            CalmCabinet.RingAt(c, 2 * r / px, col, px);
+            if (w > px) CalmCabinet.RingAt(c, 2 * r / px - 2, col, px);
         }
 
         private static void Sparks(Vector2 at, Color col, int count, float speed, float t)
