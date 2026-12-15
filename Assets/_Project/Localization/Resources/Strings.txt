@@ -291,7 +291,6 @@ habitat.fled_hint	오늘 이 서식지에서는 다시 안 나와요. 다른 서
 habitat.ranch_full	목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요.	The ranch is full. Expand it in the village or sell a Labi to make room.	牧場がいっぱいです。村で牧場を広げるか、ラビを売って場所を空けましょう。	牧场满了。在村子里扩建牧场，或卖掉拉比腾出位置。
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
 habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
-habitat.empty_bush	아무것도 없는 덤불이에요.	Nothing in this bush.	何もない茂みです。	这个草丛里什么也没有。
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
 habitat.need_instrument	이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.	This Labi likes the {0}. Make one at the village workshop.	このラビは{0}が好きです。村の楽器工房で作ってきましょう。	这只拉比喜欢{0}。去村子的乐器工坊做一个吧。
 habitat.probe_start	어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요.	Which sound will it like? Pick an instrument with the number keys.	どんな楽器が好きかな？数字キーで楽器を選んで聞かせましょう。	它会喜欢哪种乐器呢？用数字键选择乐器演奏。
@@ -952,8 +951,6 @@ zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏
 zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
 zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
 play.nobody	가까이 들은 것이 없어요	Nothing nearby heard it	近くで聞いたものはいない	附近没有谁听到
-play.bush_fav	덤불: 좋아하는 가락! 재료 두 배	Bush: favorite tune! Double materials	茂み：好きな節！素材2倍	灌木：喜欢的旋律！材料翻倍
-play.bush	덤불이 답했어요	The bushes answered	茂みが応えた	灌木回应了
 play.ranch_full	숨은 라비: 목장이 가득 찼어요	Hidden Labi: the ranch is full	隠れたラビ：牧場がいっぱい	藏着的拉比：牧场满了
 play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れたラビ：{0}が好き	藏着的拉比：喜欢{0}
 play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！
@@ -982,3 +979,6 @@ play.herd	무리: 귀를 기울여요	Herd: they're listening	群れ：耳を傾
 play.herd_ok	무리: 성공, 가까이 왔어요!	Herd: success, they came close!	群れ：成功、近くに来た！	兽群：成功，靠近了！
 play.lost_wrong	길 잃은 라비: 우는 가락과 달라요	Lost Labi: not the tune it cried	迷子のラビ：鳴いた節と違う	迷路的拉比：和它的叫声旋律不同
 play.lost_ok	길 잃은 라비: 성공, 따라와요!	Lost Labi: success, it follows you!	迷子のラビ：成功、ついてくる！	迷路的拉比：成功，跟上来了！
+play.bush_n	덤불: 재료 +{0}	Bush: materials +{0}	茂み：素材 +{0}	灌木：材料 +{0}
+play.bush_fav_n	덤불: 좋아하는 가락! 재료 +{0}	Bush: favorite tune! Materials +{0}	茂み：好きな節！素材 +{0}	灌木：喜欢的旋律！材料 +{0}
+play.bush_trace	덤불: 라비 흔적을 찾았어요	Bush: found a Labi trace	茂み：ラビの痕跡を見つけた	灌木：发现了拉比的痕迹
