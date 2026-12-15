@@ -53,6 +53,11 @@ namespace BrambleSong.Village
         private readonly string[] recordSongNames = new string[BandSongBook.Order.Length];
         private readonly string[,] recordCells = new string[BandSongBook.Order.Length, BandChart.DifficultyCount];
         private const float WeeklyH = 104, RecordRowH = 20;
+        private string boardTitle, boardEmpty;
+        private readonly string[] boardRows = new string[LocalBandLeaderboard.Keep];
+        private readonly string[] boardMods = new string[LocalBandLeaderboard.Keep];
+        private int boardCount;
+        private readonly List<BandBoardEntry> boardList = new List<BandBoardEntry>();
         // 연습 탭
         private const int MaxBars = 16; // 곡 마디 수 상한(지금 곡은 9마디). 넘으면 버튼이 이 수까지만
         private readonly string[] barLabels = new string[MaxBars];
@@ -125,6 +130,7 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
+            foreach (var e in save.BandBoard) now = now * 31 + e.Score;
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
             for (int i = 0; i < save.BandSeats.Count; i++) now = now * 31 + save.BandSeats[i];
             now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + save.BandPracticeSpeed * 2 + (save.BandPracticeLoop ? 1 : 0);
@@ -425,7 +431,7 @@ namespace BrambleSong.Village
         /// <summary>기록 탭 높이(논리 픽셀). 순위표 칸을 더할 때 여기만 늘린다.</summary>
         private float RecordsHeight()
         {
-            return 4 + 20 + WeeklyH + 10 + 20 + BandSongBook.Order.Length * (RecordRowH + 2) + 6;
+            return 4 + 20 + WeeklyH + 10 + 20 + BandSongBook.Order.Length * (RecordRowH + 2) + 10 + 20 + LocalBandLeaderboard.Keep * (RecordRowH + 2) + 6;
         }
 
         private void RebuildRecords(SaveData save)
@@ -443,6 +449,28 @@ namespace BrambleSong.Village
                 : VillageText.Get("band.weekly.state_open", "오늘 공연 보상을 받은 뒤에도 의뢰는 도전할 수 있어요");
             weeklyPickLabel = VillageText.Get("band.weekly.pick", "이 곡으로 맞추기");
             recordsTitle = VillageText.Get("band.records.title", "곡별 최고 랭크 (★ 풀 콤보)");
+
+            // 순위표: 악단 탭에서 고른 곡 × 난이도. 지금은 내 기록 상위 5개(스팀 순위표는 출시 때 같은 자리에).
+            var song = SelectedSong;
+            var diff = SelectedDifficulty;
+            boardTitle = VillageText.Format(concert != null && concert.Board.Online ? "band.board.title_online" : "band.board.title",
+                concert != null && concert.Board.Online ? "순위표 · {0} {1}" : "내 순위표 · {0} {1} (상위 5)", SongName(song), DifficultyName(diff));
+            boardEmpty = VillageText.Get("band.board.empty", "아직 기록이 없어요. 공연을 끝내면 여기에 남아요");
+            boardCount = 0;
+            if (concert != null)
+            {
+                concert.Board.Top(save, song, diff, LocalBandLeaderboard.Keep, boardList);
+                boardCount = boardList.Count;
+                for (int i = 0; i < boardCount; i++)
+                {
+                    var e = boardList[i];
+                    string who = string.IsNullOrEmpty(e.Name) ? VillageText.Format("band.board.day", "{0}일째", e.Day) : e.Name;
+                    boardRows[i] = VillageText.Format("band.board.row", "{0}위  {1}점  {2}  {3}", i + 1, e.Score.ToString("N0"),
+                        BandPlaySession.RankText((BandRank)e.Rank) + (e.FullCombo ? "★" : ""), who);
+                    string tag = ModifierTag(e.Modifiers);
+                    boardMods[i] = tag.Length > 3 ? tag.Substring(3) : tag; // 앞의 " · " 떼기
+                }
+            }
             for (int i = 0; i < BandSongBook.Order.Length; i++)
             {
                 var id = BandSongBook.Order[i];
@@ -501,6 +529,18 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(r.x + 8 * s, y, nameW, RecordRowH * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                     VillageGui.Label(new Rect(r.x + 8 * s + nameW + d * cw, y, cw, RecordRowH * s), recordCells[i, d], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                y += (RecordRowH + 2) * s;
+            }
+
+            y += 10 * s;
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), boardTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            y += 20 * s;
+            if (boardCount == 0)
+                VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, RecordRowH * s), boardEmpty, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            for (int i = 0; i < boardCount; i++)
+            {
+                VillageGui.Label(new Rect(r.x + 8 * s, y, r.width * 0.6f, RecordRowH * s), boardRows[i], VillageGui.BodySize, TextAnchor.MiddleLeft, i == 0, i == 0 ? VillageGui.Gold : VillageGui.Ink);
+                VillageGui.Label(new Rect(r.x + r.width * 0.6f, y, r.width * 0.4f - 8 * s, RecordRowH * s), boardMods[i], VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Dim);
                 y += (RecordRowH + 2) * s;
             }
         }
