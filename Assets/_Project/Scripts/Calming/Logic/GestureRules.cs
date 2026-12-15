@@ -115,6 +115,15 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치(작업 규칙 9번): 부름과 대답 사이 세기 마디(4·3·2·1). 끄면 부름 바로 뒤에 대답이 온다.
         /// 왜: 부름이 끝나자마자 대답이 시작돼 첫 박을 잡기 어려웠다(시험 소감).</summary>
         public static readonly bool AnswerCountInEnabled = true;
+
+        /// <summary>
+        /// 이웃 몸짓 키를 늦게·일찍 눌렀다고 보는 거리(초). 이 안에 같은 키 몸짓이 있으면 지금 몸짓을 "틀림"으로 먹지 않는다.
+        /// 판정 폭(±0.13)은 그대로 두고, 실수가 다음 몸짓으로 번지는 것만 막는다.
+        /// </summary>
+        public const double NeighborGrace = 0.4;
+
+        /// <summary>기능 스위치: 부름·대답 마디에도 박마다 은은한 박 소리(메트로놈)를 깐다.</summary>
+        public static readonly bool GuideBeatsEnabled = true;
         /// <summary>괴물 부름 마디 박 수.</summary>
         public const int CallBeats = 4;
         /// <summary>내 대답 마디 박 수.</summary>

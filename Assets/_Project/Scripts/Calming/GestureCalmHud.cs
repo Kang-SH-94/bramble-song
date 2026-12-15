@@ -212,7 +212,9 @@ namespace BrambleSong
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
             var callRow = new Rect(rowX, y, rowW, SlotHeight * s);
-            DrawSlots(callRow, slotW, s, inCall ? cb : -1);
+            // 지나가는 선은 마디 반 박 앞에서 들어온다(앞 주고받기 끝 = 음수 박).
+            double callCurrent = counting ? -9 : (cb >= GestureRules.CycleBeats - 0.5 ? cb - GestureRules.CycleBeats : cb < GestureRules.CallBeats ? cb : -9);
+            DrawSlots(callRow, slotW, s, callCurrent);
             var cues = ses.Cues;
             for (int i = 0; i < cues.Count; i++)
             {
@@ -279,7 +281,8 @@ namespace BrambleSong
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, answering ? new Color(0.6f, 0.92f, 0.6f) : new Color(0.7f, 0.72f, 0.66f));
             y += (LabelHeight + 2) * s;
             var ansRow = new Rect(rowX, y, rowW, SlotHeight * s);
-            DrawSlots(ansRow, slotW, s, answering ? cb - GestureRules.AnswerStart : -1);
+            double ansCurrent = !counting && cb >= GestureRules.AnswerStart - 0.5 ? cb - GestureRules.AnswerStart : -9;
+            DrawSlots(ansRow, slotW, s, ansCurrent);
             bool hint = tier.ShowHint(cycle);
             var notes = ses.Notes;
             for (int i = 0; i < notes.Count; i++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
@@ -489,12 +492,20 @@ namespace BrambleSong
             for (int i = 0; i < 4; i++)
             {
                 var cell = new Rect(row.x + i * slotW + 2 * s, row.y, slotW - 4 * s, row.height);
-                bool on = current >= i && current < i + 1;
+                // 박 i는 칸 i의 가운데(SlotCell)라, 그 박 앞뒤 반 박 동안 칸을 밝힌다(예전엔 박이 온 뒤에야 밝아져 눈이 박보다 늦었다).
+                bool on = current >= i - 0.5 && current < i + 0.5;
                 Hud.Fill(cell, on ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.04f));
                 // 박 점: 칸 아래 가운데. 지금 박이면 밝다.
                 Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
                 // 반 박 눈금(칸 사이)
                 if (i < 3) Hud.Fill(new Rect(row.x + (i + 1) * slotW, row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
+            }
+            // 지나가는 선: 박 자리(칸 가운데)를 정확히 그 박 시각에 지나간다. 다음 박까지 남은 시간이 눈에 보여 미리 손을 준비할 수 있다
+            // (칸이 한 번에 넘어가는 표시만으로는 박을 잡기 어려웠다 — 시험 소감).
+            if (current >= -0.5 && current < 4)
+            {
+                float x = Mathf.Round(row.x + (float)(current + 0.5) * slotW);
+                Hud.Fill(new Rect(x - s, row.y, 2 * s, row.height), new Color(1f, 0.95f, 0.8f, 0.55f));
             }
         }
 
