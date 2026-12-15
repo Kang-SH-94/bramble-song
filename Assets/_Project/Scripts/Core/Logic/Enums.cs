@@ -47,5 +47,5 @@ namespace BrambleSong.Logic
     public enum CraftMaterial { Wood = 0, Reed = 1, Stone = 2, Moss = 3, Fang = 4 }
 
     /// <summary>마을 건물. 레벨 0은 아직 안 지은 것.</summary>
-    public enum BuildingId { Ranch = 0, Workshop = 1, Nursery = 2, Pantry = 3, TrainingYard = 4, Lookout = 5 }
+    public enum BuildingId { Ranch = 0, Workshop = 1, Nursery = 2, Pantry = 3, TrainingYard = 4, Lookout = 5, Stage = 6 }
 }

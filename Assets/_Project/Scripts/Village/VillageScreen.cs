@@ -99,6 +99,7 @@ namespace BrambleSong.Village
             {
                 new RanchPanel(ctx), new WorkshopPanel(ctx), new NurseryPanel(ctx), cabinPanel = new CabinPanel(ctx),
                 new RequestPanel(ctx), new PeddlerPanel(ctx),
+                new StagePanel(ctx, gameObject.AddComponent<BandConcertPlayer>()),
             };
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
@@ -189,7 +190,7 @@ namespace BrambleSong.Village
         private void RebuildDynamic()
         {
             var save = ctx.Save;
-            foreach (var b in VillageRules.FirstVersionBuildings)
+            foreach (var b in VillageRules.VisibleBuildings)
             {
                 var foot = VillageLayout.Footprint(VillageLayout.SpotOf(b));
                 SpriteRenderer sr;
@@ -323,6 +324,7 @@ namespace BrambleSong.Village
 
         private void ClosePanel()
         {
+            if (openPanel != null) openPanel.OnClosed();
             openPanel = null;
             AudioService.PlaySfx(SoundKeys.Door);
             // 창 안에서 건물을 지었을 수 있으니 [E] 안내 글을 맞춘다.
@@ -435,6 +437,7 @@ namespace BrambleSong.Village
             float bestD = VillageLayout.InteractRadius * VillageLayout.InteractRadius;
             for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
+                if (i == (int)VillageSpot.Stage && !BandRules.Enabled) continue; // 기능 스위치를 끄면 무대 문도 없다
                 float dx, dy;
                 VillageLayout.DoorOf((VillageSpot)i, out dx, out dy);
                 float d = (x - dx) * (x - dx) + (y - dy) * (y - dy);
@@ -503,7 +506,7 @@ namespace BrambleSong.Village
             if (promptTexts == null) promptTexts = new string[VillageLayout.SpotCount];
             if (plotSignTexts == null) plotSignTexts = new string[VillageLayout.SpotCount];
             var save = ctx.Save;
-            foreach (var b in VillageRules.FirstVersionBuildings)
+            foreach (var b in VillageRules.VisibleBuildings)
             {
                 int i = (int)VillageLayout.SpotOf(b);
                 plotSignTexts[i] = save.LevelOf(b) <= 0

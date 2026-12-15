@@ -1,0 +1,122 @@
+// 역할: 하모니 밴드(라비 악단)가 무대에서 합주하는 곡 표. 곡마다 빠르기, 조, 마디별 화음, 주선율만 적는다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandArranger가 이 곡을 악단 편성에 맞춰 음으로 풀어 쓴다.
+// 왜 주선율과 화음만 적나: 리듬·베이스·화음·반짝이는 무대에 선 라비가 자기 방식으로 만든다.
+//     곡에 모든 파트를 적어 두면 편성을 바꿔도 소리가 같아진다. "같은 곡도 편성마다 다르게" 들리게 하려는 것.
+// 약속: 마디 = 8칸(8분음표), 곡 = 8마디 = 64칸. 음 높이는 장음계 도수(0 = 으뜸음 도, 7 = 한 옥타브 위 도).
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
+    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4 }
+
+    public sealed class BandSong
+    {
+        public BandSongId Id;
+        public double Bpm;
+        /// <summary>주선율 도(0도)의 MIDI 음. 주선율은 이 음부터 위로 쓴다.</summary>
+        public int RootMidi;
+        /// <summary>마디마다 화음 뿌리(장음계 도수: 0 = I, 3 = IV, 4 = V, 5 = vi).</summary>
+        public int[] BarChords;
+        /// <summary>칸마다 주선율. Rest = 쉼, Hold = 앞 음을 끈다, 그 밖은 도수.</summary>
+        public int[] Melody;
+        /// <summary>이 곡이 특히 살리는 파트. 무대에 있으면 "곡과 어울림" 궁합이 된다.</summary>
+        public BandPart FeaturedPart;
+        /// <summary>서식지에서 들어 악보로 만든 곡이어야 열린다. null이면 처음부터 열려 있다.</summary>
+        public SongId? NeedsSong;
+
+        public int Bars { get { return BarChords.Length; } }
+        public int StepCount { get { return Melody.Length; } }
+        public double StepSeconds { get { return 60.0 / Bpm / BandSongBook.StepsPerBeat; } }
+
+        private string nameKey;
+        public string NameKey { get { return nameKey ?? (nameKey = "band.song." + Id.ToString().ToLowerInvariant()); } }
+    }
+
+    public static class BandSongBook
+    {
+        public const int StepsPerBeat = 2;
+        public const int StepsPerBar = 8;
+        public const int Rest = -100;
+        public const int Hold = -101;
+
+        public static readonly BandSongId[] Order = { BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
+
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
+        private static Dictionary<BandSongId, BandSong> all;
+
+        public static BandSong Get(BandSongId id)
+        {
+            if (all == null) all = Build();
+            BandSong s;
+            return all.TryGetValue(id, out s) ? s : all[BandSongId.Village];
+        }
+
+        /// <summary>지금 연주할 수 있는 곡인지. 마을 곡은 처음부터, 나머지는 공방에서 악보로 만든 곡(SongRules)이어야 한다.</summary>
+        public static bool IsUnlocked(SaveData save, BandSongId id)
+        {
+            var song = Get(id);
+            return !song.NeedsSong.HasValue || save.KnownSongs.Contains((int)song.NeedsSong.Value);
+        }
+
+        /// <summary>장음계 도수를 반음 수로 바꾼다. 음수·7 이상도 옥타브를 넘겨 계산한다.</summary>
+        public static int DegreeToSemitones(int degree)
+        {
+            int octave = degree >= 0 ? degree / 7 : -((-degree + 6) / 7);
+            int d = degree - octave * 7;
+            return octave * 12 + Major[d];
+        }
+
+        private static readonly int[] Major = { 0, 2, 4, 5, 7, 9, 11 };
+
+        private static Dictionary<BandSongId, BandSong> Build()
+        {
+            var map = new Dictionary<BandSongId, BandSong>();
+            // 마을 곡: 처음부터 아는 밝은 곡. I-V-vi-IV.
+            Add(map, BandSongId.Village, 96, 72, BandPart.Melody, null, new[] { 0, 4, 5, 3, 0, 4, 3, 0 },
+                "4 _ 2 _ 0 _ 2 4 | 6 _ 4 _ 1 _ - - | 5 _ 7 _ 5 4 2 _ | 3 _ 5 _ 7 _ - - |" +
+                "4 _ 2 4 7 _ 4 _ | 6 _ 8 _ 6 4 _ _ | 5 _ 3 _ 2 _ 1 _ | 0 _ _ _ - - - -");
+            // 바람의 노래: 조금 빠르고 가볍다. 반짝이가 살린다.
+            Add(map, BandSongId.Wind, 104, 70, BandPart.Sparkle, SongId.Wind, new[] { 0, 3, 0, 4, 5, 3, 4, 0 },
+                "0 2 4 _ 7 _ 4 2 | 3 _ 5 _ 7 _ 5 _ | 4 2 0 2 4 _ - - | 1 _ 4 _ 6 _ 4 _ |" +
+                "5 _ 7 5 2 _ 0 _ | 3 5 7 _ 5 _ 3 _ | 4 _ 6 _ 8 _ 6 _ | 7 _ _ _ - - - -");
+            // 풍요의 노래: 통통 튀는 곡. 리듬이 살린다.
+            Add(map, BandSongId.Plenty, 92, 65, BandPart.Rhythm, SongId.Plenty, new[] { 0, 5, 3, 4, 0, 5, 4, 0 },
+                "0 - 0 2 4 - 4 _ | 5 - 5 4 2 _ - - | 3 - 3 5 7 - 5 _ | 4 _ 1 _ 4 _ 6 _ |" +
+                "7 - 7 6 4 - 2 _ | 0 - 2 4 5 _ - - | 6 _ 4 _ 1 _ 2 _ | 0 _ _ _ - - - -");
+            // 달빛 자장가: 느리고 단조 느낌(vi로 시작하고 끝난다). 화음이 살린다.
+            Add(map, BandSongId.Moon, 84, 72, BandPart.Harmony, SongId.Moon, new[] { 5, 3, 0, 4, 5, 3, 4, 5 },
+                "5 _ 7 _ 9 _ _ _ | 7 _ 5 _ 3 _ _ _ | 4 _ 2 _ 4 7 _ _ | 6 _ _ 4 1 _ _ _ |" +
+                "5 _ 7 _ 9 _ 8 7 | 5 _ _ _ 3 _ 5 _ | 4 _ 6 _ 8 _ 6 _ | 5 _ _ _ - - - -");
+            // 메아리 노래: 부르고 쉰다. 쉬는 칸을 베이스가 받아 준다.
+            Add(map, BandSongId.Echo, 100, 67, BandPart.Bass, SongId.Echo, new[] { 0, 3, 0, 4, 0, 3, 4, 0 },
+                "0 2 4 - 0 2 4 - | 5 _ 3 _ - - - - | 4 2 7 - 4 2 7 - | 6 _ 4 _ - - - - |" +
+                "7 _ 4 _ 7 _ 9 _ | 8 _ 7 _ 5 _ 3 _ | 4 _ 1 _ 6 _ 4 _ | 7 _ _ _ - - - -");
+            return map;
+        }
+
+        private static void Add(Dictionary<BandSongId, BandSong> map, BandSongId id, double bpm, int root, BandPart featured, SongId? needs, int[] chords, string melody)
+        {
+            map[id] = new BandSong
+            {
+                Id = id, Bpm = bpm, RootMidi = root, BarChords = chords, Melody = Parse(melody),
+                FeaturedPart = featured, NeedsSong = needs,
+            };
+        }
+
+        /// <summary>"4 _ 2 - |" 꼴의 글을 칸 배열로. 숫자 = 도수, _ = 끌기, - = 쉼, | = 마디 줄(읽기 편하게만).</summary>
+        private static int[] Parse(string text)
+        {
+            var list = new List<int>();
+            foreach (var token in text.Replace('|', ' ').Split(' '))
+            {
+                if (token.Length == 0) continue;
+                if (token == "_") list.Add(Hold);
+                else if (token == "-") list.Add(Rest);
+                else list.Add(int.Parse(token));
+            }
+            return list.ToArray();
+        }
+    }
+}

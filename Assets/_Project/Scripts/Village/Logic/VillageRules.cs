@@ -17,6 +17,14 @@ namespace BrambleSong.Logic
         /// <summary>첫 버전에서 마을에 보이는 건물. 나머지(먹이 창고, 훈련장, 망루)는 업데이트로 연다.</summary>
         public static readonly BuildingId[] FirstVersionBuildings = { BuildingId.Ranch, BuildingId.Workshop, BuildingId.Nursery };
 
+        /// <summary>
+        /// 마을에 그리고 짓는 건물: 첫 버전 셋 + 무대(하모니 밴드, 기능 스위치 BandRules.Enabled).
+        /// 무대는 성장 필수 건물이 아니라 즐길 거리라 FirstVersionBuildings(성장 균형 테스트 기준)에는 넣지 않는다.
+        /// </summary>
+        public static readonly BuildingId[] VisibleBuildings = BandRules.Enabled
+            ? new[] { BuildingId.Ranch, BuildingId.Workshop, BuildingId.Nursery, BuildingId.Stage }
+            : new[] { BuildingId.Ranch, BuildingId.Workshop, BuildingId.Nursery };
+
         /// <summary>공방에서 만들 수 있는 악기 (피리는 처음부터 있다).</summary>
         public static readonly Instrument[] CraftableInstruments = { Instrument.Drum, Instrument.Harp };
 
