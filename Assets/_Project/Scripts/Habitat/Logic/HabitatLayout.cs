@@ -68,6 +68,10 @@ namespace BrambleSong.Logic
                     layout.Add(kind, x, y, kind == PropKind.Tree || kind == PropKind.Rock, protectedCells);
                 }
             }
+            // 막힌 자리의 줄기·바위·웅덩이 칸은 지나갈 수 없다(보이는 모양에 맞춰, 작업 규칙 10번).
+            foreach (var g in habitat.Gates)
+                foreach (var c in GateRules.BlockedCells(g))
+                    if (c.X >= 0 && c.Y >= 0 && c.X < HabitatCatalog.Width && c.Y < HabitatCatalog.Height) layout.blocked[c.X, c.Y] = true;
             return layout;
         }
 
@@ -103,7 +107,9 @@ namespace BrambleSong.Logic
             for (int dx = -2; dx <= 2; dx++)
                 for (int dy = -1; dy <= 2; dy++) set.Add(Key(e.X + dx, e.Y + dy));
             for (int y = 0; y <= 2; y++) for (int dx = -2; dx <= 2; dx++) set.Add(Key(e.X + dx, y));
-            foreach (var s in habitat.Spots)
+            var targets = new List<GridPoint>(habitat.Spots);
+            foreach (var g in habitat.Gates) targets.Add(g.At);
+            foreach (var s in targets)
             {
                 for (int dx = -2; dx <= 2; dx++)
                     for (int dy = -2; dy <= 2; dy++) set.Add(Key(s.X + dx, s.Y + dy));

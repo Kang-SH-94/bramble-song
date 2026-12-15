@@ -111,6 +111,8 @@ namespace BrambleSong
         public FierceState Fierce { get; private set; }
         /// <summary>오늘의 흔적 길(없으면 null). HabitatTrail이 그림과 살피기를 맡는다.</summary>
         public HabitatTrail Trail { get; private set; }
+        /// <summary>막힌 자리(동료 능력·힘으로 여는 곳). HabitatGates가 그림과 열기를 맡는다.</summary>
+        public HabitatGates Gates { get; private set; }
 
         /// <summary>발소리 경계(0~100). 숨은 괴물이 있을 때만 오른다.</summary>
         public double ExploreAlert { get; private set; }
@@ -181,13 +183,16 @@ namespace BrambleSong
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
+            Gates = HabitatGates.Create(transform, Habitat, save);
             BuildBushes();
             var start = new Vector2(HabitatCatalog.Entrance.X + 0.5f, HabitatCatalog.Entrance.Y + 1.5f);
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
-            var trailPlan = TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId));
+            var gateCells = new List<GridPoint>();
+            foreach (var g in Habitat.Gates) gateCells.Add(g.At);
+            var trailPlan = TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
             Trail = HabitatTrail.Create(transform, trailPlan, HasAbility(CompanionAbility.Clue));
             SnapCamera(true);
             PlayHabitatMusic();
@@ -351,6 +356,12 @@ namespace BrambleSong
                 ReadTrail(mark);
                 return;
             }
+            var gate = Gates.Nearest(Player.transform.position);
+            if (gate != null)
+            {
+                OpenGate(gate);
+                return;
+            }
             var b = NearestBush();
             if (b != null) Examine(b);
         }
@@ -368,6 +379,36 @@ namespace BrambleSong
             den.TargetId = Trail.Plan.SpeciesId;
             den.IsTrailDen = true;
             den.Done = false;
+        }
+
+        // ---------- 막힌 자리 ----------
+
+        private void OpenGate(HabitatGates.Gate gate)
+        {
+            CompanionState helper;
+            var lines = Gates.TryOpen(gate, this, save, random, out helper);
+            if (helper == null)
+            {
+                // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
+                AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
+                foreach (var l in lines) Say(l);
+                return;
+            }
+            helper.Actor.FacingX = Mathf.Sign(gate.Pos.x - helper.Actor.transform.position.x);
+            helper.Actor.PlayAction("attack", 0.5f);
+            Player.PlayAction("act.pickup", 0.5f);
+            HabitatFx.Poof(transform, gate.Pos + new Vector2(0, 0.4f));
+            HabitatGates.PlayOpenSound();
+            foreach (var l in lines) Say(l);
+            root.StoreSave();
+        }
+
+        /// <summary>막힌 자리에서 얻은 것을 "다녀왔어요" 창에 더한다.</summary>
+        public void NoteGateReward(GateReward r)
+        {
+            summary.Coins += r.Coins;
+            foreach (var m in r.Materials) summary.Materials[(int)m.Kind] += m.Amount;
+            if (r.EggSpecies != null) summary.Caught.Add(HintText.MonsterName(r.EggSpecies) + " " + Hud.Text("gate.egg_short", "(알)"));
         }
 
         /// <summary>흔적 길은 서식지마다 하루 한 번: 잡았거나 놓치면 끝.</summary>
@@ -408,6 +449,8 @@ namespace BrambleSong
             if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
                 return Hud.Text("habitat.prompt.tame", "지친 괴물 달래기");
             if (Trail != null && Trail.NearestReadable(Player.transform.position) >= 0) return Hud.Text("habitat.prompt.trail", "흔적 살피기");
+            var gate = Gates != null ? Gates.Nearest(Player.transform.position) : null;
+            if (gate != null) return HabitatGates.Prompt(gate);
             var b = NearestBush();
             if (b == null) return null;
             if (b.TargetId != null && !b.Done) return Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기");
@@ -1423,6 +1466,7 @@ namespace BrambleSong
                 if (b.Clue != null && b.Done && b.Clue.enabled) b.Clue.enabled = false;
             }
             if (Trail != null) Trail.UpdateVisuals(Elapsed);
+            if (Gates != null) Gates.UpdateVisuals();
         }
 
         private float shakeLeft;

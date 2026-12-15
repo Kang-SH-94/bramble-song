@@ -616,3 +616,21 @@ dir.sw	왼쪽 아래	down and left	左下	左下方
 dir.w	왼쪽	left	左	左方
 dir.nw	왼쪽 위	up and left	左上	左上方
 dir.here	바로 옆	right here	すぐそば	就在旁边
+gate.prompt.burrow	흙더미 파 보기	Dig the mound	土の山を掘る	挖土堆
+gate.prompt.highnest	둥지 살피기	Check the nest	巣を調べる	查看鸟巢
+gate.prompt.deepmud	진흙 웅덩이 살피기	Check the mud pool	泥沼を調べる	查看泥坑
+gate.prompt.hive	벌집 살피기	Check the hive	ハチの巣を調べる	查看蜂巢
+gate.prompt.boulder	바위 밀어 보기	Push the boulder	岩を押す	推石头
+gate.opened.burrow	{0} 냄새를 맡고 흙더미를 파헤쳤어요!	{0} sniffed out the mound and dug it up!	{0}がにおいをかぎつけて土の山を掘りました！	{0}嗅到气味，把土堆挖开了！
+gate.opened.highnest	{0} 높은 가지에 올라 둥지를 살폈어요!	{0} climbed up to the high nest!	{0}が高い枝にのぼって巣を調べました！	{0}爬上高枝查看了鸟巢！
+gate.opened.deepmud	{0} 깊은 진흙을 건너가 가져왔어요!	{0} waded across the deep mud and brought it back!	{0}が深い泥を渡って取ってきました！	{0}穿过深泥把东西带回来了！
+gate.opened.hive	{0} 벌을 깨우지 않고 꿀을 덜어 왔어요!	{0} took honey without waking the bees!	{0}がハチを起こさずにハチミツを取ってきました！	{0}没吵醒蜜蜂就取来了蜂蜜！
+gate.opened.boulder	{0} 무거운 바위를 밀어냈어요!	{0} pushed the heavy boulder aside!	{0}が重い岩を押しのけました！	{0}推开了沉重的石头！
+gate.need.burrow	무언가 묻힌 흙더미예요. 코가 좋은 동료({0})가 있으면 찾아 팔 수 있어요.	Something is buried here. A companion with a keen nose ({0}) could dig it up.	何かが埋まった土の山です。鼻のいい仲間（{0}）がいれば掘り出せます。	土堆里埋着什么。有鼻子灵的伙伴（{0}）就能挖出来。
+gate.need.highnest	손이 닿지 않는 높은 둥지예요. 날쌘 동료({0})가 있으면 올라갈 수 있어요.	The nest is out of reach. A nimble companion ({0}) could get up there.	手の届かない高い巣です。身軽な仲間（{0}）がいればのぼれます。	鸟巢太高够不着。有身手敏捷的伙伴（{0}）就能爬上去。
+gate.need.deepmud	너무 깊은 진흙이라 들어갈 수 없어요. 늪 동료({0})가 있으면 건너요.	The mud is too deep. A swamp companion ({0}) could cross it.	深すぎる泥で入れません。沼の仲間（{0}）がいれば渡れます。	泥太深进不去。有沼泽伙伴（{0}）就能过去。
+gate.need.hive	잠든 벌집이에요. 서두르면 벌이 깨요. 차분한 동료({0})가 있으면 꿀을 덜어 올 수 있어요.	A sleeping hive. Rushing would wake the bees. A calm companion ({0}) could take some honey.	眠っているハチの巣です。あわてると起きます。落ち着いた仲間（{0}）がいればハチミツを取れます。	沉睡的蜂巢，一着急蜜蜂就会醒。有沉稳的伙伴（{0}）就能取蜂蜜。
+gate.need.boulder	무거운 바위예요. 힘이 {0} 넘는 동료가 있으면 밀 수 있어요(목장에서 고기를 먹이면 힘이 올라요).	A heavy boulder. A companion with strength over {0} could push it (feed meat at the ranch to raise strength).	重い岩です。力が{0}より大きい仲間がいれば押せます（牧場で肉をあげると力が上がります）。	沉重的石头。有力量超过{0}的伙伴就能推开（在牧场喂肉能提高力量）。
+gate.egg	{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.	Found a {0} egg! It will hatch at the ranch tonight.	{0}のタマゴを見つけました！今夜牧場でかえります。	找到了{0}的蛋！今晚会在牧场孵化。
+gate.coins	+{0}냥	+{0} coins	+{0}コイン	+{0}金币
+gate.egg_short	(알)	(egg)	（タマゴ）	（蛋）
