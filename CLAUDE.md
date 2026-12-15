@@ -57,6 +57,7 @@
 - 이 프로젝트는 빠른 Play(도메인 다시 읽기 끔)를 쓴다. 정적(static) 필드·자동 속성·이벤트는 모두 `[NoAutoStaticsCleanup]`을 붙이고, 같은 클래스의 `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] ResetStatics()`에서 Play마다 되돌린다. 안 그러면 지난 Play의 값(열린 창, 지워진 오브젝트)이 다음 Play를 깨뜨린다 (자동 검사 `check_statics.py`).
 - 자식 오브젝트를 지우는 컴포넌트는 자기가 만든 전용 부모 아래만 지운다. 다른 오브젝트에 `AddComponent`로 붙으면 `transform`의 자식은 남의 것이다(날씨 효과가 서식지 전체를 지운 버그).
 - 게임 내내 남는 서비스(소리 재생기 등)는 Play 멈춤·게임 종료 중(`OnDestroy` 뒤)에는 다시 만들지 않는다. 다른 오브젝트의 `OnDestroy`가 불러도 새로 생기면 "Some objects were not cleaned up" 경고가 뜬다.
+- 미니게임(달래기 등) 동안에는 그 미니게임의 곡만 들려야 한다. 시작할 때 `AudioService.BeginCalmFocus`, 끝날 때 `EndCalmFocus`를 부른다. 그 사이 다른 코드의 `PlayMusic`(전투 곡, 서식지 곡)은 미뤄졌다가 끝난 뒤 나온다. 새 미니게임도 같은 창구를 쓴다(달래기 중 배경음악이 겹친 버그).
 - 소리는 `AudioListener`가 씬에 정확히 하나 있어야 들린다. 카메라를 코드로 만들면 귀도 코드로 하나 붙인다.
 - 화면 글자(HUD·알림·튜토리얼 안내) 위치는 모두 같은 기준(세계 그림 영역 `LowResView.ScreenRect`)으로 잡는다. 기준이 다르면 창 크기에 따라 서로 겹친다.
 - 따라가는 카메라와 움직이는 캐릭터 그림은 같은 픽셀 격자에 맞춘다(카메라는 바로 따라가고, 그림 자식만 격자에 맞춘다). 따로 반올림하면 캐릭터가 1픽셀씩 떨려 끊겨 보인다.
