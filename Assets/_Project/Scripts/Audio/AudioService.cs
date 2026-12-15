@@ -64,6 +64,13 @@ namespace BrambleSong.Audio
 
         private AudioSource[] phraseVoices;
         private int nextPhrase;
+        // 긴 음(피리 긴 파일) 자리마다: 줄이기 시작할 dspTime(0 = 없음), 원래 음량, 자리를 다시 쓴 횟수(오래된 손잡이 무시용).
+        private double[] phraseEnd;
+        private float[] phraseVolume;
+        private int[] phraseGeneration;
+        private readonly Dictionary<int, string> longNoteKeys = new Dictionary<int, string>();
+        // 긴 음 끝을 줄이는 시간(초). 바로 멈추면 "딸깍" 소리가 난다.
+        private const float NoteReleaseSeconds = 0.06f;
 
         private float musicGain = 1f;
         // 달래기 중에는 배경음악 요청을 미뤄 둔다(BeginCalmFocus).
@@ -230,9 +237,7 @@ namespace BrambleSong.Audio
             if (s == null) return;
             var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi)));
             if (clip == null) return;
-            var src = s.phraseVoices[s.nextPhrase];
-            s.nextPhrase = (s.nextPhrase + 1) % s.phraseVoices.Length;
-            src.Stop();
+            var src = s.TakePhraseVoice();
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * s.sfxGain;
             src.pitch = 1f;
@@ -251,9 +256,7 @@ namespace BrambleSong.Audio
             int anchor = CalmCueBook.Anchor(tone, midi, out pitch);
             var clip = s.Clip(s.ToneKeyCached(tone, anchor));
             if (clip == null) return;
-            var src = s.phraseVoices[s.nextPhrase];
-            s.nextPhrase = (s.nextPhrase + 1) % s.phraseVoices.Length;
-            src.Stop();
+            var src = s.TakePhraseVoice();
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * s.sfxGain;
             src.pitch = pitch;
@@ -271,12 +274,66 @@ namespace BrambleSong.Audio
             }
         }
 
+        /// <summary>
+        /// 길이가 있는 악기 음 하나를 예약한다. 피리 음이 짧은 파일보다 길면 길게 이어지는 파일을 틀고,
+        /// dspTime + lengthSeconds에서 부드럽게 줄인다(토막의 긴 끝음, 홀드). 반환: ReleaseNote에 넘길 손잡이(-1 = 소리 없음).
+        /// </summary>
+        public static int ScheduleNote(Instrument instrument, int midi, double dspTime, float volume, double lengthSeconds)
+        {
+            var s = Get();
+            if (s == null) return -1;
+            if (!CalmSongBook.HasLongNotes(instrument) || lengthSeconds <= CalmSongBook.ShortFluteSeconds)
+            {
+                ScheduleNote(instrument, midi, dspTime, volume);
+                return -1;
+            }
+            float pitch;
+            int anchor = CalmSongBook.LongNoteAnchor(midi, out pitch);
+            string key;
+            if (!s.longNoteKeys.TryGetValue(anchor, out key))
+            {
+                key = CalmSongBook.LongNoteKey(instrument, anchor);
+                s.longNoteKeys[anchor] = key;
+            }
+            var clip = s.Clip(key);
+            if (clip == null)
+            {
+                ScheduleNote(instrument, midi, dspTime, volume);
+                return -1;
+            }
+            int i = s.nextPhrase;
+            var src = s.TakePhraseVoice();
+            src.clip = clip;
+            float v = Mathf.Clamp01(volume) * s.sfxGain;
+            src.volume = v;
+            src.pitch = pitch;
+            src.PlayScheduled(dspTime);
+            // 파일 길이를 넘기면 파일 끝에서 저절로 줄어든다(긴 음 파일 끝은 숨이 잦아드는 소리).
+            s.phraseEnd[i] = dspTime + System.Math.Min(lengthSeconds, CalmSongBook.LongNoteSeconds - NoteReleaseSeconds);
+            s.phraseVolume[i] = v;
+            return s.phraseGeneration[i] * PhraseVoices + i;
+        }
+
+        /// <summary>홀드를 일찍 뗐을 때: 그 음만 지금부터 부드럽게 줄인다. 이미 다른 음에 자리를 내줬으면 아무것도 안 한다.</summary>
+        public static void ReleaseNote(int handle)
+        {
+            var s = Get();
+            if (s == null || handle < 0) return;
+            int i = handle % PhraseVoices;
+            if (s.phraseGeneration[i] != handle / PhraseVoices || s.phraseEnd[i] <= 0) return;
+            s.phraseEnd[i] = System.Math.Min(s.phraseEnd[i], AudioSettings.dspTime);
+        }
+
         /// <summary>예약해 둔 가락 토막 음을 모두 멈춘다(달래기·연주가 끝날 때).</summary>
         public static void StopPhrases()
         {
             var s = Get();
             if (s == null) return;
-            foreach (var src in s.phraseVoices) src.Stop();
+            for (int i = 0; i < s.phraseVoices.Length; i++)
+            {
+                s.phraseVoices[i].Stop();
+                s.phraseEnd[i] = 0;
+            }
         }
 
         /// <param name="pitchJitter">발소리처럼 자주 나는 소리는 0.05 정도로 높이를 살짝 흔들어 같은 소리처럼 안 들리게 한다.</param>
@@ -359,6 +416,9 @@ namespace BrambleSong.Audio
             calmHarmony = MakeSources("CalmHarmony", 2, false, false);
             scheduled = MakeSources("Scheduled", ScheduledVoices, false, false);
             phraseVoices = MakeSources("PhraseNotes", PhraseVoices, false, false);
+            phraseEnd = new double[PhraseVoices];
+            phraseVolume = new float[PhraseVoices];
+            phraseGeneration = new int[PhraseVoices];
             ReadGains();
         }
 
@@ -460,6 +520,37 @@ namespace BrambleSong.Audio
             }
             clips[key] = clip;
             return clip;
+        }
+
+        /// <summary>다음 토막 소리 자리를 꺼낸다. 앞 소리를 멈추고 긴 음 표시를 지운다(손잡이는 세대가 바뀌어 무효).</summary>
+        private AudioSource TakePhraseVoice()
+        {
+            int i = nextPhrase;
+            nextPhrase = (nextPhrase + 1) % phraseVoices.Length;
+            var src = phraseVoices[i];
+            src.Stop();
+            src.pitch = 1f;
+            phraseEnd[i] = 0;
+            phraseGeneration[i] = (phraseGeneration[i] + 1) & 0xFFFFF;
+            return src;
+        }
+
+        /// <summary>긴 음이 정한 길이에 닿으면 NoteReleaseSeconds 동안 줄여 멈춘다(매 프레임, 메모리 안 씀).</summary>
+        private void ReleaseLongNotes(float dt)
+        {
+            double now = AudioSettings.dspTime;
+            for (int i = 0; i < phraseEnd.Length; i++)
+            {
+                if (phraseEnd[i] <= 0 || now < phraseEnd[i]) continue;
+                var src = phraseVoices[i];
+                if (!src.isPlaying) { phraseEnd[i] = 0; continue; }
+                src.volume = Mathf.MoveTowards(src.volume, 0f, phraseVolume[i] / NoteReleaseSeconds * dt);
+                if (src.volume <= 0f)
+                {
+                    src.Stop();
+                    phraseEnd[i] = 0;
+                }
+            }
         }
 
         private string ToneKeyCached(CalmTone tone, int anchorMidi)
@@ -656,6 +747,7 @@ namespace BrambleSong.Audio
                 if (ambFade[i] <= 0f && amb.isPlaying && ambTarget[i] <= 0f) amb.Stop();
             }
 
+            ReleaseLongNotes(dt);
             calmHarmonyLevel = Mathf.MoveTowards(calmHarmonyLevel, calmHarmonyTarget, 1.5f * dt);
             calmLevel = Mathf.MoveTowards(calmLevel, calmTarget, calmFadeSpeed * dt);
             for (int i = 0; i < 2; i++)
