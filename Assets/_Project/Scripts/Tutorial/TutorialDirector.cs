@@ -117,6 +117,8 @@ namespace BrambleSong.Guide
                 if (shown.Kind == PromptKind.Hint && prompt.TextKey != shown.TextKey && prompt.Kind != PromptKind.None) UiAudio.Play(UiSfx.TutorialStep);
                 dirty = false;
                 hintText = prompt.TextKey != null ? Loc.Get(prompt.TextKey) : string.Empty;
+                // 악기 바꾸기 안내는 지금 설정된 키를 글에 넣는다(키를 글에 직접 적지 않는다, 작업 규칙 10번). 바뀔 때만 만든다.
+                if (prompt.TextKey == "tutorial.probe") hintText = string.Format(hintText, KeyFor("SwitchInstrument"));
                 hintKey = KeyFor(prompt.KeyAction);
             }
             shown = prompt;
@@ -131,6 +133,7 @@ namespace BrambleSong.Guide
                 case "Sneak": return GameInput.KeyLabel(GameInput.Sneak);
                 case "Interact": return GameInput.KeyLabel(GameInput.Interact);
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
+                case "SwitchInstrument": return GameInput.KeyLabel(GameInput.SwitchInstrument);
                 case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "Play": return GameInput.PlayKeysLabel;
                 case "Rhythm": return GameInput.RhythmKeysLabel;

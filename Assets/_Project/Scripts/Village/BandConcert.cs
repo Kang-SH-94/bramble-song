@@ -28,8 +28,9 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("플레이어가 맞힌 음 크기 배율. 반주보다 앞에 들리게 반주보다 크게 둔다")] private float hitGain = 1.5f;
         [SerializeField, Tooltip("플레이어가 맞힌 음의 가장 작은 크기(0~1). 여린 음 노트도 친 소리가 들리게")] private float hitMinVolume = 0.75f;
         [SerializeField, Tooltip("완성곡 갈래 소리 크기(0~1). 갈래 다섯이 더해져 미리듣기 곡 크기가 된다")] private float stemVolume = 1f;
+        [SerializeField, Tooltip("노트를 놓치면 내는 낮은 \"툭\" 소리 크기(0~1). 한 프레임에 여럿 놓쳐도 한 번만")] private float missVolume = 0.35f;
         [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡은 이미 다 울리므로 내가 쳤다는 손맛만 더한다")] private float hitTapVolume = 0.5f;
-        [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다")] private float stemMissLevel = 0.2f;
+        [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다. 0.2는 곡이 너무 작아진다는 소감")] private float stemMissLevel = 0.55f;
 
         public Phase State { get; private set; }
         public BandSong Song { get; private set; }
@@ -153,30 +154,21 @@ namespace BrambleSong.Village
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
-            if (score != null)
-            {
-                // 완성곡: 손으로 쓴 악보가 이미 꽉 차 있어 꾸밈음을 더하지 않는다. 난이도는 BandChart가 고르는 양으로 나뉜다.
-                BandScoreBook.ToNotes(score, Members, arranged);
-            }
-            else
-            {
-                BandArranger.Arrange(Song, Members, arranged);
-                BandEmbellisher.Embellish(Song, Members, difficulty, arranged); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
-            }
-            BandChart.Build(Song, arranged, Members, difficulty, chart);
-            BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
             if (Practice)
             {
                 BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
                 firstStep = BandPractice.FirstStep(practiceFrom);
                 endStep = BandPractice.EndStep(practiceTo);
-                BandPractice.Trim(chart, firstStep, endStep);
             }
             else
             {
                 firstStep = 0;
                 endStep = BandArranger.TotalSteps(Song);
             }
+            // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
+            // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 BandCountIn.ApproachSeconds 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
+            BandConcertChart.Build(Song, Members, difficulty, modifiers, stepSec, firstStep * stepSec,
+                Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
@@ -337,7 +329,8 @@ namespace BrambleSong.Village
         private void PlayHits(double t)
         {
             if (score != null) { UpdateStems(); return; }
-            Session.MissedSources.Clear(); // 조합식 곡은 놓친 목록을 쓰지 않는다(쌓이지 않게 비운다)
+            if (Session.MissedSources.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
+            Session.MissedSources.Clear(); // 조합식 곡은 놓친 목록을 소리로만 쓴다(쌓이지 않게 비운다)
             var hits = Session.HitSources;
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
             for (int i = 0; i < hits.Count; i++)
@@ -368,6 +361,7 @@ namespace BrambleSong.Village
         private void UpdateStems()
         {
             var missed = Session.MissedSources;
+            if (missed.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
             for (int i = 0; i < missed.Count; i++)
             {
                 int p = (int)arranged[missed[i]].Part;
@@ -408,6 +402,13 @@ namespace BrambleSong.Village
                 AudioService.SetBandStemVolume(p, stemVolume);
             }
             hits.Clear();
+        }
+
+        /// <summary>놓침 소리: 놓친 것을 안 순간(판정 폭이 지난 때) 바로 작게 낸다. 박 자리를 이미 지났으므로 기다리지 않는다.</summary>
+        private void PlayMissSound()
+        {
+            if (missVolume <= 0) return;
+            AudioService.ScheduleSfx(SoundKeys.BandMiss, AudioSettings.dspTime + 0.005, missVolume);
         }
 
         private void Interrupt()

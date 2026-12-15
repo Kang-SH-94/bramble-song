@@ -10,7 +10,6 @@ namespace BrambleSong.Village
 {
     public sealed class BandConcertHud : MonoBehaviour
     {
-        [SerializeField, Tooltip("노트가 내려오는 빠르기(논리 픽셀/초). 클수록 노트 간격이 넓어 읽기 쉽다")] private float scrollSpeed = 220f;
         [SerializeField, Tooltip("판정 글이 떠 있는 시간(초)")] private float judgeShowSeconds = 0.45f;
         [SerializeField, Tooltip("노트를 맞혔을 때 이펙트(빛기둥·퍼지는 테·불티)가 이어지는 시간(초)")] private float hitFxSeconds = 0.34f;
         [SerializeField, Tooltip("맞힘 빛기둥 높이(논리 픽셀)")] private float hitBeamHeight = 96f;
@@ -185,7 +184,9 @@ namespace BrambleSong.Village
             }
 
             // 박자 줄: 박마다 옅은 가로줄, 마디(8칸)마다 진한 줄. 소리와 같은 시계라 귀와 눈이 맞는다.
-            float speed = scrollSpeed * s;
+            // 낙하 속도 = 길 높이 / BandCountIn.ApproachSeconds. 노트가 나타나는 때를 규칙 코드와 똑같이 맞춰,
+            // 카운트 중에는 노트가 안 보이게 한 규칙(BandConcertChart)이 화면에서도 그대로 지켜진다.
+            float speed = (float)((judgeY - lanes.y) / BandCountIn.ApproachSeconds);
             if (beat > 0)
             {
                 double first = System.Math.Ceiling((now - 0.3) / beat) * beat;
