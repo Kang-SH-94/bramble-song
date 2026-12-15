@@ -79,6 +79,51 @@ public static class Program
             }
             return 0;
         }
+        if (filter == "bandhit")
+        {
+            // 공연 손맛 소리 미리듣기: 마을 축제 + 다섯 파트 라비가 다 선 편성의 쉬움·보통 악보 자리에 "탁"을 얹는다(자동 연주처럼 모두 완벽).
+            var sc = BrambleSong.Logic.BandScoreBook.Get(BrambleSong.Logic.BandSongId.Festival);
+            var song = BrambleSong.Logic.BandSongBook.Get(BrambleSong.Logic.BandSongId.Festival);
+            var members = new List<BrambleSong.Logic.MonsterInstance>();
+            foreach (var part in BrambleSong.Logic.BandScoreBook.StemParts)
+                foreach (var spec in BrambleSong.Logic.MonsterCatalog.All.Values)
+                    if (BrambleSong.Logic.BandRules.VoiceOf(spec).Part == part) { members.Add(new BrambleSong.Logic.MonsterInstance { SpeciesId = spec.Id }); break; }
+            var notes = new List<BrambleSong.Logic.BandNote>();
+            BrambleSong.Logic.BandScoreBook.ToNotes(sc, members, notes);
+            RenderedSound tap = null, tapP = null;
+            foreach (var e in SoundBank.All())
+            {
+                if (e.Key == SoundKeys.BandHit) tap = e.Render();
+                if (e.Key == SoundKeys.BandHitPerfect) tapP = e.Render();
+            }
+            var full = Mixer.Render(sc.Song);
+            double stepSec = song.StepSeconds;
+            foreach (var d in new[] { BrambleSong.Logic.BandDifficulty.Easy, BrambleSong.Logic.BandDifficulty.Normal })
+            {
+                var chart = new List<BrambleSong.Logic.BandChartNote>();
+                BrambleSong.Logic.BandChart.Build(song, notes, members, d, chart);
+                var mix = (float[])full.Samples.Clone();
+                double last = -1;
+                foreach (var c in chart)
+                {
+                    if (c.Step == last) continue;
+                    last = c.Step;
+                    var t = tapP; // 자동 연주라 모두 완벽
+                    int s0 = (int)(c.Step * stepSec * SoundMath.SampleRate);
+                    for (int i = 0; i < t.Samples.Length; i++)
+                    {
+                        int j = (s0 + i) * 2;
+                        if (j + 1 >= mix.Length) break;
+                        float v = t.Samples[i] * 0.5f; // 공연 기본 크기 hitTapVolume 0.5
+                        mix[j] += v; mix[j + 1] += v;
+                    }
+                }
+                string name = "band_hit_" + d.ToString().ToLowerInvariant() + ".wav";
+                File.WriteAllBytes(Path.Combine(outDir, name), WavFile.Encode(mix, 2, SoundMath.SampleRate));
+                Console.WriteLine(name + " notes " + chart.Count);
+            }
+            return 0;
+        }
         // 미리듣기 페이지용 악보 목록.
         var json = new System.Text.StringBuilder("[");
         foreach (var c in BrambleSong.Logic.CalmSongBook.All.Values)
