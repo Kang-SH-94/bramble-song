@@ -1,8 +1,11 @@
 // 역할: 하모니 밴드 공연(리듬 놀이)을 돌린다. 악단 반주를 박에 맞춰 틀고, 플레이어 키를 판정(BandPlaySession)에 넘기고,
 //       끝나면 기록(BandRecords)·보상(BandRules.Perform)을 정리한다. 그리기는 BandConcertHud가 이 상태를 읽어서 한다.
 // 붙이는 곳: 직접 붙이지 않는다. 마을 화면(VillageScreen)이 시작할 때 자기 오브젝트에 하나 붙인다.
-// 소리: 플레이어가 칠 음(악보 노트)은 반주에서 빼 두었다가, 맞히면 그때 울린다. 놓치면 그 음이 비어서 바로 들린다
+// 소리: 플레이어가 칠 음(악보 노트)은 반주에서 빼 두었다가, 맞히면 울린다. 놓치면 그 음이 비어서 바로 들린다
 //       (달래기와 같은 약속: 연주하는 손맛). 나머지 악단 음은 0.25초 앞서 예약한다.
+//       맞힌 음은 누른 순간이 아니라 그 음의 박 자리에 울린다(일찍 누르면 박까지 기다렸다 울림). 누른 순간에 울리면
+//       판정 폭(±0.13초)만큼 음이 앞뒤로 흔들려 곡이 엇박처럼 들렸다(테스트 소감).
+//       반주 음은 길이(Length)대로 긴 음 파일로 울린다. 짧은 음 파일만 쓰면 화음·베이스가 0.3초 만에 끊겨 반주가 비어 들렸다.
 // 시계: 달래기와 같은 판정 시계(CalmSound.JudgeNow = 소리 시계 - 박 보정)를 쓴다. 에디터에서 소리 장치가 멈춰도 멈춘 것처럼 보이지 않는다.
 using System;
 using System.Collections.Generic;
@@ -21,6 +24,9 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("반주 음을 몇 초 앞서 예약할지")] private double lookAheadSeconds = 0.25;
         [SerializeField, Tooltip("시작 전 준비 시간(초). 노트가 위에서 내려올 시간")] private double leadInSeconds = 2.0;
         [SerializeField, Tooltip("마지막 노트 뒤 결과창까지 기다리는 시간(초)")] private double tailSeconds = 1.6;
+        [SerializeField, Tooltip("악단 반주 음 크기 배율. 1보다 크면 편곡의 세기보다 크게 낸다(최대 1)")] private float backingGain = 1.3f;
+        [SerializeField, Tooltip("플레이어가 맞힌 음 크기 배율. 반주보다 앞에 들리게 반주보다 크게 둔다")] private float hitGain = 1.5f;
+        [SerializeField, Tooltip("플레이어가 맞힌 음의 가장 작은 크기(0~1). 여린 음 노트도 친 소리가 들리게")] private float hitMinVolume = 0.75f;
 
         public Phase State { get; private set; }
         public BandSong Song { get; private set; }
@@ -31,6 +37,9 @@ namespace BrambleSong.Village
         public int[] Columns { get; private set; }
         /// <summary>칸마다 지금 눌려 있는지(키 칸 불빛).</summary>
         public readonly bool[] LaneDown = new bool[8];
+        /// <summary>칸마다 마지막으로 맞힌 판정 시각(SongTime)과 판정. 맞힘 이펙트(BandConcertHud)가 읽는다.</summary>
+        public readonly double[] LaneHitTime = new double[8];
+        public readonly BandJudge[] LaneHitJudge = new BandJudge[8];
         /// <summary>자리마다 마지막으로 음을 낸 곡 시각(초). 자리 카드 반짝임.</summary>
         public readonly double[] SeatLastSound = new double[BandRules.MaxSeats];
         public readonly List<MonsterInstance> Members = new List<MonsterInstance>();
@@ -150,6 +159,7 @@ namespace BrambleSong.Village
             Columns = GestureCalmHud.ColumnsFor(KeyCount);
             for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
             for (int i = 0; i < SeatLastSound.Length; i++) SeatLastSound[i] = -100;
+            for (int i = 0; i < LaneHitTime.Length; i++) { LaneHitTime[i] = -100; LaneHitJudge[i] = BandJudge.None; }
             // 구간 앞 음은 건너뛴다(편곡 목록은 칸 순서).
             nextSchedule = 0;
             while (nextSchedule < arranged.Count && arranged[nextSchedule].Step < firstStep) nextSchedule++;
@@ -189,7 +199,7 @@ namespace BrambleSong.Village
                 double at = startClock + n.Step * stepSec;
                 if (at > until || n.Step >= endStep) break;
                 if (!owned[nextSchedule] && at >= soundNow - 0.02)
-                    AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), n.Velocity);
+                    AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), Mathf.Clamp01(n.Velocity * backingGain), n.Length * stepSec);
                 nextSchedule++;
             }
             double songSound = soundNow - startClock;
@@ -208,7 +218,8 @@ namespace BrambleSong.Village
                 if (lane >= 0)
                 {
                     LaneDown[lane] = true;
-                    Session.Press(lane, t);
+                    var j = Session.Press(lane, t);
+                    if (j != BandJudge.None) MarkHit(lane, j, t);
                 }
             }
             int up = PlayInput.RhythmReleasedFor(KeyCount);
@@ -218,7 +229,8 @@ namespace BrambleSong.Village
                 if (lane >= 0)
                 {
                     LaneDown[lane] = false;
-                    Session.Release(lane, t);
+                    var j = Session.Release(lane, t);
+                    if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
                 }
             }
             Session.Tick(t);
@@ -231,15 +243,26 @@ namespace BrambleSong.Village
             }
         }
 
-        /// <summary>맞힌 노트의 음을 지금 울리고, 일찍 뗀 홀드의 긴 음은 줄인다.</summary>
+        private void MarkHit(int lane, BandJudge j, double t)
+        {
+            if (lane < 0 || lane >= LaneHitTime.Length) return;
+            LaneHitTime[lane] = t;
+            LaneHitJudge[lane] = j;
+        }
+
+        /// <summary>맞힌 노트의 음을 그 음의 박 자리에 울리고(이미 지났으면 지금), 일찍 뗀 홀드의 긴 음은 줄인다.</summary>
         private void PlayHits(double t)
         {
             var hits = Session.HitSources;
+            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
             for (int i = 0; i < hits.Count; i++)
             {
                 var n = arranged[hits[i]];
-                double len = n.Length * stepSec;
-                int handle = AudioService.ScheduleNote(n.Tone, n.Midi, AudioSettings.dspTime + 0.005, Mathf.Max(n.Velocity, 0.45f), len);
+                double at = startClock + n.Step * stepSec; // 소리 시계로 그 음의 박 자리
+                double when = BandHitSound.When(at, soundNow + 0.005);
+                double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
+                float vol = Mathf.Clamp01(Mathf.Max(n.Velocity * hitGain, hitMinVolume));
+                int handle = AudioService.ScheduleNote(n.Tone, n.Midi, dsp, vol, BandHitSound.Length(n.Length * stepSec, at, soundNow));
                 if (handle >= 0) holdHandles[hits[i]] = handle;
                 if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = t;
             }
