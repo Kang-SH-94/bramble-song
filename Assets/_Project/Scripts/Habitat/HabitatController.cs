@@ -498,6 +498,7 @@ namespace BrambleSong
             PlayLog.Clear();
             SongWatch = null;
             SongWatchProgress = 0;
+            autoLowerAt = -1;
             Sound.Raise(save);
             // 서식지 배경음악 대신 같은 서식지의 조용한 반주(화음만)를 튼다. 토막이 그 화음에서 음을 골라 어울린다.
             AudioService.StopMusic(0.6f);
@@ -533,6 +534,12 @@ namespace BrambleSong
             // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
             if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
             {
+                LowerInstrument();
+                return;
+            }
+            if (autoLowerAt >= 0 && Elapsed >= autoLowerAt)
+            {
+                autoLowerAt = -1;
                 LowerInstrument();
                 return;
             }
@@ -604,28 +611,42 @@ namespace BrambleSong
             Sound.Play(kind, Elapsed);
             PlayLog.AddPhrase(kind, Elapsed);
             resultThisPhrase = false;
+            autoLowerAt = -1; // 이어서 분 토막이 있으면 앞 토막의 "넣기 예약"은 취소한다
+            bool duet = DuetGate != null;
             TrackSong();
             CheckSong();
-            HearPhrase(kind);
-            // 아무도 듣지 않았고 곡을 맞춰 가는 중도 아니면 그렇다고 알려 준다(눌렀는데 아무 일 없는 것처럼 보이지 않게).
-            if (!resultThisPhrase && !SongWatch.HasValue)
-                PlayResult(PlayVerdict.Info, Hud.Text("play.nobody", "가까이 들은 것이 없어요"));
+            bool handled = HearPhrase(kind);
+            var t = HiddenTarget();
+            bool targetNear = t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange;
+            if (AutoLowerRules.ShouldLower(duet, handled, resultThisPhrase, SongWatch.HasValue, targetNear))
+            {
+                // 얻을 것이 없으면 토막 소리가 끝난 뒤 악기를 저절로 넣는다(사용자 요청). 이유를 머리 위에 분명히 적는다.
+                PlayResult(PlayVerdict.Info, Hud.Text("play.nothing_lower", "근처에 얻을 것이 없어 악기를 넣어요"));
+                autoLowerAt = Elapsed + (float)(Sound.PhraseSeconds + AutoLowerRules.LowerAfterPhrasePadding);
+            }
+            else if (!resultThisPhrase && !SongWatch.HasValue && !handled)
+                PlayResult(PlayVerdict.Info, Hud.Text("play.nobody", "근처에 연주에 답할 것이 없어요"));
         }
 
-        private void HearPhrase(PhraseKind kind)
+        // 얻을 것이 없을 때 악기를 넣을 시각(Elapsed 기준). 음수면 예약 없음.
+        private float autoLowerAt = -1;
+
+        /// <summary>토막을 들려준다. 합주나 사건(돌·무리)이 토막을 받았으면 true(그때는 악기를 저절로 넣지 않는다).</summary>
+        private bool HearPhrase(PhraseKind kind)
         {
             if (DuetGate != null)
             {
                 DuetPhrase(kind);
-                return;
+                return true;
             }
-            if (Events != null && Events.OnPhrase(this, save, random, kind)) return;
+            if (Events != null && Events.OnPhrase(this, save, random, kind)) return true;
             Vector2 p = Player.transform.position;
             int mark = Trail != null ? Trail.NearestReadable(p, (float)HabitatPhraseBook.HearRange) : -1;
             if (mark >= 0) ReadTrail(mark, kind);
             GatherByPhrase(kind);
             var t = HiddenTarget();
             if (t != null && Vector2.Distance(p, t.Pos) < HabitatPhraseBook.TargetRange) ListenTarget(t);
+            return false;
         }
 
         /// <summary>가락이 닿는 덤불이 모두 답한다: 재료가 떨어지고 흔적이 드러난다. 오늘 덤불이 좋아하는 토막이면 재료가 두 배.</summary>
