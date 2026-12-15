@@ -24,7 +24,6 @@ namespace BrambleSong
         /// <summary>괴물 부름 가락을 어디까지 예약했는지(판정 시계). 소리 자리(16개)를 미리 다 쓰지 않게 바로 앞 것만 예약한다.</summary>
         private double cueVoicedUntil;
         /// <summary>세기 마디(4·3·2·1) 소리를 예약한 마지막 주고받기 번호.</summary>
-        private int countedCycle = -1;
         /// <summary>은은한 박 소리를 다음에 예약할 주고받기 번호와 그 안의 박(-1이면 처음부터).</summary>
         private int guideCycle = -1, guideBeat;
         /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
@@ -41,7 +40,6 @@ namespace BrambleSong
         {
             startChords = null;
             cueVoicedUntil = 0;
-            countedCycle = -1;
             guideCycle = -1;
             guideBeat = 0;
             heldNoteHandle = -1;
@@ -268,21 +266,27 @@ namespace BrambleSong
                 PlayPhrase(session, voice, q.Kind, q.Time, CallVolume, false, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
                 if (q.Beat < 1e-6) AudioService.ScheduleSfx(SoundKeys.MonsterCall(speciesId), DspAt(q.Time), CallCryVolume);
             }
-            ScheduleAnswerCount(session, now);
+            // 세기 소리는 따로 예약하지 않고 가이드 박 위에 얹는다(ScheduleGuideBeats). 한 곳에서 같은 박 격자로 예약해야
+            // 세기 동안에도 박이 끊기지 않는다(시험 소감 "카운트 중에는 박자가 멈춰 애매하다").
             ScheduleGuideBeats(session, now);
         }
 
-        /// <summary>부름·대답 마디의 은은한 박 소리 음량(세기 마디 박은 1). 귀가 박을 계속 따라가게 하는 메트로놈.</summary>
+        /// <summary>모든 박(부름·세기·대답)에 끊김 없이 나는 은은한 박 소리 음량. 귀가 박을 계속 따라가게 하는 메트로놈.</summary>
         public const float GuideTickVolume = 0.35f;
 
+        /// <summary>세기 마디(4·3·2·1)에 가이드 박 위로 얹는 세기 소리 음량. 마지막 박("1")은 높은 음으로 강세.</summary>
+        public const float CountLayerVolume = 0.8f;
+
         /// <summary>
-        /// 부름·대답 마디에도 박마다 은은한 박 소리를 깐다(세기 마디는 ScheduleAnswerCount가 또렷하게 친다).
-        /// 왜: 세기가 끝나면 귀로 따라갈 박이 없어 대답 박을 놓쳤고, 한 번 놓치면 되찾기 어려웠다(시험 소감 "지속적으로 가이드음").
+        /// 모든 박에 은은한 가이드 박 소리를 끊김 없이 깔고, 세기 마디에서는 같은 박에 세기 소리를 얹는다.
+        /// 왜: 세기가 끝나면 귀로 따라갈 박이 없어 대답 박을 놓쳤고(시험 소감 "지속적으로 가이드음"),
+        /// 세기 동안 가이드가 빠지고 세기 소리만 따로 나면 박이 멈춘 것처럼 들렸다(시험 소감 "가이드는 계속, 거기에 맞춰 세기").
         /// 바로 앞 0.25초 안에 올 박만 하나씩 예약한다(예약 소리 자리를 미리 다 쓰지 않게).
         /// </summary>
         private void ScheduleGuideBeats(CalmSession session, double now)
         {
-            if (!GestureRules.GuideBeatsEnabled || session.IsCompleted || session.IsFailed || now < session.StartTime - 0.25) return;
+            // 가이드 스위치를 꺼도 세기 소리는 나야 하므로 둘 다 꺼졌을 때만 빠진다.
+            if ((!GestureRules.GuideBeatsEnabled && GestureRules.GapBeats <= 0) || session.IsCompleted || session.IsFailed || now < session.StartTime - 0.25) return;
             double spb = session.SecondsPerBeat;
             int cycleBeats = GestureRules.CycleBeats;
             for (int guard = 0; guard < 4; guard++)
@@ -290,30 +294,19 @@ namespace BrambleSong
                 if (guideCycle < 0) { guideCycle = 0; guideBeat = 0; }
                 double t = session.CycleStart(guideCycle) + guideBeat * spb;
                 if (t > now + 0.25) return;
-                bool inCount = guideBeat >= GestureRules.CallBeats && guideBeat < GestureRules.AnswerStart;
-                if (!inCount && t >= now - 0.05) AudioService.ScheduleSfx(SoundKeys.CalmCountIn, DspAt(t), GuideTickVolume);
+                if (t >= now - 0.05)
+                {
+                    double dsp = DspAt(t);
+                    if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmCountIn, dsp, GuideTickVolume);
+                    int countIndex = guideBeat - GestureRules.CallBeats;
+                    if (countIndex >= 0 && countIndex < GestureRules.GapBeats)
+                    {
+                        bool last = countIndex == GestureRules.GapBeats - 1;
+                        AudioService.ScheduleSfx(last ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dsp, CountLayerVolume);
+                    }
+                }
                 if (++guideBeat >= cycleBeats) { guideBeat = 0; guideCycle++; }
             }
-        }
-
-        /// <summary>
-        /// 부름과 대답 사이 세기 마디에 박 소리(4·3·2·1)를 깐다. 첫 박이 0.25초 안으로 다가오면 한 번만 예약한다.
-        /// 왜: 부름 바로 뒤 대답 첫 박을 잡기 어려웠다(시험 소감). 화면 숫자와 같은 박에 난다.
-        /// </summary>
-        private void ScheduleAnswerCount(CalmSession session, double now)
-        {
-            if (GestureRules.GapBeats <= 0 || session.IsCompleted || session.IsFailed || now < session.StartTime) return;
-            int cycle;
-            session.CycleBeat(now, out cycle);
-            if (cycle <= countedCycle) return;
-            double at = session.CountInStartOf(cycle);
-            if (at > now + 0.25) return;
-            // 늦게 왔으면(화면이 잠깐 멈춤) 이미 지난 박만 건너뛰고 남은 박은 친다.
-            double spb = session.SecondsPerBeat;
-            int first = at >= now - 0.05 ? 0 : (int)System.Math.Ceiling((now - 0.05 - at) / spb);
-            if (first >= GestureRules.GapBeats) return;
-            countedCycle = cycle;
-            AudioService.ScheduleAnswerCount(60.0 / spb, DspAt(at), first, GestureRules.GapBeats);
         }
 
         /// <summary>
