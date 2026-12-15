@@ -1335,7 +1335,8 @@ namespace BrambleSong
                 int midi = pn.Midi;
                 // 북은 가운데·높은 북을 그 박 화음 높이의 손북으로 친다. 높이 없는 북은 반주 위에서 음악이 아니라 소리로만 들린다(시험 소감).
                 if (drum && CalmCueBook.TuneDrum(chord, ref midi)) AudioService.ScheduleTone(CalmTone.Tom, midi, start + pn.Offset, pn.Velocity * volume);
-                else AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume);
+                // 긴 끝음은 길이를 넘겨 짧은 음 파일에서 툭 끊기지 않고 이어지게 한다.
+                else AudioService.ScheduleNote(instrument, midi, start + pn.Offset, pn.Velocity * volume, pn.Length);
                 if (hum && hums < 3 && pn.Length >= longNote)
                 {
                     AudioService.ScheduleTone(CalmTone.Hum, CalmCueBook.HarmonyAbove(chord, midi), start + pn.Offset, pn.Velocity * volume * 0.45f);
