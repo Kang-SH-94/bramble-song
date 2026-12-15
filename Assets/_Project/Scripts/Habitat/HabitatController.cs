@@ -462,9 +462,7 @@ namespace BrambleSong
                 InspectBush(bush);
                 return;
             }
-            // 노래 자리(확성기)는 곡을 부르는 곳이라 E로도 악기를 꺼낸다.
-            if (Extras != null && Extras.NearPole(Player.transform.position) && !ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone))
-                RaiseInstrument();
+            // 노래 자리(확성기)는 악기 키(R)로 꺼낸다. 안내 말풍선도 R로 보인다(PromptKeyRules).
         }
 
         /// <summary>E가 닿는 거리(타일). 덤불 바로 곁에서만 살핀다(가락 HearRange 3.6보다 짧다).</summary>
@@ -1059,35 +1057,39 @@ namespace BrambleSong
                 VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index), b.Examined);
         }
 
-        /// <summary>마지막 InteractPrompt 안내가 E가 아니라 악기 키(R)로 하는 일인지. 말풍선 키 칸을 고른다.</summary>
-        public bool PromptIsInstrument { get; private set; }
+        /// <summary>마지막 InteractPrompt 안내 종류. 말풍선 키 칸(E 또는 R)을 PromptKeyRules로 고른다.</summary>
+        public HabitatPrompt LastPrompt { get; private set; }
+        /// <summary>마지막 안내가 E가 아니라 악기 키(R)로 하는 일인지.</summary>
+        public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
         public string InteractPrompt()
         {
-            PromptIsInstrument = false;
+            LastPrompt = HabitatPrompt.None;
             if (Phase != HabitatPhase.Explore) return null;
-            if (ExitHere != null) return ExitPrompt(ExitHere);
+            if (ExitHere != null) return Prompt(HabitatPrompt.Exit, ExitPrompt(ExitHere));
             if (CanCalmFierceHere())
-                return Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
+                return Prompt(HabitatPrompt.Tame, Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기"));
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
-            if (Events != null && Events.NearStone(p)) return Hud.Text("event.stone.prompt", "돌의 노래 듣기");
+            if (Events != null && Events.NearStone(p)) return Prompt(HabitatPrompt.Stone, Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
             var node = Extras != null ? Extras.NearNode(p) : null;
-            if (node != null) return Hud.Text(NodePromptKeys[(int)node.Kind], "줍기");
+            if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
             if (Extras != null && Extras.NearPole(p) && !ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone))
-                return Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기");
+                return Prompt(HabitatPrompt.Pole, Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기"));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
-                return GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate);
-            if (NearestReachBush() != null) return Hud.Text("habitat.prompt.bush", "덤불 살피기");
-            if (SomethingHears(p))
-            {
-                // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
-                PromptIsInstrument = true;
-                return Hud.Text("habitat.prompt.play", "악기 꺼내기");
-            }
+                return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate));
+            if (NearestReachBush() != null) return Prompt(HabitatPrompt.Bush, Hud.Text("habitat.prompt.bush", "덤불 살피기"));
+            // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
+            if (SomethingHears(p)) return Prompt(HabitatPrompt.Play, Hud.Text("habitat.prompt.play", "악기 꺼내기"));
             return null;
+        }
+
+        private string Prompt(HabitatPrompt kind, string text)
+        {
+            LastPrompt = kind;
+            return text;
         }
 
         /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
