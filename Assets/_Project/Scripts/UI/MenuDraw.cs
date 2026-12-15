@@ -85,6 +85,14 @@ namespace BrambleSong.UI
         /// <summary>판: 어두운 바탕 + 1픽셀(논리) 테두리 + 모서리 한 칸 깎기 (네모 그대로 두지 않는다, 작업 규칙 10번).</summary>
         public static void Panel(UiRect r)
         {
+            // 모든 메뉴 창은 같은 나무 테 판 (UiSkin 한곳에서 모양을 정한다).
+            UiSkin.Frame(ToScreen(r), Scale);
+        }
+
+        /// <summary>예전 판(얇은 선). 새 판으로 바꾼 뒤 한 버전 남긴다 (작업 규칙 9번).</summary>
+        [System.Obsolete("Panel(나무 테 판)을 쓴다")]
+        public static void FlatPanel(UiRect r)
+        {
             Fill(new UiRect(r.X + 1, r.Y, r.W - 2, r.H), PanelColor);
             Fill(new UiRect(r.X, r.Y + 1, 1, r.H - 2), PanelColor);
             Fill(new UiRect(r.Right - 1, r.Y + 1, 1, r.H - 2), PanelColor);
@@ -177,10 +185,8 @@ namespace BrambleSong.UI
             int s = Scale;
             int keyW = Mathf.Max(16, Mathf.CeilToInt(ks.CalcSize(TempContent(key)).x / s) + 8);
             var keyRect = new UiRect(x, y + 2, keyW, MenuLayout.FooterHeight - 4);
-            Fill(new UiRect(keyRect.X + 1, keyRect.Y, keyRect.W - 2, keyRect.H), KeyCapColor);
-            Fill(new UiRect(keyRect.X, keyRect.Y + 1, keyRect.W, keyRect.H - 2), KeyCapColor);
-            Fill(new UiRect(keyRect.X + 1, keyRect.Bottom - 1, keyRect.W - 2, 1), new Color(0.6f, 0.56f, 0.46f)); // 키 아래 그림자
-            Text(keyRect, key, ks, KeyCapText);
+            UiSkin.KeyFaceRect(ToScreen(keyRect), Scale, false);
+            Text(new UiRect(keyRect.X, keyRect.Y - 1, keyRect.W, keyRect.H), key, ks, KeyCapText); // 아래 그림자만큼 글을 위로
             var ls = Style(1, TextAnchor.MiddleLeft);
             int labelW = Mathf.CeilToInt(ls.CalcSize(TempContent(action)).x / s);
             Text(new UiRect(keyRect.Right + 4, y, labelW + 2, MenuLayout.FooterHeight), action, ls, TextColor);
@@ -215,10 +221,41 @@ namespace BrambleSong.UI
         }
 
         /// <summary>메뉴 칸 하나 (고른 칸은 밝게, 흐린 칸은 흐린 글자).</summary>
+        /// <summary>아이콘 + 글 메뉴 줄 (타이틀·일시정지). 아이콘은 2배 크기, 고르면 금색.</summary>
+        public static void IconItem(UiRect r, UiIcon icon, string text, bool selected, bool enabled)
+        {
+            int s = Scale;
+            if (selected) UiSkin.SelectBar(ToScreen(r), s);
+            var col = !enabled ? DimTextColor : selected ? (Color)UiSkin.Accent : TextColor;
+            var ir = ToScreen(new UiRect(r.X + 12, r.Y + (r.H - 16) / 2, 16, 16));
+            UiSkin.Icon(ir, icon, enabled ? (selected ? UiSkin.Accent : UiSkin.Dim) : DimTextColor);
+            Text(new UiRect(r.X + 36, r.Y, r.W - 40, r.H), text, Style(1, TextAnchor.MiddleLeft), col);
+        }
+
+        /// <summary>화면 아래 조작 안내 띠. 키 안내 줄(bar) 뒤에 깔아 배경 그림과 나눈다.</summary>
+        public static void KeyStrip(UiRect bar)
+        {
+            int s = Scale;
+            var r = ToScreen(new UiRect(0, bar.Y - 5, LogicalWidth, bar.H + 10));
+            r.x = 0; r.width = Screen.width;
+            UiSkin.Strip(r, s);
+        }
+
+        /// <summary>판 안의 가는 나눔 선(메뉴 묶음 사이).</summary>
+        public static void Divider(int x, int y, int w)
+        {
+            Fill(new UiRect(x, y, w, 1), UiSkin.Line);
+        }
+
+        /// <summary>제목 글에 어두운 테를 둘러 그린다(배경 그림 위에서도 또렷하게).</summary>
+        public static void OutlinedText(UiRect r, string text, GUIStyle style, Color color)
+        {
+            UiSkin.OutlinedLabel(ToScreen(r), text, style, color, Scale);
+        }
+
         public static void Item(UiRect r, string text, bool selected, bool enabled, TextAnchor anchor)
         {
-            if (selected) Fill(r, SelectedColor);
-            if (selected) Fill(new UiRect(r.X, r.Y, 2, r.H), AccentText); // 왼쪽 표시 막대: 고른 칸이 색만으로 구분되지 않게
+            if (selected) UiSkin.SelectBar(ToScreen(r), Scale); // 왼쪽 표시 막대: 고른 칸이 색만으로 구분되지 않게
             var st = Style(1, anchor);
             var pad = anchor == TextAnchor.MiddleLeft ? new UiRect(r.X + 8, r.Y, r.W - 8, r.H) : r;
             Text(pad, text, st, !enabled ? DimTextColor : selected ? AccentText : TextColor);

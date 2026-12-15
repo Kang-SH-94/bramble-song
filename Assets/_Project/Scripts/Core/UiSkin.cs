@@ -1,0 +1,246 @@
+// 역할: 모든 화면(메뉴·HUD·창)이 같이 쓰는 UI 겉모습 한곳: 나무 테 판, 제목 붙은 칸, 고른 줄 막대, 작은 픽셀 아이콘, 칸 막대.
+// 붙이는 곳: 없음 (정적 도구). MenuDraw(메뉴)와 Hud(놀이 화면)가 부른다. OnGUI 안에서만 부른다.
+// 왜 그림 파일이 아니라 코드로 그리나: 판 크기가 화면마다 달라 늘려 써야 하는데(9-slice), 픽셀 테를 사각형 몇 개로 그리면
+// 어떤 크기·배율에서도 테 두께가 정확히 같은 픽셀로 남고, 경계 값을 잘못 넣어 테가 번지는 일이 없다(작업 규칙 2번 9-slice).
+// 색과 두께는 이 파일 맨 위 표에만 적는다. 화면 코드는 숫자를 따로 적지 않는다.
+using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong
+{
+    /// <summary>작은 픽셀 아이콘(8×8). 저장값이 아니라 그리기에만 쓴다.</summary>
+    public enum UiIcon
+    {
+        None = 0, Play = 1, New = 2, Gear = 3, Book = 4, Door = 5, Screen = 6, Sound = 7, Pad = 8, Flag = 9,
+        Leaf = 10, Sun = 11, Cloud = 12, Paw = 13, Eye = 14, Info = 15, Arrow = 16, Disk = 17, Note = 18, Moon = 19,
+        Rain = 20, Coin = 21, Heart = 22, Home = 23, Map = 24,
+    }
+
+    public static class UiSkin
+    {
+        // ── 색 표 (작업 규칙 10번: 형광·과한 채도 없이, 숲·나무 느낌의 따뜻한 색) ──
+        public static readonly Color Outline = new Color32(26, 20, 16, 255);
+        public static readonly Color Wood = new Color32(128, 90, 54, 255);
+        public static readonly Color WoodLight = new Color32(186, 140, 86, 255);
+        public static readonly Color WoodDark = new Color32(86, 58, 36, 255);
+        public static readonly Color Rivet = new Color32(214, 176, 104, 255);
+        public static readonly Color PanelFill = new Color32(34, 46, 40, 246);
+        public static readonly Color SectionFill = new Color32(24, 34, 29, 255);
+        public static readonly Color Line = new Color32(60, 80, 68, 255);
+        public static readonly Color Text = new Color32(244, 236, 216, 255);
+        public static readonly Color Dim = new Color32(156, 162, 146, 255);
+        public static readonly Color Accent = new Color32(242, 202, 112, 255);
+        public static readonly Color Selected = new Color32(74, 104, 78, 255);
+        public static readonly Color Good = new Color32(146, 204, 124, 255);
+        public static readonly Color Warn = new Color32(232, 128, 92, 255);
+        public static readonly Color NoteFill = new Color32(44, 58, 50, 255);
+        public static readonly Color BarEmpty = new Color32(40, 52, 46, 255);
+        public static readonly Color KeyFace = new Color32(236, 226, 200, 255);
+        public static readonly Color KeyFaceHover = new Color32(255, 248, 224, 255);
+        public static readonly Color KeyShade = new Color32(176, 156, 120, 255);
+        public static readonly Color KeyText = new Color32(46, 32, 20, 255);
+        public static readonly Color StripFill = new Color32(16, 22, 19, 215);
+
+        /// <summary>테 두께(논리 픽셀): 바깥 선 1 + 나무 3 + 안쪽 선 1.</summary>
+        public const int FrameThickness = 5;
+        /// <summary>판 안쪽 글이 테에서 떨어지는 거리(논리 픽셀).</summary>
+        public const int FramePadding = 10;
+
+        // 아이콘 그림 (# = 칠함). 8×8 한 칸, 아이콘 순서는 UiIcon 숫자와 같다.
+        private static readonly string[][] IconRows =
+        {
+            null,
+            new[] { "..#.....", "..##....", "..###...", "..####..", "..###...", "..##....", "..#.....", "........" },
+            new[] { "...##...", "...##...", "########", "########", "...##...", "...##...", "........", "........" },
+            new[] { "#..##..#", ".######.", ".##..##.", "##....##", "##....##", ".##..##.", ".######.", "#..##..#" },
+            new[] { "######..", "#....##.", "#.##.##.", "#....##.", "#.##.##.", "#....##.", "######..", "........" },
+            new[] { ".#####..", ".#...#..", ".#...#..", ".#..##..", ".#...#..", ".#...#..", "########", "........" },
+            new[] { "########", "#......#", "#......#", "#......#", "########", "...##...", ".######.", "........" },
+            new[] { "....#...", "...##.#.", "####..#.", "####.#.#", "####..#.", "...##.#.", "....#...", "........" },
+            new[] { "........", ".######.", "#.#..#.#", "###.##.#", "#.#..#.#", ".######.", "........", "........" },
+            new[] { "#.......", "#####...", "######..", "#####...", "#.......", "#.......", "#.......", "........" },
+            new[] { "....###.", "..#####.", ".######.", ".#####..", ".####...", "#.##....", "#.......", "........" },
+            new[] { "...#....", "#..#..#.", ".#####..", "##...##.", ".#####..", "#..#..#.", "...#....", "........" },
+            new[] { "........", "..###...", ".#####..", "#######.", "########", "........", "........", "........" },
+            new[] { ".#..#...", "........", "#.##.#..", ".####...", ".####...", "..##....", "........", "........" },
+            new[] { "........", "..####..", ".#....#.", "#..##..#", ".#....#.", "..####..", "........", "........" },
+            new[] { "..####..", ".#.##.#.", "#......#", "#..##..#", "#..##..#", ".#.##.#.", "..####..", "........" },
+            new[] { "#.......", "##......", "###.....", "####....", "###.....", "##......", "#.......", "........" },
+            new[] { "#######.", "#.##..##", "#.##..##", "#......#", "#.####.#", "#.####.#", "########", "........" },
+            new[] { "....###.", "....#.#.", "....#...", "....#...", ".###....", "####....", ".##.....", "........" },
+            new[] { "..###...", ".##.....", "##......", "##......", "##......", ".##...#.", "..####..", "........" },
+            new[] { ".####...", "######..", "......#.", "#.#.#...", ".#.#.#..", "#.#.#...", "........", "........" },
+            new[] { "..####..", ".#.##.#.", "#..#...#", "#...#..#", "#..##..#", ".#....#.", "..####..", "........" },
+            new[] { ".##.##..", "#######.", "#######.", ".#####..", "..###...", "...#....", "........", "........" },
+            new[] { "...#....", "..###...", ".#####..", "#######.", ".#...#..", ".#.#.#..", ".#####..", "........" },
+            new[] { "#..##..#", "##.##.##", "#.#..#.#", "#.#..#.#", "#.#..#.#", "##.##.##", "#..##..#", "........" },
+        };
+
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): ResetStatics가 Play마다 비운다
+        private static Texture2D[] iconTextures;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            iconTextures = null; // 다음에 그릴 때 새로 만든다 (지난 Play의 텍스처를 붙잡지 않게)
+        }
+
+        public static void Fill(Rect r, Color c)
+        {
+            if (r.width <= 0 || r.height <= 0) return;
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        /// <summary>
+        /// 나무 테 판. r은 화면 픽셀, px는 논리 1픽셀이 화면 몇 픽셀인지(UI 배율).
+        /// 바깥 어두운 선 → 나무 3px(왼쪽 위 밝게, 오른쪽 아래 어둡게: 빛은 왼쪽 위에서, 작업 규칙 10번) → 안쪽 선 → 판. 모서리는 깎고 못을 박는다.
+        /// </summary>
+        public static void Frame(Rect r, float px, Color fill)
+        {
+            float x = r.x, y = r.y, w = r.width, h = r.height;
+            Fill(new Rect(x + px, y, w - 2 * px, h), Outline);
+            Fill(new Rect(x, y + px, w, h - 2 * px), Outline);
+            Fill(new Rect(x + px, y + px, w - 2 * px, h - 2 * px), Wood);
+            Fill(new Rect(x + 2 * px, y + px, w - 4 * px, px), WoodLight);
+            Fill(new Rect(x + px, y + 2 * px, px, h - 4 * px), WoodLight);
+            Fill(new Rect(x + 2 * px, y + h - 2 * px, w - 4 * px, px), WoodDark);
+            Fill(new Rect(x + w - 2 * px, y + 2 * px, px, h - 4 * px), WoodDark);
+            Fill(new Rect(x + 4 * px, y + 4 * px, w - 8 * px, h - 8 * px), Outline);
+            Fill(new Rect(x + 5 * px, y + 5 * px, w - 10 * px, h - 10 * px), fill);
+            Fill(new Rect(x + 6 * px, y + 5 * px, w - 12 * px, px), new Color(1f, 1f, 1f, 0.07f)); // 판 윗가장자리 살짝 밝게
+            Fill(new Rect(x + px, y + px, 2 * px, 2 * px), Rivet);
+            Fill(new Rect(x + w - 3 * px, y + px, 2 * px, 2 * px), Rivet);
+            Fill(new Rect(x + px, y + h - 3 * px, 2 * px, 2 * px), Rivet);
+            Fill(new Rect(x + w - 3 * px, y + h - 3 * px, 2 * px, 2 * px), Rivet);
+        }
+
+        public static void Frame(Rect r, float px) { Frame(r, px, PanelFill); }
+
+        /// <summary>얇은 테(바깥 선 1 + 나무 1). 한 줄짜리 작은 칸(말풍선, 알림 줄)은 두꺼운 테가 글을 가려서 이걸 쓴다.</summary>
+        public static void ThinFrame(Rect r, float px, Color fill)
+        {
+            Fill(new Rect(r.x + px, r.y, r.width - 2 * px, r.height), Outline);
+            Fill(new Rect(r.x, r.y + px, r.width, r.height - 2 * px), Outline);
+            Fill(new Rect(r.x + px, r.y + px, r.width - 2 * px, r.height - 2 * px), Wood);
+            Fill(new Rect(r.x + 2 * px, r.y + px, r.width - 4 * px, px), WoodLight);
+            Fill(new Rect(r.x + 2 * px, r.y + 2 * px, r.width - 4 * px, r.height - 4 * px), fill);
+        }
+
+        /// <summary>이 높이(논리 픽셀)보다 낮은 칸은 얇은 테를 쓴다.</summary>
+        public const int ThinFrameBelow = 34;
+
+        /// <summary>판 안의 칸(어두운 바탕 + 선). title이 있으면 왼쪽 위 테두리에 걸쳐 작은 금색 제목을 단다.</summary>
+        public static void Section(Rect r, float px, string title, GUIStyle titleStyle)
+        {
+            Fill(r, SectionFill);
+            Fill(new Rect(r.x, r.y, r.width, px), Line);
+            Fill(new Rect(r.x, r.yMax - px, r.width, px), Line);
+            Fill(new Rect(r.x, r.y, px, r.height), Line);
+            Fill(new Rect(r.xMax - px, r.y, px, r.height), Line);
+            if (string.IsNullOrEmpty(title) || titleStyle == null) return;
+            float tw = Hud.TextWidth(title, titleStyle);
+            float th = 14 * px;
+            var tr = new Rect(r.x + 8 * px, r.y - th / 2, tw + 12 * px, th);
+            Fill(tr, PanelFill);
+            Label(new Rect(tr.x + 6 * px, tr.y, tw + 2, th), title, titleStyle, Accent);
+        }
+
+        /// <summary>고른 줄: 밝은 바탕 + 왼쪽 금색 막대 3px. 색만이 아니라 막대 모양으로도 구분된다.</summary>
+        public static void SelectBar(Rect r, float px)
+        {
+            Fill(r, Selected);
+            Fill(new Rect(r.x, r.y, 3 * px, r.height), Accent);
+        }
+
+        /// <summary>안내 칸(i 아이콘 + 흐린 글).</summary>
+        public static void NoteBox(Rect r, float px)
+        {
+            Fill(r, NoteFill);
+            Icon(new Rect(r.x + 6 * px, r.y + (r.height - 8 * px) / 2, 8 * px, 8 * px), UiIcon.Info, Accent);
+        }
+
+        /// <summary>칸 막대(0~1). 칸을 나눠 몇 칸 찼는지 한눈에 보인다.</summary>
+        public static void SegmentBar(Rect r, float px, float value, int segments, Color fill)
+        {
+            if (segments < 1) segments = 1;
+            float gap = 2 * px;
+            float sw = (r.width - gap * (segments - 1)) / segments;
+            int lit = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(value) * segments), 0, segments);
+            if (lit == 0 && value > 0f) lit = 1; // 조금이라도 차면 한 칸은 보인다
+            for (int i = 0; i < segments; i++)
+            {
+                var sr = new Rect(Mathf.Round(r.x + i * (sw + gap)), r.y, Mathf.Round(sw), r.height);
+                Fill(sr, Outline);
+                Fill(new Rect(sr.x + px, sr.y + px, sr.width - 2 * px, sr.height - 2 * px), i < lit ? fill : BarEmpty);
+            }
+        }
+
+        /// <summary>키 판(밝은 면 + 아래 그림자 + 바깥 선). 글은 부르는 쪽이 그린다.</summary>
+        public static void KeyFaceRect(Rect r, float px, bool hover)
+        {
+            Fill(new Rect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px), Outline);
+            Fill(r, KeyShade);
+            Fill(new Rect(r.x, r.y, r.width, r.height - 2 * px), hover ? KeyFaceHover : KeyFace);
+        }
+
+        /// <summary>화면 아래 조작 안내 띠(어두운 바탕 + 위쪽 나무색 선).</summary>
+        public static void Strip(Rect r, float px)
+        {
+            Fill(r, StripFill);
+            Fill(new Rect(r.x, r.y, r.width, px), WoodDark);
+        }
+
+        /// <summary>8×8 아이콘을 r 크기로(정수배로 맞춰) 그린다. col로 색을 입힌다.</summary>
+        public static void Icon(Rect r, UiIcon icon, Color col)
+        {
+            if (icon == UiIcon.None || Event.current.type != EventType.Repaint) return;
+            var tex = IconTexture(icon);
+            if (tex == null) return;
+            var old = GUI.color;
+            GUI.color = col;
+            GUI.DrawTexture(r, tex);
+            GUI.color = old;
+        }
+
+        private static Texture2D IconTexture(UiIcon icon)
+        {
+            int i = (int)icon;
+            if (i <= 0 || i >= IconRows.Length) return null;
+            if (iconTextures == null) iconTextures = new Texture2D[IconRows.Length];
+            if (iconTextures[i] != null) return iconTextures[i];
+            // 한 번만 만든다. 흰색으로 그려 두고 그릴 때 GUI.color로 색을 입힌다.
+            var rows = IconRows[i];
+            var tex = new Texture2D(8, 8, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color32[64];
+            for (int y = 0; y < 8; y++)
+                for (int x = 0; x < 8; x++)
+                    px[(7 - y) * 8 + x] = rows[y][x] == '#' ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0); // 텍스처는 아래 줄부터
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            iconTextures[i] = tex;
+            return tex;
+        }
+
+        /// <summary>글만 그린다(마우스를 올려도 색이 바뀌지 않게 Repaint 때 style.Draw).</summary>
+        public static void Label(Rect r, string text, GUIStyle style, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var old = style.normal.textColor;
+            style.normal.textColor = color;
+            style.Draw(r, Hud.Content(text), false, false, false, false);
+            style.normal.textColor = old;
+        }
+
+        /// <summary>글 둘레에 어두운 선을 둘러 그린다(밝은 배경 위 제목이 묻히지 않게). 8방향 1픽셀.</summary>
+        public static void OutlinedLabel(Rect r, string text, GUIStyle style, Color color, float px)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (dx != 0 || dy != 0) Label(new Rect(r.x + dx * 2 * px, r.y + dy * 2 * px, r.width, r.height), text, style, Outline);
+            Label(r, text, style, color);
+        }
+    }
+}

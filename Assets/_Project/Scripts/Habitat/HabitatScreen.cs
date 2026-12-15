@@ -12,7 +12,7 @@ namespace BrambleSong
         private readonly GUIContent measure = new GUIContent();
         // 왼쪽 위 줄·응원 대기 글: 값(동료 수, 남은 초, 언어)이 바뀔 때만 다시 만든다.
         // OnGUI는 한 프레임에 여러 번 불려서 매번 합치면 서식지에서 가비지가 계속 쌓인다(끊김 원인).
-        private string topLine, cheerWaitText;
+        private string topLine, timeText, weatherText, cheerWaitText;
         private int topLineAlive = -1, cheerWaitSeconds = -1;
         private Language topLineLang, cheerWaitLang;
 
@@ -55,20 +55,41 @@ namespace BrambleSong
 
         private void DrawTopLeft(Rect area, float s)
         {
-            var r = new Rect(area.x + 8 * s, area.y + 8 * s, 230 * s, 46 * s);
+            // 서식지 이름(잎 아이콘 + 금색) 아래에 시간·날씨·동료를 아이콘 붙은 작은 칸으로 나눈다 (사용자 요청: 글만 나열하지 않게).
+            var r = new Rect(area.x + 8 * s, area.y + 8 * s, 236 * s, 60 * s);
             Hud.Box(r);
-            GUI.Label(new Rect(r.x + 8 * s, r.y + 4 * s, r.width - 16 * s, 18 * s), HintText.HabitatName(ctrl.Habitat.Id), Hud.Style(12, TextAnchor.UpperLeft, true));
+            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 16 * s, 16 * s), UiIcon.Leaf, UiSkin.Good);
+            var nameStyle = Hud.Style(12, TextAnchor.MiddleLeft, true);
+            UiSkin.Label(new Rect(r.x + 32 * s, r.y + 7 * s, r.width - 40 * s, 20 * s), HintText.HabitatName(ctrl.Habitat.Id), nameStyle, UiSkin.Accent);
             int alive = 0;
             for (int i = 0; i < ctrl.Companions.Count; i++) if (!ctrl.Companions[i].Down) alive++;
             var lang = BrambleSong.Localization.Loc.Current;
             if (topLine == null || alive != topLineAlive || lang != topLineLang)
             {
+                // 글은 바뀔 때만 만든다 (매 프레임 문자열을 만들지 않게, 작업 규칙 1번)
                 topLineAlive = alive;
                 topLineLang = lang;
-                topLine = HintText.TimeName(ctrl.Time) + " · " + HintText.WeatherName(ctrl.Weather)
-                    + " · " + Hud.Format("habitat.companions", "동료 {0}", alive);
+                timeText = HintText.TimeName(ctrl.Time);
+                weatherText = HintText.WeatherName(ctrl.Weather);
+                topLine = Hud.Format("habitat.companions", "동료 {0}", alive);
             }
-            GUI.Label(new Rect(r.x + 8 * s, r.y + 22 * s, r.width - 16 * s, 18 * s), topLine, Hud.Style(11));
+            float cx = r.x + 10 * s, cy = r.y + 32 * s;
+            cx = Chip(cx, cy, s, ctrl.Time == TimeSlot.Night ? UiIcon.Moon : UiIcon.Sun, UiSkin.Accent, timeText);
+            cx = Chip(cx, cy, s, ctrl.Weather == Weather.Rain ? UiIcon.Rain : ctrl.Weather == Weather.Fog ? UiIcon.Cloud : UiIcon.Sun,
+                ctrl.Weather == Weather.Sun ? (Color)UiSkin.Accent : (Color)UiSkin.Text, weatherText);
+            Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
+        }
+
+        /// <summary>아이콘 + 짧은 글이 든 작은 칸. 다음 칸의 x를 돌려준다.</summary>
+        private static float Chip(float x, float y, float s, UiIcon icon, Color iconColor, string text)
+        {
+            var st = Hud.Style(11, TextAnchor.MiddleLeft);
+            float w = Hud.TextWidth(text, st) + 24 * s;
+            var r = new Rect(x, y, w, 20 * s);
+            UiSkin.Section(r, s, null, null);
+            UiSkin.Icon(new Rect(r.x + 5 * s, r.y + 6 * s, 8 * s, 8 * s), icon, iconColor);
+            UiSkin.Label(new Rect(r.x + 17 * s, r.y, w - 18 * s, r.height), text, st, UiSkin.Text);
+            return r.xMax + 4 * s;
         }
 
         private void DrawAlert(Rect area, float s)
@@ -76,11 +97,14 @@ namespace BrambleSong
             if (ctrl.Phase != HabitatPhase.Explore && ctrl.Phase != HabitatPhase.Probe) return;
             if (ctrl.ExploreAlert <= 0.5) return;
             // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
-            var r = new Rect(area.xMax - 228 * s, area.y + 8 * s, 220 * s, 34 * s);
+            // 눈 아이콘 + 10칸 막대: 몇 칸 찼는지 한눈에 (사용자 요청: 가시성)
+            var r = new Rect(area.xMax - 236 * s, area.y + 8 * s, 228 * s, 46 * s);
             Hud.Box(r);
-            GUI.Label(new Rect(r.x + 8 * s, r.y + 2 * s, 200 * s, 16 * s), Hud.Text("habitat.alert", "라비의 경계"), Hud.Style(11));
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
-            Hud.Bar(new Rect(r.x + 8 * s, r.y + 20 * s, r.width - 16 * s, 8 * s), v, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v));
+            var barColor = Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v);
+            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 8 * s, 8 * s), UiIcon.Eye, barColor);
+            UiSkin.Label(new Rect(r.x + 22 * s, r.y + 5 * s, r.width - 32 * s, 16 * s), Hud.Text("habitat.alert", "라비의 경계"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
+            UiSkin.SegmentBar(new Rect(r.x + 10 * s, r.y + 25 * s, r.width - 20 * s, 10 * s), s, v, 10, barColor);
         }
 
         private void DrawFierceBar(GameRoot root, float s)
@@ -91,7 +115,7 @@ namespace BrambleSong
             var r = new Rect(p.x - 26 * s, p.y - 6 * s, 52 * s, 6 * s);
             Hud.Bar(r, f.Hp / f.MaxHp, f.Tired ? new Color(0.6f, 0.75f, 0.9f) : new Color(0.9f, 0.35f, 0.3f));
             if (f.Tired)
-                GUI.Label(new Rect(p.x - 60 * s, p.y - 24 * s, 120 * s, 16 * s), Hud.Text("habitat.tired", "지쳤어요"), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                Hud.Label(new Rect(p.x - 60 * s, p.y - 24 * s, 120 * s, 16 * s), Hud.Text("habitat.tired", "지쳤어요"), Hud.Style(11, TextAnchor.MiddleCenter, true));
         }
 
         private void DrawCompanionBars(GameRoot root, float s)
@@ -112,9 +136,13 @@ namespace BrambleSong
             var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
             var st = Hud.Style(11);
             float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
-            var r = new Rect(p.x - w / 2, p.y - 12 * s, w, 22 * s);
+            var r = new Rect(p.x - w / 2, p.y - 16 * s, w + 4 * s, 26 * s);
             Hud.Box(r, 0.7f);
-            Hud.KeyCap(r.x + 4 * s, r.y + 1 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
+            // 아래 꼬리: 말풍선이 누구(목동) 머리 위 안내인지 가리킨다
+            float tx = Mathf.Round(r.center.x);
+            for (int i = 0; i < 3; i++)
+                UiSkin.Fill(new Rect(tx - (3 - i) * s, r.yMax + i * s, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
+            Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
 
         private void DrawMessages(Rect area, float s)
@@ -142,8 +170,11 @@ namespace BrambleSong
                 var r = new Rect(x, y, w, h);
                 var c = GUI.color;
                 GUI.color = new Color(1, 1, 1, a);
-                Hud.Box(r, 0.6f);
-                GUI.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h), list[i].Text, st);
+                // 알림 줄은 여러 줄이 되어도 얇은 테 (두꺼운 테가 글을 가리지 않게)
+                var fill = UiSkin.PanelFill;
+                fill.a = 0.76f * a;
+                UiSkin.ThinFrame(r, s, fill);
+                Hud.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h), list[i].Text, st);
                 GUI.color = c;
             }
         }
@@ -165,13 +196,15 @@ namespace BrambleSong
                 var r = new Rect(box.x + 6 * s + i * (cell + gap), box.y + 6 * s, cell, cell);
                 var c = i < ctrl.DuetAnswered ? new Color(0.62f, 0.86f, 0.78f) : listening ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
                 Hud.Fill(r, c);
-                GUI.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), Hud.Style(11, TextAnchor.MiddleCenter, true));
             }
         }
 
         private void DrawKeys(Rect area, float s)
         {
             float y = area.yMax - 26 * s;
+            // 조작 안내는 화면 아래 어두운 띠 위에 (풀밭 그림과 섞이지 않게)
+            UiSkin.Strip(new Rect(area.x, y - 5 * s, area.width, area.yMax - y + 5 * s), s);
             float x = area.x + 8 * s;
             if (ctrl.Sound != null && ctrl.Sound.Raised)
             {

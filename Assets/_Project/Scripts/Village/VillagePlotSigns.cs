@@ -54,7 +54,7 @@ namespace BrambleSong.Village
                 float w = Mathf.Round(measuredWidth[i] + 12 * s), h = 15 * s;
                 var box = new Rect(Mathf.Round(anchor.x - w / 2), Mathf.Round(anchor.y - h), w, h);
                 Hud.Box(box, 0.75f);
-                GUI.Label(box, text, st);
+                Hud.Label(box, text, st);
             }
         }
     }

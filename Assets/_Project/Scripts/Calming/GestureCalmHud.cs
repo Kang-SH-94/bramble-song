@@ -327,7 +327,7 @@ namespace BrambleSong
         {
             Hud.Box(box, 0.88f);
             float pad = 8 * s;
-            Label(new Rect(box.x + pad, box.y + 4 * s, box.width - pad * 2, 16 * s), Hud.Text("calm.g.learned", "알아낸 취향"), 11, new Color(1f, 0.85f, 0.45f), true);
+            Label(new Rect(box.x + pad, box.y + 7 * s, box.width - pad * 2, 16 * s), Hud.Text("calm.g.learned", "알아낸 취향"), 11, new Color(1f, 0.85f, 0.45f), true);
             var learned = ses.LearnedTastes;
             if (learned.Count == 0)
             {
@@ -444,7 +444,7 @@ namespace BrambleSong
             var st = Hud.Style(size, TextAnchor.MiddleCenter, bold);
             var old = st.normal.textColor;
             st.normal.textColor = color;
-            GUI.Label(r, text, st);
+            Hud.Label(r, text, st);
             st.normal.textColor = old;
         }
     }

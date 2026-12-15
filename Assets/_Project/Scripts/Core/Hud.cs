@@ -30,6 +30,7 @@ namespace BrambleSong
             fallbackFont = null;
             styles.Clear(); // 지난 Play의 글꼴을 쥔 글자 모양을 버린다
             measureContent.text = null;
+            drawContent.text = null;
             // Localizer·CustomFont는 LocHookup이 BeforeSceneLoad에서 다시 꽂는다.
         }
 
@@ -83,18 +84,26 @@ namespace BrambleSong
 
         public static float UiScale { get { return IntScale; } }
 
+        /// <summary>
+        /// 놀이 화면의 상자. 모든 창이 같은 나무 테 판(UiSkin.Frame)을 쓴다 (사용자 요청: 칸이 나뉘어 보이게).
+        /// alpha는 판 안쪽이 비치는 정도(세계 그림 위 작은 안내는 조금 더 비치게).
+        /// </summary>
         public static void Box(Rect r, float alpha = 0.78f)
         {
-            var c = GUI.color;
-            GUI.color = new Color(0.07f, 0.1f, 0.08f, alpha);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = new Color(0.95f, 0.92f, 0.84f, 0.25f);
-            float t = Mathf.Max(1, UiScale);
-            GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(r.x, r.yMax - t, r.width, t), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(r.x, r.y, t, r.height), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
-            GUI.color = c;
+            var fill = UiSkin.PanelFill;
+            fill.a = Mathf.Clamp01(alpha + 0.16f); // 테가 생겨 글이 판 안에 갇히므로 판을 조금 더 진하게
+            float s = UiScale;
+            // 한 줄짜리 작은 칸은 얇은 테 (두꺼운 테가 안쪽 글·키 판을 가리지 않게)
+            if (r.height < UiSkin.ThinFrameBelow * s) UiSkin.ThinFrame(r, s, fill);
+            else UiSkin.Frame(r, s, fill);
+        }
+
+        /// <summary>테 없이 판만(작은 말풍선·목록 줄처럼 테가 겹쳐 보이면 안 되는 곳).</summary>
+        public static void PlainBox(Rect r, float alpha = 0.78f)
+        {
+            var fill = UiSkin.SectionFill;
+            fill.a = alpha;
+            UiSkin.Fill(r, fill);
         }
 
         public static void Fill(Rect r, Color color)
@@ -108,7 +117,10 @@ namespace BrambleSong
         /// <summary>막대(0~1).</summary>
         public static void Bar(Rect r, float value, Color fill)
         {
-            Fill(r, new Color(0.14f, 0.22f, 0.17f));
+            // 바깥 어두운 선을 둘러 배경(풀밭) 위에서도 막대 경계가 보이게 한다.
+            float px = UiScale;
+            Fill(new Rect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px), UiSkin.Outline);
+            Fill(r, UiSkin.BarEmpty);
             Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), r.height), fill);
         }
 
@@ -116,6 +128,31 @@ namespace BrambleSong
         // 글 크기를 잴 때 쓰는 그릇. OnGUI는 한 프레임에 여러 번 불려서 new GUIContent를 하면 가비지가 쌓인다.
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly GUIContent measureContent = new GUIContent();
+
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly GUIContent drawContent = new GUIContent();
+
+        /// <summary>그리기용 글 그릇(매번 new GUIContent를 하지 않게). 다음 부름에서 덮어쓰니 바로 쓴다.</summary>
+        public static GUIContent Content(string text)
+        {
+            drawContent.text = text;
+            return drawContent;
+        }
+
+        /// <summary>
+        /// 글만 그린다. GUI.Label 대신 쓴다: GUI.Label은 마우스가 올라가면 글자 모양의 hover(올림) 상태로 그려서
+        /// 버튼이 아닌 글이 버튼처럼 색이 바뀌어 보였다(사용자 지적). 여기서는 늘 보통 상태로만 그린다.
+        /// </summary>
+        public static void Label(Rect r, string text, GUIStyle style)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
+            style.Draw(r, Content(text), false, false, false, false);
+        }
+
+        public static void Label(Rect r, string text)
+        {
+            Label(r, text, GUI.skin.label);
+        }
 
         /// <summary>글이 칸 너비에서 줄바꿈된 높이. 길이가 바뀌는 글은 이걸로 칸 높이를 정한다(작업 규칙 2번).</summary>
         public static float TextHeight(string text, GUIStyle style, float width)
@@ -149,14 +186,14 @@ namespace BrambleSong
             var ls0 = Style(11, TextAnchor.MiddleLeft);
             float totalW = kw + 5 * s + TextWidth(action, ls0) + 4;
             bool hover = click != ClickAction.None && ClickArea(new Rect(x, y, totalW, 20 * s), click);
-            Fill(kr, hover ? new Color(1f, 0.97f, 0.86f) : new Color(0.93f, 0.89f, 0.78f));
+            UiSkin.KeyFaceRect(kr, s, hover);
             var c = ks.normal.textColor;
-            ks.normal.textColor = new Color(0.16f, 0.1f, 0.05f);
-            GUI.Label(kr, key, ks);
+            ks.normal.textColor = UiSkin.KeyText;
+            Hud.Label(new Rect(kr.x, kr.y - s, kr.width, kr.height), key, ks); // 아래 그림자만큼 글을 위로
             ks.normal.textColor = c;
             var ls = Style(11, TextAnchor.MiddleLeft);
             float lw = TextWidth(action, ls);
-            GUI.Label(new Rect(kr.xMax + 5 * s, y, lw + 4, 20 * s), action, ls);
+            Hud.Label(new Rect(kr.xMax + 5 * s, y, lw + 4, 20 * s), action, ls);
             return kr.xMax + 5 * s + lw + 14 * s;
         }
 

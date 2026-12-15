@@ -405,21 +405,53 @@ namespace BrambleSong.UI
             layout = MenuLayout.Options(w, h, rowsHere, columns);
         }
 
+        private static UiIcon TabIcon(int t)
+        {
+            switch (t)
+            {
+                case 0: return UiIcon.Screen;
+                case 1: return UiIcon.Sound;
+                case 2: return UiIcon.Pad;
+                default: return UiIcon.Flag;
+            }
+        }
+
         public override void Draw()
         {
             EnsureLayout();
             MenuDraw.Backdrop(PauseService.Has(PauseReason.Title) ? new Color(0.03f, 0.05f, 0.04f, 0.85f) : MenuDraw.BackdropColor);
             MenuDraw.Panel(layout.Panel);
-            MenuDraw.Text(layout.Title, title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            // 제목: 톱니 아이콘 + 본문보다 큰 글자 (제목과 본문 크기 차이, 사용자 요청)
+            int s = MenuDraw.Scale;
+            var titleStyle = MenuDraw.Style(2, TextAnchor.MiddleLeft);
+            int titleW = Mathf.CeilToInt(titleStyle.CalcSize(Hud.Content(title)).x / s);
+            int tx0 = layout.Title.X + (layout.Title.W - titleW - 22) / 2;
+            UiSkin.Icon(MenuDraw.ToScreen(new UiRect(tx0, layout.Title.Y + 5, 16, 16)), UiIcon.Gear, UiSkin.Accent);
+            MenuDraw.Text(new UiRect(tx0 + 22, layout.Title.Y, titleW + 4, layout.Title.H), title, titleStyle, MenuDraw.AccentText);
 
+            // 탭: 폴더 탭처럼. 고른 탭은 아래 칸과 이어지고 금색 테, 나머지는 어둡게 내려앉는다.
+            var rowsBox = new UiRect(layout.Rows.X - 4, layout.Rows.Y - 4, layout.Rows.W + 8, layout.Rows.H + 8);
             for (int t = 0; t < TabCount; t++)
             {
                 var r = layout.Tab(t, TabCount);
                 bool on = t == tab;
-                MenuDraw.Fill(r, on ? MenuDraw.SelectedColor : MenuDraw.HoverColor);
-                if (on) MenuDraw.Fill(new UiRect(r.X, r.Bottom - 2, r.W, 2), MenuDraw.AccentText);
-                MenuDraw.Text(r, tabLabels[t], MenuDraw.Style(1, TextAnchor.MiddleCenter), on ? MenuDraw.AccentText : MenuDraw.TextColor);
+                var tr = on ? new UiRect(r.X, r.Y, r.W, r.H + 6) : new UiRect(r.X, r.Y + 3, r.W, r.H - 3);
+                MenuDraw.Fill(tr, on ? (Color)UiSkin.SectionFill : new Color32(30, 40, 35, 255));
+                var border = on ? (Color)UiSkin.Accent : (Color)UiSkin.Line;
+                MenuDraw.Fill(new UiRect(tr.X, tr.Y, tr.W, 1), border);
+                MenuDraw.Fill(new UiRect(tr.X, tr.Y, 1, tr.H), border);
+                MenuDraw.Fill(new UiRect(tr.Right - 1, tr.Y, 1, tr.H), border);
+                var tabStyle = MenuDraw.Style(1, TextAnchor.MiddleLeft);
+                int lw = Mathf.CeilToInt(tabStyle.CalcSize(Hud.Content(tabLabels[t])).x / s);
+                int ix = tr.X + (tr.W - lw - 14) / 2;
+                var ty = on ? r.Y : r.Y + 1;
+                UiSkin.Icon(MenuDraw.ToScreen(new UiRect(ix, ty + (r.H - 8) / 2, 8, 8)), TabIcon(t), on ? UiSkin.Accent : UiSkin.Dim);
+                MenuDraw.Text(new UiRect(ix + 14, ty, lw + 2, r.H), tabLabels[t], tabStyle, on ? MenuDraw.AccentText : MenuDraw.DimTextColor);
             }
+            // 항목 칸: 어두운 칸에 넣어 탭·안내와 나눈다
+            UiSkin.Section(MenuDraw.ToScreen(rowsBox), s, null, null);
+            var activeTab = layout.Tab(tab, TabCount);
+            MenuDraw.Fill(new UiRect(activeTab.X + 1, rowsBox.Y, activeTab.W - 2, 1), UiSkin.SectionFill); // 고른 탭과 칸을 잇는다
 
             var items = Items;
             var leftStyle = MenuDraw.Style(1, TextAnchor.MiddleLeft);
@@ -430,15 +462,28 @@ namespace BrambleSong.UI
                 var row = layout.Row(i);
                 bool selected = i == Selected;
                 bool enabled = item.IsEnabled;
-                if (selected) { MenuDraw.Fill(row, MenuDraw.SelectedColor); MenuDraw.Fill(new UiRect(row.X, row.Y, 2, row.H), MenuDraw.AccentText); }
+                if (selected) UiSkin.SelectBar(MenuDraw.ToScreen(row), s);
+                else if (i > 0) MenuDraw.Fill(new UiRect(row.X + 6, row.Y, row.W - 12, 1), new Color32(40, 54, 46, 255)); // 줄 사이 가는 선
                 UiRect label, value;
                 OptionsLayout.Split(row, out label, out value);
+                label = new UiRect(label.X + 8, label.Y, label.W - 8, label.H);
+                if (item.HasArrows || item.ValueText.Length > 0)
+                {
+                    // 값은 ◀ ▶가 달린 칸 안에 (무엇을 바꾸는 자리인지 보이게)
+                    var pill = new UiRect(value.X, value.Y + 2, value.W - 4, value.H - 4);
+                    MenuDraw.Fill(pill, new Color32(20, 28, 24, 255));
+                    MenuDraw.Fill(new UiRect(pill.X, pill.Y, pill.W, 1), UiSkin.Line);
+                    MenuDraw.Fill(new UiRect(pill.X, pill.Bottom - 1, pill.W, 1), UiSkin.Line);
+                    MenuDraw.Fill(new UiRect(pill.X, pill.Y, 1, pill.H), UiSkin.Line);
+                    MenuDraw.Fill(new UiRect(pill.Right - 1, pill.Y, 1, pill.H), UiSkin.Line);
+                }
                 var color = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.AccentText : MenuDraw.TextColor;
                 MenuDraw.Text(label, item.LabelText, leftStyle, color);
                 if (item.HasArrows)
                 {
-                    MenuDraw.Text(new UiRect(value.X, value.Y, 10, value.H), "<", valueStyle, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
-                    MenuDraw.Text(new UiRect(value.Right - 10, value.Y, 10, value.H), ">", valueStyle, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
+                    var arrow = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.AccentText : MenuDraw.DimTextColor;
+                    MenuDraw.Text(new UiRect(value.X + 2, value.Y, 10, value.H), "◀", valueStyle, arrow);
+                    MenuDraw.Text(new UiRect(value.Right - 16, value.Y, 10, value.H), "▶", valueStyle, arrow);
                 }
                 if (item.ValueText.Length > 0)
                 {
@@ -451,16 +496,24 @@ namespace BrambleSong.UI
                         // 키 칸은 키 그림 판처럼 그린다
                         bool waiting = waitingForKey && selected;
                         var cap = new UiRect(inner.X + inner.W / 2 - 22, inner.Y + 2, 44, inner.H - 4);
-                        MenuDraw.Fill(cap, waiting ? MenuDraw.HoverColor : MenuDraw.KeyCapColor);
-                        MenuDraw.Text(cap, waiting ? "…" : item.ValueText, st, waiting ? MenuDraw.AccentText : MenuDraw.KeyCapText);
+                        if (waiting) MenuDraw.Fill(cap, MenuDraw.HoverColor);
+                        else UiSkin.KeyFaceRect(MenuDraw.ToScreen(cap), s, false);
+                        MenuDraw.Text(new UiRect(cap.X, cap.Y - (waiting ? 0 : 1), cap.W, cap.H), waiting ? "…" : item.ValueText, st, waiting ? MenuDraw.AccentText : MenuDraw.KeyCapText);
                     }
                     else MenuDraw.Text(inner, item.ValueText, st, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
                 }
             }
 
-            if (!string.IsNullOrEmpty(note)) MenuDraw.Wrapped(layout.Note, note, MenuDraw.DimTextColor);
+            if (!string.IsNullOrEmpty(note))
+            {
+                // 안내는 i 아이콘이 붙은 칸에 (항목과 섞이지 않게)
+                var n = new UiRect(layout.Note.X - 4, layout.Note.Y + 2, layout.Note.W + 8, layout.Note.H - 2);
+                UiSkin.NoteBox(MenuDraw.ToScreen(n), s);
+                MenuDraw.Wrapped(new UiRect(n.X + 20, n.Y + 2, n.W - 24, n.H - 2), note, MenuDraw.DimTextColor);
+            }
 
             var f = layout.Footer;
+            MenuDraw.Divider(f.X, f.Y - 1, f.W);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyChange, actChange) + MenuDraw.KeyHintWidth(keyTab, actTab)
                 + MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyBack, actBack);
             int x = f.X + Mathf.Max(0, (f.W - total) / 2);

@@ -106,7 +106,7 @@ namespace BrambleSong
         {
             var r = Panel(area, s, ProbeHeight);
             Hud.Box(r, 0.85f);
-            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), Hud.Text("calm.probe.title", "악기 알아보기: 어떤 소리를 좋아할까요?"), Hud.Style(12, TextAnchor.UpperLeft, true));
+            Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), Hud.Text("calm.probe.title", "악기 알아보기: 어떤 소리를 좋아할까요?"), Hud.Style(12, TextAnchor.UpperLeft, true));
             float x = r.x + 10 * s;
             float y = r.y + 30 * s;
             for (int i = 0; i < 3; i++)
@@ -123,10 +123,10 @@ namespace BrambleSong
                 string state = !owned ? Hud.Text("calm.probe.not_owned", "아직 없어요") : tried ? Hud.Text("calm.probe.no_reaction", "반응 없음") : Hud.Text("calm.probe.try", "들려주기");
                 Hud.KeyCap(box.x + 6 * s, box.y + 4 * s, key, label);
                 var st = Hud.Style(11);
-                GUI.Label(new Rect(box.x + 8 * s, box.y + 24 * s, box.width - 12 * s, 16 * s), state, st);
+                Hud.Label(new Rect(box.x + 8 * s, box.y + 24 * s, box.width - 12 * s, 16 * s), state, st);
                 x += 194 * s;
             }
-            GUI.Label(new Rect(r.x + 10 * s, r.yMax - 20 * s, r.width - 20 * s, 16 * s),
+            Hud.Label(new Rect(r.x + 10 * s, r.yMax - 20 * s, r.width - 20 * s, 16 * s),
                 Hud.Text("calm.probe.help", "틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누르면 그만둬요."), Hud.Style(11));
         }
 
@@ -240,19 +240,19 @@ namespace BrambleSong
             DrawSprite(portrait, portraitSprite);
             float lx0 = left.x + pad;
             var mood = waiting ? spec.StartMood : ses.CurrentMood;
-            GUI.Label(new Rect(lx0, left.y + 80 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true));
-            GUI.Label(new Rect(lx0, left.y + 100 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 80 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true));
+            Hud.Label(new Rect(lx0, left.y + 100 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
             Hud.Fill(new Rect(lx0, left.y + 122 * s, inner, Mathf.Max(1, s)), new Color(1, 1, 1, 0.15f));
-            GUI.Label(new Rect(lx0, left.y + 128 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
+            Hud.Label(new Rect(lx0, left.y + 128 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
             // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
-            GUI.Label(new Rect(lx0, left.y + 146 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 146 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
             int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
             if (bpm != bpmValue || bpmText == null)
             {
                 bpmValue = bpm;
                 bpmText = bpm + " BPM"; // 빠르기가 바뀔 때만 만든다(달래는 동안은 한 번)
             }
-            GUI.Label(new Rect(lx0, left.y + 182 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 182 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
 
             // ---- 오른쪽: 연주 상태 칸 ----
             var right = new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, SideHeight * s);
@@ -266,21 +266,21 @@ namespace BrambleSong
                 comboHarmony = harmony;
                 comboText = combo > 1 ? Hud.Format("calm.combo", "콤보 {0}", combo) : "";
             }
-            GUI.Label(new Rect(rx0, right.y + pad, inner, 28 * s), comboText, Hud.Style(18, TextAnchor.MiddleCenter, true));
+            Hud.Label(new Rect(rx0, right.y + pad, inner, 28 * s), comboText, Hud.Style(18, TextAnchor.MiddleCenter, true));
             if (harmony)
             {
                 var hs = Hud.Style(11, TextAnchor.UpperCenter, true);
                 var old = hs.normal.textColor;
                 hs.normal.textColor = new Color(1f, 0.85f, 0.4f);
-                GUI.Label(new Rect(rx0, right.y + 40 * s, inner, 16 * s), Hud.Text("calm.harmony", "어울림 ×1.5"), hs);
+                Hud.Label(new Rect(rx0, right.y + 40 * s, inner, 16 * s), Hud.Text("calm.harmony", "어울림 ×1.5"), hs);
                 hs.normal.textColor = old;
             }
             // 가로 막대 둘: 위 편안함(차오르면 달래기 성공), 아래 경계(차면 실패). 이름 줄 아래에 칸 너비 가득 눕힌다.
             float alert = waiting ? 0 : (float)(ses.Alert.Value / AlertGauge.Max);
             float calm = waiting ? 0 : (float)(ses.Calm / 100);
-            GUI.Label(new Rect(rx0, right.y + 72 * s, inner, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
+            Hud.Label(new Rect(rx0, right.y + 72 * s, inner, 16 * s), Hud.Text("calm.calm", "편안함"), Hud.Style(11));
             Hud.Bar(new Rect(rx0, right.y + 92 * s, inner, 12 * s), calm, harmony ? new Color(1f, 0.85f, 0.4f) : new Color(0.55f, 0.85f, 0.6f));
-            GUI.Label(new Rect(rx0, right.y + 126 * s, inner, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
+            Hud.Label(new Rect(rx0, right.y + 126 * s, inner, 16 * s), Hud.Text("calm.alert", "경계"), Hud.Style(11));
             Hud.Bar(new Rect(rx0, right.y + 146 * s, inner, 12 * s), alert, Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), alert));
 
             // 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 노트 길 바닥에 맞춘다.
@@ -303,7 +303,7 @@ namespace BrambleSong
                 : ses.IsCountingDown(now)
                 ? Hud.Text("calm.countin", "박자를 들어요. 노트가 선에 닿을 때 눌러요.")
                 : Hud.Text("calm.help", "처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기");
-            GUI.Label(new Rect(help.x + pad, help.y + 6 * s, inner, help.height - 12 * s), helpText, Hud.Style(11, TextAnchor.MiddleCenter));
+            Hud.Label(new Rect(help.x + pad, help.y + 6 * s, inner, help.height - 12 * s), helpText, Hud.Style(11, TextAnchor.MiddleCenter));
 
             if (gesture && !waiting)
             {
@@ -329,11 +329,11 @@ namespace BrambleSong
                 }
                 var keyCell = new Rect(lx + 1, hitY + 6 * s, LaneWidth * s - 2, KeyRowHeight * s);
                 Hud.Fill(keyCell, pressed ? LaneColors[i] * 0.8f : new Color(0.14f, 0.2f, 0.16f));
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
+                Hud.Label(new Rect(keyCell.x, keyCell.y + 1 * s, keyCell.width, 16 * s), GameInput_RhythmLabel(i), Hud.Style(11, TextAnchor.MiddleCenter, true));
                 // 몸짓 대답 방식은 키마다 가락 토막 이름, 길 방식은 북 곡이면 북 소리, 아니면 음 이름.
                 string laneName = gesture ? GestureCalmHud.PartName(i)
                     : c.CalmInstrument == Instrument.Drum ? Hud.Text(DrumKeys[i], DrumNames[i]) : Hud.Text(NoteKeys[i], NoteNames[i]);
-                GUI.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), laneName, Hud.Style(11, TextAnchor.MiddleCenter));
+                Hud.Label(new Rect(keyCell.x, keyCell.y + 17 * s, keyCell.width, 16 * s), laneName, Hud.Style(11, TextAnchor.MiddleCenter));
             }
 
             if (waiting)
@@ -344,7 +344,7 @@ namespace BrambleSong
                 // 빈 길 전체를 눌러도 시작한다(마우스로도 할 수 있게). 올려 두면 길이 살짝 밝아진다.
                 if (Hud.ClickArea(lanes, ClickAction.Interact)) Hud.Fill(lanes, new Color(1, 1, 1, 0.05f));
                 Hud.KeyCap(lanes.center.x - 18 * s, py, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
-                GUI.Label(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true));
+                Hud.Label(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true));
                 return;
             }
 
@@ -402,7 +402,7 @@ namespace BrambleSong
                 var st = Hud.Style(14, TextAnchor.MiddleCenter, true);
                 var old = st.normal.textColor;
                 st.normal.textColor = jc;
-                GUI.Label(new Rect(lanes.center.x - 80 * s, hitY - 60 * s - jAge * 10 * s, 160 * s, 22 * s), jt, st);
+                Hud.Label(new Rect(lanes.center.x - 80 * s, hitY - 60 * s - jAge * 10 * s, 160 * s, 22 * s), jt, st);
                 st.normal.textColor = old;
             }
 
@@ -415,7 +415,7 @@ namespace BrambleSong
             int left4 = ses.CountInLeft(now);
             if (left4 <= 0) return;
             var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
-            GUI.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
+            Hud.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
         }
 
         /// <summary>시작 전 화면의 BPM. 악보를 찾으면 글자 합치기(메모리)가 생겨 괴물이 바뀔 때만 찾는다.</summary>
@@ -542,12 +542,12 @@ namespace BrambleSong
             float top = Mathf.Max(area.y, area.center.y - height * 0.5f);
             var r = new Rect(area.center.x - width * 0.5f, top, width, height);
             Hud.Box(r, 0.92f);
-            GUI.Label(new Rect(r.x, r.y + 8 * s, r.width, 22 * s), resTitle, Hud.Style(14, TextAnchor.MiddleCenter, true));
+            Hud.Label(new Rect(r.x, r.y + 8 * s, r.width, 22 * s), resTitle, Hud.Style(14, TextAnchor.MiddleCenter, true));
             // 연주 등급: 오른쪽 위에 크게. 오른쪽 글 칸(tw)은 이 자리를 비워 둔다.
             var rs = Hud.Style(24, TextAnchor.MiddleCenter, true);
             var oldC = rs.normal.textColor;
             rs.normal.textColor = RankColor(res.Rank);
-            GUI.Label(new Rect(r.xMax - (rankW + 8) * s, r.y + 34 * s, rankW * s, 34 * s), resRank, rs);
+            Hud.Label(new Rect(r.xMax - (rankW + 8) * s, r.y + 34 * s, rankW * s, 34 * s), resRank, rs);
             rs.normal.textColor = oldC;
 
             var portrait = new Rect(r.x + 14 * s, r.y + 40 * s, 76 * s, 76 * s);
@@ -555,18 +555,18 @@ namespace BrambleSong
             DrawSprite(portrait, SpriteRegistry.Frame(HabitatController.MonsterKey(m), "idle", 0));
 
             float ry = r.y + 38 * s;
-            GUI.Label(new Rect(r.x + tx, ry, tw, nameH), resName, Hud.Style(12, TextAnchor.UpperLeft, true));
+            Hud.Label(new Rect(r.x + tx, ry, tw, nameH), resName, Hud.Style(12, TextAnchor.UpperLeft, true));
             ry += nameH;
-            GUI.Label(new Rect(r.x + tx, ry, tw, descH), resDesc, body);
+            Hud.Label(new Rect(r.x + tx, ry, tw, descH), resDesc, body);
             ry += descH + 2 * s;
-            GUI.Label(new Rect(r.x + tx, ry, tw, statsH), resStats, body);
+            Hud.Label(new Rect(r.x + tx, ry, tw, statsH), resStats, body);
 
             float ly = r.y + y;
             float lx = r.x + 14 * s;
-            GUI.Label(new Rect(lx, ly, fw, incomeH), resIncome, body); ly += incomeH;
-            GUI.Label(new Rect(lx, ly, fw, rhythmH), resRhythm, body); ly += rhythmH;
-            GUI.Label(new Rect(lx, ly, fw, rewardH), resReward, bold); ly += rewardH;
-            if (resRanchFull != null) GUI.Label(new Rect(lx, ly, fw, fullH), resRanchFull, body);
+            Hud.Label(new Rect(lx, ly, fw, incomeH), resIncome, body); ly += incomeH;
+            Hud.Label(new Rect(lx, ly, fw, rhythmH), resRhythm, body); ly += rhythmH;
+            Hud.Label(new Rect(lx, ly, fw, rewardH), resReward, bold); ly += rewardH;
+            if (resRanchFull != null) Hud.Label(new Rect(lx, ly, fw, fullH), resRanchFull, body);
             Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), resContinue, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
         }
 
