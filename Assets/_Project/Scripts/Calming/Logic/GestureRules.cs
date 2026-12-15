@@ -128,6 +128,15 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치: 몸짓 방식에서 반주(곡)를 깔지. 끄면 가이드 박·라비 울음·내 가락만 들린다.</summary>
         public static readonly bool BackingEnabled = false;
 
+        /// <summary>
+        /// 준비 박(시작 세기)을 곡 첫 화음으로 셀지. 반주를 끈 몸짓 방식은 화음 대신 가이드 박·세기 소리로 센다.
+        /// 왜: 반주를 꺼도 준비 박만 길게 울리는 화음이 남아, 들어갈 때 거슬리고 오래 남았다(연습 소감).
+        /// </summary>
+        public static bool UsesChordIntro(CalmStyle style)
+        {
+            return style != CalmStyle.GestureAnswer || BackingEnabled;
+        }
+
         /// <summary>기능 스위치: 편안함이 다 차도 지금 주고받기(대답 마디) 끝까지 치고 끝낸다. 끄면 다 찬 순간 끝난다.</summary>
         public static readonly bool FinishAtCycleEnd = true;
         /// <summary>괴물 부름 마디 박 수.</summary>

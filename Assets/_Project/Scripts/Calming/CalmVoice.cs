@@ -327,6 +327,18 @@ namespace BrambleSong
         /// 새 곡 첫 화음으로 올라가는 장식을 깔아 뚝 끊기지 않게 한다. (0번은 준비 박, 1번은 첫 바퀴라 건너뛴다.)
         /// 돌려주는 값: 다음에 예약할 바퀴 번호.
         /// </summary>
+        /// <summary>준비 박: 박마다 가이드 나무 박, 그 위에 세기 소리(마지막 박만 강세). 대답 전 세기와 같은 소리다.</summary>
+        private static void ScheduleIntroCount(double bpm, double dspStart, int beats)
+        {
+            double spb = 60.0 / bpm;
+            for (int i = 0; i < beats; i++)
+            {
+                double dsp = dspStart + i * spb;
+                if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmGuide, dsp, GuideTickVolume);
+                AudioService.ScheduleSfx(i == beats - 1 ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dsp, CountLayerVolume);
+            }
+        }
+
         public int ScheduleLoops(CalmSession session, string speciesId, int scheduledLoops)
         {
             // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
@@ -336,6 +348,14 @@ namespace BrambleSong
             {
                 var loop = loops[scheduledLoops];
                 double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
+                if (!GestureRules.UsesChordIntro(session.Style))
+                {
+                    // 반주 없는 몸짓 방식: 준비 박도 대답 세기와 같은 짧은 나무 박 + 세기 소리로 센다(긴 화음 없이).
+                    // 곡 바퀴는 반주가 꺼져 있으니 예약하지 않는다.
+                    if (loop.Chart.IsCountIn) ScheduleIntroCount(loop.Chart.Bpm, at, loop.Chart.LoopBeats);
+                    scheduledLoops++;
+                    continue;
+                }
                 CalmSound.Current.ScheduleLoop(speciesId, loop, at);
                 if (scheduledLoops >= 2 && loop.Chart.Mood != loops[scheduledLoops - 1].Chart.Mood)
                 {
