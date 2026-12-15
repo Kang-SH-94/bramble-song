@@ -32,6 +32,11 @@ namespace BrambleSong.Logic
         DislikesRushing = 8,
         DislikesRepeat = 9,
         DislikesBounce = 10,
+        // 악기 2·3단계 가락(6키·8키)에 대한 취향.
+        LikesLeap = 11,
+        LikesTurn = 12,
+        LikesClimb = 13,
+        LikesHush = 14,
     }
 
     /// <summary>능력·건물이 달래기를 돕는 값. 기본값(default)은 아무 효과 없음.</summary>
@@ -43,6 +48,11 @@ namespace BrambleSong.Logic
         public int HarmonyComboCut;
         /// <summary>편안함이 차는 양에 곱한다. 0이면 1로 본다.</summary>
         public double GainMultiplier;
+        /// <summary>
+        /// 플레이어 악기의 키 수(악기 등급: 1단계 4, 2단계 6, 3단계 8). 0이면 4로 본다.
+        /// 라비 부름의 몸짓 종류는 이 수를 넘지 않는다(누를 수 없는 몸짓을 부르지 않게).
+        /// </summary>
+        public int KeyCount;
     }
 
     /// <summary>괴물이 부르는 마디 안의 몸짓 하나.</summary>
@@ -56,6 +66,8 @@ namespace BrambleSong.Logic
         public double Beat;
         /// <summary>몇 번째 주고받기인지(0부터).</summary>
         public int Cycle;
+        /// <summary>길게 하는 몸짓이면 이어지는 박 수(0이면 짧은 몸짓). 대답도 그만큼 길게 누른다.</summary>
+        public double HoldBeats;
     }
 
     /// <summary>단계마다 다른 값. 숫자는 시험판(달래기 새 방식 시험판 4·5·6)에서 맞춘 값이다.</summary>
@@ -68,6 +80,8 @@ namespace BrambleSong.Logic
         public int KindCount = 4;
         /// <summary>첫 몸짓 뒤 몸짓 하나가 반 박(엇박) 자리에 놓일 확률. HalfBeats가 꺼져 있으면 쓰지 않는다.</summary>
         public double OffBeatChance;
+        /// <summary>몸짓 하나가 길게 하는 몸짓(홀드)일 확률. 뒤 몸짓까지 1박 넘게 비어 있을 때만.</summary>
+        public double HoldChance;
         public int MinGestures;
         public int MaxGestures;
         /// <summary>반 박 자리에도 몸짓이 나온다(빠른 곡은 끈다).</summary>
@@ -95,6 +109,9 @@ namespace BrambleSong.Logic
         /// </summary>
         public static readonly bool Enabled = true;
 
+        /// <summary>기능 스위치(작업 규칙 9번): 길게 누르는 몸짓(홀드). 끄면 모든 몸짓이 짧게 누르기로 돌아간다.</summary>
+        public static readonly bool HoldsEnabled = true;
+
         /// <summary>한 주고받기 = 괴물 부름 4박 + 대답 4박.</summary>
         public const int CycleBeats = 8;
         public const int CallBeats = 4;
@@ -106,6 +123,12 @@ namespace BrambleSong.Logic
         /// <summary>숨은 좋아하는 가락(세 토막)을 불면 더 차는 양(편안함 %).</summary>
         public const double MotifCalm = 12;
         public const double MotifAlertRelief = 15;
+        /// <summary>길게 누르는 몸짓을 끝까지 이으면 더 차는 양(음 하나가 채우는 양의 배수).</summary>
+        public const double HoldBonus = 0.6;
+        /// <summary>끝나기 이 박 전부터는 떼도 끝까지 이은 것으로 본다(손을 떼는 순간이 조금 빨라도 괜찮게).</summary>
+        public const double HoldReleaseGrace = 0.25;
+        /// <summary>길게 누르는 몸짓의 가장 긴 길이(박).</summary>
+        public const double MaxHoldBeats = 2;
         /// <summary>좋아하는 가락 세 토막은 이 박 안에 불어야 한 덩어리로 본다.</summary>
         public const double MotifBeats = 3;
 
@@ -133,21 +156,21 @@ namespace BrambleSong.Logic
                 case 5:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, KindCount = 8,
+                        Tier = GestureTier.Hard, Grade = 5, MinGestures = 6, MaxGestures = 7, HalfBeats = true, OffBeatChance = 0.7, HoldChance = 0.3, KindCount = 8,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 7, WrongPenalty = 13, MissPenalty = 11, OffBeatPenalty = 4, DislikePenalty = 9,
                     };
                 case 4:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, KindCount = 8,
+                        Tier = GestureTier.Hard, Grade = 4, MinGestures = 5, MaxGestures = 6, HalfBeats = true, OffBeatChance = 0.5, HoldChance = 0.35, KindCount = 8,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 6, WrongPenalty = 12, MissPenalty = 10, OffBeatPenalty = 4, DislikePenalty = 8,
                     };
                 case 3:
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, KindCount = 6,
+                        Tier = GestureTier.Hard, Grade = 3, MinGestures = 4, MaxGestures = 5, HalfBeats = true, OffBeatChance = 0.3, HoldChance = 0.4, KindCount = 6,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 6, WrongPenalty = 11, MissPenalty = 9, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
@@ -155,7 +178,7 @@ namespace BrambleSong.Logic
                     // 예전 "어려움"을 빠른 곡(폭풍매 128 BPM)에서 할 때의 느낌: 정박 3~4개, 표시 없음, 틀리면 경계가 크게 오른다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Tier = GestureTier.Normal, Grade = 2, MinGestures = 3, MaxGestures = 4, HalfBeats = false, OffBeatChance = 0, HoldChance = 0.4, KindCount = 4,
                         Exact = true, HintCycles = 0, Window = SharedWindow,
                         InterruptPenalty = 5, WrongPenalty = 10, MissPenalty = 8, OffBeatPenalty = 3, DislikePenalty = 7,
                     };
@@ -163,17 +186,22 @@ namespace BrambleSong.Logic
                     // ★1 = 예전 "쉬움"(가시여우 곡 느낌): 틀려도 경계가 오르지 않고, 대답 마디 아무 박에 불어도 맞다.
                     return new GestureTierRules
                     {
-                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, KindCount = 4,
+                        Tier = GestureTier.Easy, Grade = 1, MinGestures = 1, MaxGestures = 2, HalfBeats = false, OffBeatChance = 0, HoldChance = 0.5, KindCount = 4,
                         Exact = false, HintCycles = -1, Window = SharedWindow,
                         InterruptPenalty = 0, WrongPenalty = 0, MissPenalty = 0, OffBeatPenalty = 0, DislikePenalty = 0,
                     };
             }
         }
 
-        // 기분마다 자주 나오는 몸짓(가락) 비율. 순서: Fall, Swell, Bounce, Trill.
-        private static readonly double[] AnxiousWeights = { 3, 3, 1.5, 0.5 };
-        private static readonly double[] CuriousWeights = { 1, 1.5, 3, 3 };
-        private static readonly double[] AngryWeights = { 2.5, 3, 0.5, 1 };
+        // 기분마다 자주 나오는 몸짓(가락) 비율. 순서: Fall, Swell, Bounce, Trill, Leap, Turn, Climb, Hush.
+        // 앞 넷은 예전 값 그대로라 4키 악기에서 부름이 예전과 같다.
+        private static readonly double[] AnxiousWeights = { 3, 3, 1.5, 0.5, 0.5, 1, 1.5, 2.5 };
+        private static readonly double[] CuriousWeights = { 1, 1.5, 3, 3, 2.5, 2.5, 1.5, 0.5 };
+        private static readonly double[] AngryWeights = { 2.5, 3, 0.5, 1, 1.5, 0.5, 2.5, 2 };
+        /// <summary>몸짓 종류 수(PhraseKind 개수).</summary>
+        public const int KindTotal = 8;
+        /// <summary>숨은 좋아하는 가락은 4키 악기로도 불 수 있게 앞 네 몸짓에서만 고른다.</summary>
+        private const int MotifKinds = 4;
 
         private static double[] WeightsFor(Mood mood)
         {
@@ -187,46 +215,31 @@ namespace BrambleSong.Logic
 
         public static PhraseKind PickKind(Mood mood, IRandom random)
         {
-            return PickKind(mood, random, 4);
+            return PickKind(mood, random, MotifKinds);
         }
 
         /// <summary>
-        /// 그 기분이 자주 쓰는 몸짓 kindCount가지 안에서만 고른다(낮은 등급은 외울 몸짓이 적게).
-        /// 비율이 같으면 앞(Fall 쪽) 몸짓을 먼저 넣는다. 메모리 새로 안 씀.
+        /// 앞에서부터 kindCount가지 몸짓(키 kindCount개로 누를 수 있는 가락) 안에서 기분 비율대로 고른다. 메모리 새로 안 씀.
         /// </summary>
         public static PhraseKind PickKind(Mood mood, IRandom random, int kindCount)
         {
             var w = WeightsFor(mood);
             kindCount = Math.Max(1, Math.Min(w.Length, kindCount));
             double sum = 0;
-            for (int i = 0; i < w.Length; i++) if (IsTopKind(w, i, kindCount)) sum += w[i];
+            for (int i = 0; i < kindCount; i++) sum += w[i];
             double r = random.NextDouble() * sum;
-            int last = 0;
-            for (int i = 0; i < w.Length; i++)
+            for (int i = 0; i < kindCount; i++)
             {
-                if (!IsTopKind(w, i, kindCount)) continue;
-                last = i;
                 r -= w[i];
                 if (r < 0) return (PhraseKind)i;
             }
-            return (PhraseKind)last;
+            return (PhraseKind)(kindCount - 1);
         }
 
-        /// <summary>i번 몸짓이 비율 순위 kindCount 안에 드는지(같은 비율이면 번호가 작은 쪽이 앞).</summary>
-        private static bool IsTopKind(double[] w, int i, int kindCount)
+        /// <summary>그 몸짓 종류 수로 부를 수 있는 몸짓인지(화면 안내·테스트용).</summary>
+        public static bool KindInUse(PhraseKind kind, int kindCount)
         {
-            int better = 0;
-            for (int j = 0; j < w.Length; j++)
-            {
-                if (w[j] > w[i] || (w[j] == w[i] && j < i)) better++;
-            }
-            return better < kindCount;
-        }
-
-        /// <summary>그 등급·기분의 부름에 나올 수 있는 몸짓인지(화면 안내·테스트용).</summary>
-        public static bool KindInUse(Mood mood, PhraseKind kind, int kindCount)
-        {
-            return IsTopKind(WeightsFor(mood), (int)kind, Math.Max(1, Math.Min(4, kindCount)));
+            return (int)kind >= 0 && (int)kind < kindCount;
         }
 
         /// <summary>
@@ -271,6 +284,24 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 부름의 몸짓마다 길게 할지 정해 holds에 박 수를 채운다(0 = 짧게).
+        /// 뒤 몸짓까지(마지막이면 마디 끝까지) 1.5박 이상 비어 있을 때만 홀드가 되고, 길이는 빈 박에서 반 박을 뺀 만큼(최대 2박).
+        /// 그래야 홀드를 떼고 다음 몸짓을 누를 틈이 있다. 음이 이어져야 할 긴 자리를 홀드로 채워 곡이 툭 끊기지 않게 한다.
+        /// </summary>
+        public static void AssignHolds(GestureTierRules rules, double[] positions, int count, IRandom random, double[] holds)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                holds[i] = 0;
+                if (!HoldsEnabled) continue;
+                double next = i + 1 < count ? positions[i + 1] : CallBeats;
+                double gap = next - positions[i];
+                if (gap < 1.5 || random.NextDouble() >= rules.HoldChance) continue;
+                holds[i] = Math.Min(MaxHoldBeats, Math.Floor((gap - 0.5) * 2) / 2);
+            }
+        }
+
+        /// <summary>
         /// 빈 박에 더한 가락 하나에 대한 반응을 cues에 채우고 개수를 돌려준다(최대 3).
         /// prevKind/prev2Kind는 바로 앞·그 앞 가락(-1이면 없음), gapBeats는 앞 가락과의 거리(박).
         /// 불안: 내려오는 가락·포근한 화음을 좋아하고, 반짝이는 떨림과 쉴 틈 없이 불기를 싫어한다.
@@ -284,18 +315,22 @@ namespace BrambleSong.Logic
             switch (mood)
             {
                 case Mood.Curious:
+                    if (kind == PhraseKind.Leap) cues[n++] = TasteCue.LikesLeap;
+                    if (kind == PhraseKind.Turn) cues[n++] = TasteCue.LikesTurn;
                     if (kind == PhraseKind.Bounce) cues[n++] = TasteCue.LikesBounce;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.LikesTrill;
                     if (prevKind >= 0 && prevKind != k && n < 3) cues[n++] = TasteCue.LikesChange;
                     if (prevKind == k && prev2Kind == k && n < 3) cues[n++] = TasteCue.DislikesRepeat;
                     break;
                 case Mood.Angry:
+                    if (kind == PhraseKind.Climb) cues[n++] = TasteCue.LikesClimb;
                     if (kind == PhraseKind.Swell) cues[n++] = TasteCue.LikesSwell;
                     if (prevKind == k && gapBeats >= 0.9) cues[n++] = TasteCue.LikesSteady;
                     if (kind == PhraseKind.Bounce) cues[n++] = TasteCue.DislikesBounce;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.DislikesTrill;
                     break;
                 default:
+                    if (kind == PhraseKind.Hush) cues[n++] = TasteCue.LikesHush;
                     if (kind == PhraseKind.Fall) cues[n++] = TasteCue.LikesFall;
                     if (kind == PhraseKind.Swell) cues[n++] = TasteCue.LikesSwell;
                     if (kind == PhraseKind.Trill) cues[n++] = TasteCue.DislikesTrill;
@@ -307,7 +342,7 @@ namespace BrambleSong.Logic
 
         public static bool IsLike(TasteCue cue)
         {
-            return cue >= TasteCue.LikesFall && cue <= TasteCue.LikesSteady;
+            return (cue >= TasteCue.LikesFall && cue <= TasteCue.LikesSteady) || (cue >= TasteCue.LikesLeap && cue <= TasteCue.LikesHush);
         }
 
         /// <summary>
@@ -320,7 +355,7 @@ namespace BrambleSong.Logic
             string id = speciesId ?? "";
             for (int i = 0; i < id.Length; i++) h = (h ^ id[i]) * 16777619;
             h = (h ^ (uint)mood) * 16777619;
-            var w = WeightsFor(mood);
+            var w = mood == Mood.Curious ? CuriousMotif : mood == Mood.Angry ? AngryMotif : AnxiousMotif;
             for (int i = 0; i < 3; i++)
             {
                 h = h * 1103515245 + 12345;
@@ -328,6 +363,11 @@ namespace BrambleSong.Logic
                 motif[i] = PickWeighted(w, r);
             }
         }
+
+        // 좋아하는 가락용: 앞 네 몸짓의 비율만(4키 악기로도 찾을 수 있게). 위 표의 앞 넷과 같다.
+        private static readonly double[] AnxiousMotif = { 3, 3, 1.5, 0.5 };
+        private static readonly double[] CuriousMotif = { 1, 1.5, 3, 3 };
+        private static readonly double[] AngryMotif = { 2.5, 3, 0.5, 1 };
 
         private static PhraseKind PickWeighted(double[] w, double r01)
         {

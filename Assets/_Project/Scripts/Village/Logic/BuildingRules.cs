@@ -119,6 +119,55 @@ namespace BrambleSong.Logic
             return UpgradeResult.Done;
         }
 
+        // ---------- 악기 등급 (1 나무 4키 → 2 전자 6키 → 3 신시사이저 8키) ----------
+
+        public const int MaxInstrumentGrade = 3;
+
+        /// <summary>악기 등급의 키 수. 키 하나 = 가락 토막 하나라 등급이 오르면 부를 수 있는 가락이 는다.</summary>
+        public static int KeyCountFor(int grade)
+        {
+            return grade >= 3 ? 8 : grade == 2 ? 6 : 4;
+        }
+
+        /// <summary>그 등급으로 올리려면 필요한 공방 레벨(2등급 = 공방 2, 3등급 = 공방 3).</summary>
+        public static int WorkshopLevelForGrade(int grade)
+        {
+            return System.Math.Max(0, System.Math.Min(MaxLevel, grade));
+        }
+
+        /// <summary>그 등급으로 올리는 값. 없으면(이미 최고) null.</summary>
+        public static BuildCost InstrumentGradeCost(Instrument i, int nextGrade)
+        {
+            if (nextGrade < 2 || nextGrade > MaxInstrumentGrade) return null;
+            // 2등급: 공방 기술로 전자 부품을 단다. 3등급: 신시사이저로 바꾼다. 악기마다 재료 하나가 다르다.
+            var special = i == Instrument.Drum ? CraftMaterial.Stone : i == Instrument.Harp ? CraftMaterial.Reed : CraftMaterial.Wood;
+            if (nextGrade == 2) return Cost(30, M(special, 4), M(CraftMaterial.Moss, 2));
+            return Cost(70, M(special, 6), M(CraftMaterial.Moss, 4), M(CraftMaterial.Fang, 2));
+        }
+
+        public static UpgradeResult CheckInstrumentGrade(SaveData save, Instrument i)
+        {
+            if (!save.OwnedInstruments.Contains(i)) return UpgradeResult.NeedsWorkshop;
+            int next = save.InstrumentGradeOf(i) + 1;
+            var cost = InstrumentGradeCost(i, next);
+            if (cost == null) return UpgradeResult.MaxLevel;
+            if (save.LevelOf(BuildingId.Workshop) < WorkshopLevelForGrade(next)) return UpgradeResult.NeedsWorkshop;
+            if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
+            foreach (var m in cost.Materials) if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            return UpgradeResult.Done;
+        }
+
+        public static UpgradeResult UpgradeInstrumentGrade(SaveData save, Instrument i)
+        {
+            var check = CheckInstrumentGrade(save, i);
+            if (check != UpgradeResult.Done) return check;
+            int next = save.InstrumentGradeOf(i) + 1;
+            var r = Pay(save, InstrumentGradeCost(i, next));
+            if (r != UpgradeResult.Done) return r;
+            save.SetInstrumentGrade(i, next);
+            return UpgradeResult.Done;
+        }
+
         /// <summary>공방 3레벨: 악기를 손봐서 박자 판정이 넉넉해진다(초).</summary>
         public static double TuningWindowBonus(int workshopLevel)
         {

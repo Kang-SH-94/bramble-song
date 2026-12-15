@@ -47,6 +47,11 @@ namespace BrambleSong.Logic
         public List<MonsterInstance> Ranch = new List<MonsterInstance>();
         public List<int> CompanionIds = new List<int>();
         public List<Instrument> OwnedInstruments = new List<Instrument> { Instrument.Flute };
+        /// <summary>
+        /// 악기 등급(1 나무 4키, 2 전자 6키, 3 신시사이저 8키). 순서는 Instrument 숫자. 칸이 없거나 0이면 1등급.
+        /// 새로 더한 칸이라 옛 저장에는 비어 있고, 비어 있으면 1등급으로 읽어 저장 버전을 올리지 않는다.
+        /// </summary>
+        public List<int> InstrumentGrades = new List<int>();
         public bool HasSoftBoots;
         public bool HasMossCloak;
         /// <summary>건물 레벨. 순서는 BuildingId 숫자. 목장과 먹이 창고는 처음부터 1레벨.</summary>
@@ -61,6 +66,21 @@ namespace BrambleSong.Logic
         public static List<int> NewBuildingLevels()
         {
             return new List<int> { 1, 0, 0, 1, 0, 0, 0 };
+        }
+
+        public int InstrumentGradeOf(Instrument i)
+        {
+            int k = (int)i;
+            int g = InstrumentGrades != null && k < InstrumentGrades.Count ? InstrumentGrades[k] : 0;
+            return g < 1 ? 1 : g;
+        }
+
+        public void SetInstrumentGrade(Instrument i, int grade)
+        {
+            if (InstrumentGrades == null) InstrumentGrades = new List<int>();
+            int k = (int)i;
+            while (InstrumentGrades.Count <= k) InstrumentGrades.Add(1);
+            InstrumentGrades[k] = grade;
         }
 
         public int LevelOf(BuildingId b)

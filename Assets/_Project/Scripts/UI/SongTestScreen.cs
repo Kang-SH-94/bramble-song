@@ -29,6 +29,8 @@ namespace BrambleSong.UI
         public CalmSession Session { get; private set; }
         public MonsterSpec CalmSpec { get; private set; }
         public Instrument CalmInstrument { get; private set; }
+        /// <summary>노래 테스트는 늘 4줄 노트 길(줄 방식)이라 4키.</summary>
+        public int CalmKeyCount { get { return 4; } }
         public double CalmNow { get { return CalmSound.JudgeNow; } }
         public float Elapsed { get { return Time.unscaledTime; } }
         public int LastLane { get; private set; } = -1;
@@ -213,7 +215,8 @@ namespace BrambleSong.UI
         {
             var keys = GameInput.Rhythm;
             if (keys == null) return -1;
-            for (int i = 0; i < keys.Length; i++)
+            // 노래 테스트는 4줄이라 앞 네 키만 읽는다(5번부터는 6·8키 악기용).
+            for (int i = 0; i < keys.Length && i < 4; i++)
                 if (keys[i] != null && keys[i].WasPressedThisFrame()) return i;
             return -1;
         }

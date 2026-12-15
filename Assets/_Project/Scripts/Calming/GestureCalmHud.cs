@@ -17,21 +17,51 @@ namespace BrambleSong
             new Color(0.6f, 0.9f, 0.55f),
             new Color(0.98f, 0.82f, 0.4f),
             new Color(0.95f, 0.55f, 0.6f),
+            // 6·8키: 발(껑충), 몸(돌기), 등(오르기), 입(숨 고르기). 앞 넷과 헷갈리지 않게 색상환의 빈자리 색.
+            new Color(0.75f, 0.6f, 0.95f),
+            new Color(0.5f, 0.88f, 0.82f),
+            new Color(0.98f, 0.66f, 0.42f),
+            new Color(0.78f, 0.78f, 0.72f),
         };
 
-        private static readonly string[] PartKeys = { "calm.g.part.tail", "calm.g.part.paw", "calm.g.part.ear", "calm.g.part.head" };
-        private static readonly string[] PartNames = { "꼬리", "앞발", "귀", "고개" };
-        private static readonly string[] PhraseKeys = { "calm.g.phrase.fall", "calm.g.phrase.swell", "calm.g.phrase.bounce", "calm.g.phrase.trill" };
-        private static readonly string[] PhraseNames = { "내려오는 가락", "포근한 화음", "통통 튀는 가락", "반짝이는 떨림" };
+        private static readonly string[] PartKeys =
+        {
+            "calm.g.part.tail", "calm.g.part.paw", "calm.g.part.ear", "calm.g.part.head",
+            "calm.g.part.feet", "calm.g.part.body", "calm.g.part.back", "calm.g.part.mouth",
+        };
+        private static readonly string[] PartNames = { "꼬리", "앞발", "귀", "고개", "발", "몸", "등", "입" };
+        private static readonly string[] PhraseKeys =
+        {
+            "calm.g.phrase.fall", "calm.g.phrase.swell", "calm.g.phrase.bounce", "calm.g.phrase.trill",
+            "calm.g.phrase.leap", "calm.g.phrase.turn", "calm.g.phrase.climb", "calm.g.phrase.hush",
+        };
+        private static readonly string[] PhraseNames =
+        {
+            "내려오는 가락", "포근한 화음", "통통 튀는 가락", "반짝이는 떨림",
+            "껑충 뛰는 가락", "빙글 도는 가락", "차곡차곡 오르는 가락", "숨 고르는 긴 음",
+        };
+
+        // 키 칸을 손가락 자리 순서로 놓는 표(칸 번호 → 키·몸짓 번호). 4키 D F J K, 6키 S D F J K L, 8키 A S D F J K L ;.
+        private static readonly int[] Columns4 = { 0, 1, 2, 3 };
+        private static readonly int[] Columns6 = { 4, 0, 1, 2, 3, 5 };
+        private static readonly int[] Columns8 = { 6, 4, 0, 1, 2, 3, 5, 7 };
+
+        /// <summary>키 수(4·6·8)의 칸 순서 표.</summary>
+        public static int[] ColumnsFor(int keyCount)
+        {
+            return keyCount >= 8 ? Columns8 : keyCount >= 6 ? Columns6 : Columns4;
+        }
         private static readonly string[] TasteKeys =
         {
             "", "calm.taste.1", "calm.taste.2", "calm.taste.3", "calm.taste.4", "calm.taste.5",
             "calm.taste.6", "calm.taste.7", "calm.taste.8", "calm.taste.9", "calm.taste.10",
+            "calm.taste.11", "calm.taste.12", "calm.taste.13", "calm.taste.14",
         };
         private static readonly string[] TasteNames =
         {
             "", "좋아함: 내려오는 가락", "좋아함: 포근한 화음", "좋아함: 통통 튀는 가락", "좋아함: 반짝이는 떨림", "좋아함: 바뀌는 가락",
             "좋아함: 같은 가락 묵직하게", "싫어함: 반짝이는 떨림", "싫어함: 쉴 틈 없이 불기", "싫어함: 같은 가락 반복", "싫어함: 통통 튀는 가락",
+            "좋아함: 껑충 뛰는 가락", "좋아함: 빙글 도는 가락", "좋아함: 차곡차곡 오르는 가락", "좋아함: 숨 고르는 긴 음",
         };
 
         private const float SlotHeight = 44;
@@ -170,6 +200,12 @@ namespace BrambleSong
                 if (q.Cycle != cycle || now < q.Time - 0.02) continue;
                 float age = (float)(now - q.Time);
                 var r = SlotCell(callRow, slotW, q.Beat, s);
+                // 길게 하는 몸짓: 몸짓 칸에서 끝 박까지 이어지는 띠. 라비가 몸짓하는 동안 띠가 차오른다.
+                if (q.HoldBeats > 0)
+                {
+                    float fill = Mathf.Clamp01((float)(age / (q.HoldBeats * spb)));
+                    DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f);
+                }
                 float pop = age < 0.15f ? 1f + (0.15f - age) * 2f : 1f;
                 DrawMark(r, (int)q.Kind, s, pop, 1f);
             }
@@ -216,6 +252,16 @@ namespace BrambleSong
                 var n = notes[i];
                 if (n.Cycle != cycle) continue;
                 var r = SlotCell(ansRow, slotW, n.Beat, s);
+                if (n.IsHold && (n.Judged || (hint && !inCall)))
+                {
+                    // 대답의 홀드 띠: 누르고 있는 동안 차오르고, 다 이으면 금빛, 일찍 떼면 빨갛게 끊긴다.
+                    float fill = 0f;
+                    if (n.HoldDone) fill = 1f;
+                    else if (ses.Holding == n) fill = Mathf.Clamp01(1f - (float)((n.HoldEndAt - now) / (n.HoldBeats * spb)));
+                    float a = n.Judged ? 1f : 0.35f;
+                    if (n.HoldBroken) DrawHoldTail(r, slotW, n.HoldBeats, -1, s, 0.4f, 0f, 1f);
+                    else DrawHoldTail(r, slotW, n.HoldBeats, n.Note, s, 0.35f * a, fill, a);
+                }
                 if (n.Judged)
                 {
                     bool ok = n.Result == Judgement.Perfect || n.Result == Judgement.Good;
@@ -240,25 +286,38 @@ namespace BrambleSong
                 Label(new Rect(lanes.x - 30 * s, y - jAge * 12 * s, lanes.width + 60 * s, 18 * s), jt, 12, jc, true);
             }
 
-            // ---- 아래: 키 칸(키 이름 + 몸짓 이름). 누르면 그 색으로 빛난다 ----
+            // ---- 아래: 키 칸(키 이름 + 몸짓 이름). 누르면 그 색으로 빛난다. 마우스로 눌러도 된다 ----
+            // 키 수(악기 등급 4·6·8)만큼 칸을 손가락 자리 순서로 놓는다.
             float keyY = lanes.yMax - keyRow * s;
-            for (int i = 0; i < 4; i++)
+            var columns = ColumnsFor(ses.KeyCount);
+            float keyW = lanes.width / columns.Length;
+            var ev = Event.current;
+            int lastColumn = -1;
+            for (int col = 0; col < columns.Length; col++)
             {
-                var cell = new Rect(lanes.x + i * slotW + 1, keyY, slotW - 2, keyRow * s);
+                int i = columns[col];
+                if (i == c.LastLane) lastColumn = col;
+                var cell = new Rect(lanes.x + col * keyW + 1, keyY, keyW - 2, keyRow * s);
                 bool pressed = c.LastLane == i && t - c.LastLaneAt < 0.14f;
                 Hud.Fill(cell, pressed ? KindColors[i] * 0.85f : new Color(0.13f, 0.19f, 0.15f));
                 Hud.Fill(new Rect(cell.x, cell.y, cell.width, 2 * s), KindColors[i] * (pressed ? 1f : 0.6f));
                 Label(new Rect(cell.x, cell.y + 2 * s, cell.width, 16 * s), CalmHud.RhythmKeyLabel(i), 11, Color.white, true);
                 Label(new Rect(cell.x, cell.y + 17 * s, cell.width, 16 * s), PartName(i), 11, new Color(0.95f, 0.92f, 0.84f));
+                // 마우스로 키 칸을 누르면 그 키를 누른 것으로 친다(작업 규칙: 마우스로도 할 수 있게).
+                if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
+                {
+                    PlayInput.Click(ClickAction.Rhythm0 + i);
+                    ev.Use();
+                }
             }
 
             // ---- 효과 생성: 새 판정·마디 맞힘·좋아하는 가락 ----
             if (c.LastJudgeAt != seenJudgeAt)
             {
                 seenJudgeAt = c.LastJudgeAt;
-                if ((c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good) && c.LastLane >= 0)
+                if ((c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good) && c.LastLane >= 0 && lastColumn >= 0)
                 {
-                    var cell = new Rect(lanes.x + c.LastLane * slotW, keyY, slotW, keyRow * s);
+                    var cell = new Rect(lanes.x + lastColumn * keyW, keyY, keyW, keyRow * s);
                     burstAt = t;
                     burstPos = new Vector2(cell.center.x, ansRow.center.y);
                     burstCol = KindColors[c.LastLane];
@@ -380,6 +439,8 @@ namespace BrambleSong
                     color = new Color(0.8f, 0.85f, 0.95f);
                     return;
                 case Judgement.Stray: text = Hud.Text("calm.j.stray", "헛누름"); color = new Color(0.75f, 0.75f, 0.75f); return;
+                case Judgement.HoldDone: text = Hud.Text("calm.g.hold_done", "길게 이었어요!"); color = new Color(1f, 0.86f, 0.4f); return;
+                case Judgement.HoldBroken: text = Hud.Text("calm.g.hold_broken", "조금 더 길게 눌러요"); color = new Color(0.98f, 0.6f, 0.4f); return;
                 default: text = Hud.Text("calm.j.miss", "놓침"); color = new Color(0.95f, 0.4f, 0.35f); return;
             }
         }
@@ -404,6 +465,22 @@ namespace BrambleSong
         {
             float cx = row.x + (float)(beat + 0.5) * slotW;
             return new Rect(cx - slotW * 0.4f, row.y + 3 * s, slotW * 0.8f, row.height - 12 * s);
+        }
+
+        /// <summary>
+        /// 홀드 띠: 몸짓 칸 가운데에서 holdBeats 박 뒤까지 가로 띠. fill(0~1)만큼 밝게 차오른다. kind가 -1이면 끊긴(빨간) 띠.
+        /// </summary>
+        private static void DrawHoldTail(Rect mark, float slotW, double holdBeats, int kind, float s, float baseAlpha, float fill, float alpha)
+        {
+            var col = kind >= 0 ? KindColors[kind] : new Color(0.95f, 0.4f, 0.35f);
+            float x0 = mark.center.x;
+            float w = (float)holdBeats * slotW;
+            float h = Mathf.Max(2, Mathf.Round(mark.height * 0.35f));
+            var bar = new Rect(x0, mark.center.y - h / 2, w, h);
+            Hud.Fill(bar, new Color(col.r, col.g, col.b, baseAlpha));
+            if (fill > 0) Hud.Fill(new Rect(bar.x, bar.y, bar.width * fill, bar.height), new Color(col.r, col.g, col.b, 0.9f * alpha));
+            // 끝 표시: 띠 끝의 짧은 세로 눈금(어디서 떼는지 보이게).
+            Hud.Fill(new Rect(bar.xMax - Mathf.Max(1, s), bar.y - 2 * s, Mathf.Max(1, 2 * s), bar.height + 4 * s), new Color(col.r, col.g, col.b, Mathf.Max(baseAlpha, 0.6f * alpha)));
         }
 
         /// <summary>몸짓 표시: 색 판 + 몸짓 이름. alpha가 낮으면 흐린 안내 표시.</summary>
