@@ -71,6 +71,15 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 연주한 토막에 덤불이 답하는지(흔들림·재료·흔적 글). 처음 살필 때나 오늘 재료가 남았을 때만.
+        /// 흔적은 한 번 읽으면 도감에 남으므로 토막마다 다시 답하지 않는다.
+        /// </summary>
+        public static bool BushAnswersPhrase(bool examined, bool gatheredToday)
+        {
+            return !examined || !gatheredToday;
+        }
+
+        /// <summary>
         /// 서식지에 사는 괴물인지, 지금 나올 수 있는지. 서식지에 안 살면 null,
         /// 나올 수 있으면 빈 목록, 못 나오면 이유 목록.
         /// </summary>
