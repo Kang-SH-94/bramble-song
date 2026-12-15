@@ -62,4 +62,6 @@
 - osu! 모드(https://osu.ppy.sh/wiki/en/Gameplay/Game_modifier)·태고의 달인 "도롱"(노트 숨김)·"아베코베"(뒤집기): 고수는 같은 곡을 스스로 어렵게 만들어 다시 친다. 어렵게 하는 모드는 점수 배율을 높인다 → 공연 도전 5가지(빠르게·노트 숨김·거울·놓치면 끝·블라인드), 켤수록 멜 배율과 금빛 기운 알 확률이 오른다.
 - 리듬게임 판정·랭크(beatmania IIDX·사운드 볼텍스의 100만 점 점수와 S·AA 등급, 풀 콤보·올 퍼펙트 표시): 점수 100만 점, C~SSS, 곡 × 난이도마다 최고 기록과 풀 콤보 별.
 - osu!(lazer) 데일리 챌린지(https://osu.ppy.sh/wiki/en/Gameplay/Daily_challenge): 날마다 정해진 곡과 모드 조건을 모두에게 내고 기간 안에 깨면 보상 → 주간 공연 의뢰(곡·난이도·조건 하나, 주에 한 번 보상). 조건에 편성(파트 빼기·궁합)을 섞어 평소 안 쓰는 라비 조합을 써 보게 한다.
+- beatoraja 연습 모드(https://github-wiki-see.page/m/wcko87/beatoraja-english-guide/wiki/Practice-Mode)·Beat Saber 연습 모드: 곡 빠르기를 늦추고 시작 지점을 골라 어려운 부분만 친다 → 연습실(마디 구간, 50·75·100%, 반복). 느린 빠르기로 기록을 얻지 않게 연습은 기록·보상에서 뺀다.
+- Steamworks 순위표(https://partner.steamgames.com/doc/features/leaderboards): 이름으로 찾거나 만들고(FindOrCreateLeaderboard), 최고 점수만 남기기(KeepBest)로 올리며, 친구·내 주변 순위를 받아 온다 → 공연 순위표 창구(IBandLeaderboard)를 같은 모양(올리기·상위 받기)으로 만들고 곡 × 난이도마다 순위표 이름을 정해 두었다.
 - 포켓몬스터 시리즈 같은 탑뷰 타일 RPG 마을(짜임새만 참고): 숲이 여러 겹 둘러 경계를 막고, 큰 건물이 한 줄로 서서 길 하나로 이어지며, 출구는 숲 사이 빈틈으로 보인다 → 마을 3판: 침엽수 두 겹 둘레, 윗길에 부화장·공방·게시판·무대·목장, 큰길이 아래 숲 빈틈 출구로, 아랫길이 오두막·장터로. 건물 모양·색은 시골 + 최신 기술(안테나, 태양판, 연구소 유리창)로 우리 것.

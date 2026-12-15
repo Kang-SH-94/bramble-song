@@ -187,6 +187,13 @@ namespace BrambleSong.Logic
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
+        /// <summary>연습실 구간(마디, 1부터)·빠르기 번호(BandPractice.Speeds)·반복.</summary>
+        public int BandPracticeFrom = 1;
+        public int BandPracticeTo = 2;
+        public int BandPracticeSpeed = BandPractice.DefaultSpeedIndex;
+        public bool BandPracticeLoop = true;
+        /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
+        public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -268,6 +275,7 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
+            if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;

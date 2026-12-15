@@ -33,6 +33,7 @@ namespace BrambleSong.Village
         private BandSong titleSong;
         private BandDifficulty titleDiff;
         private int titleMods;
+        private bool titlePractice;
         private int resultStamp = -1;
         private string resultRank, resultScore, resultCounts, resultCombo, resultBadge, retryLabel, closeLabel;
         private readonly string[] seatNames = new string[BandRules.MaxSeats];
@@ -63,12 +64,14 @@ namespace BrambleSong.Village
         {
             blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
             var ses = concert.Session;
-            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titleText == null)
+            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titlePractice != concert.Practice || titleText == null)
             {
                 titleMods = concert.Modifiers;
+                titlePractice = concert.Practice;
                 titleSong = concert.Song;
                 titleDiff = concert.Difficulty;
-                titleText = StagePanel.SongName(concert.Song.Id) + " · " + StagePanel.DifficultyName(concert.Difficulty) + StagePanel.ModifierTag(concert.Modifiers);
+                titleText = StagePanel.SongName(concert.Song.Id) + " · " + StagePanel.DifficultyName(concert.Difficulty) + StagePanel.ModifierTag(concert.Modifiers)
+                    + (concert.Practice ? " · " + Hud.Text("band.practice.tag", "연습") : "");
             }
             if (ses.Score != shownScore) { shownScore = ses.Score; scoreText = shownScore.ToString("N0"); }
             if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboText = shownCombo >= 2 ? Hud.Format("band.hud.combo", "{0} 콤보", shownCombo) : null; }
@@ -175,7 +178,7 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 60 * s, lanes.width + 80 * s, 20 * s), JudgeText(ses.LastJudge), 14, TextAnchor.MiddleCenter, true, JudgeColor(ses.LastJudge));
             if (!blind && comboText != null)
                 VillageGui.Label(new Rect(lanes.x - 40 * s, judgeY - 84 * s, lanes.width + 80 * s, 20 * s), comboText, 12, TextAnchor.MiddleCenter, true, VillageGui.Ink);
-            if (now < 0)
+            if (now < concert.StartTime)
                 VillageGui.Label(new Rect(lanes.x - 60 * s, lanes.y + 40 * s, lanes.width + 120 * s, 20 * s), Hud.Text("band.hud.ready", "준비…"), 14, TextAnchor.MiddleCenter, true, VillageGui.Gold);
 
             // 아래 안내: Esc 멈추기
