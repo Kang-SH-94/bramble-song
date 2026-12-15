@@ -51,6 +51,9 @@ RULES = [
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
+    # 이야기 장면(StoryScreen): 창 440, 제목 한 줄, 버튼 200. 본문은 CalcHeight로 재서 창을 늘리므로 여섯 줄까지 본다.
+    ("story.title", 400 - 60), ("story.next", 196), ("story.begin", 196), ("story.continue", 196), ("story.skip", 90),
+    ("story.", multi(6, 400)),
     ("credits.title", 600), ("credits.maker", 600), ("credits.line.", multi(2, 608)),
     # 마을 창 (Scripts/Village/Panels). 창 너비 640, 내용 종이 620, 굴려 보기 막대 16을 뺀 카드 너비 592 기준.
     # 칸 너비를 바꾸면 여기도 고친다. 버튼은 (버튼 너비 - 안쪽 여백 8).

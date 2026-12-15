@@ -103,6 +103,8 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Confirm);
                     if (GameRoot.Instance != null) GameRoot.Instance.NewGame();
                     Root.Pop(this);
+                    // 새로 시작하면 짧은 도입 이야기부터(첫 튜토리얼 카드는 이 창이 닫힌 뒤에 뜬다).
+                    BrambleSong.Story.StoryDirector.ShowIntro();
                     break;
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
