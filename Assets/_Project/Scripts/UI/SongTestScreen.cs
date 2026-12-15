@@ -304,6 +304,14 @@ namespace BrambleSong.UI
             // 끝 소리도 실제 달래기처럼 곡의 음으로(성공 = 끝 화음, 실패 = 내려가는 세 음).
             bool sung = success ? voice.PlayCadence(s, CalmNow) : voice.PlaySigh(s, CalmNow);
             if (!sung) UiAudio.Play(success ? UiSfx.Confirm : UiSfx.Denied);
+            // 누른 때가 박보다 얼마나 일찍·늦게였는지 한 줄 더(기록 파일 요약과 같은 값). 왜: 소리 맞춤이 맞는지 바로 느끼게.
+            var t = timing.LastSummary;
+            if (t != null && t.Count >= 4)
+            {
+                int ms = (int)System.Math.Round(t.MedianMs);
+                string dir = System.Math.Abs(ms) <= CalmTimingLog.TightMs ? Loc.Get("dev.songtest.on_time") : Loc.Get(ms > 0 ? "dev.songtest.late" : "dev.songtest.early");
+                lastResult += "\n" + Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
+            }
             // 실패·끝 처리 뒤에는 비워진 상태를 다시 쓰지 않는다(작업 규칙 2번).
             StopPlaying(false);
         }
@@ -340,7 +348,7 @@ namespace BrambleSong.UI
                 // 여러 열로 놓이면 마지막 칸이 맨 아래가 아니니, 가장 아래 칸 밑에 결과를 쓴다.
                 int bottom = 0;
                 for (int i = 0; i < rects.Length; i++) bottom = Mathf.Max(bottom, rects[i].Bottom);
-                MenuDraw.Wrapped(new UiRect(w / 2 - 300, bottom + 10, 600, 40), lastResult, MenuDraw.AccentText);
+                MenuDraw.Wrapped(new UiRect(w / 2 - 300, bottom + 10, 600, 56), lastResult, MenuDraw.AccentText);
             }
 
             var bar = MenuLayout.BottomBar(w, h);

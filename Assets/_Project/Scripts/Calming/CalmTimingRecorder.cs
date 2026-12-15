@@ -14,6 +14,9 @@ namespace BrambleSong
         private readonly CalmTimingLog log = new CalmTimingLog();
         private bool active;
 
+        /// <summary>마지막으로 끝난 판의 요약(얼마나 일찍·늦게 눌렀나). 화면이 결과 줄에 보여 준다. 없으면 null.</summary>
+        public CalmTimingSummary LastSummary { get; private set; }
+
         /// <summary>새 판을 시작한다. 세션이 막 만들어진 뒤에 부른다.</summary>
         public void Begin(CalmSession session, MonsterSpec spec, Instrument instrument, int instrumentGrade, bool practice)
         {
@@ -63,6 +66,7 @@ namespace BrambleSong
             if (!active) return;
             active = false;
             log.Result = result;
+            LastSummary = log.Summarize();
             if (log.Entries.Count > 0) CalmTimingLogFile.Write(log);
         }
     }
