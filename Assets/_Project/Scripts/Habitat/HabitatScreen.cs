@@ -154,6 +154,9 @@ namespace BrambleSong
             Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
 
+        /// <summary>탐험 중 알림 칸 너비(설계 픽셀). 글은 CalcHeight로 줄을 늘리니 잘리지 않는다.</summary>
+        public const float MessageWidth = 300f;
+
         private void DrawMessages(Rect area, float s)
         {
             var list = ctrl.Messages;
@@ -165,7 +168,14 @@ namespace BrambleSong
                 CalmHud.MessageColumn(area, s, out x, out w, out top, out y);
             }
             else if (ctrl.Phase == HabitatPhase.Probe) y = area.yMax - (CalmHud.ProbeHeight + 16) * s;
-            else y -= 26 * s;
+            else
+            {
+                // 탐험 중 알림(설명창)은 오른쪽 아래에 쌓는다. 가운데 아래는 노래하는 돌의 가락 칸 자리이고,
+                // 왼쪽 아래에 넓게 두면 그 칸·목동과 겹쳤다(사용자 지적).
+                w = MessageWidth * s;
+                x = area.xMax - w - 8 * s;
+                y -= 26 * s;
+            }
             var st = Hud.Style(11);
             for (int i = list.Count - 1; i >= 0; i--)
             {
