@@ -179,12 +179,19 @@ namespace BrambleSong.Audio
         /// <summary>준비 박(카운트인) 소리를 박마다 예약한다. 첫 박은 조금 세게.</summary>
         public static void ScheduleCountIn(double bpm, double dspStart, int beats)
         {
+            ScheduleCountIn(bpm, dspStart, beats, true);
+        }
+
+        /// <param name="accentFirst">false면 모든 박을 같은 세기로 친다. 거꾸로 세는 숫자(4·3·2·1)에서 첫 박을 세게 치면
+        /// 귀에는 "4"가 "하나"처럼 들려 화면 숫자와 어긋난다(대답 세기 마디).</param>
+        public static void ScheduleCountIn(double bpm, double dspStart, int beats, bool accentFirst)
+        {
             var s = Get();
             if (s == null) return;
             double beat = 60.0 / bpm;
             for (int i = 0; i < beats; i++)
             {
-                s.ScheduleOneShot(i == 0 ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dspStart + i * beat, s.sfxGain);
+                s.ScheduleOneShot(i == 0 && accentFirst ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dspStart + i * beat, s.sfxGain);
             }
         }
 
