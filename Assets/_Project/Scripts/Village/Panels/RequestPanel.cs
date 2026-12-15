@@ -67,6 +67,8 @@ namespace BrambleSong.Village
                 var r = save.Requests[i];
                 shown[i] = r;
                 givers[i] = VillageText.Get("request.giver." + r.Giver, "마을 사람");
+                int hearts = FriendshipRules.Hearts(save, (NeighborId)r.Giver);
+                if (hearts > 0) givers[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
                 goals[i] = Goal(r);
                 icons[i] = Icon(r);
                 int have = Mathf.Min(RequestRules.Progress(save, r), r.Amount);
@@ -111,6 +113,10 @@ namespace BrambleSong.Village
             switch (id)
             {
                 case MilestoneId.FirstFierce: return VillageText.Get("milestone.fierce", "사나운 괴물 길들이기");
+                case MilestoneId.AllInstruments: return VillageText.Get("milestone.instruments", "악기 셋 모두 갖기");
+                case MilestoneId.Serenades10: return VillageText.Format("milestone.serenades", "저녁 연주 {0}번 하기", target);
+                case MilestoneId.FriendsAll: return VillageText.Format("milestone.friends_all", "이웃 넷 모두와 ♥{0}", FriendshipRules.HeartsPerGift);
+                case MilestoneId.BestFriend: return VillageText.Format("milestone.best_friend", "이웃 한 명과 ♥{0}", target);
                 case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 괴물 키우기");
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return VillageText.Format("milestone.requests", "의뢰 {0}개 마치기", target);
@@ -124,6 +130,10 @@ namespace BrambleSong.Village
             switch (id)
             {
                 case MilestoneId.FirstFierce: return "monster.boar.idle.0";
+                case MilestoneId.AllInstruments: return "icon.harp";
+                case MilestoneId.Serenades10: return "icon.flute";
+                case MilestoneId.FriendsAll: return "neighbor.soso.idle.0";
+                case MilestoneId.BestFriend: return "neighbor.daon.idle.0";
                 case MilestoneId.FirstVariant: return "monster.mouse.variant.idle.0";
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return "village.board";
@@ -269,15 +279,32 @@ namespace BrambleSong.Village
         private readonly string[] dropIds = { "drop0", "drop1", "drop2" };
         private string DropId(int i) { return dropIds[i]; }
 
+        /// <summary>이웃 마음이 세 개 찼을 때의 선물 알림. 미루는 처음 선물 때 드문 괴물 소문도 열린다고 알린다.</summary>
+        private void ToastFriendGift(NeighborId id, int tier, FriendGift gift)
+        {
+            AudioService.PlaySfx(SoundKeys.Coin);
+            string who = NeighborText.Name(id);
+            int hearts = tier * FriendshipRules.HeartsPerGift;
+            string what = VillageText.MaterialName(gift.Material);
+            Ctx.Toast(gift.Coins > 0
+                ? VillageText.Format("village.toast.friend_gift_coins", "{0}의 선물(♥{1}): {2} {3}개, +{4}냥", who, hearts, what, gift.Amount, gift.Coins)
+                : VillageText.Format("village.toast.friend_gift", "{0}의 선물(♥{1}): {2} {3}개", who, hearts, what, gift.Amount));
+            if (id == NeighborId.Miru && hearts == FriendshipRules.MiruRareRumorHearts)
+                Ctx.Toast(VillageText.Get("village.toast.miru_rare", "약초꾼 미루가 이제 드문 괴물 소문도 알려 줘요"));
+        }
+
         private void Complete(int i)
         {
             var r = shown[i];
             string goal = goals[i];
-            if (!RequestRules.Complete(Ctx.Save, r)) return;
+            int giftTier;
+            FriendGift gift;
+            if (!RequestRules.Complete(Ctx.Save, r, out giftTier, out gift)) return;
             AudioService.PlaySfx(SoundKeys.Coin);
             Ctx.Toast(VillageText.Format("village.toast.request_done", "의뢰 완료: {0} (+{1}냥)", goal, r.RewardCoins));
             if (r.RewardMaterialAmount > 0)
                 Ctx.Toast(VillageText.Format("village.toast.request_bonus", "덤으로 {0} {1}개를 받았어요", VillageText.MaterialName(r.RewardMaterial), r.RewardMaterialAmount));
+            if (giftTier > 0) ToastFriendGift((NeighborId)r.Giver, giftTier, gift);
             stamp = int.MinValue;
             Ctx.Commit();
         }

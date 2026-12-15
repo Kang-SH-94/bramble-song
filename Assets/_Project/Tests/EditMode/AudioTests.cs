@@ -18,7 +18,8 @@ namespace BrambleSong.Tests
             foreach (var spec in MonsterCatalog.All.Values)
             {
                 Assert.IsTrue(CalmSongBook.Has(spec.Id, spec.StartMood), spec.Id + " 시작 기분 악보");
-                if (!spec.IsFierce)
+                // 전설 괴물은 특별한 곡 하나(시작 기분)만 둔다. (31종 PR에서 규칙 추가)
+                if (!spec.IsFierce && !spec.IsLegend)
                 {
                     // 달래기 중 불안 ↔ 궁금으로 바뀔 수 있다.
                     Assert.IsTrue(CalmSongBook.Has(spec.Id, Mood.Anxious), spec.Id + " 불안 악보");
@@ -82,7 +83,8 @@ namespace BrambleSong.Tests
                     Assert.IsFalse(offbeat, c.BackingKey + ": 난이도 1은 박 위에만");
                 }
                 // 괴물 표에 아직 없는 종(다른 작업이 추가 중)은 곡 규칙만 본다.
-                if (spec != null && spec.IsFierce) Assert.AreEqual(5, c.Difficulty, c.BackingKey);
+                // 전설 괴물(덤불노래새)은 드문 괴물이기도 하지만 마지막 목표라 사나운 괴물과 같은 5. (31종 PR에서 규칙 추가)
+                if (spec != null && (spec.IsFierce || spec.IsLegend)) Assert.AreEqual(5, c.Difficulty, c.BackingKey);
                 else if (spec != null && spec.IsRare) Assert.AreEqual(4, c.Difficulty, c.BackingKey);
                 if (c.Difficulty >= 4)
                 {

@@ -12,6 +12,8 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("빠르기 능력치 1당 더하는 걷는 빠르기(타일/초)")] private float speedPerStat = 0.08f;
         [SerializeField, Tooltip("가장 빠른 괴물의 걷는 빠르기(타일/초)")] private float maxSpeed = 2.2f;
         [SerializeField, Tooltip("걷기 애니메이션 초당 장 수 (빠르기 1타일/초 기준, 빨라지면 같이 빨라진다)")] private float walkFpsPerTile = 6f;
+        [SerializeField, Tooltip("저녁 연주를 들은 괴물 머리 위 음표가 오르내리는 높이(유닛)")] private float noteBob = 0.12f;
+        [SerializeField, Tooltip("음표가 한 번 오르내리는 데 걸리는 초")] private float noteBobSeconds = 1.6f;
 
         private SpriteRenderer body;
         private SeededRandom random;
@@ -21,8 +23,13 @@ namespace BrambleSong.Village
         private Vector2 target;
         private float restLeft;
         private float animTime;
+        private Transform note;
+        private float noteBaseY;
+        // 음표는 세계 그림 위에 늘 보이게 서 있는 물체들보다 위에 그린다(작은 효과라 가려지면 안 보인다).
+        private const int NoteOrder = 50;
 
-        public void Setup(MonsterInstance monster)
+        /// <param name="heardSerenade">오늘 저녁 연주를 들었으면 머리 위에 음표를 띄운다(SerenadeRules.Heard).</param>
+        public void Setup(MonsterInstance monster, bool heardSerenade = false)
         {
             body = GetComponent<SpriteRenderer>();
             // 괴물 번호로 씨앗을 정해 같은 괴물은 늘 같은 버릇으로 돌아다닌다.
@@ -31,9 +38,26 @@ namespace BrambleSong.Village
             for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame(key, "walk", i);
             for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame(key, "idle", i);
             body.sprite = idleFrames[0];
+            // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
+            if (monster.IsVariant) BrambleSong.Art.VariantSparkle.Attach(body);
             speed = Mathf.Min(maxSpeed, baseSpeed + monster.Speed * speedPerStat);
             restLeft = (float)random.NextDouble() * 2f;
             PickTarget();
+            if (heardSerenade) MakeNote();
+        }
+
+        private void MakeNote()
+        {
+            var go = new GameObject("SerenadeNote");
+            go.transform.SetParent(transform, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = VillageArt.Get("fx.note");
+            sr.sortingOrder = NoteOrder;
+            // 괴물 키에 맞춰 머리 바로 위(그림 높이 + 2픽셀)에 둔다. 피벗이 발밑이라 높이 = 머리 위치.
+            float h = body.sprite != null ? body.sprite.bounds.size.y : 1f;
+            noteBaseY = h + 2f / 16f;
+            go.transform.localPosition = new Vector3(0, noteBaseY, 0);
+            note = go.transform;
         }
 
         private void PickTarget()
@@ -49,6 +73,12 @@ namespace BrambleSong.Village
             if (body == null) return;
             if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) return;
             animTime += Time.deltaTime;
+            if (note != null)
+            {
+                // 음표는 픽셀 격자(1/16)에 맞춰 오르내린다: 소수 위치면 번져 보인다.
+                float bob = Mathf.Round(Mathf.Sin(animTime * Mathf.PI * 2f / noteBobSeconds) * noteBob * 16f) / 16f;
+                note.localPosition = new Vector3(0, noteBaseY + bob, 0);
+            }
             if (restLeft > 0)
             {
                 restLeft -= Time.deltaTime;

@@ -33,9 +33,14 @@ namespace BrambleSong.Logic
         /// <summary>함께 있어야 따라오는 동료 종 Id. 없으면 null.</summary>
         public string RequiredCompanionId;
         public CompanionAbility Ability;
+        /// <summary>전설 괴물: 전설이 아닌 길들일 수 있는 괴물을 모두 길들인 뒤에만 나온다.</summary>
+        public bool IsLegend;
 
-        public string NameKey { get { return "monster." + Id + ".name"; } }
-        public string DescriptionKey { get { return "monster." + Id + ".desc"; } }
+        // 키 글자는 OnGUI에서 매 프레임 쓰이므로 처음 한 번만 만들어 둔다 (매 프레임 문자열 합치기 금지).
+        private string nameKey, descriptionKey, abilityKey;
+        public string NameKey { get { return nameKey ?? (nameKey = "monster." + Id + ".name"); } }
+        public string DescriptionKey { get { return descriptionKey ?? (descriptionKey = "monster." + Id + ".desc"); } }
+        public string AbilityKey { get { return abilityKey ?? (abilityKey = "monster." + Id + ".ability"); } }
 
         /// <summary>지금 서식지·시간대·날씨에 나올 수 있는지.</summary>
         public bool CanAppear(HabitatId habitat, TimeSlot time, Weather weather)
@@ -48,7 +53,7 @@ namespace BrambleSong.Logic
         }
     }
 
-    /// <summary>첫 버전 괴물 목록. 웹 시험판 3의 값을 그대로 옮겼다.</summary>
+    /// <summary>괴물 목록. 앞 11종은 웹 시험판 3의 값, 뒤 20종은 31종으로 늘리며 더했다.</summary>
     public static class MonsterCatalog
     {
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
@@ -84,6 +89,34 @@ namespace BrambleSong.Logic
                 Spec("wolf", new[] { HabitatId.Cave }, new[] { TimeSlot.Evening, TimeSlot.Night }, new[] { Weather.Fog }, Instrument.Drum, Mood.Anxious, 10, 16, 6, 5, 16),
                 Spec("boar", null, null, null, Instrument.Drum, Mood.Angry, 8, 20, 5, 3, 7),
                 Spec("snake", null, null, null, Instrument.Flute, Mood.Angry, 8, 13, 5, 5, 7),
+
+                // ---- 31종으로 늘린 괴물 (등급 1~5는 CalmSongBook 난이도와 같다) ----
+                // 1등급
+                Spec("squirrel", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning, TimeSlot.Day }, null, Instrument.Flute, Mood.Curious, 5, 7, 1, 6, 2, CompanionAbility.Forage),
+                Spec("snail", new[] { HabitatId.Spring }, new[] { TimeSlot.Morning }, new[] { Weather.Rain }, Instrument.Harp, Mood.Anxious, 5, 9, 1, 1, 3, CompanionAbility.Moss),
+                Spec("moth", new[] { HabitatId.Swamp }, new[] { TimeSlot.Evening, TimeSlot.Night }, null, Instrument.Flute, Mood.Curious, 5, 6, 1, 5, 3, CompanionAbility.Glow),
+                Spec("mole", new[] { HabitatId.Cave }, null, null, Instrument.Drum, Mood.Anxious, 5, 9, 2, 3, 3, CompanionAbility.Dig),
+                Spec("butterfly", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning, TimeSlot.Day }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 6, 6, 1, 6, 3, CompanionAbility.Bloom),
+                // 2등급
+                Spec("otter", new[] { HabitatId.Swamp, HabitatId.Spring }, new[] { TimeSlot.Day }, null, Instrument.Harp, Mood.Curious, 7, 11, 3, 5, 5, CompanionAbility.Wade),
+                Spec("hedgehog", new[] { HabitatId.Glade }, new[] { TimeSlot.Evening }, new[] { Weather.Fog }, Instrument.Drum, Mood.Anxious, 7, 12, 2, 3, 5, CompanionAbility.Shield),
+                Spec("newt", new[] { HabitatId.Swamp }, null, new[] { Weather.Rain }, Instrument.Drum, Mood.Anxious, 7, 10, 2, 4, 5, CompanionAbility.RainCalm),
+                Spec("carp", new[] { HabitatId.Spring }, new[] { TimeSlot.Day }, null, Instrument.Harp, Mood.Anxious, 7, 10, 2, 4, 6, CompanionAbility.Retry),
+                // 3등급
+                Spec("owl", new[] { HabitatId.Glade }, new[] { TimeSlot.Night }, new[] { Weather.Fog }, Instrument.Flute, Mood.Curious, 8, 11, 3, 5, 8, CompanionAbility.Scout),
+                Spec("sheep", new[] { HabitatId.Spring }, new[] { TimeSlot.Morning, TimeSlot.Day }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 8, 14, 2, 3, 8, CompanionAbility.Warmth),
+                Spec("crab", new[] { HabitatId.Cave, HabitatId.Swamp }, new[] { TimeSlot.Day, TimeSlot.Evening }, null, Instrument.Drum, Mood.Anxious, 8, 15, 4, 2, 7, CompanionAbility.Push),
+                Spec("raccoon", new[] { HabitatId.Cave }, new[] { TimeSlot.Evening, TimeSlot.Night }, null, Instrument.Flute, Mood.Curious, 8, 12, 3, 5, 8, CompanionAbility.Coins),
+                // 4등급 (드묾, 함께 가야 할 동료)
+                Spec("rabbit", new[] { HabitatId.Glade }, new[] { TimeSlot.Night }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 10, 12, 3, 7, 14, CompanionAbility.Harmony),
+                Spec("lizard", new[] { HabitatId.Cave }, new[] { TimeSlot.Morning, TimeSlot.Day }, null, Instrument.Drum, Mood.Anxious, 10, 15, 5, 5, 15, CompanionAbility.Tire),
+                Spec("wisp", new[] { HabitatId.Swamp }, new[] { TimeSlot.Night }, new[] { Weather.Fog }, Instrument.Harp, Mood.Anxious, 10, 10, 4, 6, 15, CompanionAbility.Ward),
+                // 5등급 사나운 괴물
+                Spec("hawk", null, null, null, Instrument.Flute, Mood.Angry, 8, 14, 6, 7, 8),
+                Spec("panther", null, null, null, Instrument.Drum, Mood.Angry, 9, 18, 6, 6, 9),
+                Spec("croc", null, null, null, Instrument.Drum, Mood.Angry, 9, 22, 6, 2, 9),
+                // 5등급 전설: 다른 괴물을 모두 길들인 뒤에만 나온다 (EncounterRules.NeedsAllFriends)
+                Spec("songbird", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning }, null, Instrument.Harp, Mood.Curious, 11, 16, 4, 7, 25, CompanionAbility.Chorus),
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;
@@ -104,6 +137,34 @@ namespace BrambleSong.Logic
             map["wolf"].RequiredCompanionId = "bear";
             map["boar"].IsFierce = true;
             map["snake"].IsFierce = true;
+
+            map["squirrel"].FavoriteArea = RanchArea.Hay;
+            map["snail"].FavoriteArea = RanchArea.Water;
+            map["moth"].FavoriteArea = RanchArea.Light;
+            map["mole"].FavoriteArea = RanchArea.Rocks;
+            map["butterfly"].FavoriteArea = RanchArea.Flowers;
+            map["otter"].FavoriteArea = RanchArea.Water;
+            map["hedgehog"].FavoriteArea = RanchArea.Shade;
+            map["newt"].FavoriteArea = RanchArea.Water;
+            map["carp"].FavoriteArea = RanchArea.Water;
+            map["carp"].RequiredArea = RanchArea.Water;
+            map["owl"].FavoriteArea = RanchArea.Shade;
+            map["sheep"].FavoriteArea = RanchArea.Hay;
+            map["crab"].FavoriteArea = RanchArea.Rocks;
+            map["raccoon"].FavoriteArea = RanchArea.Rocks;
+            map["rabbit"].FavoriteArea = RanchArea.Light;
+            map["lizard"].FavoriteArea = RanchArea.Rocks;
+            map["wisp"].FavoriteArea = RanchArea.Light;
+            map["hawk"].FavoriteArea = RanchArea.Light;
+            map["panther"].FavoriteArea = RanchArea.Shade;
+            map["croc"].FavoriteArea = RanchArea.Water;
+            map["songbird"].FavoriteArea = RanchArea.Flowers;
+            foreach (var id in new[] { "rabbit", "lizard", "wisp", "songbird" }) map[id].IsRare = true;
+            map["rabbit"].RequiredCompanionId = "squirrel";
+            map["lizard"].RequiredCompanionId = "mole";
+            map["wisp"].RequiredCompanionId = "moth";
+            foreach (var id in new[] { "hawk", "panther", "croc" }) map[id].IsFierce = true;
+            map["songbird"].IsLegend = true;
             return map;
         }
 

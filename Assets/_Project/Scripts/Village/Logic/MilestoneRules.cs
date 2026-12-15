@@ -16,6 +16,10 @@ namespace BrambleSong.Logic
         FirstVariant = 5,
         Requests5 = 6,
         Requests15 = 7,
+        AllInstruments = 8,
+        Serenades10 = 9,
+        FriendsAll = 10,
+        BestFriend = 11,
     }
 
     public struct MilestoneDef
@@ -46,6 +50,11 @@ namespace BrambleSong.Logic
             new MilestoneDef(MilestoneId.FirstVariant, 1, 40, CraftMaterial.Reed, 4),
             new MilestoneDef(MilestoneId.Requests5, 5, 40, CraftMaterial.Stone, 3),
             new MilestoneDef(MilestoneId.Requests15, 15, 100, CraftMaterial.Fang, 2),
+            // 음악·마을 기록: 악기 셋 모두, 저녁 연주 10번, 이웃 넷 모두 ♥3, 한 이웃과 ♥9.
+            new MilestoneDef(MilestoneId.AllInstruments, 3, 80, CraftMaterial.Moss, 3),
+            new MilestoneDef(MilestoneId.Serenades10, 10, 60, CraftMaterial.Reed, 4),
+            new MilestoneDef(MilestoneId.FriendsAll, 4, 80, CraftMaterial.Stone, 4),
+            new MilestoneDef(MilestoneId.BestFriend, FriendshipRules.MaxHearts, 100, CraftMaterial.Fang, 2),
         };
 
         public static MilestoneDef Get(MilestoneId id)
@@ -94,6 +103,21 @@ namespace BrambleSong.Logic
                 case MilestoneId.FirstVariant:
                     foreach (var m in save.Ranch) if (m.IsVariant) return 1;
                     return 0;
+                case MilestoneId.AllInstruments: return save.OwnedInstruments.Count;
+                case MilestoneId.Serenades10: return save.SerenadesDone;
+                case MilestoneId.FriendsAll:
+                {
+                    int n = 0;
+                    for (int i = 0; i < NeighborRules.Count; i++)
+                        if (FriendshipRules.Hearts(save, (NeighborId)i) >= FriendshipRules.HeartsPerGift) n++;
+                    return n;
+                }
+                case MilestoneId.BestFriend:
+                {
+                    int best = 0;
+                    for (int i = 0; i < NeighborRules.Count; i++) best = Math.Max(best, FriendshipRules.Hearts(save, (NeighborId)i));
+                    return best;
+                }
                 default:
                     return save.RequestsDone;
             }

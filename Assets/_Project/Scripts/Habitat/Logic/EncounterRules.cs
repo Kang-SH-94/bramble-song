@@ -12,6 +12,8 @@ namespace BrambleSong.Logic
         NeedsCompanion = 2,
         FledToday = 3,
         NeedsRanchArea = 4,
+        /// <summary>전설 괴물: 다른 괴물을 모두 길들여야 나온다.</summary>
+        NeedsAllFriends = 5,
     }
 
     public sealed class FaintTrace
@@ -45,6 +47,8 @@ namespace BrambleSong.Logic
         /// <summary>오늘 놀라 달아난 괴물(서식지별).</summary>
         public ICollection<string> FledToday = new List<string>();
         public ICollection<RanchArea> RanchAreas = new List<RanchArea>();
+        /// <summary>도감에서 길들인 종. 전설 괴물이 나올지 정할 때만 쓴다.</summary>
+        public ICollection<string> CaughtSpecies = new List<string>();
     }
 
     public static class EncounterRules
@@ -75,12 +79,53 @@ namespace BrambleSong.Logic
             if (s.RequiredCompanionId != null && !ctx.CompanionSpecies.Contains(s.RequiredCompanionId)) why.Add(AbsenceReason.NeedsCompanion);
             if (s.RequiredArea != RanchArea.None && !ctx.RanchAreas.Contains(s.RequiredArea)) why.Add(AbsenceReason.NeedsRanchArea);
             if (ctx.FledToday.Contains(FledKey(habitat, s.Id))) why.Add(AbsenceReason.FledToday);
+            if (s.IsLegend && !AllFriendsCaught(ctx.CaughtSpecies)) why.Add(AbsenceReason.NeedsAllFriends);
             return why;
         }
+
+        /// <summary>전설이 아닌 모든 괴물(사나운 괴물 포함)을 길들였는지. 전설 괴물이 나오는 조건.</summary>
+        public static bool AllFriendsCaught(ICollection<string> caught)
+        {
+            foreach (var s in MonsterCatalog.All.Values)
+                if (!s.IsLegend && !caught.Contains(s.Id)) return false;
+            return true;
+        }
+
+        /// <summary>함께 간 동료 중 이 능력을 가진 종이 있는지.</summary>
+        public static bool PartyHas(ICollection<string> party, CompanionAbility ability)
+        {
+            foreach (var id in party)
+            {
+                var spec = MonsterCatalog.Get(id);
+                if (spec != null && spec.Ability == ability) return true;
+            }
+            return false;
+        }
+
+        /// <summary>늪불 정령(Ward)이 함께 있으면 사나운 괴물이 나올 확률이 절반.</summary>
+        public const double WardFierceMultiplier = 0.5;
 
         public static string FledKey(HabitatId habitat, string speciesId)
         {
             return habitat + ":" + speciesId;
+        }
+
+        /// <summary>
+        /// 씨앗 섞기(murmur3 마무리). 날짜만 다른 씨앗은 서로 가까워서 첫 난수가 비슷하게 나왔다
+        /// (맑은 아침 샘가에서 늘 Id 순 첫 괴물만 골라져 이끼양이 3주 내내 안 나온 문제).
+        /// </summary>
+        public static int Mix(int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)seed;
+                h ^= h >> 16;
+                h *= 0x85EBCA6B;
+                h ^= h >> 13;
+                h *= 0xC2B2AE35;
+                h ^= h >> 16;
+                return (int)h;
+            }
         }
 
         public static int Seed(int day, TimeSlot time, HabitatId habitat)
@@ -90,7 +135,7 @@ namespace BrambleSong.Logic
 
         public static VisitPlan Plan(HabitatSpec habitat, VisitContext ctx)
         {
-            var rng = new SeededRandom(Seed(ctx.Day, ctx.Time, habitat.Id));
+            var rng = new SeededRandom(Mix(Seed(ctx.Day, ctx.Time, habitat.Id)));
             var plan = new VisitPlan { Habitat = habitat.Id, Time = ctx.Time };
             var spots = new List<GridPoint>(habitat.Spots);
 
@@ -110,9 +155,14 @@ namespace BrambleSong.Logic
 
             if (ready.Count > 0)
             {
-                // 드문 괴물을 앞에 두고, 절반은 맨 앞(드문 괴물 우선), 절반은 무작위.
+                // 드문 괴물을 앞에 두고, 드문 괴물이 있으면 RareFirstChance만큼 그 괴물. 나머지는 무작위로 고르되
+                // 아직 못 길들인 괴물을 두 배로 뽑는다(모으는 재미: 새 괴물을 만날 기회가 더 많다).
+                // 예전에는 드문 괴물이 없어도 절반을 맨 앞(Id 순 첫 괴물)으로 골라, 한 서식지에 괴물이 많아지자
+                // Id가 뒤인 괴물(toad 등)이 3주 내내 안 나왔다.
                 ready.Sort((a, b) => (b.IsRare ? 1 : 0).CompareTo(a.IsRare ? 1 : 0));
-                var pick = rng.NextDouble() < 0.5 ? ready[0] : ready[(int)(rng.NextDouble() * ready.Count)];
+                MonsterSpec pick;
+                if (ready[0].IsRare && rng.NextDouble() < RareFirstChance) pick = ready[0];
+                else pick = WeightedPick(ready, ctx.CaughtSpecies, rng);
                 plan.TargetId = pick.Id;
                 plan.TargetSpot = Take(spots, rng);
             }
@@ -123,12 +173,31 @@ namespace BrambleSong.Logic
             }
             foreach (var p in spots) plan.Traces.Add(new FaintTrace { Spot = p, SpeciesId = null });
 
-            if (rng.NextDouble() < habitat.Danger(ctx.Time))
+            double danger = habitat.Danger(ctx.Time);
+            if (PartyHas(ctx.CompanionSpecies, CompanionAbility.Ward)) danger *= WardFierceMultiplier;
+            if (rng.NextDouble() < danger)
             {
                 plan.FierceAt = 6 + rng.NextDouble() * 8;
                 plan.FierceId = habitat.FierceIds[(int)(rng.NextDouble() * habitat.FierceIds.Length)];
             }
             return plan;
+        }
+
+        /// <summary>조건이 맞은 드문 괴물이 먼저 뽑힐 확률. 0.5였는데 서식지에 괴물이 많아지자 드문 괴물이 방문을 독차지했다.</summary>
+        public const double RareFirstChance = 0.35;
+
+        /// <summary>못 길들인 괴물 2, 길들인 괴물 1의 무게로 하나 고른다.</summary>
+        private static MonsterSpec WeightedPick(List<MonsterSpec> ready, ICollection<string> caught, SeededRandom rng)
+        {
+            int total = 0;
+            foreach (var s in ready) total += caught.Contains(s.Id) ? 1 : 2;
+            double roll = rng.NextDouble() * total;
+            foreach (var s in ready)
+            {
+                roll -= caught.Contains(s.Id) ? 1 : 2;
+                if (roll < 0) return s;
+            }
+            return ready[ready.Count - 1];
         }
 
         private static GridPoint Take(List<GridPoint> spots, SeededRandom rng)

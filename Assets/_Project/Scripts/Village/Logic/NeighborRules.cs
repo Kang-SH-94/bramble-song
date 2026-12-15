@@ -1,0 +1,145 @@
+// 역할: 마을 이웃 넷(목수 보리, 약초꾼 미루, 꼬마 다온, 우체부 소소)이 서 있는 자리와, 말을 걸면 할 말을 고르는 규칙.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). VillageScreen이 이웃 그림을 놓고, E로 말을 걸면 Line을 불러 말풍선을 띄운다.
+// 왜: 마을이 건물만 있어 조용했다. 의뢰를 내는 이웃이 실제로 서 있고, 말을 걸면 지금 할 만한 일
+//     (못 만난 괴물이 나오는 곳, 목장 괴물이 좋아하는 악기, 상인이 오는 날, 지을 건물)을 알려 줘서 다음 목표를 찾게 돕는다.
+// 참고: Stardew Valley·Animal Crossing 주민(날마다 바뀌는 한마디 + 쓸모 있는 귀띔), Ooblets 마을 사람.
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>이웃. 의뢰를 내는 사람 번호(request.giver.N)와 같다. 끝에만 추가한다.</summary>
+    public enum NeighborId { Bori = 0, Miru = 1, Daon = 2, Soso = 3 }
+
+    /// <summary>
+    /// 이웃의 한마디. Key는 번역표 키, 나머지는 글 안 자리표시 값:
+    /// {0} 괴물 이름(Monster), {1} 그 괴물이 사는 서식지, {2} 그 괴물이 좋아하는 악기, {3} 숫자(Number), {4} 그 괴물이 나오는 때.
+    /// </summary>
+    public struct NeighborLine
+    {
+        public string Key;
+        public string Monster;
+        public int Number;
+    }
+
+    public static class NeighborRules
+    {
+        public const int Count = 4;
+
+        /// <summary>
+        /// 서 있는 자리(타일, 발밑). 길·문 앞을 막지 않고, 각자 일과 이어진 곳 옆에 선다:
+        /// 보리는 공방 왼쪽, 미루는 부화장 왼쪽 풀밭, 다온은 목장 울타리 앞, 소소는 의뢰 게시판 오른쪽.
+        /// </summary>
+        public static void PositionOf(NeighborId id, out float x, out float y)
+        {
+            switch (id)
+            {
+                case NeighborId.Bori: x = -6.4f; y = 2.6f; return;
+                case NeighborId.Miru: x = -13.4f; y = -2.2f; return;
+                case NeighborId.Daon: x = 2.1f; y = -2.2f; return;
+                default: x = 2.8f; y = 2.6f; return;
+            }
+        }
+
+        /// <summary>몸이 막는 반지름(타일). 사람은 지나갈 수 없지만 좁은 길을 막지 않게 작게.</summary>
+        public const float BodyRadius = 0.3f;
+
+        /// <summary>
+        /// 말을 걸 때 할 말. 먼저 지금 쓸모 있는 귀띔들을 모으고, 뒤에 그 이웃만의 한마디 둘을 붙인다.
+        /// talk(오늘 이 이웃에게 말 건 횟수)로 차례로 돌아가며 말한다: 첫마디는 늘 가장 쓸모 있는 귀띔.
+        /// </summary>
+        public static NeighborLine Line(SaveData save, NeighborId id, int talk)
+        {
+            var lines = new List<NeighborLine>(4);
+            switch (id)
+            {
+                case NeighborId.Bori: BoriHints(save, lines); break;
+                case NeighborId.Miru: MiruHints(save, lines); break;
+                case NeighborId.Daon: DaonHints(save, lines); break;
+                default: SosoHints(save, lines); break;
+            }
+            // 이웃만의 한마디 둘(날마다 앞뒤가 바뀐다).
+            string name = id.ToString().ToLowerInvariant();
+            int a = save.Day % 2;
+            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + a });
+            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + (1 - a) });
+            if (talk < 0) talk = 0;
+            return lines[talk % lines.Count];
+        }
+
+        // 목수: 지을 건물, 북·하프 재료.
+        private static void BoriHints(SaveData save, List<NeighborLine> lines)
+        {
+            if (save.LevelOf(BuildingId.Workshop) <= 0)
+                lines.Add(new NeighborLine { Key = "neighbor.bori.build_workshop" });
+            else if (!save.OwnedInstruments.Contains(Instrument.Drum))
+                lines.Add(new NeighborLine { Key = "neighbor.bori.drum" });
+            else if (!save.OwnedInstruments.Contains(Instrument.Harp))
+                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = BuildingRules.WorkshopLevelFor(Instrument.Harp) });
+            if (save.LevelOf(BuildingId.Nursery) <= 0)
+                lines.Add(new NeighborLine { Key = "neighbor.bori.build_nursery" });
+        }
+
+        // 약초꾼: 아직 못 만난 괴물이 어디, 언제 나오는지.
+        private static void MiruHints(SaveData save, List<NeighborLine> lines)
+        {
+            string id = UnmetSpecies(save);
+            if (id != null) lines.Add(new NeighborLine { Key = RumorKey(MonsterCatalog.Get(id)), Monster = id });
+            else lines.Add(new NeighborLine { Key = FriendshipRules.MiruTellsRare(save) ? "neighbor.miru.all_met_rare" : "neighbor.miru.all_met" });
+        }
+
+        // 꼬마: 목장 괴물 하나가 좋아하는 악기(저녁 연주를 고르는 데 쓴다).
+        private static void DaonHints(SaveData save, List<NeighborLine> lines)
+        {
+            if (save.Ranch.Count == 0)
+            {
+                lines.Add(new NeighborLine { Key = "neighbor.daon.empty" });
+                return;
+            }
+            var m = save.Ranch[save.Day % save.Ranch.Count];
+            lines.Add(new NeighborLine { Key = "neighbor.daon.likes", Monster = m.SpeciesId });
+        }
+
+        // 우체부: 상인이 오는 날, 끝낼 수 있는 의뢰.
+        private static void SosoHints(SaveData save, List<NeighborLine> lines)
+        {
+            int ready = 0;
+            foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready });
+            if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here" });
+            else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day) });
+        }
+
+        /// <summary>
+        /// 소문 글 키: 날씨 조건이 있으면 날씨(더 드문 조건), 아니면 시간대, 둘 다 없으면 "언제든".
+        /// 화면은 {4} 자리에 rumor_weather면 날씨 이름, rumor_time이면 시간대 이름을 넣는다.
+        /// </summary>
+        public static string RumorKey(MonsterSpec spec)
+        {
+            if (spec.Weathers.Length > 0) return "neighbor.miru.rumor_weather";
+            if (spec.Times.Length > 0) return "neighbor.miru.rumor_time";
+            return "neighbor.miru.rumor_any";
+        }
+
+        /// <summary>
+        /// 아직 친해지지 않은 괴물 하나(날마다 바뀐다). 사나운 괴물은 빼고, 드문 괴물은 미루와 친해진 뒤에만(쉬운 목표부터).
+        /// Dictionary 순서에 기대지 않게 이름순으로 정렬한다. 모두 만났으면 null.
+        /// </summary>
+        public static string UnmetSpecies(SaveData save)
+        {
+            bool rare = FriendshipRules.MiruTellsRare(save);
+            var pool = new List<string>();
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                // 사나운 괴물은 늘 빼고, 드문 괴물(전설 포함)은 미루와 친해진 뒤에만 알려 준다(FriendshipRules).
+                if (spec.IsFierce || spec.Habitats.Length == 0) continue;
+                if (spec.IsRare && !rare) continue;
+                bool met = false;
+                foreach (var d in save.Dex) if (d.SpeciesId == spec.Id && d.Caught) { met = true; break; }
+                if (!met) pool.Add(spec.Id);
+            }
+            if (pool.Count == 0) return null;
+            pool.Sort(string.CompareOrdinal);
+            return pool[save.Day % pool.Count];
+        }
+    }
+}

@@ -54,6 +54,7 @@ RULES = [
     (r"monster\.[a-z]+\.ability", 682, 2, 11, "DexPanel 능력 글(초상 오른쪽)"),
     (r"monster\.[a-z]+\.name", 150 - 4 - 16, 1, 11, "DexPanel 목록 줄(★ 표시 포함)"),
     (r"village\.toast\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 위쪽 알림"),
+    (r"neighbor\..*", 240, 3, 11, "VillageScreen 이웃 말풍선"),
     (r"village\.report\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 아침 소식 알림"),
 ]
 
@@ -68,6 +69,7 @@ COMPOSITES = [
     # 공방 악보 탭: 곡 효과 줄(카드 572 - 버튼 몫 없음, 한 줄).
     ([r"song\.[a-z]+\.effect"], 572, 1, 11, "공방 악보 카드 효과 줄", ""),
     ([r"village\.song\.sequence"], 572, 1, 11, "공방 악보 부는 순서", "Space Space Space"),
+    ([r"village\.serenade\.done"], 576, 1, 11, "목장 저녁 연주 결과 줄", "Flute"),
     ([r"village\.peddler\.(egg|bundle)$"], 428 - 20, 1, 11, "장터 물건 이름(굵은 글자 몫)", "Windsparrow"),
     ([r"village\.reason\.material_where"], 464, 1, 11, "마을 창 이유 줄(재료 나오는 곳)", "Spring · Cave Mouth"),
     ([r"village\.reason\.material_fierce"], 464, 1, 11, "마을 창 이유 줄(송곳니)", "Fang"),

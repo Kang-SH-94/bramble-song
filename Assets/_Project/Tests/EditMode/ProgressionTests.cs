@@ -13,12 +13,16 @@ namespace BrambleSong.Tests
             return new VisitContext { Day = day, Time = t, Weather = DayRules.WeatherOf(day), CompanionSpecies = party, RanchAreas = areas };
         }
 
-        private static IEnumerable<VisitPlan> AllPlans(int days, ICollection<string> party, ICollection<RanchArea> areas)
+        private static IEnumerable<VisitPlan> AllPlans(int days, ICollection<string> party, ICollection<RanchArea> areas, ICollection<string> caught = null)
         {
             for (int d = 1; d <= days; d++)
                 foreach (TimeSlot t in System.Enum.GetValues(typeof(TimeSlot)))
                     foreach (var h in HabitatCatalog.All.Values)
-                        yield return EncounterRules.Plan(h, Ctx(d, t, party, areas));
+                    {
+                        var ctx = Ctx(d, t, party, areas);
+                        if (caught != null) ctx.CaughtSpecies = caught;
+                        yield return EncounterRules.Plan(h, ctx);
+                    }
         }
 
         [Test]
@@ -44,11 +48,14 @@ namespace BrambleSong.Tests
         [Test]
         public void EveryCalmMonsterAppearsInThreeWeeksWhenFullyGrown()
         {
-            // 다 키운 마을(목장 최고 레벨, 곰 동료)이면 3주 안에 사나운 괴물 말고 모든 괴물이 한 번은 나온다.
+            // 다 키운 마을(목장 최고 레벨, 짝 동료가 필요한 괴물의 짝들)이면 3주 안에 사나운 괴물 말고 모든 괴물이 한 번은 나온다.
+            // 전설 괴물은 다른 괴물을 모두 길들인 뒤의 조건이라 도감을 다 채운 상태로 본다.
             var areas = BuildingRules.OpenAreas(3);
-            var party = new List<string> { "bear" };
+            var party = new List<string> { "bear", "squirrel", "mole", "moth" };
+            var caught = new List<string>();
+            foreach (var s in MonsterCatalog.All.Values) if (!s.IsLegend) caught.Add(s.Id);
             var seen = new HashSet<string>();
-            foreach (var p in AllPlans(21, party, areas))
+            foreach (var p in AllPlans(21, party, areas, caught))
                 if (p.TargetId != null) seen.Add(p.TargetId);
             foreach (var s in MonsterCatalog.All.Values)
                 if (!s.IsFierce) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 3주 동안 한 번도 안 나와요");
