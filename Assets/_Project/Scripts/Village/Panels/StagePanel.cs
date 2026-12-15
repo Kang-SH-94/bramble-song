@@ -769,6 +769,14 @@ namespace BrambleSong.Village
         {
             var song = BandSongBook.Get(SelectedSong);
             BandRules.Members(Ctx.Save, members);
+            var score = BandScoreBook.Get(SelectedSong);
+            if (score != null)
+            {
+                // 완성곡: 공연과 같은 갈래 소리로 듣는다. 음 목록은 자리 불빛용(무대 라비 파트만).
+                BandScoreBook.ToNotes(score, members, arranged);
+                if (player != null) player.Begin(song, arranged, score);
+                return;
+            }
             BandArranger.Arrange(song, members, arranged);
             if (player != null) player.Begin(song, arranged);
         }
