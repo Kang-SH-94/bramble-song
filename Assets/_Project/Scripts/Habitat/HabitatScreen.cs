@@ -47,6 +47,7 @@ namespace BrambleSong
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
             DrawPrompt(root, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -185,6 +186,108 @@ namespace BrambleSong
                 Hud.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h), list[i].Text, st);
                 GUI.color = c;
             }
+        }
+
+        // 곡 진행 글("바람의 노래 2/3")은 바뀔 때만 새로 만든다(OnGUI는 한 프레임에 여러 번 돈다, 작업 규칙 1번).
+        private string songChipText;
+        private int songChipKey = -1;
+        private Language songChipLang;
+
+        /// <summary>
+        /// 연주 결과: 목동 머리 위에 방금 분 토막 칸(최근 6개, 새것일수록 오른쪽)과 맞춰 가는 곡 진행,
+        /// 그 위에 대상별 성공(초록)·실패(주황)·알림(회색) 줄을 쌓는다. 4초 뒤 흐려지며 사라진다.
+        /// 목동이 화면 가운데에 있어 눈이 가장 먼저 가는 자리다(사용자 요청: 보기 편한 위치).
+        /// </summary>
+        private void DrawPlayFeedback(GameRoot root, Rect area, float s)
+        {
+            var log = ctrl.PlayLog;
+            float now = ctrl.Elapsed;
+            float phraseAlpha = log.PhraseCount > 0 ? PlayFeedbackLog.Alpha(log.LastPhraseAt, now) : 0;
+            // 악기를 들고 있으면 토막 칸은 흐려지지 않고 남는다(이어 부는 곡 순서를 볼 수 있게).
+            if (log.PhraseCount > 0 && ctrl.Sound != null && ctrl.Sound.Raised) phraseAlpha = 1;
+            bool anyResult = false;
+            for (int i = 0; i < log.ResultCount; i++)
+                if (PlayFeedbackLog.Alpha(log.ResultAt(i).At, now) > 0) anyResult = true;
+            if (phraseAlpha <= 0 && !anyResult) return;
+
+            var head = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
+            float y = head.y;
+            var c0 = GUI.color;
+
+            if (phraseAlpha > 0)
+            {
+                float cell = 18 * s, gap = 3 * s;
+                string song = SongChip();
+                var songStyle = Hud.Style(10, TextAnchor.MiddleCenter, true);
+                float songW = song != null ? Hud.TextWidth(song, songStyle) + 12 * s : 0;
+                int n = log.PhraseCount;
+                float w = n * cell + (n - 1) * gap + (song != null ? songW + gap * 2 : 0);
+                float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
+                y -= cell + 4 * s;
+                GUI.color = new Color(1, 1, 1, phraseAlpha);
+                var keyStyle = Hud.Style(10, TextAnchor.MiddleCenter, true);
+                for (int i = 0; i < n; i++)
+                {
+                    var k = log.PhraseAt(i);
+                    var r = new Rect(x + i * (cell + gap), y, cell, cell);
+                    bool newest = i == n - 1;
+                    UiSkin.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), newest ? UiSkin.Accent : UiSkin.Outline);
+                    int ki = (int)k;
+                    var kinds = GestureCalmHud.KindColors;
+                    UiSkin.Fill(r, ki < kinds.Length ? kinds[ki] : UiSkin.NoteFill);
+                    Hud.Label(r, HabitatEvents.PhraseKeyLabel(k), keyStyle);
+                }
+                if (song != null)
+                {
+                    var r = new Rect(x + n * (cell + gap) + gap, y, songW, cell);
+                    Hud.PlainBox(r, 0.85f * phraseAlpha);
+                    var st = songStyle;
+                    var tc = st.normal.textColor;
+                    st.normal.textColor = UiSkin.Accent;
+                    Hud.Label(r, song, st);
+                    st.normal.textColor = tc;
+                }
+            }
+
+            // 결과 줄: 새것이 아래(토막 칸 바로 위), 옛것이 위로.
+            var lineStyle = Hud.Style(10, TextAnchor.MiddleLeft);
+            float lh = 16 * s, tag = 6 * s;
+            for (int i = log.ResultCount - 1; i >= 0; i--)
+            {
+                var line = log.ResultAt(i);
+                float a = PlayFeedbackLog.Alpha(line.At, now);
+                if (a <= 0) continue;
+                float tw = Hud.TextWidth(line.Text, lineStyle);
+                float w = Mathf.Min(tw + tag + 16 * s, area.width - 8 * s);
+                y -= lh + 3 * s;
+                if (y < area.y) break; // 화면 위로 넘치면 그리지 않는다(다른 칸과 겹치지 않게)
+                float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
+                var r = new Rect(x, y, w, lh);
+                GUI.color = new Color(1, 1, 1, a);
+                Hud.PlainBox(r, 0.82f);
+                var col = line.Outcome == PlayVerdict.Success ? UiSkin.Good : line.Outcome == PlayVerdict.Fail ? UiSkin.Warn : UiSkin.Dim;
+                UiSkin.Fill(new Rect(r.x, r.y, tag, r.height), col);
+                var tc = lineStyle.normal.textColor;
+                lineStyle.normal.textColor = line.Outcome == PlayVerdict.Info ? UiSkin.Dim : UiSkin.Text;
+                Hud.Label(new Rect(r.x + tag + 6 * s, r.y, w - tag - 8 * s, lh), line.Text, lineStyle);
+                lineStyle.normal.textColor = tc;
+            }
+            GUI.color = c0;
+        }
+
+        private string SongChip()
+        {
+            if (!ctrl.SongWatch.HasValue) return null;
+            var id = ctrl.SongWatch.Value;
+            int key = (int)id * 16 + ctrl.SongWatchProgress;
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (songChipText == null || key != songChipKey || lang != songChipLang)
+            {
+                songChipKey = key;
+                songChipLang = lang;
+                songChipText = Hud.Format("play.song_progress", "{0} {1}/{2}", Hud.Text(SongRules.NameKey(id), id.ToString()), ctrl.SongWatchProgress, SongRules.Sequence(id).Length);
+            }
+            return songChipText;
         }
 
         /// <summary>동료와 합주: 막힌 자리 위에 동료가 부른 두 토막(키 이름)과 대답한 수를 그린다.</summary>
