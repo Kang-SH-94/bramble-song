@@ -76,8 +76,37 @@ namespace BrambleSong.Village
             ctx = context;
         }
 
+        /// <summary>연습실 판이면 true. 기록·보상·주간 의뢰에 들어가지 않는다.</summary>
+        public bool Practice { get; private set; }
+        /// <summary>연습 구간 시작 시각(곡 시작부터 초). 공연이면 0. "준비…"는 이 시각 전에 보인다.</summary>
+        public double StartTime { get; private set; }
+        private int practiceFrom = 1, practiceTo = 1;
+        private double practiceSpeed = 1;
+        private bool practiceLoop;
+        private int firstStep, endStep;
+
         /// <summary>공연을 시작한다. 무대에 선 라비가 없거나 곡이 잠겨 있으면 false.</summary>
         public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
+        {
+            Practice = false;
+            return Start(id, difficulty, modifiers);
+        }
+
+        /// <summary>
+        /// 연습을 시작한다: fromBar~toBar 마디만, 빠르기 × speed. loop면 끝나도 결과창 없이 다시 처음부터(Esc로 끝).
+        /// 하루 공연을 이미 했어도 연습은 된다(CanPlay만 본다).
+        /// </summary>
+        public bool BeginPractice(BandSongId id, BandDifficulty difficulty, int modifiers, int fromBar, int toBar, double speed, bool loop)
+        {
+            Practice = true;
+            practiceFrom = fromBar;
+            practiceTo = toBar;
+            practiceSpeed = speed > 0 ? speed : 1;
+            practiceLoop = loop;
+            return Start(id, difficulty, modifiers);
+        }
+
+        private bool Start(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
@@ -88,11 +117,24 @@ namespace BrambleSong.Village
             Modifiers = modifiers;
             GoldenEggSpecies = null;
             stepSec = Song.StepSeconds / BandModifiers.Tempo(modifiers); // 빠르게: 칸이 짧아진다(음 높이는 그대로)
+            if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             BandArranger.Arrange(Song, Members, arranged);
             BandChart.Build(Song, arranged, Members, difficulty, chart);
             BandModifiers.Apply(modifiers, BandChart.KeyCount(difficulty), chart);
+            if (Practice)
+            {
+                BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
+                firstStep = BandPractice.FirstStep(practiceFrom);
+                endStep = BandPractice.EndStep(practiceTo);
+                BandPractice.Trim(chart, firstStep, endStep);
+            }
+            else
+            {
+                firstStep = 0;
+                endStep = BandArranger.TotalSteps(Song);
+            }
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
@@ -101,16 +143,21 @@ namespace BrambleSong.Village
             Columns = GestureCalmHud.ColumnsFor(KeyCount);
             for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
             for (int i = 0; i < SeatLastSound.Length; i++) SeatLastSound[i] = -100;
-            nextSchedule = nextLight = 0;
+            // 구간 앞 음은 건너뛴다(편곡 목록은 칸 순서).
+            nextSchedule = 0;
+            while (nextSchedule < arranged.Count && arranged[nextSchedule].Step < firstStep) nextSchedule++;
+            nextLight = nextSchedule;
             holdHandles.Clear();
             ResultNotes.Clear();
             Interrupted = false;
             NewBest = false;
             RewardGiven = false;
             RewardCoins = 0;
-            endTime = BandArranger.TotalSteps(Song) * stepSec;
+            endTime = Math.Min(endStep, BandArranger.TotalSteps(Song)) * stepSec;
+            StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
-            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + leadInSeconds;
+            // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
+            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + leadInSeconds - StartTime;
             State = Phase.Playing;
             return true;
         }
@@ -133,7 +180,7 @@ namespace BrambleSong.Village
             {
                 var n = arranged[nextSchedule];
                 double at = startClock + n.Step * stepSec;
-                if (at > until) break;
+                if (at > until || n.Step >= endStep) break;
                 if (!owned[nextSchedule] && at >= soundNow - 0.02)
                     AudioService.ScheduleNote(n.Tone, n.Midi, CalmSound.ToDsp(at), n.Velocity);
                 nextSchedule++;
@@ -171,7 +218,10 @@ namespace BrambleSong.Village
             PlayHits(t);
 
             if (Session.Failed || (Session.Finished && t > endTime + tailSeconds) || t > endTime + tailSeconds + 4)
-                Finish();
+            {
+                if (Practice) FinishPractice();
+                else Finish();
+            }
         }
 
         /// <summary>맞힌 노트의 음을 지금 울리고, 일찍 뗀 홀드의 긴 음은 줄인다.</summary>
@@ -202,7 +252,30 @@ namespace BrambleSong.Village
             StopSound(true);
             State = Phase.Results;
             ResultNotes.Clear();
-            ResultNotes.Add(VillageText.Get("band.result.stopped", "공연을 멈췄어요. 기록과 보상은 없어요"));
+            ResultNotes.Add(Practice ? VillageText.Get("band.practice.stopped", "연습을 멈췄어요")
+                : VillageText.Get("band.result.stopped", "공연을 멈췄어요. 기록과 보상은 없어요"));
+        }
+
+        /// <summary>연습 끝: 반복이면 바로 다시, 아니면 결과창(기록·보상 없음).</summary>
+        private void FinishPractice()
+        {
+            if (practiceLoop && !Session.Failed)
+            {
+                StopSound(false);
+                if (Start(songId, Difficulty, Modifiers)) return;
+            }
+            if (Session.Failed) StopSound(true);
+            else AudioService.EndCalmFocus();
+            Result = new BandResult
+            {
+                Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
+                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
+            };
+            NewBest = false;
+            WeeklyDone = false;
+            ResultNotes.Clear();
+            ResultNotes.Add(VillageText.Get("band.practice.result", "연습이라 기록과 보상은 없어요"));
+            State = Phase.Results;
         }
 
         private void Finish()
@@ -264,7 +337,7 @@ namespace BrambleSong.Village
         public void Retry()
         {
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            if (!Begin(songId, Difficulty, Modifiers)) Close();
+            if (!Start(songId, Difficulty, Modifiers)) Close(); // 연습이면 같은 구간·빠르기로
         }
 
         /// <summary>결과창을 닫고 무대로.</summary>

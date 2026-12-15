@@ -187,6 +187,11 @@ namespace BrambleSong.Logic
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
+        /// <summary>연습실 구간(마디, 1부터)·빠르기 번호(BandPractice.Speeds)·반복.</summary>
+        public int BandPracticeFrom = 1;
+        public int BandPracticeTo = 2;
+        public int BandPracticeSpeed = BandPractice.DefaultSpeedIndex;
+        public bool BandPracticeLoop = true;
 
         public DexEntry DexFor(string speciesId)
         {

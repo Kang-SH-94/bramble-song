@@ -775,6 +775,7 @@ building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽�
 band.tab.band	악단	Band	楽団	乐团
 band.tab.combos	궁합	Combos	相性	搭配
 band.tab.records	기록	Records	記録	记录
+band.tab.practice	연습	Practice	練習	练习
 band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
@@ -870,6 +871,20 @@ band.weekly.cond.combo	조건: 궁합 '{0}'을 이루고 A 이상	Goal: A or bet
 band.weekly.cond.mod	조건: 도전 '{0}'을 켜고 A 이상	Goal: A or better with '{0}' on	条件:チャレンジ「{0}」でA以上	条件:开启挑战「{0}」并A以上
 band.weekly.cond.full	조건: 풀 콤보	Goal: Full combo	条件:フルコンボ	条件:全连
 band.records.title	곡별 최고 랭크 (★ 풀 콤보)	Best rank per song (★ full combo)	曲ごとの最高ランク(★フルコンボ)	各曲最高评级(★全连)
+band.practice.help	어려운 마디만 골라 느리게 반복해요. 연습은 기록·보상·주간 의뢰에 들어가지 않아요	Loop hard bars slowly. Practice gives no records, rewards or weekly credit	難しい小節だけゆっくり繰り返します。練習は記録・報酬・週間依頼に入りません	只挑难的小节慢速反复。练习不计入记录、奖励和每周委托
+band.practice.target	곡: {0} · {1} {2}키{3} (곡·난이도·도전은 악단 탭에서)	Song: {0} · {1} {2} keys{3} (change on the Band tab)	曲:{0}・{1} {2}キー{3}(曲・難易度・チャレンジは楽団タブで)	曲目:{0}・{1} {2}键{3}(曲目・难度・挑战在乐团页更改)
+band.practice.from	시작 마디	Start bar	開始小節	起始小节
+band.practice.to	끝 마디	End bar	終了小節	结束小节
+band.practice.range	{0}~{1}마디 / 전체 {2}마디	Bars {0}-{1} of {2}	{0}~{1}小節 / 全{2}小節	第{0}~{1}小节 / 共{2}小节
+band.practice.speed	빠르기 (음 높이는 그대로)	Speed (pitch stays the same)	速さ(音の高さはそのまま)	速度(音高不变)
+band.practice.loop	반복 (끝나면 바로 다시, Esc로 그만)	Loop (restarts right away, Esc to stop)	繰り返し(終わるとすぐ再開、Escで終了)	循环(结束后立刻重来,Esc停止)
+band.practice.loop_on	반복 켬	Loop on	繰り返す	循环
+band.practice.loop_off	한 번만	Once	1回だけ	仅一次
+band.practice.start	연습 시작	Start practice	練習開始	开始练习
+band.practice.calibrate	박 보정 (지금 {0}ms)	Calibrate timing (now {0}ms)	タイミング調整(今 {0}ms)	节拍校准(当前 {0}ms)
+band.practice.result	연습이라 기록과 보상은 없어요	Practice: no records or rewards	練習なので記録と報酬はありません	练习不计记录和奖励
+band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
+band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
 band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
 band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)
