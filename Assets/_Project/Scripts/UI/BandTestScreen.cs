@@ -15,8 +15,11 @@ namespace BrambleSong.UI
 {
     public sealed class BandTestScreen : MenuScreen
     {
-        // 줄: 곡, 난이도, 편성, 빠르기, 도전 5개, 시작
-        private const int RowSong = 0, RowDifficulty = 1, RowLineup = 2, RowSpeed = 3, RowModFirst = 4;
+        // 줄: 곡, 난이도, 편성, 자리 5개, 빠르기, 도전 5개, 시작
+        // 편성은 추천 6가지 + "직접 고르기". 직접 고르기면 자리 줄에서 ←→로 라비를 한 마리씩 바꾼다(실제 무대처럼).
+        private const int RowSong = 0, RowDifficulty = 1, RowLineup = 2, RowSeatFirst = 3;
+        private static readonly int RowSpeed = RowSeatFirst + BandRules.MaxSeats;
+        private static readonly int RowModFirst = RowSpeed + 1;
         private static readonly int RowStart = RowModFirst + BandModifiers.All.Length;
         private static readonly int RowCount = RowStart + 1;
 
@@ -30,6 +33,13 @@ namespace BrambleSong.UI
             new[] { BandPart.Melody, BandPart.Melody, BandPart.Bass },
             new[] { BandPart.Harmony, BandPart.Sparkle, BandPart.Melody },
         };
+
+        private static int CustomLineup { get { return Lineups.Length; } }
+        private readonly string[] seatSpecies = new string[BandRules.MaxSeats];
+        private readonly List<string> allSpecies = new List<string>();
+        private readonly List<MonsterInstance> previewMembers = new List<MonsterInstance>();
+        private readonly List<BandCombo> previewCombos = new List<BandCombo>();
+        private string comboLine;
 
         private int song, difficulty = (int)BandDifficulty.Normal, lineup, speed = BandPractice.DefaultSpeedIndex, mods;
         private readonly string[] rowText = new string[RowCount];
@@ -50,8 +60,19 @@ namespace BrambleSong.UI
             return rects[index];
         }
 
+        public override bool Selectable(int index)
+        {
+            // 추천 편성일 때 자리 줄은 보여 주기만 한다(바꾸려면 편성을 "직접 고르기"로).
+            if (index >= RowSeatFirst && index < RowSeatFirst + BandRules.MaxSeats) return lineup == CustomLineup;
+            return true;
+        }
+
         public override void OnOpen()
         {
+            allSpecies.Clear();
+            foreach (var spec in MonsterCatalog.All.Values) allSpecies.Add(spec.Id);
+            allSpecies.Sort(string.CompareOrdinal);
+            FillPreset();
             ctx = new VillageContext { Root = GameRoot.Instance, Toast = s => { }, TestSave = new SaveData { Day = 5 } };
             host = new GameObject("BandTest");
             concert = host.AddComponent<BandConcert>();
@@ -100,6 +121,44 @@ namespace BrambleSong.UI
             actPlay = Loc.Get("dev.bandtest.choose");
             actBack = Loc.Get("action.cancel");
             for (int i = 0; i < RowCount; i++) RowText(i);
+            RebuildCombos();
+        }
+
+        /// <summary>추천 편성을 자리 다섯에 채운다(파트마다 그 파트를 맡는 종을 이름 순으로, 같은 종은 한 번만).</summary>
+        private void FillPreset()
+        {
+            for (int i = 0; i < seatSpecies.Length; i++) seatSpecies[i] = null;
+            var parts = Lineups[lineup];
+            var used = new HashSet<string>();
+            int seat = 0;
+            foreach (var part in parts)
+            {
+                foreach (var id in allSpecies)
+                {
+                    if (used.Contains(id) || BandRules.VoiceOf(MonsterCatalog.Get(id)).Part != part) continue;
+                    used.Add(id);
+                    seatSpecies[seat++] = id;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>지금 자리로 이룬 궁합 한 줄(마을 무대 창과 같은 계산).</summary>
+        private void RebuildCombos()
+        {
+            previewMembers.Clear();
+            for (int i = 0; i < seatSpecies.Length; i++)
+                if (seatSpecies[i] != null) previewMembers.Add(new MonsterInstance { Id = i + 1, SpeciesId = seatSpecies[i] });
+            BandRules.Combos(previewMembers, BandSongBook.Order[song], previewCombos);
+            var sb = new System.Text.StringBuilder(Loc.Get("dev.bandtest.combos"));
+            sb.Append(": ");
+            if (previewCombos.Count == 0) sb.Append(Loc.Get("dev.bandtest.no_combo"));
+            for (int i = 0; i < previewCombos.Count; i++)
+            {
+                if (i > 0) sb.Append(" · ");
+                sb.Append(StagePanel.ComboName(previewCombos[i]));
+            }
+            comboLine = sb.ToString();
         }
 
         // 고를 때(키를 누를 때)만 만드는 글이라 매 프레임 할당이 아니다.
@@ -109,7 +168,15 @@ namespace BrambleSong.UI
             else if (i == RowDifficulty)
                 rowText[i] = Loc.Get("dev.bandtest.difficulty") + "   ◀ " + StagePanel.DifficultyName((BandDifficulty)difficulty) + " "
                     + BandChart.KeyCount((BandDifficulty)difficulty) + Loc.Get("band.keys") + " ▶";
-            else if (i == RowLineup) rowText[i] = Loc.Get("dev.bandtest.lineup") + "   ◀ " + LineupName(lineup) + " ▶";
+            else if (i == RowLineup)
+                rowText[i] = Loc.Get("dev.bandtest.lineup") + "   ◀ " + (lineup == CustomLineup ? Loc.Get("dev.bandtest.custom") : LineupName(lineup)) + " ▶";
+            else if (i >= RowSeatFirst && i < RowSeatFirst + BandRules.MaxSeats)
+            {
+                string sp = seatSpecies[i - RowSeatFirst];
+                string who = sp == null ? Loc.Get("dev.bandtest.empty")
+                    : HintText.MonsterName(sp) + " · " + StagePanel.PartName(BandRules.VoiceOf(MonsterCatalog.Get(sp)).Part);
+                rowText[i] = Loc.Format("dev.bandtest.seat", i - RowSeatFirst + 1) + "   " + (lineup == CustomLineup ? "◀ " + who + " ▶" : who);
+            }
             else if (i == RowSpeed)
                 rowText[i] = Loc.Get("dev.bandtest.speed") + "   ◀ " + Mathf.RoundToInt((float)(BandPractice.Speeds[speed] * 100)) + "% ▶";
             else if (i == RowStart) rowText[i] = Loc.Get("dev.bandtest.start");
@@ -138,18 +205,33 @@ namespace BrambleSong.UI
             if (rects.Length == RowCount && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            rects = MenuLayout.VerticalList(w, h, RowCount, 480, 70);
+            rects = MenuLayout.VerticalList(w, h, RowCount, 480, 72);
         }
 
         protected override void Step(int index, int direction)
         {
             if (index == RowSong) song = Wrap(song + direction, BandSongBook.Order.Length);
             else if (index == RowDifficulty) difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
-            else if (index == RowLineup) lineup = Wrap(lineup + direction, Lineups.Length);
+            else if (index == RowLineup)
+            {
+                lineup = Wrap(lineup + direction, Lineups.Length + 1); // 마지막 칸이 "직접 고르기"
+                if (lineup != CustomLineup) FillPreset();
+                for (int k = 0; k < BandRules.MaxSeats; k++) RowText(RowSeatFirst + k);
+            }
+            else if (index >= RowSeatFirst && index < RowSeatFirst + BandRules.MaxSeats)
+            {
+                if (lineup != CustomLineup) { UiAudio.Play(UiSfx.Denied); return; }
+                // 비어 있음(-1) → 종 0 → … → 마지막 종 → 비어 있음
+                int seat = index - RowSeatFirst;
+                int cur = seatSpecies[seat] == null ? -1 : allSpecies.IndexOf(seatSpecies[seat]);
+                int next = Wrap(cur + 1 + direction, allSpecies.Count + 1) - 1;
+                seatSpecies[seat] = next < 0 ? null : allSpecies[next];
+            }
             else if (index == RowSpeed) speed = Wrap(speed + direction, BandPractice.Speeds.Length);
             else if (index >= RowModFirst && index < RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
             else { UiAudio.Play(UiSfx.Denied); return; }
             RowText(index);
+            RebuildCombos();
             UiAudio.Play(UiSfx.Move);
         }
 
@@ -169,7 +251,8 @@ namespace BrambleSong.UI
         private void StartConcert()
         {
             var save = ctx.TestSave;
-            BuildLineup(save, Lineups[lineup]);
+            BuildLineup(save, seatSpecies);
+            if (save.BandSeats.Count == 0) { UiAudio.Play(UiSfx.Denied); return; } // 자리가 모두 비었다
             var id = BandSongBook.Order[song];
             var s = BandSongBook.Get(id);
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
@@ -178,25 +261,17 @@ namespace BrambleSong.UI
             if (!playing) UiAudio.Play(UiSfx.Denied);
         }
 
-        /// <summary>시험용 저장의 목장과 무대를 편성대로 채운다(파트마다 그 파트를 맡는 종을 차례로).</summary>
-        private static void BuildLineup(SaveData save, BandPart[] parts)
+        /// <summary>시험용 저장의 목장과 무대를 자리대로 채운다(빈 자리는 건너뛴다).</summary>
+        private static void BuildLineup(SaveData save, string[] seats)
         {
             save.SetLevel(BuildingId.Stage, BuildingRules.MaxLevel);
             save.Ranch.Clear();
             save.BandSeats.Clear();
-            var used = new HashSet<string>();
             int id = 1;
-            foreach (var part in parts)
+            foreach (var sp in seats)
             {
-                string pick = null;
-                foreach (var spec in MonsterCatalog.All.Values)
-                {
-                    if (used.Contains(spec.Id) || BandRules.VoiceOf(spec).Part != part) continue;
-                    if (pick == null || string.CompareOrdinal(spec.Id, pick) < 0) pick = spec.Id; // 늘 같은 종이 서게 이름 순
-                }
-                if (pick == null) continue;
-                used.Add(pick);
-                save.Ranch.Add(new MonsterInstance { Id = id, SpeciesId = pick, Hp = 8, Attack = 1, Speed = 4 });
+                if (sp == null) continue;
+                save.Ranch.Add(new MonsterInstance { Id = id, SpeciesId = sp, Hp = 8, Attack = 1, Speed = 4 });
                 save.BandSeats.Add(id);
                 id++;
             }
@@ -227,10 +302,12 @@ namespace BrambleSong.UI
             TitleBackdrop.Draw(w, h);
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             EnsureRects();
-            MenuDraw.Text(new UiRect(0, 16, w, 28), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            MenuDraw.Text(new UiRect(0, 44, w, 20), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            // 줄이 많아(16줄) 위쪽을 촘촘히: 제목, 안내, 지금 편성의 궁합, 그 아래 목록.
+            MenuDraw.Text(new UiRect(0, 6, w, 26), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            MenuDraw.Text(new UiRect(0, 32, w, 18), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            MenuDraw.Text(new UiRect(0, 50, w, 18), comboLine, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             for (int i = 0; i < RowCount; i++)
-                MenuDraw.Item(rects[i], rowText[i], i == Selected, true, TextAnchor.MiddleCenter);
+                MenuDraw.Item(rects[i], rowText[i], i == Selected, Selectable(i), TextAnchor.MiddleCenter);
 
             var bar = MenuLayout.BottomBar(w, h);
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
