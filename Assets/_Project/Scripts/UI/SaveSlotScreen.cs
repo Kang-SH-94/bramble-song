@@ -1,0 +1,220 @@
+// 역할: 저장 칸 고르기 화면. 두 가지로 쓴다.
+//   불러오기(타이틀의 "이어하기"): 맨 위에 "자동 저장" 표시가 붙은 자동 칸, 그 아래 직접 저장 칸 1~5. 빈 칸은 고를 수 없다.
+//   저장하기(일시정지 메뉴): 직접 저장 칸 1~5만. 이미 저장이 있는 칸은 한 번 더 눌러야 덮어쓴다.
+// 붙이는 곳: 없음 (TitleScreen·PauseMenu가 UiRoot에 띄운다).
+// 칸 글은 열 때·저장한 뒤에만 Refresh()에서 만든다 (Draw에서 문자열을 만들지 않으려고, 작업 규칙 1번).
+using System;
+using BrambleSong.Controls;
+using BrambleSong.Localization;
+using BrambleSong.Logic;
+using UnityEngine;
+
+namespace BrambleSong.UI
+{
+    public sealed class SaveSlotScreen : MenuScreen
+    {
+        public enum Mode { Load = 0, Save = 1 }
+
+        // 칸 크기(논리 픽셀). 한 칸에 두 줄(이름·저장 시각 / 진행 요약)이 들어간다.
+        private const int RowH = 40, RowGap = 4, AutoGap = 10, PanelMaxW = 520, TitleH = 36, NoteH = 22, FooterH = 26;
+        private const int BadgePad = 6;
+
+        private readonly Mode mode;
+        private readonly int count;
+        private readonly int firstSlot;
+        private readonly ConfirmTwice confirm = new ConfirmTwice();
+        private readonly GUIContent measure = new GUIContent();
+
+        // 칸마다 미리 만든 글
+        private readonly string[] names, summaries, times;
+        private readonly bool[] filled, broken;
+        private string title, overwriteText, doneText, failText, autoNote;
+        private string keyNav, keyConfirm, keyBack, actNav, actConfirm, actBack;
+        private int doneSlot = -1;
+        private bool lastSaveFailed;
+
+        private UiRect panel;
+        private UiRect[] rects = new UiRect[0];
+        private int rectsForW, rectsForH;
+
+        public SaveSlotScreen(Mode mode)
+        {
+            this.mode = mode;
+            // 불러오기는 자동 칸(0)부터 6칸, 저장하기는 직접 칸(1~5)만. 자동 칸은 손으로 저장하지 않는다.
+            firstSlot = mode == Mode.Load ? SaveSlotRules.AutoSlot : 1;
+            count = mode == Mode.Load ? SaveSlotRules.TotalCount : SaveSlotRules.ManualCount;
+            names = new string[count];
+            summaries = new string[count];
+            times = new string[count];
+            filled = new bool[count];
+            broken = new bool[count];
+        }
+
+        /// <summary>타이틀 위에도, 일시정지 메뉴 위에도 그 화면을 흐리게 깔고 뜬다.</summary>
+        public override bool DrawsOverPrevious { get { return true; } }
+        public override PauseReason PausesFor { get { return mode == Mode.Load ? PauseReason.Title : PauseReason.Menu; } }
+        public override int ItemCount { get { return count; } }
+
+        private int SlotOf(int index) { return firstSlot + index; }
+
+        public override void OnOpen()
+        {
+            base.OnOpen();
+            // 불러오기는 자동 칸이 있으면 그것부터(가장 최근 진행), 저장하기는 첫 빈 칸부터.
+            int start = 0;
+            if (mode == Mode.Save)
+            {
+                for (int i = 0; i < count; i++) if (!filled[i]) { start = i; break; }
+            }
+            Cursor.Set(start);
+            Cursor.Clamp(count, Selectable);
+        }
+
+        public override void Refresh()
+        {
+            title = Loc.Get(mode == Mode.Load ? "save.title_load" : "save.title_save");
+            overwriteText = Loc.Get("save.overwrite_confirm");
+            failText = Loc.Get("save.failed");
+            autoNote = Loc.Get("save.auto_note");
+            doneText = doneSlot >= 0 ? Loc.Format("save.done", doneSlot) : null;
+            keyNav = "↑↓";
+            keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
+            keyBack = GameInput.KeyLabel(GameInput.Cancel);
+            actNav = Loc.Get("action.navigate");
+            actConfirm = Loc.Get(mode == Mode.Load ? "save.action_load" : "save.action_save");
+            actBack = Loc.Get("action.cancel");
+
+            for (int i = 0; i < count; i++)
+            {
+                int slot = SlotOf(i);
+                names[i] = slot == SaveSlotRules.AutoSlot ? Loc.Get("save.auto") : Loc.Format("save.slot", slot);
+                var data = SaveService.Peek(slot);
+                filled[i] = data != null;
+                broken[i] = data == null && SaveService.Exists(slot);
+                DateTime when;
+                times[i] = filled[i] && SaveService.TryGetSavedTime(slot, out when) ? when.ToString("yyyy-MM-dd HH:mm") : "";
+                if (filled[i]) summaries[i] = Loc.Format("save.summary", data.Day, data.Coins, data.Ranch.Count);
+                else summaries[i] = Loc.Get(broken[i] ? "save.broken" : "save.empty");
+            }
+        }
+
+        public override bool Selectable(int index)
+        {
+            // 불러오기는 내용이 있는 칸만. 저장하기는 어느 칸이든 (읽을 수 없는 칸도 덮어써서 고칠 수 있게).
+            return mode == Mode.Save || filled[index];
+        }
+
+        public override UiRect ItemRect(int index)
+        {
+            EnsureRects();
+            return rects[index];
+        }
+
+        private void EnsureRects()
+        {
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            if (rects.Length == count && w == rectsForW && h == rectsForH) return;
+            rectsForW = w;
+            rectsForH = h;
+            int extra = mode == Mode.Load ? AutoGap : 0;
+            int pw = Mathf.Min(w - 24, PanelMaxW);
+            int ph = TitleH + count * (RowH + RowGap) + extra + NoteH + FooterH;
+            panel = new UiRect((w - pw) / 2, (h - ph) / 2, pw, ph);
+            rects = new UiRect[count];
+            int y = panel.Y + TitleH;
+            for (int i = 0; i < count; i++)
+            {
+                rects[i] = new UiRect(panel.X + 10, y, panel.W - 20, RowH);
+                y += RowH + RowGap;
+                // 자동 칸은 직접 칸 5개와 섞여 보이지 않게 한 칸 띄운다.
+                if (mode == Mode.Load && SlotOf(i) == SaveSlotRules.AutoSlot) y += AutoGap;
+            }
+        }
+
+        protected override void OnCursorMoved()
+        {
+            confirm.Cancel();
+        }
+
+        protected override void Activate(int index)
+        {
+            int slot = SlotOf(index);
+            if (mode == Mode.Load)
+            {
+                if (!filled[index]) { UiAudio.Play(UiSfx.Denied); return; }
+                UiAudio.Play(UiSfx.Confirm);
+                // 타이틀과 이 화면을 모두 닫고 그 저장의 마을부터 이어 한다.
+                Root.CloseAll();
+                if (GameRoot.Instance != null) GameRoot.Instance.LoadSlot(slot);
+                return;
+            }
+
+            // 이미 저장이 있으면 한 번 더 눌러야 덮어쓴다 (되돌릴 수 없는 일).
+            if ((filled[index] || broken[index]) && !confirm.Press(index, Time.realtimeSinceStartupAsDouble))
+            {
+                UiAudio.Play(UiSfx.Arm);
+                return;
+            }
+            bool ok = GameRoot.Instance != null && GameRoot.Instance.SaveToSlot(slot);
+            UiAudio.Play(ok ? UiSfx.Confirm : UiSfx.Denied);
+            lastSaveFailed = !ok;
+            doneSlot = ok ? slot : -1;
+            Refresh(); // 칸 내용·저장 시각을 새로 읽고 "저장했어요"를 띄운다
+        }
+
+        public override void Draw()
+        {
+            EnsureRects();
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            MenuDraw.Backdrop(new Color(0.03f, 0.05f, 0.04f, 0.85f));
+            MenuDraw.Panel(panel);
+            MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+
+            var nameStyle = MenuDraw.Style(1, TextAnchor.MiddleLeft);
+            var timeStyle = MenuDraw.Style(1, TextAnchor.MiddleRight);
+            for (int i = 0; i < count; i++) DrawRow(i, nameStyle, timeStyle);
+
+            // 아래 안내: 덮어쓰기 확인 > 저장 결과 > (불러오기) 자동 저장 설명
+            var note = new UiRect(panel.X + 10, panel.Bottom - FooterH - NoteH, panel.W - 20, NoteH);
+            var noteStyle = MenuDraw.Style(1, TextAnchor.MiddleCenter);
+            if (confirm.IsArmed(Selected, Time.realtimeSinceStartupAsDouble)) MenuDraw.Text(note, overwriteText, noteStyle, MenuDraw.AccentText);
+            else if (lastSaveFailed) MenuDraw.Text(note, failText, noteStyle, MenuDraw.AccentText);
+            else if (doneText != null) MenuDraw.Text(note, doneText, noteStyle, MenuDraw.AccentText);
+            else if (mode == Mode.Load) MenuDraw.Text(note, autoNote, noteStyle, MenuDraw.DimTextColor);
+
+            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyBack, actBack);
+            int x = panel.X + (panel.W - total) / 2;
+            int y = panel.Bottom - FooterH + 2;
+            x = MenuDraw.KeyHint(x, y, keyNav, actNav);
+            x = MenuDraw.KeyHint(x, y, keyConfirm, actConfirm);
+            MenuDraw.KeyHint(x, y, keyBack, actBack);
+        }
+
+        private void DrawRow(int i, GUIStyle nameStyle, GUIStyle timeStyle)
+        {
+            var r = rects[i];
+            bool selected = i == Selected;
+            bool enabled = Selectable(i);
+            MenuDraw.Fill(r, selected ? MenuDraw.SelectedColor : MenuDraw.HoverColor);
+            if (selected) MenuDraw.Fill(new UiRect(r.X, r.Y, 2, r.H), MenuDraw.AccentText); // 고른 칸이 색만으로 구분되지 않게
+
+            var top = new UiRect(r.X + 8, r.Y + 2, r.W - 16, 18);
+            var bottom = new UiRect(r.X + 8, r.Y + 20, r.W - 16, 18);
+            if (SlotOf(i) == SaveSlotRules.AutoSlot)
+            {
+                // "자동 저장" 표시: 밝은 바탕에 짙은 글자 판으로 직접 저장 칸 이름과 한눈에 구분되게.
+                measure.text = names[i]; // 매 프레임 새 GUIContent를 만들지 않게 하나를 다시 쓴다
+                int bw = Mathf.CeilToInt(nameStyle.CalcSize(measure).x / MenuDraw.Scale) + BadgePad * 2;
+                var badge = new UiRect(top.X, top.Y, bw, top.H);
+                MenuDraw.Fill(badge, MenuDraw.KeyCapColor);
+                MenuDraw.Text(badge, names[i], MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.KeyCapText);
+            }
+            else
+            {
+                MenuDraw.Text(top, names[i], nameStyle, selected && enabled ? MenuDraw.AccentText : MenuDraw.TextColor);
+            }
+            if (times[i].Length > 0) MenuDraw.Text(top, times[i], timeStyle, MenuDraw.DimTextColor);
+            MenuDraw.Text(bottom, summaries[i], nameStyle, filled[i] ? MenuDraw.TextColor : MenuDraw.DimTextColor);
+        }
+    }
+}

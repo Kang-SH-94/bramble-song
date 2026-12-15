@@ -39,6 +39,7 @@ RULES = [
     (r"mood\.[a-z]+\.how", 176, 2, 11, "CalmHud 왼쪽 칸 연주법"),
     (r"instrument\.[a-z]+\.name", 176, 1, 12, "CalmHud 왼쪽 칸 악기(굵게)"),
     (r"calm\.j\..*", 160, 1, 14, "CalmHud 판정 글"),
+    (r"calm\.press_start", 38 * 4, 2, 12, "CalmHud 시작 전 노트 길 안 안내"),
     (r"calm\.note\..*", 38 - 2, 1, 11, "CalmHud 노트 길 아래 음 이름"),
     (r"habitat\.alert", 200, 1, 11, "HabitatScreen 경계 막대 이름"),
     (r"habitat\.tired", 120, 1, 11, "HabitatScreen 지친 괴물 머리 위"),

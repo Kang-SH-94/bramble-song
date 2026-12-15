@@ -7,7 +7,7 @@ lang.name	한국어	English	日本語	简体中文
 game.title	룰라비스트	Lullabeast	ルラビースト	鲁拉比斯特
 menu.continue	이어하기	Continue	つづきから	继续游戏
 menu.new_game	새로 시작	New Game	はじめから	新游戏
-menu.new_game_confirm	저장된 하루가 지워져요. 한 번 더 누르면 새로 시작해요	Your saved day will be erased. Press again to start over	セーブデータが消えます。もう一度押すと始めます	存档将被清除。再按一次重新开始
+menu.new_game_confirm	자동 저장이 지워져요(직접 저장한 칸은 남아요). 한 번 더 누르면 새로 시작해요	Your autosave will be erased (manual saves stay). Press again to start over	オートセーブが消えます（手動セーブは残ります）。もう一度押すと始めます	自动存档将被清除（手动存档保留）。再按一次重新开始
 menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
@@ -20,6 +20,20 @@ pause.resume	계속하기	Resume	再開	继续
 pause.to_title	타이틀로	Back to Title	タイトルへ	返回标题
 pause.to_title_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 나가요	Unsaved progress will be lost. Press again to leave	保存していない進行は消えます。もう一度押すと戻ります	未保存的进度将丢失。再按一次离开
 pause.focus_lost	아무 키나 누르면 이어서	Press any key to continue	何かキーを押すと再開	按任意键继续
+save.menu	저장하기	Save Game	セーブ	保存游戏
+save.title_save	어느 칸에 저장할까요?	Save to which slot?	どこにセーブしますか？	保存到哪个存档位？
+save.title_load	어느 저장에서 이어 할까요?	Continue from which save?	どのデータから続けますか？	从哪个存档继续？
+save.auto	자동 저장	Autosave	オートセーブ	自动存档
+save.slot	칸 {0}	Slot {0}	スロット {0}	存档 {0}
+save.empty	비어 있음	Empty	空き	空
+save.broken	읽을 수 없는 저장	Unreadable save	読み込めないデータ	无法读取的存档
+save.summary	{0}일째 · {1}멜 · 라비 {2}마리	Day {0} · {1} Mel · {2} Labi	{0}日目 · {1}メル · ラビ{2}匹	第{0}天 · {1}梅尔 · {2}只拉比
+save.overwrite_confirm	이미 저장이 있어요. 한 번 더 누르면 덮어써요	This slot has a save. Press again to overwrite	データがあります。もう一度押すと上書きします	已有存档。再按一次覆盖
+save.done	칸 {0}에 저장했어요	Saved to slot {0}	スロット {0} にセーブしました	已保存到存档 {0}
+save.failed	저장하지 못했어요. 다시 해 주세요	Could not save. Please try again	セーブできませんでした。もう一度お試しください	保存失败，请重试
+save.auto_note	자동 저장은 중요한 일이 있을 때마다 저절로 돼요	Autosave happens on its own after every important step	オートセーブは大事な出来事のたびに自動で行われます	每次重要进展后都会自动存档
+save.action_save	저장	Save	セーブ	保存
+save.action_load	불러오기	Load	ロード	读取
 options.title	옵션	Options	オプション	设置
 options.tab.video	화면	Video	画面	画面
 options.tab.audio	소리	Audio	サウンド	声音
@@ -696,6 +710,18 @@ event.firefly.appear	희미한 반딧불이 모여 있어요. 가락 네 가지�
 event.firefly.same	이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요.	They already glowed for that one. Play a different phrase.	この調べにはもう光りました。別の調べを聞かせよう。	这段旋律已经亮过了。换一段旋律吧。
 event.firefly.done	반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요.	All the fireflies light up the habitat! Bushes hiding Labi rustle wherever you are.	ホタルが全部灯り、すみかを照らします！ラビが隠れた茂みがどこからでも揺れて見えます。	萤火虫全部亮起，照亮了栖息地！藏着拉比的草丛在哪里都看得见晃动。
 gate.need.boulder_push	무거운 바위예요. 힘이 {0} 넘는 동료나 미는 동료({1})가 있으면 밀 수 있어요.	A heavy boulder. A companion with strength over {0}, or a pusher ({1}), can move it.	重い岩です。力が{0}を超える仲間か、押す仲間({1})がいれば動かせます。	一块沉重的岩石。力量超过{0}的同伴或会推的同伴({1})能推动它。
+neighbor.bori.story.0	예전엔 저녁마다 마을 마당에서 연주회가 열렸어. 그 무대, 우리 아버지가 지은 거야.	Every evening there used to be a concert in the square. My father built that stage.	昔は毎晩、村の広場で演奏会があったんだ。あの舞台は親父が建てたのさ。	以前每天傍晚，村里广场都有演奏会。那座舞台是我父亲搭的。
+neighbor.bori.story.1	노래가 흩어진 해에 라비들이 울타리를 넘었어. 다들 짐을 쌌고, 망치 소리도 멈췄지.	The year the song scattered, Labi broke through the fences. Folks packed up, and the hammers went quiet.	歌が散った年、ラビたちが柵を越えてきた。みんな荷物をまとめて、金づちの音も止まったよ。	歌散落的那年，拉比们越过了篱笆。大家都收拾行李走了，锤子声也停了。
+neighbor.bori.story.2	네 연주를 들으면 손이 근질거려. 언젠가 그 무대, 같이 다시 세우자.	Your playing makes my hands itch to work. Someday, let's raise that stage again together.	君の演奏を聴くと手がうずくんだ。いつかあの舞台、いっしょに建て直そう。	听你演奏，我手就痒了。总有一天，我们一起把那座舞台重新搭起来吧。
+neighbor.miru.story.0	우리 할머니는 노래지기였어요. 라비들에게 자장가를 불러 주던 사람이요.	My grandmother was a songkeeper. She sang lullabies to the Labi.	わたしのおばあちゃんは歌守りだったの。ラビたちに子守歌を歌ってあげる人よ。	我奶奶是守歌人，就是给拉比们唱摇篮曲的人。
+neighbor.miru.story.1	할머니 수첩에 이렇게 적혀 있어요. "첫 자장가는 흩어져, 라비들이 한 소절씩 품었다."	Grandma's notebook says: "The First Lullaby scattered, and each Labi kept a verse."	おばあちゃんの手帳にこうあるの。「はじまりの子守歌は散り、ラビたちが一節ずつ抱いた」	奶奶的本子上写着：“最初的摇篮曲散落了，拉比们各自珍藏了一节。”
+neighbor.miru.story.2	수첩 마지막 장이에요. "모든 라비와 마음이 닿은 이에게 노래의 주인이 끝 소절을 들려주리라."	Last page: "To one whose heart reaches every Labi, the song's keeper will sing the final verse."	手帳の最後のページよ。「すべてのラビと心を通わせた者に、歌のあるじが終わりの節を聴かせるだろう」	本子的最后一页写着：“对与所有拉比心意相通的人，歌之主会唱出最后一节。”
+neighbor.daon.story.0	엄마 아빠는 큰 도시에서 일해요. 마을에 라비가 돌아오면 같이 산댔어요.	Mom and Dad work in the big city. They said we'd all live together again when the Labi come back.	ママとパパは大きな町で働いてるの。村にラビが戻ったら、いっしょに暮らすって。	爸爸妈妈在大城市工作。他们说等拉比回到村里，就一起生活。
+neighbor.daon.story.1	라비가 노래한다는 거 진짜예요? 태어나서 한 번도 못 들어 봤어요.	Is it true that Labi sing? I've never heard it, not once in my whole life.	ラビが歌うってほんと？ 生まれてから一度も聴いたことないよ。	拉比会唱歌是真的吗？我从出生起一次都没听过。
+neighbor.daon.story.2	어젯밤에 목장 라비가 흥얼거리는 걸 들었어요! 엄마한테 편지 쓸 거예요!	Last night I heard a ranch Labi humming! I'm going to write to Mom!	ゆうべ、牧場のラビが鼻歌を歌ってるのを聴いたよ！ ママに手紙を書くんだ！	昨晚我听到牧场的拉比在哼歌！我要给妈妈写信！
+neighbor.soso.story.0	마을이 한창일 땐 편지가 하루에 백 통도 넘었대요. 지금은 떠난 분들께 가는 편지뿐이에요.	When the village was thriving, over a hundred letters came a day. Now they all go to people who left.	村がにぎやかだったころは、手紙が一日百通を超えたそうです。今は去った人あての手紙ばかり。	听说村子兴旺时，一天有一百多封信。现在只剩寄给离开的人的信了。
+neighbor.soso.story.1	주소 없는 편지가 한 통 있어요. 겉봉엔 "다음 목동에게"라고만 적혀 있고요.	I have one letter with no address. The envelope just says "To the next herder."	宛先のない手紙が一通あるんです。封筒には「次の牧人へ」とだけ。	我有一封没有地址的信。信封上只写着“致下一位牧人”。
+neighbor.soso.story.2	이제 드릴게요. 옛 목동의 편지예요. "노래는 사라진 게 아니라 흩어졌을 뿐. 라비들이 기억하고 있다네."	This is yours now. From the old herder: "The song isn't gone, only scattered. The Labi remember."	どうぞ、昔の牧人の手紙です。「歌は消えたのではなく、散っただけ。ラビたちが覚えている」	给你，这是从前那位牧人的信：“歌没有消失，只是散落了。拉比们都记得。”
 story.title	첫 자장가	The First Lullaby	はじまりの子守歌	最初的摇篮曲
 story.next	다음	Next	次へ	下一页
 story.begin	시작하기	Begin	はじめる	开始

@@ -102,6 +102,66 @@ namespace BrambleSong.Tests
             foreach (NeighborId id in System.Enum.GetValues(typeof(NeighborId)))
                 for (int c = 0; c < 2; c++)
                     StringAssert.Contains("\nneighbor." + id.ToString().ToLowerInvariant() + ".chat." + c + "\t", table);
+            for (int i = 0; i < NeighborRules.Count; i++)
+                for (int part = 0; part < NeighborRules.StoryHearts.Length; part++)
+                    StringAssert.Contains("\n" + NeighborRules.StoryKey((NeighborId)i, part) + "\t", table);
+        }
+    
+        private static SaveData WithHearts(NeighborId id, int hearts)
+        {
+            var s = new SaveData();
+            for (int i = 0; i < NeighborRules.Count; i++) s.NeighborHearts.Add(0);
+            s.NeighborHearts[(int)id] = hearts;
+            return s;
+        }
+
+        [Test]
+        public void NoStoryBeforeFirstHeart()
+        {
+            var s = WithHearts(NeighborId.Miru, 0);
+            Assert.AreEqual(-1, NeighborRules.NextStory(s, NeighborId.Miru));
+            Assert.AreEqual(-1, NeighborRules.Line(s, NeighborId.Miru, 0).StoryPart, "첫마디는 귀띔");
+        }
+
+        [Test]
+        public void StoryComesFirstOnceThenHintsResume()
+        {
+            var s = WithHearts(NeighborId.Bori, 1);
+            var hint = NeighborRules.Line(new SaveData(), NeighborId.Bori, 0);
+            var line = NeighborRules.Line(s, NeighborId.Bori, 0);
+            Assert.AreEqual(0, line.StoryPart);
+            Assert.AreEqual("neighbor.bori.story.0", line.Key);
+            Assert.IsTrue(NeighborRules.MarkStoryHeard(s, NeighborId.Bori, line));
+            Assert.IsFalse(NeighborRules.MarkStoryHeard(s, NeighborId.Bori, line), "두 번 적지 않는다");
+            var after = NeighborRules.Line(s, NeighborId.Bori, 0);
+            Assert.AreEqual(-1, after.StoryPart, "들은 사연은 다시 하지 않는다");
+            Assert.AreEqual(hint.Key, after.Key, "사연 뒤에는 첫 귀띔이 그대로");
+        }
+
+        [Test]
+        public void StoriesOpenAtOneThreeFiveInOrder()
+        {
+            var s = WithHearts(NeighborId.Soso, 2);
+            Assert.AreEqual(0, NeighborRules.NextStory(s, NeighborId.Soso));
+            NeighborRules.MarkStoryHeard(s, NeighborId.Soso, NeighborRules.Line(s, NeighborId.Soso, 0));
+            Assert.AreEqual(-1, NeighborRules.NextStory(s, NeighborId.Soso), "♥2에서는 둘째 사연이 아직");
+            s.NeighborHearts[(int)NeighborId.Soso] = 9;
+            Assert.AreEqual(1, NeighborRules.NextStory(s, NeighborId.Soso), "♥를 건너뛰어도 순서대로");
+            NeighborRules.MarkStoryHeard(s, NeighborId.Soso, NeighborRules.Line(s, NeighborId.Soso, 0));
+            Assert.AreEqual(2, NeighborRules.NextStory(s, NeighborId.Soso));
+            NeighborRules.MarkStoryHeard(s, NeighborId.Soso, NeighborRules.Line(s, NeighborId.Soso, 0));
+            Assert.AreEqual(-1, NeighborRules.NextStory(s, NeighborId.Soso));
+            Assert.AreEqual(-1, NeighborRules.NextStory(s, NeighborId.Daon), "다른 이웃 사연은 따로");
+        }
+
+        [Test]
+        public void OldSaveWithoutStoryListLoads()
+        {
+            var s = WithHearts(NeighborId.Daon, 3);
+            s.HeardNeighborStories = null;
+            Assert.AreEqual(0, NeighborRules.NextStory(s, NeighborId.Daon));
+            Assert.IsTrue(SaveMigrator.Migrate(s));
+            Assert.IsNotNull(s.HeardNeighborStories);
         }
     }
 }

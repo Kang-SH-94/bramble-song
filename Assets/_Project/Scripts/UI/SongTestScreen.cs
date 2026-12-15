@@ -29,7 +29,7 @@ namespace BrambleSong.UI
         public CalmSession Session { get; private set; }
         public MonsterSpec CalmSpec { get; private set; }
         public Instrument CalmInstrument { get; private set; }
-        public double CalmNow { get { return AudioSettings.dspTime - CalmSound.InputOffsetSeconds; } }
+        public double CalmNow { get { return CalmSound.JudgeNow; } }
         public float Elapsed { get { return Time.unscaledTime; } }
         public int LastLane { get; private set; } = -1;
         public float LastLaneAt { get; private set; } = -10;
@@ -170,7 +170,7 @@ namespace BrambleSong.UI
             while (scheduledLoops < loops.Count)
             {
                 var loop = loops[scheduledLoops];
-                double at = System.Math.Max(loop.StartTime, AudioSettings.dspTime + 0.02);
+                double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
                 CalmSound.Current.ScheduleLoop(CalmSpec.Id, loop, at);
                 scheduledLoops++;
             }
