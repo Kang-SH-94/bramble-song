@@ -527,6 +527,13 @@ namespace BrambleSong
                 LowerInstrument();
                 return;
             }
+            // 걷기 시작하면 악기를 저절로 넣는다(E를 따로 누르지 않아도 되게). 연주 키와 겹치는 이동 키(D)는 토막으로 읽는다.
+            // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
+            if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
+            {
+                LowerInstrument();
+                return;
+            }
             if (PlayInput.Cheer) Cheer();
             if (PlayInput.SwitchInstrument && Sound.Cycle(save))
             {
