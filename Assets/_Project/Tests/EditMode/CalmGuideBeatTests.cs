@@ -37,8 +37,43 @@ namespace BrambleSong.Tests
             Assert.AreEqual(Voice.FolkHarp, CalmSongBook.PlayerVoice(Instrument.Harp, 60));
             Assert.AreEqual(Voice.HandDrum, CalmSongBook.PlayerVoice(Instrument.Drum, 55)); // 북은 지금 게임 손북 그대로
             Assert.IsFalse(CalmSongBook.HasElectricTone(Instrument.Drum));
-            Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Flute, 72), CalmSongBook.NoteKey(Instrument.Flute, 72, true));
-            Assert.AreEqual(CalmSongBook.NoteKey(Instrument.Drum, 50), CalmSongBook.NoteKey(Instrument.Drum, 50, true));
+            Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Flute, 72), CalmSongBook.NoteKey(Instrument.Flute, 72, 2));
+            Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Flute, 72, 2), CalmSongBook.NoteKey(Instrument.Flute, 72, 3));
+            Assert.AreEqual(CalmSongBook.NoteKey(Instrument.Drum, 50), CalmSongBook.NoteKey(Instrument.Drum, 50, 3));
+        }
+
+        [Test]
+        public void Electric_tiers_use_chosen_tones()
+        {
+            // 2단계: 피리 = 전자 오르간, 하프 = 녹음 전자 피아노. 3단계: 둘 다 부드러운 신스. 북은 늘 손북.
+            Assert.AreEqual(Voice.ElectricOrgan, CalmSongBook.PlayerVoice(Instrument.Flute, 72, 2));
+            Assert.AreEqual(Voice.EPiano, CalmSongBook.PlayerVoice(Instrument.Harp, 60, 2));
+            Assert.AreEqual(Voice.SynthLead, CalmSongBook.PlayerVoice(Instrument.Flute, 72, 3));
+            Assert.AreEqual(Voice.SynthLead, CalmSongBook.PlayerVoice(Instrument.Harp, 60, 3));
+            Assert.AreEqual(Voice.HandDrum, CalmSongBook.PlayerVoice(Instrument.Drum, 55, 3));
+            Assert.AreEqual(CalmSongBook.PlayerVoice(Instrument.Flute, 72), CalmSongBook.PlayerVoice(Instrument.Flute, 72, 1));
+            // 이어지는 음색만 긴 음 파일을 쓴다(건반 피아노·뜯는 하프는 저절로 잦아든다).
+            Assert.IsTrue(CalmSongBook.HasLongNotes(Instrument.Flute, 2));
+            Assert.IsTrue(CalmSongBook.HasLongNotes(Instrument.Harp, 3));
+            Assert.IsFalse(CalmSongBook.HasLongNotes(Instrument.Harp, 2));
+            Assert.IsFalse(CalmSongBook.HasLongNotes(Instrument.Harp, 1));
+            Assert.AreEqual(CalmSongBook.LongNoteKey(Instrument.Flute, 60), CalmSongBook.LongNoteKey(Instrument.Flute, 60, 1));
+            Assert.AreNotEqual(CalmSongBook.LongNoteKey(Instrument.Flute, 60, 2), CalmSongBook.LongNoteKey(Instrument.Flute, 60, 3));
+        }
+
+        [Test]
+        public void Every_tier_long_note_is_in_sound_bank()
+        {
+            var keys = new System.Collections.Generic.HashSet<string>();
+            foreach (var e in SoundBank.All()) keys.Add(e.Key);
+            foreach (var inst in new[] { Instrument.Flute, Instrument.Harp })
+                for (int t = 1; t <= 3; t++)
+                {
+                    Assert.IsTrue(keys.Contains(CalmSongBook.NoteKey(inst, 72, t)), inst + " " + t);
+                    if (!CalmSongBook.HasLongNotes(inst, t)) continue;
+                    foreach (int a in CalmSongBook.LongNoteAnchors())
+                        Assert.IsTrue(keys.Contains(CalmSongBook.LongNoteKey(inst, a, t)), inst + " " + t + " " + a);
+                }
         }
 
         [Test]
@@ -46,7 +81,7 @@ namespace BrambleSong.Tests
         {
             // 녹음 폴더가 없을 때(자동 검사 등)도 무음이 되지 않고 코드 음색으로 난다.
             SampleLibrary.Clear();
-            foreach (var v in new[] { Voice.Ocarina, Voice.FolkHarp, Voice.FmPiano })
+            foreach (var v in new[] { Voice.Ocarina, Voice.FolkHarp, Voice.EPiano, Voice.SynthLead, Voice.ElectricOrgan })
             {
                 var b = Voices.Render(v, 72, 0.3, 1f, 1);
                 float peak = 0;

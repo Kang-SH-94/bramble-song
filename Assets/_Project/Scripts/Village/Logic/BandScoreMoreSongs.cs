@@ -199,7 +199,7 @@ namespace BrambleSong.Logic
             chords.AddRange(Notation.Progression(aCh, A2));
 
             // ---- 주선율: 전자 피아노 ----
-            var mel = sc.Add(BandPart.Melody, Voice.FmPiano, 0.6f, 0.05f, 0.3f);
+            var mel = sc.Add(BandPart.Melody, Voice.EPiano, 0.6f, 0.05f, 0.3f);
             string aMel = "r:.5 E5:.5 G5:.5 B5:1.5 A5:1 | G5:1 E5:1 C5:2 | r:.5 F5:.5 A5:.5 C6:1.5 B5:1 | A5:1 F5:1 D5:2 | "
                         + "r:.5 E5:.5 G5:.5 B5:1 D6:1.5 | C6:1 B5:.5 A5:.5 G5:2 | F5:1 A5:1 G5:1 F5:1 | ";
             Notation.Melody(mel, A1, aMel + "E5:3 r:1", 0.74f);
