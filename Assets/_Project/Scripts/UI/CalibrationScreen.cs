@@ -1,6 +1,8 @@
 // 역할: "박자 맞춰 보기". 일정한 박자 소리를 들려주고, 사람이 박자에 맞춰 누른 시각의 평균적인 어긋남으로 소리 지연 보정 값을 추천한다.
 // 붙이는 곳: 없음 (옵션 화면 소리 탭이 띄운다).
-// 시각은 AudioSettings.dspTime(소리 장치 시계)으로 잰다. 달래기 리듬 판정도 같은 시계를 쓰므로 둘이 맞는다.
+// 시각은 공연·달래기 판정과 같은 소리 시계(CalmSound: 멈춤에 강한 시계)로 잰다. dspTime을 바로 쓰면 에디터에서 시계가 멈춰 값이 틀어졌다.
+// 다른 리듬 게임처럼 16번 받아 앞 2번은 빼고 가운데 값을 쓴다. 흔들림이 크면(음감·손이 흔들림) 값을 믿지 않고 다시 하자고 한다.
+// 누를 때마다 점으로 일찍(왼쪽)·늦게(오른쪽)를 보여 준다. 소리만 듣고 누르도록 박 점은 크기만 은은하게 바꾼다.
 // 박자 소리는 코드로 만든 짧은 나무 두드림 소리다 (파일 없음, 저장하지 않음). 귀가 편하게 낮고 짧게 (작업 규칙 10번 소리).
 using System.Collections.Generic;
 using BrambleSong.Controls;
@@ -16,7 +18,7 @@ namespace BrambleSong.UI
     {
         private const double BeatInterval = 0.6;  // 100 BPM
         private const double LeadIn = 1.2;        // 첫 박자까지 두 박 쉬기
-        private const int BeatsToSchedule = 24;
+        private const int BeatsToSchedule = 28; // 16번 누를 박 + 여유
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static AudioClip clickClip;
@@ -34,7 +36,9 @@ namespace BrambleSong.UI
         private double firstBeat;
         private int scheduled;
         private int? suggestion;
-        private string title, help, result, countText, keyBack, actBack, keyConfirm, actApply;
+        private bool unsteady;     // 흔들림이 커서 다시 해야 함
+        private double spreadMs;
+        private string title, help, result, countText, keyBack, actBack, keyConfirm, actApply, actRetry, earlyText, lateText;
         private int countShown = -1;
 
         public override bool DrawsOverPrevious { get { return true; } }
@@ -65,14 +69,24 @@ namespace BrambleSong.UI
         public override void OnClose()
         {
             if (audioObject != null) Object.Destroy(audioObject);
+            // 한 번 열어 봤으면 첫 공연 전에 다시 띄우지 않는다(적용하지 않고 닫아도).
+            if (!GameSettings.Data.CalibrationDone)
+            {
+                GameSettings.Data.CalibrationDone = true;
+                GameSettings.Commit();
+            }
         }
+
+        /// <summary>소리 시계(초): 공연·달래기와 같은 시계. 박 예약도 이 시계로 정해 ToDsp로 바꾼다.</summary>
+        private static double Now { get { return CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; } }
 
         private void StartRun()
         {
             deltas.Clear();
             suggestion = null;
+            unsteady = false;
             scheduled = 0;
-            firstBeat = AudioSettings.dspTime + LeadIn;
+            firstBeat = Now + LeadIn;
             ScheduleAhead();
             Refresh();
         }
@@ -80,11 +94,11 @@ namespace BrambleSong.UI
         private void ScheduleAhead()
         {
             // 0.5초 앞까지만 예약한다 (멈추거나 닫을 때 남는 소리가 없게).
-            double now = AudioSettings.dspTime;
+            double now = Now;
             while (scheduled < BeatsToSchedule && firstBeat + scheduled * BeatInterval < now + 0.5)
             {
                 var s = sources[scheduled % 2];
-                s.PlayScheduled(firstBeat + scheduled * BeatInterval);
+                s.PlayScheduled(CalmSound.ToDsp(firstBeat + scheduled * BeatInterval));
                 scheduled++;
             }
         }
@@ -97,7 +111,12 @@ namespace BrambleSong.UI
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
             actBack = Loc.Get("action.cancel");
             actApply = Loc.Get("options.audio_offset.apply");
-            result = suggestion.HasValue ? Loc.Format("options.audio_offset.result", Signed(suggestion.Value), keyConfirm) : string.Empty;
+            actRetry = Loc.Get("options.audio_offset.retry");
+            earlyText = Loc.Get("options.audio_offset.early");
+            lateText = Loc.Get("options.audio_offset.late");
+            result = unsteady ? Loc.Format("options.audio_offset.unsteady", Mathf.RoundToInt((float)spreadMs), keyConfirm)
+                : suggestion.HasValue ? Loc.Format("options.audio_offset.result", Signed(suggestion.Value), keyConfirm) + "  " + Loc.Format("options.audio_offset.spread", Mathf.RoundToInt((float)spreadMs))
+                : string.Empty;
             countShown = -1;
         }
 
@@ -110,6 +129,11 @@ namespace BrambleSong.UI
         {
             if (GameInput.Cancel.WasPressedThisFrame()) { Back(); return; }
 
+            if (unsteady)
+            {
+                if (GameInput.Confirm.WasPressedThisFrame()) { UiAudio.Play(UiSfx.Confirm); StartRun(); }
+                return;
+            }
             if (suggestion.HasValue)
             {
                 if (GameInput.Confirm.WasPressedThisFrame())
@@ -126,54 +150,73 @@ namespace BrambleSong.UI
             ScheduleAhead();
             if (GameInput.Confirm.WasPressedThisFrame())
             {
-                double now = AudioSettings.dspTime;
+                double now = Now;
                 if (now > firstBeat - BeatInterval / 2)
                     deltas.Add(CalibrationRules.DeltaToNearestBeat(now, firstBeat, BeatInterval));
-                if (deltas.Count >= CalibrationRules.PressesNeeded)
+                if (deltas.Count >= CalibrationRules.TapsNeeded)
                 {
-                    suggestion = CalibrationRules.Suggest(deltas);
+                    var used = CalibrationRules.AfterWarmUp(deltas);
+                    suggestion = CalibrationRules.Suggest(used);
+                    spreadMs = CalibrationRules.SpreadMs(used);
                     foreach (var s in sources) s.Stop();
                     if (!suggestion.HasValue) { StartRun(); return; } // 너무 빗나갔으면 처음부터 다시
+                    unsteady = spreadMs > CalibrationRules.MaxSpreadMs;
+                    if (unsteady) suggestion = null;
                     Refresh();
                 }
             }
             // 박자가 다 끝났는데 덜 눌렀으면 처음부터 다시
-            if (!suggestion.HasValue && AudioSettings.dspTime > firstBeat + BeatsToSchedule * BeatInterval + 0.5) StartRun();
+            if (!suggestion.HasValue && Now > firstBeat + BeatsToSchedule * BeatInterval + 0.5) StartRun();
         }
 
         public override void Draw()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            var panel = new UiRect(w / 2 - 200, h / 2 - 90, 400, 180);
+            var panel = new UiRect(w / 2 - 200, h / 2 - 100, 400, 200);
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             MenuDraw.Panel(panel);
             MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 22), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             MenuDraw.Wrapped(new UiRect(panel.X + 14, panel.Y + 34, panel.W - 28, 34), help, MenuDraw.TextColor);
 
             // 박자 점: 박자마다 크게 부풀었다가 천천히 줄어든다 (번쩍이지 않게 크기만 바꾼다).
-            double now = AudioSettings.dspTime;
+            double now = Now;
             float pulse = 0f;
-            if (!suggestion.HasValue && now >= firstBeat)
+            if (!suggestion.HasValue && !unsteady && now >= firstBeat)
             {
                 double phase = ((now - firstBeat) % BeatInterval) / BeatInterval;
                 pulse = Mathf.Clamp01(1f - (float)phase * 2.5f);
             }
             int r = 6 + Mathf.RoundToInt(pulse * 6);
-            int cx = panel.X + panel.W / 2, cy = panel.Y + 96;
+            int cx = panel.X + panel.W / 2, cy = panel.Y + 86;
             MenuDraw.Fill(new UiRect(cx - r, cy - r + 1, r * 2, r * 2 - 2), MenuDraw.AccentText);
             MenuDraw.Fill(new UiRect(cx - r + 1, cy - r, r * 2 - 2, r * 2), MenuDraw.AccentText);
 
             if (deltas.Count != countShown)
             {
                 countShown = deltas.Count;
-                countText = countShown + " / " + CalibrationRules.PressesNeeded; // 누를 때만 새 글자
+                countText = countShown + " / " + CalibrationRules.TapsNeeded; // 누를 때만 새 글자
             }
-            MenuDraw.Text(new UiRect(panel.X, panel.Y + 116, panel.W, 20), countText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
-            if (suggestion.HasValue)
-                MenuDraw.Text(new UiRect(panel.X, panel.Y + 136, panel.W, 20), result, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            // 누른 점 줄: 가운데 = 박, 왼쪽 = 일찍, 오른쪽 = 늦게(±150ms). 앞 익히기 누름은 흐리게.
+            int lineW = 300, lineY = panel.Y + 108;
+            int lx = panel.X + (panel.W - lineW) / 2;
+            MenuDraw.Fill(new UiRect(lx, lineY, lineW, 1), MenuDraw.DimTextColor);
+            MenuDraw.Fill(new UiRect(cx, lineY - 6, 1, 13), MenuDraw.DimTextColor);
+            for (int i = 0; i < deltas.Count; i++)
+            {
+                float f = Mathf.Clamp((float)(deltas[i] / 150.0), -1f, 1f);
+                int dx = cx + Mathf.RoundToInt(f * lineW / 2);
+                var c = i < CalibrationRules.WarmUpTaps ? MenuDraw.DimTextColor : MenuDraw.AccentText;
+                MenuDraw.Fill(new UiRect(dx - 2, lineY - 2, 5, 5), c);
+            }
+            MenuDraw.Text(new UiRect(lx - 60, lineY - 8, 56, 16), earlyText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.DimTextColor);
+            MenuDraw.Text(new UiRect(lx + lineW + 4, lineY - 8, 56, 16), lateText, MenuDraw.Style(1, TextAnchor.MiddleLeft), MenuDraw.DimTextColor);
+            MenuDraw.Text(new UiRect(panel.X, panel.Y + 120, panel.W, 20), countText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            if (suggestion.HasValue || unsteady)
+                MenuDraw.Text(new UiRect(panel.X, panel.Y + 140, panel.W, 20), result, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
 
             int x = panel.X + 14;
             if (suggestion.HasValue) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actApply);
+            else if (unsteady) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actRetry);
             MenuDraw.KeyHint(x, panel.Bottom - 28, keyBack, actBack);
         }
 

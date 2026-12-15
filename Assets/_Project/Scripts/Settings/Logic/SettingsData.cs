@@ -48,6 +48,9 @@ namespace BrambleSong.Logic
         /// <summary>Input System의 바뀐 키 목록(SaveBindingOverridesAsJson 결과). 비어 있으면 기본 키.</summary>
         public string KeyBindings = string.Empty;
 
+        /// <summary>박자 맞춰 보기를 한 번 했는지(또는 열고 닫았는지). false면 첫 공연 전에 한 번 띄운다. 끝에 덧붙인 칸이라 옛 설정 파일은 false로 읽힌다.</summary>
+        public bool CalibrationDone;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();

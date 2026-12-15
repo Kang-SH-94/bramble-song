@@ -340,6 +340,8 @@ namespace BrambleSong.UI
 
         private void StartConcert()
         {
+            // 처음 공연 전에는 박자 맞춰 보기를 한 번 띄운다(다른 리듬 게임의 첫 실행 싱크 맞추기). 닫으면 다시 안 띄운다.
+            if (!BrambleSong.Settings.GameSettings.Data.CalibrationDone) { Root.Push(new CalibrationScreen()); return; }
             var save = ctx.TestSave;
             BuildLineup(save, seatSpecies);
             if (save.BandSeats.Count == 0) { UiAudio.Play(UiSfx.Denied); return; } // 자리가 모두 비었다

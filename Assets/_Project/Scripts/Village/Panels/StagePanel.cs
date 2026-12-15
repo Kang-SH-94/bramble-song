@@ -749,6 +749,12 @@ namespace BrambleSong.Village
         private void StartConcert()
         {
             if (player != null && player.Playing) player.Stop();
+            // 처음 공연 전에는 박자 맞춰 보기를 한 번 띄운다(닫으면 다시 안 띄운다). 그다음 공연 버튼을 다시 누른다.
+            if (!BrambleSong.Settings.GameSettings.Data.CalibrationDone && BrambleSong.UI.UiRoot.Instance != null)
+            {
+                BrambleSong.UI.UiRoot.Instance.Push(new BrambleSong.UI.CalibrationScreen());
+                return;
+            }
             if (concert == null || !concert.Begin(SelectedSong, SelectedDifficulty, Ctx.Save.BandModifierPick)) { AudioService.PlaySfx(SoundKeys.UiError); return; }
             AudioService.PlaySfx(SoundKeys.UiConfirm);
             ConcertStarted = true;

@@ -96,6 +96,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void WarmUpTapsAreDroppedAndSpreadIsMeasured()
+        {
+            var d = new List<double> { 200, -180, 40, 42, 38, 44, 41, 39, 40, 43, 37, 45, 40, 42, 41, 39 };
+            var used = CalibrationRules.AfterWarmUp(d);
+            Assert.AreEqual(14, used.Count, "앞 두 번(손 익히기)은 뺀다");
+            Assert.AreEqual(40, CalibrationRules.Suggest(used));
+            Assert.Less(CalibrationRules.SpreadMs(used), 5);
+            var shaky = new List<double> { 0, 120, -100, 90, -80, 110, -120, 60, -60, 100, -90, 0 };
+            Assert.Greater(CalibrationRules.SpreadMs(shaky), CalibrationRules.MaxSpreadMs, "흔들리면 다시 하자고 한다");
+        }
+
+        [Test]
         public void ClampsToAllowedRange()
         {
             Assert.AreEqual(150, CalibrationRules.Suggest(new List<double> { 240, 240, 240, 240 }));
