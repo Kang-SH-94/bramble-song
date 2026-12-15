@@ -754,6 +754,8 @@ namespace BrambleSong
         // 숨은 괴물에게 들려준 악기 기록(덤불마다 새로). 틀린 악기는 경계를 올린다.
         private InstrumentProbe targetProbe;
         private BushSpot targetProbeFor;
+        // 좋아하는 악기로 이어 분 토막 수(덤불마다 새로). 몇 토막 이상 이어야 라비가 나온다(HiddenListenRules).
+        private readonly PhraseStreak targetStreak = new PhraseStreak();
 
         /// <summary>숨은 괴물 덤불 앞에서 분 가락: 좋아하는 악기면 모습을 드러내 달래기가 열린다.</summary>
         private void ListenTarget(BushSpot b)
@@ -769,12 +771,14 @@ namespace BrambleSong
             {
                 targetProbeFor = b;
                 targetProbe = new InstrumentProbe(spec, save.DexFor(spec.Id).KnowsInstrument);
+                targetStreak.Reset();
                 Tutorial.Report(TutorialSignal.BushInspected);
             }
             var inst = Sound.Instrument;
             // 도감으로 이미 아는 악기가 아니면 벌 없이 알려 준다(아는 걸 또 틀리게 하지 않게).
             if (targetProbe.Found.HasValue && targetProbe.Found.Value != inst)
             {
+                targetStreak.Reset(); // 다른 악기로 불면 이어 불기가 끊긴다
                 bool owned = save.OwnedInstruments.Contains(targetProbe.Found.Value);
                 PlayResult(PlayVerdict.Fail, Hud.Format("play.target_other", "숨은 라비: {0} 좋아해요", HintText.J(HintText.InstrumentName(targetProbe.Found.Value), "을", "를")));
                 Say(owned
@@ -786,6 +790,19 @@ namespace BrambleSong
             switch (r)
             {
                 case ProbeResult.Liked:
+                    {
+                        // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
+                        int need = HiddenListenRules.RequiredPhrases(spec.Grade);
+                        int heard = targetStreak.Hear(Elapsed, Sound.PhraseSeconds);
+                        if (heard < need)
+                        {
+                            b.RustleUntil = Elapsed + (float)(Sound.PhraseSeconds + 0.3);
+                            PlayResult(PlayVerdict.Info, Hud.Format("play.target_listen", "숨은 라비가 귀를 기울여요 {0}/{1}", heard, need));
+                            if (heard == 1) Say(Hud.Format("habitat.keep_playing", "라비가 듣고 있어요. 끊지 말고 {0}토막 이어서 들려줘요.", need));
+                            break;
+                        }
+                    }
+                    targetStreak.Reset();
                     AudioService.PlaySfx(SoundKeys.ProbeRight);
                     PlayResult(PlayVerdict.Success, Hud.Text("play.target_ok", "숨은 라비: 성공, 모습을 드러냈어요!"));
                     save.DexFor(spec.Id).KnowsInstrument = true;
@@ -799,6 +816,7 @@ namespace BrambleSong
                     StartCalm(inst);
                     break;
                 case ProbeResult.NoReaction:
+                    targetStreak.Reset();
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
                     PlayResult(PlayVerdict.Fail, Hud.Format("play.target_no", "숨은 라비: {0}에는 반응이 없어요", HintText.InstrumentName(inst)));
                     if (AddTargetAlert(b)) return;
