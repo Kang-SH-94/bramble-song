@@ -3,6 +3,7 @@
 // 왜: 마을이 건물만 있어 조용했다. 의뢰를 내는 이웃이 실제로 서 있고, 말을 걸면 지금 할 만한 일
 //     (못 만난 괴물이 나오는 곳, 목장 괴물이 좋아하는 악기, 상인이 오는 날, 지을 건물)을 알려 줘서 다음 목표를 찾게 돕는다.
 // 참고: Stardew Valley·Animal Crossing 주민(날마다 바뀌는 한마디 + 쓸모 있는 귀띔), Ooblets 마을 사람.
+//       사연: Stardew Valley 하트 이벤트처럼 친해질수록(♥1·3·5) 마을이 쇠락한 사연이 하나씩 열린다(docs/story.md).
 using System.Collections.Generic;
 
 namespace BrambleSong.Logic
@@ -19,6 +20,8 @@ namespace BrambleSong.Logic
         public string Key;
         public string Monster;
         public int Number;
+        /// <summary>사연이면 몇 번째 사연(0~2), 아니면 -1. 화면이 말한 뒤 MarkStoryHeard로 "들었음"을 적는다.</summary>
+        public int StoryPart;
     }
 
     public static class NeighborRules
@@ -50,6 +53,9 @@ namespace BrambleSong.Logic
         public static NeighborLine Line(SaveData save, NeighborId id, int talk)
         {
             var lines = new List<NeighborLine>(4);
+            // 새로 열린 사연이 있으면 귀띔보다 먼저 한 번 말한다(듣고 나면 다시 하지 않는다).
+            int story = NextStory(save, id);
+            if (story >= 0) return new NeighborLine { Key = StoryKey(id, story), StoryPart = story };
             switch (id)
             {
                 case NeighborId.Bori: BoriHints(save, lines); break;
@@ -60,8 +66,8 @@ namespace BrambleSong.Logic
             // 이웃만의 한마디 둘(날마다 앞뒤가 바뀐다).
             string name = id.ToString().ToLowerInvariant();
             int a = save.Day % 2;
-            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + a });
-            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + (1 - a) });
+            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + a, StoryPart = -1 });
+            lines.Add(new NeighborLine { Key = "neighbor." + name + ".chat." + (1 - a), StoryPart = -1 });
             if (talk < 0) talk = 0;
             return lines[talk % lines.Count];
         }
@@ -70,21 +76,21 @@ namespace BrambleSong.Logic
         private static void BoriHints(SaveData save, List<NeighborLine> lines)
         {
             if (save.LevelOf(BuildingId.Workshop) <= 0)
-                lines.Add(new NeighborLine { Key = "neighbor.bori.build_workshop" });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.build_workshop", StoryPart = -1 });
             else if (!save.OwnedInstruments.Contains(Instrument.Drum))
-                lines.Add(new NeighborLine { Key = "neighbor.bori.drum" });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.drum", StoryPart = -1 });
             else if (!save.OwnedInstruments.Contains(Instrument.Harp))
-                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = BuildingRules.WorkshopLevelFor(Instrument.Harp) });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = BuildingRules.WorkshopLevelFor(Instrument.Harp), StoryPart = -1 });
             if (save.LevelOf(BuildingId.Nursery) <= 0)
-                lines.Add(new NeighborLine { Key = "neighbor.bori.build_nursery" });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.build_nursery", StoryPart = -1 });
         }
 
         // 약초꾼: 아직 못 만난 괴물이 어디, 언제 나오는지.
         private static void MiruHints(SaveData save, List<NeighborLine> lines)
         {
             string id = UnmetSpecies(save);
-            if (id != null) lines.Add(new NeighborLine { Key = RumorKey(MonsterCatalog.Get(id)), Monster = id });
-            else lines.Add(new NeighborLine { Key = FriendshipRules.MiruTellsRare(save) ? "neighbor.miru.all_met_rare" : "neighbor.miru.all_met" });
+            if (id != null) lines.Add(new NeighborLine { Key = RumorKey(MonsterCatalog.Get(id)), Monster = id, StoryPart = -1 });
+            else lines.Add(new NeighborLine { Key = FriendshipRules.MiruTellsRare(save) ? "neighbor.miru.all_met_rare" : "neighbor.miru.all_met", StoryPart = -1 });
         }
 
         // 꼬마: 목장 괴물 하나가 좋아하는 악기(저녁 연주를 고르는 데 쓴다).
@@ -92,11 +98,11 @@ namespace BrambleSong.Logic
         {
             if (save.Ranch.Count == 0)
             {
-                lines.Add(new NeighborLine { Key = "neighbor.daon.empty" });
+                lines.Add(new NeighborLine { Key = "neighbor.daon.empty", StoryPart = -1 });
                 return;
             }
             var m = save.Ranch[save.Day % save.Ranch.Count];
-            lines.Add(new NeighborLine { Key = "neighbor.daon.likes", Monster = m.SpeciesId });
+            lines.Add(new NeighborLine { Key = "neighbor.daon.likes", Monster = m.SpeciesId, StoryPart = -1 });
         }
 
         // 우체부: 상인이 오는 날, 끝낼 수 있는 의뢰.
@@ -104,9 +110,49 @@ namespace BrambleSong.Logic
         {
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
-            if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready });
-            if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here" });
-            else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day) });
+            if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready, StoryPart = -1 });
+            if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here", StoryPart = -1 });
+            else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day), StoryPart = -1 });
+        }
+
+        /// <summary>사연이 열리는 마음(♥) 수. 사연 0·1·2가 차례로 ♥1·3·5에 열린다(선물 ♥3·6·9와 엇갈려 친해지는 내내 무언가가 생긴다).</summary>
+        public static readonly int[] StoryHearts = { 1, 3, 5 };
+
+        public static string StoryKey(NeighborId id, int part)
+        {
+            return "neighbor." + id.ToString().ToLowerInvariant() + ".story." + part;
+        }
+
+        /// <summary>저장 번호: 이웃 번호 × 사연 수 + 사연 번호.</summary>
+        private static int StoryIndex(NeighborId id, int part)
+        {
+            return (int)id * StoryHearts.Length + part;
+        }
+
+        public static bool StoryHeard(SaveData save, NeighborId id, int part)
+        {
+            return save.HeardNeighborStories != null && save.HeardNeighborStories.Contains(StoryIndex(id, part));
+        }
+
+        /// <summary>열렸지만 아직 안 들은 사연 중 가장 앞 번호. 없으면 -1. 사연은 순서대로 듣는다(앞을 안 들었으면 뒤는 기다린다).</summary>
+        public static int NextStory(SaveData save, NeighborId id)
+        {
+            int hearts = FriendshipRules.Hearts(save, id);
+            for (int part = 0; part < StoryHearts.Length; part++)
+            {
+                if (hearts < StoryHearts[part]) return -1;
+                if (!StoryHeard(save, id, part)) return part;
+            }
+            return -1;
+        }
+
+        /// <summary>사연을 말했으면 "들었음"을 적는다. 사연이 아니면 아무것도 안 한다. 적었으면 true(저장할 때).</summary>
+        public static bool MarkStoryHeard(SaveData save, NeighborId id, NeighborLine line)
+        {
+            if (line.StoryPart < 0 || StoryHeard(save, id, line.StoryPart)) return false;
+            if (save.HeardNeighborStories == null) save.HeardNeighborStories = new List<int>();
+            save.HeardNeighborStories.Add(StoryIndex(id, line.StoryPart));
+            return true;
         }
 
         /// <summary>

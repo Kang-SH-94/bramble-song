@@ -37,6 +37,7 @@ namespace BrambleSong.Village
         private int nearSpot = -1;
         // 이웃(NeighborRules): 가까운 이웃, 말 건 횟수(날이 바뀌면 처음부터), 말풍선.
         [SerializeField, Tooltip("이웃 말풍선이 떠 있는 시간(초)")] private float bubbleSeconds = 5f;
+        [SerializeField, Tooltip("이웃 사연 말풍선이 떠 있는 시간(초). 사연은 길어서 더 오래 둔다")] private float storyBubbleSeconds = 9f;
         [SerializeField, Tooltip("이 거리(타일)보다 멀어지면 말풍선을 닫는다")] private float bubbleKeepDistance = 3f;
         private int nearNeighbor = -1;
         private readonly int[] talkCounts = new int[NeighborRules.Count];
@@ -375,10 +376,13 @@ namespace BrambleSong.Village
                 talkDay = save.Day;
                 for (int i = 0; i < talkCounts.Length; i++) talkCounts[i] = 0;
             }
-            var line = NeighborRules.Line(save, (NeighborId)index, talkCounts[index]++);
+            var line = NeighborRules.Line(save, (NeighborId)index, talkCounts[index]);
+            // 사연은 말 건 횟수와 따로 센다: 사연 다음 말 걸기에 첫 귀띔이 그대로 나오게.
+            if (line.StoryPart < 0) talkCounts[index]++;
+            else if (NeighborRules.MarkStoryHeard(save, (NeighborId)index, line)) ctx.Root.StoreSave();
             bubbleText = NeighborText.Format(line);
             bubbleNeighbor = index;
-            bubbleLeft = bubbleSeconds;
+            bubbleLeft = line.StoryPart >= 0 ? storyBubbleSeconds : bubbleSeconds;
             bubbleScale = 0; // 글이 바뀌었으니 크기를 다시 잰다
             AudioService.PlaySfx(SoundKeys.UiTab);
         }
