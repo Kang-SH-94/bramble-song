@@ -72,6 +72,8 @@ namespace BrambleSong.Logic
 
         /// <summary>이 노트가 아직 판정 전인지(화면이 그릴지 정할 때).</summary>
         public bool IsPending(int i) { return state[i] == 0; }
+        /// <summary>이 길에서 홀드를 누르고 있는지(자동 연주 불빛용).</summary>
+        public bool IsHoldingLane(int lane) { return lane >= 0 && lane < holdingNote.Length && holdingNote[lane] >= 0; }
         /// <summary>홀드를 누르고 있는 중인지.</summary>
         public bool IsHolding(int i) { return state[i] == 1; }
 
