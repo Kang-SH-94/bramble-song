@@ -338,6 +338,8 @@ namespace BrambleSong
             for (int i = messages.Count - 1; i >= 0; i--)
                 if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
 
+            // 안전장치: 달래기가 어떤 길로 끝나든 배경음악이 계속 막혀 있지 않게 푼다(미뤄 둔 곡을 튼다).
+            if (Phase != HabitatPhase.Calm && AudioService.InCalmFocus) AudioService.EndCalmFocus();
             DevKeys();
             switch (Phase)
             {
@@ -1120,6 +1122,8 @@ namespace BrambleSong
         /// <summary>서식지 곡(싸우는 중이면 전투 곡)으로 돌아간다. 같은 곡이면 아무 일도 없다.</summary>
         private void PlayHabitatMusic()
         {
+            // 달래기가 끝났으면 미뤄 둔 배경음악 대신 지금 상황의 곡을 고른다.
+            if (Phase != HabitatPhase.Calm) AudioService.EndCalmFocus(false);
             bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed;
             AudioService.PlayMusic(fighting ? SoundKeys.MusicBattle : SoundKeys.HabitatMusic(Habitat.Id, Time));
         }
@@ -1170,8 +1174,8 @@ namespace BrambleSong
         {
             CalmInstrument = instrument;
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
-            // 서식지 곡을 줄여, 준비 박이 시작되면 달래기 반주만 들리게 한다.
-            AudioService.StopMusic(0.8f);
+            // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
+            AudioService.BeginCalmFocus(CalmSpec != null ? CalmSongBook.Get(CalmSpec.Id, CalmSpec.StartMood) : null);
             Session = null;
             Phase = HabitatPhase.Calm;
             Player.Moving = false;
@@ -1201,6 +1205,8 @@ namespace BrambleSong
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
+            // 미리 듣던 테마곡을 줄이고 박에 맞춘 같은 곡(준비 박 + 반주)으로 넘어간다.
+            AudioService.FadeCalmPreview();
             ScheduleMusic();
             LastJudgeAt = -10;
         }
@@ -1929,6 +1935,8 @@ namespace BrambleSong
         {
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
             CalmSound.Current.StopMusic();
+            // 달래기 도중 화면을 떠나도 다음 화면(마을·지도)의 배경음악이 막히지 않게 풀어 둔다.
+            AudioService.EndCalmFocus(false);
         }
     }
 
