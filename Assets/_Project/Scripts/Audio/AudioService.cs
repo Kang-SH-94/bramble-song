@@ -31,6 +31,8 @@ namespace BrambleSong.Audio
         private readonly Dictionary<string, float> lastSfxTime = new Dictionary<string, float>();
         // 악기 음 키 글자를 미리 만들어 둔다. 키를 누를 때마다 글자를 합치면 메모리를 새로 쓴다(성능 규칙).
         private readonly Dictionary<int, string>[] noteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
+        // 달래기 장식 소리(CalmTone) 키도 같은 까닭으로 미리 만들어 둔다. 칸 = CalmTone 번호.
+        private readonly Dictionary<int, string>[] toneKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
 
         private AudioSource[] music;
         private int activeMusic;
@@ -237,6 +239,38 @@ namespace BrambleSong.Audio
             src.PlayScheduled(dspTime);
         }
 
+        /// <summary>
+        /// 달래기 장식 소리 하나(CalmCueBook: 판정 종, 막힌 음, 도입, 끝 화음, 허밍)를 dspTime에 예약한다.
+        /// 소리 파일은 4반음마다 하나라 사이 높이는 재생 속도(pitch)로 옮긴다. 가락 토막과 같은 소리 자리를 돌려 쓴다.
+        /// </summary>
+        public static void ScheduleTone(CalmTone tone, int midi, double dspTime, float volume = 1f)
+        {
+            var s = Get();
+            if (s == null) return;
+            float pitch;
+            int anchor = CalmCueBook.Anchor(tone, midi, out pitch);
+            var clip = s.Clip(s.ToneKeyCached(tone, anchor));
+            if (clip == null) return;
+            var src = s.phraseVoices[s.nextPhrase];
+            s.nextPhrase = (s.nextPhrase + 1) % s.phraseVoices.Length;
+            src.Stop();
+            src.clip = clip;
+            src.volume = Mathf.Clamp01(volume) * s.sfxGain;
+            src.pitch = pitch;
+            src.PlayScheduled(dspTime);
+        }
+
+        /// <summary>CalmCueBook이 채운 소리 n개를 dspStart + Offset에 예약한다.</summary>
+        public static void ScheduleCues(CueNote[] cues, int count, double dspStart, float volume = 1f)
+        {
+            if (cues == null) return;
+            for (int i = 0; i < count && i < cues.Length; i++)
+            {
+                var c = cues[i];
+                ScheduleTone(c.Tone, c.Midi, dspStart + c.Offset, c.Velocity * volume);
+            }
+        }
+
         /// <summary>예약해 둔 가락 토막 음을 모두 멈춘다(달래기·연주가 끝날 때).</summary>
         public static void StopPhrases()
         {
@@ -426,6 +460,18 @@ namespace BrambleSong.Audio
             }
             clips[key] = clip;
             return clip;
+        }
+
+        private string ToneKeyCached(CalmTone tone, int anchorMidi)
+        {
+            var table = toneKeys[(int)tone];
+            string key;
+            if (!table.TryGetValue(anchorMidi, out key))
+            {
+                key = CalmCueBook.Key(tone, anchorMidi);
+                table[anchorMidi] = key;
+            }
+            return key;
         }
 
         private string NoteKeyCached(Instrument instrument, int midi)
