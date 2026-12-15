@@ -35,6 +35,14 @@ RULES = [
 ]
 COMPILED = [(re.compile(p), fix) for p, fix in RULES]
 
+# MonoBehaviour 메시지 이름(Start, Update …)으로 매개변수 있는 함수를 만들면 Unity가
+# "Script error: Start() can not take parameters"를 내고 그 스크립트를 쓰지 못한다(BandConcert 버그, 2026-12-15).
+# MonoBehaviour를 상속하는 파일에서만 본다(일반 클래스의 Update(dt) 같은 이름은 괜찮다).
+UNITY_MESSAGES = re.compile(
+    r"\b(?:void|bool|IEnumerator)\s+(Start|Awake|Update|FixedUpdate|LateUpdate|OnEnable|OnDisable|OnDestroy|OnGUI|Reset|OnValidate)"
+    r"\s*\(\s*[A-Za-z_]")
+MONOBEHAVIOUR = re.compile(r":\s*MonoBehaviour\b")
+
 
 def strip_comments_and_strings(text):
     # 주석과 글자 안의 낱말은 코드가 아니므로 지운다 (줄 수는 그대로 둬서 줄 번호가 맞게).
@@ -76,7 +84,12 @@ def scan(root):
             path = os.path.join(dirpath, name)
             with open(path, encoding="utf-8-sig") as f:
                 code = strip_comments_and_strings(f.read())
+            mono = MONOBEHAVIOUR.search(code) is not None
             for lineno, line in enumerate(code.split("\n"), 1):
+                m = UNITY_MESSAGES.search(line) if mono else None
+                if m:
+                    problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), lineno, line.strip(),
+                                     f"MonoBehaviour 메시지 이름 {m.group(1)}은 매개변수 없이만 쓴다. 다른 이름으로"))
                 for rx, fix in COMPILED:
                     if rx.search(line):
                         problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), lineno, line.strip(), fix))
