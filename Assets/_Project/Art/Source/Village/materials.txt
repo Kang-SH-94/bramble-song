@@ -2,61 +2,101 @@
 colors C=c0 L=s5 W=e5 Y=y2 h=g2 i=g3 j=g4 l=s4 m=s3 o=ink t=e1 u=e2 v=e3 x=s1 y=y1 z=y3
 
 sprite material.wood
-size 11 8
-pivot 5 0
+size 22 16
+pivot 10 0
+res 2
 frame -
-...........
-..oooooooo.
-.ouuuuuuvWo
-ottuuuuuvWo
-.oooooooooo
-.ouuvuuvWo.
-ottuuuuuWo.
-.ooooooooo.
+......................
+......................
+.....oooooooooooooo...
+...oouuuuuuuuuuuvvWoo.
+...oouuuuuuuuuuuvvWoo.
+.oouuuuuuuuuuuuuvvWWWo
+ottttuuuuuuuuuuuvvWWWo
+otttttuuuuuuuuuuvvWooo
+.ooooooooooooooooooooo
+..ooooooooooooooooooo.
+..ooouuuvvuuuuvvWoooo.
+.oouuuuuvvuuuuuvWWWo..
+ottttuuuuuuuuuuuWWWo..
+otttttuuuuuuuuuuWooo..
+.ootttuuuuuuuuuuWooo..
+...oooooooooooooooo...
 
 sprite material.reed
-size 9 8
-pivot 4 0
+size 18 16
+pivot 8 0
+res 2
 frame -
-...o.o...
-..oYoYo..
-..oYoYoo.
-..oyoyoYo
-..oyoyoyo
-.oooooooo
-oWWzWWzWo
-.oooooooo
+......oo..oo......
+.....ooo..ooo.....
+.....oYYooYYo.....
+....oYYYYYYYYoo...
+....oYYYooYYooo...
+....oYYYooYYooooo.
+....oyyyooyyooYYo.
+....oyyyooyyooYYYo
+....oyyyooyyooyyyo
+...ooyyyooyyooyyyo
+...ooooooooooooooo
+.ooooooooooooooooo
+oWWWWWzzWWWWzzWWWo
+oWWWWWzzWWWWzzWWWo
+.ooWWWzzWWWWzzWWoo
+...oooooooooooooo.
 
 sprite material.stone
-size 9 6
-pivot 4 0
+size 18 12
+pivot 8 0
+res 2
 frame -
-...oooo..
-..olllmo.
-.ollmmmxo
-.olmmmmxo
-..oxxxxo.
-...oooo..
+.......oooooo.....
+.....oolllllmoo...
+.....oolllllmoo...
+...oollllllmmmmoo.
+...oollllmmmmmxoo.
+..ollllmmmmmmmxxxo
+..ollllmmmmmmmxxxo
+...oolmmmmmmmxxoo.
+...ooxxxxxxxxxxoo.
+.....ooxxxxxxoo...
+.....ooxxxxxxoo...
+.......oooooo.....
 
 sprite material.moss
-size 9 5
-pivot 4 0
+size 18 10
+pivot 8 0
+res 2
 frame -
-..oooo...
-.ojjiio..
-ojjiiiho.
-oiiihhho.
-.oooooo..
+.....oooooo.......
+...oojjjiiioo.....
+...oojjjiiioo.....
+.oojjjjiiiiiioo...
+.oojjjjiiiiihoo...
+ojjjjiiiiiihhhho..
+oiiiiiiiihhhhhho..
+.ooiiiiihhhhhoo...
+.ooiiiiihhhhhoo...
+...oooooooooo.....
 
 sprite material.fang
-size 7 8
-pivot 3 0
+size 14 16
+pivot 6 0
+res 2
 frame -
-...oo..
-..oCo..
-..oCo..
-.oCLo..
-.oCLo..
-oCLlo..
-oLLo...
-.oo....
+.......oo.....
+.....ooCoo....
+.....oCCCo....
+....oCCCCo....
+....oCCCCo....
+...ooCCCCo....
+...ooCCLLo....
+..oCCCLLLo....
+..oCCCLLLo....
+.ooCCLLLLo....
+.ooCCLLllo....
+oCCLLLloo.....
+oLLLLLLoo.....
+.ooLLoo.......
+.ooLLoo.......
+...oo.........
