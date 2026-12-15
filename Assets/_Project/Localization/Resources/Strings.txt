@@ -1016,3 +1016,5 @@ play.lost_ok	길 잃은 라비: 성공, 따라와요!	Lost Labi: success, it fol
 play.bush_n	덤불: 재료 +{0}	Bush: materials +{0}	茂み：素材 +{0}	灌木：材料 +{0}
 play.bush_fav_n	덤불: 좋아하는 가락! 재료 +{0}	Bush: favorite tune! Materials +{0}	茂み：好きな節！素材 +{0}	灌木：喜欢的旋律！材料 +{0}
 play.bush_trace	덤불: 라비 흔적을 찾았어요	Bush: found a Labi trace	茂み：ラビの痕跡を見つけた	灌木：发现了拉比的痕迹
+play.target_listen	숨은 라비가 귀를 기울여요 {0}/{1}	The hidden Labi is listening {0}/{1}	隠れたラビが耳を傾けている {0}/{1}	藏着的拉比在倾听 {0}/{1}
+habitat.keep_playing	라비가 듣고 있어요. 끊지 말고 {0}토막 이어서 들려줘요.	The Labi is listening. Keep playing {0} phrases without stopping.	ラビが聴いています。止めずに{0}フレーズ続けて聴かせて。	拉比在听。不要停，连续演奏{0}段旋律。
