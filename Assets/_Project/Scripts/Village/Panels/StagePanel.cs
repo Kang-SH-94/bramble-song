@@ -20,6 +20,9 @@ namespace BrambleSong.Village
 
         // 칸 크기(논리 픽셀)
         private const float SeatH = 62, SongH = 22, ConcertH = 26, PickH = 40, ComboRowH = 20;
+        // 곡 버튼은 한 줄에 다섯까지(곡이 아홉으로 늘어 한 줄이면 이름이 잘렸다). 남는 곡은 아랫줄.
+        private const int SongCols = 5;
+        private static int SongRows { get { return (BandSongBook.Order.Length + SongCols - 1) / SongCols; } }
         private const int Columns = 3;
 
         // 다시 쓰는 목록(매 프레임 새로 만들지 않게)
@@ -280,7 +283,7 @@ namespace BrambleSong.Village
             if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + HintRows() * HintLineH + 6) * s;
             if (Tab == 2) return RecordsHeight() * s;
             if (Tab == 3) return (4 + 20 + 24 + 4 * (18 + SongH + 6) + 4 + ConcertH + 4 + 18 + 6) * s;
-            return (4 + 20 + SeatH + 6 + SongH + 6 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
+            return (4 + 20 + SeatH + 6 + SongRows * (SongH + 4) + 2 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
         }
 
         protected override void DrawContent(Rect r)
@@ -327,19 +330,20 @@ namespace BrambleSong.Village
             // 곡 고르기
             VillageGui.Label(new Rect(r.x + 8 * s, y, 30 * s, SongH * s), songTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             float bx = r.x + 40 * s;
-            float bw = (r.xMax - 6 * s - bx - gap * (songLabels.Length - 1)) / songLabels.Length;
+            float bw = (r.xMax - 6 * s - bx - gap * (SongCols - 1)) / SongCols;
             var selected = SelectedSong;
             for (int i = 0; i < songLabels.Length; i++)
             {
                 var id = BandSongBook.Order[i];
-                if (VillageGui.Button(new Rect(bx + i * (bw + gap), y, bw, SongH * s), songLabels[i], songOpen[i] && !playing, id == selected))
+                int col = i % SongCols, row = i / SongCols;
+                if (VillageGui.Button(new Rect(bx + col * (bw + gap), y + row * (SongH + 4) * s, bw, SongH * s), songLabels[i], songOpen[i] && !playing, id == selected))
                 {
                     save.BandSong = (int)id;
                     AudioService.PlaySfx(SoundKeys.UiToggle);
                     Ctx.Commit();
                 }
             }
-            y += (SongH + 6) * s;
+            y += (SongRows * (SongH + 4) + 2) * s;
 
             // 난이도 고르기(4키 쉬움·보통, 6키 어려움, 8키 마스터). 버튼에 그 난이도 최고 랭크.
             VillageGui.Label(new Rect(r.x + 8 * s, y, 30 * s, SongH * s), diffTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
@@ -780,7 +784,7 @@ namespace BrambleSong.Village
         public static string SongName(BandSongId id)
         {
             var song = BandSongBook.Get(id);
-            string ko = id == BandSongId.Festival ? "마을 축제" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
+            string ko = id == BandSongId.Festival ? "마을 축제" : id == BandSongId.MoonLullaby ? "달빛 자장가" : id == BandSongId.ForestRun ? "숲길 달리기" : id == BandSongId.RainyTeahouse ? "비 오는 찻집" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
             return VillageText.Get(song.NameKey, ko);
         }
 
