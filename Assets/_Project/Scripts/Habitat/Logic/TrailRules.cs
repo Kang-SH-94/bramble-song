@@ -53,7 +53,7 @@ namespace BrambleSong.Logic
         {
             var why = EncounterRules.Eligibility(s, habitat, ctx);
             if (why == null) return false;
-            return !why.Contains(AbsenceReason.NeedsCompanion) && !why.Contains(AbsenceReason.NeedsRanchArea);
+            return !why.Contains(AbsenceReason.NeedsCompanion) && !why.Contains(AbsenceReason.NeedsRanchArea) && !why.Contains(AbsenceReason.TooShallow);
         }
 
         /// <param name="avoid">흔적을 두면 안 되는 다른 자리(막힌 자리 등). null이면 덤불만 피한다.</param>
@@ -71,7 +71,7 @@ namespace BrambleSong.Logic
                 if (CanLead(MonsterCatalog.All[id], habitat.Id, ctx)) leads.Add(id);
             if (leads.Count == 0) return null;
 
-            var e = HabitatCatalog.Entrance;
+            var e = habitat.Entrance;
             var dens = new List<int>();
             for (int i = 0; i < habitat.Spots.Length; i++)
             {
@@ -143,7 +143,7 @@ namespace BrambleSong.Logic
                     if (!FarFrom(habitat.Spots, x, y, KeepAwayFromSpots)) continue;
                     if (avoid != null && !FarFrom(avoid, x, y, KeepAwayFromSpots)) continue;
                     if (!FarFrom(taken, x, y, MinMarkGap)) continue;
-                    var e = HabitatCatalog.Entrance;
+                    var e = habitat.Entrance;
                     if (Dist(x, y, e.X, e.Y) < 4) continue;
                     if (Dist(x, y, den.X, den.Y) > maxDenDist) continue;
                     double d = Dist(x, y, tx, ty);

@@ -28,6 +28,7 @@ namespace BrambleSong
                 case AbsenceReason.NeedsCompanion: return "hint.needs_companion";
                 case AbsenceReason.FledToday: return "hint.fled_today";
                 case AbsenceReason.NeedsAllFriends: return "hint.needs_all_friends";
+                case AbsenceReason.TooShallow: return "hint.too_shallow";
                 default: return "hint.needs_area";
             }
         }
@@ -47,6 +48,8 @@ namespace BrambleSong
                     return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
                 case AbsenceReason.NeedsAllFriends:
                     return Hud.Text("hint.needs_all_friends", "숲의 모든 라비와 친구가 되면 노래가 들려올 것 같아요");
+                case AbsenceReason.TooShallow:
+                    return Hud.Text("hint.too_shallow", "이 서식지 더 깊은 구역에서 지내는 것 같아요");
                 default:
                     return Hud.Format("hint.needs_area", "목장에 {0} 구역이 있으면 따라올 것 같아요", AreaName(s.RequiredArea));
             }

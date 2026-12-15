@@ -18,6 +18,8 @@ namespace BrambleSong
         public int Index;
         public GridPoint Cell;
         public Vector2 Pos;
+        /// <summary>숨는 곳 종류(덤불·물가·나뭇가지·바위 틈). 그림과 흔들림 모양이 달라진다.</summary>
+        public SpotKind Kind;
         public SpriteRenderer Renderer;
         /// <summary>숨은 괴물(목표)이면 종 Id.</summary>
         public string TargetId;
@@ -59,6 +61,14 @@ namespace BrambleSong
         /// <summary>공격 예고가 남은 시간.</summary>
         public float Windup;
         public Vector2 WanderTarget;
+        /// <summary>길목지기(출구 길목을 지키는 사나운 라비). 돌아다니지 않고, 싸우지 않고, 졸 때 몰래 지나가거나 달래서 비키게 한다.</summary>
+        public bool Guard;
+        /// <summary>졸기 주기를 다시 셀 기준 시각(뛰어서 깨우면 지금으로).</summary>
+        public float WakeOffset;
+        /// <summary>차분한 동료의 자장가로 깊이 잠들었다(그날 방문 동안 늘 지나간다).</summary>
+        public bool Lulled;
+        public SpriteRenderer Doze;
+        public float NextBlockSay;
         public float WanderTimer;
     }
 
@@ -117,6 +127,26 @@ namespace BrambleSong
         public HabitatTrail Trail { get; private set; }
         /// <summary>막힌 자리(동료 능력·힘으로 여는 곳). HabitatGates가 그림과 열기를 맡는다.</summary>
         public HabitatGates Gates { get; private set; }
+        /// <summary>나가는 길(마을로, 더 깊은 구역으로, 샛길)과 이정표.</summary>
+        public HabitatExits Exits { get; private set; }
+        /// <summary>이 구역의 길목지기 계획(없거나 오늘 이미 비켜 줬으면 null).</summary>
+        public GuardPlan Guard { get; private set; }
+        /// <summary>곁에 있는 나가는 길(없으면 null). 안내 글과 [E]에 쓴다.</summary>
+        public ZoneExit ExitHere { get; private set; }
+        /// <summary>구역의 재료 자리·노래 자리(구역이 아닌 옛 한 판이면 자리 0개).</summary>
+        public HabitatZoneExtras Extras { get; private set; }
+
+        /// <summary>화면에 보이는 이름: "숲속 빈터 1 · 솔바람 들머리". 구역을 끄면 서식지 이름만.</summary>
+        public string ZoneName
+        {
+            get
+            {
+                string h = HintText.HabitatName(Habitat.Id);
+                if (Habitat.Map == null) return h;
+                return Hud.Format("zone.title", "{0} {1} · {2}", h, Habitat.Zone + 1, Hud.Text(ZoneRules.NameKey(Habitat.Id, Habitat.Zone), ""));
+            }
+        }
+
         /// <summary>목동의 연주(연주 자세, 가락 토막 소리). 서식지의 거의 모든 행동은 가락 토막으로 한다.</summary>
         public HabitatPlayer Sound { get; private set; }
         /// <summary>이번 방문의 우연한 사건(노래하는 돌, 지나가는 무리). 없으면 null.</summary>
@@ -167,6 +197,7 @@ namespace BrambleSong
         private readonly List<Vector2> trail = new List<Vector2>();
         private float trailTimer;
         private int scheduledLoops;
+        private int devExitIndex;
 
         // ---- 몸짓 방식 달래기의 소리: 키 하나 = 가락 한 토막(PhraseBook), 음은 반주 화음에서 고른다 ----
         // 기분(Mood)마다 곡이 달라 조·화음·빠르기가 바뀐다. 칸 = Mood 번호. 달래기 시작 때 한 번씩만 만든다.
@@ -192,15 +223,24 @@ namespace BrambleSong
         {
             root = gameRoot;
             save = root.Save;
-            Habitat = HabitatCatalog.Get(habitatId);
+            // 구역: 지도에서 들어오면 1구역, 구역 출구로 왔으면 맡겨 둔 구역(HabitatZoneTravel).
+            ZoneExitKind arrival;
+            VisitSummary carried;
+            int zone = HabitatZoneTravel.Take(out arrival, out carried);
+            Habitat = ZoneRules.Enabled ? HabitatCatalog.Zone(habitatId, zone) : HabitatCatalog.Get(habitatId);
             Time = time;
             Weather = DayRules.WeatherOf(save.Day);
             random = new SeededRandom(EncounterRules.Seed(save.Day, time, habitatId) * 31 + 7);
             layout = HabitatLayout.Generate(Habitat);
-            summary = new VisitSummary { Habitat = habitatId, Time = time };
+            summary = carried ?? new VisitSummary { Habitat = habitatId, Time = time };
 
             var ctx = MakeContext(root, time);
+            // 구역 서식지에서만 "깊은 구역일수록 드문 라비" 규칙을 쓴다(지도 정찰은 구역을 모르니 -1 그대로).
+            ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             Plan = EncounterRules.Plan(Habitat, ctx);
+            // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
+            Guard = GuardRules.GuardFor(Habitat, root.Day.FledToday);
+            if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
             escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
@@ -208,11 +248,15 @@ namespace BrambleSong
 
             HabitatWorld.Build(transform, Habitat, layout);
             Gates = HabitatGates.Create(transform, Habitat, save);
+            Exits = HabitatExits.Create(transform, Habitat);
+            Extras = HabitatZoneExtras.Create(transform, Habitat, save);
             BuildBushes();
-            var start = new Vector2(HabitatCatalog.Entrance.X + 0.5f, HabitatCatalog.Entrance.Y + 1.5f);
+            var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
+            var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side ? 0.5f : 1.5f));
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
+            if (Guard != null) SpawnGuard();
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
@@ -221,6 +265,9 @@ namespace BrambleSong
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
             if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
+            // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
+            avoid.AddRange(Habitat.Nodes);
+            if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
             Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
@@ -234,7 +281,7 @@ namespace BrambleSong
             // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
             gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
 
-            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", HintText.HabitatName(Habitat.Id), HintText.TimeName(time), HintText.WeatherName(Weather)));
+            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Text("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내(E) 가락을 들려주세요."));
             if (Trail != null) Say(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
@@ -247,7 +294,10 @@ namespace BrambleSong
             for (int i = 0; i < Habitat.Spots.Length; i++)
             {
                 var cell = Habitat.Spots[i];
-                var b = new BushSpot { Index = i, Cell = cell, Pos = new Vector2(cell.X + 0.5f, cell.Y + 0.3f) };
+                var kind = Habitat.KindOf(i);
+                // 물가 자리는 판정 칸(뭍)과 보이는 칸(물)이 다르다: 그림은 물 위, 판정은 걸어서 닿는 물가.
+                var show = Habitat.SpotShow != null && i < Habitat.SpotShow.Length ? Habitat.SpotShow[i] : cell;
+                var b = new BushSpot { Index = i, Cell = cell, Kind = kind, Pos = new Vector2(show.X + 0.5f, show.Y + 0.3f) };
                 if (Plan.TargetId != null && Plan.TargetSpot.X == cell.X && Plan.TargetSpot.Y == cell.Y) b.TargetId = Plan.TargetId;
                 foreach (var t in Plan.Traces)
                     if (t.Spot.X == cell.X && t.Spot.Y == cell.Y) b.Trace = t;
@@ -255,7 +305,7 @@ namespace BrambleSong
                 go.transform.SetParent(transform, false);
                 go.transform.position = b.Pos;
                 b.Renderer = go.AddComponent<SpriteRenderer>();
-                b.Renderer.sprite = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                b.Renderer.sprite = SpotIdle(kind);
                 // 바닥 단서: 숨은 괴물 곁에는 그 괴물의 흔적, 못 나온 괴물 곁에는 흐린 옛 흔적.
                 string clue = b.TargetId != null ? ClueKey(b.TargetId) : b.Trace != null && b.Trace.SpeciesId != null ? "clue.dim" : null;
                 if (clue != null)
@@ -374,16 +424,17 @@ namespace BrambleSong
             }
             MovePlayer(dt);
             UpdateFootsteps(dt);
-            NearExit = Mathf.Abs(Player.transform.position.x - (HabitatCatalog.Entrance.X + 0.5f)) < 2.2f && Player.transform.position.y < HabitatCatalog.Entrance.Y + 1.4f;
+            ExitHere = Exits.Near(Player.transform.position);
+            NearExit = ExitHere != null;
 
             if (PlayInput.Cheer) Cheer();
             if (!PlayInput.Interact) return;
-            if (NearExit)
+            if (ExitHere != null)
             {
-                Leave();
+                UseExit(ExitHere);
                 return;
             }
-            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
+            if (CanCalmFierceHere())
             {
                 StartProbe(null, Fierce.Spec);
                 return;
@@ -394,6 +445,12 @@ namespace BrambleSong
                 Events.StartStone(this);
                 return;
             }
+            var node = Extras.NearNode(Player.transform.position);
+            if (node != null)
+            {
+                GatherNode(node);
+                return;
+            }
             var gate = Gates.Nearest(Player.transform.position);
             if (gate != null)
             {
@@ -402,6 +459,41 @@ namespace BrambleSong
             }
             // 그 밖에는 E = 악기 꺼내기. 덤불·흔적·무리·숨은 괴물은 모두 가락 토막으로 대한다.
             RaiseInstrument();
+        }
+
+        // ---------- 구역 재료 자리·노래 자리 ----------
+
+        // 안내 글 키를 미리 만들어 둔다(매 프레임 문자열 합치기를 하지 않게). TerrainNode 순서와 같다.
+        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt" };
+
+        private void GatherNode(HabitatZoneExtras.Node node)
+        {
+            int got = ZoneGatherRules.Gather(save, Habitat.Id, Habitat.Zone, node.Index, node.Kind);
+            Extras.MarkTaken(node);
+            if (got <= 0) return;
+            var mat = ZoneGatherRules.MaterialOf(node.Kind);
+            Player.PlayAction("act.pickup", 0.5f);
+            AudioService.PlaySfx(SoundKeys.Gather);
+            Say(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got));
+            summary.Materials[(int)mat] += got;
+        }
+
+        private void PlayAtPole()
+        {
+            Extras.Ring(Elapsed);
+            int coins = ZoneGatherRules.PlaySong(save, Habitat.Id, Habitat.Zone);
+            if (coins <= 0)
+            {
+                Say(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."));
+                return;
+            }
+            // 무언가 남은 자리(숨은 라비·흔적·안 주운 재료)를 모두 잠깐 흔들어 보여 준다.
+            float until = Elapsed + ZoneGatherRules.RevealSeconds;
+            foreach (var b in Bushes)
+                if (BushHasSomething(b)) b.RustleUntil = until;
+            summary.Coins += coins;
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            Say(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins));
         }
 
         // ---------- 연주 자세 ----------
@@ -591,6 +683,15 @@ namespace BrambleSong
             var id = SongRules.Match(Sound.Recent, save.KnownSongs);
             if (!id.HasValue) return;
             Sound.Recent.Clear();
+            // 샛길 곁에서 부른 곡은 덤불에 덮인 샛길을 연다(곡 효과를 이미 썼어도 열린다).
+            if (!Exits.SideOpened && Exits.SideNear(Player.transform.position, SideSongRange) != null)
+            {
+                Exits.SideOpened = true;
+                AudioService.PlaySfx(SoundKeys.CalmHarmony);
+                Say(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"));
+            }
+            // 노래 자리(확성기 기둥) 곁에서 부른 곡은 구역에 퍼져 숨은 자리가 모두 흔들린다(구역마다 하루 한 번).
+            if (Extras.NearPole(Player.transform.position)) PlayAtPole();
             int i = (int)id.Value;
             string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
             if (i < songUsed.Length && songUsed[i])
@@ -764,19 +865,23 @@ namespace BrambleSong
         private bool BushHasSomething(BushSpot b)
         {
             return EncounterRules.BushHasSomething(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null,
-                VillageRules.IsSpotGathered(save, Habitat.Id, b.Index), b.Examined);
+                VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index), b.Examined);
         }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
         public string InteractPrompt()
         {
             if (Phase != HabitatPhase.Explore) return null;
-            if (NearExit) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
-            if (Fierce != null && Fierce.Tired && !Fierce.Tamed && Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position) < InteractRange + 0.5f)
-                return Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
+            if (ExitHere != null) return ExitPrompt(ExitHere);
+            if (CanCalmFierceHere())
+                return Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기");
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
             if (Events != null && Events.NearStone(p)) return Hud.Text("event.stone.prompt", "돌의 노래 듣기");
+            var node = Extras != null ? Extras.NearNode(p) : null;
+            if (node != null) return Hud.Text(NodePromptKeys[(int)node.Kind], "줍기");
+            if (Extras != null && Extras.NearPole(p) && !ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone))
+                return Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기");
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate);
@@ -997,7 +1102,7 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
             b.RustleUntil = Elapsed + 0.6f;
             MaterialCost got;
-            if (VillageRules.TryGather(save, Habitat.Id, b.Index, random, out got))
+            if (VillageRules.TryGather(save, Habitat.Id, Habitat.SpotOffset + b.Index, random, out got))
             {
                 if (HasAbility(CompanionAbility.Forage))
                 {
@@ -1621,6 +1726,12 @@ namespace BrambleSong
             {
                 TargetFlees(b, Hud.Format("habitat.fled_calm", "경계가 가득 차서 {0} 달아났어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
             }
+            else if (Fierce != null && Fierce.Guard)
+            {
+                // 길목지기는 싸우지 않고, 잠이 깨서 한동안 길을 단단히 막는다.
+                Fierce.WakeOffset = Elapsed;
+                Say(Hud.Text("guard.calm_failed", "길목지기가 잠이 깨서 길을 더 단단히 막아요."));
+            }
             else if (Fierce != null)
             {
                 // 사나운 괴물은 기운을 차리고 다시 덤빈다.
@@ -1698,6 +1809,12 @@ namespace BrambleSong
             {
                 Fierce.Tamed = true;
                 tamedFierce = true;
+                if (Fierce.Guard)
+                {
+                    // 달래 준 길목지기는 그날 다시 길목을 지키지 않는다(구역에 다시 와도).
+                    root.Day.FledToday.Add(GuardRules.PassedKey(Habitat.Id, Habitat.Zone));
+                    Say(Hud.Text("guard.calmed", "길목지기가 마음을 열고 길을 비켜 줬어요."));
+                }
                 save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
                 summary.Materials[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
                 if (Fierce.Ring != null) Fierce.Ring.enabled = false;
@@ -1724,6 +1841,11 @@ namespace BrambleSong
                 SpawnFierce();
             var f = Fierce;
             if (f == null || f.Tamed) return;
+            if (f.Guard)
+            {
+                UpdateGuard(f);
+                return;
+            }
             Vector2 fp = f.Actor.transform.position;
             // 종마다 싸움 버릇(알아채는 거리·빠르기·예고 시간)이 다르다. 구조체라 매 프레임 불러도 할당이 없다.
             var style = FierceRules.StyleOf(f.Spec.Id);
@@ -1863,6 +1985,88 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>지금 E로 사나운 라비를 달랠 수 있는지: 지친 사나운 라비 곁, 또는 길목지기가 알아채는 거리 바로 밖.</summary>
+        private bool CanCalmFierceHere()
+        {
+            if (Fierce == null || Fierce.Tamed) return false;
+            float d = Vector2.Distance(Player.transform.position, Fierce.Actor.transform.position);
+            if (Fierce.Guard) return d < (float)GuardRules.WatchRadius + 1f;
+            return Fierce.Tired && d < InteractRange + 0.5f;
+        }
+
+        private Sprite guardDoze0, guardDoze1;
+
+        private void SpawnGuard()
+        {
+            var spec = MonsterCatalog.Get(Guard.SpeciesId);
+            if (spec == null)
+            {
+                Guard = null;
+                return;
+            }
+            fierceSpawned = true;
+            var at = new Vector2(Guard.At.X + 0.5f, Guard.At.Y + 0.3f);
+            int max = FierceRules.MaxHpOnDay(spec, save.Day);
+            Fierce = new FierceState { Spec = spec, MaxHp = max, Hp = max, WanderTarget = at, Guard = true };
+            Fierce.Actor = Actor.Create(transform, "Guard", "monster." + spec.Id, at, "l");
+            Fierce.Ring = HabitatFx.Ring(Fierce.Actor.transform, (float)GuardRules.WatchRadius);
+            // 조는 표시(작은 z): 그림은 미리 찾아 두고 매 프레임 켜고 끄기만 한다(작업 규칙 1번).
+            guardDoze0 = SpriteRegistry.Frame("fx.doze", "loop", 0);
+            guardDoze1 = SpriteRegistry.Frame("fx.doze", "loop", 1);
+            var dz = new GameObject("Doze");
+            dz.transform.SetParent(Fierce.Actor.transform, false);
+            dz.transform.localPosition = new Vector3(0.6f, 1.5f, 0);
+            Fierce.Doze = dz.AddComponent<SpriteRenderer>();
+            Fierce.Doze.sprite = guardDoze0;
+            Fierce.Doze.sortingOrder = 60;
+            Fierce.Doze.enabled = false;
+            Say(Hud.Format("guard.appear", "{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 E로 달래 보세요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
+        }
+
+        /// <summary>
+        /// 길목지기: 제자리에서 졸았다 깼다 한다. 깨어 있을 때 알아채는 거리 안에 들어오면 목동을 원 밖으로 밀어낸다.
+        /// 졸 때 살금살금이면 지나가고, 졸 때 뛰면 깬다. 차분한 동료가 있으면 자장가로 재워 그날은 늘 지나간다.
+        /// </summary>
+        private void UpdateGuard(FierceState f)
+        {
+            Vector2 fp = f.Actor.transform.position;
+            f.Actor.Moving = false;
+            bool dozing = f.Lulled || GuardRules.Dozing(Elapsed, f.WakeOffset);
+            if (f.Doze != null)
+            {
+                f.Doze.enabled = dozing;
+                if (dozing) f.Doze.sprite = ((int)(Elapsed * 2f)) % 2 == 0 ? guardDoze0 : guardDoze1;
+            }
+            if (Phase != HabitatPhase.Explore) return;
+            Vector2 p = Player.transform.position;
+            float d = Vector2.Distance(p, fp);
+            if (!f.Lulled && d < GuardRules.WatchRadius + 1.5f && HasAbility(CompanionAbility.Calm))
+            {
+                f.Lulled = true;
+                Say(Hud.Text("guard.lulled", "차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요."));
+                return;
+            }
+            if (dozing && !f.Lulled && !Sneaking && Player.Moving && d < GuardRules.WatchRadius)
+            {
+                // 졸 때 뛰면 발소리에 깬다: 지금부터 깨어 있는 시간을 처음부터 센다.
+                f.WakeOffset = Elapsed;
+                dozing = false;
+            }
+            if (!GuardRules.Blocks(d, dozing, Sneaking, f.Lulled)) return;
+            Vector2 dir = p - fp;
+            if (dir.sqrMagnitude < 0.0001f) dir = Vector2.down;
+            dir.Normalize();
+            var np = fp + dir * ((float)GuardRules.WatchRadius + 0.05f);
+            if (!Blocked(np)) Player.transform.position = np;
+            f.Actor.FacingX = Mathf.Sign(dir.x);
+            if (Elapsed >= f.NextBlockSay)
+            {
+                f.NextBlockSay = Elapsed + 4f;
+                AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.5f);
+                Say(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, E로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
+            }
+        }
+
         private void SpawnFierce()
         {
             fierceSpawned = true;
@@ -1978,23 +2182,48 @@ namespace BrambleSong
 
         // ---------- 보이는 것 ----------
 
-        private Sprite bushIdle;
-        private readonly Sprite[] bushRustle = new Sprite[2];
+        // 숨는 곳 종류마다 가만히·흔들림 그림 2장을 한 번만 찾아 둔다(매 프레임 찾지 않게).
+        private readonly Sprite[] spotIdle = new Sprite[4];
+        private readonly Sprite[,] spotRustle = new Sprite[4, 2];
+
+        private Sprite SpotIdle(SpotKind kind)
+        {
+            int k = (int)kind;
+            if (spotIdle[k] == null)
+            {
+                switch (kind)
+                {
+                    case SpotKind.Water:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.water");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.water", "bubble", i);
+                        break;
+                    case SpotKind.Branch:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.branch");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.branch", "rustle", i);
+                        break;
+                    case SpotKind.Crevice:
+                        spotIdle[k] = SpriteRegistry.Get("habitat.spot.crevice");
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Frame("habitat.spot.crevice", "rustle", i);
+                        break;
+                    default:
+                        spotIdle[k] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
+                        for (int i = 0; i < 2; i++) spotRustle[k, i] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush.rustle." + i));
+                        break;
+                }
+            }
+            return spotIdle[k];
+        }
 
         private void UpdateBushVisuals()
         {
-            if (bushIdle == null)
-            {
-                bushIdle = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush"));
-                for (int i = 0; i < 2; i++) bushRustle[i] = SpriteRegistry.Get(HabitatWorld.Key(Habitat.Id, "bush.rustle." + i));
-            }
             bool clue = HasAbility(CompanionAbility.Clue);
             foreach (var b in Bushes)
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
                 bool rustle = (hidden && !calming && (clue || WindSong || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
-                var sp = rustle ? bushRustle[(int)(Elapsed * 4) % 2] : bushIdle;
+                var idle = SpotIdle(b.Kind);
+                var sp = rustle ? spotRustle[(int)b.Kind, (int)(Elapsed * 4) % 2] : idle;
                 if (b.Renderer.sprite != sp) b.Renderer.sprite = sp;
                 // 임시 그림일 때는 흔들림을 좌우로 살짝 움직여 보여 준다.
                 float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
@@ -2004,6 +2233,7 @@ namespace BrambleSong
             }
             if (Trail != null) Trail.UpdateVisuals(Elapsed);
             if (Gates != null) Gates.UpdateVisuals();
+            if (Extras != null) Extras.UpdateVisuals(Elapsed);
         }
 
         private float shakeLeft;
@@ -2037,6 +2267,62 @@ namespace BrambleSong
 
         // ---------- 나가기 ----------
 
+        /// <summary>샛길 이정표에서 이 거리(타일) 안에서 악보 곡을 불면 샛길이 열린다.</summary>
+        public const float SideSongRange = 5f;
+
+        private string ExitPrompt(ZoneExit e)
+        {
+            if (e.Kind == ZoneExitKind.Village) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            var to = HabitatCatalog.Zone(e.ToHabitat, e.ToZone);
+            string name = Hud.Text(ZoneRules.NameKey(to.Id, to.Zone), "");
+            return Hud.Format("zone.prompt.go", "{0}(으)로 가기", name);
+        }
+
+        /// <summary>나가는 길을 쓴다: 마을 길은 서식지를 나가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
+        private void UseExit(ZoneExit e)
+        {
+            if (e.Kind == ZoneExitKind.Village)
+            {
+                Leave();
+                return;
+            }
+            if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
+            {
+                Say(Hud.Text("zone.locked", "길이 막혀 있어요."));
+                Say(HabitatGates.NeedText(e.LockKind));
+                return;
+            }
+            if (e.NeedsSong && !Exits.SideOpened)
+            {
+                Say(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
+                return;
+            }
+            if (root.Day.NextSlot > (int)TimeSlot.Night)
+            {
+                Say(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
+                return;
+            }
+            TravelTo(e);
+        }
+
+        /// <summary>
+        /// 다른 구역으로 옮긴다: 시간대가 하나 흐르고(지도에서 서식지를 고를 때와 같다), 이번 나들이 결과는 그대로 이어진다.
+        /// 서식지 화면을 새로 만들므로 이 함수 뒤에는 아무것도 하지 않는다.
+        /// </summary>
+        private void TravelTo(ZoneExit e)
+        {
+            CalmSound.Current.StopMusic();
+            LowerInstrument();
+            Sound.Silence();
+            AudioService.PlaySfx(SoundKeys.MapTravel);
+            HabitatZoneTravel.Set(e.ToZone, e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : ZoneExitKind.Next, summary);
+            root.PendingHabitat = e.ToHabitat;
+            root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
+            root.Day.NextSlot++;
+            root.StoreSave(); // 구역에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기, 지도와 같다).
+            root.GoTo(GameScreen.Habitat);
+        }
+
         private void Leave()
         {
             int exp = EncounterRules.VisitExp(wonFight, tamedFierce);
@@ -2065,7 +2351,7 @@ namespace BrambleSong
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
-        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기.
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -2076,7 +2362,7 @@ namespace BrambleSong
             if (k.f1Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
             {
                 var t = HiddenTarget();
-                if (t != null) Player.transform.position = t.Pos + new Vector2(0, -1.2f);
+                if (t != null) Player.transform.position = t.Kind == SpotKind.Water ? new Vector2(t.Cell.X + 0.5f, t.Cell.Y + 0.5f) : t.Pos + new Vector2(0, -1.2f); // 물가 자리는 물 위로 보내지 않고 뭍에 세운다
                 Say(t != null ? "[시험] 숨은 라비 덤불 앞으로 왔어요." : "[시험] 지금 숨은 라비가 없어요.");
             }
             if (k.f2Key.wasPressedThisFrame)
@@ -2110,6 +2396,21 @@ namespace BrambleSong
                     if (!SongRules.Known(save, id)) save.KnownSongs.Add((int)id);
                 }
                 Say("[시험] 악보 곡을 모두 알게 됐어요.");
+            }
+            if (k.f8Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
+            {
+                // 다음 구역 길(없으면 샛길) 끝으로 순간이동. 누를 때마다 다음 출구로 돈다.
+                int n = Exits.Exits.Count;
+                for (int step = 1; step <= n; step++)
+                {
+                    var e = Exits.Exits[(devExitIndex + step) % n];
+                    if (e.Kind == ZoneExitKind.Village) continue;
+                    devExitIndex = Exits.Exits.IndexOf(e);
+                    float ox = e.Side == 2 ? 1.6f : e.Side == 3 ? -1.6f : 0, oy = e.Side == 1 ? -1.6f : e.Side == 0 ? 1.6f : 0;
+                    Player.transform.position = new Vector2(e.At.X + 0.5f + ox, e.At.Y + 0.5f + oy);
+                    Say("[시험] 구역 출구 앞으로 왔어요.");
+                    break;
+                }
             }
             if (k.f5Key.wasPressedThisFrame && Fierce != null && !Fierce.Tamed)
             {

@@ -274,6 +274,7 @@ namespace BrambleSong
                 case "hint.needs_companion": return HintText.Describe(spec, AbsenceReason.NeedsCompanion);
                 case "hint.needs_area": return HintText.Describe(spec, AbsenceReason.NeedsRanchArea);
                 case "hint.needs_all_friends": return HintText.Describe(spec, AbsenceReason.NeedsAllFriends);
+                case "hint.too_shallow": return HintText.Describe(spec, AbsenceReason.TooShallow);
                 case "hint.needs_instrument": return Hud.Text("hint.needs_instrument", "가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.");
                 default: return Hud.Text("hint.fled_today", "오늘은 놀라서 숨어 버렸어요");
             }

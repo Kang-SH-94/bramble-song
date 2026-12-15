@@ -29,6 +29,7 @@ namespace BrambleSong.Logic
 
         public static HabitatLayout Generate(HabitatSpec habitat)
         {
+            if (habitat.Map != null) return GenerateZone(habitat);
             var layout = new HabitatLayout();
             var rng = new SeededRandom(1000 + (int)habitat.Id * 7919);
             var protectedCells = ProtectedCells(habitat);
@@ -73,6 +74,101 @@ namespace BrambleSong.Logic
                 foreach (var c in GateRules.BlockedCells(g))
                     if (c.X >= 0 && c.Y >= 0 && c.X < HabitatCatalog.Width && c.Y < HabitatCatalog.Height) layout.blocked[c.X, c.Y] = true;
             return layout;
+        }
+
+        /// <summary>
+        /// 구역 배치: 막힘은 구역 땅 지도(벽·물)를 그대로 따른다. 벽은 나무(동굴은 큰 바위)를 2칸 간격으로 빽빽하게 심고,
+        /// 트인 땅 바로 아래 벽 칸에는 나무 대신 갈대·덤불을 둔다(나무 잎이 위로 3칸 솟아 길과 빈터를 가리지 않게).
+        /// 물가에는 갈대, 빈터 안에는 꽃·풀 덩어리(지나감)만 두어 모든 길이 늘 지나갈 수 있다.
+        /// </summary>
+        private static HabitatLayout GenerateZone(HabitatSpec habitat)
+        {
+            var layout = new HabitatLayout();
+            var map = habitat.Map;
+            var rng = new SeededRandom(EncounterRules.Mix(2000 + (int)habitat.Id * 7919 + habitat.Zone * 613));
+            int W = HabitatCatalog.Width, H = HabitatCatalog.Height;
+            for (int x = 0; x < W; x++)
+                for (int y = 0; y < H; y++)
+                    layout.blocked[x, y] = !map.Walkable(x, y);
+            var keepClear = ZoneKeepClear(habitat);
+            // 이정표 둘레(잎이 위로 3칸 솟으니 아래쪽 3칸까지)는 나무를 비운다.
+            var signClear = new HashSet<long>();
+            foreach (var e in habitat.Exits)
+            {
+                var sc = ZoneRules.SignCell(e);
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dy = -3; dy <= 1; dy++) signClear.Add(Key(sc.X + dx, sc.Y + dy));
+            }
+            // 벽: 2칸 격자에 한 칸씩 흔들어 심는다(한 칸마다 심으면 그림 수가 너무 많다).
+            for (int y = H - 1; y >= 0; y -= 2)
+                for (int x = (y / 2) % 2; x < W; x += 2)
+                {
+                    int px = x + (rng.NextDouble() < 0.5 ? 0 : 1), py = y - (rng.NextDouble() < 0.5 ? 0 : 1);
+                    if (px >= W || py < 0 || map.At(px, py) != ZoneTerrain.Wall) continue;
+                    bool hidesOpen = map.Walkable(px, py + 1) || map.Walkable(px, py + 2) || map.Walkable(px - 1, py + 1) || map.Walkable(px + 1, py + 1);
+                    if (signClear.Contains(Key(px, py))) continue;
+                    if (hidesOpen) layout.AddProp(PropKind.Reed, px, py, false);
+                    else layout.AddProp(PropKind.Tree, px, py, true);
+                }
+            // 물가 갈대(물 칸 위, 땅과 닿은 곳만 드문드문).
+            for (int x = 1; x < W - 1; x++)
+                for (int y = 1; y < H - 1; y++)
+                {
+                    if (map.At(x, y) != ZoneTerrain.Water) continue;
+                    bool shore = map.Walkable(x + 1, y) || map.Walkable(x - 1, y) || map.Walkable(x, y + 1) || map.Walkable(x, y - 1);
+                    if (shore && rng.NextDouble() < 0.18) layout.AddProp(PropKind.Reed, x, y, false);
+                }
+            // 빈터 안 꽃·풀 덩어리(덩어리로 모으고, 길·덤불·출구 둘레는 비운다).
+            int clusters = 9;
+            for (int c = 0; c < clusters; c++)
+            {
+                int cx = 3 + (int)(rng.NextDouble() * (W - 6)), cy = 3 + (int)(rng.NextDouble() * (H - 6));
+                if (map.At(cx, cy) != ZoneTerrain.Open) continue;
+                var kind = habitat.Id == HabitatId.Cave || habitat.Id == HabitatId.Swamp ? PropKind.Reed : PropKind.Flowers;
+                int count = 3 + (int)(rng.NextDouble() * 4);
+                for (int i = 0; i < count; i++)
+                {
+                    int x = cx + (int)Math.Round((rng.NextDouble() - 0.5) * 4), y = cy + (int)Math.Round((rng.NextDouble() - 0.5) * 3);
+                    if (map.At(x, y) != ZoneTerrain.Open || keepClear.Contains(Key(x, y))) continue;
+                    layout.AddProp(kind, x, y, false);
+                }
+            }
+            foreach (var g in habitat.Gates)
+                foreach (var c in GateRules.BlockedCells(g))
+                    if (c.X >= 0 && c.Y >= 0 && c.X < W && c.Y < H) layout.blocked[c.X, c.Y] = true;
+            // 나뭇가지(나무 줄기)·바위 틈 자리는 지나갈 수 없다(보이는 모양에 맞춰, 작업 규칙 10번). 곁에 서서 연주한다.
+            for (int i = 0; i < habitat.Spots.Length; i++)
+            {
+                var k = habitat.KindOf(i);
+                if (k == SpotKind.Branch || k == SpotKind.Crevice) layout.blocked[habitat.Spots[i].X, habitat.Spots[i].Y] = true;
+            }
+            // 노래 자리 기둥도 막힌다(기둥은 땅에 박힌 구조물). 곁에 서서 연주한다.
+            if (habitat.HasSongSpot) layout.blocked[habitat.SongSpot.X, habitat.SongSpot.Y] = true;
+            return layout;
+        }
+
+        /// <summary>구역에서 장식을 두지 않는 곳: 덤불·막힌 자리·재료 자리·노래 자리 둘레 2칸, 출구 둘레 3칸.</summary>
+        private static HashSet<long> ZoneKeepClear(HabitatSpec habitat)
+        {
+            var set = new HashSet<long>();
+            var around = new List<GridPoint>(habitat.Spots);
+            foreach (var g in habitat.Gates) around.Add(g.At);
+            around.AddRange(habitat.Nodes);
+            if (habitat.HasSongSpot) around.Add(habitat.SongSpot);
+            foreach (var s in around)
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dy = -2; dy <= 2; dy++) set.Add(Key(s.X + dx, s.Y + dy));
+            foreach (var e in habitat.Exits)
+                for (int dx = -3; dx <= 3; dx++)
+                    for (int dy = -3; dy <= 3; dy++) set.Add(Key(e.At.X + dx, e.At.Y + dy));
+            return set;
+        }
+
+        /// <summary>구역용: 칸이 이미 막혔는지 따지지 않고 소품만 더한다(벽 칸에 나무를 심을 때).</summary>
+        private void AddProp(PropKind kind, int x, int y, bool blocks)
+        {
+            if (x < 0 || y < 0 || x >= HabitatCatalog.Width || y >= HabitatCatalog.Height) return;
+            Props.Add(new Prop { Kind = kind, At = new GridPoint(x, y), Blocks = blocks });
         }
 
         private static PropKind ClusterKind(HabitatId h, SeededRandom rng)

@@ -14,6 +14,7 @@ namespace BrambleSong
         public float WalkFps = 8;
 
         private SpriteRenderer body;
+        private BrambleSong.Art.RabiMotionFx motionFx;
         private SpriteRenderer shadow;
         private float animTime;
         private int lastFrame = -1;
@@ -42,6 +43,8 @@ namespace BrambleSong
         public void PlayAction(string anim, float seconds)
         {
             SetAction(anim, animTime + seconds);
+            // 덮치기 순간에 이름에 맞는 이펙트를 한 번 튀긴다(폭풍매 번개 불꽃 등).
+            if (anim == "attack" && motionFx != null) motionFx.Burst();
         }
 
         /// <summary>
@@ -106,6 +109,8 @@ namespace BrambleSong
             a.body.sprite = SpriteRegistry.Frame(spriteKey, "idle", 0);
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
             if (spriteKey.EndsWith(".variant")) BrambleSong.Art.VariantSparkle.Attach(a.body);
+            // 이름에 맞는 동작 이펙트(걷기·공격 때만). 이펙트가 없는 종이나 목동이면 null.
+            a.motionFx = BrambleSong.Art.RabiMotionFx.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             return a;
         }
 

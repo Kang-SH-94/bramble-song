@@ -14,6 +14,8 @@ namespace BrambleSong.Logic
         NeedsRanchArea = 4,
         /// <summary>전설 괴물: 다른 괴물을 모두 길들여야 나온다.</summary>
         NeedsAllFriends = 5,
+        /// <summary>드문 라비는 서식지 깊은 구역에서만 나온다.</summary>
+        TooShallow = 6,
     }
 
     public sealed class FaintTrace
@@ -49,6 +51,8 @@ namespace BrambleSong.Logic
         public ICollection<RanchArea> RanchAreas = new List<RanchArea>();
         /// <summary>도감에서 길들인 종. 전설 괴물이 나올지 정할 때만 쓴다.</summary>
         public ICollection<string> CaughtSpecies = new List<string>();
+        /// <summary>지금 구역 번호(0~2). -1이면 구역을 따지지 않는다(지도 미리 보기, 구역을 끈 옛 한 판).</summary>
+        public int Zone = -1;
     }
 
     public static class EncounterRules
@@ -80,6 +84,7 @@ namespace BrambleSong.Logic
             if (s.RequiredArea != RanchArea.None && !ctx.RanchAreas.Contains(s.RequiredArea)) why.Add(AbsenceReason.NeedsRanchArea);
             if (ctx.FledToday.Contains(FledKey(habitat, s.Id))) why.Add(AbsenceReason.FledToday);
             if (s.IsLegend && !AllFriendsCaught(ctx.CaughtSpecies)) why.Add(AbsenceReason.NeedsAllFriends);
+            if (ctx.Zone >= 0 && ctx.Zone < MinZoneOf(s)) why.Add(AbsenceReason.TooShallow);
             return why;
         }
 
@@ -101,6 +106,16 @@ namespace BrambleSong.Logic
             }
             return false;
         }
+
+        /// <summary>깊이: 드문 라비는 2구역부터, 전설 라비는 3구역에서만 나온다(깊이 들어갈 이유).</summary>
+        public static int MinZoneOf(MonsterSpec s)
+        {
+            if (s.IsLegend) return 2;
+            return s.IsRare ? 1 : 0;
+        }
+
+        /// <summary>구역이 깊을수록 조건이 맞은 드문 라비가 먼저 뽑힐 확률이 오른다.</summary>
+        public const double RareChancePerZone = 0.15;
 
         /// <summary>늪불 정령(Ward)이 함께 있으면 사나운 괴물이 나올 확률이 절반.</summary>
         public const double WardFierceMultiplier = 0.5;
@@ -135,7 +150,8 @@ namespace BrambleSong.Logic
 
         public static VisitPlan Plan(HabitatSpec habitat, VisitContext ctx)
         {
-            var rng = new SeededRandom(Mix(Seed(ctx.Day, ctx.Time, habitat.Id)));
+            // 구역마다 숨는 라비·흔적이 달라지게 구역 번호를 섞는다(1구역은 예전과 같은 씨앗).
+            var rng = new SeededRandom(Mix(Seed(ctx.Day, ctx.Time, habitat.Id) + habitat.Zone * 7393));
             var plan = new VisitPlan { Habitat = habitat.Id, Time = ctx.Time };
             var spots = new List<GridPoint>(habitat.Spots);
 
@@ -161,10 +177,12 @@ namespace BrambleSong.Logic
                 // Id가 뒤인 괴물(toad 등)이 3주 내내 안 나왔다.
                 ready.Sort((a, b) => (b.IsRare ? 1 : 0).CompareTo(a.IsRare ? 1 : 0));
                 MonsterSpec pick;
-                if (ready[0].IsRare && rng.NextDouble() < RareFirstChance) pick = ready[0];
+                double rareChance = RareFirstChance + RareChancePerZone * System.Math.Max(0, ctx.Zone);
+                if (ready[0].IsRare && rng.NextDouble() < rareChance) pick = ready[0];
                 else pick = WeightedPick(ready, ctx.CaughtSpecies, rng);
                 plan.TargetId = pick.Id;
-                plan.TargetSpot = Take(spots, rng);
+                // 그 종이 좋아하는 숨는 곳(물가·나뭇가지·바위 틈)이 구역에 있으면 그중에서 고른다. 난수는 한 번만 쓴다(뒤 결과가 예전과 같게).
+                plan.TargetSpot = TakePreferred(spots, habitat, ZoneRules.PreferredSpot(pick.Id), rng);
             }
             foreach (var f in faint)
             {
@@ -198,6 +216,25 @@ namespace BrambleSong.Logic
                 if (roll < 0) return s;
             }
             return ready[ready.Count - 1];
+        }
+
+        private static GridPoint TakePreferred(List<GridPoint> spots, HabitatSpec habitat, SpotKind want, SeededRandom rng)
+        {
+            if (habitat.SpotKinds == null || want == SpotKind.Bush) return Take(spots, rng);
+            var good = new List<int>();
+            for (int i = 0; i < spots.Count; i++)
+                if (habitat.KindOf(IndexOf(habitat.Spots, spots[i])) == want) good.Add(i);
+            if (good.Count == 0) return Take(spots, rng);
+            int k = good[(int)(rng.NextDouble() * good.Count)];
+            var p = spots[k];
+            spots.RemoveAt(k);
+            return p;
+        }
+
+        private static int IndexOf(GridPoint[] all, GridPoint p)
+        {
+            for (int i = 0; i < all.Length; i++) if (all[i].X == p.X && all[i].Y == p.Y) return i;
+            return -1;
         }
 
         private static GridPoint Take(List<GridPoint> spots, SeededRandom rng)

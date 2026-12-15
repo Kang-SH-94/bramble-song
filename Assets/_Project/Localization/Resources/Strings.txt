@@ -281,7 +281,7 @@ habitat.enter	{0}에 왔어요. {1}, {2}.	You arrived at {0}. {1}, {2}.	{0}に�
 habitat.no_target	지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요.	No Labi seems to be out right now. Check the traces for clues.	今は出てくるラビがいないようです。足あとを調べて手がかりを集めましょう。	现在似乎没有拉比出没。调查痕迹收集线索吧。
 habitat.has_target	어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요.	A bush is rustling somewhere. Sneak up (Shift) and check it with E.	どこかの茂みが揺れています。そっと（Shift）近づいてEで調べましょう。	某处的草丛在晃动。悄悄（Shift）靠近，按E查看。
 habitat.calm_paused	잠깐 멈췄어요. 준비 박부터 다시 시작해요.	Paused for a moment. Starting again from the count-in.	少し止まりました。準備の拍からやり直します。	暂停了一下。从预备拍重新开始。
-habitat.prompt.leave	서식지 나가기	Leave the habitat	すみかを出る	离开栖息地
+habitat.prompt.leave	마을로 돌아가기	Head back to the village	村へ帰る	回村子
 habitat.prompt.tame	지친 라비 달래기	Calm the tired Labi	疲れたラビをなだめる	安抚疲惫的拉比
 habitat.prompt.listen	덤불에 악기 들려주기	Play to the bush	茂みに楽器を聞かせる	对草丛演奏
 habitat.prompt.examine	덤불 살피기	Check the bush	茂みを調べる	查看草丛
@@ -893,3 +893,35 @@ band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
 band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
 band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)
+zone.title	{0} {1} · {2}	{0} {1} · {2}	{0} {1}・{2}	{0} {1} · {2}
+zone.glade.0.name	솔바람 들머리	Pine Breeze Trailhead	松風の入り口	松风小径口
+zone.glade.1.name	꽃잎 빈터	Petal Clearing	花びらの空き地	花瓣空地
+zone.glade.2.name	늙은 참나무 언덕	Old Oak Hill	老いた樫の丘	老橡树山丘
+zone.spring.0.name	조약돌 개울	Pebble Brook	小石の小川	卵石小溪
+zone.spring.1.name	물안개 샘	Misty Spring	朝霧の泉	雾气泉
+zone.spring.2.name	폭포 뒤 웅덩이	Pool Behind the Falls	滝裏の淵	瀑布后的水潭
+zone.swamp.0.name	갈대 둑길	Reed Causeway	葦の土手道	芦苇堤道
+zone.swamp.1.name	반딧불 늪	Firefly Marsh	ホタルの沼	萤火沼泽
+zone.swamp.2.name	가라앉은 전신주숲	Sunken Pole Woods	沈んだ電柱の森	沉没电线杆林
+zone.cave.0.name	동굴 어귀	Cave Mouth	洞窟の入り口	洞口
+zone.cave.1.name	수정 메아리굴	Crystal Echo Hollow	水晶のこだま洞	水晶回声洞
+zone.cave.2.name	옛 광산 철길	Old Mine Rails	古い鉱山の線路	旧矿轨道
+zone.prompt.go	{0}(으)로 가기	Go to {0}	{0}へ行く	前往{0}
+zone.locked	길이 막혀 있어요.	The way is blocked.	道がふさがっています。	路被挡住了。
+zone.side.need_song	샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요.	The side path is overgrown. Play a song you know beside the signpost.	わき道が茂みに覆われています。道しるべのそばで知っている曲を吹いてみましょう。	小路被灌木挡住了。在路标旁吹一首你会的曲子试试。
+zone.side.opened	곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!	The bushes part to the song and a side path opens!	曲に合わせて茂みが分かれ、わき道が開きました！	灌木随着曲子分开，小路打开了！
+zone.too_late	날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요.	It's too late to go farther. Head back to the village.	日が暮れてこれ以上は行けません。村へ帰りましょう。	天黑了，不能再往前走了。回村子吧。
+guard.prompt	길목지기 달래기	Calm the path guard	道の番人をなだめる	安抚守路者
+guard.appear	{0} 길목을 지키고 있어요. 졸 때 살금살금 지나가거나, 다가가 E로 달래 보세요.	{0} is guarding the path. Sneak past while it dozes, or go up and calm it with E.	{0}が道を守っています。うとうとしている間に忍び足で通るか、近づいてEでなだめましょう。	{0}守着路口。趁它睡着时悄悄走过去，或者靠近按E安抚它。
+guard.block	{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, E로 달래 보세요.	{0} blocks the way. When a "z" floats over its head, sneak past, or calm it with E.	{0}が道をふさいでいます。頭の上にzが出たら忍び足で通るか、Eでなだめましょう。	{0}挡住了路。头上出现z时悄悄走过去，或者按E安抚它。
+guard.lulled	차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요.	Your calm companion's lullaby sends the path guard into a deep sleep. You can pass.	落ち着いた仲間の子守歌で道の番人がぐっすり眠りました。通れます。	安静的伙伴唱起摇篮曲，守路者睡熟了。可以过去了。
+guard.calmed	길목지기가 마음을 열고 길을 비켜 줬어요.	The path guard opens up and steps aside.	道の番人が心を開いて道をゆずってくれました。	守路者敞开心扉，让开了路。
+guard.calm_failed	길목지기가 잠이 깨서 길을 더 단단히 막아요.	The path guard wakes up and blocks the way even harder.	道の番人が目を覚まし、さらにしっかり道をふさぎます。	守路者醒了，把路挡得更严了。
+hint.too_shallow	이 서식지 더 깊은 구역에서 지내는 것 같아요	It seems to live deeper in this habitat	この生息地のもっと奥にいるみたい	好像住在这个栖息地更深的地方
+node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵石
+node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
+node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
+node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
+zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
+zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
+zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
