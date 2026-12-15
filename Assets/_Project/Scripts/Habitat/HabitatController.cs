@@ -730,6 +730,12 @@ namespace BrambleSong
                 ? Hud.Format("play.bush_fav_n", "덤불: 좋아하는 가락! 재료 +{0}", materials)
                 : Hud.Format("play.bush_n", "덤불: 재료 +{0}", materials));
             if (traces > 0) PlayResult(PlayVerdict.Success, Hud.Text("play.bush_trace", "덤불: 라비 흔적을 찾았어요"));
+            // 좋아하는 가락이 아닌 토막으로 처음 재료를 얻으면 한 번 귀띔한다: 다른 토막을 불어 볼 이유(연주가 이 게임의 재미).
+            if (any && !favorite && !favoriteFound && !favoriteHinted)
+            {
+                favoriteHinted = true;
+                Say(Hud.Text("habitat.bush_favorite_hint", "덤불은 오늘 좋아하는 가락이 하나 있어요. 다른 토막으로 불면 재료가 두 배로 떨어질지도 몰라요."));
+            }
             if (any && favorite && !favoriteFound)
             {
                 favoriteFound = true;
@@ -738,6 +744,7 @@ namespace BrambleSong
         }
 
         private bool favoriteFound;
+        private bool favoriteHinted;
 
         public static string PhraseName(PhraseKind k)
         {

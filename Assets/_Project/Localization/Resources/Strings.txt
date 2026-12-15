@@ -751,6 +751,7 @@ habitat.has_target_play	어딘가 덤불이 흔들려요. 살금살금 다가가
 trail.enter_play	입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요.	Glinting tracks lie near the entrance. Play beside them and an echo shows the way.	入口の近くにきらめく足あとがあります。そばで奏でるとこだまが道を教えてくれます。	入口附近有闪光的痕迹。在旁边演奏，回声会指引道路。
 trail.bush_favorite	메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.	The echo carries the bushes' favorite phrase: {0}.	こだまに茂みの好きな調べ「{0}」がまじっています。	回声里夹着草丛喜欢的旋律：{0}。
 habitat.bush_favorite	덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.	The bushes love {0}! Materials drop double.	茂みは「{0}」が好き！素材が2倍落ちます。	草丛喜欢{0}！材料掉落翻倍。
+habitat.bush_favorite_hint	덤불은 오늘 좋아하는 가락이 하나 있어요. 다른 토막으로 불면 재료가 두 배로 떨어질지도 몰라요.	The bushes have a favorite phrase today. Try other phrases and materials might drop double.	茂みには今日好きな調べがひとつあります。別の調べで奏でると素材が2倍落ちるかも。	灌木今天有一段喜欢的旋律。换别的旋律演奏，材料可能会掉双倍。
 habitat.instrument_switched	{0} 꺼냈어요.	Took out the {0}.	{0}を出しました。	拿出了{0}。
 habitat.known_switch	이 라비는 {0} 좋아해요. [{1}]로 악기를 바꿔요.	This Labi likes the {0}. Switch with [{1}].	このラビは{0}が好き。[{1}]で楽器を替えよう。	这只拉比喜欢{0}。按 [{1}] 换乐器。
 habitat.no_reaction_switch	{0}에는 반응이 없어요. [{1}]로 다른 악기를 꺼내 봐요.	No reaction to the {0}. Try another instrument with [{1}].	{0}には反応がありません。[{1}]で別の楽器を出そう。	对{0}没有反应。按 [{1}] 换别的乐器试试。
