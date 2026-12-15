@@ -226,6 +226,7 @@ namespace BrambleSong
             var ses = c.Session;
             var spec = c.CalmSpec;
             double now = c.CalmNow;
+            GestureCalmHud.UseSpecies(spec.Id); // 몸짓 이름을 이 라비 몸에 맞게(종마다 캐시라 할당 없음)
             // 시작 키를 기다리는 중(Session 없음): 라비 정보와 빈 노트 길, "누르면 시작" 안내만 그린다.
             bool waiting = ses == null;
             bool harmony = !waiting && ses.IsHarmony;

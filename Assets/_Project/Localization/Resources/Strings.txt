@@ -637,6 +637,30 @@ calm.g.part.feet	발	Feet	足	脚
 calm.g.part.body	몸	Body	体	身
 calm.g.part.back	등	Back	背	背
 calm.g.part.mouth	입	Mouth	口	口
+calm.g.part.rump	엉덩이	Rump	おしり	屁股
+calm.g.part.throat	목	Throat	のど	喉咙
+calm.g.part.eyes	눈	Eyes	目	眼睛
+calm.g.part.wing	날개	Wings	つばさ	翅膀
+calm.g.part.legs	다리	Legs	あし	腿
+calm.g.part.shell	등딱지	Shell	こうら	壳
+calm.g.part.tongue	혀	Tongue	した	舌头
+calm.g.part.coil	똬리	Coil	とぐろ	盘身
+calm.g.part.feeler	더듬이	Feelers	しょっかく	触角
+calm.g.part.slime	점액	Slime	ねんえき	黏液
+calm.g.part.dust	날개가루	Dust	りんぷん	鳞粉
+calm.g.part.nose	코	Nose	はな	鼻子
+calm.g.part.spines	가시	Spines	とげ	刺
+calm.g.part.fin	지느러미	Fins	ひれ	鳍
+calm.g.part.whiskers	수염	Whiskers	ひげ	胡须
+calm.g.part.gills	아가미	Gills	えら	鳃
+calm.g.part.claw	집게	Claws	はさみ	钳子
+calm.g.part.bubbles	거품	Bubbles	あわ	泡泡
+calm.g.part.belly	배	Belly	おなか	肚子
+calm.g.part.beak	부리	Beak	くちばし	喙
+calm.g.part.trail	빛꼬리	Trail	ひかりのお	光尾
+calm.g.part.flame	불꽃	Flame	ほのお	火焰
+calm.g.part.glow	빛	Glow	ひかり	光
+calm.g.part.face	얼굴	Face	かお	脸
 calm.g.phrase.fall	내려오는 가락	Falling tune	下りる旋律	下行旋律
 calm.g.phrase.swell	포근한 화음	Warm chord	やさしい和音	温柔和弦
 calm.g.phrase.bounce	통통 튀는 가락	Bouncy tune	はねる旋律	跳跃旋律

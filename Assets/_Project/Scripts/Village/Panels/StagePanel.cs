@@ -687,7 +687,8 @@ namespace BrambleSong.Village
 
         private static int GameSettingsOffset()
         {
-            return BrambleSong.Settings.GameSettings.AudioOffsetMs;
+            // 달래기와 같은 기준: 옵션 값 + 자동 출력 지연(소리 맞춤 화면은 자동 지연을 뺀 나머지만 저장한다).
+            return BrambleSong.Settings.GameSettings.AudioOffsetMs + (int)System.Math.Round(CalmSound.OutputLatencySeconds * 1000);
         }
 
         private void SetRange(int from, int to)
