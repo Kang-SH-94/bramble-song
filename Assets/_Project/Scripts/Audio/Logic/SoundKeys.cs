@@ -76,6 +76,10 @@ namespace BrambleSong.Logic.Sound
         public const string CalmCountIn = "calm.countin";
         public const string CalmCountInAccent = "calm.countin.accent";
         public const string CalmGuide = "calm.guide";             // 몸짓 달래기 가이드 박(짧은 나무 블록)
+        public const string CalmGuideDown = "calm.guide.down";    // 마디 첫 박(낮은 테 북, 강)
+        public const string CalmGuideShaker = "calm.guide.shaker"; // 박 사이 반 박(작은 셰이커)
+        public const string CalmCountInMi = "calm.countin.mi";    // 세기 둘째 박(미)
+        public const string CalmCountInRe = "calm.countin.re";    // 세기 셋째 박(레)
         public const string CalmGo = "calm.go";
         public const string CalmPerfect = "calm.perfect";
         public const string CalmGood = "calm.good";

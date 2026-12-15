@@ -33,15 +33,21 @@ namespace BrambleSong.Logic
         public const double AnswerSeconds = 0.22;
 
         /// <summary>대답 음 높이 범위(MIDI). 날카로운 고음(작업 규칙 10번)과 너무 낮아 뭉개지는 음을 피한다.</summary>
-        public const int AnswerMidiLow = 55, AnswerMidiHigh = 74;
+        public const int AnswerMidiLow = 60, AnswerMidiHigh = 85;
 
-        /// <summary>내 대답 음 높이: 그 기분의 기준음 + 몸짓별 반음(라비 울음과 같은 높낮이 차이). 범위 밖이면 옥타브를 옮긴다.</summary>
+        /// <summary>기준음을 접어 넣는 한 옥타브 칸(67~78, 도5 언저리). 미리듣기에서 고른 대답 높이다. 폭이 12여야 어떤 기준음도 한 자리로 접힌다.</summary>
+        public const int AnswerBaseLow = 67, AnswerBaseHigh = 78;
+
+        /// <summary>
+        /// 내 대답 음 높이: 그 기분의 기준음을 먼저 67~78로 접고, 몸짓별 반음(라비 울음과 같은 높낮이 차이)을 더한다.
+        /// 왜: 예전엔 더한 뒤에 범위로 접어서, 몸짓마다 옥타브가 따로 옮겨져 높낮이 순서가 뒤섞였다(높은 몸짓이 더 낮게 나는 경우).
+        /// </summary>
         public static int AnswerMidi(int baseMidi, PhraseKind kind)
         {
-            int midi = baseMidi + SemitonesFor(kind);
-            while (midi > AnswerMidiHigh) midi -= 12;
-            while (midi < AnswerMidiLow) midi += 12;
-            return midi;
+            int b = baseMidi;
+            while (b > AnswerBaseHigh) b -= 12;
+            while (b < AnswerBaseLow) b += 12;
+            return b + SemitonesFor(kind);
         }
 
         public static float PitchFor(PhraseKind kind)

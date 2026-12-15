@@ -139,7 +139,7 @@ namespace BrambleSong.Tests
                 .Select(m => CalmSongBook.PlayerVoice(Instrument.Drum, m)).ToList();
             Assert.AreEqual(Voice.FrameDrum, voices[0]);
             Assert.AreEqual(Voice.Rim, voices[3]);
-            Assert.AreEqual(Voice.Harp, CalmSongBook.PlayerVoice(Instrument.Harp, 60));
+            Assert.AreEqual(CalmSongBook.RecordedVoice(Instrument.Harp), CalmSongBook.PlayerVoice(Instrument.Harp, 60)); // 하프는 높이로 나뉘지 않는다(녹음 하프로 바뀌어 기대값을 음색 함수로)
         }
 
         [Test]

@@ -32,6 +32,21 @@ namespace BrambleSong.Audio
         private readonly Dictionary<string, float> lastSfxTime = new Dictionary<string, float>();
         // 악기 음 키 글자를 미리 만들어 둔다. 키를 누를 때마다 글자를 합치면 메모리를 새로 쓴다(성능 규칙).
         private readonly Dictionary<int, string>[] noteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
+        // 2·3단계(전자) 악기 음 키. 보통 키와 따로 둔다(매번 문자열을 만들지 않게).
+        private readonly Dictionary<int, string>[] electricNoteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
+
+        /// <summary>
+        /// 악기 단계(1 나무, 2 전자, 3 신시사이저)를 알려 주는 함수. GameRoot가 저장을 읽은 뒤 넣는다.
+        /// 2단계부터 피리·하프 음은 전자 음색(녹음 전자 피아노)으로 난다. 없으면 모두 1단계로 본다.
+        /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): ResetStatics에서 직접 되돌린다
+        public static System.Func<Instrument, int> InstrumentGrade;
+
+        private static bool Electric(Instrument instrument)
+        {
+            var f = InstrumentGrade;
+            return f != null && CalmSongBook.HasElectricTone(instrument) && f(instrument) >= 2;
+        }
         // 달래기 장식 소리(CalmTone) 키도 같은 까닭으로 미리 만들어 둔다. 칸 = CalmTone 번호.
         private readonly Dictionary<int, string>[] toneKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
 
@@ -364,7 +379,7 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s == null) return;
-            s.PlaySfxInternal(s.NoteKeyCached(instrument, midi), volume, 0f, false);
+            s.PlaySfxInternal(s.NoteKeyCached(instrument, midi, Electric(instrument)), volume, 0f, false);
         }
 
         /// <summary>
@@ -375,7 +390,7 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s == null) return;
-            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi)));
+            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi), Electric(instrument)));
             if (clip == null) return;
             var src = s.TakePhraseVoice();
             src.clip = clip;
@@ -422,7 +437,7 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s == null) return -1;
-            if (!CalmSongBook.HasLongNotes(instrument) || lengthSeconds <= CalmSongBook.ShortFluteSeconds)
+            if (!CalmSongBook.HasLongNotes(instrument) || Electric(instrument) || lengthSeconds <= CalmSongBook.ShortFluteSeconds)
             {
                 ScheduleNote(instrument, midi, dspTime, volume);
                 return -1;
@@ -462,12 +477,13 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s == null) return;
-            if (CalmSongBook.HasLongNotes(instrument) && lengthSeconds > CalmSongBook.ShortFluteSeconds)
+            bool electric = Electric(instrument);
+            if (!electric && CalmSongBook.HasLongNotes(instrument) && lengthSeconds > CalmSongBook.ShortFluteSeconds)
             {
                 ScheduleNote(instrument, midi, dspTime, volume, lengthSeconds);
                 return;
             }
-            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi)));
+            var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi), electric));
             if (clip == null) return;
             int i = s.nextPhrase;
             var src = s.TakePhraseVoice();
@@ -547,6 +563,7 @@ namespace BrambleSong.Audio
         {
             instance = null;
             shuttingDown = false;
+            InstrumentGrade = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -736,13 +753,14 @@ namespace BrambleSong.Audio
             return key;
         }
 
-        private string NoteKeyCached(Instrument instrument, int midi)
+        private string NoteKeyCached(Instrument instrument, int midi, bool electric = false)
         {
-            var table = noteKeys[(int)instrument];
+            electric = electric && CalmSongBook.HasElectricTone(instrument);
+            var table = (electric ? electricNoteKeys : noteKeys)[(int)instrument];
             string key;
             if (!table.TryGetValue(midi, out key))
             {
-                key = CalmSongBook.NoteKey(instrument, midi);
+                key = CalmSongBook.NoteKey(instrument, midi, electric);
                 table[midi] = key;
             }
             return key;

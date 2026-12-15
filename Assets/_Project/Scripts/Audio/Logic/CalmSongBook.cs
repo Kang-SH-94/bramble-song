@@ -290,12 +290,34 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 기능 스위치: 플레이어 악기 음을 무료 녹음(CC0)으로 낸다(피리 = 녹음 오카리나, 하프 = 녹음 민속 하프).
+        /// 왜: 코드로 만든 피리가 트럼펫처럼 들린다는 시험 소감 → 미리듣기 후보 중 사용자가 골랐다. 끄면 예전 코드 음색.
+        /// 북은 지금 게임 손북을 그대로 쓴다(사용자가 고름).
+        /// </summary>
+        public static readonly bool RecordedInstruments = true;
+
+        /// <summary>2·3단계(전자·신시사이저) 악기의 음색. 북은 단계와 상관없이 북 소리다.</summary>
+        public static bool HasElectricTone(Instrument instrument) { return instrument != Instrument.Drum; }
+
+        /// <summary>플레이어 악기(피리·하프)의 음색. 녹음 스위치가 꺼지면 반주와 같은 코드 음색.</summary>
+        public static Voice RecordedVoice(Instrument instrument)
+        {
+            if (!RecordedInstruments) return VoiceFor(instrument);
+            switch (instrument)
+            {
+                case Instrument.Harp: return Voice.FolkHarp;
+                case Instrument.Drum: return VoiceFor(instrument);
+                default: return Voice.Ocarina;
+            }
+        }
+
+        /// <summary>
         /// 플레이어 음 하나의 음색. 북은 높이에 따라 다른 북을 친다: 낮은 음은 큰 테 북(둥), 가운데는 손북(덩·딱), 높은 음은 테 치기(탁).
         /// 그래서 북 곡의 네 줄(PhraseBook.DrumLow/Mid/High/Slap)이 서로 다른 북으로 들린다.
         /// </summary>
         public static Voice PlayerVoice(Instrument instrument, int midi)
         {
-            if (instrument != Instrument.Drum) return VoiceFor(instrument);
+            if (instrument != Instrument.Drum) return RecordedVoice(instrument);
             if (midi < 49) return Voice.FrameDrum;
             if (midi >= 63) return Voice.Rim;
             return Voice.HandDrum;
@@ -646,6 +668,29 @@ namespace BrambleSong.Logic
         public static string NoteKey(Instrument instrument, int midi)
         {
             return "note." + instrument.ToString().ToLowerInvariant() + "." + midi;
+        }
+
+        /// <summary>2·3단계 악기(전자) 음 파일 키. 북은 전자 음이 없어 보통 키를 돌려준다.</summary>
+        public static string NoteKey(Instrument instrument, int midi, bool electric)
+        {
+            if (!electric || !HasElectricTone(instrument)) return NoteKey(instrument, midi);
+            return "note." + instrument.ToString().ToLowerInvariant() + ".e." + midi;
+        }
+
+        /// <summary>전자 악기 음 하나(녹음 전자 피아노). 손을 떼도 건반 울림이 남는 소리라 긴 음 파일은 따로 없다.</summary>
+        public static Song BuildElectricNote(Instrument instrument, int midi)
+        {
+            var song = new Song
+            {
+                Key = NoteKey(instrument, midi, true),
+                Bpm = 60,
+                LengthBeats = 0.6,
+                Loop = false,
+                RoomSize = 0.4f,
+                TargetRmsDb = -19,
+            };
+            song.NewPart(Voice.FmPiano, 1f, 0, 0.18f).Add(0, song.LengthBeats, midi, 0.85f);
+            return song;
         }
 
         /// <summary>

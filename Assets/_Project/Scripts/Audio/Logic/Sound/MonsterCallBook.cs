@@ -38,7 +38,8 @@ namespace BrambleSong.Logic.Sound
         }
 
         /// <summary>달래기 몸짓 울음 길이(초). 한 박(0.5초 안팎)마다 울어도 앞 울음과 겹치지 않게 울음 앞부분만 쓴다.</summary>
-        public const double GestureSeconds = 0.36;
+        /// 0.2초: 박 방식 3번 미리듣기에서 고른 길이(라비 울음이 한 박 안에서 끝나 박이 또렷하다).
+        public const double GestureSeconds = 0.2;
         /// <summary>몸짓 울음 최고 음량. 달래기 부름의 주 소리라 보통 울음(0.35)보다 또렷하게, 그래도 작게.</summary>
         public const float GesturePeak = 0.55f;
 

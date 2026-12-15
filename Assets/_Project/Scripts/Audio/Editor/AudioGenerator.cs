@@ -70,6 +70,10 @@ namespace BrambleSong.Audio.Editor
 
         public static void Generate()
         {
+            // 악기 녹음(CC0)은 Assets 밖 SoundSamples 폴더에 있다. 그리기 전에 한 번 읽어 둔다(여러 CPU가 읽기만 한다).
+            // 폴더가 없으면 녹음 음색은 코드 음색으로 대신 그려진다(SampleLibrary.Has).
+            SampleLibrary.Clear();
+            SampleLibrary.LoadFolder(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SoundSamples")));
             var entries = SoundBank.All().ToList();
             var bytes = new byte[entries.Count][];
             Directory.CreateDirectory(OutputFolder);

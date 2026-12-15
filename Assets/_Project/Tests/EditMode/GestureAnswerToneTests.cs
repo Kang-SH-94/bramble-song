@@ -28,5 +28,20 @@ namespace BrambleSong.Tests
                 Assert.AreNotEqual(GestureCry.AnswerMidi(baseMidi, (PhraseKind)0), GestureCry.AnswerMidi(baseMidi, (PhraseKind)1));
             }
         }
+
+        [Test]
+        public void GesturePitchOrderMatchesCryOrder()
+        {
+            // 버그: 몸짓별 반음을 더한 뒤 범위로 접어 몸짓마다 옥타브가 따로 옮겨졌다(기준 75에서 높은 몸짓이 더 낮게 났다).
+            for (int baseMidi = 40; baseMidi <= 90; baseMidi++)
+            {
+                for (int a = 0; a < 8; a++)
+                    for (int b = 0; b < 8; b++)
+                    {
+                        int da = GestureCry.SemitonesFor((PhraseKind)a), db = GestureCry.SemitonesFor((PhraseKind)b);
+                        if (da < db) Assert.Less(GestureCry.AnswerMidi(baseMidi, (PhraseKind)a), GestureCry.AnswerMidi(baseMidi, (PhraseKind)b), "기준 " + baseMidi);
+                    }
+            }
+        }
     }
 }

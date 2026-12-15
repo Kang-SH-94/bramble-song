@@ -289,6 +289,10 @@ namespace BrambleSong
 
         /// <summary>세기 마디(4·3·2·1)에 가이드 박 위로 얹는 세기 소리 음량. 마지막 박("1")은 높은 음으로 강세.</summary>
         public const float CountLayerVolume = 0.8f;
+        /// <summary>마디 첫 박(낮은 테 북) 음량. 강박이 귀로 먼저 잡히게 나무 블록보다 크다.</summary>
+        public const float DownBeatVolume = 0.75f;
+        /// <summary>반 박 셰이커 음량. 엇박 자리를 알려 주는 보조라 작게(귀 피로 규칙).</summary>
+        public const float ShakerVolume = 0.5f;
 
         /// <summary>
         /// 모든 박에 은은한 가이드 박 소리를 끊김 없이 깔고, 세기 마디에서는 같은 박에 세기 소리를 얹는다.
@@ -309,14 +313,9 @@ namespace BrambleSong
                 if (t > now + 0.25) return;
                 if (t >= now - 0.05)
                 {
-                    double dsp = DspAt(t);
-                    if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmGuide, dsp, GuideTickVolume);
                     int countIndex = guideBeat - GestureRules.CallBeats;
-                    if (countIndex >= 0 && countIndex < GestureRules.GapBeats)
-                    {
-                        bool last = countIndex == GestureRules.GapBeats - 1;
-                        AudioService.ScheduleSfx(last ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dsp, CountLayerVolume);
-                    }
+                    if (countIndex >= GestureRules.GapBeats) countIndex = -1;
+                    ScheduleBeat(DspAt(t), spb, GestureRules.IsBarStart(guideBeat), countIndex, GestureRules.GapBeats);
                 }
                 if (++guideBeat >= cycleBeats) { guideBeat = 0; guideCycle++; }
             }
@@ -333,10 +332,26 @@ namespace BrambleSong
             double spb = 60.0 / bpm;
             for (int i = 0; i < beats; i++)
             {
-                double dsp = dspStart + i * spb;
-                if (GestureRules.GuideBeatsEnabled) AudioService.ScheduleSfx(SoundKeys.CalmGuide, dsp, GuideTickVolume);
-                AudioService.ScheduleSfx(i == beats - 1 ? SoundKeys.CalmCountInAccent : SoundKeys.CalmCountIn, dsp, CountLayerVolume);
+                ScheduleBeat(dspStart + i * spb, spb, GestureRules.IsBarStart(i), i, beats);
             }
+        }
+
+        // 세기 박 소리 차례(GestureRules.CountToneIndex): 솔·미·레·높은 도.
+        private static readonly string[] CountKeys = { SoundKeys.CalmCountIn, SoundKeys.CalmCountInMi, SoundKeys.CalmCountInRe, SoundKeys.CalmCountInAccent };
+
+        /// <summary>
+        /// 박 하나의 가이드 소리. 박 방식 3번(AccentedGuide): 마디 첫 박은 낮은 테 북, 나머지는 나무 블록, 반 박 뒤에 작은 셰이커.
+        /// countIndex가 0 이상이면 세기 소리(솔·미·레·높은 도)를 얹는다. 준비 박과 주고받기가 같은 소리를 쓰게 한 곳에 둔다.
+        /// </summary>
+        private static void ScheduleBeat(double dsp, double spb, bool barStart, int countIndex, int countBeats)
+        {
+            if (GestureRules.GuideBeatsEnabled)
+            {
+                bool down = GestureRules.AccentedGuide && barStart;
+                AudioService.ScheduleSfx(down ? SoundKeys.CalmGuideDown : SoundKeys.CalmGuide, dsp, down ? DownBeatVolume : GuideTickVolume);
+                if (GestureRules.AccentedGuide) AudioService.ScheduleSfx(SoundKeys.CalmGuideShaker, dsp + spb * 0.5, ShakerVolume);
+            }
+            if (countIndex >= 0) AudioService.ScheduleSfx(CountKeys[GestureRules.CountToneIndex(countIndex, countBeats)], dsp, CountLayerVolume);
         }
 
         public int ScheduleLoops(CalmSession session, string speciesId, int scheduledLoops)
