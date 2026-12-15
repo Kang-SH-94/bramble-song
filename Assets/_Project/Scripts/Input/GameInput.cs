@@ -117,6 +117,35 @@ namespace BrambleSong.Controls
             Asset.Enable();
         }
 
+        /// <summary>
+        /// 이번 프레임에 이동 키를 새로 눌렀는지(지금 연주 키로 쓰는 앞 rhythmKeyCount개 리듬 키와 같은 키는 뺀다).
+        /// 기본 키에서 D는 오른쪽 이동이자 첫 토막 키라 연주 중엔 토막으로 읽는다. 매 프레임 불려도 할당하지 않는다.
+        /// </summary>
+        public static bool MoveStartedExceptRhythm(int rhythmKeyCount)
+        {
+            if (Move == null) return false;
+            var moveControls = Move.controls;
+            for (int i = 0; i < moveControls.Count; i++)
+            {
+                var c = moveControls[i] as UnityEngine.InputSystem.Controls.ButtonControl;
+                if (c == null || !c.wasPressedThisFrame) continue;
+                if (!IsRhythmControl(c, rhythmKeyCount)) return true;
+            }
+            return false;
+        }
+
+        private static bool IsRhythmControl(InputControl c, int keyCount)
+        {
+            int n = Rhythm == null ? 0 : System.Math.Min(keyCount, Rhythm.Length);
+            for (int i = 0; i < n; i++)
+            {
+                var rc = Rhythm[i].controls;
+                for (int j = 0; j < rc.Count; j++)
+                    if (rc[j] == c) return true;
+            }
+            return false;
+        }
+
         private static void Build()
         {
             Asset = ScriptableObject.CreateInstance<InputActionAsset>();
