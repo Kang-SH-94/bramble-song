@@ -7,6 +7,7 @@ using BrambleSong.Audio;
 using BrambleSong.Controls;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
 using UnityEngine;
 
 namespace BrambleSong.UI
@@ -29,7 +30,7 @@ namespace BrambleSong.UI
         public CalmSession Session { get; private set; }
         public MonsterSpec CalmSpec { get; private set; }
         public Instrument CalmInstrument { get; private set; }
-        /// <summary>노래 테스트는 늘 4줄 노트 길(줄 방식)이라 4키.</summary>
+        /// <summary>노래 테스트는 1단계 악기(4키)로 친다.</summary>
         public int CalmKeyCount { get { return 4; } }
         public double CalmNow { get { return CalmSound.JudgeNow; } }
         public float Elapsed { get { return Time.unscaledTime; } }
@@ -39,6 +40,8 @@ namespace BrambleSong.UI
         public double LastOffset { get; private set; }
         public float LastJudgeAt { get; private set; } = -10;
         private int scheduledLoops;
+        // 실제 달래기(서식지)와 같은 소리 코드: 키 = 가락 토막, 라비 부름 가락, 판정 종, 끝 화음.
+        private readonly CalmVoice voice = new CalmVoice();
         private readonly SeededRandom random = new SeededRandom(1234);
 
         public override int ItemCount { get { return Session != null ? 0 : specs.Count; } }
@@ -152,7 +155,11 @@ namespace BrambleSong.UI
             CalmInstrument = spec.LikedInstrument;
             lastResult = null;
             // 시험용이라 동료·건물 보너스 없이, 첫 이틀 할인도 없는 날(5일째)로 연다.
-            Session = new CalmSession(spec, CalmNow + 0.1, 5, 0, new AlertModifiers(), random, mood);
+            // 방식은 실제 달래기와 같게 고른다. 왜: 예전엔 늘 줄 방식으로 열려 라비 등급별 난이도가 연습에서 안 나왔다(시험 소감).
+            var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
+            var boosts = new CalmBoosts { KeyCount = CalmKeyCount };
+            Session = new CalmSession(spec, CalmNow + 0.1, 5, 0, new AlertModifiers(), random, mood, style, boosts);
+            voice.Prepare(Session, spec.Id);
             scheduledLoops = 0;
             LastJudgeAt = -10;
             LastLaneAt = -10;
@@ -162,10 +169,12 @@ namespace BrambleSong.UI
             ScheduleMusic();
         }
 
-        private void StopPlaying()
+        /// <param name="cutPhrases">그만두기·화면 닫기는 남은 가락 예약도 끊는다. 끝(성공·실패)은 끝 화음이 울리게 두고 반주만 줄인다.</param>
+        private void StopPlaying(bool cutPhrases = true)
         {
             if (Session == null) return;
             CalmSound.Current.StopMusic();
+            if (cutPhrases) AudioService.StopPhrases();
             AudioService.SetCalmHarmony(false);
             AudioService.EndCalmFocus(); // 끝나면 타이틀 배경음악을 다시 튼다
             Session = null;
@@ -173,14 +182,7 @@ namespace BrambleSong.UI
 
         private void ScheduleMusic()
         {
-            var loops = Session.Loops;
-            while (scheduledLoops < loops.Count)
-            {
-                var loop = loops[scheduledLoops];
-                double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
-                CalmSound.Current.ScheduleLoop(CalmSpec.Id, loop, at);
-                scheduledLoops++;
-            }
+            scheduledLoops = voice.ScheduleLoops(Session, CalmSpec.Id, scheduledLoops);
         }
 
         public override void Tick()
@@ -200,30 +202,51 @@ namespace BrambleSong.UI
             double now = CalmNow;
             var tick = Session.Tick(now);
             ScheduleMusic();
-            if (tick.Misses > 0) Judge(Judgement.Miss, 0);
+            voice.VoiceCues(Session, CalmInstrument, now);
+            bool gesture = Session.Style == CalmStyle.GestureAnswer;
+            if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
+            if (tick.Misses > 0)
+            {
+                Judge(Judgement.Miss, 0);
+                voice.JudgeSound(Session, Judgement.Miss, now, gesture);
+            }
             if (tick.Failed || Session.IsFailed) { Finish(false); return; }
+            if (tick.HoldDone) Judge(Judgement.HoldDone, 0);
 
-            int k = PressedLane();
+            // 길게 누르는 몸짓: 키를 떼면 끝까지 이었는지 본다(서식지 달래기와 같은 순서).
+            if (Session.Holding != null)
+            {
+                int released = PlayInput.RhythmReleasedFor(Session.KeyCount);
+                if (released >= 0)
+                {
+                    var ro = Session.Release(released, now);
+                    if (ro.Judgement == Judgement.HoldBroken) voice.BreakHold(CalmInstrument);
+                    if (ro.Judgement != Judgement.Ignored) Judge(ro.Judgement, 0);
+                    if (ro.Failed) { Finish(false); return; }
+                }
+            }
+
+            int k = PlayInput.RhythmPressedFor(gesture ? Session.KeyCount : 4);
             if (k < 0) return;
             LastLane = k;
             LastLaneAt = Elapsed;
-            CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
+            if (!gesture) CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
             bool wasHarmony = Session.IsHarmony;
+            double holdStartedBefore = Session.LastHoldStartAt;
             var o = Session.Play(k, now);
+            // 몸짓 방식은 키 하나 = 가락 한 토막. 길게 누르는 몸짓을 시작했으면 끝음을 홀드 끝까지 이어 분다.
+            if (gesture && voice.HasChords)
+            {
+                bool holdStarted = Session.LastHoldStartAt != holdStartedBefore && Session.Holding != null;
+                voice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0);
+            }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
+            if (o.Motif) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.6f);
+            if (o.Judgement != Judgement.Interrupt || (Session.Tier != null && Session.Tier.InterruptPenalty > 0))
+                voice.JudgeSound(Session, o.Judgement, now, gesture);
             if (wasHarmony != Session.IsHarmony) AudioService.SetCalmHarmony(Session.IsHarmony);
             if (o.Failed) { Finish(false); return; }
             if (o.Completed) Finish(true);
-        }
-
-        private static int PressedLane()
-        {
-            var keys = GameInput.Rhythm;
-            if (keys == null) return -1;
-            // 노래 테스트는 4줄이라 앞 네 키만 읽는다(5번부터는 6·8키 악기용).
-            for (int i = 0; i < keys.Length && i < 4; i++)
-                if (keys[i] != null && keys[i].WasPressedThisFrame()) return i;
-            return -1;
         }
 
         private void Judge(Judgement j, double offset)
@@ -239,9 +262,11 @@ namespace BrambleSong.UI
             var rank = CalmGrade.Rank(s.PerfectCount, s.GoodCount, s.MissCount);
             lastResult = Loc.Format(success ? "dev.songtest.result" : "dev.songtest.failed",
                 HintText.MonsterName(CalmSpec.Id), rank, s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
-            UiAudio.Play(success ? UiSfx.Confirm : UiSfx.Denied);
+            // 끝 소리도 실제 달래기처럼 곡의 음으로(성공 = 끝 화음, 실패 = 내려가는 세 음).
+            bool sung = success ? voice.PlayCadence(s, CalmNow) : voice.PlaySigh(s, CalmNow);
+            if (!sung) UiAudio.Play(success ? UiSfx.Confirm : UiSfx.Denied);
             // 실패·끝 처리 뒤에는 비워진 상태를 다시 쓰지 않는다(작업 규칙 2번).
-            StopPlaying();
+            StopPlaying(false);
         }
 
         protected override void Back()
