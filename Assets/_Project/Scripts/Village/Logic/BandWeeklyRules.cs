@@ -89,10 +89,16 @@ namespace BrambleSong.Logic
             }
         }
 
-        /// <summary>보상 멜: 보통 60, 어려움 90, 마스터 120.</summary>
+        /// <summary>보상 멜(레벨 배율 전): 보통 40, 어려움 60, 마스터 80. 12-17 재화 개편으로 60/90/120에서 줄였다.</summary>
         public static int RewardCoins(BandWeeklyData w)
         {
-            return 30 + 30 * Math.Max(1, w.Difficulty);
+            return 20 + 20 * Math.Max(1, w.Difficulty);
+        }
+
+        /// <summary>이 저장에서 실제로 받는 멜: 목동 레벨 배율(ShepherdLevelRules.ScaleIncome)을 곱한 값. 무대 창도 이 값을 보인다.</summary>
+        public static int RewardCoins(BandWeeklyData w, SaveData save)
+        {
+            return ShepherdLevelRules.ScaleIncome(RewardCoins(w), ShepherdLevelRules.Level(save));
         }
 
         /// <summary>
@@ -108,7 +114,7 @@ namespace BrambleSong.Logic
             var w = Current(save, out changed);
             if (w.Done || !Satisfies(w, result, members, combos)) return false;
             w.Done = true;
-            coins = RewardCoins(w);
+            coins = RewardCoins(w, save);
             save.AddMaterial(CraftMaterial.Fang, FangReward);
             if (members.Count > 0 && VillageRules.HasRanchRoom(save))
             {

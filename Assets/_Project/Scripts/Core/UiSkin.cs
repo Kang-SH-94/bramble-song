@@ -180,8 +180,20 @@ namespace BrambleSong
             iconTextures = null; // 다음에 그릴 때 새로 만든다 (지난 Play의 텍스처를 붙잡지 않게)
         }
 
+        /// <summary>
+        /// 칸을 정수 픽셀에 맞춘다. 화면 배율이 소수(1440p 2.67배 등)라 칸·선이 반 픽셀에 걸리면 번져 흐리게 보이고,
+        /// 글이 반 픽셀에 놓이면 픽셀 글꼴 획이 뭉개진다(사용자 "해상도마다 글이 깨지지 않게"). 끝점을 반올림해 이웃 칸과 틈이 안 생긴다.
+        /// </summary>
+        public static Rect Snapped(Rect r)
+        {
+            float x = r.x, y = r.y, w = r.width, h = r.height;
+            BrambleSong.Logic.ViewFit.Snap(ref x, ref y, ref w, ref h);
+            return new Rect(x, y, w, h);
+        }
+
         public static void Fill(Rect r, Color c)
         {
+            r = Snapped(r);
             if (r.width <= 0 || r.height <= 0) return;
             var old = GUI.color;
             GUI.color = c;
@@ -297,9 +309,14 @@ namespace BrambleSong
             if (icon == UiIcon.None || Event.current.type != EventType.Repaint) return;
             var tex = IconTexture(icon);
             if (tex == null) return;
+            // 소수 배율(1440p 등)에서 8칸 그림을 21.3픽셀로 늘리면 칸마다 굵기가 달라 깨져 보인다.
+            // 텍스처 칸의 정수배 중 칸에 들어가는 가장 큰 크기로 가운데에 그린다.
+            float k = Mathf.Max(1f, Mathf.Floor(Mathf.Min(r.width / tex.width, r.height / tex.height) + 0.001f));
+            float w = tex.width * k, h = tex.height * k;
+            var dr = new Rect(Mathf.Round(r.x + (r.width - w) / 2), Mathf.Round(r.y + (r.height - h) / 2), w, h);
             var old = GUI.color;
             GUI.color = col;
-            GUI.DrawTexture(r, tex);
+            GUI.DrawTexture(dr, tex);
             GUI.color = old;
         }
 
@@ -328,6 +345,7 @@ namespace BrambleSong
             if (Event.current.type != EventType.Repaint) return;
             var old = style.normal.textColor;
             style.normal.textColor = color;
+            r = Snapped(r);
             style.Draw(r, Hud.Content(TextWrap.For(text, style, r.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
             style.normal.textColor = old;
             HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다

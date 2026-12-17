@@ -71,6 +71,7 @@
 - 놀이 소리 자리(`AudioService.MakeSources`)를 새로 만들면 `SetCalmPlaysWhilePaused`에도 넣는다. 테스트 메뉴는 늘 일시정지 상태라 빠뜨리면 그 소리만 안 들린다(공연 테스트 곡이 무음이던 버그, 자동 검사 `check_obsolete_api.py`).
 - 소리는 `AudioListener`가 씬에 정확히 하나 있어야 들린다. 카메라를 코드로 만들면 귀도 코드로 하나 붙인다.
 - 화면 글자(HUD·알림·튜토리얼 안내) 위치는 모두 같은 기준(세계 그림 영역 `LowResView.ScreenRect`)으로 잡는다. 기준이 다르면 창 크기에 따라 서로 겹친다.
+- 칸·창 배율은 세계 그림판과 같은 소수 배율(`Hud.UiScale`·`MenuDraw.Scale` = `ViewFit.UiScale`), 글자 크기만 그 이하 정수배(`ViewFit.FontScale`)로 정한다. 배율을 `int`로 받지 않고, 칸·선·글 자리는 공용 그리기(`UiSkin.Fill`·`Snapped`)가 정수 픽셀에 맞춘다. 높이/540 정수배로 정하면 1440p에서 세계는 2.67배인데 글·칸만 2배라 해상도마다 비율이 달라졌다(사용자 지적). 새 해상도 걱정이 있으면 `ViewFitTests`·`MenuLayoutTests` 해상도 표에 넣는다.
 - 화면에 떠서 다른 화면 위에 놓이는 안내·알림 창(튜토리얼 안내 등)은 그 프레임에 그려진 칸 표(`HudZones`)를 보고 빈 자리에 놓는다(`ScreenZones.FindFreeSpot`). 칸을 그리는 공용 함수(`Hud.Box`, `MenuDraw.Panel`, `UiSkin.Section`)는 `HudZones.Mark`로 자기 칸을 적고, 겹치면 플레이 일지에 "화면겹침"으로 남는다. 새 화면이 공용 함수 없이 큰 칸을 그리면 직접 `HudZones.Mark`를 부른다(달래기 창 위를 안내 창이 가린 지적이 반복된 버그).
 - 따라가는 카메라와 움직이는 캐릭터 그림은 같은 픽셀 격자에 맞춘다(카메라는 바로 따라가고, 그림 자식만 격자에 맞춘다). 따로 반올림하면 캐릭터가 1픽셀씩 떨려 끊겨 보인다.
 - 길이가 바뀌는 글(설명, 번역된 문장)은 칸 높이를 고정하지 않는다. `GUIStyle.CalcHeight`로 재서 아래 줄을 내리고 창을 늘린다. 오른쪽 위 표시(등급 등)가 있으면 글 칸 너비에서 그 자리를 뺀다(결과창 설명이 잘리고 등급과 겹친 버그).

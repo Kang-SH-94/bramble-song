@@ -43,6 +43,7 @@ namespace BrambleSong.Logic
             if (hearts % HeartsPerGift != 0) return 0;
             int tier = hearts / HeartsPerGift;
             gift = GiftOf(id, tier);
+            gift.Coins = ShepherdLevelRules.ScaleIncome(gift.Coins, ShepherdLevelRules.Level(save));
             save.Coins += gift.Coins;
             if (gift.Amount > 0) save.AddMaterial(gift.Material, gift.Amount);
             return tier;
@@ -53,14 +54,15 @@ namespace BrambleSong.Logic
         {
             switch (id)
             {
+                // 12-17 재화 개편: 멜을 약 절반으로(받을 때 목동 레벨 배율을 곱한다, AddHeart). 재료는 그대로.
                 case NeighborId.Bori:
-                    return tier == 1 ? Gift(0, CraftMaterial.Wood, 6) : tier == 2 ? Gift(40, CraftMaterial.Stone, 4) : Gift(80, CraftMaterial.Fang, 2);
+                    return tier == 1 ? Gift(0, CraftMaterial.Wood, 6) : tier == 2 ? Gift(20, CraftMaterial.Stone, 4) : Gift(40, CraftMaterial.Fang, 2);
                 case NeighborId.Miru:
-                    return tier == 1 ? Gift(0, CraftMaterial.Moss, 4) : tier == 2 ? Gift(40, CraftMaterial.Reed, 6) : Gift(80, CraftMaterial.Fang, 2);
+                    return tier == 1 ? Gift(0, CraftMaterial.Moss, 4) : tier == 2 ? Gift(20, CraftMaterial.Reed, 6) : Gift(40, CraftMaterial.Fang, 2);
                 case NeighborId.Daon:
-                    return tier == 1 ? Gift(20, CraftMaterial.Reed, 4) : tier == 2 ? Gift(40, CraftMaterial.Moss, 3) : Gift(80, CraftMaterial.Stone, 4);
+                    return tier == 1 ? Gift(10, CraftMaterial.Reed, 4) : tier == 2 ? Gift(20, CraftMaterial.Moss, 3) : Gift(40, CraftMaterial.Stone, 4);
                 default:
-                    return tier == 1 ? Gift(30, CraftMaterial.Stone, 2) : tier == 2 ? Gift(50, CraftMaterial.Wood, 5) : Gift(100, CraftMaterial.Fang, 2);
+                    return tier == 1 ? Gift(15, CraftMaterial.Stone, 2) : tier == 2 ? Gift(25, CraftMaterial.Wood, 5) : Gift(50, CraftMaterial.Fang, 2);
             }
         }
 

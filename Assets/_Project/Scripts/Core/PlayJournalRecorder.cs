@@ -1,5 +1,5 @@
 // 역할: 플레이 일지(PlayJournal)에 "저절로 보이는 것"을 적는다: 누른 키(행동 이름 + 지금 키), 이동 방향 바뀜, 화면 바뀜,
-//       멈춤/이어서, 창 포커스, 멜·날짜 바뀜, Console(콘솔)의 경고·오류, 판 시작 정보(버전·해상도·언어·저장 상태).
+//       멈춤/이어서, 창 포커스, 멜·날짜 바뀜, 재료·건물 단계·악기·악기 등급·동료 칸 바뀜(재화 개편 때 무엇을 사고 지었는지 몰랐다), Console(콘솔)의 경고·오류, 판 시작 정보(버전·해상도·언어·저장 상태).
 // 붙이는 곳: 없음. Play를 누르면 스스로 만들어진다(DontDestroyOnLoad). 에디터·개발 빌드에서만 있다(출시 빌드에는 이 클래스가 없다).
 // 성능: Update는 행동 목록(미리 만든 배열)을 훑으며 눌림만 본다. 새 메모리는 실제로 무언가 바뀐 프레임에만 쓴다(작업 규칙 1번).
 #if UNITY_EDITOR || DEBUG
@@ -48,6 +48,15 @@ namespace BrambleSong
         private bool lastPaused;
         private int lastCoins = int.MinValue;
         private int lastDay = int.MinValue;
+        // 재화 쓴 곳·얻은 곳: 멜만 적으면 무엇을 지었는지 짐작해야 했다(12-17 재화 개편 분석). 바뀐 값만 적는다.
+        private SaveData lastSave;
+        private readonly int[] lastMaterials = new int[CraftMaterials.Count];
+        private readonly int[] lastBuildings = new int[BuildingCount];
+        private readonly int[] lastGrades = new int[InstrumentCount];
+        private readonly bool[] lastOwned = new bool[InstrumentCount];
+        private int lastSlots;
+        private const int BuildingCount = (int)BuildingId.Stage + 1;
+        private const int InstrumentCount = (int)Instrument.Harp + 1;
         private float nextFlush;
 
         private void OnEnable()
@@ -152,6 +161,7 @@ namespace BrambleSong
                         PlayJournal.Write("날짜", save.Day + "일째");
                         lastDay = save.Day;
                     }
+                    WatchEconomy(save);
                 }
             }
 
@@ -160,6 +170,74 @@ namespace BrambleSong
             {
                 lastPaused = paused;
                 PlayJournal.Write("멈춤", paused ? "멈춤" : "이어서");
+            }
+        }
+
+        /// <summary>
+        /// 재료·건물·악기·동료 칸이 바뀌면 적는다. 저장이 바뀌면(새로 시작·불러오기) 지금 값을 한 줄로 적고 기준을 새로 잡는다.
+        /// 숫자 비교만 매 프레임 하고, 글은 바뀐 프레임에만 만든다.
+        /// </summary>
+        private void WatchEconomy(SaveData save)
+        {
+            bool fresh = !ReferenceEquals(save, lastSave);
+            if (fresh)
+            {
+                lastSave = save;
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < CraftMaterials.Count; i++)
+                {
+                    lastMaterials[i] = save.MaterialCount((CraftMaterial)i);
+                    if (lastMaterials[i] != 0) sb.Append((CraftMaterial)i).Append(' ').Append(lastMaterials[i]).Append(' ');
+                }
+                for (int i = 0; i < BuildingCount; i++)
+                {
+                    lastBuildings[i] = save.LevelOf((BuildingId)i);
+                    if (lastBuildings[i] != 0) sb.Append((BuildingId)i).Append(" Lv").Append(lastBuildings[i]).Append(' ');
+                }
+                for (int i = 0; i < InstrumentCount; i++)
+                {
+                    lastOwned[i] = save.OwnedInstruments.Contains((Instrument)i);
+                    lastGrades[i] = save.InstrumentGradeOf((Instrument)i);
+                    if (lastOwned[i]) sb.Append((Instrument)i).Append(" 등급").Append(lastGrades[i]).Append(' ');
+                }
+                lastSlots = save.CompanionSlots;
+                sb.Append("동료칸 ").Append(lastSlots);
+                PlayJournal.Write("가진 것", sb.ToString());
+                return;
+            }
+            for (int i = 0; i < CraftMaterials.Count; i++)
+            {
+                int n = save.MaterialCount((CraftMaterial)i);
+                if (n == lastMaterials[i]) continue;
+                PlayJournal.Write("재료", (CraftMaterial)i + " " + lastMaterials[i] + " → " + n);
+                lastMaterials[i] = n;
+            }
+            for (int i = 0; i < BuildingCount; i++)
+            {
+                int lv = save.LevelOf((BuildingId)i);
+                if (lv == lastBuildings[i]) continue;
+                PlayJournal.Write("건물", (BuildingId)i + " Lv" + lastBuildings[i] + " → Lv" + lv);
+                lastBuildings[i] = lv;
+            }
+            for (int i = 0; i < InstrumentCount; i++)
+            {
+                bool owned = save.OwnedInstruments.Contains((Instrument)i);
+                if (owned != lastOwned[i])
+                {
+                    PlayJournal.Write("악기", (Instrument)i + (owned ? " 만듦" : " 없어짐"));
+                    lastOwned[i] = owned;
+                }
+                int g = save.InstrumentGradeOf((Instrument)i);
+                if (g != lastGrades[i])
+                {
+                    PlayJournal.Write("악기", (Instrument)i + " 등급 " + lastGrades[i] + " → " + g);
+                    lastGrades[i] = g;
+                }
+            }
+            if (save.CompanionSlots != lastSlots)
+            {
+                PlayJournal.Write("동료칸", lastSlots + " → " + save.CompanionSlots);
+                lastSlots = save.CompanionSlots;
             }
         }
 

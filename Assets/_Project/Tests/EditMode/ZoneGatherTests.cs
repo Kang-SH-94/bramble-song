@@ -43,13 +43,14 @@ namespace BrambleSong.Tests
             var save = new SaveData { Day = 3 };
             int before = save.MaterialCount(CraftMaterial.Stone);
             int got = ZoneGatherRules.Gather(save, HabitatId.Spring, 0, 0, TerrainNode.Pebbles);
-            Assert.AreEqual(2, got);
-            Assert.AreEqual(before + 2, save.MaterialCount(CraftMaterial.Stone));
+            // 12-17 재화 개편: 기본 2 → 1 (재료가 너무 빨리 쌓였다).
+            Assert.AreEqual(1, got);
+            Assert.AreEqual(before + 1, save.MaterialCount(CraftMaterial.Stone));
             Assert.AreEqual(0, ZoneGatherRules.Gather(save, HabitatId.Spring, 0, 0, TerrainNode.Pebbles), "하루 두 번 줍지 못한다");
             Assert.IsTrue(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0));
             // 다른 구역의 같은 번호 자리는 따로다.
-            Assert.AreEqual(3, ZoneGatherRules.Gather(save, HabitatId.Spring, 1, 0, TerrainNode.Pebbles), "깊은 구역은 더 많이");
-            Assert.AreEqual(5, ZoneGatherRules.AmountOf(TerrainNode.Crystal, 2));
+            Assert.AreEqual(2, ZoneGatherRules.Gather(save, HabitatId.Spring, 1, 0, TerrainNode.Pebbles), "깊은 구역은 더 많이");
+            Assert.AreEqual(4, ZoneGatherRules.AmountOf(TerrainNode.Crystal, 2));
             save.Day = 4;
             Assert.IsFalse(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0), "다음 날 다시 생긴다");
         }

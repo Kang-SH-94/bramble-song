@@ -69,7 +69,7 @@ namespace BrambleSong.Story
             int bodyW = pw - BodyPad * 2;
             var st = MenuDraw.Style(1, TextAnchor.UpperLeft);
             st.wordWrap = true;
-            int s = MenuDraw.Scale;
+            float s = MenuDraw.Scale;
             // 그릴 때(MenuDraw.Wrapped)와 같은 줄 나눔(TextWrap)으로 높이를 잰다.
             int bodyH = Mathf.Max(MinBodyH, Mathf.CeilToInt(Hud.TextHeight(body, st, bodyW * s) / s));
             st.wordWrap = false;
