@@ -58,6 +58,9 @@ namespace BrambleSong.Village
 
         // 쉬기·상점 글은 저장 값이나 남은 나들이가 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private int stamp = int.MinValue;
+        // 목장 산물 미리 보기 칸(재료 번호별 개수와 가장 많은 재료 아이콘). 값이 바뀔 때만 다시 센다.
+        private readonly int[] produceCounts = new int[CraftMaterials.Count];
+        private string produceIcon = "icon.mat.wood";
         private string dayText, incomeText, eggsText, sleepText, sleepConfirmText, dexText, instrumentsText, ownedText;
         private readonly string[] itemNames = new string[3], itemDescs = new string[3], itemPrices = new string[3];
         private readonly bool[] itemOwned = new bool[3];
@@ -75,7 +78,10 @@ namespace BrambleSong.Village
             stamp = now;
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
             dayText = VillageText.Format("village.cabin.day", "{0}일째 · 오늘 남은 나들이 {1}번", save.Day, left);
-            incomeText = VillageText.Format("village.cabin.income", "오늘 밤 목장 수입 {0}멜", DayFlow.TotalIncome(save));
+            System.Array.Clear(produceCounts, 0, produceCounts.Length);
+            int produce = RanchProduceRules.Tonight(save, produceCounts);
+            produceIcon = VillageGui.MaterialIcon(RanchProduceRules.Most(produceCounts));
+            incomeText = VillageText.Format("village.cabin.produce", "내일 아침 목장 재료 {0}개", produce);
             eggsText = save.Eggs.Count == 0 ? null
                 : DayFlow.CanHatch(save) ? VillageText.Format("village.cabin.eggs", "알 {0}개가 내일 아침에 깨요", save.Eggs.Count)
                 : VillageText.Format("village.cabin.eggs_wait", "알 {0}개가 부화장을 기다려요", save.Eggs.Count);
@@ -131,7 +137,7 @@ namespace BrambleSong.Village
             var info = new Rect(r.x + 6 * s, y, r.width - 12 * s, 64 * s);
             VillageGui.Card(info);
             VillageGui.Label(new Rect(info.x + 8 * s, info.y + 4 * s, info.width - 16 * s, 18 * s), dayText, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-            VillageGui.Chip(info.x + 8 * s, new Rect(info.x, info.y + 23 * s, info.width, 18 * s), VillageGui.CoinIcon, incomeText);
+            VillageGui.Chip(info.x + 8 * s, new Rect(info.x, info.y + 23 * s, info.width, 18 * s), produceIcon, incomeText);
             if (eggsText != null)
                 VillageGui.Label(new Rect(info.x + 8 * s, info.y + 42 * s, info.width - 16 * s, 18 * s), eggsText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             y = info.yMax + 8 * s;
@@ -152,16 +158,14 @@ namespace BrambleSong.Village
             var report = Ctx.Root.EndDay();
             LastReport = report;
             AudioService.PlaySfx(SoundKeys.JingleDayEnd);
-            if (report.Income > 0) AudioService.PlaySfx(SoundKeys.Coin);
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
             ReportLines.Clear();
             ReportLines.Add(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day));
-            ReportLines.Add(VillageText.Format("village.report.income", "목장 수입 +{0}멜", report.Income));
             foreach (var baby in report.Hatched)
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
-            for (int i = 0; i < report.Gifts.Length; i++)
-                if (report.Gifts[i] > 0)
-                    ReportLines.Add(VillageText.Format("village.report.gift", "목장 라비들이 {0} {1}개를 물어 왔어요", VillageText.MaterialName((CraftMaterial)i), report.Gifts[i]));
+            for (int i = 0; i < report.Produce.Length; i++)
+                if (report.Produce[i] > 0)
+                    ReportLines.Add(VillageText.Format("village.report.produce", "목장 라비들이 {0} {1}개를 만들었어요", VillageText.MaterialName((CraftMaterial)i), report.Produce[i]));
             if (report.TrainedLevelUps > 0)
                 ReportLines.Add(VillageText.Format("village.report.trained", "훈련으로 {0}마리가 레벨이 올랐어요", report.TrainedLevelUps));
             SleepStarted = true;

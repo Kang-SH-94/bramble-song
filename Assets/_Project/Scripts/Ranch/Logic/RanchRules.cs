@@ -1,4 +1,4 @@
-// 역할: 목장 규칙(먹이, 판매 값, 하루 수입, 번식).
+// 역할: 목장 규칙(먹이, 판매 값, 번식). 하루 산물은 RanchProduceRules.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 오두막 화면은 이 함수들만 부르고 직접 계산하지 않는다.
 using System;
 
@@ -44,13 +44,6 @@ namespace BrambleSong.Logic
         public static int SellPrice(MonsterInstance monster, MonsterSpec spec)
         {
             return spec.RanchValue * 3 + (monster.Level - 1) * 3 + (monster.IsVariant ? 15 : 0);
-        }
-
-        /// <summary>한 마리의 하루 목장 수입. 마을에 좋아하는 자리가 있으면(기분 좋음) 25% 더.</summary>
-        public static int DailyIncome(MonsterInstance monster, MonsterSpec spec, bool isHappy)
-        {
-            int raw = spec.RanchValue + (monster.IsVariant ? 4 : 0) + monster.Level / 3;
-            return (int)Math.Round(raw * (isHappy ? 1.25 : 1.0));
         }
 
         public const int BreedCost = 5;

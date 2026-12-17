@@ -39,6 +39,9 @@ namespace BrambleSong.Village
         /// <summary>창이 닫히면(다시 하기·무대로) 다음 결과가 새로 열리게 지운다.</summary>
         public void Reset() { stamp = -1; }
 
+        // 이번에 연 결과 창에서 "누른 때·흔들림" 도움말을 이미 알렸는지(OnGUI마다 알리지 않게).
+        private bool timingCardAsked;
+
         private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
         private static readonly Color HoldColor = new Color32(160, 200, 230, 255);
         private static readonly Color StampFill = new Color32(60, 48, 34, 255);
@@ -47,6 +50,7 @@ namespace BrambleSong.Village
         {
             openedAt = Time.unscaledTime;
             skipped = false;
+            timingCardAsked = false;
             var ses = concert.Session;
             var r = concert.Result;
             title = concert.Interrupted ? Hud.Text("band.result.title_stopped", "공연을 멈췄어요") : Hud.Text("band.result.title", "공연 끝!");
@@ -235,6 +239,12 @@ namespace BrambleSong.Village
                 UiSkin.Icon(new Rect(nr.x + 5 * s, nr.y + 5 * s, 8 * s, 8 * s), UiIcon.Heart, UiSkin.Accent);
                 Hud.Label(new Rect(nr.x + 18 * s, nr.y + 1 * s, nr.width - 20 * s, nh), text, ns);
                 ny += nh + 2 * s;
+            }
+            // "누른 때·흔들림" 줄이 다 보인 뒤 처음 한 번 그 뜻을 알려 주는 도움말 카드(사용자 12-17 "흔들림은 뭐야").
+            if (!timingCardAsked && concert.HasTimingNote && !Animating)
+            {
+                timingCardAsked = true;
+                BrambleSong.Guide.Tutorial.Report(TutorialSignal.BandTimingShown);
             }
             if (concert.SuggestedOffsetMs.HasValue && !Animating)
             {

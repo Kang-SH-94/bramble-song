@@ -70,7 +70,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 목장 괴물이 오늘 기분 좋은지: 좋아하는 구역이 열렸거나, 오늘 좋아하는 악기 연주를 들었다.
-        /// 수입(DayFlow), 아침 선물(RanchGiftRules), 의뢰(RequestRules), 목장 창이 모두 이 한 곳으로 판단한다.
+        /// 목장 산물(RanchProduceRules), 의뢰(RequestRules), 목장 창이 모두 이 한 곳으로 판단한다.
         /// </summary>
         public static bool IsHappy(SaveData save, MonsterSpec spec, System.Collections.Generic.HashSet<RanchArea> openAreas)
         {
