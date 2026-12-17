@@ -71,7 +71,10 @@ namespace BrambleSong.Logic
             {
                 var o = boxes[i];
                 if (o.Group != group) continue;
-                if (PartialOverlap(c, o) && !Contains(o, c)) return i;
+                // 나중에(위에) 그린 판 안에 다 들어가면 그 판의 글이다. 그 아래 깔린 옛 창(타이틀 메뉴 등)과는 견주지 않는다
+                // (저장 칸 화면의 "자동 저장은…" 글이 뒤에 깔린 타이틀 메뉴 판을 걸쳤다고 잘못 적힌 지적).
+                if (Contains(o, c)) return -1;
+                if (PartialOverlap(c, o)) return i;
             }
             return -1;
         }

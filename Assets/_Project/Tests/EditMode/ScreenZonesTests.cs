@@ -102,5 +102,15 @@ namespace BrambleSong.Tests
             z.Add(10, 10, 150, 200, 0, false);
             Assert.AreEqual(1, z.Spill(120, 100, 80, 16, 0));
         }
+
+        [Test]
+        public void TextInsideTopWindowIgnoresWindowUnderneath()
+        {
+            // 저장 칸 화면(0,0 520×400)이 타이틀 메뉴 판(150,100 240×240) 위에 뜬다. 저장 화면 안의 글이 아래 메뉴 판을 걸쳐도 넘침이 아니다.
+            var z = new ScreenZones();
+            z.Add(150, 100, 240, 240, 0, false);
+            z.Add(0, 0, 520, 400, 0, false);
+            Assert.AreEqual(-1, z.Spill(110, 300, 280, 16, 0));
+        }
     }
 }
