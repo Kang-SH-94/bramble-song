@@ -18,5 +18,17 @@ namespace BrambleSong.Logic
         {
             return prompt == HabitatPrompt.Pole || prompt == HabitatPrompt.Play;
         }
+
+        /// <summary>
+        /// 머리 위 "악기 꺼내기" 안내를 띄울지. 가락을 들을 것(흔적·무리·길 잃은 라비·반딧불·숨은 라비 덤불)이 가까이 있을 때만 띄운다.
+        /// 무리는 구역 어딘가에 있기만 해도 안내가 떠서, 아무것도 없는 평지에서도 "악기 꺼내기"가 계속 보였다(사용자 지적 12-17).
+        /// herdDistance: 꾈 수 있는 무리 중 가장 가까운 한 마리까지 거리(없으면 double.MaxValue). nearestBush: 무언가 숨은 덤불까지 거리(없으면 double.MaxValue).
+        /// </summary>
+        public static bool ShowPlayPrompt(bool trailNear, double herdDistance, bool lostNear, bool fireflyNear, double nearestBush)
+        {
+            if (trailNear || lostNear || fireflyNear) return true;
+            if (herdDistance <= HabitatEventRules.LureRange) return true;
+            return nearestBush < HabitatPhraseBook.HearRange;
+        }
     }
 }
