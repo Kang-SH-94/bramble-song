@@ -2169,7 +2169,7 @@ namespace BrambleSong
             var spec = CalmSpec;
             var s = Session;
             bool fierce = ActiveBush == null;
-            bool variant = random.NextDouble() < 0.06;
+            bool variant = random.NextDouble() < RanchRules.WildVariantChance;
             // 흔적 길 끝에서 만난 괴물은 늘 금빛 변종(따라온 보상).
             bool trailDen = ActiveBush != null && ActiveBush.IsTrailDen;
             if (trailDen)
