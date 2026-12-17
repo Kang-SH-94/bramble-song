@@ -127,6 +127,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SongUseCardShowsOnceWhenFirstSongHeard()
+        {
+            // 돌이 가르쳐 준 가락을 어디에 쓰는지 모른다는 지적: 처음 새 가락을 들으면 쓰임을 카드로 한 번 알린다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.SongHeard));
+            Assert.AreEqual("tutorial.once.song", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.SongHeard), "두 번째 가락부터는 안 뜬다");
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };

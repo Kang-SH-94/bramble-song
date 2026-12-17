@@ -10,6 +10,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 # (찾을 글 정규식, 대신 쓸 것). 새로 알게 된 폐기 API는 여기 한 줄씩 더한다.
 RULES = [
     (r"\bFindObjectOfType\b", "FindAnyObjectByType 또는 FindFirstObjectByType"),
+    (r"\.GetInstanceID\(", "GetEntityId 또는 RuntimeHelpers.GetHashCode (Unity 6.7에서 GetInstanceID는 오류)"),
     (r"\bFindObjectsOfType\b", "FindObjectsByType"),
     (r"\bFindSceneObjectsOfType\b", "FindObjectsByType"),
     (r"\.velocity\b", "Rigidbody2D.linearVelocity"),

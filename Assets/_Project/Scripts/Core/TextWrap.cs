@@ -39,7 +39,8 @@ namespace BrambleSong
                     h = h * 31 + Width;
                     h = h * 31 + FontSize;
                     h = h * 31 + (int)Style;
-                    h = h * 31 + (Font != null ? Font.GetInstanceID() : 0);
+                    // GetInstanceID는 Unity 6.7에서 폐기(오류). 글꼴 객체 해시로 충분하다(같은 글꼴이면 같은 값).
+                    h = h * 31 + (Font != null ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Font) : 0);
                     return h;
                 }
             }
