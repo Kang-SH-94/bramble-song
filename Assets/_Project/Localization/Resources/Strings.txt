@@ -1079,6 +1079,9 @@ node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵�
 node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
 node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
 node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
+zone.pole.label.locked	노래 자리 · 악보 곡을 배우면 여기서 불어요	Song spot · Learn a song to play it here	歌の場所・楽譜の曲を覚えたらここで奏でよう	歌唱点 · 学会乐谱曲后在这里演奏
+zone.pole.label	노래 자리 · 악보 곡을 불면 구역에 퍼져요	Song spot · Play a song to spread it through the area	歌の場所・楽譜の曲を奏でると区域に広がる	歌唱点 · 演奏乐谱曲会传遍整个区域
+zone.pole.label.done	노래 자리 · 오늘은 노래가 퍼졌어요	Song spot · Your song already spread today	歌の場所・今日はもう歌が広がった	歌唱点 · 今天歌声已经传开了
 zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
 zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}	The song spreads and hiding places rustle! Mel +{0}	歌が広がり、隠れ場所が揺れた！メル +{0}	歌声传开，藏身处都摇动了！梅尔 +{0}
 zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
@@ -1117,3 +1120,4 @@ play.bush_fav_n	덤불: 좋아하는 가락! 재료 +{0}	Bush: favorite tune! Ma
 play.bush_trace	덤불: 라비 흔적을 찾았어요	Bush: found a Labi trace	茂み：ラビの痕跡を見つけた	灌木：发现了拉比的痕迹
 play.target_listen	숨은 라비가 귀를 기울여요 {0}/{1}	The hidden Labi is listening {0}/{1}	隠れたラビが耳を傾けている {0}/{1}	藏着的拉比在倾听 {0}/{1}
 habitat.keep_playing	라비가 듣고 있어요. 끊지 말고 {0}토막 이어서 들려줘요.	The Labi is listening. Keep playing {0} phrases without stopping.	ラビが聴いています。止めずに{0}フレーズ続けて聴かせて。	拉比在听。不要停，连续演奏{0}段旋律。
+tutorial.once.song	돌이 가르쳐 준 가락은 '들은 가락'으로 적혀요.\n마을 악기 공방에서 악보로 만들면 쓸 수 있어요.\n서식지에서 악기를 들고 그 곡의 세 토막을 순서대로 불면 곡의 힘이 생겨요.\n바람의 노래는 숨은 라비 덤불을 흔들고, 메아리 노래는 흔적을 모두 드러내요.\n덤불에 덮인 샛길 곁에서 불면 길이 열리고, 확성기 기둥(노래 자리) 곁에서 불면 구역 전체에 퍼져요.\n마을 무대 공연에서도 그 곡을 연주할 수 있어요.	The stone's tune is saved as a heard tune.\nTurn it into sheet music at the village instrument workshop to use it.\nIn a habitat, raise your instrument and play the song's three phrases in order to call up its power.\nThe Wind Song shakes bushes hiding Labi, and the Echo Song reveals every trace.\nPlay it beside an overgrown side path to open it, or by a loudspeaker pole (song spot) to spread it through the whole area.\nYou can also perform it in village stage concerts.	石が教えてくれた調べは「聞いた調べ」として記録されます。\n村の楽器工房で楽譜にすると使えるようになります。\n生息地で楽器を構え、その曲の三つのフレーズを順に吹くと曲の力が生まれます。\n風の歌は隠れたラビの茂みを揺らし、こだまの歌は痕跡をすべて見せます。\n草に覆われた脇道のそばで吹くと道が開き、拡声器の柱（歌の場所）のそばで吹くと区域全体に広がります。\n村の舞台の公演でもその曲を演奏できます。	石头教你的旋律会记为“听过的旋律”。\n在村子的乐器工坊把它做成乐谱后就能使用。\n在栖息地举起乐器，按顺序吹出这首曲子的三段旋律，就会产生曲子的力量。\n风之歌会让藏着拉比的灌木摇动，回声之歌会显出所有痕迹。\n在被灌木遮住的小路旁吹奏能打开小路，在扩音柱（歌唱点）旁吹奏会传遍整个区域。\n也能在村子的舞台公演中演奏这首曲子。

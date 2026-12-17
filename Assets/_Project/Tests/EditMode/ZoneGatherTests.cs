@@ -79,5 +79,14 @@ namespace BrambleSong.Tests
             }
             foreach (var k in used) Assert.Less(k, 100, "서식지 번호(×100)와 겹친다");
         }
+
+        [Test]
+        public void PolePromptOnlyWhenASongIsKnown()
+        {
+            // 아는 악보 곡이 없는데 노래 자리에서 "악기 꺼내 곡 부르기"가 떠서 왜 뜨는지 몰랐다(사용자 질문).
+            Assert.IsFalse(ZoneGatherRules.ShowPolePrompt(0, false));
+            Assert.IsTrue(ZoneGatherRules.ShowPolePrompt(1, false));
+            Assert.IsFalse(ZoneGatherRules.ShowPolePrompt(2, true), "오늘 이미 퍼졌으면 말풍선 없음");
+        }
     }
 }
