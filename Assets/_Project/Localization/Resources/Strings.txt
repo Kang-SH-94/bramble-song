@@ -1382,3 +1382,10 @@ boss.skill.croc	늪물 꼬리치기	Swamp Tail Slap	ぬまの尾うち	沼泽甩
 boss.skill.songbird	덤불의 노래	Bramble Song	いばらの歌	荆棘之歌
 boss.start	공연 시작	Start Concert	演奏開始	开始演出
 boss.quit	그만두기	Quit	やめる	放弃
+boss.gate.ready	흔적 끝 덤불에서 큰 기척이 느껴져요. 흔적 우두머리예요!	A great presence stirs in the bush at the trail's end. It's the Trail Boss!	足跡の先の茂みに大きな気配。足跡の主です！	足迹尽头的灌木里有强大的气息。是足迹之主！
+boss.gate.hidden	이 흔적의 주인은 아직 모습을 드러내지 않아요 ({0})	The trail's master isn't showing itself yet ({0})	足跡の主はまだ姿を見せません（{0}）	足迹之主还没有现身（{0}）
+boss.gate.tutorial	튜토리얼을 먼저 마쳐요	finish the tutorial first	まずチュートリアルを終えよう	先完成教程
+boss.gate.companion	동료를 데려와요	bring a companion	仲間を連れてこよう	带上伙伴
+boss.gate.concert	마을 무대에서 공연을 한 번 해 봐요	play one concert on the village stage	村のステージで一度演奏してみよう	先在村子舞台演出一次
+boss.gate.instrument	좋아하는 악기가 필요해요: {0}	needs its favorite instrument: {0}	好きな楽器が必要：{0}	需要它喜欢的乐器：{0}
+boss.gate.level	목동 Lv{0} 필요	Shepherd Lv{0} needed	牧者Lv{0}が必要	需要牧者Lv{0}
