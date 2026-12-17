@@ -50,7 +50,7 @@ namespace BrambleSong
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
             actBack = Loc.Get("level.window.close");
             sourceNames.Clear(); sourceValues.Clear();
-            Add("level.src.tame", Loc.Format("level.src.tame_value", ShepherdLevelRules.ExpPerStar));
+            Add("level.src.tame", Loc.Format("level.src.tame_value", ShepherdLevelRules.TameExpOfGrade(1), ShepherdLevelRules.TameExpOfGrade(ShepherdLevelRules.MaxGrade))); // 등급 표의 처음~끝(★1~★6)
             Add("level.src.first", Loc.Format("level.src.first_value", ShepherdLevelRules.FirstFriendMultiplier));
             Add("level.src.fierce", "+" + ShepherdLevelRules.FierceCalmExp);
             Add("level.src.concert", Loc.Format("level.src.concert_value", ShepherdLevelRules.ConcertExp));

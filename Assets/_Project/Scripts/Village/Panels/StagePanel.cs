@@ -246,7 +246,7 @@ namespace BrambleSong.Village
                 comboLine = sb.ToString();
             }
 
-            int coins = BandRules.PreviewCoins(members, combos);
+            int coins = ShepherdLevelRules.ScaleIncome(BandRules.PreviewCoins(members, combos), ShepherdLevelRules.Level(Ctx.Save)); // 공연 때 받는 값과 같게 레벨 배율을 곱한다
             concertReason = canPlay == ConcertResult.Played ? null : ConcertReason(canPlay);
             rewardLine = check == ConcertResult.AlreadyPlayed
                 ? VillageText.Get("band.reward.done", "오늘 보상은 받았어요 · 기록 도전은 몇 번이고 할 수 있어요")
@@ -575,7 +575,7 @@ namespace BrambleSong.Village
             weeklyTarget = SongName((BandSongId)w.Song) + " · " + DifficultyName((BandDifficulty)w.Difficulty) + " "
                 + BandChart.KeyCount((BandDifficulty)w.Difficulty) + VillageText.Get("band.keys", "키");
             weeklyCond = WeeklyConditionText(w);
-            weeklyReward = VillageText.Format("band.weekly.reward", "보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알", BandWeeklyRules.RewardCoins(w), BandWeeklyRules.FangReward);
+            weeklyReward = VillageText.Format("band.weekly.reward", "보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알", BandWeeklyRules.RewardCoins(w, Ctx.Save), BandWeeklyRules.FangReward);
             weeklyState = w.Done ? VillageText.Get("band.weekly.state_done", "이번 주 의뢰를 깼어요! 다음 주에 새 의뢰가 와요")
                 : VillageText.Get("band.weekly.state_open", "오늘 공연 보상을 받은 뒤에도 의뢰는 도전할 수 있어요");
             weeklyPickLabel = VillageText.Get("band.weekly.pick", "이 곡으로 맞추기");

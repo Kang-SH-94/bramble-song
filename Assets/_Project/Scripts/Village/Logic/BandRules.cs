@@ -342,6 +342,8 @@ namespace BrambleSong.Logic
             Members(save, members);
             Combos(members, song, combos);
             coins = (int)System.Math.Round(PreviewCoins(members, combos) * System.Math.Max(0, multiplier));
+            // 목동 레벨 배율(12-17 재화 개편): 뒤 단계 값이 오르는 만큼 공연 벌이도 오른다.
+            coins = ShepherdLevelRules.ScaleIncome(coins, ShepherdLevelRules.Level(save));
             save.Coins += coins;
             save.ConcertDay = save.Day;
             save.ConcertsDone++;

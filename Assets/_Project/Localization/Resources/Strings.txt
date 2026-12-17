@@ -321,7 +321,7 @@ level.window.sources	경험치 얻는 곳	Ways to earn EXP	経験値の手に入
 level.window.table	레벨별로 열리는 것	Unlocks by level	レベルで開くもの	按等级开放
 level.window.next	다음	Next	次	下一个
 level.src.tame	라비 테이밍	Taming a Labi	ラビのテイム	驯服拉比
-level.src.tame_value	★ × {0}	★ × {0}	★ × {0}	★ × {0}
+level.src.tame_value	+{0}~{1}	+{0}~{1}	+{0}~{1}	+{0}~{1}
 level.src.first	처음 친구가 된 종	First of a species	初めて友達になった種	第一次成为朋友的种类
 level.src.first_value	{0}배	×{0}	{0}倍	{0}倍
 level.src.fierce	사나운 라비 달래기	Calming a fierce Labi	荒ぶるラビをなだめる	安抚凶猛拉比

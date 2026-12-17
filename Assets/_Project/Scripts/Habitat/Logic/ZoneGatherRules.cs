@@ -63,10 +63,13 @@ namespace BrambleSong.Logic
             }
         }
 
-        /// <summary>한 번 줍는 양: 기본 2, 수정은 3, 구역이 깊을수록 1씩 더(깊이 들어갈 이유).</summary>
+        /// <summary>
+        /// 한 번 줍는 양: 기본 1, 수정은 2, 구역이 깊을수록 1씩 더(깊이 들어갈 이유).
+        /// 12-17 재화 개편으로 1씩 줄였다(덤불 재료와 함께 너무 빨리 쌓였다).
+        /// </summary>
         public static int AmountOf(TerrainNode n, int zone)
         {
-            return (n == TerrainNode.Crystal ? 3 : 2) + System.Math.Max(0, zone);
+            return (n == TerrainNode.Crystal ? 2 : 1) + System.Math.Max(0, zone);
         }
 
         public static string SpriteKey(TerrainNode n)
