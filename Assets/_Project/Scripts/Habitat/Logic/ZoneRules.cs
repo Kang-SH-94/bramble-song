@@ -67,6 +67,30 @@ namespace BrambleSong.Logic
     }
 
     /// <summary>구역 땅 지도(64×36 칸).</summary>
+    /// <summary>막힌 길의 막힘 물건(바위 등)이 차지하는 칸.</summary>
+    public static class ZoneLockRules
+    {
+        /// <summary>
+        /// 막힘 그림이 놓인 두 칸(길 폭 2). 그림만 두고 칸을 안 막아 목동이 바위를 뚫고 지나갔다(사용자 지적).
+        /// 위(1) 출구는 가장자리 한 칸 안쪽 줄, 아래(0)는 가장자리 줄, 옆(2·3)은 가장자리 열의 위아래 두 칸.
+        /// </summary>
+        public static GridPoint[] Cells(ZoneExit e)
+        {
+            switch (e.Side)
+            {
+                case 1: return new[] { new GridPoint(e.At.X, e.At.Y - 1), new GridPoint(e.At.X + 1, e.At.Y - 1) };
+                case 0: return new[] { new GridPoint(e.At.X, e.At.Y), new GridPoint(e.At.X + 1, e.At.Y) };
+                default: return new[] { new GridPoint(e.At.X, e.At.Y), new GridPoint(e.At.X, e.At.Y + 1) };
+            }
+        }
+
+        /// <summary>그 칸을 막아야 하는지: 막힌 길이고 지금 동료로 못 여는 때만. 열 수 있으면 밀려난(열린) 그림이라 지나간다.</summary>
+        public static bool BlocksWay(ZoneExit e, bool partyCanOpen)
+        {
+            return e.Locked && !partyCanOpen;
+        }
+    }
+
     public sealed class ZoneMap
     {
         public const int W = HabitatCatalog.Width;

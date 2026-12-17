@@ -229,6 +229,35 @@ namespace BrambleSong.Tests
             Assert.Greater(events, 0);
         }
 
+        [Test]
+        public void LockedPathBoulderBlocksButExitPromptStillReachable()
+        {
+            // 막힌 길 바위 그림을 목동이 뚫고 지나간 버그: 바위 칸을 막아도 그 앞에서 출구 말풍선(2.4칸)이 떠야 한다.
+            foreach (var h in Habitats)
+            {
+                var z1 = HabitatCatalog.Zone(h, 1);
+                var e = Find(z1, ZoneExitKind.Next);
+                Assert.IsTrue(ZoneLockRules.BlocksWay(e, false));
+                Assert.IsFalse(ZoneLockRules.BlocksWay(e, true), "동료로 열 수 있으면 지나간다");
+                var layout = HabitatLayout.Generate(z1);
+                var cells = ZoneLockRules.Cells(e);
+                foreach (var c in cells) Assert.IsFalse(layout.IsBlocked(c.X, c.Y), h + " 바위 칸이 원래 길이어야 막는 뜻이 있다");
+                foreach (var c in cells) layout.BlockCell(c.X, c.Y);
+                // 바위 바로 앞(안쪽) 칸에 설 수 있고, 그 자리에서 출구까지 2.4칸 안
+                bool standable = false;
+                foreach (var c in cells)
+                {
+                    int fx = c.X, fy = e.Side == 1 ? c.Y - 1 : e.Side == 0 ? c.Y + 1 : c.Y;
+                    if (e.Side == 2) fx = c.X + 1;
+                    if (e.Side == 3) fx = c.X - 1;
+                    if (layout.IsBlocked(fx, fy)) continue;
+                    double d = System.Math.Sqrt((fx - e.At.X) * (fx - e.At.X) + (fy - e.At.Y) * (fy - e.At.Y));
+                    if (d < 2.4) standable = true;
+                }
+                Assert.IsTrue(standable, h + " 바위 앞에 서서 막힌 까닭을 볼 수 있어야 한다");
+            }
+        }
+
         private static ZoneExit Find(HabitatSpec zone, ZoneExitKind kind)
         {
             foreach (var e in zone.Exits) if (e.Kind == kind) return e;

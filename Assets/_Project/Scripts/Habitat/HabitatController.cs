@@ -249,6 +249,13 @@ namespace BrambleSong
             Player.WalkFps = 8;
             BuildCompanions(start);
             Exits.RefreshLocks(HabitatGates.Party(Companions)); // 동료가 열 수 있는 막힌 길은 열린 그림으로
+            // 못 여는 막힌 길은 바위 칸을 실제로 막는다(그림만 있어 뚫고 지나간 버그). 앞에 서면 출구 말풍선(UseRange)으로 무엇이 막는지 알려 준다.
+            var lockParty = HabitatGates.Party(Companions);
+            foreach (var e in Exits.Exits)
+            {
+                if (!ZoneLockRules.BlocksWay(e, GateRules.CanOpen(e.LockKind, lockParty))) continue;
+                foreach (var c in ZoneLockRules.Cells(e)) layout.BlockCell(c.X, c.Y);
+            }
             if (Guard != null) SpawnGuard();
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
