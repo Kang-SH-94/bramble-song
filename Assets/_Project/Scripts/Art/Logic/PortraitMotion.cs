@@ -65,6 +65,19 @@ namespace BrambleSong.Logic
         /// </summary>
         public const float SmoothUnitDivisor = 60f;
 
+        /// <summary>
+        /// 매끈한 큰 그림에서 부위(머리·귀·꼬리·다리)가 몸에서 따로 움직이는 양의 비율. 그림 전체(뛰기·떨기)와 숨은 그대로 둔다.
+        /// 왜: 수채 그림은 한 장을 잘라 만든 부위라, 머리를 픽셀 초상만큼(최대 2칸 ≈ 9픽셀) 옮기면 목이 몸에 파고들거나
+        /// 잘린 자리가 계단처럼 보였다(12-17 소감). 0.35면 고개 끄덕임이 약 3픽셀로, 움직임은 보이고 이음매는 안 보인다.
+        /// </summary>
+        public const float SmoothPartScale = 0.35f;
+
+        /// <summary>부위 움직임 배율: 매끈한 그림이면 SmoothPartScale, 픽셀 그림은 1(칸 단위라 이음매가 없다).</summary>
+        public static float PartScale(bool smooth)
+        {
+            return smooth ? SmoothPartScale : 1f;
+        }
+
         /// <summary>움직임 한 칸의 크기(텍스처 픽셀). 픽셀 그림(smooth=false)은 늘 1.</summary>
         public static float MotionUnit(float canvasHeight, bool smooth)
         {
