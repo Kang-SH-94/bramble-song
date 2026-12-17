@@ -76,10 +76,16 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData { Day = 4 };
             Assert.AreEqual("neighbor.daon.empty", NeighborRules.Line(s, NeighborId.Daon, 0).Key);
-            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "bear" });
+            // 꿀곰은 특별 궁합 짝(늑대)이 있어 그 귀띔이 먼저 나오므로, 짝이 없는 솜털쥐로 "좋아하는 악기" 귀띔을 본다.
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse" });
             var d = NeighborRules.Line(s, NeighborId.Daon, 0);
             Assert.AreEqual("neighbor.daon.likes", d.Key);
-            Assert.AreEqual("bear", d.Monster);
+            Assert.AreEqual("mouse", d.Monster);
+            s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "bear" });
+            var pair = NeighborRules.Line(s, NeighborId.Daon, 0);
+            Assert.AreEqual("neighbor.daon.special_one", pair.Key, "특별 궁합 짝 귀띔이 첫마디");
+            Assert.AreEqual("bear", pair.Monster);
+            Assert.AreEqual("wolf", pair.Monster2);
             var so = NeighborRules.Line(s, NeighborId.Soso, 0);
             Assert.AreEqual("neighbor.soso.peddler_next", so.Key);
             Assert.AreEqual(PeddlerRules.NextVisit(4), so.Number);
@@ -96,7 +102,7 @@ namespace BrambleSong.Tests
             {
                 "neighbor.bori.build_workshop", "neighbor.bori.drum", "neighbor.bori.harp", "neighbor.bori.build_nursery",
                 "neighbor.miru.rumor_time", "neighbor.miru.rumor_weather", "neighbor.miru.rumor_any", "neighbor.miru.all_met",
-                "neighbor.daon.empty", "neighbor.daon.likes", "neighbor.soso.ready", "neighbor.soso.peddler_here", "neighbor.soso.peddler_next",
+                "neighbor.daon.empty", "neighbor.daon.likes", "neighbor.daon.special_both", "neighbor.daon.special_one", "neighbor.soso.ready", "neighbor.soso.peddler_here", "neighbor.soso.peddler_next",
             };
             foreach (var k in keys) StringAssert.Contains("\n" + k + "\t", table, k);
             foreach (NeighborId id in System.Enum.GetValues(typeof(NeighborId)))

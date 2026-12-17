@@ -715,6 +715,8 @@ habitat.calm_motif	좋아하는 가락을 찾았어요! 편안함이 크게 올�
 habitat.calm_tastes_saved	알아낸 취향을 도감에 적었어요.	Tastes you learned were added to the guide.	わかった好みを図鑑に書きました。	已将了解到的喜好记入图鉴。
 calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: {0}	最爱旋律：{0}
 dex.calm_tastes	알아낸 취향: {0}	Tastes: {0}	わかった好み: {0}	已知喜好：{0}
+dex.band_pair	무대 짝: {0} · {1}	Stage partner: {0} · {1}	舞台の相棒: {0} · {1}	舞台搭档：{0} · {1}
+dex.band_pair_unknown	무대에서 함께 노래할 짝이 있는 것 같아요	It seems to have a partner to sing with on stage	舞台で一緒に歌う相棒がいるみたい	它似乎有个能一起在舞台上唱歌的搭档
 trail.enter	입구 근처에 반짝이는 흔적이 있어요. 따라가 보세요.	There are glinting tracks near the entrance. Try following them.	入り口の近くにきらめく足あとがあります。たどってみましょう。	入口附近有闪闪发亮的痕迹。跟着看看吧。
 trail.direction	반짝이는 흔적이에요. {0} 쪽으로 이어져요.	Glinting tracks. They lead {0}.	きらめく足あとです。{0}へ続いています。	闪亮的痕迹。往{0}延伸。
 trail.species	{0}의 흔적이에요. 금빛 털이 섞여 있어요! {1} 쪽으로 이어져요.	Tracks of {0}, with golden fur mixed in! They lead {1}.	{0}の足あとです。金色の毛が混じっています！{1}へ続いています。	是{0}的痕迹，还夹着金色的毛！往{1}延伸。
@@ -814,6 +816,8 @@ neighbor.miru.story.2	기록 마지막 장이에요. "모든 라비와 마음이
 neighbor.daon.story.0	엄마 아빠는 큰 도시에서 일해요. 마을에 라비가 돌아오면 같이 산댔어요.	Mom and Dad work in the big city. They said we'd all live together again when the Labi come back.	ママとパパは大きな町で働いてるの。村にラビが戻ったら、いっしょに暮らすって。	爸爸妈妈在大城市工作。他们说等拉比回到村里，就一起生活。
 neighbor.daon.story.1	라비가 노래한다는 거 진짜예요? 태어나서 한 번도 못 들어 봤어요.	Is it true that Labi sing? I've never heard it, not once in my whole life.	ラビが歌うってほんと？ 生まれてから一度も聴いたことないよ。	拉比会唱歌是真的吗？我从出生起一次都没听过。
 neighbor.daon.story.2	어젯밤에 목장 라비가 흥얼거리는 걸 들었어요! 엄마한테 편지 쓸 거예요!	Last night I heard a ranch Labi humming! I'm going to write to Mom!	ゆうべ、牧場のラビが鼻歌を歌ってるのを聴いたよ！ ママに手紙を書くんだ！	昨晚我听到牧场的拉比在哼歌！我要给妈妈写信！
+neighbor.daon.special_both	{0}, {5}. 둘이 같이 흥얼거렸어요! 무대에 같이 세우면 처음 듣는 노래가 나올 것 같아요!	{0} and {5} were humming together! Put them on stage and a brand-new song might come out!	{0}と{5}が柵のところで一緒に鼻歌を歌ってたよ！舞台に一緒に立たせたら、聞いたことない歌が出てきそう！	我听到{0}和{5}在栅栏边一起哼歌！让它们一起上台，说不定会唱出从没听过的歌！
+neighbor.daon.special_one	목장의 {0}, 자꾸 누굴 찾는 것 같아요. 아마 {5}일 거예요. 데려오면 둘이 같이 노래할지도 몰라요!	{0} keeps looking around for {5}. If you bring {5} home, maybe they'll sing together!	{0}がずっと{5}を探してるみたい。{5}を連れてきたら、一緒に歌うかも！	{0}一直在找{5}。要是把{5}带回来，说不定它们会一起唱歌！
 neighbor.soso.story.0	마을이 한창일 땐 편지가 하루에 백 통도 넘었대요. 지금은 떠난 분들께 가는 편지뿐이에요.	When the village was thriving, over a hundred letters came a day. Now they all go to people who left.	村がにぎやかだったころは、手紙が一日百通を超えたそうです。今は去った人あての手紙ばかり。	听说村子兴旺时，一天有一百多封信。现在只剩寄给离开的人的信了。
 neighbor.soso.story.1	주소 없는 편지가 한 통 있어요. 겉봉엔 "다음 목동에게"라고만 적혀 있고요.	I have one letter with no address. The envelope just says "To the next herder."	宛先のない手紙が一通あるんです。封筒には「次の牧人へ」とだけ。	我有一封没有地址的信。信封上只写着“致下一位牧人”。
 neighbor.soso.story.2	이제 드릴게요. 옛 목동의 편지예요. "노래는 사라진 게 아니라 흩어졌을 뿐. 라비들이 기억하고 있다네."	This is yours now. From the old herder: "The song isn't gone, only scattered. The Labi remember."	どうぞ、昔の牧人の手紙です。「歌は消えたのではなく、散っただけ。ラビたちが覚えている」	给你，这是从前那位牧人的信：“歌没有消失，只是散落了。拉比们都记得。”

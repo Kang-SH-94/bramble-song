@@ -92,6 +92,10 @@ namespace BrambleSong.Tests
                     Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
             }
             Assert.AreEqual(5, BandSongUnlocks.Special.Length);
+            // 한 종은 특별 궁합 하나에만: 도감·이웃이 "이 라비의 짝"을 하나로 말할 수 있게.
+            var seen = new HashSet<string>();
+            foreach (var sp in BandSongUnlocks.Special)
+                foreach (var species in sp.Species) Assert.IsTrue(seen.Add(species), species + "가 특별 궁합 둘에 든다");
         }
 
         [Test]
@@ -101,6 +105,27 @@ namespace BrambleSong.Tests
             foreach (var id in BandSongBook.Order)
                 if (BandScoreBook.Get(id) != null && id != BandSongId.Festival)
                     Assert.IsFalse(BandSongBook.IsUnlocked(s, id), id + "는 처음엔 잠겨 있다");
+        }
+
+        [Test]
+        public void DaonCluePrefersPairsYouCanTryNow()
+        {
+            var s = new SaveData { Day = 0 };
+            string owned, missing;
+            Assert.IsNull(BandSongUnlocks.ClueForRanch(s, out owned, out missing), "목장이 비면 귀띔 없음");
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "wolf" });
+            var one = BandSongUnlocks.ClueForRanch(s, out owned, out missing);
+            Assert.AreEqual(BandSongId.CaveOath, one.Song);
+            Assert.AreEqual("wolf", owned);
+            Assert.AreEqual("bear", missing, "한 종만 있으면 모자란 짝을 알려 준다");
+            s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "deer" });
+            s.Ranch.Add(new MonsterInstance { Id = 3, SpeciesId = "moth" });
+            var both = BandSongUnlocks.ClueForRanch(s, out owned, out missing);
+            Assert.AreEqual(BandSongId.FireflyPath, both.Song, "둘 다 있는 짝을 먼저");
+            Assert.IsNull(missing);
+            s.FoundSpecialCombos.Add(both.Id);
+            Assert.AreEqual(BandSongId.CaveOath, BandSongUnlocks.ClueForRanch(s, out owned, out missing).Song, "이룬 것은 빼고");
+            Assert.AreEqual("wolf", BandSongUnlocks.PartnerOf(BandSongUnlocks.SpecialWith("bear"), "bear"));
         }
 
         [Test]

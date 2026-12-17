@@ -207,6 +207,12 @@ namespace BrambleSong
                     y = Line(dx, y, dw, s, Hud.Format("dex.needs_companion", "함께 가야 할 동료: {0}", HintText.MonsterName(spec.RequiredCompanionId)), st);
                 if (spec.RequiredArea != RanchArea.None)
                     y = Line(dx, y, dw, s, Hud.Format("dex.needs_area", "목장에 있어야 할 구역: {0}", HintText.AreaName(spec.RequiredArea)), st);
+                // 특별 궁합 단서: 이룬 뒤에는 짝과 곡을, 그 전에는 "짝이 있다"는 것만(누구인지는 이웃·목장 합주·수수께끼로 찾는다).
+                var special = BandSongUnlocks.SpecialWith(id0);
+                if (special != null)
+                    y = Line(dx, y, dw, s, save.FoundSpecialCombos.Contains(special.Id)
+                        ? Hud.Format("dex.band_pair", "무대 짝: {0} · {1}", HintText.MonsterName(BandSongUnlocks.PartnerOf(special, id0)), Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
+                        : Hud.Text("dex.band_pair_unknown", "무대에서 함께 노래할 짝이 있는 것 같아요"), st);
             }
             if (d.KnowsInstrument)
                 y = Line(dx, y, dw, s, Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)), st);
