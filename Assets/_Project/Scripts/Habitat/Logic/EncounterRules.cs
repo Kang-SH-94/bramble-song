@@ -62,12 +62,17 @@ namespace BrambleSong.Logic
         /// (이미 살핀 빈 덤불에 [E] 안내가 떠도 누르면 아무 일도 없던 버그).
         /// </summary>
         /// <param name="hasActiveTarget">아직 달래지 않은 숨은 괴물이 있다</param>
-        /// <param name="hasTrace">흔적(단서)이 있다. 흔적은 다시 읽을 수 있다</param>
+        /// <param name="hasTrace">흔적(단서)이 있다. 이번 방문에 한 번 읽으면 도감에 남으니 다시 띄우지 않는다</param>
         /// <param name="gatheredToday">오늘 이 자리의 재료를 이미 주웠다</param>
         /// <param name="examined">이번 방문에서 이미 살폈다</param>
         public static bool BushHasSomething(bool hasActiveTarget, bool hasTrace, bool gatheredToday, bool examined)
         {
-            return hasActiveTarget || hasTrace || !gatheredToday || !examined;
+            // 재료를 오늘 이미 주웠고 흔적도 이번에 읽었으면 더 얻을 것이 없다. 예전엔 흔적 덤불이면
+            // 늘 true여서 다 뒤진 덤불에 "[E] 덤불 살피기"가 남았다(사용자 지적). 또 같은 날 다시 들렀을 때
+            // 재료를 이미 준 빈 덤불도 "처음 살핌"이라는 이유만으로 안내가 떴는데, 얻을 것이 없으니 뺀다.
+            if (hasActiveTarget) return true;
+            if (!gatheredToday) return true;
+            return hasTrace && !examined;
         }
 
         /// <summary>

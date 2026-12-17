@@ -215,10 +215,12 @@ namespace BrambleSong.Tests
         {
             // 이미 살핀 빈 덤불(오늘 재료도 주움)은 [E] 안내를 띄우지 않는다. 누르면 아무 일도 없기 때문이다.
             Assert.IsFalse(EncounterRules.BushHasSomething(false, false, true, true));
-            Assert.IsTrue(EncounterRules.BushHasSomething(false, false, true, false), "처음 살피는 덤불");
+            Assert.IsFalse(EncounterRules.BushHasSomething(false, false, true, false), "재료를 오늘 이미 준 빈 덤불은 처음 살펴도 얻을 것이 없음");
             Assert.IsTrue(EncounterRules.BushHasSomething(false, false, false, true), "오늘 아직 안 주운 자리");
             Assert.IsTrue(EncounterRules.BushHasSomething(true, false, true, true), "숨은 괴물이 남아 있음");
-            Assert.IsTrue(EncounterRules.BushHasSomething(false, true, true, true), "흔적은 다시 읽을 수 있음");
+            Assert.IsTrue(EncounterRules.BushHasSomething(false, true, true, false), "아직 안 읽은 흔적");
+            Assert.IsFalse(EncounterRules.BushHasSomething(false, true, true, true), "재료도 주웠고 흔적도 읽은 덤불(다 뒤진 덤불)");
+            Assert.IsTrue(EncounterRules.BushHasSomething(true, true, true, true), "숨은 라비는 다 뒤져도 남는다");
         }
     }
 }
