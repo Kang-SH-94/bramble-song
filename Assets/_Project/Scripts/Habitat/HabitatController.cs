@@ -2344,6 +2344,12 @@ namespace BrambleSong
         /// <summary>샛길 이정표에서 이 거리(타일) 안에서 악보 곡을 불면 샛길이 열린다.</summary>
         public const float SideSongRange = 5f;
 
+        /// <summary>이정표에 적힌 글(어디로 가는 길인지). 이정표 곁에 서면 HabitatScreen이 이정표 위에 띄운다.</summary>
+        public string SignText(ZoneExit e)
+        {
+            return ExitPrompt(e);
+        }
+
         private string ExitPrompt(ZoneExit e)
         {
             if (e.Kind == ZoneExitKind.Village) return Hud.Text("habitat.prompt.leave", "서식지 나가기");

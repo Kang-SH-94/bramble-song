@@ -47,6 +47,7 @@ namespace BrambleSong
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
             DrawPrompt(root, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
@@ -284,6 +285,46 @@ namespace BrambleSong
                 lineStyle.normal.textColor = tc;
             }
             GUI.color = c0;
+        }
+
+        /// <summary>이정표 곁(타일)에 서면 이정표 위에 어디로 가는 길인지 띄운다.</summary>
+        public const float SignReadRange = 3f;
+        // 이정표 글은 언어가 바뀌거나 구역이 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지, 작업 규칙 1번).
+        private string[] signLabels;
+        private object signExitsOf;
+        private Language signLang;
+
+        /// <summary>
+        /// 이정표 위 이름표. 이정표는 길 끝에서 몇 칸 안쪽에 서 있어, 그 곁에 서도 아무 글이 없었다(사용자 지적: 표지판인데 정보가 없다).
+        /// 길 끝(나가기 말풍선이 뜨는 곳)에 섰을 때는 말풍선이 같은 글을 보여 주니 이름표는 숨긴다.
+        /// </summary>
+        private void DrawSignLabels(GameRoot root, Rect area, float s)
+        {
+            var exits = ctrl.Exits;
+            if (exits == null || exits.Exits.Count == 0) return;
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (signLabels == null || !ReferenceEquals(signExitsOf, exits) || lang != signLang || signLabels.Length != exits.Exits.Count)
+            {
+                signExitsOf = exits;
+                signLang = lang;
+                signLabels = new string[exits.Exits.Count];
+                for (int i = 0; i < signLabels.Length; i++) signLabels[i] = ctrl.SignText(exits.Exits[i]);
+            }
+            Vector2 player = ctrl.Player.transform.position;
+            var st = Hud.Style(10, TextAnchor.MiddleCenter);
+            for (int i = 0; i < exits.Exits.Count; i++)
+            {
+                var e = exits.Exits[i];
+                if (e == ctrl.ExitHere) continue;
+                Vector2 at = HabitatExits.SignSpot(e);
+                if (Vector2.Distance(player, at) > SignReadRange) continue;
+                var p = root.View.WorldToGui(new Vector3(at.x, at.y + 1.6f, 0));
+                float w = Hud.TextWidth(signLabels[i], st) + 12 * s, h = 16 * s;
+                var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
+                    Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
+                Hud.PlainBox(r, 0.8f);
+                Hud.Label(r, signLabels[i], st);
+            }
         }
 
         /// <summary>얻은 자리(덤불·재료 자리) 위로 "갈대 +2"가 떠오르며 흐려진다. 글은 얻을 때 한 번 만든 것을 그대로 쓴다.</summary>
