@@ -299,6 +299,9 @@ namespace BrambleSong
         /// <summary>화면 아래 조작 안내 띠(어두운 바탕 + 위쪽 나무색 선).</summary>
         public static void Strip(Rect r, float px)
         {
+            // 키 안내 띠도 판 자리로 적는다(HudZones). 안 적으면 띠에 가린 창·안내가 "화면겹침"으로 안 잡혀
+            // 사용자가 사진으로 알려 줄 때까지 몰랐다(타이틀 "새로 시작" 경고가 띠에 가린 PR 394). 떠 있는 안내도 이제 띠를 비킨다.
+            HudZones.Mark(r);
             Fill(r, StripFill);
             Fill(new Rect(r.x, r.y, r.width, px), WoodDark);
         }
