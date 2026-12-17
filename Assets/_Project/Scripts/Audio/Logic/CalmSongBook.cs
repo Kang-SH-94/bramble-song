@@ -296,21 +296,22 @@ namespace BrambleSong.Logic
         /// </summary>
         public static readonly bool RecordedInstruments = true;
 
-        /// <summary>2·3단계(전자·신시사이저) 악기의 음색이 따로 있는지. 북은 단계와 상관없이 북 소리다.</summary>
-        public static bool HasElectricTone(Instrument instrument) { return instrument != Instrument.Drum; }
+        /// <summary>2·3버전(전자·신시사이저) 음색이 따로 있는지. 12-17부터 북도 전자 드럼·신스 드럼이 있어 모든 악기가 그렇다.</summary>
+        public static bool HasElectricTone(Instrument instrument) { return true; }
 
-        /// <summary>악기 단계(1 나무, 2 전자, 3 신시사이저)를 음색 단계로. 범위 밖 값은 1·3으로 붙인다.</summary>
+        /// <summary>악기 버전(1 나무, 2 전자, 3 신시사이저, InstrumentVersionRules)을 음색 단계로. 범위 밖 값은 1·3으로 붙인다.</summary>
         public static int ToneTier(int grade) { return grade >= 3 ? 3 : grade == 2 ? 2 : 1; }
 
         /// <summary>
-        /// 단계별 플레이어 음색. 1단계 = 녹음 오카리나·민속 하프, 2단계 = 피리는 전자 오르간·하프는 녹음 전자 피아노,
-        /// 3단계 = 피리·하프 모두 부드러운 신스. 북은 단계와 상관없이 손북이다.
+        /// 버전별 플레이어 음색(12-17 시안 승인). 나무 = 녹음 오카리나·민속 하프·손북,
+        /// 전자 = 전자 오르간·녹음 전자 피아노·전자 드럼, 신시사이저 = 부드러운 신스·뜯는 신스·신스 드럼.
         /// </summary>
         public static Voice PlayerVoice(Instrument instrument, int midi, int tier)
         {
             tier = ToneTier(tier);
             if (tier == 1 || !HasElectricTone(instrument)) return PlayerVoice(instrument, midi);
-            if (tier == 3) return Voice.SynthLead;
+            if (instrument == Instrument.Drum) return tier == 3 ? Voice.SynthDrum : Voice.DrumMachine;
+            if (tier == 3) return instrument == Instrument.Harp ? Voice.SynthPluck : Voice.SynthLead;
             return instrument == Instrument.Harp ? Voice.EPiano : Voice.ElectricOrgan;
         }
 

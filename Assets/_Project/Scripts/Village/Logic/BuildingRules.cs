@@ -96,10 +96,10 @@ namespace BrambleSong.Logic
 
         // ---------- 악기 공방 ----------
 
-        /// <summary>악기를 만들려면 공방이 있어야 하는지(0 = 처음부터 가진 피리, 1 = 공방 1레벨 필요). 몇 레벨에 열리는지는 목동 레벨(ShepherdLevelRules)이 정한다.</summary>
+        /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다(0). 북 1, 하프 2.</summary>
         public static int WorkshopLevelFor(Instrument i)
         {
-            return i == Instrument.Flute ? 0 : 1;
+            return i == Instrument.Drum ? 1 : i == Instrument.Harp ? 2 : 0;
         }
 
         public static BuildCost InstrumentCost(Instrument i)
@@ -110,13 +110,12 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 악기를 만들 수 있는 때인지(값 빼고): 공방이 있고(1레벨) 목동 레벨이 그 악기 레벨 이상.
-        /// 예전에는 공방 레벨(북 1, 하프 2)로 막았는데, 사용자 결정으로 악기·악기 단계는 목동 레벨로 연다(ShepherdLevelRules).
+        /// 악기를 만들 수 있는 때인지(값 빼고): 공방이 그 악기 레벨 이상(북 1, 하프 2).
+        /// 사용자 결정(12-17): 악기는 공방 단계로 연다("공방을 안 올렸는데 하프를 만들 수 있다" 지적). 키 수(다듬기)만 목동 레벨로 연다.
         /// </summary>
         public static UpgradeResult InstrumentGate(SaveData save, Instrument i)
         {
-            if (WorkshopLevelFor(i) > 0 && save.LevelOf(BuildingId.Workshop) < 1) return UpgradeResult.NeedsWorkshop;
-            if (ShepherdLevelRules.Level(save) < ShepherdLevelRules.LevelForInstrument(i)) return UpgradeResult.NeedsLevel;
+            if (save.LevelOf(BuildingId.Workshop) < WorkshopLevelFor(i)) return UpgradeResult.NeedsWorkshop;
             return UpgradeResult.Done;
         }
 
@@ -131,7 +130,7 @@ namespace BrambleSong.Logic
             return UpgradeResult.Done;
         }
 
-        // ---------- 악기 등급 (1 나무 4키 → 2 전자 6키 → 3 신시사이저 8키) ----------
+        // ---------- 악기 등급 = 키 수 (1 4키 → 2 6키 → 3 8키). 소리(나무·전자·신시)는 InstrumentVersionRules가 따로 정한다 ----------
 
         public const int MaxInstrumentGrade = 3;
 

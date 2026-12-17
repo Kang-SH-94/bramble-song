@@ -52,6 +52,11 @@ namespace BrambleSong.Logic
         /// 새로 더한 칸이라 옛 저장에는 비어 있고, 비어 있으면 1등급으로 읽어 저장 버전을 올리지 않는다.
         /// </summary>
         public List<int> InstrumentGrades = new List<int>();
+        /// <summary>
+        /// 악기 버전(소리): 1 나무, 2 전자, 3 신시사이저. 순서는 Instrument 숫자. 공방 단계로 열리고 공방 창에서 고른다(InstrumentVersionRules).
+        /// 키 수(InstrumentGrades)와 따로다. 새 칸이라 옛 저장에는 비어 있고, 비어 있거나 0이면 나무 버전으로 읽는다(저장 버전 그대로).
+        /// </summary>
+        public List<int> InstrumentVersions = new List<int>();
         public bool HasSoftBoots;
         public bool HasMossCloak;
         /// <summary>건물 레벨. 순서는 BuildingId 숫자. 목장과 먹이 창고는 처음부터 1레벨.</summary>
@@ -81,6 +86,21 @@ namespace BrambleSong.Logic
             int k = (int)i;
             while (InstrumentGrades.Count <= k) InstrumentGrades.Add(1);
             InstrumentGrades[k] = grade;
+        }
+
+        public int InstrumentVersionOf(Instrument i)
+        {
+            int k = (int)i;
+            int v = InstrumentVersions != null && k < InstrumentVersions.Count ? InstrumentVersions[k] : 0;
+            return v < 1 ? 1 : v;
+        }
+
+        public void SetInstrumentVersion(Instrument i, int version)
+        {
+            if (InstrumentVersions == null) InstrumentVersions = new List<int>();
+            int k = (int)i;
+            while (InstrumentVersions.Count <= k) InstrumentVersions.Add(1);
+            InstrumentVersions[k] = version;
         }
 
         public int LevelOf(BuildingId b)

@@ -83,7 +83,7 @@ namespace BrambleSong.Logic
             else if (!save.OwnedInstruments.Contains(Instrument.Drum))
                 lines.Add(new NeighborLine { Key = "neighbor.bori.drum", StoryPart = -1 });
             else if (!save.OwnedInstruments.Contains(Instrument.Harp))
-                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = ShepherdLevelRules.LevelForInstrument(Instrument.Harp), StoryPart = -1 });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = BuildingRules.WorkshopLevelFor(Instrument.Harp), StoryPart = -1 });
             if (save.LevelOf(BuildingId.Nursery) <= 0)
                 lines.Add(new NeighborLine { Key = "neighbor.bori.build_nursery", StoryPart = -1 });
         }

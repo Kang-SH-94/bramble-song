@@ -36,25 +36,28 @@ namespace BrambleSong.Tests
             Assert.AreEqual(Voice.Ocarina, CalmSongBook.PlayerVoice(Instrument.Flute, 72));
             Assert.AreEqual(Voice.FolkHarp, CalmSongBook.PlayerVoice(Instrument.Harp, 60));
             Assert.AreEqual(Voice.HandDrum, CalmSongBook.PlayerVoice(Instrument.Drum, 55)); // 북은 지금 게임 손북 그대로
-            Assert.IsFalse(CalmSongBook.HasElectricTone(Instrument.Drum));
+            Assert.IsTrue(CalmSongBook.HasElectricTone(Instrument.Drum)); // 12-17: 북도 전자 드럼·신스 드럼 버전이 생겼다
             Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Flute, 72), CalmSongBook.NoteKey(Instrument.Flute, 72, 2));
             Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Flute, 72, 2), CalmSongBook.NoteKey(Instrument.Flute, 72, 3));
-            Assert.AreEqual(CalmSongBook.NoteKey(Instrument.Drum, 50), CalmSongBook.NoteKey(Instrument.Drum, 50, 3));
+            Assert.AreNotEqual(CalmSongBook.NoteKey(Instrument.Drum, 50), CalmSongBook.NoteKey(Instrument.Drum, 50, 3));
         }
 
         [Test]
         public void Electric_tiers_use_chosen_tones()
         {
-            // 2단계: 피리 = 전자 오르간, 하프 = 녹음 전자 피아노. 3단계: 둘 다 부드러운 신스. 북은 늘 손북.
+            // 전자 버전: 피리 = 전자 오르간, 하프 = 녹음 전자 피아노, 북 = 전자 드럼.
+            // 신시사이저 버전: 피리 = 부드러운 신스, 하프 = 뜯는 신스, 북 = 신스 드럼 (12-17 시안 승인).
             Assert.AreEqual(Voice.ElectricOrgan, CalmSongBook.PlayerVoice(Instrument.Flute, 72, 2));
             Assert.AreEqual(Voice.EPiano, CalmSongBook.PlayerVoice(Instrument.Harp, 60, 2));
             Assert.AreEqual(Voice.SynthLead, CalmSongBook.PlayerVoice(Instrument.Flute, 72, 3));
-            Assert.AreEqual(Voice.SynthLead, CalmSongBook.PlayerVoice(Instrument.Harp, 60, 3));
-            Assert.AreEqual(Voice.HandDrum, CalmSongBook.PlayerVoice(Instrument.Drum, 55, 3));
+            Assert.AreEqual(Voice.SynthPluck, CalmSongBook.PlayerVoice(Instrument.Harp, 60, 3));
+            Assert.AreEqual(Voice.DrumMachine, CalmSongBook.PlayerVoice(Instrument.Drum, 55, 2));
+            Assert.AreEqual(Voice.SynthDrum, CalmSongBook.PlayerVoice(Instrument.Drum, 55, 3));
             Assert.AreEqual(CalmSongBook.PlayerVoice(Instrument.Flute, 72), CalmSongBook.PlayerVoice(Instrument.Flute, 72, 1));
             // 이어지는 음색만 긴 음 파일을 쓴다(건반 피아노·뜯는 하프는 저절로 잦아든다).
             Assert.IsTrue(CalmSongBook.HasLongNotes(Instrument.Flute, 2));
-            Assert.IsTrue(CalmSongBook.HasLongNotes(Instrument.Harp, 3));
+            Assert.IsTrue(CalmSongBook.HasLongNotes(Instrument.Flute, 3));
+            Assert.IsFalse(CalmSongBook.HasLongNotes(Instrument.Harp, 3), "뜯는 신스는 저절로 잦아든다");
             Assert.IsFalse(CalmSongBook.HasLongNotes(Instrument.Harp, 2));
             Assert.IsFalse(CalmSongBook.HasLongNotes(Instrument.Harp, 1));
             Assert.AreEqual(CalmSongBook.LongNoteKey(Instrument.Flute, 60), CalmSongBook.LongNoteKey(Instrument.Flute, 60, 1));
