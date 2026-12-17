@@ -545,7 +545,9 @@ namespace BrambleSong
             float cellsW = cell * n + gap * (n - 1);
             float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2;
             float h = pad + head + cell + pad;
-            var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(area.y + StoneGuideTopGap * s), w, h);
+            // 튜토리얼 안내(위 가운데)가 떠 있으면 그 아래로 비킨다. 안내가 돌 가락 칸을 덮었다(사용자 지적).
+            float top = PlayFeedbackRules.TopGuideY(area.y + StoneGuideTopGap * s, BrambleSong.Guide.TutorialDirector.HintBottomGui, 4 * s);
+            var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(top), w, h);
             Hud.Box(box, 0.8f);
             Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
             float x0 = box.x + (box.width - cellsW) / 2;

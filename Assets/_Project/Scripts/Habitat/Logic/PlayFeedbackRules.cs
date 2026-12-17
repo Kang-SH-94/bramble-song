@@ -15,5 +15,14 @@ namespace BrambleSong.Logic
         {
             return instrumentRaised || !HideWhenLowered;
         }
+
+        /// <summary>
+        /// 위 가운데에 붙는 칸(노래하는 돌 가락 칸)의 위 끝. 튜토리얼 안내 상자가 떠 있으면 그 아래로 비킨다
+        /// (Shift 살금살금 안내가 돌 가락 칸을 덮은 버그). hintBottom이 0 이하면 안내가 없는 것.
+        /// </summary>
+        public static float TopGuideY(float wantedTop, float hintBottom, float gap)
+        {
+            return hintBottom > 0 && hintBottom + gap > wantedTop ? hintBottom + gap : wantedTop;
+        }
     }
 }
