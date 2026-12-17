@@ -82,6 +82,13 @@ namespace BrambleSong
         public int RankBonus;
         public bool Fierce;
         public bool RanchFull;
+        /// <summary>도감에 처음 적힌 종인지(결과 창 "새 친구" 표).</summary>
+        public bool IsNew;
+        /// <summary>이번 테이밍으로 얻은 목동 경험치(0이면 결과 창에 경험치 카드를 그리지 않는다). 목동 레벨 기능이 채운다.</summary>
+        public int Exp;
+        /// <summary>경험치를 더한 뒤 목동 레벨과 그 레벨 안 진행(0~1). ExpLevel이 0이면 막대 없이 숫자만 보인다.</summary>
+        public int ExpLevel;
+        public float ExpProgress;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -416,7 +423,12 @@ namespace BrambleSong
                 case HabitatPhase.Probe: UpdateProbe(dt); break;
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.Result:
-                    if (PlayInput.Confirm || PlayInput.Interact) Phase = HabitatPhase.Explore;
+                    // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
+                    if (PlayInput.Confirm || PlayInput.Interact)
+                    {
+                        if (!TameResultWindow.Done) TameResultWindow.Skip();
+                        else Phase = HabitatPhase.Explore;
+                    }
                     break;
             }
             // 달래기와 결과창 동안에는 사나운 괴물도 멈춘다(결과를 읽는 중에 물리지 않게).
@@ -1952,6 +1964,7 @@ namespace BrambleSong
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
+            res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "새 친구"
             if (!res.RanchFull)
             {
                 summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
