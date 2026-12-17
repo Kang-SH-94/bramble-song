@@ -1126,6 +1126,7 @@ band.result.late	늦게	late	遅れて	晚
 band.result.early	일찍	early	早めに	早
 band.result.apply_offset	소리 맞춤 {0}ms 적용	Apply offset {0}ms	補正 {0}ms を適用	应用校准 {0}ms
 band.result.offset_applied	소리 맞춤을 {0}ms로 바꿨어요	Audio offset set to {0}ms	音ズレ補正を{0}msにしました	声音校准已设为 {0}ms
+band.calibrate.first_stage	공연 전에 소리만 듣고 박자를 한 번 맞춰 봐요	Before your first concert, match the beat by ear once	初めての公演の前に、音だけを聞いて一度拍を合わせましょう	首次公演前，先只听声音校准一次节拍
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
