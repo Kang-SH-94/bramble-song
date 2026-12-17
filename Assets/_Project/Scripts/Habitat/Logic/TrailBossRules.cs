@@ -9,6 +9,9 @@ namespace BrambleSong.Logic
     /// <summary>우두머리가 1단계에서 펼치는 방어. 동료 합주 스킬로 깬다.</summary>
     public enum BossDefense { None = 0, Fog = 1, Thorns = 2 }
 
+    /// <summary>우두머리가 나오지 않는 까닭(모자란 조건). 화면이 하나를 골라 말풍선에 띄운다. 저장하지 않는다.</summary>
+    public enum BossGate { Ready = 0, Tutorial = 1, Companion = 2, Concert = 3, Instrument = 4, Level = 5 }
+
     /// <summary>보스전 단계. 저장하지 않는다(한 번의 만남 동안만).</summary>
     public enum BossStage { Duel = 0, ConcertReady = 1, Concert = 2, Won = 3, Lost = 4 }
 
@@ -43,6 +46,41 @@ namespace BrambleSong.Logic
 
         /// <summary>2단계 공연 곡. 쫓고 쫓기는 느낌의 빠른 완성곡(숲 달리기 136 BPM).</summary>
         public const BandSongId ConcertSong = BandSongId.ForestRun;
+
+        /// <summary>우두머리가 나오는 목동 레벨 = 그 서식지가 열리는 레벨 + 이만큼(사용자 12-17 "레벨이 충분한지").</summary>
+        public const int LevelAboveHabitat = 2;
+
+        /// <summary>
+        /// 그 서식지 우두머리가 나오는 목동 레벨. 해금표(ShepherdLevelRules.Table)에서 읽으므로 경험치 곡선이 바뀌어도 따라간다.
+        /// 지금 표: 빈터 Lv3, 샘가 Lv5, 늪 Lv7, 동굴 Lv9.
+        /// </summary>
+        public static int RequiredLevel(HabitatId habitat)
+        {
+            LevelUnlock u;
+            switch (habitat)
+            {
+                case HabitatId.Spring: u = LevelUnlock.Spring; break;
+                case HabitatId.Swamp: u = LevelUnlock.Swamp; break;
+                case HabitatId.Cave: u = LevelUnlock.Cave; break;
+                default: u = LevelUnlock.Glade; break;
+            }
+            return ShepherdLevelRules.LevelFor(u) + LevelAboveHabitat;
+        }
+
+        /// <summary>
+        /// 흔적 길 끝에 우두머리가 나올 수 있는지. 보스전에 쓰는 것을 다 배우고(튜토리얼·동료 스킬·공연),
+        /// 장비(좋아하는 악기)와 레벨이 되어야 한다(사용자 12-17). 모자라면 첫째로 모자란 것을 돌려준다.
+        /// 순서: 튜토리얼 → 동료 → 공연 → 악기 → 레벨(먼저 배울 것부터 알려 준다).
+        /// </summary>
+        public static BossGate Gate(HabitatId habitat, bool tutorialDone, int companions, int concertsDone, bool ownsLikedInstrument, int shepherdLevel)
+        {
+            if (!tutorialDone) return BossGate.Tutorial;
+            if (companions <= 0) return BossGate.Companion;
+            if (concertsDone <= 0) return BossGate.Concert;
+            if (!ownsLikedInstrument) return BossGate.Instrument;
+            if (shepherdLevel < RequiredLevel(habitat)) return BossGate.Level;
+            return BossGate.Ready;
+        }
 
         /// <summary>서식지마다 우두머리 방어(같은 서식지면 늘 같아서 대비할 수 있다).</summary>
         public static BossDefense DefenseFor(HabitatId habitat)
