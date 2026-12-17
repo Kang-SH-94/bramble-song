@@ -12,8 +12,11 @@ namespace BrambleSong.Logic
         public const double PhraseBeats = 2;
         /// <summary>토막이 퍼지는 거리(타일). 이 안의 덤불·흔적·무리가 듣는다.</summary>
         public const double HearRange = 3.6;
-        /// <summary>숨은 괴물이 악기를 알아듣는 거리(타일). 덤불 바로 앞까지 다가가야 한다(살금살금의 긴장).</summary>
-        public const double TargetRange = 2.8;
+        /// <summary>
+        /// 숨은 라비가 악기를 알아듣는 거리(타일). 연주할 때 발밑에 그리는 범위 원(HearRange)과 같게 둔다.
+        /// 예전엔 2.8이라 원 안의 숨은 덤불이 반응하지 않고 악기만 저절로 넣어져 "원리를 모르겠다"는 지적이 나왔다.
+        /// </summary>
+        public const double TargetRange = HearRange;
         /// <summary>목동이 분 토막의 소리 크기(0~1, 음마다 세기에 곱한다). 소리 장치가 1에서 자르므로 이것이 가장 크다.</summary>
         public const float PlayerVolume = 1f;
 

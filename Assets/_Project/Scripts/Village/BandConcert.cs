@@ -592,9 +592,17 @@ namespace BrambleSong.Village
             State = Phase.Results;
         }
 
+        /// <summary>결과 창이 아직 나타나는 중인지(화면 쪽 BandConcertHud가 채운다). 그동안 다시 하기 키는 연출 건너뛰기로 쓴다.</summary>
+        public Func<bool> ResultAnimating;
+        public Action SkipResultAnimation;
+
         private void UpdateResults()
         {
             if (PlayInput.Back) Close();
+            else if ((PlayInput.Interact || PlayInput.Confirm) && ResultAnimating != null && ResultAnimating())
+            {
+                if (SkipResultAnimation != null) SkipResultAnimation();
+            }
             else if (PlayInput.Interact || PlayInput.Confirm) Retry();
         }
 
