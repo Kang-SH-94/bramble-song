@@ -318,7 +318,7 @@ namespace BrambleSong
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
-            if (Trail != null) Say(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
+            if (Trail != null) TrailNote(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
         }
 
         // ---------- 만들기 ----------
@@ -938,7 +938,7 @@ namespace BrambleSong
             if (any && favorite && !favoriteFound)
             {
                 favoriteFound = true;
-                Say(Hud.Format("habitat.bush_favorite", "덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.", PhraseName(kind)));
+                Reward(Hud.Format("habitat.bush_favorite", "덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.", PhraseName(kind)));
             }
         }
 
@@ -1152,7 +1152,7 @@ namespace BrambleSong
                 case SongId.Echo: if (Trail != null) Trail.RevealAll(); break;
             }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
-            Say(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
+            Reward(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
         }
 
         /// <summary>반딧불 합창: 이번 방문 동안 숨은 괴물 덤불이 어디서든 흔들려 보인다(바람의 노래와 같은 효과).</summary>
@@ -1169,7 +1169,7 @@ namespace BrambleSong
             // 노래하는 돌에서 처음 들은 가락만 경험치(가락 수가 정해져 있어 되풀이로 올릴 수 없다).
             if (SongRules.MarkHeard(save, id.Value) && source == HabitatEventKind.SingingStone) ShepherdLevelRules.Gain(save, ShepherdLevelRules.StoneExp);
             summary.NewSongs++;
-            Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
+            Reward(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
             root.StoreSave();
             // 처음 들었을 때 한 번: 이 가락을 어디에 쓰는지 카드로 알린다(사용자: 돌이 가르쳐 준 음을 어디서 쓰는지 모르겠다).
             // 카드에는 방금 들은 곡의 이름·효과를 보여 준다(다른 곡 이름은 넣지 않는다, 사용자 12-17).
@@ -1193,7 +1193,7 @@ namespace BrambleSong
             {
                 // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
-                SayAt(HabitatGates.NeedText(gate.Spot.Kind), TopOf(gate.Renderer, gate.Pos, 2f));
+                NotifyAt(HabitatGates.NeedText(gate.Spot.Kind), GatePoint(gate), NoticeTone.Warn);
                 return;
             }
             RaiseInstrument();
@@ -1245,6 +1245,12 @@ namespace BrambleSong
             OpenGate(gate);
         }
 
+        /// <summary>막힌 자리 말풍선 꼬리 자리(그림 위 끝).</summary>
+        private static Vector2 GatePoint(HabitatGates.Gate gate)
+        {
+            return TopOf(gate.Renderer, gate.Pos, 2f);
+        }
+
         // ---------- 흔적 길 ----------
 
         /// <summary>흔적 곁에서 분 가락에 메아리가 답한다: 다음 흔적이 같은 토막으로 되울리며 드러난다.</summary>
@@ -1253,12 +1259,12 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.Clue);
             Sound.Voice(kind, HabitatPhraseBook.PhraseBeats);
             PlayResult(PlayVerdict.Success, Hud.Text("play.trail", "흔적: 메아리가 답했어요"));
-            Say(Trail.Read(mark, save));
+            TrailNote(Trail.Read(mark, save));
             // 첫 흔적은 오늘 덤불이 좋아하는 가락도 알려 준다(흔적을 따라가는 보람).
             if (mark == 0 && !favoriteFound)
             {
                 favoriteFound = true;
-                Say(Hud.Format("trail.bush_favorite", "메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.", PhraseName(BushFavorite)));
+                Reward(Hud.Format("trail.bush_favorite", "메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.", PhraseName(BushFavorite)));
             }
             if (!Trail.Finished) return;
             // 끝 덤불에 금빛 변종이 숨어든다. 이제부터는 보통 숨은 괴물과 같은 길(흔들림, 발소리 경계, 악기, 달래기)을 탄다.
@@ -1278,7 +1284,8 @@ namespace BrambleSong
             {
                 // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
-                foreach (var l in lines) Say(l);
+                // 못 여는 까닭은 경고로, 막힌 자리 위에 한 말풍선으로 띄운다(같은 자리 말풍선은 바꿔 쓰니 줄을 합친다).
+                NotifyAt(string.Join("\n", lines), GatePoint(gate), NoticeTone.Warn);
                 return;
             }
             helper.Actor.FacingX = Mathf.Sign(gate.Pos.x - helper.Actor.transform.position.x);
@@ -1286,7 +1293,8 @@ namespace BrambleSong
             Player.PlayAction("act.pickup", 0.5f);
             HabitatFx.Poof(transform, gate.Pos + new Vector2(0, 0.4f));
             HabitatGates.PlayOpenSound();
-            foreach (var l in lines) Say(l);
+            NotifyAt(string.Join("\n", lines), GatePoint(gate), NoticeTone.Reward); // 동료가 길을 연 보상
+
             root.StoreSave();
         }
 
@@ -1629,7 +1637,7 @@ namespace BrambleSong
                     summary.Materials[(int)m] += CollectionRules.SetRewardMaterials;
                 }
                 AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.7f);
-                Say(Hud.Format("habitat.set_complete", "{0}의 라비를 모두 모았어요! 보상: {1}멜과 재료", HintText.HabitatName(h), CollectionRules.SetRewardCoins));
+                Reward(Hud.Format("habitat.set_complete", "{0}의 라비를 모두 모았어요! 보상: {1}멜과 재료", HintText.HabitatName(h), CollectionRules.SetRewardCoins));
             }
         }
 
@@ -1672,7 +1680,7 @@ namespace BrambleSong
                     summary.Hints++;
                 }
                 AudioService.PlaySfx(SoundKeys.Clue);
-                Say(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
+                TrailNote(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
                 foundTrace = true;
             }
             b.Examined = true;
@@ -2231,7 +2239,7 @@ namespace BrambleSong
                 {
                     // 달래 준 길목지기는 그날 다시 길목을 지키지 않는다(구역에 다시 와도).
                     root.Day.FledToday.Add(GuardRules.PassedKey(Habitat.Id, Habitat.Zone));
-                    Say(Hud.Text("guard.calmed", "길목지기가 마음을 열고 길을 비켜 줬어요."));
+                    Reward(Hud.Text("guard.calmed", "길목지기가 마음을 열고 길을 비켜 줬어요."));
                 }
                 save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
                 summary.Materials[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
@@ -2469,7 +2477,7 @@ namespace BrambleSong
             if (!f.Lulled && d < GuardRules.WatchRadius + 1.5f && HasAbility(CompanionAbility.Calm))
             {
                 f.Lulled = true;
-                Say(Hud.Text("guard.lulled", "차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요."));
+                Reward(Hud.Text("guard.lulled", "차분한 동료의 자장가에 길목지기가 깊이 잠들었어요. 지나가도 돼요."));
                 return;
             }
             if (dozing && !f.Lulled && !Sneaking && Player.Moving && d < GuardRules.WatchRadius)
@@ -2582,7 +2590,7 @@ namespace BrambleSong
                             wonFight = true;
                             AudioService.PlaySfx(SoundKeys.FierceTired);
                             PlayHabitatMusic();
-                            Say(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
+                            Reward(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
                         }
                     }
                     if (d < FierceAttackRange * 0.7f) goal = cp;
@@ -2952,11 +2960,35 @@ namespace BrambleSong
         /// </summary>
         public void Warn(string text)
         {
+            Notify(text, NoticeTone.Warn);
+        }
+
+        /// <summary>특수한 행동으로 얻은 보상(곡의 힘, 길목지기 비킴, 덤불 좋아하는 가락 등)을 목동 머리 위 금빛 띠 말풍선으로.</summary>
+        public void Reward(string text)
+        {
+            Notify(text, NoticeTone.Reward);
+        }
+
+        /// <summary>흔적 알림(메아리·라비 흔적)을 목동 머리 위 초록 띠 말풍선으로.</summary>
+        public void TrailNote(string text)
+        {
+            Notify(text, NoticeTone.Trail);
+        }
+
+        /// <summary>목동 머리 위(또는 at 자리) 갈래 말풍선. 테이밍 화면에서는 말풍선이 안 그려지니 알림 줄로 보낸다.</summary>
+        public void Notify(string text, NoticeTone tone)
+        {
             if (string.IsNullOrEmpty(text)) return;
-            if (Player == null || Phase == HabitatPhase.Calm) { Say(text); return; } // 테이밍 화면에서는 말풍선이 안 그려진다
-            var top = TopOf(Player);
-            Notices.Add(text, top.x, top.y, Elapsed, true);
-            PlayJournal.Write("경고", text);
+            if (Player == null || Phase == HabitatPhase.Calm) { Say(text); return; }
+            NotifyAt(text, TopOf(Player), tone);
+        }
+
+        public void NotifyAt(string text, Vector2 top, NoticeTone tone)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            if (Phase == HabitatPhase.Calm) { Say(text); return; }
+            Notices.Add(text, top.x, top.y, Elapsed, tone);
+            PlayJournal.Write(tone == NoticeTone.Warn ? "경고" : tone == NoticeTone.Reward ? "보상" : "흔적", text);
         }
 
         public void Say(string text)
