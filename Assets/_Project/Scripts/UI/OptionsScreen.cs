@@ -482,8 +482,9 @@ namespace BrambleSong.UI
                 if (item.HasArrows)
                 {
                     var arrow = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.AccentText : MenuDraw.DimTextColor;
-                    MenuDraw.Text(new UiRect(value.X + 2, value.Y, 10, value.H), "◀", valueStyle, arrow);
-                    MenuDraw.Text(new UiRect(value.Right - 16, value.Y, 10, value.H), "▶", valueStyle, arrow);
+                    // 화살표 칸은 글자보다 넓게(14): 10이면 ▶(12)가 칸을 넘어 "칸보다 긴 글자" 경고가 났다.
+                    MenuDraw.Text(new UiRect(value.X + 1, value.Y, 14, value.H), "◀", valueStyle, arrow);
+                    MenuDraw.Text(new UiRect(value.Right - 18, value.Y, 14, value.H), "▶", valueStyle, arrow);
                 }
                 if (item.ValueText.Length > 0)
                 {

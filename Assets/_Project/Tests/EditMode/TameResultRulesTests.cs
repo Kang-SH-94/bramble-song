@@ -40,5 +40,12 @@ namespace BrambleSong.Tests
                 prev = k;
             }
         }
+
+        [Test]
+        public void CardTextStaysInsideWoodFrame()
+        {
+            // 글 칸이 테(5칸) 위에 걸리면 끝 글자가 잘려 보인다: 테 + 2칸 이상 비킨다.
+            Assert.GreaterOrEqual(TameResultRules.CardTextInset, TameResultRules.FrameThickness + 2);
+        }
     }
 }

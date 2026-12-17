@@ -1210,7 +1210,7 @@ tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n악기�
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
 tame.result.got	받은 것	Rewards	もらったもの	获得
 tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
-tame.result.ranch	목장에 두면 하루	At the ranch, daily	牧場で1日	放在牧场每天
+tame.result.ranch	목장 하루 수입	Ranch income / day	牧場の1日収入	牧场每日收入
 tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
 tame.result.ranch_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验

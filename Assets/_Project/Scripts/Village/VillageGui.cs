@@ -1,6 +1,6 @@
 // 역할: 마을 창의 공용 그리기 도구(나무 틀, 카드, 버튼, 아이콘, 값 칩, 글).
 // 붙이는 곳: 없음 (정적 도구). OnGUI 안에서만 부른다. 스타일과 단색 그림은 한 번 만들고 다시 쓴다.
-// 모양 기준(시안 /mnt/project-files/village/ui/): Stardew Valley 상점처럼 줄마다 그림·이름·값 칸,
+// 모양 기준(시안 /mnt/project-files/mockups/village-ui-unify/): 결과 창과 같은 UiSkin 판, Stardew Valley 상점처럼 줄마다 그림·이름·값 칸,
 // Moonlighter 제작 창처럼 재료 아이콘 + "가진 수/필요한 수". 모든 칸은 논리 픽셀 × 화면 배율(S)로 잡는다.
 using BrambleSong.Logic;
 using UnityEngine;
@@ -10,31 +10,31 @@ namespace BrambleSong.Village
 {
     public static class VillageGui
     {
-        // ---------- 색 (눈이 편한 흙·나무 빛. 형광·고대비 없이, 작업 규칙 10번) ----------
-        public static readonly Color Ink = new Color(0.95f, 0.92f, 0.84f);
-        public static readonly Color Dim = new Color(0.69f, 0.65f, 0.55f);
+        // ---------- 색 ----------
+        // 마을 창도 결과 창·메뉴와 같은 겉모습(UiSkin: 짙은 초록 판 + 나무 테)을 쓴다.
+        // 예전 갈색 종이 판은 칸과 바탕 밝기가 거의 같아 칸 구분이 안 된다는 지적을 받았다(12-17).
+        public static readonly Color Ink = UiSkin.Text;
+        public static readonly Color Dim = UiSkin.Dim;
         /// <summary>모자란 값: 형광 빨강 대신 눈이 편한 흙빛 주황.</summary>
-        public static readonly Color Short = new Color(0.9f, 0.55f, 0.4f);
-        public static readonly Color Good = new Color(0.62f, 0.82f, 0.55f);
-        public static readonly Color Gold = new Color(0.98f, 0.86f, 0.55f);
+        public static readonly Color Short = UiSkin.Warn;
+        public static readonly Color Good = UiSkin.Good;
+        public static readonly Color Gold = UiSkin.Accent;
 
-        private static readonly Color FrameOut = new Color32(24, 18, 12, 255);
-        private static readonly Color FrameBorder = new Color32(186, 156, 104, 255);
-        private static readonly Color PanelFill = new Color32(48, 38, 28, 255);
-        public static readonly Color Paper = new Color32(62, 50, 37, 255);
-        private static readonly Color CardFill = new Color32(76, 62, 45, 255);
-        private static readonly Color CardPicked = new Color32(92, 76, 52, 255);
-        private static readonly Color CardHi = new Color32(96, 79, 58, 255);
-        public static readonly Color CardLo = new Color32(44, 35, 25, 255);
-        private static readonly Color ButtonFill = new Color32(70, 96, 64, 255);
-        private static readonly Color ButtonHover = new Color32(84, 114, 76, 255);
-        private static readonly Color ButtonHi = new Color32(98, 128, 88, 255);
-        private static readonly Color ButtonLo = new Color32(40, 56, 38, 255);
+        /// <summary>내용 칸 바탕(판보다 어둡게, 선으로 둘러 칸이 또렷하게).</summary>
+        public static readonly Color Paper = UiSkin.SectionFill;
+        private static readonly Color CardFill = UiSkin.NoteFill;
+        private static readonly Color CardPicked = UiSkin.Selected;
+        private static readonly Color CardHi = new Color32(74, 96, 82, 255);
+        public static readonly Color CardLo = new Color32(16, 24, 20, 255);
+        private static readonly Color ButtonFill = new Color32(70, 104, 66, 255);
+        private static readonly Color ButtonHover = new Color32(86, 124, 80, 255);
+        private static readonly Color ButtonHi = new Color32(112, 148, 98, 255);
+        private static readonly Color ButtonLo = new Color32(30, 46, 30, 255);
         private static readonly Color ButtonOn = new Color32(150, 118, 60, 255);
         private static readonly Color ButtonOnHi = new Color32(190, 154, 86, 255);
-        private static readonly Color ButtonOff = new Color32(66, 58, 47, 255);
-        private static readonly Color KeyFace = new Color32(230, 220, 190, 255);
-        private static readonly Color KeyText = new Color32(40, 28, 16, 255);
+        private static readonly Color ButtonOff = new Color32(44, 54, 48, 255);
+        /// <summary>못 하는 이유·경고 띠 바탕(어두운 붉은 흙빛).</summary>
+        public static readonly Color WarnFill = new Color32(64, 36, 28, 255);
 
         /// <summary>본문 글 크기(픽셀 글꼴 12px 격자, Hud.Style 기준값). 제목은 TitleSize.</summary>
         public const int BodySize = 11;
@@ -59,8 +59,9 @@ namespace BrambleSong.Village
         /// <summary>창 바깥 틀: 어두운 테두리 + 밝은 나무 선 + 불투명 바탕(뒤의 마을이 비치지 않게). 모서리는 1칸 깎는다.</summary>
         public static void Frame(Rect r)
         {
-            // 테는 모든 창과 같은 나무 테(UiSkin), 안쪽만 마을 창의 종이색으로.
-            UiSkin.Frame(r, S, PanelFill);
+            // 모든 창과 같은 나무 테 + 짙은 초록 판(UiSkin). HudZones에도 자리를 적는다.
+            HudZones.Mark(r);
+            UiSkin.Frame(r, S, OpaquePanel);
         }
 
         public static void Bevel(Rect r, Color fill, Color hi, Color lo)
@@ -72,16 +73,72 @@ namespace BrambleSong.Village
             Hud.Fill(new Rect(r.x + s, r.yMax - s, r.width - 2 * s, s), lo);
         }
 
-        public static void PaperBox(Rect r) { Hud.Fill(r, Paper); }
+        /// <summary>판 바탕은 불투명하게(뒤의 마을이 비치면 칸 구분이 흐려진다).</summary>
+        private static readonly Color OpaquePanel = new Color(UiSkin.PanelFill.r, UiSkin.PanelFill.g, UiSkin.PanelFill.b, 1f);
 
-        /// <summary>오목한 칸(그림 넣는 자리).</summary>
-        public static void Well(Rect r) { Bevel(r, Paper, CardLo, CardHi); }
+        /// <summary>선으로 둘러싼 네모(1칸 두께).</summary>
+        public static void Outline(Rect r, Color c)
+        {
+            float s = S;
+            Hud.Fill(new Rect(r.x, r.y, r.width, s), c);
+            Hud.Fill(new Rect(r.x, r.yMax - s, r.width, s), c);
+            Hud.Fill(new Rect(r.x, r.y, s, r.height), c);
+            Hud.Fill(new Rect(r.xMax - s, r.y, s, r.height), c);
+        }
 
-        /// <summary>목록 한 장. picked면 밝게 + 왼쪽 금빛 줄.</summary>
+        /// <summary>내용 칸: 판보다 어두운 바탕 + 둘레 선.</summary>
+        public static void PaperBox(Rect r)
+        {
+            Hud.Fill(r, Paper);
+            Outline(r, UiSkin.Line);
+        }
+
+        /// <summary>오목한 칸(그림 넣는 자리): 어두운 바탕, 위·왼쪽은 그늘, 아래·오른쪽은 빛.</summary>
+        public static void Well(Rect r)
+        {
+            Hud.Fill(r, Paper);
+            float s = S;
+            Hud.Fill(new Rect(r.x, r.y, r.width, s), CardLo);
+            Hud.Fill(new Rect(r.x, r.y, s, r.height), CardLo);
+            Hud.Fill(new Rect(r.x, r.yMax - s, r.width, s), UiSkin.Line);
+            Hud.Fill(new Rect(r.xMax - s, r.y, s, r.height), UiSkin.Line);
+        }
+
+        /// <summary>목록 한 장: 얇은 나무 테 카드. picked면 밝게 + 왼쪽 금빛 줄(색만이 아니라 모양으로도 구분).</summary>
         public static void Card(Rect r, bool picked = false)
         {
-            Bevel(r, picked ? CardPicked : CardFill, CardHi, CardLo);
-            if (picked) Hud.Fill(new Rect(r.x, r.y + 2 * S, 2 * S, r.height - 4 * S), Gold);
+            float s = S;
+            UiSkin.ThinFrame(r, s, picked ? CardPicked : CardFill);
+            if (picked) Hud.Fill(new Rect(r.x + 2 * s, r.y + 2 * s, 3 * s, r.height - 4 * s), Gold);
+        }
+
+        /// <summary>카드 안 제목 띠(작은 금빛 글 + 아래 선). 칸이 무엇인지 먼저 읽히게.</summary>
+        public static void CardTitle(Rect r, string text, Color? color = null)
+        {
+            Label(new Rect(r.x + 6 * S, r.y, r.width - 12 * S, r.height), text, BodySize, TextAnchor.MiddleLeft, false, color ?? Gold);
+            Hud.Fill(new Rect(r.x + 4 * S, r.yMax - S, r.width - 8 * S, S), UiSkin.Line);
+        }
+
+        /// <summary>경고 띠: 어두운 붉은 바탕 + "!" 표 + 주황 글. 못 하는 이유를 다른 글과 섞이지 않게 따로 둔다.</summary>
+        public static void WarnStrip(Rect r, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            float s = S;
+            Hud.Fill(r, WarnFill);
+            Hud.Fill(new Rect(r.x, r.y, 2 * s, r.height), Short);
+            var mark = new Rect(r.x + 6 * s, r.y + (r.height - 12 * s) / 2, 12 * s, 12 * s);
+            Hud.Fill(new Rect(mark.x + s, mark.y, mark.width - 2 * s, mark.height), Short);
+            Hud.Fill(new Rect(mark.x, mark.y + s, mark.width, mark.height - 2 * s), Short);
+            Label(mark, "!", BodySize, TextAnchor.MiddleCenter, true, WarnFill);
+            Label(new Rect(mark.xMax + 6 * s, r.y, r.xMax - mark.xMax - 10 * s, r.height), text, BodySize, TextAnchor.MiddleLeft, false, Short);
+        }
+
+        /// <summary>채움 막대(가진 수/필요한 수). 다 차면 초록, 모자라면 주황.</summary>
+        public static void Bar(Rect r, float ratio, bool ok)
+        {
+            Hud.Fill(r, UiSkin.BarEmpty);
+            float w = Mathf.Round(r.width * Mathf.Clamp01(ratio));
+            if (w > 0) Hud.Fill(new Rect(r.x, r.y, w, r.height), ok ? Good : Short);
         }
 
         /// <summary>레벨 칸 ■■□. 글꼴에 없는 기호를 쓰지 않으려고 칸으로 그린다.</summary>
@@ -90,10 +147,11 @@ namespace BrambleSong.Village
             float s = S;
             for (int i = 0; i < max; i++)
             {
-                var r = new Rect(x + i * 9 * s, y, 7 * s, 7 * s);
-                Hud.Fill(r, i < level ? Gold : CardLo);
+                var r = new Rect(x + i * 11 * s, y, 9 * s, 9 * s);
+                Hud.Fill(r, UiSkin.Outline);
+                Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), i < level ? Gold : UiSkin.BarEmpty);
             }
-            return x + max * 9 * s;
+            return x + max * 11 * s;
         }
 
         // ---------- 그림 ----------
@@ -178,6 +236,19 @@ namespace BrambleSong.Village
             return x + 14 * s + w + 10 * s;
         }
 
+        /// <summary>테 두른 값 칸(아이콘 + 숫자). 머리줄의 가진 것·능력치처럼 하나씩 떨어져 읽혀야 하는 값에 쓴다. 다음 칸 x를 돌려준다.</summary>
+        public static float ChipBox(float x, float y, float h, string iconKey, string text, bool ok = true)
+        {
+            float s = S;
+            float w = ChipBoxWidth(text);
+            UiSkin.ThinFrame(new Rect(x, y, w, h), s, CardFill);
+            Icon(new Rect(x + 4 * s, y + (h - 12 * s) / 2, 12 * s, 12 * s), iconKey, 1);
+            Label(new Rect(x + 18 * s, y, w - 20 * s, h), text, BodySize, TextAnchor.MiddleLeft, false, ok ? Ink : Short);
+            return x + w + 3 * s;
+        }
+
+        public static float ChipBoxWidth(string text) { return TextWidth(text) + 24 * S; }
+
         // ---------- 버튼 ----------
 
         /// <summary>버튼. enabled가 false면 흐리게 그리고 눌리지 않는다. selected면 금빛(켜짐). 눌리면 true.</summary>
@@ -215,8 +286,8 @@ namespace BrambleSong.Village
             var keyRect = new Rect(x, y, kw, 16 * s);
             if (Event.current.type == EventType.Repaint)
             {
-                Bevel(keyRect, KeyFace, Color.white, Dim);
-                Label(keyRect, key, BodySize, TextAnchor.MiddleCenter, false, KeyText);
+                UiSkin.KeyFaceRect(keyRect, s, false);
+                Label(keyRect, key, BodySize, TextAnchor.MiddleCenter, false, UiSkin.KeyText);
                 Label(new Rect(x + kw + 4 * s, y, aw + 2 * s, 16 * s), action, BodySize, TextAnchor.MiddleLeft, false, Dim);
             }
             return GUI.Button(new Rect(x, y, right - x, 16 * s), GUIContent.none, ClickStyle());
@@ -256,11 +327,12 @@ namespace BrambleSong.Village
         {
             switch (m)
             {
-                case CraftMaterial.Wood: return "material.wood";
-                case CraftMaterial.Reed: return "material.reed";
-                case CraftMaterial.Stone: return "material.stone";
-                case CraftMaterial.Moss: return "material.moss";
-                default: return "material.fang";
+                // 위 정보 줄·결과 창과 같은 HUD 아이콘(24칸, 2배 그림). 예전 8칸 그림은 너무 작아 알아보기 어려웠다.
+                case CraftMaterial.Wood: return "icon.mat.wood";
+                case CraftMaterial.Reed: return "icon.mat.reed";
+                case CraftMaterial.Stone: return "icon.mat.stone";
+                case CraftMaterial.Moss: return "icon.mat.moss";
+                default: return "icon.mat.fang";
             }
         }
 

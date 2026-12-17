@@ -30,6 +30,11 @@ namespace BrambleSong.Logic
         /// <summary>한 칸이 커지는 시간(초).</summary>
         public const double PopSeconds = 0.25;
 
+        /// <summary>나무 테 두께(UiSkin.Frame: 바깥 선 + 나무 3 + 안쪽 선 = 5칸).</summary>
+        public const int FrameThickness = 5;
+        /// <summary>받은 것 카드 안 글 칸을 양쪽에서 비키는 칸 수. 테 두께보다 커야 글 끝이 테에 걸리지 않는다(12-17 "목장에 두면 하루" 잘림).</summary>
+        public const int CardTextInset = 7;
+
         public static double StatAtOf(int i) { return StatAt + (i < 0 ? 0 : i) * StatGap; }
         public static double RowAtOf(int i) { return RowAt + (i < 0 ? 0 : i) * RowGap; }
         public static double CardAt(int i) { return CardAt0 + (i < 0 ? 0 : i) * CardGap; }

@@ -1,0 +1,162 @@
+// 역할: 튜토리얼 설명 카드(도움말) 위에 그리는 작은 장면 그림 표. 카드 글 키마다 땅 무늬 + 게임 안 그림(목동·라비·덤불·건물)을 어디에 놓을지 적는다.
+// 붙이는 곳: 없음 (엔진 없는 표). TutorialCardScreen이 읽어 그린다. 검사: TutorialArtTests(모든 카드에 그림이 있다, 키가 그림 원본에 있다, 칸 안에 들어간다).
+// 왜 게임 안 그림을 그대로 쓰나: 카드에서 본 모양(흔들리는 덤불, 확성기 기둥, 노래하는 돌)을 서식지에서 바로 알아보게 하려고. 새 그림 파일·용량이 늘지 않는다.
+// 좌표: 설계 픽셀(480×270 기준). 장면 높이 DesignHeight, 가로는 카드 너비에 따라 달라서 X는 0~1 비율, Y는 칸 아래에서 발밑까지 높이.
+// 앞뒤: 탑뷰라 Y가 큰(먼) 것을 먼저 그린다 → 표에서 Y 큰 순서로 적는다(테스트가 지킨다). Overlay(음표·하트·반짝임)는 맨 뒤에 덮는다.
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>장면 한 겹: 그림 키(Frames가 0이면 그 키 하나, 아니면 키.0~키.(Frames-1)을 Fps로 돌림).</summary>
+    public struct TutorialArtLayer
+    {
+        public string Key;
+        public int Frames;
+        public float X;      // 칸 가로 비율(0~1), 그림 기준점(발밑)이 놓일 자리
+        public int Y;        // 칸 아래에서 기준점까지 높이(설계 픽셀)
+        public float Fps;
+        public bool Flip;    // 그림은 오른쪽을 본다. true면 왼쪽을 보게 뒤집는다
+        public string Shadow; // 발밑 그림자 크기(s·m·l), 없으면 null (땅에 붙어 보이게, 작업 규칙 10번)
+        public bool Overlay;
+
+        public string FrameKey(int index)
+        {
+            return Frames <= 0 ? Key : Key + "." + index;
+        }
+
+        public int FrameCount { get { return Frames <= 0 ? 1 : Frames; } }
+
+        /// <summary>테두리 밖으로 잘려도 되는 겹(가장자리 나무: 장면 틀 역할).</summary>
+        public bool MayCrop { get { return Key.EndsWith(".tree"); } }
+    }
+
+    public sealed class TutorialArtScene
+    {
+        public string Ground;            // 깔아 까는 땅 무늬 키
+        public TutorialArtLayer[] Layers;
+    }
+
+    public static class TutorialArt
+    {
+        /// <summary>장면 높이(설계 픽셀). 화면(논리)에서는 두 배(128)로 보인다. 가장 큰 건물(약 45)이 들어가는 높이.</summary>
+        public const int DesignHeight = 64;
+        /// <summary>표를 맞춘 기준 가로(설계 픽셀) = 카드 최대 너비 560 - 양옆 여백 48의 절반.</summary>
+        public const int ReferenceWidth = 256;
+
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
+        private static readonly Dictionary<string, TutorialArtScene> table = Build();
+
+        /// <summary>카드 글 키의 장면. 없으면 null (그림 없이 글만 보인다).</summary>
+        public static TutorialArtScene For(string textKey)
+        {
+            TutorialArtScene s;
+            return textKey != null && table.TryGetValue(textKey, out s) ? s : null;
+        }
+
+        public static IEnumerable<string> Keys { get { return table.Keys; } }
+
+        private static TutorialArtLayer L(string key, int frames, float x, int y, float fps, bool flip, string shadow, bool overlay)
+        {
+            return new TutorialArtLayer { Key = key, Frames = frames, X = x, Y = y, Fps = fps, Flip = flip, Shadow = shadow, Overlay = overlay };
+        }
+
+        private static void Add(Dictionary<string, TutorialArtScene> map, string textKey, string ground, params TutorialArtLayer[] layers)
+        {
+            map[textKey] = new TutorialArtScene { Ground = ground, Layers = layers };
+        }
+
+        private static Dictionary<string, TutorialArtScene> Build()
+        {
+            var map = new Dictionary<string, TutorialArtScene>();
+            Add(map, "tutorial.welcome", "habitat.glade.ground",
+                L("habitat.glade.grass", 0, 0.93f, 44, 0f, false, null, false),
+                L("habitat.glade.tree", 0, 0.97f, 40, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.40f, 40, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.tree", 0, 0.07f, 34, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.13f, 26, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.66f, 16, 4f, false, null, false),
+                L("habitat.glade.grass", 0, 0.76f, 12, 0f, false, null, false),
+                L("monster.fox.idle", 2, 0.84f, 8, 2f, true, "m", false),
+                L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.44f, 34, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.53f, 44, 3f, false, null, true),
+                L("fx.heart.loop", 2, 0.84f, 42, 3f, false, null, true));
+            Add(map, "tutorial.once.fierce", "habitat.cave.ground",
+                L("habitat.cave.rock", 0, 0.40f, 48, 0f, false, null, false),
+                L("habitat.cave.rock", 0, 0.06f, 42, 0f, false, null, false),
+                L("habitat.cave.tree", 0, 0.96f, 40, 0f, false, null, false),
+                L("habitat.cave.grass", 0, 0.14f, 36, 0f, false, null, false),
+                L("monster.panther.attack", 2, 0.78f, 10, 3f, true, "l", false),
+                L("monster.fox.idle", 2, 0.52f, 8, 2f, false, "m", false),
+                L("player.act.cheer", 2, 0.18f, 6, 3f, false, "s", false),
+                L("habitat.cave.grass", 0, 0.90f, 4, 0f, false, null, false),
+                L("fx.motion.spark.loop", 3, 0.65f, 24, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.27f, 40, 3f, false, null, true));
+            Add(map, "tutorial.once.calm_failed", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 40, 0f, false, null, false),
+                L("habitat.glade.tree", 0, 0.04f, 38, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.58f, 30, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.88f, 28, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.40f, 22, 0f, false, null, false),
+                L("habitat.glade.bush", 0, 0.48f, 18, 0f, false, null, false),
+                L("monster.fox.walk", 4, 0.80f, 10, 6f, false, "m", false),
+                L("player.idle", 2, 0.18f, 6, 2f, false, "s", false),
+                L("fx.motion.dust.loop", 3, 0.66f, 12, 3f, false, null, true));
+            Add(map, "tutorial.once.village", "village.ground",
+                L("village.grass", 0, 0.03f, 30, 0f, false, null, false),
+                L("building.ranch.lv1", 0, 0.56f, 18, 0f, false, null, false),
+                L("building.workshop.lv1", 0, 0.20f, 16, 0f, false, null, false),
+                L("building.nursery.lv1", 0, 0.85f, 16, 0f, false, null, false),
+                L("village.flower", 0, 0.40f, 10, 0f, false, null, false),
+                L("village.flower", 0, 0.36f, 6, 0f, false, null, false),
+                L("village.flower", 0, 0.97f, 6, 0f, false, null, false),
+                L("village.grass", 0, 0.70f, 4, 0f, false, null, false),
+                L("player.walk", 4, 0.48f, 2, 6f, false, "s", false));
+            Add(map, "tutorial.once.herd", "habitat.spring.ground",
+                L("habitat.spring.tree", 0, 0.03f, 40, 0f, false, null, false),
+                L("habitat.spring.flowers", 0, 0.30f, 40, 0f, false, null, false),
+                L("habitat.spring.reed", 0, 0.95f, 36, 0f, false, null, false),
+                L("monster.deer.walk", 4, 0.86f, 20, 6f, false, "m", false),
+                L("monster.deer.walk", 4, 0.58f, 16, 6f, false, "m", false),
+                L("habitat.spring.grass", 0, 0.40f, 10, 0f, false, null, false),
+                L("habitat.spring.grass", 0, 0.97f, 8, 0f, false, null, false),
+                L("monster.deer.walk", 4, 0.74f, 6, 6f, false, "m", false),
+                L("player.walk", 4, 0.16f, 6, 6f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.30f, 36, 3f, false, null, true));
+            Add(map, "tutorial.once.song", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.96f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 40, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.88f, 40, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.12f, 30, 0f, false, null, false),
+                L("habitat.glade.rock", 0, 0.78f, 22, 0f, false, null, false),
+                L("event.stone", 0, 0.66f, 14, 0f, false, "m", false),
+                L("habitat.glade.grass", 0, 0.74f, 12, 0f, false, null, false),
+                L("player.act.flute", 2, 0.28f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.56f, 46, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.46f, 38, 3f, false, null, true));
+            Add(map, "tutorial.once.pole", "habitat.spring.ground",
+                L("habitat.spring.tree", 0, 0.04f, 40, 0f, false, null, false),
+                L("habitat.spring.flowers", 0, 0.48f, 28, 0f, false, null, false),
+                L("habitat.spring.bush.rustle", 2, 0.90f, 22, 4f, false, null, false),
+                L("habitat.spring.grass", 0, 0.70f, 12, 0f, false, null, false),
+                L("habitat.pole.speaker.ring", 2, 0.60f, 10, 3f, false, null, false),
+                L("habitat.spring.reed", 0, 0.95f, 6, 0f, false, null, false),
+                L("player.act.keyboard", 2, 0.22f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.76f, 52, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.44f, 50, 3f, false, null, true));
+            Add(map, "tutorial.once.hidden", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.82f, 20, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.64f, 14, 4f, false, null, false),
+                L("habitat.glade.grass", 0, 0.52f, 12, 0f, false, null, false),
+                L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
+                L("fx.sparkle.loop", 3, 0.70f, 34, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true));
+            return map;
+        }
+    }
+}

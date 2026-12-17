@@ -113,7 +113,7 @@ namespace BrambleSong
         public bool ChasedOut;
     }
 
-    public sealed class HabitatController : MonoBehaviour, ICalmView
+    public sealed class HabitatController : MonoBehaviour, ICalmView, ICalmHeadline
     {
         // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
         public const float WalkSpeed = 5.4f;
@@ -1020,13 +1020,13 @@ namespace BrambleSong
                     PlayResult(PlayVerdict.Success, Hud.Text("play.target_ok", "숨은 라비: 성공, 모습을 드러냈어요!"));
                     save.DexFor(spec.Id).KnowsInstrument = true;
                     Tutorial.Report(TutorialSignal.InstrumentFound);
-                    Say(Hud.Format("habitat.liked", "{0} 소리에 라비가 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
                     LowerInstrument();
                     ActiveBush = b;
                     CalmSpec = spec;
                     Probe = null;
                     targetProbeFor = null;
                     StartCalm(inst);
+                    ShowLikedHeadline(inst);
                     break;
                 case ProbeResult.NoReaction:
                     targetStreak.Reset();
@@ -1684,8 +1684,8 @@ namespace BrambleSong
                     AudioService.PlaySfx(SoundKeys.ProbeRight);
                     save.DexFor(CalmSpec.Id).KnowsInstrument = true;
                     Tutorial.Report(TutorialSignal.InstrumentFound);
-                    Say(Hud.Format("habitat.liked", "{0} 소리에 라비가 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst)));
                     StartCalm(inst);
+                    ShowLikedHeadline(inst);
                     break;
                 case ProbeResult.NoReaction:
                 case ProbeResult.NoOwnedInstrumentFits:
@@ -1815,6 +1815,7 @@ namespace BrambleSong
         {
             if (CalmSpec != null && TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save)) > 0)
                 Say(Hud.Format("habitat.tame_level_warn", "목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})", TameLevelRules.RecommendedLevel(CalmSpec.Grade)));
+            calmHeadline = null; // 지난 달래기의 소식이 다음 대기 화면에 남지 않게
             CalmInstrument = instrument;
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
@@ -1826,6 +1827,21 @@ namespace BrambleSong
             Player.HoldAction(HeldAction(instrument));
             Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
+        }
+
+        private string calmHeadline;
+
+        /// <summary>대기 화면 가운데에 띄울 소식(ICalmHeadline). 시작 키를 누르면 사라진다.</summary>
+        public string CalmHeadline { get { return CalmWaitingForStart ? calmHeadline : null; } }
+
+        /// <summary>
+        /// 숨은 라비가 좋아하는 악기에 모습을 드러낸 소식. 오른쪽·왼쪽 아래 알림 줄이 아니라 달래기 대기 화면 가운데에 띄운다
+        /// (사용자 지적: 알림이 너무 아래라 안 보임). StartCalm 뒤에 불러야 한다(StartCalm이 소식을 비운다).
+        /// </summary>
+        private void ShowLikedHeadline(Instrument inst)
+        {
+            calmHeadline = Hud.Format("habitat.liked", "{0} 소리에 라비가 귀를 쫑긋! 모습을 드러냈어요.", HintText.InstrumentName(inst));
+            PlayJournal.Write("알림", calmHeadline);
         }
 
         /// <summary>달래기 창이 열린 채 시작 키를 기다리는 중인지(CalmHud가 "누르면 시작"을 그린다).</summary>

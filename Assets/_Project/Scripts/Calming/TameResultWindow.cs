@@ -130,7 +130,7 @@ namespace BrambleSong
                 int at = unit.IndexOf('0'); // "{0}멜"에서 숫자 앞뒤 글을 떼어 숫자만 올라가게
                 cards.Add(new Card
                 {
-                    Icon = SpriteRegistry.Get(TameResultRules.IconRanch), Label = Hud.Text("tame.result.ranch", "목장에 두면 하루"),
+                    Icon = SpriteRegistry.Get(TameResultRules.IconRanch), Label = Hud.Text("tame.result.ranch", "목장 하루 수입"),
                     Sub = Hud.Text("tame.result.ranch_more", "좋아하는 구역이면 더"),
                     Prefix = at > 0 ? unit.Substring(0, at) : "", Suffix = at >= 0 ? unit.Substring(at + 1) : "", Target = income, Shown = -1, Color = UiSkin.Good,
                 });
@@ -339,7 +339,8 @@ namespace BrambleSong
                 var c = cards[i];
                 int shown = VisitResultRules.CountValue(c.Target, t, at - VisitResultRules.PopSeconds + TameResultRules.PopSeconds);
                 if (shown != c.Shown) { c.Shown = shown; c.ShownText = c.Prefix + shown + c.Suffix; cards[i] = c; }
-                var inner = new Rect(full.x + 4 * s, full.y, full.width - 8 * s, full.height);
+                // 글 칸은 나무 테(5칸) 안쪽으로: 예전엔 4칸만 비켜 "목장에 두면 하루"가 테에 걸려 잘려 보였다(12-17 지적).
+                var inner = new Rect(full.x + TameResultRules.CardTextInset * s, full.y, full.width - 2 * TameResultRules.CardTextInset * s, full.height);
                 if (c.Exp)
                 {
                     // 목동 경험치: 이름 → +N → 막대 → Lv
@@ -357,14 +358,15 @@ namespace BrambleSong
                 }
                 else
                 {
-                    ResultFx.SpriteBottom(new Rect(full.center.x - 12 * s, full.y + 8 * s, 24 * s, 24 * s), c.Icon);
-                    UiSkin.OutlinedLabel(new Rect(inner.x, full.y + 34 * s, inner.width, 20 * s), c.ShownText, numStyle, c.Color, s * 0.5f);
+                    // 아이콘·숫자·이름을 위로 당겨 덧붙임 줄이 아래 테에 붙지 않게 자리를 남긴다.
+                    ResultFx.SpriteBottom(new Rect(full.center.x - 12 * s, full.y + 7 * s, 24 * s, 24 * s), c.Icon);
+                    UiSkin.OutlinedLabel(new Rect(inner.x, full.y + 31 * s, inner.width, 20 * s), c.ShownText, numStyle, c.Color, s * 0.5f);
                     float lh = Hud.TextHeight(c.Label, labelStyle, inner.width);
-                    UiSkin.Label(new Rect(inner.x, full.y + 56 * s, inner.width, lh), c.Label, labelStyle, UiSkin.Dim);
-                    // 덧붙임(연주 보너스·좋아하는 구역)은 한 줄에 들어가고 카드 안에 남는 자리가 있을 때만
-                    float sy = full.y + 56 * s + lh;
-                    if (c.Sub != null && sy + 16 * s <= full.yMax - 4 * s && Hud.TextWidth(c.Sub, subStyle) <= inner.width)
-                        UiSkin.Label(new Rect(inner.x, sy, inner.width, 16 * s), c.Sub, subStyle, SubColor);
+                    UiSkin.Label(new Rect(inner.x, full.y + 51 * s, inner.width, lh), c.Label, labelStyle, UiSkin.Dim);
+                    // 덧붙임(연주 보너스·좋아하는 구역)은 한 줄에 들어가고 카드 안(테 안쪽 + 여백)에 남는 자리가 있을 때만
+                    float sy = full.y + 51 * s + lh;
+                    if (c.Sub != null && sy + 15 * s <= full.yMax - 7 * s && Hud.TextWidth(c.Sub, subStyle) <= inner.width)
+                        UiSkin.Label(new Rect(inner.x, sy, inner.width, 15 * s), c.Sub, subStyle, SubColor);
                 }
                 double since = t - (at + TameResultRules.PopSeconds);
                 if (since < 0.6) ResultFx.Sparkle(full.xMax - 10 * s, full.y + 10 * s, s, t, 0f, (float)(1 - since / 0.6));
