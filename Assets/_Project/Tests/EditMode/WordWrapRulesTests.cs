@@ -35,5 +35,14 @@ namespace BrambleSong.Tests
         {
             Assert.AreEqual("가\n나다라마바사\n아", WordWrapRules.Wrap("가 나다라마바사 아", 3, Len));
         }
+
+        [Test]
+        public void WrapLines_keeps_given_breaks_and_wraps_each_line()
+        {
+            // 이야기 창: 문장마다 넣은 줄바꿈은 그대로, 긴 문장만 낱말 자리에서 더 나눈다.
+            string r = WordWrapRules.WrapLines("짧은 첫 줄\n둘째 줄은 조금 더 길어요", 8, Len);
+            Assert.AreEqual("짧은 첫 줄\n둘째 줄은 조금\n더 길어요", r);
+            Assert.AreEqual("빈 줄도\n\n그대로", WordWrapRules.WrapLines("빈 줄도\n\n그대로", 20, Len));
+        }
     }
 }
