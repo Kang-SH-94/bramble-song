@@ -233,10 +233,22 @@ namespace BrambleSong
             float slotW = rowW / 4f;
             float y = lanes.y + 6 * s;
             var dim = new Color(0.7f, 0.72f, 0.66f);
-            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, dim);
-            y += (LabelHeight + 2) * s;
-            DrawSlots(new Rect(rowX, y, rowW, SlotHeight * s), slotW, s, -9);
-            y += (SlotHeight + 8) * s;
+            var head = c as ICalmHeadline;
+            string headline = head != null ? head.CalmHeadline : null;
+            if (!string.IsNullOrEmpty(headline))
+            {
+                // 라비가 모습을 드러낸 소식은 비어 있는 부름 줄 자리(화면 가운데 위)에 크게 띄운다.
+                // 왜: 왼쪽 아래 알림 줄에 쌓으면 눈이 안 가는 낮은 자리라 놓쳤다(사용자 지적 "알림이 너무 아래").
+                DrawHeadline(new Rect(lanes.x + 4 * s, y, lanes.width - 8 * s, (LabelHeight + 2 + SlotHeight) * s), headline, s);
+                y += (LabelHeight + 2 + SlotHeight + 8) * s;
+            }
+            else
+            {
+                Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, dim);
+                y += (LabelHeight + 2) * s;
+                DrawSlots(new Rect(rowX, y, rowW, SlotHeight * s), slotW, s, -9);
+                y += (SlotHeight + 8) * s;
+            }
 
             // 가운데: 시작 키(지금 설정된 키 이름). 줄 전체를 눌러도 시작한다(마우스로도 할 수 있게).
             var big = new Rect(lanes.x + 6 * s, y, lanes.width - 12 * s, 64 * s);
@@ -262,6 +274,18 @@ namespace BrambleSong
                 var cell = new Rect(lanes.x + col * keyW, y, keyW, keyRow * s);
                 CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(i), PartName(i), KindColors[i], false, s, keyStyle, nameStyle);
             }
+        }
+
+        /// <summary>대기 화면 소식 칸: 금빛 테 + 가운데 글. 글이 길면 줄 수만큼 칸 안에서 위아래 가운데로 둔다.</summary>
+        private static void DrawHeadline(Rect r, string text, float s)
+        {
+            Hud.Box(r, 0.9f);
+            UiSkin.Fill(new Rect(r.x, r.y, r.width, 2 * s), UiSkin.Accent);
+            var st = Hud.Style(12, TextAnchor.UpperCenter, true);
+            float w = r.width - 12 * s;
+            // 높이는 공용 줄 나눔과 같은 Hud.TextHeight로 잰다(결과는 기억돼 매 프레임 새로 만들지 않는다).
+            float h = Mathf.Min(Hud.TextHeight(text, st, w), r.height - 4 * s);
+            UiSkin.Label(new Rect(r.x + 6 * s, r.center.y - h / 2, w, h), text, st, UiSkin.Accent);
         }
 
         // 반응 안내 줄: 점 색 + 번역 키. 좋음(초록)·놀람(주황)·취향(금빛).
