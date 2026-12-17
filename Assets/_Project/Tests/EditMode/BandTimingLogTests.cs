@@ -65,6 +65,14 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ResultOffsetAdviceIsOff()
+        {
+            // 12-17 기록: 소리 맞춤을 -126 → -150으로 옮겨도 공연 치우침이 그대로(약 -23ms)였다. 화면을 보고 치면 소리 맞춤으로 안 고쳐지므로
+            // 결과창 추천을 따르면 값이 끝까지 밀린다. 결과창 추천은 꺼 두고, 소리 맞춤은 박자 맞춰 보기로만 정한다.
+            Assert.IsFalse(BandTimingLog.OffsetAdviceEnabled);
+        }
+
+        [Test]
         public void FarPressesAreIgnored()
         {
             var log = Make(0.0, 20, 0);
