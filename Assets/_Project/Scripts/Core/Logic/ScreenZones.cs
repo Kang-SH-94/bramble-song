@@ -59,6 +59,23 @@ namespace BrambleSong.Logic
             return (a.Floating && b.Group == HudGroup) || (b.Floating && a.Group == HudGroup);
         }
 
+        /// <summary>
+        /// 글·버튼 자리가 이번 프레임의 판(같은 묶음)에 걸쳐 칸 밖으로 삐져나가면 그 판 번호, 없으면 -1.
+        /// 판 안에 통째로 들어 있거나 판과 아예 안 겹치면(세계 위 글) 괜찮다. "글·버튼이 창을 뚫고 나왔다"는 지적(12-17)을 자동으로 잡는다.
+        /// </summary>
+        public int Spill(float x, float y, float w, float h, int group)
+        {
+            if (w <= 0 || h <= 0) return -1;
+            var c = new ZoneBox { X = x, Y = y, W = w, H = h, Group = group };
+            for (int i = Count - 1; i >= 0; i--)
+            {
+                var o = boxes[i];
+                if (o.Group != group) continue;
+                if (PartialOverlap(c, o) && !Contains(o, c)) return i;
+            }
+            return -1;
+        }
+
         /// <summary>새로 넣은 판(index)이 앞서 넣은 판과 걸쳐 겹치면 그 판 번호, 없으면 -1.</summary>
         public int OverlapWithEarlier(int index)
         {

@@ -149,6 +149,7 @@ namespace BrambleSong
             if (Event.current == null || Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
             // 줄바꿈 글은 낱말·금칙 규칙으로 미리 나눈다(TextWrap 설명 참고).
             style.Draw(r, Content(TextWrap.For(text, style, r.width)), false, false, false, false);
+            HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
         }
 
         public static void Label(Rect r, string text)
@@ -170,6 +171,14 @@ namespace BrambleSong
             return style.CalcSize(measureContent).x;
         }
 
+        /// <summary>키 안내 칸 하나(키 판 + 동작 글)의 너비. 오른쪽 끝에 맞춰 놓을 때 먼저 잰다.</summary>
+        public static float KeyCapWidth(string key, string action)
+        {
+            float s = UiScale;
+            float kw = Mathf.Max(22 * s, TextWidth(key, Style(11, TextAnchor.MiddleCenter, true)) + 10 * s);
+            return kw + 5 * s + TextWidth(action, Style(11, TextAnchor.MiddleLeft)) + 4;
+        }
+
         public static float KeyCap(float x, float y, string key, string action)
         {
             return KeyCap(x, y, key, action, ClickAction.None);
@@ -188,6 +197,7 @@ namespace BrambleSong
             var ls0 = Style(11, TextAnchor.MiddleLeft);
             float totalW = kw + 5 * s + TextWidth(action, ls0) + 4;
             bool hover = click != ClickAction.None && ClickArea(new Rect(x, y, totalW, 20 * s), click);
+            HudZones.CheckInside(new Rect(x, y, totalW, 20 * s), key + " " + action); // 키 안내 칸이 창 밖으로 나가면 적는다
             UiSkin.KeyFaceRect(kr, s, hover);
             var c = ks.normal.textColor;
             ks.normal.textColor = UiSkin.KeyText;

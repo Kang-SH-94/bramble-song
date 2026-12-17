@@ -161,7 +161,9 @@ namespace BrambleSong.Village
             if (h > content.height + 0.5f)
             {
                 scroll = GUI.BeginScrollView(content, scroll, new Rect(0, 0, content.width - 16 * s, h));
+                HudZones.BeginAllowEdge(); // 굴리는 칸 안은 좌표가 칸 기준이고 밖은 잘려 안 보인다
                 DrawContent(new Rect(0, 0, content.width - 16 * s, h));
+                HudZones.EndAllowEdge();
                 GUI.EndScrollView();
             }
             else

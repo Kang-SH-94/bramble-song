@@ -156,7 +156,9 @@ namespace BrambleSong
             float th = 14 * px;
             var tr = new Rect(r.x + 8 * px, r.y - th / 2, tw + 12 * px, th);
             Fill(tr, PanelFill);
+            HudZones.BeginAllowEdge(); // 칸 제목은 일부러 윗테에 걸쳐 그린다
             Label(new Rect(tr.x + 6 * px, tr.y, tw + 2, th), title, titleStyle, Accent);
+            HudZones.EndAllowEdge();
         }
 
         /// <summary>고른 줄: 밝은 바탕 + 왼쪽 금색 막대 3px. 색만이 아니라 막대 모양으로도 구분된다.</summary>
@@ -243,6 +245,7 @@ namespace BrambleSong
             style.normal.textColor = color;
             style.Draw(r, Hud.Content(TextWrap.For(text, style, r.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
             style.normal.textColor = old;
+            HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
         }
 
         /// <summary>글 둘레에 어두운 선을 둘러 그린다(밝은 배경 위 제목이 묻히지 않게). 8방향 1픽셀.</summary>
