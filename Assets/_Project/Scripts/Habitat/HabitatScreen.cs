@@ -47,6 +47,7 @@ namespace BrambleSong
                 return;
             }
 
+            avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawFierceRing(root, area, s);
@@ -59,6 +60,7 @@ namespace BrambleSong
             DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
@@ -71,6 +73,8 @@ namespace BrambleSong
         }
 
         private readonly HabitatTripPanel tripPanel = new HabitatTripPanel();
+        // 물건 위 알림 말풍선이 덮으면 안 되는 칸(키 말풍선·연주 결과 줄·박자 칸). 매 프레임 다시 적는다.
+        private readonly BubbleAvoidRules avoid = new BubbleAvoidRules();
 
         /// <summary>왼쪽 위 정보 창의 아래 끝(화면 픽셀, 이번 프레임). 그 아래에 다른 칸을 놓을 때 쓴다.</summary>
         public float TopLeftBottom { get; private set; }
@@ -215,6 +219,7 @@ namespace BrambleSong
             var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
             var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
+            avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
             Hud.Box(r, 0.7f);
             // 꼬리: 말풍선이 누구(목동) 안내인지 가리킨다. 머리 위면 아래로, 발 아래면 위로. 밀려나도 목동 쪽을 가리킨다.
             float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
@@ -300,7 +305,7 @@ namespace BrambleSong
             float y = head.y;
             var c0 = GUI.color;
 
-            if (raised && BeatGuideRules.Enabled) y = DrawBeatGuide(head.x, y, area, s);
+            float fbW = 0; // 머리 위에 그린 칸의 가장 넓은 너비(알림 말풍선이 비킬 칸을 적는 데 쓴다)
 
             if (phraseAlpha > 0)
             {
@@ -310,6 +315,7 @@ namespace BrambleSong
                 float songW = song != null ? Hud.TextWidth(song, songStyle) + 12 * s : 0;
                 int n = log.PhraseCount;
                 float w = n * cell + (n - 1) * gap + (song != null ? songW + gap * 2 : 0);
+                fbW = Mathf.Max(fbW, w);
                 float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
                 y -= cell + 4 * s;
                 GUI.color = new Color(1, 1, 1, phraseAlpha);
@@ -347,6 +353,7 @@ namespace BrambleSong
                 if (a <= 0) continue;
                 float tw = Hud.TextWidth(line.Text, lineStyle);
                 float w = Mathf.Min(tw + tag + 16 * s, area.width - 8 * s);
+                fbW = Mathf.Max(fbW, w);
                 y -= lh + 3 * s;
                 if (y < area.y) break; // 화면 위로 넘치면 그리지 않는다(다른 칸과 겹치지 않게)
                 float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
@@ -361,6 +368,19 @@ namespace BrambleSong
                 lineStyle.normal.textColor = tc;
             }
             GUI.color = c0;
+            if (fbW > 0 && y < head.y) avoid.Reserve(head.x - fbW / 2, y, fbW, head.y - y);
+        }
+
+        /// <summary>
+        /// 박자 칸: 악기를 든 동안 화면 맨 아래(키 띠 바로 위) 가운데에 고정해 둔다.
+        /// 왜: 목동 머리 위에 두니 물건 알림 말풍선에 가려 박을 볼 수 없었다(사용자 지적 "맨 아래로 고정").
+        /// </summary>
+        private void DrawBeatGuideFixed(Rect area, float s)
+        {
+            if (ctrl.Sound == null || !ctrl.Sound.Raised || !BeatGuideRules.Enabled) return;
+            float bottom = area.yMax - 34 * s; // 키 띠(DrawKeys) 위 끝
+            float top = DrawBeatGuide(area.center.x, bottom, area, s);
+            avoid.Reserve(area.center.x - 60 * s, top, 120 * s, bottom - top);
         }
 
         /// <summary>이정표 곁(타일)에 서면 이정표 위에 어디로 가는 길인지 띄운다.</summary>
@@ -546,14 +566,17 @@ namespace BrambleSong
                 float bw = tw + 12 * s, bh = th + 8 * s, tail = 3 * s;
                 var spot = PromptPlacement.Place(p.x, p.y - bh - tail - s, p.y + tail + 2 * s, bw, bh,
                     area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
-                var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
+                // 목동 머리 위 칸(키 말풍선·연주 결과·박자 칸)을 덮지 않게 비킨다(돌 알림이 "E 돌의 노래 듣기"를 가린 지적).
+                float ry = avoid.PlaceY(spot.X, spot.Y, bw, bh, area.y + 4 * s, 2 * s);
+                bool below = ry != spot.Y ? ry > p.y : spot.Below;
+                var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.Box(r, 0.8f);
                 // 꼬리: 어느 물건 알림인지 가리킨다. 위에 있으면 아래로, 아래로 옮겨졌으면 위로.
                 float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
                 for (int k = 0; k < 3; k++)
                 {
-                    float ty = spot.Below ? r.y - (k + 1) * s : r.yMax + k * s;
+                    float ty = below ? r.y - (k + 1) * s : r.yMax + k * s;
                     UiSkin.Fill(new Rect(tx - (3 - k) * s, ty, (6 - 2 * k) * s, s), k == 2 ? UiSkin.Outline : UiSkin.Wood);
                 }
                 Hud.Label(new Rect(r.x + 6 * s, r.y + 4 * s, tw, th), n.Text, st);
@@ -595,7 +618,8 @@ namespace BrambleSong
         {
             double pos = ctrl.Sound.BeatPosition;
             if (pos < -0.5) return y;
-            float dot = 7 * s, gap = 9 * s;
+            // 화면 아래에 고정되어 눈에서 멀어진 만큼 점을 키운다(머리 위일 때 7·9).
+            float dot = 9 * s, gap = 12 * s;
             float w = BeatGuideRules.BeatsPerBar * dot + (BeatGuideRules.BeatsPerBar - 1) * gap;
             float x = Mathf.Clamp(cx - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
             y -= dot + 8 * s;
