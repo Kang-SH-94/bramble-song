@@ -1,7 +1,7 @@
 // 역할: 세계를 960×540 그림판(두 배 해상도)에 그린 뒤 창에 맞춰 키워 보여 준다. 정수배로 딱 맞으면 점 필터(가장 선명),
 // 아니면 창을 채우도록 부드럽게 늘린다(ViewFit). HUD는 ScreenRect 기준으로 480×270 설계 배치를 쓴다.
 // 붙이는 곳: GameRoot가 만드는 WorldCamera에 스스로 붙는다.
-// URP 설정 없이도 동작하게 렌더 텍스처 + OnGUI로 그린다. 그림 스레드가 URP 2D와 Pixel Perfect Camera로 바꾸면 이 컴포넌트는 끈다.
+// 그리기 방식은 URP 2D(Assets/_Project/Rendering)다. 렌더 텍스처 + OnGUI 방식은 URP에서도 그대로 돌아서, 옮길 때 화면이 바뀌지 않게 이 방식을 지켰다.
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 

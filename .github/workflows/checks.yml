@@ -30,6 +30,8 @@ jobs:
         run: python3 tools/check_gui_depth.py
       - name: 정적 변수가 빠른 Play에서 지난 값을 끌고 오지 않는지 검사
         run: python3 tools/check_statics.py
+      - name: 그리기 방식(URP 2D) 설정이 맞는지 검사
+        run: python3 tools/check_render_pipeline.py
 
   font-check:
     runs-on: ubuntu-latest

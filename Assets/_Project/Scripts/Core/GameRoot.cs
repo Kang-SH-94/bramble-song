@@ -154,6 +154,8 @@ namespace BrambleSong
             WorldCamera.backgroundColor = new Color(0.08f, 0.1f, 0.09f);
             WorldCamera.transform.position = new Vector3(0, 0, -10);
             // 탑뷰라 아래쪽(y가 낮은) 물체가 앞에 오게 한다 (작업 규칙 10번).
+            // 주의: URP 2D 렌더러는 카메라의 이 값을 무시하고 렌더러 에셋(Rendering/URP2D_Renderer.asset)의 정렬 축을 쓴다.
+            // 두 곳 값을 같게 둔다(자동 검사 check_render_pipeline.py). 카메라 값은 Built-in으로 돌아갈 때를 위해 남긴다.
             WorldCamera.transparencySortMode = TransparencySortMode.CustomAxis;
             WorldCamera.transparencySortAxis = new Vector3(0, 1, 0);
             View = camGo.AddComponent<LowResView>();
