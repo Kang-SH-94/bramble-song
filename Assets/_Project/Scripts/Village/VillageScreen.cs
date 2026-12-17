@@ -137,6 +137,11 @@ namespace BrambleSong.Village
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
             else if (ctx.Save.Ranch.Count == 0)
                 Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 라비를 달래 데려와요"));
+            int newSongs = SongRules.PendingCraftCount(ctx.Save);
+            if (newSongs > 0)
+                Toast(ctx.Save.LevelOf(BuildingId.Workshop) > 0
+                    ? VillageText.Format("village.toast.new_song", "서식지에서 들은 새 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요", newSongs)
+                    : VillageText.Format("village.toast.new_song_build", "새 가락 {0}개를 들었어요. 악기 공방을 지으면 악보로 만들 수 있어요", newSongs));
         }
 
         // ---------- 그림 놓기 ----------
@@ -557,6 +562,10 @@ namespace BrambleSong.Village
                 if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
             }
             plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
+            // 악보로 만들 수 있는 새 가락이 있으면 지은 공방 위에 이름표(게시판 알림과 같은 모양).
+            int songs = SongRules.PendingCraftCount(save);
+            if (songs > 0 && save.LevelOf(BuildingId.Workshop) > 0)
+                plotSignTexts[(int)VillageSpot.Workshop] = VillageText.Format("village.workshop.new_song", "♪ 새 가락 {0}개 · 악보로 만들기", songs);
         }
 
         // ---------- 화면 글자 ----------

@@ -378,7 +378,7 @@ namespace BrambleSong
                     : Hud.Text("zone.pole.label.done", "노래 자리 · 오늘은 노래가 퍼졌어요");
             }
             var st = Hud.Style(10, TextAnchor.MiddleCenter);
-            var p = root.View.WorldToGui(new Vector3(at.x, at.y + 2.6f, 0));
+            var p = root.View.WorldToGui(new Vector3(at.x, at.y + 3.2f, 0)); // 확성기 그림(3칸) 바로 위
             float w = Hud.TextWidth(poleLabel, st) + 12 * s, h = 16 * s;
             var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                 Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);

@@ -18,6 +18,9 @@ namespace BrambleSong.Village
         private readonly int[] counts = new int[MaterialCount];
         private Language lang = (Language)(-1);
         private string dayText, coinText;
+        // 악보로 만들 새 가락 칸(없으면 null). 사용자 선택: 배운 가락은 공방 단계를 두고 알림을 또렷하게.
+        private int pendingSongs = -1;
+        private string songText;
         private readonly string[] names = new string[MaterialCount];
         private readonly string[] values = new string[MaterialCount];
         // 그림은 한 번만 찾는다
@@ -40,6 +43,7 @@ namespace BrambleSong.Village
             float inner = InfoChip.Width(null, dayText, st, s) + InfoChip.Width(null, coinText, st, s) + divider * s;
             for (int i = 0; i < MaterialCount; i++) inner += InfoChip.Width(ShowMaterialNames ? names[i] : null, values[i], st, s);
             inner += InfoChip.Gap * s * (MaterialCount + 1);
+            if (songText != null) inner += InfoChip.Width(null, songText, st, s) + InfoChip.Gap * s + divider * s;
             var bar = new Rect(view.x + 6 * s, view.y + 6 * s, Mathf.Min(view.width - 12 * s, inner + 2 * pad * s), (InfoChip.Height + 2 * pad) * s);
             Hud.Box(bar, 0.75f);
 
@@ -51,17 +55,26 @@ namespace BrambleSong.Village
             x += divider * s;
             for (int i = 0; i < MaterialCount; i++)
                 x = InfoChip.Draw(x, y, s, materialIcons[i], ShowMaterialNames ? names[i] : null, values[i], counts[i] > 0 ? UiSkin.Text : UiSkin.Dim, st);
+            if (songText != null)
+            {
+                UiSkin.Fill(new Rect(x + s, y + 3 * s, s, (InfoChip.Height - 6) * s), UiSkin.WoodLight);
+                x += divider * s;
+                InfoChip.Draw(x, y, s, null, null, songText, UiSkin.Accent, st);
+            }
         }
 
         private void Refresh(SaveData save)
         {
             var nowLang = BrambleSong.Localization.Loc.Current;
-            bool changed = dayText == null || day != save.Day || coins != save.Coins || nowLang != lang;
+            int songs = SongRules.PendingCraftCount(save);
+            bool changed = dayText == null || day != save.Day || coins != save.Coins || nowLang != lang || songs != pendingSongs;
             for (int i = 0; i < MaterialCount && !changed; i++) changed = counts[i] != save.MaterialCount((CraftMaterial)i);
             if (!changed) return;
             day = save.Day;
             coins = save.Coins;
             lang = nowLang;
+            pendingSongs = songs;
+            songText = songs > 0 ? VillageText.Format("village.hud.new_song", "♪ 새 가락 {0}", songs) : null;
             dayText = VillageText.Format("village.hud.day", "{0}일째", save.Day);
             coinText = VillageText.Format("village.hud.coins", "{0}멜", save.Coins);
             for (int i = 0; i < MaterialCount; i++)

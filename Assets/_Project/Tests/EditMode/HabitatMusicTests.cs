@@ -227,5 +227,18 @@ namespace BrambleSong.Tests
             Assert.IsTrue(HabitatPhraseBook.AcceptsPhrase(0.8, 1.1), "한 토막이 울리는 중 → 다음 하나는 줄 선다");
             Assert.IsFalse(HabitatPhraseBook.AcceptsPhrase(1.9, 1.1), "이미 하나가 줄 서 있으면 받지 않는다");
         }
+
+        [Test]
+        public void PendingSongCountIsHeardButNotCrafted()
+        {
+            // 들은 가락이 공방에서 악보가 되기 전까지 마을·다녀왔어요 창에 "새 가락 N"으로 알린다(배워도 바뀌는 게 없다는 소감).
+            var save = new SaveData();
+            Assert.AreEqual(0, SongRules.PendingCraftCount(save));
+            SongRules.MarkHeard(save, SongId.Wind);
+            SongRules.MarkHeard(save, SongId.Echo);
+            Assert.AreEqual(2, SongRules.PendingCraftCount(save));
+            save.KnownSongs.Add((int)SongId.Wind);
+            Assert.AreEqual(1, SongRules.PendingCraftCount(save));
+        }
     }
 }
