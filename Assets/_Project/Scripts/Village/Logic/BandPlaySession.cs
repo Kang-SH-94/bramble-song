@@ -65,6 +65,10 @@ namespace BrambleSong.Logic
             for (int i = 0; i < holdingNote.Length; i++) holdingNote[i] = -1;
             Units = BandChart.JudgeUnits(notes);
             LastLane = -1;
+            // 한 프레임에 쌓일 수 있는 양만큼 미리 잡아 둔다(공연 중 목록이 커지며 메모리를 새로 쓰지 않게).
+            HitSources.Capacity = 64;
+            BrokenHolds.Capacity = 16;
+            MissedSources.Capacity = 64;
         }
 
         public IList<BandChartNote> Notes { get { return notes; } }
@@ -81,17 +85,44 @@ namespace BrambleSong.Logic
 
         public bool Finished { get { return Failed || Judged >= Units; } }
 
-        /// <summary>길 lane에서 now와 가장 가까운 노트 시각(이미 판정된 노트 포함). lane이 −1이면 모든 길. 없으면 NaN. 누를 때만 부른다(기록용).</summary>
+        /// <summary>판정이 남은 첫 노트 번호. 이보다 앞 노트는 모두 끝났다(그리기·자동 연주가 여기서부터 훑는다).</summary>
+        public int FirstOpen { get { return firstOpen; } }
+
+        /// <summary>
+        /// 길 lane에서 now와 가장 가까운 노트 시각(이미 판정된 노트 포함). lane이 −1이면 모든 길. 없으면 NaN. 누를 때만 부른다(기록용).
+        /// 노트가 칸 순서라 now 자리를 반 나누어 찾고(노트 수천 개여도 몇 번 만에), 그 앞뒤로만 넓혀 본다.
+        /// 예전엔 처음부터 훑어 곡 뒤쪽에서 누를 때마다 노트 수만큼 돌았다.
+        /// </summary>
         public double NearestNoteTime(int lane, double now)
         {
+            int count = notes.Count;
+            if (count == 0) return double.NaN;
+            // now 이상인 첫 노트(lo)를 찾는다.
+            int lo = 0, hi = count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (TimeOf(notes[mid]) < now) lo = mid + 1; else hi = mid;
+            }
             double best = double.NaN, bestDiff = double.MaxValue;
-            for (int i = 0; i < notes.Count; i++)
+            // 뒤쪽: 처음 만난 그 길 노트가 가장 가깝다.
+            for (int i = lo; i < count; i++)
             {
                 if (lane >= 0 && notes[i].Lane != lane) continue;
                 double t = TimeOf(notes[i]);
-                double diff = System.Math.Abs(t - now);
+                double diff = t - now;
                 if (diff < bestDiff) { bestDiff = diff; best = t; }
-                else if (t > now) break; // 칸 순서라 더 뒤는 더 멀다
+                break;
+            }
+            // 앞쪽: 처음 만난 그 길 노트가 가장 가깝다(이미 더 가까운 뒤쪽 노트보다 멀어지면 멈춘다).
+            for (int i = lo - 1; i >= 0; i--)
+            {
+                double t = TimeOf(notes[i]);
+                double diff = now - t;
+                if (diff > bestDiff) break;
+                if (lane >= 0 && notes[i].Lane != lane) continue;
+                if (diff <= bestDiff) { bestDiff = diff; best = t; }
+                break;
             }
             return best;
         }

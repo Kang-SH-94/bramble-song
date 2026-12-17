@@ -68,7 +68,9 @@ namespace BrambleSong.Village
         private int nextSchedule, nextLight;
         private double startClock; // 곡 0칸의 소리 시계(박 보정 없는 시각)
         private double endTime;
-        private readonly Dictionary<int, int> holdHandles = new Dictionary<int, int>();
+        // 편곡 음 번호마다 맞혀서 울린 긴 음 손잡이(−1 없음). 일찍 뗀 홀드를 줄일 때 쓴다.
+        // 예전 Dictionary는 맞힐 때마다 커지며 공연 중에 메모리를 새로 썼다. 공연 시작 때 편곡 음 수만큼 한 번 잡는다.
+        private int[] holdHandles = new int[0];
         private readonly List<BandCombo> newCombos = new List<BandCombo>();
         private VillageContext ctx;
         private BandSongId songId;
@@ -228,6 +230,8 @@ namespace BrambleSong.Village
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
             KeyCount = BandChart.KeyCount(difficulty);
             timingLog.Clear();
+            // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
+            if (timingLog.Entries.Capacity < chart.Count * 3) timingLog.Entries.Capacity = chart.Count * 3;
             timingLog.SongName = songId.ToString();
             timingLog.Difficulty = difficulty.ToString();
             timingLog.StepSeconds = stepSec;
@@ -245,7 +249,8 @@ namespace BrambleSong.Village
             nextSchedule = 0;
             while (nextSchedule < arranged.Count && arranged[nextSchedule].Step < firstStep) nextSchedule++;
             nextLight = nextSchedule;
-            holdHandles.Clear();
+            if (holdHandles.Length < arranged.Count) holdHandles = new int[arranged.Count];
+            for (int i = 0; i < holdHandles.Length; i++) holdHandles[i] = -1;
             ResultNotes.Clear();
             Interrupted = false;
             NewBest = false;
@@ -357,29 +362,28 @@ namespace BrambleSong.Village
                 }
                 return;
             }
-            int key = PlayInput.RhythmPressedFor(KeyCount);
-            if (key >= 0)
+            // 한 프레임에 누르고 뗀 키를 모두 판정한다(화음을 같은 프레임에 누르면 예전엔 키 하나만 읽혀 나머지가 놓침이 됐다).
+            int downMask = PlayInput.RhythmPressedMask(KeyCount);
+            int upMask = PlayInput.RhythmReleasedMask(KeyCount);
+            for (int key = 0; downMask != 0 && key < KeyCount; key++)
             {
+                if ((downMask & (1 << key)) == 0) continue;
                 int lane = Array.IndexOf(Columns, key);
-                if (lane >= 0)
-                {
-                    LaneDown[lane] = true;
-                    var j = Session.Press(lane, t);
-                    if (j != BandJudge.None) MarkHit(lane, j, t);
-                    timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
-                }
+                if (lane < 0) continue;
+                LaneDown[lane] = true;
+                var j = Session.Press(lane, t);
+                if (j != BandJudge.None) MarkHit(lane, j, t);
+                timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
             }
-            int up = PlayInput.RhythmReleasedFor(KeyCount);
-            if (up >= 0)
+            for (int key = 0; upMask != 0 && key < KeyCount; key++)
             {
-                int lane = Array.IndexOf(Columns, up);
-                if (lane >= 0)
-                {
-                    LaneDown[lane] = false;
-                    var j = Session.Release(lane, t);
-                    if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
-                    if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
-                }
+                if ((upMask & (1 << key)) == 0) continue;
+                int lane = Array.IndexOf(Columns, key);
+                if (lane < 0) continue;
+                LaneDown[lane] = false;
+                var j = Session.Release(lane, t);
+                if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
+                if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
             }
             Session.Tick(t);
             PlayHits(t);
@@ -415,15 +419,15 @@ namespace BrambleSong.Village
                 double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
                 float vol = Mathf.Clamp01(Mathf.Max(n.Velocity * hitGain, hitMinVolume));
                 int handle = AudioService.ScheduleNote(n.Tone, n.Midi, dsp, vol, BandHitSound.Length(n.Length * stepSec, at, soundNow));
-                if (handle >= 0) holdHandles[hits[i]] = handle;
+                holdHandles[hits[i]] = handle;
                 if (n.Seat >= 0 && n.Seat < SeatLastSound.Length) SeatLastSound[n.Seat] = t;
             }
             hits.Clear();
             var broken = Session.BrokenHolds;
             for (int i = 0; i < broken.Count; i++)
             {
-                int h;
-                if (holdHandles.TryGetValue(broken[i], out h)) AudioService.ReleaseNote(h);
+                int h = holdHandles[broken[i]];
+                if (h >= 0) AudioService.ReleaseNote(h);
             }
             broken.Clear();
         }
