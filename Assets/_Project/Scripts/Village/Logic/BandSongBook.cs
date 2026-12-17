@@ -9,7 +9,7 @@ using Unity.Scripting.LifecycleManagement;
 namespace BrambleSong.Logic
 {
     /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
-    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13 }
+    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19 }
 
     public sealed class BandSong
     {
@@ -42,7 +42,7 @@ namespace BrambleSong.Logic
         public const int Hold = -101;
 
         // 마을 축제(완성곡, BandScoreBook)를 맨 앞에: 처음부터 열려 있고 공연의 기준 곡이다.
-        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
+        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
 
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<BandSongId, BandSong> all;
@@ -111,6 +111,12 @@ namespace BrambleSong.Logic
             map[BandSongId.HomeFields] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.HomeFields), BandSongId.HomeFields, BandPart.Harmony);
             map[BandSongId.RoundSong] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.RoundSong), BandSongId.RoundSong, BandPart.Sparkle);
             map[BandSongId.StarSolo] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.StarSolo), BandSongId.StarSolo, BandPart.Melody);
+            map[BandSongId.FirstStage] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.FirstStage), BandSongId.FirstStage, BandPart.Melody);
+            map[BandSongId.FireflyPath] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.FireflyPath), BandSongId.FireflyPath, BandPart.Sparkle);
+            map[BandSongId.CaveOath] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.CaveOath), BandSongId.CaveOath, BandPart.Bass);
+            map[BandSongId.AcornHideSeek] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.AcornHideSeek), BandSongId.AcornHideSeek, BandPart.Harmony);
+            map[BandSongId.StormChase] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.StormChase), BandSongId.StormChase, BandPart.Rhythm);
+            map[BandSongId.BrambleTheme] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.BrambleTheme), BandSongId.BrambleTheme, BandPart.Melody);
             return map;
         }
 
