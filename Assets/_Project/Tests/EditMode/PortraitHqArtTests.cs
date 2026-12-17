@@ -129,5 +129,16 @@ namespace BrambleSong.Tests
             Assert.AreEqual(1f, PortraitMotion.MotionUnit(20, true)); // 아주 작은 매끈한 그림도 1보다 작게 줄지 않는다
             Assert.AreEqual(1f, PortraitMotion.MotionUnit(0, true));
         }
+
+        [Test]
+        public void SmoothArtPartsMoveLessSoNeckDoesNotSink()
+        {
+            // 12-17 소감: 수채 초상의 고개 끄덕임(2칸)에 목이 몸으로 파고들었다. 높이 256 그림에서 부위 최대 이동이 4픽셀 아래여야 한다.
+            float unit = PortraitMotion.MotionUnit(256, true);
+            float nod = 2f * PortraitMotion.PartScale(true) * unit;
+            Assert.Less(nod, 4f);
+            Assert.Greater(nod, 1f); // 그래도 움직임은 보여야 한다
+            Assert.AreEqual(1f, PortraitMotion.PartScale(false)); // 픽셀 초상은 칸 단위 그대로
+        }
     }
 }
