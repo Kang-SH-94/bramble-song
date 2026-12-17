@@ -99,7 +99,9 @@ namespace BrambleSong.Tests
                 bool ranch2 = false, crystal3 = false;
                 foreach (var m in BuildingRules.CostToReach(b, 2).Materials) ranch2 |= CraftMaterials.IsRanchOnly(m.Kind);
                 foreach (var m in BuildingRules.CostToReach(b, 3).Materials) crystal3 |= m.Kind == CraftMaterial.SongCrystal;
-                Assert.IsTrue(ranch2, b + " 2단계는 솜털·비늘을 받는다");
+                // 공방 2레벨은 하프(샘가 열쇠 악기)를 여는 단계라 예외: 서식지 재료만 받는다.
+                if (b == BuildingId.Workshop) Assert.IsFalse(ranch2, "공방 2단계는 목장 재료 없이");
+                else Assert.IsTrue(ranch2, b + " 2단계는 솜털·비늘을 받는다");
                 Assert.IsTrue(crystal3, b + " 3단계는 노래 결정을 받는다");
             }
         }

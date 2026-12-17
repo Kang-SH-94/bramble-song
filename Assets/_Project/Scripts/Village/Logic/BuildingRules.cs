@@ -48,7 +48,9 @@ namespace BrambleSong.Logic
                     return Cost(60, M(CraftMaterial.Wood, 24), M(CraftMaterial.Stone, 14), M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 2));
                 case BuildingId.Workshop:
                     if (n == 1) return Cost(15, M(CraftMaterial.Wood, 3), M(CraftMaterial.Reed, 2));
-                    if (n == 2) return Cost(30, M(CraftMaterial.Wood, 10), M(CraftMaterial.Reed, 8), M(CraftMaterial.Scale, 2));
+                    // 공방 2레벨은 하프를 여는 단계라(샘가에 가기 전에 필요) 목장 재료를 받지 않는다:
+                    // 비늘은 늪·동굴 라비가 만들어서, 받으면 샘가 → 늪으로 가는 길이 막힌다(HabitatUnlockRulesTests.KeyInstrumentIsReadyBeforeHabitat).
+                    if (n == 2) return Cost(30, M(CraftMaterial.Wood, 10), M(CraftMaterial.Reed, 8));
                     return Cost(45, M(CraftMaterial.Wood, 18), M(CraftMaterial.Reed, 14), M(CraftMaterial.Scale, 4), M(CraftMaterial.SongCrystal, 2));
                 case BuildingId.Nursery:
                     if (n == 1) return Cost(20, M(CraftMaterial.Moss, 3), M(CraftMaterial.Reed, 2));
