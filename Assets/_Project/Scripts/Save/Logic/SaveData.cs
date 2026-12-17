@@ -198,6 +198,8 @@ namespace BrambleSong.Logic
         public int RanchJamDay;
         /// <summary>목장 합주에서 들은 궁합 힌트(무대 창 궁합 탭). 덧붙임 칸.</summary>
         public List<JamHint> JamHints = new List<JamHint>();
+        /// <summary>한 번이라도 이룬 특별 궁합(BandSpecialCombo.Id). 테마곡이 열린다(BandSongUnlocks). 덧붙임 칸.</summary>
+        public List<int> FoundSpecialCombos = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -279,6 +281,7 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
+            if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;

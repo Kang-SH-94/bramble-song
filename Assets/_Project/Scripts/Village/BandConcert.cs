@@ -524,12 +524,17 @@ namespace BrambleSong.Village
                 double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty) * BandModifiers.Multiplier(Modifiers);
                 int coins, ups;
                 var tmpMembers = new List<MonsterInstance>();
+                // 이번 공연으로 새로 열린 곡을 알리려고, 공연 전에 잠겨 있던 곡을 적어 둔다(궁합 발견 = 새 곡, BandSongUnlocks).
+                var lockedBefore = new List<BandSongId>();
+                foreach (var id in BandSongBook.Order) if (!BandSongBook.IsUnlocked(save, id)) lockedBefore.Add(id);
                 if (BandRules.Perform(save, songId, new SeededRandom(save.Day * 4517 + 29), tmpMembers, Combos, newCombos, mult, out coins, out ups) == ConcertResult.Played)
                 {
                     RewardGiven = true;
                     RewardCoins = coins;
                     ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
                     foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
+                    foreach (var id in lockedBefore)
+                        if (BandSongBook.IsUnlocked(save, id)) ResultNotes.Add(VillageText.Format("band.toast.new_song", "새 곡이 열렸어요: {0}", StagePanel.SongName(id)));
                     if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
                     // 챌린지를 켜고 S 이상이면 금빛 기운 알을 얻을 수 있다(BandModifiers.GoldenEggChance).
                     GoldenEggSpecies = BandModifiers.RollGoldenEgg(save, Members, Modifiers, r.Rank, new SeededRandom(save.Day * 7349 + r.Score));

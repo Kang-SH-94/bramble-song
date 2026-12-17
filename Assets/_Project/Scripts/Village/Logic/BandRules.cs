@@ -353,6 +353,8 @@ namespace BrambleSong.Logic
                 save.FoundCombos.Add((int)c);
                 newCombos.Add(c);
             }
+            // 특별 궁합(정해진 라비 종을 함께 세움)도 적는다 → 라비 테마곡이 열린다(BandSongUnlocks). 공연 한 번에 한 번이라 목록을 새로 만든다.
+            BandSongUnlocks.Record(save, members, BandSongUnlocks.Special, new List<BandSpecialCombo>());
             return ConcertResult.Played;
         }
     }

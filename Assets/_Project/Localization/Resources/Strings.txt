@@ -845,6 +845,8 @@ band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
 band.song.title	곡	Song	曲	曲目
 band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
+band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
+band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
 band.song.village	마을 노래	Village	村の歌	村庄之歌
 band.song.wind	바람	Wind	風	风
 band.song.plenty	풍요	Plenty	実り	丰收

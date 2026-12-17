@@ -1,0 +1,98 @@
+// 역할: 공연 완성곡이 언제 열리는지 정하는 표와 규칙. 기본 궁합을 처음 찾으면 그 분위기 곡이,
+//       특별 궁합(정해진 라비 2~3종을 함께 세움)을 이루면 그 라비들의 테마곡이 열린다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandSongBook.IsUnlocked·BandRules.Perform이 부른다. EditMode 테스트 BandSongUnlockTests.
+// 왜: 사용자 결정 — 궁합 발견 = 새 곡 열림. 모든 조합에 곡이 있을 필요는 없고, 특정 라비를 모아야 열리는 곡이
+//     라비 수집의 목적이 된다. 처음부터 열린 완성곡은 마을 축제 하나.
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>특별 궁합 하나: 이 라비들이 모두 무대에 서면 Song이 열린다. Id는 저장(FoundSpecialCombos)에 들어가므로 바꾸지 않는다.</summary>
+    public sealed class BandSpecialCombo
+    {
+        public int Id;
+        public string[] Species;
+        public BandSongId Song;
+        /// <summary>이름(번역표 키).</summary>
+        public string NameKey;
+    }
+
+    public static class BandSongUnlocks
+    {
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 완성곡이 모두 처음부터 열린다(예전처럼).</summary>
+        [NoAutoStaticsCleanup] // 상수 스위치
+        public static readonly bool Enabled = true;
+
+        /// <summary>
+        /// 특별 궁합 표. 새 테마곡을 미리듣기로 승인받은 뒤 한 줄씩 더한다(Id는 끝에만, 숫자를 직접).
+        /// </summary>
+        [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
+        public static readonly BandSpecialCombo[] Special = new BandSpecialCombo[0];
+
+        /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>
+        public static BandCombo? ComboFor(BandSongId song)
+        {
+            switch (song)
+            {
+                case BandSongId.MoonLullaby: return BandCombo.NightChorus;   // 밤의 합창 → 달빛 자장가
+                case BandSongId.ForestRun: return BandCombo.BigBeat;         // 큰 박자 → 숲길 달리기
+                case BandSongId.RainyTeahouse: return BandCombo.Duet;        // 이중주 → 비 오는 찻집
+                default: return null;
+            }
+        }
+
+        /// <summary>이 곡을 여는 특별 궁합. 없으면 null.</summary>
+        public static BandSpecialCombo SpecialFor(BandSongId song, IList<BandSpecialCombo> table)
+        {
+            for (int i = 0; i < table.Count; i++) if (table[i].Song == song) return table[i];
+            return null;
+        }
+
+        /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
+        public static bool IsOpenByCombos(SaveData save, BandSongId song)
+        {
+            return IsOpenByCombos(save, song, Special);
+        }
+
+        public static bool IsOpenByCombos(SaveData save, BandSongId song, IList<BandSpecialCombo> table)
+        {
+            if (!Enabled) return true;
+            var combo = ComboFor(song);
+            if (combo.HasValue && (save.FoundCombos == null || !save.FoundCombos.Contains((int)combo.Value))) return false;
+            var special = SpecialFor(song, table);
+            if (special != null && (save.FoundSpecialCombos == null || !save.FoundSpecialCombos.Contains(special.Id))) return false;
+            return true;
+        }
+
+        /// <summary>무대에 선 라비로 이룬 특별 궁합을 result에 담는다(다시 쓰는 목록).</summary>
+        public static void FindSpecial(IList<MonsterInstance> members, IList<BandSpecialCombo> table, List<BandSpecialCombo> result)
+        {
+            result.Clear();
+            for (int i = 0; i < table.Count; i++)
+            {
+                var sp = table[i].Species;
+                bool all = sp != null && sp.Length > 0;
+                for (int k = 0; all && k < sp.Length; k++)
+                {
+                    bool has = false;
+                    for (int m = 0; m < members.Count && !has; m++) has = members[m] != null && members[m].SpeciesId == sp[k];
+                    all = has;
+                }
+                if (all) result.Add(table[i]);
+            }
+        }
+
+        /// <summary>새로 이룬 특별 궁합을 저장에 적는다. 처음 이룬 것만 newOnes에 담는다.</summary>
+        public static void Record(SaveData save, IList<MonsterInstance> members, IList<BandSpecialCombo> table, List<BandSpecialCombo> newOnes)
+        {
+            if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
+            FindSpecial(members, table, newOnes);
+            for (int i = newOnes.Count - 1; i >= 0; i--)
+            {
+                if (save.FoundSpecialCombos.Contains(newOnes[i].Id)) { newOnes.RemoveAt(i); continue; }
+                save.FoundSpecialCombos.Add(newOnes[i].Id);
+            }
+        }
+    }
+}

@@ -208,7 +208,7 @@ namespace BrambleSong.Village
             {
                 var id = BandSongBook.Order[i];
                 songOpen[i] = BandSongBook.IsUnlocked(save, id);
-                songLabels[i] = songOpen[i] ? SongName(id) : VillageText.Get("band.song.locked", "악보 필요");
+                songLabels[i] = songOpen[i] ? SongName(id) : LockedLabel(save, id);
             }
 
             // 지금 편성의 궁합을 한 줄로: "궁합: 그루브 +25% · 풀 편성 +50%"
@@ -527,7 +527,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < BandSongBook.Order.Length; i++)
             {
                 var id = BandSongBook.Order[i];
-                recordSongNames[i] = BandSongBook.IsUnlocked(save, id) ? SongName(id) : VillageText.Get("band.song.locked", "악보 필요");
+                recordSongNames[i] = BandSongBook.IsUnlocked(save, id) ? SongName(id) : LockedLabel(save, id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
                     var rec = BandRecords.Find(save, id, (BandDifficulty)d);
@@ -787,6 +787,14 @@ namespace BrambleSong.Village
         {
             string ko = p == BandPart.Rhythm ? "리듬" : p == BandPart.Bass ? "베이스" : p == BandPart.Harmony ? "화음" : p == BandPart.Melody ? "주선율" : "반짝이";
             return VillageText.Get(BandRules.PartKey(p), ko);
+        }
+
+        /// <summary>잠긴 곡 버튼 글: 악보 곡은 "악보 필요", 궁합으로 열리는 완성곡은 "궁합 필요"(BandSongUnlocks).</summary>
+        private static string LockedLabel(SaveData save, BandSongId id)
+        {
+            return BandSongUnlocks.IsOpenByCombos(save, id)
+                ? VillageText.Get("band.song.locked", "악보 필요")
+                : VillageText.Get("band.song.locked_combo", "궁합 필요");
         }
 
         public static string SongName(BandSongId id)
