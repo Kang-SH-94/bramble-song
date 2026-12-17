@@ -59,6 +59,12 @@ namespace BrambleSong.Village
             Begin(song, arranged, score, emptyPartLevel);
         }
 
+        /// <summary>무대 창 미리 듣기: 꾸미기에서 끈 무대 반주 파트(mutedParts 비트)는 빼고 튼다.</summary>
+        public void BeginPreview(BandSong song, List<BandNote> arranged, BandScore score, int mutedParts)
+        {
+            Begin(song, arranged, score, emptyPartLevel, 0, -1, mutedParts);
+        }
+
         /// <summary>emptyLevel = 라비가 없는 파트 갈래 크기(목장 합주는 0: 모인 라비 소리만).</summary>
         public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel)
         {
@@ -70,6 +76,12 @@ namespace BrambleSong.Village
         /// 왜: 목장 합주는 잠깐 듣는 일이라 완성곡 전체(1분 넘게)가 아니라 가 부분(8마디)만 튼다.
         /// </summary>
         public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep)
+        {
+            Begin(song, arranged, score, emptyLevel, fromStep, toStep, 0);
+        }
+
+        /// <summary>mutedParts: 꾸미기에서 끈 무대 반주 파트 비트(BandSongStyleRules.MutedMask). 라비가 없는 그 파트는 소리 0.</summary>
+        public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep, int mutedParts)
         {
             Stop();
             notes.Clear();
@@ -93,7 +105,7 @@ namespace BrambleSong.Village
                 {
                     bool seated = false;
                     for (int i = 0; i < notes.Count && !seated; i++) seated = (int)notes[i].Part == p;
-                    AudioService.SetBandStemVolume(p, seated ? 1f : emptyLevel);
+                    AudioService.SetBandStemVolume(p, seated ? 1f : (mutedParts & (1 << p)) != 0 ? 0f : emptyLevel);
                 }
             }
             Playing = true;
