@@ -229,6 +229,14 @@ namespace BrambleSong.Village
                 stemRate = rate;
                 musicSync.Reset();
                 AudioService.ScheduleBandStems(score.StemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
+                // 꾸미기: 라비가 없는 파트 중 끈 것은 무대 반주를 빼고 조용히(BandSongStyleRules). 라비가 선 파트는 늘 울린다.
+                for (int p = 0; p < BandRules.PartCount; p++)
+                {
+                    bool seated = false;
+                    for (int i = 0; i < arranged.Count && !seated; i++) seated = (int)arranged[i].Part == p;
+                    float level = BandSongStyleRules.StemLevel(ctx.Save, songId, (BandPart)p, seated, 1f);
+                    if (level < 1f) AudioService.SetBandStemVolume(p, stemVolume * level);
+                }
             }
             State = Phase.Playing;
             return true;
