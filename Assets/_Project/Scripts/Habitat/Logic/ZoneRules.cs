@@ -17,6 +17,11 @@ namespace BrambleSong.Logic
         Stream = 1,    // 샘가: 넓은 풀밭 가운데로 개울이 흐르고 여울(징검돌)로 건넌다
         Islands = 2,   // 늪: 물 위 작은 섬들을 좁은 나무 둑길이 잇는다
         Chambers = 3,  // 동굴: 넓은 방과 좁은 굴이 번갈아 나온다
+        // 새 지역 넷(RegionZoneRules). 끝에만 더한다.
+        Terraces = 4,  // 바람 언덕 풍차밭: 층층이 놓인 언덕 풀밭(띠)을 비탈길이 잇는다
+        Plateau = 5,   // 눈 덮인 송신탑 고원: 넓게 트인 눈밭에 바위 무더기가 흩어져 있다
+        Coast = 6,     // 노을 해안 등대: 오른쪽은 바다, 왼쪽 뭍의 모래밭을 길이 잇고 물때 길이 바다 물목을 건넌다
+        StarGrove = 7, // 별빛 천문대 숲: 가운데 큰 마당 둘레에 작은 빈터들이 별자리처럼 고리로 이어진다
     }
 
     /// <summary>구역 칸 한 칸의 땅.</summary>
@@ -276,7 +281,7 @@ namespace BrambleSong.Logic
             }
         }
 
-        private static void StampRoom(ZoneMap map, ZoneRoom r)
+        internal static void StampRoom(ZoneMap map, ZoneRoom r)
         {
             // 동굴 방은 모서리만 둥근 네모(굴 방), 나머지는 타원(빈터·섬).
             double p = map.Shape == ZoneShape.Chambers ? 4.0 : 2.0;
@@ -302,7 +307,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>방들을 잇는 짝: 가장 짧은 나무(모든 방이 이어짐) + 고리 하나(되돌아가지 않고 돌 수 있게).</summary>
-        private static List<KeyValuePair<int, int>> Connections(List<ZoneRoom> rooms, SeededRandom rng)
+        internal static List<KeyValuePair<int, int>> Connections(List<ZoneRoom> rooms, SeededRandom rng)
         {
             var edges = new List<KeyValuePair<int, int>>();
             var inTree = new List<int> { 0 };
@@ -347,7 +352,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>두 방 사이 길. 빈터·개울은 굽은 오솔길, 섬·굴은 곧은 ㄱ자 길(둑길·굴).</summary>
-        private static void Corridor(ZoneMap map, ZoneRoom a, ZoneRoom b, int width, SeededRandom rng)
+        internal static void Corridor(ZoneMap map, ZoneRoom a, ZoneRoom b, int width, SeededRandom rng)
         {
             if (map.Shape == ZoneShape.Islands || map.Shape == ZoneShape.Chambers)
             {
@@ -362,7 +367,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>폭 width의 길을 긋는다. bend는 가운데가 옆으로 휘는 칸 수.</summary>
-        private static void Line(ZoneMap map, int x0, int y0, int x1, int y1, int width, double bend, double wobblePhase)
+        internal static void Line(ZoneMap map, int x0, int y0, int x1, int y1, int width, double bend, double wobblePhase)
         {
             double len = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
             int steps = Math.Max(1, (int)(len * 2));
@@ -385,7 +390,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>나가는 길: 가장 가까운 방 가운데에서 지도 가장자리까지 곧게. 테두리 벽도 뚫는다.</summary>
-        private static void ExitPath(ZoneMap map, ZoneExit e, int width)
+        internal static void ExitPath(ZoneMap map, ZoneExit e, int width)
         {
             ZoneRoom from = map.Rooms[0];
             double bd = double.MaxValue;
@@ -417,7 +422,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>마을 길에서 걸어 닿지 않는 트인 땅은 벽으로 메운다(개울에 끊긴 풀밭 조각 등). 덤불이 못 가는 곳에 생기지 않게.</summary>
-        private static void CloseUnreachable(ZoneMap map, ZoneExit village)
+        internal static void CloseUnreachable(ZoneMap map, ZoneExit village)
         {
             var seen = Reach(map, new GridPoint(village.At.X, 1));
             for (int x = 0; x < ZoneMap.W; x++)
@@ -446,20 +451,20 @@ namespace BrambleSong.Logic
             return seen;
         }
 
-        private static void SetInside(ZoneMap map, int x, int y, ZoneTerrain t)
+        internal static void SetInside(ZoneMap map, int x, int y, ZoneTerrain t)
         {
             if (x < 2 || y < 2 || x >= ZoneMap.W - 2 || y >= ZoneMap.H - 2) return;
             map.Cells[x, y] = t;
         }
 
-        private static ZoneRoom Extreme(List<ZoneRoom> rooms, Func<ZoneRoom, int> score)
+        internal static ZoneRoom Extreme(List<ZoneRoom> rooms, Func<ZoneRoom, int> score)
         {
             var best = rooms[0];
             foreach (var r in rooms) if (score(r) > score(best)) best = r;
             return best;
         }
 
-        private static int Clamp(int v, int lo, int hi)
+        internal static int Clamp(int v, int lo, int hi)
         {
             return v < lo ? lo : v > hi ? hi : v;
         }

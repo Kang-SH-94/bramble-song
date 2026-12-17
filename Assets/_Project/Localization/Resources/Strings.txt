@@ -1425,3 +1425,20 @@ element.wind.name	바람	Wind	風	风
 element.electric.name	전기	Electric	電気	电
 element.sea.name	바다	Sea	海	海
 element.star.name	별	Star	星	星
+# 새 지역 넷 이름·구역 이름 (RegionZoneRules)
+region.windmill.name	바람 언덕 풍차밭	Windmill Hills	風の丘の風車畑	风之丘风车田
+region.windmill.zone0	들꽃 비탈	Wildflower Slope	野花の坂	野花坡
+region.windmill.zone1	풍차 언덕	Windmill Hill	風車の丘	风车丘
+region.windmill.zone2	바람개비 능선	Pinwheel Ridge	かざぐるまの尾根	风车山脊
+region.antenna.name	눈 덮인 송신탑 고원	Snowy Antenna Plateau	雪の送信塔高原	雪覆发射塔高原
+region.antenna.zone0	눈길 초입	Snowy Trailhead	雪道の入り口	雪道入口
+region.antenna.zone1	송신탑 아래	Under the Tower	送信塔の下	发射塔下
+region.antenna.zone2	번개 능선	Thunder Ridge	雷の尾根	雷鸣山脊
+region.coast.name	노을 해안 등대	Sunset Lighthouse Coast	夕焼け海岸の灯台	晚霞海岸灯塔
+region.coast.zone0	조개 모래밭	Shell Beach	貝の砂浜	贝壳沙滩
+region.coast.zone1	파도 절벽	Wave Cliffs	波の崖	浪涛悬崖
+region.coast.zone2	등대 곶	Lighthouse Cape	灯台の岬	灯塔海角
+region.observatory.name	별빛 천문대 숲	Starlit Observatory Woods	星明かりの天文台の森	星光天文台森林
+region.observatory.zone0	반딧길 숲	Firefly Path	ホタルの小道	萤火小径
+region.observatory.zone1	천문대 마당	Observatory Yard	天文台の庭	天文台庭院
+region.observatory.zone2	별자리 언덕	Constellation Hill	星座の丘	星座山丘
