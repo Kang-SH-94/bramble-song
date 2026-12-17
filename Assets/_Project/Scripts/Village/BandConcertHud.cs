@@ -63,6 +63,9 @@ namespace BrambleSong.Village
         private readonly string[] seatPortraits = new string[BandRules.MaxSeats];
         private int seatStamp = -1;
 
+        /// <summary>공연 중 화면 위에 더 그릴 것(보스전 BossDuetHud). 인자: 화면 칸, UI 배율.</summary>
+        public System.Action<Rect, float> Overlay;
+
         public void Setup(BandConcert c)
         {
             concert = c;
@@ -84,6 +87,8 @@ namespace BrambleSong.Village
             {
                 resultWindow.Reset(); // 다음 결과는 새로 연다(같은 점수로 다시 해도)
                 DrawLanes(view, s);
+                // 공연 위에 얹는 칸(흔적 우두머리 보스전: 오른쪽 위 무대·왼쪽 아래 동료 합주 칸·기세). 노트 길보다 나중에 그린다.
+                if (Overlay != null) Overlay(view, s);
             }
             else DrawResults(view, s);
         }

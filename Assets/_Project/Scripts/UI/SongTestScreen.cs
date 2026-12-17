@@ -92,10 +92,10 @@ namespace BrambleSong.UI
             // 일시정지(타이틀이 깔려 있음) 중에도 달래기 곡과 리듬 키가 돌게 한다. 닫을 때 되돌린다.
             AudioService.SetCalmPlaysWhilePaused(true);
             SetRhythmKeys(true);
-            // 악기 음색 단계를 이 화면이 고른 값으로 바꾸고, 닫을 때 저장 기준(GameRoot)으로 되돌린다.
-            previousGrade = AudioService.InstrumentGrade;
+            // 시험 화면은 고른 단계 하나로 키 수와 소리(버전)를 함께 바꾼다. 닫을 때 저장 기준(GameRoot)으로 되돌린다.
+            previousGrade = AudioService.InstrumentVersion;
             if (gradeLookup == null) gradeLookup = GradeOf;
-            AudioService.InstrumentGrade = gradeLookup;
+            AudioService.InstrumentVersion = gradeLookup;
             base.OnOpen();
         }
 
@@ -106,7 +106,7 @@ namespace BrambleSong.UI
             AudioService.EndCalmFocus(); // 혹시 남은 달래기 상태도 풀어 타이틀 배경음악을 되돌린다
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
-            AudioService.InstrumentGrade = previousGrade;
+            AudioService.InstrumentVersion = previousGrade;
         }
 
         private int GradeOf(Instrument instrument) { return grade; }
@@ -207,8 +207,7 @@ namespace BrambleSong.UI
             scheduledLoops = 0;
             LastJudgeAt = -10;
             LastLaneAt = -10;
-            var gradeOf = AudioService.InstrumentGrade;
-            timing.Begin(Session, spec, CalmInstrument, gradeOf != null ? gradeOf(CalmInstrument) : 1, true);
+            timing.Begin(Session, spec, CalmInstrument, grade, true);
             // 연주하는 동안 타이틀 배경음악을 끄고 라비 곡만 들리게 한다(작업 규칙 2번).
             // 왜: 빼먹어서 배경음악과 라비 곡이 겹쳐 테마곡이 들리는지도 알 수 없었다(사용자 테스트).
             AudioService.BeginCalmFocus(null);

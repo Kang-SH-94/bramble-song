@@ -43,6 +43,16 @@ namespace BrambleSong
         public static readonly Color KeyShade = new Color32(176, 156, 120, 255);
         public static readonly Color KeyText = new Color32(46, 32, 20, 255);
         public static readonly Color StripFill = new Color32(16, 22, 19, 215);
+        // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
+        public static readonly Color StageBack = new Color32(30, 24, 34, 255);
+        public static readonly Color StageCurtain = new Color32(120, 46, 52, 255);
+        public static readonly Color StageCurtainHi = new Color32(156, 70, 70, 255);
+        public static readonly Color StageFloor = new Color32(110, 76, 46, 255);
+        public static readonly Color StageLight = new Color32(255, 240, 200, 14);
+        /// <summary>합주 게이지 색(청록). 편안함(초록)·경계(주황)와 헷갈리지 않게.</summary>
+        /// <summary>안개 장막에 가린 부름 방울(흐린 회색).</summary>
+        public static readonly Color FogMark = new Color32(150, 156, 150, 150);
+        public static readonly Color DuetGauge = new Color32(120, 214, 196, 255);
 
         /// <summary>테 두께(논리 픽셀): 바깥 선 1 + 나무 3 + 안쪽 선 1.</summary>
         public const int FrameThickness = 5;

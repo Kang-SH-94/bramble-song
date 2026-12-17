@@ -6,11 +6,12 @@ using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Guide;
 using BrambleSong.Logic;
+using BrambleSong.Village;
 using UnityEngine;
 
 namespace BrambleSong
 {
-    public enum HabitatPhase { Explore = 0, Probe = 1, Calm = 2, Result = 3 }
+    public enum HabitatPhase { Explore = 0, Probe = 1, Calm = 2, Result = 3, BossConcert = 4 }
 
     /// <summary>덤불 하나(괴물이 숨은 곳, 흔적, 빈 덤불).</summary>
     public sealed class BushSpot
@@ -286,7 +287,7 @@ namespace BrambleSong
             if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
-            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
+            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
@@ -504,13 +505,15 @@ namespace BrambleSong
                 if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
 
             // 안전장치: 달래기가 어떤 길로 끝나든 배경음악이 계속 막혀 있지 않게 푼다(미뤄 둔 곡을 튼다).
-            if (Phase != HabitatPhase.Calm && AudioService.InCalmFocus) AudioService.EndCalmFocus();
+            // 보스전 2단계(공연)는 공연이 스스로 집중을 걸고 푼다(BandConcert).
+            if (Phase != HabitatPhase.Calm && Phase != HabitatPhase.BossConcert && AudioService.InCalmFocus) AudioService.EndCalmFocus();
             DevKeys();
             switch (Phase)
             {
                 case HabitatPhase.Explore: UpdateExplore(dt); break;
                 case HabitatPhase.Probe: UpdateProbe(dt); break;
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
+                case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.Result:
                     // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
                     if (TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap))
@@ -1933,12 +1936,12 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 목동이 드는 악기 그림. 악기 등급이 오르면 최신 악기로 바뀐다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
-        /// 2등급: 피리·북은 전자 키보드, 하프는 일렉 기타. 3등급: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
+        /// 목동이 드는 악기 그림. 공방에서 고른 버전(InstrumentVersionRules)을 따른다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
+        /// 전자: 피리·북은 전자 키보드, 하프는 일렉 기타. 신시사이저: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
         /// </summary>
         private string HeldAction(Instrument i)
         {
-            string act = ActionOf(i, save.InstrumentGradeOf(i));
+            string act = ActionOf(i, InstrumentVersionRules.Current(save, i));
             return SpriteRegistry.HasFrame("player", act) ? act : ActionOf(i);
         }
 
@@ -1993,7 +1996,7 @@ namespace BrambleSong
 
         private void EndProbe()
         {
-            bool wasCalming = Phase == HabitatPhase.Calm;
+            bool wasCalming = Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert;
             HideRevealed(false);
             // 달래기 도중 끝나도 사나운 괴물 그림이 공중에 남지 않게 되돌린다.
             if (Fierce != null && Fierce.Actor != null) Fierce.Actor.Hop(0);
@@ -2033,6 +2036,13 @@ namespace BrambleSong
                 Say(Hud.Format("habitat.tame_level_warn", "목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})", TameLevelRules.RecommendedLevel(CalmSpec.Grade)));
             calmHeadline = null; // 지난 달래기의 소식이 다음 대기 화면에 남지 않게
             CalmInstrument = instrument;
+            // 흔적 길 끝 라비는 "흔적 우두머리": 보스전(동료 합주)으로 테이밍한다. 멈췄다 다시 열 때(일시정지)는 상태를 이어 간다.
+            if (Boss == null && TrailBossRules.Enabled && ActiveBush != null && ActiveBush.IsTrailDen)
+            {
+                Boss = new BossDuelState(Habitat.Id, FirstCompanionSpecies());
+                SayAt(Hud.Text("boss.appear", "흔적 우두머리가 나타났어요! 기세를 꺾으면 친구가 돼요."), ActiveBush.Pos + Vector2.up * 1.2f);
+                PlayJournal.Write("보스", "만남 " + (CalmSpec != null ? CalmSpec.Id : "?") + " 방어 " + Boss.Defense);
+            }
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
             AudioService.BeginCalmFocus(CalmSpec != null ? CalmSongBook.Get(CalmSpec.Id, CalmSpec.StartMood) : null);
@@ -2082,6 +2092,7 @@ namespace BrambleSong
             var mods = Modifiers();
             mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, mods, random, style, boosts);
+            if (Boss != null) Session.ExtraGainScale = Boss.DuelGainScale; // 가시 갑옷이면 절반, 깨면 두 배
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
             var known = save.DexFor(CalmSpec.Id);
@@ -2181,7 +2192,7 @@ namespace BrambleSong
             // 왜: Play 결과만 보면 곡만 계속 돌고 몸짓이 더 안 나왔다(시험 소감).
             if (tick.Completed)
             {
-                CalmSucceeded();
+                CalmCompleted();
                 return;
             }
 
@@ -2213,6 +2224,8 @@ namespace BrambleSong
                 }
             }
 
+            // 흔적 우두머리: 합주 게이지가 차면 응원 키(기본 Space)로 동료 스킬을 쓴다.
+            if (Boss != null && PlayInput.Cheer) CastBossSkill(now);
             // 몸짓 방식은 악기 키 수(4·6·8)만큼 읽는다. 줄 방식은 늘 4줄.
             int k = PlayInput.RhythmPressedFor(Session.Style == CalmStyle.GestureAnswer ? Session.KeyCount : 4);
             if (k < 0) return;
@@ -2224,6 +2237,7 @@ namespace BrambleSong
             double holdStartedBefore = Session.LastHoldStartAt;
             var o = Session.Play(k, now);
             calmTiming.Press(Session, k, now, o.Judgement);
+            if (Boss != null) Boss.OnAnswer(o.Judgement == Judgement.Perfect || o.Judgement == Judgement.Good);
             // 몸짓 방식은 키 하나 = 가락 한 토막(반주 화음에 맞춤). 판정을 먼저 보고 소리를 낸다(같은 프레임이라 늦지 않다):
             // 길게 누르는 몸짓을 시작했으면 토막 끝음을 홀드 끝까지 이어 분다(음이 툭 끊기지 않게).
             if (gesture && calmVoice.HasChords)
@@ -2253,7 +2267,7 @@ namespace BrambleSong
                 CalmFailed();
                 return;
             }
-            if (o.Completed) CalmSucceeded();
+            if (o.Completed) CalmCompleted();
         }
 
         /// <summary>달래기가 실패·그만두기로 끝나도 알아낸 취향은 도감에 남긴다(다음에 다시 올 이유).</summary>
@@ -2273,6 +2287,8 @@ namespace BrambleSong
 
         private void CancelCalm(string message)
         {
+            Boss = null; // 그만두면 우두머리는 덤불에 남고, 다음에 처음(1단계)부터
+            bossCalmSession = null;
             calmTiming.End("stopped");
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
@@ -2285,6 +2301,8 @@ namespace BrambleSong
 
         private void CalmFailed()
         {
+            Boss = null;
+            bossCalmSession = null;
             calmTiming.End("failed");
             AudioService.StopPhrases();
             // 실패: 반주를 천천히(2.5초) 줄이고, 라비가 힘없이 내려가는 세 음을 부른다. 징글이 곡을 끊지 않게.
@@ -2324,6 +2342,181 @@ namespace BrambleSong
             ExploreAlert = 0;
         }
 
+        // ---------- 흔적 우두머리 보스전(동료 합주) ----------
+        // 1단계: 몸짓 대답(달래기 그대로) + 우두머리 방어(안개 장막·가시 갑옷). 맞힌 대답이 합주 게이지를 채우고,
+        //        다 차면 응원 키로 동료 스킬(무대 연출)을 써서 방어를 깬다. 편안함이 다 차면 기세 1칸이 꺾인다.
+        // 2단계: 공연 시스템(BandConcert 보스 판)으로 동료·우두머리와 함께 공연. 맞힌 노트가 남은 기세 2칸을 꺾는다.
+        //        합주 게이지가 차면 동료 솔로(맞힌 노트 두 배). 곡이 끝났을 때 기세를 다 꺾었으면 테이밍 성공.
+        // 시안: /mnt/project-files/mockups/boss-companion-duet/ (사용자 승인 12-17)
+
+        /// <summary>지금 우두머리와 겨루는 중이면 그 상태(화면 BossDuetHud가 읽는다). 아니면 null.</summary>
+        public BossDuelState Boss { get; private set; }
+        // 1단계에서 쓴 달래기 판. 2단계에서 이기면 결과 창(판정 수·등급)에 이 판을 쓴다.
+        private CalmSession bossCalmSession;
+        private BandConcert bossConcert;
+        private BandConcertHud bossConcertHud;
+        private int bossPerfectSeen, bossGoodSeen;
+        // 공연이 Esc로 멈춘 프레임. 같은 프레임의 Esc를 "포기"로 또 읽지 않게 한다(Update 순서가 정해져 있지 않다).
+        private int bossStopFrame = -1;
+        /// <summary>2단계 공연 판(화면이 노트 길 위에 칸을 얹을 때 쓴다). 없으면 null.</summary>
+        public BandConcert BossConcertRun { get { return bossConcert; } }
+
+        /// <summary>합주 스킬을 쓸 동료 = 함께 온 동료 중 쓰러지지 않은 첫째. 없으면 null.</summary>
+        private string FirstCompanionSpecies()
+        {
+            for (int i = 0; i < Companions.Count; i++)
+                if (!Companions[i].Down && Companions[i].Spec != null) return Companions[i].Spec.Id;
+            return null;
+        }
+
+        /// <summary>편안함이 다 찼다: 보스전 1단계면 2단계로, 아니면 테이밍 성공.</summary>
+        private void CalmCompleted()
+        {
+            if (Boss != null && Boss.Stage == BossStage.Duel) BossDuelCleared();
+            else CalmSucceeded();
+        }
+
+        private void CastBossSkill(double now)
+        {
+            if (Boss == null) return;
+            if (!Boss.HasCompanion) { Say(Hud.Text("boss.duet.no_companion", "함께 온 동료가 없어요")); return; }
+            if (!Boss.Cast(now)) { Say(Hud.Text("boss.duet.not_ready", "합주 게이지가 아직 덜 찼어요")); return; }
+            if (Session != null) Session.ExtraGainScale = Boss.DuelGainScale;
+            AudioService.PlaySfx(SoundKeys.MonsterCall(Boss.CompanionSpeciesId), 0.6f);
+            AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);
+            Say(Hud.Format("boss.cast", "{0}: {1}!", HintText.MonsterName(Boss.CompanionSpeciesId), Hud.Text(CompanionSkillRules.NameKey(Boss.CompanionSpeciesId), Boss.CompanionSpeciesId)));
+            Say(Hud.Text("boss.defense.broken", "방어를 깼어요! 기세가 두 배로 꺾여요."));
+            PlayJournal.Write("보스", "1단계 스킬 " + Boss.CompanionSpeciesId);
+        }
+
+        /// <summary>1단계 끝: 기세 1칸이 꺾이고, 2단계 공연을 기다리는 화면으로 넘어간다.</summary>
+        private void BossDuelCleared()
+        {
+            CalmSound.Current.StopMusic();
+            AudioService.StopPhrases();
+            if (!calmVoice.PlayCadence(Session, CalmNow)) AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            bossCalmSession = Session;
+            Session = null;
+            Boss.ClearDuel();
+            Phase = HabitatPhase.BossConcert;
+            AudioService.EndCalmFocus(); // 기다리는 동안은 서식지 곡. 공연이 시작되면 공연이 다시 집중을 건다.
+            Say(Hud.Text("boss.stage1_clear", "기세가 꺾였어요! 2단계: 동료와 함께 공연해요."));
+            PlayJournal.Write("보스", "1단계 성공");
+        }
+
+        private void UpdateBossConcert()
+        {
+            if (Boss == null) { EndProbe(); return; }
+            if (Boss.Stage == BossStage.ConcertReady)
+            {
+                if (UnityEngine.Time.frameCount == bossStopFrame) return;
+                if (PlayInput.Back) { BossGiveUp(); return; }
+                if (PlayInput.Interact || PlayInput.Confirm) StartBossConcert();
+                return;
+            }
+            if (Boss.Stage != BossStage.Concert || bossConcert == null || bossConcert.State != BandConcert.Phase.Playing) return;
+            var ses = bossConcert.Session;
+            double t = bossConcert.SongTime;
+            // 판정 수가 늘어난 만큼 기세 점수를 더한다(공연 판정 코드는 고치지 않고 결과만 읽는다).
+            while (bossPerfectSeen < ses.Perfect) { bossPerfectSeen++; Boss.OnConcertHit(true, t); }
+            while (bossGoodSeen < ses.Good) { bossGoodSeen++; Boss.OnConcertHit(false, t); }
+            if (PlayInput.Cheer)
+            {
+                if (Boss.Cast(t))
+                {
+                    AudioService.PlaySfx(SoundKeys.MonsterCall(Boss.CompanionSpeciesId), 0.5f);
+                    PlayJournal.Write("보스", "2단계 솔로 " + Boss.CompanionSpeciesId);
+                }
+            }
+        }
+
+        private void EnsureBossConcert()
+        {
+            if (bossConcert != null) return;
+            // 마을 공연과 같은 판정·악보·화면(BandConcert·BandConcertHud)을 서식지 자식 오브젝트에 붙인다(공연 테스트 화면과 같은 방식).
+            var host = new GameObject("BossConcert");
+            host.transform.SetParent(transform, false);
+            bossConcert = host.AddComponent<BandConcert>();
+            bossConcert.Setup(new VillageContext { Root = root, Toast = _ => { } });
+            bossConcertHud = host.AddComponent<BandConcertHud>();
+            bossConcertHud.Setup(bossConcert);
+            bossConcertHud.Overlay = DrawBossConcertOverlay;
+            bossConcert.BossFinished = OnBossConcertFinished;
+            bossConcert.BossStopped = OnBossConcertStopped;
+        }
+
+        private void DrawBossConcertOverlay(Rect view, float s)
+        {
+            BossDuetHud.DrawConcertOverlay(this, view, s);
+        }
+
+        private readonly List<MonsterInstance> bossMembers = new List<MonsterInstance>();
+
+        private void StartBossConcert()
+        {
+            if (CalmSpec == null) { BossGiveUp(); return; }
+            EnsureBossConcert();
+            // 무대: 함께 온 동료들 + 우두머리(같은 종의 임시 개체, 저장에 넣지 않는다).
+            bossMembers.Clear();
+            for (int i = 0; i < Companions.Count && bossMembers.Count < BandRules.MaxSeats - 1; i++)
+                if (!Companions[i].Down) bossMembers.Add(Companions[i].Monster);
+            bossMembers.Add(new MonsterInstance { Id = -1, SpeciesId = CalmSpec.Id, Level = 1 });
+            if (!bossConcert.BeginBoss(TrailBossRules.ConcertSong, TrailBossRules.ConcertDifficulty(CalmSpec.Grade), bossMembers))
+            {
+                Say(Hud.Text("boss.duet.not_ready", "합주 게이지가 아직 덜 찼어요"));
+                return;
+            }
+            Boss.BeginConcert(bossConcert.Session.Units, bossConcert.SongTime);
+            bossPerfectSeen = bossGoodSeen = 0;
+            PlayJournal.Write("보스", "2단계 시작 노트 " + bossConcert.Session.Units + " 필요 " + Boss.ConcertNeed);
+        }
+
+        private void OnBossConcertStopped()
+        {
+            if (Boss == null) return;
+            Boss.PauseConcert();
+            bossStopFrame = UnityEngine.Time.frameCount;
+            Say(Hud.Format("boss.paused", "공연이 멈췄어요. {0} 키로 2단계를 처음부터 다시 해요.", PlayInput.KeyName("Interact")));
+        }
+
+        private void OnBossConcertFinished(bool failed)
+        {
+            if (Boss == null) return;
+            var stage = Boss.FinishConcert(failed);
+            PlayJournal.Write("보스", "2단계 끝 " + stage + " 점수 " + Boss.ConcertPoints + "/" + Boss.ConcertNeed);
+            if (stage == BossStage.Won)
+            {
+                // 결과 창은 1단계 판의 판정 수로 만든다. CalmSucceeded가 Phase·Session·Boss를 모두 정리한다.
+                Session = bossCalmSession;
+                Phase = HabitatPhase.Calm;
+                CalmSucceeded();
+                return;
+            }
+            BossLost();
+        }
+
+        /// <summary>2단계에서 기세를 다 못 꺾었다: 우두머리가 달아난다(그날 흔적 길 끝).</summary>
+        private void BossLost()
+        {
+            calmTiming.End("boss-lost");
+            AudioService.PlaySfx(SoundKeys.JingleFlee);
+            var b = ActiveBush;
+            Boss = null;
+            bossCalmSession = null;
+            Session = null;
+            EndProbe();
+            if (b != null) TargetFlees(b, Hud.Text("boss.lost", "우두머리의 기세가 남아 있어 달아났어요."));
+            ExploreAlert = 0;
+        }
+
+        /// <summary>2단계 시작 전에 Esc: 그만둔다. 우두머리는 덤불에 남아 다음에 1단계부터 다시 겨룬다.</summary>
+        private void BossGiveUp()
+        {
+            Session = bossCalmSession;
+            Phase = HabitatPhase.Calm;
+            CancelCalm(Hud.Text("habitat.calm_stopped", "달래기를 그만뒀어요."));
+        }
+
         private void CalmSucceeded()
         {
             calmTiming.End("success");
@@ -2339,15 +2532,23 @@ namespace BrambleSong
             var s = Session;
             bool fierce = ActiveBush == null;
             bool variant = random.NextDouble() < RanchRules.WildVariantChance;
-            // 흔적 길 끝에서 만난 괴물은 늘 금빛 변종(따라온 보상).
+            // 흔적 길 끝 라비(흔적 우두머리): 색 다른 확률은 평소대로(사용자 12-17 "이로치는 더 희귀하게"),
+            // 대신 능력치가 센 개체로 남는다(TrailBossRules.ApplyStats). 흔적 길 덤 노래는 그대로.
             bool trailDen = ActiveBush != null && ActiveBush.IsTrailDen;
             if (trailDen)
             {
-                variant = true;
                 MarkTrailDone();
                 HearSong(HabitatEventKind.None);
             }
             var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
+            if (trailDen && TrailBossRules.Enabled)
+            {
+                TrailBossRules.ApplyStats(m);
+                Reward(Hud.Text("boss.won", "우두머리가 마음을 열었어요!"));
+                PlayJournal.Write("보스", "승리 " + spec.Id);
+            }
+            Boss = null;
+            bossCalmSession = null;
             var res = new TamingResult
             {
                 Monster = m, Spec = spec, Fierce = fierce,
@@ -3027,7 +3228,7 @@ namespace BrambleSong
             if (k.f3Key.wasPressedThisFrame && Phase == HabitatPhase.Calm && Session != null)
             {
                 Say("[시험] 달래기 바로 성공");
-                CalmSucceeded();
+                CalmCompleted();
             }
             if (k.f4Key.wasPressedThisFrame && Fierce == null)
             {

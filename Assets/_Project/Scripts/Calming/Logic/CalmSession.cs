@@ -149,6 +149,11 @@ namespace BrambleSong.Logic
         /// <summary>노트가 길 맨 위에서 판정선까지 오는 시간(초). 화면은 길 높이를 이 시간으로 나눠 떨어지는 빠르기를 정한다.</summary>
         public double ApproachSeconds { get; private set; }
         public double Calm { get; private set; }
+        /// <summary>
+        /// 밖에서 거는 편안함 배율(흔적 우두머리 보스전: 가시 갑옷 0.5, 방어를 깨면 2). 0 이하면 1로 본다.
+        /// 왜 따로: 동료 능력 배율(CalmBoosts)은 시작 때 정해지지만, 보스 방어는 달래는 도중에 깨진다.
+        /// </summary>
+        public double ExtraGainScale { get; set; }
         public int Combo { get; private set; }
         public int BestCombo { get; private set; }
         public int PerfectCount { get; private set; }
@@ -507,7 +512,7 @@ namespace BrambleSong.Logic
         private double NoteGain()
         {
             double mult = boosts.GainMultiplier > 0 ? boosts.GainMultiplier : 1.0;
-            return 100.0 / need * (IsHarmony ? HarmonyBonus : 1.0) * mult;
+            return 100.0 / need * (IsHarmony ? HarmonyBonus : 1.0) * mult * (ExtraGainScale > 0 ? ExtraGainScale : 1.0);
         }
 
         /// <summary>몇 번째 주고받기의 시작 시각.</summary>

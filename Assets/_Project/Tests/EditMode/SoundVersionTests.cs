@@ -24,6 +24,7 @@ namespace BrambleSong.Tests
             { 22, 0xf4f7ac9du },
             { 23, 0xf4f7ac9du },
             { 24, 0x11de2690u },
+            { 25, 0x0e688fd6u }, // 북 전자·신시 버전 음(전자 드럼·신스 드럼), 하프 신시 = 뜯는 신스
         };
 
         [Test]

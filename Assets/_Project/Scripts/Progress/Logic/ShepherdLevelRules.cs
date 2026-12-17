@@ -1,4 +1,4 @@
-// 역할: 목동 레벨(플레이어 레벨) 규칙. 경험치를 얼마나 주는지, 레벨마다 무엇이 열리는지(서식지·악기·악기 단계·동료 칸)를 한곳에 적는다.
+// 역할: 목동 레벨(플레이어 레벨) 규칙. 경험치를 얼마나 주는지, 레벨마다 무엇이 열리는지(서식지·악기 키 수·동료 칸)를 한곳에 적는다. 악기 자체는 공방 단계로 연다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 테이밍(HabitatController)·공연(BandRules)·의뢰(RequestRules)가 Gain을 부르고,
 //           지도·마을 위 레벨 칸(ShepherdLevelHud)과 레벨 창이 표를 읽는다.
 // 왜: 라비 수는 날씨·운에 따라 달라 진행 기준으로 흔들렸다. 무엇을 해도 조금씩 오르는 레벨 하나로 서식지·악기를 연다.
@@ -6,7 +6,10 @@ using System.Collections.Generic;
 
 namespace BrambleSong.Logic
 {
-    /// <summary>레벨로 열리는 것. 표 순서(레벨 오름차순)로 적는다. 저장에 들어가지 않는다.</summary>
+    /// <summary>
+    /// 레벨로 열리는 것. 표 순서(레벨 오름차순)로 적는다. 저장에 들어가지 않는다.
+    /// Drum·Harp는 12-17부터 공방 단계로 연다(BuildingRules.WorkshopLevelFor). 숫자는 그대로 두고 표에서만 뺐다.
+    /// </summary>
     public enum LevelUnlock
     {
         Glade = 0, Drum = 1, Harp = 2, Spring = 3, CompanionSlot2 = 4, Swamp = 5, Grade2 = 6, Cave = 7, CompanionSlot3 = 8, Grade3 = 9,
@@ -38,8 +41,6 @@ namespace BrambleSong.Logic
         public static readonly LevelRow[] Table =
         {
             new LevelRow(1, LevelUnlock.Glade),
-            new LevelRow(2, LevelUnlock.Drum),
-            new LevelRow(3, LevelUnlock.Harp),
             new LevelRow(3, LevelUnlock.Spring),
             new LevelRow(4, LevelUnlock.CompanionSlot2),
             new LevelRow(5, LevelUnlock.Swamp),
@@ -53,12 +54,6 @@ namespace BrambleSong.Logic
         {
             for (int i = 0; i < Table.Length; i++) if (Table[i].Unlock == u) return Table[i].Level;
             return 1;
-        }
-
-        /// <summary>그 악기를 만들 수 있는 목동 레벨 (피리는 처음부터).</summary>
-        public static int LevelForInstrument(Instrument i)
-        {
-            return i == Instrument.Drum ? LevelFor(LevelUnlock.Drum) : i == Instrument.Harp ? LevelFor(LevelUnlock.Harp) : 1;
         }
 
         /// <summary>악기를 그 단계로 올릴 수 있는 목동 레벨.</summary>
