@@ -14,5 +14,10 @@ namespace BrambleSong
         public const int TutorialHint = -40;
         /// <summary>메뉴(타이틀, 일시정지, 옵션, 튜토리얼 카드). 가장 앞.</summary>
         public const int Menu = -50;
+        /// <summary>
+        /// 창이 포커스를 잃었을 때 "누르면 이어서" 안내(FocusNoticeGui). 메뉴·건물 창보다도 앞.
+        /// 메뉴와 같은 -50이면 같은 순서의 다른 창(마을 건물 창 등)이 그 위에 그려져 안내를 가렸다(12-17 일지 "화면겹침").
+        /// </summary>
+        public const int FocusNotice = -60;
     }
 }

@@ -103,6 +103,9 @@ namespace BrambleSong
         /// <summary>테 없이 판만(작은 말풍선·목록 줄처럼 테가 겹쳐 보이면 안 되는 곳).</summary>
         public static void PlainBox(Rect r, float alpha = 0.78f)
         {
+            // 테 없는 판(말풍선·얻은 것 알림)도 판 자리를 적는다(HudZones). 안 적으면 그 안의 글이 주변 다른 판과 견주어져
+            // "칸넘침"으로 잘못 적히고(12-17 일지 "나무 +1"), 말풍선끼리 겹쳐도 "화면겹침"으로 잡히지 않았다.
+            HudZones.Mark(r);
             var fill = UiSkin.SectionFill;
             fill.a = alpha;
             UiSkin.Fill(r, fill);
