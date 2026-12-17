@@ -93,6 +93,8 @@ namespace BrambleSong
         public readonly int[] Materials = new int[(int)CraftMaterial.Fang + 1];
         public int Coins;
         public int Hints;
+        /// <summary>이번에 새로 들은 가락 수(공방에서 악보로 만들 수 있다고 알린다).</summary>
+        public int NewSongs;
         public readonly List<string> LevelUps = new List<string>();
         public readonly List<string> Downed = new List<string>();
         public bool ChasedOut;
@@ -427,6 +429,7 @@ namespace BrambleSong
             UpdateFootsteps(dt);
             ExitHere = Exits.Near(Player.transform.position);
             NearExit = ExitHere != null;
+            CheckPoleSeen();
 
             if (PlayInput.Cheer) Cheer();
             // R = 악기 꺼내기. E(살피기·줍기)와 키를 나눠 연주는 원할 때만 한다(사용자 요청: 덤불마다 연주가 템포를 끔).
@@ -950,6 +953,7 @@ namespace BrambleSong
             var id = SongRules.HearFrom(source, save, random);
             if (!id.HasValue) return;
             SongRules.MarkHeard(save, id.Value);
+            summary.NewSongs++;
             Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
             root.StoreSave();
             // 처음 들었을 때 한 번: 이 가락을 어디에 쓰는지 카드로 알린다(사용자: 돌이 가르쳐 준 음을 어디서 쓰는지 모르겠다).
@@ -1114,6 +1118,22 @@ namespace BrambleSong
         public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
+        /// <summary>노래 자리 곁(이름표가 뜨는 거리)으로 처음 왔고 기둥 전체가 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
+        public const float PoleIntroRange = 3f;
+        private bool poleReported;
+
+        private void CheckPoleSeen()
+        {
+            if (poleReported || Extras == null || !Extras.HasPole) return;
+            Vector2 at = Extras.PolePos;
+            if (Vector2.Distance(Player.transform.position, at) > PoleIntroRange) return;
+            // 보일 때만 알린다(작업 규칙: 안 보이는데 설명이 뜨면 안 된다). 기둥 그림 크기 약 1×2.5칸.
+            if (!FullyInView(at, 1f, 2.5f)) return;
+            poleReported = true;
+            // 받는 곳: TutorialFlow.OnSignal(PoleSeen) → 한 번 카드 "tutorial.once.pole".
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.PoleSeen);
+        }
+
         /// <summary>노래 자리 이름표에 쓸 상태: 0 = 아는 곡 없음, 1 = 곡을 불 수 있음, 2 = 오늘 이미 퍼짐.</summary>
         public int PoleLabelState()
         {

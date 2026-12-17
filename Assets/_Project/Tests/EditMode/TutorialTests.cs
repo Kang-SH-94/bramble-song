@@ -139,6 +139,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void PoleIntroCardShowsOnce()
+        {
+            // 확성기 근처에 처음 가면 노래 자리 설명을 한 번 띄운다(사용자 요청).
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.PoleSeen));
+            Assert.AreEqual("tutorial.once.pole", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.PoleSeen));
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };

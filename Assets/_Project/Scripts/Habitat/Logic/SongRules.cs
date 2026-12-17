@@ -67,6 +67,18 @@ namespace BrambleSong.Logic
             return save.HeardSongs.Contains((int)id);
         }
 
+        /// <summary>
+        /// 들었지만 아직 악보로 안 만든 곡 수. 0보다 크면 마을(위 정보 줄·공방 이름표·도착 알림)과 다녀왔어요 창에 알린다.
+        /// 왜: 돌의 노래를 배워도 공방에 가야 쓸 수 있다는 것을 몰라 "바뀌는 게 없다"는 소감이 나왔다(사용자 선택 2번: 공방 단계는 두고 알림을 또렷하게).
+        /// </summary>
+        public static int PendingCraftCount(SaveData save)
+        {
+            int n = 0;
+            foreach (var id in save.HeardSongs)
+                if (!save.KnownSongs.Contains(id)) n++;
+            return n;
+        }
+
         public static bool Known(SaveData save, SongId id)
         {
             return save.KnownSongs.Contains((int)id);
