@@ -308,7 +308,8 @@ namespace BrambleSong
                 // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
                 Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
                 Hud.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
-                var level = HabitatCatalog.LevelOf(spec.Danger(slot));
+                // 첫 서식지는 목동 Lv5 전에 사나운 라비가 안 나오므로 "안전"으로 보여 준다(FierceGateRules).
+                var level = FierceGateRules.Allows(h, ShepherdLevelRules.Level(save)) ? HabitatCatalog.LevelOf(spec.Danger(slot)) : DangerLevel.Safe;
                 string danger;
                 Color dc;
                 switch (level)
