@@ -137,6 +137,11 @@ namespace BrambleSong.Logic
         public int ShepherdVersion;
         /// <summary>열린 것으로 적어 둔 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
         public List<int> OpenHabitats = new List<int>();
+        /// <summary>
+        /// 지역(구역)마다 알아낸 것: 가 봤는지, 걸어 본 칸, 만난 라비(ZoneMemoryRules). 지도에서 바로 가기·미니맵·정보 표가 읽는다.
+        /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 목록으로 채운다(모든 지역을 아직 안 가 본 것으로 본다).
+        /// </summary>
+        public List<ZoneMemory> ZoneMemories = new List<ZoneMemory>();
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
@@ -299,6 +304,7 @@ namespace BrambleSong.Logic
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.OpenHabitats == null) data.OpenHabitats = new List<int>();
+            if (data.ZoneMemories == null) data.ZoneMemories = new List<ZoneMemory>();
             // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
             ShepherdLevelRules.InitFromProgress(data);
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;

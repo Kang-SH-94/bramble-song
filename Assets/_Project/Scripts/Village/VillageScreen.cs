@@ -325,6 +325,13 @@ namespace BrambleSong.Village
                 return;
             }
 
+            // 지도 키(기본 M): 마을 출구까지 걷지 않고 바로 지도를 연다. 나가는 조건(늦은 밤·목장 가득)은 출구와 같다.
+            if (PlayInput.Map)
+            {
+                LeaveForMap(true);
+                return;
+            }
+
             // 지도 화면과 같은 키(악기 바꾸기 키, 기본 Q)로 마을에서도 도감을 연다.
             if (PlayInput.SwitchInstrument)
             {
@@ -488,14 +495,15 @@ namespace BrambleSong.Village
             return best;
         }
 
-        private void LeaveForMap()
+        /// <summary>마을을 나가 지도로 간다. byKey면 지도 키로 연 것이라 막혀도 목동을 출구로 옮기지 않는다.</summary>
+        private void LeaveForMap(bool byKey = false)
         {
             var root = GameRoot.Instance;
             if (root.Day.IsOver)
             {
                 // 오늘은 더 나갈 수 없다: 길 위로 되돌려 보내고 이유를 알린다.
                 var e = VillageLayout.Exit;
-                walker.PlaceAt(e.CenterX, e.YMax + 1f);
+                if (!byKey) walker.PlaceAt(e.CenterX, e.YMax + 1f);
                 AudioService.PlaySfx(SoundKeys.UiError);
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
                 return;
@@ -506,7 +514,7 @@ namespace BrambleSong.Village
                 // 길 위로 한 걸음 되돌리고 알린 뒤, 다시 출구로 가면 그대로 나간다(재료만 모으러 갈 수도 있다).
                 ranchFullWarned = true;
                 var e = VillageLayout.Exit;
-                walker.PlaceAt(e.CenterX, e.YMax + 1f);
+                if (!byKey) walker.PlaceAt(e.CenterX, e.YMax + 1f);
                 AudioService.PlaySfx(SoundKeys.UiError);
                 Toast(VillageText.Get("village.toast.ranch_full_exit", "목장이 가득 찼어요. 라비를 데려올 자리가 없어요. 그래도 가려면 다시 나가요"));
                 return;
@@ -657,7 +665,8 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), VillageText.Get("village.help.move", "걷기"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"), ClickAction.Interact);
-                Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+                Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
             }

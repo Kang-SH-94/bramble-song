@@ -1219,3 +1219,47 @@ band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
 band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
 band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
+action.map	지도 열기	Open map	地図を開く	打开地图
+habitat.key.map	지도	Map	地図	地图
+map.key.theme	테마	Theme	テーマ	主题
+map.key.region	지역	Area	エリア	区域
+map.key.close	지도 닫기	Close map	地図を閉じる	关闭地图
+map.slot_here	지금은 {0} · {1}에 있어요	It's {0} · You're at {1}	今は{0}・{1}にいる	现在是{0} · 位于{1}
+map.region.title	{0}의 지역	Areas of {0}	{0}のエリア	{0}的区域
+map.region.deeper	아래에서 위로 깊어져요	Deeper toward the top	上ほど奥	越往上越深
+map.region.visited	가 봄 · 라비 {0}/{1}종 만남	Visited · Met {0}/{1} Labi	訪問済み・ラビ {0}/{1}種	已到访 · 遇见 {0}/{1} 种拉比
+map.region.not_visited	아직 안 가 봄	Not visited yet	まだ行っていない	尚未到访
+map.region.unknown	아직 모르는 곳이에요	Unknown place	まだ知らない場所	未知的地方
+map.region.here	내 위치	You	現在地	我的位置
+map.region.need.boulder	바위를 밀 동료가 있어야 해요	Needs a friend who can push rocks	岩を押せる仲間が必要	需要能推开岩石的同伴
+map.region.need.deepmud	진흙을 건널 동료가 있어야 해요	Needs a friend who can cross mud	泥を渡れる仲間が必要	需要能渡过泥沼的同伴
+map.region.need.burrow	굴을 팔 동료가 있어야 해요	Needs a friend who can dig	穴を掘れる仲間が必要	需要能挖洞的同伴
+map.region.need.other	동료가 있어야 지나갈 수 있어요	Needs a friend to pass	仲間がいないと通れない	需要同伴才能通过
+map.region.zone_title	{0}구역 · {1}	Zone {0} · {1}	{0}区域・{1}	第{0}区 · {1}
+map.region.no_map	아직 가 보지 않은 곳이에요	You haven't been here yet	まだ行ったことがない場所	还没来过这里
+map.region.no_map2	걸으며 찾은 곳이 지도에 그려져요	Places you walk appear here	歩いた場所が地図に描かれる	走过的地方会画在地图上
+map.region.legend.path	길	Path	道	路
+map.region.legend.material	재료	Material	素材	材料
+map.region.legend.song	노래 자리	Song spot	歌の場所	歌唱点
+map.region.legend.hide	숨는 곳	Hiding spot	隠れ場所	藏身处
+map.region.row.met	만난 라비	Labi met	会ったラビ	遇见的拉比
+map.region.row.materials	재료	Materials	素材	材料
+map.region.row.song	노래 자리	Song spot	歌の場所	歌唱点
+map.region.row.danger	위험	Danger	危険	危险
+map.region.song.found	찾음	Found	発見	已找到
+map.region.song.not_found	아직 못 찾음	Not found yet	まだ見つけていない	尚未找到
+map.region.song.none	없음	None	なし	无
+map.region.conditions	여는 조건	To open	解放条件	开放条件
+map.region.go	바로 가기	Travel	すぐ行く	立即前往
+map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	立即前往{0}
+map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
+map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
+map.region.here_title	지금 있는 지역이에요	You are here	今いるエリア	你就在这里
+map.region.here_sub	다른 지역을 고르면 바로 갈 수 있어요	Pick another area to travel	他のエリアを選ぶとすぐ行ける	选择其他区域即可前往
+map.region.cant_title	아직 바로 갈 수 없어요	Can't travel here yet	まだすぐには行けない	还不能直接前往
+map.region.cant_sub	한 번 걸어서 가 본 지역만 바로 가요	Only areas you've walked to	一度歩いて行ったエリアだけ	只能前往走过的区域
+map.region.too_late	날이 저물어 갈 수 없어요	Too late to travel	日が暮れて行けない	天黑了无法前往
+map.region.too_late_sub	마을로 돌아가 쉬어요	Head back and rest	村に帰って休もう	回村里休息吧
+map.region.locked_title	잠긴 곳이에요	Locked	ロック中	未开放
+map.region.locked_sub	조건을 채우면 지도에서 열려요	Meet the conditions to open it	条件を満たすと開く	满足条件后开放
+zone.go_home_night	날이 저물어 마을로 돌아가요.	It's getting dark. Heading home.	日が暮れたので村へ帰ります。	天黑了，回村里吧。
