@@ -213,6 +213,14 @@ namespace BrambleSong.Logic
                 L("village.stall.open", 0, 0.40f, 14, 0f, false, null, false),
                 L("village.flower", 0, 0.20f, 12, 0f, false, null, false),
                 L("player.idle", 2, 0.66f, 4, 2f, true, "s", false));
+            // 공연 결과의 누른 때·흔들림: 무대 앞에서 연주하는 목동과 박에 맞춰 흔드는 라비
+            Add(map, "tutorial.once.band_timing", "village.ground",
+                L("village.grass", 0, 0.86f, 28, 0f, false, null, false),
+                L("building.stage.lv1", 0, 0.40f, 14, 0f, false, null, false),
+                L("monster.fox.idle", 2, 0.78f, 6, 2f, true, "m", false),
+                L("player.act.keyboard", 2, 0.14f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.22f, 40, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.62f, 52, 3f, false, null, true));
             return map;
         }
     }

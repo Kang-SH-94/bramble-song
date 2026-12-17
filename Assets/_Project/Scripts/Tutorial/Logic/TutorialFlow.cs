@@ -37,6 +37,7 @@ namespace BrambleSong.Logic
         CabinOpened = 21, // 오두막 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
         BoardOpened = 22, // 의뢰 게시판 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
         PeddlerOpened = 23, // 떠돌이 상인 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        BandTimingShown = 24, // 공연 결과 창에 "누른 때 · 흔들림" 줄이 처음 보였다(다 열린 뒤)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -75,6 +76,7 @@ namespace BrambleSong.Logic
         CabinIntro = 17, // 오두막 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
         BoardIntro = 18, // 의뢰 게시판 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
         PeddlerIntro = 19, // 떠돌이 상인 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        BandTimingIntro = 20, // 공연 결과의 "누른 때"·"흔들림" 뜻과 소리 맞춤 추천(사용자 12-17 "흔들림은 뭐야")
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -191,6 +193,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.CabinIntro: return Card("tutorial.once.b_cabin", null, TutorialScreen.Other);
                 case TutorialOnce.BoardIntro: return Card("tutorial.once.b_board", null, TutorialScreen.Other);
                 case TutorialOnce.PeddlerIntro: return Card("tutorial.once.b_peddler", null, TutorialScreen.Other);
+                case TutorialOnce.BandTimingIntro: return Card("tutorial.once.band_timing", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -299,6 +302,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.CabinOpened: return ShowOnce(TutorialOnce.CabinIntro);
                 case TutorialSignal.BoardOpened: return ShowOnce(TutorialOnce.BoardIntro);
                 case TutorialSignal.PeddlerOpened: return ShowOnce(TutorialOnce.PeddlerIntro);
+                case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);
             }
             var s = Data.Stage;
             switch (signal)
