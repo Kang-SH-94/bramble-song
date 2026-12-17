@@ -569,7 +569,16 @@ namespace BrambleSong
                 CloseMap();
                 return;
             }
-            if (mapPanel.Update(save, root.Day.NextSlot) != RegionMapCommand.Travel) return;
+            var cmd = mapPanel.Update(save, root.Day.NextSlot);
+            if (cmd == RegionMapCommand.Home)
+            {
+                // 지도에서 "마을로 돌아가기": 마을 출구로 나간 것과 같은 길(Leave)로 나들이를 마친다.
+                MapOpen = false;
+                PlayJournal.Write("지도", "마을로 돌아가기");
+                Leave();
+                return;
+            }
+            if (cmd != RegionMapCommand.Travel) return;
             MapOpen = false;
             PlayJournal.Write("지도", "바로 가기: " + HintText.HabitatName(mapPanel.Theme) + " " + (mapPanel.Zone + 1) + "구역");
             MoveToZone(mapPanel.Theme, mapPanel.Zone, ZoneExitKind.Next, true);
