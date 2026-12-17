@@ -22,11 +22,14 @@ namespace BrambleSong.UI
         public static readonly Color KeyCapText = new Color(0.16f, 0.11f, 0.06f);
         public static readonly Color BackdropColor = new Color(0.03f, 0.05f, 0.04f, 0.6f);
 
-        /// <summary>정수 UI 배율 (1080p = 2). 픽셀 글꼴이 12px 격자에 맞아 번지지 않는다.</summary>
-        public static int Scale { get { return MenuLayout.UiScale(Screen.height); } }
+        /// <summary>메뉴 배율(소수 가능, 세계 그림판·HUD와 같은 배율). 해상도가 달라도 메뉴가 화면에서 같은 비율로 보인다.</summary>
+        public static float Scale { get { return ViewFit.UiScale(Screen.width, Screen.height); } }
 
-        public static int LogicalWidth { get { return Screen.width / Scale; } }
-        public static int LogicalHeight { get { return Screen.height / Scale; } }
+        /// <summary>글자 배율(정수). 픽셀 글꼴이 12px 격자에 맞아 번지지 않는다. Scale보다 크지 않아 칸을 넘지 않는다.</summary>
+        public static int FontScale { get { return ViewFit.FontScale(Screen.width, Screen.height); } }
+
+        public static int LogicalWidth { get { return (int)(Screen.width / Scale); } }
+        public static int LogicalHeight { get { return (int)(Screen.height / Scale); } }
 
         /// <summary>가장 큰 글자 단계. 5 = 60px(논리) — 타이틀 화면 게임 이름에 쓴다.</summary>
         public const int MaxSizeStep = 5;
@@ -48,19 +51,22 @@ namespace BrambleSong.UI
 
         public static Rect ToScreen(UiRect r)
         {
-            int s = Scale;
+            float s = Scale;
             // 논리 화면이 실제 화면보다 조금 작을 수 있어(나눗셈 나머지) 가운데로 민다.
-            float ox = (Screen.width - LogicalWidth * s) / 2;
-            float oy = (Screen.height - LogicalHeight * s) / 2;
-            return new Rect(ox + r.X * s, oy + r.Y * s, r.W * s, r.H * s);
+            float ox = Mathf.Floor((Screen.width - LogicalWidth * s) / 2);
+            float oy = Mathf.Floor((Screen.height - LogicalHeight * s) / 2);
+            // 소수 배율이라 끝점을 정수 픽셀에 맞춘다(테·선이 번지지 않고 이웃 칸과 틈이 안 생긴다).
+            float x = ox + r.X * s, y = oy + r.Y * s, w = r.W * s, h = r.H * s;
+            ViewFit.Snap(ref x, ref y, ref w, ref h);
+            return new Rect(x, y, w, h);
         }
 
         /// <summary>마우스 위치(화면 GUI 좌표)를 논리 좌표로.</summary>
         public static Vector2 ToLogical(Vector2 gui)
         {
-            int s = Scale;
-            float ox = (Screen.width - LogicalWidth * s) / 2;
-            float oy = (Screen.height - LogicalHeight * s) / 2;
+            float s = Scale;
+            float ox = Mathf.Floor((Screen.width - LogicalWidth * s) / 2);
+            float oy = Mathf.Floor((Screen.height - LogicalHeight * s) / 2);
             return new Vector2((gui.x - ox) / s, (gui.y - oy) / s);
         }
 
@@ -73,7 +79,7 @@ namespace BrambleSong.UI
         {
             var old = GUI.color;
             GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.DrawTexture(UiSkin.Snapped(r), Texture2D.whiteTexture); // 소수 배율에서 칸 끝이 번지지 않게
             GUI.color = old;
         }
 
@@ -119,7 +125,7 @@ namespace BrambleSong.UI
 
         private static GUIStyle StyleFor(int sizeStep, TextAnchor anchor, int fontSlot, Font font)
         {
-            int s = Scale;
+            int s = FontScale;
             if (stylesForScale != s || stylesForFont != LocFonts.Current)
             {
                 // 배율·언어가 바뀌면 스타일을 새로 만든다 (드문 일).
@@ -182,7 +188,7 @@ namespace BrambleSong.UI
         public static int KeyHint(int x, int y, string key, string action)
         {
             var ks = Style(1, TextAnchor.MiddleCenter);
-            int s = Scale;
+            float s = Scale;
             int keyW = Mathf.Max(16, Mathf.CeilToInt(ks.CalcSize(TempContent(key)).x / s) + 8);
             var keyRect = new UiRect(x, y + 2, keyW, MenuLayout.FooterHeight - 4);
             UiSkin.KeyFaceRect(ToScreen(keyRect), Scale, false);
@@ -196,7 +202,7 @@ namespace BrambleSong.UI
         /// <summary>키 안내 줄의 전체 너비(가운데 맞춤용). KeyHint와 같은 계산.</summary>
         public static int KeyHintWidth(string key, string action)
         {
-            int s = Scale;
+            float s = Scale;
             int keyW = Mathf.Max(16, Mathf.CeilToInt(Style(1, TextAnchor.MiddleCenter).CalcSize(TempContent(key)).x / s) + 8);
             int labelW = Mathf.CeilToInt(Style(1, TextAnchor.MiddleLeft).CalcSize(TempContent(action)).x / s);
             return keyW + 4 + labelW + 12;
@@ -211,6 +217,7 @@ namespace BrambleSong.UI
         private static void DrawPlain(Rect rect, string text, GUIStyle style)
         {
             if (Event.current.type != EventType.Repaint) return;
+            rect = UiSkin.Snapped(rect); // 소수 배율에서 글이 반 픽셀에 놓이지 않게
             style.Draw(rect, TempContent(TextWrap.For(text, style, rect.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
             HudZones.CheckText(rect, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
         }
@@ -225,7 +232,7 @@ namespace BrambleSong.UI
         /// <summary>아이콘 + 글 메뉴 줄 (타이틀·일시정지). 아이콘은 2배 크기, 고르면 금색.</summary>
         public static void IconItem(UiRect r, UiIcon icon, string text, bool selected, bool enabled)
         {
-            int s = Scale;
+            float s = Scale;
             if (selected) UiSkin.SelectBar(ToScreen(r), s);
             var col = !enabled ? DimTextColor : selected ? (Color)UiSkin.Accent : TextColor;
             var ir = ToScreen(new UiRect(r.X + 12, r.Y + (r.H - 16) / 2, 16, 16));
@@ -236,7 +243,7 @@ namespace BrambleSong.UI
         /// <summary>화면 아래 조작 안내 띠. 키 안내 줄(bar) 뒤에 깔아 배경 그림과 나눈다.</summary>
         public static void KeyStrip(UiRect bar)
         {
-            int s = Scale;
+            float s = Scale;
             var r = ToScreen(new UiRect(0, bar.Y - 5, LogicalWidth, bar.H + 10));
             r.x = 0; r.width = Screen.width;
             UiSkin.Strip(r, s);

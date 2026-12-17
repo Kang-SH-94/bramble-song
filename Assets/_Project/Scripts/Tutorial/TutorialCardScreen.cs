@@ -165,7 +165,7 @@ namespace BrambleSong.Guide
         /// </summary>
         private void DrawArt()
         {
-            int s = MenuDraw.Scale;
+            float s = MenuDraw.Scale;
             var outer = MenuDraw.ToScreen(new UiRect(artRect.X - 2, artRect.Y - 2, artRect.W + 4, artRect.H + 4));
             UiSkin.ThinFrame(outer, s, UiSkin.SectionFill);
             if (Event.current.type != EventType.Repaint) return; // 그림은 그리기 때만(배치 이벤트에서 할 일 없음)
