@@ -152,6 +152,25 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ConfirmNoteNeverUnderKeyBar()
+        {
+            // 타이틀 "새로 시작" 경고가 판 아래에 놓여 아래 키 안내 띠에 가렸다(사용자 지적, 12-17).
+            foreach (var sc in Screens)
+            {
+                int w, h;
+                Logical(sc, out w, out h);
+                var bar = MenuLayout.BottomBar(w, h);
+                var panel = new UiRect((w - 244) / 2, h - 260, 244, 240);
+                var row = new UiRect(panel.X + 12, panel.Y + 42, 220, 26);
+                var note = MenuLayout.SideNote(panel, row, 240, 56, w, bar.Y - 5);
+                Assert.LessOrEqual(note.Bottom, bar.Y - 5, "키 띠 위에 있어야 한다 " + sc[0] + "x" + sc[1]);
+                Assert.IsFalse(note.Overlaps(panel), "메뉴 판을 덮으면 안 된다 " + sc[0] + "x" + sc[1]);
+                Assert.GreaterOrEqual(note.X, 0);
+                Assert.LessOrEqual(note.Right, w);
+            }
+        }
+
+        [Test]
         public void UiScaleIsInteger()
         {
             Assert.AreEqual(2, MenuLayout.UiScale(1080));
