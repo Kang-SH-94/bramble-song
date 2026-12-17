@@ -634,6 +634,20 @@ namespace BrambleSong
             resultThisPhrase = true;
         }
 
+        /// <summary>같은 대상의 진행 줄(group)을 바꿔 쓰며 결과 줄을 띄운다. "노래하는 돌 2/3" 다음 "성공!"이면 2/3 줄은 지운다.</summary>
+        public void PlayResult(PlayVerdict outcome, string text, string group)
+        {
+            PlayLog.AddResult(outcome, text, Elapsed, group);
+            resultThisPhrase = true;
+        }
+
+        /// <summary>한 번 끝나는 놀이(노래하는 돌)를 마쳤다: 마지막 토막 소리와 성공 줄을 본 뒤 악기를 저절로 넣는다.</summary>
+        public void LowerAfterEventDone()
+        {
+            if (Sound == null || !Sound.Raised) return;
+            autoLowerAt = Elapsed + (float)(Sound.PhraseSeconds + AutoLowerRules.LowerAfterEventDone);
+        }
+
         /// <summary>"노래하는 돌 2/4" 같은 진행 글.</summary>
         public string StepText(string key, string koName, int done, int total)
         {
@@ -673,8 +687,18 @@ namespace BrambleSong
             resultThisPhrase = false;
             autoLowerAt = -1; // 이어서 분 토막이 있으면 앞 토막의 "넣기 예약"은 취소한다
             bool duet = DuetGate != null;
-            TrackSong();
-            CheckSong();
+            if (Events != null && Events.StoneBusy)
+            {
+                // 돌 가락을 따라 부르는 동안은 악보 곡 진행("바람의 노래 2/3")·곡 실패 줄을 띄우지 않는다.
+                // 돌 가락 칸과 다른 진행 글이 함께 떠서, 돌을 성공했는데 2/3처럼 보였다(사용자 지적).
+                SongWatch = null;
+                SongWatchProgress = 0;
+            }
+            else
+            {
+                TrackSong();
+                CheckSong();
+            }
             bool handled = HearPhrase(kind);
             var t = HiddenTarget();
             bool targetNear = t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange;
@@ -972,17 +996,17 @@ namespace BrambleSong
             if (!HabitatPhraseBook.AnswerMatches(DuetCall, DuetAnswered, kind))
             {
                 Say(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."));
-                PlayResult(PlayVerdict.Fail, Hud.Text("play.duet_wrong", "합주: 가락이 달라요"));
+                PlayResult(PlayVerdict.Fail, Hud.Text("play.duet_wrong", "합주: 가락이 달라요"), "duet");
                 CallDuet();
                 return;
             }
             DuetAnswered++;
             if (DuetAnswered < DuetCall.Length)
             {
-                PlayResult(PlayVerdict.Success, StepText("play.duet_step", "합주", DuetAnswered, DuetCall.Length));
+                PlayResult(PlayVerdict.Success, StepText("play.duet_step", "합주", DuetAnswered, DuetCall.Length), "duet");
                 return;
             }
-            PlayResult(PlayVerdict.Success, Hud.Text("play.duet_ok", "합주: 성공!"));
+            PlayResult(PlayVerdict.Success, Hud.Text("play.duet_ok", "합주: 성공!"), "duet");
             var gate = DuetGate;
             LowerInstrument();
             AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);
@@ -1518,6 +1542,8 @@ namespace BrambleSong
             CalmSpec = null;
             Phase = HabitatPhase.Explore;
             if (wasCalming) PlayHabitatMusic();
+            // 받는 곳: TutorialFlow.OnSignal(ProbeEnded). 성공 없이 닫히면 달래기 안내를 거둔다.
+            Tutorial.Report(TutorialSignal.ProbeEnded);
         }
 
         // ---------- 달래기(리듬) ----------

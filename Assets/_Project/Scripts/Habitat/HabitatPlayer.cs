@@ -128,7 +128,7 @@ namespace BrambleSong
         public void Play(PhraseKind kind, float gameTime)
         {
             double start = System.Math.Max(NextHalfBeat(Now + 0.03), busyUntil);
-            Emit(kind, Instrument, backing.BaseMidi, start, 0.9f);
+            Emit(kind, Instrument, backing.BaseMidi, start, HabitatPhraseBook.PlayerVolume);
             busyUntil = start + HabitatPhraseBook.PhraseBeats * SecondsPerBeat;
             LastPhrase = kind;
             LastAt = gameTime;
@@ -137,13 +137,13 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 동료·노래하는 돌이 토막을 부른다. 목동 악기와 헷갈리지 않게 하프 소리로 한 옥타브 위에서, 조금 작게.
+        /// 동료·노래하는 돌이 토막을 부른다. 목동 악기와 헷갈리지 않게 하프 소리로 한 옥타브 위에서, 목동 악기보다 작게(HabitatPhraseBook.EchoVoiceVolume).
         /// delayBeats 뒤 반 박에 맞춰 시작한다. 시작까지 남은 초를 돌려준다.
         /// </summary>
         public double Voice(PhraseKind kind, double delayBeats)
         {
             double start = NextHalfBeat(Now + 0.03) + delayBeats * SecondsPerBeat;
-            Emit(kind, Instrument.Harp, backing.BaseMidi + 12, start, 0.6f);
+            Emit(kind, Instrument.Harp, backing.BaseMidi + 12, start, HabitatPhraseBook.EchoVoiceVolume);
             return start - Now;
         }
 

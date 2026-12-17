@@ -14,5 +14,16 @@ namespace BrambleSong.Tests
             Assert.IsFalse(PlayFeedbackRules.Visible(false));
             Assert.IsTrue(PlayFeedbackRules.Visible(true));
         }
+
+        [Test]
+        public void StoneGuideMovesBelowTutorialHint()
+        {
+            // 튜토리얼 안내(아래 끝 y 100)가 돌 가락 칸(위 끝 y 16)을 덮던 버그: 안내 아래로 비킨다.
+            Assert.AreEqual(108f, PlayFeedbackRules.TopGuideY(16f, 100f, 8f));
+            // 안내가 없으면 원래 자리.
+            Assert.AreEqual(16f, PlayFeedbackRules.TopGuideY(16f, -1f, 8f));
+            // 안내가 원래 자리보다 위에서 끝나면 그대로.
+            Assert.AreEqual(50f, PlayFeedbackRules.TopGuideY(50f, 20f, 8f));
+        }
     }
 }

@@ -90,16 +90,10 @@ namespace BrambleSong
             Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
         }
 
-        /// <summary>아이콘 + 짧은 글이 든 작은 칸. 다음 칸의 x를 돌려준다.</summary>
+        /// <summary>아이콘 + 짧은 글이 든 작은 칸. 다음 칸의 x를 돌려준다. 모양은 마을 위 줄과 같은 InfoChip 한곳에서 정한다.</summary>
         private static float Chip(float x, float y, float s, UiIcon icon, Color iconColor, string text)
         {
-            var st = Hud.Style(11, TextAnchor.MiddleLeft);
-            float w = Hud.TextWidth(text, st) + 24 * s;
-            var r = new Rect(x, y, w, 20 * s);
-            UiSkin.Section(r, s, null, null);
-            UiSkin.Icon(new Rect(r.x + 5 * s, r.y + 6 * s, 8 * s, 8 * s), icon, iconColor);
-            UiSkin.Label(new Rect(r.x + 17 * s, r.y, w - 18 * s, r.height), text, st, UiSkin.Text);
-            return r.xMax + 4 * s;
+            return InfoChip.Draw(x, y, s, icon, iconColor, text, UiSkin.Text, Hud.Style(11, TextAnchor.MiddleLeft));
         }
 
         private void DrawAlert(Rect area, float s)

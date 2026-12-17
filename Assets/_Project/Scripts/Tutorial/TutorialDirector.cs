@@ -7,6 +7,7 @@ using BrambleSong.Logic;
 using BrambleSong.Settings;
 using BrambleSong.UI;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Guide
 {
@@ -20,6 +21,29 @@ namespace BrambleSong.Guide
         private readonly GUIContent measureContent = new GUIContent();
         private string measuredText;
         private int measuredScale, measuredWidth;
+
+        // 지금 화면에 그린 안내 상자의 아래 끝(GUI 픽셀)과 그린 프레임. 위 가운데에 붙는 다른 칸(노래하는 돌 가락 칸)이
+        // 안내 상자 아래로 비켜 그리려고 읽는다(Shift 살금살금 안내가 돌 가락 칸을 덮은 버그).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float hintBottomGui = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int hintBottomFrame = -10;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            hintBottomGui = -1;
+            hintBottomFrame = -10;
+        }
+
+        /// <summary>
+        /// 화면 위쪽 안내 상자의 아래 끝(GUI 픽셀). 이번·지난 프레임에 그린 상자가 없으면 -1.
+        /// 지난 프레임 값도 받는 이유: OnGUI 순서(튜토리얼은 HUD보다 앞에 그려진다)에 따라 이번 프레임 값이 아직 없을 수 있다.
+        /// </summary>
+        public static float HintBottomGui
+        {
+            get { return Time.frameCount - hintBottomFrame <= 1 ? hintBottomGui : -1; }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -207,6 +231,8 @@ namespace BrambleSong.Guide
             }
             var box = new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
             MenuDraw.Panel(box);
+            hintBottomGui = MenuDraw.ToScreen(box).yMax;
+            hintBottomFrame = Time.frameCount;
             int x = box.X + 10;
             if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;
             if (twoLines) MenuDraw.Wrapped(new UiRect(x, box.Y + 6, box.Right - x - 8, 36), hintText, MenuDraw.TextColor);

@@ -178,14 +178,16 @@ namespace BrambleSong
 
             // 픽셀 그림은 움직임을 그림 픽셀 단위로 반올림한다(반 칸은 번져 보인다). 매끈한 그림은 그대로.
             float ax = Snap(p.AllX), ay = Snap(p.AllY), br = Snap(p.BreathY);
-            DrawPart(Tail, p.TailFrame == 1, x0, y0, k, ax + Snap(p.TailX), ay + br + Snap(p.TailY));
-            DrawPart(LegBack, false, x0, y0, k, ax, ay + Snap(p.LegBackY));
+            // 부위가 몸에서 따로 움직이는 양은 매끈한 그림에서 줄인다(목이 파고들지 않게, PortraitMotion.SmoothPartScale).
+            float ps = PortraitMotion.PartScale(smooth);
+            DrawPart(Tail, p.TailFrame == 1, x0, y0, k, ax + Snap(p.TailX * ps), ay + br + Snap(p.TailY * ps));
+            DrawPart(LegBack, false, x0, y0, k, ax, ay + Snap(p.LegBackY * ps));
             DrawPart(Body, false, x0, y0, k, ax, ay + br);
-            DrawPart(LegFront, false, x0, y0, k, ax, ay + Snap(p.LegFrontY));
-            float hx = ax + Snap(p.HeadX), hy = ay + Snap(p.BreathY + p.HeadY);
+            DrawPart(LegFront, false, x0, y0, k, ax, ay + Snap(p.LegFrontY * ps));
+            float hx = ax + Snap(p.HeadX * ps), hy = ay + Snap(p.BreathY + p.HeadY * ps);
             if (p.Blink && blinkHead != null) Blit(blinkHead, x0 + hx * k, y0 - hy * k, k);
             else DrawPart(Head, false, x0, y0, k, hx, hy);
-            DrawPart(Ear, p.EarFrame == 1, x0, y0, k, hx, hy + Snap(p.EarY));
+            DrawPart(Ear, p.EarFrame == 1, x0, y0, k, hx, hy + Snap(p.EarY * ps));
         }
 
         private static void DrawPart(int part, bool alt, float x0, float y0, float k, float dx, float dy)
