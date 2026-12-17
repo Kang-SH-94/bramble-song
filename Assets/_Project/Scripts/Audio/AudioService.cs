@@ -29,6 +29,8 @@ namespace BrambleSong.Audio
 
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly HashSet<string> missing = new HashSet<string>();
+        // 게임 안에서 그린 소리(공연 꾸미기 갈래). 파일에서 읽은 소리가 아니라 내리기(UnloadAudioData)를 하면 안 된다.
+        private readonly HashSet<string> runtimeKeys = new HashSet<string>();
         private readonly Dictionary<string, float> lastSfxTime = new Dictionary<string, float>();
         // 악기 음 키 글자를 미리 만들어 둔다. 키를 누를 때마다 글자를 합치면 메모리를 새로 쓴다(성능 규칙).
         private readonly Dictionary<int, string>[] noteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
@@ -271,6 +273,32 @@ namespace BrambleSong.Audio
             return false;
         }
 
+        /// <summary>
+        /// 게임 안에서 그린 소리를 키로 등록한다(공연 꾸미기 갈래, BandStemVariants). 그 뒤로 같은 키를 쓰는 함수
+        /// (ScheduleBandStems 등)가 파일 대신 이 소리를 쓴다.
+        /// </summary>
+        public static void RegisterRuntimeClip(string key, AudioClip clip)
+        {
+            var s = Get();
+            if (s == null || string.IsNullOrEmpty(key) || clip == null) return;
+            s.clips[key] = clip;
+            s.runtimeKeys.Add(key);
+            s.missing.Remove(key);
+        }
+
+        /// <summary>등록한 소리를 지운다(울리던 갈래도 멈춘다). 소리 자체(AudioClip)는 만든 쪽이 지운다.</summary>
+        public static void ReleaseRuntimeClip(string key)
+        {
+            var s = Get();
+            if (s == null || string.IsNullOrEmpty(key)) return;
+            AudioClip clip;
+            if (s.clips.TryGetValue(key, out clip))
+                for (int i = 0; i < s.bandStems.Length; i++)
+                    if (s.bandStems[i].clip == clip) { s.bandStems[i].Stop(); s.bandStems[i].clip = null; }
+            s.clips.Remove(key);
+            s.runtimeKeys.Remove(key);
+        }
+
         /// <summary>공연 갈래를 모두 멈춘다.</summary>
         public static void StopBandStems()
         {
@@ -281,7 +309,7 @@ namespace BrambleSong.Audio
                 var src = s.bandStems[i];
                 src.Stop();
                 // 갈래는 풀어 둔 채 메모리에 올리므로(정확한 박) 공연이 끝나면 내린다. 다음 공연 때 다시 불러온다.
-                if (src.clip != null) src.clip.UnloadAudioData();
+                if (src.clip != null && !s.IsRuntimeClip(src.clip)) src.clip.UnloadAudioData(); // 게임 안에서 그린 소리는 내리면 사라진다
             }
         }
 
@@ -703,6 +731,16 @@ namespace BrambleSong.Audio
         {
             musicGain = GameSettings.MusicGain;
             sfxGain = GameSettings.SfxGain;
+        }
+
+        private bool IsRuntimeClip(AudioClip clip)
+        {
+            foreach (var k in runtimeKeys)
+            {
+                AudioClip c;
+                if (clips.TryGetValue(k, out c) && c == clip) return true;
+            }
+            return false;
         }
 
         private AudioClip Clip(string key)

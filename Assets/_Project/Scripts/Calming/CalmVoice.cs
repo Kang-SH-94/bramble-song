@@ -182,7 +182,23 @@ namespace BrambleSong
             // snapped는 판정 시계 시각이라 소리 장치 시각으로 바꿔 예약한다(dspTime이 멈췄던 만큼 어긋남 보정).
             double start = DspAt(snapped);
             // 몸짓 달래기의 내 대답: 라비 울음처럼 몸짓 하나 = 짧은 음 하나(몸짓별 높이). 가락 토막은 음이 길고 다음 박까지 이어져
-            // 라비 부름과 안 맞게 들렸다(시험 소감 "음 하나가 너무 길게 느껴져"). 북은 예전처럼 북 토막.
+            // 라비 부름과 안 맞게 들렸다(시험 소감 "음 하나가 너무 길게 느껴져").
+            // 북도 몸짓 하나 = 손북 한 번. 예전엔 북만 토막(4~8번 두드림)을 쳐서 빠른 곡에서 누를 때마다 연타가 겹쳤다(그림자표범 소감 12-17).
+            if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument == Instrument.Drum)
+            {
+                int tonic = moodChords[mood] != null ? moodTonic[mood] : moodBaseMidi[mood] % 12;
+                bool minor = moodChords[mood] != null && moodMinor[mood];
+                int drumMidi = GestureCry.DrumAnswerMidi(tonic, minor, kind);
+                AudioService.ScheduleTone(CalmTone.Tom, drumMidi, start, volume);
+                // 길게 하는 몸짓: 북은 소리를 늘일 수 없어 박마다 작게 한 번 더 친다(라비 울음 홀드와 같은 방식).
+                if (sustainUntil > 0)
+                {
+                    double spb = session.SecondsPerBeat;
+                    for (double t = snapped + spb; t < sustainUntil - 0.01; t += spb)
+                        AudioService.ScheduleTone(CalmTone.Tom, drumMidi, DspAt(t), volume * GestureCry.HoldRepeatVolume);
+                }
+                return;
+            }
             if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument != Instrument.Drum)
             {
                 int answerMidi = moodChords[mood] != null

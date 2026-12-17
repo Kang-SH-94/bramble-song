@@ -59,6 +59,68 @@ namespace BrambleSong.Logic.Sound
             return count;
         }
 
+        /// <summary>녹음 묶음의 Resources 이름(소리 만들기 메뉴가 쓰고, 게임이 꾸민 공연 곡을 그릴 때 읽는다).</summary>
+        public const string PackResourceName = "BandSamples";
+
+        // 묶음 파일 머리글. 게임 안에서 곡을 다시 그릴 때(공연 빠르기·음색 꾸미기) 녹음을 한 파일로 읽는다.
+        private const int PackMagic = 0x504D5342; // "BSMP"
+
+        /// <summary>
+        /// root 아래 녹음을 한 묶음 바이트로 만든다(소리 만들기 메뉴가 Resources에 써 둔다).
+        /// 형식: 머리글, 개수, [음색 번호, MIDI, 바이트 수, 16비트 표본]…
+        /// 왜: 녹음 원본은 Assets 밖에 있어 빌드에 안 들어간다. 게임 실행 중 곡을 다시 그리려면 녹음이 있어야
+        ///     미리 만든 갈래와 같은 소리가 난다(없으면 코드 음색으로 바뀌어 다르게 들린다).
+        /// </summary>
+        public static byte[] Pack(string root)
+        {
+            using (var ms = new MemoryStream())
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(PackMagic);
+                var files = new List<KeyValuePair<Voice, string>>();
+                if (!string.IsNullOrEmpty(root) && Directory.Exists(root))
+                    foreach (var pair in Folders)
+                    {
+                        string dir = Path.Combine(root, pair.Key);
+                        if (!Directory.Exists(dir)) continue;
+                        var names = Directory.GetFiles(dir, "*.pcm");
+                        Array.Sort(names, StringComparer.Ordinal); // 같은 녹음이면 같은 바이트(변경 목록이 흔들리지 않게)
+                        foreach (var f in names) files.Add(new KeyValuePair<Voice, string>(pair.Value, f));
+                    }
+                w.Write(files.Count);
+                foreach (var f in files)
+                {
+                    int midi;
+                    int.TryParse(Path.GetFileNameWithoutExtension(f.Value), out midi);
+                    var bytes = File.ReadAllBytes(f.Value);
+                    w.Write((int)f.Key);
+                    w.Write(midi);
+                    w.Write(bytes.Length);
+                    w.Write(bytes);
+                }
+                return ms.ToArray();
+            }
+        }
+
+        /// <summary>Pack으로 만든 묶음을 읽어 녹음을 등록한다. 읽은 음 수(형식이 틀리면 0).</summary>
+        public static int LoadPacked(byte[] packed)
+        {
+            if (packed == null || packed.Length < 8) return 0;
+            using (var r = new BinaryReader(new MemoryStream(packed)))
+            {
+                if (r.ReadInt32() != PackMagic) return 0;
+                int n = r.ReadInt32();
+                for (int i = 0; i < n; i++)
+                {
+                    var voice = (Voice)r.ReadInt32();
+                    int midi = r.ReadInt32();
+                    int len = r.ReadInt32();
+                    Register(voice, midi, Decode(r.ReadBytes(len)));
+                }
+                return n;
+            }
+        }
+
         /// <summary>16비트 작은 끝수 표본을 게임 표본 빠르기(SoundMath.SampleRate)의 float로 바꾼다.</summary>
         public static float[] Decode(byte[] bytes)
         {

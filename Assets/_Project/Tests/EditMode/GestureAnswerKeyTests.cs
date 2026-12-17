@@ -85,5 +85,22 @@ namespace BrambleSong.Tests
                             if (da < db) Assert.Less(GestureCry.AnswerMidiInKey(tonic, minor, (PhraseKind)a), GestureCry.AnswerMidiInKey(tonic, minor, (PhraseKind)b));
                         }
         }
+
+        [Test]
+        public void DrumAnswerIsOneTunedHitInTomRange()
+        {
+            // 그림자표범(북) 소감 12-17: 북은 몸짓마다 4~8번 두드리는 토막이라 누를 때마다 연타가 났다. 이제 손북 한 번(높이 하나).
+            for (int tonic = 0; tonic < 12; tonic++)
+                foreach (bool minor in new[] { false, true })
+                    for (int k = 0; k < 8; k++)
+                    {
+                        int m = GestureCry.DrumAnswerMidi(tonic, minor, (PhraseKind)k);
+                        Assert.That(m, Is.InRange(CalmCueBook.MinMidi(CalmTone.Tom), CalmCueBook.MaxMidi(CalmTone.Tom)), "손북 음 범위 밖이면 옥타브가 접혀 높낮이 순서가 깨진다");
+                        Assert.IsTrue(InScale(m, tonic, minor));
+                        for (int b = 0; b < 8; b++)
+                            if (GestureCry.SemitonesFor((PhraseKind)k) < GestureCry.SemitonesFor((PhraseKind)b))
+                                Assert.Less(m, GestureCry.DrumAnswerMidi(tonic, minor, (PhraseKind)b));
+                    }
+        }
     }
 }

@@ -18,6 +18,8 @@ namespace BrambleSong.Audio.Editor
     {
         public const string GeneratedRoot = "Assets/_Project/Audio/Generated";
         public const string OutputFolder = GeneratedRoot + "/Resources/" + SoundBank.ResourceFolder;
+        /// <summary>녹음 묶음 파일(게임 안에서 꾸민 공연 곡을 그릴 때 읽는다).</summary>
+        public const string PackPath = GeneratedRoot + "/Resources/" + SampleLibrary.PackResourceName + ".bytes";
         private const string VersionFile = GeneratedRoot + "/version.txt";
 
         [NoAutoStaticsCleanup] // 에디터 도구의 표라 Play와 상관없이 에디터 내내 남아도 된다
@@ -44,7 +46,8 @@ namespace BrambleSong.Audio.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             string expected = VersionText();
-            if (File.Exists(VersionFile) && File.ReadAllText(VersionFile) == expected && Directory.Exists(OutputFolder)) return;
+            // 녹음 묶음(BandSamples.bytes)이 없을 때도 만든다: 이 파일이 생기기 전에 소리를 만든 PC도 한 번 새로 만들게.
+            if (File.Exists(VersionFile) && File.ReadAllText(VersionFile) == expected && Directory.Exists(OutputFolder) && File.Exists(PackPath)) return;
             Debug.Log("[Audio] 소리 파일이 없거나 소리 코드가 바뀌어서 새로 만들어요.");
             Generate();
         }
@@ -113,6 +116,9 @@ namespace BrambleSong.Audio.Editor
                 {
                     AssetDatabase.StopAssetEditing();
                 }
+                // 녹음 묶음: 게임 안에서 꾸민 공연 곡을 다시 그릴 때 녹음 음색이 원곡과 같게(BandStemVariants).
+                var pack = SampleLibrary.Pack(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SoundSamples")));
+                if (!File.Exists(PackPath) || !SameBytes(PackPath, pack)) File.WriteAllBytes(PackPath, pack);
                 File.WriteAllText(VersionFile, VersionText());
                 AssetDatabase.Refresh();
                 Debug.Log("[Audio] 소리 " + entries.Count + "개 확인, " + written + "개 새로 씀 → " + OutputFolder);

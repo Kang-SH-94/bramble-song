@@ -840,6 +840,33 @@ band.tab.band	악단	Band	楽団	乐团
 band.tab.combos	궁합	Combos	相性	搭配
 band.tab.records	기록	Records	記録	记录
 band.tab.practice	연습	Practice	練習	练习
+band.tab.style	꾸미기	Customize	アレンジ	编排
+band.style.help	라비가 없는 파트는 무대 반주가 채워요. 끄면 그 파트는 조용해요	Parts with no Labi are filled by the stage band. Turn one off to keep it quiet	ラビがいないパートは舞台の伴奏が埋めます。切るとそのパートは静かになります	没有拉比的声部由舞台伴奏补上。关掉后该声部会安静
+band.style.title	꾸밀 곡: {0}	Song: {0}	曲: {0}	曲目：{0}
+band.style.locked	열린 완성곡만 꾸밀 수 있어요	Only unlocked full songs can be customized	開いた完成曲だけアレンジできます	只能编排已解锁的完整曲目
+band.style.on	무대 반주 켜짐	Stage band on	伴奏オン	伴奏开启
+band.style.off	꺼짐	Off	オフ	关闭
+band.style.seated	라비가 연주	Labi plays	ラビが演奏	拉比演奏
+band.style.house	무대 반주	Stage band	舞台の伴奏	舞台伴奏
+band.style.tempo	빠르기	Tempo	テンポ	速度
+band.style.rendering	꾸민 소리를 만드는 중이에요…	Preparing the customized sound…	アレンジした音を準備中…	正在准备编排后的声音…
+band.style.preparing	소리 준비 중…	Preparing…	準備中…	准备中…
+band.tempo.slow	느리게	Slow	ゆっくり	慢
+band.tempo.normal	보통	Normal	普通	普通
+band.tempo.fast	빠르게	Fast	速く	快
+band.tone.default	곡 그대로	Original	原曲のまま	原曲
+band.tone.harp	하프	Harp	ハープ	竖琴
+band.tone.piano	피아노	Piano	ピアノ	钢琴
+band.tone.pad	전자 패드	Synth pad	シンセパッド	合成垫音
+band.tone.strings	현악	Strings	弦楽	弦乐
+band.tone.flute	피리	Flute	笛	笛子
+band.tone.ocarina	오카리나	Ocarina	オカリナ	陶笛
+band.tone.synth	전자	Synth	シンセ	电子
+band.tone.reed	리드	Reed	リード	簧管
+band.tone.bell	종	Bell	鐘	钟
+band.tone.musicbox	오르골	Music box	オルゴール	八音盒
+band.tone.kalimba	칼림바	Kalimba	カリンバ	卡林巴
+band.tone.marimba	마림바	Marimba	マリンバ	马林巴
 band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位

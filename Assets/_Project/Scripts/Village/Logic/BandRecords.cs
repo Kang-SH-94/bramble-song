@@ -20,6 +20,8 @@ namespace BrambleSong.Logic
         public bool AllPerfect;
         public int BestCombo;
         public int Plays;
+        /// <summary>빠르기(BandTempo). 단계마다 기록이 따로다. 옛 저장은 0 = 보통.</summary>
+        public int Tempo;
     }
 
     /// <summary>한 번 공연한 결과(기록·보상·순위표에 넘기는 값).</summary>
@@ -35,24 +37,33 @@ namespace BrambleSong.Logic
         public bool Failed;
         /// <summary>챌린지 수식어(BandModifiers 비트). 수식어가 없으면 0.</summary>
         public int Modifiers;
+        /// <summary>빠르기(BandTempo, 곡 꾸미기). 0 = 보통.</summary>
+        public int Tempo;
     }
 
     public static class BandRecords
     {
+        /// <summary>보통 빠르기 기록.</summary>
         public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d)
         {
+            return Find(save, song, d, BandTempo.Normal);
+        }
+
+        /// <summary>빠르기 단계마다 따로인 기록(곡 꾸미기).</summary>
+        public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d, int tempo)
+        {
             foreach (var r in save.BandRecords)
-                if (r.Song == (int)song && r.Difficulty == (int)d) return r;
+                if (r.Song == (int)song && r.Difficulty == (int)d && r.Tempo == tempo) return r;
             return null;
         }
 
         /// <summary>결과를 기록한다. 최고 점수가 바뀌었으면 true.</summary>
         public static bool Submit(SaveData save, BandResult result)
         {
-            var r = Find(save, result.Song, result.Difficulty);
+            var r = Find(save, result.Song, result.Difficulty, result.Tempo);
             if (r == null)
             {
-                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty };
+                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty, Tempo = result.Tempo };
                 save.BandRecords.Add(r);
             }
             r.Plays++;
