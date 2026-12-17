@@ -100,9 +100,6 @@ namespace BrambleSong
             comboNumber = "0";
             calmPctText = alertPctText = null;
             calmPct = alertPct = -1;
-            resultCached = null;
-            resTitle = resRank = resName = resDesc = resStats = resIncome = resRhythm = resReward = resRanchFull = resContinue = null;
-            measureContent.text = null;
         }
 
         public static void Draw(HabitatController c, Rect area, float s)
@@ -111,7 +108,7 @@ namespace BrambleSong
             {
                 case HabitatPhase.Probe: DrawProbe(c, area, s); break;
                 case HabitatPhase.Calm: if (c.CalmSpec != null) DrawCalm(c, area, s); break; // Session이 없으면 "누르면 시작" 화면
-                case HabitatPhase.Result: if (c.Result != null) DrawResult(c, area, s); break;
+                case HabitatPhase.Result: if (c.Result != null) TameResultWindow.Draw(c.Result, area, s); break;
             }
         }
 
@@ -532,125 +529,7 @@ namespace BrambleSong
         }
 
         // ---------- 결과창 ----------
-
-        // 결과창 글자: 결과(또는 언어)가 바뀔 때만 만든다. OnGUI는 한 프레임에 여러 번 불려서
-        // 매번 문자열을 합치면 가비지가 계속 생긴다.
-        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static TamingResult resultCached;
-        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static Language resultLanguage;
-        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static string resTitle, resRank, resName, resDesc, resStats, resIncome, resRhythm, resReward, resRanchFull, resContinue;
-        // 글 높이를 재는 데 쓰는 그릇(매 프레임 new 하지 않으려고 하나만 둔다).
-        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static readonly GUIContent measureContent = new GUIContent();
-
-        private static void BuildResultTexts(TamingResult res)
-        {
-            var m = res.Monster;
-            resTitle = res.Fierce ? Hud.Text("result.title_fierce", "사나운 라비를 길들였어요!") : Hud.Text("result.title", "길들였어요!");
-            if (m.IsVariant) resTitle += "  " + Hud.Text("result.variant", "★ 반짝이");
-            resRank = res.Rank.ToString();
-            resName = HintText.MonsterName(res.Spec.Id) + "  Lv." + m.Level;
-            resDesc = HintText.MonsterDescription(res.Spec.Id);
-            resStats = Hud.Format("result.stats", "체력 {0} · 힘 {1} · 빠르기 {2}", m.Hp, m.Attack, m.Speed);
-            int income = RanchRules.DailyIncome(m, res.Spec, false);
-            resIncome = Hud.Format("result.income", "목장에 두면 하루 {0}멜 (좋아하는 구역이면 더)", income);
-            resRhythm = Hud.Format("result.rhythm", "완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}", res.Perfect, res.Good, res.Miss, res.BestCombo);
-            resReward = Hud.Format("result.reward", "보상 +{0}멜", res.Reward);
-            if (res.RankBonus > 0) resReward += " " + Hud.Format("result.rank_bonus", "(연주 {0} +{1})", resRank, res.RankBonus);
-            if (res.Fierce) resReward += " · " + Hud.Format("result.fang", "{0} +{1}", HintText.MaterialName(CraftMaterial.Fang), BuildingRules.FangsFromFierce);
-            resRanchFull = res.RanchFull ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.") : null;
-            resContinue = Hud.Text("result.continue", "계속");
-        }
-
-        /// <summary>글이 주어진 너비에서 몇 줄로 꺾이는지 재서 높이를 돌려준다(최소 한 줄).</summary>
-        private static float TextHeight(string text, GUIStyle style, float width, float minHeight)
-        {
-            return Mathf.Max(minHeight, Hud.TextHeight(text, style, width)); // 그릴 때와 같은 줄 나눔(TextWrap)으로 잰다
-        }
-
-        private static void DrawResult(HabitatController c, Rect area, float s)
-        {
-            var res = c.Result;
-            var m = res.Monster;
-            var lang = BrambleSong.Localization.Loc.Current;
-            if (!ReferenceEquals(res, resultCached) || lang != resultLanguage)
-            {
-                resultCached = res;
-                resultLanguage = lang;
-                BuildResultTexts(res);
-            }
-
-            // 글 높이를 먼저 재고 창 크기를 정한다. 예전에는 설명 칸을 2줄 높이로 고정해서
-            // 3줄이 되면 아래 능력치 줄 뒤로 잘렸다(언어마다 줄 수가 다르다).
-            const float panelW = 380, rankW = 44;
-            float width = panelW * s;
-            var body = Hud.Style(11);
-            var bold = Hud.Style(11, TextAnchor.UpperLeft, true);
-            float line = TextHeight("A", body, width, 14 * s);
-            float tx = 14 * s + 76 * s + 12 * s;             // 초상 오른쪽
-            float tw = width - tx - (rankW + 12) * s;          // 등급 글자 자리를 비워 둔다(겹침 방지)
-            float fw = width - 28 * s;                        // 아래 줄 너비
-
-            float nameH = TextHeight(resName, Hud.Style(12, TextAnchor.UpperLeft, true), tw, 18 * s);
-            float descH = TextHeight(resDesc, body, tw, line);
-            float statsH = TextHeight(resStats, body, tw, line);
-            float rightBottom = 38 * s + nameH + descH + 2 * s + statsH;
-            float y = Mathf.Max(40 * s + 76 * s, rightBottom) + 14 * s; // 아래 칸 테두리·안쪽 여백 자리   // 초상·오른쪽 글 중 더 긴 쪽 아래부터
-            float incomeH = TextHeight(resIncome, body, fw, line);
-            float rhythmH = TextHeight(resRhythm, body, fw, line);
-            float rewardH = TextHeight(resReward, bold, fw, line);
-            float fullH = resRanchFull != null ? TextHeight(resRanchFull, body, fw, line) : 0f;
-            float contentBottom = y + incomeH + rhythmH + rewardH + fullH + 6 * s;
-            float height = Mathf.Max(240 * s, contentBottom + 40 * s);  // 아래에 [키] 계속 자리
-            height = Mathf.Min(height, area.height);
-
-            float top = Mathf.Max(area.y, area.center.y - height * 0.5f);
-            var r = new Rect(area.center.x - width * 0.5f, top, width, height);
-            Hud.Box(r, 0.92f);
-            Hud.Label(new Rect(r.x, r.y + 8 * s, r.width, 22 * s), resTitle, Hud.Style(14, TextAnchor.MiddleCenter, true));
-            // 제목 아래 가는 선: 제목과 내용을 눈으로 나눈다(글만 나열되면 읽기 어렵다는 지적).
-            UiSkin.Fill(new Rect(r.x + 14 * s, r.y + 31 * s, r.width - 28 * s, s), UiSkin.Line);
-            // 연주 등급: 오른쪽 위에 크게. 오른쪽 글 칸(tw)은 이 자리를 비워 둔다.
-            var rs = Hud.Style(24, TextAnchor.MiddleCenter, true);
-            var oldC = rs.normal.textColor;
-            rs.normal.textColor = RankColor(res.Rank);
-            Hud.Label(new Rect(r.xMax - (rankW + 8) * s, r.y + 34 * s, rankW * s, 34 * s), resRank, rs);
-            rs.normal.textColor = oldC;
-
-            var portrait = new Rect(r.x + 14 * s, r.y + 40 * s, 76 * s, 76 * s);
-            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, UiSkin.SectionFill); // 초상도 액자처럼 테를 둘러 칸으로 읽히게
-            DrawSprite(portrait, SpriteRegistry.Frame(HabitatController.MonsterKey(m), "idle", 0));
-
-            float ry = r.y + 38 * s;
-            Hud.Label(new Rect(r.x + tx, ry, tw, nameH), resName, Hud.Style(12, TextAnchor.UpperLeft, true));
-            ry += nameH;
-            Hud.Label(new Rect(r.x + tx, ry, tw, descH), resDesc, body);
-            ry += descH + 2 * s;
-            Hud.Label(new Rect(r.x + tx, ry, tw, statsH), resStats, body);
-
-            float ly = r.y + y;
-            float lx = r.x + 14 * s;
-            // 수입·박자·보상 줄은 한 칸에 묶는다. 글 너비는 그대로 두고 테를 바깥에 그린다.
-            UiSkin.Section(new Rect(lx - 6 * s, ly - 5 * s, fw + 12 * s, contentBottom - y + 4 * s), s, null, null);
-            Hud.Label(new Rect(lx, ly, fw, incomeH), resIncome, body); ly += incomeH;
-            Hud.Label(new Rect(lx, ly, fw, rhythmH), resRhythm, body); ly += rhythmH;
-            Hud.Label(new Rect(lx, ly, fw, rewardH), resReward, bold); ly += rewardH;
-            if (resRanchFull != null) Hud.Label(new Rect(lx, ly, fw, fullH), resRanchFull, body);
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), resContinue, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
-        }
-
-        private static Color RankColor(CalmRank r)
-        {
-            switch (r)
-            {
-                case CalmRank.S: return new Color(1f, 0.85f, 0.35f);
-                case CalmRank.A: return new Color(0.6f, 0.9f, 0.6f);
-                case CalmRank.B: return new Color(0.6f, 0.78f, 0.95f);
-                default: return new Color(0.8f, 0.76f, 0.7f);
-            }
-        }
+        // "길들였어요!" 창은 TameResultWindow가 그린다(큰 수채 라비·아이콘 카드·차례로 나타나기, 사용자 요청).
 
         /// <summary>초상 칸과 아래 도움말 칸 사이. 몸짓 방식의 "알아낸 취향" 칸이 도움말보다 12 위로 올라오므로 그보다 넉넉히.</summary>
         private const float PortraitGap = 20;

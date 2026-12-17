@@ -42,7 +42,6 @@ namespace BrambleSong
         private readonly List<string> companionKeys = new List<string>();
         private string title, sub, labiTitle, gotTitle, newBadge, nothing, compTitle, noLabi, noLabiTip, cont;
         private bool titleRoundOk;
-        private Texture2D glow;
 
         public bool IsOpen { get { return v != null; } }
 
@@ -74,8 +73,7 @@ namespace BrambleSong
             noLabi = Hud.Text("visit.result.no_labi", "이번에는 데려온 라비가 없어요");
             noLabiTip = Hud.Text("visit.result.no_labi_tip", "다음에는 덤불 속 노래를 찾아봐요");
             cont = Hud.Text("result.continue", "계속");
-            var round = LocFonts.RoundCurrent;
-            titleRoundOk = CanRound(round, title);
+            titleRoundOk = ResultFx.CanRound(title);
 
             cards.Clear();
             for (int i = 0; i < v.Materials.Length; i++)
@@ -99,7 +97,7 @@ namespace BrambleSong
             {
                 string n = HintText.MonsterName(v.CaughtIds[i]);
                 labiNames.Add(n);
-                labiRoundOk.Add(CanRound(round, n));
+                labiRoundOk.Add(ResultFx.CanRound(n));
                 labiSprites.Add(SpriteRegistry.Get("monster." + v.CaughtIds[i] + (v.CaughtVariant[i] ? ".variant" : "") + ".idle.0"));
             }
             companionKeys.Clear();
@@ -107,20 +105,8 @@ namespace BrambleSong
             for (int i = 0; i < v.CompanionIds.Count && i < 3; i++) companionKeys.Add("monster." + v.CompanionIds[i]);
         }
 
-        /// <summary>둥근 글꼴에 그 글의 모든 글자가 있는지(없으면 픽셀 글꼴로 그린다: 중국어 鸮처럼 원래 글꼴에 없는 글자).</summary>
-        private static bool CanRound(Font f, string text)
-        {
-            if (f == null || string.IsNullOrEmpty(text)) return false;
-            for (int i = 0; i < text.Length; i++)
-                if (text[i] != ' ' && !f.HasCharacter(text[i])) return false;
-            return true;
-        }
-
-        public void Dispose()
-        {
-            if (glow != null) Object.Destroy(glow);
-            glow = null;
-        }
+        /// <summary>예전에 창이 가진 빛 그림을 지우던 자리. 빛 그림은 이제 ResultFx가 하나만 들고 있어 할 일이 없다.</summary>
+        public void Dispose() { }
 
         public void Draw(Rect area, float s)
         {
@@ -182,16 +168,16 @@ namespace BrambleSong
         private void DrawTitle(Rect r, float s, float t)
         {
             // 나무 판 리본(창 위 테에 걸쳐) + 둥근 글꼴 큰 제목. 리본은 글 너비에 맞춘다.
-            var st = RoundStyle(26, TextAnchor.MiddleCenter, titleRoundOk);
+            var st = ResultFx.RoundStyle(26, TextAnchor.MiddleCenter, titleRoundOk);
             float tw = Hud.TextWidth(title, st);
             float rw = Mathf.Max(300 * s, tw + 60 * s);
             var band = new Rect(Mathf.Round(r.center.x - rw / 2), r.y - 14 * s, rw, 46 * s);
             UiSkin.Frame(band, s, UiSkin.WoodDark);
             float drop = (float)(1 - VisitResultRules.Progress(t, VisitResultRules.OpenSeconds, 0.25)) * 8 * s;
             UiSkin.OutlinedLabel(new Rect(band.x, band.y + 1 * s - drop, band.width, band.height), title, st, UiSkin.Text, s * 0.5f);
-            Sparkle(band.x - 10 * s, band.y + 8 * s, s, t, 0f);
-            Sparkle(band.xMax + 10 * s, band.y + 30 * s, s, t, 1.3f);
-            Sparkle(band.xMax - 8 * s, band.y - 6 * s, s, t, 2.1f);
+            ResultFx.Sparkle(band.x - 10 * s, band.y + 8 * s, s, t, 0f);
+            ResultFx.Sparkle(band.xMax + 10 * s, band.y + 30 * s, s, t, 1.3f);
+            ResultFx.Sparkle(band.xMax - 8 * s, band.y - 6 * s, s, t, 2.1f);
             UiSkin.Label(new Rect(r.x, r.y + 38 * s, r.width, 16 * s), sub, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
         }
 
@@ -211,9 +197,9 @@ namespace BrambleSong
             float size = Mathf.Min((n == 1 ? BigPortrait : MultiPortrait) * s, maxH / 0.8f, sec.width - 16 * s);
 
             // 뒤의 은은한 금빛 둥근 빛 + 받침 풀밭
-            DrawGlow(new Rect(sec.x + 10 * s, sec.y + 6 * s, sec.width - 20 * s, baseY - sec.y), (float)pop);
-            UiSkin.Fill(new Rect(sec.x + 50 * s, baseY - 3 * s, sec.width - 100 * s, 8 * s), new Color32(63, 110, 74, 255));
-            UiSkin.Fill(new Rect(sec.x + 58 * s, baseY - 5 * s, sec.width - 116 * s, 2 * s), new Color32(63, 110, 74, 255));
+            ResultFx.Glow(new Rect(sec.x + 10 * s, sec.y + 6 * s, sec.width - 20 * s, baseY - sec.y), UiSkin.Accent, (float)pop);
+            UiSkin.Fill(new Rect(sec.x + 50 * s, baseY - 3 * s, sec.width - 100 * s, 8 * s), ResultFx.Ground);
+            UiSkin.Fill(new Rect(sec.x + 58 * s, baseY - 5 * s, sec.width - 116 * s, 2 * s), ResultFx.Ground);
 
             float k = Mathf.Min(1f, (float)VisitResultRules.Pop(pop));
             float w = size * k, hh = size * 0.8f * k;
@@ -223,7 +209,7 @@ namespace BrambleSong
 
             float ny = baseY + (n == 1 ? 14 : 8) * s;
             string name = labiNames[idx] + (v.CaughtVariant[idx] ? " ★" : "");
-            var ns = RoundStyle(20, TextAnchor.MiddleCenter, labiRoundOk[idx] && !v.CaughtVariant[idx]);
+            var ns = ResultFx.RoundStyle(20, TextAnchor.MiddleCenter, labiRoundOk[idx] && !v.CaughtVariant[idx]);
             UiSkin.OutlinedLabel(new Rect(sec.x, ny, sec.width, 24 * s), name, ns, v.CaughtVariant[idx] ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
             float by = ny + 26 * s;
             if (v.CaughtNew[idx])
@@ -257,14 +243,14 @@ namespace BrambleSong
                         UiSkin.Fill(c, UiSkin.Accent);
                         UiSkin.Fill(new Rect(c.x + s, c.y + s, c.width - 2 * s, c.height - 2 * s), UiSkin.SectionFill);
                     }
-                    DrawSpriteBottom(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, c.height - 4 * s), labiSprites[i]);
+                    ResultFx.SpriteBottom(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, c.height - 4 * s), labiSprites[i]);
                 }
                 if (n > shown)
                     UiSkin.Label(new Rect(rx + shown * cell, ry, 40 * s, cell), "+" + (n - shown), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             }
-            Sparkle(sec.x + 40 * s, sec.y + 30 * s, s, t, 0.4f);
-            Sparkle(sec.xMax - 36 * s, sec.y + 52 * s, s, t, 1.7f);
-            Sparkle(sec.x + 110 * s, sec.y + 18 * s, s, t, 2.6f);
+            ResultFx.Sparkle(sec.x + 40 * s, sec.y + 30 * s, s, t, 0.4f);
+            ResultFx.Sparkle(sec.xMax - 36 * s, sec.y + 52 * s, s, t, 1.7f);
+            ResultFx.Sparkle(sec.x + 110 * s, sec.y + 18 * s, s, t, 2.6f);
         }
 
         private void DrawCompanions(Rect sec, float s, float t)
@@ -272,7 +258,7 @@ namespace BrambleSong
             // 데려온 라비가 없으면 함께 다녀온 목동·동료를 크게 세운다(칸이 비어 허전하지 않게).
             UiSkin.Section(sec, s, compTitle, Hud.Style(11, TextAnchor.MiddleLeft));
             float baseY = sec.y + 138 * s;
-            UiSkin.Fill(new Rect(sec.x + 24 * s, baseY - 4 * s, sec.width - 48 * s, 10 * s), new Color32(63, 110, 74, 255));
+            UiSkin.Fill(new Rect(sec.x + 24 * s, baseY - 4 * s, sec.width - 48 * s, 10 * s), ResultFx.Ground);
             int n = companionKeys.Count;
             float step = Mathf.Min(66f, (LeftW - 40f) / Mathf.Max(1, n)) * s;
             float x0 = sec.center.x - step * (n - 1) / 2;
@@ -284,7 +270,7 @@ namespace BrambleSong
                 float k = (float)VisitResultRules.Pop(p);
                 var sp = SpriteRegistry.Frame(companionKeys[i], "idle", frame);
                 float hgt = (i == 0 ? 60f : 54f) * s * k;
-                DrawSpriteBottom(new Rect(x0 + i * step - 40 * s, baseY - hgt, 80 * s, hgt), sp);
+                ResultFx.SpriteBottom(new Rect(x0 + i * step - 40 * s, baseY - hgt, 80 * s, hgt), sp);
             }
             if (t < VisitResultRules.LabiAt + 0.4) return;
             var st = Hud.Style(11, TextAnchor.MiddleCenter);
@@ -299,7 +285,7 @@ namespace BrambleSong
                 UiSkin.Label(new Rect(sec.x + 12 * s, sec.y + 16 * s, sec.width - 24 * s, 20 * s), nothing, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Dim);
             float cw = (sec.width - 24 * s - (cols - 1) * 10 * s) / cols;
             var labelStyle = Hud.Style(11, TextAnchor.MiddleLeft);
-            var numStyle = RoundStyle(20, TextAnchor.MiddleLeft, true);
+            var numStyle = ResultFx.RoundStyle(20, TextAnchor.MiddleLeft, true);
             for (int i = 0; i < cards.Count; i++)
             {
                 double at = VisitResultRules.CardAt(i, hasLabi);
@@ -317,13 +303,13 @@ namespace BrambleSong
                 }
                 UiSkin.Frame(full, s, UiSkin.NoteFill);
                 var c = cards[i];
-                DrawSpriteBottom(new Rect(full.x + 12 * s, full.y + 16 * s, 24 * s, 24 * s), c.Icon);
+                ResultFx.SpriteBottom(new Rect(full.x + 12 * s, full.y + 16 * s, 24 * s, 24 * s), c.Icon);
                 UiSkin.Label(new Rect(full.x + 46 * s, full.y + 10 * s, full.width - 52 * s, 16 * s), c.Label, labelStyle, UiSkin.Dim);
                 int shown = VisitResultRules.CountValue(c.Target, t, at);
                 if (shown != c.Shown) { c.Shown = shown; c.ShownText = "+" + shown; cards[i] = c; } // 숫자가 바뀔 때만 글을 만든다
                 UiSkin.OutlinedLabel(new Rect(full.x + 46 * s, full.y + 26 * s, full.width - 52 * s, 24 * s), c.ShownText, numStyle, c.Gold ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
                 double since = t - (at + VisitResultRules.PopSeconds);
-                if (since < 0.6) Sparkle(full.xMax - 14 * s, full.y + 12 * s, s, t, 0f, (float)(1 - since / 0.6));
+                if (since < 0.6) ResultFx.Sparkle(full.xMax - 14 * s, full.y + 12 * s, s, t, 0f, (float)(1 - since / 0.6));
             }
             // 소식 줄(레벨 업·쓰러진 동료 등): 카드가 다 나온 뒤
             if (news.Count == 0 || t < VisitResultRules.CardAt(cards.Count, hasLabi)) return;
@@ -344,82 +330,6 @@ namespace BrambleSong
         private float NewsHeight(int i, float width, float s)
         {
             return Mathf.Max(NewsH * s, Hud.TextHeight(news[i], Hud.Style(11), width) + 2 * s);
-        }
-
-        // ---- 작은 그리기 도구 ----
-
-        private static void Sparkle(float x, float y, float s, float t, float phase, float strength = -1f)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            // 네 갈래 작은 반짝이. 1.6초에 한 번 천천히 밝아졌다 흐려진다(깜빡임 없이 은은하게).
-            float a = strength >= 0 ? strength : 0.35f + 0.45f * (0.5f + 0.5f * Mathf.Sin((t + phase) * 3.9f));
-            var c = new Color(1f, 0.95f, 0.78f, a);
-            float r = 3 * s;
-            x = Mathf.Round(x); y = Mathf.Round(y);
-            UiSkin.Fill(new Rect(x - r, y, 2 * r + s, s), c);
-            UiSkin.Fill(new Rect(x, y - r, s, 2 * r + s), c);
-        }
-
-        private void DrawGlow(Rect r, float a)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            if (glow == null) glow = MakeGlow();
-            var old = GUI.color;
-            GUI.color = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.32f * a);
-            GUI.DrawTexture(r, glow);
-            GUI.color = old;
-        }
-
-        /// <summary>가운데가 밝고 가장자리로 흐려지는 둥근 빛 그림(한 번만 만든다).</summary>
-        private static Texture2D MakeGlow()
-        {
-            const int N = 64;
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
-            var px = new Color32[N * N];
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                {
-                    float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    byte al = (byte)(255 * Mathf.Clamp01(1 - d) * Mathf.Clamp01(1 - d));
-                    px[y * N + x] = new Color32(255, 255, 255, al);
-                }
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            return tex;
-        }
-
-        /// <summary>그림을 칸 안에 비율대로 넣고 발밑을 칸 바닥에 맞춘다.</summary>
-        private static void DrawSpriteBottom(Rect box, Sprite sp)
-        {
-            if (sp == null || sp.texture == null || Event.current.type != EventType.Repaint) return;
-            var tr = sp.textureRect;
-            float k = Mathf.Min(box.width / tr.width, box.height / tr.height);
-            float design = Units.FitScale(sp, box.width, box.height);
-            if (design > 0 && design <= k) k = design; // 정수배로 맞출 수 있으면 픽셀이 고르게
-            float w = tr.width * k, h = tr.height * k;
-            var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.yMax - h), w, h);
-            var tex = sp.texture;
-            GUI.DrawTextureWithTexCoords(dst, tex, new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
-        }
-
-        // 둥근 글꼴 글 모양 (크기·정렬별로 한 번 만든다)
-        private readonly Dictionary<int, GUIStyle> roundStyles = new Dictionary<int, GUIStyle>();
-
-        private GUIStyle RoundStyle(int designSize, TextAnchor anchor, bool roundOk)
-        {
-            var font = LocFonts.RoundCurrent;
-            if (!roundOk || font == null) return Hud.Style(designSize <= 20 ? 16 : 20, anchor, true); // 둥근 글꼴에 없는 글자는 픽셀 글꼴로
-            int px = designSize * Hud.IntScale;
-            int id = px * 100 + (int)anchor;
-            GUIStyle st;
-            if (!roundStyles.TryGetValue(id, out st))
-            {
-                st = new GUIStyle(GUI.skin.label) { fontSize = px, alignment = anchor, wordWrap = false, richText = false, clipping = TextClipping.Overflow };
-                roundStyles[id] = st;
-            }
-            st.font = font;
-            return st;
         }
     }
 }
