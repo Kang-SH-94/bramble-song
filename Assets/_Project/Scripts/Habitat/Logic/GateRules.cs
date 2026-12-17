@@ -100,6 +100,21 @@ namespace BrambleSong.Logic
             return r;
         }
 
+        /// <summary>높은 둥지 그림 종류(갈래 나무·옆가지 끝·부러진 고목). 사용자가 셋 다 쓰기로 함.</summary>
+        public static readonly string[] NestKeys = { "gate.nest", "gate.nest2", "gate.nest3" };
+
+        /// <summary>
+        /// 자리별 그림 키. 높은 둥지는 자리(타일)에 따라 세 그림 중 하나를 고른다.
+        /// 자리로 고르니 같은 맵(같은 씨앗)이면 늘 같은 그림이다(버그 재현용, 작업 규칙 10번).
+        /// </summary>
+        public static string SpriteKey(GateKind k, int x, int y)
+        {
+            if (k != GateKind.HighNest) return SpriteKey(k);
+            int h = (x * 7 + y * 13) % NestKeys.Length;
+            if (h < 0) h += NestKeys.Length;
+            return NestKeys[h];
+        }
+
         public static string SpriteKey(GateKind k)
         {
             switch (k)

@@ -56,7 +56,7 @@ namespace BrambleSong
                 {
                     // 막힌 길에는 막은 물건(무거운 바위 등)을 길 끝에 실제로 그린다. 예전엔 그림 없이
                     // "무거운 바위예요" 글만 떠서 무엇이 막는지 보이지 않았다(사용자 지적, 작업 규칙 10번: 막는 물체는 보여야 한다).
-                    var sr = HabitatWorld.Place(root, GateRules.SpriteKey(e.LockKind), LockSpot(e));
+                    var sr = HabitatWorld.Place(root, GateRules.SpriteKey(e.LockKind, e.At.X, e.At.Y), LockSpot(e));
                     if (GateRules.Footprint(e.LockKind) == 0 || e.LockKind == GateKind.DeepMud) sr.sortingOrder = -55; // 바닥에 붙은 그림
                     r.lockRenderers.Add(sr);
                     r.lockExits.Add(e);
@@ -84,7 +84,7 @@ namespace BrambleSong
             {
                 var e = lockExits[i];
                 if (!GateRules.CanOpen(e.LockKind, party)) continue;
-                var open = SpriteRegistry.Get(GateRules.SpriteKey(e.LockKind) + ".open.0");
+                var open = SpriteRegistry.Get(GateRules.SpriteKey(e.LockKind, e.At.X, e.At.Y) + ".open.0");
                 if (open != null) lockRenderers[i].sprite = open;
             }
         }
