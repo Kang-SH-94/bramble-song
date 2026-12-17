@@ -54,6 +54,9 @@ namespace BrambleSong.Village
 
         public abstract string Title { get; }
 
+        /// <summary>이 창을 처음 열 때 띄울 도움말 신호. None이면 마을 첫 카드(건물마다 하는 일·짓기)를 띄운다.</summary>
+        public virtual TutorialSignal HelpSignal { get { return TutorialSignal.None; } }
+
         /// <summary>머리줄에 레벨 칸을 보일 건물. 없으면(오두막) null.</summary>
         protected virtual BuildingId? HeaderBuilding { get { return null; } }
 

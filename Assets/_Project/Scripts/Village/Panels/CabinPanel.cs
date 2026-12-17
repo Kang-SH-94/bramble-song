@@ -24,6 +24,9 @@ namespace BrambleSong.Village
 
         public CabinPanel(VillageContext ctx) : base(ctx) { }
 
+        /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
+        public override TutorialSignal HelpSignal { get { return TutorialSignal.CabinOpened; } }
+
         public override string Title { get { return VillageText.Get("village.cabin.name", "오두막"); } }
 
         protected override string[] Tabs

@@ -17,6 +17,9 @@ namespace BrambleSong.Village
             building = new BuildingSection(ctx, BuildingId.Nursery);
         }
 
+        /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
+        public override TutorialSignal HelpSignal { get { return Ctx.Save.LevelOf(BuildingId.Nursery) > 0 ? TutorialSignal.NurseryOpened : TutorialSignal.None; } }
+
         public override string Title { get { return VillageText.BuildingName(BuildingId.Nursery); } }
 
         protected override string[] Tabs

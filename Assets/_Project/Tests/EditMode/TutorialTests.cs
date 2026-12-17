@@ -181,6 +181,28 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EachBuildingHelpCardShowsOnce()
+        {
+            // 공방을 지었는데 도움말이 없다는 지적(12-17): 건물 창마다 처음 열 때 그 건물 도움말을 한 번 띄운다. 서로 봤음 비트가 겹치지 않는다.
+            var t = Fresh();
+            t.Skip();
+            var pairs = new[]
+            {
+                new[] { TutorialSignal.WorkshopOpened }, new[] { TutorialSignal.RanchOpened }, new[] { TutorialSignal.NurseryOpened },
+                new[] { TutorialSignal.StageOpened }, new[] { TutorialSignal.CabinOpened }, new[] { TutorialSignal.BoardOpened }, new[] { TutorialSignal.PeddlerOpened },
+            };
+            var keys = new[] { "b_workshop", "b_ranch", "b_nursery", "b_stage", "b_cabin", "b_board", "b_peddler" };
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                Assert.IsTrue(t.OnSignal(pairs[i][0]), keys[i] + " 처음엔 뜬다");
+                Assert.AreEqual("tutorial.once." + keys[i], t.Current(TutorialScreen.Village).TextKey);
+                t.DismissCard();
+                Assert.IsFalse(t.OnSignal(pairs[i][0]), keys[i] + " 두 번째는 안 뜬다");
+            }
+            Assert.IsTrue(t.OnSignal(TutorialSignal.PanelOpened), "마을 첫 카드(짓기 안내)는 따로 뜬다");
+        }
+
+        [Test]
         public void PoleIntroCardShowsOnce()
         {
             // 확성기 근처에 처음 가면 노래 자리 설명을 한 번 띄운다(사용자 요청).

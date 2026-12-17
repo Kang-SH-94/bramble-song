@@ -165,6 +165,54 @@ namespace BrambleSong.Logic
                 L("monster.fox.walk", 4, 0.52f, 4, 6f, false, "m", false),
                 L("player.walk", 4, 0.72f, 4, 6f, false, "s", false),
                 L("fx.heart.loop", 2, 0.52f, 36, 3f, false, null, true));
+            // 건물 창을 처음 열 때(건물마다 하는 일)
+            Add(map, "tutorial.once.b_workshop", "village.ground",
+                L("village.tree", 0, 0.95f, 26, 0f, false, null, false),
+                L("building.workshop.lv1", 0, 0.30f, 16, 0f, false, null, false),
+                L("village.flower", 0, 0.64f, 14, 0f, false, null, false),
+                L("village.grass", 0, 0.05f, 8, 0f, false, null, false),
+                L("player.act.keyboard", 2, 0.72f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.86f, 36, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.78f, 44, 3f, false, null, true));
+            Add(map, "tutorial.once.b_ranch", "village.ground",
+                L("village.flower", 0, 0.94f, 30, 0f, false, null, false),
+                L("village.grass", 0, 0.46f, 24, 0f, false, null, false),
+                L("building.ranch.lv1", 0, 0.22f, 16, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.62f, 8, 2f, false, "l", false),
+                L("monster.fox.idle", 2, 0.85f, 4, 2f, true, "m", false),
+                L("fx.heart.loop", 2, 0.62f, 42, 3f, false, null, true));
+            Add(map, "tutorial.once.b_nursery", "village.ground",
+                L("village.flower", 0, 0.90f, 30, 0f, false, null, false),
+                L("village.grass", 0, 0.45f, 24, 0f, false, null, false),
+                L("building.nursery.lv1", 0, 0.24f, 16, 0f, false, null, false),
+                L("monster.rabbit.idle", 2, 0.58f, 6, 2f, false, "s", false),
+                L("monster.rabbit.idle", 2, 0.74f, 6, 2f, true, "s", false),
+                L("fx.heart.loop", 2, 0.66f, 34, 3f, false, null, true));
+            Add(map, "tutorial.once.b_stage", "village.ground",
+                L("village.grass", 0, 0.80f, 28, 0f, false, null, false),
+                L("building.stage.lv1", 0, 0.36f, 14, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.74f, 6, 2f, true, "l", false),
+                L("monster.fox.idle", 2, 0.90f, 4, 2f, true, "m", false),
+                L("player.act.flute", 2, 0.10f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.30f, 52, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.46f, 56, 3f, false, null, true));
+            Add(map, "tutorial.once.b_cabin", "village.ground",
+                L("village.tree", 0, 0.93f, 24, 0f, false, null, false),
+                L("building.cabin", 0, 0.30f, 14, 0f, false, null, false),
+                L("village.flower", 0, 0.62f, 12, 0f, false, null, false),
+                L("player.idle", 2, 0.70f, 4, 2f, false, "s", false),
+                L("fx.doze.loop", 2, 0.78f, 32, 3f, false, null, true));
+            Add(map, "tutorial.once.b_board", "village.ground",
+                L("village.tree", 0, 0.08f, 26, 0f, false, null, false),
+                L("village.board", 0, 0.42f, 14, 0f, false, null, false),
+                L("village.grass", 0, 0.30f, 10, 0f, false, null, false),
+                L("neighbor.bori.idle", 2, 0.70f, 8, 2f, true, "s", false),
+                L("player.idle", 2, 0.56f, 4, 2f, false, "s", false));
+            Add(map, "tutorial.once.b_peddler", "village.ground",
+                L("village.tree", 0, 0.92f, 26, 0f, false, null, false),
+                L("village.stall.open", 0, 0.40f, 14, 0f, false, null, false),
+                L("village.flower", 0, 0.20f, 12, 0f, false, null, false),
+                L("player.idle", 2, 0.66f, 4, 2f, true, "s", false));
             return map;
         }
     }
