@@ -64,6 +64,8 @@ namespace BrambleSong
         // 실제로 보일 때 알린다(안 보이는데 갑자기 설명이 뜨면 안 된다는 사용자 요청).
         private bool herdAnnounced;
         private float herdPause; // 가락을 듣고 멈춰 서서 바라보는 남은 시간
+        // 꾄 뒤 덤불에 숨은 한 마리(무리 목록 번호). -1이면 없음. 그 괴물은 다시 걷지 않는다.
+        private int stragglerIndex = -1;
         private Vector2 lastPlayer;
 
         // 길 잃은 괴물
@@ -335,7 +337,7 @@ namespace BrambleSong
             if (Plan.Kind == HabitatEventKind.SingingStone) return StonePhrase(ctrl, save, random, kind);
             if (Plan.Kind == HabitatEventKind.LostOne) return LostPhrase(ctrl, kind);
             if (Plan.Kind == HabitatEventKind.FireflyChoir) return FireflyPhrase(ctrl, save, kind);
-            return HerdPhrase(ctrl, save, kind);
+            return HerdPhrase(ctrl, save, random, kind);
         }
 
         private bool StonePhrase(HabitatController ctrl, SaveData save, IRandom random, PhraseKind kind)
@@ -383,7 +385,7 @@ namespace BrambleSong
 
         // ---------- 지나가는 무리 ----------
 
-        private bool HerdPhrase(HabitatController ctrl, SaveData save, PhraseKind kind)
+        private bool HerdPhrase(HabitatController ctrl, SaveData save, IRandom random, PhraseKind kind)
         {
             if (!HerdLurable) return false;
             Vector2 player = ctrl.Player.transform.position;
@@ -405,14 +407,63 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.Clue);
             var r = HabitatEventRules.HerdReward(save, Plan.HerdSpecies);
             var spec = MonsterCatalog.Get(Plan.HerdSpecies);
+            // 얻은 것을 무리 머리 위에 띄운다. 예전엔 오른쪽 아래 알림 한 줄뿐이라 무엇을 얻었는지 몰랐다(사용자 질문).
+            Vector2 center = HerdCenter(player);
             if (r.LearnedInstrument && spec != null)
+            {
                 ctrl.Say(Hud.Format("event.herd.learned", "{0} 무리가 다가와 가락에 맞춰 몸을 흔들어요. {1} 소리를 좋아하는 것 같아요. 도감에 적었어요.", HintText.MonsterName(spec.Id), HintText.InstrumentName(spec.LikedInstrument)));
+                ctrl.Gains.Add(Hud.Format("gain.herd_instrument", "도감: {0} 좋아함", HintText.InstrumentName(spec.LikedInstrument)), center.x, center.y, ctrl.Elapsed);
+            }
             else
-                ctrl.Say(Hud.Text("event.herd.lured", "무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔 수 있겠어요."));
+            {
+                ctrl.Say(Hud.Format("event.herd.lured_coins", "무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔아 멜 +{0}", r.Coins));
+                ctrl.Gains.Add(Hud.Format("gain.mel", "멜 +{0}", r.Coins), center.x, center.y, ctrl.Elapsed);
+            }
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.herd_ok", "무리: 성공, 가까이 왔어요!"));
             ctrl.NoteEventReward(r);
+            PlayJournal.Write("무리", Plan.HerdSpecies + " 꾐: " + (r.LearnedInstrument ? "좋아하는 악기 알아냄" : "멜 +" + r.Coins));
+            // 가끔 덤: 한 마리가 남아 숨기(길들일 기회), 숨은 라비 자리 알려 주기(사용자: 랜덤하게).
+            var bonus = HabitatEventRules.RollHerdBonus(random);
+            if (bonus.Straggler) TryStraggler(ctrl);
+            if (bonus.Hint && ctrl.HintHiddenLabi())
+            {
+                ctrl.Say(Hud.Text("event.herd.hint", "무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!"));
+                PlayJournal.Write("무리", "덤: 숨은 라비 자리 힌트");
+            }
             ctrl.HearSong(HabitatEventKind.PassingHerd);
             return true;
+        }
+
+        /// <summary>보이는 무리 가운데 자리(없으면 목동 자리). 얻은 것 글을 여기 띄운다.</summary>
+        private Vector2 HerdCenter(Vector2 fallback)
+        {
+            Vector2 sum = Vector2.zero;
+            int n = 0;
+            foreach (var a in herd)
+                if (a.gameObject.activeSelf) { sum += (Vector2)a.transform.position; n++; }
+            return n > 0 ? sum / n : fallback;
+        }
+
+        /// <summary>목동에게서 가장 먼 무리 한 마리가 가까운 덤불에 숨는다. 숨을 덤불이 없으면 그냥 넘어간다.</summary>
+        private void TryStraggler(HabitatController ctrl)
+        {
+            int pick = -1;
+            float far = -1;
+            Vector2 player = ctrl.Player.transform.position;
+            for (int i = 0; i < herd.Count; i++)
+            {
+                if (!herd[i].gameObject.activeSelf) continue;
+                float d = Vector2.Distance(player, herd[i].transform.position);
+                if (d > far) { far = d; pick = i; }
+            }
+            if (pick < 0) return;
+            Vector2 from = herd[pick].transform.position;
+            if (!ctrl.HideStraggler(Plan.HerdSpecies, from)) return;
+            stragglerIndex = pick;
+            herd[pick].gameObject.SetActive(false);
+            HabitatFx.Poof(ctrl.transform, from + new Vector2(0, 0.4f));
+            ctrl.Say(Hud.Format("event.herd.straggler", "{0} 한 마리가 뒤처져 덤불에 숨었어요! 좋아하는 악기로 불러내 달래 보세요.", HintText.MonsterName(Plan.HerdSpecies)));
+            PlayJournal.Write("무리", "덤: 한 마리가 덤불에 숨음");
         }
 
         private float NearestHerd(Vector2 player)
@@ -466,6 +517,7 @@ namespace BrambleSong
                 // 뒤 괴물은 앞 괴물보다 1.3칸씩 뒤에서 같은 길을 따라 걷는다.
                 float along = herdProgress - i * 1.3f;
                 var a = herd[i];
+                if (i == stragglerIndex) { a.gameObject.SetActive(false); continue; } // 덤불에 숨었다
                 if (along < 0)
                 {
                     a.gameObject.SetActive(false);

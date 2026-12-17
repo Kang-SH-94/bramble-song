@@ -1216,6 +1216,43 @@ namespace BrambleSong
         // ---------- 발소리 경계 ----------
 
         /// <summary>가장 가까운 숨은 괴물 덤불(흔적 길 끝 덤불이 열리면 숨은 괴물이 둘일 수 있다).</summary>
+        /// <summary>무리에서 뒤처진 한 마리가 숨는 덤불 거리(타일): 무리 곁, 화면 안.</summary>
+        public const float StragglerMinDist = 1.5f, StragglerMaxDist = 9f;
+
+        /// <summary>
+        /// 꾄 무리 가운데 한 마리가 가까운 빈 덤불에 숨는다(사용자: 무리도 가끔 길들일 수 있게).
+        /// 흔적 길 끝 덤불처럼 그 덤불을 숨은 라비 자리로 바꿔, 그 뒤는 보통 숨은 라비와 같은 길(악기로 불러내기→달래기)을 탄다.
+        /// 숨을 덤불이 없으면 false.
+        /// </summary>
+        public bool HideStraggler(string speciesId, Vector2 from)
+        {
+            BushSpot best = null;
+            float bd = float.MaxValue;
+            foreach (var b in Bushes)
+            {
+                if (b.TargetId != null) continue; // 이미 라비가 숨었던 자리는 쓰지 않는다
+                float d = Vector2.Distance(from, b.Pos);
+                if (d < StragglerMinDist || d > StragglerMaxDist || !InView(b.Pos, 1f)) continue;
+                if (d < bd) { bd = d; best = b; }
+            }
+            if (best == null) return false;
+            best.TargetId = speciesId;
+            best.Done = false;
+            best.RustleUntil = Elapsed + 4f;
+            Gains.Add(Hud.Text("gain.herd_straggler", "여기 숨었어요!"), best.Pos.x, best.Pos.y, Elapsed);
+            return true;
+        }
+
+        /// <summary>무리가 알려 준 오늘 숨은 라비 자리: 가장 가까운 숨은 라비 덤불을 한동안 흔들고 위에 표시를 띄운다. 숨은 라비가 없으면 false.</summary>
+        public bool HintHiddenLabi()
+        {
+            var t = HiddenTarget();
+            if (t == null) return false;
+            t.RustleUntil = Elapsed + 8f;
+            Gains.Add(Hud.Text("gain.herd_hint", "라비가 숨은 곳!"), t.Pos.x, t.Pos.y, Elapsed);
+            return true;
+        }
+
         private BushSpot HiddenTarget()
         {
             BushSpot best = null;
