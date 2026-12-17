@@ -20,5 +20,11 @@ namespace BrambleSong.Logic
 
         /// <summary>토막 소리가 다 끝난 뒤 넣는다(소리가 중간에 끊기지 않게). 토막 길이에 더하는 여유(초).</summary>
         public const double LowerAfterPhrasePadding = 0.2;
+
+        /// <summary>
+        /// 노래하는 돌처럼 한 번 끝나는 놀이를 마친 뒤 악기를 넣기까지 더 기다리는 시간(초). 마지막 토막 소리 + 이만큼.
+        /// "성공!" 줄을 읽을 틈을 준다. 예전엔 성공해도 악기를 든 채 남아 직접 넣어야 했다(사용자 지적).
+        /// </summary>
+        public const double LowerAfterEventDone = 1.6;
     }
 }

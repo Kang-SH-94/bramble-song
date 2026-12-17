@@ -192,14 +192,14 @@ namespace BrambleSong
             fireflyLit++;
             if (!FireflyDone)
             {
-                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.firefly_step", "반딧불", fireflyLit, fireflyHeard.Length));
+                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.firefly_step", "반딧불", fireflyLit, fireflyHeard.Length), "firefly");
                 return true;
             }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.FireflyReward(save);
             ctrl.ShowAllHidden();
             ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요."));
-            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.firefly_ok", "반딧불 합창: 성공!"));
+            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.firefly_ok", "반딧불 합창: 성공!"), "firefly");
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.FireflyChoir);
             return true;
@@ -348,12 +348,12 @@ namespace BrambleSong
                 {
                     Stone = StoneState.Silent;
                     ctrl.Say(Hud.Text("event.stone.fail", "가락이 어긋나자 돌이 조용해졌어요."));
-                    ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_fail", "노래하는 돌: 실패, 돌이 조용해졌어요"));
+                    ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_fail", "노래하는 돌: 실패, 돌이 조용해졌어요"), "stone");
                     return true;
                 }
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
                 ctrl.Say(Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."));
-                ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"));
+                ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
                 // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
                 StoneWrongIndex = StoneIndex;
                 StoneWrongKind = kind;
@@ -363,16 +363,18 @@ namespace BrambleSong
             StoneIndex++;
             if (StoneIndex < Plan.Phrase.Length)
             {
-                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.stone_step", "노래하는 돌", StoneIndex, Plan.Phrase.Length));
+                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.stone_step", "노래하는 돌", StoneIndex, Plan.Phrase.Length), "stone");
                 return true;
             }
             Stone = StoneState.Done;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.StoneReward(save, ctrl.Habitat.Id, Plan.Phrase.Length, random);
             ctrl.Say(Hud.Text("event.stone.done", "돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요."));
-            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.stone_ok", "노래하는 돌: 성공!"));
+            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.stone_ok", "노래하는 돌: 성공!"), "stone");
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.SingingStone);
+            // 돌 놀이가 끝났으니 성공 줄을 본 뒤 악기를 넣는다(끝났는데 연주 화면이 안 꺼진다는 지적).
+            ctrl.LowerAfterEventDone();
             return true;
         }
 
