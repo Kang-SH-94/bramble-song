@@ -22,6 +22,7 @@ namespace BrambleSong.Logic
         CheerPlayed = 7,     // 응원 연주를 했다
         CompanionPicked = 8, // 오두막·목장에서 동료를 골랐다
         PanelOpened = 9,     // 마을 건물 창을 열었다
+        ProbeEnded = 10,     // 악기 알아보기·달래기 창이 닫혔다(성공·실패·그만둠·멀어짐 모두)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -239,6 +240,11 @@ namespace BrambleSong.Logic
                 case TutorialSignal.CalmSucceeded:
                     if (s >= TutorialStage.Move && s <= TutorialStage.Calm) return JumpTo(TutorialStage.ReturnHome);
                     break;
+                case TutorialSignal.ProbeEnded:
+                    // 달래기가 성공 없이 끝나면(실패·그만둠·멀어짐) "몸짓으로 대답해요"·"악기를 들려줘요" 안내가
+                    // 달래기 창 없이 서식지에 계속 남았다(사용자 지적). 다음 숨은 라비를 찾는 단계로 되돌린다.
+                    if (s == TutorialStage.Probe || s == TutorialStage.Calm) return BackTo(TutorialStage.FindBush);
+                    break;
                 case TutorialSignal.CompanionPicked:
                     if (s == TutorialStage.Companion || s == TutorialStage.ReturnHome) return JumpTo(TutorialStage.Done);
                     break;
@@ -263,6 +269,16 @@ namespace BrambleSong.Logic
         private bool Advance()
         {
             return JumpTo(Data.Stage + 1);
+        }
+
+        /// <summary>앞 단계로 되돌린다(달래기를 못 마치고 창이 닫혔을 때만 쓴다). 바뀌었으면 true.</summary>
+        private bool BackTo(TutorialStage stage)
+        {
+            if (stage >= Data.Stage) return false;
+            Data.Stage = stage;
+            meter = 0f;
+            stageCardDismissed = false;
+            return true;
         }
 
         private bool JumpTo(TutorialStage stage)
