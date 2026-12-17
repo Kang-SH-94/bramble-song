@@ -131,6 +131,15 @@ namespace BrambleSong.Tests
                 var z1 = HabitatCatalog.Zone(h, 1);
                 var z2 = HabitatCatalog.Zone(h, 2);
                 Assert.AreEqual(ZoneExitKind.Village, z0.Exits[0].Kind);
+                // 2·3구역의 아래 길은 앞 구역으로 돌아간다(왔던 길로 못 돌아간 버그). 마을 길은 1구역에만.
+                Assert.AreEqual(ZoneExitKind.Back, z1.Exits[0].Kind);
+                Assert.AreEqual(0, z1.Exits[0].ToZone);
+                Assert.AreEqual(ZoneExitKind.Back, z2.Exits[0].Kind);
+                Assert.AreEqual(1, z2.Exits[0].ToZone);
+                Assert.IsNull(Find(z1, ZoneExitKind.Village));
+                Assert.IsNull(Find(z2, ZoneExitKind.Village));
+                var backCell = ZoneRules.ArrivalCell(z0, ZoneExitKind.Back);
+                Assert.IsTrue(z0.Map.Walkable(backCell.X, backCell.Y), "돌아온 자리는 걸을 수 있는 길");
                 var next0 = Find(z0, ZoneExitKind.Next);
                 Assert.AreEqual(1, next0.ToZone);
                 Assert.IsFalse(next0.Locked, "1구역 → 2구역은 열려 있다");
