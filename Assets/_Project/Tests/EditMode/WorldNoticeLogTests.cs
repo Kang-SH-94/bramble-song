@@ -63,5 +63,17 @@ namespace BrambleSong.Tests
             Assert.IsFalse(n.Warn);
             Assert.AreEqual("갈대 자리", n.Text);
         }
+
+        [Test]
+        public void RewardAndTrailTonesAreKept()
+        {
+            // 특수 보상·흔적 알림도 오른쪽 아래가 아니라 말풍선으로(사용자 요청) → 띠 색을 고를 갈래가 남아야 한다.
+            var log = new WorldNoticeLog();
+            log.Add("곡의 힘!", 1, 1, 0, NoticeTone.Reward);
+            log.Add("메아리", 9, 9, 0, NoticeTone.Trail);
+            Assert.AreEqual(NoticeTone.Reward, log.Get(0).Tone);
+            Assert.AreEqual(NoticeTone.Trail, log.Get(1).Tone);
+            Assert.IsFalse(log.Get(0).Warn);
+        }
 }
 }

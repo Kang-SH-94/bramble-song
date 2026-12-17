@@ -5,6 +5,15 @@
 //     매 프레임 그리므로 칸은 미리 만들어 두고 다시 쓴다(새 메모리 할당 없음, 작업 규칙 1번).
 namespace BrambleSong.Logic
 {
+    /// <summary>말풍선 갈래. 위쪽 띠 색이 달라 한눈에 구분된다(보통·경고·보상·흔적).</summary>
+    public enum NoticeTone
+    {
+        Plain = 0,
+        Warn = 1,
+        Reward = 2,
+        Trail = 3,
+    }
+
     public sealed class WorldNotice
     {
         public string Text;
@@ -12,8 +21,10 @@ namespace BrambleSong.Logic
         public float X, Y;
         /// <summary>띄운 시각(서식지 시계). 음수면 빈 칸.</summary>
         public float At = -1f;
-        /// <summary>경고 말풍선인지(막힌 길·못 함·위험). 화면이 주황 띠로 그려 눈에 띄게 한다.</summary>
-        public bool Warn;
+        /// <summary>말풍선 갈래(경고 주황·보상 금빛·흔적 초록 띠).</summary>
+        public NoticeTone Tone;
+        /// <summary>경고 말풍선인지(막힌 길·못 함·위험).</summary>
+        public bool Warn { get { return Tone == NoticeTone.Warn; } }
     }
 
     public sealed class WorldNoticeLog
@@ -45,6 +56,12 @@ namespace BrambleSong.Logic
         /// <summary>warn: 경고 말풍선(주황 띠). 같은 자리 옛 말풍선은 바꿔 쓴다.</summary>
         public void Add(string text, float x, float y, float now, bool warn)
         {
+            Add(text, x, y, now, warn ? NoticeTone.Warn : NoticeTone.Plain);
+        }
+
+        /// <summary>tone: 말풍선 갈래(띠 색). 같은 자리 옛 말풍선은 바꿔 쓴다.</summary>
+        public void Add(string text, float x, float y, float now, NoticeTone tone)
+        {
             if (string.IsNullOrEmpty(text)) return;
             WorldNotice slot = null;
             // 1) 같은 자리 말풍선은 바꿔 쓴다.
@@ -67,7 +84,7 @@ namespace BrambleSong.Logic
             slot.X = x;
             slot.Y = y;
             slot.At = now;
-            slot.Warn = warn;
+            slot.Tone = tone;
         }
 
         public void Clear()

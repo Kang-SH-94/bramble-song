@@ -572,8 +572,12 @@ namespace BrambleSong
                 var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.Box(r, 0.8f);
-                // 경고 말풍선은 위에 주황 띠를 둘러 단순 알림과 구분한다(막힌 길 경고를 놓친 지적).
-                if (n.Warn) UiSkin.Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, 2 * s), UiSkin.Warn);
+                // 경고(주황)·특수 보상(금빛)·흔적(초록) 말풍선은 위에 색 띠를 둘러 단순 알림과 구분한다(오른쪽 아래라 놓친 지적).
+                if (n.Tone != NoticeTone.Plain)
+                {
+                    var band = n.Tone == NoticeTone.Warn ? UiSkin.Warn : n.Tone == NoticeTone.Reward ? UiSkin.Accent : UiSkin.Good;
+                    UiSkin.Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, 2 * s), band);
+                }
                 // 꼬리: 어느 물건 알림인지 가리킨다. 위에 있으면 아래로, 아래로 옮겨졌으면 위로.
                 float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
                 for (int k = 0; k < 3; k++)
