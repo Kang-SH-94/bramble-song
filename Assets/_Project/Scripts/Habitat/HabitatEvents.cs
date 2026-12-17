@@ -257,6 +257,8 @@ namespace BrambleSong
                 lostActor.transform.position = next;
             }
             lostActor.Moving = walk;
+            // 데려다주는 동안 둥지 덤불이 계속 흔들려 어딘지 보이게 한다(말풍선이 사라져 못 본 지적).
+            ctrl.Bushes[Plan.LostHomeSpot].RustleUntil = ctrl.Elapsed + 0.5f;
             if (Vector2.Distance(lostActor.transform.position, lostHome) > HabitatEventRules.LostHomeRange) return;
             // 둥지 덤불에 닿았다: 덤불로 쏙 들어가고 고마움의 선물.
             Lost = LostState.Home;
@@ -294,7 +296,7 @@ namespace BrambleSong
             var home = ctrl.Habitat.Spots[Plan.LostHomeSpot];
             string dir = HabitatTrail.DirectionName(TrailRules.DirectionKey(Plan.At, home));
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.lost_ok", "길 잃은 라비: 성공, 따라와요!"));
-            ctrl.SayAt(Hud.Format("event.lost.follow", "졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기를 넣고(E) 데려다줘요.", dir), HabitatController.TopOf(lostActor));
+            ctrl.SayAt(Hud.Format("event.lost.follow", "졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기를 넣고({1}) 데려다줘요.", dir, PlayInput.KeyName("Instrument")), HabitatController.TopOf(lostActor));
             ctrl.Bushes[Plan.LostHomeSpot].RustleUntil = ctrl.Elapsed + 4f;
             return true;
         }
@@ -612,6 +614,7 @@ namespace BrambleSong
             if (Plan.Kind == HabitatEventKind.LostOne)
             {
                 DrawLostBubble(ctrl, root, s);
+                DrawHomeMarker(ctrl, root, s);
                 return;
             }
             if (Plan.Kind != HabitatEventKind.SingingStone || !StoneBusy) return;
@@ -679,6 +682,42 @@ namespace BrambleSong
             st.normal.textColor = StoneKeyDark;
             Hud.Label(r, PhraseKeyLabel(Plan.LostCall), st);
             st.normal.textColor = tc;
+        }
+
+        /// <summary>
+        /// 데려다주는 동안 둥지 덤불 위에 "둥지" 표시를 늘 띄운다. 덤불이 화면 밖이면 화면 가장자리에 두고 그쪽을 화살표로 가리킨다.
+        /// 왜: "둥지 덤불은 오른쪽 쪽이에요" 말풍선이 몇 초 만에 사라져 어딘지 못 봤다(사용자 지적).
+        /// </summary>
+        private void DrawHomeMarker(HabitatController ctrl, GameRoot root, float s)
+        {
+            if (Lost != LostState.Following || ctrl.Phase != HabitatPhase.Explore) return;
+            var area = root.View.ScreenRect;
+            var target = root.View.WorldToGui(new Vector3(lostHome.x, lostHome.y + 1.4f, 0));
+            string label = Hud.Text("event.lost.home_mark", "둥지");
+            var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            float bw = Hud.TextWidth(label, st) + 14 * s, bh = 18 * s, arrow = 6 * s;
+            float m = 8 * s;
+            float x, y;
+            bool inside = EdgeArrowRules.Place(target.x, target.y, area.x + m + bw / 2 + arrow, area.y + m + bh / 2 + arrow,
+                area.xMax - m - bw / 2 - arrow, area.yMax - 36 * s - bh / 2 - arrow, out x, out y);
+            // 화면 안이면 덤불 위에서 살짝 오르내리고 화살표는 아래(덤불)를, 밖이면 둥지 쪽을 가리킨다.
+            var dir = inside ? EdgeDir.Down : EdgeArrowRules.Direction(target.x - area.center.x, target.y - area.center.y);
+            if (inside) y -= bh / 2 + arrow + Mathf.Abs(Mathf.Sin(ctrl.Elapsed * 3f)) * 3 * s;
+            var r = new Rect(Mathf.Round(x - bw / 2), Mathf.Round(y - bh / 2), bw, bh);
+            Hud.PlainBox(r, 0.85f);
+            UiSkin.Fill(new Rect(r.x, r.y, r.width, 2 * s), UiSkin.Good);
+            Hud.Label(r, label, st);
+            // 화살표: 칸 바깥 한쪽에 작은 삼각형(줄을 쌓아 그린다, 새 메모리 할당 없음).
+            for (int i = 0; i < 4; i++)
+            {
+                float len = (4 - i) * 2 * s, t = i * 1.5f * s;
+                Rect line;
+                if (dir == EdgeDir.Down) line = new Rect(r.center.x - len / 2, r.yMax + t, len, 1.5f * s);
+                else if (dir == EdgeDir.Up) line = new Rect(r.center.x - len / 2, r.y - t - 1.5f * s, len, 1.5f * s);
+                else if (dir == EdgeDir.Right) line = new Rect(r.xMax + t, r.center.y - len / 2, 1.5f * s, len);
+                else line = new Rect(r.x - t - 1.5f * s, r.center.y - len / 2, 1.5f * s, len);
+                UiSkin.Fill(line, UiSkin.Good);
+            }
         }
 
         public static string PhraseKeyLabel(PhraseKind k)
