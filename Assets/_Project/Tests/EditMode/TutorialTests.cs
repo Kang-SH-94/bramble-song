@@ -203,6 +203,21 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void BandTimingCardShowsOnce()
+        {
+            // "흔들림은 뭐야"(12-17): 공연 결과에 누른 때 줄이 처음 보이면 뜻을 한 번 알려 준다. 건물 카드와 봤음 비트가 겹치지 않는다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.StageOpened));
+            t.DismissCard();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BandTimingShown));
+            Assert.AreEqual("tutorial.once.band_timing", t.Current(TutorialScreen.Village).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.BandTimingShown));
+            Assert.IsFalse(t.OnSignal(TutorialSignal.StageOpened));
+        }
+
+        [Test]
         public void PoleIntroCardShowsOnce()
         {
             // 확성기 근처에 처음 가면 노래 자리 설명을 한 번 띄운다(사용자 요청).
@@ -273,6 +288,23 @@ namespace BrambleSong.Tests
             var p = flow.Current(TutorialScreen.Habitat, false);
             Assert.AreEqual(PromptKind.Card, p.Kind);
             Assert.AreEqual("tutorial.once.fierce", p.TextKey);
+        }
+
+        [Test]
+        public void RanchZonesCardOnceAfterRanchIntro()
+        {
+            // 사용자 12-17 "목장을 업글했을 때 구역이 열린다는 게 뭐야" → 처음 2레벨로 올렸을 때 구역 도움말을 한 번 띄운다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.RanchOpened));
+            t.DismissCard();
+            Assert.IsFalse(t.HasSeen(TutorialOnce.RanchZones));
+            Assert.IsTrue(t.HasSeen(TutorialOnce.RanchIntro));
+            Assert.IsTrue(t.OnSignal(TutorialSignal.RanchZonesOpened));
+            Assert.AreEqual("tutorial.once.ranch_zones", t.Current(TutorialScreen.Village).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.RanchZonesOpened), "두 번째는 안 뜬다");
+            Assert.IsFalse(t.HasSeen(TutorialOnce.PeddlerIntro), "다른 카드 비트와 겹치지 않는다");
         }
 }
 }

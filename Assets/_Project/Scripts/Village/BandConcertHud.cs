@@ -1,5 +1,5 @@
 // 역할: 하모니 밴드 공연 화면을 그린다. 가운데 노트 길(4·6·8키, 위에서 아래로)은 달래기와 같은 "나무 라디오 장"(CalmCabinet),
-//       왼쪽 무대 자리(음을 내면 반짝), 시작 전 4박 카운트다운,
+//       양옆 무대 창(BandStageWindows: 오른쪽 악단 전부, 왼쪽 차례 큰 그림), 시작 전 4박 카운트다운,
 //       위쪽 곡·난이도·점수·콤보, 판정 글, 끝나면 결과창(랭크·점수·판정 수·보상·다시/무대로).
 // 붙이는 곳: 직접 붙이지 않는다. VillageScreen이 BandConcert와 같은 오브젝트에 붙인다. BandConcert 상태만 읽는다.
 // 매 프레임 그리는 글(점수·콤보)은 값이 바뀔 때만 다시 만든다(매 프레임 문자열 합치기 금지, 작업 규칙 1번).
@@ -59,9 +59,8 @@ namespace BrambleSong.Village
         private BandDifficulty titleDiff;
         private int titleMods;
         private bool titlePractice;
-        private readonly string[] seatNames = new string[BandRules.MaxSeats];
-        private readonly string[] seatPortraits = new string[BandRules.MaxSeats];
-        private int seatStamp = -1;
+        // 무대 라비 악단을 크게 보여 주는 양옆 창(예전 왼쪽 위 작은 자리 칸을 대신한다, 12-17 사용자)
+        private readonly BandStageWindows stageWindows = new BandStageWindows();
 
         /// <summary>공연 중 화면 위에 더 그릴 것(보스전 BossDuetHud). 인자: 화면 칸, UI 배율.</summary>
         public System.Action<Rect, float> Overlay;
@@ -82,11 +81,13 @@ namespace BrambleSong.Village
             float s = Hud.UiScale;
             Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 마을을 살짝 어둡게 해서 노트에 눈이 가게
             DrawTop(view, s);
-            DrawSeats(view, s);
             if (concert.State == BandConcert.Phase.Playing)
             {
                 resultWindow.Reset(); // 다음 결과는 새로 연다(같은 점수로 다시 해도)
-                DrawLanes(view, s);
+                var lanes = LanesRect(view, s);
+                // 양옆 무대 창(오른쪽 악단 전부, 왼쪽 차례 큰 그림). 보스전은 자기 무대 창(Overlay)이 같은 자리를 써서 그리지 않는다.
+                if (!concert.BossMode) stageWindows.Draw(concert, view, CalmCabinet.OuterLeft(lanes, s), CalmCabinet.OuterRight(lanes, s), s);
+                DrawLanes(view, lanes, s);
                 // 공연 위에 얹는 칸(흔적 우두머리 보스전: 오른쪽 위 무대·왼쪽 아래 동료 합주 칸·기세). 노트 길보다 나중에 그린다.
                 if (Overlay != null) Overlay(view, s);
             }
@@ -116,35 +117,6 @@ namespace BrambleSong.Village
             // 블라인드: 연주 중에는 점수를 숨긴다(결과창에서만).
             if (!(blind && concert.State == BandConcert.Phase.Playing))
                 VillageGui.Label(new Rect(bar.xMax - 168 * s, bar.y, 160 * s, bar.height), scoreText, 12, TextAnchor.MiddleRight, true);
-        }
-
-        private void DrawSeats(Rect view, float s)
-        {
-            int stamp = concert.Members.Count;
-            for (int i = 0; i < concert.Members.Count; i++) stamp = stamp * 31 + concert.Members[i].Id;
-            if (stamp != seatStamp)
-            {
-                seatStamp = stamp;
-                for (int i = 0; i < BandRules.MaxSeats; i++)
-                {
-                    var m = i < concert.Members.Count ? concert.Members[i] : null;
-                    seatNames[i] = m != null ? StagePanel.PartName(BandRules.VoiceOf(MonsterCatalog.Get(m.SpeciesId)).Part) : null;
-                    seatPortraits[i] = m != null ? "monster." + m.SpeciesId + (m.IsVariant ? ".variant" : "") + ".idle.0" : null;
-                }
-            }
-            double t = concert.State == BandConcert.Phase.Playing ? concert.SongTime : -100;
-            float y = view.y + 40 * s;
-            for (int i = 0; i < concert.Members.Count; i++)
-            {
-                var card = new Rect(view.x + 10 * s, y, 70 * s, 50 * s);
-                bool lit = t - concert.SeatLastSound[i] < 0.18 && t >= concert.SeatLastSound[i];
-                VillageGui.Card(card, lit);
-                var well = new Rect(card.x + 4 * s, card.y + 4 * s, 30 * s, 30 * s);
-                VillageGui.Well(well);
-                VillageGui.Icon(well, seatPortraits[i], 1);
-                VillageGui.Label(new Rect(card.x + 2 * s, card.y + 34 * s, card.width - 4 * s, 14 * s), seatNames[i], 10, TextAnchor.MiddleCenter, false, VillageGui.Gold);
-                y += 54 * s;
-            }
         }
 
         // ---- 노트 길: 달래기와 같은 "나무 라디오 장" 디자인(CalmCabinet). 길 너비·판정선·키 줄 높이도 달래기(CalmHud)와 같은 값 ----
@@ -179,15 +151,22 @@ namespace BrambleSong.Village
                 : CalmCabinet.LaneColors[concert.Columns[col]];
         }
 
-        private void DrawLanes(Rect view, float s)
+        /// <summary>노트 길 칸(장 유리 안쪽). 양옆 무대 창도 이 칸을 보고 장 바깥에 놓는다.</summary>
+        private Rect LanesRect(Rect view, float s)
         {
-            var ses = concert.Session;
             int keys = concert.KeyCount;
             float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
             float w = colW * keys + BandLaneLayout.TotalGap(keys) * s; // 6·8키는 두 손 사이 틈만큼 넓다
             float top = view.y + LanesTop * s;
             float bottom = view.yMax - (8 + CalmCabinet.StageHeight) * s;
-            var lanes = new Rect(Mathf.Round(view.center.x - w / 2), top, w, bottom - top);
+            return new Rect(Mathf.Round(view.center.x - w / 2), top, w, bottom - top);
+        }
+
+        private void DrawLanes(Rect view, Rect lanes, float s)
+        {
+            var ses = concert.Session;
+            int keys = concert.KeyCount;
+            float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
             float judgeY = lanes.yMax - KeyRowHeight * s - 8 * s;
             double now = concert.SongTime;
             int combo = ses.Combo;

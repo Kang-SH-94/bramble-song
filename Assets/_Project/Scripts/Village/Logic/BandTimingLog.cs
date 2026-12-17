@@ -38,10 +38,29 @@ namespace BrambleSong.Logic
         public int GridCount;
     }
 
+    /// <summary>소리 맞춤 추천 한 건. 지금 값에서 Next로 바꾸자는 뜻(Shift = 바꿀 만큼, + = 늦게 누른 편).</summary>
+    public struct BandOffsetAdvice
+    {
+        public int Shift;
+        public int Current;
+        public int Next;
+        public bool Late;
+        /// <summary>이미 끝값이라 더 옮길 수 없다(Next == Current). 적용 버튼 없이 안내만 한다.</summary>
+        public bool AtLimit { get { return Next == Current; } }
+    }
+
     public sealed class BandTimingLog
     {
         /// <summary>분석에 넣는 최대 어긋남(초). 이보다 멀면 다른 노트를 노린 것으로 본다.</summary>
         public const double Window = 0.25;
+        /// <summary>
+        /// 기능 스위치: 공연 결과창에서 누른 때 치우침으로 소리 맞춤을 추천할지. 꺼 둔다.
+        /// 왜: 소리 맞춤은 "소리와 화면(노트·판정)" 사이만 옮긴다. 떨어지는 노트를 보고 치는 사람은 화면과 판정이 같이 움직여
+        ///     소리 맞춤을 옮겨도 치우침이 그대로라, 추천을 따를수록 값이 한쪽 끝(-150)까지 밀리고 소리만 화면과 어긋났다
+        ///     (12-17 기록: -126에서도 -150에서도 평균 약 -23ms로 같음). 소리 맞춤은 "박자 맞춰 보기"(소리만 듣고 누름)로만 정한다.
+        /// </summary>
+        public static readonly bool OffsetAdviceEnabled = false;
+
         /// <summary>"일찍/늦게"로 세는 경계(ms).</summary>
         public const double TightMs = 20;
 
@@ -109,6 +128,22 @@ namespace BrambleSong.Logic
             if (Math.Abs(s.MedianMs) < s.SpreadMs * 0.5) return null;
             int step = SettingsRules.AudioOffsetStep;
             return (int)Math.Round(s.MedianMs / step, MidpointRounding.AwayFromZero) * step;
+        }
+
+        /// <summary>
+        /// 결과창에 띄울 소리 맞춤 추천. 치우침이 뚜렷할 때만 값이 있다(SuggestShiftMs).
+        /// Next = 지금 값 + 치우침(끝값 안으로). 왜 따로 두나: 지금 값이 이미 끝값(-150)이면 Next가 지금 값과 같아
+        /// "-150ms 추천"처럼 이미 쓰는 값을 추천해 보였다(12-17 공연 결과 소감: 누른 때 -24ms인데 -150 추천).
+        /// 그때는 AtLimit으로 알려 "이미 끝값"이라고 말하고, 적용 버튼은 띄우지 않는다.
+        /// </summary>
+        public static BandOffsetAdvice? Advise(BandTimingSummary s, int currentOffsetMs)
+        {
+            var shift = SuggestShiftMs(s);
+            if (!shift.HasValue) return null;
+            int next = currentOffsetMs + shift.Value;
+            if (next < SettingsRules.AudioOffsetMin) next = SettingsRules.AudioOffsetMin;
+            if (next > SettingsRules.AudioOffsetMax) next = SettingsRules.AudioOffsetMax;
+            return new BandOffsetAdvice { Shift = shift.Value, Current = currentOffsetMs, Next = next, Late = shift.Value > 0 };
         }
 
         /// <summary>파일에 쓸 글: 머리 줄(곡·설정·요약) + 누름마다 한 줄(CSV).</summary>

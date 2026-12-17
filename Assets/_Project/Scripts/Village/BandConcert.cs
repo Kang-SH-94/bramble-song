@@ -85,6 +85,8 @@ namespace BrambleSong.Village
         public string LastLogPath { get; private set; }
         /// <summary>결과창에서 바로 적용할 수 있는 소리 맞춤 새 값(ms). 추천이 없거나 이미 적용했으면 null.</summary>
         public int? SuggestedOffsetMs { get; private set; }
+        /// <summary>결과 창에 "누른 때 · 흔들림" 줄이 있다(도움말 카드를 띄울지 BandResultWindow가 본다).</summary>
+        public bool HasTimingNote { get; private set; }
         private double stemRate = 1;
         // 곡 꾸미기(BandSongStyleRules): 고른 빠르기와, 그 빠르기·음색으로 그린 갈래 키(꾸밈이 없으면 원래 갈래).
         private int tempoPick;
@@ -499,6 +501,7 @@ namespace BrambleSong.Village
         private void SaveTimingLog()
         {
             SuggestedOffsetMs = null;
+            HasTimingNote = false;
             if (timingLog.Entries.Count == 0) return;
             LastLogPath = BandTimingLogFile.Write(timingLog);
             if (AutoPlay) return;
@@ -507,15 +510,32 @@ namespace BrambleSong.Village
             int med = (int)Math.Round(sum.MedianMs);
             string medText = med > 0 ? "+" + med : med.ToString();
             ResultNotes.Add(VillageText.Format("band.result.timing", "누른 때 {0}ms · 흔들림 ±{1}ms", medText, (int)Math.Round(sum.SpreadMs)));
-            var shift = BandTimingLog.SuggestShiftMs(sum);
-            if (shift.HasValue)
+            // 추천 줄: 치우친 만큼(약 Nms)과 "지금 값 → 새 값"을 같이 보여 준다. 새 값만 적으면 누른 때(-24)와 동떨어진 숫자(-150)로 보였다.
+            // 결과로 소리 맞춤을 추천하는 것은 꺼 두었다(BandTimingLog.OffsetAdviceEnabled 주석: 화면 보고 치면 추천이 끝값까지 밀린다).
+            var advice = BandTimingLog.OffsetAdviceEnabled ? BandTimingLog.Advise(sum, BrambleSong.Settings.GameSettings.AudioOffsetMs) : null;
+            if (advice.HasValue)
             {
-                int next = Math.Max(SettingsRules.AudioOffsetMin, Math.Min(SettingsRules.AudioOffsetMax, BrambleSong.Settings.GameSettings.AudioOffsetMs + shift.Value));
-                if (next != BrambleSong.Settings.GameSettings.AudioOffsetMs) SuggestedOffsetMs = next;
-                ResultNotes.Add(VillageText.Format("band.result.timing_hint", "늘 {0} 눌렀어요. 소리 맞춤 {1}ms 추천",
-                    shift.Value > 0 ? VillageText.Get("band.result.late", "늦게") : VillageText.Get("band.result.early", "일찍"),
-                    next > 0 ? "+" + next : next.ToString()));
+                var a = advice.Value;
+                string dir = a.Late ? VillageText.Get("band.result.late", "늦게") : VillageText.Get("band.result.early", "일찍");
+                if (a.AtLimit)
+                {
+                    ResultNotes.Add(VillageText.Format("band.result.timing_hint_limit", "늘 {0} 눌렀어요(약 {1}ms). 소리 맞춤이 이미 끝값({2}ms)이에요",
+                        dir, Math.Abs(a.Shift), Signed(a.Current)));
+                }
+                else
+                {
+                    SuggestedOffsetMs = a.Next;
+                    ResultNotes.Add(VillageText.Format("band.result.timing_hint2", "늘 {0} 눌렀어요(약 {1}ms). 소리 맞춤 {2} → {3}ms 추천",
+                        dir, Math.Abs(a.Shift), Signed(a.Current), Signed(a.Next)));
+                }
             }
+            // 처음 누른 때 줄을 본 판: "누른 때·흔들림" 뜻을 알려 주는 도움말 카드(한 번). 결과 창이 다 열린 뒤 BandResultWindow가 알린다.
+            HasTimingNote = true;
+        }
+
+        private static string Signed(int ms)
+        {
+            return ms > 0 ? "+" + ms : ms.ToString();
         }
 
         private void Interrupt()
@@ -653,8 +673,13 @@ namespace BrambleSong.Village
         public Func<bool> ResultAnimating;
         public Action SkipResultAnimation;
 
+        // 도움말 카드(결과 창 위에 뜬다)가 마지막으로 열려 있던 프레임. 카드를 닫는 키가 같은 프레임에 "다시 하기"로 읽히지 않게 한다.
+        private int tutorialCardFrame = -10;
+
         private void UpdateResults()
         {
+            if (BrambleSong.UI.PauseService.Has(PauseReason.Tutorial)) { tutorialCardFrame = Time.frameCount; return; }
+            if (Time.frameCount - tutorialCardFrame <= 1) return;
             if (PlayInput.Back) Close();
             else if ((PlayInput.Interact || PlayInput.Confirm) && ResultAnimating != null && ResultAnimating())
             {
