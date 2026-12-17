@@ -22,6 +22,8 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float pokeAt = -10f;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float frontAt = -10f;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int pokeSelected = -1;
 
         /// <summary>큰 라비 그림 칸(배율 1). 이끼양 초상(52×40)이 3배로 들어가고, 오른쪽에 이름·능력 글이 놓인다.</summary>
@@ -36,6 +38,7 @@ namespace BrambleSong
             order = null;
             held = false;
             pokeAt = -10f;
+            frontAt = -10f;
             pokeSelected = -1;
         }
 
@@ -154,6 +157,7 @@ namespace BrambleSong
                 if (ev.type == EventType.MouseDown && ev.button == 0 && portrait.Contains(ev.mousePosition))
                 {
                     pokeAt = Time.unscaledTime;
+                    frontAt = Time.unscaledTime; // 누르면 잠깐 정면을 본다(고르기만 했을 때는 아니다)
                     ev.Use();
                 }
                 if (selected != pokeSelected)
@@ -161,9 +165,12 @@ namespace BrambleSong
                     // 다른 라비를 고르면 반갑게 한 번 뛴다(바뀐 것이 눈에 띄게).
                     pokeSelected = selected;
                     pokeAt = Time.unscaledTime;
+                    frontAt = -10f; // 앞 라비를 누른 정면이 새 라비에 이어지지 않게
                 }
                 var inner = new Rect(portrait.x + 6 * s, portrait.y + 6 * s, portrait.width - 12 * s, portrait.height - 10 * s);
-                RabiPortrait.Draw(inner, id0, Time.unscaledTime, PortraitReaction.Poke, Time.unscaledTime - pokeAt, !d.Caught);
+                // 평소엔 편안히 쉬는 자세, 누른 뒤 잠깐 정면(PortraitPoseRules). 못 만난 라비도 같은 자세를 그림자로.
+                var poseKind = PortraitPoseRules.ForDex(Time.unscaledTime - frontAt);
+                RabiPortrait.Draw(inner, id0, Time.unscaledTime, PortraitReaction.Poke, Time.unscaledTime - pokeAt, !d.Caught, PortraitMotion.SeedOf(id0), poseKind);
             }
             else
             {
