@@ -235,6 +235,7 @@ namespace BrambleSong.Logic
                 // 사나운 괴물과 드문 괴물(전설 포함)은 부탁하지 않는다: 조건이 까다로워 오래 못 끝내는 의뢰가 된다.
                 if (spec.IsFierce || spec.IsRare) continue;
                 if (save.Day <= 3 && spec.LikedInstrument != Instrument.Flute) continue;
+                if (!ReachableNow(save, spec)) continue;
                 bool have = false;
                 foreach (var m in save.Ranch) if (m.SpeciesId == spec.Id) { have = true; break; }
                 if (!have) pool.Add(spec.Id);
@@ -244,6 +245,19 @@ namespace BrambleSong.Logic
             // Dictionary 순서에 기대지 않게 이름순으로 맞춘 뒤 뽑는다(같은 씨앗이면 같은 의뢰).
             pool.Sort(string.CompareOrdinal);
             return pool[(int)(random.NextDouble() * pool.Count)];
+        }
+
+        /// <summary>
+        /// 지금 만나러 갈 수 있는 종인가: 사는 서식지 중 하나가 열려 있고, 목동 레벨이 그곳에 그 등급이 나올 레벨(RegionPlan.AppearLevel) 이상.
+        /// 예전에는 잠긴 서식지(동굴 등)에만 사는 종이나 아직 안 나올 높은 등급을 부탁해, 며칠이고 끝낼 수 없는 의뢰가 붙었다.
+        /// </summary>
+        public static bool ReachableNow(SaveData save, MonsterSpec spec)
+        {
+            if (spec == null || spec.Habitats == null) return false;
+            int level = ShepherdLevelRules.Level(save);
+            foreach (var h in spec.Habitats)
+                if (HabitatUnlockRules.IsOpen(save, h) && level >= RegionPlan.AppearLevel((int)h, spec.Grade)) return true;
+            return false;
         }
 
         private static bool HasSame(SaveData save, RequestKind kind, CraftMaterial material, string speciesId)
