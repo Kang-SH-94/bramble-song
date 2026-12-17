@@ -1128,6 +1128,18 @@ zone.swamp.2.name	가라앉은 전신주숲	Sunken Pole Woods	沈んだ電柱の
 zone.cave.0.name	동굴 어귀	Cave Mouth	洞窟の入り口	洞口
 zone.cave.1.name	수정 메아리굴	Crystal Echo Hollow	水晶のこだま洞	水晶回声洞
 zone.cave.2.name	옛 광산 철길	Old Mine Rails	古い鉱山の線路	旧矿轨道
+zone.glade.0.story	솔바람 들머리를 지나면 숲이 시작돼요.\n소나무 사이로 바람 소리가 늘 들려요.	The forest begins past this trailhead.\nWind hums through the pines all day.	この入り口から森が始まります。\n松の間をいつも風が鳴っています。	走过这条小路，森林就开始了。\n松林间总有风声。
+zone.glade.1.story	꽃잎이 바람에 날리는 넓은 빈터예요.\n낮에는 작은 라비들이 꽃 사이에서 놀아요.	A wide clearing where petals drift on the wind.\nSmall Labi play among the flowers by day.	花びらが風に舞う広い空き地です。\n昼は小さなラビが花の間で遊びます。	花瓣随风飘舞的宽阔空地。\n白天小拉比们在花丛间玩耍。
+zone.glade.2.story	오래된 참나무가 언덕을 지키고 있어요.\n드문 라비가 나무 그늘에서 쉬어 가요.	An ancient oak watches over this hill.\nRare Labi rest in its shade.	古い樫の木が丘を見守っています。\n珍しいラビが木陰で休んでいきます。	古老的橡树守护着山丘。\n稀有的拉比会在树荫下歇息。
+zone.spring.0.story	맑은 개울에 조약돌이 반짝여요.\n물소리를 좋아하는 라비가 모여들어요.	Pebbles sparkle in the clear brook.\nLabi who love water sounds gather here.	澄んだ小川に小石がきらめきます。\n水の音が好きなラビが集まります。	清澈的小溪里卵石闪闪发光。\n喜欢水声的拉比聚集在这里。
+zone.spring.1.story	아침마다 샘 위로 물안개가 피어올라요.\n안개 속에서는 라비가 잘 숨어요.	Mist rises over the spring every morning.\nLabi hide easily in the fog.	毎朝、泉の上に霧が立ちのぼります。\n霧の中ではラビがよく隠れます。	每天早晨泉水上升起雾气。\n拉比在雾中很会躲藏。
+zone.spring.2.story	폭포 뒤에 숨은 조용한 웅덩이예요.\n물보라 너머에서 낯선 노래가 들려요.	A quiet pool hidden behind the falls.\nA strange song drifts through the spray.	滝の裏に隠れた静かな淵です。\nしぶきの向こうから不思議な歌が聞こえます。	藏在瀑布后面的安静水潭。\n水雾那头传来陌生的歌声。
+zone.swamp.0.story	갈대 사이로 좁은 둑길이 이어져요.\n물가 라비는 발소리에 금방 숨어요.	A narrow causeway winds through the reeds.\nWaterside Labi hide at the sound of footsteps.	葦の間を細い土手道が続きます。\n水辺のラビは足音ですぐ隠れます。	狭窄的堤道穿过芦苇丛。\n水边的拉比一听到脚步声就躲起来。
+zone.swamp.1.story	밤이 되면 반딧불이 늪을 밝혀요.\n어두워질수록 라비들이 깨어나요.	Fireflies light the marsh at night.\nThe darker it gets, the more Labi wake.	夜になるとホタルが沼を照らします。\n暗くなるほどラビが目を覚まします。	入夜后萤火虫照亮沼泽。\n天越黑，醒来的拉比越多。
+zone.swamp.2.story	물에 잠긴 옛 전신주가 숲처럼 서 있어요.\n끊긴 전선 위로 깊은 늪의 라비가 다녀요.	Old flooded power poles stand like a forest.\nDeep-marsh Labi walk along the broken wires.	水に沈んだ古い電柱が森のように立っています。\n切れた電線の上を深い沼のラビが歩きます。	被淹没的旧电线杆像树林一样矗立。\n深沼的拉比在断掉的电线上走动。
+zone.cave.0.story	동굴 어귀로 서늘한 바람이 불어 나와요.\n소리가 울려서 작은 연주도 멀리 퍼져요.	Cool air blows out of the cave mouth.\nSound echoes, so even soft music carries far.	洞窟の入り口から冷たい風が吹き出します。\n音が響くので小さな演奏も遠くまで届きます。	凉风从洞口吹出。\n声音会回响，轻轻的演奏也能传得很远。
+zone.cave.1.story	벽마다 수정이 박혀 소리를 되돌려 줘요.\n메아리를 좋아하는 라비가 살아요.	Crystals in the walls send every sound back.\nLabi who love echoes live here.	壁の水晶が音をはね返します。\nこだまが好きなラビが住んでいます。	墙上的水晶会把声音弹回来。\n喜欢回声的拉比住在这里。
+zone.cave.2.story	녹슨 철길이 동굴 깊은 곳으로 이어져요.\n옛 광부들이 남긴 길에 귀한 라비가 숨어 있어요.	Rusty rails lead deep into the cave.\nPrecious Labi hide along the miners' old path.	さびた線路が洞窟の奥へ続きます。\n昔の鉱夫が残した道に貴重なラビが隠れています。	生锈的铁轨通向洞穴深处。\n旧矿工留下的路上藏着珍贵的拉比。
 zone.prompt.go	{0}(으)로 가기	Go to {0}	{0}へ行く	前往{0}
 zone.locked	길이 막혀 있어요.	The way is blocked.	道がふさがっています。	路被挡住了。
 zone.side.need_song	샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요.	The side path is overgrown. Play a song you know beside the signpost.	わき道が茂みに覆われています。道しるべのそばで知っている曲を吹いてみましょう。	小路被灌木挡住了。在路标旁吹一首你会的曲子试试。
@@ -1275,6 +1287,8 @@ map.region.home	마을	Village	村	村庄
 map.region.home_title	마을로 돌아가기	Return to the village	村へ帰る	返回村庄
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
+map.region.story	이 지역 이야기	About this area	この地域のお話	这片区域的故事
+map.region.theme_met	라비 {0}/{1}종 만남	Met {0}/{1} Labi	ラビ {0}/{1}種に出会った	遇见拉比 {0}/{1} 种
 map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	立即前往{0}
 map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
 map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
