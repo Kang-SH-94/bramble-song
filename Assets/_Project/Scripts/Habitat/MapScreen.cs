@@ -341,6 +341,7 @@ namespace BrambleSong
             if (mats.Length > 0) lines.Add(Hud.Format("map.visit.materials", "재료: {0}", mats));
             if (v.Coins > 0) lines.Add(Hud.Format("map.visit.coins", "+{0}멜", v.Coins));
             if (v.Hints > 0) lines.Add(Hud.Format("map.visit.hints", "새 단서 {0}개 (도감에 적었어요)", v.Hints));
+            if (v.NewSongs > 0) lines.Add(Hud.Format("map.visit.new_songs", "새 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요", v.NewSongs));
             lines.AddRange(v.LevelUps);
             if (v.Downed.Count > 0) lines.Add(Hud.Format("map.visit.downed", "쓰러진 동료: {0} (오늘은 쉬어요)", string.Join(", ", v.Downed.ToArray())));
             if (v.ChasedOut) lines.Add(Hud.Text("habitat.player_fled", "사나운 라비에게 쫓겨 서식지를 빠져나왔어요."));
