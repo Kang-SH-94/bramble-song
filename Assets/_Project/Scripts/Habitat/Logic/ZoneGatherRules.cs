@@ -29,6 +29,15 @@ namespace BrambleSong.Logic
         public const float SongRange = 3.5f;
         /// <summary>노래 자리가 숨은 자리를 흔들어 보여 주는 시간(초).</summary>
         public const float RevealSeconds = 25f;
+
+        /// <summary>
+        /// 노래 자리 노래가 흔들어 보여 줄 덤불인지: 숨은 라비가 있거나, 아직 안 읽은 라비 흔적이 있는 덤불만.
+        /// 왜: 재료만 남은 보통 덤불까지 모두 흔들려 숨은 자리를 찾는 뜻이 없었다(사용자 지적). 재료는 E로 살피면 된다.
+        /// </summary>
+        public static bool PoleReveals(bool hasActiveTarget, bool hasTrace, bool examined)
+        {
+            return hasActiveTarget || (hasTrace && !examined);
+        }
         /// <summary>노래 자리 연주 보상 멜(구역이 깊을수록 조금 더).</summary>
         public const int SongCoins = 3;
 
