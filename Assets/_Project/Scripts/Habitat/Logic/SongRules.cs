@@ -19,6 +19,9 @@ namespace BrambleSong.Logic
 
     public static class SongRules
     {
+        /// <summary>풍요의 노래: 이번 방문 동안 덤불 재료 덤(곡 효과 글 "하나씩 더"와 같아야 한다, RuleTextNumbersTests).</summary>
+        public const int PlentyBonus = 1;
+
         public static readonly SongId[] All = { SongId.Wind, SongId.Plenty, SongId.Moon, SongId.Echo };
 
         /// <summary>곡을 불 때 토막 순서. 서로 앞 두 토막이 겹치지 않게 골라서 헷갈리지 않는다.</summary>
