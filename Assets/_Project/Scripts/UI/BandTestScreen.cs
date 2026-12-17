@@ -348,6 +348,7 @@ namespace BrambleSong.UI
             var id = BandSongBook.Order[song];
             var s = BandSongBook.Get(id);
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
+            BandSongUnlocks.OpenAllForTest(save); // 테스트 메뉴는 모든 곡을 칠 수 있어야 한다(궁합으로 잠긴 곡 포함)
             // 연습으로 돌린다: 곡 전체 구간, 고른 빠르기, 반복 없음. 기록·보상은 남지 않는다.
             concert.AutoPlay = autoPlay;
             playing = concert.BeginPractice(id, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), BandPractice.Speeds[speed], false);

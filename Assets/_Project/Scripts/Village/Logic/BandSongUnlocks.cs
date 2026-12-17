@@ -79,6 +79,19 @@ namespace BrambleSong.Logic
             return true;
         }
 
+        /// <summary>
+        /// 시험용 저장(공연 테스트 메뉴)에서 궁합으로 잠긴 곡을 모두 연다: 기본 궁합·특별 궁합을 다 찾은 것으로 적는다.
+        /// 왜: 곡 열기 규칙이 생긴 뒤 테스트 메뉴에서 잠긴 곡을 고르면 공연이 시작되지 않았다(시작 눌러도 무반응 버그).
+        /// </summary>
+        public static void OpenAllForTest(SaveData save)
+        {
+            for (int c = 0; c < BandRules.ComboCount; c++)
+                if (!save.FoundCombos.Contains(c)) save.FoundCombos.Add(c);
+            if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
+            foreach (var sp in Special)
+                if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
+        }
+
         /// <summary>이 라비 종이 들어 있는 특별 궁합. 없으면 null(한 종은 특별 궁합 하나에만 든다, 테스트 SpecialTableIsSound).</summary>
         public static BandSpecialCombo SpecialWith(string speciesId)
         {

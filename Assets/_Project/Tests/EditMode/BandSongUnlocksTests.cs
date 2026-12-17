@@ -129,6 +129,23 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void TestMenuSaveCanPlayEverySong()
+        {
+            // 버그: 공연 테스트 메뉴에서 궁합으로 잠긴 곡을 고르면 "공연 시작"이 아무 반응이 없었다(CanPlay = SongLocked).
+            var s = new SaveData();
+            s.SetLevel(BuildingId.Stage, BuildingRules.MaxLevel);
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse" });
+            s.BandSeats.Add(1);
+            BandSongUnlocks.OpenAllForTest(s);
+            foreach (var id in BandSongBook.Order)
+            {
+                var song = BandSongBook.Get(id);
+                if (song.NeedsSong.HasValue) s.KnownSongs.Add((int)song.NeedsSong.Value); // 테스트 메뉴가 하는 대로
+                Assert.AreEqual(ConcertResult.Played, BandRules.CanPlay(s, id), id.ToString());
+            }
+        }
+
+        [Test]
         public void OldSaveGetsEmptySpecialList()
         {
             var old = new SaveData { FoundSpecialCombos = null };
