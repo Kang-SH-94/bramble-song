@@ -53,6 +53,8 @@ namespace BrambleSong.Logic
         public ICollection<string> CaughtSpecies = new List<string>();
         /// <summary>지금 구역 번호(0~2). -1이면 구역을 따지지 않는다(지도 미리 보기, 구역을 끈 옛 한 판).</summary>
         public int Zone = -1;
+        /// <summary>목동 레벨. 첫 서식지는 낮은 레벨에서 사나운 라비가 안 나온다(FierceGateRules). 기본값은 최대라 따지지 않는다.</summary>
+        public int ShepherdLevel = ShepherdLevelRules.MaxLevel;
     }
 
     public static class EncounterRules
@@ -207,6 +209,8 @@ namespace BrambleSong.Logic
 
             double danger = habitat.Danger(ctx.Time);
             if (PartyHas(ctx.CompanionSpecies, CompanionAbility.Ward)) danger *= WardFierceMultiplier;
+            // 난수는 그대로 한 번 뽑는다(같은 씨앗이면 뒤 결과가 레벨과 상관없이 같게).
+            if (!FierceGateRules.Allows(habitat.Id, ctx.ShepherdLevel)) danger = 0;
             if (rng.NextDouble() < danger)
             {
                 plan.FierceAt = 6 + rng.NextDouble() * 8;

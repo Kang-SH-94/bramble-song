@@ -242,7 +242,8 @@ namespace BrambleSong
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
-            Guard = GuardRules.GuardFor(Habitat, root.Day.FledToday);
+            // 첫 서식지는 목동 Lv5 전에는 길목지기도 없다(사나운 라비를 테이밍할 악기가 아직 없다).
+            Guard = FierceGateRules.Allows(habitatId, ctx.ShepherdLevel) ? GuardRules.GuardFor(Habitat, root.Day.FledToday) : null;
             if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
@@ -1394,6 +1395,7 @@ namespace BrambleSong
             ctx.CompanionSpecies = party;
             ctx.FledToday = root.Day.FledToday;
             ctx.CaughtSpecies = CaughtSpecies(save);
+            ctx.ShepherdLevel = ShepherdLevelRules.Level(save);
             return ctx;
         }
 
