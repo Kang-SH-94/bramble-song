@@ -139,8 +139,7 @@ namespace BrambleSong.Tests
                 var d = MilestoneRules.Get(id);
                 Assert.AreEqual(MilestoneRules.Progress(s, MilestoneRules.Get(MilestoneId.Species3)), MilestoneRules.Progress(s, d), id.ToString());
                 Assert.Greater(d.Target, lastTarget, id.ToString());
-                // 10종부터는 100종 기준 새 표(재화 개편)라 그 안에서만 커지는지 본다.
-                if (d.Target > 10) Assert.GreaterOrEqual(d.RewardCoins, lastCoins, id.ToString());
+                Assert.Greater(d.RewardCoins, lastCoins, id.ToString());
                 lastTarget = d.Target;
                 lastCoins = d.RewardCoins;
             }
