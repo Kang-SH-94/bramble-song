@@ -28,6 +28,7 @@ namespace BrambleSong.Logic
         SongHeard = 12,      // 노래하는 돌 등에서 새 가락(악보 곡)을 처음 들었다
         PoleSeen = 13,       // 노래 자리(확성기 기둥) 곁에 처음 왔다(기둥이 화면에 다 보일 때)
         HiddenBushSeen = 14, // 숨은 라비 덤불 곁에 처음 왔다(덤불이 화면에 보일 때)
+        CompanionJoined = 15, // 첫 테이밍 뒤: 동료가 생긴 채 테이밍 결과 창을 닫았다, 또는 친해진 라비가 있는 채 마을에 왔다
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -58,6 +59,7 @@ namespace BrambleSong.Logic
         SongUse = 9,      // 새 가락을 처음 들었을 때: 공방에서 악보로 만들고, 서식지에서 순서대로 불어 쓰는 법
         PoleIntro = 10,   // 노래 자리 곁에 처음 왔을 때: 무엇을 하는 곳인지, 악보 곡이 있어야 한다는 것
         HiddenListen = 11, // 숨은 라비 덤불: 좋아하는 악기로 가락을 박에 맞춰 이어 불어야 나온다
+        CompanionIntro = 12, // 첫 테이밍 뒤: 첫 라비는 동료로 함께 다니고, 다음부터는 목장/동료를 묻는다(사용자 12-17)
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -164,6 +166,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.SongUse: return Card("tutorial.once.song", null, TutorialScreen.Other);
                 case TutorialOnce.PoleIntro: return Card("tutorial.once.pole", null, TutorialScreen.Other);
                 case TutorialOnce.HiddenListen: return Card("tutorial.once.hidden", null, TutorialScreen.Other);
+                case TutorialOnce.CompanionIntro: return Card("tutorial.once.companion", "Cheer", TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -264,6 +267,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.SongHeard: return ShowOnce(TutorialOnce.SongUse);
                 case TutorialSignal.PoleSeen: return ShowOnce(TutorialOnce.PoleIntro);
                 case TutorialSignal.HiddenBushSeen: return ShowOnce(TutorialOnce.HiddenListen);
+                case TutorialSignal.CompanionJoined: return ShowOnce(TutorialOnce.CompanionIntro);
             }
             var s = Data.Stage;
             switch (signal)

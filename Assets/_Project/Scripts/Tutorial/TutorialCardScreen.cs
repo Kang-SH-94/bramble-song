@@ -29,6 +29,8 @@ namespace BrambleSong.Guide
         /// <summary>기능 스위치: 카드 장면 그림. 문제가 생기면 false로 끄면 글만 보인다 (작업 규칙 9번).</summary>
         public const bool ArtEnabled = true;
 
+        private const string SongCardKey = "tutorial.once.song", CompanionCardKey = "tutorial.once.companion";
+
         private readonly TutorialArtScene artScene;
         // 장면에 쓰는 그림을 카드를 만들 때 한 번만 찾아 둔다(그릴 때 문자열 합치기·찾기 없음, 작업 규칙 1번).
         private readonly Sprite ground;
@@ -63,7 +65,16 @@ namespace BrambleSong.Guide
         {
             title = Loc.Get("tutorial.card_title");
             string key = TutorialDirector.KeyFor(prompt.KeyAction);
-            body = key != null ? Loc.Format(prompt.TextKey, key) : Loc.Get(prompt.TextKey);
+            if (prompt.TextKey == SongCardKey || prompt.TextKey == CompanionCardKey)
+            {
+                // {1}·{2} = 세부(새 가락 카드: 방금 들은 곡 이름·효과, 동료 카드: 동료 이름·능력).
+                // 세부가 없으면(이론상 없음) 튜토리얼 판 첫 것(바람의 노래, 가시여우)으로 채운다.
+                bool song = prompt.TextKey == SongCardKey;
+                string k1 = Tutorial.DetailKey1 ?? (song ? "song.wind.name" : "monster.fox.name");
+                string k2 = Tutorial.DetailKey2 ?? (song ? "song.wind.effect" : "monster.fox.ability");
+                body = Loc.Format(prompt.TextKey, key ?? "", Loc.Get(k1), Loc.Get(k2));
+            }
+            else body = key != null ? Loc.Format(prompt.TextKey, key) : Loc.Get(prompt.TextKey);
             okText = Loc.Get(canSkip ? "tutorial.start" : "tutorial.ok");
             skipText = Loc.Get("tutorial.skip");
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);

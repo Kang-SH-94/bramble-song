@@ -156,6 +156,15 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
                 L("fx.sparkle.loop", 3, 0.70f, 34, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true));
+            // 첫 테이밍 뒤: 목장 앞에서 목동 뒤를 따라 걷는 동료 라비
+            Add(map, "tutorial.once.companion", "village.ground",
+                L("village.grass", 0, 0.04f, 34, 0f, false, null, false),
+                L("building.ranch.lv1", 0, 0.30f, 16, 0f, false, null, false),
+                L("village.flower", 0, 0.56f, 14, 0f, false, null, false),
+                L("village.tree", 0, 0.95f, 12, 0f, false, null, false),
+                L("monster.fox.walk", 4, 0.52f, 4, 6f, false, "m", false),
+                L("player.walk", 4, 0.72f, 4, 6f, false, "s", false),
+                L("fx.heart.loop", 2, 0.52f, 36, 3f, false, null, true));
             return map;
         }
     }

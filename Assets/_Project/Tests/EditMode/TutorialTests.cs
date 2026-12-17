@@ -152,6 +152,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CompanionCardShowsOnceAfterFirstCompanion()
+        {
+            // 첫 테이밍 뒤 동료로 데리고 다닐 수 있다는 것·동료로 할 수 있는 것을 한 번 알린다(사용자 12-17).
+            // 결과 창을 닫을 때와 마을에 올 때 둘 다 알려도 카드는 한 번만 뜬다. 다른 카드(새 가락)와 봤음 비트가 겹치지 않는다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.CompanionJoined));
+            var p = t.Current(TutorialScreen.Habitat);
+            Assert.AreEqual("tutorial.once.companion", p.TextKey);
+            Assert.AreEqual("Cheer", p.KeyAction, "응원 연주 키를 글에 넣는다");
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.CompanionJoined), "마을에 와도 다시 안 뜬다");
+            Assert.IsTrue(t.OnSignal(TutorialSignal.SongHeard), "새 가락 카드는 따로 뜬다");
+        }
+
+        [Test]
         public void PoleIntroCardShowsOnce()
         {
             // 확성기 근처에 처음 가면 노래 자리 설명을 한 번 띄운다(사용자 요청).

@@ -109,6 +109,10 @@ namespace BrambleSong.Guide
             {
                 lastScreen = screen;
                 if (Tutorial.Enabled && flow.OnScreen(screen)) Tutorial.Store();
+                // 첫 테이밍 뒤 마을에 오면 한 번: 첫 라비는 동료로 함께 다니고, 다음부터는 목장/동료를 묻는다고 알린다(사용자 12-17).
+                // 화면이 바뀔 때만 보므로 매 프레임 일이 없다.
+                var save = GameRoot.Instance != null ? GameRoot.Instance.Save : null;
+                if (screen == TutorialScreen.Village && save != null && save.Ranch.Count > 0) Tutorial.ReportCompanion(save);
             }
 
             // 마을 건물 창을 처음 연 것은 여기서 본다 (마을 화면 코드를 고치지 않으려고 마을 스레드가 열어 둔 값을 읽는다).

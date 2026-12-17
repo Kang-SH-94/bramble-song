@@ -448,7 +448,12 @@ namespace BrambleSong
                     if (PlayInput.Confirm || PlayInput.Interact)
                     {
                         if (!TameResultWindow.Done) TameResultWindow.Skip();
-                        else Phase = HabitatPhase.Explore;
+                        else
+                        {
+                            Phase = HabitatPhase.Explore;
+                            // 첫 동료가 생긴 뒤 결과 창을 닫으면 한 번: 동료 도움말 카드(사용자 12-17 "그 후에 도움말"). 두 번째부터는 무시된다.
+                            if (save.CompanionIds.Count > 0) Tutorial.ReportCompanion(save);
+                        }
                     }
                     break;
             }
@@ -1115,7 +1120,8 @@ namespace BrambleSong
             Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
             root.StoreSave();
             // 처음 들었을 때 한 번: 이 가락을 어디에 쓰는지 카드로 알린다(사용자: 돌이 가르쳐 준 음을 어디서 쓰는지 모르겠다).
-            BrambleSong.Guide.Tutorial.Report(TutorialSignal.SongHeard);
+            // 카드에는 방금 들은 곡의 이름·효과를 보여 준다(다른 곡 이름은 넣지 않는다, 사용자 12-17).
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.SongHeard, SongRules.NameKey(id.Value), SongRules.EffectKey(id.Value));
         }
 
         /// <summary>사건에서 얻은 것을 "다녀왔어요" 창에 더한다.</summary>
