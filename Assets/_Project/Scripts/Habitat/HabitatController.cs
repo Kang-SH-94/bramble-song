@@ -963,7 +963,8 @@ namespace BrambleSong
         {
             var id = SongRules.HearFrom(source, save, random);
             if (!id.HasValue) return;
-            SongRules.MarkHeard(save, id.Value);
+            // 노래하는 돌에서 처음 들은 가락만 경험치(가락 수가 정해져 있어 되풀이로 올릴 수 없다).
+            if (SongRules.MarkHeard(save, id.Value) && source == HabitatEventKind.SingingStone) ShepherdLevelRules.Gain(save, ShepherdLevelRules.StoneExp);
             summary.NewSongs++;
             Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
             root.StoreSave();
@@ -1959,6 +1960,8 @@ namespace BrambleSong
                 summary.CaughtVariant.Add(variant);
                 summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
             }
+            // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
+            ShepherdLevelRules.Gain(save, ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0));
             dex.Caught = true;
             dex.KnowsInstrument = true;
             CalmMemory.Record(dex, s, s.CurrentMood);
@@ -2487,6 +2490,12 @@ namespace BrambleSong
             {
                 Say(Hud.Text("zone.locked", "길이 막혀 있어요."));
                 Say(HabitatGates.NeedText(e.LockKind));
+                return;
+            }
+            if (!HabitatUnlockRules.IsOpen(save, e.ToHabitat))
+            {
+                // 샛길은 다른 서식지로 이어진다. 지도에서 잠긴 서식지는 샛길로도 들어가지 않는다(HabitatUnlockRules).
+                Say(Hud.Format("zone.side.habitat_locked", "{0}은(는) 아직 갈 수 없어요. 지도에서 여는 조건을 확인해 보세요.", HintText.HabitatName(e.ToHabitat)));
                 return;
             }
             if (e.NeedsSong && !Exits.SideOpened)

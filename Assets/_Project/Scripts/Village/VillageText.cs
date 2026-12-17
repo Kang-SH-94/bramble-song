@@ -103,6 +103,7 @@ namespace BrambleSong.Village
                 case UpgradeResult.NotEnoughMaterials: return Get("village.reason.materials", "재료가 모자라요. 서식지에서 주워 와요");
                 case UpgradeResult.NeedsWorkshop: return Get("village.reason.workshop", "공방 레벨이 더 높아야 해요");
                 case UpgradeResult.AlreadyOwned: return Get("village.reason.owned", "이미 가지고 있어요");
+                case UpgradeResult.NeedsLevel: return Get("village.reason.level", "목동 레벨이 더 높아야 해요");
                 default: return string.Empty;
             }
         }

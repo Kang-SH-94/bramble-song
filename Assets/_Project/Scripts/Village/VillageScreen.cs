@@ -666,7 +666,9 @@ namespace BrambleSong.Village
         private void DrawHud(Rect view, float s)
         {
             // 날짜·멜·재료를 아이콘 칸으로 나눠 그린다 (VillageTopBar 한곳).
-            topBar.Draw(view, s, ctx.Save);
+            var bar = topBar.Draw(view, s, ctx.Save);
+            // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
+            ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
         }
 
         private void OnDestroy()

@@ -27,7 +27,8 @@ namespace BrambleSong.Village
         private Sprite dayIcon, coinIcon;
         private readonly Sprite[] materialIcons = new Sprite[MaterialCount];
 
-        public void Draw(Rect view, float s, SaveData save)
+        /// <summary>정보 줄을 그리고 판 자리를 돌려준다 (그 아래에 목동 레벨 칸이 붙는다).</summary>
+        public Rect Draw(Rect view, float s, SaveData save)
         {
             Refresh(save);
             if (dayIcon == null)
@@ -61,6 +62,7 @@ namespace BrambleSong.Village
                 x += divider * s;
                 InfoChip.Draw(x, y, s, null, null, songText, UiSkin.Accent, st);
             }
+            return bar;
         }
 
         private void Refresh(SaveData save)

@@ -76,6 +76,15 @@ RULES = [
     # 공방 악보 탭(SongSection): 카드 592 - 안쪽 여백 20 = 572, 버튼 84.
     ("village.song.write", 84 - 8), ("village.song.known", 200), ("village.song.", 572),
     ("village.workshop.craft", 84 - 8), ("village.workshop.needs_level", 420), ("village.workshop.flute", 420),
+    ("village.workshop.needs_herder", 420), ("village.workshop.grade_next_herder", 420),
+    # 목동 레벨(Progress/ShepherdLevelHud·ShepherdLevelScreen): 칸 이름 66, 레벨 업 판 글 236 - 44 = 192(두 줄),
+    # 레벨 창 경험치 얻는 곳 이름 180·값 88, 레벨별 표 이름 314 - 62 - 70 = 182(한 줄 = 같은 레벨 둘을 " · "로 묶음).
+    ("level.chip", 80), ("level.up.opened", multi(2, 192)), ("level.up", 192),
+    ("level.unlock.", 182), ("level.window.level", 230), ("level.window.title", 600), ("level.window.close", 112),
+    ("level.window.", 260), ("level.src.tame_value", 88), ("level.src.first_value", 88), ("level.src.concert_value", 88), ("level.src.", 180),
+    # 지도 잠긴 카드(MapScreen.DrawLockedCard): 카드 460 - 조건 줄 여백 90 = 370, 진행 칸 "지금 Lv4" 60, "열 조건 2/3" 120.
+    ("map.unlock.count", 120), ("map.unlock.level_now", 80), ("map.unlock.no_instrument", 120), ("map.unlock.opened", 900), ("map.unlock.cant_go", 900),
+    ("map.unlock.", 370), ("zone.side.habitat_locked", 600),
     ("village.workshop.upgrade", 84 - 8), ("village.workshop.grade_max", 300), ("village.workshop.grade_next", 420),
     ("instrument.grade.", 90),
 ("village.shop.instruments", 580),

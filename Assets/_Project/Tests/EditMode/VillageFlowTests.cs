@@ -43,6 +43,8 @@ namespace BrambleSong.Tests
         }
 
         /// <summary>괴물 3마리(쥐, 여우, 곰)로 매일 재료를 다 모으면 첫 버전 건물·악기를 다 갖추는 날. 지금 숫자로는 약 23일(멜이 먼저 모자람).</summary>
+        private const int SimulatedDailyExp = 55;
+
         private static int DaysToFinish(int seed)
         {
             var save = new SaveData();
@@ -54,6 +56,9 @@ namespace BrambleSong.Tests
             for (int day = 1; day <= 200; day++)
             {
                 GatherWholeDay(save, random);
+                // 12-17: 악기·악기 등급·동료 칸이 목동 레벨로 열린다. 이 모의 하루에는 테이밍이 없으므로
+                // 보통 하루 경험치(흔한 라비 두 마리 + 의뢰 하나 정도)를 따로 더한다.
+                ShepherdLevelRules.Gain(save, SimulatedDailyExp);
                 while (BuyNext(save)) { }
                 if (AllDone(save)) return day;
                 DayFlow.EndDay(save, random);

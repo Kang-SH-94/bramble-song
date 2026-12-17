@@ -19,7 +19,8 @@ namespace BrambleSong
         private string dayText, weatherText, coinText;
         private Sprite dayIcon, coinIcon;
 
-        public void Draw(Rect area, float s, int nowDay, Weather nowWeather, int nowCoins)
+        /// <summary>정보 줄을 그리고 판 오른쪽 끝(화면 x)을 돌려준다. 그 오른쪽에 목동 레벨 칸이 붙는다.</summary>
+        public float Draw(Rect area, float s, int nowDay, Weather nowWeather, int nowCoins)
         {
             var nowLang = BrambleSong.Localization.Loc.Current;
             if (dayText == null || day != nowDay || coins != nowCoins || weather != nowWeather || lang != nowLang)
@@ -45,6 +46,7 @@ namespace BrambleSong
             var wIcon = nowWeather == Weather.Rain ? UiIcon.Rain : nowWeather == Weather.Fog ? UiIcon.Cloud : UiIcon.Sun;
             x = InfoChip.Draw(x, y, s, wIcon, nowWeather == Weather.Sun ? (Color)UiSkin.Accent : (Color)UiSkin.Text, weatherText, UiSkin.Text, st);
             InfoChip.Draw(x, y, s, coinIcon, null, coinText, UiSkin.Accent, st);
+            return bar.xMax;
         }
     }
 }

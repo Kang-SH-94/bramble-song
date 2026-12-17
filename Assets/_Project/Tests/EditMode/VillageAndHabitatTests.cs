@@ -101,13 +101,16 @@ namespace BrambleSong.Tests
             var s = new SaveData { Coins = 100 };
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Drum));
             s.SetLevel(BuildingId.Workshop, 1);
+            // 12-17 규칙 변경: 악기는 목동 레벨로 연다(북 Lv2, 하프 Lv3).
+            Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.CraftInstrument(s, Instrument.Drum));
+            s.ShepherdExp = ShepherdLevelRules.TotalFor(2);
             Assert.AreEqual(UpgradeResult.NotEnoughMaterials, BuildingRules.CraftInstrument(s, Instrument.Drum));
             s.AddMaterial(CraftMaterial.Wood, 3);
             s.AddMaterial(CraftMaterial.Stone, 2);
             Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Drum));
             CollectionAssert.Contains(s.OwnedInstruments, Instrument.Drum);
             Assert.AreEqual(UpgradeResult.AlreadyOwned, BuildingRules.CraftInstrument(s, Instrument.Drum));
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.CraftInstrument(s, Instrument.Harp));
         }
 
         [Test]
@@ -166,7 +169,12 @@ namespace BrambleSong.Tests
         public void CompanionSlotsCapAtThree()
         {
             var s = new SaveData { Coins = 1000 };
+            // 12-17 규칙 변경: 동료 2칸은 목동 Lv4, 3칸은 Lv8에 열린다.
+            Assert.AreEqual(BuyResult.NeedsLevel, ShopRules.BuyCompanionSlot(s));
+            s.ShepherdExp = ShepherdLevelRules.TotalFor(4);
             Assert.AreEqual(BuyResult.Bought, ShopRules.BuyCompanionSlot(s));
+            Assert.AreEqual(BuyResult.NeedsLevel, ShopRules.BuyCompanionSlot(s));
+            s.ShepherdExp = ShepherdLevelRules.TotalFor(8);
             Assert.AreEqual(BuyResult.Bought, ShopRules.BuyCompanionSlot(s));
             Assert.AreEqual(BuyResult.AlreadyOwned, ShopRules.BuyCompanionSlot(s));
             Assert.AreEqual(3, s.CompanionSlots);

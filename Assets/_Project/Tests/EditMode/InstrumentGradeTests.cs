@@ -23,16 +23,18 @@ namespace BrambleSong.Tests
         {
             var save = new SaveData { Coins = 500 };
             foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial))) save.AddMaterial(m, 50);
-            save.SetLevel(BuildingId.Workshop, 1);
+            // 12-17 규칙 변경: 악기 등급은 공방 단계 대신 목동 레벨로 연다(2등급 Lv5, 3등급 Lv9). 공방은 있어야 한다.
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
-            save.SetLevel(BuildingId.Workshop, 2);
+            save.SetLevel(BuildingId.Workshop, 1);
+            Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
+            save.ShepherdExp = ShepherdLevelRules.TotalFor(5);
             int coins = save.Coins;
             Assert.AreEqual(UpgradeResult.Done, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
             Assert.AreEqual(2, save.InstrumentGradeOf(Instrument.Flute));
             Assert.Less(save.Coins, coins);
-            // 3등급은 공방 3레벨.
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
-            save.SetLevel(BuildingId.Workshop, 3);
+            // 3등급은 목동 Lv9.
+            Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
+            save.ShepherdExp = ShepherdLevelRules.TotalFor(9);
             Assert.AreEqual(UpgradeResult.Done, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
             Assert.AreEqual(3, save.InstrumentGradeOf(Instrument.Flute));
             Assert.AreEqual(UpgradeResult.MaxLevel, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
@@ -44,7 +46,7 @@ namespace BrambleSong.Tests
         [Test]
         public void NotEnoughMelKeepsGrade()
         {
-            var save = new SaveData { Coins = 0 };
+            var save = new SaveData { Coins = 0, ShepherdExp = ShepherdLevelRules.TotalFor(9) };
             save.SetLevel(BuildingId.Workshop, 3);
             Assert.AreEqual(UpgradeResult.NotEnoughCoins, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
             Assert.AreEqual(1, save.InstrumentGradeOf(Instrument.Flute));
