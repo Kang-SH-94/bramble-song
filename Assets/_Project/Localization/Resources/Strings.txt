@@ -1414,3 +1414,29 @@ wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
 wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色
+shop.section.gear	장비: 단계를 올려요	Gear: upgrade by tier	装備：段階を上げる	装备：逐级升级
+shop.section.tool	연주 도구: 한 번 사면 계속	Music tools: buy once, keep forever	演奏道具：一度買えばずっと	演奏道具：买一次永久使用
+shop.section.daily	하루 쓰는 물건: 오늘만	Daily goods: today only	一日用品：今日だけ	当日用品：仅限今天
+shop.section.slot	동료	Companions	仲間	同伴
+shop.tier	{0} {1}/{2}단계	{0} Tier {1}/{2}	{0} {1}/{2}段階	{0} {1}/{2}级
+shop.state.needs_level	목동 Lv{0} 필요	Needs herder Lv{0}	牧人 Lv{0} 必要	需要牧人 Lv{0}
+shop.state.have_today	오늘 것 있어요	Have one today	今日の分あり	今天已有
+shop.state.used_today	오늘 썼어요	Used today	今日は使用済み	今天已用
+item.soft_boots.desc_tier	뛸 때 발소리가 {0}%로 줄어요	Running footsteps drop to {0}%	走る足音が{0}%に減ります	奔跑脚步声降到{0}%
+item.moss_cloak.desc_tier	경계가 {0}%만 올라요	Alertness rises only {0}%	警戒が{0}%しか上がりません	警觉只上升{0}%
+item.bag.name	채집 가방	Gathering Bag	採集バッグ	采集包
+item.bag.desc_tier	재료를 {0}% 확률로 하나 더 주워요	{0}% chance to gather one extra material	{0}%の確率で素材をもう1つ拾います	有{0}%几率多捡一个材料
+item.tuning_fork.name	소리굽쇠	Tuning Fork	音叉	音叉
+item.tuning_fork.desc	테이밍 때 좋아하는 가락 한 토막을 미리 알아요	Know one favorite phrase when taming starts	テイミングで好きな節を1つ先に知ります	驯服时预先知道一段喜欢的旋律
+item.music_stand.name	악보 받침	Music Stand	譜面台	谱架
+item.music_stand.desc	테이밍마다 첫 실수 한 번을 넘겨요	Forgives your first mistake each taming	テイミングごとに最初のミスを1回見逃します	每次驯服原谅第一次失误
+item.echo_bell.name	메아리 방울	Echo Bell	こだまの鈴	回声铃
+item.echo_bell.desc	숨은 라비가 한 토막 덜 들어도 나와요	Hidden Labi appear after one fewer phrase	隠れたラビが1節少なくても現れます	隐藏的拉比少听一段也会出现
+item.lunchbox.name	도시락	Lunchbox	お弁当	便当
+item.lunchbox.desc	오늘 한 번, 옮겨 가도 시간이 안 흘러요	Once today, travel without time passing	今日1回、移動しても時間が進みません	今天一次，移动时时间不流逝
+item.snack.name	간식 주머니	Snack Pouch	おやつ袋	零食袋
+item.snack.desc	오늘 첫 테이밍을 편안함 {0} 찬 채 시작해요	Today's first taming starts with {0} calm	今日最初のテイミングは安らぎ{0}で始まります	今天第一次驯服以{0}安心开始
+item.lamp.name	반딧불 등	Firefly Lamp	ホタルのランプ	萤火虫灯
+item.lamp.desc	오늘 밤 숨은 라비가 있는 덤불을 비춰요	Tonight, lights bushes hiding Labi	今夜、ラビが隠れた茂みを照らします	今晚照亮藏着拉比的灌木
+habitat.stand_forgave	악보 받침 덕분에 실수를 한 번 넘겼어요.	The music stand covered one mistake.	譜面台のおかげでミスを1回見逃しました。	多亏谱架，一次失误被原谅了。
+habitat.lamp_lit	반딧불 등이 숨은 라비가 있는 덤불을 비춰요.	The firefly lamp lights bushes hiding Labi.	ホタルのランプがラビの隠れた茂みを照らします。	萤火虫灯照亮了藏着拉比的灌木。

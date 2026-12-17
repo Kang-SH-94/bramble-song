@@ -199,7 +199,9 @@ namespace BrambleSong
             root.PendingHabitat = h;
             if (zone > 0) HabitatZoneTravel.Set(zone, ZoneExitKind.Next, null);
             root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
-            root.Day.NextSlot++;
+            // 상점 도시락: 하루 한 번 이 나들이는 시간대를 쓰지 않는다(나들이 +1).
+            if (GearShopRules.TryUseLunchbox(root.Save)) PlayJournal.Write("상점", "도시락 씀: 나들이에 시간 안 흐름");
+            else root.Day.NextSlot++;
             root.StoreSave();
             PlayJournal.Write("지도", "바로 가기: " + HintText.HabitatName(h) + " " + (zone + 1) + "구역");
             root.GoTo(GameScreen.Habitat);

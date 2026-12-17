@@ -487,7 +487,7 @@ namespace BrambleSong
             bool raised = ctrl.Sound != null && ctrl.Sound.Raised;
             var liked = ctrl.KnownLikedInstrument(t);
             var spec = MonsterCatalog.Get(t.TargetId);
-            int need = spec != null ? HiddenListenRules.RequiredPhrases(spec.Grade) : 3;
+            int need = spec != null ? GearShopRules.RequiredPhrases(root.Save, spec.Grade) : 3;
             var streak = ctrl.ListenStreak;
             bool mine = ctrl.ListenBush == t;
             int count = mine ? streak.Count : 0;

@@ -114,6 +114,7 @@ RULES = [
     ("village.level", 60),  # 괴물 카드 이름 옆 레벨
     ("village.now", 40), ("village.next", 40),
     ("building.ranch.effect.", 510), ("building.workshop.effect.", 510), ("building.nursery.effect.", 510),
+    ("shop.section.", 576), ("shop.tier", 472), ("shop.state.", 136),  # 상점 갈래 제목·단계 이름·상태 글(버튼 96 + 40)
     ("item.", 472),  # 상점 카드 이름·설명 (카드 592 - 버튼 104 - 여백 16)
     # 부화장 고르기 카드 이름 칸 (+ " ★"): 괴물 이름만 (설명·능력은 도감 화면이 맞춘다)
     ("monster.mouse.name", 140),
