@@ -66,6 +66,69 @@ namespace BrambleSong
         public static readonly Color FogMark = new Color32(150, 156, 150, 150);
         public static readonly Color DuetGauge = new Color32(120, 214, 196, 255);
 
+        // ---------- 역할 색(무대 창 시안, 12-17 사용자 승인, mockups/stage-panel) ----------
+        // 한 창의 버튼이 모두 같은 초록이라 무엇이 고른 것·잠긴 것·켠 것인지 안 읽힌다는 지적. 역할마다 색과 모양을 다르게 둔다.
+        // 형광·과한 채도는 피한다(작업 규칙 10번). 밝은 칸(금빛)에는 어두운 글씨(RoleGoldInk).
+        public static readonly Color RoleWood = new Color32(92, 70, 50, 255);       // 고를 수 있는 보통 버튼 = 나무색
+        public static readonly Color RoleWoodHover = new Color32(112, 86, 62, 255);
+        public static readonly Color RoleWoodHi = new Color32(126, 96, 66, 255);
+        public static readonly Color RoleWoodLo = new Color32(56, 40, 28, 255);
+        public static readonly Color RoleGold = new Color32(214, 172, 88, 255);     // 고른 것 = 금빛
+        public static readonly Color RoleGoldHi = new Color32(240, 206, 130, 255);
+        public static readonly Color RoleGoldLo = new Color32(150, 112, 50, 255);
+        public static readonly Color RoleGoldInk = new Color32(44, 32, 20, 255);
+        public static readonly Color RoleLock = new Color32(38, 42, 42, 255);      // 잠김 = 짙은 회색 + 자물쇠
+        public static readonly Color RoleLockEdge = new Color32(30, 34, 34, 255);
+        public static readonly Color RoleLockText = new Color32(110, 114, 108, 255);
+        public static readonly Color RolePlum = new Color32(118, 70, 102, 255);    // 켠 도전 = 자줏빛 + 체크
+        public static readonly Color RolePlumHi = new Color32(156, 100, 138, 255);
+        public static readonly Color RolePlumLo = new Color32(74, 40, 64, 255);
+        public static readonly Color RolePlumOff = new Color32(40, 34, 40, 255);
+        public static readonly Color RolePlumText = new Color32(214, 170, 200, 255);
+        public static readonly Color RoleGo = new Color32(190, 84, 56, 255);       // 공연 시작 = 주홍 둥근 큰 버튼(창에 하나)
+        public static readonly Color RoleGoHover = new Color32(208, 98, 66, 255);
+        public static readonly Color RoleGoHi = new Color32(228, 128, 88, 255);
+        public static readonly Color RoleGoLo = new Color32(120, 46, 30, 255);
+        public static readonly Color RoleGoRim = new Color32(232, 190, 104, 255);
+        public static readonly Color RoleGoShadow = new Color32(16, 12, 10, 255);
+        public static readonly Color RoleTeal = new Color32(120, 180, 170, 255);   // 보조 버튼(테두리만) = 청록
+        public static readonly Color RoleRange = new Color32(70, 104, 142, 255);   // 고른 구간(연습 칸)
+        public static readonly Color RoleSwitchOn = new Color32(84, 128, 78, 255);
+        public static readonly Color RoleSwitchOff = new Color32(50, 46, 44, 255);
+        /// <summary>난이도 색: 쉬움 초록, 보통 파랑, 어려움 주황, 마스터 보라(BandDifficulty 순서).</summary>
+        public static readonly Color[] DifficultyColors =
+        {
+            new Color32(84, 128, 78, 255), new Color32(70, 104, 142, 255), new Color32(160, 100, 52, 255), new Color32(112, 78, 144, 255),
+        };
+        /// <summary>파트 색: 리듬 주황, 베이스 파랑, 화음 보라, 주선율 금빛, 반짝이 청록(BandPart 순서).</summary>
+        public static readonly Color[] PartColors =
+        {
+            new Color32(198, 120, 70, 255), new Color32(96, 132, 184, 255), new Color32(150, 110, 190, 255), new Color32(214, 172, 88, 255), new Color32(96, 178, 170, 255),
+        };
+        /// <summary>순위표 1~3위 번호 칸 색: 금·은·동.</summary>
+        public static readonly Color[] MedalColors =
+        {
+            new Color32(242, 202, 112, 255), new Color32(200, 204, 210, 255), new Color32(200, 140, 90, 255),
+        };
+        /// <summary>랭크 색(C~SSS). 높을수록 금빛.</summary>
+        public static Color RankColor(int rank)
+        {
+            switch (rank)
+            {
+                case 0: return new Color32(150, 150, 150, 255);
+                case 1: return new Color32(120, 170, 200, 255);
+                case 2: return Good;
+                case 3: return new Color32(220, 170, 100, 255);
+                case 4: return new Color32(232, 190, 110, 255);
+                default: return Accent;
+            }
+        }
+
+        /// <summary>색을 흰빛 쪽으로 a만큼(0~1) 섞는다.</summary>
+        public static Color Lighten(Color c, float a) { return Color.Lerp(c, new Color(1, 1, 1, c.a), a); }
+        /// <summary>색을 검은빛 쪽으로 a만큼(0~1) 섞는다.</summary>
+        public static Color Darken(Color c, float a) { return Color.Lerp(c, new Color(0, 0, 0, c.a), a); }
+
         /// <summary>테 두께(논리 픽셀): 바깥 선 1 + 나무 3 + 안쪽 선 1.</summary>
         public const int FrameThickness = 5;
         /// <summary>판 안쪽 글이 테에서 떨어지는 거리(논리 픽셀).</summary>

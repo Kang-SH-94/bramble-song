@@ -26,6 +26,23 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void PickBarSelectsOneThenSpansToTheSecond()
+        {
+            // 연습 탭 칸 한 줄: 한 칸 누르면 그 칸만, 다른 칸을 또 누르면 그 사이 전부, 그 뒤 누르면 다시 한 칸.
+            int from = 1, to = 9;
+            BandPractice.PickBar(5, ref from, ref to);
+            Assert.AreEqual(5, from); Assert.AreEqual(5, to);
+            BandPractice.PickBar(3, ref from, ref to);
+            Assert.AreEqual(3, from); Assert.AreEqual(5, to, "뒤에서 앞으로 눌러도 구간이 뒤집히지 않는다");
+            BandPractice.PickBar(7, ref from, ref to);
+            Assert.AreEqual(7, from); Assert.AreEqual(7, to);
+            BandPractice.PickBar(7, ref from, ref to);
+            Assert.AreEqual(7, from); Assert.AreEqual(7, to, "같은 칸을 다시 누르면 그대로 한 칸");
+            BandPractice.PickBar(9, ref from, ref to);
+            Assert.AreEqual(7, from); Assert.AreEqual(9, to);
+        }
+
+        [Test]
         public void TrimKeepsOnlyNotesInRange()
         {
             var chart = new List<BandChartNote>();
