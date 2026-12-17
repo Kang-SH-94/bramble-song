@@ -203,6 +203,7 @@ namespace BrambleSong.Tests
             // 테이밍 결과 창(TameResultWindow) 아이콘
             foreach (var key in TameResultRules.IconKeys)
                 Assert.IsTrue(byName.ContainsKey(key), key + " 그림이 없다");
+            Assert.IsTrue(byName.ContainsKey(BandResultRules.IconHold), "공연 결과 홀드 아이콘이 없다");
         }
 
         [Test]

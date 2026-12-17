@@ -1203,3 +1203,7 @@ tame.result.ranch	목장에 두면 하루	At the ranch, daily	牧場で1日	放�
 tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
 tame.result.ranch_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
+band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
+band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
+band.result.score	점수	Score	スコア	分数
+band.result.hold	홀드	Hold	ホールド	长按
