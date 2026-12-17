@@ -12,7 +12,8 @@ namespace BrambleSong.Village
     {
         [SerializeField, Tooltip("판정 글이 떠 있는 시간(초)")] private float judgeShowSeconds = 0.45f;
         [SerializeField, Tooltip("노트를 맞혔을 때 이펙트(빛기둥·퍼지는 테·불티)가 이어지는 시간(초)")] private float hitFxSeconds = 0.34f;
-        [SerializeField, Tooltip("맞힘 빛기둥 높이(논리 픽셀)")] private float hitBeamHeight = 96f;
+        [SerializeField, Tooltip("맞힘 빛기둥 높이(논리 픽셀). 길 전체를 덮으면 위 노트를 가려서 판정선 근처만 비춘다")] private float hitBeamHeight = 56f;
+        [SerializeField, Tooltip("키를 누르고 있을 때 판정선 위로 번지는 빛 높이(논리 픽셀)")] private float pressGlowHeight = 40f;
         [SerializeField, Tooltip("맞힘 불티가 날아가는 거리(논리 픽셀)")] private float sparkDistance = 30f;
 
         // 불티가 날아가는 방향(위쪽 부채꼴). 완벽은 8개 모두, 좋아요는 앞 5개만.
@@ -189,7 +190,8 @@ namespace BrambleSong.Village
                     UiSkin.Fill(new Rect(Mathf.Round(lx - gap / 2), lanes.y, Mathf.Max(1, s * 0.5f), lanes.yMax - lanes.y), new Color(CalmCabinet.Brass.r, CalmCabinet.Brass.g, CalmCabinet.Brass.b, 0.35f));
                 }
                 else if (col > 0) UiSkin.Fill(new Rect(Mathf.Round(lx), lanes.y, Mathf.Max(1, s * 0.5f), judgeY - lanes.y), new Color(1, 1, 1, 0.07f));
-                if (down) UiSkin.Fill(new Rect(lx, lanes.y, colW, judgeY - lanes.y), new Color(laneColor.r, laneColor.g, laneColor.b, 0.16f));
+                // 누름 빛은 판정선 바로 위만 짧게, 위로 갈수록 흐려지게(길 전체를 칠하면 눈이 아프고 내려오는 노트를 가린다는 소감).
+                if (down) SoftColumn(lx + 2 * s, colW - 4 * s, judgeY, Mathf.Min(pressGlowHeight * s, judgeY - lanes.y), laneColor, 0.22f, s);
                 var cell = new Rect(lx, keyRow.y, colW, keyRow.height);
                 CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(key), "", laneColor, down, s, keyStyle, nameStyle);
                 if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
@@ -310,6 +312,22 @@ namespace BrambleSong.Village
         /// 노트를 맞힌 칸마다: 판정선에서 위로 옅어지는 빛기둥, 달래기와 같은 둥근 고리(CalmCabinet.HitFx) + 크게 퍼지는 고리, 위로 튀는 불티.
         /// 완벽(과 홀드 끝까지)은 금빛에 불티를 더 많이. 번쩍임 없이 0.34초 동안 부드럽게 옅어진다(작업 규칙 10번: 눈이 편하게).
         /// </summary>
+        // 아래(bottomY)가 가장 진하고 위로 갈수록 (1-t)² 으로 흐려지는 빛 기둥.
+        // 2 논리 픽셀 띠로 나눠 그린다: 1픽셀마다 그리면 8길×맞힘 때 그리기 수가 너무 많아지고, 2픽셀이면 눈에 계단이 안 보인다.
+        private static void SoftColumn(float x, float w, float bottomY, float height, Color c, float peakAlpha, float s)
+        {
+            if (height <= 0 || w <= 0 || peakAlpha <= 0) return;
+            float step = Mathf.Max(1f, Mathf.Round(2 * s));
+            int bands = Mathf.CeilToInt(height / step);
+            for (int i = 0; i < bands; i++)
+            {
+                float t = (i + 0.5f) / bands;
+                float a = peakAlpha * (1f - t) * (1f - t);
+                float y = bottomY - (i + 1) * step;
+                UiSkin.Fill(new Rect(Mathf.Round(x), Mathf.Round(y), Mathf.Round(w), step), new Color(c.r, c.g, c.b, a));
+            }
+        }
+
         private void DrawHitFx(Rect lanes, float laneW, float judgeY, double now, float s)
         {
             if (blind) return; // 블라인드: 맞힘 여부를 화면으로 알리지 않는다
@@ -325,13 +343,10 @@ namespace BrambleSong.Village
                 float cx = LaneX(lanes, lane, laneW, s) + laneW / 2;
                 var center = new Vector2(Mathf.Round(cx), judgeY);
 
-                // 1) 빛기둥: 세 겹으로 아래가 진하고 위로 옅게.
-                for (int b = 0; b < 3; b++)
-                {
-                    float h = Mathf.Round(hitBeamHeight * s * (1f - b * 0.3f) * (0.6f + 0.4f * fade));
-                    float w = laneW - (4 + b * 4) * s;
-                    UiSkin.Fill(new Rect(Mathf.Round(cx - w / 2), judgeY - h, w, h), new Color(c.r, c.g, c.b, 0.1f * fade));
-                }
+                // 1) 빛기둥: 판정선 근처만 짧게, 위 끝은 줄마다 흐려져 딱 잘린 모서리가 없다.
+                float beamH = Mathf.Min(hitBeamHeight * s * (0.7f + 0.3f * fade), judgeY - lanes.y);
+                float beamW = laneW - 10 * s;
+                SoftColumn(Mathf.Round(cx - beamW / 2), beamW, judgeY, beamH, c, 0.32f * fade, s);
                 // 2) 둥근 고리: 달래기 맞춤 효과 + 완벽이면 한 겹 더 크게 퍼진다.
                 CalmCabinet.HitFx(center, c, k, s);
                 if (great) CalmCabinet.RingAt(center, 24 + k * 22, new Color(c.r, c.g, c.b, 0.6f * fade), s);
