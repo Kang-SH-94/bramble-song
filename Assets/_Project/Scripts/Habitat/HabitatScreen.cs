@@ -26,7 +26,16 @@ namespace BrambleSong
                 var c = go.AddComponent<HabitatController>();
                 go.AddComponent<HabitatScreen>().ctrl = c;
                 var root = GameRoot.Instance;
-                c.Begin(root, root.PendingHabitat, root.Day.CurrentSlot);
+                // 모든 들어가는 길이 지나는 입구에서 잠금을 한 번 더 본다(HabitatUnlockRules.SafeEntry). 걸리면 그 길이 검사를 빠뜨린 것: 일지에 남긴다.
+                var target = HabitatUnlockRules.SafeEntry(root.Save, root.PendingHabitat);
+                if (target != root.PendingHabitat)
+                {
+                    PlayJournal.Write("해금우회", "잠긴 " + root.PendingHabitat + "에 들어가려 함 → " + target + "로 바꿈");
+                    Debug.LogWarning("[해금] 잠긴 서식지로 가는 길이 잠금 검사를 빠뜨렸어요: " + root.PendingHabitat);
+                    HabitatZoneTravel.Set(0, ZoneExitKind.Village, null);
+                    root.PendingHabitat = target;
+                }
+                c.Begin(root, target, root.Day.CurrentSlot);
                 return go;
             };
         }
@@ -70,9 +79,10 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
             if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert) DrawNotices(root, area, s);
+            // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
+            if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -622,6 +632,9 @@ namespace BrambleSong
                 float w = Hud.TextWidth(g.Text, st) + 12 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(p.x - w / 2), Mathf.Round(p.y - h), w, h);
                 if (!area.Overlaps(r)) continue;
+                // 떠 있는 말풍선·고정 칸과 겹치면 그 위 빈자리로 올리고, 자기 칸도 적어 다음 알림끼리 쌓이지 않게 한다.
+                r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+                avoid.Reserve(r.x, r.y, r.width, r.height);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.PlainBox(r, 0.75f);
                 st.normal.textColor = UiSkin.Good;

@@ -49,9 +49,9 @@ RULES = [
     ("band.practice.again", 135), ("band.practice.once", 135), ("band.practice.from_mark", 120), ("band.practice.to_mark", 120),
     ("band.practice.only_mark", 120), ("band.practice.calib_hint", 300), ("band.practice.calib_button", 200), ("band.practice.start", 187),
     ("band.practice.step_", 250),
-    # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120)
+    # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120). 빠르기 버튼 다섯 = 약 114, 이름 뒤 " 150%" 자리를 빼서 72
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
-    ("band.tone.", 116), ("band.tempo.", 180), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
+    ("band.tone.", 116), ("band.tempo.", 72), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
     ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
     ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940),
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.

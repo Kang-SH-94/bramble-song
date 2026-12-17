@@ -313,6 +313,9 @@ namespace BrambleSong.Logic
             if (data.CompanionIds == null) data.CompanionIds = new List<int>();
             if (data.OwnedInstruments == null || data.OwnedInstruments.Count == 0) data.OwnedInstruments = new List<Instrument> { Instrument.Flute };
             if (data.BuildingLevels == null || data.BuildingLevels.Count == 0) data.BuildingLevels = SaveData.NewBuildingLevels();
+            // 악기 등급·소리 버전 칸(비어 있으면 1등급·나무로 읽는다). 빠져 있어 null 저장에서 등급을 올리면 멈출 수 있었다(SaveMigrateFieldsTests).
+            if (data.InstrumentGrades == null) data.InstrumentGrades = new List<int>();
+            if (data.InstrumentVersions == null) data.InstrumentVersions = new List<int>();
             if (data.Materials == null) data.Materials = new List<int>();
             if (data.GatheredSpots == null) data.GatheredSpots = new List<int>();
             if (data.Dex == null) data.Dex = new List<DexEntry>();

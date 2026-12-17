@@ -132,11 +132,9 @@ namespace BrambleSong.UI
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, true);
             }
             double now = Time.realtimeSinceStartupAsDouble;
-            if (confirm.IsArmed(ToTitle, now) || confirm.IsArmed(Quit, now))
-            {
-                var note = new UiRect(0, panel.Bottom + 6, MenuDraw.LogicalWidth, 20);
-                MenuDraw.Text(note, leaveText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            }
+            // 확인 안내는 그 줄 옆 칸에 띄운다(판 아래면 아래 키 안내 띠에 가린다, 타이틀 "새로 시작" 지적과 같은 문제).
+            if (confirm.IsArmed(ToTitle, now)) MenuDraw.SideNote(panel, rects[ToTitle], leaveText, MenuDraw.AccentText);
+            else if (confirm.IsArmed(Quit, now)) MenuDraw.SideNote(panel, rects[Quit], leaveText, MenuDraw.AccentText);
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             var bar = MenuLayout.BottomBar(w, h);
             MenuDraw.KeyStrip(bar);

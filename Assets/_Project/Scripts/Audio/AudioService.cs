@@ -82,6 +82,8 @@ namespace BrambleSong.Audio
 
         private AudioSource[] scheduled;
         private int nextScheduled;
+        // 예약 효과음 자리마다 시작·끝 소리 시각(VoiceStealRules: 아직 안 울린 예약 효과음을 빼앗지 않게).
+        private double[] scheduledStart, scheduledUntil;
 
         // 공연 완성곡 갈래(파트마다 하나, BandPart 번호 순). 같은 dspTime에 함께 시작해 한 곡처럼 들린다.
         private AudioSource[] bandStems;
@@ -89,7 +91,9 @@ namespace BrambleSong.Audio
         private readonly float[] stemTarget = new float[5];
 
         private AudioSource[] phraseVoices;
-        private int nextPhrase;
+        private int nextPhrase, lastPhrase;
+        // 자리마다 음이 울리기 시작하는(한) 소리 시각과 다 울리는 시각. 빈 자리·오래된 음을 골라 쓰는 데 쓴다(VoiceStealRules).
+        private double[] phraseStart, phraseUntil;
         // 긴 음(피리 긴 파일) 자리마다: 줄이기 시작할 dspTime(0 = 없음), 원래 음량, 자리를 다시 쓴 횟수(오래된 손잡이 무시용).
         private double[] phraseEnd;
         private float[] phraseVolume;
@@ -429,7 +433,7 @@ namespace BrambleSong.Audio
             if (s == null) return;
             var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi), Tier(instrument)));
             if (clip == null) return;
-            var src = s.TakePhraseVoice();
+            var src = s.TakePhraseVoice(dspTime, clip, 1f);
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * s.sfxGain;
             src.pitch = 1f;
@@ -448,7 +452,7 @@ namespace BrambleSong.Audio
             int anchor = CalmCueBook.Anchor(tone, midi, out pitch);
             var clip = s.Clip(s.ToneKeyCached(tone, anchor));
             if (clip == null) return;
-            var src = s.TakePhraseVoice();
+            var src = s.TakePhraseVoice(dspTime, clip, pitch);
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume) * s.sfxGain;
             src.pitch = pitch;
@@ -496,8 +500,8 @@ namespace BrambleSong.Audio
                 ScheduleNote(instrument, midi, dspTime, volume);
                 return -1;
             }
-            int i = s.nextPhrase;
-            var src = s.TakePhraseVoice();
+            var src = s.TakePhraseVoice(dspTime, clip, pitch);
+            int i = s.lastPhrase;
             src.clip = clip;
             float v = Mathf.Clamp01(volume) * s.sfxGain;
             src.volume = v;
@@ -525,8 +529,8 @@ namespace BrambleSong.Audio
             }
             var clip = s.Clip(s.NoteKeyCached(instrument, PhraseBook.FitRange(midi), tier));
             if (clip == null) return;
-            int i = s.nextPhrase;
-            var src = s.TakePhraseVoice();
+            var src = s.TakePhraseVoice(dspTime, clip, 1f);
+            int i = s.lastPhrase;
             src.clip = clip;
             float v = Mathf.Clamp01(volume) * s.sfxGain;
             src.volume = v;
@@ -559,6 +563,7 @@ namespace BrambleSong.Audio
             {
                 s.phraseVoices[i].Stop();
                 s.phraseEnd[i] = 0;
+                s.phraseUntil[i] = 0; // 빈 자리로 돌려 다음 예약이 먼저 쓰게
             }
         }
 
@@ -647,6 +652,10 @@ namespace BrambleSong.Audio
             phraseEnd = new double[PhraseVoices];
             phraseVolume = new float[PhraseVoices];
             phraseGeneration = new int[PhraseVoices];
+            phraseStart = new double[PhraseVoices];
+            phraseUntil = new double[PhraseVoices];
+            scheduledStart = new double[ScheduledVoices];
+            scheduledUntil = new double[ScheduledVoices];
             ReadGains();
         }
 
@@ -760,16 +769,24 @@ namespace BrambleSong.Audio
             return clip;
         }
 
-        /// <summary>다음 토막 소리 자리를 꺼낸다. 앞 소리를 멈추고 긴 음 표시를 지운다(손잡이는 세대가 바뀌어 무효).</summary>
-        private AudioSource TakePhraseVoice()
+        /// <summary>
+        /// 토막 소리 자리를 하나 꺼낸다(VoiceStealRules: 빈 자리 → 울린 지 오래된 음 → 가장 먼저 울릴 음 순).
+        /// 예전엔 차례대로 돌려 써서, 빽빽한 곡에서 아직 울리지 않은 예약 음을 빼앗아 음이 빠졌다.
+        /// 앞 소리를 멈추고 긴 음 표시를 지운다(손잡이는 세대가 바뀌어 무효). 고른 번호는 lastPhrase.
+        /// </summary>
+        private AudioSource TakePhraseVoice(double dspTime, AudioClip clip, float pitch)
         {
-            int i = nextPhrase;
-            nextPhrase = (nextPhrase + 1) % phraseVoices.Length;
+            int i = VoiceStealRules.Pick(phraseStart, phraseUntil, AudioSettings.dspTime, nextPhrase);
+            if (i < 0) i = nextPhrase;
+            nextPhrase = (i + 1) % phraseVoices.Length;
+            lastPhrase = i;
             var src = phraseVoices[i];
             src.Stop();
             src.pitch = 1f;
             phraseEnd[i] = 0;
             phraseGeneration[i] = (phraseGeneration[i] + 1) & 0xFFFFF;
+            phraseStart[i] = dspTime;
+            phraseUntil[i] = dspTime + (clip != null ? clip.length / Mathf.Max(0.05f, pitch) : 0.5);
             return src;
         }
 
@@ -881,8 +898,13 @@ namespace BrambleSong.Audio
         {
             var clip = Clip(key);
             if (clip == null) return;
-            var src = scheduled[nextScheduled];
-            nextScheduled = (nextScheduled + 1) % scheduled.Length;
+            int i = VoiceStealRules.Pick(scheduledStart, scheduledUntil, AudioSettings.dspTime, nextScheduled);
+            if (i < 0) i = nextScheduled;
+            nextScheduled = (i + 1) % scheduled.Length;
+            scheduledStart[i] = dspTime;
+            scheduledUntil[i] = dspTime + clip.length / Mathf.Max(0.05f, pitch);
+            var src = scheduled[i];
+            src.Stop();
             src.clip = clip;
             src.volume = volume;
             src.pitch = pitch;

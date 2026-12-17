@@ -25,6 +25,11 @@ namespace BrambleSong
         private static readonly HashSet<long> spilled = new HashSet<long>();
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int suppress;
+        // suppress를 센 프레임. 프레임이 바뀌면 0으로 되돌린다.
+        // 왜: BeginAllowEdge와 EndAllowEdge 사이(굴림 칸 그리기 등)에서 예외가 나면 End가 안 불려 suppress가 남고,
+        //     그 Play 내내 칸넘침·겹침 검사가 소리 없이 꺼진다. Begin·End는 한 OnGUI 안에서 짝을 이루므로 프레임마다 비워도 된다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int suppressFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -34,6 +39,7 @@ namespace BrambleSong
             reported.Clear();
             spilled.Clear();
             suppress = 0;
+            suppressFrame = -1;
         }
 
         /// <summary>이번 프레임 판 목록. 다른 프레임 것이 남아 있으면 비우고 돌려준다.</summary>
@@ -51,7 +57,7 @@ namespace BrambleSong
         {
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
-            if (suppress > 0) return; // 잘라 그리는 칸 안: 좌표가 칸 기준이라 판 목록에 섞지 않는다
+            if (Suppressed) return; // 잘라 그리는 칸 안: 좌표가 칸 기준이라 판 목록에 섞지 않는다
             var z = Current;
             int before = z.Count;
             z.Add(r.x, r.y, r.width, r.height, GUI.depth, floating);
@@ -67,7 +73,7 @@ namespace BrambleSong
         public static void CheckInside(Rect drawn, string what)
         {
 #if UNITY_EDITOR || DEBUG
-            if (suppress > 0) return;
+            if (Suppressed) return;
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             int i = Current.Spill(drawn.x, drawn.y, drawn.width, drawn.height, GUI.depth);
@@ -86,11 +92,18 @@ namespace BrambleSong
         public static void CheckText(Rect r, string text, GUIStyle style)
         {
 #if UNITY_EDITOR || DEBUG
-            if (suppress > 0 || string.IsNullOrEmpty(text)) return;
+            if (Suppressed || string.IsNullOrEmpty(text)) return;
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             float w, h;
-            if (style.wordWrap) { w = r.width; h = Hud.TextHeight(text, style, r.width); }
+            if (style.wordWrap)
+            {
+                // 줄바꿈 글이라도 한 줄에 들어가면 실제 글 너비로 잰다. 칸 너비를 그대로 쓰면 넓게 잡은 칸(가운데 정렬 연출 글)이
+                // 글은 판 안인데도 "칸넘침"으로 적혔다(12-17 일지 "마음이 통했어요!" 704px 칸 > 680px 판).
+                float one = Hud.TextWidth(text, style);
+                if (one <= r.width && text.IndexOf('\n') < 0) { w = one; h = style.lineHeight + style.padding.vertical; }
+                else { w = r.width; h = Hud.TextHeight(text, style, r.width); }
+            }
             else
             {
                 w = Hud.TextWidth(text, style);
@@ -137,8 +150,19 @@ namespace BrambleSong
             Current.NewLayer();
         }
 
-        public static void BeginAllowEdge() { suppress++; }
-        public static void EndAllowEdge() { if (suppress > 0) suppress--; }
+        public static void BeginAllowEdge() { SyncSuppressFrame(); suppress++; }
+        public static void EndAllowEdge() { SyncSuppressFrame(); if (suppress > 0) suppress--; }
+
+        /// <summary>지금 검사를 쉬는 중인지(BeginAllowEdge 안). 지난 프레임에 남은 값은 버린다.</summary>
+        private static bool Suppressed { get { SyncSuppressFrame(); return suppress > 0; } }
+
+        private static void SyncSuppressFrame()
+        {
+            int f = Time.frameCount;
+            if (suppressFrame == f) return;
+            suppressFrame = f;
+            suppress = 0;
+        }
 
         private static void Report(ZoneBox a, ZoneBox b)
         {

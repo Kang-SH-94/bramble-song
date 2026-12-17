@@ -480,6 +480,14 @@ namespace BrambleSong
             PlayJournal.Write("무리", "덤: 한 마리가 덤불에 숨음");
         }
 
+        /// <summary>꾈 수 있는 무리 중 가장 가까운 한 마리까지 거리. 꾈 무리가 없으면 double.MaxValue("악기 꺼내기" 안내 판단용).</summary>
+        public double LurableHerdDistance(Vector2 player)
+        {
+            if (!HerdLurable) return double.MaxValue;
+            float d = NearestHerd(player);
+            return d == float.MaxValue ? double.MaxValue : d;
+        }
+
         private float NearestHerd(Vector2 player)
         {
             float nearest = float.MaxValue;

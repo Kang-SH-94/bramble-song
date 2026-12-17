@@ -30,6 +30,14 @@ namespace BrambleSong.Logic
         /// <summary>합주 게이지가 다 차는 데 필요한 맞힌 대답(1단계)·노트 점수(2단계) 수.</summary>
         public const int DuelGaugeMax = 6;
         public const int ConcertGaugeMax = 16;
+        /// <summary>장막을 풀어 주는 속성 동료(ElementRules 고리)와 오면 1단계 합주 게이지가 이만큼만 차면 된다.</summary>
+        public const int ElementDuelGaugeMax = 3;
+
+        /// <summary>1단계 합주 게이지 크기. 속성이 맞는 동료면 절반(맞는 동료가 없어도 이길 수 있게 원래 값은 그대로).</summary>
+        public static int DuelGaugeFor(bool elementMatch)
+        {
+            return elementMatch ? ElementDuelGaugeMax : DuelGaugeMax;
+        }
 
         /// <summary>가시 갑옷: 편안함이 이만큼만 찬다.</summary>
         public const double ThornsGain = 0.5;
@@ -130,6 +138,8 @@ namespace BrambleSong.Logic
         public readonly BossDefense Defense;
         /// <summary>함께 온 동료 종(합주 스킬을 쓰는 라비). 없으면 null(스킬 없이 버텨서 이길 수 있다).</summary>
         public readonly string CompanionSpeciesId;
+        /// <summary>함께 온 동료 속성이 이 서식지 우두머리 장막을 푸는 속성인지(ElementRules 기능 스위치가 켜졌을 때만).</summary>
+        public readonly bool ElementMatch;
 
         public BossStage Stage { get; private set; }
         /// <summary>합주 게이지(0 ~ GaugeMax).</summary>
@@ -149,12 +159,13 @@ namespace BrambleSong.Logic
             Habitat = habitat;
             Defense = TrailBossRules.DefenseFor(habitat);
             CompanionSpeciesId = companionSpeciesId;
+            ElementMatch = ElementRules.Enabled && ElementRules.CompanionClearsHabitat(companionSpeciesId, habitat);
             Stage = BossStage.Duel;
             SkillAt = -100;
             SoloUntil = -100;
         }
 
-        public int GaugeMax { get { return Stage == BossStage.Duel ? TrailBossRules.DuelGaugeMax : TrailBossRules.ConcertGaugeMax; } }
+        public int GaugeMax { get { return Stage == BossStage.Duel ? TrailBossRules.DuelGaugeFor(ElementMatch) : TrailBossRules.ConcertGaugeMax; } }
         public float GaugeFill { get { return GaugeMax > 0 ? System.Math.Min(1f, (float)Gauge / GaugeMax) : 0f; } }
         public bool HasCompanion { get { return !string.IsNullOrEmpty(CompanionSpeciesId); } }
         public bool CanCast { get { return HasCompanion && Gauge >= GaugeMax && (Stage == BossStage.Duel ? !DefenseBroken : Stage == BossStage.Concert); } }

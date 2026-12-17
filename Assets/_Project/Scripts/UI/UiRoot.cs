@@ -39,6 +39,7 @@ namespace BrambleSong.UI
             var go = new GameObject("UiRoot");
             DontDestroyOnLoad(go);
             go.AddComponent<UiRoot>();
+            go.AddComponent<FocusNoticeGui>(); // "누르면 이어서" 안내는 모든 창보다 앞에서 따로 그린다
         }
 
         private void Awake()
@@ -174,17 +175,10 @@ namespace BrambleSong.UI
                     for (int i = first; i < stack.Count; i++) stack[i].Draw();
                 if (!PauseService.Has(PauseReason.FocusLost)) Top.HandleMouse(e);
             }
-
-            if (PauseService.Has(PauseReason.FocusLost) && e.type == EventType.Repaint) DrawFocusNotice();
+            // "누르면 이어서" 안내는 FocusNoticeGui가 모든 창보다 앞(GuiOrder.FocusNotice)에서 그린다.
         }
 
-        private void DrawFocusNotice()
-        {
-            MenuDraw.Backdrop(MenuDraw.BackdropColor);
-            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            var box = new UiRect(w / 2 - 150, h / 2 - 20, 300, 40);
-            MenuDraw.Panel(box);
-            MenuDraw.Text(box, focusText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.TextColor);
-        }
+        /// <summary>포커스를 잃었을 때 띄우는 안내 글(언어가 바뀌면 RefreshAll이 다시 만든다).</summary>
+        internal string FocusText { get { return focusText; } }
     }
 }

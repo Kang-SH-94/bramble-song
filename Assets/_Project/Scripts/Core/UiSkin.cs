@@ -299,6 +299,9 @@ namespace BrambleSong
         /// <summary>화면 아래 조작 안내 띠(어두운 바탕 + 위쪽 나무색 선).</summary>
         public static void Strip(Rect r, float px)
         {
+            // 키 안내 띠도 판 자리로 적는다(HudZones). 안 적으면 띠에 가린 창·안내가 "화면겹침"으로 안 잡혀
+            // 사용자가 사진으로 알려 줄 때까지 몰랐다(타이틀 "새로 시작" 경고가 띠에 가린 PR 394). 떠 있는 안내도 이제 띠를 비킨다.
+            HudZones.Mark(r);
             Fill(r, StripFill);
             Fill(new Rect(r.x, r.y, r.width, px), WoodDark);
         }
@@ -354,9 +357,13 @@ namespace BrambleSong
         /// <summary>글 둘레에 어두운 선을 둘러 그린다(밝은 배경 위 제목이 묻히지 않게). 8방향 1픽셀.</summary>
         public static void OutlinedLabel(Rect r, string text, GUIStyle style, Color color, float px)
         {
+            // 테 그림자 8장은 칸 넘침 검사에서 뺀다: 본 글보다 2px씩 비켜 그려서, 칸 끝에 맞춘 글도 "칸넘침"으로 잘못 적혔다
+            // (12-17 일지: 테이밍 게이지 "편안함"·"0%", 결과 리본 "길들였어요!"가 판 밖 5px로 수백 줄). 본 글 한 장만 검사한다.
+            HudZones.BeginAllowEdge();
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                     if (dx != 0 || dy != 0) Label(new Rect(r.x + dx * 2 * px, r.y + dy * 2 * px, r.width, r.height), text, style, Outline);
+            HudZones.EndAllowEdge();
             Label(r, text, style, color);
         }
     }

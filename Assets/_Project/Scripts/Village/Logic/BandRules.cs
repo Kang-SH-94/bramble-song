@@ -49,6 +49,8 @@ namespace BrambleSong.Logic
         public const int MaxSeats = 5;
         public const int PartCount = 5;
         public const int ComboCount = 9;
+        // 궁합이 서는 마리 수. 궁합 설명 글(band.combo.*.desc)의 "둘·셋 이상"과 같아야 한다(RuleTextNumbersTests).
+        public const int HometownMin = 3, OneVoiceMin = 3, DuetMin = 2, BigBeatMin = 2, NightChorusMin = 3;
 
         /// <summary>공연에 선 라비가 받는 경험치.</summary>
         public const int ConcertExp = 6;
@@ -251,14 +253,14 @@ namespace BrambleSong.Logic
             for (int i = 0; i < PartCount; i++) if (partCount[i] == 0) all = false;
             if (all) result.Add(BandCombo.FullBand);
             for (int i = 0; i < habitatCount.Length; i++)
-                if (habitatCount[i] >= 3) { result.Add(BandCombo.Hometown); break; }
+                if (habitatCount[i] >= HometownMin) { result.Add(BandCombo.Hometown); break; }
             int n = members.Count;
-            if (n >= 3 && (flute == n || drum == n || harp == n)) result.Add(BandCombo.OneVoice);
-            if (partCount[(int)BandPart.Melody] >= 2) result.Add(BandCombo.Duet);
+            if (n >= OneVoiceMin && (flute == n || drum == n || harp == n)) result.Add(BandCombo.OneVoice);
+            if (partCount[(int)BandPart.Melody] >= DuetMin) result.Add(BandCombo.Duet);
             if (starLead) result.Add(BandCombo.StarSolo);
-            if (partCount[(int)BandPart.Rhythm] >= 2) result.Add(BandCombo.BigBeat);
+            if (partCount[(int)BandPart.Rhythm] >= BigBeatMin) result.Add(BandCombo.BigBeat);
             if (partCount[(int)BandSongBook.Get(song).FeaturedPart] > 0) result.Add(BandCombo.SongMatch);
-            if (n >= 3 && night == n) result.Add(BandCombo.NightChorus);
+            if (n >= NightChorusMin && night == n) result.Add(BandCombo.NightChorus);
         }
 
         public static double TotalBonus(IList<BandCombo> combos)

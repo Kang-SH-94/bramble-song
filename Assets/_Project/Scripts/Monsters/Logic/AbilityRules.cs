@@ -37,6 +37,9 @@ namespace BrambleSong.Logic
             };
         }
 
+        /// <summary>이슬달팽이·조약돌두더지가 서식지를 나올 때 가져오는 재료 수(도감 능력 글 "1개"와 같아야 한다, RuleTextNumbersTests).</summary>
+        public const int GiftAmount = 1;
+
         /// <summary>서식지를 나올 때 동료가 가져오는 재료. 없으면 false.</summary>
         public static bool LeaveGift(CompanionAbility ability, out CraftMaterial kind)
         {
