@@ -99,5 +99,32 @@ namespace BrambleSong.Tests
             Assert.IsTrue(ElementRules.IsHome("mole", HabitatId.Cave));
             Assert.IsFalse(ElementRules.IsHome("mole", HabitatId.Spring));
         }
+        [Test]
+        public void FavoriteBonusOnlyForTheElementsPhrase()
+        {
+            Assert.AreEqual(ElementRules.FavoriteLikeWeight, ElementRules.FavoriteBonus(LabiElement.Earth, PhraseKind.Fall));
+            Assert.AreEqual(0, ElementRules.FavoriteBonus(LabiElement.Earth, PhraseKind.Trill));
+        }
+
+        [Test]
+        public void MatchingCompanionHalvesBossDuelGauge()
+        {
+            // 동굴(흙) 우두머리의 가시는 물 동료(이슬달팽이)가 무르게 한다. 맞는 동료면 게이지가 절반.
+            Assert.IsTrue(ElementRules.CompanionClearsHabitat("snail", HabitatId.Cave));
+            Assert.IsFalse(ElementRules.CompanionClearsHabitat("mole", HabitatId.Cave));
+            Assert.IsFalse(ElementRules.CompanionClearsHabitat(null, HabitatId.Cave));
+            Assert.Less(TrailBossRules.DuelGaugeFor(true), TrailBossRules.DuelGaugeFor(false));
+            Assert.AreEqual(TrailBossRules.DuelGaugeMax, TrailBossRules.DuelGaugeFor(false), "맞는 동료가 없으면 원래 값");
+        }
+
+        [Test]
+        public void SwitchOffKeepsBossGaugeUnchanged()
+        {
+            // 기능 스위치가 꺼져 있으면 지금 게임과 똑같아야 한다.
+            if (ElementRules.Enabled) Assert.Ignore("스위치가 켜져 있음");
+            var b = new BossDuelState(HabitatId.Cave, "snail");
+            Assert.IsFalse(b.ElementMatch);
+            Assert.AreEqual(TrailBossRules.DuelGaugeMax, b.GaugeMax);
+        }
     }
 }

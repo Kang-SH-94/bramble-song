@@ -131,6 +131,24 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>테이밍 빈 박에 그 라비 속성이 좋아하는 가락을 불면 더하는 "좋아함" 무게(기분 취향 좋아함 하나의 절반).</summary>
+        public const double FavoriteLikeWeight = 0.5;
+
+        /// <summary>
+        /// 테이밍 빈 박 가락이 라비 속성의 좋아하는 가락이면 더할 "좋아함" 무게, 아니면 0.
+        /// 기능 스위치와 상관없는 계산이라 테스트할 수 있다. 부르는 쪽(CalmSession)이 Enabled를 본다.
+        /// </summary>
+        public static double FavoriteBonus(LabiElement e, PhraseKind kind)
+        {
+            return FavoritePhrase(e) == kind ? FavoriteLikeWeight : 0;
+        }
+
+        /// <summary>동료가 우두머리(그 서식지 속성)의 장막을 풀 수 있는지. 동료가 없으면 false.</summary>
+        public static bool CompanionClearsHabitat(string companionId, HabitatId habitat)
+        {
+            return !string.IsNullOrEmpty(companionId) && Clears(ElementOf(companionId), OfHabitat(habitat));
+        }
+
         /// <summary>동료가 자기 속성 지역에 가면 능력이 한 단계 세지는지(고향 효과).</summary>
         public static bool IsHome(string companionId, HabitatId habitat)
         {
