@@ -89,6 +89,8 @@ namespace BrambleSong.Logic
         public const double GoodWindow = 0.13;
         /// <summary>이 거리 안에 음표가 없으면 "헛누름".</summary>
         public const double StrayWindow = 0.25;
+        /// <summary>(몸짓 방식) 대답 첫 박 앞 이 박 수 안에 누르면 세기 마디라도 "너무 빨라요"를 알린다(벌점 없음).</summary>
+        public const double EarlyAnswerHintBeats = 0.5;
         public const int WarmupNotes = 2;
         public const int HarmonyCombo = 8;
         public const double GoodRatio = 0.7;
@@ -671,7 +673,18 @@ namespace BrambleSong.Logic
             {
                 // 괴물이 부르는 중에 끼어들었다. 쉬움은 벌점 없이 소리만 난다.
                 // 세기 마디는 판정 없이 지나간다(가락 소리만 난다).
-                if (inCountIn) return o;
+                if (inCountIn)
+                {
+                    // 대답 첫 박 바로 앞(반 박 안)에 누른 것은 대답을 하려다 일찍 누른 것이다. 벌점 없이 "너무 빨라요"만 알린다.
+                    // 왜: 예전엔 아무 표시 없이 버려져, 소리는 나는데 몸짓이 안 들어가 성공이 안 났다(솜털쥐 로그: 네 번 모두 0.15~0.25초 일찍).
+                    double toAnswer = (beat - GestureRules.AnswerStart) * gestureSpb;
+                    if (toAnswer >= -EarlyAnswerHintBeats * gestureSpb)
+                    {
+                        o.Judgement = Judgement.Stray;
+                        o.Offset = toAnswer;
+                    }
+                    return o;
+                }
                 o.Judgement = Judgement.Interrupt;
                 o.Failed = AddAlert(Tier.InterruptPenalty);
                 return o;

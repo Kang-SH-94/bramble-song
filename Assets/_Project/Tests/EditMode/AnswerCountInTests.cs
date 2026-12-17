@@ -68,5 +68,22 @@ namespace BrambleSong.Tests
             Assert.AreEqual(alert, s.Alert.Value, 1e-9);
             Assert.IsTrue(s.Notes.All(n => !n.Judged), "대답 노트를 미리 써 버리지 않는다");
         }
+
+        [Test]
+        public void PressingJustBeforeAnswerSaysTooEarly()
+        {
+            // 솜털쥐 로그(12-17): 대답 첫 박보다 0.15~0.25초 일찍 누른 것이 아무 표시 없이 버려져 성공이 안 났다.
+            var s = New("mouse");
+            double spb = s.SecondsPerBeat;
+            double answerAt = s.CycleStart(0) + GestureRules.AnswerStart * spb;
+            s.Tick(answerAt - 0.3);
+            double alert = s.Alert.Value;
+            var o = s.Play(0, answerAt - 0.2);
+            Assert.AreEqual(Judgement.Stray, o.Judgement, "일찍 누른 것을 알려야 한다");
+            Assert.Less(o.Offset, -0.1, "빠름으로 알린다");
+            Assert.IsFalse(o.Failed);
+            Assert.AreEqual(alert, s.Alert.Value, 1e-9, "세기 마디라 벌점은 없다");
+            Assert.IsTrue(s.Notes.All(n => !n.Judged), "대답 노트는 남아 있어 다시 누를 수 있다");
+        }
     }
 }
