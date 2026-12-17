@@ -1,0 +1,92 @@
+// 역할: 튜토리얼 설명 카드(도움말) 장면 그림 표(TutorialArt) 검사 — 모든 카드에 그림이 있고, 쓰는 그림 키가 원본에 있고, 칸 안에 들어가고, 앞뒤 순서가 맞는지.
+using System.Collections.Generic;
+using System.IO;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class TutorialArtTests
+    {
+        private static Dictionary<string, PixelSprite> spriteOfKey;
+
+        private static void Load()
+        {
+            if (spriteOfKey != null) return;
+            var root = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory())
+                       ?? PixelArtSources.FindSourceRoot(TestContext.CurrentContext.TestDirectory);
+            Assert.IsNotNull(root, "그림 원본 폴더를 찾지 못했다");
+            spriteOfKey = new Dictionary<string, PixelSprite>();
+            foreach (var s in PixelArtSources.LoadAll(root))
+                foreach (var f in s.Frames) spriteOfKey[f.Key] = s;
+        }
+
+        [Test]
+        public void EveryCardHasScene()
+        {
+            var keys = TutorialFlow.CardTextKeys();
+            Assert.Greater(keys.Count, 5);
+            foreach (var k in keys) Assert.IsNotNull(TutorialArt.For(k), k + " 카드에 그림 장면이 없다");
+            Assert.IsNull(TutorialArt.For("tutorial.move")); // 짧은 안내 줄은 그림 없이
+        }
+
+        [Test]
+        public void EveryKeyExistsInArtSources()
+        {
+            // 없는 키는 게임에서 임시 색 덩어리로 보인다(오류 없음) → 여기서 잡는다
+            Load();
+            foreach (var textKey in TutorialArt.Keys)
+            {
+                var scene = TutorialArt.For(textKey);
+                Assert.IsTrue(spriteOfKey.ContainsKey(scene.Ground), textKey + ": 땅 " + scene.Ground);
+                foreach (var l in scene.Layers)
+                {
+                    for (int i = 0; i < l.FrameCount; i++)
+                        Assert.IsTrue(spriteOfKey.ContainsKey(l.FrameKey(i)), textKey + ": " + l.FrameKey(i));
+                    if (l.Shadow != null) Assert.IsTrue(spriteOfKey.ContainsKey("shadow." + l.Shadow), textKey + ": 그림자 " + l.Shadow);
+                    if (l.FrameCount > 1) Assert.Greater(l.Fps, 0f, textKey + ": " + l.Key + " 움직임 빠르기");
+                }
+            }
+        }
+
+        [Test]
+        public void LayersFitInsideBox()
+        {
+            // 가장자리 나무(틀 역할) 말고는 칸 밖으로 잘리면 안 된다 (작업 규칙 10번 UI: 잘리지 않게)
+            Load();
+            foreach (var textKey in TutorialArt.Keys)
+            {
+                foreach (var l in TutorialArt.For(textKey).Layers)
+                {
+                    if (l.MayCrop) continue;
+                    var s = spriteOfKey[l.FrameKey(0)];
+                    float w = s.Width / (float)s.Res, h = s.Height / (float)s.Res;
+                    float px = s.PivotX / (float)s.Res, py = s.PivotY / (float)s.Res;
+                    float cx = l.X * TutorialArt.ReferenceWidth;
+                    float left = cx - (l.Flip ? w - px : px);
+                    float bottom = l.Y - py, top = bottom + h;
+                    Assert.That(left >= 0 && left + w <= TutorialArt.ReferenceWidth, textKey + ": " + l.Key + " 가로가 칸 밖");
+                    Assert.That(bottom >= 0 && top <= TutorialArt.DesignHeight, textKey + ": " + l.Key + " 세로가 칸 밖");
+                }
+            }
+        }
+
+        [Test]
+        public void FartherLayersDrawFirst()
+        {
+            // 탑뷰: 먼(Y 큰) 것을 먼저 그려야 가까운 라비가 덤불 뒤로 숨지 않는다. 덮는 표시(음표·하트)는 맨 뒤.
+            foreach (var textKey in TutorialArt.Keys)
+            {
+                int lastY = int.MaxValue;
+                bool overlaySeen = false;
+                foreach (var l in TutorialArt.For(textKey).Layers)
+                {
+                    if (l.Overlay) { overlaySeen = true; continue; }
+                    Assert.IsFalse(overlaySeen, textKey + ": 덮는 표시 뒤에 땅 위 그림 " + l.Key);
+                    Assert.LessOrEqual(l.Y, lastY, textKey + ": " + l.Key + " 앞뒤 순서");
+                    lastY = l.Y;
+                }
+            }
+        }
+    }
+}

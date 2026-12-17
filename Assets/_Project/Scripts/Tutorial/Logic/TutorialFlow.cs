@@ -3,6 +3,7 @@
 // 원칙(참고: docs/design-references.md): 한 번에 하나만, 직접 해 보면 끝나고, 설명 카드는 꼭 필요할 때만 짧게.
 // 저장(tutorial.json)에 들어가므로 enum 숫자를 직접 적고 끝에만 더한다 (작업 규칙 9번).
 using System;
+using System.Collections.Generic;
 
 namespace BrambleSong.Logic
 {
@@ -165,6 +166,27 @@ namespace BrambleSong.Logic
                 case TutorialOnce.HiddenListen: return Card("tutorial.once.hidden", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
+        }
+
+        /// <summary>
+        /// 설명 카드로 뜰 수 있는 글 키 전부(순서 단계 카드 + 한 번 카드). 카드 그림 표(TutorialArt)가 빠짐없이 그림을 갖는지 테스트가 이걸로 본다.
+        /// 새 카드를 더하면 여기에 저절로 들어온다(같은 StagePrompt·OnceCard를 돌려 본다).
+        /// </summary>
+        public static List<string> CardTextKeys()
+        {
+            var list = new List<string>();
+            var probe = new TutorialFlow(null);
+            foreach (TutorialStage stage in Enum.GetValues(typeof(TutorialStage)))
+            {
+                var p = probe.StagePrompt(stage);
+                if (p.Kind == PromptKind.Card) list.Add(p.TextKey);
+            }
+            foreach (TutorialOnce once in Enum.GetValues(typeof(TutorialOnce)))
+            {
+                var p = OnceCard(once);
+                if (p.Kind == PromptKind.Card) list.Add(p.TextKey);
+            }
+            return list;
         }
 
         private static TutorialPrompt Hint(string key, string keyAction, TutorialScreen screen, float progress = -1f)
