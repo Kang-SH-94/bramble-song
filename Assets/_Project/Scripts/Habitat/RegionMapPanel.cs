@@ -1,0 +1,819 @@
+// 역할: 지도 창의 테마·지역 고르기 판. 왼쪽 테마(서식지) 4칸 → 가운데 그 테마의 지역(구역) 길 그림 → 오른쪽 고른 지역의
+//       미니맵(걸어 본 곳·찾은 것만)과 알아낸 정보 표(만난 라비·재료·노래 자리·위험), 가운데 아래 "바로 가기" 칸.
+//       한 번 걸어서 가 본 지역(1구역은 늘)만 바로 간다(ZoneMemoryRules). 가 보기 전 깊은 지역은 이름도 "???"로 숨긴다.
+// 붙이는 곳: 없음(MonoBehaviour 아님). 마을에서 여는 지도(MapScreen)와 서식지에서 M으로 여는 지도(HabitatScreen)가 함께 쓴다.
+// 왜: 하루 시간대가 넷뿐이라 깊은 구역에 가려면 매번 1구역부터 걸어야 해서 갈 수 있는 곳에 한계가 있었다(사용자 지적).
+//     포켓몬 레전드 아르세우스(가 본 곳만 지도에서 날아가기), 몬스터헌터 월드(지역 지도에 찾은 채집 자리) 참고.
+using System;
+using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public enum RegionMapCommand
+    {
+        None = 0,
+        Travel = 1,
+    }
+
+    public sealed class RegionMapPanel : IDisposable
+    {
+        public const int ThemeCount = 4;
+
+        /// <summary>고른 테마(서식지)와 지역(구역).</summary>
+        public HabitatId Theme { get; private set; }
+        public int Zone { get; private set; }
+        /// <summary>안개올빼미(Scout)가 드문 라비를 찾은 서식지(테마 칸에 ★). 지도 화면이 채운다.</summary>
+        public readonly bool[] RareHere = new bool[ThemeCount];
+
+        // 서식지 안에서 연 지도면 지금 있는 지역과 칸("내 위치").
+        private bool inHabitat;
+        private HabitatId hereHabitat;
+        private int hereZone;
+        private Vector2 hereCell;
+
+        // 마우스: OnGUI가 누른 칸을 적어 두고 Update가 한 번만 쓴다(화면 바꾸기는 Update에서).
+        private readonly Rect[] tabRects = new Rect[ThemeCount];
+        private readonly Rect[] rowRects = new Rect[ZoneRules.ZonesPerHabitat];
+        private int clickedTab = -1, clickedRow = -1;
+        private bool held;
+
+        // 미니맵 그림: 64×36 한 장을 고른 지역이 바뀔 때만 다시 칠한다(매 프레임 새로 만들지 않는다).
+        private Texture2D miniTex;
+        private Color32[] miniPixels;
+        private int miniKey = -1;
+
+        // 정보 표 글: 고른 지역·언어가 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        private int infoKey = -1;
+        private Language infoLanguage;
+        private readonly List<MonsterSpec> species = new List<MonsterSpec>();
+        private readonly List<bool> speciesMet = new List<bool>();
+        private readonly List<string> speciesNames = new List<string>();
+        private readonly List<string> speciesInstruments = new List<string>();
+        private readonly List<string> speciesStars = new List<string>();
+        private string materialsText, songText, dangerText, titleText;
+        private Color songColor, dangerColor;
+        private readonly string[] rowSub = new string[ZoneRules.ZonesPerHabitat];
+        private readonly string[] rowName = new string[ZoneRules.ZonesPerHabitat];
+        private readonly int[] rowState = new int[ZoneRules.ZonesPerHabitat];
+
+        // 지역 줄 상태(rowState)
+        private const int RowVisited = 0, RowNew = 1, RowLockedKnown = 2, RowUnknown = 3;
+
+        /// <summary>지도를 연다. 서식지 안이면 지금 지역을 고른 채로, 마을이면 숲속 빈터 1구역부터.</summary>
+        public void Open(HabitatId theme, int zone, bool fromHabitat, HabitatId here, int hereZoneIndex, Vector2 playerCell)
+        {
+            Theme = theme;
+            Zone = Mathf.Clamp(zone, 0, ZoneRules.ZonesPerHabitat - 1);
+            inHabitat = fromHabitat;
+            hereHabitat = here;
+            hereZone = hereZoneIndex;
+            hereCell = playerCell;
+            infoKey = -1;
+            miniKey = -1; // 걸어 본 칸이 늘었을 수 있으니 열 때마다 다시 칠한다
+            held = true;  // 여는 키를 누른 채 방향키가 같이 들어오지 않게
+            clickedTab = clickedRow = -1;
+        }
+
+        private bool IsHere(HabitatId h, int z) { return inHabitat && h == hereHabitat && z == hereZone; }
+
+        /// <summary>지금 고른 지역으로 바로 갈 수 있는지(서식지가 열려 있고, 가 봤고, 시간이 남고, 지금 있는 곳이 아님).</summary>
+        public bool CanTravel(SaveData save, int nextSlot)
+        {
+            if (IsHere(Theme, Zone)) return false;
+            return ZoneMemoryRules.CanFastTravel(save, Theme, Zone) && ZoneTravelRules.CanFastTravel(nextSlot, (int)TimeSlot.Night);
+        }
+
+        /// <summary>키·마우스 입력. 바로 가기를 누르면 Travel을 돌려준다(가는 일은 부른 쪽이 한다).</summary>
+        public RegionMapCommand Update(SaveData save, int nextSlot)
+        {
+            int tab = clickedTab, row = clickedRow;
+            clickedTab = clickedRow = -1;
+            int k = PlayInput.NotePressed;
+            if (k >= 0 && k < ThemeCount) tab = k;
+            var move = PlayInput.Move;
+            if (Mathf.Abs(move.x) > 0.5f || Mathf.Abs(move.y) > 0.5f)
+            {
+                if (!held)
+                {
+                    held = true;
+                    if (Mathf.Abs(move.x) > Mathf.Abs(move.y)) tab = ((int)Theme + (move.x > 0 ? 1 : -1) + ThemeCount) % ThemeCount;
+                    else row = Mathf.Clamp(Zone + (move.y > 0 ? 1 : -1), 0, ZoneRules.ZonesPerHabitat - 1); // 위 = 더 깊은 지역
+                }
+            }
+            else held = false;
+            if (tab >= 0 && tab != (int)Theme)
+            {
+                Theme = (HabitatId)tab;
+                Zone = IsHereHabitat(Theme) ? hereZone : 0;
+                AudioService.PlaySfx(SoundKeys.MapSelect);
+            }
+            else if (row >= 0 && row != Zone)
+            {
+                Zone = row;
+                AudioService.PlaySfx(SoundKeys.MapSelect);
+            }
+            if (PlayInput.Interact || PlayInput.Confirm)
+            {
+                if (CanTravel(save, nextSlot)) return RegionMapCommand.Travel;
+                AudioService.PlaySfx(SoundKeys.UiError);
+            }
+            return RegionMapCommand.None;
+        }
+
+        private bool IsHereHabitat(HabitatId h) { return inHabitat && h == hereHabitat; }
+
+        // ---------------- 그리기 ----------------
+
+        /// <summary>
+        /// r 안에 테마 칸·지역 길·바로 가기 칸·정보 판을 그린다. r은 위 정보 줄과 아래 키 띠를 뺀 자리.
+        /// currentSlot은 서식지 안이면 지금 시간대(바로 가면 다음 칸으로 흐른다), 마을이면 쓰지 않는다.
+        /// </summary>
+        public void Draw(Rect r, float s, SaveData save, int nextSlot, TimeSlot currentSlot, int shepherdLevel, ICollection<string> party)
+        {
+            if (save == null) return;
+            if (infoKey != ZoneMemoryRules.Key(Theme, Zone) || infoLanguage != BrambleSong.Localization.Loc.Current)
+                BuildInfo(save, shepherdLevel);
+
+            float gap = 10 * s;
+            float tabW = 186 * s;
+            float infoW = 420 * s;
+            float midW = r.width - tabW - infoW - 2 * gap;
+            var tabsR = new Rect(r.x, r.y, tabW, r.height);
+            var midR = new Rect(tabsR.xMax + gap, r.y, midW, r.height);
+            var infoR = new Rect(midR.xMax + gap, r.y, infoW, r.height);
+
+            DrawTabs(tabsR, s, save, nextSlot, shepherdLevel);
+            float goH = 88 * s;
+            var listR = new Rect(midR.x, midR.y, midR.width, midR.height - goH - 6 * s);
+            var goR = new Rect(midR.x, listR.yMax + 6 * s, midR.width, goH);
+            bool open = HabitatUnlockRules.IsOpen(save, Theme);
+            if (open) DrawRegions(listR, s, save);
+            else DrawConditions(listR, s, save);
+            DrawGo(goR, s, save, nextSlot, currentSlot, open);
+            DrawInfo(infoR, s, save, open);
+            HandleMouse(Event.current);
+        }
+
+        private void DrawTabs(Rect r, float s, SaveData save, int nextSlot, int shepherdLevel)
+        {
+            float tg = 6 * s;
+            float th = Mathf.Min(80 * s, (r.height - tg * (ThemeCount - 1)) / ThemeCount);
+            var slot = (TimeSlot)Mathf.Clamp(nextSlot, 0, (int)TimeSlot.Night);
+            for (int i = 0; i < ThemeCount; i++)
+            {
+                var h = (HabitatId)i;
+                var t = new Rect(r.x, r.y + i * (th + tg), r.width, th);
+                tabRects[i] = t;
+                bool sel = h == Theme;
+                bool open = HabitatUnlockRules.IsOpen(save, h);
+                Hud.Box(t, sel ? 0.95f : (open ? 0.6f : 0.45f));
+                if (sel) Hud.Fill(new Rect(t.x + 5 * s, t.y + 5 * s, 3 * s, t.height - 10 * s), UiSkin.Accent);
+                DrawThemeStripe(new Rect(t.x + 12 * s, t.y + 10 * s, t.width - 24 * s, 6 * s), h, open);
+                var title = Hud.Style(12, TextAnchor.UpperLeft, true);
+                var small = Hud.Style(11);
+                float lx = t.x + 14 * s, lw = t.width - 26 * s;
+                if (!open)
+                {
+                    UiSkin.Icon(new Rect(lx, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Dim);
+                    UiSkin.Label(new Rect(lx + 12 * s, t.y + 19 * s, lw - 12 * s, 16 * s), ThemeTitle(i), title, UiSkin.Dim);
+                    var conds = HabitatUnlockRules.Conditions(save, h);
+                    UiSkin.Label(new Rect(lx, t.y + 37 * s, lw, 16 * s),
+                        Hud.Format("map.unlock.count", "열 조건 {0}/{1}", HabitatUnlockRules.MetCount(save, h), conds.Length), small, sel ? UiSkin.Accent : UiSkin.Dim);
+                    continue;
+                }
+                UiSkin.Label(new Rect(lx, t.y + 19 * s, lw, 16 * s), ThemeTitle(i), title, sel ? UiSkin.Accent : UiSkin.Text);
+                int visited = 0;
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++) if (ZoneMemoryRules.IsVisited(save, h, z)) visited++;
+                var right = Hud.Style(11, TextAnchor.UpperRight);
+                UiSkin.Label(new Rect(lx, t.y + 20 * s, lw, 16 * s), CountText(visited, ZoneRules.ZonesPerHabitat), right, visited == ZoneRules.ZonesPerHabitat ? UiSkin.Good : UiSkin.Dim);
+                if (RareHere[i])
+                {
+                    // 제목 바로 오른쪽에 금빛 ★(안개올빼미). 가 본 지역 수(오른쪽 끝)와 겹치지 않게 제목 너비를 잰다.
+                    float tx = lx + Hud.TextWidth(ThemeTitle(i), title) + 6 * s;
+                    UiSkin.Icon(new Rect(tx, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
+                }
+                // 지금 시간대 위험(첫 서식지는 목동 Lv5 전에 사나운 라비가 안 나오므로 안전).
+                var spec = HabitatCatalog.Get(h);
+                var level = FierceGateRules.Allows(h, shepherdLevel) ? HabitatCatalog.LevelOf(spec.Danger(slot)) : DangerLevel.Safe;
+                UiSkin.Label(new Rect(lx, t.y + 37 * s, lw, 16 * s), DangerName(level), small, DangerColor(level));
+                if (t.height >= 70 * s)
+                    UiSkin.Label(new Rect(lx, t.y + 54 * s, lw, 16 * s), MaterialsLine(h), small, UiSkin.Dim);
+            }
+        }
+
+        // 테마 칸 위 작은 지형 띠(그 서식지 땅 색). 테마를 색으로도 알아보게 한다.
+        private static void DrawThemeStripe(Rect r, HabitatId h, bool open)
+        {
+            Color wall, ground, path, water;
+            ThemeColors(h, out wall, out ground, out path, out water);
+            float a = open ? 1f : 0.35f;
+            int n = Mathf.Max(1, Mathf.FloorToInt(r.width / (8 * Hud.UiScale)));
+            float w = r.width / n;
+            for (int k = 0; k < n; k++)
+            {
+                var c = k % 3 == 0 ? wall : (h == HabitatId.Swamp && k % 4 == 1 ? water : ground);
+                c.a = a;
+                Hud.Fill(new Rect(r.x + k * w, r.y, Mathf.Ceil(w), r.height * 0.7f), c);
+            }
+            path.a = a;
+            Hud.Fill(new Rect(r.x, r.y + r.height * 0.7f, r.width, r.height * 0.3f), path);
+        }
+
+        private void DrawRegions(Rect r, float s, SaveData save)
+        {
+            Hud.Box(r);
+            var head = Hud.Style(12, TextAnchor.UpperLeft, true);
+            UiSkin.Label(new Rect(r.x + 14 * s, r.y + 12 * s, r.width - 28 * s, 16 * s), Hud.Format("map.region.title", "{0}의 지역", HintText.HabitatName(Theme)), head, UiSkin.Accent);
+            // 오른쪽 끝: 그곳 라비가 가장 좋아하는 악기가 없으면 경고, 아니면 길 그림 읽는 법.
+            bool noKey = !HabitatUnlockRules.HasKeyInstrument(save, Theme);
+            string hint = noKey ? Hud.Format("map.unlock.no_instrument", "{0} 없음", HintText.InstrumentName(HabitatUnlockRules.KeyInstrument(Theme)))
+                                : Hud.Text("map.region.deeper", "아래에서 위로 깊어져요");
+            var hs = Hud.Style(11, TextAnchor.UpperRight);
+            float titleW = Hud.TextWidth(Hud.Format("map.region.title", "{0}의 지역", HintText.HabitatName(Theme)), head);
+            if (titleW + Hud.TextWidth(hint, hs) + 40 * s <= r.width)
+                UiSkin.Label(new Rect(r.x + 14 * s, r.y + 13 * s, r.width - 28 * s, 16 * s), hint, hs, noKey ? UiSkin.Warn : UiSkin.Dim);
+
+            int n = ZoneRules.ZonesPerHabitat;
+            float rowH = 48 * s;
+            float top = r.y + 40 * s, bottom = r.yMax - 14 * s;
+            float step = n > 1 ? Mathf.Min(92 * s, (bottom - top - rowH) / (n - 1)) : 0;
+            float lineX = r.x + 34 * s;
+            var name = Hud.Style(12, TextAnchor.UpperLeft, true);
+            var sub = Hud.Style(11);
+            for (int z = 0; z < n; z++)
+            {
+                float y = bottom - rowH - z * step;
+                // 아래 지역과 잇는 점선(땅 길 색)
+                if (z > 0)
+                {
+                    float y0 = y + rowH, y1 = y + step;
+                    for (float t = y0 + 3 * s; t < y1 - 2 * s; t += 6 * s) Hud.Fill(new Rect(lineX, t, 2 * s, 3 * s), new Color32(150, 128, 90, 255));
+                }
+                var row = new Rect(r.x + 18 * s, y, r.width - 36 * s, rowH);
+                rowRects[z] = row;
+                int state = rowState[z];
+                bool sel = z == Zone;
+                bool dim = state == RowLockedKnown || state == RowUnknown;
+                Hud.Fill(row, dim ? new Color32(30, 34, 32, 255) : (Color)(sel ? UiSkin.Selected : UiSkin.SectionFill));
+                DrawOutline(row, s, sel ? UiSkin.Accent : UiSkin.Line);
+                if (sel) Hud.Fill(new Rect(row.x, row.y, 3 * s, row.height), UiSkin.Accent);
+                // 동그란 지역 점: 가 봄 ✓ 초록, 안 가 봄 빈 칸, 막힘 자물쇠, 모름 ?
+                var dot = new Rect(lineX - 5 * s, y + 14 * s, 12 * s, 12 * s);
+                Hud.Fill(dot, UiSkin.Outline);
+                var inner = new Rect(dot.x + s, dot.y + s, dot.width - 2 * s, dot.height - 2 * s);
+                Color dc = state == RowVisited ? UiSkin.Good : state == RowNew ? UiSkin.Dim : new Color32(80, 80, 72, 255);
+                Hud.Fill(inner, dc);
+                var ic = new Rect(inner.x + s, inner.y + s, 8 * s, 8 * s);
+                if (state == RowVisited) UiSkin.Icon(ic, UiIcon.Check, new Color32(30, 50, 30, 255));
+                else if (state == RowLockedKnown) UiSkin.Icon(ic, UiIcon.Lock, new Color32(40, 38, 34, 255));
+                else if (state == RowUnknown) UiSkin.Icon(ic, UiIcon.Question, new Color32(30, 30, 28, 255));
+                float tx = lineX + 16 * s;
+                float tw = row.xMax - tx - 10 * s;
+                if (IsHere(Theme, z))
+                {
+                    // 내 위치: 줄 오른쪽 끝. 핀은 테두리만 어둡게(검은 칸을 깔지 않는다, 사용자 지적).
+                    string here = Hud.Text("map.region.here", "내 위치");
+                    var hs2 = Hud.Style(11, TextAnchor.UpperRight, true);
+                    float hw = Hud.TextWidth(here, hs2);
+                    UiSkin.Label(new Rect(tx, y + 7 * s, tw, 16 * s), here, hs2, UiSkin.Accent);
+                    OutlinedIcon(new Rect(row.xMax - 10 * s - hw - 12 * s, y + 9 * s, 8 * s, 8 * s), UiIcon.Pin, UiSkin.Accent, s);
+                    tw -= hw + 16 * s;
+                }
+                UiSkin.Label(new Rect(tx, y + 6 * s, tw, 16 * s), rowName[z], name, dim ? UiSkin.Dim : UiSkin.Text);
+                UiSkin.Label(new Rect(tx, y + 26 * s, row.xMax - tx - 10 * s, 16 * s), rowSub[z], sub,
+                    state == RowVisited ? UiSkin.Good : UiSkin.Dim);
+            }
+        }
+
+        private void DrawConditions(Rect r, float s, SaveData save)
+        {
+            Hud.Box(r);
+            for (int z = 0; z < rowRects.Length; z++) rowRects[z] = new Rect();
+            var head = Hud.Style(12, TextAnchor.UpperLeft, true);
+            UiSkin.Icon(new Rect(r.x + 14 * s, r.y + 16 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Dim);
+            UiSkin.Label(new Rect(r.x + 28 * s, r.y + 12 * s, r.width - 42 * s, 16 * s), Hud.Text("map.region.conditions", "여는 조건"), head, UiSkin.Accent);
+            var conds = HabitatUnlockRules.Conditions(save, Theme);
+            var line = Hud.Style(11);
+            var prog = Hud.Style(11, TextAnchor.UpperRight);
+            float y = r.y + 40 * s;
+            for (int c = 0; c < conds.Length; c++)
+            {
+                bool ok = HabitatUnlockRules.Met(save, conds[c]);
+                string p = ProgressText(save, conds[c]);
+                float pw = p != null ? Hud.TextWidth(p, prog) + 12 * s : 0;
+                string text = CondText(conds[c]);
+                float textW = r.width - 28 * s - 30 * s - pw;
+                // 조건 글이 길면(번역 등) 칸 높이를 글에 맞춰 늘린다. 고정 높이면 글이 칸 밖으로 넘친다(옛 지도 샘가 칸 지적).
+                float textH = Mathf.Max(16 * s, Hud.TextHeight(text, line, textW));
+                var row = new Rect(r.x + 14 * s, y, r.width - 28 * s, textH + 10 * s);
+                if (row.yMax > r.yMax - 6 * s) break; // 판 밖으로는 그리지 않는다
+                Hud.Fill(row, UiSkin.SectionFill);
+                DrawOutline(row, s, UiSkin.Line);
+                UiSkin.Icon(new Rect(row.x + 8 * s, row.y + 9 * s, 8 * s, 8 * s), ok ? UiIcon.Check : UiIcon.Ring, ok ? UiSkin.Good : UiSkin.Dim);
+                UiSkin.Label(new Rect(row.x + 22 * s, row.y + 5 * s, textW, textH), text, line, UiSkin.Text);
+                if (p != null) UiSkin.Label(new Rect(row.x + 8 * s, row.y + 5 * s, row.width - 16 * s, 16 * s), p, prog, ok ? UiSkin.Good : UiSkin.Accent);
+                y = row.yMax + 6 * s;
+            }
+        }
+
+        private void DrawGo(Rect r, float s, SaveData save, int nextSlot, TimeSlot currentSlot, bool open)
+        {
+            Hud.Box(r);
+            string title, sub;
+            bool ok = false;
+            if (!open)
+            {
+                title = Hud.Text("map.region.locked_title", "잠긴 곳이에요");
+                sub = Hud.Text("map.region.locked_sub", "조건을 채우면 지도에서 열려요");
+            }
+            else if (IsHere(Theme, Zone))
+            {
+                title = Hud.Text("map.region.here_title", "지금 있는 지역이에요");
+                sub = Hud.Text("map.region.here_sub", "다른 지역을 고르면 바로 갈 수 있어요");
+            }
+            else if (!ZoneMemoryRules.CanFastTravel(save, Theme, Zone))
+            {
+                title = Hud.Text("map.region.cant_title", "아직 바로 갈 수 없어요");
+                sub = Hud.Text("map.region.cant_sub", "한 번 걸어서 가 본 지역만 바로 가요");
+            }
+            else if (!ZoneTravelRules.CanFastTravel(nextSlot, (int)TimeSlot.Night))
+            {
+                title = Hud.Text("map.region.too_late", "날이 저물어 갈 수 없어요");
+                sub = Hud.Text("map.region.too_late_sub", "마을로 돌아가 쉬어요");
+            }
+            else
+            {
+                ok = true;
+                title = Hud.Format("map.region.go_title", "{0}(으)로 바로 가기", rowName[Zone]);
+                var next = (TimeSlot)nextSlot;
+                sub = inHabitat
+                    ? Hud.Format("map.region.time_passes", "시간이 한 칸 흘러요 ({0} → {1})", HintText.TimeName(currentSlot), HintText.TimeName(next))
+                    : Hud.Format("map.region.arrive", "{0}에 도착해요", HintText.TimeName(next));
+            }
+            var ts = Hud.Style(12, TextAnchor.MiddleCenter, true);
+            var ss = Hud.Style(11, TextAnchor.MiddleCenter);
+            UiSkin.Label(new Rect(r.x + 10 * s, r.y + 12 * s, r.width - 20 * s, 18 * s), title, ts, ok ? UiSkin.Accent : UiSkin.Dim);
+            UiSkin.Label(new Rect(r.x + 10 * s, r.y + 33 * s, r.width - 20 * s, 18 * s), sub, ss, UiSkin.Dim);
+            if (ok)
+            {
+                string key = PlayInput.KeyName("Interact");
+                string act = Hud.Text("map.region.go", "바로 가기");
+                float w = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s) + 5 * s + Hud.TextWidth(act, Hud.Style(11, TextAnchor.MiddleLeft));
+                Hud.KeyCap(r.center.x - w / 2, r.y + 58 * s, key, act, ClickAction.Interact);
+            }
+        }
+
+        private void DrawInfo(Rect r, float s, SaveData save, bool open)
+        {
+            Hud.Box(r);
+            var head = Hud.Style(12, TextAnchor.UpperLeft, true);
+            UiSkin.Label(new Rect(r.x + 14 * s, r.y + 12 * s, r.width - 28 * s, 16 * s), titleText, head, UiSkin.Accent);
+            int state = rowState[Zone];
+            bool showMap = open && (state == RowVisited || (IsHere(Theme, Zone)));
+            // 표 높이를 먼저 재서 미니맵 칸 크기(5 또는 4)를 정한다: 라비 칸이 늘어도 판 밖으로 나가지 않게.
+            var labelStyle = Hud.Style(11, TextAnchor.MiddleLeft, true);
+            float labelW = Mathf.Max(76 * s, MaxLabelWidth(labelStyle) + 16 * s);
+            float tableW = r.width - 28 * s;
+            float valueW = tableW - labelW;
+            int cols = 3;
+            float cellW = (valueW - 8 * s - (cols - 1) * 4 * s) / cols;
+            var nameStyle = Hud.Style(11);
+            if (WidestName(nameStyle) + 14 * s > cellW) { cols = 2; cellW = (valueW - 8 * s - 4 * s) / 2; }
+            int rows = Mathf.Max(1, (species.Count + cols - 1) / cols);
+            float cellH = 32 * s;
+            float metH = 8 * s + rows * cellH + (rows - 1) * 4 * s;
+            float rowH = 24 * s;
+            float tableH = metH + 3 * (rowH - s);
+            float legendH = 20 * s;
+            float top = r.y + 34 * s;
+            float avail = r.yMax - 10 * s - top - legendH - 6 * s - tableH;
+            // 미니맵 한 칸 크기: 5 → 4 → 3 중 표가 들어가는 가장 큰 것(영어처럼 이름이 길어 라비 칸이 두 줄씩이면 작아진다).
+            int px = 5;
+            while (px > 3 && avail < ZoneMemoryRules.Height * px * s) px--;
+            float mapW = ZoneMemoryRules.Width * px * s, mapH = ZoneMemoryRules.Height * px * s;
+            var mapR = new Rect(Mathf.Round(r.x + (r.width - mapW) / 2), top, mapW, mapH);
+            DrawMinimap(mapR, s, save, showMap, px);
+            if (!showMap)
+            {
+                var c1 = Hud.Style(11, TextAnchor.MiddleCenter, true);
+                var c2 = Hud.Style(11, TextAnchor.MiddleCenter);
+                string a = !open ? Hud.Text("map.region.locked_title", "잠긴 곳이에요") : Hud.Text("map.region.no_map", "아직 가 보지 않은 곳이에요");
+                UiSkin.Label(new Rect(mapR.x, mapR.center.y - 18 * s, mapR.width, 18 * s), a, c1, UiSkin.Text);
+                UiSkin.Label(new Rect(mapR.x, mapR.center.y + 2 * s, mapR.width, 18 * s), Hud.Text("map.region.no_map2", "걸으며 찾은 곳이 지도에 그려져요"), c2, UiSkin.Dim);
+            }
+            // 범례: 미니맵 아래 한 줄
+            float ly = mapR.yMax + 4 * s;
+            float lx = r.x + 16 * s;
+            var ls = Hud.Style(11);
+            lx = Legend(lx, ly, s, UiIcon.Door, UiSkin.Accent, Hud.Text("map.region.legend.path", "길"), ls);
+            lx = Legend(lx, ly, s, UiIcon.Gem, MarkerGem, Hud.Text("map.region.legend.material", "재료"), ls);
+            lx = Legend(lx, ly, s, UiIcon.Note, UiSkin.Accent, Hud.Text("map.region.legend.song", "노래 자리"), ls);
+            lx = Legend(lx, ly, s, UiIcon.Leaf, MarkerLeaf, Hud.Text("map.region.legend.hide", "숨는 곳"), ls);
+            if (IsHere(Theme, Zone) && lx + 60 * s < r.xMax) Legend(lx, ly, s, UiIcon.Pin, UiSkin.Accent, Hud.Text("map.region.here", "내 위치"), ls);
+
+            if (!open || state == RowUnknown) return; // 잠긴 테마·모르는 지역은 표를 보이지 않는다
+            // 정보 표: 왼쪽 이름 칸, 오른쪽 정보 칸(사용자 결정)
+            float tx = r.x + 14 * s;
+            float y = Mathf.Max(ly + legendH, r.yMax - 10 * s - tableH);
+            TableRow(new Rect(tx, y, tableW, metH), labelW, s, Hud.Text("map.region.row.met", "만난 라비"), labelStyle);
+            float vx = tx + labelW;
+            for (int i = 0; i < species.Count; i++)
+            {
+                var c = new Rect(vx + 4 * s + (i % cols) * (cellW + 4 * s), y + 4 * s + (i / cols) * (cellH + 4 * s), cellW, cellH);
+                if (!speciesMet[i])
+                {
+                    Hud.Fill(c, new Color32(26, 32, 29, 255));
+                    DrawOutline(c, s, new Color32(48, 62, 54, 255));
+                    UiSkin.Label(c, "???", Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
+                    continue;
+                }
+                Hud.Fill(c, new Color32(34, 48, 41, 255));
+                DrawOutline(c, s, UiSkin.Line);
+                UiSkin.Label(new Rect(c.x + 6 * s, c.y + 1 * s, c.width - 12 * s, 16 * s), speciesNames[i], nameStyle, UiSkin.Text);
+                UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesStars[i], nameStyle, UiSkin.Accent);
+                UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesInstruments[i], Hud.Style(11, TextAnchor.UpperRight), speciesInstruments[i] == "?" ? UiSkin.Dim : UiSkin.Good);
+            }
+            y += metH - s;
+            var vs = Hud.Style(11, TextAnchor.MiddleLeft);
+            TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.materials", "재료"), labelStyle);
+            UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), materialsText, vs, UiSkin.Text);
+            y += rowH - s;
+            TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.song", "노래 자리"), labelStyle);
+            UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), songText, vs, songColor);
+            y += rowH - s;
+            TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.danger", "위험"), labelStyle);
+            UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), dangerText, vs, dangerColor);
+        }
+
+        private float MaxLabelWidth(GUIStyle st)
+        {
+            float w = Hud.TextWidth(Hud.Text("map.region.row.met", "만난 라비"), st);
+            w = Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.materials", "재료"), st));
+            w = Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.song", "노래 자리"), st));
+            return Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.danger", "위험"), st));
+        }
+
+        private float WidestName(GUIStyle st)
+        {
+            float w = 0;
+            for (int i = 0; i < species.Count; i++)
+                if (speciesMet[i]) w = Mathf.Max(w, Hud.TextWidth(speciesNames[i], st));
+            return w;
+        }
+
+        private static void TableRow(Rect row, float labelW, float s, string label, GUIStyle labelStyle)
+        {
+            Hud.Fill(new Rect(row.x, row.y, labelW, row.height), UiSkin.NoteFill);
+            Hud.Fill(new Rect(row.x + labelW, row.y, row.width - labelW, row.height), UiSkin.SectionFill);
+            DrawOutline(row, s, UiSkin.Line);
+            Hud.Fill(new Rect(row.x + labelW, row.y, s, row.height), UiSkin.Line);
+            UiSkin.Label(new Rect(row.x + 8 * s, row.y, labelW - 12 * s, row.height), label, labelStyle, UiSkin.Accent);
+        }
+
+        private static float Legend(float x, float y, float s, UiIcon icon, Color col, string text, GUIStyle st)
+        {
+            UiSkin.Icon(new Rect(x, y + 4 * s, 8 * s, 8 * s), icon, col);
+            float w = Hud.TextWidth(text, st);
+            UiSkin.Label(new Rect(x + 11 * s, y, w + 4, 16 * s), text, st, UiSkin.Dim);
+            return x + 11 * s + w + 14 * s;
+        }
+
+        private static readonly Color MarkerGem = new Color32(230, 210, 150, 255);
+        private static readonly Color MarkerLeaf = new Color32(150, 210, 110, 255);
+
+        // ---------------- 미니맵 ----------------
+
+        private void DrawMinimap(Rect r, float s, SaveData save, bool show, int px)
+        {
+            int key = ZoneMemoryRules.Key(Theme, Zone) * 2 + (show ? 1 : 0);
+            if (miniKey != key || miniTex == null) PaintMinimap(save, show, key);
+            DrawOutline(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), s, UiSkin.Outline);
+            if (Event.current.type == EventType.Repaint) GUI.DrawTexture(r, miniTex);
+            if (!show) return;
+            var spec = HabitatCatalog.Zone(Theme, Zone);
+            var mem = ZoneMemoryRules.Find(save, Theme, Zone, false);
+            float cell = px * s;
+            // 숨는 곳: 작은 잎 점(찾은 곳만)
+            if (spec.Spots != null)
+                foreach (var p in spec.Spots)
+                {
+                    if (!ZoneMemoryRules.IsExplored(mem, p.X, p.Y)) continue;
+                    var c = CellRect(r, p.X, p.Y, cell);
+                    Hud.Fill(new Rect(c.center.x - s, c.center.y - s, 3 * s, 3 * s), new Color32(40, 90, 40, 255));
+                    Hud.Fill(new Rect(c.center.x - s, c.center.y - s, 2 * s, 2 * s), MarkerLeaf);
+                }
+            if (spec.Nodes != null)
+                foreach (var p in spec.Nodes)
+                    if (ZoneMemoryRules.IsExplored(mem, p.X, p.Y)) Marker(CellRect(r, p.X, p.Y, cell), s, UiIcon.Gem, MarkerGem);
+            if (spec.HasSongSpot && ZoneMemoryRules.IsExplored(mem, spec.SongSpot.X, spec.SongSpot.Y))
+                Marker(CellRect(r, spec.SongSpot.X, spec.SongSpot.Y, cell), s, UiIcon.Note, UiSkin.Accent);
+            if (spec.Exits != null)
+                foreach (var e in spec.Exits)
+                {
+                    if (!ZoneMemoryRules.SawExit(mem, e)) continue;
+                    Marker(CellRect(r, e.At.X, e.At.Y, cell), s, e.Locked ? UiIcon.Lock : UiIcon.Door, e.Locked ? UiSkin.Warn : UiSkin.Accent);
+                }
+            if (IsHere(Theme, Zone))
+            {
+                var c = CellRect(r, Mathf.FloorToInt(hereCell.x), Mathf.FloorToInt(hereCell.y), cell);
+                // 핀은 어두운 테두리만 둘러 바탕 지도가 그대로 보이게 한다(검은 네모를 깔면 지형이 가려 보였다).
+                OutlinedIcon(new Rect(c.center.x - 4 * s, c.center.y - 9 * s, 8 * s, 8 * s), UiIcon.Pin, new Color32(255, 236, 170, 255), s);
+            }
+        }
+
+        private static Rect CellRect(Rect map, int x, int y, float cell)
+        {
+            // 지도 칸 y는 아래가 0, 화면 y는 위가 0이라 뒤집는다.
+            return new Rect(map.x + x * cell, map.y + (ZoneMemoryRules.Height - 1 - y) * cell, cell, cell);
+        }
+
+        // 길·재료·노래 자리 표시: 테두리 있는 작은 칸 + 아이콘. 칸 가운데에 놓는다.
+        private static void Marker(Rect cell, float s, UiIcon icon, Color fill)
+        {
+            var box = new Rect(Mathf.Round(cell.center.x - 6 * s), Mathf.Round(cell.center.y - 6 * s), 12 * s, 12 * s);
+            Hud.Fill(box, UiSkin.Outline);
+            Hud.Fill(new Rect(box.x + s, box.y + s, box.width - 2 * s, box.height - 2 * s), fill);
+            UiSkin.Icon(new Rect(box.x + 2 * s, box.y + 2 * s, 8 * s, 8 * s), icon, new Color32(50, 36, 24, 255));
+        }
+
+        /// <summary>아이콘을 어두운 테두리(위아래양옆 1픽셀)로 둘러 그린다. 뒤에 네모를 깔지 않는다.</summary>
+        private static void OutlinedIcon(Rect r, UiIcon icon, Color col, float s)
+        {
+            UiSkin.Icon(new Rect(r.x - s, r.y, r.width, r.height), icon, UiSkin.Outline);
+            UiSkin.Icon(new Rect(r.x + s, r.y, r.width, r.height), icon, UiSkin.Outline);
+            UiSkin.Icon(new Rect(r.x, r.y - s, r.width, r.height), icon, UiSkin.Outline);
+            UiSkin.Icon(new Rect(r.x, r.y + s, r.width, r.height), icon, UiSkin.Outline);
+            UiSkin.Icon(r, icon, col);
+        }
+
+        private void PaintMinimap(SaveData save, bool show, int key)
+        {
+            int W = ZoneMemoryRules.Width, H = ZoneMemoryRules.Height;
+            if (miniTex == null)
+            {
+                miniTex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                miniPixels = new Color32[W * H];
+            }
+            miniKey = key;
+            Color32 dark = new Color32(22, 28, 25, 255);
+            var spec = show ? HabitatCatalog.Zone(Theme, Zone) : null;
+            var mem = show ? ZoneMemoryRules.Find(save, Theme, Zone, false) : null;
+            Color wall, ground, path, water;
+            ThemeColors(Theme, out wall, out ground, out path, out water);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    Color32 c = dark;
+                    if (spec != null && spec.Map != null && ZoneMemoryRules.IsExplored(mem, x, y))
+                    {
+                        switch (spec.Map.At(x, y))
+                        {
+                            case ZoneTerrain.Open: c = ground; break;
+                            case ZoneTerrain.Path: c = path; break;
+                            case ZoneTerrain.Water: c = water; break;
+                            default: c = wall; break;
+                        }
+                    }
+                    miniPixels[y * W + x] = c; // 텍스처 줄은 아래부터라 지도 y와 같다
+                }
+            miniTex.SetPixels32(miniPixels);
+            miniTex.Apply(false, false);
+        }
+
+        /// <summary>테마(서식지)마다 미니맵·띠 색: 벽(숲·바위), 트인 땅, 길, 물. 서식지 그림의 바탕 색에 맞춘다.</summary>
+        private static void ThemeColors(HabitatId h, out Color wall, out Color ground, out Color path, out Color water)
+        {
+            switch (h)
+            {
+                case HabitatId.Spring:
+                    wall = new Color32(46, 74, 60, 255); ground = new Color32(104, 156, 112, 255); path = new Color32(190, 176, 140, 255); water = new Color32(80, 150, 190, 255); break;
+                case HabitatId.Swamp:
+                    wall = new Color32(36, 52, 40, 255); ground = new Color32(84, 110, 70, 255); path = new Color32(150, 128, 90, 255); water = new Color32(52, 84, 84, 255); break;
+                case HabitatId.Cave:
+                    wall = new Color32(40, 38, 44, 255); ground = new Color32(96, 92, 100, 255); path = new Color32(150, 138, 120, 255); water = new Color32(60, 90, 120, 255); break;
+                default:
+                    wall = new Color32(40, 70, 44, 255); ground = new Color32(98, 146, 80, 255); path = new Color32(186, 160, 110, 255); water = new Color32(70, 120, 160, 255); break;
+            }
+        }
+
+        private static void DrawOutline(Rect r, float s, Color c)
+        {
+            Hud.Fill(new Rect(r.x, r.y, r.width, s), c);
+            Hud.Fill(new Rect(r.x, r.yMax - s, r.width, s), c);
+            Hud.Fill(new Rect(r.x, r.y, s, r.height), c);
+            Hud.Fill(new Rect(r.xMax - s, r.y, s, r.height), c);
+        }
+
+        // ---------------- 글 만들기(고른 지역이 바뀔 때만) ----------------
+
+        private void BuildInfo(SaveData save, int shepherdLevel)
+        {
+            infoKey = ZoneMemoryRules.Key(Theme, Zone);
+            infoLanguage = BrambleSong.Localization.Loc.Current;
+            for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+            {
+                bool visited = ZoneMemoryRules.IsVisited(save, Theme, z);
+                bool known = ZoneMemoryRules.IsKnown(save, Theme, z);
+                string zname = Hud.Text(ZoneRules.NameKey(Theme, z), "");
+                if (visited || IsHere(Theme, z))
+                {
+                    rowState[z] = RowVisited;
+                    rowName[z] = zname;
+                    rowSub[z] = Hud.Format("map.region.visited", "가 봄 · 라비 {0}/{1}종 만남", ZoneMemoryRules.MetCount(save, Theme, z), ZoneMemoryRules.SpeciesOf(Theme, z).Count);
+                }
+                else if (!known)
+                {
+                    rowState[z] = RowUnknown;
+                    rowName[z] = "???";
+                    rowSub[z] = Hud.Text("map.region.unknown", "아직 모르는 곳이에요");
+                }
+                else
+                {
+                    var lockKind = LockInto(Theme, z);
+                    rowName[z] = zname;
+                    if (lockKind.HasValue)
+                    {
+                        rowState[z] = RowLockedKnown;
+                        rowSub[z] = NeedText(lockKind.Value);
+                    }
+                    else
+                    {
+                        rowState[z] = RowNew;
+                        rowSub[z] = Hud.Text("map.region.not_visited", "아직 안 가 봄");
+                    }
+                }
+            }
+            titleText = rowState[Zone] == RowUnknown ? "???" : Hud.Format("map.region.zone_title", "{0}구역 · {1}", Zone + 1, rowName[Zone]);
+
+            species.Clear(); speciesMet.Clear(); speciesNames.Clear(); speciesInstruments.Clear(); speciesStars.Clear();
+            species.AddRange(ZoneMemoryRules.SpeciesOf(Theme, Zone));
+            foreach (var sp in species)
+            {
+                bool met = ZoneMemoryRules.HasMet(save, Theme, Zone, sp.Id);
+                speciesMet.Add(met);
+                speciesNames.Add(met ? HintText.MonsterName(sp.Id) : "???");
+                speciesStars.Add("★" + sp.Grade);
+                speciesInstruments.Add(met && KnowsInstrument(save, sp.Id) ? HintText.InstrumentName(sp.LikedInstrument) : "?");
+            }
+            materialsText = MaterialsNames(Theme);
+            var spec = HabitatCatalog.Zone(Theme, Zone);
+            var mem = ZoneMemoryRules.Find(save, Theme, Zone, false);
+            if (!spec.HasSongSpot) { songText = Hud.Text("map.region.song.none", "없음"); songColor = UiSkin.Dim; }
+            else if (ZoneMemoryRules.IsExplored(mem, spec.SongSpot.X, spec.SongSpot.Y)) { songText = Hud.Text("map.region.song.found", "찾음"); songColor = UiSkin.Text; }
+            else { songText = Hud.Text("map.region.song.not_found", "아직 못 찾음"); songColor = UiSkin.Dim; }
+            // 위험: 사나운 라비가 나올 수 있으면 그 이름만(시간대는 적지 않는다, 사용자 결정), 아니면 안전.
+            bool fierce = FierceGateRules.Allows(Theme, shepherdLevel) && spec.FierceIds != null && spec.FierceIds.Length > 0 && MaxDanger(spec) > 0;
+            if (fierce)
+            {
+                string names = "";
+                foreach (var f in spec.FierceIds) names += (names.Length > 0 ? ", " : "") + HintText.MonsterName(f);
+                dangerText = names; // 줄 이름이 "위험"이라 "사나운 라비:"를 붙이지 않는다(셋이면 칸을 넘었다)
+                dangerColor = UiSkin.Warn;
+            }
+            else { dangerText = Hud.Text("map.safe", "안전"); dangerColor = UiSkin.Good; }
+        }
+
+        private static double MaxDanger(HabitatSpec spec)
+        {
+            double m = 0;
+            if (spec.DangerByTime != null) foreach (var d in spec.DangerByTime) m = Math.Max(m, d);
+            return m;
+        }
+
+        private static bool KnowsInstrument(SaveData save, string id)
+        {
+            // DexFor는 없으면 새 칸을 만들므로 그리기에서는 읽기만 한다.
+            if (save.Dex == null) return false;
+            foreach (var d in save.Dex) if (d.SpeciesId == id) return d.KnowsInstrument;
+            return false;
+        }
+
+        /// <summary>이 지역으로 들어가는 길이 동료 능력으로 막혀 있으면 그 종류(3구역 입구).</summary>
+        private static GateKind? LockInto(HabitatId h, int zone)
+        {
+            for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+            {
+                var spec = HabitatCatalog.Zone(h, z);
+                if (spec.Exits == null) continue;
+                foreach (var e in spec.Exits)
+                    if (e.Kind == ZoneExitKind.Next && e.ToHabitat == h && e.ToZone == zone && e.Locked) return e.LockKind;
+            }
+            return null;
+        }
+
+        private static string NeedText(GateKind k)
+        {
+            switch (k)
+            {
+                case GateKind.Boulder: return Hud.Text("map.region.need.boulder", "바위를 밀 동료가 있어야 해요");
+                case GateKind.DeepMud: return Hud.Text("map.region.need.deepmud", "진흙을 건널 동료가 있어야 해요");
+                case GateKind.Burrow: return Hud.Text("map.region.need.burrow", "굴을 팔 동료가 있어야 해요");
+                default: return Hud.Text("map.region.need.other", "동료가 있어야 지나갈 수 있어요");
+            }
+        }
+
+        private static string MaterialsNames(HabitatId h)
+        {
+            var mats = BuildingRules.MaterialsOf(h);
+            string names = "";
+            for (int m = 0; m < mats.Length; m++) names += (m > 0 ? " · " : "") + HintText.MaterialName(mats[m]);
+            return names;
+        }
+
+        // 테마 칸 글: 언어가 바뀔 때만 다시 만든다.
+        private readonly string[] themeTitles = new string[ThemeCount];
+        private readonly string[] materialLines = new string[ThemeCount];
+        private Language themeLanguage;
+        private bool themeBuilt;
+
+        private void EnsureThemeTexts()
+        {
+            if (themeBuilt && themeLanguage == BrambleSong.Localization.Loc.Current) return;
+            themeBuilt = true;
+            themeLanguage = BrambleSong.Localization.Loc.Current;
+            for (int i = 0; i < ThemeCount; i++)
+            {
+                themeTitles[i] = (i + 1) + ". " + HintText.HabitatName((HabitatId)i);
+                materialLines[i] = Hud.Format("map.materials", "재료: {0}", MaterialsNames((HabitatId)i));
+            }
+        }
+
+        private string ThemeTitle(int i) { EnsureThemeTexts(); return themeTitles[i]; }
+        private string MaterialsLine(HabitatId h) { EnsureThemeTexts(); return materialLines[(int)h]; }
+
+        private static readonly string[] counts = BuildCounts();
+        private static string[] BuildCounts()
+        {
+            var a = new string[(ZoneRules.ZonesPerHabitat + 1) * (ZoneRules.ZonesPerHabitat + 1)];
+            for (int v = 0; v <= ZoneRules.ZonesPerHabitat; v++)
+                for (int t = 0; t <= ZoneRules.ZonesPerHabitat; t++) a[v * (ZoneRules.ZonesPerHabitat + 1) + t] = v + "/" + t;
+            return a;
+        }
+        private static string CountText(int v, int t) { return counts[v * (ZoneRules.ZonesPerHabitat + 1) + t]; }
+
+        private static string DangerName(DangerLevel level)
+        {
+            switch (level)
+            {
+                case DangerLevel.Safe: return Hud.Text("map.safe", "안전");
+                case DangerLevel.Normal: return Hud.Text("map.normal", "조금 위험");
+                default: return Hud.Text("map.danger", "위험");
+            }
+        }
+
+        private static Color DangerColor(DangerLevel level)
+        {
+            switch (level)
+            {
+                case DangerLevel.Safe: return new Color(0.6f, 0.9f, 0.6f);
+                case DangerLevel.Normal: return new Color(0.98f, 0.82f, 0.4f);
+                default: return new Color(0.95f, 0.45f, 0.4f);
+            }
+        }
+
+        public static string CondText(UnlockCond c)
+        {
+            switch (c.Kind)
+            {
+                case UnlockCondKind.Level: return Hud.Format("map.unlock.level", "목동 Lv{0}", c.Need);
+                case UnlockCondKind.HeardSong: return Hud.Text("map.unlock.heard_song", "노래하는 돌의 가락 듣기");
+                case UnlockCondKind.Companion: return Hud.Text("map.unlock.companion", "마을에서 첫 동료 고르기");
+                case UnlockCondKind.FriendSpecies: return Hud.Format("map.unlock.friends", "라비 친구 {0}종", c.Need);
+                case UnlockCondKind.SongsMade: return Hud.Format("map.unlock.songs", "공방에서 악보 곡 {0}개 만들기", c.Need);
+                case UnlockCondKind.HasInstrument: return Hud.Format("map.unlock.instrument", "공방에서 {0} 갖기", HintText.InstrumentName((Instrument)c.Need));
+                default: return "";
+            }
+        }
+
+        /// <summary>수를 세는 조건만 "2/4"를 붙인다. 했다/안 했다 조건은 ✓·○ 아이콘으로 충분하다.</summary>
+        public static string ProgressText(SaveData save, UnlockCond c)
+        {
+            int p = HabitatUnlockRules.Progress(save, c.Kind);
+            if (c.Kind == UnlockCondKind.Level) return Hud.Format("map.unlock.level_now", "지금 Lv{0}", p);
+            if (c.Kind != UnlockCondKind.FriendSpecies && c.Kind != UnlockCondKind.SongsMade) return null;
+            return Mathf.Min(p, c.Need) + "/" + c.Need;
+        }
+
+        // ---------------- 마우스 ----------------
+
+        private void HandleMouse(Event e)
+        {
+            // 도감이 지도 위에 열려 있으면 그 아래 칸을 누른 것으로 치지 않는다.
+            if (e == null || e.type != EventType.MouseDown || e.button != 0 || BrambleSong.UI.PauseService.IsPaused || DexPanel.IsOpen) return;
+            for (int i = 0; i < ThemeCount; i++)
+                if (tabRects[i].Contains(e.mousePosition)) { clickedTab = i; e.Use(); return; }
+            for (int z = 0; z < rowRects.Length; z++)
+                if (rowRects[z].width > 0 && rowRects[z].Contains(e.mousePosition)) { clickedRow = z; e.Use(); return; }
+        }
+
+        public void Dispose()
+        {
+            if (miniTex != null) UnityEngine.Object.Destroy(miniTex);
+            miniTex = null;
+        }
+    }
+}

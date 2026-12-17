@@ -1,7 +1,7 @@
-// 역할: 서식지 지도. 오늘 날씨와 지금 시간대를 보여 주고, 서식지 4곳 중 하나를 골라 다녀온다.
-//       서식지마다 지금 시간대의 위험도(사나운 괴물이 나올 수 있는지)와 그곳 사나운 괴물 이름을 미리 보여 준다.
+// 역할: 서식지 지도. 오늘 날씨와 지금 시간대를 보여 주고, 테마(서식지 4곳)를 고르면 그 안의 지역(구역)이 보이며
+//       한 번 가 본 지역(1구역은 늘)으로 바로 간다. 고른 지역의 미니맵과 알아낸 정보도 보여 준다(RegionMapPanel).
 //       하루는 아침·낮·저녁·밤 네 번 다녀오면 끝나고, 마을로 돌아가 하루를 마친다.
-//       튜토리얼로 시작한 판은 잠긴 서식지를 자물쇠 카드(여는 조건과 진행)로 보이고, 조건을 채우면 지도에 들어올 때 연다(HabitatUnlockRules).
+//       튜토리얼로 시작한 판은 잠긴 테마에 여는 조건과 진행을 보이고, 조건을 채우면 지도에 들어올 때 연다(HabitatUnlockRules).
 // 붙이는 곳: 없음. Play를 누르면 스스로 등록된다 (RuntimeInitializeOnLoadMethod).
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
@@ -13,7 +13,7 @@ namespace BrambleSong
 {
     public sealed class MapScreen : MonoBehaviour
     {
-        private int selected;
+        private readonly RegionMapPanel panel = new RegionMapPanel();
         private DayEndReport lastReport;
         private readonly BrambleSong.Village.MorningReportWindow morning = new BrambleSong.Village.MorningReportWindow();
         private bool showReport;
@@ -62,6 +62,7 @@ namespace BrambleSong
             summary = PendingSummary;
             PendingSummary = null;
             OpenReadyHabitats(GameRoot.Instance);
+            panel.Open(HabitatId.Glade, 0, false, HabitatId.Glade, -1, Vector2.zero);
             // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
             // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
             escBlocker = () => summary != null || HasVillage;
@@ -100,9 +101,6 @@ namespace BrambleSong
         private void Update()
         {
             var root = GameRoot.Instance;
-            // 마우스로 누른 카드는 OnGUI가 적어 두고 여기서 한 번만 쓴다 (화면 바꾸기는 OnGUI 이벤트 도중이 아니라 Update에서).
-            int clicked = clickedCard;
-            clickedCard = -1;
             if (root == null || root.FocusPaused) return;
             if (showReport)
             {
@@ -140,39 +138,16 @@ namespace BrambleSong
                 if (PlayInput.Confirm || PlayInput.Interact || (PlayInput.Back && HasVillage)) FinishDay(root);
                 return;
             }
-            var move = PlayInput.Move;
-            if (Mathf.Abs(move.y) > 0.5f || Mathf.Abs(move.x) > 0.5f)
+            // 지도 키(기본 M)나 Esc로 마을에 돌아간다(마을에서 M으로 바로 열었을 때 같은 키로 닫는다).
+            if (HasVillage && (PlayInput.Map || PlayInput.Back))
             {
-                if (!held)
-                {
-                    int dir = move.y > 0.5f || move.x < -0.5f ? -1 : 1;
-                    selected = (selected + dir + 4) % 4;
-                    AudioService.PlaySfx(SoundKeys.MapSelect);
-                    held = true;
-                }
-            }
-            else held = false;
-            int k = PlayInput.NotePressed;
-            if (k >= 0 && k != selected)
-            {
-                selected = k;
-                AudioService.PlaySfx(SoundKeys.MapSelect);
+                root.GoTo(GameScreen.Village);
+                return;
             }
             DevUnlockKey(root);
-            if (clicked >= 0 || PlayInput.Confirm || PlayInput.Interact)
-            {
-                if (HabitatUnlockRules.IsOpen(root.Save, (HabitatId)selected)) Go(root, (HabitatId)selected);
-                else
-                {
-                    // 잠긴 곳은 가지 않고, 카드에 적힌 조건을 보라고 아래 칸에 알린다.
-                    AudioService.PlaySfx(SoundKeys.UiError);
-                    ShowNotice(Hud.Text("map.unlock.cant_go", "아직 갈 수 없어요. 조건을 채우면 지도에서 열려요."), false, 2.5f);
-                }
-            }
-            else if (PlayInput.Back && HasVillage) root.GoTo(GameScreen.Village);
+            // 잠긴 곳·못 가는 곳은 판이 오류 소리를 내고, 까닭은 가운데 아래 칸에 늘 적혀 있다.
+            if (panel.Update(root.Save, root.Day.NextSlot) == RegionMapCommand.Travel) Go(root, panel.Theme, panel.Zone);
         }
-
-        private bool held;
 
         /// <summary>개발용(에디터·개발 빌드): F9 = 서식지 네 곳 모두 열기.</summary>
         private void DevUnlockKey(GameRoot root)
@@ -186,14 +161,9 @@ namespace BrambleSong
 #endif
         }
 
-        // 마우스로 고르기: OnGUI가 그린 카드 자리를 기억해 두고, 올리면 고르고 누르면 간다.
-        private readonly Rect[] cardRects = new Rect[4];
-        private int clickedCard = -1;
-        private Vector2 lastMouse = new Vector2(-1, -1);
-
         // 안개올빼미(Scout): 지금 시간대에 드문 괴물이 숨은 서식지에 ★ 표시. 날·시간대·동료가 바뀔 때만 다시 계산한다
         // (OnGUI는 한 프레임에 여러 번 불리므로 매번 방문 계획을 만들지 않는다).
-        private readonly bool[] rareHere = new bool[4];
+        private bool[] rareHere { get { return panel.RareHere; } }
         private int scoutDay = -1, scoutSlot = -1, scoutParty = -1;
         private readonly GUIContent scoutMeasure = new GUIContent();
 
@@ -219,13 +189,19 @@ namespace BrambleSong
             }
         }
 
-        private void Go(GameRoot root, HabitatId h)
+        /// <summary>
+        /// 고른 지역으로 간다. 1구역이 아니면 그 구역에 바로 들어간다(아래 입구에 선다, HabitatZoneTravel).
+        /// 서식지에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기).
+        /// </summary>
+        private void Go(GameRoot root, HabitatId h, int zone)
         {
             AudioService.PlaySfx(SoundKeys.MapTravel);
             root.PendingHabitat = h;
+            if (zone > 0) HabitatZoneTravel.Set(zone, ZoneExitKind.Next, null);
             root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
             root.Day.NextSlot++;
-            root.StoreSave(); // 서식지에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기).
+            root.StoreSave();
+            PlayJournal.Write("지도", "바로 가기: " + HintText.HabitatName(h) + " " + (zone + 1) + "구역");
             root.GoTo(GameScreen.Habitat);
         }
 
@@ -284,82 +260,16 @@ namespace BrambleSong
                 Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
 
             if (Event.current.type == EventType.Layout) RefreshScout(root, slot);
-            float cw = (area.width - 40 * s) / 2, ch = 92 * s;
-            for (int i = 0; i < 4; i++)
-            {
-                var h = (HabitatId)i;
-                var spec = HabitatCatalog.Get(h);
-                var r = new Rect(area.x + 16 * s + (i % 2) * (cw + 8 * s), area.y + 66 * s + (i / 2) * (ch + 8 * s), cw, ch);
-                cardRects[i] = r;
-                if (!HabitatUnlockRules.IsOpen(save, h))
-                {
-                    DrawLockedCard(r, s, h, save, i == selected);
-                    continue;
-                }
-                Hud.Box(r, i == selected ? 0.95f : 0.6f);
-                if (i == selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), new Color(1f, 0.85f, 0.4f));
-                var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
-                string title = (i + 1) + ". " + HintText.HabitatName(h);
-                Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), title, titleStyle);
-                if (rareHere[i])
-                {
-                    // 제목 바로 오른쪽에 금빛 ★. 오른쪽 끝 재료 글과 겹치지 않게 제목 너비를 재서 붙인다.
-                    scoutMeasure.text = title;
-                    float tx = r.x + 10 * s + titleStyle.CalcSize(scoutMeasure).x + 6 * s;
-                    var rs = Hud.Style(11, TextAnchor.UpperLeft, true);
-                    var rc = rs.normal.textColor;
-                    rs.normal.textColor = new Color(1f, 0.85f, 0.4f);
-                    Hud.Label(new Rect(tx, r.y + 7 * s, 120 * s, 18 * s), Hud.Text("map.rare_here", "★ 드문 라비"), rs);
-                    rs.normal.textColor = rc;
-                }
-                // 이 서식지에서 나오는 재료(테스트 지적: 북에 쓸 돌이 어디서 나오는지 알 수 없었다). 제목 줄 오른쪽에 둔다.
-                Hud.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s), MaterialsText(h), Hud.Style(11, TextAnchor.UpperRight));
-                Hud.Label(new Rect(r.x + 10 * s, r.y + 24 * s, r.width - 20 * s, 32 * s), HintText.HabitatDesc(h), Hud.Style(11));
-                // 첫 서식지는 목동 Lv5 전에 사나운 라비가 안 나오므로 "안전"으로 보여 준다(FierceGateRules).
-                var level = FierceGateRules.Allows(h, ShepherdLevelRules.Level(save)) ? HabitatCatalog.LevelOf(spec.Danger(slot)) : DangerLevel.Safe;
-                string danger;
-                Color dc;
-                switch (level)
-                {
-                    case DangerLevel.Safe: danger = Hud.Text("map.safe", "안전"); dc = new Color(0.6f, 0.9f, 0.6f); break;
-                    case DangerLevel.Normal: danger = Hud.Text("map.normal", "조금 위험"); dc = new Color(0.98f, 0.82f, 0.4f); break;
-                    default: danger = Hud.Text("map.danger", "위험"); dc = new Color(0.95f, 0.45f, 0.4f); break;
-                }
-                if (level != DangerLevel.Safe)
-                {
-                    string names = "";
-                    foreach (var f in spec.FierceIds) names += (names.Length > 0 ? ", " : "") + HintText.MonsterName(f);
-                    danger += " · " + Hud.Format("map.fierce", "사나운 라비: {0}", names);
-                }
-                // 위험 줄: 나눔 선 아래, 위험 색 눈 아이콘 + 같은 색 글 (설명과 칸으로 나눈다)
-                Hud.Fill(new Rect(r.x + 8 * s, r.yMax - 27 * s, r.width - 16 * s, s), UiSkin.Line);
-                UiSkin.Icon(new Rect(r.x + 10 * s, r.yMax - 19 * s, 8 * s, 8 * s), UiIcon.Eye, dc);
-                var dangerStyle = Hud.Style(11, TextAnchor.UpperLeft, true);
-                UiSkin.Label(new Rect(r.x + 22 * s, r.yMax - 22 * s, r.width - 32 * s, 18 * s), danger, dangerStyle, dc);
-                // 그곳 라비가 가장 많이 좋아하는 악기가 없으면 위험 줄 오른쪽 끝에 알린다(튜토리얼을 건너뛴 판은 잠금이 없어
-                // 다른 곳에 가서 아무도 테이밍하지 못하는 일이 생겼다). 위험 글과 겹치면 그리지 않는다.
-                if (!HabitatUnlockRules.HasKeyInstrument(save, h))
-                {
-                    string warn = Hud.Format("map.unlock.no_instrument", "{0} 없음", HintText.InstrumentName(HabitatUnlockRules.KeyInstrument(h)));
-                    scoutMeasure.text = danger;
-                    float dw = dangerStyle.CalcSize(scoutMeasure).x;
-                    var ws = Hud.Style(11, TextAnchor.UpperRight, true);
-                    scoutMeasure.text = warn;
-                    float ww = ws.CalcSize(scoutMeasure).x;
-                    if (22 * s + dw + 20 * s + ww + 12 * s <= r.width)
-                    {
-                        UiSkin.Icon(new Rect(r.xMax - 22 * s - ww, r.yMax - 19 * s, 8 * s, 8 * s), UiIcon.Note, UiSkin.Warn);
-                        UiSkin.Label(new Rect(r.x + 10 * s, r.yMax - 22 * s, r.width - 20 * s, 18 * s), warn, ws, UiSkin.Warn);
-                    }
-                }
-            }
-            HandleCardMouse(Event.current);
-            DrawNotice(area, s, area.y + 66 * s + 2 * (ch + 8 * s) + 6 * s);
+            // 테마 칸·지역 길·미니맵·정보 표(시안 승인 12-17). 위 정보 줄 아래부터 아래 키 띠 위까지.
+            var content = new Rect(area.x + 16 * s, area.y + 66 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 66 * s));
+            panel.Draw(content, s, save, root.Day.NextSlot, slot, ShepherdLevelRules.Level(save), null);
+            DrawNotice(area, s, area.y + 6 * s);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
             UiSkin.Strip(new Rect(area.x, y - 5 * s, area.width, area.yMax - y + 5 * s), s);
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.pick", "서식지 고르기"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
+            x = Hud.KeyCap(x, y, ArrowKeys, Hud.Text("map.key.region", "지역"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
             if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"), ClickAction.Back);
@@ -367,125 +277,28 @@ namespace BrambleSong
         }
 
 
-        /// <summary>
-        /// 잠긴 서식지 카드: 흐린 판 + 자물쇠 제목 + "열 조건 n/m" + 조건 줄(채운 것은 ✓ 초록, 남은 것은 ○와 진행 수).
-        /// 조건 줄은 최대 3개라 92px 카드 안에 16px씩 들어간다(글 한 줄 높이 16, 작업 규칙 2번).
-        /// </summary>
-        private static void DrawLockedCard(Rect r, float s, HabitatId h, SaveData save, bool selected)
-        {
-            Hud.Box(r, selected ? 0.75f : 0.45f);
-            if (selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), UiSkin.Accent);
-            var conds = HabitatUnlockRules.Conditions(save, h);
-            int met = HabitatUnlockRules.MetCount(save, h);
-            var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
-            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Dim);
-            UiSkin.Label(new Rect(r.x + 24 * s, r.y + 6 * s, r.width - 34 * s, 18 * s), (int)h + 1 + ". " + HintText.HabitatName(h), titleStyle, UiSkin.Dim);
-            UiSkin.Label(new Rect(r.x + 10 * s, r.y + 6 * s, r.width - 20 * s, 18 * s),
-                Hud.Format("map.unlock.count", "열 조건 {0}/{1}", met, conds.Length), Hud.Style(11, TextAnchor.UpperRight, true),
-                selected ? UiSkin.Accent : UiSkin.Dim);
-            var lineStyle = Hud.Style(11);
-            var progStyle = Hud.Style(11, TextAnchor.UpperRight);
-            float y = r.y + 26 * s;
-            for (int c = 0; c < conds.Length; c++)
-            {
-                bool ok = HabitatUnlockRules.Met(save, conds[c]);
-                UiSkin.Icon(new Rect(r.x + 12 * s, y + 4 * s, 8 * s, 8 * s), ok ? UiIcon.Check : UiIcon.Ring, ok ? UiSkin.Good : UiSkin.Dim);
-                string prog = ProgressText(save, conds[c]);
-                UiSkin.Label(new Rect(r.x + 26 * s, y, r.width - 90 * s, 16 * s), CondText(conds[c]), lineStyle, ok ? UiSkin.Text : UiSkin.Text);
-                if (prog != null) UiSkin.Label(new Rect(r.x + 10 * s, y, r.width - 20 * s, 16 * s), prog, progStyle, ok ? UiSkin.Good : UiSkin.Accent);
-                y += 16 * s;
-            }
-        }
-
-        private static string CondText(UnlockCond c)
-        {
-            switch (c.Kind)
-            {
-                case UnlockCondKind.Level: return Hud.Format("map.unlock.level", "목동 Lv{0}", c.Need);
-                case UnlockCondKind.HeardSong: return Hud.Text("map.unlock.heard_song", "노래하는 돌의 가락 듣기");
-                case UnlockCondKind.Companion: return Hud.Text("map.unlock.companion", "마을에서 첫 동료 고르기");
-                case UnlockCondKind.FriendSpecies: return Hud.Format("map.unlock.friends", "라비 친구 {0}종", c.Need);
-                case UnlockCondKind.SongsMade: return Hud.Format("map.unlock.songs", "공방에서 악보 곡 {0}개 만들기", c.Need);
-                case UnlockCondKind.HasInstrument: return Hud.Format("map.unlock.instrument", "공방에서 {0} 갖기", HintText.InstrumentName((Instrument)c.Need));
-                default: return "";
-            }
-        }
-
-        /// <summary>수를 세는 조건만 "2/4"를 붙인다. 했다/안 했다 조건은 ✓·○ 아이콘으로 충분하다.</summary>
-        private static string ProgressText(SaveData save, UnlockCond c)
-        {
-            int p = HabitatUnlockRules.Progress(save, c.Kind);
-            if (c.Kind == UnlockCondKind.Level) return Hud.Format("map.unlock.level_now", "지금 Lv{0}", p);
-            if (c.Kind != UnlockCondKind.FriendSpecies && c.Kind != UnlockCondKind.SongsMade) return null;
-            return Mathf.Min(p, c.Need) + "/" + c.Need;
-        }
-
-        /// <summary>카드 아래 빈 자리에 알림 칸(새로 열림·갈 수 없음)을 그린다. 시간이 지나면 사라진다.</summary>
+        /// <summary>위 정보 줄 오른쪽 끝에 알림 칸(새로 열림)을 그린다. 지도 판과 겹치지 않게 위 줄에 둔다. 시간이 지나면 사라진다.</summary>
         private void DrawNotice(Rect area, float s, float y)
         {
             if (noticeText == null || Time.unscaledTime > noticeUntil) return;
             var style = Hud.Style(11, TextAnchor.MiddleCenter, true);
             scoutMeasure.text = noticeText;
             float w = Mathf.Min(area.width - 32 * s, style.CalcSize(scoutMeasure).x + 48 * s);
-            var r = new Rect(area.center.x - w / 2, y, w, 30 * s);
+            var r = new Rect(area.xMax - 16 * s - w, y, w, 30 * s);
             Hud.Box(r);
             if (!noticeGood) UiSkin.Icon(new Rect(r.x + 14 * s, r.center.y - 4 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 24 * s, r.y, r.width - 36 * s, r.height), noticeText, style, noticeGood ? UiSkin.Accent : UiSkin.Text);
-        }
-
-        // 카드마다 "재료: 돌 · 갈대" 글. OnGUI는 한 프레임에 여러 번 불리니 언어가 바뀔 때만 다시 만든다.
-        private readonly string[] materialsTexts = new string[4];
-        private Language materialsLanguage;
-        private bool materialsBuilt;
-
-        private string MaterialsText(HabitatId h)
-        {
-            if (!materialsBuilt || materialsLanguage != BrambleSong.Localization.Loc.Current)
-            {
-                materialsBuilt = true;
-                materialsLanguage = BrambleSong.Localization.Loc.Current;
-                for (int i = 0; i < materialsTexts.Length; i++)
-                {
-                    var mats = BuildingRules.MaterialsOf((HabitatId)i);
-                    string names = "";
-                    for (int m = 0; m < mats.Length; m++) names += (m > 0 ? " · " : "") + HintText.MaterialName(mats[m]);
-                    materialsTexts[i] = Hud.Format("map.materials", "재료: {0}", names);
-                }
-            }
-            return materialsTexts[(int)h];
         }
 
         private void OnDestroy()
         {
             DexPanel.Close();
             resultWindow.Dispose();
+            panel.Dispose();
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
         }
 
-        /// <summary>카드 위에 마우스를 올리면 그 카드를 고르고, 왼쪽 단추로 누르면 그곳으로 간다.</summary>
-        private void HandleCardMouse(Event e)
-        {
-            if (BrambleSong.UI.PauseService.IsPaused || DexPanel.IsOpen) return;
-            if (e.type != EventType.MouseMove && e.type != EventType.MouseDown && e.type != EventType.Repaint) return;
-            // 마우스가 실제로 움직였을 때만 고르기를 옮긴다 (키보드로 고른 카드를 가만히 있는 마우스가 빼앗지 않게).
-            bool moved = (e.mousePosition - lastMouse).sqrMagnitude > 0.5f;
-            lastMouse = e.mousePosition;
-            int hit = -1;
-            for (int i = 0; i < cardRects.Length; i++)
-                if (cardRects[i].Contains(e.mousePosition)) { hit = i; break; }
-            if (hit < 0) return;
-            if (e.type == EventType.MouseDown)
-            {
-                if (e.button != 0) return;
-                selected = hit;
-                clickedCard = hit;
-                e.Use();
-            }
-            else if (moved && hit != selected)
-            {
-                selected = hit;
-                AudioService.PlaySfx(SoundKeys.MapSelect);
-            }
-        }
+        /// <summary>지역 고르기 키 이름(위아래 이동 키). 키를 바꾸면 따라 바뀐다.</summary>
+        private static string ArrowKeys { get { return PlayInput.KeyName("Move"); } }
     }
 }
