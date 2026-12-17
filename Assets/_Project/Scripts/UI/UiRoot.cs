@@ -23,6 +23,8 @@ namespace BrambleSong.UI
 
         private readonly List<MenuScreen> stack = new List<MenuScreen>();
         private bool openedThisFrame;
+        // 지난 프레임에 Esc가 막혀 있었는지(창이 Esc로 닫힌 그 프레임에 메뉴가 같이 뜨지 않게).
+        private bool escBlockedLastFrame;
         private string focusText;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -135,6 +137,13 @@ namespace BrambleSong.UI
                 return; // 안내가 떠 있는 동안에는 메뉴도 움직이지 않는다
             }
 
+            // Esc 막기는 지난 프레임 값도 본다. 왜: 창(도감·결과 창 등)이 Esc로 닫히며 막는 조건을 같은 프레임에 풀면,
+            // 이 스크립트가 그 창보다 늦게 도는 프레임에는 "막을 것 없음"으로 보여 같은 Esc로 일시정지 메뉴까지 열렸다
+            // (스크립트 순서는 정해져 있지 않다). 막는 함수 몇 개를 부르는 일이라 매 프레임 돌려도 가볍다(할당 없음).
+            bool escBlockedNow = PauseService.EscBlocked();
+            bool escBlockedBefore = escBlockedLastFrame;
+            escBlockedLastFrame = escBlockedNow;
+
             if (openedThisFrame) { openedThisFrame = false; return; }
 
             var top = Top;
@@ -145,7 +154,7 @@ namespace BrambleSong.UI
             }
 
             // 놀이 중 Esc: 화면이 Esc를 쓰는 중(대화창 등)이 아니면 일시정지 메뉴를 연다.
-            if (GameInput.Pause.WasPressedThisFrame() && !PauseService.EscBlocked())
+            if (GameInput.Pause.WasPressedThisFrame() && !escBlockedNow && !escBlockedBefore)
             {
                 UiAudio.Play(UiSfx.Open);
                 Push(new PauseMenu());
