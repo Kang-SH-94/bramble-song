@@ -36,6 +36,24 @@ namespace BrambleSong.UI
             GUI.DrawTexture(new Rect((Screen.width - w) / 2, Screen.height - h, w, h), texture);
         }
 
+        /// <summary>
+        /// 배경 그림이 화면에 깔린 자리(화면 픽셀). 타이틀 로고(TitleLogo)가 그림 속 목동·라비 자리에 맞춰 놓이도록 같은 계산을 쓴다.
+        /// 그림 스레드 그림(480×270)은 가운데 기준, 코드 그림(240×135)은 아래 기준으로 깐다(Draw와 같다).
+        /// </summary>
+        public static Rect ArtScreenRect()
+        {
+            var art = SpriteRegistry.Provider != null ? SpriteRegistry.Provider(ArtKey) : null;
+            if (art != null)
+            {
+                var tr = art.textureRect;
+                float scale = Mathf.Ceil(Mathf.Max(Screen.width / tr.width, Screen.height / tr.height));
+                float w = tr.width * scale, h = tr.height * scale;
+                return new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h);
+            }
+            float s = Mathf.Ceil(Mathf.Max((float)Screen.width / TexW, (float)Screen.height / TexH));
+            return new Rect((Screen.width - TexW * s) / 2, Screen.height - TexH * s, TexW * s, TexH * s);
+        }
+
         private static void DrawSprite(Sprite art)
         {
             var tr = art.textureRect;

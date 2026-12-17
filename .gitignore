@@ -69,3 +69,4 @@ __pycache__/
 
 # Unity 6가 PC마다 따로 만드는 패키지 관리 서명 파일(내용이 PC·계정마다 다르다)
 /ProjectSettings/PackageManager.policy
+/tools/title/.fonts/
