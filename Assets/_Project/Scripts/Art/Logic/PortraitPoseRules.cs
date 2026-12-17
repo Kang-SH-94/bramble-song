@@ -58,6 +58,16 @@ namespace BrambleSong.Logic
             return PortraitPoseKind.Side;
         }
 
+        /// <summary>
+        /// 달래기 화면의 자세를 세션에서 바로 고른다. 세션이 없으면(시작 전 준비 화면) 경계 자세.
+        /// 왜: 준비 화면에서 빈 세션의 시각을 읽다가 NullReferenceException이 나서 큰 그림과 그 뒤 화면(게이지·안내)이 통째로 안 그려졌다(시험 소감).
+        /// </summary>
+        public static PortraitPoseKind ForCalm(CalmSession ses, double now)
+        {
+            if (ses == null) return ForCalm(true, -1, -1);
+            return ForCalm(false, now - ses.LastMotifAt, now - ses.LastPhraseCleanAt);
+        }
+
         /// <summary>도감의 자세: 평소엔 편안히 쉬고, 그림을 누르면(clickAge초 전) 잠깐 정면을 본다.</summary>
         public static PortraitPoseKind ForDex(double clickAge)
         {
