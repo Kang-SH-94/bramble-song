@@ -164,6 +164,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SeeingHerdCardDoesNotHideLaterCards()
+        {
+            // 예전엔 SongUse(9)·PoleIntro(10)이 HerdIntro(8) 비트와 겹쳐, 무리 카드를 본 뒤 두 카드가 안 떴다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.HerdSeen));
+            t.DismissCard();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.SongHeard), "새 가락 카드는 따로 뜬다");
+            t.DismissCard();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.PoleSeen), "노래 자리 카드도 따로 뜬다");
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.HerdSeen));
+            Assert.IsFalse(t.OnSignal(TutorialSignal.SongHeard));
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };
