@@ -351,6 +351,10 @@ namespace BrambleSong
             // 부름과 대답 사이 세기 마디(4·3·2·1). 0이면 세기 마디가 아니다.
             int countLeft = counting ? 0 : ses.AnswerCountLeft(now);
             bool answering = !counting && !inCall && countLeft == 0;
+            // 흔적 우두머리의 안개 장막: 부름 방울(몸짓·키 글자)과 대답 힌트를 가린다. 소리(라비 울음 높이)로 듣고 대답한다.
+            // 동료 합주 스킬로 걷어 낸다(BossDuelState.FogActive).
+            var bossView = c as HabitatController;
+            bool fog = bossView != null && bossView.Boss != null && bossView.Boss.FogActive;
 
             // ---- 괴물 부름 줄 ----
             Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.call", "라비 부름"), 11, inCall ? new Color(1f, 0.85f, 0.45f) : new Color(0.7f, 0.72f, 0.66f));
@@ -372,6 +376,13 @@ namespace BrambleSong
                 float age = (float)(now - q.Time);
                 bool crowded = Crowded(cues, cycle, q.Beat);
                 var r = MarkCell(callRow, slotW, q.Beat, s, crowded);
+                if (fog)
+                {
+                    // 안개: 몸짓 색·키 글자 대신 흐린 "?" 방울만(박 자리는 보여서 언제 부르는지는 안다).
+                    CalmCabinet.Circle(r.center, Mathf.Min(r.width, r.height) / s, UiSkin.FogMark, s);
+                    Label(r, "?", 12, UiSkin.Text, true);
+                    continue;
+                }
                 // 길게 하는 몸짓: 몸짓 칸에서 끝 박까지 이어지는 띠. 라비가 몸짓하는 동안 띠가 차오른다.
                 if (q.HoldBeats > 0)
                 {
@@ -414,7 +425,12 @@ namespace BrambleSong
                     bigKind = (int)cues[i].Kind;
                 }
             }
-            if (bigKind >= 0 && inCall)
+            if (bigKind >= 0 && inCall && fog)
+            {
+                Label(new Rect(big.x, big.y + 6 * s, big.width, 24 * s), "?", 18, UiSkin.Dim, true);
+                Label(new Rect(big.x, big.y + 36 * s, big.width, 18 * s), Hud.Text("boss.defense.fog.name", "안개 장막"), 11, UiSkin.Dim);
+            }
+            else if (bigKind >= 0 && inCall)
             {
                 var col = KindColors[bigKind];
                 float a = Mathf.Clamp01(1.2f - bigAge * 2f);
@@ -474,7 +490,7 @@ namespace BrambleSong
                     if (ok) DrawMark(r, n.Note, s, 1f, 1f, !crowded);
                     else Hud.Fill(new Rect(r.center.x - 6 * s, r.center.y - 1 * s, 12 * s, 2 * s), new Color(0.95f, 0.4f, 0.35f, 0.9f));
                 }
-                else if (hint && !inCall)
+                else if (hint && !inCall && !fog)
                 {
                     DrawMark(r, n.Note, s, 1f, 0.35f, !crowded); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
                 }
