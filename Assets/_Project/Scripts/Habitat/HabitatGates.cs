@@ -37,7 +37,7 @@ namespace BrambleSong
             {
                 var spot = habitat.Gates[i];
                 var gate = new Gate { Index = i, Spot = spot, Pos = new Vector2(spot.At.X + 0.5f, spot.At.Y + 0.1f) };
-                string key = GateRules.SpriteKey(spot.Kind);
+                string key = GateRules.SpriteKey(spot.Kind, spot.At.X, spot.At.Y);
                 // 그림은 미리 찾아 둔다(매 프레임 찾지 않게, 작업 규칙 1번).
                 g.closedSprites[i] = SpriteRegistry.Get(key);
                 g.openSprites[i] = SpriteRegistry.Get(key + ".open.0");

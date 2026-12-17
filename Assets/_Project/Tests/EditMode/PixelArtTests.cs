@@ -202,6 +202,27 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EveryGateSpriteHasClosedAndOpen()
+        {
+            // 막힌 자리 그림: 코드가 고르는 모든 키(높은 둥지 세 그림 포함)에 닫힌 모습과 연 뒤 모습(.open.0)이 있다.
+            // 없는 키는 오류 없이 임시 색 덩어리로 보여서 놓치기 쉽다.
+            Load();
+            var keys = new HashSet<string>();
+            foreach (var s in sprites) foreach (var f in s.Frames) keys.Add(f.Key);
+            var all = new List<string>(GateRules.NestKeys);
+            foreach (GateKind k in System.Enum.GetValues(typeof(GateKind))) all.Add(GateRules.SpriteKey(k));
+            foreach (var k in all)
+            {
+                Assert.IsTrue(keys.Contains(k), k + " 그림이 없다");
+                Assert.IsTrue(keys.Contains(k + ".open.0"), k + ".open.0 그림이 없다");
+            }
+            // 둥지는 자리마다 세 그림을 고루 쓴다(사용자: 셋 다 쓰기)
+            var seen = new HashSet<string>();
+            for (int x = 0; x < 6; x++) seen.Add(GateRules.SpriteKey(GateKind.HighNest, x, 3));
+            Assert.AreEqual(3, seen.Count);
+        }
+
+        [Test]
         public void ModernInstrumentArtExists()
         {
             // 최신 악기(전자 키보드, 일렉 기타, 신스)와 노래 채집기: 아이콘과 목동 연주 동작 2장씩.
