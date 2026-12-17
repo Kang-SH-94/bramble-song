@@ -11,7 +11,7 @@ namespace BrambleSong.Village
         /// <summary>재료 칸에 이름을 같이 쓸지. 끄면 아이콘 + 숫자만 (칸이 짧아진다).</summary>
         public static readonly bool ShowMaterialNames = true;
 
-        private const int MaterialCount = (int)CraftMaterial.Fang + 1;
+        private const int MaterialCount = CraftMaterials.Count;
 
         // 글은 값이나 언어가 바뀔 때만 만든다 (매 프레임 문자열을 만들지 않게, 작업 규칙 1번)
         private int day = -1, coins = int.MinValue;
@@ -41,10 +41,14 @@ namespace BrambleSong.Village
             var st = Hud.Style(11, TextAnchor.MiddleLeft);
             const float pad = 5f, divider = 6f;
             // 판 너비 = 칸 너비 합. 화면 끝까지 늘리지 않는다(빈 띠가 길게 남지 않게).
-            float inner = InfoChip.Width(null, dayText, st, s) + InfoChip.Width(null, coinText, st, s) + divider * s;
-            for (int i = 0; i < MaterialCount; i++) inner += InfoChip.Width(ShowMaterialNames ? names[i] : null, values[i], st, s);
-            inner += InfoChip.Gap * s * (MaterialCount + 1);
-            if (songText != null) inner += InfoChip.Width(null, songText, st, s) + InfoChip.Gap * s + divider * s;
+            // 재료가 여덟 가지로 늘어 이름까지 쓰면 좁은 화면에서 넘칠 수 있다: 넘치면 이름을 빼고 아이콘 + 숫자만 쓴다(글이 판 밖으로 나가지 않게).
+            bool withNames = ShowMaterialNames;
+            float inner = Inner(st, s, divider, withNames);
+            if (withNames && inner + 2 * pad * s > view.width - 12 * s)
+            {
+                withNames = false;
+                inner = Inner(st, s, divider, false);
+            }
             var bar = new Rect(view.x + 6 * s, view.y + 6 * s, Mathf.Min(view.width - 12 * s, inner + 2 * pad * s), (InfoChip.Height + 2 * pad) * s);
             Hud.Box(bar, 0.75f);
 
@@ -55,7 +59,7 @@ namespace BrambleSong.Village
             UiSkin.Fill(new Rect(x + s, y + 3 * s, s, (InfoChip.Height - 6) * s), UiSkin.WoodLight);
             x += divider * s;
             for (int i = 0; i < MaterialCount; i++)
-                x = InfoChip.Draw(x, y, s, materialIcons[i], ShowMaterialNames ? names[i] : null, values[i], counts[i] > 0 ? UiSkin.Text : UiSkin.Dim, st);
+                if (Shows(i)) x = InfoChip.Draw(x, y, s, materialIcons[i], withNames ? names[i] : null, values[i], counts[i] > 0 ? UiSkin.Text : UiSkin.Dim, st);
             if (songText != null)
             {
                 UiSkin.Fill(new Rect(x + s, y + 3 * s, s, (InfoChip.Height - 6) * s), UiSkin.WoodLight);
@@ -63,6 +67,30 @@ namespace BrambleSong.Village
                 InfoChip.Draw(x, y, s, null, null, songText, UiSkin.Accent, st);
             }
             return bar;
+        }
+
+        /// <summary>
+        /// 그 재료 칸을 그릴지. 목장에서만 나는 재료(솜털·비늘·노래 결정)는 하나라도 가진 뒤에만 보여 준다:
+        /// 처음부터 0칸 여덟 개를 늘어놓으면 줄이 길고 아직 모르는 재료가 먼저 보인다. 건물 창 비용 칸은 늘 보인다.
+        /// </summary>
+        private bool Shows(int i)
+        {
+            return counts[i] > 0 || !CraftMaterials.IsRanchOnly((CraftMaterial)i);
+        }
+
+        private float Inner(GUIStyle st, float s, float divider, bool withNames)
+        {
+            float inner = InfoChip.Width(null, dayText, st, s) + InfoChip.Width(null, coinText, st, s) + divider * s;
+            int shown = 0;
+            for (int i = 0; i < MaterialCount; i++)
+            {
+                if (!Shows(i)) continue;
+                inner += InfoChip.Width(withNames ? names[i] : null, values[i], st, s);
+                shown++;
+            }
+            inner += InfoChip.Gap * s * (shown + 1);
+            if (songText != null) inner += InfoChip.Width(null, songText, st, s) + InfoChip.Gap * s + divider * s;
+            return inner;
         }
 
         private void Refresh(SaveData save)

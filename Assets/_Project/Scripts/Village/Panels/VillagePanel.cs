@@ -43,7 +43,7 @@ namespace BrambleSong.Village
         protected string PendingConfirm;
 
         // 머리줄 글(가진 멜·재료, 레벨)은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
-        private readonly string[] resourceTexts = new string[1 + (int)CraftMaterial.Fang + 1];
+        private readonly string[] resourceTexts = new string[1 + CraftMaterials.Count];
         private string levelText, thumbKey;
         private int headerStamp = int.MinValue;
 
@@ -106,11 +106,13 @@ namespace BrambleSong.Village
 
             // 가진 멜·재료 (오른쪽 위): 하나씩 테 두른 칸(아이콘 + 숫자). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
             float stripW = VillageGui.ChipBoxWidth(resourceTexts[0]) + 3 * s;
-            for (int i = 1; i < resourceTexts.Length; i++) stripW += VillageGui.ChipBoxWidth(resourceTexts[i]) + 3 * s;
+            for (int i = 1; i < resourceTexts.Length; i++)
+                if (ShowsMaterial(save, i - 1)) stripW += VillageGui.ChipBoxWidth(resourceTexts[i]) + 3 * s;
             float cx = area.xMax - Pad * s - 4 * s - stripW;
             float stripLeft = cx;
             cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.CoinIcon, resourceTexts[0]);
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
+            for (int i = 0; i < CraftMaterials.Count; i++)
+                if (ShowsMaterial(save, i)) cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
 
             VillageGui.Label(new Rect(tx, area.y + 10 * s, stripLeft - tx - 8 * s, 26 * s), Title, VillageGui.TitleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
             if (HeaderBuilding.HasValue)
@@ -179,13 +181,20 @@ namespace BrambleSong.Village
                 closeRequested = true;
         }
 
+        /// <summary>머리줄에 그 재료 칸을 그릴지: 목장에서만 나는 재료는 가진 뒤에만(제목 칸 자리를 덜 먹게, VillageTopBar와 같은 기준).</summary>
+        private static bool ShowsMaterial(SaveData save, int i)
+        {
+            var m = (CraftMaterial)i;
+            return !CraftMaterials.IsRanchOnly(m) || save.MaterialCount(m) > 0;
+        }
+
         private void RebuildHeader(SaveData save)
         {
             int stamp = VillageGui.Stamp(save);
             if (stamp == headerStamp && thumbKey != null) return;
             headerStamp = stamp;
             resourceTexts[0] = save.Coins.ToString();
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) resourceTexts[i + 1] = save.MaterialCount((CraftMaterial)i).ToString();
+            for (int i = 0; i < CraftMaterials.Count; i++) resourceTexts[i + 1] = save.MaterialCount((CraftMaterial)i).ToString();
             if (HeaderBuilding.HasValue)
             {
                 int level = save.LevelOf(HeaderBuilding.Value);

@@ -67,7 +67,7 @@ namespace BrambleSong.Tests
         {
             // 12-17 규칙 변경(사용자): 악기는 공방 단계(북 1, 하프 2), 키 수(다듬기)는 목동 레벨.
             var save = new SaveData { ShepherdVersion = 1, Coins = 999 };
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 99);
+            for (int i = 0; i < CraftMaterials.Count; i++) save.AddMaterial((CraftMaterial)i, 99);
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Drum));
             save.SetLevel(BuildingId.Workshop, 1);
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Harp), "하프는 공방 2레벨");

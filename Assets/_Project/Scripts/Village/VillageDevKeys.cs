@@ -38,7 +38,7 @@ namespace BrambleSong.Village
             }
             if (!k.f5Key.wasPressedThisFrame) return;
             root.Save.Coins += coins;
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) root.Save.AddMaterial((CraftMaterial)i, materials);
+            for (int i = 0; i < CraftMaterials.Count; i++) root.Save.AddMaterial((CraftMaterial)i, materials);
             root.StoreSave();
             if (Toast != null) Toast(VillageText.Format("village.dev.gift", "[개발용] +{0}멜, 재료 +{1}", coins, materials));
         }

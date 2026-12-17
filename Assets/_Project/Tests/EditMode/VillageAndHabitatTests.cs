@@ -150,7 +150,7 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void EndDayPaysIncomeHatchesEggsAndAdvances()
+        public void EndDayMakesRanchMaterialsHatchesEggsAndAdvances()
         {
             var s = new SaveData { Coins = 0 };
             s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 }); // 건초 좋아함, 목장 1레벨에 열림
@@ -159,8 +159,11 @@ namespace BrambleSong.Tests
             s.SetLevel(BuildingId.Nursery, 1); // 알은 부화장이 있어야 깬다
             s.NextMonsterId = 3;
             var r = DayFlow.EndDay(s, new FixedRandom(0.99, 0.5));
-            // 솜털쥐: 2 × 1.25 = 2.5 → 2 (Math.Round는 짝수 쪽으로 반올림), 가시여우: 5 (그늘 구역이 아직 닫힘)
-            Assert.AreEqual(2 + 5, r.Income);
+            // 목장은 멜 대신 재료를 낸다: 솜털쥐 갈대 1 + 기분 좋음(건초) 1, 가시여우 나무 2 (그늘 구역이 아직 닫힘). 멜은 그대로.
+            Assert.AreEqual(0, s.Coins);
+            Assert.AreEqual(2, r.Produce[(int)CraftMaterial.Reed]);
+            Assert.AreEqual(2, r.Produce[(int)CraftMaterial.Wood]);
+            Assert.AreEqual(2, s.MaterialCount(CraftMaterial.Reed));
             Assert.AreEqual(2, s.Day);
             Assert.AreEqual(3, s.Ranch.Count);
             Assert.AreEqual(0, s.Eggs.Count);

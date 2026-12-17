@@ -313,7 +313,7 @@ namespace BrambleSong.Village
                 int h = 17;
                 h = h * 31 + save.Coins;
                 h = h * 31 + save.Day;
-                for (int i = 0; i <= (int)CraftMaterial.Fang; i++) h = h * 31 + save.MaterialCount((CraftMaterial)i);
+                for (int i = 0; i < CraftMaterials.Count; i++) h = h * 31 + save.MaterialCount((CraftMaterial)i);
                 for (int i = 0; i < save.BuildingLevels.Count; i++) h = h * 31 + save.BuildingLevels[i];
                 h = h * 31 + save.Ranch.Count;
                 h = h * 31 + save.Eggs.Count;
@@ -334,6 +334,9 @@ namespace BrambleSong.Village
                 case CraftMaterial.Reed: return "icon.mat.reed";
                 case CraftMaterial.Stone: return "icon.mat.stone";
                 case CraftMaterial.Moss: return "icon.mat.moss";
+                case CraftMaterial.Down: return "icon.mat.down";
+                case CraftMaterial.Scale: return "icon.mat.scale";
+                case CraftMaterial.SongCrystal: return "icon.mat.songcrystal";
                 default: return "icon.mat.fang";
             }
         }
