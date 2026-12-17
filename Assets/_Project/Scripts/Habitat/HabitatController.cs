@@ -1127,8 +1127,8 @@ namespace BrambleSong
             if (poleReported || Extras == null || !Extras.HasPole) return;
             Vector2 at = Extras.PolePos;
             if (Vector2.Distance(Player.transform.position, at) > PoleIntroRange) return;
-            // 보일 때만 알린다(작업 규칙: 안 보이는데 설명이 뜨면 안 된다). 기둥 그림 크기 약 1×2.5칸.
-            if (!FullyInView(at, 1f, 2.5f)) return;
+            // 보일 때만 알린다(작업 규칙: 안 보이는데 설명이 뜨면 안 된다).
+            if (!FullyInView(at, 2f, 3f)) return; // 확성기 그림 64×96(res 2) = 2×3칸
             poleReported = true;
             // 받는 곳: TutorialFlow.OnSignal(PoleSeen) → 한 번 카드 "tutorial.once.pole".
             BrambleSong.Guide.Tutorial.Report(TutorialSignal.PoleSeen);
