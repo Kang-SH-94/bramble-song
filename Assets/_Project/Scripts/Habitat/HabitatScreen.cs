@@ -40,6 +40,12 @@ namespace BrambleSong
             var area = root.View.ScreenRect;
             if (area.width <= 0) return;
             float s = Hud.UiScale;
+            // 서식지에서 연 지도(기본 M): 서식지 HUD 대신 지도 판만 그린다(겹치지 않게).
+            if (ctrl.MapOpen && ctrl.MapPanel != null)
+            {
+                DrawMapOverlay(root, area, s);
+                return;
+            }
 
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
@@ -742,6 +748,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), Hud.Text("key.sneak", "살금살금"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.inspect", "살피기·줍기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;
@@ -761,6 +768,35 @@ namespace BrambleSong
                 else cheer = Hud.Text("key.cheer", "응원");
                 Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer, ClickAction.Cheer);
             }
+        }
+
+        // 지도 판 위 줄 글: 시간대·지역이 바뀔 때만 다시 만든다.
+        private string mapHereText;
+        private int mapHereKey = -1;
+        private BrambleSong.Logic.Language mapHereLang;
+
+        /// <summary>서식지에서 연 지도: 어두운 바탕 + 위 줄(지금 시간대·지역) + 지도 판 + 아래 키 띠.</summary>
+        private void DrawMapOverlay(GameRoot root, Rect area, float s)
+        {
+            Hud.Fill(area, new Color(0.08f, 0.11f, 0.09f, 1f));
+            var save = root.Save;
+            int key = (int)ctrl.Time * 1000 + (int)ctrl.Habitat.Id * 10 + ctrl.Habitat.Zone;
+            if (mapHereText == null || key != mapHereKey || mapHereLang != BrambleSong.Localization.Loc.Current)
+            {
+                mapHereKey = key;
+                mapHereLang = BrambleSong.Localization.Loc.Current;
+                mapHereText = Hud.Format("map.slot_here", "지금은 {0} · {1}에 있어요", HintText.TimeName(ctrl.Time), ctrl.ZoneName);
+            }
+            Hud.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11));
+            var content = new Rect(area.x + 16 * s, area.y + 40 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 40 * s));
+            ctrl.MapPanel.Draw(content, s, save, root.Day.NextSlot, ctrl.Time, ShepherdLevelRules.Level(save), null);
+            float y = area.yMax - 26 * s;
+            UiSkin.Strip(new Rect(area.x, y - 5 * s, area.width, area.yMax - y + 5 * s), s);
+            float x = area.x + 16 * s;
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("map.key.region", "지역"));
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
+            Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("map.key.close", "지도 닫기"), ClickAction.Map);
         }
     }
 }
