@@ -21,6 +21,16 @@ namespace BrambleSong.Guide
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static event Action Changed;
 
+        /// <summary>
+        /// 카드 글에 끼울 세부 글 키({1}, {2} 자리). 예: 새 가락 카드 = 방금 들은 곡의 이름·효과.
+        /// 왜: 가락 카드가 들어 본 적 없는 다른 곡 설명만 하고 방금 들은 곡(돌의 노래)의 효과는 없다는 지적(12-17).
+        /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string detailKey1, detailKey2;
+
+        public static string DetailKey1 { get { return detailKey1; } }
+        public static string DetailKey2 { get { return detailKey2; } }
+
         private static string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }
 
         public static TutorialFlow Flow
@@ -40,12 +50,35 @@ namespace BrambleSong.Guide
         {
             flow = null;
             Changed = null;
+            detailKey1 = null;
+            detailKey2 = null;
         }
 
         /// <summary>다른 화면이 알려 주는 일 (덤불 살펴보기, 악기 찾음, 친해짐, 사나운 괴물 등). 아무 때나 불러도 된다.</summary>
         public static void Report(TutorialSignal signal)
         {
             if (Flow.OnSignal(signal)) Store();
+        }
+
+        /// <summary>세부 글 키를 함께 알린다(카드 글의 {1}, {2} 자리에 들어간다). 카드가 뜰 때의 값을 쓴다.</summary>
+        public static void Report(TutorialSignal signal, string detail1, string detail2)
+        {
+            detailKey1 = detail1;
+            detailKey2 = detail2;
+            Report(signal);
+        }
+
+        /// <summary>
+        /// 첫 동료 카드: 데려가는 동료(없으면 목장의 첫 라비)의 이름·능력을 카드에 끼워 알린다.
+        /// 부르는 곳: HabitatController(첫 동료가 생긴 뒤 테이밍 결과 창을 닫을 때), TutorialDirector(친해진 라비가 있는 채 마을에 왔을 때).
+        /// 카드는 한 번만 뜨므로 두 번째부터는 아무 일도 없다.
+        /// </summary>
+        public static void ReportCompanion(SaveData save)
+        {
+            if (save == null || save.Ranch.Count == 0) return;
+            MonsterInstance m = save.CompanionIds.Count > 0 ? save.FindMonster(save.CompanionIds[0]) : null;
+            if (m == null) m = save.Ranch[0];
+            Report(TutorialSignal.CompanionCardReady, "monster." + m.SpeciesId + ".name", "monster." + m.SpeciesId + ".ability");
         }
 
         /// <summary>새로 시작할 때 처음부터 다시 가르친다 (GameRoot.NewGame이 부른다).</summary>
