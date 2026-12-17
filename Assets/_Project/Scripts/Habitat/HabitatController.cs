@@ -868,6 +868,7 @@ namespace BrambleSong
                         // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
                         int need = HiddenListenRules.RequiredPhrases(spec.Grade);
                         int heard = targetStreak.Hear(Elapsed, Sound.PhraseSeconds);
+                        PlayJournal.Write("숨은라비", spec.Id + " " + HintText.InstrumentName(inst) + " 이어 불기 " + heard + "/" + need);
                         if (heard < need)
                         {
                             b.RustleUntil = Elapsed + (float)(Sound.PhraseSeconds + 0.3);
@@ -891,6 +892,7 @@ namespace BrambleSong
                     break;
                 case ProbeResult.NoReaction:
                     targetStreak.Reset();
+                    PlayJournal.Write("숨은라비", spec.Id + " 반응 없음: " + HintText.InstrumentName(inst));
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
                     PlayResult(PlayVerdict.Fail, Hud.Format("play.target_no", "숨은 라비: {0}에는 반응이 없어요", HintText.InstrumentName(inst)));
                     if (AddTargetAlert(b)) return;
