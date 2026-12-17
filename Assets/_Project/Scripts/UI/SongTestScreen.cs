@@ -430,7 +430,7 @@ namespace BrambleSong.UI
             var big = MenuDraw.Style(4, TextAnchor.MiddleCenter);
             var mid = MenuDraw.Style(2, TextAnchor.MiddleCenter);
             var small = MenuDraw.Style(1, TextAnchor.MiddleCenter);
-            int scale = MenuDraw.Scale;
+            float scale = MenuDraw.Scale;
             int need = Mathf.Max(LineW(big, resultHeadline, scale), LineW(small, resultSub, scale));
             need = Mathf.Max(need, LineW(small, resultCounts, scale));
             if (resultTiming != null) need = Mathf.Max(need, LineW(small, resultTiming, scale));
@@ -458,14 +458,14 @@ namespace BrambleSong.UI
             MenuDraw.KeyHint(r.X + (r.W - hintW) / 2, r.Bottom - MenuLayout.FooterHeight - 10, keyConfirm, resultContinue);
         }
 
-        private int LineW(GUIStyle st, string text, int scale)
+        private int LineW(GUIStyle st, string text, float scale)
         {
             measure.text = text;
             return Mathf.CeilToInt(st.CalcSize(measure).x / scale);
         }
 
         /// <summary>글꼴 한 줄 높이(논리 픽셀). 칸 높이를 글꼴보다 낮게 잡지 않는다(작업 규칙 2번).</summary>
-        private int LineH(GUIStyle st, int scale)
+        private int LineH(GUIStyle st, float scale)
         {
             measure.text = "가";
             return Mathf.CeilToInt(st.CalcSize(measure).y / scale) + 2;

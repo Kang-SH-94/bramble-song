@@ -79,10 +79,11 @@ namespace BrambleSong
             return st;
         }
 
-        /// <summary>화면 배율(정수). 540줄마다 1씩 오른다: 1080p는 2, 1440p는 2, 2160p는 4.</summary>
-        public static int IntScale { get { return Mathf.Max(1, Screen.height / 540); } }
+        /// <summary>글자 배율(정수). 칸 배율 이하 가장 큰 정수: 720p는 1, 1080p는 2, 1440p는 2, 2160p는 4.</summary>
+        public static int IntScale { get { return BrambleSong.Logic.ViewFit.FontScale(Screen.width, Screen.height); } }
 
-        public static float UiScale { get { return IntScale; } }
+        /// <summary>칸 배율(소수 가능, 세계 그림판과 같은 배율). 글자 크기만 IntScale(정수)로 정한다.</summary>
+        public static float UiScale { get { return BrambleSong.Logic.ViewFit.UiScale(Screen.width, Screen.height); } }
 
         /// <summary>
         /// 놀이 화면의 상자. 모든 창이 같은 나무 테 판(UiSkin.Frame)을 쓴다 (사용자 요청: 칸이 나뉘어 보이게).
@@ -111,7 +112,7 @@ namespace BrambleSong
         {
             var c = GUI.color;
             GUI.color = color;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.DrawTexture(UiSkin.Snapped(r), Texture2D.whiteTexture); // 소수 배율에서 칸 끝이 번지지 않게
             GUI.color = c;
         }
 
@@ -147,6 +148,7 @@ namespace BrambleSong
         public static void Label(Rect r, string text, GUIStyle style)
         {
             if (Event.current == null || Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
+            r = UiSkin.Snapped(r); // 소수 배율에서 글이 반 픽셀에 놓여 획이 뭉개지지 않게
             // 줄바꿈 글은 낱말·금칙 규칙으로 미리 나눈다(TextWrap 설명 참고).
             style.Draw(r, Content(TextWrap.For(text, style, r.width)), false, false, false, false);
             HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다

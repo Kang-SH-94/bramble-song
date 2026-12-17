@@ -140,13 +140,15 @@ namespace BrambleSong.Tests
         {
             new[] { 1920, 1080 }, new[] { 1920, 1200 }, new[] { 2560, 1080 }, new[] { 1280, 720 },
             new[] { 1366, 768 }, new[] { 1280, 800 }, new[] { 3440, 1440 }, new[] { 3840, 2160 },
+            new[] { 2560, 1440 }, new[] { 2560, 1600 }, new[] { 1600, 1200 }, new[] { 1680, 1050 },
         };
 
         private static void Logical(int[] s, out int w, out int h)
         {
-            int scale = MenuLayout.UiScale(s[1]);
-            w = s[0] / scale;
-            h = s[1] / scale;
+            // 게임과 같은 계산(MenuDraw.LogicalWidth/Height): 소수 배율로 나눈 논리 화면.
+            float scale = ViewFit.UiScale(s[0], s[1]);
+            w = (int)(s[0] / scale);
+            h = (int)(s[1] / scale);
         }
 
         [Test]

@@ -84,7 +84,7 @@ namespace BrambleSong
 
         public override void Draw()
         {
-            int px = MenuDraw.Scale;
+            float px = MenuDraw.Scale;
             var p = Panel;
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             MenuDraw.Panel(p);

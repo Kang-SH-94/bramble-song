@@ -422,7 +422,7 @@ namespace BrambleSong.UI
             MenuDraw.Backdrop(PauseService.Has(PauseReason.Title) ? new Color(0.03f, 0.05f, 0.04f, 0.85f) : MenuDraw.BackdropColor);
             MenuDraw.Panel(layout.Panel);
             // 제목: 톱니 아이콘 + 본문보다 큰 글자 (제목과 본문 크기 차이, 사용자 요청)
-            int s = MenuDraw.Scale;
+            float s = MenuDraw.Scale;
             var titleStyle = MenuDraw.Style(2, TextAnchor.MiddleLeft);
             int titleW = Mathf.CeilToInt(titleStyle.CalcSize(Hud.Content(title)).x / s);
             int tx0 = layout.Title.X + (layout.Title.W - titleW - 22) / 2;
