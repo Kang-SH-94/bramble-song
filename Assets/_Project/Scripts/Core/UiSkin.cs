@@ -231,7 +231,7 @@ namespace BrambleSong
             if (Event.current.type != EventType.Repaint) return;
             var old = style.normal.textColor;
             style.normal.textColor = color;
-            style.Draw(r, Hud.Content(text), false, false, false, false);
+            style.Draw(r, Hud.Content(TextWrap.For(text, style, r.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
             style.normal.textColor = old;
         }
 

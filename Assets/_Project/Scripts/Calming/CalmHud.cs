@@ -567,8 +567,7 @@ namespace BrambleSong
         /// <summary>글이 주어진 너비에서 몇 줄로 꺾이는지 재서 높이를 돌려준다(최소 한 줄).</summary>
         private static float TextHeight(string text, GUIStyle style, float width, float minHeight)
         {
-            measureContent.text = text;
-            return Mathf.Max(minHeight, style.CalcHeight(measureContent, width));
+            return Mathf.Max(minHeight, Hud.TextHeight(text, style, width)); // 그릴 때와 같은 줄 나눔(TextWrap)으로 잰다
         }
 
         private static void DrawResult(HabitatController c, Rect area, float s)

@@ -42,6 +42,7 @@ UNITY_MESSAGES = re.compile(
     r"\b(?:void|bool|IEnumerator)\s+(Start|Awake|Update|FixedUpdate|LateUpdate|OnEnable|OnDisable|OnDestroy|OnGUI|Reset|OnValidate)"
     r"\s*\(\s*[A-Za-z_]")
 MONOBEHAVIOUR = re.compile(r":\s*MonoBehaviour\b")
+CALC_HEIGHT = re.compile(r"\.CalcHeight\(")
 
 
 def strip_comments_and_strings(text):
@@ -90,7 +91,13 @@ def scan(root):
             if "new CalmSession(" in code and "/Tests/" not in path.replace(os.sep, "/") and ("BeginCalmFocus(" not in code or "EndCalmFocus(" not in code):
                 problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), 1, "new CalmSession(",
                                  "달래기를 여는 화면은 AudioService.BeginCalmFocus / EndCalmFocus를 같이 부른다"))
+            # 여러 줄 글의 높이는 그릴 때와 같은 줄 나눔(TextWrap)으로 재야 한다. 바로 CalcHeight를 부르면
+            # Unity 줄바꿈으로 재서 실제 그린 줄 수와 달라진다(도움말·이야기 창 줄바꿈 소감, 2026-12-17).
+            calc_ok = name in ("Hud.cs",)
             for lineno, line in enumerate(code.split("\n"), 1):
+                if not calc_ok and CALC_HEIGHT.search(line):
+                    problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), lineno, line.strip(),
+                                     "Hud.TextHeight(글, 글자 모양, 너비) (TextWrap 줄 나눔으로 잰다)"))
                 m = UNITY_MESSAGES.search(line) if mono else None
                 if m:
                     problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), lineno, line.strip(),
