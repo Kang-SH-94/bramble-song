@@ -456,6 +456,7 @@ namespace BrambleSong
             }
             if (CanCalmFierceHere())
             {
+                if (TameBlocked(Fierce.Spec, TopOf(Fierce.Actor))) return;
                 StartProbe(null, Fierce.Spec);
                 return;
             }
@@ -827,6 +828,7 @@ namespace BrambleSong
                 PlayResult(PlayVerdict.Fail, Hud.Text("play.ranch_full", "숨은 라비: 목장이 가득 찼어요"));
                 return;
             }
+            if (TameBlocked(spec, TopOf(b.Renderer, b.Pos, 1.4f))) return;
             if (targetProbeFor != b)
             {
                 targetProbeFor = b;
@@ -1642,8 +1644,23 @@ namespace BrambleSong
         /// 달래기 창을 연다. 바로 시작하지 않고 "누르면 시작" 상태(Session == null)로 기다린다.
         /// 왜: 괴물 이름·기분·연주법·BPM을 읽을 틈이 필요하다는 시험 소감. 시작 키를 누르면 BeginCalmSession이 준비 박부터 연다.
         /// </summary>
+        /// <summary>
+        /// 목동 레벨이 너무 낮아 이 라비를 테이밍할 수 없으면 그 라비 머리 위에 알리고 true.
+        /// 조금 모자라면 시작은 되지만 경계가 빨리 오른다고 알린다(StartCalm).
+        /// </summary>
+        private bool TameBlocked(MonsterSpec spec, Vector2 top)
+        {
+            int level = ShepherdLevelRules.Level(save);
+            if (TameLevelRules.CanTame(spec.Grade, level)) return false;
+            SayAt(Hud.Format("habitat.tame_level_block", "아직 테이밍할 수 없어요. 목동 Lv{0}부터 돼요.", TameLevelRules.RecommendedLevel(spec.Grade) - TameLevelRules.BlockGap + 1), top);
+            PlayResult(PlayVerdict.Fail, Hud.Text("play.tame_level_block", "목동 레벨이 너무 낮아요"));
+            return true;
+        }
+
         private void StartCalm(Instrument instrument)
         {
+            if (CalmSpec != null && TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save)) > 0)
+                Say(Hud.Format("habitat.tame_level_warn", "목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})", TameLevelRules.RecommendedLevel(CalmSpec.Grade)));
             CalmInstrument = instrument;
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
@@ -1673,7 +1690,10 @@ namespace BrambleSong
             var boosts = AbilityRules.Boosts(HasAbility(CompanionAbility.Warmth), HasAbility(CompanionAbility.Harmony), HasAbility(CompanionAbility.Chorus));
             // 악기 등급(공방에서 다듬기)이 키 수를 정한다: 나무 4키, 전자 6키, 신시사이저 8키.
             boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
-            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, boosts);
+            // 목동 레벨이 라비 레벨보다 모자라면 경계가 더 빨리 오른다(TameLevelRules). 서식지 발소리 경계에는 넣지 않는다.
+            var mods = Modifiers();
+            mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
+            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, mods, random, style, boosts);
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
             var known = save.DexFor(CalmSpec.Id);

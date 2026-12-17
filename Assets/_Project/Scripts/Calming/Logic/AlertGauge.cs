@@ -12,6 +12,7 @@ namespace BrambleSong.Logic
         public bool SwampHelperInSwamp; // 늪에서 버섯두꺼비 동료: 절반
         public bool GlowHelper;        // 저녁·밤에 반딧불나방 동료
         public bool RainHelper;        // 비 오는 날 진흙도롱뇽 동료
+        public int LevelGap;           // 목동 레벨이 라비 레벨보다 모자란 만큼(TameLevelRules). 0이면 그대로
 
         public double Multiplier
         {
@@ -23,6 +24,7 @@ namespace BrambleSong.Logic
                 if (SwampHelperInSwamp) m *= 0.5;
                 if (GlowHelper) m *= AbilityRules.GlowAlertMultiplier;
                 if (RainHelper) m *= AbilityRules.RainAlertMultiplier;
+                m *= TameLevelRules.AlertMultiplier(LevelGap);
                 return m;
             }
         }
