@@ -181,6 +181,15 @@ namespace BrambleSong.Logic
                 L("monster.sheep.idle", 2, 0.62f, 8, 2f, false, "l", false),
                 L("monster.fox.idle", 2, 0.85f, 4, 2f, true, "m", false),
                 L("fx.heart.loop", 2, 0.62f, 42, 3f, false, null, true));
+            // 구역 카드: 2레벨 목장 앞 물가(바위)와 그늘(나무)에서 기분 좋은 라비(하트)
+            Add(map, "tutorial.once.ranch_zones", "village.ground",
+                L("village.tree", 0, 0.92f, 26, 0f, false, null, false),
+                L("village.grass", 0, 0.46f, 24, 0f, false, null, false),
+                L("building.ranch.lv2", 0, 0.24f, 10, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.58f, 8, 2f, false, "l", false),
+                L("village.rock", 0, 0.72f, 6, 0f, false, null, false),
+                L("monster.mouse.idle", 2, 0.84f, 4, 2f, true, "s", false),
+                L("fx.heart.loop", 2, 0.84f, 30, 3f, false, null, true));
             Add(map, "tutorial.once.b_nursery", "village.ground",
                 L("village.flower", 0, 0.90f, 30, 0f, false, null, false),
                 L("village.grass", 0, 0.45f, 24, 0f, false, null, false),
@@ -213,6 +222,14 @@ namespace BrambleSong.Logic
                 L("village.stall.open", 0, 0.40f, 14, 0f, false, null, false),
                 L("village.flower", 0, 0.20f, 12, 0f, false, null, false),
                 L("player.idle", 2, 0.66f, 4, 2f, true, "s", false));
+            // 공연 결과의 누른 때·흔들림: 무대 앞에서 연주하는 목동과 박에 맞춰 흔드는 라비
+            Add(map, "tutorial.once.band_timing", "village.ground",
+                L("village.grass", 0, 0.86f, 28, 0f, false, null, false),
+                L("building.stage.lv1", 0, 0.40f, 14, 0f, false, null, false),
+                L("monster.fox.idle", 2, 0.78f, 6, 2f, true, "m", false),
+                L("player.act.keyboard", 2, 0.14f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.22f, 40, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.62f, 52, 3f, false, null, true));
             return map;
         }
     }

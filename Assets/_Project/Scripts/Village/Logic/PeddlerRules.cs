@@ -96,15 +96,25 @@ namespace BrambleSong.Logic
             {
                 // 사나운 괴물과 드문 괴물(전설 포함)의 알은 팔지 않는다: 만나는 조건을 돈으로 건너뛰지 않게.
                 if (s.IsFierce || s.IsRare) continue;
+                // 아직 안 열린 지역의 라비 알도 팔지 않는다: 목장 산물(RanchProduceRules)로 그 지역 재료를 먼저 얻지 않게(사용자 12-17).
+                if (!LivesInOpenHabitat(save, s)) continue;
                 all.Add(s.Id);
                 bool caught = false;
                 foreach (var e in save.Dex) if (e.SpeciesId == s.Id && e.Caught) { caught = true; break; }
                 if (!caught) notMet.Add(s.Id);
             }
             var pool = notMet.Count > 0 ? notMet : all;
+            if (pool.Count == 0) return "mouse"; // 빈터는 늘 열려 있어 안 오지만, 표가 바뀌어도 0으로 나누지 않게
             // Dictionary 순서에 기대지 않게 이름순으로 맞춘 뒤 뽑는다.
             pool.Sort(string.CompareOrdinal);
             return pool[(int)(random.NextDouble() * pool.Count) % pool.Count];
+        }
+
+        /// <summary>그 라비가 사는 서식지 중 하나라도 열려 있는지(HabitatUnlockRules.IsOpen).</summary>
+        public static bool LivesInOpenHabitat(SaveData save, MonsterSpec spec)
+        {
+            foreach (var h in spec.Habitats) if (HabitatUnlockRules.IsOpen(save, h)) return true;
+            return false;
         }
 
         public static bool IsSold(SaveData save, int index)

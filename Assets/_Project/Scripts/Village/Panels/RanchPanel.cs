@@ -25,7 +25,13 @@ namespace BrambleSong.Village
         private readonly List<string> hpTexts = new List<string>();
         private readonly List<string> attackTexts = new List<string>();
         private readonly List<string> speedTexts = new List<string>();
-        private readonly List<string> incomeTexts = new List<string>();
+        // 라비마다 하루 산물 칸(첫 재료, 덤 재료). 덤이 없으면 null. 목장은 멜 대신 재료를 낸다(RanchProduceRules).
+        private readonly List<string> produceIcons = new List<string>();
+        private readonly List<string> produceTexts = new List<string>();
+        private readonly List<string> extraIcons = new List<string>();
+        private readonly List<string> extraTexts = new List<string>();
+        private readonly int[] tonightCounts = new int[CraftMaterials.Count];
+        private string tonightIcon = "icon.mat.wood";
         private readonly List<string> levelTexts = new List<string>();
         private readonly List<string> sellLabels = new List<string>();
         private readonly List<string> portraitKeys = new List<string>();
@@ -45,7 +51,18 @@ namespace BrambleSong.Village
         }
 
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
-        public override TutorialSignal HelpSignal { get { return Ctx.Save.LevelOf(BuildingId.Ranch) > 0 ? TutorialSignal.RanchOpened : TutorialSignal.None; } }
+        public override TutorialSignal HelpSignal
+        {
+            get
+            {
+                int level = Ctx.Save.LevelOf(BuildingId.Ranch);
+                if (level <= 0) return TutorialSignal.None;
+                // 2레벨부터 구역이 늘어난다: 목장 소개 카드를 본 뒤에는 "구역이 무엇인지" 카드를 한 번 띄운다.
+                // 창 안에서 2레벨로 올리면 VillageScreen이 매 프레임 알리므로 바로 뜬다(사용자 12-17 "처음 업그레이드할 때 도움말").
+                if (level >= 2 && BrambleSong.Guide.Tutorial.Flow.HasSeen(TutorialOnce.RanchIntro)) return TutorialSignal.RanchZonesOpened;
+                return TutorialSignal.RanchOpened;
+            }
+        }
 
         public override string Title { get { return VillageText.BuildingName(BuildingId.Ranch); } }
 
@@ -84,13 +101,18 @@ namespace BrambleSong.Village
             builtForVersion = stamp;
             header = VillageText.Format("village.ranch.header", "라비 {0}/{1}마리 · 동료 {2}/{3}",
                 save.Ranch.Count, VillageRules.RanchCapacity(save), save.CompanionIds.Count, save.CompanionSlots);
-            tonight = VillageText.Format("village.ranch.tonight", "오늘 밤 +{0}", DayFlow.TotalIncome(save));
+            System.Array.Clear(tonightCounts, 0, tonightCounts.Length);
+            tonight = VillageText.Format("village.ranch.produce_tonight", "내일 아침 재료 +{0}", RanchProduceRules.Tonight(save, tonightCounts));
+            tonightIcon = VillageGui.MaterialIcon(RanchProduceRules.Most(tonightCounts));
             var areas = Ctx.Root.RanchAreas();
             rowTexts.Clear();
             hpTexts.Clear();
             attackTexts.Clear();
             speedTexts.Clear();
-            incomeTexts.Clear();
+            produceIcons.Clear();
+            produceTexts.Clear();
+            extraIcons.Clear();
+            extraTexts.Clear();
             moodTexts.Clear();
             happyFlags.Clear();
             levelTexts.Clear();
@@ -100,7 +122,7 @@ namespace BrambleSong.Village
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 bool happy = SerenadeRules.IsHappy(save, spec, areas);
-                int income = spec != null ? RanchRules.DailyIncome(m, spec, happy) : 0;
+                var produce = spec != null ? RanchProduceRules.Of(m, spec, happy, save.Day) : default(RanchProduce);
                 // 기분이 좋으면 그렇다고, 아니면 좋아하는 구역과 그 구역이 열리는 목장 레벨을 알려 목장을 키울 이유를 보여 준다.
                 string mood = "";
                 if (happy && SerenadeRules.Heard(save, spec) && !(spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)))
@@ -113,7 +135,10 @@ namespace BrambleSong.Village
                 hpTexts.Add(m.Hp.ToString());
                 attackTexts.Add(m.Attack.ToString());
                 speedTexts.Add(m.Speed.ToString());
-                incomeTexts.Add(VillageText.Format("village.ranch.income_day", "+{0} /일", income));
+                produceIcons.Add(VillageGui.MaterialIcon(produce.Main));
+                produceTexts.Add(VillageText.Format("village.ranch.produce_amount", "+{0}", produce.MainAmount));
+                extraIcons.Add(produce.ExtraAmount > 0 ? VillageGui.MaterialIcon(produce.Extra) : null);
+                extraTexts.Add(produce.ExtraAmount > 0 ? VillageText.Format("village.ranch.produce_amount", "+{0}", produce.ExtraAmount) : null);
                 levelTexts.Add(VillageText.Format("village.level", "{0}레벨", m.Level));
                 moodTexts.Add(mood);
                 happyFlags.Add(happy);
@@ -149,7 +174,7 @@ namespace BrambleSong.Village
             var top = new Rect(r.x + 8 * s, r.y + 2 * s, r.width - 16 * s, 20 * s);
             VillageGui.Label(top, header, VillageGui.BodySize);
             float tw = VillageGui.TextWidth(tonight) + 14 * s;
-            VillageGui.Chip(top.xMax - tw, top, VillageGui.CoinIcon, tonight);
+            VillageGui.Chip(top.xMax - tw, top, tonightIcon, tonight);
             float y = r.y + 26 * s;
             if (save.Ranch.Count > 0)
             {
@@ -185,8 +210,11 @@ namespace BrambleSong.Village
                 float sx = VillageGui.ChipBox(tx, sy, 16 * s, "icon.hud.hp", hpTexts[i]);
                 sx = VillageGui.ChipBox(sx, sy, 16 * s, "icon.hud.power", attackTexts[i]);
                 VillageGui.ChipBox(sx, sy, 16 * s, "icon.hud.speed", speedTexts[i]);
-                float iw = VillageGui.ChipBoxWidth(incomeTexts[i]);
-                VillageGui.ChipBox(tx + textW - iw, card.y + 3 * s, 18 * s, VillageGui.CoinIcon, incomeTexts[i]);
+                // 오른쪽 끝: 하루 산물(첫 재료 칸, 덤 재료가 있으면 그 오른쪽에 한 칸 더)
+                float ew = extraTexts[i] != null ? VillageGui.ChipBoxWidth(extraTexts[i]) + 3 * s : 0;
+                float iw = VillageGui.ChipBoxWidth(produceTexts[i]) + ew;
+                float px = VillageGui.ChipBox(tx + textW - iw, card.y + 3 * s, 18 * s, produceIcons[i], produceTexts[i]);
+                if (extraTexts[i] != null) VillageGui.ChipBox(px, card.y + 3 * s, 18 * s, extraIcons[i], extraTexts[i]);
                 VillageGui.Label(new Rect(tx, card.y + 39 * s, textW, 16 * s), moodTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, happyFlags[i] ? VillageGui.Good : VillageGui.Dim);
 
                 // 오늘 서식지에서 쓰러진 괴물은 그날은 쉰다(동료로 못 고른다). 이미 동료였다면 빼기만 할 수 있다.
@@ -313,10 +341,10 @@ namespace BrambleSong.Village
                     : food == Food.Berry ? VillageText.Get("village.stat.hp", "체력") : VillageText.Get("village.stat.speed", "빠르기");
                 int amount = food == Food.Berry ? 2 : 1;
                 Ctx.Toast(VillageText.Format("village.toast.fed", "{0}의 {1} +{2}", VillageText.MonsterName(m.SpeciesId), stat, amount));
-                // 오늘 처음 먹이를 줬으면 아침 선물(RanchGiftRules)을 한 번 알려 준다(돌보기의 보답이 있다는 걸 알게).
+                // 오늘 처음 먹이를 줬으면 먹이 보답(다음 아침 재료 +1, RanchProduceRules)을 한 번 알려 준다(돌보기의 보답이 있다는 걸 알게).
                 int fedToday = 0;
                 foreach (var x in save.Ranch) if (x.LastFedDay == save.Day) fedToday++;
-                if (fedToday == 1) Ctx.Toast(VillageText.Get("village.toast.gift_hint", "먹이를 먹은 라비는 다음 아침에 재료를 물어 오기도 해요"));
+                if (fedToday == 1) Ctx.Toast(VillageText.Get("village.toast.produce_hint", "먹이를 먹은 라비는 다음 아침에 재료를 하나 더 만들어요"));
             }
             version++;
             Ctx.Commit();

@@ -43,8 +43,24 @@ namespace BrambleSong.Logic
     /// <summary>목장 안의 구역. 목장 레벨이 오르면 열린다. 괴물마다 좋아하는 구역이 있다.</summary>
     public enum RanchArea { None = 0, Water = 1, Shade = 2, Flowers = 3, Rocks = 4, Light = 5, Hay = 6 }
 
-    /// <summary>서식지에서 모으는 건물 재료.</summary>
-    public enum CraftMaterial { Wood = 0, Reed = 1, Stone = 2, Moss = 3, Fang = 4 }
+    /// <summary>
+    /// 건물 재료. 앞 다섯은 서식지에서 모으고, 뒤 셋(솜털·비늘·노래 결정)은 목장 라비만 만든다(RanchProduceRules).
+    /// 저장 번호라 끝에만 더한다.
+    /// </summary>
+    public enum CraftMaterial { Wood = 0, Reed = 1, Stone = 2, Moss = 3, Fang = 4, Down = 5, Scale = 6, SongCrystal = 7 }
+
+    /// <summary>재료 개수와 묶음. 화면·배열이 "송곳니까지" 같은 끝 값을 따로 적지 않게 한곳에 둔다.</summary>
+    public static class CraftMaterials
+    {
+        /// <summary>재료 종류 수(배열 크기).</summary>
+        public const int Count = (int)CraftMaterial.SongCrystal + 1;
+
+        /// <summary>목장 라비만 만드는 재료(서식지 덤불·자리에서는 안 나온다).</summary>
+        public static bool IsRanchOnly(CraftMaterial m)
+        {
+            return m == CraftMaterial.Down || m == CraftMaterial.Scale || m == CraftMaterial.SongCrystal;
+        }
+    }
 
     /// <summary>마을 건물. 레벨 0은 아직 안 지은 것.</summary>
     public enum BuildingId { Ranch = 0, Workshop = 1, Nursery = 2, Pantry = 3, TrainingYard = 4, Lookout = 5, Stage = 6 }

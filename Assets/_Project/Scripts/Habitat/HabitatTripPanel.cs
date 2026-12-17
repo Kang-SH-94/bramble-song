@@ -9,7 +9,7 @@ namespace BrambleSong
 {
     public sealed class HabitatTripPanel
     {
-        private const int MaterialCount = (int)CraftMaterial.Fang + 1;
+        private const int MaterialCount = CraftMaterials.Count;
         /// <summary>칸 줄 높이(설계 픽셀): 칸 + 줄 간격.</summary>
         private const float RowStep = InfoChip.Height + 3f;
         /// <summary>제목 줄(구분선 + "이번 나들이") 높이(설계 픽셀).</summary>

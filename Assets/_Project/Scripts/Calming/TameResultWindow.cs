@@ -137,14 +137,16 @@ namespace BrambleSong
                 cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(CraftMaterial.Fang)), Label = HintText.MaterialName(CraftMaterial.Fang), Prefix = "+", Target = BuildingRules.FangsFromFierce, Shown = -1, Color = UiSkin.Text });
             if (!r.RanchFull)
             {
-                int income = RanchRules.DailyIncome(m, r.Spec, false);
-                string unit = Hud.Format("tame.result.ranch_value", "{0}멜", 0);
-                int at = unit.IndexOf('0'); // "{0}멜"에서 숫자 앞뒤 글을 떼어 숫자만 올라가게
+                // 목장은 멜 대신 종류별 재료를 낸다(RanchProduceRules): 첫 재료 아이콘과 하루 개수, 덤 재료는 아랫줄에.
+                var produce = RanchProduceRules.Of(m, r.Spec, false, -1);
                 cards.Add(new Card
                 {
-                    Icon = SpriteRegistry.Get(TameResultRules.IconRanch), Label = Hud.Text("tame.result.ranch", "목장 하루 수입"),
-                    Sub = Hud.Text("tame.result.ranch_more", "좋아하는 구역이면 더"),
-                    Prefix = at > 0 ? unit.Substring(0, at) : "", Suffix = at >= 0 ? unit.Substring(at + 1) : "", Target = income, Shown = -1, Color = UiSkin.Good,
+                    Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(produce.Main)),
+                    Label = Hud.Format("tame.result.produce", "목장 하루 {0}", HintText.MaterialName(produce.Main)),
+                    Sub = produce.ExtraAmount > 0
+                        ? Hud.Format("tame.result.produce_extra", "{0} +{1}도 함께 · 좋아하는 구역이면 더", HintText.MaterialName(produce.Extra), produce.ExtraAmount)
+                        : Hud.Text("tame.result.produce_more", "좋아하는 구역이면 더"),
+                    Prefix = "+", Target = produce.MainAmount, Shown = -1, Color = UiSkin.Good,
                 });
             }
             if (r.Exp > 0)

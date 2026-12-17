@@ -21,7 +21,7 @@ namespace BrambleSong.Logic
         public int BaseHp;
         public int BaseAttack;
         public int BaseSpeed;
-        /// <summary>목장 하루 수입의 기본값(멜).</summary>
+        /// <summary>라비 값의 기본값(멜). 판매 값·상인 알 값에 쓴다. 목장 하루 산물은 RanchProduceRules가 정한다.</summary>
         public int RanchValue;
         public bool IsRare;
         /// <summary>사나운 괴물: 서식지에 끼어들어 싸우고, 지치게 한 뒤에만 달랠 수 있다.</summary>
