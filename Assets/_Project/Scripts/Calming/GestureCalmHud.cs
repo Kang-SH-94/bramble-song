@@ -110,6 +110,8 @@ namespace BrambleSong
         {
             fxSession = null;
             ClearFx();
+            reactionTitle = null;
+            reactionTitleFor = -1;
             motifSession = null;
             motifText = motifFormat = null;
             partKeys = GestureBodyParts.KeysFor(null);
@@ -242,10 +244,10 @@ namespace BrambleSong
             UiSkin.OutlinedLabel(new Rect(big.x, big.y + 32 * s, big.width, 24 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Text, s);
             y += 72 * s;
 
-            Label(new Rect(lanes.x, y, lanes.width, LabelHeight * s), Hud.Text("calm.g.answer", "내 대답 (빈 박은 자유)"), 11, dim);
-            y += (LabelHeight + 2) * s;
-            DrawSlots(new Rect(rowX, y, rowW, SlotHeight * s), slotW, s, -9);
-            y += (SlotHeight + 8) * s;
+            // 대답 줄 자리(시작 전에는 비어 있다)에 "내 악기 소리에 라비가 어떻게 반응하는지"를 적는다.
+            // 왜: 달래는 동안은 빨라서 반응 이유를 볼 틈이 없다(무엇을 해서 반응했는지 모르겠다는 소감). 화면은 그대로 두고 시작 전에 알려 준다.
+            DrawReactions(c, new Rect(lanes.x, y, lanes.width, (LabelHeight + 2 + SlotHeight + 8) * s), s);
+            y += (LabelHeight + 2 + SlotHeight + 8) * s;
 
             // 키 칸: 시작 전에 어느 키가 어느 몸짓인지 미리 본다(누르기는 시작 뒤부터).
             var columns = ColumnsFor(c.CalmKeyCount);
@@ -258,6 +260,38 @@ namespace BrambleSong
                 int i = columns[col];
                 var cell = new Rect(lanes.x + col * keyW, y, keyW, keyRow * s);
                 CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(i), PartName(i), KindColors[i], false, s, keyStyle, nameStyle);
+            }
+        }
+
+        // 반응 안내 줄: 점 색 + 번역 키. 좋음(초록)·놀람(주황)·취향(금빛).
+        private static readonly string[] ReactionKeys = { "calm.react.match", "calm.react.wrong", "calm.react.taste" };
+        private static readonly string[] ReactionFallback = { "같은 몸짓 키로 대답하면 기뻐해요", "다른 키를 누르면 놀라요", "빈 박 가락으로 취향을 알려 줘요" };
+        private static readonly Color[] ReactionColors = { new Color(0.6f, 0.85f, 0.55f), new Color(0.92f, 0.6f, 0.45f), new Color(0.95f, 0.82f, 0.45f) };
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string reactionTitle;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int reactionTitleFor = -1;
+
+        /// <summary>시작 전 화면: 내 악기 소리에 라비가 반응하는 때를 세 줄로 보여 준다.</summary>
+        private static void DrawReactions(ICalmView c, Rect r, float s)
+        {
+            // 악기와 언어를 한 수로 묶어 둘 중 하나가 바뀌면 글을 다시 만든다.
+            int inst = (int)c.CalmInstrument * 16 + (int)BrambleSong.Localization.Loc.Current;
+            if (reactionTitle == null || reactionTitleFor != inst)
+            {
+                // 글은 악기가 바뀔 때만 만든다(매 프레임 문자열 합치기 없이).
+                reactionTitleFor = inst;
+                reactionTitle = Hud.Format("calm.react.title", "{0} 소리에 라비는", HintText.InstrumentName(c.CalmInstrument));
+            }
+            Label(new Rect(r.x, r.y, r.width, LabelHeight * s), reactionTitle, 11, UiSkin.Accent);
+            float y = r.y + (LabelHeight + 4) * s;
+            float x = r.x + 12 * s, w = r.width - 24 * s;
+            var style = Hud.Style(11, TextAnchor.MiddleLeft);
+            for (int i = 0; i < ReactionKeys.Length; i++)
+            {
+                UiSkin.Fill(new Rect(x, y + 5 * s, 6 * s, 6 * s), ReactionColors[i]);
+                Hud.Label(new Rect(x + 10 * s, y, w - 10 * s, 16 * s), Hud.Text(ReactionKeys[i], ReactionFallback[i]), style);
+                y += 19 * s;
             }
         }
 

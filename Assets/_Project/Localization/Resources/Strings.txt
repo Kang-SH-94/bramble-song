@@ -712,6 +712,10 @@ calm.taste.13	좋아함: 차곡차곡 오르는 가락	Likes: climbing tune	好�
 calm.taste.14	좋아함: 숨 고르는 긴 음	Likes: long resting note	好き: 息をととのえる長い音	喜欢：舒缓长音
 calm.g.call	라비 부름	Labi calls	よびかけ	拉比呼唤
 calm.g.answer	내 대답 (빈 박은 자유)	Your answer (free on empty beats)	こたえ (空き拍は自由)	你的回应 (空拍自由)
+calm.react.title	{0} 소리에 라비는	With your {0}, Labi...	{0}の音に ラビは	听到{0}，拉比会
+calm.react.match	같은 몸짓 키로 대답하면 기뻐해요	Same gesture key: happy	同じしぐさのキーで よろこぶ	按相同动作键会开心
+calm.react.wrong	다른 키를 누르면 놀라요	Other keys: startled	ちがうキーで おどろく	按错键会受惊
+calm.react.taste	빈 박 가락으로 취향을 알려 줘요	Empty beats: shows its taste	空き拍の音で 好みを教える	空拍旋律会透露喜好
 calm.g.your_turn	대답해요!	Your turn!	こたえて！	该你了！
 calm.g.get_ready	대답 준비	Get ready	準備して	准备回应
 calm.g.learned	알아낸 취향	Tastes learned	わかった好み	已知喜好
