@@ -62,6 +62,12 @@ namespace BrambleSong.Logic
         public static readonly double[] CloakAlert = { 1.0, 0.75, 0.62, 0.5 };
         /// <summary>가방 단계별 재료 +1 확률([단계]).</summary>
         public static readonly double[] BagExtraChance = { 0, 0.25, 0.5, 0.75 };
+        /// <summary>채집 가방이 더 주는 재료 수(설명 글 숫자와 RuleTextNumbersTests로 맞춤).</summary>
+        public const int BagExtraAmount = 1;
+        /// <summary>소리굽쇠로 미리 아는 좋아하는 가락 토막 수.</summary>
+        public const int TuningForkPhrases = 1;
+        /// <summary>도시락: 하루에 시간 안 흐르는 이동 수.</summary>
+        public const int LunchboxUses = 1;
         /// <summary>간식 주머니: 그날 첫 테이밍을 편안함이 이만큼 찬 채 시작.</summary>
         public const int SnackStartCalm = 15;
         /// <summary>악보 받침: 테이밍마다 봐주는 실수 수.</summary>
@@ -111,7 +117,7 @@ namespace BrambleSong.Logic
         /// <summary>가방이 재료를 하나 더 주는지. roll은 0~1 난수.</summary>
         public static int BagExtra(SaveData save, double roll)
         {
-            return roll < BagChance(BagLevel(save)) ? 1 : 0;
+            return roll < BagChance(BagLevel(save)) ? BagExtraAmount : 0;
         }
 
         /// <summary>가방이 없으면 난수를 뽑지 않는다(같은 씨앗의 서식지 진행이 가방 하나로 바뀌지 않게).</summary>
