@@ -1,0 +1,385 @@
+// 역할: 서식지에서 라비를 길들인 뒤 뜨는 "길들였어요!" 결과 창. 큰 수채 라비(기쁨 자세), 능력치 칩, 연주 등급 도장,
+//       연주 카드(완벽·좋아요·놓침·최고 콤보), 받은 것 카드(멜·송곳니·목장 수입·목동 경험치), 설명 한 줄을 차례로 보여 준다.
+// 붙이는 곳: 없음 (CalmHud.Draw가 결과 단계에서 Draw를 부르고, HabitatController가 Done·Skip으로 키를 처리한다).
+// 왜: 예전 창은 작은 픽셀 그림과 글 줄뿐이라 밋밋했다(사용자 소감). 승인된 "다녀왔어요" 창과 같은 모양(ResultFx)으로 맞춘다.
+//     순서·시간은 TameResultRules(엔진 없음, 테스트)에 있고 여기는 그리기만 한다. 글은 결과가 바뀔 때만 만든다(작업 규칙 1번).
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace BrambleSong
+{
+    public static class TameResultWindow
+    {
+        // ---- 크기(설계 픽셀) ----
+        private const float WindowW = 640f, LeftW = 236f, TitleBandH = 48f, BodyH = 258f, RhythmH = 112f, BottomH = 44f;
+
+        private struct Card
+        {
+            public Sprite Icon;
+            public string Label, Sub, Prefix, Suffix;
+            public int Target, Shown;
+            public string ShownText;
+            public Color Color;
+            public bool Exp;
+        }
+
+        private struct Row
+        {
+            public Sprite Icon;
+            public string Label;
+            public int Target, Shown;
+            public string ShownText;
+            public Color Color;
+        }
+
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static TamingResult res;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Language lang;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float openedAt;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool skipped;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly List<Card> cards = new List<Card>();
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Row[] rows = new Row[4];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Sprite[] statIcons = new Sprite[3];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly string[] statTexts = new string[3];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string title, name, level, rankText, rhythmTitle, gotTitle, newBadge, variantBadge, desc, cont, levelLine;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool titleRoundOk, nameRoundOk;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            res = null;
+            skipped = false;
+            openedAt = 0f;
+            cards.Clear();
+            for (int i = 0; i < rows.Length; i++) rows[i] = default(Row);
+            for (int i = 0; i < 3; i++) { statIcons[i] = null; statTexts[i] = null; }
+            title = name = level = rankText = rhythmTitle = gotTitle = newBadge = variantBadge = desc = cont = levelLine = null;
+            titleRoundOk = nameRoundOk = false;
+        }
+
+        private static float Now { get { return skipped || !TameResultRules.Animate ? 999f : Time.unscaledTime - openedAt; } }
+
+        /// <summary>모든 카드·숫자가 다 나왔는지. 다 나오기 전 키는 연출을 건너뛰고, 다 나온 뒤 키는 창을 닫는다.</summary>
+        public static bool Done { get { return res == null || Now >= TameResultRules.DoneAt(cards.Count); } }
+
+        public static void Skip() { skipped = true; }
+
+        private static void Open(TamingResult r)
+        {
+            res = r;
+            lang = BrambleSong.Localization.Loc.Current;
+            openedAt = Time.unscaledTime;
+            skipped = false;
+            Build(r);
+        }
+
+        /// <summary>글·카드를 만든다. 열 때와 언어가 바뀔 때 한 번(매 프레임 새로 만들지 않게).</summary>
+        private static void Build(TamingResult r)
+        {
+            var m = r.Monster;
+            title = r.Fierce ? Hud.Text("result.title_fierce", "사나운 라비를 길들였어요!") : Hud.Text("result.title", "길들였어요!");
+            titleRoundOk = ResultFx.CanRound(title);
+            name = HintText.MonsterName(r.Spec.Id);
+            nameRoundOk = ResultFx.CanRound(name);
+            level = "Lv." + m.Level;
+            rankText = r.Rank.ToString();
+            rhythmTitle = Hud.Text("tame.result.rhythm", "연주 결과");
+            gotTitle = Hud.Text("tame.result.got", "받은 것");
+            newBadge = Hud.Text("visit.result.new", "새 친구");
+            variantBadge = m.IsVariant ? Hud.Text("result.variant", "★ 반짝이") : null;
+            desc = r.RanchFull
+                ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.")
+                : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
+            cont = Hud.Text("result.continue", "계속");
+
+            statIcons[0] = SpriteRegistry.Get(TameResultRules.IconHp);
+            statIcons[1] = SpriteRegistry.Get(TameResultRules.IconPower);
+            statIcons[2] = SpriteRegistry.Get(TameResultRules.IconSpeed);
+            statTexts[0] = m.Hp.ToString();
+            statTexts[1] = m.Attack.ToString();
+            statTexts[2] = m.Speed.ToString();
+
+            rows[0] = new Row { Icon = SpriteRegistry.Get(TameResultRules.IconPerfect), Label = Hud.Text("band.judge.perfect", "완벽"), Target = r.Perfect, Shown = -1, Color = UiSkin.Accent };
+            rows[1] = new Row { Icon = SpriteRegistry.Get(TameResultRules.IconGood), Label = Hud.Text("band.judge.good", "좋아요"), Target = r.Good, Shown = -1, Color = UiSkin.Good };
+            rows[2] = new Row { Icon = SpriteRegistry.Get(TameResultRules.IconMiss), Label = Hud.Text("band.judge.miss", "놓침"), Target = r.Miss, Shown = -1, Color = UiSkin.Dim };
+            rows[3] = new Row { Icon = SpriteRegistry.Get(TameResultRules.IconCombo), Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = r.BestCombo, Shown = -1, Color = ComboColor };
+
+            cards.Clear();
+            cards.Add(new Card
+            {
+                Icon = SpriteRegistry.Get("icon.coin"), Label = Hud.Text("visit.result.coins", "멜"), Prefix = "+", Target = r.Reward, Shown = -1, Color = UiSkin.Accent,
+                Sub = r.RankBonus > 0 ? Hud.Format("result.rank_bonus", "(연주 {0} +{1})", rankText, r.RankBonus) : null,
+            });
+            if (r.Fierce)
+                cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(CraftMaterial.Fang)), Label = HintText.MaterialName(CraftMaterial.Fang), Prefix = "+", Target = BuildingRules.FangsFromFierce, Shown = -1, Color = UiSkin.Text });
+            if (!r.RanchFull)
+            {
+                int income = RanchRules.DailyIncome(m, r.Spec, false);
+                string unit = Hud.Format("tame.result.ranch_value", "{0}멜", 0);
+                int at = unit.IndexOf('0'); // "{0}멜"에서 숫자 앞뒤 글을 떼어 숫자만 올라가게
+                cards.Add(new Card
+                {
+                    Icon = SpriteRegistry.Get(TameResultRules.IconRanch), Label = Hud.Text("tame.result.ranch", "목장에 두면 하루"),
+                    Sub = Hud.Text("tame.result.ranch_more", "좋아하는 구역이면 더"),
+                    Prefix = at > 0 ? unit.Substring(0, at) : "", Suffix = at >= 0 ? unit.Substring(at + 1) : "", Target = income, Shown = -1, Color = UiSkin.Good,
+                });
+            }
+            if (r.Exp > 0)
+            {
+                cards.Add(new Card { Label = Hud.Text("tame.result.exp", "목동 경험치"), Prefix = "+", Target = r.Exp, Shown = -1, Color = ExpColor, Exp = true });
+                levelLine = r.ExpLevel > 0 ? "Lv." + r.ExpLevel : null;
+            }
+            else levelLine = null;
+        }
+
+        private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
+        private static readonly Color ExpColor = new Color32(170, 200, 255, 255);
+        private static readonly Color ExpDark = new Color32(90, 120, 170, 255);
+        private static readonly Color SubColor = new Color32(124, 134, 120, 255);
+        private static readonly Color StampFill = new Color32(60, 48, 34, 255);
+
+        public static void Draw(TamingResult r, Rect area, float s)
+        {
+            if (r == null) return;
+            if (!ReferenceEquals(r, res)) Open(r);
+            else if (BrambleSong.Localization.Loc.Current != lang) { lang = BrambleSong.Localization.Loc.Current; Build(r); }
+            float t = Now;
+
+            var descStyle = Hud.Style(11);
+            float innerW = WindowW - 36f;
+            float descH = Mathf.Max(16f * s, Hud.TextHeight(desc, descStyle, (innerW - 24f) * s));
+            float h = (TitleBandH + BodyH + 12f + BottomH) * s + descH + 14f * s;
+            var win = new Rect(Mathf.Round(area.center.x - WindowW / 2 * s), 0, WindowW * s, Mathf.Min(h, area.height - 16 * s));
+            win.y = Mathf.Round(Mathf.Max(area.y + 18 * s, area.center.y - win.height / 2 + 8 * s));
+            HudZones.Mark(win);
+
+            double open = VisitResultRules.Progress(t, 0, TameResultRules.OpenSeconds);
+            if (open < 1)
+            {
+                // 창이 살짝 커지며 나타난다
+                float k = 0.85f + 0.15f * (float)VisitResultRules.Pop(open);
+                UiSkin.Frame(new Rect(win.center.x - win.width * k / 2, win.center.y - win.height * k / 2, win.width * k, win.height * k), s);
+                return;
+            }
+            UiSkin.Frame(win, s);
+            ResultFx.TitleRibbon(win, title, titleRoundOk, s, t, (float)TameResultRules.OpenSeconds);
+
+            float bodyY = win.y + TitleBandH * s;
+            var left = new Rect(win.x + 18 * s, bodyY, LeftW * s, BodyH * s);
+            DrawLabi(left, s, t);
+            float gx = left.xMax + 14 * s, gw = win.xMax - 18 * s - gx;
+            DrawRhythm(new Rect(gx, bodyY, gw, RhythmH * s), s, t);
+            float cy = bodyY + (RhythmH + 18f) * s;
+            DrawCards(new Rect(gx, cy, gw, bodyY + BodyH * s - cy), s, t);
+
+            bool done = Done;
+            if (done)
+            {
+                var dr = new Rect(win.x + 18 * s, bodyY + (BodyH + 12f) * s, win.width - 36 * s, descH + 14 * s);
+                UiSkin.Fill(dr, UiSkin.Line);
+                UiSkin.Fill(new Rect(dr.x + s, dr.y + s, dr.width - 2 * s, dr.height - 2 * s), UiSkin.SectionFill);
+                UiSkin.Label(new Rect(dr.x + 12 * s, dr.y + 7 * s, dr.width - 24 * s, descH), desc, descStyle, res.RanchFull ? UiSkin.Warn : UiSkin.Dim);
+                Hud.KeyCap(win.center.x - 34 * s, win.yMax - 34 * s, PlayInput.KeyName("Interact"), cont, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
+            }
+            else
+            {
+                // 연출 중 화면 아무 곳이나 누르면 다 나온 결과 창을 바로 보여 준다(다녀왔어요 창과 같은 방식). 닫기는 다 나온 뒤 "계속".
+                var e = Event.current;
+                if (e.type == EventType.MouseDown && e.button == 0)
+                {
+                    Skip();
+                    e.Use();
+                }
+            }
+        }
+
+        private static void DrawLabi(Rect sec, float s, float t)
+        {
+            UiSkin.Section(sec, s, null, null);
+            double pop = VisitResultRules.Progress(t, TameResultRules.LabiAt, VisitResultRules.PopSeconds);
+            if (pop <= 0) return;
+            float baseY = sec.y + 144 * s;
+            // 뒤의 은은한 빛(사나운 라비는 보랏빛) + 받침 풀밭
+            ResultFx.Glow(new Rect(sec.x + 16 * s, sec.y + 4 * s, sec.width - 32 * s, baseY - sec.y + 8 * s), res.Fierce ? new Color32(170, 150, 230, 255) : UiSkin.Accent, (float)pop);
+            UiSkin.Fill(new Rect(sec.x + 56 * s, baseY - 3 * s, sec.width - 112 * s, 8 * s), ResultFx.Ground);
+            UiSkin.Fill(new Rect(sec.x + 64 * s, baseY - 5 * s, sec.width - 128 * s, 2 * s), ResultFx.Ground);
+            // 그림은 칸 안에만(튀어나와도 1배를 넘지 않는다: 다녀왔어요 창에서 창 밖으로 나간 지적)
+            float maxH = baseY - (sec.y + 10 * s);
+            float size = Mathf.Min(196 * s, maxH / 0.8f, sec.width - 24 * s);
+            float k = Mathf.Min(1f, (float)VisitResultRules.Pop(pop));
+            float w = size * k, hh = size * 0.8f * k;
+            RabiPortrait.Draw(new Rect(sec.center.x - w / 2, baseY - hh, w, hh), res.Spec.Id, t, PortraitReaction.None, 0f, false, PortraitMotion.SeedOf(res.Spec.Id), PortraitPoseKind.Happy);
+            if (pop < 1) return;
+
+            // 이름(둥근 글꼴) + Lv 표
+            var ns = ResultFx.RoundStyle(20, TextAnchor.MiddleLeft, nameRoundOk);
+            var ls = Hud.Style(11, TextAnchor.MiddleCenter);
+            float nw = Hud.TextWidth(name, ns), lw = Hud.TextWidth(level, ls) + 8 * s;
+            float nx = Mathf.Round(sec.center.x - (nw + 6 * s + lw) / 2), ny = baseY + 10 * s;
+            UiSkin.OutlinedLabel(new Rect(nx, ny, nw + 4 * s, 24 * s), name, ns, res.Monster.IsVariant ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
+            var lr = new Rect(nx + nw + 6 * s, ny + 4 * s, lw, 16 * s);
+            UiSkin.Fill(lr, UiSkin.Accent);
+            UiSkin.Fill(new Rect(lr.x + s, lr.y + s, lr.width - 2 * s, lr.height - 2 * s), UiSkin.SectionFill);
+            UiSkin.Label(lr, level, ls, UiSkin.Accent);
+
+            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 반짝이면 그 아래 "★ 반짝이"
+            float by = sec.y + 8 * s;
+            if (res.IsNew) by = Badge(sec.xMax - 8 * s, by, newBadge, s) + 2 * s;
+            if (variantBadge != null) Badge(sec.xMax - 8 * s, by, variantBadge, s);
+
+            // 능력치 칩 3개(하트=체력, 발=힘, 깃털=빠르기)
+            float cw = 64 * s, gap = 6 * s;
+            float sx = Mathf.Round(sec.center.x - (3 * cw + 2 * gap) / 2), sy = sec.y + 186 * s;
+            var vs = ResultFx.RoundStyle(16, TextAnchor.MiddleLeft, true);
+            for (int i = 0; i < 3; i++)
+            {
+                double p = VisitResultRules.Progress(t, TameResultRules.StatAtOf(i), TameResultRules.PopSeconds);
+                if (p <= 0) continue;
+                float kk = (float)VisitResultRules.Pop(p);
+                var full = new Rect(sx + i * (cw + gap), sy, cw, 22 * s);
+                var rr = new Rect(full.center.x - full.width * kk / 2, full.center.y - full.height * kk / 2, full.width * kk, full.height * kk);
+                UiSkin.ThinFrame(rr, s, UiSkin.NoteFill);
+                if (p < 1) continue;
+                ResultFx.SpriteBottom(new Rect(full.x + 5 * s, full.y + 5 * s, 12 * s, 12 * s), statIcons[i]);
+                UiSkin.OutlinedLabel(new Rect(full.x + 22 * s, full.y, full.width - 24 * s, full.height), statTexts[i], vs, UiSkin.Text, s * 0.5f);
+            }
+            ResultFx.Sparkle(sec.x + 40 * s, sec.y + 26 * s, s, t, 0.4f);
+            ResultFx.Sparkle(sec.xMax - 40 * s, sec.y + 80 * s, s, t, 1.7f);
+            ResultFx.Sparkle(sec.x + 112 * s, sec.y + 18 * s, s, t, 2.6f);
+        }
+
+        /// <summary>오른쪽 끝을 맞춘 금빛 표. 아래 끝 y를 돌려준다.</summary>
+        private static float Badge(float right, float y, string text, float s)
+        {
+            var bs = Hud.Style(11, TextAnchor.MiddleCenter);
+            float bw = Hud.TextWidth(text, bs) + 12 * s;
+            var br = new Rect(Mathf.Round(right - bw), y, bw, 16 * s);
+            UiSkin.Fill(br, UiSkin.Accent);
+            UiSkin.Label(br, text, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨(작업 규칙 10번 UI)
+            return br.yMax;
+        }
+
+        private static void DrawRhythm(Rect sec, float s, float t)
+        {
+            UiSkin.Section(sec, s, rhythmTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            // 등급 도장: 크게 나타났다 제자리로 줄며 쾅 찍힌다
+            double k = TameResultRules.StampScale(t);
+            var mc = new Vector2(sec.x + 56 * s, sec.y + 58 * s);
+            if (k > 0)
+            {
+                var col = RankColor(res.Rank);
+                float r = 34 * s * (float)k;
+                ResultFx.Disk(new Rect(mc.x - r, mc.y - r, 2 * r, 2 * r), UiSkin.Outline);
+                ResultFx.Disk(new Rect(mc.x - r + 2 * s, mc.y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), StampFill);
+                ResultFx.Disk(new Rect(mc.x - r + 5 * s, mc.y - r + 5 * s, 2 * r - 10 * s, 2 * r - 10 * s), col);
+                ResultFx.Disk(new Rect(mc.x - r + 7 * s, mc.y - r + 7 * s, 2 * r - 14 * s, 2 * r - 14 * s), StampFill);
+                var st = ResultFx.RoundStyle(40, TextAnchor.MiddleCenter, true);
+                UiSkin.OutlinedLabel(new Rect(mc.x - r, mc.y - r - 2 * s, 2 * r, 2 * r), rankText, st, col, s * 0.5f);
+                double since = t - TameResultRules.RankAt;
+                if (since < 0.6)
+                    for (int a = 0; a < 8; a++)
+                    {
+                        float ang = a * Mathf.PI / 4, d = (38 + (float)since * 20) * s;
+                        ResultFx.Sparkle(mc.x + Mathf.Cos(ang) * d, mc.y + Mathf.Sin(ang) * d, s, t, 0f, (float)(1 - since / 0.6));
+                    }
+            }
+            float x0 = sec.x + 112 * s, cw = (sec.xMax - 12 * s - x0 - 6 * s) / 2;
+            var labelStyle = Hud.Style(11, TextAnchor.MiddleLeft);
+            var numStyle = ResultFx.RoundStyle(16, TextAnchor.MiddleLeft, true);
+            for (int i = 0; i < rows.Length; i++)
+            {
+                double at = TameResultRules.RowAtOf(i);
+                double p = VisitResultRules.Progress(t, at, TameResultRules.PopSeconds);
+                if (p <= 0) continue;
+                float slide = (1f - (float)p) * 12 * s;
+                var c = new Rect(x0 + (i % 2) * (cw + 6 * s) + slide, sec.y + 16 * s + (i / 2) * 44 * s, cw, 38 * s);
+                UiSkin.ThinFrame(c, s, UiSkin.NoteFill);
+                var row = rows[i];
+                ResultFx.SpriteBottom(new Rect(c.x + 6 * s, c.y + 11 * s, 16 * s, 16 * s), row.Icon);
+                UiSkin.Label(new Rect(c.x + 28 * s, c.y + 3 * s, c.width - 30 * s, 16 * s), row.Label, labelStyle, UiSkin.Dim);
+                int shown = VisitResultRules.CountValue(row.Target, t, at - VisitResultRules.PopSeconds + TameResultRules.PopSeconds);
+                if (shown != row.Shown) { row.Shown = shown; row.ShownText = shown.ToString(); rows[i] = row; } // 숫자가 바뀔 때만 글을 만든다
+                UiSkin.OutlinedLabel(new Rect(c.x + 28 * s, c.y + 17 * s, c.width - 30 * s, 20 * s), row.ShownText, numStyle, row.Color, s * 0.5f);
+            }
+        }
+
+        private static void DrawCards(Rect sec, float s, float t)
+        {
+            UiSkin.Section(sec, s, gotTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            int n = cards.Count;
+            if (n == 0) return;
+            float gap = 8 * s, cw = (sec.width - 24 * s - (n - 1) * gap) / n, ch = sec.height - 26 * s;
+            var labelStyle = Hud.Style(11, TextAnchor.UpperCenter);
+            var subStyle = Hud.Style(11, TextAnchor.MiddleCenter);
+            var numStyle = ResultFx.RoundStyle(18, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < n; i++)
+            {
+                double at = TameResultRules.CardAt(i);
+                double p = VisitResultRules.Progress(t, at, TameResultRules.PopSeconds);
+                if (p <= 0) continue;
+                var full = new Rect(sec.x + 12 * s + i * (cw + gap), sec.y + 14 * s, cw, ch);
+                float k = (float)VisitResultRules.Pop(p);
+                if (p < 1)
+                {
+                    if (k > 0.4f) UiSkin.Frame(new Rect(full.center.x - full.width * k / 2, full.center.y - full.height * k / 2, full.width * k, full.height * k), s, UiSkin.NoteFill);
+                    continue;
+                }
+                UiSkin.Frame(full, s, UiSkin.NoteFill);
+                var c = cards[i];
+                int shown = VisitResultRules.CountValue(c.Target, t, at - VisitResultRules.PopSeconds + TameResultRules.PopSeconds);
+                if (shown != c.Shown) { c.Shown = shown; c.ShownText = c.Prefix + shown + c.Suffix; cards[i] = c; }
+                var inner = new Rect(full.x + 4 * s, full.y, full.width - 8 * s, full.height);
+                if (c.Exp)
+                {
+                    // 목동 경험치: 이름 → +N → 막대 → Lv
+                    UiSkin.Label(new Rect(inner.x, full.y + 8 * s, inner.width, 28 * s), c.Label, labelStyle, UiSkin.Dim);
+                    UiSkin.OutlinedLabel(new Rect(inner.x, full.y + 34 * s, inner.width, 20 * s), c.ShownText, numStyle, c.Color, s * 0.5f);
+                    if (levelLine != null)
+                    {
+                        var bar = new Rect(full.x + 10 * s, full.y + 58 * s, full.width - 20 * s, 8 * s);
+                        float fill = Mathf.Clamp01(res.ExpProgress) * (float)VisitResultRules.Progress(t, at + TameResultRules.PopSeconds, 0.6);
+                        UiSkin.Fill(bar, UiSkin.Outline);
+                        UiSkin.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s), bar.height - 2 * s), UiSkin.BarEmpty);
+                        UiSkin.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s) * fill, bar.height - 2 * s), ExpColor);
+                        UiSkin.Label(new Rect(bar.x, bar.yMax + 2 * s, bar.width, 16 * s), levelLine, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
+                    }
+                }
+                else
+                {
+                    ResultFx.SpriteBottom(new Rect(full.center.x - 12 * s, full.y + 8 * s, 24 * s, 24 * s), c.Icon);
+                    UiSkin.OutlinedLabel(new Rect(inner.x, full.y + 34 * s, inner.width, 20 * s), c.ShownText, numStyle, c.Color, s * 0.5f);
+                    float lh = Hud.TextHeight(c.Label, labelStyle, inner.width);
+                    UiSkin.Label(new Rect(inner.x, full.y + 56 * s, inner.width, lh), c.Label, labelStyle, UiSkin.Dim);
+                    // 덧붙임(연주 보너스·좋아하는 구역)은 한 줄에 들어가고 카드 안에 남는 자리가 있을 때만
+                    float sy = full.y + 56 * s + lh;
+                    if (c.Sub != null && sy + 16 * s <= full.yMax - 4 * s && Hud.TextWidth(c.Sub, subStyle) <= inner.width)
+                        UiSkin.Label(new Rect(inner.x, sy, inner.width, 16 * s), c.Sub, subStyle, SubColor);
+                }
+                double since = t - (at + TameResultRules.PopSeconds);
+                if (since < 0.6) ResultFx.Sparkle(full.xMax - 10 * s, full.y + 10 * s, s, t, 0f, (float)(1 - since / 0.6));
+            }
+        }
+
+        private static Color RankColor(CalmRank r)
+        {
+            switch (r)
+            {
+                case CalmRank.S: return new Color(1f, 0.85f, 0.35f);
+                case CalmRank.A: return new Color(0.6f, 0.9f, 0.6f);
+                case CalmRank.B: return new Color(0.6f, 0.78f, 0.95f);
+                default: return new Color(0.8f, 0.76f, 0.7f);
+            }
+        }
+    }
+}

@@ -11,6 +11,13 @@ namespace BrambleSong.Tests
         // ---------- 가락 토막 ----------
 
         [Test]
+        public void HiddenLabiHearsWithinTheDrawnRangeCircle()
+        {
+            // 발밑 범위 원(HearRange) 안의 숨은 덤불이 반응하지 않아 원리를 알 수 없었던 지적. 두 거리는 같아야 한다.
+            Assert.AreEqual(HabitatPhraseBook.HearRange, HabitatPhraseBook.TargetRange, 1e-9);
+        }
+
+        [Test]
         public void HabitatBackingsRenderPhrasesForEveryInstrument()
         {
             var buffer = new PhraseNote[PhraseBook.MaxNotes];

@@ -82,6 +82,13 @@ namespace BrambleSong
         public int RankBonus;
         public bool Fierce;
         public bool RanchFull;
+        /// <summary>도감에 처음 적힌 종인지(결과 창 "새 친구" 표).</summary>
+        public bool IsNew;
+        /// <summary>이번 테이밍으로 얻은 목동 경험치(0이면 결과 창에 경험치 카드를 그리지 않는다). 목동 레벨 기능이 채운다.</summary>
+        public int Exp;
+        /// <summary>경험치를 더한 뒤 목동 레벨과 그 레벨 안 진행(0~1). ExpLevel이 0이면 막대 없이 숫자만 보인다.</summary>
+        public int ExpLevel;
+        public float ExpProgress;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -420,7 +427,12 @@ namespace BrambleSong
                 case HabitatPhase.Probe: UpdateProbe(dt); break;
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.Result:
-                    if (PlayInput.Confirm || PlayInput.Interact) Phase = HabitatPhase.Explore;
+                    // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
+                    if (PlayInput.Confirm || PlayInput.Interact)
+                    {
+                        if (!TameResultWindow.Done) TameResultWindow.Skip();
+                        else Phase = HabitatPhase.Explore;
+                    }
                     break;
             }
             // 달래기와 결과창 동안에는 사나운 괴물도 멈춘다(결과를 읽는 중에 물리지 않게).
@@ -460,6 +472,7 @@ namespace BrambleSong
             }
             if (CanCalmFierceHere())
             {
+                if (TameBlocked(Fierce.Spec, TopOf(Fierce.Actor))) return;
                 StartProbe(null, Fierce.Spec);
                 return;
             }
@@ -836,6 +849,7 @@ namespace BrambleSong
                 PlayResult(PlayVerdict.Fail, Hud.Text("play.ranch_full", "숨은 라비: 목장이 가득 찼어요"));
                 return;
             }
+            if (TameBlocked(spec, TopOf(b.Renderer, b.Pos, 1.4f))) return;
             if (targetProbeFor != b)
             {
                 targetProbeFor = b;
@@ -863,6 +877,7 @@ namespace BrambleSong
                         // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
                         int need = HiddenListenRules.RequiredPhrases(spec.Grade);
                         int heard = targetStreak.Hear(Elapsed, Sound.PhraseSeconds);
+                        PlayJournal.Write("숨은라비", spec.Id + " " + HintText.InstrumentName(inst) + " 이어 불기 " + heard + "/" + need);
                         if (heard < need)
                         {
                             b.RustleUntil = Elapsed + (float)(Sound.PhraseSeconds + 0.3);
@@ -886,6 +901,7 @@ namespace BrambleSong
                     break;
                 case ProbeResult.NoReaction:
                     targetStreak.Reset();
+                    PlayJournal.Write("숨은라비", spec.Id + " 반응 없음: " + HintText.InstrumentName(inst));
                     AudioService.PlaySfx(SoundKeys.ProbeWrong);
                     PlayResult(PlayVerdict.Fail, Hud.Format("play.target_no", "숨은 라비: {0}에는 반응이 없어요", HintText.InstrumentName(inst)));
                     if (AddTargetAlert(b)) return;
@@ -1651,8 +1667,23 @@ namespace BrambleSong
         /// 달래기 창을 연다. 바로 시작하지 않고 "누르면 시작" 상태(Session == null)로 기다린다.
         /// 왜: 괴물 이름·기분·연주법·BPM을 읽을 틈이 필요하다는 시험 소감. 시작 키를 누르면 BeginCalmSession이 준비 박부터 연다.
         /// </summary>
+        /// <summary>
+        /// 목동 레벨이 너무 낮아 이 라비를 테이밍할 수 없으면 그 라비 머리 위에 알리고 true.
+        /// 조금 모자라면 시작은 되지만 경계가 빨리 오른다고 알린다(StartCalm).
+        /// </summary>
+        private bool TameBlocked(MonsterSpec spec, Vector2 top)
+        {
+            int level = ShepherdLevelRules.Level(save);
+            if (TameLevelRules.CanTame(spec.Grade, level)) return false;
+            SayAt(Hud.Format("habitat.tame_level_block", "아직 테이밍할 수 없어요. 목동 Lv{0}부터 돼요.", TameLevelRules.RecommendedLevel(spec.Grade) - TameLevelRules.BlockGap + 1), top);
+            PlayResult(PlayVerdict.Fail, Hud.Text("play.tame_level_block", "목동 레벨이 너무 낮아요"));
+            return true;
+        }
+
         private void StartCalm(Instrument instrument)
         {
+            if (CalmSpec != null && TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save)) > 0)
+                Say(Hud.Format("habitat.tame_level_warn", "목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})", TameLevelRules.RecommendedLevel(CalmSpec.Grade)));
             CalmInstrument = instrument;
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
@@ -1684,7 +1715,10 @@ namespace BrambleSong
             boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
             // 연주에 신난 동료가 있으면(하루 한 번, CompanionMusic) 편안함을 조금 채운 채 시작한다.
             if (CompanionMusic != null && CompanionMusic.ExcitedThisTrip) boosts.StartCalm += CompanionMusicRules.ExcitedStartCalm;
-            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, boosts);
+            // 목동 레벨이 라비 레벨보다 모자라면 경계가 더 빨리 오른다(TameLevelRules). 서식지 발소리 경계에는 넣지 않는다.
+            var mods = Modifiers();
+            mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
+            Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, mods, random, style, boosts);
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
             var known = save.DexFor(CalmSpec.Id);
@@ -1966,6 +2000,7 @@ namespace BrambleSong
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
+            res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "새 친구"
             if (!res.RanchFull)
             {
                 summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));

@@ -346,6 +346,8 @@ habitat.footstep_warn	발소리에 라비가 불안해해요! Shift로 살금살
 habitat.fled_footsteps	발소리에 놀라 {0} 달아났어요.	Startled by your footsteps, {0} ran away.	足音に驚いて{0}が逃げました。	{0}被脚步声吓跑了。
 habitat.fled_hint	오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요.	It won't come out here again today. Try another habitat or tomorrow.	今日はこのすみかにもう出てきません。別のすみかか明日をねらいましょう。	今天它不会再在这里出现了。去别的栖息地或明天再来吧。
 habitat.ranch_full	목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요.	The ranch is full. Expand it in the village or sell a Labi to make room.	牧場がいっぱいです。村で牧場を広げるか、ラビを売って場所を空けましょう。	牧场满了。在村子里扩建牧场，或卖掉拉比腾出位置。
+habitat.tame_level_block	아직 테이밍할 수 없어요. 목동 Lv{0}부터 돼요.	You can't tame this one yet. From Herder Lv{0}.	まだテイミングできません。牧人Lv{0}からです。	还不能驯服。牧人Lv{0}起才行。
+habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})	Your Herder level is low, so alert rises faster (Lv{0} suggested)	牧人レベルが低いので警戒が早く上がります（推奨Lv{0}）	牧人等级偏低，警戒上升更快（推荐Lv{0}）
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
 habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
@@ -1150,6 +1152,7 @@ companion.music.likes	{0}: 좋아하는 악기예요! {1}/{2}	{0}: Loves this in
 companion.music.excited_short	{0}: 신났어요!	{0}: So excited!	{0}：大はしゃぎ！	{0}：兴奋起来了！
 companion.music.excited	{0} 신났어요! 이번 나들이 동안 테이밍이 조금 쉬워져요.	{0} is thrilled! Taming is a little easier for the rest of this outing.	{0}が大はしゃぎ！この探索のあいだ、テイミングが少し楽になります。	{0}兴奋起来了！本次外出期间，驯服会稍微容易一些。
 play.ranch_full	숨은 라비: 목장이 가득 찼어요	Hidden Labi: the ranch is full	隠れたラビ：牧場がいっぱい	藏着的拉比：牧场满了
+play.tame_level_block	목동 레벨이 너무 낮아요	Herder level too low	牧人レベルが低すぎます	牧人等级太低
 play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れたラビ：{0}が好き	藏着的拉比：喜欢{0}
 play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！
 play.target_no	숨은 라비: {0}에는 반응이 없어요	Hidden Labi: no reaction to {0}	隠れたラビ：{0}には反応なし	藏着的拉比：对{0}没有反应
@@ -1196,3 +1199,10 @@ village.toast.new_song_build	새 가락 {0}개를 들었어요. 악기 공방을
 village.hud.new_song	♪ 새 가락 {0}	♪ New tunes {0}	♪ 新しい調べ {0}	♪ 新旋律 {0}
 map.visit.new_songs	새 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요	{0} new tune(s): make sheet music at the village workshop to play them in habitats	新しい調べ {0}：村の楽器工房で楽譜にすると生息地で奏でられます	新旋律 {0} 段：在村子乐器工坊做成乐谱后就能在栖息地演奏
 tutorial.once.pole	이 확성기 기둥은 '노래 자리'예요.\n악기를 꺼내 악보 곡(세 토막을 순서대로)을 곁에서 불면 노래가 구역 전체에 퍼져요.\n숨은 라비·흔적·재료 자리가 모두 흔들려 보이고 멜도 조금 받아요(구역마다 하루 한 번).\n악보 곡은 노래하는 돌 같은 곳에서 가락을 듣고, 마을 악기 공방에서 악보로 만들면 생겨요.	This loudspeaker pole is a song spot.\nRaise your instrument and play a sheet-music song (three phrases in order) beside it to spread it through the whole area.\nEvery hidden Labi, trace and gathering spot shakes, and you get a little Mel (once per area per day).\nYou get sheet-music songs by hearing tunes, like at a singing stone, and making them into sheet music at the village instrument workshop.	この拡声器の柱は「歌の場所」です。\n楽器を構えて楽譜の曲（三つのフレーズを順に）をそばで奏でると、歌が区域全体に広がります。\n隠れたラビ・痕跡・素材の場所がすべて揺れて見え、メルも少しもらえます（区域ごとに一日一回）。\n楽譜の曲は、歌う石などで調べを聞き、村の楽器工房で楽譜にすると手に入ります。	这根扩音柱是“歌唱点”。\n举起乐器，在旁边演奏乐谱曲（按顺序三段旋律），歌声会传遍整个区域。\n所有藏着拉比、痕迹和材料的地方都会摇动显现，还能得到少量梅尔（每个区域每天一次）。\n乐谱曲要先在会唱歌的石头等地方听到旋律，再到村子的乐器工坊做成乐谱。
+tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
+tame.result.got	받은 것	Rewards	もらったもの	获得
+tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
+tame.result.ranch	목장에 두면 하루	At the ranch, daily	牧場で1日	放在牧场每天
+tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
+tame.result.ranch_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
+tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验

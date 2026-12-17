@@ -200,6 +200,9 @@ namespace BrambleSong.Tests
             Assert.IsTrue(byName.ContainsKey(VillageRules.HudDexIconKey), "도감 아이콘이 없다");
             foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial)))
                 Assert.IsTrue(byName.ContainsKey(VillageRules.MaterialHudIconKey(m)), VillageRules.MaterialHudIconKey(m) + " 그림이 없다");
+            // 테이밍 결과 창(TameResultWindow) 아이콘
+            foreach (var key in TameResultRules.IconKeys)
+                Assert.IsTrue(byName.ContainsKey(key), key + " 그림이 없다");
         }
 
         [Test]
