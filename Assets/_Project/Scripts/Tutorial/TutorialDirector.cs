@@ -201,6 +201,86 @@ namespace BrambleSong.Guide
             }
         }
 
+        // 빈자리 찾기 결과(판 자리·글·배율이 같으면 다시 찾지 않는다: OnGUI는 매 프레임 돈다).
+        private int placedSignature, placedX, placedY, placedW, placedH;
+        private string placedText;
+        private static readonly int[] NarrowWidths = { 360, 280, 220 };
+
+        /// <summary>
+        /// 안내 상자를 HUD 판과 겹치지 않는 자리로 옮긴다. 먼저 지금 너비로, 안 되면 좁은 너비(여러 줄)로 찾는다.
+        /// 끝내 못 찾으면 맨 아래 한 줄 자리(보기 영역 바닥)에 둔다.
+        /// </summary>
+        private void PlaceAwayFromHud(ref UiRect box, ref string drawText, ref bool twoLines, int keyW, int viewTop, int viewBottom, bool hasBar, int s, GUIStyle ls)
+        {
+            var zones = HudZones.Current;
+            int sig = s * 31 + box.W * 7 + box.Y;
+            for (int i = 0; i < zones.Count; i++) { var z = zones[i]; sig = sig * 31 + (int)z.X + (int)z.Y * 3 + (int)z.W * 5 + (int)z.H * 7; }
+            if (sig == placedSignature && ReferenceEquals(placedText, hintText) && placedW > 0)
+            {
+                box = new UiRect(placedX, placedY, placedW, placedH);
+                ApplyPlacedText(box, keyW, ref drawText, ref twoLines, s, ls);
+                return;
+            }
+            int w = MenuDraw.LogicalWidth;
+            int viewH = viewBottom - viewTop;
+            float fx, fy;
+            int found = -1;
+            for (int k = -1; k < NarrowWidths.Length && found < 0; k++)
+            {
+                int bw = k < 0 ? box.W : Mathf.Min(box.W, NarrowWidths[k]);
+                if (k >= 0 && bw == box.W) continue;
+                int lines = k < 0 ? (twoLines ? 2 : 1) : LineCount(hintText, bw - keyW - 18, s, ls);
+                int bh = (lines <= 1 ? 28 : 12 + lines * 16) + (hasBar ? 6 : 0);
+                if (zones.FindFreeSpot(0, viewTop * s, w * s, viewH * s, bw * s, bh * s, box.Y * s, 8 * s, 4 * s, out fx, out fy))
+                {
+                    box = new UiRect(Mathf.RoundToInt(fx / s), Mathf.RoundToInt(fy / s), bw, bh);
+                    found = k;
+                }
+            }
+            if (found < 0) box = new UiRect(box.X, viewBottom - box.H - 4, box.W, box.H); // 어디에도 없으면 맨 아래
+            placedSignature = sig;
+            placedText = hintText;
+            placedX = box.X; placedY = box.Y; placedW = box.W; placedH = box.H;
+            ApplyPlacedText(box, keyW, ref drawText, ref twoLines, s, ls);
+        }
+
+        private void ApplyPlacedText(UiRect box, int keyW, ref string drawText, ref bool twoLines, int s, GUIStyle ls)
+        {
+            int lines = LineCount(hintText, box.W - keyW - 18, s, ls);
+            twoLines = lines > 1;
+            drawText = twoLines ? wrappedHint : null;
+        }
+
+        // 좁은 칸 줄바꿈 결과(같은 글·너비면 다시 만들지 않는다).
+        private string wrappedFor, wrappedHint;
+        private int wrappedWidth;
+        private GUIStyle measureStyle;
+        private int measureScale;
+        private System.Func<string, float> measureFunc;
+
+        /// <summary>글을 논리 너비 textW에 낱말 자리로 접었을 때 줄 수. 접은 글은 wrappedHint에 남긴다(WordWrapRules: 한글을 글자 단위로 끊지 않게).</summary>
+        private int LineCount(string text, int textW, int s, GUIStyle ls)
+        {
+            if (!ReferenceEquals(wrappedFor, text) || wrappedWidth != textW || measureScale != s)
+            {
+                measureStyle = ls;
+                measureScale = s;
+                if (measureFunc == null) measureFunc = MeasureText;
+                wrappedFor = text;
+                wrappedWidth = textW;
+                wrappedHint = BrambleSong.Core.Logic.WordWrapRules.WrapLines(text, textW * s, measureFunc);
+            }
+            int n = 1;
+            for (int i = 0; i < wrappedHint.Length; i++) if (wrappedHint[i] == '\n') n++;
+            return n;
+        }
+
+        private float MeasureText(string t)
+        {
+            measureContent.text = t;
+            return measureStyle.CalcSize(measureContent).x;
+        }
+
         private void DrawHint()
         {
             int w = MenuDraw.LogicalWidth;
@@ -230,12 +310,21 @@ namespace BrambleSong.Guide
                 viewBottom = Mathf.FloorToInt(root.View.ScreenRect.yMax / s);
             }
             var box = new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
+            string drawText = twoLines ? hintText : null;
+            // 정해 둔 자리가 이번 프레임에 그린 HUD 판(달래기 장·정보 칸 등)을 가리면, 가리지 않는 빈자리를 찾는다.
+            // 넓은 칸으로 자리가 없으면 좁은 칸(낱말 자리 줄바꿈, 여러 줄)으로 다시 찾는다(작업 규칙 10번 UI: 글자 가림 금지).
+            var zones = HudZones.Current;
+            if (zones.Blocked(box.X * s, box.Y * s, box.W * s, box.H * s))
+            {
+                PlaceAwayFromHud(ref box, ref drawText, ref twoLines, keyW, viewTop, viewBottom, hasBar, s, ls);
+            }
+            HudZones.Mark(MenuDraw.ToScreen(box), true); // 떠 있는 안내: HUD와 겹치면 일지에 적힌다
             MenuDraw.Panel(box);
             hintBottomGui = MenuDraw.ToScreen(box).yMax;
             hintBottomFrame = Time.frameCount;
             int x = box.X + 10;
             if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;
-            if (twoLines) MenuDraw.Wrapped(new UiRect(x, box.Y + 6, box.Right - x - 8, 36), hintText, MenuDraw.TextColor);
+            if (drawText != null) MenuDraw.Wrapped(new UiRect(x, box.Y + 6, box.Right - x - 8, box.H - 12 - (hasBar ? 6 : 0)), drawText, MenuDraw.TextColor);
             else MenuDraw.Text(new UiRect(x, box.Y + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
             if (hasBar)
             {

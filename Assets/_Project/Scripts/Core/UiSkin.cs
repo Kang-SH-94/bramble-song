@@ -135,6 +135,7 @@ namespace BrambleSong
         /// <summary>판 안의 칸(어두운 바탕 + 선). title이 있으면 왼쪽 위 테두리에 걸쳐 작은 금색 제목을 단다.</summary>
         public static void Section(Rect r, float px, string title, GUIStyle titleStyle)
         {
+            HudZones.Mark(r); // 판 자리를 적어 겹침을 잡는다(판 안의 칸은 겹침으로 치지 않는다)
             Fill(r, SectionFill);
             Fill(new Rect(r.x, r.y, r.width, px), Line);
             Fill(new Rect(r.x, r.yMax - px, r.width, px), Line);

@@ -1,0 +1,77 @@
+// 역할: 화면 판 겹침 검사·안내 빈자리 찾기(ScreenZones)를 검사한다.
+// 붙이는 곳: 없음 (EditMode 테스트). 버그: 서식지 튜토리얼 안내 창이 달래기 장 꼭대기를 덮었다(가림 지적 반복).
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class ScreenZonesTests
+    {
+        // 사용자 사진(2560×1440 게임 창, 배율 약 1.8) 자리를 화면 픽셀로 옮긴 달래기 화면.
+        private static ScreenZones CalmScreen()
+        {
+            var z = new ScreenZones();
+            z.Add(190, 140, 400, 100, 0, false);   // 왼쪽 위 서식지 이름 칸
+            z.Add(645, 262, 335, 230, 0, false);   // 라비 정보 칸
+            z.Add(1040, 260, 480, 1090, 0, false); // 나무 라디오 장(꼭대기~받침, 게이지 포함)
+            z.Add(1580, 262, 340, 310, 0, false);  // 큰 그림 칸
+            z.Add(1580, 1235, 340, 120, 0, false); // 알아낸 취향 칸
+            return z;
+        }
+
+        [Test]
+        public void OldHintSpotCoversCalmCabinet()
+        {
+            var z = CalmScreen();
+            // 예전 자리: 보기 위 60(논리) = 화면 약 230, 가운데, 너비 약 750.
+            Assert.IsTrue(z.Blocked(905, 230, 750, 50), "예전 안내 자리가 장을 덮는지 재현");
+        }
+
+        [Test]
+        public void HintFindsSpotThatCoversNothing()
+        {
+            var z = CalmScreen();
+            float x, y;
+            bool found = z.FindFreeSpot(170, 125, 2220, 1250, 360, 80, 230, 12, 8, out x, out y);
+            Assert.IsTrue(found);
+            Assert.IsFalse(z.Blocked(x, y, 360, 80));
+        }
+
+        [Test]
+        public void NestedSectionIsNotAnOverlap()
+        {
+            var z = new ScreenZones();
+            z.Add(100, 100, 300, 300, 0, false);
+            z.Add(120, 120, 100, 100, 0, false);
+            Assert.AreEqual(-1, z.OverlapWithEarlier(1));
+        }
+
+        [Test]
+        public void StraddlingPanelsAreReported()
+        {
+            var z = new ScreenZones();
+            z.Add(100, 100, 300, 300, 0, false);
+            z.Add(350, 120, 100, 100, 0, false);
+            Assert.AreEqual(0, z.OverlapWithEarlier(1));
+        }
+
+        [Test]
+        public void MenuOverHudIsNotReportedButFloatingHintIs()
+        {
+            var z = new ScreenZones();
+            z.Add(100, 100, 300, 300, 0, false);
+            z.Add(350, 120, 100, 100, -50, false); // 메뉴(다른 묶음)는 일부러 위에 뜬다
+            Assert.AreEqual(-1, z.OverlapWithEarlier(1));
+            z.Add(350, 120, 100, 100, -40, true);  // 떠 있는 안내는 HUD를 가리면 안 된다
+            Assert.AreEqual(0, z.OverlapWithEarlier(2));
+        }
+
+        [Test]
+        public void TooBigForViewIsNotFound()
+        {
+            var z = new ScreenZones();
+            float x, y;
+            Assert.IsFalse(z.FindFreeSpot(0, 0, 100, 100, 200, 20, 0, 4, 4, out x, out y));
+        }
+    }
+}
