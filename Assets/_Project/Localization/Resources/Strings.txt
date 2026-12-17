@@ -285,6 +285,15 @@ map.safe	안전	Safe	安全	安全
 map.normal	조금 위험	A bit risky	少し危険	有点危险
 map.danger	위험	Dangerous	危険	危险
 map.fierce	사나운 라비: {0}	Fierce Labi: {0}	荒ぶるラビ：{0}	凶猛拉比：{0}
+map.unlock.opened	새 서식지가 열렸어요: {0}	New habitat opened: {0}	新しい生息地が開きました：{0}	新的栖息地开放了：{0}
+map.unlock.cant_go	아직 갈 수 없어요. 조건을 채우면 지도에서 열려요.	You can't go there yet. Meet the conditions to open it.	まだ行けません。条件を満たすと地図で開きます。	还不能去。满足条件后会在地图上开放。
+map.unlock.count	열 조건 {0}/{1}	To open {0}/{1}	解放条件 {0}/{1}	开放条件 {0}/{1}
+map.unlock.heard_song	노래하는 돌의 가락 듣기	Hear a singing stone's tune	歌う石の旋律を聴く	听唱歌的石头的旋律
+map.unlock.companion	마을에서 첫 동료 고르기	Pick your first companion in the village	村で最初の仲間を選ぶ	在村里选择第一个伙伴
+map.unlock.friends	라비 친구 {0}종	Befriend {0} Labi species	ラビの友達 {0}種	拉比朋友 {0}种
+map.unlock.songs	공방에서 악보 곡 {0}개 만들기	Make {0} sheet songs at the workshop	工房で楽譜の曲を{0}曲作る	在工坊制作{0}首乐谱曲
+map.unlock.instrument	공방에서 {0} 갖기	Get a {0} at the workshop	工房で{0}を手に入れる	在工坊获得{0}
+map.unlock.no_instrument	{0} 없음	No {0}	{0}なし	没有{0}
 map.key.pick	서식지 고르기	Pick a habitat	すみかを選ぶ	选择栖息地
 map.key.go	가기	Go	行く	出发
 map.key.village	마을	Village	村	村子
@@ -1081,6 +1090,7 @@ zone.cave.2.name	옛 광산 철길	Old Mine Rails	古い鉱山の線路	旧矿�
 zone.prompt.go	{0}(으)로 가기	Go to {0}	{0}へ行く	前往{0}
 zone.locked	길이 막혀 있어요.	The way is blocked.	道がふさがっています。	路被挡住了。
 zone.side.need_song	샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요.	The side path is overgrown. Play a song you know beside the signpost.	わき道が茂みに覆われています。道しるべのそばで知っている曲を吹いてみましょう。	小路被灌木挡住了。在路标旁吹一首你会的曲子试试。
+zone.side.habitat_locked	{0}은(는) 아직 갈 수 없어요. 지도에서 여는 조건을 확인해 보세요.	You can't go to {0} yet. Check the conditions on the map.	{0}にはまだ行けません。地図で解放条件を確かめましょう。	还不能去{0}。请在地图上查看开放条件。
 zone.side.opened	곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!	The bushes part to the song and a side path opens!	曲に合わせて茂みが分かれ、わき道が開きました！	灌木随着曲子分开，小路打开了！
 zone.too_late	날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요.	It's too late to go farther. Head back to the village.	日が暮れてこれ以上は行けません。村へ帰りましょう。	天黑了，不能再往前走了。回村子吧。
 guard.prompt	길목지기 테이밍	Tame the path guard	道の番人をテイミング	驯服守路者

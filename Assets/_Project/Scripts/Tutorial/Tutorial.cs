@@ -59,6 +59,13 @@ namespace BrambleSong.Guide
         {
             Flow.Skip();
             Store();
+            // 튜토리얼을 건너뛴 사람(2회차 이상)은 서식지 잠금 없이 네 곳 모두 연다 (HabitatUnlockRules).
+            var root = GameRoot.Instance;
+            if (root != null && root.Save != null && root.Save.HabitatLocks)
+            {
+                root.Save.HabitatLocks = false;
+                root.StoreSave();
+            }
         }
 
         internal static void Store()

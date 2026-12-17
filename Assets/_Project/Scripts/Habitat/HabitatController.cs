@@ -2489,6 +2489,12 @@ namespace BrambleSong
                 Say(HabitatGates.NeedText(e.LockKind));
                 return;
             }
+            if (!HabitatUnlockRules.IsOpen(save, e.ToHabitat))
+            {
+                // 샛길은 다른 서식지로 이어진다. 지도에서 잠긴 서식지는 샛길로도 들어가지 않는다(HabitatUnlockRules).
+                Say(Hud.Format("zone.side.habitat_locked", "{0}은(는) 아직 갈 수 없어요. 지도에서 여는 조건을 확인해 보세요.", HintText.HabitatName(e.ToHabitat)));
+                return;
+            }
             if (e.NeedsSong && !Exits.SideOpened)
             {
                 Say(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));

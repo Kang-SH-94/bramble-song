@@ -184,7 +184,7 @@ namespace BrambleSong
             PlayJournal.Write("저장", "새로 시작");
             SaveService.Delete();
             BrambleSong.Guide.Tutorial.ResetForNewGame(); // 새로 시작하면 튜토리얼도 처음부터
-            Save = new SaveData();
+            Save = new SaveData { HabitatLocks = true }; // 튜토리얼로 시작하면 숲속 빈터만 열고 배우는 순서대로 연다 (건너뛰면 Tutorial.SkipAll이 푼다)
             Day = new DayProgress();
             StoreSave();
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);

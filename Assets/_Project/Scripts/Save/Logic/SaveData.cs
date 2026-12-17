@@ -126,6 +126,13 @@ namespace BrambleSong.Logic
         public List<int> HeardSongs = new List<int>();
         /// <summary>악보로 만든 곡(SongId 숫자). 서식지에서 토막 셋을 순서대로 불면 효과가 난다(버전 3부터).</summary>
         public List<int> KnownSongs = new List<int>();
+        /// <summary>
+        /// 서식지 잠금을 쓰는 판인지. 튜토리얼로 새로 시작한 판만 true(GameRoot.NewGame)이고, 옛 저장(이 칸이 없음)과
+        /// 튜토리얼 건너뛰기(2회차 이상)는 false라 네 곳 모두 열린다. 규칙은 HabitatUnlockRules.
+        /// </summary>
+        public bool HabitatLocks;
+        /// <summary>잠금 판에서 열린 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
+        public List<int> OpenHabitats = new List<int>();
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
