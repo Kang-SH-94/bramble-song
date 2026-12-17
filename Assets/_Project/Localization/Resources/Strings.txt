@@ -944,7 +944,6 @@ band.tab.style	꾸미기	Customize	アレンジ	编排
 band.style.help	라비가 없는 파트는 무대 반주가 채워요. 끄면 그 파트는 조용해요	Parts with no Labi are filled by the stage band. Turn one off to keep it quiet	ラビがいないパートは舞台の伴奏が埋めます。切るとそのパートは静かになります	没有拉比的声部由舞台伴奏补上。关掉后该声部会安静
 band.style.title	꾸밀 곡: {0}	Song: {0}	曲: {0}	曲目：{0}
 band.style.locked	열린 완성곡만 꾸밀 수 있어요	Only unlocked full songs can be customized	開いた完成曲だけアレンジできます	只能编排已解锁的完整曲目
-band.style.on	무대 반주 켜짐	Stage band on	伴奏オン	伴奏开启
 band.style.off	꺼짐	Off	オフ	关闭
 band.style.seated	라비가 연주	Labi plays	ラビが演奏	拉比演奏
 band.style.house	무대 반주	Stage band	舞台の伴奏	舞台伴奏
@@ -970,7 +969,6 @@ band.tone.marimba	마림바	Marimba	マリンバ	马林巴
 band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
-band.song.title	곡	Song	曲	曲目
 band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
 band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
 band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
@@ -1013,8 +1011,6 @@ band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声
 band.part.melody	주선율	Melody	主旋律	主旋律
 band.part.sparkle	반짝이	Sparkle	きらめき	闪光
-band.combo.label	궁합	Combos	相性	搭配
-band.combo.none	궁합 없음 · 파트를 섞어 세워 봐요	No combo · try mixing parts	相性なし · パートを混ぜてみましょう	没有搭配 · 试着混合声部
 band.combo.found	찾은 궁합 {0}/{1}	Combos found {0}/{1}	見つけた相性 {0}/{1}	已发现搭配 {0}/{1}
 band.combo.jam_hint	목장 합주에서 들었어요: {0}	Heard at a ranch jam: {0}	牧場の合奏で聴いた: {0}	在牧场合奏中听到：{0}
 band.combo.jam_more	{0} 외 {1}	{0} +{1} more	{0} ほか{1}	{0} 等{1}只
@@ -1050,7 +1046,7 @@ band.toast.new_combo	새 궁합을 찾았어요: {0}	New combo found: {0}	新し
 band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
 band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了
 band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステージにラビを立てましょう	让拉比上台吧
-band.reason.locked	공방에서 악보를 만들어야 해요	Make the score at the workshop first	工房で楽譜を作りましょう	要先在工坊制作乐谱
+band.reason.locked	공방에서 악보를 만들어야 해요	Craft the score first	工房で楽譜を作りましょう	要先在工坊制作乐谱
 band.reason.no_stage	무대를 먼저 지어요	Build the stage first	先にステージを建てましょう	请先建造舞台
 band.keys	키	K	キー	键
 band.diff.title	난이도	Level	難易度	难度
@@ -1058,13 +1054,10 @@ band.diff.easy	쉬움	Easy	かんたん	简单
 band.diff.normal	보통	Normal	ふつう	普通
 band.diff.hard	어려움	Hard	むずかしい	困难
 band.diff.master	마스터	Master	マスター	大师
-band.record.line	최고 {0}점 · {1} · 최대 콤보 {2} · {3}번 공연	Best {0} · {1} · Max combo {2} · {3} plays	ベスト {0}点 · {1} · 最大コンボ {2} · {3}回公演	最高 {0}分 · {1} · 最大连击 {2} · 演出{3}次
 band.record.none	아직 기록이 없어요	No record yet	まだ記録がありません	还没有记录
 band.preview	미리 듣기	Listen	試聴	试听
 band.preview.stop	듣기 멈추기	Stop	試聴を止める	停止试听
 band.start	공연 시작	Start Show	公演スタート	开始演出
-band.reward.done	오늘 보상은 받았어요 · 기록 도전은 몇 번이고 할 수 있어요	Today's reward is claimed · you can still chase records	今日の報酬は受け取り済み · 記録挑戦は何度でも	今天的奖励已领取 · 可以反复挑战记录
-band.reward.line	오늘 보상 약 +{0}멜 × 랭크(C 0.6 ~ SSS 1.5) × 난이도(쉬움 0.8 ~ 마스터 1.4)	Today's reward ~+{0} Mel × rank (C 0.6 – SSS 1.5) × level (Easy 0.8 – Master 1.4)	今日の報酬 約+{0}メル × ランク(C 0.6〜SSS 1.5) × 難易度(かんたん 0.8〜マスター 1.4)	今日奖励 约+{0}梅尔 × 评级(C 0.6~SSS 1.5) × 难度(简单 0.8~大师 1.4)
 band.hud.combo	{0} 콤보	{0} Combo	{0} コンボ	{0} 连击
 band.hud.ready	준비…	Ready…	準備…	准备…
 band.hud.stop	멈추기	Stop	やめる	停止
@@ -1088,7 +1081,7 @@ band.mod.title	도전	Mods	チャレンジ	挑战
 band.mod.fast	빠르게	Fast	はやい	加速
 band.mod.hidden	노트 숨김	Hidden	ノーツ隠し	隐藏音符
 band.mod.mirror	거울	Mirror	ミラー	镜像
-band.mod.sudden	놓치면 끝	Sudden Death	ミスで終わり	失误即止
+band.mod.sudden	놓치면 끝	No Miss	ミス即終了	失误即止
 band.mod.blind	블라인드	Blind	ブラインド	盲打
 band.weekly.title	이번 주 공연 의뢰 · {0}일 남음	This week's request · {0} days left	今週の公演依頼・残り{0}日	本周演出委托・剩余{0}天
 band.weekly.reward	보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알	Reward: +{0} Mel · Fang +{1} · a golden egg from a stage Labi	報酬:+{0}メル・牙+{1}・舞台のラビの金色の卵	奖励:+{0}梅尔・獠牙+{1}・舞台拉比的金色蛋
@@ -1106,18 +1099,7 @@ band.board.title	내 순위표 · {0} {1} (상위 5)	My best runs · {0} {1} (to
 band.board.title_online	순위표 · {0} {1}	Leaderboard · {0} {1}	ランキング・{0} {1}	排行榜・{0} {1}
 band.board.empty	아직 기록이 없어요. 공연을 끝내면 여기에 남아요	No runs yet. Finish a concert to log one	まだ記録がありません。公演を終えるとここに残ります	还没有记录。完成演出后会记录在这里
 band.board.day	{0}일째	Day {0}	{0}日目	第{0}天
-band.board.row	{0}위  {1}점  {2}  {3}	#{0}  {1}  {2}  {3}	{0}位  {1}点  {2}  {3}	第{0}名  {1}分  {2}  {3}
-band.practice.help	어려운 마디만 골라 느리게 반복해요. 연습은 기록·보상·주간 의뢰에 들어가지 않아요	Loop hard bars slowly. Practice gives no records, rewards or weekly credit	難しい小節だけゆっくり繰り返します。練習は記録・報酬・週間依頼に入りません	只挑难的小节慢速反复。练习不计入记录、奖励和每周委托
-band.practice.target	곡: {0} · {1} {2}키{3} (곡·난이도·도전은 악단 탭에서)	Song: {0} · {1} {2} keys{3} (change on the Band tab)	曲:{0}・{1} {2}キー{3}(曲・難易度・チャレンジは楽団タブで)	曲目:{0}・{1} {2}键{3}(曲目・难度・挑战在乐团页更改)
-band.practice.from	시작 마디	Start bar	開始小節	起始小节
-band.practice.to	끝 마디	End bar	終了小節	结束小节
-band.practice.range	{0}~{1}마디 / 전체 {2}마디	Bars {0}-{1} of {2}	{0}~{1}小節 / 全{2}小節	第{0}~{1}小节 / 共{2}小节
-band.practice.speed	빠르기 (음 높이는 그대로)	Speed (pitch stays the same)	速さ(音の高さはそのまま)	速度(音高不变)
-band.practice.loop	반복 (끝나면 바로 다시, Esc로 그만)	Loop (restarts right away, Esc to stop)	繰り返し(終わるとすぐ再開、Escで終了)	循环(结束后立刻重来,Esc停止)
-band.practice.loop_on	반복 켬	Loop on	繰り返す	循环
-band.practice.loop_off	한 번만	Once	1回だけ	仅一次
 band.practice.start	연습 시작	Start practice	練習開始	开始练习
-band.practice.calibrate	박 보정 (지금 {0}ms)	Calibrate timing (now {0}ms)	タイミング調整(今 {0}ms)	节拍校准(当前 {0}ms)
 band.practice.result	연습이라 기록과 보상은 없어요	Practice: no records or rewards	練習なので記録と報酬はありません	练习不计记录和奖励
 band.result.timing	누른 때 {0}ms · 흔들림 ±{1}ms	Timing {0}ms · spread ±{1}ms	タイミング {0}ms・ぶれ ±{1}ms	时机 {0}ms・波动 ±{1}ms
 band.result.timing_hint2	늘 {0} 눌렀어요(약 {1}ms). 소리 맞춤 {2} → {3}ms 추천	Always {0} (about {1}ms). Try Audio Offset {2} → {3}ms	いつも{0}（約{1}ms）。音ズレ補正 {2} → {3}ms がおすすめ	总是{0}（约{1}ms）。建议声音校准 {2} → {3}ms
@@ -1126,9 +1108,53 @@ band.result.late	늦게	late	遅れて	晚
 band.result.early	일찍	early	早めに	早
 band.result.apply_offset	소리 맞춤 {0}ms 적용	Apply offset {0}ms	補正 {0}ms を適用	应用校准 {0}ms
 band.result.offset_applied	소리 맞춤을 {0}ms로 바꿨어요	Audio offset set to {0}ms	音ズレ補正を{0}msにしました	声音校准已设为 {0}ms
+band.calibrate.first_stage	공연 전에 소리만 듣고 박자를 한 번 맞춰 봐요	Before your first concert, match the beat by ear once	初めての公演の前に、音だけを聞いて一度拍を合わせましょう	首次公演前，先只听声音校准一次节拍
 band.practice.stopped	연습을 멈췄어요	Practice stopped	練習を止めました	已停止练习
 band.practice.tag	연습	Practice	練習	练习
-band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
+band.sec.seats	무대 자리	Stage seats	ステージの席	舞台座位
+band.sec.songs	곡 · {0}곡 열림 / {1}곡	Songs · {0} of {1} open	曲 · {0}/{1}曲 解放	曲目 · 已开放 {0}/{1}
+band.sec.mods	도전 · 켤수록 보상이 늘어요	Challenges · more on, more reward	チャレンジ · 多いほど報酬アップ	挑战 · 开得越多奖励越多
+band.sec.concert	공연	Concert	公演	演出
+band.ranch.on_stage	무대	On stage	出演	登台
+band.concert.no_mod	도전 없음	No challenges	チャレンジなし	无挑战
+band.concert.best	내 최고 기록	My best	自己ベスト	我的最佳
+band.concert.combo	지금 궁합	Combos now	今の相性	当前组合
+band.concert.no_combo	없어요 · 파트를 섞어 세워 봐요	None · try mixing parts	なし · パートを混ぜてみよう	无 · 试试混搭声部
+band.combo.list	궁합 목록	All combos	相性一覧	组合列表
+band.combo.active	지금 켜짐	Active	発動中	生效中
+band.diff.sub_best	{0} · {1}	{0} · {1}	{0} · {1}	{0} · {1}
+band.best.score	{0}점 · {1}	{0} pts · {1}	{0}点 · {1}	{0}分 · {1}
+band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最大コンボ {0} · {1}回	最大连击 {0} · {1}次
+band.reward.done1	오늘 보상은 받았어요	Today's reward claimed	今日の報酬は受取済み	今日奖励已领取
+band.reward.done2	기록 도전은 계속 할 수 있어요	You can still chase records	記録挑戦は何度でも	仍可反复挑战记录
+band.reward.short	오늘 보상 약 +{0}멜	Today's reward ~+{0} Mel	今日の報酬 約+{0}メル	今日奖励 约+{0}梅尔
+band.reward.short2	랭크·난이도가 높으면 더 받아요	Higher rank & level pay more	ランク・難易度が高いほど多い	评级难度越高越多
+band.board.score	{0}점	{0} pts	{0}点	{0}分
+band.practice.help2	곡에서 어려운 부분만 골라 천천히 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, slowly. No score or reward	曲の難しい所だけ選んでゆっくり練習。点数と報酬はありません	只挑歌里难的部分慢慢练。没有分数和奖励
+band.practice.step_song	연습할 곡	Song	練習する曲	练习曲目
+band.practice.change	악단 탭에서 바꾸기	Change on Band tab	楽団タブで変更	在乐团页更改
+band.practice.step_part	연습할 부분	Part to practice	練習する部分	练习部分
+band.practice.part_help	곡을 {0}칸으로 나눴어요. 한 칸을 누르면 그 칸만, 다른 칸을 또 누르면 그 사이를 모두 연습해요	The song is split into {0} blocks. Click one for just it, then another for all between	曲を{0}マスに分けました。1マス押すとそこだけ、もう1マス押すとその間を練習	歌曲分成{0}格。点一格只练这格，再点另一格就练两格之间
+band.practice.from_mark	여기부터	From	ここから	从这里
+band.practice.to_mark	여기까지	To	ここまで	到这里
+band.practice.only_mark	이 칸만	Just this	このマスだけ	只练这格
+band.practice.picked	{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)	Practicing blocks {0}–{1} ({3} of {2})	{0}〜{1}マスを練習({2}マス中{3}マス)	练习第{0}~{1}格(共{2}格中{3}格)
+band.practice.picked_one	{0}번 칸만 연습해요 (곡 {1}칸 중)	Practicing block {0} only (of {1})	{0}マスだけ練習({1}マス中)	只练第{0}格(共{1}格)
+band.practice.whole	곡 전체	Whole song	曲全体	整首
+band.practice.step_speed	빠르기	Speed	速さ	速度
+band.practice.speed_slow	느리게	Slow	ゆっくり	慢
+band.practice.speed_mid	조금 느리게	A bit slow	少しゆっくり	稍慢
+band.practice.speed_normal	원래대로	Normal	そのまま	原速
+band.practice.speed_note	느려져도 음 높이는 그대로예요	Pitch stays the same	遅くしても音の高さは同じ	放慢后音高不变
+band.practice.step_after	다 치고 나면	When it ends	弾き終わったら	弹完之后
+band.practice.again	처음부터 다시	Again	もう一度	从头再来
+band.practice.once	한 번만	Once	一回だけ	只一次
+band.practice.again_note	다시 하는 중에는 Esc로 멈춰요	Press Esc to stop repeating	繰り返し中はEscで止まる	重复时按Esc停止
+band.practice.calib_hint	소리와 박자가 어긋나 들리면	If sound and beat feel off	音と拍がずれて聞こえたら	如果声音和节拍对不上
+band.practice.calib_button	박자 맞추기	Sync beat	拍を合わせる	校准节拍
+band.style.on_short	반주 켬	Backing on	伴奏オン	伴奏开
+band.style.parts	파트	Parts	パート	声部
+band.mod.none	켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	More reward, plus a golden egg chance at S or better	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
 band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
 band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)
 band.result.golden_egg_wait	금빛 기운 알을 받았어요: {0} (부화장을 지으면 깨요)	Got a golden egg: {0} (hatches once you build a Nursery)	金色の卵をもらいました：{0}（ふ化小屋を建てると生まれます）	获得了金色的蛋：{0}（建好孵化屋后孵化）
@@ -1415,3 +1441,10 @@ wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
 wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色
+boss.gate.ready	흔적 끝 덤불에서 큰 기척이 느껴져요. 흔적 우두머리예요!	A great presence stirs in the bush at the trail's end. It's the Trail Boss!	足跡の先の茂みに大きな気配。足跡の主です！	足迹尽头的灌木里有强大的气息。是足迹之主！
+boss.gate.hidden	이 흔적의 주인은 아직 모습을 드러내지 않아요 ({0})	The trail's master isn't showing itself yet ({0})	足跡の主はまだ姿を見せません（{0}）	足迹之主还没有现身（{0}）
+boss.gate.tutorial	튜토리얼을 먼저 마쳐요	finish the tutorial first	まずチュートリアルを終えよう	先完成教程
+boss.gate.companion	동료를 데려와요	bring a companion	仲間を連れてこよう	带上伙伴
+boss.gate.concert	마을 무대에서 공연을 한 번 해 봐요	play one concert on the village stage	村のステージで一度演奏してみよう	先在村子舞台演出一次
+boss.gate.instrument	좋아하는 악기가 필요해요: {0}	needs its favorite instrument: {0}	好きな楽器が必要：{0}	需要它喜欢的乐器：{0}
+boss.gate.level	목동 Lv{0} 필요	Shepherd Lv{0} needed	牧者Lv{0}が必要	需要牧者Lv{0}

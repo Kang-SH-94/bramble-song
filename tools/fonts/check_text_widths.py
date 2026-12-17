@@ -29,6 +29,29 @@ def multi(lines, width):
 # (키 앞부분 또는 정확한 키, 최대 너비). 위에서부터 처음 맞는 줄을 쓴다.
 RULES = [
     ("lang.name", 120),
+    # 무대 창(Village/Panels/StagePanel.cs, 시안 mockups/stage-panel): 창 640 - 여백 20 - 굴림막대 16 = 내용 604.
+    # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
+    ("band.help", 600), ("band.sec.seats", 380), ("band.sec.songs", 360), ("band.sec.mods", 360), ("band.sec.concert", 150),
+    ("band.seat.", 108), ("band.song.locked", 113), ("band.song.", 121),
+    ("band.diff.title", 300), ("band.diff.", 89), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
+    ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
+    ("band.reward.short", 180), ("band.reason.", 180), ("band.start", 165), ("band.preview", 165), ("band.style.preparing", 165),
+    ("band.ranch.title", 560), ("band.ranch.empty", 580), ("band.ranch.on_stage", 60), ("band.part.", 60),
+    # 궁합 탭: 두 줄 카드 291(안쪽 275), 특별 궁합 이름 132 · 단서 440
+    ("band.combo.found", 300), ("band.combo.list", 300), ("band.combo.active", 70), ("band.combo.desc", 275),
+    ("band.special.found", 300), ("band.special.*.riddle", 440), ("band.special.done", 440), ("band.special.", 132),
+    # 기록 탭
+    ("band.weekly.title", 400), ("band.weekly.pick", 118), ("band.weekly.state_", 406), ("band.weekly.reward", 580), ("band.weekly.cond.", 580),
+    ("band.records.title", 400), ("band.board.title", 400), ("band.board.empty", 580), ("band.board.score", 110), ("band.board.day", 120),
+    # 연습 탭: 반 칸 298(빠르기 버튼 셋 = 87, 반복 버튼 둘 = 135), 구간 칸 9개 = 61(표시 글은 두 칸 폭)
+    ("band.practice.help2", 600), ("band.practice.part_help", 580), ("band.practice.change", 200), ("band.practice.picked", 458),
+    ("band.practice.whole", 200), ("band.practice.speed_note", 278), ("band.practice.speed_", 87), ("band.practice.again_note", 278),
+    ("band.practice.again", 135), ("band.practice.once", 135), ("band.practice.from_mark", 120), ("band.practice.to_mark", 120),
+    ("band.practice.only_mark", 120), ("band.practice.calib_hint", 300), ("band.practice.calib_button", 200), ("band.practice.start", 187),
+    ("band.practice.step_", 250),
+    # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120)
+    ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
+    ("band.tone.", 116), ("band.tempo.", 180), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
     ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
     ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940),
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.
