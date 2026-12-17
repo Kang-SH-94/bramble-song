@@ -91,21 +91,21 @@ action.move_down	아래로	Move Down	下へ	向下
 action.move_left	왼쪽으로	Move Left	左へ	向左
 action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
-action.play1	연주: 도	Play: Do	演奏: ド	演奏：Do
-action.play2	연주: 레	Play: Re	演奏: レ	演奏：Re
-action.play3	연주: 미	Play: Mi	演奏: ミ	演奏：Mi
-action.play4	연주: 솔	Play: Sol	演奏: ソ	演奏：Sol
-action.rhythm1	리듬: 도	Rhythm: Do	リズム: ド	节奏：Do
-action.rhythm2	리듬: 레	Rhythm: Re	リズム: レ	节奏：Re
-action.rhythm3	리듬: 미	Rhythm: Mi	リズム: ミ	节奏：Mi
-action.rhythm4	리듬: 솔	Rhythm: Sol	リズム: ソ	节奏：Sol
-action.rhythm5	리듬: 발 (6키)	Rhythm: Feet (6 keys)	リズム: 足 (6キー)	节奏：脚（6键）
-action.rhythm6	리듬: 몸 (6키)	Rhythm: Body (6 keys)	リズム: 体 (6キー)	节奏：身（6键）
-action.rhythm7	리듬: 등 (8키)	Rhythm: Back (8 keys)	リズム: 背 (8キー)	节奏：背（8键）
-action.rhythm8	리듬: 입 (8키)	Rhythm: Mouth (8 keys)	リズム: 口 (8キー)	节奏：口（8键）
-action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
-action.interact	살펴보기 / 테이밍	Interact / Tame	調べる / テイミング	调查 / 驯服
-action.cheer	응원 연주	Cheer	応援演奏	助威演奏
+action.play1	고르기 1	Choose 1	選ぶ 1	选择 1
+action.play2	고르기 2	Choose 2	選ぶ 2	选择 2
+action.play3	고르기 3	Choose 3	選ぶ 3	选择 3
+action.play4	고르기 4	Choose 4	選ぶ 4	选择 4
+action.rhythm1	내려오는 가락	Falling tune	下りる旋律	下行旋律
+action.rhythm2	포근한 화음	Warm chord	やさしい和音	温柔和弦
+action.rhythm3	통통 가락	Bouncy tune	はねる旋律	跳跃旋律
+action.rhythm4	반짝 떨림	Sparkle trill	きらめくトリル	闪烁颤音
+action.rhythm5	껑충 뛰는 가락 (6키)	Leaping tune (6 keys)	はね上がる旋律 (6キー)	跳升旋律（6键）
+action.rhythm6	빙글 도는 가락 (6키)	Turning tune (6 keys)	くるりと回る旋律 (6キー)	回旋旋律（6键）
+action.rhythm7	차곡차곡 오르는 가락 (8키)	Climbing tune (8 keys)	一段ずつ上る旋律 (8キー)	层层上行旋律（8键）
+action.rhythm8	숨 고르는 긴 음 (8키)	Long resting note (8 keys)	息をととのえる長い音 (8キー)	舒缓长音（8键）
+action.switch_instrument	악기 바꾸기 / 도감	Switch instrument / Dex	楽器切替 / 図鑑	切换乐器 / 图鉴
+action.interact	살피기·줍기·테이밍	Search / pick up / tame	調べる・拾う・テイム	查看/拾取/驯服
+action.cheer	응원	Cheer	応援	加油
 action.instrument	악기 꺼내기·넣기	Instrument out / away	楽器を出す・しまう	拿出/收起乐器
 action.pause	일시정지	Pause	ポーズ	暂停
 action.confirm	고르기	Select	決定	确定

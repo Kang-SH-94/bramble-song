@@ -46,7 +46,7 @@ namespace BrambleSong.Controls
         public static InputAction Move { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Sneak { get; private set; }
-        /// <summary>연주 도·레·미·솔 (0~3).</summary>
+        /// <summary>숫자 고르기 1~4 (0~3): 지도에서 서식지 고르기, 악기 알아보기에서 악기 고르기, 연주 중 가락 토막 보조 키. 옵션 칸 이름도 "고르기 N".</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Play { get; private set; }
         /// <summary>
