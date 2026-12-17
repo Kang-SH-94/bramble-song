@@ -167,6 +167,9 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>원 그림의 반지름(타일). 크기 1일 때 원이 이만큼이다.</summary>
+        public const float RingSpriteRadius = 2f;
+
         /// <summary>점선 원(반지름은 타일). 괴물을 따라다닌다.</summary>
         public static SpriteRenderer Ring(Transform owner, float radius)
         {
@@ -174,7 +177,9 @@ namespace BrambleSong
             go.transform.SetParent(owner, false);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = RingSprite();
-            sr.color = new Color(1f, 0.55f, 0.45f, 0.7f);
+            // 세계 그림으로는 보이지 않게 둔다: 밤 빛에 같이 어두워져 안 보였다. 실제 점선은 HabitatScreen.DrawFierceRing이
+            // HUD 층에 그리고, 이 렌더러는 크기(localScale)·켜짐(enabled)만 알려 주는 자리 표시로 쓴다.
+            sr.color = Color.clear;
             sr.sortingOrder = -40;
             // 원 그림은 반지름 2타일(32픽셀)로 그렸다.
             go.transform.localScale = Vector3.one * (radius / 2f);

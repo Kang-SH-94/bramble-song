@@ -43,6 +43,7 @@ namespace BrambleSong
 
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawFierceRing(root, area, s);
             DrawTopLeft(area, s);
             // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
             if (ctrl.Phase == HabitatPhase.Explore) ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
@@ -135,12 +136,52 @@ namespace BrambleSong
         {
             var f = ctrl.Fierce;
             if (f == null || f.Tamed || f.Actor == null) return;
-            var p = root.View.WorldToGui(f.Actor.transform.position + new Vector3(0, 1.6f, 0));
+            var p = root.View.WorldToGui(BarAnchor(f.Actor));
             var r = new Rect(p.x - 26 * s, p.y - 6 * s, 52 * s, 6 * s);
             Hud.Bar(r, f.Hp / f.MaxHp, f.Tired ? new Color(0.6f, 0.75f, 0.9f) : new Color(0.9f, 0.35f, 0.3f));
             if (f.Tired)
                 Hud.Label(new Rect(p.x - 60 * s, p.y - 24 * s, 120 * s, 16 * s), Hud.Text("habitat.tired", "지쳤어요"), Hud.Style(11, TextAnchor.MiddleCenter, true));
         }
+
+        /// <summary>
+        /// 머리 위 막대 아래 끝 자리(세계). 그림 위 끝(실제 키)보다 조금 위라 키 큰 라비도 막대가 머리를 가리지 않는다.
+        /// </summary>
+        private static Vector3 BarAnchor(Actor a)
+        {
+            Vector3 feet = a.transform.position;
+            Vector2 top = HabitatController.TopOf(a);
+            return new Vector3(top.x, OverheadBarRules.BarBottom(top.y, feet.y), 0);
+        }
+
+        /// <summary>
+        /// 사나운 라비 인식 범위 점선 원. 세계 그림으로 두면 밤 빛(그림판 전체에 곱하는 주변광)에 같이 어두워져
+        /// 밤에는 안 보였다(사용자 지적). 그래서 HUD 층에서 그린다: 어두운 테 위에 밝은 점이라 낮·밤 모두 보인다.
+        /// 원 크기·켜짐은 컨트롤러가 정한 Ring(보이지 않는 자리 표시)의 크기·enabled를 그대로 따른다.
+        /// </summary>
+        private void DrawFierceRing(GameRoot root, Rect area, float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var f = ctrl.Fierce;
+            if (f == null || f.Tamed || f.Ring == null || !f.Ring.enabled) return;
+            Vector3 center = f.Ring.transform.position;
+            float radius = f.Ring.transform.lossyScale.x * HabitatFx.RingSpriteRadius;
+            var c = root.View.WorldToGui(center);
+            float rr = root.View.WorldToGui(center + new Vector3(radius, 0, 0)).x - c.x;
+            float dot = Mathf.Max(2, Mathf.Round(2f * s));
+            float bottom = area.yMax - 34 * s;
+            for (int k = 0; k < PlayKeyFanRules.RingDots; k += 2) // 하나 건너 하나: 점선
+            {
+                PlayKeyFanRules.RingDir(k, out var ux, out var uy);
+                float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
+                if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
+                UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
+                UiSkin.Fill(new Rect(x, y, dot, dot), FierceRingDot);
+            }
+        }
+
+        // 인식 범위 점 색: 경고 산호색 + 어두운 테(밝은 풀밭·어두운 밤 모두에서 보이게).
+        private static readonly Color FierceRingDot = new Color(1f, 0.6f, 0.5f, 0.9f);
+        private static readonly Color FierceRingEdge = new Color(0.12f, 0.08f, 0.08f, 0.6f);
 
         private void DrawCompanionBars(GameRoot root, float s)
         {
@@ -148,8 +189,8 @@ namespace BrambleSong
             foreach (var c in ctrl.Companions)
             {
                 if (c.Down) continue;
-                var p = root.View.WorldToGui(c.Actor.transform.position + new Vector3(0, 1.2f, 0));
-                Hud.Bar(new Rect(p.x - 14 * s, p.y, 28 * s, 4 * s), c.Hp / Mathf.Max(1, c.Monster.Hp), new Color(0.5f, 0.85f, 0.45f));
+                var p = root.View.WorldToGui(BarAnchor(c.Actor));
+                Hud.Bar(new Rect(p.x - 14 * s, p.y - 4 * s, 28 * s, 4 * s), c.Hp / Mathf.Max(1, c.Monster.Hp), new Color(0.5f, 0.85f, 0.45f));
             }
         }
 
