@@ -96,10 +96,10 @@ namespace BrambleSong.Logic
 
         // ---------- 악기 공방 ----------
 
-        /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다.</summary>
+        /// <summary>악기를 만들려면 공방이 있어야 하는지(0 = 처음부터 가진 피리, 1 = 공방 1레벨 필요). 몇 레벨에 열리는지는 목동 레벨(ShepherdLevelRules)이 정한다.</summary>
         public static int WorkshopLevelFor(Instrument i)
         {
-            return i == Instrument.Drum ? 1 : i == Instrument.Harp ? 2 : 0;
+            return i == Instrument.Flute ? 0 : 1;
         }
 
         public static BuildCost InstrumentCost(Instrument i)
@@ -139,12 +139,6 @@ namespace BrambleSong.Logic
         public static int KeyCountFor(int grade)
         {
             return grade >= 3 ? 8 : grade == 2 ? 6 : 4;
-        }
-
-        /// <summary>그 등급으로 올리려면 필요한 공방 레벨(2등급 = 공방 2, 3등급 = 공방 3).</summary>
-        public static int WorkshopLevelForGrade(int grade)
-        {
-            return System.Math.Max(0, System.Math.Min(MaxLevel, grade));
         }
 
         /// <summary>그 등급으로 올리는 값. 없으면(이미 최고) null.</summary>

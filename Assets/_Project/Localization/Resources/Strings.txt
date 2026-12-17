@@ -120,8 +120,8 @@ building.effect.none	아직 짓지 않았어요	Not built yet	まだ建ててい
 building.ranch.effect.1	라비 {0}마리, 건초·꽃밭 구역	{0} Labi, hay and flower areas	ラビ{0}匹、干し草・花畑エリア	可养{0}只拉比，干草和花田区
 building.ranch.effect.2	라비 {0}마리, 물·그늘 구역 열림	{0} Labi, water and shade areas open	ラビ{0}匹、水辺・日かげエリアが開く	可养{0}只拉比，开放水边和树荫区
 building.ranch.effect.3	라비 {0}마리, 바위·등불 구역 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
-building.workshop.effect.1	북을 만들 수 있어요	You can craft the drum	太鼓を作れます	可以制作鼓
-building.workshop.effect.2	하프를 만들 수 있어요	You can craft the harp	ハープを作れます	可以制作竖琴
+building.workshop.effect.1	악기를 만들고 다듬어요. 새 악기는 목동 레벨로 열려요	Craft and upgrade instruments. New ones open with herder level	楽器を作って仕上げます。新しい楽器は牧人レベルで開きます	制作和改造乐器。新乐器随牧人等级开放
+building.workshop.effect.2	공방을 넓혀 3레벨을 준비해요	Expands the workshop toward level 3	工房を広げてレベル3に備えます	扩建工坊，为3级做准备
 building.workshop.effect.3	악기를 손봐서 박자 판정이 넉넉해져요	Tuned instruments give a wider timing window	楽器を調整してリズム判定がゆるくなります	调好乐器，节拍判定更宽松
 building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
 building.nursery.effect.2	변종이 나올 확률 +{0}%	Variant chance +{0}%	変種が出る確率 +{0}%	变种出现几率 +{0}%
@@ -153,7 +153,6 @@ village.cost	드는 것	Cost	必要なもの	所需
 village.ranch.stats	체력 {0} · 힘 {1} · 빠르기 {2}	HP {0} · Str {1} · Spd {2}	体力 {0} · 力 {1} · 速さ {2}	体力 {0} · 力量 {1} · 速度 {2}
 village.ranch.income_day	+{0} /일	+{0} /day	+{0} /日	+{0} /天
 village.ranch.tonight	오늘 밤 +{0}	Tonight +{0}	今夜 +{0}	今晚 +{0}
-village.workshop.needs_level	공방 {0}레벨에서 만들어요	Made at workshop Lv {0}	工房レベル{0}で作れます	工坊{0}级可制作
 village.tab.monsters	라비	Labi	ラビ	拉比
 village.tab.building	건물	Building	建物	建筑
 village.tab.instruments	악기	Instruments	楽器	乐器
@@ -165,7 +164,7 @@ village.reason.coins	멜이 모자라요	Not enough Mel	メルが足りません
 village.reason.materials	재료가 모자라요. 서식지에서 주워 와요	Not enough materials. Gather them in habitats	材料が足りません。すみかで拾ってきましょう	材料不够。去栖息地捡一些吧
 village.reason.material_where	{0}이(가) 모자라요. {1}에서 주워 와요	Not enough {0}. Gather it at {1}	{0}が足りません。{1}で拾えます	{0}不够。可以在{1}采集
 village.reason.material_fierce	{0}이(가) 모자라요. 사나운 라비를 지치게 하면 얻어요	Not enough {0}. Tire out a fierce Labi to get some	{0}が足りません。荒ぶるラビを疲れさせると手に入ります	{0}不够。让凶猛拉比精疲力尽就能得到
-village.reason.workshop	공방 레벨이 더 높아야 해요	The workshop needs a higher level	工房のレベルが足りません	工坊等级不够
+village.reason.workshop	악기 공방을 먼저 지어요	Build the instrument workshop first	先に楽器工房を建てよう	请先建造乐器工坊
 village.reason.owned	이미 가지고 있어요	Already owned	もう持っています	已经拥有
 village.reason.no_nursery	부화장을 먼저 지어요	Build the nursery first	先にふ化小屋を建てましょう	请先建造孵化屋
 village.reason.ranch_full	목장이 가득 찼어요 (알도 자리를 차지해요)	The ranch is full (eggs take space too)	牧場がいっぱいです (卵も場所をとります)	牧场满了 (蛋也占位置)
@@ -188,7 +187,6 @@ village.workshop.flute	처음부터 가지고 있어요	Owned from the start	最
 village.workshop.craft	만들기	Craft	作る	制作
 village.workshop.upgrade	다듬기	Upgrade	仕上げる	改造
 village.workshop.grade	{0} · 키 {1}개	{0} · {1} keys	{0} · {1}キー	{0} · {1}键
-village.workshop.grade_next	다음: {0} (키 {1}개, 공방 {2}레벨)	Next: {0} ({1} keys, workshop Lv {2})	次: {0} ({1}キー、工房レベル{2})	下一级：{0}（{1}键，工坊{2}级）
 village.workshop.grade_max	가장 높은 등급이에요	Highest grade	最高の等級です	已是最高等级
 instrument.grade.1	나무 악기	Wooden	木の楽器	木制乐器
 instrument.grade.2	전자 악기	Electric	電子楽器	电子乐器
@@ -273,7 +271,7 @@ tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out 
 tutorial.companion	목장에서 함께 다닐 동료를 골라요	At the ranch, choose who travels with you	牧場で一緒に行く仲間を選ぼう	在牧场选择同行的伙伴
 tutorial.once.fierce	사나운 라비가 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 테이밍할 수 있어요.	A fierce Labi noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can tame it.	凶暴なラビに気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればテイミングできます。	凶猛拉比发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以驯服。
 tutorial.once.calm_failed	라비가 놀라 달아났어요. 오늘은 다시 나오지 않아요. 다음에는 [{0}]를 누른 채 살금살금 다가가고 박자를 놓치지 마세요.	The Labi got scared and ran. It won't come back today. Next time hold [{0}] to sneak closer and keep to the beat.	魔物が驚いて逃げました。今日はもう出てきません。次は[{0}]を押しながら忍び足で近づき、リズムを外さないように。	拉比受惊逃走了，今天不会再出现。下次按住 [{0}] 潜行靠近，别错过节拍。
-tutorial.once.village	건물마다 하는 일이 달라요. 서식지에서 모은 재료로 건물을 키우면 새 악기와 시설이 열려요.	Each building does something different. Upgrade them with materials from the habitats to unlock new instruments and facilities.	建物ごとに役割が違います。生息地で集めた素材で建物を育てると、新しい楽器や施設が開きます。	每座建筑作用不同。用栖息地收集的材料升级建筑，可解锁新乐器和设施。
+tutorial.once.village	건물마다 하는 일이 달라요. 서식지에서 모은 재료로 건물을 짓고 레벨을 올리면 효과가 커져요. 새 악기는 목동 레벨이 오르면 악기 공방에서 만들 수 있어요.	Each building does something different. Build and upgrade them with materials from the habitats to make their effects stronger. New instruments can be crafted at the workshop as your herder level rises.	建物ごとに役目が違います。生息地で集めた材料で建てたりレベルを上げたりすると効果が強くなります。新しい楽器は牧人レベルが上がると楽器工房で作れます。	每座建筑的作用都不同。用栖息地收集的材料建造和升级建筑，效果会变强。牧人等级提升后，可以在乐器工坊制作新乐器。
 tutorial.once.herd	라비 무리가 지나가요! 뛰면 놀라 달아나요. [{0}]로 살금살금 다가가 악기 가락을 들려주면 무리를 꾈 수 있어요. 좋아하는 가락이면 더 잘 따라와요.	A herd of Labi is passing by! Running scares them off. Sneak up with [{0}] and play tunes to lure the herd. Their favorite tune works best.	ラビの群れが通りかかった！走ると逃げてしまいます。[{0}]でそっと近づいて楽器の調べを聞かせると群れを誘えます。好きな調べならもっとついてきます。	一群拉比正经过！奔跑会吓跑它们。按 [{0}] 悄悄靠近，用乐器旋律就能引诱它们。它们喜欢的旋律效果更好。
 village.dev.gift	[개발용] +{0}멜, 재료 +{1}	[Dev] +{0} Mel, materials +{1}	[開発用] +{0}メル、材料 +{1}	[开发用] +{0}梅尔，材料 +{1}
 # 핵심 놀이: 서식지, 지도, 악기 알아보기, 달래기, 결과창, 괴물·서식지 이름
@@ -680,7 +678,7 @@ request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差
 village.prompt.talk	{0}에게 말 걸기	Talk to {0}	{0}に話しかける	和{0}说话
 neighbor.bori.build_workshop	공방 지을 자리 봤지? 나무랑 갈대만 모아 오면 뚝딱 지어 줄게.	See the spot for the workshop? Bring wood and reeds and I'll build it in no time.	工房の場所、見たかい？木と葦を集めてくれたらすぐ建てるよ。	看到建工坊的地方了吗？带来木头和芦苇，我马上帮你盖。
 neighbor.bori.drum	북을 만들려면 돌이 있어야 해. 샘가나 동굴에서 주워 와.	A drum needs stone. Pick some up at the spring or the cave.	太鼓を作るには石がいるよ。泉か洞窟で拾っておいで。	做鼓需要石头。去泉边或洞穴捡一些吧。
-neighbor.bori.harp	하프는 섬세해서 공방이 {3}레벨은 돼야 만들 수 있어.	A harp is delicate. The workshop needs to be level {3} to make one.	ハープは繊細でね。工房がレベル{3}ないと作れないんだ。	竖琴很精细，工坊要到{3}级才能做。
+neighbor.bori.harp	하프는 섬세해서 목동 Lv{3}은 돼야 다룰 수 있어. 나무랑 갈대도 넉넉히 모아 와.	A harp is delicate. You need to be herder Lv{3} to handle one. Bring plenty of wood and reeds, too.	ハープは繊細でね。牧人Lv{3}にならないと扱えないんだ。木と葦もたっぷり集めておいで。	竖琴很精细，牧人要到Lv{3}才能驾驭。也多带些木头和芦苇来。
 neighbor.bori.build_nursery	부화장을 지으면 같은 라비 둘에게서 알을 얻을 수 있어. 아랫길 끝 빈 터야.	Build a hatchery and two of the same Labi can give you an egg. It's the empty lot on the lower path.	ふ化小屋を建てれば、同じラビ2匹から卵がもらえるよ。下の道の空き地さ。	建了孵化屋，两只同种拉比就能生蛋。就在下面小路的空地。
 neighbor.bori.chat.0	망치 소리랑 납땜 냄새가 좋아. 나한텐 그게 음악이지.	I love the sound of a hammer and the smell of solder. That's music to me.	金づちの音とはんだの匂いが好きでね。わたしにはあれが音楽さ。	我喜欢锤子声和焊锡味。对我来说那就是音乐。
 neighbor.bori.chat.1	마을이 커지는 걸 보면 뿌듯해. 다음엔 뭘 지을까?	Watching the village grow makes me proud. What should we build next?	村が大きくなるのを見ると誇らしいよ。次は何を建てようか？	看着村子变大真骄傲。下次盖什么好呢？
