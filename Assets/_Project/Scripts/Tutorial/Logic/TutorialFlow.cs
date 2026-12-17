@@ -142,7 +142,7 @@ namespace BrambleSong.Logic
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
                 case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
-                case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Other);
+                case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
                 case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);
                 default: return default(TutorialPrompt);
             }
