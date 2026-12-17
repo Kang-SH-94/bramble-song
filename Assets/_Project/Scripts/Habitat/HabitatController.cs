@@ -109,7 +109,7 @@ namespace BrambleSong
         public readonly List<bool> CaughtNew = new List<bool>();
         /// <summary>함께 다녀온 동료 종 id (나올 때 채운다). 데려온 라비가 없을 때 결과 창 왼쪽 칸에 세운다.</summary>
         public readonly List<string> CompanionIds = new List<string>();
-        public readonly int[] Materials = new int[(int)CraftMaterial.Fang + 1];
+        public readonly int[] Materials = new int[CraftMaterials.Count];
         public int Coins;
         public int Hints;
         /// <summary>이번에 새로 들은 가락 수(공방에서 악보로 만들 수 있다고 알린다).</summary>
@@ -3021,7 +3021,7 @@ namespace BrambleSong
             if (k.f2Key.wasPressedThisFrame)
             {
                 save.Coins += 50;
-                for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 5);
+                for (int i = 0; i < CraftMaterials.Count; i++) save.AddMaterial((CraftMaterial)i, 5);
                 Say("[시험] +50멜, 재료 +5");
             }
             if (k.f3Key.wasPressedThisFrame && Phase == HabitatPhase.Calm && Session != null)

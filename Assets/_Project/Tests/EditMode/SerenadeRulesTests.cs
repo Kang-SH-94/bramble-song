@@ -68,17 +68,16 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void HeardMonstersEarnMoreAndGift()
+        public void HeardMonstersMakeMore()
         {
+            // 목장은 멜 대신 재료를 낸다(RanchProduceRules): 연주를 들어 기분이 좋아진 라비는 첫 재료를 하나 더 만든다.
             var s = Ranch();
             s.FindMonster(1).LastFedDay = s.Day; // 박쥐만 먹음
-            int before = DayFlow.TotalIncome(s);
-            Assert.AreEqual(0, RanchGiftRules.Collect(s, new FixedRandom(0.9), null), "기분 보통이면 운이 없을 때 선물이 없다");
+            int before = RanchProduceRules.Tonight(s, null);
             Assert.AreEqual(1, RequestRules.HappyCount(s), "곰만 기분 좋음");
             int l, u;
             SerenadeRules.Play(s, Instrument.Flute, new FixedRandom(0.5), out l, out u);
-            Assert.Greater(DayFlow.TotalIncome(s), before, "연주를 들은 괴물은 25% 더 번다");
-            Assert.AreEqual(1, RanchGiftRules.Collect(s, new FixedRandom(0.9), null), "연주를 들은 먹은 괴물은 반드시 선물을 가져온다");
+            Assert.AreEqual(before + 2, RanchProduceRules.Tonight(s, null), "피리를 들은 박쥐·여우가 하나씩 더 만든다");
             Assert.AreEqual(3, RequestRules.HappyCount(s), "피리를 들은 박쥐·여우도 의뢰의 기분 좋은 괴물 수에 센다");
         }
     }

@@ -1,0 +1,124 @@
+// 역할: 목장 산물 규칙(RanchProduceRules)과 바뀐 건물 비용·상인 알 제한을 지키는 테스트.
+// 붙이는 곳: 없음 (EditMode 테스트).
+// 왜: 사용자 결정(12-17) — 목장 라비는 멜 대신 종류·등급별 재료를 내고, 높은 등급은 새 재료(솜털·비늘·노래 결정)를 준다.
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class RanchProduceTests
+    {
+        private static MonsterInstance Mon(int id, string species)
+        {
+            return new MonsterInstance { Id = id, SpeciesId = species, Hp = 10, Attack = 2, Speed = 3 };
+        }
+
+        [Test]
+        public void EveryTameableSpeciesHasProduce()
+        {
+            // 새 종을 더하면 산물 표에도 넣는다(표에 없으면 등급 기본값이라 뜻이 안 맞을 수 있다).
+            foreach (var spec in MonsterCatalog.All.Values)
+                Assert.IsTrue(RanchProduceRules.HasEntry(spec.Id), spec.Id + " 산물이 표에 없다");
+        }
+
+        [Test]
+        public void GradeDecidesKindAndAmount()
+        {
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                var p = RanchProduceRules.BaseOf(spec);
+                if (spec.Grade <= 2)
+                {
+                    Assert.AreEqual(spec.Grade, p.MainAmount, spec.Id + ": ★1은 1개, ★2는 2개");
+                    Assert.IsFalse(CraftMaterials.IsRanchOnly(p.Main), spec.Id + ": ★1~2는 기본 재료");
+                    Assert.AreEqual(0, p.ExtraAmount, spec.Id);
+                }
+                else if (spec.Grade == 3)
+                    Assert.IsTrue(p.Main == CraftMaterial.Down || p.Main == CraftMaterial.Scale, spec.Id + ": ★3은 솜털·비늘");
+                else if (spec.Grade == 4)
+                    Assert.AreEqual(CraftMaterial.SongCrystal, p.Main, spec.Id + ": ★4는 노래 결정");
+                else
+                    Assert.IsTrue(p.Main == CraftMaterial.SongCrystal || p.Extra == CraftMaterial.SongCrystal, spec.Id + ": ★5도 노래 결정");
+            }
+        }
+
+        [Test]
+        public void MinGradeMatchesTable()
+        {
+            // 건물 창 "★N 이상 라비를 두면 만들어요" 안내가 표와 맞는다.
+            foreach (var m in new[] { CraftMaterial.Down, CraftMaterial.Scale, CraftMaterial.SongCrystal })
+            {
+                int lowest = 99;
+                foreach (var spec in MonsterCatalog.All.Values)
+                {
+                    var p = RanchProduceRules.BaseOf(spec);
+                    if ((p.Main == m && p.MainAmount > 0) || (p.Extra == m && p.ExtraAmount > 0)) lowest = System.Math.Min(lowest, spec.Grade);
+                }
+                Assert.AreEqual(RanchProduceRules.MinGradeFor(m), lowest, m.ToString());
+            }
+        }
+
+        [Test]
+        public void HappyVariantAndFedEachAddOne()
+        {
+            var spec = MonsterCatalog.Get("sheep");
+            var m = Mon(1, "sheep");
+            Assert.AreEqual(1, RanchProduceRules.Of(m, spec, false, 5).MainAmount);
+            Assert.AreEqual(2, RanchProduceRules.Of(m, spec, true, 5).MainAmount);
+            m.IsVariant = true;
+            m.LastFedDay = 5;
+            var p = RanchProduceRules.Of(m, spec, true, 5);
+            Assert.AreEqual(4, p.MainAmount, "기분 좋음·변종·먹이 각각 +1");
+            Assert.AreEqual(1, p.ExtraAmount, "덤 재료는 그대로");
+        }
+
+        [Test]
+        public void EndDayGivesMaterialsNotMel()
+        {
+            var s = new SaveData { Coins = 10, Day = 3 };
+            s.SetLevel(BuildingId.Ranch, 1);
+            s.Ranch.Add(Mon(1, "turtle")); // 물 구역을 좋아함(목장 1레벨엔 없음): 보너스 없이 비늘 1 + 이끼 1
+            var fed = Mon(2, "mole");
+            fed.LastFedDay = 3; // 오늘 먹음: 날짜를 넘기기 전에 세야 +1이 붙는다
+            s.Ranch.Add(fed);
+            var r = DayFlow.EndDay(s, new SeededRandom(1));
+            Assert.AreEqual(10, s.Coins, "목장은 멜을 내지 않는다");
+            Assert.AreEqual(1, s.MaterialCount(CraftMaterial.Scale));
+            Assert.AreEqual(1, s.MaterialCount(CraftMaterial.Moss));
+            Assert.AreEqual(2, s.MaterialCount(CraftMaterial.Stone), "두더지 돌 1 + 먹이 1");
+            Assert.AreEqual(2, r.Produce[(int)CraftMaterial.Stone]);
+        }
+
+        [Test]
+        public void HigherBuildingLevelsNeedRanchMaterials()
+        {
+            foreach (var b in VillageRules.VisibleBuildings)
+            {
+                foreach (var m in BuildingRules.CostToReach(b, 1).Materials)
+                    Assert.IsFalse(CraftMaterials.IsRanchOnly(m.Kind), b + " 1단계는 목장 재료 없이 지을 수 있어야 한다");
+                bool ranch2 = false, crystal3 = false;
+                foreach (var m in BuildingRules.CostToReach(b, 2).Materials) ranch2 |= CraftMaterials.IsRanchOnly(m.Kind);
+                foreach (var m in BuildingRules.CostToReach(b, 3).Materials) crystal3 |= m.Kind == CraftMaterial.SongCrystal;
+                Assert.IsTrue(ranch2, b + " 2단계는 솜털·비늘을 받는다");
+                Assert.IsTrue(crystal3, b + " 3단계는 노래 결정을 받는다");
+            }
+        }
+
+        [Test]
+        public void PeddlerEggsOnlyFromOpenHabitats()
+        {
+            // 새 저장은 빈터만 열려 있다: 동굴 두더지 같은 알을 먼저 사서 그 지역 재료를 얻지 않게.
+            var s = new SaveData { Day = 1 };
+            for (int day = 1; day <= 90; day++)
+            {
+                var offers = PeddlerRules.Offers(s, day);
+                foreach (var o in offers)
+                {
+                    if (o.Kind != PeddlerOfferKind.Egg) continue;
+                    var spec = MonsterCatalog.Get(o.SpeciesId);
+                    Assert.IsTrue(PeddlerRules.LivesInOpenHabitat(s, spec), day + "일째 알 " + o.SpeciesId + "은 안 열린 지역 라비");
+                }
+            }
+        }
+    }
+}

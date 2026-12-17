@@ -274,5 +274,22 @@ namespace BrambleSong.Tests
             Assert.AreEqual(PromptKind.Card, p.Kind);
             Assert.AreEqual("tutorial.once.fierce", p.TextKey);
         }
+
+        [Test]
+        public void RanchZonesCardOnceAfterRanchIntro()
+        {
+            // 사용자 12-17 "목장을 업글했을 때 구역이 열린다는 게 뭐야" → 처음 2레벨로 올렸을 때 구역 도움말을 한 번 띄운다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.RanchOpened));
+            t.DismissCard();
+            Assert.IsFalse(t.HasSeen(TutorialOnce.RanchZones));
+            Assert.IsTrue(t.HasSeen(TutorialOnce.RanchIntro));
+            Assert.IsTrue(t.OnSignal(TutorialSignal.RanchZonesOpened));
+            Assert.AreEqual("tutorial.once.ranch_zones", t.Current(TutorialScreen.Village).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.RanchZonesOpened), "두 번째는 안 뜬다");
+            Assert.IsFalse(t.HasSeen(TutorialOnce.PeddlerIntro), "다른 카드 비트와 겹치지 않는다");
+        }
 }
 }

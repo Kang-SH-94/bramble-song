@@ -66,7 +66,7 @@ namespace BrambleSong.Tests
         public void InstrumentsOpenByLevel()
         {
             var save = new SaveData { ShepherdVersion = 1, Coins = 999 };
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) save.AddMaterial((CraftMaterial)i, 99);
+            for (int i = 0; i < CraftMaterials.Count; i++) save.AddMaterial((CraftMaterial)i, 99);
             save.SetLevel(BuildingId.Workshop, 3);
             Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.CraftInstrument(save, Instrument.Harp));
             save.ShepherdExp = ShepherdLevelRules.TotalFor(ShepherdLevelRules.LevelFor(LevelUnlock.Harp));
