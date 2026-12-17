@@ -80,6 +80,10 @@ namespace BrambleSong.Village
         private readonly string[] stylePartNames = new string[BandRules.PartCount];
         private readonly string[] styleWho = new string[BandRules.PartCount];
         private string styleHelp, styleTitle, styleLocked, styleOn, styleOff, styleSeated, styleHouse;
+        private string styleTempoTitle, styleRendering, preparingLabel;
+        private readonly string[] tempoLabels = new string[BandTempo.Count];
+        private readonly string[] toneLabels = new string[BandRules.PartCount];
+        private readonly List<int> styleTones = new List<int>();
 
 
         public StagePanel(VillageContext ctx, BandConcertPlayer player, BandConcert concert) : base(ctx)
@@ -150,6 +154,8 @@ namespace BrambleSong.Village
             now = (now * 31 + save.JamHints.Count) * 31 + save.RanchJamDay; // 목장 합주 힌트가 늘거나 바뀌면 다시 만든다
             now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + save.BandPracticeSpeed * 2 + (save.BandPracticeLoop ? 1 : 0);
             now = now * 31 + BandSongStyleRules.MutedMask(save, (BandSongId)save.BandSong); // 꾸미기를 바꾸면 다시 만든다
+            now = now * 31 + BandSongStyleRules.Tempo(save, (BandSongId)save.BandSong);
+            for (int p = 0; p < BandRules.PartCount; p++) now = now * 7 + BandSongStyleRules.Tone(save, (BandSongId)save.BandSong, (BandPart)p);
             if (now == stamp) return;
             stamp = now;
             BandRules.Normalize(save);
@@ -162,11 +168,11 @@ namespace BrambleSong.Village
             var diff = SelectedDifficulty;
             for (int i = 0; i < BandChart.DifficultyCount; i++)
             {
-                var rec = BandRecords.Find(save, song, (BandDifficulty)i);
+                var rec = BandRecords.Find(save, song, (BandDifficulty)i, BandSongStyleRules.Tempo(save, song));
                 diffLabels[i] = DifficultyName((BandDifficulty)i) + " " + BandChart.KeyCount((BandDifficulty)i) + VillageText.Get("band.keys", "키")
                     + (rec != null && rec.Plays > 0 && rec.BestScore > 0 ? " · " + BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : "");
             }
-            var best = BandRecords.Find(save, song, diff);
+            var best = BandRecords.Find(save, song, diff, BandSongStyleRules.Tempo(save, song));
             recordLine = best != null && best.BestScore > 0
                 ? VillageText.Format("band.record.line", "최고 {0}점 · {1} · 최대 콤보 {2} · {3}번 공연", best.BestScore.ToString("N0"),
                     BandPlaySession.RankText((BandRank)best.BestRank) + (best.AllPerfect ? " " + VillageText.Get("band.result.all_perfect", "올 퍼펙트!") : best.FullCombo ? " " + VillageText.Get("band.result.full_combo", "풀 콤보!") : ""),
@@ -290,7 +296,7 @@ namespace BrambleSong.Village
             if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + HintRows() * HintLineH + 6) * s;
             if (Tab == 2) return RecordsHeight() * s;
             if (Tab == 3) return (4 + 20 + 24 + 4 * (18 + SongH + 6) + 4 + ConcertH + 4 + 18 + 6) * s;
-            if (Tab == 4) return (4 + 20 + 22 + BandRules.PartCount * (StyleRowH + 4) + 6) * s;
+            if (Tab == 4) return (4 + 20 + 22 + 18 + SongH + 8 + BandRules.PartCount * (StyleRowH + 4) + 18 + 6) * s;
             return (4 + 20 + SeatH + 6 + SongRows * (SongH + 4) + 2 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
         }
 
@@ -396,8 +402,10 @@ namespace BrambleSong.Village
             // 공연 시작(리듬 놀이) + 미리 듣기(편성 소리만 듣기, 보상 없음). 듣는 중에는 진행 막대.
             var start = new Rect(r.x + 6 * s, y, 150 * s, ConcertH * s);
             var listen = new Rect(start.xMax + gap, y, 120 * s, ConcertH * s);
-            if (VillageGui.Button(start, startLabel, canPlay == ConcertResult.Played && !playing)) StartConcert();
-            if (VillageGui.Button(listen, playing ? stopPreviewLabel : previewLabel, canPlay == ConcertResult.Played || playing))
+            BandStemVariants.PollPending();
+            bool preparing = BandStemVariants.Rendering;
+            if (VillageGui.Button(start, preparing ? preparingLabel : startLabel, canPlay == ConcertResult.Played && !playing && !preparing)) StartConcert();
+            if (VillageGui.Button(listen, playing ? stopPreviewLabel : previewLabel, (canPlay == ConcertResult.Played && !preparing) || playing))
             {
                 if (playing) player.Stop(); else StartPreview();
             }
@@ -687,7 +695,9 @@ namespace BrambleSong.Village
             }
             y += 4 * s;
             float half = (w - gap) / 2;
-            if (VillageGui.Button(new Rect(x, y, half, ConcertH * s), practiceStartLabel, canPlay == ConcertResult.Played)) StartPractice(from, to);
+            BandStemVariants.PollPending();
+            bool preparing = BandStemVariants.Rendering;
+            if (VillageGui.Button(new Rect(x, y, half, ConcertH * s), preparing ? preparingLabel : practiceStartLabel, canPlay == ConcertResult.Played && !preparing)) StartPractice(from, to);
             if (VillageGui.Button(new Rect(x + half + gap, y, half, ConcertH * s), calibrateLabel))
             {
                 AudioService.PlaySfx(SoundKeys.UiConfirm);
@@ -708,6 +718,21 @@ namespace BrambleSong.Village
             styleOff = VillageText.Get("band.style.off", "꺼짐");
             styleSeated = VillageText.Get("band.style.seated", "라비가 연주");
             styleHouse = VillageText.Get("band.style.house", "무대 반주");
+            styleTempoTitle = VillageText.Get("band.style.tempo", "빠르기");
+            styleRendering = VillageText.Get("band.style.rendering", "꾸민 소리를 만드는 중이에요…");
+            preparingLabel = VillageText.Get("band.style.preparing", "소리 준비 중…");
+            for (int t = 0; t < BandTempo.Count; t++)
+                tempoLabels[t] = TempoName(t) + " " + Mathf.RoundToInt((float)(BandTempo.Scale(t) * 100)) + "%";
+            for (int p = 0; p < BandRules.PartCount; p++)
+                toneLabels[p] = ToneName((BandPart)p, BandSongStyleRules.Tone(save, song, (BandPart)p));
+            // 꾸민 곡이면 지금 바로 그리기 시작한다(공연 버튼을 누를 때 기다리지 않게). 같은 꾸밈이면 새로 그리지 않는다.
+            var scoreNow = BandScoreBook.Get(song);
+            if (scoreNow != null && BandSongStyleRules.CanCustomize(save, song))
+            {
+                BandSongStyleRules.Tones(save, song, styleTones);
+                string[] ignored;
+                BandStemVariants.TryGet(scoreNow, BandSongStyleRules.Tempo(save, song), styleTones, out ignored);
+            }
             for (int p = 0; p < BandRules.PartCount; p++)
             {
                 stylePartNames[p] = PartName((BandPart)p);
@@ -740,7 +765,24 @@ namespace BrambleSong.Village
                 return;
             }
             bool playing = player != null && player.Playing;
-            float nameW = 70 * s, buttonW = 110 * s;
+            float gap = 4 * s;
+            // 빠르기 3단계(느리게 · 보통 · 빠르게). 기록은 단계마다 따로 남는다.
+            VillageGui.Label(new Rect(x, y, w, 18 * s), styleTempoTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            y += 18 * s;
+            int tempo = BandSongStyleRules.Tempo(save, song);
+            float tw = (w - gap * (BandTempo.Count - 1)) / BandTempo.Count;
+            for (int i = 0; i < BandTempo.DisplayOrder.Length; i++)
+            {
+                int t = BandTempo.DisplayOrder[i];
+                if (VillageGui.Button(new Rect(x + i * (tw + gap), y, tw, SongH * s), tempoLabels[t], !playing, t == tempo))
+                {
+                    BandSongStyleRules.SetTempo(save, song, t);
+                    AudioService.PlaySfx(SoundKeys.UiToggle);
+                    Ctx.Commit();
+                }
+            }
+            y += (SongH + 8) * s;
+            float nameW = 58 * s, buttonW = 104 * s, toneW = 84 * s;
             for (int p = 0; p < BandRules.PartCount; p++)
             {
                 var row = new Rect(x, y, w, StyleRowH * s);
@@ -748,10 +790,18 @@ namespace BrambleSong.Village
                 bool seated = styleWho[p] != null;
                 bool muted = BandSongStyleRules.IsMuted(save, song, (BandPart)p);
                 VillageGui.Label(new Rect(row.x + 6 * s, row.y, nameW, row.height), stylePartNames[p], VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
-                VillageGui.Label(new Rect(row.x + 6 * s + nameW, row.y, row.width - nameW - buttonW - 16 * s, row.height),
+                VillageGui.Label(new Rect(row.x + 6 * s + nameW, row.y, row.width - nameW - buttonW - toneW - 20 * s, row.height),
                     seated ? styleWho[p] : styleHouse, VillageGui.BodySize, TextAnchor.MiddleLeft, false, seated ? (Color?)null : VillageGui.Dim);
                 // 라비가 선 파트는 그 라비 노트라 끌 수 없다(버튼을 흐리게, "라비가 연주").
                 var btn = new Rect(row.xMax - buttonW - 4 * s, row.y + 3 * s, buttonW, row.height - 6 * s);
+                // 음색: 누를 때마다 다음 악기로(끝이면 곡 그대로). 리듬·베이스는 곡 뼈대라 바꾸지 않는다(흐린 버튼).
+                var toneBtn = new Rect(btn.x - toneW - 4 * s, btn.y, toneW, btn.height);
+                if (VillageGui.Button(toneBtn, toneLabels[p], !playing && BandTones.CountFor((BandPart)p) > 1, false))
+                {
+                    BandSongStyleRules.CycleTone(save, song, (BandPart)p);
+                    AudioService.PlaySfx(SoundKeys.UiToggle);
+                    Ctx.Commit();
+                }
                 string label = seated ? styleSeated : muted ? styleOff : styleOn;
                 if (VillageGui.Button(btn, label, !seated && !playing, !seated && !muted))
                 {
@@ -760,6 +810,39 @@ namespace BrambleSong.Village
                     Ctx.Commit();
                 }
                 y += (StyleRowH + 4) * s;
+            }
+            BandStemVariants.PollPending();
+            if (BandStemVariants.Rendering)
+                VillageGui.Label(new Rect(x, y, w, 18 * s), styleRendering, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+        }
+
+        private static string TempoName(int tempo)
+        {
+            return tempo == BandTempo.Slow ? VillageText.Get("band.tempo.slow", "느리게")
+                : tempo == BandTempo.Fast ? VillageText.Get("band.tempo.fast", "빠르게")
+                : VillageText.Get("band.tempo.normal", "보통");
+        }
+
+        /// <summary>음색 버튼 글. 바꿀 수 없는 파트는 "곡 그대로".</summary>
+        private static string ToneName(BandPart part, int tone)
+        {
+            var v = BandTones.VoiceOf(part, tone);
+            if (!v.HasValue) return VillageText.Get("band.tone.default", "곡 그대로");
+            switch (v.Value)
+            {
+                case Voice.FolkHarp: return VillageText.Get("band.tone.harp", "하프");
+                case Voice.EPiano: return VillageText.Get("band.tone.piano", "피아노");
+                case Voice.Pad: return VillageText.Get("band.tone.pad", "전자 패드");
+                case Voice.Strings: return VillageText.Get("band.tone.strings", "현악");
+                case Voice.Flute: return VillageText.Get("band.tone.flute", "피리");
+                case Voice.Ocarina: return VillageText.Get("band.tone.ocarina", "오카리나");
+                case Voice.SynthLead: return VillageText.Get("band.tone.synth", "전자");
+                case Voice.Reed: return VillageText.Get("band.tone.reed", "리드");
+                case Voice.Bell: return VillageText.Get("band.tone.bell", "종");
+                case Voice.MusicBox: return VillageText.Get("band.tone.musicbox", "오르골");
+                case Voice.Kalimba: return VillageText.Get("band.tone.kalimba", "칼림바");
+                case Voice.Marimba: return VillageText.Get("band.tone.marimba", "마림바");
+                default: return VillageText.Get("band.tone.default", "곡 그대로");
             }
         }
 
@@ -848,7 +931,12 @@ namespace BrambleSong.Village
             {
                 // 완성곡: 공연과 같은 갈래 소리로 듣는다. 음 목록은 자리 불빛용(무대 라비 파트만).
                 BandScoreBook.ToNotes(score, members, arranged);
-                if (player != null) player.BeginPreview(song, arranged, score, BandSongStyleRules.MutedMask(Ctx.Save, SelectedSong));
+                // 꾸민 곡(빠르기·음색)이면 그려 둔 갈래로 듣는다. 아직 그리는 중이면 버튼이 막혀 있다.
+                int tempo = BandSongStyleRules.Tempo(Ctx.Save, SelectedSong);
+                BandSongStyleRules.Tones(Ctx.Save, SelectedSong, styleTones);
+                BandScore play;
+                if (!BandStemVariants.TryGetScore(score, tempo, styleTones, out play)) { AudioService.PlaySfx(SoundKeys.UiError); return; }
+                if (player != null) player.BeginPreview(song, arranged, play, BandSongStyleRules.MutedMask(Ctx.Save, SelectedSong), BandTempo.Scale(tempo));
                 return;
             }
             BandArranger.Arrange(song, members, arranged);

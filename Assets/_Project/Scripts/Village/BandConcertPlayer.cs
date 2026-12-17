@@ -62,7 +62,13 @@ namespace BrambleSong.Village
         /// <summary>무대 창 미리 듣기: 꾸미기에서 끈 무대 반주 파트(mutedParts 비트)는 빼고 튼다.</summary>
         public void BeginPreview(BandSong song, List<BandNote> arranged, BandScore score, int mutedParts)
         {
-            Begin(song, arranged, score, emptyPartLevel, 0, -1, mutedParts);
+            BeginPreview(song, arranged, score, mutedParts, 1.0);
+        }
+
+        /// <summary>꾸민 곡 미리 듣기: score는 꾸민 곡(BandStemVariants), tempoScale은 그 빠르기 배율(자리 불빛을 박에 맞추려고).</summary>
+        public void BeginPreview(BandSong song, List<BandNote> arranged, BandScore score, int mutedParts, double tempoScale)
+        {
+            Begin(song, arranged, score, emptyPartLevel, 0, -1, mutedParts, tempoScale);
         }
 
         /// <summary>emptyLevel = 라비가 없는 파트 갈래 크기(목장 합주는 0: 모인 라비 소리만).</summary>
@@ -83,12 +89,18 @@ namespace BrambleSong.Village
         /// <summary>mutedParts: 꾸미기에서 끈 무대 반주 파트 비트(BandSongStyleRules.MutedMask). 라비가 없는 그 파트는 소리 0.</summary>
         public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep, int mutedParts)
         {
+            Begin(song, arranged, score, emptyLevel, fromStep, toStep, mutedParts, 1.0);
+        }
+
+        /// <summary>tempoScale: 곡 꾸미기 빠르기 배율(꾸민 곡 갈래는 그 빠르기로 그려져 있다).</summary>
+        public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep, int mutedParts, double tempoScale)
+        {
             Stop();
             notes.Clear();
             foreach (var n in arranged)
                 if (n.Step >= fromStep && (toStep < 0 || n.Step < toStep)) notes.Add(n);
             nextToSchedule = nextToLight = 0;
-            stepSeconds = song.StepSeconds;
+            stepSeconds = song.StepSeconds / (tempoScale > 0 ? tempoScale : 1.0);
             totalSteps = toStep >= 0 ? toStep : BandArranger.TotalSteps(song);
             firstStep = fromStep;
             fading = false;
