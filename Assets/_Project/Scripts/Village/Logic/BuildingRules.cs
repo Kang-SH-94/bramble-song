@@ -22,7 +22,7 @@ namespace BrambleSong.Logic
         public MaterialCost[] Materials = new MaterialCost[0];
     }
 
-    public enum UpgradeResult { Done = 0, MaxLevel = 1, NotEnoughCoins = 2, NotEnoughMaterials = 3, NeedsWorkshop = 4, AlreadyOwned = 5 }
+    public enum UpgradeResult { Done = 0, MaxLevel = 1, NotEnoughCoins = 2, NotEnoughMaterials = 3, NeedsWorkshop = 4, AlreadyOwned = 5, NeedsLevel = 6 }
 
     public static class BuildingRules
     {
@@ -109,10 +109,22 @@ namespace BrambleSong.Logic
             return Cost(0);
         }
 
+        /// <summary>
+        /// 악기를 만들 수 있는 때인지(값 빼고): 공방이 있고(1레벨) 목동 레벨이 그 악기 레벨 이상.
+        /// 예전에는 공방 레벨(북 1, 하프 2)로 막았는데, 사용자 결정으로 악기·악기 단계는 목동 레벨로 연다(ShepherdLevelRules).
+        /// </summary>
+        public static UpgradeResult InstrumentGate(SaveData save, Instrument i)
+        {
+            if (WorkshopLevelFor(i) > 0 && save.LevelOf(BuildingId.Workshop) < 1) return UpgradeResult.NeedsWorkshop;
+            if (ShepherdLevelRules.Level(save) < ShepherdLevelRules.LevelForInstrument(i)) return UpgradeResult.NeedsLevel;
+            return UpgradeResult.Done;
+        }
+
         public static UpgradeResult CraftInstrument(SaveData save, Instrument i)
         {
             if (save.OwnedInstruments.Contains(i)) return UpgradeResult.AlreadyOwned;
-            if (save.LevelOf(BuildingId.Workshop) < WorkshopLevelFor(i)) return UpgradeResult.NeedsWorkshop;
+            var gate = InstrumentGate(save, i);
+            if (gate != UpgradeResult.Done) return gate;
             var r = Pay(save, InstrumentCost(i));
             if (r != UpgradeResult.Done) return r;
             save.OwnedInstruments.Add(i);
@@ -151,7 +163,9 @@ namespace BrambleSong.Logic
             int next = save.InstrumentGradeOf(i) + 1;
             var cost = InstrumentGradeCost(i, next);
             if (cost == null) return UpgradeResult.MaxLevel;
-            if (save.LevelOf(BuildingId.Workshop) < WorkshopLevelForGrade(next)) return UpgradeResult.NeedsWorkshop;
+            // 악기 단계는 목동 레벨로 연다(2단계 Lv5, 3단계 Lv9). 공방은 있어야 한다.
+            if (save.LevelOf(BuildingId.Workshop) < 1) return UpgradeResult.NeedsWorkshop;
+            if (ShepherdLevelRules.Level(save) < ShepherdLevelRules.LevelForGrade(next)) return UpgradeResult.NeedsLevel;
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
             foreach (var m in cost.Materials) if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
             return UpgradeResult.Done;

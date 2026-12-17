@@ -7,22 +7,14 @@ namespace BrambleSong.Tests
 {
     public class HabitatUnlockRulesTests
     {
-        private static SaveData NewTutorialSave() { return new SaveData { HabitatLocks = true }; }
+        private static SaveData NewSave(HabitatUnlockMode mode) { return new SaveData { HabitatUnlock = (int)mode, ShepherdVersion = 1 }; }
 
-        private static void Befriend(SaveData save, int n)
-        {
-            int i = 0;
-            foreach (var id in MonsterCatalog.All.Keys)
-            {
-                if (i++ >= n) break;
-                save.Dex.Add(new DexEntry { SpeciesId = id, Caught = true });
-            }
-        }
+        private static void ReachLevel(SaveData save, int level) { save.ShepherdExp = ShepherdLevelRules.TotalFor(level); }
 
         [Test]
         public void TutorialSaveOpensOnlyGlade()
         {
-            var save = NewTutorialSave();
+            var save = NewSave(HabitatUnlockMode.Tutorial);
             Assert.IsTrue(HabitatUnlockRules.IsOpen(save, HabitatId.Glade));
             Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Spring));
             Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Swamp));
@@ -31,56 +23,81 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void OldOrSkippedSaveHasEverythingOpen()
+        public void SkippedSaveOpensGladeAndSpringOnly()
         {
-            // 옛 저장(HabitatLocks 칸 없음 = false)과 튜토리얼 건너뛰기는 잠금 없이 네 곳 모두 열린다.
+            // 튜토리얼을 건너뛰어도(2회차) 늪·동굴은 레벨로 연다(사용자 결정).
+            var save = NewSave(HabitatUnlockMode.Skipped);
+            Assert.IsTrue(HabitatUnlockRules.IsOpen(save, HabitatId.Glade));
+            Assert.IsTrue(HabitatUnlockRules.IsOpen(save, HabitatId.Spring));
+            Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Swamp));
+            ReachLevel(save, ShepherdLevelRules.LevelFor(LevelUnlock.Swamp));
+            save.OwnedInstruments.Add(Instrument.Drum);
+            Assert.IsTrue(HabitatUnlockRules.Refresh(save, null), "건너뛰기 판은 레벨 + 악기만으로 늪이 열린다(악보 곡 조건 없음)");
+            Assert.IsTrue(HabitatUnlockRules.IsOpen(save, HabitatId.Swamp));
+        }
+
+        [Test]
+        public void OldSaveHasEverythingOpen()
+        {
+            // 레벨 판 전 옛 저장(HabitatUnlock 칸 없음 = 0)은 이미 가 본 곳을 막지 않는다.
             var save = new SaveData();
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
                 Assert.IsTrue(HabitatUnlockRules.IsOpen(save, h));
         }
 
         [Test]
-        public void OpensInLearningOrder()
+        public void TutorialOpensInLearningOrder()
         {
-            var save = NewTutorialSave();
+            var save = NewSave(HabitatUnlockMode.Tutorial);
             var opened = new List<HabitatId>();
             save.HeardSongs.Add((int)SongId.Wind);
             save.CompanionIds.Add(1);
-            Assert.IsFalse(HabitatUnlockRules.Refresh(save, opened), "하프가 없으면 샘가는 열리지 않는다");
             save.OwnedInstruments.Add(Instrument.Harp);
+            Assert.IsFalse(HabitatUnlockRules.Refresh(save, opened), "목동 레벨이 모자라면 샘가는 열리지 않는다");
+            ReachLevel(save, ShepherdLevelRules.LevelFor(LevelUnlock.Spring));
             Assert.IsTrue(HabitatUnlockRules.Refresh(save, opened));
             CollectionAssert.AreEqual(new[] { HabitatId.Spring }, opened);
 
-            // 늪 조건을 다 채워도 늪만 열리고, 동굴은 동굴 조건을 채워야 열린다.
             opened.Clear();
-            Befriend(save, HabitatUnlockRules.SwampFriends);
-            save.KnownSongs.Add((int)SongId.Wind);
+            ReachLevel(save, ShepherdLevelRules.LevelFor(LevelUnlock.Swamp));
             save.OwnedInstruments.Add(Instrument.Drum);
+            Assert.IsFalse(HabitatUnlockRules.Refresh(save, opened), "튜토리얼 판은 악보 곡 1개가 있어야 늪이 열린다");
+            save.KnownSongs.Add((int)SongId.Wind);
             Assert.IsTrue(HabitatUnlockRules.Refresh(save, opened));
             CollectionAssert.AreEqual(new[] { HabitatId.Swamp }, opened);
             Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Cave));
         }
 
         [Test]
+        public void InstrumentIsRequired()
+        {
+            var save = NewSave(HabitatUnlockMode.Tutorial);
+            save.HeardSongs.Add((int)SongId.Wind);
+            save.CompanionIds.Add(1);
+            ReachLevel(save, 9);
+            Assert.IsFalse(HabitatUnlockRules.Refresh(save, null), "하프가 없으면 샘가는 열리지 않는다");
+        }
+
+        [Test]
         public void LaterHabitatWaitsForEarlierOne()
         {
-            // 동굴 조건을 먼저 다 채워도 샘가가 잠겨 있으면 동굴은 열리지 않는다(지도 순서 유지).
-            var save = NewTutorialSave();
-            Befriend(save, HabitatUnlockRules.CaveFriends);
+            var save = NewSave(HabitatUnlockMode.Tutorial);
+            ReachLevel(save, 9);
             save.KnownSongs.Add((int)SongId.Wind);
             save.KnownSongs.Add((int)SongId.Echo);
             save.OwnedInstruments.Add(Instrument.Drum);
             HabitatUnlockRules.Refresh(save, null);
-            Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Cave));
+            Assert.IsFalse(HabitatUnlockRules.IsOpen(save, HabitatId.Cave), "샘가가 잠겨 있으면 동굴도 열리지 않는다");
         }
 
         [Test]
         public void OpenedHabitatStaysOpen()
         {
-            var save = NewTutorialSave();
+            var save = NewSave(HabitatUnlockMode.Tutorial);
             save.HeardSongs.Add((int)SongId.Wind);
             save.CompanionIds.Add(1);
             save.OwnedInstruments.Add(Instrument.Harp);
+            ReachLevel(save, 3);
             HabitatUnlockRules.Refresh(save, null);
             save.CompanionIds.Clear(); // 동료를 모두 쉬게 해도 닫히지 않는다
             Assert.IsTrue(HabitatUnlockRules.IsOpen(save, HabitatId.Spring));
@@ -89,7 +106,7 @@ namespace BrambleSong.Tests
         [Test]
         public void OpenAllForTestOpensEverything()
         {
-            var save = NewTutorialSave();
+            var save = NewSave(HabitatUnlockMode.Tutorial);
             HabitatUnlockRules.OpenAllForTest(save);
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
                 Assert.IsTrue(HabitatUnlockRules.IsOpen(save, h));
@@ -110,16 +127,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void KeyInstrumentCanBeBuiltFromOpenHabitats()
+        public void KeyInstrumentIsReadyBeforeHabitat()
         {
-            // 열린 서식지 재료만으로 그 악기를 만들 수 있어야 막히지 않는다: 하프는 빈터, 북은 빈터+샘가 재료.
+            // 그 서식지 악기는 서식지가 열리는 레벨 전에 만들 수 있고, 앞 서식지 재료로 만들 수 있어야 막히지 않는다.
             var open = new List<CraftMaterial>();
             var order = new[] { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave };
+            var level = new[] { LevelUnlock.Glade, LevelUnlock.Spring, LevelUnlock.Swamp, LevelUnlock.Cave };
             for (int i = 1; i < order.Length; i++)
             {
                 open.AddRange(BuildingRules.MaterialsOf(order[i - 1]));
-                var cost = BuildingRules.InstrumentCost(HabitatUnlockRules.KeyInstrument(order[i]));
-                foreach (var m in cost.Materials)
+                var inst = HabitatUnlockRules.KeyInstrument(order[i]);
+                Assert.LessOrEqual(ShepherdLevelRules.LevelForInstrument(inst), ShepherdLevelRules.LevelFor(level[i]), order[i] + " 악기 레벨");
+                foreach (var m in BuildingRules.InstrumentCost(inst).Materials)
                     Assert.Contains(m.Kind, open, order[i] + " 악기 재료 " + m.Kind);
             }
         }

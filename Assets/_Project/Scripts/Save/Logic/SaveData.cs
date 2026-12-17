@@ -127,11 +127,15 @@ namespace BrambleSong.Logic
         /// <summary>악보로 만든 곡(SongId 숫자). 서식지에서 토막 셋을 순서대로 불면 효과가 난다(버전 3부터).</summary>
         public List<int> KnownSongs = new List<int>();
         /// <summary>
-        /// 서식지 잠금을 쓰는 판인지. 튜토리얼로 새로 시작한 판만 true(GameRoot.NewGame)이고, 옛 저장(이 칸이 없음)과
-        /// 튜토리얼 건너뛰기(2회차 이상)는 false라 네 곳 모두 열린다. 규칙은 HabitatUnlockRules.
+        /// 서식지 잠금 방식(HabitatUnlockMode 숫자). 옛 저장은 이 칸이 없어 0(잠금 없음)으로 읽혀 네 곳 모두 열린다.
+        /// 새로 시작하면 튜토리얼(1), 튜토리얼을 건너뛰면 건너뛰기(2). 규칙은 HabitatUnlockRules.
         /// </summary>
-        public bool HabitatLocks;
-        /// <summary>잠금 판에서 열린 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
+        public int HabitatUnlock;
+        /// <summary>목동 레벨 누적 경험치(ShepherdLevelRules). 레벨은 여기서 계산한다.</summary>
+        public int ShepherdExp;
+        /// <summary>목동 레벨 형식 버전. 0 = 레벨이 생기기 전 저장이라 진행으로 경험치를 어림해 채운다(InitFromProgress).</summary>
+        public int ShepherdVersion;
+        /// <summary>열린 것으로 적어 둔 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
         public List<int> OpenHabitats = new List<int>();
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
@@ -294,6 +298,9 @@ namespace BrambleSong.Logic
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
+            if (data.OpenHabitats == null) data.OpenHabitats = new List<int>();
+            // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
+            ShepherdLevelRules.InitFromProgress(data);
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;

@@ -44,12 +44,14 @@ namespace BrambleSong.Village
         private readonly bool[] itemOwned = new bool[3];
         private readonly int[] itemPriceValues = new int[3];
         private const float ShopCardH = 40;
+        /// <summary>동료 칸을 늘릴 목동 레벨이 아직 안 됐는지 (단추를 흐리게).</summary>
+        private bool slotLocked;
 
         private void Rebuild()
         {
             var save = Ctx.Save;
             var day = Ctx.Root.Day;
-            int now = VillageGui.Stamp(save) * 31 + day.NextSlot;
+            int now = (VillageGui.Stamp(save) * 31 + day.NextSlot) * 31 + ShepherdLevelRules.Level(save); // 레벨이 오르면 동료 칸 글을 다시 만든다
             if (now == stamp) return;
             stamp = now;
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
@@ -71,6 +73,9 @@ namespace BrambleSong.Village
             itemNames[2] = VillageText.Format("item.companion_slot.name", "동료 칸 ({0}/{1})", save.CompanionSlots, ShopRules.MaxCompanionSlots);
             itemDescs[2] = VillageText.Get("item.companion_slot.desc", "서식지에 함께 데려갈 동료가 한 마리 늘어요");
             itemOwned[2] = save.CompanionSlots >= ShopRules.MaxCompanionSlots;
+            int slotLevel = ShepherdLevelRules.LevelForCompanionSlots(save.CompanionSlots + 1);
+            slotLocked = !itemOwned[2] && ShepherdLevelRules.Level(save) < slotLevel;
+            if (slotLocked) itemDescs[2] = VillageText.Format("item.companion_slot.needs_level", "목동 Lv{0}이 되면 늘릴 수 있어요", slotLevel);
             itemPriceValues[2] = ShopRules.CompanionSlotPrice(save.CompanionSlots);
             for (int i = 0; i < 3; i++) itemPrices[i] = itemPriceValues[i].ToString();
             // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
@@ -154,7 +159,7 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(card.x + 8 * s, card.y + 20 * s, tw, 16 * s), itemDescs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 if (itemOwned[i])
                     VillageGui.Label(new Rect(btn.x - 40 * s, btn.y, btn.width + 40 * s, btn.height), ownedText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
-                else if (VillageGui.Button(btn, itemPrices[i], Ctx.Save.Coins >= itemPriceValues[i], false, VillageGui.CoinIcon))
+                else if (VillageGui.Button(btn, itemPrices[i], Ctx.Save.Coins >= itemPriceValues[i] && !(i == 2 && slotLocked), false, VillageGui.CoinIcon))
                     Buy(i);
                 y += (ShopCardH + 4) * s;
             }

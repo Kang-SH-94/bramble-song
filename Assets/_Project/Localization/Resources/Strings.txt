@@ -294,6 +294,40 @@ map.unlock.friends	라비 친구 {0}종	Befriend {0} Labi species	ラビの友�
 map.unlock.songs	공방에서 악보 곡 {0}개 만들기	Make {0} sheet songs at the workshop	工房で楽譜の曲を{0}曲作る	在工坊制作{0}首乐谱曲
 map.unlock.instrument	공방에서 {0} 갖기	Get a {0} at the workshop	工房で{0}を手に入れる	在工坊获得{0}
 map.unlock.no_instrument	{0} 없음	No {0}	{0}なし	没有{0}
+level.chip	목동 Lv{0}	Herder Lv{0}	牧人 Lv{0}	牧人 Lv{0}
+level.up	레벨 업!  목동 Lv{0}	Level up!  Herder Lv{0}	レベルアップ！ 牧人 Lv{0}	升级！ 牧人 Lv{0}
+level.up.opened	새로 열림: {0}	Now open: {0}	解放：{0}	新开放：{0}
+level.unlock.glade	{0} · 피리	{0} · flute	{0}・笛	{0}・笛子
+level.unlock.drum	북 만들기	Make a drum	太鼓を作れる	可以制作鼓
+level.unlock.harp	하프 만들기	Make a harp	ハープを作れる	可以制作竖琴
+level.unlock.slot2	동료 칸 2	Companion slot 2	仲間枠 2	伙伴栏 2
+level.unlock.slot3	동료 칸 3	Companion slot 3	仲間枠 3	伙伴栏 3
+level.unlock.grade2	악기 2단계(6키)	Instrument tier 2 (6 keys)	楽器2段階（6キー）	乐器2阶（6键）
+level.unlock.grade3	악기 3단계(8키)	Instrument tier 3 (8 keys)	楽器3段階（8キー）	乐器3阶（8键）
+level.window.title	목동 레벨	Herder Level	牧人レベル	牧人等级
+level.window.close	닫기	Close	閉じる	关闭
+level.window.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
+level.window.exp	경험치 {0} / {1}	EXP {0} / {1}	経験値 {0} / {1}	经验 {0} / {1}
+level.window.max	최고 레벨이에요	Max level	最高レベルです	已达最高等级
+level.window.to_next	다음 레벨까지 {0}	{0} to next level	次のレベルまで {0}	距下一级 {0}
+level.window.sources	경험치 얻는 곳	Ways to earn EXP	経験値の手に入れ方	获得经验的方法
+level.window.table	레벨별로 열리는 것	Unlocks by level	レベルで開くもの	按等级开放
+level.window.next	다음	Next	次	下一个
+level.src.tame	라비 테이밍	Taming a Labi	ラビのテイム	驯服拉比
+level.src.tame_value	★ × {0}	★ × {0}	★ × {0}	★ × {0}
+level.src.first	처음 친구가 된 종	First of a species	初めて友達になった種	第一次成为朋友的种类
+level.src.first_value	{0}배	×{0}	{0}倍	{0}倍
+level.src.fierce	사나운 라비 달래기	Calming a fierce Labi	荒ぶるラビをなだめる	安抚凶猛拉比
+level.src.concert	공연 (하루 첫 공연)	Concert (first each day)	公演（1日の最初）	演出（每天第一次）
+level.src.concert_value	+{0}	+{0}	+{0}	+{0}
+level.src.request	마을 의뢰	Village request	村の依頼	村庄委托
+level.src.stone	노래하는 돌의 새 가락	New tune from a singing stone	歌う石の新しい旋律	唱歌的石头的新旋律
+map.unlock.level	목동 Lv{0}	Herder Lv{0}	牧人 Lv{0}	牧人 Lv{0}
+map.unlock.level_now	지금 Lv{0}	Now Lv{0}	今 Lv{0}	现在 Lv{0}
+village.reason.level	목동 레벨이 더 높아야 해요	Your herder level is too low	牧人レベルが足りません	牧人等级不够
+village.workshop.needs_herder	목동 Lv{0}에서 만들어요	Made at herder Lv{0}	牧人 Lv{0}で作れます	牧人 Lv{0}可制作
+village.workshop.grade_next_herder	다음: {0} (키 {1}개, 목동 Lv{2})	Next: {0} ({1} keys, herder Lv{2})	次: {0} ({1}キー、牧人 Lv{2})	下一级：{0}（{1}键，牧人 Lv{2}）
+item.companion_slot.needs_level	목동 Lv{0}이 되면 늘릴 수 있어요	Unlocks at herder Lv{0}	牧人 Lv{0}で増やせます	牧人 Lv{0}后可以增加
 map.key.pick	서식지 고르기	Pick a habitat	すみかを選ぶ	选择栖息地
 map.key.go	가기	Go	行く	出发
 map.key.village	마을	Village	村	村子

@@ -44,6 +44,8 @@ namespace BrambleSong
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
             DrawTopLeft(area, s);
+            // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
+            if (ctrl.Phase == HabitatPhase.Explore) ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
             DrawAlert(area, s);
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
@@ -64,6 +66,8 @@ namespace BrambleSong
 
         /// <summary>왼쪽 위 정보 창의 아래 끝(화면 픽셀, 이번 프레임). 그 아래에 다른 칸을 놓을 때 쓴다.</summary>
         public float TopLeftBottom { get; private set; }
+        /// <summary>왼쪽 위 정보 창 오른쪽 끝(화면 x). 목동 레벨 칸이 그 옆에 붙는다.</summary>
+        public float TopLeftRight { get; private set; }
 
         private void DrawTopLeft(Rect area, float s)
         {
@@ -74,6 +78,7 @@ namespace BrambleSong
             float tripH = showTrip ? tripPanel.Height(ctrl.Summary, (236 - 20) * s, s) : 0f;
             var r = new Rect(area.x + 8 * s, area.y + 8 * s, 236 * s, (60 + (showTrip ? tripH + 2 : 0)) * s);
             TopLeftBottom = r.yMax;
+            TopLeftRight = r.xMax;
             Hud.Box(r);
             UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 16 * s, 16 * s), UiIcon.Leaf, UiSkin.Good);
             var nameStyle = Hud.Style(12, TextAnchor.MiddleLeft, true);

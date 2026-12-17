@@ -2,7 +2,7 @@
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드).
 namespace BrambleSong.Logic
 {
-    public enum BuyResult { Bought = 0, NotEnoughCoins = 1, AlreadyOwned = 2, Unknown = 3 }
+    public enum BuyResult { Bought = 0, NotEnoughCoins = 1, AlreadyOwned = 2, Unknown = 3, NeedsLevel = 4 }
 
     public static class ShopRules
     {
@@ -37,6 +37,8 @@ namespace BrambleSong.Logic
         public static BuyResult BuyCompanionSlot(SaveData save)
         {
             if (save.CompanionSlots >= MaxCompanionSlots) return BuyResult.AlreadyOwned;
+            // 동료 칸은 목동 레벨로 연다(2칸 Lv4, 3칸 Lv8). 연 뒤에는 지금처럼 오두막에서 멜로 산다.
+            if (ShepherdLevelRules.Level(save) < ShepherdLevelRules.LevelForCompanionSlots(save.CompanionSlots + 1)) return BuyResult.NeedsLevel;
             int price = CompanionSlotPrice(save.CompanionSlots);
             if (save.Coins < price) return BuyResult.NotEnoughCoins;
             save.Coins -= price;

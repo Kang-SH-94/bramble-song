@@ -1,0 +1,267 @@
+// 역할: 화면 위 "목동 Lv + 경험치 막대" 칸과 그 움직임(경험치 방울이 막대로 날아가 차오름, 레벨 업 판)을 그린다.
+//       칸을 누르면 레벨 창(ShepherdLevelScreen)이 열린다.
+// 붙이는 곳: 없음 (정적 도구). 지도(MapHeader 오른쪽)·마을(위 줄 아래)·서식지(왼쪽 위 정보 창 오른쪽)가 OnGUI에서 Draw를 부른다.
+// 왜: 레벨이 서식지·악기를 여는 기준이라 늘 보여야 하고, 무엇을 해서 올랐는지 눈으로 느껴져야 한다(사용자 요청).
+//     글자가 날아가는 것은 어색하다는 소감으로, 작은 음표 방울이 날아가고 숫자는 막대 옆에 잠깐 뜬다.
+// 움직임은 은은하게: 번쩍임 없이 부드러운 빛과 작은 별만 쓴다(작업 규칙 10번).
+using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong
+{
+    public static class ShepherdLevelHud
+    {
+        public const float Width = 196f;
+        public const float Height = 28f;
+        private const float FlySeconds = 0.6f, FillSeconds = 1.0f, GainSeconds = 2.4f, BannerSeconds = 4f;
+        private const int Orbs = 5;
+
+        // 빠른 Play(도메인 다시 읽기 끔): 아래 값은 ResetStatics가 Play마다 되돌린다.
+        [NoAutoStaticsCleanup] private static SaveData forSave;
+        [NoAutoStaticsCleanup] private static float shownExp = -1f;
+        [NoAutoStaticsCleanup] private static int animFrom, animTo;
+        [NoAutoStaticsCleanup] private static float animStart = -1f;
+        [NoAutoStaticsCleanup] private static Vector2 source;
+        [NoAutoStaticsCleanup] private static bool hasSource;
+        [NoAutoStaticsCleanup] private static float bannerStart = -1f;
+        [NoAutoStaticsCleanup] private static int bannerLevel;
+        [NoAutoStaticsCleanup] private static string bannerTitle, bannerBody, gainText, levelText;
+        [NoAutoStaticsCleanup] private static int levelTextFor = -1;
+        [NoAutoStaticsCleanup] private static Language levelTextLang = (Language)(-1);
+        [NoAutoStaticsCleanup] private static readonly List<LevelUnlock> unlocks = new List<LevelUnlock>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            forSave = null;
+            shownExp = -1f;
+            animStart = -1f;
+            hasSource = false;
+            bannerStart = -1f;
+            bannerTitle = bannerBody = gainText = levelText = null;
+            levelTextFor = -1;
+            levelTextLang = (Language)(-1);
+            unlocks.Clear();
+        }
+
+        /// <summary>다음 경험치 방울이 날아오기 시작할 화면 자리(GUI 좌표). 테이밍한 라비 자리 등. 없으면 화면 가운데.</summary>
+        public static void SetSource(Vector2 guiPos)
+        {
+            source = guiPos;
+            hasSource = true;
+        }
+
+        /// <summary>칸을 그리고 움직임을 돌린다. (x, y)는 칸 왼쪽 위(화면 픽셀). 그린 칸 자리를 돌려준다.</summary>
+        public static Rect Draw(float x, float y, float s, SaveData save)
+        {
+            var r = new Rect(x, y, Width * s, Height * s);
+            if (save == null) return r;
+            float now = Time.unscaledTime;
+            if (!ReferenceEquals(save, forSave) || shownExp < 0 || save.ShepherdExp < animTo && animStart < 0 || save.ShepherdExp < shownExp)
+            {
+                // 다른 저장을 불러왔거나 처음 그릴 때: 움직임 없이 지금 값으로 맞춘다.
+                forSave = save;
+                shownExp = save.ShepherdExp;
+                animFrom = animTo = save.ShepherdExp;
+                animStart = -1f;
+                bannerStart = -1f;
+            }
+            if (animStart < 0 && save.ShepherdExp > animTo) StartAnim(save.ShepherdExp, now);
+            Advance(now);
+
+            Hud.Box(r, 0.85f);
+            int level = ShepherdLevelRules.LevelOfExp((int)shownExp);
+            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 10 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
+            UiSkin.Label(new Rect(r.x + 22 * s, r.y, 80 * s, r.height), LevelText(level), Hud.Style(11, TextAnchor.MiddleLeft, true), UiSkin.Accent);
+            var bar = new Rect(r.x + 104 * s, r.y + 10 * s, r.width - 114 * s, 8 * s);
+            DrawBar(bar, s, level, now);
+            DrawOrbs(bar, s, now);
+            DrawGain(r, s, now);
+            DrawBanner(r, s, now);
+            HandleClick(r);
+            return r;
+        }
+
+        private static void StartAnim(int target, float now)
+        {
+            animFrom = (int)shownExp;
+            animTo = target;
+            animStart = now;
+            gainText = "+" + (animTo - animFrom);
+            if (!hasSource) source = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            hasSource = false;
+        }
+
+        private static void Advance(float now)
+        {
+            if (animStart < 0) return;
+            float t = now - animStart - FlySeconds;
+            float before = shownExp;
+            if (t <= 0) shownExp = animFrom;
+            else
+            {
+                float p = Mathf.Clamp01(t / FillSeconds);
+                p = 1f - (1f - p) * (1f - p) * (1f - p); // 처음 빠르고 끝에 천천히
+                shownExp = animFrom + (animTo - animFrom) * p;
+            }
+            int lvBefore = ShepherdLevelRules.LevelOfExp((int)before), lvNow = ShepherdLevelRules.LevelOfExp((int)shownExp);
+            if (lvNow > lvBefore) StartBanner(lvBefore, lvNow, now);
+            if (t >= FillSeconds && now - animStart > GainSeconds)
+            {
+                animStart = -1f;
+                shownExp = animTo;
+            }
+        }
+
+        private static void StartBanner(int from, int to, float now)
+        {
+            bannerStart = now;
+            bannerLevel = to;
+            bannerTitle = Hud.Format("level.up", "레벨 업!  목동 Lv{0}", to);
+            ShepherdLevelRules.UnlocksBetween(from, to, unlocks);
+            if (unlocks.Count == 0) bannerBody = null;
+            else
+            {
+                string names = "";
+                for (int i = 0; i < unlocks.Count; i++) names += (i > 0 ? ", " : "") + UnlockName(unlocks[i]);
+                bannerBody = Hud.Format("level.up.opened", "새로 열림: {0}", names);
+            }
+            AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.7f);
+            PlayJournal.Write("목동 레벨", "Lv" + to);
+        }
+
+        private static string LevelText(int level)
+        {
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (levelText == null || levelTextFor != level || levelTextLang != lang)
+            {
+                levelText = Hud.Format("level.chip", "목동 Lv{0}", level);
+                levelTextFor = level;
+                levelTextLang = lang;
+            }
+            return levelText;
+        }
+
+        private static void DrawBar(Rect bar, float s, int level, float now)
+        {
+            int inLevel, need;
+            ShepherdLevelRules.Progress((int)shownExp, out inLevel, out need);
+            float frac = need > 0 ? Mathf.Clamp01((shownExp - ShepherdLevelRules.TotalFor(level)) / need) : 1f;
+            Hud.Fill(new Rect(bar.x - s, bar.y - s, bar.width + 2 * s, bar.height + 2 * s), UiSkin.Outline);
+            Hud.Fill(bar, UiSkin.BarEmpty);
+            float fw = Mathf.Round(bar.width * frac);
+            if (fw > 0)
+            {
+                Hud.Fill(new Rect(bar.x, bar.y, fw, bar.height), UiSkin.Accent);
+                Hud.Fill(new Rect(bar.x, bar.y, fw, Mathf.Max(s, Mathf.Round(bar.height / 3))), UiSkin.KeyFaceHover);
+                // 차오르는 동안 끝에 부드러운 빛 (번쩍임 아님)
+                if (animStart >= 0 && now - animStart > FlySeconds && now - animStart < FlySeconds + FillSeconds)
+                {
+                    var glow = UiSkin.KeyFaceHover;
+                    glow.a = 0.55f;
+                    Hud.Fill(new Rect(bar.x + Mathf.Max(0, fw - 6 * s), bar.y, Mathf.Min(6 * s, fw), bar.height), glow);
+                }
+            }
+            for (int i = 1; i < 10; i++) Hud.Fill(new Rect(bar.x + Mathf.Round(bar.width * i / 10f), bar.y, s, bar.height), new Color(0, 0, 0, 0.16f));
+        }
+
+        /// <summary>경험치 방울: 음표 다섯 개가 조금씩 늦게 출발해 휘어지며 막대 끝으로 날아간다.</summary>
+        private static void DrawOrbs(Rect bar, float s, float now)
+        {
+            if (animStart < 0) return;
+            float t = now - animStart;
+            if (t > FlySeconds + 0.3f) return;
+            var end = new Vector2(bar.xMax - 4 * s, bar.center.y);
+            for (int i = 0; i < Orbs; i++)
+            {
+                float p = Mathf.Clamp01((t - i * 0.06f) / FlySeconds);
+                if (p <= 0 || p >= 1) continue;
+                float e = p * p; // 처음 느리고 끝에 빨리 (막대로 빨려 드는 느낌)
+                // 위로 휘는 곡선: 출발과 도착 사이 위쪽 조정점 (방울마다 조금씩 다르게)
+                var ctrl = new Vector2(Mathf.Lerp(source.x, end.x, 0.3f) + (i - 2) * 18 * s, Mathf.Min(source.y, end.y) - 30 * s - i * 6 * s);
+                var a = Vector2.Lerp(source, ctrl, e);
+                var b = Vector2.Lerp(ctrl, end, e);
+                var pos = Vector2.Lerp(a, b, e);
+                var col = UiSkin.Accent;
+                col.a = p < 0.85f ? 1f : (1f - p) / 0.15f;
+                UiSkin.Icon(new Rect(pos.x - 4 * s, pos.y - 4 * s, 8 * s, 8 * s), UiIcon.Note, col);
+            }
+        }
+
+        /// <summary>얻은 수 "+40"을 막대 오른쪽 바깥에 잠깐 보인다.</summary>
+        private static void DrawGain(Rect chip, float s, float now)
+        {
+            if (animStart < 0 || gainText == null) return;
+            float t = now - animStart - FlySeconds * 0.8f;
+            if (t < 0 || t > GainSeconds) return;
+            var col = UiSkin.Good;
+            col.a = t < GainSeconds - 0.5f ? 1f : (GainSeconds - t) / 0.5f;
+            var r = new Rect(chip.xMax + 4 * s, chip.y, 48 * s, chip.height);
+            HudZones.Mark(r);
+            UiSkin.Label(r, gainText, Hud.Style(11, TextAnchor.MiddleLeft, true), col);
+        }
+
+        /// <summary>레벨 업 판: 칸 바로 아래로 내려오고, 칸 둘레로 작은 별이 퍼진다.</summary>
+        private static void DrawBanner(Rect chip, float s, float now)
+        {
+            if (bannerStart < 0) return;
+            float t = now - bannerStart;
+            if (t > BannerSeconds) { bannerStart = -1f; return; }
+            // 작은 별: 칸 가운데에서 퍼지며 흐려진다
+            if (t < 0.9f)
+            {
+                var c = UiSkin.KeyFaceHover;
+                c.a = 1f - t / 0.9f;
+                for (int k = 0; k < 6; k++)
+                {
+                    float ang = k * Mathf.PI / 3 + t * 1.5f, d = (18 + t * 50) * s;
+                    Hud.Fill(new Rect(chip.center.x + Mathf.Cos(ang) * d * 1.6f, chip.center.y + Mathf.Sin(ang) * d * 0.6f, 2 * s, 2 * s), c);
+                }
+            }
+            float p = Mathf.Clamp01(t / 0.35f);
+            p = 1f - (1f - p) * (1f - p) * (1f - p);
+            float w = 236 * s;
+            var titleStyle = Hud.Style(11, TextAnchor.UpperLeft, true);
+            var bodyStyle = Hud.Style(11);
+            float bodyH = bannerBody != null ? Mathf.Max(16 * s, Hud.TextHeight(bannerBody, bodyStyle, w - 44 * s)) : 0f;
+            var r = new Rect(chip.x, chip.yMax + (4 + 8 * p) * s - 8 * s, w, 30 * s + bodyH);
+            Hud.Box(r, 0.92f);
+            UiSkin.Icon(new Rect(r.x + 12 * s, r.y + 10 * s, 16 * s, 16 * s), UiIcon.Star, UiSkin.Accent);
+            UiSkin.Label(new Rect(r.x + 34 * s, r.y + 7 * s, w - 44 * s, 16 * s), bannerTitle, titleStyle, UiSkin.Accent);
+            if (bannerBody != null) UiSkin.Label(new Rect(r.x + 34 * s, r.y + 23 * s, w - 44 * s, bodyH), bannerBody, bodyStyle, UiSkin.Good);
+        }
+
+        private static void HandleClick(Rect r)
+        {
+            var e = Event.current;
+            if (e == null || e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return;
+            if (BrambleSong.UI.PauseService.IsPaused || BrambleSong.UI.UiRoot.Instance == null) return;
+            e.Use();
+            AudioService.PlaySfx(SoundKeys.UiOpen);
+            BrambleSong.UI.UiRoot.Instance.Push(new ShepherdLevelScreen());
+        }
+
+        /// <summary>레벨로 열리는 것의 이름(레벨 창 표·레벨 업 판).</summary>
+        public static string UnlockName(LevelUnlock u)
+        {
+            switch (u)
+            {
+                case LevelUnlock.Glade: return Hud.Format("level.unlock.glade", "{0} · 피리", HintText.HabitatName(HabitatId.Glade));
+                case LevelUnlock.Drum: return Hud.Text("level.unlock.drum", "북 만들기");
+                case LevelUnlock.Harp: return Hud.Text("level.unlock.harp", "하프 만들기");
+                case LevelUnlock.Spring: return HintText.HabitatName(HabitatId.Spring);
+                case LevelUnlock.CompanionSlot2: return Hud.Text("level.unlock.slot2", "동료 칸 2");
+                case LevelUnlock.Swamp: return HintText.HabitatName(HabitatId.Swamp);
+                case LevelUnlock.Grade2: return Hud.Text("level.unlock.grade2", "악기 2단계(6키)");
+                case LevelUnlock.Cave: return HintText.HabitatName(HabitatId.Cave);
+                case LevelUnlock.CompanionSlot3: return Hud.Text("level.unlock.slot3", "동료 칸 3");
+                case LevelUnlock.Grade3: return Hud.Text("level.unlock.grade3", "악기 3단계(8키)");
+                default: return "";
+            }
+        }
+    }
+}

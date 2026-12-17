@@ -59,11 +59,11 @@ namespace BrambleSong.Guide
         {
             Flow.Skip();
             Store();
-            // 튜토리얼을 건너뛴 사람(2회차 이상)은 서식지 잠금 없이 네 곳 모두 연다 (HabitatUnlockRules).
+            // 튜토리얼을 건너뛴 사람(2회차 이상)은 배우는 조건 없이 빈터·샘가부터 연다 (HabitatUnlockRules).
             var root = GameRoot.Instance;
-            if (root != null && root.Save != null && root.Save.HabitatLocks)
+            if (root != null && root.Save != null && root.Save.HabitatUnlock == (int)HabitatUnlockMode.Tutorial)
             {
-                root.Save.HabitatLocks = false;
+                root.Save.HabitatUnlock = (int)HabitatUnlockMode.Skipped;
                 root.StoreSave();
             }
         }

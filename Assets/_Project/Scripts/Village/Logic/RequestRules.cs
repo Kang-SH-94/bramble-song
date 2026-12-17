@@ -159,6 +159,7 @@ namespace BrambleSong.Logic
             if (r.RewardMaterialAmount > 0) save.AddMaterial(r.RewardMaterial, r.RewardMaterialAmount);
             save.Requests.Remove(r);
             save.RequestsDone++;
+            ShepherdLevelRules.Gain(save, ShepherdLevelRules.RequestExp); // 게시판은 하루 한 번 바뀌어 되풀이로 올릴 수 없다
             giftTier = FriendshipRules.AddHeart(save, (NeighborId)r.Giver, out gift);
             return true;
         }

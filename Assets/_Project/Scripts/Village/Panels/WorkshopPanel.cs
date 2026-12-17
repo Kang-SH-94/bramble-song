@@ -55,7 +55,7 @@ namespace BrambleSong.Village
 
         private void Rebuild(SaveData save)
         {
-            int now = VillageGui.Stamp(save);
+            int now = VillageGui.Stamp(save) * 31 + ShepherdLevelRules.Level(save); // 목동 레벨이 오르면 만들 수 있는 악기 글을 다시 만든다
             if (now == stamp) return;
             stamp = now;
             craftLabel = VillageText.Get("village.workshop.craft", "만들기");
@@ -69,7 +69,8 @@ namespace BrambleSong.Village
                 icons[k] = InstrumentIcon(inst, owned[k] ? save.InstrumentGradeOf(inst) : 1);
                 if (!owned[k])
                 {
-                    descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
+                    // 악기는 목동 레벨로 연다(ShepherdLevelRules). 예전 "공방 n레벨" 글 대신 목동 레벨을 적는다.
+                    descs[k] = VillageText.Format("village.workshop.needs_herder", "목동 Lv{0}에서 만들어요", ShepherdLevelRules.LevelForInstrument(inst));
                     checks[k] = VillageRules.CheckCraft(save, inst);
                     costs[k].Set(BuildingRules.InstrumentCost(inst), save);
                     reasons[k] = checks[k] == UpgradeResult.Done ? null : VillageText.UpgradeReason(checks[k], costs[k]);
@@ -88,9 +89,9 @@ namespace BrambleSong.Village
                 }
                 int next = grade + 1;
                 costs[k].Set(BuildingRules.InstrumentGradeCost(inst, next), save);
-                string nextText = VillageText.Format("village.workshop.grade_next", "다음: {0} (키 {1}개, 공방 {2}레벨)",
-                    GradeName(next), BuildingRules.KeyCountFor(next), BuildingRules.WorkshopLevelForGrade(next));
-                reasons[k] = gradeChecks[k] == UpgradeResult.Done || gradeChecks[k] == UpgradeResult.NeedsWorkshop
+                string nextText = VillageText.Format("village.workshop.grade_next_herder", "다음: {0} (키 {1}개, 목동 Lv{2})",
+                    GradeName(next), BuildingRules.KeyCountFor(next), ShepherdLevelRules.LevelForGrade(next));
+                reasons[k] = gradeChecks[k] == UpgradeResult.Done || gradeChecks[k] == UpgradeResult.NeedsWorkshop || gradeChecks[k] == UpgradeResult.NeedsLevel
                     ? nextText : VillageText.UpgradeReason(gradeChecks[k], costs[k]);
             }
         }

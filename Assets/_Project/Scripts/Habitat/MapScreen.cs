@@ -248,7 +248,9 @@ namespace BrambleSong
 
             var weather = DayRules.WeatherOf(save.Day);
             // 위쪽 정보 줄: 날짜·날씨·멜을 아이콘 칸으로 (마을 위 줄과 같은 모양, 판은 내용만큼만). 시간대 안내는 그 아래 줄.
-            header.Draw(area, s, save.Day, weather, save.Coins);
+            float headerRight = header.Draw(area, s, save.Day, weather, save.Coins);
+            // 목동 레벨 칸: 정보 줄 오른쪽, 같은 높이 (누르면 레벨 창, 경험치가 오르면 차오름)
+            ShepherdLevelHud.Draw(headerRight + 6 * s, area.y + 6 * s, s, save);
 
             if (showReport)
             {
@@ -365,7 +367,7 @@ namespace BrambleSong
         {
             Hud.Box(r, selected ? 0.75f : 0.45f);
             if (selected) Hud.Fill(new Rect(r.x, r.y, 3 * s, r.height), UiSkin.Accent);
-            var conds = HabitatUnlockRules.Conditions(h);
+            var conds = HabitatUnlockRules.Conditions(save, h);
             int met = HabitatUnlockRules.MetCount(save, h);
             var titleStyle = Hud.Style(12, TextAnchor.UpperLeft, true);
             UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Dim);
@@ -391,6 +393,7 @@ namespace BrambleSong
         {
             switch (c.Kind)
             {
+                case UnlockCondKind.Level: return Hud.Format("map.unlock.level", "목동 Lv{0}", c.Need);
                 case UnlockCondKind.HeardSong: return Hud.Text("map.unlock.heard_song", "노래하는 돌의 가락 듣기");
                 case UnlockCondKind.Companion: return Hud.Text("map.unlock.companion", "마을에서 첫 동료 고르기");
                 case UnlockCondKind.FriendSpecies: return Hud.Format("map.unlock.friends", "라비 친구 {0}종", c.Need);
@@ -403,8 +406,9 @@ namespace BrambleSong
         /// <summary>수를 세는 조건만 "2/4"를 붙인다. 했다/안 했다 조건은 ✓·○ 아이콘으로 충분하다.</summary>
         private static string ProgressText(SaveData save, UnlockCond c)
         {
-            if (c.Kind != UnlockCondKind.FriendSpecies && c.Kind != UnlockCondKind.SongsMade) return null;
             int p = HabitatUnlockRules.Progress(save, c.Kind);
+            if (c.Kind == UnlockCondKind.Level) return Hud.Format("map.unlock.level_now", "지금 Lv{0}", p);
+            if (c.Kind != UnlockCondKind.FriendSpecies && c.Kind != UnlockCondKind.SongsMade) return null;
             return Mathf.Min(p, c.Need) + "/" + c.Need;
         }
 
