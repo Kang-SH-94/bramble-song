@@ -90,7 +90,14 @@ namespace BrambleSong
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             float w, h;
-            if (style.wordWrap) { w = r.width; h = Hud.TextHeight(text, style, r.width); }
+            if (style.wordWrap)
+            {
+                // 줄바꿈 글이라도 한 줄에 들어가면 실제 글 너비로 잰다. 칸 너비를 그대로 쓰면 넓게 잡은 칸(가운데 정렬 연출 글)이
+                // 글은 판 안인데도 "칸넘침"으로 적혔다(12-17 일지 "마음이 통했어요!" 704px 칸 > 680px 판).
+                float one = Hud.TextWidth(text, style);
+                if (one <= r.width && text.IndexOf('\n') < 0) { w = one; h = style.lineHeight + style.padding.vertical; }
+                else { w = r.width; h = Hud.TextHeight(text, style, r.width); }
+            }
             else
             {
                 w = Hud.TextWidth(text, style);
