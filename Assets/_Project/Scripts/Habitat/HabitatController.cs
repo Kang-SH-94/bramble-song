@@ -1542,6 +1542,8 @@ namespace BrambleSong
             CalmSpec = null;
             Phase = HabitatPhase.Explore;
             if (wasCalming) PlayHabitatMusic();
+            // 받는 곳: TutorialFlow.OnSignal(ProbeEnded). 성공 없이 닫히면 달래기 안내를 거둔다.
+            Tutorial.Report(TutorialSignal.ProbeEnded);
         }
 
         // ---------- 달래기(리듬) ----------

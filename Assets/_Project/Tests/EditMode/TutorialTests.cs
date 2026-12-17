@@ -96,6 +96,25 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CalmHintGoesAwayWhenCalmEndsWithoutSuccess()
+        {
+            // 달래기에 실패한 뒤에도 "DFJK 몸짓으로 대답해요" 안내가 서식지에 남던 버그.
+            var t = Fresh();
+            t.Data.Stage = TutorialStage.Move;
+            t.OnSignal(TutorialSignal.BushInspected);
+            t.OnSignal(TutorialSignal.InstrumentFound);
+            Assert.AreEqual(TutorialStage.Calm, t.Data.Stage);
+            t.OnSignal(TutorialSignal.CalmFailed);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.ProbeEnded));
+            Assert.AreEqual(TutorialStage.FindBush, t.Data.Stage, "다음 숨은 라비를 찾는 단계로");
+            // 성공했으면 되돌리지 않는다.
+            t.OnSignal(TutorialSignal.BushInspected);
+            t.OnSignal(TutorialSignal.CalmSucceeded);
+            Assert.IsFalse(t.OnSignal(TutorialSignal.ProbeEnded));
+            Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };
