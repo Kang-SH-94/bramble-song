@@ -12,6 +12,24 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ShowMonsterOnlyAsksForReachableSpecies()
+        {
+            // 튜토리얼 판 Lv1(빈터만 열림)에서 잠긴 서식지에만 사는 종·아직 안 나올 등급을 부탁하던 버그
+            for (int day = 4; day < 60; day++)
+            {
+                var s = new SaveData { Day = day, HabitatUnlock = (int)HabitatUnlockMode.Tutorial, ShepherdVersion = 1 };
+                RequestRules.Refill(s);
+                foreach (var r in s.Requests)
+                {
+                    if (r.Kind != RequestKind.ShowMonster) continue;
+                    var spec = MonsterCatalog.Get(r.SpeciesId);
+                    Assert.IsTrue(RequestRules.ReachableNow(s, spec), "day " + day + " " + r.SpeciesId);
+                    Assert.Contains(HabitatId.Glade, spec.Habitats, r.SpeciesId + "는 빈터에 살아야 한다");
+                }
+            }
+        }
+
+        [Test]
         public void RefillPostsThreeOncePerDay()
         {
             var s = new SaveData { Day = 2 };
