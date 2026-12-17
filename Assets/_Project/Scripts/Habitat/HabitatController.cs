@@ -248,6 +248,7 @@ namespace BrambleSong
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
+            Exits.RefreshLocks(HabitatGates.Party(Companions)); // 동료가 열 수 있는 막힌 길은 열린 그림으로
             if (Guard != null) SpawnGuard();
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
