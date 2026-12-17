@@ -101,24 +101,22 @@ namespace BrambleSong.Village
             VillageGui.IconBottom(new Rect(thumb.x + 2 * s, thumb.y + 2 * s, thumb.width - 4 * s, thumb.height - 4 * s), thumbKey, 1);
             float tx = thumb.xMax + 10 * s;
 
-            // 가진 멜·재료 (오른쪽 위). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
-            float stripW = 0;
-            for (int i = 0; i < resourceTexts.Length; i++) stripW += 14 * s + VillageGui.TextWidth(resourceTexts[i]) + 10 * s;
-            var strip = new Rect(area.xMax - Pad * s - stripW - 4 * s, area.y + 12 * s, stripW + 4 * s, 18 * s);
-            VillageGui.PaperBox(strip);
-            float cx = strip.x + 4 * s;
-            var row = new Rect(cx, strip.y, stripW, strip.height);
-            cx = VillageGui.Chip(cx, row, VillageGui.CoinIcon, resourceTexts[0]);
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) cx = VillageGui.Chip(cx, row, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
+            // 가진 멜·재료 (오른쪽 위): 하나씩 테 두른 칸(아이콘 + 숫자). 먼저 너비를 재서 제목 칸이 그만큼 비켜 가게 한다.
+            float stripW = VillageGui.ChipBoxWidth(resourceTexts[0]) + 3 * s;
+            for (int i = 1; i < resourceTexts.Length; i++) stripW += VillageGui.ChipBoxWidth(resourceTexts[i]) + 3 * s;
+            float cx = area.xMax - Pad * s - 4 * s - stripW;
+            float stripLeft = cx;
+            cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.CoinIcon, resourceTexts[0]);
+            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
 
-            VillageGui.Label(new Rect(tx, area.y + 10 * s, strip.x - tx - 8 * s, 26 * s), Title, VillageGui.TitleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            VillageGui.Label(new Rect(tx, area.y + 10 * s, stripLeft - tx - 8 * s, 26 * s), Title, VillageGui.TitleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
             if (HeaderBuilding.HasValue)
             {
-                float px = VillageGui.Pips(tx + 2 * s, area.y + 46 * s, save.LevelOf(HeaderBuilding.Value), BuildingRules.MaxLevel);
-                VillageGui.Label(new Rect(px + 4 * s, area.y + 40 * s, strip.xMax - px, 18 * s), levelText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                float px = VillageGui.Pips(tx + 2 * s, area.y + 44 * s, save.LevelOf(HeaderBuilding.Value), BuildingRules.MaxLevel);
+                VillageGui.Label(new Rect(px + 4 * s, area.y + 39 * s, area.xMax - Pad * s - px - 4 * s, 18 * s), levelText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             }
 
-            // 탭 (폴더 모양: 고른 탭은 아래 종이와 이어진다)
+            // 탭: 고른 탭은 밝은 칸 + 위 금빛 선, 나머지는 어두운 칸. 탭 줄 밑에 선을 그어 내용 칸과 나눈다.
             float y = area.y + (Pad + HeaderHeight) * s;
             var tabs = Tabs;
             if (tabs != null)
@@ -130,13 +128,16 @@ namespace BrambleSong.Village
                     var tr = new Rect(x, y, w, TabHeight * s);
                     if (Tab == i)
                     {
-                        VillageGui.PaperBox(tr);
-                        VillageGui.Label(tr, tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Gold);
+                        Hud.Fill(tr, UiSkin.Selected);
+                        Hud.Fill(new Rect(tr.x, tr.y, tr.width, 2 * s), VillageGui.Gold);
+                        VillageGui.Label(tr, tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, true, VillageGui.Gold);
                     }
                     else
                     {
-                        Hud.Fill(new Rect(tr.x, tr.y + 3 * s, tr.width, tr.height - 3 * s), VillageGui.CardLo);
-                        VillageGui.Label(new Rect(tr.x, tr.y + 3 * s, tr.width, tr.height - 3 * s), tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
+                        var tb = new Rect(tr.x, tr.y + 3 * s, tr.width, tr.height - 3 * s);
+                        Hud.Fill(tb, VillageGui.Paper);
+                        VillageGui.Outline(tb, UiSkin.Line);
+                        VillageGui.Label(tb, tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
                         if (GUI.Button(tr, GUIContent.none, GUIStyle.none))
                         {
                             Tab = i;
@@ -148,10 +149,11 @@ namespace BrambleSong.Village
                     x += w + 4 * s;
                 }
                 y += TabHeight * s;
+                Hud.Fill(new Rect(area.x + Pad * s, y - s, area.width - 2 * Pad * s, s), VillageGui.Gold);
             }
             else y += 4 * s;
 
-            // 내용 종이
+            // 내용 칸 (판보다 어둡게 + 둘레 선)
             var paper = new Rect(area.x + Pad * s, y, area.width - 2 * Pad * s, area.yMax - y - FooterHeight * s);
             VillageGui.PaperBox(paper);
             var content = new Rect(paper.x, paper.y + 4 * s, paper.width, paper.height - 8 * s);
