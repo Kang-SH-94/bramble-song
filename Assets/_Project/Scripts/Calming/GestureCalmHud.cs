@@ -13,6 +13,12 @@ namespace BrambleSong
     {
         // 세기 숫자 글(매 프레임 숫자를 글로 바꾸지 않게 미리 둔다).
         private static readonly string[] CountDigits = { "", "1", "2", "3", "4" };
+        // 반 박 자리 점(음·이어짐·쉼). 줄마다 매 프레임 다시 채워 쓰는 고정 배열이라 메모리를 새로 쓰지 않는다.
+        private static readonly HalfBeatMark[] restMarks = new HalfBeatMark[RestDotRules.Slots];
+        /// <summary>기능 스위치(작업 규칙 9번): 대답하는 동안 부름 줄에 선이 지나가며 방울이 번쩍인다(시안 3번).</summary>
+        private const bool CallFollowsAnswer = true;
+        /// <summary>부름 방울 번쩍임이 사라지는 데 걸리는 박 수(반 박보다 짧게: 붙은 엇박끼리 번쩍임이 안 겹친다).</summary>
+        private const float FollowFlashBeats = 0.45f;
 
         /// <summary>몸짓(가락) 종류별 색: 꼬리(내려오는 가락), 앞발(화음), 귀(튀는 가락), 고개(떨림). 노트 길 색과 같은 순서.</summary>
         public static readonly Color[] KindColors = CalmCabinet.LaneColors; // 6·8키 넷(발·몸·등·입)은 앞 넷과 헷갈리지 않게 색상환의 빈자리 색. 색은 CalmCabinet 한곳에서 정한다
@@ -274,7 +280,12 @@ namespace BrambleSong
             var callRow = new Rect(rowX, y, rowW, SlotHeight * s);
             // 지나가는 선은 마디 반 박 앞에서 들어온다(앞 주고받기 끝 = 음수 박).
             double callCurrent = counting ? -9 : (cb >= GestureRules.CycleBeats - 0.5 ? cb - GestureRules.CycleBeats : cb < GestureRules.CallBeats ? cb : -9);
-            DrawSlots(callRow, slotW, s, callCurrent);
+            DrawSlots(callRow, slotW, s, callCurrent, RestDotRules.Enabled);
+            // 대답하는 동안 부름 줄에도 대답 박의 지나가는 선(초록)이 지나가고, 닿는 순간 그 부름 방울이 번쩍인다(시안 3번).
+            // 왜: 쉼 뒤에 반 박 먼저 들어가는 실수가 많았다. 방울에는 키 글자가 있어 누를 키와 때를 한 자리에서 본다.
+            // 대답 줄 힌트는 그대로 없어서 ★5에서도 부름을 보고 외워 치는 건 같다(부름 줄은 원래 대답 동안에도 보였다).
+            double followCurrent = CallFollowsAnswer && answering ? cb - GestureRules.AnswerStart : -9;
+            if (followCurrent >= 0) PassLine(callRow, slotW, s, followCurrent, new Color(0.6f, 0.92f, 0.6f, 0.6f));
             var cues = ses.Cues;
             for (int i = 0; i < cues.Count; i++)
             {
@@ -291,7 +302,24 @@ namespace BrambleSong
                 }
                 // 나타날 때 살짝 커졌다 돌아온다(최대 MaxPop: 커져도 줄 밖으로 안 나가게 MarkCell이 자리를 잡아 둔다).
                 float pop = age < 0.15f ? 1f + (0.15f - age) / 0.15f * (MarkLayoutRules.MaxPop - 1f) : 1f;
-                DrawMark(r, (int)q.Kind, s, pop, 1f, !crowded);
+                float follow = followCurrent >= 0 ? (float)(followCurrent - q.Beat) : -1f;
+                if (follow >= 0 && follow < FollowFlashBeats)
+                {
+                    // 번쩍임: 방울 뒤 같은 색 빛 + 잠깐 커짐(MaxPop 안: 줄 밖으로 안 나간다). 박 순간에 가장 밝다(작업 규칙 2번).
+                    float k = 1f - follow / FollowFlashBeats;
+                    var fc = KindColors[(int)q.Kind];
+                    CalmCabinet.Circle(r.center, r.width / s + 8, new Color(fc.r, fc.g, fc.b, 0.4f * k), s);
+                    pop = Mathf.Max(pop, 1f + k * (MarkLayoutRules.MaxPop - 1f));
+                }
+                DrawMark(r, (int)q.Kind, s, pop, followCurrent >= 0 && follow < 0 ? 0.75f : 1f, !crowded);
+            }
+            if (RestDotRules.Enabled)
+            {
+                // 부름 줄 반 박 점: 이 주고받기의 부름 전체 박을 세어 쉬는 자리를 남긴다(라비가 부르기 전에도 박 모양이 보인다, 시안 1번).
+                RestDotRules.Clear(restMarks);
+                for (int i = 0; i < cues.Count; i++)
+                    if (cues[i].Cycle == cycle) RestDotRules.Mark(restMarks, cues[i].Beat, cues[i].HoldBeats);
+                DrawHalfDots(callRow, slotW, s, followCurrent >= 0 ? followCurrent : callCurrent);
             }
             y += (SlotHeight + 8) * s;
 
@@ -343,7 +371,7 @@ namespace BrambleSong
             y += (LabelHeight + 2) * s;
             var ansRow = new Rect(rowX, y, rowW, SlotHeight * s);
             double ansCurrent = !counting && cb >= GestureRules.AnswerStart - 0.5 ? cb - GestureRules.AnswerStart : -9;
-            DrawSlots(ansRow, slotW, s, ansCurrent);
+            DrawSlots(ansRow, slotW, s, ansCurrent, RestDotRules.Enabled);
             bool hint = tier.ShowHint(cycle);
             var notes = ses.Notes;
             for (int i = 0; i < notes.Count; i++) // foreach는 IReadOnlyList에서 열거자를 새로 만든다(메모리 할당)
@@ -372,6 +400,14 @@ namespace BrambleSong
                 {
                     DrawMark(r, n.Note, s, 1f, 0.35f, !crowded); // 몸짓 표시(쉬움은 늘, 보통은 처음 두 번)
                 }
+            }
+            if (RestDotRules.Enabled)
+            {
+                // 대답 줄 반 박 점: 어느 키인지는 알려 주지 않고 박 모양(음·쉼)만 보여 준다. ★5에도 힌트가 되지 않게 키 글자는 없다.
+                RestDotRules.Clear(restMarks);
+                for (int i = 0; i < notes.Count; i++)
+                    if (notes[i].Cycle == cycle) RestDotRules.Mark(restMarks, notes[i].Beat, notes[i].HoldBeats);
+                DrawHalfDots(ansRow, slotW, s, ansCurrent);
             }
             y += (SlotHeight + 4) * s;
             // 키 칸은 대답 줄 바로 밑에 둔다(눈이 대답 줄과 키 사이를 멀리 오가지 않게, 시험 소감).
@@ -550,7 +586,7 @@ namespace BrambleSong
         }
 
         /// <summary>박 칸 4개(반 박 눈금 포함). current는 지금 박(0~4), 아니면 -1.</summary>
-        private static void DrawSlots(Rect row, float slotW, float s, double current)
+        private static void DrawSlots(Rect row, float slotW, float s, double current, bool halfDots = false)
         {
             for (int i = 0; i < 4; i++)
             {
@@ -560,16 +596,52 @@ namespace BrambleSong
                 bool on = BeatGlowRules.IsCurrent(current, i);
                 Hud.Fill(cell, new Color(1, 1, 1, BeatGlowRules.Glow(current, i)));
                 // 박 점: 칸 아래 가운데. 지금 박이면 밝다.
-                Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
+                // 반 박 점을 그릴 때는 그 줄(DrawHalfDots)이 박 점 자리까지 맡는다(같은 x라 겹친다). 대기 화면은 예전 점.
+                if (!halfDots)
+                    Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
                 // 반 박 눈금(칸 사이)
-                if (i < 3) Hud.Fill(new Rect(row.x + (i + 1) * slotW, row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
+                // 반 박 점(RestDotRules)을 그리면 이 흐린 눈금은 겹치니 뺀다.
+                if (i < 3 && !halfDots) Hud.Fill(new Rect(row.x + (i + 1) * slotW, row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
             }
             // 지나가는 선: 박 자리(칸 가운데)를 정확히 그 박 시각에 지나간다. 다음 박까지 남은 시간이 눈에 보여 미리 손을 준비할 수 있다
             // (칸이 한 번에 넘어가는 표시만으로는 박을 잡기 어려웠다 — 시험 소감).
-            if (current >= -0.5 && current < 4)
+            PassLine(row, slotW, s, current, new Color(1f, 0.95f, 0.8f, 0.55f));
+        }
+
+        /// <summary>지나가는 선: 박 자리(칸 가운데)를 정확히 그 박 시각에 지난다.</summary>
+        private static void PassLine(Rect row, float slotW, float s, double current, Color col)
+        {
+            if (current < -0.5 || current >= 4) return;
+            float x = Mathf.Round(row.x + (float)(current + 0.5) * slotW);
+            Hud.Fill(new Rect(x - s, row.y, 2 * s, row.height), col);
+        }
+
+        /// <summary>
+        /// 반 박 자리 점 8개(restMarks): 음 = 작은 점, 이어짐(길게) = 짧은 가로 선, 쉼 = 속 빈 작은 고리.
+        /// 지나가는 선이 그 반 박을 지나는 순간 밝아진다(쉼 고리는 금빛: "여기선 안 눌러요").
+        /// 자리: 예전 박 점 줄(줄 아래에서 4). 8키의 큰 방울 이름 칸(아래 49까지)과도 겹치지 않는다. 박 3.5 점은 줄 오른쪽 끝 안으로 당긴다.
+        /// 정박 자리(짝수)는 예전 박 점처럼 그 박 내내 밝다(BeatGlowRules.IsCurrent). 반 박 자리는 그 순간부터 LitBeats 동안.
+        /// </summary>
+        private static void DrawHalfDots(Rect row, float slotW, float s, double current)
+        {
+            float cy = Mathf.Round(row.yMax - 4 * s);
+            for (int i = 0; i < RestDotRules.Slots; i++)
             {
-                float x = Mathf.Round(row.x + (float)(current + 0.5) * slotW);
-                Hud.Fill(new Rect(x - s, row.y, 2 * s, row.height), new Color(1f, 0.95f, 0.8f, 0.55f));
+                float cx = Mathf.Min(row.xMax - 3 * s, row.x + (float)(RestDotRules.BeatOf(i) + 0.5) * slotW);
+                bool lit = i % 2 == 0 ? BeatGlowRules.IsCurrent(current, i / 2) : RestDotRules.IsLit(current, i);
+                var c = new Vector2(Mathf.Round(cx), cy);
+                switch (restMarks[i])
+                {
+                    case HalfBeatMark.Note:
+                        CalmCabinet.Circle(c, 4, lit ? Color.white : new Color(0.96f, 0.93f, 0.85f, 0.6f), s);
+                        break;
+                    case HalfBeatMark.Held:
+                        Hud.Fill(new Rect(c.x - 3 * s, c.y - s * 0.5f, 6 * s, s), new Color(0.96f, 0.93f, 0.85f, lit ? 0.8f : 0.4f));
+                        break;
+                    default:
+                        CalmCabinet.RingAt(c, 5, lit ? new Color(1f, 0.86f, 0.55f, 0.95f) : new Color(0.96f, 0.93f, 0.85f, 0.45f), s);
+                        break;
+                }
             }
         }
 
