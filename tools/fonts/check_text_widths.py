@@ -49,6 +49,8 @@ RULES = [
     ("action.", 90),  # 키 안내 줄의 짧은 동작 글 (다섯 개가 한 줄에 들어가야 한다)
     ("ui.", multi(2, INNER)),
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
+    # 쓰임 카드는 문장이 많아 길다. 카드가 줄 수만큼 늘어나므로(TutorialCardScreen) 10줄까지 둔다.
+    ("tutorial.once.song", multi(10, 408)),
     ("tutorial.once.", multi(6, 408)), ("tutorial.welcome", multi(6, 408)),
     ("tutorial.", multi(2, 380)),
     # 이야기 장면(StoryScreen): 창 600, 본문 여백 28씩 = 본문 544(낱말 줄바꿈 여유 4를 빼 540), 제목 한 줄, 버튼 200.
