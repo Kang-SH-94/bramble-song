@@ -151,7 +151,8 @@ namespace BrambleSong.UI
             }
         }
 
-        private static bool AnyPressThisFrame()
+        /// <summary>아무 키나 마우스 단추를 이번 프레임에 눌렀는가 (타이틀 연출 건너뛰기에도 쓴다).</summary>
+        internal static bool AnyPressThisFrame()
         {
             var k = Keyboard.current;
             var m = Mouse.current;

@@ -1,4 +1,4 @@
-// 역할: 타이틀 화면. 이어하기(저장 칸 고르기) / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
+// 역할: 타이틀 화면. 열 때 "라비 하모니" 로고 연출(TitleLogo, 아무 키나 누르면 건너뜀) 뒤 메뉴가 나온다. 이어하기(저장 칸 고르기) / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
 // 붙이는 곳: 없음 (UiRoot가 처음에 띄운다).
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -24,6 +24,9 @@ namespace BrambleSong.UI
         private const int TitleShadow = 3;
         private static readonly Color TitleShadowColor = new Color(0.04f, 0.07f, 0.05f, 0.85f);
         private UiRect[] rects = new UiRect[0];
+        // 로고 연출: 연 순간부터 잰다(타이틀 중에는 게임이 멈춰 있어 실제 시간을 쓴다).
+        private double introStart;
+        private int skipFrame = -1;
         private int rectsForW, rectsForH;
 
         public override PauseReason PausesFor { get { return PauseReason.Title; } }
@@ -33,6 +36,8 @@ namespace BrambleSong.UI
         {
             hasSave = SaveService.AnyExists(); // 자동 칸이든 직접 저장 칸이든 하나라도 있으면 이어하기를 켠다
             Cursor.Set(hasSave ? Continue : NewGame);
+            introStart = Time.realtimeSinceStartupAsDouble;
+            skipFrame = -1;
             UiAudio.RequestMusic(MusicCue.Title);
             base.OnOpen();
         }
@@ -62,6 +67,30 @@ namespace BrambleSong.UI
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             actNav = Loc.Get("action.navigate");
             actConfirm = Loc.Get("action.confirm");
+        }
+
+        private float IntroElapsed { get { return (float)(Time.realtimeSinceStartupAsDouble - introStart); } }
+
+        /// <summary>로고 연출이 아직 도는 중인가 (그림이 없으면 연출 없이 바로 메뉴).</summary>
+        private bool IntroRunning { get { return TitleLogo.Ready() && !TitleIntroRules.Done(IntroElapsed); } }
+
+        // 연출 중에는 메뉴 입력을 막는다. 건너뛴 그 프레임도 막는다: 건너뛰려고 누른 클릭이 같은 프레임 OnGUI에서
+        // 마우스 아래 메뉴 칸("새로 시작" 등)을 눌러 버리지 않게.
+        protected override bool CapturesInput { get { return IntroRunning || Time.frameCount == skipFrame; } }
+
+        public override void Tick()
+        {
+            if (IntroRunning)
+            {
+                if (UiRoot.AnyPressThisFrame())
+                {
+                    introStart = Time.realtimeSinceStartupAsDouble - TitleIntroRules.Total; // 끝 장면으로
+                    skipFrame = Time.frameCount;
+                }
+                return;
+            }
+            if (Time.frameCount == skipFrame) return; // 건너뛴 키가 메뉴 고르기로 이어지지 않게
+            base.Tick();
         }
 
         public override bool Selectable(int index)
@@ -161,11 +190,9 @@ namespace BrambleSong.UI
         // 타이틀에서 Esc는 아무것도 하지 않는다 (실수로 끝내지 않게).
         protected override void Back() { }
 
-        public override void Draw()
+        private void DrawTextTitle(int w, int h)
         {
-            EnsureRects();
-            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            TitleBackdrop.Draw(w, h);
+            // 로고 그림이 없을 때(기능 스위치를 껐거나 그림을 못 읽었을 때)의 글꼴 제목.
             // 게임 이름은 배경에 비해 작아 보이지 않게 가장 큰 글자(60px)로, 메뉴 칸과 헷갈리지 않게 그림자를 깔아 로고처럼 그린다.
             var titleStyle = MenuDraw.Style(MenuDraw.MaxSizeStep, TextAnchor.MiddleCenter);
             MenuDraw.Text(new UiRect(TitleShadow, h / 2 - 176 + TitleShadow, w, 64), title, titleStyle, TitleShadowColor);
@@ -175,6 +202,21 @@ namespace BrambleSong.UI
             int subW = Mathf.CeilToInt(subStyle.CalcSize(Hud.Content(subtitle)).x / MenuDraw.Scale) + 32;
             MenuDraw.Fill(new UiRect((w - subW) / 2, h / 2 - 108, subW, 18), new Color(0.1f, 0.08f, 0.06f, 0.8f));
             MenuDraw.Text(new UiRect(0, h / 2 - 108, w, 18), subtitle, subStyle, MenuDraw.TextColor);
+        }
+
+        public override void Draw()
+        {
+            EnsureRects();
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            TitleBackdrop.Draw(w, h);
+            if (TitleLogo.Ready())
+            {
+                // 둥근 손글씨 로고 + 오선 리본 부제 + 여는 연출. 메뉴는 연출이 끝나 갈 때(합주 뒤) 나온다.
+                float elapsed = IntroElapsed;
+                TitleLogo.Draw(elapsed);
+                if (TitleIntroRules.At(elapsed).Menu <= 0f) return;
+            }
+            else DrawTextTitle(w, h);
             var first = rects[0];
             var last = rects[Count - 1];
             MenuDraw.Panel(new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2));
