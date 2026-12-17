@@ -138,14 +138,23 @@ namespace BrambleSong
             var text = ctrl.InteractPrompt();
             if (text == null) return;
             var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
+            var foot = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, -0.3f, 0));
             var st = Hud.Style(11);
             float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
-            var r = new Rect(p.x - w / 2, p.y - 16 * s, w + 4 * s, 26 * s);
+            float bw = w + 4 * s, bh = 26 * s, tail = 3 * s;
+            // 화면 끝에 붙으면 말풍선을 안쪽으로 밀고, 위로 넘치면 발 아래로 옮긴다(위쪽 출구에서 키 글자가 잘린 버그).
+            var area = root.View.ScreenRect;
+            var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
+                area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
+            var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
             Hud.Box(r, 0.7f);
-            // 아래 꼬리: 말풍선이 누구(목동) 머리 위 안내인지 가리킨다
-            float tx = Mathf.Round(r.center.x);
+            // 꼬리: 말풍선이 누구(목동) 안내인지 가리킨다. 머리 위면 아래로, 발 아래면 위로. 밀려나도 목동 쪽을 가리킨다.
+            float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
             for (int i = 0; i < 3; i++)
-                UiSkin.Fill(new Rect(tx - (3 - i) * s, r.yMax + i * s, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
+            {
+                float ty = spot.Below ? r.y - (i + 1) * s : r.yMax + i * s;
+                UiSkin.Fill(new Rect(tx - (3 - i) * s, ty, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
+            }
             if (ctrl.PromptIsInstrument) Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Instrument"), text, ClickAction.Instrument);
             else Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
