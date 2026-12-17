@@ -86,6 +86,11 @@ namespace BrambleSong.Village
         /// <summary>결과창에서 바로 적용할 수 있는 소리 맞춤 새 값(ms). 추천이 없거나 이미 적용했으면 null.</summary>
         public int? SuggestedOffsetMs { get; private set; }
         private double stemRate = 1;
+        // 곡 꾸미기(BandSongStyleRules): 고른 빠르기와, 그 빠르기·음색으로 그린 갈래 키(꾸밈이 없으면 원래 갈래).
+        private int tempoPick;
+        private double baseStepSec;
+        private string[] stemKeys;
+        private readonly List<int> toneTmp = new List<int>();
 
         public bool Active { get { return State != Phase.Idle; } }
 
@@ -155,11 +160,22 @@ namespace BrambleSong.Village
             Difficulty = difficulty;
             Modifiers = modifiers;
             GoldenEggSpecies = null;
-            stepSec = Song.StepSeconds / BandModifiers.Tempo(modifiers); // 빠르게: 칸이 짧아진다(음 높이는 그대로)
+            // 곡 꾸미기 빠르기(완성곡만): 그 빠르기로 새로 그린 갈래를 쓰므로 음 높이는 그대로, 칸만 짧거나 길어진다.
+            var scoreForTempo = BandScoreBook.Get(id);
+            tempoPick = scoreForTempo != null ? BandSongStyleRules.Tempo(save, id) : BandTempo.Normal;
+            baseStepSec = Song.StepSeconds / BandTempo.Scale(tempoPick);
+            stepSec = baseStepSec / BandModifiers.Tempo(modifiers); // 빠르게 도전: 칸이 짧아진다
             if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
             BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
+            stemKeys = null;
+            if (score != null)
+            {
+                // 꾸민 곡이면 게임 안에서 그린 갈래가 준비돼 있어야 시작한다(무대 창이 미리 그려 두고, 그동안 시작 버튼을 막는다).
+                BandSongStyleRules.Tones(save, id, toneTmp);
+                if (!BandStemVariants.TryGet(score, tempoPick, toneTmp, out stemKeys)) return false;
+            }
             if (Practice)
             {
                 BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
@@ -208,7 +224,7 @@ namespace BrambleSong.Village
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
             // 완성곡 갈래는 시각을 정하기 전에 다 불러 둔다(푸는 동안 화면이 잠깐 멈춰도 박 계산이 밀리지 않게).
-            if (score != null) AudioService.PreloadBandStems(score.StemKeys);
+            if (score != null) AudioService.PreloadBandStems(stemKeys);
             // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
             // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
             double leadIn = BandCountIn.LeadSeconds(BeatSeconds);
@@ -225,10 +241,10 @@ namespace BrambleSong.Village
             {
                 // 갈래 다섯을 곡 0칸 시각에 함께 건다(연습 구간이면 그 자리부터). 노트 음은 따로 예약하지 않는다.
                 nextSchedule = arranged.Count;
-                float rate = (float)(Song.StepSeconds / stepSec);
+                float rate = (float)(baseStepSec / stepSec);
                 stemRate = rate;
                 musicSync.Reset();
-                AudioService.ScheduleBandStems(score.StemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
+                AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
                 // 꾸미기: 라비가 없는 파트 중 끈 것은 무대 반주를 빼고 조용히(BandSongStyleRules). 라비가 선 파트는 늘 울린다.
                 for (int p = 0; p < BandRules.PartCount; p++)
                 {
@@ -503,6 +519,7 @@ namespace BrambleSong.Village
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
                 FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
+                Tempo = tempoPick,
             };
             NewBest = false;
             WeeklyDone = false;
@@ -521,10 +538,11 @@ namespace BrambleSong.Village
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
                 FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
+                Tempo = tempoPick,
             };
             Result = r;
             NewBest = BandRecords.Submit(save, r);
-            if (!r.Failed) Board.Submit(save, r);
+            if (!r.Failed && r.Tempo == BandTempo.Normal) Board.Submit(save, r); // 순위표는 보통 빠르기만(같은 조건끼리 겨루게)
             ResultNotes.Clear();
             WeeklyDone = false;
             if (!r.Failed && !BandRules.PlayedToday(save))

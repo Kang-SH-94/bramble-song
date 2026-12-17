@@ -1,5 +1,6 @@
 // 역할: 곡(Song)을 실제 소리 샘플로 그린다. 파트마다 음을 그려 섞고, 울림을 더하고, 되풀이 이음매를 맞추고, 소리 크기를 맞춘다.
-// 붙이는 곳: 없음 (엔진 없는 코드). 소리 만들기 메뉴(에디터)와 미리듣기 도구만 부른다. 게임 실행 중에는 부르지 않는다.
+// 붙이는 곳: 없음 (엔진 없는 코드). 소리 만들기 메뉴(에디터)와 미리듣기 도구가 부르고, 게임 실행 중에는 공연 빠르기·음색 꾸미기(BandStemVariants)만
+//       일 스레드에서 RenderStems를 부른다(화면 스레드를 막지 않게).
 using System;
 
 namespace BrambleSong.Logic.Sound
@@ -52,6 +53,41 @@ namespace BrambleSong.Logic.Sound
             var stem = Core(song, false, keep, frames, out ch);
             for (int i = 0; i < stem.Length; i++) stem[i] *= scale;
             return new RenderedSound { Samples = stem, Channels = ch };
+        }
+
+        /// <summary>
+        /// 갈래 여럿을 한꺼번에 그린다(keeps[i] = i번 갈래에 드는 파트). 갈래를 모두 더한 소리를 곡 목표 크기에 맞추고
+        /// 같은 배율을 모든 갈래에 곱한다 — RenderStem과 같은 균형인데, 곡 전체를 갈래마다 다시 그리지 않아 훨씬 빠르다.
+        /// 왜: 게임 안에서 공연 빠르기·음색을 바꾼 곡을 그때 그린다(BandScoreVariant). 갈래끼리는 서로 상관없어 여러 CPU로 나눈다.
+        /// 길이는 곡 길이 + 울림 꼬리로 모두 같게 둔다(같이 틀어 박이 맞도록).
+        /// </summary>
+        /// <param name="maxThreads">동시에 그릴 갈래 수. 갈래 하나를 그리는 동안 곡 길이만큼 임시 소리 칸 넷을 쓰므로
+        /// 게임에서는 2로 줄여 메모리를 아낀다(5개를 한꺼번에 그리면 잠깐 수백 MB를 쓴다).</param>
+        public static RenderedSound[] RenderStems(Song song, Predicate<Part>[] keeps, int maxThreads)
+        {
+            int frames = LoopFrames(song.LengthBeats, song.Bpm) + (int)(ReverbTailSeconds * SoundMath.SampleRate);
+            var raw = new float[keeps.Length][];
+            var chs = new int[keeps.Length];
+            if (maxThreads > 1)
+                System.Threading.Tasks.Parallel.For(0, keeps.Length, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = maxThreads },
+                    i => { raw[i] = Core(song, false, keeps[i], frames, out chs[i]); });
+            else
+                for (int i = 0; i < keeps.Length; i++) raw[i] = Core(song, false, keeps[i], frames, out chs[i]);
+            var sum = new float[raw[0].Length];
+            foreach (var r in raw) for (int k = 0; k < sum.Length && k < r.Length; k++) sum[k] += r[k];
+            int peakAt = 0;
+            for (int i = 1; i < sum.Length; i++) if (Math.Abs(sum[i]) > Math.Abs(sum[peakAt])) peakAt = i;
+            float before = sum[peakAt];
+            if (song.TargetPeak > 0) NormalizePeak(sum, (float)song.TargetPeak);
+            else Normalize(sum, song.TargetRmsDb);
+            float scale = Math.Abs(before) > 1e-9f ? sum[peakAt] / before : 1f;
+            var result = new RenderedSound[keeps.Length];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                for (int k = 0; k < raw[i].Length; k++) raw[i][k] *= scale;
+                result[i] = new RenderedSound { Samples = raw[i], Channels = chs[i] };
+            }
+            return result;
         }
 
         /// <summary>크기 맞추기 전 소리. keep이 null이면 모든 파트, forceFrames가 0보다 크면 그 길이로 자른다(갈래용).</summary>
