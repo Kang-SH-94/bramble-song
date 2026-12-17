@@ -34,5 +34,22 @@ namespace BrambleSong.Core.Logic
             sb.Append(line);
             return sb.ToString();
         }
+
+        /// <summary>
+        /// 글 안에 이미 넣어 둔 줄바꿈("\n", 문장·문단 나눔)은 그대로 두고, 줄마다 Wrap을 해서 이어 붙인다.
+        /// 왜: Wrap은 띄어쓰기로만 나누어, "\n"이 들어 있는 글을 넘기면 줄 너비를 잘못 잰다(이야기 창 문장 나눔).
+        /// </summary>
+        public static string WrapLines(string text, float maxWidth, Func<string, float> measure)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('\n') < 0) return Wrap(text, maxWidth, measure);
+            var lines = text.Split('\n');
+            var sb = new StringBuilder(text.Length + 8);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (i > 0) sb.Append('\n');
+                sb.Append(Wrap(lines[i], maxWidth, measure));
+            }
+            return sb.ToString();
+        }
     }
 }
