@@ -1248,7 +1248,7 @@ namespace BrambleSong
             switch (id.Value)
             {
                 case SongId.Wind: WindSong = true; break;
-                case SongId.Plenty: plentyBonus = 1; break;
+                case SongId.Plenty: plentyBonus = SongRules.PlentyBonus; break;
                 case SongId.Moon: MoonSong = true; break;
                 case SongId.Echo: break; // EchoCallsTraced가 이미 라비를 숨겼다
             }
@@ -3225,8 +3225,8 @@ namespace BrambleSong
                 if (AbilityRules.LeaveGift(c.Spec.Ability, out gift))
                 {
                     // 이슬달팽이(이끼)·조약돌두더지(돌): 나올 때 재료 하나를 가져온다.
-                    save.AddMaterial(gift, 1);
-                    summary.Materials[(int)gift] += 1;
+                    save.AddMaterial(gift, AbilityRules.GiftAmount);
+                    summary.Materials[(int)gift] += AbilityRules.GiftAmount;
                 }
                 int ups = c.Monster.GainExp(exp, random);
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
