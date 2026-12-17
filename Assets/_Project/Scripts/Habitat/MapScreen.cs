@@ -15,6 +15,7 @@ namespace BrambleSong
     {
         private int selected;
         private DayEndReport lastReport;
+        private readonly BrambleSong.Village.MorningReportWindow morning = new BrambleSong.Village.MorningReportWindow();
         private bool showReport;
         /// <summary>서식지에서 돌아올 때 서식지가 넣어 둔다. 지도가 한 번 보여 주고 비운다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -105,7 +106,12 @@ namespace BrambleSong
             if (root == null || root.FocusPaused) return;
             if (showReport)
             {
-                if (PlayInput.Confirm || PlayInput.Interact) showReport = false;
+                // 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다
+                if (PlayInput.Confirm || PlayInput.Interact)
+                {
+                    if (!morning.Done) morning.Skip();
+                    else { morning.Close(); showReport = false; }
+                }
                 return;
             }
             if (summary != null)
@@ -232,6 +238,7 @@ namespace BrambleSong
                 return;
             }
             lastReport = root.EndDay();
+            morning.Open(lastReport, root.Save);
             showReport = true;
         }
 
@@ -254,7 +261,7 @@ namespace BrambleSong
 
             if (showReport)
             {
-                DrawReport(area, s);
+                morning.Draw(area, s); // 마을 없이 지도에서 하루를 마칠 때도 마을과 같은 아침 소식 창
                 return;
             }
             if (summary != null)
@@ -479,17 +486,6 @@ namespace BrambleSong
                 selected = hit;
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
-        }
-
-        private void DrawReport(Rect area, float s)
-        {
-            var r = new Rect(area.center.x - 180 * s, area.center.y - 60 * s, 360 * s, 120 * s);
-            Hud.Box(r);
-            Hud.Label(new Rect(r.x, r.y + 10 * s, r.width, 22 * s), Hud.Text("map.report", "하루를 마쳤어요"), Hud.Style(12, TextAnchor.MiddleCenter, true));
-            if (lastReport != null)
-                Hud.Label(new Rect(r.x + 14 * s, r.y + 38 * s, r.width - 28 * s, 40 * s),
-                    Hud.Format("map.report_income", "목장 수입 +{0}멜", lastReport.Income), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 28 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
     }
 }
