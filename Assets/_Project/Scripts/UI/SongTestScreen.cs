@@ -173,6 +173,17 @@ namespace BrambleSong.UI
             UiAudio.Play(UiSfx.Move);
         }
 
+        /// <summary>줄의 ◀·▶(기분)를 누르면 기분을 바꾸고, 나머지 자리를 누르면 노래를 시작한다.</summary>
+        protected override void OnMouseClick(int index, Vector2 logical)
+        {
+            if (index >= 0 && index < specs.Count && index < rowText.Length)
+            {
+                int dir = MenuDraw.ArrowClick(ItemRect(index), rowText[index], TextAnchor.MiddleCenter, logical.x);
+                if (dir != 0) { Step(index, dir); return; }
+            }
+            base.OnMouseClick(index, logical);
+        }
+
         protected override void Activate(int index)
         {
             if (index < 0 || index >= specs.Count) return;

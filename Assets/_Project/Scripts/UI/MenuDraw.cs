@@ -253,6 +253,25 @@ namespace BrambleSong.UI
             UiSkin.OutlinedLabel(ToScreen(r), text, style, color, Scale);
         }
 
+        /// <summary>
+        /// Item으로 그린 줄에서 누른 자리가 ◀이면 -1, ▶이면 +1, 아니면 0. 그릴 때와 같은 글꼴·정렬로 글자 자리를 잰다.
+        /// 누를 때 한 번만 부르므로(매 프레임 아님) 글을 잘라 재도 괜찮다.
+        /// </summary>
+        public static int ArrowClick(UiRect r, string text, TextAnchor anchor, float logicalX)
+        {
+            if (string.IsNullOrEmpty(text)) return 0;
+            int left = text.IndexOf('◀'), right = text.LastIndexOf('▶');
+            if (left < 0 && right < 0) return 0;
+            var st = Style(1, anchor);
+            float s = Scale;
+            float full = st.CalcSize(TempContent(text)).x / s;
+            float x0 = anchor == TextAnchor.MiddleLeft ? r.X + 8 : anchor == TextAnchor.MiddleRight ? r.X + r.W - full : r.X + (r.W - full) * 0.5f;
+            float arrowW = st.CalcSize(TempContent("◀")).x / s;
+            float leftX = left < 0 ? float.NaN : x0 + st.CalcSize(TempContent(text.Substring(0, left))).x / s + arrowW * 0.5f;
+            float rightX = right < 0 ? float.NaN : x0 + st.CalcSize(TempContent(text.Substring(0, right))).x / s + arrowW * 0.5f;
+            return ArrowClickRules.Direction(logicalX, leftX, rightX, arrowW);
+        }
+
         public static void Item(UiRect r, string text, bool selected, bool enabled, TextAnchor anchor)
         {
             if (selected) UiSkin.SelectBar(ToScreen(r), Scale); // 왼쪽 표시 막대: 고른 칸이 색만으로 구분되지 않게
