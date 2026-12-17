@@ -86,7 +86,9 @@ namespace BrambleSong.UI
         public static void Panel(UiRect r)
         {
             // 모든 메뉴 창은 같은 나무 테 판 (UiSkin 한곳에서 모양을 정한다).
-            UiSkin.Frame(ToScreen(r), Scale);
+            var sr = ToScreen(r);
+            HudZones.Mark(sr); // 판 자리를 적어 겹침을 잡는다(HudZones)
+            UiSkin.Frame(sr, Scale);
         }
 
         /// <summary>예전 판(얇은 선). 새 판으로 바꾼 뒤 한 버전 남긴다 (작업 규칙 9번).</summary>

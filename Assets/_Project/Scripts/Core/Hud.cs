@@ -93,6 +93,7 @@ namespace BrambleSong
             var fill = UiSkin.PanelFill;
             fill.a = Mathf.Clamp01(alpha + 0.16f); // 테가 생겨 글이 판 안에 갇히므로 판을 조금 더 진하게
             float s = UiScale;
+            HudZones.Mark(r); // 판 자리를 적어 겹침을 잡는다(HudZones)
             // 한 줄짜리 작은 칸은 얇은 테 (두꺼운 테가 안쪽 글·키 판을 가리지 않게)
             if (r.height < UiSkin.ThinFrameBelow * s) UiSkin.ThinFrame(r, s, fill);
             else UiSkin.Frame(r, s, fill);
