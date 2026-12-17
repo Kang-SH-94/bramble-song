@@ -76,6 +76,34 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SpecialTableIsSound()
+        {
+            // 특별 궁합 표: Id(저장에 들어감)는 겹치지 않고, 라비는 모두 있는 종이며, 곡마다 여는 길이 하나뿐이다.
+            var ids = new HashSet<int>();
+            var songs = new HashSet<BandSongId>();
+            foreach (var sp in BandSongUnlocks.Special)
+            {
+                Assert.IsTrue(ids.Add(sp.Id), "특별 궁합 Id " + sp.Id + " 겹침");
+                Assert.IsTrue(songs.Add(sp.Song), sp.Song + ": 특별 궁합 둘이 같은 곡");
+                Assert.IsNull(BandSongUnlocks.ComboFor(sp.Song), sp.Song + ": 기본 궁합과 특별 궁합이 같은 곡을 연다");
+                Assert.IsNotNull(BandScoreBook.Get(sp.Song), sp.Song + ": 완성곡이어야 한다");
+                Assert.GreaterOrEqual(sp.Species.Length, 2);
+                foreach (var species in sp.Species)
+                    Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
+            }
+            Assert.AreEqual(5, BandSongUnlocks.Special.Length);
+        }
+
+        [Test]
+        public void AllScoreSongsButFestivalStartLocked()
+        {
+            var s = new SaveData();
+            foreach (var id in BandSongBook.Order)
+                if (BandScoreBook.Get(id) != null && id != BandSongId.Festival)
+                    Assert.IsFalse(BandSongBook.IsUnlocked(s, id), id + "는 처음엔 잠겨 있다");
+        }
+
+        [Test]
         public void OldSaveGetsEmptySpecialList()
         {
             var old = new SaveData { FoundSpecialCombos = null };

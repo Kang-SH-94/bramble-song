@@ -962,7 +962,9 @@ namespace BrambleSong.Village
         public static string SongName(BandSongId id)
         {
             var song = BandSongBook.Get(id);
-            string ko = id == BandSongId.Festival ? "마을 축제" : id == BandSongId.MoonLullaby ? "달빛 자장가" : id == BandSongId.ForestRun ? "숲길 달리기" : id == BandSongId.RainyTeahouse ? "비 오는 찻집" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
+            // 완성곡은 악보에 적힌 한국어 제목을 기본값으로 쓴다(곡이 늘 때마다 여기 고치지 않게).
+            var score = BandScoreBook.Get(id);
+            string ko = score != null ? score.TitleKo : id == BandSongId.Festival ? "마을 축제" : id == BandSongId.MoonLullaby ? "달빛 자장가" : id == BandSongId.ForestRun ? "숲길 달리기" : id == BandSongId.RainyTeahouse ? "비 오는 찻집" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
             return VillageText.Get(song.NameKey, ko);
         }
 

@@ -883,6 +883,23 @@ band.song.festival	마을 축제	Village Fair	村祭り	村庄庆典
 band.song.moonlullaby	달빛 자장가	Moonlight Lullaby	月明かりの子守唄	月光摇篮曲
 band.song.forestrun	숲길 달리기	Forest Run	森の小道を駆けて	林间奔跑
 band.song.rainyteahouse	비 오는 찻집	Rainy Tea House	雨の喫茶店	雨天茶馆
+band.song.marketgroove	장터 그루브	Market Groove	市場のグルーヴ	集市律动
+band.song.hillmarch	언덕 위 행진	March on the Hill	丘の上の行進	山丘进行曲
+band.song.homefields	고향 들판	Home Fields	ふるさとの野原	故乡田野
+band.song.roundsong	돌림노래	Round Song	輪唱	轮唱曲
+band.song.starsolo	별빛 독주	Starlight Solo	星明かりの独奏	星光独奏
+band.song.firststage	첫 무대	First Stage	はじめての舞台	初次登台
+band.song.fireflypath	반딧불 밤길	Firefly Path	ホタルの夜道	萤火夜路
+band.song.caveoath	동굴의 맹세	Oath of the Cave	洞窟の誓い	洞窟之誓
+band.song.acornhideseek	도토리 숨바꼭질	Acorn Peekaboo	どんぐりかくれんぼ	橡果捉迷藏
+band.song.stormchase	폭풍 추격	Storm Chase	嵐の追跡	风暴追击
+band.song.brambletheme	덤불의 노래	Bramble Song	茂みの歌	灌木之歌
+band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
+band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
+band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏
+band.special.storm	폭풍 사냥꾼	Storm Hunters	嵐の狩人	风暴猎手
+band.special.bramble	덤불의 전설	Legend of the Bramble	茂みの伝説	灌木传说
+band.toast.new_special	특별 궁합을 이뤘어요: {0}	Special combo formed: {0}	特別な相性が生まれました: {0}	达成特别组合：{0}
 band.part.rhythm	리듬	Rhythm	リズム	节奏
 band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声

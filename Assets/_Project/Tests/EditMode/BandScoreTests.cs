@@ -133,6 +133,9 @@ namespace BrambleSong.Tests
                 var open = new SaveData();
                 var combo = BandSongUnlocks.ComboFor(id);
                 if (combo.HasValue) open.FoundCombos.Add((int)combo.Value);
+                var special = BandSongUnlocks.SpecialFor(id, BandSongUnlocks.Special);
+                if (special != null) open.FoundSpecialCombos.Add(special.Id);
+                Assert.IsTrue(combo.HasValue || special != null || id == BandSongId.Festival, id + ": 마을 축제 말고는 궁합으로 열린다");
                 Assert.IsTrue(BandSongBook.IsUnlocked(open, id), id + ": 궁합을 찾으면 열림");
                 var notes = new List<BandNote>();
                 BandScoreBook.ToNotes(sc, members, notes);

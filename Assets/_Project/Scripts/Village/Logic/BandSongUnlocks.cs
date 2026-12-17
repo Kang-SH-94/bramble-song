@@ -26,9 +26,17 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 특별 궁합 표. 새 테마곡을 미리듣기로 승인받은 뒤 한 줄씩 더한다(Id는 끝에만, 숫자를 직접).
+        /// 짝은 서로 사연이 있는 라비끼리(길들이기 조건으로 묶인 짝, 같은 빛·같은 사냥터)라 이름만 봐도 왜 함께인지 읽힌다.
         /// </summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
-        public static readonly BandSpecialCombo[] Special = new BandSpecialCombo[0];
+        public static readonly BandSpecialCombo[] Special =
+        {
+            new BandSpecialCombo { Id = 1, Species = new[] { "deer", "moth" }, Song = BandSongId.FireflyPath, NameKey = "band.special.firefly" },
+            new BandSpecialCombo { Id = 2, Species = new[] { "wolf", "bear" }, Song = BandSongId.CaveOath, NameKey = "band.special.cave" },
+            new BandSpecialCombo { Id = 3, Species = new[] { "rabbit", "squirrel" }, Song = BandSongId.AcornHideSeek, NameKey = "band.special.acorn" },
+            new BandSpecialCombo { Id = 4, Species = new[] { "hawk", "panther" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
+            new BandSpecialCombo { Id = 5, Species = new[] { "songbird", "wisp" }, Song = BandSongId.BrambleTheme, NameKey = "band.special.bramble" },
+        };
 
         /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>
         public static BandCombo? ComboFor(BandSongId song)
@@ -38,6 +46,12 @@ namespace BrambleSong.Logic
                 case BandSongId.MoonLullaby: return BandCombo.NightChorus;   // 밤의 합창 → 달빛 자장가
                 case BandSongId.ForestRun: return BandCombo.BigBeat;         // 큰 박자 → 숲길 달리기
                 case BandSongId.RainyTeahouse: return BandCombo.Duet;        // 이중주 → 비 오는 찻집
+                case BandSongId.MarketGroove: return BandCombo.Groove;       // 그루브 → 장터 그루브
+                case BandSongId.HillMarch: return BandCombo.FullBand;        // 풀 편성 → 언덕 위 행진
+                case BandSongId.HomeFields: return BandCombo.Hometown;       // 고향 → 고향 들판
+                case BandSongId.RoundSong: return BandCombo.OneVoice;        // 한목소리 → 돌림노래
+                case BandSongId.StarSolo: return BandCombo.StarSolo;         // 금빛 독주 → 별빛 독주
+                case BandSongId.FirstStage: return BandCombo.SongMatch;      // 곡과 어울림 → 첫 무대
                 default: return null;
             }
         }

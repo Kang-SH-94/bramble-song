@@ -553,12 +553,18 @@ namespace BrambleSong.Village
                 // 이번 공연으로 새로 열린 곡을 알리려고, 공연 전에 잠겨 있던 곡을 적어 둔다(궁합 발견 = 새 곡, BandSongUnlocks).
                 var lockedBefore = new List<BandSongId>();
                 foreach (var id in BandSongBook.Order) if (!BandSongBook.IsUnlocked(save, id)) lockedBefore.Add(id);
+                int specialBefore = save.FoundSpecialCombos != null ? save.FoundSpecialCombos.Count : 0;
                 if (BandRules.Perform(save, songId, new SeededRandom(save.Day * 4517 + 29), tmpMembers, Combos, newCombos, mult, out coins, out ups) == ConcertResult.Played)
                 {
                     RewardGiven = true;
                     RewardCoins = coins;
                     ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
                     foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
+                    // 특별 궁합은 Perform이 저장 끝에 덧붙이므로, 늘어난 만큼이 이번에 처음 이룬 것이다.
+                    for (int k = specialBefore; save.FoundSpecialCombos != null && k < save.FoundSpecialCombos.Count; k++)
+                        foreach (var sp in BandSongUnlocks.Special)
+                            if (sp.Id == save.FoundSpecialCombos[k])
+                                ResultNotes.Add(VillageText.Format("band.toast.new_special", "특별 궁합을 이뤘어요: {0}", VillageText.Get(sp.NameKey, sp.NameKey)));
                     foreach (var id in lockedBefore)
                         if (BandSongBook.IsUnlocked(save, id)) ResultNotes.Add(VillageText.Format("band.toast.new_song", "새 곡이 열렸어요: {0}", StagePanel.SongName(id)));
                     if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
