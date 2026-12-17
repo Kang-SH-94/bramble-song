@@ -17,6 +17,9 @@ namespace BrambleSong
         private ChordSpan[] startChords;
         private readonly ChordSpan[][] moodChords = new ChordSpan[3][];
         private readonly int[] moodBaseMidi = new int[3];
+        // 기분마다 곡의 으뜸음(C=0)과 단조인지. 내 대답 음을 그 조 안에서 고른다(GestureCry.AnswerMidiInKey).
+        private readonly int[] moodTonic = new int[3];
+        private readonly bool[] moodMinor = new bool[3];
         private readonly double[] moodStepSeconds = new double[3];
         private readonly PhraseNote[] phraseBuffer = new PhraseNote[PhraseBook.MaxNotes];
         /// <summary>판정 종·막힌 음·끝 화음 같은 곡 장식 소리(CalmCueBook)를 채울 칸.</summary>
@@ -53,6 +56,10 @@ namespace BrambleSong
                 moodChords[m] = PhraseBook.ChordsPerBeat(song.Chords);
                 var pitches = song.MelodyPitches;
                 moodBaseMidi[m] = pitches != null && pitches.Length > 0 ? pitches[0] : 60;
+                // 첫 화음을 곡의 으뜸 화음으로 본다(달래기 곡은 모두 으뜸 화음으로 시작한다).
+                var first = moodChords[m][0];
+                moodTonic[m] = first.Root;
+                moodMinor[m] = IsMinor(first);
                 moodStepSeconds[m] = song.StepSeconds;
             }
             startChords = moodChords[(int)session.CurrentMood];
@@ -90,6 +97,15 @@ namespace BrambleSong
             snapped = origin + beat * spb;
             chord = PhraseBook.ChordAt(table, System.Math.Max(0, beat));
             return true;
+        }
+
+        /// <summary>화음이 단3도(3반음)를 갖고 장3도(4반음)는 없으면 단조 화음으로 본다.</summary>
+        private static bool IsMinor(ChordSpan chord)
+        {
+            bool m3 = false, M3 = false;
+            if (chord.Intervals != null)
+                foreach (int iv in chord.Intervals) { if (iv % 12 == 3) m3 = true; if (iv % 12 == 4) M3 = true; }
+            return m3 && !M3;
         }
 
         /// <summary>판정 시계 시각을 소리 장치 시각으로 바꾸고, 이미 지났으면 지금 바로로 당긴다.</summary>
@@ -169,13 +185,17 @@ namespace BrambleSong
             // 라비 부름과 안 맞게 들렸다(시험 소감 "음 하나가 너무 길게 느껴져"). 북은 예전처럼 북 토막.
             if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument != Instrument.Drum)
             {
-                int answerMidi = GestureCry.AnswerMidi(moodBaseMidi[mood], kind);
+                int answerMidi = moodChords[mood] != null
+                    ? GestureCry.AnswerMidiInKey(moodTonic[mood], moodMinor[mood], kind)
+                    : GestureCry.AnswerMidiInKey(moodBaseMidi[mood] % 12, false, kind);
                 if (sustainUntil > 0)
                 {
                     double held = System.Math.Max(GestureCry.AnswerSeconds, DspAt(sustainUntil) - start);
                     heldNoteHandle = AudioService.ScheduleNote(instrument, answerMidi, start, volume, held);
                 }
-                else AudioService.ScheduleNote(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
+                // 짧은 음 파일은 0.5초 넘게 울려서(오카리나) 정한 길이(AnswerSeconds)에서 부드럽게 끊는다.
+                // 왜: ScheduleNote(길이)는 짧은 음이면 길이를 무시하고 파일 끝까지 울려, 대답 음이 길게 끌렸다(12-17 소감 "음이 이상").
+                else AudioService.ScheduleNoteCut(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
                 return;
             }
             int n = PhraseBook.Render(kind, instrument, chord, moodBaseMidi[mood], moodStepSeconds[mood], phraseBuffer);

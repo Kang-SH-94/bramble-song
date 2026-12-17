@@ -42,6 +42,7 @@ namespace BrambleSong.Logic
         /// 내 대답 음 높이: 그 기분의 기준음을 먼저 67~78로 접고, 몸짓별 반음(라비 울음과 같은 높낮이 차이)을 더한다.
         /// 왜: 예전엔 더한 뒤에 범위로 접어서, 몸짓마다 옥타브가 따로 옮겨져 높낮이 순서가 뒤섞였다(높은 몸짓이 더 낮게 나는 경우).
         /// </summary>
+        [Obsolete("곡의 조 밖 음(반음 더하기)이 나온다. 대신 AnswerMidiInKey를 쓴다.")]
         public static int AnswerMidi(int baseMidi, PhraseKind kind)
         {
             int b = baseMidi;
@@ -53,6 +54,31 @@ namespace BrambleSong.Logic
         public static float PitchFor(PhraseKind kind)
         {
             return (float)Math.Pow(2.0, SemitonesFor(kind) / 12.0);
+        }
+
+        /// <summary>몸짓(PhraseKind 0~7)마다 대답 음의 음계 걸음(조 안의 몇 칸 위·아래). 높낮이 순서는 Semitones와 같다.</summary>
+        private static readonly int[] ScaleSteps = { -2, 0, 2, 3, -1, 1, 4, -4 };
+        private static readonly int[] MajorScale = { 0, 2, 4, 5, 7, 9, 11 };
+        private static readonly int[] MinorScale = { 0, 2, 3, 5, 7, 8, 10 };
+
+        public static int ScaleStepsFor(PhraseKind kind)
+        {
+            int i = (int)kind;
+            return i >= 0 && i < ScaleSteps.Length ? ScaleSteps[i] : 0;
+        }
+
+        /// <summary>
+        /// 내 대답 음 높이: 곡의 으뜸음(tonicPitchClass, C=0)을 67~78로 접고, 몸짓별로 그 조의 음계 안에서 몇 칸 옮긴다.
+        /// 왜: 예전엔 첫 가락 음에 반음(-4, +3 등)을 더해 조 밖 음이 났다. 바장조 곡에서 레♭·라♭이 울려 "음이 이상하다"는 소감(12-17).
+        /// </summary>
+        public static int AnswerMidiInKey(int tonicPitchClass, bool minor, PhraseKind kind)
+        {
+            int tonic = AnswerBaseLow + (((tonicPitchClass - AnswerBaseLow) % 12) + 12) % 12;
+            var scale = minor ? MinorScale : MajorScale;
+            int step = ScaleStepsFor(kind);
+            int octave = step >= 0 ? step / 7 : -((-step + 6) / 7);
+            int degree = step - octave * 7;
+            return tonic + octave * 12 + scale[degree];
         }
     }
 }
