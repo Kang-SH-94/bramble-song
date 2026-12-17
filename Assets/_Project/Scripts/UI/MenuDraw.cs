@@ -213,7 +213,7 @@ namespace BrambleSong.UI
         private static void DrawPlain(Rect rect, string text, GUIStyle style)
         {
             if (Event.current.type != EventType.Repaint) return;
-            style.Draw(rect, TempContent(text), false, false, false, false);
+            style.Draw(rect, TempContent(TextWrap.For(text, style, rect.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
         }
 
         private static GUIContent TempContent(string text)

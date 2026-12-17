@@ -44,5 +44,47 @@ namespace BrambleSong.Tests
             Assert.AreEqual("짧은 첫 줄\n둘째 줄은 조금\n더 길어요", r);
             Assert.AreEqual("빈 줄도\n\n그대로", WordWrapRules.WrapLines("빈 줄도\n\n그대로", 20, Len));
         }
+
+        [Test]
+        public void WrapText_korean_breaks_only_at_spaces()
+        {
+            string r = WordWrapRules.WrapText("대답 마디의 빈 박에 더 불어 보세요", 16, Len);
+            Assert.AreEqual(WordWrapRules.Wrap("대답 마디의 빈 박에 더 불어 보세요", 16, Len), r);
+        }
+
+        [Test]
+        public void WrapText_japanese_breaks_between_letters_but_keeps_punctuation_off_line_start()
+        {
+            // 도움말 소감: Unity 줄바꿈은 「。」를 다음 줄 맨 앞으로 보냈다.
+            string r = WordWrapRules.WrapText("あいうえお。かきくけこ", 5, Len);
+            Assert.AreEqual("あいうえ\nお。かきく\nけこ", r);
+            foreach (var line in r.Split('\n'))
+            {
+                Assert.LessOrEqual(line.Length, 5, line);
+                StringAssert.DoesNotStartWith("。", line);
+            }
+        }
+
+        [Test]
+        public void WrapText_chinese_keeps_quotes_with_their_words()
+        {
+            string r = WordWrapRules.WrapText("人们称它为“最初的歌”。", 6, Len);
+            foreach (var line in r.Split('\n'))
+            {
+                Assert.LessOrEqual(line.Length, 6, line);
+                StringAssert.DoesNotStartWith("”", line);
+                StringAssert.DoesNotStartWith("。", line);
+                StringAssert.DoesNotEndWith("“", line);
+            }
+            Assert.AreEqual("人们称它为“最初的歌”。", r.Replace("\n", ""));
+        }
+
+        [Test]
+        public void WrapText_keeps_given_breaks_and_short_text()
+        {
+            Assert.AreEqual("짧은 글", WordWrapRules.WrapText("짧은 글", 20, Len));
+            Assert.AreEqual("짧은 첫 줄\n둘째 줄은 조금\n더 길어요", WordWrapRules.WrapText("짧은 첫 줄\n둘째 줄은 조금 더 길어요", 8, Len));
+            Assert.AreEqual("Press E\nto open", WordWrapRules.WrapText("Press E to open", 8, Len));
+        }
     }
 }

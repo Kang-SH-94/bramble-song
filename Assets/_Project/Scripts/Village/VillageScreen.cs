@@ -440,7 +440,7 @@ namespace BrambleSong.Village
                 bubbleMeasure.text = bubbleText;
                 float maxW = 240 * s;
                 bubbleWidth = Mathf.Min(maxW, st.CalcSize(bubbleMeasure).x) + 2 * s;
-                bubbleHeight = st.CalcHeight(bubbleMeasure, bubbleWidth);
+                bubbleHeight = Hud.TextHeight(bubbleText, st, bubbleWidth); // 그릴 때와 같은 줄 나눔으로 잰다
             }
             float nx, ny;
             NeighborRules.PositionOf((NeighborId)bubbleNeighbor, out nx, out ny);
