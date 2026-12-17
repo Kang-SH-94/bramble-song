@@ -8,6 +8,9 @@
 //      같은 이름의 .bytes(PNG 바이트)도 찾는다: 지금 31종은 이 방식으로 Art/Portraits/Resources/RabiPortraits/ 에 있다(CREDITS.md, PortraitPngLoader).
 //   2) 픽셀 초상(임시본): 그림 원본 Art/Source/Portraits/<id>.txt 의 portrait.<id>.<부위> 층.
 //   3) 둘 다 없으면 게임 속 라비 그림(monster.<id>)을 정수배로 키워 쓴다. 대기 2장 + 달래기 몸짓 그림 + 뛰기·떨기.
+// 자세 그림(정면·경계·편안함·기쁨·노래): Resources/RabiPoses/<id>/<자세>.bytes 한 장짜리 그림(같은 320×256 캔버스).
+//   부르는 쪽이 PortraitPoseRules로 자세를 고르면 그 그림을 통째로 숨 쉬고 뛰게 그린다. 그림이 없는 종·자세는 옆모습(부위 층)으로 돌아간다.
+//   자세가 바뀔 때는 짧게 겹쳐 바꾼다(앞 그림이 사라지며 새 그림이 나타난다).
 // 그래서 31종 모두 언제나 무언가 보이고, 그림이 생기면 파일만 넣으면 바뀐다(코드 수정 없음). 자세한 법은 README "라비 초상" 절.
 //
 // 성능: 종이 바뀔 때만 그림을 찾아 배열에 담아 두고(문자열 합치기·Resources.Load는 그때만), 그릴 때는 계산과 DrawTexture뿐이다(작업 규칙 1번).
@@ -46,6 +49,16 @@ namespace BrambleSong
         private static float u = 1f;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float sx = 1f, mirrorX;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Sprite[] poseSprites = new Sprite[PoseCount];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static PortraitPoseKind shownPose, prevPose;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float poseChangedAt;
+        /// <summary>PortraitPoseKind 개수(Side 포함).</summary>
+        private const int PoseCount = 6;
+        /// <summary>숨 쉴 때 자세 그림이 위로 늘어나는 비율(부위가 없어 몸통만 따로 못 움직이니 통째로 아주 조금).</summary>
+        private const float PoseBreathStretch = 0.012f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -62,6 +75,9 @@ namespace BrambleSong
             u = 1f;
             sx = 1f;
             mirrorX = 0f;
+            System.Array.Clear(poseSprites, 0, poseSprites.Length);
+            shownPose = prevPose = PortraitPoseKind.Side;
+            poseChangedAt = -999f;
         }
 
         /// <summary>이 종에 따로 그린 초상(고퀄 또는 픽셀 층)이 있는지. 없으면 게임 그림을 키워 쓴다.</summary>
@@ -86,16 +102,65 @@ namespace BrambleSong
         /// </summary>
         public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed)
         {
+            Draw(box, id, time, reaction, reactionAge, silhouette, facingSeed, PortraitPoseKind.Side);
+        }
+
+        /// <summary>
+        /// poseKind: 보일 자세 그림(PortraitPoseRules가 고른다). 이 종에 그 그림이 없으면 옆모습으로 그린다.
+        /// </summary>
+        public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed, PortraitPoseKind poseKind)
+        {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(id)) return; // 그림은 Repaint 때만(Layout 때 두 번 그리지 않게)
             Load(id);
-            sx = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
+            float facing = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
             mirrorX = box.center.x;
             var pose = PortraitMotion.Compute(time, seed, reaction, reactionAge);
             var old = GUI.color;
-            if (silhouette) GUI.color = new Color(0f, 0f, 0f, 0.85f * old.a);
-            if (layered) DrawLayered(box, pose);
-            else DrawFallback(box, pose, time, reaction, reactionAge);
+            var baseColor = silhouette ? new Color(0f, 0f, 0f, 0.85f * old.a) : old;
+
+            // 자세가 바뀌면 바뀐 때를 적는다. 시계가 뒤로 갔으면(새 판) 겹침 없이 바로 보인다.
+            var want = poseSprites[(int)poseKind] != null ? poseKind : PortraitPoseKind.Side;
+            if (want != shownPose)
+            {
+                prevPose = shownPose;
+                shownPose = want;
+                poseChangedAt = time;
+            }
+            if (time < poseChangedAt) poseChangedAt = time - (float)PortraitPoseRules.FadeSeconds;
+            float fade = PortraitPoseRules.FadeIn(time - poseChangedAt);
+
+            if (fade < 1f) DrawPose(box, prevPose, pose, time, reaction, reactionAge, facing, baseColor, 1f - fade);
+            DrawPose(box, shownPose, pose, time, reaction, reactionAge, facing, baseColor, fade);
             GUI.color = old;
+        }
+
+        /// <summary>한 자세를 불투명도 alpha로 그린다. 옆모습은 부위 층, 나머지는 자세 그림 한 장.</summary>
+        private static void DrawPose(Rect box, PortraitPoseKind kind, PortraitPose p, float time, PortraitReaction reaction, float age, float facing, Color baseColor, float alpha)
+        {
+            if (alpha <= 0f) return;
+            GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * alpha);
+            // 정면 그림은 좌우로 뒤집으면 어색하다(눈·무늬 자리가 바뀐다): 늘 그대로.
+            sx = kind == PortraitPoseKind.Front ? 1f : facing;
+            var sp = poseSprites[(int)kind];
+            if (kind != PortraitPoseKind.Side && sp != null) DrawWhole(box, sp, p);
+            else if (layered) DrawLayered(box, p);
+            else DrawFallback(box, p, time, reaction, age);
+        }
+
+        /// <summary>자세 그림 한 장: 숨은 위로 아주 조금 늘이고, 뛰기·떨기는 그림 전체를 옮긴다. 발밑은 칸 바닥에 붙인다.</summary>
+        private static void DrawWhole(Rect box, Sprite sp, PortraitPose p)
+        {
+            var tr = sp.textureRect;
+            u = PortraitMotion.MotionUnit(tr.height, true);
+            float k = Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom * u));
+            float w = tr.width * k, h = tr.height * k;
+            float stretch = 1f + PoseBreathStretch * p.BreathY;
+            float x0 = Mathf.Round(box.center.x - w / 2);
+            DrawShadow(x0 + w / 2, box.yMax, w * 0.62f, k, p.AllY);
+            float hh = h * stretch;
+            float x = x0 + p.AllX * u * k;
+            float y = box.yMax - hh - p.AllY * u * k;
+            BlitRect(sp, x, y, w, hh);
         }
 
         private static void DrawLayered(Rect box, PortraitPose p)
@@ -169,15 +234,19 @@ namespace BrambleSong
 
         private static void Blit(Sprite sp, float x, float y, float k)
         {
+            BlitRect(sp, x, y, sp.textureRect.width * k, sp.textureRect.height * k);
+        }
+
+        private static void BlitRect(Sprite sp, float x, float y, float w, float h)
+        {
             var tex = sp.texture;
             if (tex == null) return;
             var tr = sp.textureRect;
-            float w = tr.width * k;
             var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
             // 보는 쪽(sx): 칸 가운데 세로줄을 기준으로 좌우를 접는다. 음수면 텍스처 좌표를 뒤집어 그린다(그림을 따로 두지 않는다).
             float a = mirrorX + (x - mirrorX) * sx, b = mirrorX + (x + w - mirrorX) * sx;
             if (sx < 0) uv = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
-            GUI.DrawTextureWithTexCoords(new Rect(Mathf.Min(a, b), y, Mathf.Abs(b - a), tr.height * k), tex, uv);
+            GUI.DrawTextureWithTexCoords(new Rect(Mathf.Min(a, b), y, Mathf.Abs(b - a), h), tex, uv);
         }
 
         /// <summary>움직임 값(칸)을 텍스처 픽셀로. 픽셀 그림은 칸 단위로 반올림(반 칸은 번져 보인다), 매끈한 그림은 그대로 키운다.</summary>
@@ -225,6 +294,7 @@ namespace BrambleSong
                     altParts[i] = PortraitPngLoader.Load(folder + PartNames[i] + "_alt");
                 }
                 blinkHead = PortraitPngLoader.Load(folder + "head_blink");
+                LoadPoses(id);
                 return;
             }
 
@@ -247,6 +317,15 @@ namespace BrambleSong
 
             // 3) 게임 그림 키우기
             LoadFallback(id);
+        }
+
+        /// <summary>자세 그림(RabiPoses/&lt;id&gt;/&lt;자세&gt;.bytes)을 찾는다. 없는 자세는 null로 두어 옆모습으로 그린다.</summary>
+        private static void LoadPoses(string id)
+        {
+            if (!PortraitPoseRules.Enabled) return;
+            string folder = "RabiPoses/" + id + "/";
+            for (int i = 1; i < PoseCount; i++)
+                poseSprites[i] = PortraitPngLoader.Load(folder + PortraitPoseRules.FileName((PortraitPoseKind)i));
         }
 
         private static void LoadFallback(string id)
