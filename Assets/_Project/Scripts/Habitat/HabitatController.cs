@@ -452,6 +452,8 @@ namespace BrambleSong
             ExitHere = Exits.Near(Player.transform.position);
             NearExit = ExitHere != null;
             CheckPoleSeen();
+            CheckHiddenSeen();
+            CheckListenBroken();
 
             if (PlayInput.Cheer) Cheer();
             // R = 악기 꺼내기. E(살피기·줍기)와 키를 나눠 연주는 원할 때만 한다(사용자 요청: 덤불마다 연주가 템포를 끔).
@@ -604,6 +606,7 @@ namespace BrambleSong
         {
             if (!Sound.Raised) return;
             Sound.Lower();
+            targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;
             // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).
             SongWatch = null;
@@ -829,6 +832,56 @@ namespace BrambleSong
         private BushSpot targetProbeFor;
         // 좋아하는 악기로 이어 분 토막 수(덤불마다 새로). 몇 토막 이상 이어야 라비가 나온다(HiddenListenRules).
         private readonly PhraseStreak targetStreak = new PhraseStreak();
+        private int listenNeed;
+
+        /// <summary>지금 이어 불기를 받고 있는 숨은 덤불(없으면 null). 화면이 그 위에 진행 방울을 그린다.</summary>
+        public BushSpot ListenBush { get { return targetStreak.Count > 0 ? targetProbeFor : null; } }
+        public PhraseStreak ListenStreak { get { return targetStreak; } }
+        public int ListenNeed { get { return listenNeed; } }
+
+        /// <summary>숨은 라비가 좋아하는 악기를 알면 그 악기(도감 또는 이번에 알아냄), 모르면 null.</summary>
+        public Instrument? KnownLikedInstrument(BushSpot b)
+        {
+            if (b == null || b.TargetId == null) return null;
+            var spec = MonsterCatalog.Get(b.TargetId);
+            if (spec == null) return null;
+            if (save.DexFor(spec.Id).KnowsInstrument) return spec.LikedInstrument;
+            if (targetProbeFor == b && targetProbe != null && targetProbe.Found.HasValue) return targetProbe.Found.Value;
+            return null;
+        }
+
+        /// <summary>오늘 덤불이 좋아하는 가락을 알아냈는지(발밑 키에 표시한다).</summary>
+        public bool BushFavoriteKnown { get { return favoriteFound; } }
+
+        /// <summary>
+        /// 이어 불던 중 마감 박이 지나면 끊겼다고 그 덤불 위에 알린다. 예전엔 조용히 처음부터 다시 세서
+        /// 왜 안 나오는지 알 수 없었다(사용자 지적).
+        /// </summary>
+        private void CheckListenBroken()
+        {
+            if (targetStreak.Count <= 0 || Sound == null || !Sound.Raised) return;
+            if (!targetStreak.Expired(Sound.BeatPosition)) return;
+            int had = targetStreak.Count;
+            var b = targetProbeFor;
+            targetStreak.Reset();
+            if (b == null) return;
+            SayAt(Hud.Text("hidden.broken", "가락이 끊겼어요. 처음부터 다시 이어 불어요."), TopOf(b.Renderer, b.Pos, 1.4f));
+            PlayJournal.Write("숨은라비", "이어 불기 끊김 " + had + "/" + listenNeed);
+        }
+
+        /// <summary>숨은 덤불 곁(알아듣는 거리)에 처음 왔고 덤불이 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
+        private bool hiddenReported;
+
+        private void CheckHiddenSeen()
+        {
+            if (hiddenReported) return;
+            var t = HiddenTarget();
+            if (t == null || Vector2.Distance(Player.transform.position, t.Pos) > HabitatPhraseBook.TargetRange) return;
+            if (!FullyInView(t.Pos, 2f, 2f)) return;
+            hiddenReported = true;
+            // 받는 곳: TutorialFlow.OnSignal(HiddenBushSeen) → 한 번 카드 "tutorial.once.hidden".
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.HiddenBushSeen);
+        }
 
         /// <summary>숨은 괴물 덤불 앞에서 분 가락: 좋아하는 악기면 모습을 드러내 달래기가 열린다.</summary>
         private void ListenTarget(BushSpot b)
@@ -867,7 +920,9 @@ namespace BrambleSong
                     {
                         // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
                         int need = HiddenListenRules.RequiredPhrases(spec.Grade);
-                        int heard = targetStreak.Hear(Elapsed, Sound.PhraseSeconds);
+                        // 박 기준으로 센다: 앞 토막이 끝난 박 + 2박 안에 시작하면 이어진다(화면 박 점·덤불 위 막대와 같은 기준).
+                        int heard = targetStreak.HearAtBeat(Sound.LastStartBeat);
+                        listenNeed = need;
                         PlayJournal.Write("숨은라비", spec.Id + " " + HintText.InstrumentName(inst) + " 이어 불기 " + heard + "/" + need);
                         if (heard < need)
                         {
@@ -1318,7 +1373,7 @@ namespace BrambleSong
             return true;
         }
 
-        private BushSpot HiddenTarget()
+        public BushSpot HiddenTarget()
         {
             BushSpot best = null;
             float bd = float.MaxValue;

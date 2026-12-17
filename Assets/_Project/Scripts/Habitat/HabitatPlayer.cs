@@ -18,6 +18,8 @@ namespace BrambleSong
         public Instrument Instrument { get; private set; }
         /// <summary>마지막으로 분 토막과 그 시각(게임 시간). 글자 화면이 그 칸을 밝힌다.</summary>
         public PhraseKind LastPhrase { get; private set; }
+        /// <summary>방금 분 토막이 시작되는 박(반주 첫 박부터 센 위치). 숨은 라비 이어 불기를 박으로 센다.</summary>
+        public double LastStartBeat { get; private set; }
         public float LastAt { get; private set; } = -10;
         /// <summary>최근 토막(오래된 것부터, 최대 RecentMax개). 악보 곡을 알아보는 데 쓴다.</summary>
         public readonly List<PhraseKind> Recent = new List<PhraseKind>(RecentMax + 1);
@@ -133,6 +135,7 @@ namespace BrambleSong
             double start = System.Math.Max(NextHalfBeat(Now + 0.03), busyUntil);
             Emit(kind, Instrument, backing.BaseMidi, start, HabitatPhraseBook.PlayerVolume);
             busyUntil = start + HabitatPhraseBook.PhraseBeats * SecondsPerBeat;
+            LastStartBeat = (start - anchor) / SecondsPerBeat;
             LastPhrase = kind;
             LastAt = gameTime;
             Recent.Add(kind);
