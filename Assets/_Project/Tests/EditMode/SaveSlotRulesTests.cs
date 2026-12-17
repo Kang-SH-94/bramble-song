@@ -13,6 +13,8 @@ namespace BrambleSong.Tests
             Assert.AreEqual("save.json", SaveSlotRules.FileName(SaveSlotRules.AutoSlot));
             Assert.AreEqual("save.tmp", SaveSlotRules.TempName(SaveSlotRules.AutoSlot));
             Assert.AreEqual("save.broken.json", SaveSlotRules.BrokenName(SaveSlotRules.AutoSlot));
+            Assert.AreEqual("tutorial.json", SaveSlotRules.TutorialName(SaveSlotRules.AutoSlot), "옛 튜토리얼 진행도 자동 칸 것으로 읽는다");
+            Assert.IsNull(SaveSlotRules.TutorialName(SaveSlotRules.TotalCount));
         }
 
         [Test]
@@ -34,6 +36,7 @@ namespace BrambleSong.Tests
                 Assert.IsTrue(seen.Add(SaveSlotRules.FileName(i)), "저장 " + i);
                 Assert.IsTrue(seen.Add(SaveSlotRules.TempName(i)), "임시 " + i);
                 Assert.IsTrue(seen.Add(SaveSlotRules.BrokenName(i)), "깨짐 " + i);
+                Assert.IsTrue(seen.Add(SaveSlotRules.TutorialName(i)), "튜토리얼 " + i);
             }
         }
 
