@@ -177,14 +177,19 @@ namespace BrambleSong.Tests
         [Test]
         public void WorkshopEffectsMatchRules()
         {
-            // 악기·악기 등급은 목동 레벨로 연다(ShepherdLevelRules). 공방 단계 설명에 특정 악기를 적으면
-            // "공방을 안 올렸는데 하프를 만들 수 있다"처럼 실제 규칙과 어긋난다(사용자 지적 버그).
+            // 공방 단계 설명은 실제 규칙과 맞아야 한다: 그 레벨에 만들 수 있게 되는 악기만 적는다.
+            // 버그: 악기를 목동 레벨로 열던 때 "공방 2레벨: 하프"가 남아 "공방을 안 올렸는데 하프를 만든다"는 지적이 나왔다.
             var t = Load();
             for (int level = 1; level <= BuildingRules.MaxLevel; level++)
             {
                 string en = t.Get(VillageRules.EffectKey(BuildingId.Workshop, level), Language.English).ToLowerInvariant();
-                StringAssert.DoesNotContain("harp", en, "공방 " + level + "레벨 설명");
-                StringAssert.DoesNotContain("drum", en, "공방 " + level + "레벨 설명");
+                Assert.AreEqual(BuildingRules.WorkshopLevelFor(Instrument.Harp) == level, en.Contains("harp"), "공방 " + level + "레벨 설명의 하프");
+                Assert.AreEqual(BuildingRules.WorkshopLevelFor(Instrument.Drum) == level, en.Contains("drum"), "공방 " + level + "레벨 설명의 북");
+                for (int v = 2; v <= InstrumentVersionRules.Count; v++)
+                {
+                    string word = v == InstrumentVersionRules.Electric ? "electric" : "synthesizer";
+                    Assert.AreEqual(InstrumentVersionRules.WorkshopLevelFor(v) == level, en.Contains(word), "공방 " + level + "레벨 설명의 " + word);
+                }
             }
         }
     }

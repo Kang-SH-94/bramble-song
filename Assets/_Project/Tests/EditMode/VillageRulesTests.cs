@@ -80,11 +80,9 @@ namespace BrambleSong.Tests
             for (int i = 0; i < 5; i++) s.AddMaterial((CraftMaterial)i, 50);
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, VillageRules.CheckCraft(s, Instrument.Drum));
             s.SetLevel(BuildingId.Workshop, 1);
-            // 12-17 규칙 변경: 악기는 목동 레벨로 연다(북 Lv2, 하프 Lv3).
-            Assert.AreEqual(UpgradeResult.NeedsLevel, VillageRules.CheckCraft(s, Instrument.Drum));
-            s.ShepherdExp = ShepherdLevelRules.TotalFor(2);
+            // 12-17 사용자 결정: 악기는 공방 단계로 연다(북 1, 하프 2).
             Assert.AreEqual(UpgradeResult.Done, VillageRules.CheckCraft(s, Instrument.Drum));
-            Assert.AreEqual(UpgradeResult.NeedsLevel, VillageRules.CheckCraft(s, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, VillageRules.CheckCraft(s, Instrument.Harp));
             Assert.AreEqual(UpgradeResult.AlreadyOwned, VillageRules.CheckCraft(s, Instrument.Flute));
             Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Drum));
             Assert.AreEqual(UpgradeResult.AlreadyOwned, VillageRules.CheckCraft(s, Instrument.Drum));

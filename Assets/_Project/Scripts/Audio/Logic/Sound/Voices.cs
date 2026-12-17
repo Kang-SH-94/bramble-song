@@ -32,6 +32,9 @@ namespace BrambleSong.Logic.Sound
         EPiano = 21,    // 녹음 전자 피아노(TX81Z 피아노 1, SampleLibrary). 2단계 하프. 없으면 Kalimba
         SynthLead = 22, // 부드러운 신스(두 겹 사각파를 낮은 쪽만). 3단계 피리·하프
         ElectricOrgan = 23, // 전자 오르간(배음 넷 + 누를 때 짧은 딸깍). 2단계 피리
+        DrumMachine = 24,   // 전자 드럼(드럼 머신): 둥 = 킥, 딱 = 스네어, 탁 = 박수, 그 밖 높이는 전자 탐. 전자 버전 북
+        SynthDrum = 25,     // 신스 드럼: 음 높이가 있는 짧은 신스 소리(사각파 조금 + 사인). 신시사이저 버전 북
+        SynthPluck = 26,    // 뜯는 신스: 배음이 빨리 닫히는 톱니파 두 겹. 신시사이저 버전 하프
     }
 
     public static class Voices
@@ -48,6 +51,9 @@ namespace BrambleSong.Logic.Sound
                 case Voice.EPiano: return 1.1;
                 case Voice.SynthLead: return 0.25;
                 case Voice.ElectricOrgan: return 0.15;
+                case Voice.DrumMachine: return 0.45;
+                case Voice.SynthDrum: return 0.4;
+                case Voice.SynthPluck: return 1.0;
                 case Voice.Ocarina: return 0.15;
                 case Voice.Bell: return 2.5;
                 case Voice.MusicBox: return 1.8;
@@ -88,6 +94,9 @@ namespace BrambleSong.Logic.Sound
                 case Voice.Flute: Flute(buffer, hz, held, ref rng, 0.04f, true); break;
                 case Voice.SynthLead: SynthLead(buffer, hz, held); break;
                 case Voice.ElectricOrgan: ElectricOrgan(buffer, hz, held, ref rng); break;
+                case Voice.DrumMachine: DrumMachine(buffer, midi, hz, ref rng); break;
+                case Voice.SynthDrum: SynthDrum(buffer, midi, hz); break;
+                case Voice.SynthPluck: SynthPluck(buffer, hz); break;
                 case Voice.Hum: Flute(buffer, hz, held, ref rng, 0.01f, false); break;
                 case Voice.Harp: PluckedString(buffer, hz, ref rng, 0.996, 3500, 0.5f); break;
                 case Voice.Pluck: PluckedString(buffer, hz, ref rng, 0.985, 2500, 0.65f); break;
@@ -193,6 +202,106 @@ namespace BrambleSong.Logic.Sound
                 if (env <= 0 && i > held) break;
                 b[i] = ((float)(s * 0.4) + click) * env;
             }
+        }
+
+        // 전자 드럼(드럼 머신). 북 곡의 네 줄(둥·덩·딱·탁 = PhraseBook.DrumLow/Mid/High/Slap)이 킥·탐·스네어·박수로 들리게 나눈다.
+        // 그 밖의 높이(대답 음 등)는 그 높이의 전자 탐이라 화음에 맞는 음도 낼 수 있다. 소리 규칙: 날카로운 고음은 거른다.
+        private static void DrumMachine(float[] b, double midi, double hz, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            int m = (int)Math.Round(midi);
+            if (m == BrambleSong.Logic.PhraseBook.DrumLow)
+            {
+                // 킥: 높이가 빠르게 내려가는 사인.
+                double p = 0;
+                for (int i = 0; i < b.Length; i++)
+                {
+                    double t = (double)i / sr;
+                    p += TwoPi * (48 + 90 * Math.Exp(-t * 28)) / sr;
+                    b[i] = (float)(Math.Sin(p) * Math.Exp(-t / 0.22) * 0.9);
+                }
+            }
+            else if (m == BrambleSong.Logic.PhraseBook.DrumHigh || m == BrambleSong.Logic.PhraseBook.DrumSlap)
+            {
+                // 스네어(딱): 소음 + 짧은 몸통 음. 박수(탁): 소음 세 번 빠르게 겹치기.
+                bool clap = m == BrambleSong.Logic.PhraseBook.DrumSlap;
+                var bp = new StateVariableFilter(clap ? 1400 : 2600, clap ? 1.2 : 0.8);
+                var soft = new OnePoleLowpass(6000);
+                for (int i = 0; i < b.Length; i++)
+                {
+                    double t = (double)i / sr;
+                    bp.Process(rng.NextSigned());
+                    double env;
+                    if (clap) env = t < 0.024 ? Math.Exp(-(t % 0.012) / 0.004) : Math.Exp(-(t - 0.024) / 0.09);
+                    else env = Math.Exp(-t / 0.07);
+                    double body = clap ? 0 : Math.Sin(TwoPi * 190 * t) * Math.Exp(-t / 0.05) * 0.45;
+                    b[i] = soft.Process((float)((bp.Band * 1.4 * env) + body)) * 0.85f;
+                }
+            }
+            else
+            {
+                // 전자 탐: 그 높이에서 살짝 위에서 내려오는 사인.
+                double p = 0;
+                for (int i = 0; i < b.Length; i++)
+                {
+                    double t = (double)i / sr;
+                    p += TwoPi * hz * (1 + 0.5 * Math.Exp(-t * 20)) / sr;
+                    b[i] = (float)(Math.Sin(p) * Math.Exp(-t / 0.15) * 0.85);
+                }
+            }
+            FadeEdges(b, 8, 200);
+        }
+
+        // 신스 드럼: 음 높이가 있는 짧은 소리. 사각파는 조금만 섞어 칩 소리처럼 날카롭지 않게 한다. 낮은 북(둥)은 킥을 겹친다.
+        private static void SynthDrum(float[] b, double midi, double hz)
+        {
+            int sr = SoundMath.SampleRate;
+            int m = (int)Math.Round(midi);
+            bool low = m <= BrambleSong.Logic.PhraseBook.DrumLow;
+            // 높은 줄일수록 짧게(딱·탁은 똑 끊기는 소리).
+            double decay = low ? 0.14 : m >= BrambleSong.Logic.PhraseBook.DrumSlap ? 0.05 : m >= BrambleSong.Logic.PhraseBook.DrumHigh ? 0.08 : 0.13;
+            // 둥 줄은 낮은 도(36) 높이로, 나머지는 그 음 높이 그대로.
+            double f0 = low ? SoundMath.MidiToHz(36) : hz;
+            var lp = new OnePoleLowpass(3200);
+            double p = 0, kp = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                p += TwoPi * f0 * (1 + 0.25 * Math.Exp(-t * 60)) / sr;
+                double s = Math.Sin(p) + 0.35 * Math.Sign(Math.Sin(p));
+                double v = s * Math.Exp(-t / decay) * Math.Min(1, t / 0.002);
+                if (low)
+                {
+                    kp += TwoPi * (48 + 90 * Math.Exp(-t * 28)) / sr;
+                    v = v * 0.35 + Math.Sin(kp) * Math.Exp(-t / 0.2) * 0.8;
+                }
+                b[i] = lp.Process((float)(v * 0.7));
+            }
+            FadeEdges(b, 8, 200);
+        }
+
+        // 뜯는 신스: 살짝 어긋난 두 겹 톱니파(배음 1~8). 높은 배음일수록 빨리 사라져 "뿅" 하고 맑게 잦아든다.
+        private static void SynthPluck(float[] b, double hz)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(0.004 * sr);
+            double p1 = 0, p2 = 0;
+            int top = Math.Max(1, Math.Min(8, (int)(7000 / hz)));
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                p1 += TwoPi * hz / sr;
+                p2 += TwoPi * hz * 1.004 / sr;
+                double s = 0;
+                for (int k = 1; k <= top; k++)
+                {
+                    double e = Math.Exp(-t * (3 + k * 2.2)) / k;
+                    s += e * (Math.Sin(k * p1) + 0.6 * Math.Sin(k * p2));
+                }
+                float env = i < attack ? (float)i / attack : 1f;
+                b[i] = (float)(s * 0.42) * env;
+            }
+            FadeEdges(b, 0, 200);
         }
 
         // Karplus-Strong: 소음 한 덩어리를 짧은 지연 줄에 넣고 평균을 내며 돌리면 줄 뜯는 소리가 된다.
