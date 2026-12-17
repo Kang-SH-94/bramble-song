@@ -27,6 +27,22 @@ namespace BrambleSong.UI
         public static readonly List<Func<bool>> EscBlockers = new List<Func<bool>>();
 
         public static bool IsPaused { get { return state.IsPaused; } }
+
+        /// <summary>소리 시계를 흐르게 붙잡는다(on) / 놓는다(off). 여는 쪽과 닫는 쪽이 짝을 맞춰 부른다.</summary>
+        public static void HoldAudioClock(bool on)
+        {
+            state.HoldAudioClock(on);
+            ApplyAudioPause();
+        }
+
+        /// <summary>지금 소리 시계를 붙잡은 화면이 있는가.</summary>
+        public static bool AudioClockHeld { get { return state.AudioClockHolds > 0; } }
+
+        private static void ApplyAudioPause()
+        {
+            // 왜 붙잡나: 멈춘 소리 시계에서는 예약한 박 소리가 일찍 울린다(PauseState.ListenerPaused).
+            AudioListener.pause = state.ListenerPaused;
+        }
         public static PauseReason Reasons { get { return state.Reasons; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -64,7 +80,8 @@ namespace BrambleSong.UI
             // 놀이 시간·물리를 멈춘다. 메뉴는 Time.unscaledDeltaTime과 AudioSettings.dspTime으로 움직인다.
             Time.timeScale = paused ? 0f : 1f;
             // 놀이 소리도 멈춘다. 메뉴 소리·배경음 재생기는 ignoreListenerPause = true라 계속 들린다.
-            AudioListener.pause = paused;
+            // 단, 리듬 테스트 화면이 소리 시계를 붙잡고 있으면 멈추지 않는다(HoldAudioClock).
+            ApplyAudioPause();
             if (GameInput.Gameplay != null)
             {
                 if (paused) GameInput.Gameplay.Disable();

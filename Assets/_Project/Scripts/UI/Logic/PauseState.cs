@@ -34,9 +34,26 @@ namespace BrambleSong.Logic
             return (Reasons & reason) != 0;
         }
 
+        /// <summary>일시정지 중에도 소리 시계를 흐르게 붙잡은 화면 수(리듬 테스트 화면, 소리 맞춤).</summary>
+        public int AudioClockHolds { get; private set; }
+
+        /// <summary>
+        /// AudioListener.pause를 켤지. 멈췄어도 소리 시계를 붙잡은 화면이 있으면 끈다.
+        /// 왜: Unity는 AudioListener.pause 동안 dspTime을 멈춘다. 멈춘 시계에 예약한 박 소리는 제 시각을 못 지키고
+        /// 예약 순간(0.25~0.5초 앞) 울려, 노래 테스트에서 소리가 화면·판정보다 0.2초 먼저 들렸다(달래기 로그 12-17).
+        /// </summary>
+        public bool ListenerPaused { get { return IsPaused && AudioClockHolds == 0; } }
+
+        /// <summary>소리 시계를 붙잡는다(on) / 놓는다(off). 여는 쪽과 닫는 쪽이 짝을 맞춰 부른다. 0 밑으로는 안 내려간다.</summary>
+        public void HoldAudioClock(bool on)
+        {
+            AudioClockHolds = System.Math.Max(0, AudioClockHolds + (on ? 1 : -1));
+        }
+
         public void Clear()
         {
             Reasons = PauseReason.None;
+            AudioClockHolds = 0;
         }
     }
 }

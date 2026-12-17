@@ -28,6 +28,25 @@ namespace BrambleSong.Tests
             Assert.IsFalse(p.Set(PauseReason.Title, true));
             Assert.IsFalse(p.Set(PauseReason.Menu, false));
         }
+
+        [Test]
+        public void RhythmTestScreenKeepsAudioClockRunningWhilePaused()
+        {
+            // 노래 테스트(타이틀 위, 늘 일시정지)에서 AudioListener.pause가 켜져 소리 시계가 멈췄고,
+            // 예약한 박 소리가 0.2초 일찍 울려 화면·판정과 어긋났다(달래기 로그 12-17).
+            var p = new PauseState();
+            p.Set(PauseReason.Title, true);
+            Assert.IsTrue(p.ListenerPaused, "평소 일시정지는 놀이 소리를 멈춘다");
+            p.HoldAudioClock(true);
+            Assert.IsFalse(p.ListenerPaused, "테스트 화면이 열려 있으면 소리 시계는 흘러야 한다");
+            p.Set(PauseReason.FocusLost, true);
+            p.Set(PauseReason.FocusLost, false);
+            Assert.IsFalse(p.ListenerPaused, "포커스를 잃었다 돌아와도 그대로");
+            p.HoldAudioClock(false);
+            Assert.IsTrue(p.ListenerPaused, "닫으면 다시 멈춘다");
+            p.HoldAudioClock(false);
+            Assert.AreEqual(0, p.AudioClockHolds, "0 밑으로 안 내려간다");
+        }
     }
 
     public class MenuCursorTests
