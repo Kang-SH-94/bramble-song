@@ -26,7 +26,16 @@ namespace BrambleSong
                 var c = go.AddComponent<HabitatController>();
                 go.AddComponent<HabitatScreen>().ctrl = c;
                 var root = GameRoot.Instance;
-                c.Begin(root, root.PendingHabitat, root.Day.CurrentSlot);
+                // 모든 들어가는 길이 지나는 입구에서 잠금을 한 번 더 본다(HabitatUnlockRules.SafeEntry). 걸리면 그 길이 검사를 빠뜨린 것: 일지에 남긴다.
+                var target = HabitatUnlockRules.SafeEntry(root.Save, root.PendingHabitat);
+                if (target != root.PendingHabitat)
+                {
+                    PlayJournal.Write("해금우회", "잠긴 " + root.PendingHabitat + "에 들어가려 함 → " + target + "로 바꿈");
+                    Debug.LogWarning("[해금] 잠긴 서식지로 가는 길이 잠금 검사를 빠뜨렸어요: " + root.PendingHabitat);
+                    HabitatZoneTravel.Set(0, ZoneExitKind.Village, null);
+                    root.PendingHabitat = target;
+                }
+                c.Begin(root, target, root.Day.CurrentSlot);
                 return go;
             };
         }

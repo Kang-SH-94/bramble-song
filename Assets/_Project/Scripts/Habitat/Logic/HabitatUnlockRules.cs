@@ -136,6 +136,16 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 서식지 화면이 실제로 열 곳. 잠긴 곳이면 늘 열린 빈터로 바꾼다.
+        /// 왜: 잠금은 지도·샛길 같은 들어가는 길마다 따로 검사해 왔다. 새 길(바로 가기·시험 키·흔적 우두머리 등)이 검사를 빠뜨리면
+        ///     잠긴 곳에 그대로 들어갔다("해금 조건 우회" 갈래). 이제 모든 길이 지나는 서식지 화면 입구 한 곳에서도 막는다.
+        /// </summary>
+        public static HabitatId SafeEntry(SaveData save, HabitatId h)
+        {
+            return IsOpen(save, h) ? h : HabitatId.Glade;
+        }
+
+        /// <summary>
         /// 조건을 다 채운 잠긴 서식지를 연다. 새로 열린 곳을 opened에 넣고(지도 알림용) 열린 곳이 있으면 true.
         /// 열기 순서는 샘가 → 늪 → 동굴로 이어지게, 앞 곳이 열려 있어야 다음 곳이 열린다.
         /// </summary>
