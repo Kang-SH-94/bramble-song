@@ -33,8 +33,6 @@ namespace BrambleSong.Village
         private BandDifficulty titleDiff;
         private int titleMods;
         private bool titlePractice;
-        private int resultStamp = -1;
-        private string resultRank, resultScore, resultCounts, resultCombo, resultBadge, retryLabel, closeLabel;
         private readonly string[] seatNames = new string[BandRules.MaxSeats];
         private readonly string[] seatPortraits = new string[BandRules.MaxSeats];
         private int seatStamp = -1;
@@ -42,6 +40,9 @@ namespace BrambleSong.Village
         public void Setup(BandConcert c)
         {
             concert = c;
+            // 결과 창이 나타나는 중에 누른 키는 연출 건너뛰기로 쓴다(BandConcert.UpdateResults가 먼저 묻는다)
+            c.ResultAnimating = () => resultWindow.Animating;
+            c.SkipResultAnimation = resultWindow.Skip;
         }
 
         private void OnGUI()
@@ -53,7 +54,11 @@ namespace BrambleSong.Village
             Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 마을을 살짝 어둡게 해서 노트에 눈이 가게
             DrawTop(view, s);
             DrawSeats(view, s);
-            if (concert.State == BandConcert.Phase.Playing) DrawLanes(view, s);
+            if (concert.State == BandConcert.Phase.Playing)
+            {
+                resultWindow.Reset(); // 다음 결과는 새로 연다(같은 점수로 다시 해도)
+                DrawLanes(view, s);
+            }
             else DrawResults(view, s);
         }
 
@@ -388,67 +393,12 @@ namespace BrambleSong.Village
             }
         }
 
-        // 결과창 "소리 맞춤 적용" 버튼 글(값이 바뀔 때만 새로 만든다).
-        private int offsetLabelFor = int.MinValue;
-        private string offsetLabel;
+        // 결과 창은 BandResultWindow가 그린다(악단·등급 도장·점수 올라가기·아이콘 카드, 사용자 요청: 글만 있는 창 고치기).
+        private readonly BandResultWindow resultWindow = new BandResultWindow();
 
         private void DrawResults(Rect view, float s)
         {
-            var ses = concert.Session;
-            int stamp = ses.Score * 7 + (concert.Interrupted ? 1 : 0) + (concert.NewBest ? 2 : 0) + concert.ResultNotes.Count * 131;
-            if (stamp != resultStamp)
-            {
-                resultStamp = stamp;
-                var r = concert.Result;
-                resultRank = concert.Interrupted ? "-" : BandPlaySession.RankText(r.Rank);
-                resultScore = concert.Interrupted ? "" : r.Score.ToString("N0");
-                resultCounts = Hud.Format("band.result.counts", "완벽 {0} · 좋아요 {1} · 놓침 {2} · 홀드 {3}",
-                    ses.Perfect, ses.Good, ses.Miss + ses.HoldBroken, ses.HoldDone);
-                resultCombo = Hud.Format("band.result.combo", "최대 콤보 {0}", ses.MaxCombo);
-                resultBadge = concert.Interrupted ? null
-                    : r.AllPerfect ? Hud.Text("band.result.all_perfect", "올 퍼펙트!")
-                    : r.FullCombo ? Hud.Text("band.result.full_combo", "풀 콤보!")
-                    : concert.NewBest ? Hud.Text("band.result.new_best", "최고 기록!") : null;
-                if (resultBadge != null && concert.NewBest && (r.FullCombo || r.AllPerfect))
-                    resultBadge += " " + Hud.Text("band.result.new_best", "최고 기록!");
-                retryLabel = Hud.Text("band.result.retry", "다시 하기") + " [" + PlayInput.KeyName("Interact") + "]";
-                closeLabel = Hud.Text("band.result.close", "무대로") + " [Esc]";
-            }
-            float w = Mathf.Min(view.width - 40 * s, 360 * s);
-            bool offerOffset = concert.SuggestedOffsetMs.HasValue;
-            float h = (150 + concert.ResultNotes.Count * 18 + (offerOffset ? 28 : 0)) * s;
-            var box = new Rect(Mathf.Round(view.center.x - w / 2), Mathf.Round(view.center.y - h / 2), w, h);
-            VillageGui.Frame(box);
-            float y = box.y + 12 * s;
-            VillageGui.Label(new Rect(box.x, y, box.width, 40 * s), resultRank, 36, TextAnchor.MiddleCenter, true, VillageGui.Gold);
-            y += 40 * s;
-            VillageGui.Label(new Rect(box.x, y, box.width, 18 * s), resultScore, 14, TextAnchor.MiddleCenter, true);
-            y += 20 * s;
-            if (resultBadge != null) VillageGui.Label(new Rect(box.x, y, box.width, 16 * s), resultBadge, 12, TextAnchor.MiddleCenter, true, VillageGui.Good);
-            y += 18 * s;
-            VillageGui.Label(new Rect(box.x + 10 * s, y, box.width - 20 * s, 16 * s), resultCounts, VillageGui.BodySize, TextAnchor.MiddleCenter);
-            y += 16 * s;
-            VillageGui.Label(new Rect(box.x + 10 * s, y, box.width - 20 * s, 16 * s), resultCombo, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
-            y += 18 * s;
-            for (int i = 0; i < concert.ResultNotes.Count; i++)
-            {
-                VillageGui.Label(new Rect(box.x + 10 * s, y, box.width - 20 * s, 16 * s), concert.ResultNotes[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Gold);
-                y += 18 * s;
-            }
-            if (offerOffset)
-            {
-                if (offsetLabelFor != concert.SuggestedOffsetMs.Value)
-                {
-                    offsetLabelFor = concert.SuggestedOffsetMs.Value;
-                    offsetLabel = Hud.Format("band.result.apply_offset", "소리 맞춤 {0}ms 적용", offsetLabelFor > 0 ? "+" + offsetLabelFor : offsetLabelFor.ToString());
-                }
-                if (VillageGui.Button(new Rect(box.center.x - 90 * s, y + 2 * s, 180 * s, 22 * s), offsetLabel)) concert.ApplySuggestedOffset();
-            }
-            float bw = 110 * s;
-            var retry = new Rect(box.center.x - bw - 4 * s, box.yMax - 30 * s, bw, 22 * s);
-            var close = new Rect(box.center.x + 4 * s, box.yMax - 30 * s, bw, 22 * s);
-            if (VillageGui.Button(retry, retryLabel)) concert.Retry();
-            if (VillageGui.Button(close, closeLabel)) concert.Close();
+            resultWindow.Draw(concert, view, s, titleText);
         }
     }
 }

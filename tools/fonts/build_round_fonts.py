@@ -22,8 +22,8 @@ FONTS = {"ko": "jua/Jua-Regular.ttf", "ja": "mplusrounded1c/MPLUSRounded1c-Bold.
 # 번역표 열 → 글꼴 (영어 2열은 ko 글꼴)
 COLUMNS = {"ko": (1, 2), "ja": (3,), "zh": (4,)}
 # 둥근 글꼴로 그리는 글의 키 (VisitResultWindow·TameResultWindow). check_fonts.py도 같은 표를 쓴다.
-ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|tame\.result\.ranch_value|monster\.[a-z0-9_]+\.name)$")
-EXTRA = "+0123456789! SABC"
+ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|band\.result\.title|band\.result\.title_stopped|tame\.result\.ranch_value|monster\.[a-z0-9_]+\.name)$")
+EXTRA = "+0123456789! SABC,-"
 
 
 def round_text(code):
