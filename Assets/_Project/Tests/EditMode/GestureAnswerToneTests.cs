@@ -3,6 +3,7 @@
 using BrambleSong.Logic;
 using NUnit.Framework;
 
+#pragma warning disable 618 // 옛 AnswerMidi(Obsolete)를 한 버전 남겨 두는 동안 그 규칙도 계속 검사한다
 namespace BrambleSong.Tests
 {
     public class GestureAnswerToneTests
