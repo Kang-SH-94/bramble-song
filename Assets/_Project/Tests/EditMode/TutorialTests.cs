@@ -180,6 +180,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HiddenBushCardShowsOnce()
+        {
+            // 숨은 덤불 곁에 처음 오면 부르는 법(좋아하는 악기, 박에 맞춰 이어 불기)을 한 번 알려 준다(사용자 요청).
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.HiddenBushSeen));
+            Assert.AreEqual("tutorial.once.hidden", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.HiddenBushSeen));
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };

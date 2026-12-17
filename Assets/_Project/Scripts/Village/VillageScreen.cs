@@ -282,12 +282,15 @@ namespace BrambleSong.Village
 
         // ---------- 매 프레임 ----------
 
+        // 자고 일어난 아침의 소식 창(수입·물어 온 재료·알에서 나온 라비)
+        private readonly MorningReportWindow morning = new MorningReportWindow();
+
         private void Update()
         {
             var root = GameRoot.Instance;
             if (root == null || walker == null) return;
             UpdateAmbientLight(root);
-            walker.InputLocked = openPanel != null || DexPanel.IsOpen || (concert != null && concert.Active);
+            walker.InputLocked = openPanel != null || DexPanel.IsOpen || morning.IsOpen || (concert != null && concert.Active);
             if (walker.InputLocked) lastPanelFrame = Time.frameCount;
             // 공연(리듬 놀이) 중: 키는 공연이 모두 맡는다(Esc 멈추기 포함). 멈춤 처리도 공연이 한다.
             // 공연을 닫은 그 프레임의 Esc·E가 다시 연 무대 창을 바로 닫지 않게 한 프레임 쉰다(Update 순서는 정해져 있지 않다).
@@ -308,6 +311,17 @@ namespace BrambleSong.Village
             if (openPanel != null)
             {
                 if (PlayInput.Back || PlayInput.Interact) ClosePanel();
+                return;
+            }
+
+            // 아침 소식 창: 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다.
+            if (morning.IsOpen)
+            {
+                if (PlayInput.Back || PlayInput.Interact || PlayInput.Confirm)
+                {
+                    if (!morning.Done) morning.Skip();
+                    else morning.Close();
+                }
                 return;
             }
 
@@ -581,6 +595,7 @@ namespace BrambleSong.Village
             DrawHud(view, s);
             // 멈춘 동안(일시정지 메뉴, 포커스 잃음)에는 창 버튼이 눌리지 않게 위 줄만 그린다.
             if (root.FocusPaused) return;
+            morning.Draw(view, s);
 
             if (openPanel != null)
             {
@@ -593,10 +608,11 @@ namespace BrambleSong.Village
                 if (close) ClosePanel();
                 else if (cabinPanel.SleepStarted)
                 {
-                    // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 아침 소식은 위쪽 알림으로 차례로 띄운다.
+                    // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 그 뒤 아침 소식 창(MorningReportWindow)을 띄운다.
                     cabinPanel.SleepStarted = false;
                     openPanel = null;
-                    for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
+                    if (cabinPanel.LastReport != null) morning.Open(cabinPanel.LastReport, ctx.Save);
+                    else for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
                     cabinPanel.ReportLines.Clear();
                     // 새 아침: 게시판에 새 의뢰를 붙이고 알린다.
                     if (RequestRules.Refill(ctx.Save))
