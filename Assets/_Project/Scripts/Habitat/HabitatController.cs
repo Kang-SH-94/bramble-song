@@ -226,6 +226,8 @@ namespace BrambleSong
         private readonly CalmVoice calmVoice = new CalmVoice();
         private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
         private VisitSummary summary;
+        /// <summary>들어올 때 만든 방문 조건(메아리 노래가 지금 나올 수 있는 라비를 가릴 때 다시 쓴다).</summary>
+        private VisitContext visitCtx;
 
         /// <summary>이번 나들이에서 지금까지 얻은 것(서식지 왼쪽 위 정보 창이 읽는다).</summary>
         public VisitSummary Summary { get { return summary; } }
@@ -253,6 +255,9 @@ namespace BrambleSong
             var ctx = MakeContext(root, time);
             // 구역 서식지에서만 "깊은 구역일수록 드문 라비" 규칙을 쓴다(지도 정찰은 구역을 모르니 -1 그대로).
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
+            // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
+            if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
+            visitCtx = ctx;
             Plan = EncounterRules.Plan(Habitat, ctx);
             // 지역 기억: 들어온 지역은 "가 봄"(지도에서 바로 가기). 왔던 지역에 다시 들어와도 처음 온 것처럼
             // 덤불·막힌 자리·재료 자리·노래 자리가 다시 생긴다(사용자 결정). 자리 그림을 만들기(Gates·Extras·덤불) 전에 지운다.
@@ -264,6 +269,17 @@ namespace BrambleSong
             }
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
+            // 흔적 덤불 곁에서 쉬고 다시 열린 구역: 그 덤불에 그 라비를 숨긴다(지금 나올 수 있을 때만).
+            string restSpecies;
+            int restSpot = HabitatZoneTravel.TakeRest(out restSpecies);
+            if (restSpot >= Habitat.Spots.Length) restSpot = -1;
+            bool restFound = false;
+            if (restSpot >= 0)
+            {
+                var rs = MonsterCatalog.Get(restSpecies);
+                var why = rs != null ? EncounterRules.Eligibility(rs, Habitat.Id, ctx) : null;
+                restFound = TraceRestRules.ForceTarget(Plan, Habitat.Spots[restSpot], restSpecies, why != null && why.Count == 0);
+            }
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
             // 첫 서식지는 목동 Lv5 전에는 길목지기도 없다(사나운 라비를 테이밍할 악기가 아직 없다).
             Guard = FierceGateRules.Allows(habitatId, ctx.ShepherdLevel) ? GuardRules.GuardFor(Habitat, root.Day.FledToday) : null;
@@ -280,6 +296,8 @@ namespace BrambleSong
             BuildBushes();
             var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
             var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side ? 0.5f : 1.5f));
+            // 쉬고 깨어나면 쉬던 덤불(뭍 칸) 곁에 선다.
+            if (restSpot >= 0) start = new Vector2(Habitat.Spots[restSpot].X + 0.5f, Habitat.Spots[restSpot].Y + 0.5f);
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
@@ -322,6 +340,18 @@ namespace BrambleSong
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
             if (Trail != null) TrailNote(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
+            if (restSpot >= 0)
+            {
+                // 쉬고 깨어났다: 쉬던 덤불이 흔들리며 그 라비가 숨은 것을 알린다(못 나왔으면 까닭 없이 알리기만).
+                string labi = HintText.MonsterName(restSpecies);
+                if (restFound && restSpot < Bushes.Count)
+                {
+                    Bushes[restSpot].RustleUntil = 6f;
+                    Reward(Hud.Format("habitat.rest.found", "{0}까지 쉬었어요. {1}가 덤불에 숨어들었어요!", HintText.TimeName(time), labi));
+                }
+                else Warn(Hud.Format("habitat.rest.missed", "{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어요.", HintText.TimeName(time), labi));
+                PlayJournal.Write("쉬기", HintText.TimeName(time) + "까지 쉼, " + restSpecies + (restFound ? " 숨음" : " 안 나옴"));
+            }
         }
 
         // ---------- 만들기 ----------
@@ -643,7 +673,52 @@ namespace BrambleSong
                 InspectBush(bush);
                 return;
             }
+            var restBush = RestBush();
+            if (restBush != null)
+            {
+                RestUntilTrace(restBush);
+                return;
+            }
             // 노래 자리(확성기)는 악기 키(R)로 꺼낸다. 안내 말풍선도 R로 보인다(PromptKeyRules).
+        }
+
+        /// <summary>
+        /// 쉬어 기다릴 수 있는 흔적 덤불: 살핀 흔적 덤불 가운데 "다른 시간대에 나와요" 흔적이고, 오늘 남은 시간대에 그 라비가 나오는 곳.
+        /// 저녁에 밤 흔적을 찾아도 구역을 나갔다 오면 밤이 지나 그 자리에 못 오던 문제(사용자 지적)를 푼다.
+        /// </summary>
+        private BushSpot RestBush()
+        {
+            if (Habitat.Map == null || !TraceRestRules.Enabled) return null;
+            Vector2 p = Player.transform.position;
+            BushSpot best = null;
+            float bd = BushReachRange;
+            foreach (var b in Bushes)
+            {
+                if (RestSlotOf(b) < 0) continue;
+                float d = Vector2.Distance(p, b.Pos);
+                if (d < bd) { bd = d; best = b; }
+            }
+            return best;
+        }
+
+        /// <summary>그 덤불에서 쉬면 깨어날 시간대(없으면 -1).</summary>
+        private int RestSlotOf(BushSpot b)
+        {
+            if (!b.Examined || b.TargetId != null || b.Trace == null || b.Trace.SpeciesId == null || b.Trace.Reason != AbsenceReason.WrongTime) return -1;
+            var spec = MonsterCatalog.Get(b.Trace.SpeciesId);
+            return spec != null ? TraceRestRules.RestSlot(root.Day.NextSlot, spec.Times) : -1;
+        }
+
+        /// <summary>그 시간대까지 쉰다: 그 사이 시간대를 써 버리고 같은 구역을 다시 열어, 쉬던 덤불에 그 라비를 숨긴다.</summary>
+        private void RestUntilTrace(BushSpot b)
+        {
+            int slot = RestSlotOf(b);
+            if (slot < 0) return;
+            root.Day.CurrentSlot = (TimeSlot)slot;
+            root.Day.NextSlot = slot + 1;
+            HabitatZoneTravel.SetRest(b.Index, b.Trace.SpeciesId);
+            // 시간은 위에서 직접 옮겼으니 MoveToZone은 시간을 더 쓰지 않는다. 같은 구역이라 도착 길은 상관없다(시작 자리는 덤불 곁).
+            MoveToZone(Habitat.Id, Habitat.Zone, ZoneExitKind.Village, false);
         }
 
         /// <summary>E가 닿는 거리(타일). 덤불 바로 곁에서만 살핀다(가락 HearRange 3.6보다 짧다).</summary>
@@ -1162,16 +1237,68 @@ namespace BrambleSong
                 Warn(Hud.Format("song.already", "{0}는 이번엔 이미 불었어요.", name));
                 return;
             }
+            // 메아리 노래: 흔적 라비 한 마리를 불러온다. 부를 라비·숨을 덤불이 없으면 곡을 쓴 것으로 치지 않는다.
+            if (id.Value == SongId.Echo && !EchoCallsTraced()) return;
             if (i < songUsed.Length) songUsed[i] = true;
             switch (id.Value)
             {
                 case SongId.Wind: WindSong = true; break;
                 case SongId.Plenty: plentyBonus = 1; break;
                 case SongId.Moon: MoonSong = true; break;
-                case SongId.Echo: if (Trail != null) Trail.RevealAll(); break;
+                case SongId.Echo: break; // EchoCallsTraced가 이미 라비를 숨겼다
             }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             Reward(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
+        }
+
+        /// <summary>
+        /// 메아리 노래(사용자 결정): 이 지역에서 흔적을 읽은 라비 가운데 지금 나올 수 있는 한 마리가 EchoChance 확률로
+        /// 이 구역 덤불 하나(라비가 숨은 적 없는 덤불, 다 살핀 덤불이어도 된다)에 숨는다. 덤불이 오래 흔들리고 위에 표시가 뜬다.
+        /// 부를 라비가 없거나 덤불이 없거나 확률에서 빠지면 까닭을 알리고 false(곡을 쓴 것으로 치지 않는다).
+        /// </summary>
+        private bool echoTried;
+
+        private bool EchoCallsTraced()
+        {
+            var hidden = new List<string>();
+            foreach (var b in Bushes) if (b.TargetId != null && !b.Done) hidden.Add(b.TargetId);
+            string pick = Habitat.Map == null ? null : TraceRestRules.EchoPick(TraceRestRules.TracedIn(save, Habitat.Id, Habitat.Zone), hidden,
+                id => { var sp = MonsterCatalog.Get(id); var why = sp != null ? EncounterRules.Eligibility(sp, Habitat.Id, visitCtx) : null; return why != null && why.Count == 0; });
+            if (pick == null)
+            {
+                Warn(Hud.Text("song.echo.none", "이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요."));
+                return false;
+            }
+            var free = new List<BushSpot>();
+            foreach (var b in Bushes) if (b.TargetId == null) free.Add(b); // 라비가 숨었던 자리는 쓰지 않는다
+            if (free.Count == 0)
+            {
+                Warn(Hud.Text("song.echo.no_bush", "라비가 숨을 덤불이 없어요."));
+                return false;
+            }
+            // 실패하면 이 구역 방문에서는 다시 굴리지 못한다(계속 다시 불면 결국 100%가 된다). 다른 구역·쉬고 나면 새 방문이라 다시 된다.
+            if (echoTried)
+            {
+                Warn(Hud.Text("song.echo.tried", "이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가거나 쉬고 나서 불어 보세요."));
+                return false;
+            }
+            echoTried = true;
+            // 난수는 늘 두 번 뽑는다(성공·실패와 상관없이 뒤 결과가 같게).
+            bool hit = random.NextDouble() < TraceRestRules.EchoChance;
+            var best = free[(int)(random.NextDouble() * free.Count) % free.Count];
+            if (!hit)
+            {
+                Warn(Hud.Format("song.echo.missed", "메아리가 {0}에게 닿지 않았어요. 다른 지역에 가거나 쉬고 나서 다시 불어 보세요.", HintText.MonsterName(pick)));
+                PlayJournal.Write("곡", "메아리 노래: " + pick + " 불러오기 실패");
+                return false;
+            }
+            best.TargetId = pick;
+            best.Done = false;
+            best.RustleUntil = Elapsed + 10f;
+            Gains.Add(Hud.Text("gain.herd_straggler", "여기 숨었어요!"), best.Pos.x, best.Pos.y, Elapsed);
+            Reward(Hud.Format("song.echo.called", "메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.", HintText.MonsterName(pick)));
+            PlayJournal.Write("곡", "메아리 노래: " + pick + " 불러옴");
+            return true;
         }
 
         /// <summary>반딧불 합창: 이번 방문 동안 숨은 괴물 덤불이 어디서든 흔들려 보인다(바람의 노래와 같은 효과).</summary>
@@ -1414,6 +1541,9 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Bush, reach.TargetId != null && !reach.Done
                     ? Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기")
                     : Hud.Text("habitat.prompt.bush", "덤불 살피기"));
+            var restBush = RestBush();
+            if (restBush != null)
+                return Prompt(HabitatPrompt.Rest, Hud.Format("habitat.prompt.rest", "{0}까지 쉬기", HintText.TimeName((TimeSlot)RestSlotOf(restBush))));
             // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
             if (SomethingHears(p)) return Prompt(HabitatPrompt.Play, Hud.Text("habitat.prompt.play", "악기 꺼내기"));
             return null;
@@ -1708,6 +1838,8 @@ namespace BrambleSong
                 }
                 AudioService.PlaySfx(SoundKeys.Clue);
                 TrailNote(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
+                // 지역 기억에 남긴다: 이 지역에서 그 라비가 (나오는 시간대에) 더 잘 나오고 지도에 "흔적"으로 보인다.
+                if (Habitat.Map != null) TraceRestRules.RecordTrace(save, Habitat.Id, Habitat.Zone, spec.Id);
                 foundTrace = true;
             }
             b.Examined = true;

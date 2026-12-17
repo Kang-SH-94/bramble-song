@@ -55,6 +55,9 @@ namespace BrambleSong
         private readonly List<string> speciesNames = new List<string>();
         private readonly List<string> speciesInstruments = new List<string>();
         private readonly List<string> speciesStars = new List<string>();
+        // 흔적을 읽은(아직 못 만난) 라비: 이름과 "흔적 · 밤"을 초록으로 보인다(사용자: 흔적으로 확률이 오르면 지도에 표시).
+        private readonly List<bool> speciesTraced = new List<bool>();
+        private readonly List<string> speciesTraceText = new List<string>();
         private string materialsText, songText, dangerText, titleText;
         private Color songColor, dangerColor;
         private readonly string[] rowSub = new string[ZoneRules.ZonesPerHabitat];
@@ -62,6 +65,7 @@ namespace BrambleSong
         private readonly int[] rowState = new int[ZoneRules.ZonesPerHabitat];
         // 지역 줄의 만난 라비 칸(못 만난 종은 null)과 재료 아이콘·이름. 고른 지역·언어가 바뀔 때만 다시 만든다.
         private readonly List<Sprite>[] rowLabis = MakeRowLists<Sprite>();
+        private readonly List<bool>[] rowTraced = MakeRowLists<bool>();
         private readonly List<Sprite>[] rowMatIcons = MakeRowLists<Sprite>();
         private readonly List<string>[] rowMatNames = MakeRowLists<string>();
 
@@ -410,8 +414,11 @@ namespace BrambleSong
                 }
                 else
                 {
-                    Hud.Fill(inner, new Color32(36, 44, 40, 255));
-                    UiSkin.Icon(new Rect(inner.x + 3 * s, inner.y + 3 * s, 8 * s, 8 * s), UiIcon.Question, UiSkin.Dim);
+                    // 흔적을 읽은 라비는 초록 물음표(그 시간대에 더 잘 나온다).
+                    bool traced = i < rowTraced[z].Count && rowTraced[z][i];
+                    Hud.Fill(box, traced ? UiSkin.Good : UiSkin.Outline);
+                    Hud.Fill(inner, traced ? new Color32(30, 50, 36, 255) : new Color32(36, 44, 40, 255));
+                    UiSkin.Icon(new Rect(inner.x + 3 * s, inner.y + 3 * s, 8 * s, 8 * s), UiIcon.Question, traced ? UiSkin.Good : UiSkin.Dim);
                 }
                 cx += chip + 2 * s;
             }
@@ -598,6 +605,16 @@ namespace BrambleSong
             for (int i = 0; i < species.Count; i++)
             {
                 var c = new Rect(vx + 4 * s + (i % cols) * (cellW + 4 * s), y + 4 * s + (i / cols) * (cellH + 4 * s), cellW, cellH);
+                if (speciesTraced[i])
+                {
+                    // 흔적 칸: 초록 테 + 이름 + 별·"흔적 · 밤". 이 지역에서 그 시간대에 더 잘 나온다.
+                    Hud.Fill(c, new Color32(30, 50, 36, 255));
+                    DrawOutline(c, s, UiSkin.Good);
+                    UiSkin.Label(new Rect(c.x + 6 * s, c.y + 1 * s, c.width - 12 * s, 16 * s), speciesNames[i], nameStyle, UiSkin.Text);
+                    UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesStars[i], nameStyle, UiSkin.Accent);
+                    UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesTraceText[i], Hud.Style(11, TextAnchor.UpperRight), UiSkin.Good);
+                    continue;
+                }
                 if (!speciesMet[i])
                 {
                     Hud.Fill(c, new Color32(26, 32, 29, 255));
@@ -637,8 +654,26 @@ namespace BrambleSong
         {
             float w = 0;
             for (int i = 0; i < species.Count; i++)
+            {
                 if (speciesMet[i]) w = Mathf.Max(w, Hud.TextWidth(speciesNames[i], st));
+                // 흔적 칸은 아랫줄에 별 + "흔적 · 밤"이 같이 들어가야 한다.
+                if (speciesTraced[i])
+                {
+                    w = Mathf.Max(w, Hud.TextWidth(speciesNames[i], st));
+                    w = Mathf.Max(w, Hud.TextWidth(speciesStars[i] + "  " + speciesTraceText[i], st));
+                }
+            }
             return w;
+        }
+
+        /// <summary>"흔적 · 밤"(나오는 시간대). 시간대가 정해지지 않은 라비는 "흔적"만.</summary>
+        private static string TraceText(MonsterSpec sp)
+        {
+            string head = Hud.Text("map.region.trace", "흔적");
+            if (sp.Times == null || sp.Times.Length == 0) return head;
+            var sb = new System.Text.StringBuilder(head);
+            for (int t = 0; t < sp.Times.Length; t++) sb.Append(t == 0 ? " · " : "·").Append(HintText.TimeName(sp.Times[t]));
+            return sb.ToString();
         }
 
         private static void TableRow(Rect row, float labelW, float s, string label, GUIStyle labelStyle)
@@ -795,11 +830,14 @@ namespace BrambleSong
                 bool visited = ZoneMemoryRules.IsVisited(save, Theme, z);
                 bool known = ZoneMemoryRules.IsKnown(save, Theme, z);
                 string zname = Hud.Text(ZoneRules.NameKey(Theme, z), "");
-                rowLabis[z].Clear(); rowMatIcons[z].Clear(); rowMatNames[z].Clear();
+                rowLabis[z].Clear(); rowTraced[z].Clear(); rowMatIcons[z].Clear(); rowMatNames[z].Clear();
                 if (visited || IsHere(Theme, z))
                 {
                     foreach (var sp in ZoneMemoryRules.SpeciesOf(Theme, z))
+                    {
                         rowLabis[z].Add(ZoneMemoryRules.HasMet(save, Theme, z, sp.Id) ? SpriteRegistry.Get("monster." + sp.Id + ".idle.0") : null);
+                        rowTraced[z].Add(TraceRestRules.IsTraced(save, Theme, z, sp.Id));
+                    }
                     foreach (var m in BuildingRules.MaterialsOf(Theme))
                     {
                         rowMatIcons[z].Add(SpriteRegistry.Get(BrambleSong.Village.VillageGui.MaterialIcon(m)));
@@ -845,13 +883,16 @@ namespace BrambleSong
             storyText = Hud.Text("zone." + Theme.ToString().ToLowerInvariant() + "." + Zone + ".story", "");
             titleText = rowState[Zone] == RowUnknown ? "???" : Hud.Format("map.region.zone_title", "{0}구역 · {1}", Zone + 1, rowName[Zone]);
 
-            species.Clear(); speciesMet.Clear(); speciesNames.Clear(); speciesInstruments.Clear(); speciesStars.Clear();
+            species.Clear(); speciesMet.Clear(); speciesNames.Clear(); speciesInstruments.Clear(); speciesStars.Clear(); speciesTraced.Clear(); speciesTraceText.Clear();
             species.AddRange(ZoneMemoryRules.SpeciesOf(Theme, Zone));
             foreach (var sp in species)
             {
                 bool met = ZoneMemoryRules.HasMet(save, Theme, Zone, sp.Id);
                 speciesMet.Add(met);
-                speciesNames.Add(met ? HintText.MonsterName(sp.Id) : "???");
+                bool traced = !met && TraceRestRules.IsTraced(save, Theme, Zone, sp.Id);
+                speciesTraced.Add(traced);
+                speciesTraceText.Add(traced ? TraceText(sp) : "");
+                speciesNames.Add(met || traced ? HintText.MonsterName(sp.Id) : "???");
                 speciesStars.Add("★" + sp.Grade);
                 speciesInstruments.Add(met && KnowsInstrument(save, sp.Id) ? HintText.InstrumentName(sp.LikedInstrument) : "?");
             }

@@ -5,7 +5,7 @@ namespace BrambleSong.Logic
     /// <summary>머리 위 안내 종류. 저장되지 않는 값이지만 숫자를 직접 적는다(작업 규칙 9번).</summary>
     public enum HabitatPrompt
     {
-        None = 0, Exit = 1, Tame = 2, Stone = 3, Node = 4, Pole = 5, Gate = 6, Bush = 7, Play = 8,
+        None = 0, Exit = 1, Tame = 2, Stone = 3, Node = 4, Pole = 5, Gate = 6, Bush = 7, Play = 8, Rest = 9,
     }
 
     public static class PromptKeyRules
