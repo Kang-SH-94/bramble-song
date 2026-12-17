@@ -548,18 +548,26 @@ namespace BrambleSong
             UiSkin.Section(box, s, null, null);
             var reaction = PortraitReaction.None;
             double age = 0;
-            if (!waiting)
+            int cue = -1;
+            double cueAge = 99, happyAge = 99, judgeAge = c.Elapsed - c.LastJudgeAt;
+            if (waiting) PortraitMarks.Clear(); // 새 판 준비 화면: 지난 판 음표를 지운다
+            else
             {
-                double cueAge;
-                int cue = GestureCalmHud.LatestCue(ses, now, out cueAge);
-                double happyAge = now - System.Math.Max(ses.LastPhraseCleanAt, ses.LastMotifAt);
-                reaction = CalmPortraitRules.Pick(cue, cueAge, happyAge, c.LastJudgement, c.Elapsed - c.LastJudgeAt, out age);
+                cue = GestureCalmHud.LatestCue(ses, now, out cueAge);
+                happyAge = now - System.Math.Max(ses.LastPhraseCleanAt, ses.LastMotifAt);
+                reaction = CalmPortraitRules.Pick(cue, cueAge, happyAge, c.LastJudgement, judgeAge, out age);
+                PortraitMarks.Observe(c.LastJudgement, c.LastJudgeAt, c.Elapsed);
             }
             var inner = new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, box.height - 16 * s);
             // 자세: 시작 전엔 경계, 좋아하는 가락을 찾으면 노래, 깨끗이 대답하면 기쁨, 그 밖엔 몸짓이 보이는 옆모습(PortraitPoseRules).
             var poseKind = PortraitPoseRules.ForCalm(waiting ? null : ses, now); // 준비 화면(세션 없음)도 그림이 나오게
+            // 내가 맞힐 때마다 몸 전체가 살짝 눌렸다 펴진다(부위를 따로 옮기지 않아 이음매가 안 벌어진다).
+            float squash = waiting ? 0f : PortraitMarkRules.Squash(PortraitMarks.HitAge(c.Elapsed));
             // 보는 쪽은 판마다 무작위로 시작하고, 가끔 돌아선다(노래 테스트 포함, PortraitFacingPicker·PortraitFacing).
-            RabiPortrait.Draw(inner, spec.Id, c.Elapsed, reaction, (float)age, false, PortraitFacingPicker.Seed(ses, spec.Id), poseKind);
+            RabiPortrait.Draw(inner, spec.Id, c.Elapsed, reaction, (float)age, false, PortraitFacingPicker.Seed(ses, spec.Id), poseKind, squash);
+            // 반응 표시: 눈이 노트 길에 있어도 곁눈으로 보이게 머리 위에 부름 방울·음표·하트·땀방울(PortraitMarks, 12-17 소감).
+            if (!waiting)
+                PortraitMarks.Draw(inner, s, c.Elapsed, cue, cueAge, happyAge, CalmPortraitRules.IsMistake(c.LastJudgement), judgeAge);
         }
 
         /// <summary>스프라이트 한 장을 칸 안에 비율 맞춰 그린다(정수배로 키워 픽셀이 고르게).</summary>

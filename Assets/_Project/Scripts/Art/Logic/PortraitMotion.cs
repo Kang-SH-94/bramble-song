@@ -72,6 +72,12 @@ namespace BrambleSong.Logic
         /// </summary>
         public const float SmoothPartScale = 0.35f;
 
+        /// <summary>
+        /// 매끈한 큰 그림에서 귀는 머리와 한 몸으로만 움직인다(다른 모양 ear_alt로 바꾸지 않고, 따로 올리지 않는다).
+        /// 왜: 수채 그림의 귀 다른 모양은 귀 밑동이 잘린 듯 보였다(12-17 테이밍 반응 시안 소감). 픽셀 초상은 그대로 쫑긋한다.
+        /// </summary>
+        public static readonly bool SmoothEarFollowsHead = true;
+
         /// <summary>부위 움직임 배율: 매끈한 그림이면 SmoothPartScale, 픽셀 그림은 1(칸 단위라 이음매가 없다).</summary>
         public static float PartScale(bool smooth)
         {

@@ -47,6 +47,42 @@ namespace BrambleSong
             return sprite;
         }
 
+        /// <summary>
+        /// resourcePath의 .bytes PNG에서 그림이 있는(투명하지 않은) 영역을 위→아래 좌표(왼쪽 위가 0,0)로 구한다. 없으면 false.
+        /// 왜: 반응 표시(음표·하트)를 종마다 머리 자리에 띄우려면 머리 층이 어디 있는지 알아야 한다(PortraitMarks).
+        /// 성능: 종이 바뀔 때 한 번만 부른다. 읽을 수 있는 사본을 잠깐 만들고 바로 지운다.
+        /// </summary>
+        public static bool OpaqueBounds(string resourcePath, out RectInt bounds)
+        {
+            bounds = default;
+            var asset = Resources.Load<TextAsset>(resourcePath);
+            if (asset == null) return false;
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            bool ok = tex.LoadImage(asset.bytes, false); // false: 픽셀을 읽어야 하므로 CPU 사본을 남긴다
+            Resources.UnloadAsset(asset);
+            if (!ok) { Object.Destroy(tex); return false; }
+            int w = tex.width, h = tex.height;
+            var px = tex.GetPixels32();
+            Object.Destroy(tex);
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    if (px[row + x].a < 32) continue; // 거의 투명한 번짐은 빼고 실제 그림만
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+            if (maxX < 0) return false;
+            // GetPixels32는 아래 줄부터라 위→아래 좌표로 뒤집는다.
+            bounds = new RectInt(minX, h - 1 - maxY, maxX - minX + 1, maxY - minY + 1);
+            return true;
+        }
+
         /// <summary>지금까지 만든 그림을 모두 지운다(종이 바뀔 때). 안 지우면 도감을 넘길 때마다 메모리가 쌓인다.</summary>
         public static void ReleaseAll()
         {
