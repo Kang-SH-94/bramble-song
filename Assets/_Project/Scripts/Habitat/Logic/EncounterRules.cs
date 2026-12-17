@@ -95,6 +95,9 @@ namespace BrambleSong.Logic
         public static List<AbsenceReason> Eligibility(MonsterSpec s, HabitatId habitat, VisitContext ctx)
         {
             if (s.IsFierce || System.Array.IndexOf(s.Habitats, habitat) < 0) return null;
+            // 목동 레벨이 그 등급이 나올 레벨(RegionPlan.AppearLevel)보다 낮으면 아예 숨긴다(흔적도 안 남김).
+            // 이른 지역에서 높은 등급 라비를 먼저 만나 테이밍 못 하고 헛걸음하지 않게(사용자 결정 12-18).
+            if (!LevelAllows(s, habitat, ctx.ShepherdLevel)) return null;
             var why = new List<AbsenceReason>();
             if (s.Times.Length > 0 && System.Array.IndexOf(s.Times, ctx.Time) < 0) why.Add(AbsenceReason.WrongTime);
             if (s.Weathers.Length > 0 && System.Array.IndexOf(s.Weathers, ctx.Weather) < 0) why.Add(AbsenceReason.WrongWeather);
@@ -104,6 +107,16 @@ namespace BrambleSong.Logic
             if (s.IsLegend && !AllFriendsCaught(ctx.CaughtSpecies)) why.Add(AbsenceReason.NeedsAllFriends);
             if (ctx.Zone >= 0 && ctx.Zone < MinZoneOf(s)) why.Add(AbsenceReason.TooShallow);
             return why;
+        }
+
+        /// <summary>기능 스위치: 끄면 레벨과 상관없이 모든 등급이 나온다(예전 동작).</summary>
+        public static readonly bool LevelGateEnabled = true;
+
+        /// <summary>이 라비가 지금 목동 레벨에서 이 서식지에 나올 수 있는지. 등급이 나올 레벨 = max(지역 열림, 등급 추천 레벨).</summary>
+        public static bool LevelAllows(MonsterSpec s, HabitatId habitat, int shepherdLevel)
+        {
+            if (!LevelGateEnabled) return true;
+            return shepherdLevel >= RegionPlan.AppearLevel((int)habitat, s.Grade);
         }
 
         /// <summary>전설이 아닌 모든 괴물(사나운 괴물 포함)을 길들였는지. 전설 괴물이 나오는 조건.</summary>
