@@ -31,6 +31,12 @@ namespace BrambleSong.Logic
             return sum;
         }
 
+        /// <summary>오늘 밤 알이 깰 수 있는지. 부화장(1레벨 이상)이 있어야 한다. 오두막 안내 글도 이것을 본다.</summary>
+        public static bool CanHatch(SaveData save)
+        {
+            return save.LevelOf(BuildingId.Nursery) > 0;
+        }
+
         public static DayEndReport EndDay(SaveData save, IRandom random)
         {
             var report = new DayEndReport { Income = TotalIncome(save) };
@@ -49,13 +55,18 @@ namespace BrambleSong.Logic
             // 선물은 따로 씨앗을 쓴다: 알 깨기 등 기존 결과의 난수 순서를 바꾸지 않게.
             RanchGiftRules.Collect(save, new SeededRandom(save.Day * 4099 + 7), report.Gifts);
             int nursery = save.LevelOf(BuildingId.Nursery);
-            foreach (var egg in save.Eggs)
+            // 알은 부화장이 있어야 깬다. 부화장 전에 얻은 알(둥지·상인·공연 보상)은 버리지 않고
+            // 그대로 두었다가 부화장을 지은 다음 아침에 깬다(부화장 없이 알이 깨던 버그).
+            if (CanHatch(save))
             {
-                var baby = RanchRules.Hatch(save.NextMonsterId++, egg, random, BuildingRules.VariantBonus(nursery));
-                save.Ranch.Add(baby);
-                report.Hatched.Add(baby);
+                foreach (var egg in save.Eggs)
+                {
+                    var baby = RanchRules.Hatch(save.NextMonsterId++, egg, random, BuildingRules.VariantBonus(nursery));
+                    save.Ranch.Add(baby);
+                    report.Hatched.Add(baby);
+                }
+                save.Eggs.Clear();
             }
-            save.Eggs.Clear();
             save.Day++;
             save.ClearToday();
             return report;

@@ -61,6 +61,7 @@ namespace BrambleSong.Tests
         public void EggHatchesNextMorning()
         {
             var s = new SaveData { Day = 3, Coins = 500 };
+            s.SetLevel(BuildingId.Nursery, 1); // 알은 부화장이 있어야 깬다
             var egg = PeddlerRules.Offers(s, 3)[2];
             Assert.IsFalse(MonsterCatalog.Get(egg.SpeciesId).IsFierce);
             Assert.IsFalse(MonsterCatalog.Get(egg.SpeciesId).IsRare, "드문 괴물 알은 팔지 않는다");
