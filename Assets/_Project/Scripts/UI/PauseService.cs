@@ -26,7 +26,19 @@ namespace BrambleSong.UI
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static readonly List<Func<bool>> EscBlockers = new List<Func<bool>>();
 
+        // Esc를 화면이 이미 쓴 프레임(ConsumeEsc). 그 프레임에는 일시정지 메뉴를 열지 않는다.
+        // 왜: 화면이 Esc로 창을 닫으며 막는 조건(EscBlockers)을 같은 프레임에 풀면, UiRoot가 그 화면보다 늦게 돌 때
+        //     "막을 것 없음"으로 보고 메뉴까지 열었다(스크립트 순서는 정해져 있지 않다). 닫기와 메뉴가 한 번에 일어나지 않게 한다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int escConsumedFrame = -1;
+
         public static bool IsPaused { get { return state.IsPaused; } }
+
+        /// <summary>이번 프레임의 Esc는 화면이 썼다(창 닫기·그만두기). 같은 프레임에 일시정지 메뉴가 열리지 않는다.</summary>
+        public static void ConsumeEsc()
+        {
+            escConsumedFrame = Time.frameCount;
+        }
 
         /// <summary>소리 시계를 흐르게 붙잡는다(on) / 놓는다(off). 여는 쪽과 닫는 쪽이 짝을 맞춰 부른다.</summary>
         public static void HoldAudioClock(bool on)
@@ -51,6 +63,7 @@ namespace BrambleSong.UI
             state.Clear();
             PausedChanged = null;
             EscBlockers.Clear();
+            escConsumedFrame = -1;
         }
 
         public static bool Has(PauseReason reason)
@@ -69,6 +82,7 @@ namespace BrambleSong.UI
 
         public static bool EscBlocked()
         {
+            if (escConsumedFrame == Time.frameCount) return true;
             for (int i = 0; i < EscBlockers.Count; i++)
                 if (EscBlockers[i] != null && EscBlockers[i]()) return true;
             return false;
