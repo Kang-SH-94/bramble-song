@@ -78,6 +78,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 마을 배경음악: 마을 축제에서 클라이맥스(나 8마디)와 도입·마무리를 빼고 가(8마디) + 가'(8마디)를 이어 되풀이한다(사용자 요청).
+        /// 주선율만은 가를 두 번 쓴다(가' 끝의 높은 두 음을 뺀다, 사용자 요청).
         /// 마을이 자라면(stage 1~3) 파트가 늘어난다: 1 주선율·베이스·하프 찍기·셰이커, 2 + 킥·테두리, 3 + 오르골 메아리·테 북 채움.
         /// 왜 완성곡에서 잘라 쓰나: 공연에서 듣는 곡과 마을 곡이 같은 노래라 마을이 "축제 준비 중"처럼 이어져 들린다.
         /// </summary>
@@ -93,6 +94,18 @@ namespace BrambleSong.Logic
                     if (part.Voice == Voice.Strings) continue; // 현악 깔림은 도입·나·마무리에만 있다
                     var p = s.NewPart(part.Voice, part.Gain, part.Pan, part.Reverb);
                     p.Humanize = part.Humanize;
+                    if (part.Voice == Voice.Flute)
+                    {
+                        // 주선율은 가를 두 번 쓴다. 왜: 가'의 끝(B4 → G5 → C6)은 공연 마무리로 가는 높은 도약이라
+                        // 마을 곡이 되풀이될 때마다 두 음이 확 튀어 올라 귀에 거슬렸다(사용자 소감). 가의 끝(D5 → C5)은 낮게 닫힌다.
+                        foreach (var n in part.Notes)
+                        {
+                            if (n.Beat < 16 || n.Beat >= 48) continue;
+                            p.Add(n.Beat - 16, n.Length, n.Midi, n.Velocity);
+                            p.Add(n.Beat + 16, n.Length, n.Midi, n.Velocity);
+                        }
+                        continue;
+                    }
                     foreach (var n in part.Notes)
                     {
                         // 가 = 박 16~48 → 0~32, 가' = 박 80~112 → 32~64.
