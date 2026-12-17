@@ -101,10 +101,14 @@ namespace BrambleSong.Tests
             Assert.IsTrue(small.Loop);
             Assert.AreEqual(64, small.LengthBeats, 1e-9, "가 + 가' = 16마디");
             Assert.Less(small.Parts.Count, full.Parts.Count, "마을이 자라면 파트가 늘어난다");
-            // 클라이맥스(나)의 가장 높은 음 D6은 주선율에 없다(가'의 끝 C6까지만).
+            // 클라이맥스(나)의 높은 음은 주선율에 없다. 가' 끝의 높은 두 음(G5 → C6)도 뺐다(되풀이 끝에서 확 튀어 오른다는 소감).
             foreach (var p in full.Parts)
                 if (p.Voice == Voice.Flute)
-                    foreach (var n in p.Notes) Assert.Less(n.Midi, 86, "주선율 D6은 나(클라이맥스)에만");
+                    foreach (var n in p.Notes)
+                    {
+                        Assert.Less(n.Midi, 84, "주선율 C6 이상은 나(클라이맥스)·마무리에만");
+                        if (n.Beat >= 60) Assert.LessOrEqual(n.Midi, 74, "되풀이 끝 마디는 낮게(D5 이하) 닫힌다");
+                    }
             foreach (var p in full.Parts)
                 foreach (var n in p.Notes) Assert.Less(n.Beat, 64, "되풀이 길이 안");
         }
