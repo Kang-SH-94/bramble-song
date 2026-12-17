@@ -13,12 +13,14 @@ namespace BrambleSong.Logic
 
     /// <summary>
     /// 이웃의 한마디. Key는 번역표 키, 나머지는 글 안 자리표시 값:
-    /// {0} 괴물 이름(Monster), {1} 그 괴물이 사는 서식지, {2} 그 괴물이 좋아하는 악기, {3} 숫자(Number), {4} 그 괴물이 나오는 때.
+    /// {0} 괴물 이름(Monster), {1} 그 괴물이 사는 서식지, {2} 그 괴물이 좋아하는 악기, {3} 숫자(Number), {4} 그 괴물이 나오는 때, {5} 두 번째 괴물 이름(Monster2).
     /// </summary>
     public struct NeighborLine
     {
         public string Key;
         public string Monster;
+        /// <summary>두 번째 괴물(특별 궁합 짝 귀띔). 없으면 null.</summary>
+        public string Monster2;
         public int Number;
         /// <summary>사연이면 몇 번째 사연(0~2), 아니면 -1. 화면이 말한 뒤 MarkStoryHeard로 "들었음"을 적는다.</summary>
         public int StoryPart;
@@ -101,6 +103,16 @@ namespace BrambleSong.Logic
             {
                 lines.Add(new NeighborLine { Key = "neighbor.daon.empty", StoryPart = -1 });
                 return;
+            }
+            // 특별 궁합 짝 귀띔(다온은 목장 앞에 서 있어 라비들끼리 흥얼거리는 걸 듣는다). 가장 쓸모 있는 귀띔이라 먼저.
+            string owned, missing;
+            var special = BandSongUnlocks.ClueForRanch(save, out owned, out missing);
+            if (special != null)
+            {
+                if (missing == null)
+                    lines.Add(new NeighborLine { Key = "neighbor.daon.special_both", Monster = owned, Monster2 = BandSongUnlocks.PartnerOf(special, owned), StoryPart = -1 });
+                else
+                    lines.Add(new NeighborLine { Key = "neighbor.daon.special_one", Monster = owned, Monster2 = missing, StoryPart = -1 });
             }
             var m = save.Ranch[save.Day % save.Ranch.Count];
             lines.Add(new NeighborLine { Key = "neighbor.daon.likes", Monster = m.SpeciesId, StoryPart = -1 });

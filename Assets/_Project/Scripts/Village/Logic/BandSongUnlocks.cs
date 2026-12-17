@@ -79,6 +79,49 @@ namespace BrambleSong.Logic
             return true;
         }
 
+        /// <summary>이 라비 종이 들어 있는 특별 궁합. 없으면 null(한 종은 특별 궁합 하나에만 든다, 테스트 SpecialTableIsSound).</summary>
+        public static BandSpecialCombo SpecialWith(string speciesId)
+        {
+            for (int i = 0; i < Special.Length; i++)
+                if (System.Array.IndexOf(Special[i].Species, speciesId) >= 0) return Special[i];
+            return null;
+        }
+
+        /// <summary>특별 궁합에서 이 라비의 짝(나머지 첫 종).</summary>
+        public static string PartnerOf(BandSpecialCombo special, string speciesId)
+        {
+            foreach (var sp in special.Species) if (sp != speciesId) return sp;
+            return null;
+        }
+
+        /// <summary>
+        /// 꼬마 다온이 귀띔할 특별 궁합 하나: 아직 못 이뤘고, 목장에 그 라비가 한 종 이상 있는 것.
+        /// 둘 다 있는 것을 먼저(바로 해 볼 수 있는 목표). 날마다 같은 조건이면 표 순서대로 돌아가며 고른다. 없으면 null.
+        /// </summary>
+        public static BandSpecialCombo ClueForRanch(SaveData save, out string owned, out string missing)
+        {
+            owned = missing = null;
+            BandSpecialCombo best = null;
+            int bestHave = 0;
+            for (int k = 0; k < Special.Length; k++)
+            {
+                var sp = Special[(k + save.Day) % Special.Length];
+                if (save.FoundSpecialCombos.Contains(sp.Id)) continue;
+                string have = null, lack = null;
+                int count = 0;
+                foreach (var species in sp.Species)
+                {
+                    bool inRanch = false;
+                    foreach (var m in save.Ranch) if (m.SpeciesId == species) { inRanch = true; break; }
+                    if (inRanch) { count++; if (have == null) have = species; }
+                    else if (lack == null) lack = species;
+                }
+                if (count == 0 || count <= bestHave) continue;
+                best = sp; bestHave = count; owned = have; missing = lack;
+            }
+            return best;
+        }
+
         /// <summary>무대에 선 라비로 이룬 특별 궁합을 result에 담는다(다시 쓰는 목록).</summary>
         public static void FindSpecial(IList<MonsterInstance> members, IList<BandSpecialCombo> table, List<BandSpecialCombo> result)
         {
