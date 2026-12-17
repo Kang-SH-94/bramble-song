@@ -26,6 +26,7 @@ namespace BrambleSong
             PendingSummary = null; // 지난 Play의 다녀온 결과가 첫 지도에 뜨지 않게
         }
         private VisitSummary summary;
+        private readonly MapHeader header = new MapHeader();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -189,11 +190,8 @@ namespace BrambleSong
             Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
 
             var weather = DayRules.WeatherOf(save.Day);
-            // 위쪽 머리 칸: 지도 아이콘 + 날짜·날씨·돈(큰 글자) + 아래 줄에 지금 시간대 안내. 카드들과 칸으로 나눈다.
-            Hud.Box(new Rect(area.x + 8 * s, area.y + 4 * s, area.width - 16 * s, 54 * s), 0.9f);
-            UiSkin.Icon(new Rect(area.x + 18 * s, area.y + 14 * s, 16 * s, 16 * s), UiIcon.Map, UiSkin.Accent);
-            Hud.Label(new Rect(area.x + 40 * s, area.y + 10 * s, area.width - 56 * s, 24 * s),
-                Hud.Format("map.title", "{0}일째 · {1} · {2}멜", save.Day, HintText.WeatherName(weather), save.Coins), Hud.Style(14, TextAnchor.UpperLeft, true));
+            // 위쪽 정보 줄: 날짜·날씨·멜을 아이콘 칸으로 (마을 위 줄과 같은 모양, 판은 내용만큼만). 시간대 안내는 그 아래 줄.
+            header.Draw(area, s, save.Day, weather, save.Coins);
 
             if (showReport)
             {
@@ -215,7 +213,7 @@ namespace BrambleSong
             }
 
             var slot = (TimeSlot)root.Day.NextSlot;
-            Hud.Label(new Rect(area.x + 40 * s, area.y + 34 * s, area.width - 56 * s, 18 * s),
+            Hud.Label(new Rect(area.x + 16 * s, area.y + (MapHeader.Bottom + 4) * s, area.width - 32 * s, 18 * s),
                 Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11));
 
             if (Event.current.type == EventType.Layout) RefreshScout(root, slot);

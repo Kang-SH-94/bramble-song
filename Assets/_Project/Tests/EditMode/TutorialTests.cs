@@ -49,6 +49,19 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ReturnHomeHintOnlyInHabitat()
+        {
+            // "아래쪽 출구로 나가 마을로 돌아가요"는 서식지 안내다. 지도(다녀온 결과 창 뒤)에 남아 있던 버그.
+            var t = Fresh();
+            t.DismissCard();
+            t.OnScreen(TutorialScreen.Habitat);
+            t.OnSignal(TutorialSignal.CalmSucceeded);
+            Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
+            Assert.AreEqual("tutorial.return_home", t.Current(TutorialScreen.Habitat).TextKey);
+            Assert.AreEqual(PromptKind.None, t.Current(TutorialScreen.Map).Kind);
+        }
+
+        [Test]
         public void DoingLaterThingFirstSkipsEarlierSteps()
         {
             var t = Fresh();
