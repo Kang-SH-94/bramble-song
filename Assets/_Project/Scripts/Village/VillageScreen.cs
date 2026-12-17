@@ -106,6 +106,8 @@ namespace BrambleSong.Village
             };
             concert.Setup(ctx);
             concert.Closed = OnConcertClosed;
+            // 옷장에서 옷 색을 바꾸면 마을 목동 그림을 다시 받는다(그림을 미리 받아 두는 곳은 여기 하나).
+            Art.OutfitSprites.Changed += OnOutfitChanged;
             gameObject.AddComponent<BandConcertHud>().Setup(concert);
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
@@ -700,8 +702,14 @@ namespace BrambleSong.Village
             ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
         }
 
+        private void OnOutfitChanged()
+        {
+            if (walker != null) walker.ReloadFrames();
+        }
+
         private void OnDestroy()
         {
+            Art.OutfitSprites.Changed -= OnOutfitChanged;
             // 도감은 정적 창이라 화면을 떠날 때 닫아 둔다(다음 화면에 열린 채 남지 않게).
             DexPanel.Close();
         }

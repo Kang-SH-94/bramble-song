@@ -1310,3 +1310,35 @@ map.region.too_late_sub	마을로 돌아가 쉬어요	Head back and rest	村に�
 map.region.locked_title	잠긴 곳이에요	Locked	ロック中	未开放
 map.region.locked_sub	조건을 채우면 지도에서 열려요	Meet the conditions to open it	条件を満たすと開く	满足条件后开放
 zone.go_home_night	날이 저물어 마을로 돌아가요.	It's getting dark. Heading home.	日が暮れたので村へ帰ります。	天黑了，回村里吧。
+village.tab.wardrobe	옷장	Wardrobe	クローゼット	衣柜
+wardrobe.threads	실타래 {0}	Threads {0}	糸玉 {0}	线团 {0}
+wardrobe.hint	실타래는 수집 기록을 채우면 받아요	Earn Threads by finishing Records	糸玉は収集記録を達成するともらえます	完成收集记录可获得线团
+wardrobe.buy	실타래 {0}개로 바꾸기	Dye ({0} Threads)	糸玉{0}個で染める	用{0}个线团换上
+wardrobe.wearing	입는 중	Wearing	着用中	穿着中
+wardrobe.owned	가짐	Owned	所持	已有
+wardrobe.part.hat	모자	Hat	帽子	帽子
+wardrobe.part.scarf	목도리 · 모자 띠	Scarf · Hat band	マフラー・帽子のリボン	围巾・帽带
+wardrobe.part.shirt	웃옷	Shirt	上着	上衣
+wardrobe.color.hat.0	밀짚	Straw	麦わら	草编
+wardrobe.color.hat.1	가죽	Leather	革	皮革
+wardrobe.color.hat.2	펠트	Felt	フェルト	毛毡
+wardrobe.color.hat.3	남색	Navy	紺	藏青
+wardrobe.color.hat.4	흰색	White	白	白色
+wardrobe.color.scarf.0	빨강	Red	赤	红色
+wardrobe.color.scarf.1	파랑	Blue	青	蓝色
+wardrobe.color.scarf.2	노랑	Yellow	黄	黄色
+wardrobe.color.scarf.3	자두	Plum	すもも	李紫
+wardrobe.color.scarf.4	청록	Teal	青緑	青绿
+wardrobe.color.shirt.0	초록	Green	緑	绿色
+wardrobe.color.shirt.1	청록	Teal	青緑	青绿
+wardrobe.color.shirt.2	자두	Plum	すもも	李紫
+wardrobe.color.shirt.3	주황	Orange	橙	橙色
+wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
+wardrobe.msg.pick	색을 누르면 입혀 봐요. 가진 색은 바로 입어요	Click a color to try it on. Owned colors are worn at once	色を押すと試着します。持っている色はすぐ着ます	点击颜色即可试穿，已有的颜色直接穿上
+wardrobe.msg.try	입혀 봤어요. 마음에 들면 바꿔요	Trying it on. Dye it if you like it	試着中です。気に入ったら染めましょう	正在试穿，喜欢就换上吧
+wardrobe.msg.short	실타래가 모자라요. 수집 기록에서 받아요	Not enough Threads. Earn them from Records	糸玉が足りません。収集記録でもらえます	线团不够，可从收集记录获得
+wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
+wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
+wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
+village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
+village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色

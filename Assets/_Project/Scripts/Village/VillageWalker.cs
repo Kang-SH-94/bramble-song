@@ -38,10 +38,17 @@ namespace BrambleSong.Village
         {
             decor = decorItems;
             body = GetComponent<SpriteRenderer>();
+            ReloadFrames();
+            ResetTrail();
+        }
+
+        /// <summary>그림을 다시 받는다. 옷장에서 옷 색을 바꾸면 VillageScreen이 부른다(OutfitSprites.Changed).</summary>
+        public void ReloadFrames()
+        {
             for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame("player", "walk", i);
             for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame("player", "idle", i);
+            lastFrame = -1; // 다음 Animate에서 새 그림으로 바로 바꾼다
             body.sprite = idleFrames[0];
-            ResetTrail();
         }
 
         private void ResetTrail()

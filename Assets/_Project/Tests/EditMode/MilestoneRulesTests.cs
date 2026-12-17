@@ -33,10 +33,12 @@ namespace BrambleSong.Tests
             var s = new SaveData { Coins = 0 };
             Befriend(s, "mouse"); Befriend(s, "fox"); Befriend(s, "bird");
             Assert.IsTrue(MilestoneRules.Claim(s, MilestoneId.Species3));
-            Assert.AreEqual(30, s.Coins);
-            Assert.AreEqual(3, s.MaterialCount(CraftMaterial.Stone));
+            Assert.AreEqual(15, s.Coins);
+            Assert.AreEqual(1, s.Threads);
+            Assert.AreEqual(0, s.MaterialCount(CraftMaterial.Stone), "수집 기록은 재료를 주지 않는다");
             Assert.IsFalse(MilestoneRules.Claim(s, MilestoneId.Species3), "두 번 받지 않는다");
-            Assert.AreEqual(30, s.Coins);
+            Assert.AreEqual(15, s.Coins);
+            Assert.AreEqual(1, s.Threads);
             Assert.AreEqual(0, MilestoneRules.ClaimableCount(s));
         }
 
@@ -107,6 +109,22 @@ namespace BrambleSong.Tests
             for (int n = 1; n < NeighborRules.Count; n++)
                 for (int k = 0; k < 3; k++) FriendshipRules.AddHeart(s, (NeighborId)n, out g);
             Assert.IsTrue(MilestoneRules.CanClaim(s, MilestoneRules.Get(MilestoneId.FriendsAll)));
+        }
+    
+
+        // 사용자 지적: 보상이 너무 크고, 아직 안 간 지역에서만 나는 재료(이끼·송곳니)도 받을 수 있었다.
+        [Test]
+        public void RewardsAreSmallAndGiveNoMaterials()
+        {
+            int threads = 0;
+            foreach (var d in MilestoneRules.All)
+            {
+                Assert.AreEqual(0, d.RewardAmount, d.Id + ": 재료를 주면 지역 순서를 건너뛴다");
+                Assert.LessOrEqual(d.RewardCoins, 75, d.Id + ": 멜이 너무 크다");
+                Assert.Greater(d.RewardThreads, 0, d.Id + ": 실타래를 준다");
+                threads += d.RewardThreads;
+            }
+            Assert.AreEqual(20, threads);
         }
     }
 }

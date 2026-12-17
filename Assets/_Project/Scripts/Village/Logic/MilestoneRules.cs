@@ -1,4 +1,4 @@
-// 역할: 수집 기록(오래 가는 목표) 규칙. 괴물을 여러 종 친구로 만들거나 의뢰를 많이 마치면 한 번씩 보상을 받는다.
+// 역할: 수집 기록(오래 가는 목표) 규칙. 괴물을 여러 종 친구로 만들거나 의뢰를 많이 마치면 한 번씩 보상(멜 + 실타래)을 받는다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 의뢰 게시판 창의 "수집 기록" 탭이 부른다.
 // 왜: 핵심 재미(노리는 괴물을 찾아가 달래기)에 긴 목표를 준다. 참고: Pokémon 도감 보상, Stardew Valley 박물관 기증 보상.
 using System;
@@ -28,33 +28,45 @@ namespace BrambleSong.Logic
         public int Target;
         public int RewardCoins;
         public CraftMaterial RewardMaterial;
-        /// <summary>0이면 재료 보상 없음.</summary>
+        /// <summary>0이면 재료 보상 없음. 지금 표는 모두 0이다(아래 All 설명).</summary>
         public int RewardAmount;
+        /// <summary>실타래(옷장 꾸밈 재화, WardrobeRules) 보상.</summary>
+        public int RewardThreads;
 
         public MilestoneDef(MilestoneId id, int target, int coins, CraftMaterial material, int amount)
         {
-            Id = id; Target = target; RewardCoins = coins; RewardMaterial = material; RewardAmount = amount;
+            Id = id; Target = target; RewardCoins = coins; RewardMaterial = material; RewardAmount = amount; RewardThreads = 0;
+        }
+
+        /// <summary>멜 + 실타래 보상(재료 없음).</summary>
+        public MilestoneDef(MilestoneId id, int target, int coins, int threads)
+        {
+            Id = id; Target = target; RewardCoins = coins; RewardMaterial = CraftMaterial.Wood; RewardAmount = 0; RewardThreads = threads;
         }
     }
 
     public static class MilestoneRules
     {
-        /// <summary>보여 주는 순서대로. 보상은 그 무렵 건물 한 단계 값쯤(너무 크면 성장이 빨라진다).</summary>
+        /// <summary>
+        /// 보여 주는 순서대로. 멜은 그 무렵 건물 한 단계 값보다 작게, 재료는 주지 않고 실타래(꾸밈 재화)를 준다.
+        /// 왜: 예전 보상(30~150멜 + 재료)이 건물 1단계 값(12~25멜)보다 컸고, 아직 안 연 지역에서만 나는 이끼·송곳니까지 줘서
+        ///     목동 레벨·지역 순서(HabitatUnlockRules)를 건너뛰게 했다(사용자 지적). 실타래 합은 20개(색 하나 2개).
+        /// </summary>
         public static readonly MilestoneDef[] All =
         {
-            new MilestoneDef(MilestoneId.Species3, 3, 30, CraftMaterial.Stone, 3),
-            new MilestoneDef(MilestoneId.Species5, 5, 50, CraftMaterial.Moss, 3),
-            new MilestoneDef(MilestoneId.Species7, 7, 80, CraftMaterial.Fang, 2),
-            new MilestoneDef(MilestoneId.SpeciesAll, 0, 150, CraftMaterial.Fang, 3),
-            new MilestoneDef(MilestoneId.FirstFierce, 1, 60, CraftMaterial.Wood, 4),
-            new MilestoneDef(MilestoneId.FirstVariant, 1, 40, CraftMaterial.Reed, 4),
-            new MilestoneDef(MilestoneId.Requests5, 5, 40, CraftMaterial.Stone, 3),
-            new MilestoneDef(MilestoneId.Requests15, 15, 100, CraftMaterial.Fang, 2),
+            new MilestoneDef(MilestoneId.Species3, 3, 15, 1),
+            new MilestoneDef(MilestoneId.Species5, 5, 25, 1),
+            new MilestoneDef(MilestoneId.Species7, 7, 40, 2),
+            new MilestoneDef(MilestoneId.SpeciesAll, 0, 75, 3),
+            new MilestoneDef(MilestoneId.FirstFierce, 1, 30, 2),
+            new MilestoneDef(MilestoneId.FirstVariant, 1, 20, 1),
+            new MilestoneDef(MilestoneId.Requests5, 5, 20, 1),
+            new MilestoneDef(MilestoneId.Requests15, 15, 50, 2),
             // 음악·마을 기록: 악기 셋 모두, 저녁 연주 10번, 이웃 넷 모두 ♥3, 한 이웃과 ♥9.
-            new MilestoneDef(MilestoneId.AllInstruments, 3, 80, CraftMaterial.Moss, 3),
-            new MilestoneDef(MilestoneId.Serenades10, 10, 60, CraftMaterial.Reed, 4),
-            new MilestoneDef(MilestoneId.FriendsAll, 4, 80, CraftMaterial.Stone, 4),
-            new MilestoneDef(MilestoneId.BestFriend, FriendshipRules.MaxHearts, 100, CraftMaterial.Fang, 2),
+            new MilestoneDef(MilestoneId.AllInstruments, 3, 40, 2),
+            new MilestoneDef(MilestoneId.Serenades10, 10, 30, 1),
+            new MilestoneDef(MilestoneId.FriendsAll, 4, 40, 2),
+            new MilestoneDef(MilestoneId.BestFriend, FriendshipRules.MaxHearts, 50, 2),
         };
 
         public static MilestoneDef Get(MilestoneId id)
@@ -146,9 +158,12 @@ namespace BrambleSong.Logic
         {
             var d = Get(id);
             if (!CanClaim(save, d)) return false;
+            // 옷장 전 저장이면 먼저 지난 기록의 실타래를 채운다(이번 기록이 두 번 세지지 않게 목록에 넣기 전에).
+            WardrobeRules.InitFromProgress(save);
             save.ClaimedMilestones.Add((int)id);
             save.Coins += d.RewardCoins;
             if (d.RewardAmount > 0) save.AddMaterial(d.RewardMaterial, d.RewardAmount);
+            save.Threads += d.RewardThreads;
             return true;
         }
     }

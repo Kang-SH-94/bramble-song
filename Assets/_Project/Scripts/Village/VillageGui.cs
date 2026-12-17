@@ -160,7 +160,13 @@ namespace BrambleSong.Village
         public static void Icon(Rect box, string key, int maxScale = 4)
         {
             if (Event.current.type != EventType.Repaint || key == null) return;
-            var sp = SpriteRegistry.Get(key);
+            IconSprite(box, SpriteRegistry.Get(key), maxScale);
+        }
+
+        /// <summary>Icon과 같지만 그림을 직접 받는다(옷장 미리 보기처럼 키 창구에 없는 그림).</summary>
+        public static void IconSprite(Rect box, Sprite sp, int maxScale = 4)
+        {
+            if (Event.current.type != EventType.Repaint) return;
             if (sp == null || sp.texture == null) return;
             var tr = sp.textureRect;
             float k = Units.FitScale(sp, box.width, box.height, 0f, maxScale * S); // 1배·2배 그림이 같은 크기로
@@ -339,5 +345,7 @@ namespace BrambleSong.Village
         }
 
         public const string CoinIcon = "icon.coin";
+        /// <summary>실타래(옷장 꾸밈 재화) 아이콘.</summary>
+        public const string ThreadIcon = "icon.thread";
     }
 }
