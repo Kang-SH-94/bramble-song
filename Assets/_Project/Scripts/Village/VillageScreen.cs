@@ -58,11 +58,10 @@ namespace BrambleSong.Village
         private readonly Queue<string> toasts = new Queue<string>();
         private string currentToast;
         private float toastLeft;
-        private string hudLine;
+        private readonly VillageTopBar topBar = new VillageTopBar();
         // 마을 빛(시간대·날씨). 쉬기(다음 날)처럼 마을 안에서 시간이 바뀌면 다시 맞춘다.
         private BrambleSong.Art.AmbientLightController ambientLight;
         private int lightSlot = -1, lightDay = -1;
-        private int hudCoins = int.MinValue, hudDay = -1, hudMaterialsHash = -1;
 
         /// <summary>
         /// 건물 창이 열려 있는지(이번 프레임이나 바로 앞 프레임). 일시정지 메뉴가 창을 닫는 같은 Esc로 함께 열리지 않게 UI 쪽이 읽는다.
@@ -657,24 +656,8 @@ namespace BrambleSong.Village
 
         private void DrawHud(Rect view, float s)
         {
-            var save = ctx.Save;
-            int matHash = 17;
-            for (int i = 0; i <= (int)CraftMaterial.Fang; i++) matHash = matHash * 31 + save.MaterialCount((CraftMaterial)i);
-            if (hudLine == null || hudCoins != save.Coins || hudDay != save.Day || hudMaterialsHash != matHash)
-            {
-                hudCoins = save.Coins;
-                hudDay = save.Day;
-                hudMaterialsHash = matHash;
-                var sb = new System.Text.StringBuilder();
-                sb.Append(VillageText.Format("village.hud.day", "{0}일째", save.Day)).Append("   ");
-                sb.Append(VillageText.Format("village.hud.coins", "{0}멜", save.Coins));
-                for (int i = 0; i <= (int)CraftMaterial.Fang; i++)
-                    sb.Append("   ").Append(VillageText.MaterialName((CraftMaterial)i)).Append(' ').Append(save.MaterialCount((CraftMaterial)i));
-                hudLine = sb.ToString();
-            }
-            var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, 22 * s);
-            Hud.Box(bar, 0.7f);
-            VillageGui.Label(new Rect(bar.x + 8 * s, bar.y, bar.width - 16 * s, bar.height), hudLine, 11);
+            // 날짜·멜·재료를 아이콘 칸으로 나눠 그린다 (VillageTopBar 한곳).
+            topBar.Draw(view, s, ctx.Save);
         }
 
         private void OnDestroy()
