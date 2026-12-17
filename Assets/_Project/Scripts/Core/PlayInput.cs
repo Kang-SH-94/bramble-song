@@ -42,6 +42,7 @@ namespace BrambleSong
         {
             clicked = action;
             clickedFrame = Time.frameCount + 1;
+            PlayJournal.Write("클릭", action.ToString()); // 플레이 일지(출시 빌드에서는 이 줄이 빠진다)
         }
 
         private static bool Clicked(ClickAction action)

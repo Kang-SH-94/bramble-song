@@ -38,6 +38,7 @@ namespace BrambleSong
                     + "-" + log.SpeciesId + "-" + log.Mood + ".csv";
                 string path = Path.Combine(dir, name);
                 File.WriteAllText(path, log.ToCsv());
+                PlayJournal.Write("기록 파일", "달래기 판정 기록 " + name); // 플레이 일지에서 이 CSV를 찾아 맞춰 보게
                 Prune(dir);
                 return path;
             }

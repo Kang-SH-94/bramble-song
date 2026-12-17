@@ -131,6 +131,7 @@ namespace BrambleSong
         /// <summary>하루를 끝낸다: 수입, 알 깨기, 날짜 넘기기, 저장. 마을 화면이 결과를 보여 준다.</summary>
         public DayEndReport EndDay()
         {
+            PlayJournal.Write("하루", Save.Day + "일째 끝내기");
             var report = DayFlow.EndDay(Save, new SeededRandom(Save.Day * 7919 + 13));
             Day = new DayProgress();
             StoreSave();
@@ -180,6 +181,7 @@ namespace BrambleSong
         /// </summary>
         public void NewGame()
         {
+            PlayJournal.Write("저장", "새로 시작");
             SaveService.Delete();
             BrambleSong.Guide.Tutorial.ResetForNewGame(); // 새로 시작하면 튜토리얼도 처음부터
             Save = new SaveData();
@@ -196,7 +198,9 @@ namespace BrambleSong
         {
             if (!SaveSlotRules.IsManual(slot)) return false;
             StoreSave();
-            return SaveService.Store(Save, slot);
+            bool ok = SaveService.Store(Save, slot);
+            PlayJournal.Write("저장", "칸 " + slot + "에 저장 " + (ok ? "성공" : "실패"));
+            return ok;
         }
 
         /// <summary>
@@ -207,6 +211,7 @@ namespace BrambleSong
         public void LoadSlot(int slot)
         {
             if (!SaveSlotRules.IsValid(slot)) return;
+            PlayJournal.Write("저장", "칸 " + slot + " 불러오기");
             Save = SaveService.Load(slot);
             Day = DayProgress.FromSave(Save);
             if (slot != SaveSlotRules.AutoSlot) StoreSave();
@@ -216,6 +221,7 @@ namespace BrambleSong
         /// <summary>저장 파일에서 다시 불러와 마지막으로 저장한 때로 (일시정지 메뉴의 "타이틀로"가 부른다).</summary>
         public void ReloadFromSave()
         {
+            PlayJournal.Write("저장", "자동 저장에서 다시 불러오기(타이틀로)");
             Save = SaveService.Load();
             Day = DayProgress.FromSave(Save);
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
