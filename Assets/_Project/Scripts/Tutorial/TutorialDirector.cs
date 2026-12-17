@@ -253,7 +253,16 @@ namespace BrambleSong.Guide
                     found = k;
                 }
             }
-            if (found < 0) box = new UiRect(box.X, viewBottom - box.H - 4, box.W, box.H); // 어디에도 없으면 맨 아래
+            if (found < 0)
+            {
+                // 빈자리가 없으면(달래기 장·옆 칸이 화면을 거의 다 덮음) 가장 좁은 칸으로, HUD 판을 가장 적게 가리는 자리에 둔다.
+                // 예전엔 맨 아래에 두어 키 판을 통째로 덮었다(12-17 일지 "화면겹침").
+                int bw = Mathf.Min(box.W, NarrowWidths[NarrowWidths.Length - 1]);
+                int lines = LineCount(hintText, bw - keyW - 18, s, ls);
+                int bh = placeHeader + (lines <= 1 ? 28 : 12 + lines * 16) + (hasBar ? 6 : 0);
+                zones.LeastCoveredSpot(0, viewTop * s, w * s, viewH * s, bw * s, bh * s, 8 * s, 8 * s, out fx, out fy);
+                box = new UiRect(Mathf.RoundToInt(fx / s), Mathf.RoundToInt(fy / s), bw, bh);
+            }
             placedSignature = sig;
             placedText = hintText;
             placedX = box.X; placedY = box.Y; placedW = box.W; placedH = box.H;

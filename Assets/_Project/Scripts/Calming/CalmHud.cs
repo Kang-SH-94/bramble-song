@@ -277,8 +277,10 @@ namespace BrambleSong
             float pulse = gesture && !waiting ? GestureCalmHud.BeatPulse(ses, now) : 0f;
             CalmCabinet.DrawFrame(lanes, s, harmony, lit, pulse);
             // 장 전체(안테나·어울림 글 자리 ~ 받침 무대, 양옆 게이지 관 포함)를 판 자리로 적는다: 떠 있는 안내가 장을 덮지 않게(HudZones).
-            float cabL = CalmCabinet.OuterLeft(lanes, s) - (CalmCabinet.TubeGap + CalmCabinet.TubeWidth) * s;
-            float cabR = CalmCabinet.OuterRight(lanes, s) + (CalmCabinet.TubeGap + CalmCabinet.TubeWidth) * s;
+            // 게이지 이름·값(GaugeLabelWidth)은 관보다 넓어 바깥으로 넘치니 그 자리까지 넣는다(빠지면 "편안함"·"0%"가 칸넘침으로 적혔다, 12-17 일지).
+            float labelOver = Mathf.Max(0f, (CalmCabinet.GaugeLabelWidth - CalmCabinet.TubeWidth) / 2f);
+            float cabL = CalmCabinet.OuterLeft(lanes, s) - (CalmCabinet.TubeGap + CalmCabinet.TubeWidth + labelOver) * s;
+            float cabR = CalmCabinet.OuterRight(lanes, s) + (CalmCabinet.TubeGap + CalmCabinet.TubeWidth + labelOver) * s;
             HudZones.Mark(new Rect(cabL, sideTop - 18 * s, cabR - cabL, lanes.yMax + CalmCabinet.StageHeight * s - (sideTop - 18 * s)));
             if (harmony)
             {

@@ -112,5 +112,34 @@ namespace BrambleSong.Tests
             z.Add(0, 0, 520, 400, 0, false);
             Assert.AreEqual(-1, z.Spill(110, 300, 280, 16, 0));
         }
-    }
+    
+        [Test]
+        public void WindowOnNewBackdropLayerDoesNotOverlapOldWindow()
+        {
+            // 저장 칸 화면(어두운 막 위)이 타이틀 메뉴 판과 걸쳐도 "화면겹침"이 아니다(일지에 잘못 적힌 겹침).
+            var z = new ScreenZones();
+            z.Add(1036, 680, 488, 492, -50, false);
+            z.NewLayer();
+            z.Add(760, 362, 1040, 716, -50, false);
+            Assert.AreEqual(-1, z.OverlapWithEarlier(1));
+            Assert.AreEqual(-1, z.Spill(1100, 1100, 300, 30, -50), "아래 겹의 판과는 넘침도 따지지 않는다");
+            // 같은 겹 안의 두 창은 여전히 잡는다.
+            z.Add(1700, 300, 200, 200, -50, false);
+            Assert.AreEqual(1, z.OverlapWithEarlier(2));
+        }
+
+        [Test]
+        public void NoFreeSpotPicksLeastCoveredInsteadOfBottom()
+        {
+            // 달래기 장·옆 칸이 화면을 거의 덮으면 안내를 맨 아래(키 판 위)에 두던 버그(12-17 일지).
+            var z = new ScreenZones();
+            z.Add(0, 600, 1000, 120, 0, false);   // 아래 키 판(넓게)
+            z.Add(300, 0, 700, 600, 0, false);    // 오른쪽 큰 장
+            z.Add(0, 0, 300, 560, 0, false);      // 왼쪽 칸
+            float x, y;
+            Assert.IsFalse(z.FindFreeSpot(0, 0, 1000, 720, 200, 60, 650, 8, 4, out x, out y));
+            z.LeastCoveredSpot(0, 0, 1000, 720, 200, 60, 8, 4, out x, out y);
+            Assert.Less(z.CoveredArea(x, y, 200, 60), z.CoveredArea(400, 652, 200, 60), "맨 아래보다 덜 가려야 한다");
+        }
+}
 }

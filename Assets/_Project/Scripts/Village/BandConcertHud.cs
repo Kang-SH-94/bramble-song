@@ -5,6 +5,7 @@
 // 매 프레임 그리는 글(점수·콤보)은 값이 바뀔 때만 다시 만든다(매 프레임 문자열 합치기 금지, 작업 규칙 1번).
 using BrambleSong.Logic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Village
 {
@@ -24,6 +25,31 @@ namespace BrambleSong.Village
         };
 
         private BandConcert concert;
+
+        // 켜져 있는 공연 화면들. 공연 테스트(일시정지 메뉴에서 연 것)는 마을·서식지 화면 위에 다른 오브젝트로 뜬다.
+        // 그 아래 화면의 HUD(위 정보 줄 등)가 공연 위 줄과 겹쳐 그려졌다(12-17 일지 "화면겹침"). 아래 화면은 AnyActive를 보고 HUD를 쉰다.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly System.Collections.Generic.List<BandConcertHud> shown = new System.Collections.Generic.List<BandConcertHud>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { shown.Clear(); }
+
+        /// <summary>공연(테스트 포함)이 화면을 차지하고 있는가. 마을·서식지 HUD는 이때 그리지 않는다.</summary>
+        public static bool AnyActive
+        {
+            get
+            {
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    var h = shown[i];
+                    if (h != null && h.concert != null && h.concert.Active) return true;
+                }
+                return false;
+            }
+        }
+
+        private void OnEnable() { if (!shown.Contains(this)) shown.Add(this); }
+        private void OnDisable() { shown.Remove(this); }
 
 
         // 바뀔 때만 다시 만드는 글

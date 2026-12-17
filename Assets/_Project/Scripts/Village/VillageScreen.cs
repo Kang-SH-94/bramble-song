@@ -601,7 +601,7 @@ namespace BrambleSong.Village
             GUI.depth = GuiOrder.Hud; // 세계 화면 위, 메뉴 아래. return보다 먼저 정한다 (GuiOrder 설명 참고).
             var root = GameRoot.Instance;
             if (root == null || ctx == null) return;
-            if (concert != null && concert.Active) return; // 공연 화면(BandConcertHud)이 화면 전체를 맡는다(같은 GUI 순서라 겹치지 않게)
+            if ((concert != null && concert.Active) || BandConcertHud.AnyActive) return; // 공연 화면(테스트 공연 포함)(BandConcertHud)이 화면 전체를 맡는다(같은 GUI 순서라 겹치지 않게)
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             DrawHud(view, s);

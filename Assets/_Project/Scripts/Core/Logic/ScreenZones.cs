@@ -12,6 +12,11 @@ namespace BrambleSong.Logic
         public int Group;
         /// <summary>떠 있는 안내(튜토리얼 안내 등): 놀이 화면 묶음(HudGroup)의 판과도 겹치면 안 된다.</summary>
         public bool Floating;
+        /// <summary>
+        /// 겹(모달 층). 어두운 막(Backdrop)을 깐 새 창은 새 겹이다. 다른 겹끼리는 겹침을 따지지 않는다:
+        /// 아래 깔린 옛 창(타이틀 메뉴)은 막에 덮여 보이지 않는다(저장 칸 화면이 타이틀 메뉴와 "화면겹침"으로 잘못 적힌 일지).
+        /// </summary>
+        public int Layer;
 
         public float Right { get { return X + W; } }
         public float Bottom { get { return Y + H; } }
@@ -31,12 +36,17 @@ namespace BrambleSong.Logic
 
         public ZoneBox this[int i] { get { return boxes[i]; } }
 
-        public void Clear() { Count = 0; }
+        private int layer;
+
+        public void Clear() { Count = 0; layer = 0; }
+
+        /// <summary>이 뒤로 적는 판은 새 겹(어두운 막 위에 뜬 창)이다.</summary>
+        public void NewLayer() { layer++; }
 
         public void Add(float x, float y, float w, float h, int group, bool floating)
         {
             if (Count >= Capacity || w <= 0 || h <= 0) return;
-            boxes[Count++] = new ZoneBox { X = x, Y = y, W = w, H = h, Group = group, Floating = floating };
+            boxes[Count++] = new ZoneBox { X = x, Y = y, W = w, H = h, Group = group, Floating = floating, Layer = layer };
         }
 
         /// <summary>두 판이 걸쳐 겹치는가: 겹치는데 한쪽이 다른 쪽 안에 통째로 들어 있지 않다(판 안의 칸은 겹침이 아니다).</summary>
@@ -55,6 +65,7 @@ namespace BrambleSong.Logic
         /// <summary>두 판을 견줄 대상인가: 같은 묶음이거나, 한쪽이 떠 있는 안내이고 다른 쪽이 놀이 화면 HUD.</summary>
         public static bool Comparable(ZoneBox a, ZoneBox b)
         {
+            if (a.Layer != b.Layer) return false;
             if (a.Group == b.Group) return true;
             return (a.Floating && b.Group == HudGroup) || (b.Floating && a.Group == HudGroup);
         }
@@ -70,7 +81,7 @@ namespace BrambleSong.Logic
             for (int i = Count - 1; i >= 0; i--)
             {
                 var o = boxes[i];
-                if (o.Group != group) continue;
+                if (o.Group != group || o.Layer != layer) continue; // 막 아래 깔린 옛 창과는 견주지 않는다
                 // 나중에(위에) 그린 판 안에 다 들어가면 그 판의 글이다. 그 아래 깔린 옛 창(타이틀 메뉴 등)과는 견주지 않는다
                 // (저장 칸 화면의 "자동 저장은…" 글이 뒤에 깔린 타이틀 메뉴 판을 걸쳤다고 잘못 적힌 지적).
                 if (Contains(o, c)) return -1;
@@ -119,6 +130,55 @@ namespace BrambleSong.Logic
             for (float yy = preferY - step; yy >= top; yy -= step)
                 if (TryRow(viewX, viewW, w, h, margin, yy, out x)) { y = yy; return true; }
             return false;
+        }
+
+        /// <summary>
+        /// 빈자리가 없을 때(달래기처럼 판이 화면을 거의 다 덮을 때): HUD 판을 가장 적게 가리는 자리를 고른다.
+        /// 예전에는 무조건 맨 아래에 두어 키 판 위를 통째로 덮었다(12-17 일지 "화면겹침"). 자리를 바꿀 때만 부른다(매 프레임 아님).
+        /// </summary>
+        public void LeastCoveredSpot(float viewX, float viewY, float viewW, float viewH, float w, float h, float margin, float step, out float x, out float y)
+        {
+            float left = viewX + margin, right = viewX + viewW - margin - w;
+            float top = viewY + margin, bottom = viewY + viewH - margin - h;
+            if (right < left) right = left;
+            if (bottom < top) bottom = top;
+            x = left; y = top;
+            float best = float.MaxValue;
+            if (step <= 0) step = 4;
+            for (float yy = top; yy <= bottom + 0.01f; yy += step)
+            {
+                for (int k = -3; k < Count * 2; k++)
+                {
+                    float xx;
+                    if (k == -3) xx = viewX + (viewW - w) / 2;
+                    else if (k == -2) xx = left;
+                    else if (k == -1) xx = right;
+                    else
+                    {
+                        var o = boxes[k / 2];
+                        if (o.Group != HudGroup || o.Floating) continue;
+                        xx = (k & 1) == 0 ? o.Right + margin : o.X - margin - w;
+                        if (xx < left || xx > right) continue;
+                    }
+                    float c = CoveredArea(xx, yy, w, h);
+                    if (c < best) { best = c; x = xx; y = yy; if (c <= 0) return; }
+                }
+            }
+        }
+
+        /// <summary>자리(x,y,w,h)가 HUD 판을 가리는 넓이의 합.</summary>
+        public float CoveredArea(float x, float y, float w, float h)
+        {
+            float sum = 0;
+            for (int i = 0; i < Count; i++)
+            {
+                var o = boxes[i];
+                if (o.Group != HudGroup || o.Floating) continue;
+                float ox = System.Math.Min(x + w, o.Right) - System.Math.Max(x, o.X);
+                float oy = System.Math.Min(y + h, o.Bottom) - System.Math.Max(y, o.Y);
+                if (ox > 0 && oy > 0) sum += ox * oy;
+            }
+            return sum;
         }
 
         private bool TryRow(float viewX, float viewW, float w, float h, float margin, float y, out float x)

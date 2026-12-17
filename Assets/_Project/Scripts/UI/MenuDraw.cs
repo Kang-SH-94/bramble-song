@@ -80,6 +80,7 @@ namespace BrambleSong.UI
         public static void Backdrop(Color c)
         {
             FillScreen(new Rect(0, 0, Screen.width, Screen.height), c);
+            HudZones.NewLayer(); // 막 위에 뜬 창은 아래 깔린 창과 겹침을 따지지 않는다
         }
 
         /// <summary>판: 어두운 바탕 + 1픽셀(논리) 테두리 + 모서리 한 칸 깎기 (네모 그대로 두지 않는다, 작업 규칙 10번).</summary>

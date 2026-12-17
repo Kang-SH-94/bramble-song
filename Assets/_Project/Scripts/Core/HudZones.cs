@@ -129,6 +129,14 @@ namespace BrambleSong
         /// 검사에서 뺄 구간. Begin/End 짝으로 부른다. 쓰는 곳: 판 테두리에 일부러 걸쳐 그리는 글(칸 제목),
         /// 잘라 그리는 칸(GUI.BeginGroup/BeginScrollView) 안 — 좌표가 칸 기준이라 판과 견줄 수 없고, 밖으로 나가도 잘려 안 보인다.
         /// </summary>
+        /// <summary>어두운 막을 깔고 새 창을 띄울 때 부른다(MenuDraw.Backdrop). 이 뒤 판은 아래 창과 겹침을 따지지 않는다.</summary>
+        public static void NewLayer()
+        {
+            var e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            Current.NewLayer();
+        }
+
         public static void BeginAllowEdge() { suppress++; }
         public static void EndAllowEdge() { if (suppress > 0) suppress--; }
 
