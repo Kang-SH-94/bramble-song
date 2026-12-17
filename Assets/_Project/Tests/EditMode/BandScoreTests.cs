@@ -119,7 +119,9 @@ namespace BrambleSong.Tests
         {
             var members = new List<MonsterInstance>();
             foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
-            foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse })
+            foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse,
+                                       BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo,
+                                       BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme })
             {
                 var sc = BandScoreBook.Get(id);
                 Assert.IsNotNull(sc, id.ToString());
@@ -131,6 +133,9 @@ namespace BrambleSong.Tests
                 var open = new SaveData();
                 var combo = BandSongUnlocks.ComboFor(id);
                 if (combo.HasValue) open.FoundCombos.Add((int)combo.Value);
+                var special = BandSongUnlocks.SpecialFor(id, BandSongUnlocks.Special);
+                if (special != null) open.FoundSpecialCombos.Add(special.Id);
+                Assert.IsTrue(combo.HasValue || special != null || id == BandSongId.Festival, id + ": 마을 축제 말고는 궁합으로 열린다");
                 Assert.IsTrue(BandSongBook.IsUnlocked(open, id), id + ": 궁합을 찾으면 열림");
                 var notes = new List<BandNote>();
                 BandScoreBook.ToNotes(sc, members, notes);
