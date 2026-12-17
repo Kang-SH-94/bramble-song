@@ -27,6 +27,7 @@ namespace BrambleSong
         }
         private VisitSummary summary;
         private readonly MapHeader header = new MapHeader();
+        private readonly VisitResultWindow resultWindow = new VisitResultWindow();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -80,7 +81,12 @@ namespace BrambleSong
             }
             if (summary != null)
             {
-                if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back) summary = null;
+                // 연출 중에 누르면 먼저 연출을 끝까지 넘기고, 다 나온 뒤 누르면 닫는다(보람 있는 결과를 실수로 건너뛰지 않게).
+                if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back)
+                {
+                    if (!resultWindow.Done && !PlayInput.Back) resultWindow.Skip();
+                    else { summary = null; resultWindow.Close(); }
+                }
                 return;
             }
             if (DexPanel.IsOpen)
@@ -200,7 +206,8 @@ namespace BrambleSong
             }
             if (summary != null)
             {
-                DrawSummary(area, s, summary);
+                if (!resultWindow.IsOpen) resultWindow.Open(summary);
+                resultWindow.Draw(area, s);
                 return;
             }
             if (root.Day.IsOver)
@@ -300,6 +307,7 @@ namespace BrambleSong
         private void OnDestroy()
         {
             DexPanel.Close();
+            resultWindow.Dispose();
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
         }
 
@@ -327,41 +335,6 @@ namespace BrambleSong
                 selected = hit;
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
-        }
-
-        private static void DrawSummary(Rect area, float s, VisitSummary v)
-        {
-            var lines = new System.Collections.Generic.List<string>();
-            lines.Add(v.Caught.Count > 0
-                ? Hud.Format("map.visit.caught", "데려온 라비: {0}", string.Join(", ", v.Caught.ToArray()))
-                : Hud.Text("map.visit.none", "이번에는 데려온 라비가 없어요."));
-            string mats = "";
-            for (int i = 0; i < v.Materials.Length; i++)
-                if (v.Materials[i] > 0) mats += (mats.Length > 0 ? ", " : "") + HintText.MaterialName((CraftMaterial)i) + " +" + v.Materials[i];
-            if (mats.Length > 0) lines.Add(Hud.Format("map.visit.materials", "재료: {0}", mats));
-            if (v.Coins > 0) lines.Add(Hud.Format("map.visit.coins", "+{0}멜", v.Coins));
-            if (v.Hints > 0) lines.Add(Hud.Format("map.visit.hints", "새 단서 {0}개 (도감에 적었어요)", v.Hints));
-            lines.AddRange(v.LevelUps);
-            if (v.Downed.Count > 0) lines.Add(Hud.Format("map.visit.downed", "쓰러진 동료: {0} (오늘은 쉬어요)", string.Join(", ", v.Downed.ToArray())));
-            if (v.ChasedOut) lines.Add(Hud.Text("habitat.player_fled", "사나운 라비에게 쫓겨 서식지를 빠져나왔어요."));
-
-            // 줄마다 높이를 잰다: 재료·쓰러진 동료 줄은 언어에 따라 두 줄이 되어 아래 줄과 겹쳤다.
-            var lineStyle = Hud.Style(11);
-            float lineW = 380 * s - 32 * s, linesH = 0f;
-            for (int i = 0; i < lines.Count; i++) linesH += Mathf.Max(18 * s, Hud.TextHeight(lines[i], lineStyle, lineW) + 2 * s);
-            float boxH = 64 * s + linesH;
-            var r = new Rect(area.center.x - 190 * s, Mathf.Max(area.y, area.center.y - boxH / 2 - 10 * s), 380 * s, boxH);
-            Hud.Box(r);
-            Hud.Label(new Rect(r.x, r.y + 8 * s, r.width, 20 * s),
-                Hud.Format("map.visit.title", "{0} · {1} 다녀왔어요", HintText.HabitatName(v.Habitat), HintText.TimeName(v.Time)), Hud.Style(12, TextAnchor.MiddleCenter, true));
-            float ly = r.y + 32 * s;
-            for (int i = 0; i < lines.Count; i++)
-            {
-                float lh = Mathf.Max(18 * s, Hud.TextHeight(lines[i], lineStyle, lineW) + 2 * s);
-                Hud.Label(new Rect(r.x + 16 * s, ly, lineW, lh), lines[i], lineStyle);
-                ly += lh;
-            }
-            Hud.KeyCap(r.center.x - 40 * s, r.yMax - 26 * s, PlayInput.KeyName("Interact"), Hud.Text("result.continue", "계속"), ClickAction.Interact);
         }
 
         private void DrawReport(Rect area, float s)

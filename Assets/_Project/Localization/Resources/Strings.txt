@@ -538,6 +538,20 @@ map.materials	재료: {0}	Materials: {0}	素材：{0}	材料：{0}
 map.visit.coins	+{0}멜	+{0} Mel	+{0}メル	+{0} 梅尔
 map.visit.hints	새 단서 {0}개 (도감에 적었어요)	{0} new clues (noted in the book)	新しい手がかり{0}個（図鑑に記録）	新线索{0}条（已记入图鉴）
 map.visit.downed	쓰러진 동료: {0} (오늘은 쉬어요)	Fallen companions: {0} (resting today)	倒れた仲間：{0}（今日は休み）	倒下的伙伴：{0}（今天休息）
+visit.result.title	다녀왔어요!	We're back!	ただいま!	回来啦!
+visit.result.sub	{0} · {1}	{0} · {1}	{0} · {1}	{0} · {1}
+visit.result.labi	데려온 라비	Labi brought home	連れてきたラビ	带回的拉比
+visit.result.got	가지고 온 것	Brought home	持ち帰ったもの	带回的东西
+visit.result.new	새 친구	NEW	NEW	新朋友
+visit.result.coins	멜	Mel	メル	梅尔
+visit.result.hints	도감 단서	Dex clues	図鑑の手がかり	图鉴线索
+visit.result.nothing	이번에는 가지고 온 것이 없어요	Nothing brought home this time	今回は持ち帰ったものはありません	这次没有带回东西
+visit.result.companions	함께 다녀온 동료	Came along	一緒に行った仲間	同行的伙伴
+visit.result.no_labi	이번에는 데려온 라비가 없어요	No Labi came home this time	今回は連れてきたラビはいません	这次没有带回拉比
+visit.result.no_labi_tip	다음에는 덤불 속 노래를 찾아봐요	Next time, listen for songs in the bushes	次は茂みの歌を探してみよう	下次去找找草丛里的歌声吧
+habitat.trip.title	이번 나들이	This trip	今回の探索	本次出行
+habitat.trip.none	아직 얻은 것이 없어요	Nothing yet	まだ何もありません	还没有收获
+habitat.trip.tamed	테이밍 {0}	Tamed {0}	テイミング {0}	驯服 {0}
 result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演奏{0} +{1}）
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
 dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）

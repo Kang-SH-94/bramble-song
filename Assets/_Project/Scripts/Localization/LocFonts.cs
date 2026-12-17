@@ -15,11 +15,14 @@ namespace BrambleSong.Localization
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Font[] cache = new Font[3];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Font[] roundCache = new Font[3];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             for (int i = 0; i < cache.Length; i++) cache[i] = null;
+            for (int i = 0; i < roundCache.Length; i++) roundCache[i] = null;
         }
 
         private static int SlotFor(Language language)
@@ -47,6 +50,21 @@ namespace BrambleSong.Localization
         }
 
         public static Font Current { get { return For(Loc.Current); } }
+
+        private static readonly string[] roundFileNames = { "Fonts/RoundFont-ko", "Fonts/RoundFont-ja", "Fonts/RoundFont-zh" };
+
+        /// <summary>
+        /// 둥근 글꼴(타이틀 로고와 같은 Jua·M PLUS Rounded·ZCOOL KuaiLe). 결과 창 제목·숫자·라비 이름처럼 큰 글에만 쓴다.
+        /// 쓰는 글자만 남긴 글꼴이라(tools/fonts/build_round_fonts.py) 다른 글에는 쓰지 않는다. 없으면 null(부르는 쪽이 픽셀 글꼴로).
+        /// </summary>
+        public static Font RoundFor(Language language)
+        {
+            int slot = SlotFor(language);
+            if (roundCache[slot] == null) roundCache[slot] = Resources.Load<Font>(roundFileNames[slot]);
+            return roundCache[slot];
+        }
+
+        public static Font RoundCurrent { get { return RoundFor(Loc.Current); } }
 
         /// <summary>UI Toolkit 화면에 쓰는 글꼴 지정값.</summary>
         public static StyleFontDefinition DefinitionFor(Language language)
