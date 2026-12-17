@@ -51,7 +51,8 @@ namespace BrambleSong.Village
 
         public static string MaterialName(CraftMaterial m)
         {
-            string ko = m == CraftMaterial.Wood ? "나무" : m == CraftMaterial.Reed ? "갈대" : m == CraftMaterial.Stone ? "돌" : m == CraftMaterial.Moss ? "이끼" : "송곳니";
+            string ko = m == CraftMaterial.Wood ? "나무" : m == CraftMaterial.Reed ? "갈대" : m == CraftMaterial.Stone ? "돌" : m == CraftMaterial.Moss ? "이끼"
+                : m == CraftMaterial.Down ? "솜털" : m == CraftMaterial.Scale ? "비늘" : m == CraftMaterial.SongCrystal ? "노래 결정" : "송곳니";
             return Get(VillageRules.MaterialNameKey(m), ko);
         }
 
@@ -116,6 +117,9 @@ namespace BrambleSong.Village
         {
             if (r != UpgradeResult.NotEnoughMaterials || cost == null || cost.FirstShortMaterial == null) return UpgradeReason(r);
             var m = cost.FirstShortMaterial.Value;
+            // 목장에서만 나는 재료(솜털·비늘·노래 결정)는 어떤 등급 라비를 목장에 두면 되는지 알려 준다.
+            if (CraftMaterials.IsRanchOnly(m))
+                return Format("village.reason.material_ranch", "{0}이(가) 모자라요. 목장에 ★{1} 이상 라비를 두면 만들어요", MaterialName(m), RanchProduceRules.MinGradeFor(m));
             var where = BuildingRules.HabitatsWith(m);
             if (where.Length == 0)
                 return Format("village.reason.material_fierce", "{0}이(가) 모자라요. 사나운 라비를 지치게 하면 얻어요", MaterialName(m));

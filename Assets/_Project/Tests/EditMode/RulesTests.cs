@@ -92,13 +92,11 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void SellPriceAndIncome()
+        public void SellPrice()
         {
             var fox = MonsterCatalog.Get("fox");
             Assert.AreEqual(15, RanchRules.SellPrice(Mon(), fox));
             Assert.AreEqual(15 + 6 + 15, RanchRules.SellPrice(Mon(3, true), fox));
-            Assert.AreEqual(5, RanchRules.DailyIncome(Mon(), fox, false));
-            Assert.AreEqual(6, RanchRules.DailyIncome(Mon(), fox, true)); // 5 × 1.25 = 6.25 → 6
         }
 
         [Test]

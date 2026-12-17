@@ -202,6 +202,9 @@ namespace BrambleSong
                 case CraftMaterial.Reed: return Hud.Text("material.reed", "갈대");
                 case CraftMaterial.Stone: return Hud.Text("material.stone", "돌");
                 case CraftMaterial.Moss: return Hud.Text("material.moss", "이끼");
+                case CraftMaterial.Down: return Hud.Text("material.down", "솜털");
+                case CraftMaterial.Scale: return Hud.Text("material.scale", "비늘");
+                case CraftMaterial.SongCrystal: return Hud.Text("material.songcrystal", "노래 결정");
                 default: return Hud.Text("material.fang", "송곳니");
             }
         }

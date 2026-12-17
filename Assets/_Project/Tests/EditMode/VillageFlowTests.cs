@@ -45,6 +45,12 @@ namespace BrambleSong.Tests
         /// <summary>괴물 3마리(쥐, 여우, 곰)로 매일 재료를 다 모으면 첫 버전 건물·악기를 다 갖추는 날. 지금 숫자로는 약 23일(멜이 먼저 모자람).</summary>
         private const int SimulatedDailyExp = 55;
 
+        /// <summary>
+        /// 12-17: 목장이 멜 대신 재료를 내면서 모의 하루의 멜이 따로 필요해졌다. 테이밍 등급 보너스·의뢰·노래 자리·라비 판매로
+        /// 하루에 버는 멜 정도(예전 목장 수입 쥐 2 + 여우 5 + 곰 6 ≈ 13~16과 비슷하게).
+        /// </summary>
+        private const int SimulatedDailyCoins = 15;
+
         private static int DaysToFinish(int seed)
         {
             var save = new SaveData();
@@ -59,6 +65,11 @@ namespace BrambleSong.Tests
                 // 12-17: 악기·악기 등급·동료 칸이 목동 레벨로 열린다. 이 모의 하루에는 테이밍이 없으므로
                 // 보통 하루 경험치(흔한 라비 두 마리 + 의뢰 하나 정도)를 따로 더한다.
                 ShepherdLevelRules.Gain(save, SimulatedDailyExp);
+                save.Coins += SimulatedDailyCoins;
+                // 12-17: 목장 재료(솜털·비늘·노래 결정)는 ★3·★4 라비가 만든다. 늪이 열릴 즈음 거북(★3, 비늘),
+                // 중반에 드문 사슴(★4, 노래 결정)을 데려온 것으로 친다.
+                if (day == 8) save.Ranch.Add(Make(save.NextMonsterId++, "turtle"));
+                if (day == 14) save.Ranch.Add(Make(save.NextMonsterId++, "deer"));
                 while (BuyNext(save)) { }
                 if (AllDone(save)) return day;
                 DayFlow.EndDay(save, random);

@@ -59,10 +59,10 @@ namespace BrambleSong.Village
             cont = Hud.Text("result.continue", "계속");
 
             cards.Clear();
-            cards.Add(new Card { Icon = SpriteRegistry.Get("icon.coin"), Label = Hud.Text("village.report.card_income", "목장 수입"), Prefix = "+", Target = report.Income, Shown = -1, Gold = true });
-            for (int i = 0; i < report.Gifts.Length; i++)
-                if (report.Gifts[i] > 0)
-                    cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey((CraftMaterial)i)), Label = VillageText.MaterialName((CraftMaterial)i), Prefix = "+", Target = report.Gifts[i], Shown = -1 });
+            // 목장은 멜 대신 재료를 낸다(RanchProduceRules): 밤사이 만든 재료를 종류마다 한 칸씩.
+            for (int i = 0; i < report.Produce.Length; i++)
+                if (report.Produce[i] > 0)
+                    cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey((CraftMaterial)i)), Label = VillageText.MaterialName((CraftMaterial)i), Prefix = "+", Target = report.Produce[i], Shown = -1, Gold = CraftMaterials.IsRanchOnly((CraftMaterial)i) });
             if (report.TrainedLevelUps > 0)
                 cards.Add(new Card { Icon = SpriteRegistry.Get(TameResultRules.IconPower), Label = Hud.Text("village.report.card_trained", "훈련 레벨 업"), Prefix = "", Target = report.TrainedLevelUps, Shown = -1 });
 

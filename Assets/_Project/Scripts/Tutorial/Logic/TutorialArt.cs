@@ -181,6 +181,15 @@ namespace BrambleSong.Logic
                 L("monster.sheep.idle", 2, 0.62f, 8, 2f, false, "l", false),
                 L("monster.fox.idle", 2, 0.85f, 4, 2f, true, "m", false),
                 L("fx.heart.loop", 2, 0.62f, 42, 3f, false, null, true));
+            // 구역 카드: 2레벨 목장 앞 물가(바위)와 그늘(나무)에서 기분 좋은 라비(하트)
+            Add(map, "tutorial.once.ranch_zones", "village.ground",
+                L("village.tree", 0, 0.92f, 26, 0f, false, null, false),
+                L("village.grass", 0, 0.46f, 24, 0f, false, null, false),
+                L("building.ranch.lv2", 0, 0.24f, 10, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.58f, 8, 2f, false, "l", false),
+                L("village.rock", 0, 0.72f, 6, 0f, false, null, false),
+                L("monster.mouse.idle", 2, 0.84f, 4, 2f, true, "s", false),
+                L("fx.heart.loop", 2, 0.84f, 30, 3f, false, null, true));
             Add(map, "tutorial.once.b_nursery", "village.ground",
                 L("village.flower", 0, 0.90f, 30, 0f, false, null, false),
                 L("village.grass", 0, 0.45f, 24, 0f, false, null, false),
