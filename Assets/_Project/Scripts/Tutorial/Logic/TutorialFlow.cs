@@ -28,6 +28,7 @@ namespace BrambleSong.Logic
         SongHeard = 12,      // 노래하는 돌 등에서 새 가락(악보 곡)을 처음 들었다
         PoleSeen = 13,       // 노래 자리(확성기 기둥) 곁에 처음 왔다(기둥이 화면에 다 보일 때)
         HiddenBushSeen = 14, // 숨은 라비 덤불 곁에 처음 왔다(덤불이 화면에 보일 때)
+        CompanionJoined = 15, // 테이밍한 라비가 서식지에서 바로 동료가 됐다(CompanionJoinRules)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -82,6 +83,8 @@ namespace BrambleSong.Logic
         public int Version = CurrentVersion;
         public TutorialStage Stage = TutorialStage.Welcome;
         public TutorialOnce Seen = TutorialOnce.None;
+        /// <summary>서식지에서 이미 동료가 생겼다. 마을로 돌아와도 "동료 고르기" 단계를 건너뛴다(옛 저장은 false).</summary>
+        public bool CompanionJoined;
     }
 
     public sealed class TutorialFlow
@@ -228,7 +231,7 @@ namespace BrambleSong.Logic
             if (screen == TutorialScreen.Map && s == TutorialStage.GoToMap) return Advance();
             if (screen == TutorialScreen.Habitat && (s == TutorialStage.GoToMap || s == TutorialStage.PickHabitat)) return JumpTo(TutorialStage.Move);
             // 서식지 단계 도중 마을로 돌아오면 다음에 서식지에 갔을 때 이어서 가르친다. 다 배웠으면 동료 단계.
-            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome) return Advance();
+            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome) return Data.CompanionJoined ? JumpTo(TutorialStage.Done) : Advance();
             return false;
         }
 
@@ -285,6 +288,11 @@ namespace BrambleSong.Logic
                     break;
                 case TutorialSignal.CompanionPicked:
                     if (s == TutorialStage.Companion || s == TutorialStage.ReturnHome) return JumpTo(TutorialStage.Done);
+                    break;
+                case TutorialSignal.CompanionJoined:
+                    // 첫 라비가 서식지에서 바로 동료가 됐으면 마을에서 고르는 단계는 필요 없다. 돌아가기 안내는 그대로 둔다.
+                    Data.CompanionJoined = true;
+                    if (s == TutorialStage.Companion) return JumpTo(TutorialStage.Done);
                     break;
             }
             return false;
