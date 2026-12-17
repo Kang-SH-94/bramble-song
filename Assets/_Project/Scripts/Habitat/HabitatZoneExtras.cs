@@ -75,6 +75,10 @@ namespace BrambleSong
             n.Renderer.color = TakenTint;
         }
 
+        /// <summary>노래 자리(확성기 기둥)가 이 구역에 있는지와 그 자리. 이름표를 띄울 때 쓴다.</summary>
+        public bool HasPole { get { return hasPole; } }
+        public Vector2 PolePos { get { return polePos; } }
+
         public bool NearPole(Vector2 p)
         {
             return hasPole && Vector2.Distance(p, polePos) < ZoneGatherRules.SongRange;

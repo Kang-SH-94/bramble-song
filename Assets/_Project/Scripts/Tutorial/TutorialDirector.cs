@@ -254,31 +254,25 @@ namespace BrambleSong.Guide
         // 좁은 칸 줄바꿈 결과(같은 글·너비면 다시 만들지 않는다).
         private string wrappedFor, wrappedHint;
         private int wrappedWidth;
-        private GUIStyle measureStyle;
         private int measureScale;
-        private System.Func<string, float> measureFunc;
 
         /// <summary>글을 논리 너비 textW에 낱말 자리로 접었을 때 줄 수. 접은 글은 wrappedHint에 남긴다(WordWrapRules: 한글을 글자 단위로 끊지 않게).</summary>
         private int LineCount(string text, int textW, int s, GUIStyle ls)
         {
             if (!ReferenceEquals(wrappedFor, text) || wrappedWidth != textW || measureScale != s)
             {
-                measureStyle = ls;
                 measureScale = s;
-                if (measureFunc == null) measureFunc = MeasureText;
                 wrappedFor = text;
                 wrappedWidth = textW;
-                wrappedHint = BrambleSong.Core.Logic.WordWrapRules.WrapLines(text, textW * s, measureFunc);
+                // 그릴 때(MenuDraw.Wrapped → TextWrap)와 같은 줄 나눔으로 센다. ls는 줄바꿈을 끈 모양이라 잠깐 켠다.
+                bool wrap = ls.wordWrap;
+                ls.wordWrap = true;
+                wrappedHint = TextWrap.For(text, ls, textW * s);
+                ls.wordWrap = wrap;
             }
             int n = 1;
             for (int i = 0; i < wrappedHint.Length; i++) if (wrappedHint[i] == '\n') n++;
             return n;
-        }
-
-        private float MeasureText(string t)
-        {
-            measureContent.text = t;
-            return measureStyle.CalcSize(measureContent).x;
         }
 
         private void DrawHint()
@@ -300,7 +294,9 @@ namespace BrambleSong.Guide
             // 한 줄에 안 들어가면 두 줄로 접는다 (잘리지 않게).
             bool twoLines = textW + keyW + 24 > MaxHintWidth;
             bool hasBar = Tutorial.Flow.Meter01 > 0f && (shown.TextKey == "tutorial.move" || shown.TextKey == "tutorial.sneak");
-            int boxH = (twoLines ? 44 : 28) + (hasBar ? 6 : 0);
+            // 두 줄로 접을 때도 실제 줄 수(낱말 자리 줄바꿈)로 높이를 잡는다(세 줄이 되면 잘리지 않게).
+            int hintLines = twoLines ? Mathf.Max(2, LineCount(hintText, boxW - keyW - 18, s, ls)) : 1;
+            int boxH = (hintLines <= 1 ? 28 : 12 + hintLines * 16) + (hasBar ? 6 : 0);
             // 세계 그림 영역(논리 픽셀). GameRoot가 없으면(타이틀 등) 화면 전체.
             int viewTop = 0, viewBottom = MenuDraw.LogicalHeight;
             var root = GameRoot.Instance;

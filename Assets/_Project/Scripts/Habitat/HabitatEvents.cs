@@ -543,7 +543,12 @@ namespace BrambleSong
                 a.transform.position = target;
                 a.Moving = true;
                 a.WalkFps = herdStartled ? 12 : 6; // 걸음 빠르기와 애니메이션 속도를 맞춘다(작업 규칙 10번)
-                if (!herdAnnounced && ctrl.InView(target, 1f)) AnnounceHerd(ctrl);
+                // 몸 전체가 화면 안(HUD에 안 가린 곳)에 들어왔을 때만 알린다. 발 한 점만 보면 위 끝에 잘린 채 카드가 떴다(사용자 지적).
+                if (!herdAnnounced && a.Body != null && a.Body.sprite != null)
+                {
+                    var size = a.Body.sprite.bounds.size; // 그림 크기(세계 단위). 매 프레임 할당 없음
+                    if (ctrl.FullyInView(target, size.x, size.y)) AnnounceHerd(ctrl);
+                }
                 nearest = Mathf.Min(nearest, Vector2.Distance(player, target));
             }
             if (allOut)

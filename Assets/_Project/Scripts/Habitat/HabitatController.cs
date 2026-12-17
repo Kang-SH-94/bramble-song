@@ -945,6 +945,8 @@ namespace BrambleSong
             SongRules.MarkHeard(save, id.Value);
             Say(Hud.Format("song.heard", "새 가락을 들었어요: {0}. 마을 악기 공방에서 악보로 만들 수 있어요.", Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString())));
             root.StoreSave();
+            // 처음 들었을 때 한 번: 이 가락을 어디에 쓰는지 카드로 알린다(사용자: 돌이 가르쳐 준 음을 어디서 쓰는지 모르겠다).
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.SongHeard);
         }
 
         /// <summary>사건에서 얻은 것을 "다녀왔어요" 창에 더한다.</summary>
@@ -1105,6 +1107,13 @@ namespace BrambleSong
         public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
+        /// <summary>노래 자리 이름표에 쓸 상태: 0 = 아는 곡 없음, 1 = 곡을 불 수 있음, 2 = 오늘 이미 퍼짐.</summary>
+        public int PoleLabelState()
+        {
+            if (ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)) return 2;
+            return save.KnownSongs.Count > 0 ? 1 : 0;
+        }
+
         public string InteractPrompt()
         {
             LastPrompt = HabitatPrompt.None;
@@ -1117,7 +1126,7 @@ namespace BrambleSong
             if (Events != null && Events.NearStone(p)) return Prompt(HabitatPrompt.Stone, Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
-            if (Extras != null && Extras.NearPole(p) && !ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone))
+            if (Extras != null && Extras.NearPole(p) && ZoneGatherRules.ShowPolePrompt(save.KnownSongs.Count, ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)))
                 return Prompt(HabitatPrompt.Pole, Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기"));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
@@ -2367,6 +2376,19 @@ namespace BrambleSong
             float halfH = Units.ScreenHeight / 2f / Units.PixelsPerUnit - margin;
             Vector2 c = cam.transform.position;
             return Mathf.Abs(w.x - c.x) <= halfW && Mathf.Abs(w.y - c.y) <= halfH;
+        }
+
+        /// <summary>
+        /// 몸 전체(발 자리 + 그림 높이·너비)가 화면 안, HUD에 덮이지 않은 곳에 보이는지. 화면에 보일 때만 알리는 것(무리 등)은 이것을 쓴다.
+        /// InView(한 점)만 보면 화면 끝에 몸이 잘린 채 알림이 떴다(사용자 지적).
+        /// </summary>
+        public bool FullyInView(Vector2 feet, float bodyW, float bodyH)
+        {
+            var cam = root != null ? root.WorldCamera : null;
+            if (cam == null) return false;
+            Vector2 c = cam.transform.position;
+            return ViewRules.FullyInView(feet.x, feet.y, bodyW, bodyH, c.x, c.y,
+                Units.ScreenWidth / 2f / Units.PixelsPerUnit, Units.ScreenHeight / 2f / Units.PixelsPerUnit);
         }
 
         private void SnapCamera(bool instant)

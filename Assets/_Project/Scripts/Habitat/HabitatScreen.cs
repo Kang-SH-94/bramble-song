@@ -9,7 +9,6 @@ namespace BrambleSong
     public sealed class HabitatScreen : MonoBehaviour
     {
         private HabitatController ctrl;
-        private readonly GUIContent measure = new GUIContent();
         // 왼쪽 위 줄·응원 대기 글: 값(동료 수, 남은 초, 언어)이 바뀔 때만 다시 만든다.
         // OnGUI는 한 프레임에 여러 번 불려서 매번 합치면 서식지에서 가비지가 계속 쌓인다(끊김 원인).
         private string topLine, timeText, weatherText, cheerWaitText;
@@ -50,6 +49,7 @@ namespace BrambleSong
             DrawCompanionBars(root, s);
             DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
@@ -189,8 +189,8 @@ namespace BrambleSong
             {
                 float age = ctrl.Elapsed - list[i].At;
                 float a = Mathf.Clamp01(6f - age);
-                measure.text = list[i].Text; // OnGUI는 프레임마다 여러 번 돌아서 GUIContent를 새로 만들지 않는다(작업 규칙 1번)
-                float h = st.CalcHeight(measure, w - 10 * s) + 6 * s;
+                // 그릴 때와 같은 줄 나눔(TextWrap)으로 높이를 잰다. 결과는 기억돼 매 프레임 새로 만들지 않는다.
+                float h = Hud.TextHeight(list[i].Text, st, w - 10 * s) + 6 * s;
                 // 쌓을 자리 위로 넘치는 옛 알림은 그리지 않는다(다른 칸과 겹치지 않게).
                 if (y - h - 2 * s < top) break;
                 y -= h + 2 * s;
@@ -336,6 +336,43 @@ namespace BrambleSong
                 Hud.PlainBox(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
+        }
+
+        /// <summary>노래 자리 이름표를 읽는 거리(타일). 이정표와 같다.</summary>
+        public const float PoleReadRange = 3f;
+        // 노래 자리 이름표: 언어·상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지).
+        private string poleLabel;
+        private int poleLabelState = -1;
+        private Language poleLabelLang;
+
+        /// <summary>
+        /// 노래 자리(확성기 기둥) 위 이름표. 기둥만 서 있고 무엇을 하는 자리인지 몰랐다(사용자 질문: 여기서 왜 악기 꺼내기가 뜨나).
+        /// 아는 악보 곡이 없으면 말풍선 대신 "악보 곡을 배우면 여기서 불어요"라고만 알린다.
+        /// </summary>
+        private void DrawPoleLabel(GameRoot root, Rect area, float s)
+        {
+            var ex = ctrl.Extras;
+            if (ex == null || !ex.HasPole) return;
+            if (ctrl.Sound != null && ctrl.Sound.Raised) return; // 연주 중에는 머리 위 칸·발밑 키와 겹치지 않게
+            Vector2 at = ex.PolePos;
+            if (Vector2.Distance(ctrl.Player.transform.position, at) > PoleReadRange) return;
+            int state = ctrl.PoleLabelState();
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (poleLabel == null || state != poleLabelState || lang != poleLabelLang)
+            {
+                poleLabelState = state;
+                poleLabelLang = lang;
+                poleLabel = state == 0 ? Hud.Text("zone.pole.label.locked", "노래 자리 · 악보 곡을 배우면 여기서 불어요")
+                    : state == 1 ? Hud.Text("zone.pole.label", "노래 자리 · 악보 곡을 불면 구역에 퍼져요")
+                    : Hud.Text("zone.pole.label.done", "노래 자리 · 오늘은 노래가 퍼졌어요");
+            }
+            var st = Hud.Style(10, TextAnchor.MiddleCenter);
+            var p = root.View.WorldToGui(new Vector3(at.x, at.y + 2.6f, 0));
+            float w = Hud.TextWidth(poleLabel, st) + 12 * s, h = 16 * s;
+            var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
+                Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
+            Hud.PlainBox(r, 0.8f);
+            Hud.Label(r, poleLabel, st);
         }
 
         /// <summary>얻은 자리(덤불·재료 자리) 위로 "갈대 +2"가 떠오르며 흐려진다. 글은 얻을 때 한 번 만든 것을 그대로 쓴다.</summary>

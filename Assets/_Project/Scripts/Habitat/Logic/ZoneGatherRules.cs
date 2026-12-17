@@ -82,6 +82,15 @@ namespace BrambleSong.Logic
             return amount;
         }
 
+        /// <summary>
+        /// 노래 자리에서 "R 악기 꺼내 곡 부르기" 말풍선을 띄울지. 노래 자리는 악보 곡을 불어야 퍼지는데,
+        /// 아는 곡이 없을 때도 말풍선이 떠서 무엇을 하는 자리인지 헷갈렸다(사용자 질문). 곡이 없으면 이름표로만 알린다.
+        /// </summary>
+        public static bool ShowPolePrompt(int knownSongCount, bool playedToday)
+        {
+            return knownSongCount > 0 && !playedToday;
+        }
+
         public static bool SongPlayedToday(SaveData save, HabitatId h, int zone)
         {
             return VillageRules.IsSpotGathered(save, h, SongIndex(zone));
