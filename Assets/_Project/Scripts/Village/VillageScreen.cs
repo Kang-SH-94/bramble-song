@@ -310,6 +310,10 @@ namespace BrambleSong.Village
 
             if (openPanel != null)
             {
+                // 처음 연 창의 도움말 카드(건물마다 한 번). 창이 열린 동안 매 프레임 알리는 까닭: 창 안에서 건물을 지으면 그때 바로 뜨게,
+                // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
+                var help = openPanel.HelpSignal;
+                BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
                 if (PlayInput.Back || PlayInput.Interact) ClosePanel();
                 return;
             }

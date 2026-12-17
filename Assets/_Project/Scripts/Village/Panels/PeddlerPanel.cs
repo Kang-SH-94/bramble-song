@@ -14,6 +14,9 @@ namespace BrambleSong.Village
 
         public PeddlerPanel(VillageContext ctx) : base(ctx) { }
 
+        /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
+        public override TutorialSignal HelpSignal { get { return TutorialSignal.PeddlerOpened; } }
+
         public override string Title { get { return VillageText.Get("village.peddler.name", "떠돌이 상인"); } }
 
         protected override string HeaderThumb { get { return here ? "village.stall.open" : "village.stall.empty"; } }

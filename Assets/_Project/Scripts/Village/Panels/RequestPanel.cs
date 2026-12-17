@@ -14,6 +14,9 @@ namespace BrambleSong.Village
 
         public RequestPanel(VillageContext ctx) : base(ctx) { }
 
+        /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
+        public override TutorialSignal HelpSignal { get { return TutorialSignal.BoardOpened; } }
+
         public override string Title { get { return VillageText.Get("village.board.name", "의뢰 게시판"); } }
 
         protected override string HeaderThumb { get { return "village.board"; } }

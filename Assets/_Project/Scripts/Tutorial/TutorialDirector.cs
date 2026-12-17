@@ -17,7 +17,6 @@ namespace BrambleSong.Guide
         private TutorialPrompt shown;
         private string hintText, hintKey;
         private bool dirty = true;
-        private bool panelWasOpen;
         private readonly GUIContent measureContent = new GUIContent();
         private string measuredText;
         private int measuredScale, measuredWidth;
@@ -115,10 +114,7 @@ namespace BrambleSong.Guide
                 if (screen == TutorialScreen.Village && save != null && save.Ranch.Count > 0) Tutorial.ReportCompanion(save);
             }
 
-            // 마을 건물 창을 처음 연 것은 여기서 본다 (마을 화면 코드를 고치지 않으려고 마을 스레드가 열어 둔 값을 읽는다).
-            bool panelOpen = screen == TutorialScreen.Village && BrambleSong.Village.VillageScreen.IsPanelOpen;
-            if (panelOpen && !panelWasOpen) Tutorial.Report(TutorialSignal.PanelOpened);
-            panelWasOpen = panelOpen;
+            // 마을 건물 창을 처음 연 것(마을 첫 카드·건물별 도움말)은 VillageScreen이 연 창을 보고 직접 알린다(VillagePanel.HelpSignal).
 
             if (Tutorial.Enabled && screen == TutorialScreen.Habitat && !PauseService.IsPaused)
             {

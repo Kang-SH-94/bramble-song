@@ -30,6 +30,13 @@ namespace BrambleSong.Logic
         HiddenBushSeen = 14, // 숨은 라비 덤불 곁에 처음 왔다(덤불이 화면에 보일 때)
         CompanionJoined = 15, // 테이밍한 라비가 서식지에서 바로 동료가 됐다(CompanionJoinRules)
         CompanionCardReady = 16, // 동료 도움말 카드를 띄울 때: 동료가 생긴 채 테이밍 결과 창을 닫았다, 또는 친해진 라비가 있는 채 마을에 왔다
+        WorkshopOpened = 17, // 악기 공방 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        RanchOpened = 18, // 목장 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        NurseryOpened = 19, // 부화장 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        StageOpened = 20, // 무대 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        CabinOpened = 21, // 오두막 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        BoardOpened = 22, // 의뢰 게시판 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
+        PeddlerOpened = 23, // 떠돌이 상인 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -61,6 +68,13 @@ namespace BrambleSong.Logic
         PoleIntro = 10,   // 노래 자리 곁에 처음 왔을 때: 무엇을 하는 곳인지, 악보 곡이 있어야 한다는 것
         HiddenListen = 11, // 숨은 라비 덤불: 좋아하는 악기로 가락을 박에 맞춰 이어 불어야 나온다
         CompanionIntro = 12, // 첫 테이밍 뒤: 첫 라비는 동료로 함께 다니고, 다음부터는 목장/동료를 묻는다(사용자 12-17)
+        WorkshopIntro = 13, // 악기 공방 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        RanchIntro = 14, // 목장 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        NurseryIntro = 15, // 부화장 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        StageIntro = 16, // 무대 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        CabinIntro = 17, // 오두막 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        BoardIntro = 18, // 의뢰 게시판 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
+        PeddlerIntro = 19, // 떠돌이 상인 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -170,6 +184,13 @@ namespace BrambleSong.Logic
                 case TutorialOnce.PoleIntro: return Card("tutorial.once.pole", null, TutorialScreen.Other);
                 case TutorialOnce.HiddenListen: return Card("tutorial.once.hidden", null, TutorialScreen.Other);
                 case TutorialOnce.CompanionIntro: return Card("tutorial.once.companion", "Cheer", TutorialScreen.Other);
+                case TutorialOnce.WorkshopIntro: return Card("tutorial.once.b_workshop", null, TutorialScreen.Other);
+                case TutorialOnce.RanchIntro: return Card("tutorial.once.b_ranch", null, TutorialScreen.Other);
+                case TutorialOnce.NurseryIntro: return Card("tutorial.once.b_nursery", null, TutorialScreen.Other);
+                case TutorialOnce.StageIntro: return Card("tutorial.once.b_stage", null, TutorialScreen.Other);
+                case TutorialOnce.CabinIntro: return Card("tutorial.once.b_cabin", null, TutorialScreen.Other);
+                case TutorialOnce.BoardIntro: return Card("tutorial.once.b_board", null, TutorialScreen.Other);
+                case TutorialOnce.PeddlerIntro: return Card("tutorial.once.b_peddler", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -271,6 +292,13 @@ namespace BrambleSong.Logic
                 case TutorialSignal.PoleSeen: return ShowOnce(TutorialOnce.PoleIntro);
                 case TutorialSignal.HiddenBushSeen: return ShowOnce(TutorialOnce.HiddenListen);
                 case TutorialSignal.CompanionCardReady: return ShowOnce(TutorialOnce.CompanionIntro);
+                case TutorialSignal.WorkshopOpened: return ShowOnce(TutorialOnce.WorkshopIntro);
+                case TutorialSignal.RanchOpened: return ShowOnce(TutorialOnce.RanchIntro);
+                case TutorialSignal.NurseryOpened: return ShowOnce(TutorialOnce.NurseryIntro);
+                case TutorialSignal.StageOpened: return ShowOnce(TutorialOnce.StageIntro);
+                case TutorialSignal.CabinOpened: return ShowOnce(TutorialOnce.CabinIntro);
+                case TutorialSignal.BoardOpened: return ShowOnce(TutorialOnce.BoardIntro);
+                case TutorialSignal.PeddlerOpened: return ShowOnce(TutorialOnce.PeddlerIntro);
             }
             var s = Data.Stage;
             switch (signal)
