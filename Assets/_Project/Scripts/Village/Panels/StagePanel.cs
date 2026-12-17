@@ -124,6 +124,7 @@ namespace BrambleSong.Village
         {
             base.Open();
             stamp = int.MinValue;
+            openedAt = Time.unscaledTime;
             BandRules.Normalize(Ctx.Save);
         }
 
@@ -309,8 +310,33 @@ namespace BrambleSong.Village
             return (4 + 20 + SeatH + 6 + SongRows * (SongH + 4) + 2 + SongH + 6 + SongH + 2 + 16 + 6 + 18 + 4 + 18 + ConcertH + 4 + 18 + 8 + 20 + Mathf.Max(1, PickRows) * (PickH + 4) + 6) * s;
         }
 
+        // 창을 연 때(실제 시간). 무대를 지은 뒤 박자 맞춰 보기를 띄울 때를 잰다(StageCalibrationRules).
+        private float openedAt;
+
+        /// <summary>무대를 지은 뒤 처음 한 번: 도움말 카드가 닫히면 박자 맞춰 보기를 띄운다(사용자 12-17). 그리기 이벤트에서 한 번만 본다.</summary>
+        private void MaybeAskCalibration()
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            var data = BrambleSong.Settings.GameSettings.Data;
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui == null) return;
+            bool cardPending = BrambleSong.Guide.Tutorial.Flow.Current(TutorialScreen.Village, BrambleSong.Guide.Tutorial.Enabled).Kind == PromptKind.Card;
+            bool concertActive = concert != null && concert.State != BandConcert.Phase.Idle;
+            // 튜토리얼을 건너뛰었거나(2회차 열림 방식) 꺼 둔 사람은 묻지 않는다.
+            bool skipped = !BrambleSong.Guide.Tutorial.Enabled || Ctx.Save.HabitatUnlock == (int)HabitatUnlockMode.Skipped;
+            if (!StageCalibrationRules.ShouldAsk(Ctx.Save.LevelOf(BuildingId.Stage) > 0, data.StageCalibrationAsked, skipped, cardPending,
+                    ui.Top != null, concertActive, Time.unscaledTime - openedAt)) return;
+            // 띄운 순간 적어 둔다: 닫기만 해도 다시 묻지 않는다(박자 맞춰 보기 첫 공연 안내와 같은 방식).
+            data.StageCalibrationAsked = true;
+            BrambleSong.Settings.GameSettings.Commit();
+            if (player != null && player.Playing) player.Stop();
+            Ctx.Toast(VillageText.Get("band.calibrate.first_stage", "공연 전에 소리만 듣고 박자를 한 번 맞춰 봐요"));
+            ui.Push(new BrambleSong.UI.CalibrationScreen());
+        }
+
         protected override void DrawContent(Rect r)
         {
+            MaybeAskCalibration();
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
