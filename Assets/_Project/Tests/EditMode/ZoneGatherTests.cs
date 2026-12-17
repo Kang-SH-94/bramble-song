@@ -88,5 +88,15 @@ namespace BrambleSong.Tests
             Assert.IsTrue(ZoneGatherRules.ShowPolePrompt(1, false));
             Assert.IsFalse(ZoneGatherRules.ShowPolePrompt(2, true), "오늘 이미 퍼졌으면 말풍선 없음");
         }
-    }
+    
+        [Test]
+        public void PoleSongShakesOnlyHiddenSpotsNotPlainMaterialBushes()
+        {
+            // 노래 자리 노래를 부르면 재료만 주는 보통 덤불까지 다 흔들렸다(사용자 지적).
+            Assert.IsFalse(ZoneGatherRules.PoleReveals(false, false, false), "재료만 있는 덤불");
+            Assert.IsTrue(ZoneGatherRules.PoleReveals(true, false, false), "숨은 라비 덤불");
+            Assert.IsTrue(ZoneGatherRules.PoleReveals(false, true, false), "안 읽은 흔적");
+            Assert.IsFalse(ZoneGatherRules.PoleReveals(false, true, true), "이미 읽은 흔적");
+        }
+}
 }

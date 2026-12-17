@@ -718,10 +718,11 @@ namespace BrambleSong
                 PlayResult(PlayVerdict.Info, Hud.Text("play.pole_again", "노래 자리: 오늘은 이미 퍼졌어요"));
                 return;
             }
-            // 무언가 남은 자리(숨은 라비·흔적·안 주운 재료)를 모두 잠깐 흔들어 보여 준다.
+            // 숨은 자리(숨은 라비·안 읽은 흔적)만 잠깐 흔들어 보여 준다. 재료만 남은 덤불은 흔들지 않는다.
             float until = Elapsed + ZoneGatherRules.RevealSeconds;
             foreach (var b in Bushes)
-                if (BushHasSomething(b)) b.RustleUntil = until;
+                if (ZoneGatherRules.PoleReveals(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null, b.Examined))
+                    b.RustleUntil = until;
             summary.Coins += coins;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             PlayResult(PlayVerdict.Success, Hud.Text("play.pole_ok", "노래 자리: 성공, 노래가 퍼졌어요!"));
