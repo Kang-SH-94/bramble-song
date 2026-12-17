@@ -146,12 +146,15 @@ namespace BrambleSong
             float tw = Hud.TextWidth(title, st);
             float rw = Mathf.Max(260 * s, tw + 64 * s);
             var band = new Rect(Mathf.Round(window.center.x - rw / 2), window.y - 14 * s, rw, 44 * s);
+            // 리본은 일부러 창 위 테에 걸친다: 칸넘침 검사에서 뺀다(작업 규칙 2번, "길들였어요!"가 칸넘침으로 적혔다).
+            HudZones.BeginAllowEdge();
             UiSkin.Frame(band, s, UiSkin.WoodDark);
             float drop = (1f - Mathf.Clamp01((t - openSeconds) / 0.25f)) * 8 * s;
             UiSkin.OutlinedLabel(new Rect(band.x, band.y + 1 * s - drop, band.width, band.height), title, st, UiSkin.Text, s * 0.5f);
             Sparkle(band.x - 10 * s, band.y + 8 * s, s, t, 0f);
             Sparkle(band.xMax + 10 * s, band.y + 30 * s, s, t, 1.3f);
             Sparkle(band.xMax - 8 * s, band.y - 6 * s, s, t, 2.1f);
+            HudZones.EndAllowEdge();
             return band;
         }
     }

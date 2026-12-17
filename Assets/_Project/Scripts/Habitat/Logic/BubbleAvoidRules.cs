@@ -6,7 +6,8 @@ namespace BrambleSong.Logic
 {
     public sealed class BubbleAvoidRules
     {
-        public const int Capacity = 4;
+        // 위쪽 고정 칸 3 + 머리 위 칸 3~4개 + 숨은 라비 안내 1 + 알림 말풍선(WorldNoticeLog.Capacity 3)이 서로 비킬 만큼.
+        public const int Capacity = 16;
         private readonly float[] xs = new float[Capacity], ys = new float[Capacity], ws = new float[Capacity], hs = new float[Capacity];
         public int Count { get; private set; }
 
@@ -42,9 +43,16 @@ namespace BrambleSong.Logic
                 if (!moved) break;
             }
             if (up >= minY && !AnyHit(x, up, w, h, gap)) return up;
+            // 아래로: 겹치는 칸 바로 아래로 내리기를 더 겹치지 않을 때까지 되풀이한다
+            // (한 번만 내리면 그 아래 다른 말풍선과 겹쳤다, 12-17 일지).
             float down = y;
-            for (int i = 0; i < Count; i++)
-                if (x < xs[i] + ws[i] && x + w > xs[i] && ys[i] + hs[i] + gap > down) down = ys[i] + hs[i] + gap;
+            for (int pass = 0; pass <= Count; pass++)
+            {
+                bool moved = false;
+                for (int i = 0; i < Count; i++)
+                    if (Hits(i, x, down, w, h, gap)) { down = ys[i] + hs[i] + gap; moved = true; }
+                if (!moved) break;
+            }
             return down;
         }
 

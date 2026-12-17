@@ -228,7 +228,8 @@ namespace BrambleSong
             var titleStyle = Hud.Style(11, TextAnchor.UpperLeft, true);
             var bodyStyle = Hud.Style(11);
             float bodyH = bannerBody != null ? Mathf.Max(16 * s, Hud.TextHeight(bannerBody, bodyStyle, w - 44 * s)) : 0f;
-            var r = new Rect(chip.x, chip.yMax + (4 + 8 * p) * s - 8 * s, w, 30 * s + bodyH);
+            // 레벨 칸 아래에서 살짝 내려오며 나타난다. 위 끝은 늘 칸 아래(겹치지 않게): 예전엔 처음 몇 프레임 칸 아래쪽을 덮었다(12-17 일지 "화면겹침").
+            var r = new Rect(chip.x, chip.yMax + (2 + 4 * p) * s, w, 30 * s + bodyH);
             Hud.Box(r, 0.92f);
             UiSkin.Icon(new Rect(r.x + 12 * s, r.y + 10 * s, 16 * s, 16 * s), UiIcon.Star, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 34 * s, r.y + 7 * s, w - 44 * s, 16 * s), bannerTitle, titleStyle, UiSkin.Accent);

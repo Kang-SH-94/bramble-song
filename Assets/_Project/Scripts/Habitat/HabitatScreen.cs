@@ -37,6 +37,8 @@ namespace BrambleSong
             if (ctrl == null || ctrl.Player == null) return;
             var root = GameRoot.Instance;
             if (root == null || root.View == null) return;
+            // 일시정지 메뉴에서 연 공연 테스트가 화면을 차지하면 서식지 HUD를 쉰다(공연 위 줄과 겹치지 않게).
+            if (BrambleSong.Village.BandConcertHud.AnyActive) return;
             var area = root.View.ScreenRect;
             if (area.width <= 0) return;
             float s = Hud.UiScale;
@@ -53,7 +55,13 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawFierceRing(root, area, s);
             DrawTopLeft(area, s);
             // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
-            if (ctrl.Phase == HabitatPhase.Explore) ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
+            // 위쪽 고정 칸(왼쪽 위 정보·레벨 칸·오른쪽 위 경계 칸)도 비킬 칸으로 적는다: 화면 위쪽 덤불의 알림 말풍선이 이 칸들을 덮었다(12-17 일지 "화면겹침").
+            avoid.Reserve(area.x + 8 * s, area.y + 8 * s, TopLeftRight - area.x - 8 * s, TopLeftBottom - area.y - 8 * s);
+            if (ctrl.Phase == HabitatPhase.Explore)
+            {
+                var lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
+                avoid.Reserve(lv.x, lv.y, lv.width, lv.height);
+            }
             DrawAlert(area, s);
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
@@ -135,6 +143,7 @@ namespace BrambleSong
             // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
             // 눈 아이콘 + 10칸 막대: 몇 칸 찼는지 한눈에 (사용자 요청: 가시성)
             var r = new Rect(area.xMax - 236 * s, area.y + 8 * s, 228 * s, 46 * s);
+            avoid.Reserve(r.x, r.y, r.width, r.height); // 알림 말풍선이 덮지 않게
             Hud.Box(r);
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
             var barColor = Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v);
@@ -510,7 +519,11 @@ namespace BrambleSong
             var p = root.View.WorldToGui(new Vector3(top.x, top.y, 0));
             var spot = PromptPlacement.Place(p.x, p.y - bh - 4 * s, p.y + 6 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
-            var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
+            // 목동 머리 위 칸(E 키 말풍선 등)을 덮지 않게 비키고, 자기 칸도 적어 뒤에 그리는 덤불 알림 말풍선이 이 안내를 덮지 않게 한다
+            // (숨은 라비 안내와 "덤불 속에 라비가 숨어 있어요" 알림이 겹쳐 글이 섞인 지적).
+            float gy = avoid.PlaceY(spot.X, spot.Y, bw, bh, area.y + 4 * s, 2 * s);
+            var r = new Rect(Mathf.Round(spot.X), Mathf.Round(gy), bw, bh);
+            avoid.Reserve(r.x, r.y, r.width, r.height);
             Hud.Box(r, 0.8f);
             float x = r.x + pad, y = r.y + pad - s;
             var tc = st.normal.textColor;
@@ -570,6 +583,8 @@ namespace BrambleSong
                 float ry = avoid.PlaceY(spot.X, spot.Y, bw, bh, area.y + 4 * s, 2 * s);
                 bool below = ry != spot.Y ? ry > p.y : spot.Below;
                 var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
+                // 먼저 그린 말풍선 자리를 적는다: 같은 자리 근처 알림끼리 겹쳐 쌓이지 않고 위·아래로 비킨다(꼬리 칸 포함).
+                avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.Box(r, 0.8f);
                 // 경고(주황)·특수 보상(금빛)·흔적(초록) 말풍선은 위에 색 띠를 둘러 단순 알림과 구분한다(오른쪽 아래라 놓친 지적).
