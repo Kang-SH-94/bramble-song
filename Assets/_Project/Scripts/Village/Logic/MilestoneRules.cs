@@ -20,6 +20,13 @@ namespace BrambleSong.Logic
         Serenades10 = 9,
         FriendsAll = 10,
         BestFriend = 11,
+        // 라비 100종 기준 종 수 기록(재화 개편). 저장에 숫자가 들어가므로 끝에만 더한다.
+        Species10 = 12,
+        Species20 = 13,
+        Species30 = 14,
+        Species50 = 15,
+        Species75 = 16,
+        Species100 = 17,
     }
 
     public struct MilestoneDef
@@ -50,13 +57,20 @@ namespace BrambleSong.Logic
         /// <summary>
         /// 보여 주는 순서대로. 멜은 그 무렵 건물 한 단계 값보다 작게, 재료는 주지 않고 실타래(꾸밈 재화)를 준다.
         /// 왜: 예전 보상(30~150멜 + 재료)이 건물 1단계 값(12~25멜)보다 컸고, 아직 안 연 지역에서만 나는 이끼·송곳니까지 줘서
-        ///     목동 레벨·지역 순서(HabitatUnlockRules)를 건너뛰게 했다(사용자 지적). 실타래 합은 20개(색 하나 2개).
+        ///     목동 레벨·지역 순서(HabitatUnlockRules)를 건너뛰게 했다(사용자 지적). 실타래 합은 36개(색 하나 2개).
         /// </summary>
         public static readonly MilestoneDef[] All =
         {
             new MilestoneDef(MilestoneId.Species3, 3, 15, 1),
             new MilestoneDef(MilestoneId.Species5, 5, 25, 1),
             new MilestoneDef(MilestoneId.Species7, 7, 40, 2),
+            // 라비가 100종까지 늘어날 것을 보고 긴 목표를 둔다. 늦게 이루는 만큼 멜이 크지만 그때 건물·장비 값(재화 개편)보다는 작다.
+            new MilestoneDef(MilestoneId.Species10, 10, 30, 1),
+            new MilestoneDef(MilestoneId.Species20, 20, 50, 2),
+            new MilestoneDef(MilestoneId.Species30, 30, 70, 2),
+            new MilestoneDef(MilestoneId.Species50, 50, 100, 3),
+            new MilestoneDef(MilestoneId.Species75, 75, 140, 3),
+            new MilestoneDef(MilestoneId.Species100, 100, 200, 5),
             new MilestoneDef(MilestoneId.SpeciesAll, 0, 75, 3),
             new MilestoneDef(MilestoneId.FirstFierce, 1, 30, 2),
             new MilestoneDef(MilestoneId.FirstVariant, 1, 20, 1),
@@ -91,6 +105,12 @@ namespace BrambleSong.Logic
                 case MilestoneId.Species3:
                 case MilestoneId.Species5:
                 case MilestoneId.Species7:
+                case MilestoneId.Species10:
+                case MilestoneId.Species20:
+                case MilestoneId.Species30:
+                case MilestoneId.Species50:
+                case MilestoneId.Species75:
+                case MilestoneId.Species100:
                 case MilestoneId.SpeciesAll:
                 {
                     // 친해진 적 있는 순한 괴물 종 수(도감의 Caught). 팔아도 기록은 남는다.
