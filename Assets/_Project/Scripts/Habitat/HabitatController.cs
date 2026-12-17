@@ -2546,14 +2546,9 @@ namespace BrambleSong
                 Say(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
                 return;
             }
-            if (root.Day.NextSlot > (int)TimeSlot.Night)
+            // 앞 구역으로 돌아가는 길은 시간이 들지 않아 밤에도 갈 수 있다(ZoneTravelRules).
+            if (ZoneTravelRules.TooLate(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
             {
-                // 돌아가는 길은 늦어도 막지 않는다: 그대로 마을로 나간다(늦은 밤 깊은 구역에 갇히지 않게).
-                if (e.Kind == ZoneExitKind.Back)
-                {
-                    Leave();
-                    return;
-                }
                 Say(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
@@ -2572,8 +2567,11 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.MapTravel);
             HabitatZoneTravel.Set(e.ToZone, e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : e.Kind == ZoneExitKind.Back ? ZoneExitKind.Back : ZoneExitKind.Next, summary);
             root.PendingHabitat = e.ToHabitat;
-            root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
-            root.Day.NextSlot++;
+            if (ZoneTravelRules.CostsTime(e.Kind))
+            {
+                root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
+                root.Day.NextSlot++;
+            }
             root.StoreSave(); // 구역에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기, 지도와 같다).
             root.GoTo(GameScreen.Habitat);
         }
