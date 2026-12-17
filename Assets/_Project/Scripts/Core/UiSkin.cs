@@ -49,6 +49,18 @@ namespace BrambleSong
         public static readonly Color StageCurtainHi = new Color32(156, 70, 70, 255);
         public static readonly Color StageFloor = new Color32(110, 76, 46, 255);
         public static readonly Color StageLight = new Color32(255, 240, 200, 14);
+        /// <summary>
+        /// 공연 무대 창의 파트 색(BandPart 순서: 리듬, 베이스, 화음, 주선율, 반짝이). 소리 낸 라비 발밑 빛·음표·파트 글에 쓴다.
+        /// 길 색(CalmCabinet.LaneColors)과 같은 계열의 부드러운 색이라 눈이 편하다.
+        /// </summary>
+        public static readonly Color[] BandPartColors =
+        {
+            new Color32(246, 170, 120, 255), // 리듬: 살구
+            new Color32(186, 160, 232, 255), // 베이스: 연보라
+            new Color32(152, 226, 140, 255), // 화음: 연초록
+            new Color32(250, 210, 102, 255), // 주선율: 금빛
+            new Color32(140, 204, 242, 255), // 반짝이: 하늘
+        };
         /// <summary>합주 게이지 색(청록). 편안함(초록)·경계(주황)와 헷갈리지 않게.</summary>
         /// <summary>안개 장막에 가린 부름 방울(흐린 회색).</summary>
         public static readonly Color FogMark = new Color32(150, 156, 150, 150);

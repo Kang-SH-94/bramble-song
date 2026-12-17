@@ -53,6 +53,14 @@ namespace BrambleSong.Logic
     {
         /// <summary>분석에 넣는 최대 어긋남(초). 이보다 멀면 다른 노트를 노린 것으로 본다.</summary>
         public const double Window = 0.25;
+        /// <summary>
+        /// 기능 스위치: 공연 결과창에서 누른 때 치우침으로 소리 맞춤을 추천할지. 꺼 둔다.
+        /// 왜: 소리 맞춤은 "소리와 화면(노트·판정)" 사이만 옮긴다. 떨어지는 노트를 보고 치는 사람은 화면과 판정이 같이 움직여
+        ///     소리 맞춤을 옮겨도 치우침이 그대로라, 추천을 따를수록 값이 한쪽 끝(-150)까지 밀리고 소리만 화면과 어긋났다
+        ///     (12-17 기록: -126에서도 -150에서도 평균 약 -23ms로 같음). 소리 맞춤은 "박자 맞춰 보기"(소리만 듣고 누름)로만 정한다.
+        /// </summary>
+        public static readonly bool OffsetAdviceEnabled = false;
+
         /// <summary>"일찍/늦게"로 세는 경계(ms).</summary>
         public const double TightMs = 20;
 
