@@ -55,6 +55,22 @@ namespace BrambleSong
         private static PortraitPoseKind shownPose, prevPose;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static float poseChangedAt;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static RectInt headBounds;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool hasHeadBounds;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float squash;
+        /// <summary>마지막으로 그린 그림의 머리 위 가운데(화면 좌표). 반응 표시(PortraitMarks)를 여기에 띄운다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static Vector2 LastHeadTop { get; private set; }
+        /// <summary>마지막으로 그린 머리의 폭(화면 픽셀). 땀방울을 머리 옆에 두는 데 쓴다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static float LastHeadWidth { get; private set; }
+        /// <summary>마지막으로 그린 그림이 오른쪽을 보는지(머리가 오른쪽). 땀방울은 머리 뒤쪽에 둔다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static bool LastFacesRight { get; private set; }
+
         /// <summary>PortraitPoseKind 개수(Side 포함).</summary>
         private const int PoseCount = 6;
         /// <summary>숨 쉴 때 자세 그림이 위로 늘어나는 비율(부위가 없어 몸통만 따로 못 움직이니 통째로 아주 조금).</summary>
@@ -78,6 +94,12 @@ namespace BrambleSong
             System.Array.Clear(poseSprites, 0, poseSprites.Length);
             shownPose = prevPose = PortraitPoseKind.Side;
             poseChangedAt = -999f;
+            headBounds = default;
+            hasHeadBounds = false;
+            squash = 0f;
+            LastHeadTop = Vector2.zero;
+            LastHeadWidth = 0f;
+            LastFacesRight = true;
         }
 
         /// <summary>이 종에 따로 그린 초상(고퀄 또는 픽셀 층)이 있는지. 없으면 게임 그림을 키워 쓴다.</summary>
@@ -110,8 +132,18 @@ namespace BrambleSong
         /// </summary>
         public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed, PortraitPoseKind poseKind)
         {
+            Draw(box, id, time, reaction, reactionAge, silhouette, facingSeed, poseKind, 0f);
+        }
+
+        /// <summary>
+        /// hitSquash: 몸 전체를 위아래로 누르는 비율(음수 = 눌림, PortraitMarkRules.Squash). 테이밍에서 내가 맞힐 때마다 쓴다.
+        /// 부위를 따로 옮기지 않고 그림 전체를 발밑 기준으로 누르므로 잘린 이음매가 드러나지 않는다.
+        /// </summary>
+        public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed, PortraitPoseKind poseKind, float hitSquash)
+        {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(id)) return; // 그림은 Repaint 때만(Layout 때 두 번 그리지 않게)
             Load(id);
+            squash = hitSquash;
             float facing = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
             mirrorX = box.center.x;
             var pose = PortraitMotion.Compute(time, seed, reaction, reactionAge);
@@ -154,13 +186,15 @@ namespace BrambleSong
             u = PortraitMotion.MotionUnit(tr.height, true);
             float k = Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom * u));
             float w = tr.width * k, h = tr.height * k;
-            float stretch = 1f + PoseBreathStretch * p.BreathY;
+            float stretch = 1f + PoseBreathStretch * p.BreathY + squash;
+            float ww = w * (1f - squash * 0.5f); // 눌리면 조금 넓어진다(부피가 그대로인 느낌)
             float x0 = Mathf.Round(box.center.x - w / 2);
             DrawShadow(x0 + w / 2, box.yMax, w * 0.62f, k, p.AllY);
             float hh = h * stretch;
-            float x = x0 + p.AllX * u * k;
+            float x = x0 + (w - ww) / 2 + p.AllX * u * k;
             float y = box.yMax - hh - p.AllY * u * k;
-            BlitRect(sp, x, y, w, hh);
+            BlitRect(sp, x, y, ww, hh);
+            NoteHead(x, y, ww / tr.width, hh / tr.height);
         }
 
         private static void DrawLayered(Rect box, PortraitPose p)
@@ -171,30 +205,65 @@ namespace BrambleSong
             u = PortraitMotion.MotionUnit(tr.height, smooth);
             float k = Mathf.Min(box.width / tr.width, box.height / (tr.height + HopRoom * u));
             if (!smooth) k = Mathf.Max(1f, Mathf.Floor(k)); // 픽셀 그림은 정수배라야 칸 크기가 고르다
-            float w = tr.width * k, h = tr.height * k;
+            // 맞힘 눌림(squash)은 매끈한 그림만: 픽셀 그림을 소수 배율로 누르면 픽셀이 일그러진다(작업 규칙 10번).
+            float sq = smooth ? squash : 0f;
+            float ky = k * (1f + sq), kx = k * (1f - sq * 0.5f);
+            float w = tr.width * kx, h = tr.height * ky;
             float x0 = Mathf.Round(box.center.x - w / 2);
             float y0 = Mathf.Round(box.yMax - h);
-            DrawShadow(x0 + w / 2, box.yMax, w * 0.62f, k, p.AllY);
+            DrawShadow(x0 + w / 2, box.yMax, tr.width * k * 0.62f, k, p.AllY);
 
             // 픽셀 그림은 움직임을 그림 픽셀 단위로 반올림한다(반 칸은 번져 보인다). 매끈한 그림은 그대로.
             float ax = Snap(p.AllX), ay = Snap(p.AllY), br = Snap(p.BreathY);
             // 부위가 몸에서 따로 움직이는 양은 매끈한 그림에서 줄인다(목이 파고들지 않게, PortraitMotion.SmoothPartScale).
             float ps = PortraitMotion.PartScale(smooth);
-            DrawPart(Tail, p.TailFrame == 1, x0, y0, k, ax + Snap(p.TailX * ps), ay + br + Snap(p.TailY * ps));
-            DrawPart(LegBack, false, x0, y0, k, ax, ay + Snap(p.LegBackY * ps));
-            DrawPart(Body, false, x0, y0, k, ax, ay + br);
-            DrawPart(LegFront, false, x0, y0, k, ax, ay + Snap(p.LegFrontY * ps));
+            DrawPart(Tail, p.TailFrame == 1, x0, y0, kx, ky, ax + Snap(p.TailX * ps), ay + br + Snap(p.TailY * ps));
+            DrawPart(LegBack, false, x0, y0, kx, ky, ax, ay + Snap(p.LegBackY * ps));
+            DrawPart(Body, false, x0, y0, kx, ky, ax, ay + br);
+            DrawPart(LegFront, false, x0, y0, kx, ky, ax, ay + Snap(p.LegFrontY * ps));
             float hx = ax + Snap(p.HeadX * ps), hy = ay + Snap(p.BreathY + p.HeadY * ps);
-            if (p.Blink && blinkHead != null) Blit(blinkHead, x0 + hx * k, y0 - hy * k, k);
-            else DrawPart(Head, false, x0, y0, k, hx, hy);
-            DrawPart(Ear, p.EarFrame == 1, x0, y0, k, hx, hy + Snap(p.EarY * ps));
+            if (p.Blink && blinkHead != null) Blit(blinkHead, x0 + hx * kx, y0 - hy * ky, kx, ky);
+            else DrawPart(Head, false, x0, y0, kx, ky, hx, hy);
+            // 귀: 매끈한 그림은 머리와 한 몸으로 움직이고 다른 모양(ear_alt)으로 바꾸지 않는다.
+            // 왜: 수채 그림의 귀 다른 모양·따로 올리기는 귀 밑동이 잘려 보였다(12-17 소감, PortraitMotion.SmoothEarFollowsHead).
+            bool earAlt = p.EarFrame == 1 && !(smooth && PortraitMotion.SmoothEarFollowsHead);
+            float earY = smooth && PortraitMotion.SmoothEarFollowsHead ? 0f : Snap(p.EarY * ps);
+            DrawPart(Ear, earAlt, x0, y0, kx, ky, hx, hy + earY);
+            NoteHead(x0 + hx * kx, y0 - hy * ky, kx, ky);
         }
 
-        private static void DrawPart(int part, bool alt, float x0, float y0, float k, float dx, float dy)
+        private static void DrawPart(int part, bool alt, float x0, float y0, float kx, float ky, float dx, float dy)
         {
             var sp = alt && altParts[part] != null ? altParts[part] : parts[part];
             if (sp == null) return; // 없는 층(꼬리 없는 라비 등)은 건너뛴다
-            Blit(sp, x0 + dx * k, y0 - dy * k, k);
+            Blit(sp, x0 + dx * kx, y0 - dy * ky, kx, ky);
+        }
+
+        /// <summary>
+        /// 그린 그림(캔버스 왼쪽 위가 x,y, 배율 kx·ky)의 머리 위 가운데를 화면 좌표로 적어 둔다(PortraitMarks가 읽는다).
+        /// 머리 층이 없으면 캔버스 위쪽, 보는 쪽 30% 자리.
+        /// </summary>
+        private static void NoteHead(float x, float y, float kx, float ky)
+        {
+            float cw = parts[Body] != null ? parts[Body].textureRect.width : 320f;
+            float hx, hy, hw;
+            if (hasHeadBounds)
+            {
+                hx = x + (headBounds.x + headBounds.width * 0.5f) * kx;
+                hy = y + headBounds.y * ky;
+                hw = headBounds.width * kx;
+            }
+            else
+            {
+                hx = x + cw * 0.7f * kx;
+                hy = y + 20f * ky;
+                hw = cw * 0.3f * kx;
+            }
+            // 보는 쪽(sx)이 음수면 칸 가운데 세로줄로 접는다(BlitRect와 같은 규칙).
+            LastHeadTop = new Vector2(mirrorX + (hx - mirrorX) * sx, hy);
+            LastHeadWidth = hw;
+            // 그림 원본은 오른쪽을 본다: 뒤집지 않았으면 오른쪽.
+            LastFacesRight = sx > 0;
         }
 
         private static void DrawFallback(Rect box, PortraitPose p, float time, PortraitReaction reaction, float age)
@@ -213,6 +282,10 @@ namespace BrambleSong
             DrawShadow(x0 + w / 2, box.yMax, w * 0.7f, kd, p.AllY);
             // 게임 그림은 한 장이라 숨은 대기 2장이 맡고, 여기서는 뛰기·떨기만 더한다(다리가 땅에서 뜨지 않게). 움직임은 설계 픽셀 단위.
             Blit(sp, x0 + Mathf.Round(p.AllX) * kd, y0 - Mathf.Round(p.AllY) * kd, k);
+            // 게임 그림은 머리 층이 없다: 그림 위 가운데를 머리 자리로 적는다(반응 표시용).
+            LastHeadTop = new Vector2(x0 + w * 0.5f, y0);
+            LastHeadWidth = w * 0.4f;
+            LastFacesRight = true;
         }
 
         /// <summary>발밑 그림자: 뛰면 조금 작아진다(땅에 붙어 있다가 떠오른 게 보이게, 작업 규칙 10번 접지).</summary>
@@ -237,6 +310,11 @@ namespace BrambleSong
         private static void Blit(Sprite sp, float x, float y, float k)
         {
             BlitRect(sp, x, y, sp.textureRect.width * k, sp.textureRect.height * k);
+        }
+
+        private static void Blit(Sprite sp, float x, float y, float kx, float ky)
+        {
+            BlitRect(sp, x, y, sp.textureRect.width * kx, sp.textureRect.height * ky);
         }
 
         private static void BlitRect(Sprite sp, float x, float y, float w, float h)
@@ -296,6 +374,7 @@ namespace BrambleSong
                     altParts[i] = PortraitPngLoader.Load(folder + PartNames[i] + "_alt");
                 }
                 blinkHead = PortraitPngLoader.Load(folder + "head_blink");
+                hasHeadBounds = PortraitPngLoader.OpaqueBounds(folder + "head", out headBounds);
                 LoadPoses(id);
                 return;
             }
