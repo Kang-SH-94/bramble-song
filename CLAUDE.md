@@ -66,6 +66,7 @@
 - 코드로 만드는 소리(`SoundBank`)를 더하거나 고치면 `SoundBank.Version`을 올린다. 안 올리면 Unity가 소리 파일을 다시 만들지 않아 새 소리가 안 난다(라비 부름이 무음이던 버그, 자동 검사 `SoundVersionTests`).
 - 시작 카운트(4·3·2·1) 동안에는 노트가 화면에 하나도 보이면 안 된다. 노트가 판정선까지 내려오는 시간(`BandCountIn.ApproachSeconds`)으로 낙하 속도를 정하고, 곡 시작 뒤 그 시간 안의 노트는 치는 노트에서 빼서 반주로 울린다(`BandConcertChart`). 새 리듬 놀이도 같은 검사 테스트를 붙인다(카운트 중 노트가 내려온다는 지적이 반복된 버그, `BandCountInNotesTests`).
 - 노트를 치는 화면(달래기·공연·새 리듬 놀이)은 승인된 "나무 라디오 장" 디자인(`CalmCabinet`: 노트 길·방울·판정선·키 판·받침 무대)으로 그린다. 따로 새 모양을 그리지 않는다. 시작 전에는 4박을 숫자와 박 소리로 센다(공연이 다른 모양에 카운트다운 없이 시작한 소감).
+- 일시정지 중에 도는 리듬 화면(노래·공연 테스트, 소리 맞춤)은 열 때 `PauseService.HoldAudioClock(true)`, 닫을 때 `false`를 부른다. `AudioListener.pause`가 켜지면 Unity가 소리 시계(dspTime)를 멈춰, 예약한 박 소리가 예약 순간(0.25초 앞) 울린다(테스트에서 소리가 화면보다 0.2초 빨랐던 버그).
 - 놀이 소리 자리(`AudioService.MakeSources`)를 새로 만들면 `SetCalmPlaysWhilePaused`에도 넣는다. 테스트 메뉴는 늘 일시정지 상태라 빠뜨리면 그 소리만 안 들린다(공연 테스트 곡이 무음이던 버그, 자동 검사 `check_obsolete_api.py`).
 - 소리는 `AudioListener`가 씬에 정확히 하나 있어야 들린다. 카메라를 코드로 만들면 귀도 코드로 하나 붙인다.
 - 화면 글자(HUD·알림·튜토리얼 안내) 위치는 모두 같은 기준(세계 그림 영역 `LowResView.ScreenRect`)으로 잡는다. 기준이 다르면 창 크기에 따라 서로 겹친다.
