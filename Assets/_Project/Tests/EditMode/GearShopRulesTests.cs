@@ -152,6 +152,15 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CompanionSlotPricesDouble()
+        {
+            Assert.AreEqual(60, ShopRules.CompanionSlotPrice(1), "2칸째");
+            Assert.AreEqual(120, ShopRules.CompanionSlotPrice(2), "3칸째");
+            Assert.AreEqual(GearShopRules.CloakPrices[0], ShopRules.MossCloakPrice, "옛 망토 값과 1단계 값이 같다");
+            Assert.AreEqual(GearShopRules.BootsPrices[0], ShopRules.SoftBootsPrice, "옛 신발 값과 1단계 값이 같다");
+        }
+
+        [Test]
         public void OrderListsEveryItemOnce()
         {
             var seen = new System.Collections.Generic.HashSet<ShopItem>(GearShopRules.Order);

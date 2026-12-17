@@ -37,23 +37,23 @@ namespace BrambleSong.Logic
         };
 
         // ---------- 값 표 (재화 재계산 때 여기만 고친다) ----------
-        // 단계 장비: [단계-1] = 그 단계로 올리는 값.
-        public static readonly int[] BootsPrices = { 15, 40, 80 };
-        public static readonly int[] CloakPrices = { 25, 55, 100 };
-        public static readonly int[] BagPrices = { 20, 45, 90 };
+        // 단계 장비: [단계-1] = 그 단계로 올리는 값. 신발 1단계는 튜토리얼에서 사므로 싸게 둔다(재화 개편).
+        public static readonly int[] BootsPrices = { 15, 80, 160 };
+        public static readonly int[] CloakPrices = { 50, 110, 200 };
+        public static readonly int[] BagPrices = { 40, 90, 180 };
         /// <summary>단계 장비 단계별 목동 레벨 조건([단계-1]).</summary>
         public static readonly int[] TierLevels = { 1, 4, 7 };
 
-        public const int TuningForkPrice = 60;
-        public const int MusicStandPrice = 50;
-        public const int EchoBellPrice = 45;
+        public const int TuningForkPrice = 120;
+        public const int MusicStandPrice = 100;
+        public const int EchoBellPrice = 90;
         public const int TuningForkLevel = 3;
         public const int MusicStandLevel = 2;
         public const int EchoBellLevel = 2;
 
-        public const int LunchboxPrice = 12;
-        public const int SnackPrice = 8;
-        public const int LampPrice = 10;
+        public const int LunchboxPrice = 20;
+        public const int SnackPrice = 15;
+        public const int LampPrice = 18;
 
         // ---------- 효과 표 ----------
         /// <summary>신발 단계별 발소리 배수([단계]; 0 = 없음).</summary>
