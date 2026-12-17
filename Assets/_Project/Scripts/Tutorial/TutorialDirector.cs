@@ -19,7 +19,7 @@ namespace BrambleSong.Guide
         private bool dirty = true;
         private readonly GUIContent measureContent = new GUIContent();
         private string measuredText;
-        private int measuredScale, measuredWidth;
+        private float measuredScale; private int measuredWidth;
 
         // 지금 화면에 그린 안내 상자의 아래 끝(GUI 픽셀)과 그린 프레임. 위 가운데에 붙는 다른 칸(노래하는 돌 가락 칸)이
         // 안내 상자 아래로 비켜 그리려고 읽는다(Shift 살금살금 안내가 돌 가락 칸을 덮은 버그).
@@ -226,10 +226,10 @@ namespace BrambleSong.Guide
         /// 안내 상자를 HUD 판과 겹치지 않는 자리로 옮긴다. 먼저 지금 너비로, 안 되면 좁은 너비(여러 줄)로 찾는다.
         /// 끝내 못 찾으면 맨 아래 한 줄 자리(보기 영역 바닥)에 둔다.
         /// </summary>
-        private void PlaceAwayFromHud(ref UiRect box, ref string drawText, ref bool twoLines, int keyW, int viewTop, int viewBottom, bool hasBar, int s, GUIStyle ls)
+        private void PlaceAwayFromHud(ref UiRect box, ref string drawText, ref bool twoLines, int keyW, int viewTop, int viewBottom, bool hasBar, float s, GUIStyle ls)
         {
             var zones = HudZones.Current;
-            int sig = s * 31 + box.W * 7 + box.Y;
+            int sig = Mathf.RoundToInt(s * 100) * 31 + box.W * 7 + box.Y;
             for (int i = 0; i < zones.Count; i++) { var z = zones[i]; sig = sig * 31 + (int)z.X + (int)z.Y * 3 + (int)z.W * 5 + (int)z.H * 7; }
             if (sig == placedSignature && ReferenceEquals(placedText, hintText) && placedW > 0)
             {
@@ -285,7 +285,7 @@ namespace BrambleSong.Guide
             stepText = stage >= 0 && stage < total ? (stage + 1) + " / " + total : null;
         }
 
-        private void ApplyPlacedText(UiRect box, int keyW, ref string drawText, ref bool twoLines, int s, GUIStyle ls)
+        private void ApplyPlacedText(UiRect box, int keyW, ref string drawText, ref bool twoLines, float s, GUIStyle ls)
         {
             int lines = LineCount(hintText, box.W - keyW - 18, s, ls);
             twoLines = lines > 1;
@@ -295,10 +295,10 @@ namespace BrambleSong.Guide
         // 좁은 칸 줄바꿈 결과(같은 글·너비면 다시 만들지 않는다).
         private string wrappedFor, wrappedHint;
         private int wrappedWidth;
-        private int measureScale;
+        private float measureScale;
 
         /// <summary>글을 논리 너비 textW에 낱말 자리로 접었을 때 줄 수. 접은 글은 wrappedHint에 남긴다(WordWrapRules: 한글을 글자 단위로 끊지 않게).</summary>
-        private int LineCount(string text, int textW, int s, GUIStyle ls)
+        private int LineCount(string text, int textW, float s, GUIStyle ls)
         {
             if (!ReferenceEquals(wrappedFor, text) || wrappedWidth != textW || measureScale != s)
             {
@@ -320,7 +320,7 @@ namespace BrambleSong.Guide
         {
             int w = MenuDraw.LogicalWidth;
             var ls = MenuDraw.Style(1, TextAnchor.MiddleLeft);
-            int s = MenuDraw.Scale;
+            float s = MenuDraw.Scale;
             // 글 너비는 글이나 배율이 바뀔 때만 잰다 (OnGUI는 매 프레임 돌아서 새 GUIContent를 만들지 않으려고).
             if (!ReferenceEquals(measuredText, hintText) || measuredScale != s)
             {

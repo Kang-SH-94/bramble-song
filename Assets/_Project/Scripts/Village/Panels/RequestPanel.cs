@@ -155,7 +155,13 @@ namespace BrambleSong.Village
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return "village.board";
                 case MilestoneId.SpeciesAll: return "monster.deer.idle.0";
-                case MilestoneId.Species7: return "monster.bear.idle.0";
+                case MilestoneId.Species7:
+                case MilestoneId.Species10:
+                case MilestoneId.Species20: return "monster.bear.idle.0";
+                case MilestoneId.Species30:
+                case MilestoneId.Species50:
+                case MilestoneId.Species75:
+                case MilestoneId.Species100: return "monster.deer.idle.0";
                 case MilestoneId.Species5: return "monster.fox.idle.0";
                 default: return "monster.mouse.idle.0";
             }

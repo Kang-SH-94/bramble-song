@@ -120,11 +120,32 @@ namespace BrambleSong.Tests
             foreach (var d in MilestoneRules.All)
             {
                 Assert.AreEqual(0, d.RewardAmount, d.Id + ": 재료를 주면 지역 순서를 건너뛴다");
-                Assert.LessOrEqual(d.RewardCoins, 75, d.Id + ": 멜이 너무 크다");
+                // 재화 개편: 긴 종 수 기록(50·75·100종)은 늦게 이루므로 멜이 크다. 그래도 200을 넘지 않는다.
+                Assert.LessOrEqual(d.RewardCoins, 200, d.Id + ": 멜이 너무 크다");
                 Assert.Greater(d.RewardThreads, 0, d.Id + ": 실타래를 준다");
                 threads += d.RewardThreads;
             }
-            Assert.AreEqual(20, threads);
+            Assert.AreEqual(36, threads);
+        }
+
+        [Test]
+        public void SpeciesMilestonesCountBefriendedSpecies()
+        {
+            // 종 수 기록은 모두 같은 진행(친해진 순한 종 수)을 쓰고, 목표가 클수록 보상도 크다.
+            var s = new SaveData();
+            int lastTarget = 0, lastCoins = 0;
+            foreach (var id in new[] { MilestoneId.Species3, MilestoneId.Species5, MilestoneId.Species7, MilestoneId.Species10, MilestoneId.Species20, MilestoneId.Species30, MilestoneId.Species50, MilestoneId.Species75, MilestoneId.Species100 })
+            {
+                var d = MilestoneRules.Get(id);
+                Assert.AreEqual(MilestoneRules.Progress(s, MilestoneRules.Get(MilestoneId.Species3)), MilestoneRules.Progress(s, d), id.ToString());
+                Assert.Greater(d.Target, lastTarget, id.ToString());
+                // 10종부터는 100종 기준 새 표(재화 개편)라 그 안에서만 커지는지 본다.
+                if (d.Target > 10) Assert.GreaterOrEqual(d.RewardCoins, lastCoins, id.ToString());
+                lastTarget = d.Target;
+                lastCoins = d.RewardCoins;
+            }
+            Assert.AreEqual(12, (int)MilestoneId.Species10);
+            Assert.AreEqual(17, (int)MilestoneId.Species100);
         }
     }
 }

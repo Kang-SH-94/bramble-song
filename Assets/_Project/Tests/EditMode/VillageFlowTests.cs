@@ -65,7 +65,8 @@ namespace BrambleSong.Tests
                 // 12-17: 악기·악기 등급·동료 칸이 목동 레벨로 열린다. 이 모의 하루에는 테이밍이 없으므로
                 // 보통 하루 경험치(흔한 라비 두 마리 + 의뢰 하나 정도)를 따로 더한다.
                 ShepherdLevelRules.Gain(save, SimulatedDailyExp);
-                save.Coins += SimulatedDailyCoins;
+                // 12-17 재화 개편: 마을 벌이(의뢰·공연·이웃 선물)가 목동 레벨 배율을 받으니 모의 하루 멜도 같이 오른다.
+                save.Coins += ShepherdLevelRules.ScaleIncome(SimulatedDailyCoins, ShepherdLevelRules.Level(save));
                 // 12-17: 목장 재료(솜털·비늘·노래 결정)는 ★3·★4 라비가 만든다. 늪이 열릴 즈음 거북(★3, 비늘),
                 // 중반에 드문 사슴(★4, 노래 결정)을 데려온 것으로 친다.
                 if (day == 8) save.Ranch.Add(Make(save.NextMonsterId++, "turtle"));
