@@ -39,15 +39,15 @@ namespace BrambleSong.Audio
         private readonly Dictionary<int, string>[] synthNoteKeys = { new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>() };
 
         /// <summary>
-        /// 악기 단계(1 나무, 2 전자, 3 신시사이저)를 알려 주는 함수. GameRoot가 저장을 읽은 뒤 넣는다.
-        /// 2단계는 피리 = 전자 오르간·하프 = 전자 피아노, 3단계는 부드러운 신스(CalmSongBook.PlayerVoice). 없으면 모두 1단계로 본다.
+        /// 악기 버전(1 나무, 2 전자, 3 신시사이저 = 소리)을 알려 주는 함수. GameRoot가 저장을 읽은 뒤 넣는다.
+        /// 공방 창에서 고른 버전(InstrumentVersionRules.Current)이고, 키 수(다듬기)와는 따로다. 음색은 CalmSongBook.PlayerVoice. 없으면 모두 나무로 본다.
         /// </summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): ResetStatics에서 직접 되돌린다
-        public static System.Func<Instrument, int> InstrumentGrade;
+        public static System.Func<Instrument, int> InstrumentVersion;
 
         private static int Tier(Instrument instrument)
         {
-            var f = InstrumentGrade;
+            var f = InstrumentVersion;
             return f != null && CalmSongBook.HasElectricTone(instrument) ? CalmSongBook.ToneTier(f(instrument)) : 1;
         }
         // 달래기 장식 소리(CalmTone) 키도 같은 까닭으로 미리 만들어 둔다. 칸 = CalmTone 번호.
@@ -603,7 +603,7 @@ namespace BrambleSong.Audio
         {
             instance = null;
             shuttingDown = false;
-            InstrumentGrade = null;
+            InstrumentVersion = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

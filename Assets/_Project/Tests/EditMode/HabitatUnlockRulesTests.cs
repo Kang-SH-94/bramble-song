@@ -137,7 +137,10 @@ namespace BrambleSong.Tests
             {
                 open.AddRange(BuildingRules.MaterialsOf(order[i - 1]));
                 var inst = HabitatUnlockRules.KeyInstrument(order[i]);
-                Assert.LessOrEqual(ShepherdLevelRules.LevelForInstrument(inst), ShepherdLevelRules.LevelFor(level[i]), order[i] + " 악기 레벨");
+                // 12-17: 악기는 공방 단계로 연다. 그 공방 단계까지 올리는 재료도 앞 서식지에서 나와야 한다.
+                for (int w = 1; w <= BuildingRules.WorkshopLevelFor(inst); w++)
+                    foreach (var m in BuildingRules.CostToReach(BuildingId.Workshop, w).Materials)
+                        Assert.Contains(m.Kind, open, order[i] + " 공방 " + w + "레벨 재료 " + m.Kind);
                 foreach (var m in BuildingRules.InstrumentCost(inst).Materials)
                     Assert.Contains(m.Kind, open, order[i] + " 악기 재료 " + m.Kind);
             }

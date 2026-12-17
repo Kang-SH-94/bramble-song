@@ -1933,12 +1933,12 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 목동이 드는 악기 그림. 악기 등급이 오르면 최신 악기로 바뀐다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
-        /// 2등급: 피리·북은 전자 키보드, 하프는 일렉 기타. 3등급: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
+        /// 목동이 드는 악기 그림. 공방에서 고른 버전(InstrumentVersionRules)을 따른다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
+        /// 전자: 피리·북은 전자 키보드, 하프는 일렉 기타. 신시사이저: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
         /// </summary>
         private string HeldAction(Instrument i)
         {
-            string act = ActionOf(i, save.InstrumentGradeOf(i));
+            string act = ActionOf(i, InstrumentVersionRules.Current(save, i));
             return SpriteRegistry.HasFrame("player", act) ? act : ActionOf(i);
         }
 
