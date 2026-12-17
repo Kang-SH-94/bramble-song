@@ -59,6 +59,17 @@ namespace BrambleSong
         private readonly string[] rowSub = new string[ZoneRules.ZonesPerHabitat];
         private readonly string[] rowName = new string[ZoneRules.ZonesPerHabitat];
         private readonly int[] rowState = new int[ZoneRules.ZonesPerHabitat];
+        // 지역 줄의 만난 라비 칸(못 만난 종은 null)과 재료 아이콘·이름. 고른 지역·언어가 바뀔 때만 다시 만든다.
+        private readonly List<Sprite>[] rowLabis = MakeRowLists<Sprite>();
+        private readonly List<Sprite>[] rowMatIcons = MakeRowLists<Sprite>();
+        private readonly List<string>[] rowMatNames = MakeRowLists<string>();
+
+        private static List<T>[] MakeRowLists<T>()
+        {
+            var a = new List<T>[ZoneRules.ZonesPerHabitat];
+            for (int i = 0; i < a.Length; i++) a[i] = new List<T>();
+            return a;
+        }
 
         // 지역 줄 상태(rowState)
         private const int RowVisited = 0, RowNew = 1, RowLockedKnown = 2, RowUnknown = 3;
@@ -223,9 +234,16 @@ namespace BrambleSong
             Hud.Fill(new Rect(r.x, r.y + r.height * 0.7f, r.width, r.height * 0.3f), path);
         }
 
+        // 지역 줄 크기(설계 픽셀). 줄 = 이름 + 가 봄 줄 + 만난 라비 칸 + 재료.
+        private const float RegionRowH = 86f, RegionRowGap = 14f, RegionRowMinH = 48f, LabiChip = 16f;
+
         private void DrawRegions(Rect r, float s, SaveData save)
         {
-            Hud.Box(r);
+            // 판 테만 그리고(Hud.Box는 판 전체를 칸 표에 적는다), 칸 표에는 제목 띠와 지역 줄이 있는 자리만 적는다.
+            // 지역이 적으면 아래가 비는데, 그 빈자리에 튜토리얼 안내가 들어가야 안내가 정보 표를 가리지 않는다(지도 겹창 지적).
+            var fill = UiSkin.PanelFill;
+            fill.a = Mathf.Clamp01(0.78f + 0.16f);
+            UiSkin.Frame(r, s, fill);
             var head = Hud.Style(12, TextAnchor.UpperLeft, true);
             UiSkin.Label(new Rect(r.x + 14 * s, r.y + 12 * s, r.width - 28 * s, 16 * s), Hud.Format("map.region.title", "{0}의 지역", HintText.HabitatName(Theme)), head, UiSkin.Accent);
             // 오른쪽 끝: 그곳 라비가 가장 좋아하는 악기가 없으면 경고, 아니면 길 그림 읽는 법.
@@ -237,21 +255,29 @@ namespace BrambleSong
             if (titleW + Hud.TextWidth(hint, hs) + 40 * s <= r.width)
                 UiSkin.Label(new Rect(r.x + 14 * s, r.y + 13 * s, r.width - 28 * s, 16 * s), hint, hs, noKey ? UiSkin.Warn : UiSkin.Dim);
 
+            // 줄은 판 위에서부터 놓고, 순서는 위가 깊은 곳·맨 아래가 쉬운 1구역(사용자 결정).
+            // 지역이 늘어 판에 다 안 들어가면 줄 높이를 줄인다(라비 칸·재료 줄은 그때 뺀다).
             int n = ZoneRules.ZonesPerHabitat;
-            float rowH = 48 * s;
-            float top = r.y + 40 * s, bottom = r.yMax - 14 * s;
-            float step = n > 1 ? Mathf.Min(92 * s, (bottom - top - rowH) / (n - 1)) : 0;
+            float top = r.y + 40 * s;
+            float gapY = RegionRowGap * s;
+            float avail = r.yMax - 12 * s - top;
+            float rowH = Mathf.Min(RegionRowH * s, (avail - (n - 1) * gapY) / n);
+            rowH = Mathf.Max(RegionRowMinH * s, rowH);
+            bool roomy = rowH >= RegionRowH * s - 0.5f;
+            HudZones.Mark(new Rect(r.x, r.y, r.width, 34 * s));
+            HudZones.Mark(new Rect(r.x, top - 4 * s, r.width, n * rowH + (n - 1) * gapY + 8 * s));
+
             float lineX = r.x + 34 * s;
             var name = Hud.Style(12, TextAnchor.UpperLeft, true);
             var sub = Hud.Style(11);
             for (int z = 0; z < n; z++)
             {
-                float y = bottom - rowH - z * step;
-                // 아래 지역과 잇는 점선(땅 길 색)
+                float y = top + (n - 1 - z) * (rowH + gapY);
+                // 바로 아래(더 쉬운) 지역과 잇는 점선(땅 길 색)
                 if (z > 0)
                 {
-                    float y0 = y + rowH, y1 = y + step;
-                    for (float t = y0 + 3 * s; t < y1 - 2 * s; t += 6 * s) Hud.Fill(new Rect(lineX, t, 2 * s, 3 * s), new Color32(150, 128, 90, 255));
+                    float y0 = y + rowH, y1 = y + rowH + gapY;
+                    for (float t = y0 + 2 * s; t < y1 - 2 * s; t += 6 * s) Hud.Fill(new Rect(lineX, t, 2 * s, 3 * s), new Color32(150, 128, 90, 255));
                 }
                 var row = new Rect(r.x + 18 * s, y, r.width - 36 * s, rowH);
                 rowRects[z] = row;
@@ -286,7 +312,56 @@ namespace BrambleSong
                 UiSkin.Label(new Rect(tx, y + 6 * s, tw, 16 * s), rowName[z], name, dim ? UiSkin.Dim : UiSkin.Text);
                 UiSkin.Label(new Rect(tx, y + 26 * s, row.xMax - tx - 10 * s, 16 * s), rowSub[z], sub,
                     state == RowVisited ? UiSkin.Good : UiSkin.Dim);
+                if (roomy && state == RowVisited) DrawRowDetails(row, tx, y, s, z, sub);
             }
+        }
+
+        /// <summary>가 본 지역 줄 아래쪽: 만난 라비 칸(못 만난 종은 ?)과 재료 아이콘·이름.</summary>
+        private void DrawRowDetails(Rect row, float tx, float y, float s, int z, GUIStyle sub)
+        {
+            float cx = tx, cy = y + 46 * s, chip = LabiChip * s;
+            var labis = rowLabis[z];
+            for (int i = 0; i < labis.Count; i++)
+            {
+                if (cx + chip > row.xMax - 8 * s) break; // 칸이 넘치면 줄 끝에서 멈춘다
+                var box = new Rect(cx, cy, chip, chip);
+                Hud.Fill(box, UiSkin.Outline);
+                var inner = new Rect(box.x + s, box.y + s, box.width - 2 * s, box.height - 2 * s);
+                if (labis[i] != null)
+                {
+                    Hud.Fill(inner, new Color32(52, 70, 58, 255));
+                    DrawSprite(inner, labis[i]);
+                }
+                else
+                {
+                    Hud.Fill(inner, new Color32(36, 44, 40, 255));
+                    UiSkin.Icon(new Rect(inner.x + 3 * s, inner.y + 3 * s, 8 * s, 8 * s), UiIcon.Question, UiSkin.Dim);
+                }
+                cx += chip + 2 * s;
+            }
+            float mx = tx, my = y + 66 * s;
+            var icons = rowMatIcons[z];
+            var names = rowMatNames[z];
+            for (int i = 0; i < names.Count; i++)
+            {
+                float nw = Hud.TextWidth(names[i], sub);
+                if (mx + 14 * s + nw > row.xMax - 8 * s) break;
+                if (icons[i] != null) DrawSprite(new Rect(mx, my + 2 * s, 12 * s, 12 * s), icons[i]);
+                UiSkin.Label(new Rect(mx + 14 * s, my, nw + 4 * s, 16 * s), names[i], sub, UiSkin.Dim);
+                mx += 14 * s + nw + 10 * s;
+            }
+        }
+
+        /// <summary>그림을 칸 안에 비율대로 맞춰 바닥에 세워 그린다(작은 새와 큰 곰이 같은 줄에 서게).</summary>
+        private static void DrawSprite(Rect box, Sprite sp)
+        {
+            if (sp == null || sp.texture == null || Event.current.type != EventType.Repaint) return;
+            var tr = sp.textureRect;
+            float k = Units.FitScale(sp, box.width, box.height);
+            float w = tr.width * k, h = tr.height * k;
+            var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.yMax - h), w, h);
+            var tex = sp.texture;
+            GUI.DrawTextureWithTexCoords(dst, tex, new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
         }
 
         private void DrawConditions(Rect r, float s, SaveData save)
@@ -619,8 +694,16 @@ namespace BrambleSong
                 bool visited = ZoneMemoryRules.IsVisited(save, Theme, z);
                 bool known = ZoneMemoryRules.IsKnown(save, Theme, z);
                 string zname = Hud.Text(ZoneRules.NameKey(Theme, z), "");
+                rowLabis[z].Clear(); rowMatIcons[z].Clear(); rowMatNames[z].Clear();
                 if (visited || IsHere(Theme, z))
                 {
+                    foreach (var sp in ZoneMemoryRules.SpeciesOf(Theme, z))
+                        rowLabis[z].Add(ZoneMemoryRules.HasMet(save, Theme, z, sp.Id) ? SpriteRegistry.Get("monster." + sp.Id + ".idle.0") : null);
+                    foreach (var m in BuildingRules.MaterialsOf(Theme))
+                    {
+                        rowMatIcons[z].Add(SpriteRegistry.Get(BrambleSong.Village.VillageGui.MaterialIcon(m)));
+                        rowMatNames[z].Add(HintText.MaterialName(m));
+                    }
                     rowState[z] = RowVisited;
                     rowName[z] = zname;
                     rowSub[z] = Hud.Format("map.region.visited", "가 봄 · 라비 {0}/{1}종 만남", ZoneMemoryRules.MetCount(save, Theme, z), ZoneMemoryRules.SpeciesOf(Theme, z).Count);
