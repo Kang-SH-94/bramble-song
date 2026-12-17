@@ -40,6 +40,15 @@ namespace BrambleSong.Logic
         public bool LearnedInstrument;
     }
 
+    /// <summary>무리를 꾀었을 때 가끔 따라오는 덤(사용자: 2·3번도 넣되 랜덤하게).</summary>
+    public struct HerdBonus
+    {
+        /// <summary>한 마리가 뒤처져 가까운 덤불에 숨는다 → 좋아하는 악기로 불러내 달래 길들일 수 있다.</summary>
+        public bool Straggler;
+        /// <summary>무리가 오늘 숨은 라비가 있는 덤불 쪽을 바라본다 → 그 덤불이 한동안 흔들린다.</summary>
+        public bool Hint;
+    }
+
     public static class HabitatEventRules
     {
         /// <summary>들를 때 사건이 생길 확률. 흔적 길(열에 여섯)과 겹치면 할 일이 넘치지 않게 둘 다 반쯤.</summary>
@@ -300,6 +309,20 @@ namespace BrambleSong.Logic
             else r.Coins = 4;
             Apply(save, r);
             return r;
+        }
+
+        /// <summary>꾄 무리 가운데 한 마리가 남아 숨을 확률. 늘 나오면 무리가 "길들이기 자판기"가 되어 숨은 라비 찾기가 시시해진다.</summary>
+        public const double StragglerChance = 0.25;
+        /// <summary>무리가 숨은 라비 자리를 알려 줄 확률.</summary>
+        public const double HintChance = 0.4;
+
+        /// <summary>무리 덤을 굴린다(방문 난수라 같은 씨앗이면 같은 결과, 버그 재현용). 두 덤은 따로 굴려 함께 나올 수도 있다.</summary>
+        public static HerdBonus RollHerdBonus(IRandom random)
+        {
+            var b = new HerdBonus();
+            b.Straggler = random.NextDouble() < StragglerChance;
+            b.Hint = random.NextDouble() < HintChance;
+            return b;
         }
 
         private static void Apply(SaveData save, EventReward r)
