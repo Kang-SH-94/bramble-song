@@ -145,7 +145,8 @@ namespace BrambleSong
                 var pushers = GateRules.SpeciesWith(CompanionAbility.Push);
                 string who = "";
                 for (int i = 0; i < pushers.Count; i++) who += (i > 0 ? ", " : "") + HintText.MonsterName(pushers[i]);
-                return Hud.Format("gate.need.boulder_push", "무거운 바위예요. 힘이 {0} 넘는 동료나 미는 동료({1})가 있으면 밀 수 있어요.", GateRules.BoulderStrength - 1, who);
+                return Hud.Format("gate.need.boulder_push", "무거운 바위예요. 힘이 {0} 이상인 동료나 미는 동료({1})가 있으면 밀 수 있어요.", GateRules.BoulderStrength, who);
+                // "4 넘는"은 4로도 되는 것처럼 읽혀 힘 4 여우로 밀려다 안 됐다(사용자 지적). 실제 조건(이상) 그대로 적는다.
             }
             var names = GateRules.SpeciesWith(GateRules.AbilityFor(k));
             var alt = GateRules.AltAbilityFor(k);

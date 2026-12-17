@@ -1212,7 +1212,7 @@ namespace BrambleSong
             {
                 // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
-                NotifyAt(HabitatGates.NeedText(gate.Spot.Kind), GatePoint(gate), NoticeTone.Warn);
+                NotifyAt(HabitatGates.NeedText(gate.Spot.Kind) + BoulderBest(gate.Spot.Kind), GatePoint(gate), NoticeTone.Warn);
                 return;
             }
             RaiseInstrument();
@@ -1262,6 +1262,14 @@ namespace BrambleSong
             LowerInstrument();
             AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);
             OpenGate(gate);
+        }
+
+        /// <summary>바위 경고 뒤에 붙일 "지금 가장 센 힘" 줄. 동료가 없거나 바위가 아니면 빈 글.
+        /// 왜: 힘이 3→4로 올라도 못 미는 까닭(5 이상 필요)을 바로 알 수 있게(사용자 지적).</summary>
+        private string BoulderBest(GateKind kind)
+        {
+            if (kind != GateKind.Boulder || Companions.Count == 0) return "";
+            return "\n" + Hud.Format("gate.boulder.best", "지금 데려온 동료 중 가장 센 힘은 {0}이에요.", HabitatGates.Party(Companions).MaxAttack);
         }
 
         /// <summary>막힌 자리 말풍선 꼬리 자리(그림 위 끝).</summary>
@@ -2774,7 +2782,7 @@ namespace BrambleSong
             if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
             {
                 // 두 줄을 한 말풍선에(같은 자리 말풍선은 바꿔 쓰니 따로 띄우면 앞 줄이 지워진다).
-                Warn(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind));
+                Warn(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind) + BoulderBest(e.LockKind));
                 return;
             }
             if (!HabitatUnlockRules.IsOpen(save, e.ToHabitat))
