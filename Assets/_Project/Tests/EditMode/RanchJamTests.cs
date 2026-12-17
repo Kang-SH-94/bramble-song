@@ -56,6 +56,35 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void UnfoundSpecialPairPlaysItsThemeAndLeavesClue()
+        {
+            // 늑대+곰이 목장에 있으면 특별 궁합(동굴 지킴이)을 먼저 들려주고, 곡은 그 테마곡 조각이다.
+            var pen = new List<MonsterInstance> { M(1, "wolf"), M(2, "bear"), M(3, "mouse"), M(4, "snail"), M(5, "butterfly") };
+            var save = new SaveData();
+            var plan = new RanchJamPlan();
+            Assert.IsTrue(RanchJamRules.Plan(save, pen, new SeededRandom(3), plan));
+            Assert.AreEqual(1, plan.Specials.Count);
+            Assert.AreEqual(BandSongId.CaveOath, plan.Song, "못 이룬 특별 궁합이면 잠긴 테마곡 조각이 단서");
+
+            var heard = new List<BandSpecialCombo>();
+            RanchJamRules.RememberSpecialHints(save, plan, heard);
+            Assert.AreEqual(1, heard.Count);
+            var hint = RanchJamRules.SpecialHintFor(save, heard[0]);
+            Assert.IsNotNull(hint);
+            CollectionAssert.AreEquivalent(new[] { "wolf", "bear" }, hint.Species, "단서에는 열쇠 라비만 적는다");
+            foreach (BandCombo c in System.Enum.GetValues(typeof(BandCombo)))
+                Assert.IsNull(RanchJamRules.HintFor(save, c), "특별 궁합 단서가 기본 궁합 힌트로 읽히지 않는다");
+            RanchJamRules.RememberSpecialHints(save, plan, heard);
+            Assert.AreEqual(0, heard.Count, "두 번째는 새 단서가 아니다");
+
+            // 공연으로 이룬 뒤에는 특별 궁합을 먼저 고르지 않는다(이미 연 곡).
+            save.FoundSpecialCombos.Add(plan.Specials[0].Id);
+            var again = new RanchJamPlan();
+            RanchJamRules.Plan(save, pen, new SeededRandom(3), again);
+            Assert.IsTrue(BandSongBook.IsUnlocked(save, again.Song), "이룬 뒤에는 열린 곡 중에서 고른다");
+        }
+
+        [Test]
         public void SameSeedSamePlan()
         {
             var pen = new List<MonsterInstance> { M(1, "mole"), M(2, "bear"), M(3, "deer"), M(4, "butterfly"), M(5, "fox") };
