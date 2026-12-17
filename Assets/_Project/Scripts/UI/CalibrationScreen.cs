@@ -62,12 +62,15 @@ namespace BrambleSong.UI
                 s.volume = 0.5f * GameSettings.SfxGain;
                 sources[i] = s;
             }
+            // 일시정지 중이라도 소리 시계를 흐르게 한다. 멈춘 시계에서는 예약한 딸깍이 0.5초까지 일찍 울려 맞춤 값이 틀어졌다.
+            PauseService.HoldAudioClock(true);
             StartRun();
             base.OnOpen();
         }
 
         public override void OnClose()
         {
+            PauseService.HoldAudioClock(false);
             if (audioObject != null) Object.Destroy(audioObject);
             // 한 번 열어 봤으면 첫 공연 전에 다시 띄우지 않는다(적용하지 않고 닫아도).
             if (!GameSettings.Data.CalibrationDone)

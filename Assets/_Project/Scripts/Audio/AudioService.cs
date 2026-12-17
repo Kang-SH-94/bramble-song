@@ -347,8 +347,16 @@ namespace BrambleSong.Audio
         /// </summary>
         public static void SetCalmPlaysWhilePaused(bool on)
         {
+            // 소리 시계(dspTime)를 흐르게 한다. 멈춘 시계에서는 예약한 박 소리가 0.2초쯤 일찍 울렸다(PauseService.HoldAudioClock).
+            // 시계를 풀면 일시정지에 멈춰 있던 환경음도 다시 날 수 있어 그동안 따로 멈춰 둔다.
             var s = Get();
+            PauseService.HoldAudioClock(on);
             if (s == null) return;
+            foreach (var src in s.ambience)
+            {
+                if (on) src.Pause();
+                else src.UnPause();
+            }
             foreach (var src in s.calmBacking) src.ignoreListenerPause = on;
             foreach (var src in s.calmHarmony) src.ignoreListenerPause = on;
             foreach (var src in s.scheduled) src.ignoreListenerPause = on;
