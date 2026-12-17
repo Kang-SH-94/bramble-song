@@ -285,10 +285,11 @@ namespace BrambleSong.UI
             if (tick.HoldDone) Judge(Judgement.HoldDone, 0);
 
             // 길게 누르는 몸짓: 키를 떼면 끝까지 이었는지 본다(서식지 달래기와 같은 순서).
-            if (Session.Holding != null)
+            // 한 프레임에 뗀 키를 모두 본다(동시 입력 버그: 다른 키와 같이 떼면 홀드 키 뗌이 사라졌다).
+            int releasedMask = Session.Holding != null ? PlayInput.RhythmReleasedMask(Session.KeyCount) : 0;
+            for (int released = RhythmKeyMask.Next(releasedMask, 0); released >= 0; released = RhythmKeyMask.Next(releasedMask, released + 1))
             {
-                int released = PlayInput.RhythmReleasedFor(Session.KeyCount);
-                if (released >= 0)
+                if (Session.Holding == null) break;
                 {
                     var ro = Session.Release(released, now);
                     timing.Release(Session, released, now, ro.Judgement);
@@ -298,8 +299,18 @@ namespace BrambleSong.UI
                 }
             }
 
-            int k = PlayInput.RhythmPressedFor(gesture ? Session.KeyCount : 4);
-            if (k < 0) return;
+            // 한 프레임에 누른 키를 모두 판정한다(서식지 달래기와 같은 방식, 동시 입력 버그).
+            int pressedMask = PlayInput.RhythmPressedMask(gesture ? Session.KeyCount : 4);
+            for (int k = RhythmKeyMask.Next(pressedMask, 0); k >= 0; k = RhythmKeyMask.Next(pressedMask, k + 1))
+            {
+                PressKey(k, now, gesture);
+                if (Session == null || Session.IsFailed || Session.IsCompleted) return; // 끝났으면 남은 키는 버린다
+            }
+        }
+
+        /// <summary>노래 테스트 키 하나를 판정하고 소리를 낸다. 이번 프레임에 눌린 키마다 부른다.</summary>
+        private void PressKey(int k, double now, bool gesture)
+        {
             LastLane = k;
             LastLaneAt = Elapsed;
             if (!gesture) CalmSound.Current.PlayNote(CalmInstrument, CalmSpec.Id, Session.CurrentMood, k, MoodMelodies.Octave(Session.CurrentMood));
