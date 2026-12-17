@@ -12,6 +12,8 @@ namespace BrambleSong.Logic
         public float X, Y;
         /// <summary>띄운 시각(서식지 시계). 음수면 빈 칸.</summary>
         public float At = -1f;
+        /// <summary>경고 말풍선인지(막힌 길·못 함·위험). 화면이 주황 띠로 그려 눈에 띄게 한다.</summary>
+        public bool Warn;
     }
 
     public sealed class WorldNoticeLog
@@ -37,6 +39,12 @@ namespace BrambleSong.Logic
 
         public void Add(string text, float x, float y, float now)
         {
+            Add(text, x, y, now, false);
+        }
+
+        /// <summary>warn: 경고 말풍선(주황 띠). 같은 자리 옛 말풍선은 바꿔 쓴다.</summary>
+        public void Add(string text, float x, float y, float now, bool warn)
+        {
             if (string.IsNullOrEmpty(text)) return;
             WorldNotice slot = null;
             // 1) 같은 자리 말풍선은 바꿔 쓴다.
@@ -59,6 +67,7 @@ namespace BrambleSong.Logic
             slot.X = x;
             slot.Y = y;
             slot.At = now;
+            slot.Warn = warn;
         }
 
         public void Clear()
