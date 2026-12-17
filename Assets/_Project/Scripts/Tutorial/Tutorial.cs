@@ -13,7 +13,8 @@ namespace BrambleSong.Guide
 {
     public static class Tutorial
     {
-        private const string FileName = "tutorial.json";
+        // 자동 저장 칸과 짝인 진행 파일(SaveSlotRules.TutorialName(AutoSlot)). 직접 저장 칸은 StoreForSlot/LoadForSlot이 따로 둔다.
+        private static readonly string FileName = SaveSlotRules.TutorialName(SaveSlotRules.AutoSlot);
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static TutorialFlow flow;
 
@@ -103,18 +104,64 @@ namespace BrambleSong.Guide
 
         internal static void Store()
         {
+            WriteTo(FilePath);
+            if (Changed != null) Changed();
+        }
+
+        private static void WriteTo(string path)
+        {
             try
             {
-                string tmp = FilePath + ".tmp";
+                string tmp = path + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(Flow.Data));
-                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); // 지우고 옮기는 사이에 꺼져도 파일이 남게
-                else File.Move(tmp, FilePath);
+                if (File.Exists(path)) File.Replace(tmp, path, null); // 지우고 옮기는 사이에 꺼져도 파일이 남게
+                else File.Move(tmp, path);
             }
             catch (Exception e)
             {
                 Debug.LogError("[Tutorial] 튜토리얼 진행을 저장하지 못했어요: " + e.Message);
             }
-            if (Changed != null) Changed();
+        }
+
+        private static string SlotPath(int slot)
+        {
+            return Path.Combine(Application.persistentDataPath, SaveSlotRules.TutorialName(slot));
+        }
+
+        /// <summary>직접 저장 칸에 저장할 때 지금 튜토리얼 진행도 그 칸 짝 파일에 적는다(GameRoot.SaveToSlot이 부른다).</summary>
+        public static void StoreForSlot(int slot)
+        {
+            if (!SaveSlotRules.IsManual(slot)) return;
+            WriteTo(SlotPath(slot));
+        }
+
+        /// <summary>
+        /// 저장 칸을 불러올 때 그 칸의 튜토리얼 진행으로 바꾼다(GameRoot.LoadSlot이 부른다). 직접 칸을 부르면 자동 칸 짝(tutorial.json)에도 쓴다
+        /// (저장도 자동 칸에 옮겨 쓰므로 짝을 맞춘다). 이 고침 전에 저장한 칸은 짝 파일이 없어 지금 진행을 그대로 쓴다(옛 동작).
+        /// </summary>
+        public static void LoadForSlot(int slot)
+        {
+            if (!SaveSlotRules.IsValid(slot)) return;
+            if (slot == SaveSlotRules.AutoSlot)
+            {
+                Load();
+                if (Changed != null) Changed();
+                return;
+            }
+            string path = SlotPath(slot);
+            if (!File.Exists(path)) return;
+            try
+            {
+                var data = JsonUtility.FromJson<TutorialData>(File.ReadAllText(path));
+                if (data == null) return;
+                flow = new TutorialFlow(data);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Tutorial] 저장 칸 " + slot + "의 튜토리얼 진행을 읽지 못해 지금 진행을 그대로 써요: " + e.Message);
+                return;
+            }
+            Store();
         }
 
         private static void Load()
