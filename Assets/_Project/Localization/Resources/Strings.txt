@@ -953,6 +953,8 @@ band.style.preparing	소리 준비 중…	Preparing…	準備中…	准备中…
 band.tempo.slow	느리게	Slow	ゆっくり	慢
 band.tempo.normal	보통	Normal	普通	普通
 band.tempo.fast	빠르게	Fast	速く	快
+band.tempo.faster	더 빠르게	Faster	もっと速く	更快
+band.tempo.fastest	아주 빠르게	Fastest	とても速く	最快
 band.tone.default	곡 그대로	Original	原曲のまま	原曲
 band.tone.harp	하프	Harp	ハープ	竖琴
 band.tone.piano	피아노	Piano	ピアノ	钢琴
