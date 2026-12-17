@@ -12,6 +12,15 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치. 끄면 예전처럼 라비가 좋아하는 악기 가락으로 부른다.</summary>
         public static readonly bool Enabled = true;
 
+        /// <summary>
+        /// 기능 스위치: 라비 부름에서 울음과 함께 내 악기로 내가 대답할 음을 그대로 불러 준다(대답 소리 시안 1번).
+        /// 끄면 예전처럼 울음만 낸다.
+        /// </summary>
+        public static readonly bool CallSingsAnswer = true;
+
+        /// <summary>부름에서 악기 음과 같이 낼 때 울음 음량 비율(울음은 라비 표시로만 작게).</summary>
+        public const float CryUnderNoteRatio = 0.55f;
+
         /// <summary>몸짓(PhraseKind 0~7)마다 울음 높이(반음). 내려가는 꼬리는 낮게, 귀·고개는 조금 높게.</summary>
         private static readonly int[] Semitones = { -4, 0, 3, 5, -2, 2, 7, -7 };
 

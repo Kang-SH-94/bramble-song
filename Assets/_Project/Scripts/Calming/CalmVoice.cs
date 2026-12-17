@@ -164,6 +164,41 @@ namespace BrambleSong
             PlayPhrase(session, instrument, kind, at, volume, player, sustainUntil, true);
         }
 
+        /// <summary>
+        /// 몸짓 하나의 대답 음 하나를 예약한다(at = 판정 시계). 피리·하프는 곡의 조 안 음 하나, 북은 손북 한 번.
+        /// 내 대답과 라비 부름(GestureCry.CallSingsAnswer)이 같이 쓴다. 반환: 길게 이은 음의 손잡이(-1 = 없음).
+        /// </summary>
+        private int ScheduleAnswerTone(CalmSession session, Instrument instrument, PhraseKind kind, int mood, double at, float volume, double sustainUntil)
+        {
+            double start = DspAt(at);
+            int tonic = moodChords[mood] != null ? moodTonic[mood] : moodBaseMidi[mood] % 12;
+            bool minor = moodChords[mood] != null && moodMinor[mood];
+            // 북도 몸짓 하나 = 손북 한 번. 예전엔 북만 토막(4~8번 두드림)을 쳐서 빠른 곡에서 누를 때마다 연타가 겹쳤다(그림자표범 소감 12-17).
+            if (instrument == Instrument.Drum)
+            {
+                int drumMidi = GestureCry.DrumAnswerMidi(tonic, minor, kind);
+                AudioService.ScheduleTone(CalmTone.Tom, drumMidi, start, volume);
+                // 길게 하는 몸짓: 북은 소리를 늘일 수 없어 박마다 작게 한 번 더 친다(라비 울음 홀드와 같은 방식).
+                if (sustainUntil > 0)
+                {
+                    double spb = session.SecondsPerBeat;
+                    for (double t = at + spb; t < sustainUntil - 0.01; t += spb)
+                        AudioService.ScheduleTone(CalmTone.Tom, drumMidi, DspAt(t), volume * GestureCry.HoldRepeatVolume);
+                }
+                return -1;
+            }
+            int answerMidi = GestureCry.AnswerMidiInKey(tonic, minor, kind);
+            if (sustainUntil > 0)
+            {
+                double held = System.Math.Max(GestureCry.AnswerSeconds, DspAt(sustainUntil) - start);
+                return AudioService.ScheduleNote(instrument, answerMidi, start, volume, held);
+            }
+            // 짧은 음 파일은 0.5초 넘게 울려서(오카리나) 정한 길이(AnswerSeconds)에서 부드럽게 끊는다.
+            // 왜: ScheduleNote(길이)는 짧은 음이면 길이를 무시하고 파일 끝까지 울려, 대답 음이 길게 끌렸다(12-17 소감 "음이 이상").
+            AudioService.ScheduleNoteCut(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
+            return -1;
+        }
+
         /// <summary>이 판정의 내 가락을 박 자리에 맞춰 낼지. 맞힘·빈 박 가락만 박에 맞추고, 박을 벗어난 누름은 누른 순간에 낸다.</summary>
         public static bool SnapsToBeat(Judgement j)
         {
@@ -183,35 +218,10 @@ namespace BrambleSong
             double start = DspAt(snapped);
             // 몸짓 달래기의 내 대답: 라비 울음처럼 몸짓 하나 = 짧은 음 하나(몸짓별 높이). 가락 토막은 음이 길고 다음 박까지 이어져
             // 라비 부름과 안 맞게 들렸다(시험 소감 "음 하나가 너무 길게 느껴져").
-            // 북도 몸짓 하나 = 손북 한 번. 예전엔 북만 토막(4~8번 두드림)을 쳐서 빠른 곡에서 누를 때마다 연타가 겹쳤다(그림자표범 소감 12-17).
-            if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument == Instrument.Drum)
+            if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote)
             {
-                int tonic = moodChords[mood] != null ? moodTonic[mood] : moodBaseMidi[mood] % 12;
-                bool minor = moodChords[mood] != null && moodMinor[mood];
-                int drumMidi = GestureCry.DrumAnswerMidi(tonic, minor, kind);
-                AudioService.ScheduleTone(CalmTone.Tom, drumMidi, start, volume);
-                // 길게 하는 몸짓: 북은 소리를 늘일 수 없어 박마다 작게 한 번 더 친다(라비 울음 홀드와 같은 방식).
-                if (sustainUntil > 0)
-                {
-                    double spb = session.SecondsPerBeat;
-                    for (double t = snapped + spb; t < sustainUntil - 0.01; t += spb)
-                        AudioService.ScheduleTone(CalmTone.Tom, drumMidi, DspAt(t), volume * GestureCry.HoldRepeatVolume);
-                }
-                return;
-            }
-            if (player && session.Style == CalmStyle.GestureAnswer && GestureCry.AnswerSingleNote && instrument != Instrument.Drum)
-            {
-                int answerMidi = moodChords[mood] != null
-                    ? GestureCry.AnswerMidiInKey(moodTonic[mood], moodMinor[mood], kind)
-                    : GestureCry.AnswerMidiInKey(moodBaseMidi[mood] % 12, false, kind);
-                if (sustainUntil > 0)
-                {
-                    double held = System.Math.Max(GestureCry.AnswerSeconds, DspAt(sustainUntil) - start);
-                    heldNoteHandle = AudioService.ScheduleNote(instrument, answerMidi, start, volume, held);
-                }
-                // 짧은 음 파일은 0.5초 넘게 울려서(오카리나) 정한 길이(AnswerSeconds)에서 부드럽게 끊는다.
-                // 왜: ScheduleNote(길이)는 짧은 음이면 길이를 무시하고 파일 끝까지 울려, 대답 음이 길게 끌렸다(12-17 소감 "음이 이상").
-                else AudioService.ScheduleNoteCut(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
+                int handle = ScheduleAnswerTone(session, instrument, kind, mood, snapped, volume, sustainUntil);
+                if (sustainUntil > 0) heldNoteHandle = handle;
                 return;
             }
             int n = PhraseBook.Render(kind, instrument, chord, moodBaseMidi[mood], moodStepSeconds[mood], phraseBuffer);
@@ -306,9 +316,18 @@ namespace BrambleSong
                     // 몸짓 하나 = 그 라비 울음 한 번(몸짓마다 높이만 다르게). 길게 하는 몸짓은 박마다 작게 한 번 더 울어 "길다"를 귀로 알린다.
                     string cry = SoundKeys.MonsterGesture(speciesId);
                     float pitch = GestureCry.PitchFor(q.Kind);
-                    AudioService.ScheduleSfxPitched(cry, DspAt(q.Time), GestureCryVolume, pitch);
+                    // 라비가 내 악기로 내가 대답할 음을 그대로 불러 주고, 울음은 작게 얹는다(대답 소리 시안 1번, 12-17 결정).
+                    // 왜: 울음만 내면 음색·높이·음계가 내 대답과 전혀 달라 잘 쳐도 틀린 것처럼 들렸다(소감 "라비 소리와 이질감").
+                    bool sings = GestureCry.CallSingsAnswer && GestureCry.AnswerSingleNote;
+                    float cryVol = sings ? GestureCryVolume * GestureCry.CryUnderNoteRatio : GestureCryVolume;
+                    AudioService.ScheduleSfxPitched(cry, DspAt(q.Time), cryVol, pitch);
                     for (int b = 1; b <= q.HoldBeats; b++)
-                        AudioService.ScheduleSfxPitched(cry, DspAt(q.Time + b * session.SecondsPerBeat), GestureCryVolume * GestureCry.HoldRepeatVolume, pitch);
+                        AudioService.ScheduleSfxPitched(cry, DspAt(q.Time + b * session.SecondsPerBeat), cryVol * GestureCry.HoldRepeatVolume, pitch);
+                    ChordSpan chord;
+                    double snapped;
+                    int mood;
+                    if (sings && BeatAt(session, q.Time, out chord, out snapped, out mood))
+                        ScheduleAnswerTone(session, player, q.Kind, mood, q.Time, CallNoteVolume, q.HoldBeats > 0 ? q.Time + q.HoldBeats * session.SecondsPerBeat : 0);
                     continue;
                 }
                 // 길게 하는 몸짓은 라비도 끝음을 길게 이어 부른다(대답도 그만큼 길게 누르라는 귀 신호).
@@ -319,6 +338,9 @@ namespace BrambleSong
             // 세기 동안에도 박이 끊기지 않는다(시험 소감 "카운트 중에는 박자가 멈춰 애매하다").
             ScheduleGuideBeats(session, now);
         }
+
+        /// <summary>라비가 부름에서 내 악기로 내는 음의 음량(내 대답 1.0보다 조금 작게: 대답이 앞에 들리게).</summary>
+        public const float CallNoteVolume = 0.9f;
 
         /// <summary>모든 박(부름·세기·대답)에 끊김 없이 나는 은은한 박 소리 음량. 귀가 박을 계속 따라가게 하는 메트로놈.</summary>
         public const float GuideTickVolume = 0.45f;
