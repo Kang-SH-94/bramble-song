@@ -46,6 +46,7 @@ namespace BrambleSong
                         HabitatWorld.PlaceOr(root, "habitat.lamp", "village.sign", at + new Vector2(-4f, 0.4f));
                         break;
                     case ZoneExitKind.Next:
+                    case ZoneExitKind.Back: // 앞 구역으로 돌아가는 길도 구역 이정표(이름표가 어디로 가는지 알려 준다)
                         HabitatWorld.PlaceOr(root, "habitat.sign.next", "village.sign", at);
                         break;
                     default:

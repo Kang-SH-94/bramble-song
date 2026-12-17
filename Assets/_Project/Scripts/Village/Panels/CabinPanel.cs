@@ -16,6 +16,8 @@ namespace BrambleSong.Village
         /// </summary>
         public bool SleepStarted;
         public readonly List<string> ReportLines = new List<string>();
+        /// <summary>마지막으로 잔 밤의 결과. VillageScreen이 아침 소식 창(MorningReportWindow)에 넘긴다.</summary>
+        public DayEndReport LastReport;
 
         /// <summary>"도감 보기"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 도감을 연다.</summary>
         public bool DexRequested;
@@ -127,6 +129,7 @@ namespace BrambleSong.Village
         private void Sleep()
         {
             var report = Ctx.Root.EndDay();
+            LastReport = report;
             AudioService.PlaySfx(SoundKeys.JingleDayEnd);
             if (report.Income > 0) AudioService.PlaySfx(SoundKeys.Coin);
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);

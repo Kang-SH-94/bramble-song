@@ -91,21 +91,21 @@ action.move_down	아래로	Move Down	下へ	向下
 action.move_left	왼쪽으로	Move Left	左へ	向左
 action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
-action.play1	연주: 도	Play: Do	演奏: ド	演奏：Do
-action.play2	연주: 레	Play: Re	演奏: レ	演奏：Re
-action.play3	연주: 미	Play: Mi	演奏: ミ	演奏：Mi
-action.play4	연주: 솔	Play: Sol	演奏: ソ	演奏：Sol
-action.rhythm1	리듬: 도	Rhythm: Do	リズム: ド	节奏：Do
-action.rhythm2	리듬: 레	Rhythm: Re	リズム: レ	节奏：Re
-action.rhythm3	리듬: 미	Rhythm: Mi	リズム: ミ	节奏：Mi
-action.rhythm4	리듬: 솔	Rhythm: Sol	リズム: ソ	节奏：Sol
-action.rhythm5	리듬: 발 (6키)	Rhythm: Feet (6 keys)	リズム: 足 (6キー)	节奏：脚（6键）
-action.rhythm6	리듬: 몸 (6키)	Rhythm: Body (6 keys)	リズム: 体 (6キー)	节奏：身（6键）
-action.rhythm7	리듬: 등 (8키)	Rhythm: Back (8 keys)	リズム: 背 (8キー)	节奏：背（8键）
-action.rhythm8	리듬: 입 (8키)	Rhythm: Mouth (8 keys)	リズム: 口 (8キー)	节奏：口（8键）
-action.switch_instrument	악기 바꾸기	Switch Instrument	楽器を切り替え	切换乐器
-action.interact	살펴보기 / 테이밍	Interact / Tame	調べる / テイミング	调查 / 驯服
-action.cheer	응원 연주	Cheer	応援演奏	助威演奏
+action.play1	고르기 1	Choose 1	選ぶ 1	选择 1
+action.play2	고르기 2	Choose 2	選ぶ 2	选择 2
+action.play3	고르기 3	Choose 3	選ぶ 3	选择 3
+action.play4	고르기 4	Choose 4	選ぶ 4	选择 4
+action.rhythm1	내려오는 가락	Falling tune	下りる旋律	下行旋律
+action.rhythm2	포근한 화음	Warm chord	やさしい和音	温柔和弦
+action.rhythm3	통통 가락	Bouncy tune	はねる旋律	跳跃旋律
+action.rhythm4	반짝 떨림	Sparkle trill	きらめくトリル	闪烁颤音
+action.rhythm5	껑충 뛰는 가락 (6키)	Leaping tune (6 keys)	はね上がる旋律 (6キー)	跳升旋律（6键）
+action.rhythm6	빙글 도는 가락 (6키)	Turning tune (6 keys)	くるりと回る旋律 (6キー)	回旋旋律（6键）
+action.rhythm7	차곡차곡 오르는 가락 (8키)	Climbing tune (8 keys)	一段ずつ上る旋律 (8キー)	层层上行旋律（8键）
+action.rhythm8	숨 고르는 긴 음 (8키)	Long resting note (8 keys)	息をととのえる長い音 (8キー)	舒缓长音（8键）
+action.switch_instrument	악기 바꾸기 / 도감	Switch instrument / Dex	楽器切替 / 図鑑	切换乐器 / 图鉴
+action.interact	살피기·줍기·테이밍	Search / pick up / tame	調べる・拾う・テイム	查看/拾取/驯服
+action.cheer	응원	Cheer	応援	加油
 action.instrument	악기 꺼내기·넣기	Instrument out / away	楽器を出す・しまう	拿出/收起乐器
 action.pause	일시정지	Pause	ポーズ	暂停
 action.confirm	고르기	Select	決定	确定
@@ -1199,6 +1199,14 @@ village.toast.new_song_build	새 가락 {0}개를 들었어요. 악기 공방을
 village.hud.new_song	♪ 새 가락 {0}	♪ New tunes {0}	♪ 新しい調べ {0}	♪ 新旋律 {0}
 map.visit.new_songs	새 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요	{0} new tune(s): make sheet music at the village workshop to play them in habitats	新しい調べ {0}：村の楽器工房で楽譜にすると生息地で奏でられます	新旋律 {0} 段：在村子乐器工坊做成乐谱后就能在栖息地演奏
 tutorial.once.pole	이 확성기 기둥은 '노래 자리'예요.\n악기를 꺼내 악보 곡(세 토막을 순서대로)을 곁에서 불면 노래가 구역 전체에 퍼져요.\n숨은 라비·흔적·재료 자리가 모두 흔들려 보이고 멜도 조금 받아요(구역마다 하루 한 번).\n악보 곡은 노래하는 돌 같은 곳에서 가락을 듣고, 마을 악기 공방에서 악보로 만들면 생겨요.	This loudspeaker pole is a song spot.\nRaise your instrument and play a sheet-music song (three phrases in order) beside it to spread it through the whole area.\nEvery hidden Labi, trace and gathering spot shakes, and you get a little Mel (once per area per day).\nYou get sheet-music songs by hearing tunes, like at a singing stone, and making them into sheet music at the village instrument workshop.	この拡声器の柱は「歌の場所」です。\n楽器を構えて楽譜の曲（三つのフレーズを順に）をそばで奏でると、歌が区域全体に広がります。\n隠れたラビ・痕跡・素材の場所がすべて揺れて見え、メルも少しもらえます（区域ごとに一日一回）。\n楽譜の曲は、歌う石などで調べを聞き、村の楽器工房で楽譜にすると手に入ります。	这根扩音柱是“歌唱点”。\n举起乐器，在旁边演奏乐谱曲（按顺序三段旋律），歌声会传遍整个区域。\n所有藏着拉比、痕迹和材料的地方都会摇动显现，还能得到少量梅尔（每个区域每天一次）。\n乐谱曲要先在会唱歌的石头等地方听到旋律，再到村子的乐器工坊做成乐谱。
+hidden.like_known	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器: {0}	喜欢的乐器：{0}
+hidden.like_unknown	좋아하는 악기: ?	Favorite instrument: ?	好きな楽器: ?	喜欢的乐器：?
+hidden.state.raise	[{0}] 악기를 꺼내 가락을 이어 불어요	[{0}] Take out an instrument and play phrases in a row	[{0}] 楽器を出してフレーズを続けて吹こう	[{0}] 拿出乐器，连续吹奏乐句
+hidden.state.start	{0}토막을 끊지 않고 이어 불어요	Play {0} phrases without a break	{0}つのフレーズを途切れずに吹こう	不间断地吹奏{0}段乐句
+hidden.state.queue	울리는 동안 다음 키를 미리 눌러요	Press the next key while it plays	鳴っている間に次のキーを押そう	在声音响着时按下一个键
+hidden.state.now	지금 눌러요!	Press now!	今押して!	现在按!
+hidden.broken	가락이 끊겼어요. 처음부터 다시 이어 불어요.	The melody broke off. Start the chain again.	フレーズが途切れました。最初から続けて吹こう。	乐句断了。从头再连续吹奏吧。
+tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n악기를 꺼내 그 라비가 좋아하는 악기로 가락을 불어야 나와요. 처음엔 어떤 악기인지 몰라요. 다른 악기면 경계가 올라가니 하나씩 바꿔 가며 알아내요.\n토막 하나로는 안 나와요. 정해진 수만큼 끊지 않고 이어 불어야 해요(덤불 위 칸).\n토막이 울리는 동안 다음 키를 미리 누르면 바로 이어져요. 다 울린 뒤에는 "지금 눌러요!" 막대가 줄어들기 전에 눌러요.\n알아낸 좋아하는 악기는 도감에 남아 덤불 위에 보여요.	A Labi is hiding in the rustling bush.\nPlay phrases with the instrument it likes to draw it out. At first you won't know which one. A wrong instrument raises its alarm, so switch and find out.\nOne phrase isn't enough. Play the required number in a row without stopping (slots above the bush).\nPress the next key while a phrase is still playing and it chains right away. After it ends, press before the "Press now!" bar runs out.\nA favorite instrument you discover stays in the Labidex and shows above the bush.	揺れる茂みにラビが隠れています。\n楽器を出して、そのラビが好きな楽器でフレーズを吹くと出てきます。最初はどの楽器か分かりません。違う楽器だと警戒が上がるので、ひとつずつ替えて探りましょう。\nフレーズ一つでは出てきません。決められた数を途切れずに続けて吹きます(茂みの上の枠)。\nフレーズが鳴っている間に次のキーを押すとすぐつながります。鳴り終わったら「今押して!」のバーが減りきる前に押しましょう。\n分かった好きな楽器は図鑑に残り、茂みの上に表示されます。	晃动的灌木里藏着拉比。\n拿出乐器，用它喜欢的乐器吹奏乐句它才会出来。一开始不知道是哪种乐器。用错乐器会让它更警觉，所以逐个换着试。\n一段乐句不够。要按规定的数量不间断地连续吹奏（灌木上方的格子）。\n乐句还在响时按下一个键，就能马上接上。响完之后，要在"现在按!"进度条缩完之前按。\n找到的喜欢的乐器会记在图鉴里，并显示在灌木上方。
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
 tame.result.got	받은 것	Rewards	もらったもの	获得
 tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
@@ -1206,3 +1214,55 @@ tame.result.ranch	목장에 두면 하루	At the ranch, daily	牧場で1日	放�
 tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
 tame.result.ranch_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
+village.report.card_income	목장 수입	Ranch income	牧場の収入	牧场收入
+village.report.card_trained	훈련 레벨 업	Training level-ups	訓練でレベルアップ	训练升级
+village.report.hatched_title	알에서 나온 라비	Hatched Labi	生まれたラビ	孵化的拉比
+village.report.ranch_title	목장 친구들	Ranch friends	牧場のなかま	牧场伙伴
+band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
+band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
+band.result.score	점수	Score	スコア	分数
+band.result.hold	홀드	Hold	ホールド	长按
+action.map	지도 열기	Open map	地図を開く	打开地图
+habitat.key.map	지도	Map	地図	地图
+map.key.theme	테마	Theme	テーマ	主题
+map.key.region	지역	Area	エリア	区域
+map.key.close	지도 닫기	Close map	地図を閉じる	关闭地图
+map.slot_here	지금은 {0} · {1}에 있어요	It's {0} · You're at {1}	今は{0}・{1}にいる	现在是{0} · 位于{1}
+map.region.title	{0}의 지역	Areas of {0}	{0}のエリア	{0}的区域
+map.region.deeper	아래에서 위로 깊어져요	Deeper toward the top	上ほど奥	越往上越深
+map.region.visited	가 봄 · 라비 {0}/{1}종 만남	Visited · Met {0}/{1} Labi	訪問済み・ラビ {0}/{1}種	已到访 · 遇见 {0}/{1} 种拉比
+map.region.not_visited	아직 안 가 봄	Not visited yet	まだ行っていない	尚未到访
+map.region.unknown	아직 모르는 곳이에요	Unknown place	まだ知らない場所	未知的地方
+map.region.here	내 위치	You	現在地	我的位置
+map.region.need.boulder	바위를 밀 동료가 있어야 해요	Needs a friend who can push rocks	岩を押せる仲間が必要	需要能推开岩石的同伴
+map.region.need.deepmud	진흙을 건널 동료가 있어야 해요	Needs a friend who can cross mud	泥を渡れる仲間が必要	需要能渡过泥沼的同伴
+map.region.need.burrow	굴을 팔 동료가 있어야 해요	Needs a friend who can dig	穴を掘れる仲間が必要	需要能挖洞的同伴
+map.region.need.other	동료가 있어야 지나갈 수 있어요	Needs a friend to pass	仲間がいないと通れない	需要同伴才能通过
+map.region.zone_title	{0}구역 · {1}	Zone {0} · {1}	{0}区域・{1}	第{0}区 · {1}
+map.region.no_map	아직 가 보지 않은 곳이에요	You haven't been here yet	まだ行ったことがない場所	还没来过这里
+map.region.no_map2	걸으며 찾은 곳이 지도에 그려져요	Places you walk appear here	歩いた場所が地図に描かれる	走过的地方会画在地图上
+map.region.legend.path	길	Path	道	路
+map.region.legend.material	재료	Material	素材	材料
+map.region.legend.song	노래 자리	Song spot	歌の場所	歌唱点
+map.region.legend.hide	숨는 곳	Hiding spot	隠れ場所	藏身处
+map.region.row.met	만난 라비	Labi met	会ったラビ	遇见的拉比
+map.region.row.materials	재료	Materials	素材	材料
+map.region.row.song	노래 자리	Song spot	歌の場所	歌唱点
+map.region.row.danger	위험	Danger	危険	危险
+map.region.song.found	찾음	Found	発見	已找到
+map.region.song.not_found	아직 못 찾음	Not found yet	まだ見つけていない	尚未找到
+map.region.song.none	없음	None	なし	无
+map.region.conditions	여는 조건	To open	解放条件	开放条件
+map.region.go	바로 가기	Travel	すぐ行く	立即前往
+map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	立即前往{0}
+map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
+map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
+map.region.here_title	지금 있는 지역이에요	You are here	今いるエリア	你就在这里
+map.region.here_sub	다른 지역을 고르면 바로 갈 수 있어요	Pick another area to travel	他のエリアを選ぶとすぐ行ける	选择其他区域即可前往
+map.region.cant_title	아직 바로 갈 수 없어요	Can't travel here yet	まだすぐには行けない	还不能直接前往
+map.region.cant_sub	한 번 걸어서 가 본 지역만 바로 가요	Only areas you've walked to	一度歩いて行ったエリアだけ	只能前往走过的区域
+map.region.too_late	날이 저물어 갈 수 없어요	Too late to travel	日が暮れて行けない	天黑了无法前往
+map.region.too_late_sub	마을로 돌아가 쉬어요	Head back and rest	村に帰って休もう	回村里休息吧
+map.region.locked_title	잠긴 곳이에요	Locked	ロック中	未开放
+map.region.locked_sub	조건을 채우면 지도에서 열려요	Meet the conditions to open it	条件を満たすと開く	满足条件后开放
+zone.go_home_night	날이 저물어 마을로 돌아가요.	It's getting dark. Heading home.	日が暮れたので村へ帰ります。	天黑了，回村里吧。

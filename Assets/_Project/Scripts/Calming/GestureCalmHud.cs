@@ -64,8 +64,9 @@ namespace BrambleSong
         // 칸 = 방울(32) + 그 밑 몸짓 이름(12) + 박 점. 방울에는 키 글자를 쓰고 몸짓 이름은 밑에 작게(키를 외우지 않게, 시험 소감).
         private const float SlotHeight = 56;
         private const float LabelHeight = 16;
-        /// <summary>박 줄을 장 안쪽으로 들이는 폭(배율 1). 마지막 엇박 방울 반쪽이 들어갈 자리.</summary>
-        private const float RowInset = 12;
+        /// <summary>박 줄을 장 안쪽으로 들이는 폭(배율 1). 방울은 이제 칸 안에만 놓이므로(MarkLayoutRules.BeatX) 유리 테와 띄울 만큼만.</summary>
+        // 예전 12: 마지막 엇박 방울이 줄 밖으로 걸쳐 그려질 자리였다. 그 대신 칸을 넓혔다(테이밍 시험 소감).
+        private const float RowInset = 4;
         private const int MaxSparks = 48;
 
         // 불꽃: 생긴 시각·자리·속도·색. 위치는 시각에서 계산한다(따로 움직이는 코드가 없다).
@@ -318,8 +319,7 @@ namespace BrambleSong
 
             // 바탕(유리·장 틀·박마다 숨 쉬는 빛)은 CalmHud가 CalmCabinet.DrawFrame으로 먼저 그린다(BeatPulse).
 
-            // 박 줄은 장 안쪽으로 조금 들인다: 마지막 엇박(3.5박) 방울은 줄 오른쪽 끝에 걸쳐 그려져서,
-            // 들이지 않으면 반쪽이 유리 밖으로 나갔다(시험 소감).
+            // 박 줄은 장 안쪽으로 조금 들인다(유리 테와 띄우기). 방울은 칸 안에만 놓인다(MarkLayoutRules.BeatX·FitDiameter).
             float rowX = lanes.x + RowInset * s, rowW = lanes.width - 2 * RowInset * s;
             float slotW = rowW / 4f;
             float y = lanes.y + 6 * s;
@@ -352,7 +352,7 @@ namespace BrambleSong
                 if (q.HoldBeats > 0)
                 {
                     float fill = Mathf.Clamp01((float)(age / (q.HoldBeats * spb)));
-                    DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f);
+                    DrawHoldTail(r, slotW, q.HoldBeats, (int)q.Kind, s, 0.45f, fill, 1f, callRow.xMax - 2 * s);
                 }
                 // 나타날 때 살짝 커졌다 돌아온다(최대 MaxPop: 커져도 줄 밖으로 안 나가게 MarkCell이 자리를 잡아 둔다).
                 float pop = age < 0.15f ? 1f + (0.15f - age) / 0.15f * (MarkLayoutRules.MaxPop - 1f) : 1f;
@@ -441,8 +441,8 @@ namespace BrambleSong
                     if (n.HoldDone) fill = 1f;
                     else if (ses.Holding == n) fill = Mathf.Clamp01(1f - (float)((n.HoldEndAt - now) / (n.HoldBeats * spb)));
                     float a = n.Judged ? 1f : 0.35f;
-                    if (n.HoldBroken) DrawHoldTail(r, slotW, n.HoldBeats, -1, s, 0.4f, 0f, 1f);
-                    else DrawHoldTail(r, slotW, n.HoldBeats, n.Note, s, 0.35f * a, fill, a);
+                    if (n.HoldBroken) DrawHoldTail(r, slotW, n.HoldBeats, -1, s, 0.4f, 0f, 1f, ansRow.xMax - 2 * s);
+                    else DrawHoldTail(r, slotW, n.HoldBeats, n.Note, s, 0.35f * a, fill, a, ansRow.xMax - 2 * s);
                 }
                 if (n.Judged)
                 {
@@ -649,31 +649,32 @@ namespace BrambleSong
                 // 예전엔 박 반 박 앞에서 밝아져 화면이 가이드 박 소리 사이에 바뀌었다(시험 소감 "노트 움직임과 박이 안 맞음").
                 bool on = BeatGlowRules.IsCurrent(current, i);
                 Hud.Fill(cell, new Color(1, 1, 1, BeatGlowRules.Glow(current, i)));
-                // 박 점: 칸 아래 가운데. 지금 박이면 밝다.
+                // 박 점: 칸 아래 박 자리(칸의 1/4, MarkLayoutRules.BeatX). 지금 박이면 밝다.
                 // 반 박 점을 그릴 때는 그 줄(DrawHalfDots)이 박 점 자리까지 맡는다(같은 x라 겹친다). 대기 화면은 예전 점.
                 if (!halfDots)
-                    Hud.Fill(new Rect(cell.center.x - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
-                // 반 박 눈금(칸 사이)
+                    Hud.Fill(new Rect(MarkLayoutRules.BeatX(row.x, slotW, i) - 2 * s, cell.yMax - 5 * s, 4 * s, 3 * s), on ? Color.white : new Color(1, 1, 1, 0.25f));
+                // 반 박 눈금(칸의 3/4 자리 = 반 박 방울이 놓이는 곳)
                 // 반 박 점(RestDotRules)을 그리면 이 흐린 눈금은 겹치니 뺀다.
-                if (i < 3 && !halfDots) Hud.Fill(new Rect(row.x + (i + 1) * slotW, row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
+                if (!halfDots) Hud.Fill(new Rect(MarkLayoutRules.BeatX(row.x, slotW, i + 0.5), row.y + row.height * 0.4f, Mathf.Max(1, s * 0.5f), row.height * 0.2f), new Color(1, 1, 1, 0.12f));
             }
-            // 지나가는 선: 박 자리(칸 가운데)를 정확히 그 박 시각에 지나간다. 다음 박까지 남은 시간이 눈에 보여 미리 손을 준비할 수 있다
+            // 지나가는 선: 박 자리(칸의 1/4, BeatX)를 정확히 그 박 시각에 지나간다. 다음 박까지 남은 시간이 눈에 보여 미리 손을 준비할 수 있다
             // (칸이 한 번에 넘어가는 표시만으로는 박을 잡기 어려웠다 — 시험 소감).
             PassLine(row, slotW, s, current, new Color(1f, 0.95f, 0.8f, 0.55f));
         }
 
-        /// <summary>지나가는 선: 박 자리(칸 가운데)를 정확히 그 박 시각에 지난다.</summary>
+        /// <summary>지나가는 선: 박 자리(칸의 1/4, BeatX)를 정확히 그 박 시각에 지난다.</summary>
         private static void PassLine(Rect row, float slotW, float s, double current, Color col)
         {
-            if (current < -0.5 || current >= 4) return;
-            float x = Mathf.Round(row.x + (float)(current + 0.5) * slotW);
+            // 박 자리 x(BeatX)가 줄 안에 있는 동안만 그린다(-1/4 ~ 4 - 1/4 박).
+            if (current < -MarkLayoutRules.BeatOffset || current >= 4 - MarkLayoutRules.BeatOffset) return;
+            float x = Mathf.Round(MarkLayoutRules.BeatX(row.x, slotW, current));
             Hud.Fill(new Rect(x - s, row.y, 2 * s, row.height), col);
         }
 
         /// <summary>
         /// 반 박 자리 점 8개(restMarks): 음 = 작은 점, 이어짐(길게) = 짧은 가로 선, 쉼 = 속 빈 작은 고리.
         /// 지나가는 선이 그 반 박을 지나는 순간 밝아진다(쉼 고리는 금빛: "여기선 안 눌러요").
-        /// 자리: 예전 박 점 줄(줄 아래에서 4). 8키의 큰 방울 이름 칸(아래 49까지)과도 겹치지 않는다. 박 3.5 점은 줄 오른쪽 끝 안으로 당긴다.
+        /// 자리: 예전 박 점 줄(줄 아래에서 4). 8키의 큰 방울 이름 칸(아래 49까지)과도 겹치지 않는다. 자리 x는 방울과 같은 BeatX(박 3.5도 줄 안).
         /// 정박 자리(짝수)는 예전 박 점처럼 그 박 내내 밝다(BeatGlowRules.IsCurrent). 반 박 자리는 그 순간부터 LitBeats 동안.
         /// </summary>
         private static void DrawHalfDots(Rect row, float slotW, float s, double current)
@@ -681,7 +682,7 @@ namespace BrambleSong
             float cy = Mathf.Round(row.yMax - 4 * s);
             for (int i = 0; i < RestDotRules.Slots; i++)
             {
-                float cx = Mathf.Min(row.xMax - 3 * s, row.x + (float)(RestDotRules.BeatOf(i) + 0.5) * slotW);
+                float cx = MarkLayoutRules.BeatX(row.x, slotW, RestDotRules.BeatOf(i));
                 bool lit = i % 2 == 0 ? BeatGlowRules.IsCurrent(current, i / 2) : RestDotRules.IsLit(current, i);
                 var c = new Vector2(Mathf.Round(cx), cy);
                 switch (restMarks[i])
@@ -702,14 +703,16 @@ namespace BrambleSong
         /// <summary>
         /// 홀드 띠: 몸짓 칸 가운데에서 holdBeats 박 뒤까지 가로 띠. fill(0~1)만큼 밝게 차오른다. kind가 -1이면 끊긴(빨간) 띠.
         /// </summary>
-        private static void DrawHoldTail(Rect mark, float slotW, double holdBeats, int kind, float s, float baseAlpha, float fill, float alpha)
+        private static void DrawHoldTail(Rect mark, float slotW, double holdBeats, int kind, float s, float baseAlpha, float fill, float alpha, float maxX)
         {
             var col = kind >= 0 ? KindColors[kind] : new Color(0.95f, 0.4f, 0.35f);
             // 점선 리본(CalmCabinet.HoldRibbon): 줄 방식 홀드와 같은 모양. 끝 작은 방울이 떼는 자리.
             float w = (float)holdBeats * slotW;
             float h = Mathf.Max(4f, Mathf.Round(mark.height * 0.35f / s));
             var from = new Vector2(mark.center.x, Mathf.Round(mark.center.y));
-            CalmCabinet.HoldRibbon(from, new Vector2(from.x + w, from.y), h, col, baseAlpha, fill, alpha, s);
+            // 끝은 줄 안쪽(maxX)까지만: 마디 끝까지 이어지는 홀드 띠가 칸 밖 테로 삐져나오지 않게.
+            float toX = Mathf.Min(from.x + w, maxX);
+            CalmCabinet.HoldRibbon(from, new Vector2(toX, from.y), h, col, baseAlpha, fill, alpha, s);
         }
 
         /// <summary>
@@ -720,9 +723,10 @@ namespace BrambleSong
         private static Rect MarkCell(Rect row, float slotW, double beat, float s, bool crowded)
         {
             float top = row.y + 3 * s, inner = row.height - 24 * s;
-            float d = MarkLayoutRules.Diameter(slotW, inner, s);
-            // 줄 양옆 유리 여백(RowInset)까지 써서 박 3.5 방울을 박 3 방울에서 떼어 놓는다(글자 가림 버그).
-            float cx = MarkLayoutRules.CenterX(row.x, row.width, slotW, beat, d, (RowInset - 2) * s);
+            float d = MarkLayoutRules.FitDiameter(slotW, inner, s);
+            // 8개 반 박 자리를 줄 안에 고르게 두고(BeatX), 커진 방울까지 칸(양옆 2 들임) 안에 넣는다.
+            // 예전엔 줄 밖 유리 여백까지 써서 박 3.5 방울이 칸 밖 테로 삐져나왔다(테이밍 시험 소감).
+            float cx = MarkLayoutRules.CenterInside(row.x, row.width, slotW, beat, d, (MarkLayoutRules.CellPad + MarkLayoutRules.Outline) * s);
             return new Rect(cx - d / 2, top + (inner - d) / 2, d, d);
         }
 

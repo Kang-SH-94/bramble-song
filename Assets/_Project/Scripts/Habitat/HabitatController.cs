@@ -248,6 +248,14 @@ namespace BrambleSong
             // 구역 서식지에서만 "깊은 구역일수록 드문 라비" 규칙을 쓴다(지도 정찰은 구역을 모르니 -1 그대로).
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             Plan = EncounterRules.Plan(Habitat, ctx);
+            // 지역 기억: 들어온 지역은 "가 봄"(지도에서 바로 가기). 왔던 지역에 다시 들어와도 처음 온 것처럼
+            // 덤불·막힌 자리·재료 자리·노래 자리가 다시 생긴다(사용자 결정). 자리 그림을 만들기(Gates·Extras·덤불) 전에 지운다.
+            if (Habitat.Map != null)
+            {
+                ZoneMemoryRules.ResetZoneGathered(save, habitatId, Habitat.Zone);
+                ZoneMemoryRules.MarkVisited(save, habitatId, Habitat.Zone);
+                zoneMemory = ZoneMemoryRules.Find(save, habitatId, Habitat.Zone, true);
+            }
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
@@ -256,7 +264,7 @@ namespace BrambleSong
             if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
-            escBlocker = () => Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
+            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || (Sound != null && Sound.Raised);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
@@ -270,6 +278,7 @@ namespace BrambleSong
             Player.WalkFps = 8;
             BuildCompanions(start);
             CompanionMusic = new CompanionMusic(this, save, root.StoreSave);
+            TrackExplore(); // 도착한 자리 둘레부터 미니맵에 밝힌다
             Exits.RefreshLocks(HabitatGates.Party(Companions)); // 동료가 열 수 있는 막힌 길은 열린 그림으로
             // 못 여는 막힌 길은 바위 칸을 실제로 막는다(그림만 있어 뚫고 지나간 버그). 앞에 서면 출구 말풍선(UseRange)으로 무엇이 막는지 알려 준다.
             var lockParty = HabitatGates.Party(Companions);
@@ -413,6 +422,17 @@ namespace BrambleSong
                     StartCalm(CalmInstrument);
                 }
             }
+            // 지도(기본 M): 열려 있는 동안은 서식지가 멈추고 지도가 키를 맡는다. 탐험 중(악기를 든 때 빼고)에만 연다.
+            if (MapOpen)
+            {
+                UpdateMap();
+                return;
+            }
+            if (PlayInput.Map && Phase == HabitatPhase.Explore && (Sound == null || !Sound.Raised))
+            {
+                OpenMap();
+                return;
+            }
             float dt = UnityEngine.Time.deltaTime;
             Elapsed += dt;
             for (int i = messages.Count - 1; i >= 0; i--)
@@ -441,7 +461,61 @@ namespace BrambleSong
             UpdateCompanions(dt);
             if (CompanionMusic != null) CompanionMusic.Tick();
             UpdateBushVisuals();
+            TrackExplore();
             SnapCamera(false);
+        }
+
+        // ---------- 지역 기억·지도 ----------
+
+        private ZoneMemory zoneMemory;
+        private int exploredX = int.MinValue, exploredY = int.MinValue;
+        private RegionMapPanel mapPanel;
+
+        /// <summary>서식지 안에서 연 지도가 열려 있는지(HabitatScreen이 그 위에 지도를 그린다).</summary>
+        public bool MapOpen { get; private set; }
+        public RegionMapPanel MapPanel { get { return mapPanel; } }
+
+        /// <summary>목동이 새 칸에 서면 둘레를 걸어 본 곳으로 적는다(같은 칸이면 아무것도 안 한다, 매 프레임 할당 없음).</summary>
+        private void TrackExplore()
+        {
+            if (zoneMemory == null || Player == null) return;
+            Vector2 p = Player.transform.position;
+            int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
+            if (x == exploredX && y == exploredY) return;
+            exploredX = x;
+            exploredY = y;
+            ZoneMemoryRules.Explore(zoneMemory, x, y);
+        }
+
+        private void OpenMap()
+        {
+            if (mapPanel == null) mapPanel = new RegionMapPanel();
+            Vector2 p = Player != null ? (Vector2)Player.transform.position : Vector2.zero;
+            int zone = Habitat.Map != null ? Habitat.Zone : 0;
+            mapPanel.Open(Habitat.Id, zone, true, Habitat.Id, zone, p);
+            if (Player != null) Player.Moving = false;
+            MapOpen = true;
+            AudioService.PlaySfx(SoundKeys.UiOpen);
+            PlayJournal.Write("지도", "서식지에서 지도 열기");
+        }
+
+        private void CloseMap()
+        {
+            MapOpen = false;
+            AudioService.PlaySfx(SoundKeys.UiClose);
+        }
+
+        private void UpdateMap()
+        {
+            if (PlayInput.Map || PlayInput.Back)
+            {
+                CloseMap();
+                return;
+            }
+            if (mapPanel.Update(save, root.Day.NextSlot) != RegionMapCommand.Travel) return;
+            MapOpen = false;
+            PlayJournal.Write("지도", "바로 가기: " + HintText.HabitatName(mapPanel.Theme) + " " + (mapPanel.Zone + 1) + "구역");
+            MoveToZone(mapPanel.Theme, mapPanel.Zone, ZoneExitKind.Next, true);
         }
 
         private void UpdateExplore(float dt)
@@ -456,6 +530,8 @@ namespace BrambleSong
             ExitHere = Exits.Near(Player.transform.position);
             NearExit = ExitHere != null;
             CheckPoleSeen();
+            CheckHiddenSeen();
+            CheckListenBroken();
 
             if (PlayInput.Cheer) Cheer();
             // R = 악기 꺼내기. E(살피기·줍기)와 키를 나눠 연주는 원할 때만 한다(사용자 요청: 덤불마다 연주가 템포를 끔).
@@ -608,6 +684,7 @@ namespace BrambleSong
         {
             if (!Sound.Raised) return;
             Sound.Lower();
+            targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;
             // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).
             SongWatch = null;
@@ -838,6 +915,56 @@ namespace BrambleSong
         private BushSpot targetProbeFor;
         // 좋아하는 악기로 이어 분 토막 수(덤불마다 새로). 몇 토막 이상 이어야 라비가 나온다(HiddenListenRules).
         private readonly PhraseStreak targetStreak = new PhraseStreak();
+        private int listenNeed;
+
+        /// <summary>지금 이어 불기를 받고 있는 숨은 덤불(없으면 null). 화면이 그 위에 진행 방울을 그린다.</summary>
+        public BushSpot ListenBush { get { return targetStreak.Count > 0 ? targetProbeFor : null; } }
+        public PhraseStreak ListenStreak { get { return targetStreak; } }
+        public int ListenNeed { get { return listenNeed; } }
+
+        /// <summary>숨은 라비가 좋아하는 악기를 알면 그 악기(도감 또는 이번에 알아냄), 모르면 null.</summary>
+        public Instrument? KnownLikedInstrument(BushSpot b)
+        {
+            if (b == null || b.TargetId == null) return null;
+            var spec = MonsterCatalog.Get(b.TargetId);
+            if (spec == null) return null;
+            if (save.DexFor(spec.Id).KnowsInstrument) return spec.LikedInstrument;
+            if (targetProbeFor == b && targetProbe != null && targetProbe.Found.HasValue) return targetProbe.Found.Value;
+            return null;
+        }
+
+        /// <summary>오늘 덤불이 좋아하는 가락을 알아냈는지(발밑 키에 표시한다).</summary>
+        public bool BushFavoriteKnown { get { return favoriteFound; } }
+
+        /// <summary>
+        /// 이어 불던 중 마감 박이 지나면 끊겼다고 그 덤불 위에 알린다. 예전엔 조용히 처음부터 다시 세서
+        /// 왜 안 나오는지 알 수 없었다(사용자 지적).
+        /// </summary>
+        private void CheckListenBroken()
+        {
+            if (targetStreak.Count <= 0 || Sound == null || !Sound.Raised) return;
+            if (!targetStreak.Expired(Sound.BeatPosition)) return;
+            int had = targetStreak.Count;
+            var b = targetProbeFor;
+            targetStreak.Reset();
+            if (b == null) return;
+            SayAt(Hud.Text("hidden.broken", "가락이 끊겼어요. 처음부터 다시 이어 불어요."), TopOf(b.Renderer, b.Pos, 1.4f));
+            PlayJournal.Write("숨은라비", "이어 불기 끊김 " + had + "/" + listenNeed);
+        }
+
+        /// <summary>숨은 덤불 곁(알아듣는 거리)에 처음 왔고 덤불이 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
+        private bool hiddenReported;
+
+        private void CheckHiddenSeen()
+        {
+            if (hiddenReported) return;
+            var t = HiddenTarget();
+            if (t == null || Vector2.Distance(Player.transform.position, t.Pos) > HabitatPhraseBook.TargetRange) return;
+            if (!FullyInView(t.Pos, 2f, 2f)) return;
+            hiddenReported = true;
+            // 받는 곳: TutorialFlow.OnSignal(HiddenBushSeen) → 한 번 카드 "tutorial.once.hidden".
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.HiddenBushSeen);
+        }
 
         /// <summary>숨은 괴물 덤불 앞에서 분 가락: 좋아하는 악기면 모습을 드러내 달래기가 열린다.</summary>
         private void ListenTarget(BushSpot b)
@@ -876,7 +1003,9 @@ namespace BrambleSong
                     {
                         // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
                         int need = HiddenListenRules.RequiredPhrases(spec.Grade);
-                        int heard = targetStreak.Hear(Elapsed, Sound.PhraseSeconds);
+                        // 박 기준으로 센다: 앞 토막이 끝난 박 + 2박 안에 시작하면 이어진다(화면 박 점·덤불 위 막대와 같은 기준).
+                        int heard = targetStreak.HearAtBeat(Sound.LastStartBeat);
+                        listenNeed = need;
                         PlayJournal.Write("숨은라비", spec.Id + " " + HintText.InstrumentName(inst) + " 이어 불기 " + heard + "/" + need);
                         if (heard < need)
                         {
@@ -1327,7 +1456,7 @@ namespace BrambleSong
             return true;
         }
 
-        private BushSpot HiddenTarget()
+        public BushSpot HiddenTarget()
         {
             BushSpot best = null;
             float bd = float.MaxValue;
@@ -1629,6 +1758,8 @@ namespace BrambleSong
         private void ShowRevealed()
         {
             if (ActiveBush == null || CalmSpec == null) return;
+            // 지도 정보 표 "만난 라비": 이 지역에서 나온 종을 적는다.
+            if (Habitat.Map != null) ZoneMemoryRules.RecordMet(save, Habitat.Id, Habitat.Zone, CalmSpec.Id);
             if (revealed == null)
             {
                 revealed = Actor.Create(transform, "Revealed", "monster." + CalmSpec.Id, ActiveBush.Pos + new Vector2(0, -0.7f), "s");
@@ -2009,7 +2140,13 @@ namespace BrambleSong
                 summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
             }
             // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
-            ShepherdLevelRules.Gain(save, ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0));
+            res.Exp = ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0);
+            ShepherdLevelRules.Gain(save, res.Exp);
+            // 결과 창 경험치 카드: 더한 뒤 레벨과 그 레벨 안 진행(최대 레벨이면 가득).
+            res.ExpLevel = ShepherdLevelRules.Level(save);
+            int expIn, expNeed;
+            ShepherdLevelRules.Progress(save.ShepherdExp, out expIn, out expNeed);
+            res.ExpProgress = expNeed > 0 ? (float)expIn / expNeed : 1f;
             dex.Caught = true;
             dex.KnowsInstrument = true;
             CalmMemory.Record(dex, s, s.CurrentMood);
@@ -2551,7 +2688,14 @@ namespace BrambleSong
                 Say(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
                 return;
             }
-            if (root.Day.NextSlot > (int)TimeSlot.Night)
+            // 밤에 앞 구역으로 돌아가는 길은 시간이 남지 않아 곧장 마을로 간다(깊은 구역에 갇히지 않게, ZoneTravelRules).
+            if (ZoneTravelRules.GoesHomeInstead(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
+            {
+                Say(Hud.Text("zone.go_home_night", "날이 저물어 마을로 돌아가요."));
+                Leave();
+                return;
+            }
+            if (ZoneTravelRules.TooLate(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
             {
                 Say(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
@@ -2565,14 +2709,27 @@ namespace BrambleSong
         /// </summary>
         private void TravelTo(ZoneExit e)
         {
+            var arrival = e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : e.Kind == ZoneExitKind.Back ? ZoneExitKind.Back : ZoneExitKind.Next;
+            MoveToZone(e.ToHabitat, e.ToZone, arrival, ZoneTravelRules.CostsTime(e.Kind));
+        }
+
+        /// <summary>
+        /// 다른 지역으로 옮긴다(길·지도 바로 가기 공용). 시간대가 흐르면 한 칸 쓰고, 이번 나들이 결과는 그대로 이어진다.
+        /// 서식지 화면을 새로 만들므로 이 함수 뒤에는 아무것도 하지 않는다.
+        /// </summary>
+        private void MoveToZone(HabitatId toHabitat, int toZone, ZoneExitKind arrival, bool costsTime)
+        {
             CalmSound.Current.StopMusic();
             LowerInstrument();
             Sound.Silence();
             AudioService.PlaySfx(SoundKeys.MapTravel);
-            HabitatZoneTravel.Set(e.ToZone, e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : ZoneExitKind.Next, summary);
-            root.PendingHabitat = e.ToHabitat;
-            root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
-            root.Day.NextSlot++;
+            HabitatZoneTravel.Set(toZone, arrival, summary);
+            root.PendingHabitat = toHabitat;
+            if (costsTime)
+            {
+                root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
+                root.Day.NextSlot++;
+            }
             root.StoreSave(); // 구역에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기, 지도와 같다).
             root.GoTo(GameScreen.Habitat);
         }
@@ -2728,6 +2885,7 @@ namespace BrambleSong
         private void OnDestroy()
         {
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
+            if (mapPanel != null) mapPanel.Dispose();
             CalmSound.Current.StopMusic();
             // 달래기 도중 화면을 떠나도 다음 화면(마을·지도)의 배경음악이 막히지 않게 풀어 둔다.
             AudioService.EndCalmFocus(false);

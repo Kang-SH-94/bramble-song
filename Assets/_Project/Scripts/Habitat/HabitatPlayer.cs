@@ -18,6 +18,8 @@ namespace BrambleSong
         public Instrument Instrument { get; private set; }
         /// <summary>마지막으로 분 토막과 그 시각(게임 시간). 글자 화면이 그 칸을 밝힌다.</summary>
         public PhraseKind LastPhrase { get; private set; }
+        /// <summary>방금 분 토막이 시작되는 박(반주 첫 박부터 센 위치). 숨은 라비 이어 불기를 박으로 센다.</summary>
+        public double LastStartBeat { get; private set; }
         public float LastAt { get; private set; } = -10;
         /// <summary>마지막 토막이 울리기 시작하는 소리 시각(dspTime). 동료가 이 박에 맞춰 따라 부른다(CompanionMusic).</summary>
         public double LastStartDsp { get; private set; }
@@ -136,6 +138,7 @@ namespace BrambleSong
             Emit(kind, Instrument, backing.BaseMidi, start, HabitatPhraseBook.PlayerVolume);
             LastStartDsp = start;
             busyUntil = start + HabitatPhraseBook.PhraseBeats * SecondsPerBeat;
+            LastStartBeat = (start - anchor) / SecondsPerBeat;
             LastPhrase = kind;
             LastAt = gameTime;
             Recent.Add(kind);

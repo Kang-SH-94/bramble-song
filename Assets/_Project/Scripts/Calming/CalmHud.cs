@@ -29,7 +29,9 @@ namespace BrambleSong
         private static bool laneGesture;
         // 몸짓 방식 장의 가장 좁은 너비(배율 1). 엇박 방울(반 박 간격)이 겹치지 않고 마지막 엇박(3.5박) 방울이
         // 유리 밖으로 나가지 않게 줄 방식(38×4)보다 넓힌다(시험 소감: 노트가 겹치고 화면을 벗어남).
-        private const float GestureLaneMinWidth = 232;
+        // 232 → 272: 방울을 칸 안에만 두니(MarkLayoutRules.FitDiameter) 박 칸이 66은 되어야 키 글자 방울(약 23)이 들어간다
+        // (232일 때 줄 끝 방울이 칸 밖 테로 삐져나온 소감). 양옆 칸까지 합쳐 776으로 960 화면 안이다.
+        private const float GestureLaneMinWidth = 272;
         /// <summary>노트 길과 옆 칸의 위쪽 여백: 왼쪽 위 서식지 칸·오른쪽 위 경계 칸과 겹치지 않게.</summary>
         private const float HighwayTop = 100; // 장 꼭대기(22)와 어울림 글(18)이 위 칸들 아래에 오게
         /// <summary>노트 길 맨 아래 키 이름 칸 높이.</summary>

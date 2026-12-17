@@ -46,7 +46,7 @@ namespace BrambleSong.Controls
         public static InputAction Move { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Sneak { get; private set; }
-        /// <summary>연주 도·레·미·솔 (0~3).</summary>
+        /// <summary>숫자 고르기 1~4 (0~3): 지도에서 서식지 고르기, 악기 알아보기에서 악기 고르기, 연주 중 가락 토막 보조 키. 옵션 칸 이름도 "고르기 N".</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Play { get; private set; }
         /// <summary>
@@ -67,6 +67,9 @@ namespace BrambleSong.Controls
         /// <summary>서식지에서 악기를 꺼내고 넣는 키(기본 R). E(살피기·줍기)와 나눠, 원할 때만 연주한다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Instrument { get; private set; }
+        /// <summary>지도 바로 열기·닫기(기본 M). 마을과 서식지 어디서나 연다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static InputAction Map { get; private set; }
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Pause { get; private set; }
@@ -182,6 +185,8 @@ namespace BrambleSong.Controls
             Cheer = Gameplay.AddAction("Cheer", InputActionType.Button, "<Keyboard>/space");
             // R은 WASD에 손을 둔 채 닿고, 리듬 키(D F J K S L A ;)·Q·E와 겹치지 않는다.
             Instrument = Gameplay.AddAction("Instrument", InputActionType.Button, "<Keyboard>/r");
+            // M(Map)은 리듬 키·이동 키·Q·E·R과 겹치지 않는다.
+            Map = Gameplay.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
 
             // ---- 메뉴 ----
             Ui = Asset.AddActionMap("UI");
@@ -216,6 +221,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Interact, 0, "action.interact"));
             RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
             RebindSlots.Add(new RebindSlot(Instrument, 0, "action.instrument"));
+            RebindSlots.Add(new RebindSlot(Map, 0, "action.map"));
 
             RefreshLabels();
         }

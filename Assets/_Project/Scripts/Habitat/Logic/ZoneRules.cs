@@ -34,6 +34,7 @@ namespace BrambleSong.Logic
         Village = 0, // 마을로 돌아가는 길(늘 아래쪽)
         Next = 1,    // 더 깊은 구역으로
         Side = 2,    // 이웃 서식지 2구역으로 잇는 샛길
+        Back = 3,    // 앞 구역으로 돌아가는 길(2·3구역의 아래쪽). 마을 길은 1구역에만 있다.
     }
 
     /// <summary>라비가 숨는 곳의 종류. 덤불 말고도 물가·나뭇가지·바위 틈에 숨는다. 끝에만 더한다(작업 규칙 9번).</summary>
@@ -209,9 +210,12 @@ namespace BrambleSong.Logic
             foreach (var e in Connections(map.Rooms, rng)) Corridor(map, map.Rooms[e.Key], map.Rooms[e.Value], pathWidth, rng);
 
             exits = new List<ZoneExit>();
-            // 마을 길: 가장 아래 방에서 곧장 아래로.
+            // 아래 길: 가장 아래 방에서 곧장 아래로. 1구역은 마을로, 2·3구역은 앞 구역으로 돌아간다.
+            // 예전엔 모든 구역의 아래 길이 마을로 나가서 왔던 길로 앞 구역에 못 돌아갔다(사용자 지적).
             var low = Extreme(map.Rooms, r => -r.Y);
-            exits.Add(new ZoneExit { Kind = ZoneExitKind.Village, At = new GridPoint(low.X, 0), Side = 0, ToHabitat = h, ToZone = -1 });
+            exits.Add(zone == 0
+                ? new ZoneExit { Kind = ZoneExitKind.Village, At = new GridPoint(low.X, 0), Side = 0, ToHabitat = h, ToZone = -1 }
+                : new ZoneExit { Kind = ZoneExitKind.Back, At = new GridPoint(low.X, 0), Side = 0, ToHabitat = h, ToZone = zone - 1 });
             if (zone < ZonesPerHabitat - 1)
             {
                 var high = Extreme(map.Rooms, r => r.Y);
@@ -651,6 +655,10 @@ namespace BrambleSong.Logic
             if (cameBy == ZoneExitKind.Side && zone.Exits != null)
                 foreach (var e in zone.Exits)
                     if (e.Kind == ZoneExitKind.Side) return new GridPoint(e.Side == 3 ? e.At.X - 2 : e.At.X + 2, e.At.Y);
+            // 뒤 구역에서 돌아오면 그 구역으로 가는 위쪽 길 끝에 선다(왔던 길로 돌아온 자리).
+            if (cameBy == ZoneExitKind.Back && zone.Exits != null)
+                foreach (var e in zone.Exits)
+                    if (e.Kind == ZoneExitKind.Next) return new GridPoint(e.At.X, e.At.Y - 2);
             return zone.Entrance;
         }
     }
