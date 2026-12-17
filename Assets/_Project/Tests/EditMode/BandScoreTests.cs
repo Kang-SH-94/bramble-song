@@ -119,7 +119,8 @@ namespace BrambleSong.Tests
         {
             var members = new List<MonsterInstance>();
             foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
-            foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse })
+            foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse,
+                                       BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo })
             {
                 var sc = BandScoreBook.Get(id);
                 Assert.IsNotNull(sc, id.ToString());

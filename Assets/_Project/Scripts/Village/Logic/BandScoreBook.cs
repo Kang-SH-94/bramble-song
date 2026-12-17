@@ -52,6 +52,11 @@ namespace BrambleSong.Logic
                 all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
                 all[BandSongId.ForestRun] = Finish(ForestRun());
                 all[BandSongId.RainyTeahouse] = Finish(RainyTeahouse());
+                all[BandSongId.MarketGroove] = Finish(MarketGroove());
+                all[BandSongId.HillMarch] = Finish(HillMarch());
+                all[BandSongId.HomeFields] = Finish(HomeFields());
+                all[BandSongId.RoundSong] = Finish(RoundSong());
+                all[BandSongId.StarSolo] = Finish(StarSolo());
             }
             BandScore sc;
             return all.TryGetValue(id, out sc) ? sc : null;
