@@ -62,7 +62,9 @@ namespace BrambleSong.Village
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
             dayText = VillageText.Format("village.cabin.day", "{0}일째 · 오늘 남은 나들이 {1}번", save.Day, left);
             incomeText = VillageText.Format("village.cabin.income", "오늘 밤 목장 수입 {0}멜", DayFlow.TotalIncome(save));
-            eggsText = save.Eggs.Count > 0 ? VillageText.Format("village.cabin.eggs", "알 {0}개가 내일 아침에 깨요", save.Eggs.Count) : null;
+            eggsText = save.Eggs.Count == 0 ? null
+                : DayFlow.CanHatch(save) ? VillageText.Format("village.cabin.eggs", "알 {0}개가 내일 아침에 깨요", save.Eggs.Count)
+                : VillageText.Format("village.cabin.eggs_wait", "알 {0}개가 부화장을 기다려요", save.Eggs.Count);
             sleepText = VillageText.Get("village.cabin.sleep", "자고 내일로");
             sleepConfirmText = VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left);
             dexText = VillageText.Get("village.cabin.dex", "라비 도감 보기");

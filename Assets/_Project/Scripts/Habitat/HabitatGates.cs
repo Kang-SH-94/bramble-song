@@ -108,7 +108,9 @@ namespace BrambleSong
             string who = helper != null ? HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가") : ""; // 한국어 조사(이/가)를 이름에 붙인다
             lines.Add(Hud.Format("gate.opened." + g.Spot.Kind.ToString().ToLowerInvariant(), "{0} 열었어요!", who));
             if (r.EggSpecies != null)
-                lines.Add(Hud.Format("gate.egg", "{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.", HintText.MonsterName(r.EggSpecies)));
+                lines.Add(DayFlow.CanHatch(save)
+                    ? Hud.Format("gate.egg", "{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.", HintText.MonsterName(r.EggSpecies))
+                    : Hud.Format("gate.egg_wait", "{0}의 알을 찾았어요! 부화장을 지으면 깨요.", HintText.MonsterName(r.EggSpecies)));
             if (r.Coins > 0) lines.Add(Hud.Format("gate.coins", "+{0}멜", r.Coins));
             foreach (var m in r.Materials) lines.Add(Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(m.Kind), m.Amount));
             ctrl.NoteGateReward(r);

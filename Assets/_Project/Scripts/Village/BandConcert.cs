@@ -529,6 +529,14 @@ namespace BrambleSong.Village
             State = Phase.Results;
         }
 
+        /// <summary>금빛 알 결과 줄. 부화장이 없으면 알은 깨지 않고 기다리므로 그렇게 알린다(DayFlow.CanHatch).</summary>
+        private static string GoldenEggNote(SaveData save, string species)
+        {
+            return DayFlow.CanHatch(save)
+                ? VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(species))
+                : VillageText.Format("band.result.golden_egg_wait", "금빛 기운 알을 받았어요: {0} (부화장을 지으면 깨요)", VillageText.MonsterName(species));
+        }
+
         private void Finish()
         {
             var save = ctx.Save;
@@ -571,7 +579,7 @@ namespace BrambleSong.Village
                     // 챌린지를 켜고 S 이상이면 금빛 기운 알을 얻을 수 있다(BandModifiers.GoldenEggChance).
                     GoldenEggSpecies = BandModifiers.RollGoldenEgg(save, Members, Modifiers, r.Rank, new SeededRandom(save.Day * 7349 + r.Score));
                     if (GoldenEggSpecies != null)
-                        ResultNotes.Add(VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(GoldenEggSpecies)));
+                        ResultNotes.Add(GoldenEggNote(save, GoldenEggSpecies));
                 }
             }
             else if (r.Failed) ResultNotes.Add(VillageText.Get("band.result.failed", "놓쳐서 공연이 멈췄어요. 보상은 다음에"));
@@ -584,7 +592,7 @@ namespace BrambleSong.Village
                 WeeklyDone = true;
                 ResultNotes.Add(VillageText.Format("band.weekly.done", "이번 주 공연 의뢰 성공! +{0}멜, 송곳니 +{1}", weeklyCoins, BandWeeklyRules.FangReward));
                 if (weeklyEgg != null)
-                    ResultNotes.Add(VillageText.Format("band.result.golden_egg", "금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)", VillageText.MonsterName(weeklyEgg)));
+                    ResultNotes.Add(GoldenEggNote(save, weeklyEgg));
             }
             SaveTimingLog();
             ctx.Commit();

@@ -134,12 +134,31 @@ namespace BrambleSong.Tests
     public class DayFlowTests
     {
         [Test]
+        public void EggsWaitUntilNurseryIsBuilt()
+        {
+            // 버그: 부화장을 짓지 않았는데 둥지에서 얻은 알이 다음 아침에 깼다.
+            var s = new SaveData();
+            s.Eggs.Add(new EggData { SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 });
+            s.NextMonsterId = 1;
+            var r = DayFlow.EndDay(s, new SeededRandom(1));
+            Assert.AreEqual(0, r.Hatched.Count, "부화장 없이 알이 깨면 안 된다");
+            Assert.AreEqual(1, s.Eggs.Count, "알은 버리지 않고 남는다");
+            Assert.AreEqual(0, s.Ranch.Count);
+            // 부화장을 지으면 다음 아침에 깬다.
+            s.SetLevel(BuildingId.Nursery, 1);
+            r = DayFlow.EndDay(s, new SeededRandom(1));
+            Assert.AreEqual(1, r.Hatched.Count);
+            Assert.AreEqual(0, s.Eggs.Count);
+        }
+
+        [Test]
         public void EndDayPaysIncomeHatchesEggsAndAdvances()
         {
             var s = new SaveData { Coins = 0 };
             s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 }); // 건초 좋아함, 목장 1레벨에 열림
             s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "fox", Hp = 10, Attack = 3, Speed = 5 });  // 그늘 좋아함, 아직 닫힘
             s.Eggs.Add(new EggData { SpeciesId = "mouse", Hp = 8, Attack = 1, Speed = 4 });
+            s.SetLevel(BuildingId.Nursery, 1); // 알은 부화장이 있어야 깬다
             s.NextMonsterId = 3;
             var r = DayFlow.EndDay(s, new FixedRandom(0.99, 0.5));
             // 솜털쥐: 2 × 1.25 = 2.5 → 2 (Math.Round는 짝수 쪽으로 반올림), 가시여우: 5 (그늘 구역이 아직 닫힘)

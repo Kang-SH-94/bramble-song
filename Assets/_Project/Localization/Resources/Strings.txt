@@ -210,6 +210,7 @@ village.cabin.name	오두막	Cabin	小屋	小屋
 village.cabin.day	{0}일째 · 오늘 남은 나들이 {1}번	Day {0} · {1} outings left today	{0}日目 · 今日のお出かけ残り{1}回	第{0}天 · 今天还能出门{1}次
 village.cabin.income	오늘 밤 목장 수입 {0}멜	Ranch income tonight: {0} Mel	今夜の牧場の収入 {0}メル	今晚牧场收入 {0}梅尔
 village.cabin.eggs	알 {0}개가 내일 아침에 깨요	{0} eggs hatch tomorrow morning	卵{0}個が明日の朝に生まれます	{0}个蛋明天早上孵化
+village.cabin.eggs_wait	알 {0}개가 부화장을 기다려요	{0} eggs are waiting for a Nursery	卵{0}個がふ化小屋を待っています	{0}个蛋在等待孵化屋
 village.cabin.sleep	자고 내일로	Sleep until tomorrow	寝て明日へ	睡到明天
 village.cabin.sleep_confirm	아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요	You can still go out {0} more times. Press again to sleep	まだ{0}回出かけられます。もう一度押すと寝ます	还能出门{0}次。再按一次睡觉
 village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の朝です	第{0}天早上了
@@ -825,6 +826,7 @@ gate.need.deepmud	너무 깊은 진흙이라 들어갈 수 없어요. 늪·물 �
 gate.need.hive	잠든 벌집이에요. 서두르면 벌이 깨요. 차분한 동료({0})가 있으면 꿀을 덜어 올 수 있어요.	A sleeping hive. Rushing would wake the bees. A calm companion ({0}) could take some honey.	眠っているハチの巣です。あわてると起きます。落ち着いた仲間（{0}）がいればハチミツを取れます。	沉睡的蜂巢，一着急蜜蜂就会醒。有沉稳的伙伴（{0}）就能取蜂蜜。
 gate.need.boulder	무거운 바위예요. 힘이 {0} 넘는 동료가 있으면 밀 수 있어요(목장에서 고기를 먹이면 힘이 올라요).	A heavy boulder. A companion with strength over {0} could push it (feed meat at the ranch to raise strength).	重い岩です。力が{0}より大きい仲間がいれば押せます（牧場で肉をあげると力が上がります）。	沉重的石头。有力量超过{0}的伙伴就能推开（在牧场喂肉能提高力量）。
 gate.egg	{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.	Found a {0} egg! It will hatch at the ranch tonight.	{0}のタマゴを見つけました！今夜牧場でかえります。	找到了{0}的蛋！今晚会在牧场孵化。
+gate.egg_wait	{0}의 알을 찾았어요! 부화장을 지으면 깨요.	Found a {0} egg! It will hatch once you build a Nursery.	{0}の卵を見つけました！ふ化小屋を建てると生まれます。	找到了{0}的蛋！建好孵化屋后就会孵化。
 gate.coins	+{0}멜	+{0} Mel	+{0}メル	+{0}梅尔
 gate.egg_short	(알)	(egg)	（タマゴ）	（蛋）
 phrase.fall	내려오는 가락	Fall	下りる調べ	下行旋律
@@ -1110,6 +1112,7 @@ band.practice.tag	연습	Practice	練習	练习
 band.mod.none	도전을 켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	Mods raise the reward, and at S or better you may get a golden egg	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
 band.mod.line	보상 ×{0} · S 이상이면 금빛 기운 알 {1}%	Reward ×{0} · golden egg {1}% at S or better	報酬 ×{0} · S以上で金色の卵 {1}%	奖励 ×{0} · S以上金色之蛋 {1}%
 band.result.golden_egg	금빛 기운 알을 받았어요: {0} (내일 아침에 깨요)	Got a golden egg: {0} (hatches tomorrow morning)	金色の卵をもらいました: {0}(明日の朝に生まれます)	得到金色之蛋: {0}(明天早上孵化)
+band.result.golden_egg_wait	금빛 기운 알을 받았어요: {0} (부화장을 지으면 깨요)	Got a golden egg: {0} (hatches once you build a Nursery)	金色の卵をもらいました：{0}（ふ化小屋を建てると生まれます）	获得了金色的蛋：{0}（建好孵化屋后孵化）
 zone.title	{0} {1} · {2}	{0} {1} · {2}	{0} {1}・{2}	{0} {1} · {2}
 zone.glade.0.name	솔바람 들머리	Pine Breeze Trailhead	松風の入り口	松风小径口
 zone.glade.1.name	꽃잎 빈터	Petal Clearing	花びらの空き地	花瓣空地
