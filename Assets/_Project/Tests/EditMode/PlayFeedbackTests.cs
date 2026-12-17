@@ -69,5 +69,35 @@ namespace BrambleSong.Tests
             Assert.IsFalse(SongProgressRules.Broke(1, 0, 3), "한 토막은 우연히 자주 맞아서 알리지 않는다");
             Assert.IsFalse(SongProgressRules.Broke(3, 0, 3), "이미 끝난 곡은 실패 아님");
         }
+    
+        [Test]
+        public void GroupedStepLineIsReplacedBySuccess()
+        {
+            // 노래하는 돌 성공 때 "2/3" 줄이 "성공!" 위에 남던 버그: 같은 묶음 줄은 새 줄만 남는다.
+            var log = new PlayFeedbackLog();
+            log.AddResult(PlayVerdict.Success, "돌 1/3", 0f, "stone");
+            log.AddResult(PlayVerdict.Success, "돌 2/3", 1f, "stone");
+            log.AddResult(PlayVerdict.Success, "돌: 성공!", 2f, "stone");
+            Assert.AreEqual(1, log.ResultCount);
+            Assert.AreEqual("돌: 성공!", log.ResultAt(0).Text);
+        }
+
+        [Test]
+        public void GroupedLineKeepsOtherLines()
+        {
+            var log = new PlayFeedbackLog();
+            log.AddResult(PlayVerdict.Info, "덤불", 0f);
+            log.AddResult(PlayVerdict.Success, "돌 1/3", 1f, "stone");
+            log.AddResult(PlayVerdict.Success, "합주 1/2", 1.5f, "duet");
+            log.AddResult(PlayVerdict.Success, "돌 2/3", 2f, "stone");
+            Assert.AreEqual(3, log.ResultCount);
+            Assert.AreEqual("덤불", log.ResultAt(0).Text);
+            Assert.AreEqual("합주 1/2", log.ResultAt(1).Text);
+            Assert.AreEqual("돌 2/3", log.ResultAt(2).Text, "새 줄은 맨 아래(가장 새것)");
+            // 묶음 없는 줄은 예전처럼 쌓인다.
+            log.AddResult(PlayVerdict.Info, "알림", 3f);
+            Assert.AreEqual(3, log.ResultCount);
+            Assert.AreEqual("알림", log.ResultAt(2).Text);
+        }
     }
 }

@@ -14,6 +14,8 @@ namespace BrambleSong.Logic
         public string Text;
         public PlayVerdict Outcome;
         public float At;
+        /// <summary>같은 대상의 진행 줄 묶음("stone" 등). 같은 묶음의 새 줄은 옛 줄을 바꿔 쓴다. 없으면 null.</summary>
+        public string Group;
     }
 
     public sealed class PlayFeedbackLog
@@ -54,7 +56,28 @@ namespace BrambleSong.Logic
 
         public void AddResult(PlayVerdict outcome, string text, float now)
         {
+            AddResult(outcome, text, now, null);
+        }
+
+        /// <summary>
+        /// 결과 줄을 더한다. group이 있으면 같은 묶음의 옛 줄을 지우고 새 줄만 남긴다.
+        /// 왜: 노래하는 돌을 끝까지 맞히면 "노래하는 돌 2/3" 줄이 "성공!" 줄 위에 남아, 성공했는데 2/3으로 보였다(사용자 지적).
+        /// </summary>
+        public void AddResult(PlayVerdict outcome, string text, float now, string group)
+        {
             if (string.IsNullOrEmpty(text)) return;
+            if (group != null)
+            {
+                for (int i = ResultCount - 1; i >= 0; i--)
+                {
+                    if (results[i].Group != group) continue;
+                    // 지운 칸은 맨 뒤로 돌려 다시 쓴다(새 메모리 할당 없음).
+                    var gone = results[i];
+                    for (int j = i + 1; j < ResultCount; j++) results[j - 1] = results[j];
+                    results[ResultCount - 1] = gone;
+                    ResultCount--;
+                }
+            }
             // 같은 글이 이어지면(덤불 여러 개 등) 시간만 새로 한다.
             if (ResultCount > 0 && results[ResultCount - 1].Text == text && results[ResultCount - 1].Outcome == outcome)
             {
@@ -73,6 +96,7 @@ namespace BrambleSong.Logic
             r.Text = text;
             r.Outcome = outcome;
             r.At = now;
+            r.Group = group;
         }
 
         public void Clear()
