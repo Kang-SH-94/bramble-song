@@ -70,9 +70,10 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
             if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert) DrawNotices(root, area, s);
+            // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
+            if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -622,6 +623,9 @@ namespace BrambleSong
                 float w = Hud.TextWidth(g.Text, st) + 12 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(p.x - w / 2), Mathf.Round(p.y - h), w, h);
                 if (!area.Overlaps(r)) continue;
+                // 떠 있는 말풍선·고정 칸과 겹치면 그 위 빈자리로 올리고, 자기 칸도 적어 다음 알림끼리 쌓이지 않게 한다.
+                r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+                avoid.Reserve(r.x, r.y, r.width, r.height);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.PlainBox(r, 0.75f);
                 st.normal.textColor = UiSkin.Good;
