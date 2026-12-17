@@ -9,7 +9,6 @@ namespace BrambleSong
     public sealed class HabitatScreen : MonoBehaviour
     {
         private HabitatController ctrl;
-        private readonly GUIContent measure = new GUIContent();
         // 왼쪽 위 줄·응원 대기 글: 값(동료 수, 남은 초, 언어)이 바뀔 때만 다시 만든다.
         // OnGUI는 한 프레임에 여러 번 불려서 매번 합치면 서식지에서 가비지가 계속 쌓인다(끊김 원인).
         private string topLine, timeText, weatherText, cheerWaitText;
@@ -190,8 +189,8 @@ namespace BrambleSong
             {
                 float age = ctrl.Elapsed - list[i].At;
                 float a = Mathf.Clamp01(6f - age);
-                measure.text = list[i].Text; // OnGUI는 프레임마다 여러 번 돌아서 GUIContent를 새로 만들지 않는다(작업 규칙 1번)
-                float h = st.CalcHeight(measure, w - 10 * s) + 6 * s;
+                // 그릴 때와 같은 줄 나눔(TextWrap)으로 높이를 잰다. 결과는 기억돼 매 프레임 새로 만들지 않는다.
+                float h = Hud.TextHeight(list[i].Text, st, w - 10 * s) + 6 * s;
                 // 쌓을 자리 위로 넘치는 옛 알림은 그리지 않는다(다른 칸과 겹치지 않게).
                 if (y - h - 2 * s < top) break;
                 y -= h + 2 * s;

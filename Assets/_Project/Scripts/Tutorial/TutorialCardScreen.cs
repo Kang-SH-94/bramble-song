@@ -16,17 +16,12 @@ namespace BrambleSong.Guide
         private string title, body, okText, skipText, keyConfirm, actConfirm;
         private UiRect panel;
         private UiRect[] rects = new UiRect[0];
-        private int forW, forH, forScale;
-        // 본문을 낱말 자리로 접은 글과 줄 수. Unity 자동 줄바꿈은 한글을 글자 단위로 끊어서 직접 접는다(작업 규칙 2번).
-        private string wrappedBody, wrappedFor;
-        private int bodyLines = 1;
-        private readonly GUIContent measureContent = new GUIContent();
-        private GUIStyle measureStyle;
-        private System.Func<string, float> measureFunc;
-        /// <summary>본문 칸 최소 높이(논리 픽셀). 예전 고정 높이와 같아 짧은 카드는 모양이 그대로다.</summary>
-        private const int MinBodyHeight = 102;
-        /// <summary>12px 글꼴 한 줄 높이(논리 픽셀). 작업 규칙: 글 칸 높이는 한 줄 16 이상.</summary>
-        private const int BodyLineHeight = 16;
+        private int forW, forH;
+        private string forBody;
+        private bool forMeasured;
+        // 창 560: 440 창에 줄바꿈 없이 빽빽하다는 소감(이야기 창과 같은 소감)으로 넓혔다. 본문 높이는 글을 재서 정하고(최소 네 줄),
+        // 번역표에서 문장마다 줄을 나눠 둔다. 바꾸면 tools/fonts/check_text_widths.py의 tutorial.once 줄도 고친다.
+        private const int PanelMaxW = 560, BodyPad = 24, TitleH = 40, BodyGap = 14, MinBodyH = 16 * 4;
 
         public TutorialCardScreen(TutorialPrompt prompt)
         {
@@ -56,31 +51,29 @@ namespace BrambleSong.Guide
 
         private void Ensure()
         {
-            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight, sc = MenuDraw.Scale;
-            if (rects.Length == ItemCount && w == forW && h == forH && sc == forScale && ReferenceEquals(wrappedFor, body)) return;
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            // 글자 모양(GUIStyle)은 OnGUI 안에서만 잴 수 있다. 밖(마우스 칸 찾기)에서는 잰 값이 없을 때만 기본 높이로 놓는다.
+            bool canMeasure = Event.current != null;
+            if (rects.Length == ItemCount && w == forW && h == forH && ReferenceEquals(body, forBody) && (forMeasured || !canMeasure)) return;
             forW = w;
             forH = h;
-            forScale = sc;
-            int pw = Mathf.Min(w - 24, 440);
-            // 긴 설명(여러 문장)은 낱말 자리로 접고, 줄 수만큼 카드를 늘린다(잘리지 않게, 작업 규칙 2번 CalcHeight 규칙).
-            wrappedFor = body;
-            measureStyle = MenuDraw.Style(1, TextAnchor.UpperLeft);
-            if (measureFunc == null) measureFunc = Measure;
-            wrappedBody = string.IsNullOrEmpty(body) ? string.Empty : BrambleSong.Core.Logic.WordWrapRules.WrapLines(body, (pw - 32) * sc, measureFunc);
-            bodyLines = 1;
-            for (int i = 0; i < wrappedBody.Length; i++) if (wrappedBody[i] == '\n') bodyLines++;
-            int bodyH = Mathf.Max(MinBodyHeight, bodyLines * BodyLineHeight + 6);
-            int ph = Mathf.Min(h - 24, 74 + bodyH) + (canSkip ? 26 : 0);
-            panel = new UiRect((w - pw) / 2, (h - ph) / 2, pw, ph);
+            forBody = body;
+            forMeasured = canMeasure;
+            int pw = Mathf.Min(w - 24, PanelMaxW);
+            int bodyH = 16 * 6;
+            if (canMeasure)
+            {
+                var st = MenuDraw.Style(1, TextAnchor.UpperLeft);
+                st.wordWrap = true; // 그릴 때(MenuDraw.Wrapped)와 같은 줄 나눔으로 잰다
+                bodyH = Mathf.Max(MinBodyH, Mathf.CeilToInt(Hud.TextHeight(body, st, (pw - BodyPad * 2) * MenuDraw.Scale) / MenuDraw.Scale));
+                st.wordWrap = false;
+            }
+            int ph = TitleH + bodyH + BodyGap + 34 + (canSkip ? 26 : 0);
+            ph = Mathf.Min(ph, h - 40);
+            panel = new UiRect((w - pw) / 2, Mathf.Max(4, (h - 34 - ph) / 2), pw, ph);
             rects = new UiRect[ItemCount];
             int y = panel.Bottom - 34 - (canSkip ? 26 : 0);
             for (int i = 0; i < ItemCount; i++) rects[i] = new UiRect(panel.X + pw / 2 - 100, y + i * 26, 200, MenuLayout.RowHeight);
-        }
-
-        private float Measure(string t)
-        {
-            measureContent.text = t;
-            return measureStyle.CalcSize(measureContent).x;
         }
 
         protected override void Activate(int index)
@@ -109,8 +102,8 @@ namespace BrambleSong.Guide
             Ensure();
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
             MenuDraw.Panel(panel);
-            MenuDraw.Text(new UiRect(panel.X, panel.Y + 8, panel.W, 20), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            MenuDraw.Text(new UiRect(panel.X + 16, panel.Y + 34, panel.W - 32, rects[0].Y - panel.Y - 40), wrappedBody, MenuDraw.Style(1, TextAnchor.UpperLeft), MenuDraw.TextColor);
+            MenuDraw.Text(new UiRect(panel.X, panel.Y + 10, panel.W, 20), title, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            MenuDraw.Wrapped(new UiRect(panel.X + BodyPad, panel.Y + TitleH, panel.W - BodyPad * 2, rects[0].Y - panel.Y - TitleH - BodyGap), body, MenuDraw.TextColor);
             MenuDraw.Item(rects[0], okText, Selected == 0, true, TextAnchor.MiddleCenter);
             if (canSkip) MenuDraw.Item(rects[1], skipText, Selected == 1, true, TextAnchor.MiddleCenter);
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);

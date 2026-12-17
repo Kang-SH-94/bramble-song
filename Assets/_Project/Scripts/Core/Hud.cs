@@ -147,7 +147,8 @@ namespace BrambleSong
         public static void Label(Rect r, string text, GUIStyle style)
         {
             if (Event.current == null || Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
-            style.Draw(r, Content(text), false, false, false, false);
+            // 줄바꿈 글은 낱말·금칙 규칙으로 미리 나눈다(TextWrap 설명 참고).
+            style.Draw(r, Content(TextWrap.For(text, style, r.width)), false, false, false, false);
         }
 
         public static void Label(Rect r, string text)
@@ -158,7 +159,7 @@ namespace BrambleSong
         /// <summary>글이 칸 너비에서 줄바꿈된 높이. 길이가 바뀌는 글은 이걸로 칸 높이를 정한다(작업 규칙 2번).</summary>
         public static float TextHeight(string text, GUIStyle style, float width)
         {
-            measureContent.text = text;
+            measureContent.text = TextWrap.For(text, style, width); // 그릴 때와 같은 줄 나눔으로 잰다
             return style.CalcHeight(measureContent, width);
         }
 

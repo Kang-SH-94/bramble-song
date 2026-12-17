@@ -2341,6 +2341,19 @@ namespace BrambleSong
             return Mathf.Abs(w.x - c.x) <= halfW && Mathf.Abs(w.y - c.y) <= halfH;
         }
 
+        /// <summary>
+        /// 몸 전체(발 자리 + 그림 높이·너비)가 화면 안, HUD에 덮이지 않은 곳에 보이는지. 화면에 보일 때만 알리는 것(무리 등)은 이것을 쓴다.
+        /// InView(한 점)만 보면 화면 끝에 몸이 잘린 채 알림이 떴다(사용자 지적).
+        /// </summary>
+        public bool FullyInView(Vector2 feet, float bodyW, float bodyH)
+        {
+            var cam = root != null ? root.WorldCamera : null;
+            if (cam == null) return false;
+            Vector2 c = cam.transform.position;
+            return ViewRules.FullyInView(feet.x, feet.y, bodyW, bodyH, c.x, c.y,
+                Units.ScreenWidth / 2f / Units.PixelsPerUnit, Units.ScreenHeight / 2f / Units.PixelsPerUnit);
+        }
+
         private void SnapCamera(bool instant)
         {
             var cam = root.WorldCamera;
