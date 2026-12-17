@@ -50,7 +50,18 @@ namespace BrambleSong.UI
         private readonly CalmTimingRecorder timing = new CalmTimingRecorder();
         private readonly SeededRandom random = new SeededRandom(1234);
 
-        public override int ItemCount { get { return Session != null ? 0 : specs.Count; } }
+        // 끝난 판의 결과 창. 왜: 연주 중에는 편안함·경계 막대를 볼 틈이 없어, 끝나고 목록으로 바로 돌아가면
+        // 성공인지 실패인지 알기 힘들었다(사용자 소감). 확인 키를 누를 때까지 화면 가운데에 크게 남긴다.
+        private bool resultOpen, resultSuccess;
+        private float resultOpenedAt;
+        private string resultHeadline, resultSub, resultRank, resultCounts, resultTiming, resultContinue;
+        private CalmRank resultRankValue;
+        private Mood playMood;
+        private readonly GUIContent measure = new GUIContent();
+        // 결과 창이 뜬 뒤 이 시간(초) 동안은 키를 받지 않는다. 마지막 연타가 창을 바로 닫지 않게.
+        private const float ResultInputDelay = 0.6f;
+
+        public override int ItemCount { get { return Session != null || resultOpen ? 0 : specs.Count; } }
 
         public override UiRect ItemRect(int index)
         {
@@ -174,6 +185,7 @@ namespace BrambleSong.UI
         private void StartPlaying(MonsterSpec spec, Mood mood)
         {
             CalmSpec = spec;
+            playMood = mood;
             CalmInstrument = spec.LikedInstrument;
             lastResult = null;
             // 시험용이라 동료·건물 보너스 없이, 첫 이틀 할인도 없는 날(5일째)로 연다.
@@ -211,6 +223,19 @@ namespace BrambleSong.UI
 
         public override void Tick()
         {
+            if (resultOpen)
+            {
+                // 결과 창: 확인·취소 키나 마우스 클릭으로 닫고 고르는 목록으로 돌아간다.
+                if (Elapsed - resultOpenedAt < ResultInputDelay) return;
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                if (GameInput.Confirm.WasPressedThisFrame() || GameInput.Cancel.WasPressedThisFrame()
+                    || (mouse != null && mouse.leftButton.wasPressedThisFrame))
+                {
+                    resultOpen = false;
+                    UiAudio.Play(UiSfx.Back);
+                }
+                return;
+            }
             if (Session == null)
             {
                 int d = GameInput.TabNext.WasPressedThisFrame() ? 1 : GameInput.TabPrev.WasPressedThisFrame() ? -1 : 0;
@@ -312,8 +337,32 @@ namespace BrambleSong.UI
                 string dir = System.Math.Abs(ms) <= CalmTimingLog.TightMs ? Loc.Get("dev.songtest.on_time") : Loc.Get(ms > 0 ? "dev.songtest.late" : "dev.songtest.early");
                 lastResult += "\n" + Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
             }
+            OpenResult(success, s, rank);
             // 실패·끝 처리 뒤에는 비워진 상태를 다시 쓰지 않는다(작업 규칙 2번).
             StopPlaying(false);
+        }
+
+        /// <summary>결과 창 글을 한 번 만들어 둔다(끝날 때 한 번이라 매 프레임 할당이 아니다).</summary>
+        private void OpenResult(bool success, CalmSession s, CalmRank rank)
+        {
+            resultOpen = true;
+            resultSuccess = success;
+            resultOpenedAt = Elapsed;
+            resultRankValue = rank;
+            resultHeadline = Loc.Get(success ? "dev.songtest.panel_success" : "dev.songtest.panel_failed");
+            string who = HintText.MonsterName(CalmSpec.Id) + " · " + HintText.MoodName(playMood);
+            resultSub = success ? who : who + " · " + Loc.Get("dev.songtest.panel_fail_reason");
+            resultRank = Loc.Format("dev.songtest.panel_rank", rank);
+            resultCounts = Loc.Format("dev.songtest.panel_counts", s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
+            var t = timing.LastSummary;
+            resultTiming = null;
+            if (t != null && t.Count >= 4)
+            {
+                int ms = (int)System.Math.Round(t.MedianMs);
+                string dir = System.Math.Abs(ms) <= CalmTimingLog.TightMs ? Loc.Get("dev.songtest.on_time") : Loc.Get(ms > 0 ? "dev.songtest.late" : "dev.songtest.early");
+                resultTiming = Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
+            }
+            resultContinue = Loc.Get("dev.songtest.panel_continue");
         }
 
         protected override void Back()
@@ -337,6 +386,8 @@ namespace BrambleSong.UI
                 return;
             }
 
+            if (resultOpen) { DrawResult(w, h); return; }
+
             EnsureRects();
             MenuDraw.Text(new UiRect(0, 16, w, 28), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
             MenuDraw.Text(new UiRect(0, 44, w, 20), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
@@ -358,6 +409,67 @@ namespace BrambleSong.UI
             x = MenuDraw.KeyHint(x, bar.Y, keyGrade, actGrade);
             x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actPlay);
             MenuDraw.KeyHint(x, bar.Y, keyBack, actBack);
+        }
+
+        /// <summary>
+        /// 끝난 판 결과 창: 맨 위에 "달래기 성공!/실패"를 크게, 그 아래 라비·기분, 등급, 판정 수, 누른 때.
+        /// 창 너비는 가장 긴 줄에 맞춘다(언어마다 길이가 달라 고정 너비면 잘린다, 작업 규칙 10번 UI).
+        /// </summary>
+        private void DrawResult(int w, int h)
+        {
+            var big = MenuDraw.Style(4, TextAnchor.MiddleCenter);
+            var mid = MenuDraw.Style(2, TextAnchor.MiddleCenter);
+            var small = MenuDraw.Style(1, TextAnchor.MiddleCenter);
+            int scale = MenuDraw.Scale;
+            int need = Mathf.Max(LineW(big, resultHeadline, scale), LineW(small, resultSub, scale));
+            need = Mathf.Max(need, LineW(small, resultCounts, scale));
+            if (resultTiming != null) need = Mathf.Max(need, LineW(small, resultTiming, scale));
+            int pw = Mathf.Min(w - 16, Mathf.Max(300, need + 40));
+            int bigH = LineH(big, scale), midH = LineH(mid, scale), smallH = LineH(small, scale);
+            int ph = 16 + bigH + 6 + smallH + 10 + midH + 8 + smallH + (resultTiming != null ? 4 + smallH : 0) + 14 + MenuLayout.FooterHeight + 12;
+            var r = new UiRect(w / 2 - pw / 2, Mathf.Max(8, h / 2 - ph / 2), pw, ph);
+            MenuDraw.Panel(r);
+            int y = r.Y + 16;
+            // 성공은 초록, 실패는 주황 — 같은 판·글씨 체계(UiSkin)의 색만 쓴다.
+            MenuDraw.Text(new UiRect(r.X, y, r.W, bigH), resultHeadline, big, resultSuccess ? UiSkin.Good : UiSkin.Warn);
+            y += bigH + 6;
+            MenuDraw.Text(new UiRect(r.X, y, r.W, smallH), resultSub, small, UiSkin.Text);
+            y += smallH + 10;
+            MenuDraw.Text(new UiRect(r.X, y, r.W, midH), resultRank, mid, RankColor(resultRankValue));
+            y += midH + 8;
+            MenuDraw.Text(new UiRect(r.X, y, r.W, smallH), resultCounts, small, UiSkin.Text);
+            y += smallH;
+            if (resultTiming != null)
+            {
+                y += 4;
+                MenuDraw.Text(new UiRect(r.X, y, r.W, smallH), resultTiming, small, UiSkin.Dim);
+            }
+            int hintW = MenuDraw.KeyHintWidth(keyConfirm, resultContinue);
+            MenuDraw.KeyHint(r.X + (r.W - hintW) / 2, r.Bottom - MenuLayout.FooterHeight - 10, keyConfirm, resultContinue);
+        }
+
+        private int LineW(GUIStyle st, string text, int scale)
+        {
+            measure.text = text;
+            return Mathf.CeilToInt(st.CalcSize(measure).x / scale);
+        }
+
+        /// <summary>글꼴 한 줄 높이(논리 픽셀). 칸 높이를 글꼴보다 낮게 잡지 않는다(작업 규칙 2번).</summary>
+        private int LineH(GUIStyle st, int scale)
+        {
+            measure.text = "가";
+            return Mathf.CeilToInt(st.CalcSize(measure).y / scale) + 2;
+        }
+
+        private static Color RankColor(CalmRank r)
+        {
+            // 서식지 결과창(CalmHud)과 같은 등급 색. 밝은 등급은 어두운 판 위라 그대로 읽힌다.
+            switch (r)
+            {
+                case CalmRank.S: return UiSkin.Accent;
+                case CalmRank.A: return UiSkin.Good;
+                default: return UiSkin.Text;
+            }
         }
     }
 }
