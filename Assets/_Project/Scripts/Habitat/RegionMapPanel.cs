@@ -17,6 +17,7 @@ namespace BrambleSong
     {
         None = 0,
         Travel = 1,
+        Home = 2, // 서식지 안 지도에서 "마을로 돌아가기"를 골랐다
     }
 
     public sealed class RegionMapPanel : IDisposable
@@ -87,7 +88,14 @@ namespace BrambleSong
             miniKey = -1; // 걸어 본 칸이 늘었을 수 있으니 열 때마다 다시 칠한다
             held = true;  // 여는 키를 누른 채 방향키가 같이 들어오지 않게
             clickedTab = clickedRow = -1;
+            homeSelected = false;
         }
+
+        // 서식지 안에서 연 지도는 지역 목록 맨 아래(1구역 밑)에 "마을" 줄을 둔다. 고르면 오늘 나들이를 마치고 마을로 간다.
+        private bool homeSelected;
+        private Rect homeRect;
+        private bool clickedHome;
+        private const int HomeRow = -2; // row 입력에서 "마을 줄"을 뜻하는 값
 
         private bool IsHere(HabitatId h, int z) { return inHabitat && h == hereHabitat && z == hereZone; }
 
@@ -102,7 +110,10 @@ namespace BrambleSong
         public RegionMapCommand Update(SaveData save, int nextSlot)
         {
             int tab = clickedTab, row = clickedRow;
+            if (clickedHome) row = HomeRow;
             clickedTab = clickedRow = -1;
+            clickedHome = false;
+            bool homeAllowed = inHabitat && HabitatUnlockRules.IsOpen(save, Theme);
             int k = PlayInput.NotePressed;
             if (k >= 0 && k < ThemeCount) tab = k;
             var move = PlayInput.Move;
@@ -112,23 +123,33 @@ namespace BrambleSong
                 {
                     held = true;
                     if (Mathf.Abs(move.x) > Mathf.Abs(move.y)) tab = ((int)Theme + (move.x > 0 ? 1 : -1) + ThemeCount) % ThemeCount;
+                    else if (homeSelected) row = move.y > 0 ? 0 : HomeRow; // 마을 줄에서 위 = 1구역
+                    else if (move.y < 0 && Zone == 0 && homeAllowed) row = HomeRow; // 1구역에서 아래 = 마을 줄
                     else row = Mathf.Clamp(Zone + (move.y > 0 ? 1 : -1), 0, ZoneRules.ZonesPerHabitat - 1); // 위 = 더 깊은 지역
                 }
             }
             else held = false;
             if (tab >= 0 && tab != (int)Theme)
             {
+                homeSelected = false;
                 Theme = (HabitatId)tab;
                 Zone = IsHereHabitat(Theme) ? hereZone : 0;
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
-            else if (row >= 0 && row != Zone)
+            else if (row == HomeRow)
             {
+                if (homeAllowed && !homeSelected) { homeSelected = true; AudioService.PlaySfx(SoundKeys.MapSelect); }
+            }
+            else if (row >= 0 && (row != Zone || homeSelected))
+            {
+                homeSelected = false;
                 Zone = row;
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
+            if (!homeAllowed) homeSelected = false;
             if (PlayInput.Interact || PlayInput.Confirm)
             {
+                if (homeSelected) return RegionMapCommand.Home;
                 if (CanTravel(save, nextSlot)) return RegionMapCommand.Travel;
                 AudioService.PlaySfx(SoundKeys.UiError);
             }
@@ -235,6 +256,7 @@ namespace BrambleSong
         }
 
         // 지역 줄 크기(설계 픽셀). 줄 = 이름 + 가 봄 줄 + 만난 라비 칸 + 재료.
+        private const float HomeRowH = 34f;
         private const float RegionRowH = 86f, RegionRowGap = 14f, RegionRowMinH = 48f, LabiChip = 16f;
 
         private void DrawRegions(Rect r, float s, SaveData save)
@@ -260,12 +282,13 @@ namespace BrambleSong
             int n = ZoneRules.ZonesPerHabitat;
             float top = r.y + 40 * s;
             float gapY = RegionRowGap * s;
-            float avail = r.yMax - 12 * s - top;
+            float homeH = inHabitat ? HomeRowH * s + gapY : 0; // 서식지 안이면 맨 아래 마을 줄 자리
+            float avail = r.yMax - 12 * s - top - homeH;
             float rowH = Mathf.Min(RegionRowH * s, (avail - (n - 1) * gapY) / n);
             rowH = Mathf.Max(RegionRowMinH * s, rowH);
             bool roomy = rowH >= RegionRowH * s - 0.5f;
             HudZones.Mark(new Rect(r.x, r.y, r.width, 34 * s));
-            HudZones.Mark(new Rect(r.x, top - 4 * s, r.width, n * rowH + (n - 1) * gapY + 8 * s));
+            HudZones.Mark(new Rect(r.x, top - 4 * s, r.width, n * rowH + (n - 1) * gapY + homeH + 8 * s));
 
             float lineX = r.x + 34 * s;
             var name = Hud.Style(12, TextAnchor.UpperLeft, true);
@@ -282,7 +305,7 @@ namespace BrambleSong
                 var row = new Rect(r.x + 18 * s, y, r.width - 36 * s, rowH);
                 rowRects[z] = row;
                 int state = rowState[z];
-                bool sel = z == Zone;
+                bool sel = z == Zone && !homeSelected;
                 bool dim = state == RowLockedKnown || state == RowUnknown;
                 Hud.Fill(row, dim ? new Color32(30, 34, 32, 255) : (Color)(sel ? UiSkin.Selected : UiSkin.SectionFill));
                 DrawOutline(row, s, sel ? UiSkin.Accent : UiSkin.Line);
@@ -314,6 +337,24 @@ namespace BrambleSong
                     state == RowVisited ? UiSkin.Good : UiSkin.Dim);
                 if (roomy && state == RowVisited) DrawRowDetails(row, tx, y, s, z, sub);
             }
+            homeRect = new Rect();
+            if (inHabitat) DrawHomeRow(r, s, top + n * (rowH + gapY), lineX, rowH, gapY);
+        }
+
+        /// <summary>1구역 밑의 마을 줄. 1구역과 점선으로 이어 "가장 아래 = 마을"로 읽히게 한다.</summary>
+        private void DrawHomeRow(Rect r, float s, float y, float lineX, float rowH, float gapY)
+        {
+            for (float t = y - gapY + 2 * s; t < y - 2 * s; t += 6 * s) Hud.Fill(new Rect(lineX, t, 2 * s, 3 * s), new Color32(150, 128, 90, 255));
+            var row = new Rect(r.x + 18 * s, y, r.width - 36 * s, HomeRowH * s);
+            homeRect = row;
+            Hud.Fill(row, homeSelected ? UiSkin.Selected : UiSkin.SectionFill);
+            DrawOutline(row, s, homeSelected ? UiSkin.Accent : UiSkin.Line);
+            if (homeSelected) Hud.Fill(new Rect(row.x, row.y, 3 * s, row.height), UiSkin.Accent);
+            var dot = new Rect(lineX - 5 * s, y + 11 * s, 12 * s, 12 * s);
+            Hud.Fill(dot, UiSkin.Outline);
+            Hud.Fill(new Rect(dot.x + s, dot.y + s, dot.width - 2 * s, dot.height - 2 * s), UiSkin.Accent);
+            UiSkin.Label(new Rect(lineX + 16 * s, y + 9 * s, row.xMax - lineX - 26 * s, 16 * s),
+                Hud.Text("map.region.home", "마을"), Hud.Style(12, TextAnchor.UpperLeft, true), UiSkin.Text);
         }
 
         /// <summary>가 본 지역 줄 아래쪽: 만난 라비 칸(못 만난 종은 ?)과 재료 아이콘·이름.</summary>
@@ -368,6 +409,7 @@ namespace BrambleSong
         {
             Hud.Box(r);
             for (int z = 0; z < rowRects.Length; z++) rowRects[z] = new Rect();
+            homeRect = new Rect();
             var head = Hud.Style(12, TextAnchor.UpperLeft, true);
             UiSkin.Icon(new Rect(r.x + 14 * s, r.y + 16 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Dim);
             UiSkin.Label(new Rect(r.x + 28 * s, r.y + 12 * s, r.width - 42 * s, 16 * s), Hud.Text("map.region.conditions", "여는 조건"), head, UiSkin.Accent);
@@ -405,6 +447,12 @@ namespace BrambleSong
                 title = Hud.Text("map.region.locked_title", "잠긴 곳이에요");
                 sub = Hud.Text("map.region.locked_sub", "조건을 채우면 지도에서 열려요");
             }
+            else if (homeSelected)
+            {
+                ok = true;
+                title = Hud.Text("map.region.home_title", "마을로 돌아가기");
+                sub = Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");
+            }
             else if (IsHere(Theme, Zone))
             {
                 title = Hud.Text("map.region.here_title", "지금 있는 지역이에요");
@@ -436,7 +484,7 @@ namespace BrambleSong
             if (ok)
             {
                 string key = PlayInput.KeyName("Interact");
-                string act = Hud.Text("map.region.go", "바로 가기");
+                string act = homeSelected ? Hud.Text("map.region.home_go", "돌아가기") : Hud.Text("map.region.go", "바로 가기");
                 float w = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s) + 5 * s + Hud.TextWidth(act, Hud.Style(11, TextAnchor.MiddleLeft));
                 Hud.KeyCap(r.center.x - w / 2, r.y + 58 * s, key, act, ClickAction.Interact);
             }
@@ -889,6 +937,7 @@ namespace BrambleSong
             if (e == null || e.type != EventType.MouseDown || e.button != 0 || BrambleSong.UI.PauseService.IsPaused || DexPanel.IsOpen) return;
             for (int i = 0; i < ThemeCount; i++)
                 if (tabRects[i].Contains(e.mousePosition)) { clickedTab = i; e.Use(); return; }
+            if (homeRect.width > 0 && homeRect.Contains(e.mousePosition)) { clickedHome = true; e.Use(); return; }
             for (int z = 0; z < rowRects.Length; z++)
                 if (rowRects[z].width > 0 && rowRects[z].Contains(e.mousePosition)) { clickedRow = z; e.Use(); return; }
         }

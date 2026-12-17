@@ -1259,6 +1259,10 @@ map.region.song.not_found	아직 못 찾음	Not found yet	まだ見つけてい�
 map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
+map.region.home	마을	Village	村	村庄
+map.region.home_title	마을로 돌아가기	Return to the village	村へ帰る	返回村庄
+map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
+map.region.home_go	돌아가기	Return	帰る	返回
 map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	立即前往{0}
 map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
 map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
