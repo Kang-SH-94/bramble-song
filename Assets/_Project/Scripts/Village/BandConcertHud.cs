@@ -121,12 +121,33 @@ namespace BrambleSong.Village
         private string bpmText, comboDigits;
         private static readonly string[] CountDigits = { "", "1", "2", "3", "4" };
 
+        // 6·8키 손가락 색(BandFinger 순서: 검지 금빛, 중지 하늘빛, 약지 초록, 새끼 분홍). 달래기 길 색 표에서 같은 색을 골랐다.
+        private static readonly Color[] FingerColors =
+        {
+            CalmCabinet.LaneColors[2], CalmCabinet.LaneColors[0], CalmCabinet.LaneColors[1], CalmCabinet.LaneColors[3],
+        };
+
+        /// <summary>칸의 왼쪽 x. 6·8키는 오른손 칸들이 두 손 틈만큼 오른쪽에 있다.</summary>
+        private float LaneX(Rect lanes, int col, float colW, float s)
+        {
+            return lanes.x + col * colW + BandLaneLayout.GapBefore(concert.KeyCount, col) * s;
+        }
+
+        /// <summary>칸 색. 6·8키는 같은 손가락 같은 색(거울 대칭), 4키는 예전 몸짓 색 그대로.</summary>
+        private Color LaneColor(int col)
+        {
+            int keys = concert.KeyCount;
+            return BandLaneLayout.UsesFingerColors(keys)
+                ? FingerColors[(int)BandLaneLayout.FingerOf(keys, col)]
+                : CalmCabinet.LaneColors[concert.Columns[col]];
+        }
+
         private void DrawLanes(Rect view, float s)
         {
             var ses = concert.Session;
             int keys = concert.KeyCount;
             float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
-            float w = colW * keys;
+            float w = colW * keys + BandLaneLayout.TotalGap(keys) * s; // 6·8키는 두 손 사이 틈만큼 넓다
             float top = view.y + LanesTop * s;
             float bottom = view.yMax - (8 + CalmCabinet.StageHeight) * s;
             var lanes = new Rect(Mathf.Round(view.center.x - w / 2), top, w, bottom - top);
@@ -157,10 +178,17 @@ namespace BrambleSong.Village
             for (int col = 0; col < keys; col++)
             {
                 int key = concert.Columns[col];
-                float lx = lanes.x + col * colW;
-                var laneColor = CalmCabinet.LaneColors[key];
+                float lx = LaneX(lanes, col, colW, s);
+                var laneColor = LaneColor(col);
                 bool down = concert.LaneDown[col];
-                if (col > 0) UiSkin.Fill(new Rect(Mathf.Round(lx), lanes.y, Mathf.Max(1, s * 0.5f), judgeY - lanes.y), new Color(1, 1, 1, 0.07f));
+                float gap = BandLaneLayout.GapBefore(keys, col) * s;
+                if (gap > 0 && BandLaneLayout.GapBefore(keys, col - 1) == 0)
+                {
+                    // 두 손 사이 틈: 어두운 띠 + 가운데 놋쇠 실선(시안). 왼손·오른손이 한눈에 나뉜다.
+                    UiSkin.Fill(new Rect(lx - gap, lanes.y, gap, lanes.yMax - lanes.y), new Color(0.05f, 0.07f, 0.08f, 0.85f));
+                    UiSkin.Fill(new Rect(Mathf.Round(lx - gap / 2), lanes.y, Mathf.Max(1, s * 0.5f), lanes.yMax - lanes.y), new Color(CalmCabinet.Brass.r, CalmCabinet.Brass.g, CalmCabinet.Brass.b, 0.35f));
+                }
+                else if (col > 0) UiSkin.Fill(new Rect(Mathf.Round(lx), lanes.y, Mathf.Max(1, s * 0.5f), judgeY - lanes.y), new Color(1, 1, 1, 0.07f));
                 if (down) UiSkin.Fill(new Rect(lx, lanes.y, colW, judgeY - lanes.y), new Color(laneColor.r, laneColor.g, laneColor.b, 0.16f));
                 var cell = new Rect(lx, keyRow.y, colW, keyRow.height);
                 CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(key), "", laneColor, down, s, keyStyle, nameStyle);
@@ -173,7 +201,7 @@ namespace BrambleSong.Village
             CalmCabinet.JudgeLine(lanes, judgeY, glow, s);
             float noteD = Mathf.Min(18f, colW / s - 8f); // 방울 지름(논리 픽셀): 좁은 8키 길에서도 양옆이 남게
             for (int col = 0; col < keys; col++)
-                CalmCabinet.Receptor(new Vector2(lanes.x + (col + 0.5f) * colW, judgeY), noteD + 2, CalmCabinet.LaneColors[concert.Columns[col]], concert.LaneDown[col], s);
+                CalmCabinet.Receptor(new Vector2(LaneX(lanes, col, colW, s) + colW / 2, judgeY), noteD + 2, LaneColor(col), concert.LaneDown[col], s);
 
             // 흐린 큰 콤보: 노트 뒤 길 위쪽에(콤보 2부터). 흐름을 느끼게 하는 배경 글이라 옅게.
             if (!blind && combo > 1)
@@ -214,8 +242,8 @@ namespace BrambleSong.Village
                 double headT = ses.TimeOf(n);
                 float headY = judgeY - (float)((headT - now) * speed);
                 if (headY < lanes.y - noteD * s) break;
-                var color = CalmCabinet.LaneColors[concert.Columns[n.Lane]];
-                float cx = lanes.x + (n.Lane + 0.5f) * colW;
+                var color = LaneColor(n.Lane);
+                float cx = LaneX(lanes, n.Lane, colW, s) + colW / 2;
                 if (n.HoldSteps > 0)
                 {
                     float tailY = judgeY - (float)((ses.EndTimeOf(n) - now) * speed);
@@ -293,8 +321,8 @@ namespace BrambleSong.Village
                 float fade = 1f - k;
                 var j = concert.LaneHitJudge[lane];
                 bool great = j == BandJudge.Perfect || j == BandJudge.HoldDone;
-                var c = great ? UiSkin.Accent : CalmCabinet.LaneColors[concert.Columns[lane]];
-                float cx = lanes.x + lane * laneW + laneW / 2;
+                var c = great ? UiSkin.Accent : LaneColor(lane);
+                float cx = LaneX(lanes, lane, laneW, s) + laneW / 2;
                 var center = new Vector2(Mathf.Round(cx), judgeY);
 
                 // 1) 빛기둥: 세 겹으로 아래가 진하고 위로 옅게.
