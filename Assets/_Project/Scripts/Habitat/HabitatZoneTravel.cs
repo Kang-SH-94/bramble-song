@@ -16,6 +16,10 @@ namespace BrambleSong
         private static ZoneExitKind pendingArrival;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static VisitSummary carried;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int restSpot = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string restSpecies;
 
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -24,6 +28,25 @@ namespace BrambleSong
             pendingZone = -1;
             pendingArrival = ZoneExitKind.Village;
             carried = null;
+            restSpot = -1;
+            restSpecies = null;
+        }
+
+        /// <summary>흔적 덤불 곁에서 쉬었다: 다시 연 같은 구역에서 그 자리(Spots 번호)에 그 라비를 숨기고 목동을 그 곁에 세운다.</summary>
+        public static void SetRest(int spotIndex, string speciesId)
+        {
+            restSpot = spotIndex;
+            restSpecies = speciesId;
+        }
+
+        /// <summary>맡긴 쉬기 값을 꺼낸다(한 번만). 없으면 -1·null.</summary>
+        public static int TakeRest(out string speciesId)
+        {
+            int spot = restSpot;
+            speciesId = restSpecies;
+            restSpot = -1;
+            restSpecies = null;
+            return spot;
         }
 
         /// <summary>다음 서식지 화면이 열 구역과 이어 쓸 결과를 맡긴다.</summary>
@@ -42,7 +65,10 @@ namespace BrambleSong
             int zone = pendingZone < 0 ? 0 : pendingZone;
             arrival = pendingZone < 0 ? ZoneExitKind.Village : pendingArrival;
             summary = carried;
-            ResetStatics();
+            // 쉬기 값(restSpot)은 TakeRest가 따로 꺼내므로 여기서는 구역 값만 비운다.
+            pendingZone = -1;
+            pendingArrival = ZoneExitKind.Village;
+            carried = null;
             return zone;
         }
     }

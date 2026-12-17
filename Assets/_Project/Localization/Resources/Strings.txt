@@ -351,6 +351,15 @@ habitat.tame_level_block	아직 테이밍할 수 없어요. 목동 Lv{0}부터 �
 habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})	Your Herder level is low, so alert rises faster (Lv{0} suggested)	牧人レベルが低いので警戒が早く上がります（推奨Lv{0}）	牧人等级偏低，警戒上升更快（推荐Lv{0}）
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
 habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
+habitat.prompt.rest	{0}까지 쉬기	Rest until {0}	{0}まで休む	休息到{0}
+habitat.rest.found	{0}까지 쉬었어요. {1}가 덤불에 숨어들었어요!	You rested until {0}. {1} slipped into the bush!	{0}まで休みました。{1}が茂みにもぐりこみました！	休息到了{0}。{1}钻进了草丛！
+habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어요.	You rested until {0}, but {1} did not come today.	{0}まで休みましたが、{1}は今日は現れませんでした。	休息到了{0}，但{1}今天没有出现。
+map.region.trace	흔적	Trace	足あと	痕迹
+song.echo.none	이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요.	No Labi whose traces you read here can appear right now.	ここで足あとを読んだラビで、今出てこられる子はいません。	这里读过痕迹的拉比，现在都不能出现。
+song.echo.no_bush	라비가 숨을 덤불이 없어요.	There is no bush for a Labi to hide in.	ラビが隠れる茂みがありません。	没有可供拉比躲藏的草丛。
+song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에 가거나 쉬고 나서 다시 불어 보세요.	The echo did not reach {0}. Try again in another area or after resting.	こだまが{0}に届きませんでした。別の場所へ行くか、休んでからもう一度吹きましょう。	回声没有传到{0}那里。去别的地方或休息后再吹吧。
+song.echo.tried	이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가거나 쉬고 나서 불어 보세요.	The echo will not carry here again. Try another area, or play after resting.	ここではもうこだまが届きません。別の場所へ行くか、休んでから吹きましょう。	这里回声已传不到了。去别的地方或休息后再吹吧。
+song.echo.called	메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.	Hearing the echo, {0} slipped into a bush! Look for the rustling one.	こだまを聞いて{0}が茂みにもぐりこみました！揺れる茂みを探しましょう。	听到回声，{0}钻进了草丛！找找摇晃的草丛吧。
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
 habitat.need_instrument	이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.	This Labi likes the {0}. Make one at the village workshop.	このラビは{0}が好きです。村の楽器工房で作ってきましょう。	这只拉比喜欢{0}。去村子的乐器工坊做一个吧。
 habitat.probe_start	어떤 악기를 좋아할까요? 숫자 키로 악기를 골라 들려주세요.	Which sound will it like? Pick an instrument with the number keys.	どんな楽器が好きかな？数字キーで楽器を選んで聞かせましょう。	它会喜欢哪种乐器呢？用数字键选择乐器演奏。
@@ -857,7 +866,7 @@ song.echo.name	메아리 노래	Echo Song	こだまの歌	回声之歌
 song.wind.effect	숨은 라비 덤불이 어디서든 흔들려 보여요.	Bushes hiding Labi rustle wherever you are.	ラビが隠れた茂みがどこからでも揺れて見えます。	藏着拉比的草丛在哪里都看得见晃动。
 song.plenty.effect	이번에는 덤불 재료가 하나씩 더 나와요.	Bushes give one extra material this visit.	今回は茂みの素材が1つずつ多く出ます。	这次草丛的材料各多一个。
 song.moon.effect	사나운 라비가 졸려서 덜 알아채요.	Fierce Labi grow sleepy and notice you less.	凶暴なラビが眠くなり気づきにくくなります。	凶猛的拉比昏昏欲睡，不易察觉你。
-song.echo.effect	흔적 길의 흔적이 모두 보여요.	Every mark on the trail appears.	足あとの道がすべて見えます。	痕迹之路全部显现。
+song.echo.effect	흔적을 읽은 라비 한 마리를 가끔 덤불로 불러와요.	Sometimes calls one Labi whose traces you read into a bush.	足あとを読んだラビを一匹、ときどき茂みに呼びよせます。	有时会把读过痕迹的一只拉比唤进草丛。
 gate.prompt.duet	동료와 합주하기	Play a duet with your companion	仲間と合奏する	与同伴合奏
 gate.duet.call	{0} 가락을 불러요. 같은 가락으로 대답해요!	{0} sings a phrase. Answer with the same one!	{0}が調べを歌います。同じ調べで答えよう！	{0}唱出一段旋律。用同样的旋律回应！
 gate.duet.again	조금 달라요. 동료가 한 번 더 불러 줘요.	Not quite. Your companion sings it again.	少し違います。仲間がもう一度歌ってくれます。	有点不对。同伴再唱一遍。

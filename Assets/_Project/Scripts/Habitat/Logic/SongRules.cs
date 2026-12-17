@@ -12,7 +12,7 @@ namespace BrambleSong.Logic
         Wind = 0,   // 바람의 노래: 숨은 괴물 덤불이 멀리서도 흔들려 보인다
         Plenty = 1, // 풍요의 노래: 이번 방문 동안 덤불 재료 +1
         Moon = 2,   // 달빛 자장가: 사나운 괴물이 덜 알아챈다(인식 범위가 좁아진다)
-        Echo = 3,   // 메아리 노래: 흔적 길의 흔적이 모두 보인다
+        Echo = 3,   // 메아리 노래: 흔적을 읽은 라비 한 마리를 확률로 덤불에 불러온다(TraceRestRules.EchoChance)
     }
 
     public enum CraftSongResult { Done = 0, NotHeard = 1, AlreadyKnown = 2, NotEnoughCoins = 3, NotEnoughMaterials = 4, NeedsWorkshop = 5 }

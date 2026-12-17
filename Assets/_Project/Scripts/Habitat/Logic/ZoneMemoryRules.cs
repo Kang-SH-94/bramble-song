@@ -22,6 +22,8 @@ namespace BrambleSong.Logic
         public List<int> Explored = new List<int>();
         /// <summary>이 지역에서 만난 라비 종 Id(숨은 라비가 나와 달래기를 시작한 종).</summary>
         public List<string> Met = new List<string>();
+        /// <summary>이 지역에서 흔적을 읽은(아직 못 만난) 라비. 그 시간대에 더 잘 나오고 지도에 표시된다(TraceRestRules). 옛 저장은 null.</summary>
+        public List<string> Traced = new List<string>();
     }
 
     public static class ZoneMemoryRules
@@ -112,6 +114,8 @@ namespace BrambleSong.Logic
             if (!Enabled || string.IsNullOrEmpty(speciesId)) return false;
             var m = Find(save, h, zone, true);
             if (m.Met == null) m.Met = new List<string>();
+            // 만났으면 흔적 표시는 할 일을 다 했다(지도에서 "흔적" 칸이 "만남"으로 바뀐다).
+            if (m.Traced != null) m.Traced.Remove(speciesId);
             if (m.Met.Contains(speciesId)) return false;
             m.Met.Add(speciesId);
             return true;

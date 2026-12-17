@@ -55,6 +55,8 @@ namespace BrambleSong.Logic
         public int Zone = -1;
         /// <summary>목동 레벨. 첫 서식지는 낮은 레벨에서 사나운 라비가 안 나온다(FierceGateRules). 기본값은 최대라 따지지 않는다.</summary>
         public int ShepherdLevel = ShepherdLevelRules.MaxLevel;
+        /// <summary>이 지역에서 흔적을 읽은 라비. 고를 때 무게가 TraceRestRules.TracedWeight배(사용자 요청).</summary>
+        public ICollection<string> TracedSpecies = new List<string>();
     }
 
     public static class EncounterRules
@@ -195,7 +197,7 @@ namespace BrambleSong.Logic
                 MonsterSpec pick;
                 double rareChance = RareFirstChance + RareChancePerZone * System.Math.Max(0, ctx.Zone);
                 if (ready[0].IsRare && rng.NextDouble() < rareChance) pick = ready[0];
-                else pick = WeightedPick(ready, ctx.CaughtSpecies, rng);
+                else pick = WeightedPick(ready, ctx.CaughtSpecies, ctx.TracedSpecies, rng);
                 plan.TargetId = pick.Id;
                 // 그 종이 좋아하는 숨는 곳(물가·나뭇가지·바위 틈)이 구역에 있으면 그중에서 고른다. 난수는 한 번만 쓴다(뒤 결과가 예전과 같게).
                 plan.TargetSpot = TakePreferred(spots, habitat, ZoneRules.PreferredSpot(pick.Id), rng);
@@ -219,18 +221,26 @@ namespace BrambleSong.Logic
             return plan;
         }
 
+        /// <summary>못 길들인 라비 2, 길들인 라비 1. 이 지역에서 흔적을 읽은 라비는 그 배수(지금 시간대에 나올 수 있을 때만 ready에 든다).</summary>
+        public static int PickWeight(MonsterSpec s, ICollection<string> caught, ICollection<string> traced)
+        {
+            int w = caught != null && caught.Contains(s.Id) ? 1 : 2;
+            if (traced != null && traced.Contains(s.Id)) w *= TraceRestRules.TracedWeight;
+            return w;
+        }
+
         /// <summary>조건이 맞은 드문 괴물이 먼저 뽑힐 확률. 0.5였는데 서식지에 괴물이 많아지자 드문 괴물이 방문을 독차지했다.</summary>
         public const double RareFirstChance = 0.35;
 
         /// <summary>못 길들인 괴물 2, 길들인 괴물 1의 무게로 하나 고른다.</summary>
-        private static MonsterSpec WeightedPick(List<MonsterSpec> ready, ICollection<string> caught, SeededRandom rng)
+        private static MonsterSpec WeightedPick(List<MonsterSpec> ready, ICollection<string> caught, ICollection<string> traced, SeededRandom rng)
         {
             int total = 0;
-            foreach (var s in ready) total += caught.Contains(s.Id) ? 1 : 2;
+            foreach (var s in ready) total += PickWeight(s, caught, traced);
             double roll = rng.NextDouble() * total;
             foreach (var s in ready)
             {
-                roll -= caught.Contains(s.Id) ? 1 : 2;
+                roll -= PickWeight(s, caught, traced);
                 if (roll < 0) return s;
             }
             return ready[ready.Count - 1];
