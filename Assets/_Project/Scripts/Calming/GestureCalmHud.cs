@@ -101,19 +101,30 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string motifText, motifFormat;
 
+        // 효과 시각을 적어 둔 달래기. 새 달래기가 시작되면 지난 효과를 지운다(서식지 시계는 들어갈 때마다 0부터라 지난 시각이 미래가 된다).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static CalmSession fxSession;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
+        {
+            fxSession = null;
+            ClearFx();
+            motifSession = null;
+            motifText = motifFormat = null;
+            partKeys = GestureBodyParts.KeysFor(null);
+            wrapSource = wrapResult = null;
+            wrapWidth = 0;
+        }
+
+        /// <summary>효과 시각(불꽃·고리·물결·별)을 모두 지난 것으로 되돌린다.</summary>
+        private static void ClearFx()
         {
             for (int i = 0; i < MaxSparks; i++) sparkAt[i] = -10;
             sparkNext = 0;
             seenJudgeAt = -10;
             seenMotifAt = seenCleanAt = -99;
             burstAt = cleanFxAt = motifFxAt = -10;
-            motifSession = null;
-            motifText = motifFormat = null;
-            partKeys = GestureBodyParts.KeysFor(null);
-            wrapSource = wrapResult = null;
-            wrapWidth = 0;
         }
 
         /// <summary>좋아하는 가락 세 토막을 몸짓 이름으로 적은 글(도감에서도 쓴다).</summary>
@@ -254,6 +265,15 @@ namespace BrambleSong
         public static void Draw(ICalmView c, Rect lanes, float s, float keyRow)
         {
             var ses = c.Session;
+            if (!ReferenceEquals(ses, fxSession))
+            {
+                // 새 달래기: 지난 달래기의 효과 시각을 버린다(다른 시계로 적은 값이라 미래로 남을 수 있다).
+                fxSession = ses;
+                ClearFx();
+                seenCleanAt = ses.LastPhraseCleanAt;
+                seenMotifAt = ses.LastMotifAt;
+                seenJudgeAt = c.LastJudgeAt;
+            }
             double now = c.CalmNow;
             float t = c.Elapsed;
             var tier = ses.Tier;
@@ -483,7 +503,7 @@ namespace BrambleSong
 
             // 맞힘 고리: 맞힌 칸에서 번지는 네모 고리.
             float bAge = t - burstAt;
-            if (bAge < 0.35f)
+            if (FxTiming.Alive(bAge, 0.35f)) // 음수 나이(서식지 시계가 다시 0부터)는 끝난 효과(FxTiming)
             {
                 float rr = (8 + bAge * 90) * s;
                 var bc = new Color(burstCol.r, burstCol.g, burstCol.b, 1f - bAge / 0.35f);
@@ -491,15 +511,15 @@ namespace BrambleSong
             }
             // 마디 맞힘: 판 전체에 금빛 물결 + 글.
             float cAge = t - cleanFxAt;
-            if (cAge < 1.0f)
+            if (FxTiming.Alive(cAge, 1.0f))
             {
-                float a = 1f - cAge;
+                float a = FxTiming.Fade(cAge, 1.0f); // 0~1: 예전엔 음수 나이에서 1을 넘어 길 전체를 불투명하게 덮었다
                 Hud.Fill(lanes, new Color(1f, 0.85f, 0.4f, 0.12f * a));
                 Label(new Rect(lanes.x - 40 * s, big.y + 20 * s - cAge * 14 * s, lanes.width + 80 * s, 22 * s), Hud.Text("calm.g.clean", "마음이 통했어요!"), 14, new Color(1f, 0.88f, 0.5f, a), true);
             }
             // 좋아하는 가락: 큰 별 터짐 + 글.
             float mAge = t - motifFxAt;
-            if (mAge < 1.4f)
+            if (FxTiming.Alive(mAge, 1.4f))
             {
                 float a = Mathf.Clamp01(1.4f - mAge);
                 Ring(new Vector2(lanes.center.x, big.center.y), (10 + mAge * 160) * s, Mathf.Max(1, 2 * s), new Color(1f, 0.95f, 0.7f, a * 0.8f));
