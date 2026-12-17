@@ -12,6 +12,17 @@ namespace BrambleSong.Tests
         private static void ReachLevel(SaveData save, int level) { save.ShepherdExp = ShepherdLevelRules.TotalFor(level); }
 
         [Test]
+        public void ScreenEntryFallsBackToGladeWhenLocked()
+        {
+            // 들어가는 길이 잠금 검사를 빠뜨려도 서식지 화면 입구에서 막는다(해금 조건 우회 갈래)
+            var save = NewSave(HabitatUnlockMode.Tutorial);
+            Assert.AreEqual(HabitatId.Glade, HabitatUnlockRules.SafeEntry(save, HabitatId.Cave));
+            Assert.AreEqual(HabitatId.Glade, HabitatUnlockRules.SafeEntry(save, HabitatId.Spring));
+            HabitatUnlockRules.OpenAllForTest(save);
+            Assert.AreEqual(HabitatId.Cave, HabitatUnlockRules.SafeEntry(save, HabitatId.Cave));
+        }
+
+        [Test]
         public void TutorialSaveOpensOnlyGlade()
         {
             var save = NewSave(HabitatUnlockMode.Tutorial);
