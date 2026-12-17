@@ -1996,7 +1996,13 @@ namespace BrambleSong
                 summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
             }
             // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
-            ShepherdLevelRules.Gain(save, ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0));
+            res.Exp = ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0);
+            ShepherdLevelRules.Gain(save, res.Exp);
+            // 결과 창 경험치 카드: 더한 뒤 레벨과 그 레벨 안 진행(최대 레벨이면 가득).
+            res.ExpLevel = ShepherdLevelRules.Level(save);
+            int expIn, expNeed;
+            ShepherdLevelRules.Progress(save.ShepherdExp, out expIn, out expNeed);
+            res.ExpProgress = expNeed > 0 ? (float)expIn / expNeed : 1f;
             dex.Caught = true;
             dex.KnowsInstrument = true;
             CalmMemory.Record(dex, s, s.CurrentMood);
