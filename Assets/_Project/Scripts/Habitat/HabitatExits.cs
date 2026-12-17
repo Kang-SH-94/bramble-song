@@ -17,6 +17,10 @@ namespace BrambleSong
         /// <summary>샛길 곁에서 아는 악보 곡을 불어 이번 방문에 연 샛길.</summary>
         public bool SideOpened;
 
+        // 막힌 길(바위·진흙 등) 앞에 놓은 막힘 그림. 동료로 열 수 있으면 열린 그림으로 바꾼다(RefreshLocks).
+        private readonly List<SpriteRenderer> lockRenderers = new List<SpriteRenderer>();
+        private readonly List<ZoneExit> lockExits = new List<ZoneExit>();
+
         public static HabitatExits Create(Transform parent, HabitatSpec habitat)
         {
             var r = new HabitatExits();
@@ -48,8 +52,41 @@ namespace BrambleSong
                         HabitatWorld.PlaceOr(root, e.Side == 2 ? "habitat.sign.side.left" : "habitat.sign.side", "village.sign", at);
                         break;
                 }
+                if (e.Locked)
+                {
+                    // 막힌 길에는 막은 물건(무거운 바위 등)을 길 끝에 실제로 그린다. 예전엔 그림 없이
+                    // "무거운 바위예요" 글만 떠서 무엇이 막는지 보이지 않았다(사용자 지적, 작업 규칙 10번: 막는 물체는 보여야 한다).
+                    var sr = HabitatWorld.Place(root, GateRules.SpriteKey(e.LockKind), LockSpot(e));
+                    if (GateRules.Footprint(e.LockKind) == 0 || e.LockKind == GateKind.DeepMud) sr.sortingOrder = -55; // 바닥에 붙은 그림
+                    r.lockRenderers.Add(sr);
+                    r.lockExits.Add(e);
+                }
             }
             return r;
+        }
+
+        /// <summary>막힌 길의 막힘 그림 자리: 길(폭 2칸) 가운데, 가장자리에서 한 칸 안쪽. 목동은 그 앞에서 [E]로 살핀다.</summary>
+        public static Vector2 LockSpot(ZoneExit e)
+        {
+            switch (e.Side)
+            {
+                case 0: return new Vector2(e.At.X + 1f, e.At.Y + 0.4f);
+                case 1: return new Vector2(e.At.X + 1f, e.At.Y - 0.9f);
+                case 2: return new Vector2(e.At.X + 0.9f, e.At.Y + 0.6f);
+                default: return new Vector2(e.At.X + 0.1f, e.At.Y + 0.6f);
+            }
+        }
+
+        /// <summary>동료로 열 수 있는 막힌 길은 열린(밀려난) 그림으로 바꾼다. 동료가 정해진 뒤 한 번 부른다.</summary>
+        public void RefreshLocks(PartyInfo party)
+        {
+            for (int i = 0; i < lockExits.Count; i++)
+            {
+                var e = lockExits[i];
+                if (!GateRules.CanOpen(e.LockKind, party)) continue;
+                var open = SpriteRegistry.Get(GateRules.SpriteKey(e.LockKind) + ".open.0");
+                if (open != null) lockRenderers[i].sprite = open;
+            }
         }
 
         public static Vector2 SignSpot(ZoneExit e)
