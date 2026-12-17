@@ -255,6 +255,7 @@ village.ranch.resting	오늘은 쉬어요	Resting today	今日はお休み	今�
 # 튜토리얼
 options.tutorial	튜토리얼 안내	Tutorial Tips	チュートリアル	新手引导
 options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 라비 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce Labi, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴な魔物など）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛拉比等）仍会显示
+tutorial.badge	튜토리얼	Tutorial	チュートリアル	教程
 tutorial.card_title	도움말	Tip	ヒント	提示
 tutorial.ok	알았어요	Got it	わかった	知道了
 tutorial.start	배우며 시작하기	Start with tips	教わりながら始める	边学边玩

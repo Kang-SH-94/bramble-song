@@ -179,6 +179,22 @@ namespace BrambleSong.Guide
         /// 960 논리 폭에서 가운데 480 정도가 안전하다. 길면 글이 잘리므로 번역은 이 안에 들어가게 짧게 쓴다.
         /// </summary>
         private const int MaxHintWidth = 480;
+        /// <summary>
+        /// 오른쪽 위 안내 칸 최대 너비(논리 픽셀)와 머리 띠 높이. 위 가운데 안내가 캐릭터·사건 칸을 계속 가린다는 지적으로
+        /// 서식지·마을에서는 오른쪽 위에 "튜토리얼" 띠를 단 좁은 칸으로 두고, 긴 글은 낱말 자리에서 여러 줄로 접는다(사용자 승인 시안).
+        /// </summary>
+        private const int CornerHintWidth = 250, CornerHeaderH = 16;
+        // 머리 띠 글(언어가 바뀔 때만 다시 만든다)
+        private string badgeText, stepText;
+        private int badgeStage = -1;
+        private Language badgeLang = (Language)(-1);
+
+        /// <summary>오른쪽 위 칸으로 그리는 화면인지. 지도·건물 창이 열린 마을은 예전 자리.</summary>
+        private static bool UseCorner(TutorialScreen screen)
+        {
+            if (screen == TutorialScreen.Habitat) return true;
+            return screen == TutorialScreen.Village && !BrambleSong.Village.VillageScreen.IsPanelOpen;
+        }
 
         /// <summary>
         /// 화면마다 HUD와 겹치지 않는 안내 자리 (작업 규칙 10번 UI: 화면 글자는 서로 겹치지 않는다).
@@ -230,7 +246,7 @@ namespace BrambleSong.Guide
                 int bw = k < 0 ? box.W : Mathf.Min(box.W, NarrowWidths[k]);
                 if (k >= 0 && bw == box.W) continue;
                 int lines = k < 0 ? (twoLines ? 2 : 1) : LineCount(hintText, bw - keyW - 18, s, ls);
-                int bh = (lines <= 1 ? 28 : 12 + lines * 16) + (hasBar ? 6 : 0);
+                int bh = placeHeader + (lines <= 1 ? 28 : 12 + lines * 16) + (hasBar ? 6 : 0);
                 if (zones.FindFreeSpot(0, viewTop * s, w * s, viewH * s, bw * s, bh * s, box.Y * s, 8 * s, 4 * s, out fx, out fy))
                 {
                     box = new UiRect(Mathf.RoundToInt(fx / s), Mathf.RoundToInt(fy / s), bw, bh);
@@ -242,6 +258,22 @@ namespace BrambleSong.Guide
             placedText = hintText;
             placedX = box.X; placedY = box.Y; placedW = box.W; placedH = box.H;
             ApplyPlacedText(box, keyW, ref drawText, ref twoLines, s, ls);
+        }
+
+        // 이번에 그리는 칸의 머리 띠 높이(오른쪽 위 칸이면 CornerHeaderH). 빈자리 찾기에서 높이를 같게 잡는다.
+        private int placeHeader;
+
+        /// <summary>"튜토리얼" 띠 글과 진행 단계("3 / 9")는 언어·단계가 바뀔 때만 만든다(매 프레임 글 합치기 금지).</summary>
+        private void RefreshBadge()
+        {
+            int stage = (int)Tutorial.Flow.Data.Stage;
+            var lang = Loc.Current;
+            if (badgeText != null && stage == badgeStage && lang == badgeLang) return;
+            badgeStage = stage;
+            badgeLang = lang;
+            badgeText = Loc.Get("tutorial.badge");
+            int total = (int)TutorialStage.Done;
+            stepText = stage >= 0 && stage < total ? (stage + 1) + " / " + total : null;
         }
 
         private void ApplyPlacedText(UiRect box, int keyW, ref string drawText, ref bool twoLines, int s, GUIStyle ls)
@@ -290,38 +322,55 @@ namespace BrambleSong.Guide
             }
             int textW = measuredWidth;
             int keyW = string.IsNullOrEmpty(hintKey) ? 0 : MenuDraw.KeyHintWidth(hintKey, string.Empty) - 4;
-            int boxW = Mathf.Min(MaxHintWidth, textW + keyW + 24);
-            // 한 줄에 안 들어가면 두 줄로 접는다 (잘리지 않게).
-            bool twoLines = textW + keyW + 24 > MaxHintWidth;
+            bool corner = UseCorner(lastScreen);
+            int header = corner ? CornerHeaderH : 0;
+            int maxW = corner ? CornerHintWidth : MaxHintWidth;
+            int boxW = Mathf.Min(maxW, textW + keyW + 24);
+            // 한 줄에 안 들어가면 여러 줄로 접는다 (잘리지 않게).
+            bool twoLines = textW + keyW + 24 > maxW;
             bool hasBar = Tutorial.Flow.Meter01 > 0f && (shown.TextKey == "tutorial.move" || shown.TextKey == "tutorial.sneak");
-            // 두 줄로 접을 때도 실제 줄 수(낱말 자리 줄바꿈)로 높이를 잡는다(세 줄이 되면 잘리지 않게).
+            // 접을 때도 실제 줄 수(낱말 자리 줄바꿈)로 높이를 잡는다(세 줄이 되면 잘리지 않게).
             int hintLines = twoLines ? Mathf.Max(2, LineCount(hintText, boxW - keyW - 18, s, ls)) : 1;
-            int boxH = (hintLines <= 1 ? 28 : 12 + hintLines * 16) + (hasBar ? 6 : 0);
+            int boxH = header + (hintLines <= 1 ? 28 : 12 + hintLines * 16) + (hasBar ? 6 : 0);
             // 세계 그림 영역(논리 픽셀). GameRoot가 없으면(타이틀 등) 화면 전체.
-            int viewTop = 0, viewBottom = MenuDraw.LogicalHeight;
+            int viewTop = 0, viewBottom = MenuDraw.LogicalHeight, viewRight = w;
             var root = GameRoot.Instance;
             if (root != null && root.View != null && root.View.ScreenRect.height > 0)
             {
                 viewTop = Mathf.CeilToInt(root.View.ScreenRect.y / s);
                 viewBottom = Mathf.FloorToInt(root.View.ScreenRect.yMax / s);
+                viewRight = Mathf.FloorToInt(root.View.ScreenRect.xMax / s);
             }
-            var box = new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
-            string drawText = twoLines ? hintText : null;
+            var box = corner
+                ? new UiRect(viewRight - boxW - 6, viewTop + (lastScreen == TutorialScreen.Village ? 40 : 6), boxW, boxH)
+                : new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
+            string drawText = twoLines ? wrappedHint : null;
             // 정해 둔 자리가 이번 프레임에 그린 HUD 판(달래기 장·정보 칸 등)을 가리면, 가리지 않는 빈자리를 찾는다.
             // 넓은 칸으로 자리가 없으면 좁은 칸(낱말 자리 줄바꿈, 여러 줄)으로 다시 찾는다(작업 규칙 10번 UI: 글자 가림 금지).
             var zones = HudZones.Current;
+            placeHeader = header;
             if (zones.Blocked(box.X * s, box.Y * s, box.W * s, box.H * s))
             {
                 PlaceAwayFromHud(ref box, ref drawText, ref twoLines, keyW, viewTop, viewBottom, hasBar, s, ls);
             }
             HudZones.Mark(MenuDraw.ToScreen(box), true); // 떠 있는 안내: HUD와 겹치면 일지에 적힌다
             MenuDraw.Panel(box);
-            hintBottomGui = MenuDraw.ToScreen(box).yMax;
+            // 위 가운데 칸(노래하는 돌 가락 칸)은 안내가 위 가운데에 있을 때만 그 아래로 비킨다.
+            hintBottomGui = corner ? -1 : MenuDraw.ToScreen(box).yMax;
             hintBottomFrame = Time.frameCount;
+            if (corner)
+            {
+                RefreshBadge();
+                // 머리 띠: "튜토리얼" + 진행 단계(사용자 요청: 튜토리얼이라는 것도 표시)
+                MenuDraw.Fill(new UiRect(box.X + 3, box.Y + 3, box.W - 6, header - 2), MenuDraw.HoverColor);
+                MenuDraw.Text(new UiRect(box.X + 9, box.Y + 2, box.W - 18, header), badgeText, MenuDraw.Style(1, TextAnchor.MiddleLeft), MenuDraw.AccentText);
+                if (stepText != null) MenuDraw.Text(new UiRect(box.X + 9, box.Y + 2, box.W - 18, header), stepText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
+            }
+            int bodyY = box.Y + header;
             int x = box.X + 10;
-            if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, box.Y + 3, hintKey, string.Empty) - 8;
-            if (drawText != null) MenuDraw.Wrapped(new UiRect(x, box.Y + 6, box.Right - x - 8, box.H - 12 - (hasBar ? 6 : 0)), drawText, MenuDraw.TextColor);
-            else MenuDraw.Text(new UiRect(x, box.Y + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
+            if (!string.IsNullOrEmpty(hintKey)) x = MenuDraw.KeyHint(x, bodyY + 3, hintKey, string.Empty) - 8;
+            if (drawText != null) MenuDraw.Text(new UiRect(x, bodyY + 6, box.Right - x - 8, box.H - header - 12 - (hasBar ? 6 : 0)), drawText, MenuDraw.Style(1, TextAnchor.UpperLeft), MenuDraw.TextColor);
+            else MenuDraw.Text(new UiRect(x, bodyY + 3, box.Right - x - 8, 22), hintText, ls, MenuDraw.TextColor);
             if (hasBar)
             {
                 float need = shown.TextKey == "tutorial.move" ? TutorialFlow.MoveSeconds : TutorialFlow.SneakSeconds;
