@@ -75,13 +75,21 @@ namespace BrambleSong.Logic
             };
         }
 
+        // 색 다른 라비(변종)가 너무 흔하면 귀한 맛이 없어서 낮게 둔다(사용자 12-17: 부모가 변종이면 20%, 나머지는 예전의 반).
+        /// <summary>서식지에서 테이밍한 라비가 변종일 확률(흔적 길 끝 라비는 따로 늘 변종).</summary>
+        public const double WildVariantChance = 0.03;
+        /// <summary>부모 둘 다 변종이 아닐 때 새끼가 변종일 확률.</summary>
+        public const double HatchVariantChance = 0.06;
+        /// <summary>부모 중 하나라도 변종일 때 새끼가 변종일 확률.</summary>
+        public const double HatchVariantChanceFromVariantParent = 0.2;
+
         /// <summary>
-        /// 새끼: 부모 능력치 평균에서 ±10% 흔들린다. 변종은 12%(부모 중 변종이 있으면 30%) 확률로 나오고 20% 강하다.
+        /// 새끼: 부모 능력치 평균에서 ±10% 흔들린다. 변종은 6%(부모 중 변종이 있으면 20%) 확률에 부화장 보너스를 더해 나오고 20% 강하다.
         /// </summary>
         /// <param name="variantBonus">부화장 레벨로 오르는 변종 확률(0~).</param>
         public static MonsterInstance Hatch(int id, EggData egg, IRandom random, double variantBonus = 0)
         {
-            bool variant = random.NextDouble() < (egg.ParentVariant ? 0.3 : 0.12) + variantBonus;
+            bool variant = random.NextDouble() < (egg.ParentVariant ? HatchVariantChanceFromVariantParent : HatchVariantChance) + variantBonus;
             double f = variant ? 1.2 : 1.0;
             return new MonsterInstance
             {
