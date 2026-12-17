@@ -25,6 +25,13 @@ namespace BrambleSong
         private static float frontAt = -10f;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int pokeSelected = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float detailScroll;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int detailScrollFor = -1;
+        /// <summary>자세히 칸 아래쪽 글 줄들. 메뉴라 그릴 때 만들지만 목록 자체는 다시 쓴다.</summary>
+        [NoAutoStaticsCleanup]
+        private static readonly List<string> detailLines = new List<string>();
 
         /// <summary>큰 라비 그림 칸(배율 1). 이끼양 초상(52×40)이 3배로 들어가고, 오른쪽에 이름·능력 글이 놓인다.</summary>
         private const float PortraitWidth = 176, PortraitHeight = 150;
@@ -40,6 +47,9 @@ namespace BrambleSong
             pokeAt = -10f;
             frontAt = -10f;
             pokeSelected = -1;
+            detailScroll = 0f;
+            detailScrollFor = -1;
+            detailLines.Clear();
         }
 
         public static void Open()
@@ -101,10 +111,13 @@ namespace BrambleSong
             // 목록
             float ly = r.y + 34 * s;
             float lw = 150 * s;
-            UiSkin.Section(new Rect(r.x + 6 * s, ly - 4 * s, lw + 12 * s, r.yMax - ly - 4 * s), s, null, null);
-            UiSkin.Section(new Rect(r.x + lw + 22 * s, ly - 4 * s, r.xMax - (r.x + lw + 22 * s) - 8 * s, r.yMax - ly - 4 * s), s, null, null);
+            // 두 칸은 아래 키 안내 줄(26) 위에서 끝낸다: 예전엔 키 안내가 칸 안에 걸쳐 "닫기"가 자세히 칸 글과 겹쳤다.
+            float sectionBottom = r.yMax - 30 * s;
+            UiSkin.Section(new Rect(r.x + 6 * s, ly - 4 * s, lw + 12 * s, sectionBottom - ly + 4 * s), s, null, null);
+            var detailSection = new Rect(r.x + lw + 22 * s, ly - 4 * s, r.xMax - (r.x + lw + 22 * s) - 8 * s, sectionBottom - ly + 4 * s);
+            UiSkin.Section(detailSection, s, null, null);
             // 31종은 한 화면에 다 안 들어가므로(18px × 31 > 창 높이) 고른 줄이 보이게 보이는 만큼만 그린다.
-            int visible = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 8 * s - ly) / (18 * s)));
+            int visible = Mathf.Max(1, Mathf.FloorToInt((sectionBottom - 2 * s - ly) / (18 * s)));
             int first = Mathf.Clamp(selected - visible / 2, 0, Mathf.Max(0, order.Count - visible));
             int last = Mathf.Min(order.Count, first + visible);
             if (visible < order.Count)
@@ -199,36 +212,35 @@ namespace BrambleSong
                 abilityBottom = portrait.y + 34 * s + ah;
             }
 
-            float y = Mathf.Max(portrait.yMax, abilityBottom) + 8 * s;
-            var st = Hud.Style(11);
+            detailLines.Clear();
             if (d.Caught)
             {
-                y = Line(dx, y, dw, s, HintText.MonsterDescription(id0), st);
-                y = Line(dx, y, dw, s, Hud.Format("dex.where", "나오는 곳: {0}", Habitats(spec)), st);
+                detailLines.Add(HintText.MonsterDescription(id0));
+                detailLines.Add(Hud.Format("dex.where", "나오는 곳: {0}", Habitats(spec)));
                 if (spec.Habitats.Length > 0 && !spec.IsLegend)
-                    y = Line(dx, y, dw, s, Hud.Format("dex.set_progress", "서식지 모으기: {0}", SetProgress(save, spec)), st);
-                y = Line(dx, y, dw, s, Hud.Format("dex.when", "때: {0} · 날씨: {1}",
+                    detailLines.Add(Hud.Format("dex.set_progress", "서식지 모으기: {0}", SetProgress(save, spec)));
+                detailLines.Add(Hud.Format("dex.when", "때: {0} · 날씨: {1}",
                     spec.Times.Length > 0 ? HintText.Times(spec.Times) : Hud.Text("dex.any", "언제나"),
-                    spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : Hud.Text("dex.any", "언제나")), st);
+                    spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : Hud.Text("dex.any", "언제나")));
                 if (spec.RequiredCompanionId != null)
-                    y = Line(dx, y, dw, s, Hud.Format("dex.needs_companion", "함께 가야 할 동료: {0}", HintText.MonsterName(spec.RequiredCompanionId)), st);
+                    detailLines.Add(Hud.Format("dex.needs_companion", "함께 가야 할 동료: {0}", HintText.MonsterName(spec.RequiredCompanionId)));
                 if (spec.RequiredArea != RanchArea.None)
-                    y = Line(dx, y, dw, s, Hud.Format("dex.needs_area", "목장에 있어야 할 구역: {0}", HintText.AreaName(spec.RequiredArea)), st);
+                    detailLines.Add(Hud.Format("dex.needs_area", "목장에 있어야 할 구역: {0}", HintText.AreaName(spec.RequiredArea)));
                 // 특별 궁합 단서: 이룬 뒤에는 짝과 곡을, 그 전에는 "짝이 있다"는 것만(누구인지는 이웃·목장 합주·수수께끼로 찾는다).
                 var special = BandSongUnlocks.SpecialWith(id0);
                 if (special != null)
-                    y = Line(dx, y, dw, s, save.FoundSpecialCombos.Contains(special.Id)
+                    detailLines.Add(save.FoundSpecialCombos.Contains(special.Id)
                         ? Hud.Format("dex.band_pair", "무대 짝: {0} · {1}", HintText.MonsterName(BandSongUnlocks.PartnerOf(special, id0)), Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
-                        : Hud.Text("dex.band_pair_unknown", "무대에서 함께 노래할 짝이 있는 것 같아요"), st);
+                        : Hud.Text("dex.band_pair_unknown", "무대에서 함께 노래할 짝이 있는 것 같아요"));
             }
             if (d.KnowsInstrument)
-                y = Line(dx, y, dw, s, Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)), st);
+                detailLines.Add(Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)));
             // 달래며 알아낸 취향과 좋아하는 가락(몸짓 방식). 도감 창은 메뉴라 글을 그때그때 만든다.
             if (d.CalmTastes != null && d.CalmTastes.Count > 0)
             {
                 var names = new string[d.CalmTastes.Count];
                 for (int i = 0; i < names.Length; i++) names[i] = GestureCalmHud.TasteName((TasteCue)d.CalmTastes[i]);
-                y = Line(dx, y, dw, s, Hud.Format("dex.calm_tastes", "알아낸 취향: {0}", string.Join(", ", names)), st);
+                detailLines.Add(Hud.Format("dex.calm_tastes", "알아낸 취향: {0}", string.Join(", ", names)));
             }
             if (d.FoundMotifs != null)
             {
@@ -236,26 +248,63 @@ namespace BrambleSong
                 {
                     var motif = new PhraseKind[3];
                     GestureRules.FavoriteMotif(id0, (Mood)m, motif);
-                    y = Line(dx, y, dw, s, HintText.MoodName((Mood)m) + " · " + GestureCalmHud.MotifLine(id0, motif), st);
+                    detailLines.Add(HintText.MoodName((Mood)m) + " · " + GestureCalmHud.MotifLine(id0, motif));
                 }
             }
             if (!d.Caught)
             {
                 if (d.HintKeys.Count == 0)
-                    y = Line(dx, y, dw, s, Hud.Text("dex.unknown", "아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요."), st);
+                    detailLines.Add(Hud.Text("dex.unknown", "아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요."));
                 foreach (var key in d.HintKeys)
-                    y = Line(dx, y, dw, s, "· " + HintFromKey(spec, key), st);
+                    detailLines.Add("· " + HintFromKey(spec, key));
             }
+
+            // 아래 글 줄은 자세히 칸 안에서만 그리고, 넘치면 마우스 휠로 굴려 본다(긴 설명이 창 밖으로 뚫고 나간 버그, 12-17).
+            float top = Mathf.Max(portrait.yMax, abilityBottom) + 8 * s;
+            var view = new Rect(dx, top, dw, detailSection.yMax - 4 * s - top);
+            DrawDetailLines(view, s);
 
             Hud.KeyCap(r.x + 10 * s, r.yMax - 24 * s, PlayInput.KeyName("Move"), Hud.Text("dex.key.pick", "고르기"));
             Hud.KeyCap(r.x + 120 * s, r.yMax - 24 * s, "Esc", Hud.Text("dex.key.close", "닫기"), ClickAction.Back);
         }
 
-        private static float Line(float x, float y, float w, float s, string text, GUIStyle st)
+        /// <summary>
+        /// 글 줄들을 view 칸 안에만 그린다. 다 들어가지 않으면 휠로 굴리고 오른쪽에 막대를 보인다.
+        /// 다른 라비를 고르면 맨 위로 돌아간다.
+        /// </summary>
+        private static void DrawDetailLines(Rect view, float s)
         {
-            float h = Hud.TextHeight(text, st, w);
-            Hud.Label(new Rect(x, y, w, h), text, st);
-            return y + h + 3 * s;
+            if (view.height <= 0) return;
+            var st = Hud.Style(11);
+            if (detailScrollFor != selected) { detailScrollFor = selected; detailScroll = 0f; }
+            float textW = view.width - 8 * s; // 굴림 막대 자리
+            float total = 0;
+            for (int i = 0; i < detailLines.Count; i++) total += Hud.TextHeight(detailLines[i], st, textW) + 3 * s;
+            float max = DexScrollRules.MaxOffset(total, view.height);
+            var ev = Event.current;
+            if (ev.type == EventType.ScrollWheel && view.Contains(ev.mousePosition) && max > 0)
+            {
+                detailScroll = DexScrollRules.Step(detailScroll, ev.delta.y, 18 * s, max);
+                ev.Use();
+            }
+            detailScroll = Mathf.Clamp(detailScroll, 0, max);
+            // GUI.BeginGroup이 칸 밖 글을 잘라 준다(그룹 안 좌표는 칸 왼쪽 위가 0).
+            GUI.BeginGroup(view);
+            float y = -detailScroll;
+            for (int i = 0; i < detailLines.Count; i++)
+            {
+                float h = Hud.TextHeight(detailLines[i], st, textW);
+                if (y + h > 0 && y < view.height) Hud.Label(new Rect(0, y, textW, h), detailLines[i], st);
+                y += h + 3 * s;
+            }
+            GUI.EndGroup();
+            if (max > 0)
+            {
+                var track = new Rect(view.xMax - 3 * s, view.y, 3 * s, view.height);
+                Hud.Fill(track, new Color(0.18f, 0.24f, 0.18f));
+                float th = Mathf.Max(12 * s, track.height * view.height / total);
+                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * detailScroll / max, track.width, th), new Color(0.6f, 0.7f, 0.5f));
+            }
         }
 
         private static string Habitats(MonsterSpec spec)
