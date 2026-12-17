@@ -127,7 +127,11 @@ namespace BrambleSong.Tests
                 var song = BandSongBook.Get(id);
                 Assert.AreEqual(id, song.Id);
                 Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, id + ": 공연 길이 = 갈래 길이");
-                Assert.IsTrue(BandSongBook.IsUnlocked(new SaveData(), id), id + ": 처음부터 열림");
+                // 규칙이 바뀜(사용자 결정): 처음 열린 완성곡은 마을 축제뿐, 나머지는 궁합을 찾으면 열린다(BandSongUnlocksTests).
+                var open = new SaveData();
+                var combo = BandSongUnlocks.ComboFor(id);
+                if (combo.HasValue) open.FoundCombos.Add((int)combo.Value);
+                Assert.IsTrue(BandSongBook.IsUnlocked(open, id), id + ": 궁합을 찾으면 열림");
                 var notes = new List<BandNote>();
                 BandScoreBook.ToNotes(sc, members, notes);
                 int last = -1;

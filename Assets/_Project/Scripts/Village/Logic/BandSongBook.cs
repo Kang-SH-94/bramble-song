@@ -54,11 +54,15 @@ namespace BrambleSong.Logic
             return all.TryGetValue(id, out s) ? s : all[BandSongId.Village];
         }
 
-        /// <summary>지금 연주할 수 있는 곡인지. 마을 곡은 처음부터, 나머지는 공방에서 악보로 만든 곡(SongRules)이어야 한다.</summary>
+        /// <summary>
+        /// 지금 연주할 수 있는 곡인지. 마을 곡·마을 축제는 처음부터, 악보 곡은 공방에서 악보로 만든 곡(SongRules)이어야,
+        /// 완성곡은 그 곡을 여는 궁합을 찾아야(BandSongUnlocks) 열린다.
+        /// </summary>
         public static bool IsUnlocked(SaveData save, BandSongId id)
         {
             var song = Get(id);
-            return !song.NeedsSong.HasValue || save.KnownSongs.Contains((int)song.NeedsSong.Value);
+            if (song.NeedsSong.HasValue && !save.KnownSongs.Contains((int)song.NeedsSong.Value)) return false;
+            return BandSongUnlocks.IsOpenByCombos(save, id);
         }
 
         /// <summary>장음계 도수를 반음 수로 바꾼다. 음수·7 이상도 옥타브를 넘겨 계산한다.</summary>
