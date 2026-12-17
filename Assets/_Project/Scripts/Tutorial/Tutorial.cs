@@ -78,7 +78,7 @@ namespace BrambleSong.Guide
             if (save == null || save.Ranch.Count == 0) return;
             MonsterInstance m = save.CompanionIds.Count > 0 ? save.FindMonster(save.CompanionIds[0]) : null;
             if (m == null) m = save.Ranch[0];
-            Report(TutorialSignal.CompanionJoined, "monster." + m.SpeciesId + ".name", "monster." + m.SpeciesId + ".ability");
+            Report(TutorialSignal.CompanionCardReady, "monster." + m.SpeciesId + ".name", "monster." + m.SpeciesId + ".ability");
         }
 
         /// <summary>새로 시작할 때 처음부터 다시 가르친다 (GameRoot.NewGame이 부른다).</summary>

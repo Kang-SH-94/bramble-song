@@ -4,6 +4,7 @@
 // 왜: 예전 창은 작은 픽셀 그림과 글 줄뿐이라 밋밋했다(사용자 소감). 승인된 "다녀왔어요" 창과 같은 모양(ResultFx)으로 맞춘다.
 //     순서·시간은 TameResultRules(엔진 없음, 테스트)에 있고 여기는 그리기만 한다. 글은 결과가 바뀔 때만 만든다(작업 규칙 1번).
 using System.Collections.Generic;
+using BrambleSong.Controls;
 using BrambleSong.Logic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -53,6 +54,8 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string title, name, level, rankText, rhythmTitle, gotTitle, newBadge, variantBadge, desc, cont, levelLine;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static string joinTake, joinHome, joinKey0, joinKey1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool titleRoundOk, nameRoundOk;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -65,6 +68,7 @@ namespace BrambleSong
             for (int i = 0; i < rows.Length; i++) rows[i] = default(Row);
             for (int i = 0; i < 3; i++) { statIcons[i] = null; statTexts[i] = null; }
             title = name = level = rankText = rhythmTitle = gotTitle = newBadge = variantBadge = desc = cont = levelLine = null;
+            joinTake = joinHome = joinKey0 = joinKey1 = null;
             titleRoundOk = nameRoundOk = false;
         }
 
@@ -102,6 +106,14 @@ namespace BrambleSong
                 ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.")
                 : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
             cont = Hud.Text("result.continue", "계속");
+            // 동료 처리(CompanionJoinRules): 바로 동료가 됐으면 설명 앞에 알리고, 물을 때는 고르기 글을 만든다.
+            if (r.Join == CompanionJoin.AutoJoin) desc = Hud.Text("tame.join.auto", "첫 동료가 되어 함께 다녀요! 동료는 마을 오두막에서 바꿀 수 있어요.") + " " + desc;
+            joinTake = r.Join == CompanionJoin.AskSwap
+                ? Hud.Format("tame.join.swap", "동료로 데려가기 ({0}는 마을로)", r.SwapOutName)
+                : Hud.Text("tame.join.take", "동료로 데려가기");
+            joinHome = Hud.Text("tame.join.home", "마을로 보내기");
+            joinKey0 = GameInput.KeyLabel(GameInput.Play[0]);
+            joinKey1 = GameInput.KeyLabel(GameInput.Play[1]);
 
             statIcons[0] = SpriteRegistry.Get(TameResultRules.IconHp);
             statIcons[1] = SpriteRegistry.Get(TameResultRules.IconPower);
@@ -190,7 +202,18 @@ namespace BrambleSong
                 UiSkin.Fill(dr, UiSkin.Line);
                 UiSkin.Fill(new Rect(dr.x + s, dr.y + s, dr.width - 2 * s, dr.height - 2 * s), UiSkin.SectionFill);
                 UiSkin.Label(new Rect(dr.x + 12 * s, dr.y + 7 * s, dr.width - 24 * s, descH), desc, descStyle, res.RanchFull ? UiSkin.Warn : UiSkin.Dim);
-                Hud.KeyCap(win.center.x - 34 * s, win.yMax - 34 * s, PlayInput.KeyName("Interact"), cont, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
+                if (!res.JoinDecided && (res.Join == CompanionJoin.Ask || res.Join == CompanionJoin.AskSwap))
+                {
+                    // 동료로 데려갈지 묻는다: 두 고르기를 가운데에 나란히(누르거나 숫자 키). 1번이 앞(추천)이다.
+                    var ls = Hud.Style(11, TextAnchor.MiddleLeft);
+                    float w0 = Mathf.Max(22 * s, Hud.TextWidth(joinKey0, ls) + 10 * s) + 5 * s + Hud.TextWidth(joinTake, ls) + 14 * s;
+                    float w1 = Mathf.Max(22 * s, Hud.TextWidth(joinKey1, ls) + 10 * s) + 5 * s + Hud.TextWidth(joinHome, ls);
+                    float x = Mathf.Round(win.center.x - (w0 + w1) / 2);
+                    x = Hud.KeyCap(x, win.yMax - 34 * s, joinKey0, joinTake, ClickAction.Note0);
+                    Hud.KeyCap(x, win.yMax - 34 * s, joinKey1, joinHome, ClickAction.Note1);
+                }
+                else
+                    Hud.KeyCap(win.center.x - 34 * s, win.yMax - 34 * s, PlayInput.KeyName("Interact"), cont, ClickAction.Interact); // 키는 옵션에서 바꿀 수 있어 매번 읽는다
             }
             else
             {

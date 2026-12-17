@@ -89,6 +89,12 @@ namespace BrambleSong
         /// <summary>경험치를 더한 뒤 목동 레벨과 그 레벨 안 진행(0~1). ExpLevel이 0이면 막대 없이 숫자만 보인다.</summary>
         public int ExpLevel;
         public float ExpProgress;
+        /// <summary>테이밍 뒤 동료 처리(CompanionJoinRules). Ask·AskSwap이면 결과 창이 1 동료로 / 2 마을로를 묻는다.</summary>
+        public CompanionJoin Join;
+        /// <summary>칸이 다 차서 바꾸면 마을로 돌아갈 동료 이름(AskSwap일 때만).</summary>
+        public string SwapOutName;
+        /// <summary>고르기를 마쳤다(바로 동료가 된 경우도 true).</summary>
+        public bool JoinDecided;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -353,12 +359,41 @@ namespace BrambleSong
                 if (root.Day.DownedToday.Contains(id)) continue;
                 var m = save.FindMonster(id);
                 if (m == null) continue;
-                var spec = MonsterCatalog.Get(m.SpeciesId);
-                if (spec == null) continue;
+                if (MonsterCatalog.Get(m.SpeciesId) == null) continue;
                 n++;
-                var a = Actor.Create(transform, "Companion" + id, MonsterKey(m), start + new Vector2(-0.8f * n, -0.4f), "s");
-                Companions.Add(new CompanionState { Monster = m, Spec = spec, Actor = a, Hp = m.Hp });
+                SpawnCompanion(m, start + new Vector2(-0.8f * n, -0.4f));
             }
+        }
+
+        private void SpawnCompanion(MonsterInstance m, Vector2 at)
+        {
+            var spec = MonsterCatalog.Get(m.SpeciesId);
+            if (spec == null) return;
+            var a = Actor.Create(transform, "Companion" + m.Id, MonsterKey(m), at, "s");
+            Companions.Add(new CompanionState { Monster = m, Spec = spec, Actor = a, Hp = m.Hp });
+        }
+
+        /// <summary>
+        /// 막 테이밍한 라비를 동료로 넣고 서식지에서 바로 따라오게 한다. 칸이 다 찼으면 가장 먼저 데려온 동료는
+        /// 마을로 돌아가고(그림도 지운다) 결과 창에서 알린 대로 바뀐다.
+        /// </summary>
+        private void JoinAsCompanion(TamingResult r)
+        {
+            int swapped = CompanionJoinRules.Join(save, r.Monster.Id);
+            if (swapped >= 0)
+            {
+                for (int i = Companions.Count - 1; i >= 0; i--)
+                {
+                    if (Companions[i].Monster.Id != swapped) continue;
+                    if (Companions[i].Actor != null) Destroy(Companions[i].Actor.gameObject);
+                    Companions.RemoveAt(i);
+                }
+            }
+            SpawnCompanion(r.Monster, (Vector2)Player.transform.position + new Vector2(-0.8f, -0.4f));
+            r.JoinDecided = true;
+            Tutorial.Report(TutorialSignal.CompanionJoined);
+            root.StoreSave();
+            PlayJournal.Write("동료", HintText.MonsterName(r.Spec.Id) + (swapped >= 0 ? " 동료로(바꿈)" : " 동료로"));
         }
 
         /// <summary>괴물마다 남기는 흔적 그림. 큰 짐승은 큰 발자국, 새는 깃털, 털 많은 괴물은 털 뭉치.</summary>
@@ -445,6 +480,23 @@ namespace BrambleSong
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.Result:
                     // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
+                    if (TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap))
+                    {
+                        // 동료로 데려갈지 묻는 중: 1(또는 E) 동료로, 2 마을로. 고르면 바로 닫는다.
+                        int pick = PlayInput.NotePressed;
+                        if (pick == 0 || PlayInput.Interact || PlayInput.Confirm)
+                        {
+                            JoinAsCompanion(Result);
+                            Phase = HabitatPhase.Explore;
+                        }
+                        else if (pick == 1)
+                        {
+                            Result.JoinDecided = true;
+                            PlayJournal.Write("동료", HintText.MonsterName(Result.Spec.Id) + " 마을로");
+                            Phase = HabitatPhase.Explore;
+                        }
+                        break;
+                    }
                     if (PlayInput.Confirm || PlayInput.Interact)
                     {
                         if (!TameResultWindow.Done) TameResultWindow.Skip();
@@ -2185,6 +2237,14 @@ namespace BrambleSong
                 summary.Materials[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
                 if (Fierce.Ring != null) Fierce.Ring.enabled = false;
                 Fierce.Actor.gameObject.SetActive(false);
+            }
+            // 동료 처리: 동료가 하나도 없으면 바로 따라오고, 아니면 결과 창에서 묻는다.
+            res.Join = CompanionJoinRules.Decide(save, res.RanchFull);
+            if (res.Join == CompanionJoin.AutoJoin) JoinAsCompanion(res);
+            else if (res.Join == CompanionJoin.AskSwap)
+            {
+                var old = save.FindMonster(CompanionJoinRules.SwapOutId(save));
+                res.SwapOutName = old != null ? HintText.MonsterName(old.SpeciesId) : "";
             }
             Result = res;
             HideRevealed(true);

@@ -158,13 +158,26 @@ namespace BrambleSong.Tests
             // 결과 창을 닫을 때와 마을에 올 때 둘 다 알려도 카드는 한 번만 뜬다. 다른 카드(새 가락)와 봤음 비트가 겹치지 않는다.
             var t = Fresh();
             t.Skip();
-            Assert.IsTrue(t.OnSignal(TutorialSignal.CompanionJoined));
+            Assert.IsTrue(t.OnSignal(TutorialSignal.CompanionCardReady));
             var p = t.Current(TutorialScreen.Habitat);
             Assert.AreEqual("tutorial.once.companion", p.TextKey);
             Assert.AreEqual("Cheer", p.KeyAction, "응원 연주 키를 글에 넣는다");
             t.DismissCard();
-            Assert.IsFalse(t.OnSignal(TutorialSignal.CompanionJoined), "마을에 와도 다시 안 뜬다");
+            Assert.IsFalse(t.OnSignal(TutorialSignal.CompanionCardReady), "마을에 와도 다시 안 뜬다");
             Assert.IsTrue(t.OnSignal(TutorialSignal.SongHeard), "새 가락 카드는 따로 뜬다");
+        }
+
+        [Test]
+        public void CompanionJoinedStillSkipsCompanionStage()
+        {
+            // 동료 카드 신호(CompanionCardReady)와 동료 합류 신호(CompanionJoined)는 따로다: 합류는 계속 마을 동료 고르기 단계를 건너뛴다.
+            var t = Fresh();
+            t.DismissCard();
+            t.OnScreen(TutorialScreen.Map);
+            t.OnSignal(TutorialSignal.CalmSucceeded);
+            t.OnSignal(TutorialSignal.CompanionJoined);
+            Assert.IsTrue(t.Data.CompanionJoined);
+            Assert.AreNotEqual(PromptKind.Card, t.Current(TutorialScreen.Habitat).Kind, "합류만으로 카드가 뜨지 않는다");
         }
 
         [Test]

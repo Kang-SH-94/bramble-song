@@ -1207,6 +1207,10 @@ hidden.broken	가락이 끊겼어요. 처음부터 다시 이어 불어요.	The 
 tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n악기를 꺼내 그 라비가 좋아하는 악기로 가락을 불어야 나와요. 처음엔 어떤 악기인지 몰라요. 다른 악기면 경계가 올라가니 하나씩 바꿔 가며 알아내요.\n토막 하나로는 안 나와요. 정해진 수만큼 끊지 않고 이어 불어야 해요(덤불 위 칸).\n토막이 울리는 동안 다음 키를 미리 누르면 바로 이어져요. 다 울린 뒤에는 "지금 눌러요!" 막대가 줄어들기 전에 눌러요.\n알아낸 좋아하는 악기는 도감에 남아 덤불 위에 보여요.	A Labi is hiding in the rustling bush.\nPlay phrases with the instrument it likes to draw it out. At first you won't know which one. A wrong instrument raises its alarm, so switch and find out.\nOne phrase isn't enough. Play the required number in a row without stopping (slots above the bush).\nPress the next key while a phrase is still playing and it chains right away. After it ends, press before the "Press now!" bar runs out.\nA favorite instrument you discover stays in the Labidex and shows above the bush.	揺れる茂みにラビが隠れています。\n楽器を出して、そのラビが好きな楽器でフレーズを吹くと出てきます。最初はどの楽器か分かりません。違う楽器だと警戒が上がるので、ひとつずつ替えて探りましょう。\nフレーズ一つでは出てきません。決められた数を途切れずに続けて吹きます(茂みの上の枠)。\nフレーズが鳴っている間に次のキーを押すとすぐつながります。鳴り終わったら「今押して!」のバーが減りきる前に押しましょう。\n分かった好きな楽器は図鑑に残り、茂みの上に表示されます。	晃动的灌木里藏着拉比。\n拿出乐器，用它喜欢的乐器吹奏乐句它才会出来。一开始不知道是哪种乐器。用错乐器会让它更警觉，所以逐个换着试。\n一段乐句不够。要按规定的数量不间断地连续吹奏（灌木上方的格子）。\n乐句还在响时按下一个键，就能马上接上。响完之后，要在"现在按!"进度条缩完之前按。\n找到的喜欢的乐器会记在图鉴里，并显示在灌木上方。
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
 tame.result.got	받은 것	Rewards	もらったもの	获得
+tame.join.auto	첫 동료가 되어 함께 다녀요! 동료는 마을 오두막에서 바꿀 수 있어요.	Your first companion! It travels with you now. Change companions at the village cabin.	最初の仲間になって一緒に歩きます！仲間は村の小屋で替えられます。	成为第一个伙伴，和你一起走！伙伴可以在村子小屋里更换。
+tame.join.take	동료로 데려가기	Take as companion	仲間として連れて行く	作为伙伴带走
+tame.join.swap	동료로 데려가기 ({0}는 마을로)	Take as companion ({0} goes home)	仲間として連れて行く（{0}は村へ）	作为伙伴带走（{0}回村子）
+tame.join.home	마을로 보내기	Send to village	村へ送る	送回村子
 tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
 tame.result.ranch	목장 하루 수입	Ranch income / day	牧場の1日収入	牧场每日收入
 tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
