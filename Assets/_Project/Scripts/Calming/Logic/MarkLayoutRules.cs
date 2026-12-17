@@ -29,5 +29,28 @@ namespace BrambleSong.Logic
             if (cx > rowX + rowWidth - half) cx = rowX + rowWidth - half;
             return cx;
         }
+
+        /// <summary>방울 바깥 테(어두운 테 2 + 틈 1)의 논리 픽셀. 반 박 이웃 사이에 이만큼 비워야 글자가 이웃 테에 안 가린다.</summary>
+        public const float NeighborGap = 3f;
+
+        /// <summary>
+        /// 방울 지름(화면 픽셀). 테까지 반 박 간격 안에 들어가게 slotWidth/2 - NeighborGap×scale 을 넘지 않는다.
+        /// 왜: 4키(박 칸 32)에서 방울 14.7 + 테 2가 반 박 간격 16보다 커서, 어려운 난이도의 붙은 엇박끼리 테가 겹쳐 키 글자를 가렸다(시험 소감).
+        /// </summary>
+        public static float Diameter(float slotWidth, float innerHeight, float scale)
+        {
+            float d = Diameter(slotWidth, innerHeight);
+            float max = slotWidth * 0.5f - NeighborGap * scale;
+            return d < max ? d : max;
+        }
+
+        /// <summary>
+        /// CenterX와 같되 줄 양옆으로 overhang만큼은 넘어가도 된다(줄 바깥 유리 여백). 
+        /// 왜: 박 3.5 방울을 줄 안으로 당기면 박 3 방울과 겹쳐 글자가 가려졌다. 유리 안쪽 여백(RowInset)까지는 써도 장 밖으로 나가지 않는다.
+        /// </summary>
+        public static float CenterX(float rowX, float rowWidth, float slotWidth, double beat, float diameter, float overhang)
+        {
+            return CenterX(rowX - overhang, rowWidth + 2 * overhang, slotWidth, beat + overhang / slotWidth, diameter);
+        }
     }
 }

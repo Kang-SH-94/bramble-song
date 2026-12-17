@@ -594,8 +594,9 @@ namespace BrambleSong
         private static Rect MarkCell(Rect row, float slotW, double beat, float s, bool crowded)
         {
             float top = row.y + 3 * s, inner = row.height - 24 * s;
-            float d = MarkLayoutRules.Diameter(slotW, inner);
-            float cx = MarkLayoutRules.CenterX(row.x, row.width, slotW, beat, d);
+            float d = MarkLayoutRules.Diameter(slotW, inner, s);
+            // 줄 양옆 유리 여백(RowInset)까지 써서 박 3.5 방울을 박 3 방울에서 떼어 놓는다(글자 가림 버그).
+            float cx = MarkLayoutRules.CenterX(row.x, row.width, slotW, beat, d, (RowInset - 2) * s);
             return new Rect(cx - d / 2, top + (inner - d) / 2, d, d);
         }
 
