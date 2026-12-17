@@ -42,6 +42,8 @@ namespace BrambleSong
             if (area.width <= 0) return;
             float s = Hud.UiScale;
 
+            // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
+            if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
             DrawTopLeft(area, s);
             DrawAlert(area, s);
             DrawFierceBar(root, s);
@@ -437,6 +439,57 @@ namespace BrambleSong
                 if (c.grayscale > 0.45f) st.normal.textColor = HabitatEvents.StoneKeyDark;
                 Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), st);
                 st.normal.textColor = tc;
+            }
+        }
+
+        /// <summary>범위 원 점 색: 은은한 금빛(눈이 피로하지 않게 반투명).</summary>
+        private static readonly Color RingDot = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.55f);
+
+        /// <summary>
+        /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 점선 원으로 보여 준다.
+        /// 왜: 아래 키 띠만 있으면 연주할 때 눈이 캐릭터에서 멀어졌다(사용자 지적). 아래 키 띠는 이름과 함께 그대로 둔다.
+        /// 원은 실제 판정(Vector2.Distance ≤ HearRange)과 같은 둥근 원이다. 납작하게 그리면 범위를 잘못 읽는다.
+        /// </summary>
+        private void DrawPlayKeyFan(GameRoot root, Rect area, float s)
+        {
+            if (!PlayKeyFanRules.Enabled || ctrl.Sound == null || !ctrl.Sound.Raised) return;
+            if (Event.current.type != EventType.Repaint && Event.current.type != EventType.MouseDown) return;
+            Vector3 feet = ctrl.Player.transform.position;
+            var c = root.View.WorldToGui(feet);
+            float bottom = area.yMax - 34 * s; // 아래 키 띠 위까지만
+
+            if (Event.current.type == EventType.Repaint)
+            {
+                float rr = root.View.WorldToGui(feet + new Vector3((float)HabitatPhraseBook.HearRange, 0, 0)).x - c.x;
+                float dot = Mathf.Max(1, Mathf.Round(1.5f * s));
+                for (int k = 0; k < PlayKeyFanRules.RingDots; k++)
+                {
+                    PlayKeyFanRules.RingDir(k, out var ux, out var uy);
+                    float x = c.x + ux * rr, y = c.y + uy * rr;
+                    if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
+                    UiSkin.Fill(new Rect(Mathf.Round(x - dot / 2), Mathf.Round(y - dot / 2), dot, dot), RingDot);
+                }
+            }
+
+            const int count = 4;
+            PlayKeyFanRules.FitShift(c.x, c.y, s, count, area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, bottom, out var sx, out var sy);
+            float size = PlayKeyFanRules.KeySize * s;
+            var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            var kinds = GestureCalmHud.KindColors;
+            for (int i = 0; i < count; i++)
+            {
+                PlayKeyFanRules.KeyCenter(i, count, out var dx, out var dy);
+                var r = new Rect(Mathf.Round(c.x + sx + dx * s - size / 2), Mathf.Round(c.y + sy + dy * s - size / 2), size, size);
+                var kind = (PhraseKind)i;
+                // 마우스로 눌러도 분다(아래 키 띠와 같은 행동).
+                bool hover = Hud.ClickArea(r, ClickAction.Note0 + i);
+                if (Event.current.type != EventType.Repaint) continue;
+                bool justPlayed = ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.25f;
+                UiSkin.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), justPlayed || hover ? UiSkin.Accent : UiSkin.Outline);
+                UiSkin.Fill(r, i < kinds.Length ? kinds[i] : UiSkin.NoteFill);
+                UiSkin.Fill(new Rect(r.x, r.yMax - 2 * s, r.width, 2 * s), UiSkin.KeyShade); // 키 판처럼 아래 두께
+                // 색 칸은 밝은 색이라 어두운 글씨(작업 규칙 10번 UI)
+                UiSkin.Label(new Rect(r.x, r.y - s, r.width, r.height), HabitatEvents.PhraseKeyLabel(kind), keyStyle, UiSkin.KeyText);
             }
         }
 
