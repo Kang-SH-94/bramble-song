@@ -60,6 +60,9 @@ namespace BrambleSong
         private readonly List<Actor> herd = new List<Actor>();
         private float herdProgress; // 길 위에서 앞 괴물이 간 거리(칸)
         private bool herdSpawned, herdGone, herdStartled, herdLured;
+        // 무리가 화면에 처음 보여 알렸는지. 무리는 화면 밖(위)에서 나타나 걸어오므로, 나타난 순간이 아니라
+        // 실제로 보일 때 알린다(안 보이는데 갑자기 설명이 뜨면 안 된다는 사용자 요청).
+        private bool herdAnnounced;
         private float herdPause; // 가락을 듣고 멈춰 서서 바라보는 남은 시간
         private Vector2 lastPlayer;
 
@@ -488,13 +491,14 @@ namespace BrambleSong
                 a.transform.position = target;
                 a.Moving = true;
                 a.WalkFps = herdStartled ? 12 : 6; // 걸음 빠르기와 애니메이션 속도를 맞춘다(작업 규칙 10번)
+                if (!herdAnnounced && ctrl.InView(target, 1f)) AnnounceHerd(ctrl);
                 nearest = Mathf.Min(nearest, Vector2.Distance(player, target));
             }
             if (allOut)
             {
                 herdGone = true;
                 foreach (var a in herd) a.gameObject.SetActive(false);
-                if (!herdLured && !herdStartled)
+                if (herdAnnounced && !herdLured && !herdStartled) // 본 적 없는 무리는 알리지 않는다
                     ctrl.Say(Hud.Text("event.herd.passed", "무리가 서식지를 빠져나갔어요."));
                 return;
             }
@@ -509,6 +513,15 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>무리가 화면에 처음 보였다: 알림 한 줄 + 처음 한 번 튜토리얼 카드(무엇인지, 어떻게 꾀는지).</summary>
+        private void AnnounceHerd(HabitatController ctrl)
+        {
+            herdAnnounced = true;
+            ctrl.Say(Hud.Format("event.herd.appear", "{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?", HintText.MonsterName(Plan.HerdSpecies)));
+            // 받는 곳: TutorialFlow.OnSignal(HerdSeen) → 한 번 카드 "tutorial.once.herd".
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.HerdSeen);
+        }
+
         private void SpawnHerd(HabitatController ctrl)
         {
             herdSpawned = true;
@@ -519,7 +532,7 @@ namespace BrambleSong
                 herd.Add(a);
             }
             AudioService.PlaySfx(SoundKeys.BushRustle, 0.8f);
-            ctrl.Say(Hud.Format("event.herd.appear", "{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?", HintText.MonsterName(Plan.HerdSpecies)));
+            // 나타났다는 알림은 무리가 화면에 보일 때 AnnounceHerd가 한다.
         }
 
         // ---------- 글자 화면 ----------

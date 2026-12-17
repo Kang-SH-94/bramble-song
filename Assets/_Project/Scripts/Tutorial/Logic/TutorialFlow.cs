@@ -23,6 +23,7 @@ namespace BrambleSong.Logic
         CompanionPicked = 8, // 오두막·목장에서 동료를 골랐다
         PanelOpened = 9,     // 마을 건물 창을 열었다
         ProbeEnded = 10,     // 악기 알아보기·달래기 창이 닫혔다(성공·실패·그만둠·멀어짐 모두)
+        HerdSeen = 11,       // 서식지 "지나가는 무리"가 처음 화면에 보였다
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -49,6 +50,7 @@ namespace BrambleSong.Logic
         FierceIntro = 1,  // 사나운 괴물: 동료가 싸우고 응원 연주, 동료가 없으면 도망
         CalmFailed = 2,   // 달아났을 때: 살금살금, 박자 지키기
         VillageIntro = 4, // 마을 건물 창을 처음 열었을 때
+        HerdIntro = 8,    // 지나가는 무리를 처음 봤을 때: 무엇인지, 살금살금 다가가 가락으로 꾀기
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -151,6 +153,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.FierceIntro: return Card("tutorial.once.fierce", "Cheer", TutorialScreen.Other);
                 case TutorialOnce.CalmFailed: return Card("tutorial.once.calm_failed", "Sneak", TutorialScreen.Other);
                 case TutorialOnce.VillageIntro: return Card("tutorial.once.village", null, TutorialScreen.Other);
+                case TutorialOnce.HerdIntro: return Card("tutorial.once.herd", "Sneak", TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -226,6 +229,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.FierceNoticed: return ShowOnce(TutorialOnce.FierceIntro);
                 case TutorialSignal.CalmFailed: return ShowOnce(TutorialOnce.CalmFailed);
                 case TutorialSignal.PanelOpened: return ShowOnce(TutorialOnce.VillageIntro);
+                case TutorialSignal.HerdSeen: return ShowOnce(TutorialOnce.HerdIntro);
             }
             var s = Data.Stage;
             switch (signal)
