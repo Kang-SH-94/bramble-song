@@ -41,6 +41,9 @@ namespace BrambleSong.Logic
         /// </summary>
         public int Grade = 1;
 
+        /// <summary>속성(풀·물·이끼·흙·바람·전기·바다·별). 표는 ElementRules 한 곳에 있다.</summary>
+        public LabiElement Element { get { return ElementRules.ElementOf(Id); } }
+
         // 키 글자는 OnGUI에서 매 프레임 쓰이므로 처음 한 번만 만들어 둔다 (매 프레임 문자열 합치기 금지).
         private string nameKey, descriptionKey, abilityKey;
         public string NameKey { get { return nameKey ?? (nameKey = "monster." + Id + ".name"); } }

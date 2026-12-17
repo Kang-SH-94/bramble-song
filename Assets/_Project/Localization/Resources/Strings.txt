@@ -1416,3 +1416,12 @@ boss.gate.companion	동료를 데려와요	bring a companion	仲間を連れて�
 boss.gate.concert	마을 무대에서 공연을 한 번 해 봐요	play one concert on the village stage	村のステージで一度演奏してみよう	先在村子舞台演出一次
 boss.gate.instrument	좋아하는 악기가 필요해요: {0}	needs its favorite instrument: {0}	好きな楽器が必要：{0}	需要它喜欢的乐器：{0}
 boss.gate.level	목동 Lv{0} 필요	Shepherd Lv{0} needed	牧者Lv{0}が必要	需要牧者Lv{0}
+# 라비 속성 (ElementRules)
+element.leaf.name	풀	Leaf	草	草
+element.water.name	물	Water	水	水
+element.moss.name	이끼	Moss	苔	苔
+element.earth.name	흙	Earth	土	土
+element.wind.name	바람	Wind	風	风
+element.electric.name	전기	Electric	電気	电
+element.sea.name	바다	Sea	海	海
+element.star.name	별	Star	星	星
