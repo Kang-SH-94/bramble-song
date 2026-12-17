@@ -2320,6 +2320,17 @@ namespace BrambleSong
             if (BrambleSong.Settings.GameSettings.ScreenShake) shakeLeft = Mathf.Max(shakeLeft, seconds);
         }
 
+        /// <summary>세계 자리 w가 지금 화면(카메라)에 margin 타일 안쪽까지 들어와 보이는지. 사건 설명을 보일 때만 띄우려고 쓴다.</summary>
+        public bool InView(Vector2 w, float margin)
+        {
+            var cam = root != null ? root.WorldCamera : null;
+            if (cam == null) return false;
+            float halfW = Units.ScreenWidth / 2f / Units.PixelsPerUnit - margin;
+            float halfH = Units.ScreenHeight / 2f / Units.PixelsPerUnit - margin;
+            Vector2 c = cam.transform.position;
+            return Mathf.Abs(w.x - c.x) <= halfW && Mathf.Abs(w.y - c.y) <= halfH;
+        }
+
         private void SnapCamera(bool instant)
         {
             var cam = root.WorldCamera;

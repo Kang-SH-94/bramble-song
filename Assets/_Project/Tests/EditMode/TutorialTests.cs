@@ -115,6 +115,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HerdIntroCardShowsOnceWhenHerdSeen()
+        {
+            // 지나가는 무리가 무엇인지 알 수 없다는 지적: 처음 보일 때 한 번만 카드로 알린다.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.HerdSeen));
+            Assert.AreEqual("tutorial.once.herd", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.HerdSeen), "두 번째는 안 뜬다");
+        }
+
+        [Test]
         public void BrokenSaveValueMeansDone()
         {
             var d = new TutorialData { Stage = (TutorialStage)77 };
