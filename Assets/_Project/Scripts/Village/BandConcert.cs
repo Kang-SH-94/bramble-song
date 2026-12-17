@@ -365,9 +365,8 @@ namespace BrambleSong.Village
             // 한 프레임에 누르고 뗀 키를 모두 판정한다(화음을 같은 프레임에 누르면 예전엔 키 하나만 읽혀 나머지가 놓침이 됐다).
             int downMask = PlayInput.RhythmPressedMask(KeyCount);
             int upMask = PlayInput.RhythmReleasedMask(KeyCount);
-            for (int key = 0; downMask != 0 && key < KeyCount; key++)
+            for (int key = RhythmKeyMask.Next(downMask, 0); key >= 0; key = RhythmKeyMask.Next(downMask, key + 1))
             {
-                if ((downMask & (1 << key)) == 0) continue;
                 int lane = Array.IndexOf(Columns, key);
                 if (lane < 0) continue;
                 LaneDown[lane] = true;
@@ -375,9 +374,8 @@ namespace BrambleSong.Village
                 if (j != BandJudge.None) MarkHit(lane, j, t);
                 timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
             }
-            for (int key = 0; upMask != 0 && key < KeyCount; key++)
+            for (int key = RhythmKeyMask.Next(upMask, 0); key >= 0; key = RhythmKeyMask.Next(upMask, key + 1))
             {
-                if ((upMask & (1 << key)) == 0) continue;
                 int lane = Array.IndexOf(Columns, key);
                 if (lane < 0) continue;
                 LaneDown[lane] = false;
