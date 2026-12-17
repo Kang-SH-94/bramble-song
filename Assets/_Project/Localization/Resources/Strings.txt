@@ -1064,6 +1064,7 @@ band.reward.line	오늘 보상 약 +{0}멜 × 랭크(C 0.6 ~ SSS 1.5) × 난이�
 band.hud.combo	{0} 콤보	{0} Combo	{0} コンボ	{0} 连击
 band.hud.ready	준비…	Ready…	準備…	准备…
 band.hud.stop	멈추기	Stop	やめる	停止
+band.window.stage	무대	Stage	ステージ	舞台
 band.judge.perfect	완벽	Perfect	パーフェクト	完美
 band.judge.good	좋아요	Good	グッド	不错
 band.judge.hold	끝까지!	Held!	ホールド!	坚持!
