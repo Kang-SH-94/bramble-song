@@ -1203,3 +1203,7 @@ tame.result.ranch	목장에 두면 하루	At the ranch, daily	牧場で1日	放�
 tame.result.ranch_value	{0}멜	{0} Mel	{0}メル	{0}梅尔
 tame.result.ranch_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
+village.report.card_income	목장 수입	Ranch income	牧場の収入	牧场收入
+village.report.card_trained	훈련 레벨 업	Training level-ups	訓練でレベルアップ	训练升级
+village.report.hatched_title	알에서 나온 라비	Hatched Labi	生まれたラビ	孵化的拉比
+village.report.ranch_title	목장 친구들	Ranch friends	牧場のなかま	牧场伙伴
