@@ -32,6 +32,24 @@ namespace BrambleSong.Logic
             toBar = Math.Max(fromBar, Math.Min(bars, toBar));
         }
 
+        /// <summary>
+        /// 연습 탭 칸 한 줄에서 칸(마디)을 누를 때의 구간. 한 칸만 골라 둔 상태에서 다른 칸을 누르면 그 사이 전부,
+        /// 그 밖(이미 여러 칸을 골랐거나 같은 칸을 다시 누름)에는 누른 칸 하나만 고른다.
+        /// 왜: "시작 마디/끝 마디" 두 줄 버튼은 무슨 뜻인지 모르겠다는 소감(12-17). 칸 한 줄을 차례로 누르는 것만으로 고르게 한다.
+        /// </summary>
+        public static void PickBar(int bar, ref int fromBar, ref int toBar)
+        {
+            if (fromBar == toBar && bar != fromBar)
+            {
+                int a = Math.Min(fromBar, bar), b = Math.Max(fromBar, bar);
+                fromBar = a;
+                toBar = b;
+                return;
+            }
+            fromBar = bar;
+            toBar = bar;
+        }
+
         /// <summary>구간 첫 칸(포함).</summary>
         public static int FirstStep(int fromBar)
         {

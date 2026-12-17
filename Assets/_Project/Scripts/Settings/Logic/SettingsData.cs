@@ -51,6 +51,9 @@ namespace BrambleSong.Logic
         /// <summary>박자 맞춰 보기를 한 번 했는지(또는 열고 닫았는지). false면 첫 공연 전에 한 번 띄운다. 끝에 덧붙인 칸이라 옛 설정 파일은 false로 읽힌다.</summary>
         public bool CalibrationDone;
 
+        /// <summary>무대를 지은 뒤 박자 맞춰 보기를 한 번 띄웠는지(StageCalibrationRules). 끝에 덧붙인 칸이라 옛 설정 파일은 false로 읽혀, 이미 맞춰 본 사람도 무대에서 한 번 더 맞춘다.</summary>
+        public bool StageCalibrationAsked;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();

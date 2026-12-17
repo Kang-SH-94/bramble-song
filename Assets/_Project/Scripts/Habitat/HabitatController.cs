@@ -30,6 +30,8 @@ namespace BrambleSong
         public bool Done;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
         public bool IsTrailDen;
+        /// <summary>흔적 길 끝 덤불에 흔적 우두머리가 숨었는지(출현 조건을 채웠을 때만, TrailBossRules.Gate).</summary>
+        public bool IsBossDen;
         /// <summary>가락에 답해 흔들리는 시각(게임 시간)까지.</summary>
         public float RustleUntil;
         /// <summary>바닥 단서 그림(없으면 null).</summary>
@@ -1444,6 +1446,44 @@ namespace BrambleSong
             den.TargetId = Trail.Plan.SpeciesId;
             den.IsTrailDen = true;
             den.Done = false;
+            DecideTrailBoss(den);
+        }
+
+        /// <summary>
+        /// 흔적 끝 덤불에 우두머리가 나올지 정한다. 조건이 모자라면 보통 라비가 숨고, 덤불 위에 모자란 조건 하나를 띄운다.
+        /// </summary>
+        // 시험용(F10): 우두머리 출현 조건 무시. 에디터·개발 빌드의 시험 키로만 켠다.
+        private bool devBossAnyway;
+
+        private void DecideTrailBoss(BushSpot den)
+        {
+            den.IsBossDen = false;
+            if (!TrailBossRules.Enabled) return;
+            var spec = MonsterCatalog.Get(den.TargetId);
+            bool tutorialDone = !Tutorial.Enabled || Tutorial.Flow.IsDone;
+            int companions = 0;
+            for (int i = 0; i < Companions.Count; i++) if (!Companions[i].Down) companions++;
+            bool owns = spec != null && save.OwnedInstruments.Contains(spec.LikedInstrument);
+            var gate = TrailBossRules.Gate(Habitat.Id, tutorialDone, companions, save.ConcertsDone, owns, ShepherdLevelRules.Level(save));
+            if (devBossAnyway) gate = BossGate.Ready;
+            PlayJournal.Write("보스", "출현 조건 " + gate);
+            var top = den.Pos + Vector2.up * 1.2f;
+            if (gate == BossGate.Ready)
+            {
+                den.IsBossDen = true;
+                SayAt(Hud.Text("boss.gate.ready", "흔적 끝 덤불에서 큰 기척이 느껴져요. 흔적 우두머리예요!"), top);
+                return;
+            }
+            string why;
+            switch (gate)
+            {
+                case BossGate.Tutorial: why = Hud.Text("boss.gate.tutorial", "튜토리얼을 먼저 마쳐요"); break;
+                case BossGate.Companion: why = Hud.Text("boss.gate.companion", "동료를 데려와요"); break;
+                case BossGate.Concert: why = Hud.Text("boss.gate.concert", "마을 무대에서 공연을 한 번 해 봐요"); break;
+                case BossGate.Instrument: why = Hud.Format("boss.gate.instrument", "좋아하는 악기가 필요해요: {0}", HintText.InstrumentName(spec.LikedInstrument)); break;
+                default: why = Hud.Format("boss.gate.level", "목동 Lv{0} 필요", TrailBossRules.RequiredLevel(Habitat.Id)); break;
+            }
+            SayAt(Hud.Format("boss.gate.hidden", "이 흔적의 주인은 아직 모습을 드러내지 않아요 ({0})", why), top);
         }
 
         // ---------- 막힌 자리 ----------
@@ -2054,7 +2094,7 @@ namespace BrambleSong
             calmHeadline = null; // 지난 달래기의 소식이 다음 대기 화면에 남지 않게
             CalmInstrument = instrument;
             // 흔적 길 끝 라비는 "흔적 우두머리": 보스전(동료 합주)으로 테이밍한다. 멈췄다 다시 열 때(일시정지)는 상태를 이어 간다.
-            if (Boss == null && TrailBossRules.Enabled && ActiveBush != null && ActiveBush.IsTrailDen)
+            if (Boss == null && TrailBossRules.Enabled && ActiveBush != null && ActiveBush.IsTrailDen && ActiveBush.IsBossDen)
             {
                 Boss = new BossDuelState(Habitat.Id, FirstCompanionSpecies());
                 SayAt(Hud.Text("boss.appear", "흔적 우두머리가 나타났어요! 기세를 꺾으면 친구가 돼요."), ActiveBush.Pos + Vector2.up * 1.2f);
@@ -2583,7 +2623,7 @@ namespace BrambleSong
                 HearSong(HabitatEventKind.None);
             }
             var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
-            if (trailDen && TrailBossRules.Enabled)
+            if (trailDen && TrailBossRules.Enabled && ActiveBush.IsBossDen)
             {
                 TrailBossRules.ApplyStats(m);
                 Reward(Hud.Text("boss.won", "우두머리가 마음을 열었어요!"));
@@ -3285,6 +3325,13 @@ namespace BrambleSong
                 bool ok = Trail != null && Trail.NextUnreadPos(out at);
                 if (ok) Player.transform.position = at + new Vector2(0, -1.2f);
                 Say(ok ? "[시험] 다음 흔적 앞으로 왔어요." : "[시험] 지금 따라갈 흔적이 없어요.");
+            }
+            if (k.f10Key.wasPressedThisFrame)
+            {
+                // 우두머리 출현 조건 무시(시험용, 잠금 규칙을 새로 만들면 시험 길도 둔다). 이미 끝난 흔적이면 그 덤불도 다시 정한다.
+                devBossAnyway = !devBossAnyway;
+                Say(devBossAnyway ? "[시험] 우두머리 출현 조건을 무시해요." : "[시험] 우두머리 출현 조건을 다시 따져요.");
+                if (Trail != null && Trail.Finished) DecideTrailBoss(Bushes[Trail.Plan.DenSpotIndex]);
             }
             if (k.f7Key.wasPressedThisFrame)
             {

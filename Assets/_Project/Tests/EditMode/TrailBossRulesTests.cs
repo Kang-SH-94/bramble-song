@@ -176,6 +176,27 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void BossLevelFollowsHabitatUnlockTable()
+        {
+            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Glade) + 2, TrailBossRules.RequiredLevel(HabitatId.Glade));
+            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Cave) + 2, TrailBossRules.RequiredLevel(HabitatId.Cave));
+            Assert.Less(TrailBossRules.RequiredLevel(HabitatId.Glade), TrailBossRules.RequiredLevel(HabitatId.Spring));
+            Assert.Less(TrailBossRules.RequiredLevel(HabitatId.Swamp), TrailBossRules.RequiredLevel(HabitatId.Cave));
+        }
+
+        [Test]
+        public void GateReportsFirstMissingStep()
+        {
+            int lv = TrailBossRules.RequiredLevel(HabitatId.Spring);
+            Assert.AreEqual(BossGate.Tutorial, TrailBossRules.Gate(HabitatId.Spring, false, 0, 0, false, 1));
+            Assert.AreEqual(BossGate.Companion, TrailBossRules.Gate(HabitatId.Spring, true, 0, 0, false, 1));
+            Assert.AreEqual(BossGate.Concert, TrailBossRules.Gate(HabitatId.Spring, true, 1, 0, false, 1));
+            Assert.AreEqual(BossGate.Instrument, TrailBossRules.Gate(HabitatId.Spring, true, 1, 1, false, 1));
+            Assert.AreEqual(BossGate.Level, TrailBossRules.Gate(HabitatId.Spring, true, 1, 1, true, lv - 1));
+            Assert.AreEqual(BossGate.Ready, TrailBossRules.Gate(HabitatId.Spring, true, 1, 1, true, lv));
+        }
+
+        [Test]
         public void EverySpeciesHasSkillNameInAllLanguages()
         {
             string path = FindStrings();
