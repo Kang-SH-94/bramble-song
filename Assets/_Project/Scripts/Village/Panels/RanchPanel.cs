@@ -21,7 +21,10 @@ namespace BrambleSong.Village
         private readonly List<string> rowTexts = new List<string>();
         private readonly List<string> moodTexts = new List<string>();
         private readonly List<string> foodLabels = new List<string>();
-        private readonly List<string> statTexts = new List<string>();
+        // 능력치 칸(아이콘 + 숫자)에 쓰는 숫자 글. 한 줄 글("체력 3 · 힘 2 …")은 칸 구분이 안 돼 아이콘 칸으로 바꿨다(12-17).
+        private readonly List<string> hpTexts = new List<string>();
+        private readonly List<string> attackTexts = new List<string>();
+        private readonly List<string> speedTexts = new List<string>();
         private readonly List<string> incomeTexts = new List<string>();
         private readonly List<string> levelTexts = new List<string>();
         private readonly List<string> sellLabels = new List<string>();
@@ -81,7 +84,9 @@ namespace BrambleSong.Village
             tonight = VillageText.Format("village.ranch.tonight", "오늘 밤 +{0}", DayFlow.TotalIncome(save));
             var areas = Ctx.Root.RanchAreas();
             rowTexts.Clear();
-            statTexts.Clear();
+            hpTexts.Clear();
+            attackTexts.Clear();
+            speedTexts.Clear();
             incomeTexts.Clear();
             moodTexts.Clear();
             happyFlags.Clear();
@@ -102,7 +107,9 @@ namespace BrambleSong.Village
                     mood = VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
                         HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
                 rowTexts.Add(VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""));
-                statTexts.Add(VillageText.Format("village.ranch.stats", "체력 {0} · 힘 {1} · 빠르기 {2}", m.Hp, m.Attack, m.Speed));
+                hpTexts.Add(m.Hp.ToString());
+                attackTexts.Add(m.Attack.ToString());
+                speedTexts.Add(m.Speed.ToString());
                 incomeTexts.Add(VillageText.Format("village.ranch.income_day", "+{0} /일", income));
                 levelTexts.Add(VillageText.Format("village.level", "{0}레벨", m.Level));
                 moodTexts.Add(mood);
@@ -170,10 +177,14 @@ namespace BrambleSong.Village
                 float nameW = VillageGui.TextWidth(rowTexts[i], VillageGui.BodySize, true);
                 VillageGui.Label(new Rect(tx, card.y + 3 * s, nameW + 2 * s, 18 * s), rowTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
                 VillageGui.Label(new Rect(tx + nameW + 6 * s, card.y + 3 * s, 60 * s, 18 * s), levelTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Gold);
-                float iw = VillageGui.TextWidth(incomeTexts[i]) + 14 * s;
-                VillageGui.Chip(tx + textW - iw, new Rect(tx, card.y + 3 * s, textW, 18 * s), VillageGui.CoinIcon, incomeTexts[i]);
-                VillageGui.Label(new Rect(tx, card.y + 20 * s, textW, 16 * s), statTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-                VillageGui.Label(new Rect(tx, card.y + 37 * s, textW, 16 * s), moodTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, happyFlags[i] ? VillageGui.Good : VillageGui.Dim);
+                // 능력치·수입은 하나씩 테 두른 칸(아이콘 + 숫자)으로: 체력·힘·빠르기, 오른쪽 끝에 하루 수입.
+                float sy = card.y + 21 * s;
+                float sx = VillageGui.ChipBox(tx, sy, 16 * s, "icon.hud.hp", hpTexts[i]);
+                sx = VillageGui.ChipBox(sx, sy, 16 * s, "icon.hud.power", attackTexts[i]);
+                VillageGui.ChipBox(sx, sy, 16 * s, "icon.hud.speed", speedTexts[i]);
+                float iw = VillageGui.ChipBoxWidth(incomeTexts[i]);
+                VillageGui.ChipBox(tx + textW - iw, card.y + 3 * s, 18 * s, VillageGui.CoinIcon, incomeTexts[i]);
+                VillageGui.Label(new Rect(tx, card.y + 39 * s, textW, 16 * s), moodTexts[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, happyFlags[i] ? VillageGui.Good : VillageGui.Dim);
 
                 // 오늘 서식지에서 쓰러진 괴물은 그날은 쉰다(동료로 못 고른다). 이미 동료였다면 빼기만 할 수 있다.
                 bool downed = Ctx.Root.Day.DownedToday.Contains(m.Id);

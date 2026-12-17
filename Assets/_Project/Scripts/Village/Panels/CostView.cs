@@ -10,6 +10,10 @@ namespace BrambleSong.Village
         public readonly string[] Icons = new string[MaxParts];
         public readonly string[] Texts = new string[MaxParts];
         public readonly bool[] Enough = new bool[MaxParts];
+        /// <summary>이름만("나무"), 수만("6/8"), 채움 비율(막대). 건물 칸이 줄마다 이름·수·막대를 따로 그릴 때 쓴다.</summary>
+        public readonly string[] Names = new string[MaxParts];
+        public readonly string[] Counts = new string[MaxParts];
+        public readonly float[] Ratios = new float[MaxParts];
         public int Count;
         /// <summary>모자란 것의 이름(이유 글에 쓴다). 다 있으면 null.</summary>
         public string FirstShortName;
@@ -35,7 +39,10 @@ namespace BrambleSong.Village
         {
             if (Count >= MaxParts) return;
             Icons[Count] = icon;
-            Texts[Count] = name + " " + have + "/" + need;
+            Names[Count] = name;
+            Counts[Count] = have + "/" + need;
+            Texts[Count] = name + " " + Counts[Count];
+            Ratios[Count] = need <= 0 ? 1f : (float)have / need;
             Enough[Count] = have >= need;
             if (have < need && FirstShortName == null) FirstShortName = name;
             Count++;
