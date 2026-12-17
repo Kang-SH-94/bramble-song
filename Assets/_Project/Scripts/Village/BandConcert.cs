@@ -511,7 +511,8 @@ namespace BrambleSong.Village
             string medText = med > 0 ? "+" + med : med.ToString();
             ResultNotes.Add(VillageText.Format("band.result.timing", "누른 때 {0}ms · 흔들림 ±{1}ms", medText, (int)Math.Round(sum.SpreadMs)));
             // 추천 줄: 치우친 만큼(약 Nms)과 "지금 값 → 새 값"을 같이 보여 준다. 새 값만 적으면 누른 때(-24)와 동떨어진 숫자(-150)로 보였다.
-            var advice = BandTimingLog.Advise(sum, BrambleSong.Settings.GameSettings.AudioOffsetMs);
+            // 결과로 소리 맞춤을 추천하는 것은 꺼 두었다(BandTimingLog.OffsetAdviceEnabled 주석: 화면 보고 치면 추천이 끝값까지 밀린다).
+            var advice = BandTimingLog.OffsetAdviceEnabled ? BandTimingLog.Advise(sum, BrambleSong.Settings.GameSettings.AudioOffsetMs) : null;
             if (advice.HasValue)
             {
                 var a = advice.Value;
