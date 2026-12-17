@@ -83,6 +83,8 @@ RULES = [
     ("level.unlock.", 182), ("level.window.level", 230), ("level.window.title", 600), ("level.window.close", 112),
     ("level.window.", 260), ("level.src.tame_value", 88), ("level.src.first_value", 88), ("level.src.concert_value", 88), ("level.src.", 180),
     # 지도 잠긴 카드(MapScreen.DrawLockedCard): 카드 460 - 조건 줄 여백 90 = 370, 진행 칸 "지금 Lv4" 60, "열 조건 2/3" 120.
+    # 새 지도 창 지역 줄 아래 글(Habitat/RegionMapPanel): 가운데 판 314 - 줄 여백 36 - 점 자리 32 - 오른쪽 10 = 236, "내 위치" 몫을 빼 200.
+    ("map.region.need.", 200), ("map.region.visited", 200), ("map.region.not_visited", 200), ("map.region.unknown", 200),
     ("map.unlock.count", 120), ("map.unlock.level_now", 80), ("map.unlock.no_instrument", 120), ("map.unlock.opened", 900), ("map.unlock.cant_go", 900),
     ("map.unlock.", 370), ("zone.side.habitat_locked", 600),
     ("village.workshop.upgrade", 84 - 8), ("village.workshop.grade_max", 300), ("village.workshop.grade_next", 420),

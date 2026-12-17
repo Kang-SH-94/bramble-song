@@ -303,15 +303,20 @@ namespace BrambleSong
             for (int c = 0; c < conds.Length; c++)
             {
                 bool ok = HabitatUnlockRules.Met(save, conds[c]);
-                var row = new Rect(r.x + 14 * s, y, r.width - 28 * s, 26 * s);
+                string p = ProgressText(save, conds[c]);
+                float pw = p != null ? Hud.TextWidth(p, prog) + 12 * s : 0;
+                string text = CondText(conds[c]);
+                float textW = r.width - 28 * s - 30 * s - pw;
+                // 조건 글이 길면(번역 등) 칸 높이를 글에 맞춰 늘린다. 고정 높이면 글이 칸 밖으로 넘친다(옛 지도 샘가 칸 지적).
+                float textH = Mathf.Max(16 * s, Hud.TextHeight(text, line, textW));
+                var row = new Rect(r.x + 14 * s, y, r.width - 28 * s, textH + 10 * s);
+                if (row.yMax > r.yMax - 6 * s) break; // 판 밖으로는 그리지 않는다
                 Hud.Fill(row, UiSkin.SectionFill);
                 DrawOutline(row, s, UiSkin.Line);
                 UiSkin.Icon(new Rect(row.x + 8 * s, row.y + 9 * s, 8 * s, 8 * s), ok ? UiIcon.Check : UiIcon.Ring, ok ? UiSkin.Good : UiSkin.Dim);
-                string p = ProgressText(save, conds[c]);
-                float pw = p != null ? Hud.TextWidth(p, prog) + 12 * s : 0;
-                UiSkin.Label(new Rect(row.x + 22 * s, row.y + 5 * s, row.width - 30 * s - pw, 16 * s), CondText(conds[c]), line, UiSkin.Text);
+                UiSkin.Label(new Rect(row.x + 22 * s, row.y + 5 * s, textW, textH), text, line, UiSkin.Text);
                 if (p != null) UiSkin.Label(new Rect(row.x + 8 * s, row.y + 5 * s, row.width - 16 * s, 16 * s), p, prog, ok ? UiSkin.Good : UiSkin.Accent);
-                y += 32 * s;
+                y = row.yMax + 6 * s;
             }
         }
 
