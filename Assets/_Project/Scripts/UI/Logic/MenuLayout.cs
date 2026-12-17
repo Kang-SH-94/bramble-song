@@ -145,6 +145,23 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>화면 아래 가운데의 안내 줄.</summary>
+        /// <summary>
+        /// 메뉴 줄 옆 확인 안내 칸("한 번 더 누르면…")의 자리. 판 오른쪽에 그 줄과 같은 높이로, 안 되면 왼쪽, 그래도 안 되면 판 위.
+        /// 화면 안, 아래 키 안내 띠(barTop) 위에만 놓는다.
+        /// 왜: 판 아래에 두면 해상도에 따라 아래 키 안내 띠에 가려 "새로 시작" 경고가 안 보였다(사용자 지적, 12-17).
+        /// </summary>
+        public static UiRect SideNote(UiRect panel, UiRect row, int noteW, int noteH, int screenW, int barTop)
+        {
+            const int gap = 10;
+            int y = row.Y + row.H / 2 - noteH / 2;
+            if (y + noteH > barTop - 4) y = barTop - 4 - noteH;
+            if (y < Margin) y = Margin;
+            if (panel.Right + gap + noteW <= screenW - Margin) return new UiRect(panel.Right + gap, y, noteW, noteH);
+            if (panel.X - gap - noteW >= Margin) return new UiRect(panel.X - gap - noteW, y, noteW, noteH);
+            int x = System.Math.Max(Margin, System.Math.Min(screenW - Margin - noteW, panel.X + panel.W / 2 - noteW / 2));
+            return new UiRect(x, System.Math.Max(Margin, panel.Y - gap - noteH), noteW, noteH);
+        }
+
         public static UiRect BottomBar(int screenW, int screenH)
         {
             return new UiRect(Margin, screenH - Margin - FooterHeight, screenW - Margin * 2, FooterHeight);

@@ -82,5 +82,24 @@ namespace BrambleSong.Tests
             Assert.GreaterOrEqual(y, 264f + 2, "정보 칸 아래로 내려가야 한다");
             Assert.IsFalse(y < 140 && y + 118 > 80, "앞 말풍선과도 겹치면 안 된다");
         }
+
+        [Test]
+        public void GainPopupMovesAboveTrailBubble()
+        {
+            // 흔적 말풍선 뒤에 "갈대 +2" 알림이 가려졌다(사용자 지적, 12-17). 말풍선을 먼저 적으면 얻은 것 알림은 그 위로 간다.
+            var a = new BubbleAvoidRules();
+            a.Reserve(400, 300, 220, 60);            // 흔적 말풍선(목동 머리 위)
+            float y = a.PlaceY(470, 320, 90, 36, 0, 2);
+            Assert.LessOrEqual(y + 36 + 2, 300f, "알림이 말풍선 위에 와야 한다");
+            a.Reserve(470, y, 90, 36);
+            float y2 = a.PlaceY(480, 320, 90, 36, 0, 2);
+            Assert.IsFalse(y2 < y + 36 && y2 + 36 > y, "알림끼리도 겹치지 않는다");
+        }
+
+        [Test]
+        public void CapacityAlsoHoldsGainPopups()
+        {
+            Assert.GreaterOrEqual(BubbleAvoidRules.Capacity, 3 + 4 + 1 + WorldNoticeLog.Capacity + GainPopupLog.MaxPopups);
+        }
 }
 }

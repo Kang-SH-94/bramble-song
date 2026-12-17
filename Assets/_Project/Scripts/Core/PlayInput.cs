@@ -116,6 +116,32 @@ namespace BrambleSong
             return -1;
         }
 
+        /// <summary>
+        /// 리듬 키 앞 keyCount개 중 이번 프레임에 누른 키 모두를 비트로(1 &lt;&lt; 키 번호). 없으면 0.
+        /// 왜: RhythmPressedFor는 한 프레임에 키 하나만 돌려준다. 공연의 동시 노트(화음)를 같은 프레임에 함께 누르면
+        ///     둘째 키가 사라져 놓침이 됐다. 빽빽한 곡·낮은 프레임(30)일수록 잦다. 공연·달래기·노래 테스트가 이 함수로 모든 키를 판정한다(RhythmKeyMask로 하나씩 꺼냄).
+        /// </summary>
+        public static int RhythmPressedMask(int keyCount)
+        {
+            var keys = GameInput.Rhythm;
+            int n = keys == null ? 0 : System.Math.Min(keyCount, keys.Length);
+            int mask = 0;
+            for (int i = 0; i < n; i++)
+                if (keys[i].WasPressedThisFrame() || Clicked(ClickAction.Rhythm0 + i)) mask |= 1 << i;
+            return mask;
+        }
+
+        /// <summary>리듬 키 앞 keyCount개 중 이번 프레임에 뗀 키 모두를 비트로. 없으면 0(홀드 여러 개를 같은 프레임에 떼도 다 센다).</summary>
+        public static int RhythmReleasedMask(int keyCount)
+        {
+            var keys = GameInput.Rhythm;
+            int n = keys == null ? 0 : System.Math.Min(keyCount, keys.Length);
+            int mask = 0;
+            for (int i = 0; i < n; i++)
+                if (keys[i].WasReleasedThisFrame()) mask |= 1 << i;
+            return mask;
+        }
+
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }
         public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame() || Clicked(ClickAction.Interact); } }
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }

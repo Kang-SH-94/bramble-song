@@ -1,4 +1,4 @@
-// 역할: 꾸민 완성곡(빠르기 3단계·파트 음색)을 만든다. 원래 악보를 복사해 빠르기와 음색만 바꾸고, 갈래 소리 키에 꼬리표를 붙인다.
+// 역할: 꾸민 완성곡(빠르기 5단계·파트 음색)을 만든다. 원래 악보를 복사해 빠르기와 음색만 바꾸고, 갈래 소리 키에 꼬리표를 붙인다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 게임 안에서 갈래를 다시 그리는 BandStemVariants와 공연(BandConcert)이 부른다.
 //       EditMode 테스트 BandScoreVariantTests.
 // 왜: 사용자 결정 — 열린 곡은 빠르기(느리게·보통·빠르게)와 파트 악기 음색을 바꿀 수 있게. 미리 만든 갈래를 빠르게 트는 것
@@ -9,20 +9,39 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
-    /// <summary>공연 빠르기 3단계. 숫자는 저장(BandSongStyle.Tempo·BandRecord.Tempo)에 들어가므로 바꾸지 않는다. 0 = 보통(옛 저장 기본값).</summary>
+    /// <summary>
+    /// 공연 빠르기 5단계. 숫자는 저장(BandSongStyle.Tempo·BandRecord.Tempo)에 들어가므로 바꾸지 않고 끝에만 더한다. 0 = 보통(옛 저장 기본값).
+    /// 3·4(더 빠르게 130%·아주 빠르게 150%)는 사용자 요청(12-17, "100%보다 더 올릴 수 있게")으로 더했다.
+    /// 싱크: 빠르기를 바꾼 곡은 재생 속도를 올리는 게 아니라 그 빠르기로 갈래를 새로 그린다(BandScoreVariant.Make).
+    ///       박 위치는 박 단위 그대로라 음 시각 = 박 × 60/BPM으로 연속 계산되어 곡이 길어도 박이 밀리지 않는다(BandTempoSyncTests).
+    /// </summary>
     public static class BandTempo
     {
-        public const int Normal = 0, Slow = 1, Fast = 2;
-        public const int Count = 3;
-        /// <summary>화면에 놓는 순서(느리게 · 보통 · 빠르게).</summary>
+        public const int Normal = 0, Slow = 1, Fast = 2, Faster = 3, Fastest = 4;
+        public const int Count = 5;
+        /// <summary>화면에 놓는 순서(느리게 · 보통 · 빠르게 · 더 빠르게 · 아주 빠르게).</summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표
-        public static readonly int[] DisplayOrder = { Slow, Normal, Fast };
+        public static readonly int[] DisplayOrder = { Slow, Normal, Fast, Faster, Fastest };
 
-        /// <summary>곡 빠르기 배율. 느리게 0.85, 빠르게 1.15 — 박이 또렷이 다르게 느껴지되 곡 느낌은 남는 폭.</summary>
+        /// <summary>
+        /// 곡 빠르기 배율. 느리게 0.85, 빠르게 1.15, 더 빠르게 1.3, 아주 빠르게 1.5.
+        /// 1.5에서 멈춘 까닭: "빠르게 도전"(1.5배)과 겹치면 2.25배가 된다. 그보다 빠르면 마스터 16분음표가
+        /// 같은 길 최소 간격(BandChartLimits.MinSameLaneGap)에 걸려 노트가 깎이기 시작한다.
+        /// </summary>
         public static double Scale(int tempo)
         {
-            return tempo == Slow ? 0.85 : tempo == Fast ? 1.15 : 1.0;
+            switch (tempo)
+            {
+                case Slow: return 0.85;
+                case Fast: return 1.15;
+                case Faster: return 1.3;
+                case Fastest: return 1.5;
+                default: return 1.0;
+            }
         }
+
+        /// <summary>가장 빠른 배율(테스트·한계 계산용).</summary>
+        public const double MaxScale = 1.5;
 
         public static int Clamp(int tempo) { return tempo >= 0 && tempo < Count ? tempo : Normal; }
     }

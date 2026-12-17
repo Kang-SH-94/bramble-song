@@ -1263,7 +1263,7 @@ namespace BrambleSong
             switch (id.Value)
             {
                 case SongId.Wind: WindSong = true; break;
-                case SongId.Plenty: plentyBonus = 1; break;
+                case SongId.Plenty: plentyBonus = SongRules.PlentyBonus; break;
                 case SongId.Moon: MoonSong = true; break;
                 case SongId.Echo: break; // EchoCallsTraced가 이미 라비를 숨겼다
             }
@@ -1616,12 +1616,16 @@ namespace BrambleSong
         /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
         private bool SomethingHears(Vector2 p)
         {
+            // 판단은 PromptKeyRules.ShowPlayPrompt 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
             float range = (float)HabitatPhraseBook.HearRange;
-            if (Trail != null && Trail.NearestReadable(p, range) >= 0) return true;
-            if (Events != null && (Events.HerdLurable || Events.LostNear(p) || Events.FireflyNear(p))) return true;
+            bool trail = Trail != null && Trail.NearestReadable(p, range) >= 0;
+            double herd = Events != null ? Events.LurableHerdDistance(p) : double.MaxValue;
+            bool lost = Events != null && Events.LostNear(p);
+            bool firefly = Events != null && Events.FireflyNear(p);
+            double bush = double.MaxValue;
             foreach (var b in Bushes)
-                if (BushHasSomething(b) && Vector2.Distance(p, b.Pos) < range) return true;
-            return false;
+                if (BushHasSomething(b)) bush = System.Math.Min(bush, Vector2.Distance(p, b.Pos));
+            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush);
         }
 
         private void MovePlayer(float dt)
@@ -2285,10 +2289,12 @@ namespace BrambleSong
 
             if (tick.HoldDone) Judge(Judgement.HoldDone, 0);
             // 길게 누르는 몸짓: 키를 떼면 끝까지 이었는지 본다. 일찍 떼면 이어지던 음도 그때 부드럽게 줄인다.
-            if (Session.Holding != null)
+            // 한 프레임에 뗀 키를 모두 본다. 예전엔 가장 앞 번호 키 하나만 읽어, 다른 키와 같은 프레임에 홀드 키를 떼면
+            // 그 뗌이 사라져 홀드가 끝까지 이어진 것처럼 남았다(동시 입력 버그). Release는 홀드 키가 아니면 무시한다.
+            int releasedMask = Session.Holding != null ? PlayInput.RhythmReleasedMask(Session.KeyCount) : 0;
+            for (int released = RhythmKeyMask.Next(releasedMask, 0); released >= 0; released = RhythmKeyMask.Next(releasedMask, released + 1))
             {
-                int released = PlayInput.RhythmReleasedFor(Session.KeyCount);
-                if (released >= 0)
+                if (Session.Holding == null) break;
                 {
                     var ro = Session.Release(released, now);
                     calmTiming.Release(Session, released, now, ro.Judgement);
@@ -2308,8 +2314,19 @@ namespace BrambleSong
             // 흔적 우두머리: 합주 게이지가 차면 응원 키(기본 Space)로 동료 스킬을 쓴다.
             if (Boss != null && PlayInput.Cheer) CastBossSkill(now);
             // 몸짓 방식은 악기 키 수(4·6·8)만큼 읽는다. 줄 방식은 늘 4줄.
-            int k = PlayInput.RhythmPressedFor(Session.Style == CalmStyle.GestureAnswer ? Session.KeyCount : 4);
-            if (k < 0) return;
+            // 한 프레임에 누른 키를 모두 판정한다(키 번호 순). 예전엔 키 하나만 읽어 같은 프레임에 누른 둘째 키가 사라졌다(동시 입력 버그).
+            int pressedMask = PlayInput.RhythmPressedMask(Session.Style == CalmStyle.GestureAnswer ? Session.KeyCount : 4);
+            for (int k = RhythmKeyMask.Next(pressedMask, 0); k >= 0; k = RhythmKeyMask.Next(pressedMask, k + 1))
+            {
+                CalmPress(k, now);
+                // 실패·성공으로 판이 끝나면(Session = null 등) 남은 키는 버린다(비워진 상태를 이어 쓰지 않게).
+                if (Session == null || Session.IsFailed || Session.IsCompleted) return;
+            }
+        }
+
+        /// <summary>달래기 키 하나를 판정하고 소리·효과를 낸다. UpdateCalm이 이번 프레임에 눌린 키마다 부른다.</summary>
+        private void CalmPress(int k, double now)
+        {
             LastLane = k;
             LastLaneAt = Elapsed;
             bool gesture = Session.Style == CalmStyle.GestureAnswer;
@@ -3269,8 +3286,8 @@ namespace BrambleSong
                 if (AbilityRules.LeaveGift(c.Spec.Ability, out gift))
                 {
                     // 이슬달팽이(이끼)·조약돌두더지(돌): 나올 때 재료 하나를 가져온다.
-                    save.AddMaterial(gift, 1);
-                    summary.Materials[(int)gift] += 1;
+                    save.AddMaterial(gift, AbilityRules.GiftAmount);
+                    summary.Materials[(int)gift] += AbilityRules.GiftAmount;
                 }
                 int ups = c.Monster.GainExp(exp, random);
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);

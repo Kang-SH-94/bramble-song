@@ -746,7 +746,9 @@ namespace BrambleSong.Logic
             o.TasteCount = lastTasteCount;
             LastFreeAt = now;
             Remember(kind, now);
-            double gain = dislikes > 0 ? 0 : NoteGain() * (GestureRules.FreeGain + GestureRules.FreeLikeGain * likes);
+            // 속성이 좋아하는 가락(ElementRules, 기능 스위치가 켜졌을 때만)은 좋아함 반 개만큼 더 찬다.
+            double elementLike = ElementRules.Enabled && spec != null ? ElementRules.FavoriteBonus(spec.Element, kind) : 0;
+            double gain = dislikes > 0 ? 0 : NoteGain() * (GestureRules.FreeGain + GestureRules.FreeLikeGain * (likes + elementLike));
             AddCalm(gain);
             if (dislikes > 0 && AddAlert(Tier.DislikePenalty * dislikes))
             {

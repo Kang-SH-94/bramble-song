@@ -119,6 +119,11 @@ namespace BrambleSong.UI
                 rects[i] = new UiRect(x, y, ItemWidth, RowH);
                 y += RowH + 4;
             }
+            // 판 아래 끝이 아래 키 안내 띠에 닿으면 판 전체를 위로 올린다(해상도에 따라 논리 높이가 달라 겹칠 수 있다).
+            int barTop = MenuLayout.BottomBar(w, h).Y - 5;
+            int over = rects[Count - 1].Bottom + FramePad + 6 - barTop;
+            if (over > 0)
+                for (int i = 0; i < Count; i++) rects[i] = new UiRect(rects[i].X, rects[i].Y - over, rects[i].W, rects[i].H);
         }
 
         private const int ItemWidth = 220, RowH = 26, GroupGap = 8, FramePad = 12;
@@ -226,10 +231,11 @@ namespace BrambleSong.UI
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, Selectable(i));
             }
 
-            var note = new UiRect(0, rects[Count - 1].Bottom + FramePad + 6, w, 20);
+            // 확인 안내는 "새로 시작" 줄 옆 칸에 띄운다. 판 아래에 두면 아래 키 안내 띠에 가렸다(사용자 지적).
+            var framed = new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2);
             double now = Time.realtimeSinceStartupAsDouble;
-            if (confirm.IsArmed(NewGame, now)) MenuDraw.Text(note, confirmText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            else if (!hasSave && Selected == NewGame) MenuDraw.Text(note, noSaveText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+            if (confirm.IsArmed(NewGame, now)) MenuDraw.SideNote(framed, rects[NewGame], confirmText, MenuDraw.AccentText);
+            else if (!hasSave && Selected == NewGame) MenuDraw.SideNote(framed, rects[NewGame], noSaveText, MenuDraw.TextColor);
 
             var bar = MenuLayout.BottomBar(w, h);
             MenuDraw.KeyStrip(bar);

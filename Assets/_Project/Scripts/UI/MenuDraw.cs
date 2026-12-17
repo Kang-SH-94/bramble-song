@@ -183,6 +183,27 @@ namespace BrambleSong.UI
         }
 
         /// <summary>
+        /// 메뉴 줄(row) 옆에 뜨는 확인 안내 칸("한 번 더 누르면 새로 시작해요" 등). 판 옆 빈자리에 테 두른 칸으로 그려
+        /// 아래 키 안내 띠·판에 가리지 않는다(MenuLayout.SideNote). 글 너비에 맞춰 줄을 바꾸고 칸 높이를 늘린다.
+        /// </summary>
+        public static void SideNote(UiRect panel, UiRect row, string text, Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            int w = LogicalWidth, h = LogicalHeight;
+            var bar = MenuLayout.BottomBar(w, h);
+            int noteW = System.Math.Min(240, System.Math.Max(140, w - panel.Right - 10 - MenuLayout.Margin));
+            float s = Scale;
+            var st = Style(1, TextAnchor.UpperLeft);
+            int textW = noteW - 30;
+            int textH = Mathf.CeilToInt(Hud.TextHeight(text, st, textW * s) / s);
+            int noteH = textH + 16;
+            var r = MenuLayout.SideNote(panel, row, noteW, noteH, w, bar.Y - 5);
+            Panel(r);
+            UiSkin.Icon(ToScreen(new UiRect(r.X + 8, r.Y + 8, 12, 12)), UiIcon.Info, UiSkin.Accent);
+            Wrapped(new UiRect(r.X + 24, r.Y + 8, textW, textH), text, color);
+        }
+
+        /// <summary>
         /// 키 그림 칸 + 짧은 동작 글 (작업 규칙 10번). x부터 그리고, 다음 칸이 시작할 논리 x를 돌려준다.
         /// </summary>
         public static int KeyHint(int x, int y, string key, string action)

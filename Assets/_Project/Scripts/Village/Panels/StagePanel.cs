@@ -1131,7 +1131,7 @@ namespace BrambleSong.Village
                 return;
             }
             bool playing = player != null && player.Playing;
-            // 빠르기 3단계(느리게 · 보통 · 빠르게). 기록은 단계마다 따로 남는다.
+            // 빠르기 5단계(느리게 · 보통 · 빠르게 · 더 빠르게 · 아주 빠르게). 기록은 단계마다 따로 남는다. 한 줄 버튼 다섯(각 약 114).
             StageGui.Section(new Rect(x, y, w, 46 * s), styleTempoSection, UiSkin.Accent, "icon.hud.speed");
             int tempo = BandSongStyleRules.Tempo(save, song);
             float tw = (w - 16 * s - 4 * s * (BandTempo.Count - 1)) / BandTempo.Count;
@@ -1186,9 +1186,14 @@ namespace BrambleSong.Village
 
         private static string TempoName(int tempo)
         {
-            return tempo == BandTempo.Slow ? VillageText.Get("band.tempo.slow", "느리게")
-                : tempo == BandTempo.Fast ? VillageText.Get("band.tempo.fast", "빠르게")
-                : VillageText.Get("band.tempo.normal", "보통");
+            switch (tempo)
+            {
+                case BandTempo.Slow: return VillageText.Get("band.tempo.slow", "느리게");
+                case BandTempo.Fast: return VillageText.Get("band.tempo.fast", "빠르게");
+                case BandTempo.Faster: return VillageText.Get("band.tempo.faster", "더 빠르게");
+                case BandTempo.Fastest: return VillageText.Get("band.tempo.fastest", "아주 빠르게");
+                default: return VillageText.Get("band.tempo.normal", "보통");
+            }
         }
 
         /// <summary>음색 버튼 글. 바꿀 수 없는 파트는 "곡 그대로".</summary>

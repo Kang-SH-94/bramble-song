@@ -128,14 +128,19 @@ namespace BrambleSong.Logic
             var picked = new List<Candidate>();
             var perStepCount = new Dictionary<double, int>();
             var partAtStep = new HashSet<long>();
+            // 마디마다 편곡 음 번호를 미리 나눠 둔다(번호 순서 그대로). 예전엔 마디마다 편곡 전체를 훑어
+            // 마디 수 × 음 수만큼 돌았다: 플레이어가 만든 긴 곡(수백 마디·음 수만 개)에서 공연 시작이 몇 초씩 멈출 수 있었다.
+            int[] barStart, barItems;
+            SplitByBar(arranged, bars, out barStart, out barItems);
+            var cands = new List<Candidate>();
             for (int bar = 0; bar < bars; bar++)
             {
-                double from = bar * BandSongBook.StepsPerBar, to = from + BandSongBook.StepsPerBar;
-                var cands = new List<Candidate>();
-                for (int i = 0; i < arranged.Count; i++)
+                double from = bar * BandSongBook.StepsPerBar;
+                cands.Clear();
+                for (int k = barStart[bar]; k < barStart[bar + 1]; k++)
                 {
+                    int i = barItems[k];
                     var n = arranged[i];
-                    if (n.Step < from || n.Step >= to) continue;
                     if (n.Seat < 0 || n.IsCue) continue; // 무대 반주(BandHouseBand)는 치는 음이 아니다
                     if (!OnGrid(n.Step, grid)) continue;
                     // 셰이커 같은 아주 작은 소리는 쉬움·보통에서 치지 않는다(놓쳐도 티가 안 나서 억울하다).
@@ -229,11 +234,14 @@ namespace BrambleSong.Logic
                 if (h.HoldSteps <= 0 || drop[i]) continue;
                 double end = h.Step + h.HoldSteps;
                 bool leftHand = h.Lane < keys / 2;
-                for (int j = 0; j < notes.Count; j++)
+                // 노트는 칸 순서라 홀드 구간 [머리, 끝) 안의 노트만 본다(예전엔 홀드마다 악보 전체를 훑었다).
+                int lo = i;
+                while (lo > 0 && notes[lo - 1].Step >= h.Step - 1e-6) lo--;
+                for (int j = lo; j < notes.Count; j++)
                 {
-                    if (j == i || drop[j]) continue;
                     var o = notes[j];
-                    if (o.Step < h.Step - 1e-6 || o.Step >= end - 1e-6) continue;
+                    if (o.Step >= end - 1e-6) break;
+                    if (j == i || drop[j]) continue;
                     bool otherHand = (o.Lane < keys / 2) != leftHand;
                     if (master && otherHand && o.HoldSteps <= 0) continue;
                     if (master) { drop[j] = true; continue; }
@@ -245,6 +253,46 @@ namespace BrambleSong.Logic
             int w = 0;
             for (int i = 0; i < notes.Count; i++) if (!drop[i]) notes[w++] = notes[i];
             notes.RemoveRange(w, notes.Count - w);
+        }
+
+        /// <summary>
+        /// 편곡 음 번호를 마디별로 나눈다(번호 순서 유지). 마디 bar의 음은 items[start[bar]..start[bar+1]).
+        /// 마디 범위 밖(앞·뒤) 음은 넣지 않는다. 두 번 훑는 셈 나누기라 음 수에 비례한다.
+        /// </summary>
+        private static void SplitByBar(IList<BandNote> arranged, int bars, out int[] start, out int[] items)
+        {
+            start = new int[bars + 1];
+            var barOf = new int[arranged.Count];
+            int total = 0;
+            for (int i = 0; i < arranged.Count; i++)
+            {
+                int b = BarOf(arranged[i].Step, bars);
+                barOf[i] = b;
+                if (b < 0) continue;
+                start[b + 1]++;
+                total++;
+            }
+            for (int b = 0; b < bars; b++) start[b + 1] += start[b];
+            items = new int[total];
+            var fill = new int[bars];
+            for (int i = 0; i < arranged.Count; i++)
+            {
+                int b = barOf[i];
+                if (b < 0) continue;
+                items[start[b] + fill[b]++] = i;
+            }
+        }
+
+        /// <summary>칸 step이 든 마디(예전 조건 from ≤ step &lt; to와 같게 맞춘다). 범위 밖이면 −1.</summary>
+        private static int BarOf(double step, int bars)
+        {
+            double per = BandSongBook.StepsPerBar;
+            if (double.IsNaN(step) || step < 0 || step >= bars * per) return -1;
+            int b = (int)(step / per);
+            // 나눗셈 오차가 있어도 마디 경계 비교(from ≤ step < to)와 같게 바로잡는다.
+            if (b > 0 && step < b * per) b--;
+            if (step >= (b + 1) * per) b++;
+            return b < bars ? b : -1;
         }
 
         private static bool OnGrid(double step, double grid)
@@ -267,17 +315,19 @@ namespace BrambleSong.Logic
         /// <summary>같은 길의 다음 노트보다 한 칸(grid) 앞에서 홀드가 끝나게 자른다. 너무 짧아지면 한 번 누르기로.</summary>
         private static void TrimHolds(List<BandChartNote> notes, double grid)
         {
-            for (int i = 0; i < notes.Count; i++)
+            // 같은 길 다음 노트를 뒤에서부터 한 번에 적어 둔다(예전엔 홀드마다 뒤쪽을 훑었다).
+            int maxLane = 0;
+            for (int i = 0; i < notes.Count; i++) if (notes[i].Lane > maxLane) maxLane = notes[i].Lane;
+            var nextInLane = new int[maxLane + 1];
+            for (int i = 0; i < nextInLane.Length; i++) nextInLane[i] = -1;
+            for (int i = notes.Count - 1; i >= 0; i--)
             {
                 var n = notes[i];
-                if (n.HoldSteps <= 0) continue;
-                for (int j = i + 1; j < notes.Count; j++)
-                {
-                    if (notes[j].Lane != n.Lane) continue;
-                    double room = notes[j].Step - n.Step - grid;
-                    if (room < n.HoldSteps) n.HoldSteps = room >= 1.5 ? room : 0;
-                    break;
-                }
+                int j = n.Lane >= 0 ? nextInLane[n.Lane] : -1;
+                if (n.Lane >= 0) nextInLane[n.Lane] = i;
+                if (n.HoldSteps <= 0 || j < 0) continue;
+                double room = notes[j].Step - n.Step - grid;
+                if (room < n.HoldSteps) n.HoldSteps = room >= 1.5 ? room : 0;
                 notes[i] = n;
             }
         }

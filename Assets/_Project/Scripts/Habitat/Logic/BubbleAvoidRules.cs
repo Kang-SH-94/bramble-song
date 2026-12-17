@@ -6,8 +6,8 @@ namespace BrambleSong.Logic
 {
     public sealed class BubbleAvoidRules
     {
-        // 위쪽 고정 칸 3 + 머리 위 칸 3~4개 + 숨은 라비 안내 1 + 알림 말풍선(WorldNoticeLog.Capacity 3)이 서로 비킬 만큼.
-        public const int Capacity = 16;
+        // 위쪽 고정 칸 3 + 머리 위 칸 3~4개 + 숨은 라비 안내 1 + 알림 말풍선(WorldNoticeLog.Capacity 3) + 얻은 것 알림(GainPopupLog.MaxPopups)이 서로 비킬 만큼.
+        public const int Capacity = 24;
         private readonly float[] xs = new float[Capacity], ys = new float[Capacity], ws = new float[Capacity], hs = new float[Capacity];
         public int Count { get; private set; }
 
