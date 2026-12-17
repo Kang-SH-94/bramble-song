@@ -1,4 +1,4 @@
-// 역할: 공연 한 판의 악보(치는 노트 목록)를 만드는 길 한 곳. 편곡 → 난이도별 악보 → 도전 → 연습 구간 → 카운트 중 노트 빼기.
+// 역할: 공연 한 판의 악보(치는 노트 목록)를 만드는 길 한 곳. 편곡 → 난이도별 악보 → 도전 → 연습 구간 → 카운트 중 노트 빼기 → 한계 다듬기.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandConcert.StartRun이 부르고, EditMode 테스트 BandCountInNotesTests가 같은 길을 검사한다.
 // 왜: 카운트다운(4·3·2·1) 중에 노트가 내려온다는 지적이 여러 번 반복됐다. 첫 노트가 곡 시작 박에 있으면
 //     판정선까지 내려오는 동안(ApproachSeconds) 카운트와 겹칠 수밖에 없다. 그래서 곡 시작 뒤 ApproachSeconds 안의 노트는
@@ -33,6 +33,8 @@ namespace BrambleSong.Logic
             if (firstStep >= 0)
                 BandPractice.Trim(chart, firstStep, endStep >= 0 ? endStep : BandArranger.TotalSteps(song));
             DropDuringCountIn(chart, stepSec, startTime);
+            // 마지막 관문: 노트 수·빽빽함·동시 노트·같은 길 간격 한계(BandChartLimits). 어떤 악보든 이걸 지나야 공연이 시작된다.
+            BandChartLimits.Sanitize(chart, BandChart.KeyCount(difficulty), BandChart.MaxChord(difficulty), stepSec);
         }
 
         /// <summary>곡 시작(startTime) 뒤 ApproachSeconds 안에 오는 노트를 뺀다. 이 노트들은 카운트 중에 화면에 보이기 때문이다.</summary>

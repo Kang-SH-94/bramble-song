@@ -251,8 +251,13 @@ namespace BrambleSong.Village
             // 노트 숨김: 판정선에서 길 높이의 일정 비율 안으로 들어온 노트 머리는 그리지 않는다.
             float hideBelow = BandModifiers.Has(concert.Modifiers, BandModifier.Hidden) ? judgeY - (judgeY - lanes.y) * BandModifiers.HiddenFraction : float.MaxValue;
             float topLimit = lanes.y + 8 * s;
-            for (int i = 0; i < notes.Count; i++)
+            // 노트는 Repaint(실제 그리는 때)에만 그린다. OnGUI는 한 프레임에 배치·입력 이벤트로도 여러 번 불려 같은 그림을 헛그렸다.
+            // 끝난 앞 노트(FirstOpen 앞)는 건너뛰고, 한 번에 그리는 노트 수도 BandChartLimits.MaxDrawnNotes로 막는다(빽빽한 곡 대비).
+            bool repaint = Event.current.type == EventType.Repaint;
+            int drawn = 0;
+            for (int i = repaint ? ses.FirstOpen : notes.Count; i < notes.Count; i++)
             {
+                if (drawn >= BandChartLimits.MaxDrawnNotes) break;
                 var n = notes[i];
                 bool pending = ses.IsPending(i), holding = ses.IsHolding(i);
                 if (!pending && !holding) continue;
@@ -266,10 +271,13 @@ namespace BrambleSong.Village
                     float tailY = judgeY - (float)((ses.EndTimeOf(n) - now) * speed);
                     float from = Mathf.Min(holding ? judgeY : headY, hideBelow);
                     float to = Mathf.Max(topLimit, tailY);
-                    if (from > to) CalmCabinet.HoldRibbon(new Vector2(cx, from), new Vector2(cx, to), Mathf.Max(6, noteD * 0.5f), color, 0.35f, holding ? 1f : 0f, 1f, s);
+                    if (from > to) { CalmCabinet.HoldRibbon(new Vector2(cx, from), new Vector2(cx, to), Mathf.Max(6, noteD * 0.5f), color, 0.35f, holding ? 1f : 0f, 1f, s); drawn++; }
                 }
                 if (pending && headY >= topLimit && headY <= judgeY + 10 * s && headY < hideBelow)
+                {
                     CalmCabinet.Note(new Vector2(cx, headY), noteD, color, 1f, s);
+                    drawn++;
+                }
             }
 
             DrawHitFx(lanes, colW, judgeY, now, s);

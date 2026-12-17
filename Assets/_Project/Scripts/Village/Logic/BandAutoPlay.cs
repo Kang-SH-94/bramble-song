@@ -15,7 +15,7 @@ namespace BrambleSong.Logic
         {
             pressedLanes.Clear();
             var notes = session.Notes;
-            for (int i = 0; i < notes.Count; i++)
+            for (int i = session.FirstOpen; i < notes.Count; i++) // 끝난 앞 노트는 건너뛴다(긴 곡에서 매 프레임 전체를 훑지 않게)
             {
                 if (!session.IsPending(i)) continue;
                 var n = notes[i];
