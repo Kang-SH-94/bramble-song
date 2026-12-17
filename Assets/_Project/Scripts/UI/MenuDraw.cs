@@ -156,9 +156,6 @@ namespace BrambleSong.UI
             style.normal.textColor = color;
             DrawPlain(rect, text, style);
             style.normal.textColor = old;
-#if UNITY_EDITOR
-            OverflowCheck.Check(text, style, rect.width);
-#endif
         }
 
         public static void Text(UiRect r, string text, Color color)
@@ -214,6 +211,7 @@ namespace BrambleSong.UI
         {
             if (Event.current.type != EventType.Repaint) return;
             style.Draw(rect, TempContent(TextWrap.For(text, style, rect.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
+            HudZones.CheckText(rect, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
         }
 
         private static GUIContent TempContent(string text)
@@ -282,21 +280,5 @@ namespace BrambleSong.UI
             Text(pad, text, st, !enabled ? DimTextColor : selected ? AccentText : TextColor);
         }
 
-#if UNITY_EDITOR
-        /// <summary>에디터에서만: 칸보다 긴 글자를 한 번씩 알린다. 번역이 길어져 잘리는 것을 테스트 전에 잡는다.</summary>
-        private static class OverflowCheck
-        {
-            [NoAutoStaticsCleanup] // 에디터 경고를 한 번만 찍으려는 기록이라 Play 사이에 남아도 된다
-            private static readonly System.Collections.Generic.HashSet<string> reported = new System.Collections.Generic.HashSet<string>();
-
-            public static void Check(string text, GUIStyle style, float width)
-            {
-                if (string.IsNullOrEmpty(text) || style.wordWrap) return;
-                float w = style.CalcSize(TempContent(text)).x;
-                if (w <= width + 1 || !reported.Add(text)) return;
-                Debug.LogWarning("[UI] 칸보다 긴 글자 (잘림): \"" + text + "\" " + Mathf.RoundToInt(w) + " > " + Mathf.RoundToInt(width));
-            }
-        }
-#endif
     }
 }

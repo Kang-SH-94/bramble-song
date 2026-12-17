@@ -255,6 +255,7 @@ namespace BrambleSong.Village
         public static bool Button(Rect r, string label, bool enabled = true, bool selected = false, string iconKey = null)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
+            HudZones.CheckInside(r, label); // 에디터·개발 빌드: 창 밖으로 나간 버튼을 일지에 적는다
             if (Event.current.type == EventType.Repaint)
             {
                 if (!enabled) Bevel(r, ButtonOff, ButtonOff, CardLo);
@@ -284,6 +285,7 @@ namespace BrambleSong.Village
             float kw = TextWidth(key) + 8 * s, aw = TextWidth(action);
             float x = right - aw - 4 * s - kw;
             var keyRect = new Rect(x, y, kw, 16 * s);
+            HudZones.CheckInside(new Rect(x, y, right - x, 16 * s), key + " " + action);
             if (Event.current.type == EventType.Repaint)
             {
                 UiSkin.KeyFaceRect(keyRect, s, false);

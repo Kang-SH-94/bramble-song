@@ -20,6 +20,11 @@ namespace BrambleSong
         // 이미 적은 겹침(자리 반올림 값). 같은 겹침을 매 프레임 적지 않게.
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly HashSet<long> reported = new HashSet<long>();
+        // 이미 적은 칸넘침(글·자리). 같은 넘침을 매 프레임 적지 않게.
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly HashSet<long> spilled = new HashSet<long>();
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int suppress;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -27,6 +32,8 @@ namespace BrambleSong
             zones.Clear();
             frame = -1;
             reported.Clear();
+            spilled.Clear();
+            suppress = 0;
         }
 
         /// <summary>이번 프레임 판 목록. 다른 프레임 것이 남아 있으면 비우고 돌려준다.</summary>
@@ -44,6 +51,7 @@ namespace BrambleSong
         {
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
+            if (suppress > 0) return; // 잘라 그리는 칸 안: 좌표가 칸 기준이라 판 목록에 섞지 않는다
             var z = Current;
             int before = z.Count;
             z.Add(r.x, r.y, r.width, r.height, GUI.depth, floating);
@@ -51,6 +59,78 @@ namespace BrambleSong
             int other = z.OverlapWithEarlier(before);
             if (other >= 0) Report(z[other], z[before]);
         }
+
+        /// <summary>
+        /// 글·버튼·키 칸이 그려지는 자리(화면 픽셀)를 이번 프레임의 판과 견준다. 판을 걸쳐 밖으로 나가면 일지("칸넘침")와 콘솔에 한 번 적는다.
+        /// 에디터·개발 빌드(DEBUG)에서만 돈다(출시 빌드에서는 아무것도 안 한다). Repaint 때만 본다.
+        /// </summary>
+        public static void CheckInside(Rect drawn, string what)
+        {
+#if UNITY_EDITOR || DEBUG
+            if (suppress > 0) return;
+            var e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            int i = Current.Spill(drawn.x, drawn.y, drawn.width, drawn.height, GUI.depth);
+            if (i < 0) return;
+            var o = Current[i];
+            long key = ((long)(drawn.x / 4) * 73856093) ^ ((long)(drawn.y / 4) * 19349663) ^ (what == null ? 0 : what.GetHashCode());
+            if (!spilled.Add(key)) return;
+            string msg = string.Format("\"{0}\" ({1:0},{2:0} {3:0}×{4:0}) 가 판 ({5:0},{6:0} {7:0}×{8:0}) 밖으로 나감, 창 {9}×{10}",
+                what, drawn.x, drawn.y, drawn.width, drawn.height, o.X, o.Y, o.W, o.H, Screen.width, Screen.height);
+            PlayJournal.Write("칸넘침", msg);
+            Debug.LogWarning("[UI] 칸 밖으로 나간 글·버튼: " + msg);
+#endif
+        }
+
+        /// <summary>글이 실제로 그려지는 자리(정렬·줄바꿈을 따라 잰 크기)를 판과 견주고, 줄바꿈 없는 글이 자기 칸보다 길면(잘림) 그것도 적는다.</summary>
+        public static void CheckText(Rect r, string text, GUIStyle style)
+        {
+#if UNITY_EDITOR || DEBUG
+            if (suppress > 0 || string.IsNullOrEmpty(text)) return;
+            var e = Event.current;
+            if (e == null || e.type != EventType.Repaint) return;
+            float w, h;
+            if (style.wordWrap) { w = r.width; h = Hud.TextHeight(text, style, r.width); }
+            else
+            {
+                w = Hud.TextWidth(text, style);
+                h = style.lineHeight + style.padding.vertical;
+                if (w > r.width + 2 && text.IndexOf('\n') < 0)
+                {
+                    long key = text.GetHashCode() ^ ((long)(r.width / 4) << 32);
+                    if (spilled.Add(key))
+                    {
+                        string msg = string.Format("\"{0}\" 글 {1:0} > 칸 {2:0}", text, w, r.width);
+                        PlayJournal.Write("글잘림", msg);
+                        Debug.LogWarning("[UI] 칸보다 긴 글자 (잘림): " + msg);
+                    }
+                }
+            }
+            if (h > r.height && !style.wordWrap) h = Mathf.Max(h, r.height);
+            float x, y;
+            switch (style.alignment)
+            {
+                case TextAnchor.UpperCenter: case TextAnchor.MiddleCenter: case TextAnchor.LowerCenter: x = r.center.x - w / 2; break;
+                case TextAnchor.UpperRight: case TextAnchor.MiddleRight: case TextAnchor.LowerRight: x = r.xMax - w; break;
+                default: x = r.x; break;
+            }
+            switch (style.alignment)
+            {
+                case TextAnchor.MiddleLeft: case TextAnchor.MiddleCenter: case TextAnchor.MiddleRight: y = r.center.y - h / 2; break;
+                case TextAnchor.LowerLeft: case TextAnchor.LowerCenter: case TextAnchor.LowerRight: y = r.yMax - h; break;
+                default: y = r.y; break;
+            }
+            // 글자 둘레 여백(패딩)만큼은 안 그려지니 줄여서 견준다(테에 딱 붙은 글을 넘침으로 보지 않게).
+            CheckInside(new Rect(x + style.padding.left, y + style.padding.top, Mathf.Max(1, w - style.padding.horizontal), Mathf.Max(1, h - style.padding.vertical)), text);
+#endif
+        }
+
+        /// <summary>
+        /// 검사에서 뺄 구간. Begin/End 짝으로 부른다. 쓰는 곳: 판 테두리에 일부러 걸쳐 그리는 글(칸 제목),
+        /// 잘라 그리는 칸(GUI.BeginGroup/BeginScrollView) 안 — 좌표가 칸 기준이라 판과 견줄 수 없고, 밖으로 나가도 잘려 안 보인다.
+        /// </summary>
+        public static void BeginAllowEdge() { suppress++; }
+        public static void EndAllowEdge() { if (suppress > 0) suppress--; }
 
         private static void Report(ZoneBox a, ZoneBox b)
         {

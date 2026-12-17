@@ -112,7 +112,8 @@ namespace BrambleSong
             float ly = r.y + 34 * s;
             float lw = 150 * s;
             // 두 칸은 아래 키 안내 줄(26) 위에서 끝낸다: 예전엔 키 안내가 칸 안에 걸쳐 "닫기"가 자세히 칸 글과 겹쳤다.
-            float sectionBottom = r.yMax - 30 * s;
+            // 키 안내(높이 20)는 나무 테(5) 안쪽 아래 줄에 둔다: 예전엔 r.yMax - 24에 놓아 키 판 아래가 테를 뚫고 나갔다(12-17 지적).
+            float sectionBottom = r.yMax - 34 * s;
             UiSkin.Section(new Rect(r.x + 6 * s, ly - 4 * s, lw + 12 * s, sectionBottom - ly + 4 * s), s, null, null);
             var detailSection = new Rect(r.x + lw + 22 * s, ly - 4 * s, r.xMax - (r.x + lw + 22 * s) - 8 * s, sectionBottom - ly + 4 * s);
             UiSkin.Section(detailSection, s, null, null);
@@ -264,8 +265,12 @@ namespace BrambleSong
             var view = new Rect(dx, top, dw, detailSection.yMax - 4 * s - top);
             DrawDetailLines(view, s);
 
-            Hud.KeyCap(r.x + 10 * s, r.yMax - 24 * s, PlayInput.KeyName("Move"), Hud.Text("dex.key.pick", "고르기"));
-            Hud.KeyCap(r.x + 120 * s, r.yMax - 24 * s, "Esc", Hud.Text("dex.key.close", "닫기"), ClickAction.Back);
+            // 아래 줄: 다른 창(마을 건물 창)처럼 오른쪽 끝에 키 안내를 모은다. 너비를 먼저 재서 창 안에 들어오게.
+            string pickKey = PlayInput.KeyName("Move"), pickText = Hud.Text("dex.key.pick", "고르기"), closeText = Hud.Text("dex.key.close", "닫기");
+            float keysW = Hud.KeyCapWidth(pickKey, pickText) + 14 * s + Hud.KeyCapWidth("Esc", closeText);
+            float ky = r.yMax - 28 * s;
+            float kx = Hud.KeyCap(r.xMax - 14 * s - keysW, ky, pickKey, pickText);
+            Hud.KeyCap(kx, ky, "Esc", closeText, ClickAction.Back);
         }
 
         /// <summary>
@@ -290,6 +295,7 @@ namespace BrambleSong
             detailScroll = Mathf.Clamp(detailScroll, 0, max);
             // GUI.BeginGroup이 칸 밖 글을 잘라 준다(그룹 안 좌표는 칸 왼쪽 위가 0).
             GUI.BeginGroup(view);
+            HudZones.BeginAllowEdge(); // 칸 안 좌표 + 밖은 잘려 안 보인다
             float y = -detailScroll;
             for (int i = 0; i < detailLines.Count; i++)
             {
@@ -297,6 +303,7 @@ namespace BrambleSong
                 if (y + h > 0 && y < view.height) Hud.Label(new Rect(0, y, textW, h), detailLines[i], st);
                 y += h + 3 * s;
             }
+            HudZones.EndAllowEdge();
             GUI.EndGroup();
             if (max > 0)
             {

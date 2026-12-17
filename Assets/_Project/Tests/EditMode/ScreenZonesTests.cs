@@ -73,5 +73,34 @@ namespace BrambleSong.Tests
             float x, y;
             Assert.IsFalse(z.FindFreeSpot(0, 0, 100, 100, 200, 20, 0, 4, 4, out x, out y));
         }
+    
+        [Test]
+        public void ButtonPokingOutOfWindowIsSpill()
+        {
+            // 도감 창(0,0 400×300) 아래 끝에 걸친 키 안내(10,290 80×20)는 창을 뚫고 나간 것(12-17 지적).
+            var z = new ScreenZones();
+            z.Add(0, 0, 400, 300, 0, false);
+            Assert.AreEqual(0, z.Spill(10, 290, 80, 20, 0));
+        }
+
+        [Test]
+        public void TextInsideWindowOrOnWorldIsFine()
+        {
+            var z = new ScreenZones();
+            z.Add(0, 0, 400, 300, 0, false);
+            Assert.AreEqual(-1, z.Spill(10, 270, 80, 20, 0));   // 창 안
+            Assert.AreEqual(-1, z.Spill(500, 500, 80, 20, 0));  // 창과 안 겹치는 세계 위 글
+            Assert.AreEqual(-1, z.Spill(10, 290, 80, 20, -50)); // 다른 묶음(메뉴)은 견주지 않는다
+        }
+
+        [Test]
+        public void TextCrossingInnerSectionIsSpill()
+        {
+            // 목록 칸(10,10 150×200)에서 옆 자세히 칸으로 넘어간 글도 넘침: 창 안이어도 칸을 걸치면 잡는다.
+            var z = new ScreenZones();
+            z.Add(0, 0, 400, 300, 0, false);
+            z.Add(10, 10, 150, 200, 0, false);
+            Assert.AreEqual(1, z.Spill(120, 100, 80, 16, 0));
+        }
     }
 }
