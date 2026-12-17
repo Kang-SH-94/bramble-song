@@ -209,5 +209,14 @@ namespace BrambleSong.Tests
             SaveMigrator.Migrate(data);
             Assert.IsNotNull(data.HeardSongs, "같은 버전이라도 빈 칸은 채운다");
         }
+    
+        [Test]
+        public void PlayerPhraseIsClearlyLouderThanEchoVoices()
+        {
+            // 내 악기 소리가 돌 노래보다 작게 들리던 지적: 목동 토막이 돌·동료 목소리의 두 배 이상이어야 한다.
+            Assert.LessOrEqual(HabitatPhraseBook.PlayerVolume, 1f, "소리 장치가 1에서 자른다");
+            Assert.GreaterOrEqual(HabitatPhraseBook.PlayerVolume, HabitatPhraseBook.EchoVoiceVolume * 2f);
+            Assert.Greater(HabitatPhraseBook.EchoVoiceVolume, 0.2f, "돌 노래가 안 들릴 만큼 작으면 안 된다");
+        }
     }
 }

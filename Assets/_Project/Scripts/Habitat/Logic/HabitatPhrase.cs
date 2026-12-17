@@ -14,6 +14,13 @@ namespace BrambleSong.Logic
         public const double HearRange = 3.6;
         /// <summary>숨은 괴물이 악기를 알아듣는 거리(타일). 덤불 바로 앞까지 다가가야 한다(살금살금의 긴장).</summary>
         public const double TargetRange = 2.8;
+        /// <summary>목동이 분 토막의 소리 크기(0~1, 음마다 세기에 곱한다). 소리 장치가 1에서 자르므로 이것이 가장 크다.</summary>
+        public const float PlayerVolume = 1f;
+        /// <summary>
+        /// 노래하는 돌·동료·길 잃은 라비가 부르는 토막의 소리 크기. 한 옥타브 위 하프라 귀에 더 크게 들려서
+        /// 목동 악기보다 확실히 작게 둔다. 예전 0.9 대 0.6에서는 "내 악기 소리가 돌 노래보다 너무 작다"는 지적(12-17)이 나왔다.
+        /// </summary>
+        public const float EchoVoiceVolume = 0.38f;
         /// <summary>오늘 이 서식지 덤불들이 좋아하는 토막. 맞히면 재료가 두 배. 날마다 바뀐다(맵 씨앗).</summary>
         public static PhraseKind BushFavorite(int day, HabitatId habitat)
         {
