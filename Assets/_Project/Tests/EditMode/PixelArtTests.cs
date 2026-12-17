@@ -192,6 +192,16 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void TopBarIconsExist()
+        {
+            // 마을 위 정보 줄(VillageTopBar) 아이콘: 없으면 임시 색 덩어리가 칸에 그려진다(오류 없음).
+            Load();
+            Assert.IsTrue(byName.ContainsKey(VillageRules.HudDayIconKey), "날짜 아이콘이 없다");
+            foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial)))
+                Assert.IsTrue(byName.ContainsKey(VillageRules.MaterialHudIconKey(m)), VillageRules.MaterialHudIconKey(m) + " 그림이 없다");
+        }
+
+        [Test]
         public void ModernInstrumentArtExists()
         {
             // 최신 악기(전자 키보드, 일렉 기타, 신스)와 노래 채집기: 아이콘과 목동 연주 동작 2장씩.
