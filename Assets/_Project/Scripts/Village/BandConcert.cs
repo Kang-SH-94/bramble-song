@@ -133,6 +133,7 @@ namespace BrambleSong.Village
         public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             Practice = false;
+            BossMode = false;
             return StartRun(id, difficulty, modifiers);
         }
 
@@ -143,6 +144,7 @@ namespace BrambleSong.Village
         public bool BeginPractice(BandSongId id, BandDifficulty difficulty, int modifiers, int fromBar, int toBar, double speed, bool loop)
         {
             Practice = true;
+            BossMode = false;
             practiceFrom = fromBar;
             practiceTo = toBar;
             practiceSpeed = speed > 0 ? speed : 1;
@@ -150,11 +152,36 @@ namespace BrambleSong.Village
             return StartRun(id, difficulty, modifiers);
         }
 
+        // ---------- 흔적 우두머리 보스전 2단계(동료와 공연) ----------
+
+        /// <summary>흔적 우두머리 보스전 2단계 판이면 true. 무대 라비는 함께 온 동료 + 우두머리, 기록·보상·결과창이 없다.</summary>
+        public bool BossMode { get; private set; }
+        private readonly List<MonsterInstance> bossMembers = new List<MonsterInstance>();
+        /// <summary>보스 판 곡이 끝났다(인자: 놓쳐서 멈췄는지). 서식지(HabitatController)가 기세를 따져 이기고 지는 것을 정한다.</summary>
+        public Action<bool> BossFinished;
+        /// <summary>보스 판이 중간에 멈췄다(일시정지·Esc). 서식지는 2단계 시작 전으로 돌아간다.</summary>
+        public Action BossStopped;
+
+        /// <summary>
+        /// 보스전 2단계를 시작한다. 무대 라비를 정해 주므로 마을 무대 배치·하루 공연 제한(CanPlay)·곡 꾸미기를 보지 않는다.
+        /// 왜 같은 판정 코드를 쓰나: 사용자 결정 "2단계는 공연 시스템을 이용"(12-17). 새 리듬 화면을 따로 만들지 않는다.
+        /// </summary>
+        public bool BeginBoss(BandSongId id, BandDifficulty difficulty, List<MonsterInstance> members)
+        {
+            Practice = false;
+            BossMode = true;
+            bossMembers.Clear();
+            bossMembers.AddRange(members);
+            if (StartRun(id, difficulty, 0)) return true;
+            BossMode = false;
+            return false;
+        }
+
         private bool StartRun(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
-            if (BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
+            if (!BossMode && BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
             songId = id;
             Song = BandSongBook.Get(id);
             Difficulty = difficulty;
@@ -162,18 +189,20 @@ namespace BrambleSong.Village
             GoldenEggSpecies = null;
             // 곡 꾸미기 빠르기(완성곡만): 그 빠르기로 새로 그린 갈래를 쓰므로 음 높이는 그대로, 칸만 짧거나 길어진다.
             var scoreForTempo = BandScoreBook.Get(id);
-            tempoPick = scoreForTempo != null ? BandSongStyleRules.Tempo(save, id) : BandTempo.Normal;
+            tempoPick = scoreForTempo != null && !BossMode ? BandSongStyleRules.Tempo(save, id) : BandTempo.Normal;
             baseStepSec = Song.StepSeconds / BandTempo.Scale(tempoPick);
             stepSec = baseStepSec / BandModifiers.Tempo(modifiers); // 빠르게 도전: 칸이 짧아진다
             if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
-            BandRules.Members(save, Members);
+            if (BossMode) { Members.Clear(); Members.AddRange(bossMembers); }
+            else BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
             stemKeys = null;
             if (score != null)
             {
                 // 꾸민 곡이면 게임 안에서 그린 갈래가 준비돼 있어야 시작한다(무대 창이 미리 그려 두고, 그동안 시작 버튼을 막는다).
-                BandSongStyleRules.Tones(save, id, toneTmp);
+                if (BossMode) toneTmp.Clear(); // 보스 판은 꾸미지 않은 원래 곡
+                else BandSongStyleRules.Tones(save, id, toneTmp);
                 if (!BandStemVariants.TryGet(score, tempoPick, toneTmp, out stemKeys)) return false;
             }
             if (Practice)
@@ -250,7 +279,7 @@ namespace BrambleSong.Village
                 {
                     bool seated = false;
                     for (int i = 0; i < arranged.Count && !seated; i++) seated = (int)arranged[i].Part == p;
-                    float level = BandSongStyleRules.StemLevel(ctx.Save, songId, (BandPart)p, seated, 1f);
+                    float level = BossMode ? 1f : BandSongStyleRules.StemLevel(ctx.Save, songId, (BandPart)p, seated, 1f);
                     if (level < 1f) AudioService.SetBandStemVolume(p, stemVolume * level);
                 }
             }
@@ -493,6 +522,14 @@ namespace BrambleSong.Village
         {
             Interrupted = true;
             StopSound(true);
+            if (BossMode)
+            {
+                // 보스 판: 결과창 없이 서식지로 돌려준다(서식지가 "2단계 다시 시작" 화면을 띄운다).
+                State = Phase.Idle;
+                BossMode = false;
+                if (BossStopped != null) BossStopped();
+                return;
+            }
             State = Phase.Results;
             ResultNotes.Clear();
             ResultNotes.Add(Practice ? VillageText.Get("band.practice.stopped", "연습을 멈췄어요")
@@ -539,6 +576,18 @@ namespace BrambleSong.Village
 
         private void Finish()
         {
+            if (BossMode)
+            {
+                // 보스 판: 기록·보상·결과창 없이 끝을 서식지에 알린다(이기고 짐은 기세 점수로 서식지가 정한다).
+                bool failed = Session.Failed;
+                if (failed) StopSound(true);
+                else AudioService.EndCalmFocus();
+                SaveTimingLog();
+                State = Phase.Idle;
+                BossMode = false;
+                if (BossFinished != null) BossFinished(failed);
+                return;
+            }
             var save = ctx.Save;
             if (Session.Failed) StopSound(true);
             else AudioService.EndCalmFocus();
