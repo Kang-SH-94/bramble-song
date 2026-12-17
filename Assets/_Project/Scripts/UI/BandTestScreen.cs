@@ -314,6 +314,17 @@ namespace BrambleSong.UI
             return (v % n + n) % n;
         }
 
+        /// <summary>줄의 ◀·▶를 누르면 그 방향으로 바꾼다(예전엔 어디를 눌러도 다음으로 넘어갔다).</summary>
+        protected override void OnMouseClick(int index, Vector2 logical)
+        {
+            if (!Picking && index != RowStart && index < rowText.Length)
+            {
+                int dir = MenuDraw.ArrowClick(ItemRect(index), rowText[index], TextAnchor.MiddleCenter, logical.x);
+                if (dir != 0) { Step(index, dir); return; }
+            }
+            base.OnMouseClick(index, logical);
+        }
+
         protected override void Activate(int index)
         {
             if (Picking)
