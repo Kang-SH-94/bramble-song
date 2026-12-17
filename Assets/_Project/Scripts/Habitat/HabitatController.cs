@@ -1601,12 +1601,16 @@ namespace BrambleSong
         /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
         private bool SomethingHears(Vector2 p)
         {
+            // 판단은 PromptKeyRules.ShowPlayPrompt 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
             float range = (float)HabitatPhraseBook.HearRange;
-            if (Trail != null && Trail.NearestReadable(p, range) >= 0) return true;
-            if (Events != null && (Events.HerdLurable || Events.LostNear(p) || Events.FireflyNear(p))) return true;
+            bool trail = Trail != null && Trail.NearestReadable(p, range) >= 0;
+            double herd = Events != null ? Events.LurableHerdDistance(p) : double.MaxValue;
+            bool lost = Events != null && Events.LostNear(p);
+            bool firefly = Events != null && Events.FireflyNear(p);
+            double bush = double.MaxValue;
             foreach (var b in Bushes)
-                if (BushHasSomething(b) && Vector2.Distance(p, b.Pos) < range) return true;
-            return false;
+                if (BushHasSomething(b)) bush = System.Math.Min(bush, Vector2.Distance(p, b.Pos));
+            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush);
         }
 
         private void MovePlayer(float dt)
