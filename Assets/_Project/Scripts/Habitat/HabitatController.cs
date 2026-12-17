@@ -90,6 +90,12 @@ namespace BrambleSong
         public HabitatId Habitat;
         public TimeSlot Time;
         public readonly List<string> Caught = new List<string>();
+        /// <summary>데려온 라비(알 제외) 종 id·금빛 여부·처음 만난 종인지. 결과 창·서식지 정보 창이 그림을 그린다. Caught와 같은 순서가 아닐 수 있다(알).</summary>
+        public readonly List<string> CaughtIds = new List<string>();
+        public readonly List<bool> CaughtVariant = new List<bool>();
+        public readonly List<bool> CaughtNew = new List<bool>();
+        /// <summary>함께 다녀온 동료 종 id (나올 때 채운다). 데려온 라비가 없을 때 결과 창 왼쪽 칸에 세운다.</summary>
+        public readonly List<string> CompanionIds = new List<string>();
         public readonly int[] Materials = new int[(int)CraftMaterial.Fang + 1];
         public int Coins;
         public int Hints;
@@ -205,6 +211,9 @@ namespace BrambleSong
         private readonly CalmVoice calmVoice = new CalmVoice();
         private readonly List<HabitatMessage> messages = new List<HabitatMessage>();
         private VisitSummary summary;
+
+        /// <summary>이번 나들이에서 지금까지 얻은 것(서식지 왼쪽 위 정보 창이 읽는다).</summary>
+        public VisitSummary Summary { get { return summary; } }
 
         public IReadOnlyList<HabitatMessage> Messages { get { return messages; } }
 
@@ -1940,8 +1949,14 @@ namespace BrambleSong
             else res.RanchFull = true;
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
-            if (!res.RanchFull) summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
             var dex = save.DexFor(spec.Id);
+            if (!res.RanchFull)
+            {
+                summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
+                summary.CaughtIds.Add(spec.Id);
+                summary.CaughtVariant.Add(variant);
+                summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
+            }
             dex.Caught = true;
             dex.KnowsInstrument = true;
             CalmMemory.Record(dex, s, s.CurrentMood);
@@ -2524,6 +2539,8 @@ namespace BrambleSong
             LowerInstrument();
             Sound.Silence();
             root.StoreSave();
+            summary.CompanionIds.Clear();
+            foreach (var c in Companions) summary.CompanionIds.Add(c.Spec.Id);
             MapScreen.PendingSummary = summary;
             root.GoTo(GameScreen.Map);
         }

@@ -197,6 +197,7 @@ namespace BrambleSong.Tests
             // 마을 위 정보 줄(VillageTopBar) 아이콘: 없으면 임시 색 덩어리가 칸에 그려진다(오류 없음).
             Load();
             Assert.IsTrue(byName.ContainsKey(VillageRules.HudDayIconKey), "날짜 아이콘이 없다");
+            Assert.IsTrue(byName.ContainsKey(VillageRules.HudDexIconKey), "도감 아이콘이 없다");
             foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial)))
                 Assert.IsTrue(byName.ContainsKey(VillageRules.MaterialHudIconKey(m)), VillageRules.MaterialHudIconKey(m) + " 그림이 없다");
         }

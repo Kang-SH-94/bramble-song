@@ -120,6 +120,8 @@ namespace BrambleSong.Logic
 
         /// <summary>위 정보 줄의 날짜 아이콘 그림 키 (Art/Source/Shared/icons_hud.txt).</summary>
         public const string HudDayIconKey = "icon.hud.day";
+        /// <summary>도감 아이콘 그림 키 (결과 창 "도감 단서" 카드).</summary>
+        public const string HudDexIconKey = "icon.hud.dex";
 
         /// <summary>위 정보 줄의 재료 아이콘 그림 키 (Art/Source/Shared/icons_hud.txt). 바닥에 떨어진 재료 그림(material.*)보다 아이콘으로 또렷하게 그린 두 배 그림.</summary>
         public static string MaterialHudIconKey(CraftMaterial m)
