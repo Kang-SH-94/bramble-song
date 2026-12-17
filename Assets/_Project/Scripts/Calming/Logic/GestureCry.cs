@@ -73,7 +73,24 @@ namespace BrambleSong.Logic
         /// </summary>
         public static int AnswerMidiInKey(int tonicPitchClass, bool minor, PhraseKind kind)
         {
-            int tonic = AnswerBaseLow + (((tonicPitchClass - AnswerBaseLow) % 12) + 12) % 12;
+            return InKey(AnswerBaseLow, tonicPitchClass, minor, kind);
+        }
+
+        /// <summary>북 대답의 으뜸음을 접어 넣는 칸(47~58). 몸짓 ±4칸(±7반음)이 손북 음 범위(40~68) 안에 들어온다.</summary>
+        public const int DrumBaseLow = 47;
+
+        /// <summary>
+        /// 북으로 대답할 때 손북 한 번의 높이. 피리·하프와 같은 조·같은 몸짓 높낮이로, 낮은 칸에서 고른다.
+        /// 왜: 예전엔 북만 가락 토막(4~8번 두드림)을 그대로 쳐서, 빠른 곡(그림자표범 ★5)에서 누를 때마다 연타가 겹쳐 들렸다(12-17 소감).
+        /// </summary>
+        public static int DrumAnswerMidi(int tonicPitchClass, bool minor, PhraseKind kind)
+        {
+            return InKey(DrumBaseLow, tonicPitchClass, minor, kind);
+        }
+
+        private static int InKey(int baseLow, int tonicPitchClass, bool minor, PhraseKind kind)
+        {
+            int tonic = baseLow + (((tonicPitchClass - baseLow) % 12) + 12) % 12;
             var scale = minor ? MinorScale : MajorScale;
             int step = ScaleStepsFor(kind);
             int octave = step >= 0 ? step / 7 : -((-step + 6) / 7);
