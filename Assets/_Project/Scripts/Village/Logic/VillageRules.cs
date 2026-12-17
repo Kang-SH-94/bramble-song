@@ -104,7 +104,8 @@ namespace BrambleSong.Logic
         public static UpgradeResult CheckCraft(SaveData save, Instrument i)
         {
             if (save.OwnedInstruments.Contains(i)) return UpgradeResult.AlreadyOwned;
-            if (save.LevelOf(BuildingId.Workshop) < BuildingRules.WorkshopLevelFor(i)) return UpgradeResult.NeedsWorkshop;
+            var gate = BuildingRules.InstrumentGate(save, i);
+            if (gate != UpgradeResult.Done) return gate;
             var cost = BuildingRules.InstrumentCost(i);
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
             foreach (var m in cost.Materials)

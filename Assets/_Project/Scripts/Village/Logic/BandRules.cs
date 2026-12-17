@@ -345,6 +345,8 @@ namespace BrambleSong.Logic
             save.Coins += coins;
             save.ConcertDay = save.Day;
             save.ConcertsDone++;
+            // 목동 경험치는 보상을 받는 그날 첫 공연에만 (기록 도전으로 되풀이하는 공연은 이 함수에 오지 않는다, Check)
+            ShepherdLevelRules.Gain(save, ShepherdLevelRules.ConcertExp);
             foreach (var m in members)
                 if (m.GainExp(ConcertExp, random) > 0) levelUps++;
             foreach (var c in combos)
