@@ -148,7 +148,7 @@ namespace BrambleSong
                 stoneAt[i] = ctrl.Elapsed + (float)wait;
             }
             stoneTimer = stoneAt[Plan.Phrase.Length - 1] - ctrl.Elapsed + (float)ctrl.Sound.PhraseSeconds;
-            ctrl.Say(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."));
+            ctrl.SayAt(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."), StoneTop());
         }
 
         /// <summary>매 프레임. 노래하는 돌, 지나가는 무리를 돌린다.</summary>
@@ -167,7 +167,7 @@ namespace BrambleSong
             if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f)
             {
                 fireflyNoticed = true;
-                ctrl.Say(Hud.Text("event.firefly.appear", "희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?"));
+                ctrl.SayAt(Hud.Text("event.firefly.appear", "희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?"), fireflyCenter + new Vector2(0, 1.2f));
             }
             // 밝기는 켜진 수를 따라 천천히 오른다(깜빡임 없이, 작업 규칙 10번). 위치는 천천히 떠돈다.
             float target = 0.2f + 0.2f * fireflyLit;
@@ -189,7 +189,7 @@ namespace BrambleSong
             if (Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) > HabitatEventRules.FireflyRange) return false;
             if (fireflyHeard[(int)kind])
             {
-                ctrl.Say(Hud.Text("event.firefly.same", "이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요."));
+                ctrl.SayAt(Hud.Text("event.firefly.same", "이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요."), fireflyCenter + new Vector2(0, 1.2f));
                 ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.firefly_same", "반딧불: 이미 들려준 가락이에요"));
                 return true;
             }
@@ -203,7 +203,7 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.FireflyReward(save);
             ctrl.ShowAllHidden();
-            ctrl.Say(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요."));
+            ctrl.SayAt(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요."), fireflyCenter + new Vector2(0, 1.2f));
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.firefly_ok", "반딧불 합창: 성공!"), "firefly");
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.FireflyChoir);
@@ -225,7 +225,7 @@ namespace BrambleSong
                 if (!lostNoticed)
                 {
                     lostNoticed = true;
-                    ctrl.Say(Hud.Format("event.lost.appear", "길 잃은 {0} 울고 있어요. 우는 가락과 같은 가락으로 대답해 볼까요?", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")));
+                    ctrl.SayAt(Hud.Format("event.lost.appear", "길 잃은 {0} 울고 있어요. 우는 가락과 같은 가락으로 대답해 볼까요?", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")), HabitatController.TopOf(lostActor));
                 }
                 // 몇 초마다 운다(같은 토막을 괴물 목소리로). 목동이 듣고 따라 할 수 있게 느긋하게.
                 lostCryTimer -= dt;
@@ -239,7 +239,7 @@ namespace BrambleSong
             {
                 Lost = LostState.Waiting;
                 lostCryTimer = 1.5f;
-                ctrl.Say(Hud.Text("event.lost.wait", "너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해 줘요."));
+                ctrl.SayAt(Hud.Text("event.lost.wait", "너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해 줘요."), HabitatController.TopOf(lostActor));
                 return;
             }
             bool walk = d > 1.4f;
@@ -266,9 +266,9 @@ namespace BrambleSong
             var r = HabitatEventRules.LostReward(save, ctrl.Habitat.Id, Plan.HerdSpecies, ctrl.VisitRandom);
             var spec = MonsterCatalog.Get(Plan.HerdSpecies);
             if (r.LearnedInstrument && spec != null)
-                ctrl.Say(Hud.Format("event.lost.home_learned", "{0} 둥지 덤불로 돌아갔어요! 덤불 속에서 {1} 소리를 좋아한다는 노래가 들려요. 도감에 적었어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가"), HintText.InstrumentName(spec.LikedInstrument)));
+                ctrl.SayAt(Hud.Format("event.lost.home_learned", "{0} 둥지 덤불로 돌아갔어요! 덤불 속에서 {1} 소리를 좋아한다는 노래가 들려요. 도감에 적었어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가"), HintText.InstrumentName(spec.LikedInstrument)), lostHome + new Vector2(0, 1.4f));
             else
-                ctrl.Say(Hud.Format("event.lost.home", "{0} 둥지 덤불로 돌아갔어요! 고마움의 선물을 두고 갔어요.", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")));
+                ctrl.SayAt(Hud.Format("event.lost.home", "{0} 둥지 덤불로 돌아갔어요! 고마움의 선물을 두고 갔어요.", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")), lostHome + new Vector2(0, 1.4f));
             ctrl.NoteEventReward(r);
         }
 
@@ -284,7 +284,7 @@ namespace BrambleSong
             if (Vector2.Distance(ctrl.Player.transform.position, lostActor.transform.position) > HabitatEventRules.LostHearRange) return false;
             if (kind != Plan.LostCall)
             {
-                ctrl.Say(Hud.Text("event.lost.other", "고개를 갸웃해요. 우는 가락을 잘 듣고 같은 가락으로 대답해요."));
+                ctrl.SayAt(Hud.Text("event.lost.other", "고개를 갸웃해요. 우는 가락을 잘 듣고 같은 가락으로 대답해요."), HabitatController.TopOf(lostActor));
                 ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.lost_wrong", "길 잃은 라비: 우는 가락과 달라요"));
                 lostCryTimer = 2.5f;
                 return true;
@@ -294,7 +294,7 @@ namespace BrambleSong
             var home = ctrl.Habitat.Spots[Plan.LostHomeSpot];
             string dir = HabitatTrail.DirectionName(TrailRules.DirectionKey(Plan.At, home));
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.lost_ok", "길 잃은 라비: 성공, 따라와요!"));
-            ctrl.Say(Hud.Format("event.lost.follow", "졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기를 넣고(E) 데려다줘요.", dir));
+            ctrl.SayAt(Hud.Format("event.lost.follow", "졸졸 따라와요! 둥지 덤불은 {0} 쪽이에요. 악기를 넣고(E) 데려다줘요.", dir), HabitatController.TopOf(lostActor));
             ctrl.Bushes[Plan.LostHomeSpot].RustleUntil = ctrl.Elapsed + 4f;
             return true;
         }
@@ -328,7 +328,7 @@ namespace BrambleSong
             Stone = StoneState.Echo;
             StoneSinging = -1;
             StoneIndex = 0;
-            ctrl.Say(Hud.Text("event.stone.your_turn", "이제 따라 불러요!"));
+            ctrl.SayAt(Hud.Text("event.stone.your_turn", "이제 따라 불러요!"), StoneTop());
         }
 
         /// <summary>목동이 토막을 불었을 때. 돌·무리가 받아들였으면 true(덤불 등 다른 대상에는 안 보낸다).</summary>
@@ -352,12 +352,12 @@ namespace BrambleSong
                 if (HabitatEventRules.StoneGivesUp(stoneMisses))
                 {
                     Stone = StoneState.Silent;
-                    ctrl.Say(Hud.Text("event.stone.fail", "가락이 어긋나자 돌이 조용해졌어요."));
+                    ctrl.SayAt(Hud.Text("event.stone.fail", "가락이 어긋나자 돌이 조용해졌어요."), StoneTop());
                     ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_fail", "노래하는 돌: 실패, 돌이 조용해졌어요"), "stone");
                     return true;
                 }
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
-                ctrl.Say(Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."));
+                ctrl.SayAt(Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
                 ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
                 // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
                 StoneWrongIndex = StoneIndex;
@@ -374,7 +374,7 @@ namespace BrambleSong
             Stone = StoneState.Done;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.StoneReward(save, ctrl.Habitat.Id, Plan.Phrase.Length, random);
-            ctrl.Say(Hud.Text("event.stone.done", "돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요."));
+            ctrl.SayAt(Hud.Text("event.stone.done", "돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요."), StoneTop());
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.stone_ok", "노래하는 돌: 성공!"), "stone");
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.SingingStone);
@@ -396,7 +396,7 @@ namespace BrambleSong
                 if (a.gameObject.activeSelf) a.FacingX = Mathf.Sign(player.x - a.transform.position.x);
             if (HerdCharm < HabitatEventRules.LureNeeded)
             {
-                if (kind == Plan.HerdFavorite) ctrl.Say(Hud.Text("event.herd.likes", "무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요."));
+                if (kind == Plan.HerdFavorite) ctrl.SayAt(Hud.Text("event.herd.likes", "무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요."), HerdTop(ctrl));
                 ctrl.PlayResult(PlayVerdict.Success, kind == Plan.HerdFavorite
                     ? Hud.Text("play.herd_fav", "무리: 좋아하는 가락이에요!")
                     : Hud.Text("play.herd", "무리: 귀를 기울여요"));
@@ -411,12 +411,12 @@ namespace BrambleSong
             Vector2 center = HerdCenter(player);
             if (r.LearnedInstrument && spec != null)
             {
-                ctrl.Say(Hud.Format("event.herd.learned", "{0} 무리가 다가와 가락에 맞춰 몸을 흔들어요. {1} 소리를 좋아하는 것 같아요. 도감에 적었어요.", HintText.MonsterName(spec.Id), HintText.InstrumentName(spec.LikedInstrument)));
+                ctrl.SayAt(Hud.Format("event.herd.learned", "{0} 무리가 다가와 가락에 맞춰 몸을 흔들어요. {1} 소리를 좋아하는 것 같아요. 도감에 적었어요.", HintText.MonsterName(spec.Id), HintText.InstrumentName(spec.LikedInstrument)), HerdTop(ctrl));
                 ctrl.Gains.Add(Hud.Format("gain.herd_instrument", "도감: {0} 좋아함", HintText.InstrumentName(spec.LikedInstrument)), center.x, center.y, ctrl.Elapsed);
             }
             else
             {
-                ctrl.Say(Hud.Format("event.herd.lured_coins", "무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔아 멜 +{0}", r.Coins));
+                ctrl.SayAt(Hud.Format("event.herd.lured_coins", "무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔아 멜 +{0}", r.Coins), HerdTop(ctrl));
                 ctrl.Gains.Add(Hud.Format("gain.mel", "멜 +{0}", r.Coins), center.x, center.y, ctrl.Elapsed);
             }
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.herd_ok", "무리: 성공, 가까이 왔어요!"));
@@ -427,11 +427,23 @@ namespace BrambleSong
             if (bonus.Straggler) TryStraggler(ctrl);
             if (bonus.Hint && ctrl.HintHiddenLabi())
             {
-                ctrl.Say(Hud.Text("event.herd.hint", "무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!"));
+                ctrl.SayAt(Hud.Text("event.herd.hint", "무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!"), HerdTop(ctrl));
                 PlayJournal.Write("무리", "덤: 숨은 라비 자리 힌트");
             }
             ctrl.HearSong(HabitatEventKind.PassingHerd);
             return true;
+        }
+
+        /// <summary>노래하는 돌 그림 위(알림 말풍선 자리).</summary>
+        private Vector2 StoneTop()
+        {
+            return HabitatController.TopOf(stoneRenderer, StonePos, 1.2f);
+        }
+
+        /// <summary>무리 알림 말풍선 자리: 무리 가운데 위, 얻은 것 글(떠오름 최대 2칸)보다 위.</summary>
+        private Vector2 HerdTop(HabitatController ctrl)
+        {
+            return HerdCenter(ctrl.Player.transform.position) + new Vector2(0, 2.8f);
         }
 
         /// <summary>보이는 무리 가운데 자리(없으면 목동 자리). 얻은 것 글을 여기 띄운다.</summary>
@@ -462,7 +474,7 @@ namespace BrambleSong
             stragglerIndex = pick;
             herd[pick].gameObject.SetActive(false);
             HabitatFx.Poof(ctrl.transform, from + new Vector2(0, 0.4f));
-            ctrl.Say(Hud.Format("event.herd.straggler", "{0} 한 마리가 뒤처져 덤불에 숨었어요! 좋아하는 악기로 불러내 달래 보세요.", HintText.MonsterName(Plan.HerdSpecies)));
+            ctrl.SayAt(Hud.Format("event.herd.straggler", "{0} 한 마리가 뒤처져 덤불에 숨었어요! 좋아하는 악기로 불러내 달래 보세요.", HintText.MonsterName(Plan.HerdSpecies)), from + new Vector2(0, 1.4f));
             PlayJournal.Write("무리", "덤: 한 마리가 덤불에 숨음");
         }
 
@@ -566,7 +578,7 @@ namespace BrambleSong
             {
                 herdStartled = true;
                 AudioService.PlaySfx(SoundKeys.MonsterFlee);
-                ctrl.Say(Hud.Text("event.herd.startled", "발소리에 무리가 놀라 달아났어요. 다음엔 살금살금(Shift) 다가가요."));
+                ctrl.SayAt(Hud.Text("event.herd.startled", "발소리에 무리가 놀라 달아났어요. 다음엔 살금살금(Shift) 다가가요."), HerdTop(ctrl));
             }
         }
 
@@ -574,7 +586,7 @@ namespace BrambleSong
         private void AnnounceHerd(HabitatController ctrl)
         {
             herdAnnounced = true;
-            ctrl.Say(Hud.Format("event.herd.appear", "{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?", HintText.MonsterName(Plan.HerdSpecies)));
+            ctrl.SayAt(Hud.Format("event.herd.appear", "{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?", HintText.MonsterName(Plan.HerdSpecies)), HerdTop(ctrl));
             // 받는 곳: TutorialFlow.OnSignal(HerdSeen) → 한 번 카드 "tutorial.once.herd".
             BrambleSong.Guide.Tutorial.Report(TutorialSignal.HerdSeen);
         }

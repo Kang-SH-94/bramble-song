@@ -52,6 +52,7 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
+            if (ctrl.Phase != HabitatPhase.Calm) DrawNotices(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -384,6 +385,46 @@ namespace BrambleSong
                 Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
             Hud.PlainBox(r, 0.8f);
             Hud.Label(r, poleLabel, st);
+        }
+
+        /// <summary>물건 위 특수 알림 말풍선의 글 칸 최대 너비(설계 픽셀). 넘으면 낱말 자리에서 줄을 내린다.</summary>
+        public const float NoticeMaxWidth = 210f;
+
+        /// <summary>
+        /// 특수 알림(막힌 길·사건·노래 자리)을 그 물건 머리 위 말풍선으로 그린다. 오른쪽 아래 알림 줄은 눈이 멀리 가야 해서
+        /// "무거운 바위예요" 같은 중요한 알림을 못 봤다(사용자 지적). 화면 끝이면 안쪽으로 밀고, 위로 넘치면 물건 아래로 옮긴다.
+        /// 글 높이는 Hud.TextHeight(그릴 때와 같은 줄 나눔, 결과 기억)로 재서 매 프레임 새 글을 만들지 않는다.
+        /// </summary>
+        private void DrawNotices(GameRoot root, Rect area, float s)
+        {
+            var log = ctrl.Notices;
+            float now = ctrl.Elapsed;
+            var st = Hud.Style(11);
+            var c0 = GUI.color;
+            for (int i = 0; i < log.Count; i++)
+            {
+                var n = log.Get(i);
+                float a = WorldNoticeLog.Alpha(n.At, now);
+                if (a <= 0 || n.Text == null) continue;
+                var p = root.View.WorldToGui(new Vector3(n.X, n.Y, 0));
+                float tw = Mathf.Ceil(Mathf.Min(Hud.TextWidth(n.Text, st) + 1, NoticeMaxWidth * s));
+                float th = Mathf.Ceil(Hud.TextHeight(n.Text, st, tw));
+                float bw = tw + 12 * s, bh = th + 8 * s, tail = 3 * s;
+                var spot = PromptPlacement.Place(p.x, p.y - bh - tail - s, p.y + tail + 2 * s, bw, bh,
+                    area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
+                var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
+                GUI.color = new Color(1, 1, 1, a);
+                Hud.Box(r, 0.8f);
+                // 꼬리: 어느 물건 알림인지 가리킨다. 위에 있으면 아래로, 아래로 옮겨졌으면 위로.
+                float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
+                for (int k = 0; k < 3; k++)
+                {
+                    float ty = spot.Below ? r.y - (k + 1) * s : r.yMax + k * s;
+                    UiSkin.Fill(new Rect(tx - (3 - k) * s, ty, (6 - 2 * k) * s, s), k == 2 ? UiSkin.Outline : UiSkin.Wood);
+                }
+                Hud.Label(new Rect(r.x + 6 * s, r.y + 4 * s, tw, th), n.Text, st);
+            }
+            GUI.color = c0;
         }
 
         /// <summary>얻은 자리(덤불·재료 자리) 위로 "갈대 +2"가 떠오르며 흐려진다. 글은 얻을 때 한 번 만든 것을 그대로 쓴다.</summary>

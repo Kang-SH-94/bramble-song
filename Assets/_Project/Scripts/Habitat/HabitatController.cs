@@ -519,7 +519,7 @@ namespace BrambleSong
                 // 숨은 라비 덤불에서 E를 누르면 바로 악기를 꺼낸다. 흔들기만 하고 R을 다시 누르게 하면 템포가 끊겼다.
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
                 b.RustleUntil = Elapsed + 0.6f;
-                Say(Hud.Text("habitat.bush_hidden", "덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요."));
+                SayAt(Hud.Text("habitat.bush_hidden", "덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요."), TopOf(b.Renderer, b.Pos, 1.4f));
                 RaiseInstrument();
                 return;
             }
@@ -554,7 +554,7 @@ namespace BrambleSong
             int coins = ZoneGatherRules.PlaySong(save, Habitat.Id, Habitat.Zone);
             if (coins <= 0)
             {
-                Say(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."));
+                SayAt(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."), PoleTop());
                 PlayResult(PlayVerdict.Info, Hud.Text("play.pole_again", "노래 자리: 오늘은 이미 퍼졌어요"));
                 return;
             }
@@ -565,7 +565,7 @@ namespace BrambleSong
             summary.Coins += coins;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             PlayResult(PlayVerdict.Success, Hud.Text("play.pole_ok", "노래 자리: 성공, 노래가 퍼졌어요!"));
-            Say(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins));
+            SayAt(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins), PoleTop());
         }
 
         // ---------- 연주 자세 ----------
@@ -921,11 +921,13 @@ namespace BrambleSong
             if (!id.HasValue) return;
             Sound.Recent.Clear();
             // 샛길 곁에서 부른 곡은 덤불에 덮인 샛길을 연다(곡 효과를 이미 썼어도 열린다).
-            if (!Exits.SideOpened && Exits.SideNear(Player.transform.position, SideSongRange) != null)
+            var side = Exits.SideOpened ? null : Exits.SideNear(Player.transform.position, SideSongRange);
+            if (side != null)
             {
                 Exits.SideOpened = true;
                 AudioService.PlaySfx(SoundKeys.CalmHarmony);
-                Say(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"));
+                Vector2 sign = HabitatExits.SignSpot(side);
+                SayAt(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"), new Vector2(sign.x, sign.y + 2.2f));
                 PlayResult(PlayVerdict.Success, Hud.Text("play.side_ok", "샛길: 성공, 길이 열렸어요!"));
             }
             // 노래 자리(확성기 기둥) 곁에서 부른 곡은 구역에 퍼져 숨은 자리가 모두 흔들린다(구역마다 하루 한 번).
@@ -986,7 +988,7 @@ namespace BrambleSong
             {
                 // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
-                Say(HabitatGates.NeedText(gate.Spot.Kind));
+                SayAt(HabitatGates.NeedText(gate.Spot.Kind), TopOf(gate.Renderer, gate.Pos, 2f));
                 return;
             }
             RaiseInstrument();
@@ -1007,7 +1009,7 @@ namespace BrambleSong
             {
                 helper.Actor.FacingX = Mathf.Sign(Player.transform.position.x - helper.Actor.transform.position.x);
                 helper.Actor.PlayAction("attack", 0.4f);
-                Say(Hud.Format("gate.duet.call", "{0} 가락을 불러요. 같은 가락으로 대답해요!", HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가")));
+                SayAt(Hud.Format("gate.duet.call", "{0} 가락을 불러요. 같은 가락으로 대답해요!", HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가")), TopOf(helper.Actor));
             }
         }
 
@@ -1020,7 +1022,7 @@ namespace BrambleSong
             }
             if (!HabitatPhraseBook.AnswerMatches(DuetCall, DuetAnswered, kind))
             {
-                Say(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."));
+                SayAt(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."), TopOf(DuetGate.Renderer, DuetGate.Pos, 2f));
                 PlayResult(PlayVerdict.Fail, Hud.Text("play.duet_wrong", "합주: 가락이 달라요"), "duet");
                 CallDuet();
                 return;
@@ -2618,6 +2620,44 @@ namespace BrambleSong
                 Say("[시험] 사나운 라비가 지쳤어요.");
             }
 #endif
+        }
+
+        /// <summary>물건 머리 위 특수 알림 말풍선(막힌 길·사건·노래 자리). 화면이 그린다.</summary>
+        public readonly WorldNoticeLog Notices = new WorldNoticeLog();
+
+        /// <summary>
+        /// 무엇에 대한 알림인지 분명한 중요한 알림은 오른쪽 아래 줄이 아니라 그 물건 머리 위(top, 세계 좌표)에 띄운다.
+        /// 오른쪽 아래에 뜨면 눈이 멀리 가야 해서 못 보고 지나쳤다(사용자 지적: 막힌 길 바위 알림).
+        /// </summary>
+        public void SayAt(string text, Vector2 top)
+        {
+            Notices.Add(text, top.x, top.y, Elapsed);
+            PlayJournal.Write("알림", text);
+        }
+
+        /// <summary>그림 위 끝 가운데(말풍선 꼬리 자리). 그림이 없으면 발 자리에서 fallbackHeight 위.</summary>
+        public static Vector2 TopOf(SpriteRenderer r, Vector2 feet, float fallbackHeight)
+        {
+            if (r != null && r.sprite != null)
+            {
+                var b = r.bounds;
+                return new Vector2(b.center.x, b.max.y);
+            }
+            return new Vector2(feet.x, feet.y + fallbackHeight);
+        }
+
+        /// <summary>노래 자리(확성기 기둥, 그림 3칸) 위.</summary>
+        private Vector2 PoleTop()
+        {
+            var at = Extras != null ? Extras.PolePos : (Vector2)Player.transform.position;
+            return new Vector2(at.x, at.y + 3f);
+        }
+
+        /// <summary>라비·목동 머리 위.</summary>
+        public static Vector2 TopOf(Actor a)
+        {
+            if (a == null) return Vector2.zero;
+            return TopOf(a.Body, a.transform.position, 1.6f);
         }
 
         public void Say(string text)
