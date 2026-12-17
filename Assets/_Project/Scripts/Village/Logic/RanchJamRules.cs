@@ -25,6 +25,8 @@ namespace BrambleSong.Logic
         public BandSongId Song;
         public readonly List<MonsterInstance> Members = new List<MonsterInstance>();
         public readonly List<BandCombo> Combos = new List<BandCombo>();
+        /// <summary>이 합주가 이룬 특별 궁합(정해진 라비 두 종이 함께 있음).</summary>
+        public readonly List<BandSpecialCombo> Specials = new List<BandSpecialCombo>();
     }
 
     public static class RanchJamRules
@@ -39,6 +41,11 @@ namespace BrambleSong.Logic
         public const int MaxMembers = 4;
         /// <summary>편성 후보를 몇 번 뽑아 비교할지. 목장 라비가 많아도 한 번 계산이라 가볍다.</summary>
         public const int Tries = 40;
+        /// <summary>
+        /// 특별 궁합 힌트는 JamHint.Combo에 이 값 + 특별 궁합 Id로 적는다. 기본 궁합(0~8)과 겹치지 않고,
+        /// 저장 형식을 바꾸지 않아도 된다(옛 저장은 이 값 이상이 없을 뿐).
+        /// </summary>
+        public const int SpecialHintOffset = 100;
 
         /// <summary>오늘 이미 합주 여부를 정했는지(하루 한 번).</summary>
         public static bool RolledToday(SaveData save)
@@ -62,6 +69,7 @@ namespace BrambleSong.Logic
         {
             result.Members.Clear();
             result.Combos.Clear();
+            result.Specials.Clear();
             if (pen.Count < MinMembers) return false;
 
             var songs = new List<BandSongId>();
@@ -71,6 +79,7 @@ namespace BrambleSong.Logic
             var pool = new List<MonsterInstance>(pen);
             var trial = new List<MonsterInstance>();
             var combos = new List<BandCombo>();
+            var specials = new List<BandSpecialCombo>();
             double best = double.MinValue;
             int maxSize = Math.Min(MaxMembers, pool.Count);
             for (int t = 0; t < Tries; t++)
@@ -85,10 +94,16 @@ namespace BrambleSong.Logic
                 trial.Clear();
                 for (int i = 0; i < size; i++) trial.Add(pool[i]);
                 var song = songs[(int)(random.NextDouble() * songs.Count)];
+                BandSongUnlocks.FindSpecial(trial, BandSongUnlocks.Special, specials);
+                // 아직 못 이룬 특별 궁합이 모이면 그 라비들의 테마곡 한 조각을 들려준다(잠긴 곡을 미리 들려주는 것 자체가 단서).
+                foreach (var sp in specials)
+                    if (!save.FoundSpecialCombos.Contains(sp.Id)) { song = sp.Song; break; }
                 BandRules.Combos(trial, song, combos);
 
                 double score = random.NextDouble(); // 같은 점수끼리는 무작위
                 foreach (var c in combos) score += save.FoundCombos.Contains((int)c) ? 2 : 10;
+                // 특별 궁합은 라비를 모아야 하는 큰 목표라, 못 이룬 것이 모이면 기본 궁합보다 먼저 들려준다.
+                foreach (var sp in specials) score += save.FoundSpecialCombos.Contains(sp.Id) ? 1 : 25;
                 if (score <= best) continue;
                 best = score;
                 result.Song = song;
@@ -96,6 +111,8 @@ namespace BrambleSong.Logic
                 result.Members.AddRange(trial);
                 result.Combos.Clear();
                 result.Combos.AddRange(combos);
+                result.Specials.Clear();
+                result.Specials.AddRange(specials);
             }
             // 자리 순서를 파트 순서(리듬 → 반짝이)로: 편곡이 자리 번호로 소리를 나누므로 늘 같은 배치가 되게.
             result.Members.Sort((a, b) => PartOf(a).CompareTo(PartOf(b)));
@@ -128,6 +145,32 @@ namespace BrambleSong.Logic
                 hint.Species.Clear();
                 foreach (var m in plan.Members) hint.Species.Add(m.SpeciesId);
             }
+        }
+
+        /// <summary>
+        /// 들은 특별 궁합을 힌트로 남긴다(아직 공연으로 이루지 않은 것만). 라비 종은 그 특별 궁합의 종만 적는다
+        /// (같이 있던 다른 라비까지 적으면 누가 열쇠인지 흐려진다). newlyHeard에는 처음 들은 것만.
+        /// </summary>
+        public static void RememberSpecialHints(SaveData save, RanchJamPlan plan, List<BandSpecialCombo> newlyHeard)
+        {
+            newlyHeard.Clear();
+            foreach (var sp in plan.Specials)
+            {
+                if (save.FoundSpecialCombos.Contains(sp.Id)) continue;
+                var hint = SpecialHintFor(save, sp);
+                if (hint != null) continue;
+                hint = new JamHint { Combo = SpecialHintOffset + sp.Id, Song = (int)sp.Song };
+                hint.Species.AddRange(sp.Species);
+                save.JamHints.Add(hint);
+                newlyHeard.Add(sp);
+            }
+        }
+
+        /// <summary>이 특별 궁합을 목장 합주에서 들었으면 그 힌트, 아니면 null.</summary>
+        public static JamHint SpecialHintFor(SaveData save, BandSpecialCombo special)
+        {
+            foreach (var h in save.JamHints) if (h.Combo == SpecialHintOffset + special.Id) return h;
+            return null;
         }
 
         /// <summary>이 궁합을 목장 합주에서 들었으면 그 힌트, 아니면 null.</summary>

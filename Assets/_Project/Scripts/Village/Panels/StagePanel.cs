@@ -49,6 +49,11 @@ namespace BrambleSong.Village
         private readonly string[] hintShown = new string[BandRules.ComboCount];
         private float hintFitWidth = -1;
         private const float HintLineH = 14;
+        // 특별 궁합 줄(이름 + 단서 한 줄). 글은 Rebuild에서 한 번 만들어 두고 그리기에서는 쓰기만 한다(매 프레임 할당 없음).
+        private readonly string[] specialNames = new string[BandSongUnlocks.Special.Length];
+        private readonly string[] specialClues = new string[BandSongUnlocks.Special.Length];
+        private readonly bool[] specialFound = new bool[BandSongUnlocks.Special.Length];
+        private string specialCount;
         private readonly string[] comboBonus = new string[BandRules.ComboCount];
         private ConcertResult check, canPlay;
         private readonly string[] diffLabels = new string[BandChart.DifficultyCount];
@@ -273,6 +278,7 @@ namespace BrambleSong.Village
                 comboDescs[i] = VillageText.Get(BandRules.ComboDescKey(c), ComboDescKo(c));
                 comboBonus[i] = "+" + Mathf.RoundToInt((float)(BandRules.ComboBonus(c) * 100)) + "%";
             }
+            RebuildSpecial(save);
         }
 
         private static int LevelForSeat(int seat)
@@ -293,7 +299,7 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + HintRows() * HintLineH + 6) * s;
+            if (Tab == 1) return (4 + 20 + BandRules.ComboCount * (ComboRowH + 18) + HintRows() * HintLineH + 6 + SpecialHeight()) * s;
             if (Tab == 2) return RecordsHeight() * s;
             if (Tab == 3) return (4 + 20 + 24 + 4 * (18 + SongH + 6) + 4 + ConcertH + 4 + 18 + 6) * s;
             if (Tab == 4) return (4 + 20 + 22 + 18 + SongH + 8 + BandRules.PartCount * (StyleRowH + 4) + 18 + 6) * s;
@@ -472,6 +478,57 @@ namespace BrambleSong.Village
             }
         }
 
+        private static float SpecialHeight()
+        {
+            return BandSongUnlocks.Special.Length == 0 ? 0 : 8 + 20 + BandSongUnlocks.Special.Length * (ComboRowH + 18);
+        }
+
+        /// <summary>
+        /// 특별 궁합 줄 글: 이룬 것은 이름 + 라비 + 여는 곡, 목장 합주에서 들은 것은 라비 이름, 아직이면 수수께끼 단서.
+        /// 왜 단서를 처음부터 보이나: 특별 궁합은 라비를 모아야 하는 목표라, 무엇을 모을지 짐작할 거리가 있어야 막히지 않는다.
+        /// </summary>
+        private void RebuildSpecial(SaveData save)
+        {
+            int found = 0;
+            for (int i = 0; i < BandSongUnlocks.Special.Length; i++)
+            {
+                var sp = BandSongUnlocks.Special[i];
+                bool done = save.FoundSpecialCombos.Contains(sp.Id);
+                if (done) found++;
+                specialFound[i] = done;
+                specialNames[i] = done ? VillageText.Get(sp.NameKey, sp.NameKey) : "???";
+                string pair = SpeciesList(sp.Species);
+                if (done) specialClues[i] = VillageText.Format("band.special.done", "{0} → {1}", pair, SongName(sp.Song));
+                else if (RanchJamRules.SpecialHintFor(save, sp) != null)
+                    specialClues[i] = VillageText.Format("band.combo.jam_hint", "목장 합주에서 들었어요: {0}", pair);
+                else specialClues[i] = VillageText.Get(sp.NameKey + ".riddle", "");
+            }
+            specialCount = VillageText.Format("band.special.found", "특별 궁합 {0}/{1}", found, BandSongUnlocks.Special.Length);
+        }
+
+        private static string SpeciesList(string[] species)
+        {
+            var names = new string[species.Length];
+            for (int k = 0; k < names.Length; k++) names[k] = VillageText.MonsterName(species[k]);
+            return string.Join(" + ", names);
+        }
+
+        private void DrawSpecial(Rect r, float y)
+        {
+            float s = VillageGui.S;
+            y += 8 * s;
+            VillageGui.Label(new Rect(r.x + 8 * s, y, r.width - 16 * s, 18 * s), specialCount, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            y += 20 * s;
+            for (int i = 0; i < specialNames.Length; i++)
+            {
+                var row = new Rect(r.x + 6 * s, y, r.width - 12 * s, (ComboRowH + 14) * s);
+                VillageGui.Card(row, false);
+                VillageGui.Label(new Rect(row.x + 8 * s, row.y + 2 * s, row.width - 16 * s, 16 * s), specialNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true, specialFound[i] ? VillageGui.Gold : VillageGui.Dim);
+                VillageGui.Label(new Rect(row.x + 8 * s, row.y + 17 * s, row.width - 16 * s, 16 * s), specialClues[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, specialFound[i] ? VillageGui.Dim : VillageGui.Good);
+                y += (ComboRowH + 18) * s;
+            }
+        }
+
         private void DrawCombos(Rect r)
         {
             float s = VillageGui.S;
@@ -494,6 +551,7 @@ namespace BrambleSong.Village
                     VillageGui.Label(new Rect(row.x + 8 * s, row.y + 31 * s, row.width - 16 * s, 14 * s), hintShown[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Good);
                 y += (ComboRowH + 18 + extra) * s;
             }
+            DrawSpecial(r, y);
         }
 
         // ---------- 기록 탭 ----------
