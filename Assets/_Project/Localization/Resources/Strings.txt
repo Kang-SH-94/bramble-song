@@ -1102,6 +1102,9 @@ zone.pole.played	노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +
 zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
 play.nobody	근처에 연주에 답할 것이 없어요	Nothing nearby answers your playing	近くに演奏に応えるものはない	附近没有回应演奏的东西
 play.nothing_lower	근처에 얻을 것이 없어 악기를 넣어요	Nothing to find nearby, putting the instrument away	近くに得るものがないので楽器をしまいます	附近没有可得的东西，收起乐器
+companion.music.likes	{0}: 좋아하는 악기예요! {1}/{2}	{0}: Loves this instrument! {1}/{2}	{0}：好きな楽器です！ {1}/{2}	{0}：喜欢这个乐器！ {1}/{2}
+companion.music.excited_short	{0}: 신났어요!	{0}: So excited!	{0}：大はしゃぎ！	{0}：兴奋起来了！
+companion.music.excited	{0} 신났어요! 이번 나들이 동안 테이밍이 조금 쉬워져요.	{0} is thrilled! Taming is a little easier for the rest of this outing.	{0}が大はしゃぎ！この探索のあいだ、テイミングが少し楽になります。	{0}兴奋起来了！本次外出期间，驯服会稍微容易一些。
 play.ranch_full	숨은 라비: 목장이 가득 찼어요	Hidden Labi: the ranch is full	隠れたラビ：牧場がいっぱい	藏着的拉比：牧场满了
 play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れたラビ：{0}が好き	藏着的拉比：喜欢{0}
 play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！

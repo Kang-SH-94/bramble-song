@@ -202,6 +202,10 @@ namespace BrambleSong.Logic
         public List<int> FoundSpecialCombos = new List<int>();
         /// <summary>열린 완성곡 꾸미기(곡마다 끈 무대 반주 파트, BandSongStyleRules). 덧붙임 칸.</summary>
         public List<BandSongStyle> BandSongStyles = new List<BandSongStyle>();
+        /// <summary>동료가 연주에 신난 날(CompanionMusicRules). 동료마다 하루 한 번만 신나게 막는다. 덧붙임 칸.</summary>
+        public int CompanionExcitedDay;
+        /// <summary>CompanionExcitedDay에 신난 동료 Id. 날이 바뀌면 비운다. 덧붙임 칸.</summary>
+        public List<int> CompanionExcitedIds = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -287,6 +291,7 @@ namespace BrambleSong.Logic
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
+            if (data.CompanionExcitedIds == null) data.CompanionExcitedIds = new List<int>();
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;

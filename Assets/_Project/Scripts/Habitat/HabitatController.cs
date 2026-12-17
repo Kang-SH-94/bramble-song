@@ -157,6 +157,8 @@ namespace BrambleSong
 
         /// <summary>목동의 연주(연주 자세, 가락 토막 소리). 서식지의 거의 모든 행동은 가락 토막으로 한다.</summary>
         public HabitatPlayer Sound { get; private set; }
+        /// <summary>동료 라비가 연주에 답하는 모습·소리(춤, 따라 부르기, 하루 한 번 신남).</summary>
+        public CompanionMusic CompanionMusic { get; private set; }
         /// <summary>이번 방문의 우연한 사건(노래하는 돌, 지나가는 무리). 없으면 null.</summary>
         public HabitatEvents Events { get; private set; }
         /// <summary>동료와 합주 중인 막힌 자리(동료가 부른 가락에 대답하는 중). 없으면 null.</summary>
@@ -259,6 +261,7 @@ namespace BrambleSong
             Player = Actor.Create(transform, "Player", "player", start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
+            CompanionMusic = new CompanionMusic(this, save, root.StoreSave);
             Exits.RefreshLocks(HabitatGates.Party(Companions)); // 동료가 열 수 있는 막힌 길은 열린 그림으로
             // 못 여는 막힌 길은 바위 칸을 실제로 막는다(그림만 있어 뚫고 지나간 버그). 앞에 서면 출구 말풍선(UseRange)으로 무엇이 막는지 알려 준다.
             var lockParty = HabitatGates.Party(Companions);
@@ -423,6 +426,7 @@ namespace BrambleSong
             if (Phase == HabitatPhase.Explore || Phase == HabitatPhase.Probe) UpdateFierce(dt);
             if (Events != null) Events.Update(this, save, dt);
             UpdateCompanions(dt);
+            if (CompanionMusic != null) CompanionMusic.Tick();
             UpdateBushVisuals();
             SnapCamera(false);
         }
@@ -720,6 +724,8 @@ namespace BrambleSong
             {
                 TrackSong();
                 CheckSong();
+                // 동료 라비가 듣고 답한다(합주·돌 따라 부르기 중에는 그쪽 소리만 들리게 빼 둔다).
+                if (!duet && CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             }
             bool handled = HearPhrase(kind);
             var t = HiddenTarget();
@@ -748,7 +754,7 @@ namespace BrambleSong
             }
             if (Events != null && Events.OnPhrase(this, save, random, kind)) return true;
             Vector2 p = Player.transform.position;
-            int mark = Trail != null ? Trail.NearestReadable(p, (float)HabitatPhraseBook.HearRange) : -1;
+            int mark = Trail != null ? Trail.NearestReadable(p, (float)PhraseReach) : -1;
             if (mark >= 0) ReadTrail(mark, kind);
             GatherByPhrase(kind);
             var t = HiddenTarget();
@@ -768,7 +774,7 @@ namespace BrambleSong
                 if (b.TargetId != null && !b.Done) continue; // 숨은 괴물 덤불은 악기로 따로 듣는다
                 // 이미 살펴 다 준 덤불은 다시 답하지 않는다. 예전에는 흔적 덤불이 토막마다 흔들리며 같은 흔적 글을 되풀이했다.
                 if (!EncounterRules.BushAnswersPhrase(b.Examined, VillageRules.IsSpotGathered(save, Habitat.Id, Habitat.SpotOffset + b.Index))) continue;
-                if (Vector2.Distance(p, b.Pos) > HabitatPhraseBook.HearRange) continue;
+                if (Vector2.Distance(p, b.Pos) > PhraseReach) continue;
                 int got;
                 bool trace;
                 // 빈 덤불은 답하지 않는다(사용자 지적: "답했다"는 무언가 있을 때만). 살핀 것으로만 적는다.
@@ -793,6 +799,9 @@ namespace BrambleSong
                 Say(Hud.Format("habitat.bush_favorite", "덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.", PhraseName(kind)));
             }
         }
+
+        /// <summary>방금 분 토막이 닿는 거리(타일). 동료가 따라 불렀으면 더 멀리 닿는다(CompanionMusicRules.EchoHearRange).</summary>
+        private double PhraseReach { get { return CompanionMusic != null ? CompanionMusic.HearRange : HabitatPhraseBook.HearRange; } }
 
         private bool favoriteFound;
         private bool favoriteHinted;
@@ -1670,6 +1679,8 @@ namespace BrambleSong
             var boosts = AbilityRules.Boosts(HasAbility(CompanionAbility.Warmth), HasAbility(CompanionAbility.Harmony), HasAbility(CompanionAbility.Chorus));
             // 악기 등급(공방에서 다듬기)이 키 수를 정한다: 나무 4키, 전자 6키, 신시사이저 8키.
             boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
+            // 연주에 신난 동료가 있으면(하루 한 번, CompanionMusic) 편안함을 조금 채운 채 시작한다.
+            if (CompanionMusic != null && CompanionMusic.ExcitedThisTrip) boosts.StartCalm += CompanionMusicRules.ExcitedStartCalm;
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, Modifiers(), random, style, boosts);
             PrepareCalmPhrases();
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
