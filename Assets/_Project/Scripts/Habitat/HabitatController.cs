@@ -613,6 +613,8 @@ namespace BrambleSong
             int k = PlayInput.RhythmPressed;
             if (k < 0) k = PlayInput.NotePressed;
             if (k < 0 || k > 3) return;
+            // 이미 한 토막이 줄 서 있으면 받지 않는다(빨리 연타하면 끝없이 이어 울리던 버그).
+            if (!Sound.CanQueuePhrase) return;
             OnPhrase((PhraseKind)k);
         }
 

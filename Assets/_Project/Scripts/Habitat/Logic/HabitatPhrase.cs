@@ -16,6 +16,17 @@ namespace BrambleSong.Logic
         public const double TargetRange = 2.8;
         /// <summary>목동이 분 토막의 소리 크기(0~1, 음마다 세기에 곱한다). 소리 장치가 1에서 자르므로 이것이 가장 크다.</summary>
         public const float PlayerVolume = 1f;
+
+        /// <summary>
+        /// 누른 토막을 받을지. 토막(2박)은 앞 토막이 끝난 뒤 이어 울리므로, 빨리 여러 번 누르면 끝없이 줄 서서
+        /// 손을 뗀 뒤에도 한참 연주가 이어졌다(사용자 지적: 한 키에 여러 음인데 연속 입력이 된다).
+        /// 지금 울리는 토막 뒤에 한 토막까지만 기다리게 한다(곡을 이어 부르기에는 충분하다).
+        /// </summary>
+        /// <param name="secondsUntilFree">앞 토막들이 모두 끝나기까지 남은 초(없으면 0 이하)</param>
+        public static bool AcceptsPhrase(double secondsUntilFree, double phraseSeconds)
+        {
+            return secondsUntilFree <= phraseSeconds + 0.02;
+        }
         /// <summary>
         /// 노래하는 돌·동료·길 잃은 라비가 부르는 토막의 소리 크기. 한 옥타브 위 하프라 귀에 더 크게 들려서
         /// 목동 악기보다 확실히 작게 둔다. 예전 0.9 대 0.6에서는 "내 악기 소리가 돌 노래보다 너무 작다"는 지적(12-17)이 나왔다.

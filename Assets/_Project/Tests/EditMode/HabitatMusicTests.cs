@@ -218,5 +218,14 @@ namespace BrambleSong.Tests
             Assert.GreaterOrEqual(HabitatPhraseBook.PlayerVolume, HabitatPhraseBook.EchoVoiceVolume * 2f);
             Assert.Greater(HabitatPhraseBook.EchoVoiceVolume, 0.2f, "돌 노래가 안 들릴 만큼 작으면 안 된다");
         }
+    
+        [Test]
+        public void OnlyOnePhraseWaitsBehindThePlayingOne()
+        {
+            // 빨리 연타하면 토막이 끝없이 줄 서던 버그: 울리는 토막 뒤 한 토막까지만 받는다.
+            Assert.IsTrue(HabitatPhraseBook.AcceptsPhrase(0, 1.1), "조용할 때");
+            Assert.IsTrue(HabitatPhraseBook.AcceptsPhrase(0.8, 1.1), "한 토막이 울리는 중 → 다음 하나는 줄 선다");
+            Assert.IsFalse(HabitatPhraseBook.AcceptsPhrase(1.9, 1.1), "이미 하나가 줄 서 있으면 받지 않는다");
+        }
     }
 }
