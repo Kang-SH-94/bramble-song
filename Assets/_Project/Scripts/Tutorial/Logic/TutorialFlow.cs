@@ -183,7 +183,7 @@ namespace BrambleSong.Logic
         {
             if (pendingCard != TutorialOnce.None)
             {
-                Data.Seen |= pendingCard;
+                Data.Seen = (TutorialOnce)((int)Data.Seen | BitOf(pendingCard));
                 pendingCard = TutorialOnce.None;
                 return true;
             }
@@ -270,9 +270,22 @@ namespace BrambleSong.Logic
 
         private bool ShowOnce(TutorialOnce once)
         {
-            if ((Data.Seen & once) != 0 || pendingCard != TutorialOnce.None) return false;
+            if (((int)Data.Seen & BitOf(once)) != 0 || pendingCard != TutorialOnce.None) return false;
             pendingCard = once;
             return true;
+        }
+
+        /// <summary>
+        /// 한 번 카드가 "봤음" 기록(Data.Seen)에서 차지하는 비트. 1·2·4·8은 원래 비트 값이라 그대로 쓰고,
+        /// 9 이후 값은 겹치지 않는 높은 비트(1 << (값 + 4))를 쓴다. 예전엔 9(=8|1)·10(=8|2)을 그대로 OR 해서
+        /// 무리 카드를 본 뒤에는 새 가락·노래 자리 카드가 다시는 안 떴다(봤다고 잘못 판단한 버그).
+        /// </summary>
+        public static int BitOf(TutorialOnce once)
+        {
+            int v = (int)once;
+            if (v <= 0) return 0;
+            if (v <= 8 && (v & (v - 1)) == 0) return v;
+            return 1 << (v + 4);
         }
 
         /// <summary>튜토리얼 건너뛰기 (옵션에서 끄거나 "건너뛰기"를 눌렀을 때).</summary>
