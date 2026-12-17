@@ -29,6 +29,23 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HarpHintNamesHerderLevel()
+        {
+            // 하프는 목동 레벨로 연다. 예전엔 공방 레벨(2)을 숫자로 넣어 "공방이 2레벨은 돼야" 하고 틀리게 말했다.
+            var s = new SaveData { Day = 2 };
+            s.SetLevel(BuildingId.Workshop, 1);
+            s.OwnedInstruments.Add(Instrument.Drum);
+            NeighborLine harp = default(NeighborLine);
+            for (int t = 0; t < 4; t++)
+            {
+                var line = NeighborRules.Line(s, NeighborId.Bori, t);
+                if (line.Key == "neighbor.bori.harp") harp = line;
+            }
+            Assert.AreEqual("neighbor.bori.harp", harp.Key);
+            Assert.AreEqual(ShepherdLevelRules.LevelForInstrument(Instrument.Harp), harp.Number);
+        }
+
+        [Test]
         public void FirstLineIsUsefulHintThenCycles()
         {
             var s = new SaveData { Day = 2 };

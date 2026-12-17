@@ -173,5 +173,19 @@ namespace BrambleSong.Tests
             }
             CollectionAssert.IsEmpty(bad, "언어마다 {0} {1} 자리표시가 같아야 한다");
         }
+
+        [Test]
+        public void WorkshopEffectsMatchRules()
+        {
+            // 악기·악기 등급은 목동 레벨로 연다(ShepherdLevelRules). 공방 단계 설명에 특정 악기를 적으면
+            // "공방을 안 올렸는데 하프를 만들 수 있다"처럼 실제 규칙과 어긋난다(사용자 지적 버그).
+            var t = Load();
+            for (int level = 1; level <= BuildingRules.MaxLevel; level++)
+            {
+                string en = t.Get(VillageRules.EffectKey(BuildingId.Workshop, level), Language.English).ToLowerInvariant();
+                StringAssert.DoesNotContain("harp", en, "공방 " + level + "레벨 설명");
+                StringAssert.DoesNotContain("drum", en, "공방 " + level + "레벨 설명");
+            }
+        }
     }
 }

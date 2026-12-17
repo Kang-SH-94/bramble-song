@@ -1,0 +1,219 @@
+// 역할: 흔적 길 끝의 "흔적 우두머리" 보스전 규칙. 기세 3칸, 1단계(몸짓 대답 + 우두머리 방어 + 동료 합주 스킬),
+//       2단계(동료와 공연)의 점수·게이지 계산을 엔진 없이 정한다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). HabitatController가 BossDuelState를 들고 달래기·공연 결과를 넘긴다.
+// 왜: 흔적 길 끝 보상이 "확정 색 다른 라비"라 이로치가 흔했다(사용자 12-17). 대신 보스 느낌의 우두머리와 동료 합주 보스전을 둔다.
+//     참고: 포켓몬 레전드 아르세우스의 오야붕(크고 센 개체), 하이파이 러시 보스전(단계마다 리듬 방식이 바뀜),
+//     몬스터헌터 월드 흔적 추적(흔적을 따라가 큰 상대를 만남). 시안: /mnt/project-files/mockups/boss-companion-duet/
+namespace BrambleSong.Logic
+{
+    /// <summary>우두머리가 1단계에서 펼치는 방어. 동료 합주 스킬로 깬다.</summary>
+    public enum BossDefense { None = 0, Fog = 1, Thorns = 2 }
+
+    /// <summary>보스전 단계. 저장하지 않는다(한 번의 만남 동안만).</summary>
+    public enum BossStage { Duel = 0, ConcertReady = 1, Concert = 2, Won = 3, Lost = 4 }
+
+    public static class TrailBossRules
+    {
+        /// <summary>기능 스위치. 끄면 흔적 길 끝 라비는 보통 테이밍(색 다른 확률도 평소대로)으로 끝난다.</summary>
+        public static readonly bool Enabled = true;
+
+        /// <summary>우두머리 능력치 배율(필드 라비보다 세다).</summary>
+        public const double StatMultiplier = 1.5;
+        /// <summary>기세 칸 수. 1단계가 1칸, 2단계가 2칸을 꺾는다.</summary>
+        public const int Morale = 3;
+        public const int DuelMorale = 1;
+        public const int ConcertMorale = 2;
+
+        /// <summary>합주 게이지가 다 차는 데 필요한 맞힌 대답(1단계)·노트 점수(2단계) 수.</summary>
+        public const int DuelGaugeMax = 6;
+        public const int ConcertGaugeMax = 16;
+
+        /// <summary>가시 갑옷: 편안함이 이만큼만 찬다.</summary>
+        public const double ThornsGain = 0.5;
+        /// <summary>방어를 깨면 그 단계는 편안함이 이만큼 빨리 찬다("기세가 두 배로 꺾여요").</summary>
+        public const double BrokenGain = 2.0;
+
+        /// <summary>2단계 동료 솔로 구간 길이(초). 이 동안 맞힌 노트는 기세를 두 배로 꺾는다.</summary>
+        public const double SoloSeconds = 8;
+        /// <summary>2단계 기세를 다 꺾는 데 필요한 점수 = 판정 칸 수 × 이 값. 완벽 2점·좋아요 1점이라 대략 "6할을 완벽"이면 이긴다.</summary>
+        public const double ConcertNeedPerUnit = 1.2;
+
+        /// <summary>동료 스킬 연출(무대) 길이(초): 모으기 → 날아오름 → 빛 터짐 → 날아감.</summary>
+        public const double SkillShowSeconds = 1.9;
+
+        /// <summary>2단계 공연 곡. 쫓고 쫓기는 느낌의 빠른 완성곡(숲 달리기 136 BPM).</summary>
+        public const BandSongId ConcertSong = BandSongId.ForestRun;
+
+        /// <summary>서식지마다 우두머리 방어(같은 서식지면 늘 같아서 대비할 수 있다).</summary>
+        public static BossDefense DefenseFor(HabitatId habitat)
+        {
+            switch (habitat)
+            {
+                case HabitatId.Spring:
+                case HabitatId.Cave:
+                    return BossDefense.Thorns;
+                default:
+                    return BossDefense.Fog;
+            }
+        }
+
+        /// <summary>2단계 난이도: 드문(★4) 이상은 보통, 그 아래는 쉬움(리듬게임 초심자도 깰 수 있게).</summary>
+        public static BandDifficulty ConcertDifficulty(int grade)
+        {
+            return grade >= 4 ? BandDifficulty.Normal : BandDifficulty.Easy;
+        }
+
+        /// <summary>우두머리로 만난 라비의 능력치를 키운다(테이밍해서 데려가도 센 개체로 남는다).</summary>
+        public static void ApplyStats(MonsterInstance m)
+        {
+            if (m == null) return;
+            m.Hp = (int)System.Math.Round(m.Hp * StatMultiplier);
+            m.Attack = (int)System.Math.Round(m.Attack * StatMultiplier);
+            m.Speed = (int)System.Math.Round(m.Speed * StatMultiplier);
+        }
+
+        /// <summary>2단계에서 기세를 다 꺾는 데 필요한 점수. 노트가 아주 적어도 4점은 넘게.</summary>
+        public static int ConcertNeed(int judgeUnits)
+        {
+            return System.Math.Max(4, (int)System.Math.Ceiling(judgeUnits * ConcertNeedPerUnit));
+        }
+
+        /// <summary>노트 하나의 기세 점수. 완벽 2, 좋아요 1, 솔로 중이면 두 배.</summary>
+        public static int HitValue(bool perfect, bool solo)
+        {
+            return (perfect ? 2 : 1) * (solo ? 2 : 1);
+        }
+    }
+
+    /// <summary>한 번의 우두머리 만남 상태. HabitatController가 만들고, 화면(BossDuetHud)이 읽는다.</summary>
+    public sealed class BossDuelState
+    {
+        public readonly HabitatId Habitat;
+        public readonly BossDefense Defense;
+        /// <summary>함께 온 동료 종(합주 스킬을 쓰는 라비). 없으면 null(스킬 없이 버텨서 이길 수 있다).</summary>
+        public readonly string CompanionSpeciesId;
+
+        public BossStage Stage { get; private set; }
+        /// <summary>합주 게이지(0 ~ GaugeMax).</summary>
+        public int Gauge { get; private set; }
+        public bool DefenseBroken { get; private set; }
+        /// <summary>마지막 스킬(1단계) 또는 솔로(2단계)를 쓴 시각(판정 시계·곡 시계). 연출용. 쓴 적 없으면 아주 작은 값.</summary>
+        public double SkillAt { get; private set; }
+        public int SkillCount { get; private set; }
+
+        /// <summary>2단계 점수와 필요 점수.</summary>
+        public int ConcertPoints { get; private set; }
+        public int ConcertNeed { get; private set; }
+        public double SoloUntil { get; private set; }
+
+        public BossDuelState(HabitatId habitat, string companionSpeciesId)
+        {
+            Habitat = habitat;
+            Defense = TrailBossRules.DefenseFor(habitat);
+            CompanionSpeciesId = companionSpeciesId;
+            Stage = BossStage.Duel;
+            SkillAt = -100;
+            SoloUntil = -100;
+        }
+
+        public int GaugeMax { get { return Stage == BossStage.Duel ? TrailBossRules.DuelGaugeMax : TrailBossRules.ConcertGaugeMax; } }
+        public float GaugeFill { get { return GaugeMax > 0 ? System.Math.Min(1f, (float)Gauge / GaugeMax) : 0f; } }
+        public bool HasCompanion { get { return !string.IsNullOrEmpty(CompanionSpeciesId); } }
+        public bool CanCast { get { return HasCompanion && Gauge >= GaugeMax && (Stage == BossStage.Duel ? !DefenseBroken : Stage == BossStage.Concert); } }
+
+        /// <summary>편안함 차는 배율(1단계). 가시 갑옷이면 절반, 깨면 두 배.</summary>
+        public double DuelGainScale
+        {
+            get
+            {
+                if (DefenseBroken) return TrailBossRules.BrokenGain;
+                return Defense == BossDefense.Thorns ? TrailBossRules.ThornsGain : 1.0;
+            }
+        }
+
+        /// <summary>안개 장막이 걷히지 않아 부름 방울을 가려야 하는지.</summary>
+        public bool FogActive { get { return Stage == BossStage.Duel && Defense == BossDefense.Fog && !DefenseBroken; } }
+
+        /// <summary>남은 기세(0~3, 소수). 2단계는 점수만큼 2칸이 줄어든다.</summary>
+        public double MoraleLeft
+        {
+            get
+            {
+                switch (Stage)
+                {
+                    case BossStage.Duel: return TrailBossRules.Morale;
+                    case BossStage.Won: return 0;
+                    case BossStage.Lost:
+                    case BossStage.ConcertReady:
+                        return TrailBossRules.ConcertMorale;
+                    default:
+                        double done = ConcertNeed > 0 ? System.Math.Min(1.0, (double)ConcertPoints / ConcertNeed) : 0;
+                        return TrailBossRules.ConcertMorale * (1 - done);
+                }
+            }
+        }
+
+        /// <summary>1단계: 대답을 맞혔다(완벽·좋아요). 합주 게이지가 오른다.</summary>
+        public void OnAnswer(bool hit)
+        {
+            if (Stage != BossStage.Duel || !hit || DefenseBroken) return;
+            if (Gauge < GaugeMax) Gauge++;
+        }
+
+        /// <summary>합주 스킬(1단계: 방어를 깸) 또는 동료 솔로(2단계)를 쓴다. 쓸 수 없으면 false.</summary>
+        public bool Cast(double now)
+        {
+            if (!CanCast) return false;
+            Gauge = 0;
+            SkillAt = now;
+            SkillCount++;
+            if (Stage == BossStage.Duel) DefenseBroken = true;
+            else SoloUntil = now + TrailBossRules.SoloSeconds;
+            return true;
+        }
+
+        public bool SoloActive(double now) { return Stage == BossStage.Concert && now >= SkillAt && now < SoloUntil; }
+
+        /// <summary>1단계 끝(편안함이 다 참): 기세 1칸이 꺾이고 2단계 시작을 기다린다.</summary>
+        public void ClearDuel()
+        {
+            if (Stage != BossStage.Duel) return;
+            Stage = BossStage.ConcertReady;
+            Gauge = 0;
+        }
+
+        /// <summary>2단계 공연을 (다시) 시작한다. 멈췄다가 다시 하면 처음부터.</summary>
+        public void BeginConcert(int judgeUnits, double startAt)
+        {
+            Stage = BossStage.Concert;
+            ConcertNeed = TrailBossRules.ConcertNeed(judgeUnits);
+            ConcertPoints = 0;
+            Gauge = 0;
+            SoloUntil = -100;
+            SkillAt = startAt - 100;
+        }
+
+        /// <summary>공연이 멈췄다(일시정지·Esc): 2단계 시작 전으로 돌아간다.</summary>
+        public void PauseConcert()
+        {
+            if (Stage == BossStage.Concert) Stage = BossStage.ConcertReady;
+        }
+
+        /// <summary>2단계: 노트를 맞혔다. 기세 점수와 합주 게이지가 오른다.</summary>
+        public void OnConcertHit(bool perfect, double now)
+        {
+            if (Stage != BossStage.Concert) return;
+            bool solo = SoloActive(now);
+            ConcertPoints += TrailBossRules.HitValue(perfect, solo);
+            if (!solo && Gauge < GaugeMax) Gauge++;
+        }
+
+        /// <summary>공연이 끝났다. 기세를 다 꺾었으면 이긴다.</summary>
+        public BossStage FinishConcert(bool failed)
+        {
+            if (Stage != BossStage.Concert) return Stage;
+            Stage = !failed && ConcertPoints >= ConcertNeed ? BossStage.Won : BossStage.Lost;
+            return Stage;
+        }
+    }
+}

@@ -579,17 +579,32 @@ namespace BrambleSong.Village
                 ? VillageText.Get("village.prompt.peddler", "떠돌이 상인 보기")
                 : VillageText.Get("village.prompt.stall", "빈 장터 살피기");
             plotSignTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day) ? VillageText.Get("village.peddler.sign", "떠돌이 상인이 왔어요") : null;
-            // 끝낼 수 있는 의뢰가 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
-            int ready = 0;
-            foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
-            ready += MilestoneRules.ClaimableCount(save); // 받을 수 있는 수집 기록 보상도 같이 알린다
+            // 건넬 수 있는 의뢰·받을 수 있는 수집 기록 보상이 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
+            // 둘을 한 숫자로 합치면 보상만 남아도 "끝낸 의뢰"로 보여 따로 센다(BoardSignRules).
+            int readyRequests = BoardSignRules.ReadyRequests(save);
+            int readyRewards = MilestoneRules.ClaimableCount(save);
             for (int i = 0; i < NeighborRules.Count; i++)
             {
                 neighborPrompts[i] = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", NeighborText.Name((NeighborId)i));
                 int hearts = FriendshipRules.Hearts(save, (NeighborId)i);
                 if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
             }
-            plotSignTexts[(int)VillageSpot.Board] = ready > 0 ? VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", ready) : null;
+            switch (BoardSignRules.Pick(readyRequests, readyRewards))
+            {
+                case BoardSignKind.Requests:
+                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", readyRequests);
+                    break;
+                case BoardSignKind.Rewards:
+                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
+                    break;
+                case BoardSignKind.Both:
+                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", readyRequests)
+                        + " · " + VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
+                    break;
+                default:
+                    plotSignTexts[(int)VillageSpot.Board] = null;
+                    break;
+            }
             // 악보로 만들 수 있는 새 가락이 있으면 지은 공방 위에 이름표(게시판 알림과 같은 모양).
             int songs = SongRules.PendingCraftCount(save);
             if (songs > 0 && save.LevelOf(BuildingId.Workshop) > 0)

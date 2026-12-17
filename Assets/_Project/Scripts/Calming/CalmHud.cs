@@ -110,6 +110,8 @@ namespace BrambleSong
             {
                 case HabitatPhase.Probe: DrawProbe(c, area, s); break;
                 case HabitatPhase.Calm: if (c.CalmSpec != null) DrawCalm(c, area, s); break; // Session이 없으면 "누르면 시작" 화면
+                // 흔적 우두머리 2단계: 시작 전 안내 판. 공연 중에는 공연 화면(BandConcertHud)이 그리고 이 HUD는 쉰다.
+                case HabitatPhase.BossConcert: BossDuetHud.DrawReady(c, area, s, c.CalmNow); break;
                 case HabitatPhase.Result: if (c.Result != null) TameResultWindow.Draw(c.Result, area, s); break;
             }
         }
@@ -208,11 +210,18 @@ namespace BrambleSong
         /// </summary>
         public static void MessageColumn(Rect area, float s, out float x, out float width, out float top, out float bottom)
         {
+            MessageColumn(area, s, false, out x, out width, out top, out bottom);
+        }
+
+        /// <summary>boss면 왼쪽 아래 동료 합주 칸(BossDuetHud) 위까지만 쌓는다.</summary>
+        public static void MessageColumn(Rect area, float s, bool boss, out float x, out float width, out float top, out float bottom)
+        {
             var lanes = LaneRect(area, s);
             x = SideX(lanes, s, 0);
             width = SideWidth * s;
             top = lanes.y - CalmCabinet.CrestHeight * s + (SideHeight + 8) * s;
             bottom = lanes.yMax + CalmCabinet.StageHeight * s;
+            if (boss) bottom -= (BossDuetHud.DuetHeight + 6) * s;
         }
 
         /// <summary>달래기 창 하나만 그린다(노래 테스트 화면처럼 서식지 밖에서 쓸 때).</summary>
@@ -249,8 +258,28 @@ namespace BrambleSong
             int combo = waiting ? 0 : ses.Combo;
             UpdateComboText(combo, harmony);
 
+            // 흔적 우두머리 보스전이면 왼쪽 위는 우두머리 칸, 오른쪽 위는 무대, 왼쪽 아래에 동료 합주 칸(시안 승인 12-17).
+            var bossView = c as HabitatController;
+            var boss = bossView != null ? bossView.Boss : null;
+            int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
+            if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
+            {
+                bpmValue = bpm;
+                bpmGrade = spec.Grade;
+                // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
+                bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
+                bpmNumber = bpm.ToString();
+            }
+
             // ---- 왼쪽: 라비 정보 칸(초상은 아래 무대로 옮겼다) ----
             var left = new Rect(SideX(lanes, s, 0), sideTop, SideWidth * s, SideHeight * s);
+            if (boss != null)
+            {
+                BossDuetHud.DrawBossCard(bossView, left, s);
+                BossDuetHud.DrawDuetCard(bossView, new Rect(left.x, lanes.yMax + CalmCabinet.StageHeight * s - BossDuetHud.DuetHeight * s, SideWidth * s, BossDuetHud.DuetHeight * s), s, now);
+            }
+            else
+            {
             Hud.Box(left, 0.9f);
             float lx0 = left.x + pad;
             var mood = waiting ? spec.StartMood : ses.CurrentMood;
@@ -261,16 +290,8 @@ namespace BrambleSong
             // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
             Hud.Label(new Rect(lx0, left.y + 70 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
             UiSkin.Fill(new Rect(lx0, left.y + 106 * s, inner, s), UiSkin.Line);
-            int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
-            if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
-            {
-                bpmValue = bpm;
-                bpmGrade = spec.Grade;
-                // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
-                bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
-                bpmNumber = bpm.ToString();
-            }
             Hud.Label(new Rect(lx0, left.y + 112 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+            }
 
             // ---- 장 틀 + 받침 무대(라비) ----
             int lit = harmony ? CalmCabinet.HarmonyLeds : Mathf.Min(combo, CalmCabinet.HarmonyLeds - 1);
@@ -298,7 +319,8 @@ namespace BrambleSong
             // 몸짓 방식: 라비가 몸짓하면 무대 위에서 톡 튀고, 깔개가 그 몸짓 색으로 빛난다.
             int gestureKind = -1;
             float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
-            var glow = gestureKind >= 0 ? CalmCabinet.LaneColors[gestureKind] : Color.clear;
+            // 안개 장막 동안은 깔개 빛으로 몸짓 색을 알려 주지 않는다(부름 방울을 가린 뜻이 없어지므로).
+            var glow = gestureKind >= 0 && !(boss != null && boss.FogActive) ? CalmCabinet.LaneColors[gestureKind] : Color.clear;
             var small = Hud.Style(11, TextAnchor.MiddleCenter);
             CalmCabinet.DrawStage(lanes, s, portraitSprite, Mathf.Round(hop * s), glow,
                 bpmNumber, Hud.Text("calm.bpm", "BPM"), combo > 0 ? comboNumber : "-", Hud.Text("calm.combo_label", "콤보"), small);
@@ -308,7 +330,8 @@ namespace BrambleSong
             // 칸 높이는 그림에 맞춰 PortraitHeight까지만, 아래 도움말·취향 칸과는 PortraitGap만큼 띄운다.
             float portraitBottom = lanes.yMax + CalmCabinet.StageHeight * s - HelpHeight * s - PortraitGap * s;
             float portraitH = Mathf.Min(PortraitHeight * s, portraitBottom - sideTop);
-            DrawPortrait(c, ses, spec, now, waiting, new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, portraitH), s);
+            if (boss != null) BossDuetHud.DrawStage(bossView, new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, portraitH), s, now);
+            else DrawPortrait(c, ses, spec, now, waiting, new Rect(SideX(lanes, s, 1), sideTop, SideWidth * s, portraitH), s);
 
             // ---- 장 양옆: 세로 유리관 게이지(위로 찰수록 편안함이 달래기 성공, 경계가 차면 실패) ----
             float alert = waiting ? 0 : (float)(ses.Alert.Value / AlertGauge.Max);

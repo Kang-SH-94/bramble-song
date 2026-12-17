@@ -72,7 +72,7 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
-            if (ctrl.Phase != HabitatPhase.Calm) DrawNotices(root, area, s);
+            if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert) DrawNotices(root, area, s);
             if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
             DrawDuet(root, s);
             DrawMessages(area, s);
@@ -252,7 +252,7 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Calm)
             {
                 // 달래는 동안은 노트 길 왼쪽 세로 칸 아래에 좁게 쌓는다(넓게 두면 왼쪽 상태 칸과 겹친다).
-                CalmHud.MessageColumn(area, s, out x, out w, out top, out y);
+                CalmHud.MessageColumn(area, s, ctrl.Boss != null, out x, out w, out top, out y);
             }
             else if (ctrl.Phase == HabitatPhase.Probe) y = area.yMax - (CalmHud.ProbeHeight + 16) * s;
             else
