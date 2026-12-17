@@ -77,8 +77,9 @@ namespace BrambleSong.Logic
                     // 덤불에서 나오는 네 가지만 (송곳니는 사나운 괴물에게서만 나와 첫날부터 부탁하면 막힌다).
                     r.Material = (CraftMaterial)(int)(random.NextDouble() * 4);
                     if (HasSame(save, kind, r.Material, null)) return null;
-                    r.Amount = Math.Min(8, 3 + (int)(random.NextDouble() * 3) + day / 6);
-                    r.RewardCoins = r.Amount * 5 + 4;
+                    // 12-17 재화 개편: 재료가 흔해 3~5개에 개당 5멜은 너무 컸다 → 4~6개, 개당 3멜.
+                    r.Amount = Math.Min(12, 4 + (int)(random.NextDouble() * 3) + day / 5);
+                    r.RewardCoins = r.Amount * 3 + 4;
                     break;
                 }
                 case RequestKind.ShowMonster:
@@ -87,14 +88,14 @@ namespace BrambleSong.Logic
                     if (id == null || HasSame(save, kind, 0, id)) return null;
                     r.SpeciesId = id;
                     r.Amount = 1;
-                    r.RewardCoins = 15 + MonsterCatalog.Get(id).RanchValue * 4;
+                    r.RewardCoins = 8 + MonsterCatalog.Get(id).RanchValue * 3;
                     break;
                 }
                 case RequestKind.FeedMonsters:
                 {
                     if (save.Ranch.Count < 2 || HasSame(save, kind, 0, null)) return null;
                     r.Amount = Math.Min(save.Ranch.Count, 2 + (int)(random.NextDouble() * 2));
-                    r.RewardCoins = 10 + r.Amount * 4;
+                    r.RewardCoins = 6 + r.Amount * 3;
                     break;
                 }
                 default:
@@ -102,17 +103,19 @@ namespace BrambleSong.Logic
                     // 기분 좋은 괴물은 목장 구역이 열려야 생긴다.
                     if (save.LevelOf(BuildingId.Ranch) <= 0 || HasSame(save, kind, 0, null)) return null;
                     r.Amount = Math.Min(4, 2 + day / 8);
-                    r.RewardCoins = 20 + r.Amount * 8;
+                    r.RewardCoins = 12 + r.Amount * 6;
                     break;
                 }
             }
-            // 열에 넷은 재료도 덤으로 준다(돌처럼 모자라기 쉬운 재료를 다른 길로도 얻게).
-            if (random.NextDouble() < 0.4)
+            // 열에 셋은 재료도 덤으로 준다(돌처럼 모자라기 쉬운 재료를 다른 길로도 얻게).
+            if (random.NextDouble() < 0.3)
             {
                 r.RewardMaterial = (CraftMaterial)(int)(random.NextDouble() * 4);
-                r.RewardMaterialAmount = 2 + (int)(random.NextDouble() * 2);
+                r.RewardMaterialAmount = 1 + (int)(random.NextDouble() * 2);
                 if (kind == RequestKind.DeliverMaterial && r.RewardMaterial == r.Material) r.RewardMaterialAmount = 0;
             }
+            // 뒤로 갈수록 값이 오르니 벌이도 목동 레벨에 맞춰 오른다(만들 때 정해 게시판에 보이는 값 그대로 준다).
+            r.RewardCoins = ShepherdLevelRules.ScaleIncome(r.RewardCoins, ShepherdLevelRules.Level(save));
             return r;
         }
 

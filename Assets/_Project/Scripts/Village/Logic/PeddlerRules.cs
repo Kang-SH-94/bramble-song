@@ -78,7 +78,7 @@ namespace BrambleSong.Logic
             offers[1] = Bundle(second);
             string egg = PickEgg(save, random);
             var spec = MonsterCatalog.Get(egg);
-            offers[2] = new PeddlerOffer { Kind = PeddlerOfferKind.Egg, SpeciesId = egg, Amount = 1, Price = 40 + spec.RanchValue * 6 };
+            offers[2] = new PeddlerOffer { Kind = PeddlerOfferKind.Egg, SpeciesId = egg, Amount = 1, Price = 60 + spec.RanchValue * 8 }; // 12-17 재화 개편: 40+값×6에서 올림
             return offers;
         }
 

@@ -38,34 +38,36 @@ namespace BrambleSong.Logic
         {
             if (nextLevel < 1 || nextLevel > MaxLevel) return null;
             int n = nextLevel; // 1, 2, 3
-            // 목장·공방·부화장·무대: 1단계는 예전 값, 2·3단계는 목장 산물(RanchProduceRules)로 재료가 많이 들어오니
-            // 재료를 약 2배로 올리고 목장에서만 나는 재료(솜털·비늘·노래 결정)를 받는다(사용자 승인 표 12-17). 멜 값은 그대로.
+            // 12-17 재화 개편(사용자 승인): 일지에서 실제 플레이 20분대에 여러 건물이 2단계까지 올라 너무 빨랐다.
+            // 튜토리얼에서 짓는 목장 1·공방 1은 예전 값 그대로 두고, 그 밖은 단계마다 멜 약 2배, 재료는 1단계 약 2배·2·3단계 약 1.5배.
+            // 2·3단계는 목장에서만 나는 재료(솜털·비늘·노래 결정, RanchProduceRules)를 받는다.
+            // 4·5단계를 더할 때는 같은 비율(단계마다 멜 약 2배)로 잇고, 재료는 지역 5~8의 새 재료로 받는다.
             switch (b)
             {
                 case BuildingId.Ranch:
                     if (n == 1) return Cost(20, M(CraftMaterial.Wood, 4), M(CraftMaterial.Stone, 2));
-                    if (n == 2) return Cost(40, M(CraftMaterial.Wood, 14), M(CraftMaterial.Stone, 8), M(CraftMaterial.Down, 2));
-                    return Cost(60, M(CraftMaterial.Wood, 24), M(CraftMaterial.Stone, 14), M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 2));
+                    if (n == 2) return Cost(90, M(CraftMaterial.Wood, 20), M(CraftMaterial.Stone, 12), M(CraftMaterial.Down, 3));
+                    return Cost(180, M(CraftMaterial.Wood, 34), M(CraftMaterial.Stone, 20), M(CraftMaterial.Down, 6), M(CraftMaterial.SongCrystal, 3));
                 case BuildingId.Workshop:
                     if (n == 1) return Cost(15, M(CraftMaterial.Wood, 3), M(CraftMaterial.Reed, 2));
                     // 공방 2레벨은 하프를 여는 단계라(샘가에 가기 전에 필요) 목장 재료를 받지 않는다:
                     // 비늘은 늪·동굴 라비가 만들어서, 받으면 샘가 → 늪으로 가는 길이 막힌다(HabitatUnlockRulesTests.KeyInstrumentIsReadyBeforeHabitat).
-                    if (n == 2) return Cost(30, M(CraftMaterial.Wood, 10), M(CraftMaterial.Reed, 8));
-                    return Cost(45, M(CraftMaterial.Wood, 18), M(CraftMaterial.Reed, 14), M(CraftMaterial.Scale, 4), M(CraftMaterial.SongCrystal, 2));
+                    if (n == 2) return Cost(60, M(CraftMaterial.Wood, 14), M(CraftMaterial.Reed, 10));
+                    return Cost(150, M(CraftMaterial.Wood, 26), M(CraftMaterial.Reed, 20), M(CraftMaterial.Scale, 6), M(CraftMaterial.SongCrystal, 3));
                 case BuildingId.Nursery:
-                    if (n == 1) return Cost(20, M(CraftMaterial.Moss, 3), M(CraftMaterial.Reed, 2));
-                    if (n == 2) return Cost(40, M(CraftMaterial.Moss, 10), M(CraftMaterial.Reed, 8), M(CraftMaterial.Down, 2));
-                    return Cost(60, M(CraftMaterial.Moss, 18), M(CraftMaterial.Reed, 14), M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 2));
+                    if (n == 1) return Cost(50, M(CraftMaterial.Moss, 6), M(CraftMaterial.Reed, 4));
+                    if (n == 2) return Cost(100, M(CraftMaterial.Moss, 15), M(CraftMaterial.Reed, 12), M(CraftMaterial.Down, 3));
+                    return Cost(180, M(CraftMaterial.Moss, 26), M(CraftMaterial.Reed, 20), M(CraftMaterial.Down, 6), M(CraftMaterial.SongCrystal, 3));
                 case BuildingId.Pantry:
-                    return Cost(12 * n, M(CraftMaterial.Wood, 2 * n), M(CraftMaterial.Reed, 2 * n));
+                    return Cost(24 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Reed, 3 * n));
                 case BuildingId.TrainingYard:
-                    return Cost(18 * n, M(CraftMaterial.Stone, 3 * n), M(CraftMaterial.Fang, n));
+                    return Cost(36 * n, M(CraftMaterial.Stone, 5 * n), M(CraftMaterial.Fang, n));
                 case BuildingId.Stage:
-                    if (n == 1) return Cost(25, M(CraftMaterial.Wood, 4), M(CraftMaterial.Reed, 3));
-                    if (n == 2) return Cost(50, M(CraftMaterial.Wood, 14), M(CraftMaterial.Reed, 10), M(CraftMaterial.Scale, 2));
-                    return Cost(75, M(CraftMaterial.Wood, 24), M(CraftMaterial.Reed, 18), M(CraftMaterial.Down, 3), M(CraftMaterial.SongCrystal, 3));
+                    if (n == 1) return Cost(60, M(CraftMaterial.Wood, 8), M(CraftMaterial.Reed, 6));
+                    if (n == 2) return Cost(120, M(CraftMaterial.Wood, 20), M(CraftMaterial.Reed, 15), M(CraftMaterial.Scale, 3));
+                    return Cost(220, M(CraftMaterial.Wood, 34), M(CraftMaterial.Reed, 26), M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 4));
                 case BuildingId.Lookout:
-                    return Cost(15 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Stone, 2 * n));
+                    return Cost(30 * n, M(CraftMaterial.Wood, 5 * n), M(CraftMaterial.Stone, 3 * n));
             }
             return null;
         }
@@ -117,7 +119,8 @@ namespace BrambleSong.Logic
         public static BuildCost InstrumentCost(Instrument i)
         {
             if (i == Instrument.Drum) return Cost(10, M(CraftMaterial.Wood, 3), M(CraftMaterial.Stone, 2));
-            if (i == Instrument.Harp) return Cost(25, M(CraftMaterial.Wood, 4), M(CraftMaterial.Reed, 4));
+            // 북은 튜토리얼 악기라 예전 값 그대로. 하프는 재화 개편으로 조금 올렸다(샘가 가기 전 공방 2와 함께 모으는 목표).
+            if (i == Instrument.Harp) return Cost(35, M(CraftMaterial.Wood, 6), M(CraftMaterial.Reed, 6));
             return Cost(0);
         }
 
@@ -158,9 +161,9 @@ namespace BrambleSong.Logic
             if (nextGrade < 2 || nextGrade > MaxInstrumentGrade) return null;
             // 2등급: 공방 기술로 전자 부품을 단다. 3등급: 신시사이저로 바꾼다. 악기마다 재료 하나가 다르다.
             var special = i == Instrument.Drum ? CraftMaterial.Stone : i == Instrument.Harp ? CraftMaterial.Reed : CraftMaterial.Wood;
-            // 목장 산물로 재료가 들어오니 약 2배로 올리고 목장 재료를 받는다(사용자 승인 12-17, 송곳니는 그대로).
-            if (nextGrade == 2) return Cost(30, M(special, 8), M(CraftMaterial.Moss, 4), M(CraftMaterial.Down, 2));
-            return Cost(70, M(special, 12), M(CraftMaterial.Moss, 8), M(CraftMaterial.Fang, 2), M(CraftMaterial.Scale, 3), M(CraftMaterial.SongCrystal, 3));
+            // 목장 재료를 받는다(12-17). 재화 개편으로 멜 2배, 재료 약 1.5배(6키 Lv5 무렵, 8키 Lv9 무렵 목표).
+            if (nextGrade == 2) return Cost(60, M(special, 12), M(CraftMaterial.Moss, 6), M(CraftMaterial.Down, 3));
+            return Cost(140, M(special, 18), M(CraftMaterial.Moss, 12), M(CraftMaterial.Fang, 3), M(CraftMaterial.Scale, 4), M(CraftMaterial.SongCrystal, 4));
         }
 
         public static UpgradeResult CheckInstrumentGrade(SaveData save, Instrument i)
@@ -257,12 +260,18 @@ namespace BrambleSong.Logic
             return found.ToArray();
         }
 
+        /// <summary>
+        /// 덤불에서 재료가 2개 나올 확률. 12-17 재화 개편: 35% → 20% (한 번 나들이에 20~30개가 쌓여 건물이 너무 빨리 올랐다).
+        /// 맵을 넓혀 덤불이 늘면 건물 값 대신 이 값과 ZoneGatherRules.AmountOf만 덤불 수에 맞춰 내린다.
+        /// </summary>
+        public const double BushDoubleChance = 0.2;
+
         /// <summary>덤불·흔적을 살피면 재료 1~2개. 같은 자리는 한 번만.</summary>
         public static MaterialCost Gather(HabitatId h, IRandom random)
         {
             var list = MaterialsOf(h);
             var m = list[(int)(random.NextDouble() * list.Length)];
-            return new MaterialCost(m, random.NextDouble() < 0.35 ? 2 : 1);
+            return new MaterialCost(m, random.NextDouble() < BushDoubleChance ? 2 : 1);
         }
 
         /// <summary>사나운 괴물을 지치게 하면 송곳니를 얻는다.</summary>

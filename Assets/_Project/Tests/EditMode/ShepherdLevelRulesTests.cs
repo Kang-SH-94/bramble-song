@@ -13,7 +13,10 @@ namespace BrambleSong.Tests
             Assert.AreEqual(1, ShepherdLevelRules.LevelOfExp(0));
             Assert.AreEqual(1, ShepherdLevelRules.LevelOfExp(39));
             Assert.AreEqual(2, ShepherdLevelRules.LevelOfExp(40));
-            Assert.AreEqual(3, ShepherdLevelRules.LevelOfExp(110));
+            // 12-17 재화 개편: Lv2까지 40(튜토리얼 그대로), 그 뒤 100+70씩 → Lv3 = 40+170.
+            Assert.AreEqual(2, ShepherdLevelRules.LevelOfExp(209));
+            Assert.AreEqual(3, ShepherdLevelRules.LevelOfExp(210));
+            Assert.AreEqual(20, ShepherdLevelRules.MaxLevel);
             Assert.AreEqual(ShepherdLevelRules.MaxLevel, ShepherdLevelRules.LevelOfExp(int.MaxValue / 2));
             for (int l = 1; l < ShepherdLevelRules.MaxLevel - 1; l++)
                 Assert.Greater(ShepherdLevelRules.ExpToNext(l + 1), ShepherdLevelRules.ExpToNext(l));
@@ -36,6 +39,59 @@ namespace BrambleSong.Tests
             Assert.AreEqual(20, ShepherdLevelRules.TameExp(2, false));
             Assert.AreEqual(40, ShepherdLevelRules.TameExp(2, true));
             Assert.AreEqual(10, ShepherdLevelRules.TameExp(0, false));
+            // 등급 표(12-17): ★1 10, ★2 20, ★3 35, ★4 55, ★5 80, ★6 120.
+            Assert.AreEqual(35, ShepherdLevelRules.TameExp(3, false));
+            Assert.AreEqual(80, ShepherdLevelRules.TameExp(5, false));
+            Assert.AreEqual(240, ShepherdLevelRules.TameExp(6, true));
+            Assert.AreEqual(120, ShepherdLevelRules.TameExp(9, false), "표 밖 등급은 끝값");
+        }
+
+        [Test]
+        public void HundredSpeciesFitTheCurve()
+        {
+            // 104종(★1 22, ★2 24, ★3 22, ★4 16, ★5 12, ★6 8)을 처음 친구로 만든 경험치가
+            // Lv20 누적의 절반~3/4쯤이어야 한다: 도감만 채워도 끝까지 가지는 않고, 공연·의뢰·보스도 할 이유가 남는다.
+            int[] counts = { 22, 24, 22, 16, 12, 8 };
+            int sum = 0;
+            for (int g = 1; g <= 6; g++) sum += counts[g - 1] * ShepherdLevelRules.TameExp(g, true);
+            int total = ShepherdLevelRules.TotalFor(ShepherdLevelRules.MaxLevel);
+            Assert.That(sum, Is.InRange(total / 2, total * 3 / 4), sum + " / " + total);
+        }
+
+        [Test]
+        public void RegionLevelsMatchTable()
+        {
+            // 지금 있는 네 서식지의 열림 레벨은 표와 같고, 지역 레벨은 오름차순이며 최고 레벨 안이다.
+            Assert.AreEqual(1, ShepherdLevelRules.RegionLevels[(int)HabitatId.Glade]);
+            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Spring), ShepherdLevelRules.RegionLevels[(int)HabitatId.Spring]);
+            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Swamp), ShepherdLevelRules.RegionLevels[(int)HabitatId.Swamp]);
+            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Cave), ShepherdLevelRules.RegionLevels[(int)HabitatId.Cave]);
+            Assert.AreEqual(8, ShepherdLevelRules.RegionLevels.Length);
+            for (int i = 1; i < ShepherdLevelRules.RegionLevels.Length; i++)
+                Assert.Greater(ShepherdLevelRules.RegionLevels[i], ShepherdLevelRules.RegionLevels[i - 1]);
+            Assert.LessOrEqual(ShepherdLevelRules.RegionLevels[7], ShepherdLevelRules.MaxLevel);
+            // 등급 추천 레벨은 그 등급이 처음 나오는 지역 레벨과 맞는다(★6은 6번째 지역).
+            Assert.AreEqual(ShepherdLevelRules.RegionLevels[5], ShepherdLevelRules.RecommendedLevel(6));
+            Assert.AreEqual(ShepherdLevelRules.RegionLevels[3], ShepherdLevelRules.RecommendedLevel(5));
+        }
+
+        [Test]
+        public void IncomeScalesWithLevel()
+        {
+            Assert.AreEqual(20, ShepherdLevelRules.ScaleIncome(20, 1));
+            Assert.AreEqual(40, ShepherdLevelRules.ScaleIncome(20, 11));
+            Assert.AreEqual(0, ShepherdLevelRules.ScaleIncome(0, 15));
+            Assert.Greater(ShepherdLevelRules.ScaleIncome(20, 20), ShepherdLevelRules.ScaleIncome(20, 19));
+        }
+
+        [Test]
+        public void TutorialCostsStayCheap()
+        {
+            // 사용자(12-17): 튜토리얼에 필요한 것은 빨리 열어도 된다 → 목장 1·공방 1·북은 예전 값.
+            Assert.AreEqual(20, BuildingRules.CostToReach(BuildingId.Ranch, 1).Coins);
+            Assert.AreEqual(15, BuildingRules.CostToReach(BuildingId.Workshop, 1).Coins);
+            Assert.AreEqual(10, BuildingRules.InstrumentCost(Instrument.Drum).Coins);
+            Assert.AreEqual(40, ShepherdLevelRules.ExpToNext(1));
         }
 
         [Test]
