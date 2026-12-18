@@ -1519,3 +1519,32 @@ monster.crystalpangolin.desc	온몸이 수정 비늘로 덮인 동굴 깊은 곳
 monster.crystalpangolin.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
 boss.skill.crystalpangolin	수정 비늘 울림	Crystal Scale Chime	水晶うろこの響き	晶鳞鸣响
 dex.boss	흔적 우두머리	Trail Chief	足あとの主	足迹首领
+event.meteor.prompt	별똥별 곁에서 귀 기울이기	Listen by the fallen star	流れ星のそばで耳をすます	在流星旁倾听
+event.meteor.listen	별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요.	The fallen star plays the constellation tune. Listen, then play it back in order.	流れ星が星座の調べを聴かせてくれます。よく聴いて順にまねして奏でよう。	流星奏出星座旋律。仔细听，然后按顺序跟着演奏。
+event.meteor.again	조금 달라요. 별자리 가락을 한 번 더 들려줘요.	Not quite. The constellation tune plays once more.	少し違います。星座の調べをもう一度聴かせてくれます。	有点不对。星座旋律再响一遍。
+event.meteor.fell	별똥별이 떨어졌어요! 떨어진 자리가 빛나요.	A shooting star fell! The spot where it landed is glowing.	流れ星が落ちました！落ちた場所が光っています。	流星落下了！落下的地方在发光。
+event.meteor.fragment	따뜻한 별 조각을 주웠어요! 미루에게 보여 주면 무언가 알지도 몰라요.	You picked up a warm star fragment! Miru might know something about it.	あたたかい星のかけらを拾いました！ミルに見せたら何かわかるかも。	捡到了一块温暖的星星碎片！给米露看看，她也许知道些什么。
+event.meteor.can_open	별똥별 곁에서 귀 기울여 보세요.	Try listening closely by the fallen star.	流れ星のそばで耳をすましてみよう。	在流星旁仔细听听吧。
+event.meteor.show_miru	별똥별이 조용히 빛나요. 별 조각을 미루에게 보여 주면 무언가 알지도 몰라요.	The fallen star glows softly. Show the star fragment to Miru; she might know something.	流れ星が静かに光っています。星のかけらをミルに見せたら何かわかるかも。	流星静静地发着光。把星星碎片给米露看看，她也许知道些什么。
+event.meteor.need_key	별똥별이 조용히 빛나요. 전설 속 작은 빛을 단 라비와 마음이 통하면 가락을 알게 될까요?	The fallen star glows softly. Maybe the little-lights Labi from the legend can teach you the tune.	流れ星が静かに光っている。伝説の小さな光のラビと心が通じたら、歌がわかるかな？	流星静静地发着光。和传说中带着小光点的拉比心意相通，也许就能学会曲调？
+event.meteor.learned	몸의 빛점이 별자리로 이어지며 가락을 들려줘요. 별자리 가락을 배웠어요!	Its lights join into a constellation and sing. You learned the constellation tune!	体の光が星座につながって歌い出した。星座の調べを覚えた！	身上的光点连成星座，唱起了曲调。学会了星座之调！
+event.meteor.open	별빛이 길을 열어요. 별빛 숲으로 들어가요!	Starlight opens a path. Into the Starlit Woods!	星明かりが道をひらきます。星明かりの森へ！	星光开辟了道路。进入星光森林！
+event.meteor.hud_wrong	틀렸어요! 다시 들려줘요	Wrong! Listen again	違います！もう一度聴こう	错了！再听一遍
+event.meteor.hud_echo	별자리 가락: 따라 불러요	Constellation tune: your turn	星座の調べ：まねして奏でよう	星座旋律：跟着演奏
+event.meteor.hud_listen	별자리 가락: 잘 들어요	Constellation tune: listen	星座の調べ：よく聴いて	星座旋律：仔细听
+play.meteor_wrong	별자리 가락: 가락이 달라요	Constellation tune: different tune	星座の調べ：節が違う	星座旋律：旋律不对
+play.meteor_step	별자리 가락 {0}/{1}	Constellation tune {0}/{1}	星座の調べ {0}/{1}	星座旋律 {0}/{1}
+play.meteor_ok	별자리 가락: 성공!	Constellation tune: success!	星座の調べ：成功！	星座旋律：成功！
+gain.star_fragment	별 조각 +{0}	Star fragment +{0}	星のかけら +{0}	星星碎片 +{0}
+grove.name	별빛 숲	Starlit Woods	星明かりの森	星光森林
+grove.enter	{0}에 왔어요. 별빛 숲에서는 지도가 보이지 않아요. 아래 반딧길로 나가면 집으로 돌아가요.	You arrived at {0}. Maps don't work in the Starlit Woods. Take the firefly path at the bottom to go home.	{0}に来ました。星明かりの森では地図が見えません。下のホタルの小道から出ると家に帰ります。	来到了{0}。在星光森林里看不到地图。从下方的萤火小径出去就能回家。
+grove.no_map	별빛 숲에서는 지도가 보이지 않아요. 아래 반딧길로 나가면 집으로 돌아가요.	Maps don't work in the Starlit Woods. Take the firefly path at the bottom to go home.	星明かりの森では地図が見えません。下のホタルの小道から出ると家に帰ります。	在星光森林里看不到地图。从下方的萤火小径出去就能回家。
+grove.note	천문대 마당에서 할머니의 낡은 관측 노트를 주웠어요. 미루에게 전해 줘요.	You found Grandma's old star notebook in the observatory yard. Bring it to Miru.	天文台の庭でおばあちゃんの古い観測ノートを拾った。ミルに届けよう。	在天文台院子里捡到了奶奶的旧观测笔记。带给米露吧。
+grove.prompt.home	집으로 돌아가기	Go home	家に帰る	回家
+neighbor.miru.star.hint	할머니 기록에 "밤 숲에 별이 떨어지는 날이 있다"고 적혀 있어요. 별똥별을 보면 꼭 알려 줘요.	Grandma wrote: "Some nights, stars fall into the woods." If you ever see one, please tell me!	おばあちゃんの記録に「夜の森に星が落ちる日がある」ってあるの。流れ星を見たら教えてね。	奶奶的记录里写着"有些夜晚，星星会落进森林"。要是看到流星，一定告诉我哦。
+neighbor.miru.star.legend	별 조각이네요! 전설에 "작은 빛을 단 라비가 별자리 노래로 하늘 숲 길을 열었다"래요. 어떤 라비일까요?	A star fragment! Legend says "a Labi with little lights sang open the way to the sky woods." Which one?	星のかけら！伝説では「小さな光のラビが星座の歌で空の森への道をひらいた」の。どのラビかは不明よ。	星星碎片！传说“带着微光的拉比用星座之歌打开了天空森林之路”。不知道是哪只。
+neighbor.miru.star.end	할머니 노트를 매일 밤 읽어요. 별똥별 밤이 오면, 별빛 숲 이야기를 또 들려줘요.	I read Grandma's notebook every night. When stars fall again, tell me about the Starlit Woods.	おばあちゃんのノート、毎晩読んでるの。流れ星の夜には、また森のお話を聞かせてね。	我每晚都读奶奶的笔记。等流星之夜，再给我讲讲星光森林吧。
+neighbor.miru.star.note	할머니의 관측 노트예요! "언젠가 미루도 별빛 숲을 보렴"…… 할머니도 그 숲에 갔었구나. 고마워요.	Grandma's star notebook! "Someday, Miru, see the Starlit Woods too"... She went there. Thank you.	おばあちゃんの観測ノート！「いつかミルも星明かりの森を見てね」……行ったことがあったんだ。ありがとう。	是奶奶的观测笔记！"米露，总有一天你也去看看星光森林吧"……奶奶也去过呀。谢谢你。
+neighbor.miru.star.legend_ranch	별 조각이네요! 전설에 "작은 빛을 단 라비가 별자리 노래로 길을 열었다"래요. 어, 목장에서 노래가!	A star fragment! Legend says "a Labi with little lights sang open the way." Listen, the ranch is singing!	星のかけらね！伝説では「小さな光のラビが星座の歌で道を開いた」って。あれ？牧場から歌が聞こえる！	是星星碎片！传说"带着小光点的拉比用星座之歌打开了道路"。哎？牧场那边传来了歌声！
+neighbor.miru.star.remind	"작은 빛을 몸에 단 라비"…… 그런 라비와 마음이 통하면 별자리 노래를 알게 될지도 몰라요.	"A Labi carrying little lights"... If you win its heart, maybe it will teach you the constellation song.	「小さな光をまとったラビ」……そんなラビと心が通じたら、星座の歌がわかるかも。	"身上带着小光点的拉比"……要是和它心意相通，也许就能学会星座之歌。
+neighbor.miru.star.after	별빛 숲에 다녀왔다고요? 할머니가 평생 보고 싶어 했던 곳이에요. 별똥별 밤이 오면 또 가 봐요.	You went to the Starlit Woods? Grandma always longed to see them. Go again when stars fall.	星明かりの森に行ったの？おばあちゃんが一生見たがっていた場所よ。流れ星の夜が来たらまた行ってみて。	你去过星光森林了？那是奶奶一辈子都想去的地方。等流星之夜再去看看吧。

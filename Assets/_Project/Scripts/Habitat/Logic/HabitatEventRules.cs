@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace BrambleSong.Logic
 {
     /// <summary>사건 종류. 저장·번역 키에 쓰므로 숫자를 직접 적고 끝에만 더한다.</summary>
-    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3, FireflyChoir = 4 }
+    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3, FireflyChoir = 4, StarMeteor = 5 }
 
     public sealed class HabitatEventPlan
     {
@@ -95,6 +95,12 @@ namespace BrambleSong.Logic
 
         public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
         {
+            // 별똥별(별빛 숲 입구)은 밤에 드물게, 다른 사건보다 먼저. 따로 굴려서 안 떨어진 밤의 사건은 예전과 같다.
+            if (StarGroveRules.MeteorFalls(habitat, ctx))
+            {
+                var meteor = Meteor(habitat, layout, ctx, avoid);
+                if (meteor != null) return meteor;
+            }
             var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11 + habitat.Zone * 389));
             bool roaming = habitat.Map != null && habitat.Zone == RoamingZone;
             if (!roaming && rng.NextDouble() >= Chance) return null;
@@ -119,6 +125,15 @@ namespace BrambleSong.Logic
 
         /// <summary>돌아다니는 라비가 늘 있는 구역 번호(2구역). 다른 구역은 반쯤 우연한 사건이 생긴다.</summary>
         public const int RoamingZone = 1;
+
+        /// <summary>별똥별이 떨어진 자리: 입구에서 먼 트인 땅. 곁에서 별자리 가락을 따라 부르면 별빛 숲 길이 열린다.</summary>
+        private static HabitatEventPlan Meteor(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
+        {
+            var rng = new SeededRandom(EncounterRules.Mix(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 59 + habitat.Zone * 977 + 3));
+            var cell = OpenCell(habitat, layout, avoid, rng, 3);
+            if (!cell.HasValue) return null;
+            return new HabitatEventPlan { Kind = HabitatEventKind.StarMeteor, At = cell.Value, Phrase = StarGroveRules.ConstellationPhrase() };
+        }
 
         /// <summary>반딧불 합창: 토막 네 가지를 모두 들려주면 반딧불이 다 켜진다.</summary>
         public const double FireflyRange = 4;

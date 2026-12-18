@@ -30,6 +30,7 @@ namespace BrambleSong.Village
             body.sprite = idleFrames[0];
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
             if (monster.IsVariant) BrambleSong.Art.VariantSparkle.Attach(body);
+            BrambleSong.Art.StarLabiSparkle.Attach(body, monster.SpeciesId); // 별라비 큰 반짝임
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
             Vector2 p = leader.TrailPoint(spacing * (order + 1));

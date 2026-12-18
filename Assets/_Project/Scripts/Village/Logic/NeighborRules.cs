@@ -94,6 +94,15 @@ namespace BrambleSong.Logic
             string id = UnmetSpecies(save);
             if (id != null) lines.Add(new NeighborLine { Key = RumorKey(MonsterCatalog.Get(id)), Monster = id, StoryPart = -1 });
             else lines.Add(new NeighborLine { Key = FriendshipRules.MiruTellsRare(save) ? "neighbor.miru.all_met_rare" : "neighbor.miru.all_met", StoryPart = -1 });
+            // 별빛 숲 서브 이야기(할머니 기록): 새 소식(처음 하는 귀띔, 별 조각을 본 뒤의 전설)이면 맨 앞, 아니면 뒤에.
+            bool first;
+            string star = StarGroveRules.MiruLine(save, out first);
+            if (star != null)
+            {
+                var line = new NeighborLine { Key = star, StoryPart = -1 };
+                if (first) lines.Insert(0, line);
+                else lines.Add(line);
+            }
         }
 
         // 꼬마: 목장 괴물 하나가 좋아하는 악기(저녁 연주를 고르는 데 쓴다).
