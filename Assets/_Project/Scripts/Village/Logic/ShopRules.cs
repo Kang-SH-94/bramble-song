@@ -9,11 +9,12 @@ namespace BrambleSong.Logic
         public const int MaxCompanionSlots = 3;
 
         public const int SoftBootsPrice = 15;
-        public const int MossCloakPrice = 25;
+        public const int MossCloakPrice = 50; // GearShopRules.CloakPrices[0]과 같게
 
         public static int CompanionSlotPrice(int currentSlots)
         {
-            return 25 + currentSlots * 10;
+            // 재화 개편: 2칸 60, 3칸 120(늘 때마다 두 배).
+            return currentSlots <= 1 ? 60 : 120;
         }
 
         public static BuyResult BuySoftBoots(SaveData save)
