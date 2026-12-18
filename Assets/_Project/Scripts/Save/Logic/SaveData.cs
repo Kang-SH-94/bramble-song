@@ -230,6 +230,18 @@ namespace BrambleSong.Logic
         /// <summary>엔딩(첫 자장가 장면)을 보았는지(StoryRules.EndingDue). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false로 읽힌다.</summary>
         public bool StoryEndingSeen;
 
+        // ---- 별빛 숲(StarGroveRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false·0으로 읽힌다. ----
+        /// <summary>미루에게서 할머니 기록(별똥별 귀띔)을 들었다.</summary>
+        public bool StarHintHeard;
+        /// <summary>첫 별똥별에서 별 조각을 주웠다.</summary>
+        public bool StarFragment;
+        /// <summary>미루에게 별 조각을 보여 주고 전설("작은 빛을 단 라비가 길을 열었다")을 들었다.</summary>
+        public bool StarLegendHeard;
+        /// <summary>별자리 가락을 배웠다(다음부터 열쇠 라비 없이 별똥별 길을 연다).</summary>
+        public bool StarMelodyKnown;
+        /// <summary>별빛 숲에 들어간 횟수.</summary>
+        public int StarGroveVisits;
+
         // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
         /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
         public List<int> BandSeats = new List<int>();

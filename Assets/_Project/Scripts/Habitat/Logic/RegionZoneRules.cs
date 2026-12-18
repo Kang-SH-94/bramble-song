@@ -128,6 +128,15 @@ namespace BrambleSong.Logic
         /// <summary>새 지역 구역 하나의 땅 지도·출구·상징 자리. 같은 지역·구역이면 늘 같다.</summary>
         public static RegionZone Build(NewRegion region, int zone)
         {
+            return Build(region, zone, ZoneRules.ZonesPerHabitat);
+        }
+
+        /// <summary>
+        /// 구역 수를 정해 만든다. 별빛 숲(특수 맵)은 두 구역이라 2구역 위 길이 없다(StarGroveRules).
+        /// 위 길 잠금은 세 구역 지역의 2구역에만 둔다.
+        /// </summary>
+        public static RegionZone Build(NewRegion region, int zone, int zoneCount)
+        {
             var map = new ZoneMap { Shape = ShapeOf(region) };
             var rng = new SeededRandom(EncounterRules.Mix(9001 + (int)region * 7919 + zone * 104729));
             var rz = new RegionZone { Region = region, Zone = zone, Map = map, NextLock = LockOf(region) };
@@ -152,13 +161,13 @@ namespace BrambleSong.Logic
             exits.Add(zone == 0
                 ? new ZoneExit { Kind = ZoneExitKind.Village, At = new GridPoint(low.X, 0), Side = 0, ToZone = -1 }
                 : new ZoneExit { Kind = ZoneExitKind.Back, At = new GridPoint(low.X, 0), Side = 0, ToZone = zone - 1 });
-            if (zone < ZoneRules.ZonesPerHabitat - 1)
+            if (zone < zoneCount - 1)
             {
                 var high = ZoneRules.Extreme(map.Rooms, r => r.Y);
                 exits.Add(new ZoneExit
                 {
                     Kind = ZoneExitKind.Next, At = new GridPoint(high.X, H - 1), Side = 1, ToZone = zone + 1,
-                    Locked = zone == ZoneRules.ZonesPerHabitat - 2,
+                    Locked = zoneCount == ZoneRules.ZonesPerHabitat && zone == zoneCount - 2,
                 });
             }
             foreach (var e in exits) ZoneRules.ExitPath(map, e, pathWidth);

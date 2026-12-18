@@ -145,6 +145,7 @@ namespace BrambleSong.Logic
 
         public static string NameKey(HabitatId h, int zone)
         {
+            if (StarGroveRules.IsGroveZone(zone)) return StarGroveRules.ZoneNameKey(zone);
             return "zone." + h.ToString().ToLowerInvariant() + "." + zone + ".name";
         }
 

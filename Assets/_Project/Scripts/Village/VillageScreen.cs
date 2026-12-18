@@ -477,6 +477,8 @@ namespace BrambleSong.Village
             // 사연은 말 건 횟수와 따로 센다: 사연 다음 말 걸기에 첫 귀띔이 그대로 나오게.
             if (line.StoryPart < 0) talkCounts[index]++;
             else if (NeighborRules.MarkStoryHeard(save, (NeighborId)index, line)) ctx.Root.StoreSave();
+            // 미루의 별빛 숲 이야기(귀띔·전설)는 들은 것을 적는다(전설은 한 번만, 그 뒤 말이 바뀐다).
+            if (StarGroveRules.MarkMiruLine(save, line.Key)) ctx.Root.StoreSave();
             bubbleText = NeighborText.Format(line);
             bubbleNeighbor = index;
             bubbleLeft = line.StoryPart >= 0 ? storyBubbleSeconds : bubbleSeconds;

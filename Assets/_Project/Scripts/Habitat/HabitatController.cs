@@ -167,6 +167,9 @@ namespace BrambleSong
             {
                 string h = HintText.HabitatName(Habitat.Id);
                 if (Habitat.Map == null) return h;
+                // 별빛 숲: "별빛 숲 1 · 반딧길 숲"(들어온 서식지 이름 대신 숲 이름).
+                if (StarGroveRules.IsGroveZone(Habitat.Zone))
+                    return Hud.Format("zone.title", "{0} {1} · {2}", Hud.Text("grove.name", "별빛 숲"), Habitat.Zone - StarGroveRules.FirstZone + 1, Hud.Text(ZoneRules.NameKey(Habitat.Id, Habitat.Zone), ""));
                 return Hud.Format("zone.title", "{0} {1} · {2}", h, Habitat.Zone + 1, Hud.Text(ZoneRules.NameKey(Habitat.Id, Habitat.Zone), ""));
             }
         }
@@ -261,7 +264,8 @@ namespace BrambleSong
             // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
             if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
             visitCtx = ctx;
-            Plan = EncounterRules.Plan(Habitat, ctx);
+            // 별빛 숲(특수 구역): 들어온 서식지 난이도에 맞춘 라비를 따로 고른다(StarGroveRules.PlanVisit).
+            Plan = InStarGrove ? StarGroveRules.PlanVisit(Habitat, ctx) : EncounterRules.Plan(Habitat, ctx);
             // 지역 기억: 들어온 지역은 "가 봄"(지도에서 바로 가기). 왔던 지역에 다시 들어와도 처음 온 것처럼
             // 덤불·막힌 자리·재료 자리·노래 자리가 다시 생긴다(사용자 결정). 자리 그림을 만들기(Gates·Extras·덤불) 전에 지운다.
             if (Habitat.Map != null)
@@ -286,6 +290,7 @@ namespace BrambleSong
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
             // 첫 서식지는 목동 Lv5 전에는 길목지기도 없다(사나운 라비를 테이밍할 악기가 아직 없다).
             Guard = FierceGateRules.Allows(habitatId, ctx.ShepherdLevel) ? GuardRules.GuardFor(Habitat, root.Day.FledToday) : null;
+            if (InStarGrove) Guard = null; // 숲에는 막힌 자리·길목이 없다
             if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
@@ -321,7 +326,8 @@ namespace BrambleSong
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
-            var trailPlan = TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
+            // 별빛 숲에는 흔적 길·우연한 사건이 없다(별똥별로 들어온 특별한 밤 자체가 사건).
+            var trailPlan = InStarGrove ? null : TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
             Trail = HabitatTrail.Create(transform, trailPlan, HasAbility(CompanionAbility.Clue));
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
@@ -329,7 +335,7 @@ namespace BrambleSong
             // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
             avoid.AddRange(Habitat.Nodes);
             if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
-            Events = HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
+            Events = InStarGrove ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
             SnapCamera(true);
@@ -342,7 +348,12 @@ namespace BrambleSong
             // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
             gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
 
-            Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
+            if (InStarGrove)
+            {
+                Say(Hud.Format("grove.enter", "{0}에 왔어요. 별빛 숲에서는 지도가 보이지 않아요. 아래 반딧길로 나가면 집으로 돌아가요.", ZoneName));
+                PlayJournal.Write("별빛 숲", "들어옴 " + ZoneName + " (" + habitatId + "에서)");
+            }
+            else Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
             // 상점 반딧불 등: 밤에 숨은 라비 덤불이 한동안 흔들려 자리를 보여 준다.
@@ -599,8 +610,36 @@ namespace BrambleSong
             ZoneMemoryRules.Explore(zoneMemory, x, y);
         }
 
+        /// <summary>별빛 숲(특수 구역 3·4) 안인지. 지도를 못 쓰고, 두 구역을 시간 안 쓰고 오간다.</summary>
+        public bool InStarGrove { get { return Habitat != null && StarGroveRules.IsGroveZone(Habitat.Zone); } }
+
+        public GameRoot Root { get { return root; } }
+
+        private readonly List<string> partySpecies = new List<string>(4);
+
+        /// <summary>지금 곁에 있는(쓰러지지 않은) 동료 종 Id. 목록은 다시 쓴다(매 프레임 새로 만들지 않게).</summary>
+        public List<string> PartySpecies()
+        {
+            partySpecies.Clear();
+            foreach (var c in Companions) if (!c.Down) partySpecies.Add(c.Spec.Id);
+            return partySpecies;
+        }
+
+        /// <summary>별똥별 길이 열렸다: 같은 서식지에 딸린 별빛 숲 1구역으로 들어간다. 늘 밤이라 시간대를 쓰지 않는다.
+        /// 서식지 화면을 새로 만들므로 이 함수 뒤에는 아무것도 하지 않는다.</summary>
+        public void EnterStarGrove()
+        {
+            MoveToZone(Habitat.Id, StarGroveRules.FirstZone, ZoneExitKind.Village, false);
+        }
+
         private void OpenMap()
         {
+            if (InStarGrove)
+            {
+                // 별빛 숲은 지도에 없는 곳이라 지도를 열지 않는다(사용자 결정: 순간이동 불가).
+                Warn(Hud.Text("grove.no_map", "별빛 숲에서는 지도가 보이지 않아요. 아래 반딧길로 나가면 집으로 돌아가요."));
+                return;
+            }
             if (mapPanel == null) mapPanel = new RegionMapPanel();
             Vector2 p = Player != null ? (Vector2)Player.transform.position : Vector2.zero;
             int zone = Habitat.Map != null ? Habitat.Zone : 0;
@@ -1602,7 +1641,8 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Tame, Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기"));
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
-            if (Events != null && Events.NearStone(p)) return Prompt(HabitatPrompt.Stone, Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
+            if (Events != null && Events.NearStone(p))
+                return Prompt(HabitatPrompt.Stone, Events.Plan.Kind == HabitatEventKind.StarMeteor ? Hud.Text("event.meteor.prompt", "별똥별 곁에서 귀 기울이기") : Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
             if (Extras != null && Extras.NearPole(p) && ZoneGatherRules.ShowPolePrompt(save.KnownSongs.Count, ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)))
@@ -3213,7 +3253,7 @@ namespace BrambleSong
 
         private string ExitPrompt(ZoneExit e)
         {
-            if (e.Kind == ZoneExitKind.Village) return Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            if (e.Kind == ZoneExitKind.Village) return InStarGrove ? Hud.Text("grove.prompt.home", "집으로 돌아가기") : Hud.Text("habitat.prompt.leave", "서식지 나가기");
             var to = HabitatCatalog.Zone(e.ToHabitat, e.ToZone);
             string name = Hud.Text(ZoneRules.NameKey(to.Id, to.Zone), "");
             return Hud.Format("zone.prompt.go", "{0}(으)로 가기", name);
@@ -3225,6 +3265,12 @@ namespace BrambleSong
             if (e.Kind == ZoneExitKind.Village)
             {
                 Leave();
+                return;
+            }
+            if (InStarGrove)
+            {
+                // 숲 안 두 구역은 늘 밤이라 시간이 흐르지 않고 자유롭게 오간다(늦은 밤 막힘·집으로 돌아가기 규칙을 쓰지 않는다).
+                TravelTo(e, false);
                 return;
             }
             if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
@@ -3265,8 +3311,13 @@ namespace BrambleSong
         /// </summary>
         private void TravelTo(ZoneExit e)
         {
+            TravelTo(e, ZoneTravelRules.CostsTime(e.Kind));
+        }
+
+        private void TravelTo(ZoneExit e, bool costsTime)
+        {
             var arrival = e.Kind == ZoneExitKind.Side ? ZoneExitKind.Side : e.Kind == ZoneExitKind.Back ? ZoneExitKind.Back : ZoneExitKind.Next;
-            MoveToZone(e.ToHabitat, e.ToZone, arrival, ZoneTravelRules.CostsTime(e.Kind));
+            MoveToZone(e.ToHabitat, e.ToZone, arrival, costsTime);
         }
 
         /// <summary>
