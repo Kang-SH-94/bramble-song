@@ -14,6 +14,8 @@ namespace BrambleSong.Logic.Sound
             "mouse", "fox", "bird", "bear", "toad", "bat", "turtle", "deer", "wolf", "boar", "snake",
             "squirrel", "snail", "moth", "mole", "butterfly", "otter", "hedgehog", "newt", "carp", "owl",
             "sheep", "crab", "raccoon", "rabbit", "lizard", "wisp", "hawk", "panther", "croc", "songbird",
+            // 흔적 우두머리 4종(12-18): 끝에만 더한다(앞 종의 씨앗이 바뀌지 않게)
+            "flowerbadger", "mistheron", "mooncatfish", "crystalpangolin",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -124,6 +126,24 @@ namespace BrambleSong.Logic.Sound
                 case "panther": Growl(b, 85, 0.9, seed); return 0.25f;
 
                 // ---- 큰 짐승: 낮은 끙 ----
+                // 흔적 우두머리: 보통 라비보다 낮고 길게, 그래도 작게(귀 피로 규칙).
+                case "flowerbadger": Grunt(b, 125, 0.3, seed); Grunt(b, 105, 0.45, seed + 1, 0.38); return 0.25f;
+                case "mooncatfish":
+                    // 진흙 속 거품이 올라오며 낮게 웅웅.
+                    Grunt(b, 85, 0.6, seed, 0, 0.45f);
+                    Fx.Noise(b, 0.15, 0.4, 500, 350, 1.5, 0.12f, 0.03, seed + 2);
+                    return 0.35f;
+                case "mistheron":
+                    // 왜가리: 거칠고 짧은 "크왁"이 안개에 퍼진다.
+                    Fx.Tone(b, 0, 0.3, 520, 380, 0.5f, 6, 0.02);
+                    Fx.Noise(b, 0, 0.3, 1200, 800, 2, 0.12f, 0.02, seed);
+                    return 0.5f;
+                case "crystalpangolin":
+                    // 수정 비늘이 부딪는 맑은 소리 + 낮은 숨.
+                    Fx.Note(b, 0, Voice.MusicBox, 84, 0.35, 0.4f, seed);
+                    Fx.Note(b, 0.12, Voice.MusicBox, 91, 0.35, 0.3f, seed + 1);
+                    Grunt(b, 140, 0.3, seed + 2, 0.25, 0.3f);
+                    return 0.5f;
                 case "bear": Grunt(b, 110, 0.35, seed); Grunt(b, 95, 0.4, seed + 1, 0.45); return 0.2f;
                 case "boar": Grunt(b, 140, 0.18, seed); Grunt(b, 130, 0.18, seed + 1, 0.22); Grunt(b, 120, 0.25, seed + 2, 0.44); return 0.15f;
                 case "turtle": Grunt(b, 150, 0.5, seed, 0, 0.5f); return 0.3f;

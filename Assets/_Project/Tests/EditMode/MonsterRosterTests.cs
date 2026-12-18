@@ -11,7 +11,7 @@ namespace BrambleSong.Tests
         [Test]
         public void RosterHasThirtyOneSpeciesSpreadOverEveryHabitat()
         {
-            Assert.AreEqual(31, MonsterCatalog.All.Count);
+            Assert.AreEqual(35, MonsterCatalog.All.Count); // 31종 + 흔적 우두머리 4종(12-18)
             // 서식지마다 숨는 괴물이 5종 넘게 있어야 모으는 재미가 남는다.
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
                 Assert.GreaterOrEqual(CollectionRules.SetOf(h).Count, 5, h + " 서식지 괴물이 너무 적어요");

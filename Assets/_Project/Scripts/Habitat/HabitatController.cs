@@ -1455,8 +1455,11 @@ namespace BrambleSong
         private void DecideTrailBoss(BushSpot den)
         {
             den.IsBossDen = false;
+            // 시험 키(F10)로 다시 정할 때 앞에서 바꿔 둔 우두머리 종을 흔적 라비로 되돌린 뒤 다시 정한다.
+            if (Trail != null && Trail.Plan != null) den.TargetId = Trail.Plan.SpeciesId;
             if (!TrailBossRules.Enabled) return;
-            var spec = MonsterCatalog.Get(den.TargetId);
+            // 조건(악기·레벨)은 흔적 라비가 아니라 그 서식지 우두머리 종(TrailBossRules.SpeciesFor)을 기준으로 본다.
+            var spec = MonsterCatalog.Get(TrailBossRules.SpeciesFor(Habitat.Id));
             bool tutorialDone = !Tutorial.Enabled || Tutorial.Flow.IsDone;
             int companions = 0;
             for (int i = 0; i < Companions.Count; i++) if (!Companions[i].Down) companions++;
@@ -1465,9 +1468,10 @@ namespace BrambleSong
             if (devBossAnyway) gate = BossGate.Ready;
             PlayJournal.Write("보스", "출현 조건 " + gate);
             var top = den.Pos + Vector2.up * 1.2f;
-            if (gate == BossGate.Ready)
+            if (gate == BossGate.Ready && spec != null)
             {
                 den.IsBossDen = true;
+                den.TargetId = spec.Id; // 흔적 끝 덤불에는 흔적 길에서만 나오는 우두머리 종이 숨는다(사용자 12-18)
                 SayAt(Hud.Text("boss.gate.ready", "흔적 끝 덤불에서 큰 기척이 느껴져요. 흔적 우두머리예요!"), top);
                 return;
             }

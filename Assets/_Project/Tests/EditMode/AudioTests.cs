@@ -19,7 +19,8 @@ namespace BrambleSong.Tests
             {
                 Assert.IsTrue(CalmSongBook.Has(spec.Id, spec.StartMood), spec.Id + " 시작 기분 악보");
                 // 전설 괴물은 특별한 곡 하나(시작 기분)만 둔다. (31종 PR에서 규칙 추가)
-                if (!spec.IsFierce && !spec.IsLegend)
+                // 흔적 우두머리도 보스전으로만 만나 기분이 바뀌지 않으니 한 곡만 둔다(12-18 우두머리 4종).
+                if (!spec.IsFierce && !spec.IsLegend && !spec.IsTrailBoss)
                 {
                     // 달래기 중 불안 ↔ 궁금으로 바뀔 수 있다.
                     Assert.IsTrue(CalmSongBook.Has(spec.Id, Mood.Anxious), spec.Id + " 불안 악보");
@@ -61,7 +62,7 @@ namespace BrambleSong.Tests
                     CollectionAssert.AreEqual(new[] { d, d + 2, d + 4, d + 7 }, c.LanePitches, name + ": 도 레 미 솔");
                     Assert.IsNull(c.LeadSteps, name + ": 피리·하프 곡은 플레이어가 가락");
                 }
-                Assert.That(c.Difficulty, Is.InRange(1, 5), name);
+                Assert.That(c.Difficulty, Is.InRange(1, 6), name); // ★6 주인 등급 곡(12-18)
                 double chordBeats = Notation.Progression(c.Chords).Sum(x => x.Length);
                 Assert.AreEqual(c.LoopBeats, chordBeats, 1e-9, name + ": 화음 진행 길이 = 악보 한 바퀴");
                 Assert.AreEqual(c.LoopSeconds, c.Steps.Length * c.StepSeconds, 1e-9, name);
@@ -84,7 +85,9 @@ namespace BrambleSong.Tests
                 }
                 // 괴물 표에 아직 없는 종(다른 작업이 추가 중)은 곡 규칙만 본다.
                 // 전설 괴물(덤불노래새)은 드문 괴물이기도 하지만 마지막 목표라 사나운 괴물과 같은 5. (31종 PR에서 규칙 추가)
-                if (spec != null && (spec.IsFierce || spec.IsLegend)) Assert.AreEqual(5, c.Difficulty, c.BackingKey);
+                // 흔적 우두머리는 서식지마다 한 등급 위라 등급(★3~6)이 곧 곡 난이도다(12-18).
+                if (spec != null && spec.IsTrailBoss) Assert.AreEqual(spec.Grade, c.Difficulty, c.BackingKey);
+                else if (spec != null && (spec.IsFierce || spec.IsLegend)) Assert.AreEqual(5, c.Difficulty, c.BackingKey);
                 else if (spec != null && spec.IsRare) Assert.AreEqual(4, c.Difficulty, c.BackingKey);
                 if (c.Difficulty >= 4)
                 {

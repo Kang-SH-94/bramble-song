@@ -43,6 +43,11 @@ namespace BrambleSong.Logic
                 Put(t, LabiElement.Wind, "bird", "hawk");
                 Put(t, LabiElement.Star, "deer", "rabbit", "panther");
                 Put(t, LabiElement.Electric, "wisp");
+                // 흔적 우두머리: 사는 서식지 속성(빈터 풀, 샘가 물, 늪 이끼, 동굴 흙)
+                Put(t, LabiElement.Leaf, "flowerbadger");
+                Put(t, LabiElement.Water, "mistheron");
+                Put(t, LabiElement.Moss, "mooncatfish");
+                Put(t, LabiElement.Earth, "crystalpangolin");
                 table = t;
                 return table;
             }

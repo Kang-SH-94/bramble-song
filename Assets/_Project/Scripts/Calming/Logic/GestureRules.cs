@@ -195,7 +195,7 @@ namespace BrambleSong.Logic
         public const double SharedWindow = 0.13;
 
         /// <summary>
-        /// 라비 등급(★1~5)마다의 값. 기준(사용자 결정): 예전 가시여우 곡 느낌이 ★1, 예전 폭풍매 곡 느낌이 ★2.
+        /// 라비 등급(★1~6)마다의 값. 기준(사용자 결정): 예전 가시여우 곡 느낌이 ★1, 예전 폭풍매 곡 느낌이 ★2.
         /// 그 위로 부름 몸짓 수, 엇박(반 박) 비율, 몸짓 종류, 틀렸을 때 경계가 한 단계씩 오른다.
         /// 판정 폭은 모든 등급이 같다. 곡 빠르기는 곡 표(CalmSongBook)에서 이미 등급을 따라 오른다.
         /// 몸짓 종류(KindCount)는 플레이어 악기의 키 수를 넘지 않게 CalmSession이 다시 줄인다.
@@ -203,8 +203,17 @@ namespace BrambleSong.Logic
         /// </summary>
         public static GestureTierRules ForGrade(int grade, double bpm)
         {
-            switch (Math.Max(1, Math.Min(5, grade)))
+            switch (Math.Max(1, Math.Min(6, grade)))
             {
+                case 6:
+                    // ★6 주인(흔적 우두머리 등, 사용자 12-18 승인): 부름 7~8개로 대답 마디의 반 박 자리를 거의 다 채우고 엇박 85%.
+                    // 판정 폭은 그대로, 몸짓 종류는 8(키 수가 적으면 CalmSession이 줄인다), 벌점은 ★5보다 한 칸씩 높다.
+                    return new GestureTierRules
+                    {
+                        Tier = GestureTier.Hard, Grade = 6, MinGestures = 7, MaxGestures = 8, HalfBeats = true, OffBeatChance = 0.85, HoldChance = 0.25, KindCount = 8,
+                        Exact = true, HintCycles = 0, Window = SharedWindow,
+                        InterruptPenalty = 8, WrongPenalty = 14, MissPenalty = 12, OffBeatPenalty = 5, DislikePenalty = 10,
+                    };
                 case 5:
                     return new GestureTierRules
                     {

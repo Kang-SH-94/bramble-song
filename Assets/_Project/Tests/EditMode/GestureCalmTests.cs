@@ -37,7 +37,7 @@ namespace BrambleSong.Tests
         {
             foreach (var spec in MonsterCatalog.All.Values)
             {
-                Assert.That(spec.Grade, Is.InRange(1, 5), spec.Id);
+                Assert.That(spec.Grade, Is.InRange(1, 6), spec.Id); // ★6 주인 등급(12-18 사용자 승인)
             }
             foreach (var chart in CalmSongBook.All.Values)
             {

@@ -16,7 +16,7 @@ namespace BrambleSong.Logic
         {
             var list = new List<string>();
             foreach (var s in MonsterCatalog.All.Values)
-                if (!s.IsFierce && !s.IsLegend && System.Array.IndexOf(s.Habitats, habitat) >= 0) list.Add(s.Id);
+                if (!s.IsFierce && !s.IsLegend && !s.IsTrailBoss && System.Array.IndexOf(s.Habitats, habitat) >= 0) list.Add(s.Id);
             list.Sort(System.StringComparer.Ordinal);
             return list;
         }

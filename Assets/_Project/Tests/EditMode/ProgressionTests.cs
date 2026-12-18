@@ -58,7 +58,8 @@ namespace BrambleSong.Tests
             foreach (var p in AllPlans(21, party, areas, caught))
                 if (p.TargetId != null) seen.Add(p.TargetId);
             foreach (var s in MonsterCatalog.All.Values)
-                if (!s.IsFierce) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 3주 동안 한 번도 안 나와요");
+                // 흔적 우두머리는 숨은 라비 계획이 아니라 흔적 길 끝(TrailBossRules.SpeciesFor)에서 나온다.
+                if (!s.IsFierce && !s.IsTrailBoss) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 3주 동안 한 번도 안 나와요");
         }
 
         [Test]

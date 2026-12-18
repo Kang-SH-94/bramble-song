@@ -15,15 +15,13 @@ namespace BrambleSong.Logic
         /// <summary>한 레벨 모자랄 때마다 경계가 더 오르는 비율(0.35 = 35%).</summary>
         public const double AlertPerLevel = 0.35;
 
-        // ★1~★5에 알맞은 목동 레벨(★1·2 Lv1, ★3 Lv3, ★4 Lv5, ★5 Lv7). 서식지가 열리는 레벨과 맞췄다(샘가 Lv3, 늪 Lv5, 동굴 Lv7).
-        private static readonly int[] recommended = { 1, 1, 1, 3, 5, 7 };
-
-        /// <summary>이 등급 라비에 알맞은 목동 레벨(라비 레벨).</summary>
+        /// <summary>
+        /// 이 등급 라비에 알맞은 목동 레벨(라비 레벨). 표는 ShepherdLevelRules.RecommendedLevel 한 곳(★1·2 Lv1, ★3 Lv3, ★4 Lv5, ★5 Lv7, ★6 Lv11).
+        /// 예전에는 여기 따로 표가 있어 ★6이 ★5 값(Lv7)으로 잘렸다(12-18 ★6 추가 때 한 곳으로 모음).
+        /// </summary>
         public static int RecommendedLevel(int grade)
         {
-            if (grade < 1) grade = 1;
-            if (grade >= recommended.Length) grade = recommended.Length - 1;
-            return recommended[grade];
+            return ShepherdLevelRules.RecommendedLevel(grade < 1 ? 1 : grade);
         }
 
         /// <summary>모자란 레벨 수(0이면 넉넉함).</summary>
