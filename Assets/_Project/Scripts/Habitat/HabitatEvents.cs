@@ -179,11 +179,8 @@ namespace BrambleSong
             stoneTimer = stoneAt[Plan.Phrase.Length - 1] - ctrl.Elapsed + (float)ctrl.Sound.PhraseSeconds;
             if (Plan.Kind == HabitatEventKind.StarMeteor)
             {
-                // 가락을 아직 모르면 곁의 열쇠 라비가 불러 준다(전설). 알면 별똥별이 들려준다.
-                if (ctrl.Root.Save.StarMelodyKnown)
-                    ctrl.SayAt(Hud.Text("event.meteor.listen", "별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요."), StoneTop());
-                else
-                    ctrl.SayAt(Hud.Format("event.meteor.listen_key", "{0}이(가) 별똥별을 바라보며 별자리 가락을 불러요. 잘 듣고 따라 불러 보세요.", HintText.MonsterName(StarGroveRules.KeyLabi)), StoneTop());
+                // 가락은 반딧불사슴에게 배워 이미 안다(CanOpen). 별똥별이 한 번 울려 주면 기억을 떠올려 분다.
+                ctrl.SayAt(Hud.Text("event.meteor.listen", "별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요."), StoneTop());
                 return;
             }
             ctrl.SayAt(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."), StoneTop());
@@ -514,7 +511,7 @@ namespace BrambleSong
                 }
                 return;
             }
-            meteorCanOpen = StarGroveRules.CanOpen(save, ctrl.PartySpecies());
+            meteorCanOpen = StarGroveRules.CanOpen(save);
             if (meteorEnterAt >= 0)
             {
                 if (ctrl.Elapsed >= meteorEnterAt)
@@ -527,7 +524,7 @@ namespace BrambleSong
             UpdateStone(ctrl, dt);
             if (meteorNoticed || Vector2.Distance(player, StonePos) > StarGroveRules.PickRange) return;
             meteorNoticed = true;
-            switch (StarGroveRules.HintAt(save, ctrl.PartySpecies()))
+            switch (StarGroveRules.HintAt(save))
             {
                 case MeteorHint.Fragment:
                     if (StarGroveRules.PickFragment(save))
@@ -537,14 +534,14 @@ namespace BrambleSong
                         ctrl.Root.StoreSave();
                         PlayJournal.Write("별똥별", "별 조각 주움");
                     }
-                    // 첫 발견 때 이미 열 수 있으면(가락을 알거나 열쇠 라비가 곁에 있음) 바로 안내도 띄운다.
+                    // 첫 발견 때 이미 열 수 있으면(가락을 앎) 바로 안내도 띄운다.
                     if (meteorCanOpen) ctrl.SayAt(Hud.Text("event.meteor.can_open", "별똥별 곁에서 귀 기울여 보세요."), StoneTop());
                     break;
                 case MeteorHint.ShowMiru:
                     ctrl.SayAt(Hud.Text("event.meteor.show_miru", "별똥별이 조용히 빛나요. 별 조각을 미루에게 보여 주면 무언가 알지도 몰라요."), StoneTop());
                     break;
                 case MeteorHint.NeedKeyLabi:
-                    ctrl.SayAt(Hud.Text("event.meteor.need_key", "별똥별이 조용히 빛나요. 전설 속 그 라비가 곁에 있다면……"), StoneTop());
+                    ctrl.SayAt(Hud.Text("event.meteor.need_key", "별똥별이 조용히 빛나요. 전설 속 작은 빛을 단 라비와 마음이 통하면 가락을 알게 될까요?"), StoneTop());
                     break;
                 default:
                     ctrl.SayAt(Hud.Text("event.meteor.can_open", "별똥별 곁에서 귀 기울여 보세요."), StoneTop());
@@ -556,12 +553,11 @@ namespace BrambleSong
         private void MeteorOpened(HabitatController ctrl, SaveData save)
         {
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
-            bool learned = StarGroveRules.LearnMelody(save);
+            StarGroveRules.Opened(save);
             ctrl.Root.StoreSave();
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.meteor_ok", "별자리 가락: 성공!"), "stone");
-            if (learned) ctrl.Reward(Hud.Text("event.meteor.learned", "별자리 가락을 배웠어요! 이제 별똥별만 찾으면 별빛 숲으로 갈 수 있어요."));
             ctrl.SayAt(Hud.Text("event.meteor.open", "별빛이 길을 열어요. 별빛 숲으로 들어가요!"), StoneTop());
-            PlayJournal.Write("별똥별", learned ? "별자리 가락 배움, 별빛 숲 입장" : "별빛 숲 입장");
+            PlayJournal.Write("별똥별", "별빛 숲 입장");
             // 성공 줄과 말풍선을 잠깐 본 뒤 들어간다(바로 화면이 바뀌면 무슨 일인지 모른다).
             meteorEnterAt = ctrl.Elapsed + 2.2f;
         }

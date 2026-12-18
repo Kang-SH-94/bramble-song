@@ -352,6 +352,13 @@ namespace BrambleSong
             {
                 Say(Hud.Format("grove.enter", "{0}에 왔어요. 별빛 숲에서는 지도가 보이지 않아요. 아래 반딧길로 나가면 집으로 돌아가요.", ZoneName));
                 PlayJournal.Write("별빛 숲", "들어옴 " + ZoneName + " (" + habitatId + "에서)");
+                // 마무리 이야기: 천문대 마당에 처음 오면 할머니의 낡은 관측 노트를 줍는다.
+                if (StarGroveRules.FindNote(save, Habitat.Zone))
+                {
+                    Reward(Hud.Text("grove.note", "천문대 마당에서 할머니의 낡은 관측 노트를 주웠어요. 미루에게 전해 줘요."));
+                    root.StoreSave();
+                    PlayJournal.Write("별빛 숲", "관측 노트 주움");
+                }
             }
             else Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
@@ -614,16 +621,6 @@ namespace BrambleSong
         public bool InStarGrove { get { return Habitat != null && StarGroveRules.IsGroveZone(Habitat.Zone); } }
 
         public GameRoot Root { get { return root; } }
-
-        private readonly List<string> partySpecies = new List<string>(4);
-
-        /// <summary>지금 곁에 있는(쓰러지지 않은) 동료 종 Id. 목록은 다시 쓴다(매 프레임 새로 만들지 않게).</summary>
-        public List<string> PartySpecies()
-        {
-            partySpecies.Clear();
-            foreach (var c in Companions) if (!c.Down) partySpecies.Add(c.Spec.Id);
-            return partySpecies;
-        }
 
         /// <summary>별똥별 길이 열렸다: 같은 서식지에 딸린 별빛 숲 1구역으로 들어간다. 늘 밤이라 시간대를 쓰지 않는다.
         /// 서식지 화면을 새로 만들므로 이 함수 뒤에는 아무것도 하지 않는다.</summary>
@@ -2737,6 +2734,12 @@ namespace BrambleSong
             res.ExpProgress = expNeed > 0 ? (float)expIn / expNeed : 1f;
             dex.Caught = true;
             dex.KnowsInstrument = true;
+            // 별빛 숲 이야기: 전설을 들은 뒤 전설 속 라비를 길들이면 별자리 가락을 배운다(StarGroveRules.OnTamed).
+            if (StarGroveRules.OnTamed(save, spec.Id))
+            {
+                Reward(Hud.Text("event.meteor.learned", "몸의 빛점이 별자리로 이어지며 가락을 들려줘요. 별자리 가락을 배웠어요!"));
+                PlayJournal.Write("별빛 숲", "별자리 가락 배움 (" + spec.Id + " 테이밍)");
+            }
             CalmMemory.Record(dex, s, s.CurrentMood);
             GiveSetRewards();
 

@@ -85,10 +85,6 @@ namespace BrambleSong.Tests
             var s = new SaveData { Day = 3 };
             foreach (var spec in MonsterCatalog.All.Values) s.DexFor(spec.Id).Caught = true;
             Assert.IsNull(NeighborRules.UnmetSpecies(s));
-            // 별라비를 길들였으니 처음엔 별빛 숲 귀띔이 맨 앞(StarGroveRules.MiruLine), 그다음이 "다 만났어요".
-            Assert.AreEqual("neighbor.miru.star.hint", NeighborRules.Line(s, NeighborId.Miru, 0).Key);
-            Assert.AreEqual("neighbor.miru.all_met", NeighborRules.Line(s, NeighborId.Miru, 1).Key);
-            s.StarHintHeard = true; // 귀띔을 들은 뒤에는 "다 만났어요"가 다시 맨 앞
             Assert.AreEqual("neighbor.miru.all_met", NeighborRules.Line(s, NeighborId.Miru, 0).Key);
         }
 

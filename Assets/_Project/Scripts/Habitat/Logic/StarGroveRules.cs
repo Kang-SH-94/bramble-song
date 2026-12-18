@@ -5,9 +5,11 @@
 //   - 별빛 숲은 지도 순간이동으로 못 가고, 밤에 서식지를 돌다 별똥별이 떨어진 자리에서 별자리 가락을 불어야 열린다(완전 무작위, 확률은 적당히).
 //   - 숲 안은 지도를 못 쓰고, 두 구역을 자유롭게 오간다(시간 안 흐름). 1구역 아래 반딧길로 나가면 집(지도 화면)으로 돌아간다.
 //   - 숲에 나오는 라비는 들어온 서식지의 난이도(등급 상한)에 맞춰 무작위로 나눈다.
-//   - 별 조각은 첫 별똥별에서 줍는다. 미루가 "작은 빛을 단 라비가 길을 열었다"는 전설만 알려 준다(어떤 라비인지 말하지 않음).
-//     그 라비(반딧불사슴)를 동료로 데려가면 별똥별 곁에서 별자리 가락을 불러 주고, 따라 부르면 길이 열리며 가락을 배운다.
-//     배운 뒤에는 그 라비 없이도 연다.
+//   - 이야기는 별 조각을 주우면서 시작한다(첫 별똥별). 미루가 "작은 빛을 단 라비가 길을 열었다"는 전설만 알려 준다(어떤 라비인지 말하지 않음).
+//   - 그 라비(반딧불사슴)를 테이밍하면 빛점이 별자리로 이어지며 가락을 들려줘 별자리 가락을 배운다(루미 같은 변종인지는 상관없음).
+//     전설을 듣기 전에 이미 길들였으면 전설을 듣는 순간 목장의 그 라비가 별 조각에 반응해 바로 배운다(사용자 답 1).
+//   - 가락을 배운 뒤 별똥별 곁에서 직접 불면 별빛 숲으로 들어간다. 따로 보상은 없다(들어가는 것이 보상).
+//   - 마무리: 천문대 마당에서 할머니의 관측 노트를 주워 미루에게 전하면 이야기가 끝난다(사용자 답 3, 보상 없음).
 // 참고: 스타듀 밸리의 별똥별 밤(드문 밤 사건), 젤다 시간의 오카리나(정해진 가락으로 길 열기), 포켓몬 전설 이야기(이웃이 흘리는 옛 기록).
 using System;
 using System.Collections.Generic;
@@ -32,7 +34,7 @@ namespace BrambleSong.Logic
         /// <summary>별똥별 곁에서 별 조각을 줍는 거리(타일).</summary>
         public const double PickRange = 2.5;
 
-        /// <summary>전설 속 "작은 빛을 단 라비". 동료로 데려가면 별똥별 곁에서 별자리 가락을 불러 준다.</summary>
+        /// <summary>전설 속 "작은 빛을 단 라비". 테이밍하면(전설을 들은 뒤) 별자리 가락을 가르쳐 준다.</summary>
         public const string KeyLabi = "deer";
 
         /// <summary>별자리 가락: 반짝 떨림으로 시작해 떨림으로 끝나는 네 토막(별 속성이 좋아하는 토막 = 떨림).</summary>
@@ -73,22 +75,20 @@ namespace BrambleSong.Logic
             return rng.NextDouble() < MeteorChance;
         }
 
-        /// <summary>별똥별 곁에서 길을 열 수 있는지: 가락을 배웠거나, 전설 속 라비가 동료로 곁에 있다.</summary>
-        public static bool CanOpen(SaveData save, ICollection<string> party)
+        /// <summary>별똥별 곁에서 길을 열 수 있는지: 별자리 가락을 배웠다.</summary>
+        public static bool CanOpen(SaveData save)
         {
-            if (save == null) return false;
-            if (save.StarMelodyKnown) return true;
-            return party != null && party.Contains(KeyLabi);
+            return save != null && save.StarMelodyKnown;
         }
 
         /// <summary>
         /// 별똥별 곁에 왔을 때 보여 줄 말: 0 별 조각을 주웠다(첫 발견), 1 미루에게 보여 줄 때, 2 전설의 라비가 없음, 3 열 수 있음.
         /// </summary>
-        public static MeteorHint HintAt(SaveData save, ICollection<string> party)
+        public static MeteorHint HintAt(SaveData save)
         {
             if (save == null) return MeteorHint.CanOpen;
             if (!save.StarFragment) return MeteorHint.Fragment;
-            if (CanOpen(save, party)) return MeteorHint.CanOpen;
+            if (CanOpen(save)) return MeteorHint.CanOpen;
             return save.StarLegendHeard ? MeteorHint.NeedKeyLabi : MeteorHint.ShowMiru;
         }
 
@@ -103,13 +103,38 @@ namespace BrambleSong.Logic
             return true;
         }
 
-        /// <summary>별자리 가락을 끝까지 따라 불렀다: 가락을 배운다(다음부터 라비 없이 연다). 처음 배웠으면 true.</summary>
-        public static bool LearnMelody(SaveData save)
+        /// <summary>별똥별 곁에서 별자리 가락을 끝까지 불렀다: 별빛 숲에 들어간다(들어간 횟수만 센다).</summary>
+        public static void Opened(SaveData save)
         {
-            if (save == null) return false;
-            save.StarGroveVisits++;
-            if (save.StarMelodyKnown) return false;
+            if (save != null) save.StarGroveVisits++;
+        }
+
+        /// <summary>
+        /// 라비를 테이밍했다: 전설을 들은 뒤 열쇠 라비(반딧불사슴)면 별자리 가락을 배운다. 처음 배웠으면 true(알림·저장).
+        /// 변종(루미)이든 아니든 같은 종이면 된다.
+        /// </summary>
+        public static bool OnTamed(SaveData save, string speciesId)
+        {
+            if (!Enabled || save == null || speciesId != KeyLabi) return false;
+            if (!save.StarLegendHeard || save.StarMelodyKnown) return false;
             save.StarMelodyKnown = true;
+            return true;
+        }
+
+        /// <summary>열쇠 라비를 이미 길들였는지(도감에 길들임으로 적힘).</summary>
+        public static bool HasTamedKeyLabi(SaveData save)
+        {
+            if (save == null || save.Dex == null) return false;
+            foreach (var d in save.Dex)
+                if (d != null && d.Caught && d.SpeciesId == KeyLabi) return true;
+            return false;
+        }
+
+        /// <summary>천문대 마당(숲 2구역)에 처음 들어왔다: 할머니의 관측 노트를 줍는다. 처음 주웠으면 true.</summary>
+        public static bool FindNote(SaveData save, int zone)
+        {
+            if (!Enabled || save == null || zone != FirstZone + 1 || save.StarNoteFound) return false;
+            save.StarNoteFound = true;
             return true;
         }
 
@@ -121,21 +146,20 @@ namespace BrambleSong.Logic
             first = false;
             if (!Enabled || save == null) return null;
             // 별 조각을 가져왔으면 전설을 한 번 들려준다(가장 새 소식이라 맨 앞).
-            if (save.StarFragment && !save.StarLegendHeard) { first = true; return "neighbor.miru.star.legend"; }
+            // 열쇠 라비를 이미 길들였으면 목장의 그 라비가 조각에 반응하는 줄(이때 가락을 배운다, MarkMiruLine).
+            if (save.StarFragment && !save.StarLegendHeard)
+            {
+                first = true;
+                return HasTamedKeyLabi(save) ? "neighbor.miru.star.legend_ranch" : "neighbor.miru.star.legend";
+            }
+            // 마무리: 천문대 마당에서 주운 할머니의 관측 노트를 전한다.
+            if (save.StarNoteFound && !save.StarNoteGiven) { first = true; return "neighbor.miru.star.note"; }
+            if (save.StarNoteGiven) return "neighbor.miru.star.end";
             if (save.StarMelodyKnown) return "neighbor.miru.star.after";
             if (save.StarLegendHeard) return "neighbor.miru.star.remind";
-            // 아직 별똥별을 못 봤으면, 별라비(별 속성 라비)를 처음 테이밍한 뒤부터 할머니 기록 이야기를 흘린다(사용자 12-18).
-            if (HasTamedStarLabi(save)) { first = !save.StarHintHeard; return "neighbor.miru.star.hint"; }
+            // 아직 별똥별을 못 봤으면, 별똥별이 떨어지기 시작하는 레벨부터 할머니 기록 이야기를 흘린다(암시).
+            if (ShepherdLevelRules.Level(save) >= MinLevel) { first = !save.StarHintHeard; return "neighbor.miru.star.hint"; }
             return null;
-        }
-
-        /// <summary>별라비(별 속성 라비)를 테이밍한 적이 있는지(도감에 길들임으로 적힌 종). 옛 저장도 도감으로 바로 맞는다.</summary>
-        public static bool HasTamedStarLabi(SaveData save)
-        {
-            if (save == null || save.Dex == null) return false;
-            foreach (var d in save.Dex)
-                if (d != null && d.Caught && ElementRules.ElementOf(d.SpeciesId) == LabiElement.Star) return true;
-            return false;
         }
 
         /// <summary>미루가 별 이야기를 했다: 들은 것을 적는다. 적었으면 true(저장).</summary>
@@ -143,6 +167,13 @@ namespace BrambleSong.Logic
         {
             if (save == null || key == null) return false;
             if (key == "neighbor.miru.star.legend" && !save.StarLegendHeard) { save.StarLegendHeard = true; return true; }
+            if (key == "neighbor.miru.star.legend_ranch" && !save.StarLegendHeard)
+            {
+                save.StarLegendHeard = true;
+                save.StarMelodyKnown = true;
+                return true;
+            }
+            if (key == "neighbor.miru.star.note" && !save.StarNoteGiven) { save.StarNoteGiven = true; return true; }
             if (key == "neighbor.miru.star.hint" && !save.StarHintHeard) { save.StarHintHeard = true; return true; }
             return false;
         }

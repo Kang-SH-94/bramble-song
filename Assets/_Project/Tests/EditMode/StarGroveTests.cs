@@ -154,56 +154,88 @@ namespace BrambleSong.Tests
                 Assert.IsNull(StarGroveRules.PlanVisit(HabitatCatalog.Zone(HabitatId.Cave, StarGroveRules.FirstZone), Ctx(day, TimeSlot.Night, 2)).FierceId);
         }
 
+        private static void RaiseTo(SaveData save, int level)
+        {
+            while (ShepherdLevelRules.Level(save) < level) save.ShepherdExp += 10;
+        }
+
         [Test]
         public void MiruQuestGoesStepByStep()
         {
             var save = new SaveData();
             bool first;
-            Assert.IsNull(StarGroveRules.MiruLine(save, out first), "별라비를 테이밍하기 전에는 별 이야기를 하지 않아요");
+            Assert.IsNull(StarGroveRules.MiruLine(save, out first), "별똥별이 떨어지기 전 레벨에는 별 이야기를 하지 않아요");
 
-            save.Dex.Add(new DexEntry { SpeciesId = "rabbit", Caught = true }); // 별라비(달빛토끼)를 처음 테이밍
+            RaiseTo(save, StarGroveRules.MinLevel);
             Assert.AreEqual("neighbor.miru.star.hint", StarGroveRules.MiruLine(save, out first));
             Assert.IsTrue(first, "처음 귀띔은 맨 앞");
             Assert.IsTrue(StarGroveRules.MarkMiruLine(save, "neighbor.miru.star.hint"));
             StarGroveRules.MiruLine(save, out first);
             Assert.IsFalse(first, "들은 귀띔은 뒤로");
 
-            // 별똥별 곁: 처음엔 별 조각을 줍는다(한 번만).
-            var party = new List<string>();
-            Assert.AreEqual(MeteorHint.Fragment, StarGroveRules.HintAt(save, party));
+            // 별똥별 곁: 처음엔 별 조각을 줍는다(한 번만). 이때 이야기가 시작된다.
+            Assert.AreEqual(MeteorHint.Fragment, StarGroveRules.HintAt(save));
             Assert.IsTrue(StarGroveRules.PickFragment(save));
             Assert.IsFalse(StarGroveRules.PickFragment(save));
-            Assert.AreEqual(MeteorHint.ShowMiru, StarGroveRules.HintAt(save, party));
+            Assert.AreEqual(MeteorHint.ShowMiru, StarGroveRules.HintAt(save));
 
+            // 전설 전에는 반딧불사슴을 길들여도 가락을 배우지 않는다(이야기 순서).
             Assert.AreEqual("neighbor.miru.star.legend", StarGroveRules.MiruLine(save, out first));
             Assert.IsTrue(first, "전설은 새 소식이라 맨 앞");
             Assert.IsTrue(StarGroveRules.MarkMiruLine(save, "neighbor.miru.star.legend"));
+            Assert.IsFalse(save.StarMelodyKnown);
             Assert.AreEqual("neighbor.miru.star.remind", StarGroveRules.MiruLine(save, out first));
-            Assert.AreEqual(MeteorHint.NeedKeyLabi, StarGroveRules.HintAt(save, party));
-            Assert.IsFalse(StarGroveRules.CanOpen(save, party));
+            Assert.AreEqual(MeteorHint.NeedKeyLabi, StarGroveRules.HintAt(save));
+            Assert.IsFalse(StarGroveRules.CanOpen(save));
 
-            party.Add(StarGroveRules.KeyLabi);
-            Assert.IsTrue(StarGroveRules.CanOpen(save, party), "전설 속 라비가 곁에 있으면 열 수 있어요");
-            Assert.AreEqual(MeteorHint.CanOpen, StarGroveRules.HintAt(save, party));
-
-            Assert.IsTrue(StarGroveRules.LearnMelody(save));
-            Assert.IsFalse(StarGroveRules.LearnMelody(save), "두 번째부터는 새로 배우지 않아요");
-            Assert.AreEqual(2, save.StarGroveVisits);
-            Assert.IsTrue(StarGroveRules.CanOpen(save, new List<string>()), "가락을 배운 뒤에는 라비 없이 열어요");
+            Assert.IsFalse(StarGroveRules.OnTamed(save, "mouse"), "다른 라비는 가락을 가르쳐 주지 않아요");
+            Assert.IsTrue(StarGroveRules.OnTamed(save, StarGroveRules.KeyLabi), "전설 속 라비를 길들이면 가락을 배워요");
+            Assert.IsFalse(StarGroveRules.OnTamed(save, StarGroveRules.KeyLabi), "두 번째부터는 새로 배우지 않아요");
+            Assert.IsTrue(StarGroveRules.CanOpen(save));
+            Assert.AreEqual(MeteorHint.CanOpen, StarGroveRules.HintAt(save));
             Assert.AreEqual("neighbor.miru.star.after", StarGroveRules.MiruLine(save, out first));
+
+            StarGroveRules.Opened(save);
+            Assert.AreEqual(1, save.StarGroveVisits);
+
+            // 마무리: 천문대 마당(숲 2구역)에서만 관측 노트를 줍고, 미루에게 전하면 끝.
+            Assert.IsFalse(StarGroveRules.FindNote(save, StarGroveRules.FirstZone));
+            Assert.IsTrue(StarGroveRules.FindNote(save, StarGroveRules.FirstZone + 1));
+            Assert.IsFalse(StarGroveRules.FindNote(save, StarGroveRules.FirstZone + 1));
+            Assert.AreEqual("neighbor.miru.star.note", StarGroveRules.MiruLine(save, out first));
+            Assert.IsTrue(first);
+            Assert.IsTrue(StarGroveRules.MarkMiruLine(save, "neighbor.miru.star.note"));
+            Assert.AreEqual("neighbor.miru.star.end", StarGroveRules.MiruLine(save, out first));
+            Assert.IsFalse(first);
         }
 
         [Test]
-        public void OnlyStarLabiStartMirusStory()
+        public void AlreadyTamedKeyLabiTeachesWhenLegendIsHeard()
         {
+            var save = new SaveData();
+            save.Dex.Add(new DexEntry { SpeciesId = StarGroveRules.KeyLabi, Caught = true }); // 이야기 전에 이미 길들임
+            Assert.IsFalse(StarGroveRules.OnTamed(save, StarGroveRules.KeyLabi), "전설 전에는 배우지 않아요");
+            StarGroveRules.PickFragment(save);
+            bool first;
+            Assert.AreEqual("neighbor.miru.star.legend_ranch", StarGroveRules.MiruLine(save, out first));
+            Assert.IsTrue(StarGroveRules.MarkMiruLine(save, "neighbor.miru.star.legend_ranch"));
+            Assert.IsTrue(save.StarLegendHeard);
+            Assert.IsTrue(save.StarMelodyKnown, "전설을 듣는 순간 목장의 라비가 가락을 들려줘요");
+            Assert.IsTrue(StarGroveRules.CanOpen(save));
+        }
+
+        [Test]
+        public void VariantDoesNotMatterForTheTune()
+        {
+            // 루미(색 다른 변종)인지는 상관없다: 도감은 종으로만 본다.
             var save = new SaveData();
             save.Dex.Add(new DexEntry { SpeciesId = "mouse", Caught = true });
             save.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse", IsVariant = true });
-            Assert.IsFalse(StarGroveRules.HasTamedStarLabi(save), "색 다른 라비·다른 속성 라비는 별 이야기와 상관없어요");
-            save.Dex.Add(new DexEntry { SpeciesId = "deer", Caught = false });
-            Assert.IsFalse(StarGroveRules.HasTamedStarLabi(save), "만나기만 한 별라비는 세지 않아요");
-            save.Dex.Add(new DexEntry { SpeciesId = "panther", Caught = true });
-            Assert.IsTrue(StarGroveRules.HasTamedStarLabi(save));
+            Assert.IsFalse(StarGroveRules.HasTamedKeyLabi(save));
+            save.Dex.Add(new DexEntry { SpeciesId = StarGroveRules.KeyLabi, Caught = false });
+            Assert.IsFalse(StarGroveRules.HasTamedKeyLabi(save), "만나기만 한 라비는 세지 않아요");
+            save.DexFor(StarGroveRules.KeyLabi).Caught = true;
+            Assert.IsTrue(StarGroveRules.HasTamedKeyLabi(save));
         }
 
         [Test]

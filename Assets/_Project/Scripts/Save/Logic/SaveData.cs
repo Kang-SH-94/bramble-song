@@ -237,10 +237,14 @@ namespace BrambleSong.Logic
         public bool StarFragment;
         /// <summary>미루에게 별 조각을 보여 주고 전설("작은 빛을 단 라비가 길을 열었다")을 들었다.</summary>
         public bool StarLegendHeard;
-        /// <summary>별자리 가락을 배웠다(다음부터 열쇠 라비 없이 별똥별 길을 연다).</summary>
+        /// <summary>별자리 가락을 배웠다(전설 뒤 반딧불사슴 테이밍). 별똥별 곁에서 불면 별빛 숲이 열린다.</summary>
         public bool StarMelodyKnown;
         /// <summary>별빛 숲에 들어간 횟수.</summary>
         public int StarGroveVisits;
+        /// <summary>천문대 마당에서 할머니의 관측 노트를 주웠다.</summary>
+        public bool StarNoteFound;
+        /// <summary>관측 노트를 미루에게 전했다(별빛 숲 이야기 끝).</summary>
+        public bool StarNoteGiven;
 
         // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
         /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
