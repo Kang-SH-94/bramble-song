@@ -8,6 +8,8 @@ namespace BrambleSong
     {
         /// <summary>세계 그림판(LowResView). 화면 전체를 칠하므로 가장 뒤.</summary>
         public const int World = 100;
+        /// <summary>세계 위에 겹쳐 그리는 연출(별빛 숲 별자리 선·빛 기둥, StarGroveFx). 세계 위, HUD·말풍선 아래.</summary>
+        public const int WorldFx = 50;
         /// <summary>놀이 화면 HUD (마을·지도·서식지). 세계 위.</summary>
         public const int Hud = 0;
         /// <summary>튜토리얼 안내 상자. HUD 위, 메뉴 아래.</summary>

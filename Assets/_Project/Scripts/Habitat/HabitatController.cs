@@ -180,6 +180,8 @@ namespace BrambleSong
         public CompanionMusic CompanionMusic { get; private set; }
         /// <summary>이번 방문의 우연한 사건(노래하는 돌, 지나가는 무리). 없으면 null.</summary>
         public HabitatEvents Events { get; private set; }
+        /// <summary>별빛 숲 이야기 연출(StarGroveFx).</summary>
+        public StarGroveFx StarFx { get; private set; }
         /// <summary>동료와 합주 중인 막힌 자리(동료가 부른 가락에 대답하는 중). 없으면 null.</summary>
         public HabitatGates.Gate DuetGate { get; private set; }
         public PhraseKind[] DuetCall { get; private set; }
@@ -347,6 +349,9 @@ namespace BrambleSong
             gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
             // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
             gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
+            // 별빛 숲 이야기 연출(별똥별·별 조각·별자리·빛 기둥). 서식지가 끝날 때까지 남는 곳에 둔다.
+            StarFx = gameObject.AddComponent<StarGroveFx>();
+            StarFx.Init(this);
 
             if (InStarGrove)
             {
@@ -2737,6 +2742,8 @@ namespace BrambleSong
             // 별빛 숲 이야기: 전설을 들은 뒤 전설 속 라비를 길들이면 별자리 가락을 배운다(StarGroveRules.OnTamed).
             if (StarGroveRules.OnTamed(save, spec.Id))
             {
+                // 결과 창이 닫히면 몸의 빛점이 하늘로 올라 별자리로 이어진다(시안 다).
+                if (StarFx != null) StarFx.Constellation(Player.transform.position);
                 Reward(Hud.Text("event.meteor.learned", "몸의 빛점이 별자리로 이어지며 가락을 들려줘요. 별자리 가락을 배웠어요!"));
                 PlayJournal.Write("별빛 숲", "별자리 가락 배움 (" + spec.Id + " 테이밍)");
             }

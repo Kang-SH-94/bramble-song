@@ -493,6 +493,7 @@ namespace BrambleSong
                     meteorFallLeft = MeteorFallSeconds;
                     meteorStreakFrom = StonePos + new Vector2(-6f, 9f);
                     meteorStreak.enabled = true;
+                    if (ctrl.StarFx != null) ctrl.StarFx.MeteorFalling(meteorStreakFrom, StonePos, MeteorFallSeconds);
                     AudioService.PlaySfx(SoundKeys.Clue, 0.7f);
                 }
                 if (meteorFallLeft > 0)
@@ -505,6 +506,7 @@ namespace BrambleSong
                         meteorStreak.enabled = false;
                         stoneRenderer.enabled = true;
                         meteorSeen = true;
+                        if (ctrl.StarFx != null) ctrl.StarFx.MeteorLanded();
                         ctrl.SayAt(Hud.Text("event.meteor.fell", "별똥별이 떨어졌어요! 떨어진 자리가 빛나요."), StoneTop());
                         PlayJournal.Write("별똥별", "떨어짐 " + Plan.At.X + "," + Plan.At.Y);
                     }
@@ -529,6 +531,7 @@ namespace BrambleSong
                 case MeteorHint.Fragment:
                     if (StarGroveRules.PickFragment(save))
                     {
+                        if (ctrl.StarFx != null) ctrl.StarFx.FragmentPicked();
                         ctrl.Reward(Hud.Text("event.meteor.fragment", "따뜻한 별 조각을 주웠어요! 미루에게 보여 주면 무언가 알지도 몰라요."));
                         ctrl.Gains.Add(Hud.Format("gain.star_fragment", "별 조각 +{0}", StarGroveRules.FragmentCount), StonePos.x, StonePos.y + 1f, ctrl.Elapsed);
                         ctrl.Root.StoreSave();
@@ -557,6 +560,7 @@ namespace BrambleSong
             ctrl.Root.StoreSave();
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.meteor_ok", "별자리 가락: 성공!"), "stone");
             ctrl.SayAt(Hud.Text("event.meteor.open", "별빛이 길을 열어요. 별빛 숲으로 들어가요!"), StoneTop());
+            if (ctrl.StarFx != null) ctrl.StarFx.Pillar(); // 빛 기둥 → 별자리 선 → 별빛 화면(시안 라)
             PlayJournal.Write("별똥별", "별빛 숲 입장");
             // 성공 줄과 말풍선을 잠깐 본 뒤 들어간다(바로 화면이 바뀌면 무슨 일인지 모른다).
             meteorEnterAt = ctrl.Elapsed + 2.2f;
