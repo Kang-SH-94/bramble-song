@@ -1514,7 +1514,7 @@ monster.mooncatfish.name	달수염메기	Moonwhisker Catfish	ツキヒゲナマ�
 monster.mooncatfish.desc	등에 달무늬가 박힌 늪의 늙은 메기 우두머리예요.\n버들가지 같은 긴 수염으로 진흙 바닥의 소리를 들어요.\n곁에 있으면 늪에서 경계가 절반만 올라요.	The old catfish chief of the swamp, with moon-shaped spots on its back.\nIt listens to the muddy bottom with long whiskers like willow twigs.\nWith it, alert rises only half as fast in the swamp.	背中に月の模様がある、沼の年老いたナマズの主。\n柳の枝のような長いひげで、泥の底の音を聞きます。\nそばにいると、沼では警戒が半分しか上がりません。	背上嵌着月纹的沼泽老鲶鱼首领。\n用柳枝般的长须聆听泥底的声音。\n有它在，在沼泽里警戒只涨一半。
 monster.mooncatfish.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
 boss.skill.mooncatfish	달무늬 물결	Moonspot Ripple	月もようの波紋	月纹涟漪
-monster.crystalpangolin.name	수정비늘천산갑	Crystalscale Pangolin	スイショウセンザンコウ	晶鳞穿山甲
+monster.crystalpangolin.name	수정비늘천산갑	Crystalscale Pangolin	ショウセンザンコウ	晶鳞穿山甲
 monster.crystalpangolin.desc	온몸이 수정 비늘로 덮인 동굴 깊은 곳의 주인이에요.\n비늘이 부딪는 소리가 굴 전체에 맑게 울려요.\n곁에 있으면 박자 판정이 넉넉해져요.	The master of the deep cave, covered all over in crystal scales.\nThe clink of its scales rings clear through the whole cave.\nWith it, timing windows get wider.	全身が水晶のうろこにおおわれた、洞くつの奥の主。\nうろこがふれ合う音が、洞くつじゅうに澄んで響きます。\nそばにいると、リズムの判定がゆるくなります。	全身覆盖水晶鳞片的洞穴深处之主。\n鳞片相碰的声音清亮地回荡在整个洞穴。\n有它在，节拍判定更宽松。
 monster.crystalpangolin.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
 boss.skill.crystalpangolin	수정 비늘 울림	Crystal Scale Chime	水晶うろこの響き	晶鳞鸣响
