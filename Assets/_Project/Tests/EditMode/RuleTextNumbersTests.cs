@@ -62,6 +62,12 @@ namespace BrambleSong.Tests
             yield return new Fact("milestone.friends_all", "4", NeighborRules.Count, "이웃 수");
             yield return new Fact("song.plenty.effect", "1", SongRules.PlentyBonus, "풍요의 노래 덤");
             yield return new Fact("village.jam.too_few", "2", RanchJamRules.MinMembers, "목장 합주 최소 마리");
+            yield return new Fact("item.bag.desc_tier", "1", GearShopRules.BagExtraAmount, "채집 가방 덤 재료 수");
+            yield return new Fact("item.tuning_fork.desc", "1", GearShopRules.TuningForkPhrases, "소리굽쇠로 아는 가락 토막");
+            yield return new Fact("item.music_stand.desc", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
+            yield return new Fact("habitat.stand_forgave", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
+            yield return new Fact("item.echo_bell.desc", "1", GearShopRules.EchoBellLess, "메아리 방울이 줄이는 토막");
+            yield return new Fact("item.lunchbox.desc", "1", GearShopRules.LunchboxUses, "도시락 하루 쓰는 수");
         }
 
         /// <summary>규칙 값이 아닌 이름표 숫자(차례 번호·판 번호·글꼴 이름·0ms 같은 기준점). 키 끝이 *이면 그 앞으로 시작하는 키 전부.</summary>

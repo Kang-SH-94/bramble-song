@@ -18,6 +18,18 @@ namespace BrambleSong.Art
         [SerializeField, Tooltip("동작 키(예: monster.fox.walk)")] private string[] animationKeys = new string[0];
         [SerializeField, Tooltip("동작의 장 수")] private int[] animationFrameCounts = new int[0];
         [SerializeField, Tooltip("동작의 초당 장 수")] private float[] animationFps = new float[0];
+        // 옷장 색 바꾸기(OutfitSprites)가 목동 그림을 새 색으로 다시 칠할 때 쓰는 원본 글. 결과물 PNG는 읽을 수 없게(용량·메모리) 두므로 원본을 같이 담는다.
+        [SerializeField, Tooltip("팔레트 원본 글(palette.txt)")] private string outfitPalette = "";
+        [SerializeField, Tooltip("목동 그림 원본 글(Characters/player.txt)")] private string outfitSource = "";
+
+        /// <summary>목동 그림 원본(팔레트, 그림 글). 표가 없거나 비었으면 false.</summary>
+        public static bool OutfitSourceText(out string palette, out string source)
+        {
+            var lib = Resources.Load<PixelArtLibrary>(ResourcePath);
+            palette = lib != null ? lib.outfitPalette : null;
+            source = lib != null ? lib.outfitSource : null;
+            return !string.IsNullOrEmpty(palette) && !string.IsNullOrEmpty(source);
+        }
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> byKey;
@@ -139,6 +151,13 @@ namespace BrambleSong.Art
             animationKeys = newAnimationKeys;
             animationFrameCounts = counts;
             animationFps = fps;
+        }
+
+        /// <summary>에디터 메뉴가 목동 그림 원본 글을 담을 때만 쓴다.</summary>
+        public void EditorFillOutfit(string palette, string source)
+        {
+            outfitPalette = palette ?? "";
+            outfitSource = source ?? "";
         }
 #endif
     }

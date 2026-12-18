@@ -7,7 +7,8 @@ namespace BrambleSong.Logic
     /// <summary>경계를 줄여 주는 것들. 장비와 동료 능력에서 온다.</summary>
     public struct AlertModifiers
     {
-        public bool HasCloak;          // 이끼 망토: 25% 덜 오른다
+        public bool HasCloak;          // 이끼 망토(옛 1단계): 25% 덜 오른다. CloakLevel이 있으면 그쪽을 쓴다
+        public int CloakLevel;         // 망토 단계 1~3(GearShopRules.CloakAlert). 0이면 HasCloak만 본다
         public bool HasCalmCompanion;  // 이끼거북 동료: 30% 덜 오른다
         public bool SwampHelperInSwamp; // 늪에서 버섯두꺼비 동료: 절반
         public bool GlowHelper;        // 저녁·밤에 반딧불나방 동료
@@ -19,7 +20,8 @@ namespace BrambleSong.Logic
             get
             {
                 double m = 1.0;
-                if (HasCloak) m *= 0.75;
+                if (CloakLevel > 0) m *= GearShopRules.AlertMultiplier(CloakLevel);
+                else if (HasCloak) m *= 0.75;
                 if (HasCalmCompanion) m *= 0.7;
                 if (SwampHelperInSwamp) m *= 0.5;
                 if (GlowHelper) m *= AbilityRules.GlowAlertMultiplier;
@@ -91,6 +93,12 @@ namespace BrambleSong.Logic
         public static double Rise(double distance, bool hasSoftBoots, AlertModifiers modifiers)
         {
             return RisePerSecond(distance, hasSoftBoots, false) * modifiers.Multiplier;
+        }
+
+        /// <summary>신발 단계(0~3, GearShopRules.BootsFootstep)로 줄인 초당 상승량. 망토·동료는 modifiers에서 센다.</summary>
+        public static double Rise(double distance, int bootsLevel, AlertModifiers modifiers)
+        {
+            return RisePerSecond(distance, false, false) * GearShopRules.FootstepMultiplier(bootsLevel) * modifiers.Multiplier;
         }
 
         /// <summary>뛰지 않을 때 초당 내려가는 양. 덤불 가까이 있으면 천천히 내려간다.</summary>

@@ -448,8 +448,13 @@ namespace BrambleSong.Logic
         /// <summary>달래는 중 괴물에게서 너무 멀어졌을 때 등, 밖에서 경계를 올린다. 실패하면 true.</summary>
         public bool AddAlertFromOutside(double amount)
         {
-            return AddAlert(amount);
+            return RaiseAlert(amount);
         }
+
+        /// <summary>남은 "실수 봐주기" 수(상점 악보 받침, GearShopRules.Forgives). 연주 실수로 경계가 오를 때 하나씩 쓴다.</summary>
+        public int ForgivesLeft { get; set; }
+        /// <summary>이번 테이밍에서 봐준 실수 수. 화면이 늘어난 것을 보고 알린다.</summary>
+        public int ForgivenCount { get; private set; }
 
         private bool IsWarmup(NoteEvent n)
         {
@@ -461,7 +466,19 @@ namespace BrambleSong.Logic
             Combo = 0;
         }
 
+        /// <summary>연주 실수로 오르는 경계. 봐주기가 남았으면 한 번 쓰고 오르지 않는다(발소리·멀어짐은 RaiseAlert로 바로).</summary>
         private bool AddAlert(double amount)
+        {
+            if (amount > 0 && !IsFailed && !CompletePending && ForgivesLeft > 0)
+            {
+                ForgivesLeft--;
+                ForgivenCount++;
+                return false;
+            }
+            return RaiseAlert(amount);
+        }
+
+        private bool RaiseAlert(double amount)
         {
             // 편안함이 다 차서 마디 끝을 기다리는 동안은 경계가 오르지 않는다(다 찬 뒤 마지막 박 실수로 실패하지 않게).
             if (amount <= 0 || IsFailed || CompletePending) return IsFailed;

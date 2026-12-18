@@ -10,7 +10,13 @@ namespace BrambleSong.Art
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
         {
-            SpriteRegistry.Provider = PixelArtLibrary.Find;
+            // 목동 그림은 옷장 색이 있으면 칠한 그림을 먼저 준다(OutfitSprites). 없으면 그림 표.
+            SpriteRegistry.Provider = FindWithOutfit;
+        }
+
+        private static Sprite FindWithOutfit(string key)
+        {
+            return OutfitSprites.Find(key) ?? PixelArtLibrary.Find(key);
         }
     }
 }

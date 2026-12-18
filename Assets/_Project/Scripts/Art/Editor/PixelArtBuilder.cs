@@ -314,6 +314,10 @@ namespace BrambleSong.Art.EditorTools
                 AssetDatabase.CreateAsset(lib, LibraryPath);
             }
             lib.EditorFill(keys.ToArray(), found.ToArray(), animKeys.ToArray(), counts.ToArray(), fps.ToArray());
+            // 옷장 색 바꾸기용 목동 원본 글(작은 글 두 개, 몇십 KB)
+            var root = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory());
+            if (root != null)
+                lib.EditorFillOutfit(File.ReadAllText(Path.Combine(root, "palette.txt")), File.ReadAllText(Path.Combine(root, OutfitPixels.SourceFile)));
             EditorUtility.SetDirty(lib);
         }
 

@@ -227,7 +227,7 @@ village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} Labi
 village.report.produce	목장 라비들이 {0} {1}개를 만들었어요	Your ranch Labi made {0} x{1}	牧場のラビたちが{0}を{1}個作りました	牧场的拉比们做出了{1}个{0}
 village.shop.buy	사기 {0}멜	Buy {0} Mel	買う {0}メル	购买 {0}梅尔
 village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments are crafted at the workshop	楽器は楽器工房で作ります	乐器在乐器工坊制作
-village.plot_sign	{0} 지을 곳	{0} (empty lot)	{0}の建設予定地	{0}建造地
+village.plot_sign	{0} 터	{0} site	{0}予定地	{0}用地
 village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
@@ -1411,6 +1411,64 @@ boss.skill.croc	늪물 꼬리치기	Swamp Tail Slap	ぬまの尾うち	沼泽甩
 boss.skill.songbird	덤불의 노래	Bramble Song	いばらの歌	荆棘之歌
 boss.start	공연 시작	Start Concert	演奏開始	开始演出
 boss.quit	그만두기	Quit	やめる	放弃
+village.tab.wardrobe	옷장	Wardrobe	クローゼット	衣柜
+wardrobe.threads	실타래 {0}	Threads {0}	糸玉 {0}	线团 {0}
+wardrobe.hint	실타래는 수집 기록을 채우면 받아요	Earn Threads by finishing Records	糸玉は収集記録を達成するともらえます	完成收集记录可获得线团
+wardrobe.buy	실타래 {0}개로 바꾸기	Dye ({0} Threads)	糸玉{0}個で染める	用{0}个线团换上
+wardrobe.wearing	입는 중	Wearing	着用中	穿着中
+wardrobe.owned	가짐	Owned	所持	已有
+wardrobe.part.hat	모자	Hat	帽子	帽子
+wardrobe.part.scarf	목도리 · 모자 띠	Scarf · Hat band	マフラー・帽子のリボン	围巾・帽带
+wardrobe.part.shirt	웃옷	Shirt	上着	上衣
+wardrobe.color.hat.0	밀짚	Straw	麦わら	草编
+wardrobe.color.hat.1	가죽	Leather	革	皮革
+wardrobe.color.hat.2	펠트	Felt	フェルト	毛毡
+wardrobe.color.hat.3	남색	Navy	紺	藏青
+wardrobe.color.hat.4	흰색	White	白	白色
+wardrobe.color.scarf.0	빨강	Red	赤	红色
+wardrobe.color.scarf.1	파랑	Blue	青	蓝色
+wardrobe.color.scarf.2	노랑	Yellow	黄	黄色
+wardrobe.color.scarf.3	자두	Plum	すもも	李紫
+wardrobe.color.scarf.4	청록	Teal	青緑	青绿
+wardrobe.color.shirt.0	초록	Green	緑	绿色
+wardrobe.color.shirt.1	청록	Teal	青緑	青绿
+wardrobe.color.shirt.2	자두	Plum	すもも	李紫
+wardrobe.color.shirt.3	주황	Orange	橙	橙色
+wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
+wardrobe.msg.pick	색을 누르면 입혀 봐요. 가진 색은 바로 입어요	Click a color to try it on. Owned colors are worn at once	色を押すと試着します。持っている色はすぐ着ます	点击颜色即可试穿，已有的颜色直接穿上
+wardrobe.msg.try	입혀 봤어요. 마음에 들면 바꿔요	Trying it on. Dye it if you like it	試着中です。気に入ったら染めましょう	正在试穿，喜欢就换上吧
+wardrobe.msg.short	실타래가 모자라요. 수집 기록에서 받아요	Not enough Threads. Earn them from Records	糸玉が足りません。収集記録でもらえます	线团不够，可从收集记录获得
+wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
+wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
+wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
+village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
+village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色
+shop.section.gear	장비: 단계를 올려요	Gear: upgrade by tier	装備：段階を上げる	装备：逐级升级
+shop.section.tool	연주 도구: 한 번 사면 계속	Music tools: buy once, keep forever	演奏道具：一度買えばずっと	演奏道具：买一次永久使用
+shop.section.daily	하루 쓰는 물건: 오늘만	Daily goods: today only	一日用品：今日だけ	当日用品：仅限今天
+shop.section.slot	동료	Companions	仲間	同伴
+shop.tier	{0} {1}/{2}단계	{0} Tier {1}/{2}	{0} {1}/{2}段階	{0} {1}/{2}级
+shop.state.needs_level	목동 Lv{0} 필요	Needs herder Lv{0}	牧人 Lv{0} 必要	需要牧人 Lv{0}
+shop.state.have_today	오늘 것 있어요	Have one today	今日の分あり	今天已有
+shop.state.used_today	오늘 썼어요	Used today	今日は使用済み	今天已用
+item.soft_boots.desc_tier	뛸 때 발소리가 {0}%로 줄어요	Running footsteps drop to {0}%	走る足音が{0}%に減ります	奔跑脚步声降到{0}%
+item.moss_cloak.desc_tier	경계가 {0}%만 올라요	Alertness rises only {0}%	警戒が{0}%しか上がりません	警觉只上升{0}%
+item.bag.name	채집 가방	Gathering Bag	採集バッグ	采集包
+item.bag.desc_tier	재료를 {0}% 확률로 하나 더 주워요	{0}% chance to gather one extra material	{0}%の確率で素材をもう1つ拾います	有{0}%几率多捡一个材料
+item.tuning_fork.name	소리굽쇠	Tuning Fork	音叉	音叉
+item.tuning_fork.desc	테이밍 때 좋아하는 가락 한 토막을 미리 알아요	Know one favorite phrase when taming starts	テイミングで好きな節を1つ先に知ります	驯服时预先知道一段喜欢的旋律
+item.music_stand.name	악보 받침	Music Stand	譜面台	谱架
+item.music_stand.desc	테이밍마다 첫 실수 한 번을 넘겨요	Forgives your first mistake each taming	テイミングごとに最初のミスを1回見逃します	每次驯服原谅第一次失误
+item.echo_bell.name	메아리 방울	Echo Bell	こだまの鈴	回声铃
+item.echo_bell.desc	숨은 라비가 한 토막 덜 들어도 나와요	Hidden Labi appear after one fewer phrase	隠れたラビが1節少なくても現れます	隐藏的拉比少听一段也会出现
+item.lunchbox.name	도시락	Lunchbox	お弁当	便当
+item.lunchbox.desc	오늘 한 번, 옮겨 가도 시간이 안 흘러요	Once today, travel without time passing	今日1回、移動しても時間が進みません	今天一次，移动时时间不流逝
+item.snack.name	간식 주머니	Snack Pouch	おやつ袋	零食袋
+item.snack.desc	오늘 첫 테이밍을 편안함 {0} 찬 채 시작해요	Today's first taming starts with {0} calm	今日最初のテイミングは安らぎ{0}で始まります	今天第一次驯服以{0}安心开始
+item.lamp.name	반딧불 등	Firefly Lamp	ホタルのランプ	萤火虫灯
+item.lamp.desc	오늘 밤 숨은 라비가 있는 덤불을 비춰요	Tonight, lights bushes hiding Labi	今夜、ラビが隠れた茂みを照らします	今晚照亮藏着拉比的灌木
+habitat.stand_forgave	악보 받침 덕분에 실수를 한 번 넘겼어요.	The music stand covered one mistake.	譜面台のおかげでミスを1回見逃しました。	多亏谱架，一次失误被原谅了。
+habitat.lamp_lit	반딧불 등이 숨은 라비가 있는 덤불을 비춰요.	The firefly lamp lights bushes hiding Labi.	ホタルのランプがラビの隠れた茂みを照らします。	萤火虫灯照亮了藏着拉比的灌木。
 boss.gate.ready	흔적 끝 덤불에서 큰 기척이 느껴져요. 흔적 우두머리예요!	A great presence stirs in the bush at the trail's end. It's the Trail Boss!	足跡の先の茂みに大きな気配。足跡の主です！	足迹尽头的灌木里有强大的气息。是足迹之主！
 boss.gate.hidden	이 흔적의 주인은 아직 모습을 드러내지 않아요 ({0})	The trail's master isn't showing itself yet ({0})	足跡の主はまだ姿を見せません（{0}）	足迹之主还没有现身（{0}）
 boss.gate.tutorial	튜토리얼을 먼저 마쳐요	finish the tutorial first	まずチュートリアルを終えよう	先完成教程

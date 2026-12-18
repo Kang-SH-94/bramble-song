@@ -59,6 +59,22 @@ namespace BrambleSong.Logic
         public List<int> InstrumentVersions = new List<int>();
         public bool HasSoftBoots;
         public bool HasMossCloak;
+        /// <summary>
+        /// 상점 단계 장비(GearShopRules): 신발·망토·채집 가방 단계(0 = 없음, 1~3). 옛 저장의 HasSoftBoots·HasMossCloak은
+        /// 1단계로 읽는다(GearShopRules.BootsLevel). 버전을 올리지 않는 덧붙임 칸이라 옛 저장에는 0.
+        /// </summary>
+        public int BootsLevel;
+        public int CloakLevel;
+        public int BagLevel;
+        /// <summary>산 연주 도구(ShopItem 숫자: 소리굽쇠·악보 받침·메아리 방울). 한 번 사면 계속 쓴다.</summary>
+        public List<int> OwnedTools = new List<int>();
+        /// <summary>하루 쓰는 물건을 산 날(그날만 쓴다). 0 = 산 적 없음(날은 1부터).</summary>
+        public int LunchboxDay;
+        public int SnackDay;
+        public int LampDay;
+        /// <summary>도시락·간식을 쓴 날. 산 날과 같으면 오늘 이미 썼다.</summary>
+        public int LunchboxUsedDay;
+        public int SnackUsedDay;
         /// <summary>건물 레벨. 순서는 BuildingId 숫자. 목장과 먹이 창고는 처음부터 1레벨.</summary>
         public List<int> BuildingLevels = NewBuildingLevels();
         /// <summary>재료 개수. 순서는 CraftMaterial 숫자.</summary>
@@ -189,6 +205,16 @@ namespace BrambleSong.Logic
         public int PeddlerGreetDay;
         /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
         public List<int> ClaimedMilestones = new List<int>();
+        /// <summary>실타래: 수집 기록으로만 모으는 꾸밈 재화(WardrobeRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 0.</summary>
+        public int Threads;
+        /// <summary>산 옷 색(WardrobeRules.Code = 부위 × 10 + 색). 기본 색(0)은 적지 않는다.</summary>
+        public List<int> OwnedOutfits = new List<int>();
+        /// <summary>입은 모자·목도리·웃옷 색 번호(0 = 기본).</summary>
+        public int OutfitHat;
+        public int OutfitScarf;
+        public int OutfitShirt;
+        /// <summary>옷장이 생기기 전 받은 수집 기록의 실타래를 채웠는지(WardrobeRules.InitFromProgress). 0 = 아직.</summary>
+        public int WardrobeVersion;
         /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
         public List<int> NeighborHearts = new List<int>();
         /// <summary>들은 이웃 사연(NeighborRules.StoryIndex: 이웃 번호 × 3 + 사연 번호). 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
@@ -316,6 +342,8 @@ namespace BrambleSong.Logic
             if (data.RequestsDone < 0) data.RequestsDone = 0;
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
+            if (data.OwnedOutfits == null) data.OwnedOutfits = new List<int>();
+            if (data.OwnedTools == null) data.OwnedTools = new List<int>();
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.HeardNeighborStories == null) data.HeardNeighborStories = new List<int>();
             if (data.DayFled == null) data.DayFled = new List<string>();
@@ -335,6 +363,8 @@ namespace BrambleSong.Logic
             if (data.ZoneMemories == null) data.ZoneMemories = new List<ZoneMemory>();
             // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
             ShepherdLevelRules.InitFromProgress(data);
+            // 옷장이 생기기 전 저장: 이미 받은 수집 기록의 실타래를 한 번만 채운다.
+            WardrobeRules.InitFromProgress(data);
             if (data.DayNextSlot < 0 || data.DayNextSlot > 4) data.DayNextSlot = 0;
             data.Version = SaveData.CurrentVersion;
             return true;

@@ -345,6 +345,14 @@ namespace BrambleSong
             Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
+            // 상점 반딧불 등: 밤에 숨은 라비 덤불이 한동안 흔들려 자리를 보여 준다.
+            if (GearShopRules.LampLit(save, time))
+            {
+                bool any = false;
+                foreach (var b in Bushes)
+                    if (b.TargetId != null && !b.Done) { b.RustleUntil = GearShopRules.LampRustleSeconds; any = true; }
+                if (any) TrailNote(Hud.Text("habitat.lamp_lit", "반딧불 등이 숨은 라비가 있는 덤불을 비춰요."));
+            }
             if (Trail != null) TrailNote(Hud.Text("trail.enter_play", "입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요."));
             if (restSpot >= 0)
             {
@@ -792,6 +800,13 @@ namespace BrambleSong
             Extras.MarkTaken(node);
             if (got <= 0) return;
             var mat = ZoneGatherRules.MaterialOf(node.Kind);
+            // 상점 채집 가방: Gather가 이미 넣은 몫에 하나 더(확률).
+            int bag = GearShopRules.BagExtra(save, random);
+            if (bag > 0)
+            {
+                save.AddMaterial(mat, bag);
+                got += bag;
+            }
             Player.PlayAction("act.pickup", 0.5f);
             AudioService.PlaySfx(SoundKeys.Gather);
             var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got);
@@ -1161,7 +1176,7 @@ namespace BrambleSong
                 case ProbeResult.Liked:
                     {
                         // 토막 하나로는 안 나온다: 끊지 않고 정해진 토막 수만큼 들려줘야 한다. 그동안 덤불이 흔들려 듣고 있음을 보인다.
-                        int need = HiddenListenRules.RequiredPhrases(spec.Grade);
+                        int need = GearShopRules.RequiredPhrases(save, spec.Grade); // 메아리 방울이 있으면 한 토막 덜
                         // 박 기준으로 센다: 앞 토막이 끝난 박 + 2박 안에 시작하면 이어진다(화면 박 점·덤불 위 막대와 같은 기준).
                         int heard = targetStreak.HearAtBeat(Sound.LastStartBeat);
                         listenNeed = need;
@@ -1761,7 +1776,7 @@ namespace BrambleSong
             double dist = Units.ToProto(Vector2.Distance(Player.transform.position, t.Pos));
             if (Player.Moving && !Sneaking)
             {
-                double rise = FootstepRules.Rise(dist, save.HasSoftBoots, Modifiers());
+                double rise = FootstepRules.Rise(dist, GearShopRules.BootsLevel(save), Modifiers());
                 ExploreAlert = System.Math.Min(AlertGauge.Max, ExploreAlert + rise * dt);
                 if (rise > 0 && ExploreAlert >= FootstepRules.WarnAt && !footstepWarned)
                 {
@@ -1796,7 +1811,7 @@ namespace BrambleSong
 
         public AlertModifiers Modifiers()
         {
-            var m = new AlertModifiers { HasCloak = save.HasMossCloak };
+            var m = new AlertModifiers { HasCloak = save.HasMossCloak, CloakLevel = GearShopRules.CloakLevel(save) };
             foreach (var c in Companions)
             {
                 if (c.Down) continue;
@@ -1880,6 +1895,8 @@ namespace BrambleSong
                 }
                 // 좋아하는 가락이면 두 배, 풍요의 노래를 불었으면 +1(저장에는 TryGather가 넣은 만큼에 더한다).
                 int extra = (favorite ? got.Amount : 0) + plentyBonus;
+                // 상점 채집 가방: 단계마다 하나 더 들고 올 확률이 오른다.
+                extra += GearShopRules.BagExtra(save, random);
                 if (extra > 0) save.AddMaterial(got.Kind, extra);
                 int total = got.Amount + extra;
                 AudioService.PlaySfx(SoundKeys.Gather);
@@ -2148,6 +2165,13 @@ namespace BrambleSong
             boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
             // 연주에 신난 동료가 있으면(하루 한 번, CompanionMusic) 편안함을 조금 채운 채 시작한다.
             if (CompanionMusic != null && CompanionMusic.ExcitedThisTrip) boosts.StartCalm += CompanionMusicRules.ExcitedStartCalm;
+            // 상점 간식 주머니: 오늘 첫 테이밍이면 편안함을 조금 채운 채 시작한다(하루 한 번).
+            int snack = GearShopRules.TryUseSnack(save);
+            if (snack > 0)
+            {
+                boosts.StartCalm += snack;
+                PlayJournal.Write("상점", "간식 주머니 씀 +" + snack);
+            }
             // 목동 레벨이 라비 레벨보다 모자라면 경계가 더 빨리 오른다(TameLevelRules). 서식지 발소리 경계에는 넣지 않는다.
             var mods = Modifiers();
             mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
@@ -2157,7 +2181,11 @@ namespace BrambleSong
             // 도감에 남은 취향·좋아하는 가락을 꺼내 "알아낸 취향" 칸이 처음부터 차 있게 한다.
             var known = save.DexFor(CalmSpec.Id);
             CalmMemory.Recall(known, Session);
-            Session.MotifKnown = CalmMemory.KnowsMotif(known, Session.CurrentMood);
+            // 상점 소리굽쇠: 좋아하는 가락 한 토막을 처음부터 안다.
+            Session.MotifKnown = CalmMemory.KnowsMotif(known, Session.CurrentMood) || GearShopRules.KnowsMotifAtStart(save);
+            // 상점 악보 받침: 테이밍마다 첫 실수 한 번을 봐준다(판정 범위는 그대로).
+            Session.ForgivesLeft = GearShopRules.Forgives(save);
+            forgivenShown = 0;
             // 발소리로 쌓인 경계는 달래기로 이어진다(절반).
             if (ExploreAlert > 0) Session.AddAlertFromOutside(ExploreAlert * 0.5);
             scheduledLoops = 0;
@@ -2166,6 +2194,18 @@ namespace BrambleSong
             AudioService.FadeCalmPreview();
             ScheduleMusic();
             LastJudgeAt = -10;
+        }
+
+        // 이미 알린 "봐준 실수" 수. 테이밍마다 0부터(BeginCalmSession).
+        private int forgivenShown;
+
+        /// <summary>악보 받침이 실수를 봐줬으면 한 번 알린다(경계가 안 올라 이유를 모르면 헷갈린다).</summary>
+        private void NoticeForgiven()
+        {
+            if (Session == null || Session.ForgivenCount <= forgivenShown) return;
+            forgivenShown = Session.ForgivenCount;
+            Reward(Hud.Text("habitat.stand_forgave", "악보 받침 덕분에 실수를 한 번 넘겼어요."));
+            PlayJournal.Write("상점", "악보 받침 실수 봐줌");
         }
 
         /// <summary>달래기 곡의 박별 화음 표와 가락 높이를 한 번만 만든다(누를 때마다 찾지 않게).</summary>
@@ -2240,6 +2280,7 @@ namespace BrambleSong
                 Judge(Judgement.Miss, 0);
                 JudgeSound(Judgement.Miss, now, Session.Style == CalmStyle.GestureAnswer);
             }
+            NoticeForgiven();
             // 기분이 바뀌는 소리는 바퀴 경계에 미리 예약한 넘어가기 장식(ScheduleMusic)이 맡는다.
             if (tick.MoodChanged)
                 Say(Hud.Format("habitat.mood_changed", "기분이 바뀌었어요: {0}. {1}", HintText.MoodName(Session.CurrentMood), HintText.MoodHow(Session.CurrentMood)));
@@ -2319,6 +2360,7 @@ namespace BrambleSong
                 calmVoice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0, CalmVoice.SnapsToBeat(o.Judgement));
             }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
+            NoticeForgiven();
             if (o.Motif)
             {
                 AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.6f);
@@ -3242,7 +3284,9 @@ namespace BrambleSong
             if (costsTime)
             {
                 root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
-                root.Day.NextSlot++;
+                // 상점 도시락: 하루 한 번 이 이동은 시간대를 쓰지 않는다(나들이 +1).
+                if (GearShopRules.TryUseLunchbox(save)) PlayJournal.Write("상점", "도시락 씀: 이동에 시간 안 흐름");
+                else root.Day.NextSlot++;
             }
             root.StoreSave(); // 구역에 들어가는 순간 시간대를 써 버린다(껐다 켜서 다시 돌기 막기, 지도와 같다).
             root.GoTo(GameScreen.Habitat);

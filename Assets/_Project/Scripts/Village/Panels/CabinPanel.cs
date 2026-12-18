@@ -1,4 +1,4 @@
-// 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기)와 상점(장비, 동료 칸).
+// 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기), 상점(장비, 동료 칸), 옷장(실타래로 목동 옷 색 바꾸기).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -31,7 +31,12 @@ namespace BrambleSong.Village
 
         protected override string[] Tabs
         {
-            get { return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") }; }
+            get
+            {
+                bool wardrobeOn = WardrobeRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+                if (!wardrobeOn) return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") };
+                return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점"), VillageText.Get("village.tab.wardrobe", "옷장") };
+            }
         }
 
         public override void Open()
@@ -40,7 +45,16 @@ namespace BrambleSong.Village
             DexRequested = false;
             SleepStarted = false;
             ReportLines.Clear();
+            wardrobe.Open();
         }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            wardrobe.Close();
+        }
+
+        private readonly WardrobeSection wardrobe = new WardrobeSection();
 
         // 쉬기·상점 글은 저장 값이나 남은 나들이가 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private int stamp = int.MinValue;
@@ -48,12 +62,25 @@ namespace BrambleSong.Village
         private readonly int[] produceCounts = new int[CraftMaterials.Count];
         private string produceIcon = "icon.mat.wood";
         private string dayText, incomeText, eggsText, sleepText, sleepConfirmText, dexText, instrumentsText, ownedText;
-        private readonly string[] itemNames = new string[3], itemDescs = new string[3], itemPrices = new string[3];
-        private readonly bool[] itemOwned = new bool[3];
-        private readonly int[] itemPriceValues = new int[3];
+        // 상점 줄(GearShopRules.Order 순서). 글은 값이 바뀔 때만 다시 만든다(Rebuild).
+        private const int ItemCount = 10;
+        private readonly string[] itemNames = new string[ItemCount], itemDescs = new string[ItemCount], itemPrices = new string[ItemCount], itemStatus = new string[ItemCount];
+        private readonly ShopState[] itemStates = new ShopState[ItemCount];
+        private readonly int[] itemPriceValues = new int[ItemCount];
+        private readonly string[] sectionNames = new string[4];
         private const float ShopCardH = 40;
-        /// <summary>동료 칸을 늘릴 목동 레벨이 아직 안 됐는지 (단추를 흐리게).</summary>
-        private bool slotLocked;
+        private const float ShopHeadH = 18;
+
+        /// <summary>상점에 보일 물건. 기능 스위치(GearShopRules.Enabled)를 끄면 예전 세 줄만.</summary>
+        private static ShopItem[] ShopItems
+        {
+            get
+            {
+                bool on = GearShopRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+                return on ? GearShopRules.Order : LegacyItems;
+            }
+        }
+        private static readonly ShopItem[] LegacyItems = { ShopItem.Boots, ShopItem.Cloak, ShopItem.CompanionSlot };
 
         private void Rebuild()
         {
@@ -75,22 +102,7 @@ namespace BrambleSong.Village
             sleepConfirmText = VillageText.Format("village.cabin.sleep_confirm", "아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요", left);
             dexText = VillageText.Get("village.cabin.dex", "라비 도감 보기");
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
-            itemNames[0] = VillageText.Get("item.soft_boots.name", "부드러운 신발");
-            itemDescs[0] = VillageText.Get("item.soft_boots.desc", "뛸 때 발소리가 절반으로 줄어요");
-            itemOwned[0] = save.HasSoftBoots;
-            itemPriceValues[0] = ShopRules.SoftBootsPrice;
-            itemNames[1] = VillageText.Get("item.moss_cloak.name", "이끼 망토");
-            itemDescs[1] = VillageText.Get("item.moss_cloak.desc", "경계가 덜 올라요");
-            itemOwned[1] = save.HasMossCloak;
-            itemPriceValues[1] = ShopRules.MossCloakPrice;
-            itemNames[2] = VillageText.Format("item.companion_slot.name", "동료 칸 ({0}/{1})", save.CompanionSlots, ShopRules.MaxCompanionSlots);
-            itemDescs[2] = VillageText.Get("item.companion_slot.desc", "서식지에 함께 데려갈 동료가 한 마리 늘어요");
-            itemOwned[2] = save.CompanionSlots >= ShopRules.MaxCompanionSlots;
-            int slotLevel = ShepherdLevelRules.LevelForCompanionSlots(save.CompanionSlots + 1);
-            slotLocked = !itemOwned[2] && ShepherdLevelRules.Level(save) < slotLevel;
-            if (slotLocked) itemDescs[2] = VillageText.Format("item.companion_slot.needs_level", "목동 Lv{0}이 되면 늘릴 수 있어요", slotLevel);
-            itemPriceValues[2] = ShopRules.CompanionSlotPrice(save.CompanionSlots);
-            for (int i = 0; i < 3; i++) itemPrices[i] = itemPriceValues[i].ToString();
+            BuildShopTexts(save);
             // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
             instrumentsText = save.LevelOf(BuildingId.Workshop) <= 0
                 ? VillageText.Get("village.shop.instruments_build", "악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요")
@@ -101,7 +113,8 @@ namespace BrambleSong.Village
         {
             float s = VillageGui.S;
             Rebuild();
-            if (Tab == 1) return (4 + 3 * (ShopCardH + 4) + 24) * s;
+            if (Tab == 1) return ShopHeight() * s;
+            if (Tab == 2) return WardrobeSection.Height * s;
             return (4 + 64 + 8 + 26 + 6 + 24 + 4) * s;
         }
 
@@ -109,6 +122,7 @@ namespace BrambleSong.Village
         {
             Rebuild();
             if (Tab == 1) DrawShop(r);
+            else if (Tab == 2) wardrobe.Draw(r, Ctx);
             else DrawRest(r);
         }
 
@@ -157,33 +171,129 @@ namespace BrambleSong.Village
             if (Ctx.WorldChanged != null) Ctx.WorldChanged();
         }
 
+        private void BuildShopTexts(SaveData save)
+        {
+            sectionNames[(int)ShopKind.Tiered] = VillageText.Get("shop.section.gear", "장비: 단계를 올려요");
+            sectionNames[(int)ShopKind.Tool] = VillageText.Get("shop.section.tool", "연주 도구: 한 번 사면 계속");
+            sectionNames[(int)ShopKind.Daily] = VillageText.Get("shop.section.daily", "하루 쓰는 물건: 오늘만");
+            sectionNames[(int)ShopKind.Slot] = VillageText.Get("shop.section.slot", "동료");
+            var items = ShopItems;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var item = items[i];
+                var st = GearShopRules.State(save, item);
+                itemStates[i] = st;
+                itemPriceValues[i] = GearShopRules.Price(save, item);
+                itemPrices[i] = itemPriceValues[i].ToString();
+                itemNames[i] = ItemName(save, item);
+                itemDescs[i] = ItemDesc(save, item);
+                itemStatus[i] = st == ShopState.Maxed ? ownedText
+                    : st == ShopState.NeedsLevel ? VillageText.Format("shop.state.needs_level", "목동 Lv{0} 필요", GearShopRules.LevelNeeded(save, item))
+                    : st == ShopState.HaveToday ? VillageText.Get("shop.state.have_today", "오늘 것 있어요")
+                    : st == ShopState.UsedToday ? VillageText.Get("shop.state.used_today", "오늘 썼어요")
+                    : null;
+            }
+        }
+
+        private static string ItemName(SaveData save, ShopItem item)
+        {
+            string name;
+            switch (item)
+            {
+                case ShopItem.Boots: name = VillageText.Get("item.soft_boots.name", "부드러운 신발"); break;
+                case ShopItem.Cloak: name = VillageText.Get("item.moss_cloak.name", "이끼 망토"); break;
+                case ShopItem.Bag: name = VillageText.Get("item.bag.name", "채집 가방"); break;
+                case ShopItem.TuningFork: return VillageText.Get("item.tuning_fork.name", "소리굽쇠");
+                case ShopItem.MusicStand: return VillageText.Get("item.music_stand.name", "악보 받침");
+                case ShopItem.EchoBell: return VillageText.Get("item.echo_bell.name", "메아리 방울");
+                case ShopItem.Lunchbox: return VillageText.Get("item.lunchbox.name", "도시락");
+                case ShopItem.Snack: return VillageText.Get("item.snack.name", "간식 주머니");
+                case ShopItem.Lamp: return VillageText.Get("item.lamp.name", "반딧불 등");
+                default: return VillageText.Format("item.companion_slot.name", "동료 칸 ({0}/{1})", save.CompanionSlots, ShopRules.MaxCompanionSlots);
+            }
+            // 단계 장비는 지금 단계를 이름 옆에 붙인다.
+            return VillageText.Format("shop.tier", "{0} {1}/{2}단계", name, GearShopRules.TierOf(save, item), GearShopRules.MaxTier);
+        }
+
+        /// <summary>단계 장비는 다음 단계 효과(다 올렸으면 지금 효과)를 숫자로 적는다.</summary>
+        private static string ItemDesc(SaveData save, ShopItem item)
+        {
+            int tier = System.Math.Min(GearShopRules.TierOf(save, item) + 1, GearShopRules.MaxTier);
+            switch (item)
+            {
+                case ShopItem.Boots: return VillageText.Format("item.soft_boots.desc_tier", "뛸 때 발소리가 {0}%로 줄어요", Pct(GearShopRules.FootstepMultiplier(tier)));
+                case ShopItem.Cloak: return VillageText.Format("item.moss_cloak.desc_tier", "경계가 {0}%만 올라요", Pct(GearShopRules.AlertMultiplier(tier)));
+                case ShopItem.Bag: return VillageText.Format("item.bag.desc_tier", "재료를 {0}% 확률로 하나 더 주워요", Pct(GearShopRules.BagChance(tier)));
+                case ShopItem.TuningFork: return VillageText.Get("item.tuning_fork.desc", "테이밍 때 좋아하는 가락 한 토막을 미리 알아요");
+                case ShopItem.MusicStand: return VillageText.Get("item.music_stand.desc", "테이밍마다 첫 실수 한 번을 넘겨요");
+                case ShopItem.EchoBell: return VillageText.Get("item.echo_bell.desc", "숨은 라비가 한 토막 덜 들어도 나와요");
+                case ShopItem.Lunchbox: return VillageText.Get("item.lunchbox.desc", "오늘 한 번, 옮겨 가도 시간이 안 흘러요");
+                case ShopItem.Snack: return VillageText.Format("item.snack.desc", "오늘 첫 테이밍을 편안함 {0} 찬 채 시작해요", GearShopRules.SnackStartCalm);
+                case ShopItem.Lamp: return VillageText.Get("item.lamp.desc", "오늘 밤 숨은 라비가 있는 덤불을 비춰요");
+                default: return VillageText.Get("item.companion_slot.desc", "서식지에 함께 데려갈 동료가 한 마리 늘어요");
+            }
+        }
+
+        private static int Pct(double v) { return (int)System.Math.Round(v * 100); }
+
+        /// <summary>상점 내용 높이(논리 칸). 갈래가 바뀌는 곳마다 제목 줄이 하나 붙는다.</summary>
+        private float ShopHeight()
+        {
+            var items = ShopItems;
+            float h = 4;
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (i == 0 || GearShopRules.KindOf(items[i]) != GearShopRules.KindOf(items[i - 1])) h += ShopHeadH;
+                h += ShopCardH + 4;
+            }
+            return h + 24;
+        }
+
         private void DrawShop(Rect r)
         {
             float s = VillageGui.S;
             float y = r.y + 4 * s;
-            for (int i = 0; i < 3; i++)
+            var items = ShopItems;
+            for (int i = 0; i < items.Length; i++)
             {
+                var kind = GearShopRules.KindOf(items[i]);
+                if (i == 0 || kind != GearShopRules.KindOf(items[i - 1]))
+                {
+                    VillageGui.CardTitle(new Rect(r.x + 8 * s, y, r.width - 16 * s, ShopHeadH * s), sectionNames[(int)kind]);
+                    y += ShopHeadH * s;
+                }
                 var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, ShopCardH * s);
                 VillageGui.Card(card);
                 var btn = new Rect(card.xMax - 104 * s, card.y + 9 * s, 96 * s, 22 * s);
                 float tw = btn.x - card.x - 16 * s;
                 VillageGui.Label(new Rect(card.x + 8 * s, card.y + 3 * s, tw, 18 * s), itemNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
                 VillageGui.Label(new Rect(card.x + 8 * s, card.y + 20 * s, tw, 16 * s), itemDescs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-                if (itemOwned[i])
-                    VillageGui.Label(new Rect(btn.x - 40 * s, btn.y, btn.width + 40 * s, btn.height), ownedText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
-                else if (VillageGui.Button(btn, itemPrices[i], Ctx.Save.Coins >= itemPriceValues[i] && !(i == 2 && slotLocked), false, VillageGui.CoinIcon))
-                    Buy(i);
+                var st = itemStates[i];
+                if (st == ShopState.CanBuy)
+                {
+                    if (VillageGui.Button(btn, itemPrices[i], Ctx.Save.Coins >= itemPriceValues[i], false, VillageGui.CoinIcon))
+                        Buy(i);
+                }
+                else
+                {
+                    // 다 샀거나 오늘 것이 있으면 초록, 레벨이 모자라면 흐리게(이유를 적는다).
+                    var color = st == ShopState.NeedsLevel ? VillageGui.Dim : VillageGui.Good;
+                    VillageGui.Label(new Rect(btn.x - 40 * s, btn.y, btn.width + 40 * s, btn.height), itemStatus[i], VillageGui.BodySize, TextAnchor.MiddleRight, false, color);
+                }
                 y += (ShopCardH + 4) * s;
             }
             VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 18 * s), instrumentsText, VillageGui.BodySize);
         }
 
-        private void Buy(int item)
+        private void Buy(int index)
         {
-            var result = item == 0 ? ShopRules.BuySoftBoots(Ctx.Save) : item == 1 ? ShopRules.BuyMossCloak(Ctx.Save) : ShopRules.BuyCompanionSlot(Ctx.Save);
+            var item = ShopItems[index];
+            var result = GearShopRules.Buy(Ctx.Save, item);
             if (result != BuyResult.Bought) return;
             AudioService.PlaySfx(SoundKeys.Coin);
-            Ctx.Toast(VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", itemNames[item]));
+            string name = ItemName(Ctx.Save, item); // 단계 장비는 오른 단계로 알린다
+            Ctx.Toast(VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", name));
+            PlayJournal.Write("상점", item + " 삼, 남은 멜 " + Ctx.Save.Coins);
             stamp = int.MinValue;
             Ctx.Commit();
         }
