@@ -48,6 +48,33 @@ namespace BrambleSong
         }
 
         /// <summary>
+        /// resourcePath의 .bytes PNG를 루미(색 다른 변종) 털빛으로 바꿔 Sprite로. 없으면 null. Load와 같이 ReleaseAll이 지운다.
+        /// 성능: 테이밍 결과 창에서 루미가 나올 때 한 번만 부른다(320×256 픽셀을 한 번 훑는다).
+        /// </summary>
+        public static Sprite LoadLumi(string resourcePath, bool gold)
+        {
+            var asset = Resources.Load<TextAsset>(resourcePath);
+            if (asset == null) return null;
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            bool ok = tex.LoadImage(asset.bytes, false); // false: 픽셀을 바꿔야 하므로 CPU 사본을 남긴다
+            Resources.UnloadAsset(asset);
+            if (!ok) { Object.Destroy(tex); return null; }
+            // RGBA32라 원본 바이트가 R,G,B,A 차례로 놓여 있다: 엔진 없는 규칙(LumiPortraitRules)에 그대로 넘긴다.
+            var raw = tex.GetRawTextureData();
+            BrambleSong.Logic.LumiPortraitRules.RecolorAll(raw, gold);
+            tex.LoadRawTextureData(raw);
+            tex.Apply(false, true); // true: 바꾼 뒤 CPU 사본을 버려 메모리를 아낀다
+            tex.name = resourcePath + ".lumi";
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = tex.name;
+            created.Add(sprite);
+            created.Add(tex);
+            return sprite;
+        }
+
+        /// <summary>
         /// resourcePath의 .bytes PNG에서 그림이 있는(투명하지 않은) 영역을 위→아래 좌표(왼쪽 위가 0,0)로 구한다. 없으면 false.
         /// 왜: 반응 표시(음표·하트)를 종마다 머리 자리에 띄우려면 머리 층이 어디 있는지 알아야 한다(PortraitMarks).
         /// 성능: 종이 바뀔 때 한 번만 부른다. 읽을 수 있는 사본을 잠깐 만들고 바로 지운다.
