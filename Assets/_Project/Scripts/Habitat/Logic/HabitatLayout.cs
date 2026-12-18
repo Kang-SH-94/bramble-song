@@ -144,7 +144,94 @@ namespace BrambleSong.Logic
             }
             // 노래 자리 기둥도 막힌다(기둥은 땅에 박힌 구조물). 곁에 서서 연주한다.
             if (habitat.HasSongSpot) layout.blocked[habitat.SongSpot.X, habitat.SongSpot.Y] = true;
+            // 메운 나무 곁에 새 홈이 생길 수 있어 바뀌지 않을 때까지(최대 3번) 다시 본다.
+            for (int pass = 0; pass < 3 && layout.FillNarrowPockets(habitat); pass++) { }
             return layout;
+        }
+
+        /// <summary>
+        /// 발밑 상자가 겨우 들어가 걸리는 좁은 구석(숲 벽 홈, 물과 벽 사이 틈)을 나무(동굴은 바위)로 메운다. 하나라도 메웠으면 true.
+        /// 출구 길은 건드리지 않고, 메운 뒤 덤불·막힌 자리·출구 중 하나라도 전에 닿던 곁 칸에 못 가게 되면 그 구석은 되돌린다.
+        /// 덤불 곁 틈도 메운다(덤불 옆 나뭇가지와 벽 사이 한 칸 틈에서 걸렸다). 다른 쪽 곁에 서서 연주한다.
+        /// </summary>
+        private bool FillNarrowPockets(HabitatSpec habitat)
+        {
+            var pockets = HabitatRoominess.FindNarrowPockets(this, habitat.Entrance);
+            if (pockets.Count == 0) return false;
+            int propsBefore = Props.Count;
+            var targets = new List<GridPoint>(habitat.Spots);
+            foreach (var g in habitat.Gates) targets.Add(g.At);
+            foreach (var e in habitat.Exits) targets.Add(e.At);
+            targets.AddRange(habitat.Nodes);
+            if (habitat.HasSongSpot) targets.Add(habitat.SongSpot);
+            var before = ReachableCells(habitat.Entrance);
+            var kind = habitat.Id == HabitatId.Cave ? PropKind.Rock : PropKind.Tree;
+            var cells = new List<GridPoint>();
+            foreach (var part in pockets)
+            {
+                if (part.Count < HabitatRoominess.AllowedPocketSamples) continue;
+                cells.Clear();
+                foreach (int sample in part)
+                {
+                    var c = HabitatRoominess.CellOf(sample);
+                    if (blocked[c.X, c.Y] || NearExit(habitat, c) || targets.Contains(c) || cells.Contains(c)) continue;
+                    cells.Add(c);
+                }
+                // 한 칸씩 막아 보고, 갈 곳에 못 가게 되는 칸만 되돌린다.
+                foreach (var c in cells)
+                {
+                    blocked[c.X, c.Y] = true;
+                    if (TargetsStillReachable(targets, before, ReachableCells(habitat.Entrance))) AddProp(kind, c.X, c.Y, true);
+                    else blocked[c.X, c.Y] = false;
+                }
+            }
+            return Props.Count > propsBefore;
+        }
+
+        /// <summary>출구 길(출구 칸 둘레 2칸)인지. 출구 길은 메우지 않는다.</summary>
+        private static bool NearExit(HabitatSpec habitat, GridPoint c)
+        {
+            foreach (var e in habitat.Exits)
+                if (Math.Abs(c.X - e.At.X) <= 2 && Math.Abs(c.Y - e.At.Y) <= 2) return true;
+            var en = habitat.Entrance;
+            return Math.Abs(c.X - en.X) <= 2 && Math.Abs(c.Y - en.Y) <= 2;
+        }
+
+        /// <summary>목표마다 전에 닿던 곁 칸(자기 칸 + 네 이웃) 중 하나라도 아직 닿으면 true.</summary>
+        private static bool TargetsStillReachable(List<GridPoint> targets, bool[,] before, bool[,] after)
+        {
+            foreach (var t in targets)
+            {
+                bool had = false, has = false;
+                for (int d = 0; d < 5; d++)
+                {
+                    int x = t.X + (d == 1 ? 1 : d == 2 ? -1 : 0), y = t.Y + (d == 3 ? 1 : d == 4 ? -1 : 0);
+                    if (x < 0 || y < 0 || x >= HabitatCatalog.Width || y >= HabitatCatalog.Height) continue;
+                    had |= before[x, y];
+                    has |= after[x, y];
+                }
+                if (had && !has) return false;
+            }
+            return true;
+        }
+
+        /// <summary>start 칸에서 4방향으로 걸어 닿는 칸.</summary>
+        private bool[,] ReachableCells(GridPoint start)
+        {
+            var seen = new bool[HabitatCatalog.Width, HabitatCatalog.Height];
+            if (IsBlocked(start.X, start.Y)) return seen;
+            var q = new Queue<GridPoint>();
+            q.Enqueue(start);
+            seen[start.X, start.Y] = true;
+            while (q.Count > 0)
+            {
+                var p = q.Dequeue();
+                Step(p.X + 1, p.Y, seen, q);
+                Step(p.X - 1, p.Y, seen, q);
+                Step(p.X, p.Y + 1, seen, q);
+                Step(p.X, p.Y - 1, seen, q);
+            }
+            return seen;
         }
 
         /// <summary>구역에서 장식을 두지 않는 곳: 덤불·막힌 자리·재료 자리·노래 자리 둘레 2칸, 출구 둘레 3칸.</summary>

@@ -130,7 +130,7 @@ namespace BrambleSong
         public const float SneakSpeed = 2.25f;
         public const float InteractRange = 2f;
         public const float ProbeCancelRange = 4.7f;
-        public const float PlayerRadius = 0.3f;
+        public const float PlayerRadius = HabitatMove.PlayerRadius;
         public const float FierceAttackRange = 1.5f;
         public const float CheerCooldown = 5f;
         public const float CheerDuration = 3f;
@@ -1705,11 +1705,8 @@ namespace BrambleSong
             float speed = Sneaking ? SneakSpeed : WalkSpeed;
             Vector2 p = Player.transform.position;
             Vector2 delta = move * speed * dt;
-            // 축마다 따로 막혀 있는지 본다(벽을 따라 미끄러지게).
-            var nx = new Vector2(p.x + delta.x, p.y);
-            if (!Blocked(nx)) p = nx;
-            var ny = new Vector2(p.x, p.y + delta.y);
-            if (!Blocked(ny)) p = ny;
+            // 벽은 따라 미끄러지고, 나무·바위·길 모서리에 스치면 옆으로 비켜 지나간다(HabitatMove).
+            HabitatMove.Step(layout, ref p.x, ref p.y, delta.x, delta.y);
             Player.transform.position = p;
             Player.Moving = move.sqrMagnitude > 0.01f;
             Player.WalkFps = Sneaking ? 4 : 8;
@@ -1750,16 +1747,8 @@ namespace BrambleSong
 
         public bool Blocked(Vector2 pos)
         {
-            if (pos.x < 1 + PlayerRadius || pos.x > HabitatCatalog.Width - 1 - PlayerRadius) return true;
-            if (pos.y < 0.5f || pos.y > HabitatCatalog.Height - 1 - PlayerRadius) return true;
-            // 발밑 네 귀퉁이가 막힌 칸에 들어가는지.
-            for (int i = 0; i < 4; i++)
-            {
-                float x = pos.x + (i % 2 == 0 ? -PlayerRadius : PlayerRadius);
-                float y = pos.y + (i < 2 ? 0 : PlayerRadius);
-                if (layout.IsBlocked(Mathf.FloorToInt(x), Mathf.FloorToInt(y))) return true;
-            }
-            return false;
+            // 발밑 상자 네 귀퉁이가 막힌 칸에 들어가는지(좁은 틈 검사와 같은 상자, HabitatMove).
+            return HabitatMove.Blocked(layout, pos.x, pos.y);
         }
 
         // ---------- 발소리 경계 ----------
