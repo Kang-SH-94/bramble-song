@@ -309,6 +309,12 @@ namespace BrambleSong
             Icon(new Rect(r.x + 6 * px, r.y + (r.height - 8 * px) / 2, 8 * px, 8 * px), UiIcon.Info, Accent);
         }
 
+        /// <summary>"라비의 경계" 막대 색: 낮으면 노랑, 찰수록 빨강(서식지 HUD와 도움말 그림이 같은 색을 쓴다).</summary>
+        public static Color AlertBarColor(float value01)
+        {
+            return Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), value01);
+        }
+
         /// <summary>칸 막대(0~1). 칸을 나눠 몇 칸 찼는지 한눈에 보인다.</summary>
         public static void SegmentBar(Rect r, float px, float value, int segments, Color fill)
         {

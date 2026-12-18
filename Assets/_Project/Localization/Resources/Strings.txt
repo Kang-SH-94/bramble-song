@@ -265,6 +265,7 @@ options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보
 tutorial.badge	튜토리얼	Tutorial	チュートリアル	教程
 tutorial.card_title	도움말	Tip	ヒント	提示
 tutorial.ok	알았어요	Got it	わかった	知道了
+tutorial.prev	이전	Back	戻る	上一页
 tutorial.start	배우며 시작하기	Start with tips	教わりながら始める	边学边玩
 tutorial.skip	튜토리얼 건너뛰기	Skip tutorial	チュートリアルを飛ばす	跳过引导
 tutorial.welcome	덤불 속에는 라비가 숨어 있어요.\n라비가 좋아하는 악기로 박자에 맞춰 연주하면 친구가 돼요.\n친구는 목장에서 키우고, 동료로 데려가 더 깊은 곳의 라비를 만나요.	Labi hide in the brambles.\nPlay their favorite instrument in time with the beat and they become your friends.\nRaise them on your ranch and bring them along to meet Labi deeper in the wild.	茂みには魔物が隠れています。\n好きな楽器でリズムに合わせて演奏すると友だちになります。\n友だちは牧場で育て、仲間として連れて行き、さらに奥の魔物に会いに行きましょう。	灌木丛里藏着拉比。\n用它们喜欢的乐器跟着节拍演奏，就能成为朋友。\n在牧场养育朋友，带上伙伴去见更深处的拉比。
@@ -1278,7 +1279,10 @@ hidden.state.start	{0}토막을 끊지 않고 이어 불어요	Play {0} phrases 
 hidden.state.queue	울리는 동안 다음 키를 미리 눌러요	Press the next key while it plays	鳴っている間に次のキーを押そう	在声音响着时按下一个键
 hidden.state.now	지금 눌러요!	Press now!	今押して!	现在按!
 hidden.broken	가락이 끊겼어요. 처음부터 다시 이어 불어요.	The melody broke off. Start the chain again.	フレーズが途切れました。最初から続けて吹こう。	乐句断了。从头再连续吹奏吧。
-tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n악기를 꺼내 그 라비가 좋아하는 악기로 가락을 불어야 나와요. 처음엔 어떤 악기인지 몰라요. 다른 악기면 경계가 올라가니 하나씩 바꿔 가며 알아내요.\n토막 하나로는 안 나와요. 정해진 수만큼 끊지 않고 이어 불어야 해요(덤불 위 칸).\n토막이 울리는 동안 다음 키를 미리 누르면 바로 이어져요. 다 울린 뒤에는 "지금 눌러요!" 막대가 줄어들기 전에 눌러요.\n알아낸 좋아하는 악기는 도감에 남아 덤불 위에 보여요.	A Labi is hiding in the rustling bush.\nPlay phrases with the instrument it likes to draw it out. At first you won't know which one. A wrong instrument raises its alarm, so switch and find out.\nOne phrase isn't enough. Play the required number in a row without stopping (slots above the bush).\nPress the next key while a phrase is still playing and it chains right away. After it ends, press before the "Press now!" bar runs out.\nA favorite instrument you discover stays in the Labidex and shows above the bush.	揺れる茂みにラビが隠れています。\n楽器を出して、そのラビが好きな楽器でフレーズを吹くと出てきます。最初はどの楽器か分かりません。違う楽器だと警戒が上がるので、ひとつずつ替えて探りましょう。\nフレーズ一つでは出てきません。決められた数を途切れずに続けて吹きます(茂みの上の枠)。\nフレーズが鳴っている間に次のキーを押すとすぐつながります。鳴り終わったら「今押して!」のバーが減りきる前に押しましょう。\n分かった好きな楽器は図鑑に残り、茂みの上に表示されます。	晃动的灌木里藏着拉比。\n拿出乐器，用它喜欢的乐器吹奏乐句它才会出来。一开始不知道是哪种乐器。用错乐器会让它更警觉，所以逐个换着试。\n一段乐句不够。要按规定的数量不间断地连续吹奏（灌木上方的格子）。\n乐句还在响时按下一个键，就能马上接上。响完之后，要在"现在按!"进度条缩完之前按。\n找到的喜欢的乐器会记在图鉴里，并显示在灌木上方。
+tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n악기를 꺼내 가락을 불면 나와요.	A Labi is hiding in the rustling bush.\nTake out an instrument and play to draw it out.	揺れる茂みにラビが隠れています。\n楽器を出してフレーズを吹くと出てきます。	晃动的灌木里藏着拉比。\n拿出乐器吹奏乐句，它就会出来。
+tutorial.once.hidden.p2	라비마다 좋아하는 악기가 달라요.\n반응이 없으면 다른 악기로 바꿔 봐요. 알아낸 악기는 도감에 남아요.	Each Labi likes a different instrument.\nNo reaction? Switch instruments. What you learn is saved in the Labidex.	ラビごとに好きな楽器が違います。\n反応がなければ別の楽器に替えましょう。分かった楽器は図鑑に残ります。	每只拉比喜欢的乐器都不同。\n没有反应就换一种乐器。找到的乐器会记在图鉴里。
+tutorial.once.hidden.p3	뛰거나 틀린 악기를 불면 라비의 경계가 차요(오른쪽 위).\n가득 차면 달아나요. 멈추거나 살금살금 걸으면 줄어요.	Running or playing the wrong instrument fills the Labi's alert (top right).\nIf it fills up, the Labi runs away. Stop or sneak to lower it.	走ったり違う楽器を吹いたりすると、ラビの警戒がたまります(右上)。\nいっぱいになると逃げます。止まるか、そっと歩くと下がります。	奔跑或吹错乐器会让拉比的警戒上涨（右上角）。\n涨满它就会逃走。停下或悄悄走，警戒会下降。
+tutorial.once.hidden.p4	토막 하나로는 안 나와요. 덤불 위 칸이 다 찰 때까지 끊지 않고 이어 불어요.\n울리는 동안 다음 키를 미리 눌러도 돼요.	One phrase isn't enough. Keep playing without a break until the slots above the bush fill.\nYou can press the next key while a phrase is still playing.	フレーズ一つでは出てきません。茂みの上の枠が埋まるまで途切れずに吹きます。\n鳴っている間に次のキーを先に押してもかまいません。	一段乐句不够。要不间断地吹，直到灌木上方的格子填满。\n乐句还在响时就可以先按下一个键。
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
 tame.result.got	받은 것	Rewards	もらったもの	获得
 tame.join.auto	첫 동료가 되어 함께 다녀요! 동료는 마을 오두막에서 바꿀 수 있어요.	Your first companion! It travels with you now. Change companions at the village cabin.	最初の仲間になって一緒に歩きます！仲間は村の小屋で替えられます。	成为第一个伙伴，和你一起走！伙伴可以在村子小屋里更换。
