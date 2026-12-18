@@ -8,8 +8,12 @@ namespace BrambleSong.Art
 {
     public sealed class VariantSparkle : MonoBehaviour
     {
-        /// <summary>기능 스위치: 출시 뒤 문제가 생기면 false로 바꿔 반짝임만 끈다.</summary>
-        public const bool Enabled = true;
+        /// <summary>
+        /// 기능 스위치. 사용자 12-18: 숨은(색 다른) 라비는 반짝임 없이 몸 색으로만 구분한다 → 꺼 둔다.
+        /// 반짝임 연출은 나중에 별 속성 라비 쪽에 다시 쓸 예정이라 코드는 남긴다.
+        /// const가 아니라 readonly: const false면 아래 코드가 "닿지 않는 코드" 경고가 된다.
+        /// </summary>
+        public static readonly bool Enabled = false;
 
         [SerializeField, Tooltip("반짝임 사이 쉬는 시간 최소(초)")] private float restMin = 0.7f;
         [SerializeField, Tooltip("반짝임 사이 쉬는 시간 최대(초)")] private float restMax = 1.6f;
