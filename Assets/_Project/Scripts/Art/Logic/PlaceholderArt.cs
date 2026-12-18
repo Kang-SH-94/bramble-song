@@ -10,9 +10,9 @@ namespace BrambleSong.Logic
 {
     public static class PlaceholderArt
     {
-        /// <summary>임시 그림을 쓰는 종 id(흔적 우두머리 4종, 12-18).</summary>
+        /// <summary>임시 그림을 쓰는 종 id. 비어 있으면 모두 정식 그림이다(우두머리 4종은 12-18 수채 그림으로 바꿈).</summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
-        public static readonly HashSet<string> Ids = new HashSet<string> { "flowerbadger", "mistheron", "mooncatfish", "crystalpangolin" };
+        public static readonly HashSet<string> Ids = new HashSet<string>();
 
         public static bool IsPlaceholder(string speciesId) { return speciesId != null && Ids.Contains(speciesId); }
     }
