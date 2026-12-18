@@ -195,9 +195,9 @@ def village_scene(art):
     s = Scene(art); r = random.Random(3)
     s.tiles("village.ground", [], 1)
     for tx in range(BW // 16 + 1):
-        s.base.alpha_composite(art["village.path"][0], (tx * 16, 176))
+        s.base.alpha_composite(art["habitat.glade.ground"][0] if "habitat.glade.ground" in art else art["village.ground"][0], (tx * 16, 176))
     for ty in range(0, 11):
-        s.base.alpha_composite(art["village.path"][0], (224, ty * 16))
+        s.base.alpha_composite(art["habitat.glade.ground"][0] if "habitat.glade.ground" in art else art["village.ground"][0], (224, ty * 16))
     x = -6
     while x < BW + 20:
         s.put("village.tree", x, 30 + r.randrange(0, 10)); x += r.randrange(26, 38)

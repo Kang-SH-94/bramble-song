@@ -30,6 +30,7 @@ namespace BrambleSong.Village
         private readonly Dictionary<BuildingId, SpriteRenderer> buildingRenderers = new Dictionary<BuildingId, SpriteRenderer>();
         private readonly Dictionary<BuildingId, int> shownLevels = new Dictionary<BuildingId, int>();
         private Transform monsterRoot;
+        private Transform penTopFence;
 
         private VillagePanel[] panels;
         private VillagePanel openPanel;
@@ -54,6 +55,8 @@ namespace BrambleSong.Village
         private string[] promptTexts;
         private string exitMarkerText;
         private string[] plotSignTexts;
+        // VillageSpot 숫자별 그 자리 그림 위 끝(세계 y). 이름표를 그림 바로 위에 띄우려고 그림을 놓을 때 적어 둔다.
+        private readonly float[] signTops = NewTops();
 
         private readonly Queue<string> toasts = new Queue<string>();
         private string currentToast;
@@ -165,22 +168,21 @@ namespace BrambleSong.Village
             var ground = Place("village.ground", 0, 0, OrderGround);
             ground.drawMode = SpriteDrawMode.Tiled;
             ground.size = new Vector2(VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2 + 1);
-            foreach (var p in VillageLayout.Paths)
-            {
-                var path = Place("village.path", p.CenterX, p.Y + p.H / 2, OrderPath);
-                path.drawMode = SpriteDrawMode.Tiled;
-                path.size = new Vector2(p.W, p.H);
-            }
+            // 굽은 흙길·우물 돌 광장·개울은 배치 표 모양대로 들어올 때 한 장으로 칠한다(VillageGround).
+            VillageGround.Create(transform, OrderPath);
+            // 나무다리: 개울 위 평평한 바닥이라 길 바로 위 순서(서 있는 것들보다 늘 아래).
+            var bridge = VillageLayout.Bridge;
+            Place("village.bridge", bridge.CenterX, bridge.Y - 0.15f, OrderPath + 1);
             foreach (var d in decor)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
+            foreach (var d in VillageLayout.Props)
+                Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) ? OrderStanding : OrderFlat);
 
-            // 울타리: 1타일마다 땅에 박는다. 위·아래는 가로 울타리, 양옆은 세로 울타리 그림(돌려 쓰지 않는다, 작업 규칙 10번).
+            // 방목지 울타리: 1타일마다 땅에 박는다. 아래는 가로, 양옆은 세로 울타리 그림(돌려 쓰지 않는다, 작업 규칙 10번).
+            // 윗변은 헛간 밑변이라 헛간 오른쪽 끝부터만 친다(헛간 크기가 레벨마다 달라 RebuildDynamic이 다시 친다).
             var pen = VillageLayout.Pen;
             for (float x = pen.X + 0.5f; x < pen.XMax; x += 1f)
-            {
-                Place("village.fence", x, pen.YMax, OrderStanding);
                 Place("village.fence", x, pen.Y, OrderStanding);
-            }
             for (float y = pen.Y + 1f; y < pen.YMax; y += 1f)
             {
                 Place("village.fence.side", pen.X, y, OrderStanding);
@@ -188,11 +190,11 @@ namespace BrambleSong.Village
             }
 
             var cabin = VillageLayout.Footprint(VillageSpot.Cabin);
-            Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding);
+            NoteTop(VillageSpot.Cabin, Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding));
             var exit = VillageLayout.Exit;
             Place("village.sign", exit.XMax + 0.8f, exit.YMax + 0.2f, OrderStanding);
             var board = VillageLayout.Footprint(VillageSpot.Board);
-            Place("village.board", board.CenterX, board.Y, OrderStanding);
+            NoteTop(VillageSpot.Board, Place("village.board", board.CenterX, board.Y, OrderStanding));
 
             // 이웃 넷: 제자리에서 숨쉬며 선다. 오른쪽 끝 소소만 마을 가운데(왼쪽)를 본다.
             for (int i = 0; i < NeighborRules.Count; i++)
@@ -221,6 +223,7 @@ namespace BrambleSong.Village
                     shownLevels[b] = level;
                 }
                 sr.sprite = VillageArt.Get(VillageArt.BuildingKey(b, level));
+                NoteTop(VillageLayout.SpotOf(b), sr);
                 // 방금 짓거나 올린 건물은 살짝 튀어서 바뀐 것을 눈으로 알린다.
                 if (shownLevels[b] != level)
                 {
@@ -229,10 +232,13 @@ namespace BrambleSong.Village
                 }
             }
 
+            PlacePenTopFence();
+
             // 장터: 상인이 온 날은 차양과 물건이 있는 좌판, 아닌 날은 빈 좌판(날이 바뀌면 다시 고른다).
             var stall = VillageLayout.Footprint(VillageSpot.Stall);
             if (stallRenderer == null) stallRenderer = Place("village.stall.empty", stall.CenterX, stall.Y, OrderStanding);
             stallRenderer.sprite = VillageArt.Get(PeddlerRules.IsHere(save.Day) ? "village.stall.open" : "village.stall.empty");
+            NoteTop(VillageSpot.Stall, stallRenderer);
 
             if (monsterRoot != null) Destroy(monsterRoot.gameObject);
             monsterRoot = new GameObject("PenMonsters").transform;
@@ -251,6 +257,37 @@ namespace BrambleSong.Village
             }
             SpawnCompanions();
             RefreshPrompts();
+        }
+
+        /// <summary>방목지 윗변 울타리: 헛간 그림 오른쪽 끝부터 방목지 오른쪽 끝까지. 헛간이 커지면(사일로) 다시 친다.</summary>
+        private void PlacePenTopFence()
+        {
+            if (penTopFence != null) Destroy(penTopFence.gameObject);
+            penTopFence = new GameObject("PenTopFence").transform;
+            penTopFence.SetParent(transform, false);
+            var pen = VillageLayout.Pen;
+            float start = VillageLayout.Footprint(VillageSpot.Ranch).XMax;
+            SpriteRenderer barn;
+            if (buildingRenderers.TryGetValue(BuildingId.Ranch, out barn) && barn.sprite != null)
+                start = Mathf.Max(start, barn.transform.position.x + (barn.sprite.rect.width - barn.sprite.pivot.x) / barn.sprite.pixelsPerUnit);
+            // 울타리 한 칸(1타일)의 가운데가 헛간 끝 반 칸 안쪽에 오도록 맞춘다(헛간 벽과 울타리 사이에 틈이 보이지 않게).
+            for (float x = Mathf.Floor(start - pen.X) + pen.X + 0.5f; x < pen.XMax; x += 1f)
+                Place("village.fence", x, pen.YMax, OrderStanding, penTopFence);
+        }
+
+        private static float[] NewTops()
+        {
+            var tops = new float[VillageLayout.SpotCount];
+            for (int i = 0; i < tops.Length; i++) tops[i] = float.NaN;
+            return tops;
+        }
+
+        /// <summary>그림 위 끝(세계 y)을 적는다: 기준점이 밑동이라 위치 + (높이 - 기준점 y) / PPU.</summary>
+        private void NoteTop(VillageSpot spot, SpriteRenderer sr)
+        {
+            if (sr == null || sr.sprite == null) return;
+            var sp = sr.sprite;
+            signTops[(int)spot] = sr.transform.position.y + (sp.rect.height - sp.pivot.y) / sp.pixelsPerUnit;
         }
 
         private bool IsFollowing(int monsterId)
@@ -566,7 +603,7 @@ namespace BrambleSong.Village
             {
                 int i = (int)VillageLayout.SpotOf(b);
                 plotSignTexts[i] = save.LevelOf(b) <= 0
-                    ? VillageText.Format("village.plot_sign", "{0} 지을 곳", VillageText.BuildingName(b))
+                    ? VillageText.Format("village.plot_sign", "{0} 터", VillageText.BuildingName(b))
                     : null;
                 promptTexts[i] = save.LevelOf(b) <= 0
                     ? VillageText.Format("village.prompt.build", "{0} 짓기", VillageText.BuildingName(b))
@@ -695,7 +732,7 @@ namespace BrambleSong.Village
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
             // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지)
-            if (openPanel == null && !DexPanel.IsOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts);
+            if (openPanel == null && !DexPanel.IsOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops);
             // 이웃 말풍선 (창·도감이 떠 있으면 숨긴다)
             if (openPanel == null && !DexPanel.IsOpen) DrawBubble(root.View, s);
 
