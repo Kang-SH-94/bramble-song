@@ -24,7 +24,8 @@ namespace BrambleSong.Tests
         {
             for (int seed = 1; seed <= 30; seed++)
                 foreach (var d in VillageDecor.Generate(seed))
-                    Assert.IsFalse(VillageLayout.IsProtected(d.X, d.Y), "씨앗 " + seed + " " + d.Kind + " " + d.X + "," + d.Y);
+                    // 좁은 구석을 메우는 나무만 건물 뒤 틈(밑동 0.5~1타일)에 설 수 있다(VillageRoominess). 길·문·물가 보호는 그대로.
+                    Assert.IsFalse(VillageLayout.IsProtected(d.X, d.Y, d.Kind == DecorKind.Tree ? VillageDecor.PocketTreeBuildingMargin : 1f), "씨앗 " + seed + " " + d.Kind + " " + d.X + "," + d.Y);
         }
 
         [Test]

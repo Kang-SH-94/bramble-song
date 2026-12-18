@@ -61,7 +61,8 @@ namespace BrambleSong.Logic
         public static readonly TileRect Exit = new TileRect(-6.0f, -HalfHeight, 2f, 0.8f);
 
         /// <summary>라비가 노는 방목지(헛간 바로 아래, 개울가). 윗변이 헛간 밑변. 플레이어는 들어가지 않는다.</summary>
-        public static readonly TileRect Pen = new TileRect(6.2f, -6.0f, 7.4f, 7.8f);
+        // 왼쪽 변은 개울과 사이에 넉넉한 걷는 길이 남도록, 오른쪽·아래 변은 맵 끝 숲에 붙여 좁은 뒷골목이 생기지 않게 둔다(RoomyRadius 검사).
+        public static readonly TileRect Pen = new TileRect(6.8f, -6.9f, 7.6f, 8.7f);
 
         // 건물 밑동(막히는 곳)은 그림의 벽 폭에 맞춘다(지붕 처마·사일로 옆 팻말은 막지 않는다). 그림은 밑동 가운데를 기준점으로 놓는다.
         private static readonly TileRect NurseryFoot = new TileRect(-14.6f, 2.7f, 2.8f, 1.6f);
@@ -70,13 +71,13 @@ namespace BrambleSong.Logic
         private static readonly TileRect StageFoot = new TileRect(-5.0f, 2.7f, 4f, 1.6f);
         // 의뢰 게시판: 광장 북동쪽, 다리로 가는 길가. 기둥 두 개라 밑동은 얇게.
         private static readonly TileRect BoardFoot = new TileRect(-0.35f, 1.7f, 1.5f, 0.5f);
-        private static readonly TileRect RanchFoot = new TileRect(6.4f, 1.8f, 3.2f, 1.8f);
+        private static readonly TileRect RanchFoot = new TileRect(7.0f, 1.8f, 3.2f, 1.8f);
         private static readonly TileRect CabinFoot = new TileRect(-12.1f, -3.6f, 3.4f, 1.6f);
         // 장터(떠돌이 상인 좌판): 광장 남동쪽.
         private static readonly TileRect StallFoot = new TileRect(-1.05f, -2.6f, 2.5f, 1.2f);
 
         /// <summary>목동이 목장에 들어가는 옆문 자리(헛간 왼쪽, 다리에서 오는 길 끝). 앞문은 방목지 안이라 쓰지 않는다.</summary>
-        public const float RanchSideDoorX = 5.6f, RanchSideDoorY = 2.4f;
+        public const float RanchSideDoorX = 6.2f, RanchSideDoorY = 2.4f;
 
         // ---- 광장·길·개울 모양 ----
         // 길은 반듯한 네모가 아니라 굽은 띠다. (x, y, 반폭)을 잇는 매끈한 곡선(Catmull-Rom)을 촘촘한 원으로 찍어 만든다.
@@ -92,7 +93,7 @@ namespace BrambleSong.Logic
             new[] { -5.8f, 0.9f, 0.6f,  -7.6f, 1.5f, 0.6f,  -10.0f, 1.6f, 0.55f,  -13.2f, 1.9f, 0.55f },   // 광장 → 공방·부화장
             new[] { -4.4f, -4.0f, 0.5f,  -6.8f, -4.4f, 0.55f,  -9.6f, -4.2f, 0.55f,  -10.4f, -4.1f, 0.5f }, // 출구 길 → 오두막
             new[] { -0.4f, 0.4f, 0.6f,  1.0f, 0.8f, 0.7f,  2.6f, 0.5f, 0.7f },                             // 광장 → 다리
-            new[] { 4.4f, 0.5f, 0.7f,  5.4f, 1.2f, 0.6f,  5.6f, 2.6f, 0.55f },                              // 다리 → 헛간 옆문
+            new[] { 4.4f, 0.5f, 0.7f,  5.8f, 1.2f, 0.6f,  6.2f, 2.6f, 0.55f },                              // 다리 → 헛간 옆문
             new[] { -3.9f, -2.9f, 0.5f,  -1.8f, -3.3f, 0.55f,  0.6f, -3.2f, 0.5f },                           // 출구 길 → 장터 앞
         };
 
@@ -182,9 +183,22 @@ namespace BrambleSong.Logic
         /// <summary>개울 물 위인지(다리 바닥은 물로 치지 않는다).</summary>
         public static bool InWater(float x, float y, float margin)
         {
-            if (Bridge.Contains(x, y)) return false;
+            if (OnBridgeOrLanding(x, y)) return false;
             return InSamples(StreamSamples, x, y, margin);
         }
+
+        /// <summary>
+        /// 다리 바닥이나 다리 양 끝 디딤 자리(다리 높이 그대로, 끝에서 BridgeLanding만큼 바깥)인지.
+        /// 다리 끝은 물가 둑 위라 물 막힘을 받지 않는다. 안 그러면 다리를 나서는 순간 몸 가장자리가 둑의 물 원에 닿아
+        /// 다리 끝에서 자주 걸렸다(사용자 지적).
+        /// </summary>
+        public static bool OnBridgeOrLanding(float x, float y)
+        {
+            return x >= Bridge.X - BridgeLanding && x <= Bridge.XMax + BridgeLanding && y >= Bridge.Y && y <= Bridge.YMax;
+        }
+
+        /// <summary>다리 양 끝에서 물 막힘을 받지 않는 디딤 자리 길이(타일).</summary>
+        public const float BridgeLanding = 0.6f;
 
         /// <summary>길 위인지(흙길·돌 광장·다리). 발소리를 자갈 소리로 바꿀 때와 장식 금지 구역에 쓴다.</summary>
         public static bool IsOnPath(float x, float y)
@@ -199,9 +213,9 @@ namespace BrambleSong.Logic
         {
             new DecorItem { Kind = DecorKind.Well, X = -3.2f, Y = -0.1f },
             new DecorItem { Kind = DecorKind.Lamp, X = -6.2f, Y = -1.2f },
-            new DecorItem { Kind = DecorKind.Lamp, X = 2.0f, Y = 1.9f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -6.3f, Y = 2.3f },
-            new DecorItem { Kind = DecorKind.Lamp, X = 4.9f, Y = -0.8f },
+            new DecorItem { Kind = DecorKind.Lamp, X = 1.75f, Y = 2.35f },
+            new DecorItem { Kind = DecorKind.Lamp, X = -7.2f, Y = 2.15f },
+            new DecorItem { Kind = DecorKind.Lamp, X = 6.55f, Y = -0.6f },
             new DecorItem { Kind = DecorKind.FlowerBed, X = -12.4f, Y = -4.6f },
         };
 
@@ -276,11 +290,20 @@ namespace BrambleSong.Logic
         /// <summary>장식을 놓으면 안 되는 곳: 길·광장·다리, 개울과 물가, 건물 밑동과 그 둘레 1타일, 문 앞, 방목지 둘레, 소품, 출구, 시작 자리.</summary>
         public static bool IsProtected(float x, float y)
         {
+            return IsProtected(x, y, 1f);
+        }
+
+        /// <summary>
+        /// buildingMargin: 건물 밑동 둘레를 몇 타일까지 비울지. 보통 장식은 1(건물 둘레를 비워 둔다),
+        /// 좁은 구석을 메우는 나무(VillageRoominess)는 건물 뒤 틈도 메워야 해서 더 작게 쓴다.
+        /// </summary>
+        public static bool IsProtected(float x, float y, float buildingMargin)
+        {
             if (InSamples(PathSamples, x, y, 0.6f) || InPlaza(x, y, 0.6f) || Bridge.ContainsWithMargin(x, y, 0.8f)) return true;
             if (InSamples(StreamSamples, x, y, 0.5f)) return true;   // 물 위·물가에는 장식을 두지 않는다(작업 규칙 10번)
             for (int i = 0; i < SpotCount; i++)
             {
-                if (Footprint((VillageSpot)i).ContainsWithMargin(x, y, 1f)) return true;
+                if (Footprint((VillageSpot)i).ContainsWithMargin(x, y, buildingMargin)) return true;
                 float dx, dy;
                 DoorOf((VillageSpot)i, out dx, out dy);
                 if ((x - dx) * (x - dx) + (y - dy) * (y - dy) < 4f) return true;

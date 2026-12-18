@@ -62,6 +62,9 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>게임 마을이 쓰는 장식 씨앗. 마을 모양은 날마다 바뀌지 않는다(좁은 틈 테스트도 이 씨앗으로 본다).</summary>
+        public const int VillageSeed = 1;
+
         public static List<DecorItem> Generate(int seed)
         {
             var list = new List<DecorItem>();
@@ -93,16 +96,33 @@ namespace BrambleSong.Logic
                     TryAdd(list, k, cx + (float)(rng.NextDouble() - 0.5) * 3.6f, cy + (float)(rng.NextDouble() - 0.5) * 2.2f);
                 }
             }
+            // 3) 숲 가장자리의 좁은 구석(몸이 겨우 들어가 걸리는 틈)은 나무를 더 심어 메운다.
+            VillageRoominess.FillNarrowPockets(list);
             return list;
+        }
+
+        /// <summary>좁은 구석 메우기용 나무. 숲 안이라 서로 조금 더 붙어도(0.9타일) 그림이 자연스럽다.</summary>
+        public const float PocketTreeGap = 0.9f;
+
+        /// <summary>좁은 구석 메우기 나무는 건물 뒤 틈에도 심는다(건물 밑동에서 이만큼만 비운다).</summary>
+        public const float PocketTreeBuildingMargin = 0.5f;
+
+        public static void TryAddTree(List<DecorItem> list, float x, float y)
+        {
+            TryAdd(list, DecorKind.Tree, x, y, PocketTreeGap, PocketTreeBuildingMargin);
         }
 
         private static void TryAdd(List<DecorItem> list, DecorKind kind, float x, float y)
         {
+            TryAdd(list, kind, x, y, Blocks(kind) ? 1.1f : 0.5f, 1f);
+        }
+
+        private static void TryAdd(List<DecorItem> list, DecorKind kind, float x, float y, float minGap, float buildingMargin)
+        {
             if (x < -VillageLayout.HalfWidth + 0.3f || x > VillageLayout.HalfWidth - 0.3f) return;
             if (y < -VillageLayout.HalfHeight + 0.2f || y > VillageLayout.HalfHeight - 0.2f) return;
-            if (VillageLayout.IsProtected(x, y)) return;
+            if (VillageLayout.IsProtected(x, y, buildingMargin)) return;
             // 막히는 것끼리 너무 붙으면 그림이 겹쳐 보인다.
-            float minGap = Blocks(kind) ? 1.1f : 0.5f;
             for (int i = 0; i < list.Count; i++)
             {
                 float dx = list[i].X - x, dy = list[i].Y - y;
