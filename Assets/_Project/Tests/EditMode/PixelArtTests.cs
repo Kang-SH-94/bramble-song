@@ -176,8 +176,9 @@ namespace BrambleSong.Tests
             foreach (var b in new[] { "ranch", "workshop", "nursery" })
                 for (int lv = 1; lv <= 3; lv++)
                     Assert.IsTrue(keys.Contains("building." + b + ".lv" + lv), b + " lv" + lv);
-            foreach (var k in new[] { "building.plot", "building.cabin", "village.ground", "village.path", "village.fence", "village.tree", "village.bush",
-                                      "village.sign", "village.fence.side", "village.rock", "village.flower", "village.grass", "material.wood", "material.reed", "material.stone", "material.moss", "material.fang" })
+            foreach (var k in new[] { "building.plot", "building.cabin", "village.ground", "village.fence", "village.tree", "village.bush",
+                                      "village.sign", "village.fence.side", "village.rock", "village.flower", "village.grass", "material.wood", "material.reed", "material.stone", "material.moss", "material.fang",
+                                      "village.well", "village.lamp", "village.flowerbed", "village.bridge" })
                 Assert.IsTrue(keys.Contains(k), k + " 그림이 없다");
         }
 

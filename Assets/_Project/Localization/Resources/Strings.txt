@@ -227,7 +227,7 @@ village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} Labi
 village.report.produce	목장 라비들이 {0} {1}개를 만들었어요	Your ranch Labi made {0} x{1}	牧場のラビたちが{0}を{1}個作りました	牧场的拉比们做出了{1}个{0}
 village.shop.buy	사기 {0}멜	Buy {0} Mel	買う {0}メル	购买 {0}梅尔
 village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments are crafted at the workshop	楽器は楽器工房で作ります	乐器在乐器工坊制作
-village.plot_sign	{0} 지을 곳	{0} (empty lot)	{0}の建設予定地	{0}建造地
+village.plot_sign	{0} 터	{0} site	{0}予定地	{0}用地
 village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}

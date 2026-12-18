@@ -1,0 +1,55 @@
+// 역할: 마을 이름표 자리 고르기(SignStackRules) 테스트: 겹치면 위로 비키고, 화면 끝에서는 안으로 당긴다.
+// 왜: "지을 곳" 이름표가 공사 터·옆 이름표와 겹쳐 보인 지적(12-18) 뒤 다시 겹치지 않게 지킨다.
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class SignStackRulesTests
+    {
+        [Test]
+        public void OverlappingSignsStackUpward()
+        {
+            var cx = new[] { 100f, 130f };
+            var bottom = new[] { 200f, 205f };
+            var w = new[] { 80f, 80f };
+            var left = new float[2];
+            SignStackRules.Resolve(cx, bottom, w, 15f, new[] { true, true }, 0f, 960f, 2f, left);
+            // 두 번째는 첫 번째 위(작은 y)로 올라가 세로로 겹치지 않는다.
+            Assert.LessOrEqual(bottom[1], bottom[0] - 15f - 2f + 0.01f);
+        }
+
+        [Test]
+        public void SeparateSignsStayPut()
+        {
+            var cx = new[] { 100f, 400f };
+            var bottom = new[] { 200f, 205f };
+            var left = new float[2];
+            SignStackRules.Resolve(cx, bottom, new[] { 80f, 80f }, 15f, new[] { true, true }, 0f, 960f, 2f, left);
+            Assert.AreEqual(205f, bottom[1]);
+            Assert.AreEqual(60f, left[0], 0.01f);
+        }
+
+        [Test]
+        public void SignsAreClampedInsideScreen()
+        {
+            var cx = new[] { 10f, 950f };
+            var bottom = new[] { 200f, 200f };
+            var w = new[] { 100f, 100f };
+            var left = new float[2];
+            SignStackRules.Resolve(cx, bottom, w, 15f, new[] { true, true }, 0f, 960f, 2f, left);
+            Assert.GreaterOrEqual(left[0], 0f);
+            Assert.LessOrEqual(left[1] + w[1], 960f);
+        }
+
+        [Test]
+        public void InactiveSignsIgnored()
+        {
+            var cx = new[] { 100f, 100f };
+            var bottom = new[] { 200f, 200f };
+            var left = new float[2];
+            SignStackRules.Resolve(cx, bottom, new[] { 80f, 80f }, 15f, new[] { false, true }, 0f, 960f, 2f, left);
+            Assert.AreEqual(200f, bottom[1]);
+        }
+    }
+}
