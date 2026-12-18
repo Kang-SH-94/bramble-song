@@ -59,7 +59,8 @@ namespace BrambleSong.Tests
         {
             Assert.IsTrue(GateRules.CanOpen(GateKind.Burrow, Party(1, CompanionAbility.Clue)));
             Assert.IsFalse(GateRules.CanOpen(GateKind.Burrow, Party(9, CompanionAbility.Swamp)));
-            Assert.IsTrue(GateRules.CanOpen(GateKind.HighNest, Party(1, CompanionAbility.Slow)));
+            // 높은 둥지는 바람참새(Reach)가 연다. 판정 능력(Slow)은 없앴다(사용자 12-19).
+            Assert.IsTrue(GateRules.CanOpen(GateKind.HighNest, Party(1, CompanionAbility.Reach)));
             Assert.IsTrue(GateRules.CanOpen(GateKind.DeepMud, Party(1, CompanionAbility.Swamp)));
             Assert.IsTrue(GateRules.CanOpen(GateKind.Hive, Party(1, CompanionAbility.Calm)));
             Assert.IsFalse(GateRules.CanOpen(GateKind.Boulder, Party(GateRules.BoulderStrength - 1)));

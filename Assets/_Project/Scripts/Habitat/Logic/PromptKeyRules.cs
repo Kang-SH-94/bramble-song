@@ -26,9 +26,15 @@ namespace BrambleSong.Logic
         /// </summary>
         public static bool ShowPlayPrompt(bool trailNear, double herdDistance, bool lostNear, bool fireflyNear, double nearestBush)
         {
+            return ShowPlayPrompt(trailNear, herdDistance, lostNear, fireflyNear, nearestBush, HabitatPhraseBook.HearRange);
+        }
+
+        /// <summary>위와 같되 가락이 닿는 거리(hearRange)를 받는다. 바람참새(Reach)가 있으면 더 먼 덤불에도 안내를 띄운다.</summary>
+        public static bool ShowPlayPrompt(bool trailNear, double herdDistance, bool lostNear, bool fireflyNear, double nearestBush, double hearRange)
+        {
             if (trailNear || lostNear || fireflyNear) return true;
             if (herdDistance <= HabitatEventRules.LureRange) return true;
-            return nearestBush < HabitatPhraseBook.HearRange;
+            return nearestBush < hearRange;
         }
     }
 }

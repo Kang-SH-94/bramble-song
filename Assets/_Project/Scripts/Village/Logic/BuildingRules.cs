@@ -191,10 +191,11 @@ namespace BrambleSong.Logic
             return UpgradeResult.Done;
         }
 
-        /// <summary>공방 3레벨: 악기를 손봐서 박자 판정이 넉넉해진다(초).</summary>
+        /// <summary>쓰지 않음: 판정 폭은 공방 레벨로 바꾸지 않는다(사용자 12-19). 늘 0. 다음 버전에 지운다.</summary>
+        [System.Obsolete("판정 보너스는 없앴다. 부르지 않는다.")]
         public static double TuningWindowBonus(int workshopLevel)
         {
-            return workshopLevel >= 3 ? 0.04 : 0;
+            return 0;
         }
 
         // ---------- 부화장, 먹이 창고, 훈련장, 망루 ----------

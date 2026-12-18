@@ -57,7 +57,7 @@ namespace BrambleSong.Logic
             switch (k)
             {
                 case GateKind.Burrow: return CompanionAbility.Clue;
-                case GateKind.HighNest: return CompanionAbility.Slow;
+                case GateKind.HighNest: return CompanionAbility.Reach;
                 case GateKind.DeepMud: return CompanionAbility.Swamp;
                 case GateKind.Hive: return CompanionAbility.Calm;
                 default: return CompanionAbility.None;

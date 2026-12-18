@@ -39,7 +39,7 @@ namespace BrambleSong.Village
                     return Format(key, level == 1 ? "라비 {0}마리, 건초·꽃밭 구역" : level == 2 ? "라비 {0}마리, 물·그늘 구역 열림" : "라비 {0}마리, 바위·등불 구역 열림",
                         BuildingRules.RanchCapacity(level));
                 case BuildingId.Workshop:
-                    return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "악기를 손봐서 박자 판정이 넉넉해져요");
+                    return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "신시사이저 소리 열림");
                 case BuildingId.Nursery:
                     return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "루미가 나올 확률 +{0}%",
                         UnityEngine.Mathf.RoundToInt((float)(BuildingRules.VariantBonus(level) * 100)));
