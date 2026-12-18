@@ -12,9 +12,6 @@ namespace BrambleSong.Village
 {
     public sealed class VillageScreen : MonoBehaviour
     {
-        /// <summary>마을 장식 씨앗. 마을 모양은 날마다 바뀌지 않는다.</summary>
-        private const int DecorSeed = 1;
-
         [SerializeField, Tooltip("알림 한 줄이 떠 있는 시간(초)")] private float toastSeconds = 3.5f;
 
         // 그림 정렬 순서 표 (작업 규칙 10번: 순서가 섞이면 안 되는 것은 한 곳에 적는다).
@@ -75,11 +72,19 @@ namespace BrambleSong.Village
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int lastPanelFrame = -10;
 
+        /// <summary>
+        /// 마을 장식 목록(씨앗이 늘 같아 결과도 같다). 좁은 구석 메우기(VillageRoominess)가 격자를 몇 번 훑어서
+        /// 마을에 들어올 때마다 다시 만들면 잠깐 멈칫한다. 한 번 만들어 두고 읽기만 한다(고치지 않는다).
+        /// </summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static List<DecorItem> cachedDecor;
+
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             lastPanelFrame = -10;
+            cachedDecor = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -120,7 +125,8 @@ namespace BrambleSong.Village
             foreach (BuildingId building in System.Enum.GetValues(typeof(BuildingId))) totalLevels += root.Save.LevelOf(building);
             AudioService.PlayMusic(SoundKeys.VillageMusic(totalLevels));
             AudioService.PlayAmbience(SoundKeys.AmbVillage);
-            decor = VillageDecor.Generate(DecorSeed);
+            if (cachedDecor == null) cachedDecor = VillageDecor.Generate(VillageDecor.VillageSeed);
+            decor = cachedDecor;
             BuildStatic();
             RebuildDynamic();
             SpawnPlayer();

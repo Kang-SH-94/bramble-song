@@ -40,9 +40,11 @@ namespace BrambleSong.Logic
             {
                 // 마을 4판 배치: 광장 둘레 빈터와 길가에 선다(밑동·문 앞·길을 막지 않게). 소소는 개울 건너 방목지 옆.
                 case NeighborId.Bori: x = -7.4f; y = 0.0f; return;
-                case NeighborId.Miru: x = -7.6f; y = -2.4f; return;
+                // 오두막·가로등과 사이에 몸이 비집고 들어가야 하는 좁은 틈이 생기지 않게 선다(VillageLayout.RoomyRadius 검사).
+                case NeighborId.Miru: x = -7.0f; y = -2.8f; return;
                 case NeighborId.Daon: x = -2.0f; y = -4.5f; return;
-                default: x = 5.1f; y = -2.6f; return;
+                // 방목지 왼쪽 울타리에 붙어 서서 개울가 길을 막지 않는다.
+                default: x = 6.2f; y = -2.4f; return;
             }
         }
 

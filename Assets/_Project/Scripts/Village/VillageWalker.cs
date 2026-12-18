@@ -99,9 +99,8 @@ namespace BrambleSong.Village
                 float speed = PlayInput.Sneak ? sneakSpeed : walkSpeed;
                 var p = transform.position;
                 float dx = move.x * speed * Time.deltaTime, dy = move.y * speed * Time.deltaTime;
-                // 가로·세로를 따로 막아서 벽을 따라 미끄러지듯 걸을 수 있게 한다.
-                if (!VillageLayout.IsBlocked(p.x + dx, p.y, VillageLayout.BodyRadius, decor)) p.x += dx;
-                if (!VillageLayout.IsBlocked(p.x, p.y + dy, VillageLayout.BodyRadius, decor)) p.y += dy;
+                // 벽은 따라 미끄러지고, 둥근 모서리(가로등·이웃·다리 끝)에 스치면 옆으로 비켜 지나간다(VillageMove).
+                VillageMove.Step(ref p.x, ref p.y, dx, dy, decor);
                 transform.position = p;
                 RecordTrail();
                 if (Mathf.Abs(move.x) > 0.01f) body.flipX = move.x < 0;
