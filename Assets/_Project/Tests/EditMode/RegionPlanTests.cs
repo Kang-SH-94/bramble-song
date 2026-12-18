@@ -47,7 +47,7 @@ namespace BrambleSong.Tests
             var have = new int[4, RegionPlan.GradeCount];
             foreach (var s in MonsterCatalog.All.Values)
             {
-                if (s.IsFierce || s.Habitats.Length == 0) continue;
+                if (s.IsFierce || s.IsTrailBoss || s.Habitats.Length == 0) continue; // 우두머리는 계획 표에서 따로 센다(RegionPlan.GradeTargets 주석)
                 have[(int)s.Habitats[0], s.Grade - 1]++;
             }
             for (int h = 0; h < 4; h++)

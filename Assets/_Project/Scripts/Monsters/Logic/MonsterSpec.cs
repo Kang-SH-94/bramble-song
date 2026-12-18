@@ -36,8 +36,13 @@ namespace BrambleSong.Logic
         /// <summary>전설 괴물: 전설이 아닌 길들일 수 있는 괴물을 모두 길들인 뒤에만 나온다.</summary>
         public bool IsLegend;
         /// <summary>
-        /// 라비 등급 ★1~5. 달래기 난이도(부름 길이·엇박·판정 폭, GestureRules.ForGrade)와 곡 난이도(CalmSongBook.Difficulty)가 이 값을 따른다.
-        /// ★1 흔한, ★2 보통, ★3 귀한, ★4 드문, ★5 사나운·전설.
+        /// 흔적 우두머리: 흔적 길 끝(우두머리 출현 조건을 채웠을 때)에서만 나온다. 서식지 덤불·사건·상인·의뢰에는 안 나온다.
+        /// Habitats는 사는 서식지(도감·지도 표시용)이고, 실제 출현은 TrailBossRules.SpeciesFor가 정한다.
+        /// </summary>
+        public bool IsTrailBoss;
+        /// <summary>
+        /// 라비 등급 ★1~6. 달래기 난이도(부름 길이·엇박·판정 폭, GestureRules.ForGrade)와 곡 난이도(CalmSongBook.Difficulty)가 이 값을 따른다.
+        /// ★1 흔한, ★2 보통, ★3 귀한, ★4 드문, ★5 사나운·전설, ★6 주인(흔적 우두머리 등).
         /// </summary>
         public int Grade = 1;
 
@@ -53,7 +58,7 @@ namespace BrambleSong.Logic
         /// <summary>지금 서식지·시간대·날씨에 나올 수 있는지.</summary>
         public bool CanAppear(HabitatId habitat, TimeSlot time, Weather weather)
         {
-            if (IsFierce) return false;
+            if (IsFierce || IsTrailBoss) return false;
             if (System.Array.IndexOf(Habitats, habitat) < 0) return false;
             if (Times.Length > 0 && System.Array.IndexOf(Times, time) < 0) return false;
             if (Weathers.Length > 0 && System.Array.IndexOf(Weathers, weather) < 0) return false;
@@ -125,6 +130,12 @@ namespace BrambleSong.Logic
                 Spec("croc", null, null, null, Instrument.Drum, Mood.Angry, 9, 22, 6, 2, 9),
                 // 5등급 전설: 다른 괴물을 모두 길들인 뒤에만 나온다 (EncounterRules.NeedsAllFriends)
                 Spec("songbird", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning }, null, Instrument.Harp, Mood.Curious, 11, 16, 4, 7, 25, CompanionAbility.Chorus),
+                // 흔적 우두머리(서식지마다 한 종, 그 서식지보다 한 등급 위, 흔적 길 끝에서만): 사용자 12-18 승인.
+                // 동료 능력은 한 종만 갖는 새 능력(5번 이상)을 빼앗지 않게 여럿이 함께 쓰는 처음 네 능력(1~4) 중에서 준다.
+                Spec("flowerbadger", new[] { HabitatId.Glade }, null, null, Instrument.Drum, Mood.Curious, 9, 17, 4, 3, 12, CompanionAbility.Calm),
+                Spec("mistheron", new[] { HabitatId.Spring }, null, null, Instrument.Flute, Mood.Anxious, 10, 13, 4, 6, 16, CompanionAbility.Clue),
+                Spec("mooncatfish", new[] { HabitatId.Swamp }, null, null, Instrument.Harp, Mood.Curious, 11, 20, 4, 3, 20, CompanionAbility.Swamp),
+                Spec("crystalpangolin", new[] { HabitatId.Cave }, null, null, Instrument.Harp, Mood.Anxious, 12, 22, 5, 4, 28, CompanionAbility.Slow),
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;
@@ -173,12 +184,21 @@ namespace BrambleSong.Logic
             map["wisp"].RequiredCompanionId = "moth";
             foreach (var id in new[] { "hawk", "panther", "croc" }) map[id].IsFierce = true;
             map["songbird"].IsLegend = true;
+            map["flowerbadger"].FavoriteArea = RanchArea.Flowers;
+            map["mistheron"].FavoriteArea = RanchArea.Water;
+            map["mooncatfish"].FavoriteArea = RanchArea.Water;
+            map["mooncatfish"].RequiredArea = RanchArea.Water;
+            map["crystalpangolin"].FavoriteArea = RanchArea.Rocks;
+            foreach (var id in new[] { "flowerbadger", "mistheron", "mooncatfish", "crystalpangolin" }) { map[id].IsTrailBoss = true; map[id].IsRare = true; }
             // 등급표. 곡 표(CalmSongBook)의 난이도와 같아야 한다(테스트 GradeMatchesSongDifficulty).
             SetGrade(map, 1, "mouse", "squirrel", "snail", "moth", "mole", "butterfly");
             SetGrade(map, 2, "fox", "bird", "bat", "toad", "otter", "hedgehog", "newt", "carp");
             SetGrade(map, 3, "bear", "turtle", "owl", "sheep", "crab", "raccoon");
             SetGrade(map, 4, "deer", "wolf", "rabbit", "lizard", "wisp");
-            SetGrade(map, 5, "boar", "snake", "hawk", "panther", "croc", "songbird");
+            SetGrade(map, 5, "boar", "snake", "hawk", "panther", "croc", "songbird", "mooncatfish");
+            SetGrade(map, 3, "flowerbadger");
+            SetGrade(map, 4, "mistheron");
+            SetGrade(map, 6, "crystalpangolin");
             return map;
         }
 

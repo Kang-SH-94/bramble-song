@@ -34,7 +34,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 25;
+        public const int Version = 26;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.

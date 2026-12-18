@@ -12,7 +12,7 @@ namespace BrambleSong.Tests
         {
             foreach (var s in MonsterCatalog.All.Values)
             {
-                if (s.IsFierce) continue;
+                if (s.IsFierce || s.IsTrailBoss) continue; // 우두머리는 흔적 길 끝에서만(TrailBossRules.RequiredLevel)
                 foreach (var h in s.Habitats)
                 {
                     int need = RegionPlan.AppearLevel((int)h, s.Grade);

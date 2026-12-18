@@ -173,13 +173,59 @@ namespace BrambleSong.Tests
         {
             Assert.AreEqual(BandDifficulty.Easy, TrailBossRules.ConcertDifficulty(3));
             Assert.AreEqual(BandDifficulty.Normal, TrailBossRules.ConcertDifficulty(4));
+            Assert.AreEqual(BandDifficulty.Normal, TrailBossRules.ConcertDifficulty(5));
+            Assert.AreEqual(BandDifficulty.Hard, TrailBossRules.ConcertDifficulty(6)); // ★6 주인(12-18)
+        }
+
+        [Test]
+        public void EveryHabitatHasItsOwnBossOneGradeAbove()
+        {
+            // 서식지마다 흔적 길에서만 나오는 우두머리 한 종, 늪·동굴 등급이 겹치지 않게 ★3~★6(사용자 12-18).
+            var seen = new System.Collections.Generic.HashSet<string>();
+            int prevGrade = 0;
+            foreach (var h in new[] { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave })
+            {
+                var spec = MonsterCatalog.Get(TrailBossRules.SpeciesFor(h));
+                Assert.IsNotNull(spec, h.ToString());
+                Assert.IsTrue(spec.IsTrailBoss, spec.Id);
+                Assert.IsTrue(seen.Add(spec.Id), spec.Id + " 우두머리가 두 서식지에 겹친다");
+                Assert.Greater(spec.Grade, prevGrade, spec.Id + " 등급은 서식지 순서대로 올라간다");
+                prevGrade = spec.Grade;
+                // 흔적 길 끝 말고는 나오지 않는다.
+                Assert.IsNull(EncounterRules.Eligibility(spec, h, new VisitContext { ShepherdLevel = ShepherdLevelRules.MaxLevel }), spec.Id);
+                Assert.IsFalse(spec.CanAppear(h, TimeSlot.Day, Weather.Sun), spec.Id);
+                Assert.IsFalse(CollectionRules.SetOf(h).Contains(spec.Id), spec.Id + " 서식지 모으기에 들면 흔적 운에 달린다");
+            }
+            Assert.AreEqual(6, prevGrade, "동굴 우두머리는 ★6 주인");
+            // 우두머리를 다 못 잡아도 전설 노래새 조건(다른 라비 모두)은 채워진다.
+            var caught = new System.Collections.Generic.List<string>();
+            foreach (var s in MonsterCatalog.All.Values) if (!s.IsLegend && !s.IsTrailBoss) caught.Add(s.Id);
+            Assert.IsTrue(EncounterRules.AllFriendsCaught(caught));
+        }
+
+        [Test]
+        public void GradeSixIsHarderThanFive()
+        {
+            var five = GestureRules.ForGrade(5, 110);
+            var six = GestureRules.ForGrade(6, 110);
+            Assert.AreEqual(6, six.Grade);
+            Assert.Greater(six.MinGestures, five.MinGestures);
+            Assert.Greater(six.OffBeatChance, five.OffBeatChance);
+            Assert.Greater(six.WrongPenalty, five.WrongPenalty);
+            Assert.AreEqual(five.Window, six.Window, "판정 폭은 모든 등급이 같다");
+            Assert.AreEqual(11, TameLevelRules.RecommendedLevel(6), "★6 추천 레벨은 재화 표(ShepherdLevelRules)와 같다");
+            for (int g = 1; g <= 6; g++) Assert.AreEqual(ShepherdLevelRules.RecommendedLevel(g), TameLevelRules.RecommendedLevel(g), "★" + g);
         }
 
         [Test]
         public void BossLevelFollowsHabitatUnlockTable()
         {
+            // 해금 레벨 + 2와 우두머리 등급 추천 레벨 중 높은 것(12-18: ★6 동굴 우두머리는 추천 Lv11).
             Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Glade) + 2, TrailBossRules.RequiredLevel(HabitatId.Glade));
-            Assert.AreEqual(ShepherdLevelRules.LevelFor(LevelUnlock.Cave) + 2, TrailBossRules.RequiredLevel(HabitatId.Cave));
+            int cave = Math.Max(ShepherdLevelRules.LevelFor(LevelUnlock.Cave) + 2, ShepherdLevelRules.RecommendedLevel(6));
+            Assert.AreEqual(cave, TrailBossRules.RequiredLevel(HabitatId.Cave));
+            foreach (var h in new[] { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave })
+                Assert.GreaterOrEqual(TrailBossRules.RequiredLevel(h), TameLevelRules.RecommendedLevel(MonsterCatalog.Get(TrailBossRules.SpeciesFor(h)).Grade), h + ": 나오자마자 레벨이 모자라면 안 된다");
             Assert.Less(TrailBossRules.RequiredLevel(HabitatId.Glade), TrailBossRules.RequiredLevel(HabitatId.Spring));
             Assert.Less(TrailBossRules.RequiredLevel(HabitatId.Swamp), TrailBossRules.RequiredLevel(HabitatId.Cave));
         }

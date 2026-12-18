@@ -94,7 +94,8 @@ namespace BrambleSong.Logic
         /// </summary>
         public static List<AbsenceReason> Eligibility(MonsterSpec s, HabitatId habitat, VisitContext ctx)
         {
-            if (s.IsFierce || System.Array.IndexOf(s.Habitats, habitat) < 0) return null;
+            // 흔적 우두머리는 흔적 길 끝(TrailBossRules.SpeciesFor)에서만 나온다: 덤불·흔적·사건 후보에서 뺀다.
+            if (s.IsFierce || s.IsTrailBoss || System.Array.IndexOf(s.Habitats, habitat) < 0) return null;
             // 목동 레벨이 그 등급이 나올 레벨(RegionPlan.AppearLevel)보다 낮으면 아예 숨긴다(흔적도 안 남김).
             // 이른 지역에서 높은 등급 라비를 먼저 만나 테이밍 못 하고 헛걸음하지 않게(사용자 결정 12-18).
             if (!LevelAllows(s, habitat, ctx.ShepherdLevel)) return null;
@@ -123,7 +124,7 @@ namespace BrambleSong.Logic
         public static bool AllFriendsCaught(ICollection<string> caught)
         {
             foreach (var s in MonsterCatalog.All.Values)
-                if (!s.IsLegend && !caught.Contains(s.Id)) return false;
+                if (!s.IsLegend && !s.IsTrailBoss && !caught.Contains(s.Id)) return false; // 우두머리는 전설 조건에 넣지 않는다(흔적 길 운에 달려서)
             return true;
         }
 

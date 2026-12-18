@@ -59,10 +59,34 @@ namespace BrambleSong.Logic
         public const int LevelAboveHabitat = 2;
 
         /// <summary>
-        /// 그 서식지 우두머리가 나오는 목동 레벨. 해금표(ShepherdLevelRules.Table)에서 읽으므로 경험치 곡선이 바뀌어도 따라간다.
-        /// 지금 표: 빈터 Lv3, 샘가 Lv5, 늪 Lv7, 동굴 Lv9.
+        /// 서식지마다 흔적 길 끝에서만 나오는 우두머리 종(사용자 12-18 승인): 그 서식지보다 한 등급 위.
+        /// 빈터 꽃갈기오소리 ★3, 샘가 물안개왜가리 ★4, 늪 달수염메기 ★5, 동굴 수정비늘천산갑 ★6.
+        /// </summary>
+        public static string SpeciesFor(HabitatId habitat)
+        {
+            switch (habitat)
+            {
+                case HabitatId.Spring: return "mistheron";
+                case HabitatId.Swamp: return "mooncatfish";
+                case HabitatId.Cave: return "crystalpangolin";
+                default: return "flowerbadger";
+            }
+        }
+
+        /// <summary>
+        /// 그 서식지 우두머리가 나오는 목동 레벨 = max(서식지 해금 레벨 + 2, 우두머리 등급의 추천 레벨).
+        /// 해금표·추천 레벨 표(ShepherdLevelRules)에서 읽으므로 경험치 곡선이 바뀌어도 따라간다.
+        /// 지금 표: 빈터 Lv3, 샘가 Lv5, 늪 Lv7, 동굴 Lv11(★6 추천 레벨). 추천 레벨보다 낮게 나오면 경계가 빨리 올라 못 깬다.
         /// </summary>
         public static int RequiredLevel(HabitatId habitat)
+        {
+            var spec = MonsterCatalog.Get(SpeciesFor(habitat));
+            int byGrade = spec != null ? ShepherdLevelRules.RecommendedLevel(spec.Grade) : 1;
+            int byHabitat = HabitatLevel(habitat) + LevelAboveHabitat;
+            return byGrade > byHabitat ? byGrade : byHabitat;
+        }
+
+        private static int HabitatLevel(HabitatId habitat)
         {
             LevelUnlock u;
             switch (habitat)
@@ -72,7 +96,7 @@ namespace BrambleSong.Logic
                 case HabitatId.Cave: u = LevelUnlock.Cave; break;
                 default: u = LevelUnlock.Glade; break;
             }
-            return ShepherdLevelRules.LevelFor(u) + LevelAboveHabitat;
+            return ShepherdLevelRules.LevelFor(u);
         }
 
         /// <summary>
@@ -103,9 +127,10 @@ namespace BrambleSong.Logic
             }
         }
 
-        /// <summary>2단계 난이도: 드문(★4) 이상은 보통, 그 아래는 쉬움(리듬게임 초심자도 깰 수 있게).</summary>
+        /// <summary>2단계 난이도: ★6 주인은 어려움, 드문(★4)·★5는 보통, 그 아래는 쉬움(리듬게임 초심자도 깰 수 있게).</summary>
         public static BandDifficulty ConcertDifficulty(int grade)
         {
+            if (grade >= 6) return BandDifficulty.Hard;
             return grade >= 4 ? BandDifficulty.Normal : BandDifficulty.Easy;
         }
 

@@ -1502,3 +1502,20 @@ region.observatory.name	별빛 천문대 숲	Starlit Observatory Woods	星明か
 region.observatory.zone0	반딧길 숲	Firefly Path	ホタルの小道	萤火小径
 region.observatory.zone1	천문대 마당	Observatory Yard	天文台の庭	天文台庭院
 region.observatory.zone2	별자리 언덕	Constellation Hill	星座の丘	星座山丘
+monster.flowerbadger.name	꽃갈기오소리	Flowermane Badger	ハナガミアナグマ	花鬃獾
+monster.flowerbadger.desc	목덜미에 들꽃 갈기가 자라는 빈터의 오소리 우두머리예요.\n흔적을 끝까지 따라온 목동 앞에만 덤불을 헤치고 나와요.\n곁에 있으면 모든 경계가 천천히 올라요.	The badger chief of the glade, with a mane of wildflowers along its neck.\nIt pushes out of the bushes only for a shepherd who follows its trail to the end.\nWith it, all alert rises more slowly.	首すじに野の花のたてがみが育つ、空き地のアナグマの主。\n足あとを最後まで追った羊飼いの前にだけ、茂みをかき分けて出てきます。\nそばにいると、すべての警戒がゆっくり上がります。	脖颈长着野花鬃毛的空地獾首领。\n只在一路追踪足迹到底的牧人面前拨开草丛现身。\n有它在，所有警戒都涨得更慢。
+monster.flowerbadger.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.flowerbadger	들꽃 갈기 흔들기	Wildflower Mane Shake	野花のたてがみ	野花鬃摇
+monster.mistheron.name	물안개왜가리	Mistveil Heron	キリガスミサギ	雾霭鹤
+monster.mistheron.desc	날개 끝이 물안개로 흩어지는 샘가의 왜가리 우두머리예요.\n안개 속에 오래 서 있다가 흔적을 따라온 목동을 내려다봐요.\n곁에 있으면 숨은 라비의 덤불이 멀리서도 흔들려 보여요.	The heron chief of the spring, whose wingtips fade into mist.\nIt stands long in the fog, then looks down at the shepherd who followed its trail.\nWith it, bushes with hidden Labi rustle from far away.	つばさの先が霧に溶ける、泉のサギの主。\n霧の中に長く立ち、足あとを追ってきた羊飼いを見下ろします。\nそばにいると、隠れたラビの茂みが遠くからでも揺れて見えます。	翅尖散成水雾的泉边鹤首领。\n久久站在雾中，俯视追着足迹而来的牧人。\n有它在，远处也能看到藏着拉比的草丛在晃动。
+monster.mistheron.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.mistheron	물안개 날개	Mist Wings	霧のつばさ	雾霭之翼
+monster.mooncatfish.name	달수염메기	Moonwhisker Catfish	ツキヒゲナマズ	月须鲶
+monster.mooncatfish.desc	등에 달무늬가 박힌 늪의 늙은 메기 우두머리예요.\n버들가지 같은 긴 수염으로 진흙 바닥의 소리를 들어요.\n곁에 있으면 늪에서 경계가 절반만 올라요.	The old catfish chief of the swamp, with moon-shaped spots on its back.\nIt listens to the muddy bottom with long whiskers like willow twigs.\nWith it, alert rises only half as fast in the swamp.	背中に月の模様がある、沼の年老いたナマズの主。\n柳の枝のような長いひげで、泥の底の音を聞きます。\nそばにいると、沼では警戒が半分しか上がりません。	背上嵌着月纹的沼泽老鲶鱼首领。\n用柳枝般的长须聆听泥底的声音。\n有它在，在沼泽里警戒只涨一半。
+monster.mooncatfish.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
+boss.skill.mooncatfish	달무늬 물결	Moonspot Ripple	月もようの波紋	月纹涟漪
+monster.crystalpangolin.name	수정비늘천산갑	Crystalscale Pangolin	ショウセンザンコウ	晶鳞穿山甲
+monster.crystalpangolin.desc	온몸이 수정 비늘로 덮인 동굴 깊은 곳의 주인이에요.\n비늘이 부딪는 소리가 굴 전체에 맑게 울려요.\n곁에 있으면 박자 판정이 넉넉해져요.	The master of the deep cave, covered all over in crystal scales.\nThe clink of its scales rings clear through the whole cave.\nWith it, timing windows get wider.	全身が水晶のうろこにおおわれた、洞くつの奥の主。\nうろこがふれ合う音が、洞くつじゅうに澄んで響きます。\nそばにいると、リズムの判定がゆるくなります。	全身覆盖水晶鳞片的洞穴深处之主。\n鳞片相碰的声音清亮地回荡在整个洞穴。\n有它在，节拍判定更宽松。
+monster.crystalpangolin.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+boss.skill.crystalpangolin	수정 비늘 울림	Crystal Scale Chime	水晶うろこの響き	晶鳞鸣响
+dex.boss	흔적 우두머리	Trail Chief	足あとの主	足迹首领

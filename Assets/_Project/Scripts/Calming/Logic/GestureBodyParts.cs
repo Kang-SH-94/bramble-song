@@ -38,6 +38,11 @@ namespace BrambleSong.Logic
             { "hawk",      new[] { null, "wing", "beak", null, null, null, null, "throat" } },
             { "owl",       new[] { null, "wing", "beak", null, null, null, null, "throat" } },
             { "wisp",      new[] { "trail", "flame", "glow", "face", null, null, null, null } },
+            // 흔적 우두머리(12-18)
+            { "flowerbadger",    new[] { null, "claw", null, null, null, null, null, null } },
+            { "mistheron",       new[] { null, "wing", "beak", null, "legs", null, null, "throat" } },
+            { "mooncatfish",     new[] { null, "fin", "whiskers", null, "gills", null, null, "bubbles" } },
+            { "crystalpangolin", new[] { null, "claw", "nose", null, null, null, "shell", null } },
         };
 
         [NoAutoStaticsCleanup] // 종마다 늘 같은 값을 만드는 캐시라 빠른 Play에서 남아도 된다
