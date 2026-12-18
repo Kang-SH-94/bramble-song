@@ -50,6 +50,10 @@ namespace BrambleSong
         public static readonly Color NoticeWarnEdge = new Color32(214, 106, 62, 255);
         public static readonly Color NoticeRewardEdge = new Color32(222, 170, 40, 255);
         public static readonly Color NoticeTrailEdge = new Color32(98, 160, 84, 255);
+        /// <summary>루미(색 다른 변종) 표 바탕(밝은 민트, 글씨는 어두운 KeyText). 금빛 "새 친구" 표와 구분된다.</summary>
+        public static readonly Color LumiBadge = new Color32(150, 225, 205, 255);
+        /// <summary>루미 오로라 색 세 가지(민트·하늘·연보라). 결과 창 그림 뒤 띠에 쓴다. 세계의 빛 알갱이(LumiMotes)와 같은 색.</summary>
+        public static readonly Color LumiAurora0 = new Color32(150, 245, 215, 255), LumiAurora1 = new Color32(170, 210, 255, 255), LumiAurora2 = new Color32(215, 185, 255, 255);
         public static readonly Color StripFill = new Color32(16, 22, 19, 215);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
         public static readonly Color StageBack = new Color32(30, 24, 34, 255);

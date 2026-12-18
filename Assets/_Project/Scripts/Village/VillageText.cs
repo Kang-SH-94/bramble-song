@@ -41,7 +41,7 @@ namespace BrambleSong.Village
                 case BuildingId.Workshop:
                     return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "악기를 손봐서 박자 판정이 넉넉해져요");
                 case BuildingId.Nursery:
-                    return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "변종이 나올 확률 +{0}%",
+                    return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "루미가 나올 확률 +{0}%",
                         UnityEngine.Mathf.RoundToInt((float)(BuildingRules.VariantBonus(level) * 100)));
                 case BuildingId.Stage:
                     return Format(key, "라비 악단 {0}자리", BandRules.SeatCount(level));

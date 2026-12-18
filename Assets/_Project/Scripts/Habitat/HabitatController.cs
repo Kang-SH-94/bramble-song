@@ -1513,8 +1513,12 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 아래 ResetStatics가 Play마다 되돌린다(빠른 Play, 작업 규칙)
         public static bool DevForceMeteor;
 
+        /// <summary>시험용(F12): 켜 두면 테이밍한 라비가 늘 루미(색 다른 변종)가 된다. 결과 창 털빛 연출·빛 알갱이 확인용.</summary>
+        [NoAutoStaticsCleanup] // 아래 ResetStatics가 Play마다 되돌린다(빠른 Play, 작업 규칙)
+        public static bool DevForceLumi;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { DevForceMeteor = false; }
+        private static void ResetStatics() { DevForceMeteor = false; DevForceLumi = false; }
 
         private void DecideTrailBoss(BushSpot den)
         {
@@ -2697,7 +2701,7 @@ namespace BrambleSong
             var spec = CalmSpec;
             var s = Session;
             bool fierce = ActiveBush == null;
-            bool variant = random.NextDouble() < RanchRules.WildVariantChance;
+            bool variant = random.NextDouble() < RanchRules.WildVariantChance || DevForceLumi; // DevForceLumi: 시험 키 F12
             // 흔적 길 끝 라비(흔적 우두머리): 색 다른 확률은 평소대로(사용자 12-17 "이로치는 더 희귀하게"),
             // 대신 능력치가 센 개체로 남는다(TrailBossRules.ApplyStats). 흔적 길 덤 노래는 그대로.
             bool trailDen = ActiveBush != null && ActiveBush.IsTrailDen;
@@ -2733,7 +2737,7 @@ namespace BrambleSong
             res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "새 친구"
             if (!res.RanchFull)
             {
-                summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
+                summary.Caught.Add(variant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(spec.Id)) : HintText.MonsterName(spec.Id)); // 루미(색 다른 변종)는 이름 뒤에 표시(★는 등급 별과 헷갈려 뺐다)
                 summary.CaughtIds.Add(spec.Id);
                 summary.CaughtVariant.Add(variant);
                 summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
@@ -3392,7 +3396,7 @@ namespace BrambleSong
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
-        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동.
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동, F10 우두머리 조건 무시, F11 별똥별, F12 루미.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -3441,6 +3445,12 @@ namespace BrambleSong
                 // 별빛 숲 시험: 다음 보통 구역(1·3구역)에 별똥별이 꼭 떨어지게(시간·레벨 무시). 한 번 더 누르면 끈다.
                 DevForceMeteor = !DevForceMeteor;
                 Say(DevForceMeteor ? "[시험] 다음에 들어가는 1·3구역에 별똥별이 떨어져요." : "[시험] 별똥별을 평소대로(밤·Lv·확률) 정해요.");
+            }
+            if (k.f12Key.wasPressedThisFrame)
+            {
+                // 루미 시험: 켜 두면 테이밍한 라비가 늘 루미가 된다. 한 번 더 누르면 끈다.
+                DevForceLumi = !DevForceLumi;
+                Say(DevForceLumi ? "[시험] 이제 테이밍한 라비는 루미가 돼요." : "[시험] 루미를 평소 확률로 정해요.");
             }
             if (k.f7Key.wasPressedThisFrame)
             {

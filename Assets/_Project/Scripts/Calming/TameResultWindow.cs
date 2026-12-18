@@ -101,7 +101,7 @@ namespace BrambleSong
             rhythmTitle = Hud.Text("tame.result.rhythm", "연주 결과");
             gotTitle = Hud.Text("tame.result.got", "받은 것");
             newBadge = Hud.Text("visit.result.new", "새 친구");
-            variantBadge = m.IsVariant ? Hud.Text("result.variant", "★ 반짝이") : null;
+            variantBadge = m.IsVariant ? Hud.Text("result.variant", "루미") : null;
             desc = r.RanchFull
                 ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.")
                 : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
@@ -237,6 +237,10 @@ namespace BrambleSong
             float baseY = sec.y + 144 * s;
             // 뒤의 은은한 빛(사나운 라비는 보랏빛) + 받침 풀밭
             ResultFx.Glow(new Rect(sec.x + 16 * s, sec.y + 4 * s, sec.width - 32 * s, baseY - sec.y + 8 * s), res.Fierce ? new Color32(170, 150, 230, 255) : UiSkin.Accent, (float)pop);
+            // 루미: 털빛이 다 바뀐 뒤 그림 뒤에 오로라 띠가 천천히 흐른다(승인 시안 lumi-result).
+            bool lumi = res.Monster.IsVariant;
+            float wipe = lumi && LumiPortraitRules.Enabled ? (float)LumiPortraitRules.Wipe(t) : (lumi ? 1f : -1f);
+            if (lumi) DrawAurora(sec, baseY, s, t, (float)LumiPortraitRules.Band(t));
             UiSkin.Fill(new Rect(sec.x + 56 * s, baseY - 3 * s, sec.width - 112 * s, 8 * s), ResultFx.Ground);
             UiSkin.Fill(new Rect(sec.x + 64 * s, baseY - 5 * s, sec.width - 128 * s, 2 * s), ResultFx.Ground);
             // 그림은 칸 안에만(튀어나와도 1배를 넘지 않는다: 다녀왔어요 창에서 창 밖으로 나간 지적)
@@ -244,7 +248,17 @@ namespace BrambleSong
             float size = Mathf.Min(196 * s, maxH / 0.8f, sec.width - 24 * s);
             float k = Mathf.Min(1f, (float)VisitResultRules.Pop(pop));
             float w = size * k, hh = size * 0.8f * k;
+            RabiPortrait.SetLumiWipe(lumi ? wipe : -1f);
             RabiPortrait.Draw(new Rect(sec.center.x - w / 2, baseY - hh, w, hh), res.Spec.Id, t, PortraitReaction.None, 0f, false, PortraitMotion.SeedOf(res.Spec.Id), PortraitPoseKind.Happy);
+            RabiPortrait.SetLumiWipe(-1f); // 다른 화면의 그림에 남지 않게 바로 끈다
+            // 털빛이 바뀌는 동안 바뀌는 자리에 은은한 빛줄이 아래에서 위로 지나간다.
+            if (wipe > 0f && wipe < 1f && RabiPortrait.LastWholeRect.width > 0f)
+            {
+                var pr = RabiPortrait.LastWholeRect;
+                float ly = pr.yMax - pr.height * wipe;
+                ResultFx.Glow(new Rect(pr.x + pr.width * 0.1f, ly - 5 * s, pr.width * 0.8f, 10 * s), UiSkin.LumiAurora0, 1f);
+                ResultFx.Glow(new Rect(pr.x + pr.width * 0.2f, ly - 2 * s, pr.width * 0.6f, 4 * s), Color.white, 1f);
+            }
             if (pop < 1) return;
 
             // 이름(둥근 글꼴) + Lv 표
@@ -258,10 +272,10 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(lr.x + s, lr.y + s, lr.width - 2 * s, lr.height - 2 * s), UiSkin.SectionFill);
             UiSkin.Label(lr, level, ls, UiSkin.Accent);
 
-            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 반짝이면 그 아래 "★ 반짝이"
+            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 루미(색 다른 변종)면 그 아래 "루미"
             float by = sec.y + 8 * s;
             if (res.IsNew) by = Badge(sec.xMax - 8 * s, by, newBadge, s) + 2 * s;
-            if (variantBadge != null) Badge(sec.xMax - 8 * s, by, variantBadge, s);
+            if (variantBadge != null && wipe >= 1f) Badge(sec.xMax - 8 * s, by, variantBadge, s, UiSkin.LumiBadge);
 
             // 능력치 칩 3개(하트=체력, 발=힘, 깃털=빠르기)
             float cw = 64 * s, gap = 6 * s;
@@ -287,13 +301,43 @@ namespace BrambleSong
         /// <summary>오른쪽 끝을 맞춘 금빛 표. 아래 끝 y를 돌려준다.</summary>
         private static float Badge(float right, float y, string text, float s)
         {
+            return Badge(right, y, text, s, UiSkin.Accent);
+        }
+
+        /// <summary>오른쪽 끝을 맞춘 색 표(루미는 민트). 밝은 칸이라 글씨는 어두운 KeyText.</summary>
+        private static float Badge(float right, float y, string text, float s, Color fill)
+        {
             var bs = Hud.Style(11, TextAnchor.MiddleCenter);
             float bw = Hud.TextWidth(text, bs) + 12 * s;
             var br = new Rect(Mathf.Round(right - bw), y, bw, 16 * s);
-            UiSkin.Fill(br, UiSkin.Accent);
+            UiSkin.Fill(br, fill);
             UiSkin.Label(br, text, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨(작업 규칙 10번 UI)
             return br.yMax;
         }
+
+        /// <summary>
+        /// 루미 그림 뒤 오로라 띠: 부드러운 빛 덩이 몇 개가 물결 자리로 놓이고 색이 천천히 돈다.
+        /// 번쩍이지 않게 짙기는 Band(0~1)로 천천히 올리고 빛 덩이 자체도 옅다(ResultFx.Glow 0.32배).
+        /// </summary>
+        private static void DrawAurora(Rect sec, float baseY, float s, float t, float band)
+        {
+            if (band <= 0f) return;
+            float x0 = sec.x + 24 * s, x1 = sec.xMax - 24 * s, midY = baseY - 74 * s;
+            for (int i = 0; i < AuroraBlobs; i++)
+            {
+                float f = i / (float)(AuroraBlobs - 1);
+                float cx = Mathf.Lerp(x0, x1, f);
+                float cy = midY + Mathf.Sin(f * 5f + t * 1.2f) * 14 * s;
+                float hue = Mathf.Repeat(f * 1.5f + t * 0.25f, 3f); // 0~3: 민트 → 하늘 → 연보라 → 민트
+                var col = hue < 1f ? Color.Lerp(UiSkin.LumiAurora0, UiSkin.LumiAurora1, hue)
+                        : hue < 2f ? Color.Lerp(UiSkin.LumiAurora1, UiSkin.LumiAurora2, hue - 1f)
+                        : Color.Lerp(UiSkin.LumiAurora2, UiSkin.LumiAurora0, hue - 2f);
+                ResultFx.Glow(new Rect(cx - 26 * s, cy - 40 * s, 52 * s, 80 * s), col, band * 0.9f);
+            }
+        }
+
+        /// <summary>오로라 띠의 빛 덩이 수.</summary>
+        private const int AuroraBlobs = 7;
 
         private static void DrawRhythm(Rect sec, float s, float t)
         {

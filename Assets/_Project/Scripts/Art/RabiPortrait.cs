@@ -71,6 +71,23 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static bool LastFacesRight { get; private set; }
 
+        // 루미(색 다른 변종) 털빛: 테이밍 결과 창이 기쁨 자세를 아래에서 위로 루미 색으로 바꿔 보여 준다(LumiPortraitRules).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Sprite lumiHappy;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool lumiTried;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float lumiWipe = -1f;
+        /// <summary>마지막으로 그린 자세 그림 한 장의 화면 칸(루미 빛줄을 그 위에 그린다). 없으면 너비 0.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static Rect LastWholeRect { get; private set; }
+
+        /// <summary>
+        /// 다음 Draw 한 번에 기쁨 자세를 루미 털빛으로 아래에서 wipe(0~1)만큼 바꿔 그린다. 음수면 끈다.
+        /// 결과 창이 Draw 바로 앞에서 부르고, 바로 뒤에 -1로 되돌린다(다른 화면 그림에 남지 않게).
+        /// </summary>
+        public static void SetLumiWipe(float wipe) { lumiWipe = wipe; }
+
         /// <summary>PortraitPoseKind 개수(Side 포함).</summary>
         private const int PoseCount = 6;
         /// <summary>숨 쉴 때 자세 그림이 위로 늘어나는 비율(부위가 없어 몸통만 따로 못 움직이니 통째로 아주 조금).</summary>
@@ -97,6 +114,10 @@ namespace BrambleSong
             headBounds = default;
             hasHeadBounds = false;
             squash = 0f;
+            lumiHappy = null; // 그림 자체는 PortraitPngLoader.ReleaseAll이 지운다
+            lumiTried = false;
+            lumiWipe = -1f;
+            LastWholeRect = default;
             LastHeadTop = Vector2.zero;
             LastHeadWidth = 0f;
             LastFacesRight = true;
@@ -142,7 +163,9 @@ namespace BrambleSong
         public static void Draw(Rect box, string id, float time, PortraitReaction reaction, float reactionAge, bool silhouette, int facingSeed, PortraitPoseKind poseKind, float hitSquash)
         {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(id)) return; // 그림은 Repaint 때만(Layout 때 두 번 그리지 않게)
+            float wantLumi = lumiWipe; // 종이 바뀌면 Load가 값을 되돌리므로 잠깐 쥐었다가 다시 넣는다
             Load(id);
+            lumiWipe = wantLumi;
             squash = hitSquash;
             float facing = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
             mirrorX = box.center.x;
@@ -174,13 +197,13 @@ namespace BrambleSong
             // 정면 그림은 좌우로 뒤집으면 어색하다(눈·무늬 자리가 바뀐다): 늘 그대로.
             sx = kind == PortraitPoseKind.Front ? 1f : facing;
             var sp = poseSprites[(int)kind];
-            if (kind != PortraitPoseKind.Side && sp != null) DrawWhole(box, sp, p);
+            if (kind != PortraitPoseKind.Side && sp != null) DrawWhole(box, sp, p, kind == PortraitPoseKind.Happy ? LumiSprite() : null);
             else if (layered) DrawLayered(box, p);
             else DrawFallback(box, p, time, reaction, age);
         }
 
         /// <summary>자세 그림 한 장: 숨은 위로 아주 조금 늘이고, 뛰기·떨기는 그림 전체를 옮긴다. 발밑은 칸 바닥에 붙인다.</summary>
-        private static void DrawWhole(Rect box, Sprite sp, PortraitPose p)
+        private static void DrawWhole(Rect box, Sprite sp, PortraitPose p, Sprite lumi)
         {
             var tr = sp.textureRect;
             u = PortraitMotion.MotionUnit(tr.height, true);
@@ -194,6 +217,9 @@ namespace BrambleSong
             float x = x0 + (w - ww) / 2 + p.AllX * u * k;
             float y = box.yMax - hh - p.AllY * u * k;
             BlitRect(sp, x, y, ww, hh);
+            // 루미: 같은 자리에 털빛을 바꾼 그림을 아래에서 wipe만큼 덮는다(같은 크기 그림이라 꼭 겹친다).
+            if (lumi != null && lumiWipe > 0f) BlitRect(lumi, x, y, ww, hh, Mathf.Min(1f, lumiWipe));
+            LastWholeRect = new Rect(x, y, ww, hh);
             NoteHead(x, y, ww / tr.width, hh / tr.height);
         }
 
@@ -319,10 +345,18 @@ namespace BrambleSong
 
         private static void BlitRect(Sprite sp, float x, float y, float w, float h)
         {
+            BlitRect(sp, x, y, w, h, 1f);
+        }
+
+        /// <summary>그림의 아래쪽 bottomPart(0~1)만 그린다. 텍스처 좌표는 아래가 0이라 아래 줄부터 자른다.</summary>
+        private static void BlitRect(Sprite sp, float x, float y, float w, float h, float bottomPart)
+        {
             var tex = sp.texture;
-            if (tex == null) return;
+            if (tex == null || bottomPart <= 0f) return;
             var tr = sp.textureRect;
-            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height * bottomPart);
+            y += h * (1f - bottomPart);
+            h *= bottomPart;
             // 보는 쪽(sx): 칸 가운데 세로줄을 기준으로 좌우를 접는다. 음수면 텍스처 좌표를 뒤집어 그린다(그림을 따로 두지 않는다).
             float a = mirrorX + (x - mirrorX) * sx, b = mirrorX + (x + w - mirrorX) * sx;
             if (sx < 0) uv = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
@@ -407,6 +441,18 @@ namespace BrambleSong
             string folder = "RabiPoses/" + id + "/";
             for (int i = 1; i < PoseCount; i++)
                 poseSprites[i] = PortraitPngLoader.Load(folder + PortraitPoseRules.FileName((PortraitPoseKind)i));
+        }
+
+        /// <summary>루미 털빛 기쁨 자세(켜져 있을 때 처음 한 번 만든다). 없거나 끈 경우 null.</summary>
+        private static Sprite LumiSprite()
+        {
+            if (lumiWipe <= 0f || !LumiPortraitRules.Enabled || cachedId == null) return null;
+            if (!lumiTried)
+            {
+                lumiTried = true;
+                lumiHappy = PortraitPngLoader.LoadLumi("RabiPoses/" + cachedId + "/" + PortraitPoseRules.FileName(PortraitPoseKind.Happy), cachedId);
+            }
+            return lumiHappy;
         }
 
         private static void LoadFallback(string id)

@@ -134,7 +134,7 @@ namespace BrambleSong.Village
                 case MilestoneId.Serenades10: return VillageText.Format("milestone.serenades", "저녁 연주 {0}번 하기", target);
                 case MilestoneId.FriendsAll: return VillageText.Format("milestone.friends_all", "이웃 넷 모두와 ♥{0}", FriendshipRules.HeartsPerGift);
                 case MilestoneId.BestFriend: return VillageText.Format("milestone.best_friend", "이웃 한 명과 ♥{0}", target);
-                case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "금빛 변종 라비 키우기");
+                case MilestoneId.FirstVariant: return VillageText.Get("milestone.variant", "루미 라비 키우기");
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return VillageText.Format("milestone.requests", "의뢰 {0}개 마치기", target);
                 case MilestoneId.SpeciesAll: return VillageText.Format("milestone.species_all", "순한 라비 {0}종 모두와 친해지기", target);

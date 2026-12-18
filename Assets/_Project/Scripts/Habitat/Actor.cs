@@ -108,7 +108,7 @@ namespace BrambleSong
             a.body = b.AddComponent<SpriteRenderer>();
             a.body.sprite = SpriteRegistry.Frame(spriteKey, "idle", 0);
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
-            if (spriteKey.EndsWith(".variant")) BrambleSong.Art.VariantSparkle.Attach(a.body);
+            if (spriteKey.EndsWith(".variant")) BrambleSong.Art.LumiMotes.Attach(a.body); // 루미 빛 알갱이
             // 별라비(별 속성)는 몸 둘레를 도는 큰 별 반짝임(사용자 12-18 "반짝임은 별라비 쪽으로").
             BrambleSong.Art.StarLabiSparkle.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             // 이름에 맞는 동작 이펙트(걷기·공격 때만). 이펙트가 없는 종이나 목동이면 null.
