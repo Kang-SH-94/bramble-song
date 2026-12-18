@@ -519,8 +519,13 @@ namespace BrambleSong.Village
             float w = Mathf.Round(bubbleWidth + 14 * s), h = Mathf.Round(bubbleHeight + 10 * s);
             float bx = Mathf.Clamp(anchor.x - w / 2, rect.x + 4 * s, rect.xMax - w - 4 * s);
             var box = new Rect(Mathf.Round(bx), Mathf.Round(anchor.y - h), w, h);
-            Hud.Box(box, 0.92f);
+            // 머리 위 말풍선은 서식지 알림과 같은 크림 판·금빛 테·진한 글씨(사용자 12-19).
+            UiSkin.NoticeBubble(box, s, UiSkin.NoticeEdge);
+            UiSkin.NoticeTail(box, Mathf.Round(Mathf.Clamp(anchor.x, box.x + 6 * s, box.xMax - 6 * s)), false, s, UiSkin.NoticeEdge);
+            var tc = st.normal.textColor;
+            st.normal.textColor = UiSkin.NoticeText;
             Hud.Label(new Rect(box.x + 7 * s, box.y + 5 * s, bubbleWidth, bubbleHeight), bubbleText, st);
+            st.normal.textColor = tc;
         }
 
         private int NearestSpot(float x, float y)

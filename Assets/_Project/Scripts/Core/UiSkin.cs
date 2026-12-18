@@ -42,6 +42,14 @@ namespace BrambleSong
         public static readonly Color KeyFaceHover = new Color32(255, 248, 224, 255);
         public static readonly Color KeyShade = new Color32(176, 156, 120, 255);
         public static readonly Color KeyText = new Color32(46, 32, 20, 255);
+        // 머리 위 알림 말풍선(사용자 12-19 승인 시안 "별똥별이 떨어졌어요!"): 크림 판 + 금빛 테 + 진한 글씨. 어두운 밤 화면에서도 잘 읽힌다.
+        public static readonly Color NoticeFill = new Color32(250, 238, 200, 240);
+        public static readonly Color NoticeEdge = new Color32(206, 160, 60, 255);
+        public static readonly Color NoticeText = new Color32(60, 40, 20, 255);
+        // 알림 갈래별 테 색(크림 판 위에서 보이게 조금 진하게): 경고 주황, 특수 보상 금빛, 흔적 초록.
+        public static readonly Color NoticeWarnEdge = new Color32(214, 106, 62, 255);
+        public static readonly Color NoticeRewardEdge = new Color32(222, 170, 40, 255);
+        public static readonly Color NoticeTrailEdge = new Color32(98, 160, 84, 255);
         public static readonly Color StripFill = new Color32(16, 22, 19, 215);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
         public static readonly Color StageBack = new Color32(30, 24, 34, 255);
@@ -234,6 +242,35 @@ namespace BrambleSong
             Fill(new Rect(r.x + px, r.y + px, r.width - 2 * px, r.height - 2 * px), Wood);
             Fill(new Rect(r.x + 2 * px, r.y + px, r.width - 4 * px, px), WoodLight);
             Fill(new Rect(r.x + 2 * px, r.y + 2 * px, r.width - 4 * px, r.height - 4 * px), fill);
+        }
+
+        /// <summary>
+        /// 머리 위 알림 말풍선 판: 모서리를 깎은 크림 판 + 2px 테(edge 색). 판 자리는 HudZones에 적는다.
+        /// </summary>
+        public static void NoticeBubble(Rect r, float px, Color edge)
+        {
+            HudZones.Mark(r);
+            float e = 2 * px;
+            // 테: 모서리 한 칸씩 깎아 둥글게 보이게
+            Fill(new Rect(r.x + px, r.y, r.width - 2 * px, r.height), edge);
+            Fill(new Rect(r.x, r.y + px, r.width, r.height - 2 * px), edge);
+            Fill(new Rect(r.x + e, r.y + e, r.width - 2 * e, r.height - 2 * e), NoticeFill);
+            Fill(new Rect(r.x + e + px, r.y + e - px, r.width - 2 * e - 2 * px, px), NoticeFill);
+            Fill(new Rect(r.x + e + px, r.yMax - e, r.width - 2 * e - 2 * px, px), NoticeFill);
+        }
+
+        /// <summary>말풍선 꼬리(가운데 x = tx). below면 판 위쪽(판이 물건 아래에 있음), 아니면 판 아래쪽으로 내민다.</summary>
+        public static void NoticeTail(Rect r, float tx, bool below, float px, Color edge)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                float w = (6 - 2 * k) * px;
+                float ty = below ? r.y - (k + 1) * px : r.yMax + k * px;
+                Fill(new Rect(tx - w / 2 - px, ty, w + 2 * px, px), edge);
+                if (w > 0) Fill(new Rect(tx - w / 2, ty, w, px), NoticeFill);
+            }
+            // 판 테와 꼬리가 만나는 자리는 판 색으로 이어 붙인다(꼬리가 판에 붙어 보이게)
+            Fill(new Rect(tx - 3 * px, below ? r.y : r.yMax - 2 * px, 6 * px, 2 * px), NoticeFill);
         }
 
         /// <summary>이 높이(논리 픽셀)보다 낮은 칸은 얇은 테를 쓴다.</summary>
