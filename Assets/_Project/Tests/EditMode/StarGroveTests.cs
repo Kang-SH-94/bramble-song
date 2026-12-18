@@ -239,6 +239,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void TestKeyForcesAMeteorOnlyInNormalZones()
+        {
+            var ctx = Ctx(1, TimeSlot.Morning, 1);
+            ctx.ForceMeteor = true;
+            Assert.IsTrue(StarGroveRules.MeteorFalls(HabitatCatalog.Zone(HabitatId.Glade, 0), ctx), "시험 키면 아침·Lv1에도 떨어져요");
+            Assert.IsFalse(StarGroveRules.MeteorFalls(HabitatCatalog.Zone(HabitatId.Glade, HabitatEventRules.RoamingZone), ctx), "2구역은 시험 키여도 안 떨어져요");
+            Assert.IsFalse(StarGroveRules.MeteorFalls(HabitatCatalog.Zone(HabitatId.Glade, StarGroveRules.FirstZone), ctx), "숲 안에는 안 떨어져요");
+            var g0 = HabitatCatalog.Zone(HabitatId.Glade, 0);
+            Assert.AreEqual(HabitatEventKind.StarMeteor, HabitatEventRules.Plan(g0, HabitatLayout.Generate(g0), ctx, new List<GridPoint>()).Kind);
+        }
+
+        [Test]
         public void KeyLabiExistsAndIsAStarLabi()
         {
             Assert.IsNotNull(MonsterCatalog.Get(StarGroveRules.KeyLabi));

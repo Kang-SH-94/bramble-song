@@ -55,6 +55,8 @@ namespace BrambleSong.Logic
         public int Zone = -1;
         /// <summary>목동 레벨. 첫 서식지는 낮은 레벨에서 사나운 라비가 안 나온다(FierceGateRules). 기본값은 최대라 따지지 않는다.</summary>
         public int ShepherdLevel = ShepherdLevelRules.MaxLevel;
+        /// <summary>시험용(F11): 보통 구역에 들어가면 시간·레벨·확률과 상관없이 별똥별이 떨어진다.</summary>
+        public bool ForceMeteor;
         /// <summary>이 지역에서 흔적을 읽은 라비. 고를 때 무게가 TraceRestRules.TracedWeight배(사용자 요청).</summary>
         public ICollection<string> TracedSpecies = new List<string>();
     }

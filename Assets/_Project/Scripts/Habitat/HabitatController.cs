@@ -7,6 +7,7 @@ using BrambleSong.Logic.Sound;
 using BrambleSong.Guide;
 using BrambleSong.Logic;
 using BrambleSong.Village;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace BrambleSong
@@ -1508,6 +1509,13 @@ namespace BrambleSong
         // 시험용(F10): 우두머리 출현 조건 무시. 에디터·개발 빌드의 시험 키로만 켠다.
         private bool devBossAnyway;
 
+        /// <summary>시험용(F11): 켜 두면 다음에 들어가는 보통 구역(1·3구역)에 별똥별이 꼭 떨어진다. 구역을 옮기면 화면을 새로 만들어 static에 둔다.</summary>
+        [NoAutoStaticsCleanup] // 아래 ResetStatics가 Play마다 되돌린다(빠른 Play, 작업 규칙)
+        public static bool DevForceMeteor;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { DevForceMeteor = false; }
+
         private void DecideTrailBoss(BushSpot den)
         {
             den.IsBossDen = false;
@@ -1884,6 +1892,7 @@ namespace BrambleSong
             ctx.FledToday = root.Day.FledToday;
             ctx.CaughtSpecies = CaughtSpecies(save);
             ctx.ShepherdLevel = ShepherdLevelRules.Level(save);
+            ctx.ForceMeteor = DevForceMeteor;
             return ctx;
         }
 
@@ -3426,6 +3435,12 @@ namespace BrambleSong
                 devBossAnyway = !devBossAnyway;
                 Say(devBossAnyway ? "[시험] 우두머리 출현 조건을 무시해요." : "[시험] 우두머리 출현 조건을 다시 따져요.");
                 if (Trail != null && Trail.Finished) DecideTrailBoss(Bushes[Trail.Plan.DenSpotIndex]);
+            }
+            if (k.f11Key.wasPressedThisFrame)
+            {
+                // 별빛 숲 시험: 다음 보통 구역(1·3구역)에 별똥별이 꼭 떨어지게(시간·레벨 무시). 한 번 더 누르면 끈다.
+                DevForceMeteor = !DevForceMeteor;
+                Say(DevForceMeteor ? "[시험] 다음에 들어가는 1·3구역에 별똥별이 떨어져요." : "[시험] 별똥별을 평소대로(밤·Lv·확률) 정해요.");
             }
             if (k.f7Key.wasPressedThisFrame)
             {

@@ -29,8 +29,11 @@ namespace BrambleSong.Logic
 
         /// <summary>밤에 보통 구역(1·3구역)에 들어갈 때 별똥별이 떨어질 확률. 밤에 구역 두셋을 돌면 셋에 하나쯤 본다.</summary>
         public const double MeteorChance = 0.15;
-        /// <summary>별똥별이 떨어지기 시작하는 목동 레벨. 열쇠 라비(반딧불사슴)가 사는 샘가가 열리는 레벨과 같다.</summary>
-        public const int MinLevel = 3;
+        /// <summary>
+        /// 별똥별이 떨어지기 시작하는 목동 레벨 = 별 지역(8번째 지역)이 열리는 레벨(사용자 12-18 "별빛 숲은 Lv15부터", 기획서).
+        /// 미루의 귀띔도 이때부터라 그 전에 반딧불사슴을 길들여 두면 전설을 듣는 순간 바로 가락을 배운다.
+        /// </summary>
+        public static int MinLevel { get { return ShepherdLevelRules.RegionLevels[ShepherdLevelRules.RegionLevels.Length - 1]; } }
         /// <summary>별똥별 곁에서 별 조각을 줍는 거리(타일).</summary>
         public const double PickRange = 2.5;
 
@@ -67,9 +70,11 @@ namespace BrambleSong.Logic
         {
             if (!Enabled || habitat == null || ctx == null) return false;
             if (habitat.Map == null) return false; // 구역이 아닌 옛 한 판(구역을 끈 경우)에는 숲 구역이 이어지지 않는다
-            if (ctx.Time != TimeSlot.Night || IsGroveZone(habitat.Zone)) return false;
+            if (IsGroveZone(habitat.Zone)) return false;
             // 2구역은 늘 라비가 돌아다니는 구역(밤엔 반딧불 합창)이라 별똥별이 그 자리를 빼앗지 않는다.
-            if (habitat.Map != null && habitat.Zone == HabitatEventRules.RoamingZone) return false;
+            if (habitat.Zone == HabitatEventRules.RoamingZone) return false;
+            if (ctx.ForceMeteor) return true; // 시험용(F11): 시간·레벨·확률 무시
+            if (ctx.Time != TimeSlot.Night) return false;
             if (ctx.ShepherdLevel < MinLevel) return false;
             var rng = new SeededRandom(EncounterRules.Mix(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 53 + habitat.Zone * 7121 + 4049));
             return rng.NextDouble() < MeteorChance;
