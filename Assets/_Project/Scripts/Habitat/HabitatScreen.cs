@@ -577,6 +577,7 @@ namespace BrambleSong
             var log = ctrl.Notices;
             float now = ctrl.Elapsed;
             var st = Hud.Style(11);
+            var noticeText0 = st.normal.textColor; // 같이 쓰는 글 모양이라 그린 뒤 글 색을 되돌린다
             var c0 = GUI.color;
             for (int i = 0; i < log.Count; i++)
             {
@@ -596,22 +597,18 @@ namespace BrambleSong
                 // 먼저 그린 말풍선 자리를 적는다: 같은 자리 근처 알림끼리 겹쳐 쌓이지 않고 위·아래로 비킨다(꼬리 칸 포함).
                 avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
                 GUI.color = new Color(1, 1, 1, a);
-                Hud.Box(r, 0.8f);
-                // 경고(주황)·특수 보상(금빛)·흔적(초록) 말풍선은 위에 색 띠를 둘러 단순 알림과 구분한다(오른쪽 아래라 놓친 지적).
-                if (n.Tone != NoticeTone.Plain)
-                {
-                    var band = n.Tone == NoticeTone.Warn ? UiSkin.Warn : n.Tone == NoticeTone.Reward ? UiSkin.Accent : UiSkin.Good;
-                    UiSkin.Fill(new Rect(r.x + 2 * s, r.y + 2 * s, r.width - 4 * s, 2 * s), band);
-                }
+                // 크림 판 + 금빛 테 + 진한 글씨(사용자 12-19 "머리 위 알림은 시안 말풍선으로"). 경고(주황)·특수 보상(금빛)·흔적(초록)은
+                // 테 색으로 단순 알림과 구분한다(오른쪽 아래라 놓친 지적).
+                var edge = n.Tone == NoticeTone.Warn ? UiSkin.NoticeWarnEdge : n.Tone == NoticeTone.Reward ? UiSkin.NoticeRewardEdge
+                    : n.Tone == NoticeTone.Plain ? UiSkin.NoticeEdge : UiSkin.NoticeTrailEdge;
+                UiSkin.NoticeBubble(r, s, edge);
                 // 꼬리: 어느 물건 알림인지 가리킨다. 위에 있으면 아래로, 아래로 옮겨졌으면 위로.
                 float tx = Mathf.Round(Mathf.Clamp(p.x, r.x + 6 * s, r.xMax - 6 * s));
-                for (int k = 0; k < 3; k++)
-                {
-                    float ty = below ? r.y - (k + 1) * s : r.yMax + k * s;
-                    UiSkin.Fill(new Rect(tx - (3 - k) * s, ty, (6 - 2 * k) * s, s), k == 2 ? UiSkin.Outline : UiSkin.Wood);
-                }
+                UiSkin.NoticeTail(r, tx, below, s, edge);
+                st.normal.textColor = UiSkin.NoticeText;
                 Hud.Label(new Rect(r.x + 6 * s, r.y + 4 * s, tw, th), n.Text, st);
             }
+            st.normal.textColor = noticeText0;
             GUI.color = c0;
         }
 
