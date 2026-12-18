@@ -74,7 +74,7 @@ RULES = [
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
     # 도움말 카드(TutorialCardScreen): 창 560 - 여백 24씩 = 본문 512, 높이는 글을 재서 늘린다.
     # 쓰임 카드는 문장이 많아 길다. 카드 높이는 글을 재서 늘리므로 10줄까지 둔다.
-    ("tutorial.once.companion", multi(12, 512)), ("tutorial.once.b_workshop", multi(12, 512)), ("tutorial.once.b_ranch", multi(12, 512)), ("tutorial.once.b_nursery", multi(12, 512)), ("tutorial.once.b_stage", multi(12, 512)), ("tutorial.once.b_cabin", multi(12, 512)), ("tutorial.once.b_board", multi(12, 512)), ("tutorial.once.b_peddler", multi(12, 512)), ("tutorial.once.song", multi(10, 512)), ("tutorial.once.pole", multi(10, 512)), ("tutorial.once.hidden", multi(12, 512)),
+    ("tutorial.once.companion", multi(12, 512)), ("tutorial.once.b_workshop", multi(12, 512)), ("tutorial.once.b_ranch", multi(12, 512)), ("tutorial.once.b_nursery", multi(12, 512)), ("tutorial.once.b_stage", multi(12, 512)), ("tutorial.once.b_cabin", multi(12, 512)), ("tutorial.once.b_board", multi(12, 512)), ("tutorial.once.b_peddler", multi(12, 512)), ("tutorial.once.song", multi(10, 512)), ("tutorial.once.pole", multi(10, 512)), ("tutorial.once.hidden", multi(3, 512)),
     ("tutorial.once.", multi(6, 512)), ("tutorial.welcome", multi(6, 512)),
     ("tutorial.", multi(2, 380)),
     # 이야기 장면(StoryScreen): 창 600, 본문 여백 28씩 = 본문 544(낱말 줄바꿈 여유 4를 빼 540), 제목 한 줄, 버튼 200.

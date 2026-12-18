@@ -156,7 +156,7 @@ namespace BrambleSong
             avoid.Reserve(r.x, r.y, r.width, r.height); // 알림 말풍선이 덮지 않게
             Hud.Box(r);
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
-            var barColor = Color.Lerp(new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.3f, 0.25f), v);
+            var barColor = UiSkin.AlertBarColor(v);
             UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 9 * s, 8 * s, 8 * s), UiIcon.Eye, barColor);
             UiSkin.Label(new Rect(r.x + 22 * s, r.y + 5 * s, r.width - 32 * s, 16 * s), Hud.Text("habitat.alert", "라비의 경계"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             UiSkin.SegmentBar(new Rect(r.x + 10 * s, r.y + 25 * s, r.width - 20 * s, 10 * s), s, v, 10, barColor);

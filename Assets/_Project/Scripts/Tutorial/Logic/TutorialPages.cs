@@ -1,0 +1,29 @@
+// 역할: 여러 장으로 나눈 도움말 카드 표. 카드 글 키 → 차례대로 보여 줄 장(글 키)들. 장마다 TutorialArt에 그림 장면이 있다.
+// 붙이는 곳: 없음 (엔진 없는 표). TutorialCardScreen이 읽어 [다음]/[이전]으로 넘긴다. 검사: TutorialPagesTests.
+// 왜 나누나: 한 창에 긴 글을 몰아넣으면 읽지 않는다(사용자 "여러 창으로 설명해도 괜찮으니 글자수는 줄이고 그림으로").
+//            장마다 짧은 두 줄 + 그 내용을 보여 주는 그림 한 장.
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace BrambleSong.Logic
+{
+    public static class TutorialPages
+    {
+        [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
+        private static readonly Dictionary<string, string[]> table = new Dictionary<string, string[]>
+        {
+            // 숨은 덤불: 숨어 있다 → 좋아하는 악기 찾기 → 경계 막대 → 이어 불기
+            { "tutorial.once.hidden", new[] { "tutorial.once.hidden", "tutorial.once.hidden.p2", "tutorial.once.hidden.p3", "tutorial.once.hidden.p4" } },
+        };
+
+        /// <summary>카드의 장 목록. 나누지 않은 카드는 자기 키 하나. 카드를 띄울 때 한 번만 부른다(매 프레임 아님).</summary>
+        public static string[] For(string textKey)
+        {
+            string[] pages;
+            if (textKey != null && table.TryGetValue(textKey, out pages)) return pages;
+            return new[] { textKey };
+        }
+
+        public static IEnumerable<string> SplitCards { get { return table.Keys; } }
+    }
+}

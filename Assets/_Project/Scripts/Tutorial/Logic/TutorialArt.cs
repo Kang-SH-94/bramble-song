@@ -31,10 +31,24 @@ namespace BrambleSong.Logic
         public bool MayCrop { get { return Key.EndsWith(".tree"); } }
     }
 
+    /// <summary>
+    /// 장면 위에 덧그리는 게임 화면 표시(글 대신 그림으로 보여 주려고, 사용자 요청 "글자수는 줄이고 그림으로").
+    /// 저장·Inspector에 들어가지 않지만 규칙대로 끝에만 더하고 숫자를 적는다.
+    /// </summary>
+    public enum TutorialArtWidget
+    {
+        None = 0,
+        AlertBar = 1,    // 서식지 오른쪽 위 "라비의 경계" 막대(장면 오른쪽 위에, 차오르는 모습)
+        StreakSlots = 2, // 숨은 덤불 위 이어 분 토막 칸(하나씩 차는 모습)
+    }
+
     public sealed class TutorialArtScene
     {
         public string Ground;            // 깔아 까는 땅 무늬 키
         public TutorialArtLayer[] Layers;
+        public TutorialArtWidget Widget;
+        public float WidgetX;            // 표시 가운데의 가로 비율(StreakSlots만 씀, AlertBar는 오른쪽 위 고정)
+        public int WidgetY;              // 칸 아래에서 표시 아래 끝까지 높이(설계 픽셀, StreakSlots만 씀)
     }
 
     public static class TutorialArt
@@ -64,6 +78,12 @@ namespace BrambleSong.Logic
         private static void Add(Dictionary<string, TutorialArtScene> map, string textKey, string ground, params TutorialArtLayer[] layers)
         {
             map[textKey] = new TutorialArtScene { Ground = ground, Layers = layers };
+        }
+
+        private static void AddWithWidget(Dictionary<string, TutorialArtScene> map, string textKey, string ground,
+            TutorialArtWidget widget, float widgetX, int widgetY, params TutorialArtLayer[] layers)
+        {
+            map[textKey] = new TutorialArtScene { Ground = ground, Layers = layers, Widget = widget, WidgetX = widgetX, WidgetY = widgetY };
         }
 
         private static Dictionary<string, TutorialArtScene> Build()
@@ -156,6 +176,37 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
                 L("fx.sparkle.loop", 3, 0.70f, 34, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true));
+            // 숨은 덤불 도움말 2~4장(TutorialPages). 1장은 위 "tutorial.once.hidden".
+            // 2장: 북을 든 목동 위에 악기 셋, 반응 없는 덤불 위에 불안 표시 → "다른 악기로 바꿔 봐요"
+            Add(map, "tutorial.once.hidden.p2", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.82f, 20, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.64f, 14, 4f, false, null, false),
+                L("player.act.drum", 2, 0.26f, 6, 3f, false, "s", false),
+                L("icon.flute", 0, 0.19f, 44, 0f, false, null, true),
+                L("icon.drum", 0, 0.27f, 44, 0f, false, null, true),
+                L("icon.harp", 0, 0.35f, 44, 0f, false, null, true),
+                L("icon.mood.anxious", 0, 0.64f, 46, 0f, false, null, true));
+            // 3장: 덤불 쪽으로 뛰는 목동(먼지) + 불안한 덤불 + 오른쪽 위에 차오르는 "라비의 경계" 막대.
+            // 막대 자리(오른쪽 위)를 비우려고 나무는 왼쪽 가장자리에 둔다.
+            AddWithWidget(map, "tutorial.once.hidden.p3", "habitat.glade.ground", TutorialArtWidget.AlertBar, 0f, 0,
+                L("habitat.glade.tree", 0, 0.03f, 40, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.48f, 40, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.32f, 34, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
+                L("player.walk", 4, 0.30f, 6, 6f, false, "s", false),
+                L("fx.motion.dust.loop", 3, 0.23f, 4, 6f, false, null, true),
+                L("icon.mood.anxious", 0, 0.66f, 46, 0f, false, null, true));
+            // 4장: 피리를 부는 목동, 덤불 위 토막 칸이 하나씩 찬다.
+            AddWithWidget(map, "tutorial.once.hidden.p4", "habitat.glade.ground", TutorialArtWidget.StreakSlots, 0.64f, 40,
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.64f, 14, 4f, false, null, false),
+                L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.52f, 28, 3f, false, null, true));
             // 첫 테이밍 뒤: 목장 앞에서 목동 뒤를 따라 걷는 동료 라비
             Add(map, "tutorial.once.companion", "village.ground",
                 L("village.grass", 0, 0.04f, 34, 0f, false, null, false),
