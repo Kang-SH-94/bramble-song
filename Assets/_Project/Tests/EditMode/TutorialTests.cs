@@ -128,6 +128,25 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void BossCardsShowOnceAtEachStage()
+        {
+            // 사용자 12-18 "보스전의 튜토리얼은 넣어놨어?" → 1단계 시작과 2단계 공연 앞에 한 번씩, 여러 장으로.
+            var t = Fresh();
+            t.Skip();
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BossMet));
+            var p = t.Current(TutorialScreen.Habitat);
+            Assert.AreEqual("tutorial.once.boss", p.TextKey);
+            Assert.AreEqual("Cheer", p.KeyAction, "동료 스킬 키(응원)를 글에 끼운다");
+            Assert.Greater(TutorialPages.For(p.TextKey).Length, 1, "한 창에 몰지 않고 여러 장");
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.BossMet), "두 번째 보스전엔 안 뜬다");
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BossConcertReady));
+            Assert.AreEqual("tutorial.once.boss_concert", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(t.OnSignal(TutorialSignal.BossConcertReady));
+        }
+
+        [Test]
         public void HerdIntroCardShowsOnceWhenHerdSeen()
         {
             // 지나가는 무리가 무엇인지 알 수 없다는 지적: 처음 보일 때 한 번만 카드로 알린다.

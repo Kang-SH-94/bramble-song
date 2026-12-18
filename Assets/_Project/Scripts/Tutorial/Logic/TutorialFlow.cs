@@ -39,6 +39,8 @@ namespace BrambleSong.Logic
         PeddlerOpened = 23, // 떠돌이 상인 창을 열었다(지은 뒤). 처음 한 번 그 건물 도움말 카드
         BandTimingShown = 24, // 공연 결과 창에 "누른 때 · 흔들림" 줄이 처음 보였다(다 열린 뒤)
         RanchZonesOpened = 25, // 목장이 2레벨이 되어 새 구역(물·그늘)이 열린 뒤 목장 창을 봤다. 처음 한 번 "구역" 도움말 카드
+        BossMet = 26,          // 흔적 우두머리 보스전이 처음 열렸다(1단계 몸짓 대답 앞). 처음 한 번 보스전 도움말 카드
+        BossConcertReady = 27, // 보스전 1단계를 넘겨 2단계 공연을 기다린다. 처음 한 번 2단계 도움말 카드
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -79,6 +81,8 @@ namespace BrambleSong.Logic
         PeddlerIntro = 19, // 떠돌이 상인 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
         BandTimingIntro = 20, // 공연 결과의 "누른 때"·"흔들림" 뜻과 소리 맞춤 추천(사용자 12-17 "흔들림은 뭐야")
         RanchZones = 21, // 목장을 처음 2레벨로 올렸을 때: 구역이 무엇인지(사용자 12-17 "구역이 열린다는 게 뭐야" → "처음 업그레이드할 때 도움말")
+        BossDuel = 22,    // 흔적 우두머리를 처음 만났을 때: 기세·합주 게이지·동료 스킬(사용자 12-18 "보스전 튜토리얼은 넣어놨어?" → 넣기)
+        BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -197,6 +201,8 @@ namespace BrambleSong.Logic
                 case TutorialOnce.PeddlerIntro: return Card("tutorial.once.b_peddler", null, TutorialScreen.Other);
                 case TutorialOnce.BandTimingIntro: return Card("tutorial.once.band_timing", null, TutorialScreen.Other);
                 case TutorialOnce.RanchZones: return Card("tutorial.once.ranch_zones", null, TutorialScreen.Other);
+                case TutorialOnce.BossDuel: return Card("tutorial.once.boss", "Cheer", TutorialScreen.Other); // 동료 스킬 = 응원 키
+                case TutorialOnce.BossConcert: return Card("tutorial.once.boss_concert", "Cheer", TutorialScreen.Other); // 동료 솔로 = 응원 키
                 default: return default(TutorialPrompt);
             }
         }
@@ -307,6 +313,8 @@ namespace BrambleSong.Logic
                 case TutorialSignal.BoardOpened: return ShowOnce(TutorialOnce.BoardIntro);
                 case TutorialSignal.PeddlerOpened: return ShowOnce(TutorialOnce.PeddlerIntro);
                 case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);
+                case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossDuel);
+                case TutorialSignal.BossConcertReady: return ShowOnce(TutorialOnce.BossConcert);
             }
             var s = Data.Stage;
             switch (signal)

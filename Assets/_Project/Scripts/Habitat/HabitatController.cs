@@ -2174,6 +2174,7 @@ namespace BrambleSong
                 Boss = new BossDuelState(Habitat.Id, FirstCompanionSpecies());
                 SayAt(Hud.Text("boss.appear", "흔적 우두머리가 나타났어요! 기세를 꺾으면 친구가 돼요."), ActiveBush.Pos + Vector2.up * 1.2f);
                 PlayJournal.Write("보스", "만남 " + (CalmSpec != null ? CalmSpec.Id : "?") + " 방어 " + Boss.Defense);
+                Tutorial.Report(TutorialSignal.BossMet); // 처음 한 번 보스전 도움말(기세·합주 게이지·동료 스킬)
             }
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
@@ -2572,6 +2573,7 @@ namespace BrambleSong
             AudioService.EndCalmFocus(); // 기다리는 동안은 서식지 곡. 공연이 시작되면 공연이 다시 집중을 건다.
             Say(Hud.Text("boss.stage1_clear", "기세가 꺾였어요! 2단계: 동료와 함께 공연해요."));
             PlayJournal.Write("보스", "1단계 성공");
+            Tutorial.Report(TutorialSignal.BossConcertReady); // 처음 한 번 2단계 공연 도움말(노트로 기세 꺾기·동료 솔로)
         }
 
         private void UpdateBossConcert()

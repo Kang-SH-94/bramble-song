@@ -1,4 +1,5 @@
-// 역할: 도움말 카드 장면 위에 게임 화면 표시를 작게 덧그린다 — "라비의 경계" 막대(차오르는 모습), 숨은 덤불 위 토막 칸(하나씩 차는 모습).
+// 역할: 도움말 카드 장면 위에 게임 화면 표시를 작게 덧그린다 — "라비의 경계" 막대(차오르는 모습), 숨은 덤불 위 토막 칸(하나씩 차는 모습),
+//       보스전 기세 칸(하나씩 꺾임)·동료 합주 게이지(차오른 뒤 금빛).
 //       글로 "오른쪽 위 막대가…"라고 길게 쓰는 대신 그림으로 보여 주려고(사용자 "글자수는 줄이고 그림으로").
 // 붙이는 곳: 없음 (TutorialCardScreen이 부른다). 어떤 장에 어떤 표시를 둘지는 Logic/TutorialArt 표(Widget)에 적는다.
 // 모양은 서식지 HUD(HabitatScreen.DrawAlert·DrawHiddenGuide)와 같은 UiSkin 부품을 써서 게임에서 바로 알아보게 한다.
@@ -24,6 +25,8 @@ namespace BrambleSong.Guide
             float now = Time.unscaledTime; // 카드가 떠 있는 동안 게임이 멈춰 있다
             if (scene.Widget == TutorialArtWidget.AlertBar) DrawAlertBar(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.StreakSlots) DrawStreakSlots(scene, inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.BossMorale) DrawBossMorale(inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.DuetGauge) DrawDuetGauge(inner, s, now);
         }
 
         /// <summary>서식지 오른쪽 위와 같은 자리·모양(눈 아이콘 + "라비의 경계" + 10칸 막대)을 장면 오른쪽 위에.</summary>
@@ -64,6 +67,47 @@ namespace BrambleSong.Guide
                 UiSkin.Fill(new Rect(c.x - s, c.y - s, c.width + 2 * s, c.height + 2 * s), UiSkin.Outline);
                 UiSkin.Fill(c, i < filled ? UiSkin.Accent : UiSkin.BarEmpty);
             }
+        }
+
+        // 보스전 기세 칸 한 바퀴: 칸 수만큼 하나씩 꺾이고(MoraleStep초 간격) 잠깐 빈 채로 있다가 다시 가득.
+        // 칸 수는 그림 예시라 규칙 상수(TrailBossRules)를 읽지 않고, 글에도 숫자를 쓰지 않는다.
+        private const int ExampleMorale = 3;
+        private const float MoraleStep = 1.3f;
+        // 합주 게이지 한 바퀴: GaugeRise초 차오름 → GaugeHold초 금빛("지금").
+        private const float GaugeRise = 3f, GaugeHold = 1.6f;
+
+        /// <summary>보스전 화면 위 "기세" 칸과 같은 모양(제목 + 칸)이 장면 오른쪽 위에서 하나씩 꺾인다.</summary>
+        private static void DrawBossMorale(Rect inner, float s, float now)
+        {
+            var r = new Rect(inner.xMax - 96 * s, inner.y + 4 * s, 92 * s, 38 * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("boss.morale"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
+            // 보스전 HUD(BossDuetHud)와 같은 칸 막대·색
+            UiSkin.SegmentBar(new Rect(r.x + 7 * s, r.y + 23 * s, r.width - 14 * s, 9 * s), s, MoraleLeft(now) / (float)ExampleMorale, ExampleMorale, UiSkin.Warn);
+        }
+
+        /// <summary>남은 기세 칸 수: 가득 → 하나씩 줄어 0 → 잠깐 0 → 다시 가득.</summary>
+        public static int MoraleLeft(float time)
+        {
+            int step = (int)((time % (MoraleStep * (ExampleMorale + 2))) / MoraleStep);
+            return Mathf.Max(0, ExampleMorale - step);
+        }
+
+        /// <summary>보스전 "동료 합주" 게이지와 같은 모양(제목 + 막대)이 장면 왼쪽 위에서 차오르고, 가득 차면 금빛이 된다.</summary>
+        private static void DrawDuetGauge(Rect inner, float s, float now)
+        {
+            var r = new Rect(inner.x + 4 * s, inner.y + 4 * s, 116 * s, 38 * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            float v = GaugeValue(now);
+            UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("boss.duet.title"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
+            UiSkin.SegmentBar(new Rect(r.x + 7 * s, r.y + 23 * s, r.width - 14 * s, 9 * s), s, v, 10, v >= 1f ? UiSkin.Accent : UiSkin.Good);
+        }
+
+        /// <summary>0~1: GaugeRise초 동안 차오르고 GaugeHold초 가득(금빛).</summary>
+        public static float GaugeValue(float time)
+        {
+            float t = time % (GaugeRise + GaugeHold);
+            return t < GaugeRise ? t / GaugeRise : 1f;
         }
     }
 }
