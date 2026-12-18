@@ -289,7 +289,10 @@ namespace BrambleSong
             if (Guard != null) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
-            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised);
+            // 테이밍 결과 창에서도 Esc는 "닫기"다(작업 규칙: Esc = 뒤로 먼저, 일시정지는 그다음). 동료로 데려갈지 묻는 중에는
+            // Esc로 대신 고르지 않으므로 일시정지 메뉴를 그대로 연다.
+            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised)
+                || (Phase == HabitatPhase.Result && !AskingJoin);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
             HabitatWorld.Build(transform, Habitat, layout);
@@ -480,6 +483,9 @@ namespace BrambleSong
                 }
                 return;
             }
+            // Esc를 이 화면이 쓰는 중이면(그만두기·결과 창 닫기) 이번 프레임 Esc를 먼저 맡아 둔다. 아래에서 단계가 바뀌어
+            // 막는 조건이 풀려도, 뒤에 도는 UiRoot가 같은 Esc로 일시정지 메뉴를 열지 않는다(PauseService.ConsumeEsc).
+            if (escBlocker != null && PlayInput.Back && escBlocker()) BrambleSong.UI.PauseService.ConsumeEsc();
             if (restartCalmAfterPause)
             {
                 restartCalmAfterPause = false;
@@ -518,7 +524,7 @@ namespace BrambleSong
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.Result:
                     // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
-                    if (TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap))
+                    if (AskingJoin)
                     {
                         // 동료로 데려갈지 묻는 중: 1(또는 E) 동료로, 2 마을로. 고르면 바로 닫는다.
                         int pick = PlayInput.NotePressed;
@@ -535,7 +541,7 @@ namespace BrambleSong
                         }
                         break;
                     }
-                    if (PlayInput.Confirm || PlayInput.Interact)
+                    if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back) // Esc도 닫기(전에는 결과 창 위에 일시정지 메뉴가 떴다)
                     {
                         if (!TameResultWindow.Done) TameResultWindow.Skip();
                         else
@@ -555,6 +561,12 @@ namespace BrambleSong
             UpdateBushVisuals();
             TrackExplore();
             SnapCamera(false);
+        }
+
+        /// <summary>테이밍 결과 창이 다 나온 뒤 "동료로 데려갈지" 묻는 중인지.</summary>
+        private bool AskingJoin
+        {
+            get { return Phase == HabitatPhase.Result && TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap); }
         }
 
         // ---------- 지역 기억·지도 ----------

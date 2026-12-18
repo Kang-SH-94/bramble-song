@@ -201,6 +201,7 @@ namespace BrambleSong
             if (!SaveSlotRules.IsManual(slot)) return false;
             StoreSave();
             bool ok = SaveService.Store(Save, slot);
+            if (ok) BrambleSong.Guide.Tutorial.StoreForSlot(slot); // 튜토리얼 진행도 칸마다 따로(불러올 때 저장과 짝이 맞게)
             PlayJournal.Write("저장", "칸 " + slot + "에 저장 " + (ok ? "성공" : "실패"));
             return ok;
         }
@@ -216,6 +217,7 @@ namespace BrambleSong
             PlayJournal.Write("저장", "칸 " + slot + " 불러오기");
             Save = SaveService.Load(slot);
             Day = DayProgress.FromSave(Save);
+            BrambleSong.Guide.Tutorial.LoadForSlot(slot); // 그 칸의 튜토리얼 진행으로(새로 시작 뒤 앞선 칸을 불러도 첫 안내가 다시 뜨지 않게)
             if (slot != SaveSlotRules.AutoSlot) StoreSave();
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);
         }
