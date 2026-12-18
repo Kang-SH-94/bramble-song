@@ -14,6 +14,10 @@ namespace BrambleSong.Logic
         {
             // 숨은 덤불: 숨어 있다 → 좋아하는 악기 찾기 → 경계 막대 → 이어 불기
             { "tutorial.once.hidden", new[] { "tutorial.once.hidden", "tutorial.once.hidden.p2", "tutorial.once.hidden.p3", "tutorial.once.hidden.p4" } },
+            // 보스전 1단계: 기세를 꺾으면 친구 → 몸짓 대답으로 합주 게이지 → 게이지가 차면 동료 스킬
+            { "tutorial.once.boss", new[] { "tutorial.once.boss", "tutorial.once.boss.p2", "tutorial.once.boss.p3" } },
+            // 보스전 2단계: 노트로 기세 꺾기 → 동료 솔로
+            { "tutorial.once.boss_concert", new[] { "tutorial.once.boss_concert", "tutorial.once.boss_concert.p2" } },
         };
 
         /// <summary>카드의 장 목록. 나누지 않은 카드는 자기 키 하나. 카드를 띄울 때 한 번만 부른다(매 프레임 아님).</summary>
