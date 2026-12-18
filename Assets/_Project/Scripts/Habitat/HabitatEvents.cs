@@ -1,6 +1,7 @@
 // 역할: 서식지의 우연한 사건을 화면에 놓고 돌린다. 노래하는 돌(돌이 부르는 가락 토막을 따라 불기),
 //       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기), 길 잃은 괴물(우는 가락에 대답해 둥지 덤불까지 데려다주기),
-//       반딧불 합창(저녁·밤, 토막 네 가지를 모두 들려주면 반딧불이 다 켜짐).
+//       반딧불 합창(저녁·밤, 토막 네 가지를 모두 들려주면 반딧불이 다 켜짐),
+//       별똥별(밤, 별 조각 줍기 + 별자리 가락을 따라 부르면 별빛 숲으로 들어감, StarGroveRules). 별똥별은 노래하는 돌과 같은 따라 부르기를 쓴다.
 // 붙이는 곳: 없음. HabitatController가 Begin에서 만들고(평범한 클래스) 매 프레임 Update를, 토막을 불 때 OnPhrase를 부른다.
 //            글자 화면은 HabitatScreen이 DrawGui를 부른다.
 // 규칙(언제, 어디에, 무엇을 얻는지)은 Logic/HabitatEventRules가 정한다.
@@ -47,6 +48,19 @@ namespace BrambleSong
                 && Vector2.Distance(player, lostActor.transform.position) < HabitatEventRules.LostHearRange;
         }
         public int HerdCharm { get; private set; }
+
+        /// <summary>노래하는 돌처럼 "듣고 따라 부르기"를 하는 사건(노래하는 돌, 별똥별).</summary>
+        public bool StoneLike { get { return Plan.Kind == HabitatEventKind.SingingStone || Plan.Kind == HabitatEventKind.StarMeteor; } }
+        // 별똥별: 지금 길을 열 수 있는지(가락을 알거나 열쇠 라비가 곁에 있음), 곁에서 알림을 띄웠는지, 화면에 보여 떨어지는 모습을 보였는지.
+        private bool meteorCanOpen;
+        private bool meteorNoticed;
+        private bool meteorSeen;
+        private float meteorFallLeft;
+        private SpriteRenderer meteorStreak;
+        private Vector2 meteorStreakFrom;
+        private float meteorEnterAt = -1;
+        /// <summary>별똥별이 떨어지는 모습(빛줄기가 하늘에서 자리까지 내려오는 시간, 초).</summary>
+        public const float MeteorFallSeconds = 0.9f;
 
         private SpriteRenderer stoneRenderer;
         private Sprite stoneIdle, stoneGlow;
@@ -116,6 +130,20 @@ namespace BrambleSong
                 var home = habitat.Spots[plan.LostHomeSpot];
                 ev.lostHome = new Vector2(home.X + 0.5f, home.Y + 0.3f);
             }
+            if (plan.Kind == HabitatEventKind.StarMeteor)
+            {
+                ev.StonePos = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.1f);
+                ev.stoneIdle = SpriteRegistry.Get("event.meteor");
+                ev.stoneGlow = SpriteRegistry.Get("event.meteor.glow.0");
+                ev.stoneRenderer = HabitatWorld.Place(parent, "event.meteor", ev.StonePos);
+                ev.stoneRenderer.enabled = false; // 화면에 보일 때 하늘에서 떨어진 뒤 나타난다
+                ev.stoneAt = new float[plan.Phrase.Length];
+                ev.meteorStreak = HabitatWorld.Place(parent, "fx.meteor", ev.StonePos);
+                ev.meteorStreak.sortingOrder = 40; // 하늘에서 내려오는 빛: 사람·나무 위
+                ev.meteorStreak.enabled = false;
+                // 땅에 박힌 별 돌이라 지나갈 수 없다(보이는 모양에 맞춤).
+                layout.BlockCell(plan.At.X, plan.At.Y);
+            }
             if (plan.Kind == HabitatEventKind.SingingStone)
             {
                 ev.StonePos = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.1f);
@@ -131,7 +159,8 @@ namespace BrambleSong
 
         public bool NearStone(Vector2 player)
         {
-            return Plan.Kind == HabitatEventKind.SingingStone && Stone == StoneState.Idle && Vector2.Distance(player, StonePos) < ListenRange;
+            if (Plan.Kind == HabitatEventKind.StarMeteor && (!meteorCanOpen || !meteorSeen || meteorEnterAt >= 0)) return false;
+            return StoneLike && Stone == StoneState.Idle && Vector2.Distance(player, StonePos) < ListenRange;
         }
 
         /// <summary>돌이 가락을 부르기 시작한다(목동은 연주 자세로 듣는다). 토막마다 2박 간격.</summary>
@@ -148,6 +177,12 @@ namespace BrambleSong
                 stoneAt[i] = ctrl.Elapsed + (float)wait;
             }
             stoneTimer = stoneAt[Plan.Phrase.Length - 1] - ctrl.Elapsed + (float)ctrl.Sound.PhraseSeconds;
+            if (Plan.Kind == HabitatEventKind.StarMeteor)
+            {
+                // 가락은 반딧불사슴에게 배워 이미 안다(CanOpen). 별똥별이 한 번 울려 주면 기억을 떠올려 분다.
+                ctrl.SayAt(Hud.Text("event.meteor.listen", "별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요."), StoneTop());
+                return;
+            }
             ctrl.SayAt(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."), StoneTop());
         }
 
@@ -155,6 +190,7 @@ namespace BrambleSong
         public void Update(HabitatController ctrl, SaveData save, float dt)
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) UpdateStone(ctrl, dt);
+            else if (Plan.Kind == HabitatEventKind.StarMeteor) UpdateMeteor(ctrl, save, dt);
             else if (Plan.Kind == HabitatEventKind.LostOne) UpdateLost(ctrl, save, dt);
             else if (Plan.Kind == HabitatEventKind.FireflyChoir) UpdateFireflies(ctrl, dt);
             else UpdateHerd(ctrl, dt);
@@ -336,7 +372,7 @@ namespace BrambleSong
         /// <summary>목동이 토막을 불었을 때. 돌·무리가 받아들였으면 true(덤불 등 다른 대상에는 안 보낸다).</summary>
         public bool OnPhrase(HabitatController ctrl, SaveData save, IRandom random, PhraseKind kind)
         {
-            if (Plan.Kind == HabitatEventKind.SingingStone) return StonePhrase(ctrl, save, random, kind);
+            if (StoneLike) return StonePhrase(ctrl, save, random, kind);
             if (Plan.Kind == HabitatEventKind.LostOne) return LostPhrase(ctrl, kind);
             if (Plan.Kind == HabitatEventKind.FireflyChoir) return FireflyPhrase(ctrl, save, kind);
             return HerdPhrase(ctrl, save, random, kind);
@@ -359,8 +395,9 @@ namespace BrambleSong
                     return true;
                 }
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
-                ctrl.SayAt(Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
-                ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
+                bool meteorWrong = Plan.Kind == HabitatEventKind.StarMeteor;
+                ctrl.SayAt(meteorWrong ? Hud.Text("event.meteor.again", "조금 달라요. 별자리 가락을 한 번 더 들려줘요.") : Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
+                ctrl.PlayResult(PlayVerdict.Fail, meteorWrong ? Hud.Text("play.meteor_wrong", "별자리 가락: 가락이 달라요") : Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
                 // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
                 StoneWrongIndex = StoneIndex;
                 StoneWrongKind = kind;
@@ -368,12 +405,19 @@ namespace BrambleSong
                 return true;
             }
             StoneIndex++;
+            bool meteor = Plan.Kind == HabitatEventKind.StarMeteor;
             if (StoneIndex < Plan.Phrase.Length)
             {
-                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.stone_step", "노래하는 돌", StoneIndex, Plan.Phrase.Length), "stone");
+                ctrl.PlayResult(PlayVerdict.Success, meteor ? ctrl.StepText("play.meteor_step", "별자리 가락", StoneIndex, Plan.Phrase.Length)
+                    : ctrl.StepText("play.stone_step", "노래하는 돌", StoneIndex, Plan.Phrase.Length), "stone");
                 return true;
             }
             Stone = StoneState.Done;
+            if (meteor)
+            {
+                MeteorOpened(ctrl, save);
+                return true;
+            }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.StoneReward(save, ctrl.Habitat.Id, Plan.Phrase.Length, random);
             ctrl.SayAt(Hud.Text("event.stone.done", "돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요."), StoneTop());
@@ -434,6 +478,92 @@ namespace BrambleSong
             }
             ctrl.HearSong(HabitatEventKind.PassingHerd);
             return true;
+        }
+
+        // ---------- 별똥별 ----------
+
+        private void UpdateMeteor(HabitatController ctrl, SaveData save, float dt)
+        {
+            Vector2 player = ctrl.Player.transform.position;
+            // 화면에 처음 보일 때 하늘에서 빛줄기가 내려와 박힌다(보이지 않는 곳에서 떨어지면 모른다, 작업 규칙: 보일 때 알림).
+            if (!meteorSeen)
+            {
+                if (meteorFallLeft <= 0 && ctrl.InView(StonePos, 1f))
+                {
+                    meteorFallLeft = MeteorFallSeconds;
+                    meteorStreakFrom = StonePos + new Vector2(-6f, 9f);
+                    meteorStreak.enabled = true;
+                    if (ctrl.StarFx != null) ctrl.StarFx.MeteorFalling(meteorStreakFrom, StonePos, MeteorFallSeconds);
+                    AudioService.PlaySfx(SoundKeys.Clue, 0.7f);
+                }
+                if (meteorFallLeft > 0)
+                {
+                    meteorFallLeft -= dt;
+                    float t = 1f - Mathf.Clamp01(meteorFallLeft / MeteorFallSeconds);
+                    meteorStreak.transform.position = Vector2.Lerp(meteorStreakFrom, StonePos, t * t);
+                    if (meteorFallLeft <= 0)
+                    {
+                        meteorStreak.enabled = false;
+                        stoneRenderer.enabled = true;
+                        meteorSeen = true;
+                        if (ctrl.StarFx != null) ctrl.StarFx.MeteorLanded();
+                        ctrl.SayAt(Hud.Text("event.meteor.fell", "별똥별이 떨어졌어요! 떨어진 자리가 빛나요."), StoneTop());
+                        PlayJournal.Write("별똥별", "떨어짐 " + Plan.At.X + "," + Plan.At.Y);
+                    }
+                }
+                return;
+            }
+            meteorCanOpen = StarGroveRules.CanOpen(save);
+            if (meteorEnterAt >= 0)
+            {
+                if (ctrl.Elapsed >= meteorEnterAt)
+                {
+                    meteorEnterAt = -1;
+                    ctrl.EnterStarGrove();
+                }
+                return;
+            }
+            UpdateStone(ctrl, dt);
+            if (meteorNoticed || Vector2.Distance(player, StonePos) > StarGroveRules.PickRange) return;
+            meteorNoticed = true;
+            switch (StarGroveRules.HintAt(save))
+            {
+                case MeteorHint.Fragment:
+                    if (StarGroveRules.PickFragment(save))
+                    {
+                        if (ctrl.StarFx != null) ctrl.StarFx.FragmentPicked();
+                        ctrl.Reward(Hud.Text("event.meteor.fragment", "따뜻한 별 조각을 주웠어요! 미루에게 보여 주면 무언가 알지도 몰라요."));
+                        ctrl.Gains.Add(Hud.Format("gain.star_fragment", "별 조각 +{0}", StarGroveRules.FragmentCount), StonePos.x, StonePos.y + 1f, ctrl.Elapsed);
+                        ctrl.Root.StoreSave();
+                        PlayJournal.Write("별똥별", "별 조각 주움");
+                    }
+                    // 첫 발견 때 이미 열 수 있으면(가락을 앎) 바로 안내도 띄운다.
+                    if (meteorCanOpen) ctrl.SayAt(Hud.Text("event.meteor.can_open", "별똥별 곁에서 귀 기울여 보세요."), StoneTop());
+                    break;
+                case MeteorHint.ShowMiru:
+                    ctrl.SayAt(Hud.Text("event.meteor.show_miru", "별똥별이 조용히 빛나요. 별 조각을 미루에게 보여 주면 무언가 알지도 몰라요."), StoneTop());
+                    break;
+                case MeteorHint.NeedKeyLabi:
+                    ctrl.SayAt(Hud.Text("event.meteor.need_key", "별똥별이 조용히 빛나요. 전설 속 작은 빛을 단 라비와 마음이 통하면 가락을 알게 될까요?"), StoneTop());
+                    break;
+                default:
+                    ctrl.SayAt(Hud.Text("event.meteor.can_open", "별똥별 곁에서 귀 기울여 보세요."), StoneTop());
+                    break;
+            }
+        }
+
+        /// <summary>별자리 가락을 끝까지 따라 불렀다: 가락을 배우고(처음이면), 잠시 뒤 별빛 숲으로 들어간다.</summary>
+        private void MeteorOpened(HabitatController ctrl, SaveData save)
+        {
+            AudioService.PlaySfx(SoundKeys.CalmHarmony);
+            StarGroveRules.Opened(save);
+            ctrl.Root.StoreSave();
+            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.meteor_ok", "별자리 가락: 성공!"), "stone");
+            ctrl.SayAt(Hud.Text("event.meteor.open", "별빛이 길을 열어요. 별빛 숲으로 들어가요!"), StoneTop());
+            if (ctrl.StarFx != null) ctrl.StarFx.Pillar(); // 빛 기둥 → 별자리 선 → 별빛 화면(시안 라)
+            PlayJournal.Write("별똥별", "별빛 숲 입장");
+            // 성공 줄과 말풍선을 잠깐 본 뒤 들어간다(바로 화면이 바뀌면 무슨 일인지 모른다).
+            meteorEnterAt = ctrl.Elapsed + 2.2f;
         }
 
         /// <summary>노래하는 돌 그림 위(알림 말풍선 자리).</summary>
@@ -625,17 +755,18 @@ namespace BrambleSong
                 DrawHomeMarker(ctrl, root, s);
                 return;
             }
-            if (Plan.Kind != HabitatEventKind.SingingStone || !StoneBusy) return;
+            if (!StoneLike || !StoneBusy) return;
             // 돌의 가락 칸은 돌 머리 위가 아니라 화면 위 가운데에 크게 둔다(사용자 요청: 아래 말고 위로).
             // 돌 가까이 선 목동의 머리 위 박 가이드·토막 칸을 가리지 않게 화면 맨 위에 붙인다.
             var area = root.View.ScreenRect;
             int n = Plan.Phrase.Length;
             float cell = 36 * s, gap = 6 * s, pad = 6 * s, head = 18 * s;
             bool wrong = StoneWrongIndex >= 0;
-            string title = wrong ? Hud.Text("event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요")
+            bool meteor = Plan.Kind == HabitatEventKind.StarMeteor;
+            string title = wrong ? (meteor ? Hud.Text("event.meteor.hud_wrong", "틀렸어요! 다시 들려줘요") : Hud.Text("event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요"))
                 : Stone == StoneState.Echo
-                ? Hud.Text("event.stone.hud_echo", "노래하는 돌: 따라 불러요")
-                : Hud.Text("event.stone.hud_listen", "노래하는 돌: 잘 들어요");
+                ? (meteor ? Hud.Text("event.meteor.hud_echo", "별자리 가락: 따라 불러요") : Hud.Text("event.stone.hud_echo", "노래하는 돌: 따라 불러요"))
+                : (meteor ? Hud.Text("event.meteor.hud_listen", "별자리 가락: 잘 들어요") : Hud.Text("event.stone.hud_listen", "노래하는 돌: 잘 들어요"));
             var titleStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
             float cellsW = cell * n + gap * (n - 1);
             float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2;

@@ -99,6 +99,8 @@ namespace BrambleSong.Logic
         public static HabitatSpec Zone(HabitatId id, int zone)
         {
             if (zones == null) zones = new Dictionary<int, HabitatSpec>();
+            // 별빛 숲(특수 구역 3·4): 들어온 서식지에 딸린 두 구역(StarGroveRules).
+            if (StarGroveRules.IsGroveZone(zone)) return StarGroveRules.Spec(Get(id), zone);
             if (zone < 0) zone = 0;
             if (zone >= ZoneRules.ZonesPerHabitat) zone = ZoneRules.ZonesPerHabitat - 1;
             int key = (int)id * 10 + zone;
