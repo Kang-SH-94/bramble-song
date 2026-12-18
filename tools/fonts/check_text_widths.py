@@ -127,6 +127,10 @@ RULES = [
     ("village.build", 170 - 8), ("village.upgrade", 170 - 8), ("village.nursery.breed", 150 - 8),
     ("village.nursery.help", 580), ("village.nursery.egg_row", 570), ("village.nursery.eggs", 580),
     ("village.reason.", 464),  # 이유 글은 온 줄(부화장 짝 카드가 가장 좁다: 592 - 128)
+    # 오두막 옷장 탭(Village/Panels/WardrobeSection.cs): 내용 592 - 여백 12, 큰 모습 176, 색 칸 = (396 - 24) / 5 = 74 - 여백 6.
+    ("wardrobe.color.", 68), ("wardrobe.wearing", 68), ("wardrobe.owned", 68), ("wardrobe.part.", 380),
+    ("wardrobe.threads", 120), ("wardrobe.hint", 420), ("wardrobe.buy", 160 - 8 - 14), ("wardrobe.msg.", 410),
+    ("wardrobe.caption.", 160 - 16), ("wardrobe.toast.", 580),
     ("village.cabin.sleep_confirm", 580), ("village.cabin.sleep", 580), ("village.cabin.dex", 580),
     ("village.cabin.", 576),
     ("village.tab.", 300),  # 탭은 글 너비에 맞춰 늘어난다

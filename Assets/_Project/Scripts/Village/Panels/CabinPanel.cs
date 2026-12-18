@@ -1,4 +1,4 @@
-// 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기)와 상점(장비, 동료 칸).
+// 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기), 상점(장비, 동료 칸), 옷장(실타래로 목동 옷 색 바꾸기).
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -31,7 +31,12 @@ namespace BrambleSong.Village
 
         protected override string[] Tabs
         {
-            get { return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") }; }
+            get
+            {
+                bool wardrobeOn = WardrobeRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+                if (!wardrobeOn) return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") };
+                return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점"), VillageText.Get("village.tab.wardrobe", "옷장") };
+            }
         }
 
         public override void Open()
@@ -40,7 +45,16 @@ namespace BrambleSong.Village
             DexRequested = false;
             SleepStarted = false;
             ReportLines.Clear();
+            wardrobe.Open();
         }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            wardrobe.Close();
+        }
+
+        private readonly WardrobeSection wardrobe = new WardrobeSection();
 
         // 쉬기·상점 글은 저장 값이나 남은 나들이가 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private int stamp = int.MinValue;
@@ -102,6 +116,7 @@ namespace BrambleSong.Village
             float s = VillageGui.S;
             Rebuild();
             if (Tab == 1) return (4 + 3 * (ShopCardH + 4) + 24) * s;
+            if (Tab == 2) return WardrobeSection.Height * s;
             return (4 + 64 + 8 + 26 + 6 + 24 + 4) * s;
         }
 
@@ -109,6 +124,7 @@ namespace BrambleSong.Village
         {
             Rebuild();
             if (Tab == 1) DrawShop(r);
+            else if (Tab == 2) wardrobe.Draw(r, Ctx);
             else DrawRest(r);
         }
 

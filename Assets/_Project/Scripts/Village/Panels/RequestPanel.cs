@@ -111,8 +111,17 @@ namespace BrambleSong.Village
                 mileClaimed[i] = MilestoneRules.IsClaimed(save, d.Id);
                 mileClaimable[i] = MilestoneRules.CanClaim(save, d);
                 mileRewardCoins[i] = d.RewardCoins.ToString();
-                mileRewardMat[i] = d.RewardAmount > 0 ? VillageText.MaterialName(d.RewardMaterial) + " " + d.RewardAmount : null;
-                mileRewardMatIcon[i] = d.RewardAmount > 0 ? VillageGui.MaterialIcon(d.RewardMaterial) : null;
+                // 수집 기록은 재료 대신 실타래(옷장 꾸밈 재화)를 준다. 옛 표처럼 재료가 있으면 재료를 보여 준다.
+                if (d.RewardAmount > 0)
+                {
+                    mileRewardMat[i] = VillageText.MaterialName(d.RewardMaterial) + " " + d.RewardAmount;
+                    mileRewardMatIcon[i] = VillageGui.MaterialIcon(d.RewardMaterial);
+                }
+                else
+                {
+                    mileRewardMat[i] = d.RewardThreads > 0 ? VillageText.Format("wardrobe.threads", "실타래 {0}", d.RewardThreads) : null;
+                    mileRewardMatIcon[i] = d.RewardThreads > 0 ? VillageGui.ThreadIcon : null;
+                }
             }
         }
 
@@ -146,7 +155,13 @@ namespace BrambleSong.Village
                 case MilestoneId.Requests5:
                 case MilestoneId.Requests15: return "village.board";
                 case MilestoneId.SpeciesAll: return "monster.deer.idle.0";
-                case MilestoneId.Species7: return "monster.bear.idle.0";
+                case MilestoneId.Species7:
+                case MilestoneId.Species10:
+                case MilestoneId.Species20: return "monster.bear.idle.0";
+                case MilestoneId.Species30:
+                case MilestoneId.Species50:
+                case MilestoneId.Species75:
+                case MilestoneId.Species100: return "monster.deer.idle.0";
                 case MilestoneId.Species5: return "monster.fox.idle.0";
                 default: return "monster.mouse.idle.0";
             }
@@ -272,10 +287,14 @@ namespace BrambleSong.Village
                 else if (VillageGui.Button(btn, claimText, mileClaimable[i]))
                 {
                     var d = MilestoneRules.All[i];
+                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0;
                     if (MilestoneRules.Claim(Ctx.Save, d.Id))
                     {
                         AudioService.PlaySfx(SoundKeys.Coin);
-                        Ctx.Toast(VillageText.Format("village.toast.milestone", "수집 기록 보상: {0} (+{1}멜)", mileNames[i], d.RewardCoins));
+                        Ctx.Toast(VillageText.Format("village.toast.milestone_threads", "수집 기록 보상: {0} (+{1}멜, 실타래 +{2})", mileNames[i], d.RewardCoins, d.RewardThreads));
+                        // 처음 받은 실타래는 어디에 쓰는지 한 줄 알린다(처음 보는 물건은 한 줄 설명, 작업 규칙 10번)
+                        if (firstThreads && WardrobeRules.Enabled)
+                            Ctx.Toast(VillageText.Get("village.toast.threads_first", "실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요"));
                         stamp = int.MinValue;
                         Ctx.Commit();
                     }
