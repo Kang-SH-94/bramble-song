@@ -19,6 +19,18 @@ namespace BrambleSong.Logic
         /// <summary>수정도마뱀(Tire): 사나운 괴물에게 주는 피해 배율(더 빨리 지친다).</summary>
         public const double TireDamageMultiplier = 1.5;
 
+        /// <summary>
+        /// 바람참새(Reach): 서식지에서 분 가락이 더 닿는 거리(타일). 동료가 따라 불러 넓어진 거리에도 더한다.
+        /// 판정 폭을 넓히던 옛 능력(Slow) 대신이다. 판정은 동료·건물로 바꾸지 않는다(사용자 12-19).
+        /// </summary>
+        public const double ReachExtra = 1.2;
+
+        /// <summary>가락이 덤불·흔적·숨은 라비에 닿는 거리. baseRange는 혼자(3.6) 또는 따라 부름(4.5) 거리.</summary>
+        public static double HearRange(double baseRange, bool reach)
+        {
+            return reach ? baseRange + ReachExtra : baseRange;
+        }
+
         /// <summary>이끼양(Warmth): 달래기를 이만큼(0~100) 찬 편안함으로 시작.</summary>
         public const double WarmthStartCalm = 20;
         /// <summary>달빛토끼(Harmony): 어울림이 시작되는 콤보를 이만큼 줄인다.</summary>

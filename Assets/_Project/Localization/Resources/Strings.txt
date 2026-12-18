@@ -122,7 +122,7 @@ building.ranch.effect.2	라비 {0}마리, 물·그늘 구역 열림	{0} Labi, wa
 building.ranch.effect.3	라비 {0}마리, 바위·등불 구역 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
 building.workshop.effect.1	북을 만들 수 있어요 · 나무 악기 소리	Craft the drum · wooden sound	太鼓を作れます・木の楽器の音	可以制作鼓 · 木制乐器音色
 building.workshop.effect.2	하프를 만들 수 있어요 · 전자 악기 소리 열림	Craft the harp · electric sound opens	ハープを作れます・電子楽器の音が開く	可以制作竖琴 · 开放电子乐器音色
-building.workshop.effect.3	신시사이저 소리 열림 · 박자 판정이 넉넉해져요	Synthesizer sound opens · wider timing window	シンセサイザーの音が開く・リズム判定がゆるくなる	开放合成器音色 · 节拍判定更宽松
+building.workshop.effect.3	신시사이저 소리 열림	Synthesizer sound opens	シンセサイザーの音が開く	开放合成器音色
 building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
 building.nursery.effect.2	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
 building.nursery.effect.3	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
@@ -402,7 +402,7 @@ monster.boar.name	성난 멧돼지	Raging Boar	あばれイノシシ	暴怒野�
 monster.snake.name	가시뱀	Thornsnake	トゲヘビ	刺蛇
 monster.mouse.desc	숲속 빈터 풀밭에 사는 겁 많은 쥐예요.\n아침 이슬을 마시러 나왔다가 작은 소리에도 덤불로 숨어 버려요.\n털이 솜처럼 부드러워 목장 아이들이 제일 좋아해요.	A timid mouse of the glade's grass.\nIt comes out for morning dew and hides in the bushes at the smallest sound.\nIts fur is soft as cotton, and ranch kids love it most.	広場の草むらにすむ臆病なネズミ。\n朝つゆを飲みに出てきて、小さな音でも茂みに隠れてしまいます。\n綿のようにやわらかい毛で、牧場の子どもたちに一番人気です。	住在林间空地草丛里的胆小老鼠。\n早上出来喝露水，一点声响就躲进草丛。\n毛像棉花一样柔软，最受牧场孩子们喜爱。
 monster.fox.desc	등에 부드러운 가시가 난 여우예요.\n해 질 녘이면 냄새를 따라 빈터를 돌아다니고, 낯선 가락에 호기심이 많아 고개를 갸웃해요.	A fox with soft spines on its back.\nAt dusk it follows scents around the glade, and it tilts its head at strange tunes.	背中にやわらかいトゲが生えたキツネ。\n夕暮れになると においをたどって広場を歩き回り、知らない曲に首をかしげます。	背上长着软刺的狐狸。\n黄昏时循着气味在空地上转悠，听到陌生的曲子会好奇地歪头。
-monster.bird.desc	맑은 날 아침에만 바람을 타고 내려오는 참새예요.\n박자 감각이 좋아서 옆에 있으면 연주가 한결 여유로워져요.	A sparrow that rides the wind down only on clear mornings.\nIt has a great sense of rhythm, so playing is easier with it nearby.	晴れた朝だけ風に乗って下りてくるスズメ。\nリズム感がよく、そばにいると演奏に余裕ができます。	只在晴朗的早晨乘风飞下来的麻雀。\n节奏感很好，在身边演奏会更从容。
+monster.bird.desc	맑은 날 아침에만 바람을 타고 내려오는 참새예요.\n바람에 실어 소리를 멀리 보내서, 옆에 있으면 가락이 더 멀리 퍼져요.	A sparrow that rides the wind down only on clear mornings.\nIt carries sound on the wind, so your melodies spread farther with it nearby.	晴れた朝だけ風に乗って下りてくるスズメ。\n音を風に乗せて遠くへ運ぶので、そばにいると旋律が遠くまで広がります。	只在晴朗的早晨乘风飞下来的麻雀。\n它会借风把声音送远，在身边时旋律能传得更远。
 monster.bear.desc	샘가 벌집 근처에서 낮잠을 자는 큰 곰이에요.\n덩치와 달리 겁이 많아 북소리처럼 낮고 묵직한 소리에 마음을 놓아요.	A big bear napping near the hives by the spring.\nDespite its size it's shy, and low, heavy sounds like a drum put it at ease.	泉のそばのハチの巣の近くで昼寝する大きなクマ。\n体は大きいのに臆病で、太鼓のような低く重い音に安心します。	在泉边蜂巢附近午睡的大熊。\n块头大却很胆小，听到鼓声一样低沉的声音就会放心。
 monster.toad.desc	비 오는 날 늪에 버섯이 돋으면 함께 나타나는 두꺼비예요.\n늪길을 잘 알아서 데리고 가면 늪에서 덜 들켜요.	A toad that appears with the mushrooms on rainy days in the swamp.\nIt knows the swamp paths, so you get noticed less there with it.	雨の日に沼にキノコが生えると一緒に現れるカエル。\n沼の道にくわしく、連れて行くと沼で気づかれにくくなります。	下雨天沼泽长出蘑菇时一起出现的蟾蜍。\n熟悉沼泽的路，带上它在沼泽里不容易被发现。
 monster.bat.desc	밤의 동굴 천장에 매달려 사는 박쥐예요.\n아주 작은 소리도 들어서 숨은 라비가 어디 있는지 먼저 알아채요.	A bat that hangs from the cave ceiling at night.\nIt hears the tiniest sounds and finds hidden Labi first.	夜の洞くつの天井にぶら下がってすむコウモリ。\nとても小さな音も聞こえて、隠れたラビの居場所に先に気づきます。	夜晚倒挂在洞顶的蝙蝠。\n连很小的声音都听得见，能先察觉隐藏的拉比在哪。
@@ -413,12 +413,12 @@ monster.boar.desc	서식지를 들쑤시고 다니는 성난 멧돼지예요.\n�
 monster.snake.desc	늪과 동굴 바위틈에 숨어 사는 가시뱀이에요.\n빠르고 날카롭게 물지만, 지쳤을 때 피리 가락을 들려주면 조용히 똬리를 틀어요.	A spiny snake hiding in the rocks of swamps and caves.\nIt bites fast and sharp, but when it's tired, a flute tune makes it quietly coil up.	沼や洞くつの岩のすき間に隠れてすむトゲヘビ。\nすばやく鋭くかみつきますが、疲れたときに笛の曲を聞かせると静かにとぐろを巻きます。	藏在沼泽和洞穴岩缝里的刺蛇。\n咬得又快又狠，但累了的时候听到笛声会安静地盘起来。
 monster.mouse.ability	능력 없음	No ability	能力なし	没有能力
 monster.fox.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
-monster.bird.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+monster.bird.ability	서식지에서 분 가락이 더 멀리 닿아요	Your melodies reach farther in habitats	すみかで吹いた旋律がより遠くまで届きます	在栖息地吹奏的旋律能传得更远
 monster.bear.ability	든든해서 그림자늑대가 믿고 나와요	So sturdy that Shadewolf trusts it and comes out	頼もしいので、カゲオオカミが安心して出てきます	很可靠，影狼会放心出来
 monster.toad.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
 monster.bat.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
 monster.turtle.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
-monster.deer.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+monster.deer.ability	저녁과 밤에 경계가 덜 올라요	Alert rises less in the evening and at night	夕方と夜は警戒が上がりにくくなります	傍晚和夜里警戒上升较少
 monster.wolf.ability	능력 없음, 대신 힘이 세요	No ability, but strong	能力なし、そのかわり力が強い	没有能力，但力气大
 monster.boar.ability	사나운 라비: 힘과 체력이 높아요	Fierce Labi: high strength and health	荒ぶるラビ：力と体力が高い	凶猛拉比：力量和体力高
 monster.snake.ability	사나운 라비: 빠르고 힘이 세요	Fierce Labi: fast and strong	荒ぶるラビ：すばやくて力が強い	凶猛拉比：又快又有力
@@ -1516,8 +1516,8 @@ monster.mooncatfish.desc	등에 달무늬가 박힌 늪의 늙은 메기 우두�
 monster.mooncatfish.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
 boss.skill.mooncatfish	달무늬 물결	Moonspot Ripple	月もようの波紋	月纹涟漪
 monster.crystalpangolin.name	수정비늘천산갑	Crystalscale Pangolin	ショウセンザンコウ	晶鳞穿山甲
-monster.crystalpangolin.desc	온몸이 수정 비늘로 덮인 동굴 깊은 곳의 주인이에요.\n비늘이 부딪는 소리가 굴 전체에 맑게 울려요.\n곁에 있으면 박자 판정이 넉넉해져요.	The master of the deep cave, covered all over in crystal scales.\nThe clink of its scales rings clear through the whole cave.\nWith it, timing windows get wider.	全身が水晶のうろこにおおわれた、洞くつの奥の主。\nうろこがふれ合う音が、洞くつじゅうに澄んで響きます。\nそばにいると、リズムの判定がゆるくなります。	全身覆盖水晶鳞片的洞穴深处之主。\n鳞片相碰的声音清亮地回荡在整个洞穴。\n有它在，节拍判定更宽松。
-monster.crystalpangolin.ability	박자 판정이 넉넉해져요	Timing windows get wider	リズムの判定がゆるくなります	节拍判定更宽松
+monster.crystalpangolin.desc	온몸이 수정 비늘로 덮인 동굴 깊은 곳의 주인이에요.\n비늘이 부딪는 소리가 굴 전체에 맑게 울려요.\n단단한 비늘로 곁의 동료를 지켜 줘요.	The master of the deep cave, covered all over in crystal scales.\nThe clink of its scales rings clear through the whole cave.\nIts hard scales shield the companions beside it.	全身が水晶のうろこにおおわれた、洞くつの奥の主。\nうろこがふれ合う音が、洞くつじゅうに澄んで響きます。\nかたいうろこで、そばの仲間を守ってくれます。	全身覆盖水晶鳞片的洞穴深处之主。\n鳞片相碰的声音清亮地回荡在整个洞穴。\n它用坚硬的鳞片守护身边的伙伴。
+monster.crystalpangolin.ability	사나운 라비에게 받는 피해가 절반이 돼요	Halves damage from fierce Labi	荒ぶるラビから受けるダメージが半分になります	受到凶猛拉比的伤害减半
 boss.skill.crystalpangolin	수정 비늘 울림	Crystal Scale Chime	水晶うろこの響き	晶鳞鸣响
 dex.boss	흔적 우두머리	Trail Chief	足あとの主	足迹首领
 event.meteor.prompt	별똥별 곁에서 귀 기울이기	Listen by the fallen star	流れ星のそばで耳をすます	在流星旁倾听

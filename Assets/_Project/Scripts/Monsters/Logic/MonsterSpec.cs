@@ -93,12 +93,12 @@ namespace BrambleSong.Logic
             {
                 Spec("mouse", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning, TimeSlot.Day }, null, Instrument.Flute, Mood.Anxious, 5, 8, 1, 4, 2),
                 Spec("fox", new[] { HabitatId.Glade }, new[] { TimeSlot.Evening }, null, Instrument.Flute, Mood.Curious, 7, 10, 3, 5, 5, CompanionAbility.Clue),
-                Spec("bird", new[] { HabitatId.Glade, HabitatId.Spring }, new[] { TimeSlot.Morning }, new[] { Weather.Sun }, Instrument.Flute, Mood.Curious, 7, 7, 2, 6, 4, CompanionAbility.Slow),
+                Spec("bird", new[] { HabitatId.Glade, HabitatId.Spring }, new[] { TimeSlot.Morning }, new[] { Weather.Sun }, Instrument.Flute, Mood.Curious, 7, 7, 2, 6, 4, CompanionAbility.Reach),
                 Spec("bear", new[] { HabitatId.Spring }, new[] { TimeSlot.Day }, null, Instrument.Drum, Mood.Anxious, 8, 16, 4, 2, 6),
                 Spec("toad", new[] { HabitatId.Swamp }, null, new[] { Weather.Rain }, Instrument.Drum, Mood.Curious, 7, 11, 3, 3, 5, CompanionAbility.Swamp),
                 Spec("bat", new[] { HabitatId.Cave }, new[] { TimeSlot.Night }, null, Instrument.Flute, Mood.Anxious, 7, 8, 2, 5, 4, CompanionAbility.Clue),
                 Spec("turtle", new[] { HabitatId.Swamp }, new[] { TimeSlot.Morning }, new[] { Weather.Fog }, Instrument.Harp, Mood.Anxious, 9, 18, 2, 1, 9, CompanionAbility.Calm),
-                Spec("deer", new[] { HabitatId.Spring }, new[] { TimeSlot.Night }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 10, 12, 3, 6, 14, CompanionAbility.Slow),
+                Spec("deer", new[] { HabitatId.Spring }, new[] { TimeSlot.Night }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 10, 12, 3, 6, 14, CompanionAbility.Glow),
                 Spec("wolf", new[] { HabitatId.Cave }, new[] { TimeSlot.Evening, TimeSlot.Night }, new[] { Weather.Fog }, Instrument.Drum, Mood.Anxious, 10, 16, 6, 5, 16),
                 Spec("boar", null, null, null, Instrument.Drum, Mood.Angry, 8, 20, 5, 3, 7),
                 Spec("snake", null, null, null, Instrument.Flute, Mood.Angry, 8, 13, 5, 5, 7),
@@ -135,7 +135,7 @@ namespace BrambleSong.Logic
                 Spec("flowerbadger", new[] { HabitatId.Glade }, null, null, Instrument.Drum, Mood.Curious, 9, 17, 4, 3, 12, CompanionAbility.Calm),
                 Spec("mistheron", new[] { HabitatId.Spring }, null, null, Instrument.Flute, Mood.Anxious, 10, 13, 4, 6, 16, CompanionAbility.Clue),
                 Spec("mooncatfish", new[] { HabitatId.Swamp }, null, null, Instrument.Harp, Mood.Curious, 11, 20, 4, 3, 20, CompanionAbility.Swamp),
-                Spec("crystalpangolin", new[] { HabitatId.Cave }, null, null, Instrument.Harp, Mood.Anxious, 12, 22, 5, 4, 28, CompanionAbility.Slow),
+                Spec("crystalpangolin", new[] { HabitatId.Cave }, null, null, Instrument.Harp, Mood.Anxious, 12, 22, 5, 4, 28, CompanionAbility.Shield),
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;

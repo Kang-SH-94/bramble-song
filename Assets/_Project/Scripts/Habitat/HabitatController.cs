@@ -1065,7 +1065,7 @@ namespace BrambleSong
             if (mark >= 0) ReadTrail(mark, kind);
             GatherByPhrase(kind);
             var t = HiddenTarget();
-            if (t != null && Vector2.Distance(p, t.Pos) < HabitatPhraseBook.TargetRange) ListenTarget(t);
+            if (t != null && Vector2.Distance(p, t.Pos) < AbilityRules.HearRange(HabitatPhraseBook.TargetRange, HasAbility(CompanionAbility.Reach))) ListenTarget(t);
             return false;
         }
 
@@ -1108,7 +1108,10 @@ namespace BrambleSong
         }
 
         /// <summary>방금 분 토막이 닿는 거리(타일). 동료가 따라 불렀으면 더 멀리 닿는다(CompanionMusicRules.EchoHearRange).</summary>
-        private double PhraseReach { get { return CompanionMusic != null ? CompanionMusic.HearRange : HabitatPhraseBook.HearRange; } }
+        private double PhraseReach { get { return AbilityRules.HearRange(CompanionMusic != null ? CompanionMusic.HearRange : HabitatPhraseBook.HearRange, HasAbility(CompanionAbility.Reach)); } }
+
+        /// <summary>악기를 들었을 때 발밑에 그리는 범위 원의 반지름(타일). 바람참새(Reach)가 있으면 넓다. 실제 닿는 거리와 같게 둔다.</summary>
+        public double PlayRingRange { get { return AbilityRules.HearRange(HabitatPhraseBook.HearRange, HasAbility(CompanionAbility.Reach)); } }
 
         private bool favoriteFound;
         private bool favoriteHinted;
@@ -1687,7 +1690,7 @@ namespace BrambleSong
         private bool SomethingHears(Vector2 p)
         {
             // 판단은 PromptKeyRules.ShowPlayPrompt 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
-            float range = (float)HabitatPhraseBook.HearRange;
+            float range = (float)PlayRingRange;
             bool trail = Trail != null && Trail.NearestReadable(p, range) >= 0;
             double herd = Events != null ? Events.LurableHerdDistance(p) : double.MaxValue;
             bool lost = Events != null && Events.LostNear(p);
@@ -1695,7 +1698,7 @@ namespace BrambleSong
             double bush = double.MaxValue;
             foreach (var b in Bushes)
                 if (BushHasSomething(b)) bush = System.Math.Min(bush, Vector2.Distance(p, b.Pos));
-            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush);
+            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush, range);
         }
 
         private void MovePlayer(float dt)
@@ -2210,8 +2213,8 @@ namespace BrambleSong
 
         private void BeginCalmSession()
         {
-            double extra = BuildingRules.TuningWindowBonus(save.LevelOf(BuildingId.Workshop));
-            if (HasAbility(CompanionAbility.Slow)) extra += 0.04;
+            // 판정 폭은 동료·공방으로 넓히지 않는다(사용자 12-19: 판정 관련 능력 넣지 않기). 모든 판에서 같은 판정.
+            const double extra = 0;
             // 0.1초 여유를 두고 시작해야 준비 박 첫 소리를 제때 예약할 수 있다.
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
             // 동료 능력이 주는 달래기 도움: 이끼양(편안함 조금 찬 채 시작), 달빛토끼(어울림 콤보 빨리), 덤불노래새(편안함 더).

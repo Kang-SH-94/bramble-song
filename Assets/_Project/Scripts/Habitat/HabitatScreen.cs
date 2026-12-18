@@ -738,7 +738,7 @@ namespace BrambleSong
 
             if (Event.current.type == EventType.Repaint)
             {
-                float rr = root.View.WorldToGui(feet + new Vector3((float)HabitatPhraseBook.HearRange, 0, 0)).x - c.x;
+                float rr = root.View.WorldToGui(feet + new Vector3((float)ctrl.PlayRingRange, 0, 0)).x - c.x;
                 float dot = Mathf.Max(1, Mathf.Round(1.5f * s));
                 for (int k = 0; k < PlayKeyFanRules.RingDots; k++)
                 {

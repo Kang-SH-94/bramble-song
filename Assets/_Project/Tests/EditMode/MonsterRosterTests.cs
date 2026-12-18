@@ -25,6 +25,8 @@ namespace BrambleSong.Tests
             foreach (var s in MonsterCatalog.All.Values)
             {
                 if ((int)s.Ability < (int)CompanionAbility.Forage) continue;
+                // 판정 능력을 뺀 두 종은 사용자가 고른 대로 기존 능력을 나눠 쓴다(12-19): 반딧불사슴=나방(Glow), 수정비늘천산갑=고슴도치(Shield).
+                if (s.Id == "deer" || s.Id == "crystalpangolin") continue;
                 string other;
                 Assert.IsFalse(seen.TryGetValue(s.Ability, out other), s.Id + "와 " + other + "의 능력이 같아요");
                 seen[s.Ability] = s.Id;

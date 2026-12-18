@@ -106,12 +106,12 @@ namespace BrambleSong
             {
                 case "mouse": return Hud.Text("monster.mouse.ability", "능력 없음");
                 case "fox": return Hud.Text("monster.fox.ability", "숨은 라비의 덤불이 멀리서도 흔들려 보여요");
-                case "bird": return Hud.Text("monster.bird.ability", "박자 판정이 넉넉해져요");
+                case "bird": return Hud.Text("monster.bird.ability", "서식지에서 분 가락이 더 멀리 닿아요");
                 case "bear": return Hud.Text("monster.bear.ability", "든든해서 그림자늑대가 믿고 나와요");
                 case "toad": return Hud.Text("monster.toad.ability", "늪에서 경계가 절반만 올라요");
                 case "bat": return Hud.Text("monster.bat.ability", "숨은 라비의 덤불이 멀리서도 흔들려 보여요");
                 case "turtle": return Hud.Text("monster.turtle.ability", "모든 경계가 천천히 올라요");
-                case "deer": return Hud.Text("monster.deer.ability", "박자 판정이 넉넉해져요");
+                case "deer": return Hud.Text("monster.deer.ability", "저녁과 밤에 경계가 덜 올라요");
                 case "wolf": return Hud.Text("monster.wolf.ability", "능력 없음, 대신 힘이 세요");
                 case "boar": return Hud.Text("monster.boar.ability", "사나운 라비: 힘과 체력이 높아요");
                 case "snake": return Hud.Text("monster.snake.ability", "사나운 라비: 빠르고 힘이 세요");
