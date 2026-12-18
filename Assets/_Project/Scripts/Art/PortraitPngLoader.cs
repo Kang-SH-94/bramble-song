@@ -51,7 +51,7 @@ namespace BrambleSong
         /// resourcePath의 .bytes PNG를 루미(색 다른 변종) 털빛으로 바꿔 Sprite로. 없으면 null. Load와 같이 ReleaseAll이 지운다.
         /// 성능: 테이밍 결과 창에서 루미가 나올 때 한 번만 부른다(320×256 픽셀을 한 번 훑는다).
         /// </summary>
-        public static Sprite LoadLumi(string resourcePath, bool gold)
+        public static Sprite LoadLumi(string resourcePath, string speciesId)
         {
             var asset = Resources.Load<TextAsset>(resourcePath);
             if (asset == null) return null;
@@ -61,7 +61,7 @@ namespace BrambleSong
             if (!ok) { Object.Destroy(tex); return null; }
             // RGBA32라 원본 바이트가 R,G,B,A 차례로 놓여 있다: 엔진 없는 규칙(LumiPortraitRules)에 그대로 넘긴다.
             var raw = tex.GetRawTextureData();
-            BrambleSong.Logic.LumiPortraitRules.RecolorAll(raw, gold);
+            BrambleSong.Logic.LumiPortraitRules.RecolorAll(raw, speciesId);
             tex.LoadRawTextureData(raw);
             tex.Apply(false, true); // true: 바꾼 뒤 CPU 사본을 버려 메모리를 아낀다
             tex.name = resourcePath + ".lumi";

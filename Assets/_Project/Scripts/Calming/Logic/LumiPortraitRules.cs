@@ -3,9 +3,8 @@
 // 붙이는 곳: 없음. Art/RabiPortrait(바꾼 그림 만들기)와 Calming/TameResultWindow(연출 시각)가 부른다.
 // 왜: 사용자 12-19 "루미 색이 바뀌는 연출은 테이밍할 때 덤불에 가려 안 보이니 결과 창에서", 승인 시안 lumi-result.
 //     원칙(사용자 12-17): 몸 바탕(밝고 채도 낮은 털)만 바꾸고 특징 색(눈·코·볼·무늬)은 그대로 둔다.
-//     색 계열은 게임 픽셀 그림의 변종 색(Art/Source/Monsters/<id>.txt variant 줄)과 같게: 금빛 또는 은빛.
+//     색(사용자 12-19 답 3번): 금빛·장밋빛·복숭아빛·하늘빛 중 원래 털과 가장 먼 색(시안 mockups/star-grove/lumi-colors.png 3번 줄).
 using System;
-using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
@@ -38,20 +37,38 @@ namespace BrambleSong.Logic
         /// <summary>색 있는 털 갈래에서 이보다 채도 낮은 픽셀은 털이 아니다(흰 배·회색 그림자).</summary>
         public const double MinBandSaturation = 0.15;
 
-        /// <summary>
-        /// 변종 색이 금빛(y 계열)인 종. 나머지는 은빛(s·c 계열).
-        /// Art/Source/Monsters/&lt;id&gt;.txt의 variant 줄과 같아야 한다(LumiPortraitRulesTests가 잡는다).
-        /// </summary>
+        /// <summary>루미 털빛 후보(색상 0~1, 채도). 사용자 12-19 답 3번: 따뜻한 색(금빛·장밋빛·복숭아빛) + 하늘빛.</summary>
+        public const int PaletteCount = 4;
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
-        private static readonly HashSet<string> goldSpecies = new HashSet<string>
+        private static readonly double[] paletteHue = { 0.115, 0.96, 0.06, 0.57 };   // 금빛, 장밋빛, 복숭아빛, 하늘빛
+        [NoAutoStaticsCleanup] // 바뀌지 않는 표
+        private static readonly double[] paletteSat = { 0.78, 0.55, 0.6, 0.55 };
+
+        /// <summary>
+        /// 몸 바탕(FindBody 결과)에 맞는 루미 색 번호. 색 있는 털이면 원래 털 색과 색상이 가장 먼 후보를 고르고
+        /// (주황 여우 → 하늘빛, 털빛이 바뀐 게 확실히 보이게), 흰·회색 털이면 종 이름으로 정한다(같은 종은 늘 같은 색).
+        /// </summary>
+        public static int ColorIndexFor(string speciesId, int body)
         {
-            "bird", "butterfly", "carp", "crab", "deer", "hawk", "mouse", "owl", "rabbit", "sheep", "songbird", "toad", "wisp",
-        };
+            if (body >= 0)
+            {
+                double hue = (body + 0.5) / HueBins;
+                int best = 0; double bestDist = -1;
+                for (int i = 0; i < PaletteCount; i++)
+                {
+                    double d = Math.Abs(paletteHue[i] - hue);
+                    d = Math.Min(d, 1 - d);
+                    if (d > bestDist) { bestDist = d; best = i; }
+                }
+                return best;
+            }
+            int sum = 0;
+            if (speciesId != null) for (int i = 0; i < speciesId.Length; i++) sum += speciesId[i];
+            return sum % PaletteCount;
+        }
 
-        public static bool IsGold(string speciesId) { return speciesId != null && goldSpecies.Contains(speciesId); }
-
-        /// <summary>테스트용: 금빛 종 목록.</summary>
-        public static IEnumerable<string> GoldSpecies { get { return goldSpecies; } }
+        /// <summary>테스트용: 색 번호의 색상(0~1).</summary>
+        public static double PaletteHue(int index) { return paletteHue[index]; }
 
         /// <summary>털빛이 아래에서 몇만큼(0~1) 바뀌었는지. now는 결과 창 연 뒤 초.</summary>
         public static double Wipe(double now)
@@ -112,30 +129,29 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 털 한 픽셀의 루미 색. 밝기 차례(그늘·결)는 그대로 살린다.
-        /// 금빛: 색상 0.115·채도 0.78(시안 값), 어두운 털도 금빛으로 보이게 밝기를 0.25~0.92로 올린다.
-        /// 은빛: 푸른 기 도는 은백(색상 0.58·채도 0.12), 밝기 0.35~0.95.
+        /// 털 한 픽셀의 루미 색(color = 색 번호). 밝기 차례(그늘·결)는 그대로 살리고, 어두운 털도 색이 보이게 밝기를 0.3~0.9로 올린다.
         /// </summary>
-        public static void LumiColor(byte r, byte g, byte b, bool gold, out byte nr, out byte ng, out byte nb)
+        public static void LumiColor(byte r, byte g, byte b, int color, out byte nr, out byte ng, out byte nb)
         {
             double h, l, s;
             ToHls(r / 255.0, g / 255.0, b / 255.0, out h, out l, out s);
+            int c = ((color % PaletteCount) + PaletteCount) % PaletteCount;
             double rr, gg, bb;
-            if (gold) FromHls(0.115, Math.Min(0.92, 0.25 + 0.7 * l), 0.78, out rr, out gg, out bb);
-            else FromHls(0.58, 0.35 + 0.6 * l, 0.12, out rr, out gg, out bb);
+            FromHls(paletteHue[c], Math.Min(0.9, 0.3 + 0.65 * l), paletteSat[c], out rr, out gg, out bb);
             nr = ToByte(rr); ng = ToByte(gg); nb = ToByte(bb);
         }
 
-        /// <summary>그림 전체를 제자리에서 루미 색으로 바꾼다(종이 바뀔 때 한 번). 바꾼 픽셀 수를 돌려준다.</summary>
-        public static int RecolorAll(byte[] rgba, bool gold)
+        /// <summary>그림 전체를 제자리에서 루미 색으로 바꾼다(결과 창에서 한 번). 바꾼 픽셀 수를 돌려준다.</summary>
+        public static int RecolorAll(byte[] rgba, string speciesId)
         {
             int body = FindBody(rgba), changed = 0;
+            int color = ColorIndexFor(speciesId, body);
             for (int i = 0; i + 3 < rgba.Length; i += 4)
             {
                 if (rgba[i + 3] == 0) continue;
                 byte r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
                 if (!IsBody(r, g, b, body)) continue;
-                LumiColor(r, g, b, gold, out rgba[i], out rgba[i + 1], out rgba[i + 2]);
+                LumiColor(r, g, b, color, out rgba[i], out rgba[i + 1], out rgba[i + 2]);
                 changed++;
             }
             return changed;

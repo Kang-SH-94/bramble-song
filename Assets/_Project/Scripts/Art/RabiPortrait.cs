@@ -450,7 +450,7 @@ namespace BrambleSong
             if (!lumiTried)
             {
                 lumiTried = true;
-                lumiHappy = PortraitPngLoader.LoadLumi("RabiPoses/" + cachedId + "/" + PortraitPoseRules.FileName(PortraitPoseKind.Happy), LumiPortraitRules.IsGold(cachedId));
+                lumiHappy = PortraitPngLoader.LoadLumi("RabiPoses/" + cachedId + "/" + PortraitPoseRules.FileName(PortraitPoseKind.Happy), cachedId);
             }
             return lumiHappy;
         }
