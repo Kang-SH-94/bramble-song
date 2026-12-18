@@ -101,7 +101,7 @@ namespace BrambleSong
             rhythmTitle = Hud.Text("tame.result.rhythm", "연주 결과");
             gotTitle = Hud.Text("tame.result.got", "받은 것");
             newBadge = Hud.Text("visit.result.new", "새 친구");
-            variantBadge = m.IsVariant ? Hud.Text("result.variant", "★ 반짝이") : null;
+            variantBadge = m.IsVariant ? Hud.Text("result.variant", "루미") : null;
             desc = r.RanchFull
                 ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.")
                 : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
@@ -258,7 +258,7 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(lr.x + s, lr.y + s, lr.width - 2 * s, lr.height - 2 * s), UiSkin.SectionFill);
             UiSkin.Label(lr, level, ls, UiSkin.Accent);
 
-            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 반짝이면 그 아래 "★ 반짝이"
+            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 루미(색 다른 변종)면 그 아래 "루미"
             float by = sec.y + 8 * s;
             if (res.IsNew) by = Badge(sec.xMax - 8 * s, by, newBadge, s) + 2 * s;
             if (variantBadge != null) Badge(sec.xMax - 8 * s, by, variantBadge, s);

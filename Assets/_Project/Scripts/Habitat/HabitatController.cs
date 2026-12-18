@@ -2682,7 +2682,7 @@ namespace BrambleSong
             res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "새 친구"
             if (!res.RanchFull)
             {
-                summary.Caught.Add(HintText.MonsterName(spec.Id) + (variant ? "★" : ""));
+                summary.Caught.Add(variant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(spec.Id)) : HintText.MonsterName(spec.Id)); // 루미(색 다른 변종)는 이름 뒤에 표시(★는 등급 별과 헷갈려 뺐다)
                 summary.CaughtIds.Add(spec.Id);
                 summary.CaughtVariant.Add(variant);
                 summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
