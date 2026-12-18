@@ -41,6 +41,17 @@ namespace BrambleSong.Logic
             return IsValid(slot) ? Brokens[slot] : null;
         }
 
+        /// <summary>
+        /// 그 칸과 짝인 튜토리얼 진행 파일 이름. 자동 칸은 옛 이름 tutorial.json 그대로.
+        /// 왜: 튜토리얼 진행이 파일 하나뿐이라 "새로 시작" 뒤 앞선 저장 칸을 불러오면 다 큰 판에 첫 안내가 다시 떴고,
+        ///     반대로 튜토리얼 중에 저장한 칸을 불러오면 이미 끝난 것으로 보여 안내가 사라졌다. 저장 칸마다 진행을 함께 둔다.
+        /// </summary>
+        public static string TutorialName(int slot)
+        {
+            return IsValid(slot) ? Tutorials[slot] : null;
+        }
+
+        private static readonly string[] Tutorials = { "tutorial.json", "tutorial_slot1.json", "tutorial_slot2.json", "tutorial_slot3.json", "tutorial_slot4.json", "tutorial_slot5.json" };
         private static readonly string[] Names = { "save.json", "save_slot1.json", "save_slot2.json", "save_slot3.json", "save_slot4.json", "save_slot5.json" };
         private static readonly string[] Temps = { "save.tmp", "save_slot1.tmp", "save_slot2.tmp", "save_slot3.tmp", "save_slot4.tmp", "save_slot5.tmp" };
         private static readonly string[] Brokens = { "save.broken.json", "save_slot1.broken.json", "save_slot2.broken.json", "save_slot3.broken.json", "save_slot4.broken.json", "save_slot5.broken.json" };

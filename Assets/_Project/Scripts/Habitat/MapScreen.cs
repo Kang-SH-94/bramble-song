@@ -65,7 +65,7 @@ namespace BrambleSong
             panel.Open(HabitatId.Glade, 0, false, HabitatId.Glade, -1, Vector2.zero);
             // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
             // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
-            escBlocker = () => summary != null || HasVillage;
+            escBlocker = () => summary != null || showReport || HasVillage;
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
 
@@ -104,8 +104,8 @@ namespace BrambleSong
             if (root == null || root.FocusPaused) return;
             if (showReport)
             {
-                // 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다
-                if (PlayInput.Confirm || PlayInput.Interact)
+                // 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다. Esc도 닫기(마을 아침 소식 창과 같게).
+                if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back)
                 {
                     if (!morning.Done) morning.Skip();
                     else { morning.Close(); showReport = false; }
