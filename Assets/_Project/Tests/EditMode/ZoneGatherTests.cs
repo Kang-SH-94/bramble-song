@@ -98,6 +98,11 @@ namespace BrambleSong.Tests
             Assert.IsTrue(ZoneGatherRules.PoleReveals(true, false, false), "숨은 라비 덤불");
             Assert.IsTrue(ZoneGatherRules.PoleReveals(false, true, false), "안 읽은 흔적");
             Assert.IsFalse(ZoneGatherRules.PoleReveals(false, true, true), "이미 읽은 흔적");
+            // 흔적 덤불은 라비 덤불과 다르게 보여야 한다(사용자 테스트 12-20).
+            Assert.AreEqual(ZoneGatherRules.PoleReveal.Labi, ZoneGatherRules.PoleRevealOf(true, true, false));
+            Assert.AreEqual(ZoneGatherRules.PoleReveal.Trace, ZoneGatherRules.PoleRevealOf(false, true, false));
+            Assert.AreEqual(ZoneGatherRules.PoleReveal.None, ZoneGatherRules.PoleRevealOf(false, true, true));
+            Assert.AreEqual(ZoneGatherRules.PoleReveal.None, ZoneGatherRules.PoleRevealOf(false, false, false));
         }
 }
 }

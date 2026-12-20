@@ -35,6 +35,8 @@ namespace BrambleSong
         public bool IsBossDen;
         /// <summary>가락에 답해 흔들리는 시각(게임 시간)까지.</summary>
         public float RustleUntil;
+        /// <summary>이 때까지 초록빛이 돈다(노래 자리 노래가 흔적 덤불을 알릴 때). 흔들림과 달리 라비가 있다는 뜻이 아니다.</summary>
+        public float TraceGlowUntil;
         /// <summary>바닥 단서 그림(없으면 null).</summary>
         public SpriteRenderer Clue;
     }
@@ -899,11 +901,14 @@ namespace BrambleSong
                 PlayResult(PlayVerdict.Info, Hud.Text("play.pole_again", "노래 자리: 오늘은 이미 퍼졌어요"));
                 return;
             }
-            // 숨은 자리(숨은 라비·안 읽은 흔적)만 잠깐 흔들어 보여 준다. 재료만 남은 덤불은 흔들지 않는다.
+            // 숨은 라비 덤불만 흔들고, 안 읽은 흔적 덤불은 초록빛으로만 알린다. 재료만 남은 덤불은 그대로.
             float until = Elapsed + ZoneGatherRules.RevealSeconds;
             foreach (var b in Bushes)
-                if (ZoneGatherRules.PoleReveals(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null, b.Examined))
-                    b.RustleUntil = until;
+                switch (ZoneGatherRules.PoleRevealOf(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null, b.Examined))
+                {
+                    case ZoneGatherRules.PoleReveal.Labi: b.RustleUntil = until; break;
+                    case ZoneGatherRules.PoleReveal.Trace: b.TraceGlowUntil = until; break;
+                }
             summary.Coins += coins;
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             PlayResult(PlayVerdict.Success, Hud.Text("play.pole_ok", "노래 자리: 성공, 노래가 퍼졌어요!"));
@@ -3238,6 +3243,8 @@ namespace BrambleSong
             return spotIdle[k];
         }
 
+        private static readonly Color TraceGlow = new Color(0.62f, 1f, 0.6f);
+
         private void UpdateBushVisuals()
         {
             bool clue = HasAbility(CompanionAbility.Clue);
@@ -3252,7 +3259,14 @@ namespace BrambleSong
                 // 임시 그림일 때는 흔들림을 좌우로 살짝 움직여 보여 준다.
                 float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
                 b.Renderer.transform.position = b.Pos + new Vector2(wobble, 0);
-                b.Renderer.color = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+                var tint = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
+                // 흔적 덤불 초록빛: 천천히(1.2초 주기) 옅게 오가서 번쩍임 없이 눈에 띄게 한다(작업 규칙 10번: 깜빡임 금지). 살피면 바로 끈다.
+                if (Elapsed < b.TraceGlowUntil && !b.Examined)
+                {
+                    float g = 0.5f + 0.5f * Mathf.Sin(Elapsed * 5.2f);
+                    tint = Color.Lerp(tint, TraceGlow, 0.35f + 0.25f * g);
+                }
+                b.Renderer.color = tint;
                 if (b.Clue != null && b.Done && b.Clue.enabled) b.Clue.enabled = false;
             }
             if (Trail != null) Trail.UpdateVisuals(Elapsed);
