@@ -286,6 +286,15 @@ namespace BrambleSong.Logic
         public int CompanionExcitedDay;
         /// <summary>CompanionExcitedDay에 신난 동료 Id. 날이 바뀌면 비운다. 덧붙임 칸.</summary>
         public List<int> CompanionExcitedIds = new List<int>();
+        // ── 목장 일(RanchWorkRules). 모두 덧붙임 칸: 옛 저장은 비어 있게 읽히고 Migrate가 null만 채운다 ──
+        /// <summary>노래 기운(0~RanchWorkRules.EnergyCap). 테이밍·덤불·공연·저녁 연주로 차고 작업대가 쓴다.</summary>
+        public int SongEnergy;
+        /// <summary>창고의 부품 수(RanchPart 숫자 자리).</summary>
+        public List<int> RanchParts = new List<int>();
+        /// <summary>지어 둔 작업대.</summary>
+        public List<RanchStation> RanchStations = new List<RanchStation>();
+        /// <summary>오늘 아침 먹이를 못 먹어 일을 쉬는 라비 Id.</summary>
+        public List<int> RanchHungryIds = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -379,6 +388,10 @@ namespace BrambleSong.Logic
             if (data.CompanionExcitedIds == null) data.CompanionExcitedIds = new List<int>();
             if (data.OpenHabitats == null) data.OpenHabitats = new List<int>();
             if (data.ZoneMemories == null) data.ZoneMemories = new List<ZoneMemory>();
+            if (data.RanchParts == null) data.RanchParts = new List<int>();
+            if (data.RanchStations == null) data.RanchStations = new List<RanchStation>();
+            if (data.RanchHungryIds == null) data.RanchHungryIds = new List<int>();
+            if (data.SongEnergy < 0) data.SongEnergy = 0;
             // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
             ShepherdLevelRules.InitFromProgress(data);
             // 옷장이 생기기 전 저장: 이미 받은 수집 기록의 실타래를 한 번만 채운다.

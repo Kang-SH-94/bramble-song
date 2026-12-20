@@ -262,6 +262,9 @@ namespace BrambleSong
             random = new SeededRandom(EncounterRules.Seed(save.Day, time, habitatId) * 31 + 7);
             layout = HabitatLayout.Generate(Habitat);
             summary = carried ?? new VisitSummary { Habitat = habitatId, Time = time };
+            // 구역 길로 왔으면(지도에서 바로 들어온 게 아니면) 처음 한 번 시간 도움말: 옮길 때마다 시간대가 흐른다.
+            // 받는 곳: TutorialFlow.OnSignal(ZoneTraveled) → 한 번 카드 "tutorial.once.time".
+            if (carried != null && arrival != ZoneExitKind.Village) Tutorial.Report(TutorialSignal.ZoneTraveled);
 
             var ctx = MakeContext(root, time);
             // 구역 서식지에서만 "깊은 구역일수록 드문 라비" 규칙을 쓴다(지도 정찰은 구역을 모르니 -1 그대로).
@@ -2051,6 +2054,8 @@ namespace BrambleSong
                 // 지역 기억에 남긴다: 이 지역에서 그 라비가 (나오는 시간대에) 더 잘 나오고 지도에 "흔적"으로 보인다.
                 if (Habitat.Map != null) TraceRestRules.RecordTrace(save, Habitat.Id, Habitat.Zone, spec.Id);
                 foundTrace = true;
+                // 받는 곳: TutorialFlow.OnSignal(TraceFound) → 한 번 카드 "tutorial.once.trace"(흔적 = 시간대·날씨 단서).
+                Tutorial.Report(TutorialSignal.TraceFound);
             }
             b.Examined = true;
             if (gotTotal <= 0 && !foundTrace) return false;
@@ -3411,7 +3416,32 @@ namespace BrambleSong
                 Warn(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
+            if (!ConfirmTravel(e)) return;
             TravelTo(e);
+        }
+
+        // 구역 길 확인: 시간이 흐르는 이동은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
+        private ZoneExit armedExit;
+        private float armedExitAt = -100f;
+
+        /// <summary>
+        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
+        /// </summary>
+        private bool ConfirmTravel(ZoneExit e)
+        {
+            if (!ZoneTravelRules.CostsTime(e.Kind) || !ExitConfirmRules.Enabled) return true;
+            if (ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, e), armedExitAt, Elapsed))
+            {
+                armedExit = null;
+                return true;
+            }
+            armedExit = e;
+            armedExitAt = Elapsed;
+            string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
+            string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
+            Notify(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
+            return false;
         }
 
         /// <summary>

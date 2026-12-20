@@ -1,0 +1,185 @@
+// 역할: 목장 일(RanchWorkRules·WorkAptitudeRules) 테스트. 작업대 짓기·맡기기·노래 기운·부품 만들기·배고픔을 본다.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class RanchWorkTests
+    {
+        private static SaveData Ranch(int level, params MonsterInstance[] labi)
+        {
+            var s = new SaveData();
+            s.SetLevel(BuildingId.Ranch, level);
+            foreach (var m in labi) s.Ranch.Add(m);
+            RanchWorkRules.EnsureStarters(s);
+            return s;
+        }
+
+        private static MonsterInstance M(int id, string species) { return new MonsterInstance { Id = id, SpeciesId = species, Hp = 8, Attack = 1, Speed = 4 }; }
+
+        [Test]
+        public void EverySpeciesCanDoSomeWork()
+        {
+            foreach (var kv in MonsterCatalog.All)
+            {
+                var a = WorkAptitudeRules.Of(kv.Key);
+                Assert.IsTrue(a.Length >= 1 && a.Length <= 2, kv.Key);
+                foreach (var w in a) Assert.IsTrue(w.Kind != WorkKind.None && w.Stars >= 1 && w.Stars <= WorkAptitudeRules.MaxStars, kv.Key);
+            }
+        }
+
+        [Test]
+        public void HigherGradeNeverWorksWorseThanTableRule()
+        {
+            // 등급이 높을수록 적성이 높다: ★ 합이 ★1~2 1, ★3 2, ★4 3, ★5 3~4, ★6 5.
+            foreach (var kv in MonsterCatalog.All)
+            {
+                if (!WorkAptitudeRules.InTable(kv.Key)) continue;
+                int sum = 0; foreach (var w in WorkAptitudeRules.Of(kv.Key)) sum += w.Stars;
+                int g = kv.Value.Grade;
+                int lo = g <= 2 ? 1 : g == 3 ? 2 : g == 4 ? 3 : g == 5 ? 3 : 5, hi = g == 5 ? 4 : lo;
+                Assert.IsTrue(sum >= lo && sum <= hi, kv.Key + " 합 " + sum);
+            }
+        }
+
+        [Test]
+        public void RanchGivesStarterStationsOnce()
+        {
+            var s = Ranch(1);
+            Assert.AreEqual(2, s.RanchStations.Count);
+            Assert.IsNotNull(RanchWorkRules.StationOf(s, StationKind.Saw));
+            Assert.IsNotNull(RanchWorkRules.StationOf(s, StationKind.Garden));
+            Assert.IsFalse(RanchWorkRules.EnsureStarters(s), "두 번 주지 않는다");
+            var none = new SaveData(); none.SetLevel(BuildingId.Ranch, 0);
+            Assert.IsFalse(RanchWorkRules.EnsureStarters(none), "목장이 없으면 주지 않는다");
+        }
+
+        [Test]
+        public void BuildNeedsLevelSlotAndMaterials()
+        {
+            var s = Ranch(1);
+            Assert.AreEqual(RanchWorkRules.BuildResult.RanchTooLow, RanchWorkRules.CanBuild(s, StationKind.StoneBench));
+            Assert.AreEqual(RanchWorkRules.BuildResult.CantAfford, RanchWorkRules.CanBuild(s, StationKind.Weaver));
+            s.AddMaterial(CraftMaterial.Wood, 20); s.AddMaterial(CraftMaterial.Reed, 10);
+            Assert.AreEqual(RanchWorkRules.BuildResult.Ok, RanchWorkRules.Build(s, StationKind.Weaver));
+            Assert.AreEqual(14, s.MaterialCount(CraftMaterial.Wood));
+            Assert.AreEqual(RanchWorkRules.BuildResult.AlreadyBuilt, RanchWorkRules.CanBuild(s, StationKind.Weaver));
+            Assert.AreEqual(RanchWorkRules.BuildResult.NoSlot, RanchWorkRules.CanBuild(s, StationKind.CarryPost), "1단계는 3자리");
+            var slots = new HashSet<int>(); foreach (var st in s.RanchStations) Assert.IsTrue(slots.Add(st.Slot), "자리가 겹치지 않는다");
+        }
+
+        [Test]
+        public void OnlyFittingLabiCanWorkAndOnlyOneStation()
+        {
+            var s = Ranch(1, M(1, "squirrel"), M(2, "snail"));
+            var saw = RanchWorkRules.StationOf(s, StationKind.Saw); var garden = RanchWorkRules.StationOf(s, StationKind.Garden);
+            Assert.IsFalse(RanchWorkRules.Assign(s, saw, 2), "달팽이는 나무 다듬기를 못 한다");
+            Assert.IsTrue(RanchWorkRules.Assign(s, saw, 1));
+            Assert.IsTrue(RanchWorkRules.Assign(s, garden, 2));
+            s.Ranch.Add(M(3, "hedgehog"));
+            Assert.IsTrue(RanchWorkRules.Assign(s, saw, 3), "다른 라비로 바꿀 수 있다");
+            Assert.AreEqual(3, saw.WorkerId);
+            s.CompanionIds.Add(2); RanchWorkRules.DropMissingWorkers(s);
+            Assert.AreEqual(0, garden.WorkerId, "동료로 데려간 라비는 작업대에서 빠진다");
+        }
+
+        [Test]
+        public void EnergyIsCappedAndOnlyGainedByPlay()
+        {
+            var s = Ranch(1);
+            Assert.AreEqual(4, RanchWorkRules.GainEnergy(s, RanchWorkRules.EnergyFromTame));
+            RanchWorkRules.GainEnergy(s, 100);
+            Assert.AreEqual(RanchWorkRules.EnergyCap, s.SongEnergy);
+            Assert.AreEqual(3, RanchWorkRules.ConcertEnergy(0f)); Assert.AreEqual(6, RanchWorkRules.ConcertEnergy(1f));
+        }
+
+        [Test]
+        public void EnergyMakesPartsFromMaterials()
+        {
+            var s = Ranch(1, M(1, "squirrel"));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Saw), 1);
+            s.AddMaterial(CraftMaterial.Wood, 6);
+            RanchWorkRules.GainEnergy(s, 10);
+            int made = RanchWorkRules.Run(s);
+            Assert.AreEqual(3, made, "나무 6개 → 판 3개(★1은 기운 1에 하나)");
+            Assert.AreEqual(0, s.MaterialCount(CraftMaterial.Wood));
+            Assert.AreEqual(7, s.SongEnergy, "재료가 떨어지면 기운을 남긴다");
+            Assert.AreEqual(3, RanchWorkRules.StationOf(s, StationKind.Saw).Stock, "나르기 라비가 없으면 작업대 옆에 쌓인다");
+            Assert.AreEqual(3, RanchWorkRules.Collect(s));
+            Assert.AreEqual(3, RanchWorkRules.PartCount(s, RanchPart.Plank));
+        }
+
+        [Test]
+        public void HigherStarsWorkFasterAndSingerBoosts()
+        {
+            var s = Ranch(2, M(1, "bear"));     // 곰 = 나무 ★2
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Saw), 1);
+            s.AddMaterial(CraftMaterial.Wood, 100);
+            RanchWorkRules.GainEnergy(s, 2);
+            Assert.AreEqual(4, RanchWorkRules.Run(s), "★2는 기운 1에 둘");
+            var t = Ranch(2, M(1, "squirrel"), M(2, "owl"));   // 부엉이 = 노래 ★2
+            t.AddMaterial(CraftMaterial.Wood, 100); t.AddMaterial(CraftMaterial.Reed, 10);
+            Assert.AreEqual(RanchWorkRules.BuildResult.Ok, RanchWorkRules.Build(t, StationKind.SongPerch));
+            RanchWorkRules.Assign(t, RanchWorkRules.StationOf(t, StationKind.Saw), 1);
+            RanchWorkRules.Assign(t, RanchWorkRules.StationOf(t, StationKind.SongPerch), 2);
+            RanchWorkRules.GainEnergy(t, 2);
+            Assert.AreEqual(3, RanchWorkRules.Run(t), "★1 + 노래 ★2 = 기운 2에 판 3(50% 빠름, 혼자면 2)");
+        }
+
+        [Test]
+        public void FullStationStopsWithoutCarrierAndCarrierMovesParts()
+        {
+            var s = Ranch(1, M(1, "squirrel"), M(2, "fox"));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Saw), 1);
+            s.AddMaterial(CraftMaterial.Wood, 100);
+            RanchWorkRules.GainEnergy(s, 30);
+            RanchWorkRules.Run(s);
+            Assert.AreEqual(RanchWorkRules.StockCapWithoutCarrier, RanchWorkRules.StationOf(s, StationKind.Saw).Stock);
+            Assert.AreEqual(25, s.SongEnergy, "가득 차면 멈추고 기운은 남는다");
+            Assert.AreEqual(RanchWorkRules.BuildResult.Ok, RanchWorkRules.Build(s, StationKind.CarryPost));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.CarryPost), 2);
+            RanchWorkRules.Run(s);
+            Assert.AreEqual(0, s.SongEnergy);
+            Assert.AreEqual(25, RanchWorkRules.PartCount(s, RanchPart.Plank), "나르기 라비가 있으면 창고로 바로 간다");
+        }
+
+        [Test]
+        public void HungryWorkerOnlyRestsToday()
+        {
+            var s = Ranch(1, M(1, "squirrel"), M(2, "snail"));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Saw), 1);
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Garden), 2);
+            RanchWorkRules.AddPart(s, RanchPart.LabiFood, 1);
+            RanchWorkRules.MorningFeed(s);
+            Assert.AreEqual(1, s.RanchHungryIds.Count, "먹이 1개로 한 마리만 먹는다");
+            Assert.AreEqual(RanchWorkRules.StationState.Hungry, RanchWorkRules.StateOf(s, RanchWorkRules.StationOf(s, StationKind.Garden)));
+            Assert.AreEqual(2, s.Ranch.Count, "배고파도 떠나지 않는다");
+            RanchWorkRules.AddPart(s, RanchPart.LabiFood, 5);
+            RanchWorkRules.MorningFeed(s);
+            Assert.AreEqual(0, s.RanchHungryIds.Count, "다음 아침 먹으면 다시 일한다");
+        }
+
+        [Test]
+        public void TunerUsesCrystalAndResoStone()
+        {
+            var s = Ranch(3, M(1, "turtle"));
+            s.AddMaterial(CraftMaterial.Stone, 10); s.AddMaterial(CraftMaterial.SongCrystal, 3);
+            Assert.AreEqual(RanchWorkRules.BuildResult.Ok, RanchWorkRules.Build(s, StationKind.Tuner));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Tuner), 1);
+            RanchWorkRules.AddPart(s, RanchPart.ResoStone, 1);
+            RanchWorkRules.GainEnergy(s, 5);
+            Assert.AreEqual(1, RanchWorkRules.Run(s), "공명돌이 하나라 한 번만");
+            Assert.AreEqual(0, RanchWorkRules.PartCount(s, RanchPart.ResoStone));
+        }
+
+        [Test]
+        public void OldSaveGetsEmptyRanchWorkFields()
+        {
+            var s = new SaveData { RanchParts = null, RanchStations = null, RanchHungryIds = null, SongEnergy = -3 };
+            SaveMigrator.Migrate(s);
+            Assert.IsNotNull(s.RanchParts); Assert.IsNotNull(s.RanchStations); Assert.IsNotNull(s.RanchHungryIds);
+            Assert.AreEqual(0, s.SongEnergy);
+        }
+    }
+}
