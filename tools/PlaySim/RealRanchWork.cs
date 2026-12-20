@@ -67,7 +67,14 @@ sealed class RealRanchWork : RanchWorkModel
     {
         save = s;
         RanchWorkRules.EnsureStarters(s);
-        foreach (var k in BuildOrder) RanchWorkRules.Build(s, k);
+        // 차례대로만 짓는다: 앞 작업대(엮개)를 못 지은 날 뒤 작업대(나르기 기둥)가 목장 1단계 마지막 자리(3곳)를 먼저 채우면
+        // 엮개를 영영 못 지어 갈대 줄이 0이 됐다(12-21 결과). 사람도 필요한 작업대부터 짓는다고 본다.
+        foreach (var k in BuildOrder)
+        {
+            if (RanchWorkRules.StationOf(s, k) != null) continue;
+            var br = RanchWorkRules.Build(s, k);
+            if (br == RanchWorkRules.BuildResult.CantAfford) break;
+        }
         AssignBest(s);
         RanchWorkRules.MorningFeed(s);
         HungryRests += s.RanchHungryIds.Count;
