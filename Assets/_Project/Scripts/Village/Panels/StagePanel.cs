@@ -1081,7 +1081,11 @@ namespace BrambleSong.Village
             styleRendering = VillageText.Get("band.style.rendering", "꾸민 소리를 만드는 중이에요…");
             preparingLabel = VillageText.Get("band.style.preparing", "소리 준비 중…");
             for (int t = 0; t < BandTempo.Count; t++)
-                tempoLabels[t] = TempoName(t) + " " + Mathf.RoundToInt((float)(BandTempo.Scale(t) * 100)) + "%";
+            {
+                // 200% 넘는 단계는 이름 없이 숫자만(두 배·세 배 같은 이름이 숫자와 같은 말을 되풀이한다).
+                string pct = Mathf.RoundToInt((float)(BandTempo.Scale(t) * 100)) + "%";
+                tempoLabels[t] = t >= BandTempo.Double ? pct : TempoName(t) + " " + pct;
+            }
             for (int p = 0; p < BandRules.PartCount; p++)
                 toneLabels[p] = ToneName((BandPart)p, BandSongStyleRules.Tone(save, song, (BandPart)p));
             // 꾸민 곡이면 지금 바로 그리기 시작한다(공연 버튼을 누를 때 기다리지 않게). 같은 꾸밈이면 새로 그리지 않는다.
@@ -1109,10 +1113,12 @@ namespace BrambleSong.Village
 
         // ---------- 꾸미기 탭(시안 stage-style.png): 빠르기 칸 / 파트 줄(파트 색 막대·음색·반주 스위치) ----------
         private const float StyleRowH = 30;
+        /// <summary>빠르기 칸 높이: 버튼 두 줄(24 + 4 + 24) + 위 제목 자리 12 + 아래 여백 10.</summary>
+        private const float TempoSecH = 74;
         private static float StylePartsSecH { get { return 10 + BandRules.PartCount * (StyleRowH + 4) + 2; } }
         private static float StyleHeight()
         {
-            return 2 + HelpH + 46 + InnerGap + StylePartsSecH + 8 + 18 + 4;
+            return 2 + HelpH + TempoSecH + InnerGap + StylePartsSecH + 8 + 18 + 4;
         }
 
         private void DrawStyle(Rect r)
@@ -1131,21 +1137,23 @@ namespace BrambleSong.Village
                 return;
             }
             bool playing = player != null && player.Playing;
-            // 빠르기 5단계(느리게 · 보통 · 빠르게 · 더 빠르게 · 아주 빠르게). 기록은 단계마다 따로 남는다. 한 줄 버튼 다섯(각 약 114).
-            StageGui.Section(new Rect(x, y, w, 46 * s), styleTempoSection, UiSkin.Accent, "icon.hud.speed");
+            // 빠르기 8단계(느리게 85% ~ 300%). 기록은 단계마다 따로 남는다. 두 줄에 넷씩(한 줄 여덟이면 글이 잘린다).
+            StageGui.Section(new Rect(x, y, w, TempoSecH * s), styleTempoSection, UiSkin.Accent, "icon.hud.speed");
             int tempo = BandSongStyleRules.Tempo(save, song);
-            float tw = (w - 16 * s - 4 * s * (BandTempo.Count - 1)) / BandTempo.Count;
+            const int perRow = 4;
+            float tw = (w - 16 * s - 4 * s * (perRow - 1)) / perRow;
             for (int i = 0; i < BandTempo.DisplayOrder.Length; i++)
             {
                 int t = BandTempo.DisplayOrder[i];
-                if (StageGui.Button(new Rect(x + 8 * s + i * (tw + 4 * s), y + 12 * s, tw, 24 * s), tempoLabels[t], t == tempo ? StageGui.Look.Selected : StageGui.Look.Normal, !playing))
+                int col = i % perRow, rowI = i / perRow;
+                if (StageGui.Button(new Rect(x + 8 * s + col * (tw + 4 * s), y + (12 + rowI * 28) * s, tw, 24 * s), tempoLabels[t], t == tempo ? StageGui.Look.Selected : StageGui.Look.Normal, !playing))
                 {
                     BandSongStyleRules.SetTempo(save, song, t);
                     AudioService.PlaySfx(SoundKeys.UiToggle);
                     Ctx.Commit();
                 }
             }
-            y += (46 + InnerGap) * s;
+            y += (TempoSecH + InnerGap) * s;
 
             StageGui.Section(new Rect(x, y, w, StylePartsSecH * s), stylePartsTitle, UiSkin.Accent, "icon.harp");
             float nameW = 70 * s, rightW = 120 * s, toneW = 120 * s;
