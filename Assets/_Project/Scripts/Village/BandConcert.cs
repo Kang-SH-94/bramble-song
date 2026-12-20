@@ -641,6 +641,9 @@ namespace BrambleSong.Village
                     RewardGiven = true;
                     RewardCoins = coins;
                     ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
+                    // 목장 일: 공연은 점수에 따라 노래 기운 +3~6, 목장 라비가 바로 그 힘으로 일한다.
+                    int energy = RanchWorkRules.GainEnergy(save, RanchWorkRules.ConcertEnergy(r.Score / (float)BandPlaySession.MaxScore));
+                    if (energy > 0) { RanchWorkRules.Run(save); ResultNotes.Add(VillageText.Format("band.toast.song_energy", "목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})", energy)); }
                     foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
                     // 특별 궁합은 Perform이 저장 끝에 덧붙이므로, 늘어난 만큼이 이번에 처음 이룬 것이다.
                     for (int k = specialBefore; save.FoundSpecialCombos != null && k < save.FoundSpecialCombos.Count; k++)

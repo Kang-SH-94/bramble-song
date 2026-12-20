@@ -1071,6 +1071,7 @@ band.ranch.title	목장 라비 · 누르면 무대에 세우고, 한 번 더 누
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.full	무대 자리가 다 찼어요. 무대를 올리면 자리가 늘어요	The stage is full. Upgrade it for more seats	ステージが満席です。レベルを上げると席が増えます	舞台满了。升级舞台可以增加位置
 band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
+band.toast.song_energy	목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})	The ranch Labi feel inspired by the song (Song energy +{0})	牧場のラビたちが歌で元気になりました(歌の力 +{0})	牧场的拉比听了歌充满干劲(歌之力 +{0})
 band.toast.new_combo	새 궁합을 찾았어요: {0}	New combo found: {0}	新しい相性を見つけた: {0}	发现新搭配: {0}
 band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
 band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了

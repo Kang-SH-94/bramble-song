@@ -11,6 +11,8 @@ namespace BrambleSong.Logic
         public int TrainedLevelUps;
         /// <summary>목장 라비가 밤사이 만든 재료(재료 번호별 개수, RanchProduceRules). 목장은 멜 대신 재료를 낸다(사용자 12-17).</summary>
         public int[] Produce = new int[CraftMaterials.Count];
+        /// <summary>아침 먹이를 못 먹어 오늘 일을 쉬는 목장 라비 수(RanchWorkRules.MorningFeed).</summary>
+        public int RanchHungry;
     }
 
     public static class DayFlow
@@ -52,6 +54,10 @@ namespace BrambleSong.Logic
             }
             save.Day++;
             save.ClearToday();
+            // 목장 일: 목장이 있으면 처음 작업대를 놓고(옛 저장 포함), 아침 먹이를 먹인다(못 먹은 라비는 오늘 일만 쉼).
+            RanchWorkRules.EnsureStarters(save);
+            RanchWorkRules.MorningFeed(save);
+            report.RanchHungry = save.RanchHungryIds.Count;
             return report;
         }
     }
