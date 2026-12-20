@@ -18,15 +18,18 @@ namespace BrambleSong.Logic
     public static class BandTempo
     {
         public const int Normal = 0, Slow = 1, Fast = 2, Faster = 3, Fastest = 4;
-        public const int Count = 5;
-        /// <summary>화면에 놓는 순서(느리게 · 보통 · 빠르게 · 더 빠르게 · 아주 빠르게).</summary>
+        /// <summary>200% · 250% · 300%. 사용자 요청(12-20, "빠르기가 100퍼센트까지니까 300퍼까지 추가해줘")으로 끝에 더했다.</summary>
+        public const int Double = 5, DoubleHalf = 6, Triple = 7;
+        public const int Count = 8;
+        /// <summary>화면에 놓는 순서(느리게 · 보통 · 빠르게 · 더 빠르게 / 아주 빠르게 · 200% · 250% · 300%). 앞 4개가 윗줄, 뒤 4개가 아랫줄.</summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표
-        public static readonly int[] DisplayOrder = { Slow, Normal, Fast, Faster, Fastest };
+        public static readonly int[] DisplayOrder = { Slow, Normal, Fast, Faster, Fastest, Double, DoubleHalf, Triple };
 
         /// <summary>
-        /// 곡 빠르기 배율. 느리게 0.85, 빠르게 1.15, 더 빠르게 1.3, 아주 빠르게 1.5.
-        /// 1.5에서 멈춘 까닭: "빠르게 도전"(1.5배)과 겹치면 2.25배가 된다. 그보다 빠르면 마스터 16분음표가
-        /// 같은 길 최소 간격(BandChartLimits.MinSameLaneGap)에 걸려 노트가 깎이기 시작한다.
+        /// 곡 빠르기 배율. 느리게 0.85, 빠르게 1.15, 더 빠르게 1.3, 아주 빠르게 1.5, 그 위로 2 · 2.5 · 3.
+        /// 2배가 넘으면 마스터 16분음표는 같은 길 최소 간격(BandChartLimits.MinSameLaneGap)에 걸려 몇 개가 깎인다.
+        /// 고수용 선택지라 받아들인다(깎여도 악보 한계 검사를 지나므로 칠 수 없는 노트는 없다).
+        /// 도전 "빠르게"(1.5배)와 겹쳐도 실제 빠르기는 MaxCombined(3배)를 넘지 않는다(CombinedScale).
         /// </summary>
         public static double Scale(int tempo)
         {
@@ -36,12 +39,25 @@ namespace BrambleSong.Logic
                 case Fast: return 1.15;
                 case Faster: return 1.3;
                 case Fastest: return 1.5;
+                case Double: return 2.0;
+                case DoubleHalf: return 2.5;
+                case Triple: return 3.0;
                 default: return 1.0;
             }
         }
 
         /// <summary>가장 빠른 배율(테스트·한계 계산용).</summary>
-        public const double MaxScale = 1.5;
+        public const double MaxScale = 3.0;
+
+        /// <summary>곡 빠르기 × 도전 빠르기의 상한. 3배 곡에 "빠르게 도전"을 켜도 4.5배가 되지 않게 한다.</summary>
+        public const double MaxCombined = 3.0;
+
+        /// <summary>곡 빠르기와 도전 배율(BandModifiers.Tempo)을 곱한 실제 빠르기. MaxCombined를 넘지 않는다.</summary>
+        public static double CombinedScale(int tempo, double modifierTempo)
+        {
+            double v = Scale(tempo) * modifierTempo;
+            return v > MaxCombined ? MaxCombined : v;
+        }
 
         public static int Clamp(int tempo) { return tempo >= 0 && tempo < Count ? tempo : Normal; }
     }
