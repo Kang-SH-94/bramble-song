@@ -12,8 +12,7 @@ namespace BrambleSong.UI
         private const int Resume = 0, SaveGame = 1, LoadGame = 2, Options = 3, Help = 4, ToTitle = 5, Quit = 6, Count = 7;
 
         private readonly string[] labels = new string[Count];
-        private readonly ConfirmTwice confirm = new ConfirmTwice();
-        private string title, leaveText;
+        private string title;
         private string keyNav, keyConfirm, keyBack, actNav, actConfirm, actBack;
         private UiRect panel;
         private UiRect[] rects = new UiRect[0];
@@ -31,7 +30,6 @@ namespace BrambleSong.UI
             labels[Help] = Loc.Get("help.menu");
             labels[ToTitle] = Loc.Get("pause.to_title");
             labels[Quit] = Loc.Get("menu.quit");
-            leaveText = Loc.Get("pause.to_title_confirm");
             keyNav = "↑↓";
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
@@ -80,11 +78,6 @@ namespace BrambleSong.UI
             }
         }
 
-        protected override void OnCursorMoved()
-        {
-            confirm.Cancel();
-        }
-
         protected override void Activate(int index)
         {
             switch (index)
@@ -113,23 +106,28 @@ namespace BrambleSong.UI
                     break;
                 case ToTitle:
                 case Quit:
-                    // 마지막 저장 뒤의 진행은 사라지므로 한 번 더 눌러야 나간다.
-                    if (!confirm.Press(index, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
-                    UiAudio.Play(UiSfx.Confirm);
-                    if (index == Quit)
-                    {
-                        Application.Quit();
-#if UNITY_EDITOR
-                        UnityEditor.EditorApplication.isPlaying = false;
-#endif
-                        return;
-                    }
-                    Root.CloseAll();
-                    // 저장에서 다시 불러와 그날 아침 상태로 돌린다 (타이틀에서 "이어하기"를 누르면 그대로 이어진다).
-                    if (GameRoot.Instance != null) GameRoot.Instance.ReloadFromSave();
-                    Root.Push(new TitleScreen());
+                    // 마지막 저장 뒤의 진행은 사라지므로 확인 창을 띄운다. 처음 고른 칸이 [계속하기]라 두 번 눌러도 나가지 않는다
+                    // (같은 줄 두 번 누르기 확인은 1.4초 만에 지나가 진행을 잃었다, 12-20 친구 테스트).
+                    UiAudio.Play(UiSfx.Arm);
+                    Root.Push(new LeaveConfirmScreen("pause.leave_confirm", index == Quit ? "menu.quit" : "pause.to_title", index == Quit ? (System.Action)QuitGame : ToTitleScreen));
                     break;
             }
+        }
+
+        private static void QuitGame()
+        {
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
+        private void ToTitleScreen()
+        {
+            Root.CloseAll();
+            // 저장에서 다시 불러와 그날 아침 상태로 돌린다 (타이틀에서 "이어하기"를 누르면 그대로 이어진다).
+            if (GameRoot.Instance != null) GameRoot.Instance.ReloadFromSave();
+            Root.Push(new TitleScreen());
         }
 
         public override void Draw()
@@ -145,10 +143,6 @@ namespace BrambleSong.UI
                 if (i == SaveGame || i == ToTitle) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - 6, rects[i].W - 16);
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, true);
             }
-            double now = Time.realtimeSinceStartupAsDouble;
-            // 확인 안내는 그 줄 옆 칸에 띄운다(판 아래면 아래 키 안내 띠에 가린다, 타이틀 "새로 시작" 지적과 같은 문제).
-            if (confirm.IsArmed(ToTitle, now)) MenuDraw.SideNote(panel, rects[ToTitle], leaveText, MenuDraw.AccentText);
-            else if (confirm.IsArmed(Quit, now)) MenuDraw.SideNote(panel, rects[Quit], leaveText, MenuDraw.AccentText);
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             var bar = MenuLayout.BottomBar(w, h);
             MenuDraw.KeyStrip(bar);
