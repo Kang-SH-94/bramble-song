@@ -76,7 +76,8 @@ namespace BrambleSong.Logic
                     return Cost(36 * n, M(CraftMaterial.Stone, 5 * n), M(CraftMaterial.Fang, n));
                 case BuildingId.Stage:
                     if (n == 1) return Cost(60, M(CraftMaterial.Wood, 8), M(CraftMaterial.Reed, 6));
-                    if (n == 2) return With(Cost(120, M(CraftMaterial.Wood, 12), M(CraftMaterial.Scale, 3)), P(RanchPart.Plank, 8), P(RanchPart.ReedCord, 4));
+                    // 무대 2는 ★3 산물(비늘) 없이 부품만으로: 가상 테스트(12-21)에서 2단계 건물이 모두 솜털·비늘에도 막혀 판·줄을 쌓기만 하고 못 썼다.
+                    if (n == 2) return With(Cost(120, M(CraftMaterial.Wood, 12)), P(RanchPart.Plank, 10), P(RanchPart.ReedCord, 6));
                     return With(Cost(220, M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 4)), P(RanchPart.Plank, 14), P(RanchPart.ReedCord, 10));
                 case BuildingId.Lookout:
                     return Cost(30 * n, M(CraftMaterial.Wood, 5 * n), M(CraftMaterial.Stone, 3 * n));
@@ -294,7 +295,8 @@ namespace BrambleSong.Logic
         /// 덤불에서 재료가 2개 나올 확률. 12-17 재화 개편: 35% → 20% (한 번 나들이에 20~30개가 쌓여 건물이 너무 빨리 올랐다).
         /// 맵을 넓혀 덤불이 늘면 건물 값 대신 이 값과 ZoneGatherRules.AmountOf만 덤불 수에 맞춰 내린다.
         /// </summary>
-        public const double BushDoubleChance = 0.2;
+        /// 12-21 목장 일: 20% → 5%. 이제 원재료는 목장 작업대가 부품으로 바꿔 쓰는데, 친구 테스트·가상 테스트 모두 덤불 재료가 크게 남았다.
+        public const double BushDoubleChance = 0.05;
 
         /// <summary>덤불·흔적을 살피면 재료 1~2개. 같은 자리는 한 번만.</summary>
         public static MaterialCost Gather(HabitatId h, IRandom random)

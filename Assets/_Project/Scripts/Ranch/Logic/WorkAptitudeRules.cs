@@ -31,8 +31,10 @@ namespace BrambleSong.Logic
                 if (table != null) return table;
                 var t = new Dictionary<string, WorkAptitude[]>();
                 // ★1
-                Add(t, "mouse", WorkKind.Weave, 1); Add(t, "squirrel", WorkKind.Wood, 1); Add(t, "snail", WorkKind.Farm, 1);
-                Add(t, "moth", WorkKind.Farm, 1); Add(t, "mole", WorkKind.Stone, 1); Add(t, "butterfly", WorkKind.Song, 1);
+                // 12-21 가상 테스트: 첫 서식지에 나무·엮기 라비가 하나씩뿐이라(동료로 데려가면 빔) 제재대·엮기대가 거의 쉬었다.
+                // 생쥐는 갉기(나무 ★1)도, 반딧불나방은 실 잣기(엮기 ★1)로 바꿨다. ★1~2는 적성 둘까지(★ 합 2 이하).
+                Add(t, "mouse", WorkKind.Weave, 1, WorkKind.Wood, 1); Add(t, "squirrel", WorkKind.Wood, 1); Add(t, "snail", WorkKind.Farm, 1);
+                Add(t, "moth", WorkKind.Weave, 1); Add(t, "mole", WorkKind.Stone, 1); Add(t, "butterfly", WorkKind.Song, 1);
                 // ★2
                 Add(t, "fox", WorkKind.Carry, 1); Add(t, "bird", WorkKind.Song, 1); Add(t, "bat", WorkKind.Carry, 1);
                 Add(t, "toad", WorkKind.Farm, 1); Add(t, "otter", WorkKind.Weave, 1); Add(t, "hedgehog", WorkKind.Wood, 1);

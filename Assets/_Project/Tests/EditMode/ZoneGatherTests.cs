@@ -50,7 +50,7 @@ namespace BrambleSong.Tests
             Assert.IsTrue(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0));
             // 다른 구역의 같은 번호 자리는 따로다.
             Assert.AreEqual(2, ZoneGatherRules.Gather(save, HabitatId.Spring, 1, 0, TerrainNode.Pebbles), "깊은 구역은 더 많이");
-            Assert.AreEqual(4, ZoneGatherRules.AmountOf(TerrainNode.Crystal, 2));
+            Assert.AreEqual(3, ZoneGatherRules.AmountOf(TerrainNode.Crystal, 2)); // 12-21: 깊이 덤 2구역 +1, 3구역도 +1(재료가 크게 남아서)
             save.Day = 4;
             Assert.IsFalse(ZoneGatherRules.NodeTakenToday(save, HabitatId.Spring, 0, 0), "다음 날 다시 생긴다");
         }
