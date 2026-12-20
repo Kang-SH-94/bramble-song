@@ -39,9 +39,14 @@ namespace BrambleSong
             switch (reason)
             {
                 case AbsenceReason.WrongTime:
-                    return Hud.Format("hint.wrong_time", "{0}에 다시 와 볼까?", Times(s.Times));
                 case AbsenceReason.WrongWeather:
-                    return Hud.Format("hint.wrong_weather", "날씨가 {0}일 때 나올 것 같아요", Weathers(s.Weathers));
+                    // 시간대와 날씨를 둘 다 따지는 라비는 조건을 한 번에 알린다. 하나만 알려 주면(예: "저녁에") 다른 조건(안개)을
+                    // 모른 채 그 시간대를 기다리다 헛날을 보냈다(친구 테스트 12-20, 버섯고슴도치).
+                    if (s.Times.Length > 0 && s.Weathers.Length > 0)
+                        return Hud.Format("hint.time_weather", "{0}에 날씨가 {1}일 때 나올 것 같아요", Times(s.Times), Weathers(s.Weathers));
+                    return reason == AbsenceReason.WrongTime
+                        ? Hud.Format("hint.wrong_time", "{0}에 다시 와 볼까?", Times(s.Times))
+                        : Hud.Format("hint.wrong_weather", "날씨가 {0}일 때 나올 것 같아요", Weathers(s.Weathers));
                 case AbsenceReason.NeedsCompanion:
                     return Hud.Format("hint.needs_companion", "{0}처럼 든든한 동료가 있어야 나올 것 같아요", MonsterName(s.RequiredCompanionId));
                 case AbsenceReason.FledToday:

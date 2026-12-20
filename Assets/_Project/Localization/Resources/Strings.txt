@@ -394,6 +394,7 @@ habitat.fierce_tired	{0} 지쳤어요! 다가가 [{1}]로 테이밍할 수 있�
 habitat.level_up	{0} 레벨 업! ({1})	{0} leveled up! ({1})	{0}レベルアップ！（{1}）	{0}升级了！（{1}）
 hint.wrong_time	{0}에 다시 와 볼까?	Maybe come back in the {0}?	{0}にまた来てみようか？	{0}再来看看吧？
 hint.wrong_weather	날씨가 {0}일 때 나올 것 같아요	It might come out when it's {0}	天気が{0}のときに出てきそう	天气{0}时也许会出现
+hint.time_weather	{0}에 날씨가 {1}일 때 나올 것 같아요	It might come out in the {0} when the weather is {1}	{0}、天気が{1}のときに出てきそう	{0}、天气{1}时可能会出现
 hint.needs_companion	{0}처럼 든든한 동료가 있어야 나올 것 같아요	It might come out with a sturdy companion like {0}	{0}のような頼もしい仲間がいれば出てきそう	有{0}这样可靠的同伴也许会出现
 hint.fled_today	오늘은 놀라서 숨어 버렸어요	It got startled and hid for today	今日は驚いて隠れてしまいました	今天受惊躲起来了
 hint.needs_area	목장에 {0} 구역이 있으면 따라올 것 같아요	It might follow you if the ranch had a {0} area	牧場に{0}のエリアがあればついてきそう	牧场有{0}区域的话也许会跟来
