@@ -70,6 +70,9 @@ namespace BrambleSong.Controls
         /// <summary>지도 바로 열기·닫기(기본 M). 마을과 서식지 어디서나 연다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Map { get; private set; }
+        /// <summary>동료 정보 창(기본 C). 서식지에서 함께 다니는 동료를 본다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
+        public static InputAction Party { get; private set; }
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Pause { get; private set; }
@@ -187,6 +190,8 @@ namespace BrambleSong.Controls
             Instrument = Gameplay.AddAction("Instrument", InputActionType.Button, "<Keyboard>/r");
             // M(Map)은 리듬 키·이동 키·Q·E·R과 겹치지 않는다.
             Map = Gameplay.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
+            // C(동료 정보 창)도 WASD에 손을 둔 채 닿고, 리듬 키·Q·E·R·M과 겹치지 않는다.
+            Party = Gameplay.AddAction("Party", InputActionType.Button, "<Keyboard>/c");
 
             // ---- 메뉴 ----
             Ui = Asset.AddActionMap("UI");
@@ -222,6 +227,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
             RebindSlots.Add(new RebindSlot(Instrument, 0, "action.instrument"));
             RebindSlots.Add(new RebindSlot(Map, 0, "action.map"));
+            RebindSlots.Add(new RebindSlot(Party, 0, "action.party"));
 
             RefreshLabels();
         }

@@ -1333,7 +1333,17 @@ band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めま
 band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
 action.map	지도 열기	Open map	地図を開く	打开地图
+action.party	동료 창	Companions	仲間	同伴
 habitat.key.map	지도	Map	地図	地图
+habitat.key.party	동료	Party	仲間	同伴
+party.title	함께 다니는 동료	Companions with you	一緒にいる仲間	同行的同伴
+party.empty	아직 동료가 없어요. 라비와 친해지면 동료로 데려갈 수 있어요.	No companions yet. Befriend a Labi to bring it along.	まだ仲間がいません。ラビと仲良くなると連れて行けます。	还没有同伴。和拉比成为朋友后就能带上它。
+party.ability	능력	Ability	能力	能力
+party.down	지쳐서 쉬는 중	Resting, worn out	疲れて休憩中	累了，正在休息
+party.close	닫기	Close	閉じる	关闭
+party.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
+party.hp	기운 {0}/{1}	Stamina {0}/{1}	元気 {0}/{1}	体力 {0}/{1}
+party.exp	경험치 {0}/{1}	EXP {0}/{1}	経験値 {0}/{1}	经验 {0}/{1}
 map.key.theme	테마	Theme	テーマ	主题
 map.key.region	지역	Area	エリア	区域
 map.key.close	지도 닫기	Close map	地図を閉じる	关闭地图

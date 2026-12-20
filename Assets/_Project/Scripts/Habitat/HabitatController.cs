@@ -303,7 +303,7 @@ namespace BrambleSong
             // 연주 자세에서도 Esc는 "악기 넣기"다.
             // 테이밍 결과 창에서도 Esc는 "닫기"다(작업 규칙: Esc = 뒤로 먼저, 일시정지는 그다음). 동료로 데려갈지 묻는 중에는
             // Esc로 대신 고르지 않으므로 일시정지 메뉴를 그대로 연다.
-            escBlocker = () => MapOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised)
+            escBlocker = () => MapOpen || PartyOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised)
                 || (Phase == HabitatPhase.Result && !AskingJoin);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
@@ -561,6 +561,25 @@ namespace BrambleSong
                 OpenMap();
                 return;
             }
+            // 동료 정보 창(기본 C): 열려 있는 동안 서식지가 멈춘다. 같은 키·Esc로 닫는다.
+            if (PartyOpen)
+            {
+                if (PlayInput.Party || PlayInput.Back)
+                {
+                    PartyOpen = false;
+                    AudioService.PlaySfx(SoundKeys.UiClose);
+                }
+                return;
+            }
+            if (PlayInput.Party && Phase == HabitatPhase.Explore && (Sound == null || !Sound.Raised))
+            {
+                PartyOpen = true;
+                PartyOpenCount++;
+                if (Player != null) Player.Moving = false;
+                AudioService.PlaySfx(SoundKeys.UiOpen);
+                PlayJournal.Write("창", "동료 정보 열기");
+                return;
+            }
             float dt = UnityEngine.Time.deltaTime;
             Elapsed += dt;
             for (int i = messages.Count - 1; i >= 0; i--)
@@ -631,6 +650,9 @@ namespace BrambleSong
 
         /// <summary>서식지 안에서 연 지도가 열려 있는지(HabitatScreen이 그 위에 지도를 그린다).</summary>
         public bool MapOpen { get; private set; }
+        /// <summary>동료 정보 창이 열려 있는지. PartyOpenCount는 열 때마다 늘어 화면이 글을 다시 만들 때를 안다.</summary>
+        public bool PartyOpen { get; private set; }
+        public int PartyOpenCount { get; private set; }
         public RegionMapPanel MapPanel { get { return mapPanel; } }
 
         /// <summary>목동이 새 칸에 서면 둘레를 걸어 본 곳으로 적는다(같은 칸이면 아무것도 안 한다, 매 프레임 할당 없음).</summary>

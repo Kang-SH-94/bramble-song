@@ -57,6 +57,17 @@ namespace BrambleSong
                 DrawMapOverlay(root, area, s);
                 return;
             }
+            if (ctrl.PartyOpen)
+            {
+                // 동료 창은 열 때 한 번 글을 만든다(그리는 동안 문자열을 새로 만들지 않게).
+                if (partyBuilt != ctrl.PartyOpenCount)
+                {
+                    partyBuilt = ctrl.PartyOpenCount;
+                    partyWindow.Build(ctrl.Companions);
+                }
+                partyWindow.Draw(area, s, ctrl.Elapsed);
+                return;
+            }
 
             avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
@@ -804,6 +815,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.inspect", "살피기·줍기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Party"), Hud.Text("habitat.key.party", "동료"), ClickAction.Party);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;
@@ -831,6 +843,9 @@ namespace BrambleSong
         private BrambleSong.Logic.Language mapHereLang;
 
         /// <summary>서식지에서 연 지도: 어두운 바탕 + 위 줄(지금 시간대·지역) + 지도 판 + 아래 키 띠.</summary>
+        private readonly CompanionInfoWindow partyWindow = new CompanionInfoWindow();
+        private int partyBuilt = -1;
+
         private void DrawMapOverlay(GameRoot root, Rect area, float s)
         {
             Hud.Fill(area, new Color(0.08f, 0.11f, 0.09f, 1f));
