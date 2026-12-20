@@ -110,7 +110,7 @@ class RanchWorkModel
         return false;
     }
 
-    public BuildCost AdjustCost(BuildCost c, int level)
+    public virtual BuildCost AdjustCost(BuildCost c, int level)
     {
         if (c == null || level < 2) return c;
         int PartShare = level >= 3 ? PartShare3 : PartShare2;
@@ -137,7 +137,7 @@ class RanchWorkModel
         return true;
     }
 
-    public string PartsNeedText(BuildCost c)
+    public virtual string PartsNeedText(BuildCost c)
     {
         if (!partCosts.TryGetValue(c, out var need)) return "";
         var t = new System.Text.StringBuilder();
