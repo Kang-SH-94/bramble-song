@@ -75,7 +75,7 @@ namespace BrambleSong.Tests
             var m = Mon();
             int coins = 10;
             Assert.AreEqual(FeedResult.Fed, RanchRules.Feed(m, Food.Berry, 3, ref coins));
-            Assert.AreEqual(12, m.Hp);
+            Assert.AreEqual(10, m.Hp, "먹이는 능력치를 올리지 않는다(12-21, RanchRules.FeedRaisesStats)");
             Assert.AreEqual(7, coins);
             Assert.AreEqual(FeedResult.AlreadyFedToday, RanchRules.Feed(m, Food.Meat, 3, ref coins));
             Assert.AreEqual(7, coins);

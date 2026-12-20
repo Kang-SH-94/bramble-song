@@ -1545,7 +1545,7 @@ namespace BrambleSong
         /// 왜: 힘이 3→4로 올라도 못 미는 까닭(5 이상 필요)을 바로 알 수 있게(사용자 지적).</summary>
         private string BoulderBest(GateKind kind)
         {
-            if (kind != GateKind.Boulder || Companions.Count == 0) return "";
+            if (kind != GateKind.Boulder || Companions.Count == 0 || GateRules.BoulderNeedsStrongSpecies) return "";
             return "\n" + Hud.Format("gate.boulder.best", "지금 데려온 동료 중 가장 센 힘은 {0}이에요.", HabitatGates.Party(Companions).MaxAttack);
         }
 
