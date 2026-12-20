@@ -261,6 +261,8 @@ namespace BrambleSong.Logic
         public List<BandRecord> BandRecords = new List<BandRecord>();
         /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
         public int BandDifficultyPick = 1;
+        /// <summary>공연 키 수(BandChart.KeyPicks): 0 = 난이도대로, 4·6·8 = 그 키 수로 고정. 노트 양은 난이도가 정한다. 덧붙임 칸(옛 저장은 0).</summary>
+        public int BandKeyPick;
         /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
