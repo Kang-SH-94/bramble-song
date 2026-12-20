@@ -26,7 +26,7 @@ namespace BrambleSong.Tests
         [Test]
         public void TempoStepsAreAboveAndBelowNormal()
         {
-            Assert.AreEqual(5, BandTempo.Count);
+            Assert.AreEqual(8, BandTempo.Count);
             double prev = 0;
             foreach (int t in BandTempo.DisplayOrder)
             {
@@ -34,7 +34,9 @@ namespace BrambleSong.Tests
                 prev = BandTempo.Scale(t);
             }
             Assert.AreEqual(1.0, BandTempo.Scale(BandTempo.Normal));
-            Assert.AreEqual(BandTempo.MaxScale, BandTempo.Scale(BandTempo.Fastest));
+            Assert.AreEqual(1.5, BandTempo.Scale(BandTempo.Fastest));
+            Assert.AreEqual(BandTempo.MaxScale, BandTempo.Scale(BandTempo.Triple), "사용자 요청: 300%까지");
+            Assert.AreEqual(BandTempo.MaxCombined, BandTempo.CombinedScale(BandTempo.Triple, 1.5), "300% 곡 + 빠르게 도전도 3배를 넘지 않는다");
             Assert.Greater(BandTempo.Scale(BandTempo.Faster), 1.15);
             Assert.AreEqual(BandTempo.Normal, BandTempo.Clamp(99), "모르는 값(옛 저장·잘못된 값)은 보통");
         }
@@ -134,7 +136,9 @@ namespace BrambleSong.Tests
                 if (BandScoreBook.Get(id) == null) continue;
                 var song = BandSongBook.Get(id);
                 int mods = (int)BandModifier.Fast;
-                double stepSec = song.StepSeconds / BandTempo.MaxScale / BandModifiers.Tempo(mods);
+                // 10% 깎임 검사는 예전 가장 빠른 조합(아주 빠르게 150% × 빠르게 도전)에 둔다. 200% 넘는 단계는 고수용이라 깎임을 받아들인다
+                // (규칙 바뀜: 사용자 12-20 요청으로 300%까지 늘림). 카운트 중 노트 검사는 아래 FastestTempoKeepsCountIn이 3배에서 본다.
+                double stepSec = song.StepSeconds / BandTempo.CombinedScale(BandTempo.Fastest, BandModifiers.Tempo(mods));
                 BandConcertChart.Build(song, members, BandDifficulty.Master, mods, stepSec, 0, -1, -1, notes, chart);
                 // 한계 다듬기 전 악보(같은 길): 얼마나 깎였는지 본다.
                 BandScoreBook.ToNotes(BandScoreBook.Get(id), members, notes);
@@ -142,6 +146,28 @@ namespace BrambleSong.Tests
                 BandModifiers.Apply(mods, 8, raw);
                 BandConcertChart.DropDuringCountIn(raw, stepSec, 0);
                 Assert.GreaterOrEqual(chart.Count, raw.Count * 0.9, id + ": 가장 빠른 조합에서 노트가 10% 넘게 깎였다 " + chart.Count + "/" + raw.Count);
+                double beat = stepSec * BandSongBook.StepsPerBeat;
+                for (double now = -BandCountIn.Beats * beat; now < 0; now += 0.01)
+                    foreach (var n in chart)
+                        Assert.IsFalse(BandCountIn.IsOnScreen(n.Step * stepSec, now), id + ": 카운트 중 노트가 보인다");
+            }
+        }
+    
+        /// <summary>300%(실제 3배)에서도 카운트(4·3·2·1) 중에는 노트가 화면에 보이지 않는다(작업 규칙: 카운트 중 노트 금지).</summary>
+        [Test]
+        public void FastestTempoKeepsCountIn()
+        {
+            var members = OnePerPart();
+            var notes = new List<BandNote>();
+            var chart = new List<BandChartNote>();
+            foreach (var id in BandSongBook.Order)
+            {
+                if (BandScoreBook.Get(id) == null) continue;
+                var song = BandSongBook.Get(id);
+                int mods = (int)BandModifier.Fast;
+                double stepSec = song.StepSeconds / BandTempo.CombinedScale(BandTempo.Triple, BandModifiers.Tempo(mods));
+                BandConcertChart.Build(song, members, BandDifficulty.Master, mods, stepSec, 0, -1, -1, notes, chart);
+                Assert.Greater(chart.Count, 0, id + ": 3배에서 노트가 하나도 없다");
                 double beat = stepSec * BandSongBook.StepsPerBeat;
                 for (double now = -BandCountIn.Beats * beat; now < 0; now += 0.01)
                     foreach (var n in chart)

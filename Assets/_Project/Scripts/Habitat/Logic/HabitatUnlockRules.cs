@@ -90,6 +90,15 @@ namespace BrambleSong.Logic
 
         public static UnlockCond[] Conditions(SaveData save, HabitatId h) { return Conditions(h, Mode(save)); }
 
+        /// <summary>
+        /// 튜토리얼 판에서 샘가를 여는 "돌의 노래(새 가락 1)"를 아직 못 들었는지. 켜져 있는 동안 숲속 빈터에는 노래하는 돌이 꼭 놓이고
+        /// (VisitContext.NeedStoneSong), 튜토리얼은 마을로 돌아가기 전에 돌을 찾으라고 안내한다(TutorialFlow.StonePending).
+        /// </summary>
+        public static bool StoneSongPending(SaveData save)
+        {
+            return Enabled && save != null && Mode(save) == HabitatUnlockMode.Tutorial && save.HeardSongs.Count == 0;
+        }
+
         /// <summary>조건의 지금 진행 수 (Need와 견준다).</summary>
         public static int Progress(SaveData save, UnlockCondKind kind)
         {

@@ -276,6 +276,7 @@ tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 
 tutorial.calm	라비가 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the Labi gestures, answer with the same keys next bar	ラビの仕草に、次の小節で同じキーでこたえて	拉比做动作后，下一小节用同样的键回应
 tutorial.find_bush	흔들리는 덤불 곁에서 악기 꺼내기	Take out your instrument by a rustling bush	揺れる茂みのそばで楽器を出す	在晃动的草丛旁拿出乐器
 tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 [{0}]로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with [{0}]	調べキーで奏でよう。反応がなければ[{0}]で楽器を替えよう	用旋律键演奏。没有反应就按 [{0}] 换乐器
+tutorial.find_stone	노래하는 돌을 찾아 가락을 따라 불어요	Find the singing stone and play its tune back	歌う石を探して、旋律をまねして吹こう	找到会唱歌的石头，跟着吹它的旋律
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 함께 다닐 동료를 골라요	At the ranch, choose who travels with you	牧場で一緒に行く仲間を選ぼう	在牧场选择同行的伙伴
 tutorial.once.fierce	사나운 라비가 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 테이밍할 수 있어요.	A fierce Labi noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can tame it.	凶暴なラビに気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればテイミングできます。	凶猛拉比发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以驯服。
@@ -351,6 +352,7 @@ habitat.footstep_warn	발소리에 라비가 불안해해요! Shift로 살금살
 habitat.fled_footsteps	발소리에 놀라 {0} 달아났어요.	Startled by your footsteps, {0} ran away.	足音に驚いて{0}が逃げました。	{0}被脚步声吓跑了。
 habitat.fled_hint	오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요.	It won't come out here again today. Try another habitat or tomorrow.	今日はこのすみかにもう出てきません。別のすみかか明日をねらいましょう。	今天它不会再在这里出现了。去别的栖息地或明天再来吧。
 habitat.ranch_full	목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요.	The ranch is full. Expand it in the village or sell a Labi to make room.	牧場がいっぱいです。村で牧場を広げるか、ラビを売って場所を空けましょう。	牧场满了。在村子里扩建牧场，或卖掉拉比腾出位置。
+habitat.ranch_full_play	목장이 가득 찼어요. 테이밍해도 데려갈 수 없지만 도감에는 적혀요.	The ranch is full. You can still tame, but it can't come home. It will be recorded in your book.	牧場がいっぱいです。テイミングしても連れて帰れませんが、図鑑には記録されます。	牧场满了。驯服了也带不回去，但会记进图鉴。
 habitat.tame_level_block	아직 테이밍할 수 없어요. 목동 Lv{0}부터 돼요.	You can't tame this one yet. From Herder Lv{0}.	まだテイミングできません。牧人Lv{0}からです。	还不能驯服。牧人Lv{0}起才行。
 habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})	Your Herder level is low, so alert rises faster (Lv{0} suggested)	牧人レベルが低いので警戒が早く上がります（推奨Lv{0}）	牧人等级偏低，警戒上升更快（推荐Lv{0}）
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
@@ -361,8 +363,8 @@ habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어�
 map.region.trace	흔적	Trace	足あと	痕迹
 song.echo.none	이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요.	No Labi whose traces you read here can appear right now.	ここで足あとを読んだラビで、今出てこられる子はいません。	这里读过痕迹的拉比，现在都不能出现。
 song.echo.no_bush	라비가 숨을 덤불이 없어요.	There is no bush for a Labi to hide in.	ラビが隠れる茂みがありません。	没有可供拉比躲藏的草丛。
-song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에 가거나 쉬고 나서 다시 불어 보세요.	The echo did not reach {0}. Try again in another area or after resting.	こだまが{0}に届きませんでした。別の場所へ行くか、休んでからもう一度吹きましょう。	回声没有传到{0}那里。去别的地方或休息后再吹吧。
-song.echo.tried	이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가거나 쉬고 나서 불어 보세요.	The echo will not carry here again. Try another area, or play after resting.	ここではもうこだまが届きません。別の場所へ行くか、休んでから吹きましょう。	这里回声已传不到了。去别的地方或休息后再吹吧。
+song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에 가서 다시 불어 보세요.	The echo did not reach {0}. Try again in another area.	こだまが{0}に届きませんでした。別の場所でもう一度吹きましょう。	回声没有传到{0}那里。去别的地方再吹吧。
+song.echo.tried	이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가서 불어 보세요.	The echo will not carry here again. Try another area.	ここではもうこだまが届きません。別の場所で吹きましょう。	这里回声已传不到了。去别的地方再吹吧。
 song.echo.called	메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.	Hearing the echo, {0} slipped into a bush! Look for the rustling one.	こだまを聞いて{0}が茂みにもぐりこみました！揺れる茂みを探しましょう。	听到回声，{0}钻进了草丛！找找摇晃的草丛吧。
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
 habitat.need_instrument	이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.	This Labi likes the {0}. Make one at the village workshop.	このラビは{0}が好きです。村の楽器工房で作ってきましょう。	这只拉比喜欢{0}。去村子的乐器工坊做一个吧。

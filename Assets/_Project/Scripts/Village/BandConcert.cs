@@ -195,7 +195,8 @@ namespace BrambleSong.Village
             var scoreForTempo = BandScoreBook.Get(id);
             tempoPick = scoreForTempo != null && !BossMode ? BandSongStyleRules.Tempo(save, id) : BandTempo.Normal;
             baseStepSec = Song.StepSeconds / BandTempo.Scale(tempoPick);
-            stepSec = baseStepSec / BandModifiers.Tempo(modifiers); // 빠르게 도전: 칸이 짧아진다
+            // 빠르게 도전: 칸이 짧아진다. 곡 빠르기와 곱해 3배(BandTempo.MaxCombined)를 넘지 않게 자른다(300% 곡 + 도전 = 4.5배 막기).
+            stepSec = Song.StepSeconds / BandTempo.CombinedScale(tempoPick, BandModifiers.Tempo(modifiers));
             if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
             if (BossMode) { Members.Clear(); Members.AddRange(bossMembers); }
             else BandRules.Members(save, Members);

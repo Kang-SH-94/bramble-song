@@ -102,6 +102,12 @@ namespace BrambleSong.Logic
                 if (meteor != null) return meteor;
             }
             var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 29 + 11 + habitat.Zone * 389));
+            // 튜토리얼에서 돌의 노래를 아직 못 배웠으면 이 구역에 돌을 꼭 놓는다(확률·시간대와 상관없이). 놓을 자리가 없으면 평소대로.
+            if (ctx.NeedStoneSong)
+            {
+                var must = Stone(habitat, layout, ctx, avoid, rng);
+                if (must != null) return must;
+            }
             bool roaming = habitat.Map != null && habitat.Zone == RoamingZone;
             if (!roaming && rng.NextDouble() >= Chance) return null;
             // 무리는 밝을 때(아침·낮), 노래하는 돌은 아무 때나. 밤에 무리가 지나가면 잘 안 보인다.

@@ -139,6 +139,13 @@ namespace BrambleSong.Logic
         }
 
         public bool IsDone { get { return Data.Stage == TutorialStage.Done; } }
+
+        /// <summary>
+        /// 튜토리얼 판에서 돌의 노래를 아직 못 배웠다(HabitatUnlockRules.StoneSongPending, TutorialDirector가 매 프레임 넣는다).
+        /// 켜져 있으면 "마을로 돌아가기" 단계가 돌 찾기 안내로 바뀌고, 마을에 가도 단계를 넘기지 않아 다음 서식지에서 다시 안내한다.
+        /// 왜: 테이밍 뒤 바로 마을로 가라고 해서 돌을 안 배우고 돌아갔고, 샘가 조건을 채울 길을 몰랐다(사용자 테스트 12-20).
+        /// </summary>
+        public bool StonePending;
         public float Meter01 { get { return meter; } }
 
         /// <summary>지금 보여 줄 안내.</summary>
@@ -174,7 +181,10 @@ namespace BrambleSong.Logic
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
                 case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
-                case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
+                case TutorialStage.ReturnHome:
+                    // 돌의 노래를 아직 못 배웠으면 돌아가기 전에 노래하는 돌부터 찾게 한다(돌은 빈터에 꼭 놓인다, VisitContext.NeedStoneSong).
+                    if (StonePending) return Hint("tutorial.find_stone", "Instrument", TutorialScreen.Habitat);
+                    return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
                 case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);
                 default: return default(TutorialPrompt);
             }
@@ -267,6 +277,8 @@ namespace BrambleSong.Logic
             if (screen == TutorialScreen.Map && s == TutorialStage.GoToMap) return Advance();
             if (screen == TutorialScreen.Habitat && (s == TutorialStage.GoToMap || s == TutorialStage.PickHabitat)) return JumpTo(TutorialStage.Move);
             // 서식지 단계 도중 마을로 돌아오면 다음에 서식지에 갔을 때 이어서 가르친다. 다 배웠으면 동료 단계.
+            // 돌의 노래를 못 배운 채 마을에 오면(동료는 이미 있음) 단계를 그대로 둬 다음 서식지에서 돌 찾기 안내를 다시 띄운다.
+            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome && StonePending && Data.CompanionJoined) return false;
             if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome) return Data.CompanionJoined ? JumpTo(TutorialStage.Done) : Advance();
             return false;
         }

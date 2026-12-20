@@ -266,6 +266,8 @@ namespace BrambleSong
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
             if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
+            // 튜토리얼 판에서 돌의 노래를 못 배웠으면 첫 서식지(빈터)에 노래하는 돌을 꼭 놓는다(배울 길이 사라지지 않게).
+            ctx.NeedStoneSong = habitatId == HabitatId.Glade && HabitatUnlockRules.StoneSongPending(save);
             visitCtx = ctx;
             // 별빛 숲(특수 구역): 들어온 서식지 난이도에 맞춘 라비를 따로 고른다(StarGroveRules.PlanVisit).
             Plan = InStarGrove ? StarGroveRules.PlanVisit(Habitat, ctx) : EncounterRules.Plan(Habitat, ctx);
@@ -309,7 +311,9 @@ namespace BrambleSong
             Extras = HabitatZoneExtras.Create(transform, Habitat, save);
             BuildBushes();
             var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
-            var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side ? 0.5f : 1.5f));
+            // 돌아온 길(Back)은 위쪽 출구 두 칸 아래 칸 가운데에 선다. 예전엔 +1.5라 잠긴 위 길의 바위 줄(출구 한 칸 아래)과 겹쳐
+            // 위 구역에서 내려오면 끼어 못 움직였다(사용자 테스트 12-20). 아래 입구로 들어올 때만 한 칸 위(+1.5)로 올린다.
+            var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side || arrival == ZoneExitKind.Back ? 0.5f : 1.5f));
             // 쉬고 깨어나면 쉬던 덤불(뭍 칸) 곁에 선다.
             if (restSpot >= 0) start = new Vector2(Habitat.Spots[restSpot].X + 0.5f, Habitat.Spots[restSpot].Y + 0.5f);
             Player = Actor.Create(transform, "Player", "player", start, "s");
@@ -324,6 +328,16 @@ namespace BrambleSong
             {
                 if (!ZoneLockRules.BlocksWay(e, GateRules.CanOpen(e.LockKind, lockParty))) continue;
                 foreach (var c in ZoneLockRules.Cells(e)) layout.BlockCell(c.X, c.Y);
+            }
+            // 도착 자리가 막힌 칸(잠긴 길 바위·나무 등)과 겹치면 가장 가까운 트인 칸으로 옮긴다(끼어 못 움직이던 버그).
+            {
+                Vector2 sp = Player.transform.position;
+                HabitatMove.FreeSpotNear(layout, Habitat.Entrance, ref sp.x, ref sp.y);
+                if (sp != (Vector2)Player.transform.position)
+                {
+                    PlayJournal.Write("끼임", "도착 자리가 막혀 옮김 " + Habitat.Id + " " + (Habitat.Zone + 1) + "구역 (" + start.x.ToString("0.0") + "," + start.y.ToString("0.0") + ") → (" + sp.x.ToString("0.0") + "," + sp.y.ToString("0.0") + ")");
+                    Player.transform.position = sp;
+                }
             }
             if (Guard != null) SpawnGuard();
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
@@ -761,7 +775,7 @@ namespace BrambleSong
         /// </summary>
         private BushSpot RestBush()
         {
-            if (Habitat.Map == null || !TraceRestRules.Enabled) return null;
+            if (Habitat.Map == null || !TraceRestRules.Enabled || !TraceRestRules.RestEnabled) return null;
             Vector2 p = Player.transform.position;
             BushSpot best = null;
             float bd = BushReachRange;
@@ -1180,6 +1194,9 @@ namespace BrambleSong
         /// <summary>숨은 덤불 곁(알아듣는 거리)에 처음 왔고 덤불이 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
         private bool hiddenReported;
 
+        /// <summary>이 나들이에 "목장이 가득 찼어요" 안내를 이미 띄웠는지(숨은 라비 덤불 앞에서 한 번만).</summary>
+        private bool ranchFullWarned;
+
         private void CheckHiddenSeen()
         {
             if (hiddenReported) return;
@@ -1195,11 +1212,13 @@ namespace BrambleSong
         private void ListenTarget(BushSpot b)
         {
             var spec = MonsterCatalog.Get(b.TargetId);
-            if (!VillageRules.HasRanchRoom(save))
+            // 목장이 가득 차도 연주·숨은 라비 부르기는 막지 않는다. 예전에는 여기서 돌아가 버려 토막마다 경고만 뜨고
+            // 연주 자체가 안 되는 것처럼 보였다(사용자 테스트 12-20). 테이밍하면 결과 창이 "숲으로 돌려보냈어요(도감엔 적힘)"로 끝난다.
+            // 경고는 이 나들이에 한 번만 띄운다(토막마다 같은 말이 쌓이지 않게).
+            if (!ranchFullWarned && !VillageRules.HasRanchRoom(save))
             {
-                Warn(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요."));
-                PlayResult(PlayVerdict.Fail, Hud.Text("play.ranch_full", "숨은 라비: 목장이 가득 찼어요"));
-                return;
+                ranchFullWarned = true;
+                Warn(Hud.Text("habitat.ranch_full_play", "목장이 가득 찼어요. 테이밍해도 데려갈 수 없지만 도감에는 적혀요."));
             }
             if (TameBlocked(spec, TopOf(b.Renderer, b.Pos, 1.4f))) return;
             if (targetProbeFor != b)
@@ -1715,8 +1734,10 @@ namespace BrambleSong
             Vector2 p = Player.transform.position;
             Vector2 delta = move * speed * dt;
             // 벽은 따라 미끄러지고, 나무·바위·길 모서리에 스치면 옆으로 비켜 지나간다(HabitatMove).
+            Vector2 before = p;
             HabitatMove.Step(layout, ref p.x, ref p.y, delta.x, delta.y);
             Player.transform.position = p;
+            TrackStuck(move, before, p, dt);
             Player.Moving = move.sqrMagnitude > 0.01f;
             Player.WalkFps = Sneaking ? 4 : 8;
             if (Mathf.Abs(move.x) > 0.01f) Player.FacingX = Mathf.Sign(move.x);
@@ -1743,6 +1764,23 @@ namespace BrambleSong
         }
 
         private float stepTimer;
+
+        // 끼임 기록: 이동 키를 누르는데 1.5초 넘게 거의 못 움직이면 플레이 일지에 자리·구역을 한 번 남긴다.
+        // 왜: 테스트에서 "맵 끼임이 많다"는 지적이 나왔지만 일지에 좌표가 없어 어디인지 찾을 수 없었다. 같은 자리는 다시 적지 않는다.
+        private float stuckFor;
+        private int stuckLoggedX = int.MinValue, stuckLoggedY = int.MinValue;
+
+        private void TrackStuck(Vector2 move, Vector2 before, Vector2 after, float dt)
+        {
+            if (move.sqrMagnitude < 0.25f || (after - before).sqrMagnitude > 0.0001f) { stuckFor = 0f; return; }
+            stuckFor += dt;
+            if (stuckFor < 1.5f) return;
+            int cx = Mathf.FloorToInt(after.x), cy = Mathf.FloorToInt(after.y);
+            if (cx == stuckLoggedX && cy == stuckLoggedY) return;
+            stuckLoggedX = cx;
+            stuckLoggedY = cy;
+            PlayJournal.Write("끼임", Habitat.Id + " " + (Habitat.Zone + 1) + "구역 (" + after.x.ToString("0.00") + "," + after.y.ToString("0.00") + ") 누른 방향 (" + move.x.ToString("0.0") + "," + move.y.ToString("0.0") + ")");
+        }
 
         private string StepKey()
         {
@@ -3355,6 +3393,8 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.MapTravel);
             HabitatZoneTravel.Set(toZone, arrival, summary);
             root.PendingHabitat = toHabitat;
+            // 구역 이동도 일지에 남긴다(시간이 왜 흘렀는지 일지로 볼 수 있게, 사용자 테스트 12-20 "갑자기 밤이 됨" 추적).
+            PlayJournal.Write("구역", Habitat.Id + " " + (Habitat.Zone + 1) + "구역 → " + toHabitat + " " + (toZone + 1) + "구역" + (costsTime ? " (시간 흐름)" : ""));
             if (costsTime)
             {
                 root.Day.CurrentSlot = (TimeSlot)root.Day.NextSlot;
