@@ -347,6 +347,9 @@ habitat.calm_paused	잠깐 멈췄어요. 준비 박부터 다시 시작해요.	P
 habitat.prompt.leave	마을로 돌아가기	Head back to the village	村へ帰る	回村子
 habitat.prompt.tame	지친 라비 테이밍	Tame the tired Labi	疲れたラビをテイミング	驯服疲惫的拉比
 habitat.prompt.listen	덤불에 악기 들려주기	Play to the bush	茂みに楽器を聞かせる	对草丛演奏
+habitat.prompt.listen.water	물가에 악기 들려주기	Play to the water	水辺に楽器を聞かせる	对水边演奏
+habitat.prompt.listen.branch	나뭇가지에 악기 들려주기	Play to the branches	枝に楽器を聞かせる	对树枝演奏
+habitat.prompt.listen.crevice	바위 틈에 악기 들려주기	Play to the crevice	岩の隙間に楽器を聞かせる	对岩缝演奏
 habitat.prompt.examine	덤불 살피기	Check the bush	茂みを調べる	查看草丛
 habitat.footstep_warn	발소리에 라비가 불안해해요! Shift로 살금살금 걸어요.	Your footsteps are scaring the Labi! Hold Shift to sneak.	足音でラビが不安がっています！Shiftでそっと歩きましょう。	脚步声让拉比不安！按住Shift悄悄走。
 habitat.fled_footsteps	발소리에 놀라 {0} 달아났어요.	Startled by your footsteps, {0} ran away.	足音に驚いて{0}が逃げました。	{0}被脚步声吓跑了。
@@ -857,7 +860,13 @@ key.inspect	살피기·줍기	Search / pick up	調べる・拾う	查看/拾取
 key.lower	넣기	Put away	しまう	收起
 habitat.prompt.play	악기 꺼내기	Take out instrument	楽器を出す	拿出乐器
 habitat.prompt.bush	덤불 살피기	Search the bush	茂みを調べる	查看灌木
+habitat.prompt.bush.water	물가 살피기	Search the water	水辺を調べる	查看水边
+habitat.prompt.bush.branch	나뭇가지 살피기	Search the branches	枝を調べる	查看树枝
+habitat.prompt.bush.crevice	바위 틈 살피기	Search the crevice	岩の隙間を調べる	查看岩缝
 habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the bush! Play it a phrase on the instrument it likes.	茂みにラビが隠れています！好きな楽器で調べを聴かせよう。	灌木里藏着拉比！用它喜欢的乐器演奏给它听。
+habitat.bush_hidden.water	물가 수련잎 아래에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding under the lily pads! Play it a phrase on the instrument it likes.	水辺の葉の下にラビが隠れています！好きな楽器で調べを聴かせよう。	水边的莲叶下藏着拉比！用它喜欢的乐器演奏给它听。
+habitat.bush_hidden.branch	나뭇가지 잎 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the branches! Play it a phrase on the instrument it likes.	枝の葉の中にラビが隠れています！好きな楽器で調べを聴かせよう。	树枝的叶子里藏着拉比！用它喜欢的乐器演奏给它听。
+habitat.bush_hidden.crevice	바위 틈에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the crevice! Play it a phrase on the instrument it likes.	岩の隙間にラビが隠れています！好きな楽器で調べを聴かせよう。	岩缝里藏着拉比！用它喜欢的乐器演奏给它听。
 habitat.has_target_play	어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.	A bush is rustling somewhere. Sneak close, take out your instrument ([{0}]) and play.	どこかで茂みが揺れています。そっと近づき楽器を出して([{0}])調べを聞かせよう。	某处的草丛在晃动。悄悄靠近，拿出乐器([{0}])演奏旋律吧。
 trail.enter_play	입구 근처에 반짝이는 흔적이 있어요. 곁에서 가락을 불면 메아리가 길을 알려 줘요.	Glinting tracks lie near the entrance. Play beside them and an echo shows the way.	入口の近くにきらめく足あとがあります。そばで奏でるとこだまが道を教えてくれます。	入口附近有闪光的痕迹。在旁边演奏，回声会指引道路。
 trail.bush_favorite	메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.	The echo carries the bushes' favorite phrase: {0}.	こだまに茂みの好きな調べ「{0}」がまじっています。	回声里夹着草丛喜欢的旋律：{0}。
