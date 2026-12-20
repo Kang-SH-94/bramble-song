@@ -1,4 +1,4 @@
-// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 저장하기(칸 고르기) / 옵션 / 타이틀로 / 끝내기.
+// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 저장하기·불러오기(칸 고르기) / 옵션 / 타이틀로 / 끝내기.
 // 붙이는 곳: 없음 (UiRoot가 Esc를 보고 띄운다).
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -9,7 +9,7 @@ namespace BrambleSong.UI
 {
     public sealed class PauseMenu : MenuScreen
     {
-        private const int Resume = 0, SaveGame = 1, Options = 2, ToTitle = 3, Quit = 4, Count = 5;
+        private const int Resume = 0, SaveGame = 1, LoadGame = 2, Options = 3, ToTitle = 4, Quit = 5, Count = 6;
 
         private readonly string[] labels = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
@@ -26,6 +26,7 @@ namespace BrambleSong.UI
             title = Loc.Get("pause.title");
             labels[Resume] = Loc.Get("pause.resume");
             labels[SaveGame] = Loc.Get("save.menu");
+            labels[LoadGame] = Loc.Get("save.menu_load");
             labels[Options] = Loc.Get("menu.options");
             labels[ToTitle] = Loc.Get("pause.to_title");
             labels[Quit] = Loc.Get("menu.quit");
@@ -70,6 +71,7 @@ namespace BrambleSong.UI
             {
                 case Resume: return UiIcon.Play;
                 case SaveGame: return UiIcon.Disk;
+                case LoadGame: return UiIcon.Disk;
                 case Options: return UiIcon.Gear;
                 case ToTitle: return UiIcon.Home;
                 default: return UiIcon.Door;
@@ -92,6 +94,11 @@ namespace BrambleSong.UI
                 case SaveGame:
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new SaveSlotScreen(SaveSlotScreen.Mode.Save));
+                    break;
+                case LoadGame:
+                    // 놀이 중 불러오기(사용자 테스트 12-20). 칸을 고르면 한 번 더 눌러야 불러온다(지금 진행이 사라지므로).
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new SaveSlotScreen(SaveSlotScreen.Mode.Load, true));
                     break;
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
