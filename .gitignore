@@ -70,3 +70,6 @@ __pycache__/
 # Unity 6가 PC마다 따로 만드는 패키지 관리 서명 파일(내용이 PC·계정마다 다르다)
 /ProjectSettings/PackageManager.policy
 /tools/title/.fonts/
+
+# Unity 6.7이 에디터를 열 때 스스로 만드는 패키지 설정(dedicated-server). PC마다 저절로 생겨 변경 목록에만 뜬다.
+/ProjectSettings/Packages/
