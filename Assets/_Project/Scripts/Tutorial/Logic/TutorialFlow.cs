@@ -217,6 +217,19 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>한 번 카드의 안내(글 키·키 행동). 도움말 다시 보기(TutorialHelpBook)가 본 카드를 다시 띄울 때 쓴다.</summary>
+        public static TutorialPrompt CardFor(TutorialOnce once)
+        {
+            return OnceCard(once);
+        }
+
+        /// <summary>순서 단계의 설명 카드(환영 카드 등). 카드가 아닌 단계면 빈 값.</summary>
+        public static TutorialPrompt StageCardFor(TutorialStage stage)
+        {
+            var p = new TutorialFlow(null).StagePrompt(stage);
+            return p.Kind == PromptKind.Card ? p : default(TutorialPrompt);
+        }
+
         /// <summary>
         /// 설명 카드로 뜰 수 있는 글 키 전부(순서 단계 카드 + 한 번 카드). 카드 그림 표(TutorialArt)가 빠짐없이 그림을 갖는지 테스트가 이걸로 본다.
         /// 새 카드를 더하면 여기에 저절로 들어온다(같은 StagePrompt·OnceCard를 돌려 본다).

@@ -15,6 +15,8 @@ namespace BrambleSong.Guide
     {
         private readonly TutorialPrompt prompt;
         private readonly bool canSkip;
+        // 다시 보기(도움말 목록에서 연 카드): 튜토리얼 진행을 건드리지 않고 닫기만 한다.
+        private readonly bool review;
         private string title, body, okText, skipText, prevText, pageLabel, keyConfirm, actConfirm, keyCancel, actCancel;
         private readonly string[] pages;
         private string[] bodies;
@@ -48,10 +50,14 @@ namespace BrambleSong.Guide
         private bool showArt;
         private UiRect artRect;
 
-        public TutorialCardScreen(TutorialPrompt prompt)
+        public TutorialCardScreen(TutorialPrompt prompt) : this(prompt, false) { }
+
+        /// <summary>review = true: 도움말 다시 보기(HelpBookScreen)에서 연 카드. 건너뛰기 없이, 닫아도 진행이 바뀌지 않는다.</summary>
+        public TutorialCardScreen(TutorialPrompt prompt, bool review)
         {
             this.prompt = prompt;
-            canSkip = prompt.TextKey == "tutorial.welcome";
+            this.review = review;
+            canSkip = !review && prompt.TextKey == "tutorial.welcome";
             pages = TutorialPages.For(prompt.TextKey);
             arts = new PageArt[pages.Length];
             for (int p = 0; p < pages.Length; p++)
@@ -76,7 +82,7 @@ namespace BrambleSong.Guide
         private bool IsLastPage { get { return page >= pages.Length - 1; } }
         private bool HasPrev { get { return !canSkip && page > 0; } }
 
-        public override PauseReason PausesFor { get { return PauseReason.Tutorial; } }
+        public override PauseReason PausesFor { get { return review ? PauseReason.Menu : PauseReason.Tutorial; } }
         // 0 = [알았어요]/[다음], 1 = [튜토리얼 건너뛰기](환영 카드) 또는 [이전](둘째 장부터)
         public override int ItemCount { get { return canSkip || HasPrev ? 2 : 1; } }
 
@@ -196,7 +202,7 @@ namespace BrambleSong.Guide
             else
             {
                 UiAudio.Play(UiSfx.Confirm);
-                if (Tutorial.Flow.DismissCard()) Tutorial.Store();
+                if (!review && Tutorial.Flow.DismissCard()) Tutorial.Store();
             }
             Root.Pop(this);
         }
@@ -209,8 +215,8 @@ namespace BrambleSong.Guide
                 Activate(1);
                 return;
             }
-            UiAudio.Play(UiSfx.Confirm);
-            if (Tutorial.Flow.DismissCard()) Tutorial.Store();
+            UiAudio.Play(review ? UiSfx.Back : UiSfx.Confirm);
+            if (!review && Tutorial.Flow.DismissCard()) Tutorial.Store();
             Root.Pop(this);
         }
 

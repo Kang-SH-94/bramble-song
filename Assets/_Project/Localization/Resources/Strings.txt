@@ -1651,3 +1651,26 @@ monster.galaxyturtle.name	은하거북	Galaxy Turtle	ギンガガメ	银河龟
 monster.galaxyturtle.desc	등딱지 안에 작은 은하와 별들이 도는 아주 오래된 거북이에요.\n맑은 밤 별빛 숲 물가에서, 별처럼 느린 하프 소리를 기다려요.	An ancient turtle with a tiny galaxy and stars turning inside its shell.\nOn clear nights it waits by the water in the starlit woods for a harp as slow as the stars.	甲らの中で小さな銀河と星がめぐる、とても古いカメ。\n晴れた夜、星明かりの森の水辺で、星のようにゆっくりなハープを待ちます。	背壳里转动着小小银河和星辰的古老乌龟。\n晴朗的夜里在星光森林水边，等待像星星一样缓慢的竖琴声。
 monster.galaxyturtle.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
 boss.skill.galaxyturtle	은하 등딱지	Galaxy Shell	銀河の甲ら	银河之壳
+help.menu	도움말 다시 보기	Help	ヘルプを見る	查看帮助
+help.title	도움말	Help	ヘルプ	帮助
+help.empty	아직 본 도움말이 없어요	No help seen yet	まだ見たヘルプはありません	还没有看过的帮助
+help.name.welcome	처음 시작	Getting started	はじめに	开始
+help.name.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛的拉比
+help.name.calm_failed	라비가 달아났을 때	When a Labi runs off	ラビが逃げたとき	拉比跑掉时
+help.name.village	마을	The village	村	村庄
+help.name.herd	지나가는 무리	Passing herd	通りすがりの群れ	路过的群体
+help.name.song	새 가락	New melody	新しい旋律	新旋律
+help.name.pole	노래 자리	Song spot	歌の場所	歌唱点
+help.name.hidden	숨은 라비	Hidden Labi	隠れたラビ	藏起来的拉比
+help.name.companion	동료	Companions	仲間	同伴
+help.name.b_workshop	악기 공방	Instrument workshop	楽器工房	乐器工坊
+help.name.b_ranch	목장	Ranch	牧場	牧场
+help.name.b_nursery	부화장	Nursery	孵化場	孵化场
+help.name.b_stage	무대	Stage	ステージ	舞台
+help.name.b_cabin	오두막	Cabin	小屋	小屋
+help.name.b_board	의뢰 게시판	Request board	依頼掲示板	委托公告板
+help.name.b_peddler	떠돌이 상인	Peddler	行商人	流浪商人
+help.name.band_timing	누른 때와 흔들림	Timing and wobble	押したタイミングとブレ	按键时机与晃动
+help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
+help.name.boss	우두머리	Trail boss	ボス	首领
+help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏

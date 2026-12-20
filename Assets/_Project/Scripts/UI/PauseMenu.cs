@@ -1,4 +1,4 @@
-// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 저장하기·불러오기(칸 고르기) / 옵션 / 타이틀로 / 끝내기.
+// 역할: 놀이 중 Esc로 여는 일시정지 메뉴. 계속하기 / 저장하기·불러오기(칸 고르기) / 옵션 / 도움말 다시 보기 / 타이틀로 / 끝내기.
 // 붙이는 곳: 없음 (UiRoot가 Esc를 보고 띄운다).
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -9,7 +9,7 @@ namespace BrambleSong.UI
 {
     public sealed class PauseMenu : MenuScreen
     {
-        private const int Resume = 0, SaveGame = 1, LoadGame = 2, Options = 3, ToTitle = 4, Quit = 5, Count = 6;
+        private const int Resume = 0, SaveGame = 1, LoadGame = 2, Options = 3, Help = 4, ToTitle = 5, Quit = 6, Count = 7;
 
         private readonly string[] labels = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
@@ -28,6 +28,7 @@ namespace BrambleSong.UI
             labels[SaveGame] = Loc.Get("save.menu");
             labels[LoadGame] = Loc.Get("save.menu_load");
             labels[Options] = Loc.Get("menu.options");
+            labels[Help] = Loc.Get("help.menu");
             labels[ToTitle] = Loc.Get("pause.to_title");
             labels[Quit] = Loc.Get("menu.quit");
             leaveText = Loc.Get("pause.to_title_confirm");
@@ -73,6 +74,7 @@ namespace BrambleSong.UI
                 case SaveGame: return UiIcon.Disk;
                 case LoadGame: return UiIcon.Disk;
                 case Options: return UiIcon.Gear;
+                case Help: return UiIcon.Book;
                 case ToTitle: return UiIcon.Home;
                 default: return UiIcon.Door;
             }
@@ -103,6 +105,11 @@ namespace BrambleSong.UI
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new OptionsScreen());
+                    break;
+                case Help:
+                    // 본 도움말 카드를 다시 보기(사용자 테스트 12-20: 실수로 넘긴 카드를 어디서든 다시 볼 수 있어야).
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new BrambleSong.Guide.HelpBookScreen());
                     break;
                 case ToTitle:
                 case Quit:
