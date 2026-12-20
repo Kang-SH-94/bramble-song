@@ -80,6 +80,7 @@ RULES = [
     # 이야기 장면(StoryScreen): 창 600, 본문 여백 28씩 = 본문 544(낱말 줄바꿈 여유 4를 빼 540), 제목 한 줄, 버튼 200.
     # 본문은 CalcHeight로 재서 창을 늘리므로 여섯 줄까지 본다.
     ("story.title", 600 - 60), ("story.next", 196), ("story.begin", 196), ("story.continue", 196), ("story.skip", 90),
+    ("story.film.", multi(2, 860)),  # 도입 장면 자막: 화면 아래 한두 줄(StoryFilmScreen.CaptionMaxW)
     ("story.", multi(6, 540)),
     ("credits.title", 600), ("credits.maker", 600), ("credits.line.", multi(2, 608)),
     # 마을 창 (Scripts/Village/Panels). 창 너비 640, 내용 종이 620, 굴려 보기 막대 16을 뺀 카드 너비 592 기준.
