@@ -146,5 +146,45 @@ namespace BrambleSong.Tests
             Assert.AreEqual(12, (int)MilestoneId.Species10);
             Assert.AreEqual(17, (int)MilestoneId.Species100);
         }
+
+        /// <summary>다 채운 기록이 맨 위, 받은 기록이 맨 아래에 온다(사용자 테스트 12-20: 완료가 아래에 묻힘).</summary>
+        [Test]
+        public void ClaimableComesFirstAndClaimedLast()
+        {
+            var s = new SaveData();
+            Befriend(s, "mouse"); Befriend(s, "fox"); Befriend(s, "bird"); Befriend(s, "boar");
+            Assert.IsTrue(MilestoneRules.Claim(s, MilestoneId.Species3));
+            var order = new int[MilestoneRules.All.Length];
+            MilestoneRules.DisplayOrder(s, order);
+            var first = MilestoneRules.All[order[0]];
+            Assert.IsTrue(MilestoneRules.CanClaim(s, first), "맨 위는 받을 수 있는 기록");
+            Assert.AreEqual(MilestoneId.Species3, MilestoneRules.All[order[order.Length - 1]].Id, "받은 기록은 맨 아래");
+            var seen = new bool[order.Length];
+            foreach (int i in order) { Assert.IsFalse(seen[i], "같은 기록이 두 번 나오지 않는다"); seen[i] = true; }
+            bool passedClaimable = false;
+            foreach (int i in order)
+            {
+                bool c = MilestoneRules.CanClaim(s, MilestoneRules.All[i]);
+                if (!c) passedClaimable = true;
+                else Assert.IsFalse(passedClaimable, "받을 수 있는 기록이 진행 중 기록 아래에 있다");
+            }
+        }
+
+        /// <summary>한번에 받기는 받을 수 있는 것만 모두 한 번씩 받고 합친 보상을 알려 준다.</summary>
+        [Test]
+        public void ClaimAllTakesEveryClaimableOnce()
+        {
+            var s = new SaveData { Coins = 0 };
+            Befriend(s, "mouse"); Befriend(s, "fox"); Befriend(s, "bird"); Befriend(s, "boar");
+            int expect = MilestoneRules.ClaimableCount(s);
+            Assert.GreaterOrEqual(expect, 2);
+            int n = MilestoneRules.ClaimAll(s, out int coins, out int threads);
+            Assert.AreEqual(expect, n);
+            Assert.AreEqual(coins, s.Coins);
+            Assert.AreEqual(threads, s.Threads);
+            Assert.AreEqual(0, MilestoneRules.ClaimableCount(s));
+            Assert.AreEqual(0, MilestoneRules.ClaimAll(s, out coins, out threads), "두 번 받지 않는다");
+            Assert.AreEqual(0, coins);
+        }
     }
 }
