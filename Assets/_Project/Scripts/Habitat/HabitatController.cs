@@ -761,7 +761,7 @@ namespace BrambleSong
         /// </summary>
         private BushSpot RestBush()
         {
-            if (Habitat.Map == null || !TraceRestRules.Enabled) return null;
+            if (Habitat.Map == null || !TraceRestRules.Enabled || !TraceRestRules.RestEnabled) return null;
             Vector2 p = Player.transform.position;
             BushSpot best = null;
             float bd = BushReachRange;
