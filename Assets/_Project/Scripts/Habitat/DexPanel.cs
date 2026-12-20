@@ -198,7 +198,8 @@ namespace BrambleSong
             float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
             Hud.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
             // 등급 별(★1~6)과 이름. 별 수가 곧 달래기 난이도라 못 만난 라비도 미리 보여 준다(시험 소감: 등급마다 차이가 보여야 함).
-            string kind = spec.IsLegend ? Hud.Text("dex.legend", "전설의 라비") : spec.IsTrailBoss ? Hud.Text("dex.boss", "흔적 우두머리") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 라비")
+            // 별빛 숲 ★6 별라비 4종(12-20)도 전설로 적는다(깊은 숲에서만 만나는 마지막 목표라).
+            string kind = spec.IsLegend || (spec.GroveOnly && spec.Grade >= 6) ? Hud.Text("dex.legend", "전설의 라비") : spec.IsTrailBoss ? Hud.Text("dex.boss", "흔적 우두머리") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 라비")
                 : spec.IsRare ? Hud.Text("dex.rare", "드문 라비") : GradeName(spec.Grade);
             string tag = GradeStars(spec.Grade) + "  " + kind;
             Hud.Label(new Rect(tx, portrait.y + 18 * s, tw, 16 * s), tag, Hud.Style(11));
@@ -316,6 +317,8 @@ namespace BrambleSong
 
         private static string Habitats(MonsterSpec spec)
         {
+            // 별빛 숲 라비(12-20)는 서식지가 아니라 별빛 숲에서만 나온다.
+            if (spec.GroveOnly) return Hud.Text("region.observatory.name", "별빛 천문대 숲");
             var parts = new string[spec.Habitats.Length];
             for (int i = 0; i < parts.Length; i++) parts[i] = HintText.HabitatName(spec.Habitats[i]);
             return string.Join(", ", parts);

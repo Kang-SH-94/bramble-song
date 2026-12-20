@@ -16,6 +16,9 @@ namespace BrambleSong.Logic.Sound
             "sheep", "crab", "raccoon", "rabbit", "lizard", "wisp", "hawk", "panther", "croc", "songbird",
             // 흔적 우두머리 4종(12-18): 끝에만 더한다(앞 종의 씨앗이 바뀌지 않게)
             "flowerbadger", "mistheron", "mooncatfish", "crystalpangolin",
+            // 별빛 숲 라비 13종(12-20): 끝에만 더한다
+            "ladybug", "starcat", "kiwi", "chameleon", "sloth", "cometbird", "tapir",
+            "rhino", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -144,6 +147,47 @@ namespace BrambleSong.Logic.Sound
                     Fx.Note(b, 0.12, Voice.MusicBox, 91, 0.35, 0.3f, seed + 1);
                     Grunt(b, 140, 0.3, seed + 2, 0.25, 0.3f);
                     return 0.5f;
+                // 별빛 숲 라비(12-20): 대부분 오르골·종 같은 맑은 별 소리를 살짝 섞는다(작게, 높은 음은 짧게).
+                case "ladybug":
+                    Fx.Noise(b, 0, 0.25, 600, 450, 1, 0.3f, 0.02, seed, 0.5f, true);
+                    Fx.Note(b, 0.1, Voice.MusicBox, 91, 0.25, 0.3f, seed + 1);
+                    return 0.2f;
+                case "starcat":
+                    // 작은 야옹(올라갔다 내려옴) + 별 방울 하나.
+                    Fx.Tone(b, 0, 0.32, 620, 760, 0.5f, 5, 0.04);
+                    Fx.Tone(b, 0.18, 0.2, 760, 560, 0.35f, 5, 0.03);
+                    Fx.Note(b, 0.3, Voice.MusicBox, 88, 0.25, 0.25f, seed);
+                    return 0.3f;
+                case "kiwi": Fx.Tone(b, 0, 0.35, 1400, 1900, 0.4f, 4, 0.03); Fx.Tone(b, 0.45, 0.3, 1450, 1850, 0.3f, 4, 0.03); return 0.25f;
+                case "chameleon": Clicks(b, 3, 2000, seed); Fx.Tone(b, 0.25, 0.25, 300, 900, 0.3f, 2, 0.02); return 0.2f;
+                case "sloth": Grunt(b, 160, 0.7, seed, 0, 0.35f); return 0.3f;
+                case "cometbird":
+                    // 긴 꼬리처럼 끌리며 내려오는 피리 소리.
+                    Fx.Note(b, 0.00, Voice.Flute, 84, 0.12, 0.5f, seed);
+                    Fx.Tone(b, 0.12, 0.7, 1800, 1100, 0.3f, 3, 0.1);
+                    return 0.4f;
+                case "tapir":
+                    // 꿈 거품이 퐁퐁 + 낮은 콧소리.
+                    Grunt(b, 130, 0.35, seed, 0, 0.4f);
+                    Bubbles(b, 700, 3, seed + 1);
+                    return 0.3f;
+                case "rhino": Grunt(b, 90, 0.5, seed); Fx.Noise(b, 0.3, 0.4, 300, 200, 1, 0.25f, 0.05, seed + 3); return 0.25f;
+                case "scorpion": Clicks(b, 5, 2200, seed); Fx.Noise(b, 0.25, 0.3, 3500, 3000, 1.2, 0.25f, 0.04, seed + 5); return 0.15f;
+                case "elk":
+                    // 큰사슴: 낮게 우는 소리 위로 별빛 종소리.
+                    Fx.Tone(b, 0, 0.8, 500, 380, 0.5f, 2, 0.08);
+                    Fx.Note(b, 0.2, Voice.Bell, 79, 0.8, 0.3f, seed);
+                    return 0.45f;
+                case "skymanta":
+                    // 하늘을 스치는 바람 + 아주 낮은 노래.
+                    Fx.Noise(b, 0, 1.0, 500, 400, 0.8, 0.2f, 0.25, seed);
+                    Fx.Tone(b, 0.1, 0.9, 260, 330, 0.35f, 1.5, 0.2);
+                    return 0.4f;
+                case "ursa": Grunt(b, 100, 0.45, seed); Fx.Note(b, 0.4, Voice.MusicBox, 79, 0.4, 0.25f, seed + 1); return 0.3f;
+                case "galaxyturtle":
+                    Grunt(b, 120, 0.6, seed, 0, 0.45f);
+                    Fx.Note(b, 0.3, Voice.Bell, 72, 0.9, 0.25f, seed + 1);
+                    return 0.35f;
                 case "bear": Grunt(b, 110, 0.35, seed); Grunt(b, 95, 0.4, seed + 1, 0.45); return 0.2f;
                 case "boar": Grunt(b, 140, 0.18, seed); Grunt(b, 130, 0.18, seed + 1, 0.22); Grunt(b, 120, 0.25, seed + 2, 0.44); return 0.15f;
                 case "turtle": Grunt(b, 150, 0.5, seed, 0, 0.5f); return 0.3f;

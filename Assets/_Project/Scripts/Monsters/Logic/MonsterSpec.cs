@@ -41,6 +41,11 @@ namespace BrambleSong.Logic
         /// </summary>
         public bool IsTrailBoss;
         /// <summary>
+        /// 별빛 숲 전용(12-20 새 지역 추가): 서식지(Habitats)에는 살지 않고 별빛 숲(StarGroveRules.Pool)에서만 나온다.
+        /// 덤불·흔적·상인·의뢰 후보는 Habitats가 비어 있어 저절로 빠진다.
+        /// </summary>
+        public bool GroveOnly;
+        /// <summary>
         /// 라비 등급 ★1~6. 달래기 난이도(부름 길이·엇박·판정 폭, GestureRules.ForGrade)와 곡 난이도(CalmSongBook.Difficulty)가 이 값을 따른다.
         /// ★1 흔한, ★2 보통, ★3 귀한, ★4 드문, ★5 사나운·전설, ★6 주인(흔적 우두머리 등).
         /// </summary>
@@ -136,6 +141,23 @@ namespace BrambleSong.Logic
                 Spec("mistheron", new[] { HabitatId.Spring }, null, null, Instrument.Flute, Mood.Anxious, 10, 13, 4, 6, 16, CompanionAbility.Clue),
                 Spec("mooncatfish", new[] { HabitatId.Swamp }, null, null, Instrument.Harp, Mood.Curious, 11, 20, 4, 3, 20, CompanionAbility.Swamp),
                 Spec("crystalpangolin", new[] { HabitatId.Cave }, null, null, Instrument.Harp, Mood.Anxious, 12, 22, 5, 4, 28, CompanionAbility.Shield),
+
+                // 별빛 숲 라비 13종(별라비 + 손님, 12-20): 서식지에 살지 않고 별빛 숲에서만, 늘 밤에 나온다(GroveOnly).
+                // 맑은 밤에만 나오는 종은 Weathers에 해를 적는다(도감 안내용, 숲은 늘 맑은 밤하늘이라 실제로는 늘 나온다).
+                // 동료 능력은 한 종만 갖는 새 능력(5번 이상)을 빼앗지 않게 여럿이 함께 쓰는 처음 네 능력(1~4) 중에서 준다.
+                Spec("ladybug", null, Night, null, Instrument.Harp, Mood.Curious, 7, 10, 2, 4, 5, CompanionAbility.Clue),
+                Spec("starcat", null, Night, null, Instrument.Flute, Mood.Anxious, 7, 10, 2, 5, 5, CompanionAbility.Calm),
+                Spec("kiwi", null, Night, null, Instrument.Flute, Mood.Anxious, 8, 12, 3, 4, 8, CompanionAbility.Clue),
+                Spec("chameleon", null, Night, null, Instrument.Drum, Mood.Curious, 8, 12, 3, 3, 8, CompanionAbility.Clue),
+                Spec("sloth", null, Night, null, Instrument.Harp, Mood.Anxious, 8, 13, 2, 1, 8, CompanionAbility.Swamp),
+                Spec("cometbird", null, Night, Clear, Instrument.Flute, Mood.Curious, 10, 12, 4, 7, 15, CompanionAbility.Clue),
+                Spec("tapir", null, Night, null, Instrument.Harp, Mood.Anxious, 10, 14, 3, 3, 15, CompanionAbility.Calm),
+                Spec("rhino", null, null, null, Instrument.Drum, Mood.Angry, 9, 22, 6, 3, 10),
+                Spec("scorpion", null, null, null, Instrument.Drum, Mood.Angry, 9, 18, 6, 5, 10),
+                Spec("elk", null, Night, null, Instrument.Harp, Mood.Curious, 12, 22, 5, 5, 30, CompanionAbility.Calm),
+                Spec("skymanta", null, Night, Clear, Instrument.Harp, Mood.Curious, 12, 20, 4, 6, 30, CompanionAbility.Clue),
+                Spec("ursa", null, Night, Clear, Instrument.Drum, Mood.Anxious, 12, 24, 5, 3, 30, CompanionAbility.Calm),
+                Spec("galaxyturtle", null, Night, Clear, Instrument.Harp, Mood.Anxious, 12, 24, 4, 1, 30, CompanionAbility.Calm),
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;
@@ -190,6 +212,22 @@ namespace BrambleSong.Logic
             map["mooncatfish"].RequiredArea = RanchArea.Water;
             map["crystalpangolin"].FavoriteArea = RanchArea.Rocks;
             foreach (var id in new[] { "flowerbadger", "mistheron", "mooncatfish", "crystalpangolin" }) { map[id].IsTrailBoss = true; map[id].IsRare = true; }
+            map["ladybug"].FavoriteArea = RanchArea.Flowers;
+            map["starcat"].FavoriteArea = RanchArea.Light;
+            map["kiwi"].FavoriteArea = RanchArea.Hay;
+            map["chameleon"].FavoriteArea = RanchArea.Light;
+            map["sloth"].FavoriteArea = RanchArea.Shade;
+            map["cometbird"].FavoriteArea = RanchArea.Light;
+            map["tapir"].FavoriteArea = RanchArea.Shade;
+            map["rhino"].FavoriteArea = RanchArea.Rocks;
+            map["scorpion"].FavoriteArea = RanchArea.Rocks;
+            map["elk"].FavoriteArea = RanchArea.Light;
+            map["skymanta"].FavoriteArea = RanchArea.Light;
+            map["ursa"].FavoriteArea = RanchArea.Light;
+            map["galaxyturtle"].FavoriteArea = RanchArea.Water;
+            foreach (var id in StarGroveSpecies) map[id].GroveOnly = true;
+            foreach (var id in new[] { "rhino", "scorpion" }) map[id].IsFierce = true;
+            foreach (var id in new[] { "cometbird", "tapir", "elk", "skymanta", "ursa", "galaxyturtle" }) map[id].IsRare = true;
             // 등급표. 곡 표(CalmSongBook)의 난이도와 같아야 한다(테스트 GradeMatchesSongDifficulty).
             SetGrade(map, 1, "mouse", "squirrel", "snail", "moth", "mole", "butterfly");
             SetGrade(map, 2, "fox", "bird", "bat", "toad", "otter", "hedgehog", "newt", "carp");
@@ -199,8 +237,25 @@ namespace BrambleSong.Logic
             SetGrade(map, 3, "flowerbadger");
             SetGrade(map, 4, "mistheron");
             SetGrade(map, 6, "crystalpangolin");
+            SetGrade(map, 2, "ladybug", "starcat");
+            SetGrade(map, 3, "kiwi", "chameleon", "sloth");
+            SetGrade(map, 4, "cometbird", "tapir");
+            SetGrade(map, 5, "rhino", "scorpion");
+            SetGrade(map, 6, "elk", "skymanta", "ursa", "galaxyturtle");
             return map;
         }
+
+        /// <summary>별빛 숲에서만 나오는 13종(12-20). 사나운 종(운석코뿔소·전갈자리전갈)도 들어 있다.</summary>
+        [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
+        public static readonly string[] StarGroveSpecies =
+        {
+            "ladybug", "starcat", "kiwi", "chameleon", "sloth", "cometbird", "tapir",
+            "rhino", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle",
+        };
+
+        // 별빛 숲 라비의 나오는 때(늘 밤)와 맑은 날씨. Build에서 한 번만 쓰는 표.
+        [NoAutoStaticsCleanup] private static readonly TimeSlot[] Night = { TimeSlot.Night };
+        [NoAutoStaticsCleanup] private static readonly Weather[] Clear = { Weather.Sun };
 
         private static void SetGrade(Dictionary<string, MonsterSpec> map, int grade, params string[] ids)
         {

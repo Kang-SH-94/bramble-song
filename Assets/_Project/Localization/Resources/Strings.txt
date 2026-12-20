@@ -1566,3 +1566,55 @@ neighbor.miru.star.note	할머니의 관측 노트예요! "언젠가 미루도 �
 neighbor.miru.star.legend_ranch	별 조각이네요! 전설에 "작은 빛을 단 라비가 별자리 노래로 길을 열었다"래요. 어, 목장에서 노래가!	A star fragment! Legend says "a Labi with little lights sang open the way." Listen, the ranch is singing!	星のかけらね！伝説では「小さな光のラビが星座の歌で道を開いた」って。あれ？牧場から歌が聞こえる！	是星星碎片！传说"带着小光点的拉比用星座之歌打开了道路"。哎？牧场那边传来了歌声！
 neighbor.miru.star.remind	"작은 빛을 몸에 단 라비"…… 그런 라비와 마음이 통하면 별자리 노래를 알게 될지도 몰라요.	"A Labi carrying little lights"... If you win its heart, maybe it will teach you the constellation song.	「小さな光をまとったラビ」……そんなラビと心が通じたら、星座の歌がわかるかも。	"身上带着小光点的拉比"……要是和它心意相通，也许就能学会星座之歌。
 neighbor.miru.star.after	별빛 숲에 다녀왔다고요? 할머니가 평생 보고 싶어 했던 곳이에요. 별똥별 밤이 오면 또 가 봐요.	You went to the Starlit Woods? Grandma always longed to see them. Go again when stars fall.	星明かりの森に行ったの？おばあちゃんが一生見たがっていた場所よ。流れ星の夜が来たらまた行ってみて。	你去过星光森林了？那是奶奶一辈子都想去的地方。等流星之夜再去看看吧。
+monster.ladybug.name	별가루무당벌레	Stardust Ladybug	ホシコナテントウ	星尘瓢虫
+monster.ladybug.desc	남색 등딱지에 금빛 별점이 박힌 작은 무당벌레예요.\n밤이 되면 등의 별점이 하나씩 반짝여요.	A little ladybug with golden star dots on a navy shell.\nAt night the dots on its back twinkle one by one.	紺色の背中に金色の星の点があるテントウムシ。\n夜になると背中の星が一つずつまたたきます。	藏青色背壳上点缀着金色星点的小瓢虫。\n入夜后，背上的星点会一颗颗闪烁。
+monster.ladybug.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.ladybug	별점 날갯짓	Star-Dot Flutter	星もようの羽ばたき	星点振翅
+monster.starcat.name	별고양이	Starcat	ホシネコ	星猫
+monster.starcat.desc	보랏빛 털에 별 주근깨가 흩어진 작은 고양이예요.\n이마의 초승달 무늬가 밤하늘을 따라 천천히 빛나요.	A small cat with star freckles scattered over violet fur.\nThe crescent mark on its forehead glows softly with the night sky.	紫の毛に星のそばかすが散らばる小さなネコ。\nひたいの三日月もようが、夜空にあわせてゆっくり光ります。	紫色毛发上散落着星星雀斑的小猫。\n额头的新月纹随着夜空慢慢发光。
+monster.starcat.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.starcat	초승달 골골송	Crescent Purr	三日月のゴロゴロ	新月呼噜
+monster.kiwi.name	별털키위	Starfluff Kiwi	ホシゲキーウィ	星绒几维
+monster.kiwi.desc	한밤 빛 깃털에 옅은 별빛이 묻은 동글동글한 키위새예요.\n긴 부리로 땅을 톡톡 두드리며 떨어진 별가루를 찾아요.	A round kiwi with midnight feathers dusted in faint starlight.\nIt taps the ground with its long beak, looking for fallen stardust.	真夜中色の羽に淡い星の光がついた、まんまるのキーウィ。\n長いくちばしで地面をつつき、落ちた星くずを探します。	午夜色羽毛沾着淡淡星光的圆滚滚几维鸟。\n用长喙轻敲地面，寻找掉落的星尘。
+monster.kiwi.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.kiwi	별가루 콕콕	Stardust Peck	星くずつつき	星尘啄啄
+monster.chameleon.name	망원경카멜레온	Telescope Chameleon	ボウエンカメレオン	望远镜变色龙
+monster.chameleon.desc	눈이 놋쇠 망원경 렌즈처럼 생긴 카멜레온이에요.\n별빛 숲에 놀러 온 손님인데, 먼 별을 하나하나 들여다봐요.	A chameleon whose eyes look like brass telescope lenses.\nA guest in the starlit woods, it peers at distant stars one by one.	目が真ちゅうの望遠鏡レンズのようなカメレオン。\n星明かりの森に遊びに来たお客さんで、遠い星を一つずつのぞきます。	眼睛像黄铜望远镜镜片的变色龙。\n是来星光森林作客的，逐一凝望遥远的星星。
+monster.chameleon.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.chameleon	렌즈 반짝 신호	Lens Flash Signal	レンズのきらめき合図	镜片闪光信号
+monster.sloth.name	꿈나무늘보	Dream Sloth	ユメナマケモノ	梦树懒
+monster.sloth.desc	이끼와 작은 빛꽃이 털에 자라는 졸린 나무늘보예요.\n별빛 숲 가지에 매달려 꿈을 꾸러 찾아오는 손님이에요.	A sleepy sloth with moss and tiny glowing flowers growing in its fur.\nA guest who comes to hang from starlit branches and dream.	毛にコケと小さな光る花が育つ、ねむたげなナマケモノ。\n星明かりの森の枝にぶら下がり、夢を見に来るお客さんです。	毛里长着苔藓和小光花、睡眼惺忪的树懒。\n是来星光森林挂在枝头做梦的客人。
+monster.sloth.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
+boss.skill.sloth	이끼 꿈 하품	Mossy Dream Yawn	コケの夢あくび	苔梦哈欠
+monster.cometbird.name	혜성꼬리새	Cometail Bird	スイセイオドリ	彗尾鸟
+monster.cometbird.desc	혜성처럼 길게 빛나는 꼬리를 가진 하얀 새예요.\n맑은 밤에만 나타나, 날아간 자리에 빛줄기를 남겨요.	A white bird with a long tail that glows like a comet.\nIt appears only on clear nights, leaving a trail of light where it flies.	彗星のように長く光る尾を持つ白い鳥。\n晴れた夜にだけ現れ、飛んだあとに光の筋を残します。	拖着彗星般长长发光尾羽的白鸟。\n只在晴朗的夜晚出现，飞过的地方留下光带。
+monster.cometbird.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.cometbird	혜성 꼬리 비행	Comet Tail Flight	彗星の尾の飛行	彗尾飞行
+monster.tapir.name	꿈먹는맥	Dream-Eating Tapir	ユメクイバク	食梦貘
+monster.tapir.desc	밤과 달처럼 검고 하얀 몸을 가진 맥이에요.\n둘레에 작은 꿈 거품이 떠다니고, 나쁜 꿈을 살며시 먹어 줘요.	A tapir with a black-and-white body like night and moon.\nLittle dream bubbles float around it, and it gently eats bad dreams.	夜と月のように黒と白の体をしたバク。\nまわりに小さな夢の泡がただよい、悪い夢をそっと食べてくれます。	身体像夜与月一样黑白分明的貘。\n身边飘着小小的梦泡泡，会悄悄吃掉噩梦。
+monster.tapir.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.tapir	꿈 거품 자장가	Dream Bubble Lullaby	夢の泡の子守歌	梦泡摇篮曲
+monster.rhino.name	운석코뿔소	Meteor Rhino	インセキサイ	陨石犀牛
+monster.rhino.desc	운석 돌로 된 뿔과 빛나는 구덩이 무늬를 가진 사나운 코뿔소예요.\n별빛 숲을 지키듯 돌진하지만, 지치면 낮은 북소리에 숨을 골라요.	A fierce rhino with a horn of meteor stone and glowing crater marks.\nIt charges as if guarding the woods, but when tired it settles to a low drumbeat.	隕石の角と光るクレーターもようを持つ荒ぶるサイ。\n森を守るように突進しますが、疲れると低い太鼓の音で息を整えます。	长着陨石之角和发光陨坑纹的凶猛犀牛。\n像守护森林般冲撞，累了便在低沉鼓声中平复呼吸。
+monster.rhino.ability	사나운 라비: 빠르고 힘이 세요	Fierce Labi: fast and strong	荒ぶるラビ：速くて力が強い	凶猛拉比：又快又有力
+boss.skill.rhino	운석 돌진	Meteor Charge	隕石の突進	陨石冲撞
+monster.scorpion.name	전갈자리전갈	Scorpius Scorpion	サソリザサソリ	天蝎座蝎
+monster.scorpion.desc	등딱지의 별점이 전갈자리를 그리는 사나운 전갈이에요.\n별빛에 숨어 있다 가까이 오면 찌르지만, 지치면 빠른 북 박자에 마음을 놓아요.	A fierce scorpion whose star dots trace the Scorpius constellation.\nIt hides in starlight and strikes up close, but when tired it calms to a quick drumbeat.	背中の星がさそり座をえがく荒ぶるサソリ。\n星明かりにひそみ近づくと刺しますが、疲れると速い太鼓に心をゆるめます。	背壳星点连成天蝎座的凶猛蝎子。\n藏在星光里，靠近就刺，累了会在急促鼓点中放下戒心。
+monster.scorpion.ability	사나운 라비: 빠르고 힘이 세요	Fierce Labi: fast and strong	荒ぶるラビ：速くて力が強い	凶猛拉比：又快又有力
+boss.skill.scorpion	별자리 꼬리 찌르기	Constellation Sting	星座の尾の一撃	星座尾刺
+monster.elk.name	성운큰사슴	Nebula Elk	セイウンオオシカ	星云巨鹿
+monster.elk.desc	커다란 뿔 안에 보랏빛 성운이 소용돌이치는 전설의 큰사슴이에요.\n별빛 숲 깊은 곳에서만, 하프 소리가 별까지 닿는 밤에 나타나요.	A legendary elk with purple nebulae swirling inside its great antlers.\nIt appears only deep in the starlit woods, on nights when the harp reaches the stars.	大きな角の中で紫の星雲がうずまく伝説のオオシカ。\n星明かりの森の奥で、ハープの音が星まで届く夜にだけ現れます。	巨大鹿角中旋转着紫色星云的传说巨鹿。\n只在星光森林深处、竖琴声能传到星星的夜晚出现。
+monster.elk.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.elk	성운 뿔빛	Nebula Antler Light	星雲の角あかり	星云角光
+monster.skymanta.name	하늘가오리	Sky Manta	ソラエイ	天空鳐
+monster.skymanta.desc	별이 박힌 넓은 날개로 하늘을 헤엄치는 전설의 가오리예요.\n맑은 밤 별빛 숲 위를 천천히 미끄러지며 빛 띠를 남겨요.	A legendary manta that swims through the sky on wide, star-studded wings.\nOn clear nights it glides slowly over the woods, leaving ribbons of light.	星をちりばめた広いつばさで空を泳ぐ伝説のエイ。\n晴れた夜、星明かりの森の上をゆっくりすべり、光の帯を残します。	用缀满星星的宽大双翼在天空游弋的传说之鳐。\n晴朗的夜里缓缓滑过星光森林，留下光带。
+monster.skymanta.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.skymanta	별하늘 활공	Starry Glide	星空の滑空	星空滑翔
+monster.ursa.name	큰곰자리곰	Ursa Bear	オオグマザグマ	大熊座熊
+monster.ursa.desc	등에 북두칠성 일곱 별이 빛나는 전설의 큰곰이에요.\n맑은 밤, 낮게 울리는 북소리를 따라 별빛 숲 깊은 곳에서 걸어 나와요.	A legendary great bear with the seven stars of the Big Dipper glowing on its back.\nOn clear nights it walks out of the deep woods, following a low drumbeat.	背中に北斗七星の七つの星が光る伝説の大グマ。\n晴れた夜、低く響く太鼓をたどって森の奥から歩いてきます。	背上闪耀着北斗七星的传说巨熊。\n晴朗的夜里，循着低沉鼓声从星光森林深处走来。
+monster.ursa.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.ursa	북두칠성 포효	Big Dipper Roar	北斗七星の咆哮	北斗七星咆哮
+monster.galaxyturtle.name	은하거북	Galaxy Turtle	ギンガガメ	银河龟
+monster.galaxyturtle.desc	등딱지 안에 작은 은하와 별들이 도는 아주 오래된 거북이에요.\n맑은 밤 별빛 숲 물가에서, 별처럼 느린 하프 소리를 기다려요.	An ancient turtle with a tiny galaxy and stars turning inside its shell.\nOn clear nights it waits by the water in the starlit woods for a harp as slow as the stars.	甲らの中で小さな銀河と星がめぐる、とても古いカメ。\n晴れた夜、星明かりの森の水辺で、星のようにゆっくりなハープを待ちます。	背壳里转动着小小银河和星辰的古老乌龟。\n晴朗的夜里在星光森林水边，等待像星星一样缓慢的竖琴声。
+monster.galaxyturtle.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.galaxyturtle	은하 등딱지	Galaxy Shell	銀河の甲ら	银河之壳

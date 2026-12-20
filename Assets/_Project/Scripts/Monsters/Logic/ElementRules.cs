@@ -48,6 +48,11 @@ namespace BrambleSong.Logic
                 Put(t, LabiElement.Water, "mistheron");
                 Put(t, LabiElement.Moss, "mooncatfish");
                 Put(t, LabiElement.Earth, "crystalpangolin");
+                // 별빛 숲 라비(12-20): 별라비 10종 + 손님 3종(망원경카멜레온 전기, 꿈나무늘보 이끼, 운석코뿔소 흙)
+                Put(t, LabiElement.Star, "ladybug", "starcat", "kiwi", "cometbird", "tapir", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle");
+                Put(t, LabiElement.Electric, "chameleon");
+                Put(t, LabiElement.Moss, "sloth");
+                Put(t, LabiElement.Earth, "rhino");
                 table = t;
                 return table;
             }

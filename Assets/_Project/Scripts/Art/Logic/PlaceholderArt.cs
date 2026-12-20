@@ -10,7 +10,7 @@ namespace BrambleSong.Logic
 {
     public static class PlaceholderArt
     {
-        /// <summary>임시 그림을 쓰는 종 id. 비어 있으면 모두 정식 그림이다(우두머리 4종은 12-18 수채 그림으로 바꿈).</summary>
+        /// <summary>임시 그림을 쓰는 종 id. 지금은 없다(별빛 숲 13종도 12-20에 수채 그림으로 바로 넣음).</summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         public static readonly HashSet<string> Ids = new HashSet<string>();
 

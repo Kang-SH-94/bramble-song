@@ -77,6 +77,20 @@ namespace BrambleSong.Logic
                 t["mistheron"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Down, 1);
                 t["mooncatfish"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Moss, 1);
                 t["crystalpangolin"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Scale, 1);
+                // 별빛 숲 라비(12-20): 같은 등급 표를 따른다. ★6 전설은 노래 결정 2 + 하나.
+                t["ladybug"] = P(CraftMaterial.Reed, 2);
+                t["starcat"] = P(CraftMaterial.Wood, 2);
+                t["kiwi"] = P(CraftMaterial.Down, 1, CraftMaterial.Reed, 1);
+                t["chameleon"] = P(CraftMaterial.Scale, 1, CraftMaterial.Wood, 1);
+                t["sloth"] = P(CraftMaterial.Down, 1, CraftMaterial.Moss, 1);
+                t["cometbird"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Down, 1);
+                t["tapir"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Down, 1);
+                t["rhino"] = P(CraftMaterial.Fang, 2, CraftMaterial.SongCrystal, 1);
+                t["scorpion"] = P(CraftMaterial.Fang, 2, CraftMaterial.SongCrystal, 1);
+                t["elk"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Down, 1);
+                t["skymanta"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Scale, 1);
+                t["ursa"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Down, 1);
+                t["galaxyturtle"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Scale, 1);
                 table = t;
                 return table;
             }

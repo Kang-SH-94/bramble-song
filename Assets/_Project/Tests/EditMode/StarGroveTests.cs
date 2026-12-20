@@ -125,7 +125,9 @@ namespace BrambleSong.Tests
                     Assert.IsFalse(s.IsFierce || s.IsLegend || s.IsTrailBoss, s.Id + "는 숲 덤불에 숨지 않아요");
                     bool isStar = ElementRules.ElementOf(s.Id) == LabiElement.Star;
                     if (isStar) star = true;
-                    else Assert.LessOrEqual(s.Grade, StarGroveRules.MaxGradeFor(h), h + "에서 들어간 숲에 너무 높은 등급: " + s.Id);
+                    // 숲에서만 사는 라비(12-20)는 들어온 서식지 상한 + 1까지(동굴에서 들어오면 ★6 전설까지).
+                    if (s.GroveOnly) Assert.LessOrEqual(s.Grade, StarGroveRules.MaxGradeFor(h) + 1, h + "에서 들어간 숲에 너무 높은 등급: " + s.Id);
+                    else if (!isStar) Assert.LessOrEqual(s.Grade, StarGroveRules.MaxGradeFor(h), h + "에서 들어간 숲에 너무 높은 등급: " + s.Id);
                 }
                 Assert.IsTrue(star, h + "에서 들어간 숲에 별 라비가 없어요");
             }
@@ -147,7 +149,7 @@ namespace BrambleSong.Tests
                         Assert.IsNotNull(plan.TargetId);
                         Assert.IsTrue(StarGroveRules.Pool(h, ctx.ShepherdLevel).Exists(s => s.Id == plan.TargetId), plan.TargetId);
                         Assert.AreEqual(ZoneRules.SpotsPerZone - 1, plan.Traces.Count);
-                        if (plan.FierceId != null) Assert.AreEqual("panther", plan.FierceId);
+                        if (plan.FierceId != null) CollectionAssert.Contains(StarGroveRules.FierceIds, plan.FierceId);
                     }
             // 레벨이 낮으면 숲의 사나운 라비가 안 나온다.
             for (int day = 1; day <= 60; day++)
@@ -255,6 +257,31 @@ namespace BrambleSong.Tests
         {
             Assert.IsNotNull(MonsterCatalog.Get(StarGroveRules.KeyLabi));
             Assert.AreEqual(LabiElement.Star, ElementRules.ElementOf(StarGroveRules.KeyLabi), "전설 속 \"작은 빛을 단 라비\"는 별 라비여야 해요");
+        }
+        [Test]
+        public void EveryGroveLabiAppearsInTheGrove()
+        {
+            // 별빛 숲에서만 사는 13종(12-20)은 숲 계획으로만 만난다: 넉 달 안에 모두 한 번은 숨고, 사나운 둘은 돌아다닌다.
+            var seen = new HashSet<string>();
+            var fierce = new HashSet<string>();
+            for (int day = 1; day <= 120; day++)
+                foreach (HabitatId h in new[] { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave })
+                    for (int k = 0; k < StarGroveRules.ZoneCount; k++)
+                    {
+                        var plan = StarGroveRules.PlanVisit(HabitatCatalog.Zone(h, StarGroveRules.FirstZone + k), Ctx(day, TimeSlot.Night, ShepherdLevelRules.MaxLevel));
+                        if (plan.TargetId != null) seen.Add(plan.TargetId);
+                        if (plan.FierceId != null) fierce.Add(plan.FierceId);
+                    }
+            foreach (var id in MonsterCatalog.StarGroveSpecies)
+            {
+                var s = MonsterCatalog.Get(id);
+                Assert.IsTrue(s.GroveOnly, id);
+                if (s.IsFierce) Assert.IsTrue(fierce.Contains(id), id + "(사나운)이 숲에 한 번도 안 나와요");
+                else Assert.IsTrue(seen.Contains(id), id + "이(가) 숲에 한 번도 안 숨어요");
+            }
+            // ★6 전설 별라비는 동굴에서 들어온 숲 2구역에서만(1구역·쉬운 서식지에선 안 나온다).
+            foreach (var s in StarGroveRules.Pool(HabitatId.Swamp, ShepherdLevelRules.MaxLevel))
+                Assert.Less(s.Grade, 6, s.Id);
         }
     }
 }

@@ -47,6 +47,9 @@ namespace BrambleSong.Logic
                 case "hawk": return new FierceStyle { AwareMultiplier = 1.4, SpeedMultiplier = 1.3, Windup = 0.7, Wanders = true };
                 case "panther": return new FierceStyle { AwareMultiplier = 0.8, SpeedMultiplier = 1.2, Windup = 0.4, Wanders = true };
                 case "croc": return new FierceStyle { AwareMultiplier = 0.7, SpeedMultiplier = 0.6, Windup = 0.6, Wanders = false };
+                // 운석코뿔소: 멀리서는 못 보지만 한번 보면 곧게 돌진(예고 길게). 전갈자리전갈: 별빛에 숨어 가까이 와야 알아채고 재빨리 찌른다.
+                case "rhino": return new FierceStyle { AwareMultiplier = 0.8, SpeedMultiplier = 1.1, Windup = 0.8, Wanders = true };
+                case "scorpion": return new FierceStyle { AwareMultiplier = 0.7, SpeedMultiplier = 1.1, Windup = 0.45, Wanders = false };
                 default: return FierceStyle.Plain;
             }
         }
