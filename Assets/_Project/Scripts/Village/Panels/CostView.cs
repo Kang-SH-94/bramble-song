@@ -33,6 +33,10 @@ namespace BrambleSong.Village
                 if (have < m.Amount && FirstShortMaterial == null) FirstShortMaterial = m.Kind;
                 Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), have, m.Amount);
             }
+            // 목장 부품. 부품 그림은 재디자인 때 그리고, 그때까지는 원재료 아이콘을 빌려 쓴다(이름 글로 구분).
+            if (cost.Parts != null)
+                foreach (var p in cost.Parts)
+                    Add(VillageGui.MaterialIcon(RanchWorkRules.RecipeOfPart(p.Kind).InMaterial), VillageText.Get(RanchWorkRules.PartNameKey(p.Kind), p.Kind.ToString()), RanchWorkRules.PartCount(save, p.Kind), p.Amount);
         }
 
         private void Add(string icon, string name, int have, int need)

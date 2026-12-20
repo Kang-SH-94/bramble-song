@@ -88,6 +88,16 @@ namespace BrambleSong.Logic
 
         public static IReadOnlyList<StationRecipe> AllRecipes { get { return Recipes; } }
 
+        /// <summary>그 부품을 만드는 작업대 표.</summary>
+        public static StationRecipe RecipeOfPart(RanchPart p)
+        {
+            foreach (var r in Recipes) if (r.Makes && r.Out == p) return r;
+            return null;
+        }
+
+        /// <summary>부품 이름 번역표 키(예: ranch.part.plank).</summary>
+        public static string PartNameKey(RanchPart p) { return "ranch.part." + p.ToString().ToLowerInvariant(); }
+
         /// <summary>목장을 처음 지으면 거저 놓는 작업대.</summary>
         public static readonly StationKind[] StarterStations = { StationKind.Saw, StationKind.Garden };
 
