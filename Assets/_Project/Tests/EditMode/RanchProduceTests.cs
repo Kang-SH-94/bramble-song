@@ -101,7 +101,8 @@ namespace BrambleSong.Tests
                 foreach (var m in BuildingRules.CostToReach(b, 3).Materials) crystal3 |= m.Kind == CraftMaterial.SongCrystal;
                 // 공방 2레벨은 하프(샘가 열쇠 악기)를 여는 단계라 예외: 서식지 재료만 받는다.
                 if (b == BuildingId.Workshop) Assert.IsFalse(ranch2, "공방 2단계는 목장 재료 없이");
-                else Assert.IsTrue(ranch2, b + " 2단계는 솜털·비늘을 받는다");
+                // 12-21 목장 일: 목장 부품도 "목장에서 나는 것"으로 친다(무대 2는 비늘 대신 부품만, 가상 테스트에서 2단계가 모두 비늘·솜털에 막혔다).
+                else Assert.IsTrue(ranch2 || BuildingRules.CostToReach(b, 2).Parts.Length > 0, b + " 2단계는 솜털·비늘이나 목장 부품을 받는다");
                 Assert.IsTrue(crystal3, b + " 3단계는 노래 결정을 받는다");
             }
         }

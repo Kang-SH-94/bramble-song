@@ -14,6 +14,8 @@ namespace BrambleSong.Village
     {
         // 논리 픽셀 배치(내용 칸 너비 592 기준). 글 칸 너비는 tools/fonts/check_text_widths.py 표와 맞춘다.
         private const float TopH = 22;
+        // 남녀 목동 대기 그림 키. 매 프레임 문자열을 합치지 않게 목동 그림이 바뀔 때만 만든다 (작업 규칙 1번).
+        private string idleBase, idleKey0, idleKey1;
         private const float PortraitW = 176;
         private const float RowH = 68;
         private const float ChipH = 48;
@@ -119,7 +121,7 @@ namespace BrambleSong.Village
             var art = new Rect(portrait.x + 8 * s, portrait.y + 8 * s, portrait.width - 16 * s, portrait.height - 34 * s);
             VillageGui.Well(art);
             int frame = (int)(Time.unscaledTime * 2f) % 2;
-            string key = frame == 0 ? "player.idle.0" : "player.idle.1";
+            string key = IdleKey(frame);
             var sp = OutfitSprites.Preview(key, Shown(save, 0), Shown(save, 1), Shown(save, 2)) ?? SpriteRegistry.Get(key);
             VillageGui.IconSprite(new Rect(art.x + 4 * s, art.y + 4 * s, art.width - 8 * s, art.height - 8 * s), sp, 8);
             VillageGui.Label(new Rect(portrait.x + 8 * s, portrait.yMax - 24 * s, portrait.width - 16 * s, 18 * s), captionText, VillageGui.BodySize, TextAnchor.MiddleCenter, true, VillageGui.Gold);
@@ -212,6 +214,13 @@ namespace BrambleSong.Village
             stamp = int.MinValue;
             ctx.Commit();
             OutfitSprites.NotifyChanged();
+        }
+
+        private string IdleKey(int frame)
+        {
+            string look = ShepherdArt.Base;
+            if (look != idleBase) { idleBase = look; idleKey0 = look + ".idle.0"; idleKey1 = look + ".idle.1"; }
+            return frame == 0 ? idleKey0 : idleKey1;
         }
     }
 }

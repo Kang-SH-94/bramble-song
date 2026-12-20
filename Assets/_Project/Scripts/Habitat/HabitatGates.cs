@@ -76,6 +76,7 @@ namespace BrambleSong
             {
                 if (c.Down) continue;
                 p.Abilities.Add(c.Spec.Ability);
+                p.Species.Add(c.Spec.Id);
                 if (c.Monster.Attack > p.MaxAttack) p.MaxAttack = c.Monster.Attack;
             }
             return p;
@@ -126,7 +127,11 @@ namespace BrambleSong
             {
                 if (c.Down) continue;
                 if (alt != CompanionAbility.None && c.Spec.Ability == alt) return c;
-                if (k == GateKind.Boulder)
+                if (k == GateKind.Boulder && GateRules.BoulderNeedsStrongSpecies)
+                {
+                    if (GateRules.CanPushBoulder(c.Spec.Id, c.Spec.Ability)) return c;
+                }
+                else if (k == GateKind.Boulder)
                 {
                     if (c.Monster.Attack >= GateRules.BoulderStrength && (best == null || c.Monster.Attack > best.Monster.Attack)) best = c;
                 }
@@ -139,6 +144,14 @@ namespace BrambleSong
         public static string NeedText(GateKind k)
         {
             string kind = k.ToString().ToLowerInvariant();
+            if (k == GateKind.Boulder && GateRules.BoulderNeedsStrongSpecies)
+            {
+                // 12-21: 힘 수치 대신 정해진 힘센 종·미는 동료만. 그 이름을 다 알려 준다.
+                var strong = GateRules.BoulderPushers();
+                string strongNames = "";
+                for (int i = 0; i < strong.Count; i++) strongNames += (i > 0 ? ", " : "") + HintText.MonsterName(strong[i]);
+                return Hud.Format("gate.need.boulder_strong", "무거운 바위예요. 힘센 동료({0})가 있으면 밀 수 있어요.", strongNames);
+            }
             if (k == GateKind.Boulder)
             {
                 // 힘센 동료 말고도 미는 능력(바위게)이 있으면 연다. 그 괴물 이름도 같이 알려 준다.

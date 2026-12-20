@@ -171,6 +171,8 @@ namespace BrambleSong.Logic
         public int ShepherdExp;
         /// <summary>목동 레벨 형식 버전. 0 = 레벨이 생기기 전 저장이라 진행으로 경험치를 어림해 채운다(InitFromProgress).</summary>
         public int ShepherdVersion;
+        /// <summary>목동 남녀(ShepherdGender 숫자). 새로 시작할 때 고른다. 옛 저장은 이 칸이 없어 0(남자)으로 읽힌다.</summary>
+        public int ShepherdGender;
         /// <summary>열린 것으로 적어 둔 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
         public List<int> OpenHabitats = new List<int>();
         /// <summary>

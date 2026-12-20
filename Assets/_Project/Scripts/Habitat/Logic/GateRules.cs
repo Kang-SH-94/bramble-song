@@ -3,6 +3,7 @@
 // 왜: 서식지마다 "오늘은 누구를 데려갈까"를 고민하게 하고, 동료 능력·먹이(힘)를 서식지 탐험과 잇는다
 //     (피크민의 색깔별 장애물 참고). 자리는 서식지마다 고정이라 외울 수 있고, 하루에 한 번씩 다시 채워진다.
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
@@ -42,12 +43,39 @@ namespace BrambleSong.Logic
     {
         public readonly List<CompanionAbility> Abilities = new List<CompanionAbility>();
         public int MaxAttack;
+        /// <summary>함께 다니는 동료의 종 Id(큰 바위는 힘센 종만 민다).</summary>
+        public readonly List<string> Species = new List<string>();
     }
 
     public static class GateRules
     {
         /// <summary>바위를 밀 수 있는 힘. 꿀곰(기본 4)은 고기를 한두 번 먹이면 닿고, 성난 멧돼지·그림자늑대는 처음부터 닿는다.</summary>
         public const int BoulderStrength = 5;
+
+        /// <summary>
+        /// 기능 스위치: 큰 바위는 힘 수치가 아니라 "힘센 종"이나 미는 능력(Push) 동료만 민다.
+        /// 왜: 사용자 결정(12-21) — 먹이·레벨로 힘을 올리면 아무 라비로나 열려서, 특정 라비가 있어야 풀리게 바꿨다.
+        /// </summary>
+        public static readonly bool BoulderNeedsStrongSpecies = true;
+
+        // 몸집이 크고 힘센 종(곰·멧돼지·늑대·코뿔소·악어·엘크·큰곰·표범). 새 종을 더하면 여기에 넣는다.
+        [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
+        private static readonly HashSet<string> StrongSpecies = new HashSet<string> { "bear", "boar", "wolf", "rhino", "croc", "elk", "ursa", "panther" };
+
+        /// <summary>그 종이 큰 바위를 밀 수 있는지(힘센 종이거나 미는 능력).</summary>
+        public static bool CanPushBoulder(string speciesId, CompanionAbility ability)
+        {
+            return ability == CompanionAbility.Push || (speciesId != null && StrongSpecies.Contains(speciesId));
+        }
+
+        /// <summary>큰 바위를 미는 종 목록(안내 글). 미는 능력 종이 앞.</summary>
+        public static List<string> BoulderPushers()
+        {
+            var r = SpeciesWith(CompanionAbility.Push);
+            var strong = new List<string>(StrongSpecies); strong.Sort(System.StringComparer.Ordinal);
+            foreach (var id in strong) if (!r.Contains(id) && MonsterCatalog.Get(id) != null) r.Add(id);
+            return r;
+        }
         /// <summary>오늘 연 자리 기록(SaveData.GatheredSpots)에서 덤불 자리(0~49)와 겹치지 않게 50부터 쓴다.</summary>
         public const int SpotIndexBase = 50;
 
@@ -82,7 +110,12 @@ namespace BrambleSong.Logic
         {
             var alt = AltAbilityFor(k);
             if (alt != CompanionAbility.None && party.Abilities.Contains(alt)) return true;
-            if (k == GateKind.Boulder) return party.MaxAttack >= BoulderStrength;
+            if (k == GateKind.Boulder)
+            {
+                if (!BoulderNeedsStrongSpecies) return party.MaxAttack >= BoulderStrength;
+                foreach (var id in party.Species) if (CanPushBoulder(id, CompanionAbility.None)) return true;
+                return false;
+            }
             return party.Abilities.Contains(AbilityFor(k));
         }
 

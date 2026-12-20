@@ -181,12 +181,18 @@ namespace BrambleSong
         /// </summary>
         public void NewGame()
         {
-            PlayJournal.Write("저장", "새로 시작");
+            NewGame(ShepherdGender.Male);
+        }
+
+        /// <summary>새로 시작 + 고른 목동(남녀). 타이틀의 목동 고르기 창(ShepherdPickScreen)이 부른다.</summary>
+        public void NewGame(ShepherdGender gender)
+        {
+            PlayJournal.Write("저장", gender == ShepherdGender.Female ? "새로 시작 (여자 목동)" : "새로 시작 (남자 목동)");
             SaveService.Delete();
             BrambleSong.Guide.Tutorial.ResetForNewGame(); // 새로 시작하면 튜토리얼도 처음부터
             // 튜토리얼로 시작하면 숲속 빈터만 열고 배우는 순서대로 연다 (건너뛰면 Tutorial.SkipAll이 건너뛰기 방식으로 바꾼다).
             // 새 판은 목동 레벨 0부터라 옛 저장 어림(InitFromProgress)을 돌리지 않는다.
-            Save = new SaveData { HabitatUnlock = (int)HabitatUnlockMode.Tutorial, ShepherdVersion = 1, WardrobeVersion = 1 };
+            Save = new SaveData { HabitatUnlock = (int)HabitatUnlockMode.Tutorial, ShepherdVersion = 1, WardrobeVersion = 1, ShepherdGender = (int)gender };
             Day = new DayProgress();
             StoreSave();
             GoTo(ScreenFactories.ContainsKey(GameScreen.Village) ? GameScreen.Village : GameScreen.Map);

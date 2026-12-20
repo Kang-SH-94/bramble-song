@@ -222,7 +222,7 @@ sealed class Sim
     {
         if (cfg.RanchWork != null) cfg.RanchWork.RanchLevelNow = Save.LevelOf(BuildingId.Ranch);
         var c = BuildingRules.CostToReach(b, lv);
-        if (b == BuildingId.Workshop && lv == 2 && cfg.HarpPathCoinScale != 1) c = new BuildCost { Coins = (int)Math.Round(c.Coins * cfg.HarpPathCoinScale), Materials = c.Materials };
+        if (b == BuildingId.Workshop && lv == 2 && cfg.HarpPathCoinScale != 1) c = new BuildCost { Coins = (int)Math.Round(c.Coins * cfg.HarpPathCoinScale), Materials = c.Materials, Parts = c.Parts };
         return cfg.RanchWork != null ? cfg.RanchWork.AdjustCost(c, lv) : c;
     }
 
@@ -238,7 +238,7 @@ sealed class Sim
                 int needWs = cfg.HarpAtWorkshop1 && inst == Instrument.Harp ? 1 : BuildingRules.WorkshopLevelFor(inst);
                 if (Save.LevelOf(BuildingId.Workshop) < needWs) continue;
                 var cost = BuildingRules.InstrumentCost(inst);
-                if (inst == Instrument.Harp && cfg.HarpPathCoinScale != 1) cost = new BuildCost { Coins = (int)Math.Round(cost.Coins * cfg.HarpPathCoinScale), Materials = cost.Materials };
+                if (inst == Instrument.Harp && cfg.HarpPathCoinScale != 1) cost = new BuildCost { Coins = (int)Math.Round(cost.Coins * cfg.HarpPathCoinScale), Materials = cost.Materials, Parts = cost.Parts };
                 // 튜토리얼 악기(북)는 원재료 그대로, 그 뒤 악기(하프)부터 부품을 받는다.
                 if (cfg.RanchWork != null && inst != Instrument.Drum) cost = cfg.RanchWork.AdjustCost(cost, 2);
                 if (!CanPay(cost)) continue;
@@ -266,6 +266,8 @@ sealed class Sim
         if (Save.Coins < c.Coins) return false;
         foreach (var m in c.Materials) if (Save.MaterialCount(m.Kind) < m.Amount) return false;
         if (cfg.RanchWork != null && !cfg.RanchWork.CanPayParts(c)) return false;
+        // 목장 일을 끈 판: 게임 부품 값(BuildCost.Parts)은 모을 길이 없으니 그대로 막힌다.
+        if (cfg.RanchWork == null && !BuildingRules.HasItems(Save, c)) return false;
         return true;
     }
 
@@ -625,6 +627,7 @@ sealed class Sim
             var miss = new List<string>();
             if (Save.Coins < c.Coins) miss.Add("멜");
             foreach (var m in c.Materials) if (Save.MaterialCount(m.Kind) < m.Amount) miss.Add(names[(int)m.Kind]);
+            if (cfg.RanchWork == null && c.Parts != null && c.Parts.Length > 0 && !BuildingRules.HasItems(Save, c)) miss.Add("부품");
             if (cfg.RanchWork != null && !cfg.RanchWork.CanPayParts(c)) miss.Add("부품[" + cfg.RanchWork.PartsNeedText(c) + "]");
             if (miss.Count > 0) list.Add(BuildName(b) + lv + ":" + string.Join("+", miss));
         }
