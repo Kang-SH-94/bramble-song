@@ -138,6 +138,15 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SpringPathIsCheap()
+        {
+            // 가상 플레이테스트(12-21): 공방 2(60) + 하프(35) = 95멜이라 하루 벌이가 적은 사람은 Lv3 뒤에도 샘가가 4~12일 막혔다.
+            int coins = BuildingRules.CostToReach(BuildingId.Workshop, BuildingRules.WorkshopLevelFor(Instrument.Harp)).Coins
+                        + BuildingRules.InstrumentCost(Instrument.Harp).Coins;
+            Assert.LessOrEqual(coins, BuildingRules.SpringPathCoinsMax, "샘가 가는 길 멜 합");
+        }
+
+        [Test]
         public void KeyInstrumentIsReadyBeforeHabitat()
         {
             // 그 서식지 악기는 서식지가 열리는 레벨 전에 만들 수 있고, 앞 서식지 재료로 만들 수 있어야 막히지 않는다.
