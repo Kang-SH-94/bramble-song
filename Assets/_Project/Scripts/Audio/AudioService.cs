@@ -163,6 +163,12 @@ namespace BrambleSong.Audio
 
         public static bool InCalmFocus { get { var s = Get(); return s != null && s.calmFocus; } }
 
+        /// <summary>
+        /// 지금 틀고 있는 배경음 키(없으면 null). 도입 장면(StoryFilmScreen)이 자장가를 튼 동안 다른 화면(마을)이 정한 곡을
+        /// 기억했다가, 장면이 끝나면 그 곡으로 돌려놓으려고 읽는다.
+        /// </summary>
+        public static string CurrentMusicKey { get { var s = Get(); return s == null ? null : s.currentMusicKey; } }
+
         public static void StopMusic(float fadeSeconds = 1.5f)
         {
             var s = Get();
