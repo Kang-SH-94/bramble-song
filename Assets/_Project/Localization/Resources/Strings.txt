@@ -362,8 +362,8 @@ habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어�
 map.region.trace	흔적	Trace	足あと	痕迹
 song.echo.none	이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요.	No Labi whose traces you read here can appear right now.	ここで足あとを読んだラビで、今出てこられる子はいません。	这里读过痕迹的拉比，现在都不能出现。
 song.echo.no_bush	라비가 숨을 덤불이 없어요.	There is no bush for a Labi to hide in.	ラビが隠れる茂みがありません。	没有可供拉比躲藏的草丛。
-song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에 가거나 쉬고 나서 다시 불어 보세요.	The echo did not reach {0}. Try again in another area or after resting.	こだまが{0}に届きませんでした。別の場所へ行くか、休んでからもう一度吹きましょう。	回声没有传到{0}那里。去别的地方或休息后再吹吧。
-song.echo.tried	이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가거나 쉬고 나서 불어 보세요.	The echo will not carry here again. Try another area, or play after resting.	ここではもうこだまが届きません。別の場所へ行くか、休んでから吹きましょう。	这里回声已传不到了。去别的地方或休息后再吹吧。
+song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에 가서 다시 불어 보세요.	The echo did not reach {0}. Try again in another area.	こだまが{0}に届きませんでした。別の場所でもう一度吹きましょう。	回声没有传到{0}那里。去别的地方再吹吧。
+song.echo.tried	이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가서 불어 보세요.	The echo will not carry here again. Try another area.	ここではもうこだまが届きません。別の場所で吹きましょう。	这里回声已传不到了。去别的地方再吹吧。
 song.echo.called	메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.	Hearing the echo, {0} slipped into a bush! Look for the rustling one.	こだまを聞いて{0}が茂みにもぐりこみました！揺れる茂みを探しましょう。	听到回声，{0}钻进了草丛！找找摇晃的草丛吧。
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
 habitat.need_instrument	이 라비는 {0} 좋아해요. 마을 악기 공방에서 만들어 오세요.	This Labi likes the {0}. Make one at the village workshop.	このラビは{0}が好きです。村の楽器工房で作ってきましょう。	这只拉比喜欢{0}。去村子的乐器工坊做一个吧。
