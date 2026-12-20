@@ -475,8 +475,14 @@ namespace BrambleSong
                 case "bird":
                 case "owl":
                 case "hawk":
-                case "songbird": return "clue.feather";
+                case "songbird":
+                case "kiwi":
+                case "cometbird": return "clue.feather";
                 case "bear":
+                case "rhino":
+                case "elk":
+                case "ursa":
+                case "tapir":
                 case "deer":
                 case "wolf":
                 case "boar":

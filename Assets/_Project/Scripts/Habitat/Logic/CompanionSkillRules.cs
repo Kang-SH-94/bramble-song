@@ -56,6 +56,11 @@ namespace BrambleSong.Logic
                 { "panther", SkillFx.Shadow }, { "croc", SkillFx.Water }, { "songbird", SkillFx.Song },
                 // 흔적 우두머리(12-18): 동료로 데려가면 이 스킬로 다음 우두머리 방어를 깬다
                 { "flowerbadger", SkillFx.Leaf }, { "mistheron", SkillFx.Wind }, { "mooncatfish", SkillFx.Water }, { "crystalpangolin", SkillFx.Crystal },
+                // 별빛 숲 라비(12-20)
+                { "ladybug", SkillFx.Light }, { "starcat", SkillFx.Light }, { "kiwi", SkillFx.Light }, { "chameleon", SkillFx.Crystal },
+                { "sloth", SkillFx.Leaf }, { "cometbird", SkillFx.Light }, { "tapir", SkillFx.Song }, { "rhino", SkillFx.Earth },
+                { "scorpion", SkillFx.Shadow }, { "elk", SkillFx.Light }, { "skymanta", SkillFx.Wind }, { "ursa", SkillFx.Light },
+                { "galaxyturtle", SkillFx.Crystal },
             };
         }
     }

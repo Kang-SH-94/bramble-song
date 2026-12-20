@@ -234,10 +234,13 @@ namespace BrambleSong.Logic
         /// <summary>숲 덤불의 "오늘 주운 자리" 번호 시작. 서식지 번호 × 100과 겹치지 않는 큰 수.</summary>
         public const int SpotOffsetBase = 10000;
 
-        /// <summary>숲에서 돌아다니는 사나운 라비: 별 속성의 사나운 라비(그림자표범).</summary>
+        /// <summary>숲에서 돌아다니는 사나운 라비: 그림자표범 + 숲에서만 나오는 운석코뿔소·전갈자리전갈(12-20).</summary>
+        [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
+        public static readonly string[] FierceIds = { "panther", "rhino", "scorpion" };
+
         private static string[] FierceOf(HabitatId source)
         {
-            return new[] { "panther" };
+            return FierceIds;
         }
 
         /// <summary>들어온 서식지의 난이도에 맞춘 등급 상한(빈터 ★2, 샘가 ★3, 늪 ★4, 동굴 ★5).</summary>
@@ -249,19 +252,28 @@ namespace BrambleSong.Logic
         /// <summary>
         /// 숲에 나올 수 있는 라비: 별 속성 라비, 그리고 들어온 서식지까지의 서식지에 사는 밤 라비.
         /// 밤 라비는 들어온 서식지 등급 상한까지. 별 라비는 숲의 주인이라 상한을 따지지 않는다(별 라비가 ★4라 이른 서식지에서 하나도 안 나왔다).
+        /// 숲에서만 사는 라비(GroveOnly, 12-20)는 2구역 상한을 들어온 서식지 상한 + 1로 둔다(빈터 ★3 … 동굴 ★6):
+        /// 들어온 서식지가 어려울수록 높은 별라비(★6 전설은 동굴에서 들어온 숲 2구역)가 나온다(사용자 "난이도에 따라 랜덤 분배").
         /// 모두 목동 레벨이 그 등급 추천 레벨에 닿아야 한다. 사나운·우두머리·전설은 뺀다. Id 순.
         /// </summary>
         public static List<MonsterSpec> Pool(HabitatId source, int shepherdLevel)
         {
             int maxGrade = MaxGradeFor(source);
+            int groveMax = maxGrade + 1;
             var ids = new List<string>(MonsterCatalog.All.Keys);
             ids.Sort(StringComparer.Ordinal);
             var pool = new List<MonsterSpec>();
             foreach (var id in ids)
             {
                 var s = MonsterCatalog.All[id];
-                if (s.IsFierce || s.IsTrailBoss || s.IsLegend || s.Habitats.Length == 0) continue;
+                if (s.IsFierce || s.IsTrailBoss || s.IsLegend) continue;
                 if (shepherdLevel < ShepherdLevelRules.RecommendedLevel(s.Grade)) continue;
+                if (s.GroveOnly)
+                {
+                    if (s.Grade <= groveMax) pool.Add(s);
+                    continue;
+                }
+                if (s.Habitats.Length == 0) continue;
                 bool star = ElementRules.ElementOf(s.Id) == LabiElement.Star;
                 if (!star && s.Grade > maxGrade) continue;
                 bool night = s.Times.Length == 0 || Array.IndexOf(s.Times, TimeSlot.Night) >= 0;
@@ -288,7 +300,8 @@ namespace BrambleSong.Logic
             int maxGrade = MaxGradeFor(grove.Id);
             if (grove.Zone == FirstZone)
             {
-                var easier = pool.FindAll(s => s.Grade < maxGrade || ElementRules.ElementOf(s.Id) == LabiElement.Star);
+                // 숲에서만 사는 라비는 1구역에서 들어온 서식지 상한까지만(★6 전설은 2구역에서만).
+                var easier = pool.FindAll(s => s.GroveOnly ? s.Grade <= maxGrade : (s.Grade < maxGrade || ElementRules.ElementOf(s.Id) == LabiElement.Star));
                 if (easier.Count > 0) pool = easier;
             }
             if (pool.Count > 0 && spots.Count > 0)
@@ -311,22 +324,27 @@ namespace BrambleSong.Logic
             double danger = grove.Danger(TimeSlot.Night);
             if (EncounterRules.PartyHas(ctx.CompanionSpecies, CompanionAbility.Ward)) danger *= EncounterRules.WardFierceMultiplier;
             if (!FierceGateRules.Allows(grove.Id, ctx.ShepherdLevel)) danger = 0;
-            // 숲의 사나운 라비(그림자표범)는 등급이 높아 추천 레벨이 되기 전에는 나오지 않는다.
-            var fierce = MonsterCatalog.Get(grove.FierceIds[0]);
-            if (fierce == null || ctx.ShepherdLevel < ShepherdLevelRules.RecommendedLevel(fierce.Grade)) danger = 0;
+            // 숲의 사나운 라비는 등급이 높아 추천 레벨이 되기 전에는 나오지 않는다. 셋 중 레벨이 닿는 것에서 고른다.
+            var fierceOk = new List<string>();
+            foreach (var id in grove.FierceIds)
+            {
+                var f = MonsterCatalog.Get(id);
+                if (f != null && ctx.ShepherdLevel >= ShepherdLevelRules.RecommendedLevel(f.Grade)) fierceOk.Add(id);
+            }
+            if (fierceOk.Count == 0) danger = 0;
             if (rng.NextDouble() < danger)
             {
                 plan.FierceAt = 6 + rng.NextDouble() * 8;
-                plan.FierceId = grove.FierceIds[0];
+                plan.FierceId = fierceOk[Math.Min(fierceOk.Count - 1, (int)(rng.NextDouble() * fierceOk.Count))];
             }
             return plan;
         }
 
-        /// <summary>별 라비는 StarWeight배, 못 길들인 라비는 두 배.</summary>
+        /// <summary>별 라비는 StarWeight배, 못 길들인 라비는 두 배. ★6 전설 별라비는 귀해서 별 배수를 받지 않는다.</summary>
         public static int Weight(MonsterSpec s, ICollection<string> caught)
         {
             int w = caught != null && caught.Contains(s.Id) ? 1 : 2;
-            if (ElementRules.ElementOf(s.Id) == LabiElement.Star) w *= StarWeight;
+            if (ElementRules.ElementOf(s.Id) == LabiElement.Star && s.Grade < 6) w *= StarWeight;
             return w;
         }
     }

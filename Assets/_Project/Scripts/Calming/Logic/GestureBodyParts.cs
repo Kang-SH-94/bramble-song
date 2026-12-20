@@ -43,6 +43,17 @@ namespace BrambleSong.Logic
             { "mistheron",       new[] { null, "wing", "beak", null, "legs", null, null, "throat" } },
             { "mooncatfish",     new[] { null, "fin", "whiskers", null, "gills", null, null, "bubbles" } },
             { "crystalpangolin", new[] { null, "claw", "nose", null, null, null, "shell", null } },
+            // 별빛 숲 라비(12-20). 별고양이·운석코뿔소·성운큰사슴은 기본(네발짐승) 부위.
+            { "ladybug",      new[] { "wing", "feeler", "eyes", null, "legs", null, "shell", null } },
+            { "kiwi",         new[] { "rump", "wing", "beak", null, "legs", null, null, "throat" } },
+            { "chameleon",    new[] { null, null, "eyes", null, null, null, null, "tongue" } },
+            { "sloth",        new[] { "rump", "claw", null, null, null, null, null, null } },
+            { "cometbird",    new[] { null, "wing", "beak", null, null, null, null, "throat" } },
+            { "tapir",        new[] { null, null, null, null, null, null, null, "nose" } },
+            { "scorpion",     new[] { null, "claw", "eyes", null, "legs", null, "shell", null } },
+            { "skymanta",     new[] { null, "fin", "eyes", null, "trail", null, null, null } },
+            { "ursa",         new[] { "rump", null, null, null, null, null, null, null } },
+            { "galaxyturtle", new[] { null, null, "eyes", null, null, null, "shell", null } },
         };
 
         [NoAutoStaticsCleanup] // 종마다 늘 같은 값을 만드는 캐시라 빠른 Play에서 남아도 된다

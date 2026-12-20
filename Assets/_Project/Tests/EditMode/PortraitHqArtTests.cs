@@ -55,7 +55,8 @@ namespace BrambleSong.Tests
                 Assert.IsTrue(File.Exists(Path.Combine(dir, "body.bytes")), id + ": body.bytes 없음(초상이 게임 그림 확대로 돌아간다)");
                 Assert.IsTrue(File.Exists(Path.Combine(dir, "head.bytes")), id + ": head.bytes 없음");
                 // 달빛토끼는 그림에서 늘 눈을 감고 있다(고요히 명상하는 모습): 감은 눈에 깜빡임을 덧그리면 눈이 두 겹이 된다.
-                Assert.IsTrue(File.Exists(Path.Combine(dir, "head_blink.bytes")) || id == "butterfly" || id == "rabbit", id + ": head_blink.bytes 없음(깜빡임이 안 보인다)");
+                // 꿈나무늘보(12-20)도 늘 졸린 반쯤 감은 눈이라 깜빡임을 덧그리지 않는다.
+                Assert.IsTrue(File.Exists(Path.Combine(dir, "head_blink.bytes")) || id == "butterfly" || id == "rabbit" || id == "sloth", id + ": head_blink.bytes 없음(깜빡임이 안 보인다)");
             }
         }
 

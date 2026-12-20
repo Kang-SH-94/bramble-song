@@ -126,7 +126,8 @@ namespace BrambleSong.Logic
         public static bool AllFriendsCaught(ICollection<string> caught)
         {
             foreach (var s in MonsterCatalog.All.Values)
-                if (!s.IsLegend && !s.IsTrailBoss && !caught.Contains(s.Id)) return false; // 우두머리는 전설 조건에 넣지 않는다(흔적 길 운에 달려서)
+                // 우두머리(흔적 길 운)와 별빛 숲 라비(별똥별 밤에만 가는 숲)는 전설 조건에 넣지 않는다.
+                if (!s.IsLegend && !s.IsTrailBoss && !s.GroveOnly && !caught.Contains(s.Id)) return false;
             return true;
         }
 

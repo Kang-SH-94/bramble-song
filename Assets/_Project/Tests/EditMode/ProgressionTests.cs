@@ -59,7 +59,8 @@ namespace BrambleSong.Tests
                 if (p.TargetId != null) seen.Add(p.TargetId);
             foreach (var s in MonsterCatalog.All.Values)
                 // 흔적 우두머리는 숨은 라비 계획이 아니라 흔적 길 끝(TrailBossRules.SpeciesFor)에서 나온다.
-                if (!s.IsFierce && !s.IsTrailBoss) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 3주 동안 한 번도 안 나와요");
+                // 별빛 숲 라비(GroveOnly)는 별빛 숲에서만 나온다(StarGroveTests가 따로 본다).
+                if (!s.IsFierce && !s.IsTrailBoss && !s.GroveOnly) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 3주 동안 한 번도 안 나와요");
         }
 
         [Test]
@@ -69,7 +70,7 @@ namespace BrambleSong.Tests
             foreach (var p in AllPlans(14, new List<string>(), BuildingRules.OpenAreas(1)))
                 if (p.FierceId != null) seen.Add(p.FierceId);
             foreach (var s in MonsterCatalog.All.Values)
-                if (s.IsFierce) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 2주 동안 한 번도 안 나와요");
+                if (s.IsFierce && !s.GroveOnly) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 2주 동안 한 번도 안 나와요"); // 별빛 숲 사나운 라비는 StarGroveTests
         }
 
         [Test]
