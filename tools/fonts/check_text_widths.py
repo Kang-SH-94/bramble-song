@@ -57,6 +57,7 @@ RULES = [
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.
     ("save.menu", 212), ("save.title_", 500), ("save.auto_note", 500), ("save.overwrite_confirm", 500), ("save.load_confirm", 500), ("save.menu_load", 212), ("save.done", 500), ("save.failed", 500),
     ("save.auto", 120), ("save.slot", 370), ("save.empty", 484), ("save.broken", 484), ("save.summary", 484), ("save.action_", 120),
+    ("help.menu", 196), ("help.title", 240), ("help.empty", 268), ("help.name.", 226),
     ("menu.", 196), ("pause.title", 240), ("pause.focus_lost", 290), ("pause.", 212),
     ("options.tab.", TAB - 8),
     ("options.title", 680),
