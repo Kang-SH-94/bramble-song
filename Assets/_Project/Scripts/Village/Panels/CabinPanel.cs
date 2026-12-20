@@ -159,6 +159,10 @@ namespace BrambleSong.Village
             if (report.Hatched.Count > 0) AudioService.PlaySfx(SoundKeys.EggHatch);
             ReportLines.Clear();
             ReportLines.Add(VillageText.Format("village.report.morning", "{0}일째 아침이에요", Ctx.Save.Day));
+            // 오늘의 라비 소식: 어디로 갈지 정할 거리(사용자 지적 12-21, LabiNewsRules).
+            var news = LabiNewsRules.Today(Ctx.Save);
+            if (news != null)
+                ReportLines.Add(VillageText.Format("village.report.news", "오늘 소식: {0} {1}에 {2}이(가) 자주 보인대요", HintText.HabitatName(news.Habitat), HintText.TimeName(news.Time), VillageText.MonsterName(news.SpeciesId)));
             foreach (var baby in report.Hatched)
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             for (int i = 0; i < report.Produce.Length; i++)

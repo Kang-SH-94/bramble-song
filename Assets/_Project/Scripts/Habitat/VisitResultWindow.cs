@@ -101,7 +101,7 @@ namespace BrambleSong
                 labiSprites.Add(SpriteRegistry.Get("monster." + v.CaughtIds[i] + (v.CaughtVariant[i] ? ".variant" : "") + ".idle.0"));
             }
             companionKeys.Clear();
-            companionKeys.Add("player");
+            companionKeys.Add(ShepherdArt.Base);
             for (int i = 0; i < v.CompanionIds.Count && i < 3; i++) companionKeys.Add("monster." + v.CompanionIds[i]);
         }
 

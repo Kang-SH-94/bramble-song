@@ -20,6 +20,15 @@ namespace BrambleSong.Logic
     {
         public int Coins;
         public MaterialCost[] Materials = new MaterialCost[0];
+        /// <summary>목장 부품(RanchWorkRules가 만듦). 건물 2단계부터·악기 단계에 든다(사용자 결정 12-21).</summary>
+        public PartCost[] Parts = new PartCost[0];
+    }
+
+    public struct PartCost
+    {
+        public RanchPart Kind;
+        public int Amount;
+        public PartCost(RanchPart kind, int amount) { Kind = kind; Amount = amount; }
     }
 
     public enum UpgradeResult { Done = 0, MaxLevel = 1, NotEnoughCoins = 2, NotEnoughMaterials = 3, NeedsWorkshop = 4, AlreadyOwned = 5, NeedsLevel = 6 }
@@ -46,8 +55,9 @@ namespace BrambleSong.Logic
             {
                 case BuildingId.Ranch:
                     if (n == 1) return Cost(20, M(CraftMaterial.Wood, 4), M(CraftMaterial.Stone, 2));
-                    if (n == 2) return Cost(90, M(CraftMaterial.Wood, 20), M(CraftMaterial.Stone, 12), M(CraftMaterial.Down, 3));
-                    return Cost(180, M(CraftMaterial.Wood, 34), M(CraftMaterial.Stone, 20), M(CraftMaterial.Down, 6), M(CraftMaterial.SongCrystal, 3));
+                    // 12-21 목장 일: 2단계부터 원재료 일부를 부품으로 바꿨다(나무 → 다듬은 판 등). 칸 수(멜+재료+부품)는 6 이하(CostView).
+                    if (n == 2) return With(Cost(90, M(CraftMaterial.Wood, 12), M(CraftMaterial.Stone, 8), M(CraftMaterial.Down, 3)), P(RanchPart.Plank, 6), P(RanchPart.ReedCord, 3));
+                    return With(Cost(180, M(CraftMaterial.Stone, 14), M(CraftMaterial.Down, 5), M(CraftMaterial.SongCrystal, 3)), P(RanchPart.Plank, 10), P(RanchPart.ResoStone, 5));
                 case BuildingId.Workshop:
                     if (n == 1) return Cost(15, M(CraftMaterial.Wood, 3), M(CraftMaterial.Reed, 2));
                     // 공방 2레벨은 하프를 여는 단계라(샘가에 가기 전에 필요) 목장 재료를 받지 않는다:
@@ -55,19 +65,20 @@ namespace BrambleSong.Logic
                     // 멜은 60 → 30(가상 플레이테스트 12-21): 하루 벌이가 적은 사람(12~40멜)은 Lv3이 된 뒤에도
                     // 공방 2 + 하프 멜(95)을 모으느라 샘가가 4~12일 늦게 열려 같은 빈터 라비만 잡았다(친구 테스트 3일째 헛날).
                     if (n == 2) return Cost(30, M(CraftMaterial.Wood, 14), M(CraftMaterial.Reed, 10));
-                    return Cost(150, M(CraftMaterial.Wood, 26), M(CraftMaterial.Reed, 20), M(CraftMaterial.Scale, 6), M(CraftMaterial.SongCrystal, 3));
+                    return With(Cost(150, M(CraftMaterial.Wood, 16), M(CraftMaterial.Scale, 6), M(CraftMaterial.SongCrystal, 3)), P(RanchPart.Plank, 8), P(RanchPart.ReedCord, 6));
                 case BuildingId.Nursery:
                     if (n == 1) return Cost(50, M(CraftMaterial.Moss, 6), M(CraftMaterial.Reed, 4));
-                    if (n == 2) return Cost(100, M(CraftMaterial.Moss, 15), M(CraftMaterial.Reed, 12), M(CraftMaterial.Down, 3));
-                    return Cost(180, M(CraftMaterial.Moss, 26), M(CraftMaterial.Reed, 20), M(CraftMaterial.Down, 6), M(CraftMaterial.SongCrystal, 3));
+                    if (n == 2) return With(Cost(100, M(CraftMaterial.Moss, 10), M(CraftMaterial.Down, 3)), P(RanchPart.ReedCord, 4), P(RanchPart.LabiFood, 6));
+                    return With(Cost(180, M(CraftMaterial.Moss, 16), M(CraftMaterial.Down, 6), M(CraftMaterial.SongCrystal, 3)), P(RanchPart.Plank, 8), P(RanchPart.LabiFood, 10));
                 case BuildingId.Pantry:
                     return Cost(24 * n, M(CraftMaterial.Wood, 3 * n), M(CraftMaterial.Reed, 3 * n));
                 case BuildingId.TrainingYard:
                     return Cost(36 * n, M(CraftMaterial.Stone, 5 * n), M(CraftMaterial.Fang, n));
                 case BuildingId.Stage:
                     if (n == 1) return Cost(60, M(CraftMaterial.Wood, 8), M(CraftMaterial.Reed, 6));
-                    if (n == 2) return Cost(120, M(CraftMaterial.Wood, 20), M(CraftMaterial.Reed, 15), M(CraftMaterial.Scale, 3));
-                    return Cost(220, M(CraftMaterial.Wood, 34), M(CraftMaterial.Reed, 26), M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 4));
+                    // 무대 2는 ★3 산물(비늘) 없이 부품만으로: 가상 테스트(12-21)에서 2단계 건물이 모두 솜털·비늘에도 막혀 판·줄을 쌓기만 하고 못 썼다.
+                    if (n == 2) return With(Cost(120, M(CraftMaterial.Wood, 12)), P(RanchPart.Plank, 10), P(RanchPart.ReedCord, 6));
+                    return With(Cost(220, M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 4)), P(RanchPart.Plank, 14), P(RanchPart.ReedCord, 10));
                 case BuildingId.Lookout:
                     return Cost(30 * n, M(CraftMaterial.Wood, 5 * n), M(CraftMaterial.Stone, 3 * n));
             }
@@ -77,7 +88,14 @@ namespace BrambleSong.Logic
         public static bool CanAfford(SaveData save, BuildCost cost)
         {
             if (save.Coins < cost.Coins) return false;
+            return HasItems(save, cost);
+        }
+
+        /// <summary>재료와 부품이 모두 있는지(멜은 따로 본다). 값을 보는 곳은 모두 이것을 쓴다(부품을 빠뜨리지 않게).</summary>
+        public static bool HasItems(SaveData save, BuildCost cost)
+        {
             foreach (var m in cost.Materials) if (save.MaterialCount(m.Kind) < m.Amount) return false;
+            if (cost.Parts != null) foreach (var p in cost.Parts) if (RanchWorkRules.PartCount(save, p.Kind) < p.Amount) return false;
             return true;
         }
 
@@ -89,6 +107,8 @@ namespace BrambleSong.Logic
             var r = Pay(save, cost);
             if (r != UpgradeResult.Done) return r;
             save.SetLevel(b, next);
+            // 목장을 처음 지으면 처음 작업대(제재대·먹이밭)를 바로 놓는다(목장 일, RanchWorkRules).
+            if (b == BuildingId.Ranch) RanchWorkRules.EnsureStarters(save);
             return UpgradeResult.Done;
         }
 
@@ -171,8 +191,9 @@ namespace BrambleSong.Logic
             // 2등급: 공방 기술로 전자 부품을 단다. 3등급: 신시사이저로 바꾼다. 악기마다 재료 하나가 다르다.
             var special = i == Instrument.Drum ? CraftMaterial.Stone : i == Instrument.Harp ? CraftMaterial.Reed : CraftMaterial.Wood;
             // 목장 재료를 받는다(12-17). 재화 개편으로 멜 2배, 재료 약 1.5배(6키 Lv5 무렵, 8키 Lv9 무렵 목표).
-            if (nextGrade == 2) return Cost(60, M(special, 12), M(CraftMaterial.Moss, 6), M(CraftMaterial.Down, 3));
-            return Cost(140, M(special, 18), M(CraftMaterial.Moss, 12), M(CraftMaterial.Fang, 3), M(CraftMaterial.Scale, 4), M(CraftMaterial.SongCrystal, 4));
+            // 12-21 목장 일: 부품을 더하고 원재료를 줄였다. 악기 단계는 목장 단계와 따로 오르므로 목장 1단계 작업대 부품만 받는다.
+            if (nextGrade == 2) return With(Cost(60, M(special, 8), M(CraftMaterial.Moss, 4), M(CraftMaterial.Down, 3)), P(RanchPart.Plank, 4));
+            return With(Cost(140, M(special, 12), M(CraftMaterial.Fang, 3), M(CraftMaterial.Scale, 4), M(CraftMaterial.SongCrystal, 4)), P(RanchPart.ReedCord, 6));
         }
 
         public static UpgradeResult CheckInstrumentGrade(SaveData save, Instrument i)
@@ -185,7 +206,7 @@ namespace BrambleSong.Logic
             if (save.LevelOf(BuildingId.Workshop) < 1) return UpgradeResult.NeedsWorkshop;
             if (ShepherdLevelRules.Level(save) < ShepherdLevelRules.LevelForGrade(next)) return UpgradeResult.NeedsLevel;
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
-            foreach (var m in cost.Materials) if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            if (!HasItems(save, cost)) return UpgradeResult.NotEnoughMaterials;
             return UpgradeResult.Done;
         }
 
@@ -274,7 +295,8 @@ namespace BrambleSong.Logic
         /// 덤불에서 재료가 2개 나올 확률. 12-17 재화 개편: 35% → 20% (한 번 나들이에 20~30개가 쌓여 건물이 너무 빨리 올랐다).
         /// 맵을 넓혀 덤불이 늘면 건물 값 대신 이 값과 ZoneGatherRules.AmountOf만 덤불 수에 맞춰 내린다.
         /// </summary>
-        public const double BushDoubleChance = 0.2;
+        /// 12-21 목장 일: 20% → 5%. 이제 원재료는 목장 작업대가 부품으로 바꿔 쓰는데, 친구 테스트·가상 테스트 모두 덤불 재료가 크게 남았다.
+        public const double BushDoubleChance = 0.05;
 
         /// <summary>덤불·흔적을 살피면 재료 1~2개. 같은 자리는 한 번만.</summary>
         public static MaterialCost Gather(HabitatId h, IRandom random)
@@ -292,10 +314,10 @@ namespace BrambleSong.Logic
         private static UpgradeResult Pay(SaveData save, BuildCost cost)
         {
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
-            foreach (var m in cost.Materials)
-                if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            if (!HasItems(save, cost)) return UpgradeResult.NotEnoughMaterials;
             save.Coins -= cost.Coins;
             foreach (var m in cost.Materials) save.AddMaterial(m.Kind, -m.Amount);
+            if (cost.Parts != null) foreach (var p in cost.Parts) RanchWorkRules.AddPart(save, p.Kind, -p.Amount);
             return UpgradeResult.Done;
         }
 
@@ -303,6 +325,11 @@ namespace BrambleSong.Logic
         {
             return new BuildCost { Coins = coins, Materials = materials };
         }
+
+        /// <summary>값에 부품을 붙인다. 부품은 그 단계 전에 열린 작업대의 것만(PartCostRulesTests): 아니면 영영 못 짓는다(가상 테스트 12-21).</summary>
+        private static BuildCost With(BuildCost c, params PartCost[] parts) { c.Parts = parts; return c; }
+
+        private static PartCost P(RanchPart p, int amount) { return new PartCost(p, amount); }
 
         private static MaterialCost M(CraftMaterial m, int amount)
         {

@@ -101,6 +101,13 @@ namespace BrambleSong
         public string SwapOutName;
         /// <summary>고르기를 마쳤다(바로 동료가 된 경우도 true).</summary>
         public bool JoinDecided;
+        /// <summary>목장이 가득 찼을 때 대신 보낼 겹치는 라비 Id(RanchSwapRules.Candidate). -1이면 묻지 않고 숲으로 돌려보낸다.</summary>
+        public int RanchSwapId = -1;
+        /// <summary>보낼 라비 이름과 받는 멜(결과 창 물음 글).</summary>
+        public string RanchSwapName;
+        public int RanchSwapPrice;
+        /// <summary>바꿀지 고르기를 마쳤다.</summary>
+        public bool RanchSwapDecided;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -120,6 +127,10 @@ namespace BrambleSong
         public int Hints;
         /// <summary>이번에 새로 들은 가락 수(공방에서 악보로 만들 수 있다고 알린다).</summary>
         public int NewSongs;
+        /// <summary>이번 나들이로 찬 노래 기운(목장 일, RanchWorkRules).</summary>
+        public int SongEnergy;
+        /// <summary>나들이 동안 목장 라비가 만든 부품 수(돌아올 때 Run).</summary>
+        public int RanchMade;
         public readonly List<string> LevelUps = new List<string>();
         public readonly List<string> Downed = new List<string>();
         public bool ChasedOut;
@@ -271,6 +282,13 @@ namespace BrambleSong
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
             if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
+            // 아침 라비 소식 속 라비는 그 서식지·시간대에 흔적 라비처럼 더 잘 나온다(소식을 믿을 수 있게, LabiNewsRules).
+            var news = LabiNewsRules.Today(save);
+            if (LabiNewsRules.Boosts(news, habitatId, time) && !ctx.TracedSpecies.Contains(news.SpeciesId))
+            {
+                var boosted = new List<string>(ctx.TracedSpecies) { news.SpeciesId };
+                ctx.TracedSpecies = boosted;
+            }
             // 튜토리얼 판에서 돌의 노래를 못 배웠으면 첫 서식지(빈터)에 노래하는 돌을 꼭 놓는다(배울 길이 사라지지 않게).
             ctx.NeedStoneSong = habitatId == HabitatId.Glade && HabitatUnlockRules.StoneSongPending(save);
             visitCtx = ctx;
@@ -321,7 +339,7 @@ namespace BrambleSong
             var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side || arrival == ZoneExitKind.Back ? 0.5f : 1.5f));
             // 쉬고 깨어나면 쉬던 덤불(뭍 칸) 곁에 선다.
             if (restSpot >= 0) start = new Vector2(Habitat.Spots[restSpot].X + 0.5f, Habitat.Spots[restSpot].Y + 0.5f);
-            Player = Actor.Create(transform, "Player", "player", start, "s");
+            Player = Actor.Create(transform, "Player", ShepherdArt.Base, start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
             CompanionMusic = new CompanionMusic(this, save, root.StoreSave);
@@ -599,6 +617,23 @@ namespace BrambleSong
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.Result:
+                    if (AskingRanchSwap)
+                    {
+                        // 목장이 가득 차 바꿀지 묻는 중: 1(또는 E) 바꾸기, 2 숲으로 돌려보내기. 고르면 바로 닫는다.
+                        int pick = PlayInput.NotePressed;
+                        if (pick == 0 || PlayInput.Interact || PlayInput.Confirm)
+                        {
+                            SwapIntoRanch(Result);
+                            Phase = HabitatPhase.Explore;
+                        }
+                        else if (pick == 1 || PlayInput.Back)
+                        {
+                            Result.RanchSwapDecided = true;
+                            PlayJournal.Write("목장", HintText.MonsterName(Result.Spec.Id) + " 가득 차 돌려보냄");
+                            Phase = HabitatPhase.Explore;
+                        }
+                        break;
+                    }
                     // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
                     if (AskingJoin)
                     {
@@ -643,6 +678,30 @@ namespace BrambleSong
         private bool AskingJoin
         {
             get { return Phase == HabitatPhase.Result && TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap); }
+        }
+
+        /// <summary>테이밍 결과 창이 다 나온 뒤 "목장이 가득 찼는데 겹치는 라비와 바꿀지" 묻는 중인지.</summary>
+        private bool AskingRanchSwap
+        {
+            get { return Phase == HabitatPhase.Result && TameResultWindow.Done && Result != null && Result.RanchFull && Result.RanchSwapId >= 0 && !Result.RanchSwapDecided; }
+        }
+
+        /// <summary>겹치는 라비를 보내고 새 라비를 목장에 넣는다. 동료 묻기는 하지 않는다(가득 찬 목장에서 바꾼 것이라 마을에서 고르면 된다).</summary>
+        private void SwapIntoRanch(TamingResult r)
+        {
+            r.RanchSwapDecided = true;
+            int price = RanchSwapRules.Swap(save, r.RanchSwapId, r.Monster);
+            if (price < 0) return;
+            r.RanchFull = false;
+            // 나들이 결과(다녀왔어요 창)에도 데려온 라비로 적는다.
+            summary.Caught.Add(r.Monster.IsVariant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(r.Spec.Id)) : HintText.MonsterName(r.Spec.Id));
+            summary.CaughtIds.Add(r.Spec.Id);
+            summary.CaughtVariant.Add(r.Monster.IsVariant);
+            summary.CaughtNew.Add(r.IsNew);
+            summary.Coins += price;
+            Reward(Hud.Format("tame.swap.done", "{0}를 보내고 {1}를 목장에 데려왔어요. +{2}멜", r.RanchSwapName, HintText.MonsterName(r.Spec.Id), price));
+            root.StoreSave();
+            PlayJournal.Write("목장", r.RanchSwapName + " 보내고 " + HintText.MonsterName(r.Spec.Id) + " 데려옴 +" + price);
         }
 
         // ---------- 지역 기억·지도 ----------
@@ -1152,6 +1211,8 @@ namespace BrambleSong
                 materials += got;
                 if (trace) traces++;
             }
+            // 덤불이 연주에 답하면 노래 기운 +1(토막 하나에 한 번). E로 살피기만 하면 차지 않는다: 연주가 이 게임의 중심이라서.
+            if (any) summary.SongEnergy += RanchWorkRules.GainEnergy(save, RanchWorkRules.EnergyFromBush);
             if (materials > 0) PlayResult(PlayVerdict.Success, favorite
                 ? Hud.Format("play.bush_fav_n", "덤불: 좋아하는 가락! 재료 +{0}", materials)
                 : Hud.Format("play.bush_n", "덤불: 재료 +{0}", materials));
@@ -1539,7 +1600,7 @@ namespace BrambleSong
         /// 왜: 힘이 3→4로 올라도 못 미는 까닭(5 이상 필요)을 바로 알 수 있게(사용자 지적).</summary>
         private string BoulderBest(GateKind kind)
         {
-            if (kind != GateKind.Boulder || Companions.Count == 0) return "";
+            if (kind != GateKind.Boulder || Companions.Count == 0 || GateRules.BoulderNeedsStrongSpecies) return "";
             return "\n" + Hud.Format("gate.boulder.best", "지금 데려온 동료 중 가장 센 힘은 {0}이에요.", HabitatGates.Party(Companions).MaxAttack);
         }
 
@@ -2154,7 +2215,7 @@ namespace BrambleSong
         private string HeldAction(Instrument i)
         {
             string act = ActionOf(i, InstrumentVersionRules.Current(save, i));
-            return SpriteRegistry.HasFrame("player", act) ? act : ActionOf(i);
+            return SpriteRegistry.HasFrame(ShepherdArt.Base, act) ? act : ActionOf(i);
         }
 
         public static string ActionOf(Instrument i, int grade)
@@ -2812,7 +2873,20 @@ namespace BrambleSong
             res.Reward += res.RankBonus;
             if (HasAbility(CompanionAbility.Coins)) res.Reward += AbilityRules.CoinsExtra;
             if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
-            else res.RanchFull = true;
+            else
+            {
+                res.RanchFull = true;
+                // 목장이 가득 차도 겹치는 라비가 있으면 결과 창에서 바꿀지 묻는다(RanchSwapRules, 가상 플레이테스트 12-21).
+                res.RanchSwapId = RanchSwapRules.Candidate(save, spec, variant);
+                var outMon = res.RanchSwapId >= 0 ? save.FindMonster(res.RanchSwapId) : null;
+                if (outMon != null)
+                {
+                    var outSpec = MonsterCatalog.Get(outMon.SpeciesId);
+                    res.RanchSwapName = HintText.MonsterName(outMon.SpeciesId);
+                    res.RanchSwapPrice = outSpec != null ? RanchRules.SellPrice(outMon, outSpec) : 0;
+                }
+                else res.RanchSwapId = -1;
+            }
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
@@ -2827,6 +2901,8 @@ namespace BrambleSong
             // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
             res.Exp = ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0);
             ShepherdLevelRules.Gain(save, res.Exp);
+            // 목장 일: 테이밍은 노래 기운을 채운다(목장 라비가 일하는 힘, 사용자 결정 12-21).
+            summary.SongEnergy += RanchWorkRules.GainEnergy(save, RanchWorkRules.EnergyFromTame);
             // 결과 창 경험치 카드: 더한 뒤 레벨과 그 레벨 안 진행(최대 레벨이면 가득).
             res.ExpLevel = ShepherdLevelRules.Level(save);
             int expIn, expNeed;
@@ -3501,6 +3577,8 @@ namespace BrambleSong
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
                 if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
+            // 목장 라비는 나들이 동안 찬 노래 기운으로 일한다(돌아오는 순간 한꺼번에 센다).
+            summary.RanchMade = RanchWorkRules.Run(save);
             CalmSound.Current.StopMusic();
             LowerInstrument();
             Sound.Silence();

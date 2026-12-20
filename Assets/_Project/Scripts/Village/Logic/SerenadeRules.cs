@@ -52,6 +52,9 @@ namespace BrambleSong.Logic
             save.SerenadeDay = save.Day;
             save.SerenadesDone++;
             save.SerenadeInstrument = instrument;
+            // 목장 일: 저녁 연주는 노래 기운을 채우고, 목장 라비가 바로 그 힘으로 일한다.
+            RanchWorkRules.GainEnergy(save, RanchWorkRules.EnergyFromSerenade);
+            RanchWorkRules.Run(save);
             foreach (var m in save.Ranch)
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);

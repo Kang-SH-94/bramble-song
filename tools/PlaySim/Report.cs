@@ -9,6 +9,8 @@ using BrambleSong.Logic;
 static class Report
 {
     public static bool HarpAtWorkshop1, ReleaseWhenFull;
+    public static double HarpPathCoinScale = 1;
+    public static bool RealRanch = true; // 기본은 진짜 목장 일 규칙(부품 값이 게임에 들어가 목장 일 없이는 건물이 막힌다)
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
         int tameable = MonsterCatalog.All.Values.Count(s => !s.IsTrailBoss && !s.GroveOnly && !s.IsLegend);
@@ -19,14 +21,17 @@ static class Report
         foreach (var persona in Persona.All())
         {
             var sims = new List<Sim>();
+            RealRanchWork.NoRawBy.Clear(); RealRanchWork.NoWorkerBy.Clear();
             for (int r = 0; r < runs; r++)
             {
-                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? new RanchWorkModel() : null, HarpAtWorkshop1 = HarpAtWorkshop1, ReleaseWhenFull = ReleaseWhenFull };
+                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? (RealRanch ? new RealRanchWork() : new RanchWorkModel()) : null, HarpAtWorkshop1 = HarpAtWorkshop1, HarpPathCoinScale = HarpPathCoinScale, ReleaseWhenFull = ReleaseWhenFull };
                 var sim = new Sim(persona, cfg, 1000 + r);
                 sim.Run(days);
                 sims.Add(sim);
             }
             PersonaBlock(sb, persona, sims, days, ranchWork);
+            if (RealRanch && ranchWork)
+                sb.AppendLine("- 작업대별 쉼(40판 합): 원재료 없음 " + string.Join(", ", RealRanchWork.NoRawBy.Select(k => k.Key + " " + k.Value)) + " / 맡을 라비 없음 " + string.Join(", ", RealRanchWork.NoWorkerBy.Select(k => k.Key + " " + k.Value)));
             if (daily) Daily(sb, sims[0]);
         }
     }
@@ -113,7 +118,7 @@ static class Report
         var models = sims.Select(s => s.RanchWork).Where(m => m != null).ToList();
         if (models.Count == 0) return;
         string[] names = { "다듬은 판", "갈대 줄", "공명돌", "라비 먹이" };
-        sb.AppendLine("- 목장 일(판마다 중앙): " + string.Join(", ", Enumerable.Range(0, 4).Select(i => names[i] + " 만듦 " + Med(models.Select(m => m.Made[i]).ToList()) + "/씀 " + Med(models.Select(m => m.Used[i]).ToList()))));
+        sb.AppendLine("- " + models[0].Title + " (판마다 중앙): " + string.Join(", ", Enumerable.Range(0, 4).Select(i => names[i] + " 만듦 " + Med(models.Select(m => m.Made[i]).ToList()) + "/씀 " + Med(models.Select(m => m.Used[i]).ToList()))));
         sb.AppendLine("- 작업대 밤 " + Med(models.Select(m => m.BenchNights).ToList()) + "번 중: 맡을 라비 없음 " + Med(models.Select(m => m.IdleNoWorker).ToList()) + ", 배고파 쉼 " + Med(models.Select(m => m.HungryRests).ToList()) + ", 노래 기운 모자람 " + Med(models.Select(m => m.IdleNoEnergy).ToList()) + ", 원재료 모자람 " + Med(models.Select(m => m.IdleNoRaw).ToList()) + ", 통이 차서 버린 기운 " + Med(models.Select(m => m.EnergyWasted).ToList()));
     }
 

@@ -63,8 +63,12 @@ namespace BrambleSong.Tests
             Assert.IsTrue(GateRules.CanOpen(GateKind.HighNest, Party(1, CompanionAbility.Reach)));
             Assert.IsTrue(GateRules.CanOpen(GateKind.DeepMud, Party(1, CompanionAbility.Swamp)));
             Assert.IsTrue(GateRules.CanOpen(GateKind.Hive, Party(1, CompanionAbility.Calm)));
-            Assert.IsFalse(GateRules.CanOpen(GateKind.Boulder, Party(GateRules.BoulderStrength - 1)));
-            Assert.IsTrue(GateRules.CanOpen(GateKind.Boulder, Party(GateRules.BoulderStrength)));
+            // 12-21: 큰 바위는 힘 수치가 아니라 힘센 종(곰 등)이나 미는 능력만. 힘을 먹이로 올려도 못 민다.
+            Assert.IsFalse(GateRules.CanOpen(GateKind.Boulder, Party(99)));
+            var bear = Party(1); bear.Species.Add("bear");
+            Assert.IsTrue(GateRules.CanOpen(GateKind.Boulder, bear));
+            Assert.IsTrue(GateRules.CanOpen(GateKind.Boulder, Party(1, CompanionAbility.Push)));
+            Assert.Greater(GateRules.BoulderPushers().Count, 1);
             Assert.IsFalse(GateRules.CanOpen(GateKind.Hive, Party(0)));
             // 모든 능력에 그 능력을 가진 괴물이 있어야 안내 글이 비지 않는다
             foreach (GateKind k in System.Enum.GetValues(typeof(GateKind)))

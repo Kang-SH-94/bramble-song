@@ -1,5 +1,5 @@
 // 역할: 가상 플레이테스트 실행기. 맵 끼임 검사 + 성향별 여러 판 시뮬레이션 → 보고서(마크다운).
-// 쓰는 법: dotnet run -c Release --project tools/PlaySim -- [--days 30] [--runs 40] [--weight 2] [--ranchwork] [--skip-tutorial] [--out 파일]
+// 쓰는 법: dotnet run -c Release --project tools/PlaySim -- [--days 30] [--runs 40] [--weight 2] [--ranchwork real|model] [--no-ranchwork] [--skip-tutorial] [--out 파일]
 using System;
 using System.IO;
 using System.Text;
@@ -8,7 +8,7 @@ static class Program
 {
     static int Main(string[] args)
     {
-        int days = 30, runs = 40, weight = 2; bool ranchWork = false, tutorial = true; string outPath = null; bool daily = false;
+        int days = 30, runs = 40, weight = 2; bool ranchWork = true, tutorial = true; string outPath = null; bool daily = false;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -16,7 +16,8 @@ static class Program
                 case "--days": days = int.Parse(args[++i]); break;
                 case "--runs": runs = int.Parse(args[++i]); break;
                 case "--weight": weight = int.Parse(args[++i]); break;
-                case "--ranchwork": ranchWork = true; break;
+                case "--ranchwork": ranchWork = true; if (i + 1 < args.Length && (args[i + 1] == "real" || args[i + 1] == "model")) { Report.RealRanch = args[i + 1] == "real"; i++; } break;
+                case "--no-ranchwork": ranchWork = false; break;
                 case "--skip-tutorial": tutorial = false; break;
                 case "--daily": daily = true; break;
                 case "--out": outPath = args[++i]; break;
@@ -27,6 +28,7 @@ static class Program
                 case "--share": RanchWorkModel.PartShare2 = int.Parse(args[++i]); RanchWorkModel.PartShare3 = int.Parse(args[++i]); break;
                 case "--farm-any": RanchWorkModel.FarmAnyone = true; break;
                 case "--bush": RanchWorkModel.BushFactor = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--harp-coins": Report.HarpPathCoinScale = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--release": Report.ReleaseWhenFull = true; break;
             }
         }

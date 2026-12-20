@@ -33,16 +33,18 @@ namespace BrambleSong.Logic
         public static readonly bool Enabled = true;
 
         // ── 노래 기운 ──
-        public const int EnergyCap = 30;
-        public const int EnergyFromTame = 4;
+        // 12-21 가상 테스트: 통이 차서 버린 기운이 30일에 245~961이라 브레이크가 안 됐다 → 통 20, 테이밍 +3.
+        public const int EnergyCap = 20;
+        public const int EnergyFromTame = 3;
         public const int EnergyFromBush = 1;
         public const int EnergyFromSerenade = 2;
         public const int EnergyFromConcertMin = 3;
         public const int EnergyFromConcertMax = 6;
 
-        // ── 일 속도: 기운 1을 쓸 때 작업대가 받는 점수 = ★ × 4 + 노래 자리 ★(25%씩). 점수 4가 모이면 한 번 만든다 ──
+        // ── 일 속도: 기운 1을 쓸 때 작업대가 받는 점수 = ★ × 4 + 노래 자리 ★(25%씩). 점수 8이 모이면 한 번 만든다 ──
+        // ★1은 부품 하나에 기운 2. 가상 테스트(12-21): 부품 하나에 기운 1이면 기운이 늘 남아 버려져 의미가 없었다.
         public const int PointsPerStar = 4;
-        public const int PointsPerCraft = 4;
+        public const int PointsPerCraft = 8;
         /// <summary>나르기 라비가 없으면 작업대 옆에 이만큼 쌓이면 멈춘다.</summary>
         public const int StockCapWithoutCarrier = 5;
 
@@ -86,6 +88,16 @@ namespace BrambleSong.Logic
         }
 
         public static IReadOnlyList<StationRecipe> AllRecipes { get { return Recipes; } }
+
+        /// <summary>그 부품을 만드는 작업대 표.</summary>
+        public static StationRecipe RecipeOfPart(RanchPart p)
+        {
+            foreach (var r in Recipes) if (r.Makes && r.Out == p) return r;
+            return null;
+        }
+
+        /// <summary>부품 이름 번역표 키(예: ranch.part.plank).</summary>
+        public static string PartNameKey(RanchPart p) { return "ranch.part." + p.ToString().ToLowerInvariant(); }
 
         /// <summary>목장을 처음 지으면 거저 놓는 작업대.</summary>
         public static readonly StationKind[] StarterStations = { StationKind.Saw, StationKind.Garden };
@@ -170,7 +182,20 @@ namespace BrambleSong.Logic
             var m = s.FindMonster(st.WorkerId);
             if (m == null) return 0;
             var r = RecipeOf((StationKind)st.Kind);
-            return r == null ? 0 : WorkAptitudeRules.StarsFor(m.SpeciesId, r.Work);
+            return r == null ? 0 : StarsFor(m.SpeciesId, (StationKind)st.Kind);
+        }
+
+        /// <summary>
+        /// 그 종이 그 작업대에서 몇 ★로 일하는지. 먹이밭만은 누구나 ★1로 일한다(밭 가꾸기 적성이면 그 ★).
+        /// 왜: 가상 테스트(12-21) — 첫 서식지(빈터)에는 밭 적성 라비가 거의 없어, 먹이밭이 막히면 배고픔 때문에 목장 일이 아예 시작되지 않았다.
+        /// </summary>
+        public static int StarsFor(string speciesId, StationKind k)
+        {
+            var r = RecipeOf(k);
+            if (r == null) return 0;
+            int stars = WorkAptitudeRules.StarsFor(speciesId, r.Work);
+            if (k == StationKind.Garden && stars < 1) stars = 1;
+            return stars;
         }
 
         /// <summary>
@@ -184,7 +209,7 @@ namespace BrambleSong.Logic
             var m = s.FindMonster(monsterId);
             if (m == null || !s.Ranch.Contains(m) || (s.CompanionIds != null && s.CompanionIds.Contains(monsterId))) return false;
             var r = RecipeOf((StationKind)st.Kind);
-            if (r == null || WorkAptitudeRules.StarsFor(m.SpeciesId, r.Work) <= 0) return false;
+            if (r == null || StarsFor(m.SpeciesId, (StationKind)st.Kind) <= 0) return false;
             var old = StationOfWorker(s, monsterId);
             if (old != null) old.WorkerId = 0;
             st.WorkerId = monsterId;
@@ -234,6 +259,9 @@ namespace BrambleSong.Logic
             foreach (var st in s.RanchStations)
             {
                 if (st.WorkerId == 0) continue;
+                // 먹이밭 라비는 제가 키운 것을 먹어 배고프지 않다. 안 그러면 먹이가 0일 때 먹이밭도 쉬어
+                // 먹이가 영영 생기지 않고 목장 전체가 멈춘다(가상 테스트 12-21: 40판 모두 부품 0).
+                if (st.Kind == (int)StationKind.Garden) continue;
                 if (PartCount(s, RanchPart.LabiFood) > 0) { AddPart(s, RanchPart.LabiFood, -1); eaten++; }
                 else s.RanchHungryIds.Add(st.WorkerId);
             }
@@ -258,6 +286,36 @@ namespace BrambleSong.Logic
             return StarsAt(s, st);
         }
 
+        /// <summary>
+        /// 기능 스위치: 작업대는 창고에 "다음에 지을 것 하나"에 드는 원재료를 남기고 넘치는 것만 쓴다.
+        /// 왜: 가상 테스트(12-21) — 작업대가 밤마다 나무·갈대를 먹어 공방 2 + 하프를 못 모아 샘가가 며칠씩 늦었다.
+        /// </summary>
+        public static readonly bool KeepReserve = true;
+
+        private static readonly BuildingId[] ReserveBuildings = { BuildingId.Ranch, BuildingId.Workshop, BuildingId.Nursery, BuildingId.Stage };
+        private static readonly Instrument[] ReserveInstruments = { Instrument.Drum, Instrument.Harp };
+
+        /// <summary>
+        /// 남겨 둘 그 원재료 양 = 지금 노릴 수 있는 다음 건물 단계·아직 없는 악기(공방 단계가 된 것) 값 가운데 가장 큰 양.
+        /// 합이 아니라 가장 큰 하나: 다 합치면 초반엔 작업대가 거의 못 돌아서.
+        /// </summary>
+        public static int ReserveOf(SaveData s, CraftMaterial m)
+        {
+            if (!KeepReserve) return 0;
+            int keep = 0;
+            foreach (var b in ReserveBuildings)
+            {
+                var c = BuildingRules.CostToReach(b, s.LevelOf(b) + 1);
+                if (c != null) foreach (var mc in c.Materials) if (mc.Kind == m && mc.Amount > keep) keep = mc.Amount;
+            }
+            foreach (var i in ReserveInstruments)
+            {
+                if (s.OwnedInstruments.Contains(i) || BuildingRules.InstrumentGate(s, i) != UpgradeResult.Done) continue;
+                foreach (var mc in BuildingRules.InstrumentCost(i).Materials) if (mc.Kind == m && mc.Amount > keep) keep = mc.Amount;
+            }
+            return keep;
+        }
+
         public enum StationState { Working = 0, Empty = 1, Hungry = 2, NoInput = 3, Full = 4, Helper = 5 }
 
         /// <summary>작업대가 지금 일할 수 있는지와 못 하는 까닭(목장 창 상태 줄이 쓴다).</summary>
@@ -268,7 +326,7 @@ namespace BrambleSong.Logic
             if (st.WorkerId == 0 || StarsAt(s, st) <= 0) return StationState.Empty;
             if (IsHungry(s, st.WorkerId)) return StationState.Hungry;
             if (!HasCarrier(s) && st.Stock >= StockCapWithoutCarrier) return StationState.Full;
-            if (s.MaterialCount(r.InMaterial) < r.InAmount || PartCount(s, r.InPart) < r.InPartAmount) return StationState.NoInput;
+            if (s.MaterialCount(r.InMaterial) - ReserveOf(s, r.InMaterial) < r.InAmount || PartCount(s, r.InPart) < r.InPartAmount) return StationState.NoInput;
             return StationState.Working;
         }
 

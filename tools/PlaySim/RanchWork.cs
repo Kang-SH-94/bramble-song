@@ -11,7 +11,7 @@ using BrambleSong.Logic;
 
 enum WorkPart { Plank = 0, Rope = 1, Resonant = 2, Food = 3 }
 
-sealed class RanchWorkModel
+class RanchWorkModel
 {
     // ---- 제안 수치 ----
     public const int EnergyTame = 2;
@@ -47,16 +47,16 @@ sealed class RanchWorkModel
     static RanchWorkModel() { Override["butterfly"] = WorkPart.Food; }
 
     public int EnergyWasted, HungryRests, IdleNoEnergy, IdleNoRaw, IdleNoWorker, BenchNights;
-    int cap;
+    protected int cap;
     readonly ConditionalWeakTable<BuildCost, int[]> partCosts = new ConditionalWeakTable<BuildCost, int[]>();
 
-    public void Reset()
+    public virtual void Reset()
     {
         Energy = 0; Parts = new int[4]; Made = new int[4]; Used = new int[4];
         EnergyWasted = HungryRests = IdleNoEnergy = IdleNoRaw = IdleNoWorker = BenchNights = 0;
     }
 
-    public void AddEnergy(int amount)
+    public virtual void AddEnergy(int amount)
     {
         if (cap <= 0) return;
         int room = cap - Energy;
@@ -104,13 +104,13 @@ sealed class RanchWorkModel
 
     /// <summary>지금 목장 단계에 그 부품 작업대가 있는지. 없는 부품은 값에 넣지 않는다(목장2 값에 공명돌을 넣으면 공명돌 작업대가 목장2에서 열려 영영 못 지었다).</summary>
     public int RanchLevelNow;
-    bool HasBench(int part)
+    protected virtual bool HasBench(int part)
     {
         foreach (var b in BenchesByLevel[Math.Min(3, Math.Max(0, RanchLevelNow))]) if ((int)b == part) return true;
         return false;
     }
 
-    public BuildCost AdjustCost(BuildCost c, int level)
+    public virtual BuildCost AdjustCost(BuildCost c, int level)
     {
         if (c == null || level < 2) return c;
         int PartShare = level >= 3 ? PartShare3 : PartShare2;
@@ -130,14 +130,14 @@ sealed class RanchWorkModel
         return nc;
     }
 
-    public bool CanPayParts(BuildCost c)
+    public virtual bool CanPayParts(BuildCost c)
     {
         if (!partCosts.TryGetValue(c, out var need)) return true;
         for (int i = 0; i < 4; i++) if (Parts[i] < need[i]) return false;
         return true;
     }
 
-    public string PartsNeedText(BuildCost c)
+    public virtual string PartsNeedText(BuildCost c)
     {
         if (!partCosts.TryGetValue(c, out var need)) return "";
         var t = new System.Text.StringBuilder();
@@ -146,14 +146,23 @@ sealed class RanchWorkModel
         return t.ToString().Trim();
     }
 
-    public void PayParts(BuildCost c)
+    public virtual void PayParts(BuildCost c)
     {
         if (!partCosts.TryGetValue(c, out var need)) return;
         for (int i = 0; i < 4; i++) { Parts[i] -= need[i]; Used[i] += need[i]; }
     }
 
     /// <summary>밤: 저녁 연주 기운 → 먹이밭 → 배고픔 → 부품 만들기.</summary>
-    public void Night(SaveData save, DayLog log, int[] matIn, int[] matOut)
+    // ---- 사건 고리(진짜 규칙 쪽이 덮어쓴다) ----
+    public virtual void OnTame(SaveData s) { AddEnergy(EnergyTame); }
+    public virtual void OnBushes(SaveData s, int bushes) { if (bushes > 0) AddEnergy(EnergyBushVisit); }
+    public virtual void OnConcert(SaveData s) { AddEnergy(EnergyConcert); }
+    public virtual void Morning(SaveData s, Random rng) { }
+    public virtual string Title { get { return "목장 일 제안 모형"; } }
+
+    protected bool TryNeed(BuildCost c, out int[] need) { return partCosts.TryGetValue(c, out need); }
+
+    public virtual void Night(SaveData save, DayLog log, int[] matIn, int[] matOut)
     {
         int ranchLevel = save.LevelOf(BuildingId.Ranch);
         RanchLevelNow = ranchLevel;

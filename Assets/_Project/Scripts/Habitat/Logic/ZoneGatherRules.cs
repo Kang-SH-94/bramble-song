@@ -82,7 +82,8 @@ namespace BrambleSong.Logic
         /// </summary>
         public static int AmountOf(TerrainNode n, int zone)
         {
-            return (n == TerrainNode.Crystal ? 2 : 1) + System.Math.Max(0, zone);
+            // 12-21 목장 일: 깊이 덤을 두 구역마다 1로 줄였다(재료가 크게 남았다, 가상 테스트). 깊이 갈 이유는 남긴다.
+            return (n == TerrainNode.Crystal ? 2 : 1) + (System.Math.Max(0, zone) + 1) / 2;
         }
 
         public static string SpriteKey(TerrainNode n)

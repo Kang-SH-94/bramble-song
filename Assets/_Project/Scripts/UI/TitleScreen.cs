@@ -141,6 +141,14 @@ namespace BrambleSong.UI
             }
         }
 
+        private void StartNewGame(ShepherdGender gender)
+        {
+            if (GameRoot.Instance != null) GameRoot.Instance.NewGame(gender);
+            Root.Pop(this);
+            // 새로 시작하면 짧은 도입 이야기부터(첫 튜토리얼 카드는 이 창이 닫힌 뒤에 뜬다).
+            BrambleSong.Story.StoryDirector.ShowIntro();
+        }
+
         protected override void OnCursorMoved()
         {
             confirm.Cancel();
@@ -159,10 +167,9 @@ namespace BrambleSong.UI
                     // 자동 저장이 있으면 한 번 더 눌러야 지운다 (되돌릴 수 없는 일). 직접 저장한 칸은 지우지 않는다.
                     if (SaveService.Exists(SaveSlotRules.AutoSlot) && !confirm.Press(NewGame, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
                     UiAudio.Play(UiSfx.Confirm);
-                    if (GameRoot.Instance != null) GameRoot.Instance.NewGame();
-                    Root.Pop(this);
-                    // 새로 시작하면 짧은 도입 이야기부터(첫 튜토리얼 카드는 이 창이 닫힌 뒤에 뜬다).
-                    BrambleSong.Story.StoryDirector.ShowIntro();
+                    confirm.Cancel();
+                    // 먼저 목동(남녀)을 고른다. 고른 뒤에야 저장을 지우고 새 판을 연다(Esc로 물러나면 아무것도 안 지운다).
+                    Root.Push(new ShepherdPickScreen(StartNewGame));
                     break;
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
