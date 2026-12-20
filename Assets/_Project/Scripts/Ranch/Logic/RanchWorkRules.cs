@@ -40,9 +40,10 @@ namespace BrambleSong.Logic
         public const int EnergyFromConcertMin = 3;
         public const int EnergyFromConcertMax = 6;
 
-        // ── 일 속도: 기운 1을 쓸 때 작업대가 받는 점수 = ★ × 4 + 노래 자리 ★(25%씩). 점수 4가 모이면 한 번 만든다 ──
+        // ── 일 속도: 기운 1을 쓸 때 작업대가 받는 점수 = ★ × 4 + 노래 자리 ★(25%씩). 점수 8이 모이면 한 번 만든다 ──
+        // ★1은 부품 하나에 기운 2. 가상 테스트(12-21): 부품 하나에 기운 1이면 기운이 늘 남아 버려져 의미가 없었다.
         public const int PointsPerStar = 4;
-        public const int PointsPerCraft = 4;
+        public const int PointsPerCraft = 8;
         /// <summary>나르기 라비가 없으면 작업대 옆에 이만큼 쌓이면 멈춘다.</summary>
         public const int StockCapWithoutCarrier = 5;
 
@@ -170,7 +171,20 @@ namespace BrambleSong.Logic
             var m = s.FindMonster(st.WorkerId);
             if (m == null) return 0;
             var r = RecipeOf((StationKind)st.Kind);
-            return r == null ? 0 : WorkAptitudeRules.StarsFor(m.SpeciesId, r.Work);
+            return r == null ? 0 : StarsFor(m.SpeciesId, (StationKind)st.Kind);
+        }
+
+        /// <summary>
+        /// 그 종이 그 작업대에서 몇 ★로 일하는지. 먹이밭만은 누구나 ★1로 일한다(밭 가꾸기 적성이면 그 ★).
+        /// 왜: 가상 테스트(12-21) — 첫 서식지(빈터)에는 밭 적성 라비가 거의 없어, 먹이밭이 막히면 배고픔 때문에 목장 일이 아예 시작되지 않았다.
+        /// </summary>
+        public static int StarsFor(string speciesId, StationKind k)
+        {
+            var r = RecipeOf(k);
+            if (r == null) return 0;
+            int stars = WorkAptitudeRules.StarsFor(speciesId, r.Work);
+            if (k == StationKind.Garden && stars < 1) stars = 1;
+            return stars;
         }
 
         /// <summary>
@@ -184,7 +198,7 @@ namespace BrambleSong.Logic
             var m = s.FindMonster(monsterId);
             if (m == null || !s.Ranch.Contains(m) || (s.CompanionIds != null && s.CompanionIds.Contains(monsterId))) return false;
             var r = RecipeOf((StationKind)st.Kind);
-            if (r == null || WorkAptitudeRules.StarsFor(m.SpeciesId, r.Work) <= 0) return false;
+            if (r == null || StarsFor(m.SpeciesId, (StationKind)st.Kind) <= 0) return false;
             var old = StationOfWorker(s, monsterId);
             if (old != null) old.WorkerId = 0;
             st.WorkerId = monsterId;
@@ -234,6 +248,9 @@ namespace BrambleSong.Logic
             foreach (var st in s.RanchStations)
             {
                 if (st.WorkerId == 0) continue;
+                // 먹이밭 라비는 제가 키운 것을 먹어 배고프지 않다. 안 그러면 먹이가 0일 때 먹이밭도 쉬어
+                // 먹이가 영영 생기지 않고 목장 전체가 멈춘다(가상 테스트 12-21: 40판 모두 부품 0).
+                if (st.Kind == (int)StationKind.Garden) continue;
                 if (PartCount(s, RanchPart.LabiFood) > 0) { AddPart(s, RanchPart.LabiFood, -1); eaten++; }
                 else s.RanchHungryIds.Add(st.WorkerId);
             }

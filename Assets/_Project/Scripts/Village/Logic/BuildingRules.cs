@@ -87,6 +87,8 @@ namespace BrambleSong.Logic
             var r = Pay(save, cost);
             if (r != UpgradeResult.Done) return r;
             save.SetLevel(b, next);
+            // 목장을 처음 지으면 처음 작업대(제재대·먹이밭)를 바로 놓는다(목장 일, RanchWorkRules).
+            if (b == BuildingId.Ranch) RanchWorkRules.EnsureStarters(save);
             return UpgradeResult.Done;
         }
 

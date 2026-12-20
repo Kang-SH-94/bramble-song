@@ -120,6 +120,10 @@ namespace BrambleSong
         public int Hints;
         /// <summary>이번에 새로 들은 가락 수(공방에서 악보로 만들 수 있다고 알린다).</summary>
         public int NewSongs;
+        /// <summary>이번 나들이로 찬 노래 기운(목장 일, RanchWorkRules).</summary>
+        public int SongEnergy;
+        /// <summary>나들이 동안 목장 라비가 만든 부품 수(돌아올 때 Run).</summary>
+        public int RanchMade;
         public readonly List<string> LevelUps = new List<string>();
         public readonly List<string> Downed = new List<string>();
         public bool ChasedOut;
@@ -1149,6 +1153,8 @@ namespace BrambleSong
                 materials += got;
                 if (trace) traces++;
             }
+            // 덤불이 연주에 답하면 노래 기운 +1(토막 하나에 한 번). E로 살피기만 하면 차지 않는다: 연주가 이 게임의 중심이라서.
+            if (any) summary.SongEnergy += RanchWorkRules.GainEnergy(save, RanchWorkRules.EnergyFromBush);
             if (materials > 0) PlayResult(PlayVerdict.Success, favorite
                 ? Hud.Format("play.bush_fav_n", "덤불: 좋아하는 가락! 재료 +{0}", materials)
                 : Hud.Format("play.bush_n", "덤불: 재료 +{0}", materials));
@@ -2822,6 +2828,8 @@ namespace BrambleSong
             // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
             res.Exp = ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0);
             ShepherdLevelRules.Gain(save, res.Exp);
+            // 목장 일: 테이밍은 노래 기운을 채운다(목장 라비가 일하는 힘, 사용자 결정 12-21).
+            summary.SongEnergy += RanchWorkRules.GainEnergy(save, RanchWorkRules.EnergyFromTame);
             // 결과 창 경험치 카드: 더한 뒤 레벨과 그 레벨 안 진행(최대 레벨이면 가득).
             res.ExpLevel = ShepherdLevelRules.Level(save);
             int expIn, expNeed;
@@ -3471,6 +3479,8 @@ namespace BrambleSong
                 if (ups > 0) AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
                 if (ups > 0) summary.LevelUps.Add(Hud.Format("habitat.level_up", "{0} 레벨 업! ({1})", HintText.MonsterName(c.Spec.Id), c.Monster.Level));
             }
+            // 목장 라비는 나들이 동안 찬 노래 기운으로 일한다(돌아오는 순간 한꺼번에 센다).
+            summary.RanchMade = RanchWorkRules.Run(save);
             CalmSound.Current.StopMusic();
             LowerInstrument();
             Sound.Silence();
