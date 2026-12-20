@@ -19,6 +19,8 @@ namespace BrambleSong.Logic
             // 보스전 2단계: 노트로 기세 꺾기 → 동료 솔로
             { "tutorial.once.boss_concert", new[] { "tutorial.once.boss_concert", "tutorial.once.boss_concert.p2" } },
             // 아래는 "키 + 할 일 + 왜" 방식으로 바꾸며 한 장에 두세 가지만 두려고 나눈 카드(사용자 12-20 "짧으면 알 수 있는 게 없다" → 줄마다 이유 한 줄)
+            // 첫 카드: 무엇을 하는 게임인지 → 지금 무엇부터 할지(마을이 어지럽고 할 일을 몰랐다는 소감, 12-20)
+            { "tutorial.welcome", new[] { "tutorial.welcome", "tutorial.welcome.p2" } },
             { "tutorial.once.herd", new[] { "tutorial.once.herd", "tutorial.once.herd.p2" } },
             { "tutorial.once.song", new[] { "tutorial.once.song", "tutorial.once.song.p2" } },
             { "tutorial.once.companion", new[] { "tutorial.once.companion", "tutorial.once.companion.p2" } },
