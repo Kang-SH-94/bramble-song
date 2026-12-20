@@ -645,6 +645,7 @@ dev.bandtest.pick	고르기·바꾸기	Pick / change	選ぶ・変える	选择�
 dev.bandtest.choose	켜기·시작	Toggle / start	切替・開始	切换・开始
 dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.difficulty	난이도	Difficulty	難易度	难度
+dev.bandtest.keys	키 수	Keys	キー数	键数
 dev.bandtest.lineup	편성	Lineup	編成	编制
 dev.bandtest.speed	빠르기	Speed	速さ	速度
 dev.bandtest.on	켬	On	オン	开
@@ -1063,6 +1064,8 @@ band.reason.locked	공방에서 악보를 만들어야 해요	Craft the score fi
 band.reason.no_stage	무대를 먼저 지어요	Build the stage first	先にステージを建てましょう	请先建造舞台
 band.keys	키	K	キー	键
 band.diff.title	난이도	Level	難易度	难度
+band.keymode.title	키 수 · 노트 양은 난이도가 정해요	Keys · Level sets how many notes	キー数・ノーツの量は難易度で決まります	键数 · 音符数量由难度决定
+band.keymode.auto	난이도대로	By level	難易度どおり	按难度
 band.diff.easy	쉬움	Easy	かんたん	简单
 band.diff.normal	보통	Normal	ふつう	普通
 band.diff.hard	어려움	Hard	むずかしい	困难

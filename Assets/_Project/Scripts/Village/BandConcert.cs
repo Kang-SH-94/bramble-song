@@ -223,18 +223,20 @@ namespace BrambleSong.Village
             }
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
             // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 BandCountIn.ApproachSeconds 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
-            BandConcertChart.Build(Song, Members, difficulty, modifiers, stepSec, firstStep * stepSec,
+            // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
+            int keyPick = save.BandKeyPick;
+            BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, firstStep * stepSec,
                 Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
-            KeyCount = BandChart.KeyCount(difficulty);
+            KeyCount = BandChart.KeyCount(difficulty, keyPick);
             timingLog.Clear();
             // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
             if (timingLog.Entries.Capacity < chart.Count * 3) timingLog.Entries.Capacity = chart.Count * 3;
             timingLog.SongName = songId.ToString();
-            timingLog.Difficulty = difficulty.ToString();
+            timingLog.Difficulty = difficulty.ToString() + KeyCount + "k";
             timingLog.StepSeconds = stepSec;
             timingLog.Bpm = 60.0 / (stepSec * BandSongBook.StepsPerBeat);
             timingLog.AudioOffsetMs = BrambleSong.Settings.GameSettings.AudioOffsetMs;

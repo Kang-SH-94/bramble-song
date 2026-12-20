@@ -18,7 +18,7 @@ namespace BrambleSong.UI
         // 줄: 곡, 난이도, 편성, 자리 5개, 빠르기, 자동 연주, 도전 5개, 시작
         // 편성은 추천 6가지 + "직접 고르기". 직접 고르기면 자리 줄을 눌러(Enter·클릭) 라비 고르기 창을 연다(31종을 ←→로 하나씩 넘기면 오래 걸려서).
         // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
-        private const int RowSong = 0, RowDifficulty = 1, RowLineup = 2, RowSeatFirst = 3;
+        private const int RowSong = 0, RowDifficulty = 1, RowKeys = 2, RowLineup = 3, RowSeatFirst = 4;
         private static readonly int RowSpeed = RowSeatFirst + BandRules.MaxSeats;
         private static readonly int RowAuto = RowSpeed + 1;
         private static readonly int RowModFirst = RowAuto + 1;
@@ -44,6 +44,7 @@ namespace BrambleSong.UI
         private string comboLine;
 
         private int song, difficulty = (int)BandDifficulty.Normal, lineup, speed = BandPractice.DefaultSpeedIndex, mods;
+        private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
         private readonly string[] rowText = new string[RowCount];
         private UiRect[] rects = new UiRect[0];
         private int rectsForW, rectsForH;
@@ -191,8 +192,11 @@ namespace BrambleSong.UI
         {
             if (i == RowSong) rowText[i] = Loc.Get("dev.bandtest.song") + "   ◀ " + StagePanel.SongName(BandSongBook.Order[song]) + " ▶";
             else if (i == RowDifficulty)
-                rowText[i] = Loc.Get("dev.bandtest.difficulty") + "   ◀ " + StagePanel.DifficultyName((BandDifficulty)difficulty) + " "
-                    + BandChart.KeyCount((BandDifficulty)difficulty) + Loc.Get("band.keys") + " ▶";
+                rowText[i] = Loc.Get("dev.bandtest.difficulty") + "   ◀ " + StagePanel.DifficultyName((BandDifficulty)difficulty) + " ▶";
+            else if (i == RowKeys)
+                rowText[i] = Loc.Get("dev.bandtest.keys") + "   ◀ "
+                    + (BandChart.KeyPicks[keyPick] == 0 ? Loc.Get("band.keymode.auto") + " (" + BandChart.KeyCount((BandDifficulty)difficulty) + Loc.Get("band.keys") + ")"
+                        : BandChart.KeyPicks[keyPick] + Loc.Get("band.keys")) + " ▶";
             else if (i == RowLineup)
                 rowText[i] = Loc.Get("dev.bandtest.lineup") + "   ◀ " + (lineup == CustomLineup ? Loc.Get("dev.bandtest.custom") : LineupName(lineup)) + " ▶";
             else if (i >= RowSeatFirst && i < RowSeatFirst + BandRules.MaxSeats)
@@ -231,10 +235,11 @@ namespace BrambleSong.UI
             if (rects.Length == RowCount && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            // 줄이 18개라 보통 목록(줄 간격 26)으로는 아래 키 안내 줄과 겹친다. 간격 24로 촘촘히(540 높이에서 마지막 줄 끝 500).
+            // 줄이 19개라 보통 목록(줄 간격 26)으로는 아래 키 안내 줄(540 높이에서 506부터)과 겹친다.
+            // 간격 23·시작 68로 촘촘히(마지막 줄 끝 504). 줄을 더하면 이 계산을 다시 본다.
             rects = new UiRect[RowCount];
             int x = (w - 480) / 2;
-            for (int i = 0; i < RowCount; i++) rects[i] = new UiRect(x, 70 + i * (MenuLayout.RowHeight + 2), 480, MenuLayout.RowHeight);
+            for (int i = 0; i < RowCount; i++) rects[i] = new UiRect(x, 68 + i * (MenuLayout.RowHeight + 1), 480, MenuLayout.RowHeight);
         }
 
         private void EnsurePickRects()
@@ -283,7 +288,8 @@ namespace BrambleSong.UI
                 return;
             }
             if (index == RowSong) song = Wrap(song + direction, BandSongBook.Order.Length);
-            else if (index == RowDifficulty) difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
+            else if (index == RowDifficulty) { difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount); RowText(RowKeys); } // "난이도대로 (6키)" 글도 바뀐다
+            else if (index == RowKeys) keyPick = Wrap(keyPick + direction, BandChart.KeyPicks.Length);
             else if (index == RowLineup)
             {
                 lineup = Wrap(lineup + direction, Lineups.Length + 1); // 마지막 칸이 "직접 고르기"
@@ -361,6 +367,7 @@ namespace BrambleSong.UI
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
             BandSongUnlocks.OpenAllForTest(save); // 테스트 메뉴는 모든 곡을 칠 수 있어야 한다(궁합으로 잠긴 곡 포함)
             // 연습으로 돌린다: 곡 전체 구간, 고른 빠르기, 반복 없음. 기록·보상은 남지 않는다.
+            save.BandKeyPick = BandChart.KeyPicks[keyPick]; // 키 수는 난이도와 따로(BandConcert가 저장 값을 읽는다)
             concert.AutoPlay = autoPlay;
             playing = concert.BeginPractice(id, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), BandPractice.Speeds[speed], false);
             if (!playing) UiAudio.Play(UiSfx.Denied);
