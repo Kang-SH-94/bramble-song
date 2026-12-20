@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
         /// <summary>울타리 안 꽃·풀 덩어리 중심(막히는 것 없이 꽃·풀만). 구석과 집 사이 빈터.</summary>
         private static readonly float[] FlowerCenters =
         {
-            -24.2f, -12.4f,  1.2f, -12.4f,  -24.2f, 8.3f,  1.2f, 8.3f,  -8.2f, 7.6f,  -16.6f, 7.8f,  -15.2f, -12.4f,  -7.8f, -12.4f,
+            -23.2f, -1.5f,  -14.4f, 7.6f,  -1.2f, 1.4f,  -6.4f, -11.6f,  -19.6f, -11.0f,  -3.0f, 7.8f,  -23.4f, 2.8f,
         };
 
         /// <summary>숲 후보를 찍는 격자 간격(타일). 후보마다 흔들어 반듯한 줄로 안 보이게 한다.</summary>

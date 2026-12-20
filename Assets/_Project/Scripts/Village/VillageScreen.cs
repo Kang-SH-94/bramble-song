@@ -193,15 +193,20 @@ namespace BrambleSong.Village
             foreach (var d in VillageLayout.Props)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) ? OrderStanding : OrderFlat);
 
-            // 울타리(마을·목장·두 길): 1타일마다 땅에 박는다. 가로 줄은 가로 그림, 세로 줄은 세로 그림(돌려 쓰지 않는다, 작업 규칙 10번).
+            // 울타리(마을·목장·두 길): 줄을 따라 1타일마다 땅에 박는다. 가로에 가까운 줄은 가로 그림, 세로에 가까운 줄은 세로 그림
+            // (돌려 쓰지 않는다, 작업 규칙 10번). 마을 울타리는 비스듬히 굽어 조각이 계단처럼 이어진다(그림 재디자인 때 굽은 조각으로 바꾼다).
             for (int i = 0; i < VillageLayout.FenceCount; i++)
             {
                 float x0 = VillageLayout.FenceRuns[i * 4], y0 = VillageLayout.FenceRuns[i * 4 + 1];
                 float x1 = VillageLayout.FenceRuns[i * 4 + 2], y1 = VillageLayout.FenceRuns[i * 4 + 3];
-                if (Mathf.Approximately(y0, y1))
-                    for (float x = Mathf.Min(x0, x1) + 0.5f; x < Mathf.Max(x0, x1); x += 1f) Place("village.fence", x, y0, OrderStanding);
-                else
-                    for (float y = Mathf.Min(y0, y1) + 0.5f; y < Mathf.Max(y0, y1); y += 1f) Place("village.fence.side", x0, y, OrderStanding);
+                float dx = x1 - x0, dy = y1 - y0;
+                bool across = Mathf.Abs(dx) >= Mathf.Abs(dy);
+                int pieces = Mathf.Max(1, Mathf.RoundToInt(Mathf.Sqrt(dx * dx + dy * dy)));
+                for (int k = 0; k < pieces; k++)
+                {
+                    float t = (k + 0.5f) / pieces;
+                    Place(across ? "village.fence" : "village.fence.side", x0 + dx * t, y0 + dy * t, OrderStanding);
+                }
             }
 
             // 이웃 집: 오두막 그림에 색만 입힌 임시 그림(집마다 새 그림이 들어오기 전까지). 내 집(오두막)과 헷갈리지 않게 색을 다르게.

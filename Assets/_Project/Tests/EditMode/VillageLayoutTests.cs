@@ -72,11 +72,11 @@ namespace BrambleSong.Tests
             for (int i = 0; i < VillageLayout.SpotCount; i++)
             {
                 var f = VillageLayout.Footprint((VillageSpot)i);
-                var fence = (VillageSpot)i == VillageSpot.Ranch ? VillageLayout.RanchFence : VillageLayout.TownFence;
-                Assert.IsTrue(Contains(fence, f), (VillageSpot)i + " 울타리 안");
+                if ((VillageSpot)i == VillageSpot.Ranch) Assert.IsTrue(Contains(VillageLayout.RanchFence, f), "헛간은 목장 울타리 안");
+                else Assert.IsTrue(InTown(f), (VillageSpot)i + " 마을 울타리 안");
                 Assert.LessOrEqual(f.YMax + 3f, VillageLayout.HalfHeight, "건물 지붕까지 세계 안");
             }
-            foreach (var h in VillageLayout.Houses) Assert.IsTrue(Contains(VillageLayout.TownFence, h), "이웃 집은 마을 울타리 안");
+            foreach (var h in VillageLayout.Houses) Assert.IsTrue(InTown(h), "이웃 집은 마을 울타리 안");
         }
 
         [Test]
@@ -127,7 +127,14 @@ namespace BrambleSong.Tests
             // 문 틈(울타리 두께를 뺀 폭)은 넉넉한 몸 두 개가 엇갈릴 만큼 넓다(끼임 지적).
             float open = VillageLayout.GateHalf * 2 - VillageLayout.FenceHalfThickness * 2;
             Assert.GreaterOrEqual(open, VillageRoominess.RoomyRadius * 4);
-            Assert.GreaterOrEqual(VillageLayout.MainHalf * 2, VillageRoominess.RoomyRadius * 4, "큰길도 둘이 엇갈릴 폭");
+            Assert.GreaterOrEqual(VillageLayout.SpokeHalf * 2, VillageRoominess.RoomyRadius * 2.5f, "갈래 길도 넉넉한 몸보다 넓다");
+        }
+
+        /// <summary>밑동 네 귀퉁이와 지붕 위 끝(약 3타일)까지 마을 울타리 안인지.</summary>
+        private static bool InTown(TileRect f)
+        {
+            return VillageLayout.InsideTown(f.X, f.Y) && VillageLayout.InsideTown(f.XMax, f.Y)
+                && VillageLayout.InsideTown(f.X, f.Y + 3f) && VillageLayout.InsideTown(f.XMax, f.Y + 3f);
         }
 
         private static bool Contains(TileRect outer, TileRect inner)
@@ -178,24 +185,37 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void StreetsCrossAtPlazaAndMakeBlocks()
+        public void RingRoadCirclesTreePlazaAndSpokesReachGates()
         {
-            // 마을 길 구획(12-21 사용자 "길 구획이 마을 같지 않다"): 돌 큰길 십자가 광장에서 만나고, 흙 골목이 네 구획을 두른다.
-            for (float y = VillageLayout.TownFence.Y + 0.3f; y <= VillageLayout.NorthStreetY; y += 0.2f)
-                Assert.IsTrue(VillageLayout.IsOnPath(VillageLayout.MainStreetX, y), "남북 큰길 " + y);
-            for (float x = VillageLayout.WestLaneX; x <= VillageLayout.TownFence.XMax; x += 0.2f)
-                Assert.IsTrue(VillageLayout.IsOnPath(x, VillageLayout.MainStreetY), "동서 큰길 " + x);
-            for (float x = VillageLayout.WestLaneX; x <= VillageLayout.EastLaneX; x += 0.2f)
+            // 마을 6판(12-21 사용자 "마을 구조 자체가 마을처럼 안 보인다"): 큰 나무 잔디 광장을 고리 길이 한 바퀴 감싸고,
+            // 갈래 길이 남쪽 문(서식지)·동쪽 문(목장)까지 끊기지 않고 이어진다. 광장 가운데는 길이 아닌 잔디다.
+            for (int i = 0; i < 72; i++)
             {
-                Assert.IsTrue(VillageLayout.IsOnPath(x, VillageLayout.NorthStreetY), "윗길 " + x);
-                Assert.IsTrue(VillageLayout.IsOnPath(x, VillageLayout.SouthStreetY), "아랫길 " + x);
+                double a = i * 2 * System.Math.PI / 72;
+                float x = VillageLayout.PlazaX + VillageLayout.RingRX * (float)System.Math.Cos(a);
+                float y = VillageLayout.PlazaY + VillageLayout.RingRY * (float)System.Math.Sin(a);
+                Assert.IsTrue(VillageLayout.IsOnPath(x, y), "고리 길 " + i);
+                Assert.IsFalse(VillageLayout.InPlaza(x, y, 0f), "고리 길은 잔디 광장 밖 " + i);
             }
-            for (float y = VillageLayout.SouthStreetY; y <= VillageLayout.NorthStreetY; y += 0.2f)
+            Assert.IsFalse(VillageLayout.IsOnPath(VillageLayout.PlazaX + 1.5f, VillageLayout.PlazaY), "광장 안은 잔디");
+            Assert.IsTrue(VillageLayout.IsOnPath(VillageLayout.SouthGateX, VillageLayout.TownBottomY), "남쪽 문에 길");
+            Assert.IsTrue(VillageLayout.IsOnPath(2.5f, VillageLayout.EastGateY), "동쪽 문에 길");
+            float ex = VillageLayout.Exit.CenterX, ey = VillageLayout.Exit.YMax;
+            Assert.IsTrue(VillageLayout.IsOnPath(ex, ey), "출구까지 길");
+        }
+
+        [Test]
+        public void TownFenceBendsWithTheLand()
+        {
+            // 마을 울타리는 반듯한 네모가 아니라 굽는다: 가로·세로가 아닌 비스듬한 줄이 여럿 있다.
+            int slanted = 0;
+            for (int i = 0; i < VillageLayout.FenceCount; i++)
             {
-                Assert.IsTrue(VillageLayout.IsOnPath(VillageLayout.WestLaneX, y), "서쪽 골목 " + y);
-                Assert.IsTrue(VillageLayout.IsOnPath(VillageLayout.EastLaneX, y), "동쪽 골목 " + y);
+                float dx = VillageLayout.FenceRuns[i * 4 + 2] - VillageLayout.FenceRuns[i * 4];
+                float dy = VillageLayout.FenceRuns[i * 4 + 3] - VillageLayout.FenceRuns[i * 4 + 1];
+                if (System.Math.Abs(dx) > 0.5f && System.Math.Abs(dy) > 0.5f) slanted++;
             }
-            Assert.IsTrue(VillageLayout.InPlaza(VillageLayout.MainStreetX, VillageLayout.MainStreetY, 0f), "큰길이 광장에서 만난다");
+            Assert.GreaterOrEqual(slanted, 6);
         }
 
         [Test]

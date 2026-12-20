@@ -139,11 +139,11 @@ namespace BrambleSong.Tests
         [Test]
         public void WallStillStopsHeadOn()
         {
-            // 곧은 벽(마을 서쪽 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
-            var fence = VillageLayout.TownFence;
-            float x = fence.X + 1.0f, y = -6.0f, y0 = y;
-            Walk(ref x, ref y, -0.08f, 0f, 60, null);
-            Assert.Greater(x, fence.X);
+            // 곧은 벽(목장 동쪽 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
+            var fence = VillageLayout.RanchFence;
+            float x = fence.XMax - 1.0f, y = 0f, y0 = y;
+            Walk(ref x, ref y, 0.08f, 0f, 60, null);
+            Assert.Less(x, fence.XMax);
             Assert.AreEqual(y0, y, 0.001f);
         }
     }

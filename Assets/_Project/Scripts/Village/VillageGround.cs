@@ -1,4 +1,4 @@
-// 역할: 마을 땅 그림 한 장(돌 큰길·흙 골목·우물 돌 광장·개울·목장 연못)을 배치 표(VillageLayout)의 모양대로 칠해 잔디 바닥 위에 깐다.
+// 역할: 마을 땅 그림 한 장(흙길·잔디 광장 돌 테·개울·목장 연못)을 배치 표(VillageLayout)의 모양대로 칠해 잔디 바닥 위에 깐다.
 // 붙이는 곳: 마을 화면(VillageScreen.BuildStatic)이 "Ground" 오브젝트를 만들어 붙인다. 화면이 지워질 때 텍스처도 지운다.
 // 왜: 마을 3판은 길이 반듯한 네모 타일이라 "특색 없고 다 사각"이라는 지적을 받았다. 굽은 길·타원 광장·개울은
 //     타일 몇 장으로 이음매 없이 만들기 어려워, 서식지 땅(HabitatTerrain)처럼 들어올 때 한 번 칠한다(약 10ms).
@@ -19,6 +19,9 @@ namespace BrambleSong.Village
         private static readonly Color32 W1 = Hex(0x2d5a6b), W2 = Hex(0x3f7f88), W3 = Hex(0x6aa8a4), W4 = Hex(0xa8d4c4);
         private static readonly Color32 S1 = Hex(0x4a4548), S2 = Hex(0x6b6462), S3 = Hex(0x8f877e), S4 = Hex(0xb5ab9c), S5 = Hex(0xd6ccba), C0 = Hex(0xefe6d0);
         private static readonly Color32 G3 = Hex(0x5a8a52), G4 = Hex(0x82a862);
+
+        /// <summary>잔디 광장 둘레 돌 테 두께(타일).</summary>
+        private const float PlazaCurb = 0.2f;
 
         // 칠하는 땅 종류(칸마다 하나).
         private const byte None = 0, Dirt = 1, Stone = 2, Water = 3, Paved = 4;
@@ -43,7 +46,7 @@ namespace BrambleSong.Village
             float ox = w / 2f, oy = h / 2f;
             var kind = new byte[w * h];
 
-            // 1) 개울·연못 → 2) 흙길 → 3) 돌 큰길 → 4) 돌 광장 순서로 덮는다(광장이 큰길 끝을 덮어 이음매가 안 보인다).
+            // 1) 개울·연못 → 2) 흙길 → 3) 돌 길(6판은 없음) → 4) 잔디 광장 돌 테 순서로 덮는다.
             Stamp(kind, w, h, ox, oy, ppu, VillageLayout.StreamSamples, Water);
             FillEllipse(kind, w, h, ox, oy, ppu, VillageLayout.PondX, VillageLayout.PondY, VillageLayout.PondRX, VillageLayout.PondRY, Water);
             Stamp(kind, w, h, ox, oy, ppu, VillageLayout.PathSamples, Dirt);
@@ -52,7 +55,11 @@ namespace BrambleSong.Village
             int py0 = Mathf.FloorToInt(oy + (VillageLayout.PlazaY - VillageLayout.PlazaRY * 1.1f) * ppu), py1 = Mathf.CeilToInt(oy + (VillageLayout.PlazaY + VillageLayout.PlazaRY * 1.1f) * ppu);
             for (int y = Mathf.Max(0, py0); y < Mathf.Min(h, py1); y++)
                 for (int x = Mathf.Max(0, px0); x < Mathf.Min(w, px1); x++)
-                    if (VillageLayout.InPlaza((x + 0.5f - ox) / ppu, (y + 0.5f - oy) / ppu, 0f)) kind[y * w + x] = Stone;
+                {
+                    // 잔디 광장은 잔디 그대로(투명) 두고, 둘레에만 돌 테를 두른다(고리 길과 잔디 섬 경계가 또렷하게).
+                    float tx = (x + 0.5f - ox) / ppu, ty = (y + 0.5f - oy) / ppu;
+                    if (VillageLayout.InPlaza(tx, ty, 0f) && !VillageLayout.InPlaza(tx, ty, -PlazaCurb)) kind[y * w + x] = Stone;
+                }
 
             var px = new Color32[w * h];
             for (int y = 0; y < h; y++)
