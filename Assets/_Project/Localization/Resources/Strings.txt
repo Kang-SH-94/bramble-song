@@ -1674,3 +1674,4 @@ help.name.band_timing	누른 때와 흔들림	Timing and wobble	押したタイ�
 help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
 help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
+pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？
