@@ -10,6 +10,7 @@ static class Report
 {
     public static bool HarpAtWorkshop1, ReleaseWhenFull;
     public static double HarpPathCoinScale = 1;
+    public static bool UseNews = true;
     public static bool RealRanch = true; // 기본은 진짜 목장 일 규칙(부품 값이 게임에 들어가 목장 일 없이는 건물이 막힌다)
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
@@ -24,7 +25,7 @@ static class Report
             RealRanchWork.NoRawBy.Clear(); RealRanchWork.NoWorkerBy.Clear();
             for (int r = 0; r < runs; r++)
             {
-                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? (RealRanch ? new RealRanchWork() : new RanchWorkModel()) : null, HarpAtWorkshop1 = HarpAtWorkshop1, HarpPathCoinScale = HarpPathCoinScale, ReleaseWhenFull = ReleaseWhenFull };
+                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? (RealRanch ? new RealRanchWork() : new RanchWorkModel()) : null, HarpAtWorkshop1 = HarpAtWorkshop1, HarpPathCoinScale = HarpPathCoinScale, ReleaseWhenFull = ReleaseWhenFull, UseNews = UseNews };
                 var sim = new Sim(persona, cfg, 1000 + r);
                 sim.Run(days);
                 sims.Add(sim);
@@ -70,6 +71,10 @@ static class Report
             sb.AppendLine("- 레벨은 됐는데 조건에 막힌 날: 판마다 평균 " + perRun.ToString("0.0") + "일 — " + string.Join(", ", blocked.Select(g => g.Key + " " + g.Count() + "번")));
         }
         // 도감.
+        // 처음 7일 하루 새 종 수(날마다 중앙값): 새 라비를 빨리 만나는지(사용자 12-21 "새 것을 빨리 경험").
+        sb.AppendLine("- 처음 7일 하루 새 종: " + string.Join(" / ", Enumerable.Range(0, Math.Min(7, days)).Select(d => Med(sims.Select(s => s.Days[d].Species - (d > 0 ? s.Days[d - 1].Species : 0)).ToList()).ToString())) + (sims[0].NewsVisits > 0 || UseNews ? " (소식 보고 간 나들이 판마다 평균 " + sims.Average(x => x.NewsVisits).ToString("0.0") + "번)" : ""));
+        sb.AppendLine("- 목장 가득: 결과 창 바꾸기 판마다 평균 " + sims.Average(x => x.SwapCount).ToString("0.0") + "번, 겹치는 라비가 없어 마을에서 직접 판 것 " + sims.Average(x => x.ManualSellCount).ToString("0.0") + "번");
+        sb.AppendLine("- ★3+ 목장 산물 30일(받음/씀 중앙): 솜털 " + Med(sims.Select(x => x.MatIn[(int)CraftMaterial.Down]).ToList()) + "/" + Med(sims.Select(x => x.MatOut[(int)CraftMaterial.Down]).ToList()) + ", 비늘 " + Med(sims.Select(x => x.MatIn[(int)CraftMaterial.Scale]).ToList()) + "/" + Med(sims.Select(x => x.MatOut[(int)CraftMaterial.Scale]).ToList()) + ", 노래 결정 " + Med(sims.Select(x => x.MatIn[(int)CraftMaterial.SongCrystal]).ToList()) + "/" + Med(sims.Select(x => x.MatOut[(int)CraftMaterial.SongCrystal]).ToList()));
         sb.AppendLine("- 친구 종 수: " + string.Join(", ", new[] { 1, 3, 7, 14, days }.Where(d => d <= days).Distinct().Select(d => d + "일 " + Med(sims.Select(s => s.Days[d - 1].Species).ToList()))));
         // 같은 라비 반복과 헛걸음.
         int attempts = sims.Sum(s => s.Days.Sum(d => d.Attempts));
