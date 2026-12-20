@@ -1696,6 +1696,7 @@ tutorial.once.trace	흔적을 찾았어요!\n@- 흔적은 라비의 단서\n어�
 tutorial.once.time	구역을 옮기면 시간이 흘러요.\n@- 하루는 아침 · 낮 · 저녁 · 밤\n구역을 옮기거나 지도에서 서식지를 고를 때마다 시간대가 하나 지나요.\n@- 밤이 지나면 하루 끝\n시간대마다 나오는 라비가 달라요. 어디로 갈지 골라서 움직여요.	Time passes when you change areas.\n@- Morning · Day · Evening · Night\nEach time you move to another area or pick a habitat on the map, one time slot passes.\n@- After night, the day ends\nDifferent Labi appear at different times. Choose where to go.	区域を移ると時間が進みます。\n@- 一日は朝・昼・夕方・夜\n区域を移ったり地図で生息地を選ぶたびに、時間帯が一つ進みます。\n@- 夜が過ぎると一日終わり\n時間帯ごとに出るラビが違います。どこへ行くか選んで動きましょう。	换区域时时间会流逝。\n@- 一天分早上·白天·傍晚·夜晚\n每次换区域或在地图上选择栖息地，时段就会过去一个。\n@- 夜晚过后一天结束\n每个时段出现的拉比不同。选好去哪里再行动。
 help.name.trace	흔적	Traces	痕跡	踪迹
 help.name.time	시간대	Time of day	時間帯	时段
+gate.need.boulder_strong	무거운 바위예요. 힘센 동료({0})가 있으면 밀 수 있어요.	A heavy boulder. A strong companion ({0}) could push it.	重い岩です。力持ちの仲間({0})がいれば押せます。	沉重的岩石。有力气大的伙伴({0})就能推开。
 ranch.part.plank	다듬은 판	Planed Plank	削った板	刨光木板
 ranch.part.reedcord	갈대 줄	Reed Cord	葦の紐	芦苇绳
 ranch.part.resostone	공명돌	Resonant Stone	共鳴石	共鸣石
