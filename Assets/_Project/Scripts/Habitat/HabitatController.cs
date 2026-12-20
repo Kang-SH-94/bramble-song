@@ -332,7 +332,7 @@ namespace BrambleSong
             var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side || arrival == ZoneExitKind.Back ? 0.5f : 1.5f));
             // 쉬고 깨어나면 쉬던 덤불(뭍 칸) 곁에 선다.
             if (restSpot >= 0) start = new Vector2(Habitat.Spots[restSpot].X + 0.5f, Habitat.Spots[restSpot].Y + 0.5f);
-            Player = Actor.Create(transform, "Player", "player", start, "s");
+            Player = Actor.Create(transform, "Player", ShepherdArt.Base, start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
             CompanionMusic = new CompanionMusic(this, save, root.StoreSave);
@@ -2208,7 +2208,7 @@ namespace BrambleSong
         private string HeldAction(Instrument i)
         {
             string act = ActionOf(i, InstrumentVersionRules.Current(save, i));
-            return SpriteRegistry.HasFrame("player", act) ? act : ActionOf(i);
+            return SpriteRegistry.HasFrame(ShepherdArt.Base, act) ? act : ActionOf(i);
         }
 
         public static string ActionOf(Instrument i, int grade)

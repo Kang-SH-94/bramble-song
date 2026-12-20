@@ -73,7 +73,7 @@ namespace BrambleSong.Village
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
             seatKeys.Clear();
-            seatKeys.Add("player");
+            seatKeys.Add(ShepherdArt.Base);
             for (int i = 0; i < concert.Members.Count && i < BandRules.MaxSeats; i++)
                 seatKeys.Add("monster." + concert.Members[i].SpeciesId + (concert.Members[i].IsVariant ? ".variant" : ""));
         }

@@ -319,7 +319,7 @@ namespace BrambleSong.Village
 
         private void SpawnPlayer()
         {
-            var sr = Place("player", VillageLayout.SpawnX, VillageLayout.SpawnY, OrderStanding);
+            var sr = Place(ShepherdArt.Base, VillageLayout.SpawnX, VillageLayout.SpawnY, OrderStanding);
             sr.gameObject.name = "Player";
             walker = sr.gameObject.AddComponent<VillageWalker>();
             walker.Setup(decor);
