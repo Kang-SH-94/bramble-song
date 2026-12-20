@@ -67,7 +67,12 @@ namespace BrambleSong.Logic
         public static TutorialArtScene For(string textKey)
         {
             TutorialArtScene s;
-            return textKey != null && table.TryGetValue(textKey, out s) ? s : null;
+            if (textKey == null) return null;
+            if (table.TryGetValue(textKey, out s)) return s;
+            // 나눈 장("카드.p2")에 따로 장면이 없으면 카드 첫 장 장면을 그대로 쓴다(장마다 그림을 새로 그리지 않아도 되게).
+            int dot = textKey.LastIndexOf(".p", System.StringComparison.Ordinal);
+            if (dot > 0 && table.TryGetValue(textKey.Substring(0, dot), out s)) return s;
+            return null;
         }
 
         public static IEnumerable<string> Keys { get { return table.Keys; } }

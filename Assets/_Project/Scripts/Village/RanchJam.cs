@@ -70,7 +70,7 @@ namespace BrambleSong.Village
             {
                 // 포커스를 잃거나 창이 열리거나 멀리 가면 멈춘다(소리 예약은 멈췄다 이어 붙일 수 없다).
                 for (int i = 0; i < seatedCount; i++) if (seated[i] != null) seated[i].SetJamBeat(player.SeatLit(i));
-                if (root.FocusPaused || busy() || !penRect.ContainsWithMargin(pos.x, pos.y, stopMargin))
+                if (root.FocusPaused || busy() || !penRect.ContainsWithMargin(pos.x, pos.y, stopMargin) || !JamSpotInView(root, RanchJamRules.StopViewMargin))
                 {
                     player.Stop();
                     EndJam(false);
@@ -86,11 +86,23 @@ namespace BrambleSong.Village
 
             if (root.FocusPaused || busy() || walker.InputLocked || RanchJamRules.RolledToday(ctx.Save)) return;
             if (!penRect.ContainsWithMargin(pos.x, pos.y, startMargin)) return;
+            // 합주 자리가 화면에 보일 때만 시작한다(보이지 않는 곳에서 노래만 들리던 버그). 오늘 굴림도 안 쓴다.
+            if (!JamSpotInView(root, RanchJamRules.StartViewMargin)) return;
             CollectPen();
             // 날짜와 목장 라비 수로 씨앗을 정한다: 같은 저장이면 같은 결과(버그 재현용, 다시 들어와도 다시 굴려지지 않는다).
             var random = new SeededRandom(ctx.Save.Day * 7919 + ctx.Save.Ranch.Count * 131 + 17);
             if (RanchJamRules.Roll(ctx.Save, pen.Count, random)) StartJam();
             else if (RanchJamRules.RolledToday(ctx.Save)) ctx.Root.StoreSave();
+        }
+
+        /// <summary>합주 자리(울타리 가운데)가 세계 카메라 화면 안(margin 비율)에 있는지.</summary>
+        private static bool JamSpotInView(GameRoot root, float margin)
+        {
+            var cam = root.WorldCamera;
+            if (cam == null) return false;
+            var penRect = VillageLayout.Pen;
+            var v = cam.WorldToViewportPoint(new Vector3(penRect.CenterX, penRect.Y + penRect.H * 0.5f, 0f));
+            return RanchJamRules.InView(v.x, v.y, margin);
         }
 
         /// <summary>지금 울타리 안에 있는 라비(따라다니는 동료 빼고)를 모은다. 합주를 정할 때 한 번만 부른다.</summary>

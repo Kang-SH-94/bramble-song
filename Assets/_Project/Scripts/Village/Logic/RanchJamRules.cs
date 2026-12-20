@@ -36,6 +36,20 @@ namespace BrambleSong.Logic
 
         /// <summary>목장에 처음 다가간 날 합주가 열릴 확률. 매일 보면 이벤트 느낌이 사라지고, 너무 드물면 힌트 구실을 못 한다.</summary>
         public const double Chance = 0.35;
+
+        /// <summary>합주 자리(울타리 가운데)가 화면 가장자리에서 이만큼(화면 비율) 안에 들어와야 시작한다.</summary>
+        public const float StartViewMargin = 0.1f;
+        /// <summary>합주 자리가 화면 밖으로 이만큼(화면 비율) 넘게 나가면 멈춘다. 시작보다 넉넉해 가장자리에서 켜졌다 꺼졌다 하지 않는다.</summary>
+        public const float StopViewMargin = -0.15f;
+
+        /// <summary>
+        /// 화면 위치(0~1 비율, 카메라 viewport)가 margin 안쪽인지. 합주는 플레이어가 목장을 보고 있을 때만 울린다
+        /// (버그: 목장 울타리 옆이라도 합주 자리가 화면 밖이면 그림 없이 노래만 들렸다. 목장을 오른쪽으로 넓히며 더 잦아짐).
+        /// </summary>
+        public static bool InView(float viewX, float viewY, float margin)
+        {
+            return viewX >= margin && viewX <= 1f - margin && viewY >= margin && viewY <= 1f - margin;
+        }
         public const int MinMembers = 2;
         /// <summary>무대(최대 5자리)보다 하나 적게: 목장 합주는 즉흥 모임이라 무대보다 작게 들린다.</summary>
         public const int MaxMembers = 4;

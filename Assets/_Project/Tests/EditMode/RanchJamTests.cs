@@ -119,5 +119,23 @@ namespace BrambleSong.Tests
             Assert.IsEmpty(heard, "두 번째로 들으면 새 힌트가 아니다");
             Assert.AreEqual(1, save.JamHints.Count, "같은 궁합 힌트는 하나만 둔다");
         }
-    }
+    
+        [Test]
+        public void JamStartsOnlyWhenItsSpotIsOnScreen()
+        {
+            // 버그 재현: 울타리 옆이지만 합주 자리가 화면 오른쪽 밖(1.3)이면 노래만 들렸다.
+            Assert.IsFalse(RanchJamRules.InView(1.3f, 0.5f, RanchJamRules.StartViewMargin));
+            Assert.IsFalse(RanchJamRules.InView(0.95f, 0.5f, RanchJamRules.StartViewMargin));
+            Assert.IsTrue(RanchJamRules.InView(0.6f, 0.4f, RanchJamRules.StartViewMargin));
+        }
+
+        [Test]
+        public void JamStopsWhenItsSpotLeavesTheScreen()
+        {
+            // 가장자리 근처는 계속 울리고(켜졌다 꺼짐 방지), 확실히 나가면 멈춘다.
+            Assert.IsTrue(RanchJamRules.InView(1.05f, 0.5f, RanchJamRules.StopViewMargin));
+            Assert.IsFalse(RanchJamRules.InView(1.3f, 0.5f, RanchJamRules.StopViewMargin));
+            Assert.Less(RanchJamRules.StopViewMargin, RanchJamRules.StartViewMargin);
+        }
+}
 }
