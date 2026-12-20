@@ -36,7 +36,7 @@ namespace BrambleSong.Controls
     {
         public static InputActionAsset Asset;
         public static InputActionMap Gameplay, Ui;
-        public static InputAction Move, Sneak, SwitchInstrument, Interact, Cheer, Instrument, Map, Party, Pause, Navigate, Confirm, Cancel, TabPrev, TabNext;
+        public static InputAction Move, Sneak, SwitchInstrument, Interact, Cheer, Instrument, Map, Party, GoHome, Pause, Navigate, Confirm, Cancel, TabPrev, TabNext;
         public static InputAction[] Play;
         public static InputAction[] Rhythm;
         public const int RhythmKeyTotal = 8;

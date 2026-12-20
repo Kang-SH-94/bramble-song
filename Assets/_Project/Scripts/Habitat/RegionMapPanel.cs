@@ -100,6 +100,10 @@ namespace BrambleSong
         private Rect homeRect;
         private bool clickedHome;
         private const int HomeRow = -2; // row 입력에서 "마을 줄"을 뜻하는 값
+        // 마을 줄은 따로 누르는 버튼(마우스·마을 키 H)이고 두 번 눌러야 간다. 방향키로는 마을 줄로 내려가지 않는다.
+        // 왜: 1구역에서 S로 내려가 E를 누르면 바로 마을로 가서, 지도를 보다 실수로 나들이가 끝났다(친구 테스트 12-20).
+        private readonly ConfirmTwice homeConfirm = new ConfirmTwice();
+        private bool HomeArmed { get { return homeSelected && homeConfirm.IsArmed(0, Time.realtimeSinceStartupAsDouble); } }
 
         private bool IsHere(HabitatId h, int z) { return inHabitat && h == hereHabitat && z == hereZone; }
 
@@ -114,10 +118,18 @@ namespace BrambleSong
         public RegionMapCommand Update(SaveData save, int nextSlot)
         {
             int tab = clickedTab, row = clickedRow;
-            if (clickedHome) row = HomeRow;
+            bool homeAllowed = inHabitat && HabitatUnlockRules.IsOpen(save, Theme);
+            bool homePress = homeAllowed && (clickedHome || PlayInput.GoHome);
             clickedTab = clickedRow = -1;
             clickedHome = false;
-            bool homeAllowed = inHabitat && HabitatUnlockRules.IsOpen(save, Theme);
+            if (homePress)
+            {
+                double now = Time.realtimeSinceStartupAsDouble;
+                if (homeSelected && homeConfirm.Press(0, now)) return RegionMapCommand.Home;
+                if (!homeSelected) { homeSelected = true; homeConfirm.Cancel(); homeConfirm.Press(0, now); }
+                AudioService.PlaySfx(SoundKeys.MapSelect);
+                return RegionMapCommand.None;
+            }
             int k = PlayInput.NotePressed;
             if (k >= 0 && k < ThemeCount) tab = k;
             var move = PlayInput.Move;
@@ -127,8 +139,7 @@ namespace BrambleSong
                 {
                     held = true;
                     if (Mathf.Abs(move.x) > Mathf.Abs(move.y)) tab = ((int)Theme + (move.x > 0 ? 1 : -1) + ThemeCount) % ThemeCount;
-                    else if (homeSelected) row = move.y > 0 ? 0 : HomeRow; // 마을 줄에서 위 = 1구역
-                    else if (move.y < 0 && Zone == 0 && homeAllowed) row = HomeRow; // 1구역에서 아래 = 마을 줄
+                    else if (homeSelected) row = Zone; // 마을 버튼을 고른 채 방향키 = 지역 목록으로 돌아감
                     else row = Mathf.Clamp(Zone + (move.y > 0 ? 1 : -1), 0, ZoneRules.ZonesPerHabitat - 1); // 위 = 더 깊은 지역
                 }
             }
@@ -153,7 +164,13 @@ namespace BrambleSong
             if (!homeAllowed) homeSelected = false;
             if (PlayInput.Interact || PlayInput.Confirm)
             {
-                if (homeSelected) return RegionMapCommand.Home;
+                if (homeSelected)
+                {
+                    // E로도 마을 버튼을 확정할 수 있지만 두 번째 누름일 때만(첫 누름은 확인 안내).
+                    if (homeConfirm.Press(0, Time.realtimeSinceStartupAsDouble)) return RegionMapCommand.Home;
+                    AudioService.PlaySfx(SoundKeys.MapSelect);
+                    return RegionMapCommand.None;
+                }
                 if (CanTravel(save, nextSlot)) return RegionMapCommand.Travel;
                 AudioService.PlaySfx(SoundKeys.UiError);
             }
@@ -392,8 +409,12 @@ namespace BrambleSong
             var dot = new Rect(lineX - 5 * s, y + 11 * s, 12 * s, 12 * s);
             Hud.Fill(dot, UiSkin.Outline);
             Hud.Fill(new Rect(dot.x + s, dot.y + s, dot.width - 2 * s, dot.height - 2 * s), UiSkin.Accent);
+            // 버튼처럼 보이게: 글 + 오른쪽 끝 키 판(마을 키). 지역 줄과 달리 방향키로 오지 않는다.
             UiSkin.Label(new Rect(lineX + 16 * s, y + 9 * s, row.xMax - lineX - 26 * s, 16 * s),
-                Hud.Text("map.region.home", "마을"), Hud.Style(12, TextAnchor.UpperLeft, true), UiSkin.Text);
+                Hud.Text("map.region.home_button", "마을로 돌아가기"), Hud.Style(12, TextAnchor.UpperLeft, true), UiSkin.Text);
+            string hk = PlayInput.KeyName("GoHome");
+            float kw = Mathf.Max(22 * s, Hud.TextWidth(hk, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s);
+            Hud.KeyCap(row.xMax - kw - 8 * s, y + 7 * s, hk, "", ClickAction.None);
         }
 
         /// <summary>가 본 지역 줄 아래쪽: 만난 라비 칸(못 만난 종은 ?)과 재료 아이콘·이름.</summary>
@@ -493,7 +514,9 @@ namespace BrambleSong
             {
                 ok = true;
                 title = Hud.Text("map.region.home_title", "마을로 돌아가기");
-                sub = Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");
+                sub = HomeArmed
+                    ? Hud.Text("map.region.home_confirm", "한 번 더 누르면 나들이를 마치고 마을로 가요")
+                    : Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");
             }
             else if (IsHere(Theme, Zone))
             {
@@ -525,10 +548,10 @@ namespace BrambleSong
             UiSkin.Label(new Rect(r.x + 10 * s, r.y + 33 * s, r.width - 20 * s, 18 * s), sub, ss, UiSkin.Dim);
             if (ok)
             {
-                string key = PlayInput.KeyName("Interact");
+                string key = PlayInput.KeyName(homeSelected ? "GoHome" : "Interact");
                 string act = homeSelected ? Hud.Text("map.region.home_go", "돌아가기") : Hud.Text("map.region.go", "바로 가기");
                 float w = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s) + 5 * s + Hud.TextWidth(act, Hud.Style(11, TextAnchor.MiddleLeft));
-                Hud.KeyCap(r.center.x - w / 2, r.y + 58 * s, key, act, ClickAction.Interact);
+                Hud.KeyCap(r.center.x - w / 2, r.y + 58 * s, key, act, homeSelected ? ClickAction.GoHome : ClickAction.Interact);
             }
         }
 
