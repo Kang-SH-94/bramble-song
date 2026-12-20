@@ -246,5 +246,22 @@ namespace BrambleSong.Tests
             Assert.AreEqual(0, RanchWorkRules.Run(s), "남김만 있으면 쓰지 않는다");
             Assert.AreEqual(10, s.SongEnergy, "기운도 그대로");
         }
+
+        [Test]
+        public void StationRestsWhenWarehouseHasEnoughOfItsPart()
+        {
+            // 가상 테스트(12-21): 공명돌을 148개 만들고 5개만 썼다. 창고가 가득한 부품의 작업대는 쉬고 기운을 남긴다.
+            var s = Ranch(1, M(1, "squirrel"), M(2, "fox"));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.Saw), 1);
+            Give(s, CraftMaterial.Wood, 200);
+            Assert.AreEqual(RanchWorkRules.BuildResult.Ok, RanchWorkRules.Build(s, StationKind.CarryPost));
+            RanchWorkRules.Assign(s, RanchWorkRules.StationOf(s, StationKind.CarryPost), 2);
+            RanchWorkRules.AddPart(s, RanchPart.Plank, RanchWorkRules.PartStockCap - 1);
+            RanchWorkRules.GainEnergy(s, 30);
+            RanchWorkRules.Run(s);
+            Assert.AreEqual(RanchWorkRules.PartStockCap, RanchWorkRules.PartCount(s, RanchPart.Plank), "가득 차면 더 만들지 않는다");
+            Assert.AreEqual(RanchWorkRules.StationState.Full, RanchWorkRules.StateOf(s, RanchWorkRules.StationOf(s, StationKind.Saw)));
+            Assert.AreEqual(RanchWorkRules.EnergyCap - 2, s.SongEnergy, "남은 기운은 버리지 않는다");
+        }
     }
 }

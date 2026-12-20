@@ -117,7 +117,9 @@ namespace BrambleSong.Logic
         /// <summary>목장에 둘 수 있는 괴물 수.</summary>
         public static int RanchCapacity(int ranchLevel)
         {
-            return ranchLevel <= 1 ? 6 : ranchLevel == 2 ? 10 : 16;
+            // 8/14/20: 목장 일이 생겨 일꾼 라비도 목장 칸을 쓴다. 가상 테스트(12-21)에서 6/10/16이면
+            // 목장이 가득해 못 데려간 테이밍이 판마다 25~85번이었다.
+            return ranchLevel <= 1 ? 8 : ranchLevel == 2 ? 14 : 20;
         }
 
         /// <summary>목장 레벨마다 열리는 구역. 괴물마다 좋아하는 구역이 열려 있으면 기분이 좋아 수입이 는다.</summary>

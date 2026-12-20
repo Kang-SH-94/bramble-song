@@ -47,6 +47,11 @@ namespace BrambleSong.Logic
         public const int PointsPerCraft = 8;
         /// <summary>나르기 라비가 없으면 작업대 옆에 이만큼 쌓이면 멈춘다.</summary>
         public const int StockCapWithoutCarrier = 5;
+        /// <summary>
+        /// 창고에 같은 부품이 이만큼 있으면 그 작업대는 쉰다(가득). 가상 테스트(12-21): 공명돌을 148개 만들고 5개만 써서
+        /// 노래 기운이 쓸 데 없는 부품에 다 들어갔다. 멈춘 작업대 몫의 기운은 다른 작업대가 쓴다.
+        /// </summary>
+        public const int PartStockCap = 30;
 
         /// <summary>목장 단계별 작업대 자리 수(1·2·3단계 = 3·5·7). 4단계 이상은 7 그대로(새 지역 때 늘림).</summary>
         public static int SlotsFor(int ranchLevel)
@@ -326,6 +331,7 @@ namespace BrambleSong.Logic
             if (st.WorkerId == 0 || StarsAt(s, st) <= 0) return StationState.Empty;
             if (IsHungry(s, st.WorkerId)) return StationState.Hungry;
             if (!HasCarrier(s) && st.Stock >= StockCapWithoutCarrier) return StationState.Full;
+            if (PartCount(s, r.Out) + st.Stock >= PartStockCap) return StationState.Full;
             if (s.MaterialCount(r.InMaterial) - ReserveOf(s, r.InMaterial) < r.InAmount || PartCount(s, r.InPart) < r.InPartAmount) return StationState.NoInput;
             return StationState.Working;
         }

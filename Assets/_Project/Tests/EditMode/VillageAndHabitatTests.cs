@@ -116,8 +116,8 @@ namespace BrambleSong.Tests
         {
             CollectionAssert.DoesNotContain(BuildingRules.OpenAreas(1), RanchArea.Water);
             CollectionAssert.Contains(BuildingRules.OpenAreas(2), RanchArea.Water);
-            Assert.AreEqual(6, BuildingRules.RanchCapacity(1));
-            Assert.AreEqual(16, BuildingRules.RanchCapacity(3));
+            Assert.AreEqual(8, BuildingRules.RanchCapacity(1));
+            Assert.AreEqual(20, BuildingRules.RanchCapacity(3));
         }
 
         [Test]
