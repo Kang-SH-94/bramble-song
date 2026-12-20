@@ -52,7 +52,9 @@ namespace BrambleSong.Logic
                     if (n == 1) return Cost(15, M(CraftMaterial.Wood, 3), M(CraftMaterial.Reed, 2));
                     // 공방 2레벨은 하프를 여는 단계라(샘가에 가기 전에 필요) 목장 재료를 받지 않는다:
                     // 비늘은 늪·동굴 라비가 만들어서, 받으면 샘가 → 늪으로 가는 길이 막힌다(HabitatUnlockRulesTests.KeyInstrumentIsReadyBeforeHabitat).
-                    if (n == 2) return Cost(60, M(CraftMaterial.Wood, 14), M(CraftMaterial.Reed, 10));
+                    // 멜은 60 → 30(가상 플레이테스트 12-21): 하루 벌이가 적은 사람(12~40멜)은 Lv3이 된 뒤에도
+                    // 공방 2 + 하프 멜(95)을 모으느라 샘가가 4~12일 늦게 열려 같은 빈터 라비만 잡았다(친구 테스트 3일째 헛날).
+                    if (n == 2) return Cost(30, M(CraftMaterial.Wood, 14), M(CraftMaterial.Reed, 10));
                     return Cost(150, M(CraftMaterial.Wood, 26), M(CraftMaterial.Reed, 20), M(CraftMaterial.Scale, 6), M(CraftMaterial.SongCrystal, 3));
                 case BuildingId.Nursery:
                     if (n == 1) return Cost(50, M(CraftMaterial.Moss, 6), M(CraftMaterial.Reed, 4));
@@ -116,11 +118,18 @@ namespace BrambleSong.Logic
             return i == Instrument.Drum ? 1 : i == Instrument.Harp ? 2 : 0;
         }
 
+        /// <summary>
+        /// 샘가로 가는 길(공방 2 + 하프)에 드는 멜 합의 상한. 테스트가 지킨다(BuildingRulesTests.SpringPathIsCheap).
+        /// 가상 플레이테스트(tools/PlaySim)에서 50멜 안이면 대충 하는 사람도 Lv3 무렵 샘가가 열렸다.
+        /// </summary>
+        public const int SpringPathCoinsMax = 50;
+
         public static BuildCost InstrumentCost(Instrument i)
         {
             if (i == Instrument.Drum) return Cost(10, M(CraftMaterial.Wood, 3), M(CraftMaterial.Stone, 2));
-            // 북은 튜토리얼 악기라 예전 값 그대로. 하프는 재화 개편으로 조금 올렸다(샘가 가기 전 공방 2와 함께 모으는 목표).
-            if (i == Instrument.Harp) return Cost(35, M(CraftMaterial.Wood, 6), M(CraftMaterial.Reed, 6));
+            // 북은 튜토리얼 악기라 예전 값 그대로. 하프는 샘가 가기 전 공방 2와 함께 모으는 목표라, 둘을 합쳐
+            // SpringPathCoinsMax 안으로 둔다(가상 플레이테스트 12-21: 95멜이면 샘가가 며칠씩 막혔다. 35 → 18).
+            if (i == Instrument.Harp) return Cost(18, M(CraftMaterial.Wood, 6), M(CraftMaterial.Reed, 6));
             return Cost(0);
         }
 

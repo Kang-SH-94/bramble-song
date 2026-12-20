@@ -9,6 +9,25 @@ namespace BrambleSong.Tests
     public class MonsterRosterTests
     {
         [Test]
+        public void FirstHabitatHasLabiInEveryTimeAndWeather()
+        {
+            // 가상 플레이테스트(12-21): 빈터 밤에 나올 라비가 0종이라 첫 서식지 저녁·밤이 헛걸음이었다.
+            // 처음 열리는 서식지는 Lv1 1구역에서 어느 시간대·날씨에도 숨을 라비가 하나 이상 있어야 한다.
+            foreach (TimeSlot t in System.Enum.GetValues(typeof(TimeSlot)))
+                foreach (Weather w in System.Enum.GetValues(typeof(Weather)))
+                {
+                    var ctx = new VisitContext { Day = 5, Time = t, Weather = w, Zone = 0, ShepherdLevel = 1 };
+                    int n = 0;
+                    foreach (var s in MonsterCatalog.All.Values)
+                    {
+                        var why = EncounterRules.Eligibility(s, HabitatId.Glade, ctx);
+                        if (why != null && why.Count == 0) n++;
+                    }
+                    Assert.Greater(n, 0, "빈터 " + t + " " + w);
+                }
+        }
+
+        [Test]
         public void RosterHasThirtyOneSpeciesSpreadOverEveryHabitat()
         {
             Assert.AreEqual(48, MonsterCatalog.All.Count); // 31종 + 흔적 우두머리 4종(12-18) + 별빛 숲 13종(12-20)

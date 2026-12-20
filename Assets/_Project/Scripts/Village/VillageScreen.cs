@@ -795,12 +795,16 @@ namespace BrambleSong.Village
             }
         }
 
+        private readonly NextGoalHud nextGoal = new NextGoalHud();
+
         private void DrawHud(Rect view, float s)
         {
             // 날짜·멜·재료를 아이콘 칸으로 나눠 그린다 (VillageTopBar 한곳).
             var bar = topBar.Draw(view, s, ctx.Save);
             // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
-            ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
+            var lv = ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
+            // 다음 목표 한 줄: 목동 레벨 칸 바로 아래(할 일을 몰라 헤맨 소감, 12-20). 건물 창이 열려 있으면 창이 가리므로 숨긴다.
+            if (openPanel == null && !DexPanel.IsOpen) nextGoal.Draw(lv.x, lv.yMax + 4 * s, s, ctx.Save);
         }
 
         private void OnOutfitChanged()
