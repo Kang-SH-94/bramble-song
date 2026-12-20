@@ -834,6 +834,18 @@ namespace BrambleSong
         /// E로 덤불 하나를 살핀다. 재료·흔적은 바로 얻는다(줍기 동작). 라비가 숨은 덤불이면 흔들리기만 하고
         /// 악기 키로 좋아하는 악기를 들려 달라고 알린다(달래기는 연주로 하는 게임의 중심이라 그대로 둔다).
         /// </summary>
+        // 숨는 곳 종류(SpotKind 차례: 덤불·물가·나뭇가지·바위 틈)마다 안내 글 키.
+        // 왜: 나무 위 자리에도 "덤불"이라고 떠서 헷갈렸다(사용자 테스트 12-20).
+        private static readonly string[] SpotListenKeys = { "habitat.prompt.listen", "habitat.prompt.listen.water", "habitat.prompt.listen.branch", "habitat.prompt.listen.crevice" };
+        private static readonly string[] SpotSearchKeys = { "habitat.prompt.bush", "habitat.prompt.bush.water", "habitat.prompt.bush.branch", "habitat.prompt.bush.crevice" };
+        private static readonly string[] SpotHiddenKeys = { "habitat.bush_hidden", "habitat.bush_hidden.water", "habitat.bush_hidden.branch", "habitat.bush_hidden.crevice" };
+
+        private static string SpotKey(string[] keys, SpotKind kind)
+        {
+            int k = (int)kind;
+            return k >= 0 && k < keys.Length ? keys[k] : keys[0];
+        }
+
         private void InspectBush(BushSpot b)
         {
             if (b.TargetId != null && !b.Done)
@@ -841,7 +853,7 @@ namespace BrambleSong
                 // 숨은 라비 덤불에서 E를 누르면 바로 악기를 꺼낸다. 흔들기만 하고 R을 다시 누르게 하면 템포가 끊겼다.
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f, 0.05f);
                 b.RustleUntil = Elapsed + 0.6f;
-                SayAt(Hud.Text("habitat.bush_hidden", "덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요."), TopOf(b.Renderer, b.Pos, 1.4f));
+                SayAt(Hud.Text(SpotKey(SpotHiddenKeys, b.Kind), "덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요."), TopOf(b.Renderer, b.Pos, 1.4f));
                 RaiseInstrument();
                 return;
             }
@@ -1695,8 +1707,8 @@ namespace BrambleSong
             var reach = NearestReachBush();
             if (reach != null)
                 return Prompt(HabitatPrompt.Bush, reach.TargetId != null && !reach.Done
-                    ? Hud.Text("habitat.prompt.listen", "덤불에 악기 들려주기")
-                    : Hud.Text("habitat.prompt.bush", "덤불 살피기"));
+                    ? Hud.Text(SpotKey(SpotListenKeys, reach.Kind), "덤불에 악기 들려주기")
+                    : Hud.Text(SpotKey(SpotSearchKeys, reach.Kind), "덤불 살피기"));
             var restBush = RestBush();
             if (restBush != null)
                 return Prompt(HabitatPrompt.Rest, Hud.Format("habitat.prompt.rest", "{0}까지 쉬기", HintText.TimeName((TimeSlot)RestSlotOf(restBush))));
