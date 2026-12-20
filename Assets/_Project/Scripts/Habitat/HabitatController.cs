@@ -266,6 +266,8 @@ namespace BrambleSong
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
             if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
+            // 튜토리얼 판에서 돌의 노래를 못 배웠으면 첫 서식지(빈터)에 노래하는 돌을 꼭 놓는다(배울 길이 사라지지 않게).
+            ctx.NeedStoneSong = habitatId == HabitatId.Glade && HabitatUnlockRules.StoneSongPending(save);
             visitCtx = ctx;
             // 별빛 숲(특수 구역): 들어온 서식지 난이도에 맞춘 라비를 따로 고른다(StarGroveRules.PlanVisit).
             Plan = InStarGrove ? StarGroveRules.PlanVisit(Habitat, ctx) : EncounterRules.Plan(Habitat, ctx);

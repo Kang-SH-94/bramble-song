@@ -59,6 +59,11 @@ namespace BrambleSong.Logic
         public bool ForceMeteor;
         /// <summary>이 지역에서 흔적을 읽은 라비. 고를 때 무게가 TraceRestRules.TracedWeight배(사용자 요청).</summary>
         public ICollection<string> TracedSpecies = new List<string>();
+        /// <summary>
+        /// 튜토리얼 판에서 아직 돌의 노래를 못 배웠다(HabitatUnlockRules.StoneSongPending). 켜지면 첫 서식지 구역마다 노래하는 돌이 꼭 놓인다.
+        /// 왜: 돌은 우연한 사건이라 다음에 왔을 때 안 나올 수 있었다. 샘가를 여는 조건(돌의 노래)을 다시 배울 길이 막혔다(사용자 테스트 12-20).
+        /// </summary>
+        public bool NeedStoneSong;
     }
 
     public static class EncounterRules
