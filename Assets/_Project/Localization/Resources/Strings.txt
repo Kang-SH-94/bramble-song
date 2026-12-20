@@ -252,7 +252,7 @@ village.help.move	걷기	Walk	歩く	行走
 village.help.sneak	천천히	Slow	ゆっくり	慢走
 village.help.interact	건물 들어가기	Enter building	建物に入る	进入建筑
 village.cabin.dex	라비 도감 보기	Open Labi book	ラビ図鑑を見る	查看拉比图鉴
-village.help.exit	아래쪽 길 끝으로 가면 서식지 지도	Walk down the path to the habitat map	下の道の先から すみかの地図へ	沿下方小路走到尽头前往栖息地地图
+village.help.exit	아래쪽 길 끝에서 서식지로 나가요	Head out at the end of the path below	下の道の先からすみかへ出かけます	在下方小路尽头前往栖息地
 village.exit_marker	서식지 지도	Habitat map	すみかの地図	栖息地地图
 village.hud.day	{0}일째	Day {0}	{0}日目	第{0}天
 village.hud.coins	{0}멜	{0} Mel	{0}メル	{0}梅尔
@@ -695,6 +695,7 @@ request.giver.1	약초꾼 미루	Miru the herbalist	薬草摘みのミル	采药
 request.giver.2	꼬마 다온	Little Daon	ちびっこのダオン	小不点达温
 request.giver.3	우체부 소소	Soso the mail carrier	郵便屋のソソ	邮差苏苏
 village.prompt.talk	{0}에게 말 걸기	Talk to {0}	{0}に話しかける	和{0}说话
+village.prompt.exit	서식지로 나가기	Head out to the wilds	生息地へ出かける	前往栖息地
 neighbor.bori.build_workshop	공방 지을 자리 봤지? 나무랑 갈대만 모아 오면 뚝딱 지어 줄게.	See the spot for the workshop? Bring wood and reeds and I'll build it in no time.	工房の場所、見たかい？木と葦を集めてくれたらすぐ建てるよ。	看到建工坊的地方了吗？带来木头和芦苇，我马上帮你盖。
 neighbor.bori.drum	북을 만들려면 돌이 있어야 해. 샘가나 동굴에서 주워 와.	A drum needs stone. Pick some up at the spring or the cave.	太鼓を作るには石がいるよ。泉か洞窟で拾っておいで。	做鼓需要石头。去泉边或洞穴捡一些吧。
 neighbor.bori.harp	하프는 섬세해서 공방이 {3}레벨은 돼야 만들 수 있어. 나무랑 갈대도 넉넉히 모아 와.	A harp is delicate. The workshop needs to be level {3} to make one. Bring plenty of wood and reeds, too.	ハープは繊細でね。工房がレベル{3}ないと作れないんだ。木と葦もたっぷり集めておいで。	竖琴很精细，工坊要到{3}级才能做。也多带些木头和芦苇来。

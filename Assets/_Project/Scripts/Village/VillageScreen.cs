@@ -50,7 +50,7 @@ namespace BrambleSong.Village
         private float bubbleLeft, bubbleHeight, bubbleWidth, bubbleScale;
         private readonly GUIContent bubbleMeasure = new GUIContent();
         private string[] promptTexts;
-        private string exitMarkerText;
+        private string exitMarkerText, exitPromptText;
         private string[] plotSignTexts;
         // VillageSpot 숫자별 그 자리 그림 위 끝(세계 y). 이름표를 그림 바로 위에 띄우려고 그림을 놓을 때 적어 둔다.
         private readonly float[] signTops = NewTops();
@@ -408,8 +408,14 @@ namespace BrambleSong.Village
                 return;
             }
 
-            if (VillageLayout.Exit.Contains(p.x, p.y)) LeaveForMap();
+            // 출구 길 끝: 밟기만 해서는 나가지 않고 E로 나간다. 밟자마자 지도가 열려, 마을 아래쪽을 걷다
+            // 저절로 지도가 뜨고 Esc로 닫는 일이 반복됐다(친구 테스트 12-20, 11번). 지도 키(M)는 그대로 바로 연다.
+            atExit = VillageLayout.Exit.Contains(p.x, p.y);
+            if (atExit && PlayInput.Interact) LeaveForMap(true);
         }
+
+        // 목동이 출구 길 끝에 서 있는지(아래 안내 "[E] 서식지로 나가기"를 띄운다).
+        private bool atExit;
 
         /// <summary>공연 결과창에서 "무대로": 무대 창을 다시 연다(편성을 바꿔 다시 도전하기 쉽게).</summary>
         private void OnConcertClosed()
@@ -623,6 +629,7 @@ namespace BrambleSong.Village
                     : VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.BuildingName(b));
             }
             exitMarkerText = VillageText.Get("village.exit_marker", "서식지 지도");
+            exitPromptText = VillageText.Get("village.prompt.exit", "서식지로 나가기");
             promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
             promptTexts[(int)VillageSpot.Board] = VillageText.Get("village.prompt.board", "의뢰 게시판 보기");
             promptTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day)
@@ -729,6 +736,10 @@ namespace BrambleSong.Village
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), neighborPrompts[nearNeighbor], ClickAction.Interact);
             }
+            else if (atExit)
+            {
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), exitPromptText, ClickAction.Interact);
+            }
             else
             {
                 // 조작 안내 (작업 규칙 10번: 키 그림 칸)
@@ -739,7 +750,7 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
                 Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
-                    VillageText.Get("village.help.exit", "아래쪽 길 끝으로 가면 서식지 지도"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
+                    VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
             }
 
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
