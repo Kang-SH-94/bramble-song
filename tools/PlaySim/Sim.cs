@@ -50,6 +50,8 @@ sealed class SimConfig
     public bool Tutorial = true;
     /// <summary>조정안 시험: 하프를 공방 1단계에서 만들 수 있게(샘가 열림이 멜에 막히지 않게).</summary>
     public bool HarpAtWorkshop1;
+    /// <summary>조정안 시험: 공방2·하프 멜 값 배율(1 = 지금).</summary>
+    public double HarpPathCoinScale = 1;
     /// <summary>조정안 시험: 목장이 가득하면 결과 창에서 겹치는 라비를 풀어 준다(누구나).</summary>
     public bool ReleaseWhenFull;
 }
@@ -138,6 +140,7 @@ sealed class Sim
         if (morning)
         {
             RequestRules.Refill(Save);
+            cfg.RanchWork?.Morning(Save, rng);
             SetCompanions();
             Feed();
         }
@@ -219,6 +222,7 @@ sealed class Sim
     {
         if (cfg.RanchWork != null) cfg.RanchWork.RanchLevelNow = Save.LevelOf(BuildingId.Ranch);
         var c = BuildingRules.CostToReach(b, lv);
+        if (b == BuildingId.Workshop && lv == 2 && cfg.HarpPathCoinScale != 1) c = new BuildCost { Coins = (int)Math.Round(c.Coins * cfg.HarpPathCoinScale), Materials = c.Materials };
         return cfg.RanchWork != null ? cfg.RanchWork.AdjustCost(c, lv) : c;
     }
 
@@ -234,6 +238,7 @@ sealed class Sim
                 int needWs = cfg.HarpAtWorkshop1 && inst == Instrument.Harp ? 1 : BuildingRules.WorkshopLevelFor(inst);
                 if (Save.LevelOf(BuildingId.Workshop) < needWs) continue;
                 var cost = BuildingRules.InstrumentCost(inst);
+                if (inst == Instrument.Harp && cfg.HarpPathCoinScale != 1) cost = new BuildCost { Coins = (int)Math.Round(cost.Coins * cfg.HarpPathCoinScale), Materials = cost.Materials };
                 // 튜토리얼 악기(북)는 원재료 그대로, 그 뒤 악기(하프)부터 부품을 받는다.
                 if (cfg.RanchWork != null && inst != Instrument.Drum) cost = cfg.RanchWork.AdjustCost(cost, 2);
                 if (!CanPay(cost)) continue;
@@ -307,7 +312,7 @@ sealed class Sim
         ShepherdLevelRules.Gain(Save, ShepherdLevelRules.ConcertExp);
         Note(lv);
         today.Minutes += MinConcert;
-        cfg.RanchWork?.AddEnergy(RanchWorkModel.EnergyConcert);
+        cfg.RanchWork?.OnConcert(Save);
     }
 
     void SetCompanions()
@@ -474,7 +479,7 @@ sealed class Sim
             MatIn[(int)got.Kind] += amount;
             today.MatGained += amount;
         }
-        if (bushes > 0) cfg.RanchWork?.AddEnergy(RanchWorkModel.EnergyBushVisit);
+        cfg.RanchWork?.OnBushes(Save, bushes);
         // 재료 자리 두 곳(진짜 양).
         for (int n = 0; n < zone.Nodes.Length; n++)
         {
@@ -560,7 +565,7 @@ sealed class Sim
         int reward = (fierce ? 6 : 2) + 1;
         Gain("테이밍", reward);
         ShepherdLevelRules.Gain(Save, ShepherdLevelRules.TameExp(spec.Grade, first) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0));
-        cfg.RanchWork?.AddEnergy(RanchWorkModel.EnergyTame);
+        cfg.RanchWork?.OnTame(Save);
         TameLog.Add((Save.Day, spec.Id));
         TameCount[spec.Id] = TameCount.TryGetValue(spec.Id, out var c) ? c + 1 : 1;
         if (!first) today.RepeatTames++;
