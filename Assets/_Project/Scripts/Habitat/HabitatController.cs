@@ -282,6 +282,13 @@ namespace BrambleSong
             ctx.Zone = Habitat.Map != null ? Habitat.Zone : -1;
             // 흔적을 읽은 라비는 이 지역에서 그 시간대에 더 잘 나온다(사용자 요청, TraceRestRules).
             if (Habitat.Map != null) ctx.TracedSpecies = TraceRestRules.TracedIn(save, habitatId, Habitat.Zone);
+            // 아침 라비 소식 속 라비는 그 서식지·시간대에 흔적 라비처럼 더 잘 나온다(소식을 믿을 수 있게, LabiNewsRules).
+            var news = LabiNewsRules.Today(save);
+            if (LabiNewsRules.Boosts(news, habitatId, time) && !ctx.TracedSpecies.Contains(news.SpeciesId))
+            {
+                var boosted = new List<string>(ctx.TracedSpecies) { news.SpeciesId };
+                ctx.TracedSpecies = boosted;
+            }
             // 튜토리얼 판에서 돌의 노래를 못 배웠으면 첫 서식지(빈터)에 노래하는 돌을 꼭 놓는다(배울 길이 사라지지 않게).
             ctx.NeedStoneSong = habitatId == HabitatId.Glade && HabitatUnlockRules.StoneSongPending(save);
             visitCtx = ctx;
