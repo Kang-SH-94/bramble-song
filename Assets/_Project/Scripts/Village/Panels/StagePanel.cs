@@ -337,7 +337,7 @@ namespace BrambleSong.Village
         }
 
         // ---------- 악단 탭 배치(논리 픽셀). 시안 mockups/stage-panel/stage-band.png ----------
-        // 구역마다 제목 붙은 칸: 무대 자리 / 곡 / 난이도 / 도전 / (오른쪽) 공연 / 목장 라비. 칸 사이는 SecGap.
+        // 구역마다 제목 붙은 칸: 무대 자리 / 목장 라비 / 곡 / 난이도 / 도전 / (오른쪽) 공연. 칸 사이는 SecGap.
         private const float HelpH = 24, SeatSecH = 82, SecGap = 14, InnerGap = 12, DiffSecH = 50, ModSecH = 64, RanchCardH = 36;
         private const int RanchCols = 3;
         private const float ConcertColW = 196;
@@ -447,6 +447,33 @@ namespace BrambleSong.Village
             }
             y += (SeatSecH + SecGap) * s;
 
+            // 목장 라비: 누르면 무대에 세우고 한 번 더 누르면 내린다. 무대에 선 라비는 금빛 테 + "무대" 표.
+            // 무대 자리 바로 아래에 둔다: 자리(위)와 목장 목록(맨 아래)을 오르내리며 고르던 불편(사용자 지적). 곡·난이도는 그 아래.
+            StageGui.Section(new Rect(x, y, w, RanchSecH * s), ranchTitle, VillageGui.Good, "icon.hud.ranch");
+            if (save.Ranch.Count == 0)
+                VillageGui.Label(new Rect(x + 12 * s, y + 10 * s, w - 24 * s, 18 * s), VillageText.Get("band.ranch.empty", "목장에 라비가 없어요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            float cw = (w - 16 * s - (RanchCols - 1) * gap) / RanchCols;
+            for (int i = 0; i < save.Ranch.Count && i < pickNames.Count; i++)
+            {
+                var m = save.Ranch[i];
+                bool on = save.BandSeats.Contains(m.Id);
+                var card = new Rect(x + 8 * s + (i % RanchCols) * (cw + gap), y + 10 * s + (i / RanchCols) * (RanchCardH + 4) * s, cw, RanchCardH * s);
+                StageGui.Card(card, on ? UiSkin.Selected : UiSkin.NoteFill, on ? UiSkin.Accent : UiSkin.Line);
+                var well = new Rect(card.x + 3 * s, card.y + 3 * s, 30 * s, 30 * s);
+                Hud.Fill(well, VillageGui.CardLo);
+                VillageGui.Icon(well, pickPortraits[i], 1);
+                float tx = well.xMax + 5 * s;
+                VillageGui.Label(new Rect(tx, card.y + 2 * s, card.xMax - tx - 4 * s, 16 * s), pickNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+                StageGui.Pill(tx, card.y + 19 * s, pickParts[i], UiSkin.PartColors[pickPartIndex[i]]);
+                if (on)
+                {
+                    float bwid = StageGui.BadgeWidth(onStageLabel);
+                    StageGui.Badge(new Rect(card.xMax - bwid - 3 * s, card.y + 19 * s, bwid, 13 * s), onStageLabel, UiSkin.Accent, UiSkin.RoleGoldInk);
+                }
+                if (!playing && GUI.Button(card, GUIContent.none, GUIStyle.none)) Toggle(m.Id);
+            }
+            y += (RanchSecH + SecGap) * s;
+
             // 오른쪽 공연 칸은 폭을 고정(실행 버튼·두 줄 정보가 들어가는 너비), 나머지가 왼쪽 고르기 칸.
             float rw = ConcertColW * s, lw = w - rw - 8 * s;
             float rx = x + lw + 8 * s;
@@ -504,35 +531,6 @@ namespace BrambleSong.Village
                 save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlumText);
 
             DrawConcertColumn(new Rect(rx, top, rw, LeftColumnH * s), playing);
-            y = top + (LeftColumnH + SecGap) * s;
-
-            // 목장 라비: 누르면 무대에 세우고 한 번 더 누르면 내린다. 무대에 선 라비는 금빛 테 + "무대" 표.
-            StageGui.Section(new Rect(x, y, w, RanchSecH * s), ranchTitle, VillageGui.Good, "icon.hud.ranch");
-            if (save.Ranch.Count == 0)
-            {
-                VillageGui.Label(new Rect(x + 12 * s, y + 10 * s, w - 24 * s, 18 * s), VillageText.Get("band.ranch.empty", "목장에 라비가 없어요"), VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-                return;
-            }
-            float cw = (w - 16 * s - (RanchCols - 1) * gap) / RanchCols;
-            for (int i = 0; i < save.Ranch.Count && i < pickNames.Count; i++)
-            {
-                var m = save.Ranch[i];
-                bool on = save.BandSeats.Contains(m.Id);
-                var card = new Rect(x + 8 * s + (i % RanchCols) * (cw + gap), y + 10 * s + (i / RanchCols) * (RanchCardH + 4) * s, cw, RanchCardH * s);
-                StageGui.Card(card, on ? UiSkin.Selected : UiSkin.NoteFill, on ? UiSkin.Accent : UiSkin.Line);
-                var well = new Rect(card.x + 3 * s, card.y + 3 * s, 30 * s, 30 * s);
-                Hud.Fill(well, VillageGui.CardLo);
-                VillageGui.Icon(well, pickPortraits[i], 1);
-                float tx = well.xMax + 5 * s;
-                VillageGui.Label(new Rect(tx, card.y + 2 * s, card.xMax - tx - 4 * s, 16 * s), pickNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-                StageGui.Pill(tx, card.y + 19 * s, pickParts[i], UiSkin.PartColors[pickPartIndex[i]]);
-                if (on)
-                {
-                    float bwid = StageGui.BadgeWidth(onStageLabel);
-                    StageGui.Badge(new Rect(card.xMax - bwid - 3 * s, card.y + 19 * s, bwid, 13 * s), onStageLabel, UiSkin.Accent, UiSkin.RoleGoldInk);
-                }
-                if (!playing && GUI.Button(card, GUIContent.none, GUIStyle.none)) Toggle(m.Id);
-            }
         }
 
         /// <summary>
