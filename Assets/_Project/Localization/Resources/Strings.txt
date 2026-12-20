@@ -27,6 +27,7 @@ pause.to_title	타이틀로	Back to Title	タイトルへ	返回标题
 pause.to_title_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 나가요	Unsaved progress will be lost. Press again to leave	保存していない進行は消えます。もう一度押すと戻ります	未保存的进度将丢失。再按一次离开
 pause.focus_lost	아무 키나 누르면 이어서	Press any key to continue	何かキーを押すと再開	按任意键继续
 save.menu	저장하기	Save Game	セーブ	保存游戏
+save.menu_load	불러오기	Load Game	ロード	读取存档
 save.title_save	어느 칸에 저장할까요?	Save to which slot?	どこにセーブしますか？	保存到哪个存档位？
 save.title_load	어느 저장에서 이어 할까요?	Continue from which save?	どのデータから続けますか？	从哪个存档继续？
 save.auto	자동 저장	Autosave	オートセーブ	自动存档
@@ -35,6 +36,7 @@ save.empty	비어 있음	Empty	空き	空
 save.broken	읽을 수 없는 저장	Unreadable save	読み込めないデータ	无法读取的存档
 save.summary	{0}일째 · {1}멜 · 라비 {2}마리	Day {0} · {1} Mel · {2} Labi	{0}日目 · {1}メル · ラビ{2}匹	第{0}天 · {1}梅尔 · {2}只拉比
 save.overwrite_confirm	이미 저장이 있어요. 한 번 더 누르면 덮어써요	This slot has a save. Press again to overwrite	データがあります。もう一度押すと上書きします	已有存档。再按一次覆盖
+save.load_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 불러와요	Unsaved progress will be lost. Press again to load	セーブしていない進行は消えます。もう一度押すとロードします	未保存的进度会丢失。再按一次读取
 save.done	칸 {0}에 저장했어요	Saved to slot {0}	スロット {0} にセーブしました	已保存到存档 {0}
 save.failed	저장하지 못했어요. 다시 해 주세요	Could not save. Please try again	セーブできませんでした。もう一度お試しください	保存失败，请重试
 save.auto_note	자동 저장은 중요한 일이 있을 때마다 저절로 돼요	Autosave happens on its own after every important step	オートセーブは大事な出来事のたびに自動で行われます	每次重要进展后都会自动存档
