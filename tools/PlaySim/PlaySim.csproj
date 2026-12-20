@@ -1,0 +1,16 @@
+<!-- 역할: 가상 플레이테스트. Unity 없이 규칙 코드(Logic)로 가상 플레이어 여러 성향이 며칠씩 플레이하는 것을 계산해 진행 속도·헛날·막힘·맵 끼임을 보고한다. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CS0618;CS0162;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_Project/Scripts/**/Logic/**/*.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+</Project>

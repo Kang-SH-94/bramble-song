@@ -17,6 +17,9 @@ jobs:
           dotnet-version: "8.0.x"
       - name: 규칙 테스트
         run: dotnet test tests/LogicTests/LogicTests.csproj --filter "TestCategory!=NeedsUnityEngine"
+      # 가상 플레이테스트: 모든 구역을 실제 걷기 규칙으로 걸어 끼임을 찾고(찾으면 빨간불), 짧게 몇 판 돌려 규칙 코드가 멈추지 않는지 본다.
+      - name: 가상 플레이테스트 (맵 끼임)
+        run: dotnet run -c Release --project tools/PlaySim -- --days 14 --runs 3
 
   meta-check:
     runs-on: ubuntu-latest

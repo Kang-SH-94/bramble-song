@@ -3416,7 +3416,32 @@ namespace BrambleSong
                 Warn(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
+            if (!ConfirmTravel(e)) return;
             TravelTo(e);
+        }
+
+        // 구역 길 확인: 시간이 흐르는 이동은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
+        private ZoneExit armedExit;
+        private float armedExitAt = -100f;
+
+        /// <summary>
+        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
+        /// </summary>
+        private bool ConfirmTravel(ZoneExit e)
+        {
+            if (!ZoneTravelRules.CostsTime(e.Kind) || !ExitConfirmRules.Enabled) return true;
+            if (ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, e), armedExitAt, Elapsed))
+            {
+                armedExit = null;
+                return true;
+            }
+            armedExit = e;
+            armedExitAt = Elapsed;
+            string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
+            string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
+            Notify(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
+            return false;
         }
 
         /// <summary>
