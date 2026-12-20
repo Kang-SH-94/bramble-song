@@ -131,6 +131,23 @@ namespace BrambleSong.Logic
                 L("monster.fox.walk", 4, 0.80f, 10, 6f, false, "m", false),
                 L("player.idle", 2, 0.18f, 6, 2f, false, "s", false),
                 L("fx.motion.dust.loop", 3, 0.66f, 12, 3f, false, null, true));
+            // 흔적: 목동이 덤불 곁에서 살피고, 덤불에 반짝임(흔적)이 붙은 장면
+            Add(map, "tutorial.once.trace", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 40, 0f, false, null, false),
+                L("habitat.glade.tree", 0, 0.04f, 38, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.80f, 28, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.30f, 26, 0f, false, null, false),
+                L("habitat.glade.bush", 0, 0.58f, 14, 0f, false, null, false),
+                L("player.idle", 2, 0.40f, 6, 2f, false, "s", false),
+                L("fx.motion.spark.loop", 3, 0.58f, 30, 3f, false, null, true));
+            // 시간: 목동이 길을 걸어 다음 구역으로 가는 장면(구역을 옮기면 시간대가 흐른다)
+            Add(map, "tutorial.once.time", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.96f, 42, 0f, false, null, false),
+                L("habitat.glade.tree", 0, 0.05f, 40, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.70f, 30, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.22f, 24, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.86f, 12, 0f, false, null, false),
+                L("player.walk", 4, 0.50f, 6, 6f, false, "s", false));
             Add(map, "tutorial.once.village", "village.ground",
                 L("village.grass", 0, 0.03f, 30, 0f, false, null, false),
                 L("building.ranch.lv1", 0, 0.56f, 18, 0f, false, null, false),

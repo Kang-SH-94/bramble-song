@@ -41,6 +41,8 @@ namespace BrambleSong.Logic
         RanchZonesOpened = 25, // 목장이 2레벨이 되어 새 구역(물·그늘)이 열린 뒤 목장 창을 봤다. 처음 한 번 "구역" 도움말 카드
         BossMet = 26,          // 흔적 우두머리 보스전이 처음 열렸다(1단계 몸짓 대답 앞). 처음 한 번 보스전 도움말 카드
         BossConcertReady = 27, // 보스전 1단계를 넘겨 2단계 공연을 기다린다. 처음 한 번 2단계 도움말 카드
+        TraceFound = 28,       // 흔적 덤불에서 라비 흔적을 처음 읽었다. 처음 한 번 흔적 도움말(시간대·날씨 조건)
+        ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 처음 한 번 시간 도움말(구역 이동 = 시간대 하나)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -83,6 +85,8 @@ namespace BrambleSong.Logic
         RanchZones = 21, // 목장을 처음 2레벨로 올렸을 때: 구역이 무엇인지(사용자 12-17 "구역이 열린다는 게 뭐야" → "처음 업그레이드할 때 도움말")
         BossDuel = 22,    // 흔적 우두머리를 처음 만났을 때: 기세·합주 게이지·동료 스킬(사용자 12-18 "보스전 튜토리얼은 넣어놨어?" → 넣기)
         BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
+        TraceIntro = 24,  // 흔적을 처음 읽었을 때: 흔적은 언제·어떤 날씨에 나오는지 단서(12-20 친구 테스트: 안개 조건을 몰라 하루를 헛보냄)
+        TimeIntro = 25,   // 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -213,6 +217,8 @@ namespace BrambleSong.Logic
                 case TutorialOnce.RanchZones: return Card("tutorial.once.ranch_zones", null, TutorialScreen.Other);
                 case TutorialOnce.BossDuel: return Card("tutorial.once.boss", "Cheer", TutorialScreen.Other); // 동료 스킬 = 응원 키
                 case TutorialOnce.BossConcert: return Card("tutorial.once.boss_concert", "Cheer", TutorialScreen.Other); // 동료 솔로 = 응원 키
+                case TutorialOnce.TraceIntro: return Card("tutorial.once.trace", null, TutorialScreen.Other);
+                case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -340,6 +346,8 @@ namespace BrambleSong.Logic
                 case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);
                 case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossDuel);
                 case TutorialSignal.BossConcertReady: return ShowOnce(TutorialOnce.BossConcert);
+                case TutorialSignal.TraceFound: return ShowOnce(TutorialOnce.TraceIntro);
+                case TutorialSignal.ZoneTraveled: return ShowOnce(TutorialOnce.TimeIntro);
             }
             var s = Data.Stage;
             switch (signal)
