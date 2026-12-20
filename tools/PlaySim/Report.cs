@@ -9,6 +9,8 @@ using BrambleSong.Logic;
 static class Report
 {
     public static bool HarpAtWorkshop1, ReleaseWhenFull;
+    public static double HarpPathCoinScale = 1;
+    public static bool RealRanch;
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
         int tameable = MonsterCatalog.All.Values.Count(s => !s.IsTrailBoss && !s.GroveOnly && !s.IsLegend);
@@ -21,7 +23,7 @@ static class Report
             var sims = new List<Sim>();
             for (int r = 0; r < runs; r++)
             {
-                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? new RanchWorkModel() : null, HarpAtWorkshop1 = HarpAtWorkshop1, ReleaseWhenFull = ReleaseWhenFull };
+                var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? (RealRanch ? new RealRanchWork() : new RanchWorkModel()) : null, HarpAtWorkshop1 = HarpAtWorkshop1, HarpPathCoinScale = HarpPathCoinScale, ReleaseWhenFull = ReleaseWhenFull };
                 var sim = new Sim(persona, cfg, 1000 + r);
                 sim.Run(days);
                 sims.Add(sim);
@@ -113,7 +115,7 @@ static class Report
         var models = sims.Select(s => s.RanchWork).Where(m => m != null).ToList();
         if (models.Count == 0) return;
         string[] names = { "다듬은 판", "갈대 줄", "공명돌", "라비 먹이" };
-        sb.AppendLine("- 목장 일(판마다 중앙): " + string.Join(", ", Enumerable.Range(0, 4).Select(i => names[i] + " 만듦 " + Med(models.Select(m => m.Made[i]).ToList()) + "/씀 " + Med(models.Select(m => m.Used[i]).ToList()))));
+        sb.AppendLine("- " + models[0].Title + " (판마다 중앙): " + string.Join(", ", Enumerable.Range(0, 4).Select(i => names[i] + " 만듦 " + Med(models.Select(m => m.Made[i]).ToList()) + "/씀 " + Med(models.Select(m => m.Used[i]).ToList()))));
         sb.AppendLine("- 작업대 밤 " + Med(models.Select(m => m.BenchNights).ToList()) + "번 중: 맡을 라비 없음 " + Med(models.Select(m => m.IdleNoWorker).ToList()) + ", 배고파 쉼 " + Med(models.Select(m => m.HungryRests).ToList()) + ", 노래 기운 모자람 " + Med(models.Select(m => m.IdleNoEnergy).ToList()) + ", 원재료 모자람 " + Med(models.Select(m => m.IdleNoRaw).ToList()) + ", 통이 차서 버린 기운 " + Med(models.Select(m => m.EnergyWasted).ToList()));
     }
 

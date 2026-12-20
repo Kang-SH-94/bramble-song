@@ -16,7 +16,7 @@ static class Program
                 case "--days": days = int.Parse(args[++i]); break;
                 case "--runs": runs = int.Parse(args[++i]); break;
                 case "--weight": weight = int.Parse(args[++i]); break;
-                case "--ranchwork": ranchWork = true; break;
+                case "--ranchwork": ranchWork = true; if (i + 1 < args.Length && args[i + 1] == "real") { Report.RealRanch = true; i++; } break;
                 case "--skip-tutorial": tutorial = false; break;
                 case "--daily": daily = true; break;
                 case "--out": outPath = args[++i]; break;
@@ -27,6 +27,7 @@ static class Program
                 case "--share": RanchWorkModel.PartShare2 = int.Parse(args[++i]); RanchWorkModel.PartShare3 = int.Parse(args[++i]); break;
                 case "--farm-any": RanchWorkModel.FarmAnyone = true; break;
                 case "--bush": RanchWorkModel.BushFactor = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--harp-coins": Report.HarpPathCoinScale = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--release": Report.ReleaseWhenFull = true; break;
             }
         }

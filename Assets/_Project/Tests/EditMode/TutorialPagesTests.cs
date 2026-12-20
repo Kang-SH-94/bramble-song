@@ -51,7 +51,8 @@ namespace BrambleSong.Tests
         [Test]
         public void UnsplitCardIsItself()
         {
-            CollectionAssert.AreEqual(new[] { "tutorial.welcome" }, TutorialPages.For("tutorial.welcome"));
+            // 환영 카드는 12-20에 두 장(할 일 안내)으로 나눴다. 나누지 않은 카드 예로 사나운 라비 카드를 본다.
+            CollectionAssert.AreEqual(new[] { "tutorial.once.fierce" }, TutorialPages.For("tutorial.once.fierce"));
         }
 
         [Test]
