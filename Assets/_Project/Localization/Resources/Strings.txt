@@ -1323,6 +1323,10 @@ tame.join.auto	첫 동료가 되어 함께 다녀요! 동료는 마을 오두막
 tame.join.take	동료로 데려가기	Take as companion	仲間として連れて行く	作为伙伴带走
 tame.join.swap	동료로 데려가기 ({0}는 마을로)	Take as companion ({0} goes home)	仲間として連れて行く（{0}は村へ）	作为伙伴带走（{0}回村子）
 tame.join.home	마을로 보내기	Send to village	村へ送る	送回村子
+tame.swap.ask	목장이 가득 찼어요. 겹치는 {0} 한 마리를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.	The ranch is full. Send away one of your duplicate {0} (+{1} Mel) and bring this Labi instead? It's recorded in your book.	牧場がいっぱいです。重なっている{0}を一匹送り出して(+{1}メル)、このラビを連れて帰りますか？図鑑には記録しました。	牧场已满。要送走一只重复的{0}(+{1}梅尔)并带回这只拉比吗？已记入图鉴。
+tame.swap.take	바꿔서 데려오기	Swap and bring	入れ替えて連れ帰る	交换并带回
+tame.swap.leave	숲으로 돌려보내기	Return to the forest	森へ帰す	放回森林
+tame.swap.done	{0}를 보내고 {1}를 목장에 데려왔어요. +{2}멜	Sent away {0} and brought {1} to the ranch. +{2} Mel	{0}を送り出し、{1}を牧場に連れてきました。+{2}メル	送走了{0}，把{1}带回了牧场。+{2}梅尔
 tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
 tame.result.produce	목장 하루 {0}	Ranch {0} / day	牧場で1日の{0}	牧场每日{0}
 tame.result.produce_extra	{0} +{1}도 함께 · 좋아하는 구역이면 더	plus {0} +{1} · more in its favorite area	{0} +{1}も · 好きな場所ならもっと	另有{0} +{1} · 在喜欢的区域更多

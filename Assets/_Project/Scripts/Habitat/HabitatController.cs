@@ -101,6 +101,13 @@ namespace BrambleSong
         public string SwapOutName;
         /// <summary>고르기를 마쳤다(바로 동료가 된 경우도 true).</summary>
         public bool JoinDecided;
+        /// <summary>목장이 가득 찼을 때 대신 보낼 겹치는 라비 Id(RanchSwapRules.Candidate). -1이면 묻지 않고 숲으로 돌려보낸다.</summary>
+        public int RanchSwapId = -1;
+        /// <summary>보낼 라비 이름과 받는 멜(결과 창 물음 글).</summary>
+        public string RanchSwapName;
+        public int RanchSwapPrice;
+        /// <summary>바꿀지 고르기를 마쳤다.</summary>
+        public bool RanchSwapDecided;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -603,6 +610,23 @@ namespace BrambleSong
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.Result:
+                    if (AskingRanchSwap)
+                    {
+                        // 목장이 가득 차 바꿀지 묻는 중: 1(또는 E) 바꾸기, 2 숲으로 돌려보내기. 고르면 바로 닫는다.
+                        int pick = PlayInput.NotePressed;
+                        if (pick == 0 || PlayInput.Interact || PlayInput.Confirm)
+                        {
+                            SwapIntoRanch(Result);
+                            Phase = HabitatPhase.Explore;
+                        }
+                        else if (pick == 1 || PlayInput.Back)
+                        {
+                            Result.RanchSwapDecided = true;
+                            PlayJournal.Write("목장", HintText.MonsterName(Result.Spec.Id) + " 가득 차 돌려보냄");
+                            Phase = HabitatPhase.Explore;
+                        }
+                        break;
+                    }
                     // 연출 중에 누르면 다 나온 결과 창을 바로 보여 주고, 다 나온 뒤에 누르면 닫는다(다녀왔어요 창과 같은 방식).
                     if (AskingJoin)
                     {
@@ -647,6 +671,30 @@ namespace BrambleSong
         private bool AskingJoin
         {
             get { return Phase == HabitatPhase.Result && TameResultWindow.Done && Result != null && !Result.JoinDecided && (Result.Join == CompanionJoin.Ask || Result.Join == CompanionJoin.AskSwap); }
+        }
+
+        /// <summary>테이밍 결과 창이 다 나온 뒤 "목장이 가득 찼는데 겹치는 라비와 바꿀지" 묻는 중인지.</summary>
+        private bool AskingRanchSwap
+        {
+            get { return Phase == HabitatPhase.Result && TameResultWindow.Done && Result != null && Result.RanchFull && Result.RanchSwapId >= 0 && !Result.RanchSwapDecided; }
+        }
+
+        /// <summary>겹치는 라비를 보내고 새 라비를 목장에 넣는다. 동료 묻기는 하지 않는다(가득 찬 목장에서 바꾼 것이라 마을에서 고르면 된다).</summary>
+        private void SwapIntoRanch(TamingResult r)
+        {
+            r.RanchSwapDecided = true;
+            int price = RanchSwapRules.Swap(save, r.RanchSwapId, r.Monster);
+            if (price < 0) return;
+            r.RanchFull = false;
+            // 나들이 결과(다녀왔어요 창)에도 데려온 라비로 적는다.
+            summary.Caught.Add(r.Monster.IsVariant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(r.Spec.Id)) : HintText.MonsterName(r.Spec.Id));
+            summary.CaughtIds.Add(r.Spec.Id);
+            summary.CaughtVariant.Add(r.Monster.IsVariant);
+            summary.CaughtNew.Add(r.IsNew);
+            summary.Coins += price;
+            Reward(Hud.Format("tame.swap.done", "{0}를 보내고 {1}를 목장에 데려왔어요. +{2}멜", r.RanchSwapName, HintText.MonsterName(r.Spec.Id), price));
+            root.StoreSave();
+            PlayJournal.Write("목장", r.RanchSwapName + " 보내고 " + HintText.MonsterName(r.Spec.Id) + " 데려옴 +" + price);
         }
 
         // ---------- 지역 기억·지도 ----------
@@ -2818,7 +2866,20 @@ namespace BrambleSong
             res.Reward += res.RankBonus;
             if (HasAbility(CompanionAbility.Coins)) res.Reward += AbilityRules.CoinsExtra;
             if (VillageRules.HasRanchRoom(save)) save.Ranch.Add(m);
-            else res.RanchFull = true;
+            else
+            {
+                res.RanchFull = true;
+                // 목장이 가득 차도 겹치는 라비가 있으면 결과 창에서 바꿀지 묻는다(RanchSwapRules, 가상 플레이테스트 12-21).
+                res.RanchSwapId = RanchSwapRules.Candidate(save, spec, variant);
+                var outMon = res.RanchSwapId >= 0 ? save.FindMonster(res.RanchSwapId) : null;
+                if (outMon != null)
+                {
+                    var outSpec = MonsterCatalog.Get(outMon.SpeciesId);
+                    res.RanchSwapName = HintText.MonsterName(outMon.SpeciesId);
+                    res.RanchSwapPrice = outSpec != null ? RanchRules.SellPrice(outMon, outSpec) : 0;
+                }
+                else res.RanchSwapId = -1;
+            }
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
