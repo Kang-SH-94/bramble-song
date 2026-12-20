@@ -1,8 +1,8 @@
-// 역할: 마을 땅 그림 한 장(굽은 흙길·우물 돌 광장·개울)을 배치 표(VillageLayout)의 모양대로 칠해 잔디 바닥 위에 깐다.
+// 역할: 마을 땅 그림 한 장(돌 큰길·흙 골목·우물 돌 광장·개울·목장 연못)을 배치 표(VillageLayout)의 모양대로 칠해 잔디 바닥 위에 깐다.
 // 붙이는 곳: 마을 화면(VillageScreen.BuildStatic)이 "Ground" 오브젝트를 만들어 붙인다. 화면이 지워질 때 텍스처도 지운다.
 // 왜: 마을 3판은 길이 반듯한 네모 타일이라 "특색 없고 다 사각"이라는 지적을 받았다. 굽은 길·타원 광장·개울은
 //     타일 몇 장으로 이음매 없이 만들기 어려워, 서식지 땅(HabitatTerrain)처럼 들어올 때 한 번 칠한다(약 10ms).
-//     매 프레임에는 아무것도 하지 않는다(작업 규칙 1번). 크기 960×544라 텍스처 상한(2048) 안이다.
+//     매 프레임에는 아무것도 하지 않는다(작업 규칙 1번). 마을 5판 세계(56×33타일)라 1792×1062로 텍스처 상한(2048) 안이다.
 //     막힘·발소리 판정과 같은 표본(VillageLayout.PathSamples 등)으로 칠해서 보이는 길과 판정이 어긋나지 않는다.
 using BrambleSong.Logic;
 using UnityEngine;
@@ -21,7 +21,7 @@ namespace BrambleSong.Village
         private static readonly Color32 G3 = Hex(0x5a8a52), G4 = Hex(0x82a862);
 
         // 칠하는 땅 종류(칸마다 하나).
-        private const byte None = 0, Dirt = 1, Stone = 2, Water = 3;
+        private const byte None = 0, Dirt = 1, Stone = 2, Water = 3, Paved = 4;
 
         public static VillageGround Create(Transform parent, int sortingOrder)
         {
@@ -43,9 +43,11 @@ namespace BrambleSong.Village
             float ox = w / 2f, oy = h / 2f;
             var kind = new byte[w * h];
 
-            // 1) 개울 → 2) 흙길 → 3) 돌 광장 순서로 덮는다(광장이 길 끝을 덮어 이음매가 안 보인다).
+            // 1) 개울·연못 → 2) 흙길 → 3) 돌 큰길 → 4) 돌 광장 순서로 덮는다(광장이 큰길 끝을 덮어 이음매가 안 보인다).
             Stamp(kind, w, h, ox, oy, ppu, VillageLayout.StreamSamples, Water);
+            FillEllipse(kind, w, h, ox, oy, ppu, VillageLayout.PondX, VillageLayout.PondY, VillageLayout.PondRX, VillageLayout.PondRY, Water);
             Stamp(kind, w, h, ox, oy, ppu, VillageLayout.PathSamples, Dirt);
+            Stamp(kind, w, h, ox, oy, ppu, VillageLayout.PavedSamples, Paved);
             int px0 = Mathf.FloorToInt(ox + (VillageLayout.PlazaX - VillageLayout.PlazaRX * 1.1f) * ppu), px1 = Mathf.CeilToInt(ox + (VillageLayout.PlazaX + VillageLayout.PlazaRX * 1.1f) * ppu);
             int py0 = Mathf.FloorToInt(oy + (VillageLayout.PlazaY - VillageLayout.PlazaRY * 1.1f) * ppu), py1 = Mathf.CeilToInt(oy + (VillageLayout.PlazaY + VillageLayout.PlazaRY * 1.1f) * ppu);
             for (int y = Mathf.Max(0, py0); y < Mathf.Min(h, py1); y++)
@@ -68,6 +70,7 @@ namespace BrambleSong.Village
                     int edge = EdgeDistance(kind, w, h, x, y, k);
                     if (k == Water) px[i] = WaterColor(x, y, n, edge, kind, w, h);
                     else if (k == Dirt) px[i] = edge == 1 ? E2 : edge == 2 && ((x + y) & 1) == 0 ? E3 : DirtColor(x, y, n);
+                    else if (k == Paved) px[i] = edge == 1 ? S1 : edge == 2 ? S2 : EdgeBand(kind, w, h, x, y, k) ? CurbColor(x, y) : PavedColor(x, y);
                     else px[i] = edge == 1 ? S1 : edge == 2 && ((x + y) & 1) == 0 ? S2 : CobbleColor(x, y);
                 }
             texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
@@ -92,6 +95,46 @@ namespace BrambleSong.Village
                         if (dx * dx + dy * dy <= r2) kind[y * w + x] = value;
                     }
             }
+        }
+
+        /// <summary>타원 안을 칠한다(목장 연못).</summary>
+        private static void FillEllipse(byte[] kind, int w, int h, float ox, float oy, int ppu, float cx, float cy, float rx, float ry, byte value)
+        {
+            int x0 = Mathf.Max(0, Mathf.FloorToInt(ox + (cx - rx) * ppu)), x1 = Mathf.Min(w - 1, Mathf.CeilToInt(ox + (cx + rx) * ppu));
+            int y0 = Mathf.Max(0, Mathf.FloorToInt(oy + (cy - ry) * ppu)), y1 = Mathf.Min(h - 1, Mathf.CeilToInt(oy + (cy + ry) * ppu));
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float nx = ((x + 0.5f - ox) / ppu - cx) / rx, ny = ((y + 0.5f - oy) / ppu - cy) / ry;
+                    if (nx * nx + ny * ny <= 1f) kind[y * w + x] = value;
+                }
+        }
+
+        /// <summary>큰길 가장자리 테두리 돌 띠(안쪽 3~6칸): 다른 땅이 6칸 안에 있으면 true.</summary>
+        private static bool EdgeBand(byte[] kind, int w, int h, int x, int y, byte k)
+        {
+            for (int d = 3; d <= 6; d++)
+                if (Other(kind, w, h, x + d, y, k) || Other(kind, w, h, x - d, y, k) || Other(kind, w, h, x, y + d, k) || Other(kind, w, h, x, y - d, k))
+                    return true;
+            return false;
+        }
+
+        private static Color32 CurbColor(int x, int y)
+        {
+            // 테두리 돌: 6칸마다 이음매가 있는 긴 돌(큰길이 골목·풀밭과 또렷이 갈리게).
+            return ((x / 6 + y / 6) & 1) == 0 ? S3 : S4;
+        }
+
+        private static Color32 PavedColor(int x, int y)
+        {
+            // 큰길: 네모 돌 11×7칸을 한 줄마다 반 칸씩 엇갈려 줄 맞춰 깐다(광장의 둥근 돌과 다르게).
+            int row = y / 8, ry = y % 8;
+            int cx = x + (row & 1) * 6;
+            int col = cx / 12, rx = cx % 12;
+            if (rx == 0 || ry == 7) return S3;                 // 틈
+            if (ry == 0) return S2;                            // 돌 아래 그림자(텍스처는 아래가 0줄)
+            uint c = Hash(col, row) % 6;
+            return c == 0 ? S5 : c == 1 ? C0 : S4;
         }
 
         /// <summary>가장자리까지 거리: 1 = 바로 옆 칸이 다른 땅, 2 = 두 칸 안, 0 = 안쪽.</summary>

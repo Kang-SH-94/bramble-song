@@ -122,7 +122,8 @@ namespace BrambleSong.Tests
         public void GrazingRoundThingsSlidesAround()
         {
             // 가로등 기둥 가장자리에 몸이 살짝 걸리게 곧장 걸어도 옆으로 비켜 지나간다.
-            var lamp = VillageLayout.Props[1];
+            // 양옆이 트인 가로등(큰길가, 아랫길 모퉁이). 다른 가로등은 한쪽이 건물에 붙어 지나갈 수 없다.
+            var lamp = VillageLayout.Props[3];
             var decor = new List<DecorItem>();
             float reach = VillageLayout.BodyRadius + VillageDecor.TrunkRadius(DecorKind.Lamp);
             foreach (float off in new[] { 0.15f, -0.15f, 0.3f, -0.3f })
@@ -138,11 +139,11 @@ namespace BrambleSong.Tests
         [Test]
         public void WallStillStopsHeadOn()
         {
-            // 곧은 벽(방목지 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
-            var pen = VillageLayout.Pen;
-            float x = pen.X - 1.0f, y = pen.Y + 1.5f, y0 = y;
-            Walk(ref x, ref y, 0.08f, 0f, 60, null);
-            Assert.Less(x, pen.X);
+            // 곧은 벽(마을 서쪽 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
+            var fence = VillageLayout.TownFence;
+            float x = fence.X + 1.0f, y = -6.0f, y0 = y;
+            Walk(ref x, ref y, -0.08f, 0f, 60, null);
+            Assert.Greater(x, fence.X);
             Assert.AreEqual(y0, y, 0.001f);
         }
     }

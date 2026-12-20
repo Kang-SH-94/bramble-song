@@ -23,26 +23,33 @@ namespace BrambleSong.Logic
         private const int DecorStageSalt = 0x5EC0;
 
         /// <summary>
-        /// 안쪽 장식 덩어리 중심 후보(타일). 둘레의 숲은 ForestBand가 따로 채운다.
+        /// 울타리 밖 덤불·바위 덩어리 중심 후보(타일). 숲 사이 빈터를 꾸민다(목동은 못 들어가는 곳).
         /// 중심이 보호 구역에 걸려도 덩어리 안의 각 장식을 따로 검사해서 걸리는 것만 뺀다.
         /// </summary>
         private static readonly float[] ClusterCenters =
         {
-            // 건물 뒤(숲과 지붕 사이)와 개울 건너 목장 뒤
-            -6.6f, 5.6f,  0.2f, 5.6f,  8.6f, 4.8f,  11.8f, 4.6f,  4.8f, 4.6f,
-            // 길 사이 빈터와 아래 숲 앞
-            -13.6f, -1.2f,  -8.6f, -6.6f,  -0.6f, -6.4f,  5.0f, -4.4f,
+            -20f, 12.6f,  -8f, 12.8f,  3.6f, 11.6f,  -19f, -15.2f,  -2f, -15.0f,  16f, -14.6f,  27f, 2f,
         };
 
-        /// <summary>둘레 숲 후보를 찍는 격자 간격(타일). 후보마다 흔들고, 띠 깊이 안쪽이면 나무를 둔다.</summary>
+        /// <summary>울타리 안 꽃·풀 덩어리 중심(막히는 것 없이 꽃·풀만). 구석과 집 사이 빈터.</summary>
+        private static readonly float[] FlowerCenters =
+        {
+            -24.2f, -12.4f,  1.2f, -12.4f,  -24.2f, 8.3f,  1.2f, 8.3f,  -8.2f, 7.6f,  -16.6f, 7.8f,  -15.2f, -12.4f,  -7.8f, -12.4f,
+        };
+
+        /// <summary>숲 후보를 찍는 격자 간격(타일). 후보마다 흔들어 반듯한 줄로 안 보이게 한다.</summary>
         private const float ForestGrid = 0.9f;
 
         /// <summary>
-        /// 둘레 숲 띠의 깊이(타일). 반듯한 두 줄이 아니라 자리마다 깊이가 달라 들쭉날쭉한 숲 가장자리가 된다(작업 규칙 10번).
-        /// 위쪽은 화면 위 끝을 덮는 나무 머리 때문에 조금 깊게, 아래는 얕게.
+        /// 숲 빽빽함(0~1): 세계 가장자리는 빽빽하게, 울타리 가까운 빈터는 성기게(울타리 밖 풀밭이 조금 보이게).
+        /// 반듯한 띠가 아니라 자리마다 깊이가 달라 들쭉날쭉한 숲 가장자리가 된다(작업 규칙 10번).
         /// </summary>
-        public static float ForestDepthSide(float y) { return 1.6f + 0.9f * (float)System.Math.Sin(y * 0.9 + 1) + 0.5f * (float)System.Math.Sin(y * 2.3); }
-        public static float ForestDepthTopBottom(float x, bool top) { return (top ? 1.6f : 1.2f) + 0.9f * (float)System.Math.Sin(x * 0.55 + 1) + 0.4f * (float)System.Math.Sin(x * 1.7); }
+        public static float ForestDensity(float x, float y)
+        {
+            float fromEdge = System.Math.Min(HalfW - System.Math.Abs(x), HalfH - System.Math.Abs(y));
+            float depth = 2.2f + 0.9f * (float)System.Math.Sin(x * 0.55 + y * 0.4 + 1) + 0.4f * (float)System.Math.Sin(x * 1.7 - y);
+            return fromEdge < depth ? 0.95f : 0.45f;
+        }
 
         public static bool Blocks(DecorKind k)
         {
@@ -69,36 +76,65 @@ namespace BrambleSong.Logic
         {
             var list = new List<DecorItem>();
             var rng = new SeededRandom(unchecked(seed * 92821 + DecorStageSalt));
-            // 1) 둘레 숲: 격자 후보를 흔들어 찍고, 가장자리에서 띠 깊이 안쪽인 것만 나무로. 출구·개울·길 둘레는 보호 구역이라 저절로 비워진다.
+            // 1) 숲: 울타리 밖(목동이 못 가는 곳)만. 출구·개울·울타리 둘레는 보호 구역이라 저절로 비워진다.
             for (float gy = -HalfH - 0.4f; gy <= HalfH + 0.4f; gy += ForestGrid)
                 for (float gx = -HalfW - 0.4f; gx <= HalfW + 0.4f; gx += ForestGrid)
                 {
                     float x = gx + (float)(rng.NextDouble() - 0.5) * 0.6f;
                     float y = gy + (float)(rng.NextDouble() - 0.5) * 0.5f;
-                    float fromSide = HalfW - System.Math.Abs(x);
-                    float fromEdge = y > 0 ? HalfH - y : HalfH + y;
-                    if (fromSide > ForestDepthSide(y) && fromEdge > ForestDepthTopBottom(x, y > 0)) continue;
+                    if (rng.NextDouble() > ForestDensity(x, y) || VillageLayout.InsideFences(x, y)) continue;
                     TryAdd(list, DecorKind.Tree, x, y);
                 }
-            // 2) 안쪽 덩어리: 바위나 덤불 하나가 중심(길을 막지 않게 작게), 둘레에 덤불·꽃·풀.
+            // 2) 울타리 밖 덩어리: 바위나 덤불 하나가 중심, 둘레에 덤불·꽃·풀.
             for (int c = 0; c < ClusterCenters.Length; c += 2)
             {
                 float cx = ClusterCenters[c] + (float)(rng.NextDouble() - 0.5) * 1.2f;
                 float cy = ClusterCenters[c + 1] + (float)(rng.NextDouble() - 0.5) * 0.8f;
                 DecorKind core = rng.NextDouble() < 0.4 ? DecorKind.Rock : DecorKind.Bush;
-                TryAdd(list, core, cx + (float)(rng.NextDouble() - 0.5) * 3.2f, cy + (float)(rng.NextDouble() - 0.5) * 1.4f);
-                // 중심 둘레에 덤불·꽃·풀을 빽빽하게.
-                int smalls = 6 + (int)(rng.NextDouble() * 5);
-                for (int i = 0; i < smalls; i++)
-                {
-                    double r = rng.NextDouble();
-                    DecorKind k = r < 0.35 ? DecorKind.Bush : r < 0.65 ? DecorKind.Grass : DecorKind.Flower;
-                    TryAdd(list, k, cx + (float)(rng.NextDouble() - 0.5) * 3.6f, cy + (float)(rng.NextDouble() - 0.5) * 2.2f);
-                }
+                float kx = cx + (float)(rng.NextDouble() - 0.5) * 3.2f, ky = cy + (float)(rng.NextDouble() - 0.5) * 1.4f;
+                if (!VillageLayout.InsideFences(kx, ky)) TryAdd(list, core, kx, ky);
+                AddSmalls(list, rng, cx, cy, 0.35);
             }
-            // 3) 숲 가장자리의 좁은 구석(몸이 겨우 들어가 걸리는 틈)은 나무를 더 심어 메운다.
+            // 3) 울타리 안 꽃·풀 덩어리(막히는 것 없이). 덤불은 지나가는 작은 덤불이라 둔다.
+            for (int c = 0; c < FlowerCenters.Length; c += 2)
+                AddSmalls(list, rng, FlowerCenters[c], FlowerCenters[c + 1], 0.15);
+            // 4) 좁은 구석(몸이 겨우 들어가 걸리는 틈)은 나무를 더 심어 메운다.
             VillageRoominess.FillNarrowPockets(list);
             return list;
+        }
+
+        /// <summary>덩어리 둘레에 덤불(bushShare 비율)·풀·꽃을 빽빽하게.</summary>
+        private static void AddSmalls(List<DecorItem> list, SeededRandom rng, float cx, float cy, double bushShare)
+        {
+            int smalls = 6 + (int)(rng.NextDouble() * 5);
+            for (int i = 0; i < smalls; i++)
+            {
+                double r = rng.NextDouble();
+                DecorKind k = r < bushShare ? DecorKind.Bush : r < bushShare + 0.3 ? DecorKind.Grass : DecorKind.Flower;
+                TryAdd(list, k, cx + (float)(rng.NextDouble() - 0.5) * 3.6f, cy + (float)(rng.NextDouble() - 0.5) * 2.2f);
+            }
+        }
+
+        /// <summary>
+        /// 걷기 막힘에 쓸 장식만 골라낸다: 막히는 것(나무·바위) 중 울타리 안쪽 땅에서 1.5타일 안에 있는 것.
+        /// 울타리 밖 숲 수백 그루는 울타리가 이미 막아 판정에 쓸모가 없는데, 매 걸음 다 훑으면 느려진다(작업 규칙 1번).
+        /// </summary>
+        public static List<DecorItem> Solid(List<DecorItem> all)
+        {
+            var list = new List<DecorItem>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                var d = all[i];
+                if (!Blocks(d.Kind)) continue;
+                if (NearInside(d.X, d.Y, 1.5f)) list.Add(d);
+            }
+            return list;
+        }
+
+        private static bool NearInside(float x, float y, float m)
+        {
+            return VillageLayout.InsideFences(x, y) || VillageLayout.InsideFences(x + m, y) || VillageLayout.InsideFences(x - m, y)
+                || VillageLayout.InsideFences(x, y + m) || VillageLayout.InsideFences(x, y - m);
         }
 
         /// <summary>좁은 구석 메우기용 나무. 숲 안이라 서로 조금 더 붙어도(0.9타일) 그림이 자연스럽다.</summary>

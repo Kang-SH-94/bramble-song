@@ -96,8 +96,10 @@ namespace BrambleSong.Logic
         {
             float step = FillStep;
             int before = decor.Count;
-            var thin = Reach(decor, VillageLayout.BodyRadius, step);
-            var roomy = Reach(decor, RoomyRadius, step);
+            // 울타리 밖 숲은 판정에 쓸모가 없어 걸러서 훑는다(VillageDecor.Solid, 마을에 처음 들어올 때 멈칫하지 않게).
+            var solid = VillageDecor.Solid(decor);
+            var thin = Reach(solid, VillageLayout.BodyRadius, step);
+            var roomy = Reach(solid, RoomyRadius, step);
             var narrow = FindNarrow(thin, roomy, step);
             int keepAway = (int)System.Math.Ceiling(keepAwayTiles / step);
             int w = narrow.GetLength(0), h = narrow.GetLength(1);

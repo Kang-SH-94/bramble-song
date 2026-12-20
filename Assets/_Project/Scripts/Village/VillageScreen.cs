@@ -27,7 +27,8 @@ namespace BrambleSong.Village
         private readonly Dictionary<BuildingId, SpriteRenderer> buildingRenderers = new Dictionary<BuildingId, SpriteRenderer>();
         private readonly Dictionary<BuildingId, int> shownLevels = new Dictionary<BuildingId, int>();
         private Transform monsterRoot;
-        private Transform penTopFence;
+        // 걷기 막힘에 쓰는 장식(울타리 밖 숲을 뺀 것, VillageDecor.Solid). 그림은 decor 전체를 놓는다.
+        private List<DecorItem> solidDecor;
 
         private VillagePanel[] panels;
         private VillagePanel openPanel;
@@ -78,6 +79,8 @@ namespace BrambleSong.Village
         /// </summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static List<DecorItem> cachedDecor;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static List<DecorItem> cachedSolid;
 
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -85,6 +88,7 @@ namespace BrambleSong.Village
         {
             lastPanelFrame = -10;
             cachedDecor = null;
+            cachedSolid = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -119,17 +123,22 @@ namespace BrambleSong.Village
             gameObject.AddComponent<BandConcertHud>().Setup(concert);
             // 아침이면 게시판에 새 의뢰를 붙인다(같은 날은 한 번만). 붙였으면 바로 저장한다.
             if (RequestRules.Refill(root.Save)) root.StoreSave();
-            root.WorldCamera.transform.position = new Vector3(0, 0, -10);
             // 마을이 자란 만큼 곡에 악기가 늘어난다(건물 레벨 합).
             int totalLevels = 0;
             foreach (BuildingId building in System.Enum.GetValues(typeof(BuildingId))) totalLevels += root.Save.LevelOf(building);
             AudioService.PlayMusic(SoundKeys.VillageMusic(totalLevels));
             AudioService.PlayAmbience(SoundKeys.AmbVillage);
-            if (cachedDecor == null) cachedDecor = VillageDecor.Generate(VillageDecor.VillageSeed);
+            if (cachedDecor == null)
+            {
+                cachedDecor = VillageDecor.Generate(VillageDecor.VillageSeed);
+                cachedSolid = VillageDecor.Solid(cachedDecor);
+            }
             decor = cachedDecor;
+            solidDecor = cachedSolid;
             BuildStatic();
             RebuildDynamic();
             SpawnPlayer();
+            FollowCamera();
             SpawnCompanions();
             // 목장 합주(듣기만 하는 무작위 이벤트). 공연·무대 창은 자기 소리를 내므로 그동안은 합주를 멈춘다.
             ranchJam = gameObject.AddComponent<RanchJam>();
@@ -184,21 +193,29 @@ namespace BrambleSong.Village
             foreach (var d in VillageLayout.Props)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) ? OrderStanding : OrderFlat);
 
-            // 방목지 울타리: 1타일마다 땅에 박는다. 아래는 가로, 양옆은 세로 울타리 그림(돌려 쓰지 않는다, 작업 규칙 10번).
-            // 윗변은 헛간 밑변이라 헛간 오른쪽 끝부터만 친다(헛간 크기가 레벨마다 달라 RebuildDynamic이 다시 친다).
-            var pen = VillageLayout.Pen;
-            for (float x = pen.X + 0.5f; x < pen.XMax; x += 1f)
-                Place("village.fence", x, pen.Y, OrderStanding);
-            for (float y = pen.Y + 1f; y < pen.YMax; y += 1f)
+            // 울타리(마을·목장·두 길): 1타일마다 땅에 박는다. 가로 줄은 가로 그림, 세로 줄은 세로 그림(돌려 쓰지 않는다, 작업 규칙 10번).
+            for (int i = 0; i < VillageLayout.FenceCount; i++)
             {
-                Place("village.fence.side", pen.X, y, OrderStanding);
-                Place("village.fence.side", pen.XMax, y, OrderStanding);
+                float x0 = VillageLayout.FenceRuns[i * 4], y0 = VillageLayout.FenceRuns[i * 4 + 1];
+                float x1 = VillageLayout.FenceRuns[i * 4 + 2], y1 = VillageLayout.FenceRuns[i * 4 + 3];
+                if (Mathf.Approximately(y0, y1))
+                    for (float x = Mathf.Min(x0, x1) + 0.5f; x < Mathf.Max(x0, x1); x += 1f) Place("village.fence", x, y0, OrderStanding);
+                else
+                    for (float y = Mathf.Min(y0, y1) + 0.5f; y < Mathf.Max(y0, y1); y += 1f) Place("village.fence.side", x0, y, OrderStanding);
+            }
+
+            // 이웃 집: 오두막 그림에 색만 입힌 임시 그림(집마다 새 그림이 들어오기 전까지). 내 집(오두막)과 헷갈리지 않게 색을 다르게.
+            for (int i = 0; i < VillageLayout.Houses.Length; i++)
+            {
+                var h = VillageLayout.Houses[i];
+                var sr = Place("building.cabin", h.CenterX, h.Y, OrderStanding);
+                sr.color = HouseTints[i % HouseTints.Length];
             }
 
             var cabin = VillageLayout.Footprint(VillageSpot.Cabin);
             NoteTop(VillageSpot.Cabin, Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding));
             var exit = VillageLayout.Exit;
-            Place("village.sign", exit.XMax + 0.8f, exit.YMax + 0.2f, OrderStanding);
+            Place("village.sign", exit.XMax + 1.4f, exit.YMax + 0.6f, OrderStanding);
             var board = VillageLayout.Footprint(VillageSpot.Board);
             NoteTop(VillageSpot.Board, Place("village.board", board.CenterX, board.Y, OrderStanding));
 
@@ -238,8 +255,6 @@ namespace BrambleSong.Village
                 }
             }
 
-            PlacePenTopFence();
-
             // 장터: 상인이 온 날은 차양과 물건이 있는 좌판, 아닌 날은 빈 좌판(날이 바뀌면 다시 고른다).
             var stall = VillageLayout.Footprint(VillageSpot.Stall);
             if (stallRenderer == null) stallRenderer = Place("village.stall.empty", stall.CenterX, stall.Y, OrderStanding);
@@ -265,20 +280,30 @@ namespace BrambleSong.Village
             RefreshPrompts();
         }
 
-        /// <summary>방목지 윗변 울타리: 헛간 그림 오른쪽 끝부터 방목지 오른쪽 끝까지. 헛간이 커지면(사일로) 다시 친다.</summary>
-        private void PlacePenTopFence()
+        /// <summary>이웃 집 임시 색(곱하기 색).</summary>
+        private static readonly Color[] HouseTints =
         {
-            if (penTopFence != null) Destroy(penTopFence.gameObject);
-            penTopFence = new GameObject("PenTopFence").transform;
-            penTopFence.SetParent(transform, false);
-            var pen = VillageLayout.Pen;
-            float start = VillageLayout.Footprint(VillageSpot.Ranch).XMax;
-            SpriteRenderer barn;
-            if (buildingRenderers.TryGetValue(BuildingId.Ranch, out barn) && barn.sprite != null)
-                start = Mathf.Max(start, barn.transform.position.x + (barn.sprite.rect.width - barn.sprite.pivot.x) / barn.sprite.pixelsPerUnit);
-            // 울타리 한 칸(1타일)의 가운데가 헛간 끝 반 칸 안쪽에 오도록 맞춘다(헛간 벽과 울타리 사이에 틈이 보이지 않게).
-            for (float x = Mathf.Floor(start - pen.X) + pen.X + 0.5f; x < pen.XMax; x += 1f)
-                Place("village.fence", x, pen.YMax, OrderStanding, penTopFence);
+            new Color(0.78f, 0.86f, 1f), new Color(0.82f, 1f, 0.84f), new Color(0.95f, 0.84f, 1f),
+        };
+
+        /// <summary>
+        /// 카메라가 목동을 바로 따라간다(세계 끝에서는 멈춘다). 마을 5판은 세계(56×33)가 화면보다 커서 가로·세로로 움직인다.
+        /// 카메라는 그림판 픽셀 격자에 맞춘다(서식지 카메라와 같은 방식, 작업 규칙: 카메라와 캐릭터 그림은 같은 격자).
+        /// </summary>
+        private void FollowCamera()
+        {
+            var root = GameRoot.Instance;
+            if (root == null || root.WorldCamera == null || walker == null) return;
+            Vector2 p = walker.transform.position;
+            float cx = Mathf.Clamp(p.x, -VillageLayout.HalfWidth + VillageLayout.ViewHalfWidth, VillageLayout.HalfWidth - VillageLayout.ViewHalfWidth);
+            float cy = Mathf.Clamp(p.y, -VillageLayout.HalfHeight + VillageLayout.ViewHalfHeight, VillageLayout.HalfHeight - VillageLayout.ViewHalfHeight);
+            root.WorldCamera.transform.position = new Vector3(Units.SnapToRender(cx), Units.SnapToRender(cy), -10);
+        }
+
+        // 걷기(Update)가 끝난 뒤 카메라를 옮긴다. Update 순서는 정해져 있지 않아 LateUpdate에서 한다.
+        private void LateUpdate()
+        {
+            FollowCamera();
         }
 
         private static float[] NewTops()
@@ -322,7 +347,7 @@ namespace BrambleSong.Village
             var sr = Place("player", VillageLayout.SpawnX, VillageLayout.SpawnY, OrderStanding);
             sr.gameObject.name = "Player";
             walker = sr.gameObject.AddComponent<VillageWalker>();
-            walker.Setup(decor);
+            walker.Setup(solidDecor);
         }
 
         // ---------- 매 프레임 ----------

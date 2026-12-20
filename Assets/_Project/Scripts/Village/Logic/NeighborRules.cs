@@ -32,19 +32,18 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 서 있는 자리(타일, 발밑). 길·문 앞을 막지 않고, 각자 일과 이어진 곳 옆에 선다:
-        /// 보리는 공방 왼쪽, 미루는 부화장 왼쪽 풀밭, 다온은 목장 울타리 앞, 소소는 의뢰 게시판 오른쪽.
+        /// 보리는 내 집 옆, 미루는 부화장 옆 풀밭, 다온은 윗마을 집 사이, 소소는 목장 문 안쪽.
         /// </summary>
         public static void PositionOf(NeighborId id, out float x, out float y)
         {
             switch (id)
             {
-                // 마을 4판 배치: 광장 둘레 빈터와 길가에 선다(밑동·문 앞·길을 막지 않게). 소소는 개울 건너 방목지 옆.
-                case NeighborId.Bori: x = -7.4f; y = 0.0f; return;
-                // 오두막·가로등과 사이에 몸이 비집고 들어가야 하는 좁은 틈이 생기지 않게 선다(VillageLayout.RoomyRadius 검사).
-                case NeighborId.Miru: x = -7.0f; y = -2.8f; return;
-                case NeighborId.Daon: x = -2.0f; y = -4.5f; return;
-                // 방목지 왼쪽 울타리에 붙어 서서 개울가 길을 막지 않는다.
-                default: x = 6.2f; y = -2.4f; return;
+                // 마을 5판 배치: 내 집 옆과 윗마을 집 사이 빈터에 선다(밑동·문 앞·길을 막지 않고, 몸이 낄 틈을 만들지 않게).
+                case NeighborId.Bori: x = -14.3f; y = -7.6f; return;
+                case NeighborId.Miru: x = -16.2f; y = 4.6f; return;
+                case NeighborId.Daon: x = -8.0f; y = 4.6f; return;
+                // 소소는 목장 문 안쪽, 작업 마당 앞에서 마을 쪽(왼쪽)을 본다.
+                default: x = 10.0f; y = -6.4f; return;
             }
         }
 
