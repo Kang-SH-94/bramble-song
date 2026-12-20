@@ -160,6 +160,25 @@ namespace BrambleSong.Tests
             }
         }
 
+        /// <summary>
+        /// 덤불·막힌 자리·재료 자리·노래 자리·이정표 바로 아래(잎이 덮는 칸)에는 나무가 없다.
+        /// 왜: 가장자리 숲 나무 잎이 위로 솟아 물건을 가렸다(사용자 테스트 12-20).
+        /// </summary>
+        [Test]
+        public void NoTreeCrownCoversObjects()
+        {
+            foreach (var h in Habitats)
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    var zone = HabitatCatalog.Zone(h, z);
+                    var layout = HabitatLayout.Generate(zone);
+                    var clear = HabitatLayout.ObjectCoverClear(zone);
+                    foreach (var p in layout.Props)
+                        if (p.Kind == PropKind.Tree)
+                            Assert.IsFalse(HabitatLayout.CoversObject(clear, p.At.X, p.At.Y), h + " " + z + "구역 나무 (" + p.At.X + "," + p.At.Y + ")가 물건을 덮는다");
+                }
+        }
+
         [Test]
         public void SideArrivalLandsOnWalkableCell()
         {

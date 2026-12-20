@@ -99,6 +99,10 @@ namespace BrambleSong.Logic
                 for (int dx = -2; dx <= 2; dx++)
                     for (int dy = -3; dy <= 1; dy++) signClear.Add(Key(sc.X + dx, sc.Y + dy));
             }
+            // 물건(덤불·막힌 자리·재료 자리·노래 자리·출구) 바로 아래에는 나무를 심지 않는다. 잎이 위로 3칸·옆으로 1칸 솟아
+            // 물건을 덮었다(사용자 테스트 12-20 "맵 외각 나무가 튀어나와 가리는 곳"). 그 자리는 갈대(벽은 그대로 막힘)로 둔다.
+            var coverClear = ObjectCoverClear(habitat);
+            layout.coverClear = coverClear;
             // 벽: 2칸 격자에 한 칸씩 흔들어 심는다(한 칸마다 심으면 그림 수가 너무 많다).
             for (int y = H - 1; y >= 0; y -= 2)
                 for (int x = (y / 2) % 2; x < W; x += 2)
@@ -107,7 +111,7 @@ namespace BrambleSong.Logic
                     if (px >= W || py < 0 || map.At(px, py) != ZoneTerrain.Wall) continue;
                     bool hidesOpen = map.Walkable(px, py + 1) || map.Walkable(px, py + 2) || map.Walkable(px - 1, py + 1) || map.Walkable(px + 1, py + 1);
                     if (signClear.Contains(Key(px, py))) continue;
-                    if (hidesOpen) layout.AddProp(PropKind.Reed, px, py, false);
+                    if (hidesOpen || coverClear.Contains(Key(px, py))) layout.AddProp(PropKind.Reed, px, py, false);
                     else layout.AddProp(PropKind.Tree, px, py, true);
                 }
             // 물가 갈대(물 칸 위, 땅과 닿은 곳만 드문드문).
@@ -181,7 +185,9 @@ namespace BrambleSong.Logic
                 foreach (var c in cells)
                 {
                     blocked[c.X, c.Y] = true;
-                    if (TargetsStillReachable(targets, before, ReachableCells(habitat.Entrance))) AddProp(kind, c.X, c.Y, true);
+                    // 물건 바로 아래 구석은 키 큰 나무 대신 바위로 메운다(나무 잎이 물건을 덮지 않게, ObjectCoverClear).
+                    var fill = kind == PropKind.Tree && coverClear != null && coverClear.Contains(Key(c.X, c.Y)) ? PropKind.Rock : kind;
+                    if (TargetsStillReachable(targets, before, ReachableCells(habitat.Entrance))) AddProp(fill, c.X, c.Y, true);
                     else blocked[c.X, c.Y] = false;
                 }
             }
@@ -235,6 +241,34 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>구역에서 장식을 두지 않는 곳: 덤불·막힌 자리·재료 자리·노래 자리 둘레 2칸, 출구 둘레 3칸.</summary>
+        /// <summary>구역 배치 때 만든 "나무 금지" 칸(물건 아래). 좁은 구석 메우기도 같은 칸을 본다. 옛 한 판 배치는 null.</summary>
+        private HashSet<long> coverClear;
+
+        /// <summary>나무 잎이 위로 솟는 높이(칸)와 옆 너비(칸). 나무 그림 크기에 맞춘 값.</summary>
+        public const int TreeCrownUp = 3, TreeCrownSide = 1;
+
+        /// <summary>
+        /// 나무를 심으면 잎이 물건을 덮는 칸: 물건 칸에서 아래로 1~TreeCrownUp칸, 옆으로 TreeCrownSide+1칸(큰 둥지·이정표 폭).
+        /// 물건 = 덤불 자리, 막힌 자리, 재료 자리, 노래 자리, 출구 이정표.
+        /// </summary>
+        public static HashSet<long> ObjectCoverClear(HabitatSpec habitat)
+        {
+            var set = new HashSet<long>();
+            var objs = new List<GridPoint>(habitat.Spots);
+            foreach (var g in habitat.Gates) objs.Add(g.At);
+            objs.AddRange(habitat.Nodes);
+            if (habitat.HasSongSpot) objs.Add(habitat.SongSpot);
+            foreach (var e in habitat.Exits) objs.Add(ZoneRules.SignCell(e));
+            int side = TreeCrownSide + 1;
+            foreach (var o in objs)
+                for (int dx = -side; dx <= side; dx++)
+                    for (int dy = 1; dy <= TreeCrownUp; dy++) set.Add(Key(o.X + dx, o.Y - dy));
+            return set;
+        }
+
+        /// <summary>이 칸이 물건을 덮는 나무 자리인지(테스트용).</summary>
+        public static bool CoversObject(HashSet<long> clear, int x, int y) { return clear.Contains(Key(x, y)); }
+
         private static HashSet<long> ZoneKeepClear(HabitatSpec habitat)
         {
             var set = new HashSet<long>();
