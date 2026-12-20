@@ -729,6 +729,7 @@ village.tab.requests	의뢰	Requests	依頼	委托
 village.tab.milestones	수집 기록	Records	収集記録	收集记录
 village.board.claim	받기	Claim	受け取る	领取
 village.board.claimed	받았어요	Claimed	受け取り済み	已领取
+village.board.all_claim	한번에 받기 ({0})	Claim all ({0})	まとめて受け取る（{0}）	全部领取（{0}）
 village.toast.milestone	수집 기록 보상: {0} (+{1}멜)	Record reward: {0} (+{1} Mel)	収集記録の報酬：{0}（+{1}メル）	收集记录奖励：{0}（+{1} 梅尔）
 milestone.species	라비 {0}종과 친해지기	Befriend {0} kinds of Labi	{0}種類のラビと仲良くなる	和{0}种拉比成为朋友
 milestone.species_all	순한 라비 {0}종 모두와 친해지기	Befriend all {0} gentle Labi	おだやかなラビ{0}種類すべてと仲良くなる	和全部{0}种温顺拉比成为朋友
@@ -1467,6 +1468,7 @@ wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
 wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
 wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
+village.toast.milestone_all	수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}	Record rewards x{0}: +{1} Mel, +{2} Threads	収集記録の報酬 {0}件：+{1}メル、糸玉 +{2}	收集记录奖励 {0} 项：+{1} 梅尔，线团 +{2}
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色
 shop.section.gear	장비: 단계를 올려요	Gear: upgrade by tier	装備：段階を上げる	装备：逐级升级
 shop.section.tool	연주 도구: 한 번 사면 계속	Music tools: buy once, keep forever	演奏道具：一度買えばずっと	演奏道具：买一次永久使用

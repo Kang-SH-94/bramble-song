@@ -93,7 +93,7 @@ RULES = [
     ("village.peddler.away", 572), ("village.peddler.help", 580), ("village.peddler.sold", 96), ("village.peddler.name", 254),
     ("village.peddler.", 428),
     # 수집 기록 탭: 카드 592 - 그림 칸 41 - 버튼 104 - 여백 8 = 439, 진행 "11/11" 자리 44를 뺀 이름 칸 395.
-    ("milestone.", 395), ("village.board.claim", 96 - 8), ("village.board.claimed", 96), ("village.tab.requests", 300), ("village.tab.milestones", 300),
+    ("milestone.", 395), ("village.board.all_claim", 180 - 8), ("village.board.claim", 96 - 8), ("village.board.claimed", 96), ("village.tab.requests", 300), ("village.tab.milestones", 300),
     # 마을 이웃 말풍선(VillageScreen.DrawBubble): 너비 240, 세 줄까지. 말 걸기 안내는 키 그림 칸 한 줄.
     ("neighbor.", multi(3, 240)), ("village.prompt.talk", 300),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
