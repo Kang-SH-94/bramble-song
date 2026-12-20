@@ -21,6 +21,7 @@ static class Report
         foreach (var persona in Persona.All())
         {
             var sims = new List<Sim>();
+            RealRanchWork.NoRawBy.Clear(); RealRanchWork.NoWorkerBy.Clear();
             for (int r = 0; r < runs; r++)
             {
                 var cfg = new SimConfig { UntamedWeight = weight, DayOffset = r * 37, Tutorial = tutorial, RanchWork = ranchWork ? (RealRanch ? new RealRanchWork() : new RanchWorkModel()) : null, HarpAtWorkshop1 = HarpAtWorkshop1, HarpPathCoinScale = HarpPathCoinScale, ReleaseWhenFull = ReleaseWhenFull };
@@ -29,6 +30,8 @@ static class Report
                 sims.Add(sim);
             }
             PersonaBlock(sb, persona, sims, days, ranchWork);
+            if (RealRanch && ranchWork)
+                sb.AppendLine("- 작업대별 쉼(40판 합): 원재료 없음 " + string.Join(", ", RealRanchWork.NoRawBy.Select(k => k.Key + " " + k.Value)) + " / 맡을 라비 없음 " + string.Join(", ", RealRanchWork.NoWorkerBy.Select(k => k.Key + " " + k.Value)));
             if (daily) Daily(sb, sims[0]);
         }
     }

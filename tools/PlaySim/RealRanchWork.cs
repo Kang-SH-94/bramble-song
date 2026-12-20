@@ -68,6 +68,8 @@ sealed class RealRanchWork : RanchWorkModel
         Work(s);
     }
 
+    public static readonly Dictionary<string,int> NoRawBy = new Dictionary<string,int>();
+    public static readonly Dictionary<string,int> NoWorkerBy = new Dictionary<string,int>();
     void Work(SaveData s)
     {
         var mats = s.Materials.ToArray();
@@ -82,20 +84,20 @@ sealed class RealRanchWork : RanchWorkModel
             BenchNights++;
             switch (RanchWorkRules.StateOf(s, st))
             {
-                case RanchWorkRules.StationState.Empty: IdleNoWorker++; break;
-                case RanchWorkRules.StationState.NoInput: IdleNoRaw++; break;
+                case RanchWorkRules.StationState.Empty: IdleNoWorker++; NoWorkerBy[((StationKind)st.Kind).ToString()] = NoWorkerBy.GetValueOrDefault(((StationKind)st.Kind).ToString()) + 1; break;
+                case RanchWorkRules.StationState.NoInput: IdleNoRaw++; NoRawBy[((StationKind)st.Kind).ToString()] = NoRawBy.GetValueOrDefault(((StationKind)st.Kind).ToString()) + 1; break;
                 case RanchWorkRules.StationState.Working: if (s.SongEnergy <= 0) IdleNoEnergy++; break;
             }
         }
         Energy = s.SongEnergy;
     }
 
-    /// <summary>작업대마다 ★가 가장 높은 라비를 맡긴다(동료는 못 맡음). 먹이밭을 먼저 채운다.</summary>
+    /// <summary>작업대마다 ★가 가장 높은 라비를 맡긴다(동료는 못 맡음). 먹이밭은 누구나 ★1로 일하니(RanchWorkRules.StarsFor) 다른 작업대를 먼저 채우고 남은 라비로 채운다.</summary>
     static void AssignBest(SaveData s)
     {
         if (s.RanchStations == null) return;
         RanchWorkRules.DropMissingWorkers(s);
-        var order = s.RanchStations.OrderBy(st => st.Kind == (int)StationKind.Garden ? 0 : 1).ToList();
+        var order = s.RanchStations.OrderBy(st => st.Kind == (int)StationKind.Garden ? 1 : 0).ToList();
         foreach (var st in order) st.WorkerId = 0;
         var used = new HashSet<int>();
         foreach (var st in order)
@@ -105,7 +107,7 @@ sealed class RealRanchWork : RanchWorkModel
             foreach (var m in s.Ranch)
             {
                 if (used.Contains(m.Id) || s.CompanionIds.Contains(m.Id)) continue;
-                int stars = WorkAptitudeRules.StarsFor(m.SpeciesId, r.Work);
+                int stars = RanchWorkRules.StarsFor(m.SpeciesId, (StationKind)st.Kind);
                 if (stars > bestStars) { best = m; bestStars = stars; }
             }
             if (best != null && RanchWorkRules.Assign(s, st, best.Id)) used.Add(best.Id);

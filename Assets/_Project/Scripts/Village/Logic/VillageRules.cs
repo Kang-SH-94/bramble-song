@@ -95,8 +95,7 @@ namespace BrambleSong.Logic
             var cost = BuildingRules.CostToReach(b, save.LevelOf(b) + 1);
             if (cost == null) return UpgradeResult.MaxLevel;
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
-            foreach (var m in cost.Materials)
-                if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            if (!BuildingRules.HasItems(save, cost)) return UpgradeResult.NotEnoughMaterials;
             return UpgradeResult.Done;
         }
 
@@ -108,8 +107,7 @@ namespace BrambleSong.Logic
             if (gate != UpgradeResult.Done) return gate;
             var cost = BuildingRules.InstrumentCost(i);
             if (save.Coins < cost.Coins) return UpgradeResult.NotEnoughCoins;
-            foreach (var m in cost.Materials)
-                if (save.MaterialCount(m.Kind) < m.Amount) return UpgradeResult.NotEnoughMaterials;
+            if (!BuildingRules.HasItems(save, cost)) return UpgradeResult.NotEnoughMaterials;
             return UpgradeResult.Done;
         }
 
