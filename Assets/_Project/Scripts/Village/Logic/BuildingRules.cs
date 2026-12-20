@@ -76,7 +76,8 @@ namespace BrambleSong.Logic
                     return Cost(36 * n, M(CraftMaterial.Stone, 5 * n), M(CraftMaterial.Fang, n));
                 case BuildingId.Stage:
                     if (n == 1) return Cost(60, M(CraftMaterial.Wood, 8), M(CraftMaterial.Reed, 6));
-                    if (n == 2) return With(Cost(120, M(CraftMaterial.Wood, 12), M(CraftMaterial.Scale, 3)), P(RanchPart.Plank, 8), P(RanchPart.ReedCord, 4));
+                    // 무대 2는 ★3 산물(비늘) 없이 부품만으로: 가상 테스트(12-21)에서 2단계 건물이 모두 솜털·비늘에도 막혀 판·줄을 쌓기만 하고 못 썼다.
+                    if (n == 2) return With(Cost(120, M(CraftMaterial.Wood, 12)), P(RanchPart.Plank, 10), P(RanchPart.ReedCord, 6));
                     return With(Cost(220, M(CraftMaterial.Down, 4), M(CraftMaterial.SongCrystal, 4)), P(RanchPart.Plank, 14), P(RanchPart.ReedCord, 10));
                 case BuildingId.Lookout:
                     return Cost(30 * n, M(CraftMaterial.Wood, 5 * n), M(CraftMaterial.Stone, 3 * n));
