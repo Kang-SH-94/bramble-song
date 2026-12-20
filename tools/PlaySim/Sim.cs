@@ -54,6 +54,8 @@ sealed class SimConfig
     public double HarpPathCoinScale = 1;
     /// <summary>조정안 시험: 목장이 가득하면 결과 창에서 겹치는 라비를 풀어 준다(누구나).</summary>
     public bool ReleaseWhenFull;
+    /// <summary>아침 라비 소식(LabiNewsRules, PR 479)을 쓴다: 소식 속 라비는 그 서식지·시간대에 흔적 무게, 꼼꼼 성향은 그 자리로 간다.</summary>
+    public bool UseNews = true;
 }
 
 sealed class Sim
@@ -103,6 +105,7 @@ sealed class Sim
         today.NoNewPossible = !AnyNewPossibleToday();
 
         Village(morning: true);
+        news = cfg.UseNews ? LabiNewsRules.Today(Save) : null; // 오두막 아침 알림과 같은 때(마을 아침 일을 마친 뒤)
         int slots = p.SlotsPerDay;
         for (int s = 0; s < slots; s++)
         {
@@ -347,6 +350,8 @@ sealed class Sim
     (HabitatId, int) PickDestination(TimeSlot time)
     {
         var open = OpenHabitats();
+        // 꼼꼼한 사람은 아침 소식을 보고 그 서식지·시간대에 간다(아직 못 잡은 라비일 때).
+        if (news != null && p.Route == Route.Smart && news.Time == time && open.Contains(news.Habitat) && !Caught(news.SpeciesId)) { NewsVisits++; return (news.Habitat, 0); }
         switch (p.Route)
         {
             case Route.Casual:
@@ -526,6 +531,17 @@ sealed class Sim
         }
     }
 
+    LabiNews news;
+    public int NewsVisits;
+
+    /// <summary>게임과 같은 무게: 못 잡은 라비 UntamedWeight, 잡은 라비 1, 오늘 소식 속 라비(그 서식지·시간대)는 흔적 배수(HabitatController).</summary>
+    int Weight(MonsterSpec s, HabitatSpec zone, VisitContext ctx)
+    {
+        int w = Caught(s.Id) ? 1 : cfg.UntamedWeight;
+        if (news != null && news.SpeciesId == s.Id && LabiNewsRules.Boosts(news, zone.Id, ctx.Time)) w *= TraceRestRules.TracedWeight;
+        return w;
+    }
+
     string PickTarget(HabitatSpec zone, VisitContext ctx)
     {
         var ready = new List<MonsterSpec>();
@@ -542,11 +558,11 @@ sealed class Sim
         double rareChance = EncounterRules.RareFirstChance + EncounterRules.RareChancePerZone * Math.Max(0, ctx.Zone);
         if (ready[0].IsRare && rng.NextDouble() < rareChance) return ready[0].Id;
         int total = 0;
-        foreach (var s in ready) total += Caught(s.Id) ? 1 : cfg.UntamedWeight;
+        foreach (var s in ready) total += Weight(s, zone, ctx);
         double roll = rng.NextDouble() * total;
         foreach (var s in ready)
         {
-            roll -= Caught(s.Id) ? 1 : cfg.UntamedWeight;
+            roll -= Weight(s, zone, ctx);
             if (roll < 0) return s.Id;
         }
         return ready[ready.Count - 1].Id;
@@ -579,7 +595,22 @@ sealed class Sim
             today.Notes.Add("새 " + spec.Id + "★" + spec.Grade);
         }
 
-        if (!VillageRules.HasRanchRoom(Save) && (p.ManagesRanch || cfg.ReleaseWhenFull)) SellDuplicate();
+        if (!VillageRules.HasRanchRoom(Save))
+        {
+            // 게임 결과 창 바꾸기(RanchSwapRules, PR 472): 겹치는 라비가 있으면 누구나 바꾼다고 본다.
+            int outId = RanchSwapRules.Candidate(Save, spec, false);
+            if (outId >= 0)
+            {
+                var nm = MonsterInstance.CreateWild(Save.NextMonsterId++, spec, false, new R(rng));
+                int price = RanchSwapRules.Swap(Save, outId, nm);
+                Save.Coins -= price; Gain("판매", price); // Swap이 더한 멜을 벌이로 센다
+                SwapCount++;
+                Note(lv);
+                return;
+            }
+            // 겹치는 라비가 없으면 꼼꼼한 사람만 마을에서 등급 낮은 라비를 직접 판다(결과 창 바꾸기로는 못 함).
+            if (p.ManagesRanch && SellLowerGrade(spec)) ManualSellCount++;
+        }
         if (!VillageRules.HasRanchRoom(Save))
         {
             today.RanchFullLost++;
@@ -604,6 +635,20 @@ sealed class Sim
     {
         today.CoinsGained += coins;
         CoinSources[source] = CoinSources.TryGetValue(source, out var c) ? c + coins : coins;
+    }
+
+    public int SwapCount, ManualSellCount;
+
+    /// <summary>새 라비보다 등급이 낮은 목장 라비(동료·일꾼 아님) 하나를 판다. 목장이 겹치지 않는 종으로 가득 찼을 때.</summary>
+    bool SellLowerGrade(MonsterSpec incoming)
+    {
+        var sell = Save.Ranch.Where(m => !Save.CompanionIds.Contains(m.Id) && RanchWorkRules.StationOfWorker(Save, m.Id) == null && Spec(m).Grade < incoming.Grade)
+            .OrderBy(m => Spec(m).Grade).ThenBy(m => m.Id).FirstOrDefault();
+        if (sell == null) return false;
+        int price = RanchRules.SellPrice(sell, Spec(sell));
+        Save.RemoveMonster(sell.Id);
+        Gain("판매", price);
+        return true;
     }
 
     void SellDuplicate()
