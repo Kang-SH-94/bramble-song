@@ -10,7 +10,7 @@ static class Report
 {
     public static bool HarpAtWorkshop1, ReleaseWhenFull;
     public static double HarpPathCoinScale = 1;
-    public static bool RealRanch;
+    public static bool RealRanch = true; // 기본은 진짜 목장 일 규칙(부품 값이 게임에 들어가 목장 일 없이는 건물이 막힌다)
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
         int tameable = MonsterCatalog.All.Values.Count(s => !s.IsTrailBoss && !s.GroveOnly && !s.IsLegend);
