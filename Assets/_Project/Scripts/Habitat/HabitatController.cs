@@ -1180,6 +1180,9 @@ namespace BrambleSong
         /// <summary>숨은 덤불 곁(알아듣는 거리)에 처음 왔고 덤불이 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
         private bool hiddenReported;
 
+        /// <summary>이 나들이에 "목장이 가득 찼어요" 안내를 이미 띄웠는지(숨은 라비 덤불 앞에서 한 번만).</summary>
+        private bool ranchFullWarned;
+
         private void CheckHiddenSeen()
         {
             if (hiddenReported) return;
@@ -1195,11 +1198,13 @@ namespace BrambleSong
         private void ListenTarget(BushSpot b)
         {
             var spec = MonsterCatalog.Get(b.TargetId);
-            if (!VillageRules.HasRanchRoom(save))
+            // 목장이 가득 차도 연주·숨은 라비 부르기는 막지 않는다. 예전에는 여기서 돌아가 버려 토막마다 경고만 뜨고
+            // 연주 자체가 안 되는 것처럼 보였다(사용자 테스트 12-20). 테이밍하면 결과 창이 "숲으로 돌려보냈어요(도감엔 적힘)"로 끝난다.
+            // 경고는 이 나들이에 한 번만 띄운다(토막마다 같은 말이 쌓이지 않게).
+            if (!ranchFullWarned && !VillageRules.HasRanchRoom(save))
             {
-                Warn(Hud.Text("habitat.ranch_full", "목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요."));
-                PlayResult(PlayVerdict.Fail, Hud.Text("play.ranch_full", "숨은 라비: 목장이 가득 찼어요"));
-                return;
+                ranchFullWarned = true;
+                Warn(Hud.Text("habitat.ranch_full_play", "목장이 가득 찼어요. 테이밍해도 데려갈 수 없지만 도감에는 적혀요."));
             }
             if (TameBlocked(spec, TopOf(b.Renderer, b.Pos, 1.4f))) return;
             if (targetProbeFor != b)
