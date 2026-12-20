@@ -351,6 +351,7 @@ habitat.footstep_warn	발소리에 라비가 불안해해요! Shift로 살금살
 habitat.fled_footsteps	발소리에 놀라 {0} 달아났어요.	Startled by your footsteps, {0} ran away.	足音に驚いて{0}が逃げました。	{0}被脚步声吓跑了。
 habitat.fled_hint	오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요.	It won't come out here again today. Try another habitat or tomorrow.	今日はこのすみかにもう出てきません。別のすみかか明日をねらいましょう。	今天它不会再在这里出现了。去别的栖息地或明天再来吧。
 habitat.ranch_full	목장이 가득 찼어요. 마을에서 목장을 넓히거나 라비를 팔아 자리를 만들어요.	The ranch is full. Expand it in the village or sell a Labi to make room.	牧場がいっぱいです。村で牧場を広げるか、ラビを売って場所を空けましょう。	牧场满了。在村子里扩建牧场，或卖掉拉比腾出位置。
+habitat.ranch_full_play	목장이 가득 찼어요. 테이밍해도 데려갈 수 없지만 도감에는 적혀요.	The ranch is full. You can still tame, but it can't come home. It will be recorded in your book.	牧場がいっぱいです。テイミングしても連れて帰れませんが、図鑑には記録されます。	牧场满了。驯服了也带不回去，但会记进图鉴。
 habitat.tame_level_block	아직 테이밍할 수 없어요. 목동 Lv{0}부터 돼요.	You can't tame this one yet. From Herder Lv{0}.	まだテイミングできません。牧人Lv{0}からです。	还不能驯服。牧人Lv{0}起才行。
 habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 올라요 (추천 Lv{0})	Your Herder level is low, so alert rises faster (Lv{0} suggested)	牧人レベルが低いので警戒が早く上がります（推奨Lv{0}）	牧人等级偏低，警戒上升更快（推荐Lv{0}）
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
