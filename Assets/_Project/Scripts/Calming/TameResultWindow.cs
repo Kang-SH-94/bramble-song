@@ -105,7 +105,9 @@ namespace BrambleSong
             desc = r.RanchFull
                 ? (r.RanchSwapId >= 0
                     // 겹치는 라비가 있으면 바꿀지 묻는다(RanchSwapRules): 누구를 보내고 얼마를 받는지 적는다.
-                    ? Hud.Format("tame.swap.ask", "목장이 가득 찼어요. 겹치는 {0} 한 마리를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.", r.RanchSwapName, r.RanchSwapPrice)
+                    ? (r.RanchSwapDuplicate
+                        ? Hud.Format("tame.swap.ask", "목장이 가득 찼어요. 겹치는 {0} 한 마리를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.", r.RanchSwapName, r.RanchSwapPrice)
+                        : Hud.Format("tame.swap.ask_lower", "목장이 가득 찼어요. 등급이 낮은 {0}를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.", r.RanchSwapName, r.RanchSwapPrice))
                     : Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요."))
                 : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
             cont = Hud.Text("result.continue", "계속");
