@@ -1,6 +1,8 @@
 // 역할: 튜토리얼 설명 카드. 짧은 글(왜 하는지 → 무엇을 하는지 → 어떻게)과 키 그림 칸, [알았어요] 버튼.
 //       글 위에는 그 상황을 보여 주는 작은 장면 그림(게임 안 그림으로 꾸민 장면, 표는 Logic/TutorialArt)을 둔다.
 //       첫 카드(환영)에는 [튜토리얼 건너뛰기]도 있다. 떠 있는 동안 게임이 멈춘다.
+//       "키 줄" 글(번역표에서 줄 앞이 @행동): 키 그림 + 할 일(밝은 글) 아래 왜·무슨 일이 생기는지(흐린 글)로 그린다. @- 는 키 없는 줄.
+//         예) "@Sneak 살금살금 다가가요\n뛰면 놀라 달아나요." 왜: 키와 짧은 말만으로는 알 수 있는 게 없다는 지적(사용자 12-20) → 줄마다 이유 한 줄.
 //       여러 장 카드(Logic/TutorialPages): 장마다 짧은 글 + 그림, [다음]/[이전](←→, Esc는 앞 장). 창 크기는 가장 긴 장에 맞춰 장을 넘겨도 흔들리지 않는다.
 // 붙이는 곳: 없음 (TutorialDirector가 띄운다).
 using BrambleSong.Controls;
@@ -20,6 +22,18 @@ namespace BrambleSong.Guide
         private string title, body, okText, skipText, prevText, pageLabel, keyConfirm, actConfirm, keyCancel, actCancel;
         private readonly string[] pages;
         private string[] bodies;
+        // 장마다 키 줄(없으면 null = 예전처럼 글 한 덩어리). 글이 바뀔 때(Refresh)만 만든다.
+        private KeyRow[][] pageRows;
+
+        /// <summary>키 줄 하나: Key(지금 설정된 키 글, 없으면 null), Head(할 일, 없으면 머리 없는 글 줄), Why(설명, 여러 줄 가능).</summary>
+        private struct KeyRow
+        {
+            public string Key;
+            public string Head;
+            public string Why;
+        }
+
+        private const int RowHeadH = MenuLayout.FooterHeight, RowGap = 8, WhyIndent = 12;
         private int page;
         private UiRect panel;
         private UiRect[] rects = new UiRect[0];
@@ -92,6 +106,8 @@ namespace BrambleSong.Guide
             string key = TutorialDirector.KeyFor(prompt.KeyAction);
             if (bodies == null || bodies.Length != pages.Length) bodies = new string[pages.Length];
             for (int p = 0; p < pages.Length; p++) bodies[p] = PageText(pages[p], key);
+            if (pageRows == null || pageRows.Length != pages.Length) pageRows = new KeyRow[pages.Length][];
+            for (int p = 0; p < pages.Length; p++) pageRows[p] = ParseRows(bodies[p]);
             body = bodies[page];
             okText = Loc.Get(!IsLastPage ? "story.next" : canSkip ? "tutorial.start" : "tutorial.ok");
             skipText = Loc.Get("tutorial.skip");
@@ -115,6 +131,81 @@ namespace BrambleSong.Guide
                 return Loc.Format(textKey, key ?? "", Loc.Get(k1), Loc.Get(k2));
             }
             return key != null ? Loc.Format(textKey, key) : Loc.Get(textKey);
+        }
+
+        /// <summary>"@행동 할 일" 줄이 하나라도 있으면 키 줄로 나눈다. 없으면 null(글 한 덩어리로 그린다).</summary>
+        private static KeyRow[] ParseRows(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('@') < 0) return null;
+            var lines = text.Split('\n');
+            var list = new System.Collections.Generic.List<KeyRow>();
+            var why = new System.Text.StringBuilder();
+            KeyRow cur = new KeyRow();
+            bool open = false;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.StartsWith("@"))
+                {
+                    if (open || why.Length > 0) { cur.Why = why.ToString(); list.Add(cur); }
+                    why.Length = 0;
+                    int sp = line.IndexOf(' ');
+                    string action = sp > 1 ? line.Substring(1, sp - 1) : line.Substring(1);
+                    cur = new KeyRow { Key = action == "-" ? null : TutorialDirector.KeyFor(action), Head = sp > 0 ? line.Substring(sp + 1) : "" };
+                    open = true;
+                }
+                else
+                {
+                    if (why.Length > 0) why.Append('\n');
+                    why.Append(line);
+                }
+            }
+            if (open || why.Length > 0) { cur.Why = why.ToString(); list.Add(cur); }
+            return list.ToArray();
+        }
+
+        /// <summary>키 줄들의 높이(논리 픽셀). 그릴 때와 같은 너비·글자 모양으로 잰다.</summary>
+        private static int RowsHeight(KeyRow[] rows, int width, GUIStyle st)
+        {
+            int h = 0;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (i > 0) h += RowGap;
+                if (rows[i].Head != null) h += RowHeadH;
+                if (!string.IsNullOrEmpty(rows[i].Why))
+                {
+                    int indent = rows[i].Head != null ? WhyIndent : 0;
+                    h += Mathf.CeilToInt(Hud.TextHeight(rows[i].Why, st, (width - indent) * MenuDraw.Scale) / MenuDraw.Scale);
+                }
+            }
+            return h;
+        }
+
+        private void DrawRows(KeyRow[] rows, UiRect area)
+        {
+            var st = MenuDraw.Style(1, TextAnchor.UpperLeft);
+            st.wordWrap = true;
+            int y = area.Y;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (i > 0) y += RowGap;
+                var r = rows[i];
+                if (r.Head != null)
+                {
+                    if (r.Key != null) MenuDraw.KeyHint(area.X, y, r.Key, r.Head);
+                    else MenuDraw.Text(new UiRect(area.X, y, area.W, RowHeadH), r.Head, MenuDraw.Style(1, TextAnchor.MiddleLeft), MenuDraw.AccentText);
+                    y += RowHeadH;
+                }
+                if (!string.IsNullOrEmpty(r.Why))
+                {
+                    int indent = r.Head != null ? WhyIndent : 0;
+                    int h = Mathf.CeilToInt(Hud.TextHeight(r.Why, st, (area.W - indent) * MenuDraw.Scale) / MenuDraw.Scale);
+                    // 머리 없는 글(카드 첫 소개 줄)은 밝게, 할 일 아래 설명은 흐리게
+                    MenuDraw.Wrapped(new UiRect(area.X + indent, y, area.W - indent, h), r.Why, r.Head != null ? MenuDraw.DimTextColor : MenuDraw.TextColor);
+                    y += h;
+                }
+            }
+            st.wordWrap = false;
         }
 
         private void GoToPage(int next)
@@ -151,7 +242,12 @@ namespace BrambleSong.Guide
                 // 모든 장 가운데 가장 긴 글에 맞춘다: 장을 넘길 때 창·버튼 자리가 흔들리지 않게.
                 bodyH = MinBodyH;
                 for (int p = 0; bodies != null && p < bodies.Length; p++)
-                    bodyH = Mathf.Max(bodyH, Mathf.CeilToInt(Hud.TextHeight(bodies[p], st, (pw - BodyPad * 2) * MenuDraw.Scale) / MenuDraw.Scale));
+                {
+                    int ph0 = pageRows != null && p < pageRows.Length && pageRows[p] != null
+                        ? RowsHeight(pageRows[p], pw - BodyPad * 2, st)
+                        : Mathf.CeilToInt(Hud.TextHeight(bodies[p], st, (pw - BodyPad * 2) * MenuDraw.Scale) / MenuDraw.Scale);
+                    bodyH = Mathf.Max(bodyH, ph0);
+                }
                 st.wordWrap = false;
             }
             int ph = TitleH + bodyH + BodyGap + 34 + (canSkip ? 26 : 0);
@@ -241,7 +337,10 @@ namespace BrambleSong.Guide
                 DrawArt();
                 bodyTop += ArtLogicalH + ArtGap;
             }
-            MenuDraw.Wrapped(new UiRect(panel.X + BodyPad, bodyTop, panel.W - BodyPad * 2, rects[0].Y - bodyTop - BodyGap), body, MenuDraw.TextColor);
+            var bodyRect = new UiRect(panel.X + BodyPad, bodyTop, panel.W - BodyPad * 2, rects[0].Y - bodyTop - BodyGap);
+            var rows = pageRows != null && page < pageRows.Length ? pageRows[page] : null;
+            if (rows != null) DrawRows(rows, bodyRect);
+            else MenuDraw.Wrapped(bodyRect, body, MenuDraw.TextColor);
             MenuDraw.Item(rects[0], okText, Selected == 0, true, TextAnchor.MiddleCenter);
             if (canSkip) MenuDraw.Item(rects[1], skipText, Selected == 1, true, TextAnchor.MiddleCenter);
             else if (HasPrev) MenuDraw.Item(rects[1], prevText, Selected == 1, true, TextAnchor.MiddleCenter);

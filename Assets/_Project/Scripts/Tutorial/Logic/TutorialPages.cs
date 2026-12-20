@@ -18,6 +18,13 @@ namespace BrambleSong.Logic
             { "tutorial.once.boss", new[] { "tutorial.once.boss", "tutorial.once.boss.p2", "tutorial.once.boss.p3" } },
             // 보스전 2단계: 노트로 기세 꺾기 → 동료 솔로
             { "tutorial.once.boss_concert", new[] { "tutorial.once.boss_concert", "tutorial.once.boss_concert.p2" } },
+            // 아래는 "키 + 할 일 + 왜" 방식으로 바꾸며 한 장에 두세 가지만 두려고 나눈 카드(사용자 12-20 "짧으면 알 수 있는 게 없다" → 줄마다 이유 한 줄)
+            { "tutorial.once.herd", new[] { "tutorial.once.herd", "tutorial.once.herd.p2" } },
+            { "tutorial.once.song", new[] { "tutorial.once.song", "tutorial.once.song.p2" } },
+            { "tutorial.once.companion", new[] { "tutorial.once.companion", "tutorial.once.companion.p2" } },
+            { "tutorial.once.b_workshop", new[] { "tutorial.once.b_workshop", "tutorial.once.b_workshop.p2" } },
+            { "tutorial.once.b_ranch", new[] { "tutorial.once.b_ranch", "tutorial.once.b_ranch.p2" } },
+            { "tutorial.once.b_stage", new[] { "tutorial.once.b_stage", "tutorial.once.b_stage.p2" } },
         };
 
         /// <summary>카드의 장 목록. 나누지 않은 카드는 자기 키 하나. 카드를 띄울 때 한 번만 부른다(매 프레임 아님).</summary>

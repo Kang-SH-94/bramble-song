@@ -112,7 +112,9 @@ namespace BrambleSong.Logic
                 // 1등급
                 Spec("squirrel", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning, TimeSlot.Day }, null, Instrument.Flute, Mood.Curious, 5, 7, 1, 6, 2, CompanionAbility.Forage),
                 Spec("snail", new[] { HabitatId.Spring }, new[] { TimeSlot.Morning }, new[] { Weather.Rain }, Instrument.Harp, Mood.Anxious, 5, 9, 1, 1, 3, CompanionAbility.Moss),
-                Spec("moth", new[] { HabitatId.Swamp }, new[] { TimeSlot.Evening, TimeSlot.Night }, null, Instrument.Flute, Mood.Curious, 5, 6, 1, 5, 3, CompanionAbility.Glow),
+                // 불나방은 빈터에도 산다(가상 플레이테스트 12-21): 빈터 밤에 나올 라비가 0종, 저녁 1종이라
+                // 첫 서식지에서 저녁·밤 시간대가 헛걸음이었고 같은 라비만 다시 잡았다. 저녁·밤 불빛을 따라오는 나방이라 어울린다.
+                Spec("moth", new[] { HabitatId.Swamp, HabitatId.Glade }, new[] { TimeSlot.Evening, TimeSlot.Night }, null, Instrument.Flute, Mood.Curious, 5, 6, 1, 5, 3, CompanionAbility.Glow),
                 Spec("mole", new[] { HabitatId.Cave }, null, null, Instrument.Drum, Mood.Anxious, 5, 9, 2, 3, 3, CompanionAbility.Dig),
                 Spec("butterfly", new[] { HabitatId.Glade }, new[] { TimeSlot.Morning, TimeSlot.Day }, new[] { Weather.Sun }, Instrument.Harp, Mood.Curious, 6, 6, 1, 6, 3, CompanionAbility.Bloom),
                 // 2등급
