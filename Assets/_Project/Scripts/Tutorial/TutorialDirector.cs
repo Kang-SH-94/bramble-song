@@ -104,6 +104,9 @@ namespace BrambleSong.Guide
             if (BlockedByOtherPause()) return;
             var flow = Tutorial.Flow;
             var screen = CurrentScreen();
+            // 돌의 노래를 아직 못 배웠는지(튜토리얼 판만). 값 하나 읽기라 매 프레임 해도 할당이 없다.
+            var rootNow = GameRoot.Instance;
+            flow.StonePending = rootNow != null && HabitatUnlockRules.StoneSongPending(rootNow.Save);
             if (screen != lastScreen)
             {
                 lastScreen = screen;

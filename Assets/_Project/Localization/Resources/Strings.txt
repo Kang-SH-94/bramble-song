@@ -276,6 +276,7 @@ tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 
 tutorial.calm	라비가 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the Labi gestures, answer with the same keys next bar	ラビの仕草に、次の小節で同じキーでこたえて	拉比做动作后，下一小节用同样的键回应
 tutorial.find_bush	흔들리는 덤불 곁에서 악기 꺼내기	Take out your instrument by a rustling bush	揺れる茂みのそばで楽器を出す	在晃动的草丛旁拿出乐器
 tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 [{0}]로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with [{0}]	調べキーで奏でよう。反応がなければ[{0}]で楽器を替えよう	用旋律键演奏。没有反应就按 [{0}] 换乐器
+tutorial.find_stone	노래하는 돌을 찾아 가락을 따라 불어요	Find the singing stone and play its tune back	歌う石を探して、旋律をまねして吹こう	找到会唱歌的石头，跟着吹它的旋律
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 함께 다닐 동료를 골라요	At the ranch, choose who travels with you	牧場で一緒に行く仲間を選ぼう	在牧场选择同行的伙伴
 tutorial.once.fierce	사나운 라비가 알아챘어요! 동료가 싸우는 동안 [{0}]로 응원 연주를 해요. 동료가 없으면 출구로 도망쳐요. 지치게 만들면 테이밍할 수 있어요.	A fierce Labi noticed you! While your companions fight, press [{0}] to play a cheer. With no companions, run for the exit. Wear it out and you can tame it.	凶暴なラビに気づかれた！仲間が戦う間、[{0}]で応援演奏しよう。仲間がいなければ出口へ逃げよう。疲れさせればテイミングできます。	凶猛拉比发现了你！伙伴战斗时按 [{0}] 助威演奏。没有伙伴就往出口跑。让它疲惫后可以驯服。

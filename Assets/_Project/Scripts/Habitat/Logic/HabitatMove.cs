@@ -37,6 +37,15 @@ namespace BrambleSong.Logic
         /// <summary>(x, y)에서 (dx, dy)만큼 걸어 본다. 벽은 따라 미끄러지고, 주로 한 방향으로 걷다 막히면 옆으로 비켜 모서리를 돈다.</summary>
         public static void Step(HabitatLayout layout, ref float x, ref float y, float dx, float dy)
         {
+            // 이미 막힌 자리에 서 있으면(도착 자리가 잠긴 길 바위·나무와 겹침 등) 어느 쪽도 "안 막힘"이 아니라 영영 못 움직였다
+            // (구역 사이 끼임, 사용자 테스트 12-20). 이때는 누른 방향으로 그냥 걸어 빠져나오게 한다. 지도 끝은 넘지 않는다.
+            if (Blocked(layout, x, y))
+            {
+                float nx = x + dx, ny = y + dy;
+                if (nx > 1 + PlayerRadius && nx < HabitatCatalog.Width - 1 - PlayerRadius) x = nx;
+                if (ny > 0.5f && ny < HabitatCatalog.Height - 1 - PlayerRadius * 2) y = ny;
+                return;
+            }
             float ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
             if (ax > 0f)
             {
@@ -47,6 +56,31 @@ namespace BrambleSong.Logic
             {
                 if (!Blocked(layout, x, y + dy)) y += dy;
                 else if (ax < ay * 0.5f) x += Sidestep(layout, x, y, dy, false, ay);
+            }
+        }
+
+        /// <summary>
+        /// (x, y)가 막혔으면 가장 가까운 안 막힌 칸 가운데(입구에서 걸어서 닿는 곳)를 돌려준다. 안 막혔으면 그대로.
+        /// 구역에 들어설 때 도착 자리를 맞춘다(돌아온 길 끝·샛길 끝이 잠긴 길 바위나 나무와 겹치면 끼었다).
+        /// </summary>
+        public static void FreeSpotNear(HabitatLayout layout, GridPoint entrance, ref float x, ref float y)
+        {
+            if (!Blocked(layout, x, y)) return;
+            int cx = (int)System.Math.Floor(x), cy = (int)System.Math.Floor(y);
+            for (int r = 1; r <= 12; r++)
+            {
+                float best = float.MaxValue, bx = x, by = y;
+                for (int oy = -r; oy <= r; oy++)
+                    for (int ox = -r; ox <= r; ox++)
+                    {
+                        if (System.Math.Max(System.Math.Abs(ox), System.Math.Abs(oy)) != r) continue; // 이번 고리만
+                        float px = cx + ox + 0.5f, py = cy + oy + 0.5f;
+                        if (Blocked(layout, px, py)) continue;
+                        if (!layout.Reachable(entrance, new GridPoint(cx + ox, cy + oy))) continue;
+                        float d = (px - x) * (px - x) + (py - y) * (py - y);
+                        if (d < best) { best = d; bx = px; by = py; }
+                    }
+                if (best < float.MaxValue) { x = bx; y = by; return; }
             }
         }
 

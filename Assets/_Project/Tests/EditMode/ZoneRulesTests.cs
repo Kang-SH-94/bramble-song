@@ -160,6 +160,48 @@ namespace BrambleSong.Tests
             }
         }
 
+        /// <summary>
+        /// 어느 길로 들어오든(아래 입구·돌아온 길·샛길) 도착 자리 발밑 상자가 막힌 칸과 겹치지 않는다. 동료가 못 여는 잠긴 길 바위도 막힌 칸으로 친다.
+        /// 왜: 위 구역에서 내려오면 도착 자리가 잠긴 위 길 바위 줄과 겹쳐 끼어 못 움직였다(사용자 테스트 12-20).
+        /// </summary>
+        [Test]
+        public void ArrivalSpotIsNeverInsideBlockedCells()
+        {
+            foreach (var h in Habitats)
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    var zone = HabitatCatalog.Zone(h, z);
+                    var layout = HabitatLayout.Generate(zone);
+                    foreach (var e in zone.Exits)
+                        if (ZoneLockRules.BlocksWay(e, false))
+                            foreach (var c in ZoneLockRules.Cells(e)) layout.BlockCell(c.X, c.Y);
+                    foreach (var kind in new[] { ZoneExitKind.Village, ZoneExitKind.Next, ZoneExitKind.Back, ZoneExitKind.Side })
+                    {
+                        var cell = ZoneRules.ArrivalCell(zone, kind);
+                        float x = cell.X + 0.5f, y = cell.Y + (kind == ZoneExitKind.Side || kind == ZoneExitKind.Back ? 0.5f : 1.5f);
+                        Assert.IsFalse(HabitatMove.Blocked(layout, x, y), h + " " + z + "구역 " + kind + " 도착 자리가 막혔다 (" + x + "," + y + ")");
+                    }
+                }
+        }
+
+        /// <summary>막힌 자리에 서 있어도 걸어서 빠져나올 수 있고, FreeSpotNear는 트인 자리를 찾는다.</summary>
+        [Test]
+        public void StuckPlayerCanWalkOutAndFreeSpotIsOpen()
+        {
+            var zone = HabitatCatalog.Zone(HabitatId.Glade, 0);
+            var layout = HabitatLayout.Generate(zone);
+            float x = zone.Entrance.X + 0.5f, y = zone.Entrance.Y + 3.5f;
+            int bx = (int)x, by = (int)y;
+            layout.BlockCell(bx, by);
+            Assert.IsTrue(HabitatMove.Blocked(layout, x, y));
+            float sx = x, sy = y;
+            HabitatMove.Step(layout, ref sx, ref sy, 0f, -0.1f);
+            Assert.AreNotEqual(y, sy, "막힌 자리에서도 누른 쪽으로 움직인다");
+            float fx = x, fy = y;
+            HabitatMove.FreeSpotNear(layout, zone.Entrance, ref fx, ref fy);
+            Assert.IsFalse(HabitatMove.Blocked(layout, fx, fy));
+        }
+
         [Test]
         public void SideArrivalLandsOnWalkableCell()
         {
