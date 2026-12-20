@@ -1702,3 +1702,4 @@ ranch.part.resostone	공명돌	Resonant Stone	共鳴石	共鸣石
 ranch.part.labifood	라비 먹이	Labi Food	ラビのごはん	拉比饲料
 ranch.part.yarn	솜실	Fluff Yarn	綿糸	绒线
 ranch.part.tunedcrystal	조율 결정	Tuned Crystal	調律結晶	调律结晶
+village.report.news	오늘 소식: {0} {1}에 {2}이(가) 자주 보인대요	Today's news: {2} is often seen at {0} in the {1}	今日のうわさ: {0}の{1}に{2}がよく現れるそうです	今日消息: {0}的{1}常能见到{2}
