@@ -106,6 +106,8 @@ namespace BrambleSong
         /// <summary>보낼 라비 이름과 받는 멜(결과 창 물음 글).</summary>
         public string RanchSwapName;
         public int RanchSwapPrice;
+        /// <summary>보낼 라비가 겹치는 라비인지(아니면 "등급이 낮은" 라비라고 묻는다).</summary>
+        public bool RanchSwapDuplicate;
         /// <summary>바꿀지 고르기를 마쳤다.</summary>
         public bool RanchSwapDecided;
     }
@@ -2884,6 +2886,7 @@ namespace BrambleSong
                     var outSpec = MonsterCatalog.Get(outMon.SpeciesId);
                     res.RanchSwapName = HintText.MonsterName(outMon.SpeciesId);
                     res.RanchSwapPrice = outSpec != null ? RanchRules.SellPrice(outMon, outSpec) : 0;
+                    res.RanchSwapDuplicate = RanchSwapRules.IsDuplicate(save, outMon.Id);
                 }
                 else res.RanchSwapId = -1;
             }
