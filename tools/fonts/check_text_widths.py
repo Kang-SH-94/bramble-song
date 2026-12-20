@@ -53,7 +53,7 @@ RULES = [
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
     ("band.tone.", 116), ("band.tempo.", 72), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
     ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
-    ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940), ("pause.leave_confirm", multi(3, 320)),
+    ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940), ("pause.leave_confirm", multi(3, 320)), ("shepherd.pick.title", 320), ("shepherd.pick.male", 128), ("shepherd.pick.female", 128),
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.
     ("save.menu", 212), ("save.title_", 500), ("save.auto_note", 500), ("save.overwrite_confirm", 500), ("save.load_confirm", 500), ("save.menu_load", 212), ("save.done", 500), ("save.failed", 500),
     ("save.auto", 120), ("save.slot", 370), ("save.empty", 484), ("save.broken", 484), ("save.summary", 484), ("save.action_", 120),

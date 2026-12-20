@@ -71,7 +71,7 @@ namespace BrambleSong
             compLift = ck != null && SpriteRegistry.HasFrame(ck, "attack") ? SpriteRegistry.Frame(ck, "attack", 0) : compGather;
             compBurst = ck != null && SpriteRegistry.HasFrame(ck, "attack") ? SpriteRegistry.Frame(ck, "attack", 1) : compLift;
             compIcon = compIdle;
-            playerIdle = SpriteRegistry.Frame("player", "idle", 0);
+            playerIdle = SpriteRegistry.Frame(ShepherdArt.Base, "idle", 0);
         }
 
         // ---------- 1단계(달래기 화면 안) ----------
