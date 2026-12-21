@@ -205,6 +205,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void BridgeRoadIsAsWideAsTheDeck()
+        {
+            // 다리 양쪽 흙길 폭 = 다리 판자 바닥 폭(난간 빼고). 길이 다리 앞에서 넓어지거나 좁아지면 비율이 어색하다(12-21 사용자 지적).
+            var b = VillageLayout.Bridge;
+            float edge = 0.1f;   // 목장 쪽 길은 반폭이 ±8% 흔들린다(밟아 낸 길)
+            foreach (float x in new[] { b.X - 0.6f, b.XMax + 0.6f })
+            {
+                Assert.IsTrue(VillageLayout.IsOnPath(x, b.Y + edge), "다리 아래 끝 높이에 길 x=" + x);
+                Assert.IsTrue(VillageLayout.IsOnPath(x, b.YMax - edge), "다리 위 끝 높이에 길 x=" + x);
+                Assert.IsFalse(VillageLayout.IsOnPath(x, b.Y - 0.2f), "길이 다리 바닥보다 아래로 넓다 x=" + x);
+                Assert.IsFalse(VillageLayout.IsOnPath(x, b.YMax + 0.2f), "길이 다리 바닥보다 위로 넓다 x=" + x);
+            }
+            Assert.GreaterOrEqual(b.H, VillageRoominess.RoomyRadius * 2f, "다리 바닥은 넉넉한 몸이 지나갈 폭");
+        }
+
+        [Test]
         public void TownFenceBendsWithTheLand()
         {
             // 마을 울타리는 반듯한 네모가 아니라 굽는다: 가로·세로가 아닌 비스듬한 줄이 여럿 있다.

@@ -186,8 +186,10 @@ namespace BrambleSong.Village
             // 굽은 흙길·우물 돌 광장·개울은 배치 표 모양대로 들어올 때 한 장으로 칠한다(VillageGround).
             VillageGround.Create(transform, OrderPath);
             // 나무다리: 개울 위 평평한 바닥이라 길 바로 위 순서(서 있는 것들보다 늘 아래).
+            // 다리 그림 아래 난간(16px = 0.5칸)이 바닥 밖에 오도록 그만큼 내려 놓는다. 그래야 판자 바닥이 걷는 칸(Bridge)·흙길 폭과 겹친다.
+            const float BridgeRailBelow = 0.5f;
             var bridge = VillageLayout.Bridge;
-            Place("village.bridge", bridge.CenterX, bridge.Y - 0.15f, OrderPath + 1);
+            Place("village.bridge", bridge.CenterX, bridge.Y - BridgeRailBelow, OrderPath + 1);
             foreach (var d in decor)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
             foreach (var d in VillageLayout.Props)
