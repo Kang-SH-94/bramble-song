@@ -3731,8 +3731,18 @@ namespace BrambleSong
         /// </summary>
         public void Warn(string text)
         {
-            Notify(text, NoticeTone.Warn);
+            if (string.IsNullOrEmpty(text)) return;
+            // 같은 경고가 되풀이되면 세 번째부터 첫 문장만 짧게 띄운다(RepeatNoticeTracker, 12-20 친구 테스트에서 같은 경고 9번).
+            int count = repeatWarns.Count(text, Elapsed);
+            if (!RepeatNoticeTracker.IsShort(count)) { Notify(text, NoticeTone.Warn); return; }
+            string shortText = RepeatNoticeTracker.ShortForm(text);
+            if (Player == null || Phase == HabitatPhase.Calm) { Say(shortText); return; }
+            var top = TopOf(Player);
+            Notices.Add(shortText, top.x, top.y, Elapsed, NoticeTone.Warn, RepeatNoticeTracker.ShortShowSeconds);
+            PlayJournal.Write("경고", shortText + " (" + count + "번째, 짧게)");
         }
+
+        private readonly RepeatNoticeTracker repeatWarns = new RepeatNoticeTracker();
 
         /// <summary>특수한 행동으로 얻은 보상(곡의 힘, 길목지기 비킴, 덤불 좋아하는 가락 등)을 목동 머리 위 금빛 띠 말풍선으로.</summary>
         public void Reward(string text)
