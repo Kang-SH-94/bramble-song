@@ -126,7 +126,7 @@ namespace BrambleSong.Logic
         private static readonly float[][] PathControls =
         {
             new[] { -12f, -5.7f, RingHalf,  -12.8f, -8.5f, SpokeHalf,  -11.6f, -11.3f, SpokeHalf,  -12f, -13.9f, SpokeHalf,  -12f, -16.8f, SpokeHalf },  // 남(서식지 문)
-            new[] { -7.6f, -2.3f, RingHalf,  -4.5f, -3.9f, SpokeHalf,  -1f, -3.6f, SpokeHalf,  2.6f, EastGateY, 1.1f,  4.2f, EastGateY, 1.1f },        // 동(목장 문 → 다리)
+            new[] { -7.6f, -2.3f, RingHalf,  -4.5f, -3.9f, SpokeHalf,  -1f, -3.6f, SpokeHalf,  2.6f, EastGateY, BridgeRoadHalf,  4.2f, EastGateY, BridgeRoadHalf },        // 동(목장 문 → 다리)
             new[] { -16.4f, -2.5f, RingHalf,  -19.2f, -3.5f, SpokeHalf,  -22.4f, -5.4f, SpokeHalf,  -22.7f, -9.1f, SpokeHalf },                        // 서(내 집)
             new[] { -15f, 1.4f, RingHalf,  -17.4f, 3.7f, SpokeHalf,  -20.8f, 5.1f, SpokeHalf,  -22.4f, 4.7f, SpokeHalf },                            // 북서(미루네)
             new[] { -9f, 1.4f, RingHalf,  -6.4f, 4.3f, SpokeHalf,  -3.4f, 5.9f, SpokeHalf,  -1.6f, 5.3f, SpokeHalf },                                // 북동(다온네)
@@ -141,7 +141,7 @@ namespace BrambleSong.Logic
             new[] { -8f, 5.5f, 0.55f,  -6.6f, 4.3f, 0.6f },           // 다온네
             new[] { -3.2f, -2.1f, 0.55f,  -4f, -3.5f, 0.6f },         // 무대
             // 다리 → 목장 문 → 갈림길 → 쉼터·작업 마당(목장 쪽은 5판 그대로)
-            new[] { 6.0f, EastGateY, 1.1f,  8.6f, EastGateY, 1.1f,  12.4f, -3.7f, 1.0f,  16.0f, -4.4f, 1.0f },
+            new[] { 6.0f, EastGateY, BridgeRoadHalf,  8.6f, EastGateY, BridgeRoadHalf,  12.4f, -3.7f, 1.0f,  16.0f, -4.4f, 1.0f },
             new[] { 16.0f, -4.4f, 0.9f,  16.4f, -1.2f, 0.9f,  15.6f, 2.8f, 0.85f },
             new[] { 16.0f, -4.4f, 0.9f,  17.6f, -6.4f, 0.9f },
             new[] { 12.9f, -8.9f, 2.3f,  22.1f, -8.9f, 2.3f },
@@ -157,7 +157,14 @@ namespace BrambleSong.Logic
         };
 
         /// <summary>나무다리 바닥(지나갈 수 있는 곳). 이 안에서는 물이 막지 않는다. 그림은 이 사각형 가운데 아래를 기준점으로 놓는다.</summary>
-        public static readonly TileRect Bridge = new TileRect(3.6f, -4.65f, 3.0f, 1.3f);
+        // 다리 바닥(난간 뺀 판자 면) 높이. 넉넉한 몸(VillageRoominess.RoomyRadius 0.6 → 폭 1.2)이 지나갈 만큼 둔다.
+        public const float BridgeDeckHeight = 1.3f;
+
+        // 다리 양쪽 흙길 반폭. 맨흙 폭 = 다리 판자 바닥 폭(난간 빼고)으로 맞춘다(사용자 확정 12-21: 다리와 길 비율은
+        // 난간이 아니라 바닥 기준, 잔디 테두리가 아니라 안쪽 흙 기준). 바닥과 다르면 길이 다리 앞에서 갑자기 넓어지거나 좁아진다.
+        public const float BridgeRoadHalf = BridgeDeckHeight * 0.5f;
+
+        public static readonly TileRect Bridge = new TileRect(3.6f, EastGateY - BridgeDeckHeight * 0.5f, 3.0f, BridgeDeckHeight);
 
         // ---- 울타리 ----
         /// <summary>
