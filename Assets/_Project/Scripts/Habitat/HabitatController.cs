@@ -1866,6 +1866,8 @@ namespace BrambleSong
             Player.Moving = move.sqrMagnitude > 0.01f;
             Player.WalkFps = Sneaking ? 4 : 8;
             if (Mathf.Abs(move.x) > 0.01f) Player.FacingX = Mathf.Sign(move.x);
+            // 세로로 더 많이 걸으면 앞·뒷모습(그림이 있는 새 목동만). 멈추면 마지막 방향 그대로.
+            if (Player.Moving) Player.FacingSuffix = BrambleSong.Logic.NewArtRules.FacingSuffix(move.x, move.y);
 
             // 발소리: 걸음 빠르기에 맞춰. 살금살금은 작게.
             if (Player.Moving)
@@ -3104,7 +3106,7 @@ namespace BrambleSong
                 var step = fp + to.normalized * speed * dt;
                 if (!Blocked(step)) f.Actor.transform.position = step;
                 f.Actor.Moving = true;
-                f.Actor.FacingX = Mathf.Sign(to.x);
+                f.Actor.Face(to);
             }
             else f.Actor.Moving = false;
 
@@ -3158,7 +3160,7 @@ namespace BrambleSong
             {
                 f.Actor.transform.position = step;
                 f.Actor.Moving = true;
-                f.Actor.FacingX = Mathf.Sign(to.x);
+                f.Actor.Face(to);
             }
             else
             {
@@ -3240,7 +3242,7 @@ namespace BrambleSong
             dir.Normalize();
             var np = fp + dir * ((float)GuardRules.WatchRadius + 0.05f);
             if (!Blocked(np)) Player.transform.position = np;
-            f.Actor.FacingX = Mathf.Sign(dir.x);
+            f.Actor.Face(dir);
             if (Elapsed >= f.NextBlockSay)
             {
                 f.NextBlockSay = Elapsed + 4f;
@@ -3356,7 +3358,7 @@ namespace BrambleSong
                     float step = Mathf.Min(to.magnitude, sp * dt * (to.magnitude > 4 ? 2f : 1f));
                     c.Actor.transform.position = cp + to.normalized * step;
                     c.Actor.Moving = true;
-                    if (Mathf.Abs(to.x) > 0.05f) c.Actor.FacingX = Mathf.Sign(to.x);
+                    if (to.sqrMagnitude > 0.0025f) c.Actor.Face(to);
                 }
                 else c.Actor.Moving = false;
             }

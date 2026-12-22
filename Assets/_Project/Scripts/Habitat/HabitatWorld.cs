@@ -44,6 +44,12 @@ namespace BrambleSong
             go.transform.SetParent(root, false);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = SpriteRegistry.Get(Key(habitat.Id, "ground"));
+            // 새 화풍 숲속 빈터: 붓질 잔디 질감(128px, 이음새 없음)을 깐다.
+            if (NewArtRules.GladeEnabled && habitat.Id == HabitatId.Glade)
+            {
+                var grass = NewArtSprites.TextureSprite("glade_grass");
+                if (grass != null) sr.sprite = grass;
+            }
             // 바닥 한 장이 (0,0)~(Width,Height)를 덮게, 그림의 피벗 위치에 맞춰 놓는다.
             var pn = new Vector2(0.5f, 0.5f);
             if (sr.sprite != null && sr.sprite.rect.width > 0)

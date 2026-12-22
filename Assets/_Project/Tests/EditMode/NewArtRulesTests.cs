@@ -1,0 +1,128 @@
+// 역할: 새 화풍 그림 규칙 테스트 — 키 바꾸기(빈터·목동·연주 동작), 걷는 방향 꼬리, 그림 묶음 칸 표가 겹치지 않는지.
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class NewArtRulesTests
+    {
+        private static bool Has(string k)
+        {
+            foreach (var e in NewArtAtlasTable.Entries) if (e.Key == k) return true;
+            return false;
+        }
+
+        [Test]
+        public void GladePropsAndShepherdUseNewArt()
+        {
+            Assert.AreEqual("habitat.glade.tree", NewArtRules.AtlasKey("habitat.glade.tree", Has));
+            Assert.AreEqual("player.walk_down.2", NewArtRules.AtlasKey("player.walk_down.2", Has));
+            Assert.AreEqual("player_f.walk.1", NewArtRules.AtlasKey("player_f.walk.1", Has));
+        }
+
+        [Test]
+        public void MissingGladeArtFallsBackToOldArt()
+        {
+            // 묶음에 없는 빈터 그림(출구 등)은 옛 그림 그대로
+            Assert.IsNull(NewArtRules.AtlasKey("habitat.glade.exit", Has));
+            Assert.IsNull(NewArtRules.AtlasKey("habitat.spring.tree", Has));
+            Assert.IsNull(NewArtRules.AtlasKey("monster.boar.walk.0", Has));
+        }
+
+        [Test]
+        public void ShepherdActionsNeverShowOldPixelArt()
+        {
+            // 새 목동에 연주 동작 그림이 아직 없다: 옛 픽셀 그림이 섞이지 않게 대기 그림으로 대신한다
+            Assert.AreEqual("player.idle.0", NewArtRules.AtlasKey("player.act.flute.1", Has));
+            Assert.AreEqual("player_f.idle.0", NewArtRules.AtlasKey("player_f.act.drum.0", Has));
+            Assert.IsTrue(Has(NewArtRules.MaleActStandIn));
+            Assert.IsTrue(Has(NewArtRules.FemaleActStandIn));
+        }
+
+        [Test]
+        public void EveryShepherdFrameExists()
+        {
+            // Actor가 찾는 모든 장(옆·앞·뒤 대기 2장, 걷기 4장)이 남녀 모두 묶음에 있어야 방향마다 그림이 안 빈다
+            foreach (var b in new[] { "player", "player_f" })
+                foreach (var dir in new[] { "", "_down", "_up" })
+                {
+                    for (int i = 0; i < 2; i++) Assert.IsTrue(Has(b + ".idle" + dir + "." + i), b + ".idle" + dir + "." + i);
+                    for (int i = 0; i < 4; i++) Assert.IsTrue(Has(b + ".walk" + dir + "." + i), b + ".walk" + dir + "." + i);
+                }
+        }
+
+        [Test]
+        public void FacingFollowsMainMoveDirection()
+        {
+            Assert.AreEqual("", NewArtRules.FacingSuffix(1f, 0.2f));
+            Assert.AreEqual("_down", NewArtRules.FacingSuffix(0.1f, -1f));
+            Assert.AreEqual("_up", NewArtRules.FacingSuffix(-0.3f, 1f));
+            Assert.AreEqual("", NewArtRules.FacingSuffix(0f, 0f));
+            Assert.AreEqual("", NewArtRules.FacingSuffix(0.7f, 0.7f)); // 대각선은 옆모습
+        }
+
+        [Test]
+        public void AtlasCellsInsideAndNotOverlapping()
+        {
+            var seen = new HashSet<string>();
+            var es = NewArtAtlasTable.Entries;
+            for (int i = 0; i < es.Length; i++)
+            {
+                var a = es[i];
+                Assert.IsTrue(seen.Add(a.Key), "같은 키 두 번: " + a.Key);
+                Assert.IsTrue(a.X >= 0 && a.Y >= 0 && a.X + a.W <= NewArtAtlasTable.AtlasWidth && a.Y + a.H <= NewArtAtlasTable.AtlasHeight, a.Key);
+                for (int j = i + 1; j < es.Length; j++)
+                {
+                    var b = es[j];
+                    bool overlap = a.X < b.X + b.W && b.X < a.X + a.W && a.Y < b.Y + b.H && b.Y < a.Y + a.H;
+                    Assert.IsFalse(overlap, a.Key + " / " + b.Key);
+                }
+            }
+        }
+
+        [Test]
+        public void AtlasWithinTextureLimit()
+        {
+            // 작업 규칙 1번: 텍스처(아틀라스 포함) 최대 2048px
+            Assert.LessOrEqual(NewArtAtlasTable.AtlasWidth, 2048);
+            Assert.LessOrEqual(NewArtAtlasTable.AtlasHeight, 2048);
+        }
+
+        [Test]
+        public void NewLabiUseOneStillPerDirection()
+        {
+            // 걷기·공격·몸짓·루미 모두 그 방향의 서 있는 그림 한 장(움직임은 코드 튀기)
+            Assert.AreEqual("monster.fox.idle.0", NewArtRules.AtlasKey("monster.fox.walk.3", Has));
+            Assert.AreEqual("monster.fox.idle_down.0", NewArtRules.AtlasKey("monster.fox.walk_down.1", Has));
+            Assert.AreEqual("monster.hawk.idle_up.0", NewArtRules.AtlasKey("monster.hawk.idle_up.1", Has));
+            Assert.AreEqual("monster.sheep.idle.0", NewArtRules.AtlasKey("monster.sheep.gesture_tail.0", Has));
+            Assert.AreEqual("monster.sheep.idle.0", NewArtRules.AtlasKey("monster.sheep.variant.idle.0", Has));
+            // 새 그림이 없는 라비는 옛 그림
+            Assert.IsNull(NewArtRules.AtlasKey("monster.wolf.walk.0", Has));
+            Assert.IsNull(NewArtRules.NewLabiSpecies("monster.foxglove.idle.0"));
+            foreach (var sp in NewArtRules.NewLabi)
+                foreach (var d in new[] { "idle.0", "idle_down.0", "idle_up.0" })
+                    Assert.IsTrue(Has("monster." + sp + "." + d), sp + " " + d);
+        }
+
+        [Test]
+        public void BounceKeepsFeetAndIsGentle()
+        {
+            for (int f = 0; f < 4; f++)
+                foreach (var heavy in new[] { false, true })
+                {
+                    var p = BounceWalkRules.At(f, heavy);
+                    Assert.GreaterOrEqual(p.Up, 0f);
+                    Assert.LessOrEqual(p.Up, 2f);              // 2설계픽셀 이하로만 뜬다(폴짝 뛰는 것처럼 보이지 않게)
+                    Assert.That(p.ScaleX, Is.InRange(0.95f, 1.05f));
+                    Assert.That(p.ScaleY, Is.InRange(0.95f, 1.05f));
+                }
+            // 큰 라비는 덜 뜬다
+            Assert.Less(BounceWalkRules.At(1, true).Up, BounceWalkRules.At(1, false).Up);
+            // 장 번호가 범위를 벗어나도 돌려 쓴다
+            Assert.AreEqual(BounceWalkRules.At(1, false).Up, BounceWalkRules.At(5, false).Up);
+            Assert.AreEqual(BounceWalkRules.At(3, false).ScaleY, BounceWalkRules.At(-1, false).ScaleY);
+        }
+    }
+}

@@ -10,6 +10,11 @@ namespace BrambleSong
         public string SpriteKey;
         public bool Moving;
         public float FacingX = 1;
+        /// <summary>
+        /// 세로로 걸을 때 앞모습("_down")·뒷모습("_up") 그림을 쓴다(NewArtRules.FacingSuffix). 그 그림이 없는 것(라비·옛 목동)은
+        /// 옆모습 그대로다. 친구 테스트 지적: 아래로 내려가는데 목동이 옆만 봤다.
+        /// </summary>
+        public string FacingSuffix = "";
         /// <summary>걷기 프레임 속도(초당). 걸음 빠르기와 맞춘다 (작업 규칙 10번).</summary>
         public float WalkFps = 8;
 
@@ -26,6 +31,13 @@ namespace BrambleSong
         private Sprite[] idleFrames;
         private Sprite[] walkFrames;
         private string cachedKey;
+        private string cachedSuffix = "";
+        // 방향별 그림(옆 / 앞 / 뒤)을 한 번씩만 찾아 둔다.
+        private readonly Sprite[][] dirIdle = new Sprite[3][];
+        private readonly Sprite[][] dirWalk = new Sprite[3][];
+        private static readonly string[] Suffixes = { "", "_down", "_up" };
+        private static readonly string[] IdleAnims = { "idle", "idle_down", "idle_up" };
+        private static readonly string[] WalkAnims = { "walk", "walk_down", "walk_up" };
 
         // 동작 그림: 목동의 연주·줍기·응원("act.flute" → "player.act.flute.0~1"), 괴물의 공격("attack" → "monster.boar.attack.0~1").
         private string actionAnim;
@@ -58,6 +70,20 @@ namespace BrambleSong
 
         private float hopPixels;
 
+        /// <summary>
+        /// 걷는 방향을 본다: 가로로 움직이면 좌우, 세로로 더 많이 움직이면 앞·뒷모습(그 그림이 있을 때만 바뀐다).
+        /// 라비가 아래로 걸어오는데 옆만 보던 것을 막는다.
+        /// </summary>
+        public void Face(Vector2 dir)
+        {
+            if (Mathf.Abs(dir.x) > 0.001f) FacingX = Mathf.Sign(dir.x);
+            FacingSuffix = BrambleSong.Logic.NewArtRules.FacingSuffix(dir.x, dir.y);
+        }
+
+        /// <summary>몸 전체 튀기로 걷는지(새 그림 라비). 큰 라비면 Heavy로 묵직하게.</summary>
+        public bool BounceWalk;
+        public bool BounceHeavy;
+
         public void StopAction()
         {
             actionAnim = null;
@@ -81,11 +107,29 @@ namespace BrambleSong
 
         private void CacheFrames()
         {
-            cachedKey = SpriteKey;
-            idleFrames = new Sprite[2];
-            walkFrames = new Sprite[4];
-            for (int i = 0; i < 2; i++) idleFrames[i] = SpriteRegistry.Frame(SpriteKey, "idle", i);
-            for (int i = 0; i < 4; i++) walkFrames[i] = SpriteRegistry.Frame(SpriteKey, "walk", i);
+            if (cachedKey != SpriteKey)
+            {
+                cachedKey = SpriteKey;
+                // 새 그림 라비는 그림 한 장 + 코드 튀기로 걷는다(BounceWalkRules, 12-22 사용자 결정).
+                BounceWalk = BrambleSong.Logic.NewArtRules.NewLabiSpecies(SpriteKey) != null;
+                for (int d = 0; d < 3; d++) { dirIdle[d] = null; dirWalk[d] = null; }
+            }
+            int dir = 0;
+            for (int d = 1; d < 3; d++) if (FacingSuffix == Suffixes[d]) dir = d;
+            // 앞·뒷모습 그림이 없으면 옆모습을 쓴다.
+            if (dir != 0 && !SpriteRegistry.HasFrame(SpriteKey, WalkAnims[dir])) dir = 0;
+            if (dirIdle[dir] == null)
+            {
+                var idle = new Sprite[2];
+                var walk = new Sprite[4];
+                for (int i = 0; i < 2; i++) idle[i] = SpriteRegistry.Frame(SpriteKey, IdleAnims[dir], i);
+                for (int i = 0; i < 4; i++) walk[i] = SpriteRegistry.Frame(SpriteKey, WalkAnims[dir], i);
+                dirIdle[dir] = idle;
+                dirWalk[dir] = walk;
+            }
+            idleFrames = dirIdle[dir];
+            walkFrames = dirWalk[dir];
+            cachedSuffix = FacingSuffix;
         }
 
         public static Actor Create(Transform parent, string name, string spriteKey, Vector2 position, string shadowSize = "m")
@@ -137,9 +181,11 @@ namespace BrambleSong
                 }
             }
             int frame = Moving ? (int)(animTime * WalkFps) % 4 : (int)(animTime * 2) % 2;
-            if (frame != lastFrame || Moving != lastMoving)
+            // 방향이 바뀌면(옆 ↔ 앞 ↔ 뒤) 그 방향 그림으로 바꾼다.
+            bool dirChanged = FacingSuffix != cachedSuffix; // 내용 비교(새 메모리 없음)
+            if (frame != lastFrame || Moving != lastMoving || dirChanged)
             {
-                if (idleFrames == null || cachedKey != SpriteKey) CacheFrames();
+                if (idleFrames == null || cachedKey != SpriteKey || dirChanged) CacheFrames();
                 body.sprite = Moving ? walkFrames[frame] : idleFrames[frame];
                 lastFrame = frame;
                 lastMoving = Moving;
@@ -159,7 +205,18 @@ namespace BrambleSong
             // 세계 그림판(두 배 해상도) 격자에 맞춘다. 카메라(HabitatController.SnapCamera)와 같은 격자라야 떨리지 않는다.
             var offset = new Vector3(Units.SnapToRender(w.x) - w.x, Units.SnapToRender(w.y) - w.y, 0f);
             // 뛰기 높이(hopPixels)는 설계 픽셀(16 PPU) 단위다.
-            if (body != null) body.transform.localPosition = offset + new Vector3(0f, hopPixels / Units.PixelsPerUnit, 0f);
+            float up = hopPixels;
+            if (body != null && BounceWalk)
+            {
+                // 몸 전체 튀기: 걷는 동안 장마다 높이·크기·기울기를 바꾼다. 피벗이 발밑이라 늘려도 발은 땅에 붙어 있다.
+                var pose = BrambleSong.Logic.BounceWalkRules.At(Moving && actionAnim == null ? Mathf.Max(0, lastFrame) : 0, BounceHeavy);
+                up += pose.Up;
+                body.transform.localScale = new Vector3(pose.ScaleX, pose.ScaleY, 1f);
+                // 옆모습에서만 걷는 쪽으로 살짝 기울인다(앞·뒷모습은 기울이면 쓰러지는 것처럼 보인다).
+                float lean = FacingSuffix.Length == 0 ? -pose.Lean * Mathf.Sign(FacingX) : 0f;
+                body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
+            }
+            if (body != null) body.transform.localPosition = offset + new Vector3(0f, Units.SnapToRender(up / Units.PixelsPerUnit), 0f);
             if (shadow != null) shadow.transform.localPosition = offset;
         }
 

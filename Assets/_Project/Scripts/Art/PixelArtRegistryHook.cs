@@ -16,7 +16,8 @@ namespace BrambleSong.Art
 
         private static Sprite FindWithOutfit(string key)
         {
-            return OutfitSprites.Find(key) ?? PixelArtLibrary.Find(key);
+            // 새 화풍(숲속 빈터·새 목동)이 있으면 먼저 준다(NewArtRules 스위치로 끈다). 새 목동은 아직 옷장 색이 없다.
+            return NewArtSprites.Find(key) ?? OutfitSprites.Find(key) ?? PixelArtLibrary.Find(key);
         }
     }
 }

@@ -1,0 +1,82 @@
+// 역할: 새 화풍 그림(숲속 빈터 + 새 목동)을 쓸지와, 그림 키를 새 그림 묶음 칸 이름으로 바꾸는 규칙. 엔진 없는 규칙 코드.
+// 붙이는 곳: 없음. NewArtSprites(그림 찾기)·HabitatTerrain(땅 칠하기)·Actor(위아래 걷기)가 읽는다.
+// 왜 스위치: 새 화풍은 숲속 빈터와 목동만 먼저 바뀐다. 마을·다른 서식지·라비는 아직 옛 그림이라 새 목동이 옛 그림과
+//   섞여 보인다. 문제가 생기면 코드를 되돌리지 않고 스위치만 꺼서 옛 그림으로 돌아간다(작업 규칙 9번 "새 기능은 끌 수 있게").
+namespace BrambleSong.Logic
+{
+    public static class NewArtRules
+    {
+        /// <summary>숲속 빈터 바닥·물건을 새 화풍으로.</summary>
+        public static readonly bool GladeEnabled = true;
+        /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
+        public static readonly bool ShepherdEnabled = true;
+        /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
+        public static readonly bool LabiEnabled = true;
+        /// <summary>새 그림(옆·앞·뒤 서 있는 그림 한 장씩)이 준비된 라비.</summary>
+        public static readonly string[] NewLabi = { "fox", "sheep", "hawk" };
+        public const string MonsterPrefix = "monster.";
+
+        public const string GladePrefix = "habitat.glade.";
+        public const string MaleBase = "player.";
+        public const string FemaleBase = "player_f.";
+        /// <summary>새 목동 그림에는 아직 연주·줍기·응원 동작이 없다. 옛 픽셀 그림이 섞여 보이지 않게 옆모습 대기 그림으로 대신한다.</summary>
+        public const string ActPart = "act.";
+        // 미리 합쳐 둔 대신 그림 키(부를 때 문자열을 합치면 새 메모리가 생긴다, 작업 규칙 1번).
+        public const string MaleActStandIn = MaleBase + "idle.0", FemaleActStandIn = FemaleBase + "idle.0";
+
+        /// <summary>
+        /// 그림 키를 새 그림 묶음의 칸 이름으로. 새 그림을 쓰지 않는 키면 null(옛 그림 표를 본다).
+        /// 칸이 실제로 있는지는 has로 본다(묶음에 없는 빈터 그림 — 출구·갈대 등 — 은 옛 그림 그대로).
+        /// </summary>
+        public static string AtlasKey(string key, System.Func<string, bool> has)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
+                return has(key) ? key : null;
+            if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
+            if (!ShepherdEnabled) return null;
+            string b = key.StartsWith(MaleBase, System.StringComparison.Ordinal) ? MaleBase
+                : key.StartsWith(FemaleBase, System.StringComparison.Ordinal) ? FemaleBase : null;
+            if (b == null) return null;
+            if (key.Length > b.Length && string.CompareOrdinal(key, b.Length, ActPart, 0, ActPart.Length) == 0)
+                return b == MaleBase ? MaleActStandIn : FemaleActStandIn;
+            return has(key) ? key : null;
+        }
+
+        /// <summary>새 그림 라비의 종 이름(그 키가 새 그림 라비 것이면), 아니면 null.</summary>
+        public static string NewLabiSpecies(string key)
+        {
+            if (!LabiEnabled || key == null || !key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return null;
+            foreach (var sp in NewLabi)
+                if (key.Length > MonsterPrefix.Length + sp.Length
+                    && string.CompareOrdinal(key, MonsterPrefix.Length, sp, 0, sp.Length) == 0
+                    && key[MonsterPrefix.Length + sp.Length] == '.')
+                    return sp;
+            return null;
+        }
+
+        /// <summary>
+        /// 새 그림 라비의 모든 그림 키(대기·걷기·공격·몸짓·루미)를 그 방향의 서 있는 그림 한 장으로. 움직임은 코드가 맡는다.
+        /// 루미(색 다른 변종)·몸짓 그림은 아직 새 그림이 없어, 옛 픽셀 그림이 섞이지 않게 같은 그림을 쓴다.
+        /// </summary>
+        private static string LabiKey(string key, System.Func<string, bool> has)
+        {
+            var sp = NewLabiSpecies(key);
+            if (sp == null) return null;
+            string dir = key.Contains("_down") ? "idle_down.0" : key.Contains("_up") ? "idle_up.0" : "idle.0";
+            var k = MonsterPrefix + sp + "." + dir;
+            return has(k) ? k : null;
+        }
+
+        /// <summary>
+        /// 걷는 방향 → 그림 이름 꼬리. 세로로 더 많이 움직이면 앞모습("_down")·뒷모습("_up"), 아니면 옆모습("").
+        /// 친구 테스트 지적: 아래로 내려가는데 목동이 옆만 봤다.
+        /// </summary>
+        public static string FacingSuffix(float moveX, float moveY)
+        {
+            float ax = moveX < 0 ? -moveX : moveX, ay = moveY < 0 ? -moveY : moveY;
+            if (ay <= ax || ay < 0.01f) return "";
+            return moveY < 0 ? "_down" : "_up";
+        }
+    }
+}
