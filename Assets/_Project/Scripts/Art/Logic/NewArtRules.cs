@@ -7,7 +7,8 @@ namespace BrambleSong.Logic
     public static class NewArtRules
     {
         /// <summary>숲속 빈터 바닥·물건을 새 화풍으로.</summary>
-        public static readonly bool GladeEnabled = true;
+        // 12-22 사용자 "서식지 디자인이 개판, 새로 의뢰해" → 새 빈터 디자인을 고를 때까지 끈다(목동·라비 새 그림은 그대로).
+        public static readonly bool GladeEnabled = false;
         /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
         public static readonly bool ShepherdEnabled = true;
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>

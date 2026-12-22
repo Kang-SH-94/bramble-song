@@ -16,7 +16,8 @@ namespace BrambleSong.Tests
         [Test]
         public void GladePropsAndShepherdUseNewArt()
         {
-            Assert.AreEqual("habitat.glade.tree", NewArtRules.AtlasKey("habitat.glade.tree", Has));
+            // 빈터 스위치를 끄면(새 디자인을 고르는 동안) 빈터는 옛 그림, 켜면 새 그림
+            Assert.AreEqual(NewArtRules.GladeEnabled ? "habitat.glade.tree" : null, NewArtRules.AtlasKey("habitat.glade.tree", Has));
             Assert.AreEqual("player.walk_down.2", NewArtRules.AtlasKey("player.walk_down.2", Has));
             Assert.AreEqual("player_f.walk.1", NewArtRules.AtlasKey("player_f.walk.1", Has));
         }
@@ -131,7 +132,7 @@ namespace BrambleSong.Tests
             // 숲속 빈터가 놓는 물건(HabitatWorld: 나무·바위·갈대·꽃, 덤불)은 모두 새 그림이 있어야 옛 픽셀 그림이 섞이지 않는다
             // (12-22 막힘 확인 때 갈대 51개가 옛 그림으로 남은 것을 찾음).
             foreach (var part in new[] { "tree", "rock", "reed", "flowers", "bush" })
-                Assert.IsNotNull(NewArtRules.AtlasKey("habitat.glade." + part, Has), part);
+                Assert.IsTrue(Has("habitat.glade." + part), part);
         }
     }
 }
