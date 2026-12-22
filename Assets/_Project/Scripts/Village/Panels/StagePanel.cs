@@ -187,7 +187,7 @@ namespace BrambleSong.Village
             now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + (save.BandPracticeLoop ? 1 : 0);
             now = now * 31 + BandSongStyleRules.MutedMask(save, (BandSongId)save.BandSong); // 꾸미기를 바꾸면 다시 만든다
             for (int p = 0; p < BandRules.PartCount; p++) now = now * 7 + BandSongStyleRules.Tone(save, (BandSongId)save.BandSong, (BandPart)p);
-            foreach (var v in save.BandSongVersions) now = (now * 31 + v.Picked) * 31 + v.Opened.Count; // 노래 언어를 바꾸거나 새로 열면 다시 만든다
+            foreach (var v in save.BandSongVersions) now = (now * 31 + v.Picked) * 31 + v.Opened.Count * 2 + (v.AllOpen ? 1 : 0); // 노래 언어를 바꾸거나 새로 열면 다시 만든다
             if (now == stamp) return;
             stamp = now;
             BandRules.Normalize(save);
@@ -257,7 +257,7 @@ namespace BrambleSong.Village
 
             // 노래 언어: 둘 이상 열린 곡에서만 칸이 생긴다. 안 열린 언어는 자물쇠로 보여 준다.
             BandSongVersions.Choices(save, song, BandSongVersions.Ready, versionIds);
-            versionTitle = VillageText.Get("band.version.title", "노래 언어 · 깨면 다음 언어가 열려요");
+            versionTitle = VillageText.Get("band.version.title", "노래 언어");
             versionLabels.Clear();
             foreach (var v in versionIds) versionLabels.Add(LanguageName(BandSongVersions.LanguageOf(v).Value));
 
