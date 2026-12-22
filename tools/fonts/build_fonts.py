@@ -88,7 +88,8 @@ def table_chars(column):
     with open(os.path.join(os.path.dirname(TABLE), "SongLyrics.txt"), encoding="utf-8") as f:
         for line in f:
             if line[0] not in "#@\n":
-                chars.update(line.rstrip("\n").split("\t")[column] + line.rstrip("\n").split("\t")[ENGLISH_COLUMN])
+                cells = line.rstrip("\n").split("\t")
+                chars.update(ord(c) for c in cells[column] + cells[ENGLISH_COLUMN])
     return chars
 
 
