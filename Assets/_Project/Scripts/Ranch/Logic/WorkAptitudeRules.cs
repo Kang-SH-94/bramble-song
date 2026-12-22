@@ -49,7 +49,7 @@ namespace BrambleSong.Logic
                 Add(t, "wisp", WorkKind.Song, 2, WorkKind.Farm, 1); Add(t, "mistheron", WorkKind.Weave, 2, WorkKind.Song, 1);
                 Add(t, "cometbird", WorkKind.Song, 2, WorkKind.Carry, 1); Add(t, "tapir", WorkKind.Farm, 2, WorkKind.Wood, 1);
                 // ★5
-                Add(t, "boar", WorkKind.Wood, 3); Add(t, "snake", WorkKind.Weave, 3); Add(t, "hawk", WorkKind.Carry, 3);
+                Add(t, "boar", WorkKind.Wood, 3); Add(t, "snake", WorkKind.Weave, 3); Add(t, "hawk", WorkKind.Carry, 3); Add(t, "bison", WorkKind.Carry, 3);
                 Add(t, "panther", WorkKind.Carry, 2, WorkKind.Stone, 2); Add(t, "croc", WorkKind.Stone, 3); Add(t, "songbird", WorkKind.Song, 3);
                 Add(t, "mooncatfish", WorkKind.Weave, 2, WorkKind.Song, 2); Add(t, "rhino", WorkKind.Stone, 3); Add(t, "scorpion", WorkKind.Stone, 2, WorkKind.Carry, 2);
                 // ★6

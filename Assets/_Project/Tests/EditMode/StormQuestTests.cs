@@ -131,11 +131,20 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void ComboIdStillPointsAtStormChase()
+        public void StormChaseOpensOnlyByQuestAndOldSavesKeepIt()
         {
-            var special = BandSongUnlocks.SpecialFor(StormQuestRules.Song, BandSongUnlocks.Special);
-            Assert.IsNotNull(special);
-            Assert.AreEqual(StormQuestRules.SongComboId, special.Id);
+            var save = Ready();
+            var pair = new List<MonsterInstance> { new MonsterInstance { SpeciesId = "hawk" }, new MonsterInstance { SpeciesId = "panther" } };
+            BandSongUnlocks.Record(save, pair, BandSongUnlocks.Special, new List<BandSpecialCombo>());
+            Assert.IsFalse(BandSongBook.IsUnlocked(save, StormQuestRules.Song), "퀘스트 없이 무대 짝만으로 열렸어요");
+            save.FoundSpecialCombos.Add(4); // 예전에 특별 궁합으로 연 저장
+            Assert.IsTrue(BandSongBook.IsUnlocked(save, StormQuestRules.Song), "예전에 연 곡이 잠겼어요");
+        }
+
+        [Test]
+        public void HawkIsMetOnlyThroughTheQuest()
+        {
+            foreach (var h in HabitatCatalog.All.Values) CollectionAssert.DoesNotContain(h.FierceIds, StormQuestRules.Species);
         }
 
         [Test]

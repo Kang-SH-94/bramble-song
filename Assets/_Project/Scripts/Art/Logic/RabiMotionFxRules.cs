@@ -52,6 +52,8 @@ namespace BrambleSong.Logic
                 case "moth": return walk ? Trail(MotionFxKind.Firefly, 0.25f, 0.7f, -0.4f, -0.3f, 0.5f, 0.3f, false) : NoFx;
                 case "wisp": return walk ? Trail(MotionFxKind.Ember, 0.12f, 0.5f, -0.6f, 1.2f, 0.5f, 0.6f, false) : Hit(MotionFxKind.Ember, 4, 0.5f);
                 case "owl": return walk ? Trail(MotionFxKind.Mist, 0.24f, 0.8f, -0.6f, 0.2f, 0.4f, 0.1f, true) : NoFx;
+                // 돌개바람들소: 걸을 때 갈기에서 바람이 일고, 돌진하면 흙먼지.
+                case "bison": return walk ? Trail(MotionFxKind.Wind, 0.2f, 0.5f, -2.2f, 0.2f, 0.45f, 0.5f, false) : Hit(MotionFxKind.Dust, 3, 0.45f);
                 // 운석코뿔소: 무거운 돌진에 흙먼지(멧돼지와 같은 갈래).
                 case "rhino":
                 case "boar": return walk ? Trail(MotionFxKind.Dust, 0.2f, 0.45f, -1.2f, 0.4f, 0.45f, 0.05f, true) : Hit(MotionFxKind.Dust, 3, 0.45f);

@@ -1368,6 +1368,7 @@ namespace BrambleSong.Village
         {
             return BandSongUnlocks.IsOpenByCombos(save, id)
                 ? VillageText.Get("band.song.locked", "악보 필요")
+                : BandSongUnlocks.NeedsQuest(id) ? VillageText.Get("band.song.locked_quest", "퀘스트 필요")
                 : VillageText.Get("band.song.locked_combo", "궁합 필요");
         }
 

@@ -25,7 +25,7 @@ namespace BrambleSong.Tests
             var expect = new Dictionary<LabiElement, int>
             {
                 { LabiElement.Leaf, 8 }, { LabiElement.Water, 5 }, { LabiElement.Moss, 8 }, { LabiElement.Earth, 10 },
-                { LabiElement.Wind, 2 }, { LabiElement.Star, 13 }, { LabiElement.Electric, 2 }, { LabiElement.Sea, 0 },
+                { LabiElement.Wind, 3 }, { LabiElement.Star, 13 }, { LabiElement.Electric, 2 }, { LabiElement.Sea, 0 },
             };
             var count = new Dictionary<LabiElement, int>();
             foreach (var s in MonsterCatalog.All.Values)

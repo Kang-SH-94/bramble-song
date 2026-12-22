@@ -30,7 +30,7 @@ namespace BrambleSong.Tests
         [Test]
         public void RosterHasThirtyOneSpeciesSpreadOverEveryHabitat()
         {
-            Assert.AreEqual(48, MonsterCatalog.All.Count); // 31종 + 흔적 우두머리 4종(12-18) + 별빛 숲 13종(12-20)
+            Assert.AreEqual(49, MonsterCatalog.All.Count); // 31종 + 흔적 우두머리 4종(12-18) + 별빛 숲 13종(12-20) + 돌개바람들소(12-22)
             // 서식지마다 숨는 괴물이 5종 넘게 있어야 모으는 재미가 남는다.
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
                 Assert.GreaterOrEqual(CollectionRules.SetOf(h).Count, 5, h + " 서식지 괴물이 너무 적어요");
@@ -71,6 +71,8 @@ namespace BrambleSong.Tests
             var listed = new HashSet<string>();
             foreach (var h in HabitatCatalog.All.Values) foreach (var f in h.FierceIds) listed.Add(f);
             foreach (var f in StarGroveRules.FierceIds) listed.Add(f); // 별빛 숲에만 나오는 사나운 라비(12-20)
+            Assert.IsFalse(listed.Contains(StormQuestRules.Species), "폭풍매는 퀘스트로만 만난다(사용자 결정 12-22)");
+            listed.Add(StormQuestRules.Species);
             foreach (var s in MonsterCatalog.All.Values)
                 if (s.IsFierce) Assert.IsTrue(listed.Contains(s.Id), s.Id + "이(가) 어느 서식지에도 안 나와요");
             foreach (var f in listed) Assert.IsTrue(MonsterCatalog.Get(f).IsFierce, f);
