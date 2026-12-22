@@ -28,6 +28,31 @@ namespace BrambleSong.Logic
         /// <summary>샘가·늪·동굴 바닥·물건을 새 화풍으로(12-23 사용자 "나머지는 다 괜찮아 진행해"). 끄면 세 곳 모두 옛 칸 칠하기와 옛 물건 그림.</summary>
         public static readonly bool HabitatsEnabled = true;
         public const string SpringPrefix = "habitat.spring.", SwampPrefix = "habitat.swamp.", CavePrefix = "habitat.cave.";
+        /// <summary>뒤지기 자리 그림(물가·나뭇가지·바위틈, 모든 서식지 공용). 덤불 자리는 서식지 키(habitat.&lt;서식지&gt;.bush)를 쓴다.</summary>
+        public const string SpotPrefix = "habitat.spot.";
+
+        /// <summary>
+        /// 샘가·늪·동굴 구운 바닥 위에서 막지 않는 낱물건(꽃·버섯 그루터기·작은 돌)을 건너뛸지. 갈대는 물 위라 그대로 둔다.
+        /// 길(둑길) 바로 옆 칸이나 뒤지기 자리 1칸 안에 놓으면 그림이 둑길·덤불과 겹쳐 튀었다(12-23 사용자 "튀는 오브젝트 다 고쳐").
+        /// </summary>
+        /// <summary>
+        /// 뒤지기 자리 그림을 자리 번호마다 좌우 뒤집고 크기를 조금 달리한다(샘가·늪·동굴). 같은 그림이 똑같이 늘어서 보였다(12-23 시안 지적).
+        /// 크기는 0.9·1·1.1배 셋 중 하나. 빈터는 그대로(1배, 안 뒤집음).
+        /// </summary>
+        public static void SpotLook(HabitatId habitat, int index, out bool flip, out float scale)
+        {
+            flip = false; scale = 1f;
+            if (!HabitatsEnabled || habitat == HabitatId.Glade || index < 0) return;
+            flip = (index & 1) == 1;
+            int s = index % 3;
+            scale = s == 0 ? 1f : s == 1 ? 0.9f : 1.1f;
+        }
+
+        public static bool SkipLooseProp(HabitatId habitat, bool isReed, bool nextToPath, bool nearSpot)
+        {
+            if (!HabitatsEnabled || habitat == HabitatId.Glade || isReed) return false;
+            return nextToPath || nearSpot;
+        }
         // 서식지 번호(HabitatId) 순서 = 줄 순서. 빈터 줄은 BakedKeys와 같다. 미리 만든 이름(작업 규칙 1번).
         private static readonly string[][] BakedHabitatKeys =
         {
@@ -102,6 +127,7 @@ namespace BrambleSong.Logic
             if (string.IsNullOrEmpty(key)) return null;
             if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
                 return has(key) ? key : null;
+            if (HabitatsEnabled && key.StartsWith(SpotPrefix, System.StringComparison.Ordinal)) return has(key) ? key : null;
             if (HabitatsEnabled && (key.StartsWith(SpringPrefix, System.StringComparison.Ordinal)
                 || key.StartsWith(SwampPrefix, System.StringComparison.Ordinal) || key.StartsWith(CavePrefix, System.StringComparison.Ordinal)))
                 return has(key) ? key : null;

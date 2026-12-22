@@ -463,6 +463,10 @@ namespace BrambleSong
                 go.transform.position = b.Pos;
                 b.Renderer = go.AddComponent<SpriteRenderer>();
                 b.Renderer.sprite = SpotIdle(kind);
+                bool flip; float look;
+                NewArtRules.SpotLook(Habitat.Id, i, out flip, out look);
+                b.Renderer.flipX = flip;
+                if (look != 1f) go.transform.localScale = new Vector3(look, look, 1f);
                 // 바닥 단서: 숨은 괴물 곁에는 그 괴물의 흔적, 못 나온 괴물 곁에는 흐린 옛 흔적.
                 string clue = b.TargetId != null ? ClueKey(b.TargetId) : b.Trace != null && b.Trace.SpeciesId != null ? "clue.dim" : null;
                 if (clue != null)
