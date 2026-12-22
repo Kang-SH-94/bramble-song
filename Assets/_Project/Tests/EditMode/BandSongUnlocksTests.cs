@@ -91,7 +91,7 @@ namespace BrambleSong.Tests
                 foreach (var species in sp.Species)
                     Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
             }
-            Assert.AreEqual(5, BandSongUnlocks.Special.Length);
+            Assert.AreEqual(8, BandSongUnlocks.Special.Length);
             // 한 종은 특별 궁합 하나에만: 도감·이웃이 "이 라비의 짝"을 하나로 말할 수 있게.
             var seen = new HashSet<string>();
             foreach (var sp in BandSongUnlocks.Special)

@@ -36,6 +36,10 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 3, Species = new[] { "rabbit", "squirrel" }, Song = BandSongId.AcornHideSeek, NameKey = "band.special.acorn" },
             new BandSpecialCombo { Id = 4, Species = new[] { "hawk", "panther" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
             new BandSpecialCombo { Id = 5, Species = new[] { "songbird", "wisp" }, Song = BandSongId.BrambleTheme, NameKey = "band.special.bramble" },
+            // 신나는 곡 셋: 하나는 첫 서식지 라비만으로 일찍, 하나는 중간, 하나는 별빛 숲에서 열리게 나눴다.
+            new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
+            new BandSpecialCombo { Id = 7, Species = new[] { "butterfly", "bat" }, Song = BandSongId.SkyHigh, NameKey = "band.special.sky" },
+            new BandSpecialCombo { Id = 8, Species = new[] { "ladybug", "chameleon" }, Song = BandSongId.NeonFirefly, NameKey = "band.special.neon" },
         };
 
         /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>

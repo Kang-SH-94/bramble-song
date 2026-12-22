@@ -121,7 +121,8 @@ namespace BrambleSong.Tests
             foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
             foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse,
                                        BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo,
-                                       BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme })
+                                       BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme,
+                                       BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh })
             {
                 var sc = BandScoreBook.Get(id);
                 Assert.IsNotNull(sc, id.ToString());
@@ -157,7 +158,8 @@ namespace BrambleSong.Tests
         public void LengthenedSongsAreAtLeastAsLongAsFestival()
         {
             double fair = Seconds(BandSongId.Festival);
-            foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase })
+            foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase,
+                                       BandSongId.Plenty, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh })
             {
                 Assert.GreaterOrEqual(Seconds(id), fair, id.ToString());
                 var sc = BandScoreBook.Get(id);

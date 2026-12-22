@@ -2,14 +2,14 @@
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandArranger가 이 곡을 악단 편성에 맞춰 음으로 풀어 쓴다.
 // 왜 주선율과 화음만 적나: 리듬·베이스·화음·반짝이는 무대에 선 라비가 자기 방식으로 만든다.
 //     곡에 모든 파트를 적어 두면 편성을 바꿔도 소리가 같아진다. "같은 곡도 편성마다 다르게" 들리게 하려는 것.
-// 약속: 마디 = 8칸(8분음표). 조합식 곡(풍요·달빛)은 8마디, 완성곡(BandScoreBook)은 28마디 이상. 음 높이는 장음계 도수(0 = 으뜸음 도, 7 = 한 옥타브 위 도).
+// 약속: 마디 = 8칸(8분음표). 조합식 곡(달빛)은 8마디, 완성곡(BandScoreBook)은 28마디 이상. 음 높이는 장음계 도수(0 = 으뜸음 도, 7 = 한 옥타브 위 도).
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
     /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
-    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19 }
+    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19, DawnRush = 20, NeonFirefly = 21, SkyHigh = 22 }
 
     public sealed class BandSong
     {
@@ -42,7 +42,7 @@ namespace BrambleSong.Logic
         public const int Hold = -101;
 
         // 마을 축제(완성곡, BandScoreBook)를 맨 앞에: 처음부터 열려 있고 공연의 기준 곡이다.
-        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
+        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.BrambleTheme, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
 
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<BandSongId, BandSong> all;
@@ -78,10 +78,6 @@ namespace BrambleSong.Logic
         private static Dictionary<BandSongId, BandSong> Build()
         {
             var map = new Dictionary<BandSongId, BandSong>();
-            // 풍요의 노래: 통통 튀는 곡. 리듬이 살린다.
-            Add(map, BandSongId.Plenty, 92, 65, BandPart.Rhythm, SongId.Plenty, new[] { 0, 5, 3, 4, 0, 5, 4, 0 },
-                "0 - 0 2 4 - 4 _ | 5 - 5 4 2 _ - - | 3 - 3 5 7 - 5 _ | 4 _ 1 _ 4 _ 6 _ |" +
-                "7 - 7 6 4 - 2 _ | 0 - 2 4 5 _ - - | 6 _ 4 _ 1 _ 2 _ | 0 _ _ _ - - - -");
             // 달빛 자장가: 느리고 단조 느낌(vi로 시작하고 끝난다). 화음이 살린다.
             Add(map, BandSongId.Moon, 84, 72, BandPart.Harmony, SongId.Moon, new[] { 5, 3, 0, 4, 5, 3, 4, 5 },
                 "5 _ 7 _ 9 _ _ _ | 7 _ 5 _ 3 _ _ _ | 4 _ 2 _ 4 7 _ _ | 6 _ _ 4 1 _ _ _ |" +
@@ -95,6 +91,9 @@ namespace BrambleSong.Logic
             map[BandSongId.Wind].NeedsSong = SongId.Wind;
             map[BandSongId.Echo] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Echo), BandSongId.Echo, BandPart.Bass);
             map[BandSongId.Echo].NeedsSong = SongId.Echo;
+            // 풍요: 24초짜리 예전 곡을 신나는 스카로 다시 쓴 완성곡(BandScoreRockSongs). 여는 조건은 그대로다.
+            map[BandSongId.Plenty] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Plenty), BandSongId.Plenty, BandPart.Rhythm);
+            map[BandSongId.Plenty].NeedsSong = SongId.Plenty;
             // 분위기가 다른 완성곡 셋(12-16 사용자 요청). 처음부터 열려 있다.
             map[BandSongId.MoonLullaby] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.MoonLullaby), BandSongId.MoonLullaby, BandPart.Harmony);
             map[BandSongId.ForestRun] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.ForestRun), BandSongId.ForestRun, BandPart.Rhythm);
@@ -110,6 +109,10 @@ namespace BrambleSong.Logic
             map[BandSongId.CaveOath] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.CaveOath), BandSongId.CaveOath, BandPart.Bass);
             map[BandSongId.AcornHideSeek] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.AcornHideSeek), BandSongId.AcornHideSeek, BandPart.Harmony);
             map[BandSongId.StormChase] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.StormChase), BandSongId.StormChase, BandPart.Rhythm);
+            // 신나는 완성곡 셋(록·전자 춤곡·드럼 앤 베이스). 리듬게임인 만큼 신나는 곡이 많아야 한다는 소감. 특별 궁합으로 열린다.
+            map[BandSongId.DawnRush] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.DawnRush), BandSongId.DawnRush, BandPart.Melody);
+            map[BandSongId.NeonFirefly] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.NeonFirefly), BandSongId.NeonFirefly, BandPart.Sparkle);
+            map[BandSongId.SkyHigh] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.SkyHigh), BandSongId.SkyHigh, BandPart.Rhythm);
             map[BandSongId.BrambleTheme] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.BrambleTheme), BandSongId.BrambleTheme, BandPart.Melody);
             return map;
         }

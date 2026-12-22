@@ -66,6 +66,10 @@ namespace BrambleSong.Logic
                 all[BandSongId.Village] = Finish(VillageSong());
                 all[BandSongId.Wind] = Finish(WindSong());
                 all[BandSongId.Echo] = Finish(EchoSong());
+                all[BandSongId.Plenty] = Finish(PlentyRock());
+                all[BandSongId.DawnRush] = Finish(DawnRush());
+                all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
+                all[BandSongId.SkyHigh] = Finish(SkyHigh());
             }
             BandScore sc;
             return all.TryGetValue(id, out sc) ? sc : null;
