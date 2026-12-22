@@ -1,6 +1,6 @@
-// 역할: 꾸민 완성곡(빠르기·파트 음색)의 갈래 소리를 게임 안에서 그려 두고 꺼내 준다. 한 번에 한 가지 꾸밈만 들고 있는다.
+// 역할: 꾸민 완성곡(파트 음색)의 갈래 소리를 게임 안에서 그려 두고 꺼내 준다. 한 번에 한 가지 꾸밈만 들고 있는다.
 // 붙이는 곳: 없음 (정적 서비스). 무대 창(StagePanel)이 곡·꾸밈을 고를 때 미리 부르고, 공연(BandConcert)이 시작할 때 다시 부른다.
-// 왜: 빠르기를 바꾼 곡을 미리 파일로 다 만들면 용량이 곡 수 × 3배가 된다. 그래서 고른 꾸밈만 그때 그린다.
+// 왜: 음색을 바꾼 곡을 미리 파일로 다 만들면 용량이 곡 수의 몇 배가 된다. 그래서 고른 꾸밈만 그때 그린다.
 //     그리기는 1~3초 걸리는 계산이라 일 스레드(Task)에서 하고, 소리(AudioClip)는 Unity가 허락하는 화면 스레드에서 만든다.
 //     녹음 음색(오카리나·민속 하프·전자 피아노)은 소리 만들기 메뉴가 Resources에 묶어 둔 BandSamples를 읽어 원곡과 같은 소리를 낸다.
 // 메모리: 갈래 다섯 × 곡 길이만큼 소리를 들고 있으므로, 다른 꾸밈을 고르면 앞의 것은 바로 지운다.
@@ -44,22 +44,22 @@ namespace BrambleSong.Village
         /// 이 곡·꾸밈의 갈래 키를 꺼낸다. 꾸밈이 없으면 원래 갈래(바로 true). 꾸밈이 있으면 그려 둔 것이 있을 때 true,
         /// 아직이면 그리기를 시작(또는 이어서 확인)하고 false. 매 프레임 불러도 된다(같은 꾸밈이면 새로 그리지 않는다).
         /// </summary>
-        public static bool TryGet(BandScore score, int tempo, IList<int> tones, out string[] keys)
+        public static bool TryGet(BandScore score, IList<int> tones, out string[] keys)
         {
             BandScore play;
-            bool ok = TryGetScore(score, tempo, tones, out play);
+            bool ok = TryGetScore(score, tones, out play);
             keys = ok ? play.StemKeys : null;
             return ok;
         }
 
         /// <summary>TryGet과 같은데 틀 곡(꾸민 곡 또는 원래 곡) 자체를 돌려준다. 미리 듣기처럼 곡을 통째로 넘길 때 쓴다.</summary>
-        public static bool TryGetScore(BandScore score, int tempo, IList<int> tones, out BandScore play)
+        public static bool TryGetScore(BandScore score, IList<int> tones, out BandScore play)
         {
             play = null;
             if (score == null) return false;
-            if (BandScoreVariant.IsPlain(tempo, tones)) { play = score; return true; }
-            string tag = score.Id + BandScoreVariant.Tag(tempo, tones);
-            if (tag != currentTag) Start(score, tempo, tones, tag);
+            if (BandScoreVariant.IsPlain(tones)) { play = score; return true; }
+            string tag = score.Id + BandScoreVariant.Tag(tones);
+            if (tag != currentTag) Start(score, tones, tag);
             Poll();
             if (ready) { play = variant; return true; }
             if (failed) { play = score; return true; } // 그리기에 실패하면 원래 곡으로라도 한다(공연이 막히지 않게)
@@ -72,12 +72,12 @@ namespace BrambleSong.Village
             Poll();
         }
 
-        private static void Start(BandScore score, int tempo, IList<int> tones, string tag)
+        private static void Start(BandScore score, IList<int> tones, string tag)
         {
             Release();
             LoadSamplesOnce();
             currentTag = tag;
-            variant = BandScoreVariant.Make(score, tempo, tones);
+            variant = BandScoreVariant.Make(score, tones);
             var v = variant;
             task = Task.Run(() => BandScoreVariant.RenderStems(v, RenderThreads));
         }

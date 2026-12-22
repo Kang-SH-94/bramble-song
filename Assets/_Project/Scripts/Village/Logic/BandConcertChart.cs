@@ -16,12 +16,22 @@ namespace BrambleSong.Logic
         public static void Build(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int modifiers,
             double stepSec, double startTime, int firstStep, int endStep, List<BandNote> notes, List<BandChartNote> chart)
         {
-            Build(song, members, difficulty, 0, modifiers, stepSec, startTime, firstStep, endStep, notes, chart);
+            Build(song, members, difficulty, 0, modifiers, stepSec, startTime, BandCountIn.ApproachSeconds, firstStep, endStep, notes, chart);
         }
 
-        /// <summary>키 수를 따로 고른 판. keyPick = SaveData.BandKeyPick(0 = 난이도대로, 4·6·8).</summary>
+        /// <summary>키 수만 따로 고른 판(보통 노트 속도).</summary>
         public static void Build(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
             double stepSec, double startTime, int firstStep, int endStep, List<BandNote> notes, List<BandChartNote> chart)
+        {
+            Build(song, members, difficulty, keyPick, modifiers, stepSec, startTime, BandCountIn.ApproachSeconds, firstStep, endStep, notes, chart);
+        }
+
+        /// <summary>
+        /// 키 수와 노트 속도를 따로 고른 판. keyPick = SaveData.BandKeyPick(0 = 난이도대로, 4·6·8).
+        /// approachSeconds = 노트가 내려오는 시간(BandNoteSpeed.ApproachSeconds). 카운트 중에 보일 노트를 빼는 데만 쓴다.
+        /// </summary>
+        public static void Build(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
+            double stepSec, double startTime, double approachSeconds, int firstStep, int endStep, List<BandNote> notes, List<BandChartNote> chart)
         {
             int keys = BandChart.KeyCount(difficulty, keyPick);
             notes.Clear();
@@ -40,15 +50,18 @@ namespace BrambleSong.Logic
             BandModifiers.Apply(modifiers, keys, chart);
             if (firstStep >= 0)
                 BandPractice.Trim(chart, firstStep, endStep >= 0 ? endStep : BandArranger.TotalSteps(song));
-            DropDuringCountIn(chart, stepSec, startTime);
+            DropDuringCountIn(chart, stepSec, startTime, approachSeconds);
             // 마지막 관문: 노트 수·빽빽함·동시 노트·같은 길 간격 한계(BandChartLimits). 어떤 악보든 이걸 지나야 공연이 시작된다.
             BandChartLimits.Sanitize(chart, keys, BandChart.MaxChord(difficulty, keys), stepSec);
         }
 
-        /// <summary>곡 시작(startTime) 뒤 ApproachSeconds 안에 오는 노트를 뺀다. 이 노트들은 카운트 중에 화면에 보이기 때문이다.</summary>
-        public static void DropDuringCountIn(List<BandChartNote> chart, double stepSec, double startTime)
+        /// <summary>
+        /// 곡 시작(startTime) 뒤 노트가 내려오는 시간 안에 오는 노트를 뺀다. 이 노트들은 카운트 중에 화면에 보이기 때문이다.
+        /// 노트 속도를 올려도 보통 속도만큼은 뺀다: 속도마다 노트 수가 달라지면 같은 기록으로 겨룰 수 없다.
+        /// </summary>
+        public static void DropDuringCountIn(List<BandChartNote> chart, double stepSec, double startTime, double approachSeconds)
         {
-            double firstAllowed = startTime + BandCountIn.ApproachSeconds;
+            double firstAllowed = startTime + System.Math.Max(BandCountIn.ApproachSeconds, approachSeconds);
             int w = 0;
             for (int i = 0; i < chart.Count; i++)
             {

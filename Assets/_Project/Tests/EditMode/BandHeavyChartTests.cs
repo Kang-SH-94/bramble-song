@@ -34,7 +34,7 @@ namespace BrambleSong.Tests
             {
                 var song = BandSongBook.Get(id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
-                    foreach (int mods in new[] { 0, (int)BandModifier.Fast | (int)BandModifier.Mirror })
+                    foreach (int mods in new[] { 0, (int)BandModifier.Mirror })
                     {
                         var diff = (BandDifficulty)d;
                         notes.Clear();
@@ -46,7 +46,7 @@ namespace BrambleSong.Tests
                         }
                         BandChart.Build(song, notes, members, diff, chart);
                         BandModifiers.Apply(mods, BandChart.KeyCount(diff), chart);
-                        double stepSec = song.StepSeconds / BandModifiers.Tempo(mods);
+                        double stepSec = song.StepSeconds;
                         var copy = new List<BandChartNote>(chart);
                         int dropped = BandChartLimits.Sanitize(chart, BandChart.KeyCount(diff), BandChart.MaxChord(diff), stepSec);
                         Assert.AreEqual(0, dropped, id + " " + diff + " 도전 " + mods + ": 지금 곡에서 노트가 빠졌다");

@@ -1,6 +1,7 @@
-// 역할: 공연 연습실 규칙. 구간(마디) 고르기, 느리게 듣기 빠르기, 구간 밖 노트 거르기.
+// 역할: 공연 연습실 규칙. 구간(마디) 고르기, 구간 밖 노트 거르기.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandConcert.BeginPractice가 이걸로 악보를 자르고, 무대 창 연습 탭이 값을 고른다.
-// 왜: 고수는 어려운 마디만 떼어 느리게 반복해서 익힌다. 연습은 기록·보상·주간 의뢰에 들어가지 않는다(느린 빠르기로 기록을 얻지 않게).
+// 왜: 고수는 어려운 마디만 떼어 반복해서 익힌다. 연습은 기록·보상·주간 의뢰에 들어가지 않는다.
+//     노래의 빠르기는 연습에서도 바꾸지 않는다(사용자 결정). 노트 속도(BandNoteSpeed)는 공연과 같은 값을 쓴다.
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +9,10 @@ namespace BrambleSong.Logic
 {
     public static class BandPractice
     {
-        /// <summary>고를 수 있는 빠르기(곡 빠르기에 곱한다). 음 높이는 그대로다(음을 하나씩 합성해 내므로).</summary>
-        public static readonly double[] Speeds = { 0.5, 0.75, 1.0 };
-        public const int DefaultSpeedIndex = 2;
-
         /// <summary>곡의 마디 수(끝 맺음 화음 마디 포함). 연습 구간은 1 ~ 이 값.</summary>
         public static int BarCount(BandSong song)
         {
             return (BandArranger.TotalSteps(song) + BandSongBook.StepsPerBar - 1) / BandSongBook.StepsPerBar;
-        }
-
-        /// <summary>저장된 빠르기 번호를 실제 배율로(범위 밖이면 1.0).</summary>
-        public static double Speed(int index)
-        {
-            return index >= 0 && index < Speeds.Length ? Speeds[index] : 1.0;
         }
 
         /// <summary>이보다 긴 곡은 마디를 묶어 칸으로 보여 준다(한 줄에 칸이 너무 잘아지지 않게).</summary>

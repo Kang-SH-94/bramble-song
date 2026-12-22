@@ -78,7 +78,7 @@ namespace BrambleSong.Tests
 
             w.Condition = (int)BandWeeklyCondition.WithModifier; w.Param = (int)BandModifier.Mirror;
             Assert.IsFalse(BandWeeklyRules.Satisfies(w, Result(BandRank.SSS), members, noCombos));
-            Assert.IsTrue(BandWeeklyRules.Satisfies(w, Result(BandRank.A, mods: (int)(BandModifier.Mirror | BandModifier.Fast)), members, noCombos));
+            Assert.IsTrue(BandWeeklyRules.Satisfies(w, Result(BandRank.A, mods: (int)(BandModifier.Mirror | BandModifier.Hidden)), members, noCombos));
 
             w.Condition = (int)BandWeeklyCondition.FullCombo;
             Assert.IsFalse(BandWeeklyRules.Satisfies(w, Result(BandRank.SSS), members, noCombos));

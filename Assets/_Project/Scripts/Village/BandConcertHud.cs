@@ -229,9 +229,9 @@ namespace BrambleSong.Village
             }
 
             // 박자 줄: 박마다 옅은 가로줄, 마디(8칸)마다 진한 줄. 소리와 같은 시계라 귀와 눈이 맞는다.
-            // 낙하 속도 = 길 높이 / BandCountIn.ApproachSeconds. 노트가 나타나는 때를 규칙 코드와 똑같이 맞춰,
+            // 낙하 속도 = 길 높이 / 고른 노트 속도의 내려오는 시간(BandNoteSpeed). 노트가 나타나는 때를 규칙 코드와 똑같이 맞춰,
             // 카운트 중에는 노트가 안 보이게 한 규칙(BandConcertChart)이 화면에서도 그대로 지켜진다.
-            float speed = (float)((judgeY - lanes.y) / BandCountIn.ApproachSeconds);
+            float speed = (float)((judgeY - lanes.y) / concert.ApproachSeconds);
             if (beat > 0)
             {
                 double first = System.Math.Ceiling((now - 0.3) / beat) * beat;

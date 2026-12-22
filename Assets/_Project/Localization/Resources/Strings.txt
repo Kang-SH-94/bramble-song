@@ -654,7 +654,7 @@ dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.difficulty	난이도	Difficulty	難易度	难度
 dev.bandtest.keys	키 수	Keys	キー数	键数
 dev.bandtest.lineup	편성	Lineup	編成	编制
-dev.bandtest.speed	빠르기	Speed	速さ	速度
+dev.bandtest.speed	노트 속도	Note speed	ノーツの速さ	音符速度
 dev.bandtest.on	켬	On	オン	开
 dev.bandtest.off	끔	Off	オフ	关
 dev.bandtest.start	공연 시작	Start concert	公演開始	开始演出
@@ -974,14 +974,8 @@ band.style.locked	열린 완성곡만 꾸밀 수 있어요	Only unlocked full so
 band.style.off	꺼짐	Off	オフ	关闭
 band.style.seated	라비가 연주	Labi plays	ラビが演奏	拉比演奏
 band.style.house	무대 반주	Stage band	舞台の伴奏	舞台伴奏
-band.style.tempo	빠르기	Tempo	テンポ	速度
 band.style.rendering	꾸민 소리를 만드는 중이에요…	Preparing the customized sound…	アレンジした音を準備中…	正在准备编排后的声音…
 band.style.preparing	소리 준비 중…	Preparing…	準備中…	准备中…
-band.tempo.slow	느리게	Slow	ゆっくり	慢
-band.tempo.normal	보통	Normal	普通	普通
-band.tempo.fast	빠르게	Fast	速く	快
-band.tempo.faster	더 빠르게	Faster	もっと速く	更快
-band.tempo.fastest	아주 빠르게	Fastest	とても速く	最快
 band.tone.default	곡 그대로	Original	原曲のまま	原曲
 band.tone.harp	하프	Harp	ハープ	竖琴
 band.tone.piano	피아노	Piano	ピアノ	钢琴
@@ -1091,6 +1085,7 @@ band.keys	키	K	キー	键
 band.diff.title	난이도	Level	難易度	难度
 band.keymode.title	키 수 · 노트 양은 난이도가 정해요	Keys · Level sets how many notes	キー数・ノーツの量は難易度で決まります	键数 · 音符数量由难度决定
 band.keymode.auto	난이도대로	By level	難易度どおり	按难度
+band.notespeed.title	노트 속도 · 노래 빠르기는 그대로예요	Note speed · The song stays the same	ノーツの速さ・曲の速さは変わりません	音符速度·歌曲速度不变
 band.diff.easy	쉬움	Easy	かんたん	简单
 band.diff.normal	보통	Normal	ふつう	普通
 band.diff.hard	어려움	Hard	むずかしい	困难
@@ -1171,7 +1166,7 @@ band.reward.done2	기록 도전은 계속 할 수 있어요	You can still chase 
 band.reward.short	오늘 보상 약 +{0}멜	Today's reward ~+{0} Mel	今日の報酬 約+{0}メル	今日奖励 约+{0}梅尔
 band.reward.short2	랭크·난이도가 높으면 더 받아요	Higher rank & level pay more	ランク・難易度が高いほど多い	评级难度越高越多
 band.board.score	{0}점	{0} pts	{0}点	{0}分
-band.practice.help2	곡에서 어려운 부분만 골라 천천히 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, slowly. No score or reward	曲の難しい所だけ選んでゆっくり練習。点数と報酬はありません	只挑歌里难的部分慢慢练。没有分数和奖励
+band.practice.help2	곡에서 어려운 부분만 골라 되풀이해 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, over and over. No score or reward	曲の難しい所だけ選んでくり返し練習。点数と報酬はありません	只挑歌里难的部分反复练。没有分数和奖励
 band.practice.step_song	연습할 곡	Song	練習する曲	练习曲目
 band.practice.change	악단 탭에서 바꾸기	Change on Band tab	楽団タブで変更	在乐团页更改
 band.practice.step_part	연습할 부분	Part to practice	練習する部分	练习部分
@@ -1182,11 +1177,8 @@ band.practice.only_mark	이 칸만	Just this	このマスだけ	只练这格
 band.practice.picked	{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)	Practicing blocks {0}–{1} ({3} of {2})	{0}〜{1}マスを練習({2}マス中{3}マス)	练习第{0}~{1}格(共{2}格中{3}格)
 band.practice.picked_one	{0}번 칸만 연습해요 (곡 {1}칸 중)	Practicing block {0} only (of {1})	{0}マスだけ練習({1}マス中)	只练第{0}格(共{1}格)
 band.practice.whole	곡 전체	Whole song	曲全体	整首
-band.practice.step_speed	빠르기	Speed	速さ	速度
-band.practice.speed_slow	느리게	Slow	ゆっくり	慢
-band.practice.speed_mid	조금 느리게	A bit slow	少しゆっくり	稍慢
-band.practice.speed_normal	원래대로	Normal	そのまま	原速
-band.practice.speed_note	느려져도 음 높이는 그대로예요	Pitch stays the same	遅くしても音の高さは同じ	放慢后音高不变
+band.practice.step_speed	노트 속도	Note speed	ノーツの速さ	音符速度
+band.practice.speed_note	악단 탭의 노트 속도와 같은 값이에요	Same setting as in the Band tab	楽団タブのノーツの速さと同じです	与乐团页的音符速度相同
 band.practice.step_after	다 치고 나면	When it ends	弾き終わったら	弹完之后
 band.practice.again	처음부터 다시	Again	もう一度	从头再来
 band.practice.once	한 번만	Once	一回だけ	只一次

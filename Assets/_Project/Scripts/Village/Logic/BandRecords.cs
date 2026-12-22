@@ -20,7 +20,7 @@ namespace BrambleSong.Logic
         public bool AllPerfect;
         public int BestCombo;
         public int Plays;
-        /// <summary>빠르기(BandTempo). 단계마다 기록이 따로다. 옛 저장은 0 = 보통.</summary>
+        /// <summary>옛 저장 읽기용: 노래 빠르기 단계마다 기록을 나누던 때의 단계. MergeOldTempos가 0으로 모은다. 새로 쓰지 않는다.</summary>
         public int Tempo;
     }
 
@@ -37,33 +37,49 @@ namespace BrambleSong.Logic
         public bool Failed;
         /// <summary>챌린지 수식어(BandModifiers 비트). 수식어가 없으면 0.</summary>
         public int Modifiers;
-        /// <summary>빠르기(BandTempo, 곡 꾸미기). 0 = 보통.</summary>
-        public int Tempo;
     }
 
     public static class BandRecords
     {
-        /// <summary>보통 빠르기 기록.</summary>
         public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d)
         {
-            return Find(save, song, d, BandTempo.Normal);
+            foreach (var r in save.BandRecords)
+                if (r.Song == (int)song && r.Difficulty == (int)d) return r;
+            return null;
         }
 
-        /// <summary>빠르기 단계마다 따로인 기록(곡 꾸미기).</summary>
-        public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d, int tempo)
+        /// <summary>
+        /// 옛 저장의 노래 빠르기별 기록을 곡 × 난이도 한 줄로 모은다(가장 좋은 값, 횟수는 더함). 여러 번 불러도 같다.
+        /// 왜: 노래 빠르기를 없애서 단계별 기록을 볼 길이 사라졌다. 쳐 둔 기록이 없어진 것처럼 보이지 않게 합친다.
+        /// </summary>
+        public static void MergeOldTempos(List<BandRecord> records)
         {
-            foreach (var r in save.BandRecords)
-                if (r.Song == (int)song && r.Difficulty == (int)d && r.Tempo == tempo) return r;
-            return null;
+            for (int i = records.Count - 1; i >= 0; i--)
+            {
+                var r = records[i];
+                if (r == null || r.Tempo == 0) continue;
+                r.Tempo = 0;
+                BandRecord same = null;
+                for (int k = 0; k < records.Count && same == null; k++)
+                    if (k != i && records[k] != null && records[k].Song == r.Song && records[k].Difficulty == r.Difficulty) same = records[k];
+                if (same == null) continue;
+                same.BestScore = Math.Max(same.BestScore, r.BestScore);
+                same.BestRank = Math.Max(same.BestRank, r.BestRank);
+                same.BestCombo = Math.Max(same.BestCombo, r.BestCombo);
+                same.FullCombo |= r.FullCombo;
+                same.AllPerfect |= r.AllPerfect;
+                same.Plays += r.Plays;
+                records.RemoveAt(i);
+            }
         }
 
         /// <summary>결과를 기록한다. 최고 점수가 바뀌었으면 true.</summary>
         public static bool Submit(SaveData save, BandResult result)
         {
-            var r = Find(save, result.Song, result.Difficulty, result.Tempo);
+            var r = Find(save, result.Song, result.Difficulty);
             if (r == null)
             {
-                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty, Tempo = result.Tempo };
+                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty };
                 save.BandRecords.Add(r);
             }
             r.Plays++;

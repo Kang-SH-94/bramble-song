@@ -33,7 +33,7 @@ RULES = [
     # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
     ("band.help", 600), ("band.sec.seats", 380), ("band.sec.songs", 360), ("band.sec.mods", 360), ("band.sec.concert", 150),
     ("band.seat.", 108), ("band.song.locked", 113), ("band.song.", 121),
-    ("band.diff.title", 300), ("band.diff.", 89), ("band.keymode.title", 300), ("band.keymode.", 89), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
+    ("band.diff.title", 300), ("band.diff.", 89), ("band.keymode.title", 300), ("band.keymode.", 89), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
     ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
     ("band.reward.short", 180), ("band.reason.", 180), ("band.start", 165), ("band.preview", 165), ("band.style.preparing", 165),
     ("band.ranch.title", 560), ("band.ranch.empty", 580), ("band.ranch.on_stage", 60), ("band.part.", 60),
@@ -45,13 +45,13 @@ RULES = [
     ("band.records.title", 400), ("band.board.title", 400), ("band.board.empty", 580), ("band.board.score", 110), ("band.board.day", 120),
     # 연습 탭: 반 칸 298(빠르기 버튼 셋 = 87, 반복 버튼 둘 = 135), 구간 칸 9개 = 61(표시 글은 두 칸 폭)
     ("band.practice.help2", 600), ("band.practice.part_help", 580), ("band.practice.change", 200), ("band.practice.picked", 458),
-    ("band.practice.whole", 200), ("band.practice.speed_note", 278), ("band.practice.speed_", 87), ("band.practice.again_note", 278),
+    ("band.practice.whole", 200), ("band.practice.speed_note", 278), ("band.practice.again_note", 278),
     ("band.practice.again", 135), ("band.practice.once", 135), ("band.practice.from_mark", 120), ("band.practice.to_mark", 120),
     ("band.practice.only_mark", 120), ("band.practice.calib_hint", 300), ("band.practice.calib_button", 200), ("band.practice.start", 187),
     ("band.practice.step_", 250),
     # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120). 빠르기 버튼 다섯 = 약 114, 이름 뒤 " 150%" 자리를 빼서 72
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
-    ("band.tone.", 116), ("band.tempo.", 72), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
+    ("band.tone.", 116), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
     ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
     ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940), ("pause.leave_confirm", multi(3, 320)), ("shepherd.pick.title", 320), ("shepherd.pick.male", 128), ("shepherd.pick.female", 128),
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.

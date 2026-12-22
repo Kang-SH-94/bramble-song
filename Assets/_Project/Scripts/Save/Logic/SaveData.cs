@@ -265,14 +265,15 @@ namespace BrambleSong.Logic
         public int BandDifficultyPick = 1;
         /// <summary>공연 키 수(BandChart.KeyPicks): 0 = 난이도대로, 4·6·8 = 그 키 수로 고정. 노트 양은 난이도가 정한다. 덧붙임 칸(옛 저장은 0).</summary>
         public int BandKeyPick;
+        /// <summary>공연 노트가 내려오는 속도(%, BandNoteSpeed.Steps). 노래 빠르기와는 상관없다. 덧붙임 칸(옛 저장은 보통 100).</summary>
+        public int BandNoteSpeed = BrambleSong.Logic.BandNoteSpeed.Normal;
         /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
-        /// <summary>연습실 구간(마디, 1부터)·빠르기 번호(BandPractice.Speeds)·반복.</summary>
+        /// <summary>연습실 구간(마디, 1부터)·반복.</summary>
         public int BandPracticeFrom = 1;
         public int BandPracticeTo = 2;
-        public int BandPracticeSpeed = BandPractice.DefaultSpeedIndex;
         public bool BandPracticeLoop = true;
         /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
         public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
@@ -386,6 +387,10 @@ namespace BrambleSong.Logic
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
+            // 노래 빠르기를 바꾸던 기능을 없앴다: 단계별 기록은 하나로 모으고, 없앤 도전 "빠르게"는 끈다.
+            BrambleSong.Logic.BandRecords.MergeOldTempos(data.BandRecords);
+            data.BandModifierPick = BandModifiers.KeepAvailable(data.BandModifierPick);
+            BandWeeklyRules.ReplaceRemovedModifier(data.BandWeekly);
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.CompanionExcitedIds == null) data.CompanionExcitedIds = new List<int>();
             if (data.OpenHabitats == null) data.OpenHabitats = new List<int>();
