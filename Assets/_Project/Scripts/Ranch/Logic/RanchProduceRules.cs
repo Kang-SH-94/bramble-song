@@ -69,7 +69,7 @@ namespace BrambleSong.Logic
                 t["lizard"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Scale, 1);
                 t["wisp"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Moss, 2);
                 // ★5: 사나운 라비는 송곳니 2 + 결정 1, 전설 노래새는 결정 2 + 솜털 1
-                foreach (var id in new[] { "boar", "snake", "hawk", "panther", "croc" })
+                foreach (var id in new[] { "boar", "snake", "hawk", "bison", "panther", "croc" })
                     t[id] = P(CraftMaterial.Fang, 2, CraftMaterial.SongCrystal, 1);
                 t["songbird"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Down, 1);
                 // 흔적 우두머리: 그 등급 표를 따르고, ★6 주인은 노래 결정 2 + 비늘 1(사용자 승인 표 12-17의 ★6 칸)

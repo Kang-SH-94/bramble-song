@@ -126,7 +126,7 @@ namespace BrambleSong.Logic
             // 주선율: 0 그대로, 1 한 옥타브 위, 2 꾸밈음
             { "mouse", P(BandPart.Melody, 0) }, { "raccoon", P(BandPart.Melody, 0) },
             { "bird", P(BandPart.Melody, 1) }, { "bat", P(BandPart.Melody, 1) },
-            { "fox", P(BandPart.Melody, 2) }, { "hawk", P(BandPart.Melody, 2) }, { "songbird", P(BandPart.Melody, 2) },
+            { "fox", P(BandPart.Melody, 2) }, { "hawk", P(BandPart.Melody, 2) }, { "bison", P(BandPart.Melody, 0) }, { "songbird", P(BandPart.Melody, 2) },
             // 반짝이: 0 마디 끝 반짝, 1 메아리, 2 쉼표 채우기
             { "butterfly", P(BandPart.Sparkle, 0) }, { "moth", P(BandPart.Sparkle, 1) },
             { "snake", P(BandPart.Sparkle, 1) }, { "wisp", P(BandPart.Sparkle, 2) },

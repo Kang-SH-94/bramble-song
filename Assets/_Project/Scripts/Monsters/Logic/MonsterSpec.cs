@@ -133,6 +133,8 @@ namespace BrambleSong.Logic
                 Spec("wisp", new[] { HabitatId.Swamp }, new[] { TimeSlot.Night }, new[] { Weather.Fog }, Instrument.Harp, Mood.Anxious, 10, 10, 4, 6, 15, CompanionAbility.Ward),
                 // 5등급 사나운 괴물
                 Spec("hawk", null, null, null, Instrument.Flute, Mood.Angry, 8, 14, 6, 7, 8),
+                // 돌개바람들소: 폭풍매가 퀘스트로만 나오게 되면서 빈터·샘가의 사나운 바람 라비 자리를 이어받았다(사용자 12-22). 피리·나르기도 이어받고, 대신 느리고 튼튼하다.
+                Spec("bison", null, null, null, Instrument.Flute, Mood.Angry, 8, 19, 6, 4, 8),
                 Spec("panther", null, null, null, Instrument.Drum, Mood.Angry, 9, 18, 6, 6, 9),
                 Spec("croc", null, null, null, Instrument.Drum, Mood.Angry, 9, 22, 6, 2, 9),
                 // 5등급 전설: 다른 괴물을 모두 길들인 뒤에만 나온다 (EncounterRules.NeedsAllFriends)
@@ -199,6 +201,7 @@ namespace BrambleSong.Logic
             map["lizard"].FavoriteArea = RanchArea.Rocks;
             map["wisp"].FavoriteArea = RanchArea.Light;
             map["hawk"].FavoriteArea = RanchArea.Light;
+            map["bison"].FavoriteArea = RanchArea.Hay;
             map["panther"].FavoriteArea = RanchArea.Shade;
             map["croc"].FavoriteArea = RanchArea.Water;
             map["songbird"].FavoriteArea = RanchArea.Flowers;
@@ -206,7 +209,7 @@ namespace BrambleSong.Logic
             map["rabbit"].RequiredCompanionId = "squirrel";
             map["lizard"].RequiredCompanionId = "mole";
             map["wisp"].RequiredCompanionId = "moth";
-            foreach (var id in new[] { "hawk", "panther", "croc" }) map[id].IsFierce = true;
+            foreach (var id in new[] { "hawk", "bison", "panther", "croc" }) map[id].IsFierce = true;
             map["songbird"].IsLegend = true;
             map["flowerbadger"].FavoriteArea = RanchArea.Flowers;
             map["mistheron"].FavoriteArea = RanchArea.Water;
@@ -235,7 +238,7 @@ namespace BrambleSong.Logic
             SetGrade(map, 2, "fox", "bird", "bat", "toad", "otter", "hedgehog", "newt", "carp");
             SetGrade(map, 3, "bear", "turtle", "owl", "sheep", "crab", "raccoon");
             SetGrade(map, 4, "deer", "wolf", "rabbit", "lizard", "wisp");
-            SetGrade(map, 5, "boar", "snake", "hawk", "panther", "croc", "songbird", "mooncatfish");
+            SetGrade(map, 5, "boar", "snake", "hawk", "bison", "panther", "croc", "songbird", "mooncatfish");
             SetGrade(map, 3, "flowerbadger");
             SetGrade(map, 4, "mistheron");
             SetGrade(map, 6, "crystalpangolin");

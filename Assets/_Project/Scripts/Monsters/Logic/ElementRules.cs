@@ -40,7 +40,7 @@ namespace BrambleSong.Logic
                 Put(t, LabiElement.Water, "snail", "otter", "carp", "croc");
                 Put(t, LabiElement.Moss, "toad", "turtle", "moth", "sheep", "hedgehog", "owl");
                 Put(t, LabiElement.Earth, "bat", "mole", "wolf", "crab", "raccoon", "lizard", "newt", "boar");
-                Put(t, LabiElement.Wind, "bird", "hawk");
+                Put(t, LabiElement.Wind, "bird", "hawk", "bison");
                 Put(t, LabiElement.Star, "deer", "rabbit", "panther");
                 Put(t, LabiElement.Electric, "wisp");
                 // 흔적 우두머리: 사는 서식지 속성(빈터 풀, 샘가 물, 늪 이끼, 동굴 흙)

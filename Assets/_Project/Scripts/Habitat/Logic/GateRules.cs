@@ -60,7 +60,7 @@ namespace BrambleSong.Logic
 
         // 몸집이 크고 힘센 종(곰·멧돼지·늑대·코뿔소·악어·엘크·큰곰·표범). 새 종을 더하면 여기에 넣는다.
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
-        private static readonly HashSet<string> StrongSpecies = new HashSet<string> { "bear", "boar", "wolf", "rhino", "croc", "elk", "ursa", "panther" };
+        private static readonly HashSet<string> StrongSpecies = new HashSet<string> { "bear", "boar", "bison", "wolf", "rhino", "croc", "elk", "ursa", "panther" };
 
         /// <summary>그 종이 큰 바위를 밀 수 있는지(힘센 종이거나 미는 능력).</summary>
         public static bool CanPushBoulder(string speciesId, CompanionAbility ability)

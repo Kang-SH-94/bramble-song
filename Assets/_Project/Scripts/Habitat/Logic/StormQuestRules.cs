@@ -24,7 +24,7 @@ namespace BrambleSong.Logic
         public const int MinLevel = 9;
         public const string Species = "hawk";
         public const BandSongId Song = BandSongId.StormChase;
-        /// <summary>폭풍 추격을 여는 특별 궁합 번호(BandSongUnlocks.Special). 퀘스트에 성공하면 이 번호를 찾은 것으로 적어 곡이 열린다.</summary>
+        /// <summary>폭풍 추격이 열렸다고 저장(FoundSpecialCombos)에 적는 번호. 예전 특별 궁합 4번(폭풍매 + 그림자표범)의 번호를 이어 써서, 그때 연 저장도 그대로 열려 있다.</summary>
         public const int SongComboId = 4;
 
         public const BandDifficulty ConcertDifficulty = BandDifficulty.Normal;

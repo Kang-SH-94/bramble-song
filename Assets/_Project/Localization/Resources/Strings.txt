@@ -450,6 +450,7 @@ monster.rabbit.name	달빛토끼	Moonhare	ツキウサギ	月光兔
 monster.lizard.name	수정도마뱀	Crystalizard	スイショウトカゲ	水晶蜥蜴
 monster.wisp.name	늪불 정령	Marshwisp	ヌマビノセイ	沼火精灵
 monster.hawk.name	폭풍매	Stormhawk	アラシタカ	风暴鹰
+monster.bison.name	돌개바람들소	Whirlwind Bison	ツムジバイソン	旋风野牛
 monster.panther.name	그림자표범	Shadepanther	カゲヒョウ	影豹
 monster.croc.name	늪악어	Marshcroc	ヌマワニ	沼鳄
 monster.songbird.name	덤불노래새	Bramblesong Bird	ヤブウタドリ	荆棘歌鸟
@@ -469,7 +470,8 @@ monster.raccoon.desc	저녁과 밤에 동굴을 뒤지는 너구리예요.\n반�
 monster.rabbit.desc	맑은 밤 빈터 언덕에 나타나는 드문 토끼예요.\n은빛 털이 달빛에 빛나고, 솔방울다람쥐와 친해서 함께 있어야 나와요.\n곁에 있으면 연주가 금방 어울려요.	A rare hare that appears on the glade hill on clear nights.\nIts silver fur shines in the moonlight; it only comes out with its friend Conesquirrel.\nWith it, your songs blend in quickly.	晴れた夜、空き地の丘に現れるめずらしいウサギ。\n銀の毛が月明かりに光り、マツボックリスと仲良しで一緒でないと出てきません。\nそばにいると演奏がすぐ調和します。	晴朗夜晚出现在空地山丘上的稀有兔子。\n银色的毛在月光下发亮，和松果松鼠是好朋友，要一起才会出现。\n有它在演奏很快就能和谐。
 monster.lizard.desc	동굴 깊은 곳 수정 사이에 숨은 드문 도마뱀이에요.\n조약돌두더지가 파 놓은 굴을 따라 나오고, 사나운 라비를 빨리 지치게 해요.	A rare lizard hiding among the crystals deep in the cave.\nIt follows the tunnels Pebblemole digs, and it tires fierce Labi out faster.	洞窟の奥の水晶の間に隠れるめずらしいトカゲ。\nコイシモグラの掘ったトンネルをたどって出てきて、荒ぶるラビを早く疲れさせます。	藏在洞穴深处水晶之间的稀有蜥蜴。\n沿着卵石鼹鼠挖的隧道出来，能让凶猛拉比更快疲惫。
 monster.wisp.desc	안개 낀 밤 늪 위에 떠도는 푸른 불꽃 정령이에요.\n반딧불나방의 빛을 따라 나오고, 곁에 있으면 사나운 라비가 다가오기를 꺼려요.	A blue flame spirit drifting over the swamp on foggy nights.\nIt follows the light of Glowmoth, and fierce Labi keep their distance while it's near.	霧の夜、沼の上をただよう青い炎の精。\nホタルガの光について出てきて、そばにいると荒ぶるラビが近寄りたがりません。	雾夜在沼泽上飘荡的蓝色火焰精灵。\n追随萤光蛾的光出现，有它在凶猛拉比不愿靠近。
-monster.hawk.desc	폭풍이 오기 전 빈터와 샘가 하늘을 맴도는 사나운 매예요.\n빠르게 내리꽂지만, 지쳤을 때 피리 가락을 들으면 날개를 접어요.	A fierce hawk circling over the glade and spring before a storm.\nIt dives fast, but once tired it folds its wings at the sound of a flute.	嵐の前に空き地や泉の空を旋回する荒ぶるタカ。\nすばやく急降下しますが、疲れたとき笛の調べを聞くと翼をたたみます。	暴风雨前在空地和泉边上空盘旋的凶猛老鹰。\n俯冲很快，但疲惫时听到笛声就会收起翅膀。
+monster.hawk.desc	폭풍을 쫓아 하늘을 나는 사나운 매예요. 폭풍이 치는 날에만 땅에 내려와요.\n바람 속에서 함께 노래해 준 목동에게 날개를 접고 마음을 열어요.	A fierce hawk that chases storms across the sky, landing only on stormy days.\nIt folds its wings for a shepherd who sings with it in the wind.	嵐を追って空を飛ぶ荒ぶるタカ。嵐の日にだけ地面に降りてきます。\n風の中で一緒に歌ってくれた羊飼いに、翼をたたんで心を開きます。	追着暴风雨翱翔天空的凶猛老鹰，只在暴风雨的日子落地。\n它会为在风中与它一同歌唱的牧人收起翅膀、敞开心扉。
+monster.bison.desc	갈기에 돌개바람을 두르고 빈터와 샘가 들판을 달리는 사나운 들소예요.\n앞발로 땅을 긁으면 곧게 돌진해 오지만, 지쳤을 때 피리 가락을 들으면 숨을 골라요.	A fierce bison with a whirlwind in its mane, running the fields of the glade and spring.\nWhen it paws the ground it charges straight, but once tired a flute tune calms its breath.	たてがみにつむじ風をまとい、空き地や泉の野原を走る荒ぶるバイソン。\n前足で地面をかくとまっすぐ突進しますが、疲れたとき笛の調べを聞くと息を整えます。	鬃毛缠着旋风、在空地和泉边原野上奔跑的凶猛野牛。\n用前蹄刨地后会笔直冲来，但疲惫时听到笛声就会平复呼吸。
 monster.panther.desc	동굴 그림자 속을 소리 없이 걷는 사나운 표범이에요.\n갑자기 덮치지만, 지쳐서 숨을 고를 때 낮은 북소리에 마음을 놓아요.	A fierce panther that pads silently through the cave shadows.\nIt pounces suddenly, but when tired it calms to a low drumbeat.	洞窟の影を音もなく歩く荒ぶるヒョウ。\n突然襲いかかりますが、疲れて息を整えるとき低い太鼓の音に心を許します。	在洞穴阴影中无声行走的凶猛豹子。\n会突然扑来，但疲惫喘息时会在低沉鼓声中放下戒心。
 monster.croc.desc	늪 진흙 속에 숨어 있다가 덥석 무는 사나운 악어예요.\n느리지만 아주 튼튼하고, 지치면 묵직한 북소리에 눈을 감아요.	A fierce crocodile that lurks in swamp mud and snaps.\nIt's slow but very tough, and once tired it closes its eyes to a heavy drumbeat.	沼の泥に潜んでいてがぶりとかみつく荒ぶるワニ。\n動きは遅いけれどとても頑丈で、疲れると重い太鼓の音に目を閉じます。	潜伏在沼泽泥里猛地咬人的凶猛鳄鱼。\n行动慢但非常结实，疲惫时会在厚重的鼓声中闭上眼睛。
 monster.songbird.desc	숲의 자장가를 처음 부른 주인이라 전해지는 전설의 새예요.\n숲의 모든 라비와 친구가 된 사람 앞에만 맑은 아침 빈터에 내려앉아요.\n곁에 있으면 연주가 숲 전체에 퍼져요.	A legendary bird said to have sung the forest's first lullaby.\nIt lands in the glade on a morning only for someone who has befriended every Labi in the forest.\nWith it, your songs spread through the whole forest.	森で最初の子守歌を歌ったと伝えられる伝説の鳥。\n森のすべてのラビと友だちになった人の前にだけ、朝の空き地に舞い降ります。\nそばにいると演奏が森じゅうに広がります。	传说中唱出森林第一首摇篮曲的鸟。\n只在与森林所有拉比成为朋友的人面前，于早晨降落在空地。\n有它在，演奏会传遍整片森林。
@@ -490,6 +492,7 @@ monster.rabbit.ability	어울림 콤보가 더 빨리 차요	The harmony combo f
 monster.lizard.ability	사나운 라비가 더 빨리 지쳐요	Fierce Labi tire faster	荒ぶるラビが早く疲れます	凶猛拉比更快疲惫
 monster.wisp.ability	사나운 라비가 덜 나타나요	Fierce Labi appear less often	荒ぶるラビが現れにくくなります	凶猛拉比较少出现
 monster.hawk.ability	사나운 라비: 아주 빨라요	Fierce Labi: very fast	荒ぶるラビ：とても速い	凶猛拉比：非常快
+monster.bison.ability	사나운 라비: 힘이 세고 튼튼해요	Fierce Labi: strong and sturdy	荒ぶるラビ：力が強くて丈夫	凶猛拉比：强壮又结实
 monster.panther.ability	사나운 라비: 빠르고 힘이 세요	Fierce Labi: fast and strong	荒ぶるラビ：速くて力が強い	凶猛拉比：又快又有力
 monster.croc.ability	사나운 라비: 느리지만 체력이 아주 높아요	Fierce Labi: slow but very tough	荒ぶるラビ：遅いけれど体力がとても高い	凶猛拉比：慢但体力很高
 monster.songbird.ability	테이밍 편안함이 더 많이 올라요	Calm rises more while taming	テイミングの安らぎがより多く上がります	驯服时安心值上升更多
@@ -997,6 +1000,7 @@ band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
 band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
 band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
+band.song.locked_quest	퀘스트 필요	Need quest	クエストが必要	需要任务
 band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
 band.version.title	노래 언어	Song language	歌の言語	歌曲语言
 band.version.name	{0} · {1}	{0} · {1}	{0}・{1}	{0} · {1}
@@ -1030,7 +1034,6 @@ band.song.skyhigh	하늘 끝까지	Sky High	空の果てまで	直到天际
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
 band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏
-band.special.storm	폭풍 사냥꾼	Storm Hunters	嵐の狩人	风暴猎手
 band.special.bramble	덤불의 전설	Legend of the Bramble	茂みの伝説	灌木传说
 band.special.dawn	노을과 아침	Dusk and Dawn	夕暮れと朝	黄昏与清晨
 band.special.sky	두 하늘의 날개	Wings of Two Skies	二つの空の翼	两片天空之翼
@@ -1040,7 +1043,6 @@ band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
 band.special.firefly.riddle	단서: 밤에 같은 빛을 내는 두 라비	Clue: two Labi that glow with the same light at night	ヒント: 夜に同じ光を放つ二匹のラビ	线索：夜里发出同样光芒的两只拉比
 band.special.cave.riddle	단서: 동굴을 지키는 라비와, 그 라비가 믿는 친구	Clue: the cave's guardian and the friend it trusts	ヒント: 洞窟を守るラビと、そのラビが信じる友	线索：守护洞窟的拉比和它信任的朋友
 band.special.acorn.riddle	단서: 달빛 아래 숨는 라비와, 그 라비를 불러내는 친구	Clue: a Labi hiding in moonlight and the friend who calls it out	ヒント: 月明かりに隠れるラビと、それを呼び出す友	线索：躲在月光下的拉比和唤它出来的朋友
-band.special.storm.riddle	단서: 하늘과 그림자 속의 두 사냥꾼	Clue: two hunters, one in the sky and one in the shadows	ヒント: 空と影にひそむ二匹の狩人	线索：天空与阴影中的两位猎手
 band.special.bramble.riddle	단서: 전설의 노래새와, 그 새를 부르는 늪의 불빛	Clue: the legendary songbird and the swamp light that calls it	ヒント: 伝説の歌鳥と、それを呼ぶ沼の灯	线索：传说中的歌鸟和呼唤它的沼泽之光
 band.special.dawn.riddle	단서: 해 질 녘의 여우와, 맑은 아침의 참새	Clue: a fox of the dusk and a sparrow of clear mornings	ヒント: 夕暮れのキツネと、晴れた朝のスズメ	线索：黄昏的狐狸和晴朗早晨的麻雀
 band.special.sky.riddle	단서: 아침 꽃밭과 밤 동굴, 서로 다른 하늘을 나는 두 라비	Clue: two fliers, one over morning flowers and one in the night cave	ヒント: 朝の花畑と夜の洞窟、違う空を飛ぶ二匹のラビ	线索：清晨花田与夜晚洞穴，飞在不同天空的两只拉比
@@ -1472,6 +1474,7 @@ boss.skill.rabbit	달빛 화음	Moonlight Chord	月あかりの和音	月光和�
 boss.skill.lizard	수정 비늘빛	Crystal Scales	すいしょうのうろこ	水晶鳞光
 boss.skill.wisp	늪불 춤	Wisp Dance	沼火のおどり	沼火之舞
 boss.skill.hawk	폭풍 날개	Storm Wings	あらしの翼	风暴之翼
+boss.skill.bison	돌개바람 돌진	Whirlwind Charge	つむじ風の突進	旋风冲撞
 boss.skill.panther	그림자 도약	Shadow Leap	かげの跳躍	暗影跃击
 boss.skill.croc	늪물 꼬리치기	Swamp Tail Slap	ぬまの尾うち	沼泽甩尾
 boss.skill.songbird	덤불의 노래	Bramble Song	いばらの歌	荆棘之歌
