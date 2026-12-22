@@ -84,12 +84,13 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// "별보다 크게" (약 126 BPM, 110마디 ≈ 209초). 한국어 노래가 있는 희망찬 K팝. 수줍던 아이가 라비와 친구가 되어 무대에 서는 퀘스트의 곡이다.
-        /// 녹음은 조용한 가운데 부분이 1.6%쯤 느려져서, 음높이는 그대로 두고 박만 고르게 폈다.
+        /// "별보다 크게" (약 127 BPM, 112마디 ≈ 211초). 한국어 노래가 있는 희망찬 K팝. 수줍던 아이가 라비와 친구가 되어 무대에 서는 퀘스트의 곡이다.
+        /// 녹음은 126에서 127.3 BPM으로 아주 천천히 빨라져서, 박이 일정하도록 조금(0.6% 안) 다듬었다.
+        /// 앞의 세 박은 비어 있다. 노래가 마디 둘째 박부터 시작하는 것처럼 어긋나지 않게 마디 첫 박을 맞춘 자리다.
         /// </summary>
         public static BandScore LouderStarsSong()
         {
-            return RecordedSong("louder_stars_song", "별보다 크게", 126.27, LouderStarsBars);
+            return RecordedSong("louder_stars_song", "별보다 크게", 126.64, LouderStarsBars);
         }
 
         /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>
