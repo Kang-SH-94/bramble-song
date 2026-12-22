@@ -82,6 +82,68 @@ namespace BrambleSong.Tests
             }
         }
 
+        private static List<BandChartNote> ChartOf(BandSongId id, BandDifficulty d)
+        {
+            var song = BandSongBook.Get(id);
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts)
+                members.Add(new MonsterInstance { SpeciesId = MonsterCatalog.All.Values.First(m => BandRules.VoiceOf(m).Part == p).Id });
+            var notes = new List<BandNote>();
+            var chart = new List<BandChartNote>();
+            BandConcertChart.Build(song, members, d, 0, song.StepSeconds, 0, -1, -1, notes, chart);
+            return chart;
+        }
+
+        [Test]
+        public void StormChaseHasAllFourLanguages()
+        {
+            Assert.AreEqual(4, BandSongVersions.Ready.Count);
+            foreach (var v in BandSongVersions.Ready)
+            {
+                var sc = BandScoreBook.Get(v.Id);
+                Assert.IsTrue(sc.IsRecording, v.Id.ToString());
+                double end = sc.Song.LengthBeats;
+                foreach (var kv in sc.Parts)
+                    foreach (var part in kv.Value)
+                        foreach (var n in part.Notes)
+                        {
+                            Assert.IsTrue(n.Beat >= 0 && n.Beat < end && n.Length > 0, v.Id + " " + kv.Key + " " + n.Beat);
+                            // 이 빠르기의 16분 자리(0.08초)는 같은 길을 이어 칠 수 없어 8분 자리만 쓴다.
+                            Assert.AreEqual(0, n.Beat * 2 % 1, 1e-9, v.Id + " " + kv.Key + " " + n.Beat);
+                        }
+                var voice = sc.Parts[BandPart.Melody][0].Notes.OrderBy(n => n.Beat).ToList();
+                for (int i = 1; i < voice.Count; i++) Assert.Greater(voice[i].Beat, voice[i - 1].Beat, v.Id + " 가락 겹침");
+            }
+        }
+
+        [Test]
+        public void StormChaseVersionsHaveSimilarNoteDensity()
+        {
+            // 어느 언어를 고르든 같은 난이도로 느껴져야 한다: 초당 노트 수가 가장 많은 버전과 적은 버전의 차이는 10% 안.
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                double min = double.MaxValue, max = 0;
+                foreach (var v in BandSongVersions.Ready)
+                {
+                    var song = BandSongBook.Get(v.Id);
+                    var chart = ChartOf(v.Id, (BandDifficulty)d);
+                    double rate = chart.Count / (song.Bars * BandSongBook.StepsPerBar * song.StepSeconds);
+                    min = System.Math.Min(min, rate);
+                    max = System.Math.Max(max, rate);
+                    for (int i = 1; i < chart.Count; i++)
+                        Assert.LessOrEqual((chart[i].Step - chart[i - 1].Step) * song.StepSeconds, 5.0, v.Id + " " + (BandDifficulty)d + " " + chart[i].Step);
+                }
+                Assert.LessOrEqual(max / min, 1.1, ((BandDifficulty)d).ToString());
+            }
+        }
+
+        [Test]
+        public void OldStormInstrumentalIsNotRendered()
+        {
+            foreach (var e in SoundBank.All()) Assert.IsFalse(e.Key.StartsWith("band.storm_chase."), e.Key);
+            Assert.AreNotEqual(BandSongId.StormChase, BandSongVersions.Ensure(new SaveData(), BandSongId.StormChase, Language.English), "잠긴 곡 조각도 버전으로 튼다");
+        }
+
         /// <summary>마을 축제 녹음은 우리 악보를 올려 만든 연주라, 원래 악보에서 가·나를 한 번 더 이은 것과 박이 같아야 한다.</summary>
         [Test]
         public void FestivalSheetRepeatsTheMiddleSection()
