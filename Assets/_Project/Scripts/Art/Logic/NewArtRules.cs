@@ -54,6 +54,17 @@ namespace BrambleSong.Logic
         /// 트인 땅·길 위에 놓인 나무·바위(막는 물건)만 따로 놓는다(바닥에는 안 그렸다).
         /// </summary>
         public static bool DrawPropOverBaked(bool onWallCell) { return !onWallCell; }
+
+        /// <summary>
+        /// 서식지별 판단. 샘가·늪·동굴은 트인 땅을 막는 물건(좁은 구석 메우기, 칸마다 나무 하나)도 바닥에 숲 무더기로 구웠다:
+        /// 칸마다 나무를 세우면 한 덩어리로 겹쳐 개울을 가렸다(12-23 시안 지적). 그래서 막지 않는 물건(갈대·꽃)만 따로 놓는다.
+        /// 빈터는 예전 그대로(막는 나무·바위를 따로 놓는다).
+        /// </summary>
+        public static bool DrawPropOverBakedHabitat(HabitatId habitat, bool onWallCell, bool blocks)
+        {
+            if (onWallCell) return false;
+            return habitat == HabitatId.Glade || !blocks;
+        }
         /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
         public static readonly bool ShepherdEnabled = true;
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>

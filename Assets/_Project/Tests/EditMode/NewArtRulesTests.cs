@@ -219,6 +219,11 @@ namespace BrambleSong.Tests
             Assert.IsNull(NewArtRules.BakedZoneKey(true, true, NewArtRules.BakedGladeZones));
             Assert.IsFalse(NewArtRules.DrawPropOverBaked(true));          // 벽 칸 숲은 바닥에 이미 있다
             Assert.IsTrue(NewArtRules.DrawPropOverBaked(false));          // 트인 땅의 나무·바위는 따로
+            // 샘가·늪·동굴: 막는 물건은 바닥에 구웠다(따로 세우면 겹친다), 갈대·꽃만 따로
+            Assert.IsFalse(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Spring, false, true));
+            Assert.IsTrue(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Swamp, false, false));
+            Assert.IsFalse(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Cave, true, false));
+            Assert.IsTrue(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Glade, false, true));
         }
     }
 }

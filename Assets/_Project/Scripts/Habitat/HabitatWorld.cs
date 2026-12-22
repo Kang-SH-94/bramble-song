@@ -29,8 +29,8 @@ namespace BrambleSong
             }
             foreach (var p in layout.Props)
             {
-                // 구운 바닥에는 벽 칸의 숲·덤불이 이미 있다: 트인 땅의 나무·바위만 따로 놓는다.
-                if (baked && !NewArtRules.DrawPropOverBaked(habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall)) continue;
+                // 구운 바닥에는 벽 칸의 숲·덤불(샘가·늪·동굴은 트인 땅을 막는 무더기까지)이 이미 있다: 나머지만 따로 놓는다.
+                if (baked && !NewArtRules.DrawPropOverBakedHabitat(habitat.Id, habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall, p.Blocks)) continue;
                 string part;
                 switch (p.Kind)
                 {
