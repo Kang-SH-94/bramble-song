@@ -127,8 +127,10 @@ namespace BrambleSong.Village
             RanchJamRules.RememberSpecialHints(save, plan, newlySpecial);
             ctx.Root.StoreSave();
 
-            var song = BandSongBook.Get(plan.Song);
-            var score = BandScoreBook.Get(plan.Song);
+            // 언어 버전이 있는 곡이면 고른 버전으로 튼다. 아직 잠긴 곡 조각이면 게임 언어 버전을 들려주기만 한다(열지 않음).
+            var playId = BandSongVersions.Ensure(save, plan.Song, BrambleSong.Localization.Loc.Current);
+            var song = BandSongBook.Get(playId);
+            var score = BandScoreBook.Get(playId);
             if (score != null)
             {
                 // 완성곡: 모인 라비 파트의 갈래 소리만 튼다(빈 파트 0). 공연에서 듣는 바로 그 곡의 한 조각이라 궁합 힌트가 그대로 들린다.

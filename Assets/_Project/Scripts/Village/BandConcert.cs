@@ -183,6 +183,8 @@ namespace BrambleSong.Village
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
+            // 언어 버전이 있는 곡이면 여기서 실제로 틀 버전으로 바꾼다. 모든 공연·연습이 지나는 한 곳이라 새 길도 빠뜨리지 않는다.
+            id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current);
             if (!BossMode && BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
             songId = id;
             Song = BandSongBook.Get(id);
@@ -663,6 +665,10 @@ namespace BrambleSong.Village
             }
             else if (r.Failed) ResultNotes.Add(VillageText.Get("band.result.failed", "놓쳐서 공연이 멈췄어요. 보상은 다음에"));
             else ResultNotes.Add(VillageText.Get("band.result.no_reward", "오늘 보상은 이미 받았어요. 기록만 남아요"));
+            // 노래 언어 버전: 깨면 다음 언어가 열린다. 하루 보상과 상관없다(같은 날 이어서 도전할 수 있게).
+            var nextVersion = BandSongVersions.OpenNext(save, r);
+            if (nextVersion.HasValue)
+                ResultNotes.Add(VillageText.Format("band.toast.new_version", "다른 언어 노래가 열렸어요: {0}", StagePanel.SongName(nextVersion.Value)));
             // 주간 의뢰는 하루 보상과 따로 본다(오늘 보상을 받은 뒤에도 의뢰 도전은 할 수 있게). 주에 한 번만 준다.
             int weeklyCoins;
             string weeklyEgg;
