@@ -31,13 +31,27 @@ namespace BrambleSong.Logic.Sound
             new KeyValuePair<string, Voice>("epiano", Voice.EPiano),
         };
 
+        /// <summary>동물 울음 녹음 폴더(SoundSamples/calls). 파일 이름 = 라비 종 id(예: bison.pcm). 이미 다듬은 한 번 울음이다.</summary>
+        public const string CallFolder = "calls";
+
+        // 종 id → 울음 녹음. 위 takes처럼 읽기 전용 표다. 게임에는 만들어진 울음 파일만 들어가므로 Pack에는 넣지 않는다.
+        [NoAutoStaticsCleanup]
+        private static readonly Dictionary<string, float[]> calls = new Dictionary<string, float[]>();
+
+        /// <summary>그 종의 울음 녹음. 녹음이 없으면 null(부른 쪽이 코드 울음으로 대신 낸다).</summary>
+        public static float[] CallOf(string species)
+        {
+            float[] data;
+            return calls.TryGetValue(species, out data) ? data : null;
+        }
+
         public static bool Has(Voice voice)
         {
             List<Take> list;
             return takes.TryGetValue(voice, out list) && list.Count > 0;
         }
 
-        public static void Clear() { takes.Clear(); }
+        public static void Clear() { takes.Clear(); calls.Clear(); }
 
         /// <summary>root(저장소의 SoundSamples) 아래 악기 폴더를 모두 읽는다. 없는 폴더는 건너뛴다. 읽은 음 수를 돌려준다.</summary>
         public static int LoadFolder(string root)
@@ -56,6 +70,13 @@ namespace BrambleSong.Logic.Sound
                     count++;
                 }
             }
+            string callDir = Path.Combine(root, CallFolder);
+            if (Directory.Exists(callDir))
+                foreach (var file in Directory.GetFiles(callDir, "*.pcm"))
+                {
+                    calls[Path.GetFileNameWithoutExtension(file)] = Decode(File.ReadAllBytes(file));
+                    count++;
+                }
             return count;
         }
 

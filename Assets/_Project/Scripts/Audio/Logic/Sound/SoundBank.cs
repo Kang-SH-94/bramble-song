@@ -43,7 +43,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 33;
+        public const int Version = 36;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -152,6 +152,8 @@ namespace BrambleSong.Logic.Sound
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
             {
                 if (score.IsRecording) continue; // 녹음 곡은 Recordings()
+                // 폭풍 추격 연주곡은 언어 버전이 들어오면 어디서도 틀지 않는다(BandSongVersions.Ensure가 늘 버전으로 바꾼다). 용량을 아끼려고 만들지 않는다.
+                if (score == BrambleSong.Logic.BandScoreBook.Get(BrambleSong.Logic.BandSongId.StormChase) && BrambleSong.Logic.BandSongVersions.Ready.Count > 0) continue;
                 foreach (var part in BrambleSong.Logic.BandScoreBook.StemParts)
                 {
                     var sc = score;
