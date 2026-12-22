@@ -14,7 +14,7 @@ namespace UnityEngine.InputSystem
         public AnyKeyControl anyKey;
         public KeyControl aKey, bKey, cKey, dKey, eKey, fKey, gKey, hKey, iKey, jKey, kKey, lKey, mKey, nKey, oKey, pKey, qKey, rKey, sKey, tKey, uKey, vKey, wKey, xKey, yKey, zKey;
         public KeyControl digit0Key, digit1Key, digit2Key, digit3Key, digit4Key, digit5Key, digit6Key, digit7Key, digit8Key, digit9Key;
-        public KeyControl leftArrowKey, rightArrowKey, upArrowKey, downArrowKey, spaceKey, enterKey, escapeKey, tabKey, leftShiftKey, rightShiftKey, backspaceKey;
+        public KeyControl leftArrowKey, rightArrowKey, upArrowKey, downArrowKey, spaceKey, enterKey, escapeKey, tabKey, leftShiftKey, rightShiftKey, backspaceKey, numpadEnterKey;
         public KeyControl f1Key, f2Key, f3Key, f4Key, f5Key, f6Key, f7Key, f8Key, f9Key, f10Key, f11Key, f12Key;
         public KeyControl this[Key k] { get { return null; } }
     }
