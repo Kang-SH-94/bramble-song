@@ -235,13 +235,13 @@ namespace BrambleSong.Village
             var board = VillageLayout.Footprint(VillageSpot.Board);
             NoteTop(VillageSpot.Board, Place("village.board", board.CenterX, board.Y, OrderStanding));
 
-            // 이웃 넷: 제자리에서 숨쉬며 선다. 오른쪽 끝 소소만 마을 가운데(왼쪽)를 본다.
+            // 이웃 넷: 제자리에서 숨쉬며 선다. 새 그림은 모두 앞(목동 쪽)을 보고, 옛 그림은 오른쪽 끝 소소만 왼쪽으로 뒤집는다.
             for (int i = 0; i < NeighborRules.Count; i++)
             {
                 float nx, ny;
                 NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
                 var sr = Place("neighbor." + ((NeighborId)i).ToString().ToLowerInvariant() + ".idle.0", nx, ny, OrderStanding);
-                sr.gameObject.AddComponent<NeighborIdle>().Setup((NeighborId)i, (NeighborId)i == NeighborId.Soso);
+                sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
         }
 
@@ -276,6 +276,7 @@ namespace BrambleSong.Village
             if (stallRenderer == null) stallRenderer = Place("village.stall.empty", stall.CenterX, stall.Y, OrderStanding);
             stallRenderer.sprite = VillageArt.Get(PeddlerRules.IsHere(save.Day) ? "village.stall.open" : "village.stall.empty");
             NoteTop(VillageSpot.Stall, stallRenderer);
+            UpdatePeddler(PeddlerRules.StandsBesideStall(save.Day));
 
             if (monsterRoot != null) Destroy(monsterRoot.gameObject);
             monsterRoot = new GameObject("PenMonsters").transform;
@@ -294,6 +295,28 @@ namespace BrambleSong.Village
             }
             SpawnCompanions();
             RefreshPrompts();
+        }
+
+        // 장터 옆에 선 떠돌이 상인(온 날만). 온 날은 몸이 막히는 목록도 상인을 넣은 사본으로 바꾼다(함께 쓰는 cachedSolid는 건드리지 않는다).
+        private GameObject peddler;
+
+        private void UpdatePeddler(bool here)
+        {
+            if (here == (peddler != null)) return;
+            if (here)
+            {
+                var sr = Place("neighbor.peddler.idle.0", PeddlerRules.StandX, PeddlerRules.StandY, OrderStanding);
+                sr.gameObject.AddComponent<NeighborIdle>().Setup("peddler", false, 0.2f);
+                peddler = sr.gameObject;
+                solidDecor = new List<DecorItem>(cachedSolid) { PeddlerRules.Body };
+            }
+            else
+            {
+                Destroy(peddler);
+                peddler = null;
+                solidDecor = cachedSolid;
+            }
+            if (walker != null) walker.SetDecor(solidDecor);
         }
 
         /// <summary>이웃 집 임시 색(곱하기 색).</summary>
@@ -602,6 +625,12 @@ namespace BrambleSong.Village
                 VillageLayout.DoorOf((VillageSpot)i, out dx, out dy);
                 float d = (x - dx) * (x - dx) + (y - dy) * (y - dy);
                 if (d < bestD) { bestD = d; best = i; }
+            }
+            // 떠돌이 상인 곁에서도 장터 창이 열린다(사람에게 다가가 말을 거는 게 자연스럽다).
+            if (peddler != null)
+            {
+                float px = x - PeddlerRules.StandX, py = y - PeddlerRules.StandY;
+                if (px * px + py * py < bestD) best = (int)VillageSpot.Stall;
             }
             return best;
         }

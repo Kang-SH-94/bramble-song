@@ -14,6 +14,8 @@ namespace BrambleSong
     public static class NewArtSprites
     {
         private const string AtlasPath = "NewArt/glade_atlas";
+        // 마을 이웃은 따로 한 장(256×256)에 묶는다: 마을에서만 나오고, 서식지 그림을 다시 만들 때 서로 덮어쓰지 않는다.
+        private const string NeighborAtlasPath = "NewArt/neighbor_atlas";
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> sprites;
@@ -76,10 +78,16 @@ namespace BrambleSong
         private static void Build()
         {
             sprites = new Dictionary<string, Sprite>();
-            var tex = LoadTexture(AtlasPath, false);
+            AddAtlas(AtlasPath, NewArtAtlasTable.Entries);
+            if (NewArtRules.NeighborsEnabled) AddAtlas(NeighborAtlasPath, NeighborAtlasTable.Entries);
+        }
+
+        private static void AddAtlas(string path, NewArtAtlasTable.Entry[] entries)
+        {
+            var tex = LoadTexture(path, false);
             if (tex == null) return; // 그림 묶음이 없으면 모두 옛 그림
             float ppu = Units.RenderPixelsPerUnit; // 묶음 그림은 세계 그림판 픽셀(1칸 32px)로 그렸다
-            foreach (var e in NewArtAtlasTable.Entries)
+            foreach (var e in entries)
             {
                 // 피벗은 발밑 가운데(옛 그림과 같다). 땅 무늬(ground.alt)만 칸 가운데.
                 var pivot = e.Key.Contains(".ground.") ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0f);
