@@ -1344,6 +1344,7 @@ namespace BrambleSong.Village
             {
                 // 완성곡: 공연과 같은 갈래 소리로 듣는다. 음 목록은 자리 불빛용(무대 라비 파트만).
                 BandScoreBook.ToNotes(score, members, arranged);
+                BandSwing.Apply(score, arranged);
                 // 꾸민 곡(음색)이면 그려 둔 갈래로 듣는다. 아직 그리는 중이면 버튼이 막혀 있다.
                 BandSongStyleRules.Tones(Ctx.Save, SelectedSong, styleTones);
                 BandScore play;

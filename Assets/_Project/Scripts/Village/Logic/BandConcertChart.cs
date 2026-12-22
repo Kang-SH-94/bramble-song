@@ -47,6 +47,8 @@ namespace BrambleSong.Logic
                 BandEmbellisher.Embellish(song, members, difficulty, notes); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
             }
             BandChart.Build(song, notes, members, difficulty, keys, chart);
+            BandSwing.Apply(score, chart); // 고른 칸으로 고른 뒤에 시각만 옮긴다(스윙 곡만)
+            BandSwing.Apply(score, notes);
             BandModifiers.Apply(modifiers, keys, chart);
             if (firstStep >= 0)
                 BandPractice.Trim(chart, firstStep, endStep >= 0 ? endStep : BandArranger.TotalSteps(song));

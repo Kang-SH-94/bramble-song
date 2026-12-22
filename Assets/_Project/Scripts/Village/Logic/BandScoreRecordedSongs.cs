@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -59,6 +59,17 @@ namespace BrambleSong.Logic
                 case BandSongId.StormChaseEnglish: return RecordedSong("storm_chase_en", "폭풍 추격(영어)", 181.0, StormEnglishBars);
                 default: throw new ArgumentOutOfRangeException(nameof(id));
             }
+        }
+
+        /// <summary>
+        /// "비 오는 찻집" 노래판 (약 84 BPM, 86마디 ≈ 244초). 한국어 노래가 있는 느긋한 재즈. 박을 셋으로 나눈 스윙이라 뒷박이 박의 2/3에 울린다.
+        /// 녹음은 앞부분에서 빠르기가 조금 흔들려서, 박이 일정하도록 아주 조금(1% 안) 다듬은 것이다.
+        /// </summary>
+        public static BandScore RainyTeahouseSong()
+        {
+            var sc = RecordedSong("rainy_teahouse_song", "비 오는 찻집", 84.383, TeahouseBars);
+            sc.Swing = 2.0 / 3;
+            return sc;
         }
 
         /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>

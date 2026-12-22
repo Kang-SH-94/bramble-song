@@ -1,0 +1,52 @@
+// 역할: 재즈처럼 박을 고르지 않게 나누는 곡(스윙)의 노트 시각을 실제 소리 자리로 옮긴다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 공연 악보(BandConcertChart)와 자리 불빛(StagePanel 미리 듣기, RanchJam)이 부른다.
+// 왜: 악보와 난이도 고르기(BandChart)는 박을 반씩 나눈 고른 칸으로 셈한다. 스윙 곡은 뒷박이 박의 2/3 자리에 울려서
+//     고른 칸 그대로 치게 하면 뒷박마다 0.12초쯤 일찍 누르게 된다. 셈은 고른 칸으로 하고 맨 끝에 시각만 옮긴다.
+// 옮기는 법: 한 박 = 2칸. 앞 칸은 박의 swing만큼, 뒤 칸은 나머지만큼 차지하게 늘이고 줄인다. 박 머리는 그대로다.
+//     swing 2/3이면 칸 0.5 → 박의 1/3, 칸 1 → 박의 2/3(셋으로 나눈 자리와 같다).
+using System;
+using System.Collections.Generic;
+
+namespace BrambleSong.Logic
+{
+    public static class BandSwing
+    {
+        /// <summary>고르게 나누는 보통 곡의 값.</summary>
+        public const double Straight = 0.5;
+
+        /// <summary>고른 칸 위치를 스윙 위치로 바꾼다. 순서는 바뀌지 않는다.</summary>
+        public static double Map(double step, double swing)
+        {
+            double beat = Math.Floor(step / 2) * 2, inBeat = step - beat;
+            return beat + (inBeat < 1 ? inBeat * 2 * swing : 2 * swing + (inBeat - 1) * (2 - 2 * swing));
+        }
+
+        /// <summary>치는 노트. 홀드는 머리와 끝을 따로 옮긴다.</summary>
+        public static void Apply(BandScore score, List<BandChartNote> chart)
+        {
+            if (score == null || score.Swing == Straight) return;
+            for (int i = 0; i < chart.Count; i++)
+            {
+                var n = chart[i];
+                double at = Map(n.Step, score.Swing);
+                if (n.HoldSteps > 0) n.HoldSteps = Map(n.Step + n.HoldSteps, score.Swing) - at;
+                n.Step = at;
+                chart[i] = n;
+            }
+        }
+
+        /// <summary>자리 불빛에 쓰는 음 목록.</summary>
+        public static void Apply(BandScore score, List<BandNote> notes)
+        {
+            if (score == null || score.Swing == Straight) return;
+            for (int i = 0; i < notes.Count; i++)
+            {
+                var n = notes[i];
+                double at = Map(n.Step, score.Swing);
+                n.Length = Map(n.Step + n.Length, score.Swing) - at;
+                n.Step = at;
+                notes[i] = n;
+            }
+        }
+    }
+}
