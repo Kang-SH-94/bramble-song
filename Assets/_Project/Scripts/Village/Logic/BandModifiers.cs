@@ -1,4 +1,4 @@
-// 역할: 공연 챌린지 수식어(빠르게·노트 숨김·거울·놓치면 끝·블라인드)와 그 보상 배율, 금빛 기운 알 확률.
+// 역할: 공연 챌린지 수식어(노트 숨김·거울·놓치면 끝·블라인드)와 그 보상 배율, 금빛 기운 알 확률.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 무대 창이 켜고 끄고, 공연(BandConcert)이 판정·그리기·보상에 반영한다.
 // 왜: 리듬게임 고수는 같은 곡을 스스로 어렵게 만들어 다시 친다(osu!의 모드, 태고의 달인 "도롱"·"아베코베").
 //     켤수록 멜과 금빛 라비를 얻을 기회가 늘어서 다시 칠 이유가 된다.
@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
     public enum BandModifier
     {
         None = 0,
-        Fast = 1,        // 곡이 1.5배 빠르다(음 하나하나를 따로 내므로 음 높이는 그대로)
+        Fast = 1,        // 없앤 도전(곡을 1.5배 빠르게). 노래의 빠르기는 바꾸지 않기로 해서 고를 수 없다. 옛 순위표 줄이 이 숫자를 쓰므로 다시 쓰지 않는다
         Hidden = 2,      // 노트가 판정선 가까이에서 사라진다
         Mirror = 4,      // 노트 길이 좌우로 뒤집힌다
         SuddenDeath = 8, // 하나라도 놓치면 공연이 멈춘다
@@ -20,9 +20,8 @@ namespace BrambleSong.Logic
 
     public static class BandModifiers
     {
-        public static readonly BandModifier[] All = { BandModifier.Fast, BandModifier.Hidden, BandModifier.Mirror, BandModifier.SuddenDeath, BandModifier.Blind };
+        public static readonly BandModifier[] All = { BandModifier.Hidden, BandModifier.Mirror, BandModifier.SuddenDeath, BandModifier.Blind };
 
-        public const double FastTempo = 1.5;
         /// <summary>노트 숨김: 판정선에서 이 비율(노트 길 높이)보다 가까워지면 그리지 않는다.</summary>
         public const float HiddenFraction = 0.35f;
         /// <summary>금빛 기운 알 확률 상한.</summary>
@@ -43,7 +42,6 @@ namespace BrambleSong.Logic
         {
             switch (m)
             {
-                case BandModifier.Fast: return 0.3;
                 case BandModifier.Hidden: return 0.15;
                 case BandModifier.Mirror: return 0.05;
                 case BandModifier.SuddenDeath: return 0.2;
@@ -60,10 +58,12 @@ namespace BrambleSong.Logic
             return m;
         }
 
-        /// <summary>곡 빠르기 배율(칸 길이는 이 값으로 나눈다).</summary>
-        public static double Tempo(int mods)
+        /// <summary>지금 고를 수 있는 도전만 남긴다(옛 저장에 켜져 있던 없앤 도전을 끈다).</summary>
+        public static int KeepAvailable(int mods)
         {
-            return Has(mods, BandModifier.Fast) ? FastTempo : 1;
+            int all = 0;
+            foreach (var x in All) all |= (int)x;
+            return mods & all;
         }
 
         /// <summary>거울이면 길을 좌우로 뒤집는다.</summary>

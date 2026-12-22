@@ -87,18 +87,17 @@ public static class Program
             }
             return 0;
         }
-        // 꾸민 곡(빠르기·음색) 갈래를 게임과 같은 방법(BandScoreVariant.RenderStems)으로 그려 걸린 시간을 보고, 다 더한 소리를 쓴다.
-        // 예: bandvariant:village_fair:2:0,0,0,4,0  (빠르기 0 보통·1 느리게·2 빠르게, 파트별 음색 번호)
+        // 꾸민 곡(음색) 갈래를 게임과 같은 방법(BandScoreVariant.RenderStems)으로 그려 걸린 시간을 보고, 다 더한 소리를 쓴다.
+        // 예: bandvariant:village_fair:0,0,0,4,0  (파트별 음색 번호)
         if (filter.StartsWith("bandvariant:"))
         {
             var parts = filter.Split(':');
             BrambleSong.Logic.BandScore sc = null;
             foreach (var x in BrambleSong.Logic.BandScoreBook.All()) if (x.Id == parts[1]) sc = x;
             if (sc == null) { Console.WriteLine("그런 완성곡이 없어요: " + parts[1]); return 1; }
-            int tempo = parts.Length > 2 ? int.Parse(parts[2]) : 0;
             var tones = new List<int>();
-            if (parts.Length > 3) foreach (var t in parts[3].Split(',')) tones.Add(int.Parse(t));
-            var v = BrambleSong.Logic.BandScoreVariant.Make(sc, tempo, tones);
+            if (parts.Length > 2) foreach (var t in parts[2].Split(',')) tones.Add(int.Parse(t));
+            var v = BrambleSong.Logic.BandScoreVariant.Make(sc, tones);
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var stems = BrambleSong.Logic.BandScoreVariant.RenderStems(v, 2);
             Console.WriteLine($"갈래 {stems.Length}개 그리기 {watch.ElapsedMilliseconds}ms");

@@ -1,4 +1,4 @@
-// 역할: 공연 테스트(시험용). 타이틀 메뉴에서 열고, 곡·난이도·편성·도전·빠르기를 골라 하모니 밴드 공연을 바로 쳐 본다.
+// 역할: 공연 테스트(시험용). 타이틀 메뉴에서 열고, 곡·난이도·편성·도전·노트 속도를 골라 하모니 밴드 공연을 바로 쳐 본다.
 //       저장·기록·보상은 건드리지 않는다(메모리 안의 시험용 저장만 쓴다). 끝나면 고르는 화면으로 돌아온다.
 // 붙이는 곳: 없음 (TitleScreen이 띄운다). 에디터와 개발 빌드에서만 들어간다 — 출시 빌드에는 파일 내용 전체가 빠진다.
 // 공연 자체는 마을과 같은 BandConcert·BandConcertHud를 임시 오브젝트에 붙여 돌린다(같은 판정·악보·화면).
@@ -15,7 +15,7 @@ namespace BrambleSong.UI
 {
     public sealed class BandTestScreen : MenuScreen
     {
-        // 줄: 곡, 난이도, 편성, 자리 5개, 빠르기, 자동 연주, 도전 5개, 시작
+        // 줄: 곡, 난이도, 편성, 자리 5개, 노트 속도, 자동 연주, 도전 4개, 시작
         // 편성은 추천 6가지 + "직접 고르기". 직접 고르기면 자리 줄을 눌러(Enter·클릭) 라비 고르기 창을 연다(31종을 ←→로 하나씩 넘기면 오래 걸려서).
         // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
         private const int RowSong = 0, RowDifficulty = 1, RowKeys = 2, RowLineup = 3, RowSeatFirst = 4;
@@ -43,7 +43,7 @@ namespace BrambleSong.UI
         private readonly List<BandCombo> previewCombos = new List<BandCombo>();
         private string comboLine;
 
-        private int song, difficulty = (int)BandDifficulty.Normal, lineup, speed = BandPractice.DefaultSpeedIndex, mods;
+        private int song, difficulty = (int)BandDifficulty.Normal, lineup, noteSpeed = BandNoteSpeed.Normal, mods;
         private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
         private readonly string[] rowText = new string[RowCount];
         private UiRect[] rects = new UiRect[0];
@@ -207,7 +207,7 @@ namespace BrambleSong.UI
                 rowText[i] = Loc.Format("dev.bandtest.seat", i - RowSeatFirst + 1) + "   " + (lineup == CustomLineup ? "◀ " + who + " ▶" : who);
             }
             else if (i == RowSpeed)
-                rowText[i] = Loc.Get("dev.bandtest.speed") + "   ◀ " + Mathf.RoundToInt((float)(BandPractice.Speeds[speed] * 100)) + "% ▶";
+                rowText[i] = Loc.Get("dev.bandtest.speed") + "   ◀ " + noteSpeed + "% ▶";
             else if (i == RowAuto) rowText[i] = Loc.Get("dev.bandtest.auto") + "   " + Loc.Get(autoPlay ? "dev.bandtest.on" : "dev.bandtest.off");
             else if (i == RowStart) rowText[i] = Loc.Get("dev.bandtest.start");
             else
@@ -306,7 +306,7 @@ namespace BrambleSong.UI
                 int next = Wrap(cur + 1 + direction, allSpecies.Count + 1) - 1;
                 seatSpecies[seat] = next < 0 ? null : allSpecies[next];
             }
-            else if (index == RowSpeed) speed = Wrap(speed + direction, BandPractice.Speeds.Length);
+            else if (index == RowSpeed) noteSpeed = BandNoteSpeed.Steps[Wrap(System.Array.IndexOf(BandNoteSpeed.Steps, noteSpeed) + direction, BandNoteSpeed.Steps.Length)];
             else if (index == RowAuto) autoPlay = !autoPlay;
             else if (index >= RowModFirst && index < RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
             else { UiAudio.Play(UiSfx.Denied); return; }
@@ -366,10 +366,11 @@ namespace BrambleSong.UI
             var s = BandSongBook.Get(id);
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
             BandSongUnlocks.OpenAllForTest(save); // 테스트 메뉴는 모든 곡을 칠 수 있어야 한다(궁합으로 잠긴 곡 포함)
-            // 연습으로 돌린다: 곡 전체 구간, 고른 빠르기, 반복 없음. 기록·보상은 남지 않는다.
+            // 연습으로 돌린다: 곡 전체 구간, 반복 없음. 기록·보상은 남지 않는다.
             save.BandKeyPick = BandChart.KeyPicks[keyPick]; // 키 수는 난이도와 따로(BandConcert가 저장 값을 읽는다)
+            save.BandNoteSpeed = noteSpeed;
             concert.AutoPlay = autoPlay;
-            playing = concert.BeginPractice(id, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), BandPractice.Speeds[speed], false);
+            playing = concert.BeginPractice(id, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), false);
             if (!playing) UiAudio.Play(UiSfx.Denied);
         }
 

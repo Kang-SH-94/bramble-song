@@ -95,14 +95,5 @@ namespace BrambleSong.Tests
             Assert.Greater(chart.Count, 0);
             Assert.Less(chart.Count, all);
         }
-
-        [Test]
-        public void SpeedsAreSlowerOrEqual()
-        {
-            Assert.AreEqual(0.5, BandPractice.Speed(0), 1e-9);
-            Assert.AreEqual(1.0, BandPractice.Speed(BandPractice.DefaultSpeedIndex), 1e-9);
-            Assert.AreEqual(1.0, BandPractice.Speed(-1), 1e-9, "범위 밖은 보통 빠르기");
-            Assert.AreEqual(1.0, BandPractice.Speed(99), 1e-9);
-        }
     }
 }

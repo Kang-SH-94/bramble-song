@@ -69,6 +69,13 @@ namespace BrambleSong.Logic
             return w;
         }
 
+        /// <summary>옛 저장의 이번 주 의뢰가 없앤 도전("빠르게")을 요구하면 깰 수 없으므로 "노트 숨김"으로 바꾼다.</summary>
+        public static void ReplaceRemovedModifier(BandWeeklyData w)
+        {
+            if (w == null || (BandWeeklyCondition)w.Condition != BandWeeklyCondition.WithModifier) return;
+            if (BandModifiers.KeepAvailable(w.Param) == 0) w.Param = (int)BandModifier.Hidden;
+        }
+
         /// <summary>이 결과가 이번 주 의뢰를 만족하는지(곡·난이도·조건). 실패한 판(놓치면 끝)은 아니다.</summary>
         public static bool Satisfies(BandWeeklyData w, BandResult result, IList<MonsterInstance> members, IList<BandCombo> combos)
         {
