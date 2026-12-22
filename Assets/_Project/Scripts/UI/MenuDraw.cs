@@ -10,16 +10,16 @@ namespace BrambleSong.UI
 {
     public static class MenuDraw
     {
-        // 색: 이끼 낀 숲 밤 색 위에 크림색 글자. 채도를 낮춰 오래 봐도 눈이 편하게 (작업 규칙 10번).
-        public static readonly Color PanelColor = new Color(0.07f, 0.10f, 0.08f, 0.94f);
-        public static readonly Color BorderColor = new Color(0.86f, 0.82f, 0.70f, 0.35f);
-        public static readonly Color TextColor = new Color(0.95f, 0.92f, 0.84f);
-        public static readonly Color DimTextColor = new Color(0.56f, 0.57f, 0.52f);
-        public static readonly Color AccentText = new Color(0.98f, 0.86f, 0.55f);
-        public static readonly Color SelectedColor = new Color(0.22f, 0.34f, 0.25f, 1f);
-        public static readonly Color HoverColor = new Color(0.16f, 0.24f, 0.18f, 1f);
+        // 색은 UiSkin 표를 그대로 쓴다(크림 종이 위 짙은 갈색 글자).
+        public static readonly Color PanelColor = UiSkin.PanelFill;
+        public static readonly Color BorderColor = UiSkin.Line;
+        public static readonly Color TextColor = UiSkin.Text;
+        public static readonly Color DimTextColor = UiSkin.Dim;
+        public static readonly Color AccentText = UiSkin.Accent;
+        public static readonly Color SelectedColor = UiSkin.Selected;
+        public static readonly Color HoverColor = UiSkin.NoteFill;
         public static readonly Color KeyCapColor = new Color(0.90f, 0.86f, 0.74f);
-        public static readonly Color KeyCapText = new Color(0.16f, 0.11f, 0.06f);
+        public static readonly Color KeyCapText = UiSkin.KeyText;
         public static readonly Color BackdropColor = new Color(0.03f, 0.05f, 0.04f, 0.6f);
 
         /// <summary>메뉴 배율(소수 가능, 세계 그림판·HUD와 같은 배율). 해상도가 달라도 메뉴가 화면에서 같은 비율로 보인다.</summary>
@@ -37,7 +37,7 @@ namespace BrambleSong.UI
         // 스타일 묶음: [크기 단계 1~5][정렬 0 왼쪽, 1 가운데, 2 오른쪽][글꼴 칸 0 지금 언어, 1 ja, 2 zh, 3 ko]
         private static readonly GUIStyle[,,] styles = new GUIStyle[MaxSizeStep + 1, 3, 4];
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static int stylesForScale;
+        private static float stylesForScale;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Font stylesForFont;
 
@@ -125,7 +125,7 @@ namespace BrambleSong.UI
 
         private static GUIStyle StyleFor(int sizeStep, TextAnchor anchor, int fontSlot, Font font)
         {
-            int s = FontScale;
+            float s = Scale; // 부드러운 글꼴이라 칸과 같은 소수 배율로 키운다
             if (stylesForScale != s || stylesForFont != LocFonts.Current)
             {
                 // 배율·언어가 바뀌면 스타일을 새로 만든다 (드문 일).
@@ -212,10 +212,11 @@ namespace BrambleSong.UI
             float s = Scale;
             int keyW = Mathf.Max(16, Mathf.CeilToInt(ks.CalcSize(TempContent(key)).x / s) + 8);
             var keyRect = new UiRect(x, y + 2, keyW, MenuLayout.FooterHeight - 4);
-            UiSkin.KeyFaceRect(ToScreen(keyRect), Scale, false);
-            Text(new UiRect(keyRect.X, keyRect.Y - 1, keyRect.W, keyRect.H), key, ks, KeyCapText); // 아래 그림자만큼 글을 위로
             var ls = Style(1, TextAnchor.MiddleLeft);
             int labelW = Mathf.CeilToInt(ls.CalcSize(TempContent(action)).x / s);
+            if (labelW > 0) UiSkin.HintPlate(ToScreen(new UiRect(x, y, keyW + 4 + labelW, MenuLayout.FooterHeight)), s);
+            UiSkin.KeyFaceRect(ToScreen(keyRect), Scale, false);
+            Text(new UiRect(keyRect.X, keyRect.Y - 1, keyRect.W, keyRect.H), key, ks, KeyCapText); // 아래 그림자만큼 글을 위로
             Text(new UiRect(keyRect.Right + 4, y, labelW + 2, MenuLayout.FooterHeight), action, ls, TextColor);
             return keyRect.Right + 4 + labelW + 12;
         }
@@ -255,7 +256,7 @@ namespace BrambleSong.UI
         {
             float s = Scale;
             if (selected) UiSkin.SelectBar(ToScreen(r), s);
-            var col = !enabled ? DimTextColor : selected ? (Color)UiSkin.Accent : TextColor;
+            var col = !enabled ? DimTextColor : TextColor;
             var ir = ToScreen(new UiRect(r.X + 12, r.Y + (r.H - 16) / 2, 16, 16));
             UiSkin.Icon(ir, icon, enabled ? (selected ? UiSkin.Accent : UiSkin.Dim) : DimTextColor);
             Text(new UiRect(r.X + 36, r.Y, r.W - 40, r.H), text, Style(1, TextAnchor.MiddleLeft), col);
@@ -306,7 +307,7 @@ namespace BrambleSong.UI
             if (selected) UiSkin.SelectBar(ToScreen(r), Scale); // 왼쪽 표시 막대: 고른 칸이 색만으로 구분되지 않게
             var st = Style(1, anchor);
             var pad = anchor == TextAnchor.MiddleLeft ? new UiRect(r.X + 8, r.Y, r.W - 8, r.H) : r;
-            Text(pad, text, st, !enabled ? DimTextColor : selected ? AccentText : TextColor);
+            Text(pad, text, st, !enabled ? DimTextColor : TextColor);
         }
 
     }

@@ -100,7 +100,7 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(bar.x - px, bar.y - px, bar.width + 2 * px, bar.height + 2 * px), UiSkin.Outline);
             UiSkin.Fill(bar, UiSkin.BarEmpty);
             float frac = need > 0 ? Mathf.Clamp01((float)inLevel / need) : 1f;
-            UiSkin.Fill(new Rect(bar.x, bar.y, Mathf.Round(bar.width * frac), bar.height), UiSkin.Accent);
+            UiSkin.Fill(new Rect(bar.x, bar.y, Mathf.Round(bar.width * frac), bar.height), UiSkin.AccentFill);
             MenuDraw.Text(new UiRect(left.X + 16, left.Y + 92, 260, 18), toNextText, MenuDraw.DimTextColor);
 
             // 왼쪽 아래: 경험치 얻는 곳

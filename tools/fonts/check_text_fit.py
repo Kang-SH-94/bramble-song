@@ -86,7 +86,7 @@ PLACEHOLDER = "가나다라마바"
 def main():
     fonts = {}
     for code in set(COLUMN_FONT.values()):
-        f = TTFont(os.path.join(RES, "Fonts", "BrambleFont-%s.otf" % code))
+        f = TTFont(os.path.join(RES, "Fonts", "BodyFont-%s.ttf" % code))
         hhea = f["hhea"]
         fonts[code] = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm, hhea.ascent - hhea.descent + hhea.lineGap)
 

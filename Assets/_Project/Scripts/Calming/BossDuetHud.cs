@@ -272,7 +272,7 @@ namespace BrambleSong
         private static void StageTitle(Rect box, float s, string text)
         {
             var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
-            UiSkin.OutlinedLabel(new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, 16 * s), text, st, UiSkin.Accent, s);
+            UiSkin.OutlinedLabel(new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, 16 * s), text, st, UiSkin.AccentOnDark, s);
         }
 
         private static void DrawShadow(float cx, float y, float halfW, float s)

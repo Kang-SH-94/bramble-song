@@ -230,7 +230,7 @@ namespace BrambleSong.UI
             }
             else
             {
-                MenuDraw.Text(top, names[i], nameStyle, selected && enabled ? MenuDraw.AccentText : MenuDraw.TextColor);
+                MenuDraw.Text(top, names[i], nameStyle, MenuDraw.TextColor);
             }
             if (times[i].Length > 0) MenuDraw.Text(top, times[i], timeStyle, MenuDraw.DimTextColor);
             MenuDraw.Text(bottom, summaries[i], nameStyle, filled[i] ? MenuDraw.TextColor : MenuDraw.DimTextColor);

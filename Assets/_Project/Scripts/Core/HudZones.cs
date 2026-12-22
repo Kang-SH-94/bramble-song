@@ -88,6 +88,12 @@ namespace BrambleSong
 #endif
         }
 
+        /// <summary>이 자리가 이번 프레임에 그린 판 안인가. 잘라 그리는 칸(굴림) 안은 늘 판 안으로 친다.</summary>
+        public static bool OnPanel(Rect r)
+        {
+            return Suppressed || Current.Covered(r.x, r.y, r.width, r.height, GUI.depth);
+        }
+
         /// <summary>글이 실제로 그려지는 자리(정렬·줄바꿈을 따라 잰 크기)를 판과 견주고, 줄바꿈 없는 글이 자기 칸보다 길면(잘림) 그것도 적는다.</summary>
         public static void CheckText(Rect r, string text, GUIStyle style)
         {

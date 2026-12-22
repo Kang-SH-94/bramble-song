@@ -443,7 +443,7 @@ namespace BrambleSong.Village
                 }
                 var col = UiSkin.PartColors[seatPartIndex[i]];
                 bool lit = playing && player.SeatLit(i); // 연주 중에는 음을 낸 자리가 금빛으로 반짝인다
-                StageGui.Card(card, lit ? UiSkin.Darken(UiSkin.RoleGold, 0.35f) : UiSkin.Selected, UiSkin.Darken(col, 0.2f));
+                StageGui.Card(card, lit ? UiSkin.RoleGold : UiSkin.Selected, UiSkin.Darken(col, 0.2f));
                 Hud.Fill(new Rect(card.x + s, card.y + s, card.width - 2 * s, 2 * s), col);
                 var well = new Rect(Mathf.Round(card.center.x - 17 * s), card.y + 5 * s, 34 * s, 28 * s);
                 Hud.Fill(well, VillageGui.CardLo);
@@ -755,7 +755,7 @@ namespace BrambleSong.Village
             var bar = new Rect(x + 10 * s, y + 16 * s, w - 20 * s, 10 * s);
             Hud.Fill(bar, UiSkin.Outline);
             Hud.Fill(new Rect(bar.x + s, bar.y + s, bar.width - 2 * s, bar.height - 2 * s), UiSkin.BarEmpty);
-            Hud.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s) * Ctx.Save.FoundCombos.Count / Mathf.Max(1, BandRules.ComboCount), bar.height - 2 * s), UiSkin.Accent);
+            Hud.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s) * Ctx.Save.FoundCombos.Count / Mathf.Max(1, BandRules.ComboCount), bar.height - 2 * s), UiSkin.AccentFill);
             y += 52 * s;
 
             // 찾은 궁합 = 금빛 이름, 지금 무대에서 켜진 궁합 = 초록 테 + "지금 켜짐", 못 찾은 궁합 = 회색 "???"(설명은 보인다).
@@ -774,7 +774,7 @@ namespace BrambleSong.Village
                 if (active)
                 {
                     float bwid = StageGui.BadgeWidth(comboActiveLabel);
-                    StageGui.Badge(new Rect(bonusR.x - bwid - 4 * s, card.y + 5 * s, bwid, 13 * s), comboActiveLabel, VillageGui.Good, UiSkin.RoleGoldInk);
+                    StageGui.Badge(new Rect(bonusR.x - bwid - 4 * s, card.y + 5 * s, bwid, 13 * s), comboActiveLabel, VillageGui.Good, UiSkin.TextOnDark);
                 }
                 VillageGui.Label(new Rect(card.x + 8 * s, card.y + 18 * s, cw - 16 * s, 14 * s), comboDescs[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false,
                     found ? VillageGui.Dim : UiSkin.RoleLockText);
@@ -796,7 +796,7 @@ namespace BrambleSong.Village
             {
                 var row = new Rect(sec.x + 8 * s, sec.y + 10 * s + i * 32 * s, sec.width - 16 * s, 28 * s);
                 bool ok = specialFound[i];
-                StageGui.Card(row, ok ? UiSkin.Darken(UiSkin.RolePlum, 0.5f) : UiSkin.RoleLock, ok ? UiSkin.RolePlumHi : UiSkin.RoleLockEdge);
+                StageGui.Card(row, ok ? UiSkin.Soft(UiSkin.RolePlum) : UiSkin.RoleLock, ok ? UiSkin.RolePlumHi : UiSkin.RoleLockEdge);
                 VillageGui.Label(new Rect(row.x + 8 * s, row.y, nameW - 8 * s, row.height), specialNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true,
                     ok ? VillageGui.Gold : UiSkin.RoleLockText);
                 VillageGui.Label(new Rect(row.x + nameW, row.y, row.width - nameW - 8 * s, row.height), specialClues[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false,
@@ -917,8 +917,8 @@ namespace BrambleSong.Village
             {
                 var col = UiSkin.DifficultyColors[d];
                 var hr = new Rect(hx + d * cw + 2 * s, y + 9 * s, cw - 4 * s, 14 * s);
-                Hud.Fill(hr, UiSkin.Darken(col, 0.5f));
-                VillageGui.Label(hr, diffNames[d], VillageGui.BodySize, TextAnchor.MiddleCenter, false, UiSkin.Lighten(col, 0.5f));
+                Hud.Fill(hr, UiSkin.Soft(col));
+                VillageGui.Label(hr, diffNames[d], VillageGui.BodySize, TextAnchor.MiddleCenter, false, UiSkin.Deep(col));
             }
             for (int i = 0; i < BandSongBook.Order.Length; i++)
             {
@@ -958,7 +958,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < boardCount; i++)
             {
                 var row = new Rect(x + 8 * s, y + 10 * s + i * 24 * s, w - 16 * s, 22 * s);
-                Hud.Fill(row, i == 0 ? UiSkin.Darken(UiSkin.RoleGold, 0.7f) : UiSkin.NoteFill);
+                Hud.Fill(row, i == 0 ? UiSkin.Selected : UiSkin.NoteFill);
                 var medal = i < UiSkin.MedalColors.Length ? UiSkin.MedalColors[i] : VillageGui.Dim;
                 var m = new Rect(row.x + 4 * s, row.y + 3 * s, 16 * s, 16 * s);
                 Hud.Fill(m, UiSkin.Darken(medal, 0.5f));
@@ -1202,7 +1202,7 @@ namespace BrambleSong.Village
                 Hud.Fill(new Rect(row.x + s, row.y + s, 4 * s, row.height - 2 * s), col);
                 bool seated = styleWho[p] != null;
                 bool muted = BandSongStyleRules.IsMuted(save, song, (BandPart)p);
-                VillageGui.Label(new Rect(row.x + 12 * s, row.y, nameW, row.height), stylePartNames[p], VillageGui.BodySize, TextAnchor.MiddleLeft, true, UiSkin.Lighten(col, 0.3f));
+                VillageGui.Label(new Rect(row.x + 12 * s, row.y, nameW, row.height), stylePartNames[p], VillageGui.BodySize, TextAnchor.MiddleLeft, true, UiSkin.Deep(col));
                 VillageGui.Label(new Rect(row.x + 12 * s + nameW, row.y, row.width - nameW - rightW - toneW - 32 * s, row.height),
                     seated ? styleWho[p] : styleHouse, VillageGui.BodySize, TextAnchor.MiddleLeft, false, seated ? (Color?)null : VillageGui.Dim);
                 // 음색: 누를 때마다 다음 악기로(끝이면 곡 그대로). 리듬·베이스는 곡 뼈대라 바꾸지 않는다(흐린 버튼).
@@ -1215,7 +1215,7 @@ namespace BrambleSong.Village
                     Ctx.Commit();
                 }
                 // 라비가 선 파트는 그 라비 노트라 끌 수 없다("라비가 연주" 표). 나머지는 반주 켜고 끄기 스위치.
-                if (seated) StageGui.Badge(right, styleSeated, UiSkin.Darken(UiSkin.RoleGold, 0.6f), UiSkin.Accent);
+                if (seated) StageGui.Badge(right, styleSeated, UiSkin.Selected, UiSkin.RoleGoldInk);
                 else if (StageGui.Switch(right, !muted, muted ? styleOff : styleOnShort, !playing))
                 {
                     BandSongStyleRules.ToggleMute(save, song, (BandPart)p);
@@ -1326,6 +1326,7 @@ namespace BrambleSong.Village
             {
                 // 완성곡: 공연과 같은 갈래 소리로 듣는다. 음 목록은 자리 불빛용(무대 라비 파트만).
                 BandScoreBook.ToNotes(score, members, arranged);
+                BandSwing.Apply(score, arranged);
                 // 꾸민 곡(음색)이면 그려 둔 갈래로 듣는다. 아직 그리는 중이면 버튼이 막혀 있다.
                 BandSongStyleRules.Tones(Ctx.Save, SelectedSong, styleTones);
                 BandScore play;

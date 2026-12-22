@@ -94,14 +94,14 @@ namespace BrambleSong
             Hud.Bar(new Rect(tx, by + 5 * s, barW, 6 * s), c.HpRatio, new Color(0.5f, 0.85f, 0.45f));
             Hud.Label(new Rect(tx + barW + 8 * s, by - 1 * s, tw - barW - 8 * s, 18 * s), c.Down ? downText : c.Hp, body);
             by += 18 * s;
-            Hud.Bar(new Rect(tx, by + 5 * s, barW, 6 * s), c.ExpRatio, new Color(0.95f, 0.8f, 0.4f));
+            Hud.Bar(new Rect(tx, by + 5 * s, barW, 6 * s), c.ExpRatio, UiSkin.AccentFill);
             Hud.Label(new Rect(tx + barW + 8 * s, by - 1 * s, tw - barW - 8 * s, 18 * s), c.Exp, body);
             by += 22 * s;
             if (string.IsNullOrEmpty(c.Ability)) return;
             // 능력 한 줄(길면 두 줄): "능력" 작은 이름표 + 글. 칸 아래 끝을 넘기지 않는다.
             float lw = Hud.TextWidth(abilityTitle, body) + 10 * s;
             UiSkin.Fill(new Rect(tx, by + 1 * s, lw, 16 * s), UiSkin.Wood);
-            Hud.Label(new Rect(tx, by, lw, 18 * s), abilityTitle, Hud.Style(11, TextAnchor.MiddleCenter));
+            UiSkin.Label(new Rect(tx, by, lw, 18 * s), abilityTitle, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.TextOnDark);
             Hud.Label(new Rect(tx + lw + 6 * s, by, tw - lw - 6 * s, r.yMax - 4 * s - by), c.Ability, Hud.Style(11, TextAnchor.UpperLeft));
         }
     }

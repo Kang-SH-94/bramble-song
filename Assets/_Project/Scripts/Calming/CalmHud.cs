@@ -138,7 +138,8 @@ namespace BrambleSong
                 var box = new Rect(x, y, 186 * s, 44 * s);
                 // 악기 칸을 마우스로 눌러도 그 악기를 들려준다(숫자 키와 같은 길). 올리면 조금 밝아진다.
                 bool hover = owned && !tried && Hud.ClickArea(box, ClickAction.Note0 + i);
-                Hud.Fill(box, owned ? (tried ? new Color(0.2f, 0.16f, 0.14f) : hover ? new Color(0.22f, 0.32f, 0.25f) : new Color(0.16f, 0.24f, 0.19f)) : new Color(0.12f, 0.12f, 0.12f));
+                UiSkin.ThinFrame(box, s, hover ? UiSkin.Selected : UiSkin.SectionFill);
+                if (!owned || tried) Hud.Fill(new Rect(box.x + 2 * s, box.y + 2 * s, box.width - 4 * s, box.height - 4 * s), new Color(UiSkin.RoleLock.r, UiSkin.RoleLock.g, UiSkin.RoleLock.b, 0.6f)); // 못 고르는 악기는 잿빛
                 string key = GameInput_PlayLabel(i);
                 string label = HintText.InstrumentName(inst);
                 string state = !owned ? Hud.Text("calm.probe.not_owned", "아직 없어요") : tried ? Hud.Text("calm.probe.no_reaction", "반응 없음") : Hud.Text("calm.probe.try", "들려주기");
@@ -309,7 +310,7 @@ namespace BrambleSong
                 var hs = Hud.Style(11, TextAnchor.MiddleCenter, true);
                 string ht = Hud.Text("calm.harmony", "어울림 ×1.5");
                 float hw = Hud.TextWidth(ht, hs) + 8 * s;
-                UiSkin.OutlinedLabel(new Rect(Mathf.Round(lanes.center.x - hw / 2), sideTop - 18 * s, hw, 16 * s), ht, hs, UiSkin.Accent, s);
+                UiSkin.OutlinedLabel(new Rect(Mathf.Round(lanes.center.x - hw / 2), sideTop - 18 * s, hw, 16 * s), ht, hs, UiSkin.AccentOnDark, s);
             }
             if (portraitSpecId != spec.Id || portraitSprite == null)
             {
@@ -341,9 +342,9 @@ namespace BrambleSong
             float tubeH = lanes.yMax - tubeTop - 34 * s; // 아래 이름·값 두 줄 자리
             var ls = Hud.Style(11, TextAnchor.MiddleCenter);
             CalmCabinet.Tube(new Rect(CalmCabinet.OuterLeft(lanes, s) - (CalmCabinet.TubeGap + CalmCabinet.TubeWidth) * s, tubeTop, CalmCabinet.TubeWidth * s, tubeH),
-                calm, harmony ? UiSkin.Accent : CalmGaugeBottom, CalmGaugeTop, s, Hud.Text("calm.calm", "편안함"), calmPctText, UiSkin.Good, ls);
+                calm, harmony ? UiSkin.AccentOnDark : CalmGaugeBottom, CalmGaugeTop, s, Hud.Text("calm.calm", "편안함"), calmPctText, UiSkin.GoodOnDark, ls);
             CalmCabinet.Tube(new Rect(CalmCabinet.OuterRight(lanes, s) + CalmCabinet.TubeGap * s, tubeTop, CalmCabinet.TubeWidth * s, tubeH),
-                alert, AlertGaugeBottom, AlertGaugeTop, s, Hud.Text("calm.alert", "경계"), alertPctText, UiSkin.Warn, ls);
+                alert, AlertGaugeBottom, AlertGaugeTop, s, Hud.Text("calm.alert", "경계"), alertPctText, UiSkin.WarnOnDark, ls);
 
             // ---- 오른쪽 아래: 도움말(준비 박 동안은 박자 안내). 받침 무대 바닥에 맞춘다 ----
             float rightX = SideX(lanes, s, 1);
@@ -416,7 +417,7 @@ namespace BrambleSong
                 // 빈 길 전체를 눌러도 시작한다(마우스로도 할 수 있게). 올려 두면 길이 살짝 밝아진다.
                 if (Hud.ClickArea(lanes, ClickAction.Interact)) UiSkin.Fill(lanes, new Color(1, 1, 1, 0.05f));
                 Hud.KeyCap(lanes.center.x - 18 * s, py, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
-                UiSkin.OutlinedLabel(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Text, s);
+                UiSkin.OutlinedLabel(new Rect(lanes.x, py + 26 * s, lanes.width, 36 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.TextOnDark, s);
                 return;
             }
 
@@ -504,7 +505,7 @@ namespace BrambleSong
             int left4 = ses.CountInLeft(now);
             if (left4 <= 0) return;
             var st = Hud.Style(24, TextAnchor.MiddleCenter, true);
-            Hud.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st);
+            UiSkin.Label(new Rect(lanes.x, lanes.y + lanes.height * 0.25f, lanes.width, 40 * s), left4 < Digits.Length ? Digits[left4] : left4.ToString(), st, UiSkin.TextOnDark);
         }
 
         /// <summary>시작 전 화면의 BPM. 악보를 찾으면 글자 합치기(메모리)가 생겨 괴물이 바뀔 때만 찾는다.</summary>
