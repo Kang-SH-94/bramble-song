@@ -1,0 +1,85 @@
+// 역할: 노래가 있는 녹음 곡(새벽 질주) 규칙 테스트 — 소리 파일이 있는지, 갈래가 하나인지, 꾸미기가 막히는지, 악보 글이 맞는지.
+// 붙이는 곳: 없음 (EditMode 테스트).
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class BandRecordedSongTests
+    {
+        private static BandScore Song { get { return BandScoreBook.Get(BandSongId.DawnRush); } }
+
+        [Test]
+        public void RecordingPlaysAsOneFileForEveryPart()
+        {
+            Assert.IsTrue(Song.IsRecording);
+            Assert.AreEqual(1, Song.StemKeys.Count(k => !string.IsNullOrEmpty(k)), "소리는 한 파일");
+            for (int p = 0; p < BandRules.PartCount; p++) Assert.AreEqual(0, Song.StemIndex(p), "어느 파트를 놓쳐도 같은 소리를 줄인다");
+            var festival = BandScoreBook.Get(BandSongId.Festival);
+            for (int p = 0; p < BandRules.PartCount; p++) Assert.AreEqual(p, festival.StemIndex(p), "갈래 곡은 파트마다 따로");
+            Assert.IsFalse(SoundBank.All().Any(e => e.Key == Song.StemKeys[0]), "녹음 곡은 코드로 그리지 않는다");
+        }
+
+        [Test]
+        public void EveryRecordingFileExists()
+        {
+            // 파일이 빠지면 Unity에서 곡이 무음이 된다.
+            string root = TestContext.CurrentContext.TestDirectory;
+            while (root != null && !Directory.Exists(Path.Combine(root, "SongRecordings"))) root = Path.GetDirectoryName(root);
+            if (root == null) root = Directory.GetCurrentDirectory();
+            foreach (var r in SoundBank.Recordings()) Assert.IsTrue(File.Exists(Path.Combine(root, "SongRecordings", r.Value)), r.Value);
+        }
+
+        [Test]
+        public void RecordedSongCannotBeCustomizedEvenWithOldSave()
+        {
+            var save = new SaveData();
+            save.FoundSpecialCombos.Add(BandSongUnlocks.SpecialFor(BandSongId.DawnRush, BandSongUnlocks.Special).Id);
+            BandSongStyleRules.ToggleMute(save, BandSongId.DawnRush, BandPart.Bass); // 예전 곡일 때 저장한 꾸밈
+            BandSongStyleRules.CycleTone(save, BandSongId.DawnRush, BandPart.Melody);
+            Assert.IsFalse(BandSongStyleRules.CanCustomize(save, BandSongId.DawnRush));
+            Assert.AreEqual(0, BandSongStyleRules.MutedMask(save, BandSongId.DawnRush));
+            Assert.IsFalse(BandSongStyleRules.IsMuted(save, BandSongId.DawnRush, BandPart.Bass));
+            Assert.AreEqual(0, BandSongStyleRules.Tone(save, BandSongId.DawnRush, BandPart.Melody));
+        }
+
+        [Test]
+        public void SheetIsCleanAndVoiceNotesDoNotOverlap()
+        {
+            double end = Song.Song.LengthBeats;
+            foreach (var kv in Song.Parts)
+                foreach (var part in kv.Value)
+                    foreach (var n in part.Notes)
+                    {
+                        Assert.GreaterOrEqual(n.Beat, 0);
+                        Assert.Less(n.Beat, end, kv.Key.ToString());
+                        Assert.Greater(n.Length, 0, kv.Key + " " + n.Beat);
+                    }
+            var voice = Song.Parts[BandPart.Melody][0].Notes;
+            for (int i = 1; i < voice.Count; i++)
+                Assert.GreaterOrEqual(voice[i].Beat, voice[i - 1].Beat + voice[i - 1].Length - 1e-6, "노래 음 겹침 " + voice[i].Beat);
+        }
+
+        [Test]
+        public void NoLongStretchWithoutNotes()
+        {
+            // 어느 난이도든 노트가 5초 넘게 끊기지 않는다(노래가 길게 쉬는 곳도 악기를 친다). 곡 처음(카운트)과 마지막 여운은 뺀다.
+            var song = BandSongBook.Get(BandSongId.DawnRush);
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts)
+                members.Add(new MonsterInstance { SpeciesId = MonsterCatalog.All.Values.First(m => BandRules.VoiceOf(m).Part == p).Id });
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                var notes = new List<BandNote>();
+                var chart = new List<BandChartNote>();
+                BandConcertChart.Build(song, members, (BandDifficulty)d, 0, song.StepSeconds, 0, -1, -1, notes, chart);
+                for (int i = 1; i < chart.Count; i++)
+                    Assert.LessOrEqual((chart[i].Step - chart[i - 1].Step) * song.StepSeconds, 5.0, (BandDifficulty)d + " " + chart[i].Step);
+            }
+        }
+    }
+}

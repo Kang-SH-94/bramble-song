@@ -1104,7 +1104,9 @@ namespace BrambleSong.Village
         {
             styleHelp = VillageText.Get("band.style.help", "라비가 없는 파트는 무대 반주가 채워요. 끄면 그 파트는 조용해요");
             styleTitle = VillageText.Format("band.style.title", "꾸밀 곡: {0}", SongName(song));
-            styleLocked = VillageText.Get("band.style.locked", "열린 완성곡만 꾸밀 수 있어요");
+            styleLocked = BandSongStyleRules.IsFixed(song)
+                ? VillageText.Get("band.style.fixed", "노래가 담긴 곡은 꾸미지 않고 그대로 들려줘요")
+                : VillageText.Get("band.style.locked", "열린 완성곡만 꾸밀 수 있어요");
             styleOnShort = VillageText.Get("band.style.on_short", "반주 켬");
             styleOff = VillageText.Get("band.style.off", "꺼짐");
             styleSeated = VillageText.Get("band.style.seated", "라비가 연주");

@@ -971,6 +971,7 @@ band.tab.style	꾸미기	Customize	アレンジ	编排
 band.style.help	라비가 없는 파트는 무대 반주가 채워요. 끄면 그 파트는 조용해요	Parts with no Labi are filled by the stage band. Turn one off to keep it quiet	ラビがいないパートは舞台の伴奏が埋めます。切るとそのパートは静かになります	没有拉比的声部由舞台伴奏补上。关掉后该声部会安静
 band.style.title	꾸밀 곡: {0}	Song: {0}	曲: {0}	曲目：{0}
 band.style.locked	열린 완성곡만 꾸밀 수 있어요	Only unlocked full songs can be customized	開いた完成曲だけアレンジできます	只能编排已解锁的完整曲目
+band.style.fixed	노래가 담긴 곡은 꾸미지 않고 그대로 들려줘요	Songs with singing play just as they are	歌入りの曲はそのままで流れます	带歌声的曲子会原样播放
 band.style.off	꺼짐	Off	オフ	关闭
 band.style.seated	라비가 연주	Labi plays	ラビが演奏	拉比演奏
 band.style.house	무대 반주	Stage band	舞台の伴奏	舞台伴奏

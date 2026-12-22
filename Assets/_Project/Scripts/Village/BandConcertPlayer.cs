@@ -101,7 +101,8 @@ namespace BrambleSong.Village
             if (stems)
             {
                 AudioService.ScheduleBandStems(score.StemKeys, startDsp + fromStep * stepSeconds, 1f, fromStep * stepSeconds, 1f);
-                for (int p = 0; p < BandRules.PartCount; p++)
+                // 녹음 곡(노래가 있는 곡)은 한 파일이라 편성과 상관없이 그대로 튼다.
+                for (int p = 0; p < BandRules.PartCount && !score.IsRecording; p++)
                 {
                     bool seated = false;
                     for (int i = 0; i < notes.Count && !seated; i++) seated = (int)notes[i].Part == p;

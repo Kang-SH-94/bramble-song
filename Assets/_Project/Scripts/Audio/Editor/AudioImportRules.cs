@@ -39,11 +39,12 @@ namespace BrambleSong.Audio.Editor
                     importer.loadInBackground = false;
                     break;
                 case SoundCategory.BandStem:
+                case SoundCategory.BandRecording:
                     // 공연 갈래: 풀어 둔 채로 불러온다. 압축한 채 재생하면 PlayScheduled 시작이 조금씩 늦어
                     // 노트·판정과 음악이 어긋났다(12-16 공연 소감). 메모리는 공연 동안만 쓰고 끝나면 내린다(StopBandStems).
                     s.loadType = AudioClipLoadType.DecompressOnLoad;
                     s.compressionFormat = AudioCompressionFormat.Vorbis;
-                    s.quality = 0.45f;
+                    s.quality = category == SoundCategory.BandRecording ? 0.6f : 0.45f; // 녹음 곡은 노래 목소리가 있어 더 곱게(갈래 다섯보다 여전히 작다)
                     s.preloadAudioData = false; // 게임 시작 때 다섯 개를 다 풀지 않게, 공연 직전에 PreloadBandStems로
                     importer.loadInBackground = false;
                     break;

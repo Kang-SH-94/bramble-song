@@ -17,6 +17,7 @@ namespace BrambleSong.Logic.Sound
         Ambience = 5,     // 환경음(바람, 물): Vorbis
         Jingle = 6,       // 짧은 곡(친해짐, 하루 끝): Vorbis
         BandStem = 7,     // 공연 완성곡의 파트 갈래: Vorbis, 공연 직전에 풀어 두고 끝나면 내린다(박을 정확히)
+        BandRecording = 8, // 녹음으로 받은 공연 곡(노래 포함): 갈래와 같고 음질만 더 높다. 코드로 그리지 않고 SongRecordings에서 복사한다
     }
 
     public sealed class SoundEntry
@@ -34,7 +35,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 29;
+        public const int Version = 30;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -49,7 +50,22 @@ namespace BrambleSong.Logic.Sound
                 foreach (char c in e.Key) { h ^= c; h *= 16777619; }
                 h ^= '|'; h *= 16777619;
             }
+            foreach (var r in Recordings())
+            {
+                foreach (char c in r.Key) { h ^= c; h *= 16777619; }
+                h ^= '|'; h *= 16777619;
+            }
             return h;
+        }
+
+        /// <summary>
+        /// 녹음으로 받은 공연 곡: 소리 키 → SongRecordings 폴더의 파일 이름. 코드로 그리는 소리(All)와 따로 둔다.
+        /// 녹음 파일을 같은 이름으로 바꾸면 Version을 올린다.
+        /// </summary>
+        public static IEnumerable<KeyValuePair<string, string>> Recordings()
+        {
+            foreach (var score in BrambleSong.Logic.BandScoreBook.All())
+                if (score.IsRecording) yield return new KeyValuePair<string, string>(score.StemKeys[0], score.RecordingFile);
         }
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
@@ -125,6 +141,7 @@ namespace BrambleSong.Logic.Sound
             foreach (var e in AmbienceBook.Entries()) yield return e;
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
             {
+                if (score.IsRecording) continue; // 녹음 곡은 Recordings()
                 foreach (var part in BrambleSong.Logic.BandScoreBook.StemParts)
                 {
                     var sc = score;

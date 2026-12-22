@@ -22,6 +22,11 @@ namespace BrambleSong.Logic
         public readonly List<ChordSpan> Chords = new List<ChordSpan>();
         /// <summary>파트별 갈래 소리 키(BandPart 번호 순). 공연 중 글자를 합치지 않게 미리 만든다(성능 규칙).</summary>
         public string[] StemKeys;
+        /// <summary>녹음 한 파일로 트는 곡이면 그 파일 이름(SongRecordings 폴더), 아니면 null. 녹음 곡은 파트 갈래가 없다.</summary>
+        public string RecordingFile;
+        public bool IsRecording { get { return RecordingFile != null; } }
+        /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>
+        public int StemIndex(int part) { return IsRecording ? 0 : part; }
 
         public Part Add(BandPart part, Voice voice, float gain, float pan = 0f, float reverb = 0.25f)
         {
@@ -67,7 +72,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.Wind] = Finish(WindSong());
                 all[BandSongId.Echo] = Finish(EchoSong());
                 all[BandSongId.Plenty] = Finish(PlentyRock());
-                all[BandSongId.DawnRush] = Finish(DawnRush());
+                all[BandSongId.DawnRush] = Finish(UseRecordedSongs ? DawnRushSong() : DawnRush());
                 all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
                 all[BandSongId.SkyHigh] = Finish(SkyHigh());
             }
@@ -90,6 +95,11 @@ namespace BrambleSong.Logic
         private static BandScore Finish(BandScore sc)
         {
             sc.StemKeys = new string[StemParts.Length];
+            if (sc.IsRecording)
+            {
+                sc.StemKeys[0] = "band." + sc.Id; // 나머지 자리는 비워 둔다(소리 없음)
+                return sc;
+            }
             for (int i = 0; i < StemParts.Length; i++) sc.StemKeys[(int)StemParts[i]] = StemKey(sc.Id, StemParts[i]);
             return sc;
         }
