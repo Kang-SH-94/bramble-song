@@ -35,6 +35,9 @@ namespace BrambleSong.Logic.Sound
         DrumMachine = 24,   // 전자 드럼(드럼 머신): 둥 = 킥, 딱 = 스네어, 탁 = 박수, 그 밖 높이는 전자 탐. 전자 버전 북
         SynthDrum = 25,     // 신스 드럼: 음 높이가 있는 짧은 신스 소리(사각파 조금 + 사인). 신시사이저 버전 북
         SynthPluck = 26,    // 뜯는 신스: 배음이 빨리 닫히는 톱니파 두 겹. 신시사이저 버전 하프
+        LabiLa = 27,        // 라비 노래 "라": 부르기 시작이 또렷한 밝은 목소리(LabiVoice)
+        LabiLu = 28,        // 라비 노래 "루": 입을 오므린 부드러운 목소리
+        LabiHum = 29,       // 라비 노래 "음~": 입을 다문 콧노래(뒤에서 받치는 합창)
     }
 
     public static class Voices
@@ -115,6 +118,9 @@ namespace BrambleSong.Logic.Sound
                 case Voice.Shaker: NoiseHit(buffer, ref rng, 6000, 0.7, 0.008, 0.07); break;
                 case Voice.Snap: NoiseHit(buffer, ref rng, 2200, 2.0, 0.002, 0.05); break;
                 case Voice.Tick: Tick(buffer, hz); break;
+                case Voice.LabiLa:
+                case Voice.LabiLu:
+                case Voice.LabiHum: LabiVoice.Render(voice, buffer, hz, held, seed); break;
             }
             if (velocity != 1f)
             {
