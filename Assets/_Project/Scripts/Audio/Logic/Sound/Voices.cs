@@ -35,6 +35,13 @@ namespace BrambleSong.Logic.Sound
         DrumMachine = 24,   // 전자 드럼(드럼 머신): 둥 = 킥, 딱 = 스네어, 탁 = 박수, 그 밖 높이는 전자 탐. 전자 버전 북
         SynthDrum = 25,     // 신스 드럼: 음 높이가 있는 짧은 신스 소리(사각파 조금 + 사인). 신시사이저 버전 북
         SynthPluck = 26,    // 뜯는 신스: 배음이 빨리 닫히는 톱니파 두 겹. 신시사이저 버전 하프
+        PowerGuitar = 27,   // 일그러진 전기 기타 파워 코드(적은 음 = 근음, 5음·옥타브를 함께 친다). 짧게 치면 손바닥으로 막은 소리
+        LeadGuitar = 28,    // 일그러진 전기 기타 한 줄(가락)
+        Snare = 29,         // 드럼 세트 작은북
+        Crash = 30,         // 드럼 세트 크래시 심벌(부분이 바뀌는 첫 박)
+        HiHat = 31,         // 하이햇: 음 46 = 열린 소리, 그 밖은 닫힌 소리
+        SynthBass = 32,     // 신스 베이스: 톱니파를 낮은 쪽만, 칠 때마다 살짝 열린다
+        SuperSaw = 33,      // 여러 겹 톱니파: 춤곡 후렴의 넓고 벅찬 화음
     }
 
     public static class Voices
@@ -55,6 +62,13 @@ namespace BrambleSong.Logic.Sound
                 case Voice.SynthDrum: return 0.4;
                 case Voice.SynthPluck: return 1.0;
                 case Voice.Ocarina: return 0.15;
+                case Voice.PowerGuitar: return 0.12;
+                case Voice.LeadGuitar: return 0.18;
+                case Voice.Snare: return 0.35;
+                case Voice.Crash: return 1.8;
+                case Voice.HiHat: return 0.3;
+                case Voice.SynthBass: return 0.1;
+                case Voice.SuperSaw: return 0.3;
                 case Voice.Bell: return 2.5;
                 case Voice.MusicBox: return 1.8;
                 case Voice.Kalimba: return 1.4;
@@ -115,6 +129,13 @@ namespace BrambleSong.Logic.Sound
                 case Voice.Shaker: NoiseHit(buffer, ref rng, 6000, 0.7, 0.008, 0.07); break;
                 case Voice.Snap: NoiseHit(buffer, ref rng, 2200, 2.0, 0.002, 0.05); break;
                 case Voice.Tick: Tick(buffer, hz); break;
+                case Voice.PowerGuitar: Guitar(buffer, hz, held, ref rng, true); break;
+                case Voice.LeadGuitar: Guitar(buffer, hz, held, ref rng, false); break;
+                case Voice.Snare: Snare(buffer, ref rng); break;
+                case Voice.Crash: Cymbal(buffer, ref rng, 0.55, 5200); break;
+                case Voice.HiHat: Cymbal(buffer, ref rng, Math.Round(midi) == 46 ? 0.09 : 0.022, 7000); break;
+                case Voice.SynthBass: SawStack(buffer, hz, held, ref rng, 2, 0.004, 320, 1500, 0.12, 0.05); break;
+                case Voice.SuperSaw: SawStack(buffer, hz, held, ref rng, 7, 0.011, 3200, 2200, 0.25, 0.22); break;
             }
             if (velocity != 1f)
             {
@@ -508,6 +529,123 @@ namespace BrambleSong.Logic.Sound
                 double env = i < attack ? (double)i / attack : Math.Exp(-(t - attackSec) / decaySec * 3);
                 b[i] = (float)(bp.Band * env * 1.6);
             }
+        }
+
+// 전기 기타: 줄 뜯는 소리를 모아 세게 일그러뜨린(tanh) 뒤 앰프 통 소리(높은 쪽 깎기)를 낸다.
+        // 왜 화음을 한 음으로 받나: 진짜 앰프는 여러 줄을 더한 다음 일그러뜨려서 파워 코드 특유의 두꺼운 소리가 난다.
+        //     줄마다 따로 일그러뜨려 더하면 얇은 소리가 된다. 날카로운 끝소리는 두 번 깎는다(소리 규칙).
+        private static void Guitar(float[] b, double hz, int held, ref NoiseRng rng, bool chord)
+        {
+            int sr = SoundMath.SampleRate;
+            bool muted = chord && held < sr * 0.2; // 짧은 음 = 손바닥으로 막고 치기
+            double[] ratio = chord ? new[] { 1.0, 1.4983, 2.0 } : new[] { 1.0 };
+            var line = new float[b.Length];
+            foreach (double q in ratio)
+            {
+                PluckedString(line, hz * q, ref rng, muted ? 0.97 : 0.9992, muted ? 1500 : 4200, 0.3f);
+                for (int i = 0; i < b.Length; i++) b[i] += line[i];
+            }
+            if (!chord)
+            {
+                // 가락 기타: 높은 줄은 금방 사그라들어 길게 뻗는 음이 안 들린다. 앰프 되울림(피드백)처럼 이어지는 톱니파를 받쳐
+                // 음이 끝까지 뻗게 하고, 긴 음에는 손가락 떨림을 늦게 넣는다.
+                double p = 0;
+                int top = Math.Max(1, Math.Min(9, (int)(8000 / hz)));
+                for (int i = 0; i < b.Length; i++)
+                {
+                    double t = (double)i / sr;
+                    p += TwoPi * hz * (1 + 0.005 * Math.Sin(TwoPi * 5.6 * t) * Math.Max(0, Math.Min(1, (t - 0.2) * 4))) / sr;
+                    double saw = 0;
+                    for (int k = 1; k <= top; k++) saw += Math.Sin(k * p) / k;
+                    b[i] = b[i] * 0.7f + (float)(saw * 0.22 * Math.Min(1, t / 0.03));
+                }
+            }
+            float drive = chord ? 5f : 6f;
+            int attack = (int)(0.004 * sr), release = (int)((chord ? 0.07 : 0.12) * sr);
+            var lp1 = new OnePoleLowpass(chord ? 3000 : 3400);
+            var lp2 = new OnePoleLowpass(chord ? 3600 : 4200);
+            var low = new OnePoleLowpass(90); // 아주 낮은 웅웅거림은 베이스 자리라 뺀다
+            for (int i = 0; i < b.Length; i++)
+            {
+                float env = i < attack ? (float)i / attack : i < held ? 1f : Math.Max(0f, 1f - (float)(i - held) / release);
+                float x = (float)Math.Tanh(b[i] * drive);
+                x = lp2.Process(lp1.Process(x));
+                b[i] = (x - low.Process(x)) * env * (muted ? 0.9f : 0.75f);
+            }
+            FadeEdges(b, 8, 100);
+        }
+
+        // 작은북: 짧게 내려오는 몸통 음 + 넓은 소음(울림줄).
+        private static void Snare(float[] b, ref NoiseRng rng)
+        {
+            int sr = SoundMath.SampleRate;
+            var low = new OnePoleLowpass(900);
+            var soft = new OnePoleLowpass(7000);
+            double p = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                p += TwoPi * (185 + 90 * Math.Exp(-t * 60)) / sr;
+                float n = rng.NextSigned();
+                float wires = n - low.Process(n);
+                double v = Math.Sin(p) * Math.Exp(-t / 0.05) * 0.75 + wires * (0.45 * Math.Exp(-t / 0.018) + 0.4 * Math.Exp(-t / 0.085));
+                b[i] = soft.Process((float)v);
+            }
+            FadeEdges(b, 6, 300);
+        }
+
+        // 심벌: 높은 쪽 소음 + 서로 안 맞는 쇠 울림 몇 개. 끝소리를 깎아 귀를 찌르지 않게 한다.
+        private static void Cymbal(float[] b, ref NoiseRng rng, double decay, double cut)
+        {
+            int sr = SoundMath.SampleRate;
+            var low1 = new OnePoleLowpass(cut * 0.6);
+            var low2 = new OnePoleLowpass(cut * 0.6);
+            var soft = new OnePoleLowpass(9000);
+            double[] metal = { 3170, 4210, 5390, 6730 };
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                double m = 0;
+                for (int k = 0; k < metal.Length; k++) m += Math.Sin(TwoPi * metal[k] * t + k);
+                float x = rng.NextSigned() + (float)(m * 0.12);
+                x -= low1.Process(x);
+                x -= low2.Process(x);
+                b[i] = soft.Process(x) * (float)Math.Exp(-t / decay) * 0.9f;
+            }
+            FadeEdges(b, 12, 400);
+        }
+
+        // 여러 겹 톱니파: 조금씩 어긋난 톱니파를 겹치고 거르개로 부드럽게. 칠 때 거르개가 살짝 열렸다 닫힌다(open → base).
+        private static void SawStack(float[] b, double hz, int held, ref NoiseRng rng, int voices, double spread, double baseCut, double openCut, double openSec, double releaseSec)
+        {
+            int sr = SoundMath.SampleRate;
+            int attack = (int)(0.006 * sr), release = Math.Max(1, (int)(releaseSec * sr));
+            var phase = new double[voices];
+            for (int k = 0; k < voices; k++) phase[k] = rng.Next01();
+            float y1 = 0, y2 = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                double t = (double)i / sr;
+                float env = i < attack ? (float)i / attack : i < held ? 1f : Math.Max(0f, 1f - (float)(i - held) / release);
+                if (i > held && env <= 0) break;
+                double s = 0;
+                for (int k = 0; k < voices; k++)
+                {
+                    double f = hz * (1 + spread * (voices == 1 ? 0 : 2.0 * k / (voices - 1) - 1)) / sr;
+                    phase[k] += f;
+                    if (phase[k] >= 1) phase[k] -= 1;
+                    double v = phase[k] * 2 - 1;
+                    // 꺾이는 자리를 둥글린다(polyBLEP): 안 하면 높은 음에서 쇳소리 같은 잡음이 섞인다.
+                    if (phase[k] < f) { double u = phase[k] / f; v -= u + u - u * u - 1; }
+                    else if (phase[k] > 1 - f) { double u = (phase[k] - 1) / f; v -= u * u + u + u + 1; }
+                    s += v;
+                }
+                float g = (float)(1 - Math.Exp(-TwoPi * (baseCut + openCut * Math.Exp(-t / openSec)) / sr));
+                y1 += g * ((float)(s / Math.Sqrt(voices)) - y1);
+                y2 += g * (y1 - y2);
+                b[i] = y2 * env * 0.6f;
+            }
+            FadeEdges(b, 0, 60);
         }
 
         private static void Tick(float[] b, double hz)
