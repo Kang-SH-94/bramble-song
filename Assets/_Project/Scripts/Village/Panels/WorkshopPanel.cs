@@ -63,10 +63,11 @@ namespace BrambleSong.Village
 
         private void Rebuild(SaveData save)
         {
-            int now = VillageGui.Stamp(save) * 31 + ShepherdLevelRules.Level(save); // 목동 레벨이 오르면 만들 수 있는 악기 글을 다시 만든다
+            int now = (VillageGui.Stamp(save) * 31 + ShepherdLevelRules.Level(save)) * 31 + (int)StormQuestRules.Stage(save); // 목동 레벨이 오르면 만들 수 있는 악기 글을 다시 만든다
             if (now == stamp) return;
             stamp = now;
             craftLabel = VillageText.Get("village.workshop.craft", "만들기");
+            RebuildBell(save);
             upgradeLabel = VillageText.Get("village.workshop.upgrade", "다듬기");
             maxGradeText = VillageText.Get("village.workshop.grade_max", "가장 높은 등급이에요");
             versionLabel = VillageText.Get("village.workshop.version", "소리");
@@ -117,6 +118,55 @@ namespace BrambleSong.Village
             }
         }
 
+        // ---------- 폭풍 방울(폭풍매 퀘스트) ----------
+
+        private const float BellCardH = 60;
+        private bool bellShown, bellReady;
+        private string bellName, bellDesc, bellFeathers;
+        private readonly CostView bellCost = new CostView();
+
+        /// <summary>소소의 소문을 들은 뒤, 방울을 만들기 전까지만 맨 위에 보인다.</summary>
+        private void RebuildBell(SaveData save)
+        {
+            bellShown = StormQuestRules.BellCardVisible(save);
+            if (!bellShown) return;
+            bellReady = StormQuestRules.CanCraftBell(save);
+            bellName = VillageText.Get("storm.bell.name", "폭풍 방울");
+            bellDesc = VillageText.Get("storm.bell.desc", "폭풍이 오는 날과 서식지를 울려서 알려 줘요");
+            bellFeathers = VillageText.Format("storm.bell.feathers", "폭풍매 깃털 {0}/{1}", StormQuestRules.FeatherCount(save), StormQuestRules.FeathersNeeded);
+            bellCost.Set(StormQuestRules.BellCost(), save);
+        }
+
+        private void DrawBellCard(Rect card, float s)
+        {
+            VillageGui.Card(card);
+            var well = new Rect(card.x + 6 * s, card.y + 6 * s, 32 * s, 32 * s);
+            VillageGui.Well(well);
+            VillageGui.Icon(well, "icon.storm.bell", 2);
+            float tx = well.xMax + 8 * s;
+            var btn = new Rect(card.xMax - 92 * s, card.y + 19 * s, 84 * s, 22 * s);
+            VillageGui.Label(new Rect(tx, card.y + 4 * s, btn.x - tx - 8 * s, 18 * s), bellName, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            VillageGui.Label(new Rect(tx, card.y + 21 * s, btn.x - tx - 8 * s, 16 * s), bellDesc, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            var row = new Rect(tx, card.y + 38 * s, btn.x - tx - 8 * s, 18 * s);
+            float cx = VillageGui.Chip(tx, row, "clue.feather", bellFeathers, StormQuestRules.FeatherCount(Ctx.Save) >= StormQuestRules.FeathersNeeded);
+            for (int c = 0; c < bellCost.Count; c++)
+                if (bellCost.Icons[c] != VillageGui.CoinIcon) cx = VillageGui.Chip(cx, row, bellCost.Icons[c], bellCost.Texts[c], bellCost.Enough[c]); // 멜은 들지 않는다
+            if (VillageGui.Button(btn, craftLabel, bellReady)) CraftBell();
+        }
+
+        private void CraftBell()
+        {
+            if (!StormQuestRules.CraftBell(Ctx.Save)) return;
+            AudioService.PlaySfx(SoundKeys.Craft);
+            var at = StormQuestRules.StormToday(Ctx.Save);
+            Ctx.Toast(at.HasValue
+                ? VillageText.Format("storm.bell.crafted", "폭풍 방울을 만들었어요! 벌써 울려요: 오늘 {0}에 폭풍이 와요", HintText.HabitatName(at.Value))
+                : VillageText.Get("storm.bell.crafted_wait", "폭풍 방울을 만들었어요! 폭풍이 오는 날 울려서 알려 줘요"));
+            PlayJournal.Write("폭풍매", "폭풍 방울 만듦, 오늘 폭풍 " + (at.HasValue ? at.Value.ToString() : "없음"));
+            stamp = int.MinValue;
+            Ctx.Commit();
+        }
+
         private static Instrument InstrumentAt(int k)
         {
             return k == 0 ? Instrument.Flute : VillageRules.CraftableInstruments[k - 1];
@@ -152,6 +202,7 @@ namespace BrambleSong.Village
             Rebuild(Ctx.Save);
             float h = 4 * VillageGui.S;
             for (int i = 0; i < Count; i++) h += CardHeight(i) + 4 * VillageGui.S;
+            if (bellShown) h += (BellCardH + 4) * VillageGui.S;
             return h;
         }
 
@@ -163,6 +214,11 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             Rebuild(save);
             float y = r.y + 4 * s;
+            if (bellShown)
+            {
+                DrawBellCard(new Rect(r.x + 6 * s, y, r.width - 12 * s, BellCardH * s), s);
+                y += (BellCardH + 4) * s;
+            }
             for (int i = 0; i < Count; i++)
             {
                 var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, CardHeight(i));

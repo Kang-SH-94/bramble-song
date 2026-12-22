@@ -153,6 +153,15 @@ namespace BrambleSong.Village
             devKeys.Toast = Toast;
             devKeys.ForceJam = ranchJam.ForceStart;
 #endif
+            // 퀘스트를 끝낸 뒤 업데이트로 노래 파일이 들어왔으면 그 버전도 연다(StormQuestRules.OpenSongs).
+            if (StormQuestRules.OpenSongs(ctx.Save, BrambleSong.Localization.Loc.Current))
+            {
+                root.StoreSave();
+                Toast(VillageText.Get("storm.songs_opened", "\"폭풍 추격\"의 새 노래가 열렸어요. 무대에서 골라 봐요"));
+            }
+            var stormAt = StormQuestRules.StormToday(ctx.Save);
+            if (stormAt.HasValue && !root.Day.IsOver)
+                Toast(VillageText.Format("storm.bell_rings", "폭풍 방울이 울려요! 오늘 {0}에 폭풍이 와요", HintText.HabitatName(stormAt.Value)));
             if (root.Day.IsOver)
                 Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
             else if (ctx.Save.Ranch.Count == 0)
@@ -523,6 +532,11 @@ namespace BrambleSong.Village
             else if (NeighborRules.MarkStoryHeard(save, (NeighborId)index, line)) ctx.Root.StoreSave();
             // 미루의 별빛 숲 이야기(귀띔·전설)는 들은 것을 적는다(전설은 한 번만, 그 뒤 말이 바뀐다).
             if (StarGroveRules.MarkMiruLine(save, line.Key)) ctx.Root.StoreSave();
+            if (StormQuestRules.MarkSosoLine(save, line.Key))
+            {
+                ctx.Root.StoreSave();
+                PlayJournal.Write("폭풍매", "소소의 소문 들음");
+            }
             bubbleText = NeighborText.Format(line);
             bubbleNeighbor = index;
             bubbleLeft = line.StoryPart >= 0 ? storyBubbleSeconds : bubbleSeconds;

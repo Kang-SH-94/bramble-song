@@ -248,6 +248,20 @@ namespace BrambleSong.Logic
         /// <summary>관측 노트를 미루에게 전했다(별빛 숲 이야기 끝).</summary>
         public bool StarNoteGiven;
 
+        // ---- 폭풍매 퀘스트(StormQuestRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false·0·null로 읽힌다. ----
+        /// <summary>소소에게서 폭풍 속에서 노래하는 새 소문을 들었다.</summary>
+        public bool StormRumorHeard;
+        /// <summary>폭풍매 깃털을 주운 서식지(HabitatId 숫자).</summary>
+        public List<int> StormFeathers = new List<int>();
+        /// <summary>폭풍 방울을 만들었다(폭풍이 오는 날과 자리를 알려 준다).</summary>
+        public bool StormBellMade;
+        /// <summary>폭풍 날짜를 세기 시작한 날(방울을 만든 날, 테이밍한 뒤에는 테이밍한 날).</summary>
+        public int StormFirstDay;
+        /// <summary>마지막으로 폭풍 공연을 끝까지 한 날. 그날은 폭풍이 다시 오지 않는다.</summary>
+        public int StormTriedDay;
+        /// <summary>폭풍 공연으로 폭풍매를 테이밍했다(퀘스트 끝).</summary>
+        public bool StormHawkTamed;
+
         // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
         /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
         public List<int> BandSeats = new List<int>();
@@ -386,6 +400,7 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
+            if (data.StormFeathers == null) data.StormFeathers = new List<int>();
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
             if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();

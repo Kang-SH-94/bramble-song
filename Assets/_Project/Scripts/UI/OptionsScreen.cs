@@ -184,6 +184,13 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
+                LabelKey = "options.lightning",
+                Value = () => Data.LightningFlash ? onText : offText,
+                Step = d => { Data.LightningFlash = !Data.LightningFlash; Commit(); },
+                NoteKey = "options.lightning.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.tutorial",
                 Value = () => Data.ShowTutorial ? onText : offText,
                 Step = d => { Data.ShowTutorial = !Data.ShowTutorial; Commit(); },

@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace BrambleSong
 {
-    public enum HabitatPhase { Explore = 0, Probe = 1, Calm = 2, Result = 3, BossConcert = 4 }
+    public enum HabitatPhase { Explore = 0, Probe = 1, Calm = 2, Result = 3, BossConcert = 4, StormConcert = 5 }
 
     /// <summary>덤불 하나(괴물이 숨은 곳, 흔적, 빈 덤불).</summary>
     public sealed class BushSpot
@@ -198,6 +198,8 @@ namespace BrambleSong
         public HabitatEvents Events { get; private set; }
         /// <summary>별빛 숲 이야기 연출(StarGroveFx).</summary>
         public StarGroveFx StarFx { get; private set; }
+        /// <summary>폭풍매 퀘스트(깃털·폭풍·폭풍 공연). 별빛 숲에는 없다(null).</summary>
+        public StormEncounter Storm { get; private set; }
         /// <summary>동료와 합주 중인 막힌 자리(동료가 부른 가락에 대답하는 중). 없으면 null.</summary>
         public HabitatGates.Gate DuetGate { get; private set; }
         public PhraseKind[] DuetCall { get; private set; }
@@ -322,11 +324,14 @@ namespace BrambleSong
             Guard = FierceGateRules.Allows(habitatId, ctx.ShepherdLevel) ? GuardRules.GuardFor(Habitat, root.Day.FledToday) : null;
             if (InStarGrove) Guard = null; // 숲에는 막힌 자리·길목이 없다
             if (Guard != null) Plan.FierceId = null;
+            // 폭풍 날(StormQuestRules): 폭풍매와 겹치지 않게 돌아다니는 사나운 라비와 우연한 사건을 쉰다.
+            bool stormHere = Habitat.Map != null && !InStarGrove && StormQuestRules.StormToday(save) == habitatId;
+            if (stormHere) Plan.FierceId = null;
             // 악기 알아보기·달래기 중에는 Esc가 "그만두기"라 일시정지 메뉴를 열지 않는다.
             // 연주 자세에서도 Esc는 "악기 넣기"다.
             // 테이밍 결과 창에서도 Esc는 "닫기"다(작업 규칙: Esc = 뒤로 먼저, 일시정지는 그다음). 동료로 데려갈지 묻는 중에는
             // Esc로 대신 고르지 않으므로 일시정지 메뉴를 그대로 연다.
-            escBlocker = () => MapOpen || PartyOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || (Sound != null && Sound.Raised)
+            escBlocker = () => MapOpen || PartyOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || Phase == HabitatPhase.StormConcert || (Sound != null && Sound.Raised)
                 || (Phase == HabitatPhase.Result && !AskingJoin);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
@@ -377,7 +382,7 @@ namespace BrambleSong
             // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
             avoid.AddRange(Habitat.Nodes);
             if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
-            Events = InStarGrove ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
+            Events = InStarGrove || stormHere ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
             SnapCamera(true);
@@ -385,13 +390,20 @@ namespace BrambleSong
             AudioService.PlayAmbience(SoundKeys.HabitatAmbience(habitatId, time));
             AudioService.PlayWeatherAmbience(SoundKeys.WeatherAmbience(Weather));
             // 시간대 빛과 날씨(그림 스레드). 날씨 효과는 세계 그림 위, 글자 화면 아래에 그려진다.
-            gameObject.AddComponent<BrambleSong.Art.AmbientLightController>().EnterTime(time, Weather, habitatId);
-            gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
+            var ambient = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
+            ambient.EnterTime(time, Weather, habitatId);
+            // 폭풍 날에는 StormEffects가 비를 그리므로 평소 비·안개를 겹쳐 그리지 않는다.
+            gameObject.AddComponent<BrambleSong.Art.WeatherEffects>().Begin(stormHere ? Weather.Sun : Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId));
             // 떠다니는 것(밤 반딧불, 낮 잎·꽃잎, 동굴 포자): 서식지가 살아 있어 보이게 한다.
             gameObject.AddComponent<BrambleSong.Art.AmbientMotes>().Begin(habitatId, time, Weather, root.WorldCamera, EncounterRules.Seed(save.Day, time, habitatId) + 1);
             // 별빛 숲 이야기 연출(별똥별·별 조각·별자리·빛 기둥). 서식지가 끝날 때까지 남는 곳에 둔다.
             StarFx = gameObject.AddComponent<StarGroveFx>();
             StarFx.Init(this);
+            if (Habitat.Map != null && !InStarGrove && StormQuestRules.Enabled)
+            {
+                Storm = gameObject.AddComponent<StormEncounter>();
+                Storm.Setup(this, save, layout, avoid, ambient, stormHere);
+            }
 
             if (InStarGrove)
             {
@@ -610,7 +622,7 @@ namespace BrambleSong
 
             // 안전장치: 달래기가 어떤 길로 끝나든 배경음악이 계속 막혀 있지 않게 푼다(미뤄 둔 곡을 튼다).
             // 보스전 2단계(공연)는 공연이 스스로 집중을 걸고 푼다(BandConcert).
-            if (Phase != HabitatPhase.Calm && Phase != HabitatPhase.BossConcert && AudioService.InCalmFocus) AudioService.EndCalmFocus();
+            if (Phase != HabitatPhase.Calm && Phase != HabitatPhase.BossConcert && Phase != HabitatPhase.StormConcert && AudioService.InCalmFocus) AudioService.EndCalmFocus();
             DevKeys();
             switch (Phase)
             {
@@ -618,6 +630,7 @@ namespace BrambleSong
                 case HabitatPhase.Probe: UpdateProbe(dt); break;
                 case HabitatPhase.Calm: UpdateCalm(dt); break;
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
+                case HabitatPhase.StormConcert: break; // 공연 판(BandConcert)이 스스로 돌고, 끝나면 StormEncounter가 알린다
                 case HabitatPhase.Result:
                     if (AskingRanchSwap)
                     {
@@ -791,6 +804,7 @@ namespace BrambleSong
 
         private void UpdateExplore(float dt)
         {
+            if (Storm != null) Storm.Tick(dt);
             if (Sound.Raised)
             {
                 UpdateStance();
@@ -823,6 +837,7 @@ namespace BrambleSong
                 StartProbe(null, Fierce.Spec);
                 return;
             }
+            if (Storm != null && Storm.Interact(Player.transform.position)) return;
             if (Events != null && Events.NearStone(Player.transform.position))
             {
                 RaiseInstrument();
@@ -1788,6 +1803,8 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Tame, Fierce.Guard ? Hud.Text("guard.prompt", "길목지기 달래기") : Hud.Text("habitat.prompt.tame", "지친 라비 달래기"));
             if (Sound == null || Sound.Raised) return null; // 연주 중에는 아래 키 칸이 안내한다
             Vector2 p = Player.transform.position;
+            string stormPrompt = Storm != null ? Storm.PromptAt(p) : null;
+            if (stormPrompt != null) return Prompt(HabitatPrompt.Storm, stormPrompt);
             if (Events != null && Events.NearStone(p))
                 return Prompt(HabitatPrompt.Stone, Events.Plan.Kind == HabitatEventKind.StarMeteor ? Hud.Text("event.meteor.prompt", "별똥별 곁에서 귀 기울이기") : Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
             var node = Extras != null ? Extras.NearNode(p) : null;
@@ -2832,6 +2849,29 @@ namespace BrambleSong
             CancelCalm(Hud.Text("habitat.calm_stopped", "달래기를 그만뒀어요."));
         }
 
+        // ---------- 폭풍 공연(StormEncounter가 부른다) ----------
+
+        public void BeginStormConcert()
+        {
+            Phase = HabitatPhase.StormConcert;
+        }
+
+        public void EndStormConcert()
+        {
+            Phase = HabitatPhase.Explore;
+            PlayHabitatMusic();
+        }
+
+        /// <summary>폭풍 공연에 성공했다: 폭풍매를 테이밍한다. 결과 창·목장 자리·경험치는 평소 테이밍과 같은 길을 탄다.</summary>
+        public void StormTamed(int perfect, int good, int miss, int bestCombo)
+        {
+            AudioService.PlaySfx(SoundKeys.JingleTame);
+            AudioService.PlaySfx(SoundKeys.MonsterCall(StormQuestRules.Species), 0.45f);
+            if (!save.DexFor(StormQuestRules.Species).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
+            ActiveBush = null;
+            FinishTaming(MonsterCatalog.Get(StormQuestRules.Species), null, perfect, good, miss, bestCombo);
+        }
+
         private void CalmSucceeded()
         {
             calmTiming.End("success");
@@ -2843,8 +2883,12 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.MonsterCall(CalmSpec.Id), 0.45f);
             if (!save.DexFor(CalmSpec.Id).Caught) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.5f);
             Tutorial.Report(TutorialSignal.CalmSucceeded);
-            var spec = CalmSpec;
-            var s = Session;
+            FinishTaming(CalmSpec, Session, Session.PerfectCount, Session.GoodCount, Session.MissCount, Session.BestCombo);
+        }
+
+        /// <summary>테이밍 성공 뒤 공통 처리(개체 만들기, 목장, 경험치, 도감, 동료, 결과 창, 저장). s는 달래기 판이고, 폭풍 공연으로 테이밍했으면 null.</summary>
+        private void FinishTaming(MonsterSpec spec, CalmSession s, int perfect, int good, int miss, int bestCombo)
+        {
             bool fierce = ActiveBush == null;
             bool variant = random.NextDouble() < RanchRules.WildVariantChance || DevForceLumi; // DevForceLumi: 시험 키 F12
             // 흔적 길 끝 라비(흔적 우두머리): 색 다른 확률은 평소대로(사용자 12-17 "이로치는 더 희귀하게"),
@@ -2867,7 +2911,7 @@ namespace BrambleSong
             var res = new TamingResult
             {
                 Monster = m, Spec = spec, Fierce = fierce,
-                Perfect = s.PerfectCount, Good = s.GoodCount, Miss = s.MissCount, BestCombo = s.BestCombo,
+                Perfect = perfect, Good = good, Miss = miss, BestCombo = bestCombo,
                 Reward = fierce ? 6 : 2,
             };
             res.Rank = CalmGrade.Rank(res.Perfect, res.Good, res.Miss);
@@ -2921,18 +2965,18 @@ namespace BrambleSong
                 Reward(Hud.Text("event.meteor.learned", "몸의 빛점이 별자리로 이어지며 가락을 들려줘요. 별자리 가락을 배웠어요!"));
                 PlayJournal.Write("별빛 숲", "별자리 가락 배움 (" + spec.Id + " 테이밍)");
             }
-            CalmMemory.Record(dex, s, s.CurrentMood);
+            if (s != null) CalmMemory.Record(dex, s, s.CurrentMood);
             GiveSetRewards();
 
             // 마음이 통한 순간: 괴물이 있던 자리에서 하트가 떠오른다(괴물 그림이 사라지기 전 위치).
             if (revealed != null) HabitatFx.Hearts(transform, revealed.transform.position);
-            else if (Fierce != null) HabitatFx.Hearts(transform, Fierce.Actor.transform.position);
+            else if (Fierce != null && s != null) HabitatFx.Hearts(transform, Fierce.Actor.transform.position);
 
             if (ActiveBush != null)
             {
                 ActiveBush.Done = true;
             }
-            else if (Fierce != null)
+            else if (Fierce != null && s != null) // 폭풍 공연이면 곁에 있던 사나운 라비(시험 키 F4)와 상관없다
             {
                 Fierce.Tamed = true;
                 tamedFierce = true;
@@ -3595,7 +3639,7 @@ namespace BrambleSong
         /// <summary>
         /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
-        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동, F10 우두머리 조건 무시, F11 별똥별, F12 루미.
+        /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동, F9 폭풍 부르기, F10 우두머리 조건 무시, F11 별똥별, F12 루미.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
@@ -3650,6 +3694,13 @@ namespace BrambleSong
                 // 루미 시험: 켜 두면 테이밍한 라비가 늘 루미가 된다. 한 번 더 누르면 끈다.
                 DevForceLumi = !DevForceLumi;
                 Say(DevForceLumi ? "[시험] 이제 테이밍한 라비는 루미가 돼요." : "[시험] 루미를 평소 확률로 정해요.");
+            }
+            if (k.f9Key.wasPressedThisFrame && Phase == HabitatPhase.Explore && Storm != null)
+            {
+                // 폭풍매 퀘스트 시험: 소문·깃털·방울을 채우고 지금 여기에 폭풍을 부른다(레벨·날짜 무시).
+                StormQuestRules.ReadyForTest(save);
+                Storm.BeginStorm();
+                Say("[시험] 이 자리에 폭풍을 불렀어요. 잠시 뒤 폭풍매가 내려앉아요.");
             }
             if (k.f7Key.wasPressedThisFrame)
             {

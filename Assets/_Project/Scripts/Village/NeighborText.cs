@@ -26,6 +26,7 @@ namespace BrambleSong.Village
                 instrument = VillageText.InstrumentName(spec.LikedInstrument);
                 when = spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : HintText.Times(spec.Times);
             }
+            if (line.Habitat.HasValue) habitats = HintText.HabitatName(line.Habitat.Value);
             string monster2 = string.IsNullOrEmpty(line.Monster2) ? "" : VillageText.MonsterName(line.Monster2);
             return VillageText.Format(line.Key, line.Key, monster, habitats, instrument, line.Number, when, monster2);
         }

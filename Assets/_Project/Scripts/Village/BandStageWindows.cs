@@ -15,12 +15,12 @@ namespace BrambleSong.Village
         // 크기(논리 픽셀). 장(노트 길) 양옆 남는 자리에 맞춰 줄이되, 최소보다 좁으면 그 창은 그리지 않는다(노트 길이 먼저).
         private const float StageWidth = 330, StageMinWidth = 250;
         private const float SpotWidth = 230, SpotMinWidth = 170;
-        private const float WindowHeight = 220, StripHeight = 20, FloorHeight = 40, SpotFloorHeight = 28;
-        private const float TopY = 38, EdgeGap = 10, CabinetGap = 14;
+        internal const float WindowHeight = 220, StripHeight = 20, FloorHeight = 40, SpotFloorHeight = 28;
+        internal const float TopY = 38, EdgeGap = 10, CabinetGap = 14;
         /// <summary>소리 낸 라비가 폴짝 뛰는 시간(초). 예전 자리 칸 반짝임과 같은 길이.</summary>
-        private const double HopSeconds = 0.18;
+        internal const double HopSeconds = 0.18;
         /// <summary>음표가 떠올라 사라지는 시간(초).</summary>
-        private const double NoteSeconds = 0.6;
+        internal const double NoteSeconds = 0.6;
         /// <summary>차례 그림이 바뀔 때 새 그림이 나타나는 시간(초). 번쩍이지 않게 부드럽게.</summary>
         private const float SpotFadeSeconds = 0.3f;
 
@@ -195,7 +195,7 @@ namespace BrambleSong.Village
             return inner;
         }
 
-        private static void StageTitle(Rect box, string text, float s)
+        internal static void StageTitle(Rect box, string text, float s)
         {
             var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
             UiSkin.OutlinedLabel(new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, 16 * s), text, st, UiSkin.Accent, s);
@@ -214,7 +214,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>작은 음표(♪)를 네모로 그린다(글꼴에 기호가 없어도 보이게). k = 0→1 나이: 위로 떠오르며 옅어진다.</summary>
-        private static void NoteMark(Vector2 at, float k, Color col, float s)
+        internal static void NoteMark(Vector2 at, float k, Color col, float s)
         {
             float rise = 10 * s * k;
             float a = 1f - k * k;
@@ -231,7 +231,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>발밑을 feet에 맞춰 그림을 그린다(maxW×maxH 안, 1배·2배 그림이 같은 크기). 그린 높이를 돌려준다.</summary>
-        private static float SpriteFeet(Vector2 feet, float maxW, float maxH, Sprite sp)
+        internal static float SpriteFeet(Vector2 feet, float maxW, float maxH, Sprite sp)
         {
             if (Event.current.type != EventType.Repaint || sp == null || sp.texture == null) return 0f;
             var tr = sp.textureRect;
