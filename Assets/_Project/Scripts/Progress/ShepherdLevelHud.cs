@@ -20,6 +20,10 @@ namespace BrambleSong
         private const float FlySeconds = 0.6f, FillSeconds = 1.0f, GainSeconds = 2.4f, BannerSeconds = 4f;
         private const int Orbs = 5;
 
+        /// <summary>레벨 업 판의 아래 끝(화면 y). 안 떠 있으면 0. 그 아래 칸(다음 목표)이 비키는 데 쓴다.</summary>
+        [NoAutoStaticsCleanup]
+        public static float BannerBottom { get; private set; }
+
         // 빠른 Play(도메인 다시 읽기 끔): 아래 값은 ResetStatics가 Play마다 되돌린다.
         [NoAutoStaticsCleanup] private static SaveData forSave;
         [NoAutoStaticsCleanup] private static float shownExp = -1f;
@@ -42,6 +46,7 @@ namespace BrambleSong
             animStart = -1f;
             hasSource = false;
             bannerStart = -1f;
+            BannerBottom = 0;
             bannerTitle = bannerBody = gainText = levelText = null;
             levelTextFor = -1;
             levelTextLang = (Language)(-1);
@@ -208,6 +213,7 @@ namespace BrambleSong
         /// <summary>레벨 업 판: 칸 바로 아래로 내려오고, 칸 둘레로 작은 별이 퍼진다.</summary>
         private static void DrawBanner(Rect chip, float s, float now)
         {
+            BannerBottom = 0;
             if (bannerStart < 0) return;
             float t = now - bannerStart;
             if (t > BannerSeconds) { bannerStart = -1f; return; }
@@ -230,6 +236,7 @@ namespace BrambleSong
             float bodyH = bannerBody != null ? Mathf.Max(16 * s, Hud.TextHeight(bannerBody, bodyStyle, w - 44 * s)) : 0f;
             // 레벨 칸 아래에서 살짝 내려오며 나타난다. 위 끝은 늘 칸 아래(겹치지 않게): 예전엔 처음 몇 프레임 칸 아래쪽을 덮었다(12-17 일지 "화면겹침").
             var r = new Rect(chip.x, chip.yMax + (2 + 4 * p) * s, w, 30 * s + bodyH);
+            BannerBottom = r.yMax;
             Hud.Box(r, 0.92f);
             UiSkin.Icon(new Rect(r.x + 12 * s, r.y + 10 * s, 16 * s, 16 * s), UiIcon.Star, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 34 * s, r.y + 7 * s, w - 44 * s, 16 * s), bannerTitle, titleStyle, UiSkin.Accent);

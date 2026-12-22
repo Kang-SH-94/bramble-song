@@ -1,8 +1,10 @@
 // 역할: 모든 화면(메뉴·HUD·창)이 같이 쓰는 UI 겉모습 한곳: 나무 테 판, 제목 붙은 칸, 고른 줄 막대, 작은 픽셀 아이콘, 칸 막대.
 // 붙이는 곳: 없음 (정적 도구). MenuDraw(메뉴)와 Hud(놀이 화면)가 부른다. OnGUI 안에서만 부른다.
-// 왜 그림 파일이 아니라 코드로 그리나: 판 크기가 화면마다 달라 늘려 써야 하는데(9-slice), 픽셀 테를 사각형 몇 개로 그리면
-// 어떤 크기·배율에서도 테 두께가 정확히 같은 픽셀로 남고, 경계 값을 잘못 넣어 테가 번지는 일이 없다(작업 규칙 2번 9-slice).
+// 겉모습(12-22 사용자 승인 시안): 수채 나무 액자 + 크림 종이 + 짙은 갈색 글씨. 판·단추 그림은 UiParts가 그리고(자르는 자리는 UiPartTable),
+// 그림이 없거나 UiParts.Enabled가 꺼지면 같은 색을 코드로 그린다.
+// 바탕이 밝은 종이라 글은 어두운 색(Text)이 기본이다. 어두운 바탕(무대·밤 화면) 위 글은 TextOnDark를, 색이 바뀌는 칸 위 글은 InkOn을 쓴다.
 // 색과 두께는 이 파일 맨 위 표에만 적는다. 화면 코드는 숫자를 따로 적지 않는다.
+using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 
@@ -27,17 +29,27 @@ namespace BrambleSong
         public static readonly Color WoodLight = new Color32(186, 140, 86, 255);
         public static readonly Color WoodDark = new Color32(86, 58, 36, 255);
         public static readonly Color Rivet = new Color32(214, 176, 104, 255);
-        public static readonly Color PanelFill = new Color32(34, 46, 40, 246);
-        public static readonly Color SectionFill = new Color32(24, 34, 29, 255);
-        public static readonly Color Line = new Color32(60, 80, 68, 255);
-        public static readonly Color Text = new Color32(244, 236, 216, 255);
-        public static readonly Color Dim = new Color32(156, 162, 146, 255);
-        public static readonly Color Accent = new Color32(242, 202, 112, 255);
-        public static readonly Color Selected = new Color32(74, 104, 78, 255);
-        public static readonly Color Good = new Color32(146, 204, 124, 255);
-        public static readonly Color Warn = new Color32(232, 128, 92, 255);
-        public static readonly Color NoteFill = new Color32(44, 58, 50, 255);
-        public static readonly Color BarEmpty = new Color32(40, 52, 46, 255);
+        public static readonly Color PanelFill = new Color32(247, 239, 218, 250);
+        public static readonly Color SectionFill = new Color32(238, 224, 194, 255);
+        public static readonly Color Line = new Color32(204, 178, 138, 255);
+        public static readonly Color Text = new Color32(62, 40, 26, 255);
+        /// <summary>어두운 바탕(무대·밤 화면·어두운 단추) 위의 밝은 글.</summary>
+        public static readonly Color TextOnDark = new Color32(250, 242, 222, 255);
+        /// <summary>어두운 바탕 위의 금빛 강조 글.</summary>
+        public static readonly Color AccentOnDark = new Color32(246, 208, 120, 255);
+        /// <summary>어두운 바탕 위의 좋음(연초록)·경고(살구) 글.</summary>
+        public static readonly Color GoodOnDark = new Color32(166, 220, 140, 255);
+        public static readonly Color WarnOnDark = new Color32(246, 156, 122, 255);
+        public static readonly Color DimOnDark = new Color32(190, 180, 158, 255);
+        /// <summary>밝은 종이 위 진행 막대·점의 금빛(글이 아니라 칸을 채우는 색).</summary>
+        public static readonly Color AccentFill = new Color32(226, 158, 52, 255);
+        public static readonly Color Dim = new Color32(122, 94, 68, 255);
+        public static readonly Color Accent = new Color32(150, 82, 22, 255);
+        public static readonly Color Selected = new Color32(250, 214, 134, 255);
+        public static readonly Color Good = new Color32(70, 118, 48, 255);
+        public static readonly Color Warn = new Color32(180, 62, 34, 255);
+        public static readonly Color NoteFill = new Color32(243, 230, 202, 255);
+        public static readonly Color BarEmpty = new Color32(212, 192, 158, 255);
         public static readonly Color KeyFace = new Color32(236, 226, 200, 255);
         public static readonly Color KeyFaceHover = new Color32(255, 248, 224, 255);
         public static readonly Color KeyShade = new Color32(176, 156, 120, 255);
@@ -54,7 +66,7 @@ namespace BrambleSong
         public static readonly Color LumiBadge = new Color32(150, 225, 205, 255);
         /// <summary>루미 오로라 색 세 가지(민트·하늘·연보라). 결과 창 그림 뒤 띠에 쓴다. 세계의 빛 알갱이(LumiMotes)와 같은 색.</summary>
         public static readonly Color LumiAurora0 = new Color32(150, 245, 215, 255), LumiAurora1 = new Color32(170, 210, 255, 255), LumiAurora2 = new Color32(215, 185, 255, 255);
-        public static readonly Color StripFill = new Color32(16, 22, 19, 215);
+        public static readonly Color StripFill = new Color32(240, 226, 196, 244);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
         public static readonly Color StageBack = new Color32(30, 24, 34, 255);
         public static readonly Color StageCurtain = new Color32(120, 46, 52, 255);
@@ -81,21 +93,21 @@ namespace BrambleSong
         // ---------- 역할 색(무대 창 시안, 12-17 사용자 승인, mockups/stage-panel) ----------
         // 한 창의 버튼이 모두 같은 초록이라 무엇이 고른 것·잠긴 것·켠 것인지 안 읽힌다는 지적. 역할마다 색과 모양을 다르게 둔다.
         // 형광·과한 채도는 피한다(작업 규칙 10번). 밝은 칸(금빛)에는 어두운 글씨(RoleGoldInk).
-        public static readonly Color RoleWood = new Color32(92, 70, 50, 255);       // 고를 수 있는 보통 버튼 = 나무색
-        public static readonly Color RoleWoodHover = new Color32(112, 86, 62, 255);
-        public static readonly Color RoleWoodHi = new Color32(126, 96, 66, 255);
-        public static readonly Color RoleWoodLo = new Color32(56, 40, 28, 255);
-        public static readonly Color RoleGold = new Color32(214, 172, 88, 255);     // 고른 것 = 금빛
-        public static readonly Color RoleGoldHi = new Color32(240, 206, 130, 255);
-        public static readonly Color RoleGoldLo = new Color32(150, 112, 50, 255);
+        public static readonly Color RoleWood = new Color32(206, 160, 116, 255);       // 고를 수 있는 보통 버튼 = 나무색
+        public static readonly Color RoleWoodHover = new Color32(226, 182, 134, 255);
+        public static readonly Color RoleWoodHi = new Color32(232, 196, 150, 255);
+        public static readonly Color RoleWoodLo = new Color32(136, 94, 60, 255);
+        public static readonly Color RoleGold = new Color32(246, 196, 92, 255);     // 고른 것 = 금빛
+        public static readonly Color RoleGoldHi = new Color32(255, 224, 146, 255);
+        public static readonly Color RoleGoldLo = new Color32(176, 124, 44, 255);
         public static readonly Color RoleGoldInk = new Color32(44, 32, 20, 255);
-        public static readonly Color RoleLock = new Color32(38, 42, 42, 255);      // 잠김 = 짙은 회색 + 자물쇠
-        public static readonly Color RoleLockEdge = new Color32(30, 34, 34, 255);
-        public static readonly Color RoleLockText = new Color32(110, 114, 108, 255);
+        public static readonly Color RoleLock = new Color32(196, 190, 178, 255);      // 잠김 = 짙은 회색 + 자물쇠
+        public static readonly Color RoleLockEdge = new Color32(160, 152, 138, 255);
+        public static readonly Color RoleLockText = new Color32(112, 104, 92, 255);
         public static readonly Color RolePlum = new Color32(118, 70, 102, 255);    // 켠 도전 = 자줏빛 + 체크
         public static readonly Color RolePlumHi = new Color32(156, 100, 138, 255);
         public static readonly Color RolePlumLo = new Color32(74, 40, 64, 255);
-        public static readonly Color RolePlumOff = new Color32(40, 34, 40, 255);
+        public static readonly Color RolePlumOff = new Color32(232, 214, 214, 255);
         public static readonly Color RolePlumText = new Color32(214, 170, 200, 255);
         public static readonly Color RoleGo = new Color32(190, 84, 56, 255);       // 공연 시작 = 주홍 둥근 큰 버튼(창에 하나)
         public static readonly Color RoleGoHover = new Color32(208, 98, 66, 255);
@@ -103,10 +115,10 @@ namespace BrambleSong
         public static readonly Color RoleGoLo = new Color32(120, 46, 30, 255);
         public static readonly Color RoleGoRim = new Color32(232, 190, 104, 255);
         public static readonly Color RoleGoShadow = new Color32(16, 12, 10, 255);
-        public static readonly Color RoleTeal = new Color32(120, 180, 170, 255);   // 보조 버튼(테두리만) = 청록
+        public static readonly Color RoleTeal = new Color32(44, 112, 104, 255);   // 보조 버튼(테두리만) = 청록
         public static readonly Color RoleRange = new Color32(70, 104, 142, 255);   // 고른 구간(연습 칸)
         public static readonly Color RoleSwitchOn = new Color32(84, 128, 78, 255);
-        public static readonly Color RoleSwitchOff = new Color32(50, 46, 44, 255);
+        public static readonly Color RoleSwitchOff = new Color32(196, 180, 156, 255);
         /// <summary>난이도 색: 쉬움 초록, 보통 파랑, 어려움 주황, 마스터 보라(BandDifficulty 순서).</summary>
         public static readonly Color[] DifficultyColors =
         {
@@ -127,14 +139,25 @@ namespace BrambleSong
         {
             switch (rank)
             {
-                case 0: return new Color32(150, 150, 150, 255);
-                case 1: return new Color32(120, 170, 200, 255);
+                case 0: return new Color32(112, 106, 98, 255);
+                case 1: return new Color32(52, 104, 140, 255);
                 case 2: return Good;
-                case 3: return new Color32(220, 170, 100, 255);
-                case 4: return new Color32(232, 190, 110, 255);
+                case 3: return new Color32(172, 108, 34, 255);
+                case 4: return new Color32(184, 112, 16, 255);
                 default: return Accent;
             }
         }
+
+        /// <summary>바탕 밝기에 맞는 글 색: 밝은 칸이면 짙은 갈색, 어두운 칸이면 크림색(작업 규칙 10번: 색 칸 위 글씨).</summary>
+        public static Color InkOn(Color fill)
+        {
+            return fill.r * 0.3f + fill.g * 0.59f + fill.b * 0.11f > 0.5f ? RoleGoldInk : TextOnDark;
+        }
+
+        /// <summary>항목 고유색의 연한 종이빛 바탕. 그 위 글은 Deep을 쓴다.</summary>
+        public static Color Soft(Color c) { return Color.Lerp(c, NoteFill, 0.76f); }
+        /// <summary>항목 고유색을 종이 위에서 읽히게 짙게.</summary>
+        public static Color Deep(Color c) { return Color.Lerp(c, Text, 0.55f); }
 
         /// <summary>색을 흰빛 쪽으로 a만큼(0~1) 섞는다.</summary>
         public static Color Lighten(Color c, float a) { return Color.Lerp(c, new Color(1, 1, 1, c.a), a); }
@@ -143,6 +166,10 @@ namespace BrambleSong
 
         /// <summary>테 두께(논리 픽셀): 바깥 선 1 + 나무 3 + 안쪽 선 1.</summary>
         public const int FrameThickness = 5;
+        /// <summary>이 크기(논리 픽셀) 이상인 창에 나무 액자를 두른다.</summary>
+        private const float FrameMinWidth = 260, FrameMinHeight = 120;
+        /// <summary>액자가 창 밖으로 나가는 폭, 액자 그림 1배일 때 나무 테 폭(논리 픽셀).</summary>
+        private const float FrameOutset = 17, FrameWood = 55;
         /// <summary>판 안쪽 글이 테에서 떨어지는 거리(논리 픽셀).</summary>
         public const int FramePadding = 10;
 
@@ -219,6 +246,25 @@ namespace BrambleSong
         /// </summary>
         public static void Frame(Rect r, float px, Color fill)
         {
+            // 큰 창은 나무 액자, 작은 칸은 종이 쪽지. 액자는 무늬가 커서 작은 칸에 두르면 글 자리가 안 남는다.
+            bool big = r.width >= FrameMinWidth * px && r.height >= FrameMinHeight * px;
+            if (big && UiParts.Texture(UiPart.Frame) != null)
+            {
+                float outset = UiPartTable.FrameOutset(r.x, r.y, r.xMax, r.yMax, Screen.width, Screen.height, FrameOutset * px);
+                // 액자 나무 테의 안쪽 끝이 창 안으로 FrameThickness만큼만 들어오게 굵기를 맞춘다(창 글 자리를 가리지 않게).
+                float thickness = (outset / px + FrameThickness) / FrameWood;
+                var o = new Rect(r.x - outset, r.y - outset, r.width + 2 * outset, r.height + 2 * outset);
+                Fill(new Rect(r.x + px, r.y + px, r.width - 2 * px, r.height - 2 * px), fill);
+                UiParts.Draw(UiPart.Frame, o, px, thickness);
+                return;
+            }
+            if (UiParts.Draw(UiPart.Note, r, px, 1f, Mathf.Max(fill.a, 0.94f))) return;
+            CodeFrame(r, px, fill);
+        }
+
+        /// <summary>그림 부품이 없을 때 쓰는 코드로 그린 나무 테 판.</summary>
+        private static void CodeFrame(Rect r, float px, Color fill)
+        {
             float x = r.x, y = r.y, w = r.width, h = r.height;
             Fill(new Rect(x + px, y, w - 2 * px, h), Outline);
             Fill(new Rect(x, y + px, w, h - 2 * px), Outline);
@@ -241,6 +287,8 @@ namespace BrambleSong
         /// <summary>얇은 테(바깥 선 1 + 나무 1). 한 줄짜리 작은 칸(말풍선, 알림 줄)은 두꺼운 테가 글을 가려서 이걸 쓴다.</summary>
         public static void ThinFrame(Rect r, float px, Color fill)
         {
+            // 고른 카드(Selected)는 금빛 종이, 나머지는 보통 종이.
+            if (UiParts.Draw(fill == Selected ? UiPart.NoteOn : UiPart.Note, r, px, 0.6f)) return;
             Fill(new Rect(r.x + px, r.y, r.width - 2 * px, r.height), Outline);
             Fill(new Rect(r.x, r.y + px, r.width, r.height - 2 * px), Outline);
             Fill(new Rect(r.x + px, r.y + px, r.width - 2 * px, r.height - 2 * px), Wood);
@@ -302,8 +350,27 @@ namespace BrambleSong
         /// <summary>고른 줄: 밝은 바탕 + 왼쪽 금색 막대 3px. 색만이 아니라 막대 모양으로도 구분된다.</summary>
         public static void SelectBar(Rect r, float px)
         {
+            if (UiParts.Draw(UiPart.NoteOn, r, px, 0.6f))
+            {
+                Fill(new Rect(r.x + 3 * px, r.y + 4 * px, 3 * px, r.height - 8 * px), Accent);
+                return;
+            }
             Fill(r, Selected);
             Fill(new Rect(r.x, r.y, 3 * px, r.height), Accent);
+        }
+
+        /// <summary>
+        /// 나무 단추. 칸이 낮으면 모서리도 같이 줄어 알약 모양이 된다. 글 색은 부르는 쪽이 정한다(나무·금빛은 어두운 글, 주홍은 밝은 글).
+        /// 그림이 없으면 false.
+        /// </summary>
+        public static bool Plank(Rect r, float px, UiPart look) { return UiParts.Draw(look, r, px); }
+
+        /// <summary>두루마리 창(편지·소식처럼 위에서 아래로 읽는 글). 말린 막대가 창 위아래로 조금 나간다.</summary>
+        public static void ScrollFrame(Rect r, float px)
+        {
+            var o = new Rect(r.x - 20 * px, r.y - 26 * px, r.width + 40 * px, r.height + 50 * px);
+            if (UiParts.Draw(UiPart.Scroll, o, px)) return;
+            Frame(r, px, PanelFill);
         }
 
         /// <summary>안내 칸(i 아이콘 + 흐린 글).</summary>
@@ -338,9 +405,24 @@ namespace BrambleSong
         /// <summary>키 판(밝은 면 + 아래 그림자 + 바깥 선). 글은 부르는 쪽이 그린다.</summary>
         public static void KeyFaceRect(Rect r, float px, bool hover)
         {
+            if (UiParts.Draw(UiPart.Key, new Rect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px), px))
+            {
+                if (hover) Fill(new Rect(r.x + 2 * px, r.y + 2 * px, r.width - 4 * px, r.height - 5 * px), new Color(1f, 1f, 1f, 0.45f));
+                return;
+            }
             Fill(new Rect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px), Outline);
             Fill(r, KeyShade);
             Fill(new Rect(r.x, r.y, r.width, r.height - 2 * px), hover ? KeyFaceHover : KeyFace);
+        }
+
+        /// <summary>
+        /// 키 안내(키 판 + 짧은 글)가 판 밖(세계·어두운 막 위)에 놓일 때 뒤에 까는 작은 종이. 판 안이면 아무것도 안 그린다.
+        /// 글이 어두운 색이라 바탕이 없으면 밤 화면·막 위에서 안 보인다.
+        /// </summary>
+        public static void HintPlate(Rect r, float px)
+        {
+            if (Event.current == null || Event.current.type != EventType.Repaint || HudZones.OnPanel(r)) return;
+            ThinFrame(new Rect(r.x - 5 * px, r.y - 3 * px, r.width + 10 * px, r.height + 5 * px), px, StripFill);
         }
 
         /// <summary>화면 아래 조작 안내 띠(어두운 바탕 + 위쪽 나무색 선).</summary>
@@ -406,10 +488,12 @@ namespace BrambleSong
         {
             // 테 그림자 8장은 칸 넘침 검사에서 뺀다: 본 글보다 2px씩 비켜 그려서, 칸 끝에 맞춘 글도 "칸넘침"으로 잘못 적혔다
             // (12-17 일지: 테이밍 게이지 "편안함"·"0%", 결과 리본 "길들였어요!"가 판 밖 5px로 수백 줄). 본 글 한 장만 검사한다.
+            // 밝은 글은 어두운 테, 어두운 글은 크림 테: 글과 테가 같은 밝기면 글이 뭉개진다.
+            var edge = InkOn(color) == TextOnDark ? TextOnDark : Outline;
             HudZones.BeginAllowEdge();
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
-                    if (dx != 0 || dy != 0) Label(new Rect(r.x + dx * 2 * px, r.y + dy * 2 * px, r.width, r.height), text, style, Outline);
+                    if (dx != 0 || dy != 0) Label(new Rect(r.x + dx * 2 * px, r.y + dy * 2 * px, r.width, r.height), text, style, edge);
             HudZones.EndAllowEdge();
             Label(r, text, style, color);
         }

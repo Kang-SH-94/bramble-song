@@ -240,7 +240,9 @@ namespace BrambleSong.Village
                     // 드는 것: 이름 칸(90) 오른쪽부터 버튼 앞까지 한 줄
                     float cx = tx + 96 * s;
                     var row = new Rect(cx, card.y + 4 * s, btn.x - cx - 8 * s, 18 * s);
-                    for (int c = 0; c < costs[i].Count; c++) cx = VillageGui.Chip(cx, row, costs[i].Icons[c], costs[i].Texts[c], costs[i].Enough[c]);
+                    // 재료가 많으면(목장 부품까지 다섯) 멜은 뒤로 미루지 않고 글 대신 아이콘 + 수만 적어 버튼 밑으로 들어가지 않게 한다.
+                    bool shortCost = costs[i].Count > 3;
+                    for (int c = 0; c < costs[i].Count; c++) cx = VillageGui.Chip(cx, row, costs[i].Icons[c], shortCost ? costs[i].Counts[c] : costs[i].Texts[c], costs[i].Enough[c]);
                     if (owned[i])
                     {
                         if (VillageGui.Button(btn, upgradeLabel, gradeChecks[i] == UpgradeResult.Done))

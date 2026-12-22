@@ -4,6 +4,7 @@
 //     번쩍임은 넣지 않는다(작업 규칙 10번): 반짝이는 천천히 은은하게 밝아졌다 흐려진다.
 using System.Collections.Generic;
 using BrambleSong.Localization;
+using BrambleSong.Logic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -112,7 +113,7 @@ namespace BrambleSong
             GUI.DrawTextureWithTexCoords(dst, tex, new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
         }
 
-        /// <summary>둥근 글꼴에 그 글의 모든 글자가 있는지(없으면 픽셀 글꼴로 그린다: 중국어 鸮처럼 원래 글꼴에 없는 글자).</summary>
+        /// <summary>둥근 글꼴에 그 글의 모든 글자가 있는지(없으면 본문 글꼴로 그린다: 중국어 鸮처럼 원래 글꼴에 없는 글자).</summary>
         public static bool CanRound(string text)
         {
             var f = LocFonts.RoundCurrent;
@@ -122,12 +123,12 @@ namespace BrambleSong
             return true;
         }
 
-        /// <summary>둥근 글꼴 글 모양. roundOk가 거짓이면(글자가 없으면) 굵은 픽셀 글꼴.</summary>
+        /// <summary>둥근 글꼴 글 모양. roundOk가 거짓이면(글자가 없으면) 굵은 본문 글꼴.</summary>
         public static GUIStyle RoundStyle(int designSize, TextAnchor anchor, bool roundOk)
         {
             var font = LocFonts.RoundCurrent;
             if (!roundOk || font == null) return Hud.Style(designSize <= 20 ? 16 : 20, anchor, true);
-            int px = designSize * Hud.IntScale;
+            int px = Mathf.RoundToInt(designSize * Hud.UiScale);
             int id = px * 100 + (int)anchor;
             GUIStyle st;
             if (!roundStyles.TryGetValue(id, out st))
@@ -148,9 +149,9 @@ namespace BrambleSong
             var band = new Rect(Mathf.Round(window.center.x - rw / 2), window.y - 14 * s, rw, 44 * s);
             // 리본은 일부러 창 위 테에 걸친다: 칸넘침 검사에서 뺀다(작업 규칙 2번, "길들였어요!"가 칸넘침으로 적혔다).
             HudZones.BeginAllowEdge();
-            UiSkin.Frame(band, s, UiSkin.WoodDark);
+            if (!UiParts.Draw(UiPart.Banner, new Rect(band.x - 34 * s, band.y - 10 * s, band.width + 68 * s, band.height + 16 * s), s, 1.4f)) UiSkin.Frame(band, s, UiSkin.WoodDark);
             float drop = (1f - Mathf.Clamp01((t - openSeconds) / 0.25f)) * 8 * s;
-            UiSkin.OutlinedLabel(new Rect(band.x, band.y + 1 * s - drop, band.width, band.height), title, st, UiSkin.Text, s * 0.5f);
+            UiSkin.OutlinedLabel(new Rect(band.x, band.y + 1 * s - drop, band.width, band.height), title, st, UiSkin.TextOnDark, s * 0.5f);
             Sparkle(band.x - 10 * s, band.y + 8 * s, s, t, 0f);
             Sparkle(band.xMax + 10 * s, band.y + 30 * s, s, t, 1.3f);
             Sparkle(band.xMax - 8 * s, band.y - 6 * s, s, t, 2.1f);

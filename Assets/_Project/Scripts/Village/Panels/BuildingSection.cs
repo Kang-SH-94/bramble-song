@@ -94,13 +94,23 @@ namespace BrambleSong.Village
                 var c = new Rect(r.x + SideX * s, y, r.xMax - r.x - SideX * s - 8 * s, CardH * s);
                 VillageGui.Card(c);
                 VillageGui.CardTitle(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, 18 * s), costTitle);
-                float rowH = cost.Count > 0 ? Mathf.Min(20f, 62f / cost.Count) * s : 20 * s;
+                // 네 줄부터는 한 열에 안 들어가서(서로 겹침) 두 열로 나눈다. 두 열이면 이름은 빼고 아이콘 + 수만 적는다.
+                bool twoCols = cost.Count > 3;
+                int rows = twoCols ? (cost.Count + 1) / 2 : cost.Count;
+                float rowH = rows > 0 ? Mathf.Min(20f, 62f / rows) * s : 20 * s;
                 float cy = c.y + 23 * s;
                 float ix = c.x + 8 * s, iw = c.width - 16 * s;
+                float fullX = ix, fullY = cy, colW = twoCols ? (iw - 8 * s) / 2 : iw;
                 for (int i = 0; i < cost.Count; i++)
                 {
+                    if (twoCols)
+                    {
+                        ix = fullX + (i % 2) * (colW + 8 * s);
+                        cy = fullY + i / 2 * rowH;
+                        iw = colW;
+                    }
                     VillageGui.Icon(new Rect(ix, cy + 1 * s, 14 * s, 14 * s), cost.Icons[i], 1);
-                    VillageGui.Label(new Rect(ix + 18 * s, cy, iw - 18 * s, 16 * s), cost.Names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Ink);
+                    if (!twoCols) VillageGui.Label(new Rect(ix + 18 * s, cy, iw - 18 * s, 16 * s), cost.Names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Ink);
                     VillageGui.Label(new Rect(ix + 18 * s, cy, iw - 18 * s, 16 * s), cost.Counts[i], VillageGui.BodySize, TextAnchor.MiddleRight, true, cost.Enough[i] ? VillageGui.Good : VillageGui.Short);
                     if (rowH >= 19 * s) VillageGui.Bar(new Rect(ix + 18 * s, cy + 16 * s, iw - 18 * s, 2 * s), cost.Ratios[i], cost.Enough[i]);
                     cy += rowH;

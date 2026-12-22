@@ -246,7 +246,7 @@ namespace BrambleSong
                         {
                             var b = new Rect(lx + k * (bw + 3 * s), t.y + 57 * s, bw, 6 * s);
                             Hud.Fill(b, UiSkin.Outline);
-                            Hud.Fill(new Rect(b.x + s, b.y + s, b.width - 2 * s, b.height - 2 * s), k < met ? (Color)UiSkin.Accent : new Color32(54, 58, 52, 255));
+                            Hud.Fill(new Rect(b.x + s, b.y + s, b.width - 2 * s, b.height - 2 * s), k < met ? UiSkin.AccentFill : UiSkin.BarEmpty);
                         }
                     }
                     continue;
@@ -259,7 +259,7 @@ namespace BrambleSong
                     var d = new Rect(t.xMax - 14 * s - (zn - z) * 12 * s + 2 * s, t.y + 22 * s, 10 * s, 10 * s);
                     Hud.Fill(d, UiSkin.Outline);
                     Hud.Fill(new Rect(d.x + s, d.y + s, d.width - 2 * s, d.height - 2 * s),
-                        ZoneMemoryRules.IsVisited(save, h, z) ? (Color)UiSkin.Good : new Color32(60, 66, 58, 255));
+                        ZoneMemoryRules.IsVisited(save, h, z) ? UiSkin.Good : UiSkin.BarEmpty);
                 }
                 if (RareHere[i])
                 {
@@ -363,17 +363,17 @@ namespace BrambleSong
                 int state = rowState[z];
                 bool sel = z == Zone && !homeSelected;
                 bool dim = state == RowLockedKnown || state == RowUnknown;
-                Hud.Fill(row, dim ? new Color32(30, 34, 32, 255) : (Color)(sel ? UiSkin.Selected : UiSkin.SectionFill));
+                Hud.Fill(row, sel ? UiSkin.Selected : dim ? UiSkin.BarEmpty : UiSkin.SectionFill);
                 DrawOutline(row, s, sel ? UiSkin.Accent : UiSkin.Line);
                 if (sel) Hud.Fill(new Rect(row.x, row.y, 3 * s, row.height), UiSkin.Accent);
                 // 동그란 지역 점: 가 봄 ✓ 초록, 안 가 봄 빈 칸, 막힘 자물쇠, 모름 ?
                 var dot = new Rect(lineX - 5 * s, y + 14 * s, 12 * s, 12 * s);
                 Hud.Fill(dot, UiSkin.Outline);
                 var inner = new Rect(dot.x + s, dot.y + s, dot.width - 2 * s, dot.height - 2 * s);
-                Color dc = state == RowVisited ? UiSkin.Good : state == RowNew ? UiSkin.Dim : new Color32(80, 80, 72, 255);
+                Color dc = state == RowVisited ? UiSkin.Good : state == RowNew ? UiSkin.Dim : UiSkin.RoleLock;
                 Hud.Fill(inner, dc);
                 var ic = new Rect(inner.x + s, inner.y + s, 8 * s, 8 * s);
-                if (state == RowVisited) UiSkin.Icon(ic, UiIcon.Check, new Color32(30, 50, 30, 255));
+                if (state == RowVisited) UiSkin.Icon(ic, UiIcon.Check, UiSkin.TextOnDark);
                 else if (state == RowLockedKnown) UiSkin.Icon(ic, UiIcon.Lock, new Color32(40, 38, 34, 255));
                 else if (state == RowUnknown) UiSkin.Icon(ic, UiIcon.Question, new Color32(30, 30, 28, 255));
                 float tx = lineX + 16 * s;
@@ -430,7 +430,7 @@ namespace BrambleSong
                 var inner = new Rect(box.x + s, box.y + s, box.width - 2 * s, box.height - 2 * s);
                 if (labis[i] != null)
                 {
-                    Hud.Fill(inner, new Color32(52, 70, 58, 255));
+                    Hud.Fill(inner, UiSkin.PanelFill);
                     DrawSprite(inner, labis[i]);
                 }
                 else
@@ -438,7 +438,7 @@ namespace BrambleSong
                     // 흔적을 읽은 라비는 초록 물음표(그 시간대에 더 잘 나온다).
                     bool traced = i < rowTraced[z].Count && rowTraced[z][i];
                     Hud.Fill(box, traced ? UiSkin.Good : UiSkin.Outline);
-                    Hud.Fill(inner, traced ? new Color32(30, 50, 36, 255) : new Color32(36, 44, 40, 255));
+                    Hud.Fill(inner, traced ? UiSkin.Soft(UiSkin.Good) : UiSkin.BarEmpty);
                     UiSkin.Icon(new Rect(inner.x + 3 * s, inner.y + 3 * s, 8 * s, 8 * s), UiIcon.Question, traced ? UiSkin.Good : UiSkin.Dim);
                 }
                 cx += chip + 2 * s;
@@ -563,7 +563,7 @@ namespace BrambleSong
             float textW = box.width - 20 * s;
             float textH = Hud.TextHeight(storyText, body, textW);
             if (24 * s + textH + 6 * s > box.height) return;
-            Hud.Fill(box, new Color32(30, 40, 35, 255));
+            Hud.Fill(box, UiSkin.NoteFill);
             DrawOutline(box, s, UiSkin.Line);
             UiSkin.Icon(new Rect(box.x + 8 * s, box.y + 8 * s, 8 * s, 8 * s), UiIcon.Leaf, UiSkin.Good);
             UiSkin.Label(new Rect(box.x + 20 * s, box.y + 4 * s, box.width - 28 * s, 16 * s), Hud.Text("map.region.story", "이 지역 이야기"),
@@ -606,17 +606,17 @@ namespace BrambleSong
                 var c1 = Hud.Style(11, TextAnchor.MiddleCenter, true);
                 var c2 = Hud.Style(11, TextAnchor.MiddleCenter);
                 string a = !open ? Hud.Text("map.region.locked_title", "잠긴 곳이에요") : Hud.Text("map.region.no_map", "아직 가 보지 않은 곳이에요");
-                UiSkin.Label(new Rect(mapR.x, mapR.center.y - 18 * s, mapR.width, 18 * s), a, c1, UiSkin.Text);
-                UiSkin.Label(new Rect(mapR.x, mapR.center.y + 2 * s, mapR.width, 18 * s), Hud.Text("map.region.no_map2", "걸으며 찾은 곳이 지도에 그려져요"), c2, UiSkin.Dim);
+                UiSkin.Label(new Rect(mapR.x, mapR.center.y - 18 * s, mapR.width, 18 * s), a, c1, UiSkin.TextOnDark);
+                UiSkin.Label(new Rect(mapR.x, mapR.center.y + 2 * s, mapR.width, 18 * s), Hud.Text("map.region.no_map2", "걸으며 찾은 곳이 지도에 그려져요"), c2, UiSkin.DimOnDark);
             }
             // 범례: 미니맵 아래 한 줄
             float ly = mapR.yMax + 4 * s;
             float lx = r.x + 16 * s;
             var ls = Hud.Style(11);
             lx = Legend(lx, ly, s, UiIcon.Door, UiSkin.Accent, Hud.Text("map.region.legend.path", "길"), ls);
-            lx = Legend(lx, ly, s, UiIcon.Gem, MarkerGem, Hud.Text("map.region.legend.material", "재료"), ls);
+            lx = Legend(lx, ly, s, UiIcon.Gem, UiSkin.WoodLight, Hud.Text("map.region.legend.material", "재료"), ls);
             lx = Legend(lx, ly, s, UiIcon.Note, UiSkin.Accent, Hud.Text("map.region.legend.song", "노래 자리"), ls);
-            lx = Legend(lx, ly, s, UiIcon.Leaf, MarkerLeaf, Hud.Text("map.region.legend.hide", "숨는 곳"), ls);
+            lx = Legend(lx, ly, s, UiIcon.Leaf, UiSkin.Good, Hud.Text("map.region.legend.hide", "숨는 곳"), ls);
             if (IsHere(Theme, Zone) && lx + 60 * s < r.xMax) Legend(lx, ly, s, UiIcon.Pin, UiSkin.Accent, Hud.Text("map.region.here", "내 위치"), ls);
 
             if (!open || state == RowUnknown) return; // 잠긴 테마·모르는 지역은 표를 보이지 않는다
@@ -631,7 +631,7 @@ namespace BrambleSong
                 if (speciesTraced[i])
                 {
                     // 흔적 칸: 초록 테 + 이름 + 별·"흔적 · 밤". 이 지역에서 그 시간대에 더 잘 나온다.
-                    Hud.Fill(c, new Color32(30, 50, 36, 255));
+                    Hud.Fill(c, UiSkin.Soft(UiSkin.Good));
                     DrawOutline(c, s, UiSkin.Good);
                     UiSkin.Label(new Rect(c.x + 6 * s, c.y + 1 * s, c.width - 12 * s, 16 * s), speciesNames[i], nameStyle, UiSkin.Text);
                     UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesStars[i], nameStyle, UiSkin.Accent);
@@ -640,12 +640,12 @@ namespace BrambleSong
                 }
                 if (!speciesMet[i])
                 {
-                    Hud.Fill(c, new Color32(26, 32, 29, 255));
-                    DrawOutline(c, s, new Color32(48, 62, 54, 255));
+                    Hud.Fill(c, UiSkin.BarEmpty);
+                    DrawOutline(c, s, UiSkin.Line);
                     UiSkin.Label(c, "???", Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
                     continue;
                 }
-                Hud.Fill(c, new Color32(34, 48, 41, 255));
+                Hud.Fill(c, UiSkin.PanelFill);
                 DrawOutline(c, s, UiSkin.Line);
                 UiSkin.Label(new Rect(c.x + 6 * s, c.y + 1 * s, c.width - 12 * s, 16 * s), speciesNames[i], nameStyle, UiSkin.Text);
                 UiSkin.Label(new Rect(c.x + 6 * s, c.y + 15 * s, c.width - 12 * s, 16 * s), speciesStars[i], nameStyle, UiSkin.Accent);
@@ -744,12 +744,12 @@ namespace BrambleSong
                 foreach (var p in spec.Nodes)
                     if (ZoneMemoryRules.IsExplored(mem, p.X, p.Y)) Marker(CellRect(r, p.X, p.Y, cell), s, UiIcon.Gem, MarkerGem);
             if (spec.HasSongSpot && ZoneMemoryRules.IsExplored(mem, spec.SongSpot.X, spec.SongSpot.Y))
-                Marker(CellRect(r, spec.SongSpot.X, spec.SongSpot.Y, cell), s, UiIcon.Note, UiSkin.Accent);
+                Marker(CellRect(r, spec.SongSpot.X, spec.SongSpot.Y, cell), s, UiIcon.Note, UiSkin.AccentOnDark);
             if (spec.Exits != null)
                 foreach (var e in spec.Exits)
                 {
                     if (!ZoneMemoryRules.SawExit(mem, e)) continue;
-                    Marker(CellRect(r, e.At.X, e.At.Y, cell), s, e.Locked ? UiIcon.Lock : UiIcon.Door, e.Locked ? UiSkin.Warn : UiSkin.Accent);
+                    Marker(CellRect(r, e.At.X, e.At.Y, cell), s, e.Locked ? UiIcon.Lock : UiIcon.Door, e.Locked ? UiSkin.WarnOnDark : UiSkin.AccentOnDark);
                 }
             if (IsHere(Theme, Zone))
             {
@@ -1044,9 +1044,9 @@ namespace BrambleSong
         {
             switch (level)
             {
-                case DangerLevel.Safe: return new Color(0.6f, 0.9f, 0.6f);
-                case DangerLevel.Normal: return new Color(0.98f, 0.82f, 0.4f);
-                default: return new Color(0.95f, 0.45f, 0.4f);
+                case DangerLevel.Safe: return UiSkin.Good;
+                case DangerLevel.Normal: return UiSkin.Accent;
+                default: return UiSkin.Warn;
             }
         }
 

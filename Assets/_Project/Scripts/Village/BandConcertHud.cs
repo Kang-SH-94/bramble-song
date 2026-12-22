@@ -300,9 +300,9 @@ namespace BrambleSong.Village
             // 카운트다운 4·3·2·1: 박마다 하나씩(박 소리와 같은 시계, BandCountIn).
             int left = BandCountIn.Left(now, concert.StartTime, beat);
             if (left > 0)
-                UiSkin.OutlinedLabel(new Rect(lanes.x - 20 * s, lanes.y + lanes.height * 0.3f, lanes.width + 40 * s, 40 * s), CountDigits[left], Hud.Style(36, TextAnchor.MiddleCenter, true), UiSkin.Accent, s);
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 20 * s, lanes.y + lanes.height * 0.3f, lanes.width + 40 * s, 40 * s), CountDigits[left], Hud.Style(36, TextAnchor.MiddleCenter, true), UiSkin.AccentOnDark, s);
             else if (now < concert.StartTime)
-                UiSkin.OutlinedLabel(new Rect(lanes.x - 40 * s, lanes.y + lanes.height * 0.3f, lanes.width + 80 * s, 24 * s), Hud.Text("band.hud.ready", "준비…"), Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.Accent, s);
+                UiSkin.OutlinedLabel(new Rect(lanes.x - 40 * s, lanes.y + lanes.height * 0.3f, lanes.width + 80 * s, 24 * s), Hud.Text("band.hud.ready", "준비…"), Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.AccentOnDark, s);
 
             // 아래 안내: Esc 멈추기
             VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 22 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
@@ -368,7 +368,7 @@ namespace BrambleSong.Village
                 float fade = 1f - k;
                 var j = concert.LaneHitJudge[lane];
                 bool great = j == BandJudge.Perfect || j == BandJudge.HoldDone;
-                var c = great ? UiSkin.Accent : LaneColor(lane);
+                var c = great ? UiSkin.AccentOnDark : LaneColor(lane);
                 float cx = LaneX(lanes, lane, laneW, s) + laneW / 2;
                 var center = new Vector2(Mathf.Round(cx), judgeY);
 

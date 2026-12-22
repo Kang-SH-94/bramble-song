@@ -445,10 +445,10 @@ namespace BrambleSong
                 Vector2 at = HabitatExits.SignSpot(e);
                 if (Vector2.Distance(player, at) > SignReadRange) continue;
                 var p = root.View.WorldToGui(new Vector3(at.x, at.y + 1.6f, 0));
-                float w = Hud.TextWidth(signLabels[i], st) + 12 * s, h = 16 * s;
+                float w = Hud.TextWidth(signLabels[i], st) + 14 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                     Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
-                Hud.PlainBox(r, 0.8f);
+                Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
         }
@@ -857,7 +857,7 @@ namespace BrambleSong
                 mapHereLang = BrambleSong.Localization.Loc.Current;
                 mapHereText = Hud.Format("map.slot_here", "지금은 {0} · {1}에 있어요", HintText.TimeName(ctrl.Time), ctrl.ZoneName);
             }
-            Hud.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11));
+            UiSkin.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11), UiSkin.TextOnDark);
             var content = new Rect(area.x + 16 * s, area.y + 40 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 40 * s));
             ctrl.MapPanel.Draw(content, s, save, root.Day.NextSlot, ctrl.Time, ShepherdLevelRules.Level(save), null);
             float y = area.yMax - 26 * s;

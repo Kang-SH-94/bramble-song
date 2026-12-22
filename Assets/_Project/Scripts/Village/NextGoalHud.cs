@@ -26,6 +26,7 @@ namespace BrambleSong.Village
 
             var hs = Hud.Style(11, TextAnchor.UpperLeft, true);
             var bs = Hud.Style(11, TextAnchor.UpperLeft);
+            bool wrap = bs.wordWrap;
             bs.wordWrap = true;
             float innerW = (Width - Pad * 2) * s;
             float bodyH = Hud.TextHeight(body, bs, innerW);
@@ -34,7 +35,7 @@ namespace BrambleSong.Village
             hs.normal.textColor = UiSkin.Accent;
             Hud.Label(new Rect(box.x + Pad * s, box.y + Pad * s, innerW, HeadH * s), head, hs);
             Hud.Label(new Rect(box.x + Pad * s, box.y + (Pad + HeadH) * s, innerW, bodyH), body, bs);
-            bs.wordWrap = false;
+            bs.wordWrap = wrap; // 스타일은 여러 화면이 같이 쓴다. 끈 채 두면 레벨 업 판 같은 다른 글이 줄바꿈을 못 해 잘린다.
             return box.yMax;
         }
 

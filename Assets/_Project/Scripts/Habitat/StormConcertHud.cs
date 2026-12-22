@@ -73,7 +73,7 @@ namespace BrambleSong
             var head = RabiPortrait.LastHeadTop;
             float side = RabiPortrait.LastFacesRight ? 1f : -1f;
             BandStageWindows.NoteMark(new Vector2(Mathf.Clamp(head.x + side * 28 * s, inner.x + 10 * s, inner.xMax - 10 * s), Mathf.Max(inner.y + 22 * s, head.y + 6 * s)),
-                (float)(age / BandStageWindows.NoteSeconds), UiSkin.Accent, s);
+                (float)(age / BandStageWindows.NoteSeconds), UiSkin.AccentOnDark, s);
         }
 
         /// <summary>폭풍매의 마음: 맞힌 노트가 쌓여 다 차면 공연이 끝난 뒤 테이밍된다.</summary>
@@ -88,7 +88,7 @@ namespace BrambleSong
             }
             Hud.Box(box, 0.92f);
             UiSkin.Label(new Rect(box.x + 8 * s, box.y + 6 * s, box.width - 16 * s, 16 * s), heartText, Hud.Style(11, TextAnchor.MiddleCenter, true), hits >= need ? UiSkin.Good : UiSkin.Text);
-            Hud.Bar(new Rect(box.x + 12 * s, box.y + 27 * s, box.width - 24 * s, 8 * s), need > 0 ? (float)hits / need : 0f, hits >= need ? UiSkin.Good : UiSkin.Accent);
+            Hud.Bar(new Rect(box.x + 12 * s, box.y + 27 * s, box.width - 24 * s, 8 * s), need > 0 ? (float)hits / need : 0f, hits >= need ? UiSkin.Good : UiSkin.AccentFill);
         }
 
         private void DrawStage(Rect box, BandConcert c, float t, double age, float force, float lightning, float s)
@@ -104,7 +104,7 @@ namespace BrambleSong
             BandStageWindows.SpriteFeet(new Vector2(hx, feet), inner.width * 0.45f, 64 * s, herder[beat]);
             float h = BandStageWindows.SpriteFeet(new Vector2(bx, feet - hop), inner.width * 0.5f, 70 * s, hawk[beat]);
             if (age >= 0 && age < BandStageWindows.NoteSeconds)
-                BandStageWindows.NoteMark(new Vector2(bx + 14 * s, feet - hop - h - 4 * s), (float)(age / BandStageWindows.NoteSeconds), UiSkin.Accent, s);
+                BandStageWindows.NoteMark(new Vector2(bx + 14 * s, feet - hop - h - 4 * s), (float)(age / BandStageWindows.NoteSeconds), UiSkin.AccentOnDark, s);
             BandStageWindows.StageTitle(box, stageText, s);
         }
 

@@ -42,8 +42,8 @@ namespace BrambleSong.Village
         // 이번에 연 결과 창에서 "누른 때·흔들림" 도움말을 이미 알렸는지(OnGUI마다 알리지 않게).
         private bool timingCardAsked;
 
-        private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
-        private static readonly Color HoldColor = new Color32(160, 200, 230, 255);
+        private static readonly Color ComboColor = new Color32(184, 92, 24, 255);
+        private static readonly Color HoldColor = new Color32(52, 104, 140, 255);
         private static readonly Color StampFill = new Color32(60, 48, 34, 255);
 
         private void Open(BandConcert concert, string songLine)
