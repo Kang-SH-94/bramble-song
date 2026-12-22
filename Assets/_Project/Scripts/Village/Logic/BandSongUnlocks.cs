@@ -67,17 +67,29 @@ namespace BrambleSong.Logic
             return null;
         }
 
+        /// <summary>
+        /// "별보다 크게" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호(특별 궁합 번호와 겹치지 않게 다시 쓰지 않는다).
+        /// 퀘스트가 게임에 이어지기 전까지는 공연 테스트 메뉴에서만 칠 수 있다.
+        /// </summary>
+        public const int LouderStarsQuestId = 9;
+
+        /// <summary>퀘스트로 여는 곡이 끝났을 때 FoundSpecialCombos에 적히는 번호.</summary>
+        public static int QuestIdFor(BandSongId song)
+        {
+            return song == BandSongId.LouderStars ? LouderStarsQuestId : StormQuestRules.SongComboId;
+        }
+
         /// <summary>궁합이 아니라 퀘스트로 여는 곡인지(잠긴 곡 버튼 글도 이것으로 나눈다). 퀘스트 스위치를 끄면 처음부터 열린다.</summary>
         public static bool NeedsQuest(BandSongId song)
         {
-            return Enabled && StormQuestRules.Enabled && song == StormQuestRules.Song;
+            return Enabled && (song == BandSongId.LouderStars || (StormQuestRules.Enabled && song == StormQuestRules.Song));
         }
 
         /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
         public static bool IsOpenByCombos(SaveData save, BandSongId song)
         {
             // 폭풍 추격은 퀘스트 성공 때 적는 번호로 연다. 예전에 특별 궁합 4번으로 열어 둔 저장도 같은 번호라 그대로 열려 있다.
-            if (NeedsQuest(song)) return save.FoundSpecialCombos != null && save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId);
+            if (NeedsQuest(song)) return save.FoundSpecialCombos != null && save.FoundSpecialCombos.Contains(QuestIdFor(song));
             return IsOpenByCombos(save, song, Special);
         }
 
@@ -103,6 +115,7 @@ namespace BrambleSong.Logic
             foreach (var sp in Special)
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
             if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
+            if (!save.FoundSpecialCombos.Contains(LouderStarsQuestId)) save.FoundSpecialCombos.Add(LouderStarsQuestId);
             BandSongVersions.OpenAllForTest(save);
         }
 
