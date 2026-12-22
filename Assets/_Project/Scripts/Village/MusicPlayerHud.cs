@@ -10,7 +10,7 @@ namespace BrambleSong.Village
 {
     public sealed class MusicPlayerHud
     {
-        private const float SmallW = 178f, SmallH = 30f, OpenW = 244f, OpenH = 104f, HiddenH = 24f;
+        private const float SmallW = 192f, SmallH = 32f, OpenW = 250f, OpenH = 118f, HiddenH = 26f;
         /// <summary>제목이 칸보다 길 때 흐르는 빠르기(논리 픽셀/초)와 처음·끝에서 쉬는 시간(초).</summary>
         private const float ScrollSpeed = 22f, ScrollRest = 2f;
 
@@ -38,13 +38,13 @@ namespace BrambleSong.Village
             var ks = Hud.Style(11, TextAnchor.MiddleCenter, true);
             string key = PlayInput.KeyName("Music");
             float kw = Mathf.Max(18 * s, Hud.TextWidth(key, ks) + 8 * s);
-            float w = kw + 28 * s;
+            float w = kw + 34 * s;
             var r = new Rect(right - w, y, w, HiddenH * s);
-            Hud.Box(r, 0.75f);
-            PlayerIcons.Draw(new Rect(r.x + 6 * s, r.y + 5 * s, 14 * s, 14 * s), PlayerIcon.Note, player.Playing ? UiSkin.Accent : UiSkin.Dim);
-            var kr = new Rect(r.x + 24 * s, r.y + 3 * s, kw, 18 * s);
-            UiSkin.KeyFaceRect(kr, s, Hover(r));
-            UiSkin.Label(new Rect(kr.x, kr.y - s, kr.width, kr.height), key, ks, UiSkin.KeyText);
+            Panel(r, HiddenH / 2 * s, player.Current);
+            PlayerIcons.Draw(new Rect(r.x + 9 * s, r.y + 6 * s, 14 * s, 14 * s), PlayerIcon.Note, player.Playing || Hover(r) ? UiSkin.PlayerAccent : UiSkin.PlayerText);
+            var kr = new Rect(r.x + 27 * s, r.y + 4 * s, kw, 18 * s);
+            UiSkin.Round(kr, 5 * s, UiSkin.PlayerCardOn);
+            UiSkin.Label(kr, key, ks, UiSkin.PlayerText);
             // 노래가 나오는 중이면 칸을 다시 펴고, 꺼져 있으면 목록 창을 연다.
             if (Clicked(r))
             {
@@ -57,13 +57,13 @@ namespace BrambleSong.Village
         private float DrawSmall(MusicPlayer player, float right, float y, float s, SaveData save)
         {
             var r = new Rect(right - SmallW * s, y, SmallW * s, SmallH * s);
-            Hud.Box(r, 0.8f);
-            Cover(new Rect(r.x + 5 * s, r.y + 5 * s, 28 * s, 20 * s), player);
-            float tx = r.x + 38 * s, tw = r.width - (38 + 26) * s;
-            ScrollText(new Rect(tx, r.y + 4 * s, tw, 16 * s), player.Resting ? restText : title, Hud.Style(11, TextAnchor.MiddleLeft), player.Playing ? UiSkin.Text : UiSkin.Dim, s);
-            Progress(new Rect(tx, r.y + 22 * s, tw, 2 * s), player);
-            var pause = new Rect(r.xMax - 24 * s, r.y + 6 * s, 18 * s, 18 * s);
-            if (IconButton(pause, player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, s, 3)) player.TogglePause();
+            Panel(r, SmallH / 2 * s, player.Current);
+            Cover(new Rect(r.x + 4 * s, r.y + 4 * s, 34 * s, 24 * s), 12 * s, player);
+            float tx = r.x + 45 * s, tw = r.width - (45 + 32) * s;
+            ScrollText(new Rect(tx, r.y + 5 * s, tw, 16 * s), player.Resting ? restText : title, Hud.Style(11, TextAnchor.MiddleLeft), player.Playing ? UiSkin.PlayerText : UiSkin.PlayerDim, s);
+            Progress(new Rect(tx, r.y + 23 * s, tw, 3 * s), player, 0f);
+            var pause = new Rect(r.xMax - 28 * s, r.y + 6 * s, 20 * s, 20 * s);
+            if (IconButton(pause, player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, s, 3, UiSkin.PlayerText)) player.TogglePause();
             else if (Clicked(r)) SetView(save, PlayerView.Open);
             return r.yMax;
         }
@@ -71,34 +71,33 @@ namespace BrambleSong.Village
         private float DrawOpen(MusicPlayer player, float right, float y, float s, SaveData save)
         {
             var r = new Rect(right - OpenW * s, y, OpenW * s, OpenH * s);
-            Hud.Box(r, 0.86f);
-            var cover = new Rect(r.x + 10 * s, r.y + 10 * s, 76 * s, 52 * s);
-            Cover(cover, player);
-            float tx = cover.xMax + 8 * s, tw = r.xMax - 10 * s - tx;
-            // 제목 오른쪽에 접기·숨기기
-            var fold = new Rect(r.xMax - 44 * s, r.y + 8 * s, 16 * s, 16 * s);
-            var hide = new Rect(r.xMax - 26 * s, r.y + 8 * s, 16 * s, 16 * s);
-            ScrollText(new Rect(tx, r.y + 8 * s, fold.x - 4 * s - tx, 17 * s), title, Hud.Style(12, TextAnchor.MiddleLeft, true), UiSkin.Accent, s);
-            UiSkin.Label(new Rect(tx, r.y + 26 * s, tw, 16 * s), player.Resting ? restText : tags, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Dim);
-            var bar = new Rect(tx, r.y + 45 * s, tw, 3 * s);
-            Progress(bar, player);
-            var ts = Hud.Style(10, TextAnchor.MiddleLeft);
-            UiSkin.Label(new Rect(tx, r.y + 49 * s, tw / 2, 14 * s), timeText, ts, UiSkin.Dim);
-            UiSkin.Label(new Rect(tx + tw / 2, r.y + 49 * s, tw / 2, 14 * s), lengthText, Hud.Style(10, TextAnchor.MiddleRight), UiSkin.Dim);
+            Panel(r, 14 * s, player.Current);
+            var cover = new Rect(r.x + 10 * s, r.y + 10 * s, 86 * s, 59 * s);
+            Cover(cover, 7 * s, player);
+            float tx = cover.xMax + 10 * s, tw = r.xMax - 12 * s - tx;
+            var fold = new Rect(r.xMax - 42 * s, r.y + 8 * s, 16 * s, 16 * s);
+            var hide = new Rect(r.xMax - 24 * s, r.y + 8 * s, 16 * s, 16 * s);
+            ScrollText(new Rect(tx, r.y + 9 * s, fold.x - 4 * s - tx, 17 * s), title, Hud.Style(12, TextAnchor.MiddleLeft, true), UiSkin.PlayerText, s);
+            UiSkin.Label(new Rect(tx, r.y + 27 * s, tw, 16 * s), player.Resting ? restText : tags, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.PlayerDim);
+            var bar = new Rect(tx, r.y + 48 * s, tw, 4 * s);
+            Progress(bar, player, 10 * s);
+            UiSkin.Label(new Rect(tx, r.y + 54 * s, tw / 2, 16 * s), timeText, Hud.Style(10, TextAnchor.MiddleLeft), UiSkin.PlayerDim);
+            UiSkin.Label(new Rect(tx + tw / 2, r.y + 54 * s, tw / 2, 16 * s), lengthText, Hud.Style(10, TextAnchor.MiddleRight), UiSkin.PlayerDim);
 
-            float by = r.y + 70 * s, b = 24 * s;
+            float cy = r.y + 93 * s, cx = r.center.x, b = 26 * s;
             var mode = MusicPlayerRules.ModeOf(save);
-            if (IconButton(new Rect(r.x + 10 * s, by, b, b), ModeIcon(mode), s, 5)) SetMode(save, MusicPlayerRules.NextMode(mode));
-            float cx = r.center.x;
-            if (IconButton(new Rect(cx - b * 0.5f - 36 * s, by, b, b), PlayerIcon.Previous, s, 5)) player.Step(-1);
-            if (RoundButton(new Rect(cx - 14 * s, by - 2 * s, 28 * s, 28 * s), player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, s)) player.TogglePause();
-            if (IconButton(new Rect(cx - b * 0.5f + 36 * s, by, b, b), PlayerIcon.Next, s, 5)) player.Step(1);
-            if (IconButton(new Rect(r.xMax - 10 * s - b, by, b, b), PlayerIcon.List, s, 4)) MusicPlayerScreen.TryOpen(save);
-            if (IconButton(fold, PlayerIcon.Fold, s, 2)) SetView(save, PlayerView.Small);
-            if (IconButton(hide, PlayerIcon.Close, s, 3)) SetView(save, PlayerView.Hidden);
+            if (IconButton(Around(cx - 80 * s, cy, b), ModeIcon(mode), s, 5, mode == PlayerMode.InOrder ? UiSkin.PlayerText : UiSkin.PlayerAccent)) SetMode(save, MusicPlayerRules.NextMode(mode));
+            if (IconButton(Around(cx - 42 * s, cy, b), PlayerIcon.Previous, s, 4, UiSkin.PlayerText)) player.Step(-1);
+            var go = Around(cx, cy, 32 * s);
+            RoundFace(go, player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, Hover(go));
+            if (Clicked(go)) player.TogglePause();
+            if (IconButton(Around(cx + 42 * s, cy, b), PlayerIcon.Next, s, 4, UiSkin.PlayerText)) player.Step(1);
+            if (IconButton(Around(cx + 80 * s, cy, b), PlayerIcon.List, s, 5, UiSkin.PlayerText)) MusicPlayerScreen.TryOpen(save);
+            if (IconButton(fold, PlayerIcon.Fold, s, 2, UiSkin.PlayerDim)) SetView(save, PlayerView.Small);
+            if (IconButton(hide, PlayerIcon.Close, s, 3, UiSkin.PlayerDim)) SetView(save, PlayerView.Hidden);
             // 진행 줄은 가늘어서 위아래로 넉넉히 누를 수 있게 한다.
             var e = Event.current;
-            var grab = new Rect(bar.x, bar.y - 4 * s, bar.width, 11 * s);
+            var grab = new Rect(bar.x, bar.y - 5 * s, bar.width, 14 * s);
             if (Clicked(grab)) player.Seek((e.mousePosition.x - bar.x) / bar.width);
             else if (Clicked(cover)) SetView(save, PlayerView.Small);
             else Clicked(r); // 칸 빈 자리를 눌러도 아래 세계가 눌리지 않게
@@ -107,46 +106,47 @@ namespace BrambleSong.Village
 
         // ---------- 그리기 도구 (목록 창과 같이 쓴다) ----------
 
-        public static PlayerIcon ModeIcon(PlayerMode mode)
+        /// <summary>재생 방식 그림. 차례대로일 때는 섞기 그림을 켜지지 않은 색으로 둔다.</summary>
+        public static PlayerIcon ModeIcon(PlayerMode mode) { return mode == PlayerMode.RepeatOne ? PlayerIcon.RepeatOne : PlayerIcon.Shuffle; }
+
+        private static void Panel(Rect r, float radius, BandSongId? song)
         {
-            return mode == PlayerMode.Shuffle ? PlayerIcon.Shuffle : mode == PlayerMode.RepeatOne ? PlayerIcon.RepeatOne : PlayerIcon.InOrder;
+            HudZones.Mark(r); // 안내 창과 말풍선이 이 칸을 비키게
+            UiSkin.RoundPicture(r, radius, PlayerBackdrop.Get(song), Color.white);
         }
 
-        private static void Cover(Rect r, MusicPlayer player)
+        private static void Cover(Rect r, float radius, MusicPlayer player)
         {
-            UiSkin.Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), UiSkin.WoodDark);
-            UiSkin.Fill(r, UiSkin.BarEmpty);
-            PictureCache.DrawCover(r, PictureCache.Get(SongPickerScreen.PictureOf(player.Current.Value)), player.Playing ? Color.white : new Color(0.75f, 0.72f, 0.68f, 1f));
+            UiSkin.Round(r, radius, UiSkin.PlayerCard);
+            UiSkin.RoundPicture(r, radius, PictureCache.Get(SongPickerScreen.PictureOf(player.Current.Value)), player.Playing ? Color.white : new Color(0.7f, 0.7f, 0.74f, 1f));
         }
 
-        private static void Progress(Rect r, MusicPlayer player)
+        /// <summary>진행 줄. knob = 손잡이 지름(0이면 없음).</summary>
+        public static void Progress(Rect r, MusicPlayer player, float knob)
         {
-            UiSkin.Fill(r, UiSkin.BarEmpty);
+            UiSkin.Round(r, r.height / 2, UiSkin.PlayerTrack);
             float v = Mathf.Clamp01((float)(player.Position / MusicPlayerRules.Seconds(player.Current.Value)));
-            UiSkin.Fill(new Rect(r.x, r.y, r.width * v, r.height), UiSkin.AccentFill);
+            if (v > 0f) UiSkin.Round(new Rect(r.x, r.y, Mathf.Max(r.height, r.width * v), r.height), r.height / 2, UiSkin.PlayerAccent);
+            if (knob > 0f) PlayerIcons.Draw(Around(r.x + r.width * v, r.center.y, knob), PlayerIcon.Dot, UiSkin.PlayerAccent);
         }
 
-        /// <summary>바탕 없는 그림 단추. 마우스를 올리면 옅은 판이 깔린다.</summary>
-        private static bool IconButton(Rect r, PlayerIcon icon, float s, float inset)
+        private static Rect Around(float cx, float cy, float size) { return new Rect(cx - size / 2, cy - size / 2, size, size); }
+
+        /// <summary>바탕 없는 그림 단추. 마우스를 올리면 옅은 둥근 판이 깔린다.</summary>
+        private static bool IconButton(Rect r, PlayerIcon icon, float s, float inset, Color color)
         {
             bool hover = Hover(r);
-            if (hover) UiSkin.Fill(r, UiSkin.Selected);
-            PlayerIcons.Draw(new Rect(r.x + inset * s, r.y + inset * s, r.width - 2 * inset * s, r.height - 2 * inset * s), icon, hover ? UiSkin.Accent : UiSkin.Text);
+            if (hover) UiSkin.Round(r, r.width / 2, UiSkin.PlayerCardOn);
+            PlayerIcons.Draw(new Rect(r.x + inset * s, r.y + inset * s, r.width - 2 * inset * s, r.height - 2 * inset * s), icon, hover ? UiSkin.PlayerAccent : color);
             return Clicked(r);
         }
 
         /// <summary>둥근 재생 단추(플레이어에 하나).</summary>
         public static void RoundFace(Rect r, PlayerIcon icon, bool hover)
         {
-            PlayerIcons.Draw(r, PlayerIcon.Dot, hover ? UiSkin.RoleGoHover : UiSkin.RoleGo);
-            float k = r.width * 0.27f;
-            PlayerIcons.Draw(new Rect(r.x + k, r.y + k, r.width - 2 * k, r.height - 2 * k), icon, UiSkin.TextOnDark);
-        }
-
-        private static bool RoundButton(Rect r, PlayerIcon icon, float s)
-        {
-            RoundFace(r, icon, Hover(r));
-            return Clicked(r);
+            PlayerIcons.Draw(r, PlayerIcon.Dot, hover ? UiSkin.PlayerAccentHover : UiSkin.PlayerAccent);
+            float k = r.width * 0.26f;
+            PlayerIcons.Draw(new Rect(r.x + k, r.y + k, r.width - 2 * k, r.height - 2 * k), icon, UiSkin.PlayerInk);
         }
 
         private static bool Hover(Rect r) { return !PauseService.IsPaused && r.Contains(Event.current.mousePosition); }

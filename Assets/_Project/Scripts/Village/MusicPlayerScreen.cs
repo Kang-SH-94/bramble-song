@@ -1,4 +1,4 @@
-// 역할: 음악 플레이어 목록 창. 왼쪽은 가진 노래(누르면 바로 틀고 +로 담기), 오른쪽은 내 재생 목록(차례 바꾸기·빼기), 아래는 지금 듣는 노래와 단추.
+// 역할: 음악 플레이어 목록 창. 왼쪽은 가진 노래(누르면 바로 틀고 +로 담기), 오른쪽은 내 재생 목록(끌어서 차례 바꾸기·빼기), 아래는 지금 듣는 노래와 단추.
 // 붙이는 곳: 없음 (위쪽 칸의 목록 단추나 키(기본 P)로 TryOpen이 UiRoot에 올린다). 규칙은 MusicPlayerRules, 소리는 MusicPlayer.
 // 누르는 자리는 그릴 때 적어 둔 표(zones)로 찾는다: 그린 칸과 눌리는 칸이 어긋날 수 없다(FinderScreen과 같은 방식).
 // 글은 목록·곡이 바뀔 때만 만든다(매 프레임 문자열을 만들지 않게).
@@ -15,12 +15,15 @@ namespace BrambleSong.Village
     public sealed class MusicPlayerScreen : MenuScreen
     {
         // 논리 픽셀(960×540 기준) 배치
-        private const int W = 800, H = 452, KeyBarH = 30, Pad = 16;
-        private const int LeftW = 500, RightW = 256, TopY = 46, GridY = 76, BodyBottom = 374, PlayerH = 56;
-        private const int Columns = 2, CardH = 54, Gap = 6, CardRows = 5, RowH = 24, ListRows = 10;
+        private const int W = 810, H = 468, KeyBarH = 30, Pad = 18, Radius = 18;
+        private const int GridY = 82, GridW = 500, FootH = 75, GridBottom = H - FootH - 6;
+        private const int Columns = 4, CardW = 118, PicH = 79, CardGap = 9, RowPitch = 128, FullRows = 2; // 셋째 줄은 윗부분만 보여 아래에 더 있음을 알린다
+        private const int ListX = W - Pad - 248, ListW = 248, ListY = 44, ListBottom = H - FootH - 12, RowH = 31, RowsY = ListY + 36, ListRows = 9;
+        private const float DragStart = 4f;     // 이만큼(논리 픽셀) 끌어야 옮기기로 본다. 그 전에 떼면 그 곡을 튼다
+        private const float GlideSpeed = 14f;   // 목록이 새 줄로 미끄러지는 빠르기
         private const float RepeatDelay = 0.35f, RepeatEvery = 0.09f; // 다른 메뉴(MenuScreen)와 같은 빠르기
 
-        private enum Zone { Tab, AddAll, Clear, Card, Add, Row, Up, Down, Remove, Mode, Previous, Pause, Next, Seek, Off, Close }
+        private enum Zone { Tab, AddAll, Clear, Card, Add, Row, Remove, Shuffle, RepeatOne, Previous, Pause, Next, Seek, Close }
 
         private struct Spot { public UiRect Rect; public Zone Kind; public int Index; }
 
@@ -31,16 +34,21 @@ namespace BrambleSong.Village
         private static void ResetStatics() { closedFrame = -1; }
 
         private readonly SaveData save;
+        // 끌어서 차례 바꾸기: 누른 줄(-1 = 없음), 누른 곳, 지금 마우스, 놓으면 들어갈 자리
+        private int pressedRow = -1, dropAt;
+        private bool dragging;
+        private Vector2 pressedAt, mouse;
+        private float grabY, scrollY;
         private readonly List<Spot> zones = new List<Spot>();
         private readonly List<BandSongId> library = new List<BandSongId>(), cards = new List<BandSongId>(), locked = new List<BandSongId>(), list = new List<BandSongId>();
-        private readonly List<string> cardNames = new List<string>(), cardTags = new List<string>(), rowNames = new List<string>(), rowNumbers = new List<string>();
+        private readonly List<string> cardNames = new List<string>(), cardTags = new List<string>(), rowNames = new List<string>();
         private readonly GUIContent measure = new GUIContent();
         private int tab, picked, topRow, listTop, heldX, heldY, timeShown = -1;
         private float repeatTimer;
         private bool changed;
         private BandSongId? shown;
-        private string title, tabAll, tabHeart, addAll, clear, listTitle, listSum, emptyList, emptyHeart, idle, off, resting;
-        private string nowName, timeText, lengthText;
+        private string title, tabAll, tabHeart, addAll, clear, listTitle, listSum, emptyList, emptyHeart, idle, resting;
+        private string nowName, nowTags, timeText, lengthText;
         private readonly string[] modeNames = new string[MusicPlayerRules.ModeCount];
         private string keyTab, keyPlay, keyAdd, keyClose, actMove, actTab, actPlay, actAdd, actClose;
 
@@ -85,7 +93,6 @@ namespace BrambleSong.Village
             emptyList = Loc.Get("player.list.empty");
             emptyHeart = Loc.Get("find.none_group");
             idle = Loc.Get("player.idle");
-            off = Loc.Get("player.off");
             resting = Loc.Get("player.resting");
             modeNames[0] = Loc.Get("player.mode.order");
             modeNames[1] = Loc.Get("player.mode.shuffle");
@@ -114,8 +121,8 @@ namespace BrambleSong.Village
             if (tab == 0) MusicPlayerRules.Locked(save, locked);
             cardNames.Clear();
             cardTags.Clear();
-            foreach (var id in cards) { cardNames.Add(StagePanel.SongName(id)); cardTags.Add(SongPickerScreen.TagsOf(id)); }
-            foreach (var id in locked) { cardNames.Add(StagePanel.SongName(id)); cardTags.Add(Loc.Get("player.locked")); }
+            foreach (var id in cards) { cardNames.Add(Fit(StagePanel.SongName(id), CardW)); cardTags.Add(Fit(SongPickerScreen.TagsOf(id), CardW)); }
+            foreach (var id in locked) { cardNames.Add(Fit(StagePanel.SongName(id), CardW)); cardTags.Add(Fit(Loc.Get("player.locked"), CardW)); }
             picked = Mathf.Clamp(picked, 0, Mathf.Max(0, cardNames.Count - 1));
             ClampTop();
         }
@@ -124,11 +131,9 @@ namespace BrambleSong.Village
         {
             MusicPlayerRules.Playlist(save, list);
             rowNames.Clear();
-            rowNumbers.Clear();
             for (int i = 0; i < list.Count; i++)
             {
-                rowNames.Add(StagePanel.SongName(list[i]));
-                rowNumbers.Add((i + 1).ToString());
+                rowNames.Add(Fit(StagePanel.SongName(list[i]), RowNameW));
             }
             int minutes = Mathf.Max(1, Mathf.RoundToInt((float)MusicPlayerRules.TotalSeconds(list) / 60f));
             listSum = list.Count > 0 ? Loc.Format("player.list.sum", list.Count, minutes) : "";
@@ -137,7 +142,7 @@ namespace BrambleSong.Village
 
         private int CardRowCount { get { return (cardNames.Count + Columns - 1) / Columns; } }
 
-        private void ClampTop() { topRow = Mathf.Clamp(topRow, 0, Mathf.Max(0, CardRowCount - CardRows)); }
+        private void ClampTop() { topRow = Mathf.Clamp(topRow, 0, Mathf.Max(0, CardRowCount - FullRows)); }
 
         // ---------- 하는 일 ----------
 
@@ -181,24 +186,44 @@ namespace BrambleSong.Village
                 case Zone.Clear: save.PlayerSongs.Clear(); ListChanged(); break;
                 case Zone.Card: picked = i; PlayCard(i); break;
                 case Zone.Add: picked = i; ToggleCard(i); break;
-                case Zone.Row: player.Play(list[i]); break;
-                case Zone.Up: MusicPlayerRules.Move(save, list[i], -1); ListChanged(); break;
-                case Zone.Down: MusicPlayerRules.Move(save, list[i], 1); ListChanged(); break;
+                case Zone.Row: break; // 누르고 떼기·끌기는 HandleMouse가 따로 본다
                 case Zone.Remove: MusicPlayerRules.Toggle(save, list[i]); ListChanged(); break;
-                case Zone.Mode: MusicPlayerHud.SetMode(save, MusicPlayerRules.NextMode(MusicPlayerRules.ModeOf(save))); changed = true; break;
+                case Zone.Shuffle: ToggleMode(PlayerMode.Shuffle); break;
+                case Zone.RepeatOne: ToggleMode(PlayerMode.RepeatOne); break;
                 case Zone.Previous: player.Step(-1); break;
                 case Zone.Pause: player.TogglePause(); break;
                 case Zone.Next: player.Step(1); break;
                 case Zone.Seek: player.Seek(part); break;
-                case Zone.Off: player.TurnOff(); UiAudio.Play(UiSfx.Back); break;
                 case Zone.Close: Back(); break;
             }
+        }
+
+        private void ToggleMode(PlayerMode mode)
+        {
+            MusicPlayerHud.SetMode(save, MusicPlayerRules.ModeOf(save) == mode ? PlayerMode.InOrder : mode);
+            changed = true;
+        }
+
+        private void Drop()
+        {
+            var song = list[pressedRow];
+            var before = dropAt < list.Count ? list[dropAt] : (BandSongId?)null;
+            EndPress();
+            if (MusicPlayerRules.MoveBefore(save, song, before)) ListChanged();
+        }
+
+        private void EndPress()
+        {
+            pressedRow = -1;
+            dragging = false;
         }
 
         // ---------- 입력 ----------
 
         public override void Tick()
         {
+            if (PauseService.Has(PauseReason.FocusLost)) EndPress(); // 끌던 중에 다른 창으로 가면 손을 놓은 것으로 본다
+            if (dragging && GameInput.Cancel.WasPressedThisFrame()) { EndPress(); return; } // 끌기만 그만둔다
             if (PlayInput.Music || GameInput.Cancel.WasPressedThisFrame()) { Back(); return; }
             if (GameInput.TabPrev.WasPressedThisFrame()) { SetTab(1 - tab); return; }
             if (cardNames.Count == 0) return;
@@ -219,29 +244,64 @@ namespace BrambleSong.Village
             picked = to;
             int row = picked / Columns;
             if (row < topRow) topRow = row;
-            if (row >= topRow + CardRows) topRow = row - CardRows + 1;
+            if (row >= topRow + FullRows) topRow = row - FullRows + 1;
             UiAudio.Play(UiSfx.Move);
         }
 
         public override void HandleMouse(Event e)
         {
             var p = MenuDraw.ToLogical(e.mousePosition);
-            if (e.type == EventType.ScrollWheel)
+            mouse = p;
+            switch (e.type)
             {
-                int d = e.delta.y > 0 ? 1 : -1;
-                if (p.x >= At(Pad + LeftW + Gap, 0, 0, 0).X) listTop = Mathf.Clamp(listTop + d, 0, Mathf.Max(0, list.Count - ListRows));
-                else { topRow += d; ClampTop(); }
-                e.Use();
-                return;
+                case EventType.ScrollWheel:
+                    int d = e.delta.y > 0 ? 1 : -1;
+                    if (p.x >= At(ListX, 0, 0, 0).X) ScrollList(d);
+                    else { topRow += d; ClampTop(); }
+                    e.Use();
+                    break;
+                case EventType.MouseDrag:
+                    if (pressedRow < 0) break;
+                    if (!dragging && (p - pressedAt).magnitude < DragStart) break;
+                    if (!dragging) UiAudio.Play(UiSfx.Move);
+                    dragging = true;
+                    e.Use();
+                    break;
+                case EventType.MouseUp:
+                    if (pressedRow < 0) break;
+                    if (dragging) Drop();
+                    else
+                    {
+                        var song = list[pressedRow];
+                        EndPress();
+                        MusicPlayer.Instance.Play(song);
+                    }
+                    e.Use();
+                    break;
+                case EventType.MouseDown:
+                    bool left = e.button == 0;
+                    e.Use();
+                    if (left) Press(p);
+                    break;
             }
-            if (e.type != EventType.MouseDown) return;
-            bool left = e.button == 0;
-            e.Use();
-            if (!left) return;
+        }
+
+        private void ScrollList(int d) { listTop = Mathf.Clamp(listTop + d, 0, Mathf.Max(0, list.Count - ListRows)); }
+
+        private void Press(Vector2 p)
+        {
+            EndPress();
             for (int i = zones.Count - 1; i >= 0; i--) // 나중에 그린 것이 위에 있다(카드 위 담기 단추)
             {
-                if (!zones[i].Rect.Contains(p.x, p.y)) continue;
-                Do(zones[i].Kind, zones[i].Index, (p.x - zones[i].Rect.X) / zones[i].Rect.W);
+                var z = zones[i];
+                if (!z.Rect.Contains(p.x, p.y)) continue;
+                if (z.Kind == Zone.Row)
+                {
+                    pressedRow = dropAt = z.Index;
+                    pressedAt = p;
+                    grabY = p.y - z.Rect.Y;
+                }
+                else Do(z.Kind, z.Index, (p.x - z.Rect.X) / z.Rect.W);
                 return;
             }
             if (!At(0, 0, W, H).Contains(p.x, p.y)) Back(); // 창 밖을 누르면 닫는다
@@ -250,143 +310,222 @@ namespace BrambleSong.Village
         private void Add(UiRect r, Zone kind, int index = 0) { zones.Add(new Spot { Rect = r, Kind = kind, Index = index }); }
 
         // ---------- 그리기 ----------
+        // 카드 목록은 창 안에 잘라 그린다(GUI.BeginGroup). 그 안에서는 좌표가 칸 왼쪽 위부터라 clip만큼 뺀다.
+
+        private Vector2 clip;
+
+        private Rect S(UiRect r)
+        {
+            var sr = MenuDraw.ToScreen(r);
+            sr.position -= clip;
+            return sr;
+        }
+
+        private void Text(UiRect r, string text, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, int step = 1)
+        {
+            UiSkin.Label(S(r), text, MenuDraw.Style(step, anchor), color);
+        }
 
         public override void Draw()
         {
             zones.Clear();
+            clip = Vector2.zero;
             MenuDraw.Backdrop(MenuDraw.BackdropColor);
-            MenuDraw.Panel(At(0, 0, W, H));
-            MenuDraw.Text(At(Pad + 6, 12, 400, 26), title, MenuDraw.Style(2, TextAnchor.MiddleLeft), UiSkin.Accent);
-            var close = At(W - Pad - 22, 14, 22, 22);
-            IconButton(close, PlayerIcon.Close, 4, Zone.Close, 0);
-            DrawLibrary();
-            DrawPlaylist();
-            DrawPlayer();
+            var win = S(At(0, 0, W, H));
+            HudZones.Mark(win);
+            float px = MenuDraw.Scale;
+            var player = MusicPlayer.Instance;
+            UiSkin.RoundPicture(win, Radius * px, PlayerBackdrop.Get(player.Current), Color.white);
+            Text(At(Pad, 14, 380, 28), title, UiSkin.PlayerText, TextAnchor.MiddleLeft, 2);
+            IconButton(At(W - Pad - 24, 12, 24, 24), PlayerIcon.Close, 5, UiSkin.PlayerText, Zone.Close, 0);
+            DrawLibrary(px);
+            DrawPlaylist(px);
+            DrawPlayer(px);
             DrawKeys();
         }
 
-        private void DrawLibrary()
+        private void DrawLibrary(float px)
         {
             int x = Pad;
-            x = Button(x, TopY, tabAll, tab == 0 ? StageGui.Look.Selected : StageGui.Look.Normal, Zone.Tab, 0);
-            Button(x, TopY, tabHeart, tab == 1 ? StageGui.Look.Selected : StageGui.Look.Normal, Zone.Tab, 1);
-            if (cards.Count > 0) Button(Pad + LeftW - ButtonW(addAll), TopY, addAll, StageGui.Look.Normal, Zone.AddAll, 0);
+            x = Tab(x, tabAll, 0);
+            Tab(x, tabHeart, 1);
+            if (cards.Count > 0) TextButton(Pad + GridW, 48, addAll, Zone.AddAll);
             if (cardNames.Count == 0)
             {
-                MenuDraw.Text(At(Pad, GridY + 100, LeftW, 20), emptyHeart, MenuDraw.Style(1, TextAnchor.MiddleCenter), UiSkin.Dim);
+                Text(At(Pad, GridY + 110, GridW, 20), emptyHeart, UiSkin.PlayerDim, TextAnchor.MiddleCenter);
                 return;
             }
-            int cw = (LeftW - 10 - Gap) / Columns;
-            for (int s = 0; s < CardRows * Columns; s++)
+            // 휠·화살표로 한 줄씩 미끄러진다. 멈춘 프레임 뒤 한꺼번에 튀지 않게 시간은 끝을 둔다.
+            float goal = topRow * RowPitch;
+            scrollY = Mathf.Abs(goal - scrollY) < 0.5f ? goal : Mathf.Lerp(scrollY, goal, Mathf.Min(1f, Time.unscaledDeltaTime * GlideSpeed));
+            const int edge = 5; // 고른 카드의 테가 잘리지 않을 만큼
+            var view = At(Pad - edge, GridY - edge, GridW + edge * 2, GridBottom - GridY + edge);
+            var vr = MenuDraw.ToScreen(view);
+            HudZones.BeginAllowEdge(); // 셋째 줄은 일부러 잘라 그린다
+            GUI.BeginGroup(vr);
+            clip = vr.position;
+            int first = Mathf.Max(0, (int)(scrollY / RowPitch));
+            for (int i = first * Columns; i < cardNames.Count && i < (first + FullRows + 2) * Columns; i++)
             {
-                int i = topRow * Columns + s;
-                if (i >= cardNames.Count) break;
-                DrawCard(At(Pad + s % Columns * (cw + Gap), GridY + s / Columns * (CardH + Gap), cw, CardH), i);
+                var r = At(Pad + i % Columns * (CardW + CardGap), GridY + i / Columns * RowPitch - Mathf.RoundToInt(scrollY), CardW, RowPitch - 10);
+                if (r.Y < view.Bottom) DrawCard(r, i, view, px);
             }
-            Scroll(At(Pad + LeftW - 5, GridY, 4, CardRows * (CardH + Gap) - Gap), topRow, CardRows, CardRowCount);
+            clip = Vector2.zero;
+            GUI.EndGroup();
+            HudZones.EndAllowEdge();
+            Scroll(At(Pad + GridW + 7, GridY, 4, GridBottom - GridY - 6), topRow, FullRows, CardRowCount);
         }
 
-        private void DrawCard(UiRect r, int i)
+        private void DrawCard(UiRect r, int i, UiRect view, float px)
         {
             bool open = i < cards.Count, playing = open && MusicPlayer.Instance.Current == cards[i];
-            if (i == picked) MenuDraw.Fill(new UiRect(r.X - 2, r.Y - 2, r.W + 4, r.H + 4), UiSkin.AccentFill);
-            StageGui.Card(MenuDraw.ToScreen(r), playing ? UiSkin.Selected : UiSkin.NoteFill, UiSkin.Line);
-            SongPickerScreen.DrawPicture(new UiRect(r.X + 4, r.Y + 4, 67, 46), open ? SongPickerScreen.PictureOf(cards[i]) : null, !open);
-            int tx = r.X + 78, tw = r.W - 78 - 32;
-            MenuDraw.Text(new UiRect(tx, r.Y + 9, tw, 17), cardNames[i], MenuDraw.Style(1, TextAnchor.MiddleLeft), !open ? UiSkin.RoleLockText : playing ? UiSkin.Accent : UiSkin.Text);
-            MenuDraw.Text(new UiRect(tx, r.Y + 27, tw, 17), cardTags[i], MenuDraw.Style(1, TextAnchor.MiddleLeft), open ? UiSkin.Dim : UiSkin.RoleLockText);
-            Add(r, Zone.Card, i);
+            var pic = new UiRect(r.X, r.Y, r.W, PicH);
+            var pr = S(pic);
+            if (playing) UiSkin.Round(S(new UiRect(pic.X - 4, pic.Y - 4, pic.W + 8, pic.H + 8)), 11 * px, UiSkin.PlayerAccent);
+            else if (i == picked) UiSkin.Round(S(new UiRect(pic.X - 3, pic.Y - 3, pic.W + 6, pic.H + 6)), 10 * px, UiSkin.PlayerDim);
+            if (playing || i == picked) UiSkin.Round(S(new UiRect(pic.X - 1, pic.Y - 1, pic.W + 2, pic.H + 2)), 9 * px, UiSkin.PlayerBottom);
+            UiSkin.Round(pr, 8 * px, UiSkin.PlayerCard);
+            if (open) UiSkin.RoundPicture(pr, 8 * px, PictureCache.Get(SongPickerScreen.PictureOf(cards[i])), Color.white);
+            else StageGui.Lock(Mathf.Round(pr.center.x - 9 * px), Mathf.Round(pr.center.y - 10 * px), 3, UiSkin.PlayerDim); // 그림이 단서를 흘리지 않게 자물쇠만
+            Text(new UiRect(r.X, pic.Bottom + 4, r.W, 17), cardNames[i], !open ? UiSkin.PlayerDim : playing ? UiSkin.PlayerAccent : UiSkin.PlayerText);
+            Text(new UiRect(r.X, pic.Bottom + 21, r.W, 16), cardTags[i], UiSkin.PlayerDim);
+            AddInside(r, view, Zone.Card, i);
             if (!open) return;
             bool inList = MusicPlayerRules.InList(save, cards[i]);
-            var b = new UiRect(r.Right - 30, r.Y + (r.H - 22) / 2, 22, 22);
-            PlayerIcons.Draw(MenuDraw.ToScreen(b), PlayerIcon.Dot, inList ? UiSkin.RoleSwitchOn : UiSkin.RoleWood);
-            PlayerIcons.Draw(MenuDraw.ToScreen(new UiRect(b.X + 5, b.Y + 5, 12, 12)), inList ? PlayerIcon.Check : PlayerIcon.Plus, inList ? UiSkin.TextOnDark : UiSkin.Text);
-            Add(new UiRect(b.X - 4, r.Y, r.Right - b.X + 4, r.H), Zone.Add, i);
+            var b = new UiRect(pic.Right - 25, pic.Bottom - 25, 20, 20);
+            bool over = Over(b) && view.Contains(mouse.x, mouse.y);
+            PlayerIcons.Draw(S(b), PlayerIcon.Dot, over ? UiSkin.PlayerAccentHover : inList ? UiSkin.PlayerAccent : UiSkin.PlayerChip);
+            PlayerIcons.Draw(S(new UiRect(b.X + 4, b.Y + 4, 12, 12)), inList ? PlayerIcon.Check : PlayerIcon.Plus, over || inList ? UiSkin.PlayerInk : Color.white);
+            AddInside(new UiRect(b.X - 4, b.Y - 4, 28, 28), view, Zone.Add, i);
         }
 
-        private void DrawPlaylist()
+        // 잘려서 안 보이는 부분은 눌리지 않게 보이는 만큼만 적는다.
+        private void AddInside(UiRect r, UiRect view, Zone kind, int index)
         {
-            var box = At(W - Pad - RightW, TopY, RightW, BodyBottom - TopY);
-            StageGui.Card(MenuDraw.ToScreen(box), UiSkin.SectionFill, UiSkin.Line);
-            MenuDraw.Text(new UiRect(box.X + 10, box.Y + 6, 140, 18), listTitle, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Accent);
-            MenuDraw.Text(new UiRect(box.Right - 120, box.Y + 6, 110, 18), listSum, MenuDraw.Style(1, TextAnchor.MiddleRight), UiSkin.Dim);
+            int top = Mathf.Max(r.Y, view.Y), bottom = Mathf.Min(r.Bottom, view.Bottom);
+            if (bottom > top) Add(new UiRect(r.X, top, r.W, bottom - top), kind, index);
+        }
+
+        private const int RowNameW = ListW - 16 - 62 - 24;
+
+        private void DrawPlaylist(float px)
+        {
+            var box = At(ListX, ListY, ListW, ListBottom - ListY);
+            UiSkin.Round(S(box), 12 * px, UiSkin.PlayerCard);
+            Text(new UiRect(box.X + 12, box.Y + 9, 130, 20), listTitle, UiSkin.PlayerText);
+            Text(new UiRect(box.Right - 132, box.Y + 9, 120, 20), listSum, UiSkin.PlayerDim, TextAnchor.MiddleRight);
             if (list.Count == 0)
             {
-                MenuDraw.Wrapped(new UiRect(box.X + 16, box.Y + 110, box.W - 32, 100), emptyList, UiSkin.Dim);
+                // 여러 줄 글은 위에서부터 그린다(메뉴 글 모양은 맞춤을 같이 써서 MenuDraw.Wrapped로만).
+                MenuDraw.Wrapped(new UiRect(box.X + 20, box.Y + 116, box.W - 40, 110), emptyList, UiSkin.PlayerDim);
                 return;
             }
+            if (dragging) UpdateDrop(box);
             for (int s = 0; s < ListRows && listTop + s < list.Count; s++)
             {
                 int i = listTop + s;
-                var r = new UiRect(box.X + 6, box.Y + 28 + s * (RowH + 2), box.W - 18, RowH);
-                bool playing = MusicPlayer.Instance.Current == list[i];
-                MenuDraw.Fill(r, playing ? UiSkin.Selected : UiSkin.NoteFill);
+                var r = RowRect(s);
                 Add(r, Zone.Row, i);
-                if (playing) PlayerIcons.Draw(MenuDraw.ToScreen(new UiRect(r.X + 5, r.Y + 6, 12, 12)), PlayerIcon.Note, UiSkin.Accent);
-                else MenuDraw.Text(new UiRect(r.X + 2, r.Y, 18, r.H), rowNumbers[i], MenuDraw.Style(1, TextAnchor.MiddleCenter), UiSkin.Dim);
-                MenuDraw.Text(new UiRect(r.X + 23, r.Y, r.W - 23 - 58, r.H), rowNames[i], MenuDraw.Style(1, TextAnchor.MiddleLeft), playing ? UiSkin.Accent : UiSkin.Text);
-                if (i > 0) IconButton(new UiRect(r.Right - 56, r.Y + 3, 18, 18), PlayerIcon.Up, 5, Zone.Up, i);
-                if (i < list.Count - 1) IconButton(new UiRect(r.Right - 38, r.Y + 3, 18, 18), PlayerIcon.Down, 5, Zone.Down, i);
-                IconButton(new UiRect(r.Right - 20, r.Y + 3, 18, 18), PlayerIcon.Close, 5, Zone.Remove, i);
+                if (dragging && i == pressedRow) UiSkin.Round(S(r), 7 * px, UiSkin.PlayerCard); // 들어 올린 자리는 비워 둔다
+                else DrawRow(r, i, px, !dragging && Over(r));
             }
-            Scroll(new UiRect(box.Right - 9, box.Y + 28, 4, ListRows * (RowH + 2) - 2), listTop, ListRows, list.Count);
-            int bw = ButtonW(clear);
-            Button(box.Right - 8 - bw - At(0, 0, 0, 0).X, BodyBottom - 30, clear, StageGui.Look.Normal, Zone.Clear, 0);
+            Scroll(new UiRect(box.Right - 7, box.Y + 36, 3, ListRows * RowH - 2), listTop, ListRows, list.Count);
+            if (dragging)
+            {
+                int line = RowRect(dropAt - listTop).Y - 2;
+                UiSkin.Round(S(new UiRect(box.X + 10, line, box.W - 20, 3)), 1.5f * px, UiSkin.PlayerAccent);
+                // 들고 있는 곡은 마우스를 따라온다. 목록 밖으로는 나가지 않는다.
+                int y = Mathf.Clamp(Mathf.RoundToInt(mouse.y - grabY), box.Y + 30, box.Bottom - RowH);
+                var lifted = new UiRect(box.X + 2, y, ListW - 16, RowH - 1);
+                UiSkin.Round(S(new UiRect(lifted.X + 1, lifted.Y + 4, lifted.W, lifted.H)), 7 * px, UiSkin.PlayerChip);
+                UiSkin.Round(S(lifted), 7 * px, UiSkin.PlayerLifted);
+                UiSkin.RoundLine(S(lifted), 7 * px, Mathf.Max(1f, 1.5f * px), UiSkin.PlayerAccent);
+                DrawRow(lifted, pressedRow, px, false);
+            }
+            else TextButton(W - Pad - 12, ListBottom - 27, clear, Zone.Clear);
         }
 
-        private void DrawPlayer()
+        private static UiRect RowRect(int shownIndex) { return At(ListX + 8, RowsY + shownIndex * RowH, ListW - 16, RowH - 2); }
+
+        private void DrawRow(UiRect r, int i, float px, bool over)
+        {
+            bool playing = MusicPlayer.Instance.Current == list[i], held = dragging && i == pressedRow;
+            if (playing && !held) UiSkin.Round(S(r), 7 * px, UiSkin.PlayerCardOn);
+            else if (over) UiSkin.Round(S(r), 7 * px, UiSkin.PlayerCard);
+            PlayerIcons.Draw(S(new UiRect(r.X + 5, r.Y + 8, 13, 13)), PlayerIcon.Grip, held || over ? UiSkin.PlayerAccent : UiSkin.PlayerDim);
+            var pic = S(new UiRect(r.X + 24, r.Y + 4, 30, 21));
+            UiSkin.Round(pic, 4 * px, UiSkin.PlayerCard);
+            UiSkin.RoundPicture(pic, 4 * px, PictureCache.Get(SongPickerScreen.PictureOf(list[i])), Color.white);
+            Text(new UiRect(r.X + 62, r.Y, RowNameW, r.H), rowNames[i], playing ? UiSkin.PlayerAccent : UiSkin.PlayerText);
+            if (over) IconButton(new UiRect(r.Right - 23, r.Y + 5, 19, 19), PlayerIcon.Close, 4, UiSkin.PlayerDim, Zone.Remove, i);
+        }
+
+        // 놓을 자리. 목록 위아래 끝에 대고 있으면 천천히 굴린다.
+        private float nextAutoScroll;
+
+        private void UpdateDrop(UiRect box)
+        {
+            int top = box.Y + 36, bottom = top + ListRows * RowH;
+            if (Time.unscaledTime >= nextAutoScroll && (mouse.y < top || mouse.y > bottom))
+            {
+                nextAutoScroll = Time.unscaledTime + RepeatEvery;
+                ScrollList(mouse.y < top ? -1 : 1);
+            }
+            int shownRows = Mathf.Min(ListRows, list.Count - listTop);
+            dropAt = listTop + Mathf.Clamp(Mathf.RoundToInt((mouse.y - top) / RowH), 0, shownRows);
+        }
+
+        private void DrawPlayer(float px)
         {
             var player = MusicPlayer.Instance;
-            var r = At(Pad, BodyBottom + 8, W - Pad * 2, PlayerH);
-            StageGui.Card(MenuDraw.ToScreen(r), UiSkin.NoteFill, UiSkin.Line);
+            var r = At(0, H - FootH, W, FootH);
+            // 창의 둥근 아래 모서리를 넘지 않게: 둥근 판을 그리고 윗부분은 잘라 낸다.
+            var fr = MenuDraw.ToScreen(r);
+            GUI.BeginGroup(fr);
+            UiSkin.Round(new Rect(0, -Radius * 2 * px, fr.width, fr.height + Radius * 2 * px), Radius * px, UiSkin.PlayerFoot);
+            GUI.EndGroup();
             bool on = player.Current.HasValue;
             if (on && shown != player.Current)
             {
                 shown = player.Current;
-                nowName = StagePanel.SongName(shown.Value);
+                nowName = Fit(StagePanel.SongName(shown.Value), 170);
+                nowTags = SongPickerScreen.TagsOf(shown.Value);
                 lengthText = MusicPlayerHud.TimeText(MusicPlayerRules.Seconds(shown.Value));
                 timeShown = -1;
             }
-            int tx = r.X + 80;
+            int barW = 264, cx = r.X + 433, cy = r.Y + 28;
             if (on)
             {
                 int now = (int)player.Position;
                 if (now != timeShown) { timeShown = now; timeText = MusicPlayerHud.TimeText(now); }
-                SongPickerScreen.DrawPicture(new UiRect(r.X + 5, r.Y + 5, 67, 46), SongPickerScreen.PictureOf(player.Current.Value), false);
-                MenuDraw.Text(new UiRect(tx, r.Y + 8, 210, 18), nowName, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Accent);
-                if (player.Resting) MenuDraw.Text(new UiRect(tx, r.Y + 28, 210, 18), resting, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-                else
-                {
-                    var bar = new UiRect(tx + 34, r.Y + 35, 138, 4);
-                    MenuDraw.Text(new UiRect(tx, r.Y + 28, 32, 18), timeText, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-                    MenuDraw.Text(new UiRect(bar.Right + 6, r.Y + 28, 34, 18), lengthText, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-                    MenuDraw.Fill(bar, UiSkin.BarEmpty);
-                    float v = Mathf.Clamp01((float)(player.Position / MusicPlayerRules.Seconds(shown.Value)));
-                    var full = MenuDraw.ToScreen(bar);
-                    UiSkin.Fill(new Rect(full.x, full.y, full.width * v, full.height), UiSkin.AccentFill);
-                    float k = 10 * MenuDraw.Scale;
-                    PlayerIcons.Draw(new Rect(full.x + full.width * v - k / 2, full.center.y - k / 2, k, k), PlayerIcon.Dot, UiSkin.Accent);
-                    Add(new UiRect(bar.X, bar.Y - 7, bar.W, 18), Zone.Seek);
-                }
+                var pic = S(new UiRect(r.X + Pad, r.Y + 11, 76, 53));
+                UiSkin.Round(pic, 6 * px, UiSkin.PlayerCard);
+                UiSkin.RoundPicture(pic, 6 * px, PictureCache.Get(SongPickerScreen.PictureOf(shown.Value)), Color.white);
+                Text(new UiRect(r.X + 106, r.Y + 18, 170, 19), nowName, UiSkin.PlayerText);
+                Text(new UiRect(r.X + 106, r.Y + 38, 170, 17), player.Resting ? resting : nowTags, UiSkin.PlayerDim);
+                var bar = new UiRect(cx - barW / 2, r.Y + 57, barW, 4);
+                Text(new UiRect(bar.X - 42, bar.Y - 7, 34, 18), timeText, UiSkin.PlayerDim, TextAnchor.MiddleRight);
+                Text(new UiRect(bar.Right + 8, bar.Y - 7, 34, 18), lengthText, UiSkin.PlayerDim);
+                MusicPlayerHud.Progress(S(bar), player, 10 * px);
+                Add(new UiRect(bar.X, bar.Y - 7, bar.W, 18), Zone.Seek);
             }
-            else MenuDraw.Text(new UiRect(r.X + 16, r.Y, 290, r.H), idle, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-
-            int cx = r.X + r.W / 2 + 24, cy = r.Y + r.H / 2;
-            IconButton(new UiRect(cx - 58, cy - 13, 26, 26), PlayerIcon.Previous, 5, Zone.Previous, 0);
-            var pause = new UiRect(cx - 19, cy - 19, 38, 38);
-            MusicPlayerHud.RoundFace(MenuDraw.ToScreen(pause), player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, Over(pause));
+            else
+            {
+                Text(new UiRect(r.X + Pad, r.Y, 260, r.H), idle, UiSkin.PlayerDim);
+                cy = r.Y + r.H / 2;
+            }
+            IconButton(new UiRect(cx - 58, cy - 13, 26, 26), PlayerIcon.Previous, 4, UiSkin.PlayerText, Zone.Previous, 0);
+            var pause = new UiRect(cx - 18, cy - 18, 36, 36);
+            MusicPlayerHud.RoundFace(S(pause), player.Playing || player.Resting ? PlayerIcon.Pause : PlayerIcon.Play, Over(pause));
             Add(pause, Zone.Pause);
-            IconButton(new UiRect(cx + 32, cy - 13, 26, 26), PlayerIcon.Next, 5, Zone.Next, 0);
+            IconButton(new UiRect(cx + 32, cy - 13, 26, 26), PlayerIcon.Next, 4, UiSkin.PlayerText, Zone.Next, 0);
 
-            // 재생 방식: 그림만으로는 뜻을 외워야 해서 이름을 같이 적는다.
+            // 재생 방식: 그림만으로는 뜻을 외워야 해서 지금 방식의 이름을 같이 적는다.
             var mode = MusicPlayerRules.ModeOf(save);
-            var m = new UiRect(cx + 82, cy - 13, 140, 26);
-            bool over = Over(m);
-            StageGui.Card(MenuDraw.ToScreen(m), over ? UiSkin.Selected : UiSkin.SectionFill, UiSkin.Line);
-            PlayerIcons.Draw(MenuDraw.ToScreen(new UiRect(m.X + 8, m.Y + 5, 16, 16)), MusicPlayerHud.ModeIcon(mode), UiSkin.Accent);
-            MenuDraw.Text(new UiRect(m.X + 30, m.Y, m.W - 34, m.H), modeNames[(int)mode], MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Text);
-            Add(m, Zone.Mode);
-            if (on) Button(r.Right - 10 - ButtonW(off) - At(0, 0, 0, 0).X, BodyBottom + 8 + (PlayerH - 24) / 2, off, StageGui.Look.Normal, Zone.Off, 0);
+            int my = r.Y + r.H / 2 - 14;
+            Text(new UiRect(r.Right - Pad - 172, my, 104, 28), modeNames[(int)mode], mode == PlayerMode.InOrder ? UiSkin.PlayerDim : UiSkin.PlayerAccent, TextAnchor.MiddleRight);
+            IconButton(new UiRect(r.Right - Pad - 60, my, 28, 28), PlayerIcon.Shuffle, 5, mode == PlayerMode.Shuffle ? UiSkin.PlayerAccent : UiSkin.PlayerDim, Zone.Shuffle, 0);
+            IconButton(new UiRect(r.Right - Pad - 28, my, 28, 28), PlayerIcon.RepeatOne, 5, mode == PlayerMode.RepeatOne ? UiSkin.PlayerAccent : UiSkin.PlayerDim, Zone.RepeatOne, 0);
         }
 
         private void DrawKeys()
@@ -407,41 +546,59 @@ namespace BrambleSong.Village
 
         // ---------- 그리기 도구 ----------
 
-        private int ButtonW(string label)
+        private int WidthOf(string text)
         {
-            measure.text = label;
-            return Mathf.CeilToInt(MenuDraw.Style(1, TextAnchor.MiddleLeft).CalcSize(measure).x / MenuDraw.Scale) + 42; // 나무 단추 양 끝의 못 자리
+            measure.text = text;
+            return Mathf.CeilToInt(MenuDraw.Style(1, TextAnchor.MiddleLeft).CalcSize(measure).x / MenuDraw.Scale);
         }
 
-        /// <summary>글 단추. 창 안 x·y에 그리고 다음 단추의 x를 돌려준다.</summary>
-        private int Button(int x, int y, string label, StageGui.Look look, Zone kind, int index)
+        /// <summary>칸보다 긴 이름은 끝을 "..."으로 줄인다(목록을 만들 때 한 번).</summary>
+        private string Fit(string text, int width)
         {
-            var r = At(x, y, ButtonW(label), 24);
-            StageGui.Button(MenuDraw.ToScreen(r), label, look);
-            Add(r, kind, index);
-            return x + r.W + 4;
+            if (WidthOf(text) <= width) return text;
+            int n = text.Length - 1;
+            while (n > 1 && WidthOf(text.Substring(0, n).TrimEnd() + "...") > width) n--;
+            return text.Substring(0, n).TrimEnd() + "...";
         }
 
-        private static bool Over(UiRect r)
+        private int Tab(int x, string label, int index)
         {
-            var p = MenuDraw.ToLogical(Event.current.mousePosition);
-            return r.Contains(p.x, p.y);
+            var r = At(x, 47, WidthOf(label) + 2, 24);
+            bool on = tab == index;
+            Text(r, label, on ? UiSkin.PlayerText : Over(r) ? UiSkin.PlayerAccent : UiSkin.PlayerDim);
+            if (on) UiSkin.Round(S(new UiRect(r.X, r.Bottom, r.W, 3)), 1.5f * MenuDraw.Scale, UiSkin.PlayerAccent);
+            Add(new UiRect(r.X - 6, r.Y, r.W + 12, r.H + 4), Zone.Tab, index);
+            return x + r.W + 18;
         }
 
-        private void IconButton(UiRect r, PlayerIcon icon, int inset, Zone kind, int index)
+        /// <summary>글자만 있는 단추. right = 오른쪽 끝(창 안 좌표).</summary>
+        private void TextButton(int right, int y, string label, Zone kind)
+        {
+            int w = WidthOf(label) + 2;
+            var r = At(right - w, y, w, 22);
+            var hit = new UiRect(r.X - 8, r.Y, r.W + 16, r.H);
+            if (Over(hit)) UiSkin.Round(S(hit), 11 * MenuDraw.Scale, UiSkin.PlayerCardOn);
+            Text(r, label, UiSkin.PlayerAccent);
+            Add(hit, kind);
+        }
+
+        private bool Over(UiRect r) { return r.Contains(mouse.x, mouse.y); }
+
+        private void IconButton(UiRect r, PlayerIcon icon, int inset, Color color, Zone kind, int index)
         {
             bool over = Over(r);
-            if (over) MenuDraw.Fill(r, UiSkin.Selected);
-            PlayerIcons.Draw(MenuDraw.ToScreen(new UiRect(r.X + inset, r.Y + inset, r.W - inset * 2, r.H - inset * 2)), icon, over ? UiSkin.Accent : UiSkin.Text);
+            if (over) UiSkin.Round(S(r), r.W / 2f * MenuDraw.Scale, UiSkin.PlayerCardOn);
+            PlayerIcons.Draw(S(new UiRect(r.X + inset, r.Y + inset, r.W - inset * 2, r.H - inset * 2)), icon, over ? UiSkin.PlayerAccent : color);
             Add(r, kind, index);
         }
 
-        private static void Scroll(UiRect t, int top, int rows, int count)
+        private void Scroll(UiRect t, int top, int rows, int count)
         {
             if (count <= rows) return;
-            MenuDraw.Fill(t, UiSkin.BarEmpty);
+            float radius = t.W / 2f * MenuDraw.Scale;
+            UiSkin.Round(S(t), radius, UiSkin.PlayerCard);
             int len = Mathf.Max(16, t.H * rows / count);
-            MenuDraw.Fill(new UiRect(t.X, t.Y + (t.H - len) * top / (count - rows), t.W, len), UiSkin.WoodLight);
+            UiSkin.Round(S(new UiRect(t.X, t.Y + (t.H - len) * top / (count - rows), t.W, len)), radius, UiSkin.PlayerTrack);
         }
     }
 }

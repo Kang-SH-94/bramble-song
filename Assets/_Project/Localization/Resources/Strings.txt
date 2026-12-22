@@ -1848,7 +1848,6 @@ player.list.sum	{0}곡 · {1}분	{0} songs · {1} min	{0}曲 · {1}分	{0}首 ·
 player.list.empty	아직 비어 있어요. 노래 옆의 +를 누르면 담겨요. 비워 두면 가진 노래를 모두 틀어요.	Nothing here yet. Press + next to a song to add it. While empty, all your songs play.	まだ空です。曲の横の＋を押すと入ります。空のままなら持っている曲を全部流します。	还是空的。点歌曲旁的＋即可添加。留空时会播放所有拥有的歌曲。
 player.locked	아직 안 열린 노래	Not unlocked yet	まだ開いていない曲	尚未解锁
 player.idle	듣고 싶은 노래를 눌러 보세요	Pick a song to listen to	聴きたい曲を選んでください	点一首想听的歌吧
-player.off	끄기	Turn off	オフ	关闭
 player.resting	잠시 쉬는 중	Paused for now	ひと休み中	暂时休息中
 player.mode.order	차례대로	In order	順番に	顺序播放
 player.mode.shuffle	섞어 듣기	Shuffle	シャッフル	随机播放

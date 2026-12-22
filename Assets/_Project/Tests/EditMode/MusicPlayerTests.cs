@@ -88,9 +88,14 @@ namespace BrambleSong.Tests
             MusicPlayerRules.AddAll(save, library);
             Assert.AreEqual(library.Count, save.PlayerSongs.Count);
             Assert.AreEqual((int)library[1], save.PlayerSongs[0], "먼저 짠 차례는 그대로");
-            Assert.IsFalse(MusicPlayerRules.Move(save, library[1], -1));
-            Assert.IsTrue(MusicPlayerRules.Move(save, library[1], 1));
-            Assert.AreEqual((int)library[1], save.PlayerSongs[1]);
+            // 끌어다 놓기: 다른 곡 앞, 맨 뒤, 제자리.
+            Assert.IsTrue(MusicPlayerRules.MoveBefore(save, library[1], library[3]));
+            CollectionAssert.AreEqual(new[] { library[0], library[2], library[1], library[3] }, save.PlayerSongs.Take(4).Select(n => (BandSongId)n));
+            Assert.IsFalse(MusicPlayerRules.MoveBefore(save, library[1], library[3]), "이미 그 앞이다");
+            Assert.IsFalse(MusicPlayerRules.MoveBefore(save, library[1], library[1]));
+            Assert.IsTrue(MusicPlayerRules.MoveBefore(save, library[1], null));
+            Assert.AreEqual((int)library[1], save.PlayerSongs.Last());
+            Assert.AreEqual(library.Count, save.PlayerSongs.Distinct().Count(), "옮기다 곡이 사라지거나 겹치면 안 된다");
             Assert.IsFalse(MusicPlayerRules.Toggle(save, library[1]));
             Assert.IsFalse(MusicPlayerRules.InList(save, library[1]));
         }

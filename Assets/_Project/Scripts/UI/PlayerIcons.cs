@@ -1,4 +1,4 @@
-// 역할: 음악 플레이어 단추 그림(재생·멈춤·다음·이전·순서대로·섞기·한 곡 반복·목록·접기·숨기기·더하기·지우기·위·아래). 도형 계산으로 한 번 그려 두고 색을 입혀 쓴다.
+// 역할: 음악 플레이어 단추 그림(재생·멈춤·다음·이전·순서대로·섞기·한 곡 반복·목록·접기·숨기기·더하기·지우기·끌기 손잡이). 도형 계산으로 한 번 그려 두고 색을 입혀 쓴다.
 // 붙이는 곳: 없음 (정적 도구). MusicPlayerHud·MusicPlayerScreen이 부른다.
 // 왜 UiIcon(8×8 픽셀)을 안 쓰나: 단추가 작고 뜻이 비슷한 화살표가 많아 8칸으로는 섞기와 반복이 구분되지 않는다. 새 부드러운 글꼴과도 어울린다.
 using UnityEngine;
@@ -6,14 +6,14 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.UI
 {
-    public enum PlayerIcon { Play = 0, Pause = 1, Next = 2, Previous = 3, InOrder = 4, Shuffle = 5, RepeatOne = 6, List = 7, Fold = 8, Close = 9, Plus = 10, Check = 11, Up = 12, Down = 13, Note = 14, Dot = 15 }
+    public enum PlayerIcon { Play = 0, Pause = 1, Next = 2, Previous = 3, InOrder = 4, Shuffle = 5, RepeatOne = 6, List = 7, Fold = 8, Close = 9, Plus = 10, Check = 11, Up = 12, Down = 13, Note = 14, Dot = 15, Grip = 16 }
 
     public static class PlayerIcons
     {
         private const int Size = 64, Samples = 4;
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static readonly Texture2D[] textures = new Texture2D[16];
+        private static readonly Texture2D[] textures = new Texture2D[17];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() { System.Array.Clear(textures, 0, textures.Length); }
@@ -57,9 +57,9 @@ namespace BrambleSong.UI
         {
             switch (icon)
             {
-                case PlayerIcon.Play: return Tri(x, y, 7, 4, 7, 20, 20, 12);
-                case PlayerIcon.Pause: return Box(x, y, 6, 4.5f, 10, 19.5f) || Box(x, y, 14, 4.5f, 18, 19.5f);
-                case PlayerIcon.Next: return Tri(x, y, 5, 5, 5, 19, 16, 12) || Box(x, y, 16, 5, 19, 19);
+                case PlayerIcon.Play: return RoundTri(x, y, 8, 6, 8, 18, 18, 12, 1.8f);
+                case PlayerIcon.Pause: return Line(x, y, 8, 6, 8, 18, 2.2f) || Line(x, y, 16, 6, 16, 18, 2.2f);
+                case PlayerIcon.Next: return RoundTri(x, y, 6, 7, 6, 17, 13.5f, 12, 1.6f) || Line(x, y, 18, 6.5f, 18, 17.5f, 1.4f);
                 case PlayerIcon.Previous: return Inside(PlayerIcon.Next, 24 - x, y);
                 case PlayerIcon.InOrder: // 고리 화살표: 끝나면 처음부터
                     return Loop(x, y);
@@ -77,6 +77,7 @@ namespace BrambleSong.UI
                 case PlayerIcon.Up: return Tri(x, y, 5, 16.5f, 19, 16.5f, 12, 7.5f);
                 case PlayerIcon.Down: return Tri(x, y, 5, 7.5f, 19, 7.5f, 12, 16.5f);
                 case PlayerIcon.Note: return Disc(x, y, 8, 18, 3.3f) || Disc(x, y, 17.5f, 16, 3.3f) || Box(x, y, 9.6f, 5.5f, 11.3f, 18) || Box(x, y, 19.1f, 3.5f, 20.8f, 16) || Quad(x, y);
+                case PlayerIcon.Grip: return Disc(x, y, 8, 5, 1.9f) || Disc(x, y, 8, 12, 1.9f) || Disc(x, y, 8, 19, 1.9f) || Disc(x, y, 16, 5, 1.9f) || Disc(x, y, 16, 12, 1.9f) || Disc(x, y, 16, 19, 1.9f);
                 default: return Disc(x, y, 12, 12, 11.5f);
             }
         }
@@ -102,6 +103,12 @@ namespace BrambleSong.UI
             float dx = x1 - x0, dy = y1 - y0;
             float t = Mathf.Clamp01(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy));
             return Disc(x, y, x0 + dx * t, y0 + dy * t, half);
+        }
+
+        // 모서리가 둥근 세모: 작은 세모의 세 변을 굵은 선으로 두른다
+        private static bool RoundTri(float x, float y, float ax, float ay, float bx, float by, float cx, float cy, float r)
+        {
+            return Tri(x, y, ax, ay, bx, by, cx, cy) || Line(x, y, ax, ay, bx, by, r) || Line(x, y, bx, by, cx, cy, r) || Line(x, y, cx, cy, ax, ay, r);
         }
 
         private static bool Tri(float x, float y, float ax, float ay, float bx, float by, float cx, float cy)

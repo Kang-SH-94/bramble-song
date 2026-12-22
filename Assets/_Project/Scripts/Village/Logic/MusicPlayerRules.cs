@@ -133,14 +133,16 @@ namespace BrambleSong.Logic
                 if (!InList(save, library[i])) save.PlayerSongs.Add((int)library[i]);
         }
 
-        /// <summary>한 칸 위(-1)나 아래(+1)로 옮긴다. 옮겼으면 true.</summary>
-        public static bool Move(SaveData save, BandSongId id, int direction)
+        /// <summary>곡을 before 앞으로 옮긴다(null = 맨 뒤). 목록 창에서 끌어다 놓을 때. 차례가 바뀌었으면 true.</summary>
+        public static bool MoveBefore(SaveData save, BandSongId id, BandSongId? before)
         {
-            int from = save.PlayerSongs.IndexOf((int)id), to = from + direction;
-            if (from < 0 || to < 0 || to >= save.PlayerSongs.Count) return false;
-            save.PlayerSongs[from] = save.PlayerSongs[to];
-            save.PlayerSongs[to] = (int)id;
-            return true;
+            int from = save.PlayerSongs.IndexOf((int)id);
+            if (from < 0 || before == id) return false;
+            save.PlayerSongs.RemoveAt(from);
+            int to = before.HasValue ? save.PlayerSongs.IndexOf((int)before.Value) : save.PlayerSongs.Count;
+            if (to < 0) to = save.PlayerSongs.Count;
+            save.PlayerSongs.Insert(to, (int)id);
+            return to != from;
         }
 
         public static PlayerMode ModeOf(SaveData save)
