@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·벨벳 셔플·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -70,6 +70,27 @@ namespace BrambleSong.Logic
             var sc = RecordedSong("rainy_teahouse_song", "비 오는 찻집", 84.383, TeahouseBars);
             sc.Swing = 2.0 / 3;
             return sc;
+        }
+
+        /// <summary>
+        /// "벨벳 셔플" (약 111 BPM, 97마디 ≈ 209초). 영어 노래가 있는 펑크. "장터 그루브"(그루브 궁합 곡) 자리를 이어받아 여는 법과 기록은 그대로다.
+        /// 16분 뒷칸이 살짝 끌려(8분의 58% 자리) 노트도 그만큼 늦춘다. 녹음은 박이 일정하도록 아주 조금(1% 안팎) 다듬은 것이다.
+        /// </summary>
+        public static BandScore VelvetShuffleSong()
+        {
+            var sc = RecordedSong("velvet_shuffle_song", "벨벳 셔플", 111.405, VelvetShuffleBars);
+            sc.SixteenthSwing = 0.585;
+            return sc;
+        }
+
+        /// <summary>
+        /// "별보다 크게" (약 127 BPM, 112마디 ≈ 211초). 한국어 노래가 있는 희망찬 K팝. 수줍던 아이가 라비와 친구가 되어 무대에 서는 퀘스트의 곡이다.
+        /// 녹음은 126에서 127.3 BPM으로 아주 천천히 빨라져서, 박이 일정하도록 조금(0.6% 안) 다듬었다.
+        /// 앞의 세 박은 비어 있다. 노래가 마디 둘째 박부터 시작하는 것처럼 어긋나지 않게 마디 첫 박을 맞춘 자리다.
+        /// </summary>
+        public static BandScore LouderStarsSong()
+        {
+            return RecordedSong("louder_stars_song", "별보다 크게", 126.64, LouderStarsBars);
         }
 
         /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>

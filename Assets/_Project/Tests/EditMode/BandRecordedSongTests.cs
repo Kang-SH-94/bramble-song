@@ -101,6 +101,25 @@ namespace BrambleSong.Tests
             }
         }
 
+        [Test]
+        public void FunkSongDelaysOnlyTheSixteenths()
+        {
+            // 8분 자리는 그대로, 16분 뒷칸만 녹음처럼 늦게 울린다.
+            Assert.AreEqual(3, BandSwing.MapSixteenth(3, 0.585), 1e-9);
+            Assert.AreEqual(3.585, BandSwing.MapSixteenth(3.5, 0.585), 1e-9);
+            Assert.AreEqual(4, BandSwing.MapSixteenth(4, 0.585), 1e-9);
+            var chart = ChartOf(BandSongId.MarketGroove, BandDifficulty.Master);
+            int late = 0;
+            for (int i = 0; i < chart.Count; i++)
+            {
+                double inside = chart[i].Step - System.Math.Floor(chart[i].Step + 1e-9);
+                bool delayed = System.Math.Abs(inside - 0.585) < 1e-6;
+                Assert.IsTrue(delayed || System.Math.Abs(inside) < 1e-6, "칸 " + chart[i].Step);
+                if (delayed) late++;
+            }
+            Assert.Greater(late, 50, "마스터에는 16분 뒷칸 노트가 있다");
+        }
+
         private static List<BandChartNote> ChartOf(BandSongId id, BandDifficulty d)
         {
             var song = BandSongBook.Get(id);

@@ -39,6 +39,18 @@ namespace BrambleSong.Logic
 
         public const int OfferCount = 3;
 
+        // ---- 상인이 서는 자리(온 날만). 장터 좌판 오른쪽 옆, 남쪽 길가. 길을 막지 않는지는 PeddlerStandTests가 본다. ----
+        public const float StandX = -13.5f, StandY = -8.25f;
+
+        /// <summary>몸이 막는 것(이웃과 같은 크기). 온 날에만 막힘 목록에 넣는다: 없는 날 보이지 않는 벽이 되지 않게.</summary>
+        public static readonly DecorItem Body = new DecorItem { Kind = DecorKind.Peddler, X = StandX, Y = StandY };
+
+        /// <summary>오늘 상인이 서 있는지. 새 이웃 그림을 끄면 상인 그림이 없으므로 서지 않는다(좌판만).</summary>
+        public static bool StandsBesideStall(int day)
+        {
+            return NewArtRules.NeighborsEnabled && IsHere(day);
+        }
+
         public static bool IsHere(int day)
         {
             return day >= VisitEvery && day % VisitEvery == 0;

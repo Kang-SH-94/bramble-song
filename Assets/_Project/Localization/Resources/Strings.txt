@@ -1013,7 +1013,7 @@ band.song.festival	마을 축제	Village Fair	村祭り	村庄庆典
 band.song.moonlullaby	달빛 자장가	Moonlight Lullaby	月明かりの子守唄	月光摇篮曲
 band.song.forestrun	숲길 달리기	Forest Run	森の小道を駆けて	林间奔跑
 band.song.rainyteahouse	비 오는 찻집	Rainy Tea House	雨の喫茶店	雨天茶馆
-band.song.marketgroove	장터 그루브	Market Groove	市場のグルーヴ	集市律动
+band.song.marketgroove	벨벳 셔플	Velvet Shuffle	ベルベットシャッフル	天鹅绒舞步
 band.song.hillmarch	언덕 위 행진	March on the Hill	丘の上の行進	山丘进行曲
 band.song.homefields	고향 들판	Home Fields	ふるさとの野原	故乡田野
 band.song.roundsong	돌림노래	Round Song	輪唱	轮唱曲
@@ -1027,6 +1027,7 @@ band.song.brambletheme	덤불의 노래	Bramble Song	茂みの歌	灌木之歌
 band.song.dawnrush	새벽 질주	Dawn Rush	夜明けの疾走	黎明疾驰
 band.song.neonfirefly	네온 반딧불	Neon Firefly	ネオンホタル	霓虹萤火
 band.song.skyhigh	하늘 끝까지	Sky High	空の果てまで	直到天际
+band.song.louderstars	별보다 크게	Louder Than Stars	星よりも大きく	比星星更响亮
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
 band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏

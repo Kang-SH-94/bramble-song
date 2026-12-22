@@ -27,6 +27,8 @@ namespace BrambleSong.Logic
         public bool IsRecording { get { return RecordingFile != null; } }
         /// <summary>박의 어디에서 뒷박이 울리는지(BandSwing). 0.5 = 고르게, 2/3 = 재즈처럼 끄는 박.</summary>
         public double Swing = BandSwing.Straight;
+        /// <summary>8분(한 칸)의 어디에서 16분 뒷칸이 울리는지. 0.5 = 고르게, 0.585 = 펑크처럼 살짝 끄는 16분. Swing과 함께 쓰지 않는다.</summary>
+        public double SixteenthSwing = BandSwing.Straight;
         /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>
         public int StemIndex(int part) { return IsRecording ? 0 : part; }
 
@@ -59,7 +61,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
                 all[BandSongId.ForestRun] = Finish(ForestRun());
                 all[BandSongId.RainyTeahouse] = Finish(UseRecordedSongs ? RainyTeahouseSong() : RainyTeahouse());
-                all[BandSongId.MarketGroove] = Finish(MarketGroove());
+                all[BandSongId.MarketGroove] = Finish(UseRecordedSongs ? VelvetShuffleSong() : MarketGroove());
                 all[BandSongId.HillMarch] = Finish(HillMarch());
                 all[BandSongId.HomeFields] = Finish(HomeFields());
                 all[BandSongId.RoundSong] = Finish(RoundSong());
@@ -77,6 +79,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.DawnRush] = Finish(UseRecordedSongs ? DawnRushSong() : DawnRush());
                 all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
                 all[BandSongId.SkyHigh] = Finish(SkyHigh());
+                all[BandSongId.LouderStars] = Finish(LouderStarsSong());
                 if (UseRecordedSongs)
                     foreach (var v in BandSongVersions.Table) all[v.Id] = Finish(StormChaseSong(v.Id));
             }

@@ -34,18 +34,17 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 서 있는 자리(타일, 발밑). 길·문 앞을 막지 않고, 각자 일과 이어진 곳 옆에 선다:
-        /// 보리는 자기 집(남동 무리) 옆, 미루는 북서 갈래 길가, 다온은 북동 갈래 길가, 소소는 목장 문 안쪽.
+        /// 목수 보리는 자기 집안이 지은 무대 옆, 약초꾼 미루는 약초밭 옆, 꼬마 다온은 윗마을 큰 나무 아래 놀이터, 우체부 소소는 광장 게시판 옆.
         /// </summary>
         public static void PositionOf(NeighborId id, out float x, out float y)
         {
             switch (id)
             {
-                // 마을 5판 배치: 내 집 옆과 윗마을 집 사이 빈터에 선다(밑동·문 앞·길을 막지 않고, 몸이 낄 틈을 만들지 않게).
-                case NeighborId.Bori: x = -10.6f; y = -6.6f; return;
-                case NeighborId.Miru: x = -17.6f; y = 2.4f; return;
-                case NeighborId.Daon: x = -5.4f; y = 3.3f; return;
-                // 소소는 목장 문 안쪽, 작업 마당 앞에서 마을 쪽(왼쪽)을 본다.
-                default: x = 10.0f; y = -6.4f; return;
+                // 12-22 사용자: 이웃을 알맞은 자리에. 건물 뒤나 나무에 가리지 않고, 문 앞·길 한가운데를 막지 않게 고른 자리.
+                case NeighborId.Bori: x = 0.1f; y = -1.9f; return;
+                case NeighborId.Miru: x = -20.6f; y = 3.3f; return;
+                case NeighborId.Daon: x = -13.4f; y = 5.7f; return;
+                default: x = -10.3f; y = -3.5f; return;
             }
         }
 

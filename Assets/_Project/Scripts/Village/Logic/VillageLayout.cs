@@ -415,20 +415,45 @@ namespace BrambleSong.Logic
         // ---- 고정 소품(우물·가로등·꽃밭) ----
 
         /// <summary>마을에 늘 서 있는 소품. 장식(VillageDecor)과 달리 씨앗과 상관없이 같은 자리다. 가로등은 길 모퉁이마다(밤에 구획이 보이게).</summary>
-        public static readonly DecorItem[] Props =
+        public static readonly DecorItem[] Props = BuildProps();
+
+        private static DecorItem[] BuildProps()
         {
-            new DecorItem { Kind = DecorKind.Tree, X = PlazaX, Y = PlazaY + 0.2f },   // 광장 가운데 큰 나무(마을의 표지)
-            new DecorItem { Kind = DecorKind.Well, X = -9.2f, Y = 3.1f },              // 북동 무리 앞 우물
-            new DecorItem { Kind = DecorKind.Lamp, X = -14f, Y = -6.5f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -9.6f, Y = -6.5f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -7.1f, Y = -4.3f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -16.9f, Y = -4.3f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -16.6f, Y = 1.0f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -7.4f, Y = 1.0f },
-            new DecorItem { Kind = DecorKind.Lamp, X = -10.6f, Y = -12.7f },
-            new DecorItem { Kind = DecorKind.Lamp, X = 1.4f, Y = -5.1f },
-            new DecorItem { Kind = DecorKind.FlowerBed, X = -16.4f, Y = -9.6f },
-        };
+            var list = new List<DecorItem>
+            {
+                // 광장 가운데 큰 나무(마을의 표지). 새 화풍은 마을 숲 나무와 다른 넓은 나무를 쓴다.
+                new DecorItem { Kind = NewArtRules.VillageEnabled ? DecorKind.BigTree : DecorKind.Tree, X = PlazaX, Y = PlazaY + 0.2f },
+                new DecorItem { Kind = DecorKind.Well, X = -9.2f, Y = 3.1f },              // 북동 무리 앞 우물
+                new DecorItem { Kind = DecorKind.Lamp, X = -14f, Y = -6.5f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -9.6f, Y = -6.5f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -7.1f, Y = -4.3f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -16.9f, Y = -4.3f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -16.6f, Y = 1.0f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -7.4f, Y = 1.0f },
+                new DecorItem { Kind = DecorKind.Lamp, X = -10.6f, Y = -12.7f },
+                new DecorItem { Kind = DecorKind.Lamp, X = 1.4f, Y = -5.1f },
+                new DecorItem { Kind = DecorKind.FlowerBed, X = -16.4f, Y = -9.6f },
+            };
+            // 새 화풍 시안(12-22 사용자 확정)에 있던 살림살이. 옛 그림에는 없어 새 그림을 켰을 때만 놓는다.
+            // 길·문 앞·좁은 틈을 만들지 않는 자리만 골랐다(VillageRoominessTests가 지킨다).
+            if (NewArtRules.VillageEnabled)
+            {
+                list.Add(new DecorItem { Kind = DecorKind.BigTree, X = -14.8f, Y = 6.7f });   // 윗마을 놀이터 나무(다온 자리)
+                list.Add(new DecorItem { Kind = DecorKind.Bench, X = -11.7f, Y = 5.3f });
+                list.Add(new DecorItem { Kind = DecorKind.Bench, X = -14.3f, Y = -1.7f });      // 광장 양쪽
+                list.Add(new DecorItem { Kind = DecorKind.Bench, X = -9.7f, Y = -1.7f });
+                list.Add(new DecorItem { Kind = DecorKind.Planter, X = -3.3f, Y = -8.3f });   // 보리네와 부화장 사이
+                list.Add(new DecorItem { Kind = DecorKind.Planter, X = -17.4f, Y = 6.2f });   // 미루네 옆
+                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -20f, Y = -10.2f });   // 내 집 앞뜰
+                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -19f, Y = -10.2f });
+                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -18f, Y = -10.2f });
+                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -15.7f, Y = -11.9f });  // 텃밭: 내 집, 보리네, 약초밭(미루), 다온네
+                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -7.6f, Y = -11.7f });
+                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -22.9f, Y = 2.7f });
+                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -1.6f, Y = 2.6f });
+            }
+            return list.ToArray();
+        }
 
         public static TileRect Footprint(VillageSpot spot)
         {

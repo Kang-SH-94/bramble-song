@@ -7,13 +7,47 @@ namespace BrambleSong.Logic
     public static class NewArtRules
     {
         /// <summary>숲속 빈터 바닥·물건을 새 화풍으로.</summary>
+        // 12-22 사용자: 6판(구역마다 한 장으로 구운 바닥, 겹침 없는 나무·울타리) "그대로 진행" → 다시 켠다.
         public static readonly bool GladeEnabled = true;
+
+        /// <summary>구역 바닥을 한 장 그림(길·숲·울타리·꽃까지 구운 것)으로 그리는 서식지·구역 수. 그림은 Resources/NewArt/glade_bg_z&lt;구역&gt;.bytes.</summary>
+        public const int BakedGladeZones = 3;
+        // 미리 만든 이름(부를 때 문자열을 합치지 않게, 작업 규칙 1번)
+        private static readonly string[] BakedKeys = { "glade_bg_z0", "glade_bg_z1", "glade_bg_z2" };
+
+        /// <summary>
+        /// 이 구역을 구운 바닥 한 장으로 그릴 때 그 그림 이름, 아니면 null(칸마다 칠하는 옛 방식).
+        /// 구운 그림은 구역 모양(칸 지도)에 맞춰 그렸다: 구역 모양은 서식지·구역 번호로 늘 같다(ZoneRules.BuildMap 씨앗).
+        /// </summary>
+        public static string BakedZoneKey(bool glade, bool zoneMap, int zone)
+        {
+            if (!GladeEnabled || !glade || !zoneMap || zone < 0 || zone >= BakedGladeZones) return null;
+            return BakedKeys[zone];
+        }
+
+        /// <summary>
+        /// 구운 바닥 위에 배치 물건(나무·바위·갈대·꽃)을 따로 놓을지. 막힌 벽 칸의 숲·덤불은 바닥에 이미 그렸으니 놓지 않고,
+        /// 트인 땅·길 위에 놓인 나무·바위(막는 물건)만 따로 놓는다(바닥에는 안 그렸다).
+        /// </summary>
+        public static bool DrawPropOverBaked(bool onWallCell) { return !onWallCell; }
         /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
         public static readonly bool ShepherdEnabled = true;
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
         public static readonly bool LabiEnabled = true;
+        /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
+        public static readonly bool NeighborsEnabled = true;
+        public const string NeighborPrefix = "neighbor.";
+        /// <summary>마을 땅·집·나무·울타리를 새 화풍으로(12-22 사용자 확정 시안). 끄면 옛 그림과 옛 소품 배치로 돌아간다.</summary>
+        public static readonly bool VillageEnabled = true;
+        public const string VillagePrefix = "village.", BuildingPrefix = "building.";
+        /// <summary>마을 땅 한 장(길·개울·연못·물건 그림자까지 구운 것). 배치 표(VillageLayout)로 그렸으니 배치가 바뀌면 다시 굽는다.</summary>
+        public const string VillageBackdrop = "village_bg";
+        /// <summary>이웃 숨쉬기 장 수와 빠르기. 새 그림은 4장(숨쉬기 + 다온 바람개비·소소 목도리), 옛 그림은 2장. 숨 한 번 길이(1초)는 같다.</summary>
+        public static int NeighborIdleFrames { get { return NeighborsEnabled ? 4 : 2; } }
+        public static float NeighborIdleFps { get { return NeighborsEnabled ? 4f : 2f; } }
+
         /// <summary>새 그림(옆·앞·뒤 서 있는 그림 한 장씩)이 준비된 라비.</summary>
-        public static readonly string[] NewLabi = { "fox", "sheep", "hawk" };
+        public static readonly string[] NewLabi = { "fox", "sheep", "hawk", "mouse", "bird", "squirrel", "moth", "butterfly", "hedgehog", "owl" };
         public const string MonsterPrefix = "monster.";
 
         public const string GladePrefix = "habitat.glade.";
@@ -34,6 +68,9 @@ namespace BrambleSong.Logic
             if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
                 return has(key) ? key : null;
             if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
+            if (key.StartsWith(VillagePrefix, System.StringComparison.Ordinal) || key.StartsWith(BuildingPrefix, System.StringComparison.Ordinal))
+                return VillageEnabled && has(key) ? key : null;
+            if (key.StartsWith(NeighborPrefix, System.StringComparison.Ordinal)) return NeighborsEnabled && has(key) ? key : null;
             if (!ShepherdEnabled) return null;
             string b = key.StartsWith(MaleBase, System.StringComparison.Ordinal) ? MaleBase
                 : key.StartsWith(FemaleBase, System.StringComparison.Ordinal) ? FemaleBase : null;
