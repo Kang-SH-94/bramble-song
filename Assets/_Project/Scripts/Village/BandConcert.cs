@@ -31,6 +31,7 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("노트를 놓치면 내는 낮은 \"툭\" 소리 크기(0~1). 한 프레임에 여럿 놓쳐도 한 번만")] private float missVolume = 0.35f;
         [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡은 이미 다 울리므로 내가 쳤다는 손맛만 더한다")] private float hitTapVolume = 0.5f;
         [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다. 0.2는 곡이 너무 작아진다는 소감")] private float stemMissLevel = 0.55f;
+        [SerializeField, Tooltip("노래가 있는 녹음 곡에서 노트를 놓치면 곡 전체를 이 배율로 줄인다. 노래까지 같이 작아지므로 살짝만")] private float recordingMissLevel = 0.75f;
 
         public Phase State { get; private set; }
         public BandSong Song { get; private set; }
@@ -276,7 +277,8 @@ namespace BrambleSong.Village
                 musicSync.Reset();
                 AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime, 1f);
                 // 꾸미기: 라비가 없는 파트 중 끈 것은 무대 반주를 빼고 조용히(BandSongStyleRules). 라비가 선 파트는 늘 울린다.
-                for (int p = 0; p < BandRules.PartCount; p++)
+                // 녹음 곡은 갈래가 하나뿐이라 파트별로 줄이지 않는다.
+                for (int p = 0; p < BandRules.PartCount && !score.IsRecording; p++)
                 {
                     bool seated = false;
                     for (int i = 0; i < arranged.Count && !seated; i++) seated = (int)arranged[i].Part == p;
@@ -431,23 +433,24 @@ namespace BrambleSong.Village
         private void UpdateStems()
         {
             var missed = Session.MissedSources;
+            float missLevel = score.IsRecording ? recordingMissLevel : stemMissLevel;
             if (missed.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
             LogMisses();
             for (int i = 0; i < missed.Count; i++)
             {
-                int p = (int)arranged[missed[i]].Part;
+                int p = score.StemIndex((int)arranged[missed[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
-                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
+                AudioService.SetBandStemVolume(p, stemVolume * missLevel);
             }
             missed.Clear();
             var broken = Session.BrokenHolds;
             for (int i = 0; i < broken.Count; i++)
             {
-                int p = (int)arranged[broken[i]].Part;
+                int p = score.StemIndex((int)arranged[broken[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
-                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
+                AudioService.SetBandStemVolume(p, stemVolume * missLevel);
             }
             broken.Clear();
             var hits = Session.HitSources;
@@ -467,7 +470,7 @@ namespace BrambleSong.Village
                     string key = Session.LastJudge == BandJudge.Perfect ? SoundKeys.BandHitPerfect : SoundKeys.BandHit;
                     AudioService.ScheduleSfx(key, dsp, hitTapVolume);
                 }
-                int p = (int)n.Part;
+                int p = score.StemIndex((int)n.Part);
                 if (!stemDucked[p]) continue;
                 stemDucked[p] = false;
                 AudioService.SetBandStemVolume(p, stemVolume);

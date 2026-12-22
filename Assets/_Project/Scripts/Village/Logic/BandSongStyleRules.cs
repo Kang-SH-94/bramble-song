@@ -30,7 +30,14 @@ namespace BrambleSong.Logic
         /// <summary>꾸밀 수 있는 곡인지: 완성곡(파트 갈래가 있는 곡)이고 열려 있어야 한다.</summary>
         public static bool CanCustomize(SaveData save, BandSongId song)
         {
-            return Enabled && BandScoreBook.Get(song) != null && BandSongBook.IsUnlocked(save, song);
+            return Enabled && BandScoreBook.Get(song) != null && !IsFixed(song) && BandSongBook.IsUnlocked(save, song);
+        }
+
+        /// <summary>꾸밀 수 없는 곡(녹음 곡: 소리가 한 파일이라 파트를 끄거나 음색을 바꿀 수 없다). 예전에 저장한 꾸밈도 쓰지 않는다.</summary>
+        public static bool IsFixed(BandSongId song)
+        {
+            var score = BandScoreBook.Get(song);
+            return score != null && score.IsRecording;
         }
 
         public static BandSongStyle Find(SaveData save, BandSongId song)
@@ -44,7 +51,7 @@ namespace BrambleSong.Logic
         /// <summary>무대 반주 파트를 끈 상태로 골랐는지(라비가 섰는지와 상관없이 고른 값).</summary>
         public static bool IsMuted(SaveData save, BandSongId song, BandPart part)
         {
-            if (!Enabled) return false;
+            if (!Enabled || IsFixed(song)) return false;
             var st = Find(save, song);
             return st != null && (st.MutedParts & (1 << (int)part)) != 0;
         }
@@ -79,7 +86,7 @@ namespace BrambleSong.Logic
         /// <summary>파트의 음색 번호(0 = 곡 그대로).</summary>
         public static int Tone(SaveData save, BandSongId song, BandPart part)
         {
-            if (!Enabled) return 0;
+            if (!Enabled || IsFixed(song)) return 0;
             var st = Find(save, song);
             int p = (int)part;
             if (st == null || st.Tones == null || p >= st.Tones.Count) return 0;
@@ -109,7 +116,7 @@ namespace BrambleSong.Logic
         /// <summary>끈 파트 비트(꾸미기 없는 곡이면 0). 미리 듣기처럼 저장을 모르는 곳에 넘길 때 쓴다.</summary>
         public static int MutedMask(SaveData save, BandSongId song)
         {
-            if (!Enabled) return 0;
+            if (!Enabled || IsFixed(song)) return 0;
             var st = Find(save, song);
             return st != null ? st.MutedParts : 0;
         }

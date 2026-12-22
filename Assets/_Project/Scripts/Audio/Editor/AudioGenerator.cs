@@ -38,6 +38,7 @@ namespace BrambleSong.Audio.Editor
             {
                 categoryByFile = new Dictionary<string, SoundCategory>();
                 foreach (var e in SoundBank.All()) categoryByFile[SoundBank.FileName(e.Key)] = e.Category;
+                foreach (var r in SoundBank.Recordings()) categoryByFile[SoundBank.FileName(r.Key)] = SoundCategory.BandRecording;
             }
             return categoryByFile.TryGetValue(fileName, out category);
         }
@@ -111,6 +112,7 @@ namespace BrambleSong.Audio.Editor
                     {
                         if (!keep.Contains(Path.GetFileName(file))) AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
                     }
+                    written += CopyRecordings();
                 }
                 finally
                 {
@@ -127,6 +129,34 @@ namespace BrambleSong.Audio.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
+        }
+
+        /// <summary>
+        /// 녹음으로 받은 공연 곡(Assets 밖 SongRecordings)을 결과물 폴더로 복사한다. 새로 쓴 파일 수를 돌려준다.
+        /// 왜 복사하나: 결과물 폴더에 두면 가져오기 설정(AudioImportRules)을 코드가 정하고, PC마다 다른 .meta가 git 변경 목록에 뜨지 않는다.
+        /// </summary>
+        private static int CopyRecordings()
+        {
+            int written = 0;
+            var keep = new HashSet<string>();
+            foreach (var r in SoundBank.Recordings())
+            {
+                string from = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SongRecordings", r.Value));
+                string to = OutputFolder + "/" + SoundBank.FileName(r.Key) + Path.GetExtension(r.Value);
+                keep.Add(Path.GetFileName(to));
+                if (!File.Exists(from))
+                {
+                    Debug.LogWarning("[Audio] 녹음 곡 파일이 없어요: " + from);
+                    continue;
+                }
+                var data = File.ReadAllBytes(from);
+                if (File.Exists(to) && SameBytes(to, data)) continue;
+                File.WriteAllBytes(to, data);
+                written++;
+            }
+            foreach (var file in Directory.GetFiles(OutputFolder, "*.ogg"))
+                if (!keep.Contains(Path.GetFileName(file))) AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
+            return written;
         }
 
         private static bool SameBytes(string path, byte[] data)

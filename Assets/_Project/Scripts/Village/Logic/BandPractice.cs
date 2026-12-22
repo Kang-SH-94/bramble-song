@@ -19,11 +19,14 @@ namespace BrambleSong.Logic
         public const int MaxSingleBarCells = 16;
         /// <summary>긴 곡의 칸 하나 = 네 마디(가락 한 토막). 곡의 부분(도입·가·나…)이 모두 네 마디의 배수라 칸 경계가 딱 맞는다.</summary>
         public const int LongSongBarsPerCell = 4;
+        /// <summary>네 마디씩 나눠도 무대 창 한 줄(20칸)을 넘는 아주 긴 곡(노래가 있는 녹음 곡)은 여덟 마디씩 묶는다.</summary>
+        public const int VeryLongSongBars = 80, VeryLongSongBarsPerCell = 8;
 
-        /// <summary>연습 탭 칸 하나가 몇 마디인지. 짧은 곡은 1, 긴 곡은 4.</summary>
+        /// <summary>연습 탭 칸 하나가 몇 마디인지. 짧은 곡은 1, 긴 곡은 4, 아주 긴 곡은 8.</summary>
         public static int BarsPerCell(BandSong song)
         {
-            return BarCount(song) > MaxSingleBarCells ? LongSongBarsPerCell : 1;
+            int bars = BarCount(song);
+            return bars > VeryLongSongBars ? VeryLongSongBarsPerCell : bars > MaxSingleBarCells ? LongSongBarsPerCell : 1;
         }
 
         /// <summary>연습 탭 칸 수(끝 맺음이 한 마디뿐이어도 칸 하나).</summary>
