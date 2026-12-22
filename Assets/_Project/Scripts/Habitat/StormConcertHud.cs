@@ -47,7 +47,7 @@ namespace BrambleSong
             if (sky == null || c.State != BandConcert.Phase.Playing) return;
             var lanes = BandConcertHud.LanesRect(c, view, s);
             float left = CalmCabinet.OuterLeft(lanes, s) - CabinetGap * s, right = CalmCabinet.OuterRight(lanes, s) + CabinetGap * s;
-            float y = view.y + BandStageWindows.TopY * s, h = BandStageWindows.WindowHeight * s;
+            float y = view.y + (BandStageWindows.TopY + BandConcertHud.LyricExtra(c)) * s, h = BandStageWindows.WindowHeight * s;
             double t = c.SongTime;
             double age = t - c.SeatLastSound[0];
             // 곡이 갈수록 비바람이 거세진다. 마지막에 마음을 다 얻으면 창 하늘이 개기 시작한다.

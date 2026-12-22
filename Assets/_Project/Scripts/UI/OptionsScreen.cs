@@ -191,6 +191,20 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
+                LabelKey = "options.lyrics",
+                Value = () => Data.ShowLyrics ? onText : offText,
+                Step = d => { Data.ShowLyrics = !Data.ShowLyrics; Commit(); },
+                NoteKey = "options.lyrics.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyrictrans",
+                Value = () => Data.ShowLyricTranslation ? onText : offText,
+                Step = d => { Data.ShowLyricTranslation = !Data.ShowLyricTranslation; Commit(); },
+                NoteKey = "options.lyrictrans.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.tutorial",
                 Value = () => Data.ShowTutorial ? onText : offText,
                 Step = d => { Data.ShowTutorial = !Data.ShowTutorial; Commit(); },

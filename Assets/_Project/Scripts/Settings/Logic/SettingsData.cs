@@ -57,6 +57,11 @@ namespace BrambleSong.Logic
         /// <summary>무대를 지은 뒤 박자 맞춰 보기를 한 번 띄웠는지(StageCalibrationRules). 끝에 덧붙인 칸이라 옛 설정 파일은 false로 읽혀, 이미 맞춰 본 사람도 무대에서 한 번 더 맞춘다.</summary>
         public bool StageCalibrationAsked;
 
+        /// <summary>노래에 맞춰 가사 한 줄을 보일지(공연 화면·무대 창 미리 듣기). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool ShowLyrics = true;
+        /// <summary>노래가 게임 언어와 다를 때 번역 줄도 보일지. ShowLyrics가 꺼져 있으면 뜻이 없다.</summary>
+        public bool ShowLyricTranslation = true;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();

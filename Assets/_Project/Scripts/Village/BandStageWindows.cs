@@ -47,7 +47,7 @@ namespace BrambleSong.Village
             lastSongTime = t;
             int spot = spotlight.Update(t, c.SeatLastSound, parts, count);
 
-            float y = view.y + TopY * s;
+            float y = view.y + (TopY + BandConcertHud.LyricExtra(c)) * s;
             float rightAvail = view.xMax - EdgeGap * s - (cabinetRight + CabinetGap * s);
             float rw = Mathf.Min(StageWidth * s, rightAvail);
             if (rw >= StageMinWidth * s)

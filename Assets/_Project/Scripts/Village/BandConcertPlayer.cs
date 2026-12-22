@@ -37,6 +37,12 @@ namespace BrambleSong.Village
         /// <summary>곡 안 지금 칸(시작 전이면 음수).</summary>
         public double CurrentStep { get { return Playing ? (AudioSettings.dspTime - startDsp) / stepSeconds : 0; } }
 
+        /// <summary>곡 처음부터 흐른 시간(초). 가사 자막(SongLyricLine)이 읽는다.</summary>
+        public double SongSeconds { get { return CurrentStep * stepSeconds; } }
+        /// <summary>지금 트는 곡의 가사, 노래가 없거나 멈춰 있으면 null.</summary>
+        public SongLyrics Lyrics { get { return Playing ? lyrics : null; } }
+        private SongLyrics lyrics;
+
         /// <summary>0~1 진행.</summary>
         public float Progress { get { return Playing && totalSteps > firstStep ? Mathf.Clamp01((float)((CurrentStep - firstStep) / (totalSteps - firstStep))) : 0; } }
 
@@ -96,6 +102,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < seatLastStep.Length; i++) seatLastStep[i] = -100;
             AudioService.BeginCalmFocus(null); // 배경음악 끄기(공연 곡만 들리게)
             stems = score != null;
+            lyrics = SongLyricSource.For(score);
             if (stems) AudioService.PreloadBandStems(score.StemKeys); // 시각을 정하기 전에 풀어 둔다(공연과 같은 이유)
             startDsp = AudioSettings.dspTime + leadInSeconds - fromStep * stepSeconds; // 곡 칸 = 구간 첫 칸부터 센다
             if (stems)

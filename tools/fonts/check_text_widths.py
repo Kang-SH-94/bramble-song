@@ -22,6 +22,9 @@ TAB = INNER // 4 - 4 - 14                              # 탭 = 157 (탭 아이�
 CALM_SIDE = 196 - 20                               # 달래기 세로 칸 안쪽 = 176
 
 
+LYRIC = 296                                        # 노래 가사 한 줄(StagePanel.DrawSong)
+
+
 def multi(lines, width):
     return int(lines * width * 0.85)
 
@@ -219,6 +222,16 @@ def main():
                 w = width(sample, COLUMN_FONT[col])
                 if w > limit:
                     problems.append("%s (%s): %d > %d  %s" % (key, LANG_NAME[col], w, limit, text))
+    # 노래 가사: 무대 창 미리 듣기 자리(왼쪽 칸 400 - 그림 76 - 여백 24 = 300)가 공연 화면보다 좁아 이것으로 잰다. 한 줄만 그려 넘치면 잘린다.
+    with open(os.path.join(RES, "SongLyrics.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line[0] in "#@\n":
+                continue
+            cells = line.rstrip("\n").split("\t")
+            for col in (1, 2, 3, 4):
+                w = width(cells[col], COLUMN_FONT[col])
+                if w > LYRIC:
+                    problems.append("가사 %s (%s): %d > %d  %s" % (cells[0], LANG_NAME[col], w, LYRIC, cells[col]))
     for p in problems:
         print("칸보다 긴 글:", p)
     sys.exit(1 if problems else 0)
