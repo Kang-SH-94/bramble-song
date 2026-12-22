@@ -9,7 +9,7 @@ namespace BrambleSong.Logic
     public static class NaraeFilmRules
     {
         /// <summary>노래 전체 길이(초).</summary>
-        public const double SongSeconds = 210;
+        public const double SongSeconds = 211.5;
         /// <summary>앞 그림에서 다음 그림으로 겹쳐 바뀌는 시간(초).</summary>
         public const double CrossFadeSeconds = 1.6;
         /// <summary>마지막 후렴이 시작되는 장면 번호.</summary>
@@ -17,11 +17,11 @@ namespace BrambleSong.Logic
         /// <summary>빛이 다 솟는 데 걸리는 시간(초). 눈이 아프지 않게 한순간에 번쩍이지 않고 차오른다(작업 규칙 10번).</summary>
         public const double BurstRiseSeconds = 2.5;
         /// <summary>노래가 끝나고 여운만 남는 때(초)부터 빛이 잦아든다.</summary>
-        public const double AfterglowAt = 197;
+        public const double AfterglowAt = 199;
 
-        // 언덕 / 가시 세운 고슴도치 / 별을 보며 함께 / 비 갠 길 / 마을 무대 / 조명 하나 / 빛기둥. 노래를 받아 적어 잰 구간 시작(초).
+        // 언덕 / 가시 세운 고슴도치 / 별을 보며 함께 / 비 갠 길 / 마을 무대 / 조명 하나 / 빛기둥. 게임에 든 녹음(louder_stars_song.ogg)에서 잰 구간 시작(초). 녹음을 바꾸면 함께 고친다.
         [NoAutoStaticsCleanup] // 바뀌지 않는 표
-        private static readonly double[] starts = { 0, 27, 54, 91, 119, 152.5, 167 };
+        private static readonly double[] starts = { 0, 28.4, 56.6, 91.7, 120, 153.6, 177.4 };
 
         public static int SceneCount { get { return starts.Length; } }
         public static double StartOf(int scene) { return starts[scene]; }
