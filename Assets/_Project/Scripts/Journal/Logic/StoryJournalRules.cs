@@ -12,7 +12,9 @@ namespace BrambleSong.Logic
     {
         public readonly string Id, GiverKey;
         public readonly UiPart Icon, Art;
-        public StoryInfo(string id, string giverKey, UiPart icon, UiPart art) { Id = id; GiverKey = giverKey; Icon = icon; Art = art; }
+        /// <summary>끝낸 표시를 그림 왼쪽에 찍는지. 주인공이 오른쪽에 있는 그림은 왼쪽에 찍어야 얼굴을 가리지 않는다.</summary>
+        public readonly bool DoneOnLeft;
+        public StoryInfo(string id, string giverKey, UiPart icon, UiPart art, bool doneOnLeft = false) { Id = id; GiverKey = giverKey; Icon = icon; Art = art; DoneOnLeft = doneOnLeft; }
     }
 
     public static class StoryJournalRules
@@ -27,7 +29,7 @@ namespace BrambleSong.Logic
         {
             new StoryInfo("storm", "request.giver.3", UiPart.Feather, UiPart.ArtStorm),
             new StoryInfo("star", "request.giver.1", UiPart.Fragment, UiPart.ArtStar),
-            new StoryInfo("narae", "request.giver.2", UiPart.Flute, UiPart.ArtNarae),
+            new StoryInfo("narae", "request.giver.2", UiPart.Flute, UiPart.ArtNarae, true),
         };
 
         public static StoryInfo Info(string id)

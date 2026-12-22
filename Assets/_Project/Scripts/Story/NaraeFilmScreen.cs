@@ -21,9 +21,11 @@ namespace BrambleSong.Story
         private const double StartDelay = 0.2;   // 노래를 조금 뒤에 예약해 첫 박이 잘리지 않게
         private const float KeyShowSeconds = 6f, KeyFadeSeconds = 0.8f; // 건너뛰기 안내는 처음과 마우스를 움직였을 때만
         private const int LyricStep = 3, LyricBigStep = 4; // 글자 단계(1~5)
-        private const int LyricBottomGap = 54;   // 가사 아래 끝이 키 안내 띠 위에 오게(논리 픽셀)
+        private const float LyricCenter = 0.08f; // 가사 첫 줄 가운데(화면 높이에서). 인물이 모두 아래쪽에 있어 하늘 자리에 둔다(사용자가 고른 영상과 같은 자리)
+        private const float LyricShrink = 0.89f; // 메뉴 글자 단계보다 조금 작게(고른 영상의 글자 크기)
         private const int TitleSize = 52, SubtitleSize = 18, TitleGap = 5;
         private static readonly Color Glow = new Color(1f, 0.82f, 0.5f);
+        private static readonly Color LyricShade = new Color(0.05f, 0.05f, 0.16f); // 큰 가사는 밝은 빛기둥 위에 놓인다: 어두운 번짐이라야 읽힌다
 
         private readonly Texture2D[] stills = new Texture2D[NaraeFilmRules.SceneCount];
         private NaraeFilmVideo video;
@@ -198,7 +200,7 @@ namespace BrambleSong.Story
             for (int i = 0; i < n; i++)
             {
                 float a = (float)NaraeFilmRules.TitleAlpha(song, i, n);
-                if (a > 0.01f && titleLetters[i] != " ") Shine(new Rect(titleX[i], y, st.fontSize * 1.5f, h), titleLetters[i], st, a, s);
+                if (a > 0.01f && titleLetters[i] != " ") Shine(new Rect(titleX[i], y, st.fontSize * 1.5f, h), titleLetters[i], st, a, s, Glow);
             }
             float sub = (float)NaraeFilmRules.SubtitleAlpha(song);
             if (sub > 0.01f) Faded(new Rect(0, Screen.height * 0.585f - 16 * s, Screen.width, 32 * s), subtitle, subtitleStyle, sub, s);
@@ -218,28 +220,28 @@ namespace BrambleSong.Story
                     int step = i == 0 ? LyricStep : LyricBigStep;
                     // 노래 말의 글꼴로 그린다(게임 언어 글꼴에는 한글이 없을 수 있다, SongLyricLine과 같은 이유).
                     lyricStyles[i] = new GUIStyle(MenuDraw.Style(step, TextAnchor.MiddleCenter)) { font = LocFonts.For(lyrics.Language), wordWrap = false };
+                    lyricStyles[i].fontSize = Mathf.RoundToInt(lyricStyles[i].fontSize * LyricShrink);
                     translationStyles[i] = new GUIStyle(MenuDraw.Style(step - 1, TextAnchor.MiddleCenter)) { wordWrap = false };
+                    translationStyles[i].fontSize = Mathf.RoundToInt(translationStyles[i].fontSize * LyricShrink);
                 }
             }
             bool big = NaraeFilmRules.BigLyric(song);
             int k = big ? 1 : 0;
             float a = Mathf.Clamp01((float)(song - lyrics.Start(line) + SongLyrics.LeadSeconds) / 0.35f);
-            float lineH = lyricStyles[k].fontSize * 1.5f, bottom = Screen.height - LyricBottomGap * s;
+            float lineH = lyricStyles[k].fontSize * 1.5f, top = Screen.height * LyricCenter - lineH / 2;
             if (SongLyricLine.TwoLines(lyrics))
             {
                 float th = translationStyles[k].fontSize * 1.5f;
-                Faded(new Rect(0, bottom - th, Screen.width, th), lyrics.TextIn(line, Loc.Current), translationStyles[k], a * 0.85f, s);
-                bottom -= th;
+                Faded(new Rect(0, top + lineH, Screen.width, th), lyrics.TextIn(line, Loc.Current), translationStyles[k], a * 0.85f, s);
             }
-            var r = new Rect(0, bottom - lineH, Screen.width, lineH);
-            if (big) Shine(r, lyrics.Text(line), lyricStyles[k], a, s);
+            var r = new Rect(0, top, Screen.width, lineH);
+            if (big) Shine(r, lyrics.Text(line), lyricStyles[k], a, s, LyricShade);
             else Faded(r, lyrics.Text(line), lyricStyles[k], a, s);
         }
 
-        /// <summary>글 둘레에 금빛을 옅게 번지게 한 뒤 글을 그린다(깜빡이지 않는다).</summary>
-        private static void Shine(Rect r, string text, GUIStyle st, float alpha, float s)
+        /// <summary>글 둘레에 색을 옅게 번지게 한 뒤 글을 그린다(깜빡이지 않는다).</summary>
+        private static void Shine(Rect r, string text, GUIStyle st, float alpha, float s, Color glow)
         {
-            var glow = Glow;
             glow.a = 0.10f * alpha;
             for (int ring = 2; ring <= 4; ring += 2)
                 for (int i = 0; i < 8; i++)

@@ -1710,6 +1710,7 @@ journal.tab.done	끝낸 이야기	Finished	おわった話	已完成
 journal.todo	지금 할 일	What to do now	いまやること	现在要做的事
 journal.rumor	들은 소문	What I heard	聞いたうわさ	听来的传闻
 journal.past	지나온 이야기	The story so far	これまでの話	走过的故事
+journal.new_done	새 소식	News	新しい知らせ	新消息
 journal.new	새 단서	New clue	新しい手がかり	新线索
 journal.pin	화면에 띄우기	Show on screen	画面に表示	显示在画面上
 journal.pinned	화면에 띄움	On screen	表示中	正在显示

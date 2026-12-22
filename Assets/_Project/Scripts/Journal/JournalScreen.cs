@@ -43,7 +43,7 @@ namespace BrambleSong
         private int tab, first;
         private bool pinnedHere, canReplay;
         private string replayText, actReplay;
-        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, pinText, emptyText;
+        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, newDoneText, pinText, emptyText;
         private string qTitle, qFrom, qTodo, qCount, qRumor;
         private string keyTab, keyPin, keyClose, actPick, actTab, actPin, actClose;
         private StoryInfo info;
@@ -106,6 +106,7 @@ namespace BrambleSong
             headRumor = Loc.Get("journal.rumor");
             headPast = Loc.Get("journal.past");
             newText = Loc.Get("journal.new");
+            newDoneText = Loc.Get("journal.new_done"); // 끝난 이야기에는 찾을 단서가 없다
             keyTab = GameInput.KeyLabel(GameInput.TabPrev) + " " + GameInput.KeyLabel(GameInput.TabNext);
             keyPin = GameInput.KeyLabel(GameInput.Confirm);
             keyClose = GameInput.KeyLabel(GameInput.Cancel);
@@ -270,8 +271,9 @@ namespace BrambleSong
             if (cardNew[i])
             {
                 var ns = Hud.Style(10, TextAnchor.MiddleRight, true);
-                badge = Hud.TextWidth(newText, ns) + 4 * s;
-                UiSkin.Label(new Rect(x + w - badge, r.y + 8 * s, badge, 16 * s), newText, ns, UiSkin.Warn);
+                string mark = list[i].Done ? newDoneText : newText;
+                badge = Hud.TextWidth(mark, ns) + 4 * s;
+                UiSkin.Label(new Rect(x + w - badge, r.y + 8 * s, badge, 16 * s), mark, ns, UiSkin.Warn);
             }
             var ts = Hud.Style(12, TextAnchor.MiddleLeft, true);
             if (Hud.TextWidth(cardTitles[i], ts) > w - badge) ts = Hud.Style(10, TextAnchor.MiddleLeft, true);
@@ -286,7 +288,7 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(art.x - s, art.y - s, art.width + 2 * s, art.height + 2 * s), UiSkin.WoodLight);
             var tex = UiParts.Texture(info.Art);
             if (tex != null) GUI.DrawTexture(art, tex, ScaleMode.ScaleAndCrop);
-            if (q.Done) UiParts.Icon(UiPart.Done, new Rect(art.xMax - 78 * s, art.y + 14 * s, 70 * s, 78 * s));
+            if (q.Done) UiParts.Icon(UiPart.Done, new Rect(info.DoneOnLeft ? art.x + 8 * s : art.xMax - 78 * s, art.y + 14 * s, 70 * s, 78 * s));
 
             float x = art.x, w = art.width, y = art.yMax + 5 * s;
             var qs = ResultFx.RoundStyle(roundQuest ? 20 : 16, TextAnchor.MiddleLeft, roundQuest);
