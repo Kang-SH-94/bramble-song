@@ -168,10 +168,10 @@ namespace BrambleSong
             else levelLine = null;
         }
 
-        private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
-        private static readonly Color ExpColor = new Color32(170, 200, 255, 255);
+        private static readonly Color ComboColor = new Color32(184, 92, 24, 255);
+        private static readonly Color ExpColor = new Color32(64, 104, 164, 255);
         private static readonly Color ExpDark = new Color32(90, 120, 170, 255);
-        private static readonly Color SubColor = new Color32(124, 134, 120, 255);
+        private static readonly Color SubColor = UiSkin.Dim;
         private static readonly Color StampFill = new Color32(60, 48, 34, 255);
 
         public static void Draw(TamingResult r, Rect area, float s)

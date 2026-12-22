@@ -102,10 +102,11 @@ namespace BrambleSong.Village
             if (op < 1)
             {
                 float k = 0.85f + 0.15f * (float)VisitResultRules.Pop(op);
-                UiSkin.Frame(new Rect(win.center.x - win.width * k / 2, win.center.y - win.height * k / 2, win.width * k, win.height * k), s);
+                UiSkin.ScrollFrame(new Rect(win.center.x - win.width * k / 2, win.center.y - win.height * k / 2, win.width * k, win.height * k), s);
                 return;
             }
-            UiSkin.Frame(win, s);
+            // 아침 소식은 밤사이 온 편지처럼 두루마리에 적혀 온다(다른 결과 창은 나무 액자).
+            UiSkin.ScrollFrame(win, s);
             ResultFx.TitleRibbon(win, title, titleRoundOk, s, t, (float)VisitResultRules.OpenSeconds);
 
             float bodyY = win.y + TitleBandH * s;

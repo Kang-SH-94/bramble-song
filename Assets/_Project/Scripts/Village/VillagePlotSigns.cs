@@ -54,7 +54,7 @@ namespace BrambleSong.Village
                 measuredScale = s;
                 for (int i = 0; i < measuredText.Length; i++) measuredText[i] = null;
             }
-            float h = 15 * s;
+            float h = 18 * s; // 글꼴 한 줄 + 종이 칸 테
             for (int i = 0; i < measuredText.Length; i++)
             {
                 string text = i < texts.Length ? texts[i] : null;

@@ -125,9 +125,9 @@ namespace BrambleSong
             {
                 // 목록 오른쪽 스크롤 막대(글꼴에 없는 화살표 기호 대신 칸으로 그린다).
                 var track = new Rect(r.x + 8 * s + lw + 2 * s, ly, 3 * s, visible * 18 * s);
-                Hud.Fill(track, new Color(0.18f, 0.24f, 0.18f));
+                Hud.Fill(track, UiSkin.BarEmpty);
                 float th = track.height * visible / order.Count;
-                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * first / Mathf.Max(1, order.Count - visible), track.width, th), new Color(0.6f, 0.7f, 0.5f));
+                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * first / Mathf.Max(1, order.Count - visible), track.width, th), UiSkin.WoodLight);
             }
             var wheel = Event.current;
             if (wheel.type == EventType.ScrollWheel && new Rect(r.x, ly, lw + 16 * s, visible * 18 * s).Contains(wheel.mousePosition))
@@ -148,7 +148,7 @@ namespace BrambleSong
                     ev.Use();
                 }
                 else if (i != selected && ev.type == EventType.Repaint && row.Contains(ev.mousePosition))
-                    Hud.Fill(row, new Color(0.18f, 0.24f, 0.18f));
+                    Hud.Fill(row, UiSkin.Selected);
                 if (i == selected) UiSkin.SelectBar(row, s);
                 string name = dex.Caught ? HintText.MonsterName(order[i]) : "???";
                 string mark = dex.Caught ? "★ " : dex.HintKeys.Count > 0 ? "· " : "  ";
@@ -164,7 +164,7 @@ namespace BrambleSong
             // 기능 스위치를 끄면 예전 작은 칸(64)에 게임 그림 한 장.
             bool big = PortraitMotion.Enabled;
             var portrait = big ? new Rect(dx, r.y + 36 * s, PortraitWidth * s, PortraitHeight * s) : new Rect(dx, r.y + 36 * s, 64 * s, 64 * s);
-            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, new Color32(30, 42, 34, 255));
+            UiSkin.ThinFrame(new Rect(portrait.x - 2 * s, portrait.y - 2 * s, portrait.width + 4 * s, portrait.height + 4 * s), s, UiSkin.NoteFill);
             if (big)
             {
                 var ev = Event.current;
@@ -309,9 +309,9 @@ namespace BrambleSong
             if (max > 0)
             {
                 var track = new Rect(view.xMax - 3 * s, view.y, 3 * s, view.height);
-                Hud.Fill(track, new Color(0.18f, 0.24f, 0.18f));
+                Hud.Fill(track, UiSkin.BarEmpty);
                 float th = Mathf.Max(12 * s, track.height * view.height / total);
-                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * detailScroll / max, track.width, th), new Color(0.6f, 0.7f, 0.5f));
+                Hud.Fill(new Rect(track.x, track.y + (track.height - th) * detailScroll / max, track.width, th), UiSkin.WoodLight);
             }
         }
 

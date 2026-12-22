@@ -1,4 +1,4 @@
-// 역할: 지금 언어에 맞는 픽셀 글꼴(Fusion Pixel 12px)을 골라 준다. 한국어·영어는 ko, 일본어는 ja, 중국어는 zh 글꼴.
+// 역할: 지금 언어에 맞는 본문 글꼴(고운돋움·M PLUS Rounded·Noto Sans SC)을 골라 준다. 한국어·영어는 ko, 일본어는 ja, 중국어는 zh 글꼴.
 // 붙이는 곳: 없음 (정적 도구). 글꼴 파일은 Localization/Resources/Fonts 에 있고 tools/fonts/build_fonts.py가 만든다.
 // 언어마다 글꼴을 따로 두는 이유: 같은 한자라도 나라마다 모양이 달라서(한·중·일 자형), 그 언어 모양으로 보여야 자연스럽다.
 using BrambleSong.Logic;
@@ -10,7 +10,7 @@ namespace BrambleSong.Localization
 {
     public static class LocFonts
     {
-        /// <summary>이 글꼴은 12px 격자로 그려졌다. 글자 크기를 이 수의 배수로 써야 픽셀이 번지지 않는다.</summary>
+        /// <summary>본문 한 줄의 글자 크기(논리 픽셀). 모든 칸이 이 크기에 맞춰져 있다.</summary>
         public const int PixelGrid = 12;
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -35,7 +35,7 @@ namespace BrambleSong.Localization
             }
         }
 
-        private static readonly string[] fileNames = { "Fonts/BrambleFont-ko", "Fonts/BrambleFont-ja", "Fonts/BrambleFont-zh" };
+        private static readonly string[] fileNames = { "Fonts/BodyFont-ko", "Fonts/BodyFont-ja", "Fonts/BodyFont-zh" };
 
         /// <summary>그 언어의 글꼴. 처음 부를 때 한 번 불러오고 다시 쓴다.</summary>
         public static Font For(Language language)
@@ -72,10 +72,10 @@ namespace BrambleSong.Localization
             return new StyleFontDefinition(FontDefinition.FromFont(For(language)));
         }
 
-        /// <summary>글자 크기를 12px 배수로 맞춘다 (배율 1 = 12px, 2 = 24px ...).</summary>
-        public static int SizeFor(int scale)
+        /// <summary>논리 크기 단계(1 = 12, 2 = 24 ...)에 화면 배율을 곱한 글자 크기. 소수 배율도 받는다.</summary>
+        public static int SizeFor(float scale)
         {
-            return PixelGrid * Mathf.Max(1, scale);
+            return Mathf.Max(8, Mathf.RoundToInt(PixelGrid * scale));
         }
     }
 }

@@ -733,8 +733,8 @@ namespace BrambleSong.Village
             {
                 // 창 높이는 내용에 맞춘다(빈 곳이 크게 남지 않게). 화면보다 크면 화면에 맞추고 안에서 굴려 본다.
                 float w = Mathf.Min(view.width - 20 * s, VillagePanel.Width * s);
-                float h = Mathf.Min(view.height - 44 * s, openPanel.PreferredHeight(w));
-                var area = new Rect(Mathf.Round(view.x + (view.width - w) / 2), view.y + 34 * s, w, h);
+                float h = Mathf.Min(view.height - 64 * s, openPanel.PreferredHeight(w));
+                var area = new Rect(Mathf.Round(view.x + (view.width - w) / 2), view.y + 50 * s, w, h);
                 bool close;
                 openPanel.Draw(area, out close);
                 if (close) ClosePanel();
@@ -796,21 +796,22 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
                 Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
-                    VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, VillageGui.Dim);
+                    VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, UiSkin.TextOnDark);
             }
 
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
-            if (openPanel == null && !DexPanel.IsOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
+            bool windowOpen = openPanel != null || DexPanel.IsOpen || morning.IsOpen; // 창이 떠 있으면 세계 위 이름표·말풍선이 창을 덮지 않게 쉰다
+            if (!windowOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
             // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지)
-            if (openPanel == null && !DexPanel.IsOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops);
+            if (!windowOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops);
             // 이웃 말풍선 (창·도감이 떠 있으면 숨긴다)
-            if (openPanel == null && !DexPanel.IsOpen) DrawBubble(root.View, s);
+            if (!windowOpen) DrawBubble(root.View, s);
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
                 float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
-                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null ? view.height - 30 * s : 36 * s), tw, 22 * s);
+                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 30 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
                 Hud.Label(tr, currentToast, st);
             }
@@ -825,7 +826,7 @@ namespace BrambleSong.Village
             // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
             var lv = ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
             // 다음 목표 한 줄: 목동 레벨 칸 바로 아래(할 일을 몰라 헤맨 소감, 12-20). 건물 창이 열려 있으면 창이 가리므로 숨긴다.
-            if (openPanel == null && !DexPanel.IsOpen) nextGoal.Draw(lv.x, lv.yMax + 4 * s, s, ctx.Save);
+            if (openPanel == null && !DexPanel.IsOpen && !morning.IsOpen) nextGoal.Draw(lv.x, Mathf.Max(lv.yMax, ShepherdLevelHud.BannerBottom) + 4 * s, s, ctx.Save); // 레벨 업 판이 떠 있는 동안은 그 아래로
         }
 
         private void OnOutfitChanged()

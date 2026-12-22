@@ -24,17 +24,17 @@ namespace BrambleSong.Village
         public static readonly Color Paper = UiSkin.SectionFill;
         private static readonly Color CardFill = UiSkin.NoteFill;
         private static readonly Color CardPicked = UiSkin.Selected;
-        private static readonly Color CardHi = new Color32(74, 96, 82, 255);
-        public static readonly Color CardLo = new Color32(16, 24, 20, 255);
-        private static readonly Color ButtonFill = new Color32(70, 104, 66, 255);
-        private static readonly Color ButtonHover = new Color32(86, 124, 80, 255);
-        private static readonly Color ButtonHi = new Color32(112, 148, 98, 255);
-        private static readonly Color ButtonLo = new Color32(30, 46, 30, 255);
-        private static readonly Color ButtonOn = new Color32(150, 118, 60, 255);
-        private static readonly Color ButtonOnHi = new Color32(190, 154, 86, 255);
-        private static readonly Color ButtonOff = new Color32(44, 54, 48, 255);
+        private static readonly Color CardHi = new Color32(252, 244, 224, 255);
+        public static readonly Color CardLo = new Color32(178, 146, 104, 255);
+        private static readonly Color ButtonFill = new Color32(206, 160, 116, 255);
+        private static readonly Color ButtonHover = new Color32(226, 182, 134, 255);
+        private static readonly Color ButtonHi = new Color32(232, 196, 150, 255);
+        private static readonly Color ButtonLo = new Color32(136, 94, 60, 255);
+        private static readonly Color ButtonOn = new Color32(246, 196, 92, 255);
+        private static readonly Color ButtonOnHi = new Color32(255, 224, 146, 255);
+        private static readonly Color ButtonOff = new Color32(196, 190, 178, 255);
         /// <summary>못 하는 이유·경고 띠 바탕(어두운 붉은 흙빛).</summary>
-        public static readonly Color WarnFill = new Color32(64, 36, 28, 255);
+        public static readonly Color WarnFill = new Color32(250, 220, 200, 255);
 
         /// <summary>본문 글 크기(픽셀 글꼴 12px 격자, Hud.Style 기준값). 제목은 TitleSize.</summary>
         public const int BodySize = 11;
@@ -189,6 +189,8 @@ namespace BrambleSong.Village
             float k = scale * step;
             // 칸보다 크면 한 단계씩 줄인다(잘리지 않게).
             while (k > step && (tr.width * k > box.width || tr.height * k > box.height)) k -= step;
+            // 한 단계로도 크면(머리줄의 작은 칸에 넓은 건물) 칸에 맞게 줄인다. 칸 밖으로 삐져나와 이름을 가리는 것보다 낫다.
+            k = Mathf.Min(k, Mathf.Min(box.width / tr.width, box.height / tr.height));
             float w = tr.width * k, h = tr.height * k;
             var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.yMax - h), w, h);
             var tex = sp.texture;
@@ -264,7 +266,9 @@ namespace BrambleSong.Village
             HudZones.CheckInside(r, label); // 에디터·개발 빌드: 창 밖으로 나간 버튼을 일지에 적는다
             if (Event.current.type == EventType.Repaint)
             {
-                if (!enabled) Bevel(r, ButtonOff, ButtonOff, CardLo);
+                var look = !enabled ? UiPart.ButtonLock : selected ? UiPart.ButtonOn : hover ? UiPart.ButtonHover : UiPart.Button;
+                if (UiSkin.Plank(r, S, look)) { }
+                else if (!enabled) Bevel(r, ButtonOff, ButtonOff, CardLo);
                 else if (selected) Bevel(r, ButtonOn, ButtonOnHi, ButtonLo);
                 else Bevel(r, hover ? ButtonHover : ButtonFill, ButtonHi, ButtonLo);
                 float s = S;
@@ -275,7 +279,7 @@ namespace BrambleSong.Village
                     Icon(new Rect(tx, r.y + (r.height - 12 * s) / 2, 12 * s, 12 * s), iconKey, 1);
                     tx += 14 * s;
                 }
-                Label(new Rect(tx, r.y, tw + 2 * s, r.height), label, BodySize, TextAnchor.MiddleLeft, false, enabled ? Ink : Dim);
+                Label(new Rect(tx, r.y, tw + 2 * s, r.height), label, BodySize, TextAnchor.MiddleLeft, false, !enabled ? PlankOffText : selected || !UiParts.Enabled ? UiSkin.RoleGoldInk : UiSkin.TextOnDark);
             }
             bool old = GUI.enabled;
             GUI.enabled = enabled;
@@ -294,12 +298,16 @@ namespace BrambleSong.Village
             HudZones.CheckInside(new Rect(x, y, right - x, 16 * s), key + " " + action);
             if (Event.current.type == EventType.Repaint)
             {
+                UiSkin.HintPlate(new Rect(x, y, right - x, 16 * s), s);
                 UiSkin.KeyFaceRect(keyRect, s, false);
                 Label(keyRect, key, BodySize, TextAnchor.MiddleCenter, false, UiSkin.KeyText);
                 Label(new Rect(x + kw + 4 * s, y, aw + 2 * s, 16 * s), action, BodySize, TextAnchor.MiddleLeft, false, Dim);
             }
             return GUI.Button(new Rect(x, y, right - x, 16 * s), GUIContent.none, ClickStyle());
         }
+
+        /// <summary>잠긴 회색 판자 위 글(흐리되 읽혀야 한다).</summary>
+        private static readonly Color PlankOffText = new Color32(236, 232, 224, 255);
 
         private static GUIStyle ClickStyle()
         {

@@ -1,18 +1,18 @@
 fileFormatVersion: 2
-guid: 96894ff5cbc5472e8ce995b92381e077
+guid: 2c0c4a326b824b6a856b4ac714080e26
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
-  fontSize: 12
+  fontSize: 16
   forceTextureCase: -2
   characterSpacing: 0
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Fusion Pixel 12px Prop ja
+  - Bramble Body zh
   fallbackFontReferences: []
   customCharacters: 
-  fontRenderingMode: 2
+  fontRenderingMode: 0
   ascentCalculationMode: 1
   useLegacyBoundsCalculation: 0
   shouldRoundAdvanceValue: 1

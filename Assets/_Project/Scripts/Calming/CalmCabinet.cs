@@ -194,7 +194,7 @@ namespace BrambleSong
             float ax = x0 + 14 * s;
             UiSkin.Fill(new Rect(ax, crestY - 10 * s, 2 * s, 10 * s), UiSkin.Outline);
             UiSkin.Fill(new Rect(ax - 2 * s, crestY - 14 * s, 6 * s, 5 * s), UiSkin.Outline);
-            UiSkin.Fill(new Rect(ax - s, crestY - 13 * s, 4 * s, 3 * s), harmony ? UiSkin.Accent : Lamp);
+            UiSkin.Fill(new Rect(ax - s, crestY - 13 * s, 4 * s, 3 * s), harmony ? UiSkin.AccentOnDark : Lamp);
             Wood(new Rect(x0 + 4 * s, crestY, x1 - x0 - 8 * s, (CrestHeight - 4) * s), s);
             BrassBar(new Rect(x0 + 2 * s, lanes.y - 6 * s, x1 - x0 - 4 * s, 6 * s), s);
             // LED 8개: 콤보만큼 켜진다(어울림이 켜지는 콤보 = 8). 다 켜지면 어울림.
@@ -205,7 +205,7 @@ namespace BrambleSong
             {
                 var cell = new Rect(lx + i * step, ly, ledW, ledW);
                 UiSkin.Fill(new Rect(cell.x - s, cell.y - s, cell.width + 2 * s, cell.height + 2 * s), UiSkin.Outline);
-                UiSkin.Fill(cell, i < lit ? (harmony ? UiSkin.Accent : Led) : LedOff);
+                UiSkin.Fill(cell, i < lit ? (harmony ? UiSkin.AccentOnDark : Led) : LedOff);
             }
             // 기둥(유리 길 높이 + 받침까지). 나사 두 개, 스피커 망 세 줄.
             Wood(new Rect(x0, lanes.y - 2 * s, pil, lanes.height + 2 * s), s);
@@ -275,7 +275,7 @@ namespace BrambleSong
             var screen = new Rect(r.x + 3 * s, r.y + 3 * s, r.width - 6 * s, 14 * s);
             UiSkin.Fill(screen, Lcd);
             UiSkin.Label(screen, lcd, small, LcdText);
-            UiSkin.Label(new Rect(r.x, screen.yMax + s, r.width, 14 * s), label, small, UiSkin.Dim);
+            UiSkin.Label(new Rect(r.x, screen.yMax + s, r.width, 14 * s), label, small, UiSkin.DimOnDark);
             var cone = new Vector2(r.center.x, r.yMax - 8 * s);
             if (r.height > 40 * s)
             {
@@ -391,7 +391,7 @@ namespace BrambleSong
             else UiSkin.KeyFaceRect(face, s, false);
             UiSkin.Label(new Rect(face.x, face.y - s, face.width, face.height), key, keyStyle, UiSkin.KeyText);
             // 이름 칸은 12px 글꼴 한 줄(16) 높이. 14로 두면 한글 아래가 잘리고 밑의 색 줄과 겹쳤다(시험 소감).
-            UiSkin.Label(new Rect(cell.x, face.yMax + s, cell.width, LineHeight * s), name, nameStyle, UiSkin.Text);
+            UiSkin.Label(new Rect(cell.x, face.yMax + s, cell.width, LineHeight * s), name, nameStyle, UiSkin.TextOnDark);
             UiSkin.Fill(new Rect(cell.center.x - 4 * s, cell.yMax - 2 * s, 8 * s, 2 * s), col);
         }
 
@@ -416,7 +416,7 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(inner.x + s, inner.y + s, 2 * s, inner.height - 2 * s), new Color(1, 1, 1, 0.15f));
             for (int k = 1; k < 5; k++) UiSkin.Fill(new Rect(inner.xMax - s, inner.y + Mathf.Round(inner.height * k / 5f), 2 * s, s), BrassHi);
             float lw = GaugeLabelWidth * s;
-            UiSkin.OutlinedLabel(new Rect(r.center.x - lw / 2, r.yMax + 2 * s, lw, 14 * s), label, style, UiSkin.Text, s);
+            UiSkin.OutlinedLabel(new Rect(r.center.x - lw / 2, r.yMax + 2 * s, lw, 14 * s), label, style, UiSkin.TextOnDark, s);
             UiSkin.OutlinedLabel(new Rect(r.center.x - lw / 2, r.yMax + 16 * s, lw, 14 * s), valueText, style, valueColor, s);
         }
 

@@ -1,5 +1,5 @@
 """역할: 번역표 글이 그 글이 들어가는 칸 너비 안에 들어가는지 검사한다 (작업 규칙 10번 UI: 글자가 칸에 다 들어가야 한다).
-글꼴의 글자 너비(12px 픽셀 글꼴)로 네 언어 글의 너비를 재서, 칸 너비(논리 픽셀, 가장 좁은 화면 기준)와 비교한다.
+글꼴의 글자 너비(12px 본문 글꼴)로 네 언어 글의 너비를 재서, 칸 너비(논리 픽셀, 가장 좁은 화면 기준)와 비교한다.
 칸 너비는 Scripts/UI/Logic/MenuLayout.cs와 각 화면 코드의 값에서 왔다. 화면 배치를 바꾸면 아래 표도 같이 고친다.
 여러 줄 칸은 (줄 수 × 너비 × 0.85)로 본다 (줄바꿈 때 남는 자리 몫). 자동 검사(font-check)에서 돈다."""
 import fnmatch
@@ -182,7 +182,7 @@ def limit_for(key):
 def main():
     fonts = {}
     for code in set(COLUMN_FONT.values()):
-        f = TTFont(os.path.join(RES, "Fonts", "BrambleFont-%s.otf" % code))
+        f = TTFont(os.path.join(RES, "Fonts", "BodyFont-%s.ttf" % code))
         fonts[code] = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
 
     def width(text, code):

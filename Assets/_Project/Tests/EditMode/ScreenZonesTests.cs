@@ -141,5 +141,19 @@ namespace BrambleSong.Tests
             z.LeastCoveredSpot(0, 0, 1000, 720, 200, 60, 8, 4, out x, out y);
             Assert.Less(z.CoveredArea(x, y, 200, 60), z.CoveredArea(400, 652, 200, 60), "맨 아래보다 덜 가려야 한다");
         }
+
+        [Test]
+        public void KeyHintKnowsWhetherAPanelIsBehindIt()
+        {
+            // 키 안내 글은 어두운 색이라 창 밖(밤 화면·막 위)에서는 작은 종이를 깐다. 창 안인지 이 함수로 가린다.
+            var z = new ScreenZones();
+            z.Add(100, 100, 400, 300, 0, false);
+            Assert.IsTrue(z.Covered(120, 360, 80, 20, 0), "창 안");
+            Assert.IsFalse(z.Covered(20, 500, 80, 20, 0), "창 밖");
+            Assert.IsFalse(z.Covered(450, 360, 80, 20, 0), "반만 걸치면 창 안이 아니다");
+            Assert.IsFalse(z.Covered(120, 360, 80, 20, -50), "다른 화면 묶음의 창은 치지 않는다");
+            z.NewLayer();
+            Assert.IsFalse(z.Covered(120, 360, 80, 20, 0), "어두운 막 아래 깔린 창은 치지 않는다");
+        }
 }
 }

@@ -1,18 +1,18 @@
 fileFormatVersion: 2
-guid: 22bccac47b1841d8a9c784e776aae1d5
+guid: 96177263893d42dd80fd02d22072f6e0
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
-  fontSize: 12
+  fontSize: 16
   forceTextureCase: -2
   characterSpacing: 0
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Fusion Pixel 12px Prop zh_hans
+  - Bramble Body ko
   fallbackFontReferences: []
   customCharacters: 
-  fontRenderingMode: 2
+  fontRenderingMode: 0
   ascentCalculationMode: 1
   useLegacyBoundsCalculation: 0
   shouldRoundAdvanceValue: 1

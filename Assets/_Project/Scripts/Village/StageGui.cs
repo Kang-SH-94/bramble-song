@@ -3,6 +3,7 @@
 // 붙이는 곳: 없음 (정적 도구). OnGUI 안에서만 부른다. 색은 UiSkin의 Role* 한곳에서 가져온다.
 // 왜 따로 두나: 한 창의 버튼이 모두 같은 초록이라 고른 것·잠긴 것·켠 것이 안 읽히고 구역 구분이 안 된다는 지적(12-17).
 // 시안: /mnt/project-files/mockups/stage-panel/ (mock.py). 모든 칸은 논리 픽셀 × 화면 배율(S)로 잡는다.
+using BrambleSong.Logic;
 using UnityEngine;
 
 namespace BrambleSong.Village
@@ -38,7 +39,7 @@ namespace BrambleSong.Village
             {
                 Hud.Fill(r, UiSkin.Line);
                 Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), UiSkin.SectionFill);
-                Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, 2 * s), UiSkin.Darken(accent, 0.45f));
+                Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, 2 * s), UiSkin.Lighten(accent, 0.35f));
             }
             if (string.IsNullOrEmpty(title)) return;
             float th = 14 * s;
@@ -63,7 +64,7 @@ namespace BrambleSong.Village
                 VillageGui.Icon(new Rect(x, plate.y + s, 12 * s, 12 * s), iconKey, 1);
                 x += 14 * s;
             }
-            VillageGui.Label(new Rect(x, plate.y, plate.xMax - x, th), title, VillageGui.BodySize, TextAnchor.MiddleLeft, false, accent);
+            VillageGui.Label(new Rect(x, plate.y, plate.xMax - x, th), title, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Deep(accent));
             HudZones.EndAllowEdge();
         }
 
@@ -109,7 +110,7 @@ namespace BrambleSong.Village
                 float s = S;
                 if (inRange) Bevel(r, Hover(r, true) ? UiSkin.Lighten(UiSkin.RoleRange, 0.1f) : UiSkin.RoleRange, UiSkin.Lighten(UiSkin.RoleRange, 0.25f), UiSkin.Darken(UiSkin.RoleRange, 0.4f));
                 else Bevel(r, Hover(r, true) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
-                Color note = inRange ? UiSkin.Lighten(UiSkin.RoleRange, 0.5f) : UiSkin.Lighten(UiSkin.RoleWood, 0.3f);
+                Color note = inRange ? UiSkin.Lighten(UiSkin.RoleRange, 0.5f) : UiSkin.Darken(UiSkin.RoleWood, 0.25f);
                 // 음표 셋(머리 3×3 + 꼬리 1×11), 칸이 좁으면 들어가는 만큼만
                 for (int k = 0; k < 3; k++)
                 {
@@ -119,7 +120,7 @@ namespace BrambleSong.Village
                     Hud.Fill(new Rect(nx, ny, 3 * s, 3 * s), note);
                     Hud.Fill(new Rect(nx + 2 * s, ny - 10 * s, s, 11 * s), note);
                 }
-                VillageGui.Label(new Rect(r.x, r.y + 2 * s, r.width - 4 * s, 12 * s), number, VillageGui.BodySize, TextAnchor.MiddleRight, false, UiSkin.Text);
+                VillageGui.Label(new Rect(r.x, r.y + 2 * s, r.width - 4 * s, 12 * s), number, VillageGui.BodySize, TextAnchor.MiddleRight, false, UiSkin.InkOn(inRange ? UiSkin.RoleRange : UiSkin.RoleWood));
             }
             return Click(r, true);
         }
@@ -155,19 +156,22 @@ namespace BrambleSong.Village
                 Color tc, sc;
                 if (look == Look.Locked)
                 {
-                    Hud.Fill(r, UiSkin.RoleLockEdge);
-                    Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), UiSkin.RoleLock);
+                    if (!UiSkin.Plank(r, s, UiPart.ButtonLock))
+                    {
+                        Hud.Fill(r, UiSkin.RoleLockEdge);
+                        Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), UiSkin.RoleLock);
+                    }
                     tc = sc = UiSkin.RoleLockText;
                 }
                 else if (look == Look.Selected)
                 {
-                    Bevel(r, UiSkin.RoleGold, UiSkin.RoleGoldHi, UiSkin.RoleGoldLo);
+                    if (!UiSkin.Plank(r, s, UiPart.ButtonOn)) Bevel(r, UiSkin.RoleGold, UiSkin.RoleGoldHi, UiSkin.RoleGoldLo);
                     tc = UiSkin.RoleGoldInk; sc = UiSkin.RoleGoldInk;
                 }
                 else
                 {
-                    Bevel(r, Hover(r, on) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
-                    tc = enabled ? UiSkin.Text : UiSkin.Dim; sc = UiSkin.Accent;
+                    if (!UiSkin.Plank(r, s, Hover(r, on) ? UiPart.ButtonHover : UiPart.Button)) Bevel(r, Hover(r, on) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
+                    tc = sc = enabled ? UiSkin.RoleGoldInk : UiSkin.RoleLockText;
                 }
                 if (look == Look.Locked)
                 {
@@ -205,15 +209,15 @@ namespace BrambleSong.Village
                 {
                     Hud.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), UiSkin.Accent);
                     Bevel(r, col, UiSkin.Lighten(col, 0.3f), UiSkin.Darken(col, 0.35f));
-                    TwoLines(r, label, sub, UiSkin.Text, UiSkin.Lighten(col, 0.6f));
+                    TwoLines(r, label, sub, UiSkin.InkOn(col), UiSkin.InkOn(col));
                 }
                 else
                 {
-                    Hud.Fill(r, UiSkin.Outline);
+                    Hud.Fill(r, UiSkin.Deep(col));
                     var inner = new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s);
-                    Hud.Fill(inner, UiSkin.Darken(col, Hover(r, enabled) ? 0.45f : 0.6f));
+                    Hud.Fill(inner, Hover(r, enabled) ? UiSkin.Lighten(UiSkin.Soft(col), 0.4f) : UiSkin.Soft(col));
                     Hud.Fill(new Rect(inner.x, inner.y, 3 * s, inner.height), col);
-                    TwoLines(new Rect(r.x + 2 * s, r.y, r.width - 2 * s, r.height), label, sub, UiSkin.Lighten(col, 0.45f), UiSkin.Dim);
+                    TwoLines(new Rect(r.x + 2 * s, r.y, r.width - 2 * s, r.height), label, sub, UiSkin.Deep(col), UiSkin.Dim);
                 }
             }
             return Click(r, enabled);
@@ -232,20 +236,20 @@ namespace BrambleSong.Village
                 if (on) Bevel(r, UiSkin.RolePlum, UiSkin.RolePlumHi, UiSkin.RolePlumLo);
                 else
                 {
-                    Hud.Fill(r, UiSkin.RolePlumLo);
-                    Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), Hover(r, enabled) ? UiSkin.Darken(UiSkin.RolePlum, 0.45f) : UiSkin.RolePlumOff);
+                    Hud.Fill(r, UiSkin.RolePlumHi);
+                    Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), Hover(r, enabled) ? UiSkin.Lighten(UiSkin.RolePlumOff, 0.5f) : UiSkin.RolePlumOff);
                 }
                 float cy = Mathf.Round(r.center.y);
-                VillageGui.Label(new Rect(r.x + s, cy - 14 * s, r.width - 2 * s, 14 * s), label, VillageGui.BodySize, TextAnchor.MiddleCenter, false, on ? UiSkin.Text : UiSkin.Dim);
+                VillageGui.Label(new Rect(r.x + s, cy - 14 * s, r.width - 2 * s, 14 * s), label, VillageGui.BodySize, TextAnchor.MiddleCenter, false, on ? UiSkin.TextOnDark : UiSkin.Text);
                 float tw = VillageGui.TextWidth(sub);
                 float w = 13 * s + tw;
                 float bx = Mathf.Round(r.center.x - w / 2);
                 var box = new Rect(bx, cy + 2 * s, 10 * s, 10 * s);
                 Hud.Fill(box, UiSkin.Outline);
                 Hud.Fill(new Rect(box.x + s, box.y + s, box.width - 2 * s, box.height - 2 * s), on ? UiSkin.Lighten(UiSkin.RolePlum, 0.15f) : UiSkin.RolePlumOff);
-                if (on) Check(box.x + s, box.y + 2 * s, UiSkin.Text);
+                if (on) Check(box.x + s, box.y + 2 * s, UiSkin.TextOnDark);
                 VillageGui.Label(new Rect(box.xMax + 3 * s, cy, tw + 2 * s, 14 * s), sub, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                    on ? UiSkin.RolePlumText : UiSkin.Darken(UiSkin.RolePlumText, 0.25f));
+                    on ? UiSkin.RolePlumText : UiSkin.RolePlum);
             }
             return Click(r, enabled);
         }
@@ -265,21 +269,24 @@ namespace BrambleSong.Village
                 Color fill = enabled ? (hover ? UiSkin.RoleGoHover : UiSkin.RoleGo) : UiSkin.RoleLock;
                 Color hi = enabled ? UiSkin.RoleGoHi : UiSkin.RoleLock;
                 Color lo = enabled ? UiSkin.RoleGoLo : UiSkin.RoleLockEdge;
-                Hud.Fill(new Rect(r.x + 3 * s, r.yMax, r.width - 6 * s, 3 * s), UiSkin.RoleGoShadow);
-                // 모서리를 3칸 깎아 둥글게(네모 버튼과 모양이 다르게)
-                Hud.Fill(new Rect(r.x + 3 * s, r.y, r.width - 6 * s, r.height), UiSkin.Outline);
-                Hud.Fill(new Rect(r.x + 1 * s, r.y + 2 * s, r.width - 2 * s, r.height - 4 * s), UiSkin.Outline);
-                Hud.Fill(new Rect(r.x, r.y + 3 * s, r.width, r.height - 6 * s), UiSkin.Outline);
-                Hud.Fill(new Rect(r.x + 3 * s, r.y + s, r.width - 6 * s, r.height - 2 * s), rim);
-                Hud.Fill(new Rect(r.x + s, r.y + 3 * s, r.width - 2 * s, r.height - 6 * s), rim);
-                Hud.Fill(new Rect(r.x + 4 * s, r.y + 2 * s, r.width - 8 * s, r.height - 4 * s), fill);
-                Hud.Fill(new Rect(r.x + 2 * s, r.y + 4 * s, r.width - 4 * s, r.height - 8 * s), fill);
-                Hud.Fill(new Rect(r.x + 4 * s, r.y + 2 * s, r.width - 8 * s, 2 * s), hi);
-                Hud.Fill(new Rect(r.x + 4 * s, r.yMax - 4 * s, r.width - 8 * s, 2 * s), lo);
+                if (!UiSkin.Plank(r, s, enabled ? UiPart.ButtonGo : UiPart.ButtonLock))
+                {
+                    Hud.Fill(new Rect(r.x + 3 * s, r.yMax, r.width - 6 * s, 3 * s), UiSkin.RoleGoShadow);
+                    // 모서리를 3칸 깎아 둥글게(네모 버튼과 모양이 다르게)
+                    Hud.Fill(new Rect(r.x + 3 * s, r.y, r.width - 6 * s, r.height), UiSkin.Outline);
+                    Hud.Fill(new Rect(r.x + 1 * s, r.y + 2 * s, r.width - 2 * s, r.height - 4 * s), UiSkin.Outline);
+                    Hud.Fill(new Rect(r.x, r.y + 3 * s, r.width, r.height - 6 * s), UiSkin.Outline);
+                    Hud.Fill(new Rect(r.x + 3 * s, r.y + s, r.width - 6 * s, r.height - 2 * s), rim);
+                    Hud.Fill(new Rect(r.x + s, r.y + 3 * s, r.width - 2 * s, r.height - 6 * s), rim);
+                    Hud.Fill(new Rect(r.x + 4 * s, r.y + 2 * s, r.width - 8 * s, r.height - 4 * s), fill);
+                    Hud.Fill(new Rect(r.x + 2 * s, r.y + 4 * s, r.width - 4 * s, r.height - 8 * s), fill);
+                    Hud.Fill(new Rect(r.x + 4 * s, r.y + 2 * s, r.width - 8 * s, 2 * s), hi);
+                    Hud.Fill(new Rect(r.x + 4 * s, r.yMax - 4 * s, r.width - 8 * s, 2 * s), lo);
+                }
                 float tw = VillageGui.TextWidth(label) + 13 * s;
                 float tx = Mathf.Round(r.center.x - tw / 2);
                 float cy = Mathf.Round(r.center.y);
-                Color tc = enabled ? UiSkin.Text : UiSkin.RoleLockText;
+                Color tc = enabled ? UiSkin.TextOnDark : UiSkin.RoleLockText;
                 for (int i = 0; i < 6; i++) Hud.Fill(new Rect(tx + i * s, cy - (6 - i) * s, s, (12 - 2 * i) * s), tc); // ▶
                 VillageGui.Label(new Rect(tx + 12 * s, r.y, tw, r.height), label, VillageGui.BodySize, TextAnchor.MiddleLeft, true, tc);
             }
@@ -295,7 +302,7 @@ namespace BrambleSong.Village
                 float s = S;
                 Color c = enabled ? col : UiSkin.RoleLockText;
                 Hud.Fill(r, c);
-                Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), Hover(r, enabled) ? UiSkin.Darken(col, 0.7f) : UiSkin.SectionFill);
+                Hud.Fill(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), Hover(r, enabled) ? UiSkin.Soft(col) : UiSkin.NoteFill);
                 float tw = VillageGui.TextWidth(label) + 12 * s;
                 float tx = Mathf.Round(r.center.x - tw / 2);
                 float cy = Mathf.Round(r.center.y);
@@ -305,7 +312,7 @@ namespace BrambleSong.Village
                 Hud.Fill(new Rect(tx + 5 * s, cy - s, s, 2 * s), c);
                 Hud.Fill(new Rect(tx + 7 * s, cy - 3 * s, s, 6 * s), c);
                 VillageGui.Label(new Rect(tx + 12 * s, r.y, tw, r.height), label, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                    enabled ? UiSkin.Lighten(col, 0.3f) : UiSkin.RoleLockText);
+                    enabled ? UiSkin.Deep(col) : UiSkin.RoleLockText);
             }
             return Click(r, enabled);
         }
@@ -320,7 +327,7 @@ namespace BrambleSong.Village
                 var track = new Rect(r.x, Mathf.Round(r.center.y - 9 * s), 34 * s, 18 * s);
                 Hud.Fill(track, UiSkin.Outline);
                 Hud.Fill(new Rect(track.x + s, track.y + s, track.width - 2 * s, track.height - 2 * s), on ? UiSkin.RoleSwitchOn : UiSkin.RoleSwitchOff);
-                Hud.Fill(new Rect(track.x + (on ? 17 : 2) * s, track.y + 2 * s, 14 * s, 14 * s), enabled ? UiSkin.Text : UiSkin.Dim);
+                Hud.Fill(new Rect(track.x + (on ? 17 : 2) * s, track.y + 2 * s, 14 * s, 14 * s), enabled ? UiSkin.TextOnDark : UiSkin.RoleLockText);
                 VillageGui.Label(new Rect(track.xMax + 8 * s, r.y, r.xMax - track.xMax - 8 * s, r.height), label, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
                     on ? UiSkin.Good : UiSkin.Dim);
             }
@@ -336,10 +343,10 @@ namespace BrambleSong.Village
             float w = PillWidth(text);
             if (Repaint)
             {
-                Hud.Fill(new Rect(x, y, w, 13 * s), UiSkin.Darken(col, 0.55f));
+                Hud.Fill(new Rect(x, y, w, 13 * s), UiSkin.Soft(col));
                 Hud.Fill(new Rect(x, y, 2 * s, 13 * s), col);
             }
-            VillageGui.Label(new Rect(x + 5 * s, y, w - 5 * s, 13 * s), text, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Lighten(col, 0.25f));
+            VillageGui.Label(new Rect(x + 5 * s, y, w - 5 * s, 13 * s), text, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Deep(col));
             return w;
         }
 

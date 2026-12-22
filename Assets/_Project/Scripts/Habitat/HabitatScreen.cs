@@ -110,14 +110,18 @@ namespace BrambleSong
         /// <summary>왼쪽 위 정보 창 오른쪽 끝(화면 x). 목동 레벨 칸이 그 옆에 붙는다.</summary>
         public float TopLeftRight { get; private set; }
 
+        /// <summary>왼쪽 위 창 너비(논리 픽셀). 시간·날씨·동료 칸이 긴 언어(영어)에서 창 밖으로 나가지 않게, 지난 프레임에 잰 만큼 넓힌다.</summary>
+        private float topLeftW = TopLeftMinW;
+        private const float TopLeftMinW = 236f;
+
         private void DrawTopLeft(Rect area, float s)
         {
             // 서식지 이름(잎 아이콘 + 금색) 아래에 시간·날씨·동료를 아이콘 붙은 작은 칸으로 나눈다 (사용자 요청: 글만 나열하지 않게).
             // 탐험 중에는 아래에 "이번 나들이"(얻은 멜·재료·테이밍한 라비) 칸을 붙인다(사용자 요청: 마을 가기 전에도 보이게).
             // 달래기·살펴보기 중에는 그 화면의 왼쪽 칸과 겹치지 않게 예전 크기 그대로.
             bool showTrip = ctrl.Phase == HabitatPhase.Explore && ctrl.Summary != null;
-            float tripH = showTrip ? tripPanel.Height(ctrl.Summary, (236 - 20) * s, s) : 0f;
-            var r = new Rect(area.x + 8 * s, area.y + 8 * s, 236 * s, (60 + (showTrip ? tripH + 2 : 0)) * s);
+            float tripH = showTrip ? tripPanel.Height(ctrl.Summary, (topLeftW - 20) * s, s) : 0f;
+            var r = new Rect(area.x + 8 * s, area.y + 8 * s, topLeftW * s, (60 + (showTrip ? tripH + 2 : 0)) * s);
             TopLeftBottom = r.yMax;
             TopLeftRight = r.xMax;
             Hud.Box(r);
@@ -147,8 +151,10 @@ namespace BrambleSong
             cx = Chip(cx, cy, s, ctrl.Time == TimeSlot.Night ? UiIcon.Moon : UiIcon.Sun, UiSkin.Accent, timeText);
             cx = Chip(cx, cy, s, ctrl.Weather == Weather.Rain ? UiIcon.Rain : ctrl.Weather == Weather.Fog ? UiIcon.Cloud : UiIcon.Sun,
                 ctrl.Weather == Weather.Sun ? (Color)UiSkin.Accent : (Color)UiSkin.Text, weatherText);
-            Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
-            if (showTrip) tripPanel.Draw(ctrl.Summary, r.x + 10 * s, r.y + 55 * s, (236 - 20) * s, s);
+            cx = Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
+            float used = Mathf.Max(TopLeftMinW, Mathf.Ceil((cx - r.x) / s) + 8f);
+            if (showTrip) tripPanel.Draw(ctrl.Summary, r.x + 10 * s, r.y + 55 * s, (topLeftW - 20) * s, s);
+            if (Event.current.type == EventType.Repaint) topLeftW = used;
         }
 
         /// <summary>아이콘 + 짧은 글이 든 작은 칸. 다음 칸의 x를 돌려준다. 모양은 마을 위 줄과 같은 InfoChip 한곳에서 정한다.</summary>
@@ -445,10 +451,10 @@ namespace BrambleSong
                 Vector2 at = HabitatExits.SignSpot(e);
                 if (Vector2.Distance(player, at) > SignReadRange) continue;
                 var p = root.View.WorldToGui(new Vector3(at.x, at.y + 1.6f, 0));
-                float w = Hud.TextWidth(signLabels[i], st) + 12 * s, h = 16 * s;
+                float w = Hud.TextWidth(signLabels[i], st) + 14 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                     Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
-                Hud.PlainBox(r, 0.8f);
+                Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
         }
@@ -857,7 +863,7 @@ namespace BrambleSong
                 mapHereLang = BrambleSong.Localization.Loc.Current;
                 mapHereText = Hud.Format("map.slot_here", "지금은 {0} · {1}에 있어요", HintText.TimeName(ctrl.Time), ctrl.ZoneName);
             }
-            Hud.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11));
+            UiSkin.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11), UiSkin.TextOnDark);
             var content = new Rect(area.x + 16 * s, area.y + 40 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 40 * s));
             ctrl.MapPanel.Draw(content, s, save, root.Day.NextSlot, ctrl.Time, ShepherdLevelRules.Level(save), null);
             float y = area.yMax - 26 * s;

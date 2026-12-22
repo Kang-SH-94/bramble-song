@@ -17,8 +17,8 @@ menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
 credits.maker	라비 하모니 · 만든 사람: 악센트	Labi Harmony · Made by ACCENT	ラビ・ハーモニー · 制作: ACCENT	拉比和声 · 制作：ACCENT
-credits.line.1	글꼴: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	Font: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	フォント: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	字体：Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1
-credits.line.2	글꼴에 포함: Ark Pixel Font (TakWolf), Galmuri (이민서) — OFL 1.1, Cubic 11 · JF Dot M+H 12 · M+ BITMAP — 자유 이용 허락	Included in the font: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1; Cubic 11, JF Dot M+H 12, M+ BITMAP — free license	フォントに含む: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1、Cubic 11・JF Dot M+H 12・M+ BITMAP — 自由利用	字体包含：Ark Pixel Font (TakWolf)、Galmuri (Lee Minseo) — OFL 1.1；Cubic 11、JF Dot M+H 12、M+ BITMAP — 自由许可
+credits.line.1	글꼴: 고운돋움 (류양희), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google · Adobe) — SIL OFL 1.1	Fonts: Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1	フォント: Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1	字体：Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1
+credits.line.2	창·버튼 그림: 그림 AI 도구 NovelAI로 만들고 다듬음	Window and button art: made with the AI image tool NovelAI, then edited	ウィンドウとボタンの絵: 画像AIツール NovelAI で作り、手を加えました	窗口与按钮图案：用AI绘图工具 NovelAI 制作后修整
 credits.line.3	타이틀 로고 글꼴: Jua (Woowahan Brothers), M PLUS Rounded 1c (Coji Morishita), ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	Title logo fonts: Jua (Woowahan Brothers), M PLUS Rounded 1c (Coji Morishita), ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	タイトルロゴのフォント: Jua (Woowahan Brothers)、M PLUS Rounded 1c (Coji Morishita)、ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	标题标志字体：Jua (Woowahan Brothers)、M PLUS Rounded 1c (Coji Morishita)、ZCOOL KuaiLe (刘正江) — SIL OFL 1.1
 menu.quit	끝내기	Quit	終了	退出
 pause.title	일시정지	Paused	ポーズ	暂停
@@ -149,7 +149,7 @@ item.companion_slot.name	동료 칸 ({0}/{1})	Companion Slot ({0}/{1})	仲間の
 item.companion_slot.desc	서식지에 함께 데려갈 동료가 한 마리 늘어요	Bring one more companion to habitats	すみかに連れて行ける仲間が1匹増えます	可多带一只同伴去栖息地
 village.build	짓기	Build	建てる	建造
 village.upgrade	레벨 올리기	Upgrade	レベルアップ	升级
-village.level	{0}레벨	Lv {0}	レベル{0}	等级{0}
+village.level	{0}레벨	Lv {0}	Lv{0}	等级{0}
 village.not_built	아직 짓지 않았어요	Not built yet	まだ建てていません	还没有建造
 village.now	지금	Now	いま	当前
 village.next	다음	Next	次	下一级
@@ -1402,7 +1402,7 @@ map.region.home_title	마을로 돌아가기	Return to the village	村へ帰る	
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
 map.region.story	이 지역 이야기	About this area	この地域のお話	这片区域的故事
-map.region.theme_met	라비 {0}/{1}종 만남	Met {0}/{1} Labi	ラビ {0}/{1}種に出会った	遇见拉比 {0}/{1} 种
+map.region.theme_met	라비 {0}/{1}종 만남	Met {0}/{1} Labi	ラビ {0}/{1}種に会った	遇见拉比 {0}/{1} 种
 map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	立即前往{0}
 map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
 map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
