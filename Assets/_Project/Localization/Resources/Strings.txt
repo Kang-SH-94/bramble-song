@@ -1013,7 +1013,7 @@ band.song.festival	마을 축제	Village Fair	村祭り	村庄庆典
 band.song.moonlullaby	달빛 자장가	Moonlight Lullaby	月明かりの子守唄	月光摇篮曲
 band.song.forestrun	숲길 달리기	Forest Run	森の小道を駆けて	林间奔跑
 band.song.rainyteahouse	비 오는 찻집	Rainy Tea House	雨の喫茶店	雨天茶馆
-band.song.marketgroove	장터 그루브	Market Groove	市場のグルーヴ	集市律动
+band.song.marketgroove	벨벳 셔플	Velvet Shuffle	ベルベットシャッフル	天鹅绒舞步
 band.song.hillmarch	언덕 위 행진	March on the Hill	丘の上の行進	山丘进行曲
 band.song.homefields	고향 들판	Home Fields	ふるさとの野原	故乡田野
 band.song.roundsong	돌림노래	Round Song	輪唱	轮唱曲
