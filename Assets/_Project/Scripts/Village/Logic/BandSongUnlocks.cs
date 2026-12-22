@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 1, Species = new[] { "deer", "moth" }, Song = BandSongId.FireflyPath, NameKey = "band.special.firefly" },
             new BandSpecialCombo { Id = 2, Species = new[] { "wolf", "bear" }, Song = BandSongId.CaveOath, NameKey = "band.special.cave" },
             new BandSpecialCombo { Id = 3, Species = new[] { "rabbit", "squirrel" }, Song = BandSongId.AcornHideSeek, NameKey = "band.special.acorn" },
-            new BandSpecialCombo { Id = 4, Species = new[] { "hawk", "panther" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
+            // Id 4(폭풍매 + 그림자표범 → 폭풍 추격)는 뺐다: 폭풍 추격은 폭풍매 퀘스트로 열린다(StormQuestRules.SongComboId가 이 번호를 이어 쓰므로 다시 쓰지 않는다).
             new BandSpecialCombo { Id = 5, Species = new[] { "songbird", "wisp" }, Song = BandSongId.BrambleTheme, NameKey = "band.special.bramble" },
             // 신나는 곡 셋: 하나는 첫 서식지 라비만으로 일찍, 하나는 중간, 하나는 별빛 숲에서 열리게 나눴다.
             new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
@@ -67,9 +67,17 @@ namespace BrambleSong.Logic
             return null;
         }
 
+        /// <summary>궁합이 아니라 퀘스트로 여는 곡인지(잠긴 곡 버튼 글도 이것으로 나눈다). 퀘스트 스위치를 끄면 처음부터 열린다.</summary>
+        public static bool NeedsQuest(BandSongId song)
+        {
+            return Enabled && StormQuestRules.Enabled && song == StormQuestRules.Song;
+        }
+
         /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
         public static bool IsOpenByCombos(SaveData save, BandSongId song)
         {
+            // 폭풍 추격은 퀘스트 성공 때 적는 번호로 연다. 예전에 특별 궁합 4번으로 열어 둔 저장도 같은 번호라 그대로 열려 있다.
+            if (NeedsQuest(song)) return save.FoundSpecialCombos != null && save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId);
             return IsOpenByCombos(save, song, Special);
         }
 
@@ -94,6 +102,7 @@ namespace BrambleSong.Logic
             if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
             foreach (var sp in Special)
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
+            if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
             BandSongVersions.OpenAllForTest(save);
         }
 

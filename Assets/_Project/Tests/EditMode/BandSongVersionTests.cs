@@ -107,8 +107,8 @@ namespace BrambleSong.Tests
         {
             var save = new SaveData();
             BandSongVersions.Ensure(save, Storm, Language.Korean, true, Have(Ko));
-            Assert.IsFalse(BandSongBook.IsUnlocked(save, Ko), "폭풍매·표범 궁합을 아직 안 이뤘다");
-            save.FoundSpecialCombos.Add(BandSongUnlocks.SpecialFor(Storm, BandSongUnlocks.Special).Id);
+            Assert.IsFalse(BandSongBook.IsUnlocked(save, Ko), "폭풍매 퀘스트를 아직 안 끝냈다");
+            save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
             Assert.IsTrue(BandSongBook.IsUnlocked(save, Ko));
             Assert.IsFalse(BandSongBook.IsUnlocked(save, Ja));
         }
