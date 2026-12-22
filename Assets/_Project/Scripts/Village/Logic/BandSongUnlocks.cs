@@ -50,7 +50,7 @@ namespace BrambleSong.Logic
                 case BandSongId.MoonLullaby: return BandCombo.NightChorus;   // 밤의 합창 → 달빛 자장가
                 case BandSongId.ForestRun: return BandCombo.BigBeat;         // 큰 박자 → 숲길 달리기
                 case BandSongId.RainyTeahouse: return BandCombo.Duet;        // 이중주 → 비 오는 찻집
-                case BandSongId.MarketGroove: return BandCombo.Groove;       // 그루브 → 장터 그루브
+                case BandSongId.MarketGroove: return BandCombo.Groove;       // 그루브 → 벨벳 셔플(예전 장터 그루브 자리)
                 case BandSongId.HillMarch: return BandCombo.FullBand;        // 풀 편성 → 언덕 위 행진
                 case BandSongId.HomeFields: return BandCombo.Hometown;       // 고향 → 고향 들판
                 case BandSongId.RoundSong: return BandCombo.OneVoice;        // 한목소리 → 돌림노래

@@ -286,3 +286,64 @@
 151.4~153.3	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
 160.2~161.6	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
 162.0~163.2	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+@velvet_shuffle_song	en
+13.0~15.4	네가 들어온 순간, 할 말을 잃었어	You walked in, I lost my line	君が入ってきて 言葉を失くした	你走进来，我忘了要说的话
+17.3~20.2	체리빛 입술, 하얗게 빛나는 셔츠	Cherry lips and a clean white shine	チェリーの唇 まぶしい白	樱桃红唇，一身洁白闪亮
+21.5~24.4	구석 자리, 얼음 두 조각	Corner table, two ice cubes	隅のテーブル 氷がふたつ	角落的桌子，两块冰
+25.9~28.6	다 안다는 듯 너는 고개를 들었지	You looked up like you knew the move	すべて知ってるみたいに 君は顔を上げた	你抬起头，像早已看穿一切
+30.0~33.1	유리잔을 톡톡 두드리는 손끝	Fingers tapping on the glass	グラスを叩く指先	指尖轻敲着玻璃杯
+34.1~37.6	시간도 흘려보내는 그 느긋함	That kind of slow that makes time pass	時を忘れさせる そのゆるやかさ	那种让时间溜走的从容
+38.9~41.3	내가 물었지, "이름이 뭐야?"	I said "baby, what's your name?"	「ねえ、名前は？」と聞いたら	我问："宝贝，你叫什么名字？"
+43.1~45.8	한 번 웃더니 불을 붙였어	You smiled once and lit the flame	君は一度笑って 火をつけた	你微微一笑，点燃了火焰
+46.7~49.7	이제 내 심장은 왼쪽, 오른쪽	Now my heart goes left, then right	もう心は左へ 右へ	我的心忽左忽右
+49.9~51.7	난 이미 정신을 놓았어	I'm already out of sight	僕はもう 夢の中	我早已神魂颠倒
+51.9~52.7	넌 나를 끌어당겨	You got that pull	君には引力がある	你有那种吸引力
+53.0~53.8	넌 그렇게 빛나	You got that glow	君には輝きがある	你有那种光芒
+54.2~56.2	한 걸음이면 난 준비됐어	One little step and I'm ready to go	あと一歩で いつでも行ける	只要一小步，我就准备好了
+57.8~59.5	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+59.9~61.6	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+62.2~63.9	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+64.2~66.1	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+70.3~72.0	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+72.4~74.1	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+74.6~76.2	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+76.5~79.1	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+82.8~85.0	네 뺨에 은화처럼 내려앉은 달빛	Moon on your cheek like a silver coin	頬に銀貨のような月明かり	月光如银币落在你脸颊
+86.8~89.1	네가 하는 모든 말에 함께하고 싶어	Every word you say, I want to join	君の言葉すべてに 加わりたい	你说的每句话，我都想加入
+90.6~93.2	빨간 손톱, 까만 구두 굽	Red on your nails, black on your heel	赤い爪 黒いヒール	红色指甲，黑色鞋跟
+94.9~98.5	넌 거친 남자도 부드럽고 솔직하게 해	You make a hard man soft and real	強がる男も 素直にさせる	你让硬汉也变得温柔真实
+98.6~101.0	태연한 척하려 했어, 정말이야	I tried to play it cool, I swear	平気なふりをしたんだ 本当さ	我发誓，我试过装作冷静
+101.2~103.8	그런데 그 미소, 겁 없는 그 눈빛	But you had that grin, that fearless stare	でもその笑み その恐れ知らずの瞳	可你那笑容，那无畏的眼神
+103.9~105.9	이제 네 몸짓에서 헤어날 수 없어	Now I'm hooked on the way you move	もう君の動きに 釘づけさ	如今我迷上了你的舞姿
+106.3~107.9	도화선 곁에서 그은 성냥처럼	Like a match strike close to the fuse	導火線のそばで 擦ったマッチのように	像在引线旁划亮的火柴
+108.4~110.0	이제 내 맥박은 왼쪽, 오른쪽	Now my pulse goes left, then right	もう鼓動は左へ 右へ	我的脉搏忽左忽右
+110.1~111.8	난 이미 정신을 놓았어	I'm already out of sight	僕はもう 夢の中	我早已神魂颠倒
+112.2~113.0	넌 나를 끌어당겨	You got that pull	君には引力がある	你有那种吸引力
+113.3~114.1	넌 그렇게 빛나	You got that glow	君には輝きがある	你有那种光芒
+114.5~116.4	한 걸음이면 난 준비됐어	One little step and I'm ready to go	あと一歩で いつでも行ける	只要一小步，我就准备好了
+118.3~120.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+120.3~122.0	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+122.6~124.2	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+124.5~126.4	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+130.7~132.4	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+132.8~134.5	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+134.8~136.5	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+136.9~139.2	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+142.9~145.2	네가 가까이 오라면, 갈게	If you say come close, I'm there	近くへと言うなら すぐ行くよ	你说靠近，我就过去
+147.2~149.5	네가 머물라면, 여기 있을게	If you say stay, I'll stay right here	いてと言うなら ここにいるよ	你说留下，我就留在这里
+151.5~153.9	서두르지 말고, 그저 이 그루브	No rush, no fuss, just this groove	急がず騒がず ただこのグルーヴ	不急不躁，只有这律动
+156.3~159.7	너와 나, 같은 느린 몸짓 속에	You and me in the same slow move	君と僕 同じゆるやかな動きで	你和我，在同样缓慢的舞步里
+160.3~162.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+162.3~164.0	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+164.6~166.3	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+166.6~168.6	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+172.7~174.3	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+174.8~176.5	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+176.9~178.6	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+178.9~181.3	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+188.1~190.9	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+192.5~195.7	벨벳 셔플	Velvet shuffle	ベルベットシャッフル	天鹅绒舞步
+197.1~199.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+201.6~202.6	난 네게 빠졌어	You got me	君に夢中さ	我被你迷住
+203.5~205.6	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+205.8~208.6	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我

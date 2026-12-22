@@ -21,15 +21,32 @@ namespace BrambleSong.Logic
             return beat + (inBeat < 1 ? inBeat * 2 * swing : 2 * swing + (inBeat - 1) * (2 - 2 * swing));
         }
 
+        /// <summary>8분 자리는 그대로 두고 16분 뒷칸만 옮긴다(벨벳 셔플처럼 16분이 살짝 끌리는 펑크). 한 칸의 앞 반은 swing만큼, 뒤 반은 나머지만큼 차지한다.</summary>
+        public static double MapSixteenth(double step, double swing)
+        {
+            double head = Math.Floor(step), inside = step - head;
+            return head + (inside < 0.5 ? inside * 2 * swing : swing + (inside - 0.5) * (2 - 2 * swing));
+        }
+
+        private static bool IsStraight(BandScore score)
+        {
+            return score == null || (score.Swing == Straight && score.SixteenthSwing == Straight);
+        }
+
+        private static double Map(double step, BandScore score)
+        {
+            return score.SixteenthSwing != Straight ? MapSixteenth(step, score.SixteenthSwing) : Map(step, score.Swing);
+        }
+
         /// <summary>치는 노트. 홀드는 머리와 끝을 따로 옮긴다.</summary>
         public static void Apply(BandScore score, List<BandChartNote> chart)
         {
-            if (score == null || score.Swing == Straight) return;
+            if (IsStraight(score)) return;
             for (int i = 0; i < chart.Count; i++)
             {
                 var n = chart[i];
-                double at = Map(n.Step, score.Swing);
-                if (n.HoldSteps > 0) n.HoldSteps = Map(n.Step + n.HoldSteps, score.Swing) - at;
+                double at = Map(n.Step, score);
+                if (n.HoldSteps > 0) n.HoldSteps = Map(n.Step + n.HoldSteps, score) - at;
                 n.Step = at;
                 chart[i] = n;
             }
@@ -38,12 +55,12 @@ namespace BrambleSong.Logic
         /// <summary>자리 불빛에 쓰는 음 목록.</summary>
         public static void Apply(BandScore score, List<BandNote> notes)
         {
-            if (score == null || score.Swing == Straight) return;
+            if (IsStraight(score)) return;
             for (int i = 0; i < notes.Count; i++)
             {
                 var n = notes[i];
-                double at = Map(n.Step, score.Swing);
-                n.Length = Map(n.Step + n.Length, score.Swing) - at;
+                double at = Map(n.Step, score);
+                n.Length = Map(n.Step + n.Length, score) - at;
                 n.Step = at;
                 notes[i] = n;
             }

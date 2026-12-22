@@ -115,6 +115,8 @@ namespace BrambleSong.Logic
 
         private static void Cue(List<BandNote> r, double step, double len, CalmTone tone, int midi, float vel, BandPart part)
         {
+            // 뿌리가 시(B)인 마디는 5음이 소리 파일 범위를 넘는다. 넘칠 때만 한 옥타브 내린다.
+            midi = BandArranger.Fold(midi, PhraseBook.NoteMin, PhraseBook.NoteMax);
             r.Add(new BandNote { Step = step, Length = len, Midi = midi, Velocity = vel, Seat = Seat, Part = part, IsCue = true, CueTone = tone });
         }
     }
