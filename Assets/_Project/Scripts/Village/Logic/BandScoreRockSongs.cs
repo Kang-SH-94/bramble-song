@@ -1,4 +1,4 @@
-// 역할: 하모니 밴드 완성곡 — 빠르고 신나는 곡 넷(새벽 질주·네온 반딧불·하늘 끝까지·풍요). BandScoreBook의 나머지 조각.
+// 역할: 하모니 밴드 완성곡 — 리듬이 뚜렷한 곡 다섯(새벽 질주·네온 반딧불·하늘 끝까지·풍요·달빛). BandScoreBook의 나머지 조각.
 // 붙이는 곳: 없음 (엔진 없는 작곡 데이터). BandScoreBook.Get이 부르고, 미리듣기 도구("bandscore:<id>")가 WAV로 뽑는다.
 // 왜: 사용자 소감(12-22) — 리듬게임인데 동요·민요 느낌이 많다. 달리는 빠르기, 후렴에서 확 터지는 가락, 기타·드럼 밴드 소리,
 //     전자음과 춤 박자, 벅차고 희망찬 분위기를 원한다. 그래서 곡마다 "쌓기 → 한 박 멈춤 → 후렴"을 두 번 두고 두 번째 후렴이 더 크다.
@@ -15,9 +15,10 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 장단 갈래. 곡마다 하나씩 달라 서로 다른 느낌이 난다(사용자 12-22: 리듬감은 있되 폭풍 추격과 느낌이 같을 필요는 없다).
-        /// Rock = 기타 8분 질주, Dance = 킥 박마다 + 뒷박 화음, Breakbeat = 엇박 북(드럼 앤 베이스) + 전자 피아노, Ska = 뒷박 찍기 + 걷는 베이스.
+        /// Rock = 기타 8분 질주, Dance = 킥 박마다 + 뒷박 화음, Breakbeat = 엇박 북(드럼 앤 베이스) + 전자 피아노, Ska = 뒷박 찍기 + 걷는 베이스,
+        /// City = 밤거리 산책 같은 느긋한 엇박 베이스 + 전자 피아노.
         /// </summary>
-        private enum Groove { Rock, Dance, Breakbeat, Ska }
+        private enum Groove { Rock, Dance, Breakbeat, Ska, City }
 
         private sealed class Section
         {
@@ -155,6 +156,37 @@ namespace BrambleSong.Logic
             return sc;
         }
 
+        /// <summary>
+        /// "달빛" (가단조, 108 BPM, 40마디 ≈ 91초). 예전 8마디 달빛의 가락을, 달 뜬 밤길을 걷는 듯한 도시 밤 노래(시티 팝풍)로 바꿔 썼다.
+        /// 왜: 느린 자장가는 "달빛 자장가"가 이미 있다. 이 곡은 엇박 베이스와 색소폰 같은 가락으로 고개가 끄덕여지게 한다.
+        /// 짜임: 도입 4 → 가 8(원래 가락) → 쌓기 4 → 후렴 8 → 숨 4(원래 가락 첫 줄) → 높인 후렴 8 → 마무리 4.
+        /// </summary>
+        public static BandScore MoonDrive()
+        {
+            var sc = NewFast("moon_song", "달빛", 108);
+            const string chorusCh = "F:4 G:4 Em7:4 Am7:4 F:4 G:4 Am7:4 Am7:4";
+            const string old = "A5:1 C6:1 E6:2 | C6:1 A5:1 F5:2 | G5:1 E5:1 G5:.5 C6:1.5 | ";
+            var parts = new[]
+            {
+                new Section(Feel.Intro, "Am7:4 F:4 C:4 G:4", null),
+                new Section(Feel.Verse, "Am7:4 F:4 C:4 G:4 Am7:4 F:4 G:4 Am7:4",
+                    old + "B5:1.5 G5:.5 D5:2 | A5:1 C6:1 E6:1 D6:.5 C6:.5 | A5:2 F5:1 A5:1 | G5:1 B5:1 D6:1 B5:1 | A5:2 r:2"),
+                new Section(Feel.Build, "Dm7:4 Em7:4 F:4 G:4",
+                    "D5:.5 F5:.5 A5:1 C6:1 A5:1 | E5:.5 G5:.5 B5:1 D6:1 B5:1 | F5:.5 A5:.5 C6:1 E6:1 C6:1 | D6:2 G5:1 r:1"),
+                new Section(Feel.Chorus, chorusCh,
+                    "E6:1.5 C6:.5 A5:1 C6:1 | D6:1.5 B5:.5 G5:1 B5:1 | B5:.5 D6:.5 E6:1 D6:.5 B5:.5 G5:1 | C6:1 A5:.5 C6:.5 E6:2 | "
+                    + "F6:1.5 E6:.5 C6:1 A5:1 | G6:1.5 F6:.5 D6:1 B5:1 | C6:.5 B5:.5 A5:1 E6:1 C6:1 | A5:3 r:1"),
+                new Section(Feel.Break, "Am:4 F:4 C:4 G:4", old + "B5:1.5 G5:.5 D5:1 r:1"),
+                new Section(Feel.Final, chorusCh,
+                    "A6:1.5 G6:.5 E6:1 C6:1 | G6:1.5 F6:.5 D6:1 B5:1 | E6:.5 G6:.5 B5:1 D6:1 E6:1 | C6:1 E6:1 A6:2 | "
+                    + "A6:1.5 G6:.5 F6:1 C6:1 | D6:.5 G6:.5 F6:1 D6:1 B5:1 | C6:.5 D6:.5 E6:1 C6:1 B5:1 | A5:3 r:1"),
+                new Section(Feel.Chorus, "F:4 G:4 Am7:4 Am7:4", "E6:1.5 C6:.5 A5:1 C6:1 | D6:1 B5:1 G5:1 B5:1 | C6:1 B5:1 A5:2 | A5:3 r:1"),
+            };
+            Arrange(sc, parts, Groove.City, Voice.Reed, 0.62f, 57);
+            Notation.Melody(sc.Parts[BandPart.Sparkle][0], 0, "E6:1.5 C6:.5 A5:1 C6:1 | A5:1 C6:1 F6:2 | E6:1 G6:1 E6:1 C6:1 | D6:3 r:1", 0.5f);
+            return sc;
+        }
+
         // ---------- 신나는 곡이 같이 쓰는 반주 ----------
 
         private static BandScore NewFast(string id, string titleKo, double bpm)
@@ -182,7 +214,7 @@ namespace BrambleSong.Logic
             line.Spark = groove == Groove.Ska ? sc.Add(BandPart.Sparkle, Voice.Marimba, 0.5f, 0.3f, 0.2f) : sc.Add(BandPart.Sparkle, Voice.SynthPluck, 0.55f, 0.3f, 0.3f);
             line.Pad = sc.Add(BandPart.Harmony, Voice.Pad, 0.26f, -0.1f, 0.4f);
             // 화음 찍는 악기: 록·춤곡은 톱니 신스, 엇박 북은 전자 피아노, 스카는 전자 오르간.
-            line.Stab = groove == Groove.Breakbeat ? sc.Add(BandPart.Harmony, Voice.EPiano, 0.25f, -0.15f, 0.25f)
+            line.Stab = groove == Groove.Breakbeat || groove == Groove.City ? sc.Add(BandPart.Harmony, Voice.EPiano, 0.25f, -0.15f, 0.25f)
                 : groove == Groove.Ska ? sc.Add(BandPart.Harmony, Voice.ElectricOrgan, 0.24f, -0.3f, 0.15f)
                 : sc.Add(BandPart.Harmony, Voice.SuperSaw, groove == Groove.Rock ? 0.16f : 0.3f, 0f, 0.25f);
             if (groove == Groove.Rock)
@@ -279,6 +311,16 @@ namespace BrambleSong.Logic
                 k.Bass.Add(c.Beat + 3.5, 0.42, root + 7, vel * 0.8f);
                 return;
             }
+            if (k.Groove == Groove.City && s.Feel != Feel.Build)
+            {
+                // 엇박 베이스: 1박 길게, 2박 뒤 반에 옥타브로 튀고, 3박 뒤 반에서 다음 마디로 민다.
+                k.Bass.Add(c.Beat, 1.2, root, vel);
+                k.Bass.Add(c.Beat + 1.5, 0.4, root + 12, vel * 0.8f);
+                k.Bass.Add(c.Beat + 2, 0.4, root, vel * 0.7f);
+                k.Bass.Add(c.Beat + 2.5, 0.9, root, vel * 0.9f);
+                k.Bass.Add(c.Beat + 3.5, 0.4, root + 7, vel * 0.75f);
+                return;
+            }
             if (k.Groove == Groove.Ska && s.Feel != Feel.Build)
             {
                 // 걷는 베이스: 뿌리 → 3음 → 5음 → 다음 뿌리로 가는 길음.
@@ -338,6 +380,10 @@ namespace BrambleSong.Logic
                     // 전자 피아노 3+3+2: 엇갈린 자리를 짚어 북과 맞물린다.
                     foreach (double at in new[] { 0, 1.5, 3 })
                         if (c.Beat + at < end - 1e-6) foreach (var m in v) k.Stab.Add(c.Beat + at, at == 3 ? 0.8 : 1.2, m, big ? 0.72f : 0.46f);
+                    break;
+                case Groove.City:
+                    foreach (double at in new[] { 0.5, 1.5, 3 })
+                        if (c.Beat + at < end - 1e-6) foreach (var m in v) k.Stab.Add(c.Beat + at, at == 1.5 ? 1.2 : 0.4, m, big ? 0.8f : 0.6f);
                     break;
                 case Groove.Ska:
                     for (double b = c.Beat + 0.5; b < end - 1e-6; b += 1) foreach (var m in v) k.Stab.Add(b, 0.22, m, big ? 0.85f : 0.66f);

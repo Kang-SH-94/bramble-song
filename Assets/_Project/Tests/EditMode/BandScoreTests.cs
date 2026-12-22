@@ -159,7 +159,9 @@ namespace BrambleSong.Tests
         {
             double fair = Seconds(BandSongId.Festival);
             foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase,
-                                       BandSongId.Plenty, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh })
+                                       BandSongId.Plenty, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh,
+                                       BandSongId.ForestRun, BandSongId.AcornHideSeek, BandSongId.StarSolo, BandSongId.MarketGroove,
+                                       BandSongId.HillMarch, BandSongId.RoundSong, BandSongId.FirstStage, BandSongId.BrambleTheme })
             {
                 Assert.GreaterOrEqual(Seconds(id), fair, id.ToString());
                 var sc = BandScoreBook.Get(id);
