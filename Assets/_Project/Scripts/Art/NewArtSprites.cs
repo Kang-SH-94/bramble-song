@@ -1,7 +1,7 @@
 // 역할: 새 화풍 그림 묶음(Resources/NewArt/glade_atlas.bytes)을 한 번 읽어 그림 키마다 Sprite를 만들어 준다.
 //   땅 질감 3장(잔디·흙길·숲 그늘)도 여기서 읽는다(HabitatTerrain·HabitatWorld가 쓴다).
 // 붙이는 곳: 없음 (정적 도구). PixelArtRegistryHook이 그림 표보다 먼저 묻는다.
-// 성능: 처음 물을 때 아틀라스 한 장(512×512)만 풀고, 그 뒤로는 사전에서 찾기만 한다(매 프레임 새 메모리 없음, 작업 규칙 1번).
+// 성능: 처음 물을 때 아틀라스 한 장(512×1024: 빈터·샘가·늪·동굴 물건과 뒤지기 자리, 목동·라비)만 풀고, 그 뒤로는 사전에서 찾기만 한다(매 프레임 새 메모리 없음, 작업 규칙 1번).
 //   물건·목동이 한 장에 있어 그리기 호출이 적다.
 // 왜 .bytes: 그림 자산(PNG)으로 두면 Unity가 .meta를 다시 써서 변경 목록에 뜬다(PortraitPngLoader와 같은 이유, 작업 규칙 4번).
 using System.Collections.Generic;

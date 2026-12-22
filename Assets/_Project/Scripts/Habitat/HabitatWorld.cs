@@ -31,6 +31,8 @@ namespace BrambleSong
             {
                 // 구운 바닥에는 벽 칸의 숲·덤불(샘가·늪·동굴은 트인 땅을 막는 무더기까지)이 이미 있다: 나머지만 따로 놓는다.
                 if (baked && !NewArtRules.DrawPropOverBakedHabitat(habitat.Id, habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall, p.Blocks)) continue;
+                if (baked && !p.Blocks && NewArtRules.SkipLooseProp(habitat.Id, p.Kind == PropKind.Reed,
+                        NextToPath(habitat.Map, p.At.X, p.At.Y), NearSpot(habitat, p.At.X, p.At.Y))) continue;
                 string part;
                 switch (p.Kind)
                 {
@@ -43,6 +45,21 @@ namespace BrambleSong
                 if (!p.Blocks) sr.sortingOrder = -5;
             }
             // 나가는 길 표시(이정표·가로등·옛 출구 그림)는 HabitatExits가 놓는다.
+        }
+
+        // 이 칸이나 상하좌우 옆 칸이 길인지(둑길 끝에 버섯이 걸치지 않게)
+        private static bool NextToPath(ZoneMap map, int x, int y)
+        {
+            return map.At(x, y) == ZoneTerrain.Path || map.At(x + 1, y) == ZoneTerrain.Path || map.At(x - 1, y) == ZoneTerrain.Path
+                || map.At(x, y + 1) == ZoneTerrain.Path || map.At(x, y - 1) == ZoneTerrain.Path;
+        }
+
+        // 뒤지기 자리 1칸 안인지(덤불·물풀 그림과 겹치지 않게)
+        private static bool NearSpot(HabitatSpec habitat, int x, int y)
+        {
+            foreach (var s in habitat.Spots)
+                if (System.Math.Abs(s.X - x) <= 1 && System.Math.Abs(s.Y - y) <= 1) return true;
+            return false;
         }
 
         private static void BuildGround(Transform root, HabitatSpec habitat)

@@ -212,6 +212,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SearchSpotsAndLoosePropsOnNewHabitats()
+        {
+            // 물가·나뭇가지·바위틈 뒤지기 자리(흔들림 2장 포함)는 새 묶음에 있어야 한다
+            foreach (var k in new[] { "habitat.spot.water", "habitat.spot.water.bubble.0", "habitat.spot.water.bubble.1",
+                "habitat.spot.branch", "habitat.spot.branch.rustle.0", "habitat.spot.branch.rustle.1",
+                "habitat.spot.crevice", "habitat.spot.crevice.rustle.0", "habitat.spot.crevice.rustle.1" })
+                Assert.AreEqual(NewArtRules.HabitatsEnabled ? k : null, NewArtRules.AtlasKey(k, Has), k);
+            // 둑길 옆·뒤지기 자리 옆 낱물건은 건너뛴다. 갈대와 빈터는 그대로.
+            Assert.AreEqual(NewArtRules.HabitatsEnabled, NewArtRules.SkipLooseProp(HabitatId.Swamp, false, true, false));
+            Assert.AreEqual(NewArtRules.HabitatsEnabled, NewArtRules.SkipLooseProp(HabitatId.Cave, false, false, true));
+            Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Spring, true, true, true));
+            Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Glade, false, true, true));
+            Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Swamp, false, false, false));
+        }
+
+        [Test]
         public void BakedGroundOnlyForGladeZones()
         {
             Assert.IsNull(NewArtRules.BakedZoneKey(false, true, 0));      // 다른 서식지
