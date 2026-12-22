@@ -32,10 +32,18 @@ namespace BrambleSong.Logic.Sound
         }
     }
 
+    /// <summary>녹음으로 받은 소리 하나: 소리 키, SongRecordings 폴더의 파일 이름, 종류(압축 방식).</summary>
+    public struct SoundRecording
+    {
+        public string Key;
+        public string File;
+        public SoundCategory Category;
+    }
+
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 30;
+        public const int Version = 31;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -59,13 +67,15 @@ namespace BrambleSong.Logic.Sound
         }
 
         /// <summary>
-        /// 녹음으로 받은 공연 곡: 소리 키 → SongRecordings 폴더의 파일 이름. 코드로 그리는 소리(All)와 따로 둔다.
+        /// 녹음으로 받은 공연 곡과 마을 배경음악. 코드로 그리는 소리(All)와 따로 둔다.
         /// 녹음 파일을 같은 이름으로 바꾸면 Version을 올린다.
         /// </summary>
-        public static IEnumerable<KeyValuePair<string, string>> Recordings()
+        public static IEnumerable<SoundRecording> Recordings()
         {
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
-                if (score.IsRecording) yield return new KeyValuePair<string, string>(score.StemKeys[0], score.RecordingFile);
+                if (score.IsRecording) yield return new SoundRecording { Key = score.StemKeys[0], File = score.RecordingFile, Category = SoundCategory.BandRecording };
+            if (BrambleSong.Logic.BandScoreBook.UseRecordedSongs)
+                yield return new SoundRecording { Key = SoundKeys.MusicVillage, File = BrambleSong.Logic.BandScoreBook.VillageLoopFile, Category = SoundCategory.Music };
         }
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>

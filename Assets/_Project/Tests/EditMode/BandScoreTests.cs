@@ -38,10 +38,10 @@ namespace BrambleSong.Tests
             foreach (var p in BandScoreBook.StemParts)
             {
                 Assert.IsTrue(sc.Parts.ContainsKey(p), p.ToString());
-                Assert.IsFalse(string.IsNullOrEmpty(sc.StemKeys[(int)p]), p.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(sc.StemKeys[sc.StemIndex((int)p)]), p.ToString());
             }
             var song = BandSongBook.Get(BandSongId.Festival);
-            Assert.AreEqual(32, song.Bars);
+            Assert.AreEqual(48, song.Bars, "녹음판은 가·나를 한 번 더 한다");
             Assert.AreEqual(sc.Song.Bpm, song.Bpm);
             Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, "공연 길이 = 갈래 길이");
         }
@@ -157,7 +157,9 @@ namespace BrambleSong.Tests
         [Test]
         public void LengthenedSongsAreAtLeastAsLongAsFestival()
         {
-            double fair = Seconds(BandSongId.Festival);
+            // 기준은 사용자가 말한 때의 마을 축제(33마디, 76초). 녹음판은 더 길어져 기준으로 쓰지 않는다.
+            var old = BandScoreBook.VillageFair().Song;
+            double fair = old.LengthBeats * old.SecondsPerBeat;
             foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase,
                                        BandSongId.Plenty, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh })
             {

@@ -53,7 +53,7 @@ namespace BrambleSong.Logic
             if (all == null)
             {
                 all = new Dictionary<BandSongId, BandScore>();
-                all[BandSongId.Festival] = Finish(VillageFair());
+                all[BandSongId.Festival] = Finish(UseRecordedSongs ? VillageFairRecorded() : VillageFair());
                 all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
                 all[BandSongId.ForestRun] = Finish(ForestRun());
                 all[BandSongId.RainyTeahouse] = Finish(RainyTeahouse());

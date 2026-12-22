@@ -19,8 +19,8 @@ namespace BrambleSong.Tests
             Assert.IsTrue(Song.IsRecording);
             Assert.AreEqual(1, Song.StemKeys.Count(k => !string.IsNullOrEmpty(k)), "소리는 한 파일");
             for (int p = 0; p < BandRules.PartCount; p++) Assert.AreEqual(0, Song.StemIndex(p), "어느 파트를 놓쳐도 같은 소리를 줄인다");
-            var festival = BandScoreBook.Get(BandSongId.Festival);
-            for (int p = 0; p < BandRules.PartCount; p++) Assert.AreEqual(p, festival.StemIndex(p), "갈래 곡은 파트마다 따로");
+            var stems = BandScoreBook.Get(BandSongId.Village);
+            for (int p = 0; p < BandRules.PartCount; p++) Assert.AreEqual(p, stems.StemIndex(p), "갈래 곡은 파트마다 따로");
             Assert.IsFalse(SoundBank.All().Any(e => e.Key == Song.StemKeys[0]), "녹음 곡은 코드로 그리지 않는다");
         }
 
@@ -31,7 +31,7 @@ namespace BrambleSong.Tests
             string root = TestContext.CurrentContext.TestDirectory;
             while (root != null && !Directory.Exists(Path.Combine(root, "SongRecordings"))) root = Path.GetDirectoryName(root);
             if (root == null) root = Directory.GetCurrentDirectory();
-            foreach (var r in SoundBank.Recordings()) Assert.IsTrue(File.Exists(Path.Combine(root, "SongRecordings", r.Value)), r.Value);
+            foreach (var r in SoundBank.Recordings()) Assert.IsTrue(File.Exists(Path.Combine(root, "SongRecordings", r.File)), r.File);
         }
 
         [Test]
@@ -80,6 +80,23 @@ namespace BrambleSong.Tests
                 for (int i = 1; i < chart.Count; i++)
                     Assert.LessOrEqual((chart[i].Step - chart[i - 1].Step) * song.StepSeconds, 5.0, (BandDifficulty)d + " " + chart[i].Step);
             }
+        }
+
+        /// <summary>마을 축제 녹음은 우리 악보를 올려 만든 연주라, 원래 악보에서 가·나를 한 번 더 이은 것과 박이 같아야 한다.</summary>
+        [Test]
+        public void FestivalSheetRepeatsTheMiddleSection()
+        {
+            var sc = BandScoreBook.Get(BandSongId.Festival);
+            var src = BandScoreBook.VillageFair();
+            Assert.IsTrue(sc.IsRecording);
+            Assert.AreEqual(104, sc.Song.Bpm);
+            Assert.AreEqual(src.Song.LengthBeats + 64, sc.Song.LengthBeats, 1e-9);
+            var mel = sc.Parts[BandPart.Melody][0].Notes;
+            var old = src.Parts[BandPart.Melody][0].Notes;
+            Assert.AreEqual(old.Count + old.Count(n => n.Beat >= 16 && n.Beat < 80), mel.Count, "가·나만 두 번");
+            foreach (var n in old) if (n.Beat >= 16) Assert.IsTrue(mel.Any(m => System.Math.Abs(m.Beat - n.Beat - 64) < 1e-9 && m.Midi == n.Midi), n.Beat.ToString());
+            for (int i = 1; i < sc.Chords.Count; i++)
+                Assert.AreEqual(sc.Chords[i - 1].Beat + sc.Chords[i - 1].Length, sc.Chords[i].Beat, 1e-9, "화음이 빈틈없이 이어진다");
         }
     }
 }

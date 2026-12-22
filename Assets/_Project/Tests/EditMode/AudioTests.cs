@@ -127,14 +127,21 @@ namespace BrambleSong.Tests
             }
         }
 
+        /// <summary>
+        /// 규칙이 바뀜(12-22 사용자: 마을 축제 연주곡을 배경음악에도 적용). 녹음은 한 파일이라 마을 크기와 상관없이 같은 곡을 튼다.
+        /// 어느 크기든 실제로 있는 소리여야 한다(없으면 마을이 무음).
+        /// </summary>
         [Test]
-        public void VillageMusicGrowsWithBuildings()
+        public void VillageMusicIsTheRecordedLoopAtEverySize()
         {
-            var keys = new HashSet<string>(SoundBank.All().Select(e => e.Key));
-            Assert.AreEqual(SoundKeys.MusicVillageSmall, SoundKeys.VillageMusic(SaveData.NewBuildingLevels().Sum()), "새 게임은 작은 마을 곡");
-            Assert.AreEqual(SoundKeys.MusicVillage, SoundKeys.VillageMusic(7));
-            Assert.AreEqual(SoundKeys.MusicVillageFull, SoundKeys.VillageMusic(18));
-            foreach (int n in new[] { 0, 2, 5, 10, 18 }) Assert.IsTrue(keys.Contains(SoundKeys.VillageMusic(n)), n.ToString());
+            var keys = new HashSet<string>(SoundBank.All().Select(e => e.Key).Concat(SoundBank.Recordings().Select(r => r.Key)));
+            foreach (int n in new[] { SaveData.NewBuildingLevels().Sum(), 0, 5, 7, 10, 18 })
+            {
+                Assert.AreEqual(SoundKeys.MusicVillage, SoundKeys.VillageMusic(n), n.ToString());
+                Assert.IsTrue(keys.Contains(SoundKeys.VillageMusic(n)), n.ToString());
+            }
+            var loop = SoundBank.Recordings().Single(r => r.Key == SoundKeys.MusicVillage);
+            Assert.AreEqual(SoundCategory.Music, loop.Category, "배경음악은 압축한 채 메모리에 둔다");
         }
 
         [Test]
@@ -170,6 +177,8 @@ namespace BrambleSong.Tests
             Assert.AreEqual(keys.Count, keys.Distinct().Count(), "키가 겹친다");
             Assert.AreEqual(keys.Count, keys.Select(SoundBank.FileName).Distinct().Count(), "파일 이름이 겹친다");
             var set = new HashSet<string>(keys);
+            foreach (var r in SoundBank.Recordings()) Assert.IsTrue(set.Add(r.Key), "녹음 곡 키가 코드 소리와 겹친다: " + r.Key);
+            if (BandScoreBook.UseRecordedSongs) { set.Add(SoundKeys.MusicVillageSmall); set.Add(SoundKeys.MusicVillageFull); } // 녹음 곡을 쓰는 동안은 틀지 않는 키
             foreach (var f in typeof(SoundKeys).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral))
             {
                 Assert.IsTrue(set.Contains((string)f.GetValue(null)), "SoundBank에 없음: " + f.Name);
