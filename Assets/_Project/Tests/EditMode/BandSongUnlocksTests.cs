@@ -87,7 +87,7 @@ namespace BrambleSong.Tests
                 Assert.IsTrue(songs.Add(sp.Song), sp.Song + ": 특별 궁합 둘이 같은 곡");
                 Assert.IsNull(BandSongUnlocks.ComboFor(sp.Song), sp.Song + ": 기본 궁합과 특별 궁합이 같은 곡을 연다");
                 Assert.IsNotNull(BandScoreBook.Get(sp.Song), sp.Song + ": 완성곡이어야 한다");
-                Assert.GreaterOrEqual(sp.Species.Length, 2);
+                Assert.GreaterOrEqual(sp.Species.Length, 1); // 폭풍 추격은 폭풍매 혼자 연다
                 foreach (var species in sp.Species)
                     Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
             }
@@ -126,6 +126,49 @@ namespace BrambleSong.Tests
             s.FoundSpecialCombos.Add(both.Id);
             Assert.AreEqual(BandSongId.CaveOath, BandSongUnlocks.ClueForRanch(s, out owned, out missing).Song, "이룬 것은 빼고");
             Assert.AreEqual("wolf", BandSongUnlocks.PartnerOf(BandSongUnlocks.SpecialWith("bear"), "bear"));
+        }
+
+        [Test]
+        public void HawkAloneOpensStormChase()
+        {
+            var s = new SaveData { Day = 0 };
+            Assert.IsFalse(BandSongBook.IsUnlocked(s, BandSongId.StormChase));
+            var found = new List<BandSpecialCombo>();
+            BandSongUnlocks.Record(s, new List<MonsterInstance> { new MonsterInstance { SpeciesId = "panther" } }, BandSongUnlocks.Special, found);
+            Assert.AreEqual(0, found.Count, "그림자표범만으로는 열리지 않는다");
+            BandSongUnlocks.Record(s, new List<MonsterInstance> { new MonsterInstance { SpeciesId = "hawk" } }, BandSongUnlocks.Special, found);
+            Assert.AreEqual(1, found.Count);
+            Assert.IsTrue(BandSongBook.IsUnlocked(s, BandSongId.StormChase));
+            Assert.IsNull(BandSongUnlocks.SpecialWith("panther"), "그림자표범 도감에 짝 줄이 남지 않는다");
+            Assert.IsNull(BandSongUnlocks.PartnerOf(BandSongUnlocks.SpecialWith("hawk"), "hawk"), "폭풍매는 짝이 없다");
+        }
+
+        [Test]
+        public void OldSaveKeepsStormChaseOpen()
+        {
+            // 폭풍매+그림자표범으로 이미 연 저장에는 4가 적혀 있다. 여는 조건이 바뀌어도 같은 번호라 계속 열려 있어야 한다.
+            var s = new SaveData();
+            s.FoundSpecialCombos.Add(4);
+            Assert.IsTrue(BandSongBook.IsUnlocked(s, BandSongId.StormChase));
+        }
+
+        [Test]
+        public void SoloSpecialClueComesBeforeHalfPairs()
+        {
+            // 혼자 여는 것은 바로 해 볼 수 있는 목표라, 날이 바뀌어도 짝이 모자란 것보다 먼저 귀띔한다.
+            string owned, missing;
+            for (int day = 0; day < BandSongUnlocks.Special.Length; day++)
+            {
+                var s = new SaveData { Day = day };
+                s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "wolf" });
+                s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "hawk" });
+                Assert.AreEqual(BandSongId.StormChase, BandSongUnlocks.ClueForRanch(s, out owned, out missing).Song, day + "일");
+                Assert.AreEqual("hawk", owned);
+                Assert.IsNull(missing);
+                var line = NeighborRules.Line(s, NeighborId.Daon, 0);
+                Assert.AreEqual("neighbor.daon.special_solo", line.Key);
+                Assert.IsNull(line.Monster2, "빈 짝 이름이 글에 끼지 않는다");
+            }
         }
 
         [Test]

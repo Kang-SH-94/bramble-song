@@ -230,9 +230,14 @@ namespace BrambleSong
                     detailLines.Add(Hud.Format("dex.needs_area", "목장에 있어야 할 구역: {0}", HintText.AreaName(spec.RequiredArea)));
                 // 특별 궁합 단서: 이룬 뒤에는 짝과 곡을, 그 전에는 "짝이 있다"는 것만(누구인지는 이웃·목장 합주·수수께끼로 찾는다).
                 var special = BandSongUnlocks.SpecialWith(id0);
-                if (special != null)
+                string partner = special != null ? BandSongUnlocks.PartnerOf(special, id0) : null;
+                if (special != null && partner == null) // 혼자 여는 특별 궁합(폭풍매)은 짝이 없으니 곡만 말한다
                     detailLines.Add(save.FoundSpecialCombos.Contains(special.Id)
-                        ? Hud.Format("dex.band_pair", "무대 짝: {0} · {1}", HintText.MonsterName(BandSongUnlocks.PartnerOf(special, id0)), Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
+                        ? Hud.Format("dex.band_solo", "무대에서 연 노래: {0}", Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
+                        : Hud.Text("dex.band_solo_unknown", "무대에 서면 부르고 싶은 노래가 있는 것 같아요"));
+                else if (special != null)
+                    detailLines.Add(save.FoundSpecialCombos.Contains(special.Id)
+                        ? Hud.Format("dex.band_pair", "무대 짝: {0} · {1}", HintText.MonsterName(partner), Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
                         : Hud.Text("dex.band_pair_unknown", "무대에서 함께 노래할 짝이 있는 것 같아요"));
             }
             if (d.KnowsInstrument)

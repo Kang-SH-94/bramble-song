@@ -119,7 +119,7 @@ namespace BrambleSong.Tests
             {
                 "neighbor.bori.build_workshop", "neighbor.bori.drum", "neighbor.bori.harp", "neighbor.bori.build_nursery",
                 "neighbor.miru.rumor_time", "neighbor.miru.rumor_weather", "neighbor.miru.rumor_any", "neighbor.miru.all_met",
-                "neighbor.daon.empty", "neighbor.daon.likes", "neighbor.daon.special_both", "neighbor.daon.special_one", "neighbor.soso.ready", "neighbor.soso.peddler_here", "neighbor.soso.peddler_next",
+                "neighbor.daon.empty", "neighbor.daon.likes", "neighbor.daon.special_both", "neighbor.daon.special_one", "neighbor.daon.special_solo", "neighbor.soso.ready", "neighbor.soso.peddler_here", "neighbor.soso.peddler_next",
             };
             foreach (var k in keys) StringAssert.Contains("\n" + k + "\t", table, k);
             foreach (NeighborId id in System.Enum.GetValues(typeof(NeighborId)))

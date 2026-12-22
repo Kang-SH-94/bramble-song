@@ -823,6 +823,8 @@ calm.g.motif_known	좋아하는 가락: {0}	Favorite tune: {0}	好きな旋律: 
 dex.calm_tastes	알아낸 취향: {0}	Tastes: {0}	わかった好み: {0}	已知喜好：{0}
 dex.band_pair	무대 짝: {0} · {1}	Stage partner: {0} · {1}	舞台の相棒: {0} · {1}	舞台搭档：{0} · {1}
 dex.band_pair_unknown	무대에서 함께 노래할 짝이 있는 것 같아요	It seems to have a partner to sing with on stage	舞台で一緒に歌う相棒がいるみたい	它似乎有个能一起在舞台上唱歌的搭档
+dex.band_solo	무대에서 연 노래: {0}	Song opened on stage: {0}	舞台で開いた歌: {0}	在舞台上解锁的歌：{0}
+dex.band_solo_unknown	무대에 서면 부르고 싶은 노래가 있는 것 같아요	It seems to have a song it wants to sing on stage	舞台で歌いたい歌があるみたい	它似乎有一首想在舞台上唱的歌
 trail.enter	입구 근처에 반짝이는 흔적이 있어요. 따라가 보세요.	There are glinting tracks near the entrance. Try following them.	入り口の近くにきらめく足あとがあります。たどってみましょう。	入口附近有闪闪发亮的痕迹。跟着看看吧。
 trail.direction	반짝이는 흔적이에요. {0} 쪽으로 이어져요.	Glinting tracks. They lead {0}.	きらめく足あとです。{0}へ続いています。	闪亮的痕迹。往{0}延伸。
 trail.species	{0}의 흔적이에요. 금빛 털이 섞여 있어요! {1} 쪽으로 이어져요.	Tracks of {0}, with golden fur mixed in! They lead {1}.	{0}の足あとです。金色の毛が混じっています！{1}へ続いています。	是{0}的痕迹，还夹着金色的毛！往{1}延伸。
@@ -933,6 +935,7 @@ neighbor.daon.story.1	라비가 노래한다는 거 진짜예요? 태어나서 �
 neighbor.daon.story.2	어젯밤에 목장 라비가 흥얼거리는 걸 들었어요! 엄마한테 편지 쓸 거예요!	Last night I heard a ranch Labi humming! I'm going to write to Mom!	ゆうべ、牧場のラビが鼻歌を歌ってるのを聴いたよ！ ママに手紙を書くんだ！	昨晚我听到牧场的拉比在哼歌！我要给妈妈写信！
 neighbor.daon.special_both	{0}, {5}. 둘이 같이 흥얼거렸어요! 무대에 같이 세우면 처음 듣는 노래가 나올 것 같아요!	{0} and {5} were humming together! Put them on stage and a brand-new song might come out!	{0}と{5}が柵のところで一緒に鼻歌を歌ってたよ！舞台に一緒に立たせたら、聞いたことない歌が出てきそう！	我听到{0}和{5}在栅栏边一起哼歌！让它们一起上台，说不定会唱出从没听过的歌！
 neighbor.daon.special_one	목장의 {0}, 자꾸 누굴 찾는 것 같아요. 아마 {5}일 거예요. 데려오면 둘이 같이 노래할지도 몰라요!	{0} keeps looking around for {5}. If you bring {5} home, maybe they'll sing together!	{0}がずっと{5}を探してるみたい。{5}を連れてきたら、一緒に歌うかも！	{0}一直在找{5}。要是把{5}带回来，说不定它们会一起唱歌！
+neighbor.daon.special_solo	목장의 {0}, 바람이 불면 혼자 흥얼거려요! 무대에 세우면 처음 듣는 노래가 나올 것 같아요!	{0} hums all alone when the wind blows! Put it on stage and a brand-new song might come out!	{0}がね、風が吹くとひとりで鼻歌を歌ってるの！舞台に立たせたら、聞いたことない歌が出てきそう！	一刮风，{0}就会独自哼歌！让它上台，说不定会唱出从没听过的歌！
 neighbor.soso.story.0	마을이 한창일 땐 편지가 하루에 백 통도 넘었대요. 지금은 떠난 분들께 가는 편지뿐이에요.	When the village was thriving, over a hundred letters came a day. Now they all go to people who left.	村がにぎやかだったころは、手紙が一日百通を超えたそうです。今は去った人あての手紙ばかり。	听说村子兴旺时，一天有一百多封信。现在只剩寄给离开的人的信了。
 neighbor.soso.story.1	주소 없는 편지가 한 통 있어요. 겉봉엔 "다음 목동에게"라고만 적혀 있고요.	I have one letter with no address. The envelope just says "To the next herder."	宛先のない手紙が一通あるんです。封筒には「次の牧人へ」とだけ。	我有一封没有地址的信。信封上只写着“致下一位牧人”。
 neighbor.soso.story.2	이제 드릴게요. 옛 목동의 편지예요. "노래는 사라진 게 아니라 흩어졌을 뿐. 라비들이 기억하고 있다네."	This is yours now. From the old herder: "The song isn't gone, only scattered. The Labi remember."	どうぞ、昔の牧人の手紙です。「歌は消えたのではなく、散っただけ。ラビたちが覚えている」	给你，这是从前那位牧人的信：“歌没有消失，只是散落了。拉比们都记得。”
@@ -1028,7 +1031,7 @@ band.song.skyhigh	하늘 끝까지	Sky High	空の果てまで	直到天际
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
 band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏
-band.special.storm	폭풍 사냥꾼	Storm Hunters	嵐の狩人	风暴猎手
+band.special.storm	폭풍을 쫓는 새	Storm Chaser	嵐を追う鳥	追逐风暴的鸟
 band.special.bramble	덤불의 전설	Legend of the Bramble	茂みの伝説	灌木传说
 band.special.dawn	노을과 아침	Dusk and Dawn	夕暮れと朝	黄昏与清晨
 band.special.sky	두 하늘의 날개	Wings of Two Skies	二つの空の翼	两片天空之翼
@@ -1038,7 +1041,7 @@ band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
 band.special.firefly.riddle	단서: 밤에 같은 빛을 내는 두 라비	Clue: two Labi that glow with the same light at night	ヒント: 夜に同じ光を放つ二匹のラビ	线索：夜里发出同样光芒的两只拉比
 band.special.cave.riddle	단서: 동굴을 지키는 라비와, 그 라비가 믿는 친구	Clue: the cave's guardian and the friend it trusts	ヒント: 洞窟を守るラビと、そのラビが信じる友	线索：守护洞窟的拉比和它信任的朋友
 band.special.acorn.riddle	단서: 달빛 아래 숨는 라비와, 그 라비를 불러내는 친구	Clue: a Labi hiding in moonlight and the friend who calls it out	ヒント: 月明かりに隠れるラビと、それを呼び出す友	线索：躲在月光下的拉比和唤它出来的朋友
-band.special.storm.riddle	단서: 하늘과 그림자 속의 두 사냥꾼	Clue: two hunters, one in the sky and one in the shadows	ヒント: 空と影にひそむ二匹の狩人	线索：天空与阴影中的两位猎手
+band.special.storm.riddle	단서: 폭풍을 쫓아 하늘을 나는 라비	Clue: a Labi that flies after the storm	ヒント: 嵐を追って空を飛ぶラビ	线索：追着风暴飞翔的拉比
 band.special.bramble.riddle	단서: 전설의 노래새와, 그 새를 부르는 늪의 불빛	Clue: the legendary songbird and the swamp light that calls it	ヒント: 伝説の歌鳥と、それを呼ぶ沼の灯	线索：传说中的歌鸟和呼唤它的沼泽之光
 band.special.dawn.riddle	단서: 해 질 녘의 여우와, 맑은 아침의 참새	Clue: a fox of the dusk and a sparrow of clear mornings	ヒント: 夕暮れのキツネと、晴れた朝のスズメ	线索：黄昏的狐狸和晴朗早晨的麻雀
 band.special.sky.riddle	단서: 아침 꽃밭과 밤 동굴, 서로 다른 하늘을 나는 두 라비	Clue: two fliers, one over morning flowers and one in the night cave	ヒント: 朝の花畑と夜の洞窟、違う空を飛ぶ二匹のラビ	线索：清晨花田与夜晚洞穴，飞在不同天空的两只拉比

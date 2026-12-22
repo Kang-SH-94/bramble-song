@@ -1,5 +1,5 @@
 // 역할: 공연 완성곡이 언제 열리는지 정하는 표와 규칙. 기본 궁합을 처음 찾으면 그 분위기 곡이,
-//       특별 궁합(정해진 라비 2~3종을 함께 세움)을 이루면 그 라비들의 테마곡이 열린다.
+//       특별 궁합(정해진 라비 1~3종을 무대에 세움)을 이루면 그 라비들의 테마곡이 열린다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandSongBook.IsUnlocked·BandRules.Perform이 부른다. EditMode 테스트 BandSongUnlockTests.
 // 왜: 사용자 결정 — 궁합 발견 = 새 곡 열림. 모든 조합에 곡이 있을 필요는 없고, 특정 라비를 모아야 열리는 곡이
 //     라비 수집의 목적이 된다. 처음부터 열린 완성곡은 마을 축제 하나.
@@ -27,6 +27,7 @@ namespace BrambleSong.Logic
         /// <summary>
         /// 특별 궁합 표. 새 테마곡을 미리듣기로 승인받은 뒤 한 줄씩 더한다(Id는 끝에만, 숫자를 직접).
         /// 짝은 서로 사연이 있는 라비끼리(길들이기 조건으로 묶인 짝, 같은 빛·같은 사냥터)라 이름만 봐도 왜 함께인지 읽힌다.
+        /// 폭풍 추격만 폭풍매 혼자다: 노래가 폭풍을 쫓아가는 새 한 마리의 이야기라서.
         /// </summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다
         public static readonly BandSpecialCombo[] Special =
@@ -34,7 +35,7 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 1, Species = new[] { "deer", "moth" }, Song = BandSongId.FireflyPath, NameKey = "band.special.firefly" },
             new BandSpecialCombo { Id = 2, Species = new[] { "wolf", "bear" }, Song = BandSongId.CaveOath, NameKey = "band.special.cave" },
             new BandSpecialCombo { Id = 3, Species = new[] { "rabbit", "squirrel" }, Song = BandSongId.AcornHideSeek, NameKey = "band.special.acorn" },
-            new BandSpecialCombo { Id = 4, Species = new[] { "hawk", "panther" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
+            new BandSpecialCombo { Id = 4, Species = new[] { "hawk" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
             new BandSpecialCombo { Id = 5, Species = new[] { "songbird", "wisp" }, Song = BandSongId.BrambleTheme, NameKey = "band.special.bramble" },
             // 신나는 곡 셋: 하나는 첫 서식지 라비만으로 일찍, 하나는 중간, 하나는 별빛 숲에서 열리게 나눴다.
             new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
@@ -105,7 +106,7 @@ namespace BrambleSong.Logic
             return null;
         }
 
-        /// <summary>특별 궁합에서 이 라비의 짝(나머지 첫 종).</summary>
+        /// <summary>특별 궁합에서 이 라비의 짝(나머지 첫 종). 혼자 여는 특별 궁합이면 null이라 부르는 쪽이 "짝" 글을 쓰지 않는다.</summary>
         public static string PartnerOf(BandSpecialCombo special, string speciesId)
         {
             foreach (var sp in special.Species) if (sp != speciesId) return sp;
@@ -114,7 +115,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 꼬마 다온이 귀띔할 특별 궁합 하나: 아직 못 이뤘고, 목장에 그 라비가 한 종 이상 있는 것.
-        /// 둘 다 있는 것을 먼저(바로 해 볼 수 있는 목표). 날마다 같은 조건이면 표 순서대로 돌아가며 고른다. 없으면 null.
+        /// 필요한 라비가 다 있는 것을 먼저(바로 해 볼 수 있는 목표, 혼자 여는 것도 여기 든다). 날마다 같은 조건이면 표 순서대로 돌아가며 고른다. 없으면 null.
         /// </summary>
         public static BandSpecialCombo ClueForRanch(SaveData save, out string owned, out string missing)
         {
@@ -134,8 +135,10 @@ namespace BrambleSong.Logic
                     if (inRanch) { count++; if (have == null) have = species; }
                     else if (lack == null) lack = species;
                 }
-                if (count == 0 || count <= bestHave) continue;
-                best = sp; bestHave = count; owned = have; missing = lack;
+                // 다 모인 것은 마리 수와 상관없이 같은 무게: 혼자 여는 궁합(1종)이 "둘 중 하나만 있음"과 같게 밀리지 않게.
+                int weight = count == 0 ? 0 : lack == null ? int.MaxValue : count;
+                if (weight <= bestHave) continue;
+                best = sp; bestHave = weight; owned = have; missing = lack;
             }
             return best;
         }

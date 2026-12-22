@@ -119,8 +119,11 @@ namespace BrambleSong.Logic
             var special = BandSongUnlocks.ClueForRanch(save, out owned, out missing);
             if (special != null)
             {
-                if (missing == null)
-                    lines.Add(new NeighborLine { Key = "neighbor.daon.special_both", Monster = owned, Monster2 = BandSongUnlocks.PartnerOf(special, owned), StoryPart = -1 });
+                string partner = BandSongUnlocks.PartnerOf(special, owned);
+                if (partner == null) // 혼자 여는 특별 궁합(폭풍매): 짝 이야기를 하지 않는다
+                    lines.Add(new NeighborLine { Key = "neighbor.daon.special_solo", Monster = owned, StoryPart = -1 });
+                else if (missing == null)
+                    lines.Add(new NeighborLine { Key = "neighbor.daon.special_both", Monster = owned, Monster2 = partner, StoryPart = -1 });
                 else
                     lines.Add(new NeighborLine { Key = "neighbor.daon.special_one", Monster = owned, Monster2 = missing, StoryPart = -1 });
             }
