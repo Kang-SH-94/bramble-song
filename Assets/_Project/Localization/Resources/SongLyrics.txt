@@ -1,0 +1,288 @@
+# 노래 가사: 부르는 시각(초, 녹음 처음부터) + 네 언어 글. SongLyrics가 읽고, 공연 화면과 미리 듣기가 지금 부르는 줄을 띄운다.
+# "@악보 Id<탭>부르는 말" 아래에 한 줄씩: 시작~끝<탭>한국어<탭>영어<탭>일본어<탭>중국어. 부르는 말 칸이 원래 가사이고 나머지는 번역이다.
+# 글이 노래보다 빠르거나 늦으면 그 줄의 숫자만, 가사가 틀렸으면 그 글만 고친다. 시작 시각은 아래로 갈수록 커야 한다.
+@dawn_rush_song	ko
+15.4~17.2	불 꺼진 마을을 지나	Past the village with its lights out	明かりの消えた村を抜けて	穿过熄了灯的村庄
+18.4~19.6	이슬 젖은 길 위에	Along the path all wet with dew	露に濡れた道の上	在沾满露水的小路上
+21.6~23.8	작은 발소리 하나둘	Little footsteps, one by one	小さな足音 ひとつふたつ	细小的脚步声一个两个
+24.7~26.9	어느새 모여들어	Before we know it, gather round	いつのまにか集まって	不知不觉聚到一起
+27.8~30.6	어둠이 걷혀 심장이 뛰어	The dark is lifting, my heart is racing	闇が晴れて 胸が高鳴る	黑暗散去 心在跳动
+31.0~33.7	망설이지 말고 지금	Don't you hesitate, right now	ためらわないで いま	不要犹豫 就是现在
+37.9~41.2	달려가 저기 새벽 끝까지	Run to where the daybreak ends	走れ あの夜明けの果てまで	奔跑吧 直到黎明的尽头
+43.3~47.9	바람을 타고 노래하자	Let's ride the wind and sing	風に乗って歌おう	乘着风一起歌唱
+49.8~54.0	숨이 차올라 멈출 수 없어	Out of breath but we can't stop	息が切れても止まれない	喘不过气也停不下来
+55.9~57.2	해가 뜰 때까지	Until the sun comes up	日が昇るまで	直到太阳升起
+63.4~65.3	넘어진 무릎을 털고	Brush off the knees that fell	転んだ膝を払って	拍拍跌倒的膝盖
+65.9~67.5	웃으며 다시 일어나	Smile and stand back up again	笑ってまた立ち上がる	笑着重新站起来
+69.3~71.2	등 뒤에 불어온 바람	The wind that blows behind us	背中に吹いてきた風が	从背后吹来的风
+71.9~73.5	우리를 밀어 주네	Is pushing us along	僕らを押してくれる	推着我们向前
+75.9~78.6	어둠이 걷혀 심장이 뛰어	The dark is lifting, my heart is racing	闇が晴れて 胸が高鳴る	黑暗散去 心在跳动
+79.0~81.5	망설이지 말고 지금	Don't you hesitate, right now	ためらわないで いま	不要犹豫 就是现在
+85.8~89.2	달려가 저기 새벽 끝까지	Run to where the daybreak ends	走れ あの夜明けの果てまで	奔跑吧 直到黎明的尽头
+91.3~95.9	바람을 타고 노래하자	Let's ride the wind and sing	風に乗って歌おう	乘着风一起歌唱
+97.8~102.0	숨이 차올라 멈출 수 없어	Out of breath but we can't stop	息が切れても止まれない	喘不过气也停不下来
+103.9~105.2	해가 뜰 때까지	Until the sun comes up	日が昇るまで	直到太阳升起
+111.2~114.6	잠시 멈춰 귀 기울이면	If you stop and listen close	少し止まって耳をすませば	停下片刻侧耳倾听
+115.6~117.7	멀리서 들려오는 소리	A sound is coming from afar	遠くから聞こえてくる音	远处传来的声音
+119.5~121.2	잊은 줄 알았던 노래가	The song we thought we had forgotten	忘れたと思っていた歌が	以为早已忘记的歌
+121.0~124.0	아직 여기 살아 있어	Is still alive right here	まだここに生きている	依然活在这里
+128.2~132.5	우리 함께라면 두려울 게 없어	Nothing to fear if we're together	一緒なら怖いものはない	只要在一起就无所畏惧
+134.6~139.2	잃어버린 꿈 다시 불러 봐	Call back the dream that you lost	なくした夢を もう一度呼んで	再次呼唤失去的梦
+140.9~145.3	가슴이 터질 듯 온 힘을 다해서	With all our might till our hearts burst	胸が張り裂けるほど 力のかぎり	用尽全力 直到胸膛沸腾
+147.3~148.7	빛을 향해 가	Go toward the light	光へ向かって	向着光前进
+151.5~158.2	달려가 저기 새벽 너머로 가자	Run with me beyond the dawn	走れ あの夜明けの向こうへ	奔跑吧 去往黎明的那一边
+@rainy_teahouse_song	ko
+11.8~13.4	창가 끝에 앉아	Sitting at the window's end	窓辺の端に座って	坐在窗边的尽头
+13.9~15.7	젖은 우산을 접고	Folding up a wet umbrella	濡れた傘をたたんで	收起淋湿的雨伞
+17.0~19.3	찻잔 위로 번지는	Spreading up above the teacup	ティーカップに広がる	望着茶杯上弥漫的
+19.9~21.4	하얀 김을 바라봐	I watch the white steam rise	白い湯気を眺めてる	白色热气
+22.7~24.2	빗방울은 유리 타고	Raindrops slide along the glass	雨粒はガラスをつたい	雨滴顺着玻璃
+25.3~27.1	조용히 길을 내고	Quietly drawing their way	静かに道をつくって	静静划出一条路
+28.1~30.2	네 손끝은 천천히	Slowly now your fingertips	君の指先はゆっくりと	你的指尖慢慢地
+30.9~32.8	설탕을 저어 가네	Go on stirring sugar in	砂糖を混ぜていく	搅动着糖
+34.7~36.5	오늘은 아무 말도	Today there is no need	今日はどんな言葉も	今天什么话
+37.4~39.1	서두를 필요 없고	To hurry any words	急ぐことはなくて	都不必着急
+40.4~41.9	젖은 거리 밖보다	More than the wet streets outside	濡れた通りの外より	比起外面潮湿的街道
+42.4~44.3	여기 공기가 더 좋아	I like the air in here	ここの空気のほうが好き	我更喜欢这里的空气
+46.0~47.8	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+49.0~51.4	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+56.1~58.2	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+60.1~62.3	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+68.7~70.9	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+71.7~73.9	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+78.2~80.0	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+81.6~85.0	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+90.1~92.2	은색 스푼이 닿을 때	When the silver spoon touches	銀のスプーンが触れるとき	银色汤匙碰到时
+93.4~94.9	작은 종소리처럼	Like a tiny bell	小さな鈴の音のように	像小小的铃声
+96.2~97.8	네가 고른 잎 향기	The scent of leaves you chose	君が選んだ葉の香り	你挑选的茶叶香
+98.7~100.6	잔 안에 번져 가고	Spreads inside the cup	カップに広がっていく	在杯中弥漫开来
+102.2~103.9	창밖엔 회색 오후	Grey afternoon outside the window	窓の外は灰色の午後	窗外是灰色的午后
+104.8~106.8	물결처럼 지나가도	Even as it drifts by like waves	波のように過ぎても	像水波一样流过
+107.7~109.0	너는 고개를 들어	You lift your head	君は顔を上げて	你抬起头
+109.6~111.9	비를 예쁘다 하네	And say the rain is pretty	雨をきれいだと言う	说雨真美
+114.3~116.2	급한 마음 다 내려	Put down all your hurried thoughts	急ぐ気持ちはみんな下ろし	放下所有急切的心
+117.1~118.4	접시에 놓아 두고	And leave them on the saucer	お皿に置いておいて	放在碟子上
+120.0~121.7	흐린 하늘 아래서도	Even under a cloudy sky	くもり空の下でも	即使在阴天之下
+122.1~123.9	너는 더 맑아 보여	You look all the clearer	君はもっと澄んで見える	你看起来更明朗
+125.6~127.4	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+128.5~131.0	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+135.6~137.8	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+139.2~141.9	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+148.6~150.2	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+151.3~153.5	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+157.9~159.7	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+161.2~164.6	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+167.4~169.6	잠깐 세상이 멈춘 듯	As if the world stopped for a while	少し世界が止まったように	仿佛世界停了片刻
+170.3~172.2	유리창만 흔들리고	Only the windowpane trembles	窓ガラスだけが揺れて	只有玻璃窗在晃动
+173.3~175.5	네 눈빛에 맺힌 빛	The light that gathers in your eyes	君の瞳に宿る光が	凝在你眼里的光
+176.0~177.6	조용히 물들어 와	Quietly colors me	静かに染めてくる	静静地染了过来
+179.7~181.3	비가 더 내려도 돼	It's fine if it rains some more	雨がもっと降ってもいい	雨再下也没关系
+181.9~183.5	우린 아직 괜찮아	We are still all right	僕らはまだ大丈夫	我们还好
+185.6~186.6	이 느린 오후 안에서	Inside this slow afternoon	このゆるやかな午後のなかで	在这缓慢的午后
+187.7~189.6	마음이 먼저 쉬어 가	The heart is first to rest	心が先にひと休み	心先歇一歇
+191.3~192.9	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+194.0~196.5	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+201.2~203.3	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+204.6~205.8	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+213.8~215.6	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+216.6~219.0	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+223.4~225.1	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+226.7~232.3	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+@storm_chase_ko	ko
+20.3~22.4	회색 강 위로 날개를 접고	Folding my wings above a grey river	灰色の川の上で翼をたたみ	在灰色的河上收起翅膀
+22.9~24.9	젖은 공기 속 너를 찾았어	I found you in the rain-soaked air	湿った空気の中 君を見つけた	在潮湿的空气里找到了你
+25.6~27.6	번개가 갈라 하늘이 울 때	When lightning splits and the sky cries out	稲妻が裂き 空が泣くとき	当闪电劈开 天空哭泣时
+28.2~30.1	나는 더 멀리 너를 따라가	I follow you farther still	僕はもっと遠くへ君を追う	我追着你飞向更远
+31.0~32.9	저 구름 끝에 네 이름이 보여	I see your name at the edge of the clouds	あの雲の果てに君の名が見える	在那云端看见你的名字
+33.6~35.5	무너진 빛도 다시 일으켜	I raise the fallen light again	崩れた光も また起こして	将崩塌的光再次扶起
+36.1~38.4	심장보다 먼저 날개가 뛰어	My wings are beating before my heart	心臓より先に翼が躍る	翅膀比心脏更先跳动
+38.7~41.5	멈춘 밤을 넘어 난 올라가	Past the frozen night I climb	止まった夜を越えて昇っていく	越过停滞的夜 我向上飞
+44.8~48.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+50.0~53.8	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+55.4~59.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+59.8~63.0	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+71.2~73.2	검은 바람이 깃을 때려도	Though black winds beat my feathers	黒い風が羽を打っても	即使黑风拍打羽毛
+73.8~75.8	젖은 부리로 노래를 물고	I hold a song in my wet beak	濡れたくちばしに歌をくわえ	用湿透的喙衔着歌
+76.3~78.4	누군가 닫은 세상의 문도	Even the door that someone shut on the world	誰かが閉ざした世界の扉も	哪怕是谁关上的世界之门
+78.8~80.7	내가 먼저 가 열어 볼게	I'll go ahead and open it	僕が先に行って開けてみせる	我也会先去把它打开
+81.7~84.5	돌아갈 길은 이미 지웠어	I've already erased the way back	帰り道はもう消した	回去的路早已抹去
+85.9~88.7	비에 젖은 발로 빛을 밟을래	With rain-wet feet I'll step on light	雨に濡れた足で光を踏むよ	我要用淋湿的脚踏上光
+91.4~93.2	저 구름 끝에 네 이름이 보여	I see your name at the edge of the clouds	あの雲の果てに君の名が見える	在那云端看见你的名字
+94.0~95.7	무너진 빛도 다시 일으켜	I raise the fallen light again	崩れた光も また起こして	将崩塌的光再次扶起
+96.4~98.5	심장보다 먼저 날개가 뛰어	My wings are beating before my heart	心臓より先に翼が躍る	翅膀比心脏更先跳动
+99.0~101.6	멈춘 밤을 넘어 난 올라가	Past the frozen night I climb	止まった夜を越えて昇っていく	越过停滞的夜 我向上飞
+105.0~109.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+110.2~114.2	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+115.6~119.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+120.0~123.3	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+131.2~134.0	잠깐 숨이 꺾여도 나는 알아	Even if my breath breaks, I know	少し息が折れても わかってる	就算一时喘不过气 我也明白
+135.8~138.8	비의 한가운데서 더 선명해져	In the heart of the rain it grows clearer	雨のただ中で もっと鮮やかになる	在雨的正中央变得更清晰
+141.1~144.1	네가 먼 곳에 있어도 괜찮아	It's all right if you're far away	君が遠くにいても大丈夫	即使你在远方也没关系
+146.2~151.0	나는 오늘도 그쪽 하늘을 봐	I look to your side of the sky today	今日もそっちの空を見てる	今天我也望着那边的天空
+152.2~156.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+157.6~161.4	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+162.8~166.6	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+167.3~170.5	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+173.5~177.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+177.8~182.4	하늘이 무너져도 나는 널 향해 가	Though the sky may fall, I go to you	空が崩れても 君へ向かう	即使天塌下来 我也飞向你
+@storm_chase_ja	ja
+21.4~24.9	아침놀을 가르며 검은 날개가 달린다	Black wings race, tearing the morning glow	朝焼けを裂いて 黒い羽が走る	撕开朝霞 黑色羽翼飞驰
+26.7~29.8	구름 틈으로, 아직 이름 없는 바람	Into the clouds, a wind still without a name	雲の隙間へ まだ名前のない風	飞向云隙 还没有名字的风
+32.3~35.4	날개 끝에는 먼 천둥의 냄새	At my wingtips, the scent of far thunder	翼の先には 遠い雷の匂い	翅膀尖端 是远雷的气息
+36.1~39.3	아무도 막을 수 없는 단 하나의 충동	A single impulse no one can stop	誰も止められない 一つの衝動	谁也拦不住的唯一冲动
+42.1~43.5	더 높이, 더 멀리	Higher still, farther still	もっと高く もっと遠く	更高 更远
+44.8~46.9	가슴속 울림이 멈추지 않아	The ringing in my chest won't stop	胸の奥が鳴り止まない	内心深处轰鸣不止
+47.4~50.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+50.4~51.6	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+52.6~55.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+55.7~57.1	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+74.0~77.5	비의 장막을 뚫고 나갈 때마다	Each time I break through the curtain of rain	雨のカーテンを 突き抜けるたびに	每当冲破雨的帘幕
+78.5~82.8	상처 입은 날개가 빛을 기억해	My wounded wings remember the light	傷ついた羽が 光を覚える	受伤的羽翼便记住光
+83.5~86.2	떨어지는 그림자도 내려앉는 망설임도	Falling shadows and doubts that descend	落ちてゆく影も 降りてゆく迷いも	坠落的影子 降下的迷茫
+86.6~93.4	등에 매달리는 어제를 떨쳐 내	I shake off the yesterday that clings to my back	背中にしがみつく 昨日を振り切る	甩开紧抓后背的昨天
+94.9~97.1	더 강하게, 더 멀리	Stronger still, farther still	もっと強く もっと遠く	更强 更远
+97.4~99.6	이 고동은 멈출 수 없어	This heartbeat can't be stopped	この鼓動は止められない	这心跳无法停止
+100.0~101.8	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+103.0~103.7	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+105.3~108.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+108.4~110.0	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+136.8~141.5	만약 세상이 비로 닫힌대도	Even if the world is closed off by rain	もしも世界が 雨で閉じても	就算世界被雨封闭
+142.1~146.1	네 눈동자는 아직 타오르고 있어	Your eyes are burning still	お前の瞳は まだ燃えている	你的眼睛依然在燃烧
+147.6~151.8	꺾인 날개로도 날 수 있음을 안	Even broken wings can fly, I learned	折れた羽でも 飛べると知った	明白了折断的羽翼也能飞
+152.4~157.9	그 한순간이 미래가 된다	And that one moment becomes the future	その一瞬が未来になる	那一瞬间便成为未来
+163.3~165.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+166.2~167.8	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+168.5~170.3	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+171.6~173.1	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+173.9~181.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+182.2~184.3	이름마저 넘어서	Beyond even my name	名前さえ超えて	连名字也超越
+@storm_chase_zh	zh
+20.4~22.0	나는 구름 끝에 서서	I'm standing at the edge of the clouds	雲のふちに立って	我站在云的边缘
+22.6~23.8	먼 곳이 떨리는 소리를 들어	I hear the distance trembling	遠くが震えるのを聞く	听见远处在发抖
+25.9~27.3	깃털이 바람에 한 올씩 일어나	Wind lifts my feathers one by one	羽が風に一本ずつめくられ	羽毛被风一根根掀起
+27.5~30.1	운명이 손바닥 위를 떠도는 듯해	Like fate wandering in my palm	運命が手のひらをさまようよう	像命运在我掌心游走
+31.1~31.9	검은 하늘 장막이 뒤척이고	The black curtain of sky is churning	黒い空の幕がうねり	黑色天幕在翻卷
+33.3~35.5	천둥소리가 가슴에 바짝 지나가	Thunder passes close against my chest	雷鳴が胸をかすめてゆく	雷声贴着胸口走
+36.0~37.7	나는 피하지 않고 날개를 펼쳐	I don't hide, I spread my wings	逃げずに 翼を広げて	我不躲，我把翅膀摊开
+38.2~40.7	모든 빛이 지나가게 해	And let every light pass through	すべての光を通らせる	让每一道光都经过
+42.2~42.8	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+43.1~43.9	나를 데리고 올라가 줘	Take me up with you	私を連れて昇って	把我带上去
+44.5~45.2	침묵하는 산등성이를 넘어	Over the silent mountain ridge	沈黙の尾根を越えて	越过沉默的山脊
+45.9~46.9	네 눈 속의 장마를 넘어	Over the rainy season in your eyes	君の瞳の雨季を越えて	越过你眼里的雨季
+47.5~48.1	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+48.4~49.2	나는 더 망설이지 않아	I won't hesitate anymore	もうためらわない	我不再迟疑
+49.5~50.8	다음 순간 너에게 뛰어들 거야	In a second I'll dive into you	次の瞬間 君へ飛び込む	下一秒就冲进你
+51.0~52.4	너의 가장 거센 그 하늘 끝으로	Into your wildest edge of sky	いちばん荒れた その空の果てへ	最狂的那片天际
+54.5~56.0	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+56.3~57.6	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+59.8~61.3	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+61.6~62.2	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+66.2~67.7	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+68.6~69.5	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+70.7~71.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+74.8~76.1	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+87.0~88.4	땅은 너무 고요해	The ground is far too quiet	地上は静かすぎる	地面太安静了
+88.9~90.4	새장처럼 고요해	As quiet as a cage	まるで鳥かごのように静か	安静得像一座笼
+91.4~92.7	저 멀리 물마루가 보여	I see the crest of a distant wave	遠くの波がしらが見える	我看见远方的浪头
+93.2~96.1	밤빛을 겹겹이 삼키고 있어	Swallowing the night layer by layer	夜の色を幾重にも呑み込んで	正把夜色一层层吞没
+97.1~98.7	날개가 찬 공기를 가르고	My wings cut through the cold air	翼が冷たい空気を切り	翅膀划开冷空气
+99.9~101.3	칼날이 불꽃을 일으키듯	Like a blade that strikes a spark	刃が火をともすように	像刀口擦亮了火
+102.0~103.9	떨어질 때마다 깨닫게 돼	Every fall reminds me	落ちるたびに思い出す	每一次坠落都在提醒我
+104.2~106.7	나는 여기 머물러 온 게 아니야	I didn't come here to rest	ここに留まりに来たんじゃない	我不是来这里停泊
+108.1~108.8	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+109.1~109.9	나를 데리고 올라가 줘	Take me up with you	私を連れて昇って	把我带上去
+110.4~111.0	침묵하는 산등성이를 넘어	Over the silent mountain ridge	沈黙の尾根を越えて	越过沉默的山脊
+111.7~112.9	네 눈 속의 장마를 넘어	Over the rainy season in your eyes	君の瞳の雨季を越えて	越过你眼里的雨季
+113.4~114.0	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+114.3~114.6	나는 더 망설이지 않아	I won't hesitate anymore	もうためらわない	我不再迟疑
+115.5~116.6	다음 순간 너에게 뛰어들 거야	In a second I'll dive into you	次の瞬間 君へ飛び込む	下一秒就冲进你
+116.9~118.0	너의 가장 거센 그 하늘 끝으로	Into your wildest edge of sky	いちばん荒れた その空の果てへ	最狂的那片天际
+120.4~121.9	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+122.2~123.5	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+125.7~127.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+127.5~128.1	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+132.2~133.6	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+134.5~135.7	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+136.5~137.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+140.7~142.0	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+163.1~165.5	내일이 잿더미만 남는다면	If tomorrow is nothing but ashes	明日が灰だけになるなら	如果明天只剩灰烬
+165.8~167.7	그 재마저 길로 삼을 거야	I'll take the ashes as my road	その灰さえ道にする	我也把灰烬当成路
+168.3~170.3	세상이 내게 고개 숙이라 한다면	If the world wants me to bow my head	世界が頭を下げろと言うなら	如果世界想要我低头
+170.6~173.6	날개로 그 온도에 답할 거야	I'll answer its heat with my wings	翼でその温度に答えよう	我就用翅膀回答它的温度
+177.9~179.2	바람아, 나를 시험해 봐	Let the wind come and test me	風よ 私を試せ	让风来考验我
+180.6~181.9	밤아, 나를 기억해 줘	Let the night remember me	夜よ 私を覚えていて	让夜来记住我
+186.2~187.8	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+188.2~189.4	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+191.6~193.1	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+193.4~194.6	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+198.1~199.5	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+200.4~201.6	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+202.4~203.0	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+206.6~207.9	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+@storm_chase_en	en
+19.9~21.2	푸른 하늘을 반으로 갈랐지	You cut the blue in half	青空を半分に裂いた	你把蓝天劈成两半
+21.5~22.4	날아가는 칼날처럼	Like a blade in flight	空を飛ぶ刃のように	像飞行中的利刃
+22.8~23.8	먹구름이 네 이름을 불러	Black cloud calling your name	黒雲が君の名を呼ぶ	乌云呼唤你的名字
+23.8~24.9	저 먼 하늘 끝에서	From the far-off side	はるか向こう側から	从遥远的那一边
+25.3~26.5	작은 날개, 무거운 하늘	Tiny wings, heavy sky	小さな翼 重い空	小小翅膀 沉沉天空
+26.7~27.7	그래도 너는 힘껏 파고들어	Still you lean in hard	それでも強く向かっていく	你仍用力迎上去
+28.1~29.1	어둠에도 뛰는 심장이	Like you know the dark	闇にも脈打つ心があると	仿佛你知道黑暗
+29.5~30.5	있다는 걸 아는 것처럼	Has a beating heart	知っているかのように	也有一颗跳动的心
+30.9~31.9	바람은 돌아가라고 말하지만	And the wind says turn back	風は引き返せと言うけれど	风说回头吧
+31.8~33.2	너는 아래를 보지 않아	But you don't look down	君は下を見ない	你却不往下看
+33.6~34.0	너는 저 천둥을 쫓아가	You chase that thunder	君はあの雷を追いかける	你追逐那雷声
+34.5~36.0	잠든 마을들 위로	Over sleeping towns	眠る町の上を	飞过沉睡的城镇
+36.2~37.2	네 눈에 번쩍이는 빛 하나	One flash in your eye	瞳にひらめく光ひとつ	你眼中一道闪光
+37.5~38.5	하늘에 갈라지는 틈 하나	One crack in the air	空に走る亀裂ひとつ	空中一道裂痕
+38.8~39.8	너는 쫓기 위해 태어났고	You were born for the chase	追うために生まれてきた	你为追逐而生
+40.1~41.2	이미 그곳에 가 있었어	You were already there	もうそこにいたんだ	你早已在那里
+42.1~44.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+44.7~45.6	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+45.9~46.8	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+47.0~48.4	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+48.6~50.1	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+50.2~51.1	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+51.8~52.8	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+53.3~54.4	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+70.7~71.7	너는 새벽 끝을 스쳐 날아	You skim the edge of dawn	夜明けのふちをかすめ飛ぶ	你掠过黎明的边缘
+72.0~72.7	황금빛 들판 위로	Over fields of gold	金色の野原の上を	飞过金色田野
+73.2~74.2	은빛 빗줄기를 지나	Through the silver sheets	銀色の雨の幕を抜けて	穿过银色雨幕
+74.5~75.4	찬 바람이 구르는 곳으로	Where the cold winds roll	冷たい風がうねる場所へ	去往寒风翻滚之处
+76.0~77.1	날개 위의 빗방울마다	Every drop on your wings	翼に落ちる雫のひとつひとつが	你翅膀上的每一滴雨
+77.2~78.0	더 밝은 불꽃을 일으켜	Makes a brighter spark	もっと明るい火花になる	都化作更亮的火花
+78.5~79.3	마치 빛을 꿰매는 것처럼	Like you're stitching light	まるで光を縫うように	就像你把光缝进
+79.4~80.5	해진 어둠 사이로	Through a ragged dark	ほころびた闇のあいだに	破碎的黑暗里
+81.0~81.9	바람은 돌아가라고 말하지만	And the wind says turn back	風は引き返せと言うけれど	风说回头吧
+82.2~83.0	너는 아래를 보지 않아	But you don't look down	君は下を見ない	你却不往下看
+83.2~84.5	너는 저 천둥을 쫓아가	You chase that thunder	君はあの雷を追いかける	你追逐那雷声
+84.9~85.8	잠든 마을들 위로	Over sleeping towns	眠る町の上を	飞过沉睡的城镇
+85.9~87.0	네 눈에 번쩍이는 빛 하나	One flash in your eye	瞳にひらめく光ひとつ	你眼中一道闪光
+87.2~88.2	하늘에 갈라지는 틈 하나	One crack in the air	空に走る亀裂ひとつ	空中一道裂痕
+88.5~89.5	너는 쫓기 위해 태어났고	You were born for the chase	追うために生まれてきた	你为追逐而生
+89.8~90.9	이미 그곳에 가 있었어	You were already there	もうそこにいたんだ	你早已在那里
+92.5~94.1	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+95.1~96.2	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+96.3~97.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+97.4~98.8	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+99.1~100.5	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+100.6~101.5	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+102.2~103.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+103.7~104.7	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+120.6~122.0	폭풍은 거울일지도 몰라	Maybe the storm is a mirror	嵐は鏡なのかもしれない	也许风暴是一面镜子
+122.4~123.0	어쩌면 문일지도 몰라	Maybe it's a door	扉なのかもしれない	也许它是一扇门
+123.3~124.8	어쩌면 너는 찾고 있는지도 몰라	Maybe you're hunting the thing	君は追っているのかもしれない	也许你在追寻的
+124.9~125.7	네가 태어난 이유를	That you're made for	君が生まれた理由を	正是你生来所为
+126.0~127.1	온 세상이 흔들릴 때	When the whole world shakes	世界中が揺れるとき	当整个世界摇晃
+127.3~128.4	너는 꺾이지도 숨지도 않아	You don't fold, you don't hide	折れもせず 隠れもしない	你不屈服 也不躲藏
+128.6~129.3	그저 가슴을 펴고	You just lift your chest	ただ胸を張って	你只是挺起胸膛
+129.6~130.6	밤을 갈라 버려	And split the night	夜を切り裂く	劈开黑夜
+141.8~142.9	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+143.2~144.0	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+144.1~145.4	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+145.6~146.4	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+146.1~148.0	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+148.4~149.3	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+149.9~150.9	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+151.4~153.3	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+160.2~161.6	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+162.0~163.2	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去

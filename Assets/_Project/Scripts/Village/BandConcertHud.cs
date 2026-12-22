@@ -62,6 +62,10 @@ namespace BrambleSong.Village
         // 무대 라비 악단을 크게 보여 주는 양옆 창(예전 왼쪽 위 작은 자리 칸을 대신한다, 12-17 사용자)
         private readonly BandStageWindows stageWindows = new BandStageWindows();
 
+        // 가사 한 줄: 위 띠의 곡 이름과 점수 사이 빈자리. 노트와 양옆 창을 가리지 않고 보스전·폭풍 공연에서도 같은 자리다.
+        private readonly SongLyricLine lyricLine = new SongLyricLine();
+        private const float ScoreWidth = 168;
+
         /// <summary>공연 중 화면 위에 더 그릴 것(보스전 BossDuetHud). 인자: 화면 칸, UI 배율.</summary>
         public System.Action<Rect, float> Overlay;
 
@@ -111,12 +115,25 @@ namespace BrambleSong.Village
             }
             if (ses.Score != shownScore) { shownScore = ses.Score; scoreText = shownScore.ToString("N0"); }
             if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboText = shownCombo >= 2 ? Hud.Format("band.hud.combo", "{0} 콤보", shownCombo) : null; }
-            var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, 24 * s);
-            Hud.Box(bar, 0.85f);
+            var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, (24 + LyricExtra(concert)) * s);
+            if (LyricExtra(concert) > 0)
+            {
+                // 두 줄 높이면 Hud.Box가 두꺼운 창 테로 바꾸므로, 한 줄일 때와 같은 얇은 종이 칸을 직접 그린다.
+                HudZones.Mark(bar);
+                UiSkin.ThinFrame(bar, s, UiSkin.PanelFill);
+            }
+            else Hud.Box(bar, 0.85f);
             VillageGui.Label(new Rect(bar.x + 8 * s, bar.y, bar.width / 2, bar.height), titleText, 12, TextAnchor.MiddleLeft, true, VillageGui.Gold);
             // 블라인드: 연주 중에는 점수를 숨긴다(결과창에서만).
             if (!(blind && concert.State == BandConcert.Phase.Playing))
-                VillageGui.Label(new Rect(bar.xMax - 168 * s, bar.y, 160 * s, bar.height), scoreText, 12, TextAnchor.MiddleRight, true);
+                VillageGui.Label(new Rect(bar.xMax - ScoreWidth * s, bar.y, 160 * s, bar.height), scoreText, 12, TextAnchor.MiddleRight, true);
+            if (concert.State == BandConcert.Phase.Playing && concert.Lyrics != null)
+            {
+                // 글은 띠 가운데에 두고, 너비는 곡 이름과 점수 가운데 더 가까운 쪽까지만 쓴다.
+                float titleEnd = bar.x + 16 * s + Hud.Style(12, TextAnchor.MiddleLeft, true).CalcSize(Hud.Content(titleText)).x;
+                float half = Mathf.Min(bar.center.x - titleEnd, bar.xMax - ScoreWidth * s - bar.center.x);
+                lyricLine.Draw(new Rect(bar.center.x - half, bar.y, half * 2, bar.height), concert.Lyrics, concert.SongTime);
+            }
         }
 
         // ---- 노트 길: 달래기와 같은 "나무 라디오 장" 디자인(CalmCabinet). 길 너비·판정선·키 줄 높이도 달래기(CalmHud)와 같은 값 ----
@@ -157,13 +174,22 @@ namespace BrambleSong.Village
             return LanesRect(concert, view, s);
         }
 
+        /// <summary>
+        /// 가사 번역 줄이 붙는 곡이면 위 곡 띠가 두꺼워지는 만큼(논리 픽셀), 아니면 0. 노트 장과 양옆 창이 모두 이만큼 내려간다.
+        /// 곡마다 한 번 정해지는 값이라 공연 중에 들썩이지 않는다.
+        /// </summary>
+        public static float LyricExtra(BandConcert c)
+        {
+            return c.State == BandConcert.Phase.Playing && SongLyricLine.TwoLines(c.Lyrics) ? SongLyricLine.TranslationHeight : 0;
+        }
+
         /// <summary>같은 칸을 이벤트 공연의 창(StormConcertHud)도 읽는다: 장과 겹치지 않게 바깥에 놓는다.</summary>
         public static Rect LanesRect(BandConcert c, Rect view, float s)
         {
             int keys = c.KeyCount;
             float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
             float w = colW * keys + BandLaneLayout.TotalGap(keys) * s; // 6·8키는 두 손 사이 틈만큼 넓다
-            float top = view.y + LanesTop * s;
+            float top = view.y + (LanesTop + LyricExtra(c)) * s;
             float bottom = view.yMax - (8 + CalmCabinet.StageHeight) * s;
             return new Rect(Mathf.Round(view.center.x - w / 2), top, w, bottom - top);
         }

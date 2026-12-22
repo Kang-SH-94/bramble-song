@@ -84,6 +84,12 @@ def table_chars(column):
             for col in (column, ENGLISH_COLUMN):
                 if col < len(cells):
                     chars.update(ord(c) for c in cells[col])
+    # 노래 가사(SongLyrics.txt)도 같은 열 번호라 함께 담는다. 안 담으면 다시 만든 글꼴에서 가사 글자가 빠진다.
+    with open(os.path.join(os.path.dirname(TABLE), "SongLyrics.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line[0] not in "#@\n":
+                cells = line.rstrip("\n").split("\t")
+                chars.update(ord(c) for c in cells[column] + cells[ENGLISH_COLUMN])
     return chars
 
 

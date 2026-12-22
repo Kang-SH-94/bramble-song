@@ -264,6 +264,10 @@ instrument.harp.name	하프	Harp	ハープ	竖琴
 village.toast.first	아래 길로 나가 서식지에서 라비를 테이밍해 데려와요	Head down the path and tame a Labi in the habitats	下の道から出て、すみかでラビをテイミングして連れてきましょう	沿下方小路出去，到栖息地驯服拉比带回来吧
 village.ranch.resting	오늘은 쉬어요	Resting today	今日はお休み	今天休息
 # 튜토리얼
+options.lyrics	노래 가사	Song Lyrics	歌詞表示	显示歌词
+options.lyrics.note	공연과 미리 듣기에서 지금 부르는 가사를 한 줄씩 보여 줘요	Shows the line being sung during concerts and previews	公演と試聴で、いま歌っている歌詞を一行ずつ表示します	在演出和试听时逐行显示正在唱的歌词
+options.lyrictrans	가사 번역	Lyric Translation	歌詞の翻訳	歌词翻译
+options.lyrictrans.note	노래가 다른 언어일 때 지금 언어로 옮긴 가사를 아래에 함께 보여 줘요	Shows a translation below when a song is in another language	曲が別の言語のとき、翻訳した歌詞を下に表示します	歌曲为其他语言时，在下方显示翻译后的歌词
 options.tutorial	튜토리얼 안내	Tutorial Tips	チュートリアル	新手引导
 options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 라비 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce Labi, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴な魔物など）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛拉比等）仍会显示
 tutorial.badge	튜토리얼	Tutorial	チュートリアル	教程

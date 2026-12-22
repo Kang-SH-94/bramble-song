@@ -549,6 +549,8 @@ namespace BrambleSong.Village
         }
 
         /// <summary>고른 곡 칸: 그림 + 이름 + "곡 바꾸기", 아랫줄은 최근에 친 곡(한 번에 되돌아가기).</summary>
+        private readonly SongLyricLine lyricLine = new SongLyricLine(TextAnchor.MiddleLeft);
+
         private void DrawSong(Rect c, bool playing)
         {
             float s = VillageGui.S;
@@ -560,8 +562,9 @@ namespace BrambleSong.Village
             float bw = 108 * s;
             VillageGui.Label(new Rect(tx, pic.y + 2 * s, right - bw - 6 * s - tx, 22 * s), songName, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             if (StageGui.Button(new Rect(right - bw, pic.y + 2 * s, bw, 22 * s), changeSong, StageGui.Look.Normal)) OpenSongPicker();
-            // 미리 듣는 동안 이 줄(너비 300 이상)은 지금 부르는 가사 자리로 쓴다(가사 표시는 따로 만드는 중).
-            VillageGui.Label(new Rect(tx, pic.y + 30 * s, right - tx, 18 * s), songTags, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            // 미리 듣는 동안 이 자리는 지금 부르는 가사가 쓴다. 번역까지 두 줄이어도 그림 아래 끝 근처까지라 "최근에 친 곡" 줄과 겹치지 않는다.
+            if (player == null || !lyricLine.Draw(new Rect(tx, pic.y + 24 * s, right - tx, SongLyricLine.TwoLineHeight * s), player.Lyrics, player.SongSeconds))
+                VillageGui.Label(new Rect(tx, pic.y + 30 * s, right - tx, 18 * s), songTags, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             if (recentIds.Count == 0) return;
             float gap = 4 * s, left = c.x + 8 * s, y = c.y + 82 * s;
             VillageGui.Label(new Rect(left, c.y + 65 * s, right - left, 16 * s), recentTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);

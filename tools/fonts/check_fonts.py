@@ -1,4 +1,4 @@
-"""역할: 번역표(Strings.txt)의 모든 글자가 그 언어 글꼴에 들어 있는지 검사한다 (자동 검사에서 돈다, 작업 규칙 6번).
+"""역할: 번역표(Strings.txt)와 노래 가사(SongLyrics.txt)의 모든 글자가 그 언어 글꼴에 들어 있는지 검사한다 (자동 검사에서 돈다, 작업 규칙 6번).
 없으면 빠진 글자를 찍고 실패한다. 고치는 법: python3 tools/fonts/build_fonts.py 를 다시 돌려 글꼴을 새로 만든다."""
 import os
 import sys
@@ -33,6 +33,16 @@ with open(os.path.join(RES, "Strings.txt"), encoding="utf-8") as f:
                 for ch in cells[2]:
                     if ord(ch) not in cmaps[code]:
                         missing.setdefault(code, set()).add(ch)
+
+# 노래 가사(SongLyrics.txt): 시각 다음 칸이 한국어·영어·일본어·중국어 차례라 번역표와 열 번호가 같다.
+with open(os.path.join(RES, "SongLyrics.txt"), encoding="utf-8") as f:
+    for line in f:
+        if line[0] in "#@\n":
+            continue
+        cells = line.rstrip("\n").split("\t")
+        for col, code in COLUMN_FONT.items():
+            missing.setdefault(code, set()).update(ch for ch in cells[col] if ord(ch) not in cmaps[code])
+missing = {code: chars for code, chars in missing.items() if chars}
 
 for code, chars in missing.items():
     print("%s 글꼴에 없는 글자: %s" % (code, "".join(sorted(chars))))

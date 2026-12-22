@@ -78,6 +78,8 @@ namespace BrambleSong.Village
         private double stepSec = 0.3;
         // 완성곡(BandScoreBook)이면 그 악보. 소리는 파트 갈래(stem)가 내고, 노트는 무대에 선 라비 파트에서 뽑는다.
         private BandScore score;
+        /// <summary>지금 곡의 가사(공연 화면 자막용). 노래가 없는 곡이면 null.</summary>
+        public SongLyrics Lyrics { get; private set; }
         // 파트별: 놓친 뒤 갈래가 줄어든 상태인지(맞히면 되돌린다).
         private readonly bool[] stemDucked = new bool[BandRules.PartCount];
         // 박 시계를 실제 음악 위치에 맞춘다(완성곡만).
@@ -211,6 +213,7 @@ namespace BrambleSong.Village
             else BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
+            Lyrics = SongLyricSource.For(score);
             stemKeys = null;
             if (score != null)
             {
