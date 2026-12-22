@@ -16,11 +16,13 @@ namespace BrambleSong.Logic.Sound
         public const string MusicVillageFull = "music.village.full";   // 다 자란 마을
 
         /// <summary>
-        /// 마을이 자라면 곡도 풍성해진다(마을은 "꾸미기"보다 "성장"). totalBuildingLevels = 모든 건물 레벨의 합(처음 2, 최대 18).
-        /// 곡은 "마을 축제" 되풀이판: 4 이하 작은 마을(주선율·베이스·하프 찍기·셰이커), 9 이하 중간(+ 킥·테두리), 그 위는 다 자란 마을(+ 오르골·테 북).
+        /// 마을에서 틀 배경음악. totalBuildingLevels = 모든 건물 레벨의 합(처음 2, 최대 18).
+        /// 녹음 곡을 끈 때만: 곡은 "마을 축제" 되풀이판: 4 이하 작은 마을(주선율·베이스·하프 찍기·셰이커), 9 이하 중간(+ 킥·테두리), 그 위는 다 자란 마을(+ 오르골·테 북).
         /// </summary>
         public static string VillageMusic(int totalBuildingLevels)
         {
+            // 녹음 곡은 한 파일이라 파트를 더하고 뺄 수 없다. 마을 크기와 상관없이 같은 곡을 튼다.
+            if (BrambleSong.Logic.BandScoreBook.UseRecordedSongs) return MusicVillage;
             if (totalBuildingLevels <= 4) return MusicVillageSmall;
             if (totalBuildingLevels <= 9) return MusicVillage;
             return MusicVillageFull;

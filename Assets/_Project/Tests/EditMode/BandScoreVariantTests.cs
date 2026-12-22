@@ -24,7 +24,7 @@ namespace BrambleSong.Tests
         [Test]
         public void MakeKeepsTempoAndChangesOnlyTheChosenPartVoice()
         {
-            var src = BandScoreBook.Get(BandSongId.Festival);
+            var src = BandScoreBook.Get(BandSongId.Village);
             double bpm = src.Song.Bpm;
             var melodyBefore = new List<Voice>();
             foreach (var p in src.Parts[BandPart.Melody]) melodyBefore.Add(p.Voice);
@@ -71,10 +71,10 @@ namespace BrambleSong.Tests
         public void TonesAreSavedPerSong()
         {
             var s = new SaveData();
-            Assert.AreEqual(0, BandSongStyleRules.CycleTone(s, BandSongId.Festival, BandPart.Rhythm), "리듬은 바꿀 음색이 없다");
+            Assert.AreEqual(0, BandSongStyleRules.CycleTone(s, BandSongId.Village, BandPart.Rhythm), "리듬은 바꿀 음색이 없다");
             int n = BandTones.CountFor(BandPart.Melody);
-            for (int i = 1; i < n; i++) Assert.AreEqual(i, BandSongStyleRules.CycleTone(s, BandSongId.Festival, BandPart.Melody));
-            Assert.AreEqual(0, BandSongStyleRules.CycleTone(s, BandSongId.Festival, BandPart.Melody), "끝에서 곡 그대로로 돌아온다");
+            for (int i = 1; i < n; i++) Assert.AreEqual(i, BandSongStyleRules.CycleTone(s, BandSongId.Village, BandPart.Melody));
+            Assert.AreEqual(0, BandSongStyleRules.CycleTone(s, BandSongId.Village, BandPart.Melody), "끝에서 곡 그대로로 돌아온다");
         }
 
         [Test]

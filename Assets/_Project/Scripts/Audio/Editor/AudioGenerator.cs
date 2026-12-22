@@ -38,7 +38,7 @@ namespace BrambleSong.Audio.Editor
             {
                 categoryByFile = new Dictionary<string, SoundCategory>();
                 foreach (var e in SoundBank.All()) categoryByFile[SoundBank.FileName(e.Key)] = e.Category;
-                foreach (var r in SoundBank.Recordings()) categoryByFile[SoundBank.FileName(r.Key)] = SoundCategory.BandRecording;
+                foreach (var r in SoundBank.Recordings()) categoryByFile[SoundBank.FileName(r.Key)] = r.Category;
             }
             return categoryByFile.TryGetValue(fileName, out category);
         }
@@ -141,8 +141,8 @@ namespace BrambleSong.Audio.Editor
             var keep = new HashSet<string>();
             foreach (var r in SoundBank.Recordings())
             {
-                string from = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SongRecordings", r.Value));
-                string to = OutputFolder + "/" + SoundBank.FileName(r.Key) + Path.GetExtension(r.Value);
+                string from = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SongRecordings", r.File));
+                string to = OutputFolder + "/" + SoundBank.FileName(r.Key) + Path.GetExtension(r.File);
                 keep.Add(Path.GetFileName(to));
                 if (!File.Exists(from))
                 {

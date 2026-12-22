@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주가 예전 코드 연주곡으로 돌아간다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아간다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -42,6 +42,36 @@ namespace BrambleSong.Logic
                 int root = SoundMath.NoteNameToMidi(DawnBass[bar].Substring(2, DawnBass[bar].IndexOf('/') - 2));
                 sc.Chords.Add(new ChordSpan { Name = "", Root = root % 12, Intervals = Notation.ChordIntervals("5"), Beat = bar * 4, Length = 4 });
             }
+            return sc;
+        }
+
+        /// <summary>마을 배경음악 되풀이 녹음(SongRecordings). 마을 축제 연주곡의 5~36마디(9~83초)를 잘라 이은 것.</summary>
+        public const string VillageLoopFile = "village_loop.ogg";
+
+        /// <summary>
+        /// "마을 축제" 연주곡 녹음판 (C장조, 104 BPM, 48마디 + 끝맺음 ≈ 113초).
+        /// 짜임: 도입 4 → 가 8 → 나 8 → 가 8 → 나 8 → 가' 8 → 마무리 4. 녹음은 우리 악보(VillageFair)를 올려 만든 연주라 마디와 박이 같다.
+        /// 그래서 악보를 새로 재지 않고, 원래 악보에서 가·나를 한 번 더 이어 붙여 쓴다.
+        /// </summary>
+        public static BandScore VillageFairRecorded()
+        {
+            const double From = 16, To = 80, Shift = To - From; // 되풀이하는 가·나(박 16~80)
+            var src = VillageFair();
+            var sc = new BandScore { Id = "village_festival", TitleKo = src.TitleKo, RecordingFile = "village_festival.ogg" };
+            sc.Song = new Song { Key = "band_village_festival", Bpm = src.Song.Bpm, Loop = false, LengthBeats = src.Song.LengthBeats + Shift };
+            foreach (var kv in src.Parts)
+                foreach (var part in kv.Value)
+                {
+                    var p = sc.Add(kv.Key, part.Voice, part.Gain, part.Pan, part.Reverb);
+                    foreach (var n in part.Notes)
+                        if (n.Beat < To) p.Add(n.Beat, n.Length, n.Midi, n.Velocity);
+                    foreach (var n in part.Notes)
+                        if (n.Beat >= From) p.Add(n.Beat + Shift, n.Length, n.Midi, n.Velocity);
+                }
+            foreach (var c in src.Chords)
+                if (c.Beat < To) sc.Chords.Add(c);
+            foreach (var c in src.Chords)
+                if (c.Beat >= From) sc.Chords.Add(new ChordSpan { Name = c.Name, Root = c.Root, Intervals = c.Intervals, Beat = c.Beat + Shift, Length = c.Length });
             return sc;
         }
 
