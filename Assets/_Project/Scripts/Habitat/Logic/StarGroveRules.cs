@@ -183,6 +183,23 @@ namespace BrambleSong.Logic
             return false;
         }
 
+        /// <summary>
+        /// 퀘스트 진행을 한곳에서 읽는 창구(QuestLogRules). 미루의 귀띔을 듣거나 별 조각을 줍기 전이면 false.
+        /// 단계: 1 별똥별 찾기, 2 미루에게 보여 주기, 3 전설의 라비, 4 별똥별 곁에서 별자리 가락(들어간 뒤에는 숲 둘러보기), 5 노트 전하기.
+        /// </summary>
+        public static bool Status(SaveData save, out QuestStatus q)
+        {
+            q = new QuestStatus { Id = "star", TitleKey = "quest.star.title", StepCount = 5 };
+            if (!Enabled || save == null || !(save.StarHintHeard || save.StarFragment)) return false;
+            if (save.StarNoteGiven) { q.Step = 5; q.Done = true; q.TodoKey = "quest.star.done"; }
+            else if (save.StarNoteFound) { q.Step = 5; q.TodoKey = "quest.star.todo.note"; }
+            else if (save.StarMelodyKnown) { q.Step = 4; q.TodoKey = save.StarGroveVisits > 0 ? "quest.star.todo.explore" : "quest.star.todo.open"; }
+            else if (save.StarLegendHeard) { q.Step = 3; q.TodoKey = "quest.star.todo.labi"; }
+            else if (save.StarFragment) { q.Step = 2; q.TodoKey = "quest.star.todo.miru"; }
+            else { q.Step = 1; q.TodoKey = "quest.star.todo.find"; }
+            return true;
+        }
+
         // ---------- 숲 안 ----------
 
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play에서 남아도 된다

@@ -597,6 +597,8 @@ namespace BrambleSong
                 OpenMap();
                 return;
             }
+            // 이야기 수첩(기본 N): 지도와 같은 때에만 연다. 수첩이 떠 있는 동안 게임이 멈춘다(메뉴와 같은 길).
+            if (PlayInput.Journal && !PartyOpen && Phase == HabitatPhase.Explore && (Sound == null || !Sound.Raised) && JournalScreen.TryOpen(save)) return;
             // 동료 정보 창(기본 C): 열려 있는 동안 서식지가 멈춘다. 같은 키·Esc로 닫는다.
             if (PartyOpen)
             {

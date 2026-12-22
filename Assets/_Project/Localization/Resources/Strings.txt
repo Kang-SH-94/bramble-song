@@ -1654,6 +1654,41 @@ quest.storm.todo.bell	악기 공방에서 폭풍 방울을 만들어요	Make a S
 quest.storm.todo.wait	폭풍이 오기를 기다려요 ({1}일 남음)	Wait for the storm ({1} day(s) left)	嵐を待とう (あと{1}日)	等待暴风雨 (还有{1}天)
 quest.storm.todo.concert	오늘 {0}에 폭풍이 와요. 폭풍매와 함께 공연해요	A storm comes to {0} today. Perform with the Stormhawk	今日{0}に嵐が来ます。一緒に演奏しよう	今天{0}会有暴风雨。和风暴鹰一起演出吧
 quest.storm.done	폭풍매와 친구가 됐어요	You befriended the Stormhawk	アラシタカと友だちになりました	和风暴鹰成为了朋友
+journal.title	이야기 수첩	Story Journal	おはなし手帳	故事手册
+journal.key	수첩	Journal	手帳	手册
+action.journal	이야기 수첩	Story journal	おはなし手帳	故事手册
+journal.tab.going	진행 중	Ongoing	進行中	进行中
+journal.tab.done	끝낸 이야기	Finished	おわった話	已完成
+journal.todo	지금 할 일	What to do now	いまやること	现在要做的事
+journal.rumor	들은 소문	What I heard	聞いたうわさ	听来的传闻
+journal.past	지나온 이야기	The story so far	これまでの話	走过的故事
+journal.new	새 단서	New clue	新しい手がかり	新线索
+journal.pin	화면에 띄우기	Show on screen	画面に表示	显示在画面上
+journal.pinned	화면에 띄움	On screen	表示中	正在显示
+journal.from	{0}에게 들음	Heard from {0}	{0}から聞いた	听{0}说的
+journal.count	{0} / {1}	{0} / {1}	{0} / {1}	{0} / {1}
+journal.empty.going	아직 이어지는 이야기가 없어요. 마을 이웃에게 말을 걸어 소문을 들어 봐요	No ongoing stories yet. Talk to your neighbors and listen for rumors	まだ続いているお話はありません。村の人に話しかけて、うわさを聞いてみよう	还没有进行中的故事。去和村里的邻居聊聊，听听传闻吧
+journal.empty.done	아직 끝낸 이야기가 없어요	No finished stories yet	まだおわった話はありません	还没有完成的故事
+journal.key.pick	고르기	Select	えらぶ	选择
+journal.key.tab	탭	Tab	タブ	标签
+journal.key.pin	띄우기·내리기	Show / hide	表示・非表示	显示／隐藏
+journal.key.close	닫기	Close	閉じる	关闭
+quest.storm.past.0	폭풍 속에서 노래하는 새의 소문을 들었어요	Heard of a bird that sings in storms	嵐の中で歌う鳥のうわさを聞いた	听说了在暴风雨中歌唱的鸟
+quest.storm.past.1	큰 새의 깃털을 모두 모았어요	Gathered all the great feathers	大きな羽根をすべて集めた	集齐了大鸟的羽毛
+quest.storm.past.2	폭풍 방울을 만들었어요	Made the Storm Bell	嵐の鈴を作った	做好了风暴铃
+quest.star.title	별이 떨어지는 밤	The Night Stars Fall	星が落ちる夜	星星坠落之夜
+quest.star.todo.find	밤에 서식지를 거닐며 떨어지는 별을 찾아요	Walk the habitats at night and look for a falling star	夜の生息地を歩いて、落ちる星を探そう	夜里在栖息地走走，寻找坠落的星星
+quest.star.todo.miru	주운 별 조각을 미루에게 보여 줘요	Show the star fragment to Miru	拾った星のかけらをミルに見せよう	把捡到的星星碎片给米露看看
+quest.star.todo.labi	전설 속 작은 빛을 단 라비와 친구가 되어요	Befriend the Labi with little lights from the legend	伝説の小さな光のラビと友だちになろう	和传说中带着微光的拉比成为朋友
+quest.star.todo.open	별똥별 곁에서 별자리 가락을 불어요	Play the constellation melody beside a fallen star	流れ星のそばで星座のメロディを吹こう	在流星旁吹奏星座旋律
+quest.star.todo.explore	별빛 숲 안쪽에 무엇이 있는지 둘러봐요	See what lies deeper in the Starlit Woods	星明かりの森の奥に何があるか見てみよう	看看星光森林深处有什么
+quest.star.todo.note	할머니의 관측 노트를 미루에게 전해요	Bring Grandma's star notebook to Miru	おばあちゃんの観測ノートをミルに届けよう	把奶奶的观测笔记交给米露
+quest.star.done	미루에게 별빛 숲 이야기를 들려줬어요	You told Miru about the Starlit Woods	ミルに星明かりの森の話を聞かせた	把星光森林的故事讲给了米露
+quest.star.past.0	별이 떨어지는 밤이 있다는 기록을 들었어요	Heard an old record of nights when stars fall	星が落ちる夜があるという記録を聞いた	听说了星星坠落之夜的记录
+quest.star.past.1	따뜻한 별 조각을 주웠어요	Picked up a warm star fragment	あたたかい星のかけらを拾った	捡到了温暖的星星碎片
+quest.star.past.2	미루에게 전설을 들었어요	Heard the legend from Miru	ミルから伝説を聞いた	听米露讲了传说
+quest.star.past.3	별자리 가락을 배웠어요	Learned the constellation melody	星座のメロディを覚えた	学会了星座旋律
+quest.star.past.4	천문대에서 할머니의 노트를 찾았어요	Found Grandma's notebook at the observatory	天文台でおばあちゃんのノートを見つけた	在天文台找到了奶奶的笔记
 monster.ladybug.name	별가루무당벌레	Stardust Ladybug	ホシコナテントウ	星尘瓢虫
 monster.ladybug.desc	남색 등딱지에 금빛 별점이 박힌 작은 무당벌레예요.\n밤이 되면 등의 별점이 하나씩 반짝여요.	A little ladybug with golden star dots on a navy shell.\nAt night the dots on its back twinkle one by one.	紺色の背中に金色の星の点があるテントウムシ。\n夜になると背中の星が一つずつまたたきます。	藏青色背壳上点缀着金色星点的小瓢虫。\n入夜后，背上的星点会一颗颗闪烁。
 monster.ladybug.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
