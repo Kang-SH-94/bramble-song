@@ -62,6 +62,9 @@ namespace BrambleSong.Logic
         /// <summary>노래가 게임 언어와 다를 때 번역 줄도 보일지. ShowLyrics가 꺼져 있으면 뜻이 없다.</summary>
         public bool ShowLyricTranslation = true;
 
+        /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool NoteHitSound = true;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();
