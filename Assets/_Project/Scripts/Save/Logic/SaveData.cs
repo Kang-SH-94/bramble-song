@@ -311,6 +311,10 @@ namespace BrambleSong.Logic
         public List<int> BandFavorites = new List<int>();
         /// <summary>최근에 친 공연 곡(BandSongId 숫자, 방금 친 곡이 앞). 덧붙임 칸.</summary>
         public List<int> BandRecents = new List<int>();
+        /// <summary>음악 플레이어 재생 목록(BandSongId 숫자, 언어 버전은 버전 번호). 비어 있으면 가진 노래를 모두 튼다. 덧붙임 칸.</summary>
+        public List<int> PlayerSongs = new List<int>();
+        /// <summary>음악 플레이어 재생 방식(PlayerMode 숫자)과 위쪽 칸 모습(PlayerView 숫자). 덧붙임 칸.</summary>
+        public int PlayerMode, PlayerView;
         /// <summary>동료가 연주에 신난 날(CompanionMusicRules). 동료마다 하루 한 번만 신나게 막는다. 덧붙임 칸.</summary>
         public int CompanionExcitedDay;
         /// <summary>CompanionExcitedDay에 신난 동료 Id. 날이 바뀌면 비운다. 덧붙임 칸.</summary>
@@ -417,6 +421,7 @@ namespace BrambleSong.Logic
             if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();
             if (data.BandFavorites == null) data.BandFavorites = new List<int>();
             if (data.BandRecents == null) data.BandRecents = new List<int>();
+            if (data.PlayerSongs == null) data.PlayerSongs = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             // 노래 빠르기를 바꾸던 기능을 없앴다: 단계별 기록은 하나로 모으고, 없앤 도전 "빠르게"는 끈다.
             BrambleSong.Logic.BandRecords.MergeOldTempos(data.BandRecords);

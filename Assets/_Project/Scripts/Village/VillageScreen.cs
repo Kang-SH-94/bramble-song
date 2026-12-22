@@ -888,6 +888,7 @@ namespace BrambleSong.Village
 
         private readonly NextGoalHud nextGoal = new NextGoalHud();
         private readonly StoryLineHud storyLine = new StoryLineHud();
+        private readonly MusicPlayerHud musicPlayer = new MusicPlayerHud();
 
         private void DrawHud(Rect view, float s)
         {
@@ -901,6 +902,7 @@ namespace BrambleSong.Village
                 float top = Mathf.Max(lv.yMax, ShepherdLevelHud.BannerBottom) + 4 * s; // 레벨 업 판이 떠 있는 동안은 그 아래로
                 float bottom = nextGoal.Draw(lv.x, top, s, ctx.Save);
                 storyLine.Draw(lv.x, bottom > top ? bottom + 4 * s : top, s, ctx.Save);
+                musicPlayer.Draw(view.xMax - 8 * s, bar.yMax + 4 * s, s, ctx.Save); // 음악 플레이어: 위 줄 바로 아래 오른쪽
             }
         }
 

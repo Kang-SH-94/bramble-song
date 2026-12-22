@@ -83,6 +83,7 @@ namespace BrambleSong
                 var lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
                 avoid.Reserve(lv.x, lv.y, lv.width, lv.height);
             }
+            DrawMusicPlayer(root, area, s);
             DrawAlert(area, s);
             DrawFierceBar(root, s);
             DrawCompanionBars(root, s);
@@ -103,6 +104,8 @@ namespace BrambleSong
         }
 
         private readonly StoryLineHud storyLine = new StoryLineHud();
+        private readonly BrambleSong.Village.MusicPlayerHud musicPlayer = new BrambleSong.Village.MusicPlayerHud();
+        private float topRightBottom; // 오른쪽 위 음악 칸의 아래 끝. 경계 칸이 그 밑에 붙는다.
         private readonly HabitatTripPanel tripPanel = new HabitatTripPanel();
         // 물건 위 알림 말풍선이 덮으면 안 되는 칸(키 말풍선·연주 결과 줄·박자 칸). 매 프레임 다시 적는다.
         private readonly BubbleAvoidRules avoid = new BubbleAvoidRules();
@@ -165,13 +168,26 @@ namespace BrambleSong
             return InfoChip.Draw(x, y, s, icon, iconColor, text, UiSkin.Text, Hud.Style(11, TextAnchor.MiddleLeft));
         }
 
+        /// <summary>오른쪽 위 음악 플레이어 칸. 탐험 중에만 보이고, 악기를 꺼내 들면 노래가 쉬므로 칸도 숨는다.</summary>
+        private void DrawMusicPlayer(GameRoot root, Rect area, float s)
+        {
+            topRightBottom = area.y + 4 * s;
+            if (ctrl.Sound != null && ctrl.Sound.Raised) BrambleSong.Village.MusicPlayer.NoteInstrumentOut();
+            else if (ctrl.Phase == HabitatPhase.Explore && BrambleSong.Village.MusicPlayer.Instance != null)
+            {
+                float top = area.y + 8 * s;
+                topRightBottom = musicPlayer.Draw(area.xMax - 8 * s, top, s, root.Save);
+                avoid.Reserve(area.xMax - 252 * s, top, 244 * s, topRightBottom - top); // 말풍선이 덮지 않게 가장 넓은 칸만큼 비킨다
+            }
+        }
+
         private void DrawAlert(Rect area, float s)
         {
             if (ctrl.Phase != HabitatPhase.Explore && ctrl.Phase != HabitatPhase.Probe) return;
             if (ctrl.ExploreAlert <= 0.5) return;
             // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
             // 눈 아이콘 + 10칸 막대: 몇 칸 찼는지 한눈에 (사용자 요청: 가시성)
-            var r = new Rect(area.xMax - 236 * s, area.y + 8 * s, 228 * s, 46 * s);
+            var r = new Rect(area.xMax - 236 * s, topRightBottom + 4 * s, 228 * s, 46 * s);
             avoid.Reserve(r.x, r.y, r.width, r.height); // 알림 말풍선이 덮지 않게
             Hud.Box(r);
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);

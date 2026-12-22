@@ -1840,3 +1840,19 @@ village.report.news	오늘 소식: {0} {1}에 {2}이(가) 자주 보인대요	To
 shepherd.pick.title	어떤 목동으로 시작할까요?	Which shepherd will you play?	どの羊飼いではじめますか？	要用哪位牧羊人开始？
 shepherd.pick.male	남자 목동	Boy shepherd	男の子の羊飼い	男牧羊人
 shepherd.pick.female	여자 목동	Girl shepherd	女の子の羊飼い	女牧羊人
+action.music	음악 플레이어	Music player	音楽プレーヤー	音乐播放器
+player.title	음악 플레이어	Music Player	音楽プレーヤー	音乐播放器
+player.tab.all	가진 노래	My songs	持っている曲	拥有的歌曲
+player.add_all	모두 담기	Add all	全部入れる	全部添加
+player.clear	비우기	Clear	空にする	清空
+player.list	내 재생 목록	My playlist	プレイリスト	我的播放列表
+player.list.sum	{0}곡 · {1}분	{0} songs · {1} min	{0}曲 · {1}分	{0}首 · {1}分钟
+player.list.empty	아직 비어 있어요. 노래 옆의 +를 누르면 담겨요. 비워 두면 가진 노래를 모두 틀어요.	Nothing here yet. Press + next to a song to add it. While empty, all your songs play.	まだ空です。曲の横の＋を押すと入ります。空のままなら持っている曲を全部流します。	还是空的。点歌曲旁的＋即可添加。留空时会播放所有拥有的歌曲。
+player.locked	아직 안 열린 노래	Not unlocked yet	まだ開いていない曲	尚未解锁
+player.idle	듣고 싶은 노래를 눌러 보세요	Pick a song to listen to	聴きたい曲を選んでください	点一首想听的歌吧
+player.resting	잠시 쉬는 중	Paused for now	ひと休み中	暂时休息中
+player.mode.order	차례대로	In order	順番に	顺序播放
+player.mode.shuffle	섞어 듣기	Shuffle	シャッフル	随机播放
+player.mode.one	한 곡 반복	Repeat one	一曲リピート	单曲循环
+player.key.play	듣기	Play	聴く	播放
+player.key.add	담기·빼기	Add / remove	入れる・外す	添加／移除
