@@ -23,6 +23,8 @@ namespace BrambleSong.Logic
         public float At = -1f;
         /// <summary>말풍선 갈래(경고 주황·보상 금빛·흔적 초록 띠).</summary>
         public NoticeTone Tone;
+        /// <summary>또렷하게 보이는 시간(초). 되풀이된 경고는 짧게 띄운다(RepeatNoticeTracker).</summary>
+        public float ShowFor = WorldNoticeLog.ShowSeconds;
         /// <summary>경고 말풍선인지(막힌 길·못 함·위험).</summary>
         public bool Warn { get { return Tone == NoticeTone.Warn; } }
     }
@@ -62,6 +64,12 @@ namespace BrambleSong.Logic
         /// <summary>tone: 말풍선 갈래(띠 색). 같은 자리 옛 말풍선은 바꿔 쓴다.</summary>
         public void Add(string text, float x, float y, float now, NoticeTone tone)
         {
+            Add(text, x, y, now, tone, ShowSeconds);
+        }
+
+        /// <summary>showSeconds: 또렷하게 보이는 시간(되풀이된 경고는 짧게).</summary>
+        public void Add(string text, float x, float y, float now, NoticeTone tone, float showSeconds)
+        {
             if (string.IsNullOrEmpty(text)) return;
             WorldNotice slot = null;
             // 1) 같은 자리 말풍선은 바꿔 쓴다.
@@ -74,7 +82,7 @@ namespace BrambleSong.Logic
             }
             // 2) 빈 칸이나 끝난 칸, 없으면 가장 오래된 칸.
             for (int i = 0; i < Capacity && slot == null; i++)
-                if (Alpha(items[i].At, now) <= 0) slot = items[i];
+                if (Alpha(items[i].At, now, items[i].ShowFor) <= 0) slot = items[i];
             if (slot == null)
             {
                 slot = items[0];
@@ -85,6 +93,7 @@ namespace BrambleSong.Logic
             slot.Y = y;
             slot.At = now;
             slot.Tone = tone;
+            slot.ShowFor = showSeconds > 0 ? showSeconds : ShowSeconds;
         }
 
         public void Clear()
@@ -95,11 +104,17 @@ namespace BrambleSong.Logic
         /// <summary>말풍선 불투명도. 빈 칸·미래 시각(음수 나이)·끝난 칸은 0.</summary>
         public static float Alpha(float at, float now)
         {
+            return Alpha(at, now, ShowSeconds);
+        }
+
+        /// <summary>보이는 시간이 정해진 말풍선의 불투명도(WorldNotice.ShowFor).</summary>
+        public static float Alpha(float at, float now, float showSeconds)
+        {
             if (at < 0) return 0f;
             float age = now - at;
-            if (age < 0 || age >= ShowSeconds + FadeSeconds) return 0f;
-            if (age <= ShowSeconds) return 1f;
-            return 1f - (age - ShowSeconds) / FadeSeconds;
+            if (age < 0 || age >= showSeconds + FadeSeconds) return 0f;
+            if (age <= showSeconds) return 1f;
+            return 1f - (age - showSeconds) / FadeSeconds;
         }
     }
 }

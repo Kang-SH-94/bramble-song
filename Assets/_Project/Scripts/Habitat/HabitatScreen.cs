@@ -593,7 +593,7 @@ namespace BrambleSong
             for (int i = 0; i < log.Count; i++)
             {
                 var n = log.Get(i);
-                float a = WorldNoticeLog.Alpha(n.At, now);
+                float a = WorldNoticeLog.Alpha(n.At, now, n.ShowFor);
                 if (a <= 0 || n.Text == null) continue;
                 var p = root.View.WorldToGui(new Vector3(n.X, n.Y, 0));
                 float tw = Mathf.Ceil(Mathf.Min(Hud.TextWidth(n.Text, st) + 1, NoticeMaxWidth * s));
