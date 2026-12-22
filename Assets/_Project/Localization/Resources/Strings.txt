@@ -1021,11 +1021,17 @@ band.song.caveoath	동굴의 맹세	Oath of the Cave	洞窟の誓い	洞窟之�
 band.song.acornhideseek	도토리 숨바꼭질	Acorn Peekaboo	どんぐりかくれんぼ	橡果捉迷藏
 band.song.stormchase	폭풍 추격	Storm Chase	嵐の追跡	风暴追击
 band.song.brambletheme	덤불의 노래	Bramble Song	茂みの歌	灌木之歌
+band.song.dawnrush	새벽 질주	Dawn Rush	夜明けの疾走	黎明疾驰
+band.song.neonfirefly	네온 반딧불	Neon Firefly	ネオンホタル	霓虹萤火
+band.song.skyhigh	하늘 끝까지	Sky High	空の果てまで	直到天际
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
 band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏
 band.special.storm	폭풍 사냥꾼	Storm Hunters	嵐の狩人	风暴猎手
 band.special.bramble	덤불의 전설	Legend of the Bramble	茂みの伝説	灌木传说
+band.special.dawn	노을과 아침	Dusk and Dawn	夕暮れと朝	黄昏与清晨
+band.special.sky	두 하늘의 날개	Wings of Two Skies	二つの空の翼	两片天空之翼
+band.special.neon	별빛 숲의 불빛	Starlit Lights	星明かりの森の灯	星光森林之光
 band.special.found	특별 궁합 {0}/{1}	Special combos {0}/{1}	特別な相性 {0}/{1}	特别组合 {0}/{1}
 band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
 band.special.firefly.riddle	단서: 밤에 같은 빛을 내는 두 라비	Clue: two Labi that glow with the same light at night	ヒント: 夜に同じ光を放つ二匹のラビ	线索：夜里发出同样光芒的两只拉比
@@ -1033,6 +1039,9 @@ band.special.cave.riddle	단서: 동굴을 지키는 라비와, 그 라비가 �
 band.special.acorn.riddle	단서: 달빛 아래 숨는 라비와, 그 라비를 불러내는 친구	Clue: a Labi hiding in moonlight and the friend who calls it out	ヒント: 月明かりに隠れるラビと、それを呼び出す友	线索：躲在月光下的拉比和唤它出来的朋友
 band.special.storm.riddle	단서: 하늘과 그림자 속의 두 사냥꾼	Clue: two hunters, one in the sky and one in the shadows	ヒント: 空と影にひそむ二匹の狩人	线索：天空与阴影中的两位猎手
 band.special.bramble.riddle	단서: 전설의 노래새와, 그 새를 부르는 늪의 불빛	Clue: the legendary songbird and the swamp light that calls it	ヒント: 伝説の歌鳥と、それを呼ぶ沼の灯	线索：传说中的歌鸟和呼唤它的沼泽之光
+band.special.dawn.riddle	단서: 해 질 녘의 여우와, 맑은 아침의 참새	Clue: a fox of the dusk and a sparrow of clear mornings	ヒント: 夕暮れのキツネと、晴れた朝のスズメ	线索：黄昏的狐狸和晴朗早晨的麻雀
+band.special.sky.riddle	단서: 아침 꽃밭과 밤 동굴, 서로 다른 하늘을 나는 두 라비	Clue: two fliers, one over morning flowers and one in the night cave	ヒント: 朝の花畑と夜の洞窟、違う空を飛ぶ二匹のラビ	线索：清晨花田与夜晚洞穴，飞在不同天空的两只拉比
+band.special.neon.riddle	단서: 별빛 숲에서 등이 반짝이는 라비와, 먼 별을 보는 손님	Clue: in the starlit woods, a twinkling back and a stargazing guest	ヒント: 星明かりの森で背中が光るラビと、遠い星を見る客	线索：星光森林里背上闪光的拉比和眺望远星的客人
 village.jam.special	처음 듣는 곡이에요! 무대 창 궁합 탭에 특별 궁합 단서가 남았어요	A song you've never heard! A special combo clue was added to the Combos tab.	初めて聴く曲です! 舞台の相性タブに特別な相性のヒントが残りました	从没听过的曲子！舞台的组合页留下了特别组合的线索
 band.toast.new_special	특별 궁합을 이뤘어요: {0}	Special combo formed: {0}	特別な相性が生まれました: {0}	达成特别组合：{0}
 band.part.rhythm	리듬	Rhythm	リズム	节奏
