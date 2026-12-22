@@ -90,6 +90,15 @@ namespace BrambleSong
         public static readonly Color FogMark = new Color32(150, 156, 150, 150);
         public static readonly Color DuetGauge = new Color32(120, 214, 196, 255);
 
+        // ---------- 음악 플레이어(사용자 결정 12-22: 나무 창 대신 "밤하늘" 모습, mockups/music-player/2차) ----------
+        // 플레이어만 다른 창과 다른 어두운 바탕을 쓴다. 바탕에는 듣는 노래의 그림이 흐리게 비친다(PlayerBackdrop).
+        public static readonly Color PlayerTop = new Color32(27, 34, 56, 255), PlayerBottom = new Color32(20, 22, 40, 255);
+        public static readonly Color PlayerFoot = new Color32(0, 0, 0, 62);
+        public static readonly Color PlayerCard = new Color32(255, 255, 255, 18), PlayerCardOn = new Color32(255, 255, 255, 36);
+        public static readonly Color PlayerText = new Color32(246, 239, 224, 255), PlayerDim = new Color32(174, 180, 198, 255);
+        public static readonly Color PlayerAccent = new Color32(255, 197, 107, 255), PlayerAccentHover = new Color32(255, 214, 146, 255), PlayerInk = new Color32(42, 32, 48, 255);
+        public static readonly Color PlayerTrack = new Color32(255, 255, 255, 52), PlayerChip = new Color32(20, 20, 34, 165), PlayerLifted = new Color32(34, 40, 66, 255);
+
         // ---------- 역할 색(무대 창 시안, 12-17 사용자 승인, mockups/stage-panel) ----------
         // 한 창의 버튼이 모두 같은 초록이라 무엇이 고른 것·잠긴 것·켠 것인지 안 읽힌다는 지적. 역할마다 색과 모양을 다르게 둔다.
         // 형광·과한 채도는 피한다(작업 규칙 10번). 밝은 칸(금빛)에는 어두운 글씨(RoleGoldInk).
@@ -238,6 +247,26 @@ namespace BrambleSong
             GUI.color = c;
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = old;
+        }
+
+        /// <summary>모서리가 둥근 칸. radius는 화면 픽셀.</summary>
+        public static void Round(Rect r, float radius, Color c)
+        {
+            RoundPicture(r, radius, Texture2D.whiteTexture, c);
+        }
+
+        /// <summary>모서리가 둥근 테두리 선. thick은 화면 픽셀.</summary>
+        public static void RoundLine(Rect r, float radius, float thick, Color c)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            GUI.DrawTexture(Snapped(r), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, c, thick, radius);
+        }
+
+        /// <summary>모서리가 둥근 그림. 비율을 지키고 넘치는 쪽을 자른다. 그림이 없으면(읽는 중) 아무것도 그리지 않는다.</summary>
+        public static void RoundPicture(Rect r, float radius, Texture tex, Color tint)
+        {
+            if (tex == null || Event.current.type != EventType.Repaint) return;
+            GUI.DrawTexture(Snapped(r), tex, ScaleMode.ScaleAndCrop, true, 0f, tint, 0f, radius);
         }
 
         /// <summary>

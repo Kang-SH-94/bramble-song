@@ -55,7 +55,7 @@ namespace BrambleSong.Story
             lyrics = SongLyricSource.For(score);
             AudioService.BeginCalmFocus(null);
             AudioService.SetCalmPlaysWhilePaused(true);
-            AudioService.PreloadBandStems(score.StemKeys); // 시각을 정하기 전에 풀어 둔다(공연과 같은 이유)
+            AudioService.PreloadBandStems(score.StemKeys); // 뒤에서 푼다. 다 풀리면 Tick이 시작 시각을 정한다(공연과 같다)
             video = new NaraeFilmVideo();
         }
 
@@ -94,6 +94,7 @@ namespace BrambleSong.Story
             if (!started)
             {
                 waited += dt;
+                if (!AudioService.BandStemsReady) return; // 노래는 뒤에서 푼다: 다 풀리기 전에 예약하면 늦게 울려 가사가 어긋난다
                 if (video.Loading && waited < NaraeFilmRules.VideoWaitSeconds) return;
                 started = true;
                 startDsp = AudioSettings.dspTime + StartDelay;
