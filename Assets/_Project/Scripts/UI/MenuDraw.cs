@@ -174,11 +174,15 @@ namespace BrambleSong.UI
         public static void Wrapped(UiRect r, string text, Color color)
         {
             var st = Style(1, TextAnchor.UpperLeft);
+            // 한 줄용(가운데 맞춤)과 스타일을 같이 쓴다: 맞춤을 여기서 정하지 않으면 여러 줄 글이 칸 가운데로 내려온다.
+            var anchor = st.alignment;
+            st.alignment = TextAnchor.UpperLeft;
             st.wordWrap = true;
             var old = st.normal.textColor;
             st.normal.textColor = color;
             DrawPlain(ToScreen(r), text, st);
             st.normal.textColor = old;
+            st.alignment = anchor;
             st.wordWrap = false;
         }
 

@@ -103,7 +103,7 @@ namespace BrambleSong.UI
         public abstract void Draw();
 
         /// <summary>OnGUI 이벤트 중 마우스 처리: 올리면 그 칸을 고르고, 누르면 고르기.</summary>
-        public void HandleMouse(Event e)
+        public virtual void HandleMouse(Event e)
         {
             if (CapturesInput) return;
             if (e.type != EventType.MouseMove && e.type != EventType.MouseDown && e.type != EventType.Repaint) return;
