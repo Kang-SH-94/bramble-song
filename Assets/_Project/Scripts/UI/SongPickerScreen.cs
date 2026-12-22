@@ -260,7 +260,7 @@ namespace BrambleSong.UI
             {
                 int bw = TextWidth(ranks[at]) + 8;
                 var badge = new UiRect(pic.X + 3, pic.Y + 3, bw, 16);
-                MenuDraw.Fill(badge, UiSkin.Outline);
+                MenuDraw.Fill(badge, UiSkin.NoteFill);
                 Line(badge, ranks[at], UiSkin.RankColor(rankIndex[at]));
             }
             HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), setup.Favorites.Contains((int)id), ZoneHeart, (int)id);
@@ -315,10 +315,10 @@ namespace BrambleSong.UI
             {
                 int bw = (w - 4) / 2;
                 var box = new UiRect(x + d % 2 * (bw + 4), y + d / 2 * 21, bw, 18);
-                MenuDraw.Fill(box, UiSkin.Darken(UiSkin.DifficultyColors[d], 0.5f));
+                MenuDraw.Fill(box, UiSkin.Lighten(UiSkin.DifficultyColors[d], 0.65f));
                 MenuDraw.Fill(new UiRect(box.X, box.Y, 3, box.H), UiSkin.DifficultyColors[d]);
-                Line(new UiRect(box.X + 7, box.Y, box.W - 40, box.H), diffNames[d], UiSkin.Lighten(UiSkin.DifficultyColors[d], 0.55f), TextAnchor.MiddleLeft);
-                Line(new UiRect(box.Right - 34, box.Y, 30, box.H), bestTexts[d], bestRank[d] >= 0 ? UiSkin.RankColor(bestRank[d]) : UiSkin.RoleLockText, TextAnchor.MiddleRight);
+                Line(new UiRect(box.X + 7, box.Y, box.W - 40, box.H), diffNames[d], UiSkin.Text, TextAnchor.MiddleLeft);
+                Line(new UiRect(box.Right - 34, box.Y, 30, box.H), bestTexts[d], bestRank[d] >= 0 ? UiSkin.Text : UiSkin.Dim, TextAnchor.MiddleRight);
             }
             var go = new UiRect(x, r.Bottom - 46, w, 34);
             var listen = new UiRect(x, go.Y - 28, w, 22);

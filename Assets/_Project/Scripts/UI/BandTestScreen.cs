@@ -446,7 +446,7 @@ namespace BrambleSong.UI
             if (selected) MenuDraw.Fill(new UiRect(r.X - 2, r.Y - 2, r.W + 4, r.H + 4), UiSkin.Accent);
             StageGui.Card(MenuDraw.ToScreen(r), selected ? UiSkin.Selected : UiSkin.NoteFill, UiSkin.Line);
             SongPickerScreen.DrawPicture(new UiRect(r.X + 4, r.Y + 4, 76, 52), songPicture, false);
-            var change = new UiRect(r.Right - 104, r.Y + 6, 98, 22);
+            var change = new UiRect(r.Right - 114, r.Y + 6, 108, 22);
             MenuDraw.Text(new UiRect(r.X + 88, r.Y + 6, change.X - r.X - 92, 22), songName, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Text);
             MenuDraw.Text(new UiRect(r.X + 88, r.Y + 34, r.W - 96, 18), songTags, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
             StageGui.Button(MenuDraw.ToScreen(change), changeSong, StageGui.Look.Normal);

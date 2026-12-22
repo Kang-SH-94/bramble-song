@@ -69,6 +69,8 @@ namespace BrambleSong.UI
         protected abstract void Confirm();
         protected virtual void OnZone(int kind, int index) { }
         protected virtual void OnFoot() { }
+        /// <summary>아래 안내 줄에서 Tab이 하는 일(번역 키).</summary>
+        protected virtual string TabKeyText { get { return "find.key.tab"; } }
         /// <summary>true면 목록이 쉬는 중(노래 테스트가 연주하는 동안 등).</summary>
         protected virtual bool Resting { get { return false; } }
 
@@ -93,7 +95,7 @@ namespace BrambleSong.UI
         {
             keyMove = "↑↓←→";
             actMove = Loc.Get("find.key.move");
-            actTab = Loc.Get("find.key.tab");
+            actTab = Loc.Get(TabKeyText);
             actPick = Loc.Get("find.key.pick");
             actBack = Loc.Get("action.cancel");
             clearLabel = Loc.Get("find.clear");
@@ -313,7 +315,7 @@ namespace BrambleSong.UI
             int x = Layout.Tabs.X;
             for (int i = 0; i < TabLabels.Length; i++)
             {
-                int tw = TextWidth(TabLabels[i]) + 16;
+                int tw = TextWidth(TabLabels[i]) + 30; // 나무 단추 양 끝의 못 자리만큼 비운다
                 ZoneButton(new UiRect(x, Layout.Tabs.Y, tw, Layout.Tabs.H), TabLabels[i], i == TabIndex ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneTab, i);
                 x += tw + 4;
             }
@@ -385,7 +387,7 @@ namespace BrambleSong.UI
         /// <summary>하트 단추. 켜졌으면 붉은 하트, 아니면 흐린 하트. 모양만으로도 구분되게 켜지면 바탕 칸도 채운다.</summary>
         protected void HeartButton(UiRect r, bool on, int kind, int index)
         {
-            MenuDraw.Fill(r, on ? UiSkin.RoleGoLo : UiSkin.Outline);
+            MenuDraw.Fill(r, on ? UiSkin.RoleGoLo : UiSkin.NoteFill);
             UiSkin.Icon(MenuDraw.ToScreen(new UiRect(r.X + (r.W - 8) / 2, r.Y + (r.H - 8) / 2, 8, 8)), UiIcon.Heart, on ? UiSkin.RoleGoHi : UiSkin.RoleLockText);
             AddZone(r, kind, index);
         }

@@ -32,6 +32,7 @@ namespace BrambleSong.Logic
             o.Scroll = new UiRect(x + listW - ScrollW, y, ScrollW, bottom - y);
             o.CardW = (o.Grid.W - Gap * (columns - 1)) / columns;
             o.Rows = System.Math.Max(1, (o.Grid.H + Gap) / (cardH + Gap));
+            o.CardH = System.Math.Max(cardH, (o.Grid.H + Gap) / o.Rows - Gap); // 남는 높이는 카드(그림)를 키우는 데 쓴다
             return o;
         }
 

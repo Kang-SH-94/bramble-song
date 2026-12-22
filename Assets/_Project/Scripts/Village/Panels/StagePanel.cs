@@ -557,7 +557,7 @@ namespace BrambleSong.Village
             UiSkin.Fill(pic, UiSkin.RoleLock); // 그림을 읽어 오는 한두 프레임 동안의 바탕
             if (Event.current.type == EventType.Repaint) PictureCache.DrawCover(pic, PictureCache.Get(songPicture), Color.white);
             float tx = pic.xMax + 8 * s, right = c.xMax - 8 * s;
-            float bw = 96 * s;
+            float bw = 108 * s;
             VillageGui.Label(new Rect(tx, pic.y + 2 * s, right - bw - 6 * s - tx, 22 * s), songName, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             if (StageGui.Button(new Rect(right - bw, pic.y + 2 * s, bw, 22 * s), changeSong, StageGui.Look.Normal)) OpenSongPicker();
             // 미리 듣는 동안 이 줄(너비 300 이상)은 지금 부르는 가사 자리로 쓴다(가사 표시는 따로 만드는 중).

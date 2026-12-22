@@ -15,7 +15,7 @@ namespace BrambleSong.UI
         {
             list.Clear();
             string saved = PlayerPrefs.GetString(key, "");
-            if (saved.Length > 0) list.AddRange(saved.Split(','));
+            if (!string.IsNullOrEmpty(saved)) list.AddRange(saved.Split(','));
         }
 
         public static void Save(string key, List<string> list) { PlayerPrefs.SetString(key, string.Join(",", list)); }

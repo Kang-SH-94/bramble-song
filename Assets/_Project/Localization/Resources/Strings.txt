@@ -1173,7 +1173,8 @@ find.none	찾는 것이 없어요. 다른 말로 찾아봐요	Nothing found. Try
 find.none_group	여기에는 아직 아무것도 없어요	Nothing here yet	ここにはまだ何もありません	这里还什么都没有
 find.clear	찾는 글 지우기	Clear search	検索を消す	清除搜索
 find.key.move	옮기기	Move	移動	移动
-find.key.tab	묶음·자리 바꾸기	Next tab / seat	次のタブ・席	切换分组・座位
+find.key.tab	묶음 바꾸기	Next tab	次のタブ	切换分组
+find.key.seat	자리 바꾸기	Next seat	次の席	换座位
 find.key.pick	정하기	Choose	決定	确定
 find.locked_open	아직 안 열린 곡 {0}개 보기	See {0} locked songs	まだ開いていない曲 {0}曲を見る	查看未解锁的 {0} 首
 find.locked_close	열린 곡으로 돌아가기	Back to open songs	開いている曲に戻る	返回已解锁曲目

@@ -154,6 +154,7 @@ namespace BrambleSong.UI
 
         /// <summary>Tab은 묶음 대신 자리를 옮긴다: 이 창에서 가장 자주 바꾸는 것이 자리다.</summary>
         protected override void OnTabKey(int direction) { SetSeat(seat + direction); }
+        protected override string TabKeyText { get { return "find.key.seat"; } }
 
         protected override void Confirm()
         {
@@ -225,7 +226,7 @@ namespace BrambleSong.UI
             int part = (int)PartOf(m);
             CardFrame(r, picked);
             var pic = new UiRect(r.X + 2, r.Y + 2, r.W - 4, r.H - 38);
-            MenuDraw.Fill(pic, UiSkin.Darken(UiSkin.PartColors[part], 0.55f));
+            MenuDraw.Fill(pic, UiSkin.Lighten(UiSkin.PartColors[part], 0.6f));
             DrawLabi(pic, m.SpeciesId, m.IsVariant);
             Line(new UiRect(r.X + 3, pic.Bottom + 1, r.W - 6, 16), names[m.Id], UiSkin.Text);
             Pill(r.X + r.W / 2, pic.Bottom + 19, partNames[part], UiSkin.PartColors[part]);
@@ -254,7 +255,7 @@ namespace BrambleSong.UI
                 var m = shown[Picked];
                 int part = (int)PartOf(m);
                 var pic = new UiRect(x, y, w, Mathf.Min(130, r.H - 316));
-                MenuDraw.Fill(pic, UiSkin.Darken(UiSkin.PartColors[part], 0.55f));
+                MenuDraw.Fill(pic, UiSkin.Lighten(UiSkin.PartColors[part], 0.6f));
                 DrawLabi(pic, m.SpeciesId, m.IsVariant);
                 y = pic.Bottom + 4;
                 Heading(new UiRect(x, y, w, 26), sideName);
