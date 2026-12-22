@@ -1,4 +1,4 @@
-// 역할: 새 화풍 그림(숲속 빈터 + 새 목동)을 쓸지와, 그림 키를 새 그림 묶음 칸 이름으로 바꾸는 규칙. 엔진 없는 규칙 코드.
+// 역할: 새 화풍 그림(서식지 4곳 + 새 목동)을 쓸지와, 그림 키를 새 그림 묶음 칸 이름으로 바꾸는 규칙. 엔진 없는 규칙 코드.
 // 붙이는 곳: 없음. NewArtSprites(그림 찾기)·HabitatTerrain(땅 칠하기)·Actor(위아래 걷기)가 읽는다.
 // 왜 스위치: 새 화풍은 숲속 빈터와 목동만 먼저 바뀐다. 마을·다른 서식지·라비는 아직 옛 그림이라 새 목동이 옛 그림과
 //   섞여 보인다. 문제가 생기면 코드를 되돌리지 않고 스위치만 꺼서 옛 그림으로 돌아간다(작업 규칙 9번 "새 기능은 끌 수 있게").
@@ -23,6 +23,30 @@ namespace BrambleSong.Logic
         {
             if (!GladeEnabled || !glade || !zoneMap || zone < 0 || zone >= BakedGladeZones) return null;
             return BakedKeys[zone];
+        }
+
+        /// <summary>샘가·늪·동굴 바닥·물건을 새 화풍으로(12-23 사용자 "나머지는 다 괜찮아 진행해"). 끄면 세 곳 모두 옛 칸 칠하기와 옛 물건 그림.</summary>
+        public static readonly bool HabitatsEnabled = true;
+        public const string SpringPrefix = "habitat.spring.", SwampPrefix = "habitat.swamp.", CavePrefix = "habitat.cave.";
+        // 서식지 번호(HabitatId) 순서 = 줄 순서. 빈터 줄은 BakedKeys와 같다. 미리 만든 이름(작업 규칙 1번).
+        private static readonly string[][] BakedHabitatKeys =
+        {
+            BakedKeys,
+            new[] { "spring_bg_z0", "spring_bg_z1", "spring_bg_z2" },
+            new[] { "swamp_bg_z0", "swamp_bg_z1", "swamp_bg_z2" },
+            new[] { "cave_bg_z0", "cave_bg_z1", "cave_bg_z2" },
+        };
+
+        /// <summary>
+        /// 서식지 구역을 구운 바닥 한 장으로 그릴 때 그 그림 이름, 아니면 null. 빈터는 GladeEnabled, 나머지 셋은 HabitatsEnabled를 본다.
+        /// 그림은 Resources/NewArt/&lt;서식지&gt;_bg_z&lt;구역&gt;.bytes(구역 칸 지도 × 32px JPG).
+        /// </summary>
+        public static string BakedHabitatZoneKey(HabitatId habitat, bool zoneMap, int zone)
+        {
+            int h = (int)habitat;
+            if (!zoneMap || zone < 0 || zone >= BakedGladeZones || h < 0 || h >= BakedHabitatKeys.Length) return null;
+            bool on = habitat == HabitatId.Glade ? GladeEnabled : HabitatsEnabled;
+            return on ? BakedHabitatKeys[h][zone] : null;
         }
 
         /// <summary>
@@ -66,6 +90,9 @@ namespace BrambleSong.Logic
         {
             if (string.IsNullOrEmpty(key)) return null;
             if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
+                return has(key) ? key : null;
+            if (HabitatsEnabled && (key.StartsWith(SpringPrefix, System.StringComparison.Ordinal)
+                || key.StartsWith(SwampPrefix, System.StringComparison.Ordinal) || key.StartsWith(CavePrefix, System.StringComparison.Ordinal)))
                 return has(key) ? key : null;
             if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
             if (key.StartsWith(VillagePrefix, System.StringComparison.Ordinal) || key.StartsWith(BuildingPrefix, System.StringComparison.Ordinal))
