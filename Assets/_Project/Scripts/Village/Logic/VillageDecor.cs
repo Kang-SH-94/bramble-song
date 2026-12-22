@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace BrambleSong.Logic
 {
     /// <summary>저장되지 않지만 그림 키와 짝이라 숫자를 직접 적는다.</summary>
-    public enum DecorKind { Tree = 0, Rock = 1, Bush = 2, Flower = 3, Grass = 4, Well = 5, Lamp = 6, FlowerBed = 7 }
+    public enum DecorKind { Tree = 0, Rock = 1, Bush = 2, Flower = 3, Grass = 4, Well = 5, Lamp = 6, FlowerBed = 7, Peddler = 8 }
 
     public struct DecorItem
     {
@@ -53,7 +53,7 @@ namespace BrambleSong.Logic
 
         public static bool Blocks(DecorKind k)
         {
-            return k == DecorKind.Tree || k == DecorKind.Rock || k == DecorKind.Well || k == DecorKind.Lamp;
+            return k == DecorKind.Tree || k == DecorKind.Rock || k == DecorKind.Well || k == DecorKind.Lamp || k == DecorKind.Peddler;
         }
 
         /// <summary>막히는 장식의 밑동 반지름(타일). 보이는 줄기·바위 밑 크기에 맞춘다.</summary>
@@ -65,6 +65,7 @@ namespace BrambleSong.Logic
                 case DecorKind.Rock: return 0.5f;
                 case DecorKind.Well: return 0.6f;   // 우물 돌 테두리 폭 44px의 반쯤
                 case DecorKind.Lamp: return 0.15f;  // 가는 기둥
+                case DecorKind.Peddler: return NeighborRules.BodyRadius;   // 떠돌이 상인: 이웃과 같은 사람 몸
                 default: return 0f;
             }
         }

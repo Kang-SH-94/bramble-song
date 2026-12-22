@@ -42,6 +42,12 @@ namespace BrambleSong.Village
             ResetTrail();
         }
 
+        /// <summary>막히는 것 목록을 바꾼다(떠돌이 상인이 오거나 떠난 날).</summary>
+        public void SetDecor(List<DecorItem> decorItems)
+        {
+            decor = decorItems;
+        }
+
         /// <summary>그림을 다시 받는다. 옷장에서 옷 색을 바꾸면 VillageScreen이 부른다(OutfitSprites.Changed).</summary>
         public void ReloadFrames()
         {

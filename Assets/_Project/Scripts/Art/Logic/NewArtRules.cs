@@ -13,6 +13,13 @@ namespace BrambleSong.Logic
         public static readonly bool ShepherdEnabled = true;
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
         public static readonly bool LabiEnabled = true;
+        /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
+        public static readonly bool NeighborsEnabled = true;
+        public const string NeighborPrefix = "neighbor.";
+        /// <summary>이웃 숨쉬기 장 수와 빠르기. 새 그림은 4장(숨쉬기 + 다온 바람개비·소소 목도리), 옛 그림은 2장. 숨 한 번 길이(1초)는 같다.</summary>
+        public static int NeighborIdleFrames { get { return NeighborsEnabled ? 4 : 2; } }
+        public static float NeighborIdleFps { get { return NeighborsEnabled ? 4f : 2f; } }
+
         /// <summary>새 그림(옆·앞·뒤 서 있는 그림 한 장씩)이 준비된 라비.</summary>
         public static readonly string[] NewLabi = { "fox", "sheep", "hawk" };
         public const string MonsterPrefix = "monster.";
@@ -35,6 +42,7 @@ namespace BrambleSong.Logic
             if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
                 return has(key) ? key : null;
             if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
+            if (key.StartsWith(NeighborPrefix, System.StringComparison.Ordinal)) return NeighborsEnabled && has(key) ? key : null;
             if (!ShepherdEnabled) return null;
             string b = key.StartsWith(MaleBase, System.StringComparison.Ordinal) ? MaleBase
                 : key.StartsWith(FemaleBase, System.StringComparison.Ordinal) ? FemaleBase : null;
