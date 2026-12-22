@@ -37,6 +37,11 @@ namespace BrambleSong.Logic
         /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
         public static readonly bool NeighborsEnabled = true;
         public const string NeighborPrefix = "neighbor.";
+        /// <summary>마을 땅·집·나무·울타리를 새 화풍으로(12-22 사용자 확정 시안). 끄면 옛 그림과 옛 소품 배치로 돌아간다.</summary>
+        public static readonly bool VillageEnabled = true;
+        public const string VillagePrefix = "village.", BuildingPrefix = "building.";
+        /// <summary>마을 땅 한 장(길·개울·연못·물건 그림자까지 구운 것). 배치 표(VillageLayout)로 그렸으니 배치가 바뀌면 다시 굽는다.</summary>
+        public const string VillageBackdrop = "village_bg";
         /// <summary>이웃 숨쉬기 장 수와 빠르기. 새 그림은 4장(숨쉬기 + 다온 바람개비·소소 목도리), 옛 그림은 2장. 숨 한 번 길이(1초)는 같다.</summary>
         public static int NeighborIdleFrames { get { return NeighborsEnabled ? 4 : 2; } }
         public static float NeighborIdleFps { get { return NeighborsEnabled ? 4f : 2f; } }
@@ -63,6 +68,8 @@ namespace BrambleSong.Logic
             if (GladeEnabled && key.StartsWith(GladePrefix, System.StringComparison.Ordinal))
                 return has(key) ? key : null;
             if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
+            if (key.StartsWith(VillagePrefix, System.StringComparison.Ordinal) || key.StartsWith(BuildingPrefix, System.StringComparison.Ordinal))
+                return VillageEnabled && has(key) ? key : null;
             if (key.StartsWith(NeighborPrefix, System.StringComparison.Ordinal)) return NeighborsEnabled && has(key) ? key : null;
             if (!ShepherdEnabled) return null;
             string b = key.StartsWith(MaleBase, System.StringComparison.Ordinal) ? MaleBase
