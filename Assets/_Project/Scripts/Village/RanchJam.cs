@@ -135,6 +135,7 @@ namespace BrambleSong.Village
             {
                 // 완성곡: 모인 라비 파트의 갈래 소리만 튼다(빈 파트 0). 공연에서 듣는 바로 그 곡의 한 조각이라 궁합 힌트가 그대로 들린다.
                 BandScoreBook.ToNotes(score, plan.Members, arranged);
+                BandSwing.Apply(score, arranged);
                 // 가 부분(5~12마디)만: 잠깐 듣는 일이라. 모든 완성곡이 도입 4마디 + 가 8마디로 시작한다.
                 player.Begin(song, arranged, score, 0f, JamFromStep, JamToStep);
             }

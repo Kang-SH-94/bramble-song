@@ -25,6 +25,8 @@ namespace BrambleSong.Logic
         /// <summary>녹음 한 파일로 트는 곡이면 그 파일 이름(SongRecordings 폴더), 아니면 null. 녹음 곡은 파트 갈래가 없다.</summary>
         public string RecordingFile;
         public bool IsRecording { get { return RecordingFile != null; } }
+        /// <summary>박의 어디에서 뒷박이 울리는지(BandSwing). 0.5 = 고르게, 2/3 = 재즈처럼 끄는 박.</summary>
+        public double Swing = BandSwing.Straight;
         /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>
         public int StemIndex(int part) { return IsRecording ? 0 : part; }
 
@@ -56,7 +58,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.Festival] = Finish(UseRecordedSongs ? VillageFairRecorded() : VillageFair());
                 all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
                 all[BandSongId.ForestRun] = Finish(ForestRun());
-                all[BandSongId.RainyTeahouse] = Finish(RainyTeahouse());
+                all[BandSongId.RainyTeahouse] = Finish(UseRecordedSongs ? RainyTeahouseSong() : RainyTeahouse());
                 all[BandSongId.MarketGroove] = Finish(MarketGroove());
                 all[BandSongId.HillMarch] = Finish(HillMarch());
                 all[BandSongId.HomeFields] = Finish(HomeFields());

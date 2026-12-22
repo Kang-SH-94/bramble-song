@@ -82,6 +82,25 @@ namespace BrambleSong.Tests
             }
         }
 
+        [Test]
+        public void SwingSongPutsOffbeatsOnTheThirds()
+        {
+            Assert.AreEqual(2.0 / 3, BandSwing.Map(0.5, 2.0 / 3), 1e-9, "박의 1/3");
+            Assert.AreEqual(8 + 4.0 / 3, BandSwing.Map(9, 2.0 / 3), 1e-9, "박의 2/3");
+            for (double s = 0; s < 8; s += 0.5) Assert.AreEqual(s, BandSwing.Map(s, BandSwing.Straight), 1e-9, "보통 곡은 그대로");
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                var chart = ChartOf(BandSongId.RainyTeahouse, (BandDifficulty)d);
+                Assert.Greater(chart.Count, 100);
+                for (int i = 0; i < chart.Count; i++)
+                {
+                    double thirds = chart[i].Step * 1.5; // 한 박 = 2칸 = 셋
+                    Assert.AreEqual(System.Math.Round(thirds), thirds, 1e-6, (BandDifficulty)d + " " + chart[i].Step);
+                    if (i > 0) Assert.GreaterOrEqual(chart[i].Step, chart[i - 1].Step - 1e-9, "칸 순서");
+                }
+            }
+        }
+
         private static List<BandChartNote> ChartOf(BandSongId id, BandDifficulty d)
         {
             var song = BandSongBook.Get(id);
