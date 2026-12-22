@@ -55,10 +55,8 @@ namespace BrambleSong.Tests
             var roomy = VillageRoominess.Reach(Village(), VillageRoominess.RoomyRadius, Step);
             var b = VillageLayout.Bridge;
             Assert.IsTrue(Near(roomy, b.XMax + 1.0f, b.Y + b.H / 2, 0.2f), "다리를 건너 목장 쪽");
-            // 개울과 방목지 울타리 사이 길: 소소(파란 모자 이웃) 옆을 지나 아래로 넉넉히 걸어 내려간다.
-            float sx, sy;
-            NeighborRules.PositionOf(NeighborId.Soso, out sx, out sy);
-            Assert.IsTrue(Near(roomy, sx - 1.2f, sy - 1.5f, 0.6f), "소소 옆 개울가 길");
+            // 목장 서쪽 울타리 안쪽 길: 예전에 소소가 서 있어 자주 걸리던 자리(12-22부터 소소는 광장 게시판 옆)를 아래로 넉넉히 걸어 내려간다.
+            Assert.IsTrue(Near(roomy, 8.8f, -7.9f, 0.6f), "목장 서쪽 울타리 옆 길");
         }
 
         [Test]

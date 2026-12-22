@@ -183,17 +183,24 @@ namespace BrambleSong.Village
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = VillageArt.Get(key);
             sr.sortingOrder = order;
+            // 새 그림은 키가 제각각(큰 나무 151px, 울타리 24px)이라 그림 가운데로 앞뒤를 정하면 나무 뒤에 선 사람이 앞에 그려진다.
+            // 모두 발밑(기준점) 높이로 비교한다.
+            if (NewArtRules.VillageEnabled) sr.spriteSortPoint = SpriteSortPoint.Pivot;
             return sr;
         }
 
         /// <summary>바뀌지 않는 것: 땅, 길, 장식, 울타리, 오두막, 출구 팻말.</summary>
         private void BuildStatic()
         {
-            var ground = Place("village.ground", 0, 0, OrderGround);
-            ground.drawMode = SpriteDrawMode.Tiled;
-            ground.size = new Vector2(VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2 + 1);
-            // 굽은 흙길·우물 돌 광장·개울은 배치 표 모양대로 들어올 때 한 장으로 칠한다(VillageGround).
-            VillageGround.Create(transform, OrderPath);
+            // 새 화풍: 길·개울·그림자까지 미리 구운 땅 한 장. 그림이 없거나 스위치를 끄면 옛 방식(잔디 타일 + 들어올 때 칠하기).
+            if (!NewArtRules.VillageEnabled || !VillageBackdrop.Create(transform, OrderGround))
+            {
+                var ground = Place("village.ground", 0, 0, OrderGround);
+                ground.drawMode = SpriteDrawMode.Tiled;
+                ground.size = new Vector2(VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2 + 1);
+                // 굽은 흙길·우물 돌 광장·개울은 배치 표 모양대로 들어올 때 한 장으로 칠한다(VillageGround).
+                VillageGround.Create(transform, OrderPath);
+            }
             // 나무다리: 개울 위 평평한 바닥이라 길 바로 위 순서(서 있는 것들보다 늘 아래).
             // 다리 그림 아래 난간(16px = 0.5칸)이 바닥 밖에 오도록 그만큼 내려 놓는다. 그래야 판자 바닥이 걷는 칸(Bridge)·흙길 폭과 겹친다.
             const float BridgeRailBelow = 0.5f;
@@ -208,6 +215,11 @@ namespace BrambleSong.Village
             // (돌려 쓰지 않는다, 작업 규칙 10번). 마을 울타리는 비스듬히 굽어 조각이 계단처럼 이어진다(그림 재디자인 때 굽은 조각으로 바꾼다).
             for (int i = 0; i < VillageLayout.FenceCount; i++)
             {
+                if (NewArtRules.VillageEnabled)
+                {
+                    PlaceFenceRun(i);
+                    continue;
+                }
                 float x0 = VillageLayout.FenceRuns[i * 4], y0 = VillageLayout.FenceRuns[i * 4 + 1];
                 float x1 = VillageLayout.FenceRuns[i * 4 + 2], y1 = VillageLayout.FenceRuns[i * 4 + 3];
                 float dx = x1 - x0, dy = y1 - y0;
@@ -224,6 +236,12 @@ namespace BrambleSong.Village
             for (int i = 0; i < VillageLayout.Houses.Length; i++)
             {
                 var h = VillageLayout.Houses[i];
+                // 새 화풍은 집마다 그림이 따로 있다(보리네 파랑, 미루네 청록, 다온네 자주 지붕).
+                if (NewArtRules.VillageEnabled)
+                {
+                    Place("building.house." + i, h.CenterX, h.Y, OrderStanding);
+                    continue;
+                }
                 var sr = Place("building.cabin", h.CenterX, h.Y, OrderStanding);
                 sr.color = HouseTints[i % HouseTints.Length];
             }
@@ -231,7 +249,9 @@ namespace BrambleSong.Village
             var cabin = VillageLayout.Footprint(VillageSpot.Cabin);
             NoteTop(VillageSpot.Cabin, Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding));
             var exit = VillageLayout.Exit;
-            Place("village.sign", exit.XMax + 1.4f, exit.YMax + 0.6f, OrderStanding);
+            // 새 화풍은 숲 나무가 커서 울타리 밖 팻말을 가린다: 남쪽 문 안쪽 길가에 세운다.
+            if (NewArtRules.VillageEnabled) Place("village.sign", exit.X - 0.3f, VillageLayout.TownBottomY + 0.5f, OrderStanding);
+            else Place("village.sign", exit.XMax + 1.4f, exit.YMax + 0.6f, OrderStanding);
             var board = VillageLayout.Footprint(VillageSpot.Board);
             NoteTop(VillageSpot.Board, Place("village.board", board.CenterX, board.Y, OrderStanding));
 
@@ -243,6 +263,22 @@ namespace BrambleSong.Village
                 var sr = Place("neighbor." + ((NeighborId)i).ToString().ToLowerInvariant() + ".idle.0", nx, ny, OrderStanding);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
+        }
+
+        /// <summary>새 화풍 울타리 한 줄: 줄 기울기에 맞춰 그린 조각(기둥 + 가로대)을 잇고, 줄 끝에 기둥을 하나 더 세운다.</summary>
+        private void PlaceFenceRun(int run)
+        {
+            float x0 = VillageLayout.FenceRuns[run * 4], y0 = VillageLayout.FenceRuns[run * 4 + 1];
+            float dx = VillageLayout.FenceRuns[run * 4 + 2] - x0, dy = VillageLayout.FenceRuns[run * 4 + 3] - y0;
+            int pieces = VillageArtLayout.FencePieces(run);
+            string key = "village.fence.run." + run;
+            for (int k = 0; k < pieces; k++)
+            {
+                // 조각 그림의 기준점은 두 끝 가운데, 낮은 쪽 기둥 밑이다.
+                float a = k / (float)pieces, b = (k + 1) / (float)pieces;
+                Place(key, x0 + dx * (a + b) / 2, y0 + Mathf.Min(dy * a, dy * b), OrderStanding);
+            }
+            Place("village.fence.post", x0 + dx, y0 + dy, OrderStanding);
         }
 
         /// <summary>바뀌는 것: 건물(레벨마다 그림), 목장 괴물. 짓기·팔기·알 깨기 뒤에 다시 부른다.</summary>
