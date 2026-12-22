@@ -62,6 +62,8 @@ options.volume.master	전체 음량	Master Volume	全体音量	总音量
 options.volume.music	배경음	Music	BGM	音乐
 options.volume.sfx	효과음	Sound Effects	効果音	音效
 options.volume.value	{0}%	{0}%	{0}%	{0}%
+options.note_hit	노트 치는 소리	Note Hit Sound	ノーツを叩く音	音符击打音
+options.note_hit.note	공연에서 노트를 맞힐 때 나는 "탁" 소리예요. 끄면 노래만 들려요	The tap when you hit a note in a concert. Off lets you hear only the song	公演でノーツを叩いたときの音です。オフにすると曲だけが聞こえます	演出中击中音符时的敲击声。关闭后只听到歌曲
 options.audio_offset	소리 지연 보정	Audio Offset	音ズレ補正	音频延迟校准
 options.audio_offset.value	{0} ms	{0} ms	{0} ms	{0} ms
 options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	节拍校准

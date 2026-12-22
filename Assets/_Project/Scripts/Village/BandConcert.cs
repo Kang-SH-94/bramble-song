@@ -495,8 +495,8 @@ namespace BrambleSong.Village
                     double at = startClock + n.Step * stepSec;
                     double when = BandHitSound.When(at, soundNow + 0.005);
                     double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
-                    string key = Session.LastJudge == BandJudge.Perfect ? SoundKeys.BandHitPerfect : SoundKeys.BandHit;
-                    AudioService.ScheduleSfx(key, dsp, hitTapVolume);
+                    string key = BandHitSound.TapKey(Session.LastJudge, BrambleSong.Settings.GameSettings.NoteHitSound); // 옵션에서 껐으면 null
+                    if (key != null) AudioService.ScheduleSfx(key, dsp, hitTapVolume);
                 }
                 int p = score.StemIndex((int)n.Part);
                 if (!stemDucked[p]) continue;

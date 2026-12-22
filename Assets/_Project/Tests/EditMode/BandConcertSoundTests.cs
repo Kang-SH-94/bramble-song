@@ -2,12 +2,23 @@
 // 왜: 테스트 소감 "박자도 엇박도 심하고 노래처럼 안 들린다". 맞힌 음이 판정 폭만큼 흔들렸고, 어려움 꾸밈음이 모두 엇박이었다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
+using BrambleSong.Logic.Sound;
 using NUnit.Framework;
 
 namespace BrambleSong.Tests
 {
     public class BandConcertSoundTests
     {
+        [Test]
+        public void HitTapIsSilentWhenTurnedOff()
+        {
+            Assert.IsNull(BandHitSound.TapKey(BandJudge.Perfect, false), "옵션을 끄면 완벽 소리도 안 난다");
+            Assert.IsNull(BandHitSound.TapKey(BandJudge.Good, false), "옵션을 끄면 맞힘 소리가 안 난다");
+            Assert.AreEqual(SoundKeys.BandHitPerfect, BandHitSound.TapKey(BandJudge.Perfect, true));
+            Assert.AreEqual(SoundKeys.BandHit, BandHitSound.TapKey(BandJudge.Good, true));
+            Assert.IsTrue(new SettingsData().NoteHitSound, "처음에는 켜져 있다");
+        }
+
         [Test]
         public void EarlyHitWaitsForTheBeat()
         {
