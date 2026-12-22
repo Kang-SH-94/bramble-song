@@ -27,7 +27,7 @@ namespace BrambleSong.Tests
         {
             // 묶음에 없는 빈터 그림(출구 등)은 옛 그림 그대로
             Assert.IsNull(NewArtRules.AtlasKey("habitat.glade.exit", Has));
-            Assert.IsNull(NewArtRules.AtlasKey("habitat.spring.tree", Has));
+            Assert.IsNull(NewArtRules.AtlasKey("habitat.spring.exit", Has));
             Assert.IsNull(NewArtRules.AtlasKey("monster.boar.walk.0", Has));
         }
 
@@ -167,6 +167,51 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EveryHabitatZoneHasBakedGroundOfMapSize()
+        {
+            // 샘가·늪·동굴도 구역마다 구운 바닥이 있고 크기가 칸 지도 × 32px여야 한다(막힌 칸과 그림이 어긋나지 않게)
+            string root = TestContext.CurrentContext.TestDirectory;
+            while (root != null && !System.IO.Directory.Exists(System.IO.Path.Combine(root, "Assets/_Project"))) root = System.IO.Path.GetDirectoryName(root);
+            if (root == null) root = System.IO.Directory.GetCurrentDirectory();
+            foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    var key = NewArtRules.BakedHabitatZoneKey(h, true, z);
+                    bool on = h == HabitatId.Glade ? NewArtRules.GladeEnabled : NewArtRules.HabitatsEnabled;
+                    if (!on) { Assert.IsNull(key); continue; }
+                    Assert.IsNotNull(key, h + " " + z);
+                    var path = System.IO.Path.Combine(root, "Assets/_Project/Art/NewArt/Resources/NewArt/" + key + ".bytes");
+                    Assert.IsTrue(System.IO.File.Exists(path), key);
+                    Assert.IsTrue(System.IO.File.Exists(path + ".meta"), key + ".meta");
+                    var b = System.IO.File.ReadAllBytes(path);
+                    int w = 0, hh = 0;
+                    for (int i = 2; i + 8 < b.Length;)
+                    {
+                        if (b[i] != 0xFF) { i++; continue; }
+                        int m = b[i + 1];
+                        if (m == 0xC0 || m == 0xC2) { hh = b[i + 5] << 8 | b[i + 6]; w = b[i + 7] << 8 | b[i + 8]; break; }
+                        i += 2 + (b[i + 2] << 8 | b[i + 3]);
+                    }
+                    Assert.AreEqual(ZoneMap.W * 32, w, key);
+                    Assert.AreEqual(ZoneMap.H * 32, hh, key);
+                }
+            // 빈터 줄은 옛 함수와 같은 이름
+            Assert.AreEqual(NewArtRules.BakedZoneKey(true, true, 1), NewArtRules.BakedHabitatZoneKey(HabitatId.Glade, true, 1));
+            Assert.IsNull(NewArtRules.BakedHabitatZoneKey(HabitatId.Spring, false, 0));
+            Assert.IsNull(NewArtRules.BakedHabitatZoneKey(HabitatId.Cave, true, ZoneRules.ZonesPerHabitat));
+        }
+
+        [Test]
+        public void HabitatPropsUseNewArtWhenSwitchOn()
+        {
+            // 트인 땅에 따로 놓는 물건과 덤불 뒤지기 자리(흔들림 2장 포함)는 새 묶음에 있어야 한다. 빠지면 옛 픽셀 그림이 섞인다.
+            foreach (var pre in new[] { NewArtRules.SpringPrefix, NewArtRules.SwampPrefix, NewArtRules.CavePrefix })
+                foreach (var part in new[] { "tree", "rock", "reed", "flowers", "bush", "bush.rustle.0", "bush.rustle.1" })
+                    Assert.AreEqual(NewArtRules.HabitatsEnabled ? pre + part : null, NewArtRules.AtlasKey(pre + part, Has), pre + part);
+            Assert.AreEqual(NewArtRules.HabitatsEnabled ? "habitat.cave.boulder" : null, NewArtRules.AtlasKey("habitat.cave.boulder", Has));
+        }
+
+        [Test]
         public void BakedGroundOnlyForGladeZones()
         {
             Assert.IsNull(NewArtRules.BakedZoneKey(false, true, 0));      // 다른 서식지
@@ -174,6 +219,11 @@ namespace BrambleSong.Tests
             Assert.IsNull(NewArtRules.BakedZoneKey(true, true, NewArtRules.BakedGladeZones));
             Assert.IsFalse(NewArtRules.DrawPropOverBaked(true));          // 벽 칸 숲은 바닥에 이미 있다
             Assert.IsTrue(NewArtRules.DrawPropOverBaked(false));          // 트인 땅의 나무·바위는 따로
+            // 샘가·늪·동굴: 막는 물건은 바닥에 구웠다(따로 세우면 겹친다), 갈대·꽃만 따로
+            Assert.IsFalse(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Spring, false, true));
+            Assert.IsTrue(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Swamp, false, false));
+            Assert.IsFalse(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Cave, true, false));
+            Assert.IsTrue(NewArtRules.DrawPropOverBakedHabitat(HabitatId.Glade, false, true));
         }
     }
 }
