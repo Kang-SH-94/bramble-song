@@ -7,8 +7,29 @@ namespace BrambleSong.Logic
     public static class NewArtRules
     {
         /// <summary>숲속 빈터 바닥·물건을 새 화풍으로.</summary>
-        // 12-22 사용자 "서식지 디자인이 개판, 새로 의뢰해" → 새 빈터 디자인을 고를 때까지 끈다(목동·라비 새 그림은 그대로).
-        public static readonly bool GladeEnabled = false;
+        // 12-22 사용자: 6판(구역마다 한 장으로 구운 바닥, 겹침 없는 나무·울타리) "그대로 진행" → 다시 켠다.
+        public static readonly bool GladeEnabled = true;
+
+        /// <summary>구역 바닥을 한 장 그림(길·숲·울타리·꽃까지 구운 것)으로 그리는 서식지·구역 수. 그림은 Resources/NewArt/glade_bg_z&lt;구역&gt;.bytes.</summary>
+        public const int BakedGladeZones = 3;
+        // 미리 만든 이름(부를 때 문자열을 합치지 않게, 작업 규칙 1번)
+        private static readonly string[] BakedKeys = { "glade_bg_z0", "glade_bg_z1", "glade_bg_z2" };
+
+        /// <summary>
+        /// 이 구역을 구운 바닥 한 장으로 그릴 때 그 그림 이름, 아니면 null(칸마다 칠하는 옛 방식).
+        /// 구운 그림은 구역 모양(칸 지도)에 맞춰 그렸다: 구역 모양은 서식지·구역 번호로 늘 같다(ZoneRules.BuildMap 씨앗).
+        /// </summary>
+        public static string BakedZoneKey(bool glade, bool zoneMap, int zone)
+        {
+            if (!GladeEnabled || !glade || !zoneMap || zone < 0 || zone >= BakedGladeZones) return null;
+            return BakedKeys[zone];
+        }
+
+        /// <summary>
+        /// 구운 바닥 위에 배치 물건(나무·바위·갈대·꽃)을 따로 놓을지. 막힌 벽 칸의 숲·덤불은 바닥에 이미 그렸으니 놓지 않고,
+        /// 트인 땅·길 위에 놓인 나무·바위(막는 물건)만 따로 놓는다(바닥에는 안 그렸다).
+        /// </summary>
+        public static bool DrawPropOverBaked(bool onWallCell) { return !onWallCell; }
         /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
         public static readonly bool ShepherdEnabled = true;
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
