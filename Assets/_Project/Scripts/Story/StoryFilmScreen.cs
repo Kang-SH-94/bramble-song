@@ -5,6 +5,7 @@
 // 시간·움직임·자막 밝기·음표 흐름은 엔진 없는 규칙(StoryFilmRules)이 정하고, 여기서는 그리기·입력·소리만 맡는다.
 // 그림: Resources/StoryFilm/scene1~4.bytes(JPG 바이트). 그림 자산(.png + Unity .meta)으로 두지 않는 이유는
 //       PortraitPngLoader와 같다(클라우드에서 만든 그림 .meta를 Unity가 다시 써서 변경 목록에 뜬다, 작업 규칙 4번).
+// 영상: 시험판(에디터·개발 빌드)에서는 영상이 있는 장면을 그림 대신 영상으로 보인다(StoryFilmVideo). 출시판은 늘 그림.
 // 성능: 그림 4장은 열 때 한 번 풀고 닫을 때 지운다. 음표는 정해진 크기 배열을 돌려 쓴다(매 프레임 할당 없음, 작업 규칙 1번).
 using BrambleSong.Audio;
 using BrambleSong.Controls;
@@ -42,6 +43,10 @@ namespace BrambleSong.Story
         private float line1H, line2H; // 논리 픽셀
 
         private Texture2D noteSingle, noteDouble, shade;
+        private StoryFilmVideo video;
+        private readonly bool[] onVideo = new bool[StoryFilmRules.SceneCount]; // 장면마다 영상으로 시작했는지(도중에 그림으로 바뀌어 튀지 않게)
+        private bool started; // 첫 장면이 시작됐는지(영상 준비를 잠깐 기다린다)
+        private float waited;
         // 도입 동안 다른 화면(새로 시작한 마을)이 튼 곡을 기억했다가 닫을 때 돌려놓는다.
         private string musicToRestore;
 
@@ -73,6 +78,7 @@ namespace BrambleSong.Story
             noteDouble = MakeMask(DoubleNoteMask);
             shade = MakeShade();
             musicToRestore = null;
+            video = new StoryFilmVideo();
             HoldLullaby();
         }
 
@@ -80,6 +86,8 @@ namespace BrambleSong.Story
         {
             // 도입 동안 마을이 정한 곡(없으면 그대로)으로 돌려놓는다.
             if (musicToRestore != null) AudioService.PlayMusic(musicToRestore);
+            if (video != null) video.Dispose();
+            video = null;
             ReleaseTextures();
             if (noteSingle != null) Object.Destroy(noteSingle);
             if (noteDouble != null) Object.Destroy(noteDouble);
@@ -102,8 +110,21 @@ namespace BrambleSong.Story
         {
             float dt = Time.unscaledDeltaTime; // 게임이 멈춰 있어도(timeScale 0) 장면은 흐른다
             HoldLullaby();
+            if (!started)
+            {
+                waited += dt;
+                if (video.Loading(scene) && waited < StoryFilmRules.VideoWaitSeconds)
+                {
+                    if (GameInput.Cancel.WasPressedThisFrame()) Back(); // 기다리는 동안에도 건너뛸 수 있다
+                    return;
+                }
+                started = true;
+                onVideo[scene] = video.Begin(scene);
+            }
             sceneTime += dt;
-            StepMotes(dt);
+            // 겹쳐 바뀌기가 끝나면 앞 장면 영상은 더 안 보인다.
+            if (previousScene >= 0 && StoryFilmRules.SceneAlpha(sceneTime) >= 1f) video.Release(previousScene);
+            if (!OnVideo(scene)) StepMotes(dt); // 영상에는 음표가 이미 그려져 있다
             if (StoryFilmRules.SceneDone(sceneTime)) { NextScene(); return; }
             if (GameInput.Confirm.WasPressedThisFrame()) { UiAudio.Play(UiSfx.Confirm); NextScene(); }
             else if (GameInput.Cancel.WasPressedThisFrame()) Back();
@@ -127,8 +148,11 @@ namespace BrambleSong.Story
         private void NextScene()
         {
             if (scene >= StoryFilmRules.SceneCount - 1) { Root.Pop(this); return; }
+            started = true; // 준비를 기다리다 바로 넘겨도 다음 장면은 기다리지 않는다
+            if (previousScene >= 0) video.Release(previousScene); // 빠르게 넘기면 겹치기가 끝나기 전에 온다
             previousScene = scene;
             scene++;
+            onVideo[scene] = video.Begin(scene);
             sceneTime = 0f;
             moteCount = 0; // 앞 장면 음표는 새 흐름과 섞이지 않게 비운다(시안과 같음)
             spawnTimer = 0f;
@@ -182,12 +206,17 @@ namespace BrambleSong.Story
             DrawProgressAndKeys();
         }
 
+        // 영상으로 시작했고 아직 살아 있는지. 트는 중에 오류가 나면 그림으로 돌아간다.
+        private bool OnVideo(int index) { return onVideo[index] && video != null && video.Has(index); }
+
         private void DrawImage(int index, float t, float aspect, float alpha, Rect full)
         {
-            var tex = images[index];
+            bool film = OnVideo(index);
+            Texture tex = film ? video.Frame(index) : images[index];
             if (tex == null) return;
             float x, y, w, h;
-            StoryFilmRules.Crop(index, t, aspect, (float)tex.width / tex.height, out x, out y, out w, out h);
+            if (film) StoryFilmRules.Cover(aspect, (float)tex.width / tex.height, out x, out y, out w, out h);
+            else StoryFilmRules.Crop(index, t, aspect, (float)tex.width / tex.height, out x, out y, out w, out h);
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
             // 그림 좌표는 아래가 0이라 위 기준 y를 뒤집는다.
