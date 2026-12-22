@@ -17,8 +17,8 @@ menu.options	옵션	Options	オプション	设置
 menu.credits	만든 사람들	Credits	クレジット	制作人员
 credits.title	만든 사람들과 쓴 에셋	Credits and Assets	クレジットと使用素材	制作人员与素材
 credits.maker	라비 하모니 · 만든 사람: 악센트	Labi Harmony · Made by ACCENT	ラビ・ハーモニー · 制作: ACCENT	拉比和声 · 制作：ACCENT
-credits.line.1	글꼴: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	Font: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	フォント: Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1	字体：Fusion Pixel Font (TakWolf) — SIL Open Font License 1.1
-credits.line.2	글꼴에 포함: Ark Pixel Font (TakWolf), Galmuri (이민서) — OFL 1.1, Cubic 11 · JF Dot M+H 12 · M+ BITMAP — 자유 이용 허락	Included in the font: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1; Cubic 11, JF Dot M+H 12, M+ BITMAP — free license	フォントに含む: Ark Pixel Font (TakWolf), Galmuri (Lee Minseo) — OFL 1.1、Cubic 11・JF Dot M+H 12・M+ BITMAP — 自由利用	字体包含：Ark Pixel Font (TakWolf)、Galmuri (Lee Minseo) — OFL 1.1；Cubic 11、JF Dot M+H 12、M+ BITMAP — 自由许可
+credits.line.1	글꼴: 고운돋움 (류양희), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google · Adobe) — SIL OFL 1.1	Fonts: Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1	フォント: Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1	字体：Gowun Dodum (Yanghee Ryu), M PLUS Rounded 1c (Coji Morishita), Noto Sans SC (Google, Adobe) — SIL OFL 1.1
+credits.line.2	창·버튼 그림: 그림 AI 도구 NovelAI로 만들고 다듬음	Window and button art: made with the AI image tool NovelAI, then edited	ウィンドウとボタンの絵: 画像AIツール NovelAI で作り、手を加えました	窗口与按钮图案：用AI绘图工具 NovelAI 制作后修整
 credits.line.3	타이틀 로고 글꼴: Jua (Woowahan Brothers), M PLUS Rounded 1c (Coji Morishita), ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	Title logo fonts: Jua (Woowahan Brothers), M PLUS Rounded 1c (Coji Morishita), ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	タイトルロゴのフォント: Jua (Woowahan Brothers)、M PLUS Rounded 1c (Coji Morishita)、ZCOOL KuaiLe (Liu Zhengjiang) — SIL OFL 1.1	标题标志字体：Jua (Woowahan Brothers)、M PLUS Rounded 1c (Coji Morishita)、ZCOOL KuaiLe (刘正江) — SIL OFL 1.1
 menu.quit	끝내기	Quit	終了	退出
 pause.title	일시정지	Paused	ポーズ	暂停

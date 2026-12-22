@@ -298,6 +298,7 @@ namespace BrambleSong.Village
             HudZones.CheckInside(new Rect(x, y, right - x, 16 * s), key + " " + action);
             if (Event.current.type == EventType.Repaint)
             {
+                UiSkin.HintPlate(new Rect(x, y, right - x, 16 * s), s);
                 UiSkin.KeyFaceRect(keyRect, s, false);
                 Label(keyRect, key, BodySize, TextAnchor.MiddleCenter, false, UiSkin.KeyText);
                 Label(new Rect(x + kw + 4 * s, y, aw + 2 * s, 16 * s), action, BodySize, TextAnchor.MiddleLeft, false, Dim);

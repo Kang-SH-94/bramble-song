@@ -127,7 +127,7 @@ namespace BrambleSong.Village
                 double age = t - c.SeatLastSound[i];
                 bool on = age >= 0 && age < NoteSeconds;
                 float cx = inner.x + step * (i + 0.5f);
-                UiSkin.Label(new Rect(cx - step / 2, strip.y, step, strip.height), partNames[i], style, on ? UiSkin.BandPartColors[(int)parts[i]] : UiSkin.DimOnDark);
+                UiSkin.Label(new Rect(cx - step / 2, strip.y, step, strip.height), partNames[i], style, on ? UiSkin.Deep(UiSkin.BandPartColors[(int)parts[i]]) : UiSkin.Dim);
             }
         }
 
@@ -161,7 +161,7 @@ namespace BrambleSong.Village
             var strip = new Rect(box.x + 6 * s, box.yMax + 2 * s, box.width - 12 * s, StripHeight * s);
             UiSkin.Fill(strip, UiSkin.StripFill);
             HudZones.Mark(strip);
-            UiSkin.Label(strip, spotText, Hud.Style(11, TextAnchor.MiddleCenter, true), col);
+            UiSkin.Label(strip, spotText, Hud.Style(11, TextAnchor.MiddleCenter, true), UiSkin.Deep(col));
         }
 
         // ---------- 공용 그리기 ----------

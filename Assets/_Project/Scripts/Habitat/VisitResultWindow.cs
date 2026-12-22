@@ -127,6 +127,8 @@ namespace BrambleSong
             var r = new Rect(Mathf.Round(area.center.x - WindowW / 2 * s), 0, WindowW * s, h * s);
             r.y = Mathf.Round(Mathf.Max(topLimit, area.center.y - r.height / 2 + 10 * s));
 
+            HudZones.Mark(r); // 안의 키 안내가 "창 밖"으로 보여 종이를 덧깔지 않게
+
             // 창이 살짝 커지며 나타난다
             double open = VisitResultRules.Progress(t, 0, VisitResultRules.OpenSeconds);
             if (open < 1)
@@ -167,17 +169,8 @@ namespace BrambleSong
 
         private void DrawTitle(Rect r, float s, float t)
         {
-            // 나무 판 리본(창 위 테에 걸쳐) + 둥근 글꼴 큰 제목. 리본은 글 너비에 맞춘다.
-            var st = ResultFx.RoundStyle(26, TextAnchor.MiddleCenter, titleRoundOk);
-            float tw = Hud.TextWidth(title, st);
-            float rw = Mathf.Max(300 * s, tw + 60 * s);
-            var band = new Rect(Mathf.Round(r.center.x - rw / 2), r.y - 14 * s, rw, 46 * s);
-            UiSkin.Frame(band, s, UiSkin.WoodDark);
-            float drop = (float)(1 - VisitResultRules.Progress(t, VisitResultRules.OpenSeconds, 0.25)) * 8 * s;
-            UiSkin.OutlinedLabel(new Rect(band.x, band.y + 1 * s - drop, band.width, band.height), title, st, UiSkin.Text, s * 0.5f);
-            ResultFx.Sparkle(band.x - 10 * s, band.y + 8 * s, s, t, 0f);
-            ResultFx.Sparkle(band.xMax + 10 * s, band.y + 30 * s, s, t, 1.3f);
-            ResultFx.Sparkle(band.xMax - 8 * s, band.y - 6 * s, s, t, 2.1f);
+            // 제목 리본은 다른 결과 창과 같은 것(ResultFx 한곳)을 쓴다.
+            ResultFx.TitleRibbon(r, title, titleRoundOk, s, t, (float)VisitResultRules.OpenSeconds);
             UiSkin.Label(new Rect(r.x, r.y + 38 * s, r.width, 16 * s), sub, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
         }
 
@@ -217,7 +210,7 @@ namespace BrambleSong
                 var bs = Hud.Style(11, TextAnchor.MiddleCenter);
                 float bw = Hud.TextWidth(newBadge, bs) + 12 * s;
                 var br = new Rect(Mathf.Round(sec.center.x - bw / 2), by, bw, 16 * s);
-                UiSkin.Fill(br, UiSkin.Accent);
+                UiSkin.Fill(br, UiSkin.AccentFill);
                 UiSkin.Label(br, newBadge, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨(작업 규칙 10번 UI)
             }
             if (n > 1)

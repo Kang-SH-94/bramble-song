@@ -161,7 +161,7 @@ namespace BrambleSong
             float fw = Mathf.Round(bar.width * frac);
             if (fw > 0)
             {
-                Hud.Fill(new Rect(bar.x, bar.y, fw, bar.height), UiSkin.Accent);
+                Hud.Fill(new Rect(bar.x, bar.y, fw, bar.height), UiSkin.AccentFill);
                 Hud.Fill(new Rect(bar.x, bar.y, fw, Mathf.Max(s, Mathf.Round(bar.height / 3))), UiSkin.KeyFaceHover);
                 // 차오르는 동안 끝에 부드러운 빛 (번쩍임 아님)
                 if (animStart >= 0 && now - animStart > FlySeconds && now - animStart < FlySeconds + FillSeconds)
@@ -203,7 +203,7 @@ namespace BrambleSong
             if (animStart < 0 || gainText == null) return;
             float t = now - animStart - FlySeconds * 0.8f;
             if (t < 0 || t > GainSeconds) return;
-            var col = UiSkin.Good;
+            var col = UiSkin.GoodOnDark; // 칸 밖 세계 위에 뜨는 글
             col.a = t < GainSeconds - 0.5f ? 1f : (GainSeconds - t) / 0.5f;
             var r = new Rect(chip.xMax + 4 * s, chip.y, 48 * s, chip.height);
             HudZones.Mark(r);

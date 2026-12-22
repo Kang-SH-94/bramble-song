@@ -758,7 +758,7 @@ namespace BrambleSong.Village
             var bar = new Rect(x + 10 * s, y + 16 * s, w - 20 * s, 10 * s);
             Hud.Fill(bar, UiSkin.Outline);
             Hud.Fill(new Rect(bar.x + s, bar.y + s, bar.width - 2 * s, bar.height - 2 * s), UiSkin.BarEmpty);
-            Hud.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s) * Ctx.Save.FoundCombos.Count / Mathf.Max(1, BandRules.ComboCount), bar.height - 2 * s), UiSkin.Accent);
+            Hud.Fill(new Rect(bar.x + s, bar.y + s, (bar.width - 2 * s) * Ctx.Save.FoundCombos.Count / Mathf.Max(1, BandRules.ComboCount), bar.height - 2 * s), UiSkin.AccentFill);
             y += 52 * s;
 
             // 찾은 궁합 = 금빛 이름, 지금 무대에서 켜진 궁합 = 초록 테 + "지금 켜짐", 못 찾은 궁합 = 회색 "???"(설명은 보인다).

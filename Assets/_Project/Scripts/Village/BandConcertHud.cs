@@ -411,9 +411,9 @@ namespace BrambleSong.Village
             switch (j)
             {
                 case BandJudge.Perfect:
-                case BandJudge.HoldDone: return VillageGui.Gold;
-                case BandJudge.Good: return VillageGui.Good;
-                default: return VillageGui.Short;
+                case BandJudge.HoldDone: return UiSkin.AccentOnDark; // 노트 길은 어두운 유리라 밝은 색
+                case BandJudge.Good: return UiSkin.GoodOnDark;
+                default: return UiSkin.WarnOnDark;
             }
         }
 

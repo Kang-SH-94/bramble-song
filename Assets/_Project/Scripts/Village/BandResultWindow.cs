@@ -164,7 +164,7 @@ namespace BrambleSong.Village
                 var bs = Hud.Style(11, TextAnchor.MiddleCenter);
                 float bw = Mathf.Min(sec.width - 16 * s, Hud.TextWidth(badge, bs) + 14 * s);
                 var br = new Rect(Mathf.Round(sec.center.x - bw / 2), baseY + 18 * s, bw, 18 * s);
-                UiSkin.Fill(br, UiSkin.Accent);
+                UiSkin.Fill(br, UiSkin.AccentFill);
                 UiSkin.Label(br, badge, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨
                 ResultFx.Sparkle(br.x - 6 * s, br.y + 4 * s, s, t, 0.3f);
                 ResultFx.Sparkle(br.xMax + 6 * s, br.yMax - 4 * s, s, t, 1.4f);
