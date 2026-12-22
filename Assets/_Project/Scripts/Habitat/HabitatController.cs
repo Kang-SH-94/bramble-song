@@ -537,6 +537,7 @@ namespace BrambleSong
                 case "deer":
                 case "wolf":
                 case "boar":
+                case "bison":
                 case "panther":
                 case "croc": return "clue.tracks.large";
                 case "fox":

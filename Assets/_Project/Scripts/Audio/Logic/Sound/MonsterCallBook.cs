@@ -19,6 +19,8 @@ namespace BrambleSong.Logic.Sound
             // 별빛 숲 라비 13종(12-20): 끝에만 더한다
             "ladybug", "starcat", "kiwi", "chameleon", "sloth", "cometbird", "tapir",
             "rhino", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle",
+            // 돌개바람들소(12-22): 끝에만 더한다
+            "bison",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -171,6 +173,12 @@ namespace BrambleSong.Logic.Sound
                     Grunt(b, 130, 0.35, seed, 0, 0.4f);
                     Bubbles(b, 700, 3, seed + 1);
                     return 0.3f;
+                case "bison":
+                    // 낮게 울리는 "음머어" 뒤로 바람이 휘돌아 나간다.
+                    Grunt(b, 105, 0.75, seed, 0, 0.6f);
+                    Fx.Tone(b, 0.1, 0.6, 210, 165, 0.25f, 2.5, 0.08);
+                    Fx.Noise(b, 0.35, 0.8, 500, 1100, 1.5, 0.22f, 0.25, seed + 1);
+                    return 0.35f;
                 case "rhino": Grunt(b, 90, 0.5, seed); Fx.Noise(b, 0.3, 0.4, 300, 200, 1, 0.25f, 0.05, seed + 3); return 0.25f;
                 case "scorpion": Clicks(b, 5, 2200, seed); Fx.Noise(b, 0.25, 0.3, 3500, 3000, 1.2, 0.25f, 0.04, seed + 5); return 0.15f;
                 case "elk":
