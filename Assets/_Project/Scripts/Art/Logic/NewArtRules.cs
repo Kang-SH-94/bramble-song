@@ -35,6 +35,19 @@ namespace BrambleSong.Logic
         /// 샘가·늪·동굴 구운 바닥 위에서 막지 않는 낱물건(꽃·버섯 그루터기·작은 돌)을 건너뛸지. 갈대는 물 위라 그대로 둔다.
         /// 길(둑길) 바로 옆 칸이나 뒤지기 자리 1칸 안에 놓으면 그림이 둑길·덤불과 겹쳐 튀었다(12-23 사용자 "튀는 오브젝트 다 고쳐").
         /// </summary>
+        /// <summary>
+        /// 뒤지기 자리 그림을 자리 번호마다 좌우 뒤집고 크기를 조금 달리한다(샘가·늪·동굴). 같은 그림이 똑같이 늘어서 보였다(12-23 시안 지적).
+        /// 크기는 0.9·1·1.1배 셋 중 하나. 빈터는 그대로(1배, 안 뒤집음).
+        /// </summary>
+        public static void SpotLook(HabitatId habitat, int index, out bool flip, out float scale)
+        {
+            flip = false; scale = 1f;
+            if (!HabitatsEnabled || habitat == HabitatId.Glade || index < 0) return;
+            flip = (index & 1) == 1;
+            int s = index % 3;
+            scale = s == 0 ? 1f : s == 1 ? 0.9f : 1.1f;
+        }
+
         public static bool SkipLooseProp(HabitatId habitat, bool isReed, bool nextToPath, bool nearSpot)
         {
             if (!HabitatsEnabled || habitat == HabitatId.Glade || isReed) return false;

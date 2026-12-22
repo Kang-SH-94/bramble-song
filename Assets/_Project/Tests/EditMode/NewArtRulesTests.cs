@@ -225,6 +225,13 @@ namespace BrambleSong.Tests
             Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Spring, true, true, true));
             Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Glade, false, true, true));
             Assert.IsFalse(NewArtRules.SkipLooseProp(HabitatId.Swamp, false, false, false));
+            // 뒤지기 자리 모양 바꾸기: 이웃한 두 자리는 뒤집힘이 다르고, 빈터는 그대로
+            bool f0, f1; float s0, s1;
+            NewArtRules.SpotLook(HabitatId.Cave, 0, out f0, out s0);
+            NewArtRules.SpotLook(HabitatId.Cave, 1, out f1, out s1);
+            if (NewArtRules.HabitatsEnabled) { Assert.AreNotEqual(f0, f1); Assert.AreNotEqual(s0, s1); }
+            NewArtRules.SpotLook(HabitatId.Glade, 1, out f1, out s1);
+            Assert.IsFalse(f1); Assert.AreEqual(1f, s1);
         }
 
         [Test]
