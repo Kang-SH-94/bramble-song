@@ -18,6 +18,18 @@ namespace BrambleSong.Logic
             return -1;
         }
 
+        /// <summary>
+        /// 이번 프레임에 뗀 키(up) 가운데 누름보다 먼저 처리할 것. 전부터 눌려 있던 키(held)는 "뗐다가 다시 누름"이라 뗌이 먼저다.
+        /// 순서를 바꾸면 새로 누른 홀드가 앞 노트의 뗌에 바로 끊긴다.
+        /// </summary>
+        public static int ReleaseBeforePress(int up, int held) { return up & held; }
+
+        /// <summary>
+        /// 이번 프레임에 뗀 키 가운데 누름 다음에 처리할 것. 눌려 있지 않던 키는 한 프레임 안에 "눌렀다 바로 뗌"이라 누름이 먼저다.
+        /// 뗌을 먼저 하면 키를 놓았는데도 누른 채로 남는다.
+        /// </summary>
+        public static int ReleaseAfterPress(int up, int held) { return up & ~held; }
+
         /// <summary>mask에 든 키 수.</summary>
         public static int Count(int mask)
         {

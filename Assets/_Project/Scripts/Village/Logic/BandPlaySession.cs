@@ -131,15 +131,22 @@ namespace BrambleSong.Logic
         public BandJudge Press(int lane, double now)
         {
             if (Failed) return BandJudge.None;
+            // 판정 폭 안에서 아직 안 친 노트 가운데 가장 앞의 것을 맞힌다(리듬 게임에서 흔한 방식).
+            // 예전엔 가장 가까운 노트를 골랐다. 같은 길을 빠르게 이어 칠 때(150BPM 8분 = 0.2초 간격) 조금 늦게 누르면
+            // 다음 노트가 더 가까워 그쪽이 먼저 맞고, 지금 노트는 놓침이 되고, 다음에 누른 키는 칠 노트가 없어 무시됐다
+            // (12-22 사용자 "같은 노트를 연속으로 치는 부분에서 인식 문제", BandRepeatNoteTests).
             int best = -1;
-            double bestDiff = good + 1e-9;
+            double bestDiff = 0;
             for (int i = firstOpen; i < notes.Count; i++)
             {
                 if (state[i] != 0 || notes[i].Lane != lane) continue;
                 double t = TimeOf(notes[i]);
                 if (t - now > good) break; // 칸 순서라 뒤는 더 늦다
                 double diff = System.Math.Abs(t - now);
-                if (diff < bestDiff) { bestDiff = diff; best = i; }
+                if (diff > good + 1e-9) continue; // 이미 지나간 노트(곧 Tick이 놓침으로 센다)
+                bestDiff = diff;
+                best = i;
+                break;
             }
             if (best < 0) return BandJudge.None;
             var j = bestDiff <= perfect ? BandJudge.Perfect : BandJudge.Good;

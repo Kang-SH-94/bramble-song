@@ -361,6 +361,10 @@ namespace BrambleSong.Village
             // 한 프레임에 누르고 뗀 키를 모두 판정한다(화음을 같은 프레임에 누르면 예전엔 키 하나만 읽혀 나머지가 놓침이 됐다).
             int downMask = PlayInput.RhythmPressedMask(KeyCount);
             int upMask = PlayInput.RhythmReleasedMask(KeyCount);
+            int heldMask = 0; // 이번 프레임 전부터 눌려 있던 키
+            for (int lane = 0; lane < Columns.Length && lane < LaneDown.Length; lane++)
+                if (LaneDown[lane]) heldMask |= 1 << Columns[lane];
+            ReleaseKeys(RhythmKeyMask.ReleaseBeforePress(upMask, heldMask), t);
             for (int key = RhythmKeyMask.Next(downMask, 0); key >= 0; key = RhythmKeyMask.Next(downMask, key + 1))
             {
                 int lane = Array.IndexOf(Columns, key);
@@ -370,15 +374,7 @@ namespace BrambleSong.Village
                 if (j != BandJudge.None) MarkHit(lane, j, t);
                 timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
             }
-            for (int key = RhythmKeyMask.Next(upMask, 0); key >= 0; key = RhythmKeyMask.Next(upMask, key + 1))
-            {
-                int lane = Array.IndexOf(Columns, key);
-                if (lane < 0) continue;
-                LaneDown[lane] = false;
-                var j = Session.Release(lane, t);
-                if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
-                if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
-            }
+            ReleaseKeys(RhythmKeyMask.ReleaseAfterPress(upMask, heldMask), t);
             Session.Tick(t);
             PlayHits(t);
 
@@ -386,6 +382,20 @@ namespace BrambleSong.Village
             {
                 if (Practice) FinishPractice();
                 else Finish();
+            }
+        }
+
+        /// <summary>뗀 키마다 길 불빛을 끄고 홀드 꼬리를 판정한다.</summary>
+        private void ReleaseKeys(int mask, double t)
+        {
+            for (int key = RhythmKeyMask.Next(mask, 0); key >= 0; key = RhythmKeyMask.Next(mask, key + 1))
+            {
+                int lane = Array.IndexOf(Columns, key);
+                if (lane < 0) continue;
+                LaneDown[lane] = false;
+                var j = Session.Release(lane, t);
+                if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
+                if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
             }
         }
 
