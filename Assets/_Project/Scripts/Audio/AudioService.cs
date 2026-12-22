@@ -93,6 +93,7 @@ namespace BrambleSong.Audio
         // 음악 플레이어(MusicPlayer) 곡. 공연 갈래와 자리를 나눠야 공연·미리 듣기가 플레이어 곡을 빼앗지 않는다.
         // 일시정지 메뉴에서도 배경음악처럼 이어지게 ignoreListenerPause를 켠다(그래서 SetCalmPlaysWhilePaused에는 넣지 않는다).
         private AudioSource[] songStems;
+        private readonly List<AudioClip> unloadLater = new List<AudioClip>(8); // 푸는 중에 그만둔 곡: 다 풀리면 내린다
         private float songLevel, songTarget, songSpeed = 1f;
         // 플레이어가 곡을 트는 동안 배경음악을 줄이는 배율(1 = 그대로, 0 = 안 들림). 배경음악은 멈추지 않고 소리만 줄여
         // 화면이 바뀌며 곡을 바꿔도(PlayMusic) 그대로 따라가고, 플레이어를 끄면 지금 화면의 곡이 바로 나온다.
@@ -259,16 +260,56 @@ namespace BrambleSong.Audio
         }
 
         /// <summary>
-        /// 갈래 소리를 미리 불러 둔다. 공연 시각을 정하기 전에 부른다: 불러오는 동안(풀기) 화면이 잠깐 멈춰도 박 계산이 밀리지 않게.
+        /// 갈래 소리를 뒤에서 불러오기 시작한다. 부른 쪽은 BandStemsReady가 될 때까지 시작 시각을 정하지 않고 기다린다
+        /// (풀기 전에 예약하면 늦게 울려 박이 어긋나고, 그 자리에서 풀면 화면이 1초쯤 멈춘다).
         /// </summary>
         public static void PreloadBandStems(string[] keys)
         {
             var s = Get();
             if (s == null || keys == null) return;
-            for (int i = 0; i < keys.Length; i++)
+            for (int i = 0; i < s.bandStems.Length && i < keys.Length; i++)
             {
                 var clip = s.Clip(keys[i]);
-                if (clip != null && clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData();
+                s.bandStems[i].Stop();
+                s.bandStems[i].clip = clip; // 자리에 걸어 둬야 불러오는 중에 그만둬도 StopBandStems가 내린다
+                s.RequestLoad(clip);
+            }
+        }
+
+        /// <summary>PreloadBandStems로 부른 갈래를 다 풀었는지. 못 읽은 소리는 기다리지 않는다(영영 시작하지 않는 일이 없게).</summary>
+        public static bool BandStemsReady { get { var s = Get(); return s == null || AllLoaded(s.bandStems); } }
+
+        private void RequestLoad(AudioClip clip)
+        {
+            if (clip == null) return;
+            unloadLater.Remove(clip); // 내리려던 곡을 다시 찾으면 그대로 쓴다
+            if (clip.loadState != AudioDataLoadState.Loaded && clip.loadState != AudioDataLoadState.Loading) clip.LoadAudioData();
+        }
+
+        // 곡을 메모리에서 내린다. 아직 푸는 중이면 다 풀린 뒤에 내린다(Update): 푸는 중에는 내리기가 듣지 않아 수십 MB가 그대로 남는다.
+        private void Unload(AudioClip clip)
+        {
+            if (clip == null || IsRuntimeClip(clip)) return; // 게임 안에서 그린 소리는 내리면 사라진다
+            // 공연과 음악 플레이어가 같은 곡을 쓰면 내리지 않는다(내리면 그 소리가 끊긴다). 그쪽이 끝날 때 내린다.
+            if (Holds(bandStems, clip) || Holds(songStems, clip)) return;
+            if (clip.loadState != AudioDataLoadState.Loading) clip.UnloadAudioData();
+            else if (!unloadLater.Contains(clip)) unloadLater.Add(clip);
+        }
+
+        private static bool Holds(AudioSource[] sources, AudioClip clip)
+        {
+            for (int i = 0; i < sources.Length; i++) if (sources[i].clip == clip) return true;
+            return false;
+        }
+
+        private void UnloadFinished()
+        {
+            for (int i = unloadLater.Count - 1; i >= 0; i--)
+            {
+                var clip = unloadLater[i];
+                if (clip != null && clip.loadState == AudioDataLoadState.Loading) continue;
+                unloadLater.RemoveAt(i);
+                Unload(clip);
             }
         }
 
@@ -330,7 +371,7 @@ namespace BrambleSong.Audio
                 if (s.songStems[i].clip != next) s.DropSongClip(i);
                 s.songStems[i].Stop();
                 s.songStems[i].clip = next;
-                if (next != null && next.loadState != AudioDataLoadState.Loaded) next.LoadAudioData();
+                s.RequestLoad(next);
             }
         }
 
@@ -408,9 +449,7 @@ namespace BrambleSong.Audio
             if (clip == null) return;
             src.Stop();
             src.clip = null;
-            // 공연·미리 듣기가 같은 곡을 막 시작했으면 내리지 않는다(내리면 그 소리가 끊긴다). 그쪽이 끝날 때 내린다.
-            for (int i = 0; i < bandStems.Length; i++) if (bandStems[i].clip == clip && bandStems[i].isPlaying) return;
-            if (!IsRuntimeClip(clip)) clip.UnloadAudioData();
+            Unload(clip);
         }
 
         private static bool AllLoaded(AudioSource[] sources)
@@ -436,7 +475,9 @@ namespace BrambleSong.Audio
                 var src = s.bandStems[i];
                 src.Stop();
                 // 갈래는 풀어 둔 채 메모리에 올리므로(정확한 박) 공연이 끝나면 내린다. 다음 공연 때 다시 불러온다.
-                if (src.clip != null && !s.IsRuntimeClip(src.clip)) src.clip.UnloadAudioData(); // 게임 안에서 그린 소리는 내리면 사라진다
+                var clip = src.clip;
+                src.clip = null;
+                s.Unload(clip);
             }
         }
 
@@ -1117,6 +1158,7 @@ namespace BrambleSong.Audio
         private void Update()
         {
             SetHardPause(editorPaused || PauseService.Has(PauseReason.FocusLost));
+            if (unloadLater.Count > 0) UnloadFinished();
             // 일시정지(timeScale 0) 중에도 페이드는 돌아야 해서 unscaledDeltaTime을 쓴다.
             float dt = Time.unscaledDeltaTime;
             musicDuck = Mathf.MoveTowards(musicDuck, musicDuckTarget, 1.2f * dt); // 0.8초쯤에 걸쳐 자리를 바꾼다

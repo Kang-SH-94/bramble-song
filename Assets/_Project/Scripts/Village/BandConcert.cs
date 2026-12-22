@@ -274,17 +274,33 @@ namespace BrambleSong.Village
             endTime = Math.Min(endStep, BandArranger.TotalSteps(Song)) * stepSec;
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
-            // 완성곡 갈래는 시각을 정하기 전에 다 불러 둔다(푸는 동안 화면이 잠깐 멈춰도 박 계산이 밀리지 않게).
-            if (score != null) AudioService.PreloadBandStems(stemKeys);
-            // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
-            // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
-            double leadIn = BandCountIn.LeadSeconds(BeatSeconds);
-            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
-            startClock = soundNow + leadIn - StartTime;
+            // 완성곡 갈래는 뒤에서 푼다. 다 풀릴 때까지 시계를 카운트 직전에 세워 두고(UpdatePlaying), 그 뒤에 시각을 정해 카운트를 센다.
+            waitingForSong = score != null;
+            if (waitingForSong) AudioService.PreloadBandStems(stemKeys);
+            HoldClock();
+            if (!waitingForSong || AudioService.BandStemsReady) StartClock();
+            State = Phase.Playing;
+            return true;
+        }
+
+        private bool waitingForSong;
+
+        // 구간 첫 칸이 지금부터 준비 시간 뒤에 오도록 곡 시작 시각을 맞춘다.
+        // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
+        private void HoldClock()
+        {
+            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + BandCountIn.LeadSeconds(BeatSeconds) - StartTime;
+        }
+
+        /// <summary>시작 시각을 정하고 카운트다운 소리와 완성곡 갈래를 예약한다. 갈래를 다 푼 뒤에만 부른다.</summary>
+        private void StartClock()
+        {
+            waitingForSong = false;
+            HoldClock();
             // 카운트다운 박 소리: 곡 첫 칸 앞 4박에 북을 친다(첫 박은 낮고 크게). 숫자(BandConcertHud)와 같은 시계라 눈과 귀가 맞는다.
             for (int k = 0; k < BandCountIn.Beats; k++)
             {
-                double at = soundNow + leadIn - (BandCountIn.Beats - k) * BeatSeconds;
+                double at = startClock + StartTime - (BandCountIn.Beats - k) * BeatSeconds;
                 AudioService.ScheduleNote(Instrument.Drum, k == 0 ? PhraseBook.DrumLow : PhraseBook.DrumHigh, CalmSound.ToDsp(at), k == 0 ? countInVolume : countInVolume * 0.8f);
             }
             for (int i = 0; i < stemDucked.Length; i++) stemDucked[i] = false;
@@ -304,8 +320,6 @@ namespace BrambleSong.Village
                     if (level < 1f) AudioService.SetBandStemVolume(p, stemVolume * level);
                 }
             }
-            State = Phase.Playing;
-            return true;
         }
 
         private void Update()
@@ -319,6 +333,12 @@ namespace BrambleSong.Village
             // 일시정지·포커스 잃음·Esc: 공연을 멈춘다(박에 맞춘 소리를 중간에서 다시 이을 수 없어서). 기록과 보상은 없다.
             if (BandPause.ShouldStop(BrambleSong.UI.PauseService.Reasons, AllowedPause)) { Interrupt(); return; }
             if (PlayInput.Back) { Interrupt(); return; }
+            if (waitingForSong)
+            {
+                if (AudioService.BandStemsReady) StartClock();
+                else HoldClock();
+                return;
+            }
 
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; // 박 보정 없는 소리 시계
             if (score != null)
