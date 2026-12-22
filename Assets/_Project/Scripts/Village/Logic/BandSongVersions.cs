@@ -1,7 +1,7 @@
 // 역할: 한 곡의 노래 언어 버전(폭풍 추격: 한국어·일본어·중국어·영어)을 언제 열고 무엇을 트는지 정하는 표와 규칙.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 무대 창(StagePanel)·공연(BandConcert)·목장 합주(RanchJam)가 부른다. EditMode 테스트 BandSongVersionTests.
 // 왜: 노래마다 한 언어가 원칙이지만 폭풍 추격은 네 언어가 모두 좋아 다 넣기로 했다(사용자 결정).
-//     곡이 처음 열리면 게임 언어와 같은 버전 하나만 나오고, 그 곡을 깰 때마다 다음 버전이 열린다.
+//     곡이 처음 열리면 게임 언어와 같은 버전 하나만 나오고, 나중에 특별 이벤트에 성공하면 나머지가 한꺼번에 열린다(OpenAll).
 // 방식: 버전마다 BandSongId를 따로 준다. 노트·기록·순위표·소리 키가 모두 이 번호로 나뉘므로 섞일 일이 없다.
 //     저장의 고른 곡(SaveData.BandSong)과 곡 목록(BandSongBook.Order)에는 바탕 곡 번호만 쓰고, 틀 때 Ensure가 버전으로 바꾼다.
 using System;
@@ -28,11 +28,13 @@ namespace BrambleSong.Logic
         public int Picked;
         /// <summary>열린 버전들(BandSongId 숫자), 열린 순서대로.</summary>
         public List<int> Opened = new List<int>();
+        /// <summary>특별 이벤트로 모든 버전을 열었는지(OpenAll). 켜지면 Opened를 보지 않는다.</summary>
+        public bool AllOpen;
     }
 
     public static class BandSongVersions
     {
-        /// <summary>버전 표. 같은 바탕 곡 안에서는 이 순서대로 다음 버전이 열린다.</summary>
+        /// <summary>버전 표. 같은 바탕 곡 안에서는 이 순서대로 고르는 칸에 놓인다.</summary>
         [NoAutoStaticsCleanup] // 바뀌지 않는 표
         public static readonly BandSongVersion[] Table =
         {
@@ -85,7 +87,12 @@ namespace BrambleSong.Logic
         public static bool IsOpen(SaveData save, BandSongId version)
         {
             var st = Find(save, BaseOf(version));
-            return st != null && st.Opened != null && st.Opened.Contains((int)version);
+            return st != null && IsOpen(st, (int)version);
+        }
+
+        private static bool IsOpen(BandSongVersionState st, int version)
+        {
+            return st.AllOpen || (st.Opened != null && st.Opened.Contains(version));
         }
 
         /// <summary>실제로 틀 곡. 버전이 있는 곡이면 고른 버전을, 처음이면 게임 언어 버전을 열어서 돌려준다. 버전이 없는 곡은 그대로.</summary>
@@ -105,8 +112,8 @@ namespace BrambleSong.Logic
             var st = Find(save, root);
             if (st != null && st.Opened != null)
             {
-                if (song != root && Has(song, have) && st.Opened.Contains((int)song)) return song; // 버전을 콕 집어 부름
-                if (Has((BandSongId)st.Picked, have) && st.Opened.Contains(st.Picked)) return (BandSongId)st.Picked;
+                if (song != root && Has(song, have) && IsOpen(st, (int)song)) return song; // 버전을 콕 집어 부름
+                if (Has((BandSongId)st.Picked, have) && IsOpen(st, st.Picked)) return (BandSongId)st.Picked;
                 for (int i = 0; i < st.Opened.Count; i++)
                     if (Has((BandSongId)st.Opened[i], have)) return (BandSongId)st.Opened[i];
             }
@@ -120,25 +127,24 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 공연 결과를 보고 다음 버전을 하나 연다. 연 버전을 돌려주고, 열 것이 없으면 null.
-        /// 깬 것 = B 이상(BandRecords.ClearedDifficulties와 같은 기준). 난이도는 상관없다.
-        /// 나중에 새 언어가 더해져도, 그 뒤 다시 깨면 이어서 열린다.
+        /// 나머지 언어 버전을 한꺼번에 연다. 특별 이벤트에 성공했을 때 이 함수 하나만 부르면 된다(알림과 저장은 부른 쪽에서).
+        /// 새로 열렸으면 true. 곡이 잠겨 있거나, 버전이 없는 곡이거나, 이미 다 열었으면 false.
+        /// 버전 번호를 하나씩 적지 않고 "다 열림"으로 남긴다: 나중에 언어가 더해져도 이벤트를 다시 하지 않고 바로 고를 수 있다.
         /// </summary>
-        public static BandSongId? OpenNext(SaveData save, BandResult result) { return OpenNext(save, result, Ready); }
-
-        public static BandSongId? OpenNext(SaveData save, BandResult result, IList<BandSongVersion> have)
+        public static bool OpenAll(SaveData save, BandSongId song, Language language)
         {
-            if (result.Failed || result.Rank < BandRank.B) return null;
-            var root = BaseOf(result.Song);
+            return OpenAll(save, song, language, BandSongBook.IsUnlocked(save, BaseOf(song)), Ready);
+        }
+
+        public static bool OpenAll(SaveData save, BandSongId song, Language language, bool baseOpen, IList<BandSongVersion> have)
+        {
+            var root = BaseOf(song);
+            if (!baseOpen || !HasAny(root, have)) return false;
+            Ensure(save, root, language, true, have); // 곡을 아직 한 번도 안 골랐어도 처음 버전이 정해지게
             var st = Find(save, root);
-            if (root == result.Song || st == null || st.Opened == null) return null;
-            for (int i = 0; i < have.Count; i++)
-                if (have[i].Base == root && !st.Opened.Contains((int)have[i].Id))
-                {
-                    st.Opened.Add((int)have[i].Id);
-                    return have[i].Id;
-                }
-            return null;
+            if (st.AllOpen) return false;
+            st.AllOpen = true;
+            return true;
         }
 
         /// <summary>버전을 고른다. 열리지 않은 버전이면 바꾸지 않고 false.</summary>
@@ -170,12 +176,7 @@ namespace BrambleSong.Logic
         /// <summary>시험용 저장(공연 테스트 메뉴)에서 모든 버전을 연다. 안 그러면 테스트에서 고른 버전이 잠겨 시작되지 않는다.</summary>
         public static void OpenAllForTest(SaveData save)
         {
-            foreach (var v in Ready)
-            {
-                var st = Find(save, v.Base) ?? Add(save, v.Base);
-                if (!st.Opened.Contains((int)v.Id)) st.Opened.Add((int)v.Id);
-                if (st.Picked == 0) st.Picked = (int)v.Id;
-            }
+            foreach (var v in Ready) OpenAll(save, v.Base, v.Language, true, Ready);
         }
 
         private static BandSongVersionState Add(SaveData save, BandSongId root)

@@ -58,45 +58,40 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void EachClearOpensOneMoreUntilAllAreOpen()
+        public void EventOpensAllTheRestAtOnceAndKeepsThePick()
         {
             var save = new SaveData();
             var have = Have(Ko, Ja, Zh, En);
             BandSongVersions.Ensure(save, Storm, Language.Japanese, true, have);
-            Assert.IsNull(BandSongVersions.OpenNext(save, Clear(Ja, BandRank.C), have), "C는 깬 것이 아니다");
-            Assert.IsNull(BandSongVersions.OpenNext(save, Clear(Ja, BandRank.S, true), have), "중간에 멈춘 공연은 깬 것이 아니다");
-            Assert.AreEqual(Ko, BandSongVersions.OpenNext(save, Clear(Ja), have));
-            Assert.AreEqual(Zh, BandSongVersions.OpenNext(save, Clear(Ja), have));
-            Assert.AreEqual(En, BandSongVersions.OpenNext(save, Clear(Ko), have));
-            Assert.IsNull(BandSongVersions.OpenNext(save, Clear(En), have));
-            Assert.AreEqual(Ja, BandSongVersions.Ensure(save, Storm, Language.Korean, true, have), "새로 열려도 고른 버전은 그대로");
-            Assert.IsNull(BandSongVersions.OpenNext(save, Clear(BandSongId.Festival), have));
-        }
-
-        [Test]
-        public void VersionAddedLaterOpensOnTheNextClear()
-        {
-            var save = new SaveData();
-            BandSongVersions.Ensure(save, Storm, Language.Korean, true, Have(Ko));
-            Assert.IsNull(BandSongVersions.OpenNext(save, Clear(Ko), Have(Ko)));
-            Assert.AreEqual(En, BandSongVersions.OpenNext(save, Clear(Ko), Have(Ko, En)));
-        }
-
-        [Test]
-        public void OnlyOpenVersionsCanBePicked()
-        {
-            var save = new SaveData();
-            var have = Have(Ko, Ja, Zh);
-            BandSongVersions.Ensure(save, Storm, Language.Korean, true, have);
-            Assert.IsFalse(BandSongVersions.Pick(save, Ja));
-            BandSongVersions.OpenNext(save, Clear(Ko), have);
-            Assert.IsTrue(BandSongVersions.Pick(save, Ja));
-            Assert.AreEqual(Ja, BandSongVersions.Ensure(save, Storm, Language.Korean, true, have));
-            Assert.AreEqual(Ko, BandSongVersions.Ensure(save, Ko, Language.Korean, true, have), "버전을 콕 집으면 그 버전");
+            Assert.IsFalse(BandSongVersions.Pick(save, Ko), "이벤트 전에는 고를 수 없다");
+            Assert.IsTrue(BandSongVersions.OpenAll(save, Storm, Language.Japanese, true, have));
+            foreach (var v in have) Assert.IsTrue(BandSongVersions.IsOpen(save, v.Id));
+            Assert.AreEqual(Ja, BandSongVersions.Ensure(save, Storm, Language.Korean, true, have), "열려도 고른 버전은 그대로");
+            Assert.IsFalse(BandSongVersions.OpenAll(save, Storm, Language.Japanese, true, have), "두 번째는 새로 열린 것이 없다");
+            Assert.IsTrue(BandSongVersions.Pick(save, En));
+            Assert.AreEqual(En, BandSongVersions.Ensure(save, Storm, Language.Korean, true, have));
             var choices = new List<BandSongId>();
-            BandSongVersions.Choices(save, Ja, have, choices);
-            CollectionAssert.AreEqual(new[] { Ko, Ja, Zh }, choices, "안 열린 것도 자물쇠로 보여 준다");
-            Assert.AreEqual(Ko, BandSongVersions.Ensure(save, Storm, Language.Korean, true, Have(Ko)), "고른 버전의 파일이 없으면 열린 다른 버전");
+            BandSongVersions.Choices(save, Storm, have, choices);
+            CollectionAssert.AreEqual(new[] { Ko, Ja, Zh, En }, choices);
+        }
+
+        [Test]
+        public void EventDoesNothingForLockedOrPlainSongs()
+        {
+            var save = new SaveData();
+            Assert.IsFalse(BandSongVersions.OpenAll(save, Storm, Language.Korean, false, Have(Ko, Ja)), "잠긴 곡");
+            Assert.IsFalse(BandSongVersions.OpenAll(save, BandSongId.Festival, Language.Korean, true, Have(Ko, Ja)), "버전이 없는 곡");
+            Assert.AreEqual(0, save.BandSongVersions.Count);
+        }
+
+        [Test]
+        public void LanguageAddedAfterTheEventIsOpenRightAway()
+        {
+            var save = new SaveData();
+            BandSongVersions.OpenAll(save, Storm, Language.Korean, true, Have(Ko, Ja));
+            Assert.IsTrue(BandSongVersions.Pick(save, En));
+            Assert.AreEqual(En, BandSongVersions.Ensure(save, Storm, Language.Korean, true, Have(Ko, Ja, En)));
+            Assert.AreEqual(Ko, BandSongVersions.Ensure(save, Storm, Language.Korean, true, Have(Ko, Ja)), "고른 버전의 파일이 없으면 열린 다른 버전");
         }
 
         [Test]
