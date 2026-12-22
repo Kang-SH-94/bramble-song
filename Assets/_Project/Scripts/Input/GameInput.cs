@@ -73,6 +73,9 @@ namespace BrambleSong.Controls
         /// <summary>동료 정보 창(기본 C). 서식지에서 함께 다니는 동료를 본다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
         public static InputAction Party { get; private set; }
+        /// <summary>이야기 수첩(기본 N). 마을과 서식지에서 이어지는 이야기(퀘스트)를 본다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
+        public static InputAction Journal { get; private set; }
         /// <summary>서식지 지도의 "마을로 돌아가기" 버튼(기본 H, 두 번 눌러야 간다).</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
         public static InputAction GoHome { get; private set; }
@@ -195,6 +198,8 @@ namespace BrambleSong.Controls
             Map = Gameplay.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             // C(동료 정보 창)도 WASD에 손을 둔 채 닿고, 리듬 키·Q·E·R·M과 겹치지 않는다.
             Party = Gameplay.AddAction("Party", InputActionType.Button, "<Keyboard>/c");
+            // N(이야기 수첩, Note)은 지도(M) 바로 옆이라 같이 외우기 쉽고, 리듬 키·이동 키와 겹치지 않는다.
+            Journal = Gameplay.AddAction("Journal", InputActionType.Button, "<Keyboard>/n");
             // H(마을로 돌아가기)는 일부러 다른 키와 떨어진 자리: 실수로 누르지 않게(나들이가 끝나는 행동).
             GoHome = Gameplay.AddAction("GoHome", InputActionType.Button, "<Keyboard>/h");
 
@@ -234,6 +239,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Map, 0, "action.map"));
             RebindSlots.Add(new RebindSlot(Party, 0, "action.party"));
             RebindSlots.Add(new RebindSlot(GoHome, 0, "action.go_home"));
+            RebindSlots.Add(new RebindSlot(Journal, 0, "action.journal"));
 
             RefreshLabels();
         }

@@ -262,6 +262,12 @@ namespace BrambleSong.Logic
         /// <summary>폭풍 공연으로 폭풍매를 테이밍했다(퀘스트 끝).</summary>
         public bool StormHawkTamed;
 
+        // ---- 이야기 수첩(StoryJournalRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 값으로 읽힌다. ----
+        /// <summary>화면 구석에 띄운 이야기 번호 글자. 비어 있으면 진행 중인 첫 이야기, "-"면 띄우지 않음.</summary>
+        public string JournalPin = string.Empty;
+        /// <summary>수첩에서 읽은 단계("storm:2"). 지금 단계가 여기 없으면 "새 단서"로 보인다.</summary>
+        public List<string> JournalSeen = new List<string>();
+
         // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
         /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
         public List<int> BandSeats = new List<int>();
@@ -405,6 +411,7 @@ namespace BrambleSong.Logic
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
             if (data.StormFeathers == null) data.StormFeathers = new List<int>();
+            if (data.JournalSeen == null) data.JournalSeen = new List<string>();
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
             if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();

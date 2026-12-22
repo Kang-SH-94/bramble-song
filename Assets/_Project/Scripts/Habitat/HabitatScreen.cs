@@ -76,6 +76,7 @@ namespace BrambleSong
             DrawTopLeft(area, s);
             // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
             // 위쪽 고정 칸(왼쪽 위 정보·레벨 칸·오른쪽 위 경계 칸)도 비킬 칸으로 적는다: 화면 위쪽 덤불의 알림 말풍선이 이 칸들을 덮었다(12-17 일지 "화면겹침").
+            if (ctrl.Phase == HabitatPhase.Explore) TopLeftBottom = storyLine.Draw(area.x + 8 * s, TopLeftBottom + 4 * s, s, root.Save); // 고른 이야기 한 줄
             avoid.Reserve(area.x + 8 * s, area.y + 8 * s, TopLeftRight - area.x - 8 * s, TopLeftBottom - area.y - 8 * s);
             if (ctrl.Phase == HabitatPhase.Explore)
             {
@@ -101,6 +102,7 @@ namespace BrambleSong
             CalmHud.Draw(ctrl, area, s);
         }
 
+        private readonly StoryLineHud storyLine = new StoryLineHud();
         private readonly HabitatTripPanel tripPanel = new HabitatTripPanel();
         // 물건 위 알림 말풍선이 덮으면 안 되는 칸(키 말풍선·연주 결과 줄·박자 칸). 매 프레임 다시 적는다.
         private readonly BubbleAvoidRules avoid = new BubbleAvoidRules();
@@ -822,6 +824,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Party"), Hud.Text("habitat.key.party", "동료"), ClickAction.Party);
+            if (StoryJournalRules.Enabled) x = Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.key", "수첩"), ClickAction.Journal);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;

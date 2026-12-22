@@ -1,5 +1,6 @@
 // 역할: 곡 고르기 창 규칙(SongFinderRules) 자동 테스트: 분위기 빠짐, 묶음, 순서, 하트·최근, 저장 왕복.
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using BrambleSong.Logic;
 using NUnit.Framework;
@@ -35,6 +36,20 @@ namespace BrambleSong.Tests
         {
             foreach (var id in BandSongBook.Order) Assert.IsTrue(SongFinderRules.MoodOf(id).HasValue, id + " 분위기가 없다");
             Assert.AreEqual(SongFinderRules.MoodOf(BandSongId.StormChase), SongFinderRules.MoodOf(BandSongId.StormChaseKorean));
+        }
+
+        /// <summary>새 곡을 넣고 그림을 빠뜨리면 카드가 회색 칸으로 남는다.</summary>
+        [Test]
+        public void EverySongHasPicture()
+        {
+            var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+            while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Assets", "_Project"))) dir = dir.Parent;
+            Assert.IsNotNull(dir);
+            foreach (var id in BandSongBook.Order)
+            {
+                string file = Path.Combine(dir.FullName, "Assets", "_Project", "Art", "Songs", "Resources", "SongArt", id.ToString().ToLowerInvariant() + ".bytes");
+                Assert.IsTrue(File.Exists(file), "곡 그림이 없다: " + file);
+            }
         }
 
         [Test]

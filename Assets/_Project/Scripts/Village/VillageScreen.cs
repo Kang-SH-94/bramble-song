@@ -422,6 +422,9 @@ namespace BrambleSong.Village
                 return;
             }
 
+            // 이야기 수첩(기본 N): 열려 있는 동안 게임이 멈추고 수첩이 키를 맡는다.
+            if (PlayInput.Journal && JournalScreen.TryOpen(ctx.Save)) return;
+
             // 지도 화면과 같은 키(악기 바꾸기 키, 기본 Q)로 마을에서도 도감을 연다.
             if (PlayInput.SwitchInstrument)
             {
@@ -794,7 +797,8 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"), ClickAction.Interact);
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
-                Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
+                if (StoryJournalRules.Enabled) Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.title", "이야기 수첩"), ClickAction.Journal);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, UiSkin.TextOnDark);
             }
@@ -818,6 +822,7 @@ namespace BrambleSong.Village
         }
 
         private readonly NextGoalHud nextGoal = new NextGoalHud();
+        private readonly StoryLineHud storyLine = new StoryLineHud();
 
         private void DrawHud(Rect view, float s)
         {
@@ -826,7 +831,12 @@ namespace BrambleSong.Village
             // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
             var lv = ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
             // 다음 목표 한 줄: 목동 레벨 칸 바로 아래(할 일을 몰라 헤맨 소감, 12-20). 건물 창이 열려 있으면 창이 가리므로 숨긴다.
-            if (openPanel == null && !DexPanel.IsOpen && !morning.IsOpen) nextGoal.Draw(lv.x, Mathf.Max(lv.yMax, ShepherdLevelHud.BannerBottom) + 4 * s, s, ctx.Save); // 레벨 업 판이 떠 있는 동안은 그 아래로
+            if (openPanel == null && !DexPanel.IsOpen && !morning.IsOpen)
+            {
+                float top = Mathf.Max(lv.yMax, ShepherdLevelHud.BannerBottom) + 4 * s; // 레벨 업 판이 떠 있는 동안은 그 아래로
+                float bottom = nextGoal.Draw(lv.x, top, s, ctx.Save);
+                storyLine.Draw(lv.x, bottom > top ? bottom + 4 * s : top, s, ctx.Save);
+            }
         }
 
         private void OnOutfitChanged()

@@ -44,6 +44,9 @@ namespace BrambleSong.UI
         /// <summary>true면 이번 프레임 입력을 이 화면이 다 썼다 (키 바꾸기 기다리는 중 등).</summary>
         protected virtual bool CapturesInput { get { return false; } }
 
+        /// <summary>마우스를 올리기만 해도 그 칸을 고를지. 고른 칸의 내용을 옆에 펼쳐 보이는 화면은 false(지나가는 마우스에 내용이 바뀌지 않게).</summary>
+        protected virtual bool HoverSelects { get { return true; } }
+
         public int Selected { get { return Cursor.Index; } }
 
         public virtual void Tick()
@@ -113,7 +116,7 @@ namespace BrambleSong.UI
                 if (ItemRect(i).Contains(p.x, p.y)) { hit = i; break; }
             }
             // 마우스가 실제로 움직였을 때만 칸을 옮긴다 (키보드로 고른 칸을 가만히 있는 마우스가 빼앗지 않게).
-            if (hit >= 0 && moved && hit != Cursor.Index && Selectable(hit))
+            if (HoverSelects && hit >= 0 && moved && hit != Cursor.Index && Selectable(hit))
             {
                 Cursor.Set(hit);
                 OnCursorMoved();
