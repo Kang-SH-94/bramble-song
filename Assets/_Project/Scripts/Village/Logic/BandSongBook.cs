@@ -78,14 +78,6 @@ namespace BrambleSong.Logic
         private static Dictionary<BandSongId, BandSong> Build()
         {
             var map = new Dictionary<BandSongId, BandSong>();
-            // 마을 곡: 처음부터 아는 밝은 곡. I-V-vi-IV.
-            Add(map, BandSongId.Village, 96, 72, BandPart.Melody, null, new[] { 0, 4, 5, 3, 0, 4, 3, 0 },
-                "4 _ 2 _ 0 _ 2 4 | 6 _ 4 _ 1 _ - - | 5 _ 7 _ 5 4 2 _ | 3 _ 5 _ 7 _ - - |" +
-                "4 _ 2 4 7 _ 4 _ | 6 _ 8 _ 6 4 _ _ | 5 _ 3 _ 2 _ 1 _ | 0 _ _ _ - - - -");
-            // 바람의 노래: 조금 빠르고 가볍다. 반짝이가 살린다.
-            Add(map, BandSongId.Wind, 104, 70, BandPart.Sparkle, SongId.Wind, new[] { 0, 3, 0, 4, 5, 3, 4, 0 },
-                "0 2 4 _ 7 _ 4 2 | 3 _ 5 _ 7 _ 5 _ | 4 2 0 2 4 _ - - | 1 _ 4 _ 6 _ 4 _ |" +
-                "5 _ 7 5 2 _ 0 _ | 3 5 7 _ 5 _ 3 _ | 4 _ 6 _ 8 _ 6 _ | 7 _ _ _ - - - -");
             // 풍요의 노래: 통통 튀는 곡. 리듬이 살린다.
             Add(map, BandSongId.Plenty, 92, 65, BandPart.Rhythm, SongId.Plenty, new[] { 0, 5, 3, 4, 0, 5, 4, 0 },
                 "0 - 0 2 4 - 4 _ | 5 - 5 4 2 _ - - | 3 - 3 5 7 - 5 _ | 4 _ 1 _ 4 _ 6 _ |" +
@@ -94,13 +86,15 @@ namespace BrambleSong.Logic
             Add(map, BandSongId.Moon, 84, 72, BandPart.Harmony, SongId.Moon, new[] { 5, 3, 0, 4, 5, 3, 4, 5 },
                 "5 _ 7 _ 9 _ _ _ | 7 _ 5 _ 3 _ _ _ | 4 _ 2 _ 4 7 _ _ | 6 _ _ 4 1 _ _ _ |" +
                 "5 _ 7 _ 9 _ 8 7 | 5 _ _ _ 3 _ 5 _ | 4 _ 6 _ 8 _ 6 _ | 5 _ _ _ - - - -");
-            // 메아리 노래: 부르고 쉰다. 쉬는 칸을 베이스가 받아 준다.
-            Add(map, BandSongId.Echo, 100, 67, BandPart.Bass, SongId.Echo, new[] { 0, 3, 0, 4, 0, 3, 4, 0 },
-                "0 2 4 - 0 2 4 - | 5 _ 3 _ - - - - | 4 2 7 - 4 2 7 - | 6 _ 4 _ - - - - |" +
-                "7 _ 4 _ 7 _ 9 _ | 8 _ 7 _ 5 _ 3 _ | 4 _ 1 _ 6 _ 4 _ | 7 _ _ _ - - - -");
             // 마을 축제: 손으로 쓴 완성곡(BandScoreBook). 32마디, 처음부터 열려 있다. 주선율이 살린다.
             var fair = BandScoreBook.Get(BandSongId.Festival);
             if (fair != null) map[BandSongId.Festival] = BandScoreBook.ToBandSong(fair, BandSongId.Festival, BandPart.Melody);
+            // 예전 8마디 곡을 마을 축제만큼 길게 다시 쓴 완성곡 셋(BandScoreLongSongs, 사용자 소감 12-22). 여는 조건은 그대로다.
+            map[BandSongId.Village] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Village), BandSongId.Village, BandPart.Melody);
+            map[BandSongId.Wind] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Wind), BandSongId.Wind, BandPart.Sparkle);
+            map[BandSongId.Wind].NeedsSong = SongId.Wind;
+            map[BandSongId.Echo] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Echo), BandSongId.Echo, BandPart.Bass);
+            map[BandSongId.Echo].NeedsSong = SongId.Echo;
             // 분위기가 다른 완성곡 셋(12-16 사용자 요청). 처음부터 열려 있다.
             map[BandSongId.MoonLullaby] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.MoonLullaby), BandSongId.MoonLullaby, BandPart.Harmony);
             map[BandSongId.ForestRun] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.ForestRun), BandSongId.ForestRun, BandPart.Rhythm);
