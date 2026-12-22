@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
         public static readonly bool LabiEnabled = true;
         /// <summary>새 그림(옆·앞·뒤 서 있는 그림 한 장씩)이 준비된 라비.</summary>
-        public static readonly string[] NewLabi = { "fox", "sheep", "hawk" };
+        public static readonly string[] NewLabi = { "fox", "sheep", "hawk", "mouse", "bird", "squirrel", "moth", "butterfly", "hedgehog", "owl" };
         public const string MonsterPrefix = "monster.";
 
         public const string GladePrefix = "habitat.glade.";
