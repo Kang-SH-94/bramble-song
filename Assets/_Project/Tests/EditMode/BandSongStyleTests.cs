@@ -33,7 +33,7 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData();
             Assert.IsTrue(BandSongStyleRules.CanCustomize(s, BandSongId.Festival));
-            Assert.IsFalse(BandSongStyleRules.CanCustomize(s, BandSongId.Village), "조합식 곡은 갈래가 없다");
+            Assert.IsTrue(BandSongStyleRules.CanCustomize(s, BandSongId.Village), "마을 노래도 완성곡이 되어(12-22) 갈래가 있다");
             Assert.IsFalse(BandSongStyleRules.CanCustomize(s, BandSongId.MoonLullaby), "아직 안 열린 곡");
         }
 

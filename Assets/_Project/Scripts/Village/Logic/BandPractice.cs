@@ -24,12 +24,52 @@ namespace BrambleSong.Logic
             return index >= 0 && index < Speeds.Length ? Speeds[index] : 1.0;
         }
 
-        /// <summary>구간을 곡 안으로 맞춘다(마디 번호는 1부터, 끝은 시작보다 앞일 수 없다).</summary>
+        /// <summary>이보다 긴 곡은 마디를 묶어 칸으로 보여 준다(한 줄에 칸이 너무 잘아지지 않게).</summary>
+        public const int MaxSingleBarCells = 16;
+        /// <summary>긴 곡의 칸 하나 = 네 마디(가락 한 토막). 곡의 부분(도입·가·나…)이 모두 네 마디의 배수라 칸 경계가 딱 맞는다.</summary>
+        public const int LongSongBarsPerCell = 4;
+
+        /// <summary>연습 탭 칸 하나가 몇 마디인지. 짧은 곡은 1, 긴 곡은 4.</summary>
+        public static int BarsPerCell(BandSong song)
+        {
+            return BarCount(song) > MaxSingleBarCells ? LongSongBarsPerCell : 1;
+        }
+
+        /// <summary>연습 탭 칸 수(끝 맺음이 한 마디뿐이어도 칸 하나).</summary>
+        public static int CellCount(BandSong song)
+        {
+            int size = BarsPerCell(song);
+            return (BarCount(song) + size - 1) / size;
+        }
+
+        /// <summary>마디가 들어 있는 칸 번호(1부터).</summary>
+        public static int CellOf(BandSong song, int bar)
+        {
+            return (bar - 1) / BarsPerCell(song) + 1;
+        }
+
+        /// <summary>
+        /// 칸을 누를 때의 구간(마디 번호로 돌려준다). 고르는 규칙은 PickBar와 같고 칸 단위로 한다.
+        /// 왜: 예전에는 칸이 16마디까지만 나와 32마디 완성곡의 뒷부분(절정)을 고를 수 없었다.
+        /// </summary>
+        public static void PickCell(BandSong song, int cell, ref int fromBar, ref int toBar)
+        {
+            int size = BarsPerCell(song);
+            int from = CellOf(song, fromBar), to = CellOf(song, toBar);
+            PickBar(cell, ref from, ref to);
+            fromBar = (from - 1) * size + 1;
+            toBar = Math.Min(BarCount(song), to * size);
+        }
+
+        /// <summary>구간을 곡 안으로 맞춘다(마디 번호는 1부터, 끝은 시작보다 앞일 수 없다). 긴 곡은 칸 경계로 넓혀 보이는 칸과 연습 구간이 같게 한다.</summary>
         public static void ClampRange(BandSong song, ref int fromBar, ref int toBar)
         {
             int bars = BarCount(song);
             fromBar = Math.Max(1, Math.Min(bars, fromBar));
             toBar = Math.Max(fromBar, Math.Min(bars, toBar));
+            int size = BarsPerCell(song);
+            fromBar = (CellOf(song, fromBar) - 1) * size + 1;
+            toBar = Math.Min(bars, CellOf(song, toBar) * size);
         }
 
         /// <summary>

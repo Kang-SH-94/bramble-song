@@ -352,14 +352,14 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// "폭풍 추격" (가단조, 144 BPM, 36마디 ≈ 60초). 폭풍매 + 그림자표범 테마 — 하늘과 땅에서 쫓는 사냥꾼 둘.
-        /// 짜임: 도입 4(테 북이 몰아침) → 가 8(빠른 8분 가락) → 나 8(길게 솟는 가락, 현악) → 가' 8 → 나' 8(끝은 가단조로 닫음).
+        /// "폭풍 추격" (가단조, 144 BPM, 48마디 ≈ 82초). 폭풍매 + 그림자표범 테마 — 하늘과 땅에서 쫓는 사냥꾼 둘.
+        /// 짜임: 도입 4(테 북이 몰아침) → 가 8(빠른 8분 가락) → 나 8(길게 솟는 가락, 현악) → 가' 8 → 다 4(북이 멎고 숨죽임) → 절정 8(새 가락) → 나' 8(끝은 가단조로 닫음).
         /// 킥이 매 박, 째깍이 16분으로 달린다.
         /// </summary>
         public static BandScore StormChase()
         {
             var sc = new BandScore { Id = "storm_chase", TitleKo = "폭풍 추격", Song = new Song { Key = "band_storm_chase", Bpm = 144, Loop = false, RoomSize = 0.35f, TargetRmsDb = -16f } };
-            const int Intro = 0, A1 = 16, B1 = 48, A2 = 80, B2 = 112, End = 144;
+            const int Intro = 0, A1 = 16, B1 = 48, A2 = 80, Break = 112, Top = 128, B2 = 160, End = 192;
             sc.Song.LengthBeats = End + 4;
 
             string aCh = "Am:4 F:4 G:4 Am:4 Am:4 F:4 G:4 E:4";
@@ -368,6 +368,8 @@ namespace BrambleSong.Logic
             chords.AddRange(Notation.Progression(aCh, A1));
             chords.AddRange(Notation.Progression("F:4 G:4 Am:4 Am:4 F:4 G:4 E:4 E:4", B1));
             chords.AddRange(Notation.Progression(aCh, A2));
+            chords.AddRange(Notation.Progression("Dm:4 Am:4 F:4 E:4", Break));
+            chords.AddRange(Notation.Progression("Am:4 C:4 G:4 F:4 Am:4 C:4 F:2 G:2 E:4", Top));
             chords.AddRange(Notation.Progression("F:4 G:4 Am:4 Am:4 F:4 G:4 E:4 Am:4", B2));
 
             // ---- 주선율: 부드러운 신스, 가는 빠른 8분, 나는 길게 솟는다 ----
@@ -380,6 +382,10 @@ namespace BrambleSong.Logic
             Notation.Melody(mel, A1, aMel, 0.8f);
             Notation.Melody(mel, B1, bMel + "B5:2 E6:1 r:1", 0.82f);
             Notation.Melody(mel, A2, aMel, 0.84f);
+            // 다: 낮게 숨죽여 노려보다가, 절정: 둘이 함께 내달리는 새 가락(마을 축제만큼 길게 늘림, 사용자 소감 12-22)
+            Notation.Melody(mel, Break, "D5:2 F5:2 | E5:3 r:1 | A5:2 F5:2 | E5:2 B5:1 r:1", 0.62f);
+            Notation.Melody(mel, Top, "E6:1 A5:.5 B5:.5 C6:1 E6:1 | G6:1 E6:.5 D6:.5 C6:1 E6:1 | D6:1 B5:.5 C6:.5 D6:1 G6:1 | F6:1 E6:.5 C6:.5 A5:2 | "
+                                    + "E6:1 A5:.5 B5:.5 C6:1 E6:1 | G6:1 E6:.5 G6:.5 A6:1 G6:1 | F6:1 C6:1 D6:1 G6:1 | E6:3 r:1", 0.86f);
             Notation.Melody(mel, B2, bMel + "A5:3 r:1", 0.86f);
             mel.Add(End, 1.5, 81, 0.8f);
 
@@ -391,6 +397,12 @@ namespace BrambleSong.Logic
                 Notation.Melody(kal, a + 15, "E6:.25 C6:.25 A5:.25 E5:.25", 0.5f);
                 Notation.Melody(kal, a + 31, "B5:.25 G5:.25 E5:.25 B4:.25", 0.5f);
             }
+            Notation.Melody(kal, Top + 15, "C6:.25 A5:.25 F5:.25 C5:.25", 0.5f);
+            Notation.Melody(kal, Top + 31, "B5:.25 G5:.25 E5:.25 B4:.25", 0.5f);
+            for (int k = 0; k < 7; k++) // 절정: 마디 앞 절반에 화음을 쓸어 올린다(번개)
+                if (k != 3) Gust(kal, ChordAt(chords, Top + k * 4), Top + k * 4 + (k == 6 ? 0 : 2), 0.4f);
+            for (int k = 0; k < 4; k++) // 다: 먼 천둥 뒤 빗방울처럼 종 하나씩
+                bell.Add(Break + k * 4 + 2, 2, ChordAt(chords, Break + k * 4).RootNear(76), 0.36f);
             foreach (var c in chords)
                 if (c.Beat >= B1 && c.Beat < A2 || c.Beat >= B2)
                     bell.Add(c.Beat, 3.5, c.RootNear(72) + c.Intervals[1], 0.4f);
@@ -402,15 +414,19 @@ namespace BrambleSong.Logic
             foreach (var c in chords)
             {
                 bool bSection = c.Beat >= B1 && c.Beat < A2 || c.Beat >= B2;
+                if (c.Beat >= Break && c.Beat < Top) { foreach (var m in c.Voicing(52)) strings.Add(c.Beat, c.Length - 0.05, m, 0.36f); continue; }
+                if (c.Beat >= Top && c.Beat < B2) foreach (var m in c.Voicing(60)) strings.Add(c.Beat, c.Length - 0.05, m, 0.42f); // 절정은 찌르기와 현악이 함께
                 if (bSection) { foreach (var m in c.Voicing(60)) strings.Add(c.Beat, c.Length - 0.05, m, 0.42f); continue; }
                 if (c.Beat < A1) continue;
                 foreach (var m in c.Voicing(57))
                 {
                     keys.Add(c.Beat, 0.35, m, 0.55f);
+                    if (c.Length < 4) continue; // 두 박 화음은 첫 박만(다음 화음과 겹치지 않게)
                     keys.Add(c.Beat + 1.5, 0.35, m, 0.48f);
                     keys.Add(c.Beat + 3, 0.3, m, 0.42f);
                 }
             }
+            Unison(strings, mel, Top, B2, 0.48f);
             foreach (var m in new[] { 57, 60, 64, 69 }) strings.Add(End, 1.5, m, 0.45f);
 
             // ---- 베이스: 8분음표로 쉼 없이(뿌리, 4박에서 옥타브 뛰기) ----
@@ -418,6 +434,7 @@ namespace BrambleSong.Logic
             foreach (var c in chords)
             {
                 int root = c.RootNear(33);
+                if (c.Beat >= Break && c.Beat < Top) { bass.Add(c.Beat, c.Length - 0.1, root, 0.7f); continue; } // 다: 길게 깔고 기다린다
                 for (double b = c.Beat; b < c.Beat + c.Length - 1e-6; b += 0.5)
                 {
                     double inBar = (b - c.Beat) % 4;
@@ -440,6 +457,13 @@ namespace BrambleSong.Logic
                     // 도입: 테 북이 점점 촘촘해진다(4분 → 8분 → 16분)
                     double step = bar < 2 ? 1 : bar == 2 ? 0.5 : 0.25;
                     for (double b = b0; b < b0 + 4 - 1e-6; b += step) frame.Add(b, 0.3, 43, 0.45f + 0.1f * bar);
+                    continue;
+                }
+                if (b0 >= Break && b0 < Top)
+                {
+                    // 다: 심장 소리 → 마지막 마디에 16분으로 몰았다가 한 박 멈추고 절정이 터진다
+                    if (b0 + 4 < Top) { frame.Add(b0, 0.5, 43, 0.6f); frame.Add(b0 + 0.5, 0.4, 43, 0.4f); frame.Add(b0 + 2, 0.5, 43, 0.5f); }
+                    else for (int k = 0; k < 12; k++) frame.Add(b0 + k * 0.25, 0.2, 43, 0.35f + 0.038f * k); // 마지막 한 박은 숨을 멈춘다
                     continue;
                 }
                 for (int k = 0; k < 16; k++) tick.Add(b0 + k * 0.25, 0.08, 84, k % 4 == 2 ? 0.5f : k % 2 == 0 ? 0.34f : 0.18f);

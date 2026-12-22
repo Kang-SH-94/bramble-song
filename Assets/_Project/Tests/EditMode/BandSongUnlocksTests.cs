@@ -103,7 +103,7 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData();
             foreach (var id in BandSongBook.Order)
-                if (BandScoreBook.Get(id) != null && id != BandSongId.Festival)
+                if (BandScoreBook.Get(id) != null && id != BandSongId.Festival && id != BandSongId.Village) // 마을 노래는 완성곡이 되기 전부터 처음에 열려 있던 곡
                     Assert.IsFalse(BandSongBook.IsUnlocked(s, id), id + "는 처음엔 잠겨 있다");
         }
 

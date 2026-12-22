@@ -2,7 +2,7 @@
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandArranger가 이 곡을 악단 편성에 맞춰 음으로 풀어 쓴다.
 // 왜 주선율과 화음만 적나: 리듬·베이스·화음·반짝이는 무대에 선 라비가 자기 방식으로 만든다.
 //     곡에 모든 파트를 적어 두면 편성을 바꿔도 소리가 같아진다. "같은 곡도 편성마다 다르게" 들리게 하려는 것.
-// 약속: 마디 = 8칸(8분음표), 곡 = 8마디 = 64칸. 음 높이는 장음계 도수(0 = 으뜸음 도, 7 = 한 옥타브 위 도).
+// 약속: 마디 = 8칸(8분음표). 조합식 곡(풍요·달빛)은 8마디, 완성곡(BandScoreBook)은 28마디 이상. 음 높이는 장음계 도수(0 = 으뜸음 도, 7 = 한 옥타브 위 도).
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
@@ -78,14 +78,6 @@ namespace BrambleSong.Logic
         private static Dictionary<BandSongId, BandSong> Build()
         {
             var map = new Dictionary<BandSongId, BandSong>();
-            // 마을 곡: 처음부터 아는 밝은 곡. I-V-vi-IV.
-            Add(map, BandSongId.Village, 96, 72, BandPart.Melody, null, new[] { 0, 4, 5, 3, 0, 4, 3, 0 },
-                "4 _ 2 _ 0 _ 2 4 | 6 _ 4 _ 1 _ - - | 5 _ 7 _ 5 4 2 _ | 3 _ 5 _ 7 _ - - |" +
-                "4 _ 2 4 7 _ 4 _ | 6 _ 8 _ 6 4 _ _ | 5 _ 3 _ 2 _ 1 _ | 0 _ _ _ - - - -");
-            // 바람의 노래: 조금 빠르고 가볍다. 반짝이가 살린다.
-            Add(map, BandSongId.Wind, 104, 70, BandPart.Sparkle, SongId.Wind, new[] { 0, 3, 0, 4, 5, 3, 4, 0 },
-                "0 2 4 _ 7 _ 4 2 | 3 _ 5 _ 7 _ 5 _ | 4 2 0 2 4 _ - - | 1 _ 4 _ 6 _ 4 _ |" +
-                "5 _ 7 5 2 _ 0 _ | 3 5 7 _ 5 _ 3 _ | 4 _ 6 _ 8 _ 6 _ | 7 _ _ _ - - - -");
             // 풍요의 노래: 통통 튀는 곡. 리듬이 살린다.
             Add(map, BandSongId.Plenty, 92, 65, BandPart.Rhythm, SongId.Plenty, new[] { 0, 5, 3, 4, 0, 5, 4, 0 },
                 "0 - 0 2 4 - 4 _ | 5 - 5 4 2 _ - - | 3 - 3 5 7 - 5 _ | 4 _ 1 _ 4 _ 6 _ |" +
@@ -94,13 +86,15 @@ namespace BrambleSong.Logic
             Add(map, BandSongId.Moon, 84, 72, BandPart.Harmony, SongId.Moon, new[] { 5, 3, 0, 4, 5, 3, 4, 5 },
                 "5 _ 7 _ 9 _ _ _ | 7 _ 5 _ 3 _ _ _ | 4 _ 2 _ 4 7 _ _ | 6 _ _ 4 1 _ _ _ |" +
                 "5 _ 7 _ 9 _ 8 7 | 5 _ _ _ 3 _ 5 _ | 4 _ 6 _ 8 _ 6 _ | 5 _ _ _ - - - -");
-            // 메아리 노래: 부르고 쉰다. 쉬는 칸을 베이스가 받아 준다.
-            Add(map, BandSongId.Echo, 100, 67, BandPart.Bass, SongId.Echo, new[] { 0, 3, 0, 4, 0, 3, 4, 0 },
-                "0 2 4 - 0 2 4 - | 5 _ 3 _ - - - - | 4 2 7 - 4 2 7 - | 6 _ 4 _ - - - - |" +
-                "7 _ 4 _ 7 _ 9 _ | 8 _ 7 _ 5 _ 3 _ | 4 _ 1 _ 6 _ 4 _ | 7 _ _ _ - - - -");
             // 마을 축제: 손으로 쓴 완성곡(BandScoreBook). 32마디, 처음부터 열려 있다. 주선율이 살린다.
             var fair = BandScoreBook.Get(BandSongId.Festival);
             if (fair != null) map[BandSongId.Festival] = BandScoreBook.ToBandSong(fair, BandSongId.Festival, BandPart.Melody);
+            // 예전 8마디 곡을 마을 축제만큼 길게 다시 쓴 완성곡 셋(BandScoreLongSongs, 사용자 소감 12-22). 여는 조건은 그대로다.
+            map[BandSongId.Village] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Village), BandSongId.Village, BandPart.Melody);
+            map[BandSongId.Wind] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Wind), BandSongId.Wind, BandPart.Sparkle);
+            map[BandSongId.Wind].NeedsSong = SongId.Wind;
+            map[BandSongId.Echo] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.Echo), BandSongId.Echo, BandPart.Bass);
+            map[BandSongId.Echo].NeedsSong = SongId.Echo;
             // 분위기가 다른 완성곡 셋(12-16 사용자 요청). 처음부터 열려 있다.
             map[BandSongId.MoonLullaby] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.MoonLullaby), BandSongId.MoonLullaby, BandPart.Harmony);
             map[BandSongId.ForestRun] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.ForestRun), BandSongId.ForestRun, BandPart.Rhythm);
