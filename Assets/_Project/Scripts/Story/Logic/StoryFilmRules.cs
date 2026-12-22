@@ -35,6 +35,14 @@ namespace BrambleSong.Logic
         /// <summary>Resources 안 그림(JPG 바이트, .bytes) 경로. 장면 순서.</summary>
         public static readonly string[] ImagePaths = { "StoryFilm/scene1", "StoryFilm/scene2", "StoryFilm/scene3", "StoryFilm/scene4" };
 
+        /// <summary>시험판 전용 도입 영상 폴더(저장소 맨 위 기준). Assets 밖이라 출시 빌드에 들어가지 않는다(StoryFilmVideo).</summary>
+        public const string DevVideoFolder = "DevMedia/StoryFilm";
+        /// <summary>영상 준비를 기다리는 가장 긴 시간(초). 넘으면 첫 장면은 그림으로 시작한다.</summary>
+        public const float VideoWaitSeconds = 1.5f;
+
+        /// <summary>장면 영상 파일 이름. 없는 장면은 그림으로 보인다(네 번째 장면은 일부러 그림).</summary>
+        public static string DevVideoName(int scene) { return "scene" + (scene + 1) + ".mp4"; }
+
         /// <summary>장면마다 자막 두 줄(번역표 키).</summary>
         public static readonly string[] CaptionKeys =
         {
@@ -85,6 +93,15 @@ namespace BrambleSong.Logic
             // 그림이 오른쪽으로 움직이면(+) 보이는 영역은 왼쪽으로 간다. 그림 밖으로는 못 나가게 막는다.
             x = Clamp((1f - w) / 2f - panX, 0f, 1f - w);
             y = Clamp((1f - h) / 2f - panY, 0f, 1f - h);
+        }
+
+        /// <summary>영상용 영역: 확대·이동 없이 화면을 꽉 채우고 남는 쪽만 고르게 자른다(영상은 스스로 움직인다).</summary>
+        public static void Cover(float screenAspect, float imageAspect, out float x, out float y, out float w, out float h)
+        {
+            if (screenAspect >= imageAspect) { w = 1f; h = imageAspect / screenAspect; }
+            else { h = 1f; w = screenAspect / imageAspect; }
+            x = (1f - w) / 2f;
+            y = (1f - h) / 2f;
         }
 
         /// <summary>장면이 시작된 뒤 t초 때 그 장면 그림의 진하기(0~1). 앞 장면 위에 겹쳐 그린다.</summary>
