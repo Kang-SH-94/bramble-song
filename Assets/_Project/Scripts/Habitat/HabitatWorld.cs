@@ -18,11 +18,19 @@ namespace BrambleSong
         {
             var root = new GameObject("World").transform;
             root.SetParent(parent, false);
-            BuildGround(root, habitat);
-            // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
-            if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
+            // 새 화풍 숲속 빈터 구역: 미리 구운 바닥 한 장(길·숲·울타리·꽃까지). 그림이 없으면 옛 방식으로 칠한다.
+            var bakedKey = NewArtRules.BakedZoneKey(habitat.Id == HabitatId.Glade, habitat.Map != null, habitat.Zone);
+            bool baked = bakedKey != null && GladeBackdrop.Create(root, bakedKey);
+            if (!baked)
+            {
+                BuildGround(root, habitat);
+                // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
+                if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
+            }
             foreach (var p in layout.Props)
             {
+                // 구운 바닥에는 벽 칸의 숲·덤불이 이미 있다: 트인 땅의 나무·바위만 따로 놓는다.
+                if (baked && !NewArtRules.DrawPropOverBaked(habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall)) continue;
                 string part;
                 switch (p.Kind)
                 {

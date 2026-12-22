@@ -134,5 +134,46 @@ namespace BrambleSong.Tests
             foreach (var part in new[] { "tree", "rock", "reed", "flowers", "bush" })
                 Assert.IsTrue(Has("habitat.glade." + part), part);
         }
+
+        [Test]
+        public void EveryGladeZoneHasBakedGround()
+        {
+            // 구역마다 구운 바닥 한 장이 있어야 한다. 빠지면 그 구역만 옛 칸 칠하기로 돌아가 그림이 섞인다.
+            Assert.AreEqual(ZoneRules.ZonesPerHabitat, NewArtRules.BakedGladeZones);
+            // 테스트 폴더에서 위로 올라가며 저장소 뿌리(Assets 폴더가 있는 곳)를 찾는다(Unity·자동 검사 둘 다)
+            string root = TestContext.CurrentContext.TestDirectory;
+            while (root != null && !System.IO.Directory.Exists(System.IO.Path.Combine(root, "Assets/_Project"))) root = System.IO.Path.GetDirectoryName(root);
+            if (root == null) root = System.IO.Directory.GetCurrentDirectory();
+            Assert.IsNotNull(root);
+            for (int z = 0; z < NewArtRules.BakedGladeZones; z++)
+            {
+                var key = NewArtRules.BakedZoneKey(true, true, z);
+                if (!NewArtRules.GladeEnabled) { Assert.IsNull(key); continue; }
+                var path = System.IO.Path.Combine(root, "Assets/_Project/Art/NewArt/Resources/NewArt/" + key + ".bytes");
+                Assert.IsTrue(System.IO.File.Exists(path), key);
+                // JPG 머리글의 크기 = 칸 지도 × 32px(한 칸이 한 칸에 맞아야 막힌 칸과 그림이 어긋나지 않는다)
+                var b = System.IO.File.ReadAllBytes(path);
+                int w = 0, h = 0;
+                for (int i = 2; i + 8 < b.Length;)
+                {
+                    if (b[i] != 0xFF) { i++; continue; }
+                    int m = b[i + 1];
+                    if (m == 0xC0 || m == 0xC2) { h = b[i + 5] << 8 | b[i + 6]; w = b[i + 7] << 8 | b[i + 8]; break; }
+                    i += 2 + (b[i + 2] << 8 | b[i + 3]);
+                }
+                Assert.AreEqual(ZoneMap.W * 32, w, key);
+                Assert.AreEqual(ZoneMap.H * 32, h, key);
+            }
+        }
+
+        [Test]
+        public void BakedGroundOnlyForGladeZones()
+        {
+            Assert.IsNull(NewArtRules.BakedZoneKey(false, true, 0));      // 다른 서식지
+            Assert.IsNull(NewArtRules.BakedZoneKey(true, false, 0));      // 구역 없는 옛 서식지
+            Assert.IsNull(NewArtRules.BakedZoneKey(true, true, NewArtRules.BakedGladeZones));
+            Assert.IsFalse(NewArtRules.DrawPropOverBaked(true));          // 벽 칸 숲은 바닥에 이미 있다
+            Assert.IsTrue(NewArtRules.DrawPropOverBaked(false));          // 트인 땅의 나무·바위는 따로
+        }
     }
 }
