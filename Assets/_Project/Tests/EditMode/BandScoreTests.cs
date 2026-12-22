@@ -152,6 +152,25 @@ namespace BrambleSong.Tests
             }
         }
 
+        /// <summary>공연곡은 마을 축제쯤 되어야 한다(사용자 12-22: 20초 남짓한 곡은 너무 짧다). 다시 쓴 곡이 다시 짧아지지 않게 지킨다.</summary>
+        [Test]
+        public void LengthenedSongsAreAtLeastAsLongAsFestival()
+        {
+            double fair = Seconds(BandSongId.Festival);
+            foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase })
+            {
+                Assert.GreaterOrEqual(Seconds(id), fair, id.ToString());
+                var sc = BandScoreBook.Get(id);
+                Assert.AreEqual(BandArranger.TotalSteps(BandSongBook.Get(id)) / 2.0, sc.Song.LengthBeats, 1e-6, id + ": 공연 길이 = 갈래 길이");
+            }
+        }
+
+        private static double Seconds(BandSongId id)
+        {
+            var song = BandScoreBook.Get(id).Song;
+            return song.LengthBeats * song.SecondsPerBeat;
+        }
+
         private static string FirstSpeciesOf(BandPart part)
         {
             foreach (var spec in MonsterCatalog.All.Values)

@@ -88,14 +88,14 @@ namespace BrambleSong.Village
         private int boardCount;
         private readonly List<BandBoardEntry> boardList = new List<BandBoardEntry>();
         // 연습 탭
-        private const int MaxBars = 16; // 곡 마디 수 상한(지금 곡은 9마디). 넘으면 칸이 이 수까지만
-        private readonly string[] barLabels = new string[MaxBars];
+        private const int MaxCells = 20; // 칸 이름 자리 수. 칸 수는 BandPractice.CellCount(긴 곡은 네 마디가 한 칸, 지금 가장 긴 곡은 13칸)
+        private readonly string[] barLabels = new string[MaxCells];
         private readonly string[] speedLabels = new string[BandPractice.Speeds.Length];
         private string practiceHelp, practiceStepSong, practiceSongName, practiceDiffPill, practiceModPill, practiceChange,
             practiceStepPart, practicePartHelp, practiceFromMark, practiceToMark, practiceOnlyMark, practicePicked, practiceWhole,
             practiceStepSpeed, practiceSpeedNote, practiceStepAfter, practiceLoopNote, practiceCalibHint,
             loopOnLabel, loopOffLabel, practiceStartLabel, calibrateLabel;
-        private int practiceBars;
+        private int practiceCells;
         // 꾸미기 탭: 파트마다 이 파트를 맡은 라비(없으면 null = 무대 반주).
         private readonly string[] stylePartNames = new string[BandRules.PartCount];
         private readonly string[] styleWho = new string[BandRules.PartCount];
@@ -934,8 +934,8 @@ namespace BrambleSong.Village
         private void RebuildPractice(SaveData save, BandSongId songId, BandDifficulty diff)
         {
             var song = BandSongBook.Get(songId);
-            int bars = BandPractice.BarCount(song);
-            practiceBars = Mathf.Min(MaxBars, bars);
+            int cells = Mathf.Min(MaxCells, BandPractice.CellCount(song));
+            practiceCells = cells;
             int from = save.BandPracticeFrom, to = save.BandPracticeTo;
             BandPractice.ClampRange(song, ref from, ref to);
             practiceHelp = VillageText.Get("band.practice.help2", "곡에서 어려운 부분만 골라 천천히 연습해요. 점수와 보상은 없어요");
@@ -946,13 +946,15 @@ namespace BrambleSong.Village
             practiceModPill = modTag.Length == 0 ? null : modTag.Substring(3);
             practiceChange = VillageText.Get("band.practice.change", "악단 탭에서 바꾸기");
             practiceStepPart = VillageText.Get("band.practice.step_part", "연습할 부분");
-            practicePartHelp = VillageText.Format("band.practice.part_help", "곡을 {0}칸으로 나눴어요. 한 칸을 누르면 그 칸만, 다른 칸을 또 누르면 그 사이를 모두 연습해요", bars);
+            practicePartHelp = VillageText.Format("band.practice.part_help", "곡을 {0}칸으로 나눴어요. 한 칸을 누르면 그 칸만, 다른 칸을 또 누르면 그 사이를 모두 연습해요", cells);
             practiceFromMark = VillageText.Get("band.practice.from_mark", "여기부터");
             practiceToMark = VillageText.Get("band.practice.to_mark", "여기까지");
             practiceOnlyMark = VillageText.Get("band.practice.only_mark", "이 칸만");
+            from = BandPractice.CellOf(song, from); // 여기부터는 칸 번호(화면 글은 모두 칸으로 센다)
+            to = BandPractice.CellOf(song, to);
             practicePicked = from == to
-                ? VillageText.Format("band.practice.picked_one", "{0}번 칸만 연습해요 (곡 {1}칸 중)", from, bars)
-                : VillageText.Format("band.practice.picked", "{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)", from, to, bars, to - from + 1);
+                ? VillageText.Format("band.practice.picked_one", "{0}번 칸만 연습해요 (곡 {1}칸 중)", from, cells)
+                : VillageText.Format("band.practice.picked", "{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)", from, to, cells, to - from + 1);
             practiceWhole = VillageText.Get("band.practice.whole", "곡 전체");
             practiceStepSpeed = VillageText.Get("band.practice.step_speed", "빠르기");
             practiceSpeedNote = VillageText.Get("band.practice.speed_note", "느려져도 음 높이는 그대로예요");
@@ -963,7 +965,7 @@ namespace BrambleSong.Village
             practiceStartLabel = VillageText.Get("band.practice.start", "연습 시작");
             practiceCalibHint = VillageText.Get("band.practice.calib_hint", "소리와 박자가 어긋나 들리면");
             calibrateLabel = VillageText.Get("band.practice.calib_button", "박자 맞추기");
-            for (int i = 0; i < practiceBars; i++) barLabels[i] = (i + 1).ToString();
+            for (int i = 0; i < practiceCells; i++) barLabels[i] = (i + 1).ToString();
             // 빠르기는 숫자(50%) 대신 말로: 느리게 · 조금 느리게 · 원래대로 (BandPractice.Speeds 순서)
             for (int i = 0; i < speedLabels.Length; i++)
                 speedLabels[i] = VillageText.Get(i < SpeedKeys.Length ? SpeedKeys[i] : SpeedKeys[SpeedKeys.Length - 1], i == 0 ? "느리게" : i == 1 ? "조금 느리게" : "원래대로");
@@ -1006,28 +1008,29 @@ namespace BrambleSong.Village
             }
             y += (PracticeSongSecH + InnerGap) * s;
 
-            // ② 연습할 부분: 곡을 칸(마디)으로 나눈 한 줄. 한 칸 = 그 칸만, 다른 칸을 또 누르면 그 사이 전부(BandPractice.PickBar).
+            // ② 연습할 부분: 곡을 칸(마디, 긴 곡은 네 마디 묶음)으로 나눈 한 줄. 한 칸 = 그 칸만, 다른 칸을 또 누르면 그 사이 전부(BandPractice.PickCell).
+            int cellFrom = BandPractice.CellOf(song, from), cellTo = BandPractice.CellOf(song, to);
             var rangeCol = UiSkin.Lighten(UiSkin.RoleRange, 0.4f);
             StageGui.Section(new Rect(x, y, w, PracticePartSecH * s), practiceStepPart, rangeCol, null, 2, StepNums[1]);
             VillageGui.Label(new Rect(x + 12 * s, y + 9 * s, w - 24 * s, 16 * s), practicePartHelp, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            int n = Mathf.Max(1, practiceBars);
+            int n = Mathf.Max(1, practiceCells);
             float cgap = 3 * s;
             float bw = (w - 24 * s - cgap * (n - 1)) / n;
             float by = y + 44 * s;
-            for (int i = 0; i < practiceBars; i++)
+            for (int i = 0; i < practiceCells; i++)
             {
                 var cell = new Rect(x + 12 * s + i * (bw + cgap), by, bw, 30 * s);
-                if (StageGui.BarCell(cell, barLabels[i], i + 1 >= from && i + 1 <= to))
+                if (StageGui.BarCell(cell, barLabels[i], i + 1 >= cellFrom && i + 1 <= cellTo))
                 {
-                    BandPractice.PickBar(i + 1, ref from, ref to);
+                    BandPractice.PickCell(song, i + 1, ref from, ref to);
                     SetRange(from, to);
                 }
             }
             // 고른 구간 위에 "여기부터 / 여기까지"(한 칸이면 "이 칸만") 표시
-            float fx = x + 12 * s + (from - 1) * (bw + cgap);
-            float ex = x + 12 * s + (to - 1) * (bw + cgap) + bw;
+            float fx = x + 12 * s + (cellFrom - 1) * (bw + cgap);
+            float ex = x + 12 * s + (cellTo - 1) * (bw + cgap) + bw;
             HudZones.BeginAllowEdge();
-            if (from == to)
+            if (cellFrom == cellTo)
             {
                 Hud.Fill(new Rect(fx, by - 12 * s, s, 12 * s), UiSkin.Accent);
                 VillageGui.Label(new Rect(fx + 4 * s, by - 14 * s, bw * 2, 12 * s), practiceOnlyMark, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Accent);

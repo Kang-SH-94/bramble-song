@@ -10,7 +10,7 @@ namespace BrambleSong.Tests
         [Test]
         public void RangeIsClampedInsideTheSong()
         {
-            var song = BandSongBook.Get(BandSongId.Village);
+            var song = ShortSong(); // 마을 노래가 긴 완성곡이 되어(12-22) 짧은 곡은 테스트가 직접 만든다
             int bars = BandPractice.BarCount(song);
             Assert.AreEqual(9, bars, "8마디 + 끝 맺음 마디");
             int from = 0, to = 99;
@@ -40,6 +40,35 @@ namespace BrambleSong.Tests
             Assert.AreEqual(7, from); Assert.AreEqual(7, to, "같은 칸을 다시 누르면 그대로 한 칸");
             BandPractice.PickBar(9, ref from, ref to);
             Assert.AreEqual(7, from); Assert.AreEqual(9, to);
+        }
+
+        private static BandSong ShortSong()
+        {
+            return new BandSong { Id = BandSongId.Village, Bpm = 100, RootMidi = 72, BarChords = new int[8], Melody = new int[8 * BandSongBook.StepsPerBar] };
+        }
+
+        [Test]
+        public void EveryPartOfLongSongsCanBePicked()
+        {
+            // 버그: 칸이 16마디까지만 나와 긴 완성곡의 뒷부분을 연습할 수 없었다.
+            foreach (var id in BandSongBook.Order)
+            {
+                var song = BandSongBook.Get(id);
+                int cells = BandPractice.CellCount(song);
+                Assert.LessOrEqual(cells, 20, id + ": 무대 창 한 줄에 들어가는 칸 수(StagePanel.MaxCells)");
+                int from = 1, to = BandPractice.BarCount(song), covered = 0;
+                for (int c = 1; c <= cells; c++)
+                {
+                    from = 1; to = BandPractice.BarCount(song); // 전체에서 한 칸을 누르면 그 칸만
+                    BandPractice.PickCell(song, c, ref from, ref to);
+                    Assert.AreEqual(covered + 1, from, id + " 칸 " + c);
+                    covered = to;
+                    int f = from, t = to;
+                    BandPractice.ClampRange(song, ref f, ref t);
+                    Assert.AreEqual(from, f); Assert.AreEqual(to, t);
+                }
+                Assert.AreEqual(BandPractice.BarCount(song), covered, id + ": 끝 마디까지 고를 수 있다");
+            }
         }
 
         [Test]
