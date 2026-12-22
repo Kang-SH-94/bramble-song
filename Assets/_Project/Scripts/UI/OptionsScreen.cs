@@ -103,6 +103,13 @@ namespace BrambleSong.UI
             list.Add(Volume("options.volume.sfx", () => Data.SfxVolume, v => Data.SfxVolume = v));
             list.Add(new OptionItem
             {
+                LabelKey = "options.note_hit",
+                Value = () => Data.NoteHitSound ? onText : offText,
+                Step = d => { Data.NoteHitSound = !Data.NoteHitSound; Commit(); },
+                NoteKey = "options.note_hit.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.audio_offset",
                 Value = () => Loc.Format("options.audio_offset.value", Data.AudioOffsetMs > 0 ? "+" + Data.AudioOffsetMs : Data.AudioOffsetMs.ToString()),
                 Step = d =>

@@ -72,7 +72,7 @@ RULES = [
     ("options.title", 680),
     ("options.keys.reset", TWO_COL_LABEL),
     ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
-    ("options.audio_offset.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
+    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
