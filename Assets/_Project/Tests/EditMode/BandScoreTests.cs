@@ -113,6 +113,31 @@ namespace BrambleSong.Tests
                 foreach (var n in p.Notes) Assert.Less(n.Beat, 64, "되풀이 길이 안");
         }
 
+        /// <summary>
+        /// 녹음 곡 악보의 마디 첫 박이 노래의 첫 박과 같다. 화음(베이스)은 대개 마디 첫 박에서 바뀌므로, 다른 박에서 더 자주 바뀌면 마디가 밀린 것이다.
+        /// "별보다 크게"가 한 박 밀려 노트의 센 박이 노래와 어긋난 버그(12-22).
+        /// </summary>
+        [TestCase(BandSongId.LouderStars)]
+        [TestCase(BandSongId.DawnRush)]
+        [TestCase(BandSongId.RainyTeahouse)]
+        [TestCase(BandSongId.StormChaseKorean)]
+        [TestCase(BandSongId.StormChaseJapanese)]
+        [TestCase(BandSongId.StormChaseChinese)]
+        [TestCase(BandSongId.StormChaseEnglish)]
+        public void RecordedSongBarsStartOnTheDownbeat(BandSongId id)
+        {
+            var changes = new int[4];
+            int before = -1;
+            foreach (var n in BandScoreBook.Get(id).Parts[BandPart.Bass][0].Notes)
+            {
+                int pitch = (int)n.Midi % 12;
+                if (before >= 0 && pitch != before) changes[(int)System.Math.Floor(n.Beat + 1e-6) % 4]++;
+                before = pitch;
+            }
+            string counts = id + ": 박마다 베이스가 바뀐 횟수 " + string.Join(", ", changes);
+            for (int beat = 1; beat < 4; beat++) Assert.Greater(changes[0], changes[beat], counts);
+        }
+
         /// <summary>새 완성곡 셋(12-16)도 다섯 파트·갈래 키·곡 표 길이가 맞고, 쉬움이 순하며 모든 난이도에 칠 거리가 있다.</summary>
         [Test]
         public void EveryScoreSongIsCompleteAndPlayable()

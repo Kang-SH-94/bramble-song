@@ -348,51 +348,51 @@
 203.5~205.6	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
 205.8~208.6	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
 @louder_stars_song	ko
-12.2~14.7	아무도 없는 언덕에서	On a hill where no one was	誰もいない丘の上で	在空无一人的山丘上
-16.0~18.7	혼자 부르던 작은 노래	A little song I sang alone	ひとり歌った小さな歌	独自唱着的小小的歌
-19.8~22.4	떨리던 숨을 꼭 감추고	Hiding every trembling breath	震える息をそっと隠して	把颤抖的呼吸悄悄藏起
-22.7~26.3	바람 뒤에 숨어 있었어	I was hidden behind the wind	風の後ろに隠れていた	我躲在了风的背后
-27.3~30.4	그때 풀숲이 흔들리고	Then the bushes gave a shake	そのとき草むらが揺れて	那时草丛轻轻摇动
-31.2~34.2	네가 살며시 대답했지	And you softly answered me	君がそっと答えてくれた	你悄悄地回应了我
-34.4~37.4	서툰 내 음을 따라 부른	Singing back my clumsy notes	下手な私の歌をまねた	跟着我笨拙的音唱起来
-38.2~41.7	처음 만난 나의 친구	You, the first friend I ever met	初めて出会った私の友だち	你是我遇见的第一个朋友
-41.9~43.6	One step, 심장이 뛰어	One step, my heart is racing	One step 胸が高鳴る	One step，心在跳动
-43.7~46.4	Two steps, 손을 잡아	Two steps, take my hand	Two steps 手をつないで	Two steps，牵起手来
-46.6~49.7	이제는 숨지 않을래	I won't hide anymore	もう隠れたりしない	从今以后不再躲藏
-50.2~55.9	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
-57.0~60.1	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-60.3~63.3	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
-64.0~66.8	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
-67.6~71.9	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
-72.1~75.3	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-75.4~78.8	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
-79.1~82.5	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
-82.7~89.0	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
-91.2~93.6	넘어진 날도 박자가 돼	Days I fell become the beat	転んだ日もリズムになる	跌倒的日子也成了节拍
-94.8~97.3	울던 밤도 멜로디가 돼	Nights I cried, a melody	泣いた夜もメロディーになる	哭泣的夜晚也成了旋律
-98.7~101.2	너와 발을 맞춰 걸으면	When I walk in step with you	君と歩幅を合わせて歩けば	只要和你步调一致地走
-102.2~106.1	모든 길이 무대가 돼	Every road becomes a stage	どんな道もステージになる	每条路都会变成舞台
-106.4~108.2	One step, 불이 켜지고	One step, the lights come on	One step 明かりがともり	One step，灯光亮起
-108.3~110.6	Two steps, 눈을 떠 봐	Two steps, open your eyes	Two steps 目を開けて	Two steps，睁开眼睛
-111.0~114.2	이제는 멈추지 않아	We're not stopping anymore	もう立ち止まらない	从今以后不再停下
-114.6~120.2	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
-121.5~124.7	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-124.9~127.9	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
-128.6~131.4	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
-132.2~136.5	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
-136.7~139.9	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-140.1~143.4	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
-143.7~147.1	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
-147.3~152.4	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
-153.0~156.0	혼자였다면 몰랐을 거야	Alone, I never would have known	ひとりなら知らなかった	如果只有我，永远不会知道
-156.7~159.8	내 목소리가 이렇게 큰지	Just how big my voice could be	私の声がこんなに大きいこと	原来我的声音这么响亮
-160.5~163.1	네가 내 곁에 있어 줘서	Because you stayed here by my side	君がそばにいてくれたから	因为有你陪在我身边
-163.4~167.6	나는 나를 사랑하게 됐어	I have learned to love myself	私は私を好きになれた	我学会了爱自己
-168.4~171.6	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-171.8~175.2	온 세상이 함께 부르는 노래	A song the whole world sings along	世界中が一緒に歌う歌	全世界一起唱的歌
-175.6~178.6	더는 숨길 것이 없잖아	There's nothing left for us to hide	もう隠すものなんてない	再没有什么需要隐藏
-179.0~183.4	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
-183.6~186.8	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
-187.0~190.3	너와 나의 꿈이 하늘이 돼	Your dream and mine become the sky	君と私の夢が空になる	你和我的梦想化作天空
-190.9~194.1	영원히 울려 퍼질 이 맘	This heart will ring forevermore	永遠に響きわたるこの心	这颗心将永远回响
-194.5~200.6	별보다 크게, here we are	Louder than stars, here we are	星よりも大きく here we are	比星星更响亮，here we are
+13.6~16.1	아무도 없는 언덕에서	On a hill where no one was	誰もいない丘の上で	在空无一人的山丘上
+17.4~20.1	혼자 부르던 작은 노래	A little song I sang alone	ひとり歌った小さな歌	独自唱着的小小的歌
+21.2~23.8	떨리던 숨을 꼭 감추고	Hiding every trembling breath	震える息をそっと隠して	把颤抖的呼吸悄悄藏起
+24.1~27.7	바람 뒤에 숨어 있었어	I was hidden behind the wind	風の後ろに隠れていた	我躲在了风的背后
+28.7~31.8	그때 풀숲이 흔들리고	Then the bushes gave a shake	そのとき草むらが揺れて	那时草丛轻轻摇动
+32.6~35.6	네가 살며시 대답했지	And you softly answered me	君がそっと答えてくれた	你悄悄地回应了我
+35.8~38.8	서툰 내 음을 따라 부른	Singing back my clumsy notes	下手な私の歌をまねた	跟着我笨拙的音唱起来
+39.6~43.1	처음 만난 나의 친구	You, the first friend I ever met	初めて出会った私の友だち	你是我遇见的第一个朋友
+43.3~45.0	One step, 심장이 뛰어	One step, my heart is racing	One step 胸が高鳴る	One step，心在跳动
+45.1~47.8	Two steps, 손을 잡아	Two steps, take my hand	Two steps 手をつないで	Two steps，牵起手来
+48.0~51.1	이제는 숨지 않을래	I won't hide anymore	もう隠れたりしない	从今以后不再躲藏
+51.6~57.3	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
+58.4~61.5	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+61.7~64.7	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
+65.4~68.2	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
+69.0~73.3	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+73.5~76.7	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+76.8~80.2	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
+80.5~83.9	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
+84.1~90.4	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
+92.6~95.0	넘어진 날도 박자가 돼	Days I fell become the beat	転んだ日もリズムになる	跌倒的日子也成了节拍
+96.2~98.7	울던 밤도 멜로디가 돼	Nights I cried, a melody	泣いた夜もメロディーになる	哭泣的夜晚也成了旋律
+100.1~102.6	너와 발을 맞춰 걸으면	When I walk in step with you	君と歩幅を合わせて歩けば	只要和你步调一致地走
+103.6~107.5	모든 길이 무대가 돼	Every road becomes a stage	どんな道もステージになる	每条路都会变成舞台
+107.8~109.6	One step, 불이 켜지고	One step, the lights come on	One step 明かりがともり	One step，灯光亮起
+109.7~112.0	Two steps, 눈을 떠 봐	Two steps, open your eyes	Two steps 目を開けて	Two steps，睁开眼睛
+112.4~115.6	이제는 멈추지 않아	We're not stopping anymore	もう立ち止まらない	从今以后不再停下
+116.0~121.6	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
+122.9~126.1	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+126.3~129.3	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
+130.0~132.8	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
+133.6~137.9	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+138.1~141.3	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+141.5~144.8	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
+145.1~148.5	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
+148.7~153.8	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
+154.4~157.4	혼자였다면 몰랐을 거야	Alone, I never would have known	ひとりなら知らなかった	如果只有我，永远不会知道
+158.1~161.2	내 목소리가 이렇게 큰지	Just how big my voice could be	私の声がこんなに大きいこと	原来我的声音这么响亮
+161.9~164.5	네가 내 곁에 있어 줘서	Because you stayed here by my side	君がそばにいてくれたから	因为有你陪在我身边
+164.8~169.0	나는 나를 사랑하게 됐어	I have learned to love myself	私は私を好きになれた	我学会了爱自己
+169.8~173.0	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+173.2~176.6	온 세상이 함께 부르는 노래	A song the whole world sings along	世界中が一緒に歌う歌	全世界一起唱的歌
+177.0~180.0	더는 숨길 것이 없잖아	There's nothing left for us to hide	もう隠すものなんてない	再没有什么需要隐藏
+180.4~184.8	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+185.0~188.2	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+188.4~191.7	너와 나의 꿈이 하늘이 돼	Your dream and mine become the sky	君と私の夢が空になる	你和我的梦想化作天空
+192.3~195.5	영원히 울려 퍼질 이 맘	This heart will ring forevermore	永遠に響きわたるこの心	这颗心将永远回响
+195.9~202.0	별보다 크게, here we are	Louder than stars, here we are	星よりも大きく here we are	比星星更响亮，here we are
