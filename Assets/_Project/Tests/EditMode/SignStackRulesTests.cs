@@ -51,5 +51,20 @@ namespace BrambleSong.Tests
             SignStackRules.Resolve(cx, bottom, new[] { 80f, 80f }, 15f, new[] { false, true }, 0f, 960f, 2f, left);
             Assert.AreEqual(200f, bottom[1]);
         }
+
+        /// <summary>화면 왼쪽으로 당겨진 공방 이름표가 "목동 Lv" 칸을 덮던 버그. 떨어져 있는 이름표는 그대로 보인다.</summary>
+        [Test]
+        public void SignUnderHudPanelRests()
+        {
+            var hud = new ScreenZones();
+            hud.Add(14, 80, 390, 50, ScreenZones.HudGroup, false);
+            var left = new[] { 6f, 600f };
+            var bottom = new[] { 106f, 106f };
+            var width = new[] { 346f, 300f };
+            var active = new[] { true, true };
+            SignStackRules.HideUnderHud(hud, left, bottom, width, 36, active);
+            Assert.IsFalse(active[0]);
+            Assert.IsTrue(active[1]);
+        }
     }
 }
