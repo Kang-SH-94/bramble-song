@@ -124,5 +124,14 @@ namespace BrambleSong.Tests
             Assert.AreEqual(BounceWalkRules.At(1, false).Up, BounceWalkRules.At(5, false).Up);
             Assert.AreEqual(BounceWalkRules.At(3, false).ScaleY, BounceWalkRules.At(-1, false).ScaleY);
         }
+
+        [Test]
+        public void EveryGladePropKindHasNewArt()
+        {
+            // 숲속 빈터가 놓는 물건(HabitatWorld: 나무·바위·갈대·꽃, 덤불)은 모두 새 그림이 있어야 옛 픽셀 그림이 섞이지 않는다
+            // (12-22 막힘 확인 때 갈대 51개가 옛 그림으로 남은 것을 찾음).
+            foreach (var part in new[] { "tree", "rock", "reed", "flowers", "bush" })
+                Assert.IsNotNull(NewArtRules.AtlasKey("habitat.glade." + part, Has), part);
+        }
     }
 }
