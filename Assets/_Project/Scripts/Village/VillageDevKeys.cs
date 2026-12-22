@@ -36,6 +36,14 @@ namespace BrambleSong.Village
                 if (ForceJam != null) ForceJam();
                 return;
             }
+            if (k.f9Key.wasPressedThisFrame)
+            {
+                // 폭풍매 퀘스트를 소문부터: 진행을 지우고 소소가 말할 레벨까지 올린다.
+                StormQuestRules.RestartForTest(root.Save);
+                root.StoreSave();
+                if (Toast != null) Toast(VillageText.Get("village.dev.storm", "[개발용] 폭풍매 퀘스트를 처음부터: 우체부 소소에게 말을 걸어 보세요"));
+                return;
+            }
             if (!k.f5Key.wasPressedThisFrame) return;
             root.Save.Coins += coins;
             for (int i = 0; i < CraftMaterials.Count; i++) root.Save.AddMaterial((CraftMaterial)i, materials);

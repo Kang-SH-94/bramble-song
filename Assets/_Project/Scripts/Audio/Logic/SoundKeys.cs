@@ -113,6 +113,10 @@ namespace BrambleSong.Logic.Sound
         public const string ItemGet = "item.get";
         public const string Door = "door";                        // 건물 들어가기·나오기
 
+        // 폭풍매 퀘스트
+        public const string StormThunder = "storm.thunder";       // 멀리서 구르는 낮은 천둥
+        public const string StormWing = "storm.wing";             // 큰 날개가 바람을 가르는 소리
+
         // 지도
         public const string MapSelect = "map.select";
         public const string MapTravel = "map.travel";
@@ -123,6 +127,7 @@ namespace BrambleSong.Logic.Sound
         public const string AmbSwamp = "amb.swamp";
         public const string AmbCave = "amb.cave";
         public const string AmbRain = "amb.rain";
+        public const string AmbStorm = "amb.storm";               // 폭풍(센 바람과 비)
         public const string AmbNight = "amb.night";
         public const string AmbVillage = "amb.village";
 

@@ -139,6 +139,20 @@ namespace BrambleSong.Logic.Sound
             yield return Tonal(SoundKeys.BattleCheer, 0.34, 0.3, Voice.Flute, "G5:.08 B5:.08 D6:.3");
             yield return Tonal(SoundKeys.BattleCompanionDown, 0.34, 0.3, Voice.Marimba, "E4:.18 C4:.18 A3:.5");
 
+            // ---------- 폭풍 ----------
+            // 천둥: 갈라지는 날카로운 소리 없이 낮게 구르기만 한다(놀라게 하지 않기, 귀 피로 규칙).
+            yield return Custom(SoundKeys.StormThunder, b =>
+            {
+                Fx.Noise(b, 0, 2.6, 150, 70, 1.1, 1f, 0.12, 401, 0.2f, true);
+                Fx.Noise(b, 0.45, 2.0, 110, 60, 1.1, 0.8f, 0.2, 402, 0.2f, true);
+                Fx.Tone(b, 0.05, 1.6, 62, 38, 0.5f, 2.2, 0.1);
+            }, 3.0, 0.35f, 0.36f);
+            yield return Custom(SoundKeys.StormWing, b =>
+            {
+                Fx.Noise(b, 0, 0.45, 420, 900, 1.4, 0.8f, 0.2, 403);
+                Fx.Noise(b, 0.4, 0.55, 800, 320, 1.4, 1f, 0.15, 404);
+            }, 1.1, 0.15f, 0.3f);
+
             // ---------- 마을, 목장 ----------
             yield return Custom(SoundKeys.BuildHammer, b =>
             {

@@ -154,7 +154,13 @@ namespace BrambleSong.Village
         /// <summary>노트 길 칸(장 유리 안쪽). 양옆 무대 창도 이 칸을 보고 장 바깥에 놓는다.</summary>
         private Rect LanesRect(Rect view, float s)
         {
-            int keys = concert.KeyCount;
+            return LanesRect(concert, view, s);
+        }
+
+        /// <summary>같은 칸을 이벤트 공연의 창(StormConcertHud)도 읽는다: 장과 겹치지 않게 바깥에 놓는다.</summary>
+        public static Rect LanesRect(BandConcert c, Rect view, float s)
+        {
+            int keys = c.KeyCount;
             float colW = (keys > 4 ? LaneWidthWide : LaneWidth4) * s;
             float w = colW * keys + BandLaneLayout.TotalGap(keys) * s; // 6·8키는 두 손 사이 틈만큼 넓다
             float top = view.y + LanesTop * s;

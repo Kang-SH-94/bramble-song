@@ -64,6 +64,22 @@ namespace BrambleSong.Logic.Sound
                     Fx.Noise(ev, t, 0.012, 2500 + rng.Next01() * 2000, 2000, 2, 0.15f, 0.001, 100u + (uint)i);
                 }
             });
+            // 폭풍: 낮게 웅웅대는 바람(천천히 세졌다 약해짐)에 굵은 빗소리. 높은 쉭 소리는 작게 둔다(귀 피로 규칙).
+            yield return Amb(SoundKeys.AmbStorm, -27, 0.3f, (bed, ev, rng) =>
+            {
+                double len = bed.Length / (double)SoundMath.SampleRate;
+                Fx.Noise(bed, 0, len, 2400, 2400, 0.7, 0.45f, 1.0, 31);
+                Fx.Noise(bed, 0, len, 700, 700, 0.7, 0.5f, 1.0, 32);
+                Flatten(bed);
+                // 휘몰아치는 바람: 높이가 오르내리는 대역 소음을 엇갈려 겹친다.
+                for (int i = 0; i < 7; i++)
+                {
+                    double t = i * LoopSeconds / 7 + rng.Next01() * 1.5;
+                    double f = 260 + rng.Next01() * 160;
+                    Fx.Noise(ev, t, 2.6, f, f * 1.7, 5, 0.5f, 1.2, 300u + (uint)i);
+                    Fx.Noise(ev, t + 1.6, 2.4, f * 1.6, f * 0.8, 5, 0.4f, 0.8, 320u + (uint)i);
+                }
+            });
             yield return Amb(SoundKeys.AmbNight, -35, 0.3f, (bed, ev, rng) =>
             {
                 Wind(bed, 350, 0.5f, 8);

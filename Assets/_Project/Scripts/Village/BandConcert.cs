@@ -128,6 +128,8 @@ namespace BrambleSong.Village
         public bool Practice { get; private set; }
         /// <summary>연습 구간 시작 시각(곡 시작부터 초). 공연이면 0. "준비…"는 이 시각 전에 보인다.</summary>
         public double StartTime { get; private set; }
+        /// <summary>곡이 얼마나 지났는지 0~1(이벤트 공연 창의 비바람 세기).</summary>
+        public double Progress { get { return endTime > 0 ? Math.Max(0, Math.Min(1, SongTime / endTime)) : 0; } }
         private int practiceFrom = 1, practiceTo = 1;
         private bool practiceLoop;
         private int firstStep, endStep;
@@ -159,6 +161,7 @@ namespace BrambleSong.Village
         /// <summary>흔적 우두머리 보스전 2단계 판이면 true. 무대 라비는 함께 온 동료 + 우두머리, 기록·보상·결과창이 없다.</summary>
         public bool BossMode { get; private set; }
         private readonly List<MonsterInstance> bossMembers = new List<MonsterInstance>();
+        private int bossKeys;
         /// <summary>보스 판 곡이 끝났다(인자: 놓쳐서 멈췄는지). 서식지(HabitatController)가 기세를 따져 이기고 지는 것을 정한다.</summary>
         public Action<bool> BossFinished;
         /// <summary>보스 판이 중간에 멈췄다(일시정지·Esc). 서식지는 2단계 시작 전으로 돌아간다.</summary>
@@ -170,6 +173,15 @@ namespace BrambleSong.Village
         /// </summary>
         public bool BeginBoss(BandSongId id, BandDifficulty difficulty, List<MonsterInstance> members)
         {
+            return BeginBoss(id, difficulty, members, 0);
+        }
+
+        /// <summary>
+        /// 키 수가 정해진 이벤트 공연(폭풍 공연은 4키 보통). keys가 0이면 무대에서 고른 키 수. id는 언어 버전이어도 그대로 튼다.
+        /// </summary>
+        public bool BeginBoss(BandSongId id, BandDifficulty difficulty, List<MonsterInstance> members, int keys)
+        {
+            bossKeys = keys;
             Practice = false;
             BossMode = true;
             bossMembers.Clear();
@@ -184,7 +196,8 @@ namespace BrambleSong.Village
             var save = ctx.Save;
             BandRules.Normalize(save);
             // 언어 버전이 있는 곡이면 여기서 실제로 틀 버전으로 바꾼다. 모든 공연·연습이 지나는 한 곳이라 새 길도 빠뜨리지 않는다.
-            id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current);
+            // 이벤트 공연은 부르는 쪽이 곡을 정해 준다: 잠긴 곡·안 고른 언어를 저장에 적지 않게 건너뛴다.
+            if (!BossMode) id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current);
             if (!BossMode && BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
             songId = id;
             Song = BandSongBook.Get(id);
@@ -220,7 +233,7 @@ namespace BrambleSong.Village
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
             // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 노트가 내려오는 시간 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
             // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
-            int keyPick = save.BandKeyPick;
+            int keyPick = BossMode && bossKeys > 0 ? bossKeys : save.BandKeyPick;
             BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, firstStep * stepSec, ApproachSeconds,
                 Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];

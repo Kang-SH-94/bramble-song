@@ -187,6 +187,13 @@ namespace BrambleSong.Logic
             return st;
         }
 
+        /// <summary>이 언어로 부르는 버전. 그 언어 파일이 없으면 표의 맨 앞 버전, 파일이 하나도 없으면 바탕 곡. 저장은 건드리지 않는다.</summary>
+        public static BandSongId ForLanguage(BandSongId song, Language language, IList<BandSongVersion> have)
+        {
+            var root = BaseOf(song);
+            return HasAny(root, have) ? First(root, language, have) : root;
+        }
+
         /// <summary>처음 나올 버전: 게임 언어와 같은 것, 없으면 표의 맨 앞(한국어).</summary>
         private static BandSongId First(BandSongId root, Language language, IList<BandSongVersion> have)
         {

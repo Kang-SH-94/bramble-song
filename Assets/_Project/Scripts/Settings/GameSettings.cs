@@ -36,6 +36,7 @@ namespace BrambleSong.Settings
         }
 
         public static bool ScreenShake { get { return Data.ScreenShake; } }
+        public static bool LightningFlash { get { return Data.LightningFlash; } }
         public static int AudioOffsetMs { get { return Data.AudioOffsetMs; } }
 
         /// <summary>배경음 크기(0~1). 전체 음량은 AudioListener.volume에 이미 들어가 있으니 곱하지 않는다.</summary>

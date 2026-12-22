@@ -22,6 +22,8 @@ namespace BrambleSong.Logic
         /// <summary>두 번째 괴물(특별 궁합 짝 귀띔). 없으면 null.</summary>
         public string Monster2;
         public int Number;
+        /// <summary>괴물 없이 서식지만 말할 때 {1}에 넣을 서식지(폭풍 소식). 없으면 null.</summary>
+        public HabitatId? Habitat;
         /// <summary>사연이면 몇 번째 사연(0~2), 아니면 -1. 화면이 말한 뒤 MarkStoryHeard로 "들었음"을 적는다.</summary>
         public int StoryPart;
     }
@@ -133,9 +135,15 @@ namespace BrambleSong.Logic
         {
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            // 폭풍매 퀘스트(StormQuestRules): 새 소식이면 맨 앞, 되새김이면 다른 귀띔 뒤.
+            bool stormFirst;
+            string storm = StormQuestRules.SosoLine(save, out stormFirst);
+            var stormLine = new NeighborLine { Key = storm, Habitat = StormQuestRules.LineHabitat(save), Number = System.Math.Max(0, StormQuestRules.DaysToStorm(save)), StoryPart = -1 };
+            if (storm != null && stormFirst) lines.Add(stormLine);
             if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready, StoryPart = -1 });
             if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here", StoryPart = -1 });
             else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day), StoryPart = -1 });
+            if (storm != null && !stormFirst) lines.Add(stormLine);
         }
 
         /// <summary>사연이 열리는 마음(♥) 수. 사연 0·1·2가 차례로 ♥1·3·5에 열린다(선물 ♥3·6·9와 엇갈려 친해지는 내내 무언가가 생긴다).</summary>

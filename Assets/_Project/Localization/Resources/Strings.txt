@@ -68,6 +68,8 @@ options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	�
 options.audio_offset.help	눈을 감고 소리만 듣고 박에 맞춰 [{0}]를 16번 누르세요. 가운데 값으로 맞춰 줘요	Close your eyes and press [{0}] on each beat you hear, 16 times	目を閉じて音だけを聞き、拍に合わせて[{0}]を16回押してください	闭上眼睛只听声音，跟着节拍按 [{0}] 16 次
 options.audio_offset.result	권장 값 {0} ms. [{1}] 적용	Suggested {0} ms. [{1}] Apply	おすすめ {0} ms。[{1}] 適用	建议 {0} ms。[{1}] 应用
 options.screen_shake	화면 흔들림	Screen Shake	画面の揺れ	画面震动
+options.lightning	번개 빛	Lightning Glow	稲光	闪电光
+options.lightning.note	폭풍 때 화면이 부드럽게 밝아져요. 끄면 비바람과 천둥만 남아요	Soft glow during storms. Off keeps rain and thunder	嵐のときのやわらかい光。オフでも雨と雷の音は残ります	暴风雨时画面会柔和变亮。关闭后只保留风雨和雷声
 options.language	언어	Language	言語	语言
 options.back	돌아가기	Back	戻る	返回
 options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默认
@@ -1613,6 +1615,42 @@ neighbor.miru.star.note	할머니의 관측 노트예요! "언젠가 미루도 �
 neighbor.miru.star.legend_ranch	별 조각이네요! 전설에 "작은 빛을 단 라비가 별자리 노래로 길을 열었다"래요. 어, 목장에서 노래가!	A star fragment! Legend says "a Labi with little lights sang open the way." Listen, the ranch is singing!	星のかけらね！伝説では「小さな光のラビが星座の歌で道を開いた」って。あれ？牧場から歌が聞こえる！	是星星碎片！传说"带着小光点的拉比用星座之歌打开了道路"。哎？牧场那边传来了歌声！
 neighbor.miru.star.remind	"작은 빛을 몸에 단 라비"…… 그런 라비와 마음이 통하면 별자리 노래를 알게 될지도 몰라요.	"A Labi carrying little lights"... If you win its heart, maybe it will teach you the constellation song.	「小さな光をまとったラビ」……そんなラビと心が通じたら、星座の歌がわかるかも。	"身上带着小光点的拉比"……要是和它心意相通，也许就能学会星座之歌。
 neighbor.miru.star.after	별빛 숲에 다녀왔다고요? 할머니가 평생 보고 싶어 했던 곳이에요. 별똥별 밤이 오면 또 가 봐요.	You went to the Starlit Woods? Grandma always longed to see them. Go again when stars fall.	星明かりの森に行ったの？おばあちゃんが一生見たがっていた場所よ。流れ星の夜が来たらまた行ってみて。	你去过星光森林了？那是奶奶一辈子都想去的地方。等流星之夜再去看看吧。
+neighbor.soso.storm.rumor	폭풍 속에서 노래하는 큰 새를 봤어요! 빈터와 샘가, 늪 위로 날아갔는데, 깃털이 떨어졌을지도 몰라요.	I saw a huge bird singing in a storm! It flew over the glade, spring and swamp. Maybe it dropped feathers.	嵐の中で歌う大きな鳥を見ました！空き地と泉と沼の上を飛んでいったから、羽根が落ちているかも。	我看见一只在暴风雨里唱歌的大鸟！它飞过空地、泉边和沼泽，说不定掉了羽毛。
+neighbor.soso.storm.feather	그 새의 깃털, {1}에는 아직 안 가 봤죠? 큰 그림자가 지나가면 땅을 잘 봐요.	That bird's feathers... have you tried {1} yet? If a big shadow passes, watch the ground.	あの鳥の羽根、{1}はまだですよね？大きな影が通ったら地面をよく見て。	那只鸟的羽毛，{1}还没去找吧？有大影子掠过时，留意地面。
+neighbor.soso.storm.bell	깃털을 다 모았네요! 악기 공방에서 폭풍 방울을 만들면 폭풍이 오는 곳을 알 수 있대요.	You found all the feathers! Make a Storm Bell at the workshop and it will tell you where storms come.	羽根が全部そろいましたね！楽器工房で嵐の鈴を作れば、嵐の来る場所がわかるそうです。	羽毛都集齐了！在乐器工坊做个风暴铃，就能知道暴风雨会来哪里。
+neighbor.soso.storm.today	방울 소리 들었어요? 오늘 {1}에 폭풍이 온대요. 그 새도 폭풍을 쫓아올 거예요!	Did you hear the bell? A storm is coming to {1} today. That bird will chase it there!	鈴の音、聞こえました？今日は{1}に嵐が来るそうです。あの鳥も嵐を追ってきますよ！	听见铃声了吗？今天{1}会有暴风雨。那只鸟也会追着风暴来的！
+neighbor.soso.storm.wait	하늘을 보니 다음 폭풍은 {3}일 뒤쯤이에요. 방울이 울리면 바로 나가 봐요.	By the look of the sky, the next storm is about {3} day(s) away. When the bell rings, head out.	空を見ると、次の嵐は{3}日後くらい。鈴が鳴ったらすぐ出かけてみて。	看天色，下次暴风雨大约在{3}天后。铃一响就出门看看吧。
+storm.bell.name	폭풍 방울	Storm Bell	嵐の鈴	风暴铃
+storm.bell.desc	폭풍이 오는 날과 서식지를 알려 줘요	Tells when and where a storm comes	嵐の来る日と場所を教えてくれる	告知暴风雨到来的日子和地点
+storm.bell.feathers	깃털 {0}/{1}	Feathers {0}/{1}	羽根 {0}/{1}	羽毛 {0}/{1}
+storm.bell.crafted	폭풍 방울을 만들었어요! 벌써 울려요: 오늘 {0}에 폭풍이 와요	You made the Storm Bell! It is already ringing: a storm comes to {0} today	嵐の鈴を作りました！もう鳴っています：今日{0}に嵐が来ます	做好了风暴铃！它已经响了：今天{0}会有暴风雨
+storm.bell.crafted_wait	폭풍 방울을 만들었어요! 폭풍이 오는 날 울려서 알려 줘요	You made the Storm Bell! It will ring on the day a storm comes	嵐の鈴を作りました！嵐の日に鳴って知らせてくれます	做好了风暴铃！暴风雨来的那天它会响起
+storm.bell_rings	폭풍 방울이 울려요! 오늘 {0}에 폭풍이 와요	The Storm Bell is ringing! A storm comes to {0} today	嵐の鈴が鳴っています！今日{0}に嵐が来ます	风暴铃响了！今天{0}会有暴风雨
+storm.songs_opened	"폭풍 추격"의 새 노래가 열렸어요. 무대에서 골라 봐요	New versions of "Storm Chase" are open. Pick one at the stage	「嵐の追跡」の新しい歌が開きました。ステージで選んでみて	“风暴追击”的新版本开放了。去舞台选选看吧
+storm.say.wind	바람이 갑자기 거세져요.	The wind is suddenly picking up.	急に風が強くなってきました。	风突然变大了。
+storm.say.song	폭풍이 왔어요! 바람 속에 노랫소리가 섞여 들려요.	A storm! You hear singing mixed in the wind.	嵐です！風の中に歌声がまじっています。	暴风雨来了！风中夹杂着歌声。
+storm.say.what	방금 하늘에 뭐가 지나갔죠?	Did something just fly overhead?	今、空を何か通りました？	刚才天上飞过了什么？
+storm.say.hawk	{0}예요! 폭풍을 쫓아 여기까지 날아왔어요. 함께 노래하고 싶어 해요.	It's {0}! It chased the storm all the way here. It wants to sing with you.	{0}です！嵐を追ってここまで飛んできました。一緒に歌いたいようです。	是{0}！它追着暴风雨飞到了这里，想和你一起唱歌。
+storm.say.feather	커다란 깃털이 떨어졌어요.	A large feather has fallen.	大きな羽根が落ちました。	掉下了一根大羽毛。
+storm.feather_got	폭풍매 깃털 {0}/{1}. 다른 서식지에도 떨어져 있을지 몰라요.	Stormhawk feather {0}/{1}. There may be more in other habitats.	アラシタカの羽根 {0}/{1}。ほかのすみかにも落ちているかも。	风暴鹰的羽毛 {0}/{1}。别的栖息地可能也有。
+storm.feather_all	폭풍매 깃털 {0}/{1}. 다 모았어요! 악기 공방에서 폭풍 방울을 만들어요.	Stormhawk feathers {0}/{1}. All found! Make a Storm Bell at the workshop.	アラシタカの羽根 {0}/{1}。全部そろいました！楽器工房で嵐の鈴を作ろう。	风暴鹰的羽毛 {0}/{1}。集齐了！去乐器工坊做风暴铃吧。
+storm.prompt.concert	폭풍 공연 시작하기	Start the storm concert	嵐の演奏を始める	开始风暴演出
+storm.prompt.feather	깃털 줍기	Pick up the feather	羽根を拾う	捡起羽毛
+storm.not_ready	바람이 너무 세요. 잠깐 뒤에 다시 불러 봐요.	The wind is too strong. Try again in a moment.	風が強すぎます。少ししてからもう一度。	风太大了，稍后再试试吧。
+storm.stopped	폭풍매가 기다리고 있어요. 다시 말을 걸면 처음부터 공연해요.	The hawk is waiting. Talk to it again to play from the start.	待ってくれています。もう一度話しかけると最初から演奏します。	它还在等你。再次搭话就从头开始演出。
+storm.lost	{0}가 폭풍을 따라 날아갔어요. 다음 폭풍 때 또 만나요.	{0} flew off after the storm. You will meet again at the next one.	{0}は嵐を追って飛んでいきました。次の嵐でまた会えます。	{0}追着暴风雨飞走了。下次暴风雨时还会再见。
+storm.cleared	폭풍이 걷혔어요! 바람에 실려 온 노래 "폭풍 추격"을 모두 배웠어요.	The storm has cleared! You learned every version of "Storm Chase" carried on the wind.	嵐が晴れました！風が運んできた歌「嵐の追跡」をすべて覚えました。	暴风雨散去了！你学会了随风而来的歌曲“风暴追击”的所有版本。
+storm.concert.stage	폭풍 무대	Storm Stage	嵐のステージ	风暴舞台
+storm.concert.heart	{0}의 마음 {1}/{2}	{0}'s heart {1}/{2}	{0}の心 {1}/{2}	{0}的心 {1}/{2}
+storm.concert.heart_full	{0}가 마음을 열었어요!	{0} opened its heart!	{0}が心を開きました！	{0}敞开了心扉！
+map.slot_storm	지금은 {0}. 폭풍 방울이 울려요: 오늘 {1}에 폭풍이 와요.	It is {0}. The Storm Bell is ringing: a storm comes to {1} today.	今は{0}。嵐の鈴が鳴っています：今日{1}に嵐が来ます。	现在是{0}。风暴铃响了：今天{1}会有暴风雨。
+village.dev.storm	[개발용] 폭풍매 퀘스트를 처음부터: 우체부 소소에게 말을 걸어 보세요	[Dev] Stormhawk quest restarted: talk to Soso	[開発用] アラシタカのクエストを最初から：ソソに話しかけて	[开发用] 风暴鹰任务重新开始：去和苏苏说话
+quest.storm.title	폭풍을 쫓는 새	The Bird That Chases Storms	嵐を追う鳥	追逐暴风的鸟
+quest.storm.todo.feather	{0}에서 큰 그림자가 떨어뜨린 깃털을 찾아요 ({1}/{2})	Find the feather dropped by the big shadow in {0} ({1}/{2})	{0}で大きな影が落とした羽根を探そう ({1}/{2})	在{0}寻找大影子掉落的羽毛 ({1}/{2})
+quest.storm.todo.bell	악기 공방에서 폭풍 방울을 만들어요	Make a Storm Bell at the workshop	楽器工房で嵐の鈴を作ろう	在乐器工坊制作风暴铃
+quest.storm.todo.wait	폭풍이 오기를 기다려요 ({1}일 남음)	Wait for the storm ({1} day(s) left)	嵐を待とう (あと{1}日)	等待暴风雨 (还有{1}天)
+quest.storm.todo.concert	오늘 {0}에 폭풍이 와요. 폭풍매와 함께 공연해요	A storm comes to {0} today. Perform with the Stormhawk	今日{0}に嵐が来ます。一緒に演奏しよう	今天{0}会有暴风雨。和风暴鹰一起演出吧
+quest.storm.done	폭풍매와 친구가 됐어요	You befriended the Stormhawk	アラシタカと友だちになりました	和风暴鹰成为了朋友
 monster.ladybug.name	별가루무당벌레	Stardust Ladybug	ホシコナテントウ	星尘瓢虫
 monster.ladybug.desc	남색 등딱지에 금빛 별점이 박힌 작은 무당벌레예요.\n밤이 되면 등의 별점이 하나씩 반짝여요.	A little ladybug with golden star dots on a navy shell.\nAt night the dots on its back twinkle one by one.	紺色の背中に金色の星の点があるテントウムシ。\n夜になると背中の星が一つずつまたたきます。	藏青色背壳上点缀着金色星点的小瓢虫。\n入夜后，背上的星点会一颗颗闪烁。
 monster.ladybug.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
