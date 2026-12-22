@@ -43,6 +43,20 @@ namespace BrambleSong.UI
         private readonly List<BandCombo> previewCombos = new List<BandCombo>();
         private string comboLine;
 
+        // 고를 곡: 언어 버전이 있는 곡은 버전마다 한 줄(무대 창과 달리 바로 비교해 쳐 볼 수 있게).
+        private static BandSongId[] BuildSongs()
+        {
+            var list = new List<BandSongId>();
+            foreach (var id in BandSongBook.Order)
+            {
+                int before = list.Count;
+                foreach (var v in BandSongVersions.Ready) if (v.Base == id) list.Add(v.Id);
+                if (list.Count == before) list.Add(id);
+            }
+            return list.ToArray();
+        }
+
+        private readonly BandSongId[] songs = BuildSongs();
         private int song, difficulty = (int)BandDifficulty.Normal, lineup, noteSpeed = BandNoteSpeed.Normal, mods;
         private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
         private readonly string[] rowText = new string[RowCount];
@@ -175,7 +189,7 @@ namespace BrambleSong.UI
             previewMembers.Clear();
             for (int i = 0; i < seatSpecies.Length; i++)
                 if (seatSpecies[i] != null) previewMembers.Add(new MonsterInstance { Id = i + 1, SpeciesId = seatSpecies[i] });
-            BandRules.Combos(previewMembers, BandSongBook.Order[song], previewCombos);
+            BandRules.Combos(previewMembers, songs[song], previewCombos);
             var sb = new System.Text.StringBuilder(Loc.Get("dev.bandtest.combos"));
             sb.Append(": ");
             if (previewCombos.Count == 0) sb.Append(Loc.Get("dev.bandtest.no_combo"));
@@ -190,7 +204,7 @@ namespace BrambleSong.UI
         // 고를 때(키를 누를 때)만 만드는 글이라 매 프레임 할당이 아니다.
         private void RowText(int i)
         {
-            if (i == RowSong) rowText[i] = Loc.Get("dev.bandtest.song") + "   ◀ " + StagePanel.SongName(BandSongBook.Order[song]) + " ▶";
+            if (i == RowSong) rowText[i] = Loc.Get("dev.bandtest.song") + "   ◀ " + StagePanel.SongName(songs[song]) + " ▶";
             else if (i == RowDifficulty)
                 rowText[i] = Loc.Get("dev.bandtest.difficulty") + "   ◀ " + StagePanel.DifficultyName((BandDifficulty)difficulty) + " ▶";
             else if (i == RowKeys)
@@ -287,7 +301,7 @@ namespace BrambleSong.UI
                 if (next >= 0 && next < ItemCount) { Cursor.Set(next); UiAudio.Play(UiSfx.Move); }
                 return;
             }
-            if (index == RowSong) song = Wrap(song + direction, BandSongBook.Order.Length);
+            if (index == RowSong) song = Wrap(song + direction, songs.Length);
             else if (index == RowDifficulty) { difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount); RowText(RowKeys); } // "난이도대로 (6키)" 글도 바뀐다
             else if (index == RowKeys) keyPick = Wrap(keyPick + direction, BandChart.KeyPicks.Length);
             else if (index == RowLineup)
@@ -362,7 +376,7 @@ namespace BrambleSong.UI
             var save = ctx.TestSave;
             BuildLineup(save, seatSpecies);
             if (save.BandSeats.Count == 0) { UiAudio.Play(UiSfx.Denied); return; } // 자리가 모두 비었다
-            var id = BandSongBook.Order[song];
+            var id = songs[song];
             var s = BandSongBook.Get(id);
             if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
             BandSongUnlocks.OpenAllForTest(save); // 테스트 메뉴는 모든 곡을 칠 수 있어야 한다(궁합으로 잠긴 곡 포함)

@@ -158,12 +158,19 @@ namespace BrambleSong.Village
             }
         }
 
+        // 노래 언어 칸(BandSongVersions). 비어 있으면 칸을 그리지 않는다.
+        private readonly List<BandSongId> versionIds = new List<BandSongId>();
+        private readonly List<string> versionLabels = new List<string>();
+        private string versionTitle;
+        private float VersionH { get { return versionIds.Count > 0 ? KeySecH + InnerGap : 0; } }
+
         private BandSongId SelectedSong
         {
             get
             {
                 var id = (BandSongId)Ctx.Save.BandSong;
-                return System.Array.IndexOf(BandSongBook.Order, id) >= 0 && BandSongBook.IsUnlocked(Ctx.Save, id) ? id : BandSongId.Village;
+                if (System.Array.IndexOf(BandSongBook.Order, id) < 0 || !BandSongBook.IsUnlocked(Ctx.Save, id)) return BandSongId.Village;
+                return BandSongVersions.Ensure(Ctx.Save, id, BrambleSong.Localization.Loc.Current); // 언어 버전이 있으면 고른 버전
             }
         }
 
@@ -180,6 +187,7 @@ namespace BrambleSong.Village
             now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + (save.BandPracticeLoop ? 1 : 0);
             now = now * 31 + BandSongStyleRules.MutedMask(save, (BandSongId)save.BandSong); // 꾸미기를 바꾸면 다시 만든다
             for (int p = 0; p < BandRules.PartCount; p++) now = now * 7 + BandSongStyleRules.Tone(save, (BandSongId)save.BandSong, (BandPart)p);
+            foreach (var v in save.BandSongVersions) now = (now * 31 + v.Picked) * 31 + v.Opened.Count; // 노래 언어를 바꾸거나 새로 열면 다시 만든다
             if (now == stamp) return;
             stamp = now;
             BandRules.Normalize(save);
@@ -246,6 +254,12 @@ namespace BrambleSong.Village
                 ? VillageText.Get("band.mod.none", "켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요")
                 : VillageText.Format("band.mod.line", "보상 ×{0} · S 이상이면 금빛 기운 알 {1}%", BandModifiers.Multiplier(mods).ToString("0.00"),
                     Mathf.RoundToInt((float)(BandModifiers.GoldenEggChance(mods, BandRank.S) * 100)));
+
+            // 노래 언어: 둘 이상 열린 곡에서만 칸이 생긴다. 안 열린 언어는 자물쇠로 보여 준다.
+            BandSongVersions.Choices(save, song, BandSongVersions.Ready, versionIds);
+            versionTitle = VillageText.Get("band.version.title", "노래 언어 · 깨면 다음 언어가 열려요");
+            versionLabels.Clear();
+            foreach (var v in versionIds) versionLabels.Add(LanguageName(BandSongVersions.LanguageOf(v).Value));
 
             RebuildStyle(save, song);
             helpText = VillageText.Get("band.help", "라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요");
@@ -353,7 +367,7 @@ namespace BrambleSong.Village
         private const float ConcertColW = 196;
         private const float SongRowH = 23;
         private static float SongSecH { get { return 10 + SongRows * SongRowH + 4; } }
-        private static float LeftColumnH { get { return SongSecH + InnerGap + DiffSecH + InnerGap + KeySecH + InnerGap + KeySecH + InnerGap + ModSecH; } }
+        private float LeftColumnH { get { return SongSecH + InnerGap + VersionH + DiffSecH + InnerGap + KeySecH + InnerGap + KeySecH + InnerGap + ModSecH; } }
         private float RanchSecH { get { return Ctx.Save.Ranch.Count == 0 ? 36 : 12 + ((Ctx.Save.Ranch.Count + RanchCols - 1) / RanchCols) * (RanchCardH + 4); } }
         private float BandTabHeight() { return 2 + HelpH + SeatSecH + SecGap + LeftColumnH + SecGap + RanchSecH + 6; }
 
@@ -492,7 +506,7 @@ namespace BrambleSong.Village
             // 곡 고르기: 열린 곡 = 나무색, 고른 곡 = 금빛, 잠긴 곡 = 회색 + 자물쇠
             StageGui.Section(new Rect(x, y, lw, SongSecH * s), secSongs, UiSkin.Accent, "icon.flute");
             float bw = (lw - 16 * s - 4 * s * (SongCols - 1)) / SongCols;
-            var selected = SelectedSong;
+            var selected = BandSongVersions.BaseOf(SelectedSong);
             for (int i = 0; i < songLabels.Length; i++)
             {
                 var id = BandSongBook.Order[i];
@@ -506,6 +520,27 @@ namespace BrambleSong.Village
                 }
             }
             y += (SongSecH + InnerGap) * s;
+
+            // 노래 언어(폭풍 추격처럼 버전이 있는 곡만): 고른 것 = 금빛, 아직 안 열린 언어 = 회색 + 자물쇠
+            if (versionIds.Count > 0)
+            {
+                StageGui.Section(new Rect(x, y, lw, KeySecH * s), versionTitle, UiSkin.Accent, "icon.flute");
+                float vw = (lw - 16 * s - 4 * s * (versionIds.Count - 1)) / versionIds.Count;
+                var version = SelectedSong;
+                for (int i = 0; i < versionIds.Count; i++)
+                {
+                    bool open = BandSongVersions.IsOpen(save, versionIds[i]);
+                    var br = new Rect(x + 8 * s + i * (vw + 4 * s), y + 10 * s, vw, 21 * s);
+                    var look = !open ? StageGui.Look.Locked : versionIds[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal;
+                    if (StageGui.Button(br, versionLabels[i], look, !playing) && BandSongVersions.Pick(save, versionIds[i]))
+                    {
+                        AudioService.PlaySfx(SoundKeys.UiToggle);
+                        Ctx.Commit();
+                        break; // 고르면 목록을 다시 만드니 이번 그리기는 여기서 멈춘다
+                    }
+                }
+                y += VersionH * s;
+            }
 
             // 난이도: 쉬움 초록 · 보통 파랑 · 어려움 주황 · 마스터 보라. 아랫줄에 키 수와 최고 랭크.
             StageGui.Section(new Rect(x, y, lw, DiffSecH * s), diffTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.keyboard");
@@ -816,6 +851,7 @@ namespace BrambleSong.Village
             {
                 var id = BandSongBook.Order[i];
                 recordOpen[i] = BandSongBook.IsUnlocked(save, id);
+                if (recordOpen[i]) id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current); // 기록은 버전마다 따로: 고른 버전을 보여 준다
                 recordSongNames[i] = recordOpen[i] ? SongName(id) : LockedLabel(save, id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
@@ -1341,7 +1377,21 @@ namespace BrambleSong.Village
             // 완성곡은 악보에 적힌 한국어 제목을 기본값으로 쓴다(곡이 늘 때마다 여기 고치지 않게).
             var score = BandScoreBook.Get(id);
             string ko = score != null ? score.TitleKo : id == BandSongId.Festival ? "마을 축제" : id == BandSongId.MoonLullaby ? "달빛 자장가" : id == BandSongId.ForestRun ? "숲길 달리기" : id == BandSongId.RainyTeahouse ? "비 오는 찻집" : id == BandSongId.Village ? "마을 노래" : id == BandSongId.Wind ? "바람" : id == BandSongId.Plenty ? "풍요" : id == BandSongId.Moon ? "달빛" : "메아리";
-            return VillageText.Get(song.NameKey, ko);
+            string name = VillageText.Get(song.NameKey, ko);
+            var language = BandSongVersions.LanguageOf(id);
+            return language.HasValue ? VillageText.Format("band.version.name", "{0} · {1}", name, LanguageName(language.Value)) : name;
+        }
+
+        /// <summary>노래 언어 이름(지금 게임 언어로 적는다).</summary>
+        private static string LanguageName(Language language)
+        {
+            switch (language)
+            {
+                case Language.English: return VillageText.Get("band.version.en", "영어");
+                case Language.Japanese: return VillageText.Get("band.version.ja", "일본어");
+                case Language.ChineseSimplified: return VillageText.Get("band.version.zh", "중국어");
+                default: return VillageText.Get("band.version.ko", "한국어");
+            }
         }
 
         public static string ModifierName(BandModifier m)

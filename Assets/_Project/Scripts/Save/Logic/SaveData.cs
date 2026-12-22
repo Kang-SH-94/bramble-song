@@ -285,6 +285,8 @@ namespace BrambleSong.Logic
         public List<int> FoundSpecialCombos = new List<int>();
         /// <summary>열린 완성곡 꾸미기(곡마다 끈 무대 반주 파트, BandSongStyleRules). 덧붙임 칸.</summary>
         public List<BandSongStyle> BandSongStyles = new List<BandSongStyle>();
+        /// <summary>노래 언어 버전이 있는 곡의 열린 버전과 고른 버전(BandSongVersions). 덧붙임 칸.</summary>
+        public List<BandSongVersionState> BandSongVersions = new List<BandSongVersionState>();
         /// <summary>동료가 연주에 신난 날(CompanionMusicRules). 동료마다 하루 한 번만 신나게 막는다. 덧붙임 칸.</summary>
         public int CompanionExcitedDay;
         /// <summary>CompanionExcitedDay에 신난 동료 Id. 날이 바뀌면 비운다. 덧붙임 칸.</summary>
@@ -386,6 +388,7 @@ namespace BrambleSong.Logic
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
+            if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
             // 노래 빠르기를 바꾸던 기능을 없앴다: 단계별 기록은 하나로 모으고, 없앤 도전 "빠르게"는 끈다.
             BrambleSong.Logic.BandRecords.MergeOldTempos(data.BandRecords);

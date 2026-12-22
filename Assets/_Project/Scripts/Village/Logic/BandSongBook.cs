@@ -9,7 +9,9 @@ using Unity.Scripting.LifecycleManagement;
 namespace BrambleSong.Logic
 {
     /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
-    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19, DawnRush = 20, NeonFirefly = 21, SkyHigh = 22 }
+    public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19, DawnRush = 20, NeonFirefly = 21, SkyHigh = 22,
+        // 폭풍 추격의 노래 언어 버전(BandSongVersions). 곡 목록(Order)에는 넣지 않는다.
+        StormChaseKorean = 23, StormChaseJapanese = 24, StormChaseChinese = 25, StormChaseEnglish = 26 }
 
     public sealed class BandSong
     {
@@ -31,7 +33,7 @@ namespace BrambleSong.Logic
         public double StepSeconds { get { return 60.0 / Bpm / BandSongBook.StepsPerBeat; } }
 
         private string nameKey;
-        public string NameKey { get { return nameKey ?? (nameKey = "band.song." + Id.ToString().ToLowerInvariant()); } }
+        public string NameKey { get { return nameKey ?? (nameKey = "band.song." + BandSongVersions.BaseOf(Id).ToString().ToLowerInvariant()); } }
     }
 
     public static class BandSongBook
@@ -60,6 +62,9 @@ namespace BrambleSong.Logic
         /// </summary>
         public static bool IsUnlocked(SaveData save, BandSongId id)
         {
+            // 언어 버전은 바탕 곡이 열려 있고 그 버전도 열려야 한다(BandSongVersions).
+            var root = BandSongVersions.BaseOf(id);
+            if (root != id) return BandSongVersions.IsOpen(save, id) && IsUnlocked(save, root);
             var song = Get(id);
             if (song.NeedsSong.HasValue && !save.KnownSongs.Contains((int)song.NeedsSong.Value)) return false;
             return BandSongUnlocks.IsOpenByCombos(save, id);
@@ -114,6 +119,9 @@ namespace BrambleSong.Logic
             map[BandSongId.NeonFirefly] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.NeonFirefly), BandSongId.NeonFirefly, BandPart.Sparkle);
             map[BandSongId.SkyHigh] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.SkyHigh), BandSongId.SkyHigh, BandPart.Rhythm);
             map[BandSongId.BrambleTheme] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.BrambleTheme), BandSongId.BrambleTheme, BandPart.Melody);
+            // 언어 버전: 바탕 곡과 살리는 파트가 같다(궁합이 언어에 따라 달라지지 않게).
+            foreach (var v in BandSongVersions.Ready)
+                map[v.Id] = BandScoreBook.ToBandSong(BandScoreBook.Get(v.Id), v.Id, map[v.Base].FeaturedPart);
             return map;
         }
 

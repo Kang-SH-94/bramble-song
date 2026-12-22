@@ -80,7 +80,8 @@ namespace BrambleSong.Logic
         public static bool Satisfies(BandWeeklyData w, BandResult result, IList<MonsterInstance> members, IList<BandCombo> combos)
         {
             if (w == null || result.Failed) return false;
-            if ((int)result.Song != w.Song || (int)result.Difficulty != w.Difficulty) return false;
+            if ((int)BandSongVersions.BaseOf(result.Song) != w.Song || // 의뢰는 바탕 곡으로 나온다: 어느 언어 버전으로 깨도 된다
+                 (int)result.Difficulty != w.Difficulty) return false;
             switch ((BandWeeklyCondition)w.Condition)
             {
                 case BandWeeklyCondition.RankAtLeast: return (int)result.Rank >= w.Param;

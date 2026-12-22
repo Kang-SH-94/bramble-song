@@ -996,6 +996,13 @@ band.seat.empty	빈 자리	Empty	空席	空位
 band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
 band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
 band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
+band.toast.new_version	다른 언어 노래가 열렸어요: {0}	New song language unlocked: {0}	別の言語の歌が開きました: {0}	新语言版本已解锁：{0}
+band.version.title	노래 언어 · 깨면 다음 언어가 열려요	Song language · Clear to open the next	歌の言語・クリアで次の言語が開きます	歌曲语言 · 通过后开放下一种
+band.version.name	{0} · {1}	{0} · {1}	{0}・{1}	{0} · {1}
+band.version.ko	한국어	Korean	韓国語	韩语
+band.version.ja	일본어	Japanese	日本語	日语
+band.version.zh	중국어	Chinese	中国語	中文
+band.version.en	영어	English	英語	英语
 band.song.village	마을 노래	Village	村の歌	村庄之歌
 band.song.wind	바람	Wind	風	风
 band.song.plenty	풍요	Plenty	実り	丰收

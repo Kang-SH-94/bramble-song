@@ -94,6 +94,7 @@ namespace BrambleSong.Logic
             if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
             foreach (var sp in Special)
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
+            BandSongVersions.OpenAllForTest(save);
         }
 
         /// <summary>이 라비 종이 들어 있는 특별 궁합. 없으면 null(한 종은 특별 궁합 하나에만 든다, 테스트 SpecialTableIsSound).</summary>
