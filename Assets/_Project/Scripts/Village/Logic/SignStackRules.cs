@@ -45,5 +45,15 @@ namespace BrambleSong.Logic
                 }
             }
         }
+
+        /// <summary>
+        /// HUD 칸(왼쪽 위 목동·목표·이야기 등)에 걸리는 이름표를 끈다. 화면 끝으로 당겨진 이름표가 "목동 Lv" 칸을 덮었다(사용자 지적, 12-22).
+        /// 이름표를 그리기 전에 부른다: 그린 뒤에는 이름표 자신도 HUD 칸으로 적혀 있다.
+        /// </summary>
+        public static void HideUnderHud(ScreenZones hud, float[] left, float[] bottom, float[] width, float height, bool[] active)
+        {
+            for (int i = 0; i < left.Length; i++)
+                if (active[i] && hud.Blocked(left[i], bottom[i] - height, width[i], height)) active[i] = false;
+        }
     }
 }

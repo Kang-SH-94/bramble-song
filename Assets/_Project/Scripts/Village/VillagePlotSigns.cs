@@ -3,6 +3,7 @@
 // 왜: 빈 터가 흙바닥일 뿐이라 테스트에서 "악기 사는 곳은 없어?"라는 질문이 나왔다. 악기는 악기 공방에서 만드는데, 공방 터가 그 자리인지 문 앞에 가야만 알 수 있었다.
 // 움직이지 않는 이름표다 (출구 표지만 살짝 움직여서 눈이 갈 곳을 하나로 둔다).
 // 자리: 이름표 아래 끝을 그 자리 그림의 위 끝 + 간격에 두고(SignStackRules), 서로 겹치면 위로 비키고 화면 끝에서는 안으로 당긴다.
+// HUD 칸(왼쪽 위 목동·목표 등)에 걸리는 이름표는 그 동안 그리지 않는다.
 // 예전에는 밑동 + 1.9타일에 띄워 공사 터 팻말 판과 겹쳐 보였다(사용자 지적, 12-18).
 using BrambleSong.Logic;
 using UnityEngine;
@@ -76,6 +77,7 @@ namespace BrambleSong.Village
             }
             var screen = view.ScreenRect;
             SignStackRules.Resolve(centerX, bottom, widths, h, active, screen.x, screen.xMax, 2 * s, lefts);
+            SignStackRules.HideUnderHud(HudZones.Current, lefts, bottom, widths, h, active);
             for (int i = 0; i < measuredText.Length; i++)
             {
                 if (!active[i]) continue;
