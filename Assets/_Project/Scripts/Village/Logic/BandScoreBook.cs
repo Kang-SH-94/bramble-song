@@ -75,6 +75,8 @@ namespace BrambleSong.Logic
                 all[BandSongId.DawnRush] = Finish(UseRecordedSongs ? DawnRushSong() : DawnRush());
                 all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
                 all[BandSongId.SkyHigh] = Finish(SkyHigh());
+                if (UseRecordedSongs)
+                    foreach (var v in BandSongVersions.Table) all[v.Id] = Finish(StormChaseSong(v.Id));
             }
             BandScore sc;
             return all.TryGetValue(id, out sc) ? sc : null;

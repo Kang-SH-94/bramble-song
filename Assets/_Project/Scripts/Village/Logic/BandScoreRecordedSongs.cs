@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아간다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -40,6 +40,48 @@ namespace BrambleSong.Logic
                 ReadDrumBar(drums, bar, DawnDrums[bar]);
                 // 마디 화음: 베이스가 내는 첫 음의 장·단 화음(다 장음계로 옮기지 않고 뿌리만 쓴다).
                 int root = SoundMath.NoteNameToMidi(DawnBass[bar].Substring(2, DawnBass[bar].IndexOf('/') - 2));
+                sc.Chords.Add(new ChordSpan { Name = "", Root = root % 12, Intervals = Notation.ChordIntervals("5"), Beat = bar * 4, Length = 4 });
+            }
+            return sc;
+        }
+
+        /// <summary>
+        /// "폭풍 추격"의 노래 언어 버전 하나(BandSongVersions). 네 곡은 가락·가사가 서로 다른 노래이고, 폭풍을 쫓는 새(폭풍매) 이야기만 같다.
+        /// 빠르기는 녹음에서 잰 값 그대로다. 183과 182.37처럼 작은 차이도 3분이 지나면 반 박 넘게 벌어져 어림해 쓰면 안 된다.
+        /// </summary>
+        public static BandScore StormChaseSong(BandSongId id)
+        {
+            switch (id)
+            {
+                case BandSongId.StormChaseKorean: return RecordedSong("storm_chase_ko", "폭풍 추격(한국어)", 183.0, StormKoreanBars);
+                case BandSongId.StormChaseJapanese: return RecordedSong("storm_chase_ja", "폭풍 추격(일본어)", 182.37, StormJapaneseBars);
+                case BandSongId.StormChaseChinese: return RecordedSong("storm_chase_zh", "폭풍 추격(중국어)", 182.08, StormChineseBars);
+                case BandSongId.StormChaseEnglish: return RecordedSong("storm_chase_en", "폭풍 추격(영어)", 181.0, StormEnglishBars);
+                default: throw new ArgumentOutOfRangeException(nameof(id));
+            }
+        }
+
+        /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>
+        private static BandScore RecordedSong(string id, string title, double bpm, string[] bars)
+        {
+            var sc = new BandScore { Id = id, TitleKo = title, RecordingFile = id + ".ogg" };
+            sc.Song = new Song { Key = "band_" + id, Bpm = bpm, Loop = false, LengthBeats = bars.Length * 4 };
+            // 음색·크기는 쓰지 않는다(소리는 녹음). 파트 이름만 맞춘다.
+            var voice = sc.Add(BandPart.Melody, Voice.Flute, 1f);
+            var drums = sc.Add(BandPart.Rhythm, Voice.Kick, 1f);
+            var bass = sc.Add(BandPart.Bass, Voice.Bass, 1f);
+            var chords = sc.Add(BandPart.Harmony, Voice.FolkHarp, 1f);
+            var spark = sc.Add(BandPart.Sparkle, Voice.MusicBox, 1f);
+            for (int bar = 0; bar < bars.Length; bar++)
+            {
+                var row = bars[bar].Split('|');
+                ReadBar(voice, bar, row[0], 0.85f);
+                ReadDrumBar(drums, bar, row[1]);
+                ReadBar(bass, bar, row[2], 0.7f);
+                ReadBar(chords, bar, row[3], 0.6f);
+                ReadBar(spark, bar, row[4], 0.6f);
+                // 마디 화음: 베이스 첫 음을 뿌리로만 쓴다(장·단은 가리지 않는다).
+                int root = SoundMath.NoteNameToMidi(row[2].Substring(2, row[2].IndexOf('/') - 2));
                 sc.Chords.Add(new ChordSpan { Name = "", Root = root % 12, Intervals = Notation.ChordIntervals("5"), Beat = bar * 4, Length = 4 });
             }
             return sc;
