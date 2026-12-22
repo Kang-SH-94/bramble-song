@@ -85,6 +85,7 @@ namespace BrambleSong.Village
             }
 
             if (root.FocusPaused || busy() || walker.InputLocked || RanchJamRules.RolledToday(ctx.Save)) return;
+            if (MusicPlayer.Instance != null && MusicPlayer.Instance.Playing) return; // 듣던 노래를 저절로 끊지 않는다. 노래를 멈추고 다가가면 그때 합주한다
             if (!penRect.ContainsWithMargin(pos.x, pos.y, startMargin)) return;
             // 합주 자리가 화면에 보일 때만 시작한다(보이지 않는 곳에서 노래만 들리던 버그). 오늘 굴림도 안 쓴다.
             if (!JamSpotInView(root, RanchJamRules.StartViewMargin)) return;
