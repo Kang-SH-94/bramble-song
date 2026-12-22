@@ -64,6 +64,8 @@ namespace BrambleSong.Logic
         /// 왜: 돌은 우연한 사건이라 다음에 왔을 때 안 나올 수 있었다. 샘가를 여는 조건(돌의 노래)을 다시 배울 길이 막혔다(사용자 테스트 12-20).
         /// </summary>
         public bool NeedStoneSong;
+        /// <summary>오늘 밤 이 구역 언덕에서 나래가 노래한다(NaraeSongRules.SingsHere). 켜지면 우연한 사건 대신 나래가 나온다.</summary>
+        public bool NaraeSings;
     }
 
     public static class EncounterRules

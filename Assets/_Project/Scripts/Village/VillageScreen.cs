@@ -46,6 +46,7 @@ namespace BrambleSong.Village
         private readonly int[] talkCounts = new int[NeighborRules.Count];
         private int talkDay = -1;
         private readonly string[] neighborPrompts = new string[NeighborRules.Count];
+        private string naraeTalkText, naraeWatchText;
         private int bubbleNeighbor = -1;
         private string bubbleText;
         private float bubbleLeft, bubbleHeight, bubbleWidth, bubbleScale;
@@ -144,7 +145,7 @@ namespace BrambleSong.Village
             ranchJam = gameObject.AddComponent<RanchJam>();
             ranchJam.Setup(ctx, walker, () => monsterRoot, () => (concert != null && concert.Active) || openPanel == stagePanel);
             RefreshPrompts();
-            GreetPeddler();
+            GreetOnArrival();
             // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
             ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
             UpdateAmbientLight(root);
@@ -152,6 +153,7 @@ namespace BrambleSong.Village
             var devKeys = gameObject.AddComponent<VillageDevKeys>();
             devKeys.Toast = Toast;
             devKeys.ForceJam = ranchJam.ForceStart;
+            devKeys.StoryChanged = UpdateNarae;
 #endif
             // 퀘스트를 끝낸 뒤 업데이트로 노래 파일이 들어왔으면 그 버전도 연다(StormQuestRules.OpenSongs).
             if (StormQuestRules.OpenSongs(ctx.Save, BrambleSong.Localization.Loc.Current))
@@ -313,6 +315,7 @@ namespace BrambleSong.Village
             stallRenderer.sprite = VillageArt.Get(PeddlerRules.IsHere(save.Day) ? "village.stall.open" : "village.stall.empty");
             NoteTop(VillageSpot.Stall, stallRenderer);
             UpdatePeddler(PeddlerRules.StandsBesideStall(save.Day));
+            UpdateNarae();
 
             if (monsterRoot != null) Destroy(monsterRoot.gameObject);
             monsterRoot = new GameObject("PenMonsters").transform;
@@ -344,15 +347,91 @@ namespace BrambleSong.Village
                 var sr = Place("neighbor.peddler.idle.0", PeddlerRules.StandX, PeddlerRules.StandY, OrderStanding);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup("peddler", false, 0.2f);
                 peddler = sr.gameObject;
-                solidDecor = new List<DecorItem>(cachedSolid) { PeddlerRules.Body };
             }
             else
             {
                 Destroy(peddler);
                 peddler = null;
-                solidDecor = cachedSolid;
+            }
+            RefreshSolid();
+        }
+
+        /// <summary>몸이 막히는 목록: 늘 있는 물건 + 지금 와 있는 사람(상인, 나래). 함께 쓰는 cachedSolid는 건드리지 않고 사본을 만든다.</summary>
+        private void RefreshSolid()
+        {
+            solidDecor = cachedSolid;
+            if (peddler != null || narae != null)
+            {
+                solidDecor = new List<DecorItem>(cachedSolid);
+                if (peddler != null) solidDecor.Add(PeddlerRules.Body);
+                if (narae != null) solidDecor.Add(NaraeSongRules.Body);
             }
             if (walker != null) walker.SetDecor(solidDecor);
+        }
+
+        // ---- 나래(별보다 크게): 고슴도치와 친구가 된 뒤 무대 곁에 와 있다. 이웃 표(NeighborId)에 넣지 않는 까닭: 의뢰·선물·마음은 없다. ----
+        private const int NaraeIndex = NeighborRules.Count;
+        private GameObject narae, naraeFriend;
+
+        private void UpdateNarae()
+        {
+            bool here = NaraeSongRules.InVillage(ctx.Save);
+            if (here == (narae != null)) return;
+            if (here)
+            {
+                var sr = Place("neighbor.narae_smile.idle.0", NaraeSongRules.StandX, NaraeSongRules.StandY, OrderStanding);
+                sr.gameObject.AddComponent<NeighborIdle>().Setup("narae_smile", false, 0.5f);
+                narae = sr.gameObject;
+                // 옆모습 그림은 오른쪽을 본다: 나래 왼쪽에 서서 나래를 바라본다.
+                naraeFriend = Place("monster." + NaraeSongRules.FriendLabi + ".idle.0", NaraeSongRules.FriendX, NaraeSongRules.FriendY, OrderStanding).gameObject;
+            }
+            else
+            {
+                Destroy(narae);
+                Destroy(naraeFriend);
+                narae = naraeFriend = null;
+            }
+            RefreshSolid();
+        }
+
+        /// <summary>마을 하늘에 보이는 시간대(빛과 같은 기준).</summary>
+        private TimeSlot SkySlot { get { return AmbientLightRules.VillageSlot(ctx.Root.Day.NextSlot); } }
+
+        private bool NaraeSceneOpen { get { return NaraeSongRules.SongOpen(ctx.Save) || NaraeSongRules.SceneReady(ctx.Save, SkySlot); } }
+
+        /// <summary>나래에게 말 걸기: 무대 저녁이거나 이미 본 뒤면 장면을 열고, 아니면 한마디.</summary>
+        private void TalkNarae()
+        {
+            if (NaraeSceneOpen)
+            {
+                bubbleNeighbor = -1;
+                bool opened;
+                if (BrambleSong.Story.StoryDirector.ShowNaraeFilm(ctx.Root, SkySlot, out opened) && opened)
+                    Toast(VillageText.Get("narae.toast.open", "\"별보다 크게\"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요"));
+                return;
+            }
+            string key = NaraeSongRules.NaraeLine(ctx.Save);
+            ShowBubble(NaraeIndex, VillageText.Get(key, key), storyBubbleSeconds);
+        }
+
+        private void ShowBubble(int person, string text, float seconds)
+        {
+            bubbleText = text;
+            bubbleNeighbor = person;
+            bubbleLeft = seconds;
+            bubbleScale = 0; // 글이 바뀌었으니 크기를 다시 잰다
+            AudioService.PlaySfx(SoundKeys.UiTab);
+        }
+
+        /// <summary>말을 걸 수 있는 사람의 자리(이웃 넷 + 나래).</summary>
+        private static void PersonAt(int index, out float x, out float y)
+        {
+            if (index == NaraeIndex)
+            {
+                x = NaraeSongRules.StandX;
+                y = NaraeSongRules.StandY;
+            }
+            else NeighborRules.PositionOf((NeighborId)index, out x, out y);
         }
 
         /// <summary>이웃 집 임시 색(곱하기 색).</summary>
@@ -507,7 +586,8 @@ namespace BrambleSong.Village
             }
             if (nearNeighbor >= 0 && PlayInput.Interact)
             {
-                Talk(nearNeighbor);
+                if (nearNeighbor == NaraeIndex) TalkNarae();
+                else Talk(nearNeighbor);
                 return;
             }
 
@@ -556,9 +636,11 @@ namespace BrambleSong.Village
         private SpriteRenderer stallRenderer;
 
         /// <summary>상인이 온 날, 마을에 처음 들어오면 한 번 알린다.</summary>
-        private void GreetPeddler()
+        private void GreetOnArrival()
         {
             var save = ctx.Save;
+            // 관객이 다 모인 저녁: 나래가 무대에서 기다린다고 알린다(마을에 들어올 때 한 번).
+            if (NaraeSongRules.SceneReady(save, SkySlot)) Toast(VillageText.Get("narae.toast.tonight", "무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요"));
             if (!PeddlerRules.IsHere(save.Day) || save.PeddlerGreetDay == save.Day) return;
             save.PeddlerGreetDay = save.Day;
             ctx.Root.StoreSave();
@@ -569,10 +651,11 @@ namespace BrambleSong.Village
         {
             int best = -1;
             float bestD = VillageLayout.InteractRadius * VillageLayout.InteractRadius;
-            for (int i = 0; i < NeighborRules.Count; i++)
+            int people = narae != null ? NaraeIndex + 1 : NeighborRules.Count;
+            for (int i = 0; i < people; i++)
             {
                 float nx, ny;
-                NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
+                PersonAt(i, out nx, out ny);
                 float d = (x - nx) * (x - nx) + (y - ny) * (y - ny);
                 if (d < bestD) { bestD = d; best = i; }
             }
@@ -599,11 +682,15 @@ namespace BrambleSong.Village
                 ctx.Root.StoreSave();
                 PlayJournal.Write("폭풍매", "소소의 소문 들음");
             }
-            bubbleText = NeighborText.Format(line);
-            bubbleNeighbor = index;
-            bubbleLeft = line.StoryPart >= 0 ? storyBubbleSeconds : bubbleSeconds;
-            bubbleScale = 0; // 글이 바뀌었으니 크기를 다시 잰다
-            AudioService.PlaySfx(SoundKeys.UiTab);
+            bool naraeNews = NaraeSongRules.MarkNeighborLine(save, (NeighborId)index, line.Key);
+            if (naraeNews)
+            {
+                ctx.Root.StoreSave();
+                PlayJournal.Write("나래", (NeighborId)index + ": " + line.Key);
+                int audience = NaraeSongRules.AudienceCount(save);
+                if (audience > 0) Toast(VillageText.Format("narae.toast.audience", "나래의 노래를 들어 준 이웃 {0}/{1}", audience, NeighborRules.Count));
+            }
+            ShowBubble(index, NeighborText.Format(line), line.StoryPart >= 0 || naraeNews ? storyBubbleSeconds : bubbleSeconds);
         }
 
         /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
@@ -612,7 +699,7 @@ namespace BrambleSong.Village
             if (bubbleNeighbor < 0) return;
             bubbleLeft -= Time.deltaTime;
             float nx, ny;
-            NeighborRules.PositionOf((NeighborId)bubbleNeighbor, out nx, out ny);
+            PersonAt(bubbleNeighbor, out nx, out ny);
             float far = bubbleKeepDistance * bubbleKeepDistance;
             if (bubbleLeft <= 0 || (x - nx) * (x - nx) + (y - ny) * (y - ny) > far) bubbleNeighbor = -1;
         }
@@ -634,7 +721,7 @@ namespace BrambleSong.Village
                 bubbleHeight = Hud.TextHeight(bubbleText, st, bubbleWidth); // 그릴 때와 같은 줄 나눔으로 잰다
             }
             float nx, ny;
-            NeighborRules.PositionOf((NeighborId)bubbleNeighbor, out nx, out ny);
+            PersonAt(bubbleNeighbor, out nx, out ny);
             // 머리(24px = 1.5타일) 위로 띄운다. 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
             Vector2 anchor = view.WorldToGui(new Vector3(nx, ny + 1.75f, 0));
             var rect = view.ScreenRect;
@@ -760,6 +847,8 @@ namespace BrambleSong.Village
                 int hearts = FriendshipRules.Hearts(save, (NeighborId)i);
                 if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
             }
+            naraeTalkText = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", VillageText.Get("narae.name", "나래"));
+            naraeWatchText = NaraeSongRules.SongOpen(save) ? VillageText.Get("narae.prompt.again", "나래의 노래 다시 듣기") : VillageText.Get("narae.prompt.watch", "나래의 첫 무대 보기");
             switch (BoardSignRules.Pick(readyRequests, readyRewards))
             {
                 case BoardSignKind.Requests:
@@ -821,7 +910,7 @@ namespace BrambleSong.Village
                         Toast(VillageText.Get("village.toast.board_new", "의뢰 게시판에 새 의뢰가 붙었어요"));
                     }
                     RefreshPrompts();
-                    GreetPeddler();
+                    GreetOnArrival();
                 }
                 else if (stagePanel.ConcertStarted)
                 {
@@ -848,7 +937,7 @@ namespace BrambleSong.Village
             }
             else if (nearNeighbor >= 0)
             {
-                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), neighborPrompts[nearNeighbor], ClickAction.Interact);
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), nearNeighbor < NeighborRules.Count ? neighborPrompts[nearNeighbor] : NaraeSceneOpen ? naraeWatchText : naraeTalkText, ClickAction.Interact);
             }
             else if (atExit)
             {

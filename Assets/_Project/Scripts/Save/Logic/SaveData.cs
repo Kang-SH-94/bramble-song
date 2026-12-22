@@ -262,6 +262,20 @@ namespace BrambleSong.Logic
         /// <summary>폭풍 공연으로 폭풍매를 테이밍했다(퀘스트 끝).</summary>
         public bool StormHawkTamed;
 
+        // ---- 나래와 버섯고슴도치 퀘스트(NaraeSongRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false·0·null로 읽힌다. ----
+        /// <summary>다온에게서 밤마다 언덕에서 노랫소리가 들린다는 소문을 들었다.</summary>
+        public bool NaraeRumorHeard;
+        /// <summary>언덕에서 가락을 되불러 주어 나래가 나왔다.</summary>
+        public bool NaraeMet;
+        /// <summary>나래와 버섯고슴도치가 친구가 된 날(0 = 아직).</summary>
+        public int NaraeFriendDay;
+        /// <summary>나래의 노래를 들어 준 이웃(NeighborId 숫자).</summary>
+        public List<int> NaraeAudience = new List<int>();
+        /// <summary>첫 관객(다온) 앞에서 부른 날(0 = 아직). 나머지 이웃은 다음 날부터 부른다.</summary>
+        public int NaraeFirstSongDay;
+        /// <summary>마지막 무대 장면이 나왔다(퀘스트 끝, 별보다 크게 해금).</summary>
+        public bool NaraeSongSeen;
+
         // ---- 이야기 수첩(StoryJournalRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 값으로 읽힌다. ----
         /// <summary>화면 구석에 띄운 이야기 번호 글자. 비어 있으면 진행 중인 첫 이야기, "-"면 띄우지 않음.</summary>
         public string JournalPin = string.Empty;
@@ -414,6 +428,7 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
+            if (data.NaraeAudience == null) data.NaraeAudience = new List<int>();
             if (data.StormFeathers == null) data.StormFeathers = new List<int>();
             if (data.JournalSeen == null) data.JournalSeen = new List<string>();
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();

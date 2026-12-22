@@ -295,6 +295,7 @@ namespace BrambleSong
             }
             // 튜토리얼 판에서 돌의 노래를 못 배웠으면 첫 서식지(빈터)에 노래하는 돌을 꼭 놓는다(배울 길이 사라지지 않게).
             ctx.NeedStoneSong = habitatId == HabitatId.Glade && HabitatUnlockRules.StoneSongPending(save);
+            ctx.NaraeSings = Habitat.Map != null && !InStarGrove && NaraeSongRules.Enabled && NaraeSongRules.SingsHere(save, habitatId, Habitat.Zone, time);
             visitCtx = ctx;
             // 별빛 숲(특수 구역): 들어온 서식지 난이도에 맞춘 라비를 따로 고른다(StarGroveRules.PlanVisit).
             Plan = InStarGrove ? StarGroveRules.PlanVisit(Habitat, ctx) : EncounterRules.Plan(Habitat, ctx);
@@ -382,7 +383,7 @@ namespace BrambleSong
             // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
             avoid.AddRange(Habitat.Nodes);
             if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
-            Events = InStarGrove || stormHere ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat);
+            Events = InStarGrove || stormHere ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat, save);
             Sound = new HabitatPlayer(habitatId, save);
             BushFavorite = HabitatPhraseBook.BushFavorite(save.Day, habitatId);
             SnapCamera(true);
@@ -1809,7 +1810,7 @@ namespace BrambleSong
             string stormPrompt = Storm != null ? Storm.PromptAt(p) : null;
             if (stormPrompt != null) return Prompt(HabitatPrompt.Storm, stormPrompt);
             if (Events != null && Events.NearStone(p))
-                return Prompt(HabitatPrompt.Stone, Events.Plan.Kind == HabitatEventKind.StarMeteor ? Hud.Text("event.meteor.prompt", "별똥별 곁에서 귀 기울이기") : Hud.Text("event.stone.prompt", "돌의 노래 듣기"));
+                return Prompt(HabitatPrompt.Stone, Events.StonePrompt());
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
             if (Extras != null && Extras.NearPole(p) && ZoneGatherRules.ShowPolePrompt(save.KnownSongs.Count, ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)))

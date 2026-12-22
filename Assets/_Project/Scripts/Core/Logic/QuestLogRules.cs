@@ -32,6 +32,7 @@ namespace BrambleSong.Logic
             QuestStatus q;
             if (StormQuestRules.Status(save, out q)) result.Add(q);
             if (StarGroveRules.Status(save, out q)) result.Add(q);
+            if (NaraeSongRules.Status(save, out q)) result.Add(q);
         }
     }
 }

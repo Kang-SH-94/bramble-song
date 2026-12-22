@@ -41,8 +41,9 @@ namespace BrambleSong
         private readonly List<string> cardTitles = new List<string>(), cardTodos = new List<string>();
         private readonly List<bool> cardNew = new List<bool>();
         private int tab, first;
-        private bool pinnedHere;
-        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, pinText, emptyText;
+        private bool pinnedHere, canReplay;
+        private string replayText, actReplay;
+        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, newDoneText, pinText, emptyText;
         private string qTitle, qFrom, qTodo, qCount, qRumor;
         private string keyTab, keyPin, keyClose, actPick, actTab, actPin, actClose;
         private StoryInfo info;
@@ -99,10 +100,13 @@ namespace BrambleSong
             title = Loc.Get("journal.title");
             tabGoing = Loc.Get("journal.tab.going");
             tabDone = Loc.Get("journal.tab.done");
+            replayText = Loc.Get("journal.replay");
+            actReplay = Loc.Get("journal.key.replay");
             headTodo = Loc.Get("journal.todo");
             headRumor = Loc.Get("journal.rumor");
             headPast = Loc.Get("journal.past");
             newText = Loc.Get("journal.new");
+            newDoneText = Loc.Get("journal.new_done"); // 끝난 이야기에는 찾을 단서가 없다
             keyTab = GameInput.KeyLabel(GameInput.TabPrev) + " " + GameInput.KeyLabel(GameInput.TabNext);
             keyPin = GameInput.KeyLabel(GameInput.Confirm);
             keyClose = GameInput.KeyLabel(GameInput.Cancel);
@@ -134,12 +138,14 @@ namespace BrambleSong
         private void BuildDetail()
         {
             info = null;
+            canReplay = false;
             if (list.Count == 0) return;
             int i = Cursor.Index;
             if (i < first) first = i;
             if (i >= first + CardsShown) first = i - CardsShown + 1;
             var q = list[i];
             info = StoryJournalRules.Info(q.Id);
+            canReplay = tab == 1 && StoryJournalRules.CanReplay(save, q);
             qTitle = cardTitles[i];
             roundQuest = ResultFx.CanRound(qTitle);
             qFrom = Loc.Format("journal.from", Loc.Get(info.GiverKey));
@@ -165,7 +171,11 @@ namespace BrambleSong
         /// <summary>Enter: 고른 이야기를 화면 구석에 띄우거나 내린다.</summary>
         protected override void Activate(int index)
         {
-            if (tab == 1) return;
+            if (tab == 1)
+            {
+                if (canReplay) BrambleSong.Story.StoryDirector.ReplayNaraeFilm(save);
+                return;
+            }
             StoryJournalRules.TogglePin(save, list[index].Id, pinBuffer);
             UiAudio.Play(UiSfx.Confirm);
             RefreshPin();
@@ -181,7 +191,7 @@ namespace BrambleSong
         {
             for (int i = 0; i < 2; i++)
                 if (TabRect(i).Contains(p.x, p.y)) { SetTab(i); return true; }
-            if (tab == 0 && list.Count > 0 && PinRect.Contains(p.x, p.y)) { Activate(Cursor.Index); return true; }
+            if ((tab == 0 || canReplay) && list.Count > 0 && PinRect.Contains(p.x, p.y)) { Activate(Cursor.Index); return true; }
             // 책 밖을 누르면 닫는다.
             if (!At(0, 0, BookW, BookH).Contains(p.x, p.y)) { Back(); return true; }
             return false;
@@ -261,8 +271,9 @@ namespace BrambleSong
             if (cardNew[i])
             {
                 var ns = Hud.Style(10, TextAnchor.MiddleRight, true);
-                badge = Hud.TextWidth(newText, ns) + 4 * s;
-                UiSkin.Label(new Rect(x + w - badge, r.y + 8 * s, badge, 16 * s), newText, ns, UiSkin.Warn);
+                string mark = list[i].Done ? newDoneText : newText;
+                badge = Hud.TextWidth(mark, ns) + 4 * s;
+                UiSkin.Label(new Rect(x + w - badge, r.y + 8 * s, badge, 16 * s), mark, ns, UiSkin.Warn);
             }
             var ts = Hud.Style(12, TextAnchor.MiddleLeft, true);
             if (Hud.TextWidth(cardTitles[i], ts) > w - badge) ts = Hud.Style(10, TextAnchor.MiddleLeft, true);
@@ -277,7 +288,7 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(art.x - s, art.y - s, art.width + 2 * s, art.height + 2 * s), UiSkin.WoodLight);
             var tex = UiParts.Texture(info.Art);
             if (tex != null) GUI.DrawTexture(art, tex, ScaleMode.ScaleAndCrop);
-            if (q.Done) UiParts.Icon(UiPart.Done, new Rect(art.xMax - 78 * s, art.y + 14 * s, 70 * s, 78 * s));
+            if (q.Done) UiParts.Icon(UiPart.Done, new Rect(info.DoneOnLeft ? art.x + 8 * s : art.xMax - 78 * s, art.y + 14 * s, 70 * s, 78 * s));
 
             float x = art.x, w = art.width, y = art.yMax + 5 * s;
             var qs = ResultFx.RoundStyle(roundQuest ? 20 : 16, TextAnchor.MiddleLeft, roundQuest);
@@ -334,12 +345,13 @@ namespace BrambleSong
             }
             if (!q.Done) UiSkin.Label(new Rect(x + 17 * s, y, w - 17 * s, row), "? ? ?", ps, UiSkin.Dim);
 
-            if (tab == 0)
+            if (tab == 0 || canReplay)
             {
+                bool lit = tab == 0 && pinnedHere;
                 var pr = MenuDraw.ToScreen(PinRect);
                 bool hover = pr.Contains(Event.current.mousePosition);
-                if (!UiSkin.Plank(pr, s, pinnedHere ? UiPart.ButtonOn : hover ? UiPart.ButtonHover : UiPart.Button)) UiSkin.ThinFrame(pr, s, pinnedHere ? UiSkin.RoleGold : UiSkin.RoleWood);
-                UiSkin.Label(pr, pinText, Hud.Style(12, TextAnchor.MiddleCenter, true), pinnedHere ? UiSkin.RoleGoldInk : UiSkin.TextOnDark);
+                if (!UiSkin.Plank(pr, s, lit ? UiPart.ButtonOn : hover ? UiPart.ButtonHover : UiPart.Button)) UiSkin.ThinFrame(pr, s, lit ? UiSkin.RoleGold : UiSkin.RoleWood);
+                UiSkin.Label(pr, canReplay ? replayText : pinText, Hud.Style(12, TextAnchor.MiddleCenter, true), lit ? UiSkin.RoleGoldInk : UiSkin.TextOnDark);
             }
         }
 
@@ -351,6 +363,7 @@ namespace BrambleSong
             x = MenuDraw.KeyHint(x, y, "↑↓", actPick);
             x = MenuDraw.KeyHint(x, y, keyTab, actTab);
             if (tab == 0 && list.Count > 0) x = MenuDraw.KeyHint(x, y, keyPin, actPin);
+            else if (canReplay) x = MenuDraw.KeyHint(x, y, keyPin, actReplay);
             MenuDraw.KeyHint(x, y, keyClose, actClose);
         }
 

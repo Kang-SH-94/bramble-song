@@ -12,7 +12,9 @@ namespace BrambleSong.Logic
     {
         public readonly string Id, GiverKey;
         public readonly UiPart Icon, Art;
-        public StoryInfo(string id, string giverKey, UiPart icon, UiPart art) { Id = id; GiverKey = giverKey; Icon = icon; Art = art; }
+        /// <summary>끝낸 표시를 그림 왼쪽에 찍는지. 주인공이 오른쪽에 있는 그림은 왼쪽에 찍어야 얼굴을 가리지 않는다.</summary>
+        public readonly bool DoneOnLeft;
+        public StoryInfo(string id, string giverKey, UiPart icon, UiPart art, bool doneOnLeft = false) { Id = id; GiverKey = giverKey; Icon = icon; Art = art; DoneOnLeft = doneOnLeft; }
     }
 
     public static class StoryJournalRules
@@ -27,6 +29,7 @@ namespace BrambleSong.Logic
         {
             new StoryInfo("storm", "request.giver.3", UiPart.Feather, UiPart.ArtStorm),
             new StoryInfo("star", "request.giver.1", UiPart.Fragment, UiPart.ArtStar),
+            new StoryInfo("narae", "request.giver.2", UiPart.Flute, UiPart.ArtNarae, true),
         };
 
         public static StoryInfo Info(string id)
@@ -61,8 +64,17 @@ namespace BrambleSong.Logic
                 if (q.Step == 3) return "neighbor.miru.star.remind";
                 return save.StarGroveVisits > 0 ? "neighbor.miru.star.after" : "neighbor.miru.star.legend"; // "다녀왔다고요?"는 다녀온 뒤에만
             }
+            if (q.Id == "narae")
+            {
+                if (q.Step == 1) return "neighbor.daon.narae.remind";
+                if (q.Step == 3) return q.Count > 0 ? "narae.say.more" : "narae.say.first";
+                return q.Step == 4 ? "narae.say.evening" : null;
+            }
             return null;
         }
+
+        /// <summary>끝난 이야기의 마지막 장면을 수첩에서 다시 볼 수 있는지.</summary>
+        public static bool CanReplay(SaveData save, QuestStatus q) { return q.Done && q.Id == "narae" && NaraeSongRules.SongOpen(save); }
 
         /// <summary>지나온 이야기 줄의 번역 키를 오래된 것부터 담는다. 실제로 한 일만 적는다.</summary>
         public static void Past(SaveData save, QuestStatus q, List<string> result)
