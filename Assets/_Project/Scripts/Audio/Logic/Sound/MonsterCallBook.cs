@@ -1,6 +1,7 @@
 // 역할: 괴물 31종의 울음소리(눈치챘을 때, 친해졌을 때 한 번). 종마다 그 동물다운 소리를 합성한다.
 // 붙이는 곳: 없음 (엔진 없는 코드). SoundBank가 목록에 넣고, 놀이 쪽은 AudioService.PlaySfx(SoundKeys.MonsterCall(id))로 튼다.
-// 소리 규칙: 날카로운 고음·갑자기 큰 소리를 피한다. 모두 짧고(1.5초 안) 작게(최고 0.35) 둔다.
+// 소리 규칙: 날카로운 고음·갑자기 큰 소리를 피한다. 모두 짧고(1.5초 안, 녹음은 3초 안) 작게(최고 0.35) 둔다.
+// 녹음이 있는 종(SoundSamples/calls/<종>.pcm)은 합성 대신 그 녹음을 쓴다: 들소의 합성 울음이 "울음소리처럼 안 들린다"는 소감 때문.
 using System;
 using System.Collections.Generic;
 
@@ -36,6 +37,8 @@ namespace BrambleSong.Logic.Sound
                     Category = SoundCategory.Sfx,
                     Render = () =>
                     {
+                        var take = SampleLibrary.CallOf(species);
+                        if (take != null) return Fx.Finish((float[])take.Clone(), 0f, 0.35f); // 메아리까지 다듬어 둔 녹음이라 울림을 더하지 않는다
                         var b = Fx.Buffer(1.6);
                         float reverb = Draw(species, b, s);
                         return Fx.Finish(b, reverb, 0.35f);
@@ -67,8 +70,9 @@ namespace BrambleSong.Logic.Sound
                     Category = SoundCategory.Sfx,
                     Render = () =>
                     {
-                        var full = Fx.Buffer(1.6);
-                        float reverb = Draw(species, full, s);
+                        var take = SampleLibrary.CallOf(species);
+                        var full = take != null ? FromLoudPart(take) : Fx.Buffer(1.6);
+                        float reverb = take != null ? 0.2f : Draw(species, full, s);
                         var b = Fx.Buffer(GestureSeconds + 0.25); // 뒤 0.25초는 울림 꼬리 자리
                         int cut = (int)(GestureSeconds * SoundMath.SampleRate);
                         int fade = SoundMath.SampleRate / 12;
@@ -81,6 +85,29 @@ namespace BrambleSong.Logic.Sound
                     },
                 };
             }
+        }
+
+        /// <summary>
+        /// 녹음에서 입이 벌어진 큰 소리 부분부터 잘라 낸다. 진짜 울음은 "음…" 하고 작게 시작해서,
+        /// 앞 0.2초만 쓰는 몸짓 울음이 작고 둔하게 들리기 때문이다.
+        /// </summary>
+        private static float[] FromLoudPart(float[] take)
+        {
+            int win = (int)(GestureSeconds * SoundMath.SampleRate);
+            int step = SoundMath.SampleRate / 50;
+            int best = 0;
+            double bestSum = -1;
+            for (int from = 0; from + win <= take.Length; from += step)
+            {
+                double sum = 0;
+                for (int i = 0; i < win; i++) sum += take[from + i] * take[from + i];
+                if (sum > bestSum) { bestSum = sum; best = from; }
+            }
+            var part = new float[Math.Min(win, take.Length - best)];
+            Array.Copy(take, best, part, 0, part.Length);
+            int fadeIn = Math.Min(part.Length, SoundMath.SampleRate / 100); // 소리 가운데서 자르므로 앞을 10ms 부드럽게(딸깍 막기)
+            for (int i = 0; i < fadeIn; i++) part[i] *= (float)i / fadeIn;
+            return part;
         }
 
         /// <summary>종의 울음을 b에 그린다. 반환: 울림 양.</summary>
