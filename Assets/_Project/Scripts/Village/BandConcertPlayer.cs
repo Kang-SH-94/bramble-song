@@ -29,6 +29,9 @@ namespace BrambleSong.Village
         private int firstStep;
         private bool fading; // 구간 끝: 갈래 소리를 줄이는 중
         private bool section; // 곡 일부만 트는 중(목장 합주)
+        private bool waiting; // 완성곡 갈래를 뒤에서 푸는 중: 시작 시각을 아직 정하지 않았다
+        private string[] stemKeys;
+        private readonly float[] partLevel = new float[BandRules.PartCount];
 
         public bool Playing { get; private set; }
         /// <summary>방금 끝난 공연이 있으면 true. 무대 창이 결과를 알린 뒤 false로 돌린다.</summary>
@@ -103,21 +106,37 @@ namespace BrambleSong.Village
             AudioService.BeginCalmFocus(null); // 배경음악 끄기(공연 곡만 들리게)
             stems = score != null;
             lyrics = SongLyricSource.For(score);
-            if (stems) AudioService.PreloadBandStems(score.StemKeys); // 시각을 정하기 전에 풀어 둔다(공연과 같은 이유)
-            startDsp = AudioSettings.dspTime + leadInSeconds - fromStep * stepSeconds; // 곡 칸 = 구간 첫 칸부터 센다
+            SetStartFromNow();
             if (stems)
             {
-                AudioService.ScheduleBandStems(score.StemKeys, startDsp + fromStep * stepSeconds, 1f, fromStep * stepSeconds, 1f);
-                // 녹음 곡(노래가 있는 곡)은 한 파일이라 편성과 상관없이 그대로 튼다.
-                for (int p = 0; p < BandRules.PartCount && !score.IsRecording; p++)
+                stemKeys = score.StemKeys;
+                AudioService.PreloadBandStems(stemKeys); // 뒤에서 푼다. 다 풀리면 Update가 시각을 정하고 튼다
+                for (int p = 0; p < BandRules.PartCount; p++)
                 {
-                    bool seated = false;
+                    // 녹음 곡(노래가 있는 곡)은 한 파일이라 편성과 상관없이 그대로 튼다.
+                    bool seated = score.IsRecording;
                     for (int i = 0; i < notes.Count && !seated; i++) seated = (int)notes[i].Part == p;
-                    AudioService.SetBandStemVolume(p, seated ? 1f : (mutedParts & (1 << p)) != 0 ? 0f : emptyLevel);
+                    partLevel[p] = seated ? 1f : (mutedParts & (1 << p)) != 0 ? 0f : emptyLevel;
                 }
             }
+            waiting = stems;
+            if (waiting && AudioService.BandStemsReady) StartStems(); // 이미 풀려 있으면(음악 플레이어가 듣던 곡) 바로
             Playing = true;
             JustFinished = false;
+        }
+
+        // 지금부터 준비 시간 뒤가 구간 첫 칸이 되게 시계를 맞춘다. 갈래를 푸는 동안은 매 프레임 불러 시계를 세워 둔다.
+        private void SetStartFromNow()
+        {
+            startDsp = AudioSettings.dspTime + leadInSeconds - firstStep * stepSeconds;
+        }
+
+        private void StartStems()
+        {
+            waiting = false;
+            SetStartFromNow();
+            AudioService.ScheduleBandStems(stemKeys, startDsp + firstStep * stepSeconds, 1f, firstStep * stepSeconds, 1f);
+            for (int p = 0; p < BandRules.PartCount; p++) AudioService.SetBandStemVolume(p, partLevel[p]);
         }
 
         /// <summary>공연을 멈춘다(창을 닫거나 화면을 떠날 때). 예약된 음도 지운다.</summary>
@@ -133,6 +152,12 @@ namespace BrambleSong.Village
         private void Update()
         {
             if (!Playing) return;
+            if (waiting)
+            {
+                if (AudioService.BandStemsReady) StartStems();
+                else SetStartFromNow();
+                return;
+            }
             double now = AudioSettings.dspTime;
             double until = now + lookAheadSeconds;
             while (nextToSchedule < notes.Count)
