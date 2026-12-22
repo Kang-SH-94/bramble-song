@@ -21,7 +21,7 @@ namespace BrambleSong.Logic
         public static float NeighborIdleFps { get { return NeighborsEnabled ? 4f : 2f; } }
 
         /// <summary>새 그림(옆·앞·뒤 서 있는 그림 한 장씩)이 준비된 라비.</summary>
-        public static readonly string[] NewLabi = { "fox", "sheep", "hawk" };
+        public static readonly string[] NewLabi = { "fox", "sheep", "hawk", "mouse", "bird", "squirrel", "moth", "butterfly", "hedgehog", "owl" };
         public const string MonsterPrefix = "monster.";
 
         public const string GladePrefix = "habitat.glade.";
