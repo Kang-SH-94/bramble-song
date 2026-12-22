@@ -16,6 +16,8 @@ namespace BrambleSong
         private const string AtlasPath = "NewArt/glade_atlas";
         // 마을 이웃은 따로 한 장(256×256)에 묶는다: 마을에서만 나오고, 서식지 그림을 다시 만들 때 서로 덮어쓰지 않는다.
         private const string NeighborAtlasPath = "NewArt/neighbor_atlas";
+        // 나래(별보다 크게 퀘스트)는 서식지와 마을에 모두 나오고 도구가 따로 만들어 작은 한 장(256×64)으로 둔다.
+        private const string NaraeAtlasPath = "NewArt/narae_atlas";
         // 마을 집·나무·울타리(1024×512). 마을에서만 함께 나와 한 장으로 그린다.
         private const string VillageAtlasPath = "NewArt/village_atlas";
 
@@ -82,6 +84,7 @@ namespace BrambleSong
             sprites = new Dictionary<string, Sprite>();
             AddAtlas(AtlasPath, NewArtAtlasTable.Entries);
             if (NewArtRules.NeighborsEnabled) AddAtlas(NeighborAtlasPath, NeighborAtlasTable.Entries);
+            if (NewArtRules.NeighborsEnabled) AddAtlas(NaraeAtlasPath, NaraeAtlasTable.Entries);
             if (NewArtRules.VillageEnabled) AddAtlas(VillageAtlasPath, VillageAtlasTable.Entries);
         }
 

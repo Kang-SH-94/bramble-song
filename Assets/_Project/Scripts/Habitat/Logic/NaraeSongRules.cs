@@ -1,5 +1,5 @@
 // 역할: "별보다 크게" 퀘스트 규칙. 다온의 소문 → 밤 언덕에서 가락 되불러 주기 → 버섯고슴도치와 친구 → 관객 한 명씩 늘리기 → 저녁 무대 장면 → 곡 열림.
-// 붙이는 곳: 없음 (엔진 없는 규칙 코드). 화면은 아직 없다: 나래 그림이 정해지면 NeighborRules(다온의 말), HabitatController(언덕), VillageScreen(관객·무대)이 부르게 잇는다.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). NeighborRules(다온의 소문·관객이 되겠다는 말), HabitatEvents(언덕에서 따라 부르기), VillageScreen(나래가 선 자리·마지막 장면), QuestLogRules(이야기 수첩)가 부른다.
 // 왜(사용자 결정 12-22):
 //   - 첫 무대 날 라비들이 달아나 자기 목소리 탓이라 믿고 숨은 아이가, 가시 뒤에 숨는 라비와 친구가 되어 다시 무대에 선다.
 //   - 친구 라비는 그날 달아난 라비가 아니다. 한참 뒤 언덕에서 노래를 처음 들은 라비다(대사를 쓸 때도 지킨다).
@@ -15,8 +15,8 @@ namespace BrambleSong.Logic
 
     public static class NaraeSongRules
     {
-        /// <summary>기능 스위치(작업 규칙 9번): 그림과 화면이 들어올 때까지 꺼 둔다. 켤 때 화면 연결·이야기 수첩 글·곡 열기를 함께 넣는다.</summary>
-        public static readonly bool Enabled = false;
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 소문이 시작되지 않고 나래도 나오지 않는다. 이미 본 장면으로 열린 곡은 그대로 열려 있다.</summary>
+        public static readonly bool Enabled = true;
 
         /// <summary>소문이 시작되는 목동 레벨. 늪(5)과 동굴(7) 사이라 새로 할 일이 비는 때.</summary>
         public const int MinLevel = 6;
@@ -110,10 +110,110 @@ namespace BrambleSong.Logic
         {
             if (StageOf(save) != NaraeStage.Stage) return false;
             save.NaraeSongSeen = true;
+            // 곡을 여는 표(BandSongUnlocks)는 퀘스트 번호를 본다. 장면과 곡이 따로 저장되지 않게 한 함수에서 함께 적는다.
+            if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
+            if (!save.FoundSpecialCombos.Contains(BandSongUnlocks.LouderStarsQuestId)) save.FoundSpecialCombos.Add(BandSongUnlocks.LouderStarsQuestId);
             return true;
         }
 
         /// <summary>"별보다 크게"가 무대에서 열렸는지, 장면을 다시 볼 수 있는지.</summary>
         public static bool SongOpen(SaveData save) { return save != null && save.NaraeSongSeen; }
+
+        // ---------- 마을 ----------
+
+        /// <summary>마을에서 나래가 서는 자리(타일, 발밑)와 그 옆 버섯고슴도치. 무대 왼쪽 앞, 문과 길을 막지 않는 곳(NaraeSongTests가 본다).</summary>
+        public const float StandX = -6.6f, StandY = -2.0f, FriendX = -7.4f, FriendY = -2.1f;
+        /// <summary>나래의 몸(사람이라 지나갈 수 없다). 상인과 같은 사람 몸 크기.</summary>
+        public static readonly DecorItem Body = new DecorItem { Kind = DecorKind.Peddler, X = StandX, Y = StandY };
+
+        /// <summary>나래와 고슴도치가 마을에 와 있는지: 친구가 된 뒤로 쭉.</summary>
+        public static bool InVillage(SaveData save) { return Stage(save) >= NaraeStage.Audience; }
+
+        /// <summary>나래에게 말을 걸었을 때의 글 키. 장면을 볼 수 있으면(SceneReady·끝난 뒤) 부르지 않는다: 그때는 바로 장면을 연다.</summary>
+        public static string NaraeLine(SaveData save)
+        {
+            if (Stage(save) == NaraeStage.Stage) return "narae.say.evening";
+            if (AudienceCount(save) > 0) return "narae.say.more";
+            return save.Day > save.NaraeFriendDay ? "narae.say.first" : "narae.say.tomorrow";
+        }
+
+        // ---------- 이웃의 말 ----------
+
+        public const string RumorLine = "neighbor.daon.narae.rumor";
+        private const string InviteEnd = ".narae.invite";
+
+        /// <summary>이 이웃이 나래 일로 할 말의 키, 없으면 null. first면 다른 귀띔보다 먼저(새 소식), 아니면 되새김이라 뒤에.</summary>
+        public static string NeighborLineKey(SaveData save, NeighborId id, out bool first)
+        {
+            var stage = Stage(save);
+            bool rumor = stage == NaraeStage.Rumor && id == FirstListener;
+            first = rumor || (stage == NaraeStage.Audience && CanInvite(save, id));
+            if (first) return rumor ? RumorLine : "neighbor." + id.ToString().ToLowerInvariant() + InviteEnd;
+            return stage == NaraeStage.Hill && id == FirstListener ? "neighbor.daon.narae.remind" : null;
+        }
+
+        /// <summary>이웃이 그 말을 했다: 소문을 들었거나 관객이 됐다고 적는다. 바뀐 것이 있으면 true(저장할 때).</summary>
+        public static bool MarkNeighborLine(SaveData save, NeighborId id, string key)
+        {
+            if (!Enabled || key == null) return false;
+            if (key == RumorLine) return HearRumor(save);
+            return key.EndsWith(InviteEnd, System.StringComparison.Ordinal) && Invite(save, id);
+        }
+
+        // ---------- 이야기 수첩 ----------
+
+        public static bool Status(SaveData save, out QuestStatus q)
+        {
+            q = new QuestStatus { Id = "narae", TitleKey = "quest.narae.title", StepCount = 4 };
+            switch (Stage(save))
+            {
+                case NaraeStage.Hill:
+                    q.Step = 1; q.TodoKey = "quest.narae.todo.hill"; q.Habitat = HillHabitat;
+                    return true;
+                case NaraeStage.Friend:
+                    q.Step = 2; q.TodoKey = "quest.narae.todo.friend"; q.Habitat = HillHabitat;
+                    return true;
+                case NaraeStage.Audience:
+                    q.Step = 3; q.Count = AudienceCount(save); q.Need = NeighborRules.Count;
+                    q.TodoKey = q.Count > 0 ? "quest.narae.todo.more" : "quest.narae.todo.first";
+                    return true;
+                case NaraeStage.Stage:
+                    q.Step = 4; q.TodoKey = "quest.narae.todo.stage";
+                    return true;
+                case NaraeStage.Done:
+                    q.Step = 4; q.Done = true; q.TodoKey = "quest.narae.done";
+                    return true;
+                default: return false;
+            }
+        }
+
+        // ---------- 시험 키 ----------
+
+        /// <summary>시험 키(마을 F10): 끝나지 않았으면 한 단계 앞으로, 끝났으면 처음(소문)으로. 레벨·날짜·무대 조건을 채워 준다.</summary>
+        public static NaraeStage StepForTest(SaveData save)
+        {
+            int exp = ShepherdLevelRules.TotalFor(MinLevel);
+            if (save.ShepherdExp < exp) save.ShepherdExp = exp;
+            if (save.LevelOf(BuildingId.Stage) <= 0) save.SetLevel(BuildingId.Stage, 1);
+            switch (StageOf(save))
+            {
+                case NaraeStage.Rumor: HearRumor(save); break;
+                case NaraeStage.Hill: Meet(save); break;
+                case NaraeStage.Friend: Befriend(save); break;
+                case NaraeStage.Audience:
+                    save.NaraeAudience = new List<int>();
+                    for (int i = 0; i < NeighborRules.Count; i++) save.NaraeAudience.Add(i);
+                    save.NaraeFirstSongDay = System.Math.Max(1, save.Day);
+                    break;
+                case NaraeStage.Stage: break; // 장면은 나래에게 말을 걸어 본다
+                default:
+                    save.NaraeRumorHeard = save.NaraeMet = save.NaraeSongSeen = false;
+                    save.NaraeFriendDay = save.NaraeFirstSongDay = 0;
+                    save.NaraeAudience = new List<int>();
+                    if (save.FoundSpecialCombos != null) save.FoundSpecialCombos.Remove(BandSongUnlocks.LouderStarsQuestId);
+                    break;
+            }
+            return StageOf(save);
+        }
     }
 }

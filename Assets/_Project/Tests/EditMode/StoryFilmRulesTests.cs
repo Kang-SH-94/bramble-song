@@ -181,12 +181,13 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void NoVideoInsideAssets()
+        public void OnlyOurOwnFilmIsInsideAssets()
         {
             // 시험판 영상은 상업 이용이 안 된다. Assets 안에 두면 출시 빌드에 들어갈 수 있어 막는다.
-            // 상업 이용이 되는 정식 영상을 넣을 때 이 테스트를 그 파일만 허락하도록 바꾼다.
+            // "별보다 크게" 장면은 상업 이용이 되는 그림(NovelAI)을 우리 코드로 움직인 영상이라 이 파일만 허락한다(CREDITS.md).
             string assets = Path.Combine(RepoRoot(), "Assets");
-            Assert.IsEmpty(Directory.GetFiles(assets, "*.mp4", SearchOption.AllDirectories));
+            string ours = Path.GetFullPath(Path.Combine(assets, "StreamingAssets", NaraeFilmRules.VideoPath));
+            foreach (var f in Directory.GetFiles(assets, "*.mp4", SearchOption.AllDirectories)) Assert.AreEqual(ours, Path.GetFullPath(f));
         }
 
         // 번역표: <저장소>/Assets/_Project/Localization/Resources/Strings.txt

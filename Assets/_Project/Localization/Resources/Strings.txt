@@ -1840,3 +1840,50 @@ village.report.news	오늘 소식: {0} {1}에 {2}이(가) 자주 보인대요	To
 shepherd.pick.title	어떤 목동으로 시작할까요?	Which shepherd will you play?	どの羊飼いではじめますか？	要用哪位牧羊人开始？
 shepherd.pick.male	남자 목동	Boy shepherd	男の子の羊飼い	男牧羊人
 shepherd.pick.female	여자 목동	Girl shepherd	女の子の羊飼い	女牧羊人
+narae.name	나래	Narae	ナレ	娜莱
+narae.say.tomorrow	마을은 오랜만이에요… 오늘은 이 친구랑 연습할게요. 내일 다온이한테 말해 줄래요?	It's been so long since I was in the village... I'll practice with my friend today. Could you ask Daon tomorrow?	村に来るのは久しぶり…今日はこの子と練習します。明日、ダオンに話してくれますか？	好久没来村里了……今天我和这个小家伙练习。明天能帮我跟达温说说吗？
+narae.say.first	딱 한 사람 앞에서라면 부를 수 있을 것 같아요. 다온이는 웃지 않고 들어 줄까요?	I think I could sing for just one person. Would Daon listen without laughing?	たった一人の前なら歌えそうです。ダオンは笑わずに聴いてくれるかな？	如果只在一个人面前，我好像能唱。达温会不笑我，好好听吗？
+narae.say.more	다온이가 또 불러 달래요! 하룻밤 자고 나면, 다른 이웃들도 불러 줄래요?	Daon asked me to sing again! After a night's rest, could you invite the other neighbors too?	ダオンがまた歌ってって！一晩休んだら、ほかのみんなも呼んでくれますか？	达温让我再唱一次！休息一晚后，能把其他邻居也请来吗？
+narae.say.evening	오늘 저녁에 무대에 서 볼게요. 해가 지면 이리로 와 줘요. 이제 숨지 않을래요.	I'll stand on the stage this evening. Come here after sunset. I don't want to hide anymore.	今日の夕方、舞台に立ってみます。日が暮れたらここに来てね。もう隠れたくないの。	今天傍晚我要站上舞台。太阳下山后请来这里。我不想再躲了。
+narae.prompt.watch	나래의 첫 무대 보기	Watch Narae's first show	ナレの初舞台を見る	观看娜莱的首次演出
+narae.prompt.again	나래의 노래 다시 듣기	Hear Narae's song again	ナレの歌をもう一度聴く	再听一次娜莱的歌
+narae.toast.audience	나래의 노래를 들어 준 이웃 {0}/{1}	Neighbors who heard Narae sing: {0}/{1}	ナレの歌を聴いた隣人 {0}/{1}	听过娜莱歌声的邻居 {0}/{1}
+narae.toast.tonight	무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요	The stage lanterns are lit. Narae is waiting beside the stage	舞台に明かりがともりました。ナレが舞台のそばで待っています	舞台的灯笼亮了。娜莱在舞台旁等着你
+narae.toast.open	"별보다 크게"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요	"Louder Than Stars" unlocked. Play it on stage, or watch the scene again from the Story Journal	「星よりも大きく」が解放。舞台で演奏でき、場面はおはなし手帳でまた見られます	《比星星更响亮》已解锁。可在舞台演奏，也能在故事手册重看这段场景
+narae.hill.prompt	노랫소리에 귀 기울이기	Listen to the singing	歌声に耳をすます	倾听歌声
+narae.hill.appear	작은 노랫소리가 들려요. 놀라지 않게 조금 떨어져서 귀를 기울여 봐요.	You hear soft singing. Keep a little distance so you don't startle them, and listen.	小さな歌声が聞こえます。驚かせないよう、少し離れて耳をすましましょう。	传来轻轻的歌声。别吓到对方，隔开一点仔细听吧。
+narae.hill.shy	인기척에 노래가 뚝 멈췄어요. 몇 걸음 떨어져서 들어 봐요.	The singing stopped at your footsteps. Step back a little and listen.	人の気配で歌が止まりました。何歩か離れて聴いてみましょう。	察觉有人，歌声停了。退后几步再听听吧。
+narae.hill.listen	바람결에 노래가 실려 와요. 잘 듣고 같은 가락을 돌려줘요.	A song drifts on the wind. Listen well, then play the same phrases back.	風に乗って歌が届きます。よく聴いて、同じ調べを返しましょう。	歌声随风飘来。仔细听，再把同样的旋律还给对方。
+narae.hill.again	조금 달라요. 나래가 한 번 더 불러요.	Not quite. The song starts once more.	少し違います。もう一度歌ってくれます。	有点不对。歌声又响了一遍。
+narae.hill.met	나래: 내 노래를 끝까지 불러 준 사람은 처음이에요. 라비들은 내가 노래하자 모두 달아났는데…	Narae: No one ever played my song to the end before. When I sang, all the Labi ran away...	ナレ：わたしの歌を最後まで返してくれた人は初めて。わたしが歌ったら、ラビはみんな逃げたのに…	娜莱：你是第一个把我的歌奏到最后的人。我一唱歌，拉比就全跑了……
+narae.friend.appear	버섯고슴도치가 가시를 세우고 웅크렸어요. 나래와 함께 노래를 들려줘요.	A Shroomhog curls up with its spines raised. Play the song for it together with Narae.	キノコハリネズミが針を立てて丸まっています。ナレと一緒に歌を聴かせましょう。	蘑菇刺猬竖起尖刺蜷成一团。和娜莱一起唱给它听吧。
+narae.friend.prompt	나래와 함께 노래하기	Sing with Narae	ナレと一緒に歌う	和娜莱一起唱
+narae.friend.listen	나래가 먼저 불러요. 잘 듣고 이어서 불러 줘요.	Narae sings first. Listen well, then follow.	まずナレが歌います。よく聴いて続きましょう。	娜莱先唱。仔细听，然后接着演奏。
+narae.friend.done	나래: 달아나지 않았어… 내 노래를 듣고 있었구나! 마을에 내려가서도 불러 볼게요.	Narae: It didn't run away... It was listening to my song! I'll try singing in the village too.	ナレ：逃げなかった…わたしの歌を聴いてくれてたんだ！村でも歌ってみます。	娜莱：它没有跑……原来它在听我唱歌！我也去村里试着唱唱。
+narae.friend.reward	버섯고슴도치가 가시를 눕히고 나래의 친구가 됐어요!	The Shroomhog lowered its spines and became Narae's friend!	キノコハリネズミが針を寝かせて、ナレの友だちになりました！	蘑菇刺猬放平了尖刺，成了娜莱的朋友！
+narae.hud_listen	나래의 노래: 잘 들어요	Narae's song: listen	ナレの歌：よく聴いて	娜莱的歌：仔细听
+narae.hud_echo	나래의 노래: 따라 불러요	Narae's song: your turn	ナレの歌：まねして奏でよう	娜莱的歌：跟着演奏
+narae.hud_wrong	틀렸어요! 나래가 다시 불러요	Wrong! Narae sings it again	違います！ナレがもう一度歌います	错了！娜莱再唱一遍
+play.narae_wrong	나래의 노래: 가락이 달라요	Narae's song: different tune	ナレの歌：節が違う	娜莱的歌：旋律不对
+play.narae_step	나래의 노래 {0}/{1}	Narae's song {0}/{1}	ナレの歌 {0}/{1}	娜莱的歌 {0}/{1}
+play.narae_ok	나래의 노래: 성공!	Narae's song: success!	ナレの歌：成功！	娜莱的歌：成功！
+neighbor.daon.narae.rumor	밤마다 {1} 쪽 언덕에서 노랫소리가 들려요! 가까이 가면 뚝 그쳐요. 누군지 알아봐 줄래요?	Every night I hear singing from the hill by {1}! It stops when I get close. Can you find out who it is?	毎晩、{1}のほうの丘から歌声が聞こえるの！近づくとぴたっと止まるんだ。だれなのか調べてくれる？	每晚{1}那边的小山上都有歌声！我一靠近就停了。能帮我看看是谁吗？
+neighbor.daon.narae.remind	언덕의 노랫소리는 밤에만 들려요. {1} 들머리예요. 살금살금 가야 해요!	You can only hear the singing at night, near the entrance of {1}. Go quietly!	丘の歌声は夜にしか聞こえないよ。{1}の入り口のあたり。そーっと行ってね！	小山上的歌声只有晚上才听得到，就在{1}的入口附近。要轻轻地走哦！
+neighbor.bori.narae.invite	나래가 노래를? 그 무대, 내가 못질한 거야. 맨 앞에서 들어야지. 같이 가자!	Narae is singing? I nailed that stage together myself. I'll listen from the front row. Let's go!	ナレが歌うって？あの舞台はおれが釘を打ったんだ。いちばん前で聴かなきゃな。行こう！	娜莱要唱歌？那舞台可是我钉的。我得站在最前面听。走吧！
+neighbor.miru.narae.invite	나래 목소리, 어릴 때 들은 적 있어요. 그날 라비들이 달아난 건 그 아이 탓이 아니에요. 들으러 갈게요.	I heard Narae sing when she was small. It wasn't her fault the Labi fled that day. I'll come and listen.	ナレの声、小さいころに聴いたことがあるの。あの日ラビが逃げたのは、あの子のせいじゃない。聴きに行くね。	娜莱小时候的歌声我听过。那天拉比逃走不是那孩子的错。我会去听的。
+neighbor.daon.narae.invite	언덕에서 노래하던 게 나래 언니였어요? 들을래요! 안 웃을게요. 약속!	The singer on the hill was Narae? I want to listen! I won't laugh. Promise!	丘で歌ってたの、ナレお姉ちゃんだったの？聴きたい！笑わないよ。約束！	在小山上唱歌的是娜莱姐姐？我要听！我不会笑的。说好了！
+neighbor.soso.narae.invite	나래의 첫 관객 모집이라니, 이런 소식은 제가 제일 먼저 알았어야 하는데! 꼭 들으러 갈게요.	Narae is looking for an audience? I should have been the first to know! I'll be there for sure.	ナレがお客さんを集めてる？そんな知らせ、わたしが最初に知りたかった！必ず聴きに行きます。	娜莱在找听众？这种消息该我第一个知道才对！我一定去听。
+quest.narae.title	별보다 크게	Louder Than Stars	星よりも大きく	比星星更响亮
+quest.narae.todo.hill	밤에 {0} 들머리 언덕에서 노래하는 사람을 찾아요	Find who is singing at night on the hill by the entrance of {0}	夜、{0}の入り口の丘で歌う人を探そう	夜里到{0}入口的小山上找唱歌的人
+quest.narae.todo.friend	밤에 {0} 언덕에서 나래와 함께 고슴도치에게 노래를 들려줘요	At night in {0}, sing to the Shroomhog together with Narae	夜の{0}で、ナレと一緒にハリネズミに歌を聴かせよう	夜里在{0}和娜莱一起唱给刺猬听
+quest.narae.todo.first	하룻밤 자고, 다온에게 나래의 노래를 들어 달라고 해요	After a night's sleep, ask Daon to listen to Narae	一晩寝てから、ダオンにナレの歌を聴いてもらおう	睡一晚后，请达温来听娜莱唱歌
+quest.narae.todo.more	하룻밤 자고, 이웃들에게 나래의 노래를 들어 달라고 해요 ({1}/{2})	After a night's sleep, invite the neighbors to hear Narae ({1}/{2})	一晩寝てから、隣人たちをナレの歌に誘おう ({1}/{2})	睡一晚后，请邻居们来听娜莱唱歌 ({1}/{2})
+quest.narae.todo.stage	저녁이 되면 무대 곁의 나래에게 가요	Go to Narae beside the stage in the evening	夕方になったら舞台のそばのナレに会いに行こう	到了傍晚，去舞台旁找娜莱
+quest.narae.done	나래가 무대에서 "별보다 크게"를 불렀어요	Narae sang "Louder Than Stars" on stage	ナレが舞台で「星よりも大きく」を歌った	娜莱在舞台上唱了《比星星更响亮》
+quest.narae.past.0	밤 언덕에서 들리는 노래의 소문을 들었어요	Heard of a song on the hill at night	夜の丘から聞こえる歌のうわさを聞いた	听说了夜里小山上的歌声
+quest.narae.past.1	혼자 노래하던 나래를 만났어요	Met Narae, who was singing alone	ひとりで歌うナレに出会った	遇见了独自唱歌的娜莱
+quest.narae.past.2	고슴도치가 나래의 친구가 됐어요	The Shroomhog became Narae's friend	ハリネズミがナレの友だちになった	刺猬成了娜莱的朋友
+quest.narae.past.3	이웃들이 나래의 노래를 들었어요	The neighbors listened to Narae sing	隣人たちがナレの歌を聴いた	邻居们听了娜莱的歌
+journal.replay	장면 다시 보기	Watch again	もう一度見る	重看场景
+journal.key.replay	다시 보기	Replay	もう一度	重看
+village.dev.narae	[개발용] 나래 이야기 {0}/{1}단계	[Dev] Narae story: step {0}/{1}	[開発用] ナレの物語 {0}/{1}段階	[开发用] 娜莱的故事 {0}/{1}阶段

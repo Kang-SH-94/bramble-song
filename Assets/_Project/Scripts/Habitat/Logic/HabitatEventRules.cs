@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace BrambleSong.Logic
 {
     /// <summary>사건 종류. 저장·번역 키에 쓰므로 숫자를 직접 적고 끝에만 더한다.</summary>
-    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3, FireflyChoir = 4, StarMeteor = 5 }
+    public enum HabitatEventKind { None = 0, SingingStone = 1, PassingHerd = 2, LostOne = 3, FireflyChoir = 4, StarMeteor = 5, NaraeHill = 6 }
 
     public sealed class HabitatEventPlan
     {
@@ -95,6 +95,12 @@ namespace BrambleSong.Logic
 
         public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
         {
+            // 나래의 언덕: 퀘스트가 걸린 밤에는 다른 사건보다 먼저(우연에 막혀 이야기가 멈추지 않게).
+            if (ctx.NaraeSings)
+            {
+                var hill = NaraeHill(habitat, layout, ctx, avoid);
+                if (hill != null) return hill;
+            }
             // 별똥별(별빛 숲 입구)은 밤에 드물게, 다른 사건보다 먼저. 따로 굴려서 안 떨어진 밤의 사건은 예전과 같다.
             if (StarGroveRules.MeteorFalls(habitat, ctx))
             {
@@ -139,6 +145,23 @@ namespace BrambleSong.Logic
             var cell = OpenCell(habitat, layout, avoid, rng, 3);
             if (!cell.HasValue) return null;
             return new HabitatEventPlan { Kind = HabitatEventKind.StarMeteor, At = cell.Value, Phrase = StarGroveRules.ConstellationPhrase() };
+        }
+
+        /// <summary>나래가 숨어 노래하는 자리. 입구에서 걸어 닿고 옆 칸(고슴도치 자리)도 트인 곳. 간격을 줄여 가며 꼭 찾는다.</summary>
+        private static HabitatEventPlan NaraeHill(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
+        {
+            for (double gap = 3; gap >= 1; gap--)
+            {
+                var rng = new SeededRandom(EncounterRules.Mix(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 83 + 17));
+                for (int i = 0; i < 24; i++)
+                {
+                    var cell = OpenCell(habitat, layout, avoid, rng, gap);
+                    if (!cell.HasValue) break;
+                    if (layout.IsBlocked(cell.Value.X + 1, cell.Value.Y) || layout.IsBlocked(cell.Value.X + 2, cell.Value.Y) || layout.IsBlocked(cell.Value.X, cell.Value.Y - 1)) continue;
+                    return new HabitatEventPlan { Kind = HabitatEventKind.NaraeHill, At = cell.Value, Phrase = NaraeSongRules.HillMelody() };
+                }
+            }
+            return null;
         }
 
         /// <summary>반딧불 합창: 토막 네 가지를 모두 들려주면 반딧불이 다 켜진다.</summary>

@@ -41,6 +41,28 @@ namespace BrambleSong.Story
             return true;
         }
 
+        /// <summary>
+        /// "별보다 크게" 마지막 장면을 띄운다. 처음 보는 것이면 시작하는 순간 곡을 열고 저장한다(건너뛰거나 도중에 꺼도 열려 있게).
+        /// 볼 수 있는 때(무대 저녁이거나 이미 본 뒤)가 아니면 아무것도 안 한다. 처음 열렸으면 opened가 true(알림을 띄울 때).
+        /// </summary>
+        public static bool ShowNaraeFilm(GameRoot root, TimeSlot time, out bool opened)
+        {
+            opened = false;
+            if (root == null || UiRoot.Instance == null) return false;
+            if (NaraeSongRules.SceneReady(root.Save, time)) opened = NaraeSongRules.SceneShown(root.Save);
+            if (opened) root.StoreSave();
+            if (opened) PlayJournal.Write("나래", "마지막 장면, 곡 열림");
+            return ReplayNaraeFilm(root.Save);
+        }
+
+        /// <summary>이미 본 장면을 다시 띄운다(이야기 수첩, 마을의 나래). 아직 안 봤으면 아무것도 안 한다.</summary>
+        public static bool ReplayNaraeFilm(SaveData save)
+        {
+            if (UiRoot.Instance == null || !NaraeSongRules.SongOpen(save)) return false;
+            UiRoot.Instance.Push(new NaraeFilmScreen());
+            return true;
+        }
+
         /// <summary>개발용(마을 F6): 저장을 바꾸지 않고 엔딩 장면만 띄운다.</summary>
         public static void ShowEndingPreview(SaveData save)
         {

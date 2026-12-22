@@ -56,6 +56,32 @@ namespace BrambleSong.Tests
             Assert.IsTrue(Star(save).Done);
         }
 
+        [Test]
+        public void EveryStageOfNaraesStoryHasItsPageAndTexts()
+        {
+            var keys = Keys();
+            var past = new List<string>();
+            var save = new SaveData { Day = 8 };
+            NaraeStage stage;
+            var seen = new HashSet<NaraeStage>();
+            while (seen.Add(stage = NaraeSongRules.StepForTest(save)) || stage == NaraeStage.Rumor)
+            {
+                if (stage == NaraeStage.Stage && !save.NaraeSongSeen) NaraeSongRules.SceneShown(save);
+                QuestStatus q;
+                Assert.IsTrue(NaraeSongRules.Status(save, out q), stage.ToString());
+                Assert.IsTrue(keys.Contains(q.TitleKey), q.TitleKey);
+                Assert.IsTrue(keys.Contains(q.TodoKey), q.TodoKey);
+                Assert.IsTrue(keys.Contains(StoryJournalRules.Info(q.Id).GiverKey));
+                string rumor = StoryJournalRules.RumorKey(save, q);
+                if (rumor != null) Assert.IsTrue(keys.Contains(rumor), rumor);
+                StoryJournalRules.Past(save, q, past);
+                Assert.IsNotEmpty(past);
+                foreach (var k in past) Assert.IsTrue(keys.Contains(k), k);
+                Assert.AreEqual(q.Done, StoryJournalRules.CanReplay(save, q));
+                if (q.Done) break;
+            }
+        }
+
         /// <summary>새 퀘스트를 더하고 수첩 표나 글을 빠뜨리면 수첩이 오류로 멈추거나 키 이름이 그대로 보인다.</summary>
         [Test]
         public void EveryStageOfEveryStoryHasItsPageAndTexts()

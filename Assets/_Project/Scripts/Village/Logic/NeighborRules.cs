@@ -61,6 +61,12 @@ namespace BrambleSong.Logic
             // 새로 열린 사연이 있으면 귀띔보다 먼저 한 번 말한다(듣고 나면 다시 하지 않는다).
             int story = NextStory(save, id);
             if (story >= 0) return new NeighborLine { Key = StoryKey(id, story), StoryPart = story };
+            // 나래 이야기(NaraeSongRules)의 새 소식(소문·관객이 되겠다는 말)은 오늘 몇 번째 말이든 바로 한 번 한다: 차례를 기다리다 못 듣는 일이 없게.
+            // 되새기는 말은 다른 귀띔 뒤에 둔다.
+            bool naraeFirst;
+            string narae = NaraeSongRules.NeighborLineKey(save, id, out naraeFirst);
+            var naraeLine = new NeighborLine { Key = narae, Habitat = NaraeSongRules.HillHabitat, StoryPart = -1 };
+            if (naraeFirst) return naraeLine;
             switch (id)
             {
                 case NeighborId.Bori: BoriHints(save, lines); break;
@@ -68,6 +74,7 @@ namespace BrambleSong.Logic
                 case NeighborId.Daon: DaonHints(save, lines); break;
                 default: SosoHints(save, lines); break;
             }
+            if (narae != null) lines.Add(naraeLine);
             // 이웃만의 한마디 둘(날마다 앞뒤가 바뀐다).
             string name = id.ToString().ToLowerInvariant();
             int a = save.Day % 2;
