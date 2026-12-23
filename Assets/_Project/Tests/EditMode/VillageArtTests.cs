@@ -31,7 +31,7 @@ namespace BrambleSong.Tests
             {
                 "building.plot", "building.cabin", "village.bridge", "village.board", "village.sign", "village.stall.empty", "village.stall.open",
                 "village.tree", "village.bigtree", "village.bush", "village.rock", "village.flower", "village.grass", "village.well", "village.lamp",
-                "village.flowerbed", "village.bench", "village.planter", "village.hedge", "village.vegbed",
+                "village.cherry", "village.post", "village.stop", "village.flowerbed", "village.bench", "village.planter", "village.hedge", "village.vegbed",
                 "village.ground", "village.fence", "village.fence.side", "village.fence.post",
             };
             foreach (var b in new[] { "ranch", "workshop", "nursery", "stage" })
@@ -89,8 +89,12 @@ namespace BrambleSong.Tests
             foreach (var d in VillageDecor.Generate(VillageDecor.VillageSeed))
                 if (d.Kind == DecorKind.Tree) fronts.Add(new KeyValuePair<string, DecorItem>("village.tree", d));
             foreach (var d in VillageLayout.Props)
-                if (d.Kind == DecorKind.BigTree || d.Kind == DecorKind.Bench || d.Kind == DecorKind.Lamp || d.Kind == DecorKind.Well)
+                if (d.Kind == DecorKind.BigTree || d.Kind == DecorKind.Bench || d.Kind == DecorKind.Lamp || d.Kind == DecorKind.Well || d.Kind == DecorKind.Cherry)
                     fronts.Add(new KeyValuePair<string, DecorItem>("village." + d.Kind.ToString().ToLowerInvariant(), d));
+
+            foreach (var d in VillageLayout.Props)
+                if (d.Kind == DecorKind.PostBox) fronts.Add(new KeyValuePair<string, DecorItem>("village.post", d));
+            fronts.Add(new KeyValuePair<string, DecorItem>("village.stop", new DecorItem { X = VillageLayout.StopFoot.CenterX, Y = VillageLayout.StopFoot.Y }));
 
             for (int i = 0; i < NeighborRules.Count; i++)
             {

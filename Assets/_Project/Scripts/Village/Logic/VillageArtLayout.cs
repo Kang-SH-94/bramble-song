@@ -20,6 +20,7 @@ namespace BrambleSong.Logic
             Mix(ref h, VillageLayout.Bridge);
             for (int i = 0; i < VillageLayout.SpotCount; i++) Mix(ref h, VillageLayout.Footprint((VillageSpot)i));
             foreach (var r in VillageLayout.Houses) Mix(ref h, r);
+            if (VillageLayout.HasStop) Mix(ref h, VillageLayout.StopFoot);
             foreach (var d in VillageLayout.Props) Mix(ref h, d);
             foreach (var d in decor) Mix(ref h, d);
             return unchecked((int)h);
