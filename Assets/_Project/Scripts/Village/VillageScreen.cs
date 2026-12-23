@@ -255,6 +255,7 @@ namespace BrambleSong.Village
 
             var cabin = VillageLayout.Footprint(VillageSpot.Cabin);
             NoteTop(VillageSpot.Cabin, Place("building.cabin", cabin.CenterX, cabin.Y, OrderStanding));
+            if (VillageLayout.HasStop) Place("village.stop", VillageLayout.StopFoot.CenterX, VillageLayout.StopFoot.Y, OrderStanding);
             var exit = VillageLayout.Exit;
             // 새 화풍은 숲 나무가 커서 울타리 밖 팻말을 가린다: 남쪽 문 안쪽 길가에 세운다.
             if (NewArtRules.VillageEnabled) Place("village.sign", exit.X - 0.3f, VillageLayout.TownBottomY + 0.5f, OrderStanding);

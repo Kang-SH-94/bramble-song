@@ -3,7 +3,7 @@
 //   village.ground, village.fence, village.fence.side, village.sign, village.tree / rock / bush / flower / grass,
 //   village.well / lamp / flowerbed / bridge (마을 4판 소품, Art/Source/Village/props.txt).
 // 새 화풍(NewArtRules.VillageEnabled)이면 같은 키가 village_atlas에서 나오고, 새 화풍에만 있는 키도 쓴다:
-//   building.house.0~2(이웃 집), village.fence.run.<울타리 줄 번호>, village.fence.post, village.bigtree / bench / planter / hedge / vegbed.
+//   building.house.0~2(이웃 집), village.fence.run.<울타리 줄 번호>, village.fence.post, village.bigtree / bench / planter / hedge / vegbed / cherry / post / stop.
 // 공용 SpriteRegistry의 임시 그림은 작은 덩어리라 건물로 쓰기 어려워서, 마을 것만 여기서 따로 만든다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
@@ -46,6 +46,8 @@ namespace BrambleSong.Village
                 case DecorKind.Bench: return "village.bench";
                 case DecorKind.Planter: return "village.planter";
                 case DecorKind.Hedge: return "village.hedge";
+                case DecorKind.Cherry: return "village.cherry";
+                case DecorKind.PostBox: return "village.post";
                 case DecorKind.VegBed: return "village.vegbed";
                 default: return "village.grass";
             }

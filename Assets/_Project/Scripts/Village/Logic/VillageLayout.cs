@@ -111,6 +111,13 @@ namespace BrambleSong.Logic
             new TileRect(-9.7f, 6.1f, 3.4f, 1.6f),    // 다온네(북동 무리)
         };
 
+        /// <summary>
+        /// 정류장 쉼터(들어가는 문이 없는 구조물, 12-23 사용자 확정). 뒤 울타리·의자 자리만 막아서 앞은 걸어 다닌다.
+        /// 남동 골목 길가, 보리네 왼쪽: 광장에서 남쪽 문으로 가는 길에 저절로 눈에 띈다. 그림이 새 화풍에만 있어 스위치를 끄면 없다.
+        /// </summary>
+        public static readonly TileRect StopFoot = new TileRect(-11.0f, -8.8f, 3.3f, 0.7f);
+        public static bool HasStop { get { return NewArtRules.VillageEnabled; } }
+
         // ---- 광장·길·개울 모양 ----
         // 길은 (x, y, 반폭)을 잇는 선을 촘촘한 원으로 찍어 만든다. 그림(VillageGround)과 막힘·발소리 판정이 같은 표본을 쓴다.
 
@@ -439,6 +446,8 @@ namespace BrambleSong.Logic
             if (NewArtRules.VillageEnabled)
             {
                 list.Add(new DecorItem { Kind = DecorKind.BigTree, X = -14.8f, Y = 6.7f });   // 윗마을 놀이터 나무(다온 자리)
+                list.Add(new DecorItem { Kind = DecorKind.Cherry, X = -7.9f, Y = -7.4f });    // 정류장 옆 벚나무(꽃잎이 의자까지 날아온다)
+                list.Add(new DecorItem { Kind = DecorKind.PostBox, X = -13.5f, Y = -3.75f }); // 게시판 옆 우체통
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -11.7f, Y = 5.3f });
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -14.3f, Y = -1.7f });      // 광장 양쪽
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -9.7f, Y = -1.7f });
@@ -521,6 +530,7 @@ namespace BrambleSong.Logic
             var list = new List<TileRect>();
             for (int i = 0; i < SpotCount; i++) list.Add(Footprint((VillageSpot)i));
             list.AddRange(Houses);
+            if (HasStop) list.Add(StopFoot);
             return list.ToArray();
         }
 
@@ -557,6 +567,7 @@ namespace BrambleSong.Logic
             }
             for (int i = 0; i < Houses.Length; i++)
                 if (Houses[i].ContainsWithMargin(x, y, buildingMargin)) return true;
+            if (HasStop && StopFoot.ContainsWithMargin(x, y, buildingMargin)) return true;
             if (TouchesFence(x, y, 0.5f)) return true;   // 울타리에 나무가 박혀 보이지 않게
             for (int i = 0; i < Props.Length; i++)
                 if ((x - Props[i].X) * (x - Props[i].X) + (y - Props[i].Y) * (y - Props[i].Y) < 1.2f) return true;

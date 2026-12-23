@@ -92,18 +92,35 @@ namespace BrambleSong.Tests
                 names.Add(((VillageSpot)i).ToString());
             }
             for (int i = 0; i < VillageLayout.Houses.Length; i++) { rects.Add(VillageLayout.Houses[i]); names.Add("집" + i); }
+            rects.Add(VillageLayout.StopFoot); names.Add("Stop");
             for (int i = 0; i < rects.Count; i++)
             {
                 var f = rects[i];
-                float roof = names[i] == "Board" ? 1.4f : names[i] == "Stall" ? 2.0f : 2.8f;
+                float roof = names[i] == "Board" ? 1.4f : names[i] == "Stall" ? 2.0f : names[i] == "Stop" ? 2.3f : 2.8f;
                 // 게시판·좌판 그림은 밑동 폭 그대로, 건물 그림은 처마가 양쪽으로 약 0.4 넓다.
-                float eave = names[i] == "Board" || names[i] == "Stall" ? 0f : 0.4f;
-                for (float x = f.X - eave; x <= f.XMax + eave; x += 0.1f)
-                    for (float y = f.Y; y <= f.Y + roof; y += 0.1f)
+                float eave = names[i] == "Board" || names[i] == "Stall" || names[i] == "Stop" ? 0f : 0.4f;
+                // 정류장은 길가에 서는 물건이라 왼쪽 버스 표지판 기둥과 의자 앞 끝은 길에 닿아도 된다. 지붕과 의자가 길을 덮지만 않으면 된다.
+                float left = names[i] == "Stop" ? 0.7f : -eave, front = names[i] == "Stop" ? 0.3f : 0f;
+                for (float x = f.X + left; x <= f.XMax + eave; x += 0.1f)
+                    for (float y = f.Y + front; y <= f.Y + roof; y += 0.1f)
                         Assert.IsFalse(VillageLayout.IsOnPath(x, y), names[i] + " 그림이 길 위로 나온다 " + x + "," + y);
                 for (int j = 0; j < rects.Count; j++)
                     if (i != j) Assert.IsFalse(Overlap(rects[i], rects[j]), names[i] + "·" + names[j] + " 밑동 겹침");
             }
+        }
+
+        [Test]
+        public void BusStopHasRoomInFrontAndACherryTreeBeside()
+        {
+            if (!VillageLayout.HasStop) Assert.Ignore("새 화풍 마을이 꺼져 있다");
+            // 편지 이야기에서 목동과 소소가 나란히 서서 시간표를 본다: 앞이 트여 있고 길에서 바로 닿아야 한다.
+            var s = VillageLayout.StopFoot;
+            var decor = VillageDecor.Generate(VillageDecor.VillageSeed);
+            for (float x = s.X + 0.4f; x <= s.XMax - 0.4f; x += 0.2f)
+                Assert.IsFalse(VillageLayout.IsBlocked(x, s.Y - 0.5f, VillageLayout.BodyRadius, decor), "정류장 앞 " + x);
+            Assert.IsTrue(VillageLayout.IsBlocked(s.CenterX, s.Y + 0.3f, VillageLayout.BodyRadius, decor), "의자·뒤 울타리는 막힌다");
+            // 대사 "정류장 옆 벚나무"가 가리키는 나무가 실제로 곁에 있다.
+            Assert.IsTrue(System.Array.Exists(VillageLayout.Props, d => d.Kind == DecorKind.Cherry && d.X > s.X - 1f && d.X < s.XMax + 1f && d.Y > s.Y && d.Y < s.YMax + 1.5f));
         }
 
         [Test]
