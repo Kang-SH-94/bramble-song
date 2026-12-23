@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
         /// 켜면 그림판·카메라 격자가 두 배가 되고, 두 배 그림(이름 끝 _2x, 바닥은 _2x_t0~t3 넷으로 나눔)이 있으면 그것을 쓴다.
         /// 두 배 그림이 없는 것은 1배 그림이 그대로 커진다(지금 모습). 두 배 그림을 다 구운 뒤 켠다.
         /// </summary>
-        public static readonly bool HiResEnabled = false;
+        public static readonly bool HiResEnabled = true;
         /// <summary>두 배 그림 이름 끝. 바닥 넷 조각은 HiResTileSuffix[0~3](왼쪽 아래, 오른쪽 아래, 왼쪽 위, 오른쪽 위).</summary>
         public const string HiResSuffix = "_2x";
         public static readonly string[] HiResTileSuffix = { "_2x_t0", "_2x_t1", "_2x_t2", "_2x_t3" };
