@@ -354,6 +354,35 @@ namespace BrambleSong
             Fill(new Rect(tx - 3 * px, below ? r.y : r.yMax - 2 * px, 6 * px, 2 * px), NoticeFill);
         }
 
+        // 퀘스트가 생긴 이웃 표시: 금빛 판 + 나무색 테 + 진한 느낌표(밝은 칸에는 어두운 글씨, 작업 규칙 10번).
+        public static readonly Color QuestFill = new Color32(255, 217, 138, 255);
+        public static readonly Color QuestEdge = new Color32(122, 82, 56, 255);
+        public static readonly Color QuestInk = new Color32(74, 52, 38, 255);
+
+        /// <summary>느낌표가 든 금빛 말풍선(판 r, 아래로 tail 높이의 꼬리). 글꼴 대신 칸으로 그려 언어·글꼴이 바뀌어도 모양이 같다.</summary>
+        public static void QuestBubble(Rect r, int tail, float px)
+        {
+            HudZones.Mark(r);
+            float cx = r.center.x;
+            QuestPlate(r, px, QuestEdge);
+            for (int k = 0; k < tail; k += 2) Fill(new Rect(cx - (tail - k) * px, r.yMax + k * px, 2 * (tail - k) * px, 2 * px), QuestEdge);
+            QuestPlate(new Rect(r.x + 2 * px, r.y + 2 * px, r.width - 4 * px, r.height - 4 * px), px, QuestFill);
+            // 꼬리 속: 판 아래 테를 지우고 이어 붙인다(꼬리가 판에 붙어 보이게).
+            for (int k = -2; k < tail - 4; k += 2) Fill(new Rect(cx - (tail - 4 - k) * px, r.yMax + k * px, 2 * (tail - 4 - k) * px, 2 * px), QuestFill);
+            // 느낌표: 위가 넓고 아래가 좁은 막대 + 점
+            Fill(new Rect(cx - 3 * px, r.y + 6 * px, 6 * px, 6 * px), QuestInk);
+            Fill(new Rect(cx - 2 * px, r.y + 12 * px, 4 * px, 5 * px), QuestInk);
+            Fill(new Rect(cx - 2 * px, r.y + 20 * px, 4 * px, 4 * px), QuestInk);
+        }
+
+        // 모서리를 세 칸 깎은 판
+        private static void QuestPlate(Rect r, float px, Color c)
+        {
+            Fill(new Rect(r.x + 3 * px, r.y, r.width - 6 * px, r.height), c);
+            Fill(new Rect(r.x + px, r.y + px, r.width - 2 * px, r.height - 2 * px), c);
+            Fill(new Rect(r.x, r.y + 3 * px, r.width, r.height - 6 * px), c);
+        }
+
         /// <summary>이 높이(논리 픽셀)보다 낮은 칸은 얇은 테를 쓴다.</summary>
         public const int ThinFrameBelow = 34;
 

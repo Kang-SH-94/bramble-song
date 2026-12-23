@@ -67,6 +67,10 @@ namespace BrambleSong.Logic
             string narae = NaraeSongRules.NeighborLineKey(save, id, out naraeFirst);
             var naraeLine = new NeighborLine { Key = narae, Habitat = NaraeSongRules.HillHabitat, StoryPart = -1 };
             if (naraeFirst) return naraeLine;
+            // 머리 위 느낌표(NeighborQuestMarks)를 보고 온 사람에게는 오늘 몇 번째 말이든 그 이야기부터 한다: 딴말이 먼저 나오면 느낌표가 왜 떴는지 알 수 없다.
+            HabitatId? newsHabitat;
+            string news = NeighborQuestMarks.NewsKey(save, id, out newsHabitat);
+            if (news != null) return new NeighborLine { Key = news, Habitat = newsHabitat, StoryPart = -1 };
             switch (id)
             {
                 case NeighborId.Bori: BoriHints(save, lines); break;

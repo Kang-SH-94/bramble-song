@@ -47,6 +47,11 @@ namespace BrambleSong.Village
         private int talkDay = -1;
         private readonly string[] neighborPrompts = new string[NeighborRules.Count];
         private string naraeTalkText, naraeWatchText;
+        // 퀘스트 표시(NeighborQuestMarks): 이웃 넷 + 나래. 머리 칸은 그림을 놓을 때 한 번 잰다.
+        [SerializeField, Tooltip("퀘스트 느낌표를 띄울지 다시 살피는 간격(초)")] private float questMarkCheckSeconds = 0.5f;
+        private readonly bool[] questMarks = new bool[NeighborRules.Count + 1];
+        private readonly VillagePeopleBoxes people = new VillagePeopleBoxes(NeighborRules.Count + 1);
+        private float questMarkWait;
         private int bubbleNeighbor = -1;
         private string bubbleText;
         private float bubbleLeft, bubbleHeight, bubbleWidth, bubbleScale;
@@ -263,6 +268,7 @@ namespace BrambleSong.Village
                 float nx, ny;
                 NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
                 var sr = Place("neighbor." + ((NeighborId)i).ToString().ToLowerInvariant() + ".idle.0", nx, ny, OrderStanding);
+                people.Set(i, sr);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
         }
@@ -380,6 +386,7 @@ namespace BrambleSong.Village
             if (here)
             {
                 var sr = Place("neighbor.narae_smile.idle.0", NaraeSongRules.StandX, NaraeSongRules.StandY, OrderStanding);
+                people.Set(NaraeIndex, sr);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup("narae_smile", false, 0.5f);
                 narae = sr.gameObject;
                 // 옆모습 그림은 오른쪽을 본다: 나래 왼쪽에 서서 나래를 바라본다.
@@ -390,6 +397,7 @@ namespace BrambleSong.Village
                 Destroy(narae);
                 Destroy(naraeFriend);
                 narae = naraeFriend = null;
+                people.Remove(NaraeIndex);
             }
             RefreshSolid();
         }
@@ -420,6 +428,7 @@ namespace BrambleSong.Village
             bubbleNeighbor = person;
             bubbleLeft = seconds;
             bubbleScale = 0; // 글이 바뀌었으니 크기를 다시 잰다
+            questMarkWait = 0; // 방금 들은 이야기의 느낌표를 바로 끈다
             AudioService.PlaySfx(SoundKeys.UiTab);
         }
 
@@ -521,6 +530,7 @@ namespace BrambleSong.Village
             if ((concert != null && concert.Active) || concertClosedFrame == Time.frameCount) return;
             if (root.FocusPaused) return;
             UpdateToast();
+            UpdateQuestMarks();
 
             // 전설의 라비와 친구가 된 뒤 처음 마을에 오면 엔딩 장면(StoryDirector). 건물 창·도감이 닫혀 있을 때만.
             if (openPanel == null && !DexPanel.IsOpen && BrambleSong.Story.StoryDirector.TryShowEnding(root)) return;
@@ -691,6 +701,27 @@ namespace BrambleSong.Village
                 if (audience > 0) Toast(VillageText.Format("narae.toast.audience", "나래의 노래를 들어 준 이웃 {0}/{1}", audience, NeighborRules.Count));
             }
             ShowBubble(index, NeighborText.Format(line), line.StoryPart >= 0 || naraeNews ? storyBubbleSeconds : bubbleSeconds);
+        }
+
+        /// <summary>느낌표를 띄울 이웃을 가끔만 다시 살핀다: 규칙이 저장을 훑고 글 키를 만들어서 매 프레임 부르지 않는다(작업 규칙 1번).</summary>
+        private void UpdateQuestMarks()
+        {
+            questMarkWait -= Time.deltaTime;
+            if (questMarkWait > 0) return;
+            questMarkWait = questMarkCheckSeconds;
+            for (int i = 0; i < NeighborRules.Count; i++) questMarks[i] = NeighborQuestMarks.ShowOver(ctx.Save, (NeighborId)i);
+            questMarks[NaraeIndex] = narae != null && NeighborQuestMarks.ShowOverNarae(ctx.Save, SkySlot);
+        }
+
+        private void DrawQuestMarks(LowResView view, float s)
+        {
+            for (int i = 0; i < questMarks.Length; i++)
+            {
+                if (!questMarks[i] || i == bubbleNeighbor) continue; // 말하는 동안에는 말풍선이 그 자리를 쓴다
+                float x, y;
+                PersonAt(i, out x, out y);
+                NeighborQuestMarker.Draw(view, s, x, people.HeadTop(i));
+            }
         }
 
         /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
@@ -960,10 +991,15 @@ namespace BrambleSong.Village
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             bool windowOpen = openPanel != null || DexPanel.IsOpen || morning.IsOpen; // 창이 떠 있으면 세계 위 이름표·말풍선이 창을 덮지 않게 쉰다
             if (!windowOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
-            // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지)
-            if (!windowOpen) VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops);
-            // 이웃 말풍선 (창·도감이 떠 있으면 숨긴다)
-            if (!windowOpen) DrawBubble(root.View, s);
+            if (!windowOpen)
+            {
+                // 이웃 말풍선과 느낌표를 먼저 그린다: 이름표는 이미 그린 칸에 걸리면 쉬므로, 말하는 동안 말풍선을 덮지 않는다.
+                DrawBubble(root.View, s);
+                DrawQuestMarks(root.View, s);
+                // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지). 이웃 얼굴과 느낌표 위로 비킨다.
+                people.Refresh(root.View, s, questMarks);
+                VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops, people);
+            }
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
