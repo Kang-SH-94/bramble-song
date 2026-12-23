@@ -40,7 +40,7 @@ namespace BrambleSong.Village
 
         private void Paint()
         {
-            int ppu = Units.RenderPixelsPerUnit;
+            int ppu = Units.ArtPixelsPerUnit; // 칠하는 격자는 1칸 32px(두 배 그림판이어도 그대로: 텍스처가 2048을 넘지 않게)
             int w = Mathf.CeilToInt(VillageLayout.HalfWidth * 2 * ppu);
             int h = Mathf.CeilToInt(VillageLayout.HalfHeight * 2 * ppu) + 6; // 화면 위아래 끝까지 덮게 몇 줄 더
             float ox = w / 2f, oy = h / 2f;

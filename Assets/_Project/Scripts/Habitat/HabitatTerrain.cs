@@ -38,7 +38,7 @@ namespace BrambleSong
             var map = habitat.Map;
             // 세계 그림판(두 배 해상도)과 같은 칸으로 칠한다: 가장자리 선·잔물결·잔돌이 1배 그림보다 곱다.
             // 64×36칸 × 32 = 2048×1152, 아틀라스 상한(2048) 안이다.
-            int ppu = Units.RenderPixelsPerUnit;
+            int ppu = Units.ArtPixelsPerUnit; // 칠하는 격자는 1칸 32px(두 배 그림판이어도 그대로: 텍스처가 2048을 넘지 않게)
             int w = ZoneMap.W * ppu, h = ZoneMap.H * ppu;
             texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];

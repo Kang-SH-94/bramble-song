@@ -73,7 +73,7 @@ namespace BrambleSong
             Sprite s;
             if (sprites.TryGetValue(name, out s)) return s;
             var t = Texture(name);
-            s = t == null ? null : Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), Units.RenderPixelsPerUnit, 0, SpriteMeshType.FullRect);
+            s = t == null ? null : Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), Units.ArtPixelsPerUnit, 0, SpriteMeshType.FullRect); // 땅 질감은 1칸 32px로 그렸다
             if (s != null) s.name = name;
             sprites[name] = s; // 없으면 null로 남겨 다시 찾지 않는다
             return s;
@@ -90,14 +90,17 @@ namespace BrambleSong
 
         private static void AddAtlas(string path, NewArtAtlasTable.Entry[] entries)
         {
-            var tex = LoadTexture(path, false);
+            // 두 배 촘촘 그림판이면 두 배 묶음(<이름>_2x: 같은 칸 배치를 모든 좌표 두 배로 그린 것)을 먼저 쓴다. 없으면 1배 묶음.
+            Texture2D tex = NewArtRules.HiResEnabled ? LoadTexture(path + NewArtRules.HiResSuffix, false) : null;
+            int k = tex != null ? 2 : 1;
+            if (tex == null) tex = LoadTexture(path, false);
             if (tex == null) return; // 그림 묶음이 없으면 모두 옛 그림
-            float ppu = Units.RenderPixelsPerUnit; // 묶음 그림은 세계 그림판 픽셀(1칸 32px)로 그렸다
+            float ppu = Units.ArtPixelsPerUnit * k; // 1배 묶음은 1칸 32px, 두 배 묶음은 64px로 그렸다(세계 속 크기는 같다)
             foreach (var e in entries)
             {
                 // 피벗은 발밑 가운데(옛 그림과 같다). 땅 무늬(ground.alt)만 칸 가운데.
                 var pivot = e.Key.Contains(".ground.") || e.Key == "village.ground" ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0f);
-                var s = Sprite.Create(tex, new Rect(e.X, e.Y, e.W, e.H), pivot, ppu, 0, SpriteMeshType.FullRect);
+                var s = Sprite.Create(tex, new Rect(e.X * k, e.Y * k, e.W * k, e.H * k), pivot, ppu, 0, SpriteMeshType.FullRect);
                 s.name = e.Key;
                 sprites[e.Key] = s;
             }
