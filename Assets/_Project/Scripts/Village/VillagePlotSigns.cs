@@ -45,8 +45,9 @@ namespace BrambleSong.Village
         }
 
         /// <param name="texts">VillageSpot 숫자별 이름표 글. null이면 그 자리는 그리지 않는다(지은 건물).</param>
+        /// <param name="people">이웃 머리와 느낌표 칸. 이름표가 얼굴이나 느낌표를 덮지 않게 그 위로 올린다.</param>
         /// <param name="artTops">VillageSpot 숫자별 그 자리 그림의 위 끝(세계 y). NaN이면 밑동 + 1.9타일.</param>
-        public static void Draw(LowResView view, float s, string[] texts, float[] artTops)
+        public static void Draw(LowResView view, float s, string[] texts, float[] artTops, VillagePeopleBoxes people)
         {
             if (Event.current.type != EventType.Repaint || view == null || texts == null) return;
             var st = Hud.Style(10, TextAnchor.MiddleCenter, false);
@@ -77,6 +78,7 @@ namespace BrambleSong.Village
             }
             var screen = view.ScreenRect;
             SignStackRules.Resolve(centerX, bottom, widths, h, active, screen.x, screen.xMax, 2 * s, lefts);
+            SignStackRules.LiftOverPeople(lefts, bottom, widths, h, active, 2 * s, people.Left, people.Top, people.Width, people.Height);
             SignStackRules.HideUnderHud(HudZones.Current, lefts, bottom, widths, h, active);
             for (int i = 0; i < measuredText.Length; i++)
             {
