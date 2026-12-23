@@ -12,7 +12,7 @@ namespace BrambleSong.Logic
         public static readonly NewArtAtlasTable.Entry[] Entries =
         {
             new NewArtAtlasTable.Entry("building.cabin", 446, 407, 128, 105),
-            new NewArtAtlasTable.Entry("building.house.0", 540, 262, 112, 97),
+            new NewArtAtlasTable.Entry("building.house.0", 540, 270, 112, 89),
             new NewArtAtlasTable.Entry("building.house.1", 136, 400, 144, 112),
             new NewArtAtlasTable.Entry("building.house.2", 576, 409, 140, 103),
             new NewArtAtlasTable.Entry("building.nursery.lv1", 248, 176, 92, 78),
