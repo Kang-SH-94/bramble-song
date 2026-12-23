@@ -129,6 +129,23 @@ namespace BrambleSong.Logic
             return new[] { l.At, new GridPoint(l.At.X + 1, l.At.Y), new GridPoint(l.At.X, l.At.Y + 1), new GridPoint(l.At.X + 1, l.At.Y + 1) };
         }
 
+        /// <summary>
+        /// 상징 건물 그림이 덮는 칸 = 지나갈 수 없는 칸(구운 바닥에 건물을 그리는 별빛 숲). 천문대는 그림이 크다(약 5.6×5.9칸,
+        /// 기준 칸 오른쪽 경계가 가운데): 왼쪽 2칸·오른쪽 3칸·위로 5줄을 막는다. 마당 작은 망원경도 왼쪽 끝 칸 안이다.
+        /// 바닥에 그린 건물은 캐릭터보다 늘 아래에 그려져, 그림 위를 걸으면 건물 위에 선 것처럼 보였다 → 그림 자리를 모두 막는다.
+        /// 별돌은 2×2칸(LandmarkCells) 그대로.
+        /// </summary>
+        public static List<GridPoint> LandmarkBlockCells(LandmarkSpot l)
+        {
+            var cells = new List<GridPoint>();
+            if (l.Kind != RegionLandmark.Observatory) { cells.AddRange(LandmarkCells(l)); return cells; }
+            for (int dx = -ObservatoryLeft; dx <= ObservatoryRight; dx++)
+                for (int dy = 0; dy < ObservatoryRows; dy++) cells.Add(new GridPoint(l.At.X + dx, l.At.Y + dy));
+            return cells;
+        }
+        /// <summary>천문대 그림이 덮는 칸 수(기준 칸에서 왼쪽·오른쪽·위로 몇 줄). 그림 도구 h2_scene.py의 천문대 크기(1.5배)와 맞춘다.</summary>
+        public const int ObservatoryLeft = 2, ObservatoryRight = 3, ObservatoryRows = 5;
+
         // ---------- 땅 만들기 ----------
 
         /// <summary>새 지역 구역 하나의 땅 지도·출구·상징 자리. 같은 지역·구역이면 늘 같다.</summary>
