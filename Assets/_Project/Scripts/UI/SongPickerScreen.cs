@@ -93,7 +93,7 @@ namespace BrambleSong.UI
             {
                 var id = BandSongBook.Order[i];
                 names[i] = StagePanel.SongName(id);
-                string mood = MoodName(SongFinderRules.MoodOf(id)), speed = SpeedName(SongFinderRules.SpeedOf(BandSongBook.Get(id).Bpm));
+                string mood = MoodName(SongFinderRules.MoodOf(id)), speed = SpeedName(SongFinderRules.SpeedOf(BandSongBook.Get(id).FeltBpm));
                 tags[i] = TagsOf(id);
                 words[i] = new[] { names[i], mood, speed };
                 pictures[i] = PictureOf(id);
@@ -115,7 +115,7 @@ namespace BrambleSong.UI
         /// <summary>"신나는 · 빠름" 한 줄(무대 창도 같은 글을 쓴다).</summary>
         public static string TagsOf(BandSongId id)
         {
-            return MoodName(SongFinderRules.MoodOf(BandSongVersions.BaseOf(id))) + " · " + SpeedName(SongFinderRules.SpeedOf(BandSongBook.Get(id).Bpm));
+            return MoodName(SongFinderRules.MoodOf(BandSongVersions.BaseOf(id))) + " · " + SpeedName(SongFinderRules.SpeedOf(BandSongBook.Get(id).FeltBpm));
         }
 
         private static string MoodName(SongMood? m)

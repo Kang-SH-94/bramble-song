@@ -93,6 +93,20 @@ namespace BrambleSong.Logic
             return RecordedSong("louder_stars_song", "별보다 크게", 126.64, LouderStarsBars);
         }
 
+        /// <summary>
+        /// "부치지 못한 편지" (132마디 ≈ 237초). 떠난 사람에게 끝내 보내지 못한 편지를 부르는 느린 한국어 노래. 퀘스트로 여는 곡이다.
+        /// 귀에는 약 67 BPM으로 들리지만 노래가 8분·16분으로 잘게 움직여서 두 배(약 135)로 적었다.
+        /// 사람이 부르듯 빠르기가 조금씩 느려지고 쉬어 가서, 소리는 받은 그대로 두고 마디 시각 표(BandTempoMap)로 노트가 노래를 따라간다.
+        /// </summary>
+        public static BandScore UnsentLetterSong()
+        {
+            var tempo = new BandTempoMap(UnsentLetterBarSeconds);
+            var sc = RecordedSong("unsent_letter_song", "부치지 못한 편지", tempo.AverageBpm, UnsentLetterBars);
+            sc.Tempo = tempo;
+            sc.HalfTime = true;
+            return sc;
+        }
+
         /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>
         private static BandScore RecordedSong(string id, string title, double bpm, string[] bars)
         {

@@ -29,6 +29,10 @@ namespace BrambleSong.Logic
         public double Swing = BandSwing.Straight;
         /// <summary>8분(한 칸)의 어디에서 16분 뒷칸이 울리는지. 0.5 = 고르게, 0.585 = 펑크처럼 살짝 끄는 16분. Swing과 함께 쓰지 않는다.</summary>
         public double SixteenthSwing = BandSwing.Straight;
+        /// <summary>빠르기가 흔들리는 녹음 곡이면 마디 시각 표, 고른 곡이면 null.</summary>
+        public BandTempoMap Tempo;
+        /// <summary>BandSong.HalfTime으로 넘어간다.</summary>
+        public bool HalfTime;
         /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>
         public int StemIndex(int part) { return IsRecording ? 0 : part; }
 
@@ -80,6 +84,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
                 all[BandSongId.SkyHigh] = Finish(SkyHigh());
                 all[BandSongId.LouderStars] = Finish(LouderStarsSong());
+                all[BandSongId.UnsentLetter] = Finish(UnsentLetterSong());
                 if (UseRecordedSongs)
                     foreach (var v in BandSongVersions.Table) all[v.Id] = Finish(StormChaseSong(v.Id));
             }
@@ -203,7 +208,7 @@ namespace BrambleSong.Logic
                     for (int k = 1; k < len && step + k < melody.Length; k++) melody[step + k] = BandSongBook.Hold;
                 }
             }
-            return new BandSong { Id = id, Bpm = sc.Song.Bpm, RootMidi = 72, BarChords = chords, Melody = melody, FeaturedPart = featured };
+            return new BandSong { Id = id, Bpm = sc.Song.Bpm, RootMidi = 72, BarChords = chords, Melody = melody, FeaturedPart = featured, HalfTime = sc.HalfTime };
         }
 
         /// <summary>반음 수(0~11) → C장조 도수(음계 밖 음은 바로 아래 음계 음).</summary>

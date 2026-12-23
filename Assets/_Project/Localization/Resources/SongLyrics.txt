@@ -396,3 +396,51 @@
 188.4~191.7	너와 나의 꿈이 하늘이 돼	Your dream and mine become the sky	君と私の夢が空になる	你和我的梦想化作天空
 192.3~195.5	영원히 울려 퍼질 이 맘	This heart will ring forevermore	永遠に響きわたるこの心	这颗心将永远回响
 195.9~202.0	별보다 크게, here we are	Louder than stars, here we are	星よりも大きく here we are	比星星更响亮，here we are
+@unsent_letter_song	ko
+12.9~17.8	서랍 맨 아래 접어 둔 편지엔	In the bottom drawer, a letter folded away	引き出しの奥にたたんだ手紙には	抽屉最底层折好的那封信上
+19.9~24.9	네 이름만 번져 있어	Only your name has blurred on the page	君の名前だけがにじんでいる	只有你的名字晕开了
+26.4~32.1	잘 지내냐는 그 쉬운 말을	Such easy words, "How have you been?"	「元気ですか」その簡単な言葉を	"你还好吗"这么简单的话
+32.4~38.7	세 번의 겨울 동안 쓰지 못했어	Three winters long, I couldn't write them	三度の冬のあいだ書けなかった	三个冬天里我都没能写下
+40.3~43.6	네가 떠나던 아침 정류장	At the stop, the morning you went away	君が発った朝の停留所	你离开的那个清晨的车站
+43.7~47.3	손을 흔들며 눈물을 가렸지	I waved my hand to hide my tears	手を振って涙を隠したね	我挥着手遮住了眼泪
+47.5~50.8	가지 말라고 했어야 했는데	I should have said, "Please don't go"	行かないでと言うべきだったのに	那时本该对你说别走
+50.9~54.3	조심히 가라고 웃어 버렸어	But I smiled and said, "Take care"	気をつけてねと笑ってしまった	我却笑着说路上小心
+54.8~58.5	괜찮다는 말은 거짓말	"I'm all right" was just a lie	平気だなんて嘘だった	说没关系是谎话
+58.6~63.0	너만 몰랐던 거짓말	A lie that only you believed	君だけが知らなかった嘘	只有你不知道的谎话
+65.4~68.5	보고 싶어 이 한마디가	"I miss you," just these few words	会いたい そのひとことが	我想你 就这一句话
+68.7~72.1	왜 이리 멀리 돌아왔을까	Why did they take the long way round?	なぜこんなに遠回りしたのだろう	为何绕了这么远的路
+72.2~75.6	천 번을 쓰고 천 번을 지워도	Written and erased a thousand times	千回書いて千回消しても	写了千遍 又擦去千遍
+75.8~79.8	마지막 줄은 언제나 너였어	The last line was always you	最後の行はいつも君だった	最后一行永远是你
+80.0~83.2	돌아와 줘 그 말은 못 해	"Come back to me," I cannot say	帰ってきて その言葉は言えない	回来吧 这句话我说不出口
+83.3~86.9	오늘도 우표만 붙여 놓고	Today again, I just put on the stamp	今日も切手だけ貼っておいて	今天也只是贴好了邮票
+87.0~90.5	네가 없는 계절 끝에서	At the end of a season without you	君のいない季節の終わりで	在没有你的季节尽头
+90.7~96.2	오지 않을 답장을 기다려	I wait for a reply that won't come	来るはずのない返事を待つ	等着不会来的回信
+100.2~103.9	네가 좋아한 창가 자리엔	In the window seat you used to love	君が好きだった窓辺の席には	你喜欢的那个窗边座位
+104.0~107.3	아직 햇살이 먼저 와 앉아	The sunlight still comes to sit first	今も日差しが先に来て座る	阳光至今仍会先来坐下
+107.5~110.8	비워 둔 채로 몇 번의 봄이	I kept it empty, and so many springs	空けたままで いくつもの春が	就这样空着 几度春天
+110.9~114.4	말도 없이 나를 지나갔어	Passed me by without a word	何も言わずに通り過ぎた	一声不响从我身边走过
+115.0~118.5	잊었다는 말은 거짓말	"I've forgotten" was just a lie	忘れたなんて嘘だった	说忘记了是谎话
+118.7~123.1	나도 못 믿는 거짓말	A lie that even I don't believe	私も信じられない嘘	连我自己都不信的谎话
+125.4~128.5	보고 싶어 이 한마디가	"I miss you," just these few words	会いたい そのひとことが	我想你 就这一句话
+128.7~132.1	왜 이리 멀리 돌아왔을까	Why did they take the long way round?	なぜこんなに遠回りしたのだろう	为何绕了这么远的路
+132.2~135.6	천 번을 쓰고 천 번을 지워도	Written and erased a thousand times	千回書いて千回消しても	写了千遍 又擦去千遍
+135.8~139.9	마지막 줄은 언제나 너였어	The last line was always you	最後の行はいつも君だった	最后一行永远是你
+140.0~143.2	돌아와 줘 그 말은 못 해	"Come back to me," I cannot say	帰ってきて その言葉は言えない	回来吧 这句话我说不出口
+143.3~146.9	오늘도 우표만 붙여 놓고	Today again, I just put on the stamp	今日も切手だけ貼っておいて	今天也只是贴好了邮票
+147.1~150.5	네가 없는 계절 끝에서	At the end of a season without you	君のいない季節の終わりで	在没有你的季节尽头
+150.7~155.4	오지 않을 답장을 기다려	I wait for a reply that won't come	来るはずのない返事を待つ	等着不会来的回信
+155.5~158.6	사실은 나 알고 있었어	The truth is, I already knew	本当はね わかっていたの	其实我早就知道
+158.9~161.6	부치지 않은 편지엔	That to a letter never sent	出さなかった手紙には	没有寄出的信
+162.5~165.7	답장이 올 수 없다는 걸	No reply could ever come	返事が来るはずないことを	是等不到回信的
+168.1~174.7	그러니 이번엔 숨지 않을게	So this time, I will not hide	だから今度は隠れないよ	所以这一次我不再躲藏
+174.9~182.0	떨리는 글씨 그대로 보낼게	I'll send it, shaky writing and all	震える文字のまま送るね	就把颤抖的字迹原样寄出
+184.2~187.4	보고 싶어 이 한마디를	"I miss you," these few words	会いたい そのひとことを	我想你 把这一句话
+187.6~191.0	이제야 바람에 실어 보내	At last I send them on the wind	やっと風に乗せて送るよ	如今终于托风寄去
+191.2~194.8	천 번을 울고 천 번을 참아도	A thousand tears, a thousand held back	千回泣いて千回こらえても	哭了千次 又忍了千次
+195.0~198.9	내 마지막 줄은 여전히 너야	My last line is still you	私の最後の行は今も君だよ	我的最后一行依然是你
+199.1~202.3	사랑했어 아니 사랑해	I loved you. No, I love you	愛してた いいえ 愛してる	我爱过你 不 我爱你
+202.4~206.2	늦어 버린 내 모든 말이	All of my words that came too late	遅くなった私のすべての言葉が	我所有迟来的话语
+206.3~209.5	네가 있는 계절에 닿아	Reach the season where you are	君のいる季節に届いて	传到你所在的季节
+210.1~214.7	한 번만 나를 돌아봐 줘	Look back at me just this once	一度だけ私を振り返って	请回头看我一次就好
+219.5~223.0	잘 지내니	How have you been?	元気にしてる?	你还好吗
+224.4~229.9	나는 아직, 여기 있어	I am still here	私はまだ、ここにいるよ	我还在，这里

@@ -211,7 +211,7 @@ namespace BrambleSong.Village
             if (now >= 0 && beat > 0)
             {
                 // 박마다 유리가 숨 쉬듯 살짝 밝아진다(달래기 BeatPulse와 같은 크기). 번쩍이지 않게 아주 옅게.
-                double ph = now / beat - System.Math.Floor(now / beat);
+                double at = concert.BeatAt(now), ph = at - System.Math.Floor(at);
                 pulse = (float)(0.05 * (1 - ph) * (1 - ph));
             }
             CalmCabinet.DrawFrame(lanes, s, glow, lit, pulse);
@@ -351,7 +351,7 @@ namespace BrambleSong.Village
                 var m = concert.Members.Count > 0 ? concert.Members[stageSeat] : null;
                 stageSprite = m != null ? SpriteRegistry.Frame("monster." + m.SpeciesId + (m.IsVariant ? ".variant" : ""), "idle", 0) : null;
             }
-            int bpm = Mathf.RoundToInt((float)(60.0 / System.Math.Max(0.01, concert.BeatSeconds)));
+            int bpm = Mathf.RoundToInt((float)concert.Song.FeltBpm);
             if (bpm != shownBpm || bpmText == null) { shownBpm = bpm; bpmText = bpm.ToString(); }
             if (combo != shownComboDigits || comboDigits == null) { shownComboDigits = combo; comboDigits = combo > 0 ? combo.ToString() : "-"; }
             float hop = 0;

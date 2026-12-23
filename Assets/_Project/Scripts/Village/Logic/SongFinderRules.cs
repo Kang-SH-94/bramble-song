@@ -47,6 +47,7 @@ namespace BrambleSong.Logic
                 case BandSongId.RainyTeahouse:
                 case BandSongId.HomeFields:
                 case BandSongId.RoundSong:
+                case BandSongId.UnsentLetter:
                 case BandSongId.FireflyPath:
                 case BandSongId.CaveOath:
                 case BandSongId.Wind:
@@ -118,7 +119,7 @@ namespace BrambleSong.Logic
             else if (order == SongOrder.SlowFirst)
                 result.Sort((a, b) =>
                 {
-                    int c = BandSongBook.Get(a).Bpm.CompareTo(BandSongBook.Get(b).Bpm);
+                    int c = BandSongBook.Get(a).FeltBpm.CompareTo(BandSongBook.Get(b).FeltBpm);
                     return c != 0 ? c : Array.IndexOf(all, a).CompareTo(Array.IndexOf(all, b)); // 빠르기가 같으면 늘 같은 차례로
                 });
             else if (group == SongGroup.Recent)

@@ -23,10 +23,10 @@ namespace BrambleSong.Village
         private readonly List<BandNote> notes = new List<BandNote>();
         private int nextToSchedule, nextToLight;
         private double startDsp, stepSeconds;
-        private int totalSteps;
+        private double totalSteps;
         private readonly double[] seatLastStep = new double[BandRules.MaxSeats];
         private bool stems; // 완성곡: 갈래 소리로 튼다(음 예약 없음)
-        private int firstStep;
+        private double firstStep; // 실제로 울리는 자리(BandSwing.Map)
         private bool fading; // 구간 끝: 갈래 소리를 줄이는 중
         private bool section; // 곡 일부만 트는 중(목장 합주)
         private bool waiting; // 완성곡 갈래를 뒤에서 푸는 중: 시작 시각을 아직 정하지 않았다
@@ -94,12 +94,15 @@ namespace BrambleSong.Village
         {
             Stop();
             notes.Clear();
+            // 음 목록은 이미 실제 자리로 옮겨져 있다(BandSwing.Apply). 구간의 처음·끝도 같은 자리로 옮겨 견준다.
+            double from = fromStep > 0 ? BandSwing.Map(fromStep, score) : 0;
+            double to = BandSwing.Map(toStep >= 0 ? toStep : BandArranger.TotalSteps(song), score);
             foreach (var n in arranged)
-                if (n.Step >= fromStep && (toStep < 0 || n.Step < toStep)) notes.Add(n);
+                if (n.Step >= from - 1e-9 && (toStep < 0 || n.Step < to - 1e-9)) notes.Add(n);
             nextToSchedule = nextToLight = 0;
             stepSeconds = song.StepSeconds;
-            totalSteps = toStep >= 0 ? toStep : BandArranger.TotalSteps(song);
-            firstStep = fromStep;
+            totalSteps = to;
+            firstStep = from;
             fading = false;
             section = toStep >= 0;
             for (int i = 0; i < seatLastStep.Length; i++) seatLastStep[i] = -100;

@@ -1,0 +1,70 @@
+// 역할: 빠르기가 흔들리는 노래(BandTempoMap)의 노트·연습 구간·박 표시가 모두 같은 시각을 쓰는지 검사한다.
+// 붙이는 곳: 없음 (EditMode 테스트).
+using System.Collections.Generic;
+using BrambleSong.Logic;
+using NUnit.Framework;
+
+namespace BrambleSong.Tests
+{
+    public class BandTempoMapTests
+    {
+        private static readonly double[] Bars = { 0.1, 1.9, 4.1, 5.9 }; // 가운데 마디만 느리다
+
+        [Test]
+        public void StepsFollowTheBarTimes()
+        {
+            var map = new BandTempoMap(Bars);
+            for (int bar = 0; bar < Bars.Length; bar++) Assert.AreEqual(Bars[bar], map.SecondsAt(bar * 8), 1e-9, "마디 " + bar);
+            Assert.AreEqual(3.0, map.SecondsAt(12), 1e-9, "마디 안은 고르게");
+            Assert.AreEqual(6.8, map.SecondsAt(28), 1e-9, "곡 밖은 끝 마디 빠르기로 잇는다");
+            Assert.AreEqual(map.SecondsAt(12), map.Map(12) * map.StepSeconds, 1e-9, "칸 × 칸 길이 = 초");
+        }
+
+        [Test]
+        public void BeatIsTheInverseOfTime()
+        {
+            var map = new BandTempoMap(Bars);
+            for (double step = -4; step < 32; step += 0.5) Assert.AreEqual(step / 2, map.BeatAt(map.SecondsAt(step)), 1e-9, "칸 " + step);
+        }
+
+        [Test]
+        public void UnsentLetterTimesOnlyMoveForward()
+        {
+            var tempo = BandScoreBook.Get(BandSongId.UnsentLetter).Tempo;
+            Assert.AreEqual(BandSongBook.Get(BandSongId.UnsentLetter).StepSeconds, tempo.StepSeconds, 1e-9);
+            for (int bar = 0; bar < tempo.Bars; bar++)
+            {
+                double length = tempo.SecondsAt((bar + 1) * 8) - tempo.SecondsAt(bar * 8);
+                Assert.That(length, Is.InRange(1.6, 2.25), "마디 " + (bar + 1) + " 길이(초)");
+            }
+        }
+
+        /// <summary>연습 구간의 노트가 전체 공연에서 그 마디에 오는 노트와 같다. 구간 끝을 악보 칸 그대로 견주면 앞뒤 노트가 빠지거나 섞인다.</summary>
+        [Test]
+        public void PracticeKeepsExactlyTheNotesOfItsBars()
+        {
+            var song = BandSongBook.Get(BandSongId.UnsentLetter);
+            var score = BandScoreBook.Get(BandSongId.UnsentLetter);
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts)
+                foreach (var m in MonsterCatalog.All.Values)
+                    if (BandRules.VoiceOf(m).Part == p) { members.Add(new MonsterInstance { SpeciesId = m.Id }); break; }
+            var notes = new List<BandNote>();
+            var whole = new List<BandChartNote>();
+            var part = new List<BandChartNote>();
+            BandConcertChart.Build(song, members, BandDifficulty.Hard, 0, song.StepSeconds, 0, -1, -1, notes, whole);
+            int from = 96 * 8, to = 104 * 8;
+            double start = score.Tempo.SecondsAt(from), end = score.Tempo.SecondsAt(to);
+            // 구간 앞 카운트 때문에 빠지는 노트가 없게 시작 시각만 충분히 앞으로 준다
+            BandConcertChart.Build(song, members, BandDifficulty.Hard, 0, song.StepSeconds, start - 10, from, to, notes, part);
+            int expected = 0;
+            foreach (var n in whole)
+            {
+                double at = n.Step * song.StepSeconds;
+                if (at >= start - 1e-6 && at < end - 1e-6) expected++;
+            }
+            Assert.Greater(expected, 10);
+            Assert.AreEqual(expected, part.Count);
+        }
+    }
+}
