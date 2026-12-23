@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
         Banner = 12, TabGreen = 13, TabBlue = 14, Slot = 15, Key = 16,
         // 아래는 늘리지 않고 비율대로 그리는 그림
         Crest = 17, Vine = 18, Bookmark = 19, Seal = 20, Done = 21, Feather = 22, Bell = 23, Fragment = 24, Flute = 25, Letter = 26,
-        ArtStorm = 27, ArtStar = 28, ArtNarae = 29,
+        ArtStorm = 27, ArtStar = 28, ArtNarae = 29, ArtLetter = 30,
     }
 
     /// <summary>네 변의 두께(위, 오른쪽, 아래, 왼쪽).</summary>
@@ -64,7 +64,7 @@ namespace BrambleSong.Logic
             Slice("key", new UiEdges(24, 24, 24, 24), new UiEdges(6, 6, 6, 6)),
             Whole("crest"), Whole("vine"), Whole("bookmark"), Whole("seal"), Whole("done"),
             Whole("feather"), Whole("bell"), Whole("fragment"), Whole("flute"), Whole("letter"),
-            Whole("art_storm"), Whole("art_star"), Whole("art_narae"),
+            Whole("art_storm"), Whole("art_star"), Whole("art_narae"), Whole("art_letter"),
         };
 
         public static int Count { get { return parts.Length; } }

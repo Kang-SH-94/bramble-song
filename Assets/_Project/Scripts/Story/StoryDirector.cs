@@ -63,6 +63,15 @@ namespace BrambleSong.Story
             return true;
         }
 
+        /// <summary>끝난 이야기의 마지막 장면을 수첩에서 다시 본다.</summary>
+        public static bool Replay(SaveData save, string questId)
+        {
+            if (questId != "letter") return ReplayNaraeFilm(save);
+            if (UiRoot.Instance == null || !UnsentLetterRules.SongOpen(save)) return false;
+            UiRoot.Instance.Push(new LetterFilmScreen());
+            return true;
+        }
+
         /// <summary>개발용(마을 F6): 저장을 바꾸지 않고 엔딩 장면만 띄운다.</summary>
         public static void ShowEndingPreview(SaveData save)
         {

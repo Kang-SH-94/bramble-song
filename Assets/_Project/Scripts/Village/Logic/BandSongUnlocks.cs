@@ -73,7 +73,7 @@ namespace BrambleSong.Logic
         /// </summary>
         public const int LouderStarsQuestId = 9;
 
-        /// <summary>"부치지 못한 편지" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호. 퀘스트가 이어지기 전까지는 공연 테스트 메뉴에서만 칠 수 있다.</summary>
+        /// <summary>"부치지 못한 편지" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호(UnsentLetterRules).</summary>
         public const int UnsentLetterQuestId = 10;
 
         /// <summary>퀘스트로 여는 곡이 끝났을 때 FoundSpecialCombos에 적히는 번호.</summary>

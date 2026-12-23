@@ -30,6 +30,7 @@ namespace BrambleSong.Logic
             new StoryInfo("storm", "request.giver.3", UiPart.Feather, UiPart.ArtStorm),
             new StoryInfo("star", "request.giver.1", UiPart.Fragment, UiPart.ArtStar),
             new StoryInfo("narae", "request.giver.2", UiPart.Flute, UiPart.ArtNarae, true),
+            new StoryInfo("letter", "request.giver.3", UiPart.Letter, UiPart.ArtLetter),
         };
 
         public static StoryInfo Info(string id)
@@ -70,11 +71,13 @@ namespace BrambleSong.Logic
                 if (q.Step == 3) return q.Count > 0 ? "narae.say.more" : "narae.say.first";
                 return q.Step == 4 ? "narae.say.evening" : null;
             }
+            // 편지 이야기의 실마리는 들은 말이 아니라 맡아 둔 봉투의 겉모습이다.
+            if (q.Id == "letter") return "letter.envelope.look";
             return null;
         }
 
         /// <summary>끝난 이야기의 마지막 장면을 수첩에서 다시 볼 수 있는지.</summary>
-        public static bool CanReplay(SaveData save, QuestStatus q) { return q.Done && q.Id == "narae" && NaraeSongRules.SongOpen(save); }
+        public static bool CanReplay(SaveData save, QuestStatus q) { return q.Done && ((q.Id == "narae" && NaraeSongRules.SongOpen(save)) || (q.Id == "letter" && UnsentLetterRules.SongOpen(save))); }
 
         /// <summary>지나온 이야기 줄의 번역 키를 오래된 것부터 담는다. 실제로 한 일만 적는다.</summary>
         public static void Past(SaveData save, QuestStatus q, List<string> result)

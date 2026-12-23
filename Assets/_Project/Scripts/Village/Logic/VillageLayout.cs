@@ -496,7 +496,8 @@ namespace BrambleSong.Logic
         /// 이 점에 몸(반지름 radius)이 설 수 없으면 true: 세계 밖, 건물·이웃 집 밑동, 울타리, 개울(다리 빼고)·연못, 소품, 이웃, 막히는 장식(나무·바위).
         /// 매 프레임 불리므로 메모리를 새로 만들지 않는다.
         /// </summary>
-        public static bool IsBlocked(float x, float y, float radius, List<DecorItem> decor)
+        /// <param name="away">이야기 때문에 제자리를 떠난 이웃(NeighborId 숫자). 빈자리에 보이지 않는 벽이 남지 않게 건너뛴다. 없으면 -1.</param>
+        public static bool IsBlocked(float x, float y, float radius, List<DecorItem> decor, int away = -1)
         {
             if (x < -HalfWidth + radius || x > HalfWidth - radius || y < -HalfHeight + radius || y > HalfHeight - radius) return true;
             // 건물 밑동·이웃 집을 한 표(SolidRects)로 훑는다(끼임 검사가 수십만 번 불러 switch·계산을 줄였다).
@@ -511,6 +512,7 @@ namespace BrambleSong.Logic
             // 이웃(사람)은 지나갈 수 없다. 작은 원으로 막아 좁은 길은 막지 않는다.
             for (int i = 0; i < NeighborRules.Count; i++)
             {
+                if (i == away) continue;
                 float nx, ny;
                 NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
                 float dx = x - nx, dy = y - ny, r = radius + NeighborRules.BodyRadius;
