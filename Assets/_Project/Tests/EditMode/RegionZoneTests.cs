@@ -103,11 +103,31 @@ namespace BrambleSong.Tests
                     foreach (var c in RegionZoneRules.LandmarkCells(l))
                         Assert.AreEqual(ZoneTerrain.Open, rz.Map.At(c.X, c.Y), Name(rz) + " 건물이 길·물 위에 섰어요");
                 }
-                Assert.Greater(n, 0, Name(rz) + " 상징 건물이 없어요");
+                // 확정 시안(12-23)의 노을 해안 2구역(파도 절벽)은 상징 건물 대신 절벽 돌계단·모래 굴이 볼거리라 건물이 없다.
+                if (!(RegionZoneRules.UseFixedLayouts && rz.Region == NewRegion.Coast && rz.Zone == 1))
+                    Assert.Greater(n, 0, Name(rz) + " 상징 건물이 없어요");
             }
             Assert.IsTrue(RegionZoneRules.Build(NewRegion.Coast, 2).Landmarks.Exists(l => l.Kind == RegionLandmark.Lighthouse), "등대 곶에 등대");
             Assert.IsTrue(RegionZoneRules.Build(NewRegion.Observatory, 1).Landmarks.Exists(l => l.Kind == RegionLandmark.Observatory), "천문대 마당에 천문대");
-            Assert.Greater(RegionZoneRules.Build(NewRegion.Coast, 1).TideCells.Count, 0, "해안 구역에 물때 길");
+            // 확정 시안(12-23)에서 사용자가 바다 위 돌다리를 뺐고, 모래섬 길은 늘 걷는 젖은 모래다(밀물에 섬에 갇히지 않게). 물때 길은 만든 배치에만 있다.
+            if (!RegionZoneRules.UseFixedLayouts)
+                Assert.Greater(RegionZoneRules.Build(NewRegion.Coast, 1).TideCells.Count, 0, "해안 구역에 물때 길");
+        }
+
+        [Test]
+        public void FixedLayoutsMatchApprovedDrafts()
+        {
+            // 확정 시안 배치를 쓰면: 9구역 모두 표가 있고, 출구 자리가 걸을 수 있는 칸이며, 시안의 볼거리(풍차 언덕 셋·등대)가 그대로 있다.
+            if (!RegionZoneRules.UseFixedLayouts) return;
+            for (int r = 0; r < (int)NewRegion.Observatory; r++)
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    Assert.IsNotNull(RegionFixedLayouts.Find((NewRegion)r, z), (NewRegion)r + " " + z + "구역 표가 없어요");
+                    var rz = RegionZoneRules.Build((NewRegion)r, z);
+                    foreach (var e in rz.Exits) Assert.IsTrue(rz.Map.Walkable(e.At.X, e.At.Y), Name(rz) + " " + e.Kind + " 출구 칸이 막혔어요");
+                }
+            Assert.AreEqual(3, RegionZoneRules.Build(NewRegion.Windmill, 1).Landmarks.FindAll(l => l.Kind == RegionLandmark.Windmill).Count, "풍차 언덕에 풍차 셋");
+            Assert.IsNull(RegionFixedLayouts.Find(NewRegion.Observatory, 0), "별빛 숲은 만든 배치");
         }
 
         [Test]
