@@ -65,6 +65,38 @@ namespace BrambleSong.Tests
             Assert.AreEqual(1, s.Miss);
         }
 
+        /// <summary>
+        /// 어느 곡·난이도·키 수에서도 같은 길 노트가 한 손가락으로 못 따라갈 만큼 빠르게 줄지어 나오지 않는다.
+        /// 예전엔 음이 같으면 같은 길에 0.1~0.2초 간격으로 15개까지 이어졌다(12-23 사용자 "한 노트만 연속으로 칠 때 인식이 잘 안 된다").
+        /// </summary>
+        [Test]
+        public void FastNotesDoNotPileUpOnOneLane()
+        {
+            var members = new List<MonsterInstance>();
+            foreach (var p in BandScoreBook.StemParts)
+                foreach (var m in MonsterCatalog.All.Values)
+                    if (BandRules.VoiceOf(m).Part == p) { members.Add(new MonsterInstance { SpeciesId = m.Id }); break; }
+            var notes = new List<BandNote>();
+            var chart = new List<BandChartNote>();
+            foreach (var id in BandSongBook.Order)
+                for (int d = 0; d < BandChart.DifficultyCount; d++)
+                    foreach (int pick in new[] { 0, 4 })
+                    {
+                        var song = BandSongBook.Get(id);
+                        BandConcertChart.Build(song, members, (BandDifficulty)d, pick, 0, song.StepSeconds, 0, -1, -1, notes, chart);
+                        var last = new double[8];
+                        var run = new int[8];
+                        for (int i = 0; i < 8; i++) last[i] = -10;
+                        foreach (var n in chart)
+                        {
+                            double at = n.Step * song.StepSeconds;
+                            run[n.Lane] = at - last[n.Lane] < 0.25 ? run[n.Lane] + 1 : 1;
+                            last[n.Lane] = at;
+                            Assert.LessOrEqual(run[n.Lane], 4, id + " " + (BandDifficulty)d + " 키 " + pick + ": " + at.ToString("0.0") + "초, 길 " + n.Lane);
+                        }
+                    }
+        }
+
         /// <summary>한 프레임에 떼고 다시 누르면 뗌이 먼저(새 홀드가 안 끊김), 눌렀다 바로 떼면 누름이 먼저(누른 채로 안 남음).</summary>
         [Test]
         public void ReleaseOrderFollowsWhetherKeyWasHeld()
