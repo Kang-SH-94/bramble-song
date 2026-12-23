@@ -276,6 +276,12 @@ namespace BrambleSong.Logic
         /// <summary>마지막 무대 장면이 나왔다(퀘스트 끝, 별보다 크게 해금).</summary>
         public bool NaraeSongSeen;
 
+        // ---- 부치지 못한 편지 퀘스트(UnsentLetterRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0(아직 시작 안 함)으로 읽힌다. ----
+        /// <summary>어디까지 왔는지(LetterStep 숫자).</summary>
+        public int LetterStep;
+        /// <summary>소소와 헤어진 날, 끝난 뒤에는 마친 날. 다음 날·며칠 뒤를 이것으로 잰다.</summary>
+        public int LetterDay;
+
         // ---- 이야기 수첩(StoryJournalRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 값으로 읽힌다. ----
         /// <summary>화면 구석에 띄운 이야기 번호 글자. 비어 있으면 진행 중인 첫 이야기, "-"면 띄우지 않음.</summary>
         public string JournalPin = string.Empty;

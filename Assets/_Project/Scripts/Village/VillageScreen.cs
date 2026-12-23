@@ -143,6 +143,7 @@ namespace BrambleSong.Village
             solidDecor = cachedSolid;
             BuildStatic();
             RebuildDynamic();
+            letter.Place(); // 이야기 도중에 들어오면 소소는 처음부터 그 자리에 서 있다
             SpawnPlayer();
             FollowCamera();
             SpawnCompanions();
@@ -158,7 +159,7 @@ namespace BrambleSong.Village
             var devKeys = gameObject.AddComponent<VillageDevKeys>();
             devKeys.Toast = Toast;
             devKeys.ForceJam = ranchJam.ForceStart;
-            devKeys.StoryChanged = UpdateNarae;
+            devKeys.StoryChanged = RebuildDynamic; // 편지 이야기는 무대도 짓는다
 #endif
             // 퀘스트를 끝낸 뒤 업데이트로 노래 파일이 들어왔으면 그 버전도 연다(StormQuestRules.OpenSongs).
             if (StormQuestRules.OpenSongs(ctx.Save, BrambleSong.Localization.Loc.Current))
@@ -270,6 +271,7 @@ namespace BrambleSong.Village
                 NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
                 var sr = Place("neighbor." + ((NeighborId)i).ToString().ToLowerInvariant() + ".idle.0", nx, ny, OrderStanding);
                 people.Set(i, sr);
+                if ((NeighborId)i == NeighborId.Soso) letter = NewLetterQuest(sr);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
         }
@@ -367,13 +369,42 @@ namespace BrambleSong.Village
         private void RefreshSolid()
         {
             solidDecor = cachedSolid;
-            if (peddler != null || narae != null)
+            bool sosoAway = letter != null && letter.SosoAway;
+            if (peddler != null || narae != null || sosoAway)
             {
                 solidDecor = new List<DecorItem>(cachedSolid);
                 if (peddler != null) solidDecor.Add(PeddlerRules.Body);
                 if (narae != null) solidDecor.Add(NaraeSongRules.Body);
+                if (sosoAway) solidDecor.Add(new DecorItem { Kind = DecorKind.Peddler, X = letter.SosoX, Y = letter.SosoY }); // 상인과 같은 몸 크기
             }
-            if (walker != null) walker.SetDecor(solidDecor);
+            if (walker != null) walker.SetDecor(solidDecor, SosoAwayIndex);
+        }
+
+        private int SosoAwayIndex { get { return letter != null && letter.SosoAway ? (int)NeighborId.Soso : -1; } }
+
+        // ---- 부치지 못한 편지(VillageLetterQuest): 소소가 이야기 자리로 옮겨 가고, 시간표·의자를 살핀다. ----
+        private VillageLetterQuest letter;
+        private bool nearLook;
+
+        private VillageLetterQuest NewLetterQuest(SpriteRenderer soso)
+        {
+            return new VillageLetterQuest(ctx, () => SkySlot, soso)
+            {
+                SosoMoved = () =>
+                {
+                    people.Set((int)NeighborId.Soso, soso);
+                    if (bubbleNeighbor == (int)NeighborId.Soso) bubbleNeighbor = -1;
+                    questMarkWait = 0; // 느낌표를 바로 새 자리에 맞춘다
+                    RefreshSolid();
+                },
+                Rewarded = reward =>
+                {
+                    RebuildDynamic(); // 새 무대를 놓는다
+                    Toast(VillageText.Get("letter.toast.open", "\"부치지 못한 편지\"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요"));
+                    if (reward.StageBuilt) Toast(VillageText.Get("letter.toast.stage", "소소가 이웃들과 함께 무대를 지어 줬어요! 광장 무대에서 라비들과 공연할 수 있어요"));
+                    else Toast(VillageText.Format("letter.toast.gift", "소소의 고마움 선물: {0}", VillageLetterQuest.GiftText(reward.Gift)));
+                },
+            };
         }
 
         // ---- 나래(별보다 크게): 고슴도치와 친구가 된 뒤 무대 곁에 와 있다. 이웃 표(NeighborId)에 넣지 않는 까닭: 의뢰·선물·마음은 없다. ----
@@ -433,9 +464,15 @@ namespace BrambleSong.Village
             AudioService.PlaySfx(SoundKeys.UiTab);
         }
 
-        /// <summary>말을 걸 수 있는 사람의 자리(이웃 넷 + 나래).</summary>
-        private static void PersonAt(int index, out float x, out float y)
+        /// <summary>말을 걸 수 있는 사람의 자리(이웃 넷 + 나래). 소소는 편지 이야기 동안 자리를 옮긴다.</summary>
+        private void PersonAt(int index, out float x, out float y)
         {
+            if (index == (int)NeighborId.Soso && letter != null)
+            {
+                x = letter.SosoX;
+                y = letter.SosoY;
+                return;
+            }
             if (index == NaraeIndex)
             {
                 x = NaraeSongRules.StandX;
@@ -531,6 +568,7 @@ namespace BrambleSong.Village
             if ((concert != null && concert.Active) || concertClosedFrame == Time.frameCount) return;
             if (root.FocusPaused) return;
             UpdateToast();
+            letter.Place();
             UpdateQuestMarks();
 
             // 전설의 라비와 친구가 된 뒤 처음 마을에 오면 엔딩 장면(StoryDirector). 건물 창·도감이 닫혀 있을 때만.
@@ -552,6 +590,9 @@ namespace BrambleSong.Village
                 if (PlayInput.Back || PlayInput.Interact) ClosePanel();
                 return;
             }
+
+            // 편지 이야기에서 저절로 이어지는 장면(자고 난 밤, 며칠 뒤 벚꽃). 밤 장면은 아침 소식 창보다 먼저 보인다.
+            if (letter.TryAuto(morning.IsOpen)) return;
 
             // 아침 소식 창: 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다.
             if (morning.IsOpen)
@@ -587,6 +628,19 @@ namespace BrambleSong.Village
             // 문이 더 가까이 있으면 문이 먼저다(이웃은 문 앞을 비켜 서 있다).
             nearNeighbor = nearSpot >= 0 ? -1 : NearestNeighbor(p.x, p.y);
             UpdateBubble(p.x, p.y);
+            // 살펴볼 물건(시간표·의자)이 소소보다 가까우면 그것이 먼저다.
+            float look = letter.LookDistance(p.x, p.y);
+            nearLook = look < VillageLayout.InteractRadius * VillageLayout.InteractRadius && (nearNeighbor < 0 || look < PersonDistance(nearNeighbor, p.x, p.y));
+            if (nearLook)
+            {
+                nearSpot = nearNeighbor = -1;
+                if (PlayInput.Interact)
+                {
+                    bubbleNeighbor = -1;
+                    letter.Look();
+                    return;
+                }
+            }
             if (nearSpot >= 0 && PlayInput.Interact)
             {
                 bubbleNeighbor = -1;
@@ -658,6 +712,13 @@ namespace BrambleSong.Village
             Toast(VillageText.Get("village.toast.peddler", "떠돌이 상인이 왔어요. 아랫길 장터에 들러 보세요"));
         }
 
+        private float PersonDistance(int index, float x, float y)
+        {
+            float nx, ny;
+            PersonAt(index, out nx, out ny);
+            return (x - nx) * (x - nx) + (y - ny) * (y - ny);
+        }
+
         private int NearestNeighbor(float x, float y)
         {
             int best = -1;
@@ -677,6 +738,13 @@ namespace BrambleSong.Village
         private void Talk(int index)
         {
             var save = ctx.Save;
+            if (index == (int)NeighborId.Soso)
+            {
+                // 편지 이야기가 이어질 때면 평소 말 대신 그 장면을 연다.
+                if (letter.Talk()) { bubbleNeighbor = -1; return; }
+                string remind = letter.Reminder;
+                if (remind != null) { ShowBubble(index, remind, bubbleSeconds); return; }
+            }
             if (talkDay != save.Day)
             {
                 talkDay = save.Day;
@@ -711,11 +779,20 @@ namespace BrambleSong.Village
             if (questMarkWait > 0) return;
             questMarkWait = questMarkCheckSeconds;
             for (int i = 0; i < NeighborRules.Count; i++) questMarks[i] = NeighborQuestMarks.ShowOver(ctx.Save, (NeighborId)i);
+            questMarks[(int)NeighborId.Soso] |= NeighborQuestMarks.ShowOverSoso(ctx.Save, SkySlot);
             questMarks[NaraeIndex] = narae != null && NeighborQuestMarks.ShowOverNarae(ctx.Save, SkySlot);
         }
 
         private void DrawQuestMarks(LowResView view, float s)
         {
+            var look = UnsentLetterRules.LookScene(ctx.Save);
+            if (look != LetterScene.None)
+            {
+                // 살펴볼 물건에도 같은 느낌표를 띄워 어디를 볼지 알 수 있게 한다.
+                float lx, ly;
+                UnsentLetterRules.LookAt(look, out lx, out ly);
+                NeighborQuestMarker.Draw(view, s, lx, ly + LookMarkHeight);
+            }
             for (int i = 0; i < questMarks.Length; i++)
             {
                 if (!questMarks[i] || i == bubbleNeighbor) continue; // 말하는 동안에는 말풍선이 그 자리를 쓴다
@@ -724,6 +801,9 @@ namespace BrambleSong.Village
                 NeighborQuestMarker.Draw(view, s, x, people.HeadTop(i));
             }
         }
+
+        /// <summary>살펴볼 물건 느낌표의 높이(발밑 자리에서 위로, 타일). 표지판 위 끝쯤이다.</summary>
+        private const float LookMarkHeight = 2.6f;
 
         /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
         private void UpdateBubble(float x, float y)
@@ -879,6 +959,7 @@ namespace BrambleSong.Village
                 int hearts = FriendshipRules.Hearts(save, (NeighborId)i);
                 if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
             }
+            letter.RefreshTexts();
             naraeTalkText = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", VillageText.Get("narae.name", "나래"));
             naraeWatchText = NaraeSongRules.SongOpen(save) ? VillageText.Get("narae.prompt.again", "나래의 노래 다시 듣기") : VillageText.Get("narae.prompt.watch", "나래의 첫 무대 보기");
             switch (BoardSignRules.Pick(readyRequests, readyRewards))
@@ -911,6 +992,7 @@ namespace BrambleSong.Village
             var root = GameRoot.Instance;
             if (root == null || ctx == null) return;
             if ((concert != null && concert.Active) || BandConcertHud.AnyActive) return; // 공연 화면(테스트 공연 포함)(BandConcertHud)이 화면 전체를 맡는다(같은 GUI 순서라 겹치지 않게)
+            if (VillageLetterQuest.Showing) return; // 편지 이야기 대화 동안에는 마을 HUD가 쉰다(대사 칸과 겹치지 않게)
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             DrawHud(view, s);
@@ -962,6 +1044,10 @@ namespace BrambleSong.Village
             {
                 float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 40 * s, 320 * s);
                 DexPanel.Draw(new Rect(view.x + (view.width - w) / 2, view.y + 30 * s, w, h), s);
+            }
+            else if (nearLook)
+            {
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), letter.LookPrompt, ClickAction.Interact);
             }
             else if (nearSpot >= 0)
             {

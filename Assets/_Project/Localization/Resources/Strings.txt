@@ -1905,3 +1905,71 @@ player.mode.shuffle	섞어 듣기	Shuffle	シャッフル	随机播放
 player.mode.one	한 곡 반복	Repeat one	一曲リピート	单曲循环
 player.key.play	듣기	Play	聴く	播放
 player.key.add	담기·빼기	Add / remove	入れる・外す	添加／移除
+letter.plaza.0	아, 목동님! 마침 잘 오셨어요.	Ah, herder! You came at just the right time.	あ、牧人さん！ちょうどいいところに。	啊，牧人！你来得正好。
+letter.plaza.1	오늘 온 편지가 산더미라서요. 잠깐만 같이 나눠 주실래요?	There's a mountain of letters today. Could you help me sort them for a moment?	今日は手紙が山ほどあって。少しだけ、一緒に分けてくれませんか？	今天的信堆成山了。能帮我分一会儿吗？
+letter.plaza.2	소소가 가방에서 편지 묶음을 꺼내는데, 낡은 봉투 하나가 같이 떨어졌어요.	As Soso pulled a bundle of letters from the bag, an old envelope slipped out with it.	ソソがかばんから手紙の束を出すと、古い封筒が一つ、一緒に落ちました。	苏苏从包里拿出一捆信时，一个旧信封也跟着掉了出来。
+letter.plaza.3	앗, 그건…!	Oh! That's...!	あっ、それは…！	啊，那是…！
+letter.plaza.4	봉투는 한 번도 부친 적이 없어 보여요. 틈에는 마른 벚꽃잎이 끼어 있어요.	The envelope looks like it was never sent. A dried cherry petal is caught in its fold.	封筒は、一度も出されたことがないようです。すき間に、乾いた桜の花びらがはさまっています。	这封信似乎从未寄出过。缝隙里夹着干枯的樱花瓣。
+letter.plaza.5	…주인을 모르는 편지예요. 받는 이름이 번져서, 못 부치고 있었어요.	...I don't know whose letter it is. The name has blurred, so I couldn't send it.	…持ち主のわからない手紙です。宛名がにじんでいて、出せずにいたんです。	…这是一封不知主人的信。收信人的名字晕开了，所以一直没能寄出。
+letter.plaza.6	남의 편지니까, 열어 보지는 말아 주세요.	It's someone else's letter, so please don't open it.	人の手紙ですから、開けないでくださいね。	毕竟是别人的信，请不要打开。
+letter.plaza.7	목동은 주인을 함께 찾아 주겠다고 했어요.	You offered to help find its owner.	牧人は、持ち主を一緒に探すと言いました。	牧人说，愿意一起寻找它的主人。
+letter.plaza.8	네? 아… 그럼, 조금만 부탁드릴게요.	What? Oh... then, just a little help, please.	えっ？あ…それじゃあ、少しだけお願いします。	啊？那…就稍微麻烦你一下。
+letter.plaza.9	꽃잎은… 정류장 옆 벚나무에서 떨어진 것 같아요.	The petal... I think it fell from the cherry tree by the bus stop.	花びらは…停留所の横の桜から落ちたものだと思います。	花瓣…好像是从车站旁的樱花树上落下的。
+letter.stop.0	여기가 정류장이에요. 봄이면 꽃잎이 의자까지 날아와요.	This is the bus stop. In spring, petals drift all the way to the bench.	ここが停留所です。春になると、花びらがいすまで飛んでくるんです。	这里就是车站。一到春天，花瓣会一直飘到长椅上。
+letter.stop.1	저는 이쪽으로 배달 올 일이 없어서, 거의 안 와 봤어요.	I have no deliveries out this way, so I've hardly ever been here.	私はこちらに配達がないので、ほとんど来たことがありません。	我不用往这边送信，所以几乎没来过。
+letter.stop.2	혹시 단서가 있을지도 모르니, 시간표 쪽을 봐 주실래요?	There might be a clue. Could you take a look at the timetable?	手がかりがあるかもしれません。時刻表のほうを見てもらえますか？	说不定有线索。能帮我看看时刻表那边吗？
+letter.time.0	시간표는 비에 번져서 글자가 하나도 안 보여요.	Rain has blurred the timetable. Not a single letter can be read.	時刻表は雨でにじんで、文字が一つも読めません。	时刻表被雨水晕开，一个字也看不清。
+letter.time.1	편지를 쓴 사람은, 여기서 누군가를 배웅했을지도 몰라요.	Whoever wrote the letter may have seen someone off here.	手紙を書いた人は、ここで誰かを見送ったのかもしれません。	写信的人，也许在这里送别过谁。
+letter.time.2	첫차는 일곱 시 십 분이라 안개가 짙거든요. 손을 흔들어도 금방 안 보여요.	The first bus leaves at ten past seven, when the fog is thick. Even if you wave, they're soon out of sight.	始発は七時十分で、霧が濃いんです。手を振っても、すぐ見えなくなります。	首班车是七点十分，雾很浓。就算挥手，也很快就看不见了。
+letter.time.3	…아, 시간표에서 봤어요.	...Oh, I saw it on the timetable.	…あ、時刻表で見たんです。	…啊，我是在时刻表上看到的。
+letter.time.4	방금 본 시간표에는, 읽을 수 있는 글자가 없었어요.	There was nothing readable on the timetable you just saw.	さっき見た時刻表に、読める文字はありませんでした。	刚才看过的时刻表上，没有一个能辨认的字。
+letter.time.5	아, 다음 배달 갈 시간이네요. 오늘은 여기까지 할까요?	Ah, it's time for my next delivery. Shall we stop here for today?	あ、次の配達の時間ですね。今日はここまでにしましょうか。	啊，该去送下一趟信了。今天就到这里吧？
+letter.time.6	내일 광장에서 봬요, 목동님. 봉투는… 잘 맡아 주세요.	See you in the square tomorrow, herder. And the envelope... please keep it safe.	明日、広場で会いましょう、牧人さん。封筒は…大事に預かっていてください。	明天在广场见，牧人。信封…请好好替我保管。
+letter.remind	시간표는 표지판에 붙어 있어요. 한번 봐 주실래요?	The timetable is on the signpost. Could you take a look?	時刻表は標識に貼ってあります。見てもらえますか？	时刻表贴在站牌上。能帮我看看吗？
+letter.sunny.0	봉투를 다시 보니, 한쪽만 볕에 바래 있어요.	Looking at the envelope again, only one side has faded in the sun.	封筒をもう一度見ると、片側だけ日に焼けています。	再看信封，只有一边被太阳晒褪了色。
+letter.sunny.1	…볕이 드는 창가에 오래 두었나 봐요.	...It must have sat by a sunny window for a long time.	…日の当たる窓辺に、長く置いてあったみたいですね。	…大概是在有阳光的窗边放了很久吧。
+letter.sunny.2	마을에서 볕이 가장 잘 드는 창가는, 정류장 옆 보리네 집이에요.	The sunniest window in the village is at Bori's house, next to the bus stop.	村でいちばん日当たりのいい窓辺は、停留所の横のボリの家です。	村里阳光最好的窗边，是车站旁的波莉家。
+letter.window.0	볕이 참 잘 드네요. 봉투도 이런 자리에 있었을 거예요.	It's so sunny here. The envelope must have been in a spot like this.	本当に日当たりがいいですね。封筒も、こんな場所にあったんでしょうね。	阳光真好。信封应该也放在这样的地方吧。
+letter.window.1	여기 앉으면 정류장이 보여요. 그래서 그 사람은 늘…	If you sit here, you can see the bus stop. That's why they always...	ここに座ると、停留所が見えるんです。だからその人は、いつも…	坐在这里能看见车站。所以那个人总是…
+letter.window.2	…아니에요. 저, 배달이 밀려서 먼저 가 볼게요.	...Never mind. I'm behind on deliveries, so I'll go on ahead.	…いえ、何でもありません。配達がたまっているので、お先に失礼します。	…没什么。我还有信没送完，先走一步了。
+letter.chair.0	의자에는 먼지가 하나도 없어요. 누가 매일 닦는 것 같아요.	There isn't a speck of dust on the chair. Someone must wipe it every day.	いすには、ほこりが一つもありません。誰かが毎日ふいているようです。	椅子上一点灰尘也没有。似乎有人每天擦拭。
+letter.night.0	그날 밤, 소소의 방 불은 꺼지지 않았어요.	That night, the light in Soso's room never went out.	その夜、ソソの部屋の明かりは消えませんでした。	那天夜里，苏苏房间的灯一直没有熄灭。
+letter.night.1	서랍 맨 아래, 봉투가 있던 자리에는 꽃잎만 남아 있었어요.	At the bottom of the drawer, where the envelope had been, only petals remained.	引き出しのいちばん下、封筒があった場所には、花びらだけが残っていました。	抽屉最底层，原来放信封的地方，只剩下花瓣。
+letter.eve.0	아, 목동님. 주인은… 아직 못 찾았어요.	Ah, herder. The owner... I still haven't found them.	あ、牧人さん。持ち主は…まだ見つかっていません。	啊，牧人。信的主人…还没有找到。
+letter.eve.1	이제 그만 찾아도 될 것 같아요. 너무 오래된 편지니까요.	I think we can stop looking now. It's such an old letter.	もう、探さなくてもいいと思います。ずいぶん古い手紙ですから。	我想，可以不用再找了。毕竟是很久以前的信了。
+letter.eve.2	글자가 다 번진 시간표인데도, 소소는 첫차 시각을 알고 있었어요.	The timetable was all blurred, yet Soso knew when the first bus left.	文字がすべてにじんだ時刻表なのに、ソソは始発の時刻を知っていました。	时刻表上的字全都晕开了，苏苏却知道首班车的时间。
+letter.eve.3	창가 자리에 늘 앉던 그 사람도, 소소는 이미 알고 있었어요.	And Soso already knew who always sat by that window.	窓辺にいつも座っていたその人のことも、ソソはもう知っていました。	总是坐在窗边的那个人是谁，苏苏也早就知道。
+letter.eve.give	소소에게 봉투 건네기	Hand Soso the envelope	ソソに封筒を渡す	把信封交给苏苏
+letter.eve.4	목동은 편지를 주인에게 돌려주겠다며, 소소에게 봉투를 내밀었어요.	Saying the letter should go back to its owner, you held the envelope out to Soso.	手紙を持ち主に返しますと言って、牧人はソソに封筒を差し出しました。	牧人说要把信还给它的主人，将信封递到苏苏面前。
+letter.eve.5	…알고 계셨어요?	...You knew?	…気づいていたんですか？	…你早就知道了？
+letter.eve.6	봉투를 받아 든 소소는, 한참 동안 말이 없었어요.	Soso took the envelope, and for a long while said nothing.	封筒を受け取ったソソは、しばらく何も言いませんでした。	苏苏接过信封，许久没有说话。
+letter.blossom.0	며칠 뒤, 우체통 위에 벚꽃 한 송이가 놓여 있었어요.	A few days later, a single cherry blossom lay on top of the post box.	数日後、ポストの上に桜の花が一輪、置かれていました。	几天后，邮筒上放着一朵樱花。
+letter.envelope.look	받는 이름은 번져서 안 보여요. 우표가 붙어 있고, 틈에 마른 벚꽃잎이 있어요.	The name is too blurred to read. There is a stamp, and a dried cherry petal in the fold.	宛名はにじんで読めません。切手が貼ってあり、すき間に乾いた桜の花びらがあります。	收信人的名字晕开了，看不清。贴着邮票，缝隙里有干枯的樱花瓣。
+letter.prompt.timetable	시간표 살펴보기	Look at the timetable	時刻表を調べる	查看时刻表
+letter.prompt.chair	창가 의자 살펴보기	Look at the chair by the window	窓辺のいすを調べる	查看窗边的椅子
+letter.key.next	다음	Next	次へ	下一句
+letter.toast.open	"부치지 못한 편지"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요	"The Unsent Letter" unlocked. Play it on stage, or watch the scene again from the Story Journal	「出せなかった手紙」が開きました。舞台で演奏でき、場面はおはなし手帳でもう一度見られます	《没能寄出的信》已解锁。可以在舞台上演奏，也能在故事手册里重看场景
+letter.toast.stage	소소가 이웃들과 함께 무대를 지어 줬어요! 광장 무대에서 라비들과 공연할 수 있어요	Soso and the neighbors built you a stage! You can perform there with your Labi	ソソが隣人たちと舞台を建ててくれました！ラビたちと公演できます	苏苏和邻居们为你搭好了舞台！可以和拉比们一起演出
+letter.toast.gift	소소의 고마움 선물: {0}	A thank-you gift from Soso: {0}	ソソからのお礼: {0}	苏苏的谢礼：{0}
+letter.confess.0	이 편지의 주인은… 저였어요.	This letter… it was mine.	この手紙の主は…私でした。	这封信的主人…是我。
+letter.confess.1	정류장에서 떠나보낸 그 사람에게 쓴 거예요.	I wrote it to the one who left from that stop.	停留所で見送ったあの人に書いたんです。	是写给在车站送走的那个人的。
+letter.confess.2	하고 싶은 말이 많았는데, 인사만 하고 말았거든요.	I had so much to say, but I only said goodbye.	言いたいことがあったのに、挨拶だけで…。	想说的话很多，却只道了别。
+letter.confess.3	제 거라고 말하면, 정말 부쳐야 할 것 같아서 모르는 척했어요.	I hid it, or I'd have had to really send it.	言えば出すことになりそうで、黙ってました。	怕承认了就得寄出，才装作不知。
+letter.confess.4	남의 편지는 하루도 안 늦으면서, 참 우습죠?	I never deliver late for others. Funny, isn't it?	人の手紙は遅れないのに、変ですよね。	别人的信从不迟到，很好笑吧？
+letter.confess.5	그런데 목동님이 그 자리들을 같이 찾아 주셨잖아요.	But you went and found those places with me.	でも牧人さんが、一緒に探してくれました。	可是牧人陪我找到了那些地方。
+letter.confess.6	다시 가 보니까, 제 마음은 그대로 있더라고요.	Going back, I found my heart hadn't changed.	行ってみたら、気持ちはそのままでした。	再去看时，我的心意还在那里。
+letter.confess.7	이제, 제 편지도 배달할게요.	Now I'll deliver my own letter, too.	今度は、私の手紙も届けます。	现在，我也要送出自己的信。
+quest.letter.title	부치지 못한 편지	The Unsent Letter	出せなかった手紙	没能寄出的信
+quest.letter.todo.stop	정류장에 있는 소소에게 가요	Go to Soso at the bus stop	停留所にいるソソのところへ行こう	去车站找苏苏
+quest.letter.todo.timetable	정류장 시간표를 살펴봐요	Look at the timetable at the bus stop	停留所の時刻表を調べよう	查看车站的时刻表
+quest.letter.todo.rest	오두막에서 자고, 내일 광장의 소소에게 가요	Sleep at the cabin, then see Soso in the square tomorrow	小屋で眠って、明日広場のソソに会いに行こう	在小屋睡一晚，明天去广场找苏苏
+quest.letter.todo.sunny	광장에 있는 소소에게 가요	Go to Soso in the square	広場にいるソソのところへ行こう	去广场找苏苏
+quest.letter.todo.window	정류장 옆 보리네 창가로 가요	Go to the window of Bori's house by the bus stop	停留所の横、ボリの家の窓辺へ行こう	去车站旁波莉家的窗边
+quest.letter.todo.chair	창가 의자를 살펴봐요	Look at the chair by the window	窓辺のいすを調べよう	查看窗边的椅子
+quest.letter.todo.sleep	날이 저물면 오두막에서 쉬어요	Rest at the cabin when the day ends	日が暮れたら小屋で休もう	天黑后在小屋休息
+quest.letter.todo.evening	서식지에 다녀와 저녁이 되면, 우체통 앞 소소에게 가요	After a trip to the habitats, see Soso by the post box in the evening	すみかから戻って夕方になったら、ポストの前のソソに会いに行こう	去栖息地回来后，傍晚到邮筒前找苏苏
+quest.letter.done	소소가 부치지 못했던 편지를 부쳤어요	Soso sent the letter that had gone unsent	ソソが、出せなかった手紙を出した	苏苏寄出了那封未能寄出的信
+quest.letter.past.0	소소의 가방에서 떨어진 봉투를 맡았어요	Took care of the envelope that fell from Soso's bag	ソソのかばんから落ちた封筒を預かった	保管了从苏苏包里掉出的信封
+quest.letter.past.1	소소는 번진 시간표의 첫차 시각을 알고 있었어요	Soso knew the first bus time on a blurred timetable	ソソは、にじんだ時刻表の始発を知っていた	苏苏知道晕开的时刻表上的首班车时间
+quest.letter.past.2	늘 창가에 앉던 사람을, 소소는 알고 있었어요	Soso knew who always sat by the window	窓辺にいつも座る人を、ソソは知っていた	苏苏知道总坐在窗边的人是谁
+village.dev.letter	[개발용] 편지 이야기 {0}/{1}단계	[Dev] Letter story: step {0}/{1}	[開発用] 手紙の物語 {0}/{1}段階	[开发用] 信的故事 {0}/{1}阶段

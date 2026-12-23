@@ -98,6 +98,7 @@ namespace BrambleSong.Audio
         // 플레이어가 곡을 트는 동안 배경음악을 줄이는 배율(1 = 그대로, 0 = 안 들림). 배경음악은 멈추지 않고 소리만 줄여
         // 화면이 바뀌며 곡을 바꿔도(PlayMusic) 그대로 따라가고, 플레이어를 끄면 지금 화면의 곡이 바로 나온다.
         private float musicDuck = 1f, musicDuckTarget = 1f;
+        private float storyLevel = 1f, storyTarget = 1f; // 이야기 대화 동안 줄인 크기(SetStoryLevel)
 
         private AudioSource[] phraseVoices;
         private int nextPhrase, lastPhrase;
@@ -440,6 +441,16 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s != null) s.musicDuckTarget = on ? 0f : 1f;
+        }
+
+        /// <summary>
+        /// 이야기 대화 동안 배경음악과 음악 플레이어를 함께 줄인다(1 = 그대로). 슬픈 장면에서 말이 앞에 나오게.
+        /// 대화 화면이 닫힐 때 반드시 1로 되돌린다.
+        /// </summary>
+        public static void SetStoryLevel(float level)
+        {
+            var s = Get();
+            if (s != null) s.storyTarget = Mathf.Clamp01(level);
         }
 
         private void DropSongClip(int index)
@@ -1162,18 +1173,19 @@ namespace BrambleSong.Audio
             // 일시정지(timeScale 0) 중에도 페이드는 돌아야 해서 unscaledDeltaTime을 쓴다.
             float dt = Time.unscaledDeltaTime;
             musicDuck = Mathf.MoveTowards(musicDuck, musicDuckTarget, 1.2f * dt); // 0.8초쯤에 걸쳐 자리를 바꾼다
+            storyLevel = Mathf.MoveTowards(storyLevel, storyTarget, 0.6f * dt);
             songLevel = Mathf.MoveTowards(songLevel, songTarget, songSpeed * dt);
             for (int i = 0; i < songStems.Length; i++)
             {
                 if (!songStems[i].isPlaying) continue;
-                songStems[i].volume = songLevel * musicGain;
+                songStems[i].volume = songLevel * musicGain * storyLevel;
                 if (songLevel <= 0f && songTarget <= 0f) songStems[i].Stop();
             }
             for (int i = 0; i < 2; i++)
             {
                 musicFade[i] = Mathf.MoveTowards(musicFade[i], musicFadeTarget[i], musicFadeSpeed[i] * dt);
                 var src = music[i];
-                src.volume = musicFade[i] * musicGain * musicDuck;
+                src.volume = musicFade[i] * musicGain * musicDuck * storyLevel;
                 if (musicFade[i] <= 0f && src.isPlaying && musicFadeTarget[i] <= 0f) src.Stop();
 
                 ambFade[i] = Mathf.MoveTowards(ambFade[i], ambTarget[i], 0.6f * dt);

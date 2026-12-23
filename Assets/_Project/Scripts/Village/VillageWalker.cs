@@ -21,6 +21,7 @@ namespace BrambleSong.Village
 
         private SpriteRenderer body;
         private List<DecorItem> decor;
+        private int awayNeighbor = -1; // 이야기 때문에 제자리를 떠난 이웃(빈자리를 막지 않는다)
         private float animTime;
         private int lastFrame = -1;
         private bool lastWalking;
@@ -43,9 +44,10 @@ namespace BrambleSong.Village
         }
 
         /// <summary>막히는 것 목록을 바꾼다(떠돌이 상인이 오거나 떠난 날).</summary>
-        public void SetDecor(List<DecorItem> decorItems)
+        public void SetDecor(List<DecorItem> decorItems, int away = -1)
         {
             decor = decorItems;
+            awayNeighbor = away;
         }
 
         /// <summary>그림을 다시 받는다. 옷장에서 옷 색을 바꾸면 VillageScreen이 부른다(OutfitSprites.Changed).</summary>
@@ -107,7 +109,7 @@ namespace BrambleSong.Village
                 var p = transform.position;
                 float dx = move.x * speed * Time.deltaTime, dy = move.y * speed * Time.deltaTime;
                 // 벽은 따라 미끄러지고, 둥근 모서리(가로등·이웃·다리 끝)에 스치면 옆으로 비켜 지나간다(VillageMove).
-                VillageMove.Step(ref p.x, ref p.y, dx, dy, decor);
+                VillageMove.Step(ref p.x, ref p.y, dx, dy, decor, awayNeighbor);
                 transform.position = p;
                 RecordTrail();
                 if (Mathf.Abs(move.x) > 0.01f) body.flipX = move.x < 0;

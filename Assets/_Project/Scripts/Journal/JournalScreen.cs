@@ -173,7 +173,7 @@ namespace BrambleSong
         {
             if (tab == 1)
             {
-                if (canReplay) BrambleSong.Story.StoryDirector.ReplayNaraeFilm(save);
+                if (canReplay) BrambleSong.Story.StoryDirector.Replay(save, list[index].Id);
                 return;
             }
             StoryJournalRules.TogglePin(save, list[index].Id, pinBuffer);

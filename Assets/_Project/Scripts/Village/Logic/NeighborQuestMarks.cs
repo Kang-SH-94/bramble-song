@@ -20,6 +20,12 @@ namespace BrambleSong.Logic
             return NewsKey(save, id, out habitat) != null;
         }
 
+        /// <summary>소소 머리 위에 띄울지: 말을 걸면 "부치지 못한 편지"가 이어지는 때(정류장·창가·우체통 앞에 서 있을 때도).</summary>
+        public static bool ShowOverSoso(SaveData save, TimeSlot time)
+        {
+            return Enabled && UnsentLetterRules.TalkScene(save, time) != LetterScene.None;
+        }
+
         /// <summary>나래 머리 위에 띄울지: 말을 걸면 마지막 무대 장면이 처음 열리는 저녁과 밤.</summary>
         public static bool ShowOverNarae(SaveData save, TimeSlot time)
         {
