@@ -66,5 +66,51 @@ namespace BrambleSong.Tests
             Assert.Greater(expected, 10);
             Assert.AreEqual(expected, part.Count);
         }
+
+        private static List<BandChartNote> LetterChart(BandDifficulty d, int keyPick)
+        {
+            var song = BandSongBook.Get(BandSongId.UnsentLetter);
+            var members = new List<MonsterInstance> { new MonsterInstance { SpeciesId = "fox" } };
+            var chart = new List<BandChartNote>();
+            BandConcertChart.Build(song, members, d, keyPick, 0, song.StepSeconds, 0, -1, -1, new List<BandNote>(), chart);
+            return chart;
+        }
+
+        /// <summary>노트는 고른 칸이 아니라 노래를 부르는 순간에 놓인다. 칸에 맞추면 엇박·변주에서 노래와 어긋난다(사용자 소감).</summary>
+        [Test]
+        public void LetterNotesLandExactlyWhereTheVoiceSings()
+        {
+            var song = BandSongBook.Get(BandSongId.UnsentLetter);
+            var guide = BandScoreBook.Get(BandSongId.UnsentLetter).Guide;
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                int expected = 0;
+                foreach (var g in guide) if (g.Level <= d && g.Seconds >= BandCountIn.ApproachSeconds) expected++;
+                var chart = LetterChart((BandDifficulty)d, 4);
+                Assert.AreEqual(expected, chart.Count, "빠진 노트 없이 " + (BandDifficulty)d);
+                foreach (var n in chart)
+                {
+                    double at = n.Step * song.StepSeconds, near = 99;
+                    foreach (var g in guide) near = System.Math.Min(near, System.Math.Abs(g.Seconds - at));
+                    Assert.Less(near, 0.002, (BandDifficulty)d + " " + at);
+                }
+            }
+        }
+
+        /// <summary>조용히 시작하는 앞부분은 노트가 드물고(사용자 소감), 가장 어려운 난이도도 손이 쉴 만큼만 나온다.</summary>
+        [Test]
+        public void LetterStaysSparseInTheQuietOpening()
+        {
+            var song = BandSongBook.Get(BandSongId.UnsentLetter);
+            double[] opening = { 0.8, 1.2, 1.6, 2.0 }, whole = { 0.8, 1.3, 2.1, 2.5 }; // 1초에 노트 몇 개까지
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                var chart = LetterChart((BandDifficulty)d, 4);
+                int early = 0;
+                foreach (var n in chart) if (n.Step * song.StepSeconds < 40) early++;
+                Assert.LessOrEqual(early / 40.0, opening[d], "앞부분 " + (BandDifficulty)d);
+                Assert.LessOrEqual(chart.Count / 232.0, whole[d], "전체 " + (BandDifficulty)d);
+            }
+        }
     }
 }

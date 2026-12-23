@@ -104,6 +104,11 @@ namespace BrambleSong.Logic
             var sc = RecordedSong("unsent_letter_song", "부치지 못한 편지", tempo.AverageBpm, UnsentLetterBars);
             sc.Tempo = tempo;
             sc.HalfTime = true;
+            sc.Guide = BandGuideChart.Read(UnsentLetterGuide);
+            // 곡 표(ToBandSong)가 읽는 가락도 같은 음으로 채운다.
+            var voice = sc.Parts[BandPart.Melody][0];
+            foreach (var n in sc.Guide)
+                if (n.Part == BandPart.Melody) voice.Add(tempo.BeatAt(n.Seconds), n.LengthSeconds / tempo.StepSeconds / BandSongBook.StepsPerBeat, n.Midi, 0.85f);
             return sc;
         }
 

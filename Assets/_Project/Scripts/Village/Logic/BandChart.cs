@@ -147,6 +147,11 @@ namespace BrambleSong.Logic
         {
             result.Clear();
             if (keys < 1) keys = KeyCount(d);
+            if (BandGuideChart.Has(arranged))
+            {
+                BandGuideChart.Build(song, arranged, d, keys, result);
+                return;
+            }
             int rhythm = 0;
             foreach (var m in members)
                 if (BandRules.VoiceOf(MonsterCatalog.Get(m.SpeciesId)).Part == BandPart.Rhythm) rhythm++;
