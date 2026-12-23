@@ -30,12 +30,18 @@ namespace BrambleSong.Logic
 
         private static bool IsStraight(BandScore score)
         {
-            return score == null || (score.Swing == Straight && score.SixteenthSwing == Straight);
+            return score == null || (score.Swing == Straight && score.SixteenthSwing == Straight && score.Tempo == null);
         }
 
-        private static double Map(double step, BandScore score)
+        /// <summary>
+        /// 악보의 칸이 실제로 울리는 자리(칸). 스윙을 먼저 옮기고, 빠르기가 흔들리는 곡이면 마디 시각 표로 한 번 더 옮긴다.
+        /// 노트뿐 아니라 연습 구간의 처음·끝처럼 악보 칸으로 정한 자리도 모두 이 함수를 지나야 노트와 어긋나지 않는다.
+        /// </summary>
+        public static double Map(double step, BandScore score)
         {
-            return score.SixteenthSwing != Straight ? MapSixteenth(step, score.SixteenthSwing) : Map(step, score.Swing);
+            if (IsStraight(score)) return step;
+            double at = score.SixteenthSwing != Straight ? MapSixteenth(step, score.SixteenthSwing) : Map(step, score.Swing);
+            return score.Tempo != null ? score.Tempo.Map(at) : at;
         }
 
         /// <summary>치는 노트. 홀드는 머리와 끝을 따로 옮긴다.</summary>

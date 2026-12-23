@@ -11,7 +11,7 @@ namespace BrambleSong.Logic
     /// <summary>악단 곡. 저장(곡별 기록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.</summary>
     public enum BandSongId { Village = 0, Wind = 1, Plenty = 2, Moon = 3, Echo = 4, Festival = 5, MoonLullaby = 6, ForestRun = 7, RainyTeahouse = 8, MarketGroove = 9, HillMarch = 10, HomeFields = 11, RoundSong = 12, StarSolo = 13, FirstStage = 14, FireflyPath = 15, CaveOath = 16, AcornHideSeek = 17, StormChase = 18, BrambleTheme = 19, DawnRush = 20, NeonFirefly = 21, SkyHigh = 22,
         // 폭풍 추격의 노래 언어 버전(BandSongVersions). 곡 목록(Order)에는 넣지 않는다.
-        StormChaseKorean = 23, StormChaseJapanese = 24, StormChaseChinese = 25, StormChaseEnglish = 26, LouderStars = 27 }
+        StormChaseKorean = 23, StormChaseJapanese = 24, StormChaseChinese = 25, StormChaseEnglish = 26, LouderStars = 27, UnsentLetter = 28 }
 
     public sealed class BandSong
     {
@@ -32,6 +32,11 @@ namespace BrambleSong.Logic
         public int StepCount { get { return Melody.Length; } }
         public double StepSeconds { get { return 60.0 / Bpm / BandSongBook.StepsPerBeat; } }
 
+        /// <summary>느린 노래: 악보의 두 박이 귀에는 한 박으로 들린다(노트를 잘게 적으려고 빠르기를 두 배로 셈한 곡).</summary>
+        public bool HalfTime;
+        /// <summary>귀에 들리는 빠르기. 화면의 빠르기 글과 "느린 곡부터" 차례에는 이 값을 쓴다.</summary>
+        public double FeltBpm { get { return HalfTime ? Bpm / 2 : Bpm; } }
+
         private string nameKey;
         public string NameKey { get { return nameKey ?? (nameKey = "band.song." + BandSongVersions.BaseOf(Id).ToString().ToLowerInvariant()); } }
     }
@@ -44,7 +49,7 @@ namespace BrambleSong.Logic
         public const int Hold = -101;
 
         // 마을 축제(완성곡, BandScoreBook)를 맨 앞에: 처음부터 열려 있고 공연의 기준 곡이다.
-        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.LouderStars, BandSongId.BrambleTheme, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
+        public static readonly BandSongId[] Order = { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse, BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo, BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.LouderStars, BandSongId.UnsentLetter, BandSongId.BrambleTheme, BandSongId.Village, BandSongId.Wind, BandSongId.Plenty, BandSongId.Moon, BandSongId.Echo };
 
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static Dictionary<BandSongId, BandSong> all;
@@ -120,6 +125,7 @@ namespace BrambleSong.Logic
             map[BandSongId.SkyHigh] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.SkyHigh), BandSongId.SkyHigh, BandPart.Rhythm);
             // 별보다 크게: 노래가 있는 희망찬 곡. 퀘스트로 열린다.
             map[BandSongId.LouderStars] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.LouderStars), BandSongId.LouderStars, BandPart.Melody);
+            map[BandSongId.UnsentLetter] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.UnsentLetter), BandSongId.UnsentLetter, BandPart.Melody);
             map[BandSongId.BrambleTheme] = BandScoreBook.ToBandSong(BandScoreBook.Get(BandSongId.BrambleTheme), BandSongId.BrambleTheme, BandPart.Melody);
             // 언어 버전: 바탕 곡과 살리는 파트가 같다(궁합이 언어에 따라 달라지지 않게).
             foreach (var v in BandSongVersions.Ready)

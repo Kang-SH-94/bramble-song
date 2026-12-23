@@ -103,7 +103,7 @@ namespace BrambleSong.Tests
         public void OrdersAndSearch()
         {
             var save = AllOpen();
-            var slow = Run(save, SongGroup.All, SongOrder.SlowFirst).Select(id => BandSongBook.Get(id).Bpm).ToList();
+            var slow = Run(save, SongGroup.All, SongOrder.SlowFirst).Select(id => BandSongBook.Get(id).FeltBpm).ToList();
             CollectionAssert.IsOrdered(slow);
             var names = Run(save, SongGroup.All, SongOrder.Name).Select(id => id.ToString()).ToList();
             CollectionAssert.AreEqual(names.OrderBy(n => n, System.StringComparer.Ordinal), names);

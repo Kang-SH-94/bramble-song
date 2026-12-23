@@ -29,22 +29,38 @@ def onset(sound, low, high):
     return np.r_[0, 0, rise, 0, 0]
 
 
-def offsets(sound, bpm):
+def bar_times(name):
+    """빠르기가 흔들리는 곡이면 악보에 적힌 마디 시각(초), 아니면 None. 표 이름은 녹음 이름에서 _song을 뺀 것 + BarSeconds."""
+    table = "".join(w.capitalize() for w in name.replace("_song", "").split("_")) + "BarSeconds"
+    for path in SCORES.parent.glob("BandScore*.cs"):
+        found = re.search(r"double\[\] " + table + r"\s*=\s*\{([^}]*)\}", path.read_text(encoding="utf-8"))
+        if found:
+            return np.array([float(x) for x in re.findall(r"[\d.]+", found.group(1))])
+    return None
+
+
+def offsets(sound, bpm, bars=None):
+    if bars is not None:
+        bpm = 60 * 4 * (len(bars) - 1) / (bars[-1] - bars[0])
     beat = 60 / bpm
     size = int(beat * RATE / HOP)
     phase = np.arange(size) / size - 0.25
     curve = onset(sound, 160, 11000)
-    for start in range(0, int(len(sound) / RATE / beat) - BLOCK, BLOCK):
-        at = ((np.arange(start, start + BLOCK)[:, None] + phase) * beat * RATE / HOP).astype(int)
+    total = int(len(sound) / RATE / beat) if bars is None else (len(bars) - 1) * 4
+    for start in range(0, total - BLOCK + 1, BLOCK):
+        beats = np.arange(start, start + BLOCK)
+        # 박마다 시작 시각: 고른 곡은 박 번호 × 박 길이, 흔들리는 곡은 마디 시각 사이를 넷으로 나눈 자리
+        begin = beats * beat if bars is None else np.interp(beats / 4, np.arange(len(bars)), bars)
+        at = ((begin[:, None] + phase * beat) * RATE / HOP).astype(int)
         fold = np.where((at >= 0) & (at < len(curve)), curve[at.clip(0, len(curve) - 1)], 0).sum(0)
         peak = fold.argmax()
         off = (peak / size - 0.25 + 0.25) % 0.5 - 0.25  # 반 박 자리의 봉우리도 맞는 것으로 본다
-        yield start * beat, off * beat * 1000, fold.max() / (np.median(fold) + 1e-9)
+        yield begin[0], off * beat * 1000, fold.max() / (np.median(fold) + 1e-9)
 
 
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else ""
-    songs = re.findall(r'RecordedSong\("(\w+)", "([^"]+)", ([\d.]+)', SCORES.read_text(encoding="utf-8"))
+    songs = re.findall(r'RecordedSong\("(\w+)", "([^"]+)", ([\w.]+)', SCORES.read_text(encoding="utf-8"))
     bad = 0
     for name, title, bpm in songs:
         path = ROOT / "SongRecordings" / (name + ".ogg")
@@ -52,7 +68,8 @@ def main():
             continue
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
                              check=True, capture_output=True).stdout
-        rows = list(offsets(np.frombuffer(raw, dtype="<f4"), float(bpm)))
+        bars = bar_times(name)
+        rows = list(offsets(np.frombuffer(raw, dtype="<f4"), 0 if bars is not None else float(bpm), bars))
         wrong = [r for r in rows if r[2] >= CLEAR and abs(r[1]) > LIMIT_MS]
         quiet = [r for r in rows if r[2] < CLEAR]
         bad += len(wrong)

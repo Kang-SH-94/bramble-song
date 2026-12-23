@@ -97,13 +97,13 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>구간 안에서 시작하는 노트만 남긴다(다시 쓰는 목록을 그 자리에서 거른다).</summary>
-        public static void Trim(List<BandChartNote> chart, int firstStep, int endStep)
+        public static void Trim(List<BandChartNote> chart, double firstStep, double endStep)
         {
             int w = 0;
             for (int i = 0; i < chart.Count; i++)
             {
                 var n = chart[i];
-                if (n.Step < firstStep || n.Step >= endStep) continue;
+                if (n.Step < firstStep - 1e-9 || n.Step >= endStep - 1e-9) continue; // 옮긴 자리끼리 견줄 때 소수 끝자리 차이로 첫 노트를 잃지 않게
                 chart[w++] = n;
             }
             chart.RemoveRange(w, chart.Count - w);

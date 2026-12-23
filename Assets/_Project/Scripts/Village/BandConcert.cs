@@ -111,6 +111,11 @@ namespace BrambleSong.Village
         public double ApproachSeconds { get; private set; } = BandCountIn.ApproachSeconds;
         /// <summary>한 박(4분음표) 길이(초). 악보 한 칸은 8분음표라 두 칸.</summary>
         public double BeatSeconds { get { return stepSec * 2; } }
+        /// <summary>곡 시각이 몇 번째 박인지(소수 = 박 안의 자리). 박마다 움직이는 표시는 이 값을 써야 빠르기가 흔들리는 노래에서도 소리와 함께 바뀐다.</summary>
+        public double BeatAt(double songTime)
+        {
+            return score != null && score.Tempo != null ? score.Tempo.BeatAt(songTime) : songTime / BeatSeconds;
+        }
         /// <summary>이번 공연에 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int Modifiers { get; private set; }
         public string GoldenEggSpecies { get; private set; }
@@ -134,7 +139,7 @@ namespace BrambleSong.Village
         public double Progress { get { return endTime > 0 ? Math.Max(0, Math.Min(1, SongTime / endTime)) : 0; } }
         private int practiceFrom = 1, practiceTo = 1;
         private bool practiceLoop;
-        private int firstStep, endStep;
+        private double firstStep, endStep; // 실제로 울리는 자리(BandSwing.Map). 빠르기가 흔들리는 곡은 악보 칸과 다르다
 
         /// <summary>공연을 시작한다. 무대에 선 라비가 없거나 곡이 잠겨 있으면 false.</summary>
         public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
@@ -222,23 +227,21 @@ namespace BrambleSong.Village
                 else BandSongStyleRules.Tones(save, id, toneTmp);
                 if (!BandStemVariants.TryGet(score, toneTmp, out stemKeys)) return false;
             }
+            int fromStep = 0, toStep = BandArranger.TotalSteps(Song); // 악보의 칸
             if (Practice)
             {
                 BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
-                firstStep = BandPractice.FirstStep(practiceFrom);
-                endStep = BandPractice.EndStep(practiceTo);
+                fromStep = BandPractice.FirstStep(practiceFrom);
+                toStep = Math.Min(toStep, BandPractice.EndStep(practiceTo));
             }
-            else
-            {
-                firstStep = 0;
-                endStep = BandArranger.TotalSteps(Song);
-            }
+            firstStep = BandSwing.Map(fromStep, score);
+            endStep = BandSwing.Map(toStep, score);
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
             // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 노트가 내려오는 시간 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
             // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
             int keyPick = BossMode && bossKeys > 0 ? bossKeys : save.BandKeyPick;
             BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, firstStep * stepSec, ApproachSeconds,
-                Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
+                Practice ? fromStep : -1, Practice ? toStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
@@ -271,7 +274,7 @@ namespace BrambleSong.Village
             NewBest = false;
             RewardGiven = false;
             RewardCoins = 0;
-            endTime = Math.Min(endStep, BandArranger.TotalSteps(Song)) * stepSec;
+            endTime = endStep * stepSec;
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
             // 완성곡 갈래는 뒤에서 푼다. 다 풀릴 때까지 시계를 카운트 직전에 세워 두고(UpdatePlaying), 그 뒤에 시각을 정해 카운트를 센다.
@@ -309,7 +312,9 @@ namespace BrambleSong.Village
                 // 갈래 다섯을 곡 0칸 시각에 함께 건다(연습 구간이면 그 자리부터). 노트 음은 따로 예약하지 않는다.
                 nextSchedule = arranged.Count;
                 musicSync.Reset();
-                AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime, 1f);
+                // 공연은 소리 파일의 맨 처음부터 튼다: 첫 박이 0초가 아닌 곡에서 앞머리가 잘리지 않게.
+                double soundFrom = Practice ? StartTime : 0;
+                AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + soundFrom), stemVolume, soundFrom, 1f);
                 // 꾸미기: 라비가 없는 파트 중 끈 것은 무대 반주를 빼고 조용히(BandSongStyleRules). 라비가 선 파트는 늘 울린다.
                 // 녹음 곡은 갈래가 하나뿐이라 파트별로 줄이지 않는다.
                 for (int p = 0; p < BandRules.PartCount && !score.IsRecording; p++)

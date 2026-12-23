@@ -51,7 +51,7 @@ namespace BrambleSong.Logic
             BandSwing.Apply(score, notes);
             BandModifiers.Apply(modifiers, keys, chart);
             if (firstStep >= 0)
-                BandPractice.Trim(chart, firstStep, endStep >= 0 ? endStep : BandArranger.TotalSteps(song));
+                BandPractice.Trim(chart, BandSwing.Map(firstStep, score), BandSwing.Map(endStep >= 0 ? endStep : BandArranger.TotalSteps(song), score));
             DropDuringCountIn(chart, stepSec, startTime, approachSeconds);
             // 마지막 관문: 노트 수·빽빽함·동시 노트·같은 길 간격 한계(BandChartLimits). 어떤 악보든 이걸 지나야 공연이 시작된다.
             BandChartLimits.Sanitize(chart, keys, BandChart.MaxChord(difficulty, keys), stepSec);

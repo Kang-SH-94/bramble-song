@@ -97,7 +97,7 @@ namespace BrambleSong.Village
             float fy = inner.yMax - FloorHeight * s;
             float step = inner.width / count;
             double beat = c.BeatSeconds;
-            long beatIndex = t > 0 && beat > 0 ? (long)(t / beat) : 0;
+            long beatIndex = t > 0 && beat > 0 ? (long)c.BeatAt(t) : 0;
             float maxH = Mathf.Min(70 * s, fy - inner.y - 30 * s);
             // 뒷줄(짝수 자리)을 먼저, 앞줄(홀수 자리)을 나중에 그려 겹쳐도 앞줄이 가리지 않게 지그재그로 세운다.
             for (int pass = 0; pass < 2; pass++)

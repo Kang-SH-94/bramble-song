@@ -73,16 +73,21 @@ namespace BrambleSong.Logic
         /// </summary>
         public const int LouderStarsQuestId = 9;
 
+        /// <summary>"부치지 못한 편지" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호. 퀘스트가 이어지기 전까지는 공연 테스트 메뉴에서만 칠 수 있다.</summary>
+        public const int UnsentLetterQuestId = 10;
+
         /// <summary>퀘스트로 여는 곡이 끝났을 때 FoundSpecialCombos에 적히는 번호.</summary>
         public static int QuestIdFor(BandSongId song)
         {
-            return song == BandSongId.LouderStars ? LouderStarsQuestId : StormQuestRules.SongComboId;
+            if (song == BandSongId.LouderStars) return LouderStarsQuestId;
+            if (song == BandSongId.UnsentLetter) return UnsentLetterQuestId;
+            return StormQuestRules.SongComboId;
         }
 
         /// <summary>궁합이 아니라 퀘스트로 여는 곡인지(잠긴 곡 버튼 글도 이것으로 나눈다). 퀘스트 스위치를 끄면 처음부터 열린다.</summary>
         public static bool NeedsQuest(BandSongId song)
         {
-            return Enabled && (song == BandSongId.LouderStars || (StormQuestRules.Enabled && song == StormQuestRules.Song));
+            return Enabled && (song == BandSongId.LouderStars || song == BandSongId.UnsentLetter || (StormQuestRules.Enabled && song == StormQuestRules.Song));
         }
 
         /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
@@ -116,6 +121,7 @@ namespace BrambleSong.Logic
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
             if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
             if (!save.FoundSpecialCombos.Contains(LouderStarsQuestId)) save.FoundSpecialCombos.Add(LouderStarsQuestId);
+            if (!save.FoundSpecialCombos.Contains(UnsentLetterQuestId)) save.FoundSpecialCombos.Add(UnsentLetterQuestId);
             BandSongVersions.OpenAllForTest(save);
         }
 
