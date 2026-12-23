@@ -21,6 +21,7 @@ namespace BrambleSong
             // 새 화풍 서식지 구역: 미리 구운 바닥 한 장(길·숲·물·울타리·꽃까지). 그림이 없으면 옛 방식으로 칠한다.
             var bakedKey = NewArtRules.BakedHabitatZoneKey(habitat.Id, habitat.Map != null, habitat.Zone);
             bool baked = bakedKey != null && GladeBackdrop.Create(root, bakedKey);
+            bool grove = habitat.Map != null && StarGroveRules.IsGroveZone(habitat.Zone);
             if (!baked)
             {
                 BuildGround(root, habitat);
@@ -30,6 +31,7 @@ namespace BrambleSong
             foreach (var p in layout.Props)
             {
                 // 구운 바닥에는 벽 칸의 숲·덤불(샘가·늪·동굴은 트인 땅을 막는 무더기까지)이 이미 있다: 나머지만 따로 놓는다.
+                if (baked && grove && !NewArtRules.DrawPropOverBakedGrove()) continue;
                 if (baked && !NewArtRules.DrawPropOverBakedHabitat(habitat.Id, habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall, p.Blocks)) continue;
                 if (baked && !p.Blocks && NewArtRules.SkipLooseProp(habitat.Id, p.Kind == PropKind.Reed,
                         NextToPath(habitat.Map, p.At.X, p.At.Y), NearSpot(habitat, p.At.X, p.At.Y))) continue;

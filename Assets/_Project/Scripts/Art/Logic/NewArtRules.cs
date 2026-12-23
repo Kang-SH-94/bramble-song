@@ -37,6 +37,19 @@ namespace BrambleSong.Logic
             return BakedKeys[zone];
         }
 
+        /// <summary>
+        /// 별빛 숲 두 구역을 새 화풍 구운 바닥(천문대·별돌·종꽃까지 그린 한 장)으로(12-23 사용자 "천문대는 1로하자").
+        /// 끄면 옛 칸 칠하기. 숲 물건은 모두 바닥에 그렸으니 게임은 따로 놓지 않는다(DrawPropOverBakedGrove).
+        /// </summary>
+        public static readonly bool GroveEnabled = true;
+        private static readonly string[] BakedGroveKeys = { "grove_bg_z0", "grove_bg_z1" };
+        /// <summary>
+        /// 별빛 숲 구운 바닥 위에 배치 물건을 따로 놓을지: 놓지 않는다. 물건 배치는 들어온 서식지마다 조금 달라
+        /// (HabitatLayout 씨앗이 서식지 번호) 바닥 그림(빈터 기준)과 어긋나고, 그 서식지 그림이 밤 숲에 섞였다.
+        /// 막는 칸은 어느 서식지에서 와도 같다(벽·상징 건물·좁은 구석 메우기는 지도 모양으로만 정한다).
+        /// </summary>
+        public static bool DrawPropOverBakedGrove() { return false; }
+
         /// <summary>샘가·늪·동굴 바닥·물건을 새 화풍으로(12-23 사용자 "나머지는 다 괜찮아 진행해"). 끄면 세 곳 모두 옛 칸 칠하기와 옛 물건 그림.</summary>
         public static readonly bool HabitatsEnabled = true;
         public const string SpringPrefix = "habitat.spring.", SwampPrefix = "habitat.swamp.", CavePrefix = "habitat.cave.";
@@ -80,6 +93,8 @@ namespace BrambleSong.Logic
         /// </summary>
         public static string BakedHabitatZoneKey(HabitatId habitat, bool zoneMap, int zone)
         {
+            // 별빛 숲 구역(구역 번호 3·4)은 어느 서식지에서 들어와도 같은 모양이라 그림 하나(grove_bg_z0·1)를 쓴다
+            if (zoneMap && StarGroveRules.IsGroveZone(zone)) return GroveEnabled ? BakedGroveKeys[zone - StarGroveRules.FirstZone] : null;
             int h = (int)habitat;
             if (!zoneMap || zone < 0 || zone >= BakedGladeZones || h < 0 || h >= BakedHabitatKeys.Length) return null;
             bool on = habitat == HabitatId.Glade ? GladeEnabled : HabitatsEnabled;

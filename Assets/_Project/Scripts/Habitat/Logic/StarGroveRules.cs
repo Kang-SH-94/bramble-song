@@ -236,6 +236,7 @@ namespace BrambleSong.Logic
                 DangerByTime = danger,
                 FierceIds = FierceOf(source.Id),
                 Map = rz.Map,
+                Landmarks = rz.Landmarks.ToArray(),
                 Exits = rz.Exits.ToArray(),
                 Entrance = new GridPoint(rz.Exits[0].At.X, 1),
                 SpotKinds = null,

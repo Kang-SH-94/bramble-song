@@ -148,6 +148,10 @@ namespace BrambleSong.Logic
             }
             // 노래 자리 기둥도 막힌다(기둥은 땅에 박힌 구조물). 곁에 서서 연주한다.
             if (habitat.HasSongSpot) layout.blocked[habitat.SongSpot.X, habitat.SongSpot.Y] = true;
+            // 상징 건물(별빛 숲 천문대·별돌)은 그림이 덮는 칸을 막는다. 그림이 바닥에 구워져 있어 그 위를 걸으면 건물 위에 선 것처럼 보였다.
+            foreach (var l in habitat.Landmarks)
+                foreach (var c in RegionZoneRules.LandmarkBlockCells(l))
+                    if (c.X >= 0 && c.Y >= 0 && c.X < W && c.Y < H) layout.blocked[c.X, c.Y] = true;
             // 메운 나무 곁에 새 홈이 생길 수 있어 바뀌지 않을 때까지(최대 3번) 다시 본다.
             for (int pass = 0; pass < 3 && layout.FillNarrowPockets(habitat); pass++) { }
             return layout;

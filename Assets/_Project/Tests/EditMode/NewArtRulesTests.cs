@@ -198,7 +198,54 @@ namespace BrambleSong.Tests
             // 빈터 줄은 옛 함수와 같은 이름
             Assert.AreEqual(NewArtRules.BakedZoneKey(true, true, 1), NewArtRules.BakedHabitatZoneKey(HabitatId.Glade, true, 1));
             Assert.IsNull(NewArtRules.BakedHabitatZoneKey(HabitatId.Spring, false, 0));
-            Assert.IsNull(NewArtRules.BakedHabitatZoneKey(HabitatId.Cave, true, ZoneRules.ZonesPerHabitat));
+            // 구역 번호 3·4는 별빛 숲이다(아래 GroveZonesUseOneBakedGroundFromAnyHabitat). 그 너머는 그림 없음
+            Assert.IsNull(NewArtRules.BakedHabitatZoneKey(HabitatId.Cave, true, StarGroveRules.FirstZone + StarGroveRules.ZoneCount));
+        }
+
+        [Test]
+        public void GroveZonesUseOneBakedGroundFromAnyHabitat()
+        {
+            // 별빛 숲은 어느 서식지에서 들어와도 모양이 같으니 같은 바닥 그림을 쓴다. 그림이 있고 크기가 칸 지도 × 32px여야 한다
+            string root = TestContext.CurrentContext.TestDirectory;
+            while (root != null && !System.IO.Directory.Exists(System.IO.Path.Combine(root, "Assets/_Project"))) root = System.IO.Path.GetDirectoryName(root);
+            if (root == null) root = System.IO.Directory.GetCurrentDirectory();
+            for (int k = 0; k < StarGroveRules.ZoneCount; k++)
+            {
+                int z = StarGroveRules.FirstZone + k;
+                var key = NewArtRules.BakedHabitatZoneKey(HabitatId.Glade, true, z);
+                if (!NewArtRules.GroveEnabled) { Assert.IsNull(key); continue; }
+                Assert.AreEqual("grove_bg_z" + k, key);
+                foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                    Assert.AreEqual(key, NewArtRules.BakedHabitatZoneKey(h, true, z), h.ToString());
+                var path = System.IO.Path.Combine(root, "Assets/_Project/Art/NewArt/Resources/NewArt/" + key + ".bytes");
+                Assert.IsTrue(System.IO.File.Exists(path) && System.IO.File.Exists(path + ".meta"), key);
+                foreach (var t in NewArtRules.HiResTileSuffix)
+                    Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(root, "Assets/_Project/Art/NewArt/Resources/NewArt/" + key + t + ".bytes")), key + t);
+            }
+            Assert.IsFalse(NewArtRules.DrawPropOverBakedGrove());
+        }
+
+        [Test]
+        public void GroveBlocksExactlyTheSameCellsFromEveryHabitat()
+        {
+            // 바닥 그림은 하나라, 막힌 칸이 들어온 서식지마다 다르면 보이지 않는 벽·나무 위 걷기가 생긴다
+            for (int k = 0; k < StarGroveRules.ZoneCount; k++)
+            {
+                int z = StarGroveRules.FirstZone + k;
+                var first = HabitatLayout.Generate(StarGroveRules.Spec(HabitatCatalog.Get(HabitatId.Glade), z));
+                foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                {
+                    var spec = StarGroveRules.Spec(HabitatCatalog.Get(h), z);
+                    var lay = HabitatLayout.Generate(spec);
+                    for (int x = 0; x < ZoneMap.W; x++)
+                        for (int y = 0; y < ZoneMap.H; y++)
+                            Assert.AreEqual(first.IsBlocked(x, y), lay.IsBlocked(x, y), h + " zone " + z + " (" + x + "," + y + ")");
+                    // 천문대·별돌 그림 자리는 막힌다
+                    foreach (var l in spec.Landmarks)
+                        foreach (var c in RegionZoneRules.LandmarkBlockCells(l))
+                            Assert.IsTrue(lay.IsBlocked(c.X, c.Y), l.Kind + " " + c.X + "," + c.Y);
+                }
+            }
         }
 
         [Test]
