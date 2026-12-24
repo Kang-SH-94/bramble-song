@@ -18,6 +18,7 @@ namespace BrambleSong.Logic.Sound
         Jingle = 6,       // 짧은 곡(친해짐, 하루 끝): Vorbis
         BandStem = 7,     // 공연 완성곡의 파트 갈래: Vorbis, 공연 직전에 풀어 두고 끝나면 내린다(박을 정확히)
         BandRecording = 8, // 녹음으로 받은 공연 곡(노래 포함): 갈래와 같고 음질만 더 높다. 코드로 그리지 않고 SongRecordings에서 복사한다
+        BandRecordingFine = 9, // 조용한 부분이 긴 녹음 곡: BandRecording과 같고 음질을 더 높인다(BandScore.FineSound)
     }
 
     public sealed class SoundEntry
@@ -43,7 +44,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 40;
+        public const int Version = 41;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -73,7 +74,7 @@ namespace BrambleSong.Logic.Sound
         public static IEnumerable<SoundRecording> Recordings()
         {
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
-                if (score.IsRecording) yield return new SoundRecording { Key = score.StemKeys[0], File = score.RecordingFile, Category = SoundCategory.BandRecording };
+                if (score.IsRecording) yield return new SoundRecording { Key = score.StemKeys[0], File = score.RecordingFile, Category = score.FineSound ? SoundCategory.BandRecordingFine : SoundCategory.BandRecording };
             if (BrambleSong.Logic.BandScoreBook.UseRecordedSongs)
                 yield return new SoundRecording { Key = SoundKeys.MusicVillage, File = BrambleSong.Logic.BandScoreBook.VillageLoopFile, Category = SoundCategory.Music };
         }

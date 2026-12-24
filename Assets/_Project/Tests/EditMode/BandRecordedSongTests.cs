@@ -24,6 +24,35 @@ namespace BrambleSong.Tests
             Assert.IsFalse(SoundBank.All().Any(e => e.Key == Song.StemKeys[0]), "녹음 곡은 코드로 그리지 않는다");
         }
 
+        /// <summary>노트를 놓쳐도 녹음 곡의 노래는 작아지지 않는다(먹먹하게 들린다는 친구 테스트 소감).</summary>
+        [Test]
+        public void MissDoesNotTurnTheSingingDown()
+        {
+            foreach (var sc in BandScoreBook.All()) Assert.AreEqual(!sc.IsRecording, sc.DucksOnMiss, sc.Id);
+        }
+
+        /// <summary>
+        /// 조용한 부분이 긴 곡은 원본에 가까운 음질로 둔다. 160kbps로 줄이고 Unity가 또 줄이면 조용한 곳의 높은 소리가 뭉개진다.
+        /// ogg 첫머리(Vorbis 정보)에 적힌 비트율로 본다.
+        /// </summary>
+        [Test]
+        public void QuietSongKeepsHighSoundQuality()
+        {
+            Assert.IsTrue(BandScoreBook.Get(BandSongId.UnsentLetter).FineSound);
+            string root = TestContext.CurrentContext.TestDirectory;
+            while (root != null && !Directory.Exists(Path.Combine(root, "SongRecordings"))) root = Path.GetDirectoryName(root);
+            if (root == null) root = Directory.GetCurrentDirectory();
+            foreach (var r in SoundBank.Recordings())
+            {
+                if (r.Category != SoundCategory.BandRecordingFine) continue;
+                var head = new byte[64];
+                using (var f = File.OpenRead(Path.Combine(root, "SongRecordings", r.File))) f.Read(head, 0, head.Length);
+                // 쪽 머리 28바이트 + "\x01vorbis" 7 + 버전 4 + 채널 1 + 표본율 4 + 최대 비트율 4 → 보통 비트율
+                Assert.AreEqual((byte)'v', head[29], r.File);
+                Assert.GreaterOrEqual(System.BitConverter.ToInt32(head, 48), 400000, r.File);
+            }
+        }
+
         [Test]
         public void EveryRecordingFileExists()
         {

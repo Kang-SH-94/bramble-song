@@ -25,6 +25,15 @@ namespace BrambleSong.Logic
         /// <summary>녹음 한 파일로 트는 곡이면 그 파일 이름(SongRecordings 폴더), 아니면 null. 녹음 곡은 파트 갈래가 없다.</summary>
         public string RecordingFile;
         public bool IsRecording { get { return RecordingFile != null; } }
+        /// <summary>
+        /// 조용한 부분이 긴 녹음 곡이면 true: 음질을 더 높여 가져온다(SoundCategory.BandRecordingFine, 용량은 두 배쯤).
+        /// 켜는 곡의 SongRecordings 파일도 아주 높은 음질(ffmpeg -q:a 10)로 만들어 둔다.
+        /// </summary>
+        public bool FineSound;
+        /// <summary>
+        /// 노트를 놓치면 그 파트 소리를 줄일지. 녹음 곡은 한 파일이라 노래까지 통째로 작아져 먹먹하게 들린다(친구 테스트 소감). 놓침 소리로만 알린다.
+        /// </summary>
+        public bool DucksOnMiss { get { return !IsRecording; } }
         /// <summary>박의 어디에서 뒷박이 울리는지(BandSwing). 0.5 = 고르게, 2/3 = 재즈처럼 끄는 박.</summary>
         public double Swing = BandSwing.Straight;
         /// <summary>8분(한 칸)의 어디에서 16분 뒷칸이 울리는지. 0.5 = 고르게, 0.585 = 펑크처럼 살짝 끄는 16분. Swing과 함께 쓰지 않는다.</summary>
