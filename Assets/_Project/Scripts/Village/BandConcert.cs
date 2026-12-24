@@ -31,7 +31,6 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("노트를 놓치면 내는 낮은 \"툭\" 소리 크기(0~1). 한 프레임에 여럿 놓쳐도 한 번만")] private float missVolume = 0.35f;
         [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡은 이미 다 울리므로 내가 쳤다는 손맛만 더한다")] private float hitTapVolume = 0.5f;
         [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다. 0.2는 곡이 너무 작아진다는 소감")] private float stemMissLevel = 0.55f;
-        [SerializeField, Tooltip("노래가 있는 녹음 곡에서 노트를 놓치면 곡 전체를 이 배율로 줄인다. 노래까지 같이 작아지므로 살짝만")] private float recordingMissLevel = 0.75f;
 
         public Phase State { get; private set; }
         public BandSong Song { get; private set; }
@@ -481,29 +480,29 @@ namespace BrambleSong.Village
 
         /// <summary>
         /// 완성곡: 놓친 파트의 갈래를 줄이고, 그 파트를 다시 맞히면 되돌린다(리듬 게임에서 흔한 방식: 틀리면 그 악기가 빠진다).
+        /// 녹음 곡은 줄이지 않고 놓침 소리만 낸다(BandScore.DucksOnMiss).
         /// 맞힌 음은 갈래가 이미 제 박에 내므로 따로 울리지 않는다.
         /// </summary>
         private void UpdateStems()
         {
             var missed = Session.MissedSources;
-            float missLevel = score.IsRecording ? recordingMissLevel : stemMissLevel;
             if (missed.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
             LogMisses();
-            for (int i = 0; i < missed.Count; i++)
+            for (int i = 0; i < missed.Count && score.DucksOnMiss; i++)
             {
                 int p = score.StemIndex((int)arranged[missed[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
-                AudioService.SetBandStemVolume(p, stemVolume * missLevel);
+                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
             }
             missed.Clear();
             var broken = Session.BrokenHolds;
-            for (int i = 0; i < broken.Count; i++)
+            for (int i = 0; i < broken.Count && score.DucksOnMiss; i++)
             {
                 int p = score.StemIndex((int)arranged[broken[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
-                AudioService.SetBandStemVolume(p, stemVolume * missLevel);
+                AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
             }
             broken.Clear();
             var hits = Session.HitSources;

@@ -68,7 +68,7 @@ namespace BrambleSong.Audio.Editor
             {
                 SoundCategory category;
                 if (file.EndsWith(".meta") || !TryGetCategory(Path.GetFileNameWithoutExtension(file), out category)) continue;
-                if (category != SoundCategory.BandStem && category != SoundCategory.BandRecording) continue;
+                if (category != SoundCategory.BandStem && category != SoundCategory.BandRecording && category != SoundCategory.BandRecordingFine) continue;
                 var importer = AssetImporter.GetAtPath(file.Replace('\\', '/')) as AudioImporter;
                 if (importer != null && !importer.loadInBackground) old.Add(importer);
             }
