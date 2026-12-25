@@ -52,12 +52,9 @@ namespace BrambleSong.Village
         private readonly string[] comboBonus = new string[BandRules.ComboCount];
         private ConcertResult check, canPlay;
         // 악단 탭 칸 제목·버튼 글(시안 mockups/stage-panel)
-        private string secSeats, secSong, secMods, secConcert, modLine, diffTitle;
+        private string secSeats, secSong, secMods, secConcert, modLine;
         private readonly string[] diffNames = new string[BandChart.DifficultyCount];
-        private readonly string[] diffSubs = new string[BandChart.DifficultyCount];
-        // 키 수 고르기(난이도와 따로): BandChart.KeyPicks 순서 = 4키 · 6키 · 8키
-        private readonly string[] keyPickLabels = new string[BandChart.KeyPicks.Length];
-        private string keyTitle;
+        private readonly StageNotePicks picks = new StageNotePicks(); // 노트 양·키 수 고르기 칸
         private readonly string[] modNames = new string[5];
         private readonly string[] modBonus = new string[5];
         // 오른쪽 공연 칸
@@ -201,15 +198,8 @@ namespace BrambleSong.Village
             canPlay = BandRules.CanPlay(save, song);
             var diff = SelectedDifficulty;
             string keys = VillageText.Get("band.keys", "키");
-            for (int i = 0; i < BandChart.DifficultyCount; i++)
-            {
-                var rec = BandRecords.Find(save, song, (BandDifficulty)i);
-                diffNames[i] = DifficultyName((BandDifficulty)i);
-                // 키 수는 적지 않는다: 난이도 칸에 "6키"가 붙어 있으면 난이도를 바꿀 때 키도 바뀌는 것처럼 보인다(사용자 지적).
-                diffSubs[i] = rec != null && rec.Plays > 0 && rec.BestScore > 0
-                    ? VillageText.Format("band.diff.best", "최고 {0}", BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""))
-                    : NoteAmount((BandDifficulty)i);
-            }
+            picks.Refresh(save, song);
+            for (int i = 0; i < BandChart.DifficultyCount; i++) diffNames[i] = DifficultyName((BandDifficulty)i);
             // 오른쪽 공연 칸: 고른 곡·난이도, 켠 도전, 내 최고 기록(두 줄)
             concertSongLine = SongName(song) + " · " + DifficultyName(diff) + " · " + BandChart.PickedKeys(save.BandKeyPick) + keys;
             string modTag = ModifierTag(save.BandModifierPick);
@@ -231,10 +221,6 @@ namespace BrambleSong.Village
             previewLabel = VillageText.Get("band.preview", "미리 듣기");
             stopPreviewLabel = VillageText.Get("band.preview.stop", "듣기 멈추기");
             startLabel = VillageText.Get("band.start", "공연 시작");
-            diffTitle = VillageText.Get("band.diff.title", "난이도 · 노트 양을 골라요");
-            keyTitle = VillageText.Get("band.keymode.title", "키 수 · 난이도를 바꿔도 그대로예요");
-            for (int i = 0; i < BandChart.KeyPicks.Length; i++)
-                keyPickLabels[i] = BandChart.KeyPicks[i] + keys;
             noteSpeedTitle = VillageText.Get("band.notespeed.title", "노트 속도 · 노래 빠르기는 그대로예요");
             for (int i = 0; i < BandNoteSpeed.Steps.Length; i++) noteSpeedLabels[i] = BandNoteSpeed.Steps[i] + "%";
             noteSpeedNow = BandNoteSpeed.Clamp(save.BandNoteSpeed) + "%";
@@ -359,7 +345,7 @@ namespace BrambleSong.Village
 
         // ---------- 악단 탭 배치(논리 픽셀). 시안 mockups/stage-panel/stage-band.png ----------
         // 구역마다 제목 붙은 칸: 무대 자리 / 고른 곡 / 난이도 / 키 수 / 노트 속도 / 도전 / (오른쪽) 공연. 칸 사이는 SecGap.
-        private const float HelpH = 24, SeatSecH = 82, SecGap = 14, InnerGap = 12, DiffSecH = 50, KeySecH = 38, ModSecH = 64, SongSecH = 110;
+        private const float HelpH = 24, SeatSecH = 82, SecGap = 14, InnerGap = 12, DiffSecH = StageNotePicks.AmountHeight, KeySecH = StageNotePicks.KeysHeight, ModSecH = 64, SongSecH = 110;
         private const float ConcertColW = 196;
         private float LeftColumnH { get { return SongSecH + InnerGap + VersionH + DiffSecH + InnerGap + KeySecH + InnerGap + KeySecH + InnerGap + ModSecH; } }
         private float BandTabHeight() { return 2 + HelpH + SeatSecH + SecGap + LeftColumnH + 6; }
@@ -490,36 +476,10 @@ namespace BrambleSong.Village
                 y += VersionH * s;
             }
 
-            // 난이도: 쉬움 초록 · 보통 파랑 · 어려움 주황 · 마스터 보라. 아랫줄에 노트 양, 쳐 본 난이도는 최고 랭크.
-            StageGui.Section(new Rect(x, y, lw, DiffSecH * s), diffTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.keyboard");
-            float dw = (lw - 16 * s - 3 * 4 * s) / BandChart.DifficultyCount;
-            var pickedDiff = SelectedDifficulty;
-            for (int i = 0; i < BandChart.DifficultyCount; i++)
-            {
-                var br = new Rect(x + 8 * s + i * (dw + 4 * s), y + 10 * s, dw, 32 * s);
-                if (StageGui.Colored(br, diffNames[i], diffSubs[i], UiSkin.DifficultyColors[i], (int)pickedDiff == i, !playing))
-                {
-                    save.BandDifficultyPick = i;
-                    AudioService.PlaySfx(SoundKeys.UiToggle);
-                    Ctx.Commit();
-                }
-            }
+            // 노트 양(난이도)과 키 수: 서로 따로 고른다. 그리기는 연습 탭과 같이 쓴다(StageNotePicks).
+            if (picks.DrawAmount(new Rect(x, y, lw, StageNotePicks.AmountHeight * s), save, !playing)) Ctx.Commit();
             y += (DiffSecH + InnerGap) * s;
-
-            // 키 수: 난이도와 따로 고른다(4키만 하고 싶은 사람도 노트 양은 올릴 수 있게, 사용자 요청). 고른 것 = 금빛.
-            StageGui.Section(new Rect(x, y, lw, KeySecH * s), keyTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.keyboard");
-            float kw = (lw - 16 * s - 4 * s * (BandChart.KeyPicks.Length - 1)) / BandChart.KeyPicks.Length;
-            for (int i = 0; i < BandChart.KeyPicks.Length; i++)
-            {
-                var br = new Rect(x + 8 * s + i * (kw + 4 * s), y + 10 * s, kw, 21 * s);
-                var look = BandChart.PickedKeys(save.BandKeyPick) == BandChart.KeyPicks[i] ? StageGui.Look.Selected : StageGui.Look.Normal;
-                if (StageGui.Button(br, keyPickLabels[i], look, !playing))
-                {
-                    save.BandKeyPick = BandChart.KeyPicks[i];
-                    AudioService.PlaySfx(SoundKeys.UiToggle);
-                    Ctx.Commit();
-                }
-            }
+            if (picks.DrawKeys(new Rect(x, y, lw, StageNotePicks.KeysHeight * s), save, !playing)) Ctx.Commit();
             y += (KeySecH + InnerGap) * s;
 
             // 노트 속도: 노트가 내려오는 빠르기만 바꾼다(노래·박·기록은 그대로). 모든 곡에 같은 값.
@@ -1408,18 +1368,6 @@ namespace BrambleSong.Village
             if (BandModifiers.Has(mods, BandModifier.Fast)) sb.Append(" · ").Append(ModifierName(BandModifier.Fast));
             foreach (var m in BandModifiers.All) if (BandModifiers.Has(mods, m)) sb.Append(" · ").Append(ModifierName(m));
             return sb.ToString();
-        }
-
-        /// <summary>난이도가 정하는 노트 양을 쉬운 말로.</summary>
-        private static string NoteAmount(BandDifficulty d)
-        {
-            switch (d)
-            {
-                case BandDifficulty.Easy: return VillageText.Get("band.amount.easy", "노트 적게");
-                case BandDifficulty.Normal: return VillageText.Get("band.amount.normal", "노트 적당히");
-                case BandDifficulty.Hard: return VillageText.Get("band.amount.hard", "노트 많이");
-                default: return VillageText.Get("band.amount.master", "노트 가득");
-            }
         }
 
         public static string DifficultyName(BandDifficulty d)
