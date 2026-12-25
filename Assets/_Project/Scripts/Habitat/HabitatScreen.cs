@@ -53,6 +53,13 @@ namespace BrambleSong
             var area = root.View.ScreenRect;
             if (area.width <= 0) return;
             float s = Hud.UiScale;
+            // 도감(기본 B): 걷는 중이든 지도 위든 도감만 그린다(아래 깔린 칸이 클릭을 받지 않게).
+            if (DexPanel.IsOpen)
+            {
+                Hud.Fill(area, MapBack);
+                DexPanel.Draw(area, s);
+                return;
+            }
             // 서식지에서 연 지도(기본 M): 서식지 HUD 대신 지도 판만 그린다(겹치지 않게).
             if (ctrl.MapOpen && ctrl.MapPanel != null)
             {
@@ -92,6 +99,7 @@ namespace BrambleSong
             DrawAlert(area, s);
             if (!covered) DrawFierceBar(root, s);
             if (!covered) DrawCompanionBars(root, s);
+            if (ctrl.Phase == HabitatPhase.Explore) ReserveMessages(area, s); // 이정표 이름표가 알림 줄 밑에 깔리지 않게
             if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
@@ -277,11 +285,17 @@ namespace BrambleSong
             var foot = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, -0.3f, 0));
             var st = Hud.Style(11);
             float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
-            float bw = w + 4 * s, bh = 26 * s, tail = 3 * s;
+            float bw = w + 4 * s, bh = 26 * s, tail = 3 * s, gap = 2 * s;
             // 화면 끝에 붙으면 말풍선을 안쪽으로 밀고, 위로 넘치면 발 아래로 옮긴다(위쪽 출구에서 키 글자가 잘린 버그).
             var area = root.View.ScreenRect;
             var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
+            // 화면 위쪽에 서면 머리 위 말풍선이 목동 레벨 칸을 덮었다(12-26 일지 "화면겹침"). 걸리면 발 아래로 옮긴다.
+            if (!spot.Below && avoid.PlaceY(spot.X, spot.Y, bw, bh, area.y + 4 * s, gap) != spot.Y)
+            {
+                spot.Y = foot.y + tail + gap;
+                spot.Below = true;
+            }
             var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
             avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
             Hud.Box(r, 0.7f);
@@ -296,8 +310,27 @@ namespace BrambleSong
             else Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
         }
 
+        /// <summary>알림을 띄운 물건 그림의 높이로 치는 값(타일). 말풍선이 아래로 비킬 때 이만큼 더 내려 물건을 가리지 않는다.</summary>
+        private const float NoticeObjectHeight = 1.3f;
+
         /// <summary>탐험 중 알림 칸 너비(설계 픽셀). 글은 CalcHeight로 줄을 늘리니 잘리지 않는다.</summary>
         public const float MessageWidth = 300f;
+
+        /// <summary>탐험 중 알림 줄(오른쪽 아래)이 차지할 칸을 비킬 칸으로 적는다. 자리 셈은 DrawMessages와 같다.</summary>
+        private void ReserveMessages(Rect area, float s)
+        {
+            var list = ctrl.Messages;
+            if (list.Count == 0) return;
+            float w = MessageWidth * s, y = area.yMax - 34 * s, bottom = y;
+            var st = Hud.Style(11);
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                float h = Hud.TextHeight(list[i].Text, st, w - 10 * s) + 8 * s;
+                if (y - h < area.y) break;
+                y -= h;
+            }
+            avoid.Reserve(area.xMax - w - 8 * s, y, w, bottom - y);
+        }
 
         private void DrawMessages(Rect area, float s)
         {
@@ -334,8 +367,9 @@ namespace BrambleSong
                 // 알림 줄은 여러 줄이 되어도 얇은 테 (두꺼운 테가 글을 가리지 않게)
                 var fill = UiSkin.PanelFill;
                 fill.a = 0.76f * a;
+                HudZones.Mark(r); // 판 자리를 적어야 이 위의 글이 아래 깔린 다른 칸과 견주어지지 않는다
                 UiSkin.ThinFrame(r, s, fill);
-                Hud.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h), list[i].Text, st);
+                Hud.Label(new Rect(r.x + 5 * s, r.y + 3 * s, w - 10 * s, h - 6 * s), list[i].Text, st);
                 GUI.color = c;
             }
         }
@@ -483,6 +517,7 @@ namespace BrambleSong
                 float w = Hud.TextWidth(signLabels[i], st) + 14 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                     Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
+                r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
                 Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
@@ -521,6 +556,7 @@ namespace BrambleSong
             float w = Hud.TextWidth(poleLabel, st) + 12 * s, h = 16 * s;
             var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                 Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
+            r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
             Hud.PlainBox(r, 0.8f);
             Hud.Label(r, poleLabel, st);
         }
@@ -620,6 +656,15 @@ namespace BrambleSong
         /// </summary>
         private void DrawNotices(GameRoot root, Rect area, float s)
         {
+            // 목동 몸도 비킬 칸으로 적는다: 아래쪽 물건(흙더미) 알림이 목동을 통째로 덮었다(사용자 지적).
+            // 머리 위 끝에서 조금 내려 잡아, 목동 머리 바로 위에 붙는 경고 말풍선은 밀리지 않게 한다.
+            if (ctrl.Phase == HabitatPhase.Explore)
+            {
+                Vector2 headAt = HabitatController.TopOf(ctrl.Player);
+                var head = root.View.WorldToGui(headAt);
+                var feet = root.View.WorldToGui(ctrl.Player.transform.position);
+                avoid.Reserve(feet.x - 10 * s, head.y + 3 * s, 20 * s, feet.y - head.y - 3 * s);
+            }
             var log = ctrl.Notices;
             float now = ctrl.Elapsed;
             var st = Hud.Style(11);
@@ -638,7 +683,13 @@ namespace BrambleSong
                     area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
                 // 목동 머리 위 칸(키 말풍선·연주 결과·박자 칸)을 덮지 않게 비킨다(돌 알림이 "E 돌의 노래 듣기"를 가린 지적).
                 float ry = avoid.PlaceY(spot.X, spot.Y, bw, bh, area.y + 4 * s, 2 * s);
-                bool below = ry != spot.Y ? ry > p.y : spot.Below;
+                bool below = ry != spot.Y ? ry > spot.Y : spot.Below;
+                // 위에 자리가 없어 아래로 내려왔으면 물건 자체도 덮지 않게 그 아래까지 내린다(흙더미 위 알림이 흙더미를 덮은 지적).
+                if (below)
+                {
+                    float under = root.View.WorldToGui(new Vector3(n.X, n.Y - NoticeObjectHeight, 0)).y + tail + 2 * s;
+                    if (ry < under) ry = Mathf.Max(ry, avoid.PlaceY(spot.X, under, bw, bh, under, 2 * s));
+                }
                 var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
                 // 먼저 그린 말풍선 자리를 적는다: 같은 자리 근처 알림끼리 겹쳐 쌓이지 않고 위·아래로 비킨다(꼬리 칸 포함).
                 avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
@@ -864,6 +915,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Party"), Hud.Text("habitat.key.party", "동료"), ClickAction.Party);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
             if (StoryJournalRules.Enabled) x = Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.key", "수첩"), ClickAction.Journal);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
@@ -895,9 +947,11 @@ namespace BrambleSong
         private readonly CompanionInfoWindow partyWindow = new CompanionInfoWindow();
         private int partyBuilt = -1;
 
+        private static readonly Color MapBack = new Color(0.08f, 0.11f, 0.09f, 1f); // 지도·도감 뒤 어두운 바탕
+
         private void DrawMapOverlay(GameRoot root, Rect area, float s)
         {
-            Hud.Fill(area, new Color(0.08f, 0.11f, 0.09f, 1f));
+            Hud.Fill(area, MapBack);
             var save = root.Save;
             int key = (int)ctrl.Time * 1000 + (int)ctrl.Habitat.Id * 10 + ctrl.Habitat.Zone;
             if (mapHereText == null || key != mapHereKey || mapHereLang != BrambleSong.Localization.Loc.Current)
@@ -907,6 +961,7 @@ namespace BrambleSong
                 mapHereText = Hud.Format("map.slot_here", "지금은 {0} · {1}에 있어요", HintText.TimeName(ctrl.Time), ctrl.ZoneName);
             }
             UiSkin.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11), UiSkin.TextOnDark);
+            DexPanel.DrawOpenButton(area.xMax - 16 * s, area.y + 4 * s, s);
             var content = new Rect(area.x + 16 * s, area.y + 40 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 40 * s));
             ctrl.MapPanel.Draw(content, s, save, root.Day.NextSlot, ctrl.Time, ShepherdLevelRules.Level(save), null);
             float y = area.yMax - 26 * s;
@@ -915,6 +970,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("map.key.region", "지역"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
             Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("map.key.close", "지도 닫기"), ClickAction.Map);
         }
     }

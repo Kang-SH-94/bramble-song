@@ -127,7 +127,7 @@ namespace BrambleSong
                 DexPanel.Update();
                 return;
             }
-            if (PlayInput.SwitchInstrument)
+            if (PlayInput.Dex || PlayInput.SwitchInstrument)
             {
                 DexPanel.Open();
                 AudioService.PlaySfx(SoundKeys.UiOpen);
@@ -257,6 +257,13 @@ namespace BrambleSong
                 return;
             }
 
+            // 도감이 열려 있으면 도감만 그린다: 아래에 깔린 버튼·키 칸이 클릭을 먼저 받지 않게.
+            if (DexPanel.IsOpen)
+            {
+                DexPanel.Draw(area, s);
+                return;
+            }
+
             var slot = (TimeSlot)root.Day.NextSlot;
             // 폭풍 방울이 울리는 날에는 어디로 가야 하는지를 이 줄에서 알려 준다.
             var stormAt = StormQuestRules.StormToday(save);
@@ -269,7 +276,19 @@ namespace BrambleSong
             // 테마 칸·지역 길·미니맵·정보 표(시안 승인 12-17). 위 정보 줄 아래부터 아래 키 띠 위까지.
             var content = new Rect(area.x + 16 * s, area.y + 66 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 66 * s));
             panel.Draw(content, s, save, root.Day.NextSlot, slot, ShepherdLevelRules.Level(save), null);
-            DrawNotice(area, s, area.y + 6 * s);
+            float noticeRight = area.xMax - 16 * s;
+            if (HasVillage)
+            {
+                // 마을로 돌아가기: 위 줄 오른쪽 끝의 버튼. 아래 키 띠의 "Esc 마을"만으로는 눈에 안 띄었다(사용자 지적).
+                // 여기서는 나들이가 시작되지 않아 잃는 것이 없으니 서식지 지도와 달리 한 번에 간다.
+                string label = Hud.Text("map.to_village", "마을로 돌아가기");
+                float w = BrambleSong.Village.VillageGui.TextWidth(label) + DexPanel.MapButtonPad * s;
+                var home = new Rect(noticeRight - w, area.y + 8 * s, w, DexPanel.MapButtonH * s);
+                if (BrambleSong.Village.VillageGui.Button(home, label)) PlayInput.Click(ClickAction.Back);
+                noticeRight = home.x - 8 * s;
+            }
+            noticeRight = DexPanel.DrawOpenButton(noticeRight, area.y + 8 * s, s) - 8 * s;
+            DrawNotice(area, s, area.y + 6 * s, noticeRight);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
@@ -277,20 +296,18 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
             x = Hud.KeyCap(x, y, ArrowKeys, Hud.Text("map.key.region", "지역"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
             if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"), ClickAction.Back);
-            DexPanel.Draw(area, s);
         }
 
-
-        /// <summary>위 정보 줄 오른쪽 끝에 알림 칸(새로 열림)을 그린다. 지도 판과 겹치지 않게 위 줄에 둔다. 시간이 지나면 사라진다.</summary>
-        private void DrawNotice(Rect area, float s, float y)
+        /// <summary>위 정보 줄 오른쪽(마을 버튼 왼쪽)에 알림 칸(새로 열림)을 그린다. 지도 판과 겹치지 않게 위 줄에 둔다. 시간이 지나면 사라진다.</summary>
+        private void DrawNotice(Rect area, float s, float y, float right)
         {
             if (noticeText == null || Time.unscaledTime > noticeUntil) return;
             var style = Hud.Style(11, TextAnchor.MiddleCenter, true);
             scoutMeasure.text = noticeText;
             float w = Mathf.Min(area.width - 32 * s, style.CalcSize(scoutMeasure).x + 48 * s);
-            var r = new Rect(area.xMax - 16 * s - w, y, w, 30 * s);
+            var r = new Rect(right - w, y, w, 30 * s);
             Hud.Box(r);
             if (!noticeGood) UiSkin.Icon(new Rect(r.x + 14 * s, r.center.y - 4 * s, 8 * s, 8 * s), UiIcon.Lock, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 24 * s, r.y, r.width - 36 * s, r.height), noticeText, style, noticeGood ? UiSkin.Accent : UiSkin.Text);

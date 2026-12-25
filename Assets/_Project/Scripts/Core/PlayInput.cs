@@ -24,6 +24,7 @@ namespace BrambleSong
         /// <summary>숨은 라비 부르기(누르고 있는 동안). 마우스 단추를 뗄 때까지 이어진다(PlayInput.CallHeld).</summary>
         Call = 15,
         CallSong = 16,
+        Dex = 17,
         Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
         // 달래기 키 칸을 마우스로 누름(리듬 키 0~7).
         Rhythm0 = 20, Rhythm1 = 21, Rhythm2 = 22, Rhythm3 = 23, Rhythm4 = 24, Rhythm5 = 25, Rhythm6 = 26, Rhythm7 = 27,
@@ -181,6 +182,8 @@ namespace BrambleSong
         /// <summary>지도 열기·닫기(기본 M). 키 안내 칸을 눌러도 된다.</summary>
         public static bool Map { get { return (GameInput.Map != null && GameInput.Map.WasPressedThisFrame()) || Clicked(ClickAction.Map); } }
         public static bool GoHome { get { return (GameInput.GoHome != null && GameInput.GoHome.WasPressedThisFrame()) || Clicked(ClickAction.GoHome); } }
+        /// <summary>도감 열기·닫기(기본 B). 마을·지도·서식지에서 같은 키.</summary>
+        public static bool Dex { get { return (GameInput.Dex != null && GameInput.Dex.WasPressedThisFrame()) || Clicked(ClickAction.Dex); } }
         public static bool Party { get { return (GameInput.Party != null && GameInput.Party.WasPressedThisFrame()) || Clicked(ClickAction.Party); } }
         /// <summary>이야기 수첩 열기·닫기(기본 N). 키 안내 칸이나 화면 구석의 이야기 칸을 눌러도 된다.</summary>
         public static bool Music { get { return (GameInput.Music != null && GameInput.Music.WasPressedThisFrame()) || Clicked(ClickAction.Music); } }
@@ -199,6 +202,7 @@ namespace BrambleSong
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
                 case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "Map": return GameInput.KeyLabel(GameInput.Map);
+                case "Dex": return GameInput.KeyLabel(GameInput.Dex);
                 case "Party": return GameInput.KeyLabel(GameInput.Party);
                 case "Music": return GameInput.KeyLabel(GameInput.Music);
                 case "Journal": return GameInput.KeyLabel(GameInput.Journal);

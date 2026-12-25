@@ -18,6 +18,37 @@ namespace BrambleSong.Tests
             Assert.IsFalse(flow.OnSignal(signal), "두 번째는 안 뜬다");
         }
 
+        // 마을로 돌아가라고 할 때 벌써 낮으로 바뀌는데, 시간 도움말은 다음 구역에서야 떴다(사용자 지적 12-26).
+        [Test]
+        public void TimeCardComesWithFirstReturnHomeHint()
+        {
+            var flow = new TutorialFlow(new TutorialData { Stage = TutorialStage.Calm });
+            flow.StonePending = true;
+            flow.OnSignal(TutorialSignal.CompanionJoined);
+            flow.OnSignal(TutorialSignal.CalmSucceeded);
+            Assert.IsFalse(flow.Tick(0.1f, false, false), "동료 카드보다 먼저 뜨지 않는다");
+            flow.OnSignal(TutorialSignal.CompanionCardReady);
+            flow.DismissCard();
+            Assert.IsFalse(flow.Tick(0.1f, false, false), "돌부터 찾는 동안에는 아직");
+            flow.StonePending = false;
+            Assert.IsTrue(flow.Tick(0.1f, false, false));
+            Assert.AreEqual("tutorial.once.time", flow.Current(TutorialScreen.Habitat).TextKey);
+            flow.DismissCard();
+            Assert.AreEqual("tutorial.return_home", flow.Current(TutorialScreen.Habitat).TextKey);
+            Assert.IsFalse(flow.OnSignal(TutorialSignal.ZoneTraveled), "다음 구역에서 다시 뜨지 않는다");
+        }
+
+        [Test]
+        public void TimeCardShowsInVillageWhenPlayerLeftBeforeTheHint()
+        {
+            var flow = new TutorialFlow(new TutorialData { Stage = TutorialStage.ReturnHome, CompanionJoined = true });
+            flow.OnSignal(TutorialSignal.CompanionCardReady);
+            flow.DismissCard();
+            flow.StonePending = true;
+            flow.OnScreen(TutorialScreen.Village);
+            Assert.AreEqual("tutorial.once.time", flow.Current(TutorialScreen.Village).TextKey);
+        }
+
         [Test]
         public void NewBitsDoNotOverlapOldCards()
         {

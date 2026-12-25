@@ -67,6 +67,7 @@ namespace BrambleSong
         /// <summary>박 줄을 장 안쪽으로 들이는 폭(배율 1). 방울은 이제 칸 안에만 놓이므로(MarkLayoutRules.BeatX) 유리 테와 띄울 만큼만.</summary>
         // 예전 12: 마지막 엇박 방울이 줄 밖으로 걸쳐 그려질 자리였다. 그 대신 칸을 넓혔다(테이밍 시험 소감).
         private const float RowInset = 4;
+        private const float MotifBottom = 8; // 좋아하는 가락 글 아래 여백(종이 칸의 찢긴 가장자리에 닿지 않게)
         private const int MaxSparks = 48;
 
         // 불꽃: 생긴 시각·자리·속도·색. 위치는 시각에서 계산한다(따로 움직이는 코드가 없다).
@@ -101,6 +102,10 @@ namespace BrambleSong
         private static CalmSession motifSession;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string motifText, motifFormat;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static float motifWidth;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int motifLines = 1;
 
         // 효과 시각을 적어 둔 달래기. 새 달래기가 시작되면 지난 효과를 지운다(서식지 시계는 들어갈 때마다 0부터라 지난 시각이 미래가 된다).
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -115,6 +120,8 @@ namespace BrambleSong
             reactionTitleFor = -1;
             motifSession = null;
             motifText = motifFormat = null;
+            motifWidth = 0;
+            motifLines = 1;
             partKeys = GestureBodyParts.KeysFor(null);
             wrapSource = wrapResult = null;
             wrapWidth = 0;
@@ -616,6 +623,33 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>
+        /// 좋아하는 가락 글을 칸 너비에 맞춰 만든다. 한 줄에 안 들어가면 "좋아하는 가락:" 아래 줄에 몸짓을 적는다.
+        /// 그냥 두면 저절로 두 줄이 되어 취향 줄과 겹치고 칸 밖으로 나갔다(칸넘침 일지 12-26).
+        /// </summary>
+        private static void PrepareMotif(CalmSession ses, float boxWidth, float s)
+        {
+            string fmt = Hud.Text("calm.g.motif_known", "좋아하는 가락: {0}");
+            if (ReferenceEquals(ses, motifSession) && ReferenceEquals(fmt, motifFormat) && Mathf.Approximately(boxWidth, motifWidth)) return;
+            motifSession = ses;
+            motifFormat = fmt;
+            motifWidth = boxWidth;
+            motifText = MotifLine(ses.Motif);
+            motifLines = 1;
+            if (Hud.TextWidth(motifText, Hud.Style(11, TextAnchor.MiddleCenter, true)) <= boxWidth - 16 * s) return;
+            string head = fmt.Replace("{0}", "").Trim();
+            motifText = head + "\n" + motifText.Substring(head.Length).Trim();
+            motifLines = 2;
+        }
+
+        /// <summary>좋아하는 가락이 두 줄일 때 "알아낸 취향" 칸을 더 늘릴 높이. 한 줄이거나 아직 안 보이면 0.</summary>
+        public static float MotifExtraHeight(CalmSession ses, float boxWidth, float s)
+        {
+            if (ses.LearnedTastes.Count == 0 || !(ses.MotifKnown || ses.MotifFound)) return 0f;
+            PrepareMotif(ses, boxWidth, s);
+            return (motifLines - 1) * 16 * s;
+        }
+
         /// <summary>오른쪽 칸 아래 "알아낸 취향" 목록(최대 4줄). CalmHud가 도움말 칸 대신 부른다.</summary>
         public static void DrawTastes(CalmSession ses, Rect box, float s, double now)
         {
@@ -631,19 +665,16 @@ namespace BrambleSong
                 return;
             }
             bool showMotif = ses.MotifKnown || ses.MotifFound;
+            float rowsBottom = box.yMax;
             if (showMotif)
             {
-                string fmt = Hud.Text("calm.g.motif_known", "좋아하는 가락: {0}");
-                if (!ReferenceEquals(ses, motifSession) || !ReferenceEquals(fmt, motifFormat))
-                {
-                    motifSession = ses;
-                    motifFormat = fmt;
-                    motifText = MotifLine(ses.Motif);
-                }
-                Label(new Rect(box.x + pad, box.yMax - 18 * s, box.width - pad * 2, 16 * s), motifText, 11, UiSkin.Accent, true);
+                PrepareMotif(ses, box.width, s);
+                float mh = 16 * motifLines * s;
+                Label(new Rect(box.x + pad, box.yMax - MotifBottom * s - mh, box.width - pad * 2, mh), motifText, 11, UiSkin.Accent, true);
+                rowsBottom -= mh + MotifBottom * s;
             }
             float y = box.y + 22 * s;
-            int start = Mathf.Max(0, learned.Count - (showMotif ? 2 : 3)); // 칸 높이에 맞춰 최근 줄만
+            int start = Mathf.Max(0, learned.Count - Mathf.FloorToInt((rowsBottom - y) / (16 * s) + 0.01f)); // 칸 높이에 맞춰 최근 줄만
             for (int i = start; i < learned.Count; i++)
             {
                 var cue = learned[i];

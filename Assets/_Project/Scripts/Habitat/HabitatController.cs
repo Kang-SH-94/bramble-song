@@ -335,7 +335,7 @@ namespace BrambleSong
             // 연주 자세에서도 Esc는 "악기 넣기"다.
             // 테이밍 결과 창에서도 Esc는 "닫기"다(작업 규칙: Esc = 뒤로 먼저, 일시정지는 그다음). 동료로 데려갈지 묻는 중에는
             // Esc로 대신 고르지 않으므로 일시정지 메뉴를 그대로 연다.
-            escBlocker = () => MapOpen || PartyOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || Phase == HabitatPhase.StormConcert || (Sound != null && Sound.Raised)
+            escBlocker = () => MapOpen || PartyOpen || DexPanel.IsOpen || Phase == HabitatPhase.Probe || Phase == HabitatPhase.Calm || Phase == HabitatPhase.BossConcert || Phase == HabitatPhase.StormConcert || (Sound != null && Sound.Raised)
                 || (Phase == HabitatPhase.Result && !AskingJoin);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
@@ -599,6 +599,22 @@ namespace BrambleSong
                     // 창은 그대로 두고 다시 "누르면 시작"으로 돌아간다(StartCalm).
                     StartCalm(CalmInstrument);
                 }
+            }
+            // 도감(기본 B): 열려 있는 동안 서식지가 멈춘다. 지도 위에서 열었으면 닫을 때 지도로 돌아간다.
+            if (DexPanel.IsOpen)
+            {
+                DexPanel.Update();
+                if (!DexPanel.IsOpen) AudioService.PlaySfx(SoundKeys.UiClose);
+                return;
+            }
+            // 걷는 중(악기를 넣은 때)이나 지도에서만 연다: 부르기·테이밍 중에 열면 놀이가 끊긴다.
+            if (PlayInput.Dex && !PartyOpen && (MapOpen || (Phase == HabitatPhase.Explore && (Sound == null || !Sound.Raised))))
+            {
+                if (Player != null) Player.Moving = false;
+                DexPanel.Open();
+                AudioService.PlaySfx(SoundKeys.UiOpen);
+                PlayJournal.Write("창", "서식지에서 도감 열기");
+                return;
             }
             // 지도(기본 M): 열려 있는 동안은 서식지가 멈추고 지도가 키를 맡는다. 탐험 중(악기를 든 때 빼고)에만 연다.
             if (MapOpen)
@@ -3933,6 +3949,7 @@ namespace BrambleSong
         {
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);
             if (mapPanel != null) mapPanel.Dispose();
+            DexPanel.Close(); // 도감을 연 채 서식지를 떠나도 다음 화면에 남지 않게
             CalmSound.Current.StopMusic();
             // 달래기 도중 화면을 떠나도 다음 화면(마을·지도)의 배경음악이 막히지 않게 풀어 둔다.
             AudioService.EndCalmFocus(false);
