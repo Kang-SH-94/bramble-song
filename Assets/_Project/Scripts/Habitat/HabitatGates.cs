@@ -140,33 +140,18 @@ namespace BrambleSong
             return best;
         }
 
-        /// <summary>못 열 때: 무엇이 필요한지(그 능력을 가진 괴물 이름까지).</summary>
+        /// <summary>
+        /// 못 열 때: 어떤 재주의 동료가 필요한지만 알린다. 라비 이름은 적지 않는다.
+        /// 왜: 괄호에 이름을 다 늘어놓아 아직 못 만난 라비까지 미리 알려 줬다(사용자 지적).
+        /// </summary>
         public static string NeedText(GateKind k)
         {
-            string kind = k.ToString().ToLowerInvariant();
-            if (k == GateKind.Boulder && GateRules.BoulderNeedsStrongSpecies)
-            {
-                // 12-21: 힘 수치 대신 정해진 힘센 종·미는 동료만. 그 이름을 다 알려 준다.
-                var strong = GateRules.BoulderPushers();
-                string strongNames = "";
-                for (int i = 0; i < strong.Count; i++) strongNames += (i > 0 ? ", " : "") + HintText.MonsterName(strong[i]);
-                return Hud.Format("gate.need.boulder_strong", "무거운 바위예요. 힘센 동료({0})가 있으면 밀 수 있어요.", strongNames);
-            }
             if (k == GateKind.Boulder)
-            {
-                // 힘센 동료 말고도 미는 능력(바위게)이 있으면 연다. 그 괴물 이름도 같이 알려 준다.
-                var pushers = GateRules.SpeciesWith(CompanionAbility.Push);
-                string who = "";
-                for (int i = 0; i < pushers.Count; i++) who += (i > 0 ? ", " : "") + HintText.MonsterName(pushers[i]);
-                return Hud.Format("gate.need.boulder_push", "무거운 바위예요. 힘이 {0} 이상인 동료나 미는 동료({1})가 있으면 밀 수 있어요.", GateRules.BoulderStrength, who);
                 // "4 넘는"은 4로도 되는 것처럼 읽혀 힘 4 여우로 밀려다 안 됐다(사용자 지적). 실제 조건(이상) 그대로 적는다.
-            }
-            var names = GateRules.SpeciesWith(GateRules.AbilityFor(k));
-            var alt = GateRules.AltAbilityFor(k);
-            if (alt != CompanionAbility.None) names.AddRange(GateRules.SpeciesWith(alt));
-            string list = "";
-            for (int i = 0; i < names.Count; i++) list += (i > 0 ? ", " : "") + HintText.MonsterName(names[i]);
-            return Hud.Format("gate.need." + kind, "{0} 같은 동료가 있으면 열 수 있어요.", list);
+                return GateRules.BoulderNeedsStrongSpecies
+                    ? Hud.Text("gate.need.boulder_strong", "무거운 바위예요. 힘센 동료가 있으면 밀 수 있어요.")
+                    : Hud.Format("gate.need.boulder_push", "무거운 바위예요. 힘이 {0} 이상이거나 미는 재주가 있는 동료가 있으면 밀 수 있어요.", GateRules.BoulderStrength);
+            return Hud.Text("gate.need." + k.ToString().ToLowerInvariant(), "알맞은 재주를 가진 동료가 있으면 열 수 있어요.");
         }
 
         public void UpdateVisuals()

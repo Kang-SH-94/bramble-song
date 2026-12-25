@@ -107,6 +107,19 @@ namespace BrambleSong.Tests
                 foreach (var cell in pair.Value) StringAssert.DoesNotContain("@Play", cell, pair.Key);
         }
 
+        // 막힌 자리 안내가 괄호에 라비 이름을 늘어놓아 아직 못 만난 라비까지 알려 줬다(사용자 지적 12-26).
+        // 이름을 끼울 자리({0}이 바위의 힘 숫자인 줄 빼고)와 괄호가 없어야 한다.
+        [Test]
+        public void GateHintsDoNotNameLabi()
+        {
+            foreach (var pair in LoadStrings())
+            {
+                if (!pair.Key.StartsWith("gate.need.") || pair.Key == "gate.need.boulder" || pair.Key == "gate.need.boulder_push") continue;
+                for (int lang = 1; lang <= 4; lang++) StringAssert.DoesNotContain("{", pair.Value[lang], pair.Key);
+            }
+            StringAssert.DoesNotContain("{1}", LoadStrings()["gate.need.boulder_push"][1]);
+        }
+
         [Test]
         public void CallCardTeachesEveryKeyOfTheCall()
         {

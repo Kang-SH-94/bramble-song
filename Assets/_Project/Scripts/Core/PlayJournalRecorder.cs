@@ -128,6 +128,7 @@ namespace BrambleSong
             add(GameInput.Interact, false);
             add(GameInput.Cheer, false);
             add(GameInput.Instrument, false);
+            add(GameInput.Dex, false);
             add(GameInput.Pause, false);
             add(GameInput.Confirm, false);
             add(GameInput.Cancel, false);

@@ -1,7 +1,7 @@
 // 역할: 괴물 도감 창. 왼쪽에 괴물 목록(잡은 수/전체), 오른쪽에 고른 괴물의 그림·설명·알아낸 것.
 //       잡은 괴물: 그림, 이름, 설명, 좋아하는 악기, 나오는 서식지·시간·날씨, 필요한 동료·목장 구역, 능력.
 //       못 잡은 괴물: 그림자와 "???", 지금까지 모은 단서만.
-// 붙이는 곳: 없음 (정적 도구). 지도 화면이 Q로 열고 닫는다. 마을 화면에서도 Open/Update/Draw를 부르면 같은 창을 쓴다.
+// 붙이는 곳: 없음 (정적 도구). 마을·지도·서식지 화면이 도감 키(기본 B)로 열고 Update/Draw를 부른다. 마을과 지도에서는 Q도 된다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using UnityEngine;
@@ -73,12 +73,25 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>지도 위 줄 오른쪽 끝(right)에 "도감" 버튼을 그린다(마을에서 연 지도·서식지 지도 공용). 버튼 왼쪽 끝 x를 돌려준다.</summary>
+        public static float DrawOpenButton(float right, float y, float s)
+        {
+            string label = Hud.Text("map.key.dex", "도감");
+            float w = Mathf.Round(BrambleSong.Village.VillageGui.TextWidth(label) + MapButtonPad * s);
+            var r = new Rect(right - w, y, w, MapButtonH * s);
+            if (BrambleSong.Village.VillageGui.Button(r, label)) PlayInput.Click(ClickAction.Dex);
+            return r.x;
+        }
+
+        /// <summary>지도 위 줄 버튼(마을로 돌아가기·도감): 글 양옆 여백 합과 높이(배율 1).</summary>
+        public const float MapButtonPad = 52, MapButtonH = 26;
+
         public static void Close()
         {
             IsOpen = false;
         }
 
-        /// <summary>열려 있을 때 매 프레임 부른다. 위아래로 고르고, 뒤로(Esc) 키로 닫는다.</summary>
+        /// <summary>열려 있을 때 매 프레임 부른다. 위아래로 고르고, 뒤로(Esc)나 도감 키로 닫는다.</summary>
         public static void Update()
         {
             if (!IsOpen) return;
@@ -92,7 +105,7 @@ namespace BrambleSong
                 }
             }
             else held = false;
-            if (PlayInput.Back || PlayInput.SwitchInstrument) Close();
+            if (PlayInput.Back || PlayInput.Dex || PlayInput.SwitchInstrument) Close();
         }
 
         public static void Draw(Rect area, float s)
