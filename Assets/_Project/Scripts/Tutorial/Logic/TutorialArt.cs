@@ -42,6 +42,10 @@ namespace BrambleSong.Logic
         StreakSlots = 2, // 숨은 덤불 위 이어 분 토막 칸(하나씩 차는 모습)
         BossMorale = 3,  // 보스전 "기세" 칸(장면 오른쪽 위에, 하나씩 꺾이는 모습)
         DuetGauge = 4,   // 보스전 "동료 합주" 게이지(장면 왼쪽 위에, 차오른 뒤 금빛으로 "지금"을 알리는 모습)
+        CallHold = 5,    // 부르기: 덤불 위 "[키] 누르고 있으면 다가와요" 칸
+        CallStop = 6,    // 부르기: 느낌표와 "손을 떼요" 칸
+        CallLikes = 7,   // 부르기: "좋아하는 소리" 칸
+        CallTrait = 8,   // 부르기: 성격과 맞는 가락 칸
     }
 
     public sealed class TutorialArtScene
@@ -49,8 +53,8 @@ namespace BrambleSong.Logic
         public string Ground;            // 깔아 까는 땅 무늬 키
         public TutorialArtLayer[] Layers;
         public TutorialArtWidget Widget;
-        public float WidgetX;            // 표시 가운데의 가로 비율(StreakSlots만 씀, AlertBar는 오른쪽 위 고정)
-        public int WidgetY;              // 칸 아래에서 표시 아래 끝까지 높이(설계 픽셀, StreakSlots만 씀)
+        public float WidgetX;            // 표시 가운데의 가로 비율(StreakSlots·Call…만 씀, AlertBar는 오른쪽 위 고정)
+        public int WidgetY;              // 칸 아래에서 표시 아래 끝까지 높이(설계 픽셀, StreakSlots·Call…만 씀)
     }
 
     public static class TutorialArt
@@ -231,40 +235,32 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
                 L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.52f, 28, 3f, false, null, true));
-            // 한 키로 부르기 도움말 네 장(TutorialPages).
-            // 1장: 피리 소리에 덤불이 흔들리며 다가온다
-            Add(map, "tutorial.once.call", "habitat.glade.ground",
-                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
-                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
-                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+            // 한 키로 부르기 도움말 다섯 장(TutorialPages). 덤불 위 칸은 게임에서 뜨는 것과 같은 글·모양이다(CallHold·CallStop·CallLikes·CallTrait).
+            // 1장: 부름 키를 누르고 있으면 덤불이 흔들리며 다가온다
+            AddWithWidget(map, "tutorial.once.call", "habitat.glade.ground", TutorialArtWidget.CallHold, 0.64f, 40,
                 L("habitat.glade.bush.rustle", 2, 0.8f, 24, 4f, false, null, false),
-                L("habitat.glade.grass", 0, 0.64f, 16, 0f, false, null, false),
                 L("habitat.glade.bush.rustle", 2, 0.5f, 10, 4f, false, null, false),
                 L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
-                L("fx.motion.note.loop", 3, 0.36f, 38, 3f, false, null, true),
-                L("fx.motion.note.loop", 3, 0.44f, 44, 3f, false, null, true));
-            // 2장: 피리를 내린 목동과 멈춘 덤불, 그 위의 느낌표(불안 표시)
-            Add(map, "tutorial.once.call.p2", "habitat.glade.ground",
-                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
-                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
-                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("fx.motion.note.loop", 3, 0.34f, 32, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.42f, 22, 3f, false, null, true));
+            // 2장: 피리를 내린 목동과 멈춘 덤불, 그 위의 느낌표 칸
+            AddWithWidget(map, "tutorial.once.call.p2", "habitat.glade.ground", TutorialArtWidget.CallStop, 0.64f, 36,
                 L("habitat.glade.bush", 0, 0.64f, 14, 0f, false, null, false),
-                L("player.idle", 2, 0.26f, 6, 2f, false, "s", false),
-                L("icon.mood.anxious", 0, 0.64f, 46, 0f, false, null, true));
-            // 3장: 고를 수 있는 악기 셋
-            Add(map, "tutorial.once.call.p3", "habitat.glade.ground",
-                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
-                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
-                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
-                L("habitat.glade.bush.rustle", 2, 0.64f, 14, 4f, false, null, false),
+                L("player.idle", 2, 0.26f, 6, 2f, false, "s", false));
+            // 3장: 고를 수 있는 악기 셋과, 덤불 위의 좋아하는 소리
+            AddWithWidget(map, "tutorial.once.call.p3", "habitat.glade.ground", TutorialArtWidget.CallLikes, 0.68f, 36,
+                L("habitat.glade.bush.rustle", 2, 0.68f, 14, 4f, false, null, false),
                 L("player.act.drum", 2, 0.26f, 6, 3f, false, "s", false),
                 L("icon.flute", 0, 0.19f, 44, 0f, false, null, true),
                 L("icon.drum", 0, 0.27f, 44, 0f, false, null, true),
                 L("icon.harp", 0, 0.35f, 44, 0f, false, null, true));
-            // 4장: 뛰는 목동과 오른쪽 위 경계 막대(막대 자리를 비우려고 나무는 왼쪽)
-            AddWithWidget(map, "tutorial.once.call.p4", "habitat.glade.ground", TutorialArtWidget.AlertBar, 0f, 0,
-                L("habitat.glade.tree", 0, 0.03f, 40, 0f, false, null, false),
-                L("habitat.glade.grass", 0, 0.48f, 40, 0f, false, null, false),
+            // 4장: 덤불 위에 뜬 성격과 맞는 가락
+            AddWithWidget(map, "tutorial.once.call.p4", "habitat.glade.ground", TutorialArtWidget.CallTrait, 0.66f, 36,
+                L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
+                L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.34f, 32, 3f, false, null, true));
+            // 5장: 뛰는 목동과 오른쪽 위 경계 막대
+            AddWithWidget(map, "tutorial.once.call.p5", "habitat.glade.ground", TutorialArtWidget.AlertBar, 0f, 0,
                 L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
                 L("player.walk", 4, 0.3f, 6, 6f, false, "s", false),
                 L("fx.motion.dust.loop", 3, 0.23f, 4, 6f, false, null, true),

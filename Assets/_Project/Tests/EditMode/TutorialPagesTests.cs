@@ -72,5 +72,44 @@ namespace BrambleSong.Tests
             foreach (var page in TutorialPages.For("tutorial.once.call")) callBar |= TutorialArt.For(page).Widget == TutorialArtWidget.AlertBar;
             Assert.IsTrue(callBar, "한 키 부르기 도움말에도 경계 막대 장");
         }
+
+        // 부르기를 한 키로 바꾼 뒤에도 첫 카드는 "가락을 불어요"라고 가르쳤다(12-25 사용자 "옛날 튜토리얼이네").
+        // 새 방식이 켜져 있는 동안 뜨는 카드·안내에 옛 부르기 말이 남으면 잡는다.
+        [Test]
+        public void ShownTutorialTeachesTheOneKeyCall()
+        {
+            if (!CallRules.Enabled) Assert.Ignore("옛 부르기로 돌려 둔 상태");
+            var strings = LoadStrings();
+            var shown = new List<string>();
+            foreach (var card in TutorialFlow.CardTextKeys()) shown.AddRange(TutorialPages.For(card));
+            foreach (TutorialStage stage in System.Enum.GetValues(typeof(TutorialStage)))
+            {
+                var flow = new TutorialFlow(new TutorialData { Stage = stage });
+                foreach (TutorialScreen screen in System.Enum.GetValues(typeof(TutorialScreen)))
+                {
+                    string key = flow.Current(screen).TextKey;
+                    if (key != null) shown.Add(key);
+                }
+            }
+            CollectionAssert.DoesNotContain(shown, "tutorial.once.hidden");
+            CollectionAssert.DoesNotContain(shown, "tutorial.probe");
+            string[] old = { "이어 불", "토막 하나로", "가락 키로", "꺼내 가락을 불어요", "without a break", "take out your instrument and play\\n", "旋律を吹く\\nラビ", "吹奏旋律\\n用拉比" };
+            foreach (var key in shown)
+                foreach (var cell in strings[key])
+                    foreach (var word in old) Assert.IsFalse(cell.ToLowerInvariant().Contains(word), key + ": 옛 부르기 말 \"" + word + "\"");
+        }
+
+        [Test]
+        public void CallCardTeachesEveryKeyOfTheCall()
+        {
+            var strings = LoadStrings();
+            for (int lang = 1; lang <= 4; lang++)
+            {
+                string all = "";
+                foreach (var page in TutorialPages.For("tutorial.once.call")) all += "\\n" + strings[page][lang];
+                foreach (var action in new[] { "Instrument", "Cheer", "SwitchInstrument", "CallSong", "Sneak", "Interact" })
+                    StringAssert.Contains("\\n@" + action + " ", all, "언어 칸 " + lang + ": 부르기 도움말에 키가 빠졌다");
+            }
+        }
     }
 }
