@@ -1,6 +1,7 @@
 // 역할: 마을 시험용 키(VillageDevKeys)가 저장에 주는 것: 구매 확인용 재화, 공연곡 모두 열기, 하루 한 번 하는 일 되돌리기.
-// 붙이는 곳: 없음 (엔진 없는 규칙 코드). VillageDevKeys가 에디터·개발 빌드에서만 부른다. 검사: TesterRulesTests.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). VillageDevKeys가 테스터 버전(TesterMode)에서만 부른다. 검사: TesterRulesTests.
 // 왜 따로: 퀘스트 진행·옷·테두리까지 열어 버리면 구매와 보상을 확인할 수 없으므로, 무엇을 건드리는지 한곳에 적고 테스트로 지킨다.
+#if UNITY_EDITOR || LABI_TESTER
 using System.Collections.Generic;
 
 namespace BrambleSong.Logic
@@ -54,3 +55,4 @@ namespace BrambleSong.Logic
         }
     }
 }
+#endif

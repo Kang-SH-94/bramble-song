@@ -60,7 +60,7 @@ namespace BrambleSong.UI
             gainTitle = Loc.Get("find.labi.gain");
             loseTitle = Loc.Get("find.labi.lose");
             sameText = Loc.Get("find.labi.same");
-            noCombo = Loc.Get("dev.bandtest.no_combo");
+            noCombo = Loc.Get("find.no_combo");
             stageTitle = Loc.Get("find.labi.stage");
             TabLabels = new string[1 + BandRules.PartCount];
             TabLabels[0] = Loc.Get("find.tab.all");

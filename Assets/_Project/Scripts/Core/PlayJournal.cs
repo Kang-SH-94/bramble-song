@@ -2,7 +2,7 @@
 //       누른 키, 마우스로 누른 칸, 화면 바뀜, 멈춤, 멜·날짜 바뀜, 저장·불러오기, Console(콘솔) 경고·오류를 시각 순서로 적는다.
 //       사용자가 "이렇게 했더니 이상했다"고 하면 Claude가 이 파일로 실제 한 일과 게임이 한 일을 나란히 맞춰 본다.
 // 붙이는 곳: 없음 (정적 도구). 아무 코드에서 PlayJournal.Write("갈래", "내용")로 부른다. 키·화면은 PlayJournalRecorder가 알아서 적는다.
-// 어디에: 에디터에서는 프로젝트 폴더의 Logs/PlayJournal(이미 git 제외 폴더), 개발 빌드에서는 저장 폴더(persistentDataPath)/PlayJournal.
+// 어디에: 에디터에서는 프로젝트 폴더의 Logs/PlayJournal(이미 git 제외 폴더), 공유용 빌드에서는 저장 폴더(persistentDataPath)/PlayJournal.
 // 출시 빌드에는 들어가지 않는다: Write는 [Conditional]이라 부르는 줄째로 빠지고(글 만드는 비용도 없음), 몸체도 #if로 빠진다.
 //       왜: 사용자 결정("악용 여지가 있으면 실제 게임에는 반영 안 해도 된다"). 기록 파일을 고쳐 무엇을 하는 길은 없지만,
 //       출시본에서 디스크에 계속 쓰는 일과 개인 PC 정보가 남는 일을 아예 없앤다.
@@ -21,7 +21,7 @@ namespace BrambleSong
 {
     public static class PlayJournal
     {
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static StreamWriter writer;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -62,11 +62,11 @@ namespace BrambleSong
         /// 한 줄 적는다. 갈래는 짧은 한국어("키", "화면", "저장" 등). 매 프레임 부르지 않는다(사건이 생길 때만).
         /// 출시 빌드에서는 이 호출 줄이 통째로 빠진다([Conditional]: 두 표시 중 하나라도 켜져 있으면 남는다).
         /// </summary>
-        [Conditional("UNITY_EDITOR"), Conditional("DEBUG")]
+        [Conditional("UNITY_EDITOR"), Conditional("LABI_TESTER")]
         public static void Write(string category, string text)
         {
-#if UNITY_EDITOR || DEBUG
-            if (stopped || writing) return;
+#if UNITY_EDITOR || LABI_TESTER
+            if (stopped || writing || !TesterMode.On) return;
             writing = true;
             try
             {
@@ -96,20 +96,20 @@ namespace BrambleSong
         }
 
         /// <summary>쌓아 둔 줄을 파일에 내보낸다. PlayJournalRecorder가 1초마다, 창을 떠날 때, 끝날 때 부른다.</summary>
-        [Conditional("UNITY_EDITOR"), Conditional("DEBUG")]
+        [Conditional("UNITY_EDITOR"), Conditional("LABI_TESTER")]
         public static void Flush()
         {
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
             try { if (writer != null) writer.Flush(); }
             catch (Exception) { stopped = true; CloseQuietly(); }
 #endif
         }
 
         /// <summary>판을 끝낸다(Play 멈춤·게임 종료). 이 판에서는 더 쓰지 않는다.</summary>
-        [Conditional("UNITY_EDITOR"), Conditional("DEBUG")]
+        [Conditional("UNITY_EDITOR"), Conditional("LABI_TESTER")]
         public static void Close()
         {
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
             if (writer != null)
             {
                 try { writer.WriteLine(PlayJournalRules.FormatLine(DateTime.Now, Time.unscaledTimeAsDouble, Time.frameCount, "끝", "기록 닫음")); }
@@ -122,7 +122,7 @@ namespace BrambleSong
 #endif
         }
 
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
         private static bool Open()
         {
             string dir = Folder;

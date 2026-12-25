@@ -160,11 +160,14 @@ namespace BrambleSong.Village
             // 예전에는 마을에 빛 조절이 없어서 밤에도 낮처럼 밝았다(서식지만 시간대 빛을 썼다).
             ambientLight = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
             UpdateAmbientLight(root);
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
-            var devKeys = gameObject.AddComponent<VillageDevKeys>();
-            devKeys.Toast = Toast;
-            devKeys.ForceJam = ranchJam.ForceStart;
-            devKeys.StoryChanged = RebuildDynamic; // 편지 이야기는 무대도 짓는다
+#if UNITY_EDITOR || LABI_TESTER
+            if (TesterMode.On)
+            {
+                var devKeys = gameObject.AddComponent<VillageDevKeys>();
+                devKeys.Toast = Toast;
+                devKeys.ForceJam = ranchJam.ForceStart;
+                devKeys.StoryChanged = RebuildDynamic; // 편지 이야기는 무대도 짓는다
+            }
 #endif
             // 퀘스트를 끝낸 뒤 업데이트로 노래 파일이 들어왔으면 그 버전도 연다(StormQuestRules.OpenSongs).
             if (StormQuestRules.OpenSongs(ctx.Save, BrambleSong.Localization.Loc.Current))

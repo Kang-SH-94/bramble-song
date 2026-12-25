@@ -82,12 +82,12 @@ namespace BrambleSong
 
         /// <summary>
         /// 글·버튼·키 칸이 그려지는 자리(화면 픽셀)를 이번 프레임의 판과 견준다. 판을 걸쳐 밖으로 나가면 일지("칸넘침")와 콘솔에 한 번 적는다.
-        /// 에디터·개발 빌드(DEBUG)에서만 돈다(출시 빌드에서는 아무것도 안 한다). Repaint 때만 본다.
+        /// 테스터 버전(TesterMode)에서만 돈다(출시 빌드에서는 아무것도 안 한다). Repaint 때만 본다.
         /// </summary>
         public static void CheckInside(Rect drawn, string what)
         {
-#if UNITY_EDITOR || DEBUG
-            if (Suppressed) return;
+#if UNITY_EDITOR || LABI_TESTER
+            if (Suppressed || !TesterMode.On) return;
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             int i = Current.Spill(drawn.x, drawn.y, drawn.width, drawn.height, GUI.depth);
@@ -111,8 +111,8 @@ namespace BrambleSong
         /// <summary>글이 실제로 그려지는 자리(정렬·줄바꿈을 따라 잰 크기)를 판과 견주고, 줄바꿈 없는 글이 자기 칸보다 길면(잘림) 그것도 적는다.</summary>
         public static void CheckText(Rect r, string text, GUIStyle style)
         {
-#if UNITY_EDITOR || DEBUG
-            if (Suppressed || string.IsNullOrEmpty(text)) return;
+#if UNITY_EDITOR || LABI_TESTER
+            if (Suppressed || !TesterMode.On || string.IsNullOrEmpty(text)) return;
             var e = Event.current;
             if (e == null || e.type != EventType.Repaint) return;
             float w, h;

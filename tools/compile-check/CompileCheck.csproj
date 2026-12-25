@@ -7,6 +7,8 @@
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 테스터 버전 코드까지 컴파일한다. 출시판(테스터용 코드 없음)은 -p:ReleaseLike=1로 따로 컴파일한다. -->
+    <DefineConstants Condition="'$(ReleaseLike)' != '1'">$(DefineConstants);LABI_TESTER</DefineConstants>
     <NoWarn>CS0414;CS0649;CS0169;CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
