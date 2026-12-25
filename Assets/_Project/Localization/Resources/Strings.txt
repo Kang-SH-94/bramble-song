@@ -1,6 +1,6 @@
 # 역할: 화면에 보이는 모든 글자의 번역표. 열은 탭으로 나눈다: key, ko(한국어), en(영어), ja(일본어), zh(중국어 간체).
 # 규칙: 화면 글자는 코드에 직접 쓰지 않고 여기 키를 더해 Loc.Get("키")로 부른다. 번역이 없으면 영어 칸을 같이 채운다(빈 칸은 영어로 보인다).
-# 칸 안 줄바꿈은 \n 두 글자로 쓴다. 키는 영어 소문자를 점으로 잇는다 (예: menu.start). 자동 검사가 빠진 칸·자리표시({0})를 검사한다.
+# 칸 안 줄바꿈은 \n 두 글자로 쓴다. 칸 맨 앞·맨 뒤에 꼭 있어야 하는 빈칸은 \s로 쓴다(그냥 빈칸은 읽을 때 잘려 나간다). 키는 영어 소문자를 점으로 잇는다 (예: menu.start). 자동 검사가 빠진 칸·자리표시({0})를 검사한다.
 # 일본어·중국어는 아직 원어민 검수 전이다.
 key	ko	en	ja	zh
 lang.name	한국어	English	日本語	简体中文
@@ -563,7 +563,7 @@ area.flowers	꽃밭	flower bed	花畑	花圃
 area.rocks	바위	rock	岩	岩石
 area.light	등불	lantern	あかり	灯火
 area.hay	건초	hay	干し草	干草
-common.or	이나 	 or 	か	或
+common.or	(이)나\s	\sor\s	か	或
 habitat.companions	동료 {0}	Companions {0}	仲間 {0}	同伴 {0}
 habitat.alert	라비의 경계	Labi's alert	ラビの警戒	拉比的警戒
 habitat.tired	지쳤어요	Tired	疲れた	累了
@@ -646,6 +646,12 @@ dex.needs_companion	함께 가야 할 동료: {0}	Bring along: {0}	いっしょ�
 dex.needs_area	목장에 있어야 할 구역: {0}	Ranch area needed: {0}	牧場に必要なエリア：{0}	牧场需要的区域：{0}
 dex.instrument	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器：{0}	喜欢的乐器：{0}
 dex.unknown	아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요.	Nothing known yet. Check traces in the habitats.	まだ何もわかりません。すみかの足あとを調べましょう。	还什么都不知道。去调查栖息地的痕迹吧。
+dex.hint_count	힌트 {0}개	Hints: {0}	ヒント{0}個	线索{0}条
+dex.hint_new	새	NEW	新	新
+dex.hint_heading	알아낸 힌트	Hints found	見つけたヒント	已发现的线索
+dex.sort.collected	모은 순	Collected	集めた順	收集顺序
+dex.sort.number	번호순	Number	番号順	编号顺序
+dex.key.sort	순서 바꾸기	Sort	並べ替え	切换排序
 dex.key.pick	고르기	Select	選ぶ	选择
 dex.key.close	닫기	Close	閉じる	关闭
 hint.needs_instrument	가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.	None of your instruments worked. You need another one.	持っている楽器では反応がありませんでした。別の楽器が必要です。	手上的乐器都没有反应。需要别的乐器。
