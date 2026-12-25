@@ -1,4 +1,5 @@
-// 역할: 개발용 키. 마을에서 F5를 누르면 멜 100과 재료 5가지를 10개씩 얻는다(짓기·레벨 올리기·악기 만들기 시험용).
+// 역할: 개발용 키. 마을에서 F5를 누르면 멜·재료·실타래·목장 부품을 얻는다(짓기·악기·옷·테두리 구매 시험용, 양은 TesterRules).
+//       F11은 공연곡을 모두 연다(퀘스트·테두리·옷은 그대로). F12는 하루 한 번 하는 일(공연·저녁 연주·상인 등)을 다시 하게 한다.
 //       F6은 엔딩 장면을 바로 본다(저장은 바꾸지 않는다. 라비 30종을 다 모으지 않고 엔딩 글을 확인하려고).
 //       F10은 나래 이야기(별보다 크게)를 한 단계씩 넘긴다(여러 날·밤을 기다리지 않고 언덕·관객·무대 장면을 확인하려고).
 //       F8은 편지 이야기(부치지 못한 편지)를 한 장면씩 넘긴다(자고 기다리는 날도 건너뛴다. 끝난 뒤 누르면 처음부터).
@@ -14,9 +15,6 @@ namespace BrambleSong.Village
 {
     public sealed class VillageDevKeys : MonoBehaviour
     {
-        [SerializeField, Tooltip("F5 한 번에 얻는 멜")] private int coins = 100;
-        [SerializeField, Tooltip("F5 한 번에 얻는 재료(종류마다)")] private int materials = 10;
-
         /// <summary>얻은 뒤 화면 알림을 띄우는 곳(VillageScreen이 넣는다).</summary>
         public System.Action<string> Toast;
         /// <summary>F10으로 이야기가 바뀐 뒤 마을 그림을 다시 맞추는 곳(VillageScreen이 넣는다).</summary>
@@ -64,11 +62,24 @@ namespace BrambleSong.Village
                 if (Toast != null) Toast(VillageText.Format("village.dev.narae", "[개발용] 나래 이야기 {0}/{1}단계", (int)stage, (int)NaraeStage.Done));
                 return;
             }
+            if (k.f11Key.wasPressedThisFrame)
+            {
+                bool opened = TesterRules.OpenAllSongs(root.Save);
+                root.StoreSave();
+                if (Toast != null) Toast(opened ? VillageText.Get("village.dev.songs", "[개발용] 공연곡을 모두 열었어요") : VillageText.Get("village.dev.songs_done", "[개발용] 공연곡이 이미 모두 열려 있어요"));
+                return;
+            }
+            if (k.f12Key.wasPressedThisFrame)
+            {
+                TesterRules.ResetDaily(root.Save);
+                root.StoreSave();
+                if (Toast != null) Toast(VillageText.Get("village.dev.daily", "[개발용] 오늘 한 공연·저녁 연주·의뢰·상인 거래를 다시 할 수 있어요"));
+                return;
+            }
             if (!k.f5Key.wasPressedThisFrame) return;
-            root.Save.Coins += coins;
-            for (int i = 0; i < CraftMaterials.Count; i++) root.Save.AddMaterial((CraftMaterial)i, materials);
+            TesterRules.GiveSupplies(root.Save);
             root.StoreSave();
-            if (Toast != null) Toast(VillageText.Format("village.dev.gift", "[개발용] +{0}멜, 재료 +{1}", coins, materials));
+            if (Toast != null) Toast(VillageText.Format("village.dev.gift", "[개발용] +{0}멜, 재료 +{1}, 실타래 +{2}, 목장 부품", TesterRules.Coins, TesterRules.Materials, TesterRules.Threads));
         }
     }
 }
