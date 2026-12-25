@@ -47,13 +47,13 @@ namespace BrambleSong
         }
 
         /// <summary>이 라비를 부르기 시작한다. 올 길이 없으면 false.</summary>
-        public bool Begin(BushSpot bush, MonsterSpec species, Vector2 her, int version, CallSong tune, bool echoBell, IRandom random)
+        public bool Begin(BushSpot bush, MonsterSpec species, Vector2 her, int version, CallSong tune, bool echoBell, bool learning, IRandom random)
         {
             route = CallRoutePlanner.Plan(field, bush.Cell, bush.Pos.x, bush.Pos.y, bush.Index, her.x, her.y);
             if (route == null) return false;
             var seen = new bool[CallRules.Moves];
             for (int i = 0; i < seen.Length; i++) seen[i] = route.Seen(i);
-            session = new CallSession(CallRules.TemperOf(species.Grade), tune, CallRules.SoundSpeed(species, version), echoBell, seen, random, CallTraitRules.Trouble(species, tune));
+            session = new CallSession(CallRules.TemperOf(species.Grade), tune, CallRules.SoundSpeed(species, version), echoBell, seen, random, CallTraitRules.Trouble(species, tune), learning);
             Bush = bush;
             spec = species;
             speciesKey = "monster." + species.Id; // 매 프레임 글을 합치지 않게 한 번만

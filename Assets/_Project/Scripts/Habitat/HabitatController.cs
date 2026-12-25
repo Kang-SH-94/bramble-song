@@ -1099,7 +1099,7 @@ namespace BrambleSong
             PlayHabitatMusic();
         }
 
-        /// <summary>연주 자세: D F J K(또는 1~4, 칸 누르기)로 토막, Q로 악기 바꾸기, E·Esc로 넣기. 걷지 않는다(D가 이동 키와 겹쳐서).</summary>
+        /// <summary>연주 자세: 1 2 3 4(또는 칸 누르기)로 토막, Q로 악기 바꾸기, E·R·Esc나 걷기로 넣기.</summary>
         private void UpdateStance()
         {
             Player.Moving = false;
@@ -1109,9 +1109,9 @@ namespace BrambleSong
                 LowerInstrument();
                 return;
             }
-            // 걷기 시작하면 악기를 저절로 넣는다(E를 따로 누르지 않아도 되게). 연주 키와 겹치는 이동 키(D)는 토막으로 읽는다.
-            // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
-            if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
+            // 어느 쪽으로든 걷기 시작하면 악기를 저절로 넣는다. 예전에는 가락 키가 D F J K라 D(오른쪽)로는 멈추지 못했다(사용자 지적 12-26).
+            // 합주 중에도 걸으면 끝난다: 이제 가락 키와 이동 키가 겹치지 않아 실수로 끊길 일이 없고, 막힌 자리에서 다시 걸 수 있다.
+            if (PlayInput.MoveStarted)
             {
                 LowerInstrument();
                 return;
@@ -1137,9 +1137,8 @@ namespace BrambleSong
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
             if (DuetGate != null && Vector2.Distance(Player.transform.position, DuetGate.Pos) > HabitatGates.OpenRange + 2f) DuetGate = null;
-            int k = PlayInput.RhythmPressed;
-            if (k < 0) k = PlayInput.NotePressed;
-            if (k < 0 || k > 3) return;
+            int k = PlayInput.NotePressed;
+            if (k < 0) return;
             // 이미 한 토막이 줄 서 있으면 받지 않는다(빨리 연타하면 끝없이 이어 울리던 버그).
             if (!Sound.CanQueuePhrase) return;
             OnPhrase((PhraseKind)k);
@@ -1228,9 +1227,9 @@ namespace BrambleSong
             {
                 TrackSong();
                 CheckSong();
-                // 동료 라비가 듣고 답한다(합주·돌 따라 부르기 중에는 그쪽 소리만 들리게 빼 둔다).
-                if (!duet && CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             }
+            // 동료 라비가 듣고 답한다. 연주를 들을 다른 것이 가까이 있으면 답하지 않는다(CompanionsReact).
+            if (CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             bool handled = HearPhrase(kind);
             var t = HiddenTarget();
             bool targetNear = t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange;
@@ -1584,7 +1583,15 @@ namespace BrambleSong
             return true;
         }
 
-        /// <summary>반딧불 합창: 이번 방문 동안 숨은 괴물 덤불이 어디서든 흔들려 보인다(바람의 노래와 같은 효과).</summary>
+        /// <summary>아직 숨어 있는 라비 덤불 자리들. 반딧불이 날아가 앉을 곳(부르는 쪽 목록을 채워 새 메모리를 안 쓴다).</summary>
+        public void HiddenSpots(System.Collections.Generic.List<Vector2> into)
+        {
+            into.Clear();
+            foreach (var b in Bushes)
+                if (b.TargetId != null && !b.Done) into.Add(b.Pos);
+        }
+
+        /// <summary>숨은 라비 덤불이 이번 방문 동안 어디서든 흔들려 보이게 한다.</summary>
         public void ShowAllHidden()
         {
             WindSong = true;
@@ -1828,6 +1835,8 @@ namespace BrambleSong
 
         /// <summary>마지막 InteractPrompt 안내 종류. 말풍선 키 칸(E 또는 R)을 PromptKeyRules로 고른다.</summary>
         public HabitatPrompt LastPrompt { get; private set; }
+        /// <summary>마지막 악기 안내의 대상 자리(없으면 null). 말풍선이 이 자리를 덮지 않게 비킨다.</summary>
+        public Vector2? PromptTargetPos { get; private set; }
         /// <summary>마지막 안내가 E가 아니라 악기 키(R)로 하는 일인지.</summary>
         public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
@@ -1858,6 +1867,7 @@ namespace BrambleSong
         public string InteractPrompt()
         {
             LastPrompt = HabitatPrompt.None;
+            PromptTargetPos = null;
             if (Phase != HabitatPhase.Explore) return null;
             if (ExitHere != null) return Prompt(HabitatPrompt.Exit, ExitPrompt(ExitHere));
             if (CanCalmFierceHere())
@@ -1884,7 +1894,12 @@ namespace BrambleSong
             if (restBush != null)
                 return Prompt(HabitatPrompt.Rest, Hud.Format("habitat.prompt.rest", "{0}까지 쉬기", HintText.TimeName((TimeSlot)RestSlotOf(restBush))));
             // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
-            if (SomethingHears(p)) return Prompt(HabitatPrompt.Play, Hud.Text("habitat.prompt.play", "악기 꺼내기"));
+            var target = PlayTargetAt(p, out var targetPos);
+            if (target != PlayTarget.None)
+            {
+                PromptTargetPos = targetPos;
+                return Prompt(HabitatPrompt.Play, Hud.Text(PromptKeyRules.TextKey(target), "악기 꺼내기"));
+            }
             return null;
         }
 
@@ -1894,26 +1909,48 @@ namespace BrambleSong
             return text;
         }
 
-        /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
-        private bool SomethingHears(Vector2 p)
+        /// <summary>여기서 가락을 불면 답할 것(흔적, 숨은 라비, 무리 등)과 그 자리. 안내 글을 띄울지, 무엇이라고 쓸지 정한다.</summary>
+        private PlayTarget PlayTargetAt(Vector2 p, out Vector2 at)
         {
-            // 판단은 PromptKeyRules.ShowPlayPrompt 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
+            // 판단은 PromptKeyRules.TargetOf 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
             float range = (float)PlayRingRange;
-            bool trail = Trail != null && Trail.NearestReadable(p, range) >= 0;
+            int mark = Trail != null ? Trail.NearestReadable(p, range) : -1;
             double herd = Events != null ? Events.LurableHerdDistance(p) : double.MaxValue;
             bool lost = Events != null && Events.LostNear(p);
             bool firefly = Events != null && Events.FireflyNear(p);
             double bush = double.MaxValue;
+            Vector2 bushPos = p;
             if (CallRules.Enabled)
             {
                 // 덤불 재료는 E로 얻으니, 악기를 권하는 것은 라비가 숨은(흔들리는 것이 보이는) 덤불뿐이다.
                 var t = HiddenTarget();
-                if (t != null) bush = Vector2.Distance(p, t.Pos);
-                return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush, RustleRange);
+                if (t != null)
+                {
+                    bush = Vector2.Distance(p, t.Pos);
+                    bushPos = t.Pos;
+                }
+                range = RustleRange;
             }
-            foreach (var b in Bushes)
-                if (BushHasSomething(b)) bush = System.Math.Min(bush, Vector2.Distance(p, b.Pos));
-            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush, range);
+            else
+            {
+                foreach (var b in Bushes)
+                {
+                    if (!BushHasSomething(b)) continue;
+                    float d = Vector2.Distance(p, b.Pos);
+                    if (d >= bush) continue;
+                    bush = d;
+                    bushPos = b.Pos;
+                }
+            }
+            var target = PromptKeyRules.TargetOf(mark >= 0, herd, lost, firefly, bush, range);
+            switch (target)
+            {
+                case PlayTarget.Trail: at = Trail.PosOf(mark); break;
+                case PlayTarget.HiddenLabi: at = bushPos; break;
+                case PlayTarget.None: at = p; break;
+                default: at = Events.ListenerPos(p); break;
+            }
+            return target;
         }
 
         private void MovePlayer(float dt)
