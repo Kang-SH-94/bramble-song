@@ -17,6 +17,7 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("음표가 한 번 오르내리는 데 걸리는 초")] private float noteBobSeconds = 1.6f;
 
         private SpriteRenderer body;
+        private BrambleSong.Art.LabiRig rig; // 초반 라비만. 없으면(null) 그림 장 넘기기로 걷는다
         private SeededRandom random;
         private readonly Sprite[] walkFrames = new Sprite[4];
         private readonly Sprite[] idleFrames = new Sprite[2];
@@ -77,6 +78,7 @@ namespace BrambleSong.Village
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
             if (monster.IsVariant) BrambleSong.Art.LumiMotes.Attach(body); // 루미 빛 알갱이
             BrambleSong.Art.StarLabiSparkle.Attach(body, monster.SpeciesId); // 별라비 큰 반짝임
+            rig = BrambleSong.Art.LabiRig.Attach(body, transform, key); // 뼈대(이펙트·그림자가 찾으므로 먼저 붙인다)
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
             BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
@@ -111,14 +113,33 @@ namespace BrambleSong.Village
                 // 자리까지 걸어간다(합주 시작 첫 박 전에 0.6초 쉼이 있어 가까운 라비는 거의 제때 닿는다).
                 p += to / dist * stepLen;
                 transform.position = new Vector3(p.x, p.y, 0);
+                if (rig != null) { Walk(to); return; }
                 if (Mathf.Abs(to.x) > 0.01f) body.flipX = to.x < 0;
                 body.sprite = walkFrames[(int)(animTime * walkFpsPerTile * speed) % walkFrames.Length];
                 return;
             }
             transform.position = new Vector3(jamSpot.x, jamSpot.y, 0);
+            if (rig != null)
+            {
+                // 자기 음이 막 울린 순간에 까딱한다
+                if (jamBeat && !nodded) rig.Beat();
+                nodded = jamBeat;
+                rig.Tick(Time.deltaTime, false, "", jamFaceX < jamSpot.x);
+                return;
+            }
             body.flipX = jamFaceX < jamSpot.x;
             // 자기 음이 날 때 대기 둘째 장(숨 들이쉰 자세)으로 들썩인다. 새 그림 없이 박에 맞는 움직임을 낸다.
             body.sprite = idleFrames[jamBeat ? 1 % idleFrames.Length : 0];
+        }
+
+        private bool nodded;
+        private string facing = "";
+
+        /// <summary>뼈대로 한 걸음. 아래·위로 걸으면 앞·뒷모습이 된다.</summary>
+        private void Walk(Vector2 to)
+        {
+            facing = NewArtRules.FacingSuffix(to.x, to.y);
+            rig.Tick(Time.deltaTime, true, facing, Mathf.Abs(to.x) > 0.01f ? to.x < 0 : body.flipX);
         }
 
         private void PickTarget()
@@ -148,6 +169,7 @@ namespace BrambleSong.Village
             if (restLeft > 0)
             {
                 restLeft -= Time.deltaTime;
+                if (rig != null) { rig.Tick(Time.deltaTime, false, facing, body.flipX); return; }
                 body.sprite = idleFrames[(int)(animTime * 2f) % idleFrames.Length];
                 return;
             }
@@ -165,6 +187,7 @@ namespace BrambleSong.Village
             }
             p += to / dist * stepLen;
             transform.position = new Vector3(p.x, p.y, 0);
+            if (rig != null) { Walk(to); return; }
             if (Mathf.Abs(to.x) > 0.01f) body.flipX = to.x < 0;
             body.sprite = walkFrames[(int)(animTime * walkFpsPerTile * speed) % walkFrames.Length];
         }

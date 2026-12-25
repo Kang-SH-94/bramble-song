@@ -69,8 +69,12 @@ namespace BrambleSong.Art
                 pieces[i].Renderer.enabled = false;
                 pieces[i].Renderer.color = new Color(1f, 1f, 1f, alpha);
             }
+            rig = body.GetComponent<IRigBody>();
             lastPos = transform.position;
         }
+
+        private IRigBody rig; // 뼈대로 그리는 라비는 몸 그림의 isVisible이 늘 false라 뼈대에 묻는다
+        private bool OnScreen { get { return rig != null && rig.Active ? rig.DrawnBy.isVisible : body.isVisible; } }
 
         private static Sprite[] LoadFrames(MotionFxKind kind)
         {
@@ -84,7 +88,7 @@ namespace BrambleSong.Art
         /// <summary>공격(덮치기) 순간에 한 번 부른다: 앞쪽에 조각 몇 개가 튄다.</summary>
         public void Burst()
         {
-            if (attackStyle.Kind == MotionFxKind.None || body == null || !body.isVisible) return;
+            if (attackStyle.Kind == MotionFxKind.None || body == null || !OnScreen) return;
             for (int i = 0; i < attackStyle.Burst; i++) Spawn(attackStyle, attackFrames);
         }
 
@@ -98,7 +102,7 @@ namespace BrambleSong.Art
             lastPos = pos;
 
             // 걷는 중이고 화면 안이면 일정한 사이로 하나씩 낸다. 가만히 있으면 내지 않는다.
-            if (walkStyle.Kind != MotionFxKind.None && speed > walkSpeedThreshold && body.isVisible)
+            if (walkStyle.Kind != MotionFxKind.None && speed > walkSpeedThreshold && OnScreen)
             {
                 spawnTimer -= dt;
                 if (spawnTimer <= 0f)

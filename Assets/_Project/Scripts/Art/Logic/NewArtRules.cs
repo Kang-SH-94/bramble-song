@@ -131,6 +131,22 @@ namespace BrambleSong.Logic
         }
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
         public static readonly bool LabiEnabled = true;
+        /// <summary>
+        /// 초반 라비(LabiRigTable에 있는 종)를 그림 한 장 튀기기 대신 뼈대로 움직인다(LabiRig, 12-25 사용자 요청). 끄면 튀기기로 돌아가고, 토끼·멧돼지는 옛 그림이 된다.
+        /// </summary>
+        public static readonly bool LabiRigEnabled = true;
+        /// <summary>이 그림 키(monster.&lt;종&gt;…)를 뼈대로 그릴 종의 표, 아니면 null.</summary>
+        public static LabiRigEntry LabiRigOf(string spriteKey)
+        {
+            if (!LabiRigEnabled || !LabiEnabled || spriteKey == null || !spriteKey.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return null;
+            foreach (var e in LabiRigTable.Entries) if (IsSpecies(spriteKey, e.Species)) return e;
+            return null;
+        }
+        private static bool IsSpecies(string key, string species)
+        {
+            int end = MonsterPrefix.Length + species.Length;
+            return key.Length >= end && string.CompareOrdinal(key, MonsterPrefix.Length, species, 0, species.Length) == 0 && (key.Length == end || key[end] == '.');
+        }
         /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
         public static readonly bool NeighborsEnabled = true;
         public const string NeighborPrefix = "neighbor.";
@@ -197,7 +213,9 @@ namespace BrambleSong.Logic
                     && string.CompareOrdinal(key, MonsterPrefix.Length, sp, 0, sp.Length) == 0
                     && key[MonsterPrefix.Length + sp.Length] == '.')
                     return sp;
-            return null;
+            // 뼈대 그림판에만 있는 라비(토끼·멧돼지)의 서 있는 그림도 새 그림이다(NewArtSprites가 뼈대 그림판에서 잘라 준다)
+            var rig = LabiRigOf(key);
+            return rig != null && key.Length > MonsterPrefix.Length + rig.Species.Length ? rig.Species : null;
         }
 
         /// <summary>
@@ -209,6 +227,8 @@ namespace BrambleSong.Logic
             var sp = NewLabiSpecies(key);
             if (sp == null) return null;
             string dir = key.Contains("_down") ? "idle_down.0" : key.Contains("_up") ? "idle_up.0" : "idle.0";
+            // 왼쪽 보기 빛 그림(GroundBlend가 묻는다). 꼬리를 떼면 오른쪽 빛 그림이 나와 뒤집었을 때 빛이 거꾸로였다.
+            if (key.EndsWith(LeftLightSuffix, System.StringComparison.Ordinal)) dir += LeftLightSuffix;
             var k = MonsterPrefix + sp + "." + dir;
             return has(k) ? k : null;
         }

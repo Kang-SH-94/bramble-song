@@ -56,7 +56,7 @@ namespace BrambleSong.Art
 
         private SpriteRenderer body;
         private Transform foot;
-        private ShepherdRig rig; // 목동은 뼈대가 대신 그린다(몸 그림은 그리기가 꺼져 isVisible이 늘 false)
+        private IRigBody rig; // 목동·라비는 뼈대가 대신 그린다(몸 그림은 그리기가 꺼져 isVisible이 늘 false)
         private FootGroundMap ground;
         private Transform holder;
         private SpriteRenderer shadow;
@@ -91,7 +91,7 @@ namespace BrambleSong.Art
         {
             body = bodyRenderer;
             foot = footTransform;
-            rig = body.GetComponent<ShepherdRig>(); // 뼈대를 먼저 붙인다(Actor.Create·VillageWalker)
+            rig = body.GetComponent<IRigBody>(); // 뼈대를 먼저 붙인다(Actor.Create·VillageWalker·PenMonster·CompanionFollower)
             ground = Ground;
             holder = new GameObject("GroundBlend").transform;
             holder.SetParent(foot.parent, false);
@@ -146,7 +146,7 @@ namespace BrambleSong.Art
             // 서식지 몸 그림은 픽셀 격자에 맞춰 움직이고 뛰면 떠오른다. 그림자는 몸과 같은 가로 자리, 땅 높이에 둔다.
             bool separate = body.transform != foot;
             float groundY = separate ? Units.SnapToRender(at.y) : at.y;
-            float lift = Mathf.Max(0f, drawn.y - groundY);
+            float lift = Mathf.Max(0f, drawn.y - groundY) + (rig != null && rig.Active ? rig.FloatHeight : 0f);
             bool show = body.enabled && baseSprite != null && body.color.a > 0.01f;
 
             shadow.enabled = show;

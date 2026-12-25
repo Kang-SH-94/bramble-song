@@ -3822,7 +3822,7 @@ namespace BrambleSong
         public static Vector2 TopOf(Actor a)
         {
             if (a == null) return Vector2.zero;
-            return TopOf(a.Body, a.transform.position, 1.6f);
+            return TopOf(a.Body, a.transform.position, 1.6f) + new Vector2(0f, a.FloatHeight);
         }
 
         /// <summary>
