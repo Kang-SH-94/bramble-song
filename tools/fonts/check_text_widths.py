@@ -131,7 +131,7 @@ RULES = [
     # 테마 칸 줄(186 - 여백 26 = 160), 지역 이야기 줄(정보 판 420 - 28 - 20 = 372, 두 줄)
     ("map.region.theme_met", 160), ("zone.*.story", multi(2, 372)),
     ("map.region.home_title", 294), ("map.region.home_sub", 294), ("map.region.home_confirm", 294), ("map.region.home", 200),
-    ("map.region.need.", 200), ("map.region.visited", 200), ("map.region.not_visited", 200), ("map.region.unknown", 200),
+    ("map.region.need.", 200), ("map.region.visited", 200), ("map.region.night_song", 110), ("map.region.not_visited", 200), ("map.region.unknown", 200),
     ("map.unlock.count", 120), ("map.unlock.level_now", 80), ("map.unlock.no_instrument", 120), ("map.unlock.opened", 900), ("map.unlock.cant_go", 900),
     ("map.unlock.", 370), ("zone.side.habitat_locked", 600),
     ("village.workshop.upgrade", 84 - 8), ("village.workshop.grade_max", 300),
