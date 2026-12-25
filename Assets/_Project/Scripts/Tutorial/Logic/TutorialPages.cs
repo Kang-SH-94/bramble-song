@@ -27,7 +27,7 @@ namespace BrambleSong.Logic
             { "tutorial.once.song", new[] { "tutorial.once.song", "tutorial.once.song.p2" } },
             { "tutorial.once.companion", new[] { "tutorial.once.companion", "tutorial.once.companion.p2" } },
             { "tutorial.once.b_workshop", new[] { "tutorial.once.b_workshop", "tutorial.once.b_workshop.p2" } },
-            { "tutorial.once.b_ranch", new[] { "tutorial.once.b_ranch", "tutorial.once.b_ranch.p2" } },
+            { "tutorial.once.b_ranch", new[] { "tutorial.once.b_ranch", "tutorial.once.b_ranch.p2", "tutorial.once.b_ranch.p3" } },
             { "tutorial.once.b_stage", new[] { "tutorial.once.b_stage", "tutorial.once.b_stage.p2" } },
         };
 

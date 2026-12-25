@@ -42,9 +42,7 @@ namespace BrambleSong.Village
         private readonly List<string> labiNames = new List<string>();
         private readonly List<bool> labiRoundOk = new List<bool>();
         private readonly List<bool> labiVariant = new List<bool>();
-        // 그림 주소("RabiPoses/<종>/happy")는 열 때 만든다. 루미(색 다른 라비)는 자기 색으로 바꾼 그림을 이 창이 만들고 지운다.
-        private readonly List<string> friendPaths = new List<string>();
-        private readonly Dictionary<string, Sprite> lumi = new Dictionary<string, Sprite>();
+        private readonly LabiGroup friends = new LabiGroup();
 
         public bool IsOpen { get { return open; } }
 
@@ -60,25 +58,12 @@ namespace BrambleSong.Village
         {
             if (!open) return;
             open = false;
-            Release();
-        }
-
-        /// <summary>창이 쥔 수채 그림을 내린다(메모리).</summary>
-        private void Release()
-        {
-            PictureCache.ReleaseAll();
-            foreach (var sp in lumi.Values)
-            {
-                if (sp == null) continue;
-                Object.Destroy(sp.texture);
-                Object.Destroy(sp);
-            }
-            lumi.Clear();
+            friends.Release();
         }
 
         public void Open(DayEndReport report, SaveData save)
         {
-            Release();
+            friends.Release();
             open = true;
             openedAt = Time.unscaledTime;
             skipped = false;
@@ -98,7 +83,7 @@ namespace BrambleSong.Village
                 cards.Add(new Card { Icon = SpriteRegistry.Get(TameResultRules.IconPower), Label = Hud.Text("village.report.card_trained", "훈련 레벨 업"), Prefix = "", Target = report.TrainedLevelUps, Shown = -1 });
 
             // 왼쪽 칸: 새로 태어난 라비가 있으면 그 라비(큰 수채 그림), 없으면 목장 친구들(픽셀 그림)이 아침 햇살에 서 있다
-            labiIds.Clear(); labiKeys.Clear(); labiNames.Clear(); labiRoundOk.Clear(); labiVariant.Clear(); friendPaths.Clear();
+            labiIds.Clear(); labiKeys.Clear(); labiNames.Clear(); labiRoundOk.Clear(); labiVariant.Clear();
             hatched = report.Hatched.Count > 0;
             var list = hatched ? report.Hatched : save.Ranch;
             int max = hatched ? 8 : MorningReportRules.MaxFriends;
@@ -112,32 +97,10 @@ namespace BrambleSong.Village
                 labiRoundOk.Add(ResultFx.CanRound(n));
                 labiVariant.Add(m.IsVariant);
                 if (hatched) continue;
-                string path = PathOf(m.SpeciesId);
-                friendPaths.Add(m.IsVariant ? LumiKey(m.SpeciesId, path) : path);
+                friends.Add(m.SpeciesId, m.IsVariant);
             }
             leftTitle = hatched ? Hud.Text("village.report.hatched_title", "알에서 나온 라비") : labiIds.Count > 0 ? Hud.Text("village.report.ranch_title", "우리 라비들") : null;
             if (!hatched && list.Count > max) leftTitle += "  " + list.Count; // 다 못 세우면 모두 몇 마리인지 적는다
-        }
-
-        private static string PathOf(string species) { return "RabiPoses/" + species + "/happy"; }
-
-        /// <summary>루미 그림을 한 번 만들어 두고 그 열쇠를 돌려준다. 못 만들면 보통 그림 주소.</summary>
-        private string LumiKey(string species, string path)
-        {
-            string key = path + ".lumi";
-            if (!lumi.ContainsKey(key))
-            {
-                var sp = PortraitPngLoader.LoadLumi(path, species);
-                if (sp == null) return path;
-                lumi[key] = sp;
-            }
-            return key;
-        }
-
-        private Texture2D Picture(string key)
-        {
-            Sprite sp;
-            return lumi.TryGetValue(key, out sp) ? sp.texture : PictureCache.Get(key);
         }
 
         /// <summary>이 재료를 가져온 라비 얼굴. 같은 종은 한 번만 보인다.</summary>
@@ -148,8 +111,7 @@ namespace BrambleSong.Village
             foreach (var g in gifts)
             {
                 if (!g.Brought(material)) continue;
-                string path = PathOf(g.SpeciesId);
-                if (g.IsVariant && card.Faces.Count < MorningReportRules.MaxFaces) path = LumiKey(g.SpeciesId, path); // 루미는 자기 색 얼굴로
+                string path = friends.KeyOf(g.SpeciesId, g.IsVariant && card.Faces.Count < MorningReportRules.MaxFaces); // 루미는 자기 색 얼굴로
                 if (card.Faces.Contains(path)) continue;
                 if (card.Faces.Count < MorningReportRules.MaxFaces) card.Faces.Add(path);
                 else more++;
@@ -279,24 +241,7 @@ namespace BrambleSong.Village
         {
             // 목장 친구들이 아침 햇살을 받으며 하나씩 나와 선다
             UiSkin.Section(sec, s, leftTitle, Hud.Style(11, TextAnchor.MiddleLeft));
-            float top = sec.y + Mathf.Max(0f, (sec.height - LeftMinH * s) / 2);
-            ResultFx.Glow(new Rect(sec.x + 8 * s, top + 10 * s, sec.width - 16 * s, 190 * s), new Color32(255, 214, 140, 255), 1f);
-            int n = friendPaths.Count;
-            var spots = MorningReportRules.SpotsFor(n);
-            for (int i = 0; i < n; i++)
-            {
-                double p = VisitResultRules.Progress(t, VisitResultRules.LabiAt + i * 0.12, 0.35);
-                if (p <= 0) continue;
-                var tex = Picture(friendPaths[i]);
-                if (tex == null) continue; // 큰 그림은 한 프레임에 한 장씩 읽는다: 곧 나온다
-                float k = (float)VisitResultRules.Pop(p);
-                float w = spots[i].Width * s * k, h = spots[i].Height * s * k;
-                float x = sec.x + spots[i].X * s, feet = top + spots[i].FeetY * s;
-                UiSkin.FootShadow(new Vector2(x, feet - 2 * s), w * 0.66f);
-                if (Event.current.type != EventType.Repaint) continue;
-                h *= 1f + 0.012f * Mathf.Sin(t * 2.2f + i * 1.3f); // 발은 붙인 채 숨 쉬듯 아주 조금
-                GUI.DrawTexture(new Rect(x - w / 2, feet - h, w, h), tex);
-            }
+            friends.Draw(sec, s, t, VisitResultRules.LabiAt, 0.12);
             ResultFx.Sparkle(sec.x + 30 * s, sec.y + 30 * s, s, t, 0.4f);
             ResultFx.Sparkle(sec.xMax - 30 * s, sec.y + 50 * s, s, t, 1.7f);
         }
@@ -363,7 +308,7 @@ namespace BrambleSong.Village
             float fw = FaceWidths[n] * s;
             float step = n > 1 ? Mathf.Min(fw * 0.8f, (right - r.x - fw) / (n - 1)) : 0f;
             for (int i = 0; i < n; i++)
-                PictureCache.DrawFit(new Rect(right - fw - (n - 1 - i) * step, r.y, fw, r.height), Picture(c.Faces[i]), Color.white);
+                PictureCache.DrawFit(new Rect(right - fw - (n - 1 - i) * step, r.y, fw, r.height), friends.Picture(c.Faces[i]), Color.white);
         }
     }
 }

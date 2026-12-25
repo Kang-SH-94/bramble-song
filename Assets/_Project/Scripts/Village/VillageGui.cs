@@ -348,6 +348,13 @@ namespace BrambleSong.Village
             }
         }
 
+        // 목장 부품 그림 키 표. 매 프레임 문자열을 합치지 않게 바뀌지 않는 표로 둔다.
+        [NoAutoStaticsCleanup]
+        private static readonly string[] PartIcons = { "icon.part.plank", "icon.part.reedcord", "icon.part.resostone", "icon.part.labifood", "icon.part.yarn", "icon.part.tunedcrystal" };
+
+        /// <summary>목장 부품 그림 키(RanchPart 번호 차례).</summary>
+        public static string PartIcon(RanchPart p) { return PartIcons[(int)p]; }
+
         public static string MaterialIcon(CraftMaterial m)
         {
             switch (m)

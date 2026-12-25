@@ -165,6 +165,78 @@ namespace BrambleSong.Tests
             }
         }
 
+        private static void SosoIn(LetterScene scene, out float x, out float y)
+        {
+            NeighborRules.PositionOf(NeighborId.Soso, out x, out y);
+            if (scene == LetterScene.Stop || scene == LetterScene.Timetable) { x = UnsentLetterRules.StopX; y = UnsentLetterRules.StopY; }
+            if (scene == LetterScene.Window) { x = UnsentLetterRules.WindowX; y = UnsentLetterRules.WindowY; }
+            if (scene == LetterScene.Handover) { x = UnsentLetterRules.PostX; y = UnsentLetterRules.PostY; }
+        }
+
+        // 사용자 지적 12-26: 말을 건 자리에 그대로 서 있으면 목동이 소소를 가린다.
+        [Test]
+        public void ShepherdStandsBesideSosoOnFreeGroundWithCompanionsBehind()
+        {
+            var decor = VillageDecor.Solid(VillageDecor.Generate(VillageDecor.VillageSeed));
+            foreach (LetterScene scene in Enum.GetValues(typeof(LetterScene)))
+            {
+                // 마을을 배경으로 소소가 말하는 장면은 빠짐없이 자리가 정해져 있어야 한다.
+                bool inVillage = Array.Exists(LetterScript.Of(scene), b => b.Soso && b.Picture == LetterPicture.None);
+                int side;
+                bool staged = LetterStaging.ShepherdSide(scene, out side);
+                if (inVillage) Assert.IsTrue(staged, scene + ": 목동 자리가 없음");
+                if (!staged) continue;
+                float sx, sy;
+                SosoIn(scene, out sx, out sy);
+                Assert.IsFalse(VillageLayout.IsBlocked(sx + side * LetterStaging.Beside, sy, VillageLayout.BodyRadius, decor, (int)NeighborId.Soso), scene + ": 목동 자리가 막힘");
+                Assert.GreaterOrEqual(LetterStaging.Beside, 1.5f, "모자와 목도리가 겹친다");
+                // 동료 셋이 줄 서는 자리: 건물 밑동 안에 들어가면 안 된다.
+                for (int i = 1; i <= 3; i++)
+                {
+                    float cx = sx + side * (LetterStaging.Beside + 1.1f * i);
+                    for (int k = 0; k < VillageLayout.SpotCount; k++) Assert.IsFalse(VillageLayout.Footprint((VillageSpot)k).Contains(cx, sy), scene + ": 동료가 " + (VillageSpot)k + " 안에 섬");
+                    foreach (var h in VillageLayout.Houses) Assert.IsFalse(h.Contains(cx, sy), scene + ": 동료가 집 안에 섬");
+                    Assert.IsFalse(VillageLayout.StopFoot.Contains(cx, sy), scene + ": 동료가 정류장 안에 섬");
+                }
+            }
+        }
+
+        // 사용자 지적 12-26: 떨어진 봉투가 사람보다 크고 게시판에 겹쳤다.
+        [Test]
+        public void DroppedEnvelopeIsSmallAndTouchesNothing()
+        {
+            float sx, sy, x, y;
+            int side;
+            SosoIn(LetterScene.Plaza, out sx, out sy);
+            Assert.IsTrue(LetterStaging.ShepherdSide(LetterScene.Plaza, out side));
+            LetterStaging.Envelope(side, sx, sy, out x, out y);
+            const float legs = 0.3f; // 발 앞에서 사람이 차지하는 반너비
+            float half = LetterStaging.EnvelopeWidth / 2;
+            Assert.LessOrEqual(LetterStaging.EnvelopeWidth, 0.4f, "얼굴(약 0.8타일)의 반을 넘지 않게");
+            Assert.Greater(Math.Abs(x - sx), half + legs, "소소 발과 겹침");
+            Assert.Greater(Math.Abs(sx + side * LetterStaging.Beside - x), half + legs, "목동 발과 겹침");
+            Assert.Less(y, sy, "발 앞에 놓인다");
+            var board = VillageLayout.Footprint(VillageSpot.Board);
+            Assert.IsTrue(x - half > board.XMax + 0.2f || x + half < board.X - 0.2f, "게시판과 겹침");
+            foreach (var d in VillageDecor.Solid(VillageDecor.Generate(VillageDecor.VillageSeed)))
+                if (d.Kind == DecorKind.PostBox) Assert.Greater(Math.Abs(x - d.X), 1f, "우체통과 겹침");
+        }
+
+        // 사용자 지적 12-26: 시간표를 살필 때 느낌표가 정류장에 겹쳤다. 소소 머리 위 느낌표(반너비 약 0.5)도 표지판·정류장을 비킨다.
+        [Test]
+        public void MarksStayClearOfTheBusStop()
+        {
+            float mx, my, cx, cy;
+            UnsentLetterRules.LookMarkAt(LetterScene.Timetable, out mx, out my);
+            float mark = UnsentLetterRules.StopX + NeighborHeadRules.OffsetX((int)NeighborId.Soso);
+            Assert.Less(mark + 0.5f, mx - 0.3f, "소소 느낌표가 표지판과 겹침");
+            UnsentLetterRules.LookMarkAt(LetterScene.Chair, out cx, out cy);
+            var house = VillageLayout.Houses[(int)NeighborId.Bori];
+            Assert.Greater(cy, house.Y + 2.4f, "의자 느낌표가 지붕과 겹침");
+            foreach (var d in VillageDecor.Generate(VillageDecor.VillageSeed))
+                if (d.Kind == DecorKind.Cherry) Assert.Greater(cx - 0.5f, d.X + 1.3f, "의자 느낌표가 벚나무에 묻힘");
+        }
+
         [Test]
         public void EmptyPlaceOfSosoDoesNotBlock()
         {

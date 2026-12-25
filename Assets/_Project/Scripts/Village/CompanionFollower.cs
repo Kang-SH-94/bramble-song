@@ -41,6 +41,23 @@ namespace BrambleSong.Village
             transform.position = new Vector3(p.x, p.y, 0);
         }
 
+        /// <summary>
+        /// 이야기 장면이 목동을 옮겼을 때, 새 줄 자리에 바로 서서 목동 쪽을 본다.
+        /// 왜 Update에 맡기지 않나: 이야기 창이 떠 있으면 게임이 멈춰 Update가 돌지 않아, 옛 자리에 남는다.
+        /// </summary>
+        public void StandInLine()
+        {
+            Vector2 p = leader.TrailPoint(spacing * (order + 1));
+            transform.position = new Vector3(p.x, p.y, 0);
+            facing = "";
+            body.flipX = leader.transform.position.x < p.x;
+            if (rig != null) rig.Tick(StandTick, false, facing, body.flipX);
+            else body.sprite = idleFrames[0];
+        }
+
+        // 뼈대는 시간이 0이면 그림을 새로 그리지 않아서, 눈에 안 띄는 짧은 시간만 흘린다(초)
+        private const float StandTick = 0.001f;
+
         private void Update()
         {
             if (body == null || leader == null) return;

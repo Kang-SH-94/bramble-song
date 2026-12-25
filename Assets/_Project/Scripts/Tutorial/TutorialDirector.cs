@@ -111,6 +111,7 @@ namespace BrambleSong.Guide
             {
                 lastScreen = screen;
                 if (Tutorial.Enabled && flow.OnScreen(screen)) Tutorial.Store();
+                if (Tutorial.Enabled && rootNow != null && flow.UpdateGuide(screen, rootNow.Save)) Tutorial.Store();
                 // 첫 테이밍 뒤 마을에 오면 한 번: 첫 라비는 동료로 함께 다니고, 다음부터는 목장/동료를 묻는다고 알린다(사용자 12-17).
                 // 화면이 바뀔 때만 보므로 매 프레임 일이 없다.
                 var save = GameRoot.Instance != null ? GameRoot.Instance.Save : null;
@@ -130,6 +131,7 @@ namespace BrambleSong.Guide
 
             // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내(첫 환영 카드 포함)는 숨긴다.
             var prompt = flow.Current(screen, Tutorial.Enabled);
+            if (prompt.Kind == PromptKind.None && Tutorial.Enabled && flow.GuideRunning && rootNow != null) prompt = GuidePrompt(flow, screen, rootNow);
 
             // 다른 창이 하나라도 떠 있으면 카드는 그 창이 닫힌 뒤에 띄운다. 창 이름을 하나씩 적어 막던 때는
             // 도입이 새 그림 장면(StoryFilmScreen)으로 바뀐 뒤 빠져서, 환영 카드가 도입을 바로 덮었다.
@@ -148,9 +150,43 @@ namespace BrambleSong.Guide
                 hintText = textKey != null ? Loc.Get(textKey) : string.Empty;
                 // 악기 바꾸기 안내는 지금 설정된 키를 글에 넣는다(키를 글에 직접 적지 않는다, 작업 규칙 10번). 바뀔 때만 만든다.
                 if (prompt.TextKey == "tutorial.probe" || prompt.TextKey == "tutorial.call") hintText = string.Format(hintText, KeyFor("SwitchInstrument"));
+                if (prompt.TextKey == "guide.workshop_gather" && rootNow != null) hintText = string.Format(hintText, MissingText(rootNow.Save));
                 hintKey = KeyFor(prompt.KeyAction);
             }
             shown = prompt;
+        }
+
+        // 마을 안내의 모자란 재료 글을 다시 만들지 보는 값(재료·멜이 바뀔 때만 글을 새로 만든다, 매 프레임 글 합치기 금지).
+        private int guideStamp;
+
+        /// <summary>마을로 돌아온 뒤 안내(VillageGuideRules)를 순서 안내와 같은 칸에 띄운다. 리듬 놀이 중에는 쉰다.</summary>
+        private TutorialPrompt GuidePrompt(TutorialFlow flow, TutorialScreen screen, GameRoot root)
+        {
+            bool habitat = screen == TutorialScreen.Habitat;
+            if (!habitat && screen != TutorialScreen.Village) return default(TutorialPrompt);
+            if (habitat && BrambleSong.Audio.AudioService.InCalmFocus) return default(TutorialPrompt);
+            var step = flow.GuideStep(root.Save);
+            string key = VillageGuideRules.TextKey(step, root.Day.IsOver, habitat);
+            if (key == null) return default(TutorialPrompt);
+            if (step == VillageGuideStep.WorkshopGather)
+            {
+                var cost = BuildingRules.CostToReach(BuildingId.Workshop, 1);
+                int stamp = root.Save.Coins;
+                foreach (var m in cost.Materials) stamp = stamp * 31 + root.Save.MaterialCount(m.Kind);
+                if (stamp != guideStamp) { guideStamp = stamp; dirty = true; }
+            }
+            return new TutorialPrompt { Kind = PromptKind.Hint, TextKey = key, Screen = screen, Progress = -1f };
+        }
+
+        /// <summary>공방 값 가운데 아직 모자란 것만 "나무 2/3 · 멜 12/15"처럼 적는다.</summary>
+        private static string MissingText(SaveData save)
+        {
+            var cost = BuildingRules.CostToReach(BuildingId.Workshop, 1);
+            string text = "";
+            foreach (var m in cost.Materials)
+                if (save.MaterialCount(m.Kind) < m.Amount) text += (text.Length > 0 ? " · " : "") + HintText.MaterialName(m.Kind) + " " + save.MaterialCount(m.Kind) + "/" + m.Amount;
+            if (save.Coins < cost.Coins) text += (text.Length > 0 ? " · " : "") + Loc.Get("village.coins") + " " + save.Coins + "/" + cost.Coins;
+            return text;
         }
 
         /// <summary>안내에 넣을 지금 설정된 키 이름 (작업 규칙 10번).</summary>
