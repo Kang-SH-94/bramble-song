@@ -21,6 +21,8 @@ namespace BrambleSong
         private Language lang = (Language)(-1);
         private string title, todo, newText;
         private StoryInfo info;
+        private int shownSlot; // 나들이를 다녀오면 "몇 번 더"가 바뀐다
+        private bool shownInHabitat;
 
         /// <summary>칸을 그리고 아래 끝 y를 돌려준다. 띄울 이야기가 없으면 그리지 않고 y 그대로.</summary>
         public float Draw(float x, float y, float s, SaveData save)
@@ -73,12 +75,17 @@ namespace BrambleSong
             any = StoryJournalRules.Pinned(save, buffer, out q);
             if (!any) return;
             isNew = StoryJournalRules.IsNew(save, q);
-            if (title != null && lang == Loc.Current && Same(q, shown)) return;
+            var root = GameRoot.Instance;
+            int slot = root != null ? root.Day.NextSlot : 0;
+            bool inHabitat = root != null && root.Current == GameScreen.Habitat;
+            if (title != null && lang == Loc.Current && Same(q, shown) && slot == shownSlot && inHabitat == shownInHabitat) return;
             shown = q;
+            shownSlot = slot;
+            shownInHabitat = inHabitat;
             lang = Loc.Current;
             info = StoryJournalRules.Info(q.Id);
             title = Loc.Get(q.TitleKey);
-            todo = QuestText.Todo(q);
+            todo = QuestText.TodoWithTime(save, q, slot, inHabitat);
             newText = Loc.Get("journal.new");
         }
 

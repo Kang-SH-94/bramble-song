@@ -170,9 +170,11 @@ namespace BrambleSong.Logic
 
         // ---------- 이야기 수첩 ----------
 
+        public const string QuestId = "narae";
+
         public static bool Status(SaveData save, out QuestStatus q)
         {
-            q = new QuestStatus { Id = "narae", TitleKey = "quest.narae.title", StepCount = 4 };
+            q = new QuestStatus { Id = QuestId, TitleKey = "quest.narae.title", StepCount = 4 };
             switch (Stage(save))
             {
                 case NaraeStage.Hill:

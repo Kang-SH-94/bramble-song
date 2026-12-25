@@ -749,6 +749,9 @@ namespace BrambleSong.Village
             var save = ctx.Save;
             // 관객이 다 모인 저녁: 나래가 무대에서 기다린다고 알린다(마을에 들어올 때 한 번).
             if (NaraeSongRules.SceneReady(save, SkySlot)) Toast(VillageText.Get("narae.toast.tonight", "무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요"));
+            // 밤 언덕에 갈 일이 있는데 이제 밤이다: 하루를 마치기 전에 알려 준다(가라고 막지는 않는다).
+            if (NaraeNightRules.Hint(save, ctx.Root.Day.NextSlot) == NightHint.Next)
+                Toast(VillageText.Format("narae.toast.night", "밤이 됐어요. {0} 들머리에서 노랫소리가 들려올 시간이에요", HintText.HabitatName(NaraeSongRules.HillHabitat)));
             if (!PeddlerRules.IsHere(save.Day) || save.PeddlerGreetDay == save.Day) return;
             save.PeddlerGreetDay = save.Day;
             ctx.Root.StoreSave();
