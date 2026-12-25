@@ -27,6 +27,7 @@ namespace BrambleSong.Logic
         private readonly double holdGrace;
         // 노트마다 상태: 0 아직, 1 맞힘(홀드면 누르는 중), 2 끝(맞힘·놓침 모두)
         private readonly byte[] state;
+        private readonly double[] missedAt; // 놓침으로 정해진 때(놓치지 않았으면 NaN). 화면이 놓친 노트만 지나가게 그린다
         private readonly int[] holdingNote; // 길마다 지금 누르고 있는 홀드 노트 번호(-1 없음)
         private readonly int[] earlyNote;   // 길마다 마지막에 일찍 맞은 노트 번호(-1 없음). 제때 다시 누르면 받아 준다
         private readonly int[] looseHold;   // 길마다 일찍 잡았다 놓은 홀드 번호(-1 없음). 판정 폭이 지나도록 다시 안 누르면 꼬리 놓침
@@ -64,6 +65,8 @@ namespace BrambleSong.Logic
             good = CalmSession.GoodWindow;
             holdGrace = stepSeconds * BandSongBook.StepsPerBeat * 0.25; // 1/4박
             state = new byte[notes.Count];
+            missedAt = new double[notes.Count];
+            for (int i = 0; i < missedAt.Length; i++) missedAt[i] = double.NaN;
             holdingNote = new int[8];
             earlyNote = new int[8];
             looseHold = new int[8];
@@ -83,6 +86,8 @@ namespace BrambleSong.Logic
 
         /// <summary>이 노트가 아직 판정 전인지(화면이 그릴지 정할 때).</summary>
         public bool IsPending(int i) { return state[i] == 0; }
+        /// <summary>놓친 노트가 놓침으로 정해진 때. 맞혔거나 아직이면 NaN.</summary>
+        public double MissedAt(int i) { return missedAt[i]; }
         /// <summary>이 길에서 홀드를 누르고 있는지(자동 연주 불빛용).</summary>
         public bool IsHoldingLane(int lane) { return lane >= 0 && lane < holdingNote.Length && holdingNote[lane] >= 0; }
         /// <summary>홀드를 누르고 있는 중인지.</summary>
@@ -240,6 +245,7 @@ namespace BrambleSong.Logic
                 if (state[i] == 0 && now - t > good)
                 {
                     state[i] = 2;
+                    missedAt[i] = now;
                     Miss++;
                     Count(BandJudge.Miss, n.Lane, now);
                     MissedSources.Add(n.Source);
