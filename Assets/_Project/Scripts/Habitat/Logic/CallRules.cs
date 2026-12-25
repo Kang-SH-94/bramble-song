@@ -28,7 +28,7 @@ namespace BrambleSong.Logic
         public double Speed = 1;
         /// <summary>편안하게 듣는 시간 배율(클수록 덜 자주 멈춘다).</summary>
         public double Rest = 1;
-        /// <summary>멈춘 뒤 손을 뗄 때까지 봐주는 시간(초).</summary>
+        /// <summary>느낌표가 뜬 순간부터 놀라기까지의 시간(초). 이 안에 손을 떼야 한다.</summary>
         public double Grace = CallRules.GraceSeconds;
     }
 
@@ -45,9 +45,18 @@ namespace BrambleSong.Logic
         public const int Moves = 3;
         /// <summary>불기 시작하고 이만큼은 귀만 기울인다. 연타로는 다가오지 않는다.</summary>
         public const double WarmUpSeconds = 0.45;
+        /// <summary>
+        /// 느낌표가 뜬 순간부터 놀라기까지 모두 합친 시간(초). 부르기의 어려움은 이 숫자 하나로 정한다.
+        /// 왜: 예전에는 0.5초를 봐준 뒤에야 놀람이 차기 시작해 실제로는 1.8초였고, 표시도 늦게 떠서 너무 쉬웠다(사용자 지적 12-26).
+        /// 사람이 보고 떼는 데 0.3초쯤 걸리니 0.35초 아래로는 내리지 않는다.
+        /// </summary>
         public const double GraceSeconds = 0.5;
-        /// <summary>멈췄는데도 계속 불 때 1초에 차는 놀람(100이면 처음 자리로 돌아감)과, 편안할 때 1초에 가라앉는 양.</summary>
-        public const double AlarmPerSecond = 75, AlarmCalmPerSecond = 22, AlarmMax = 100;
+        /// <summary>첫 라비를 길들이기 전에는 배우는 중이라 넉넉히 준다(초).</summary>
+        public const double LearningGraceSeconds = 1.0;
+        /// <summary>밤 가락이 늘려 주는 시간(초).</summary>
+        public const double NightGraceSeconds = 0.9;
+        /// <summary>놀람 막대의 가득 참(처음 자리로 돌아감)과, 편안할 때 1초에 가라앉는 양.</summary>
+        public const double AlarmCalmPerSecond = 22, AlarmMax = 100;
         /// <summary>한 번 옮겨 오는 시간. 몸이 보이는 구간(길·동굴 바닥)이 있으면 조금 길다.</summary>
         public const double MoveSeconds = 0.75, SeenMoveSeconds = 0.85, FleeSeconds = 0.9;
         /// <summary>좋아하는 소리(나무·전자·신시사이저)가 아닐 때 다가오는 빠르기 배율. 나오기는 한다.</summary>
@@ -108,7 +117,7 @@ namespace BrambleSong.Logic
         {
             new CallSong { Id = "flute_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallFluteWarm, Speed = 0.75, Rest = 1.7 },
             new CallSong { Id = "flute_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallFluteBouncy, Speed = 1.5, Rest = 0.75 },
-            new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, Grace = 0.95 },
+            new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, Grace = NightGraceSeconds },
         };
 
         // 이름과 효과는 피리와 같게 둔다: 악기를 바꿔도 "포근한 가락은 덜 멈춘다"를 다시 배우지 않는다.
@@ -116,7 +125,7 @@ namespace BrambleSong.Logic
         {
             new CallSong { Id = "harp_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallHarpWarm, Speed = 0.75, Rest = 1.7 },
             new CallSong { Id = "harp_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallHarpBouncy, Speed = 1.5, Rest = 0.75 },
-            new CallSong { Id = "harp_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallHarpNight, Grace = 0.95 },
+            new CallSong { Id = "harp_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallHarpNight, Grace = NightGraceSeconds },
         };
 
         /// <summary>부름 가락 전용 녹음(소리 키, SongRecordings 파일). SoundBank가 등록한다.</summary>
