@@ -162,6 +162,23 @@ namespace BrambleSong.Village
                 PlayInput.Sneak ? 0.35f : 1f, 0.05f);
         }
 
+        /// <summary>
+        /// 이야기 장면에서 정한 자리에 세운다. awayX(+1/-1) 쪽 바깥에 동료가 줄 서게 발자취를 새로 깔고, 목동은 그 반대쪽(상대)을 본다.
+        /// </summary>
+        public void Stage(float x, float y, int awayX)
+        {
+            transform.position = new Vector3(x, y, 0);
+            trail[0] = new Vector2(x + awayX * StageTrail, y);
+            trail[1] = new Vector2(x, y);
+            trailHead = 1;
+            trailCount = 2;
+            facing = "";
+            body.flipX = awayX > 0;
+        }
+
+        // 동료를 가장 많이 데려가도(1.1타일씩) 모두 옆으로 설 만큼의 발자취 길이
+        private const float StageTrail = 8f;
+
         /// <summary>출구에서 되돌려 보낼 때(오늘은 늦었을 때) 쓴다.</summary>
         public void PlaceAt(float x, float y)
         {
