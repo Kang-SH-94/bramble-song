@@ -174,7 +174,8 @@ sealed class Sim
             if (fed >= p.FeedCount) break;
             if (Save.Coins < 25) break; // 짓기 돈은 남긴다
             int c = Save.Coins;
-            if (RanchRules.Feed(m, Food.Berry, Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) == FeedResult.Fed)
+            // 12-25 좋아하는 먹이(+2)가 생겨 가상 플레이어도 그 먹이를 준다(꿀 5멜이 제일 비쌈).
+            if (RanchRules.Feed(m, RanchRules.FavoriteFood(m.SpeciesId), Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) == FeedResult.Fed)
             {
                 Spend(Save.Coins - c); Save.Coins = c; fed++;
             }
