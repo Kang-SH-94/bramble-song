@@ -531,3 +531,50 @@
 158.5~161.1	오늘 밤을 가져가 줘	Take this night home with you	今夜を持って帰ってね	把今夜带回家吧
 161.2~164.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
 165.1~169.7	여기는 우리의 첫 무대!	This is our very first stage!	ここは私たちの初舞台！	这里是我们的初次登台！
+@acorn_hide_seek_song	ko
+10.0~12.7	어젯밤 숨긴 도토리 하나	One acorn that I hid last night	ゆうべ隠した どんぐりひとつ	昨晚藏起的一颗橡果
+14.1~17.0	오늘은 어디로 갔을까	Where could it have gone today	今日はどこへ行ったのかな	今天跑到哪里去了呢
+18.2~21.2	나뭇잎 세 장 들춰 봐도	I lift three leaves to take a look	葉っぱを三枚めくっても	翻开三片叶子看看
+21.9~25.3	돌멩이만 데굴데굴 굴러가	But only pebbles come rolling out	小石がころころ転がるだけ	只有小石子骨碌碌滚开
+26.8~28.4	발자국은 왼쪽인데	The footprints go off to the left	足あとは左なのに	脚印明明朝左边
+28.6~30.5	꼬리는 왜 오른쪽이야	So why's that tail off to the right	しっぽはなんで右なの	尾巴怎么却在右边
+30.7~32.3	시치미 떼고 서 있어도	You stand there playing innocent	知らんぷりで立ってても	就算站着装作不知道
+32.4~35.0	볼이 빵빵한 거 다 보여	But I can see those puffed-up cheeks	ほっぺがぱんぱん 見えてるよ	鼓鼓的腮帮我都看见啦
+35.8~37.6	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+37.9~39.7	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+39.8~42.2	눈 뜬다, 다 숨었지?	Eyes open! All hidden now?	目を開けるよ みんな隠れた？	我睁眼啦 都藏好了吗？
+44.2~47.9	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+48.4~51.5	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+52.0~54.4	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+54.5~56.5	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+56.7~60.8	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+61.1~64.8	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+65.2~69.0	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+69.8~72.0	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+73.0~75.0	이번엔 내가 숨을 차례	This time it's my turn to hide	今度は私が隠れる番	这次轮到我来藏
+75.4~77.1	나무 위는 반칙 아니지	Up in a tree is not cheating, right	木の上は反則じゃないよね	躲树上不算犯规吧
+77.2~79.2	재채기만 안 나오면	As long as I don't sneeze	くしゃみさえ出なければ	只要不打喷嚏
+79.4~81.4	오늘은 내가 이긴 거야	Today I've got this won	今日は私の勝ち	今天就是我赢
+82.0~83.9	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+84.3~86.0	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+86.4~88.3	에취! 아, 들켰다	Achoo! Oh no, you found me	はくしょん！ あ、ばれた	阿嚏！啊 被发现了
+90.5~94.3	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+94.8~97.9	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+98.4~100.8	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+100.9~102.9	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+103.1~107.2	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+107.4~111.2	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+111.6~115.4	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+115.8~118.2	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+119.2~121.1	근데 말이야, 도토리는	But hey, about that acorn	ところでさ どんぐりは	不过话说 那颗橡果
+121.3~123.2	대체 누가 가져간 거야	Who on earth went and took it	いったい誰が持っていったの	到底是谁拿走的
+123.4~125.1	너도 아니고 나도 아니면	If it's not you and it's not me	君でもなくて 私でもないなら	不是你也不是我的话
+125.3~127.9	어? 저기 저 꼬리는 뭐야!	Huh? What's that tail over there!	あれ？ あそこのしっぽは何！	啊？那边那条尾巴是谁！
+128.4~132.1	뛰어! 잡아! 도토리 숨바꼭질	Run! Catch it! Acorn hide-and-seek	走れ！ 捕まえろ！ どんぐりかくれんぼ	快跑！快抓！橡果捉迷藏
+132.6~135.7	이제 모두 한편이야	Now we're all on the same side	もうみんな味方だよ	现在大家都是一伙的
+136.2~138.6	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+138.7~140.7	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+140.9~145.0	돌고 돌아 다시 제자리	Round and round, back where we began	ぐるぐる回って また元の場所	转呀转 又回到原地
+145.3~149.0	배꼽 잡고 드러누웠지	We fell down laughing on the ground	おなかを抱えて寝ころんだ	笑得捧着肚子躺倒在地
+149.5~152.2	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+152.5~155.8	내일도 여기서 만나!	Let's meet here again tomorrow!	明日もここで会おう！	明天也在这里见！

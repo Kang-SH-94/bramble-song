@@ -89,7 +89,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.FirstStage] = Finish(UseRecordedSongs ? FirstStageSong() : FirstStage());
                 all[BandSongId.FireflyPath] = Finish(FireflyPath());
                 all[BandSongId.CaveOath] = Finish(CaveOath());
-                all[BandSongId.AcornHideSeek] = Finish(AcornHideSeek());
+                all[BandSongId.AcornHideSeek] = Finish(UseRecordedSongs ? AcornHideSeekSong() : AcornHideSeek());
                 all[BandSongId.StormChase] = Finish(StormChase());
                 all[BandSongId.BrambleTheme] = Finish(BrambleTheme());
                 all[BandSongId.Village] = Finish(VillageSong());
