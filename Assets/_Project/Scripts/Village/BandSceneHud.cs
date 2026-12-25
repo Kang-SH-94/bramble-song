@@ -30,6 +30,8 @@ namespace BrambleSong.Village
         private readonly RhythmBits bits = new RhythmBits();
         private readonly HarmonyTime harmony = new HarmonyTime();
         private readonly SongLyricLine lyricLine = new SongLyricLine();
+        private readonly StageLyricLine stageLyric = new StageLyricLine();
+        private float keyY = RhythmRoad.KeyY; // 키 판 높이: 자막이 아래에 놓이면 조금 비켜 준다
         private readonly Texture2D[] bitPictures = new Texture2D[BitPaths.Length];
         private readonly Texture2D[] noteTextures = new Texture2D[4];
         private readonly double[] seenHit = new double[8];
@@ -96,6 +98,7 @@ namespace BrambleSong.Village
             cx = Mathf.Round(view.center.x);
             top = view.y;
             keys = c.KeyCount;
+            keyY = StageLyricLine.KeyY(c.Lyrics);
             double now = c.SongTime;
             if (c.Session != session) Begin(c, now);
             HandleClicks(c);
@@ -109,6 +112,7 @@ namespace BrambleSong.Village
                 else Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 뒤 서식지를 살짝 어둡게 해서 노트에 눈이 가게
                 DrawRoad(c, now, beat, pulse, fx, blind);
                 DrawNotes(c, now);
+                DrawCrown(pulse, fx, blind ? 0 : HarmonyGauge); // 노트 다음에: 노트가 왕관을 뚫지 않고 그 뒤에서 나온다
                 if (!blind) DrawHits(c, now, fx);
                 bits.Draw(new Vector2(view.x, view.y), u, bitPictures);
                 if (stage) CoverOutside(view);
@@ -389,10 +393,11 @@ namespace BrambleSong.Village
             }
             // 마디 줄(진한 줄)·박 줄(옅은 줄): 소리와 같은 시계
             if (c.BeatSeconds > 0)
-                for (double bt = System.Math.Ceiling(now / c.BeatSeconds) * c.BeatSeconds; bt < now + c.ApproachSeconds; bt += c.BeatSeconds)
+                for (long index = (long)System.Math.Ceiling(c.BeatAt(now)); ; index++)
                 {
+                    double bt = c.BeatTime(index);
+                    if (bt >= now + c.ApproachSeconds) break;
                     float k = RhythmRoad.Scale(RhythmRoad.Progress(bt, now, c.ApproachSeconds)), y = RhythmRoad.VanishY + (RhythmRoad.JudgeY - RhythmRoad.VanishY) * k;
-                    int index = (int)System.Math.Round(bt / c.BeatSeconds);
                     float w = RhythmRoad.HalfWidth(keys) * k * u;
                     Hud.Fill(new Rect(cx - w, top + y * u, w * 2, Mathf.Max(1, 1.5f * u)), new Color(1, 1, 1, ((index % 4) + 4) % 4 == 0 ? 0.16f : 0.05f));
                 }
@@ -408,7 +413,7 @@ namespace BrambleSong.Village
                     }
                 }
             // 하모니 게이지: 난간 안쪽을 따라 아래에서 위로 차오르는 가는 빛 한 줄
-            float gauge = harmony.On ? 1 : harmony.Gauge;
+            float gauge = HarmonyGauge;
             if (!blind && gauge > 0.01f)
             {
                 float tip = Mathf.Lerp(bottom, start, gauge);
@@ -419,21 +424,38 @@ namespace BrambleSong.Village
                     RhythmPaint.Glow(cx + (side == 0 ? -gx : gx), top + tip * u, (30 + 16 * fever) * u, skin.Gem, 0.8f);
                 }
             }
-            DrawCrown(beat, pulse, fx, blind ? 0 : gauge);
+            DrawCrownLight(beat, pulse, fx, blind ? 0 : gauge);
             DrawPads(c);
         }
 
-        private void DrawCrown(float beat, float pulse, bool fx, float gauge)
+        private float HarmonyGauge { get { return harmony.On ? 1 : harmony.Gauge; } }
+
+        /// <summary>위쪽 보석 장식이 놓이는 칸.</summary>
+        private Rect CrownRect(Texture tex, float pulse, bool fx)
+        {
+            float k = 1 + (fx ? pulse * 0.012f : 0) + 0.02f * fever;
+            return skin.CrownRect(tex, cx, top, u, k);
+        }
+
+        /// <summary>왕관 뒤로 퍼지는 큰 빛. 노트를 흐리지 않게 노트보다 먼저 그린다.</summary>
+        private void DrawCrownLight(float beat, float pulse, bool fx, float gauge)
         {
             var tex = PictureCache.Get(skin.CrownPath);
             if (tex == null) return;
-            float k = 1 + (fx ? pulse * 0.012f : 0) + 0.02f * fever;
-            float w = RhythmRoad.CrownHalf * 2 * k * u, h = w * tex.height / tex.width, y = top + RhythmRoad.CrownBottom * u;
-            float gemY = y - h * (1 - skin.GemY);
+            var r = CrownRect(tex, pulse, fx);
+            float gemY = r.y + r.height * skin.GemY;
             RhythmPaint.Glow(cx, gemY, (170 + 110 * fever) * u, skin.Gem, 0.2f + 0.2f * gauge + 0.12f * fever);
             if (fx && fever > 0.05f)
                 for (int i = 0; i < 6; i++) RhythmPaint.Beam(cx, gemY, 300 * u, 60 * u, i * 60 + beat * 3.5f, skin.Gem, 0.4f * fever);
-            RhythmPaint.Tex(new Rect(cx - w / 2, y - h, w, h), tex, Color.white);
+        }
+
+        private void DrawCrown(float pulse, bool fx, float gauge)
+        {
+            var tex = PictureCache.Get(skin.CrownPath);
+            if (tex == null) return;
+            var r = CrownRect(tex, pulse, fx);
+            float gemY = r.y + r.height * skin.GemY;
+            RhythmPaint.Tex(r, tex, Color.white);
             RhythmPaint.Glow(cx, gemY, (44 + 50 * gauge) * u, skin.Gem, 0.14f + 0.26f * gauge); // 잘 칠수록 보석이 밝아진다
         }
 
@@ -542,8 +564,8 @@ namespace BrambleSong.Village
 
         private Rect KeyRect(int lane)
         {
-            float w = Mathf.Min(88, RhythmRoad.LaneWidth(keys) * 0.62f), k = RhythmRoad.ScaleAtY(RhythmRoad.KeyY);
-            return new Rect(LaneX(lane, k) - w / 2 * u, top + (RhythmRoad.KeyY - 29) * u, w * u, 58 * u);
+            float w = Mathf.Min(88, RhythmRoad.LaneWidth(keys) * 0.62f), k = RhythmRoad.ScaleAtY(keyY);
+            return new Rect(LaneX(lane, k) - w / 2 * u, top + (keyY - 29) * u, w * u, 58 * u);
         }
 
         private void HandleClicks(BandConcert c)
@@ -607,7 +629,8 @@ namespace BrambleSong.Village
                 UiSkin.Label(new Rect(right.x + 10 * s, right.y, 50 * s, right.height), Hud.Text("band.hud.score", "점수"), Hud.Style(12, TextAnchor.MiddleLeft), UiSkin.Dim);
                 UiSkin.Label(new Rect(right.x + 50 * s, right.y, right.width - 60 * s, right.height), score, ResultFx.RoundStyle(18, TextAnchor.MiddleRight, true), UiSkin.Text);
             }
-            if (c.Lyrics != null)
+            if (c.Lyrics != null && GameSettings.LyricPlace != LyricPlace.Top) stageLyric.Draw(c.Lyrics, keys, view, cx, u, s, now);
+            else if (c.Lyrics != null)
             {
                 float half = view.center.x - left.xMax - 8 * s; // 곡 이름과 점수 사이. 가운데를 지킨다
                 half = Mathf.Min(half, rightEdge - ScoreWidth * s - view.center.x - 8 * s);
@@ -644,7 +667,7 @@ namespace BrambleSong.Village
                 float pop = jk < 0.2f ? Mathf.Lerp(1.3f, 1f, jk / 0.2f) : 1f, alpha = jk > 0.65f ? (1 - jk) / 0.35f : 1f;
                 RhythmText.Big(new Rect(cx - roadW / 2, top + (668 - jk * 14) * u, roadW, 64 * u), BandConcertHud.JudgeText(ses.LastJudge), 27, Fade(BandConcertHud.JudgeColor(ses.LastJudge), alpha), pop, true, s);
             }
-            int count = BandCountIn.Left(now, c.StartTime, c.BeatSeconds);
+            int count = BandCountIn.Left(now, c.StartTime, c.CountBeatSeconds);
             if (count > 0) RhythmText.Big(new Rect(cx - roadW / 2, top + 500 * u, roadW, 140 * u), CountDigits[count], 60, RhythmSkin.Gold, 1, true, s);
             else if (now < c.StartTime) RhythmText.Big(new Rect(cx - roadW / 2, top + 540 * u, roadW, 60 * u), Hud.Text("band.hud.ready", "준비…"), 20, UiSkin.TextOnDark, 1, true, s);
 

@@ -173,6 +173,16 @@ namespace BrambleSong.Tests
                     Assert.IsTrue(File.Exists(Resource("RhythmFrame/" + part + name)), part + name);
         }
 
+        [Test]
+        public void NotesComeOutFromBehindTheCrownSoon()
+        {
+            // 노트가 왕관 위에 겹쳐 뚫고 나와 보이던 버그: 나타날 때는 왕관 뒤에 있고, 곧(내려오는 시간의 5% 안) 다 보여야 한다.
+            float half = RhythmRoad.NoteHeight / 2 * RhythmRoad.Scale(0) + 1.5f;
+            Assert.LessOrEqual(RhythmRoad.YAt(0), RhythmRoad.CrownBottom);
+            Assert.GreaterOrEqual(RhythmRoad.CrownBottom, RhythmRoad.TopY, "길 위 끝이 드러난다");
+            Assert.GreaterOrEqual(RhythmRoad.YAt(0.05f) - half, RhythmRoad.CrownBottom, "왕관이 노트를 너무 오래 가린다");
+        }
+
         // ---------- 라비 자세, 늦은 노트(공연 소감) ----------
 
         [Test]

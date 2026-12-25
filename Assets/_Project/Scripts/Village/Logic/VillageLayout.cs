@@ -439,7 +439,6 @@ namespace BrambleSong.Logic
                 new DecorItem { Kind = DecorKind.Lamp, X = -7.4f, Y = 1.0f },
                 new DecorItem { Kind = DecorKind.Lamp, X = -10.6f, Y = -12.7f },
                 new DecorItem { Kind = DecorKind.Lamp, X = 1.4f, Y = -5.1f },
-                new DecorItem { Kind = DecorKind.FlowerBed, X = -16.4f, Y = -9.6f },
             };
             // 새 화풍 시안(12-22 사용자 확정)에 있던 살림살이. 옛 그림에는 없어 새 그림을 켰을 때만 놓는다.
             // 길·문 앞·좁은 틈을 만들지 않는 자리만 골랐다(VillageRoominessTests가 지킨다).
@@ -451,16 +450,8 @@ namespace BrambleSong.Logic
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -11.7f, Y = 5.3f });
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -14.3f, Y = -1.7f });      // 광장 양쪽
                 list.Add(new DecorItem { Kind = DecorKind.Bench, X = -9.7f, Y = -1.7f });
-                list.Add(new DecorItem { Kind = DecorKind.Planter, X = -3.3f, Y = -8.3f });   // 보리네와 부화장 사이
-                list.Add(new DecorItem { Kind = DecorKind.Planter, X = -17.4f, Y = 6.2f });   // 미루네 옆
-                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -20f, Y = -10.2f });   // 내 집 앞뜰
-                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -19f, Y = -10.2f });
-                list.Add(new DecorItem { Kind = DecorKind.Hedge, X = -18f, Y = -10.2f });
-                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -15.7f, Y = -11.9f });  // 텃밭: 내 집, 보리네, 약초밭(미루), 다온네
-                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -7.6f, Y = -11.7f });
-                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -22.9f, Y = 2.7f });
-                list.Add(new DecorItem { Kind = DecorKind.VegBed, X = -1.6f, Y = 2.6f });
             }
+            else list.Add(new DecorItem { Kind = DecorKind.FlowerBed, X = -16.4f, Y = -9.6f });   // 새 화풍은 꽃밭·텃밭이 따로 있다(VillageGardens)
             return list.ToArray();
         }
 
@@ -504,7 +495,7 @@ namespace BrambleSong.Logic
             var solids = SolidRects;
             for (int i = 0; i < solids.Length; i++)
                 if (solids[i].ContainsWithMargin(x, y, radius)) return true;
-            if (TouchesFence(x, y, radius)) return true;
+            if (TouchesFence(x, y, radius) || VillageGardens.TouchesFence(x, y, radius)) return true;
             if (InWater(x, y, radius * 0.5f)) return true;   // 물가에서 발끝이 살짝 물에 닿는 정도까지는 선다
             if (InPond(x, y, radius * 0.5f)) return true;
             for (int i = 0; i < Props.Length; i++)
@@ -580,6 +571,7 @@ namespace BrambleSong.Logic
                 NeighborRules.PositionOf((NeighborId)i, out nx, out ny);
                 if ((x - nx) * (x - nx) + (y - ny) * (y - ny) < 2.25f) return true;
             }
+            if (VillageGardens.Covers(x, y)) return true;   // 꽃밭·텃밭 위에 장식이 겹치지 않게
             if (Exit.ContainsWithMargin(x, y, 1.5f)) return true;
             if ((x - SpawnX) * (x - SpawnX) + (y - SpawnY) * (y - SpawnY) < 4f) return true;
             return false;

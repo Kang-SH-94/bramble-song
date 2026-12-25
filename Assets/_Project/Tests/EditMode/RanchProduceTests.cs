@@ -90,6 +90,35 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void MorningGiftsTellWhoBroughtWhatAndAddUp()
+        {
+            // 아침 창이 보여 주는 "누가 왜"가 실제로 창고에 들어온 양과 같아야 한다. 동료도 가져온다(사용자 확정 12-26).
+            var s = new SaveData { Day = 3 };
+            s.SetLevel(BuildingId.Ranch, 1);
+            s.Ranch.Add(Mon(1, "turtle"));
+            var fed = Mon(2, "mole");
+            fed.LastFedDay = 3;
+            fed.IsVariant = true;
+            s.Ranch.Add(fed);
+            s.CompanionIds.Add(2);
+            var r = DayFlow.EndDay(s, new SeededRandom(1));
+            Assert.AreEqual(2, r.Gifts.Count, "동료도 가져온다");
+            var sum = new int[CraftMaterials.Count];
+            foreach (var g in r.Gifts)
+            {
+                sum[(int)g.Made.Main] += g.Made.MainAmount;
+                sum[(int)g.Made.Extra] += g.Made.ExtraAmount;
+            }
+            CollectionAssert.AreEqual(r.Produce, sum);
+            Assert.IsTrue(r.Gifts[1].Fed, "날짜가 넘어가기 전에 먹이를 센다");
+            Assert.IsTrue(r.Gifts[1].Brought(CraftMaterial.Stone));
+            Assert.IsFalse(r.Gifts[1].Brought(CraftMaterial.Wood), "덤 재료가 없으면 나무(기본값)로 세지 않는다");
+            var b = MorningReportRules.BonusOf(r.Gifts);
+            Assert.AreEqual(1, b.Fed);
+            Assert.AreEqual(1, b.Lumi);
+        }
+
+        [Test]
         public void HigherBuildingLevelsNeedRanchMaterials()
         {
             foreach (var b in VillageRules.VisibleBuildings)

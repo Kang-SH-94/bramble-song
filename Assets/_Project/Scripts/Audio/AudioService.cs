@@ -476,6 +476,17 @@ namespace BrambleSong.Audio
             return false;
         }
 
+        /// <summary>
+        /// 공연 갈래를 멈추되 메모리에는 남긴다. 연습할 부분을 고르며 같은 곡을 몇 번이고 다시 틀 때 쓴다(내렸다 다시 풀면 누를 때마다 1초쯤 기다린다).
+        /// 부른 쪽은 다 쓴 뒤 꼭 StopBandStems로 내린다.
+        /// </summary>
+        public static void HushBandStems()
+        {
+            var s = Get();
+            if (s == null) return;
+            for (int i = 0; i < s.bandStems.Length; i++) s.bandStems[i].Stop();
+        }
+
         /// <summary>공연 갈래를 모두 멈춘다.</summary>
         public static void StopBandStems()
         {

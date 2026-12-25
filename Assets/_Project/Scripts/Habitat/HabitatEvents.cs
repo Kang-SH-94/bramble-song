@@ -380,7 +380,7 @@ namespace BrambleSong
             {
                 lostActor.Moving = false;
                 if (d > 9f || ctrl.Phase != HabitatPhase.Explore) return;
-                if (!lostNoticed)
+                if (!lostNoticed && ctrl.FullyInView(lostActor.Body)) // 울음은 들려도, 설명은 몸이 화면에 다 보일 때
                 {
                     lostNoticed = true;
                     ctrl.SayAt(Hud.Format("event.lost.appear", "길 잃은 {0} 울고 있어요. 우는 가락과 같은 가락으로 대답해 볼까요?", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")), HabitatController.TopOf(lostActor));
@@ -621,7 +621,7 @@ namespace BrambleSong
             // 화면에 처음 보일 때 하늘에서 빛줄기가 내려와 박힌다(보이지 않는 곳에서 떨어지면 모른다, 작업 규칙: 보일 때 알림).
             if (!meteorSeen)
             {
-                if (meteorFallLeft <= 0 && ctrl.InView(StonePos, 1f))
+                if (meteorFallLeft <= 0 && ctrl.FullyInView(StonePos, 2f, 1.5f))
                 {
                     meteorFallLeft = MeteorFallSeconds;
                     meteorStreakFrom = StonePos + new Vector2(-6f, 9f);

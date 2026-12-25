@@ -50,7 +50,7 @@ namespace BrambleSong.UI
         private SongPreview preview;
         private string songName, songTags, songPicture, changeSong, recentTitle;
         private int difficulty = (int)BandDifficulty.Normal, lineup, noteSpeed = BandNoteSpeed.Normal, mods;
-        private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
+        private int keyPick; // BandChart.KeyPicks 번호(처음은 4키). 난이도와 따로다
         private readonly string[] recentNames = new string[RecentShown], recentPictures = new string[RecentShown], seatNames = new string[BandRules.MaxSeats], seatParts = new string[BandRules.MaxSeats];
         private readonly string[] difficultyNames = new string[BandChart.DifficultyCount], keyNames = new string[BandChart.KeyPicks.Length], switchNames = new string[1 + BandModifiers.All.Length];
         private string lineupName, speedName, startLabel, headSong, headDifficulty, headKeys, headSpeed, headHelp;
@@ -156,7 +156,7 @@ namespace BrambleSong.UI
             headHelp = Loc.Get("dev.bandtest.helpers");
             startLabel = Loc.Get("dev.bandtest.start");
             for (int i = 0; i < difficultyNames.Length; i++) difficultyNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
-            for (int i = 0; i < keyNames.Length; i++) keyNames[i] = BandChart.KeyPicks[i] == 0 ? Loc.Get("band.keymode.auto") : BandChart.KeyPicks[i] + Loc.Get("band.keys");
+            for (int i = 0; i < keyNames.Length; i++) keyNames[i] = BandChart.KeyPicks[i] + Loc.Get("band.keys");
             switchNames[0] = Loc.Get("dev.bandtest.auto");
             for (int i = 0; i < BandModifiers.All.Length; i++) switchNames[i + 1] = StagePanel.ModifierName(BandModifiers.All[i]);
             speedName = noteSpeed + "%";
@@ -376,7 +376,7 @@ namespace BrambleSong.UI
             save.BandKeyPick = BandChart.KeyPicks[keyPick]; // 키 수는 난이도와 따로(BandConcert가 저장 값을 읽는다)
             save.BandNoteSpeed = noteSpeed;
             concert.AutoPlay = autoPlay;
-            playing = concert.BeginPractice(song, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), false);
+            playing = concert.BeginPractice(song, (BandDifficulty)difficulty, mods, 0, BandPracticeRange.SecondsOf(s), false);
             if (!playing) { UiAudio.Play(UiSfx.Denied); return; }
             SongFinderRules.AddRecent(recents, song);
             TestMarks.Save(RecentKey, recents);
@@ -447,7 +447,7 @@ namespace BrambleSong.UI
         private void DrawSong(BandTestLayout o)
         {
             GladeGui.Head(o.SongHead.X, o.SongHead.Y, o.SongHead.W, headSong);
-            SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture, false);
+            SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture);
             GladeGui.Big(o.Name, songName, 20, UiSkin.Text);
             GladeGui.Fit(o.Tags, songTags, UiSkin.Dim, TextAnchor.MiddleLeft);
             if (Selected == RowSong) GladeGui.Focus(o.Change);
@@ -459,7 +459,7 @@ namespace BrambleSong.UI
                 var r = o.Recent[i];
                 var pic = new UiRect(r.X, r.Y, r.W, 46);
                 if (Selected == RowRecentFirst + i) GladeGui.Focus(pic);
-                SongPickerScreen.DrawPicture(GladeGui.Mount(pic), recentPictures[i], false);
+                SongPickerScreen.DrawPicture(GladeGui.Mount(pic), recentPictures[i]);
                 GladeGui.TwoLines(new UiRect(r.X - 2, pic.Bottom + 2, r.W + 4, 34), recentNames[i], UiSkin.Text);
             }
         }

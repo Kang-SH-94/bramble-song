@@ -178,9 +178,9 @@ namespace BrambleSong.Village
             if (!finished) return;
             // 끝까지 들었을 때만 궁합을 알린다. 이미 공연으로 찾은 궁합은 "잘 어울렸다"는 말만 한다.
             if (newlySpecial.Count > 0)
-                ctx.Toast(VillageText.Get("village.jam.special", "처음 듣는 곡이에요! 무대 창 궁합 탭에 특별 궁합 단서가 남았어요"));
+                ctx.Toast(VillageText.Get("village.jam.special", "처음 듣는 곡이에요! 무대 창 합주 보너스 탭에 특별 합주 보너스 단서가 남았어요"));
             else if (newlyHeard.Count > 0)
-                ctx.Toast(VillageText.Format("village.jam.hint", "잘 어울렸어요! 무대 창 궁합 탭에 힌트가 남았어요: {0}", ComboNames(newlyHeard)));
+                ctx.Toast(VillageText.Format("village.jam.hint", "잘 어울렸어요! 무대 창 합주 보너스 탭에 힌트가 남았어요: {0}", ComboNames(newlyHeard)));
             else if (plan.Combos.Count > 0)
                 ctx.Toast(VillageText.Format("village.jam.good", "잘 어울렸어요: {0}", ComboNames(plan.Combos)));
             else

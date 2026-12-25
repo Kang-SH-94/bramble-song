@@ -73,14 +73,6 @@ namespace BrambleSong.Logic
             }
         }
 
-        /// <summary>아직 못 연 노래(잠긴 채로 보여 준다).</summary>
-        public static void Locked(SaveData save, List<BandSongId> result)
-        {
-            result.Clear();
-            foreach (var id in BandSongBook.Order)
-                if (HasSound(id) && !BandSongBook.IsUnlocked(save, id)) result.Add(id);
-        }
-
         /// <summary>곡 길이(초).</summary>
         public static double Seconds(BandSongId id)
         {

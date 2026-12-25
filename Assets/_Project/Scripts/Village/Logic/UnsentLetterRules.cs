@@ -104,12 +104,12 @@ namespace BrambleSong.Logic
 
         // ---------- 자리 ----------
 
-        /// <summary>정류장에서 소소가 서는 자리, 살펴볼 시간표(표지판 앞).</summary>
-        public const float StopX = -8.4f, StopY = -9.5f, TimetableX = -10.7f, TimetableY = -9.4f;
+        /// <summary>정류장에서 소소가 서는 자리(표지판 왼쪽), 살펴볼 시간표(표지판 앞). 소소가 정류장 앞에 서면 머리 위 느낌표가 지붕과 겹친다.</summary>
+        public const float StopX = -11.95f, StopY = -9.3f, TimetableX = -10.7f, TimetableY = -9.4f;
         /// <summary>보리네 왼쪽 창 앞(창가 자리)과 살펴볼 의자. 정류장 바로 옆이라 "여기 앉으면 정류장이 보인다"가 맞고, 늘 있는 집이라 막힐 일이 없다.</summary>
-        public const float WindowX = -7.3f, WindowY = -9.5f, ChairX = -6.5f, ChairY = -9.3f;
-        /// <summary>마지막 저녁에 소소가 서는 자리: 우체통 왼쪽.</summary>
-        public const float PostX = -14.3f, PostY = -3.4f;
+        public const float WindowX = -6.9f, WindowY = -9.5f, ChairX = -6.5f, ChairY = -9.3f;
+        /// <summary>마지막 저녁에 소소가 서는 자리: 우체통 왼쪽. 손에 든 편지가 우체통에 닿지 않을 만큼 띄운다.</summary>
+        public const float PostX = -14.7f, PostY = -3.4f;
 
         /// <summary>이야기 때문에 소소가 제자리(광장)를 떠나 있으면 true와 그 자리.</summary>
         public static bool SosoAway(SaveData save, TimeSlot time, out float x, out float y)
@@ -132,6 +132,25 @@ namespace BrambleSong.Logic
             bool chair = scene == LetterScene.Chair;
             x = chair ? ChairX : TimetableX;
             y = chair ? ChairY : TimetableY;
+        }
+
+        /// <summary>
+        /// 살펴볼 물건의 느낌표 꼬리가 닿는 자리(세계 x, y). 시간표는 정류장 그림 왼쪽 버스 표지판의 가운데 위 끝이다:
+        /// 서서 살피는 자리 위에 띄웠더니 표지판 그림을 덮었다.
+        /// </summary>
+        public static void LookMarkAt(LetterScene scene, out float x, out float y)
+        {
+            LookAt(scene, out x, out y);
+            if (scene == LetterScene.Chair)
+            {
+                // 보리네 지붕 위 끝, 가운데. 창 바로 위에 두면 지붕과 벚나무에 묻힌다.
+                var house = VillageLayout.Houses[(int)NeighborId.Bori];
+                x = house.CenterX - 0.3f;
+                y = house.Y + 2.5f;
+                return;
+            }
+            x = VillageLayout.StopFoot.CenterX - 1.47f;
+            y = VillageLayout.StopFoot.Y + 2.3f;
         }
 
         // ---------- 이야기 수첩 ----------

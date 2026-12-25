@@ -77,6 +77,12 @@ namespace BrambleSong.Village
         /// <summary>창이 닫힐 때(Esc, E, 닫기 누름). 창 안에서 돌던 것(공연 소리 등)을 멈춘다.</summary>
         public virtual void OnClosed() { }
 
+        /// <summary>창이 열린 동안 매 프레임(키 읽기 등). 창 위에 다른 화면(곡 고르기, 도움말 카드)이 떠 있으면 부르지 않는다.</summary>
+        public virtual void Tick() { }
+
+        /// <summary>아래 줄 왼쪽(Esc 닫기 옆 빈 자리)에 이 창의 키 안내를 그린다. left·y는 화면 픽셀.</summary>
+        protected virtual void DrawFooterHints(float left, float y) { }
+
         /// <summary>내용에 맞춘 창 높이(화면 픽셀). 빈 곳이 크게 남지 않게 VillageScreen이 이 높이로 창을 잡는다.</summary>
         public float PreferredHeight(float width)
         {
@@ -179,6 +185,7 @@ namespace BrambleSong.Village
                 DrawContent(content);
             }
 
+            DrawFooterHints(area.x + (Pad + 4) * s, area.yMax - 21 * s);
             // 아래 줄: [Esc] 닫기 (눌러도 닫힌다)
             if (VillageGui.KeyHintRight(area.xMax - (Pad + 4) * s, area.yMax - 21 * s, "Esc", VillageText.Get("village.close_short", "닫기")))
                 closeRequested = true;

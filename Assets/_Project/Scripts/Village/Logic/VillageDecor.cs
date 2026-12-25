@@ -8,10 +8,13 @@ namespace BrambleSong.Logic
 {
     /// <summary>저장되지 않지만 그림 키와 짝이라 숫자를 직접 적는다.</summary>
     public enum DecorKind { Tree = 0, Rock = 1, Bush = 2, Flower = 3, Grass = 4, Well = 5, Lamp = 6, FlowerBed = 7, Peddler = 8,
-        // 새 화풍 마을(NewArtRules.VillageEnabled)에만 놓는 것: 큰 나무, 긴 의자, 화분, 생울타리, 텃밭
-        BigTree = 9, Bench = 10, Planter = 11, Hedge = 12, VegBed = 13,
+        // 새 화풍 마을(NewArtRules.VillageEnabled)에만 놓는 것: 큰 나무, 긴 의자 (11~13은 지운 화분·생울타리·텃밭 상자, 다시 쓰지 않는다)
+        BigTree = 9, Bench = 10,
         // 정류장 곁(12-23): 벚나무, 광장 게시판 옆 우체통
-        Cherry = 14, PostBox = 15 }
+        Cherry = 14, PostBox = 15,
+        // 꽃밭·텃밭(VillageGardens): 작은 덤불, 고사리, 꽃 네 색, 밭작물. 모두 밟고 지나간다
+        ShrubWhite = 16, ShrubPink = 17, Fern = 18, FlowerYellow = 19, FlowerPink = 20, FlowerWhite = 21, FlowerPurple = 22,
+        CropLeaf = 23, CropLettuce = 24, CropCabbage = 25 }
 
     public struct DecorItem
     {
@@ -58,7 +61,7 @@ namespace BrambleSong.Logic
         public static bool Blocks(DecorKind k)
         {
             return k == DecorKind.Tree || k == DecorKind.Rock || k == DecorKind.Well || k == DecorKind.Lamp || k == DecorKind.Peddler
-                || k == DecorKind.BigTree || k == DecorKind.Bench || k == DecorKind.Planter || k == DecorKind.Hedge
+                || k == DecorKind.BigTree || k == DecorKind.Bench
                 || k == DecorKind.Cherry || k == DecorKind.PostBox;
         }
 
@@ -74,11 +77,9 @@ namespace BrambleSong.Logic
                 case DecorKind.Peddler: return NeighborRules.BodyRadius;   // 떠돌이 상인: 이웃과 같은 사람 몸
                 case DecorKind.BigTree: return 0.5f;  // 굵은 줄기
                 case DecorKind.Bench: return 0.45f;
-                case DecorKind.Planter: return 0.35f;
                 case DecorKind.Cherry: return 0.35f;  // 어린 벚나무라 줄기가 가늘다
                 case DecorKind.PostBox: return 0.25f;
-                case DecorKind.Hedge: return 0.5f;    // 1칸짜리 조각을 이어 놓는다
-                default: return 0f;                   // 텃밭·꽃·풀은 땅에 납작해 밟고 지나간다
+                default: return 0f;                   // 작은 덤불·밭작물·꽃·풀은 밟고 지나간다
             }
         }
 

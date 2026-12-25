@@ -33,15 +33,15 @@ def multi(lines, width):
 RULES = [
     # 찾기 창(UI/FinderScreen.cs, 배치 UI/Logic/FinderLayout.cs): 오른쪽 칸 252 - 여백 16 = 236, 순서 단추 128, 아래 단추 260.
     # 찾기 칸은 가장 좁은 화면 960에서 408 - 아이콘·지우기 46. 카드는 네 열(곡) 약 155, 다섯 열(라비) 약 122.
-    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100), ("find.locked_", 236),
-    ("find.none", 600), ("find.key.", 130), ("find.clear", 130), ("find.listening", 380), ("find.mood.", 60), ("find.speed.", 80), ("find.length", 82),
-    ("find.how.", multi(6, 236)), ("find.how", 236), ("find.best", 236), ("find.labi.seat", 100), ("find.labi.", 220), ("find.sing.", 220), ("find.song.pick", 220),
+    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100),
+    ("find.none", 600), ("find.key.", 130), ("find.clear", 130), ("find.mood.", 60), ("find.speed.", 80), ("find.length", 82),
+    ("find.best", 236), ("find.labi.seat", 100), ("find.labi.", 220), ("find.sing.", 220), ("find.song.pick", 220),
     ("lang.name", 120),
     # 무대 창(Village/Panels/StagePanel.cs, 시안 mockups/stage-panel): 창 640 - 여백 20 - 굴림막대 16 = 내용 604.
     # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
     ("band.help", 600), ("band.sec.seats", 380), ("band.sec.song", 360), ("band.change", 84), ("band.recent", 300), ("band.seat.pick", 108), ("band.sec.mods", 360), ("band.sec.concert", 150),
-    ("band.seat.", 108), ("band.song.locked", 113), ("band.song.", 121),
-    ("band.diff.title", 300), ("band.diff.", 89), ("band.keymode.title", 300), ("band.keymode.", 89), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
+    ("band.seat.", 108), ("band.song.", 121),
+    ("band.diff.title", 300), ("band.diff.", 89), ("band.amount.", 89), ("band.keymode.title", 300), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
     ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
     ("band.reward.short", 180), ("band.reason.", 180), ("band.start", 165), ("band.preview", 165), ("band.style.preparing", 165),
     ("band.ranch.empty", 580), ("band.part.", 60),
@@ -51,12 +51,13 @@ RULES = [
     # 기록 탭
     ("band.weekly.title", 400), ("band.weekly.pick", 118), ("band.weekly.state_", 406), ("band.weekly.reward", 580), ("band.weekly.cond.", 580),
     ("band.records.title", 400), ("band.board.title", 400), ("band.board.empty", 580), ("band.board.score", 110), ("band.board.day", 120),
-    # 연습 탭: 반 칸 298(빠르기 버튼 셋 = 87, 반복 버튼 둘 = 135), 구간 칸 9개 = 61(표시 글은 두 칸 폭)
-    ("band.practice.help2", 600), ("band.practice.part_help", 580), ("band.practice.picked", 458),
-    ("band.practice.whole", 200), ("band.practice.speed_note", 278), ("band.practice.again_note", 278),
-    ("band.practice.again", 135), ("band.practice.once", 135), ("band.practice.from_mark", 120), ("band.practice.to_mark", 120),
-    ("band.practice.only_mark", 120), ("band.practice.calib_hint", 300), ("band.practice.calib_button", 200), ("band.practice.start", 187),
-    ("band.practice.step_", 250),
+    # 연습 탭(PracticeSection): 칸 제목 셋(반쪽 칸 296, 노트 속도 칸 145), 곡 막대 아래 단추 한 줄, 옮기기 줄 이름 50, 아래 키 안내
+    ("band.practice.step_song", 200), ("band.practice.step_part", 300), ("band.practice.step_speed", 145), ("band.practice.step_after", 280),
+    ("band.practice.listen", 90), ("band.practice.from_mark", 60), ("band.practice.to_mark", 60), ("band.practice.whole", 90),
+    ("band.practice.length", 200), ("band.practice.bar_help", multi(2, 585)), ("band.practice.no_notes", 585), ("band.practice.loading", 585),
+    ("band.practice.from", 50), ("band.practice.to", 50),
+    ("band.practice.again", 110), ("band.practice.once", 110), ("band.practice.calib_button", 90), ("band.practice.start", 150),
+    ("band.practice.key_", 105),
     # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120). 빠르기 버튼 다섯 = 약 114, 이름 뒤 " 150%" 자리를 빼서 72
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
     ("band.tone.", 116), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
@@ -72,7 +73,7 @@ RULES = [
     ("options.title", 680),
     ("options.keys.reset", TWO_COL_LABEL),
     ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
-    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
+    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, INNER)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
@@ -127,10 +128,20 @@ RULES = [
     ("village.workshop.upgrade", 84 - 8), ("village.workshop.grade_max", 300),
     ("instrument.grade.", 90),
 ("village.shop.instruments", 580),
+    # 아침 창(MorningReportWindow.cs): 왼쪽 칸 210, 오른쪽 칸 300(제목 270, 아래 글 두 줄 272)
+    ("band.result.band", 180), ("village.report.ranch_title", 160), ("village.report.hatched_title", 180), ("village.report.gifts_title", 270),
+    ("village.report.gifts_why", multi(2, 272)), ("village.report.bonus_", 130), ("village.report.bonus", 130), ("village.report.none", multi(4, 260)),
+    # 목장 "일 맡기기" 탭(WorkSection.cs): 왼쪽 칸 안 카드 338(그림 자리 빼고 256), 오른쪽 칸 236(카드 글 158)
+    ("ranch.work.energy_help", 590), ("ranch.work.energy", 110), ("ranch.work.tab", 68), ("ranch.work.stations", 200), ("ranch.work.build_title", 200),
+    ("ranch.work.slots", 320), ("ranch.work.next", 320), ("ranch.work.cost", 60), ("ranch.work.build", 58 - 8), ("ranch.work.short", 228),
+    ("ranch.work.carry_what", 228), ("ranch.work.song_what", 228), ("ranch.work.makes", 228), ("ranch.work.store", 90),
+    ("ranch.work.pick_hint", 216), ("ranch.work.pick", 216), ("ranch.work.none", multi(4, 216)), ("ranch.work.others", 216),
+    ("ranch.work.skill", 74), ("ranch.work.companion", 158), ("ranch.work.here", 158), ("ranch.work.busy", 158), ("ranch.work.free", 158),
+    ("ranch.work.st_", 185), ("ranch.work.", 110), ("village.reason.part", 580),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
-    ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
+    ("village.ranch.full_produce", 250), ("village.ranch.exp_gain", 90), ("village.ranch.grew", 240), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
     ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
     # 목장 저녁 연주 칸(RanchPanel.DrawSerenade): 제목 + 악기 버튼 셋(134, 아이콘 몫 14+12), 결과·설명은 온 줄(592 - 16).
     ("village.serenade.title", 96), ("village.serenade.button", 134 - 8 - 14 - 12),

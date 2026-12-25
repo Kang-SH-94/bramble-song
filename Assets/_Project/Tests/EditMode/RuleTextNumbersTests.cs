@@ -40,8 +40,8 @@ namespace BrambleSong.Tests
             yield return new Fact("calm.help", "8", CalmSession.HarmonyCombo, "어울림 시작 콤보");
             yield return new Fact("calm.g.countin", "4", GestureRules.AnswerCountInBeats, "대답 전 세는 박");
             yield return new Fact("band.board.title", "5", LocalBandLeaderboard.Keep, "내 순위표 칸 수");
-            yield return new Fact("tutorial.once.b_workshop", "1", BuildingRules.WorkshopLevelFor(Instrument.Drum), "북 만드는 공방 레벨");
-            yield return new Fact("tutorial.once.b_workshop", "2", BuildingRules.WorkshopLevelFor(Instrument.Harp), "하프 만드는 공방 레벨");
+            yield return new Fact("tutorial.once.b_workshop", "1", BuildingRules.WorkshopLevelFor(Instrument.Harp), "하프 만드는 공방 레벨");
+            yield return new Fact("tutorial.once.b_workshop", "2", BuildingRules.WorkshopLevelFor(Instrument.Drum), "북 만드는 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "2", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Electric), "전자 악기 소리 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "3", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Synth), "신시사이저 소리 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "4", BuildingRules.KeyCountFor(1), "악기 1단계 키 수");
@@ -82,7 +82,7 @@ namespace BrambleSong.Tests
             // "하루 1번"·"1일" 같은 하루 단위, 짝(두 마리), 두 배, 한 칸·한 마리 늘기는 규칙 값이 아니라 말의 단위다.
             { "village.ranch.row", new[] { "1" } }, { "level.src.concert", new[] { "1" } }, { "tame.result.produce", new[] { "1" } },
             { "village.board.swap_help", new[] { "1" } }, { "tutorial.once.b_board", new[] { "1" } }, { "tutorial.once.b_ranch", new[] { "1" } },
-            { "tutorial.once.b_cabin", new[] { "1" } }, { "tutorial.once.b_stage", new[] { "1" } }, { "band.practice.part_help", new[] { "1" } },
+            { "tutorial.once.b_cabin", new[] { "1" } }, { "tutorial.once.b_stage", new[] { "1" } }, { "band.practice.bar_help", new[] { "0.1" } }, { "band.practice.key_nudge", new[] { "0.1" } },
             { "item.companion_slot.desc", new[] { "1" } },
             { "building.nursery.effect.1", new[] { "2" } }, { "village.nursery.help", new[] { "2" } }, { "village.reason.not_pair", new[] { "2" } },
             { "neighbor.bori.build_nursery", new[] { "2" } }, { "tutorial.once.b_nursery", new[] { "2" } },

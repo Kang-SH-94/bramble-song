@@ -180,7 +180,8 @@ namespace BrambleSong.Village
             else if (ctx.Save.Ranch.Count == 0)
                 Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 라비를 달래 데려와요"));
             int newSongs = SongRules.PendingCraftCount(ctx.Save);
-            if (newSongs > 0)
+            // 마을 안내(VillageGuideRules)가 공방으로 이끄는 동안에는 같은 말을 알림으로 또 띄우지 않는다(한 번에 하나만).
+            if (newSongs > 0 && !(BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone) && !BrambleSong.Guide.Tutorial.Flow.GuideRunning)
                 Toast(ctx.Save.LevelOf(BuildingId.Workshop) > 0
                     ? VillageText.Format("village.toast.new_song", "서식지에서 들은 새 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요", newSongs)
                     : VillageText.Format("village.toast.new_song_build", "새 가락 {0}개를 들었어요. 악기 공방을 지으면 악보로 만들 수 있어요", newSongs));
@@ -223,6 +224,10 @@ namespace BrambleSong.Village
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
             foreach (var d in VillageLayout.Props)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) ? OrderStanding : OrderFlat);
+            // 꽃밭·텃밭: 집 벽 앞과 이랑에 서 있는 것이라 사람처럼 발밑 높이로 앞뒤를 정한다(흙은 땅 그림에 구워져 있다).
+            foreach (var d in VillageGardens.Plants)
+                Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, OrderStanding);
+            for (int i = 0; i < VillageGardens.Fences.Length; i += 4) PlaceGardenFence(i);
 
             // 울타리(마을·목장·두 길): 줄을 따라 1타일마다 땅에 박는다. 가로에 가까운 줄은 가로 그림, 세로에 가까운 줄은 세로 그림
             // (돌려 쓰지 않는다, 작업 규칙 10번). 마을 울타리는 비스듬히 굽어 조각이 계단처럼 이어진다(그림 재디자인 때 굽은 조각으로 바꾼다).
@@ -279,6 +284,15 @@ namespace BrambleSong.Village
                 if ((NeighborId)i == NeighborId.Soso) letter = NewLetterQuest(sr);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
+        }
+
+        /// <summary>텃밭 앞 낮은 울타리 한 줄(가로). 1타일 조각을 잇고 오른쪽 끝에 기둥을 세운다.</summary>
+        private void PlaceGardenFence(int i)
+        {
+            float x0 = VillageGardens.Fences[i], y = VillageGardens.Fences[i + 1], x1 = VillageGardens.Fences[i + 2];
+            int pieces = Mathf.Max(1, Mathf.RoundToInt(x1 - x0));
+            for (int k = 0; k < pieces; k++) Place("village.fence", x0 + (x1 - x0) * (k + 0.5f) / pieces, y, OrderStanding);
+            Place("village.fence.post", x1, y, OrderStanding);
         }
 
         /// <summary>새 화풍 울타리 한 줄: 줄 기울기에 맞춰 그린 조각(기둥 + 가로대)을 잇고, 줄 끝에 기둥을 하나 더 세운다.</summary>
@@ -401,6 +415,12 @@ namespace BrambleSong.Village
                     if (bubbleNeighbor == (int)NeighborId.Soso) bubbleNeighbor = -1;
                     questMarkWait = 0; // 느낌표를 바로 새 자리에 맞춘다
                     RefreshSolid();
+                },
+                StageShepherd = (x, y, away) =>
+                {
+                    if (walker == null) return;
+                    walker.Stage(x, y, away);
+                    foreach (var follower in monsterRoot.GetComponentsInChildren<CompanionFollower>()) follower.StandInLine(); // 장면마다 한 번뿐이라 찾아도 가볍다
                 },
                 Rewarded = reward =>
                 {
@@ -601,7 +621,8 @@ namespace BrambleSong.Village
                 // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
-                if (PlayInput.Back || PlayInput.Interact) ClosePanel();
+                if (PlayInput.Back || PlayInput.Interact) { ClosePanel(); return; }
+                if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
             }
 
@@ -809,20 +830,15 @@ namespace BrambleSong.Village
             {
                 // 살펴볼 물건에도 같은 느낌표를 띄워 어디를 볼지 알 수 있게 한다.
                 float lx, ly;
-                UnsentLetterRules.LookAt(look, out lx, out ly);
-                NeighborQuestMarker.Draw(view, s, lx, ly + LookMarkHeight);
+                UnsentLetterRules.LookMarkAt(look, out lx, out ly);
+                NeighborQuestMarker.Draw(view, s, lx, ly);
             }
             for (int i = 0; i < questMarks.Length; i++)
             {
                 if (!questMarks[i] || i == bubbleNeighbor) continue; // 말하는 동안에는 말풍선이 그 자리를 쓴다
-                float x, y;
-                PersonAt(i, out x, out y);
-                NeighborQuestMarker.Draw(view, s, x, people.HeadTop(i));
+                NeighborQuestMarker.Draw(view, s, people.HeadX(i), people.HeadTop(i));
             }
         }
-
-        /// <summary>살펴볼 물건 느낌표의 높이(발밑 자리에서 위로, 타일). 표지판 위 끝쯤이다.</summary>
-        private const float LookMarkHeight = 2.6f;
 
         /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
         private void UpdateBubble(float x, float y)
@@ -839,6 +855,9 @@ namespace BrambleSong.Village
         /// 이웃 머리 위 말풍선. 글은 칸 너비에서 줄을 바꾸고, 높이는 CalcHeight로 잰다(작업 규칙 2번: 길이가 바뀌는 글은 높이를 고정하지 않는다).
         /// 크기는 글이나 화면 배율이 바뀔 때만 잰다(OnGUI는 매 프레임 돈다).
         /// </summary>
+        /// <summary>머리 위 끝과 말풍선 사이(타일). 말풍선 꼬리가 들어갈 만큼.</summary>
+        private const float BubbleGap = 0.2f;
+
         private void DrawBubble(LowResView view, float s)
         {
             if (bubbleNeighbor < 0 || string.IsNullOrEmpty(bubbleText)) return;
@@ -851,10 +870,8 @@ namespace BrambleSong.Village
                 bubbleWidth = Mathf.Min(maxW, st.CalcSize(bubbleMeasure).x) + 2 * s;
                 bubbleHeight = Hud.TextHeight(bubbleText, st, bubbleWidth); // 그릴 때와 같은 줄 나눔으로 잰다
             }
-            float nx, ny;
-            PersonAt(bubbleNeighbor, out nx, out ny);
-            // 머리(24px = 1.5타일) 위로 띄운다. 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
-            Vector2 anchor = view.WorldToGui(new Vector3(nx, ny + 1.75f, 0));
+            // 그 이웃의 머리 한가운데 바로 위로 띄운다(키가 저마다 다르다). 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
+            Vector2 anchor = view.WorldToGui(new Vector3(people.HeadX(bubbleNeighbor), people.HeadTop(bubbleNeighbor) + BubbleGap, 0));
             var rect = view.ScreenRect;
             float w = Mathf.Round(bubbleWidth + 14 * s), h = Mathf.Round(bubbleHeight + 10 * s);
             float bx = Mathf.Clamp(anchor.x - w / 2, rect.x + 4 * s, rect.xMax - w - 4 * s);
@@ -990,8 +1007,7 @@ namespace BrambleSong.Village
                     plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
                     break;
                 case BoardSignKind.Both:
-                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", readyRequests)
-                        + " · " + VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
+                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.both", "끝낸 의뢰 {0} · 보상 {1}", readyRequests, readyRewards); // 짧게: 길면 게시판 밖 우체통까지 덮는다
                     break;
                 default:
                     plotSignTexts[(int)VillageSpot.Board] = null;
@@ -1064,6 +1080,10 @@ namespace BrambleSong.Village
                 float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 40 * s, 320 * s);
                 DexPanel.Draw(new Rect(view.x + (view.width - w) / 2, view.y + 30 * s, w, h), s);
             }
+            else if (morning.IsOpen)
+            {
+                // 아침 창이 "E 계속"을 보여 주는 동안 아래 행동 안내는 쉰다(같은 E 키가 두 곳에 떠 헷갈린 지적).
+            }
             else if (nearLook)
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), letter.LookPrompt, ClickAction.Interact);
@@ -1105,16 +1125,50 @@ namespace BrambleSong.Village
                 // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지). 이웃 얼굴과 느낌표 위로 비킨다.
                 people.Refresh(root.View, s, questMarks);
                 VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops, people);
+                DrawGuideMarker(root, s);
             }
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
                 float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
-                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 30 * s : 36 * s), tw, 22 * s);
+                // 창이 열려 있으면 화면 맨 아래 끝에 붙인다: 조금만 올라와도 창 아래 키 안내 줄(연습 탭의 옮기기·듣기 키)을 가린다.
+                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 23 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
                 Hud.Label(tr, currentToast, st);
             }
+        }
+
+        /// <summary>마을로 돌아온 뒤 안내가 가리키는 곳(목장·공방·출구·오두막)을 방향 표시로 보여 준다.</summary>
+        private void DrawGuideMarker(GameRoot root, float s)
+        {
+            if (!BrambleSong.Guide.Tutorial.Enabled) return;
+            var target = VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            if (target == VillageGuideTarget.None) return;
+            Vector2 at;
+            string label;
+            float lift = 0;
+            if (target == VillageGuideTarget.Exit)
+            {
+                // 출구 표지(VillageExitMarker)가 화면 안에서는 이미 화살표로 가리킨다. 그 표지 위에 겹치지 않게 띄운다.
+                at = new Vector2(VillageLayout.Exit.CenterX, VillageLayout.Exit.YMax + 1.6f);
+                label = exitMarkerText;
+                lift = 26 * s;
+            }
+            else
+            {
+                var spot = target == VillageGuideTarget.Ranch ? VillageSpot.Ranch : target == VillageGuideTarget.Workshop ? VillageSpot.Workshop : VillageSpot.Cabin;
+                var foot = VillageLayout.Footprint(spot);
+                float top = signTops[(int)spot];
+                at = new Vector2(foot.CenterX, float.IsNaN(top) ? foot.YMax : top);
+                label = target == VillageGuideTarget.Cabin ? VillageText.Get("village.cabin.name", "오두막")
+                    : VillageText.BuildingName(target == VillageGuideTarget.Ranch ? BuildingId.Ranch : BuildingId.Workshop);
+                if (plotSignTexts[(int)spot] != null) lift = 26 * s; // 건물 위 이름표를 덮지 않게
+            }
+            Vector2 p = walker.transform.position;
+            float hx, hy;
+            VillageGuideRules.Heading(p.x, at.x, at.y, out hx, out hy);
+            WayMarker.Draw(root.View, s, at, new Vector2(hx, hy), p, label, lift);
         }
 
         private readonly NextGoalHud nextGoal = new NextGoalHud();

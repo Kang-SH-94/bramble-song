@@ -52,12 +52,9 @@ namespace BrambleSong.Village
         private readonly string[] comboBonus = new string[BandRules.ComboCount];
         private ConcertResult check, canPlay;
         // 악단 탭 칸 제목·버튼 글(시안 mockups/stage-panel)
-        private string secSeats, secSong, secMods, secConcert, modLine, diffTitle;
+        private string secSeats, secSong, secMods, secConcert, modLine;
         private readonly string[] diffNames = new string[BandChart.DifficultyCount];
-        private readonly string[] diffSubs = new string[BandChart.DifficultyCount];
-        // 키 수 고르기(난이도와 따로): BandChart.KeyPicks 순서 = 난이도대로 · 4키 · 6키 · 8키
-        private readonly string[] keyPickLabels = new string[BandChart.KeyPicks.Length];
-        private string keyTitle;
+        private readonly StageNotePicks picks = new StageNotePicks(); // 노트 양·키 수 고르기 칸
         private readonly string[] modNames = new string[5];
         private readonly string[] modBonus = new string[5];
         // 오른쪽 공연 칸
@@ -72,7 +69,7 @@ namespace BrambleSong.Village
         private string weeklyTitle, weeklyTarget, weeklyCond, weeklyReward, weeklyState, weeklyPickLabel, recordsTitle;
         private bool weeklyDone;
         private readonly string[] recordSongNames = new string[BandSongBook.Order.Length];
-        private readonly bool[] recordOpen = new bool[BandSongBook.Order.Length];
+        private int recordCount; // 기록 표의 줄 수 = 열린 곡 수. 안 열린 곡은 이름도 개수도 보여 주지 않는다(사용자 결정)
         private readonly string[,] recordCells = new string[BandSongBook.Order.Length, BandChart.DifficultyCount];
         private readonly int[,] recordRank = new int[BandSongBook.Order.Length, BandChart.DifficultyCount]; // -1 = 기록 없음
         private string boardTitle, boardEmpty;
@@ -83,17 +80,9 @@ namespace BrambleSong.Village
         private readonly string[] boardMods = new string[LocalBandLeaderboard.Keep];
         private int boardCount;
         private readonly List<BandBoardEntry> boardList = new List<BandBoardEntry>();
-        // 연습 탭
-        private const int MaxCells = 20; // 칸 이름 자리 수. 칸 수는 BandPractice.CellCount(긴 곡은 네 마디가 한 칸, 지금 가장 긴 곡은 13칸)
-        private readonly string[] barLabels = new string[MaxCells];
-        // 노트가 내려오는 속도(악단 탭 단추 글, 연습 탭 지금 값)
+        // 노트가 내려오는 속도(악단 탭 단추 글)
         private readonly string[] noteSpeedLabels = new string[BandNoteSpeed.Steps.Length];
-        private string noteSpeedTitle, noteSpeedNow;
-        private string practiceHelp, practiceStepSong, practiceSongName, practiceDiffPill, practiceModPill, practiceChange,
-            practiceStepPart, practicePartHelp, practiceFromMark, practiceToMark, practiceOnlyMark, practicePicked, practiceWhole,
-            practiceStepSpeed, practiceSpeedNote, practiceStepAfter, practiceLoopNote, practiceCalibHint,
-            loopOnLabel, loopOffLabel, practiceStartLabel, calibrateLabel;
-        private int practiceCells;
+        private string noteSpeedTitle;
         // 꾸미기 탭: 파트마다 이 파트를 맡은 라비(없으면 null = 무대 반주).
         private readonly string[] stylePartNames = new string[BandRules.PartCount];
         private readonly string[] styleWho = new string[BandRules.PartCount];
@@ -107,6 +96,7 @@ namespace BrambleSong.Village
             building = new BuildingSection(ctx, BuildingId.Stage);
             this.player = player;
             this.concert = concert;
+            practice = new PracticeSection(this, ctx, player);
         }
 
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
@@ -121,17 +111,44 @@ namespace BrambleSong.Village
             get
             {
                 if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return null;
-                return new[]
-                {
-                    VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("band.tab.records", "기록"), VillageText.Get("band.tab.practice", "연습"),
-                    VillageText.Get("band.tab.style", "꾸미기"), VillageText.Get("band.tab.frame", "테두리"), VillageText.Get("village.tab.building", "건물"),
-                };
+                if (tabNames == null) tabNames = new string[Pages.Length]; // 매 그리기마다 배열을 새로 만들지 않게 한 번만
+                for (int i = 0; i < Pages.Length; i++) tabNames[i] = PageName(Pages[i]);
+                return tabNames;
             }
         }
 
         private readonly FrameSection frames = new FrameSection();
+        private readonly PracticeSection practice;
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 6; } }
+        // 탭이 보여 주는 쪽. 탭 번호를 코드에 바로 쓰지 않는다: 탭을 숨기거나 순서를 바꿔도 다른 탭이 밀리지 않게.
+        private enum Page { Band, Combos, Records, Practice, Style, Frame, Building }
+
+        private static readonly Page[] Pages = BandSongStyleRules.EnabledByDefault
+            ? new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Style, Page.Frame, Page.Building }
+            : new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Frame, Page.Building };
+        private string[] tabNames;
+
+        private static string PageName(Page p)
+        {
+            switch (p)
+            {
+                case Page.Band: return VillageText.Get("band.tab.band", "악단");
+                case Page.Combos: return VillageText.Get("band.tab.combos", "합주 보너스");
+                case Page.Records: return VillageText.Get("band.tab.records", "기록");
+                case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
+                case Page.Style: return VillageText.Get("band.tab.style", "꾸미기");
+                case Page.Frame: return VillageText.Get("band.tab.frame", "테두리");
+                default: return VillageText.Get("village.tab.building", "건물");
+            }
+        }
+
+        /// <summary>지금 보이는 쪽. 무대를 짓기 전에는 탭 없이 건물 쪽만 있다.</summary>
+        private Page Shown
+        {
+            get { return Ctx.Save.LevelOf(BuildingId.Stage) <= 0 ? Page.Building : Pages[Mathf.Clamp(Tab, 0, Pages.Length - 1)]; }
+        }
+
+        private bool ShowsBuilding { get { return Shown == Page.Building; } }
 
         public override void Open()
         {
@@ -139,18 +156,20 @@ namespace BrambleSong.Village
             stamp = int.MinValue;
             openedAt = Time.unscaledTime;
             frames.Open();
+            practice.Open();
             BandRules.Normalize(Ctx.Save);
         }
 
         /// <summary>창을 닫으면 미리 듣기도 멈춘다(창 밖에서 소리만 남지 않게). 공연(리듬 놀이)은 공연 화면이 따로 맡는다.</summary>
         public override void OnClosed()
         {
-            if (player != null && player.Playing) player.Stop();
+            practice.Leave();
+            if (player != null) player.Stop();
             frames.Close();
             PictureCache.ReleaseAll(); // 곡·라비 큰 그림은 창을 닫으면 메모리에서 내린다
         }
 
-        private BandDifficulty SelectedDifficulty
+        internal BandDifficulty SelectedDifficulty
         {
             get
             {
@@ -165,7 +184,7 @@ namespace BrambleSong.Village
         private string versionTitle;
         private float VersionH { get { return versionIds.Count > 0 ? KeySecH + InnerGap : 0; } }
 
-        private BandSongId SelectedSong
+        internal BandSongId SelectedSong
         {
             get
             {
@@ -185,7 +204,6 @@ namespace BrambleSong.Village
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
             for (int i = 0; i < save.BandSeats.Count; i++) now = now * 31 + save.BandSeats[i];
             now = (now * 31 + save.JamHints.Count) * 31 + save.RanchJamDay; // 목장 합주 힌트가 늘거나 바뀌면 다시 만든다
-            now = ((now * 31 + save.BandPracticeFrom) * 31 + save.BandPracticeTo) * 31 + (save.BandPracticeLoop ? 1 : 0);
             now = now * 31 + BandSongStyleRules.MutedMask(save, (BandSongId)save.BandSong); // 꾸미기를 바꾸면 다시 만든다
             for (int p = 0; p < BandRules.PartCount; p++) now = now * 7 + BandSongStyleRules.Tone(save, (BandSongId)save.BandSong, (BandPart)p);
             foreach (int r in save.BandRecents) now = now * 31 + r; // 공연하고 돌아오면 최근 곡 단추를 다시 만든다
@@ -201,20 +219,13 @@ namespace BrambleSong.Village
             canPlay = BandRules.CanPlay(save, song);
             var diff = SelectedDifficulty;
             string keys = VillageText.Get("band.keys", "키");
-            for (int i = 0; i < BandChart.DifficultyCount; i++)
-            {
-                var rec = BandRecords.Find(save, song, (BandDifficulty)i);
-                diffNames[i] = DifficultyName((BandDifficulty)i);
-                string k = BandChart.KeyCount((BandDifficulty)i, save.BandKeyPick) + keys;
-                diffSubs[i] = rec != null && rec.Plays > 0 && rec.BestScore > 0
-                    ? VillageText.Format("band.diff.sub_best", "{0} · {1}", k, BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""))
-                    : k;
-            }
+            picks.Refresh(save, song);
+            for (int i = 0; i < BandChart.DifficultyCount; i++) diffNames[i] = DifficultyName((BandDifficulty)i);
             // 오른쪽 공연 칸: 고른 곡·난이도, 켠 도전, 내 최고 기록(두 줄)
-            concertSongLine = SongName(song) + " · " + DifficultyName(diff) + " " + BandChart.KeyCount(diff, save.BandKeyPick) + keys;
+            concertSongLine = SongName(song) + " · " + DifficultyName(diff) + " · " + BandChart.PickedKeys(save.BandKeyPick) + keys;
             string modTag = ModifierTag(save.BandModifierPick);
             concertModLine = modTag.Length == 0 ? VillageText.Get("band.concert.no_mod", "도전 없음")
-                : VillageText.Get("band.mod.title", "도전") + ":" + modTag.Substring(2); // 앞의 " ·" 떼고 "도전: 빠르게 · 거울"
+                : VillageText.Get("band.mod.title", "도전") + ": " + modTag.Substring(3).Replace(" · ", ", "); // "도전: 거울, 놓치면 끝". 줄이 바뀔 때 가운뎃점이 줄 앞에 오지 않게 쉼표로
             bestTitle = VillageText.Get("band.concert.best", "내 최고 기록");
             var best = BandRecords.Find(save, song, diff);
             if (best != null && best.BestScore > 0)
@@ -231,19 +242,14 @@ namespace BrambleSong.Village
             previewLabel = VillageText.Get("band.preview", "미리 듣기");
             stopPreviewLabel = VillageText.Get("band.preview.stop", "듣기 멈추기");
             startLabel = VillageText.Get("band.start", "공연 시작");
-            diffTitle = VillageText.Get("band.diff.title", "난이도");
-            keyTitle = VillageText.Get("band.keymode.title", "키 수 · 노트 양은 난이도가 정해요");
-            for (int i = 0; i < BandChart.KeyPicks.Length; i++)
-                keyPickLabels[i] = BandChart.KeyPicks[i] == 0 ? VillageText.Get("band.keymode.auto", "난이도대로") : BandChart.KeyPicks[i] + keys;
             noteSpeedTitle = VillageText.Get("band.notespeed.title", "노트 속도 · 노래 빠르기는 그대로예요");
             for (int i = 0; i < BandNoteSpeed.Steps.Length; i++) noteSpeedLabels[i] = BandNoteSpeed.Steps[i] + "%";
-            noteSpeedNow = BandNoteSpeed.Clamp(save.BandNoteSpeed) + "%";
             secSeats = VillageText.Get("band.sec.seats", "무대 자리 · 눌러서 라비를 골라요");
             secMods = VillageText.Get("band.sec.mods", "도전 · 켤수록 보상이 늘어요");
             secConcert = VillageText.Get("band.sec.concert", "공연");
-            concertComboTitle = VillageText.Get("band.concert.combo", "지금 궁합");
+            concertComboTitle = VillageText.Get("band.concert.combo", "지금 합주 보너스");
             concertNoCombo = VillageText.Get("band.concert.no_combo", "없어요 · 파트를 섞어 세워 봐요");
-            comboListTitle = VillageText.Get("band.combo.list", "궁합 목록");
+            comboListTitle = VillageText.Get("band.combo.list", "합주 보너스 목록");
             comboActiveLabel = VillageText.Get("band.combo.active", "지금 켜짐");
             for (int i = 0; i < BandModifiers.All.Length; i++)
             {
@@ -263,7 +269,7 @@ namespace BrambleSong.Village
             foreach (var v in versionIds) versionLabels.Add(LanguageName(BandSongVersions.LanguageOf(v).Value));
 
             RebuildStyle(save, song);
-            helpText = VillageText.Get("band.help", "라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요");
+            helpText = VillageText.Get("band.help", "라비를 세워야 공연할 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요");
             pickLabi = VillageText.Get("band.seat.pick", "라비 고르기");
             for (int i = 0; i < BandRules.MaxSeats; i++)
             {
@@ -311,7 +317,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < combos.Count && i < comboPills.Length; i++)
                 comboPills[comboPillCount++] = ComboName(combos[i]) + " +" + Mathf.RoundToInt((float)(BandRules.ComboBonus(combos[i]) * 100)) + "%";
 
-            int coins = ShepherdLevelRules.ScaleIncome(BandRules.PreviewCoins(members, combos), ShepherdLevelRules.Level(Ctx.Save)); // 공연 때 받는 값과 같게 레벨 배율을 곱한다
+            int coins = BandRecords.ExpectedCoins(save, members, combos, diff, mods); // 난이도·켠 도전·목동 레벨까지 넣은, 실제로 받을 값
             concertReason = canPlay == ConcertResult.Played ? null : ConcertReason(canPlay);
             if (check == ConcertResult.AlreadyPlayed)
             {
@@ -321,13 +327,14 @@ namespace BrambleSong.Village
             else
             {
                 rewardLine1 = VillageText.Format("band.reward.short", "오늘 보상 약 +{0}멜", coins);
-                rewardLine2 = VillageText.Get("band.reward.short2", "랭크·난이도가 높으면 더 받아요");
+                rewardLine2 = mods == 0
+                    ? VillageText.Get("band.reward.short2", "랭크·난이도가 높으면 더 받아요")
+                    : VillageText.Format("band.reward.with_mods", "도전 ×{0}까지 넣은 값이에요", BandModifiers.Multiplier(mods).ToString("0.00"));
             }
             RebuildRecords(save);
-            RebuildPractice(save, song, diff);
 
             hintFitWidth = -1; // 힌트가 바뀌었을 수 있으니 다음 그리기에서 다시 맞춘다
-            comboCount = VillageText.Format("band.combo.found", "찾은 궁합 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
+            comboCount = VillageText.Format("band.combo.found", "찾은 합주 보너스 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
             for (int i = 0; i < BandRules.ComboCount; i++)
             {
                 var c = (BandCombo)i;
@@ -359,7 +366,7 @@ namespace BrambleSong.Village
 
         // ---------- 악단 탭 배치(논리 픽셀). 시안 mockups/stage-panel/stage-band.png ----------
         // 구역마다 제목 붙은 칸: 무대 자리 / 고른 곡 / 난이도 / 키 수 / 노트 속도 / 도전 / (오른쪽) 공연. 칸 사이는 SecGap.
-        private const float HelpH = 24, SeatSecH = 82, SecGap = 14, InnerGap = 12, DiffSecH = 50, KeySecH = 38, ModSecH = 64, SongSecH = 110;
+        private const float HelpH = 24, SeatSecH = 82, SecGap = 14, InnerGap = 12, DiffSecH = StageNotePicks.AmountHeight, KeySecH = StageNotePicks.KeysHeight, ModSecH = 64, SongSecH = 110;
         private const float ConcertColW = 196;
         private float LeftColumnH { get { return SongSecH + InnerGap + VersionH + DiffSecH + InnerGap + KeySecH + InnerGap + KeySecH + InnerGap + ModSecH; } }
         private float BandTabHeight() { return 2 + HelpH + SeatSecH + SecGap + LeftColumnH + 6; }
@@ -369,11 +376,11 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return CombosHeight() * s;
-            if (Tab == 2) return RecordsHeight() * s;
-            if (Tab == 3) return PracticeHeight() * s;
-            if (Tab == 4) return StyleHeight() * s;
-            if (Tab == 5) return FrameSection.Height * s;
+            if (Shown == Page.Combos) return CombosHeight() * s;
+            if (Shown == Page.Records) return RecordsHeight() * s;
+            if (Shown == Page.Practice) return PracticeSection.Height * s;
+            if (Shown == Page.Style) return StyleHeight() * s;
+            if (Shown == Page.Frame) return FrameSection.Height * s;
             return BandTabHeight() * s;
         }
 
@@ -401,17 +408,30 @@ namespace BrambleSong.Village
             ui.Push(new BrambleSong.UI.CalibrationScreen());
         }
 
+        public override void Tick()
+        {
+            if (ShowsPractice) practice.Tick();
+        }
+
+        protected override void DrawFooterHints(float left, float y)
+        {
+            if (ShowsPractice) practice.DrawFooterHints(left, y);
+        }
+
+        private bool ShowsPractice { get { return Shown == Page.Practice; } }
+
         protected override void DrawContent(Rect r)
         {
+            if (!ShowsPractice) practice.Leave(); // 다른 탭으로 갔으면 듣던 곡을 내린다(이미 떠났으면 아무 일도 안 한다)
             MaybeAskCalibration();
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
-            if (Tab == 1) { DrawCombos(r); return; }
-            if (Tab == 2) { DrawRecords(r); return; }
-            if (Tab == 3) { DrawPractice(r); return; }
-            if (Tab == 4) { DrawStyle(r); return; }
-            if (Tab == 5) { frames.Draw(r, Ctx); return; }
+            if (Shown == Page.Combos) { DrawCombos(r); return; }
+            if (Shown == Page.Records) { DrawRecords(r); return; }
+            if (Shown == Page.Practice) { practice.Draw(r); return; }
+            if (Shown == Page.Style) { DrawStyle(r); return; }
+            if (Shown == Page.Frame) { frames.Draw(r, Ctx); return; }
             DrawBand(r);
         }
 
@@ -490,36 +510,10 @@ namespace BrambleSong.Village
                 y += VersionH * s;
             }
 
-            // 난이도: 쉬움 초록 · 보통 파랑 · 어려움 주황 · 마스터 보라. 아랫줄에 키 수와 최고 랭크.
-            StageGui.Section(new Rect(x, y, lw, DiffSecH * s), diffTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.keyboard");
-            float dw = (lw - 16 * s - 3 * 4 * s) / BandChart.DifficultyCount;
-            var pickedDiff = SelectedDifficulty;
-            for (int i = 0; i < BandChart.DifficultyCount; i++)
-            {
-                var br = new Rect(x + 8 * s + i * (dw + 4 * s), y + 10 * s, dw, 32 * s);
-                if (StageGui.Colored(br, diffNames[i], diffSubs[i], UiSkin.DifficultyColors[i], (int)pickedDiff == i, !playing))
-                {
-                    save.BandDifficultyPick = i;
-                    AudioService.PlaySfx(SoundKeys.UiToggle);
-                    Ctx.Commit();
-                }
-            }
+            // 노트 양(난이도)과 키 수: 서로 따로 고른다. 그리기는 연습 탭과 같이 쓴다(StageNotePicks).
+            if (picks.DrawAmount(new Rect(x, y, lw, StageNotePicks.AmountHeight * s), save, !playing)) Ctx.Commit();
             y += (DiffSecH + InnerGap) * s;
-
-            // 키 수: 난이도와 따로 고른다(4키만 하고 싶은 사람도 노트 양은 올릴 수 있게, 사용자 요청). 고른 것 = 금빛.
-            StageGui.Section(new Rect(x, y, lw, KeySecH * s), keyTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.keyboard");
-            float kw = (lw - 16 * s - 4 * s * (BandChart.KeyPicks.Length - 1)) / BandChart.KeyPicks.Length;
-            for (int i = 0; i < BandChart.KeyPicks.Length; i++)
-            {
-                var br = new Rect(x + 8 * s + i * (kw + 4 * s), y + 10 * s, kw, 21 * s);
-                var look = save.BandKeyPick == BandChart.KeyPicks[i] ? StageGui.Look.Selected : StageGui.Look.Normal;
-                if (StageGui.Button(br, keyPickLabels[i], look, !playing))
-                {
-                    save.BandKeyPick = BandChart.KeyPicks[i];
-                    AudioService.PlaySfx(SoundKeys.UiToggle);
-                    Ctx.Commit();
-                }
-            }
+            if (picks.DrawKeys(new Rect(x, y, lw, StageNotePicks.KeysHeight * s), save, !playing)) Ctx.Commit();
             y += (KeySecH + InnerGap) * s;
 
             // 노트 속도: 노트가 내려오는 빠르기만 바꾼다(노래·박·기록은 그대로). 모든 곡에 같은 값.
@@ -549,7 +543,7 @@ namespace BrambleSong.Village
                 }
             }
             VillageGui.Label(new Rect(x + 10 * s, y + 44 * s, lw - 20 * s, 14 * s), modLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlumText);
+                save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlum);
 
             DrawConcertColumn(new Rect(rx, top, rw, LeftColumnH * s), playing);
         }
@@ -591,7 +585,7 @@ namespace BrambleSong.Village
             Ctx.Commit();
         }
 
-        private void OpenSongPicker()
+        internal void OpenSongPicker()
         {
             var ui = BrambleSong.UI.UiRoot.Instance;
             if (ui == null) return;
@@ -625,9 +619,10 @@ namespace BrambleSong.Village
             float y = c.y + 10 * s;
             VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertSongLine, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             y += 14 * s;
-            VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertModLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                Ctx.Save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlumText);
-            y += 18 * s;
+            // 도전을 여러 개 켜면 한 줄에 안 들어가므로 높이를 재서 아래를 내린다(이 칸은 "공연 시작" 위에 빈 자리가 넉넉하다).
+            float mh = Mathf.Max(14 * s, Hud.TextHeight(concertModLine, Hud.Style(VillageGui.BodySize, TextAnchor.UpperLeft), iw));
+            VillageGui.Wrapped(new Rect(ix, y, iw, mh), concertModLine, Ctx.Save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlum);
+            y += mh + 4 * s;
             StageGui.Divider(c.x + 6 * s, y, c.width - 12 * s);
             y += 5 * s;
             VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertComboTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
@@ -732,7 +727,7 @@ namespace BrambleSong.Village
                     specialClues[i] = VillageText.Format("band.combo.jam_hint", "목장 합주에서 들었어요: {0}", pair);
                 else specialClues[i] = VillageText.Get(sp.NameKey + ".riddle", "");
             }
-            specialCount = VillageText.Format("band.special.found", "특별 궁합 {0}/{1}", found, BandSongUnlocks.Special.Length);
+            specialCount = VillageText.Format("band.special.found", "특별 합주 보너스 {0}/{1}", found, BandSongUnlocks.Special.Length);
         }
 
         private static string SpeciesList(string[] species)
@@ -823,8 +818,7 @@ namespace BrambleSong.Village
             if (changed) Ctx.Commit(); // 처음 본 의뢰를 저장에 적어 두어 주 중간에 바뀌지 않게
             weeklyDone = w.Done;
             weeklyTitle = VillageText.Format("band.weekly.title", "이번 주 공연 의뢰 · {0}일 남음", BandWeeklyRules.DaysLeft(save.Day));
-            weeklyTarget = SongName((BandSongId)w.Song) + " · " + DifficultyName((BandDifficulty)w.Difficulty) + " "
-                + BandChart.KeyCount((BandDifficulty)w.Difficulty, save.BandKeyPick) + VillageText.Get("band.keys", "키");
+            weeklyTarget = SongName((BandSongId)w.Song) + " · " + DifficultyName((BandDifficulty)w.Difficulty); // 키 수는 의뢰 조건이 아니라 적지 않는다
             weeklyCond = WeeklyConditionText(w);
             weeklyReward = VillageText.Format("band.weekly.reward", "보상: +{0}멜 · 송곳니 +{1} · 무대 라비의 금빛 기운 알", BandWeeklyRules.RewardCoins(w, Ctx.Save), BandWeeklyRules.FangReward);
             weeklyState = w.Done ? VillageText.Get("band.weekly.state_done", "이번 주 의뢰를 깼어요! 다음 주에 새 의뢰가 와요")
@@ -854,12 +848,13 @@ namespace BrambleSong.Village
                     boardMods[i] = tag.Length > 3 ? tag.Substring(3) : tag; // 앞의 " · " 떼기
                 }
             }
-            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            recordCount = 0;
+            foreach (var song0 in BandSongBook.Order)
             {
-                var id = BandSongBook.Order[i];
-                recordOpen[i] = BandSongBook.IsUnlocked(save, id);
-                if (recordOpen[i]) id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current); // 기록은 버전마다 따로: 고른 버전을 보여 준다
-                recordSongNames[i] = recordOpen[i] ? SongName(id) : LockedLabel(save, id);
+                if (!BandSongBook.IsUnlocked(save, song0)) continue;
+                int i = recordCount++;
+                var id = BandSongVersions.Ensure(save, song0, BrambleSong.Localization.Loc.Current); // 기록은 버전마다 따로: 고른 버전을 보여 준다
+                recordSongNames[i] = SongName(id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
                     var rec = BandRecords.Find(save, id, (BandDifficulty)d);
@@ -879,7 +874,7 @@ namespace BrambleSong.Village
                 case BandWeeklyCondition.WithoutPart:
                     return VillageText.Format("band.weekly.cond.without", "조건: {0} 파트 없이 A 이상", PartName((BandPart)w.Param));
                 case BandWeeklyCondition.WithCombo:
-                    return VillageText.Format("band.weekly.cond.combo", "조건: 궁합 '{0}'을 이루고 A 이상", ComboName((BandCombo)w.Param));
+                    return VillageText.Format("band.weekly.cond.combo", "조건: 합주 보너스 '{0}' 이루고 A 이상", ComboName((BandCombo)w.Param));
                 case BandWeeklyCondition.WithModifier:
                     return VillageText.Format("band.weekly.cond.mod", "조건: 도전 '{0}'을 켜고 A 이상", ModifierName((BandModifier)w.Param));
                 default:
@@ -889,7 +884,7 @@ namespace BrambleSong.Village
 
         // ---------- 기록 탭(시안 stage-records.png): 주간 의뢰 / 곡별 최고 랭크 표 / 내 순위표 ----------
         private const float WeeklySecH = 84, RecordRowH = 22;
-        private static float RecordSecH { get { return 10 + 18 + BandSongBook.Order.Length * RecordRowH + 4; } }
+        private float RecordSecH { get { return 10 + 18 + recordCount * RecordRowH + 4; } }
         private float BoardSecH { get { return 10 + Mathf.Max(1, boardCount) * 24 + 2; } }
 
         /// <summary>기록 탭 높이(논리 픽셀). 칸을 더할 때 여기만 늘린다.</summary>
@@ -930,18 +925,12 @@ namespace BrambleSong.Village
                 Hud.Fill(hr, UiSkin.Soft(col));
                 VillageGui.Label(hr, diffNames[d], VillageGui.BodySize, TextAnchor.MiddleCenter, false, UiSkin.Deep(col));
             }
-            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            for (int i = 0; i < recordCount; i++)
             {
                 float ry = y + 28 * s + i * RecordRowH * s;
                 if (i % 2 == 0) Hud.Fill(new Rect(x + 6 * s, ry, w - 12 * s, (RecordRowH - 2) * s), UiSkin.NoteFill);
                 float nx = x + 14 * s;
-                if (!recordOpen[i])
-                {
-                    StageGui.Lock(nx, ry + 6 * s, 1, UiSkin.RoleLockText);
-                    nx += 10 * s;
-                }
-                VillageGui.Label(new Rect(nx, ry, hx - nx - 4 * s, (RecordRowH - 2) * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                    recordOpen[i] ? VillageGui.Ink : UiSkin.RoleLockText);
+                VillageGui.Label(new Rect(nx, ry, hx - nx - 4 * s, (RecordRowH - 2) * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Ink);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
                     float cx = hx + d * cw + cw / 2;
@@ -988,155 +977,6 @@ namespace BrambleSong.Village
         private static readonly string[] StepNums = { "1", "2", "3", "4", "5" };
 
         // ---------- 연습 탭 ----------
-
-        private void RebuildPractice(SaveData save, BandSongId songId, BandDifficulty diff)
-        {
-            var song = BandSongBook.Get(songId);
-            int cells = Mathf.Min(MaxCells, BandPractice.CellCount(song));
-            practiceCells = cells;
-            int from = save.BandPracticeFrom, to = save.BandPracticeTo;
-            BandPractice.ClampRange(song, ref from, ref to);
-            practiceHelp = VillageText.Get("band.practice.help2", "곡에서 어려운 부분만 골라 되풀이해 연습해요. 점수와 보상은 없어요");
-            practiceStepSong = VillageText.Get("band.practice.step_song", "연습할 곡");
-            practiceSongName = SongName(songId);
-            practiceDiffPill = DifficultyName(diff) + " " + BandChart.KeyCount(diff, save.BandKeyPick) + VillageText.Get("band.keys", "키");
-            string modTag = ModifierTag(save.BandModifierPick);
-            practiceModPill = modTag.Length == 0 ? null : modTag.Substring(3);
-            practiceChange = VillageText.Get("band.change", "곡 바꾸기");
-            practiceStepPart = VillageText.Get("band.practice.step_part", "연습할 부분");
-            practicePartHelp = VillageText.Format("band.practice.part_help", "곡을 {0}칸으로 나눴어요. 한 칸을 누르면 그 칸만, 다른 칸을 또 누르면 그 사이를 모두 연습해요", cells);
-            practiceFromMark = VillageText.Get("band.practice.from_mark", "여기부터");
-            practiceToMark = VillageText.Get("band.practice.to_mark", "여기까지");
-            practiceOnlyMark = VillageText.Get("band.practice.only_mark", "이 칸만");
-            from = BandPractice.CellOf(song, from); // 여기부터는 칸 번호(화면 글은 모두 칸으로 센다)
-            to = BandPractice.CellOf(song, to);
-            practicePicked = from == to
-                ? VillageText.Format("band.practice.picked_one", "{0}번 칸만 연습해요 (곡 {1}칸 중)", from, cells)
-                : VillageText.Format("band.practice.picked", "{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)", from, to, cells, to - from + 1);
-            practiceWhole = VillageText.Get("band.practice.whole", "곡 전체");
-            practiceStepSpeed = VillageText.Get("band.practice.step_speed", "노트 속도");
-            practiceSpeedNote = VillageText.Get("band.practice.speed_note", "악단 탭의 노트 속도와 같은 값이에요");
-            practiceStepAfter = VillageText.Get("band.practice.step_after", "다 치고 나면");
-            loopOnLabel = VillageText.Get("band.practice.again", "처음부터 다시");
-            loopOffLabel = VillageText.Get("band.practice.once", "한 번만");
-            practiceLoopNote = VillageText.Get("band.practice.again_note", "다시 하는 중에는 Esc로 멈춰요");
-            practiceStartLabel = VillageText.Get("band.practice.start", "연습 시작");
-            practiceCalibHint = VillageText.Get("band.practice.calib_hint", "소리와 박자가 어긋나 들리면");
-            calibrateLabel = VillageText.Get("band.practice.calib_button", "박자 맞추기");
-            for (int i = 0; i < practiceCells; i++) barLabels[i] = (i + 1).ToString();
-        }
-
-        // ---------- 연습 탭(시안 stage-practice-easy.png): ① 곡 → ② 부분(칸 한 줄) → ③ 노트 속도 → ④ 다 치고 나면 → 연습 시작 ----------
-        // "시작 마디/끝 마디" 두 줄 버튼과 50%/75% 같은 숫자는 무슨 뜻인지 모르겠다는 소감(12-17). 차례 번호와 쉬운 말로 바꿨다.
-        private const float PracticeSongSecH = 36, PracticePartSecH = 108, PracticeOptSecH = 54;
-        private static float PracticeHeight()
-        {
-            return 2 + HelpH + PracticeSongSecH + InnerGap + PracticePartSecH + InnerGap + PracticeOptSecH + 14 + 52 + 24 + 18 + 4;
-        }
-
-        private void DrawPractice(Rect r)
-        {
-            float s = VillageGui.S;
-            var save = Ctx.Save;
-            var song = BandSongBook.Get(SelectedSong);
-            int from = save.BandPracticeFrom, to = save.BandPracticeTo;
-            BandPractice.ClampRange(song, ref from, ref to);
-            float x = r.x, w = r.width;
-            float y = r.y + 2 * s;
-            VillageGui.Label(new Rect(x + 2 * s, y, w - 4 * s, 16 * s), practiceHelp, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            y += HelpH * s;
-
-            // ① 연습할 곡(고르기는 곡 고르기 창)
-            StageGui.Section(new Rect(x, y, w, PracticeSongSecH * s), practiceStepSong, UiSkin.Accent, null, 1, StepNums[0]);
-            float tx = x + 12 * s;
-            VillageGui.Label(new Rect(tx, y + 10 * s, VillageGui.TextWidth(practiceSongName, VillageGui.BodySize, true) + 4 * s, 18 * s), practiceSongName, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-            tx += VillageGui.TextWidth(practiceSongName, VillageGui.BodySize, true) + 10 * s;
-            tx += StageGui.Pill(tx, y + 13 * s, practiceDiffPill, UiSkin.DifficultyColors[(int)SelectedDifficulty]) + 4 * s;
-            if (practiceModPill != null) StageGui.Pill(tx, y + 13 * s, practiceModPill, UiSkin.RolePlumHi);
-            float chW = Mathf.Max(118 * s, VillageGui.TextWidth(practiceChange) + 20 * s);
-            if (StageGui.Button(new Rect(x + w - chW - 10 * s, y + 8 * s, chW, 22 * s), practiceChange, StageGui.Look.Normal)) OpenSongPicker();
-            y += (PracticeSongSecH + InnerGap) * s;
-
-            // ② 연습할 부분: 곡을 칸(마디, 긴 곡은 네 마디 묶음)으로 나눈 한 줄. 한 칸 = 그 칸만, 다른 칸을 또 누르면 그 사이 전부(BandPractice.PickCell).
-            int cellFrom = BandPractice.CellOf(song, from), cellTo = BandPractice.CellOf(song, to);
-            var rangeCol = UiSkin.Lighten(UiSkin.RoleRange, 0.4f);
-            StageGui.Section(new Rect(x, y, w, PracticePartSecH * s), practiceStepPart, rangeCol, null, 2, StepNums[1]);
-            VillageGui.Label(new Rect(x + 12 * s, y + 9 * s, w - 24 * s, 16 * s), practicePartHelp, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            int n = Mathf.Max(1, practiceCells);
-            float cgap = 3 * s;
-            float bw = (w - 24 * s - cgap * (n - 1)) / n;
-            float by = y + 44 * s;
-            for (int i = 0; i < practiceCells; i++)
-            {
-                var cell = new Rect(x + 12 * s + i * (bw + cgap), by, bw, 30 * s);
-                if (StageGui.BarCell(cell, barLabels[i], i + 1 >= cellFrom && i + 1 <= cellTo))
-                {
-                    BandPractice.PickCell(song, i + 1, ref from, ref to);
-                    SetRange(from, to);
-                }
-            }
-            // 고른 구간 위에 "여기부터 / 여기까지"(한 칸이면 "이 칸만") 표시
-            float fx = x + 12 * s + (cellFrom - 1) * (bw + cgap);
-            float ex = x + 12 * s + (cellTo - 1) * (bw + cgap) + bw;
-            HudZones.BeginAllowEdge();
-            if (cellFrom == cellTo)
-            {
-                Hud.Fill(new Rect(fx, by - 12 * s, s, 12 * s), UiSkin.Accent);
-                VillageGui.Label(new Rect(fx + 4 * s, by - 14 * s, bw * 2, 12 * s), practiceOnlyMark, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Accent);
-            }
-            else
-            {
-                Hud.Fill(new Rect(fx, by - 12 * s, s, 12 * s), UiSkin.Accent);
-                VillageGui.Label(new Rect(fx + 4 * s, by - 14 * s, bw * 2, 12 * s), practiceFromMark, VillageGui.BodySize, TextAnchor.MiddleLeft, false, UiSkin.Accent);
-                Hud.Fill(new Rect(ex - s, by - 12 * s, s, 12 * s), UiSkin.Accent);
-                VillageGui.Label(new Rect(ex - 4 * s - bw * 2, by - 14 * s, bw * 2, 12 * s), practiceToMark, VillageGui.BodySize, TextAnchor.MiddleRight, false, UiSkin.Accent);
-            }
-            HudZones.EndAllowEdge();
-            float wholeW = Mathf.Max(98 * s, VillageGui.TextWidth(practiceWhole) + 20 * s);
-            VillageGui.Label(new Rect(x + 12 * s, by + 36 * s, w - wholeW - 36 * s, 20 * s), practicePicked, VillageGui.BodySize, TextAnchor.MiddleLeft, false);
-            bool whole = from == 1 && to == BandPractice.BarCount(song);
-            if (StageGui.Button(new Rect(x + w - wholeW - 12 * s, by + 36 * s, wholeW, 20 * s), practiceWhole, whole ? StageGui.Look.Selected : StageGui.Look.Normal))
-                SetRange(1, BandPractice.BarCount(song));
-            y += (PracticePartSecH + InnerGap) * s;
-
-            // ③ 노트 속도 · ④ 다 치고 나면
-            float hw = (w - 8 * s) / 2;
-            StageGui.Section(new Rect(x, y, hw, PracticeOptSecH * s), practiceStepSpeed, UiSkin.Accent, null, 3, StepNums[2]);
-            // 노트 속도: 악단 탭과 같은 값. 반쪽 칸이라 여덟 단추 대신 ◀ 값 ▶로 한 단계씩 바꾼다.
-            int speedNow = BandNoteSpeed.Clamp(save.BandNoteSpeed);
-            float aw = 44 * s;
-            var valueR = new Rect(x + 12 * s + aw, y + 10 * s, hw - 24 * s - aw * 2, 22 * s);
-            if (StageGui.Button(new Rect(x + 8 * s, valueR.y, aw, valueR.height), "◀", StageGui.Look.Normal, speedNow != BandNoteSpeed.Steps[0])) SetNoteSpeed(BandNoteSpeed.Next(speedNow, -1));
-            VillageGui.Label(valueR, noteSpeedNow, VillageGui.BodySize, TextAnchor.MiddleCenter, true, UiSkin.Accent);
-            if (StageGui.Button(new Rect(valueR.xMax + 4 * s, valueR.y, aw, valueR.height), "▶", StageGui.Look.Normal, speedNow != BandNoteSpeed.Steps[BandNoteSpeed.Steps.Length - 1])) SetNoteSpeed(BandNoteSpeed.Next(speedNow, 1));
-            VillageGui.Label(new Rect(x + 10 * s, y + 36 * s, hw - 20 * s, 14 * s), practiceSpeedNote, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            float ax = x + hw + 8 * s;
-            StageGui.Section(new Rect(ax, y, hw, PracticeOptSecH * s), practiceStepAfter, UiSkin.Accent, null, 4, StepNums[3]);
-            float lw = (hw - 16 * s - 4 * s) / 2;
-            if (StageGui.Button(new Rect(ax + 8 * s, y + 10 * s, lw, 22 * s), loopOnLabel, save.BandPracticeLoop ? StageGui.Look.Selected : StageGui.Look.Normal)) SetLoop(true);
-            if (StageGui.Button(new Rect(ax + 12 * s + lw, y + 10 * s, lw, 22 * s), loopOffLabel, !save.BandPracticeLoop ? StageGui.Look.Selected : StageGui.Look.Normal)) SetLoop(false);
-            VillageGui.Label(new Rect(ax + 10 * s, y + 36 * s, hw - 20 * s, 14 * s), practiceLoopNote, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            y += (PracticeOptSecH + 14) * s;
-
-            BandStemVariants.PollPending();
-            bool preparing = BandStemVariants.Rendering;
-            if (StageGui.Go(new Rect(Mathf.Round(x + w / 2 - 110 * s), y, 220 * s, 38 * s), preparing ? preparingLabel : practiceStartLabel, canPlay == ConcertResult.Played && !preparing))
-                StartPractice(from, to);
-            y += 52 * s;
-            float calW = Mathf.Max(120 * s, VillageGui.TextWidth(calibrateLabel) + 26 * s);
-            float hintW = VillageGui.TextWidth(practiceCalibHint) + 4 * s;
-            float rowW = hintW + 8 * s + calW;
-            float cx0 = Mathf.Round(x + (w - rowW) / 2);
-            VillageGui.Label(new Rect(cx0, y, hintW, 20 * s), practiceCalibHint, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            if (StageGui.Outline(new Rect(cx0 + hintW + 8 * s, y, calW, 20 * s), calibrateLabel, UiSkin.RoleTeal, true))
-            {
-                AudioService.PlaySfx(SoundKeys.UiConfirm);
-                if (BrambleSong.UI.UiRoot.Instance != null) BrambleSong.UI.UiRoot.Instance.Push(new BrambleSong.UI.CalibrationScreen());
-            }
-            y += 24 * s;
-            if (concertReason != null)
-                VillageGui.Label(new Rect(x + 10 * s, y, w - 20 * s, 18 * s), concertReason, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Short);
-        }
 
         /// <summary>꾸미기 탭 글: 파트 이름과 그 파트를 맡은 라비(여럿이면 첫 라비 + 수).</summary>
         private void RebuildStyle(SaveData save, BandSongId song)
@@ -1262,14 +1102,6 @@ namespace BrambleSong.Village
             }
         }
 
-        private void SetRange(int from, int to)
-        {
-            Ctx.Save.BandPracticeFrom = from;
-            Ctx.Save.BandPracticeTo = to;
-            AudioService.PlaySfx(SoundKeys.UiToggle);
-            Ctx.Commit();
-        }
-
         private void SetNoteSpeed(int percent)
         {
             Ctx.Save.BandNoteSpeed = percent;
@@ -1277,24 +1109,17 @@ namespace BrambleSong.Village
             Ctx.Commit();
         }
 
-        private void SetLoop(bool on)
+        /// <summary>연습을 시작한다(곡 시각, 초). 무대에 라비가 없어도 된다.</summary>
+        internal void StartPractice(double fromSeconds, double toSeconds)
         {
-            Ctx.Save.BandPracticeLoop = on;
-            AudioService.PlaySfx(SoundKeys.UiToggle);
-            Ctx.Commit();
-        }
-
-        private void StartPractice(int from, int to)
-        {
-            if (player != null && player.Playing) player.Stop();
             var save = Ctx.Save;
-            if (concert == null || !concert.BeginPractice(SelectedSong, SelectedDifficulty, save.BandModifierPick, from, to, save.BandPracticeLoop))
+            if (concert == null || !concert.BeginPractice(SelectedSong, SelectedDifficulty, save.BandModifierPick, fromSeconds, toSeconds, save.BandPracticeLoop))
             {
                 AudioService.PlaySfx(SoundKeys.UiError);
                 return;
             }
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            SongFinderRules.AddRecent(Ctx.Save.BandRecents, SelectedSong);
+            SongFinderRules.AddRecent(save.BandRecents, SelectedSong);
             ConcertStarted = true;
         }
 
@@ -1354,15 +1179,6 @@ namespace BrambleSong.Village
         {
             string ko = p == BandPart.Rhythm ? "리듬" : p == BandPart.Bass ? "베이스" : p == BandPart.Harmony ? "화음" : p == BandPart.Melody ? "주선율" : "반짝이";
             return VillageText.Get(BandRules.PartKey(p), ko);
-        }
-
-        /// <summary>잠긴 곡 버튼 글: 악보 곡은 "악보 필요", 궁합으로 열리는 완성곡은 "궁합 필요"(BandSongUnlocks).</summary>
-        private static string LockedLabel(SaveData save, BandSongId id)
-        {
-            return BandSongUnlocks.IsOpenByCombos(save, id)
-                ? VillageText.Get("band.song.locked", "악보 필요")
-                : BandSongUnlocks.NeedsQuest(id) ? VillageText.Get("band.song.locked_quest", "퀘스트 필요")
-                : VillageText.Get("band.song.locked_combo", "궁합 필요");
         }
 
         public static string SongName(BandSongId id)

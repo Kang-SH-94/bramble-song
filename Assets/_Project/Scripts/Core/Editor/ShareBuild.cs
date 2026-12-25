@@ -1,5 +1,6 @@
 // 역할: 친구에게 테스트를 부탁할 "공유용 빌드"(Windows 개발 빌드)를 만든다. 개발 빌드라 시험 키와 플레이 일지(PlayJournal·CalmPlay·BandPlay)가 켜진다.
-//       빌드 폴더에 "로그 보내기.bat"(저장 폴더의 일지·로그·저장을 바탕화면에 zip 하나로 묶음)과 "읽어 주세요.txt"(친구용 안내)를 같이 넣는다.
+//       빌드 폴더에 "로그 보내기.bat"(저장 폴더의 일지·로그·저장을 바탕화면에 zip 하나로 묶음), "읽어 주세요.txt"(친구용 안내),
+//       "테스터용 추가 조작.txt"(시험용 키 표)를 같이 넣는다. 시험용 키를 바꾸면 TesterKeys 글도 고친다(TesterKeyGuideTests가 빠진 키를 잡는다).
 // 붙이는 곳: 없음. 메뉴 "Bramble Song → 공유용 빌드 만들기", 또는 명령줄:
 //   Unity.exe -batchmode -projectPath <저장소> -executeMethod BrambleSong.EditorTools.ShareBuild.BuildFromCommandLine -shareBuildOut <폴더> -logFile <파일>
 //   -quit은 붙이지 않는다: 에디터가 스스로 도는 그림·소리·시작 씬 만들기(delayCall)를 먼저 끝내게 기다린 뒤 빌드하고, 끝나면 스스로 닫는다.
@@ -19,6 +20,7 @@ namespace BrambleSong.EditorTools
         private const string ExeName = "LabiHarmony.exe";
         private const string SendLogsFile = "로그 보내기.bat";
         private const string ReadMeFile = "읽어 주세요.txt";
+        private const string TesterKeysFile = "테스터용 추가 조작.txt";
         // 왜 기다리나: 명령줄로 열면 그림·소리 결과물 만들기가 delayCall(다음 에디터 차례)로 돈다. 그보다 먼저 빌드하면 옛 결과물이 들어간다.
         private const double CommandLineWaitSeconds = 10.0;
 
@@ -130,6 +132,8 @@ namespace BrambleSong.EditorTools
 
             File.WriteAllText(Path.Combine(outDir, SendLogsFile), SendLogsBat(dataRel).Replace("\n", "\r\n"), utf8NoBom);
             File.WriteAllText(Path.Combine(outDir, ReadMeFile), ReadMe(dataRel).Replace("\n", "\r\n"), new UTF8Encoding(true));
+            // BOM을 붙인다: 옛 메모장에서도 한글이 깨지지 않는다.
+            File.WriteAllText(Path.Combine(outDir, TesterKeysFile), TesterKeys.Replace("\n", "\r\n"), new UTF8Encoding(true));
         }
 
         // 왜 PowerShell을 부르나: Windows에 기본으로 있는 압축(Compress-Archive)과 "바탕화면" 실제 경로(OneDrive로 옮겨진 경우 포함)를 쓰려고.
@@ -199,6 +203,49 @@ namespace BrambleSong.EditorTools
 "%USERPROFILE%\\" + dataRel + "\n" +
 "(PlayJournal·CalmPlay·BandPlay 폴더, Player.log, 저장 파일)\n";
         }
+
+        private const string TesterKeys =
+"라비 하모니 테스터용 추가 조작\n" +
+"==============================\n" +
+"빨리 확인해 보고 싶을 때만 쓰는 키예요. 평소처럼 해 보고 싶으면 누르지 마세요.\n" +
+"누른 결과가 저장에 남으니, 새 저장 칸을 하나 만들어 쓰는 것이 좋아요.\n" +
+"노트북은 Fn 키를 같이 눌러야 할 수 있어요.\n" +
+"\n" +
+"[주의] 누르면 바로 되고 되돌릴 수 없어요. 게임을 하다가 잘못 누르지 않게 조심해 주세요.\n" +
+"- 마을 F8, F9, F10은 이야기 진행이 바뀌어요. 이야기를 직접 보고 싶으면 누르지 마세요.\n" +
+"- 마을 F6은 마지막 장면이 미리 나와요. (저장은 안 바뀌어요)\n" +
+"- 마을 F9와 F11, 지도 F9, 서식지 F7은 레벨이나 잠긴 것이 한꺼번에 열려요.\n" +
+"\n" +
+"[마을에서]\n" +
+"F5   멜 300, 모든 재료, 옷장 실타래, 목장 부품 받기 (여러 번 눌러도 돼요)\n" +
+"F6   엔딩 장면 미리 보기\n" +
+"F7   목장 합주 바로 보기 (목장에 라비 두 마리 이상)\n" +
+"F8   \"부치지 못한 편지\" 이야기를 한 장면씩 앞으로\n" +
+"F9   폭풍매 이야기 처음부터 (목동 레벨도 올라가요. 악기 공방이 있어야 해요)\n" +
+"F10  \"별보다 크게\" 이야기를 한 단계씩 앞으로\n" +
+"F11  공연곡 모두 열기\n" +
+"F12  하루 한 번 하는 일(공연, 저녁 연주, 상인 등) 다시 하기\n" +
+"\n" +
+"[지도에서]\n" +
+"F9   서식지 네 곳 모두 열기\n" +
+"\n" +
+"[서식지에서]\n" +
+"F1   숨은 라비 덤불 앞으로 이동\n" +
+"F2   멜과 재료 조금 받기\n" +
+"F3   하고 있는 테이밍 바로 성공\n" +
+"F4   사나운 라비 바로 나오기\n" +
+"F5   나와 있는 사나운 라비 지치게 하기\n" +
+"F6   다음 흔적 앞으로 이동\n" +
+"F7   악보 곡 모두 알기\n" +
+"F8   다음 구역으로 가는 길 앞으로 이동\n" +
+"F9   폭풍 부르기 (폭풍매가 내려앉아요)\n" +
+"F10  흔적 우두머리가 조건 없이 나오게 켜기/끄기\n" +
+"F11  별똥별이 꼭 떨어지게 켜기/끄기 (다음에 들어가는 구역부터)\n" +
+"F12  테이밍한 라비가 늘 색이 다른 루미가 되게 켜기/끄기\n" +
+"\n" +
+"[첫 화면에서] (처음부터 메뉴에 있어요)\n" +
+"\"노래 테스트\"  라비마다 테이밍 노래를 골라 쳐 보기\n" +
+"\"공연 테스트\"  모든 공연곡을 골라 쳐 보기 (저장에 안 남아요)\n";
 
         private static string DefaultOutputFolder()
         {

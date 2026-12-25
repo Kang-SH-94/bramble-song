@@ -1,5 +1,5 @@
 // 역할: 오두막에서 자고 일어나면 마을에 뜨는 "N일째 아침이에요" 창. 왼쪽에 새로 태어난 라비(큰 수채 그림) 또는 목장 친구들,
-//       오른쪽에 목장 수입·물어 온 재료·훈련 레벨 업 카드를 차례로 보여 준다.
+//       오른쪽에 라비들이 모아 온 재료(누가 왜 가져왔는지 함께)·훈련 레벨 업 카드를 차례로 보여 준다.
 // 붙이는 곳: 없음 (VillageScreen이 하나 들고 Open/Draw/Skip/Close를 부른다).
 // 왜: 예전에는 아침 소식이 위쪽 알림 글 몇 줄로 지나가 버려 밤사이 얻은 것이 눈에 안 들어왔다(사용자: 글만 있는 창 고치기).
 //     다녀왔어요·길들였어요 창과 같은 모양(ResultFx)과 시간표(VisitResultRules)를 쓴다.
@@ -11,7 +11,10 @@ namespace BrambleSong.Village
 {
     public sealed class MorningReportWindow
     {
-        private const float WindowW = 560f, LeftW = 210f, TitleBandH = 48f, CardH = 56f, CardGapY = 10f, BottomH = 44f, LeftMinH = 220f;
+        private const float WindowW = 560f, LeftW = MorningReportRules.LeftW, TitleBandH = 48f, CardH = 58f, CardGapY = 6f, BottomH = 44f, LeftMinH = MorningReportRules.LeftH;
+        /// <summary>재료 칸 속 라비 얼굴 너비(얼굴 수별: 적으면 크게)와 얼굴 칸 높이.</summary>
+        private static readonly float[] FaceWidths = { 44f, 44f, 34f, 27f };
+        private const float FaceH = 36f;
         /// <summary>밤→아침 하늘 연출을 먼저 보이고 창을 띄우기까지 기다리는 시간(초).</summary>
         private const float OpenDelay = 1.0f;
         private const float CycleSeconds = 2.2f;
@@ -22,12 +25,15 @@ namespace BrambleSong.Village
             public string Label, ShownText, Prefix;
             public int Target, Shown;
             public bool Gold;
+            /// <summary>이 재료를 가져온 라비 종(겹치지 않게 최대 MaxFaces)과, 더 있으면 "+2" 글.</summary>
+            public List<string> Faces;
+            public string More;
         }
 
         private bool open;
         private float openedAt;
         private bool skipped;
-        private string title, cont, leftTitle;
+        private string title, cont, leftTitle, cardsTitle, why, bonus, nothing;
         private bool titleRoundOk;
         private bool hatched;
         private readonly List<Card> cards = new List<Card>();
@@ -36,6 +42,7 @@ namespace BrambleSong.Village
         private readonly List<string> labiNames = new List<string>();
         private readonly List<bool> labiRoundOk = new List<bool>();
         private readonly List<bool> labiVariant = new List<bool>();
+        private readonly LabiGroup friends = new LabiGroup();
 
         public bool IsOpen { get { return open; } }
 
@@ -47,10 +54,16 @@ namespace BrambleSong.Village
 
         public void Skip() { skipped = true; }
 
-        public void Close() { open = false; }
+        public void Close()
+        {
+            if (!open) return;
+            open = false;
+            friends.Release();
+        }
 
         public void Open(DayEndReport report, SaveData save)
         {
+            friends.Release();
             open = true;
             openedAt = Time.unscaledTime;
             skipped = false;
@@ -63,6 +76,9 @@ namespace BrambleSong.Village
             for (int i = 0; i < report.Produce.Length; i++)
                 if (report.Produce[i] > 0)
                     cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey((CraftMaterial)i)), Label = VillageText.MaterialName((CraftMaterial)i), Prefix = "+", Target = report.Produce[i], Shown = -1, Gold = CraftMaterials.IsRanchOnly((CraftMaterial)i) });
+            for (int i = 0, c = 0; i < report.Produce.Length; i++)
+                if (report.Produce[i] > 0) { var card = cards[c]; AddFaces(ref card, report.Gifts, (CraftMaterial)i); cards[c++] = card; }
+            Explain(report);
             if (report.TrainedLevelUps > 0)
                 cards.Add(new Card { Icon = SpriteRegistry.Get(TameResultRules.IconPower), Label = Hud.Text("village.report.card_trained", "훈련 레벨 업"), Prefix = "", Target = report.TrainedLevelUps, Shown = -1 });
 
@@ -70,7 +86,7 @@ namespace BrambleSong.Village
             labiIds.Clear(); labiKeys.Clear(); labiNames.Clear(); labiRoundOk.Clear(); labiVariant.Clear();
             hatched = report.Hatched.Count > 0;
             var list = hatched ? report.Hatched : save.Ranch;
-            int max = hatched ? 8 : 5;
+            int max = hatched ? 8 : MorningReportRules.MaxFriends;
             for (int i = 0; i < list.Count && labiIds.Count < max; i++)
             {
                 var m = list[i];
@@ -80,9 +96,52 @@ namespace BrambleSong.Village
                 labiNames.Add(n);
                 labiRoundOk.Add(ResultFx.CanRound(n));
                 labiVariant.Add(m.IsVariant);
+                if (hatched) continue;
+                friends.Add(m.SpeciesId, m.IsVariant);
             }
-            leftTitle = hatched ? Hud.Text("village.report.hatched_title", "알에서 나온 라비") : labiIds.Count > 0 ? Hud.Text("village.report.ranch_title", "목장 친구들") : null;
+            leftTitle = hatched ? Hud.Text("village.report.hatched_title", "알에서 나온 라비") : labiIds.Count > 0 ? Hud.Text("village.report.ranch_title", "우리 라비들") : null;
+            if (!hatched && list.Count > max) leftTitle += "  " + list.Count; // 다 못 세우면 모두 몇 마리인지 적는다
         }
+
+        /// <summary>이 재료를 가져온 라비 얼굴. 같은 종은 한 번만 보인다.</summary>
+        private void AddFaces(ref Card card, List<RanchGift> gifts, CraftMaterial material)
+        {
+            card.Faces = new List<string>();
+            int more = 0;
+            foreach (var g in gifts)
+            {
+                if (!g.Brought(material)) continue;
+                string path = friends.KeyOf(g.SpeciesId, g.IsVariant && card.Faces.Count < MorningReportRules.MaxFaces); // 루미는 자기 색 얼굴로
+                if (card.Faces.Contains(path)) continue;
+                if (card.Faces.Count < MorningReportRules.MaxFaces) card.Faces.Add(path);
+                else more++;
+            }
+            card.More = more > 0 ? "+" + more : null;
+        }
+
+        /// <summary>
+        /// 재료가 왜 들어왔는지 글. 왜: 설명이 없어 재료가 갑자기 생긴 것처럼 보였다(사용자).
+        /// 동료로 데리고 다니는 라비도 가져온다는 것을 꼭 적는다(일을 맡긴 라비만 주는 줄 알았던 소감).
+        /// </summary>
+        private void Explain(DayEndReport report)
+        {
+            bool any = report.Gifts.Count > 0;
+            cardsTitle = any ? Hud.Text("village.report.gifts_title", "라비들이 밤사이 모아 왔어요") : null;
+            why = any ? Hud.Text("village.report.gifts_why", "동료도 목장 라비도 아침마다 재료를 가져와요.") : null;
+            nothing = cards.Count > 0 ? null
+                : report.Hatched.Count > 0 ? Hud.Text("village.report.none_hatched", "갓 태어난 라비는 내일 아침부터 재료를 가져와요.")
+                : Hud.Text("village.report.none", "아직 함께 사는 라비가 없어요. 라비와 친해지면 아침마다 재료를 가져와요.");
+            bonus = null;
+            var b = MorningReportRules.BonusOf(report.Gifts);
+            if (!b.Any) return;
+            string list = null;
+            if (b.Happy > 0) list = Join(list, Hud.Format("village.report.bonus_happy", "기분 좋음 {0}마리", b.Happy));
+            if (b.Fed > 0) list = Join(list, Hud.Format("village.report.bonus_fed", "먹이 먹음 {0}마리", b.Fed));
+            if (b.Lumi > 0) list = Join(list, Hud.Format("village.report.bonus_lumi", "루미 {0}마리", b.Lumi));
+            bonus = Hud.Format("village.report.bonus", "하나씩 더: {0}", list);
+        }
+
+        private static string Join(string a, string b) { return a == null ? b : a + " · " + b; }
 
         public void Draw(Rect view, float s)
         {
@@ -92,7 +151,11 @@ namespace BrambleSong.Village
             bool hasLeft = labiIds.Count > 0;
             int cols = hasLeft ? 2 : 3;
             int rows = Mathf.Max(1, (cards.Count + cols - 1) / cols);
-            float bodyH = Mathf.Max(hasLeft ? LeftMinH : 0f, 16f + rows * (CardH + CardGapY) + 6f);
+            float cardsW = hasLeft ? WindowW - 36f - LeftW - 14f : WindowW - 36f;
+            var noteStyle = Hud.Style(11, TextAnchor.UpperLeft);
+            float noteW = (cardsW - 28f) * s;
+            float notesH = (why != null ? Hud.TextHeight(why, noteStyle, noteW) : 0f) + (bonus != null ? Hud.TextHeight(bonus, noteStyle, noteW) + 2 * s : 0f);
+            float bodyH = Mathf.Max(hasLeft ? LeftMinH : cards.Count == 0 ? 80f : 0f, 16f + rows * (CardH + CardGapY) + notesH / s + 8f);
             float h = TitleBandH + bodyH + BottomH;
             var win = new Rect(Mathf.Round(view.center.x - WindowW / 2 * s), 0, WindowW * s, h * s);
             win.y = Mathf.Round(Mathf.Max(view.y + 48 * s, view.center.y - win.height / 2));
@@ -119,7 +182,7 @@ namespace BrambleSong.Village
                 gx = left.xMax + 14 * s;
                 gw = win.xMax - 18 * s - gx;
             }
-            DrawCards(new Rect(gx, bodyY, gw, bodyH * s), s, t, cols);
+            DrawCards(new Rect(gx, bodyY, gw, bodyH * s), s, t, cols, noteStyle, notesH);
 
             if (Done)
                 Hud.KeyCap(win.center.x - 34 * s, win.yMax - 32 * s, PlayInput.KeyName("Interact"), cont, ClickAction.Interact);
@@ -145,7 +208,7 @@ namespace BrambleSong.Village
             int idx = n > 1 && settled > 0 ? (int)(settled / CycleSeconds) % n : 0;
             float baseY = sec.y + 140 * s;
             ResultFx.Glow(new Rect(sec.x + 10 * s, sec.y + 6 * s, sec.width - 20 * s, baseY - sec.y), UiSkin.Accent, (float)pop);
-            UiSkin.Fill(new Rect(sec.x + 46 * s, baseY - 3 * s, sec.width - 92 * s, 8 * s), ResultFx.Ground);
+            UiSkin.FootShadow(new Vector2(sec.center.x, baseY - 2 * s), 120 * s); // 종이 위에 서 있게: 초록 판 대신 옅은 그림자
             float maxH = baseY - (sec.y + 14 * s);
             float size = Mathf.Min(180 * s, maxH / 0.8f, sec.width - 20 * s);
             float k = Mathf.Min(1f, (float)VisitResultRules.Pop(pop));
@@ -178,28 +241,20 @@ namespace BrambleSong.Village
         {
             // 목장 친구들이 아침 햇살을 받으며 하나씩 나와 선다
             UiSkin.Section(sec, s, leftTitle, Hud.Style(11, TextAnchor.MiddleLeft));
-            float baseY = sec.y + 150 * s;
-            ResultFx.Glow(new Rect(sec.x + 8 * s, sec.y + 10 * s, sec.width - 16 * s, baseY - sec.y), new Color32(255, 214, 140, 255), 1f);
-            UiSkin.Fill(new Rect(sec.x + 16 * s, baseY - 4 * s, sec.width - 32 * s, 10 * s), ResultFx.Ground);
-            int n = labiKeys.Count;
-            float step = Mathf.Min(40f, (LeftW - 40f) / Mathf.Max(1, n)) * s;
-            float x0 = sec.center.x - step * (n - 1) / 2;
-            int frame = (int)(t / 0.5f) % 2;
-            for (int i = 0; i < n; i++)
-            {
-                double p = VisitResultRules.Progress(t, VisitResultRules.LabiAt + i * 0.12, 0.35);
-                if (p <= 0) continue;
-                float k = (float)VisitResultRules.Pop(p);
-                float hgt = 44f * s * k;
-                ResultFx.SpriteBottom(new Rect(x0 + i * step - 30 * s, baseY - hgt, 60 * s, hgt), SpriteRegistry.Frame(labiKeys[i], "idle", frame));
-            }
+            friends.Draw(sec, s, t, VisitResultRules.LabiAt, 0.12);
             ResultFx.Sparkle(sec.x + 30 * s, sec.y + 30 * s, s, t, 0.4f);
             ResultFx.Sparkle(sec.xMax - 30 * s, sec.y + 50 * s, s, t, 1.7f);
         }
 
-        private void DrawCards(Rect sec, float s, float t, int cols)
+        private void DrawCards(Rect sec, float s, float t, int cols, GUIStyle noteStyle, float notesH)
         {
-            UiSkin.Section(sec, s, null, null);
+            UiSkin.Section(sec, s, cardsTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            if (nothing != null)
+            {
+                float nw = Mathf.Min(sec.width - 40 * s, 320 * s);
+                UiSkin.Label(new Rect(sec.center.x - nw / 2, sec.y, nw, sec.height), nothing, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
+                return;
+            }
             float cw = (sec.width - 24 * s - (cols - 1) * 10 * s) / cols;
             var labelStyle = Hud.Style(11, TextAnchor.MiddleLeft);
             var numStyle = ResultFx.RoundStyle(20, TextAnchor.MiddleLeft, true);
@@ -217,14 +272,43 @@ namespace BrambleSong.Village
                 }
                 UiSkin.Frame(full, s, UiSkin.NoteFill);
                 var c = cards[i];
-                ResultFx.SpriteBottom(new Rect(full.x + 12 * s, full.y + 16 * s, 24 * s, 24 * s), c.Icon);
+                ResultFx.SpriteBottom(new Rect(full.x + 12 * s, full.y + 17 * s, 24 * s, 24 * s), c.Icon);
                 UiSkin.Label(new Rect(full.x + 46 * s, full.y + 10 * s, full.width - 52 * s, 16 * s), c.Label, labelStyle, UiSkin.Dim);
                 int shown = VisitResultRules.CountValue(c.Target, t, at);
                 if (shown != c.Shown) { c.Shown = shown; c.ShownText = c.Prefix + shown; cards[i] = c; } // 숫자가 바뀔 때만 글을 만든다
                 UiSkin.OutlinedLabel(new Rect(full.x + 46 * s, full.y + 26 * s, full.width - 52 * s, 24 * s), c.ShownText, numStyle, c.Gold ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
+                if (c.Faces != null) DrawFaces(c, new Rect(full.x + 74 * s, full.y + 15 * s, full.xMax - 6 * s - (full.x + 74 * s), FaceH * s), s);
                 double since = t - (at + VisitResultRules.PopSeconds);
                 if (since < 0.6) ResultFx.Sparkle(full.xMax - 14 * s, full.y + 12 * s, s, t, 0f, (float)(1 - since / 0.6));
             }
+            // 까닭 글은 칸 아래 끝에 붙인다. 창이 뜨자마자 보여야 카드가 하나씩 나올 때 무슨 재료인지 안다.
+            float nx = sec.x + 14 * s, w = sec.width - 28 * s, ny = sec.yMax - notesH - 6 * s;
+            if (why != null)
+            {
+                float h = Hud.TextHeight(why, noteStyle, w);
+                UiSkin.Label(new Rect(nx, ny, w, h), why, noteStyle, UiSkin.Text);
+                ny += h + 2 * s;
+            }
+            if (bonus != null) UiSkin.Label(new Rect(nx, ny, w, Hud.TextHeight(bonus, noteStyle, w)), bonus, noteStyle, UiSkin.Accent);
+        }
+
+        /// <summary>이 재료를 가져온 라비 얼굴들을 칸 오른쪽에 맞춰 세운다.</summary>
+        private void DrawFaces(Card c, Rect r, float s)
+        {
+            float right = r.xMax;
+            if (c.More != null)
+            {
+                var st = Hud.Style(11, TextAnchor.MiddleRight);
+                float mw = Hud.TextWidth(c.More, st) + 2 * s;
+                UiSkin.Label(new Rect(right - mw, r.yMax - 18 * s, mw, 16 * s), c.More, st, UiSkin.Dim);
+                right -= mw;
+            }
+            int n = c.Faces.Count;
+            // 자리가 모자라면(+n 글이 있을 때) 살짝 더 겹친다
+            float fw = FaceWidths[n] * s;
+            float step = n > 1 ? Mathf.Min(fw * 0.8f, (right - r.x - fw) / (n - 1)) : 0f;
+            for (int i = 0; i < n; i++)
+                PictureCache.DrawFit(new Rect(right - fw - (n - 1 - i) * step, r.y, fw, r.height), friends.Picture(c.Faces[i]), Color.white);
         }
     }
 }

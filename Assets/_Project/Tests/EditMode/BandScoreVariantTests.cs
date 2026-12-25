@@ -11,6 +11,13 @@ namespace BrambleSong.Tests
 {
     public class BandScoreVariantTests
     {
+        // 꾸미기는 게임에서 꺼 두었다(BandSongStyleRules.EnabledByDefault). 다시 켤 수 있게 규칙은 켠 채로 계속 지킨다.
+        [SetUp]
+        public void TurnOn() { BandSongStyleRules.Enabled = true; }
+
+        [TearDown]
+        public void PutBack() { BandSongStyleRules.Enabled = BandSongStyleRules.EnabledByDefault; }
+
         [Test]
         public void PlainMeansOriginalTones()
         {

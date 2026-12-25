@@ -12,7 +12,7 @@ namespace BrambleSong.Village
         private const float HeadShare = 0.6f;
 
         public readonly float[] Left, Top, Width, Height;
-        // 그림을 놓을 때 한 번 잰 세계 값: 가운데 x, 위 끝, 너비, 키
+        // 그림을 놓을 때 한 번 잰 세계 값: 머리 가운데 x, 위 끝, 머리 칸 너비, 키
         private readonly float[] worldX, worldTop, worldWidth, worldHeight;
 
         public VillagePeopleBoxes(int count)
@@ -23,14 +23,17 @@ namespace BrambleSong.Village
 
         public float HeadTop(int i) { return worldTop[i]; }
 
+        /// <summary>머리 한가운데(세계 x). 그림 가운데가 아니다: 목도리·망치까지 든 그림은 머리가 옆으로 비켜 있다.</summary>
+        public float HeadX(int i) { return worldX[i]; }
+
         /// <summary>그림을 놓은 뒤 부른다(기준점은 발밑 가운데).</summary>
         public void Set(int i, SpriteRenderer sr)
         {
             var sp = sr.sprite;
             var at = sr.transform.position;
-            worldX[i] = at.x;
+            worldX[i] = at.x + NeighborHeadRules.OffsetX(i);
             worldHeight[i] = sp != null ? (sp.rect.height - sp.pivot.y) / sp.pixelsPerUnit : 1.75f; // 그림을 못 읽으면 말풍선과 같은 높이
-            worldWidth[i] = sp != null ? sp.rect.width / sp.pixelsPerUnit : 1f;
+            worldWidth[i] = NeighborHeadRules.HalfWidth * 2;
             worldTop[i] = at.y + worldHeight[i];
         }
 

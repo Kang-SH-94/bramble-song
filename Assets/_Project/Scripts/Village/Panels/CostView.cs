@@ -19,12 +19,15 @@ namespace BrambleSong.Village
         public string FirstShortName;
         /// <summary>모자란 첫 재료(멜이 모자란 것은 빼고). 다 있으면 null. 이유 글에 "어디서 나오는지"를 붙일 때 쓴다.</summary>
         public CraftMaterial? FirstShortMaterial;
+        /// <summary>모자란 첫 목장 부품. 이유 글이 "서식지에서 주워 와요" 대신 만드는 곳(일 맡기기)을 알려 준다.</summary>
+        public RanchPart? FirstShortPart;
 
         public void Set(BuildCost cost, SaveData save)
         {
             Count = 0;
             FirstShortName = null;
             FirstShortMaterial = null;
+            FirstShortPart = null;
             if (cost == null) return;
             Add(VillageGui.CoinIcon, VillageText.Get("village.coins", "멜"), save.Coins, cost.Coins);
             foreach (var m in cost.Materials)
@@ -33,10 +36,14 @@ namespace BrambleSong.Village
                 if (have < m.Amount && FirstShortMaterial == null) FirstShortMaterial = m.Kind;
                 Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), have, m.Amount);
             }
-            // 목장 부품. 부품 그림은 재디자인 때 그리고, 그때까지는 원재료 아이콘을 빌려 쓴다(이름 글로 구분).
+            // 목장 부품: "일 맡기기" 탭과 같은 그림을 써서 같은 물건으로 읽히게 한다.
             if (cost.Parts != null)
                 foreach (var p in cost.Parts)
-                    Add(VillageGui.MaterialIcon(RanchWorkRules.RecipeOfPart(p.Kind).InMaterial), VillageText.Get(RanchWorkRules.PartNameKey(p.Kind), p.Kind.ToString()), RanchWorkRules.PartCount(save, p.Kind), p.Amount);
+                {
+                    int have = RanchWorkRules.PartCount(save, p.Kind);
+                    if (have < p.Amount && FirstShortPart == null) FirstShortPart = p.Kind;
+                    Add(VillageGui.PartIcon(p.Kind), VillageText.Get(RanchWorkRules.PartNameKey(p.Kind), p.Kind.ToString()), have, p.Amount);
+                }
         }
 
         private void Add(string icon, string name, int have, int need)

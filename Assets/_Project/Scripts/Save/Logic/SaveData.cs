@@ -19,6 +19,8 @@ namespace BrambleSong.Logic
         public List<int> CalmTastes = new List<int>();
         /// <summary>숨은 좋아하는 가락을 찾은 기분(Mood 숫자). 찾으면 도감과 다음 달래기에 그 가락이 보인다.</summary>
         public List<int> FoundMotifs = new List<int>();
+        /// <summary>도감에서 펼쳐 봤을 때의 힌트 수(DexOrderRules). 지금 힌트가 더 많으면 "새 힌트"로 보인다. 덧붙임 칸: 옛 저장은 0.</summary>
+        public int SeenHints;
     }
 
     /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
@@ -145,6 +147,8 @@ namespace BrambleSong.Logic
             Materials[i] += amount;
         }
         public List<DexEntry> Dex = new List<DexEntry>();
+        /// <summary>도감 목록 차례(DexSort 숫자). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0(모은 순)으로 읽힌다.</summary>
+        public int DexSort;
         /// <summary>
         /// 괴물을 모두 모아 보상을 받은 서식지(HabitatId 숫자). 없던 칸을 더한 것뿐이라 옛 저장은 빈 목록으로 읽히고
         /// 뜻이 바뀌는 값이 없어 버전을 올리지 않는다(Migrate가 null만 채운다).
@@ -309,7 +313,7 @@ namespace BrambleSong.Logic
         public List<BandRecord> BandRecords = new List<BandRecord>();
         /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
         public int BandDifficultyPick = 1;
-        /// <summary>공연 키 수(BandChart.KeyPicks): 0 = 난이도대로, 4·6·8 = 그 키 수로 고정. 노트 양은 난이도가 정한다. 덧붙임 칸(옛 저장은 0).</summary>
+        /// <summary>공연 키 수(4·6·8). 읽을 때는 BandChart.PickedKeys를 거친다: 0(고른 적 없음, 예전 "난이도대로")은 4키. 노트 양은 난이도가 정한다.</summary>
         public int BandKeyPick;
         /// <summary>공연 노트가 내려오는 속도(%, BandNoteSpeed.Steps). 노래 빠르기와는 상관없다. 덧붙임 칸(옛 저장은 보통 100).</summary>
         public int BandNoteSpeed = BrambleSong.Logic.BandNoteSpeed.Normal;
@@ -317,9 +321,11 @@ namespace BrambleSong.Logic
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
-        /// <summary>연습실 구간(마디, 1부터)·반복.</summary>
-        public int BandPracticeFrom = 1;
-        public int BandPracticeTo = 2;
+        /// <summary>연습할 부분(0.1초 칸)과 그 부분을 고른 곡(−1 = 아직 없음). 다른 곡이면 곡 전체로 시작한다(BandPracticeRange). 예전 마디 칸은 쓰지 않는다.</summary>
+        public int BandPracticeSong = -1;
+        public int BandPracticeFromTenths;
+        public int BandPracticeToTenths;
+        /// <summary>연습을 다 치고 나면 처음부터 다시 할지.</summary>
         public bool BandPracticeLoop = true;
         /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
         public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
