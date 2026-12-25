@@ -999,7 +999,7 @@ namespace BrambleSong
                 RaiseInstrument();
                 return;
             }
-            Player.PlayAction("act.pickup", 0.5f);
+            Player.PickUp(b.Pos, false);
             int got;
             bool trace;
             Examine(b, false, out got, out trace);
@@ -1023,7 +1023,7 @@ namespace BrambleSong
                 save.AddMaterial(mat, bag);
                 got += bag;
             }
-            Player.PlayAction("act.pickup", 0.5f);
+            Player.PickUp(node.Pos, true);
             AudioService.PlaySfx(SoundKeys.Gather);
             var gainText = Hud.Format("habitat.gathered", "{0} +{1}", HintText.MaterialName(mat), got);
             Say(gainText);
@@ -1806,7 +1806,7 @@ namespace BrambleSong
             }
             helper.Actor.FacingX = Mathf.Sign(gate.Pos.x - helper.Actor.transform.position.x);
             helper.Actor.PlayAction("attack", 0.5f);
-            Player.PlayAction("act.pickup", 0.5f);
+            Player.PickUp(gate.Pos, false);
             HabitatFx.Poof(transform, gate.Pos + new Vector2(0, 0.4f));
             HabitatGates.PlayOpenSound();
             NotifyAt(string.Join("\n", lines), GatePoint(gate), NoticeTone.Reward); // 동료가 길을 연 보상

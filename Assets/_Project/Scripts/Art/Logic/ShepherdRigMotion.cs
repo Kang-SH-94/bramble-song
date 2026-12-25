@@ -52,6 +52,21 @@ namespace BrambleSong.Logic
 
         public void Cheer() { cheerAt = 0f; }
 
+        /// <summary>
+        /// 줍기: 굽혀서 손이 닿는 데까지와 일어서기까지의 초. 물건은 누른 순간 바로 들어오고 걸으면 바로 일어서므로, 플레이어를 기다리게 하지 않는다.
+        /// </summary>
+        public const float PickDown = 0.2f, PickSeconds = 0.5f;
+        private const float PickRate = 19f, PickCancelRate = 30f;
+        private float pickAt = -1f, pick, pickLow = 1f; // 줍기 시작 뒤 지난 초, 굽힌 정도(0~1), 손이 가는 높이(1 땅바닥, 0 덤불)
+
+        /// <summary>몸을 굽혀 줍는다. low면 땅바닥, 아니면 덤불 높이. 굽힌 채 또 부르면 그 자리에서 다시 굽힌다(튀지 않게).</summary>
+        public void Pick(bool low) { pickAt = 0f; pickLow = low ? 1f : 0f; }
+
+        /// <summary>굽힌 정도(0 서 있음, 1 손이 닿음).</summary>
+        public float Picking { get { return pick; } }
+        /// <summary>팔뚝을 몸 앞에 그린 그물이 필요한지(앞·뒷모습 줍기. 원래 팔은 몸 뒤에 있어 앞으로 뻗은 손이 가린다).</summary>
+        public bool ReachesInFront { get { return pick > 0.1f && Held == HeldInstrument.None && View != ShepherdRigView.Side; } }
+
         /// <summary>지금 손에 든 악기. None이면 맨손.</summary>
         public HeldInstrument Held { get; private set; }
         private float take, play, beatNow; // 꺼내 든 정도(0~1), 연주하는 정도(0~1), 지금 박
@@ -111,6 +126,10 @@ namespace BrambleSong.Logic
 
             take += (1f - take) * Math.Min(1f, dt * TakeRate);
             play += ((wantPlay ? 1f : 0f) - play) * Math.Min(1f, dt * PlayRate);
+
+            if (pickAt >= 0f) { pickAt += dt; if (pickAt >= PickDown || walk > 0.05f) pickAt = -1f; } // 걸으면 바로 일어선다
+            pick += ((pickAt >= 0f ? 1f : 0f) - pick) * Math.Min(1f, dt * (walk > 0.05f ? PickCancelRate : PickRate * (pickAt >= 0f ? 1f : 0.75f)));
+            if (pickAt < 0f && pick < 0.004f) pick = 0f;
 
             blink -= dt;
             if (blink < -BlinkSeconds) blink = 1.6f + 3f * (float)FootGrassRules.Hash(++blinkCount, 0, 7);
@@ -175,10 +194,15 @@ namespace BrambleSong.Logic
             var root = RigAffine.Around(j.Foot, (side ? lean.X : 0f) + roll + rock * (side ? 2.4f : 3f), 0f, -bob * RigMath.Lerp(7f, 16f, speed) + dip * 11f, (2f - sy) * turn.X, sy);
             var ground = RigAffine.Around(j.Foot, 0f, 0f, 0f, turn.X, 1f);
 
+            // 줍기: 엉덩이를 낮추고(hips), 옆모습은 허리를 앞으로 굽힌다. 다리는 hips를, 윗몸은 root를 따른다
+            float bow = pick * (Held == HeldInstrument.None ? 1f : 0.3f), low = RigMath.Lerp(0.45f, 1f, pickLow), bend = side ? j.Bow * low * bow : 0f;
+            var hips = RigAffine.Around(j.Foot, 0f, side ? -40f * low * bow : 0f, (side ? 58f : 62f) * low * bow) * root;
+            root = hips * RigAffine.Around(j.Torso, bend, 0f, 0f, 1f, side ? 1f : 1f - 0.08f * low * bow);
             bones[(int)RigBone.Torso] = root;
             float nod = side ? head.X * 0.7f + RigMath.Sin(a * 2f - 1f) * 1.6f * g + breath * 0.5f * still : -roll * 0.7f + RigMath.Sin(time * 0.8f) * 0.9f * still;
             nod += side ? dip * 4.5f - play * 2f : -rock * 5f;
-            var headBone = root * RigAffine.Around(j.Head, nod, 0f, RigMath.Sin(a * 2f - 1.3f) * 5f * g + breath * 1.6f * still + crouch * 10f);
+            nod -= bend * 0.55f; // 굽혀도 고개는 줍는 것을 볼 만큼만 숙인다
+            var headBone = root * RigAffine.Around(j.Head, nod, 0f, RigMath.Sin(a * 2f - 1.3f) * 5f * g + breath * 1.6f * still + crouch * 10f + (side ? 0f : 22f * low * bow));
             bones[(int)RigBone.Head] = headBone;
             if (j.Braid != null)
             {
@@ -190,7 +214,8 @@ namespace BrambleSong.Logic
                 bones[(int)RigBone.Braid2] = b1 * RigAffine.Around(j.Braid[2], swing * 0.6f + Sway(side, a, 2.2f, g, still) * 1.6f);
             }
             else bones[(int)RigBone.Braid0] = bones[(int)RigBone.Braid1] = bones[(int)RigBone.Braid2] = headBone;
-            bones[(int)RigBone.Skirt] = root * RigAffine.Around(j.Skirt, side ? hair.X * 0.45f + RigMath.Sin(a * 2f - 1f) * 2f * g : RigMath.Sin(a - 0.7f) * 3f * g, 0f, 0f, 1f + 0.03f * g * RigMath.Sin(a * 2f), 1f);
+            bones[(int)RigBone.Skirt] = root * RigAffine.Around(j.Skirt, side ? -bend * 0.6f + hair.X * 0.45f + RigMath.Sin(a * 2f - 1f) * 2f * g : RigMath.Sin(a - 0.7f) * 3f * g, 0f, 0f, 1f + 0.03f * g * RigMath.Sin(a * 2f), 1f);
+            if (pick > 0f && j.Hem != null) bones[(int)RigBone.Skirt] = KeepHemAboveGround(j, bones[(int)RigBone.Skirt]);
             bones[(int)RigBone.Scarf] = root * RigAffine.Around(j.Scarf, -cloth.X * 1.1f + RigMath.Sin(time * 2f) * 2f);
             // 배낭은 무거워서 몸보다 조금 늦게, 작게 들썩인다
             bones[(int)RigBone.Pack] = root * RigAffine.Around(j.Pack, side ? RigMath.Sin(a * 2f - 1.5f) * 2.4f * g - hair.X * 0.2f : RigMath.Sin(a - 1f) * 2f * g, 0f, RigMath.Sin(a * 2f - 1.6f) * 4f * g);
@@ -201,10 +226,47 @@ namespace BrambleSong.Logic
                 Arm(j, bones, root, 0, side, front, a, breath, g, still);
                 Arm(j, bones, root, 1, side, front, a, breath, g, still);
                 bones[(int)RigBone.Held] = bones[(int)RigBone.Strap] = root;
+                if (bow > 0f) Reach(j, bones, root, side, front, bow);
             }
-            if (side || Held == HeldInstrument.None) for (int b = (int)RigBone.Front1; b <= (int)RigBone.Palm2; b++) bones[b] = root;
-            Leg(j, bones, root, ground, 0, side, front, g, still, tuck);
-            Leg(j, bones, root, ground, 1, side, front, g, still, tuck);
+            if (side || (Held == HeldInstrument.None && !ReachesInFront)) for (int b = (int)RigBone.Front1; b <= (int)RigBone.Palm2; b++) bones[b] = root;
+            Leg(j, bones, hips, ground, 0, side, front, g, still, tuck);
+            Leg(j, bones, hips, ground, 1, side, front, g, still, tuck);
+        }
+
+        // 몸을 낮추면 긴 치마·코트 자락이 신발을 덮고 땅 밑으로 내려간다. 서 있을 때의 옷자락 높이보다 내려간 만큼 위아래로 접어 땅 위에 둔다
+        private RigAffine KeepHemAboveGround(RigJoints j, RigAffine skirt)
+        {
+            float rest = float.MinValue, lowest = float.MinValue, waist = skirt.Apply(j.Skirt).Y;
+            foreach (var p in j.Hem) { rest = Math.Max(rest, p.Y); lowest = Math.Max(lowest, skirt.Apply(p).Y); }
+            if (lowest <= rest) return skirt;
+            float fold = RigMath.Lerp(1f, (rest - waist) / (lowest - waist), Math.Min(1f, pick * 4f)); // 처음 굽힐 때 옷자락이 튀지 않게 조금씩
+            skirt.B *= fold; skirt.D *= fold;
+            skirt.F = waist + (skirt.F - waist) * fold;
+            return skirt;
+        }
+
+        /// <summary>줍는 손: 옆모습은 가까운 손을 뻗고 반대 손은 무릎에 짚는다. 앞·뒷모습은 두 손을 앞으로 모은다.</summary>
+        private void Reach(RigJoints j, RigAffine[] bones, RigAffine root, bool side, bool front, float bow)
+        {
+            // 닿은 뒤 손을 살짝 끌어당겨 집는 느낌을 준다
+            float scoop = pickAt >= 0f ? 0f : 1f - bow;
+            for (int n = 0; n < 2; n++)
+            {
+                RigPoint shoulder = n == 0 ? j.Shoulder1 : j.Shoulder2, elbow = n == 0 ? j.Elbow1 : j.Elbow2, hand = n == 0 ? j.Hand1 : j.Hand2, want;
+                float outward = n == 0 ? -1f : 1f;
+                if (side) want = n == 0 ? new RigPoint(j.Foot.X + 132f - 40f * scoop, j.Foot.Y - RigMath.Lerp(220f, 62f, pickLow)) : new RigPoint(j.Foot.X + 62f, j.Foot.Y - RigMath.Lerp(250f, 150f, pickLow));
+                else want = new RigPoint(j.Foot.X + outward * 30f, j.Foot.Y - (front ? RigMath.Lerp(210f, 82f, pickLow) : 230f));
+                var top = root.Apply(shoulder);
+                int b = (int)RigBone.Arm1 + n * 2;
+                var rest = bones[b + 1].Apply(hand);
+                var to = new RigPoint(RigMath.Lerp(rest.X, want.X, bow), RigMath.Lerp(rest.Y, want.Y, bow));
+                RigPoint at;
+                if (side) at = Elbow(top, ref to, Distance(shoulder, elbow), Distance(elbow, hand));
+                else { at = bones[b].Apply(elbow); at.X += outward * 8f * bow; at.Y += 10f * bow; }
+                bones[b] = LabiRigMotion.Along(shoulder, elbow, top, at);
+                bones[b + 1] = LabiRigMotion.Along(elbow, hand, at, to);
+                if (!side) Forearm(bones, n, at, to, 0.6f * bow);
+            }
         }
 
         /// <summary>박마다 발끝을 들었다가 제 박에 딛는다.</summary>
@@ -290,18 +352,23 @@ namespace BrambleSong.Logic
                 bones[b] = LabiRigMotion.Along(shoulder, elbow, top, bend);
                 bones[b + 1] = LabiRigMotion.Along(elbow, hand, bend, to);
                 if (side) continue;
-                // 앞·뒷모습의 팔뚝 그림: (0, 0) 팔꿈치, (0, ForeLength) 손바닥
-                int f = (int)RigBone.Front1 + n * 2;
-                float fx = to.X - bend.X, fy = to.Y - bend.Y, len = Math.Max(1f, (float)Math.Sqrt(fx * fx + fy * fy));
-                fx /= len; fy /= len;
-                float stretch = len / ForeLength;
-                bones[f] = new RigAffine { A = fy, B = -fx, C = fx * stretch, D = fy * stretch, E = bend.X, F = bend.Y };
-                fx *= 1f - spot.PalmDown * take;
-                fy = RigMath.Lerp(fy, 1f, spot.PalmDown * take);
-                len = Math.Max(0.01f, (float)Math.Sqrt(fx * fx + fy * fy));
-                fx /= len; fy /= len;
-                bones[f + 1] = new RigAffine { A = fy, B = -fx, C = fx, D = fy, E = to.X - fx * ForeLength, F = to.Y - fy * ForeLength };
+                Forearm(bones, n, bend, to, spot.PalmDown * take);
             }
+        }
+
+        /// <summary>앞·뒷모습의 팔뚝 그림을 팔꿈치 bend에서 손 to까지 놓는다. 그림은 (0, 0)이 팔꿈치, (0, ForeLength)가 손바닥이고, palmDown만큼 손끝이 아래로 꺾인다.</summary>
+        private static void Forearm(RigAffine[] bones, int n, RigPoint bend, RigPoint to, float palmDown)
+        {
+            int f = (int)RigBone.Front1 + n * 2;
+            float fx = to.X - bend.X, fy = to.Y - bend.Y, len = Math.Max(1f, (float)Math.Sqrt(fx * fx + fy * fy));
+            fx /= len; fy /= len;
+            float stretch = len / ForeLength;
+            bones[f] = new RigAffine { A = fy, B = -fx, C = fx * stretch, D = fy * stretch, E = bend.X, F = bend.Y };
+            fx *= 1f - palmDown;
+            fy = RigMath.Lerp(fy, 1f, palmDown);
+            len = Math.Max(0.01f, (float)Math.Sqrt(fx * fx + fy * fy));
+            fx /= len; fy /= len;
+            bones[f + 1] = new RigAffine { A = fy, B = -fx, C = fx, D = fy, E = to.X - fx * ForeLength, F = to.Y - fy * ForeLength };
         }
 
         private const float ForeLength = 100f;
@@ -329,6 +396,8 @@ namespace BrambleSong.Logic
             var h = root.Apply(hip);
             if (side)
             {
+                // 허리를 굽히면 웃옷 뒷자락이 들려 바지 윗부분이 엉덩이 뒤로 삐져나온다. 골반을 옷 안쪽(앞)으로 당긴다
+                h.X += HipTuck * RigMath.Lerp(0.45f, 1f, pickLow) * pick * (Held == HeldInstrument.None ? 1f : 0.3f);
                 Foot(p, duty, RigMath.Lerp(34f, 66f, speed) * g, RigMath.Lerp(24f, 46f, speed) * g, out x, out up);
                 if (n == 1) x -= 10f * still; // 서 있을 때 뒤쪽 발이 살짝 보이게
                 if (Held != HeldInstrument.None)
@@ -343,6 +412,15 @@ namespace BrambleSong.Logic
                 var k = Knee(h, f, Distance(hip, knee), Distance(knee, ankle));
                 bones[at] = RigAffine.Segment(hip, knee, h, k);
                 bones[at + 1] = RigAffine.Segment(knee, ankle, k, f);
+                if (pick > 0f)
+                {
+                    // 굽힐 때 무릎을 접으면 신발이 까치발로 선다. 굽힌 만큼 곧은 다리(신발 바닥이 늘 평평함)로 바꾼다
+                    RigAffine upper = bones[at], shin = bones[at + 1];
+                    StraightLeg(bones, at, hip, ankle, h, f);
+                    float flat = RigMath.Smooth(0f, 0.25f, pick);
+                    bones[at + 1] = Blend(shin, bones[at], flat);
+                    bones[at] = Blend(upper, bones[at], flat);
+                }
                 return;
             }
             // 앞·뒷모습: 발이 위아래로 오가고, 다리는 골반에서 발까지 길이만 바뀐다
@@ -350,6 +428,17 @@ namespace BrambleSong.Logic
             if (n == 1) up += Tap();
             var to = ground.Apply(new RigPoint(ankle.X, ankle.Y + x * (front ? 1f : -1f) - up - tuck * 24f));
             StraightLeg(bones, at, hip, ankle, h, to);
+        }
+
+        private const float HipTuck = 34f;
+
+        private static RigAffine Blend(RigAffine a, RigAffine b, float t)
+        {
+            return new RigAffine
+            {
+                A = RigMath.Lerp(a.A, b.A, t), B = RigMath.Lerp(a.B, b.B, t), C = RigMath.Lerp(a.C, b.C, t),
+                D = RigMath.Lerp(a.D, b.D, t), E = RigMath.Lerp(a.E, b.E, t), F = RigMath.Lerp(a.F, b.F, t),
+            };
         }
 
         // 다리를 골반에서 발까지 곧게 둔다(세로 길이와 비스듬함만 바뀌고 굵기는 그대로)

@@ -80,6 +80,10 @@ namespace BrambleSong.Logic
         public float SkirtFrom = 425f, SkirtTo = 560f;
         /// <summary>목도리 끝이 시작되는 가로 자리. 0이면 따로 흔들지 않는다.</summary>
         public float ScarfFrom;
+        /// <summary>땅 가까이까지 내려오는 긴 옷자락의 아래 끝 점들. 굽혀 주울 때 땅 밑으로 뚫고 내려가지 않게 재는 데 쓴다. 짧은 옷은 null.</summary>
+        public RigPoint[] Hem;
+        /// <summary>옆모습에서 주울 때 허리를 굽히는 각도. 긴 옷은 많이 굽히면 앞자락이 접혀 찢어져 보여서 덜 굽힌다.</summary>
+        public float Bow = 50f;
     }
 
     /// <summary>방향 하나의 그물: 점 자리·그림 자리·세모·뼈 무게. 한 번 만들고 움직일 때는 Skin만 부른다.</summary>
@@ -115,7 +119,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 악기를 든 그물 셋(옆·앞·뒤). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
+        /// 악기를 든 그물 셋(옆·앞·뒤). held가 None이면 악기 없이 팔뚝만 몸 앞에 둔 그물이다(앞·뒷모습으로 물건을 주울 때). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
         /// </summary>
         public static ShepherdRigView[] BuildHeld(bool female, HeldInstrument held, OutfitSet set = OutfitSet.None)
         {
@@ -136,15 +140,17 @@ namespace BrambleSong.Logic
                 thing = v == Side && sideThing.Name != null ? sideThing : frontThing; // 건반은 옆에서 본 그림이 따로 있다
                 var j = JointsOf(female, v, set);
                 var own = new List<ShepherdRigTable.Part>();
-                if (v == Back) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
+                bool any = thing.Name != null;
+                float keep = v == Back && !any ? PickElbowKeep : ElbowKeep;
+                if (v == Back && any) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
                 foreach (var p in parts)
                 {
                     if (p.View != v) continue;
                     // 앞·뒷모습: 원본 팔은 팔꿈치까지만 쓰고, 그 아래는 악기를 잡는 팔뚝 그림으로 바꾼다
-                    if (p.Name == "al") { own.Add(Above(p, j.Elbow1.Y + ElbowKeep)); if (v == Back) own.Add(fore1); continue; }
-                    if (p.Name == "ar") { own.Add(Above(p, j.Elbow2.Y + ElbowKeep)); if (v == Back) own.Add(fore2); continue; }
+                    if (p.Name == "al") { own.Add(Above(p, j.Elbow1.Y + keep)); if (v == Back) own.Add(fore1); continue; }
+                    if (p.Name == "ar") { own.Add(Above(p, j.Elbow2.Y + keep)); if (v == Back) own.Add(fore2); continue; }
                     // 피리는 입에 물어 얼굴 앞, 나머지는 턱 아래라 얼굴 뒤
-                    if (v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
+                    if (any && v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
                     own.Add(p);
                 }
                 if (v == Front)
@@ -177,6 +183,8 @@ namespace BrambleSong.Logic
 
         /// <summary>팔꿈치 아래로 남겨 두는 원본 팔(칸). 팔뚝 그림의 둥근 팔꿈치가 잘린 자리를 덮는다.</summary>
         private const float ElbowKeep = 4f;
+        /// <summary>주울 때 뒷모습은 팔뚝이 안쪽으로 많이 꺾여 4칸만 남기면 팔꿈치에 틈이 보인다. 팔뚝을 위에 그리니 더 남겨도 가려진다.</summary>
+        private const float PickElbowKeep = 18f;
 
         // 옆모습에서 위에서 치는 악기(북·건반)는 반대쪽 손이 악기 위로 올라온다
         private static void AddFarHand(HeldInstrument held, int view, RigJoints j, ShepherdRigTable.Part[] parts, List<ShepherdRigTable.Part> to)

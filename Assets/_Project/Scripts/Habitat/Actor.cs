@@ -74,6 +74,17 @@ namespace BrambleSong
         }
 
         /// <summary>
+        /// 물건 쪽을 보고 줍는다. low면 땅바닥, 아니면 덤불 높이. 뼈대 목동은 굽히는 동안에도 걸으면 바로 일어서 걷는다(기다리게 하지 않는다).
+        /// </summary>
+        public void PickUp(Vector2 target, bool low)
+        {
+            Vector2 to = target - (Vector2)transform.position;
+            if (to.sqrMagnitude > 0.01f) Face(to);
+            if (rig == null || !rig.Pick(low)) PlayAction("act.pickup", PickSeconds);
+        }
+        private const float PickSeconds = BrambleSong.Logic.ShepherdRigMotion.PickSeconds;
+
+        /// <summary>
         /// 그림만 이만큼(픽셀) 위로 띄운다. 그림자는 땅에 그대로 두어 "뛰어올랐다"로 읽히게 한다(달래기 몸짓 등).
         /// 0이면 제자리. 픽셀 격자에 맞춰 반올림한다.
         /// </summary>

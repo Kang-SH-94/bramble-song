@@ -248,7 +248,7 @@ namespace BrambleSong
             Destroy(feather.gameObject);
             feather = null;
             featherLanded = false;
-            ctrl.Player.PlayAction("act.pickup", 0.5f);
+            ctrl.Player.PickUp(featherPos, true);
             AudioService.PlaySfx(SoundKeys.ItemGet);
             int n = StormQuestRules.FeatherCount(save);
             ctrl.Reward(n >= StormQuestRules.FeathersNeeded

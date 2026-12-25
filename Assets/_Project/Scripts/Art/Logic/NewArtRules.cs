@@ -127,6 +127,8 @@ namespace BrambleSong.Logic
 
         /// <summary>뼈대 목동이 악기를 들고 박에 맞춰 연주하는 자세의 스위치. 끄면 연주하는 동안 옆모습으로 서 있는다.</summary>
         public static readonly bool ShepherdPlayEnabled = true;
+        /// <summary>뼈대 목동이 몸을 굽혀 줍는 자세의 스위치. 끄면 줍는 동안 옆모습으로 서 있는다.</summary>
+        public static readonly bool ShepherdPickEnabled = true;
         /// <summary>이 그림 키를 뼈대로 그릴지(목동 남·여만).</summary>
         public static bool UsesShepherdRig(string spriteKey)
         {
