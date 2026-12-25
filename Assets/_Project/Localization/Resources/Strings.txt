@@ -1517,6 +1517,7 @@ village.report.none	아직 함께 사는 라비가 없어요.\n라비와 친해�
 village.report.none_hatched	갓 태어난 라비는 내일 아침부터 재료를 가져와요.	Newborn Labi start bringing materials tomorrow morning.	生まれたばかりのラビは、明日の朝から材料を持ってきます。	刚出生的拉比从明天早上开始带来材料。
 band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
 band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
+band.result.band	함께 공연한 라비들	Your band	いっしょに演奏したラビたち	一起演出的拉比
 band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
 action.map	지도 열기	Open map	地図を開く	打开地图

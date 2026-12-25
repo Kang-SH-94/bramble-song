@@ -14,7 +14,7 @@ namespace BrambleSong
     {
         // ---- 크기(설계 픽셀) ----
         private const float WindowW = 620f, LeftW = 230f, CardH = 56f, CardGapY = 10f, NewsH = 18f, TitleBandH = 66f, BottomH = 44f;
-        private const float LeftMinH = 228f, BigPortrait = 200f, MultiPortrait = 170f;
+        private const float LeftMinH = 228f, NoLabiH = 44f, BigPortrait = 200f, MultiPortrait = 170f;
         /// <summary>여러 마리를 데려오면 큰 그림이 이 간격(초)으로 한 마리씩 바뀐다.</summary>
         private const float CycleSeconds = 2.2f;
         private const int MaxRowLabi = 8;
@@ -39,7 +39,7 @@ namespace BrambleSong
         private readonly List<string> labiNames = new List<string>();
         private readonly List<bool> labiRoundOk = new List<bool>();
         private readonly List<Sprite> labiSprites = new List<Sprite>();
-        private readonly List<string> companionKeys = new List<string>();
+        private readonly LabiGroup companions = new LabiGroup();
         private string title, sub, labiTitle, gotTitle, newBadge, nothing, compTitle, noLabi, noLabiTip, cont;
         private bool titleRoundOk;
 
@@ -52,7 +52,12 @@ namespace BrambleSong
 
         public void Skip() { skipped = true; }
 
-        public void Close() { v = null; }
+        public void Close()
+        {
+            if (v == null) return;
+            v = null;
+            companions.Release();
+        }
 
         public void Open(VisitSummary summary)
         {
@@ -100,20 +105,20 @@ namespace BrambleSong
                 labiRoundOk.Add(ResultFx.CanRound(n));
                 labiSprites.Add(SpriteRegistry.Get("monster." + v.CaughtIds[i] + (v.CaughtVariant[i] ? ".variant" : "") + ".idle.0"));
             }
-            companionKeys.Clear();
-            companionKeys.Add(ShepherdArt.Base);
-            for (int i = 0; i < v.CompanionIds.Count && i < 3; i++) companionKeys.Add("monster." + v.CompanionIds[i]);
+            companions.Clear();
+            if (v.CaughtIds.Count == 0) // 데려온 라비가 있으면 그 라비를 보여 주므로 동료 그림은 읽지 않는다
+                for (int i = 0; i < v.CompanionIds.Count; i++) companions.Add(v.CompanionIds[i], false);
         }
 
-        /// <summary>예전에 창이 가진 빛 그림을 지우던 자리. 빛 그림은 이제 ResultFx가 하나만 들고 있어 할 일이 없다.</summary>
-        public void Dispose() { }
+        /// <summary>화면이 사라질 때 쥔 그림을 내린다.</summary>
+        public void Dispose() { Close(); }
 
         public void Draw(Rect area, float s)
         {
             if (v == null) return;
             float t = Now;
             bool hasLabi = v.CaughtIds.Count > 0;
-            bool hasLeft = hasLabi || companionKeys.Count > 1;
+            bool hasLeft = hasLabi || companions.Count > 0;
             int cols = hasLeft ? 2 : 3;
             int rows = Mathf.Max(1, (cards.Count + cols - 1) / cols);
             // 소식 줄은 길면 줄을 바꾸므로 높이를 잰다(잘리지 않게, 작업 규칙 2번). 오른쪽 칸 너비는 창 너비에서 왼쪽 칸을 뺀 값.
@@ -121,7 +126,7 @@ namespace BrambleSong
             float newsTotal = 0f;
             for (int i = 0; i < news.Count; i++) newsTotal += NewsHeight(i, newsW * s, s) / s + 2f;
             float rightH = 16f + rows * (CardH + CardGapY) + newsTotal + 6f;
-            float bodyH = Mathf.Max(hasLeft ? LeftMinH : 0f, rightH);
+            float bodyH = Mathf.Max(hasLabi ? LeftMinH : hasLeft ? LabiGroupRules.BoxH + NoLabiH : 0f, rightH);
             float h = TitleBandH + bodyH + BottomH;
             float topLimit = area.y + (MapHeader.Bottom + 18f) * s;
             var r = new Rect(Mathf.Round(area.center.x - WindowW / 2 * s), 0, WindowW * s, h * s);
@@ -248,27 +253,14 @@ namespace BrambleSong
 
         private void DrawCompanions(Rect sec, float s, float t)
         {
-            // 데려온 라비가 없으면 함께 다녀온 목동·동료를 크게 세운다(칸이 비어 허전하지 않게).
+            // 데려온 라비가 없으면 함께 다녀온 동료를 크게 세운다(칸이 비어 허전하지 않게). 아침 창 "우리 라비들"과 같은 모습.
             UiSkin.Section(sec, s, compTitle, Hud.Style(11, TextAnchor.MiddleLeft));
-            float baseY = sec.y + 138 * s;
-            UiSkin.Fill(new Rect(sec.x + 24 * s, baseY - 4 * s, sec.width - 48 * s, 10 * s), ResultFx.Ground);
-            int n = companionKeys.Count;
-            float step = Mathf.Min(66f, (LeftW - 40f) / Mathf.Max(1, n)) * s;
-            float x0 = sec.center.x - step * (n - 1) / 2;
-            int frame = (int)(t / 0.5f) % 2;
-            for (int i = 0; i < n; i++)
-            {
-                double p = VisitResultRules.Progress(t, VisitResultRules.LabiAt + i * 0.12, 0.35);
-                if (p <= 0) continue;
-                float k = (float)VisitResultRules.Pop(p);
-                var sp = SpriteRegistry.Frame(companionKeys[i], "idle", frame);
-                float hgt = (i == 0 ? 60f : 54f) * s * k;
-                ResultFx.SpriteBottom(new Rect(x0 + i * step - 40 * s, baseY - hgt, 80 * s, hgt), sp);
-            }
+            float textY = sec.yMax - NoLabiH * s;
+            companions.Draw(new Rect(sec.x, sec.y, sec.width, textY - sec.y), s, t, VisitResultRules.LabiAt, 0.12);
             if (t < VisitResultRules.LabiAt + 0.4) return;
             var st = Hud.Style(11, TextAnchor.MiddleCenter);
-            UiSkin.Label(new Rect(sec.x + 6 * s, baseY + 16 * s, sec.width - 12 * s, 16 * s), noLabi, st, UiSkin.Dim);
-            UiSkin.Label(new Rect(sec.x + 6 * s, baseY + 34 * s, sec.width - 12 * s, 16 * s), noLabiTip, st, UiSkin.Dim);
+            UiSkin.Label(new Rect(sec.x + 6 * s, textY + 4 * s, sec.width - 12 * s, 16 * s), noLabi, st, UiSkin.Dim);
+            UiSkin.Label(new Rect(sec.x + 6 * s, textY + 22 * s, sec.width - 12 * s, 16 * s), noLabiTip, st, UiSkin.Dim);
         }
 
         private void DrawCards(Rect sec, float s, float t, int cols, bool hasLabi)

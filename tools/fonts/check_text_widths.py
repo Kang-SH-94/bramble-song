@@ -129,7 +129,7 @@ RULES = [
     ("instrument.grade.", 90),
 ("village.shop.instruments", 580),
     # 아침 창(MorningReportWindow.cs): 왼쪽 칸 210, 오른쪽 칸 300(제목 270, 아래 글 두 줄 272)
-    ("village.report.ranch_title", 160), ("village.report.hatched_title", 180), ("village.report.gifts_title", 270),
+    ("band.result.band", 180), ("village.report.ranch_title", 160), ("village.report.hatched_title", 180), ("village.report.gifts_title", 270),
     ("village.report.gifts_why", multi(2, 272)), ("village.report.bonus_", 130), ("village.report.bonus", 130), ("village.report.none", multi(4, 260)),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
