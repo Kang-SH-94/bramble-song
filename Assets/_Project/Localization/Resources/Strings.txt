@@ -273,6 +273,13 @@ options.lyrics	노래 가사	Song Lyrics	歌詞表示	显示歌词
 options.lyrics.note	공연과 미리 듣기에서 지금 부르는 가사를 한 줄씩 보여 줘요	Shows the line being sung during concerts and previews	公演と試聴で、いま歌っている歌詞を一行ずつ表示します	在演出和试听时逐行显示正在唱的歌词
 options.lyrictrans	가사 번역	Lyric Translation	歌詞の翻訳	歌词翻译
 options.lyrictrans.note	노래가 다른 언어일 때 지금 언어로 옮긴 가사를 아래에 함께 보여 줘요	Shows a translation below when a song is in another language	曲が別の言語のとき、翻訳した歌詞を下に表示します	歌曲为其他语言时，在下方显示翻译后的歌词
+options.lyricplace	자막 자리	Lyric Position	字幕の位置	字幕位置
+options.lyricplace.bottom	화면 맨 아래	Screen bottom	画面の下	屏幕最下方
+options.lyricplace.pads	누르는 자리 아래	Below the pads	判定線の下	按键处下方
+options.lyricplace.side	노트 길 옆	Beside the lane	レーンの横	音符轨道旁
+options.lyricplace.top	화면 맨 위	Screen top	画面の上	屏幕最上方
+options.lyricplace.note	공연할 때 가사가 나오는 자리를 골라요	Choose where lyrics appear during concerts	公演中に歌詞を表示する位置を選びます	选择演出时歌词显示的位置
+options.lyricplace.off	"노래 가사"를 켜면 고를 수 있어요	Turn on Song Lyrics to change this	「歌詞表示」をオンにすると選べます	开启“显示歌词”后可以选择
 options.call	라비 부르기	Calling Labi	ラビを呼ぶ	呼唤拉比
 options.call.hold	꾹 누르기	Hold	長押し	按住
 options.call.toggle	한 번 눌러 켜고 끄기	Press On/Off	押して切り替え	按一下开关
