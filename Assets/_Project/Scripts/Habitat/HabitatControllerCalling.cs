@@ -75,14 +75,39 @@ namespace BrambleSong
             bool hears = Call.Active && CallRules.Hears(Call.Spec, Sound.Instrument, SoundVersion);
             var cue = Call.Tick(dt, Elapsed, held, hears);
             if (toggle && !CallHoldRules.StaysOn(cue)) blowing = false;
-            if (cue == CallCue.Stopped || cue == CallCue.Startled || cue == CallCue.Moved) PlayJournal.Write("부르기", CueName(cue));
-            if (cue == CallCue.Startled) PlayResult(PlayVerdict.Fail, Hud.Text("call.startled", "놀라서 처음 자리로 돌아갔어요"), "call");
+            if (cue == CallCue.Stopped || cue == CallCue.Startled || cue == CallCue.Bored || cue == CallCue.Moved) PlayJournal.Write("부르기", CueName(cue));
+            if (cue == CallCue.Startled || cue == CallCue.Bored) CallMissed(cue == CallCue.Bored);
             if (cue != CallCue.Arrived) return false;
             FinishCall();
             return true;
         }
 
-        private static string CueName(CallCue cue) { return cue == CallCue.Stopped ? "멈춤 신호" : cue == CallCue.Startled ? "놀라 돌아감" : "옮겨 옴"; }
+        private static string CueName(CallCue cue) { return cue == CallCue.Stopped ? "멈춤 신호" : cue == CallCue.Startled ? "놀라 돌아감" : cue == CallCue.Bored ? "지루해 돌아감" : "옮겨 옴"; }
+
+        /// <summary>놀라게 했거나 너무 오래 끌었다: 처음 한 번은 돌아가기만 하고, 그다음이나 높은 레벨에서는 달아난다(CallTraitRules.Flees).</summary>
+        private void CallMissed(bool bored)
+        {
+            var b = Call.Bush;
+            b.CallStartles++;
+            bool everTamed = CaughtSpecies(save).Count > 0;
+            int level = ShepherdLevelRules.Level(save);
+            if (!CallTraitRules.Flees(level, b.CallStartles, everTamed))
+            {
+                // 다음에 놀라면 달아나는 때에만 그렇게 알린다(첫 라비를 길들이기 전에는 달아나지 않는다).
+                bool last = CallTraitRules.Flees(level, b.CallStartles + 1, everTamed);
+                PlayResult(PlayVerdict.Fail, bored
+                    ? (last ? Hud.Text("call.bored_last", "지루해서 돌아갔어요. 한 번 더 놓치면 달아나요") : Hud.Text("call.bored", "지루해서 처음 자리로 돌아갔어요"))
+                    : (last ? Hud.Text("call.startled_last", "놀라서 돌아갔어요. 한 번 더 놀라면 달아나요") : Hud.Text("call.startled", "놀라서 처음 자리로 돌아갔어요")), "call");
+                return;
+            }
+            string name = HintText.J(HintText.MonsterName(b.TargetId), "이", "가");
+            string text = bored ? Hud.Format("call.fled_bored", "지루해서 {0} 가 버렸어요.", name) : Hud.Format("call.fled", "놀라서 {0} 달아났어요.", name);
+            Call.End();
+            blowing = false;
+            callToldThisHold = true; // 누르고 있던 키로 "숨은 라비가 없어요"가 바로 뜨지 않게
+            PlayResult(PlayVerdict.Fail, text, "call");
+            TargetFlees(b, text);
+        }
 
         private void TryBeginCall()
         {

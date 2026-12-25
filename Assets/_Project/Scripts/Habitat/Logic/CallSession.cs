@@ -5,15 +5,15 @@ using System;
 namespace BrambleSong.Logic
 {
     /// <summary>이번 프레임에 일어난 일.</summary>
-    public enum CallCue { None = 0, Moved = 1, Stopped = 2, Relaxed = 3, Startled = 4, Arrived = 5 }
+    public enum CallCue { None = 0, Moved = 1, Stopped = 2, Relaxed = 3, Startled = 4, Arrived = 5, /* 너무 오래 끌어 지루해서 돌아감(성질 급한 라비) */ Bored = 6 }
 
     public sealed class CallSession
     {
         private readonly CallTemper temper;
-        private readonly double rest, speed, grace;
+        private readonly double rest, speed, grace, alarmRate, patience;
         private readonly bool[] seenMove;
         private readonly IRandom random;
-        private double progress, until, lookFor, blownFor, moveLeft, moveTotal;
+        private double progress, until, lookFor, blownFor, moveLeft, moveTotal, waited;
         private bool mustRelease;
 
         /// <summary>지금 있는 자리(0 = 처음 숨은 곳, CallRules.Moves = 목동 곁).</summary>
@@ -35,8 +35,12 @@ namespace BrambleSong.Logic
         /// <summary>지금 부는 소리에 다가오는 중인지(풀이 크게 흔들린다).</summary>
         public bool Coming { get; private set; }
 
+        /// <summary>지루한 정도 0~1. 성질 급한 라비가 아니면 늘 0.</summary>
+        public double Bored01 { get { return patience <= 0 ? 0 : Math.Min(1, waited / patience); } }
+
+        /// <param name="trouble">이 가락으로는 풀리지 않는 성격(CallTraitRules.Trouble).</param>
         /// <param name="seenMove">옮겨 오는 구간마다 라비 몸이 보이는지(조금 천천히 지나간다).</param>
-        public CallSession(CallTemper temper, CallSong song, double soundSpeed, bool echoBell, bool[] seenMove, IRandom random)
+        public CallSession(CallTemper temper, CallSong song, double soundSpeed, bool echoBell, bool[] seenMove, IRandom random, CallTrait trouble = CallTrait.None)
         {
             this.temper = temper;
             this.seenMove = seenMove;
@@ -45,6 +49,10 @@ namespace BrambleSong.Logic
             speed = temper.Speed * soundSpeed * (effects ? song.Speed : 1);
             rest = (effects ? song.Rest : 1) * (echoBell ? CallRules.EchoBellRest : 1);
             grace = effects ? song.Grace : CallRules.GraceSeconds;
+            alarmRate = CallRules.AlarmPerSecond;
+            if (trouble == CallTrait.Sharp) { grace = CallTraitRules.SharpGrace; alarmRate = CallTraitRules.SharpAlarmPerSecond; }
+            else if (trouble == CallTrait.Timid) rest *= CallTraitRules.TimidRest;
+            else if (trouble == CallTrait.Hasty) patience = CallTraitRules.HastyPatience;
         }
 
         /// <summary>blowing = 부름 키를 누르고 있고, 이 라비가 듣는 소리인지.</summary>
@@ -56,6 +64,8 @@ namespace BrambleSong.Logic
             if (!blowing) mustRelease = false;
             if (mustRelease) blowing = false;
             blownFor = blowing ? blownFor + dt : 0;
+            // 떼고 기다리는 동안에도 흐른다: 급한 라비는 오래 끄는 것 자체를 싫어한다.
+            if (patience > 0 && progress > 0 && (waited += dt) >= patience) return GoBack(CallCue.Bored);
             if (moveLeft > 0)
             {
                 moveLeft -= dt;
@@ -107,24 +117,31 @@ namespace BrambleSong.Logic
             if (blowing)
             {
                 if (lookFor <= grace) return CallCue.None;
-                Alarm += CallRules.AlarmPerSecond * dt;
+                Alarm += alarmRate * dt;
                 until = Math.Max(until, 0.5);
                 if (Alarm < CallRules.AlarmMax) return CallCue.None;
-                FledFrom = Stop;
-                Stop = 0;
-                progress = 0;
-                Alarm = 0;
-                until = 0;
-                Looking = false;
-                mustRelease = true;
-                moveLeft = moveTotal = CallRules.FleeSeconds;
-                return CallCue.Startled;
+                return GoBack(CallCue.Startled);
             }
             until -= dt;
             if (until > 0) return CallCue.None;
             Looking = false;
             until = 0;
             return CallCue.Relaxed;
+        }
+
+        private CallCue GoBack(CallCue why)
+        {
+            FledFrom = Stop;
+            Stop = 0;
+            progress = 0;
+            waited = 0;
+            Alarm = 0;
+            until = 0;
+            Looking = false;
+            Coming = false;
+            mustRelease = true;
+            moveLeft = moveTotal = CallRules.FleeSeconds;
+            return why;
         }
 
         private double Range(double a, double b) { return a + random.NextDouble() * (b - a); }

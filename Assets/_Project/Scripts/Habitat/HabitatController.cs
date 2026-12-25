@@ -29,6 +29,8 @@ namespace BrambleSong
         public FaintTrace Trace;
         public bool Examined;
         public bool Done;
+        /// <summary>부르다가 놀라게(지루하게) 한 횟수. 자리를 떠났다 와도 이어서 센다.</summary>
+        public int CallStartles;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
         public bool IsTrailDen;
         /// <summary>흔적 길 끝 덤불에 흔적 우두머리가 숨었는지(출현 조건을 채웠을 때만, TrailBossRules.Gate).</summary>
