@@ -1,6 +1,6 @@
 // 역할: "별보다 크게" 퀘스트의 마지막 장면. 노래 전체를 들려주며 미리 만든 영상을 틀고, 그 위에 노래 제목과 가사를 지금 언어로 그린다.
 // 붙이는 곳: 없음 (메뉴 화면). StoryDirector.ShowNaraeFilm이 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 보기만 하는 장면이다. Esc = 건너뛰기(곡은 이미 열려 있다). 다른 키·클릭은 받지 않는다(실수로 넘어가지 않게).
+// 조작: 보기만 하는 장면이다. Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다). 다른 키·클릭은 받지 않는다(실수로 넘어가지 않게).
 // 시계: 노래의 실제 위치가 기준이고 영상·글자가 따라간다. 영상을 못 틀면 구간마다 그림 한 장으로 보인다.
 // 소리: 장면 동안 이 노래만 들린다(BeginCalmFocus). 게임이 멈춰 있어 소리 시계를 따로 흐르게 한다(SetCalmPlaysWhilePaused).
 using BrambleSong.Audio;
@@ -36,7 +36,8 @@ namespace BrambleSong.Story
         private double startDsp, song;
         private Vector2 lastMouse;
 
-        private string title, subtitle, keySkip, actSkip;
+        private readonly SkipHoldKey skip = new SkipHoldKey();
+        private string title, subtitle;
         private string[] titleLetters;
         private float[] titleX;
         private float titleScale = -1;
@@ -84,15 +85,15 @@ namespace BrambleSong.Story
             titleLetters = new string[title.Length];
             for (int i = 0; i < title.Length; i++) titleLetters[i] = title.Substring(i, 1);
             titleScale = lyricScale = -1; // 언어가 바뀌면 글자 자리와 글꼴을 다시 정한다
-            keySkip = GameInput.KeyLabel(GameInput.Cancel);
-            actSkip = Loc.Get("story.skip");
+            skip.Refresh();
         }
 
         public override void Tick()
         {
             float dt = Time.unscaledDeltaTime;
             if (keyLeft > 0) keyLeft -= dt;
-            if (GameInput.Cancel.WasPressedThisFrame()) { Back(); return; }
+            if (skip.Tick()) { Back(); return; }
+            if (skip.Holding) keyLeft = Mathf.Max(keyLeft, KeyShowSeconds / 2); // 짧게 눌러도 "꾹 눌러" 안내가 보이게
             if (!started)
             {
                 waited += dt;
@@ -115,6 +116,8 @@ namespace BrambleSong.Story
             video.Follow(song);
             if (song >= NaraeFilmRules.SongSeconds) Root.Pop(this);
         }
+
+        protected override bool OnMouseClickOutside(Vector2 logical) { return skip.Press(logical); }
 
         public override void Draw()
         {
@@ -267,7 +270,7 @@ namespace BrambleSong.Story
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a);
-            MenuDraw.KeyHint(bar.Right - MenuDraw.KeyHintWidth(keySkip, actSkip) - 8, bar.Y, keySkip, actSkip);
+            skip.Draw(bar.Right - skip.Width - 8, bar.Y);
             GUI.color = old;
         }
     }

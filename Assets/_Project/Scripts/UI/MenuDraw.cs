@@ -212,7 +212,7 @@ namespace BrambleSong.UI
         /// <summary>
         /// 키 그림 칸 + 짧은 동작 글 (작업 규칙 10번). x부터 그리고, 다음 칸이 시작할 논리 x를 돌려준다.
         /// </summary>
-        public static int KeyHint(int x, int y, string key, string action)
+        public static int KeyHint(int x, int y, string key, string action, float fill = 0f)
         {
             var ks = Style(1, TextAnchor.MiddleCenter);
             float s = Scale;
@@ -221,6 +221,8 @@ namespace BrambleSong.UI
             var ls = Style(1, TextAnchor.MiddleLeft);
             int labelW = Mathf.CeilToInt(ls.CalcSize(TempContent(action)).x / s);
             if (labelW > 0) UiSkin.HintPlate(ToScreen(new UiRect(x, y, keyW + 4 + labelW, MenuLayout.FooterHeight)), s);
+            // 꾹 누르는 키: 누른 만큼 왼쪽부터 금빛으로 찬다(글이 어두운 색이라 위에 얹힌 글이 그대로 읽힌다).
+            if (fill > 0f) Fill(new UiRect(x - 2, y, Mathf.RoundToInt((keyW + 8 + labelW) * Mathf.Clamp01(fill)), MenuLayout.FooterHeight), UiSkin.RoleGold);
             UiSkin.KeyFaceRect(ToScreen(keyRect), Scale, false);
             Text(new UiRect(keyRect.X, keyRect.Y - 1, keyRect.W, keyRect.H), key, ks, KeyCapText); // 아래 그림자만큼 글을 위로
             Text(new UiRect(keyRect.Right + 4, y, labelW + 2, MenuLayout.FooterHeight), action, ls, TextColor);

@@ -1,7 +1,7 @@
 // 역할: 새로 시작할 때 보이는 도입 장면. 화면 전체에 수채 그림 4장을 천천히 확대·이동하며 보여 주고,
 //       금빛 음표가 장면 분위기대로 흐르며(밤하늘 띠 → 내려앉음 → 흩어짐 → 피어오름) 아래에 자막 두 줄이 차례로 뜬다.
 // 붙이는 곳: 없음 (메뉴 화면). StoryDirector.ShowIntro가 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 확인 키·클릭 = 다음 장면(마지막 장면이면 닫기), Esc = 남은 장면을 건너뛰고 닫기. 가만히 두면 장면마다 저절로 넘어간다.
+// 조작: 확인 키·클릭 = 다음 장면(마지막 장면이면 닫기), Esc나 안내 칸을 꾹 누르기 = 남은 장면을 건너뛰고 닫기. 가만히 두면 장면마다 저절로 넘어간다.
 // 시간·움직임·자막 밝기·음표 흐름은 엔진 없는 규칙(StoryFilmRules)이 정하고, 여기서는 그리기·입력·소리만 맡는다.
 // 그림: Resources/StoryFilm/scene1~4.bytes(JPG 바이트). 그림 자산(.png + Unity .meta)으로 두지 않는 이유는
 //       PortraitPngLoader와 같다(클라우드에서 만든 그림 .meta를 Unity가 다시 써서 변경 목록에 뜬다, 작업 규칙 4번).
@@ -38,7 +38,8 @@ namespace BrambleSong.Story
         private int scene;
         private float sceneTime;
         private int previousScene = -1; // 겹쳐 바뀌는 동안 아래에 깔 앞 장면
-        private string line1, line2, keyConfirm, actNext, keyCancel, actSkip;
+        private readonly SkipHoldKey skip = new SkipHoldKey();
+        private string line1, line2, keyConfirm, actNext;
         private int measuredFor = -1, measuredW = -1;
         private float line1H, line2H; // 논리 픽셀
 
@@ -101,8 +102,7 @@ namespace BrambleSong.Story
             line2 = Loc.Get(StoryFilmRules.CaptionKeys[scene * 2 + 1]);
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             actNext = Loc.Get("story.next");
-            keyCancel = GameInput.KeyLabel(GameInput.Cancel);
-            actSkip = Loc.Get("story.skip");
+            skip.Refresh();
             measuredFor = -1; // 언어가 바뀌면 자막 높이를 다시 잰다
         }
 
@@ -110,14 +110,11 @@ namespace BrambleSong.Story
         {
             float dt = Time.unscaledDeltaTime; // 게임이 멈춰 있어도(timeScale 0) 장면은 흐른다
             HoldLullaby();
+            if (skip.Tick()) { Back(); return; } // 영상을 기다리는 동안에도 건너뛸 수 있다
             if (!started)
             {
                 waited += dt;
-                if (video.Loading(scene) && waited < StoryFilmRules.VideoWaitSeconds)
-                {
-                    if (GameInput.Cancel.WasPressedThisFrame()) Back(); // 기다리는 동안에도 건너뛸 수 있다
-                    return;
-                }
+                if (video.Loading(scene) && waited < StoryFilmRules.VideoWaitSeconds) return;
                 started = true;
                 onVideo[scene] = video.Begin(scene);
             }
@@ -127,18 +124,18 @@ namespace BrambleSong.Story
             if (!OnVideo(scene)) StepMotes(dt); // 영상에는 음표가 이미 그려져 있다
             if (StoryFilmRules.SceneDone(sceneTime)) { NextScene(); return; }
             if (GameInput.Confirm.WasPressedThisFrame()) { UiAudio.Play(UiSfx.Confirm); NextScene(); }
-            else if (GameInput.Cancel.WasPressedThisFrame()) Back();
         }
 
         // 화면 어디를 눌러도 다음 장면.
         protected override bool OnMouseClickOutside(Vector2 logical)
         {
+            if (skip.Press(logical)) return true;
             UiAudio.Play(UiSfx.Confirm);
             NextScene();
             return true;
         }
 
-        // Esc: 남은 장면을 건너뛰고 닫는다(다시 뜨지 않는다).
+        // 꾹 누르기가 다 차면: 남은 장면을 건너뛰고 닫는다(다시 뜨지 않는다).
         protected override void Back()
         {
             UiAudio.Play(UiSfx.Back);
@@ -287,10 +284,10 @@ namespace BrambleSong.Story
             for (int i = 0; i < StoryFilmRules.SceneCount; i++)
                 MenuDraw.Fill(new UiRect(bar.X + 12 + i * 10, bar.Y + bar.H / 2 - 2, 5, 5), i == scene ? MenuDraw.AccentText : MenuDraw.DimTextColor);
             // 오른쪽 아래 키 안내(지금 설정된 키 글자).
-            int total = MenuDraw.KeyHintWidth(keyConfirm, actNext) + MenuDraw.KeyHintWidth(keyCancel, actSkip);
+            int total = MenuDraw.KeyHintWidth(keyConfirm, actNext) + skip.Width;
             int x = bar.Right - total - 8;
             x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actNext);
-            MenuDraw.KeyHint(x, bar.Y, keyCancel, actSkip);
+            skip.Draw(x, bar.Y);
         }
 
         private static Texture2D LoadJpg(string resourcePath)
