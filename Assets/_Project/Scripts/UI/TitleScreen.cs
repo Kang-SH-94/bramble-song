@@ -1,4 +1,4 @@
-// 역할: 타이틀 화면. 열 때 "라비 하모니" 로고 연출(TitleLogo, 아무 키나 누르면 건너뜀) 뒤 메뉴가 나온다. 이어하기(저장 칸 고르기) / 새로 시작 / 옵션 / 만든 사람들 / (시험용: 노래 테스트) / 끝내기. 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
+// 역할: 타이틀 화면. 숲속 빈터에 목동과 라비들이 모이고 금빛 로고가 내려앉은 뒤(TitleGlade, 아무 키나 누르면 건너뜀) 오른쪽 메뉴가 나온다. 이어하기(저장 칸 고르기) / 새로 시작 / 옵션 / 만든 사람들 / 끝내기 / (시험용: 공연 테스트, 노래 테스트). 게임은 뒤에서 이미 불러와져 있고, 이 화면이 떠 있는 동안 멈춰 있다.
 // 붙이는 곳: 없음 (UiRoot가 처음에 띄운다).
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -9,13 +9,16 @@ namespace BrambleSong.UI
 {
     public sealed class TitleScreen : MenuScreen
     {
-#if UNITY_EDITOR || DEBUG // 시험용 "노래 테스트"는 에디터·개발 빌드에서만 보인다(출시 빌드에는 없다)
-        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, SongTest = 4, BandTest = 5, Quit = 6, Count = 7;
+#if UNITY_EDITOR || DEBUG // 시험용 "공연 테스트·노래 테스트"는 에디터·개발 빌드에서만 보인다(출시 빌드에는 없다)
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, BandTest = 5, SongTest = 6, Count = 7;
 #else
         private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, Count = 5;
 #endif
 
-        private readonly string[] labels = new string[Count];
+        /// <summary>글 줄 수. 그 뒤 칸(시험용)은 입장권 단추로 그린다.</summary>
+        private const int TextRows = Quit + 1;
+
+        private readonly string[] labels = new string[Count], notes = new string[Count];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private string title, subtitle, confirmText, noSaveText;
         private string keyNav, keyConfirm, actNav, actConfirm;
@@ -28,6 +31,11 @@ namespace BrambleSong.UI
         private double introStart;
         private int skipFrame = -1;
         private int rectsForW, rectsForH;
+        private UiRect plate;
+        private GUIStyle rowStyle, ticketStyle;
+        private Font styleFont;
+        private float styleScale;
+        private static readonly Color RowColor = new Color32(243, 223, 184, 255), RowOff = new Color32(150, 130, 104, 255), TicketInk = new Color32(74, 16, 22, 255), TicketNote = new Color32(112, 50, 28, 255);
 
         public override PauseReason PausesFor { get { return PauseReason.Title; } }
         public override int ItemCount { get { return Count; } }
@@ -44,6 +52,7 @@ namespace BrambleSong.UI
 
         public override void OnClose()
         {
+            TitleGlade.Release();
             UiAudio.RequestMusic(MusicCue.None); // 놀이 배경음은 화면(마을·서식지)이 정한다
         }
 
@@ -60,6 +69,8 @@ namespace BrambleSong.UI
 #if UNITY_EDITOR || DEBUG
             labels[SongTest] = Loc.Get("dev.songtest.menu");
             labels[BandTest] = Loc.Get("dev.bandtest.menu");
+            notes[SongTest] = Loc.Get("dev.songtest.sub");
+            notes[BandTest] = Loc.Get("dev.bandtest.sub");
 #endif
             confirmText = Loc.Get("menu.new_game_confirm");
             noSaveText = Loc.Get("menu.no_save");
@@ -72,7 +83,7 @@ namespace BrambleSong.UI
         private float IntroElapsed { get { return (float)(Time.realtimeSinceStartupAsDouble - introStart); } }
 
         /// <summary>로고 연출이 아직 도는 중인가 (그림이 없으면 연출 없이 바로 메뉴).</summary>
-        private bool IntroRunning { get { return TitleLogo.Ready() && !TitleIntroRules.Done(IntroElapsed); } }
+        private bool IntroRunning { get { return TitleGlade.Ready() ? !TitleGladeRules.Done(IntroElapsed) : TitleLogo.Ready() && !TitleIntroRules.Done(IntroElapsed); } }
 
         // 연출 중에는 메뉴 입력을 막는다. 건너뛴 그 프레임도 막는다: 건너뛰려고 누른 클릭이 같은 프레임 OnGUI에서
         // 마우스 아래 메뉴 칸("새로 시작" 등)을 눌러 버리지 않게.
@@ -110,12 +121,17 @@ namespace BrambleSong.UI
             if (rects.Length == Count && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
+            if (TitleGlade.Ready())
+            {
+                rects = TitleGladeRules.MenuRows(w, h, TextRows, Count - TextRows, out plate);
+                return;
+            }
             // 아이콘 줄 + 묶음 사이 틈(시작하기 / 설정·정보 / 끝내기). 칸이 나뉘어 보이게 (사용자 요청).
             rects = new UiRect[Count];
             int x = (w - ItemWidth) / 2, y = h / 2 - 8;
             for (int i = 0; i < Count; i++)
             {
-                if (i == Options || i == Quit) y += GroupGap;
+                if (i == Options || i == Quit || i == TextRows) y += GroupGap;
                 rects[i] = new UiRect(x, y, ItemWidth, RowH);
                 y += RowH + 4;
             }
@@ -216,9 +232,61 @@ namespace BrambleSong.UI
             MenuDraw.Text(new UiRect(0, h / 2 - 108, w, 18), subtitle, subStyle, MenuDraw.TextColor);
         }
 
+        /// <summary>숲속 빈터 메인 화면: 배경 → 인물 → 빛·꽃잎 → 로고 → 오른쪽 메뉴 판.</summary>
+        private void DrawGlade()
+        {
+            float t = IntroElapsed;
+            TitleGlade.DrawBack();
+            TitleGlade.DrawCast(t);
+            TitleGlade.DrawBits(t);
+            TitleGlade.DrawLogo(t);
+            float shown = TitleGladeRules.Menu(t);
+            if (shown <= 0f) return;
+            EnsureStyles();
+            // 판은 아래에서 조금 올라오며 나타난다. 누르는 칸(rects)은 연출이 끝난 자리 그대로다(연출 중에는 입력을 막는다).
+            int drop = Mathf.RoundToInt((1f - shown) * 20f);
+            TitleGlade.DrawPlate(Moved(plate, drop));
+            for (int i = 0; i < Count; i++)
+            {
+                var r = Moved(rects[i], drop);
+                bool on = i == Selected;
+                if (i < TextRows)
+                {
+                    if (on) TitleGlade.DrawBand(r);
+                    MenuDraw.Text(new UiRect(r.X + 16, r.Y, r.W - 16, r.H), labels[i], rowStyle, !Selectable(i) ? RowOff : on ? UiSkin.TextOnDark : RowColor);
+                    continue;
+                }
+                TitleGlade.DrawTicket(r, on);
+                MenuDraw.Text(new UiRect(r.X, r.Y + 4, r.W, 20), labels[i], ticketStyle, TicketInk);
+                MenuDraw.Text(new UiRect(r.X, r.Y + 21, r.W, 16), notes[i], MenuDraw.Style(1, TextAnchor.MiddleCenter), TicketNote);
+            }
+            DrawConfirm(plate);
+        }
+
+        private static UiRect Moved(UiRect r, int dy) { return new UiRect(r.X, r.Y + dy, r.W, r.H); }
+
+        private void EnsureStyles()
+        {
+            var font = LocFonts.TitleCurrent;
+            if (rowStyle != null && styleFont == font && styleScale == MenuDraw.Scale) return;
+            styleFont = font;
+            styleScale = MenuDraw.Scale;
+            rowStyle = new GUIStyle(MenuDraw.Style(1, TextAnchor.MiddleLeft)) { font = font, fontSize = Mathf.RoundToInt(18 * styleScale) };
+            ticketStyle = new GUIStyle(MenuDraw.Style(1, TextAnchor.MiddleCenter)) { font = font, fontSize = Mathf.RoundToInt(16 * styleScale) };
+        }
+
+        /// <summary>"새로 시작" 줄 옆 칸 안내. 판 아래에 두면 아래 키 안내 띠에 가렸다(사용자 지적).</summary>
+        private void DrawConfirm(UiRect framed)
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (confirm.IsArmed(NewGame, now)) MenuDraw.SideNote(framed, rects[NewGame], confirmText, MenuDraw.AccentText);
+            else if (!hasSave && Selected == NewGame) MenuDraw.SideNote(framed, rects[NewGame], noSaveText, MenuDraw.TextColor);
+        }
+
         public override void Draw()
         {
             EnsureRects();
+            if (TitleGlade.Ready()) { DrawGlade(); return; }
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             TitleBackdrop.Draw(w, h);
             if (TitleLogo.Ready())
@@ -234,15 +302,11 @@ namespace BrambleSong.UI
             MenuDraw.Panel(new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2));
             for (int i = 0; i < Count; i++)
             {
-                if (i == Options || i == Quit) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - GroupGap / 2 - 2, rects[i].W - 16);
+                if (i == Options || i == Quit || i == TextRows) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - GroupGap / 2 - 2, rects[i].W - 16);
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, Selectable(i));
             }
 
-            // 확인 안내는 "새로 시작" 줄 옆 칸에 띄운다. 판 아래에 두면 아래 키 안내 띠에 가렸다(사용자 지적).
-            var framed = new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2);
-            double now = Time.realtimeSinceStartupAsDouble;
-            if (confirm.IsArmed(NewGame, now)) MenuDraw.SideNote(framed, rects[NewGame], confirmText, MenuDraw.AccentText);
-            else if (!hasSave && Selected == NewGame) MenuDraw.SideNote(framed, rects[NewGame], noSaveText, MenuDraw.TextColor);
+            DrawConfirm(new UiRect(first.X - FramePad, first.Y - FramePad, first.W + FramePad * 2, last.Bottom - first.Y + FramePad * 2));
 
             var bar = MenuLayout.BottomBar(w, h);
             MenuDraw.KeyStrip(bar);

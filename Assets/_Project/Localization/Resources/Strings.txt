@@ -665,6 +665,7 @@ habitat.trip.none	아직 얻은 것이 없어요	Nothing yet	まだ何もあり�
 habitat.trip.tamed	테이밍 {0}	Tamed {0}	テイミング {0}	驯服 {0}
 result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演奏{0} +{1}）
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
+dev.songtest.sub	라비 테이밍해 보기	Try taming a Labi	ラビをテイミング	试着驯服拉比
 dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
 dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
 dev.songtest.timing	누른 때: 박보다 가운데 {0}ms ({1}) · 흔들림 {2}ms	Timing: median {0}ms vs beat ({1}) · spread {2}ms	押したタイミング：拍との中央値 {0}ms（{1}）・ばらつき {2}ms	按键时机：与节拍中位差 {0}ms（{1}）・波动 {2}ms
@@ -680,6 +681,7 @@ dev.songtest.panel_rank	등급 {0}	Rank {0}	ランク {0}	等级 {0}
 dev.songtest.panel_counts	완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}	Perfect {0} · Good {1} · Miss {2} · Best combo {3}	パーフェクト {0}・グッド {1}・ミス {2}・最高コンボ {3}	完美 {0}・不错 {1}・失误 {2}・最高连击 {3}
 dev.songtest.panel_continue	계속	Continue	続ける	继续
 dev.bandtest.menu	공연 테스트	Concert Test	公演テスト	演出测试
+dev.bandtest.sub	박자를 바로 쳐 보기	Jump into the beat	すぐに演奏する	马上打节拍
 dev.bandtest.title	공연 테스트 (시험용)	Concert Test (dev only)	公演テスト(テスト用)	演出测试(测试用)
 dev.bandtest.help	곡·난이도·편성·도전을 골라 공연을 쳐 봐요. 저장·보상에는 남지 않아요.	Pick song, difficulty, lineup and challenges. Nothing is saved.	曲・難易度・編成・チャレンジを選んで演奏。セーブには残りません。	选择曲目、难度、编制和挑战来演奏。不会保存。
 dev.bandtest.pick	고르기·바꾸기	Pick / change	選ぶ・変える	选择・更改

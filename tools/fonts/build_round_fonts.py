@@ -26,14 +26,14 @@ ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fie
 EXTRA = "+0123456789! SABC,-"
 
 
-def round_text(code):
-    chars = set(EXTRA)
+def round_text(code, keys=ROUND_KEYS, extra=EXTRA):
+    chars = set(extra)
     with open(STRINGS, encoding="utf-8") as f:
         for line in f:
             if line.startswith("#"):
                 continue
             cells = line.rstrip("\n").split("\t")
-            if not cells or not ROUND_KEYS.match(cells[0]):
+            if not cells or not keys.match(cells[0]):
                 continue
             for col in COLUMNS[code]:
                 if col < len(cells):
@@ -43,18 +43,19 @@ def round_text(code):
     return "".join(sorted(chars))
 
 
-def font_path(code):
-    path = os.path.join(FONT_DIR, os.path.basename(FONTS[code]))
+def font_path(code, fonts=FONTS):
+    path = os.path.join(FONT_DIR, os.path.basename(fonts[code]))
     if not os.path.exists(path):
         os.makedirs(FONT_DIR, exist_ok=True)
-        urllib.request.urlretrieve(FONT_URL + FONTS[code], path)
+        urllib.request.urlretrieve(FONT_URL + fonts[code], path)
     return path
 
 
-def main():
-    for code in FONTS:
-        text = round_text(code)
-        font = TTFont(font_path(code))
+def build(fonts, keys, extra, name):
+    """fonts의 글꼴마다 번역표 keys 줄의 글자만 남겨 name-<언어>.ttf로 쓴다(build_title_fonts.py도 쓴다)."""
+    for code in fonts:
+        text = round_text(code, keys, extra)
+        font = TTFont(font_path(code, fonts))
         opts = subset.Options()
         opts.layout_features = ["kern", "liga"]
         opts.name_IDs = ["*"]
@@ -62,10 +63,10 @@ def main():
         sub = subset.Subsetter(opts)
         sub.populate(text=text)
         sub.subset(font)
-        out = os.path.join(OUT, "RoundFont-%s.ttf" % code)
+        out = os.path.join(OUT, "%s-%s.ttf" % (name, code))
         font.save(out)
         print("%s: 글자 %d개, %d KB" % (out, len(text), os.path.getsize(out) // 1024))
 
 
 if __name__ == "__main__":
-    main()
+    build(FONTS, ROUND_KEYS, EXTRA, "RoundFont")

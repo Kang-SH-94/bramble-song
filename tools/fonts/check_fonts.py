@@ -69,4 +69,14 @@ for code in rnd.FONTS:
         round_missing.setdefault(code, set()).add(ch)
 for code, chars in round_missing.items():
     print("둥근 글꼴 %s에 없는 글자: %s (python3 tools/fonts/build_round_fonts.py 를 다시 돌려 주세요)" % (code, "".join(sorted(chars))))
-sys.exit(1 if (missing or round_missing) else 0)
+
+# 메인 화면 메뉴 글꼴(명조): 메뉴 글자가 다 들어 있는지. 원래 글꼴에 모두 있는 글자라 빠지면 다시 만들지 않은 것이다.
+import build_title_fonts as ttl  # noqa: E402
+title_missing = {}
+for code in ttl.FONTS:
+    made = set(TTFont(os.path.join(RES, "Fonts", "TitleFont-%s.ttf" % code)).getBestCmap())
+    gone = [ch for ch in rnd.round_text(code, ttl.KEYS, " ") if ord(ch) not in made]
+    if gone:
+        title_missing[code] = gone
+        print("메인 화면 글꼴 %s에 없는 글자: %s (python3 tools/fonts/build_title_fonts.py 를 다시 돌려 주세요)" % (code, "".join(gone)))
+sys.exit(1 if (missing or title_missing or round_missing) else 0)
