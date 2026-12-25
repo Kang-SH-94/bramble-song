@@ -93,7 +93,7 @@ namespace BrambleSong
         private static Texture ShepherdPicture()
         {
             var save = GameRoot.Instance.Save;
-            return OutfitTintSprites.Portrait(ShepherdArt.Base == ShepherdLookRules.FemaleBase, WardrobeRules.Worn(save, (OutfitPart)0), WardrobeRules.Worn(save, (OutfitPart)1), WardrobeRules.Worn(save, (OutfitPart)2));
+            return OutfitTintSprites.Portrait(ShepherdArt.Base == ShepherdLookRules.FemaleBase, WardrobeRules.Worn(save, (OutfitPart)0), WardrobeRules.Worn(save, (OutfitPart)1), WardrobeRules.Worn(save, (OutfitPart)2), OutfitTintSprites.WornSet);
         }
 
         private static readonly Color Sunlight = new Color32(255, 214, 140, 255);

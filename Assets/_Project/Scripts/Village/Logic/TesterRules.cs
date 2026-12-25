@@ -8,8 +8,8 @@ namespace BrambleSong.Logic
 {
     public static class TesterRules
     {
-        /// <summary>F5 한 번에 주는 양. 실타래는 옷장 색을 모두 살 수 있는 만큼(색 12개 × 2).</summary>
-        public const int Coins = 300, Materials = 10, Threads = 24, Parts = 10;
+        /// <summary>F5 한 번에 주는 양. 실타래는 옷장 색을 모두 살 수 있는 만큼(색 12개 × 2 + 의상 한 벌).</summary>
+        public const int Coins = 300, Materials = 10, Threads = 24 + OutfitSetRules.Price, Parts = 10;
         // 부품이 목장 창고 한도(RanchWorkRules.PartStockCap)에 닿으면 작업대가 "가득 참"으로 멈춘다. 시험용 부품 때문에 멈추지 않게 이만큼만 채운다.
         public const int PartsUpTo = 20;
 
