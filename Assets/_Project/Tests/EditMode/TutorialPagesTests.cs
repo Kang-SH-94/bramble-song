@@ -99,12 +99,21 @@ namespace BrambleSong.Tests
                     foreach (var word in old) Assert.IsFalse(cell.ToLowerInvariant().Contains(word), key + ": 옛 부르기 말 \"" + word + "\"");
         }
 
-        // 토막을 부는 키는 D F J K(Rhythm)다. 1~4(Play)도 받지만 고르기 키라 도움말에 적으면 헷갈린다(사용자 지적 12-26).
+        // 서식지에서 가락을 부는 키는 1 2 3 4(Play)다: 걷는 손 그대로 움직여 끝낼 수 있게(D가 걷기와 겹쳐 연주가 안 끝나던 지적).
+        // 테이밍과 공연만 D F J K(Rhythm)로 적는다.
         [Test]
-        public void HelpTextShowsRhythmKeysForPhrases()
+        public void HabitatHelpShowsNumberKeysForPhrases()
         {
-            foreach (var pair in LoadStrings())
-                foreach (var cell in pair.Value) StringAssert.DoesNotContain("@Play", cell, pair.Key);
+            var strings = LoadStrings();
+            foreach (var key in new[] { "tutorial.once.pole", "tutorial.once.hidden", "tutorial.once.hidden.p4", "tutorial.once.herd.p2", "tutorial.once.song.p2" })
+                for (int lang = 1; lang <= 4; lang++)
+                {
+                    StringAssert.Contains("@Play ", strings[key][lang], key);
+                    StringAssert.DoesNotContain("@Rhythm", strings[key][lang], key);
+                }
+            foreach (var pair in strings)
+                if (pair.Key.StartsWith("tutorial.once.boss") || pair.Key.StartsWith("tutorial.once.b_stage"))
+                    foreach (var cell in pair.Value) StringAssert.DoesNotContain("@Play", cell, pair.Key);
         }
 
         // 막힌 자리 안내가 괄호에 라비 이름을 늘어놓아 아직 못 만난 라비까지 알려 줬다(사용자 지적 12-26).

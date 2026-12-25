@@ -12,6 +12,8 @@ namespace BrambleSong.Logic
         public const float BottomInset = 1.2f;
         /// <summary>화면 좌우 여백(타일).</summary>
         public const float SideInset = 0.5f;
+        /// <summary>화면 가장자리에서 이만큼(UI 칸, 배율 곱하기 전) 안에 닿은 판은 늘 떠 있는 HUD로 본다(ScreenZones.HiddenByEdgePanel).</summary>
+        public const float PanelEdge = 16f;
 
         /// <summary>
         /// 발 자리(feetX, feetY)에 서 있고 높이 bodyH·너비 bodyW인 몸 전체가 화면(카메라 중심 cam, 반너비 halfW·반높이 halfH) 안,
