@@ -39,8 +39,8 @@ sealed class Persona
     /// <summary>사건(돌 노래·무리·길 잃은 라비)을 끝까지 하는 확률.</summary>
     public double EventDone;
 
-    /// <summary>부르기에서 느낌표를 보고 손을 떼기까지 걸리는 평균 시간(초)과 딴 데 보다 놓칠 확률(멈춤 한 번마다).</summary>
-    public double CallReact = 0.45, CallMiss = 0.03;
+    /// <summary>부르기에서 느낌표를 보고 손을 떼기까지 걸리는 평균 시간(초)과 딴 데 보다 놓칠 확률(멈춤 한 번마다). 기다리던 신호를 보고 손을 떼는 시간이라 0.3~0.4초대로 둔다.</summary>
+    public double CallReact = 0.33, CallMiss = 0.03;
     /// <summary>편지·나래 이야기를 그날 이어 갈 확률(이웃에게 말을 거는지).</summary>
     public double QuestDone = 0.95;
 
@@ -49,9 +49,9 @@ sealed class Persona
         return new[]
         {
             new Persona { Name = "smart", Ko = "꼼꼼한 수집가", Route = Route.Smart, FindChance = 0.9, TameSkill = new[] { 0.97, 0.93, 0.85, 0.75, 0.6, 0.5 }, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
-            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, TameSkill = new[] { 0.95, 0.9, 0.8, 0.7, 0.55, 0.45 }, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.5, CallMiss = 0.05, QuestDone = 0.8 },
-            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, TameSkill = new[] { 0.85, 0.75, 0.6, 0.45, 0.3, 0.2 }, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.75, CallMiss = 0.15, QuestDone = 0.5 },
-            new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, TameSkill = new[] { 0.9, 0.85, 0.7, 0.6, 0.4, 0.3 }, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.65, CallMiss = 0.1, QuestDone = 0.7 },
+            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, TameSkill = new[] { 0.95, 0.9, 0.8, 0.7, 0.55, 0.45 }, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.35, CallMiss = 0.05, QuestDone = 0.8 },
+            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, TameSkill = new[] { 0.85, 0.75, 0.6, 0.45, 0.3, 0.2 }, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.42, CallMiss = 0.15, QuestDone = 0.5 },
+            new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, TameSkill = new[] { 0.9, 0.85, 0.7, 0.6, 0.4, 0.3 }, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.7 },
         };
     }
 

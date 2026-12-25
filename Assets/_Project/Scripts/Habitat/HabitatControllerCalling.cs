@@ -151,7 +151,7 @@ namespace BrambleSong
                 ranchFullWarned = true;
                 Warn(Hud.Text("habitat.ranch_full_play", "목장이 가득 찼어요. 테이밍해도 데려갈 수 없지만 도감에는 적혀요."));
             }
-            if (!Call.Begin(b, spec, Player.transform.position, SoundVersion, CallTune, GearShopRules.HasTool(save, ShopItem.EchoBell), random))
+            if (!Call.Begin(b, spec, Player.transform.position, SoundVersion, CallTune, GearShopRules.HasTool(save, ShopItem.EchoBell), CaughtSpecies(save).Count == 0, random))
             {
                 callToldThisHold = true;
                 PlayResult(PlayVerdict.Info, Hud.Text("call.no_way", "라비가 여기까지 올 길이 없어요. 자리를 옮겨 봐요."), "call");
