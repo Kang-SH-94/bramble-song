@@ -99,10 +99,10 @@ action.move_down	아래로	Move Down	下へ	向下
 action.move_left	왼쪽으로	Move Left	左へ	向左
 action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
-action.play1	고르기 1	Choose 1	選ぶ 1	选择 1
-action.play2	고르기 2	Choose 2	選ぶ 2	选择 2
-action.play3	고르기 3	Choose 3	選ぶ 3	选择 3
-action.play4	고르기 4	Choose 4	選ぶ 4	选择 4
+action.play1	서식지 가락·고르기 1	Habitat phrase / choose 1	すみかの調べ・選ぶ 1	栖息地旋律・选择 1
+action.play2	서식지 가락·고르기 2	Habitat phrase / choose 2	すみかの調べ・選ぶ 2	栖息地旋律・选择 2
+action.play3	서식지 가락·고르기 3	Habitat phrase / choose 3	すみかの調べ・選ぶ 3	栖息地旋律・选择 3
+action.play4	서식지 가락·고르기 4	Habitat phrase / choose 4	すみかの調べ・選ぶ 4	栖息地旋律・选择 4
 action.rhythm1	내려오는 가락	Falling tune	下りる旋律	下行旋律
 action.rhythm2	포근한 화음	Warm chord	やさしい和音	温柔和弦
 action.rhythm3	통통 가락	Bouncy tune	はねる旋律	跳跃旋律

@@ -73,16 +73,8 @@ namespace BrambleSong
 
         public static bool Sneak { get { return GameInput.Sneak.IsPressed(); } }
 
-        /// <summary>
-        /// 이번 프레임에 이동 키를 새로 눌렀는지. 단, 지금 연주 키로 쓰는 키(앞 rhythmKeyCount개, 기본 D F J K)는 빼고 본다:
-        /// 기본 키에서 D는 오른쪽 이동이자 첫 토막 키라, 연주 중 D는 토막으로 읽어야 한다.
-        /// 서식지에서 악기를 든 채 걷기 시작하면 악기를 자동으로 넣는 데 쓴다(사용자 요청 12-15).
-        /// 매 프레임 불리므로 할당하지 않는다(controls는 구조체 목록).
-        /// </summary>
-        public static bool MoveStartedExceptRhythm(int rhythmKeyCount)
-        {
-            return GameInput.MoveStartedExceptRhythm(rhythmKeyCount);
-        }
+        /// <summary>이번 프레임에 이동 키를 새로 눌렀는지. 악기를 든 채 걷기 시작하면 악기를 넣는 데 쓴다. 할당하지 않는다.</summary>
+        public static bool MoveStarted { get { return GameInput.MoveStarted; } }
 
         /// <summary>이번 프레임에 누른 연주 키(0 도, 1 레, 2 미, 3 솔). 없으면 -1.</summary>
         public static int NotePressed
@@ -93,12 +85,6 @@ namespace BrambleSong
                     if (GameInput.Play[i].WasPressedThisFrame() || Clicked(ClickAction.Note0 + i)) return i;
                 return -1;
             }
-        }
-
-        /// <summary>이번 프레임에 누른 리듬 키(달래기 전용, 기본 D F J K = 0 도 ~ 3 솔). 없으면 -1.</summary>
-        public static int RhythmPressed
-        {
-            get { return RhythmPressedFor(4); }
         }
 
         /// <summary>

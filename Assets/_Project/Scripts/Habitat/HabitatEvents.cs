@@ -987,9 +987,10 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>서식지에서 가락을 부는 키 이름(기본 1 2 3 4). 테이밍·공연의 D F J K와 다르다: 연주하다 어느 쪽으로든 걸어 나갈 수 있게.</summary>
         public static string PhraseKeyLabel(PhraseKind k)
         {
-            return BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Rhythm[(int)k]);
+            return BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Play[(int)k]);
         }
     }
 }

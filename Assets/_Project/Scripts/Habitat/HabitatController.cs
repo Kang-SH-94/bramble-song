@@ -1082,7 +1082,7 @@ namespace BrambleSong
             PlayHabitatMusic();
         }
 
-        /// <summary>연주 자세: D F J K(또는 1~4, 칸 누르기)로 토막, Q로 악기 바꾸기, E·Esc로 넣기. 걷지 않는다(D가 이동 키와 겹쳐서).</summary>
+        /// <summary>연주 자세: 1 2 3 4(또는 칸 누르기)로 토막, Q로 악기 바꾸기, E·R·Esc나 걷기로 넣기.</summary>
         private void UpdateStance()
         {
             Player.Moving = false;
@@ -1092,9 +1092,9 @@ namespace BrambleSong
                 LowerInstrument();
                 return;
             }
-            // 걷기 시작하면 악기를 저절로 넣는다(E를 따로 누르지 않아도 되게). 연주 키와 겹치는 이동 키(D)는 토막으로 읽는다.
-            // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
-            if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
+            // 어느 쪽으로든 걷기 시작하면 악기를 저절로 넣는다. 예전에는 가락 키가 D F J K라 D(오른쪽)로는 멈추지 못했다(사용자 지적 12-26).
+            // 합주 중에도 걸으면 끝난다: 이제 가락 키와 이동 키가 겹치지 않아 실수로 끊길 일이 없고, 막힌 자리에서 다시 걸 수 있다.
+            if (PlayInput.MoveStarted)
             {
                 LowerInstrument();
                 return;
@@ -1120,9 +1120,8 @@ namespace BrambleSong
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
             if (DuetGate != null && Vector2.Distance(Player.transform.position, DuetGate.Pos) > HabitatGates.OpenRange + 2f) DuetGate = null;
-            int k = PlayInput.RhythmPressed;
-            if (k < 0) k = PlayInput.NotePressed;
-            if (k < 0 || k > 3) return;
+            int k = PlayInput.NotePressed;
+            if (k < 0) return;
             // 이미 한 토막이 줄 서 있으면 받지 않는다(빨리 연타하면 끝없이 이어 울리던 버그).
             if (!Sound.CanQueuePhrase) return;
             OnPhrase((PhraseKind)k);
