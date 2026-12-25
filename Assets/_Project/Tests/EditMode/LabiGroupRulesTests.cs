@@ -37,6 +37,32 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ShepherdAndLabiFitWithoutOverlap([Range(1, LabiGroupRules.Max)] int labis)
+        {
+            var spots = LabiGroupRules.SpotsWithShepherd(labis);
+            Assert.AreEqual(labis + 1, spots.Length);
+            for (int a = 0; a < spots.Length; a++)
+            {
+                float halfA = spots[a].Width / 2 * (a == 0 ? 1 : LabiGroupRules.WidestBody), topA = TopOf(spots, a);
+                Assert.GreaterOrEqual(spots[a].X - spots[a].Width / 2, 0, a + "번 왼쪽");
+                Assert.LessOrEqual(spots[a].X + spots[a].Width / 2, LabiGroupRules.BoxW, a + "번 오른쪽");
+                Assert.GreaterOrEqual(topA, 8, a + "번 위");
+                Assert.LessOrEqual(spots[a].FeetY, LabiGroupRules.BoxH - 8, a + "번 아래");
+                for (int b = a + 1; b < spots.Length; b++)
+                {
+                    bool sideBySide = Math.Abs(spots[a].X - spots[b].X) >= halfA + spots[b].Width / 2 * LabiGroupRules.WidestBody;
+                    bool apartRows = TopOf(spots, b) >= spots[a].FeetY || topA >= spots[b].FeetY;
+                    Assert.IsTrue(sideBySide || apartRows, a + "번과 " + b + "번이 겹친다(0 = 목동)");
+                }
+            }
+        }
+
+        private static float TopOf(LabiSpot[] spots, int i)
+        {
+            return spots[i].FeetY - (i == 0 ? spots[i].Width / LabiGroupRules.ShepherdAspect : spots[i].Height);
+        }
+
+        [Test]
         public void WholeBandHasASpot()
         {
             Assert.GreaterOrEqual(LabiGroupRules.Max, BandRules.MaxSeats, "무대에 서는 라비가 결과 창에서 빠진다");

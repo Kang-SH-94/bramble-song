@@ -1,4 +1,4 @@
-// 역할: 하모니 밴드 공연이 끝나면 뜨는 결과 창. 함께 공연한 라비들(아침 창과 같은 LabiGroup), 등급 도장, 점수 올라가기, 기록 표(올 퍼펙트·풀 콤보·최고 기록),
+// 역할: 하모니 밴드 공연이 끝나면 뜨는 결과 창. 함께 공연한 목동과 라비들(아침 창과 같은 LabiGroup), 등급 도장, 점수 올라가기, 기록 표(올 퍼펙트·풀 콤보·최고 기록),
 //       판정 카드(완벽·좋아요·놓침·홀드·최대 콤보), 소식 줄(보상·새 궁합·새 곡), 다시 하기·무대로 버튼을 차례로 보여 준다.
 // 붙이는 곳: 없음 (BandConcertHud가 하나 들고 Draw를 부르고, BandConcert가 Animating/Skip으로 키를 처리한다).
 // 왜: 예전 창은 큰 등급 글자와 글 줄뿐이라 허전했다(사용자 소감: 글만 있는 창은 모두 고치기). 다녀왔어요·길들였어요 창과 같은 모양(ResultFx).
@@ -28,7 +28,7 @@ namespace BrambleSong.Village
         private bool titleRoundOk;
         private readonly Stat[] stats = new Stat[BandResultRules.CardCount];
         // 악단 그림: 첫째가 주선율 라비. 색 다른 라비는 자기 색으로 칠한 그림
-        private readonly LabiGroup band = new LabiGroup();
+        private readonly LabiGroup band = new LabiGroup { WithShepherd = true };
         private readonly BandPart[] seatParts = new BandPart[BandRules.MaxSeats];
         private const float BadgeH = 20f;
 
@@ -80,7 +80,7 @@ namespace BrambleSong.Village
             stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Miss + ses.HoldBroken, Shown = -1, Color = UiSkin.Dim };
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
-            bandTitle = Hud.Text("band.result.band", "함께 공연한 라비들");
+            bandTitle = Hud.Text("band.result.band", "우리 악단");
             band.Clear();
             int count = Mathf.Min(concert.Members.Count, BandRules.MaxSeats);
             for (int i = 0; i < count; i++) seatParts[i] = BandRules.VoiceOf(MonsterCatalog.Get(concert.Members[i].SpeciesId)).Part;
