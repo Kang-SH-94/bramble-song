@@ -156,7 +156,11 @@ namespace BrambleSong
             save.CallSong = CallRules.NextSong(Sound.Instrument, SoundVersion, save.CallSong).Id;
             Call.End();
             Sound.Hush();
-            Call.Preview(CallTune);
+            var tune = CallTune;
+            Call.Preview(tune);
+            string name = Hud.Text(tune.NameKey, tune.Id);
+            bool tell = CallRules.SongEffectsEnabled && tune.EffectKey != null;
+            PlayResult(PlayVerdict.Info, tell ? Hud.Format("call.tune_effect", "{0}: {1}", name, Hud.Text(tune.EffectKey, "")) : name, "call");
         }
 
         /// <summary>라비가 이미 오고 있으면 알리고 true: 가운데서 곡이 바뀌면 어색해서 막는다.</summary>

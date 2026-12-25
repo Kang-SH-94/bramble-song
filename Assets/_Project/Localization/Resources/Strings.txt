@@ -892,6 +892,13 @@ call.sound.harp.1	나무 하프	Wooden harp	木のハープ	木竖琴
 call.sound.harp.2	전자 하프	Electric harp	電子ハープ	电子竖琴
 call.sound.harp.3	신시사이저 하프	Synth harp	シンセハープ	合成器竖琴
 call.song.festival	마을 축제	Village Festival	村の祭り	村庄庆典
+call.song.flute_warm	포근한 가락	Cozy tune	ぽかぽかの調べ	温暖曲调
+call.song.flute_bouncy	통통 가락	Bouncy tune	ぴょんぴょんの調べ	蹦跳曲调
+call.song.flute_night	밤 가락	Night tune	夜の調べ	夜晚曲调
+call.effect.flute_warm	천천히 다가오지만 덜 자주 멈춰요	Comes slowly but stops less often	ゆっくり近づくけれど、止まる回数は少なめ	靠近得慢，但停下的次数少
+call.effect.flute_bouncy	빨리 다가오지만 자주 멈춰요	Comes quickly but stops often	早く近づくけれど、よく止まる	靠近得快，但经常停下
+call.effect.flute_night	느낌표가 떠도 천천히 떼도 돼요	You get more time to let go after the "!"	「！」が出てから、ゆっくり離しても大丈夫	出现感叹号后，可以慢一点松开
+call.tune_effect	{0}: {1}	{0}: {1}	{0}: {1}	{0}：{1}
 call.likes	좋아하는 소리: {0}	Likes: {0}	好きな音: {0}	喜欢的声音：{0}
 call.do.raise	[{0}] 악기를 꺼내요	[{0}] Take out instrument	[{0}] 楽器を出す	[{0}] 拿出乐器
 call.do.switch	[{0}] {1} 바꿔요	[{0}] Switch to {1}	[{0}] {1}に替える	[{0}] 换成{1}

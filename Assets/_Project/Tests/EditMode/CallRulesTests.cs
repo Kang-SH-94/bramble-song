@@ -129,6 +129,37 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void WoodenFluteTunesDifferTheWayTheirLineSays()
+        {
+            var songs = CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood);
+            Assert.AreEqual(3, songs.Length);
+            CallSong warm = songs[0], bouncy = songs[1], night = songs[2];
+            Assert.IsTrue(warm.Speed < 1 && warm.Rest > 1, "천천히 오지만 덜 자주 멈춘다");
+            Assert.IsTrue(bouncy.Speed > 1 && bouncy.Rest < 1, "빨리 오지만 자주 멈춘다");
+            Assert.IsTrue(night.Speed == 1 && night.Rest == 1 && night.Grace > CallRules.GraceSeconds, "손을 뗄 시간만 길다");
+            foreach (var s in songs)
+            {
+                Assert.IsNotNull(s.EffectKey, s.Id);
+                Assert.IsTrue(System.Linq.Enumerable.Any(BrambleSong.Logic.Sound.SoundBank.Recordings(), r => r.Key == s.SoundKey), s.Id + ": 소리가 등록되지 않았다");
+            }
+            Assert.AreSame(warm, CallRules.SongFor(Instrument.Flute, InstrumentVersionRules.Wood, "festival"), "옛 저장의 가락이 없으면 첫 가락");
+            Assert.AreEqual("festival", CallRules.SongFor(Instrument.Harp, InstrumentVersionRules.Wood, "flute_night").Id, "아직 가락이 없는 소리는 마을 축제");
+        }
+
+        [Test]
+        public void EveryTuneCanStillBringEveryGrade()
+        {
+            foreach (var song in CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood))
+                for (int grade = 1; grade <= 6; grade++)
+                {
+                    var s = new CallSession(CallRules.TemperOf(grade), song, 1, false, new bool[CallRules.Moves], new SeededRandom(grade));
+                    double t = PlayWell(s, out _, out _);
+                    Assert.IsTrue(s.Arrived, song.Id + " ★" + grade);
+                    Assert.Less(t, 40, song.Id + " ★" + grade + ": 너무 오래 걸리면 지루하다");
+                }
+        }
+
+        [Test]
         public void InstrumentKeyCyclesInstrumentAndSoundTogether()
         {
             var save = new SaveData();
