@@ -62,7 +62,7 @@ namespace BrambleSong
             st.normal.textColor = c;
         }
 
-        /// <summary>멈춤 신호: 라비가 있는 자리 위의 느낌표. 계속 불면 놀람 막대가 찬다.</summary>
+        /// <summary>멈춤 신호: 라비가 있는 자리 위의 느낌표. 느낌표와 함께 놀람 막대가 바로 차기 시작하고, 가득 차기 전에 떼야 한다.</summary>
         private static void DrawStop(HabitatController ctrl, GameRoot root, Rect area, float s, BubbleAvoidRules avoid)
         {
             var call = ctrl.Call;

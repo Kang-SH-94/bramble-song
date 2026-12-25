@@ -558,7 +558,7 @@ sealed class Sim
         var songs = CallRules.SongsFor(spec.LikedInstrument, version);
         // 꼼꼼한 사람만 성격에 맞는 가락을 고른다. 나머지는 첫 가락 그대로.
         var song = p.Route == Route.Smart ? CallTraitRules.FittingSong(spec, CallTraitRules.TraitOf(spec)) ?? songs[0] : songs[0];
-        var call = new CallSession(CallRules.TemperOf(spec.Grade), song, CallRules.SoundSpeed(spec, version), false, null, new R(rng), CallTraitRules.Trouble(spec, song));
+        var call = new CallSession(CallRules.TemperOf(spec.Grade), song, CallRules.SoundSpeed(spec, version), false, null, new R(rng), CallTraitRules.Trouble(spec, song), !Save.Dex.Any(e => e.Caught));
         bool everTamed = Save.Dex.Any(e => e.Caught);
         int startles = 0;
         double lag = 0;

@@ -10,10 +10,10 @@ namespace BrambleSong.Logic
     public sealed class CallSession
     {
         private readonly CallTemper temper;
-        private readonly double rest, speed, grace, alarmRate, patience;
+        private readonly double rest, speed, grace, patience;
         private readonly bool[] seenMove;
         private readonly IRandom random;
-        private double progress, until, lookFor, blownFor, moveLeft, moveTotal, waited;
+        private double progress, until, heldInLook, blownFor, moveLeft, moveTotal, waited;
         private bool mustRelease;
 
         /// <summary>지금 있는 자리(0 = 처음 숨은 곳, CallRules.Moves = 목동 곁).</summary>
@@ -39,8 +39,9 @@ namespace BrambleSong.Logic
         public double Bored01 { get { return patience <= 0 ? 0 : Math.Min(1, waited / patience); } }
 
         /// <param name="trouble">이 가락으로는 풀리지 않는 성격(CallTraitRules.Trouble).</param>
+        /// <param name="learning">아직 한 마리도 길들이지 못했는지(손을 뗄 시간을 넉넉히).</param>
         /// <param name="seenMove">옮겨 오는 구간마다 라비 몸이 보이는지(조금 천천히 지나간다).</param>
-        public CallSession(CallTemper temper, CallSong song, double soundSpeed, bool echoBell, bool[] seenMove, IRandom random, CallTrait trouble = CallTrait.None)
+        public CallSession(CallTemper temper, CallSong song, double soundSpeed, bool echoBell, bool[] seenMove, IRandom random, CallTrait trouble = CallTrait.None, bool learning = false)
         {
             this.temper = temper;
             this.seenMove = seenMove;
@@ -49,10 +50,10 @@ namespace BrambleSong.Logic
             speed = temper.Speed * soundSpeed * (effects ? song.Speed : 1);
             rest = (effects ? song.Rest : 1) * (echoBell ? CallRules.EchoBellRest : 1);
             grace = effects ? song.Grace : CallRules.GraceSeconds;
-            alarmRate = CallRules.AlarmPerSecond;
-            if (trouble == CallTrait.Sharp) { grace = CallTraitRules.SharpGrace; alarmRate = CallTraitRules.SharpAlarmPerSecond; }
+            if (trouble == CallTrait.Sharp) grace = CallTraitRules.SharpGrace;
             else if (trouble == CallTrait.Timid) rest *= CallTraitRules.TimidRest;
             else if (trouble == CallTrait.Hasty) patience = temper.Patience;
+            if (learning) grace = Math.Max(grace, CallRules.LearningGraceSeconds);
         }
 
         /// <summary>blowing = 부름 키를 누르고 있고, 이 라비가 듣는 소리인지.</summary>
@@ -107,19 +108,19 @@ namespace BrambleSong.Logic
             Looking = true;
             Coming = false;
             until = Range(temper.LookMin, temper.LookMax);
-            lookFor = 0;
+            heldInLook = 0;
             return CallCue.Stopped;
         }
 
         private CallCue StepLook(double dt, bool blowing)
         {
-            lookFor += dt;
             if (blowing)
             {
-                if (lookFor <= grace) return CallCue.None;
-                Alarm += alarmRate * dt;
+                // 놀람 막대는 느낌표가 뜬 순간부터 찬다. 떼었다 다시 눌러도 이번 멈춤 동안 분 시간은 이어서 센다.
+                heldInLook += dt;
+                Alarm = Math.Min(CallRules.AlarmMax, CallRules.AlarmMax * heldInLook / grace);
                 until = Math.Max(until, 0.5);
-                if (Alarm < CallRules.AlarmMax) return CallCue.None;
+                if (heldInLook < grace) return CallCue.None;
                 return GoBack(CallCue.Startled);
             }
             until -= dt;
