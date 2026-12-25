@@ -114,6 +114,7 @@ namespace BrambleSong.UI
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
             AudioService.InstrumentVersion = previousGrade;
+            CalmHud.CloseScene(this);
             PictureCache.ReleaseAll();
             base.OnClose();
         }
@@ -424,7 +425,8 @@ namespace BrambleSong.UI
             {
                 var view = GameRoot.Instance != null && GameRoot.Instance.View != null ? GameRoot.Instance.View.ScreenRect : new Rect(0, 0, Screen.width, Screen.height);
                 CalmHud.DrawCalmView(this, view, Hud.UiScale);
-                MenuDraw.Text(new UiRect(0, 8, w, 20), playHelp, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+                // 새 테이밍창은 오른쪽 위에 Esc 안내가 따로 있다(밝은 풍경 위 흐린 글은 안 읽힌다)
+                if (!CalmHud.UsesScene(this)) MenuDraw.Text(new UiRect(0, 8, w, 20), playHelp, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
                 return;
             }
 
