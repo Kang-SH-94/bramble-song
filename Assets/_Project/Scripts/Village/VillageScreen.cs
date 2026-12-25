@@ -415,6 +415,12 @@ namespace BrambleSong.Village
                     questMarkWait = 0; // 느낌표를 바로 새 자리에 맞춘다
                     RefreshSolid();
                 },
+                StageShepherd = (x, y, away) =>
+                {
+                    if (walker == null) return;
+                    walker.Stage(x, y, away);
+                    foreach (var follower in monsterRoot.GetComponentsInChildren<CompanionFollower>()) follower.StandInLine(); // 장면마다 한 번뿐이라 찾아도 가볍다
+                },
                 Rewarded = reward =>
                 {
                     RebuildDynamic(); // 새 무대를 놓는다

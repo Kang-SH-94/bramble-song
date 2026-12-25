@@ -18,6 +18,8 @@ namespace BrambleSong.Village
 
         /// <summary>소소가 자리를 옮긴 뒤(막힘 목록·머리 칸을 다시 맞출 때).</summary>
         public Action SosoMoved;
+        /// <summary>목동을 (x, y)에 세운다. 셋째 값은 동료가 줄 서는 바깥쪽(+1/-1).</summary>
+        public Action<float, float, int> StageShepherd;
         /// <summary>이야기를 마치고 무대·선물을 받은 뒤(마을 그림을 다시 놓고 알릴 때).</summary>
         public Action<LetterReward> Rewarded;
 
@@ -94,9 +96,16 @@ namespace BrambleSong.Village
             if (scene == LetterScene.None || ui == null || ui.Top != null) return false;
             if (scene == LetterScene.Handover) LetterFilmScreen.PreloadSong();
             LetterScreen screen = null;
-            screen = new LetterScreen(scene, SosoX, SosoY, () => Finish(scene, screen));
+            screen = new LetterScreen(scene, SosoX, SosoY, () => StageBeside(scene), () => Finish(scene, screen));
             ui.Push(screen);
             return true;
+        }
+
+        /// <summary>목동과 소소가 서로 가리지 않게 나란히 세운다(어느 쪽에서 말을 걸었든 같은 자리).</summary>
+        private void StageBeside(LetterScene scene)
+        {
+            int side;
+            if (StageShepherd != null && LetterStaging.ShepherdSide(scene, out side)) StageShepherd(SosoX + side * LetterStaging.Beside, SosoY, side);
         }
 
         private void Finish(LetterScene scene, LetterScreen screen)
