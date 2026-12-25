@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음 (평범한 클래스). HabitatScreen이 하나 들고 OnGUI에서 부른다.
 // 왜 HUD 층인지: 밤에는 세계 그림이 어두워져 신호가 안 보인다(작업 규칙 10번).
 using BrambleSong.Logic;
+using BrambleSong.Settings;
 using BrambleSong.Village;
 using UnityEngine;
 
@@ -59,7 +60,7 @@ namespace BrambleSong
             Vector2 top = call.Session.Stop == 0 ? HabitatController.TopOf(call.Bush.Renderer, at, 1.4f) : new Vector2(at.x, at.y + 1.3f);
             var st = Hud.Style(11);
             var mark = Hud.Style(16, TextAnchor.MiddleCenter, true);
-            string text = call.Blowing ? Hud.Text("call.let_go", "손을 떼요") : Hud.Text("call.wait", "기다려요");
+            string text = call.Blowing ? (GameSettings.CallToggle ? Hud.Text("call.turn_off", "한 번 눌러 꺼요") : Hud.Text("call.let_go", "손을 떼요")) : Hud.Text("call.wait", "기다려요");
             float pad = 6 * s, side = 18 * s, w = side + 4 * s + Mathf.Ceil(Hud.TextWidth(text, st) + 1);
             var r = Place(root, top, w + pad * 2, side + pad, area, s, avoid);
             Hud.Box(r, 0.9f);
@@ -83,7 +84,8 @@ namespace BrambleSong
         private void Build(MonsterSpec spec, Step step)
         {
             int liked = CallRules.LikedVersion(spec);
-            int key = ((int)spec.LikedInstrument * 10 + liked) * 10 + (int)step;
+            bool toggle = GameSettings.CallToggle;
+            int key = (((int)spec.LikedInstrument * 10 + liked) * 10 + (int)step) * 2 + (toggle ? 1 : 0);
             var lang = BrambleSong.Localization.Loc.Current;
             if (likeText != null && key == builtKey && lang == builtLang) return;
             builtKey = key;
@@ -95,7 +97,9 @@ namespace BrambleSong
                 case Step.Switch: doText = Hud.Format("call.do.switch", "[{0}] {1} 바꿔요", PlayInput.KeyName("SwitchInstrument"), HintText.J(HintText.InstrumentName(spec.LikedInstrument), "으로", "로")); break;
                 case Step.Make: doText = Hud.Text("call.do.make", "마을 공방에서 악기를 만들어요"); break;
                 case Step.Release: doText = Hud.Text("call.do.release", "손을 뗐다가 다시 불어요"); break;
-                default: doText = Hud.Format("call.do.hold", "[{0}] 누르고 있으면 다가와요", PlayInput.KeyName("Cheer")); break;
+                default:
+                    doText = toggle ? Hud.Format("call.do.toggle", "[{0}] 한 번 눌러 켜면 다가와요", PlayInput.KeyName("Cheer")) : Hud.Format("call.do.hold", "[{0}] 누르고 있으면 다가와요", PlayInput.KeyName("Cheer"));
+                    break;
             }
         }
 

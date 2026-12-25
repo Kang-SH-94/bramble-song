@@ -1054,6 +1054,7 @@ namespace BrambleSong
             if (!Sound.Raised) return;
             Sound.Lower();
             if (Call != null) Call.End();
+            blowing = false; // 켜 둔 가락도 악기를 넣으면 끝난다(걷기 시작해도 넣는다)
             targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;
             // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).

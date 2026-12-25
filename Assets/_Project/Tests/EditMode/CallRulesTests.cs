@@ -160,6 +160,25 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ToggleKeepsPlayingUntilPressedAgain()
+        {
+            // 꾹 누르기: 누르는 동안만
+            Assert.IsTrue(CallHoldRules.Blowing(false, false, true, true, true));
+            Assert.IsFalse(CallHoldRules.Blowing(false, true, false, false, true));
+            // 켜고 끄기: 손을 떼도 이어지고, 다시 누르면 꺼진다
+            bool on = CallHoldRules.Blowing(true, false, true, true, true);
+            Assert.IsTrue(on);
+            on = CallHoldRules.Blowing(true, on, false, true, true);
+            Assert.IsTrue(on, "계속 누르고 있어도 깜빡이지 않는다");
+            on = CallHoldRules.Blowing(true, on, false, false, true);
+            Assert.IsTrue(on, "손을 떼도 이어진다");
+            Assert.IsFalse(CallHoldRules.Blowing(true, on, true, true, true), "다시 누르면 꺼진다");
+            Assert.IsFalse(CallHoldRules.Blowing(true, true, false, false, false), "응원할 때는 꺼진다");
+            Assert.IsFalse(CallHoldRules.StaysOn(CallCue.Startled), "놀라 달아난 뒤 한 번만 눌러 다시 부를 수 있다");
+            Assert.IsTrue(CallHoldRules.StaysOn(CallCue.Stopped), "멈춤 신호에는 직접 꺼야 한다");
+        }
+
+        [Test]
         public void InstrumentKeyCyclesInstrumentAndSoundTogether()
         {
             var save = new SaveData();

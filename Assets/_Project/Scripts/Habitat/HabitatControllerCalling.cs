@@ -5,6 +5,7 @@ using BrambleSong.Audio;
 using BrambleSong.Guide;
 using BrambleSong.Logic;
 using BrambleSong.Logic.Sound;
+using BrambleSong.Settings;
 using UnityEngine;
 
 namespace BrambleSong
@@ -17,6 +18,7 @@ namespace BrambleSong
         private Vector2? revealAt;
         // 헛부는 동안 같은 안내를 되풀이하지 않게, 부름 키를 한 번 누를 때 한 번만 띄운다.
         private bool callToldThisHold;
+        private bool blowing;
 
         /// <summary>부름이 들리는 거리(타일). 바람참새(Reach)가 있으면 넓다.</summary>
         public float CallRange { get { return (float)AbilityRules.HearRange(CallRules.Range, HasAbility(CompanionAbility.Reach)); } }
@@ -56,8 +58,14 @@ namespace BrambleSong
         {
             if (Call == null) return false;
             if (Call.Active && (Call.Bush.Done || Call.Bush.TargetId == null)) Call.End();
-            bool held = CanCall && PlayInput.CallHeld;
-            if (!held) callToldThisHold = false;
+            bool toggle = GameSettings.CallToggle, was = blowing;
+            bool held = blowing = CallHoldRules.Blowing(toggle, was, PlayInput.CallPressed, PlayInput.CallHeld, CanCall);
+            if (!held)
+            {
+                callToldThisHold = false;
+                // 켜고 끄기에서 부르는 라비가 없으면, 끄는 것은 "그만 듣기"다. 작게 남기지 않고 끝낸다.
+                if (toggle && was && !Call.Active) Call.StopSong();
+            }
             else
             {
                 if (!Sound.Quiet) Sound.Hush(); // 부름 곡과 반주가 겹치지 않게
@@ -66,6 +74,7 @@ namespace BrambleSong
             }
             bool hears = Call.Active && CallRules.Hears(Call.Spec, Sound.Instrument, SoundVersion);
             var cue = Call.Tick(dt, Elapsed, held, hears);
+            if (toggle && !CallHoldRules.StaysOn(cue)) blowing = false;
             if (cue == CallCue.Stopped || cue == CallCue.Startled || cue == CallCue.Moved) PlayJournal.Write("부르기", CueName(cue));
             if (cue == CallCue.Startled) PlayResult(PlayVerdict.Fail, Hud.Text("call.startled", "놀라서 처음 자리로 돌아갔어요"), "call");
             if (cue != CallCue.Arrived) return false;

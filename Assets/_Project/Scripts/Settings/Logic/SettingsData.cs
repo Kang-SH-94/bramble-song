@@ -65,6 +65,9 @@ namespace BrambleSong.Logic
         /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
         public bool NoteHitSound = true;
 
+        /// <summary>라비 부르기를 한 번 눌러 켜고 끌지. 꺼져 있으면(기본) 누르고 있는 동안만 분다. 옛 옵션 파일엔 없는 값이라 기본 false로 읽힌다.</summary>
+        public bool CallToggle;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();

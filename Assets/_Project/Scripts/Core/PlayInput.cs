@@ -172,6 +172,9 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>부름 키를 이번 프레임에 새로 눌렀는지(한 번 눌러 켜고 끄기에서 쓴다).</summary>
+        public static bool CallPressed { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Call); } }
+
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }
         /// <summary>악기 꺼내기·넣기(기본 R).</summary>
         public static bool Instrument { get { return GameInput.Instrument.WasPressedThisFrame() || Clicked(ClickAction.Instrument); } }
