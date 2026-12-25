@@ -766,8 +766,8 @@ namespace BrambleSong
             }
         }
 
-        /// <summary>범위 원 점 색: 은은한 금빛(눈이 피로하지 않게 반투명).</summary>
-        private static readonly Color RingDot = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.55f);
+        /// <summary>범위 원 점 색: 금빛. 반투명이면 금빛 섞인 잔디에 묻혀서 거의 불투명하게 둔다.</summary>
+        private static readonly Color RingDot = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.95f);
 
         /// <summary>
         /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 점선 원으로 보여 준다.
@@ -786,13 +786,16 @@ namespace BrambleSong
             if (Event.current.type == EventType.Repaint)
             {
                 float rr = root.View.WorldToGui(feet + new Vector3(phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange, 0, 0)).x - c.x;
-                float dot = Mathf.Max(1, Mathf.Round(1.5f * s));
-                for (int k = 0; k < PlayKeyFanRules.RingDots; k++)
+                float dot = Mathf.Max(2, Mathf.Round(2f * s));
+                int dots = PlayKeyFanRules.RingDotsFor(rr / s);
+                for (int k = 0; k < dots; k++)
                 {
-                    PlayKeyFanRules.RingDir(k, out var ux, out var uy);
-                    float x = c.x + ux * rr, y = c.y + uy * rr;
+                    PlayKeyFanRules.RingDir(k, dots, out var ux, out var uy);
+                    float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
                     if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
-                    UiSkin.Fill(new Rect(Mathf.Round(x - dot / 2), Mathf.Round(y - dot / 2), dot, dot), RingDot);
+                    // 어두운 테 + 밝은 점: 밝은 잔디에서도 밤에도 보인다(인식 범위 원과 같은 방식).
+                    UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
+                    UiSkin.Fill(new Rect(x, y, dot, dot), RingDot);
                 }
             }
 
