@@ -32,6 +32,7 @@ namespace BrambleSong.Village
                 var rec = BandRecords.Find(save, song, (BandDifficulty)i);
                 subs[i] = rec != null && rec.Plays > 0 && rec.BestScore > 0
                     ? VillageText.Format("band.diff.best", "최고 {0}", BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""))
+                    : i == 0 && StageGuideRules.IsFirstTime(save) ? VillageText.Get("band.amount.first", "처음엔 여기!")
                     : AmountText((BandDifficulty)i);
             }
         }
@@ -41,10 +42,17 @@ namespace BrambleSong.Village
         {
             float s = VillageGui.S;
             StageGui.Section(c, amountTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.hud.combo");
-            float w = (c.width - 16 * s - 4 * s * (names.Length - 1)) / names.Length;
+            return DrawAmountButtons(new Rect(c.x + 8 * s, c.y + 10 * s, c.width - 16 * s, 32 * s), save, enabled);
+        }
+
+        /// <summary>노트 양 버튼 넷만(제목 칸 없이). 무대 창 공연 탭처럼 이미 칸 안에 있을 때 쓴다.</summary>
+        public bool DrawAmountButtons(Rect row, SaveData save, bool enabled)
+        {
+            float s = VillageGui.S;
+            float w = (row.width - 4 * s * (names.Length - 1)) / names.Length;
             for (int i = 0; i < names.Length; i++)
             {
-                var r = new Rect(c.x + 8 * s + i * (w + 4 * s), c.y + 10 * s, w, 32 * s);
+                var r = new Rect(row.x + i * (w + 4 * s), row.y, w, row.height);
                 if (!StageGui.Colored(r, names[i], subs[i], UiSkin.DifficultyColors[i], save.BandDifficultyPick == i, enabled) || save.BandDifficultyPick == i) continue;
                 save.BandDifficultyPick = i;
                 AudioService.PlaySfx(SoundKeys.UiToggle);

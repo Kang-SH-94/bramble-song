@@ -31,6 +31,15 @@ def multi(lines, width):
 
 # (키 앞부분 또는 정확한 키, 최대 너비). 위에서부터 처음 맞는 줄을 쓴다.
 RULES = [
+    # 무대 창 첫 안내(Village/Panels/StageBandSection.cs·StageBonusSection.cs): 왼쪽 칸 410, 오른쪽 공연 칸 196(안쪽 176), 안내 띠 글 568,
+    # 보너스 탭 소리 카드 116(굴림막대가 있으면 112), 할 수 있는 줄 글 = 584 - 100 - 122 = 362, 라비 고르기 오른쪽 칸 316 - 여백 = 290.
+    ("band.guide.why", 566), ("band.guide.step3", 150), ("band.guide.step", 340), ("band.guide.fill_hint", 230), ("band.guide.fill", 130), ("band.guide.seat_hint", 230),
+    ("band.guide.next_seat", 230), ("band.guide.pick_sub", 118), ("band.guide.more_now", 290), ("band.guide.more_title", 370), ("band.guide.more_mods", 100), ("band.guide.more_done", 300),
+    ("band.guide.more", 98), ("band.guide.how_text", 176 * 2), ("band.guide.how", 176), ("band.guide.get_none", 176 * 2), ("band.guide.get", 176), ("band.guide.get_mel", 158),
+    ("band.guide.no_bonus", 176 * 2), ("band.guide.bonus", 170), ("band.guide.mod.bonus", 100), ("band.guide.mod.", 126),
+    ("band.does.", 110), ("band.bonus.why", 550), ("band.bonus.none_yet", 110), ("band.bonus.mel", 130), ("band.bonus.new_song", 170), ("band.bonus.on", 112), ("band.bonus.seat", 96),
+    ("band.bonus.", 560), ("band.combo.*.desc", 330),
+    ("find.labi.does", 290), ("find.labi.earn", 290), ("find.labi.stage", 290), ("find.labi.on_stage", 290),
     # 찾기 창(UI/FinderScreen.cs, 배치 UI/Logic/FinderLayout.cs): 오른쪽 칸 252 - 여백 16 = 236, 순서 단추 128, 아래 단추 260.
     # 찾기 칸은 가장 좁은 화면 960에서 408 - 아이콘·지우기 46. 카드는 네 열(곡) 약 155, 다섯 열(라비) 약 122.
     ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100),

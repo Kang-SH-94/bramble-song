@@ -1060,7 +1060,7 @@ building.stage.name	무대	Stage	ステージ	舞台
 building.stage.effect.1	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
-band.tab.band	악단	Band	楽団	乐团
+band.tab.band	공연	Concert	公演	演出
 band.tab.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 band.tab.records	기록	Records	記録	记录
 band.tab.practice	연습	Practice	練習	练习
@@ -1172,14 +1172,14 @@ band.combo.starsolo	별빛 솔로	Starlight Solo	星明かりソロ	星光独奏
 band.combo.bigbeat	큰 북소리	Big Beat	ビッグビート	大鼓声
 band.combo.songmatch	곡과 어울림	Song Match	曲にぴったり	与曲相配
 band.combo.nightchorus	밤의 합창	Night Chorus	夜の合唱	夜之合唱
-band.combo.groove.desc	리듬과 베이스가 함께 서요	Rhythm and bass on stage together	リズムとベースが一緒に立つ	节奏和贝斯同台
-band.combo.fullband.desc	다섯 파트가 모두 서요	All five parts on stage	5パートがすべて揃う	五个声部全部到齐
+band.combo.groove.desc	박자를 잡는 라비와 낮게 받치는 라비를 함께	A beat Labi and a low-sound Labi together	リズムのラビと低音のラビを一緒に	节拍拉比和低音拉比同台
+band.combo.fullband.desc	다섯 가지 소리를 모두	All five kinds of sound	5つの音をすべてそろえる	5种声音全部到齐
 band.combo.hometown.desc	같은 서식지 라비가 셋 이상	Three or more Labi from the same habitat	同じ生息地のラビが3匹以上	三只以上来自同一栖息地的拉比
 band.combo.onevoice.desc	셋 이상이 모두 같은 악기를 좋아해요	Three or more who all love the same instrument	3匹以上がみんな同じ楽器好き	三只以上都喜欢同一种乐器
-band.combo.duet.desc	주선율이 둘 이상	Two or more on melody	主旋律が2匹以上	主旋律有两只以上
-band.combo.starsolo.desc	금빛이나 드문 라비가 주선율을 맡아요	A golden or rare Labi takes the melody	金色かめずらしいラビが主旋律	金色或稀有拉比担任主旋律
-band.combo.bigbeat.desc	리듬이 둘 이상	Two or more on rhythm	リズムが2匹以上	节奏有两只以上
-band.combo.songmatch.desc	곡이 살리는 파트가 무대에 있어요	The part this song features is on stage	曲が引き立てるパートがいる	有这首曲子突出的声部
+band.combo.duet.desc	노래 가락을 부르는 라비 둘 이상	Two or more tune-singing Labi	メロディを歌うラビ2匹以上	唱旋律的拉比2只以上
+band.combo.starsolo.desc	금빛이나 드문 라비가 노래 가락을	A golden or rare Labi sings the tune	金色かめずらしいラビがメロディを	金色或稀有拉比来唱旋律
+band.combo.bigbeat.desc	박자를 잡는 라비 둘 이상	Two or more beat Labi	リズムのラビ2匹以上	节拍拉比2只以上
+band.combo.songmatch.desc	고른 곡에 잘 맞는 소리의 라비	A Labi whose sound suits the song	選んだ曲に合う音のラビ	声音适合所选曲目的拉比
 band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three or more who all appear at night	3匹以上がみんな夜に会えるラビ	三只以上都是夜里出现的拉比
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
@@ -1513,6 +1513,55 @@ band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
 band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
 band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
+# 무대 창 첫 안내(StageBandSection·StageBonusSection)
+band.guide.why1	라비가 무대에서 연주하면, 나는 그 소리를 박자에 맞춰 눌러요.	Your Labi play on stage, and you press along to the beat.	ラビが舞台で演奏し、わたしはその音に合わせてキーを押します。	拉比在舞台上演奏，我跟着节拍按键。
+band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	After the concert villagers give you Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.step1	라비 세우기	Choose your Labi	ラビを立たせる	让拉比上台
+band.guide.step2	곡과 노트 양 고르기	Pick a song and note amount	曲とノーツの量を選ぶ	选择曲目和音符数量
+band.guide.step3	공연하기	Hold the concert	公演する	开始演出
+band.guide.fill	빈 자리 알아서 채우기	Fill for me	おまかせで埋める	自动填满空位
+band.guide.fill_hint	잘 모르겠으면 눌러 보세요	Not sure? Press this	迷ったら押してみよう	不确定就点这里
+band.guide.seat_hint	라비를 누르면 바꿀 수 있어요	Click a Labi to change it	ラビを押すと変えられます	点击拉比可以更换
+band.guide.next_seat	무대 {0}레벨이면 자리가 늘어요	More seats at Stage Lv {0}	舞台Lv{0}で席が増えます	舞台{0}级会增加座位
+band.guide.pick_sub	눌러서 골라요	Click to pick	押して選ぶ	点击选择
+band.amount.first	처음엔 여기!	Start here!	はじめはここ!	新手选这里!
+band.guide.more	더 고르기	More options	もっと選ぶ	更多选项
+band.guide.more_now	{0}키 · 노트 속도 {1}% · {2}	{0} keys · note speed {1}% · {2}	{0}キー · 速度{1}% · {2}	{0}键 · 音符速度{1}% · {2}
+band.guide.more_mods	도전 {0}개	{0} challenges	チャレンジ{0}個	{0}项挑战
+band.guide.more_title	더 고르기 · 익숙해지면 바꿔 보세요	More options · try these once you are used to it	もっと選ぶ · 慣れたら変えてみよう	更多选项 · 熟悉后再调整
+band.guide.more_done	다 골랐어요	Done	選びおわった	选好了
+band.guide.how	이렇게 쳐요	How to play	遊びかた	演奏方法
+band.guide.how_text	노트가 누르는 선에 닿을 때\n그 줄의 키를 눌러요	When a note reaches the line,\npress the key for its lane	ノーツが線に届いたら\nその列のキーを押します	音符碰到判定线时\n按下那一列的键
+band.guide.get	마치면 받아요	What you get	終わるともらえる	结束后获得
+band.guide.get_none	라비를 한 마리만 세워도\n공연할 수 있어요	Even one Labi on stage\nis enough for a concert	ラビが一匹いれば\n公演できます	只要一只拉比上台\n就能演出
+band.guide.get_mel	약 {0}멜 · 하루 한 번	About {0} Mel · once a day	約{0}メル · 一日一回	约{0}梅尔 · 每天一次
+band.guide.get_exp	무대에 선 라비 경험치 +{0}	EXP for Labi on stage +{0}	舞台のラビの経験値 +{0}	上台拉比经验 +{0}
+band.guide.bonus	합주 보너스 · 멜 +{0}%	Ensemble bonus · Mel +{0}%	合奏ボーナス · メル +{0}%	合奏加成 · 梅尔 +{0}%
+band.guide.no_bonus	어울리는 라비끼리 세우면\n합주 보너스를 더 받아요	Labi that go well together\nearn an ensemble bonus	相性のいいラビを並べると\n合奏ボーナスがつきます	搭配合适的拉比\n可获得合奏加成
+band.guide.mod.hidden	노트가 끝에서 사라져요	Notes fade early	ノーツが途中で消える	音符会在末段消失
+band.guide.mod.mirror	줄이 좌우로 뒤집혀요	Lanes are flipped	列が左右逆になる	左右列会颠倒
+band.guide.mod.sudden	하나 놓치면 끝나요	One miss ends it	一度のミスで終わり	失误一次就结束
+band.guide.mod.blind	점수가 안 보여요	Your score is hidden	スコアが見えない	看不到分数
+band.guide.mod.bonus	멜 +{0}%	Mel +{0}%	メル +{0}%	梅尔 +{0}%
+band.does.rhythm	쿵짝, 박자를 잡아요	Keeps the beat	リズムを刻む	打着节拍
+band.does.bass	둥둥, 낮게 받쳐요	Deep, low sound	低く支える	低音托底
+band.does.harmony	화음으로 감싸요	Warm harmony	和音で包む	和声环绕
+band.does.melody	노래 가락을 불러요	Sings the tune	メロディを歌う	唱出旋律
+band.does.sparkle	반짝, 사이를 꾸며요	Adds sparkle	きらりと彩る	点缀闪光
+band.bonus.why1	잘 어울리는 라비를 함께 세우면 공연에서 받는 멜이 늘어요.	Labi that go well together earn you more Mel from concerts.	相性のいいラビを一緒に立たせると、公演でもらうメルが増えます。	让合得来的拉比同台，演出获得的梅尔会增加。
+band.bonus.why2	보너스를 처음 이루면 새 곡도 열려요.	The first time you earn a bonus, a new song opens too.	ボーナスを初めて達成すると、新しい曲も開きます。	首次达成加成时，还会解锁新曲目。
+band.bonus.sounds	라비가 내는 소리 {0}가지	{0} sounds Labi make	ラビが出す音 {0}種類	拉比的{0}种声音
+band.bonus.none_yet	아직 없어요	None yet	まだいません	还没有
+band.bonus.can	지금 가진 라비로 할 수 있어요	You can do these now	今いるラビでできます	现有拉比就能做到
+band.bonus.later	라비를 더 만나거나 무대를 키우면 할 수 있어요	Meet more Labi or grow the stage for these	ラビを増やすか舞台を育てるとできます	遇到更多拉比或升级舞台后可做到
+band.bonus.mel	공연 멜 +{0}%	Concert Mel +{0}%	公演メル +{0}%	演出梅尔 +{0}%
+band.bonus.new_song	처음이면 새 곡이 열려요	a new song opens the first time	初回は新しい曲が開く	首次达成解锁新曲
+band.bonus.on	지금 세웠어요	On stage now	今立っています	已在台上
+band.bonus.seat	이대로 세우기	Seat them	このまま立たせる	就这样上台
+find.labi.stage	세우면 무대에서	On stage this Labi	舞台に立つと	上台后
+find.labi.does	{0} · 이 소리를 내가 쳐요	{0} · you play this sound	{0} · この音を弾きます	{0} · 由我来演奏
+find.labi.on_stage	지금 이 자리에 서 있어요	On this spot now	いまこの席に立っています	正站在这个位置
+find.labi.earn	공연 멜 {0} · 이 라비 경험치 +{1}	Concert Mel {0} · this Labi EXP +{1}	公演メル {0} · 経験値 +{1}	演出梅尔 {0} · 该拉比经验 +{1}
 action.map	지도 열기	Open map	地図を開く	打开地图
 action.party	동료 창	Companions	仲間	同伴
 action.dex	라비 도감	Labi Book	ラビ図鑑	拉比图鉴
