@@ -263,5 +263,49 @@ namespace BrambleSong.Tests
             Assert.AreEqual(RanchWorkRules.StationState.Full, RanchWorkRules.StateOf(s, RanchWorkRules.StationOf(s, StationKind.Saw)));
             Assert.AreEqual(RanchWorkRules.EnergyCap - 2, s.SongEnergy, "남은 기운은 버리지 않는다");
         }
+
+        [Test]
+        public void EveryLevelSaysHowToGetMoreStations()
+        {
+            // 자리가 다 찼을 때 "목장을 몇 레벨로 올리면" 안내가 실제로 자리가 느는 단계를 말해야 한다.
+            for (int lv = 1; lv <= BuildingRules.MaxLevel; lv++)
+            {
+                int next = RanchWorkRules.NextSlotLevel(lv);
+                if (next == 0) { Assert.AreEqual(RanchWorkRules.SlotsFor(lv), RanchWorkRules.SlotsFor(BuildingRules.MaxLevel)); continue; }
+                Assert.Greater(next, lv);
+                Assert.Greater(RanchWorkRules.SlotsFor(next), RanchWorkRules.SlotsFor(lv));
+            }
+            Assert.AreEqual(2, RanchWorkRules.NextSlotLevel(1));
+        }
+
+        [Test]
+        public void FreeSlotAlwaysHasSomethingToBuild()
+        {
+            // "1개 더 지을 수 있어요"라고 적고 아래에 지을 것이 하나도 없으면 안 된다.
+            for (int lv = 1; lv <= BuildingRules.MaxLevel; lv++)
+            {
+                var s = Ranch(lv);
+                for (int m = 0; m < CraftMaterials.Count; m++) s.AddMaterial((CraftMaterial)m, 500);
+                while (s.RanchStations.Count < RanchWorkRules.SlotsFor(lv))
+                {
+                    bool built = false;
+                    foreach (var r in RanchWorkRules.AllRecipes)
+                        if (RanchWorkRules.Build(s, r.Kind) == RanchWorkRules.BuildResult.Ok) { built = true; break; }
+                    Assert.IsTrue(built, "목장 " + lv + "레벨: 빈 자리가 있는데 지을 것이 없다");
+                }
+            }
+        }
+
+        [Test]
+        public void EveryPartHasItsOwnPicture()
+        {
+            // 부품 그림이 없으면 건물 값 칸과 일 맡기기 탭이 빈칸으로 나온다(그림 키는 VillageGui.PartIcon과 같은 이름).
+            string path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(StringsFileTests.FindStringsFile()), "../../Art/Source/Shared/icons_hud.txt");
+            string art = System.IO.File.ReadAllText(path);
+            foreach (RanchPart p in System.Enum.GetValues(typeof(RanchPart)))
+                StringAssert.Contains("sprite icon.part." + p.ToString().ToLowerInvariant() + "\n", art.Replace("\r", ""));
+            StringAssert.Contains("sprite icon.work.carry", art);
+            StringAssert.Contains("sprite icon.work.song", art);
+        }
     }
 }

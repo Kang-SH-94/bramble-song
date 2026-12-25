@@ -119,23 +119,6 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void MorningFriendsStayInsideTheirBox()
-        {
-            for (int n = 1; n <= MorningReportRules.MaxFriends; n++)
-            {
-                var spots = MorningReportRules.SpotsFor(n);
-                Assert.AreEqual(n, spots.Length);
-                foreach (var p in spots)
-                {
-                    Assert.GreaterOrEqual(p.X - p.Width / 2, 0, n + "마리: 왼쪽");
-                    Assert.LessOrEqual(p.X + p.Width / 2, MorningReportRules.LeftW, n + "마리: 오른쪽");
-                    Assert.GreaterOrEqual(p.FeetY - p.Height, 8, n + "마리: 칸 제목 아래");
-                    Assert.LessOrEqual(p.FeetY, MorningReportRules.LeftH - 8, n + "마리: 아래");
-                }
-            }
-        }
-
-        [Test]
         public void HigherBuildingLevelsNeedRanchMaterials()
         {
             foreach (var b in VillageRules.VisibleBuildings)

@@ -30,7 +30,7 @@ namespace BrambleSong.UI
         private readonly List<MonsterInstance> members = new List<MonsterInstance>();
         private readonly List<BandCombo> now = new List<BandCombo>(), after = new List<BandCombo>(), gain = new List<BandCombo>(), lose = new List<BandCombo>();
         private readonly List<string> nowTexts = new List<string>(), gainTexts = new List<string>(), loseTexts = new List<string>();
-        private string sideName, sideHome, putLabel, doneLabel, nowTitle, gainTitle, loseTitle, sameText, noCombo;
+        private string sideName, sideHome, putLabel, doneLabel, nowTitle, gainTitle, loseTitle, sameText, noCombo, stageTitle, doesText, earnText;
 
         /// <param name="current">지금 고른 곡("곡과 어울림" 궁합을 재는 데 쓴다).</param>
         public LabiPickerScreen(SaveData save, BandSongId current, int seat, Action changed)
@@ -61,6 +61,7 @@ namespace BrambleSong.UI
             loseTitle = Loc.Get("find.labi.lose");
             sameText = Loc.Get("find.labi.same");
             noCombo = Loc.Get("dev.bandtest.no_combo");
+            stageTitle = Loc.Get("find.labi.stage");
             TabLabels = new string[1 + BandRules.PartCount];
             TabLabels[0] = Loc.Get("find.tab.all");
             for (int p = 0; p < BandRules.PartCount; p++) TabLabels[p + 1] = partNames[p] = StagePanel.PartName((BandPart)p);
@@ -119,6 +120,7 @@ namespace BrambleSong.UI
             }
             BandRules.Members(save, members);
             BandRules.Combos(members, song, now);
+            int coinsNow = ExpectedCoins(now);
             Texts(now, nowTexts);
             gain.Clear();
             lose.Clear();
@@ -133,10 +135,19 @@ namespace BrambleSong.UI
                 BandRules.Combos(members, song, after);
                 LineupRules.Only(after, now, gain);
                 LineupRules.Only(now, after, lose);
+                doesText = Loc.Format("find.labi.does", StageGuideGui.Does(PartOf(m)));
+                int more = ExpectedCoins(after) - coinsNow; // 이미 선 라비를 내리거나 바꾸면 줄 수도 있다
+                earnText = off ? Loc.Get("find.labi.on_stage") : Loc.Format("find.labi.earn", (more >= 0 ? "+" : "") + more, BandRules.ConcertExp);
                 putLabel = off ? Loc.Get("find.labi.off") : Loc.Format(at >= 0 ? "find.labi.move" : "find.labi.put", seat + 1);
             }
             Texts(gain, gainTexts);
             Texts(lose, loseTexts);
+        }
+
+        /// <summary>members 편성으로 받을 공연 멜(무대 창에 보이는 값과 같은 셈).</summary>
+        private int ExpectedCoins(List<BandCombo> combos)
+        {
+            return BandRecords.ExpectedCoins(save, members, combos, (BandDifficulty)save.BandDifficultyPick, save.BandModifierPick);
         }
 
         private static void Texts(List<BandCombo> combos, List<string> result)
@@ -188,6 +199,7 @@ namespace BrambleSong.UI
 
         public static string FrontPath(string species) { return Paths(species)[0]; }
         public static string AlertPath(string species) { return Paths(species)[1]; }
+        public static string VariantIcon(string species) { return Paths(species)[3]; }
         public static string SingPath(string species) { return Paths(species)[2]; }
 
         // 그림 자리 글은 종마다 한 번만 만든다(그릴 때마다 글을 합치지 않게).
@@ -264,7 +276,10 @@ namespace BrambleSong.UI
             {
                 var m = shown[Picked];
                 int part = (int)PartOf(m);
-                int picH = Mathf.Min(190, r.H - 268);
+                // 그림은 아래 글을 다 놓고 남는 높이를 쓴다(보너스 줄이 늘어도 "세우기" 버튼을 덮지 않게).
+                int below = 4 + 26 + 19 + 52 + CombosHeight(nowTexts, w) + 72;
+                below += gainTexts.Count == 0 && loseTexts.Count == 0 ? 20 : (gainTexts.Count > 0 ? CombosHeight(gainTexts, w) : 0) + (loseTexts.Count > 0 ? CombosHeight(loseTexts, w) : 0);
+                int picH = Mathf.Min(110, r.H - below);
                 Portrait(GladeGui.Mount(new UiRect(x, y, w, picH)), m, part, true);
                 y += picH + 4;
                 int tag = TextWidth(partNames[part]) + 9;
@@ -272,7 +287,12 @@ namespace BrambleSong.UI
                 Pill(x + w - tag / 2, y + 6, partNames[part], UiSkin.PartColors[part]);
                 y += 26;
                 Line(new UiRect(x, y, w, 16), sideHome, UiSkin.Dim, TextAnchor.MiddleLeft);
-                y += 20;
+                y += 19;
+                // 왜 세우는지: 이 라비가 무대에서 하는 일과 얻는 것(처음 본 사람은 라비를 왜 고르는지 모르겠다는 지적)
+                Line(new UiRect(x, y, w, 16), stageTitle, UiSkin.Accent, TextAnchor.MiddleLeft);
+                Line(new UiRect(x, y + 16, w, 16), doesText, UiSkin.Text, TextAnchor.MiddleLeft);
+                Line(new UiRect(x, y + 32, w, 16), earnText, UiSkin.Text, TextAnchor.MiddleLeft);
+                y += 52;
             }
             y = Combos(x, y, w, nowTitle, nowTexts, UiSkin.Text, noCombo);
             if (!HasLabi) return;
@@ -280,6 +300,19 @@ namespace BrambleSong.UI
             if (gainTexts.Count > 0) y = Combos(x, y, w, gainTitle, gainTexts, UiSkin.Good, null);
             if (loseTexts.Count > 0) Combos(x, y, w, loseTitle, loseTexts, UiSkin.Warn, null);
             GoButton(new UiRect(x, done.Y - 46, w, 40), putLabel, false, ZonePut);
+        }
+
+        /// <summary>Combos가 쓰는 높이(제목 + 이름 줄 수). 줄 나누는 셈은 Combos와 같다.</summary>
+        private int CombosHeight(List<string> texts, int w)
+        {
+            int lines = 1, tx = 0;
+            foreach (var t in texts)
+            {
+                int tw = TextWidth(t);
+                if (tx > 0 && tx + tw > w) { tx = 0; lines++; }
+                tx += tw + 10;
+            }
+            return 16 + 15 * (lines - 1) + 20;
         }
 
         /// <summary>제목 한 줄 + 궁합 이름들(칸 너비에서 다음 줄로). 다음 줄 y를 돌려준다.</summary>

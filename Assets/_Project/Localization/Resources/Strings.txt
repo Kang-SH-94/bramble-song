@@ -1066,7 +1066,7 @@ building.stage.name	무대	Stage	ステージ	舞台
 building.stage.effect.1	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
-band.tab.band	악단	Band	楽団	乐团
+band.tab.band	공연	Concert	公演	演出
 band.tab.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 band.tab.records	기록	Records	記録	记录
 band.tab.practice	연습	Practice	練習	练习
@@ -1178,14 +1178,14 @@ band.combo.starsolo	별빛 솔로	Starlight Solo	星明かりソロ	星光独奏
 band.combo.bigbeat	큰 북소리	Big Beat	ビッグビート	大鼓声
 band.combo.songmatch	곡과 어울림	Song Match	曲にぴったり	与曲相配
 band.combo.nightchorus	밤의 합창	Night Chorus	夜の合唱	夜之合唱
-band.combo.groove.desc	리듬과 베이스가 함께 서요	Rhythm and bass on stage together	リズムとベースが一緒に立つ	节奏和贝斯同台
-band.combo.fullband.desc	다섯 파트가 모두 서요	All five parts on stage	5パートがすべて揃う	五个声部全部到齐
+band.combo.groove.desc	박자를 잡는 라비와 낮게 받치는 라비를 함께	A beat Labi and a low-sound Labi together	リズムのラビと低音のラビを一緒に	节拍拉比和低音拉比同台
+band.combo.fullband.desc	다섯 가지 소리를 모두	All five kinds of sound	5つの音をすべてそろえる	5种声音全部到齐
 band.combo.hometown.desc	같은 서식지 라비가 셋 이상	Three or more Labi from the same habitat	同じ生息地のラビが3匹以上	三只以上来自同一栖息地的拉比
 band.combo.onevoice.desc	셋 이상이 모두 같은 악기를 좋아해요	Three or more who all love the same instrument	3匹以上がみんな同じ楽器好き	三只以上都喜欢同一种乐器
-band.combo.duet.desc	주선율이 둘 이상	Two or more on melody	主旋律が2匹以上	主旋律有两只以上
-band.combo.starsolo.desc	금빛이나 드문 라비가 주선율을 맡아요	A golden or rare Labi takes the melody	金色かめずらしいラビが主旋律	金色或稀有拉比担任主旋律
-band.combo.bigbeat.desc	리듬이 둘 이상	Two or more on rhythm	リズムが2匹以上	节奏有两只以上
-band.combo.songmatch.desc	곡이 살리는 파트가 무대에 있어요	The part this song features is on stage	曲が引き立てるパートがいる	有这首曲子突出的声部
+band.combo.duet.desc	노래 가락을 부르는 라비 둘 이상	Two or more tune-singing Labi	メロディを歌うラビ2匹以上	唱旋律的拉比2只以上
+band.combo.starsolo.desc	금빛이나 드문 라비가 노래 가락을	A golden or rare Labi sings the tune	金色かめずらしいラビがメロディを	金色或稀有拉比来唱旋律
+band.combo.bigbeat.desc	박자를 잡는 라비 둘 이상	Two or more beat Labi	リズムのラビ2匹以上	节拍拉比2只以上
+band.combo.songmatch.desc	고른 곡에 잘 맞는 소리의 라비	A Labi whose sound suits the song	選んだ曲に合う音のラビ	声音适合所选曲目的拉比
 band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three or more who all appear at night	3匹以上がみんな夜に会えるラビ	三只以上都是夜里出现的拉比
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
@@ -1517,8 +1517,58 @@ village.report.none	아직 함께 사는 라비가 없어요.\n라비와 친해�
 village.report.none_hatched	갓 태어난 라비는 내일 아침부터 재료를 가져와요.	Newborn Labi start bringing materials tomorrow morning.	生まれたばかりのラビは、明日の朝から材料を持ってきます。	刚出生的拉比从明天早上开始带来材料。
 band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
 band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
+band.result.band	함께 공연한 라비들	Your band	いっしょに演奏したラビたち	一起演出的拉比
 band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
+# 무대 창 첫 안내(StageBandSection·StageBonusSection)
+band.guide.why1	라비가 무대에서 연주하면, 나는 그 소리를 박자에 맞춰 눌러요.	Your Labi play on stage, and you press along to the beat.	ラビが舞台で演奏し、わたしはその音に合わせてキーを押します。	拉比在舞台上演奏，我跟着节拍按键。
+band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	After the concert villagers give you Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.step1	라비 세우기	Choose your Labi	ラビを立たせる	让拉比上台
+band.guide.step2	곡과 노트 양 고르기	Pick a song and note amount	曲とノーツの量を選ぶ	选择曲目和音符数量
+band.guide.step3	공연하기	Hold the concert	公演する	开始演出
+band.guide.fill	빈 자리 알아서 채우기	Fill for me	おまかせで埋める	自动填满空位
+band.guide.fill_hint	잘 모르겠으면 눌러 보세요	Not sure? Press this	迷ったら押してみよう	不确定就点这里
+band.guide.seat_hint	라비를 누르면 바꿀 수 있어요	Click a Labi to change it	ラビを押すと変えられます	点击拉比可以更换
+band.guide.next_seat	무대 {0}레벨이면 자리가 늘어요	More seats at Stage Lv {0}	舞台Lv{0}で席が増えます	舞台{0}级会增加座位
+band.guide.pick_sub	눌러서 골라요	Click to pick	押して選ぶ	点击选择
+band.amount.first	처음엔 여기!	Start here!	はじめはここ!	新手选这里!
+band.guide.more	더 고르기	More options	もっと選ぶ	更多选项
+band.guide.more_now	{0}키 · 노트 속도 {1}% · {2}	{0} keys · note speed {1}% · {2}	{0}キー · 速度{1}% · {2}	{0}键 · 音符速度{1}% · {2}
+band.guide.more_mods	도전 {0}개	{0} challenges	チャレンジ{0}個	{0}项挑战
+band.guide.more_title	더 고르기 · 익숙해지면 바꿔 보세요	More options · try these once you are used to it	もっと選ぶ · 慣れたら変えてみよう	更多选项 · 熟悉后再调整
+band.guide.more_done	다 골랐어요	Done	選びおわった	选好了
+band.guide.how	이렇게 쳐요	How to play	遊びかた	演奏方法
+band.guide.how_text	노트가 누르는 선에 닿을 때\n그 줄의 키를 눌러요	When a note reaches the line,\npress the key for its lane	ノーツが線に届いたら\nその列のキーを押します	音符碰到判定线时\n按下那一列的键
+band.guide.get	마치면 받아요	What you get	終わるともらえる	结束后获得
+band.guide.get_none	라비를 한 마리만 세워도\n공연할 수 있어요	Even one Labi on stage\nis enough for a concert	ラビが一匹いれば\n公演できます	只要一只拉比上台\n就能演出
+band.guide.get_mel	약 {0}멜 · 하루 한 번	About {0} Mel · once a day	約{0}メル · 一日一回	约{0}梅尔 · 每天一次
+band.guide.get_exp	무대에 선 라비 경험치 +{0}	EXP for Labi on stage +{0}	舞台のラビの経験値 +{0}	上台拉比经验 +{0}
+band.guide.bonus	합주 보너스 · 멜 +{0}%	Ensemble bonus · Mel +{0}%	合奏ボーナス · メル +{0}%	合奏加成 · 梅尔 +{0}%
+band.guide.no_bonus	어울리는 라비끼리 세우면\n합주 보너스를 더 받아요	Labi that go well together\nearn an ensemble bonus	相性のいいラビを並べると\n合奏ボーナスがつきます	搭配合适的拉比\n可获得合奏加成
+band.guide.mod.hidden	노트가 끝에서 사라져요	Notes fade early	ノーツが途中で消える	音符会在末段消失
+band.guide.mod.mirror	줄이 좌우로 뒤집혀요	Lanes are flipped	列が左右逆になる	左右列会颠倒
+band.guide.mod.sudden	하나 놓치면 끝나요	One miss ends it	一度のミスで終わり	失误一次就结束
+band.guide.mod.blind	점수가 안 보여요	Your score is hidden	スコアが見えない	看不到分数
+band.guide.mod.bonus	멜 +{0}%	Mel +{0}%	メル +{0}%	梅尔 +{0}%
+band.does.rhythm	쿵짝, 박자를 잡아요	Keeps the beat	リズムを刻む	打着节拍
+band.does.bass	둥둥, 낮게 받쳐요	Deep, low sound	低く支える	低音托底
+band.does.harmony	화음으로 감싸요	Warm harmony	和音で包む	和声环绕
+band.does.melody	노래 가락을 불러요	Sings the tune	メロディを歌う	唱出旋律
+band.does.sparkle	반짝, 사이를 꾸며요	Adds sparkle	きらりと彩る	点缀闪光
+band.bonus.why1	잘 어울리는 라비를 함께 세우면 공연에서 받는 멜이 늘어요.	Labi that go well together earn you more Mel from concerts.	相性のいいラビを一緒に立たせると、公演でもらうメルが増えます。	让合得来的拉比同台，演出获得的梅尔会增加。
+band.bonus.why2	보너스를 처음 이루면 새 곡도 열려요.	The first time you earn a bonus, a new song opens too.	ボーナスを初めて達成すると、新しい曲も開きます。	首次达成加成时，还会解锁新曲目。
+band.bonus.sounds	라비가 내는 소리 {0}가지	{0} sounds Labi make	ラビが出す音 {0}種類	拉比的{0}种声音
+band.bonus.none_yet	아직 없어요	None yet	まだいません	还没有
+band.bonus.can	지금 가진 라비로 할 수 있어요	You can do these now	今いるラビでできます	现有拉比就能做到
+band.bonus.later	라비를 더 만나거나 무대를 키우면 할 수 있어요	Meet more Labi or grow the stage for these	ラビを増やすか舞台を育てるとできます	遇到更多拉比或升级舞台后可做到
+band.bonus.mel	공연 멜 +{0}%	Concert Mel +{0}%	公演メル +{0}%	演出梅尔 +{0}%
+band.bonus.new_song	처음이면 새 곡이 열려요	a new song opens the first time	初回は新しい曲が開く	首次达成解锁新曲
+band.bonus.on	지금 세웠어요	On stage now	今立っています	已在台上
+band.bonus.seat	이대로 세우기	Seat them	このまま立たせる	就这样上台
+find.labi.stage	세우면 무대에서	On stage this Labi	舞台に立つと	上台后
+find.labi.does	{0} · 이 소리를 내가 쳐요	{0} · you play this sound	{0} · この音を弾きます	{0} · 由我来演奏
+find.labi.on_stage	지금 이 자리에 서 있어요	On this spot now	いまこの席に立っています	正站在这个位置
+find.labi.earn	공연 멜 {0} · 이 라비 경험치 +{1}	Concert Mel {0} · this Labi EXP +{1}	公演メル {0} · 経験値 +{1}	演出梅尔 {0} · 该拉比经验 +{1}
 action.map	지도 열기	Open map	地図を開く	打开地图
 action.party	동료 창	Companions	仲間	同伴
 action.dex	라비 도감	Labi Book	ラビ図鑑	拉比图鉴
@@ -2097,3 +2147,46 @@ quest.letter.past.0	소소의 가방에서 떨어진 봉투를 맡았어요	Took
 quest.letter.past.1	소소는 번진 시간표의 첫차 시각을 알고 있었어요	Soso knew the first bus time on a blurred timetable	ソソは、にじんだ時刻表の始発を知っていた	苏苏知道晕开的时刻表上的首班车时间
 quest.letter.past.2	늘 창가에 앉던 사람을, 소소는 알고 있었어요	Soso knew who always sat by the window	窓辺にいつも座る人を、ソソは知っていた	苏苏知道总坐在窗边的人是谁
 village.dev.letter	[개발용] 편지 이야기 {0}/{1}단계	[Dev] Letter story: step {0}/{1}	[開発用] 手紙の物語 {0}/{1}段階	[开发用] 信的故事 {0}/{1}阶段
+ranch.work.tab	일 맡기기	Jobs	お仕事	分配工作
+ranch.work.saw	나무 다듬기	Woodworking	木けずり	刨木头
+ranch.work.garden	먹이밭 가꾸기	Food Garden	ごはん畑	照料饲料田
+ranch.work.weaver	갈대 엮기	Reed Weaving	葦あみ	编芦苇
+ranch.work.stone	돌 다듬기	Stonecutting	石みがき	打磨石头
+ranch.work.spinner	솜실 잣기	Yarn Spinning	糸つむぎ	纺绒线
+ranch.work.tuner	결정 맞추기	Crystal Tuning	結晶合わせ	调和结晶
+ranch.work.carry	나르기	Carrying	はこび	搬运
+ranch.work.song	노래하기	Singing	うたい手	唱歌
+ranch.work.carry_what	만든 것을 창고로 옮겨 줘요	Moves finished parts to storage	できた物を倉庫へ運びます	把做好的东西搬进仓库
+ranch.work.song_what	노래로 다른 라비 일을 빠르게 해요	Sings to speed up the others	歌でほかのラビの仕事を早めます	用歌声加快其他拉比的工作
+ranch.work.makes	{0} 만들기	Makes {0}	{0}を作ります	制作{0}
+ranch.work.energy	노래 기운	Song Energy	歌の元気	歌之力
+ranch.work.energy_help	라비에게 연주하면 차고, 맡긴 라비가 써서 부품을 만들어요. 부품은 건물을 키울 때 써요.	Play for Labi to fill it. Working Labi use it to make parts for your buildings.	ラビに演奏するとたまり、働くラビが使って部品を作ります。部品は建物の強化に使います。	给拉比演奏就会积攒，工作的拉比用它制作零件。零件用来升级建筑。
+ranch.work.stations	라비가 하는 일	Labi at Work	ラビのお仕事	拉比的工作
+ranch.work.build_title	작업대 더 짓기	Build More Workbenches	作業台をふやす	建造更多工作台
+ranch.work.slots	{0}개 더 지을 수 있어요	You can build {0} more	あと{0}台建てられます	还能再建{0}个
+ranch.work.next	목장을 {0}레벨로 올리면 더 지을 수 있어요	Upgrade the ranch to Lv {0} to build more	牧場をレベル{0}にするともっと建てられます	牧场升到{0}级就能建更多
+ranch.work.cost	드는 재료	Cost	材料	所需
+ranch.work.short	{0}이(가) {1}개 더 있어야 해요	Need {1} more {0}	{0}があと{1}個必要です	还需要{1}个{0}
+ranch.work.build	짓기	Build	建てる	建造
+ranch.work.store	가진 것 {0}	Have {0}	所持 {0}	拥有 {0}
+ranch.work.pick	{0} 맡길 라비	Labi for {0}	{0}をまかせるラビ	选拉比：{0}
+ranch.work.pick_hint	라비를 누르면 바로 맡겨요	Click a Labi to assign it	ラビを押すとすぐまかせます	点击拉比即可分配
+ranch.work.none	이 일을 할 줄 아는 라비가 아직 없어요.\n서식지에서 새 라비를 만나 봐요.	No Labi here can do this job yet.\nMeet new ones in the habitats.	この仕事ができるラビがまだいません。\nすみかで新しいラビに会いましょう。	还没有会做这项工作的拉比。\n去栖息地认识新的拉比吧。
+ranch.work.others	다른 {0}마리는 이 일을 못 해요	{0} other Labi can't do this	ほかの{0}匹はこの仕事ができません	其他{0}只不会做这项工作
+ranch.work.skill1	할 수 있어요	Can do	できます	会做
+ranch.work.skill2	잘해요	Good	得意	擅长
+ranch.work.skill3	아주 잘해요	Great	大得意	非常擅长
+ranch.work.companion	함께 다니는 중	Traveling with you	いっしょに旅をしています	正与你同行
+ranch.work.here	맡고 있어요 · 누르면 쉬어요	On the job · click to rest	担当中・押すと休みます	工作中 · 点击休息
+ranch.work.busy	지금은 {0}	Now: {0}	今は{0}	正在{0}
+ranch.work.free	쉬고 있어요	Resting	休んでいます	休息中
+ranch.work.st_work	일하는 중	Working	お仕事中	工作中
+ranch.work.st_energy	노래 기운을 기다려요	Waiting for song energy	歌の元気を待っています	等待歌之力
+ranch.work.st_help	돕는 중	Helping	お手伝い中	帮忙中
+ranch.work.st_hungry	라비 먹이가 없어 쉬어요	Resting: no Labi Food	ごはんがなくて休んでいます	没有饲料，休息中
+ranch.work.st_input	{0}이(가) 더 있어야 해요	Needs more {0}	{0}が足りません	需要更多{0}
+ranch.work.st_reserve	건물 지을 {0}은(는) 남겨 둬요	Saving {0} for building	建物用の{0}は残します	留着{0}盖房子
+ranch.work.st_full	가득 만들어서 쉬어요	Resting: storage full	いっぱいなので休んでいます	已做满，休息中
+ranch.work.st_empty	맡길 라비를 골라요	Pick a Labi	ラビを選びましょう	请选择拉比
+village.reason.part	{0}이(가) 모자라요. 목장 '일 맡기기'에서 라비가 만들어요	Not enough {0}. Labi make it under Jobs at the ranch	{0}が足りません。牧場の「お仕事」でラビが作ります	{0}不够。在牧场的「分配工作」让拉比制作
+tutorial.once.b_ranch.p3	@- 일 맡기기\n작업대에 라비를 맡기면 나무나 갈대를 건물 부품으로 바꿔요. 아침마다 가져오는 재료와는 따로예요.\n@- 노래 기운\n라비에게 연주하면 차고, 일하는 라비가 써요.\n@- 라비 먹이\n일하는 라비는 아침마다 먹이를 먹어요. 먹이밭에도 한 마리 맡겨요.	@- Jobs\nAssign a Labi to a workbench to turn wood or reed into building parts. This is separate from the materials they bring each morning.\n@- Song energy\nPlaying for Labi fills it, and working Labi use it up.\n@- Labi Food\nWorking Labi eat every morning, so put one on the Food Garden too.	@- お仕事\n作業台にラビをまかせると、木や葦を建物の部品に変えます。毎朝持ってくる材料とは別です。\n@- 歌の元気\nラビに演奏するとたまり、働くラビが使います。\n@- ラビのごはん\n働くラビは毎朝ごはんを食べます。ごはん畑にも一匹まかせましょう。	@- 分配工作\n让拉比负责工作台，就会把木头或芦苇做成建筑零件。这和每天早上带来的材料是分开的。\n@- 歌之力\n给拉比演奏就会积攒，工作的拉比会用掉它。\n@- 拉比饲料\n工作的拉比每天早上都要吃饲料，饲料田也安排一只吧。
