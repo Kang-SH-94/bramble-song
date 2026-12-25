@@ -56,7 +56,9 @@ RULES = [
     (r"monster\.[a-z]+\.name", 150 - 4 - 16, 1, 11, "DexPanel 목록 줄(★ 표시 포함)"),
     (r"village\.toast\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 위쪽 알림"),
     (r"neighbor\..*", 240, 3, 11, "VillageScreen 이웃 말풍선"),
-    (r"village\.report\..*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 아침 소식 알림"),
+    (r"village\.report\.none(_hatched)?", 260, 4, 11, "MorningReportWindow 재료 없는 날 글"),
+    (r"village\.report\.gifts_why", 272, 2, 11, "MorningReportWindow 까닭 글"),
+    (r"village\.report\.(?!none|gifts_why).*", VIEW_W - 20 - 24, 1, 12, "VillageScreen 아침 소식 알림"),
 ]
 
 # 여러 글을 이어 붙이는 줄: 칸마다 그 언어에서 가장 긴 값을 넣어 본다.

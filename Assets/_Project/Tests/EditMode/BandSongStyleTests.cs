@@ -7,6 +7,28 @@ namespace BrambleSong.Tests
 {
     public class BandSongStyleTests
     {
+        // 꾸미기는 게임에서 꺼 두었다(BandSongStyleRules.EnabledByDefault). 다시 켤 수 있게 규칙은 켠 채로 계속 지킨다.
+        [SetUp]
+        public void TurnOn() { BandSongStyleRules.Enabled = true; }
+
+        [TearDown]
+        public void PutBack() { BandSongStyleRules.Enabled = BandSongStyleRules.EnabledByDefault; }
+
+        /// <summary>꾸미기를 숨기면 전에 꺼 둔 반주가 조용한 채 남으면 안 된다(되돌릴 창이 없으므로).</summary>
+        [Test]
+        public void HiddenCustomizeNeverLeavesASongQuiet()
+        {
+            var s = new SaveData();
+            BandSongStyleRules.ToggleMute(s, BandSongId.Village, BandPart.Bass);
+            BandSongStyleRules.CycleTone(s, BandSongId.Village, BandPart.Melody);
+            BandSongStyleRules.Enabled = false;
+            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Bass, false, 1f));
+            Assert.AreEqual(0, BandSongStyleRules.MutedMask(s, BandSongId.Village));
+            Assert.AreEqual(0, BandSongStyleRules.Tone(s, BandSongId.Village, BandPart.Melody));
+            BandSongStyleRules.Enabled = true;
+            Assert.IsTrue(BandSongStyleRules.IsMuted(s, BandSongId.Village, BandPart.Bass), "저장은 남아 있어 다시 켜면 돌아온다");
+        }
+
         [Test]
         public void MutingAnEmptyPartSilencesOnlyThatSong()
         {

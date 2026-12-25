@@ -23,9 +23,15 @@ namespace BrambleSong.Logic
 
     public static class BandSongStyleRules
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 꾸미기 탭이 사라지고 모든 파트가 울린다.</summary>
-        [NoAutoStaticsCleanup] // 상수 스위치
-        public static readonly bool Enabled = true;
+        /// <summary>
+        /// 기능 스위치(작업 규칙 9번)의 기본값. 지금은 꺼 둔다(사용자 결정): 곡이 통째로 녹음된 노래로 바뀌어 꾸밀 수 있는 곡이 거의 없다.
+        /// 끄면 꾸미기 탭이 사라지고, 전에 꺼 둔 반주도 모두 다시 울린다. 저장(SaveData.BandSongStyles)은 지우지 않아 켜면 그대로 돌아온다.
+        /// </summary>
+        public const bool EnabledByDefault = false;
+
+        /// <summary>지금 값. 게임은 바꾸지 않고, 꾸미기 규칙 테스트만 잠깐 켠다.</summary>
+        [NoAutoStaticsCleanup] // 게임 중에는 바뀌지 않는 스위치라 되돌릴 것이 없다
+        public static bool Enabled = EnabledByDefault;
 
         /// <summary>꾸밀 수 있는 곡인지: 완성곡(파트 갈래가 있는 곡)이고 열려 있어야 한다.</summary>
         public static bool CanCustomize(SaveData save, BandSongId song)

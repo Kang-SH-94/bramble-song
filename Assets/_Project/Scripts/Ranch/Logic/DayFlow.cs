@@ -11,6 +11,8 @@ namespace BrambleSong.Logic
         public int TrainedLevelUps;
         /// <summary>목장 라비가 밤사이 만든 재료(재료 번호별 개수, RanchProduceRules). 목장은 멜 대신 재료를 낸다(사용자 12-17).</summary>
         public int[] Produce = new int[CraftMaterials.Count];
+        /// <summary>그 재료를 어느 라비가 왜 가져왔는지(동료 포함 모든 라비). 합치면 Produce와 같다.</summary>
+        public List<RanchGift> Gifts = new List<RanchGift>();
         /// <summary>아침 먹이를 못 먹어 오늘 일을 쉬는 목장 라비 수(RanchWorkRules.MorningFeed).</summary>
         public int RanchHungry;
     }
@@ -38,7 +40,7 @@ namespace BrambleSong.Logic
             }
             // 목장 산물: 라비마다 종류·등급에 맞는 재료를 낸다(먹이를 먹은 라비는 하나 더).
             // 날짜를 넘기기 전에(LastFedDay가 오늘인 동안) 센다. 난수를 안 써서 알 깨기 난수 순서와 엮이지 않는다.
-            RanchProduceRules.Collect(save, report.Produce);
+            RanchProduceRules.Collect(save, report.Produce, report.Gifts);
             int nursery = save.LevelOf(BuildingId.Nursery);
             // 알은 부화장이 있어야 깬다. 부화장 전에 얻은 알(둥지·상인·공연 보상)은 버리지 않고
             // 그대로 두었다가 부화장을 지은 다음 아침에 깬다(부화장 없이 알이 깨던 버그).

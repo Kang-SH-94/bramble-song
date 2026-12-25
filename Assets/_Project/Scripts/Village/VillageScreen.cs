@@ -1078,6 +1078,10 @@ namespace BrambleSong.Village
                 float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 40 * s, 320 * s);
                 DexPanel.Draw(new Rect(view.x + (view.width - w) / 2, view.y + 30 * s, w, h), s);
             }
+            else if (morning.IsOpen)
+            {
+                // 아침 창이 "E 계속"을 보여 주는 동안 아래 행동 안내는 쉰다(같은 E 키가 두 곳에 떠 헷갈린 지적).
+            }
             else if (nearLook)
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), letter.LookPrompt, ClickAction.Interact);
