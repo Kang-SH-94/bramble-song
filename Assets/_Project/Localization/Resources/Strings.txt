@@ -278,7 +278,7 @@ options.call.hold	꾹 누르기	Hold	長押し	按住
 options.call.toggle	한 번 눌러 켜고 끄기	Press On/Off	押して切り替え	按一下开关
 options.call.note	켜면 손을 떼도 이어져요. 느낌표가 뜨면 한 번 더 눌러 꺼요	Once on, it keeps playing. Press again when "!" appears	手を離しても続きます。「！」が出たらもう一度押します	松手也会继续。出现感叹号时再按一下
 options.tutorial	튜토리얼 안내	Tutorial Tips	チュートリアル	新手引导
-options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 라비 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce Labi, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴な魔物など）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛拉比等）仍会显示
+options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 라비 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce Labi, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴なラビなど）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛拉比等）仍会显示
 tutorial.badge	튜토리얼	Tutorial	チュートリアル	教程
 tutorial.card_title	도움말	Tip	ヒント	提示
 tutorial.ok	알았어요	Got it	わかった	知道了
@@ -287,9 +287,9 @@ tutorial.start	배우며 시작하기	Start with tips	教わりながら始め�
 tutorial.skip	튜토리얼 건너뛰기	Skip tutorial	チュートリアルを飛ばす	跳过引导
 tutorial.welcome	덤불 속에는 라비가 숨어 있어요.\n@Instrument 악기를 꺼내 가락을 불어요\n라비가 좋아하는 악기로 박자에 맞춰 연주하면 친구가 돼요.\n@- 친구는 목장에서 키워요\n동료로 데려가면 더 깊은 곳의 라비를 만날 수 있어요.	Labi hide in the bushes.\n@Instrument Take out your instrument and play\nPlay the instrument a Labi likes, on the beat, and it becomes your friend.\n@- Friends live on your ranch\nBring them along as companions to meet Labi deeper in the wild.	茂みの中にはラビが隠れています。\n@Instrument 楽器を出して旋律を吹く\nラビが好きな楽器で拍に合わせて演奏すると友だちになります。\n@- 友だちは牧場で育てる\n仲間として連れて行くと、もっと奥のラビに会えます。	灌木丛里藏着拉比。\n@Instrument 拿出乐器吹奏旋律\n用拉比喜欢的乐器合着节拍演奏，就能成为朋友。\n@- 朋友住在牧场\n带上同伴，就能遇见更深处的拉比。
 tutorial.go_to_map	마을 출구로 나가 서식지 지도를 열어요	Leave through the village exit to open the habitat map	村の出口から出て生息地マップを開こう	从村口出去打开栖息地地图
-tutorial.pick_habitat	가 볼 서식지를 골라요. 시간대마다 나오는 라비가 달라요	Pick a habitat. Different Labi appear at different times of day	行く生息地を選ぼう。時間帯で出る魔物が変わります	选择要去的栖息地。不同时段出现的拉比不同
+tutorial.pick_habitat	가 볼 서식지를 골라요. 시간대마다 나오는 라비가 달라요	Pick a habitat. Different Labi appear at different times of day	行く生息地を選ぼう。時間帯で出るラビが変わります	选择要去的栖息地。不同时段出现的拉比不同
 tutorial.move	걸어서 둘러봐요	Walk around	歩いて見て回ろう	四处走走
-tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 덜 놀라요	Hold while walking to sneak. Quieter steps startle Labi less	押しながら歩くと忍び足。足音が小さく魔物が驚きにくい	按住行走即可潜行。脚步声小，拉比不易受惊
+tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 덜 놀라요	Hold while walking to sneak. Quieter steps startle Labi less	押しながら歩くと忍び足。足音が小さくラビが驚きにくい	按住行走即可潜行。脚步声小，拉比不易受惊
 tutorial.calm	라비가 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the Labi gestures, answer with the same keys next bar	ラビの仕草に、次の小節で同じキーでこたえて	拉比做动作后，下一小节用同样的键回应
 tutorial.find_bush	흔들리는 덤불 곁에서 악기 꺼내기	Take out your instrument by a rustling bush	揺れる茂みのそばで楽器を出す	在晃动的草丛旁拿出乐器
 tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 [{0}]로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with [{0}]	調べキーで奏でよう。反応がなければ[{0}]で楽器を替えよう	用旋律键演奏。没有反应就按 [{0}] 换乐器

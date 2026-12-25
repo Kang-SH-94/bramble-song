@@ -184,7 +184,6 @@ namespace BrambleSong.Guide
         private void DrawRows(KeyRow[] rows, UiRect area)
         {
             var st = MenuDraw.Style(1, TextAnchor.UpperLeft);
-            st.wordWrap = true;
             int y = area.Y;
             for (int i = 0; i < rows.Length; i++)
             {
@@ -199,6 +198,9 @@ namespace BrambleSong.Guide
                 if (!string.IsNullOrEmpty(r.Why))
                 {
                     int indent = r.Head != null ? WhyIndent : 0;
+                    // 글 모양 한 벌을 같이 쓴다: 앞 줄의 MenuDraw.Wrapped가 줄바꿈을 끄고 나가므로 잴 때마다 다시 켠다.
+                    // 안 그러면 둘째 설명부터 한 줄로 재서, 두 줄 글 위에 다음 키 줄이 겹쳐 그려졌다(영어·일본어 동료 카드).
+                    st.wordWrap = true;
                     int h = Mathf.CeilToInt(Hud.TextHeight(r.Why, st, (area.W - indent) * MenuDraw.Scale) / MenuDraw.Scale);
                     // 머리 없는 글(카드 첫 소개 줄)은 밝게, 할 일 아래 설명은 흐리게
                     MenuDraw.Wrapped(new UiRect(area.X + indent, y, area.W - indent, h), r.Why, r.Head != null ? MenuDraw.DimTextColor : MenuDraw.TextColor);

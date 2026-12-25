@@ -131,9 +131,9 @@ namespace BrambleSong.Guide
             // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내(첫 환영 카드 포함)는 숨긴다.
             var prompt = flow.Current(screen, Tutorial.Enabled);
 
-            // 이야기 장면(도입·엔딩)이 떠 있으면 카드는 그 창이 닫힌 뒤에 띄운다(도입 위에 환영 카드가 겹치지 않게).
-            if (prompt.Kind == PromptKind.Card && UiRoot.Instance != null && !UiRoot.Instance.IsOpen<TutorialCardScreen>()
-                && !UiRoot.Instance.IsOpen<BrambleSong.Story.StoryScreen>())
+            // 다른 창이 하나라도 떠 있으면 카드는 그 창이 닫힌 뒤에 띄운다. 창 이름을 하나씩 적어 막던 때는
+            // 도입이 새 그림 장면(StoryFilmScreen)으로 바뀐 뒤 빠져서, 환영 카드가 도입을 바로 덮었다.
+            if (UiRoot.Instance != null && TutorialFlow.CardMayOpen(prompt, UiRoot.Instance.Top != null))
             {
                 UiAudio.Play(UiSfx.TutorialStep);
                 UiRoot.Instance.Push(new TutorialCardScreen(prompt));
@@ -206,7 +206,8 @@ namespace BrambleSong.Guide
         /// 화면마다 HUD와 겹치지 않는 안내 자리 (작업 규칙 10번 UI: 화면 글자는 서로 겹치지 않는다).
         /// - 서식지: 위쪽 왼쪽·오른쪽 상자(y 8~54) 아래, 달래기 판(아래 가운데)과 먼 위쪽 가운데.
         /// - 마을: 위쪽 줄(y 6~28)과 알림(y 36~58) 아래. 건물 창이 열리면 창이 가운데를 덮으므로 아래쪽(알림 줄 위).
-        /// - 지도: 서식지 카드가 위쪽을 채우므로 아래 키 안내 줄 바로 위.
+        /// - 지도: 오른쪽 위(정보 줄 오른쪽 빈자리, 잠긴 곳 알림 칸 바로 아래). 아래쪽에 두면 "바로 가기" 칸의 E 키를 덮어
+        ///   처음 하는 사람이 무엇을 누를지 못 봤다.
         /// 왜 viewTop·viewBottom: 마을·서식지·지도 HUD는 세계 그림(LowResView.ScreenRect) 기준으로 그린다. 창 크기가 480×270의 정수배가
         /// 아니면 그림 위아래에 검은 띠가 생겨 그림이 아래로 내려온다. 화면 맨 위 기준으로 놓으면 마을 알림과 겹쳤다(2026-12-14 테스트).
         /// </summary>
@@ -217,7 +218,7 @@ namespace BrambleSong.Guide
                 case TutorialScreen.Village:
                     return BrambleSong.Village.VillageScreen.IsPanelOpen ? viewBottom - 34 - 6 - boxH : viewTop + 62;
                 case TutorialScreen.Map:
-                    return viewBottom - 26 - 8 - boxH;
+                    return viewTop + 38;
                 default:
                     return viewTop + 60;
             }
@@ -358,7 +359,7 @@ namespace BrambleSong.Guide
             }
             var box = corner
                 ? new UiRect(viewRight - boxW - 6, viewTop + (lastScreen == TutorialScreen.Village ? 40 : 6), boxW, boxH)
-                : new UiRect((w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
+                : new UiRect(lastScreen == TutorialScreen.Map ? viewRight - boxW - 16 : (w - boxW) / 2, HintY(lastScreen, viewTop, viewBottom, boxH), boxW, boxH);
             string drawText = twoLines ? wrappedHint : null;
             // 정해 둔 자리가 이번 프레임에 그린 HUD 판(달래기 장·정보 칸 등)을 가리면, 가리지 않는 빈자리를 찾는다.
             // 넓은 칸으로 자리가 없으면 좁은 칸(낱말 자리 줄바꿈, 여러 줄)으로 다시 찾는다(작업 규칙 10번 UI: 글자 가림 금지).
