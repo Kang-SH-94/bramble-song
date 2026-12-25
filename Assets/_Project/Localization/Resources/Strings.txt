@@ -232,6 +232,7 @@ village.cabin.eggs	알 {0}개가 내일 아침에 깨요	{0} eggs hatch tomorrow
 village.cabin.eggs_wait	알 {0}개가 부화장을 기다려요	{0} eggs are waiting for a Nursery	卵{0}個がふ化小屋を待っています	{0}个蛋在等待孵化屋
 village.cabin.sleep	자고 내일로	Sleep until tomorrow	寝て明日へ	睡到明天
 village.cabin.sleep_confirm	아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요	You can still go out {0} more times. Press again to sleep	まだ{0}回出かけられます。もう一度押すと寝ます	还能出门{0}次。再按一次睡觉
+village.cabin.sleep_confirm_narae	오늘 밤 언덕의 노랫소리를 들을 수 있어요. 그래도 자려면 한 번 더 눌러요	You could hear the singing on the hill tonight. Press again to sleep anyway	今夜、丘の歌声が聞けます。それでも寝るならもう一度押してください	今晚能听到小山上的歌声。仍要睡觉请再按一次
 village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の朝です	第{0}天早上了
 village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an egg!	{0}が卵から生まれました!	{0}从蛋里出来了!
 village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} Labi leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只拉比升级了
@@ -1591,6 +1592,7 @@ map.slot_here	지금은 {0} · {1}에 있어요	It's {0} · You're at {1}	今は
 map.region.title	{0}의 지역	Areas of {0}	{0}のエリア	{0}的区域
 map.region.deeper	아래에서 위로 깊어져요	Deeper toward the top	上ほど奥	越往上越深
 map.region.visited	가 봄 · 라비 {0}/{1}종 만남	Visited · Met {0}/{1} Labi	訪問済み・ラビ {0}/{1}種	已到访 · 遇见 {0}/{1} 种拉比
+map.region.night_song	밤에 노랫소리	Singing at night	夜に歌声	夜里有歌声
 map.region.not_visited	아직 안 가 봄	Not visited yet	まだ行っていない	尚未到访
 map.region.unknown	아직 모르는 곳이에요	Unknown place	まだ知らない場所	未知的地方
 map.region.here	내 위치	You	現在地	我的位置
@@ -2027,6 +2029,7 @@ narae.prompt.watch	나래의 첫 무대 보기	Watch Narae's first show	ナレ�
 narae.prompt.again	나래의 노래 다시 듣기	Hear Narae's song again	ナレの歌をもう一度聴く	再听一次娜莱的歌
 narae.toast.audience	나래의 노래를 들어 준 이웃 {0}/{1}	Neighbors who heard Narae sing: {0}/{1}	ナレの歌を聴いた隣人 {0}/{1}	听过娜莱歌声的邻居 {0}/{1}
 narae.toast.tonight	무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요	The stage lanterns are lit. Narae is waiting beside the stage	舞台に明かりがともりました。ナレが舞台のそばで待っています	舞台的灯笼亮了。娜莱在舞台旁等着你
+narae.toast.night	밤이 됐어요. {0} 들머리에서 노랫소리가 들려올 시간이에요	Night has fallen. The singing will drift from the entrance of {0} now	夜になりました。{0}の入り口から歌声が聞こえてくるころです	入夜了。这时候{0}入口会传来歌声
 narae.toast.open	"별보다 크게"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요	"Louder Than Stars" unlocked. Play it on stage, or watch the scene again from the Story Journal	「星よりも大きく」が解放。舞台で演奏でき、場面はおはなし手帳でまた見られます	《比星星更响亮》已解锁。可在舞台演奏，也能在故事手册重看这段场景
 narae.hill.prompt	노랫소리에 귀 기울이기	Listen to the singing	歌声に耳をすます	倾听歌声
 narae.hill.appear	작은 노랫소리가 들려요. 놀라지 않게 조금 떨어져서 귀를 기울여 봐요.	You hear soft singing. Keep a little distance so you don't startle them, and listen.	小さな歌声が聞こえます。驚かせないよう、少し離れて耳をすましましょう。	传来轻轻的歌声。别吓到对方，隔开一点仔细听吧。
@@ -2054,6 +2057,9 @@ neighbor.soso.narae.invite	나래의 첫 관객 모집이라니, 이런 소식�
 quest.narae.title	별보다 크게	Louder Than Stars	星よりも大きく	比星星更响亮
 quest.narae.todo.hill	밤에 {0} 들머리 언덕에서 노래하는 사람을 찾아요	Find who is singing at night on the hill by the entrance of {0}	夜、{0}の入り口の丘で歌う人を探そう	夜里到{0}入口的小山上找唱歌的人
 quest.narae.todo.friend	밤에 {0} 언덕에서 나래와 함께 고슴도치에게 노래를 들려줘요	At night in {0}, sing to the Shroomhog together with Narae	夜の{0}で、ナレと一緒にハリネズミに歌を聴かせよう	夜里在{0}和娜莱一起唱给刺猬听
+quest.narae.time.later	오늘 {0}번 더 다녀오면 밤이에요	Night falls after {0} more trip(s) today	今日あと{0}回出かけると夜になります	今天再外出{0}次就到夜里了
+quest.narae.time.next	다음 나들이가 밤이에요. 지금 가요	Your next trip is at night. Go now	次のお出かけは夜です。今行きましょう	下次外出就是夜里。现在就去吧
+quest.narae.time.tomorrow	오늘 밤은 지났어요. 자고 내일 밤에 가요	Tonight has passed. Sleep, then go tomorrow night	今夜はもう過ぎました。寝て、明日の夜に行きましょう	今晚已经过去了。睡一觉，明晚再去吧
 quest.narae.todo.first	하룻밤 자고, 다온에게 나래의 노래를 들어 달라고 해요	After a night's sleep, ask Daon to listen to Narae	一晩寝てから、ダオンにナレの歌を聴いてもらおう	睡一晚后，请达温来听娜莱唱歌
 quest.narae.todo.more	하룻밤 자고, 이웃들에게 나래의 노래를 들어 달라고 해요 ({1}/{2})	After a night's sleep, invite the neighbors to hear Narae ({1}/{2})	一晩寝てから、隣人たちをナレの歌に誘おう ({1}/{2})	睡一晚后，请邻居们来听娜莱唱歌 ({1}/{2})
 quest.narae.todo.stage	저녁이 되면 무대 곁의 나래에게 가요	Go to Narae beside the stage in the evening	夕方になったら舞台のそばのナレに会いに行こう	到了傍晚，去舞台旁找娜莱

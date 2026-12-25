@@ -150,7 +150,8 @@ namespace BrambleSong
             qTitle = cardTitles[i];
             roundQuest = ResultFx.CanRound(qTitle);
             qFrom = Loc.Format("journal.from", Loc.Get(info.GiverKey));
-            qTodo = cardTodos[i];
+            var root = GameRoot.Instance; // 왼쪽 카드는 두 줄뿐이라 할 일만, 펼친 쪽에는 언제 가면 되는지까지 적는다
+            qTodo = root == null ? cardTodos[i] : QuestText.TodoWithTime(save, q, root.Day.NextSlot, root.Current == GameScreen.Habitat);
             qCount = q.Need > 0 ? Loc.Format("journal.count", q.Count, q.Need) : null;
             qRumor = QuestText.Rumor(save, q);
             StoryJournalRules.Past(save, q, pastKeys);
