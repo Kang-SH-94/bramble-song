@@ -40,6 +40,8 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
             new BandSpecialCombo { Id = 7, Species = new[] { "butterfly", "bat" }, Song = BandSongId.SkyHigh, NameKey = "band.special.sky" },
             new BandSpecialCombo { Id = 8, Species = new[] { "ladybug", "chameleon" }, Song = BandSongId.NeonFirefly, NameKey = "band.special.neon" },
+            // 9·10은 퀘스트 번호라 건너뛴다. 둘 다 숲속 빈터에서 나무 피리 소리를 좋아하는 라비라, 피리로 불러 만난 뒤 자연스럽게 열린다.
+            new BandSpecialCombo { Id = 11, Species = new[] { "mouse", "owl" }, Song = BandSongId.FluteMedley, NameKey = "band.special.flute" },
         };
 
         /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>

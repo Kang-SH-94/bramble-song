@@ -96,6 +96,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.SkyHigh] = Finish(SkyHigh());
                 all[BandSongId.LouderStars] = Finish(LouderStarsSong());
                 all[BandSongId.UnsentLetter] = Finish(UnsentLetterSong());
+                all[BandSongId.FluteMedley] = Finish(FluteMedleySong());
                 if (UseRecordedSongs)
                     foreach (var v in BandSongVersions.Table) all[v.Id] = Finish(StormChaseSong(v.Id));
             }

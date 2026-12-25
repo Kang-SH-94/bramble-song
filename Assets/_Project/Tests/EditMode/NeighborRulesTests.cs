@@ -93,11 +93,11 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData { Day = 4 };
             Assert.AreEqual("neighbor.daon.empty", NeighborRules.Line(s, NeighborId.Daon, 0).Key);
-            // 꿀곰은 특별 궁합 짝(늑대)이 있어 그 귀띔이 먼저 나오므로, 짝이 없는 솜털쥐로 "좋아하는 악기" 귀띔을 본다.
-            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "mouse" });
+            // 꿀곰은 특별 궁합 짝(늑대)이 있어 그 귀띔이 먼저 나오므로, 짝이 없는 이끼양으로 "좋아하는 악기" 귀띔을 본다(솜털쥐는 나무 피리 메들리의 짝이 됐다, 12-25).
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "sheep" });
             var d = NeighborRules.Line(s, NeighborId.Daon, 0);
             Assert.AreEqual("neighbor.daon.likes", d.Key);
-            Assert.AreEqual("mouse", d.Monster);
+            Assert.AreEqual("sheep", d.Monster);
             s.Ranch.Add(new MonsterInstance { Id = 2, SpeciesId = "bear" });
             var pair = NeighborRules.Line(s, NeighborId.Daon, 0);
             Assert.AreEqual("neighbor.daon.special_one", pair.Key, "특별 궁합 짝 귀띔이 첫마디");
