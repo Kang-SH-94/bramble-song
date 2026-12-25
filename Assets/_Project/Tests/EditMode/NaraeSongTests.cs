@@ -12,7 +12,7 @@ namespace BrambleSong.Tests
     {
         private static SaveData Ready()
         {
-            var save = new SaveData { Day = 8, ShepherdExp = ShepherdLevelRules.TotalFor(NaraeSongRules.MinLevel) };
+            var save = new SaveData { Day = 4, LetterStep = (int)LetterStep.Done, LetterDay = 4 };
             save.SetLevel(BuildingId.Stage, 1);
             return save;
         }
@@ -36,16 +36,49 @@ namespace BrambleSong.Tests
             return save;
         }
 
+        /// <summary>편지 이야기를 끝낸 그 저녁에 레벨과 상관없이 바로 소문이 시작된다. 끝나기 전에는 레벨이 높아도 시작하지 않는다.</summary>
         [Test]
-        public void StartsOnlyAtLevelWithAStage()
+        public void StartsRightAfterTheLetterStoryAtAnyLevel()
+        {
+            var save = new SaveData { Day = 4, LetterStep = (int)LetterStep.Evening, LetterDay = 3 };
+            Assert.AreEqual(NaraeStage.Locked, NaraeSongRules.StageOf(save));
+            save.ShepherdExp = ShepherdLevelRules.TotalFor(NaraeSongRules.LevelWithoutLetter);
+            save.SetLevel(BuildingId.Stage, 1);
+            Assert.AreEqual(NaraeStage.Locked, NaraeSongRules.StageOf(save), "편지보다 먼저 시작했어요");
+
+            save = new SaveData { Day = 4, LetterStep = (int)LetterStep.Evening, LetterDay = 3 };
+            LetterReward reward;
+            Assert.IsTrue(UnsentLetterRules.Finish(save, LetterScene.Handover, TimeSlot.Evening, out reward));
+            Assert.AreEqual(1, ShepherdLevelRules.Level(save));
+            Assert.AreEqual(NaraeStage.Rumor, NaraeSongRules.StageOf(save));
+            Assert.IsTrue(NeighborQuestMarks.ShowOver(save, NaraeSongRules.FirstListener), "다온 머리 위 느낌표");
+        }
+
+        /// <summary>편지를 벚꽃까지 끝내 둔 저장은 바로 시작하고, 레벨 6 조건으로 이미 소문을 들은 저장은 편지를 안 끝냈어도 이어진다.</summary>
+        [Test]
+        public void OldSavesGoOn()
         {
             var save = Ready();
+            save.LetterStep = (int)LetterStep.Blossom;
             Assert.AreEqual(NaraeStage.Rumor, NaraeSongRules.StageOf(save));
+
+            save = WithFriend();
+            save.LetterStep = (int)LetterStep.Call;
+            Assert.AreEqual(NaraeStage.Audience, NaraeSongRules.StageOf(save));
+            save.NaraeFriendDay = 0;
+            Assert.AreEqual(NaraeStage.Friend, NaraeSongRules.StageOf(save));
+            save.NaraeMet = false;
+            Assert.AreEqual(NaraeStage.Hill, NaraeSongRules.StageOf(save));
+        }
+
+        [Test]
+        public void WithoutTheLetterStoryALevelOpensIt()
+        {
+            var save = new SaveData { Day = 8, ShepherdExp = ShepherdLevelRules.TotalFor(NaraeSongRules.LevelWithoutLetter) };
+            Assert.IsTrue(NaraeSongRules.CanStart(save, false));
+            Assert.IsFalse(NaraeSongRules.CanStart(save, true));
             save.ShepherdExp--;
-            Assert.AreEqual(NaraeStage.Locked, NaraeSongRules.StageOf(save));
-            save = Ready();
-            save.SetLevel(BuildingId.Stage, 0);
-            Assert.AreEqual(NaraeStage.Locked, NaraeSongRules.StageOf(save));
+            Assert.IsFalse(NaraeSongRules.CanStart(save, false));
         }
 
         [Test]

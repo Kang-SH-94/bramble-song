@@ -8,11 +8,14 @@ namespace BrambleSong.Tests
 {
     public class NeighborQuestMarkTests
     {
+        private const int StartLevel = 1; // 나래 이야기는 레벨 조건이 없다
+
         private static SaveData AtLevel(int level)
         {
             var save = new SaveData { Day = 10, ShepherdExp = ShepherdLevelRules.TotalFor(level) };
             save.SetLevel(BuildingId.Workshop, 1);
             save.SetLevel(BuildingId.Stage, 1);
+            save.LetterStep = (int)LetterStep.Blossom; // 나래 소문은 편지 이야기 다음이다
             return save;
         }
 
@@ -37,7 +40,7 @@ namespace BrambleSong.Tests
         [Test]
         public void EachNewQuestMarksItsNeighbor()
         {
-            var save = AtLevel(NaraeSongRules.MinLevel);
+            var save = AtLevel(StartLevel);
             Assert.IsTrue(NeighborQuestMarks.ShowOver(save, NeighborId.Daon), "나래 소문");
             Assert.IsFalse(NeighborQuestMarks.ShowOver(save, NeighborId.Soso), "폭풍매 소문은 아직");
             Assert.IsTrue(NeighborQuestMarks.ShowOver(AtLevel(StormQuestRules.MinLevel), NeighborId.Soso), "폭풍매 소문");
@@ -48,7 +51,7 @@ namespace BrambleSong.Tests
         [Test]
         public void TalkingTellsTheNewsAtOnceAndTurnsTheMarkOff([Values(0, 1, 2, 3, 5)] int talk)
         {
-            foreach (int level in new[] { NaraeSongRules.MinLevel, StormQuestRules.MinLevel, StarGroveRules.MinLevel })
+            foreach (int level in new[] { StartLevel, StormQuestRules.MinLevel, StarGroveRules.MinLevel })
                 for (int i = 0; i < NeighborRules.Count; i++)
                 {
                     var save = AtLevel(level);
@@ -74,7 +77,7 @@ namespace BrambleSong.Tests
         [Test]
         public void NaraeIsMarkedOnlyWhenHerSceneCanStart()
         {
-            var save = AtLevel(NaraeSongRules.MinLevel);
+            var save = AtLevel(StartLevel);
             save.NaraeRumorHeard = save.NaraeMet = true;
             save.NaraeFriendDay = 5;
             save.NaraeFirstSongDay = 6;
