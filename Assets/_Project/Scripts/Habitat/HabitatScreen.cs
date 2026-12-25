@@ -75,6 +75,7 @@ namespace BrambleSong
             bool covered = CalmHud.DrawSceneBack(ctrl, area, s);
             avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.Events != null) ctrl.Events.DrawFireflyLights(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawFierceRing(root, area, s);
             DrawTopLeft(area, s);
@@ -282,6 +283,17 @@ namespace BrambleSong
             var area = root.View.ScreenRect;
             var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
+            if (ctrl.PromptTargetPos.HasValue && !spot.Below)
+            {
+                // 연주할 대상이 머리 바로 위쪽에 있으면 말풍선이 그것을 가려 빈자리처럼 보였다(사용자 지적). 발 아래로 옮긴다.
+                var target = root.View.WorldToGui((Vector3)ctrl.PromptTargetPos.Value + new Vector3(0, 0.4f, 0));
+                float below = foot.y + tail + 2 * s;
+                if (PromptPlacement.Covers(spot, bw, bh, target.x, target.y, 20 * s, 16 * s) && below + bh <= area.yMax - 34 * s)
+                {
+                    spot.Y = below;
+                    spot.Below = true;
+                }
+            }
             var r = new Rect(Mathf.Round(spot.X), Mathf.Round(spot.Y), bw, bh);
             avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
             Hud.Box(r, 0.7f);
@@ -810,6 +822,7 @@ namespace BrambleSong
             float size = PlayKeyFanRules.KeySize * s;
             var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
             var kinds = GestureCalmHud.KindColors;
+            bool fireflies = ctrl.Events != null && ctrl.Events.FireflyNear(feet);
             for (int i = 0; i < count; i++)
             {
                 PlayKeyFanRules.KeyCenter(i, count, out var dx, out var dy);
@@ -820,7 +833,9 @@ namespace BrambleSong
                 if (Event.current.type != EventType.Repaint) continue;
                 bool justPlayed = ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.25f;
                 UiSkin.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), justPlayed || hover ? UiSkin.Accent : UiSkin.Outline);
-                UiSkin.Fill(r, i < kinds.Length ? kinds[i] : UiSkin.NoteFill);
+                // 반딧불에게 이미 들려준 가락은 칸을 회색으로 가라앉혀, 색이 남은 키만 누르면 되게 한다.
+                bool heard = fireflies && ctrl.Events.FireflyHeard(kind);
+                UiSkin.Fill(r, heard ? UiSkin.KeyShade : i < kinds.Length ? kinds[i] : UiSkin.NoteFill);
                 UiSkin.Fill(new Rect(r.x, r.yMax - 2 * s, r.width, 2 * s), UiSkin.KeyShade); // 키 판처럼 아래 두께
                 if (ctrl.BushFavoriteKnown && kind == ctrl.BushFavorite)
                 {

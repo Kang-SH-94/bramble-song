@@ -173,6 +173,12 @@ namespace BrambleSong.Logic
         /// <summary>반딧불 합창: 토막 네 가지를 모두 들려주면 반딧불이 다 켜진다.</summary>
         public const double FireflyRange = 4;
 
+        /// <summary>가락을 heard가지 들려주었을 때 환하게 켜진 반딧불 수. 가락마다 적어도 한 마리는 더 켜지고 다 들려주면 모두 켜진다.</summary>
+        public static int FirefliesLit(int heard, int phrases, int count)
+        {
+            return count * Math.Min(heard, phrases) / phrases;
+        }
+
         private static HabitatEventPlan Firefly(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng)
         {
             var cell = OpenCell(habitat, layout, avoid, rng, 3);

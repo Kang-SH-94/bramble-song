@@ -1211,9 +1211,9 @@ namespace BrambleSong
             {
                 TrackSong();
                 CheckSong();
-                // 동료 라비가 듣고 답한다(합주·돌 따라 부르기 중에는 그쪽 소리만 들리게 빼 둔다).
-                if (!duet && CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             }
+            // 동료 라비가 듣고 답한다. 연주를 들을 다른 것이 가까이 있으면 답하지 않는다(CompanionsReact).
+            if (CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             bool handled = HearPhrase(kind);
             var t = HiddenTarget();
             bool targetNear = t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange;
@@ -1567,7 +1567,15 @@ namespace BrambleSong
             return true;
         }
 
-        /// <summary>반딧불 합창: 이번 방문 동안 숨은 괴물 덤불이 어디서든 흔들려 보인다(바람의 노래와 같은 효과).</summary>
+        /// <summary>아직 숨어 있는 라비 덤불 자리들. 반딧불이 날아가 앉을 곳(부르는 쪽 목록을 채워 새 메모리를 안 쓴다).</summary>
+        public void HiddenSpots(System.Collections.Generic.List<Vector2> into)
+        {
+            into.Clear();
+            foreach (var b in Bushes)
+                if (b.TargetId != null && !b.Done) into.Add(b.Pos);
+        }
+
+        /// <summary>숨은 라비 덤불이 이번 방문 동안 어디서든 흔들려 보이게 한다.</summary>
         public void ShowAllHidden()
         {
             WindSong = true;
@@ -1811,6 +1819,8 @@ namespace BrambleSong
 
         /// <summary>마지막 InteractPrompt 안내 종류. 말풍선 키 칸(E 또는 R)을 PromptKeyRules로 고른다.</summary>
         public HabitatPrompt LastPrompt { get; private set; }
+        /// <summary>마지막 악기 안내의 대상 자리(없으면 null). 말풍선이 이 자리를 덮지 않게 비킨다.</summary>
+        public Vector2? PromptTargetPos { get; private set; }
         /// <summary>마지막 안내가 E가 아니라 악기 키(R)로 하는 일인지.</summary>
         public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
@@ -1841,6 +1851,7 @@ namespace BrambleSong
         public string InteractPrompt()
         {
             LastPrompt = HabitatPrompt.None;
+            PromptTargetPos = null;
             if (Phase != HabitatPhase.Explore) return null;
             if (ExitHere != null) return Prompt(HabitatPrompt.Exit, ExitPrompt(ExitHere));
             if (CanCalmFierceHere())
@@ -1867,7 +1878,12 @@ namespace BrambleSong
             if (restBush != null)
                 return Prompt(HabitatPrompt.Rest, Hud.Format("habitat.prompt.rest", "{0}까지 쉬기", HintText.TimeName((TimeSlot)RestSlotOf(restBush))));
             // 흔적·무리처럼 가락으로만 답하는 것: 안내는 악기 키(R)로 보인다.
-            if (SomethingHears(p)) return Prompt(HabitatPrompt.Play, Hud.Text("habitat.prompt.play", "악기 꺼내기"));
+            var target = PlayTargetAt(p, out var targetPos);
+            if (target != PlayTarget.None)
+            {
+                PromptTargetPos = targetPos;
+                return Prompt(HabitatPrompt.Play, Hud.Text(PromptKeyRules.TextKey(target), "악기 꺼내기"));
+            }
             return null;
         }
 
@@ -1877,26 +1893,48 @@ namespace BrambleSong
             return text;
         }
 
-        /// <summary>여기서 가락을 불면 답할 것이 있는지(흔적, 덤불, 숨은 괴물, 무리). 안내 글을 띄울지 정한다.</summary>
-        private bool SomethingHears(Vector2 p)
+        /// <summary>여기서 가락을 불면 답할 것(흔적, 숨은 라비, 무리 등)과 그 자리. 안내 글을 띄울지, 무엇이라고 쓸지 정한다.</summary>
+        private PlayTarget PlayTargetAt(Vector2 p, out Vector2 at)
         {
-            // 판단은 PromptKeyRules.ShowPlayPrompt 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
+            // 판단은 PromptKeyRules.TargetOf 한곳(무리는 꾈 수 있는 거리 안일 때만, 평지에서 안내가 계속 뜨던 버그).
             float range = (float)PlayRingRange;
-            bool trail = Trail != null && Trail.NearestReadable(p, range) >= 0;
+            int mark = Trail != null ? Trail.NearestReadable(p, range) : -1;
             double herd = Events != null ? Events.LurableHerdDistance(p) : double.MaxValue;
             bool lost = Events != null && Events.LostNear(p);
             bool firefly = Events != null && Events.FireflyNear(p);
             double bush = double.MaxValue;
+            Vector2 bushPos = p;
             if (CallRules.Enabled)
             {
                 // 덤불 재료는 E로 얻으니, 악기를 권하는 것은 라비가 숨은(흔들리는 것이 보이는) 덤불뿐이다.
                 var t = HiddenTarget();
-                if (t != null) bush = Vector2.Distance(p, t.Pos);
-                return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush, RustleRange);
+                if (t != null)
+                {
+                    bush = Vector2.Distance(p, t.Pos);
+                    bushPos = t.Pos;
+                }
+                range = RustleRange;
             }
-            foreach (var b in Bushes)
-                if (BushHasSomething(b)) bush = System.Math.Min(bush, Vector2.Distance(p, b.Pos));
-            return PromptKeyRules.ShowPlayPrompt(trail, herd, lost, firefly, bush, range);
+            else
+            {
+                foreach (var b in Bushes)
+                {
+                    if (!BushHasSomething(b)) continue;
+                    float d = Vector2.Distance(p, b.Pos);
+                    if (d >= bush) continue;
+                    bush = d;
+                    bushPos = b.Pos;
+                }
+            }
+            var target = PromptKeyRules.TargetOf(mark >= 0, herd, lost, firefly, bush, range);
+            switch (target)
+            {
+                case PlayTarget.Trail: at = Trail.PosOf(mark); break;
+                case PlayTarget.HiddenLabi: at = bushPos; break;
+                case PlayTarget.None: at = p; break;
+                default: at = Events.ListenerPos(p); break;
+            }
+            return target;
         }
 
         private void MovePlayer(float dt)
