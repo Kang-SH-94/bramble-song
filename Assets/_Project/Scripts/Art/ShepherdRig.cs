@@ -162,29 +162,43 @@ namespace BrambleSong.Art
             if (!Active) return false;
             if (!NewArtRules.ShepherdPlayEnabled) held = HeldInstrument.None;
             int i = (int)held;
-            if (i > 0 && heldViews[i] == null)
-            {
-                heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held);
-                heldMeshes[i] = new Mesh[meshes.Length];
-                MakeMeshes(heldViews[i], heldMeshes[i]);
-            }
+            if (i > 0) NeedHeld(held);
             motion.Hold(held, sounding, beat);
             return i > 0;
         }
 
         /// <summary>기뻐서 한 번 뛴다.</summary>
+        // 이 악기를 든 그물(None이면 앞으로 뻗는 맨손 그물)을 처음 쓸 때 한 번만 만든다
+        private void NeedHeld(HeldInstrument held)
+        {
+            int i = (int)held;
+            if (heldViews[i] != null) return;
+            heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held);
+            heldMeshes[i] = new Mesh[meshes.Length];
+            MakeMeshes(heldViews[i], heldMeshes[i]);
+        }
         public void Cheer() { if (Active) motion.Cheer(); }
+        /// <summary>몸을 굽혀 줍는다(low: 땅바닥, 아니면 덤불 높이). 뼈대로 보여 줄 수 없으면 false.</summary>
+        public bool Pick(bool low)
+        {
+            if (!Active || !NewArtRules.ShepherdPickEnabled) return false;
+            NeedHeld(HeldInstrument.None);
+            motion.Pick(low);
+            return true;
+        }
 
         private void Draw()
         {
             int held = (int)motion.Held;
-            var view = (held > 0 ? heldViews[held] : views)[motion.View];
+            // 앞·뒷모습으로 주울 때는 팔뚝이 몸 앞에 있는 그물(0번)을 쓴다
+            bool heldMesh = held > 0 || motion.ReachesInFront;
+            var view = (heldMesh ? heldViews[held] : views)[motion.View];
             motion.Pose(view.Joints, bones);
             view.Skin(bones, SourceScale, motion.EyesShut, xs, ys);
             // 왼쪽 보기는 좌우를 뒤집고, 빛을 반대로 그려 둔 그림을 쓴다: 뒤집혀도 햇빛은 왼쪽 위에서 온다.
             float side = motion.FlipX ? -1f : 1f;
             for (int i = 0; i < view.VertexCount; i++) points[i] = new Vector3(xs[i] * side, ys[i], 0f);
-            var mesh = (held > 0 ? heldMeshes[held] : meshes)[motion.View * 2 + (motion.FlipX ? 1 : 0)];
+            var mesh = (heldMesh ? heldMeshes[held] : meshes)[motion.View * 2 + (motion.FlipX ? 1 : 0)];
             mesh.SetVertices(points, 0, view.VertexCount, Quiet);
             if (filter.sharedMesh != mesh) filter.sharedMesh = mesh;
         }

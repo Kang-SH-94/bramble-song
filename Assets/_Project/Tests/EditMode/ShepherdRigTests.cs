@@ -358,6 +358,87 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void PickingUpReachesTheGroundAndStandsUpAgainInTime()
+        {
+            // 줍는 동안 그냥 서 있던 버그: 허리를 굽혀 손이 땅 가까이 가고, 정한 시간 안에 다시 선다
+            foreach (var female in Both)
+                for (int view = 0; view < ShepherdRigView.Count; view++)
+                {
+                    var j = ShepherdRigView.JointsOf(female, view);
+                    var m = new ShepherdRigMotion();
+                    for (int f = 0; f < 30; f++) m.Step(Frame, 0f, view, false);
+                    float head = PoseOf(m, j)[(int)RigBone.Head].Apply(j.Head).Y, headLow = head, handLow = 0f;
+                    m.Pick(true);
+                    for (float t = 0f; t < ShepherdRigMotion.PickSeconds; t += Frame)
+                    {
+                        m.Step(Frame, 0f, view, false);
+                        var b = PoseOf(m, j);
+                        headLow = Math.Max(headLow, b[(int)RigBone.Head].Apply(j.Head).Y);
+                        handLow = Math.Max(handLow, b[(int)RigBone.Fore1].Apply(j.Hand1).Y);
+                    }
+                    Assert.Greater(headLow, head + 50f, "방향 " + view + ": 몸을 굽히지 않는다");
+                    if (view != ShepherdRigView.Back) Assert.Greater(handLow, j.Foot.Y - 130f, "방향 " + view + ": 손이 땅에 닿지 않는다");
+                    Assert.Less(m.Picking, 0.05f, "방향 " + view + ": 일어서는 데 너무 오래 걸린다");
+                }
+        }
+
+        [Test]
+        public void WalkingCancelsThePickUpAtOnce()
+        {
+            // 줍자마자 걸으면 기다리게 하지 않는다: 0.15초 안에 거의 일어선다
+            var m = new ShepherdRigMotion();
+            m.Pick(true);
+            for (int f = 0; f < 6; f++) m.Step(Frame, 0f, ShepherdRigView.Side, false);
+            Assert.Greater(m.Picking, 0.5f);
+            for (float t = 0f; t < 0.15f; t += Frame) m.Step(Frame, 1f, ShepherdRigView.Side, false);
+            Assert.Less(m.Picking, 0.05f);
+        }
+
+        [Test]
+        public void ShoesStayFlatWhilePickingUp()
+        {
+            foreach (var female in Both)
+            {
+                var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                var m = new ShepherdRigMotion();
+                for (int f = 0; f < 30; f++) m.Step(Frame, 0f, ShepherdRigView.Side, false);
+                m.Pick(true);
+                for (int f = 0; f < 12; f++)
+                {
+                    m.Step(Frame, 0f, ShepherdRigView.Side, false);
+                    if (m.Picking < 0.3f) continue;
+                    var shin = PoseOf(m, j)[(int)RigBone.Shin1];
+                    Assert.Less(Math.Abs(shin.B), 0.02f, "신발이 까치발로 선다");
+                    Assert.AreEqual(j.Ankle1.Y, shin.Apply(j.Ankle1).Y, 3f, "발이 땅에서 뜬다");
+                }
+            }
+        }
+
+        [Test]
+        public void PickingUpMakesNoNewMemory()
+        {
+            var views = ShepherdRigView.BuildHeld(true, HeldInstrument.None);
+            var bones = new RigAffine[ShepherdRigView.BoneCount];
+            var x = new float[3000];
+            var y = new float[3000];
+            var m = new ShepherdRigMotion();
+            Action run = () =>
+            {
+                for (int i = 0; i < 300; i++)
+                {
+                    if (i % 40 == 0) m.Pick(i % 80 == 0);
+                    m.Step(Frame, 0f, i / 50 % 3, false);
+                    m.Pose(views[m.View].Joints, bones);
+                    views[m.View].Skin(bones, 1f, m.EyesShut, x, y);
+                }
+            };
+            run();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            run();
+            Assert.LessOrEqual(GC.GetAllocatedBytesForCurrentThread() - before, 0);
+        }
+
+        [Test]
         public void EveryCallSongTellsItsBeats()
         {
             // 0이면 노래가 흘러도 몸이 안 움직이고, 4의 배수가 아니면 되풀이하는 순간 몸이 튄다

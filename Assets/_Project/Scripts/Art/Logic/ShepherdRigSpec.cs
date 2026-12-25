@@ -115,7 +115,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 악기를 든 그물 셋(옆·앞·뒤). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
+        /// 악기를 든 그물 셋(옆·앞·뒤). held가 None이면 악기 없이 팔뚝만 몸 앞에 둔 그물이다(앞·뒷모습으로 물건을 주울 때). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
         /// </summary>
         public static ShepherdRigView[] BuildHeld(bool female, HeldInstrument held)
         {
@@ -136,7 +136,8 @@ namespace BrambleSong.Logic
                 thing = v == Side && sideThing.Name != null ? sideThing : frontThing; // 건반은 옆에서 본 그림이 따로 있다
                 var j = JointsOf(female, v);
                 var own = new List<ShepherdRigTable.Part>();
-                if (v == Back) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
+                bool any = thing.Name != null;
+                if (v == Back && any) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
                 foreach (var p in parts)
                 {
                     if (p.View != v) continue;
@@ -144,7 +145,7 @@ namespace BrambleSong.Logic
                     if (p.Name == "al") { own.Add(Above(p, j.Elbow1.Y + ElbowKeep)); if (v == Back) own.Add(fore1); continue; }
                     if (p.Name == "ar") { own.Add(Above(p, j.Elbow2.Y + ElbowKeep)); if (v == Back) own.Add(fore2); continue; }
                     // 피리는 입에 물어 얼굴 앞, 나머지는 턱 아래라 얼굴 뒤
-                    if (v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
+                    if (any && v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
                     own.Add(p);
                 }
                 if (v == Front)
