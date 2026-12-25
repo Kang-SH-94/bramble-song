@@ -1,9 +1,8 @@
-// 역할: 하모니 밴드 공연이 끝나면 뜨는 결과 창. 무대 위 악단(라비·목동), 등급 도장, 점수 올라가기, 기록 표(올 퍼펙트·풀 콤보·최고 기록),
+// 역할: 하모니 밴드 공연이 끝나면 뜨는 결과 창. 함께 공연한 라비들(아침 창과 같은 LabiGroup), 등급 도장, 점수 올라가기, 기록 표(올 퍼펙트·풀 콤보·최고 기록),
 //       판정 카드(완벽·좋아요·놓침·홀드·최대 콤보), 소식 줄(보상·새 궁합·새 곡), 다시 하기·무대로 버튼을 차례로 보여 준다.
 // 붙이는 곳: 없음 (BandConcertHud가 하나 들고 Draw를 부르고, BandConcert가 Animating/Skip으로 키를 처리한다).
 // 왜: 예전 창은 큰 등급 글자와 글 줄뿐이라 허전했다(사용자 소감: 글만 있는 창은 모두 고치기). 다녀왔어요·길들였어요 창과 같은 모양(ResultFx).
 //     순서·시간은 BandResultRules(엔진 없음, 테스트)에 있고 여기는 그리기만 한다. 글은 결과가 바뀔 때만 만든다(작업 규칙 1번).
-using System.Collections.Generic;
 using BrambleSong.Art;
 using BrambleSong.Logic;
 using UnityEngine;
@@ -12,7 +11,7 @@ namespace BrambleSong.Village
 {
     public sealed class BandResultWindow
     {
-        private const float WindowW = 600f, LeftW = 210f, TitleBandH = 64f, TopH = 92f, CardH = 38f, NoteH = 18f, BottomH = 44f;
+        private const float WindowW = 600f, LeftW = LabiGroupRules.BoxW, TitleBandH = 64f, TopH = 92f, CardH = 38f, NoteH = 18f, BottomH = 44f;
 
         private struct Stat
         {
@@ -24,18 +23,14 @@ namespace BrambleSong.Village
         private int stamp = -1;
         private float openedAt;
         private bool skipped;
-        private string title, sub, rankText, badge, scoreLabel, retryLabel, closeLabel, offsetLabel, scoreText;
+        private string title, sub, rankText, badge, scoreLabel, retryLabel, closeLabel, offsetLabel, scoreText, bandTitle;
         private int shownScore = -1, offsetFor = int.MinValue, noteCount;
         private bool titleRoundOk;
         private readonly Stat[] stats = new Stat[BandResultRules.CardCount];
-        // 악단 그림: 맨 앞이 주선율 라비. 색 다른 라비는 자기 색으로 칠한 그림
-        private readonly List<string> seatPaths = new List<string>(), seatFallbacks = new List<string>();
-        private readonly List<Sprite> seatLumi = new List<Sprite>();
+        // 악단 그림: 첫째가 주선율 라비. 색 다른 라비는 자기 색으로 칠한 그림
+        private readonly LabiGroup band = new LabiGroup();
         private readonly BandPart[] seatParts = new BandPart[BandRules.MaxSeats];
-        private string stagePath;
-        // 결과 창 계단 무대의 나무색. 짙은 라비도 흰 라비도 보이게 가운데 밝기로 둔다
-        private const int StepPlanks = 7;
-        private static readonly Color StepFace = new Color32(158, 112, 84, 255), StepSeam = new Color32(126, 86, 66, 255), StepTop = new Color32(204, 156, 112, 255), StepEdge = new Color32(236, 200, 150, 255);
+        private const float BadgeH = 20f;
 
         private float Now { get { return skipped || !BandResultRules.Animate ? 999f : Time.unscaledTime - openedAt; } }
 
@@ -49,7 +44,7 @@ namespace BrambleSong.Village
         {
             if (stamp == -1) return; // 공연 중에는 매 프레임 불린다: 공연창이 읽은 그림을 내리지 않게
             stamp = -1;
-            Release();
+            band.Release();
         }
 
         // 이번에 연 결과 창에서 "누른 때·흔들림" 도움말을 이미 알렸는지(OnGUI마다 알리지 않게).
@@ -85,20 +80,16 @@ namespace BrambleSong.Village
             stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Miss + ses.HoldBroken, Shown = -1, Color = UiSkin.Dim };
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
-            stagePath = BandSceneRules.FileOf(BandSceneRules.SceneOf(concert.Song.Id), true);
-            seatPaths.Clear();
-            seatFallbacks.Clear();
-            seatLumi.Clear();
+            bandTitle = Hud.Text("band.result.band", "함께 공연한 라비들");
+            band.Clear();
             int count = Mathf.Min(concert.Members.Count, BandRules.MaxSeats);
             for (int i = 0; i < count; i++) seatParts[i] = BandRules.VoiceOf(MonsterCatalog.Get(concert.Members[i].SpeciesId)).Part;
             int lead = BandSpotlight.FirstSeat(seatParts, count);
             for (int n = 0; n < count; n++)
             {
-                // 주선율 라비를 맨 앞(첫째)으로, 나머지는 자리 순서대로
+                // 주선율 라비를 첫째로, 나머지는 자리 순서대로
                 var m = concert.Members[n == 0 ? lead : n <= lead ? n - 1 : n];
-                seatPaths.Add("RabiPoses/" + m.SpeciesId + "/happy");
-                seatFallbacks.Add("RabiPoses/" + m.SpeciesId + "/sing");
-                seatLumi.Add(m.IsVariant ? PortraitPngLoader.LoadLumi(seatPaths[n], m.SpeciesId) : null);
+                band.Add(m.SpeciesId, m.IsVariant);
             }
         }
 
@@ -116,7 +107,7 @@ namespace BrambleSong.Village
             float notesH = 0f;
             for (int i = 0; i < noteCount; i++) notesH += NoteHeight(concert.ResultNotes[i], ns, (rightW - 20f) * s, s) + 2 * s;
             bool offer = concert.SuggestedOffsetMs.HasValue;
-            float bodyH = Mathf.Max(220f, TopH + 2 * (CardH + 6f) + 8f + notesH / s + (offer ? 28f : 0f) + 8f);
+            float bodyH = Mathf.Max(LabiGroupRules.BoxH + (badge != null ? BadgeH : 0f), TopH + 2 * (CardH + 6f) + 8f + notesH / s + (offer ? 28f : 0f) + 8f);
             float h = TitleBandH + bodyH + BottomH;
             var win = new Rect(Mathf.Round(view.center.x - WindowW / 2 * s), 0, Mathf.Min(WindowW * s, view.width - 20 * s), Mathf.Min(h * s, view.height - 40 * s));
             win.y = Mathf.Round(Mathf.Max(view.y + 40 * s, view.center.y - win.height / 2 + 10 * s));
@@ -158,62 +149,16 @@ namespace BrambleSong.Village
             }
         }
 
-        /// <summary>창이 쥔 큰 그림(악단·무대)을 내린다. 이미 닫혔으면 아무 일도 없다.</summary>
-        private void Release()
-        {
-            PictureCache.ReleaseAll();
-            OutfitTintSprites.DropPortrait();
-            for (int i = 0; i < seatLumi.Count; i++)
-            {
-                // 색을 바꿔 새로 만든 그림이라 우리가 지운다
-                if (seatLumi[i] == null) continue;
-                Object.Destroy(seatLumi[i].texture);
-                Object.Destroy(seatLumi[i]);
-            }
-            seatLumi.Clear();
-            seatPaths.Clear();
-        }
-
         private void DrawBand(Rect sec, float s, float t)
         {
-            // 공연한 무대 위 계단에 악단이 하나씩 올라온다: 뒷단 가운데 목동, 맨 앞은 주선율 라비. 공연창과 같은 수채 그림이라 굵기가 고르다.
-            UiSkin.Section(sec, s, null, null);
-            var inner = new Rect(sec.x + 3 * s, sec.y + 3 * s, sec.width - 6 * s, sec.height - 6 * s);
-            var stage = PictureCache.Get(stagePath);
-            if (stage != null) PictureCache.DrawCover(inner, stage, Color.white);
-            int labis = seatPaths.Count, rows = BandResultStage.Rows(labis);
-            float aspect = inner.width / inner.height;
-            for (int row = 0; row < rows; row++)
-            {
-                float floor = inner.y + BandResultStage.FloorOf(row, labis) * inner.height, inset = (rows - 1 - row) * 9 * s;
-                // 허공에 뜬 선반처럼 보이지 않게, 디딤판 아래를 다음 단(맨 앞은 칸 바닥)까지 나무 벽으로 채운다
-                float below = row == rows - 1 ? inner.yMax : inner.y + BandResultStage.FloorOf(row + 1, labis) * inner.height;
-                var step = new Rect(inner.x + inset, floor - 3 * s, inner.width - 2 * inset, below - floor + 3 * s);
-                UiSkin.Fill(step, StepFace);
-                for (int n = 1; n < StepPlanks; n++) UiSkin.Fill(new Rect(step.x + step.width * n / StepPlanks, step.y, s, step.height), StepSeam);
-                UiSkin.Fill(new Rect(step.x, step.y + 6 * s, step.width, 4 * s), StepSeam); // 디딤판 그늘
-                UiSkin.Fill(new Rect(step.x, step.y, step.width, 6 * s), StepTop);
-                UiSkin.Fill(new Rect(step.x, step.y, step.width, s), StepEdge);
-                for (int i = 0; i <= labis; i++)
-                {
-                    int at;
-                    float x, w, h;
-                    BandResultStage.Place(i, labis, aspect, out at, out x, out w, out h);
-                    if (at != row) continue;
-                    double p = VisitResultRules.Progress(t, BandResultRules.SeatAtOf(i), BandResultRules.PopSeconds);
-                    if (p <= 0) continue;
-                    // 커지며 나타나되 제 크기를 넘지 않는다(옆 라비와 겹치지 않게). 다 나오면 서로 엇갈려 살짝 숨 쉬듯 들썩인다.
-                    float k = Mathf.Min(1, (float)VisitResultRules.Pop(p)), bob = p >= 1 ? (1 - Mathf.Cos(t * 3.2f + i * 1.3f)) * 0.75f * s : 0;
-                    var box = new Rect(inner.x + (x - w * k / 2) * inner.width, floor - h * k * inner.height - bob, w * k * inner.width, h * k * inner.height);
-                    RhythmPaint.Glow(box.center.x, floor, box.width * 0.42f, Color.black, 0.45f, 0.18f);
-                    DrawFigure(i, box, x > 0.55f);
-                }
-            }
+            // 아침 창 "우리 라비들"과 같은 모습. 배지가 뜨면 그 자리만큼 라비들이 위로 비킨다.
+            UiSkin.Section(sec, s, bandTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            band.Draw(new Rect(sec.x, sec.y, sec.width, sec.height - (badge != null ? BadgeH * s : 0f)), s, t, BandResultRules.SeatAt, BandResultRules.SeatGap);
             if (badge != null && t >= BandResultRules.RankAt + BandResultRules.StampSeconds)
             {
                 var bs = Hud.Style(11, TextAnchor.MiddleCenter);
                 float bw = Mathf.Min(sec.width - 16 * s, Hud.TextWidth(badge, bs) + 14 * s);
-                var br = new Rect(Mathf.Round(sec.center.x - bw / 2), sec.yMax - 21 * s, bw, 18 * s); // 맨 앞단 아래 빈자리
+                var br = new Rect(Mathf.Round(sec.center.x - bw / 2), sec.yMax - 21 * s, bw, 18 * s); // 라비들 발 아래 빈자리
                 UiSkin.Fill(br, UiSkin.AccentFill);
                 UiSkin.Label(br, badge, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨
                 ResultFx.Sparkle(br.x - 6 * s, br.y + 4 * s, s, t, 0.3f);
@@ -221,26 +166,6 @@ namespace BrambleSong.Village
             }
             ResultFx.Sparkle(sec.x + 30 * s, sec.y + 24 * s, s, t, 0.4f);
             ResultFx.Sparkle(sec.xMax - 30 * s, sec.y + 44 * s, s, t, 1.7f);
-        }
-
-        /// <summary>목동(0)이나 라비(1부터) 한 명. 그림은 오른쪽을 보므로 오른쪽에 선 라비는 뒤집어 가운데를 보게 한다.</summary>
-        private void DrawFigure(int figure, Rect box, bool flip)
-        {
-            Texture tex;
-            var uv = flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
-            if (figure == 0)
-            {
-                var save = GameRoot.Instance.Save;
-                tex = OutfitTintSprites.Portrait(ShepherdArt.Base == ShepherdLookRules.FemaleBase, WardrobeRules.Worn(save, (OutfitPart)0), WardrobeRules.Worn(save, (OutfitPart)1), WardrobeRules.Worn(save, (OutfitPart)2));
-                if (tex == null) { ResultFx.SpriteBottom(box, SpriteRegistry.Frame(ShepherdArt.Base, "idle", 0)); return; }
-                uv = new Rect(0, 0, 1f / OutfitTintSprites.PortraitFrames, 1);
-            }
-            else
-            {
-                var lumi = seatLumi[figure - 1];
-                tex = lumi != null ? lumi.texture : PictureCache.Get(seatPaths[figure - 1], seatFallbacks[figure - 1]);
-            }
-            if (tex != null && Event.current.type == EventType.Repaint) GUI.DrawTextureWithTexCoords(box, tex, uv);
         }
 
         private void DrawRight(BandConcert concert, Rect sec, float s, float t, GUIStyle ns)
