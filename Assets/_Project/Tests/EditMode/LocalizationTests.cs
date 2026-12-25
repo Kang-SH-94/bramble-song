@@ -20,6 +20,20 @@ namespace BrambleSong.Tests
             "hud.coins\t{0} 골드\t{0} gold\t{0} ゴールド\t{0} 金币\n" +
             "text.lines\t첫 줄\\n둘째 줄\tLine one\\nLine two\t\t\n";
 
+        /// <summary>"나무이(가) 모자라요"처럼 괄호가 그대로 보이던 글: 앞 글자의 받침에 맞는 조사 하나만 남는다.</summary>
+        [TestCase("나무이(가) 모자라요", "나무가 모자라요")]
+        [TestCase("돌이(가) 모자라요", "돌이 모자라요")]
+        [TestCase("피리을(를) 다듬었어요", "피리를 다듬었어요")]
+        [TestCase("숲속 빈터 2은(는) 잠겨 있어요", "숲속 빈터 2는 잠겨 있어요")]
+        [TestCase("마을(으)로 가요 · 시간이 밤(으)로 흘러요", "마을로 가요 · 시간이 밤으로 흘러요")]
+        [TestCase("숲속 빈터 3(으)로 가기", "숲속 빈터 3으로 가기")]
+        [TestCase("Lv(으)로", "Lv(으)로")]
+        [TestCase("괄호 (없음)", "괄호 (없음)")]
+        public void KoreanParticlesFollowTheLetterBefore(string raw, string shown)
+        {
+            Assert.AreEqual(shown, KoreanParticles.Resolve(raw));
+        }
+
         [Test]
         public void ReadsEveryLanguage()
         {

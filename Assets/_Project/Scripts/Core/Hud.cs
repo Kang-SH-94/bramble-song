@@ -3,6 +3,7 @@
 // OnGUI 안에서만 부른다. 스타일은 한 번 만들고 다시 쓴다(매 프레임 할당 줄이기).
 using System;
 using System.Collections.Generic;
+using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 
@@ -48,7 +49,7 @@ namespace BrambleSong
         /// <summary>{0} 자리에 값을 넣는 번역 글자.</summary>
         public static string Format(string key, string koreanFallback, params object[] args)
         {
-            return string.Format(Text(key, koreanFallback), args);
+            return KoreanParticles.Resolve(string.Format(Text(key, koreanFallback), args));
         }
 
         public static GUIStyle Style(int size, TextAnchor anchor = TextAnchor.UpperLeft, bool bold = false)
