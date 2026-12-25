@@ -77,6 +77,13 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void WardrobeFitsTheScreenWithoutScrolling()
+        {
+            // 창 머리·탭·꼬리 130, 옷장의 위 줄·살 것 줄·단추 줄·여백 86, 줄 사이 3칸. 화면 540에서 위아래 64를 뺀 476 안이어야 사기 단추가 바로 보인다.
+            Assert.LessOrEqual(130 + 86 + WardrobeRules.PartCount * (WardrobeRules.RowHeight + 3) + OutfitSetRules.RowHeight, 540 - 64);
+        }
+
+        [Test]
         public void EveryPlainShepherdFrameHasAStarFrame()
         {
             var star = new HashSet<string>();

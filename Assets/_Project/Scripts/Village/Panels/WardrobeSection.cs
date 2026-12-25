@@ -17,10 +17,13 @@ namespace BrambleSong.Village
         // 남녀 목동 대기 그림 키. 매 프레임 문자열을 합치지 않게 목동 그림이 바뀔 때만 만든다 (작업 규칙 1번).
         private string idleBase, idleKey0, idleKey1;
         private const float PortraitW = 176;
-        private const float RowH = 68;
-        private const float ChipH = 48;
+        // 의상 줄까지 네 줄이 화면 높이 540 안에 굴림 없이 들어가는 크기다. 늘리면 사기 단추가 창 아래로 숨는다(OutfitSetTests가 본다).
+        private const float RowH = WardrobeRules.RowHeight;
+        private const float ChipH = RowH - 20;
+        private const float SetRowH = OutfitSetRules.RowHeight;
+        private const float SetStatusW = 62;
         private const float ButtonW = 160, ResetW = 96;
-        private const float Gap = 4;
+        private const float Gap = 3;
         private const float CartH = 18;
         private static readonly float[] SwatchShades = { 0.62f, 0.82f, 1f, 1.14f };
         // 옷장 큰 모습: 눈을 깜빡이는 사이와 감고 있는 시간(초)
@@ -29,8 +32,7 @@ namespace BrambleSong.Village
         public static float Height { get { return 4 + TopH + 4 + BodyH + 6 + CartH + 4 + 24 + 4; } }
         // 의상 세트는 새 목동 그림에만 있다. 끄면 줄이 사라지고 창도 그만큼 줄어든다.
         private static bool SetsShown { get { return OutfitSetRules.Enabled && NewArtRules.ShepherdEnabled; } }
-        private static int Rows { get { return WardrobeRules.PartCount + (SetsShown ? 1 : 0); } }
-        private static float BodyH { get { return Rows * RowH + (Rows - 1) * Gap; } }
+        private static float BodyH { get { return WardrobeRules.PartCount * RowH + (WardrobeRules.PartCount - 1) * Gap + (SetsShown ? SetRowH + Gap : 0); } }
         // 의상 견본 색(평상복: 모자·목도리·웃옷 색, 별빛 무대: 흰 옷·금 테·연보라·남색 안감). 그림에서 뽑은 색이라 화면 색 표가 아니라 여기 둔다.
         private static readonly Color32[][] SetSwatches =
         {
@@ -206,15 +208,15 @@ namespace BrambleSong.Village
             }
             if (SetsShown)
             {
-                // 의상은 이름이 길고 수가 적어 색 두 칸 너비로 그린다
-                var sec = new Rect(rx, y + WardrobeRules.PartCount * (RowH + Gap) * s, rw, RowH * s);
-                float setW = chipW * 2 + Gap * s;
+                // 의상은 이름이 길고 수가 적어 넓은 칸에 이름과 상태를 한 줄로 적는다
+                var sec = new Rect(rx, y + WardrobeRules.PartCount * (RowH + Gap) * s, rw, SetRowH * s);
+                float setW = Mathf.Floor((rw - 8 * s - (OutfitSetRules.Count - 1) * Gap * s) / OutfitSetRules.Count);
                 VillageGui.Card(sec);
                 VillageGui.Label(new Rect(sec.x + 8 * s, sec.y + 2 * s, sec.width - 16 * s, 16 * s), setTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
                 for (int i = 0; i < OutfitSetRules.Count; i++)
                 {
-                    var chip = new Rect(sec.x + 4 * s + i * (setW + Gap * s), sec.y + 18 * s, setW, ChipH * s);
-                    if (DrawChipBox(chip, SetSwatches[i], setNames[i], setStatus[i], (int)shownSet == i, setOwned[i], (int)wornSet == i, save.Threads >= OutfitSetRules.Price)) PickSet(ctx, i);
+                    var chip = new Rect(sec.x + 4 * s + i * (setW + Gap * s), sec.y + 18 * s, setW, (SetRowH - 20) * s);
+                    if (DrawSetChip(chip, i, save.Threads >= OutfitSetRules.Price)) PickSet(ctx, i);
                 }
             }
             y += (bodyH + 6) * s;
@@ -243,13 +245,31 @@ namespace BrambleSong.Village
 
         private bool DrawChip(Rect chip, SaveData save, int p, int c)
         {
-            return DrawChipBox(chip, swatches[p, c], colorNames[p, c], statusTexts[p, c], shownSet == OutfitSet.None && Shown(save, p) == c, owned[p, c], WornColor(save, p, c), save.Threads >= WardrobeRules.Price);
+            float s = VillageGui.S;
+            bool shown = shownSet == OutfitSet.None && Shown(save, p) == c;
+            VillageGui.Card(chip, shown);
+            DrawSwatch(chip, swatches[p, c]);
+            VillageGui.Label(new Rect(chip.x + 2 * s, chip.y + 14 * s, chip.width - 4 * s, 16 * s), colorNames[p, c], VillageGui.BodySize, TextAnchor.MiddleCenter, shown);
+            var status = new Rect(chip.x + 2 * s, chip.y + 29 * s, chip.width - 4 * s, 16 * s);
+            DrawStatus(status, statusTexts[p, c], owned[p, c], WornColor(save, p, c), save.Threads >= WardrobeRules.Price);
+            return GUI.Button(chip, GUIContent.none, GUIStyle.none);
         }
 
-        private static bool DrawChipBox(Rect chip, Color32[] sw, string name, string statusText, bool shown, bool has, bool worn, bool enough)
+        private bool DrawSetChip(Rect chip, int i, bool enough)
         {
             float s = VillageGui.S;
+            bool shown = (int)shownSet == i;
             VillageGui.Card(chip, shown);
+            DrawSwatch(chip, SetSwatches[i]);
+            float y = chip.y + 14 * s;
+            VillageGui.Label(new Rect(chip.x + 6 * s, y, chip.width - (SetStatusW + 12) * s, 16 * s), setNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, shown);
+            DrawStatus(new Rect(chip.xMax - (SetStatusW + 4) * s, y, SetStatusW * s, 16 * s), setStatus[i], setOwned[i], (int)wornSet == i, enough);
+            return GUI.Button(chip, GUIContent.none, GUIStyle.none);
+        }
+
+        private static void DrawSwatch(Rect chip, Color32[] sw)
+        {
+            float s = VillageGui.S;
             if (Event.current.type == EventType.Repaint)
             {
                 // 색 견본: 팔레트 단계(어두운 → 밝은)를 가로로 이어 그린다
@@ -258,17 +278,19 @@ namespace BrambleSong.Village
                 for (int k = 0; k < sw.Length; k++) Hud.Fill(new Rect(box.x + Mathf.Round(k * step), box.y, Mathf.Round((k + 1) * step) - Mathf.Round(k * step), box.height), sw[k]);
                 VillageGui.Outline(box, UiSkin.Outline);
             }
-            VillageGui.Label(new Rect(chip.x + 2 * s, chip.y + 15 * s, chip.width - 4 * s, 16 * s), name, VillageGui.BodySize, TextAnchor.MiddleCenter, shown);
-            var status = new Rect(chip.x + 2 * s, chip.y + 30 * s, chip.width - 4 * s, 16 * s);
+        }
+
+        private static void DrawStatus(Rect status, string statusText, bool has, bool worn, bool enough)
+        {
+            float s = VillageGui.S;
             if (has)
                 VillageGui.Label(status, statusText, VillageGui.BodySize, TextAnchor.MiddleCenter, false, worn ? VillageGui.Good : VillageGui.Dim);
             else
             {
                 // 값: 실타래 아이콘 + 숫자를 가운데에
                 float tw = 14 * s + VillageGui.TextWidth(statusText);
-                VillageGui.Chip(Mathf.Round(chip.center.x - tw / 2), status, VillageGui.ThreadIcon, statusText, enough);
+                VillageGui.Chip(Mathf.Round(status.center.x - tw / 2), status, VillageGui.ThreadIcon, statusText, enough);
             }
-            return GUI.Button(chip, GUIContent.none, GUIStyle.none);
         }
 
         private void Pick(VillageContext ctx, int p, int c)

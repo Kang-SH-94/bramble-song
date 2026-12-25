@@ -13,6 +13,8 @@ namespace BrambleSong.Logic
         public static readonly bool Enabled = true;
 
         public const int Count = 2;
+        /// <summary>옷장 창의 의상 줄 높이(논리 픽셀). 창이 화면 높이에 맞는지 테스트가 볼 수 있게 여기 둔다.</summary>
+        public const int RowHeight = 52;
         /// <summary>한 벌 값(실타래). 색 하나(2개)보다 비싸지만, 라비를 열 종쯤 만나면 모이는 만큼이다.</summary>
         public const int Price = 5;
 
