@@ -221,7 +221,7 @@ namespace BrambleSong.Logic
                 L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
                 L("player.walk", 4, 0.30f, 6, 6f, false, "s", false),
                 L("fx.motion.dust.loop", 3, 0.23f, 4, 6f, false, null, true),
-                L("icon.mood.anxious", 0, 0.66f, 46, 0f, false, null, true));
+                L("icon.mood.anxious", 0, 0.61f, 46, 0f, false, null, true));
             // 4장: 피리를 부는 목동, 덤불 위 토막 칸이 하나씩 찬다.
             AddWithWidget(map, "tutorial.once.hidden.p4", "habitat.glade.ground", TutorialArtWidget.StreakSlots, 0.64f, 40,
                 L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
@@ -268,7 +268,7 @@ namespace BrambleSong.Logic
                 L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
                 L("player.walk", 4, 0.3f, 6, 6f, false, "s", false),
                 L("fx.motion.dust.loop", 3, 0.23f, 4, 6f, false, null, true),
-                L("icon.mood.anxious", 0, 0.66f, 46, 0f, false, null, true));
+                L("icon.mood.anxious", 0, 0.61f, 46, 0f, false, null, true));
             // 첫 테이밍 뒤: 목장 앞에서 목동 뒤를 따라 걷는 동료 라비
             Add(map, "tutorial.once.companion", "village.ground",
                 L("village.grass", 0, 0.04f, 34, 0f, false, null, false),

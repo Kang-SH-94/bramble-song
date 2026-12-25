@@ -438,6 +438,37 @@ namespace BrambleSong
             Frame(r, px, PanelFill);
         }
 
+        /// <summary>
+        /// 그림이 꽉 차는 나무 액자. 액자 그림은 가운데가 종이로 차 있어서 액자를 먼저 그리고, 돌려받은 안쪽 칸에 그림을 그린다.
+        /// </summary>
+        public static Rect PictureFrame(Rect r, float px)
+        {
+            float outset = FrameOutset * px, t = FrameThickness * px;
+            // Frame은 좁은 칸에 액자 대신 종이를 두르지만, 그림 액자는 글이 없어 좁아도 나무 액자를 쓴다.
+            if (!UiParts.Draw(UiPart.Frame, new Rect(r.x - outset, r.y - outset, r.width + 2 * outset, r.height + 2 * outset), px, (FrameOutset + FrameThickness) / FrameWood))
+                CodeFrame(r, px, SectionFill);
+            // 액자 그림의 아래 나무가 위보다 얇다: 같은 두께로 비우면 그림 아래로 흰 종이 띠가 보인다.
+            return Snapped(new Rect(r.x + t, r.y + t, r.width - 2 * t, r.height - t + px));
+        }
+
+        /// <summary>큰 그림 위에 얹는 작은 종이 사진 칸.</summary>
+        public static void PictureNote(Rect r, float px)
+        {
+            if (UiParts.Draw(UiPart.Note, r, px, 0.6f)) return;
+            ThinFrame(r, px, PanelFill);
+        }
+
+        /// <summary>큰 그림 인물의 발밑 그림자(바깥으로 갈수록 옅은 납작한 타원 세 겹). at은 발 가운데.</summary>
+        public static void FootShadow(Vector2 at, float width)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float w = width * (1f - i * 0.22f), h = w * 0.13f;
+                Round(new Rect(at.x - w / 2, at.y - h / 2, w, h), h / 2, FootShade);
+            }
+        }
+        private static readonly Color FootShade = new Color(0.12f, 0.16f, 0.06f, 0.2f);
+
         /// <summary>안내 칸(i 아이콘 + 흐린 글).</summary>
         public static void NoteBox(Rect r, float px)
         {
