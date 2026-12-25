@@ -133,7 +133,7 @@ namespace BrambleSong.Village
             switch (p)
             {
                 case Page.Band: return VillageText.Get("band.tab.band", "악단");
-                case Page.Combos: return VillageText.Get("band.tab.combos", "궁합");
+                case Page.Combos: return VillageText.Get("band.tab.combos", "합주 보너스");
                 case Page.Records: return VillageText.Get("band.tab.records", "기록");
                 case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
                 case Page.Style: return VillageText.Get("band.tab.style", "꾸미기");
@@ -247,9 +247,9 @@ namespace BrambleSong.Village
             secSeats = VillageText.Get("band.sec.seats", "무대 자리 · 눌러서 라비를 골라요");
             secMods = VillageText.Get("band.sec.mods", "도전 · 켤수록 보상이 늘어요");
             secConcert = VillageText.Get("band.sec.concert", "공연");
-            concertComboTitle = VillageText.Get("band.concert.combo", "지금 궁합");
+            concertComboTitle = VillageText.Get("band.concert.combo", "지금 합주 보너스");
             concertNoCombo = VillageText.Get("band.concert.no_combo", "없어요 · 파트를 섞어 세워 봐요");
-            comboListTitle = VillageText.Get("band.combo.list", "궁합 목록");
+            comboListTitle = VillageText.Get("band.combo.list", "합주 보너스 목록");
             comboActiveLabel = VillageText.Get("band.combo.active", "지금 켜짐");
             for (int i = 0; i < BandModifiers.All.Length; i++)
             {
@@ -334,7 +334,7 @@ namespace BrambleSong.Village
             RebuildRecords(save);
 
             hintFitWidth = -1; // 힌트가 바뀌었을 수 있으니 다음 그리기에서 다시 맞춘다
-            comboCount = VillageText.Format("band.combo.found", "찾은 궁합 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
+            comboCount = VillageText.Format("band.combo.found", "찾은 합주 보너스 {0}/{1}", save.FoundCombos.Count, BandRules.ComboCount);
             for (int i = 0; i < BandRules.ComboCount; i++)
             {
                 var c = (BandCombo)i;
@@ -727,7 +727,7 @@ namespace BrambleSong.Village
                     specialClues[i] = VillageText.Format("band.combo.jam_hint", "목장 합주에서 들었어요: {0}", pair);
                 else specialClues[i] = VillageText.Get(sp.NameKey + ".riddle", "");
             }
-            specialCount = VillageText.Format("band.special.found", "특별 궁합 {0}/{1}", found, BandSongUnlocks.Special.Length);
+            specialCount = VillageText.Format("band.special.found", "특별 합주 보너스 {0}/{1}", found, BandSongUnlocks.Special.Length);
         }
 
         private static string SpeciesList(string[] species)
@@ -874,7 +874,7 @@ namespace BrambleSong.Village
                 case BandWeeklyCondition.WithoutPart:
                     return VillageText.Format("band.weekly.cond.without", "조건: {0} 파트 없이 A 이상", PartName((BandPart)w.Param));
                 case BandWeeklyCondition.WithCombo:
-                    return VillageText.Format("band.weekly.cond.combo", "조건: 궁합 '{0}'을 이루고 A 이상", ComboName((BandCombo)w.Param));
+                    return VillageText.Format("band.weekly.cond.combo", "조건: 합주 보너스 '{0}' 이루고 A 이상", ComboName((BandCombo)w.Param));
                 case BandWeeklyCondition.WithModifier:
                     return VillageText.Format("band.weekly.cond.mod", "조건: 도전 '{0}'을 켜고 A 이상", ModifierName((BandModifier)w.Param));
                 default:
