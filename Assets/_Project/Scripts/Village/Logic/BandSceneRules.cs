@@ -14,7 +14,7 @@ namespace BrambleSong.Logic
     public static class BandSceneRules
     {
         /// <summary>기능 스위치(작업 규칙 9번). 끄면 예전 "나무 라디오 장" 공연 화면으로 돌아간다.</summary>
-        public const bool Enabled = true;
+        public static readonly bool Enabled = true;
 
         /// <summary>곡에 어울리는 무대. 전용 그림이 없는 곡은 분위기(SongFinderRules.MoodOf)로 고른다.</summary>
         public static BandScene SceneOf(BandSongId song)
