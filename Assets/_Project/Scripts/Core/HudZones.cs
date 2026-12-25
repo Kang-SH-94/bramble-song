@@ -14,7 +14,10 @@ namespace BrambleSong
     public static class HudZones
     {
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static readonly ScreenZones zones = new ScreenZones();
+        private static ScreenZones zones = new ScreenZones();
+        // 바로 앞에 그린 프레임의 판. Update는 OnGUI보다 먼저 돌아 이번 프레임 판이 아직 없으므로, 두 묶음을 번갈아 쓴다(새 메모리 없음).
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static ScreenZones previous = new ScreenZones();
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int frame = -1;
         // 이미 적은 겹침(자리 반올림 값). 같은 겹침을 매 프레임 적지 않게.
@@ -35,6 +38,7 @@ namespace BrambleSong
         private static void ResetStatics()
         {
             zones.Clear();
+            previous.Clear();
             frame = -1;
             reported.Clear();
             spilled.Clear();
@@ -47,10 +51,20 @@ namespace BrambleSong
         {
             get
             {
-                if (frame != Time.frameCount) { zones.Clear(); frame = Time.frameCount; }
+                if (frame != Time.frameCount)
+                {
+                    var old = previous;
+                    previous = zones;
+                    zones = old;
+                    zones.Clear();
+                    frame = Time.frameCount;
+                }
                 return zones;
             }
         }
+
+        /// <summary>마지막으로 다 그린 프레임의 판 목록. Update에서 "지금 화면에서 HUD에 가렸나"를 볼 때 쓴다(Current는 아직 비어 있다).</summary>
+        public static ScreenZones LastDrawn { get { return frame == Time.frameCount ? previous : zones; } }
 
         /// <summary>판 자리(화면 픽셀)를 적는다. floating: 떠 있는 안내(HUD를 가리면 안 됨).</summary>
         public static void Mark(Rect r, bool floating = false)
