@@ -57,7 +57,7 @@ namespace BrambleSong.UI
         {
             var reported = new List<ScreenSize>();
             foreach (var r in Screen.resolutions) reported.Add(new ScreenSize(r.width, r.height));
-            resolutions = ResolutionRules.Choices(reported, new ScreenSize(Display.main.systemWidth, Display.main.systemHeight));
+            resolutions = ResolutionRules.ChoicesFor(reported, GameSettings.MonitorSize);
         }
 
         private List<OptionItem> BuildVideo()
@@ -278,16 +278,14 @@ namespace BrambleSong.UI
 
         private string ResolutionText()
         {
-            int w = Data.ResolutionWidth, h = Data.ResolutionHeight;
-            if (Data.WindowMode == WindowMode.Borderless || w <= 0) { w = Display.main.systemWidth; h = Display.main.systemHeight; }
-            return w + "×" + h + " " + ResolutionRules.AspectName(w, h);
+            var s = GameSettings.CurrentSize(Data);
+            return s.Width + "×" + s.Height + " " + ResolutionRules.AspectName(s.Width, s.Height);
         }
 
         private void StepResolution(int d)
         {
-            int w = Data.ResolutionWidth > 0 ? Data.ResolutionWidth : Display.main.systemWidth;
-            int h = Data.ResolutionHeight > 0 ? Data.ResolutionHeight : Display.main.systemHeight;
-            int i = ResolutionRules.IndexOf(resolutions, w, h);
+            var now = GameSettings.CurrentSize(Data);
+            int i = ResolutionRules.IndexOf(resolutions, now.Width, now.Height);
             if (i < 0) i = resolutions.Count - 1;
             i = (i + d + resolutions.Count) % resolutions.Count;
             Data.ResolutionWidth = resolutions[i].Width;

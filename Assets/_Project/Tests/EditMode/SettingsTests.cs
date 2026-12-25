@@ -111,6 +111,30 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SmallWindowsCanBeChosenEvenIfMonitorReportsOnlyFullHd()
+        {
+            var monitor = new ScreenSize(1920, 1080);
+            var c = ResolutionRules.ChoicesFor(new List<ScreenSize> { monitor }, monitor);
+            Assert.GreaterOrEqual(ResolutionRules.IndexOf(c, 1280, 720), 0, "1920보다 작은 창을 고를 수 있어야 한다");
+            Assert.GreaterOrEqual(ResolutionRules.IndexOf(c, 1600, 900), 0);
+            Assert.AreEqual(1920, c[c.Count - 1].Width, "모니터보다 큰 크기는 넣지 않는다");
+        }
+
+        [Test]
+        public void WindowedStartsSmallerThanMonitor()
+        {
+            var monitor = new ScreenSize(1920, 1080);
+            var w = ResolutionRules.Effective(WindowMode.Windowed, 0, 0, monitor);
+            Assert.Less(w.Width, 1920);
+            Assert.Less(w.Height, 1080);
+            Assert.GreaterOrEqual(ResolutionRules.IndexOf(ResolutionRules.ChoicesFor(new List<ScreenSize>(), monitor), w.Width, w.Height), 0, "처음 창 크기도 목록에 있어야 한다");
+            Assert.AreEqual(1280, ResolutionRules.Effective(WindowMode.Windowed, 1280, 720, monitor).Width, "고른 크기는 그대로");
+            Assert.Less(ResolutionRules.Effective(WindowMode.Windowed, 2560, 1440, monitor).Width, 1920, "더 작은 모니터로 바꾸면 줄인다");
+            Assert.AreEqual(1920, ResolutionRules.Effective(WindowMode.Fullscreen, 0, 0, monitor).Width);
+            Assert.AreEqual(1920, ResolutionRules.Effective(WindowMode.Borderless, 1280, 720, monitor).Width);
+        }
+
+        [Test]
         public void AspectNames()
         {
             Assert.AreEqual("16:9", ResolutionRules.AspectName(1920, 1080));

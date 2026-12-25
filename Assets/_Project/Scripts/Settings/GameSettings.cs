@@ -161,25 +161,30 @@ namespace BrambleSong.Settings
         private static void ApplyScreen(SettingsData d, bool firstTime)
         {
             var mode = ToUnityMode(d.WindowMode);
-            int width = d.ResolutionWidth;
-            int height = d.ResolutionHeight;
-            // 테두리 없는 창은 항상 모니터 크기를 꽉 채운다. 해상도를 0으로 둔 경우도 모니터 크기.
-            if (d.WindowMode == WindowMode.Borderless || width <= 0 || height <= 0)
-            {
-                width = Display.main.systemWidth;
-                height = Display.main.systemHeight;
-            }
+            var size = CurrentSize(d);
+            int width = size.Width;
+            int height = size.Height;
             // 처음 켤 때 이미 같은 상태면 다시 설정하지 않는다 (창이 한 번 깜빡이는 것을 막는다).
             if (firstTime && Screen.width == width && Screen.height == height && Screen.fullScreenMode == mode) return;
             Screen.SetResolution(width, height, mode);
+        }
+
+        /// <summary>지금 모니터 크기.</summary>
+        public static ScreenSize MonitorSize { get { return new ScreenSize(Display.main.systemWidth, Display.main.systemHeight); } }
+
+        /// <summary>지금 옵션으로 실제 쓰는 화면 크기(옵션 화면 글자도 이 값을 쓴다).</summary>
+        public static ScreenSize CurrentSize(SettingsData d)
+        {
+            return ResolutionRules.Effective(d.WindowMode, d.ResolutionWidth, d.ResolutionHeight, MonitorSize);
         }
 
         private static FullScreenMode ToUnityMode(WindowMode mode)
         {
             switch (mode)
             {
-                case WindowMode.Fullscreen: return FullScreenMode.ExclusiveFullScreen;
                 case WindowMode.Windowed: return FullScreenMode.Windowed;
+                // 전체 화면도 ExclusiveFullScreen(모니터 독점)을 쓰지 않는다. 독점 방식은 다른 창·모니터를 누르거나 알림이 뜨면
+                // Windows가 게임을 최소화한다(12-26 테스터 "전체 화면이 내려감"). 이 방식도 고른 해상도로 그려 화면에 꽉 채운다.
                 default: return FullScreenMode.FullScreenWindow;
             }
         }
