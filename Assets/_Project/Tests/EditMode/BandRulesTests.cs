@@ -170,6 +170,32 @@ namespace BrambleSong.Tests
             Assert.Greater(BandRules.PreviewCoins(lineup, withCombos), BandRules.PreviewCoins(lineup, plain));
         }
 
+        /// <summary>무대 창에 보이는 보상이 실제로 받는 보상과 같은지. 도전을 켜도 보이는 값이 그대로였던 버그.</summary>
+        [Test]
+        public void ShownRewardIncludesChallengesAndDifficulty()
+        {
+            int all = 0;
+            foreach (var m in BandModifiers.All) all |= (int)m;
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+                foreach (int mods in new[] { 0, (int)BandModifier.SuddenDeath, all })
+                {
+                    var s = Stage(1, "mole", "bear");
+                    BandRules.Toggle(s, 1);
+                    BandRules.Toggle(s, 2);
+                    var members = new List<MonsterInstance>();
+                    var combos = new List<BandCombo>();
+                    BandRules.Members(s, members);
+                    BandRules.Combos(members, BandSongId.Village, combos);
+                    int shown = BandRecords.ExpectedCoins(s, members, combos, (BandDifficulty)d, mods);
+                    int plain = BandRecords.ExpectedCoins(s, members, combos, (BandDifficulty)d, 0);
+                    int coins, ups;
+                    BandRules.Perform(s, BandSongId.Village, new FixedRandom(0.5), members, combos, new List<BandCombo>(),
+                        BandRecords.RewardMultiplier(BandRecords.PreviewRank, (BandDifficulty)d, mods), out coins, out ups);
+                    Assert.AreEqual(coins, shown, "보이는 보상 = 받는 보상");
+                    if (mods != 0) Assert.Greater(shown, plain, "도전을 켜면 보이는 보상도 오른다");
+                }
+        }
+
         [Test]
         public void SongsNeedTheirScores()
         {

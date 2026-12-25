@@ -21,8 +21,9 @@ namespace BrambleSong.Village
             if (spec != null)
             {
                 monster = VillageText.MonsterName(spec.Id);
-                for (int i = 0; i < spec.Habitats.Length; i++)
-                    habitats += (i > 0 ? Hud.Text("common.or", "이나 ") : "") + HintText.HabitatName(spec.Habitats[i]);
+                var places = new string[spec.Habitats.Length];
+                for (int i = 0; i < places.Length; i++) places[i] = HintText.HabitatName(spec.Habitats[i]);
+                habitats = HintText.JoinOr(places);
                 instrument = VillageText.InstrumentName(spec.LikedInstrument);
                 when = spec.Weathers.Length > 0 ? HintText.Weathers(spec.Weathers) : HintText.Times(spec.Times);
             }

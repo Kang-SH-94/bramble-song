@@ -16,18 +16,27 @@ namespace BrambleSong
         public bool Flip;
         /// <summary>위 장식에서 보석 가운데의 높이(그림 위에서부터의 비율).</summary>
         public float GemY;
+        /// <summary>위 장식에서 받침 아래로 늘어진 뾰족한 끝의 길이(그림 높이의 비율). 그림 아래 끝이 아니라 받침을 길에 맞춰야 길과 장식 사이가 뜨지 않는다.</summary>
+        public float CrownTail;
         /// <summary>보석 빛, 가는 금속 선, 길 바닥.</summary>
         public Color Gem, Line, Floor;
         /// <summary>키 판 바탕·글씨·안쪽 선.</summary>
         public Color KeyFill, KeyInk, KeyEdge;
 
-        private static RhythmSkin Make(string file, float repeat, bool flip, float gemY, Color32 gem, Color32 line, Color32 floor, Color32 keyFill, Color32 keyInk, Color32 keyEdge)
+        private static RhythmSkin Make(string file, float repeat, bool flip, float gemY, float crownTail, Color32 gem, Color32 line, Color32 floor, Color32 keyFill, Color32 keyInk, Color32 keyEdge)
         {
             return new RhythmSkin
             {
                 RailPath = "RhythmFrame/rail_" + file, CrownPath = "RhythmFrame/crown_" + file, CornerPath = "RhythmFrame/corner_" + file,
-                Repeat = repeat, Flip = flip, GemY = gemY, Gem = gem, Line = line, Floor = floor, KeyFill = keyFill, KeyInk = keyInk, KeyEdge = keyEdge,
+                Repeat = repeat, Flip = flip, GemY = gemY, CrownTail = crownTail, Gem = gem, Line = line, Floor = floor, KeyFill = keyFill, KeyInk = keyInk, KeyEdge = keyEdge,
             };
+        }
+
+        /// <summary>위 장식을 그릴 칸. 받침이 길 위 끝을 덮게 놓는다. cx = 길 가운데, top = 화면 위 끝, u = 설계 픽셀 하나의 크기, grow = 박자 따라 커지는 배율.</summary>
+        public Rect CrownRect(Texture tex, float cx, float top, float u, float grow)
+        {
+            float w = RhythmRoad.CrownHalf * 2 * grow * u, h = w * tex.height / tex.width;
+            return new Rect(cx - w / 2, top + RhythmRoad.CrownBottom * u - h * (1 - CrownTail), w, h);
         }
 
         private static Color32 C(byte r, byte g, byte b) { return new Color32(r, g, b, 255); }
@@ -36,12 +45,12 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 바뀌지 않는 표라 빠른 Play에서 남아도 된다(그림은 여기 담지 않는다)
         private static readonly RhythmSkin[] all =
         {
-            Make("opera", 4.4f, true, 0.47f, C(255, 120, 80), C(232, 190, 112), C(22, 12, 22), C(42, 17, 24), C(255, 227, 168), C(141, 100, 40)),
-            Make("moon", 4.2f, true, 0.50f, C(190, 215, 255), C(208, 220, 248), C(14, 18, 50), C(29, 42, 120), C(244, 247, 255), C(143, 155, 192)),
-            Make("astro", 5.0f, true, 0.58f, C(255, 190, 90), C(230, 190, 120), C(12, 14, 46), C(23, 28, 82), C(255, 233, 184), C(138, 100, 48)),
-            Make("deco", 4.2f, true, 0.60f, C(90, 255, 150), C(236, 200, 110), C(8, 20, 20), C(12, 58, 40), C(255, 233, 172), C(164, 124, 46)),
-            Make("pearl", 4.0f, false, 0.52f, C(190, 255, 240), C(168, 226, 214), C(12, 12, 20), C(18, 18, 24), C(201, 246, 234), C(95, 143, 146)),
-            Make("crystal", 4.8f, true, 0.50f, C(220, 200, 255), C(176, 236, 240), C(18, 16, 46), C(43, 35, 96), C(234, 252, 255), C(111, 183, 196)),
+            Make("opera", 4.4f, true, 0.47f, 0, C(255, 120, 80), C(232, 190, 112), C(22, 12, 22), C(42, 17, 24), C(255, 227, 168), C(141, 100, 40)),
+            Make("moon", 4.2f, true, 0.50f, 0.125f, C(190, 215, 255), C(208, 220, 248), C(14, 18, 50), C(29, 42, 120), C(244, 247, 255), C(143, 155, 192)),
+            Make("astro", 5.0f, true, 0.58f, 0, C(255, 190, 90), C(230, 190, 120), C(12, 14, 46), C(23, 28, 82), C(255, 233, 184), C(138, 100, 48)),
+            Make("deco", 4.2f, true, 0.60f, 0, C(90, 255, 150), C(236, 200, 110), C(8, 20, 20), C(12, 58, 40), C(255, 233, 172), C(164, 124, 46)),
+            Make("pearl", 4.0f, false, 0.52f, 0, C(190, 255, 240), C(168, 226, 214), C(12, 12, 20), C(18, 18, 24), C(201, 246, 234), C(95, 143, 146)),
+            Make("crystal", 4.8f, true, 0.50f, 0.083f, C(220, 200, 255), C(176, 236, 240), C(18, 16, 46), C(43, 35, 96), C(234, 252, 255), C(111, 183, 196)),
         };
 
         public static RhythmSkin Of(RhythmFrame f) { return all[(int)f]; }

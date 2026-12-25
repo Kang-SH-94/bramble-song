@@ -182,7 +182,8 @@ namespace BrambleSong
                 poseChangedAt = time;
             }
             if (time < poseChangedAt) poseChangedAt = time - (float)PortraitPoseRules.FadeSeconds;
-            float fade = PortraitPoseRules.FadeIn(time - poseChangedAt);
+            // 그림자는 겹쳐 바꾸지 않는다: 반투명한 검정이 겹친 자리(부위 이음매, 앞뒤 자세)가 더 짙게 비쳐 얼룩져 보였다(도감에서 넘길 때마다).
+            float fade = silhouette ? 1f : PortraitPoseRules.FadeIn(time - poseChangedAt);
 
             if (fade < 1f) DrawPose(box, prevPose, pose, time, reaction, reactionAge, facing, baseColor, 1f - fade);
             DrawPose(box, shownPose, pose, time, reaction, reactionAge, facing, baseColor, fade);

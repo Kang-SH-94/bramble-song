@@ -118,6 +118,25 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>공연 보상에 곱하는 배율 = 랭크 × 난이도 × 켠 도전. 실제 보상과 무대 창 미리 보기가 같은 셈을 쓴다.</summary>
+        public static double RewardMultiplier(BandRank rank, BandDifficulty difficulty, int modifiers)
+        {
+            return RankMultiplier(rank) * DifficultyMultiplier(difficulty) * BandModifiers.Multiplier(modifiers);
+        }
+
+        /// <summary>미리 보기의 기준 랭크. 배율이 1이라 "보통으로 치면 이만큼"이 된다.</summary>
+        public const BandRank PreviewRank = BandRank.A;
+
+        /// <summary>
+        /// 무대 창에 보일 오늘 보상(기준 랭크로 쳤을 때). BandRules.Perform과 같은 순서로 반올림해 실제로 받는 값과 같게 한다.
+        /// 전에는 난이도·도전을 빼고 셈해서, 도전을 켜도 보상이 그대로인 것처럼 보였다.
+        /// </summary>
+        public static int ExpectedCoins(SaveData save, IList<MonsterInstance> members, IList<BandCombo> combos, BandDifficulty difficulty, int modifiers)
+        {
+            int coins = (int)System.Math.Round(BandRules.PreviewCoins(members, combos) * RewardMultiplier(PreviewRank, difficulty, modifiers));
+            return ShepherdLevelRules.ScaleIncome(coins, ShepherdLevelRules.Level(save));
+        }
+
         /// <summary>이 곡에서 깬 난이도 수(B 이상). 무대 창 곡 버튼 옆 별.</summary>
         public static int ClearedDifficulties(SaveData save, BandSongId song)
         {

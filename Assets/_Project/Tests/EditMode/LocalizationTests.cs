@@ -27,6 +27,8 @@ namespace BrambleSong.Tests
         [TestCase("숲속 빈터 2은(는) 잠겨 있어요", "숲속 빈터 2는 잠겨 있어요")]
         [TestCase("마을(으)로 가요 · 시간이 밤(으)로 흘러요", "마을로 가요 · 시간이 밤으로 흘러요")]
         [TestCase("숲속 빈터 3(으)로 가기", "숲속 빈터 3으로 가기")]
+        [TestCase("아침(이)나 낮", "아침이나 낮")]
+        [TestCase("비(이)나 안개", "비나 안개")]
         [TestCase("Lv(으)로", "Lv(으)로")]
         [TestCase("괄호 (없음)", "괄호 (없음)")]
         public void KoreanParticlesFollowTheLetterBefore(string raw, string shown)
@@ -43,6 +45,15 @@ namespace BrambleSong.Tests
             Assert.AreEqual("Start", t.Get("menu.start", Language.English));
             Assert.AreEqual("スタート", t.Get("menu.start", Language.Japanese));
             Assert.AreEqual("开始", t.Get("menu.start", Language.ChineseSimplified));
+        }
+
+        /// <summary>칸 앞뒤 빈칸은 잘리므로 \\s로 적는다: 도감 힌트가 "아침이나낮에"로 붙어 보인 버그.</summary>
+        [Test]
+        public void SpaceEscapeKeepsEdgeSpaces()
+        {
+            var t = LocalizationTable.Parse("key\tko\ten\tja\tzh\nword.or\t(이)나\\s\t\\sor\\s\tか\t或\n");
+            Assert.AreEqual("(이)나 ", t.Get("word.or", Language.Korean));
+            Assert.AreEqual(" or ", t.Get("word.or", Language.English));
         }
 
         [Test]

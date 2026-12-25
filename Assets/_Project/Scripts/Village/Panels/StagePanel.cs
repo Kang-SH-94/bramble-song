@@ -118,17 +118,43 @@ namespace BrambleSong.Village
             get
             {
                 if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return null;
-                return new[]
-                {
-                    VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("band.tab.records", "기록"), VillageText.Get("band.tab.practice", "연습"),
-                    VillageText.Get("band.tab.style", "꾸미기"), VillageText.Get("band.tab.frame", "테두리"), VillageText.Get("village.tab.building", "건물"),
-                };
+                if (tabNames == null) tabNames = new string[Pages.Length]; // 매 그리기마다 배열을 새로 만들지 않게 한 번만
+                for (int i = 0; i < Pages.Length; i++) tabNames[i] = PageName(Pages[i]);
+                return tabNames;
             }
         }
 
         private readonly FrameSection frames = new FrameSection();
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 6; } }
+        // 탭이 보여 주는 쪽. 탭 번호를 코드에 바로 쓰지 않는다: 탭을 숨기거나 순서를 바꿔도 다른 탭이 밀리지 않게.
+        private enum Page { Band, Combos, Records, Practice, Style, Frame, Building }
+
+        private static readonly Page[] Pages = BandSongStyleRules.EnabledByDefault
+            ? new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Style, Page.Frame, Page.Building }
+            : new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Frame, Page.Building };
+        private string[] tabNames;
+
+        private static string PageName(Page p)
+        {
+            switch (p)
+            {
+                case Page.Band: return VillageText.Get("band.tab.band", "악단");
+                case Page.Combos: return VillageText.Get("band.tab.combos", "궁합");
+                case Page.Records: return VillageText.Get("band.tab.records", "기록");
+                case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
+                case Page.Style: return VillageText.Get("band.tab.style", "꾸미기");
+                case Page.Frame: return VillageText.Get("band.tab.frame", "테두리");
+                default: return VillageText.Get("village.tab.building", "건물");
+            }
+        }
+
+        /// <summary>지금 보이는 쪽. 무대를 짓기 전에는 탭 없이 건물 쪽만 있다.</summary>
+        private Page Shown
+        {
+            get { return Ctx.Save.LevelOf(BuildingId.Stage) <= 0 ? Page.Building : Pages[Mathf.Clamp(Tab, 0, Pages.Length - 1)]; }
+        }
+
+        private bool ShowsBuilding { get { return Shown == Page.Building; } }
 
         public override void Open()
         {
@@ -204,7 +230,7 @@ namespace BrambleSong.Village
             concertSongLine = SongName(song) + " · " + DifficultyName(diff) + " · " + BandChart.PickedKeys(save.BandKeyPick) + keys;
             string modTag = ModifierTag(save.BandModifierPick);
             concertModLine = modTag.Length == 0 ? VillageText.Get("band.concert.no_mod", "도전 없음")
-                : VillageText.Get("band.mod.title", "도전") + ":" + modTag.Substring(2); // 앞의 " ·" 떼고 "도전: 빠르게 · 거울"
+                : VillageText.Get("band.mod.title", "도전") + ": " + modTag.Substring(3).Replace(" · ", ", "); // "도전: 거울, 놓치면 끝". 줄이 바뀔 때 가운뎃점이 줄 앞에 오지 않게 쉼표로
             bestTitle = VillageText.Get("band.concert.best", "내 최고 기록");
             var best = BandRecords.Find(save, song, diff);
             if (best != null && best.BestScore > 0)
@@ -297,7 +323,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < combos.Count && i < comboPills.Length; i++)
                 comboPills[comboPillCount++] = ComboName(combos[i]) + " +" + Mathf.RoundToInt((float)(BandRules.ComboBonus(combos[i]) * 100)) + "%";
 
-            int coins = ShepherdLevelRules.ScaleIncome(BandRules.PreviewCoins(members, combos), ShepherdLevelRules.Level(Ctx.Save)); // 공연 때 받는 값과 같게 레벨 배율을 곱한다
+            int coins = BandRecords.ExpectedCoins(save, members, combos, diff, mods); // 난이도·켠 도전·목동 레벨까지 넣은, 실제로 받을 값
             concertReason = canPlay == ConcertResult.Played ? null : ConcertReason(canPlay);
             if (check == ConcertResult.AlreadyPlayed)
             {
@@ -307,7 +333,9 @@ namespace BrambleSong.Village
             else
             {
                 rewardLine1 = VillageText.Format("band.reward.short", "오늘 보상 약 +{0}멜", coins);
-                rewardLine2 = VillageText.Get("band.reward.short2", "랭크·난이도가 높으면 더 받아요");
+                rewardLine2 = mods == 0
+                    ? VillageText.Get("band.reward.short2", "랭크·난이도가 높으면 더 받아요")
+                    : VillageText.Format("band.reward.with_mods", "도전 ×{0}까지 넣은 값이에요", BandModifiers.Multiplier(mods).ToString("0.00"));
             }
             RebuildRecords(save);
             RebuildPractice(save, song, diff);
@@ -355,11 +383,11 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return CombosHeight() * s;
-            if (Tab == 2) return RecordsHeight() * s;
-            if (Tab == 3) return PracticeHeight() * s;
-            if (Tab == 4) return StyleHeight() * s;
-            if (Tab == 5) return FrameSection.Height * s;
+            if (Shown == Page.Combos) return CombosHeight() * s;
+            if (Shown == Page.Records) return RecordsHeight() * s;
+            if (Shown == Page.Practice) return PracticeHeight() * s;
+            if (Shown == Page.Style) return StyleHeight() * s;
+            if (Shown == Page.Frame) return FrameSection.Height * s;
             return BandTabHeight() * s;
         }
 
@@ -393,11 +421,11 @@ namespace BrambleSong.Village
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
-            if (Tab == 1) { DrawCombos(r); return; }
-            if (Tab == 2) { DrawRecords(r); return; }
-            if (Tab == 3) { DrawPractice(r); return; }
-            if (Tab == 4) { DrawStyle(r); return; }
-            if (Tab == 5) { frames.Draw(r, Ctx); return; }
+            if (Shown == Page.Combos) { DrawCombos(r); return; }
+            if (Shown == Page.Records) { DrawRecords(r); return; }
+            if (Shown == Page.Practice) { DrawPractice(r); return; }
+            if (Shown == Page.Style) { DrawStyle(r); return; }
+            if (Shown == Page.Frame) { frames.Draw(r, Ctx); return; }
             DrawBand(r);
         }
 
@@ -509,7 +537,7 @@ namespace BrambleSong.Village
                 }
             }
             VillageGui.Label(new Rect(x + 10 * s, y + 44 * s, lw - 20 * s, 14 * s), modLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlumText);
+                save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlum);
 
             DrawConcertColumn(new Rect(rx, top, rw, LeftColumnH * s), playing);
         }
@@ -585,9 +613,10 @@ namespace BrambleSong.Village
             float y = c.y + 10 * s;
             VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertSongLine, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             y += 14 * s;
-            VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertModLine, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                Ctx.Save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlumText);
-            y += 18 * s;
+            // 도전을 여러 개 켜면 한 줄에 안 들어가므로 높이를 재서 아래를 내린다(이 칸은 "공연 시작" 위에 빈 자리가 넉넉하다).
+            float mh = Mathf.Max(14 * s, Hud.TextHeight(concertModLine, Hud.Style(VillageGui.BodySize, TextAnchor.UpperLeft), iw));
+            VillageGui.Wrapped(new Rect(ix, y, iw, mh), concertModLine, Ctx.Save.BandModifierPick == 0 ? VillageGui.Dim : UiSkin.RolePlum);
+            y += mh + 4 * s;
             StageGui.Divider(c.x + 6 * s, y, c.width - 12 * s);
             y += 5 * s;
             VillageGui.Label(new Rect(ix, y, iw, 14 * s), concertComboTitle, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);

@@ -43,10 +43,11 @@ namespace BrambleSong
         public static readonly Color DimOnDark = new Color32(190, 180, 158, 255);
         /// <summary>밝은 종이 위 진행 막대·점의 금빛(글이 아니라 칸을 채우는 색).</summary>
         public static readonly Color AccentFill = new Color32(226, 158, 52, 255);
-        public static readonly Color Dim = new Color32(122, 94, 68, 255);
-        public static readonly Color Accent = new Color32(150, 82, 22, 255);
+        // 연한 글(설명·제목). 얇은 글꼴이 종이색 위에서 흐려 보인다는 지적으로 같은 갈색 계열에서 밝기만 낮췄다(대비 약 4.7 → 6.6).
+        public static readonly Color Dim = new Color32(98, 72, 50, 255);
+        public static readonly Color Accent = new Color32(136, 70, 16, 255);
         public static readonly Color Selected = new Color32(250, 214, 134, 255);
-        public static readonly Color Good = new Color32(70, 118, 48, 255);
+        public static readonly Color Good = new Color32(56, 100, 38, 255);
         public static readonly Color Warn = new Color32(180, 62, 34, 255);
         public static readonly Color NoteFill = new Color32(243, 230, 202, 255);
         public static readonly Color BarEmpty = new Color32(212, 192, 158, 255);
@@ -112,7 +113,7 @@ namespace BrambleSong
         public static readonly Color RoleGoldInk = new Color32(44, 32, 20, 255);
         public static readonly Color RoleLock = new Color32(196, 190, 178, 255);      // 잠김 = 짙은 회색 + 자물쇠
         public static readonly Color RoleLockEdge = new Color32(160, 152, 138, 255);
-        public static readonly Color RoleLockText = new Color32(112, 104, 92, 255);
+        public static readonly Color RoleLockText = new Color32(86, 78, 68, 255);
         public static readonly Color RolePlum = new Color32(118, 70, 102, 255);    // 켠 도전 = 자줏빛 + 체크
         public static readonly Color RolePlumHi = new Color32(156, 100, 138, 255);
         public static readonly Color RolePlumLo = new Color32(74, 40, 64, 255);
@@ -124,7 +125,7 @@ namespace BrambleSong
         public static readonly Color RoleGoLo = new Color32(120, 46, 30, 255);
         public static readonly Color RoleGoRim = new Color32(232, 190, 104, 255);
         public static readonly Color RoleGoShadow = new Color32(16, 12, 10, 255);
-        public static readonly Color RoleTeal = new Color32(44, 112, 104, 255);   // 보조 버튼(테두리만) = 청록
+        public static readonly Color RoleTeal = new Color32(32, 92, 86, 255);   // 보조 버튼(테두리만) = 청록
         public static readonly Color RoleRange = new Color32(70, 104, 142, 255);   // 고른 구간(연습 칸)
         public static readonly Color RoleSwitchOn = new Color32(84, 128, 78, 255);
         public static readonly Color RoleSwitchOff = new Color32(196, 180, 156, 255);
@@ -173,7 +174,7 @@ namespace BrambleSong
         /// <summary>항목 고유색의 연한 종이빛 바탕. 그 위 글은 Deep을 쓴다.</summary>
         public static Color Soft(Color c) { return Color.Lerp(c, NoteFill, 0.76f); }
         /// <summary>항목 고유색을 종이 위에서 읽히게 짙게.</summary>
-        public static Color Deep(Color c) { return Color.Lerp(c, Text, 0.55f); }
+        public static Color Deep(Color c) { return Color.Lerp(c, Text, 0.68f); }
 
         /// <summary>색을 흰빛 쪽으로 a만큼(0~1) 섞는다.</summary>
         public static Color Lighten(Color c, float a) { return Color.Lerp(c, new Color(1, 1, 1, c.a), a); }
