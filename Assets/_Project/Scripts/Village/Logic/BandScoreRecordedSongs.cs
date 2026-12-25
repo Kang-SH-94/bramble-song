@@ -136,6 +136,7 @@ namespace BrambleSong.Logic
             var sc = RecordedSong("morning_star_song", "새벽별", tempo.AverageBpm, MorningStarBars);
             sc.Tempo = tempo;
             sc.Guide = BandGuideChart.Read(MorningStarGuide);
+            sc.FollowsMelody = true; // 사용자 소감: 노트가 노래의 음을 더 따라가야 한다
             FillMelodyFromGuide(sc);
             return sc;
         }

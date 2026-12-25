@@ -42,6 +42,11 @@ namespace BrambleSong.Logic
         public BandTempoMap Tempo;
         /// <summary>노래를 부르는 순간에 맞춘 치는 음(BandGuideChart). 없으면 null이고 마디 표에서 고른다. Tempo가 있는 곡에만 쓴다.</summary>
         public List<BandGuideNote> Guide;
+        /// <summary>
+        /// Guide로 만든 노트의 길을 가락의 오르내림에 맞춘다(BandMelodyLanes): 음이 오르면 오른쪽, 내리면 왼쪽, 같은 음은 같은 길.
+        /// 짧게 끄는 음도 홀드가 된다. 곡마다 켜는 까닭은 이미 쳐 본 곡의 악보를 말없이 바꾸지 않기 위해서다.
+        /// </summary>
+        public bool FollowsMelody;
         /// <summary>BandSong.HalfTime으로 넘어간다.</summary>
         public bool HalfTime;
         /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>

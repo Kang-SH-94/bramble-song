@@ -59,6 +59,50 @@ namespace BrambleSong.Tests
             }
         }
 
+        /// <summary>
+        /// 가락이 오르면 노트도 오른쪽, 내리면 왼쪽으로 간다("음에 더 비중을 둬서 맞춰야" 소감. 그전에는 열 번 중 여섯 번 남짓만 맞았다).
+        /// </summary>
+        [Test]
+        public void LanesFollowTheMelody()
+        {
+            var song = BandSongBook.Get(BandSongId.MorningStar);
+            var guide = BandScoreBook.Get(BandSongId.MorningStar).Guide;
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                int moved = 0, sameWay = 0, prevMidi = 0, prevLane = 0;
+                double prevAt = -9;
+                foreach (var n in Chart((BandDifficulty)d))
+                {
+                    if (n.Part != BandPart.Melody) continue;
+                    double at = n.Step * song.StepSeconds;
+                    int midi = 0;
+                    double near = 99;
+                    foreach (var g in guide)
+                        if (Math.Abs(g.Seconds - at) < near) { near = Math.Abs(g.Seconds - at); midi = g.Midi; }
+                    if (at - prevAt < BandMelodyLanes.PhraseRestSeconds && midi != prevMidi)
+                    {
+                        moved++;
+                        if (midi > prevMidi == n.Lane > prevLane && n.Lane != prevLane) sameWay++;
+                    }
+                    prevAt = at; prevMidi = midi; prevLane = n.Lane;
+                }
+                Assert.Greater(moved, 80, (BandDifficulty)d + "");
+                Assert.Greater(sameWay / (double)moved, 0.9, (BandDifficulty)d + " 가락과 같은 쪽으로 간 비율");
+            }
+        }
+
+        /// <summary>길게 끄는 음은 누르고 있는 노트가 된다(쉬움은 홀드가 없다).</summary>
+        [Test]
+        public void LongNotesAreHeld()
+        {
+            for (int d = 1; d < BandChart.DifficultyCount; d++)
+            {
+                int holds = 0;
+                foreach (var n in Chart((BandDifficulty)d)) if (n.HoldSteps > 0) holds++;
+                Assert.Greater(holds, 20, (BandDifficulty)d + "");
+            }
+        }
+
         /// <summary>별고양이(밤)와 이끼양(맑은 아침)이 함께 무대에 서면 열린다. 하나만으로는 안 열린다.</summary>
         [Test]
         public void OpensWhenNightAndMorningShareTheStage()
