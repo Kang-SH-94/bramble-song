@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·벨벳 셔플·첫 무대·도토리 숨바꼭질·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·벨벳 셔플·첫 무대·도토리 숨바꼭질·돌림노래·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -162,6 +162,19 @@ namespace BrambleSong.Logic
         {
             var sc = RecordedSong("acorn_hide_seek_song", "도토리 숨바꼭질", 114, AcornHideSeekBars);
             sc.SixteenthSwing = 0.555;
+            sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
+            return sc;
+        }
+
+        /// <summary>
+        /// "돌림노래" 노래판 (113마디 ≈ 209초, 약 130 BPM). 혼자 흥얼거린 노래가 옆 사람, 옆 마을로 번져 끝에는 모두가 부르는 포크 록. 한목소리 궁합으로 여는 법과 기록은 그대로다.
+        /// 녹음이 128에서 131까지 조금씩 빨라져서, 소리는 받은 그대로 두고 마디 시각 표(BandTempoMap)로 노트가 노래를 따라간다.
+        /// </summary>
+        public static BandScore RoundSinging()
+        {
+            var tempo = new BandTempoMap(RoundSingingBarSeconds);
+            var sc = RecordedSong("round_singing", "돌림노래", tempo.AverageBpm, RoundSingingBars);
+            sc.Tempo = tempo;
             sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
             return sc;
         }
