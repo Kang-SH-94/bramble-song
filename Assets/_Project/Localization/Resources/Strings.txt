@@ -897,6 +897,11 @@ key.play	악기 꺼내기	Play	楽器を出す	拿出乐器
 key.inspect	살피기·줍기	Search / pick up	調べる・拾う	查看/拾取
 key.lower	넣기	Put away	しまう	收起
 habitat.prompt.play	악기 꺼내기	Take out instrument	楽器を出す	拿出乐器
+habitat.prompt.play.trail	흔적에 연주하기	Play to the tracks	足あとに演奏する	对痕迹演奏
+habitat.prompt.play.lost	길 잃은 라비에게 연주하기	Play to the lost Labi	迷子のラビに演奏する	为迷路的拉比演奏
+habitat.prompt.play.firefly	반딧불에게 연주하기	Play to the fireflies	ホタルに演奏する	为萤火虫演奏
+habitat.prompt.play.herd	라비 무리에게 연주하기	Play to the herd	ラビの群れに演奏する	为拉比群演奏
+habitat.prompt.play.labi	숨은 라비 부르기	Call the hidden Labi	隠れたラビを呼ぶ	呼唤藏着的拉比
 habitat.prompt.bush	덤불 살피기	Search the bush	茂みを調べる	查看灌木
 habitat.prompt.bush.water	물가 살피기	Search the water	水辺を調べる	查看水边
 habitat.prompt.bush.branch	나뭇가지 살피기	Search the branches	枝を調べる	查看树枝
@@ -992,9 +997,9 @@ event.lost.wait	너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해
 event.lost.home_learned	{0} 둥지로 돌아갔어요! 좋아하는 소리: {1} (도감에 적음)	The {0} is home! It likes the {1} (noted in guide).	{0}が巣に帰った！好きな音：{1}（図鑑に記録）	{0}回巢了！喜欢的声音：{1}（已记入图鉴）
 event.lost.home	{0} 둥지 덤불로 돌아갔어요! 고마움의 선물을 두고 갔어요.	The {0} is back in its home bush! It left a thank-you gift.	{0}が巣の茂みに帰りました！お礼の贈り物を置いていきました。	{0}回到了巢穴草丛！留下了谢礼。
 event.lost.home_mark	둥지	Home	巣	家
-event.firefly.appear	희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?	Faint fireflies are gathered here. What if you play them all four phrases?	かすかなホタルが集まっています。4つの調べを全部聞かせたら？	这里聚着微弱的萤火虫。把四种旋律都演奏给它们听会怎样？
-event.firefly.same	이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요.	They already glowed for that one. Play a different phrase.	この調べにはもう光りました。別の調べを聞かせよう。	这段旋律已经亮过了。换一段旋律吧。
-event.firefly.done	반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요.	All the fireflies light up the habitat! Bushes hiding Labi rustle wherever you are.	ホタルが全部灯り、すみかを照らします！ラビが隠れた茂みがどこからでも揺れて見えます。	萤火虫全部亮起，照亮了栖息地！藏着拉比的草丛在哪里都看得见晃动。
+event.firefly.appear	반딧불이 모여 있어요. 네 가락을 모두 들려주면 숨은 라비가 있는 곳을 알려 줘요.	Fireflies are gathered here. Play them all four phrases and they will show you where Labi are hiding.	ホタルが集まっています。4つの調べを全部聞かせると、ラビの隠れ場所を教えてくれます。	这里聚着萤火虫。把四种旋律都演奏给它们听，它们会告诉你拉比藏在哪里。
+event.firefly.done_none	반딧불이 모두 켜졌어요! 지금 이곳에는 숨은 라비가 없어요.	All the fireflies are glowing! No Labi are hiding here right now.	ホタルが全部灯りました！今ここに隠れているラビはいません。	萤火虫全部亮起来了！现在这里没有藏着的拉比。
+event.firefly.done	반딧불이 숨은 라비가 있는 덤불로 날아가요! 따라가 봐요.	The fireflies are flying to bushes where Labi hide! Follow them.	ホタルがラビの隠れた茂みへ飛んでいきます！ついて行こう。	萤火虫飞向藏着拉比的草丛了！跟过去看看吧。
 gate.need.boulder_push	무거운 바위예요. 힘이 {0} 이상이거나 미는 재주가 있는 동료가 있으면 밀 수 있어요.	A heavy boulder. A companion with strength {0} or more, or a knack for pushing, can move it.	重い岩です。力が{0}以上か、押すのが得意な仲間がいれば動かせます。	一块沉重的岩石。力量{0}或以上、或擅长推东西的同伴能推动它。
 gate.boulder.best	지금 데려온 동료 중 가장 센 힘은 {0}이에요.	Your strongest companion here has strength {0}.	今連れている仲間でいちばん強い力は{0}です。	现在带着的同伴中最大的力量是{0}。
 neighbor.bori.story.0	예전엔 저녁마다 마을 마당에서 연주회가 열렸어. 그 무대, 우리 아버지가 지은 거야.	Every evening there used to be a concert in the square. My father built that stage.	昔は毎晩、村の広場で演奏会があったんだ。あの舞台は親父が建てたのさ。	以前每天傍晚，村里广场都有演奏会。那座舞台是我父亲搭的。
@@ -1407,8 +1412,7 @@ play.stone_fail	노래하는 돌: 실패, 돌이 조용해졌어요	Singing ston
 play.stone_wrong	노래하는 돌: 가락이 달라요	Singing stone: different tune	歌う石：節が違う	歌唱之石：旋律不对
 play.stone_step	노래하는 돌 {0}/{1}	Singing stone {0}/{1}	歌う石 {0}/{1}	歌唱之石 {0}/{1}
 play.stone_ok	노래하는 돌: 성공!	Singing stone: success!	歌う石：成功！	歌唱之石：成功！
-play.firefly_same	반딧불: 이미 들려준 가락이에요	Fireflies: already heard that tune	ホタル：もう聞かせた節	萤火虫：这段已经听过了
-play.firefly_step	반딧불 {0}/{1}	Fireflies {0}/{1}	ホタル {0}/{1}	萤火虫 {0}/{1}
+play.firefly_left	반딧불 {0}/{1} · 남은 키 {2}	Fireflies {0}/{1} · Keys left {2}	ホタル {0}/{1} · 残りのキー {2}	萤火虫 {0}/{1} · 剩余按键 {2}
 play.firefly_ok	반딧불 합창: 성공!	Firefly choir: success!	ホタルの合唱：成功！	萤火虫合唱：成功！
 play.herd_fav	무리: 좋아하는 가락이에요!	Herd: their favorite tune!	群れ：好きな節だ！	兽群：喜欢的旋律！
 play.herd	무리: 귀를 기울여요	Herd: they're listening	群れ：耳を傾けている	兽群：在倾听

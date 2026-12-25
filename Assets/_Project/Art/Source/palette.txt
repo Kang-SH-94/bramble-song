@@ -61,4 +61,7 @@ rain #b8d4e8a0
 fogA #dfe4e670
 fogB #dfe4e638
 glow #e8f4b0ff
+glowMid #d4ec6cff
+glowA #d8f07038
+glowB #e0f48078
 shadow #1f3a3260

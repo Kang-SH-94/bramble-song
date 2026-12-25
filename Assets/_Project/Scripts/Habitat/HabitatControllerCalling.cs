@@ -47,6 +47,20 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>동료가 연주에 반응해도 되는지: 들어 줄 다른 것(라비·흔적·사건·막힌 자리·악보 곡 등)이 가까이 없을 때만.</summary>
+        public bool CompanionsReact
+        {
+            get
+            {
+                Vector2 p = Player.transform.position;
+                bool busy = DuetGate != null || SongWatch.HasValue || (Call != null && Call.Active)
+                    || (Events != null && Events.StoneBusy) || (Fierce != null && Fierce.Aware && !Fierce.Tamed)
+                    || (Gates != null && Gates.Nearest(p) != null)
+                    || (save.KnownSongs.Count > 0 && (Extras.NearPole(p) || (!Exits.SideOpened && Exits.SideNear(p, SideSongRange) != null)));
+                return CompanionMusicRules.Reacts(PlayTargetAt(p, out _), busy);
+            }
+        }
+
         /// <summary>부름 키가 부르기로 쓰이는 때인지. 사나운 라비가 덤비는 동안은 같은 키가 응원이다.</summary>
         private bool CanCall
         {
