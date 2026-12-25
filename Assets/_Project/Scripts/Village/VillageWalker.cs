@@ -40,6 +40,7 @@ namespace BrambleSong.Village
             decor = decorItems;
             body = GetComponent<SpriteRenderer>();
             ReloadFrames();
+            BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
             ResetTrail();
         }
 

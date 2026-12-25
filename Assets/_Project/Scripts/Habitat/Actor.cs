@@ -157,6 +157,8 @@ namespace BrambleSong
             BrambleSong.Art.StarLabiSparkle.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             // 이름에 맞는 동작 이펙트(걷기·공격 때만). 이펙트가 없는 종이나 목동이면 null.
             a.motionFx = BrambleSong.Art.RabiMotionFx.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
+            // 발 닿는 그림자와 발을 가리는 풀. 이쪽이 그림자를 맡으면 옛 타원 그림자는 끈다.
+            if (BrambleSong.Art.GroundBlend.Attach(a.body, go.transform)) a.shadow.enabled = false;
             return a;
         }
 

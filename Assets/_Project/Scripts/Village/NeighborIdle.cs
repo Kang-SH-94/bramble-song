@@ -21,6 +21,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < frames.Length; i++) frames[i] = SpriteRegistry.Frame(key, "idle", i);
             body.sprite = frames[0];
             body.flipX = faceLeft;
+            BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
             animTime = offset;
         }
 

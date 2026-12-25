@@ -336,7 +336,11 @@ namespace BrambleSong
                 || (Phase == HabitatPhase.Result && !AskingJoin);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
 
+            // 발밑 땅(풀·흙길)은 라비·목동을 만들기 전에 정해 둔다(GroundBlend가 붙을 때 읽는다).
+            BrambleSong.Art.GroundBlend.Ground = FootGroundMap.ForHabitat(Habitat);
             HabitatWorld.Build(transform, Habitat, layout);
+            BrambleSong.Art.GrassTufts.Create(transform, BrambleSong.Art.GroundBlend.Ground, new Rect(0, 0, HabitatCatalog.Width, HabitatCatalog.Height),
+                (int)habitatId * 8 + Habitat.Zone, BrambleSong.Art.GrassTufts.HabitatSortRise, (x, y) => FootGrassRules.HabitatFree(Habitat, layout, x, y));
             Gates = HabitatGates.Create(transform, Habitat, save);
             Exits = HabitatExits.Create(transform, Habitat);
             Extras = HabitatZoneExtras.Create(transform, Habitat, save);

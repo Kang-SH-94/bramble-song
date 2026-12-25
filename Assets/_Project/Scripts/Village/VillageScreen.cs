@@ -141,7 +141,12 @@ namespace BrambleSong.Village
             }
             decor = cachedDecor;
             solidDecor = cachedSolid;
+            // 발밑 땅(풀·흙길)은 이웃·라비·목동을 세우기 전에 정해 둔다(GroundBlend가 붙을 때 읽는다).
+            Art.GroundBlend.Ground = FootGroundMap.ForVillage();
             BuildStatic();
+            Art.GrassTufts.Create(transform, Art.GroundBlend.Ground,
+                new Rect(-VillageLayout.HalfWidth, -VillageLayout.HalfHeight, VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2),
+                VillageDecor.VillageSeed, 0f, (x, y) => !VillageLayout.IsProtected(x, y) && !VillageLayout.IsBlocked(x, y, 0.4f, solidDecor));
             RebuildDynamic();
             letter.Place(); // 이야기 도중에 들어오면 소소는 처음부터 그 자리에 서 있다
             SpawnPlayer();
@@ -423,6 +428,7 @@ namespace BrambleSong.Village
                 narae = sr.gameObject;
                 // 옆모습 그림은 오른쪽을 본다: 나래 왼쪽에 서서 나래를 바라본다.
                 naraeFriend = Place("monster." + NaraeSongRules.FriendLabi + ".idle.0", NaraeSongRules.FriendX, NaraeSongRules.FriendY, OrderStanding).gameObject;
+                Art.GroundBlend.Attach(naraeFriend.GetComponent<SpriteRenderer>(), naraeFriend.transform); // 발밑 그림자와 풀
             }
             else
             {
