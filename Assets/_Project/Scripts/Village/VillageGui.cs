@@ -306,6 +306,15 @@ namespace BrambleSong.Village
             return GUI.Button(new Rect(x, y, right - x, 16 * s), GUIContent.none, ClickStyle());
         }
 
+        /// <summary>키 그림 칸 + 동작 글을 왼쪽 끝 x부터 그린다(안내만, 누르지 않는다). 다음 안내를 놓을 x를 돌려준다.</summary>
+        public static float KeyHintLeft(float x, float y, string key, string action)
+        {
+            float s = S;
+            float w = TextWidth(key) + 8 * s + 4 * s + TextWidth(action);
+            if (Event.current.type == EventType.Repaint) KeyHintRight(x + w, y, key, action);
+            return x + w + 8 * s;
+        }
+
         /// <summary>잠긴 회색 판자 위 글(흐리되 읽혀야 한다).</summary>
         private static readonly Color PlankOffText = new Color32(236, 232, 224, 255);
 

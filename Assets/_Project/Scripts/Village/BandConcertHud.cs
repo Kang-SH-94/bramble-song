@@ -295,13 +295,12 @@ namespace BrambleSong.Village
             float speed = (float)((judgeY - lanes.y) / concert.ApproachSeconds);
             if (beat > 0)
             {
-                double first = System.Math.Ceiling((now - 0.3) / beat) * beat;
-                for (double bt = first; ; bt += beat)
+                for (long bi = (long)System.Math.Ceiling(concert.BeatAt(now - 0.3)); ; bi++)
                 {
+                    double bt = concert.BeatTime(bi);
                     float y = judgeY - (float)((bt - now) * speed);
                     if (y < lanes.y) break;
                     if (y > judgeY) continue;
-                    int bi = (int)System.Math.Round(bt / beat);
                     bool bar = ((bi % 4) + 4) % 4 == 0;
                     UiSkin.Fill(new Rect(lanes.x, Mathf.Round(y), lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.14f : 0.05f));
                 }
@@ -353,7 +352,7 @@ namespace BrambleSong.Village
             }
 
             // 카운트다운 4·3·2·1: 박마다 하나씩(박 소리와 같은 시계, BandCountIn).
-            int left = BandCountIn.Left(now, concert.StartTime, beat);
+            int left = BandCountIn.Left(now, concert.StartTime, concert.CountBeatSeconds);
             if (left > 0)
                 UiSkin.OutlinedLabel(new Rect(lanes.x - 20 * s, lanes.y + lanes.height * 0.3f, lanes.width + 40 * s, 40 * s), CountDigits[left], Hud.Style(36, TextAnchor.MiddleCenter, true), UiSkin.AccentOnDark, s);
             else if (now < concert.StartTime)

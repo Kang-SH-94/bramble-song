@@ -614,7 +614,8 @@ namespace BrambleSong.Village
                 // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
-                if (PlayInput.Back || PlayInput.Interact) ClosePanel();
+                if (PlayInput.Back || PlayInput.Interact) { ClosePanel(); return; }
+                if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
             }
 
@@ -1123,7 +1124,8 @@ namespace BrambleSong.Village
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
                 float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
-                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 30 * s : 36 * s), tw, 22 * s);
+                // 창이 열려 있으면 화면 맨 아래 끝에 붙인다: 조금만 올라와도 창 아래 키 안내 줄(연습 탭의 옮기기·듣기 키)을 가린다.
+                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 23 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
                 Hud.Label(tr, currentToast, st);
             }

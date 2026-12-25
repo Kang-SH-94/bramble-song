@@ -310,7 +310,10 @@ tutorial.once.fierce	사나운 라비가 알아챘어요!\n@Cheer 응원 연주\
 tutorial.once.calm_failed	라비가 놀라 달아났어요. 오늘은 이 라비를 다시 못 만나요.\n@Sneak 살금살금 다가가요\n뛰면 경계가 빨리 차요. 누른 채 걸으면 천천히 차요.\n@Rhythm 박자를 놓치지 마요\n틀리거나 놓치면 경계가 올라가요.	The Labi got scared and ran off. You won't see it again today.\n@Sneak Sneak up\nRunning fills its alert fast. Hold this while walking to fill it slowly.\n@Rhythm Stay on the beat\nWrong or missed answers raise its alert.	ラビが驚いて逃げました。今日はもうこのラビに会えません。\n@Sneak そっと近づく\n走ると警戒がすぐたまります。押しながら歩くとゆっくりたまります。\n@Rhythm 拍を外さない\n間違えたり外したりすると警戒が上がります。	拉比受惊跑掉了。今天见不到它了。\n@Sneak 悄悄靠近\n跑步会让警戒很快涨满。按住它走路会慢慢涨。\n@Rhythm 别错过节拍\n答错或漏掉都会让警戒上升。
 tutorial.once.village	건물마다 하는 일이 달라요.\n@Interact 건물 앞에서 창 열기\n건물 창에서 짓기, 레벨 올리기, 만들기를 해요.\n@- 재료는 서식지에서 모아요\n레벨을 올리면 새 악기와 시설이 열려요.	Each building does something different.\n@Interact Open a building\nBuild, upgrade and craft in each building's window.\n@- Gather materials in the wild\nUpgrades unlock new instruments and facilities.	建物ごとに役目が違います。\n@Interact 建物の前で開く\n建物の画面で建てる・レベル上げ・作るができます。\n@- 材料は生息地で集める\nレベルを上げると新しい楽器や施設が開きます。	每座建筑的用途不同。\n@Interact 在建筑前打开\n在建筑界面里建造、升级、制作。\n@- 材料在栖息地收集\n升级后会解锁新乐器和设施。
 tutorial.once.herd	라비 무리가 서식지를 지나가요.\n@Sneak 살금살금 다가가요\n뛰면 놀라 달아나요. 살금살금 걸으면 경계가 천천히 올라요.\n@Instrument 악기를 꺼내요\n무리가 점선 원 안에 들어와야 가락이 들려요.	A herd of Labi is passing through.\n@Sneak Sneak up\nRunning scares them off. Sneaking keeps their alert rising slowly.\n@Instrument Take out your instrument\nThe herd must be inside the dotted circle to hear you.	ラビの群れが生息地を通っていきます。\n@Sneak そっと近づく\n走ると驚いて逃げます。そっと歩くと警戒がゆっくり上がります。\n@Instrument 楽器を出す\n群れが点線の円の中に入らないと旋律が届きません。	一群拉比正穿过栖息地。\n@Sneak 悄悄靠近\n跑步会吓跑它们。悄悄走，警戒会慢慢上升。\n@Instrument 拿出乐器\n群体要进入虚线圈内才能听到旋律。
-village.dev.gift	[개발용] +{0}멜, 재료 +{1}	[Dev] +{0} Mel, materials +{1}	[開発用] +{0}メル、材料 +{1}	[开发用] +{0}梅尔，材料 +{1}
+village.dev.gift	[개발용] +{0}멜, 재료 +{1}, 실타래 +{2}, 목장 부품	[Dev] +{0} Mel, materials +{1}, thread +{2}, ranch parts	[開発用] +{0}メル、材料 +{1}、糸 +{2}、牧場の部品	[开发用] +{0}梅尔，材料 +{1}，线团 +{2}，牧场部件
+village.dev.songs	[개발용] 공연곡을 모두 열었어요	[Dev] All concert songs unlocked	[開発用] 公演曲をすべて開きました	[开发用] 演出曲已全部解锁
+village.dev.songs_done	[개발용] 공연곡이 이미 모두 열려 있어요	[Dev] All concert songs are already unlocked	[開発用] 公演曲はもうすべて開いています	[开发用] 演出曲已经全部解锁了
+village.dev.daily	[개발용] 오늘 한 공연·저녁 연주·의뢰·상인 거래를 다시 할 수 있어요	[Dev] Today's concert, serenade, requests and trades can be done again	[開発用] 今日の公演・夕べの演奏・依頼・商人の取引をもう一度できます	[开发用] 今天的演出、傍晚演奏、委托和商人交易可以再做一次
 # 핵심 놀이: 서식지, 지도, 악기 알아보기, 달래기, 결과창, 괴물·서식지 이름
 map.title	{0}일째 · {1} · {2}멜	Day {0} · {1} · {2} Mel	{0}日目 · {1} · メル {2}	第{0}天 · {1} · 梅尔 {2}
 map.day_over	오늘은 밤까지 다 다녀왔어요.	You've visited until night today.	今日は夜まで回りました。	今天已经走到夜晚了。
@@ -708,7 +711,7 @@ dev.bandtest.auto	자동 연주	Auto play	自動演奏	自动演奏
 dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.helpers	도움과 도전	Help & challenges	補助とチャレンジ	辅助与挑战
 dev.bandtest.empty	비어 있음	Empty	空き	空
-dev.bandtest.combos	궁합	Combos	相性	搭配
+dev.bandtest.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 dev.bandtest.no_combo	없음	None	なし	无
 calm.ready_help	라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the Labi, then start when ready. Esc to stop	ラビの情報を見て、準備ができたら始めます。Escでやめる	看看拉比信息，准备好就开始。Esc停止
 calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
@@ -1058,7 +1061,7 @@ building.stage.effect.1	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽�
 building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 band.tab.band	악단	Band	楽団	乐团
-band.tab.combos	궁합	Combos	相性	搭配
+band.tab.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 band.tab.records	기록	Records	記録	记录
 band.tab.practice	연습	Practice	練習	练习
 band.tab.style	꾸미기	Customize	アレンジ	编排
@@ -1132,7 +1135,7 @@ band.special.neon	별빛 숲의 불빛	Starlit Lights	星明かりの森の灯	�
 band.special.flute	숲의 낮과 밤	Forest Day and Night	森の昼と夜	森林的昼与夜
 band.special.harp	샘가의 물소리	Sounds of the Spring	泉の水音	泉边水声
 band.special.morningstar	밤과 아침 사이	Night Meets Morning	夜と朝のあいだ	黑夜与清晨之间
-band.special.found	특별 궁합 {0}/{1}	Special combos {0}/{1}	特別な相性 {0}/{1}	特别组合 {0}/{1}
+band.special.found	특별 합주 보너스 {0}/{1}	Special ensembles {0}/{1}	特別な合奏ボーナス {0}/{1}	特别合奏加成 {0}/{1}
 band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
 band.special.firefly.riddle	단서: 밤에 같은 빛을 내는 두 라비	Clue: two Labi that glow with the same light at night	ヒント: 夜に同じ光を放つ二匹のラビ	线索：夜里发出同样光芒的两只拉比
 band.special.cave.riddle	단서: 동굴을 지키는 라비와, 그 라비가 믿는 친구	Clue: the cave's guardian and the friend it trusts	ヒント: 洞窟を守るラビと、そのラビが信じる友	线索：守护洞窟的拉比和它信任的朋友
@@ -1144,19 +1147,19 @@ band.special.neon.riddle	단서: 별빛 숲에서 등이 반짝이는 라비와,
 band.special.flute.riddle	단서: 아침 이슬을 마시는 겁쟁이와, 안개 낀 밤의 큰 눈	Clue: a shy sipper of morning dew and big eyes in a foggy night	ヒント: 朝露を飲む怖がりと、霧の夜の大きな目	线索：喝晨露的胆小鬼和雾夜里的大眼睛
 band.special.harp.riddle	단서: 비 오는 아침 돌 위의 느림보와, 갈대를 문 헤엄꾼	Clue: a slow crawler on rainy morning stones and a swimmer with a reed	ヒント: 雨の朝の石の上ののんびり屋と、葦をくわえた泳ぎ手	线索：雨天清晨石头上的慢性子，和叼着芦苇的游泳好手
 band.special.morningstar.riddle	단서: 별 주근깨가 난 밤의 고양이와, 맑은 아침의 푹신한 털	Clue: a star-freckled night cat and soft wool on a clear morning	ヒント: 星のそばかすの夜の猫と、晴れた朝のふわふわの毛	线索：长着星星雀斑的夜猫，和晴朗早晨的蓬松绒毛
-village.jam.special	처음 듣는 곡이에요! 무대 창 궁합 탭에 특별 궁합 단서가 남았어요	A song you've never heard! A special combo clue was added to the Combos tab.	初めて聴く曲です! 舞台の相性タブに特別な相性のヒントが残りました	从没听过的曲子！舞台的组合页留下了特别组合的线索
-band.toast.new_special	특별 궁합을 이뤘어요: {0}	Special combo formed: {0}	特別な相性が生まれました: {0}	达成特别组合：{0}
+village.jam.special	처음 듣는 곡이에요! 무대 창 합주 보너스 탭에 단서가 남았어요	A song you've never heard! A clue was added to the Ensemble bonus tab.	初めて聴く曲です! 舞台の合奏ボーナスタブにヒントが残りました	从没听过的曲子！舞台的合奏加成页留下了线索
+band.toast.new_special	특별 합주 보너스를 이뤘어요: {0}	Special ensemble formed: {0}	特別な合奏ボーナス達成: {0}	达成特别合奏加成：{0}
 band.part.rhythm	리듬	Rhythm	リズム	节奏
 band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声
 band.part.melody	주선율	Melody	主旋律	主旋律
 band.part.sparkle	반짝이	Sparkle	きらめき	闪光
-band.combo.found	찾은 궁합 {0}/{1}	Combos found {0}/{1}	見つけた相性 {0}/{1}	已发现搭配 {0}/{1}
+band.combo.found	찾은 합주 보너스 {0}/{1}	Ensemble bonuses found {0}/{1}	見つけた合奏ボーナス {0}/{1}	已发现合奏加成 {0}/{1}
 band.combo.jam_hint	목장 합주에서 들었어요: {0}	Heard at a ranch jam: {0}	牧場の合奏で聴いた: {0}	在牧场合奏中听到：{0}
 band.combo.jam_more	{0} 외 {1}	{0} +{1} more	{0} ほか{1}	{0} 等{1}只
 village.jam.start	목장 라비들이 모여 합주를 시작했어요 · {0}	The ranch Labi gathered for a jam · {0}	牧場のラビたちが集まって合奏を始めた · {0}	牧场的拉比们聚在一起开始合奏 · {0}
 village.jam.members	연주: {0}	Playing: {0}	演奏: {0}	演奏：{0}
-village.jam.hint	잘 어울렸어요! 무대 창 궁합 탭에 힌트가 남았어요: {0}	What harmony! A hint was added to the Stage combos tab: {0}	よく合っていた！ステージの相性タブにヒントが残った: {0}	配合得真好！舞台搭配页留下了提示：{0}
+village.jam.hint	잘 어울렸어요! 무대 창 합주 보너스 탭에 힌트가 남았어요: {0}	What harmony! A hint was added to the Ensemble bonus tab: {0}	よく合っていた！舞台の合奏ボーナスタブにヒントが残った: {0}	配合得真好！舞台合奏加成页留下了提示：{0}
 village.jam.good	잘 어울렸어요: {0}	They sounded great together: {0}	よく合っていた: {0}	配合得真好：{0}
 village.jam.plain	합주가 끝났어요. 오늘은 어울림이 없었어요	The jam ended. No combos clicked today	合奏が終わった。今日は相性が合わなかった	合奏结束了。今天没有形成搭配
 village.jam.too_few	목장에 라비가 둘 이상 있어야 합주해요	A jam needs at least two Labi in the ranch	合奏には牧場にラビが2匹以上必要	牧场里至少要有两只拉比才能合奏
@@ -1181,7 +1184,7 @@ band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three o
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
 band.toast.song_energy	목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})	The ranch Labi feel inspired by the song (Song energy +{0})	牧場のラビたちが歌で元気になりました(歌の力 +{0})	牧场的拉比听了歌充满干劲(歌之力 +{0})
-band.toast.new_combo	새 궁합을 찾았어요: {0}	New combo found: {0}	新しい相性を見つけた: {0}	发现新搭配: {0}
+band.toast.new_combo	새 합주 보너스를 찾았어요: {0}	New ensemble bonus: {0}	新しい合奏ボーナス: {0}	发现新合奏加成: {0}
 band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
 band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了
 band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステージにラビを立てましょう	让拉比上台吧
@@ -1237,7 +1240,7 @@ band.weekly.pick	이 곡으로 맞추기	Set up this song	この曲に合わせ�
 band.weekly.done	이번 주 공연 의뢰 성공! +{0}멜, 송곳니 +{1}	Weekly request cleared! +{0} Mel, Fang +{1}	今週の依頼成功!+{0}メル、牙+{1}	本周委托成功!+{0}梅尔,獠牙+{1}
 band.weekly.cond.rank	조건: {0} 이상	Goal: {0} or better	条件:{0}以上	条件:{0}以上
 band.weekly.cond.without	조건: {0} 파트 없이 A 이상	Goal: A or better without {0}	条件:{0}パートなしでA以上	条件:不用{0}声部达到A以上
-band.weekly.cond.combo	조건: 궁합 '{0}'을 이루고 A 이상	Goal: A or better with combo '{0}'	条件:相性「{0}」でA以上	条件:达成搭配「{0}」并A以上
+band.weekly.cond.combo	조건: 합주 보너스 '{0}' 이루고 A 이상	Goal: A or better with '{0}' bonus	条件:合奏ボーナス「{0}」でA以上	条件:以合奏加成「{0}」获A以上
 band.weekly.cond.mod	조건: 도전 '{0}'을 켜고 A 이상	Goal: A or better with '{0}' on	条件:チャレンジ「{0}」でA以上	条件:开启挑战「{0}」并A以上
 band.weekly.cond.full	조건: 풀 콤보	Goal: Full combo	条件:フルコンボ	条件:全连
 band.records.title	곡별 최고 랭크 (★ 풀 콤보)	Best rank per song (★ full combo)	曲ごとの最高ランク(★フルコンボ)	各曲最高评级(★全连)
@@ -1302,17 +1305,17 @@ find.labi.put	{0}번 자리에 세우기	Put on seat {0}	{0}番の席に立て�
 find.labi.move	{0}번 자리로 옮기기	Move to seat {0}	{0}番の席へ移す	移到{0}号座位
 find.labi.off	무대에서 내리기	Take off stage	ステージから下ろす	下台
 find.labi.done	다 골랐어요	Done	選び終わった	选好了
-find.labi.gain	세우면 생기는 궁합	You would gain	増える相性	会获得的搭配
-find.labi.lose	세우면 사라지는 궁합	You would lose	消える相性	会失去的搭配
-find.labi.same	궁합은 그대로예요	Combos stay the same	相性は変わりません	搭配不变
+find.labi.gain	세우면 생기는 합주 보너스	Bonuses you would gain	増える合奏ボーナス	会获得的合奏加成
+find.labi.lose	세우면 사라지는 합주 보너스	Bonuses you would lose	消える合奏ボーナス	会失去的合奏加成
+find.labi.same	합주 보너스는 그대로예요	Ensemble bonuses stay the same	合奏ボーナスは変わりません	合奏加成不变
 find.sing.hint	이름, 사는 곳, 기분으로 찾아요	Name, habitat or mood	名前・生息地・気分で探す	按名字、栖息地或心情查找
 find.sing.mood	라비 기분	Labi's mood	ラビの気分	拉比的心情
 find.sing.play	이 노래 쳐 보기	Play this song	この曲を演奏する	演奏这首歌
 band.concert.no_mod	도전 없음	No challenges	チャレンジなし	无挑战
 band.concert.best	내 최고 기록	My best	自己ベスト	我的最佳
-band.concert.combo	지금 궁합	Combos now	今の相性	当前组合
+band.concert.combo	지금 합주 보너스	Ensemble bonus now	今の合奏ボーナス	当前合奏加成
 band.concert.no_combo	없어요 · 파트를 섞어 세워 봐요	None · try mixing parts	なし · パートを混ぜてみよう	无 · 试试混搭声部
-band.combo.list	궁합 목록	All combos	相性一覧	组合列表
+band.combo.list	합주 보너스 목록	All ensemble bonuses	合奏ボーナス一覧	合奏加成列表
 band.combo.active	지금 켜짐	Active	発動中	生效中
 band.best.score	{0}점 · {1}	{0} pts · {1}	{0}点 · {1}	{0}分 · {1}
 band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最大コンボ {0} · {1}回	最大连击 {0} · {1}次
@@ -1322,24 +1325,26 @@ band.reward.short	오늘 보상 약 +{0}멜	Today's reward ~+{0} Mel	今日の�
 band.reward.with_mods	도전 ×{0}까지 넣은 값이에요	Includes challenges ×{0}	チャレンジ ×{0} 込み	已含挑战 ×{0}
 band.reward.short2	랭크·난이도가 높으면 더 받아요	Higher rank & level pay more	ランク・難易度が高いほど多い	评级难度越高越多
 band.board.score	{0}점	{0} pts	{0}点	{0}分
-band.practice.help2	곡에서 어려운 부분만 골라 되풀이해 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, over and over. No score or reward	曲の難しい所だけ選んでくり返し練習。点数と報酬はありません	只挑歌里难的部分反复练。没有分数和奖励
 band.practice.step_song	연습할 곡	Song	練習する曲	练习曲目
 band.practice.step_part	연습할 부분	Part to practice	練習する部分	练习部分
-band.practice.part_help	곡을 {0}칸으로 나눴어요. 한 칸을 누르면 그 칸만, 다른 칸을 또 누르면 그 사이를 모두 연습해요	The song is split into {0} blocks. Click one for just it, then another for all between	曲を{0}マスに分けました。1マス押すとそこだけ、もう1マス押すとその間を練習	歌曲分成{0}格。点一格只练这格，再点另一格就练两格之间
 band.practice.from_mark	여기부터	From	ここから	从这里
 band.practice.to_mark	여기까지	To	ここまで	到这里
-band.practice.only_mark	이 칸만	Just this	このマスだけ	只练这格
-band.practice.picked	{0}~{1}번 칸을 연습해요 (곡 {2}칸 중 {3}칸)	Practicing blocks {0}–{1} ({3} of {2})	{0}〜{1}マスを練習({2}マス中{3}マス)	练习第{0}~{1}格(共{2}格中{3}格)
-band.practice.picked_one	{0}번 칸만 연습해요 (곡 {1}칸 중)	Practicing block {0} only (of {1})	{0}マスだけ練習({1}マス中)	只练第{0}格(共{1}格)
 band.practice.whole	곡 전체	Whole song	曲全体	整首
 band.practice.step_speed	노트 속도	Note speed	ノーツの速さ	音符速度
-band.practice.speed_note	악단 탭의 노트 속도와 같은 값이에요	Same setting as in the Band tab	楽団タブのノーツの速さと同じです	与乐团页的音符速度相同
-band.practice.step_after	다 치고 나면	When it ends	弾き終わったら	弹完之后
+band.practice.step_after	다 치고 나면 · 점수와 보상은 없어요	When it ends · No score or reward	弾き終わったら · 点数と報酬なし	弹完之后 · 没有分数和奖励
 band.practice.again	처음부터 다시	Again	もう一度	从头再来
 band.practice.once	한 번만	Once	一回だけ	只一次
-band.practice.again_note	다시 하는 중에는 Esc로 멈춰요	Press Esc to stop repeating	繰り返し中はEscで止まる	重复时按Esc停止
-band.practice.calib_hint	소리와 박자가 어긋나 들리면	If sound and beat feel off	音と拍がずれて聞こえたら	如果声音和节拍对不上
 band.practice.calib_button	박자 맞추기	Sync beat	拍を合わせる	校准节拍
+band.practice.listen	고른 부분 듣기	Listen	選んだ所を聞く	试听所选部分
+band.practice.from	처음	Start	始め	开头
+band.practice.to	끝	End	終わり	结尾
+band.practice.length	{0}초 · 노트 {1}개	{0}s · {1} notes	{0}秒 · ノーツ{1}個	{0}秒 · {1}个音符
+band.practice.bar_help	막대를 누르면 거기서부터 들려요. 손잡이를 끌어 처음과 끝을 정하고, 아래 단추로 0.1초까지 다듬어요	Click the bar to listen from there. Drag the handles to set the start and end, then fine-tune to 0.1 seconds below	バーを押すとそこから聞けます。つまみを動かして始めと終わりを決め、下のボタンで0.1秒まで調整します	点击长条就从那里开始播放。拖动把手决定开头和结尾，再用下面的按钮细调到0.1秒
+band.practice.no_notes	이 부분에는 칠 노트가 없어요. 부분을 넓히거나 옮겨 보세요	No notes in this part. Make it longer or move it	この部分には弾くノーツがありません。広げるか動かしてみてください	这一段没有音符。请拉长或移动一下
+band.practice.loading	노래를 불러오는 중이에요…	Loading the song…	曲を読み込み中…	正在载入歌曲…
+band.practice.key_pick	처음·끝 고르기	Start / End	始め・終わり	选开头或结尾
+band.practice.key_nudge	0.1초씩 옮기기	Move 0.1s	0.1秒ずつ動かす	每次移动0.1秒
+band.practice.key_listen	듣기·멈추기	Listen / Stop	聞く・止める	播放或停止
 band.style.on_short	반주 켬	Backing on	伴奏オン	伴奏开
 band.style.parts	파트	Parts	パート	声部
 band.mod.none	켜면 보상이 늘고, S 이상이면 금빛 기운 알을 얻을 수 있어요	More reward, plus a golden egg chance at S or better	チャレンジで報酬アップ、S以上で金色の卵がもらえるかも	开启挑战奖励增加，S以上可能得到金色之蛋
@@ -1825,14 +1830,16 @@ journal.past	지나온 이야기	The story so far	これまでの話	走过的�
 journal.new_done	새 소식	News	新しい知らせ	新消息
 journal.new	새 단서	New clue	新しい手がかり	新线索
 journal.pin	화면에 띄우기	Show on screen	画面に表示	显示在画面上
-journal.pinned	화면에 띄움	On screen	表示中	正在显示
+journal.unpin	화면에서 내리기	Hide from screen	画面から消す	从画面上收起
+journal.pinned	화면에 떠 있어요	Shown on screen	画面に表示中	正在画面上显示
 journal.from	{0}에게 들음	Heard from {0}	{0}から聞いた	听{0}说的
 journal.count	{0} / {1}	{0} / {1}	{0} / {1}	{0} / {1}
 journal.empty.going	아직 이어지는 이야기가 없어요. 마을 이웃에게 말을 걸어 소문을 들어 봐요	No ongoing stories yet. Talk to your neighbors and listen for rumors	まだ続いているお話はありません。村の人に話しかけて、うわさを聞いてみよう	还没有进行中的故事。去和村里的邻居聊聊，听听传闻吧
 journal.empty.done	아직 끝낸 이야기가 없어요	No finished stories yet	まだおわった話はありません	还没有完成的故事
 journal.key.pick	고르기	Select	えらぶ	选择
 journal.key.tab	탭	Tab	タブ	标签
-journal.key.pin	띄우기·내리기	Show / hide	表示・非表示	显示／隐藏
+journal.key.pin	띄우기	Show	表示	显示
+journal.key.unpin	내리기	Hide	非表示	隐藏
 journal.key.close	닫기	Close	閉じる	关闭
 quest.storm.past.0	폭풍 속에서 노래하는 새의 소문을 들었어요	Heard of a bird that sings in storms	嵐の中で歌う鳥のうわさを聞いた	听说了在暴风雨中歌唱的鸟
 quest.storm.past.1	큰 새의 깃털을 모두 모았어요	Gathered all the great feathers	大きな羽根をすべて集めた	集齐了大鸟的羽毛

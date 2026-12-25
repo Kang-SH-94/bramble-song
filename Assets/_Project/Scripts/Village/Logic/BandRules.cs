@@ -14,7 +14,8 @@ namespace BrambleSong.Logic
     public enum BandPart { Rhythm = 0, Bass = 1, Harmony = 2, Melody = 3, Sparkle = 4 }
 
     /// <summary>
-    /// 궁합(편성 보너스). 저장(찾은 궁합 목록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.
+    /// 궁합(편성 보너스). 화면에서는 "합주 보너스"라고 부른다("궁합"이 무슨 뜻인지 모르겠다는 사용자 지적). 코드 주석의 궁합 = 화면의 합주 보너스.
+    /// 저장(찾은 궁합 목록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.
     /// </summary>
     public enum BandCombo
     {
@@ -294,6 +295,15 @@ namespace BrambleSong.Logic
             for (int i = 0; i < save.BandSeats.Count; i++)
                 if (save.BandSeats[i] != 0 && save.FindMonster(save.BandSeats[i]) != null) return ConcertResult.Played;
             return ConcertResult.NoMembers;
+        }
+
+        /// <summary>
+        /// 연습할 수 있는지. 무대에 라비가 없어도 된다: 연습은 점수도 보상도 없고 노트를 익히는 일이라 라비가 필요 없다(사용자 지적).
+        /// </summary>
+        public static ConcertResult CanPractice(SaveData save, BandSongId song)
+        {
+            var r = CanPlay(save, song);
+            return r == ConcertResult.NoMembers ? ConcertResult.Played : r;
         }
 
         /// <summary>
