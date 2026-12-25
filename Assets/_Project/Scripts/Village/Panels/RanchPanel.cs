@@ -17,6 +17,8 @@ namespace BrambleSong.Village
         private const double LullabyStep = 0.32;
 
         private readonly BuildingSection building;
+        private readonly WorkSection work;
+        private const int TabWork = 1, TabBuilding = 2;
         // 괴물 줄 글자는 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private readonly List<string> rowTexts = new List<string>();
         private readonly List<string> moodTexts = new List<string>();
@@ -64,6 +66,7 @@ namespace BrambleSong.Village
         public RanchPanel(VillageContext ctx) : base(ctx)
         {
             building = new BuildingSection(ctx, BuildingId.Ranch);
+            work = new WorkSection(ctx);
         }
 
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
@@ -84,7 +87,7 @@ namespace BrambleSong.Village
 
         protected override string[] Tabs
         {
-            get { return new[] { VillageText.Get("village.tab.monsters", "라비"), VillageText.Get("village.tab.building", "건물") }; }
+            get { return new[] { VillageText.Get("village.tab.monsters", "라비"), VillageText.Get("ranch.work.tab", "일 맡기기"), VillageText.Get("village.tab.building", "건물") }; }
         }
 
         public override void Open()
@@ -92,6 +95,7 @@ namespace BrambleSong.Village
             base.Open();
             grown.Clear();
             levelJinglePending = false;
+            work.Open();
             version++;
         }
 
@@ -105,7 +109,8 @@ namespace BrambleSong.Village
 
         protected override float ContentHeight(float width)
         {
-            if (Tab == 1) return building.Height;
+            if (Tab == TabBuilding) return building.Height;
+            if (Tab == TabWork) return work.Height;
             // 저녁 연주 칸은 목장에 괴물이 있을 때만 그린다(빈 목장 창에 빈 자리가 남지 않게 DrawContent와 같이 판단).
             float serenade = Ctx.Save.Ranch.Count > 0 ? (SerenadeH + 4) * VillageGui.S : 0;
             return 26 * VillageGui.S + serenade + Mathf.Max(1, Ctx.Save.Ranch.Count) * RowHeight;
@@ -241,7 +246,8 @@ namespace BrambleSong.Village
 
         protected override void DrawContent(Rect r)
         {
-            if (Tab == 1) { building.Draw(r); return; }
+            if (Tab == TabBuilding) { building.Draw(r); return; }
+            if (Tab == TabWork) { work.Draw(r); return; }
             Rebuild();
             float s = VillageGui.S;
             var save = Ctx.Save;
