@@ -19,6 +19,29 @@ namespace BrambleSong.Tests
             Assert.IsTrue(new SettingsData().NoteHitSound, "처음에는 켜져 있다");
         }
 
+        /// <summary>
+        /// 처음 옵션 값에서 맞힘 소리가 녹음 곡에 묻히지 않는다(테스터: 노트를 쳐도 소리가 안 난다).
+        /// 예전에는 맞힘 소리가 곡 평균보다 10dB쯤 작았다.
+        /// </summary>
+        [TestCase(SoundKeys.BandHit)]
+        [TestCase(SoundKeys.BandHitPerfect)]
+        public void BandHitTapIsHeardOverRecordedSongs(string key)
+        {
+            const double songMeanDb = -18.4; // SongRecordings 녹음 곡들의 평균 크기(ffmpeg volumedetect로 잰 -17.3~-19.4)
+            RenderedSound tap = null;
+            foreach (var e in SoundBank.All()) if (e.Key == key) tap = e.Render();
+            Assert.IsNotNull(tap);
+            int n = SoundMath.SampleRate / 10 * tap.Channels; // 귀에 "탁"으로 들리는 앞 0.1초
+            double sum = 0;
+            for (int i = 0; i < n; i++) sum += tap.Samples[i] * tap.Samples[i];
+            var options = new SettingsData();
+            double tapDb = Db(System.Math.Sqrt(sum / n)) + Db(SettingsRules.VolumeToGain(options.SfxVolume)) + Db(BandHitSound.TapVolume);
+            double songDb = songMeanDb + Db(SettingsRules.VolumeToGain(options.MusicVolume));
+            Assert.GreaterOrEqual(tapDb, songDb - 3, "맞힘 소리가 곡에 묻힌다");
+        }
+
+        private static double Db(double gain) { return 20 * System.Math.Log10(gain); }
+
         [Test]
         public void EarlyHitWaitsForTheBeat()
         {

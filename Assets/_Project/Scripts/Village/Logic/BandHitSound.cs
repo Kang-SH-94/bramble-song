@@ -11,6 +11,9 @@ namespace BrambleSong.Logic
         /// <summary>늦게 친 음이라도 이만큼(초)은 울린다(아주 짧으면 소리가 안 들린다).</summary>
         public const double MinLength = 0.05;
 
+        /// <summary>완성곡에서 맞힘 "탁" 소리 크기(0~1). 절반으로 두면 노래에 묻혀 안 들린다.</summary>
+        public const float TapVolume = 1f;
+
         /// <summary>울릴 시각(소리 시계). noteAt = 그 음의 박 자리, now = 지금.</summary>
         public static double When(double noteAt, double now)
         {

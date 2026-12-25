@@ -93,13 +93,13 @@ namespace BrambleSong.Logic.Sound
             {
                 Fx.Knock(b, 0, 620, 0.9f, 51);
                 Fx.Noise(b, 0, 0.015, 3200, 2600, 1.2, 0.35f, 0.0005, 52);
-            }, 0.12, 0.04f, 0.3f);
+            }, 0.12, 0.04f, 0.45f); // 0.3이면 녹음 곡(노래)에 묻혀 안 들렸다(12-26 테스터)
             yield return Custom(SoundKeys.BandHitPerfect, b =>
             {
                 Fx.Knock(b, 0, 620, 0.9f, 53);
                 Fx.Noise(b, 0, 0.015, 3200, 2600, 1.2, 0.35f, 0.0005, 54);
                 Fx.Noise(b, 0.01, 0.09, 9000, 7000, 2.5, 0.22f, 0.004, 55); // 아주 작은 "찰랑" 반짝임
-            }, 0.15, 0.1f, 0.32f);
+            }, 0.15, 0.1f, 0.48f);
             // 공연 놓침 소리: 놓쳤는데 아무 소리가 없어 이상하다는 소감. 음 높이가 흐린 낮은 "툭"이라 화음과 안 부딪히고, 작게 낸다.
             yield return Custom(SoundKeys.BandMiss, b =>
             {

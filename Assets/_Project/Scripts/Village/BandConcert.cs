@@ -29,7 +29,7 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("플레이어가 맞힌 음의 가장 작은 크기(0~1). 여린 음 노트도 친 소리가 들리게")] private float hitMinVolume = 0.75f;
         [SerializeField, Tooltip("완성곡 갈래 소리 크기(0~1). 갈래 다섯이 더해져 미리듣기 곡 크기가 된다")] private float stemVolume = 1f;
         [SerializeField, Tooltip("노트를 놓치면 내는 낮은 \"툭\" 소리 크기(0~1). 한 프레임에 여럿 놓쳐도 한 번만")] private float missVolume = 0.35f;
-        [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡은 이미 다 울리므로 내가 쳤다는 손맛만 더한다")] private float hitTapVolume = 0.5f;
+        [SerializeField, Tooltip("완성곡에서 노트를 맞히면 내는 짧은 \"탁\" 소리 크기(0~1). 곡보다 작으면 노래에 묻혀 안 들린다(BandHitTapIsHeardOverRecordedSongs)")] private float hitTapVolume = BandHitSound.TapVolume;
         [SerializeField, Tooltip("완성곡에서 노트를 놓치면 그 파트 갈래를 이 배율로 줄인다(0 = 아예 빠짐). 다시 맞히면 돌아온다. 0.2는 곡이 너무 작아진다는 소감")] private float stemMissLevel = 0.55f;
 
         public Phase State { get; private set; }
