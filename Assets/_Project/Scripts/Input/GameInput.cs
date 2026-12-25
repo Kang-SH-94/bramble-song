@@ -76,6 +76,9 @@ namespace BrambleSong.Controls
         /// <summary>동료 정보 창(기본 C). 서식지에서 함께 다니는 동료를 본다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
         public static InputAction Party { get; private set; }
+        /// <summary>라비 도감(기본 B). 마을·지도·서식지 어디서나 같은 키다. 서식지의 Q는 악기 바꾸기라 따로 두었다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
+        public static InputAction Dex { get; private set; }
         /// <summary>이야기 수첩(기본 N). 마을과 서식지에서 이어지는 이야기(퀘스트)를 본다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
         public static InputAction Journal { get; private set; }
@@ -193,6 +196,7 @@ namespace BrambleSong.Controls
             Map = Gameplay.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             // C(동료 정보 창)도 WASD에 손을 둔 채 닿고, 리듬 키·Q·E·R·M과 겹치지 않는다.
             Party = Gameplay.AddAction("Party", InputActionType.Button, "<Keyboard>/c");
+            Dex = Gameplay.AddAction("Dex", InputActionType.Button, "<Keyboard>/b");
             // N(이야기 수첩, Note)은 지도(M) 바로 옆이라 같이 외우기 쉽고, 리듬 키·이동 키와 겹치지 않는다.
             Journal = Gameplay.AddAction("Journal", InputActionType.Button, "<Keyboard>/n");
             Music = Gameplay.AddAction("Music", InputActionType.Button, "<Keyboard>/p");
@@ -235,6 +239,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(CallSong, 0, "action.call_song"));
             RebindSlots.Add(new RebindSlot(Map, 0, "action.map"));
             RebindSlots.Add(new RebindSlot(Party, 0, "action.party"));
+            RebindSlots.Add(new RebindSlot(Dex, 0, "action.dex"));
             RebindSlots.Add(new RebindSlot(GoHome, 0, "action.go_home"));
             RebindSlots.Add(new RebindSlot(Journal, 0, "action.journal"));
             RebindSlots.Add(new RebindSlot(Music, 0, "action.music"));
