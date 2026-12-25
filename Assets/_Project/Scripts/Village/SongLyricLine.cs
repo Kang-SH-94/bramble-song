@@ -3,6 +3,7 @@
 // 붙이는 곳: 없음 (보통 C# 클래스). 공연 화면(BandConcertHud)과 무대 창(StagePanel)이 하나씩 들고 OnGUI에서 Draw를 부른다.
 // 왜 Hud.Label을 바로 안 쓰나: 게임 언어가 한국어여도 일본어·중국어 노래의 가사를 보여 준다. 그 노래 말의 글꼴로 그려야 글자가 안 깨진다.
 // 곡 고르기 창의 미리 듣기에는 자막을 넣지 않는다(사용자 결정).
+// 공연창 새 화면은 무대 그림 위라 부른 쪽이 종이 칸을 깐다: 칸 없이 작은 글만 띄우니 화려한 그림에 묻혀 자막이 없는 줄 알았다(테스트 소감).
 // 성능: 글자 모양은 배율·언어·맞춤이 바뀔 때만 만들고, 글은 읽어 둔 것을 그대로 쓴다(매 프레임 새 메모리 없음).
 using BrambleSong.Core;
 using BrambleSong.Localization;
@@ -25,19 +26,21 @@ namespace BrambleSong.Village
         private int styleSize;
         private Language originalLanguage, translatedLanguage;
 
-        /// <summary>종이 칸 없이 그림 위에 바로 그리는지(밝은 글 + 어두운 테). 공연창 새 화면이 쓴다.</summary>
-        private readonly bool overPicture;
-
-        public SongLyricLine(TextAnchor anchor = TextAnchor.MiddleCenter, bool overPicture = false)
+        public SongLyricLine(TextAnchor anchor = TextAnchor.MiddleCenter)
         {
             this.anchor = anchor;
-            this.overPicture = overPicture;
         }
 
         /// <summary>이 노래에 번역 줄까지 두 줄을 보여 주는지. 칸 높이를 정하는 화면이 미리 묻는다(줄마다 칸이 들썩이지 않게 곡 전체로 정한다).</summary>
         public static bool TwoLines(SongLyrics lyrics)
         {
             return lyrics != null && GameSettings.ShowLyrics && GameSettings.ShowLyricTranslation && lyrics.NeedsTranslation(Loc.Current);
+        }
+
+        /// <summary>지금 보여 줄 가사가 있는지. 가사 뒤에 칸을 까는 화면이 Draw 전에 묻는다.</summary>
+        public static bool Showing(SongLyrics lyrics, double seconds)
+        {
+            return lyrics != null && GameSettings.ShowLyrics && lyrics.IndexAt(seconds) >= 0;
         }
 
         /// <summary>
@@ -52,7 +55,7 @@ namespace BrambleSong.Village
             if (Event.current.type != EventType.Repaint) return true;
             RefreshStyles(lyrics.Language);
             float alpha = Mathf.Clamp01((float)(seconds - lyrics.Start(i) + SongLyrics.LeadSeconds) / FadeSeconds);
-            var ink = overPicture ? UiSkin.TextOnDark : UiSkin.Text;
+            var ink = UiSkin.Text;
             ink.a *= alpha;
             if (!TwoLines(lyrics))
             {
@@ -60,7 +63,7 @@ namespace BrambleSong.Village
                 return true;
             }
             float line = TwoLineHeight / 2 * Hud.UiScale, top = box.center.y - line;
-            var dim = overPicture ? UiSkin.AccentOnDark : UiSkin.Dim;
+            var dim = UiSkin.Dim;
             dim.a *= alpha;
             Line(new Rect(box.x, top, box.width, line), lyrics.Text(i), original, ink);
             Line(new Rect(box.x, top + line, box.width, line), lyrics.TextIn(i, Loc.Current), translated, dim);
@@ -69,9 +72,7 @@ namespace BrambleSong.Village
 
         private void Line(Rect r, string text, GUIStyle style, Color ink)
         {
-            // 나타나는 동안 테까지 여덟 번 겹쳐 그리면 진하게 튀어 보인다: 거의 다 나타난 뒤에 테를 두른다.
-            if (overPicture && ink.a > 0.9f) UiSkin.OutlinedLabel(r, text, style, ink, Hud.UiScale * 0.5f);
-            else UiSkin.Label(r, text, style, ink);
+            UiSkin.Label(r, text, style, ink);
         }
 
         private void RefreshStyles(Language song)
