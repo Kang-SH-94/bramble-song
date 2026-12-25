@@ -70,6 +70,8 @@ options.audio_offset.test	박자 맞춰 보기	Calibrate	タイミング調整	�
 options.audio_offset.help	눈을 감고 소리만 듣고 박에 맞춰 [{0}]를 16번 누르세요. 가운데 값으로 맞춰 줘요	Close your eyes and press [{0}] on each beat you hear, 16 times	目を閉じて音だけを聞き、拍に合わせて[{0}]を16回押してください	闭上眼睛只听声音，跟着节拍按 [{0}] 16 次
 options.audio_offset.result	권장 값 {0} ms. [{1}] 적용	Suggested {0} ms. [{1}] Apply	おすすめ {0} ms。[{1}] 適用	建议 {0} ms。[{1}] 应用
 options.screen_shake	화면 흔들림	Screen Shake	画面の揺れ	画面震动
+options.concert_fx	화려한 공연 효과	Flashy Concert Effects	華やかな演奏効果	华丽演出效果
+options.concert_fx.note	노트를 맞히면 꽃과 빛이 터져요. 끄면 무대 그림과 노트만 남아요	Flowers and light burst on hits. Off keeps only the stage and notes	花と光がはじけます。オフでは舞台とノートだけになります	击中音符时花与光会绽放。关闭后只保留舞台和音符
 options.lightning	번개 빛	Lightning Glow	稲光	闪电光
 options.lightning.note	폭풍 때 화면이 부드럽게 밝아져요. 끄면 비바람과 천둥만 남아요	Soft glow during storms. Off keeps rain and thunder	嵐のときのやわらかい光。オフでも雨と雷の音は残ります	暴风雨时画面会柔和变亮。关闭后只保留风雨和雷声
 options.language	언어	Language	言語	语言
@@ -571,6 +573,27 @@ calm.alert	경계	Alert	警戒	警戒
 calm.combo	콤보 {0}	Combo {0}	コンボ {0}	连击 {0}
 calm.harmony	어울림 ×1.5	Harmony ×1.5	ハーモニー ×1.5	和鸣 ×1.5
 calm.bpm	BPM	BPM	BPM	BPM
+band.hud.harmony	하모니 타임!	Harmony Time!	ハーモニータイム！	和谐时刻！
+band.hud.score	점수	Score	スコア	分数
+band.tab.frame	테두리	Frames	フレーム	边框
+frame.help	공연창과 테이밍창에 두르는 테두리예요. 노트와 판정은 그대로예요	Frames for concerts and taming. Notes and timing stay the same	演奏とテイミングのフレームです。ノートと判定は変わりません	用于演出和驯服画面的边框。音符与判定不变
+frame.wearing	두르는 중	In use	使用中	使用中
+frame.msg.pick	눌러서 둘러 봐요. 가진 테두리는 바로 바뀌어요	Tap to preview. Owned frames switch right away	押すと試せます。持っているフレームはすぐ変わります	点击可预览。已拥有的边框会立即更换
+frame.msg.quest	둘러 보는 중이에요. 퀘스트를 마치면 받아요	Previewing. Finish the quest to get it	お試し中です。クエストを終えるともらえます	预览中。完成任务即可获得
+frame.msg.try	둘러 보는 중이에요. 마음에 들면 사요	Previewing. Buy it if you like it	お試し中です。気に入ったら買えます	预览中。喜欢就买下吧
+frame.msg.short	멜이 모자라요	Not enough Mel	メルが足りません	梅尔不足
+frame.buy	{0}멜로 사기	Buy for {0} Mel	{0}メルで買う	花{0}梅尔购买
+frame.toast.bought	새 테두리를 둘렀어요: {0} (-{1}멜)	New frame on: {0} (-{1} Mel)	新しいフレームにしました: {0} (-{1}メル)	换上了新边框：{0}（-{1}梅尔）
+frame.toast.quest	새 테두리를 받았어요: {0}. 무대 창에서 갈아입어요	New frame: {0}. Change it at the stage	新しいフレームをもらいました: {0}。舞台で変えられます	获得新边框：{0}。可在舞台窗口更换
+frame.name.0	오페라 극장	Opera House	オペラ劇場	歌剧院
+frame.name.1	달의 궁전	Moon Palace	月の宮殿	月之宫殿
+frame.name.2	별의 천문대	Star Observatory	星の天文台	星之天文台
+frame.name.3	에메랄드 재즈	Emerald Jazz	エメラルドジャズ	绿宝石爵士
+frame.name.4	나전칠기	Mother-of-Pearl	らでん漆器	贝光漆器
+frame.name.5	오로라 수정	Aurora Crystal	オーロラ水晶	极光水晶
+frame.quest.1	퀘스트: 별보다 크게	Quest: Louder Than Stars	クエスト: 星よりも大きく	任务：比星星更响亮
+frame.quest.2	퀘스트: 별이 떨어지는 밤	Quest: The Night Stars Fall	クエスト: 星が落ちる夜	任务：星星坠落之夜
+frame.quest.4	퀘스트: 부치지 못한 편지	Quest: The Unsent Letter	クエスト: 出せなかった手紙	任务：没能寄出的信
 calm.combo_label	콤보	Combo	コンボ	连击
 calm.countin	박자를 들어요. 노트가 선에 닿을 때 눌러요.	Listen to the beat. Press when a note reaches the line.	リズムを聞いて。ノートが線に届いたら押します。	先听节拍。音符碰到线时按键。
 calm.help	처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기	The first two notes are practice. Harmony from combo 8! Esc to stop	最初の二音は練習です。コンボ8からハーモニー！Escでやめる	前两个音是练习。连击8开始和鸣！Esc停止

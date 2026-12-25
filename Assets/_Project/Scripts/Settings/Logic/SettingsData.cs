@@ -45,6 +45,9 @@ namespace BrambleSong.Logic
         /// <summary>폭풍 때 번개 빛(약하게 밝아짐). 끄면 천둥과 비바람만 남는다 (작업 규칙 10번: 끌 수 있어야 한다). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
         public bool LightningFlash = true;
 
+        /// <summary>공연창의 화려한 효과(날리는 꽃·별, 퍼지는 빛, 흔들리는 조명). 끄면 노트와 무대 그림만 남는다 (작업 규칙 10번: 끌 수 있어야 한다). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool ShowConcertFx = true;
+
         /// <summary>튜토리얼 안내를 보일지. 끄면 남은 단계를 건너뛴다 (옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다).</summary>
         public bool ShowTutorial = true;
 

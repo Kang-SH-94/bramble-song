@@ -124,18 +124,21 @@ namespace BrambleSong.Village
                 return new[]
                 {
                     VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("band.tab.records", "기록"), VillageText.Get("band.tab.practice", "연습"),
-                    VillageText.Get("band.tab.style", "꾸미기"), VillageText.Get("village.tab.building", "건물"),
+                    VillageText.Get("band.tab.style", "꾸미기"), VillageText.Get("band.tab.frame", "테두리"), VillageText.Get("village.tab.building", "건물"),
                 };
             }
         }
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 5; } }
+        private readonly FrameSection frames = new FrameSection();
+
+        private bool ShowsBuilding { get { return Tabs == null || Tab == 6; } }
 
         public override void Open()
         {
             base.Open();
             stamp = int.MinValue;
             openedAt = Time.unscaledTime;
+            frames.Open();
             BandRules.Normalize(Ctx.Save);
         }
 
@@ -143,6 +146,7 @@ namespace BrambleSong.Village
         public override void OnClosed()
         {
             if (player != null && player.Playing) player.Stop();
+            frames.Close();
             PictureCache.ReleaseAll(); // 곡·라비 큰 그림은 창을 닫으면 메모리에서 내린다
         }
 
@@ -369,6 +373,7 @@ namespace BrambleSong.Village
             if (Tab == 2) return RecordsHeight() * s;
             if (Tab == 3) return PracticeHeight() * s;
             if (Tab == 4) return StyleHeight() * s;
+            if (Tab == 5) return FrameSection.Height * s;
             return BandTabHeight() * s;
         }
 
@@ -406,6 +411,7 @@ namespace BrambleSong.Village
             if (Tab == 2) { DrawRecords(r); return; }
             if (Tab == 3) { DrawPractice(r); return; }
             if (Tab == 4) { DrawStyle(r); return; }
+            if (Tab == 5) { frames.Draw(r, Ctx); return; }
             DrawBand(r);
         }
 

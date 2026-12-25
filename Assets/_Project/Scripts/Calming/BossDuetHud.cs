@@ -345,8 +345,10 @@ namespace BrambleSong
             float cw = ConcertCardWidth * s;
             var stage = new Rect(view.xMax - cw - 10 * s, view.y + 38 * s, cw, ConcertStageHeight * s);
             DrawStage(c, stage, s, now);
-            var duet = new Rect(view.x + 10 * s, view.yMax - (DuetHeight + 10) * s, cw, DuetHeight * s);
-            var card = new Rect(view.x + 10 * s, duet.y - (BossCardHeight + 6) * s, cw, BossCardHeight * s);
+            // 누운 노트 길(새 공연 화면)은 아래가 넓어 왼쪽 아래 칸과 겹친다: 곡 이름 칸 바로 아래부터 위에서 내려 쌓는다.
+            float cardTop = BandSceneRules.Enabled ? view.y + 44 * s : view.yMax - (DuetHeight + 10 + BossCardHeight + 6) * s;
+            var card = new Rect(view.x + 10 * s, cardTop, cw, BossCardHeight * s);
+            var duet = new Rect(view.x + 10 * s, card.yMax + 6 * s, cw, DuetHeight * s);
             DrawBossCard(c, card, s);
             DrawDuetCard(c, duet, s, now);
         }

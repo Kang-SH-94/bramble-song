@@ -45,9 +45,17 @@ namespace BrambleSong
         public void Draw(BandConcert c, Rect view, float s, int hits, int need, float lightning)
         {
             if (sky == null || c.State != BandConcert.Phase.Playing) return;
-            var lanes = BandConcertHud.LanesRect(c, view, s);
-            float left = CalmCabinet.OuterLeft(lanes, s) - CabinetGap * s, right = CalmCabinet.OuterRight(lanes, s) + CabinetGap * s;
-            float y = view.y + (BandStageWindows.TopY + BandConcertHud.LyricExtra(c)) * s, h = BandStageWindows.WindowHeight * s;
+            float y = view.y + (BandStageWindows.TopY + (BandSceneRules.Enabled ? 8 : BandConcertHud.LyricExtra(c))) * s, h = BandStageWindows.WindowHeight * s; // 새 화면은 위 칸이 조금 두껍다
+            float left, right;
+            if (BandSceneRules.Enabled) BandSceneHud.SideLimits(c, view, y + h + 50 * s, out left, out right); // 누운 길은 아래로 갈수록 넓다: 창 아래 끝에서 잰다
+            else
+            {
+                var lanes = BandConcertHud.LanesRect(c, view, s);
+                left = CalmCabinet.OuterLeft(lanes, s);
+                right = CalmCabinet.OuterRight(lanes, s);
+            }
+            left -= CabinetGap * s;
+            right += CabinetGap * s;
             double t = c.SongTime;
             double age = t - c.SeatLastSound[0];
             // 곡이 갈수록 비바람이 거세진다. 마지막에 마음을 다 얻으면 창 하늘이 개기 시작한다.

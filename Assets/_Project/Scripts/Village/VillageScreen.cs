@@ -562,6 +562,14 @@ namespace BrambleSong.Village
         // 자고 일어난 아침의 소식 창(수입·물어 온 재료·알에서 나온 라비)
         private readonly MorningReportWindow morning = new MorningReportWindow();
 
+        private void TellNewFrame(GameRoot root)
+        {
+            var got = RhythmFrameRules.TakeNews(root.Save);
+            if (!got.HasValue) return;
+            Toast(VillageText.Format("frame.toast.quest", "새 테두리를 받았어요: {0}. 무대 창에서 갈아입어요", VillageText.Get(RhythmFrameRules.NameKey(got.Value), got.Value.ToString())));
+            root.StoreSave();
+        }
+
         private void Update()
         {
             var root = GameRoot.Instance;
@@ -599,6 +607,9 @@ namespace BrambleSong.Village
 
             // 편지 이야기에서 저절로 이어지는 장면(자고 난 밤, 며칠 뒤 벚꽃). 밤 장면은 아침 소식 창보다 먼저 보인다.
             if (letter.TryAuto(morning.IsOpen)) return;
+
+            // 퀘스트를 마쳐 받은 노트 길 테두리를 한 번 알린다(퀘스트마다 끝나는 코드가 달라 여기 한 곳에서 본다)
+            if (!morning.IsOpen) TellNewFrame(root);
 
             // 아침 소식 창: 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다.
             if (morning.IsOpen)

@@ -217,6 +217,12 @@ namespace BrambleSong.Logic
         public int OutfitShirt;
         /// <summary>옷장이 생기기 전 받은 수집 기록의 실타래를 채웠는지(WardrobeRules.InitFromProgress). 0 = 아직.</summary>
         public int WardrobeVersion;
+        /// <summary>멜로 산 리듬 화면 테두리(RhythmFrame 숫자). 퀘스트로 받는 것은 퀘스트 칸을 보므로 적지 않는다. 비어 있으면 Migrate가 채운다.</summary>
+        public List<int> OwnedFrames = new List<int>();
+        /// <summary>두른 테두리(RhythmFrame 숫자, 0 = 오페라 극장). 버전을 올리지 않는 덧붙임 칸.</summary>
+        public int FrameWorn;
+        /// <summary>퀘스트로 받았다고 알린 테두리(RhythmFrameRules.TakeNews). 같은 알림을 두 번 띄우지 않는다.</summary>
+        public List<int> FramesTold = new List<int>();
         /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
         public List<int> NeighborHearts = new List<int>();
         /// <summary>들은 이웃 사연(NeighborRules.StoryIndex: 이웃 번호 × 3 + 사연 번호). 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
@@ -425,6 +431,8 @@ namespace BrambleSong.Logic
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.OwnedOutfits == null) data.OwnedOutfits = new List<int>();
+            if (data.OwnedFrames == null) data.OwnedFrames = new List<int>();
+            if (data.FramesTold == null) data.FramesTold = new List<int>();
             if (data.OwnedTools == null) data.OwnedTools = new List<int>();
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.HeardNeighborStories == null) data.HeardNeighborStories = new List<int>();
