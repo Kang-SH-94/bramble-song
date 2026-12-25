@@ -57,7 +57,8 @@ namespace BrambleSong.Logic
             if ((area & OutfitArea.Head) != 0 && max >= 78 && hue > (max < 130 ? 36f : 27f) && hue < 50f && sat > 0.36f) return (int)OutfitPart.Hat;
             if ((area & OutfitArea.Body) != 0)
             {
-                if ((hue > 340f || hue < 10f) && sat > 0.72f) return (int)OutfitPart.Scarf;
+                // 목도리 가장자리는 피부·웃옷·햇빛과 섞여 덜 진하고 조금 노랗다. 빼면 색을 바꿔도 빨간 테가 남는다(배낭 가죽은 색상 15도 이상이라 안 걸린다)
+                if ((hue > 335f || hue < 13.5f) && sat > 0.56f) return (int)OutfitPart.Scarf;
                 if (hue > 41f && hue < 82f && sat > 0.40f && max < 165) return (int)OutfitPart.Shirt;
             }
             return -1;
