@@ -212,6 +212,13 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
+                LabelKey = "options.call",
+                Value = () => Loc.Get(Data.CallToggle ? "options.call.toggle" : "options.call.hold"),
+                Step = d => { Data.CallToggle = !Data.CallToggle; Commit(); },
+                NoteKey = "options.call.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.tutorial",
                 Value = () => Data.ShowTutorial ? onText : offText,
                 Step = d => { Data.ShowTutorial = !Data.ShowTutorial; Commit(); },

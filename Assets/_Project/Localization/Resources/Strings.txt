@@ -271,6 +271,10 @@ options.lyrics	노래 가사	Song Lyrics	歌詞表示	显示歌词
 options.lyrics.note	공연과 미리 듣기에서 지금 부르는 가사를 한 줄씩 보여 줘요	Shows the line being sung during concerts and previews	公演と試聴で、いま歌っている歌詞を一行ずつ表示します	在演出和试听时逐行显示正在唱的歌词
 options.lyrictrans	가사 번역	Lyric Translation	歌詞の翻訳	歌词翻译
 options.lyrictrans.note	노래가 다른 언어일 때 지금 언어로 옮긴 가사를 아래에 함께 보여 줘요	Shows a translation below when a song is in another language	曲が別の言語のとき、翻訳した歌詞を下に表示します	歌曲为其他语言时，在下方显示翻译后的歌词
+options.call	라비 부르기	Calling Labi	ラビを呼ぶ	呼唤拉比
+options.call.hold	꾹 누르기	Hold	長押し	按住
+options.call.toggle	한 번 눌러 켜고 끄기	Press On/Off	押して切り替え	按一下开关
+options.call.note	켜면 손을 떼도 이어져요. 느낌표가 뜨면 한 번 더 눌러 꺼요	Once on, it keeps playing. Press again when "!" appears	手を離しても続きます。「！」が出たらもう一度押します	松手也会继续。出现感叹号时再按一下
 options.tutorial	튜토리얼 안내	Tutorial Tips	チュートリアル	新手引导
 options.tutorial.note	끄면 남은 순서 안내를 건너뛰어요. 처음 보는 위험(사나운 라비 등) 안내는 계속 떠요	Turning it off skips the remaining steps. Safety tips (fierce Labi, etc.) still appear	オフにすると残りの手順を飛ばします。危険の案内（凶暴な魔物など）は表示されます	关闭后跳过剩余步骤。危险提示（凶猛拉比等）仍会显示
 tutorial.badge	튜토리얼	Tutorial	チュートリアル	教程
@@ -906,11 +910,14 @@ call.do.make	마을 공방에서 악기를 만들어요	Make it at the village w
 call.do.release	손을 뗐다가 다시 불어요	Let go, then play again	一度離してからもう一度	松开后再吹一次
 call.do.hold	[{0}] 누르고 있으면 다가와요	Hold [{0}] to call it closer	[{0}] 押し続けると近づく	按住 [{0}] 它就会靠近
 call.let_go	손을 떼요	Let go	手を離して	松开
+call.turn_off	한 번 눌러 꺼요	Press to stop	もう一度押して止める	再按一下停止
+call.do.toggle	[{0}] 한 번 눌러 켜면 다가와요	[{0}] Press to start calling	[{0}] 押すと演奏開始、近づく	按 [{0}] 开始演奏，它会靠近
 call.wait	기다려요	Wait	待って	等一等
 call.startled	놀라서 처음 자리로 돌아갔어요	Startled! It ran back to where it was	驚いて元の場所に戻りました	受惊跑回了原处
 call.nobody	가까이에 숨은 라비가 없어요	No hidden Labi nearby	近くに隠れたラビはいません	附近没有隐藏的拉比
 call.no_way	라비가 여기까지 올 길이 없어요. 자리를 옮겨 봐요.	The Labi can't reach you here. Try another spot.	ラビがここまで来られません。場所を変えよう。	拉比过不来。换个地方试试。
 call.no_switch	라비가 오는 중에는 바꿀 수 없어요	You can't switch while a Labi is coming	ラビが来る間は替えられません	拉比靠近时不能更换
+key.call_toggle	켜기·끄기: 라비 부르기	On/Off: call Labi	オン/オフ: ラビを呼ぶ	开/关：呼唤拉比
 key.call	누르고 있기: 라비 부르기	Hold: call Labi	長押し: ラビを呼ぶ	按住：呼唤拉比
 habitat.bush_favorite	덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.	The bushes love {0}! Materials drop double.	茂みは「{0}」が好き！素材が2倍落ちます。	草丛喜欢{0}！材料掉落翻倍。
 habitat.bush_favorite_hint	덤불마다 오늘 좋아하는 가락이 있어요. 맞히면 재료가 두 배	Bushes have a favorite phrase today. Hit it for double materials.	茂みには今日好きな調べがあります。当てると素材2倍	灌木今天有喜欢的旋律，猜中材料双倍
@@ -1406,7 +1413,7 @@ tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n@Instru
 tutorial.once.hidden.p2	@SwitchInstrument 악기를 바꿔요\n라비마다 좋아하는 악기가 달라요. 반응이 없으면 바꿔 봐요. 알아낸 악기는 도감에 남아요.\n@- 맞는 악기가 없다면\n하프 같은 악기는 마을 공방에서 만들어요.	@SwitchInstrument Switch instruments\nEach Labi likes a different instrument. No answer? Try another. What you learn is saved in the Labidex.\n@- Don't have the right one?\nInstruments like the harp are made at the village workshop.	@SwitchInstrument 楽器を替える\nラビごとに好きな楽器が違います。反応がなければ替えてみて。わかった楽器は図鑑に残ります。\n@- 合う楽器がないときは\nハープなどの楽器は村の工房で作ります。	@SwitchInstrument 换乐器\n每只拉比喜欢的乐器不同。没反应就换一个。查到的乐器会记在图鉴里。\n@- 没有合适的乐器？\n竖琴等乐器要在村里的工坊制作。
 tutorial.once.hidden.p3	@Sneak 살금살금 걸어요\n뛰거나 틀린 악기를 불면 라비의 경계(오른쪽 위 막대)가 차요.\n@- 가득 차면 달아나요\n멈추거나 살금살금 걸으면 경계가 줄어요.	@Sneak Sneak\nRunning or playing the wrong instrument fills the Labi's alert (bar at top right).\n@- When it's full, it flees\nStand still or sneak to lower it.	@Sneak そっと歩く\n走ったり違う楽器を吹くと、ラビの警戒（右上のバー）がたまります。\n@- いっぱいになると逃げる\n止まるかそっと歩くと警戒が下がります。	@Sneak 悄悄走\n跑步或吹错乐器，拉比的警戒（右上的条）会上涨。\n@- 涨满就会逃走\n停下或悄悄走，警戒会下降。
 tutorial.once.hidden.p4	@Play 끊지 말고 이어 불어요\n토막 하나로는 안 나와요. 덤불 위 칸이 다 찰 때까지 이어 불어요.\n@- 미리 눌러도 돼요\n소리가 울리는 동안 다음 키를 눌러 두면 박에 맞춰 나와요.	@Play Keep playing without a break\nOne phrase isn't enough. Keep playing until the slots above the bush are full.\n@- You can press early\nPress the next key while the sound rings and it plays on the beat.	@Play 途切れずに吹き続ける\n一節では出てきません。茂みの上の枠が埋まるまで続けて吹きます。\n@- 先に押してもいい\n音が鳴っている間に次のキーを押しておくと、拍に合わせて鳴ります。	@Play 不要中断，接着吹\n一段不够。一直吹到灌木上方的格子填满。\n@- 可以提前按\n声音响着时先按下一个键，会合着节拍发出。
-tutorial.once.call	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 가까이에서 악기를 꺼내요\n점선 원 안에 있는 라비만 들어요.\n@Cheer 누르고 있으면 다가와요\n연주가 이어지는 동안 숨어서 조금씩 와요. 짧게 연타하면 오지 않아요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument nearby\nOnly Labi inside the dotted circle can hear you.\n@Cheer Hold to call it closer\nIt sneaks closer while the music flows. Quick taps won't work.	揺れる茂みにラビが隠れています。\n@Instrument 近くで楽器を出す\n点線の円の中にいるラビだけが聴けます。\n@Cheer 押し続けると近づく\n演奏が続く間、隠れながら少しずつ来ます。連打では来ません。	晃动的灌木里藏着拉比。\n@Instrument 在附近拿出乐器\n只有虚线圈内的拉比能听到。\n@Cheer 按住它就会靠近\n音乐持续时，它会躲着一点点过来。快速连按没有用。
+tutorial.once.call	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 가까이에서 악기를 꺼내요\n점선 원 안에 있는 라비만 들어요.\n@Cheer 누르고 있으면 다가와요\n연주가 이어지는 동안 숨어서 조금씩 와요. 짧게 연타하면 오지 않아요. 옵션에서 "한 번 눌러 켜고 끄기"로 바꿀 수 있어요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument nearby\nOnly Labi inside the dotted circle can hear you.\n@Cheer Hold to call it closer\nIt sneaks closer while the music flows. Quick taps won't work. You can switch to "Press On/Off" in Options.	揺れる茂みにラビが隠れています。\n@Instrument 近くで楽器を出す\n点線の円の中にいるラビだけが聴けます。\n@Cheer 押し続けると近づく\n演奏が続く間、隠れながら少しずつ来ます。連打では来ません。オプションで「押して切り替え」にも変えられます。	晃动的灌木里藏着拉比。\n@Instrument 在附近拿出乐器\n只有虚线圈内的拉比能听到。\n@Cheer 按住它就会靠近\n音乐持续时，它会躲着一点点过来。快速连按没有用。也可以在设置中改成“按一下开关”。
 tutorial.once.call.p2	@Cheer 느낌표가 뜨면 손을 떼요\n라비가 멈추고 똑똑 소리가 나요. 계속 불면 놀라서 처음 자리로 돌아가요.\n@- 느낌표가 사라지면 다시 불어요\n음악은 멈추지 않고 이어져요.	@Cheer Let go at the "!"\nThe Labi stops and you hear two knocks. Keep playing and it runs back to the start.\n@- Play again when the "!" is gone\nThe music picks up where it was.	@Cheer 「！」が出たら手を離す\nラビが止まり、コンコンと音がします。吹き続けると驚いて元の場所に戻ります。\n@- 「！」が消えたらまた吹く\n音楽は途切れず続きます。	@Cheer 出现感叹号就松开\n拉比会停下，并传来两声轻敲。继续吹它就会受惊跑回原处。\n@- 感叹号消失后再吹\n音乐会接着继续。
 tutorial.once.call.p3	@SwitchInstrument 악기를 바꿔요\n덤불 위에 라비가 좋아하는 소리가 보여요. 다른 악기에는 다가오지 않아요.\n@- 전자·신시사이저 소리\n마을 공방을 올리면 쓸 수 있어요. 좋아하는 소리로 부르면 더 빨리 와요.	@SwitchInstrument Switch instruments\nThe sound it likes is shown above the bush. It won't come for other instruments.\n@- Electric and synth sounds\nUpgrade the village workshop to use them. A Labi comes faster to the sound it likes.	@SwitchInstrument 楽器を替える\n茂みの上にラビの好きな音が出ます。違う楽器では来ません。\n@- 電子・シンセの音\n村の工房を強化すると使えます。好きな音なら早く来ます。	@SwitchInstrument 换乐器\n灌木上方会显示拉比喜欢的声音。换别的乐器它不会过来。\n@- 电子和合成器的声音\n升级村里的工坊就能使用。用它喜欢的声音会来得更快。
 tutorial.once.call.p4	@Sneak 살금살금 걸어요\n라비 가까이에서 뛰면 경계(오른쪽 위 막대)가 차요.\n@- 가득 차면 달아나요\n멈추거나 살금살금 걸으면 경계가 줄어요.	@Sneak Sneak\nRunning near a Labi fills its alert (bar at top right).\n@- When it's full, it flees\nStand still or sneak to lower it.	@Sneak そっと歩く\nラビの近くで走ると警戒（右上のバー）がたまります。\n@- いっぱいになると逃げる\n止まるかそっと歩くと警戒が下がります。	@Sneak 悄悄走\n在拉比附近跑步，警戒（右上的条）会上涨。\n@- 涨满就会逃走\n停下或悄悄走，警戒会下降。

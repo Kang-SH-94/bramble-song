@@ -836,7 +836,7 @@ namespace BrambleSong
             {
                 // 연주 자세: 토막 네 칸(누르면 분다), 악기 바꾸기, 넣기. 방금 분 토막 칸 밑에 짧은 밑줄.
                 bool phrases = ctrl.PhrasesUseful;
-                if (!phrases) x = Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), Hud.Text("key.call", "누르고 있기: 라비 부르기"), ClickAction.Call);
+                if (!phrases) x = Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), BrambleSong.Settings.GameSettings.CallToggle ? Hud.Text("key.call_toggle", "켜기·끄기: 라비 부르기") : Hud.Text("key.call", "누르고 있기: 라비 부르기"), ClickAction.Call);
                 for (int i = 0; phrases && i < 4; i++)
                 {
                     var kind = (PhraseKind)i;
