@@ -225,6 +225,12 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>설명 카드를 지금 띄워도 되는지. 이야기 장면·메뉴 같은 다른 창이 떠 있으면(카드 자신 포함) 닫힐 때까지 기다린다.</summary>
+        public static bool CardMayOpen(TutorialPrompt prompt, bool anyScreenOpen)
+        {
+            return prompt.Kind == PromptKind.Card && !anyScreenOpen;
+        }
+
         /// <summary>한 번 카드의 안내(글 키·키 행동). 도움말 다시 보기(TutorialHelpBook)가 본 카드를 다시 띄울 때 쓴다.</summary>
         public static TutorialPrompt CardFor(TutorialOnce once)
         {
