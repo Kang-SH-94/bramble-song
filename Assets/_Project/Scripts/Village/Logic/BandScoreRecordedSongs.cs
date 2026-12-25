@@ -13,7 +13,7 @@ namespace BrambleSong.Logic
 {
     public static partial class BandScoreBook
     {
-        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·벨벳 셔플·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
+        /// <summary>기능 스위치(작업 규칙 9번). 끄면 새벽 질주·비 오는 찻집·벨벳 셔플·첫 무대·도토리 숨바꼭질·마을 축제·마을 배경음악이 예전 코드 연주곡으로 돌아가고, 폭풍 추격의 언어 버전이 사라진다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
         public static readonly bool UseRecordedSongs = true;
 
@@ -140,6 +140,29 @@ namespace BrambleSong.Logic
             sc.Guide = BandGuideChart.Read(MorningStarGuide);
             sc.FollowsMelody = true; // 사용자 소감: 노트가 노래의 음을 더 따라가야 한다
             FillMelodyFromGuide(sc);
+            return sc;
+        }
+
+        /// <summary>
+        /// "첫 무대" 노래판 (약 120 BPM, 87마디 ≈ 174초). 떨리는 첫 공연에서 틀려도 같이 웃는 두 사람의 노래. 곡과 어울림 궁합으로 여는 초반 곡이라 여는 법과 기록은 그대로다.
+        /// 빠르기는 고르지만 딱 120으로 적으면 끝에서 0.03초 어긋나 120.02로 적는다. 노래가 첫 마디 둘째 박부터 시작해, 마디 첫 박이 맞도록 앞을 두 박쯤 비웠다.
+        /// </summary>
+        public static BandScore FirstStageSong()
+        {
+            var sc = RecordedSong("first_stage_song", "첫 무대", 120.02, FirstStageBars);
+            sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
+            return sc;
+        }
+
+        /// <summary>
+        /// "도토리 숨바꼭질" 노래판 (114 BPM, 76마디 ≈ 160초). 숲에서 쫓고 쫓기며 노는 두 친구의 장난스러운 펑크 팝. 특별 궁합(토끼 + 다람쥐)으로 여는 법과 기록은 그대로다.
+        /// 빠르기는 고르고, 16분 뒷칸만 살짝 끌려(0.015초쯤) 노트도 그만큼 늦춘다. 마디 첫 박이 맞도록 앞을 두 박쯤 비웠다.
+        /// </summary>
+        public static BandScore AcornHideSeekSong()
+        {
+            var sc = RecordedSong("acorn_hide_seek_song", "도토리 숨바꼭질", 114, AcornHideSeekBars);
+            sc.SixteenthSwing = 0.555;
+            sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
             return sc;
         }
 

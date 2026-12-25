@@ -195,11 +195,13 @@ namespace BrambleSong.UI
             if (string.IsNullOrEmpty(text)) return;
             int w = LogicalWidth, h = LogicalHeight;
             var bar = MenuLayout.BottomBar(w, h);
-            int noteW = System.Math.Min(240, System.Math.Max(140, w - panel.Right - 10 - MenuLayout.Margin));
+            int noteW = System.Math.Min(240, System.Math.Max(140, System.Math.Max(panel.X, w - panel.Right) - 10 - MenuLayout.Margin)); // 넓은 쪽 옆자리에 맞춘다
             float s = Scale;
             var st = Style(1, TextAnchor.UpperLeft);
             int textW = noteW - 30;
+            st.wordWrap = true; // 스타일은 한 줄 글과 같이 쓴다: 켜지 않고 재면 한 줄 높이가 나와 글이 칸 아래로 삐져나왔다
             int textH = Mathf.CeilToInt(Hud.TextHeight(text, st, textW * s) / s);
+            st.wordWrap = false;
             int noteH = textH + 16;
             var r = MenuLayout.SideNote(panel, row, noteW, noteH, w, bar.Y - 5);
             Panel(r);

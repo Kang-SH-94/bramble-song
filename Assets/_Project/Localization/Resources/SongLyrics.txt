@@ -482,3 +482,99 @@
 177.0~180.5	사랑해! 아침이 날 지운대도	I love you! Though morning may erase me	愛してる！ 朝が私を消しても	我爱你！就算清晨将我抹去
 180.6~187.8	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
 191.4~193.1	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
+@first_stage_song	ko
+9.3~11.0	신발 끈을 두 번 묶고	I tied my laces twice	靴ひもを二回結んで	鞋带系了两遍
+11.6~13.3	물도 벌써 세 잔째야	Already on my third glass of water	お水ももう三杯目	水也喝到第三杯了
+13.8~15.3	어제까지 잘만 하던	The line I knew by heart till yesterday	昨日までは歌えてた	昨天还唱得好好的
+15.6~17.4	첫 소절이 생각 안 나	Now I can't recall how it starts	出だしが思い出せない	第一句却想不起来
+17.9~19.4	괜찮아 나도 떨려서	It's okay, I'm shaking too	大丈夫 私も震えて	没关系 我也在发抖
+19.8~21.4	손에 땀이 가득한걸	My hands are full of sweat	手が汗でいっぱいなの	手心里全是汗
+21.8~23.3	틀리면 같이 틀리자	If we slip, let's slip together	間違えるなら一緒にね	要错就一起错吧
+23.7~25.6	네가 웃어 버렸잖아	And then you burst out laughing	君が笑っちゃったじゃない	你忍不住笑了出来
+26.6~29.1	하나 둘 조명이 켜지고	One, two, the lights come on	ひとつふたつ明かりがついて	一盏两盏 灯光亮起
+29.7~31.9	숨소리도 크게 들려	Even my breath sounds loud	息の音まで大きく聞こえる	连呼吸声都那么响
+32.7~35.4	그때 저기 맨 뒤에서	Then from the very back row	そのときずっと後ろの方で	这时在最后一排
+36.0~38.1	누가 손뼉을 쳤어	Somebody clapped their hands	誰かが手をたたいた	有人拍起了手
+40.8~43.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+44.4~47.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+48.2~51.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+51.5~56.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+56.3~58.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+58.5~61.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+61.4~64.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+65.1~69.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+73.3~75.0	박자를 놓친 그 순간	The moment I lost the beat	リズムを外したその瞬間	漏掉节拍的那一刻
+75.2~77.1	네가 먼저 윙크했지	You were the first to wink	君が先にウインクした	你先对我眨了眼
+77.4~79.2	모른 척 한 바퀴 돌고	I spun around like nothing happened	知らんぷりでくるっと回って	若无其事地转了一圈
+79.3~81.1	다시 맞춰 들어갔지	And slipped right back in time	またぴったり入れたね	又重新跟上了拍子
+81.3~83.1	하나 둘 어깨가 들썩여	One, two, shoulders start to bounce	ひとりふたり肩が揺れて	一个两个 肩膀动了起来
+83.4~85.2	맨 앞줄도 일어났어	Even the front row's on its feet	一番前の列も立ち上がった	最前排也站起来了
+85.6~87.4	이제 떨리는 건 아마	If I'm still trembling now	いま震えているのはきっと	现在还在发抖 大概
+87.6~89.5	신이 나서일 거야	It must be from the thrill	楽しくてたまらないから	是因为太开心了
+90.8~93.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+94.4~97.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+97.9~101.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+101.5~106.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+106.4~108.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+108.5~111.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+111.4~114.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+115.1~119.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+122.8~126.1	언젠가 큰 무대에 서도	Even if I'm on a big stage someday	いつか大きな舞台に立っても	就算有天站上大舞台
+126.8~130.1	나는 오늘을 기억할래	I want to remember today	私は今日を覚えていたい	我也要记住今天
+130.4~134.2	작은 불빛 몇 개 아래	Beneath a few small lights	小さな明かりいくつかの下	在几盏小小的灯下
+134.9~138.5	네가 내 옆에 있던 밤	The night you were by my side	君が隣にいた夜	有你在我身旁的夜晚
+140.8~143.9	한 번 더! 우리의 첫 무대	One more time! Our very first stage	もう一度！ 私たちの初舞台	再来一次！我们的初次登台
+144.5~147.3	이젠 하나도 안 떨려	I'm not shaking anymore	もう少しも震えない	现在一点也不抖了
+147.8~150.8	심장부터 노래가 터져 와	The song bursts out from my heart	胸の奥から歌があふれだす	歌声从心底迸发出来
+151.4~155.9	멈출 수가 없게 됐잖아	Now there's no way to stop	もう止められなくなったよ	已经停不下来了
+156.3~158.3	다 같이 손뼉을 쳐 줘	Everybody, clap your hands	みんなで手をたたいて	大家一起拍手吧
+158.5~161.1	오늘 밤을 가져가 줘	Take this night home with you	今夜を持って帰ってね	把今夜带回家吧
+161.2~164.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+165.1~169.7	여기는 우리의 첫 무대!	This is our very first stage!	ここは私たちの初舞台！	这里是我们的初次登台！
+@acorn_hide_seek_song	ko
+10.0~12.7	어젯밤 숨긴 도토리 하나	One acorn that I hid last night	ゆうべ隠した どんぐりひとつ	昨晚藏起的一颗橡果
+14.1~17.0	오늘은 어디로 갔을까	Where could it have gone today	今日はどこへ行ったのかな	今天跑到哪里去了呢
+18.2~21.2	나뭇잎 세 장 들춰 봐도	I lift three leaves to take a look	葉っぱを三枚めくっても	翻开三片叶子看看
+21.9~25.3	돌멩이만 데굴데굴 굴러가	But only pebbles come rolling out	小石がころころ転がるだけ	只有小石子骨碌碌滚开
+26.8~28.4	발자국은 왼쪽인데	The footprints go off to the left	足あとは左なのに	脚印明明朝左边
+28.6~30.5	꼬리는 왜 오른쪽이야	So why's that tail off to the right	しっぽはなんで右なの	尾巴怎么却在右边
+30.7~32.3	시치미 떼고 서 있어도	You stand there playing innocent	知らんぷりで立ってても	就算站着装作不知道
+32.4~35.0	볼이 빵빵한 거 다 보여	But I can see those puffed-up cheeks	ほっぺがぱんぱん 見えてるよ	鼓鼓的腮帮我都看见啦
+35.8~37.6	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+37.9~39.7	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+39.8~42.2	눈 뜬다, 다 숨었지?	Eyes open! All hidden now?	目を開けるよ みんな隠れた？	我睁眼啦 都藏好了吗？
+44.2~47.9	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+48.4~51.5	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+52.0~54.4	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+54.5~56.5	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+56.7~60.8	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+61.1~64.8	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+65.2~69.0	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+69.8~72.0	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+73.0~75.0	이번엔 내가 숨을 차례	This time it's my turn to hide	今度は私が隠れる番	这次轮到我来藏
+75.4~77.1	나무 위는 반칙 아니지	Up in a tree is not cheating, right	木の上は反則じゃないよね	躲树上不算犯规吧
+77.2~79.2	재채기만 안 나오면	As long as I don't sneeze	くしゃみさえ出なければ	只要不打喷嚏
+79.4~81.4	오늘은 내가 이긴 거야	Today I've got this won	今日は私の勝ち	今天就是我赢
+82.0~83.9	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+84.3~86.0	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+86.4~88.3	에취! 아, 들켰다	Achoo! Oh no, you found me	はくしょん！ あ、ばれた	阿嚏！啊 被发现了
+90.5~94.3	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+94.8~97.9	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+98.4~100.8	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+100.9~102.9	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+103.1~107.2	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+107.4~111.2	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+111.6~115.4	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+115.8~118.2	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+119.2~121.1	근데 말이야, 도토리는	But hey, about that acorn	ところでさ どんぐりは	不过话说 那颗橡果
+121.3~123.2	대체 누가 가져간 거야	Who on earth went and took it	いったい誰が持っていったの	到底是谁拿走的
+123.4~125.1	너도 아니고 나도 아니면	If it's not you and it's not me	君でもなくて 私でもないなら	不是你也不是我的话
+125.3~127.9	어? 저기 저 꼬리는 뭐야!	Huh? What's that tail over there!	あれ？ あそこのしっぽは何！	啊？那边那条尾巴是谁！
+128.4~132.1	뛰어! 잡아! 도토리 숨바꼭질	Run! Catch it! Acorn hide-and-seek	走れ！ 捕まえろ！ どんぐりかくれんぼ	快跑！快抓！橡果捉迷藏
+132.6~135.7	이제 모두 한편이야	Now we're all on the same side	もうみんな味方だよ	现在大家都是一伙的
+136.2~138.6	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+138.7~140.7	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+140.9~145.0	돌고 돌아 다시 제자리	Round and round, back where we began	ぐるぐる回って また元の場所	转呀转 又回到原地
+145.3~149.0	배꼽 잡고 드러누웠지	We fell down laughing on the ground	おなかを抱えて寝ころんだ	笑得捧着肚子躺倒在地
+149.5~152.2	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+152.5~155.8	내일도 여기서 만나!	Let's meet here again tomorrow!	明日もここで会おう！	明天也在这里见！
