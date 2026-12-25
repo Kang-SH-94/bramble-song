@@ -86,6 +86,49 @@ namespace BrambleSong
             if (NewArtRules.NeighborsEnabled) AddAtlas(NeighborAtlasPath, NeighborAtlasTable.Entries);
             if (NewArtRules.NeighborsEnabled) AddAtlas(NaraeAtlasPath, NaraeAtlasTable.Entries);
             if (NewArtRules.VillageEnabled) AddAtlas(VillageAtlasPath, VillageAtlasTable.Entries);
+            if (NewArtRules.LabiRigEnabled && NewArtRules.LabiEnabled) AddRigStills();
+        }
+
+        private static readonly string[] StillNames = { ".idle.0", ".idle_down.0", ".idle_up.0" }; // LabiRigEntry.Shapes 순서(옆·앞·뒤)
+
+        /// <summary>
+        /// 묶음에 서 있는 그림이 없는 라비(토끼·멧돼지)는 뼈대 그림판에서 잘라 쓴다: 도감·목장 창의 작은 그림이 옛 픽셀 그림으로 남지 않고, 그림자·머리 높이도 몸과 맞는다.
+        /// </summary>
+        private static void AddRigStills()
+        {
+            foreach (var e in LabiRigTable.Entries)
+            {
+                string name = NewArtRules.MonsterPrefix + e.Species;
+                if (sprites.ContainsKey(name + StillNames[0])) continue;
+                var tex = LabiRigTexture();
+                if (tex == null) return;
+                for (int v = 0; v < e.Shapes.Length; v++)
+                {
+                    var s = e.Shapes[v];
+                    var foot = new Vector2((s.Foot.X - s.X) / s.W, 1f - (s.Foot.Y - s.Y) / s.H);
+                    AddStill(tex, name + StillNames[v], s.AtlasX, s.AtlasY, s, foot);
+                    AddStill(tex, name + StillNames[v] + NewArtRules.LeftLightSuffix, s.LeftX, s.LeftY, s, foot);
+                }
+            }
+        }
+
+        private static void AddStill(Texture2D tex, string key, int x, int y, LabiShape s, Vector2 foot)
+        {
+            var sprite = Sprite.Create(tex, new Rect(x, LabiRigTable.AtlasHeight - y - s.AtlasH, s.AtlasW, s.AtlasH), foot,
+                Units.HiResArtPixelsPerUnit * LabiRigTable.Dense, 0, SpriteMeshType.FullRect);
+            sprite.name = key;
+            sprites[key] = sprite;
+        }
+
+        /// <summary>라비 뼈대 그림판 한 장. 모든 라비가 같이 쓰므로 여기서 들고 있고, 부른 쪽은 지우지 않는다. 없으면 null.</summary>
+        public static Texture2D LabiRigTexture()
+        {
+            const string path = "NewArt/labi_rig";
+            Texture2D t;
+            if (textures.TryGetValue(path, out t)) return t;
+            t = LoadRigTexture(path);
+            textures[path] = t;
+            return t;
         }
 
         private static void AddAtlas(string path, NewArtAtlasTable.Entry[] entries)

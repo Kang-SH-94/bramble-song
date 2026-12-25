@@ -22,6 +22,7 @@ namespace BrambleSong
         private BrambleSong.Art.RabiMotionFx motionFx;
         private SpriteRenderer shadow;
         private BrambleSong.Art.ShepherdRig rig; // 목동만. 없으면(null) 그림 장 넘기기로 걷는다
+        private BrambleSong.Art.LabiRig labi; // 초반 라비만. 없으면(null) 그림 한 장 튀기기로 걷는다
         private float animTime;
         private int lastFrame = -1;
         private bool lastMoving;
@@ -59,6 +60,7 @@ namespace BrambleSong
             if (anim == "act.cheer" && rig != null) rig.Cheer(); // 응원하며 한 번 뛴다
             // 덮치기 순간에 이름에 맞는 이펙트를 한 번 튀긴다(폭풍매 번개 불꽃 등).
             if (anim == "attack" && motionFx != null) motionFx.Burst();
+            if (anim == "attack" && labi != null) labi.Lunge(seconds); // 동작 시간 동안 몸을 당기고, 끝나는 순간(피해가 들어갈 때) 내지른다
         }
 
         /// <summary>
@@ -158,6 +160,8 @@ namespace BrambleSong
             // 별라비(별 속성)는 몸 둘레를 도는 큰 별 반짝임(사용자 12-18 "반짝임은 별라비 쪽으로").
             BrambleSong.Art.StarLabiSparkle.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             // 이름에 맞는 동작 이펙트(걷기·공격 때만). 이펙트가 없는 종이나 목동이면 null.
+            // 초반 라비는 뼈대로 움직인다(스위치 NewArtRules.LabiRigEnabled). 표에 없는 종이면 null. 아래 둘이 찾으므로 먼저 붙인다.
+            a.labi = BrambleSong.Art.LabiRig.Attach(a.body, go.transform, spriteKey);
             a.motionFx = BrambleSong.Art.RabiMotionFx.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             // 목동은 뼈대로 움직인다(스위치 NewArtRules.ShepherdRigEnabled). 목동이 아니면 null. GroundBlend가 찾으므로 그보다 먼저 붙인다.
             a.rig = BrambleSong.Art.ShepherdRig.Attach(a.body, spriteKey);
@@ -174,6 +178,13 @@ namespace BrambleSong
             if (rig != null && rig.Active)
             {
                 UpdateRig();
+                return;
+            }
+            if (labi != null)
+            {
+                // 동작 그림은 따로 없다: 덮치기는 Lunge가, 나머지는 걸음이 보여 준다
+                if (actionAnim != null && animTime >= actionUntil) StopAction();
+                labi.Tick(Time.deltaTime, Moving, FacingSuffix, FacingX < 0);
                 return;
             }
             if (actionAnim != null)
@@ -220,6 +231,12 @@ namespace BrambleSong
             lastFrame = -1; // 뼈대가 꺼지면 옛 걷기가 그림을 바로 다시 넣게 한다
         }
 
+        /// <summary>기뻐서 두 번 뛴다(뼈대로 움직이는 라비만).</summary>
+        public void Cheer() { if (labi != null) labi.Cheer(); }
+
+        /// <summary>땅에서 떠 있는 높이(타일). 나는 라비의 머리 위 표시를 이만큼 올린다.</summary>
+        public float FloatHeight { get { return labi != null ? labi.FloatHeight : 0f; } }
+
         private const float NormalWalkFps = 8f;
 
         /// <summary>
@@ -235,7 +252,7 @@ namespace BrambleSong
             var offset = new Vector3(Units.SnapToRender(w.x) - w.x, Units.SnapToRender(w.y) - w.y, 0f);
             // 뛰기 높이(hopPixels)는 설계 픽셀(16 PPU) 단위다.
             float up = hopPixels;
-            if (body != null && BounceWalk)
+            if (body != null && BounceWalk && labi == null)
             {
                 // 몸 전체 튀기: 걷는 동안 장마다 높이·크기·기울기를 바꾼다. 피벗이 발밑이라 늘려도 발은 땅에 붙어 있다.
                 var pose = BrambleSong.Logic.BounceWalkRules.At(Moving && actionAnim == null ? Mathf.Max(0, lastFrame) : 0, BounceHeavy);

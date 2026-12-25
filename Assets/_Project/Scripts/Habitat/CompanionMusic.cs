@@ -187,10 +187,11 @@ namespace BrambleSong
             storeSave(); // 바로 저장해 껐다 켜서 다시 신나게 하기를 막는다
             Vector2 cp = c.Actor.transform.position;
             HabitatFx.Hearts(ctrl.transform, cp);
+            c.Actor.Cheer();
             AudioService.PlaySfx(SoundKeys.MonsterCall(c.Spec.Id), 0.5f);
             ctrl.PlayResult(PlayVerdict.Success, Hud.Format("companion.music.excited_short", "{0}: 신났어요!", name), group);
             ctrl.SayAt(Hud.Format("companion.music.excited", "{0} 신났어요! 이번 나들이 동안 테이밍이 조금 쉬워져요.", HintText.J(name, "이", "가")),
-                HabitatController.TopOf(c.Actor.Body, cp, 1.2f));
+                HabitatController.TopOf(c.Actor));
         }
     }
 }

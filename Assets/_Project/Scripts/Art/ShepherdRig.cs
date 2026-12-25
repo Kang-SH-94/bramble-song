@@ -12,7 +12,7 @@ namespace BrambleSong.Art
 {
     // 몸 자리·투명도가 정해진 뒤(Actor.LateUpdate)에 맞춘다.
     [DefaultExecutionOrder(50)]
-    public sealed class ShepherdRig : MonoBehaviour
+    public sealed class ShepherdRig : MonoBehaviour, IRigBody
     {
         /// <summary>원본 그림 1칸의 세계 크기. 옛 목동 그림(두 배 그림판에서 92칸)과 키가 같다.</summary>
         private const float SourceScale = ShepherdRigView.GameHeight / ShepherdRigView.SourceHeight / Units.HiResArtPixelsPerUnit;
@@ -37,6 +37,8 @@ namespace BrambleSong.Art
         public bool Active { get; private set; }
         /// <summary>실제로 그리는 것(GroundBlend가 화면에 보이는지 묻는다).</summary>
         public Renderer DrawnBy { get { return drawn; } }
+        /// <summary>목동은 뛸 때 주인이 몸 오브젝트를 올리므로(Lift) 따로 떠 있는 높이가 없다.</summary>
+        public float FloatHeight { get { return 0f; } }
         /// <summary>방금 Tick에서 발이 땅에 닿았는지(발소리).</summary>
         public bool Stepped { get { return Active && motion.Stepped; } }
         /// <summary>뛰어오른 높이(세계 칸). 주인이 몸을 이만큼 올린다(그림자는 땅에 남는다).</summary>
