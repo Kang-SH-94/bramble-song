@@ -53,6 +53,7 @@ namespace BrambleSong.Village
         {
             shown.Remove(this);
             scene.Close();
+            resultWindow.Reset();
         }
 
         // 공연이 끝나거나 그만두면 큰 그림을 바로 내린다. OnGUI는 공연이 끝나면 그리지 않으니 여기서 본다.

@@ -172,5 +172,67 @@ namespace BrambleSong.Tests
                 foreach (var part in new[] { "rail_", "crown_", "corner_" })
                     Assert.IsTrue(File.Exists(Resource("RhythmFrame/" + part + name)), part + name);
         }
+
+        // ---------- 라비 자세, 늦은 노트(공연 소감) ----------
+
+        [Test]
+        public void PoseHoldsWhileNotesKeepComing()
+        {
+            var pose = new StagePose();
+            double last = 0;
+            int changes = 0;
+            pose.Update(100, false, 0);
+            bool was = pose.Singing;
+            for (double t = 0.02; t < 20; t += 0.02)
+            {
+                if (t - last >= 0.5) last = t; // 0.5초마다 소리
+                pose.Update(t - last, false, t);
+                if (pose.Singing != was) { changes++; was = pose.Singing; }
+            }
+            Assert.IsTrue(pose.Singing);
+            Assert.AreEqual(1, changes);
+        }
+
+        [Test]
+        public void PoseNeverFlipsFasterThanHold()
+        {
+            var pose = new StagePose();
+            double lastChange = -10;
+            pose.Update(100, false, 0);
+            bool was = pose.Singing;
+            for (double t = 0.02; t < 40; t += 0.02)
+            {
+                double silence = t % 1.7; // 쉬는 때와 소리 나는 때가 빠르게 오간다
+                pose.Update(silence, false, t);
+                if (pose.Singing == was) continue;
+                Assert.GreaterOrEqual(t - lastChange, StagePose.HoldSeconds - 0.001);
+                lastChange = t;
+                was = pose.Singing;
+            }
+            Assert.Greater(lastChange, 0);
+        }
+
+        [Test]
+        public void HopIsNeverFasterThanTheEyeCanFollow()
+        {
+            foreach (double beat in new[] { 0.3, 0.34, 0.5, 0.6, 1.0 })
+            {
+                Assert.GreaterOrEqual(beat * StageMotionRules.BeatsPerHop(beat), StageMotionRules.MinHopSeconds);
+                Assert.AreEqual(0, StageMotionRules.Hop(StageMotionRules.BeatsPerHop(beat), beat), 0.001);
+            }
+        }
+
+        [Test]
+        public void OnlyMissedNotesPassTheLine()
+        {
+            Assert.AreEqual(1f, LateNoteRules.Pending(1.05f));
+            Assert.AreEqual(0.4f, LateNoteRules.Pending(0.4f));
+            float p, alpha;
+            Assert.IsFalse(LateNoteRules.Passing(double.NaN, 2, out p, out alpha));
+            Assert.IsTrue(LateNoteRules.Passing(0.1, 2, out p, out alpha));
+            Assert.Greater(p, 1f);
+            Assert.Less(alpha, 1f);
+            Assert.IsFalse(LateNoteRules.Passing(LateNoteRules.PassSeconds, 2, out p, out alpha));
+        }
     }
 }

@@ -50,6 +50,8 @@ namespace BrambleSong.Village
         private readonly Sprite[] lumiSing = new Sprite[BandRules.MaxSeats];
         private readonly BandPart[] parts = new BandPart[BandRules.MaxSeats];
         private string leadText;
+        private readonly StagePose[] poses = new StagePose[BandRules.MaxSeats];
+        private readonly float[] voices = new float[BandRules.MaxSeats]; // 소리에 맞춰 들썩이는 정도(부드럽게 따라간다)
 
         // 글: 값이 바뀔 때만 다시 만든다
         private int shownCombo = -1;
@@ -135,6 +137,7 @@ namespace BrambleSong.Village
             lastTime = now;
             mileAt = double.MinValue;
             shownCombo = -1;
+            for (int i = 0; i < poses.Length; i++) { poses[i] = new StagePose(); voices[i] = 0; }
             for (int i = 0; i < seenHit.Length; i++) seenHit[i] = c.LaneHitTime[i]; // 지난 판의 맞힘으로 꽃이 터지지 않게
             scene = BandSceneRules.SceneOf(c.Song.Id);
             scenePath = BandSceneRules.FileOf(scene, false);
@@ -188,6 +191,12 @@ namespace BrambleSong.Village
         {
             float dt = Mathf.Clamp((float)(now - lastTime), 0f, 0.05f); // 곡 시계로 잰다: 멈추면 조각도 멈춘다
             lastTime = now;
+            for (int i = 0; i < memberCount; i++)
+            {
+                // 음마다 자세가 바뀌거나 튀어 오르지 않게: 자세는 쉴 때만 바꾸고 들썩임은 천천히 따라간다(StagePose)
+                poses[i].Update(now - c.SeatLastSound[i], fever > 0.5f, now);
+                voices[i] += (Sounding(c, i, now) - voices[i]) * (1 - Mathf.Exp(-dt * 9));
+            }
             var ses = c.Session;
             // 블라인드 도전은 맞혔는지 화면으로 알리지 않는다: 게이지도 차지 않는다.
             if (!blind && harmony.Update(ses.Perfect + ses.Good + ses.HoldDone, ses.Miss + ses.HoldBroken, now) && fx)
@@ -203,7 +212,7 @@ namespace BrambleSong.Village
                     bool great = Great(c.LaneHitJudge[lane]);
                     int color = ColorOf(c, lane);
                     float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
-                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 3, color, SceneBit(), Color.white, 760, 0.85f, 34, 0.85f, 900);
+                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 5, color, SceneBit(), Color.white, 760, 0.85f, 34, 0.85f, 900);
                     bits.Spray(x, RhythmRoad.JudgeY, 4, RhythmBits.Dot, RhythmBits.Dot, RhythmSkin.LaneColors[color], 900, 1.2f, 13, 0.5f, 500);
                 }
                 if (ses.Combo >= MileEvery && ses.Combo % MileEvery == 0 && ses.Combo != mileCombo)
@@ -269,21 +278,21 @@ namespace BrambleSong.Village
                     float sway = Mathf.Sin(beat * Mathf.PI / 4 + i * 1.3f) * (0.16f + 0.2f * fever);
                     RhythmPaint.Beam(x, top - 40 * u, 1080 * u, 420 * u, (side * 0.1f - sway) * Mathf.Rad2Deg, beams[i % 3], 0.26f + 0.14f * fever + 0.06f * pulse);
                 }
-            DrawMembers(c, view, now, beat, pulse, beams);
+            DrawMembers(c, view, now, beat, beams);
             DrawCrowd(view, beat, beams, fx);
         }
 
-        private void DrawMembers(BandConcert c, Rect view, double now, float beat, float pulse, Color[] beams)
+        private void DrawMembers(BandConcert c, Rect view, double now, float beat, Color[] beams)
         {
             if (memberCount == 0) return;
             float floor = top + FloorY * u, clear = RhythmRoad.ClearHalf(keys, FloorY) * u, room = view.width / 2 - clear;
             // 왼쪽: 주선율 라비 크게. 6·8키는 길이 넓어 자리가 좁으니 자리에 맞춰 줄인다.
             float height = Mathf.Min(LeadHeight * u, room / 1.05f);
             float x = view.x + Mathf.Max(room * 0.5f, height * 0.57f); // 날개가 넓은 라비도 화면 왼쪽에서 잘리지 않게
-            float hop = Mathf.Abs(Mathf.Sin(beat * Mathf.PI)) * (8 + 14 * fever) * u;
+            float hop = StageMotionRules.Hop(beat, c.BeatSeconds);
             RhythmPaint.Glow(x, floor, height * 0.68f, beams[1], 0.45f + 0.25f * fever, 0.28f);
             RhythmPaint.Glow(x, floor - height * 0.5f, height * 0.8f, beams[0], 0.14f + 0.16f * fever);
-            DrawLabi(lead, Sounding(c, lead, now) > 0 || fever > 0.5f, x, floor, hop, height, false, pulse);
+            DrawLabi(lead, now, x, floor, hop, (8 + 14 * fever) * u, height, false);
             // 오른쪽: 나머지 악단. 앞뒤로 엇갈려 세워 겹쳐도 가리지 않는다(뒷줄 먼저).
             int others = memberCount - 1;
             if (others <= 0) return;
@@ -294,11 +303,11 @@ namespace BrambleSong.Village
                     if (i == lead) continue;
                     int at = slot++;
                     if ((at & 1) != row) continue;
-                    float sound = Sounding(c, i, now);
+                    float sound = voices[i];
                     float bx = cx + clear + room * (at + 0.5f) / others, by = floor + (row == 0 ? -40 : 12) * u;
-                    float jump = (Mathf.Abs(Mathf.Sin((beat + at * 0.5f) * Mathf.PI)) * (6 + 16 * fever) + 10 * sound) * u;
+                    float jump = StageMotionRules.Hop(beat + at * 0.5f * StageMotionRules.BeatsPerHop(c.BeatSeconds), c.BeatSeconds); // 하나 건너 하나씩 엇갈려 뛴다
                     RhythmPaint.Glow(bx, by, small * 0.8f, UiSkin.BandPartColors[(int)parts[i]], 0.3f + 0.25f * fever + 0.4f * sound, 0.28f);
-                    DrawLabi(i, sound > 0 || fever > 0.5f, bx, by, jump, small, true, pulse);
+                    DrawLabi(i, now, bx, by, jump, (6 + 16 * fever + 6 * sound) * u, small, true);
                 }
         }
 
@@ -309,16 +318,30 @@ namespace BrambleSong.Village
             return age >= 0 && age < 0.3 ? 1f - (float)(age / 0.3) : 0f;
         }
 
-        /// <summary>수채 라비 한 마리. 그림은 오른쪽을 보므로 오른쪽 악단은 뒤집어 무대 가운데를 보게 한다. 발은 땅에, 그림자는 뛰는 만큼 작아진다.</summary>
-        private void DrawLabi(int seat, bool singing, float x, float floor, float hop, float height, bool flip, float pulse)
+        /// <summary>
+        /// 수채 라비 한 마리. 그림은 오른쪽을 보므로 오른쪽 악단은 뒤집어 무대 가운데를 보게 한다. 발은 땅에, 그림자는 뛰는 만큼 작아진다.
+        /// hop = 뛴 정도(0~1), rise = 가장 높이 뛸 때의 높이.
+        /// </summary>
+        private void DrawLabi(int seat, double now, float x, float floor, float hop, float rise, float height, bool flip)
+        {
+            float land = 1 - hop, up = hop * rise;
+            land *= land * land; // 땅에 닿을 때만 살짝 눌린다
+            RhythmPaint.Glow(x, floor, height * 0.36f - up, Color.black, 0.6f, 0.16f);
+            float blend = poses[seat].Blend(now);
+            bool singing = poses[seat].Singing;
+            // 앞 자세를 그대로 둔 채 새 자세가 스며든 뒤 앞 자세가 사라진다. 둘 다 흐리게 겹치면 몸이 비쳐 보인다.
+            if (blend < 1) Figure(seat, !singing, x, floor - up, height, land, flip, Mathf.Clamp01(2 - blend * 2));
+            Figure(seat, singing, x, floor - up, height, land, flip, Mathf.Clamp01(blend * 2));
+        }
+
+        private void Figure(int seat, bool singing, float x, float foot, float height, float land, bool flip, float alpha)
         {
             Texture tex = lumiSing[seat] != null && lumiSing[seat].texture != null ? lumiSing[seat].texture : (Texture)(singing ? PictureCache.Get(singPaths[seat], happyPaths[seat]) : PictureCache.Get(happyPaths[seat], singPaths[seat]));
-            if (tex == null) return;
-            float h = height * (1 - pulse * 0.025f), w = height * tex.width / tex.height * (1 + pulse * 0.02f); // 박마다 살짝 눌린다
-            RhythmPaint.Glow(x, floor, height * 0.36f - hop, Color.black, 0.6f, 0.16f);
+            if (tex == null || alpha <= 0) return;
+            float h = height * (1 - land * 0.025f), w = height * tex.width / tex.height * (1 + land * 0.02f);
             var old = GUI.color;
-            GUI.color = Color.white;
-            GUI.DrawTextureWithTexCoords(new Rect(x - w / 2, floor - hop - h, w, h), tex, flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
+            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.DrawTextureWithTexCoords(new Rect(x - w / 2, foot - h, w, h), tex, flip ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1));
             GUI.color = old;
         }
 
@@ -465,18 +488,34 @@ namespace BrambleSong.Village
                 if (holding && hideFrom > 1) RhythmPaint.Glow(LaneX(n.Lane, 1), top + RhythmRoad.JudgeY * u, 110 * u, RhythmSkin.LaneColors[color], 0.7f);
                 drawn++;
             }
+            // 놓친 노트만 흐려지며 판정선 아래로 지나간다. 블라인드 도전은 놓쳤는지 알리지 않는다.
+            if (!BandModifiers.Has(c.Modifiers, BandModifier.Blind))
+                for (int i = last; i >= 0 && drawn < BandChartLimits.MaxDrawnNotes; i--)
+                {
+                    if (ses.TimeOf(notes[i]) < now - CalmSession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
+                    float p, alpha;
+                    if (double.IsNaN(ses.MissedAt(i)) || !LateNoteRules.Passing(now - ses.MissedAt(i), approach, out p, out alpha)) continue;
+                    DrawNote(c, notes[i].Lane, p, MissedTint, alpha * 0.8f);
+                    drawn++;
+                }
             for (int i = last; i >= first && drawn < BandChartLimits.MaxDrawnNotes; i--)
             {
                 if (!ses.IsPending(i)) continue;
-                var n = notes[i];
-                float p = RhythmRoad.Progress(ses.TimeOf(n), now, approach);
-                if (p < 0 || p >= hideFrom || p > 1.06f) continue;
-                float k = RhythmRoad.Scale(p), y = top + (RhythmRoad.VanishY + (RhythmRoad.JudgeY - RhythmRoad.VanishY) * k) * u;
-                float w = RhythmRoad.LaneWidth(keys) * RhythmRoad.NoteFill * k * u, h = (RhythmRoad.NoteHeight - 3) * k * u + 3 * u, x = LaneX(n.Lane, k);
-                RhythmPaint.Bar(new Rect(x - w / 2, y - h / 2 + 3 * k * u, w, h), new Color(0.03f, 0.03f, 0.09f, 0.35f));
-                RhythmPaint.Tex(new Rect(x - w / 2, y - h / 2, w, h), noteTextures[ColorOf(c, n.Lane)], Color.white);
+                float p = LateNoteRules.Pending(RhythmRoad.Progress(ses.TimeOf(notes[i]), now, approach));
+                if (p < 0 || p >= hideFrom) continue;
+                DrawNote(c, notes[i].Lane, p, Color.white, 1);
                 drawn++;
             }
+        }
+
+        private static readonly Color MissedTint = new Color(0.55f, 0.55f, 0.62f);
+
+        private void DrawNote(BandConcert c, int lane, float progress, Color tint, float alpha)
+        {
+            float k = RhythmRoad.Scale(progress), y = top + (RhythmRoad.VanishY + (RhythmRoad.JudgeY - RhythmRoad.VanishY) * k) * u;
+            float w = RhythmRoad.LaneWidth(keys) * RhythmRoad.NoteFill * k * u, h = (RhythmRoad.NoteHeight - 3) * k * u + 3 * u, x = LaneX(lane, k);
+            RhythmPaint.Bar(new Rect(x - w / 2, y - h / 2 + 3 * k * u, w, h), new Color(0.03f, 0.03f, 0.09f, 0.35f * alpha));
+            RhythmPaint.Tex(new Rect(x - w / 2, y - h / 2, w, h), noteTextures[ColorOf(c, lane)], Fade(tint, alpha));
         }
 
         private void DrawHits(BandConcert c, double now, bool fx)
@@ -490,11 +529,12 @@ namespace BrambleSong.Village
                 var col = RhythmSkin.LaneColors[ColorOf(c, lane)];
                 float e = 1 - (1 - k) * (1 - k) * (1 - k), f = 1 - k, x = LaneX(lane, 1), y = top + RhythmRoad.JudgeY * u;
                 Piece(road.PressGlows[left ? half - 1 - lane : lane - half], left, 0, RhythmRoad.DesignHeight, Fade(col, 0.75f * f));
-                RhythmPaint.Glow(x, y, (great ? 170 : 120) * (0.6f + 0.4f * e) * u, col, f * 0.9f);
+                RhythmPaint.Glow(x, y, 170 * (0.6f + 0.4f * e) * u, col, f * 0.9f);
                 RhythmPaint.Bar(Pad(lane, 0.15f * e), Fade(Color.Lerp(col, Color.white, 0.75f * f), f)); // 누른 자리가 노트 모양 그대로 밝아진다
                 if (!fx) continue;
                 UiSkin.RoundLine(Pad(lane, 0.8f * e), PadRadius(0.8f * e), Mathf.Max(1, (7 * f + 1) * u), Fade(col, f));
-                if (great) UiSkin.RoundLine(Pad(lane, 1.5f * e), PadRadius(1.5f * e), Mathf.Max(1, (4 * f + 1) * u), Fade(skin.Gem, f * 0.85f));
+                // "좋아요"도 맞힌 것이라 똑같이 터진다. 바깥 고리 색만 다르다(놓친 것처럼 보였던 소감)
+                UiSkin.RoundLine(Pad(lane, 1.5f * e), PadRadius(1.5f * e), Mathf.Max(1, (4 * f + 1) * u), Fade(great ? skin.Gem : Color.white, f * (great ? 0.85f : 0.5f)));
             }
         }
 

@@ -54,12 +54,32 @@ namespace BrambleSong.Logic
             else if (top < minY) shiftY = minY - top;
         }
 
+        /// <summary>듣는 범위 원의 점 사이 간격(설계 픽셀).</summary>
+        public const float RingGap = 11f;
+        /// <summary>한 원에 그리는 점의 위 한계(그리기 호출 수).</summary>
+        public const int MaxRingDots = 180;
+
+        /// <summary>
+        /// 반지름(설계 픽셀)에 맞는 점 개수. 왜: 부르기 범위가 3.6칸에서 9칸으로 커졌는데 점 수가 그대로라
+        /// 점이 띄엄띄엄 흩어져 원으로 안 보였다(사용자 지적). 원이 커지면 점도 늘린다.
+        /// </summary>
+        public static int RingDotsFor(float radius)
+        {
+            return Math.Max(24, Math.Min(MaxRingDots, (int)Math.Round(2 * Math.PI * radius / RingGap)));
+        }
+
+        /// <summary>점이 count개인 범위 원의 k번째 점 방향(단위 벡터).</summary>
+        public static void RingDir(int k, int count, out float x, out float y)
+        {
+            double a = 2 * Math.PI * k / count;
+            x = (float)Math.Cos(a);
+            y = (float)Math.Sin(a);
+        }
+
         /// <summary>범위 원 k번째 점의 방향(단위 벡터). 화면에서 위가 -y.</summary>
         public static void RingDir(int k, out float x, out float y)
         {
-            double a = 2 * Math.PI * k / RingDots;
-            x = (float)Math.Cos(a);
-            y = (float)Math.Sin(a);
+            RingDir(k, RingDots, out x, out y);
         }
     }
 }

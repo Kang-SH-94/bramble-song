@@ -1,6 +1,6 @@
 // 역할: "부치지 못한 편지"의 마지막 장면. 소소의 고백 여덟 줄 아래로 노래가 작게 흐르다가, 말이 끝나면 커지고 노래에 맞춰 그림이 바뀐다.
 // 붙이는 곳: 없음 (메뉴 화면). VillageLetterQuest(봉투를 건넨 뒤)와 StoryDirector.Replay(이야기 수첩)가 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 확인·상호작용 키나 클릭 = 고백을 빨리 넘김(가만히 두면 저절로), Esc = 건너뛰기(곡은 이미 열려 있다).
+// 조작: 확인·상호작용 키나 클릭 = 고백을 빨리 넘김(가만히 두면 저절로), Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다).
 // 시계: 노래의 실제 위치 하나로 대사·그림·가사를 정한다(LetterFilmRules). 멈춘 그림만 쓴다(사용자 결정 12-23).
 // 소리: 장면 동안 이 노래만 들린다(BeginCalmFocus). 게임이 멈춰 있어 소리 시계를 따로 흐르게 한다(SetCalmPlaysWhilePaused).
 using BrambleSong.Audio;
@@ -34,7 +34,8 @@ namespace BrambleSong.Story
         private float pictureAt, keyLeft = KeyShowSeconds;
         private Vector2 lastMouse;
 
-        private string keyNext, actNext, keySkip, actSkip;
+        private readonly SkipHoldKey skip = new SkipHoldKey();
+        private string keyNext, actNext;
         private GUIStyle lyricStyle, translationStyle;
         private float lyricScale = -1;
 
@@ -71,8 +72,7 @@ namespace BrambleSong.Story
         {
             keyNext = GameInput.KeyLabel(GameInput.Interact);
             actNext = Loc.Get("letter.key.next");
-            keySkip = GameInput.KeyLabel(GameInput.Cancel);
-            actSkip = Loc.Get("story.skip");
+            skip.Refresh();
             lyricScale = -1; // 언어가 바뀌면 글꼴을 다시 정한다
             shownLine = -1;
         }
@@ -81,7 +81,8 @@ namespace BrambleSong.Story
         {
             float dt = Time.unscaledDeltaTime;
             if (keyLeft > 0) keyLeft -= dt;
-            if (GameInput.Cancel.WasPressedThisFrame()) { Back(); return; }
+            if (skip.Tick()) { Back(); return; }
+            if (skip.Holding) keyLeft = Mathf.Max(keyLeft, KeyShowSeconds / 2); // 짧게 눌러도 "꾹 눌러" 안내가 보이게
             if (!started)
             {
                 if (!AudioService.BandStemsReady) return; // 다 풀리기 전에 예약하면 늦게 울려 그림이 어긋난다
@@ -114,6 +115,7 @@ namespace BrambleSong.Story
 
         protected override bool OnMouseClickOutside(Vector2 logical)
         {
+            if (skip.Press(logical)) return true;
             Press();
             return true;
         }
@@ -188,18 +190,18 @@ namespace BrambleSong.Story
         {
             // 고백 동안에는 넘기는 키를 늘 보이고, 노래 동안에는 처음과 마우스를 움직였을 때만 건너뛰기를 보인다(그림을 가리지 않게 오른쪽 위).
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);
-            int skipW = MenuDraw.KeyHintWidth(keySkip, actSkip);
+            int skipW = skip.Width;
             if (!confession.Done)
             {
                 int x = MenuDraw.KeyHint(bar.Right - MenuDraw.KeyHintWidth(keyNext, actNext) - skipW - 8, bar.Y, keyNext, actNext);
-                MenuDraw.KeyHint(x, bar.Y, keySkip, actSkip);
+                skip.Draw(x, bar.Y);
                 return;
             }
             float a = Mathf.Clamp01(keyLeft / KeyFadeSeconds);
             if (a <= 0.01f) return;
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a);
-            MenuDraw.KeyHint(bar.Right - skipW - 8, 10, keySkip, actSkip);
+            skip.Draw(bar.Right - skipW - 8, 10);
             GUI.color = old;
         }
     }

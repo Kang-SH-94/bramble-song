@@ -1,6 +1,6 @@
 // 역할: "부치지 못한 편지"의 대화 장면 하나(LetterScene)를 보여 준다. 마을을 뒤에 둔 채, 또는 화면 가득한 그림 위에 대사를 한 줄씩 넘긴다.
 // 붙이는 곳: 없음 (메뉴 화면). VillageLetterQuest가 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 확인·상호작용 키나 클릭 = 다음 줄, Esc = 이 장면 건너뛰기(이야기는 그대로 다음으로 간다).
+// 조작: 확인·상호작용 키나 클릭 = 다음 줄, Esc나 안내 칸을 꾹 누르기 = 이 장면 건너뛰기(이야기는 그대로 다음으로 간다).
 // 끝날 때 화면을 잠깐 어둡게 했다 밝힌다: 그 사이에 소소가 다음 자리로 옮겨 가서, 눈앞에서 사라져 보이지 않는다.
 // 소리: 줄마다 정한 크기로 마을 음악을 줄이고(LetterScript) 닫을 때 되돌린다.
 using System;
@@ -35,7 +35,8 @@ namespace BrambleSong.Story
         private LetterPicture previous;
         private bool closing, handed;
         private float closeTime;
-        private string keyNext, actNext, keySkip, actSkip, actionText;
+        private readonly SkipHoldKey skip = new SkipHoldKey();
+        private string keyNext, actNext, actionText;
 
         /// <param name="finished">장면이 끝나 화면이 어두워진 순간 한 번 부른다(이야기 진행, 소소 옮기기). 여기서 이 화면을 닫고 다른 화면을 띄워도 된다.</param>
         /// <param name="sosoX">소소가 선 자리(세계). 떨어진 봉투를 그 발치에 그린다.</param>
@@ -74,8 +75,7 @@ namespace BrambleSong.Story
         {
             keyNext = GameInput.KeyLabel(GameInput.Interact);
             actNext = Loc.Get("letter.key.next");
-            keySkip = GameInput.KeyLabel(GameInput.Cancel);
-            actSkip = Loc.Get("story.skip");
+            skip.Refresh();
             ShowText();
         }
 
@@ -92,12 +92,13 @@ namespace BrambleSong.Story
                 if (closeTime >= FadeSeconds * 2 && Root.Top == this) Root.Pop(this);
                 return;
             }
-            if (GameInput.Cancel.WasPressedThisFrame()) Finish();
+            if (skip.Tick()) Finish();
             else if (GameInput.Confirm.WasPressedThisFrame() || GameInput.Interact.WasPressedThisFrame()) Next();
         }
 
         protected override bool OnMouseClickOutside(Vector2 logical)
         {
+            if (!closing && skip.Press(logical)) return true;
             if (!closing && !beats[index].Action) Next();
             return true;
         }
@@ -175,9 +176,9 @@ namespace BrambleSong.Story
         {
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);
             string next = action ? actionText : actNext;
-            int x = bar.Right - MenuDraw.KeyHintWidth(keyNext, next) - MenuDraw.KeyHintWidth(keySkip, actSkip) - 8;
+            int x = bar.Right - MenuDraw.KeyHintWidth(keyNext, next) - skip.Width - 8;
             x = MenuDraw.KeyHint(x, bar.Y, keyNext, next);
-            MenuDraw.KeyHint(x, bar.Y, keySkip, actSkip);
+            skip.Draw(x, bar.Y);
         }
 
         /// <summary>떨어진 봉투: 마을 그림 위 소소 발치에 작게.</summary>
