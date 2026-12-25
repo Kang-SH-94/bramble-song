@@ -119,6 +119,9 @@ namespace BrambleSong.Logic
             return m == CraftMaterial.SongCrystal ? 4 : m == CraftMaterial.Down || m == CraftMaterial.Scale ? 3 : 1;
         }
 
+        /// <summary>오늘 먹이를 먹은 라비가 다음 아침에 더 만드는 재료 수(목장 창 글도 이 값을 쓴다).</summary>
+        public const int FedBonus = 1;
+
         /// <summary>
         /// 이 라비가 오늘 밤 낼 산물. 기분 좋음(좋아하는 구역·저녁 연주), 변종, 오늘 먹이를 먹음 — 각각 첫 재료 +1.
         /// </summary>
@@ -127,7 +130,7 @@ namespace BrambleSong.Logic
             var p = BaseOf(spec);
             if (isHappy) p.MainAmount++;
             if (m.IsVariant) p.MainAmount++;
-            if (m.LastFedDay == today) p.MainAmount++;
+            if (m.LastFedDay == today) p.MainAmount += FedBonus;
             return p;
         }
 
