@@ -42,6 +42,57 @@ namespace BrambleSong.Logic
             return result;
         }
 
+        /// <summary>
+        /// 모니터가 안 알려 줘도 늘 고를 수 있는 크기. 왜: 모니터·그래픽 드라이버에 따라 Screen.resolutions가 1920×1080 하나만
+        /// 줄 때가 있어, 창 모드로 바꿔도 더 작은 창을 고를 수 없었다(12-26 테스터).
+        /// </summary>
+        private static readonly ScreenSize[] Common =
+        {
+            new ScreenSize(960, 540), new ScreenSize(1280, 720), new ScreenSize(1280, 800), new ScreenSize(1366, 768),
+            new ScreenSize(1440, 900), new ScreenSize(1600, 900), new ScreenSize(1680, 1050), new ScreenSize(1920, 1080),
+            new ScreenSize(1920, 1200), new ScreenSize(2560, 1080), new ScreenSize(2560, 1440), new ScreenSize(2560, 1600),
+            new ScreenSize(3440, 1440), new ScreenSize(3840, 2160),
+        };
+
+        /// <summary>옵션에 보여 줄 크기: 모니터가 알려 준 것 + 흔한 크기 가운데 모니터 안에 들어가는 것 + 모니터 크기.</summary>
+        public static List<ScreenSize> ChoicesFor(IList<ScreenSize> reported, ScreenSize monitor)
+        {
+            var all = new List<ScreenSize>(reported);
+            for (int i = 0; i < Common.Length; i++)
+                if (Common[i].Width <= monitor.Width && Common[i].Height <= monitor.Height) all.Add(Common[i]);
+            all.Add(monitor);
+            return Choices(all, monitor);
+        }
+
+        /// <summary>
+        /// 화면 모드와 저장된 크기로 실제 쓸 크기를 정한다(옵션 글자와 적용이 같은 값을 쓰게 한곳에서).
+        /// 테두리 없는 창은 늘 모니터 크기. 창 모드에서 아직 안 골랐거나 모니터보다 크면 한 단계 작은 창으로 연다:
+        /// 모니터와 같은 크기의 창은 제목 줄만큼 화면 밖으로 밀려난다.
+        /// </summary>
+        public static ScreenSize Effective(WindowMode mode, int width, int height, ScreenSize monitor)
+        {
+            if (mode == WindowMode.Borderless) return monitor;
+            bool unset = width <= 0 || height <= 0;
+            if (mode == WindowMode.Windowed && (unset || width > monitor.Width || height > monitor.Height)) return DefaultWindow(monitor);
+            return unset ? monitor : new ScreenSize(width, height);
+        }
+
+        /// <summary>모니터보다 가로·세로 모두 작은 흔한 크기 가운데 가장 넓은 것. 없으면(아주 작은 모니터) 모니터 크기.</summary>
+        private static ScreenSize DefaultWindow(ScreenSize monitor)
+        {
+            var best = monitor;
+            long bestArea = 0;
+            for (int i = 0; i < Common.Length; i++)
+            {
+                var s = Common[i];
+                long area = (long)s.Width * s.Height;
+                if (s.Width >= monitor.Width || s.Height >= monitor.Height || area <= bestArea) continue;
+                best = s;
+                bestArea = area;
+            }
+            return best;
+        }
+
         public static int IndexOf(List<ScreenSize> list, int width, int height)
         {
             for (int i = 0; i < list.Count; i++)
