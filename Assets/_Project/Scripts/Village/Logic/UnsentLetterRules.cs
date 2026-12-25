@@ -134,6 +134,18 @@ namespace BrambleSong.Logic
             y = chair ? ChairY : TimetableY;
         }
 
+        /// <summary>
+        /// 살펴볼 물건의 느낌표 꼬리가 닿는 자리(세계 x, y). 시간표는 정류장 그림 왼쪽 버스 표지판의 가운데 위 끝이다:
+        /// 서서 살피는 자리 위에 띄웠더니 표지판 그림을 덮었다.
+        /// </summary>
+        public static void LookMarkAt(LetterScene scene, out float x, out float y)
+        {
+            LookAt(scene, out x, out y);
+            if (scene == LetterScene.Chair) { y += 2.6f; return; } // 창 위
+            x = VillageLayout.StopFoot.CenterX - 1.47f;
+            y = VillageLayout.StopFoot.Y + 2.3f;
+        }
+
         // ---------- 이야기 수첩 ----------
 
         public static bool Status(SaveData save, out QuestStatus q)

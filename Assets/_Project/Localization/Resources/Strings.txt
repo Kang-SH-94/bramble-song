@@ -716,6 +716,7 @@ village.board.swap_used	오늘은 의뢰를 바꿨어요. 내일 다시 바꿀 �
 village.toast.request_swapped	다른 의뢰로 바꿨어요	Swapped for a new request	別の依頼に入れ替えました	已换成新的委托
 village.board.drop_confirm	다시 누르기	Press again	もう一度押す	再按一次
 village.board.ready	끝낸 의뢰 {0}개	{0} ready to hand in	達成した依頼 {0}件	可交付的委托 {0}个
+village.board.both	끝낸 의뢰 {0} · 보상 {1}	Requests {0} · Rewards {1}	達成した依頼 {0} · 報酬 {1}	已完成委托 {0} · 奖励 {1}
 village.board.reward_ready	받을 기록 보상 {0}개	{0} record rewards to claim	受け取れる記録の報酬 {0}件	可领取的记录奖励 {0}个
 village.prompt.board	의뢰 게시판 보기	Read the request board	依頼の掲示板を見る	查看委托告示板
 village.toast.board_new	의뢰 게시판에 새 의뢰가 붙었어요	New requests are on the board	掲示板に新しい依頼が貼られました	告示板上贴出了新的委托
