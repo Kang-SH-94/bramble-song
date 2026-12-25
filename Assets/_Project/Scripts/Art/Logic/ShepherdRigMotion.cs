@@ -272,7 +272,7 @@ namespace BrambleSong.Logic
             {
                 RigPoint shoulder = n == 0 ? j.Shoulder1 : j.Shoulder2, elbow = n == 0 ? j.Elbow1 : j.Elbow2, hand = n == 0 ? j.Hand1 : j.Hand2;
                 var grip = n == 0 ? spot.Hand1 : spot.Hand2;
-                var move = ShepherdPlayPose.HandMove(Held, n, beatNow);
+                var move = ShepherdPlayPose.HandMove(Held, n, beatNow, View);
                 var want = held.Apply(new RigPoint(grip.X + move.X * play, grip.Y + move.Y * play));
                 var rest = root.Apply(hand);
                 var to = new RigPoint(RigMath.Lerp(rest.X, want.X, take), RigMath.Lerp(rest.Y, want.Y, take));
@@ -296,6 +296,10 @@ namespace BrambleSong.Logic
                 fx /= len; fy /= len;
                 float stretch = len / ForeLength;
                 bones[f] = new RigAffine { A = fy, B = -fx, C = fx * stretch, D = fy * stretch, E = bend.X, F = bend.Y };
+                fx *= 1f - spot.PalmDown * take;
+                fy = RigMath.Lerp(fy, 1f, spot.PalmDown * take);
+                len = Math.Max(0.01f, (float)Math.Sqrt(fx * fx + fy * fy));
+                fx /= len; fy /= len;
                 bones[f + 1] = new RigAffine { A = fy, B = -fx, C = fx, D = fy, E = to.X - fx * ForeLength, F = to.Y - fy * ForeLength };
             }
         }

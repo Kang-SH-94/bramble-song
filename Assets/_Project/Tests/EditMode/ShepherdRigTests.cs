@@ -271,6 +271,31 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HandsPressTheKeysFromAboveWithoutCoveringThem()
+        {
+            // 건반을 치는 손이 악기 한가운데를 덮어 손과 악기가 겹쳐 보이던 버그(12-26 사용자 지적).
+            // 손 가운데는 늘 판의 위쪽 끝보다 위에 있어야 손끝만 건반에 닿는다.
+            foreach (var female in Both)
+                foreach (var held in Instruments())
+                    foreach (int view in new[] { ShepherdRigView.Side, ShepherdRigView.Front })
+                    {
+                        if (!ShepherdPlayPose.IsKeys(held)) continue;
+                        var j = ShepherdRigView.JointsOf(female, view);
+                        var m = new ShepherdRigMotion();
+                        for (int f = 0; f < 300; f++)
+                        {
+                            m.Hold(held, f >= 100, f * Frame * 1.6f);
+                            m.Step(Frame, 0f, view, false);
+                            if (f < 60) continue; // 꺼내 드는 동안
+                            var b = PoseOf(m, j);
+                            float top = b[(int)RigBone.Held].Apply(new RigPoint(0f, view == ShepherdRigView.Side ? -12f : -30f)).Y;
+                            for (int n = 0; n < 2; n++)
+                                Assert.Less(b[(int)RigBone.Fore1 + n * 2].Apply(n == 0 ? j.Hand1 : j.Hand2).Y, top, held + " 방향 " + view + " 손 " + n + ": 손이 건반을 덮는다");
+                        }
+                    }
+        }
+
+        [Test]
         public void ArmsAreNotStretchedLikeRubberWhilePlaying()
         {
             foreach (var female in Both)

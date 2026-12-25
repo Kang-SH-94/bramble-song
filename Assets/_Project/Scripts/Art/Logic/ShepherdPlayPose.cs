@@ -15,6 +15,8 @@ namespace BrambleSong.Logic
         public RigPoint Hand1, Hand2;
         /// <summary>앞·뒷모습에서 팔꿈치를 드는 높이(칸).</summary>
         public float ElbowUp;
+        /// <summary>앞·뒷모습에서 손끝을 아래로 꺾는 정도(0 팔뚝 방향 그대로, 1 곧장 아래). 건반은 위에서 짚는다.</summary>
+        public float PalmDown;
     }
 
     public static class ShepherdPlayPose
@@ -42,8 +44,10 @@ namespace BrambleSong.Logic
         /// <summary>악기 그림에서 끈이 시작되는 세로 자리와 목에 닿는 끝.</summary>
         public const float StrapFrom = -48f, StrapNeck = -146f;
 
-        /// <summary>옆모습에서 반대쪽 손이 악기 위에 보여야 하는지(건반과 북은 위에서 친다).</summary>
-        public static bool FarHandOnTop(HeldInstrument i) { return HasStrap(i); }
+        /// <summary>옆모습에서 반대쪽 손을 악기 앞에 한 번 더 그려야 하는지(북). 건반은 판이 얇아 두 손이 판 위로 다 보인다.</summary>
+        public static bool FarHandOnTop(HeldInstrument i) { return i == HeldInstrument.Drum; }
+
+        public static bool IsKeys(HeldInstrument i) { return i == HeldInstrument.Keyboard || i == HeldInstrument.Synth; }
 
         public static HeldSpot Spot(HeldInstrument i, int view)
         {
@@ -64,7 +68,7 @@ namespace BrambleSong.Logic
                 case HeldInstrument.Drum: return Make(46f, 56f, 0f, 0.86f, 0.9f, P(-26f, -58f), P(24f, -58f), 0f);
                 case HeldInstrument.Harp: return Make(42f, -6f, 6f, 0.8f, 0.84f, P(-22f, 0f), P(22f, -18f), 0f);
                 case HeldInstrument.Guitar: return Make(2f, 52f, 62f, 0.84f, 0.84f, P(0f, 22f), P(0f, -96f), 0f);
-                default: return Make(44f, 40f, 0f, 0.52f, 0.86f, P(-56f, 4f), P(44f, 4f), 0f);
+                default: return Make(58f, 54f, 0f, 0.92f, 0.92f, P(-26f, -38f), P(-12f, -46f), 0f); // 손바닥이 판 위에 얹힌다
             }
         }
 
@@ -76,12 +80,16 @@ namespace BrambleSong.Logic
                 case HeldInstrument.Drum: return Make(0f, 66f, 0f, 0.95f, 0.95f, P(-40f, -56f), P(40f, -56f), 14f);
                 case HeldInstrument.Harp: return Make(18f, 12f, 4f, 0.76f, 0.8f, P(-44f, 8f), P(58f, 0f), 10f);
                 case HeldInstrument.Guitar: return Make(-32f, 62f, 58f, 0.84f, 0.84f, P(0f, 18f), P(0f, -148f), 6f);
-                default: return Make(0f, 48f, 0f, 0.84f, 0.88f, P(-74f, 6f), P(74f, 6f), 8f);
+                default:
+                    // 손목은 판보다 위, 손끝만 건반에 닿는다: 손이 판을 덮으면 겹쳐 보인다(사용자 지적)
+                    var keys = Make(0f, 70f, 0f, 0.84f, 0.88f, P(-62f, -56f), P(62f, -56f), 34f);
+                    keys.PalmDown = 0.75f;
+                    return keys;
             }
         }
 
         /// <summary>연주 중 손이 잡은 자리에서 움직이는 칸(악기 그림 기준). n은 0 가까운 손·화면 왼손, 1 반대 손. beat는 박(소수).</summary>
-        public static RigPoint HandMove(HeldInstrument i, int n, float beat)
+        public static RigPoint HandMove(HeldInstrument i, int n, float beat, int view)
         {
             float half = Swing(beat, n); // 두 손이 반 박씩 번갈아 0에서 떠올랐다가 제 박에 내려온다
             switch (i)
@@ -92,7 +100,9 @@ namespace BrambleSong.Logic
                 case HeldInstrument.Harp: return P(26f * RigMath.Sin((beat * 0.5f + n * 0.5f) * RigMath.Tau), -30f * half);
                 case HeldInstrument.Guitar:
                     return n == 0 ? P(34f * RigMath.Cos(beat * RigMath.Tau), 0f) : P(0f, 26f * Steps(beat * 0.5f));
-                default: return P(30f * Steps(beat * 0.5f + n * 0.5f), -34f * half);
+                default:
+                    // 옆에서 보면 건반을 옮겨 다니는 것은 깊이 방향이라 안 보인다: 눌렀다 떼는 것만 그린다
+                    return view == ShepherdRigView.Side ? P(0f, -16f * half) : P(20f * Steps(beat * 0.5f + n * 0.5f), -18f * half);
             }
         }
 

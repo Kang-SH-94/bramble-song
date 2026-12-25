@@ -121,16 +121,19 @@ namespace BrambleSong.Logic
         {
             var parts = female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
             int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
-            ShepherdRigTable.Part thing = default(ShepherdRigTable.Part), fore1 = thing, fore2 = thing;
+            ShepherdRigTable.Part thing = default(ShepherdRigTable.Part), fore1 = thing, fore2 = thing, sideThing = thing;
             foreach (var p in female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld)
             {
-                if (p.View == (int)held) thing = p;
+                if (p.Name == "held" && p.View == (int)held) thing = p;
+                if (p.Name == "heldside" && p.View == (int)held) sideThing = p;
                 if (p.Name == "fore1") fore1 = p;
                 if (p.Name == "fore2") fore2 = p;
             }
+            var frontThing = thing;
             var views = new ShepherdRigView[Count];
             for (int v = 0; v < Count; v++)
             {
+                thing = v == Side && sideThing.Name != null ? sideThing : frontThing; // 건반은 옆에서 본 그림이 따로 있다
                 var j = JointsOf(female, v);
                 var own = new List<ShepherdRigTable.Part>();
                 if (v == Back) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
@@ -245,7 +248,7 @@ namespace BrambleSong.Logic
                 // 팔뚝은 길이만 바뀌고, 손은 모양 그대로 따라간다(손가락이 늘어나지 않게)
                 case "fore1": Joint(m, RigBone.Front1, RigMath.Smooth(50f, 80f, y)); return;
                 case "fore2": Joint(m, RigBone.Front2, RigMath.Smooth(50f, 80f, y)); return;
-                case "held":
+                case "held": case "heldside":
                     // 목에 거는 끈의 위 끝은 목을 따라가고, 악기 쪽 끝은 악기를 따라간다. 끈이 없는 악기는 Strap 뼈를 Held와 같게 둔다.
                     float strap = RigMath.Clamp((ShepherdPlayPose.StrapFrom - y) / (ShepherdPlayPose.StrapFrom - ShepherdPlayPose.StrapNeck), 0f, 1f);
                     m[(int)RigBone.Held] = 1f - strap; m[(int)RigBone.Strap] = strap; return;
