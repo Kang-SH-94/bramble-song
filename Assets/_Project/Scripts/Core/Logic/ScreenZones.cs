@@ -155,22 +155,6 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 자리(x,y,w,h)가 화면 가장자리에 붙은 HUD 판(왼쪽 위 정보 칸, 오른쪽 위 안내, 아래 키 띠)에 조금이라도 가리는가.
-        /// 가장자리에서 edge보다 떨어진 판(머리 위 말풍선·이름표)은 치지 않는다: 물건을 따라다녀서, 넣으면 영영 "가려짐"이 될 수 있다.
-        /// </summary>
-        public bool HiddenByEdgePanel(float x, float y, float w, float h, float viewX, float viewY, float viewW, float viewH, float edge)
-        {
-            for (int i = 0; i < Count; i++)
-            {
-                var o = boxes[i];
-                if (o.Group != HudGroup && !o.Floating) continue;
-                bool attached = o.X <= viewX + edge || o.Y <= viewY + edge || o.Right >= viewX + viewW - edge || o.Bottom >= viewY + viewH - edge;
-                if (attached && x < o.Right && o.X < x + w && y < o.Bottom && o.Y < y + h) return true;
-            }
-            return false;
-        }
-
-        /// <summary>
         /// 보기 영역(view) 안에서 HUD 판을 가리지 않는 자리를 찾는다. preferY에서 아래로, 그다음 위로 훑고,
         /// x는 가운데 → 왼쪽 끝 → 오른쪽 끝 → 판들의 바로 옆 자리 순서로 본다. 못 찾으면 false(부른 쪽이 좁은 칸으로 다시 찾는다).
         /// </summary>

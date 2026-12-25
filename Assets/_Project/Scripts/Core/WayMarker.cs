@@ -37,15 +37,21 @@ namespace BrambleSong
                 area.xMax - gap - w / 2, area.yMax - 40 * s - h / 2, out x, out y);
             var side = EdgeArrowRules.Direction((x - area.center.x) / area.width, (y - area.center.y) / area.height);
             bool upright = side == EdgeDir.Left || side == EdgeDir.Right;
-            // 튜토리얼 안내·음악 칸 같은 판과 겹치면 가장자리를 따라 비킨다.
-            for (int i = 0; i < 40; i++)
+            // 튜토리얼 안내·음악 칸 같은 판과 겹치면 가장자리를 따라 비킨다. 위쪽 정보 줄처럼 길게 막혀 있으면 한 줄씩 안쪽으로 들어와 다시 찾는다.
+            float inX = side == EdgeDir.Left ? 1 : side == EdgeDir.Right ? -1 : 0, inY = side == EdgeDir.Up ? 1 : side == EdgeDir.Down ? -1 : 0;
+            bool placed = false;
+            for (int row = 0; row < 8 && !placed; row++)
             {
-                float d = ((i + 1) / 2) * 8 * s * ((i & 1) == 0 ? 1 : -1);
-                float nx = upright ? x : Mathf.Clamp(x + d, area.x + gap + w / 2, area.xMax - gap - w / 2);
-                float ny = upright ? Mathf.Clamp(y + d, area.y + gap + h / 2, area.yMax - 40 * s - h / 2) : y;
-                if (HudZones.LastDrawn.Touches(nx - w / 2 - 8 * s, ny - h / 2 - 2 * s, w + 16 * s, h + 4 * s)) continue;
-                x = nx; y = ny;
-                break;
+                for (int i = 0; i < 24 && !placed; i++)
+                {
+                    float d = ((i + 1) / 2) * 8 * s * ((i & 1) == 0 ? 1 : -1), into = row * 10 * s;
+                    float nx = upright ? x + inX * into : Mathf.Clamp(x + d, area.x + gap + w / 2, area.xMax - gap - w / 2);
+                    float ny = upright ? Mathf.Clamp(y + d, area.y + gap + h / 2, area.yMax - 40 * s - h / 2) : y + inY * into;
+                    // 화살표(이름 칸 밖으로 나온 세모)까지 넉넉히 본다.
+                    if (HudZones.LastDrawn.Touches(nx - w / 2 - 14 * s, ny - h / 2 - 14 * s, w + 28 * s, h + 28 * s)) continue;
+                    x = nx; y = ny;
+                    placed = true;
+                }
             }
             var box = new Rect(Mathf.Round(x - w / 2), Mathf.Round(y - h / 2), w, h);
             // 판 목록에 적지 않는다: 적으면 다음 프레임에 자기 자신을 피하고, 튜토리얼 안내 칸도 이 표시를 피해 옮겨 다닌다.
@@ -54,17 +60,17 @@ namespace BrambleSong
             Hud.Label(box, label, st);
             HudZones.EndAllowEdge();
             float push = 3 * s + Mathf.Abs(bob);
-            var tip = side == EdgeDir.Right ? new Vector2(box.xMax + push + 5 * s, box.center.y) : side == EdgeDir.Left ? new Vector2(box.x - push - 5 * s, box.center.y)
-                : side == EdgeDir.Down ? new Vector2(box.center.x, box.yMax + push + 5 * s) : new Vector2(box.center.x, box.y - push - 5 * s);
+            var tip = side == EdgeDir.Right ? new Vector2(box.xMax + push + 7 * s, box.center.y) : side == EdgeDir.Left ? new Vector2(box.x - push - 7 * s, box.center.y)
+                : side == EdgeDir.Down ? new Vector2(box.center.x, box.yMax + push + 7 * s) : new Vector2(box.center.x, box.y - push - 7 * s);
             Arrow(tip, side, s);
         }
 
         /// <summary>뾰족한 끝이 tip인 작은 세모(줄을 쌓아 그린다, 어두운 테를 먼저 깔아 밝은 땅에서도 보인다).</summary>
         private static void Arrow(Vector2 tip, EdgeDir dir, float s)
         {
-            Rows(tip, dir, s, 7, UiSkin.NoticeText);
+            Rows(tip, dir, s, 9, UiSkin.NoticeText);
             Vector2 inset = dir == EdgeDir.Down ? new Vector2(0, -1.5f * s) : dir == EdgeDir.Up ? new Vector2(0, 1.5f * s) : dir == EdgeDir.Right ? new Vector2(-1.5f * s, 0) : new Vector2(1.5f * s, 0);
-            Rows(tip + inset, dir, s, 5, Gold);
+            Rows(tip + inset, dir, s, 7, Gold);
         }
 
         private static void Rows(Vector2 tip, EdgeDir dir, float s, int rows, Color color)
