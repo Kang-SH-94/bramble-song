@@ -26,6 +26,9 @@ namespace BrambleSong.Logic
         /// <summary>이보다 길게 끄는 글자만 홀드로 삼는다(초).</summary>
         public const double MinHoldSeconds = 0.9;
 
+        /// <summary>가락을 따라가는 곡(BandScore.FollowsMelody)에서는 이만큼만 끌어도 홀드로 삼는다(초).</summary>
+        public const double MelodyMinHoldSeconds = 0.6;
+
         /// <summary>홀드를 떼고 다음 노트를 칠 틈(초).</summary>
         private const double ReleaseSeconds = 0.2;
 
@@ -70,6 +73,11 @@ namespace BrambleSong.Logic
             for (int i = 0; i < arranged.Count; i++)
                 if (arranged[i].Guide > 0 && arranged[i].Guide - 1 <= (int)d) picked.Add(i);
 
+            var score = BandScoreBook.Get(song.Id);
+            bool follows = score != null && score.FollowsMelody;
+            double minHold = (follows ? MelodyMinHoldSeconds : MinHoldSeconds) / song.StepSeconds;
+            int[] melodyLanes = follows ? BandMelodyLanes.Choose(arranged, picked, keys, song.StepSeconds) : null;
+
             var busyUntil = new double[keys];
             var last = new double[keys];
             for (int i = 0; i < keys; i++) { busyUntil[i] = -1; last[i] = double.MinValue; }
@@ -78,18 +86,18 @@ namespace BrambleSong.Logic
             for (int k = 0; k < picked.Count; k++)
             {
                 var n = arranged[picked[k]];
-                int want = n.Part == BandPart.Rhythm ? 0 : LaneFor(arranged, picked, k, keys);
-                if (want == runLane && run >= MaxSameLaneRun) want += want + 1 < keys ? 1 : -1;
+                int want = follows ? melodyLanes[k] : n.Part == BandPart.Rhythm ? 0 : LaneFor(arranged, picked, k, keys);
+                if (!follows && want == runLane && run >= MaxSameLaneRun) want += want + 1 < keys ? 1 : -1;
                 int lane = BandChart.FreeLane(want, keys, n.Step, busyUntil, last, gap);
                 if (lane < 0) continue;
 
                 // 홀드는 길게 끄는 글자이면서 그동안 다른 노트가 없을 때만. 누른 채 다른 칸을 치게 하지 않는다.
                 double hold = 0;
-                if (BandChart.AllowsHolds(d) && n.Part == BandPart.Melody && n.Length >= MinHoldSeconds / song.StepSeconds)
+                if (BandChart.AllowsHolds(d) && n.Part == BandPart.Melody && n.Length >= minHold)
                 {
                     hold = Math.Min(n.Length, BandChartLimits.MaxHoldSteps);
                     if (k + 1 < picked.Count) hold = Math.Min(hold, arranged[picked[k + 1]].Step - n.Step - ReleaseSeconds / song.StepSeconds);
-                    if (hold < MinHoldSeconds * 0.7 / song.StepSeconds) hold = 0;
+                    if (hold < minHold * 0.7) hold = 0;
                 }
                 busyUntil[lane] = n.Step + (hold > 0 ? hold : 0.01);
                 last[lane] = n.Step;
