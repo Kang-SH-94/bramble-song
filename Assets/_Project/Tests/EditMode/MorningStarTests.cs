@@ -41,11 +41,11 @@ namespace BrambleSong.Tests
             }
         }
 
-        /// <summary>빠른 곡이지만 가장 어려워도 손이 따라갈 만큼이고, 노래 사이에 칠 것 없이 오래 기다리지 않는다.</summary>
+        /// <summary>빠른 곡이라 어려움부터는 노트도 바쁘지만("노래는 빠른데 노트가 너무 적다" 소감으로 늘렸다) 손이 따라갈 만큼이고, 노래 사이에 칠 것 없이 오래 기다리지 않는다.</summary>
         [Test]
         public void DifficultyGrowsGently()
         {
-            double[] most = { 1.0, 1.5, 2.2, 2.8 }, gap = { 5, 4, 4, 4 }; // 1초 노트 수, 빈 곳(초)
+            double[] most = { 1.0, 1.9, 3.2, 4.3 }, gap = { 5, 4, 4, 4 }; // 1초 노트 수, 빈 곳(초)
             var song = BandSongBook.Get(BandSongId.MorningStar);
             int before = 0;
             for (int d = 0; d < BandChart.DifficultyCount; d++)

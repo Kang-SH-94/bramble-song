@@ -105,6 +105,7 @@ namespace BrambleSong.Logic
             sc.Tempo = tempo;
             sc.HalfTime = true;
             sc.FineSound = true; // 앞부분·다리·끝이 조용한 발라드
+            sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
             sc.Guide = BandGuideChart.Read(UnsentLetterGuide);
             FillMelodyFromGuide(sc);
             return sc;
@@ -120,6 +121,7 @@ namespace BrambleSong.Logic
             var sc = RecordedSong("flute_medley_song", "나무 피리 메들리", tempo.AverageBpm, FluteMedleyBars);
             sc.Tempo = tempo;
             sc.FineSound = true; // 피리와 기타뿐인 조용한 곡
+            sc.FollowsMelody = true; // 노트의 길이 음의 오르내림을 따라간다
             sc.Guide = BandGuideChart.Read(FluteMedleyGuide);
             FillMelodyFromGuide(sc);
             return sc;
