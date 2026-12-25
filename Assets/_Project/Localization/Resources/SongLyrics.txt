@@ -482,3 +482,52 @@
 177.0~180.5	사랑해! 아침이 날 지운대도	I love you! Though morning may erase me	愛してる！ 朝が私を消しても	我爱你！就算清晨将我抹去
 180.6~187.8	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
 191.4~193.1	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
+@first_stage_song	ko
+9.3~11.0	신발 끈을 두 번 묶고	I tied my laces twice	靴ひもを二回結んで	鞋带系了两遍
+11.6~13.3	물도 벌써 세 잔째야	Already on my third glass of water	お水ももう三杯目	水也喝到第三杯了
+13.8~15.3	어제까지 잘만 하던	The line I knew by heart till yesterday	昨日までは歌えてた	昨天还唱得好好的
+15.6~17.4	첫 소절이 생각 안 나	Now I can't recall how it starts	出だしが思い出せない	第一句却想不起来
+17.9~19.4	괜찮아 나도 떨려서	It's okay, I'm shaking too	大丈夫 私も震えて	没关系 我也在发抖
+19.8~21.4	손에 땀이 가득한걸	My hands are full of sweat	手が汗でいっぱいなの	手心里全是汗
+21.8~23.3	틀리면 같이 틀리자	If we slip, let's slip together	間違えるなら一緒にね	要错就一起错吧
+23.7~25.6	네가 웃어 버렸잖아	And then you burst out laughing	君が笑っちゃったじゃない	你忍不住笑了出来
+26.6~29.1	하나 둘 조명이 켜지고	One, two, the lights come on	ひとつふたつ明かりがついて	一盏两盏 灯光亮起
+29.7~31.9	숨소리도 크게 들려	Even my breath sounds loud	息の音まで大きく聞こえる	连呼吸声都那么响
+32.7~35.4	그때 저기 맨 뒤에서	Then from the very back row	そのときずっと後ろの方で	这时在最后一排
+36.0~38.1	누가 손뼉을 쳤어	Somebody clapped their hands	誰かが手をたたいた	有人拍起了手
+40.8~43.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+44.4~47.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+48.2~51.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+51.5~56.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+56.3~58.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+58.5~61.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+61.4~64.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+65.1~69.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+73.3~75.0	박자를 놓친 그 순간	The moment I lost the beat	リズムを外したその瞬間	漏掉节拍的那一刻
+75.2~77.1	네가 먼저 윙크했지	You were the first to wink	君が先にウインクした	你先对我眨了眼
+77.4~79.2	모른 척 한 바퀴 돌고	I spun around like nothing happened	知らんぷりでくるっと回って	若无其事地转了一圈
+79.3~81.1	다시 맞춰 들어갔지	And slipped right back in time	またぴったり入れたね	又重新跟上了拍子
+81.3~83.1	하나 둘 어깨가 들썩여	One, two, shoulders start to bounce	ひとりふたり肩が揺れて	一个两个 肩膀动了起来
+83.4~85.2	맨 앞줄도 일어났어	Even the front row's on its feet	一番前の列も立ち上がった	最前排也站起来了
+85.6~87.4	이제 떨리는 건 아마	If I'm still trembling now	いま震えているのはきっと	现在还在发抖 大概
+87.6~89.5	신이 나서일 거야	It must be from the thrill	楽しくてたまらないから	是因为太开心了
+90.8~93.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+94.4~97.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+97.9~101.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+101.5~106.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+106.4~108.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+108.5~111.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+111.4~114.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+115.1~119.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+122.8~126.1	언젠가 큰 무대에 서도	Even if I'm on a big stage someday	いつか大きな舞台に立っても	就算有天站上大舞台
+126.8~130.1	나는 오늘을 기억할래	I want to remember today	私は今日を覚えていたい	我也要记住今天
+130.4~134.2	작은 불빛 몇 개 아래	Beneath a few small lights	小さな明かりいくつかの下	在几盏小小的灯下
+134.9~138.5	네가 내 옆에 있던 밤	The night you were by my side	君が隣にいた夜	有你在我身旁的夜晚
+140.8~143.9	한 번 더! 우리의 첫 무대	One more time! Our very first stage	もう一度！ 私たちの初舞台	再来一次！我们的初次登台
+144.5~147.3	이젠 하나도 안 떨려	I'm not shaking anymore	もう少しも震えない	现在一点也不抖了
+147.8~150.8	심장부터 노래가 터져 와	The song bursts out from my heart	胸の奥から歌があふれだす	歌声从心底迸发出来
+151.4~155.9	멈출 수가 없게 됐잖아	Now there's no way to stop	もう止められなくなったよ	已经停不下来了
+156.3~158.3	다 같이 손뼉을 쳐 줘	Everybody, clap your hands	みんなで手をたたいて	大家一起拍手吧
+158.5~161.1	오늘 밤을 가져가 줘	Take this night home with you	今夜を持って帰ってね	把今夜带回家吧
+161.2~164.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+165.1~169.7	여기는 우리의 첫 무대!	This is our very first stage!	ここは私たちの初舞台！	这里是我们的初次登台！

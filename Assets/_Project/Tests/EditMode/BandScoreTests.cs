@@ -120,6 +120,7 @@ namespace BrambleSong.Tests
         [TestCase(BandSongId.LouderStars)]
         [TestCase(BandSongId.UnsentLetter)]
         [TestCase(BandSongId.MorningStar)]
+        [TestCase(BandSongId.FirstStage)]
         [TestCase(BandSongId.FluteMedley)]
         [TestCase(BandSongId.DawnRush)]
         [TestCase(BandSongId.RainyTeahouse)]
