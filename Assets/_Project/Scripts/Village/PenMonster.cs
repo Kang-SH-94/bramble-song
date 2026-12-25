@@ -79,6 +79,7 @@ namespace BrambleSong.Village
             BrambleSong.Art.StarLabiSparkle.Attach(body, monster.SpeciesId); // 별라비 큰 반짝임
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
+            BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
             speed = Mathf.Min(maxSpeed, baseSpeed + monster.Speed * speedPerStat);
             restLeft = (float)random.NextDouble() * 2f;
             PickTarget();

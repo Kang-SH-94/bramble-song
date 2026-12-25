@@ -114,6 +114,7 @@ namespace BrambleSong
             friendX = FriendFar;
             friend = HabitatWorld.Place(parent, "monster." + NaraeSongRules.FriendLabi + ".idle.0", pos + new Vector2(FriendFar, -0.1f));
             friend.flipX = true; // 옆모습 그림은 오른쪽을 본다: 왼쪽의 나래를 바라보게
+            BrambleSong.Art.GroundBlend.Attach(friend, friend.transform); // 발밑 그림자와 풀
         }
     }
 }

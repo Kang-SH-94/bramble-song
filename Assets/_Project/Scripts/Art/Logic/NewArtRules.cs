@@ -124,6 +124,13 @@ namespace BrambleSong.Logic
         /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
         public static readonly bool NeighborsEnabled = true;
         public const string NeighborPrefix = "neighbor.";
+        /// <summary>
+        /// 캐릭터를 땅과 이어 준다(12-25 사용자 확정): 발 닿는 그림자, 발을 가리는 풀, 걸을 때 풀잎·먼지, 들판 풀포기(GroundBlend·GrassTufts).
+        /// 끄면 옛 타원 그림자만 그린다. 테두리·햇빛은 그림 묶음에 이미 그려져 있어 스위치와 상관없다.
+        /// </summary>
+        public static readonly bool BlendEnabled = true;
+        /// <summary>발밑 그림자 칸 이름 앞부분(뒤에 몸 그림 이름). 왼쪽 보기 그림은 몸 그림 이름 + LeftLightSuffix.</summary>
+        public const string BlendShadowPrefix = "blend.shadow.", LeftLightSuffix = ".left";
         /// <summary>마을 땅·집·나무·울타리를 새 화풍으로(12-22 사용자 확정 시안). 끄면 옛 그림과 옛 소품 배치로 돌아간다.</summary>
         public static readonly bool VillageEnabled = true;
         public const string VillagePrefix = "village.", BuildingPrefix = "building.";
