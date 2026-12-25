@@ -106,6 +106,17 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>
+        /// 뼈대용 부위 그림판(목동). 관절마다 돌리고 휘므로 점 필터로 찍으면 가장자리가 계단처럼 떨린다 → 부드럽게 섞는 필터를 쓴다.
+        /// 부른 쪽이 주인이다: 다 쓰면 지운다(ShepherdRig.Clear).
+        /// </summary>
+        public static Texture2D LoadRigTexture(string path)
+        {
+            var tex = LoadTexture(path, false);
+            if (tex != null) tex.filterMode = FilterMode.Bilinear;
+            return tex;
+        }
+
         private static Texture2D LoadTexture(string path, bool readable)
         {
             var asset = Resources.Load<TextAsset>(path);
