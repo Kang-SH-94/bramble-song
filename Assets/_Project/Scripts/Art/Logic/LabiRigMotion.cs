@@ -313,7 +313,7 @@ namespace BrambleSong.Logic
         private static float Length(RigPoint a, RigPoint b) { float x = b.X - a.X, y = b.Y - a.Y; return (float)Math.Sqrt(x * x + y * y); }
 
         /// <summary>뼈 a→b를 to a→b로 옮긴다: 돌리고, 길이가 다르면 뼈 방향으로만 늘린다(굵기는 그대로).</summary>
-        private static RigAffine Along(RigPoint a, RigPoint b, RigPoint toA, RigPoint toB)
+        public static RigAffine Along(RigPoint a, RigPoint b, RigPoint toA, RigPoint toB)
         {
             float l0 = Length(a, b), l1 = Length(toA, toB), k = l1 / l0;
             float ux = (b.X - a.X) / l0, uy = (b.Y - a.Y) / l0, vx = (toB.X - toA.X) / l1, vy = (toB.Y - toA.Y) / l1;

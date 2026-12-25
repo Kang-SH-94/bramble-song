@@ -47,9 +47,19 @@ namespace BrambleSong
         private Sprite[] actionFrames;
         private readonly System.Collections.Generic.Dictionary<string, Sprite[]> actionCache = new System.Collections.Generic.Dictionary<string, Sprite[]>();
 
+        // 계속 하는 동작(연주 자세). 그 사이 잠깐 하는 동작(응원)이 끝나면 여기로 돌아온다: 안 그러면 악기를 든 채 응원한 뒤 악기가 사라진다.
+        private string heldAnim;
+        private BrambleSong.Logic.HeldInstrument heldInstrument;
+
+        /// <summary>든 악기가 지금 울리는지와, 그 노래의 박(소수). 뼈대 목동이 이 박에 맞춰 연주한다. HabitatController가 매 프레임 넣는다.</summary>
+        public bool Sounding;
+        public float SongBeat;
+
         /// <summary>동작을 계속 보여 준다(연주하는 동안). StopAction으로 끝낸다.</summary>
         public void HoldAction(string anim)
         {
+            heldAnim = anim;
+            heldInstrument = BrambleSong.Logic.ShepherdPlayPose.Of(anim);
             SetAction(anim, float.MaxValue);
         }
 
@@ -90,8 +100,17 @@ namespace BrambleSong
 
         public void StopAction()
         {
+            heldAnim = null;
+            heldInstrument = BrambleSong.Logic.HeldInstrument.None;
             actionAnim = null;
             lastFrame = -1;
+        }
+
+        /// <summary>잠깐 하는 동작이 끝났다: 계속 하던 동작이 있으면 돌아간다.</summary>
+        private void EndTimedAction()
+        {
+            if (heldAnim != null) SetAction(heldAnim, float.MaxValue);
+            else StopAction();
         }
 
         private void SetAction(string anim, float until)
@@ -183,13 +202,13 @@ namespace BrambleSong
             if (labi != null)
             {
                 // 동작 그림은 따로 없다: 덮치기는 Lunge가, 나머지는 걸음이 보여 준다
-                if (actionAnim != null && animTime >= actionUntil) StopAction();
+                if (actionAnim != null && animTime >= actionUntil) EndTimedAction();
                 labi.Tick(Time.deltaTime, Moving, FacingSuffix, FacingX < 0);
                 return;
             }
             if (actionAnim != null)
             {
-                if (animTime >= actionUntil) StopAction();
+                if (animTime >= actionUntil) EndTimedAction();
                 else
                 {
                     int af = (int)(animTime * 4) % 2;
@@ -217,16 +236,17 @@ namespace BrambleSong
 
         /// <summary>
         /// 뼈대로 움직이는 목동. 몸 그림(SpriteRenderer)은 그려지지 않지만, 발밑 그림자·머리 높이를 보는 코드가 있어 가장 비슷한 장으로 맞춰 둔다.
-        /// 동작(연주·줍기·응원) 중에는 지금처럼 옆모습으로 서 있는다.
+        /// 악기를 들면 보던 방향 그대로 연주하고, 다른 동작(줍기·응원) 중에는 옆모습으로 서 있는다.
         /// </summary>
         private void UpdateRig()
         {
-            if (actionAnim != null && animTime >= actionUntil) StopAction();
-            bool acting = actionAnim != null, left = FacingX < 0;
+            if (actionAnim != null && animTime >= actionUntil) EndTimedAction();
+            bool playing = rig.Hold(heldInstrument, Sounding, SongBeat);
+            bool acting = actionAnim != null && !playing, still = acting || playing, left = FacingX < 0;
             if (idleFrames == null || cachedKey != SpriteKey || FacingSuffix != cachedSuffix) CacheFrames();
             // 걷는 빠르기 1 = 보통 걷기(초당 8장). 살금살금은 4장이라 0.5가 된다.
-            int frame = rig.Tick(Time.deltaTime, Moving && !acting ? WalkFps / NormalWalkFps : 0f, acting ? "" : FacingSuffix, left);
-            body.sprite = acting ? actionFrames[0] : Moving ? walkFrames[frame] : idleFrames[0];
+            int frame = rig.Tick(Time.deltaTime, Moving && !still ? WalkFps / NormalWalkFps : 0f, acting ? "" : FacingSuffix, left);
+            body.sprite = acting ? actionFrames[0] : Moving && !still ? walkFrames[frame] : idleFrames[0];
             body.flipX = left;
             lastFrame = -1; // 뼈대가 꺼지면 옛 걷기가 그림을 바로 다시 넣게 한다
         }
