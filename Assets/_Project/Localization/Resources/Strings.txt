@@ -1620,7 +1620,9 @@ boss.quit	그만두기	Quit	やめる	放弃
 village.tab.wardrobe	옷장	Wardrobe	クローゼット	衣柜
 wardrobe.threads	실타래 {0}	Threads {0}	糸玉 {0}	线团 {0}
 wardrobe.hint	실타래는 수집 기록을 채우면 받아요	Earn Threads by finishing Records	糸玉は収集記録を達成するともらえます	完成收集记录可获得线团
-wardrobe.buy	실타래 {0}개로 바꾸기	Dye ({0} Threads)	糸玉{0}個で染める	用{0}个线团换上
+wardrobe.buy	실타래 {0}개로 사기	Buy ({0} Threads)	糸玉{0}個で買う	用{0}个线团购买
+wardrobe.reset	원래 옷으로	Undo all	元の服に戻す	恢复原样
+wardrobe.cart	살 것: {0}	To buy: {0}	買うもの：{0}	要购买：{0}
 wardrobe.wearing	입는 중	Wearing	着用中	穿着中
 wardrobe.owned	가짐	Owned	所持	已有
 wardrobe.part.hat	모자	Hat	帽子	帽子
@@ -1642,8 +1644,8 @@ wardrobe.color.shirt.2	자두	Plum	すもも	李紫
 wardrobe.color.shirt.3	주황	Orange	橙	橙色
 wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
 wardrobe.msg.pick	색을 누르면 입혀 봐요. 가진 색은 바로 입어요	Click a color to try it on. Owned colors are worn at once	色を押すと試着します。持っている色はすぐ着ます	点击颜色即可试穿，已有的颜色直接穿上
-wardrobe.msg.try	입혀 봤어요. 마음에 들면 바꿔요	Trying it on. Dye it if you like it	試着中です。気に入ったら染めましょう	正在试穿，喜欢就换上吧
-wardrobe.msg.short	실타래가 모자라요. 수집 기록에서 받아요	Not enough Threads. Earn them from Records	糸玉が足りません。収集記録でもらえます	线团不够，可从收集记录获得
+wardrobe.msg.try	입어 본 색을 다시 누르면 벗어요	Click a tried color again to take it off	試着中の色をもう一度押すと脱ぎます	再次点击试穿的颜色即可脱下
+wardrobe.msg.short	실타래가 {0}개 모자라요	Threads needed: {0} more	糸玉があと{0}個足りません	还差{0}个线团
 wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
 wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
 wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
