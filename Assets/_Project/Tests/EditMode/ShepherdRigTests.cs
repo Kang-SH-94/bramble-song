@@ -362,10 +362,10 @@ namespace BrambleSong.Tests
         public void PickingUpReachesTheGroundAndStandsUpAgainInTime()
         {
             // 줍는 동안 그냥 서 있던 버그: 허리를 굽혀 손이 땅 가까이 가고, 정한 시간 안에 다시 선다
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 for (int view = 0; view < ShepherdRigView.Count; view++)
                 {
-                    var j = ShepherdRigView.JointsOf(female, view);
+                    var j = ShepherdRigView.JointsOf(female, view, set);
                     var m = new ShepherdRigMotion();
                     for (int f = 0; f < 30; f++) m.Step(Frame, 0f, view, false);
                     float head = PoseOf(m, j)[(int)RigBone.Head].Apply(j.Head).Y, headLow = head, handLow = 0f;
@@ -398,9 +398,9 @@ namespace BrambleSong.Tests
         [Test]
         public void ShoesStayFlatWhilePickingUp()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
             {
-                var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side, set);
                 var m = new ShepherdRigMotion();
                 for (int f = 0; f < 30; f++) m.Step(Frame, 0f, ShepherdRigView.Side, false);
                 m.Pick(true);
