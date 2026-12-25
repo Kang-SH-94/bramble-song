@@ -30,6 +30,8 @@ namespace BrambleSong.Village
         private readonly RhythmBits bits = new RhythmBits();
         private readonly HarmonyTime harmony = new HarmonyTime();
         private readonly SongLyricLine lyricLine = new SongLyricLine();
+        private readonly StageLyricLine stageLyric = new StageLyricLine();
+        private float keyY = RhythmRoad.KeyY; // 키 판 높이: 자막이 아래에 놓이면 조금 비켜 준다
         private readonly Texture2D[] bitPictures = new Texture2D[BitPaths.Length];
         private readonly Texture2D[] noteTextures = new Texture2D[4];
         private readonly double[] seenHit = new double[8];
@@ -96,6 +98,7 @@ namespace BrambleSong.Village
             cx = Mathf.Round(view.center.x);
             top = view.y;
             keys = c.KeyCount;
+            keyY = StageLyricLine.KeyY(c.Lyrics);
             double now = c.SongTime;
             if (c.Session != session) Begin(c, now);
             HandleClicks(c);
@@ -542,8 +545,8 @@ namespace BrambleSong.Village
 
         private Rect KeyRect(int lane)
         {
-            float w = Mathf.Min(88, RhythmRoad.LaneWidth(keys) * 0.62f), k = RhythmRoad.ScaleAtY(RhythmRoad.KeyY);
-            return new Rect(LaneX(lane, k) - w / 2 * u, top + (RhythmRoad.KeyY - 29) * u, w * u, 58 * u);
+            float w = Mathf.Min(88, RhythmRoad.LaneWidth(keys) * 0.62f), k = RhythmRoad.ScaleAtY(keyY);
+            return new Rect(LaneX(lane, k) - w / 2 * u, top + (keyY - 29) * u, w * u, 58 * u);
         }
 
         private void HandleClicks(BandConcert c)
@@ -607,7 +610,8 @@ namespace BrambleSong.Village
                 UiSkin.Label(new Rect(right.x + 10 * s, right.y, 50 * s, right.height), Hud.Text("band.hud.score", "점수"), Hud.Style(12, TextAnchor.MiddleLeft), UiSkin.Dim);
                 UiSkin.Label(new Rect(right.x + 50 * s, right.y, right.width - 60 * s, right.height), score, ResultFx.RoundStyle(18, TextAnchor.MiddleRight, true), UiSkin.Text);
             }
-            if (c.Lyrics != null)
+            if (c.Lyrics != null && GameSettings.LyricPlace != LyricPlace.Top) stageLyric.Draw(c.Lyrics, keys, view, cx, u, s, now);
+            else if (c.Lyrics != null)
             {
                 float half = view.center.x - left.xMax - 8 * s; // 곡 이름과 점수 사이. 가운데를 지킨다
                 half = Mathf.Min(half, rightEdge - ScoreWidth * s - view.center.x - 8 * s);
