@@ -307,7 +307,7 @@ tutorial.find_stone	노래하는 돌을 찾아 가락을 따라 불어요	Find t
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 함께 다닐 동료를 골라요	At the ranch, choose who travels with you	牧場で一緒に行く仲間を選ぼう	在牧场选择同行的伙伴
 guide.ranch	목장에 들러 봐요. 오른쪽 다리 건너에 있어요. 친해진 라비를 돌보는 곳이에요	Visit the ranch, across the bridge to the east. That is where your Labi friends live	牧場へ行ってみよう。右の橋を渡った先です。仲良くなったラビを世話する場所です	去牧场看看吧。就在右边过桥的地方，是照顾拉比朋友的地方
-guide.workshop_build	들은 가락을 악보로 만들어요. 왼쪽 위 빈터에 악기 공방을 지어요	Turn the melody you heard into a score. Build the workshop on the empty plot, upper left	聞いた旋律を楽譜にしよう。左上の空き地に楽器工房を建てよう	把听到的旋律做成乐谱吧。在左上方的空地建造乐器工坊
+guide.workshop_build	왼쪽 위 빈터에 악기 공방을 지어요. 들은 가락을 악보로 만드는 곳이에요	Build the workshop on the empty plot, upper left. It turns melodies into scores	左上の空き地に楽器工房を建てよう。聞いた旋律を楽譜にする場所です	在左上方的空地建造乐器工坊吧。那里能把听到的旋律做成乐谱
 guide.workshop_gather	악기 공방을 지을 것을 서식지에서 모아요: {0}	Gather what the workshop needs in the habitat: {0}	楽器工房に必要なものをすみかで集めよう: {0}	去栖息地收集建造乐器工坊所需的东西：{0}
 guide.workshop_ready	악기 공방을 지을 수 있어요. 마을로 돌아가 지어 봐요	You can build the workshop now. Head back to the village	楽器工房を建てられます。村へ戻って建てよう	可以建造乐器工坊了。回村子去建吧
 guide.go_out	마을 준비가 끝났어요! 다시 서식지로 나가 새 라비를 만나요	The village is ready! Go back out and meet new Labi	村の準備ができました！またすみかへ出て新しいラビに会おう	村子准备好了！再去栖息地认识新的拉比吧

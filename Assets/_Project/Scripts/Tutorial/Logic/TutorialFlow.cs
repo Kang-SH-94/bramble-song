@@ -314,13 +314,17 @@ namespace BrambleSong.Logic
             return false;
         }
 
-        /// <summary>마을로 돌아온 뒤 안내가 켜져 있는지(순서 단계를 다 마친 뒤에만).</summary>
-        public bool GuideRunning { get { return IsDone && Data.VillageGuide == VillageGuideRules.Running; } }
+        // 첫 나들이를 마쳤는지. 노래하는 돌을 못 찾고 돌아오면 순서 단계는 ReturnHome에 머물지만(다음 서식지에서 돌 안내를 이어 줌)
+        // 마을에서는 목장 안내가 나와야 한다. 안 그러면 돌을 지나친 사람만 마을에서 안내가 끊긴다.
+        private bool FirstTripDone { get { return IsDone || (Data.Stage == TutorialStage.ReturnHome && Data.CompanionJoined); } }
+
+        /// <summary>마을로 돌아온 뒤 안내가 켜져 있는지(첫 나들이를 마친 뒤에만).</summary>
+        public bool GuideRunning { get { return FirstTripDone && Data.VillageGuide == VillageGuideRules.Running; } }
 
         /// <summary>마을로 돌아온 뒤 안내를 시작하거나 끝낸다. 화면이 바뀔 때 부른다. 바뀌었으면 true.</summary>
         public bool UpdateGuide(TutorialScreen screen, SaveData save)
         {
-            if (!IsDone || save == null) return false;
+            if (!FirstTripDone || save == null) return false;
             if (Data.VillageGuide == VillageGuideRules.NotStarted && screen == TutorialScreen.Village)
             {
                 Data.VillageGuide = VillageGuideRules.StartState(save);

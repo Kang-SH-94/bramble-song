@@ -52,6 +52,21 @@ namespace BrambleSong.Tests
             Assert.IsFalse(t.UpdateGuide(TutorialScreen.Village, save), "다시 시작하지 않는다");
         }
 
+        // 노래하는 돌을 지나치고 돌아오면 순서 단계가 끝나지 않는다: 그때도 마을 안내는 나와야 한다.
+        [Test]
+        public void GuideRunsEvenIfTheStoneWasMissed()
+        {
+            var save = NewSave();
+            var t = BackFromFirstTrip();
+            t.StonePending = true;
+            t.OnScreen(TutorialScreen.Village);
+            Assert.IsFalse(t.IsDone);
+            Assert.IsTrue(t.UpdateGuide(TutorialScreen.Village, save));
+            Assert.AreEqual(VillageGuideStep.Ranch, t.GuideStep(save));
+            Assert.AreEqual(PromptKind.None, t.Current(TutorialScreen.Village, true).Kind, "마을에서 다른 안내와 겹치지 않는다");
+            Assert.AreEqual("tutorial.find_stone", t.Current(TutorialScreen.Habitat, true).TextKey, "서식지에서는 돌 찾기가 먼저다");
+        }
+
         [Test]
         public void SkippedTutorialHasNoGuide()
         {
