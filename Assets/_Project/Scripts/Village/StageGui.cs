@@ -249,7 +249,7 @@ namespace BrambleSong.Village
                 Hud.Fill(new Rect(box.x + s, box.y + s, box.width - 2 * s, box.height - 2 * s), on ? UiSkin.Lighten(UiSkin.RolePlum, 0.15f) : UiSkin.RolePlumOff);
                 if (on) Check(box.x + s, box.y + 2 * s, UiSkin.TextOnDark);
                 VillageGui.Label(new Rect(box.xMax + 3 * s, cy, tw + 2 * s, 14 * s), sub, VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                    on ? UiSkin.RolePlumText : UiSkin.RolePlum);
+                    on ? UiSkin.Lighten(UiSkin.RolePlumText, 0.45f) : UiSkin.RolePlum);
             }
             return Click(r, enabled);
         }

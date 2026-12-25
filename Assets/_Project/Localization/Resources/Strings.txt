@@ -1312,6 +1312,7 @@ band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最
 band.reward.done1	오늘 보상은 받았어요	Today's reward claimed	今日の報酬は受取済み	今日奖励已领取
 band.reward.done2	기록 도전은 계속 할 수 있어요	You can still chase records	記録挑戦は何度でも	仍可反复挑战记录
 band.reward.short	오늘 보상 약 +{0}멜	Today's reward ~+{0} Mel	今日の報酬 約+{0}メル	今日奖励 约+{0}梅尔
+band.reward.with_mods	도전 ×{0}까지 넣은 값이에요	Includes challenges ×{0}	チャレンジ ×{0} 込み	已含挑战 ×{0}
 band.reward.short2	랭크·난이도가 높으면 더 받아요	Higher rank & level pay more	ランク・難易度が高いほど多い	评级难度越高越多
 band.board.score	{0}점	{0} pts	{0}点	{0}分
 band.practice.help2	곡에서 어려운 부분만 골라 되풀이해 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, over and over. No score or reward	曲の難しい所だけ選んでくり返し練習。点数と報酬はありません	只挑歌里难的部分反复练。没有分数和奖励
