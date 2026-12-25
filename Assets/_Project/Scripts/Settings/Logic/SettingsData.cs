@@ -8,7 +8,7 @@ namespace BrambleSong.Logic
     /// <summary>화면 모드. 옵션 파일에 숫자로 들어가므로 끝에만 추가한다.</summary>
     public enum WindowMode
     {
-        Fullscreen = 0, // 전용 전체 화면
+        Fullscreen = 0, // 전체 화면 (고른 해상도로 그려 모니터에 꽉 차게 늘린다. 다른 창을 눌러도 내려가지 않는다)
         Borderless = 1, // 테두리 없는 창 (Alt+Tab이 빠르다, 기본값)
         Windowed = 2,
     }
