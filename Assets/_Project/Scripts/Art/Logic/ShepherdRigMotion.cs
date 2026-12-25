@@ -52,6 +52,23 @@ namespace BrambleSong.Logic
 
         public void Cheer() { cheerAt = 0f; }
 
+        /// <summary>지금 손에 든 악기. None이면 맨손.</summary>
+        public HeldInstrument Held { get; private set; }
+        private float take, play, beatNow; // 꺼내 든 정도(0~1), 연주하는 정도(0~1), 지금 박
+        private const float TakeRate = 9f, PlayRate = 7f;
+
+        /// <summary>
+        /// 악기를 든다. sounding이면 beat(노래의 박, 소수)에 맞춰 연주하고, 아니면 들고 쉰다. 매 프레임 Step보다 먼저 부른다.
+        /// 박은 소리 쪽 시계에서 받는다: 따로 세면 노래와 몸이 어긋난다.
+        /// </summary>
+        public void Hold(HeldInstrument held, bool sounding, float beat)
+        {
+            if (Held != held) { Held = held; take = 0f; play = 0f; }
+            wantPlay = held != HeldInstrument.None && sounding;
+            if (wantPlay) beatNow = beat;
+        }
+        private bool wantPlay;
+
         /// <summary>한 프레임 나아간다. walk는 걷는 빠르기(0 서 있음, 1 보통 걷기, 살금살금은 약 0.45).</summary>
         public void Step(float dt, float walk, int view, bool flipX)
         {
@@ -91,6 +108,9 @@ namespace BrambleSong.Logic
             cloth.Step(-speed * 9f - beat * 6f - bounce.X * 30f, dt);
             head.Step(-lean.X * 0.5f + beat * 1.4f, dt);
             turn.Step(1f, dt);
+
+            take += (1f - take) * Math.Min(1f, dt * TakeRate);
+            play += ((wantPlay ? 1f : 0f) - play) * Math.Min(1f, dt * PlayRate);
 
             blink -= dt;
             if (blink < -BlinkSeconds) blink = 1.6f + 3f * (float)FootGrassRules.Hash(++blinkCount, 0, 7);
@@ -146,15 +166,18 @@ namespace BrambleSong.Logic
                 else if (cheerAt < CheerCrouch + CheerAir) tuck = RigMath.Sin((float)Math.PI * (cheerAt - CheerCrouch) / CheerAir);
                 else crouch = 0.8f * (1f - (cheerAt - CheerCrouch - CheerAir) / (CheerSeconds - CheerCrouch - CheerAir));
             }
+            // 연주: 박마다 무릎을 살짝 굽히고, 두 박에 한 번씩 좌우로 흔든다
+            float dip = play * (0.5f + 0.5f * RigMath.Cos(beatNow * RigMath.Tau)), rock = play * RigMath.Sin(beatNow * 0.5f * RigMath.Tau);
             // 몸 전체: 한 걸음마다 한 번 떠오르고, 옆모습은 앞으로 기울고, 앞·뒷모습은 좌우로 흔들린다
             float bob = (1f - RigMath.Cos(a * 2f + 0.9f)) * 0.5f * g;
             float sy = 1f - crouch * 0.13f - bounce.X * 0.072f + breath * 0.008f * still + (bob - 0.5f) * 0.03f * g;
             float roll = side ? 0f : wave * 3f * g;
-            var root = RigAffine.Around(j.Foot, (side ? lean.X : 0f) + roll, 0f, -bob * RigMath.Lerp(7f, 16f, speed), (2f - sy) * turn.X, sy);
+            var root = RigAffine.Around(j.Foot, (side ? lean.X : 0f) + roll + rock * (side ? 2.4f : 3f), 0f, -bob * RigMath.Lerp(7f, 16f, speed) + dip * 11f, (2f - sy) * turn.X, sy);
             var ground = RigAffine.Around(j.Foot, 0f, 0f, 0f, turn.X, 1f);
 
             bones[(int)RigBone.Torso] = root;
             float nod = side ? head.X * 0.7f + RigMath.Sin(a * 2f - 1f) * 1.6f * g + breath * 0.5f * still : -roll * 0.7f + RigMath.Sin(time * 0.8f) * 0.9f * still;
+            nod += side ? dip * 4.5f - play * 2f : -rock * 5f;
             var headBone = root * RigAffine.Around(j.Head, nod, 0f, RigMath.Sin(a * 2f - 1.3f) * 5f * g + breath * 1.6f * still + crouch * 10f);
             bones[(int)RigBone.Head] = headBone;
             if (j.Braid != null)
@@ -172,10 +195,23 @@ namespace BrambleSong.Logic
             // 배낭은 무거워서 몸보다 조금 늦게, 작게 들썩인다
             bones[(int)RigBone.Pack] = root * RigAffine.Around(j.Pack, side ? RigMath.Sin(a * 2f - 1.5f) * 2.4f * g - hair.X * 0.2f : RigMath.Sin(a - 1f) * 2f * g, 0f, RigMath.Sin(a * 2f - 1.6f) * 4f * g);
 
-            Arm(j, bones, root, 0, side, front, a, breath, g, still);
-            Arm(j, bones, root, 1, side, front, a, breath, g, still);
+            if (Held != HeldInstrument.None) Playing(j, bones, root, headBone, side);
+            else
+            {
+                Arm(j, bones, root, 0, side, front, a, breath, g, still);
+                Arm(j, bones, root, 1, side, front, a, breath, g, still);
+                bones[(int)RigBone.Held] = bones[(int)RigBone.Strap] = root;
+            }
+            if (side || Held == HeldInstrument.None) for (int b = (int)RigBone.Front1; b <= (int)RigBone.Palm2; b++) bones[b] = root;
             Leg(j, bones, root, ground, 0, side, front, g, still, tuck);
             Leg(j, bones, root, ground, 1, side, front, g, still, tuck);
+        }
+
+        /// <summary>박마다 발끝을 들었다가 제 박에 딛는다.</summary>
+        private float Tap()
+        {
+            float p = beatNow - (float)Math.Floor(beatNow);
+            return p < 0.5f ? 0f : 18f * play * RigMath.Sin((float)Math.PI * (p - 0.5f) * 2f);
         }
 
         private float Sway(bool side, float a, float late, float g, float still)
@@ -206,6 +242,85 @@ namespace BrambleSong.Logic
             bones[at + 1] = bones[at] * RigAffine.Around(elbow, fore);
         }
 
+        /// <summary>악기를 제자리에 두고, 두 손이 악기를 잡게 팔을 맞춘다. 연주 중에는 손이 박에 맞춰 움직인다.</summary>
+        private void Playing(RigJoints j, RigAffine[] bones, RigAffine root, RigAffine headBone, bool side)
+        {
+            var spot = ShepherdPlayPose.Spot(Held, View);
+            bool flute = Held == HeldInstrument.Flute;
+            RigPoint at = root.Apply(new RigPoint((flute ? j.Mouth.X : j.Belly.X) + spot.X, (flute ? j.Mouth.Y : j.Belly.Y) + spot.Y));
+            float tilt = spot.Tilt + play * ShepherdPlayPose.Rock(Held, beatNow);
+            if (flute)
+            {
+                // 불 때는 입에 물고, 쉴 때는 가슴 앞으로 내린다
+                var mouth = headBone.Apply(new RigPoint(j.Mouth.X + spot.X, j.Mouth.Y + spot.Y));
+                at = new RigPoint(RigMath.Lerp(at.X - (side ? 26f : 0f), mouth.X, play), RigMath.Lerp(at.Y + 46f, mouth.Y, play));
+            }
+            else at.Y -= 5f * play * (0.5f - 0.5f * RigMath.Cos(beatNow * RigMath.Tau));
+            float grow = RigMath.Lerp(0.55f, 1f, take), r = tilt * RigMath.Deg, c = RigMath.Cos(r), s = RigMath.Sin(r);
+            var held = new RigAffine { A = c * spot.ScaleX * grow, B = s * spot.ScaleX * grow, C = -s * spot.ScaleY * grow, D = c * spot.ScaleY * grow, E = at.X, F = at.Y };
+            bones[(int)RigBone.Held] = held;
+            var strap = held;
+            if (ShepherdPlayPose.HasStrap(Held))
+            {
+                // 끈의 위 끝을 목(머리가 도는 자리)에 붙인다
+                var neck = root.Apply(new RigPoint(j.Head.X, j.Head.Y + 16f));
+                var end = held.Apply(new RigPoint(0f, ShepherdPlayPose.StrapNeck));
+                strap.E += neck.X - end.X; strap.F += neck.Y - end.Y;
+            }
+            bones[(int)RigBone.Strap] = strap;
+            for (int n = 0; n < 2; n++)
+            {
+                RigPoint shoulder = n == 0 ? j.Shoulder1 : j.Shoulder2, elbow = n == 0 ? j.Elbow1 : j.Elbow2, hand = n == 0 ? j.Hand1 : j.Hand2;
+                var grip = n == 0 ? spot.Hand1 : spot.Hand2;
+                var move = ShepherdPlayPose.HandMove(Held, n, beatNow, View);
+                var want = held.Apply(new RigPoint(grip.X + move.X * play, grip.Y + move.Y * play));
+                var rest = root.Apply(hand);
+                var to = new RigPoint(RigMath.Lerp(rest.X, want.X, take), RigMath.Lerp(rest.Y, want.Y, take));
+                var top = root.Apply(shoulder);
+                RigPoint bend;
+                if (side) bend = Elbow(top, ref to, Distance(shoulder, elbow), Distance(elbow, hand));
+                else
+                {
+                    // 앞·뒷모습: 팔꿈치는 옆구리에 두고 팔뚝만 안으로 접는다(팔이 앞으로 나와 짧아 보이는 것은 길이로 나타낸다)
+                    float outward = n == 0 ? -1f : 1f, up = spot.ElbowUp * take;
+                    bend = root.Apply(new RigPoint(elbow.X + outward * up * 0.15f, elbow.Y - up));
+                    bend.Y += (to.Y - want.Y) * 0.2f;
+                }
+                int b = (int)RigBone.Arm1 + n * 2;
+                bones[b] = LabiRigMotion.Along(shoulder, elbow, top, bend);
+                bones[b + 1] = LabiRigMotion.Along(elbow, hand, bend, to);
+                if (side) continue;
+                // 앞·뒷모습의 팔뚝 그림: (0, 0) 팔꿈치, (0, ForeLength) 손바닥
+                int f = (int)RigBone.Front1 + n * 2;
+                float fx = to.X - bend.X, fy = to.Y - bend.Y, len = Math.Max(1f, (float)Math.Sqrt(fx * fx + fy * fy));
+                fx /= len; fy /= len;
+                float stretch = len / ForeLength;
+                bones[f] = new RigAffine { A = fy, B = -fx, C = fx * stretch, D = fy * stretch, E = bend.X, F = bend.Y };
+                fx *= 1f - spot.PalmDown * take;
+                fy = RigMath.Lerp(fy, 1f, spot.PalmDown * take);
+                len = Math.Max(0.01f, (float)Math.Sqrt(fx * fx + fy * fy));
+                fx /= len; fy /= len;
+                bones[f + 1] = new RigAffine { A = fy, B = -fx, C = fx, D = fy, E = to.X - fx * ForeLength, F = to.Y - fy * ForeLength };
+            }
+        }
+
+        private const float ForeLength = 100f;
+
+        /// <summary>어깨에서 손까지 팔꿈치 자리. 팔꿈치는 아래로 처진다. 닿지 않으면 팔을 조금(최대 MaxReach배)만 늘리고 손을 닿는 데까지 둔다.</summary>
+        private static RigPoint Elbow(RigPoint top, ref RigPoint hand, float upper, float fore)
+        {
+            float dx = hand.X - top.X, dy = hand.Y - top.Y, far = Math.Max(1f, (float)Math.Sqrt(dx * dx + dy * dy));
+            float longer = RigMath.Clamp(far / ((upper + fore) * 0.985f), 1f, MaxReach);
+            upper *= longer; fore *= longer;
+            float d = RigMath.Clamp(far, Math.Abs(upper - fore) + 1f, (upper + fore) * 0.985f);
+            dx /= far; dy /= far;
+            hand = new RigPoint(top.X + dx * d, top.Y + dy * d);
+            float along = (d * d + upper * upper - fore * fore) / (2f * d), off = (float)Math.Sqrt(Math.Max(0f, upper * upper - along * along));
+            return new RigPoint(top.X + dx * along - dy * off, top.Y + dy * along + dx * off);
+        }
+        /// <summary>연주할 때 팔을 늘려도 되는 배수. 더 늘리면 고무팔처럼 보인다.</summary>
+        public const float MaxReach = 1.22f;
+
         private void Leg(RigJoints j, RigAffine[] bones, RigAffine root, RigAffine ground, int n, bool side, bool front, float g, float still, float tuck)
         {
             RigPoint hip = n == 0 ? j.Hip1 : j.Hip2, knee = n == 0 ? j.Knee1 : j.Knee2, ankle = n == 0 ? j.Ankle1 : j.Ankle2;
@@ -216,6 +331,13 @@ namespace BrambleSong.Logic
             {
                 Foot(p, duty, RigMath.Lerp(34f, 66f, speed) * g, RigMath.Lerp(24f, 46f, speed) * g, out x, out up);
                 if (n == 1) x -= 10f * still; // 서 있을 때 뒤쪽 발이 살짝 보이게
+                if (Held != HeldInstrument.None)
+                {
+                    // 연주 중에는 무릎을 접지 않고 다리 길이만 바꾼다: 몸을 조금 낮춰도 무릎을 접으면 신발이 기울어 까치발로 보인다
+                    if (n == 1) up += Tap(); // 뒤쪽 발로 박을 맞춘다
+                    StraightLeg(bones, at, hip, ankle, h, ground.Apply(new RigPoint(ankle.X + x, ankle.Y - up - tuck * 24f)));
+                    return;
+                }
                 var f = ground.Apply(new RigPoint(ankle.X + x, ankle.Y - up - tuck * 34f));
                 f.X += tuck * (n == 0 ? 22f : -26f);
                 var k = Knee(h, f, Distance(hip, knee), Distance(knee, ankle));
@@ -225,9 +347,16 @@ namespace BrambleSong.Logic
             }
             // 앞·뒷모습: 발이 위아래로 오가고, 다리는 골반에서 발까지 길이만 바뀐다
             Foot(p, duty, 12f * g * RigMath.Lerp(0.6f, 1f, speed), RigMath.Lerp(22f, 40f, speed) * g, out x, out up);
+            if (n == 1) up += Tap();
             var to = ground.Apply(new RigPoint(ankle.X, ankle.Y + x * (front ? 1f : -1f) - up - tuck * 24f));
-            float len = ankle.Y - hip.Y, stretch = (to.Y - h.Y) / len, shear = (to.X - h.X - (ankle.X - hip.X)) / len;
-            bones[at] = bones[at + 1] = new RigAffine { A = 1f, C = shear, D = stretch, E = h.X - hip.X - shear * hip.Y, F = h.Y - stretch * hip.Y };
+            StraightLeg(bones, at, hip, ankle, h, to);
+        }
+
+        // 다리를 골반에서 발까지 곧게 둔다(세로 길이와 비스듬함만 바뀌고 굵기는 그대로)
+        private static void StraightLeg(RigAffine[] bones, int at, RigPoint hip, RigPoint ankle, RigPoint toHip, RigPoint toAnkle)
+        {
+            float len = ankle.Y - hip.Y, stretch = (toAnkle.Y - toHip.Y) / len, shear = (toAnkle.X - toHip.X - (ankle.X - hip.X)) / len;
+            bones[at] = bones[at + 1] = new RigAffine { A = 1f, C = shear, D = stretch, E = toHip.X - hip.X - shear * hip.Y, F = toHip.Y - stretch * hip.Y };
         }
     }
 }

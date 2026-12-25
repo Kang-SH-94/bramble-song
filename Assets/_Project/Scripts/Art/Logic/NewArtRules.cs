@@ -124,6 +124,9 @@ namespace BrambleSong.Logic
         /// 끄면 옛 네 장 걷기로 돌아간다. 마을에서 앞·뒷모습으로 걷는 것도 같이 꺼진다.
         /// </summary>
         public static readonly bool ShepherdRigEnabled = true;
+
+        /// <summary>뼈대 목동이 악기를 들고 박에 맞춰 연주하는 자세의 스위치. 끄면 연주하는 동안 옆모습으로 서 있는다.</summary>
+        public static readonly bool ShepherdPlayEnabled = true;
         /// <summary>이 그림 키를 뼈대로 그릴지(목동 남·여만).</summary>
         public static bool UsesShepherdRig(string spriteKey)
         {

@@ -24,6 +24,8 @@ namespace BrambleSong.Logic
         public string EffectKey;
         /// <summary>소리 키(되풀이 곡).</summary>
         public string SoundKey;
+        /// <summary>되풀이 곡 한 바퀴의 박 수. 목동이 이 박에 맞춰 몸을 움직인다(곡 자리 비율 × 박 수). 몸을 네 박마다 흔들므로 4의 배수.</summary>
+        public int LoopBeats;
         /// <summary>다가오는 빠르기 배율.</summary>
         public double Speed = 1;
         /// <summary>편안하게 듣는 시간 배율(클수록 덜 자주 멈춘다).</summary>
@@ -115,17 +117,17 @@ namespace BrambleSong.Logic
         // 빠르기·쉬는 때·봐주는 시간을 하나씩만 두드러지게 둔다: 그래야 한 줄 설명(EffectKey)이 그대로 맞는다.
         private static readonly CallSong[] WoodFlute =
         {
-            new CallSong { Id = "flute_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallFluteWarm, Speed = 0.75, Rest = 1.7 },
-            new CallSong { Id = "flute_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallFluteBouncy, Speed = 1.5, Rest = 0.75 },
-            new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, Grace = NightGraceSeconds },
+            new CallSong { Id = "flute_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallFluteWarm, LoopBeats = 64, Speed = 0.75, Rest = 1.7 },
+            new CallSong { Id = "flute_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallFluteBouncy, LoopBeats = 60, Speed = 1.5, Rest = 0.75 },
+            new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, LoopBeats = 60, Grace = NightGraceSeconds },
         };
 
         // 이름과 효과는 피리와 같게 둔다: 악기를 바꿔도 "포근한 가락은 덜 멈춘다"를 다시 배우지 않는다.
         private static readonly CallSong[] WoodHarp =
         {
-            new CallSong { Id = "harp_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallHarpWarm, Speed = 0.75, Rest = 1.7 },
-            new CallSong { Id = "harp_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallHarpBouncy, Speed = 1.5, Rest = 0.75 },
-            new CallSong { Id = "harp_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallHarpNight, Grace = NightGraceSeconds },
+            new CallSong { Id = "harp_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallHarpWarm, LoopBeats = 28, Speed = 0.75, Rest = 1.7 },
+            new CallSong { Id = "harp_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallHarpBouncy, LoopBeats = 32, Speed = 1.5, Rest = 0.75 },
+            new CallSong { Id = "harp_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallHarpNight, LoopBeats = 32, Grace = NightGraceSeconds },
         };
 
         /// <summary>부름 가락 전용 녹음(소리 키, SongRecordings 파일). SoundBank가 등록한다.</summary>
@@ -139,7 +141,7 @@ namespace BrambleSong.Logic
             { Sound.SoundKeys.CallHarpNight, "call_harp_night.ogg" },
         };
 
-        private static readonly CallSong[] AnyInstrument = { new CallSong { Id = "festival", NameKey = "call.song.festival", SoundKey = Sound.SoundKeys.MusicVillage } };
+        private static readonly CallSong[] AnyInstrument = { new CallSong { Id = "festival", NameKey = "call.song.festival", SoundKey = Sound.SoundKeys.MusicVillage, LoopBeats = 160 } };
 
         /// <summary>고른 가락(저장의 이름). 그 악기에 없는 가락이면 첫 가락.</summary>
         public static CallSong SongFor(Instrument instrument, int version, string chosen)

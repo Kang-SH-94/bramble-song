@@ -124,6 +124,9 @@ namespace BrambleSong
         /// <summary>반주 첫 박부터 센 지금 박 위치(소수). 화면 박 점이 쓴다. 악기를 안 들었으면 -1.</summary>
         public double BeatPosition { get { return Raised ? (Now - anchor) / SecondsPerBeat : -1; } }
 
+        /// <summary>목동이 분 토막이 지금 울리는지.</summary>
+        public bool PhraseSounding { get { double now = Now; return Raised && now >= LastStartDsp && now < busyUntil; } }
+
         /// <summary>지금 누르면 토막이 시작될 박 위치(반 박에 맞춤, 앞 토막이 울리면 그 뒤).</summary>
         public double NextStartBeat
         {

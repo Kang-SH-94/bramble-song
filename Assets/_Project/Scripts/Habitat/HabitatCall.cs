@@ -23,6 +23,7 @@ namespace BrambleSong
         private string speciesKey;
         private float knockIn = -1f;
         private float previewLeft;
+        private CallSong playing; // 지금 트는 가락(박을 셀 때)
 
         /// <summary>부르고 있는 라비가 처음 숨은 자리(없으면 null).</summary>
         public BushSpot Bush { get; private set; }
@@ -60,11 +61,25 @@ namespace BrambleSong
         }
 
         /// <summary>곡을 튼다(이미 나오면 그대로).</summary>
-        public void PlaySong(CallSong tune) { previewLeft = 0f; song.Begin(tune.SoundKey); }
+        public void PlaySong(CallSong tune)
+        {
+            previewLeft = 0f;
+            playing = tune;
+            song.Begin(tune.SoundKey);
+        }
+
+        /// <summary>부름 곡을 불고 있으면(첫머리 들려주기 포함) true와 그 곡의 박. 손을 떼고 작게 남은 동안은 false.</summary>
+        public bool SongBeat(out float beat)
+        {
+            float at = song.LoopPosition;
+            beat = at >= 0f && playing != null ? at * playing.LoopBeats : 0f;
+            return at >= 0f && playing != null && (Blowing || previewLeft > 0f);
+        }
 
         /// <summary>고른 가락의 첫머리를 짧게 들려준다(부르기 전에만).</summary>
         public void Preview(CallSong tune)
         {
+            playing = tune;
             song.Begin(tune.SoundKey);
             previewLeft = PreviewSeconds;
         }
