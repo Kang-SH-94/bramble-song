@@ -42,7 +42,7 @@ namespace BrambleSong.Logic
         BossMet = 26,          // 흔적 우두머리 보스전이 처음 열렸다(1단계 몸짓 대답 앞). 처음 한 번 보스전 도움말 카드
         BossConcertReady = 27, // 보스전 1단계를 넘겨 2단계 공연을 기다린다. 처음 한 번 2단계 도움말 카드
         TraceFound = 28,       // 흔적 덤불에서 라비 흔적을 처음 읽었다. 처음 한 번 흔적 도움말(시간대·날씨 조건)
-        ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 처음 한 번 시간 도움말(구역 이동 = 시간대 하나)
+        ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 시간 도움말을 아직 못 봤으면 여기서(튜토리얼 판은 보통 마을로 돌아가기 단계에서 먼저 본다)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -86,7 +86,7 @@ namespace BrambleSong.Logic
         BossDuel = 22,    // 흔적 우두머리를 처음 만났을 때: 기세·합주 게이지·동료 스킬(사용자 12-18 "보스전 튜토리얼은 넣어놨어?" → 넣기)
         BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
         TraceIntro = 24,  // 흔적을 처음 읽었을 때: 흔적은 언제·어떤 날씨에 나오는지 단서(12-20 친구 테스트: 안개 조건을 몰라 하루를 헛보냄)
-        TimeIntro = 25,   // 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
+        TimeIntro = 25,   // 처음 마을로 돌아가라고 할 때(그때 이미 낮이 된다, 사용자 12-26), 튜토리얼을 건너뛰었으면 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -301,6 +301,8 @@ namespace BrambleSong.Logic
         public bool OnScreen(TutorialScreen screen)
         {
             var s = Data.Stage;
+            // 안내가 뜨기 전에 마을로 와 버렸으면(돌을 못 찾고 돌아옴 등) 하늘이 바뀐 마을에서라도 시간 도움말을 띄운다.
+            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome && HasSeen(TutorialOnce.CompanionIntro)) ShowOnce(TutorialOnce.TimeIntro);
             if (screen == TutorialScreen.Map && s == TutorialStage.GoToMap) return Advance();
             if (screen == TutorialScreen.Habitat && (s == TutorialStage.GoToMap || s == TutorialStage.PickHabitat)) return JumpTo(TutorialStage.Move);
             // 서식지 단계 도중 마을로 돌아오면 다음에 서식지에 갔을 때 이어서 가르친다. 다 배웠으면 동료 단계.
@@ -317,6 +319,9 @@ namespace BrambleSong.Logic
         public bool Tick(float deltaSeconds, bool moving, bool sneaking)
         {
             if (pendingCard != TutorialOnce.None) return false;
+            // "마을로 돌아가요" 안내가 처음 뜰 때 시간 도움말: 돌아가면 벌써 낮이라, 구역을 옮길 때 알리면 늦다(사용자 지적).
+            // 동료 카드를 본 뒤에만: 테이밍 결과 창이 떠 있는 동안 끼어들거나 동료 카드 자리를 빼앗지 않게.
+            if (Data.Stage == TutorialStage.ReturnHome && !StonePending && HasSeen(TutorialOnce.CompanionIntro) && ShowOnce(TutorialOnce.TimeIntro)) return true;
             if (Data.Stage == TutorialStage.Move && moving)
             {
                 meter += deltaSeconds;

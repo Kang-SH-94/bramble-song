@@ -171,7 +171,7 @@ namespace BrambleSong
                 var rng = new SeededRandom(plan.At.X * 131 + plan.At.Y * 7);
                 for (int i = 0; i < FireflyCount; i++)
                 {
-                    ev.fireflyOffsets[i] = new Vector2((float)(rng.NextDouble() * 3 - 1.5), (float)(rng.NextDouble() * 1.6 - 0.4));
+                    ev.fireflyOffsets[i] = new Vector2((float)((rng.NextDouble() - 0.5) * FireflyWidth), (float)(rng.NextDouble() * FireflyHeight + FireflyBottom));
                     var r = HabitatWorld.Place(parent, "fx.choirfly", ev.fireflyCenter + ev.fireflyOffsets[i]);
                     r.sortingOrder = 40; // 사람·괴물 위에 떠 있는 빛
                     ev.fireflies[i] = r;
@@ -263,9 +263,14 @@ namespace BrambleSong
 
         // ---------- 반딧불 합창 ----------
 
+        /// <summary>반딧불 무리가 퍼지는 너비·높이와 가운데에서 아래 끝까지(칸). 그림 자리와 "다 보이는지" 판정이 같은 값을 쓴다.</summary>
+        private const float FireflyWidth = 3f, FireflyHeight = 1.6f, FireflyBottom = -0.4f;
+
         private void UpdateFireflies(HabitatController ctrl, float dt)
         {
-            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f)
+            // 반딧불 무리가 화면에 다 들어왔을 때만 알린다. 거리만 보면 화면 끝에 걸치거나 가려진 채 글이 먼저 떴다(사용자 지적).
+            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f
+                && ctrl.FullyInView(fireflyCenter + new Vector2(0, FireflyBottom), FireflyWidth, FireflyHeight))
             {
                 fireflyNoticed = true;
                 ctrl.SayAt(Hud.Text("event.firefly.appear", "반딧불이 모여 있어요. 네 가락을 모두 들려주면 숨은 라비가 있는 곳을 알려 줘요."), fireflyCenter + new Vector2(0, 1.2f));

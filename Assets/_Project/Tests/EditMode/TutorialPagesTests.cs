@@ -99,6 +99,27 @@ namespace BrambleSong.Tests
                     foreach (var word in old) Assert.IsFalse(cell.ToLowerInvariant().Contains(word), key + ": 옛 부르기 말 \"" + word + "\"");
         }
 
+        // 토막을 부는 키는 D F J K(Rhythm)다. 1~4(Play)도 받지만 고르기 키라 도움말에 적으면 헷갈린다(사용자 지적 12-26).
+        [Test]
+        public void HelpTextShowsRhythmKeysForPhrases()
+        {
+            foreach (var pair in LoadStrings())
+                foreach (var cell in pair.Value) StringAssert.DoesNotContain("@Play", cell, pair.Key);
+        }
+
+        // 막힌 자리 안내가 괄호에 라비 이름을 늘어놓아 아직 못 만난 라비까지 알려 줬다(사용자 지적 12-26).
+        // 이름을 끼울 자리({0}이 바위의 힘 숫자인 줄 빼고)와 괄호가 없어야 한다.
+        [Test]
+        public void GateHintsDoNotNameLabi()
+        {
+            foreach (var pair in LoadStrings())
+            {
+                if (!pair.Key.StartsWith("gate.need.") || pair.Key == "gate.need.boulder" || pair.Key == "gate.need.boulder_push") continue;
+                for (int lang = 1; lang <= 4; lang++) StringAssert.DoesNotContain("{", pair.Value[lang], pair.Key);
+            }
+            StringAssert.DoesNotContain("{1}", LoadStrings()["gate.need.boulder_push"][1]);
+        }
+
         [Test]
         public void CallCardTeachesEveryKeyOfTheCall()
         {

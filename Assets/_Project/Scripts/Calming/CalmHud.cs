@@ -320,7 +320,7 @@ namespace BrambleSong
             scene.Panel.Draw(c, s);
             float u = scene.U, top = area.y + TamingSceneRules.SideTop * u, w = SideWidth * s;
             var left = new Rect(area.x + TamingSceneRules.SideMargin * u, top, w, SideHeight * s);
-            var right = new Rect(area.xMax - TamingSceneRules.SideMargin * u - w, top, w, 72 * s);
+            var right = new Rect(area.xMax - TamingSceneRules.SideMargin * u - w, top, w, TastesHeight * s);
             if (boss)
             {
                 BossDuetHud.DrawBossCard(habitat, left, s);
@@ -329,7 +329,11 @@ namespace BrambleSong
                 right.y = top + (BossStageHeight + 4) * s;
             }
             else DrawInfo(c, left, s);
-            if (ses != null && !ses.IsCountingDown(now)) GestureCalmHud.DrawTastes(ses, right, s, now);
+            if (ses != null && !ses.IsCountingDown(now))
+            {
+                right.height += GestureCalmHud.MotifExtraHeight(ses, w, s);
+                GestureCalmHud.DrawTastes(ses, right, s, now);
+            }
             else
             {
                 Hud.Box(right, 0.9f);
@@ -341,6 +345,8 @@ namespace BrambleSong
             BrambleSong.Village.VillageGui.KeyHintRight(area.xMax - 12 * s, area.y + 10 * s, "Esc", Hud.Text("boss.quit", "그만두기"));
         }
 
+        /// <summary>새 테이밍창 오른쪽 위 "알아낸 취향" 칸 높이(좋아하는 가락이 두 줄이면 MotifExtraHeight만큼 늘어난다).</summary>
+        private const float TastesHeight = 78;
         /// <summary>우두머리전 오른쪽 위 무대 칸 높이.</summary>
         private const float BossStageHeight = 150;
 
