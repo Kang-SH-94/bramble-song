@@ -106,7 +106,8 @@ namespace BrambleSong.UI
             Ensure();
             float s = MenuDraw.Scale;
             var full = new Rect(0, 0, Screen.width, Screen.height);
-            if (scene != null) DrawScene(full, 0.5f, Color.white);
+            if (TitleGlade.BackReady()) TitleGlade.DrawBack(); // 방금 본 메인 화면과 같은 숲이라 화면이 이어진다
+            else if (scene != null) DrawScene(full, 0.5f, Color.white);
             MenuDraw.Backdrop(SceneShade);
             for (int i = 0; i < Count; i++) DrawCard(i, s);
 
