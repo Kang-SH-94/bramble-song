@@ -13,6 +13,38 @@ namespace BrambleSong.Logic
         /// <summary>입구에서 이 칸 수보다 가까운 자리는 피한다(들어서자마자 발밑이면 "찾는" 맛이 없다).</summary>
         public const int MinDistanceFromEntrance = 3;
 
+        /// <summary>
+        /// 이 날까지는 아직 없는 악기를 좋아하는 라비를 숨기지 않는다. 숨는 라비는 날짜로 정해져 누구에게나 같은데,
+        /// 둘째 날 첫 나들이가 하프를 좋아하는 나비라 덤불을 찾아도 부를 수 없었다(하프는 공방 2단계라 며칠 뒤에 만든다).
+        /// 그 뒤로는 그대로 둔다: 못 부르는 라비가 다음 악기를 만들 까닭이 된다.
+        /// </summary>
+        public const int CallableDays = 3;
+
+        /// <summary>첫 며칠 동안 숨은 라비가 없는 악기를 좋아하면, 같은 자리에 지금 나올 수 있고 부를 수 있는 라비를 대신 둔다. 없으면 그대로 둔다.</summary>
+        public static void KeepCallable(VisitPlan plan, HabitatSpec habitat, VisitContext ctx, ICollection<Instrument> owned)
+        {
+            if (!Enabled || ctx.Day > CallableDays || plan.TargetId == null || owned == null) return;
+            var now = MonsterCatalog.Get(plan.TargetId);
+            // 드문 라비는 바꾸지 않는다: 일찍 본 것만으로도 반가운 일이다.
+            if (now == null || now.IsRare || owned.Contains(now.LikedInstrument)) return;
+            var ids = new List<string>(MonsterCatalog.All.Keys);
+            ids.Sort(System.StringComparer.Ordinal);
+            MonsterSpec best = null;
+            bool bestNew = false;
+            foreach (var id in ids)
+            {
+                var s = MonsterCatalog.All[id];
+                if (!Suitable(s, habitat.Id, owned)) continue;
+                var why = EncounterRules.Eligibility(s, habitat.Id, ctx);
+                if (why == null || why.Count > 0) continue;
+                bool isNew = ctx.CaughtSpecies == null || !ctx.CaughtSpecies.Contains(id);
+                if (best != null && (isNew == bestNew ? s.CalmNeed >= best.CalmNeed : bestNew)) continue;
+                best = s;
+                bestNew = isNew;
+            }
+            if (best != null) plan.TargetId = best.Id;
+        }
+
         /// <summary>도움이 필요한 때: 기능이 켜져 있고, 길들인 라비가 없고, 첫 구역(또는 구역 없는 서식지)이다.</summary>
         public static bool Applies(VisitContext ctx, HabitatSpec habitat)
         {

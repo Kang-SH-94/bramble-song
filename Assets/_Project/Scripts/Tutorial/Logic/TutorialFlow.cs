@@ -189,7 +189,7 @@ namespace BrambleSong.Logic
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.ReturnHome:
                     // 돌의 노래를 아직 못 배웠으면 돌아가기 전에 노래하는 돌부터 찾게 한다(돌은 빈터에 꼭 놓인다, VisitContext.NeedStoneSong).
-                    if (StonePending) return Hint("tutorial.find_stone", "Instrument", TutorialScreen.Habitat);
+                    if (StonePending) return Hint("tutorial.find_stone", "Interact", TutorialScreen.Habitat);
                     return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
                 case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);
                 default: return default(TutorialPrompt);

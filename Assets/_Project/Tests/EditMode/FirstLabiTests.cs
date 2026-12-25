@@ -48,6 +48,46 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void FirstDaysHideOnlyLabiTheFluteCanCall()
+        {
+            // 둘째 날 아침 빈터 1구역에 하프를 좋아하는 나비가 숨어, 하프가 없는 새 플레이어가 덤불을 찾고도 부를 수 없던 문제.
+            var flute = new List<Instrument> { Instrument.Flute };
+            bool changed = false;
+            for (int day = 1; day <= FirstLabiRules.CallableDays; day++)
+                foreach (TimeSlot t in System.Enum.GetValues(typeof(TimeSlot)))
+                    for (int z = 0; z < 3; z++)
+                    {
+                        var habitat = HabitatCatalog.Zone(HabitatId.Glade, z);
+                        var ctx = new VisitContext { Day = day, Time = t, Weather = DayRules.WeatherOf(day), Zone = z, ShepherdLevel = 2 };
+                        ctx.CaughtSpecies.Add("mouse");
+                        var plan = EncounterRules.Plan(habitat, ctx);
+                        string before = plan.TargetId;
+                        var spot = plan.TargetSpot;
+                        FirstLabiRules.KeepCallable(plan, habitat, ctx, flute);
+                        string where = day + "일째 " + t + " " + (z + 1) + "구역";
+                        var spec = MonsterCatalog.Get(plan.TargetId);
+                        Assert.IsTrue(spec.IsRare || spec.LikedInstrument == Instrument.Flute, where + ": " + plan.TargetId);
+                        Assert.AreEqual(0, EncounterRules.Eligibility(spec, HabitatId.Glade, ctx).Count, where + ": 지금 나올 수 없는 라비");
+                        Assert.AreEqual(spot, plan.TargetSpot, where);
+                        if (before != plan.TargetId) changed = true;
+                    }
+            Assert.IsTrue(changed, "바꿀 것이 없었다면 이 테스트는 아무것도 지키지 않는다");
+        }
+
+        [Test]
+        public void AfterTheFirstDaysOrWithTheInstrumentNothingChanges()
+        {
+            var habitat = HabitatCatalog.Zone(HabitatId.Glade, 0);
+            var ctx = new VisitContext { Day = 2, Time = TimeSlot.Morning, Weather = DayRules.WeatherOf(2), Zone = 0, ShepherdLevel = 2 };
+            var plan = new VisitPlan { TargetId = "butterfly" };
+            FirstLabiRules.KeepCallable(plan, habitat, ctx, new List<Instrument> { Instrument.Flute, Instrument.Harp });
+            Assert.AreEqual("butterfly", plan.TargetId);
+            ctx.Day = FirstLabiRules.CallableDays + 1;
+            FirstLabiRules.KeepCallable(plan, habitat, ctx, new List<Instrument> { Instrument.Flute });
+            Assert.AreEqual("butterfly", plan.TargetId);
+        }
+
+        [Test]
         public void NearSpotIsCloseToTheEntrance()
         {
             foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))

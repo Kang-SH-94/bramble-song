@@ -311,6 +311,7 @@ namespace BrambleSong
             }
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
+            if (!InStarGrove) FirstLabiRules.KeepCallable(Plan, Habitat, ctx, save.OwnedInstruments);
             // 흔적 덤불 곁에서 쉬고 다시 열린 구역: 그 덤불에 그 라비를 숨긴다(지금 나올 수 있을 때만).
             string restSpecies;
             int restSpot = HabitatZoneTravel.TakeRest(out restSpecies);
@@ -839,6 +840,9 @@ namespace BrambleSong
             if (PlayInput.Instrument)
             {
                 RaiseInstrument();
+                // 노래하는 돌 곁에서는 악기를 꺼내기만 해도 돌이 노래를 시작한다. 예전엔 살피기 키로만 시작해서,
+                // 악기를 먼저 꺼내면 돌이 조용하고 살피기 키는 악기를 넣어 버렸다. 부를 라비가 들리는 곳에 있으면 부르기가 먼저다.
+                if (Events != null && Events.NearStone(Player.transform.position) && !HiddenTargetHears()) Events.StartStone(this);
                 return;
             }
             if (!PlayInput.Interact) return;
@@ -1034,6 +1038,13 @@ namespace BrambleSong
 
         // ---------- 연주 자세 ----------
 
+        /// <summary>숨은 라비가 지금 자리에서 부름이 들리는 거리 안에 있는지.</summary>
+        private bool HiddenTargetHears()
+        {
+            var t = HiddenTarget();
+            return t != null && Vector2.Distance(Player.transform.position, t.Pos) < (CallRules.Enabled ? CallRange : HabitatPhraseBook.TargetRange);
+        }
+
         private void RaiseInstrument()
         {
             // 새로 꺼낼 때마다 머리 위 기록을 비운다(지난번에 분 토막·결과가 남아 보이던 버그).
@@ -1047,8 +1058,7 @@ namespace BrambleSong
             if (Call != null && !PhrasesUseful) Sound.Hush(); // 부르기만 할 곳에서는 반주 없이 부름 곡만 들리게
             Player.Moving = false;
             Player.HoldAction(HeldAction(Sound.Instrument));
-            var t = HiddenTarget();
-            if (t != null && Vector2.Distance(Player.transform.position, t.Pos) < (CallRules.Enabled ? CallRange : HabitatPhraseBook.TargetRange)) Tutorial.Report(TutorialSignal.BushInspected);
+            if (HiddenTargetHears()) Tutorial.Report(TutorialSignal.BushInspected);
         }
 
         private void LowerInstrument()

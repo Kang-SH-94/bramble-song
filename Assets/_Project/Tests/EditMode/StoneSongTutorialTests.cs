@@ -46,6 +46,7 @@ namespace BrambleSong.Tests
             Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
             t.StonePending = true;
             Assert.AreEqual("tutorial.find_stone", t.Current(TutorialScreen.Habitat).TextKey, "테이밍 뒤 돌부터 찾으라고 한다");
+            Assert.AreEqual("Interact", t.Current(TutorialScreen.Habitat).KeyAction, "돌 앞에 뜨는 키(살피기)와 같은 키를 알려 준다");
             // 돌을 안 배우고 마을에 가도 단계가 끝나지 않아, 다음 서식지에서 다시 안내한다.
             Assert.IsFalse(t.OnScreen(TutorialScreen.Village));
             Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
