@@ -263,7 +263,7 @@ namespace BrambleSong.Village
             foreach (var v in versionIds) versionLabels.Add(LanguageName(BandSongVersions.LanguageOf(v).Value));
 
             RebuildStyle(save, song);
-            helpText = VillageText.Get("band.help", "라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요");
+            helpText = VillageText.Get("band.help", "라비를 세워야 공연할 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요");
             pickLabi = VillageText.Get("band.seat.pick", "라비 고르기");
             for (int i = 0; i < BandRules.MaxSeats; i++)
             {
