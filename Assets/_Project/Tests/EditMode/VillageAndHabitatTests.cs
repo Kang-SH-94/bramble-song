@@ -96,19 +96,19 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void DrumNeedsWorkshopThenMaterials()
+        public void HarpNeedsWorkshopThenMaterials()
         {
             var s = new SaveData { Coins = 100 };
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Drum));
-            s.SetLevel(BuildingId.Workshop, 1);
-            // 12-17 사용자 결정: 악기는 공방 단계로 연다(북 1, 하프 2). 목동 레벨은 보지 않는다.
-            Assert.AreEqual(UpgradeResult.NotEnoughMaterials, BuildingRules.CraftInstrument(s, Instrument.Drum));
-            s.AddMaterial(CraftMaterial.Wood, 3);
-            s.AddMaterial(CraftMaterial.Stone, 2);
-            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Drum));
-            CollectionAssert.Contains(s.OwnedInstruments, Instrument.Drum);
-            Assert.AreEqual(UpgradeResult.AlreadyOwned, BuildingRules.CraftInstrument(s, Instrument.Drum));
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            s.SetLevel(BuildingId.Workshop, 1);
+            // 악기는 공방 단계로 연다(12-17). 12-25 순서 바꿈: 하프 1, 북 2(북 부르기 가락이 아직 없음). 목동 레벨은 보지 않는다.
+            Assert.AreEqual(UpgradeResult.NotEnoughMaterials, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            s.AddMaterial(CraftMaterial.Wood, 4);
+            s.AddMaterial(CraftMaterial.Reed, 4);
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            CollectionAssert.Contains(s.OwnedInstruments, Instrument.Harp);
+            Assert.AreEqual(UpgradeResult.AlreadyOwned, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(s, Instrument.Drum));
         }
 
         [Test]

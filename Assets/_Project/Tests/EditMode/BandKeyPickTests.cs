@@ -1,7 +1,8 @@
 // 역할: 공연 키 수를 난이도와 따로 고르는 규칙 테스트(BandChart.KeyCount(d, pick), BandConcertChart.Build keyPick).
 // 붙이는 곳: 없음 (EditMode 테스트).
 // 왜: 예전엔 난이도를 올리면 키 수(4→6→8)와 노트 양이 같이 올랐다. 4키만 하고 싶은 사람도 노트 양은 올릴 수 있게 나눴다(사용자 요청).
-//     "난이도대로"(0)는 예전 악보와 똑같아야 하고, 고른 키 수 밖의 길에 노트가 놓이면 안 된다.
+//     "난이도대로"도 둘이 묶여 보인다는 지적으로 없앴다(처음은 4키). 악보 함수에 0을 넘기면 예전 기본 악보가 나오는 것은 비교용으로 남긴다.
+//     고른 키 수 밖의 길에 노트가 놓이면 안 된다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using NUnit.Framework;
@@ -38,6 +39,47 @@ namespace BrambleSong.Tests
             {
                 Assert.AreEqual(BandChart.KeyCount((BandDifficulty)d), BandChart.KeyCount((BandDifficulty)d, 0), "0 = 난이도대로");
                 Assert.AreEqual(BandChart.KeyCount((BandDifficulty)d), BandChart.KeyCount((BandDifficulty)d, 5), "모르는 값도 난이도대로");
+            }
+        }
+
+        [Test]
+        public void PlayerKeysNeverFollowDifficulty()
+        {
+            // 난이도를 바꾸면 키 수가 같이 바뀌던 것("난이도대로")이 다시 생기지 않게: 고르기 칸은 4·6·8뿐이고, 고른 적이 없으면 4키.
+            CollectionAssert.AreEqual(new[] { 4, 6, 8 }, BandChart.KeyPicks);
+            Assert.AreEqual(4, BandChart.PickedKeys(new SaveData().BandKeyPick), "처음은 4키");
+            Assert.AreEqual(4, BandChart.PickedKeys(5), "모르는 값도 4키");
+            foreach (int keys in BandChart.KeyPicks) Assert.AreEqual(keys, BandChart.PickedKeys(keys), "고른 키 수는 그대로");
+        }
+
+        [Test]
+        public void RecordsAreKeptPerSongAndDifficultyWhateverTheKeys()
+        {
+            // 기록은 곡과 난이도로만 찾는다. 키 수를 바꿔도 예전 기록이 사라지지 않는다.
+            var save = new SaveData();
+            save.BandRecords.Add(new BandRecord { Song = (int)BandSongId.Festival, Difficulty = (int)BandDifficulty.Hard, BestScore = 700000, Plays = 1 });
+            foreach (int keys in BandChart.KeyPicks)
+            {
+                save.BandKeyPick = keys;
+                Assert.AreEqual(700000, BandRecords.Find(save, BandSongId.Festival, BandDifficulty.Hard).BestScore);
+            }
+        }
+
+        [Test]
+        public void FourKeyMasterIsPlayableByHand()
+        {
+            // 난이도와 키 수를 나누면 4키로 마스터를 치는 사람이 생긴다: 같은 길을 0.2초보다 빠르게 이어 치게 하지 않는다.
+            var members = FullBand();
+            foreach (var id in BandSongBook.Order)
+            {
+                double step = BandSongBook.Get(id).StepSeconds;
+                var last = new Dictionary<int, double>();
+                foreach (var n in Chart(id, BandDifficulty.Master, 4, members))
+                {
+                    double at = n.Step * step, before;
+                    if (last.TryGetValue(n.Lane, out before)) Assert.GreaterOrEqual(at - before, 0.2, id + ": 같은 길이 너무 빠르다 " + at);
+                    last[n.Lane] = at;
+                }
             }
         }
 

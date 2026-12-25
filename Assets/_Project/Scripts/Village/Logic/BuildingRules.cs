@@ -137,7 +137,9 @@ namespace BrambleSong.Logic
         /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다(0). 북 1, 하프 2.</summary>
         public static int WorkshopLevelFor(Instrument i)
         {
-            return i == Instrument.Drum ? 1 : i == Instrument.Harp ? 2 : 0;
+            // 12-25 하프를 먼저(공방 1), 북을 나중에(공방 2): 부르기 가락이 나무 피리·나무 하프만 있고 북은 아직 없다.
+            // 하프 재료(나무·갈대)는 첫 서식지(빈터)에서 나고, 북 재료(돌)는 샘가부터 나서 이 순서가 길도 맞는다.
+            return i == Instrument.Harp ? 1 : i == Instrument.Drum ? 2 : 0;
         }
 
         /// <summary>
@@ -148,10 +150,10 @@ namespace BrambleSong.Logic
 
         public static BuildCost InstrumentCost(Instrument i)
         {
-            if (i == Instrument.Drum) return Cost(10, M(CraftMaterial.Wood, 3), M(CraftMaterial.Stone, 2));
-            // 북은 튜토리얼 악기라 예전 값 그대로. 하프는 샘가 가기 전 공방 2와 함께 모으는 목표라, 둘을 합쳐
-            // SpringPathCoinsMax 안으로 둔다(가상 플레이테스트 12-21: 95멜이면 샘가가 며칠씩 막혔다. 35 → 18).
-            if (i == Instrument.Harp) return Cost(18, M(CraftMaterial.Wood, 6), M(CraftMaterial.Reed, 6));
+            // 하프는 튜토리얼 악기(공방 1)라 예전 북 값(10멜)에 빈터 재료로, 북은 공방 2 악기라 샘가 돌을 쓴다(12-25 순서 바꿈).
+            // 샘가 가는 길(공방 + 하프) 멜 합은 SpringPathCoinsMax 안(가상 플레이테스트 12-21: 95멜이면 샘가가 며칠씩 막혔다).
+            if (i == Instrument.Harp) return Cost(10, M(CraftMaterial.Wood, 4), M(CraftMaterial.Reed, 4));
+            if (i == Instrument.Drum) return Cost(18, M(CraftMaterial.Wood, 6), M(CraftMaterial.Stone, 6));
             return Cost(0);
         }
 

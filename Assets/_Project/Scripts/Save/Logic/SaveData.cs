@@ -309,7 +309,7 @@ namespace BrambleSong.Logic
         public List<BandRecord> BandRecords = new List<BandRecord>();
         /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
         public int BandDifficultyPick = 1;
-        /// <summary>공연 키 수(BandChart.KeyPicks): 0 = 난이도대로, 4·6·8 = 그 키 수로 고정. 노트 양은 난이도가 정한다. 덧붙임 칸(옛 저장은 0).</summary>
+        /// <summary>공연 키 수(4·6·8). 읽을 때는 BandChart.PickedKeys를 거친다: 0(고른 적 없음, 예전 "난이도대로")은 4키. 노트 양은 난이도가 정한다.</summary>
         public int BandKeyPick;
         /// <summary>공연 노트가 내려오는 속도(%, BandNoteSpeed.Steps). 노래 빠르기와는 상관없다. 덧붙임 칸(옛 저장은 보통 100).</summary>
         public int BandNoteSpeed = BrambleSong.Logic.BandNoteSpeed.Normal;

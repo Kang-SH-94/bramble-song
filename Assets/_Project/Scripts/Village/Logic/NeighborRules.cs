@@ -93,10 +93,11 @@ namespace BrambleSong.Logic
         {
             if (save.LevelOf(BuildingId.Workshop) <= 0)
                 lines.Add(new NeighborLine { Key = "neighbor.bori.build_workshop", StoryPart = -1 });
-            else if (!save.OwnedInstruments.Contains(Instrument.Drum))
-                lines.Add(new NeighborLine { Key = "neighbor.bori.drum", StoryPart = -1 });
+            // 하프가 먼저(공방 1), 북이 나중(공방 2) — BuildingRules.WorkshopLevelFor.
             else if (!save.OwnedInstruments.Contains(Instrument.Harp))
-                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", Number = BuildingRules.WorkshopLevelFor(Instrument.Harp), StoryPart = -1 });
+                lines.Add(new NeighborLine { Key = "neighbor.bori.harp", StoryPart = -1 });
+            else if (!save.OwnedInstruments.Contains(Instrument.Drum))
+                lines.Add(new NeighborLine { Key = "neighbor.bori.drum", Number = BuildingRules.WorkshopLevelFor(Instrument.Drum), StoryPart = -1 });
             if (save.LevelOf(BuildingId.Nursery) <= 0)
                 lines.Add(new NeighborLine { Key = "neighbor.bori.build_nursery", StoryPart = -1 });
         }
