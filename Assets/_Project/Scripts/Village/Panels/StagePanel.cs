@@ -97,7 +97,13 @@ namespace BrambleSong.Village
             this.player = player;
             this.concert = concert;
             practice = new PracticeSection(this, ctx, player);
+            band = new StageBandSection(this, ctx, player);
+            bonus = new StageBonusSection(this, ctx, player);
         }
+
+        // 처음 보는 사람도 알게 차례대로 보여 주는 공연 탭·합주 보너스 탭. StageGuideRules.Enabled를 끄면 이 파일의 예전 그리기를 쓴다.
+        private readonly StageBandSection band;
+        private readonly StageBonusSection bonus;
 
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
         public override TutorialSignal HelpSignal { get { return Ctx.Save.LevelOf(BuildingId.Stage) > 0 ? TutorialSignal.StageOpened : TutorialSignal.None; } }
@@ -111,8 +117,7 @@ namespace BrambleSong.Village
             get
             {
                 if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return null;
-                if (tabNames == null) tabNames = new string[Pages.Length]; // 매 그리기마다 배열을 새로 만들지 않게 한 번만
-                for (int i = 0; i < Pages.Length; i++) tabNames[i] = PageName(Pages[i]);
+                RefreshPages();
                 return tabNames;
             }
         }
@@ -123,16 +128,38 @@ namespace BrambleSong.Village
         // 탭이 보여 주는 쪽. 탭 번호를 코드에 바로 쓰지 않는다: 탭을 숨기거나 순서를 바꿔도 다른 탭이 밀리지 않게.
         private enum Page { Band, Combos, Records, Practice, Style, Frame, Building }
 
-        private static readonly Page[] Pages = BandSongStyleRules.EnabledByDefault
-            ? new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Style, Page.Frame, Page.Building }
-            : new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Frame, Page.Building };
+        private static readonly Page[] AllPages = { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Style, Page.Frame, Page.Building };
+        private readonly List<Page> pages = new List<Page>();
+
+        /// <summary>
+        /// 보일 탭을 고른다. 기록·테두리는 쓸 일이 생긴 뒤에 나온다(StageGuideRules): 처음부터 다 늘어놓으면 무엇이 먼저인지 모른다.
+        /// 탭이 늘어 자리가 밀려도 보던 쪽을 그대로 보게 Tab을 옮긴다. 글 배열은 탭 수가 바뀔 때만 새로 만든다.
+        /// </summary>
+        private void RefreshPages()
+        {
+            var save = Ctx.Save;
+            bool first = pages.Count == 0;
+            var was = first ? Page.Band : pages[Mathf.Clamp(Tab, 0, pages.Count - 1)];
+            pages.Clear();
+            foreach (var p in AllPages)
+            {
+                if (p == Page.Style && !BandSongStyleRules.EnabledByDefault) continue;
+                if (p == Page.Records && !StageGuideRules.ShowsRecordsTab(save)) continue;
+                if (p == Page.Frame && !StageGuideRules.ShowsFrameTab(save)) continue;
+                pages.Add(p);
+            }
+            if (!first) Tab = Mathf.Max(0, pages.IndexOf(was));
+            if (tabNames == null || tabNames.Length != pages.Count) tabNames = new string[pages.Count];
+            for (int i = 0; i < pages.Count; i++) tabNames[i] = PageName(pages[i]);
+        }
+
         private string[] tabNames;
 
         private static string PageName(Page p)
         {
             switch (p)
             {
-                case Page.Band: return VillageText.Get("band.tab.band", "악단");
+                case Page.Band: return VillageText.Get("band.tab.band", "공연");
                 case Page.Combos: return VillageText.Get("band.tab.combos", "합주 보너스");
                 case Page.Records: return VillageText.Get("band.tab.records", "기록");
                 case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
@@ -145,7 +172,12 @@ namespace BrambleSong.Village
         /// <summary>지금 보이는 쪽. 무대를 짓기 전에는 탭 없이 건물 쪽만 있다.</summary>
         private Page Shown
         {
-            get { return Ctx.Save.LevelOf(BuildingId.Stage) <= 0 ? Page.Building : Pages[Mathf.Clamp(Tab, 0, Pages.Length - 1)]; }
+            get
+            {
+                if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return Page.Building;
+                if (pages.Count == 0) RefreshPages();
+                return pages[Mathf.Clamp(Tab, 0, pages.Count - 1)];
+            }
         }
 
         private bool ShowsBuilding { get { return Shown == Page.Building; } }
@@ -157,6 +189,7 @@ namespace BrambleSong.Village
             openedAt = Time.unscaledTime;
             frames.Open();
             practice.Open();
+            band.Open();
             BandRules.Normalize(Ctx.Save);
         }
 
@@ -208,6 +241,7 @@ namespace BrambleSong.Village
             for (int p = 0; p < BandRules.PartCount; p++) now = now * 7 + BandSongStyleRules.Tone(save, (BandSongId)save.BandSong, (BandPart)p);
             foreach (int r in save.BandRecents) now = now * 31 + r; // 공연하고 돌아오면 최근 곡 단추를 다시 만든다
             foreach (var v in save.BandSongVersions) now = (now * 31 + v.Picked) * 31 + v.Opened.Count * 2 + (v.AllOpen ? 1 : 0); // 노래 언어를 바꾸거나 새로 열면 다시 만든다
+            now = (now * 31 + save.ConcertsDone) * 31 + save.FoundCombos.Count; // 첫 공연을 마치면 안내가 바뀐다
             if (now == stamp) return;
             stamp = now;
             BandRules.Normalize(save);
@@ -347,11 +381,23 @@ namespace BrambleSong.Village
                     for (int k = 0; k < names.Length; k++) names[k] = VillageText.MonsterName(hint.Species[k]);
                     hintSpecies[i] = names;
                 }
-                comboDescs[i] = VillageText.Get(BandRules.ComboDescKey(c), ComboDescKo(c));
+                comboDescs[i] = ComboDesc(c);
                 comboBonus[i] = "+" + Mathf.RoundToInt((float)(BandRules.ComboBonus(c) * 100)) + "%";
             }
             RebuildSpecial(save);
+            if (!StageGuideRules.Enabled) return;
+            FitHints(HintWidth * VillageGui.S);
+            band.Refresh(song, diff, concertReason, bestLine1, bestLine2);
+            bonus.Refresh(song, combos);
         }
+
+        /// <summary>합주 보너스 탭에서 목장 합주 단서 한 줄이 들어가는 너비(논리 픽셀).</summary>
+        private const float HintWidth = 540;
+
+        /// <summary>목장 합주에서 들은 이 보너스의 단서 글. 없으면 null.</summary>
+        internal string JamHint(BandCombo c) { return hintShown[(int)c]; }
+
+        internal float SpecialHeight { get { return SpecialSecH; } }
 
         private static int LevelForSeat(int seat)
         {
@@ -376,6 +422,8 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
+            if (StageGuideRules.Enabled && Shown == Page.Band) return StageBandSection.Height * s;
+            if (StageGuideRules.Enabled && Shown == Page.Combos) return bonus.Height * s;
             if (Shown == Page.Combos) return CombosHeight() * s;
             if (Shown == Page.Records) return RecordsHeight() * s;
             if (Shown == Page.Practice) return PracticeSection.Height * s;
@@ -427,6 +475,8 @@ namespace BrambleSong.Village
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
+            if (StageGuideRules.Enabled && Shown == Page.Band) { band.Draw(r); return; }
+            if (StageGuideRules.Enabled && Shown == Page.Combos) { bonus.Draw(r); return; }
             if (Shown == Page.Combos) { DrawCombos(r); return; }
             if (Shown == Page.Records) { DrawRecords(r); return; }
             if (Shown == Page.Practice) { practice.Draw(r); return; }
@@ -577,7 +627,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private void PickSong(BandSongId id)
+        internal void PickSong(BandSongId id)
         {
             if (BandSongVersions.LanguageOf(id).HasValue) BandSongVersions.Pick(Ctx.Save, id);
             Ctx.Save.BandSong = (int)BandSongVersions.BaseOf(id);
@@ -599,7 +649,7 @@ namespace BrambleSong.Village
             }));
         }
 
-        private void OpenLabiPicker(int seat)
+        internal void OpenLabiPicker(int seat)
         {
             var ui = BrambleSong.UI.UiRoot.Instance;
             if (ui == null) return;
@@ -792,7 +842,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>특별 궁합 칸: 이룬 것은 자줏빛 줄 + 금빛 이름, 아직이면 회색 "???" + 청록 단서.</summary>
-        private void DrawSpecial(Rect sec)
+        internal void DrawSpecial(Rect sec)
         {
             float s = VillageGui.S;
             StageGui.Section(sec, specialCount, UiSkin.RolePlumText, "icon.hud.perfect");
@@ -1102,7 +1152,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private void SetNoteSpeed(int percent)
+        internal void SetNoteSpeed(int percent)
         {
             Ctx.Save.BandNoteSpeed = percent;
             AudioService.PlaySfx(SoundKeys.UiToggle);
@@ -1136,7 +1186,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>공연(리듬 놀이)을 시작한다. 보상·기록은 공연이 끝날 때 BandConcert가 정리한다.</summary>
-        private void StartConcert()
+        internal void StartConcert()
         {
             if (player != null && player.Playing) player.Stop();
             // 처음 공연 전에는 박자 맞춰 보기를 한 번 띄운다(닫으면 다시 안 띄운다). 그다음 공연 버튼을 다시 누른다.
@@ -1152,7 +1202,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>미리 듣기: 지금 편성으로 편곡한 소리만 튼다(보상·기록 없음). 공연 전에 편성 소리를 비교해 볼 수 있다.</summary>
-        private void StartPreview()
+        internal void StartPreview()
         {
             var song = BandSongBook.Get(SelectedSong);
             BandRules.Members(Ctx.Save, members);
@@ -1240,6 +1290,12 @@ namespace BrambleSong.Village
             return VillageText.Get(BandRules.ComboKey(c), ComboNameKo(c));
         }
 
+        /// <summary>이 보너스를 이루는 방법을 쉬운 말로.</summary>
+        internal static string ComboDesc(BandCombo c)
+        {
+            return VillageText.Get(BandRules.ComboDescKey(c), ComboDescKo(c));
+        }
+
         private static string ComboNameKo(BandCombo c)
         {
             switch (c)
@@ -1260,14 +1316,14 @@ namespace BrambleSong.Village
         {
             switch (c)
             {
-                case BandCombo.Groove: return "리듬과 베이스가 함께 서요";
-                case BandCombo.FullBand: return "다섯 파트가 모두 서요";
+                case BandCombo.Groove: return "박자를 잡는 라비와 낮게 받치는 라비를 함께";
+                case BandCombo.FullBand: return "다섯 가지 소리를 모두";
                 case BandCombo.Hometown: return "같은 서식지 라비가 셋 이상";
                 case BandCombo.OneVoice: return "셋 이상이 모두 같은 악기를 좋아해요";
-                case BandCombo.Duet: return "주선율이 둘 이상";
-                case BandCombo.StarSolo: return "금빛이나 드문 라비가 주선율을 맡아요";
-                case BandCombo.BigBeat: return "리듬이 둘 이상";
-                case BandCombo.SongMatch: return "곡이 살리는 파트가 무대에 있어요";
+                case BandCombo.Duet: return "노래 가락을 부르는 라비 둘 이상";
+                case BandCombo.StarSolo: return "금빛이나 드문 라비가 노래 가락을";
+                case BandCombo.BigBeat: return "박자를 잡는 라비 둘 이상";
+                case BandCombo.SongMatch: return "고른 곡에 잘 맞는 소리의 라비";
                 default: return "셋 이상이 모두 밤에 만나는 라비";
             }
         }
