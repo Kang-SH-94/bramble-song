@@ -702,7 +702,7 @@ dev.bandtest.auto	자동 연주	Auto play	自動演奏	自动演奏
 dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.helpers	도움과 도전	Help & challenges	補助とチャレンジ	辅助与挑战
 dev.bandtest.empty	비어 있음	Empty	空き	空
-dev.bandtest.combos	궁합	Combos	相性	搭配
+dev.bandtest.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 dev.bandtest.no_combo	없음	None	なし	无
 calm.ready_help	라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the Labi, then start when ready. Esc to stop	ラビの情報を見て、準備ができたら始めます。Escでやめる	看看拉比信息，准备好就开始。Esc停止
 calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
@@ -1051,7 +1051,7 @@ building.stage.effect.1	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽�
 building.stage.effect.2	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 building.stage.effect.3	라비 악단 {0}자리	Labi band: {0} seats	ラビ楽団 {0}席	拉比乐团 {0}个位置
 band.tab.band	악단	Band	楽団	乐团
-band.tab.combos	궁합	Combos	相性	搭配
+band.tab.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
 band.tab.records	기록	Records	記録	记录
 band.tab.practice	연습	Practice	練習	练习
 band.tab.style	꾸미기	Customize	アレンジ	编排
@@ -1125,7 +1125,7 @@ band.special.neon	별빛 숲의 불빛	Starlit Lights	星明かりの森の灯	�
 band.special.flute	숲의 낮과 밤	Forest Day and Night	森の昼と夜	森林的昼与夜
 band.special.harp	샘가의 물소리	Sounds of the Spring	泉の水音	泉边水声
 band.special.morningstar	밤과 아침 사이	Night Meets Morning	夜と朝のあいだ	黑夜与清晨之间
-band.special.found	특별 궁합 {0}/{1}	Special combos {0}/{1}	特別な相性 {0}/{1}	特别组合 {0}/{1}
+band.special.found	특별 합주 보너스 {0}/{1}	Special ensembles {0}/{1}	特別な合奏ボーナス {0}/{1}	特别合奏加成 {0}/{1}
 band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
 band.special.firefly.riddle	단서: 밤에 같은 빛을 내는 두 라비	Clue: two Labi that glow with the same light at night	ヒント: 夜に同じ光を放つ二匹のラビ	线索：夜里发出同样光芒的两只拉比
 band.special.cave.riddle	단서: 동굴을 지키는 라비와, 그 라비가 믿는 친구	Clue: the cave's guardian and the friend it trusts	ヒント: 洞窟を守るラビと、そのラビが信じる友	线索：守护洞窟的拉比和它信任的朋友
@@ -1137,19 +1137,19 @@ band.special.neon.riddle	단서: 별빛 숲에서 등이 반짝이는 라비와,
 band.special.flute.riddle	단서: 아침 이슬을 마시는 겁쟁이와, 안개 낀 밤의 큰 눈	Clue: a shy sipper of morning dew and big eyes in a foggy night	ヒント: 朝露を飲む怖がりと、霧の夜の大きな目	线索：喝晨露的胆小鬼和雾夜里的大眼睛
 band.special.harp.riddle	단서: 비 오는 아침 돌 위의 느림보와, 갈대를 문 헤엄꾼	Clue: a slow crawler on rainy morning stones and a swimmer with a reed	ヒント: 雨の朝の石の上ののんびり屋と、葦をくわえた泳ぎ手	线索：雨天清晨石头上的慢性子，和叼着芦苇的游泳好手
 band.special.morningstar.riddle	단서: 별 주근깨가 난 밤의 고양이와, 맑은 아침의 푹신한 털	Clue: a star-freckled night cat and soft wool on a clear morning	ヒント: 星のそばかすの夜の猫と、晴れた朝のふわふわの毛	线索：长着星星雀斑的夜猫，和晴朗早晨的蓬松绒毛
-village.jam.special	처음 듣는 곡이에요! 무대 창 궁합 탭에 특별 궁합 단서가 남았어요	A song you've never heard! A special combo clue was added to the Combos tab.	初めて聴く曲です! 舞台の相性タブに特別な相性のヒントが残りました	从没听过的曲子！舞台的组合页留下了特别组合的线索
-band.toast.new_special	특별 궁합을 이뤘어요: {0}	Special combo formed: {0}	特別な相性が生まれました: {0}	达成特别组合：{0}
+village.jam.special	처음 듣는 곡이에요! 무대 창 합주 보너스 탭에 단서가 남았어요	A song you've never heard! A clue was added to the Ensemble bonus tab.	初めて聴く曲です! 舞台の合奏ボーナスタブにヒントが残りました	从没听过的曲子！舞台的合奏加成页留下了线索
+band.toast.new_special	특별 합주 보너스를 이뤘어요: {0}	Special ensemble formed: {0}	特別な合奏ボーナス達成: {0}	达成特别合奏加成：{0}
 band.part.rhythm	리듬	Rhythm	リズム	节奏
 band.part.bass	베이스	Bass	ベース	贝斯
 band.part.harmony	화음	Harmony	和音	和声
 band.part.melody	주선율	Melody	主旋律	主旋律
 band.part.sparkle	반짝이	Sparkle	きらめき	闪光
-band.combo.found	찾은 궁합 {0}/{1}	Combos found {0}/{1}	見つけた相性 {0}/{1}	已发现搭配 {0}/{1}
+band.combo.found	찾은 합주 보너스 {0}/{1}	Ensemble bonuses found {0}/{1}	見つけた合奏ボーナス {0}/{1}	已发现合奏加成 {0}/{1}
 band.combo.jam_hint	목장 합주에서 들었어요: {0}	Heard at a ranch jam: {0}	牧場の合奏で聴いた: {0}	在牧场合奏中听到：{0}
 band.combo.jam_more	{0} 외 {1}	{0} +{1} more	{0} ほか{1}	{0} 等{1}只
 village.jam.start	목장 라비들이 모여 합주를 시작했어요 · {0}	The ranch Labi gathered for a jam · {0}	牧場のラビたちが集まって合奏を始めた · {0}	牧场的拉比们聚在一起开始合奏 · {0}
 village.jam.members	연주: {0}	Playing: {0}	演奏: {0}	演奏：{0}
-village.jam.hint	잘 어울렸어요! 무대 창 궁합 탭에 힌트가 남았어요: {0}	What harmony! A hint was added to the Stage combos tab: {0}	よく合っていた！ステージの相性タブにヒントが残った: {0}	配合得真好！舞台搭配页留下了提示：{0}
+village.jam.hint	잘 어울렸어요! 무대 창 합주 보너스 탭에 힌트가 남았어요: {0}	What harmony! A hint was added to the Ensemble bonus tab: {0}	よく合っていた！舞台の合奏ボーナスタブにヒントが残った: {0}	配合得真好！舞台合奏加成页留下了提示：{0}
 village.jam.good	잘 어울렸어요: {0}	They sounded great together: {0}	よく合っていた: {0}	配合得真好：{0}
 village.jam.plain	합주가 끝났어요. 오늘은 어울림이 없었어요	The jam ended. No combos clicked today	合奏が終わった。今日は相性が合わなかった	合奏结束了。今天没有形成搭配
 village.jam.too_few	목장에 라비가 둘 이상 있어야 합주해요	A jam needs at least two Labi in the ranch	合奏には牧場にラビが2匹以上必要	牧场里至少要有两只拉比才能合奏
@@ -1174,7 +1174,7 @@ band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three o
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
 band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
 band.toast.song_energy	목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})	The ranch Labi feel inspired by the song (Song energy +{0})	牧場のラビたちが歌で元気になりました(歌の力 +{0})	牧场的拉比听了歌充满干劲(歌之力 +{0})
-band.toast.new_combo	새 궁합을 찾았어요: {0}	New combo found: {0}	新しい相性を見つけた: {0}	发现新搭配: {0}
+band.toast.new_combo	새 합주 보너스를 찾았어요: {0}	New ensemble bonus: {0}	新しい合奏ボーナス: {0}	发现新合奏加成: {0}
 band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
 band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了
 band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステージにラビを立てましょう	让拉比上台吧
@@ -1230,7 +1230,7 @@ band.weekly.pick	이 곡으로 맞추기	Set up this song	この曲に合わせ�
 band.weekly.done	이번 주 공연 의뢰 성공! +{0}멜, 송곳니 +{1}	Weekly request cleared! +{0} Mel, Fang +{1}	今週の依頼成功!+{0}メル、牙+{1}	本周委托成功!+{0}梅尔,獠牙+{1}
 band.weekly.cond.rank	조건: {0} 이상	Goal: {0} or better	条件:{0}以上	条件:{0}以上
 band.weekly.cond.without	조건: {0} 파트 없이 A 이상	Goal: A or better without {0}	条件:{0}パートなしでA以上	条件:不用{0}声部达到A以上
-band.weekly.cond.combo	조건: 궁합 '{0}'을 이루고 A 이상	Goal: A or better with combo '{0}'	条件:相性「{0}」でA以上	条件:达成搭配「{0}」并A以上
+band.weekly.cond.combo	조건: 합주 보너스 '{0}' 이루고 A 이상	Goal: A or better with '{0}' bonus	条件:合奏ボーナス「{0}」でA以上	条件:以合奏加成「{0}」获A以上
 band.weekly.cond.mod	조건: 도전 '{0}'을 켜고 A 이상	Goal: A or better with '{0}' on	条件:チャレンジ「{0}」でA以上	条件:开启挑战「{0}」并A以上
 band.weekly.cond.full	조건: 풀 콤보	Goal: Full combo	条件:フルコンボ	条件:全连
 band.records.title	곡별 최고 랭크 (★ 풀 콤보)	Best rank per song (★ full combo)	曲ごとの最高ランク(★フルコンボ)	各曲最高评级(★全连)
@@ -1295,17 +1295,17 @@ find.labi.put	{0}번 자리에 세우기	Put on seat {0}	{0}番の席に立て�
 find.labi.move	{0}번 자리로 옮기기	Move to seat {0}	{0}番の席へ移す	移到{0}号座位
 find.labi.off	무대에서 내리기	Take off stage	ステージから下ろす	下台
 find.labi.done	다 골랐어요	Done	選び終わった	选好了
-find.labi.gain	세우면 생기는 궁합	You would gain	増える相性	会获得的搭配
-find.labi.lose	세우면 사라지는 궁합	You would lose	消える相性	会失去的搭配
-find.labi.same	궁합은 그대로예요	Combos stay the same	相性は変わりません	搭配不变
+find.labi.gain	세우면 생기는 합주 보너스	Bonuses you would gain	増える合奏ボーナス	会获得的合奏加成
+find.labi.lose	세우면 사라지는 합주 보너스	Bonuses you would lose	消える合奏ボーナス	会失去的合奏加成
+find.labi.same	합주 보너스는 그대로예요	Ensemble bonuses stay the same	合奏ボーナスは変わりません	合奏加成不变
 find.sing.hint	이름, 사는 곳, 기분으로 찾아요	Name, habitat or mood	名前・生息地・気分で探す	按名字、栖息地或心情查找
 find.sing.mood	라비 기분	Labi's mood	ラビの気分	拉比的心情
 find.sing.play	이 노래 쳐 보기	Play this song	この曲を演奏する	演奏这首歌
 band.concert.no_mod	도전 없음	No challenges	チャレンジなし	无挑战
 band.concert.best	내 최고 기록	My best	自己ベスト	我的最佳
-band.concert.combo	지금 궁합	Combos now	今の相性	当前组合
+band.concert.combo	지금 합주 보너스	Ensemble bonus now	今の合奏ボーナス	当前合奏加成
 band.concert.no_combo	없어요 · 파트를 섞어 세워 봐요	None · try mixing parts	なし · パートを混ぜてみよう	无 · 试试混搭声部
-band.combo.list	궁합 목록	All combos	相性一覧	组合列表
+band.combo.list	합주 보너스 목록	All ensemble bonuses	合奏ボーナス一覧	合奏加成列表
 band.combo.active	지금 켜짐	Active	発動中	生效中
 band.best.score	{0}점 · {1}	{0} pts · {1}	{0}点 · {1}	{0}分 · {1}
 band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最大コンボ {0} · {1}回	最大连击 {0} · {1}次

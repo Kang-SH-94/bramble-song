@@ -14,7 +14,8 @@ namespace BrambleSong.Logic
     public enum BandPart { Rhythm = 0, Bass = 1, Harmony = 2, Melody = 3, Sparkle = 4 }
 
     /// <summary>
-    /// 궁합(편성 보너스). 저장(찾은 궁합 목록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.
+    /// 궁합(편성 보너스). 화면에서는 "합주 보너스"라고 부른다("궁합"이 무슨 뜻인지 모르겠다는 사용자 지적). 코드 주석의 궁합 = 화면의 합주 보너스.
+    /// 저장(찾은 궁합 목록)에 숫자로 들어가므로 끝에만 추가하고 숫자를 직접 적는다.
     /// </summary>
     public enum BandCombo
     {

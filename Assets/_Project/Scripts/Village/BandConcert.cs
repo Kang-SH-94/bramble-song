@@ -688,12 +688,12 @@ namespace BrambleSong.Village
                     // 목장 일: 공연은 점수에 따라 노래 기운 +3~6, 목장 라비가 바로 그 힘으로 일한다.
                     int energy = RanchWorkRules.GainEnergy(save, RanchWorkRules.ConcertEnergy(r.Score / (float)BandPlaySession.MaxScore));
                     if (energy > 0) { RanchWorkRules.Run(save); ResultNotes.Add(VillageText.Format("band.toast.song_energy", "목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})", energy)); }
-                    foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
+                    foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 합주 보너스를 찾았어요: {0}", StagePanel.ComboName(c)));
                     // 특별 궁합은 Perform이 저장 끝에 덧붙이므로, 늘어난 만큼이 이번에 처음 이룬 것이다.
                     for (int k = specialBefore; save.FoundSpecialCombos != null && k < save.FoundSpecialCombos.Count; k++)
                         foreach (var sp in BandSongUnlocks.Special)
                             if (sp.Id == save.FoundSpecialCombos[k])
-                                ResultNotes.Add(VillageText.Format("band.toast.new_special", "특별 궁합을 이뤘어요: {0}", VillageText.Get(sp.NameKey, sp.NameKey)));
+                                ResultNotes.Add(VillageText.Format("band.toast.new_special", "특별 합주 보너스를 이뤘어요: {0}", VillageText.Get(sp.NameKey, sp.NameKey)));
                     foreach (var id in lockedBefore)
                         if (BandSongBook.IsUnlocked(save, id)) ResultNotes.Add(VillageText.Format("band.toast.new_song", "새 곡이 열렸어요: {0}", StagePanel.SongName(id)));
                     if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
