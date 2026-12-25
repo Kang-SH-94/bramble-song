@@ -72,7 +72,7 @@ namespace BrambleSong.Village
         private string weeklyTitle, weeklyTarget, weeklyCond, weeklyReward, weeklyState, weeklyPickLabel, recordsTitle;
         private bool weeklyDone;
         private readonly string[] recordSongNames = new string[BandSongBook.Order.Length];
-        private readonly bool[] recordOpen = new bool[BandSongBook.Order.Length];
+        private int recordCount; // 기록 표의 줄 수 = 열린 곡 수. 안 열린 곡은 이름도 개수도 보여 주지 않는다(사용자 결정)
         private readonly string[,] recordCells = new string[BandSongBook.Order.Length, BandChart.DifficultyCount];
         private readonly int[,] recordRank = new int[BandSongBook.Order.Length, BandChart.DifficultyCount]; // -1 = 기록 없음
         private string boardTitle, boardEmpty;
@@ -854,12 +854,13 @@ namespace BrambleSong.Village
                     boardMods[i] = tag.Length > 3 ? tag.Substring(3) : tag; // 앞의 " · " 떼기
                 }
             }
-            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            recordCount = 0;
+            foreach (var song0 in BandSongBook.Order)
             {
-                var id = BandSongBook.Order[i];
-                recordOpen[i] = BandSongBook.IsUnlocked(save, id);
-                if (recordOpen[i]) id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current); // 기록은 버전마다 따로: 고른 버전을 보여 준다
-                recordSongNames[i] = recordOpen[i] ? SongName(id) : LockedLabel(save, id);
+                if (!BandSongBook.IsUnlocked(save, song0)) continue;
+                int i = recordCount++;
+                var id = BandSongVersions.Ensure(save, song0, BrambleSong.Localization.Loc.Current); // 기록은 버전마다 따로: 고른 버전을 보여 준다
+                recordSongNames[i] = SongName(id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
                     var rec = BandRecords.Find(save, id, (BandDifficulty)d);
@@ -889,7 +890,7 @@ namespace BrambleSong.Village
 
         // ---------- 기록 탭(시안 stage-records.png): 주간 의뢰 / 곡별 최고 랭크 표 / 내 순위표 ----------
         private const float WeeklySecH = 84, RecordRowH = 22;
-        private static float RecordSecH { get { return 10 + 18 + BandSongBook.Order.Length * RecordRowH + 4; } }
+        private float RecordSecH { get { return 10 + 18 + recordCount * RecordRowH + 4; } }
         private float BoardSecH { get { return 10 + Mathf.Max(1, boardCount) * 24 + 2; } }
 
         /// <summary>기록 탭 높이(논리 픽셀). 칸을 더할 때 여기만 늘린다.</summary>
@@ -930,18 +931,12 @@ namespace BrambleSong.Village
                 Hud.Fill(hr, UiSkin.Soft(col));
                 VillageGui.Label(hr, diffNames[d], VillageGui.BodySize, TextAnchor.MiddleCenter, false, UiSkin.Deep(col));
             }
-            for (int i = 0; i < BandSongBook.Order.Length; i++)
+            for (int i = 0; i < recordCount; i++)
             {
                 float ry = y + 28 * s + i * RecordRowH * s;
                 if (i % 2 == 0) Hud.Fill(new Rect(x + 6 * s, ry, w - 12 * s, (RecordRowH - 2) * s), UiSkin.NoteFill);
                 float nx = x + 14 * s;
-                if (!recordOpen[i])
-                {
-                    StageGui.Lock(nx, ry + 6 * s, 1, UiSkin.RoleLockText);
-                    nx += 10 * s;
-                }
-                VillageGui.Label(new Rect(nx, ry, hx - nx - 4 * s, (RecordRowH - 2) * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false,
-                    recordOpen[i] ? VillageGui.Ink : UiSkin.RoleLockText);
+                VillageGui.Label(new Rect(nx, ry, hx - nx - 4 * s, (RecordRowH - 2) * s), recordSongNames[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Ink);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
                     float cx = hx + d * cw + cw / 2;
@@ -1354,15 +1349,6 @@ namespace BrambleSong.Village
         {
             string ko = p == BandPart.Rhythm ? "리듬" : p == BandPart.Bass ? "베이스" : p == BandPart.Harmony ? "화음" : p == BandPart.Melody ? "주선율" : "반짝이";
             return VillageText.Get(BandRules.PartKey(p), ko);
-        }
-
-        /// <summary>잠긴 곡 버튼 글: 악보 곡은 "악보 필요", 궁합으로 열리는 완성곡은 "궁합 필요"(BandSongUnlocks).</summary>
-        private static string LockedLabel(SaveData save, BandSongId id)
-        {
-            return BandSongUnlocks.IsOpenByCombos(save, id)
-                ? VillageText.Get("band.song.locked", "악보 필요")
-                : BandSongUnlocks.NeedsQuest(id) ? VillageText.Get("band.song.locked_quest", "퀘스트 필요")
-                : VillageText.Get("band.song.locked_combo", "궁합 필요");
         }
 
         public static string SongName(BandSongId id)
