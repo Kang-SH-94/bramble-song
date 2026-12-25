@@ -23,6 +23,9 @@ namespace BrambleSong.Art
         private SpriteRenderer body;
         private string spriteKey;
         private ShepherdRigView[] views;
+        // 악기를 든 그물: 악기마다 처음 들 때 한 번만 만든다(대부분 한두 가지만 쓴다). 번호 = HeldInstrument.
+        private readonly ShepherdRigView[][] heldViews = new ShepherdRigView[ShepherdPlayPose.InstrumentCount + 1][];
+        private readonly Mesh[][] heldMeshes = new Mesh[ShepherdPlayPose.InstrumentCount + 1][];
         // 방향 × 빛(0 오른쪽 보기, 1 왼쪽 보기). 점 자리만 매 프레임 바뀌고, 그림 자리(UV)는 그대로다.
         private readonly Mesh[] meshes = new Mesh[ShepherdRigView.Count * 2];
         private Vector3[] points;
@@ -73,15 +76,7 @@ namespace BrambleSong.Art
             spriteKey = key;
             material = new Material(shader) { mainTexture = texture, color = Color.white };
             views = ShepherdRigView.Build(female);
-            int most = 0;
-            for (int v = 0; v < views.Length; v++)
-            {
-                most = Mathf.Max(most, views[v].VertexCount);
-                for (int left = 0; left < 2; left++) meshes[v * 2 + left] = MakeMesh(views[v], left == 1);
-            }
-            points = new Vector3[most];
-            xs = new float[most];
-            ys = new float[most];
+            MakeMeshes(views, meshes);
             var go = new GameObject("Rig");
             go.transform.SetParent(body.transform, false);
             filter = go.AddComponent<MeshFilter>();
@@ -108,6 +103,20 @@ namespace BrambleSong.Art
             Destroy(texture);
             texture = next;
             material.mainTexture = next;
+        }
+
+        private void MakeMeshes(ShepherdRigView[] from, Mesh[] to)
+        {
+            int most = points != null ? points.Length : 0;
+            for (int v = 0; v < from.Length; v++)
+            {
+                most = Mathf.Max(most, from[v].VertexCount);
+                for (int left = 0; left < 2; left++) to[v * 2 + left] = MakeMesh(from[v], left == 1);
+            }
+            if (points != null && points.Length >= most) return;
+            points = new Vector3[most];
+            xs = new float[most];
+            ys = new float[most];
         }
 
         private Mesh MakeMesh(ShepherdRigView view, bool left)
@@ -144,18 +153,38 @@ namespace BrambleSong.Art
             return motion.WalkFrame;
         }
 
+        /// <summary>
+        /// 악기를 든다(None이면 내려놓는다). sounding이면 beat(노래의 박)에 맞춰 연주한다. 매 프레임 Tick보다 먼저 부른다.
+        /// 악기를 든 모습으로 그리면 true, 스위치가 꺼졌거나 맨손이면 false.
+        /// </summary>
+        public bool Hold(HeldInstrument held, bool sounding, float beat)
+        {
+            if (!Active) return false;
+            if (!NewArtRules.ShepherdPlayEnabled) held = HeldInstrument.None;
+            int i = (int)held;
+            if (i > 0 && heldViews[i] == null)
+            {
+                heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held);
+                heldMeshes[i] = new Mesh[meshes.Length];
+                MakeMeshes(heldViews[i], heldMeshes[i]);
+            }
+            motion.Hold(held, sounding, beat);
+            return i > 0;
+        }
+
         /// <summary>기뻐서 한 번 뛴다.</summary>
         public void Cheer() { if (Active) motion.Cheer(); }
 
         private void Draw()
         {
-            var view = views[motion.View];
+            int held = (int)motion.Held;
+            var view = (held > 0 ? heldViews[held] : views)[motion.View];
             motion.Pose(view.Joints, bones);
             view.Skin(bones, SourceScale, motion.EyesShut, xs, ys);
             // 왼쪽 보기는 좌우를 뒤집고, 빛을 반대로 그려 둔 그림을 쓴다: 뒤집혀도 햇빛은 왼쪽 위에서 온다.
             float side = motion.FlipX ? -1f : 1f;
             for (int i = 0; i < view.VertexCount; i++) points[i] = new Vector3(xs[i] * side, ys[i], 0f);
-            var mesh = meshes[motion.View * 2 + (motion.FlipX ? 1 : 0)];
+            var mesh = (held > 0 ? heldMeshes[held] : meshes)[motion.View * 2 + (motion.FlipX ? 1 : 0)];
             mesh.SetVertices(points, 0, view.VertexCount, Quiet);
             if (filter.sharedMesh != mesh) filter.sharedMesh = mesh;
         }
@@ -182,12 +211,24 @@ namespace BrambleSong.Art
         {
             if (drawn != null) Destroy(drawn.gameObject);
             drawn = null;
-            for (int i = 0; i < meshes.Length; i++) { if (meshes[i] != null) Destroy(meshes[i]); meshes[i] = null; }
+            Clear(meshes);
+            for (int i = 0; i < heldMeshes.Length; i++)
+            {
+                if (heldMeshes[i] != null) Clear(heldMeshes[i]);
+                heldMeshes[i] = null;
+                heldViews[i] = null;
+            }
+            motion.Hold(HeldInstrument.None, false, 0f); // 남녀가 바뀌면 새 그물을 만들 때까지 맨손
             if (material != null) Destroy(material);
             if (texture != null) Destroy(texture);
             material = null;
             texture = null;
             spriteKey = null;
+        }
+
+        private static void Clear(Mesh[] list)
+        {
+            for (int i = 0; i < list.Length; i++) { if (list[i] != null) Destroy(list[i]); list[i] = null; }
         }
 
         private void OnDestroy() { Clear(); }

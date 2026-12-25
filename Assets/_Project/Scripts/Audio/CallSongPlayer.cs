@@ -24,6 +24,9 @@ namespace BrambleSong.Audio
         /// <summary>곡이 나오고 있는지(사라지는 중은 아님).</summary>
         public bool Playing { get { return on; } }
 
+        /// <summary>곡이 흐른 자리(한 바퀴 0~1). 아직 안 나오면 -1. 소리의 실제 자리라 화면이 노래와 어긋나지 않는다.</summary>
+        public float LoopPosition { get { return on && !waiting && source.isPlaying ? source.time / source.clip.length : -1f; } }
+
         private void Awake()
         {
             source = gameObject.AddComponent<AudioSource>();

@@ -210,6 +210,141 @@ namespace BrambleSong.Tests
             Assert.LessOrEqual(GC.GetAllocatedBytesForCurrentThread() - before, 0);
         }
 
+        private static IEnumerable<HeldInstrument> Instruments()
+        {
+            for (int i = 1; i <= ShepherdPlayPose.InstrumentCount; i++) yield return (HeldInstrument)i;
+        }
+
+        [Test]
+        public void EveryInstrumentActionHasAPlayingPose()
+        {
+            // 뼈대로 바꾸며 연주 자세가 빠져, 부르는 동안 목동이 가만히 서 있던 버그(12-26 사용자 지적)
+            var seen = new HashSet<HeldInstrument>();
+            foreach (var act in new[] { "act.flute", "act.drum", "act.harp", "act.guitar", "act.keyboard", "act.synth" }) seen.Add(ShepherdPlayPose.Of(act));
+            Assert.IsFalse(seen.Contains(HeldInstrument.None));
+            Assert.AreEqual(ShepherdPlayPose.InstrumentCount, seen.Count);
+            Assert.AreEqual(HeldInstrument.None, ShepherdPlayPose.Of("act.pickup"));
+            Assert.AreEqual(HeldInstrument.None, ShepherdPlayPose.Of(null));
+            foreach (var female in Both)
+            {
+                var names = new List<string>();
+                foreach (var p in female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld) names.Add(p.Name + p.View);
+                foreach (var i in Instruments()) Assert.Contains("held" + (int)i, names);
+            }
+        }
+
+        [Test]
+        public void HandsMoveWithTheBeatAndStayOnTheInstrument()
+        {
+            foreach (var female in Both)
+                foreach (var held in Instruments())
+                    for (int view = 0; view < ShepherdRigView.Count; view++)
+                    {
+                        var j = ShepherdRigView.JointsOf(female, view);
+                        var spot = ShepherdPlayPose.Spot(held, view);
+                        var m = new ShepherdRigMotion();
+                        float moved = 0f, rested = 0f;
+                        RigPoint last = default(RigPoint);
+                        for (int f = 0; f < 240; f++)
+                        {
+                            bool sounding = f >= 120;
+                            m.Hold(held, sounding, f * Frame * 1.6f);
+                            m.Step(Frame, 0f, view, false);
+                            if (f < 60) continue; // 꺼내 드는 동안
+                            var b = PoseOf(m, j);
+                            for (int n = 0; n < 2; n++)
+                            {
+                                var hand = b[(int)RigBone.Fore1 + n * 2].Apply(n == 0 ? j.Hand1 : j.Hand2);
+                                var grip = n == 0 ? spot.Hand1 : spot.Hand2;
+                                var on = b[(int)RigBone.Held].Apply(grip);
+                                float gap = (float)Math.Sqrt((hand.X - on.X) * (hand.X - on.X) + (hand.Y - on.Y) * (hand.Y - on.Y));
+                                Assert.Less(gap, sounding ? 75f : 30f, held + " 방향 " + view + " 손 " + n + (female ? " 여자" : " 남자") + ": 손이 악기에서 떨어졌다");
+                                if (n != 0) continue;
+                                float step = Math.Abs(hand.X - last.X) + Math.Abs(hand.Y - last.Y);
+                                if (f > 60 && f < 120) rested = Math.Max(rested, step);
+                                if (f > 180) moved = Math.Max(moved, step);
+                                last = hand;
+                            }
+                        }
+                        Assert.Greater(moved, rested + 0.5f, held + " 방향 " + view + ": 연주해도 손이 안 움직인다");
+                    }
+        }
+
+        [Test]
+        public void ArmsAreNotStretchedLikeRubberWhilePlaying()
+        {
+            foreach (var female in Both)
+                foreach (var held in Instruments())
+                {
+                    var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                    var m = new ShepherdRigMotion();
+                    for (int f = 0; f < 240; f++)
+                    {
+                        m.Hold(held, true, f * Frame * 1.6f);
+                        m.Step(Frame, 0f, ShepherdRigView.Side, false);
+                        var b = PoseOf(m, j);
+                        for (int n = 0; n < 2; n++)
+                        {
+                            RigPoint from = n == 0 ? j.Elbow1 : j.Elbow2, to = n == 0 ? j.Hand1 : j.Hand2;
+                            var fore = b[(int)RigBone.Fore1 + n * 2];
+                            RigPoint p = fore.Apply(from), q = fore.Apply(to);
+                            double len = Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y)), was = Math.Sqrt((from.X - to.X) * (from.X - to.X) + (from.Y - to.Y) * (from.Y - to.Y));
+                            Assert.LessOrEqual(len / was, ShepherdRigMotion.MaxReach + 0.02, held + " 팔이 늘어났다");
+                        }
+                    }
+                }
+        }
+
+        [Test]
+        public void PuttingTheInstrumentAwayGoesBackToThePlainBody()
+        {
+            var j = ShepherdRigView.JointsOf(true, ShepherdRigView.Side);
+            var m = new ShepherdRigMotion();
+            for (int f = 0; f < 60; f++) { m.Hold(HeldInstrument.Harp, true, f * 0.03f); m.Step(Frame, 0f, ShepherdRigView.Side, false); }
+            m.Hold(HeldInstrument.None, false, 0f);
+            for (int f = 0; f < 60; f++) m.Step(Frame, 0f, ShepherdRigView.Side, false);
+            Assert.AreEqual(HeldInstrument.None, m.Held);
+            var hand = PoseOf(m, j)[(int)RigBone.Fore1].Apply(j.Hand1);
+            Assert.AreEqual(j.Hand1.X, hand.X, 25f, "팔이 내려오지 않았다");
+        }
+
+        [Test]
+        public void PlayingMakesNoNewMemory()
+        {
+            var views = ShepherdRigView.BuildHeld(false, HeldInstrument.Keyboard);
+            var bones = new RigAffine[ShepherdRigView.BoneCount];
+            var x = new float[3000];
+            var y = new float[3000];
+            var m = new ShepherdRigMotion();
+            Action run = () =>
+            {
+                for (int i = 0; i < 300; i++)
+                {
+                    m.Hold(HeldInstrument.Keyboard, i % 100 < 80, i * 0.03f);
+                    m.Step(Frame, 0f, i / 50 % 3, false);
+                    m.Pose(views[m.View].Joints, bones);
+                    views[m.View].Skin(bones, 1f, m.EyesShut, x, y);
+                }
+            };
+            run();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            run();
+            Assert.LessOrEqual(GC.GetAllocatedBytesForCurrentThread() - before, 0);
+        }
+
+        [Test]
+        public void EveryCallSongTellsItsBeats()
+        {
+            // 0이면 노래가 흘러도 몸이 안 움직이고, 4의 배수가 아니면 되풀이하는 순간 몸이 튄다
+            foreach (Instrument i in Enum.GetValues(typeof(Instrument)))
+                for (int v = 1; v <= InstrumentVersionRules.Count; v++)
+                    foreach (var song in CallRules.SongsFor(i, v))
+                    {
+                        Assert.Greater(song.LoopBeats, 0, song.Id);
+                        Assert.AreEqual(0, song.LoopBeats % 4, song.Id);
+                    }
+        }
+
         [Test]
         public void OnlyTheShepherdUsesTheRig()
         {

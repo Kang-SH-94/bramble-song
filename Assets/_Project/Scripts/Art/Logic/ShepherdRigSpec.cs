@@ -62,7 +62,7 @@ namespace BrambleSong.Logic
     }
 
     /// <summary>뼈 번호. 팔·다리의 1은 가까운 쪽(옆모습) 또는 화면 왼쪽(앞·뒷모습), 2는 반대쪽.</summary>
-    public enum RigBone { Torso = 0, Skirt = 1, Scarf = 2, Head = 3, Braid0 = 4, Braid1 = 5, Braid2 = 6, Pack = 7, Arm1 = 8, Fore1 = 9, Arm2 = 10, Fore2 = 11, Leg1 = 12, Shin1 = 13, Leg2 = 14, Shin2 = 15 }
+    public enum RigBone { Torso = 0, Skirt = 1, Scarf = 2, Head = 3, Braid0 = 4, Braid1 = 5, Braid2 = 6, Pack = 7, Arm1 = 8, Fore1 = 9, Arm2 = 10, Fore2 = 11, Leg1 = 12, Shin1 = 13, Leg2 = 14, Shin2 = 15, Held = 16, Strap = 17, Front1 = 18, Palm1 = 19, Front2 = 20, Palm2 = 21 }
 
     /// <summary>한 방향(옆·앞·뒤)의 관절 자리.</summary>
     public sealed class RigJoints
@@ -73,6 +73,8 @@ namespace BrambleSong.Logic
         /// <summary>땋은 머리가 시작되는 가로 자리: From에서 0, To에서 1.</summary>
         public float BraidFrom, BraidTo;
         public RigPoint Shoulder1, Elbow1, Shoulder2, Elbow2;
+        /// <summary>손바닥, 입(피리를 무는 자리), 배(다른 악기를 드는 기준).</summary>
+        public RigPoint Hand1, Hand2, Mouth, Belly;
         public RigPoint Hip1, Knee1, Ankle1, Hip2, Knee2, Ankle2;
         /// <summary>치맛자락(웃옷 자락)이 따로 흔들리는 세로 구간.</summary>
         public float SkirtFrom = 425f, SkirtTo = 560f;
@@ -83,7 +85,7 @@ namespace BrambleSong.Logic
     /// <summary>방향 하나의 그물: 점 자리·그림 자리·세모·뼈 무게. 한 번 만들고 움직일 때는 Skin만 부른다.</summary>
     public sealed class ShepherdRigView
     {
-        public const int Side = 0, Front = 1, Back = 2, Count = 3, BoneCount = 16;
+        public const int Side = 0, Front = 1, Back = 2, Count = 3, BoneCount = 22;
         /// <summary>원본 그림 키(칸)와, 그 키가 두 배 그림판에서 차지하는 칸(지금 목동 그림과 같다).</summary>
         public const float SourceHeight = 745f, GameHeight = 92f;
         private const float Step = 30f;
@@ -103,11 +105,82 @@ namespace BrambleSong.Logic
             var parts = female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
             int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
             var views = new ShepherdRigView[Count];
-            for (int v = 0; v < Count; v++) views[v] = BuildView(JointsOf(female, v), v, parts, height);
+            for (int v = 0; v < Count; v++)
+            {
+                var own = new List<ShepherdRigTable.Part>();
+                foreach (var p in parts) if (p.View == v) own.Add(p);
+                views[v] = BuildView(JointsOf(female, v), v, own, height);
+            }
             return views;
         }
 
-        private static ShepherdRigView BuildView(RigJoints j, int view, ShepherdRigTable.Part[] parts, int height)
+        /// <summary>
+        /// 악기를 든 그물 셋(옆·앞·뒤). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
+        /// </summary>
+        public static ShepherdRigView[] BuildHeld(bool female, HeldInstrument held)
+        {
+            var parts = female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
+            int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
+            ShepherdRigTable.Part thing = default(ShepherdRigTable.Part), fore1 = thing, fore2 = thing;
+            foreach (var p in female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld)
+            {
+                if (p.View == (int)held) thing = p;
+                if (p.Name == "fore1") fore1 = p;
+                if (p.Name == "fore2") fore2 = p;
+            }
+            var views = new ShepherdRigView[Count];
+            for (int v = 0; v < Count; v++)
+            {
+                var j = JointsOf(female, v);
+                var own = new List<ShepherdRigTable.Part>();
+                if (v == Back) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
+                foreach (var p in parts)
+                {
+                    if (p.View != v) continue;
+                    // 앞·뒷모습: 원본 팔은 팔꿈치까지만 쓰고, 그 아래는 악기를 잡는 팔뚝 그림으로 바꾼다
+                    if (p.Name == "al") { own.Add(Above(p, j.Elbow1.Y + ElbowKeep)); if (v == Back) own.Add(fore1); continue; }
+                    if (p.Name == "ar") { own.Add(Above(p, j.Elbow2.Y + ElbowKeep)); if (v == Back) own.Add(fore2); continue; }
+                    // 피리는 입에 물어 얼굴 앞, 나머지는 턱 아래라 얼굴 뒤
+                    if (v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
+                    own.Add(p);
+                }
+                if (v == Front)
+                {
+                    if (held == HeldInstrument.Flute) own.Add(thing);
+                    own.Add(fore2); own.Add(fore1);
+                }
+                views[v] = BuildView(j, v, own, height);
+            }
+            return views;
+        }
+        /// <summary>팔꿈치 아래로 남겨 두는 원본 팔(칸). 팔뚝 그림의 둥근 팔꿈치가 잘린 자리를 덮는다.</summary>
+        private const float ElbowKeep = 4f;
+
+        // 옆모습에서 위에서 치는 악기(북·건반)는 반대쪽 손이 악기 위로 올라온다
+        private static void AddFarHand(HeldInstrument held, int view, RigJoints j, ShepherdRigTable.Part[] parts, List<ShepherdRigTable.Part> to)
+        {
+            if (view != Side || !ShepherdPlayPose.FarHandOnTop(held)) return;
+            // 그늘진 뒤쪽 팔 대신 앞쪽 팔 그림의 손을 쓴다: 악기 위 손은 빛을 받는 자리다
+            ShepherdRigTable.Part far = default(ShepherdRigTable.Part), near = far;
+            foreach (var p in parts) { if (p.View == Side && p.Name == "armf") far = p; if (p.View == Side && p.Name == "arm") near = p; }
+            to.Add(Below(new ShepherdRigTable.Part(Side, "armf", far.X, far.Y, far.W, far.H, near.U, near.V, near.LeftU, near.LeftV), RigMath.Lerp(j.Elbow2.Y, j.Hand2.Y, 0.62f)));
+        }
+
+        /// <summary>부위 그림에서 이 높이 아래만(팔뚝·손).</summary>
+        private static ShepherdRigTable.Part Below(ShepherdRigTable.Part p, float y)
+        {
+            int cut = (int)((y - p.Y) * ShepherdRigTable.Scale), skip = (int)(cut / ShepherdRigTable.Scale);
+            return new ShepherdRigTable.Part(p.View, p.Name, p.X, p.Y + skip, p.W, p.H - skip, p.U, p.V + cut, p.LeftU, p.LeftV + cut);
+        }
+
+        /// <summary>부위 그림에서 이 높이 위만(위팔).</summary>
+        private static ShepherdRigTable.Part Above(ShepherdRigTable.Part p, float y)
+        {
+            int h = (int)((y - p.Y) * ShepherdRigTable.Scale);
+            return new ShepherdRigTable.Part(p.View, p.Name, p.X, p.Y, p.W, (int)(h / ShepherdRigTable.Scale), p.U, p.V, p.LeftU, p.LeftV);
+        }
+
+        private static ShepherdRigView BuildView(RigJoints j, int view, List<ShepherdRigTable.Part> parts, int height)
         {
             var x = new List<float>(); var y = new List<float>(); var w = new List<float>();
             var u = new List<float>(); var v = new List<float>(); var lu = new List<float>(); var lv = new List<float>();
@@ -116,7 +189,6 @@ namespace BrambleSong.Logic
             var mix = new float[BoneCount];
             foreach (var p in parts)
             {
-                if (p.View != view) continue;
                 int nx = Math.Max(2, (int)Math.Ceiling(p.W / Step)), ny = Math.Max(2, (int)Math.Ceiling(p.H / Step)), at = x.Count;
                 if (p.Name == "lid") { r.LidStart = at; r.LidCount = (nx + 1) * (ny + 1); }
                 for (int iy = 0; iy <= ny; iy++)
@@ -170,6 +242,13 @@ namespace BrambleSong.Logic
                 case "lfl": Joint(m, RigBone.Leg2, RigMath.Smooth(j.Knee2.Y - 16f, j.Knee2.Y + 16f, y)); return;
                 case "ll": m[(int)RigBone.Leg1] = 1f; return;
                 case "lr": m[(int)RigBone.Leg2] = 1f; return;
+                // 팔뚝은 길이만 바뀌고, 손은 모양 그대로 따라간다(손가락이 늘어나지 않게)
+                case "fore1": Joint(m, RigBone.Front1, RigMath.Smooth(50f, 80f, y)); return;
+                case "fore2": Joint(m, RigBone.Front2, RigMath.Smooth(50f, 80f, y)); return;
+                case "held":
+                    // 목에 거는 끈의 위 끝은 목을 따라가고, 악기 쪽 끝은 악기를 따라간다. 끈이 없는 악기는 Strap 뼈를 Held와 같게 둔다.
+                    float strap = RigMath.Clamp((ShepherdPlayPose.StrapFrom - y) / (ShepherdPlayPose.StrapFrom - ShepherdPlayPose.StrapNeck), 0f, 1f);
+                    m[(int)RigBone.Held] = 1f - strap; m[(int)RigBone.Strap] = strap; return;
             }
             throw new ArgumentException("모르는 부위: " + part);
         }
@@ -212,6 +291,7 @@ namespace BrambleSong.Logic
                         {
                             Foot = P(240, 742), Torso = P(240, 548), Head = P(240, 325), Skirt = P(250, 430), Scarf = P(298, 345), ScarfFrom = 296f, Pack = P(240, 400),
                             Braid = new[] { P(140, 310), P(150, 388), P(132, 476) }, BraidFrom = 205f, BraidTo = 190f,
+                            Mouth = P(347, 292), Belly = P(312, 440), Hand1 = P(213, 502), Hand2 = P(227, 502),
                             Shoulder1 = P(232, 366), Elbow1 = P(226, 440), Shoulder2 = P(246, 366), Elbow2 = P(240, 440),
                             Hip1 = P(242, 556), Knee1 = P(240, 636), Ankle1 = P(238, 706), Hip2 = P(242, 556), Knee2 = P(240, 636), Ankle2 = P(238, 706),
                         };
@@ -220,6 +300,7 @@ namespace BrambleSong.Logic
                         {
                             Foot = P(257, 742), Torso = P(257, 548), Head = P(257, 322), Skirt = P(257, 430), Scarf = P(257, 350), Pack = P(257, 400),
                             Braid = new[] { P(350, 305), P(372, 395), P(388, 470) }, BraidFrom = 292f, BraidTo = 306f,
+                            Mouth = P(257, 294), Belly = P(257, 440), Hand1 = P(131, 500), Hand2 = P(383, 500),
                             Shoulder1 = P(178, 352), Elbow1 = P(150, 440), Shoulder2 = P(336, 352), Elbow2 = P(364, 440),
                             Hip1 = P(212, 548), Ankle1 = P(212, 735), Hip2 = P(302, 548), Ankle2 = P(302, 735),
                         };
@@ -228,6 +309,7 @@ namespace BrambleSong.Logic
                         {
                             Foot = P(255, 742), Torso = P(255, 548), Head = P(255, 322), Skirt = P(255, 430), Scarf = P(255, 350), Pack = P(255, 400),
                             Braid = new[] { P(150, 315), P(148, 392), P(124, 470) }, BraidFrom = 200f, BraidTo = 186f,
+                            Mouth = P(255, 294), Belly = P(255, 440), Hand1 = P(132, 500), Hand2 = P(378, 500),
                             Shoulder1 = P(186, 352), Elbow1 = P(160, 440), Shoulder2 = P(324, 352), Elbow2 = P(350, 440),
                             Hip1 = P(225, 560), Ankle1 = P(228, 735), Hip2 = P(282, 560), Ankle2 = P(282, 735),
                         };
@@ -238,6 +320,7 @@ namespace BrambleSong.Logic
                     return new RigJoints
                     {
                         Foot = P(315, 742), Torso = P(325, 560), Head = P(318, 325), Skirt = P(325, 465), SkirtFrom = 470f, SkirtTo = 572f, Scarf = P(362, 352), ScarfFrom = 356f, Pack = P(262, 365),
+                        Mouth = P(420, 288), Belly = P(385, 440), Hand1 = P(332, 535), Hand2 = P(346, 535),
                         Shoulder1 = P(322, 378), Elbow1 = P(325, 470), Shoulder2 = P(336, 378), Elbow2 = P(339, 470),
                         Hip1 = P(316, 562), Knee1 = P(315, 645), Ankle1 = P(313, 712), Hip2 = P(316, 562), Knee2 = P(315, 645), Ankle2 = P(313, 712),
                     };
@@ -245,6 +328,7 @@ namespace BrambleSong.Logic
                     return new RigJoints
                     {
                         Foot = P(248, 742), Torso = P(248, 560), Head = P(250, 320), Skirt = P(250, 465), SkirtFrom = 470f, SkirtTo = 572f, Scarf = P(250, 350), Pack = P(345, 345),
+                        Mouth = P(250, 292), Belly = P(250, 440), Hand1 = P(145, 535), Hand2 = P(355, 535),
                         Shoulder1 = P(162, 352), Elbow1 = P(140, 455), Shoulder2 = P(338, 352), Elbow2 = P(360, 455),
                         Hip1 = P(210, 555), Ankle1 = P(205, 735), Hip2 = P(290, 555), Ankle2 = P(298, 735),
                     };
@@ -252,6 +336,7 @@ namespace BrambleSong.Logic
                     return new RigJoints
                     {
                         Foot = P(243, 742), Torso = P(243, 560), Head = P(250, 322), Skirt = P(250, 465), SkirtFrom = 470f, SkirtTo = 572f, Scarf = P(250, 350), Pack = P(225, 335),
+                        Mouth = P(250, 292), Belly = P(250, 440), Hand1 = P(128, 535), Hand2 = P(362, 535),
                         Shoulder1 = P(160, 352), Elbow1 = P(136, 455), Shoulder2 = P(340, 352), Elbow2 = P(364, 455),
                         Hip1 = P(205, 560), Ankle1 = P(200, 735), Hip2 = P(285, 560), Ankle2 = P(287, 735),
                     };

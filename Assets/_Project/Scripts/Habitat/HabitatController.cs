@@ -641,6 +641,7 @@ namespace BrambleSong
             // 보스전 2단계(공연)는 공연이 스스로 집중을 걸고 푼다(BandConcert).
             if (Phase != HabitatPhase.Calm && Phase != HabitatPhase.BossConcert && Phase != HabitatPhase.StormConcert && AudioService.InCalmFocus) AudioService.EndCalmFocus();
             DevKeys();
+            FeedPlayPose();
             switch (Phase)
             {
                 case HabitatPhase.Explore: UpdateExplore(dt); break;
@@ -2237,7 +2238,11 @@ namespace BrambleSong
             if (k < 0 || k > 2) return;
             var inst = (Instrument)k;
             var r = Probe.Try(inst, save.OwnedInstruments);
-            if (r != ProbeResult.NotOwned) Player.HoldAction(HeldAction(inst));
+            if (r != ProbeResult.NotOwned)
+            {
+                Player.HoldAction(HeldAction(inst));
+                probeTriedAt = Elapsed;
+            }
             switch (r)
             {
                 case ProbeResult.NotOwned:
@@ -2268,6 +2273,43 @@ namespace BrambleSong
                     break;
             }
         }
+
+        private float probeTriedAt = -10f;
+
+        /// <summary>
+        /// 목동이 지금 악기를 울리고 있는지와 그 박을 몸 움직임(Actor)에 알린다. 박은 저마다의 소리 시계에서 받는다: 따로 세면 노래와 몸이 어긋난다.
+        /// 울리지 않을 때는 악기를 든 채 쉰다.
+        /// </summary>
+        private void FeedPlayPose()
+        {
+            if (Player == null) return;
+            float beat = 0f;
+            bool on = false;
+            if (Phase == HabitatPhase.Calm && Session != null)
+            {
+                // 테이밍: 대답을 누른 뒤 가락 한 토막 동안 연주한다
+                on = Elapsed - LastLaneAt < HabitatPhraseBook.PhraseBeats * Session.SecondsPerBeat;
+                beat = (float)((CalmNow - Session.StartTime) / Session.SecondsPerBeat);
+            }
+            else if (Phase == HabitatPhase.Probe)
+            {
+                on = Elapsed - probeTriedAt < ProbePlaySeconds;
+                beat = (Elapsed - probeTriedAt) * ProbeBeatsPerSecond;
+            }
+            else if (Sound != null && Sound.Raised)
+            {
+                on = Call != null && Call.SongBeat(out beat);
+                if (!on && Sound.PhraseSounding)
+                {
+                    on = true;
+                    beat = (float)Sound.BeatPosition;
+                }
+            }
+            Player.Sounding = on;
+            Player.SongBeat = beat;
+        }
+        // 악기 들려주기는 음 하나라 박이 없다: 한 번 켜는 시늉이 보일 만큼만 움직인다.
+        private const float ProbePlaySeconds = 1.2f, ProbeBeatsPerSecond = 1.6f;
 
         /// <summary>틀린 악기를 들려주면 경계가 오른다. 다 차서 달아나면 true.</summary>
         private bool AddProbeAlert()
