@@ -47,6 +47,50 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 사람 머리·느낌표에 살짝 걸린 이름표를 옆으로 비킨다. 자기 그림 가운데(centerX) 양옆 keep만큼은 계속 덮고 있어야 하고,
+        /// 다른 사람·다른 이름표·화면 끝에 새로 걸리면 그대로 둔다(그때는 LiftOverPeople이 위로 올린다).
+        /// </summary>
+        public static void SlideBesidePeople(float[] centerX, float[] left, float[] bottom, float[] width, float height, bool[] active, float gap, float keep,
+            float screenLeft, float screenRight, float[] personLeft, float[] personTop, float[] personWidth, float[] personHeight)
+        {
+            for (int i = 0; i < left.Length; i++)
+            {
+                if (!active[i]) continue;
+                int hit = HitPerson(left[i], bottom[i], width[i], height, personLeft, personTop, personWidth, personHeight);
+                if (hit < 0) continue;
+                float toLeft = personLeft[hit] - gap - width[i], toRight = personLeft[hit] + personWidth[hit] + gap;
+                bool leftFirst = left[i] - toLeft <= toRight - left[i];
+                for (int t = 0; t < 2; t++)
+                {
+                    float x = (t == 0) == leftFirst ? toLeft : toRight;
+                    if (x > centerX[i] - keep || x + width[i] < centerX[i] + keep) continue;
+                    if (x < screenLeft + gap || x + width[i] > screenRight - gap) continue;
+                    if (HitPerson(x, bottom[i], width[i], height, personLeft, personTop, personWidth, personHeight) >= 0) continue;
+                    bool free = true;
+                    for (int j = 0; j < left.Length && free; j++)
+                        free = j == i || !active[j] || x >= left[j] + width[j] + gap || left[j] >= x + width[i] + gap
+                            || bottom[i] - height >= bottom[j] + gap || bottom[j] - height >= bottom[i] + gap;
+                    if (!free) continue;
+                    left[i] = x;
+                    break;
+                }
+            }
+        }
+
+        private static int HitPerson(float left, float bottom, float width, float height,
+            float[] personLeft, float[] personTop, float[] personWidth, float[] personHeight)
+        {
+            for (int p = 0; p < personLeft.Length; p++)
+            {
+                if (personWidth[p] <= 0) continue; // 마을에 없는 사람
+                if (left >= personLeft[p] + personWidth[p] || left + width <= personLeft[p]) continue;
+                if (bottom <= personTop[p] || bottom - height >= personTop[p] + personHeight[p]) continue;
+                return p;
+            }
+            return -1;
+        }
+
+        /// <summary>
         /// 사람 머리(와 그 위 퀘스트 느낌표)에 걸리는 이름표를 그 위로 올린다. 게시판 이름표가 소소 얼굴과 느낌표를 덮었다(12-23 화면 확인).
         /// 사람 칸은 왼쪽·위 끝·너비·높이(화면 픽셀, 아래로 갈수록 큰 y). 이름표가 두 사람에 걸릴 수 있어 더 올릴 것이 없을 때까지 본다.
         /// </summary>

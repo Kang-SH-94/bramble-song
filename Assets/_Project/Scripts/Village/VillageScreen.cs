@@ -823,20 +823,15 @@ namespace BrambleSong.Village
             {
                 // 살펴볼 물건에도 같은 느낌표를 띄워 어디를 볼지 알 수 있게 한다.
                 float lx, ly;
-                UnsentLetterRules.LookAt(look, out lx, out ly);
-                NeighborQuestMarker.Draw(view, s, lx, ly + LookMarkHeight);
+                UnsentLetterRules.LookMarkAt(look, out lx, out ly);
+                NeighborQuestMarker.Draw(view, s, lx, ly);
             }
             for (int i = 0; i < questMarks.Length; i++)
             {
                 if (!questMarks[i] || i == bubbleNeighbor) continue; // 말하는 동안에는 말풍선이 그 자리를 쓴다
-                float x, y;
-                PersonAt(i, out x, out y);
-                NeighborQuestMarker.Draw(view, s, x, people.HeadTop(i));
+                NeighborQuestMarker.Draw(view, s, people.HeadX(i), people.HeadTop(i));
             }
         }
-
-        /// <summary>살펴볼 물건 느낌표의 높이(발밑 자리에서 위로, 타일). 표지판 위 끝쯤이다.</summary>
-        private const float LookMarkHeight = 2.6f;
 
         /// <summary>말풍선은 시간이 지나거나 멀어지면 닫는다.</summary>
         private void UpdateBubble(float x, float y)
@@ -853,6 +848,9 @@ namespace BrambleSong.Village
         /// 이웃 머리 위 말풍선. 글은 칸 너비에서 줄을 바꾸고, 높이는 CalcHeight로 잰다(작업 규칙 2번: 길이가 바뀌는 글은 높이를 고정하지 않는다).
         /// 크기는 글이나 화면 배율이 바뀔 때만 잰다(OnGUI는 매 프레임 돈다).
         /// </summary>
+        /// <summary>머리 위 끝과 말풍선 사이(타일). 말풍선 꼬리가 들어갈 만큼.</summary>
+        private const float BubbleGap = 0.2f;
+
         private void DrawBubble(LowResView view, float s)
         {
             if (bubbleNeighbor < 0 || string.IsNullOrEmpty(bubbleText)) return;
@@ -865,10 +863,8 @@ namespace BrambleSong.Village
                 bubbleWidth = Mathf.Min(maxW, st.CalcSize(bubbleMeasure).x) + 2 * s;
                 bubbleHeight = Hud.TextHeight(bubbleText, st, bubbleWidth); // 그릴 때와 같은 줄 나눔으로 잰다
             }
-            float nx, ny;
-            PersonAt(bubbleNeighbor, out nx, out ny);
-            // 머리(24px = 1.5타일) 위로 띄운다. 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
-            Vector2 anchor = view.WorldToGui(new Vector3(nx, ny + 1.75f, 0));
+            // 그 이웃의 머리 한가운데 바로 위로 띄운다(키가 저마다 다르다). 화면 밖으로 나가지 않게 좌우를 세계 그림 영역 안으로 맞춘다.
+            Vector2 anchor = view.WorldToGui(new Vector3(people.HeadX(bubbleNeighbor), people.HeadTop(bubbleNeighbor) + BubbleGap, 0));
             var rect = view.ScreenRect;
             float w = Mathf.Round(bubbleWidth + 14 * s), h = Mathf.Round(bubbleHeight + 10 * s);
             float bx = Mathf.Clamp(anchor.x - w / 2, rect.x + 4 * s, rect.xMax - w - 4 * s);
@@ -1004,8 +1000,7 @@ namespace BrambleSong.Village
                     plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
                     break;
                 case BoardSignKind.Both:
-                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.ready", "끝낸 의뢰 {0}개", readyRequests)
-                        + " · " + VillageText.Format("village.board.reward_ready", "받을 기록 보상 {0}개", readyRewards);
+                    plotSignTexts[(int)VillageSpot.Board] = VillageText.Format("village.board.both", "끝낸 의뢰 {0} · 보상 {1}", readyRequests, readyRewards); // 짧게: 길면 게시판 밖 우체통까지 덮는다
                     break;
                 default:
                     plotSignTexts[(int)VillageSpot.Board] = null;
@@ -1077,6 +1072,10 @@ namespace BrambleSong.Village
             {
                 float w = Mathf.Min(view.width - 20 * s, 560 * s), h = Mathf.Min(view.height - 40 * s, 320 * s);
                 DexPanel.Draw(new Rect(view.x + (view.width - w) / 2, view.y + 30 * s, w, h), s);
+            }
+            else if (morning.IsOpen)
+            {
+                // 아침 창이 "E 계속"을 보여 주는 동안 아래 행동 안내는 쉰다(같은 E 키가 두 곳에 떠 헷갈린 지적).
             }
             else if (nearLook)
             {

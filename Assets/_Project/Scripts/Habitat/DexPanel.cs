@@ -1,8 +1,12 @@
 // 역할: 괴물 도감 창. 왼쪽에 괴물 목록(잡은 수/전체), 오른쪽에 고른 괴물의 그림·설명·알아낸 것.
 //       잡은 괴물: 그림, 이름, 설명, 좋아하는 악기, 나오는 서식지·시간·날씨, 필요한 동료·목장 구역, 능력.
 //       못 잡은 괴물: 그림자와 "???", 지금까지 모은 단서만.
+//       목록 줄은 아는 만큼 다르게 보인다(DexOrderRules): 테이밍함 = 제 색 그림 + 이름, 힌트 있음 = 그림자 그림 + "힌트 n개"
+//       (아직 안 펼쳐 본 힌트는 "새" 딱지), 모름 = 흐린 "???". 차례는 모은 순(기본)·번호순을 바꿀 수 있고 저장에 남는다.
 // 붙이는 곳: 없음 (정적 도구). 마을·지도·서식지 화면이 도감 키(기본 B)로 열고 Update/Draw를 부른다. 마을과 지도에서는 Q도 된다.
 using System.Collections.Generic;
+using BrambleSong.Audio;
+using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
@@ -17,6 +21,12 @@ namespace BrambleSong
         private static int selected;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static List<string> order;
+        /// <summary>order와 같은 자리의 힌트 수. 도감이 열려 있는 동안 놀이가 멈춰 바뀌지 않으므로 목록을 만들 때 한 번만 센다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly List<int> hintCounts = new List<int>();
+        /// <summary>단서 키를 잠깐 담는 그릇(그릴 때마다 새로 만들지 않게).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly List<string> hintKeys = new List<string>();
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static bool held;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -35,6 +45,8 @@ namespace BrambleSong
 
         /// <summary>큰 라비 그림 칸(배율 1). 이끼양 초상(52×40)이 3배로 들어가고, 오른쪽에 이름·능력 글이 놓인다.</summary>
         private const float PortraitWidth = 176, PortraitHeight = 150;
+        /// <summary>목록 한 줄의 높이와, 줄 안 작은 라비 그림 칸의 너비(배율 1).</summary>
+        private const float RowHeight = 22, RowPicture = 24;
 
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -43,6 +55,8 @@ namespace BrambleSong
             IsOpen = false; // Play를 도감이 열린 채 멈추면 다음 Play에서 Esc가 막혔다
             selected = 0;
             order = null;
+            hintCounts.Clear();
+            hintKeys.Clear();
             held = false;
             pokeAt = -10f;
             frontAt = -10f;
@@ -55,22 +69,35 @@ namespace BrambleSong
         public static void Open()
         {
             IsOpen = true;
-            if (order == null)
-            {
-                order = new List<string>(MonsterCatalog.All.Keys);
-                // 기획 순서(약한 괴물 → 드문 괴물 → 사나운 괴물)대로: 사나운 괴물을 맨 뒤로.
-                order.Sort((a, b) =>
-                {
-                    var sa = MonsterCatalog.Get(a);
-                    var sb = MonsterCatalog.Get(b);
-                    int fa = sa.IsLegend ? 3 : sa.IsFierce ? 2 : sa.IsRare ? 1 : 0;
-                    int fb = sb.IsLegend ? 3 : sb.IsFierce ? 2 : sb.IsRare ? 1 : 0;
-                    if (fa != fb) return fa.CompareTo(fb);
-                    int need = sa.CalmNeed.CompareTo(sb.CalmNeed);
-                    // List.Sort는 같은 값의 순서를 지키지 않으니 Id로 마저 정해 늘 같은 순서가 되게 한다.
-                    return need != 0 ? need : string.CompareOrdinal(a, b);
-                });
-            }
+            Rebuild(); // 열 때마다: 그사이 테이밍했거나 힌트를 얻은 라비가 위로 올라오게
+        }
+
+        /// <summary>목록을 저장된 차례로 다시 만든다. 보고 있던 라비는 그대로 고른 채 둔다.</summary>
+        private static void Rebuild()
+        {
+            var save = GameRoot.Instance.Save;
+            string keep = order != null && selected < order.Count ? order[selected] : null;
+            if (order == null) order = new List<string>();
+            DexOrderRules.Build(save, DexOrderRules.Read(save.DexSort), order);
+            hintCounts.Clear();
+            foreach (var id in order) hintCounts.Add(DexOrderRules.HintCount(save.DexFor(id), MonsterCatalog.Get(id), hintKeys));
+            Select(keep != null ? Mathf.Max(0, order.IndexOf(keep)) : 0);
+        }
+
+        /// <summary>줄을 고른다. 오른쪽 칸에 힌트가 바로 펼쳐지므로 그 라비의 새 힌트 딱지는 뗀다.</summary>
+        private static void Select(int index)
+        {
+            selected = index;
+            DexOrderRules.MarkSeen(GameRoot.Instance.Save.DexFor(order[index]), hintCounts[index]);
+        }
+
+        private static void SetSort(DexSort sort)
+        {
+            var save = GameRoot.Instance.Save;
+            if (DexOrderRules.Read(save.DexSort) == sort) return;
+            save.DexSort = (int)sort;
+            Rebuild();
+            AudioService.PlaySfx(SoundKeys.UiMove);
         }
 
         /// <summary>지도 위 줄 오른쪽 끝(right)에 "도감" 버튼을 그린다(마을에서 연 지도·서식지 지도 공용). 버튼 왼쪽 끝 x를 돌려준다.</summary>
@@ -100,11 +127,12 @@ namespace BrambleSong
             {
                 if (!held)
                 {
-                    selected = (selected + (move.y > 0 ? -1 : 1) + order.Count) % order.Count;
+                    Select((selected + (move.y > 0 ? -1 : 1) + order.Count) % order.Count);
                     held = true;
                 }
             }
             else held = false;
+            if (PlayInput.Interact) SetSort(DexOrderRules.Next(DexOrderRules.Read(GameRoot.Instance.Save.DexSort)));
             if (PlayInput.Back || PlayInput.Dex || PlayInput.SwitchInstrument) Close();
         }
 
@@ -121,51 +149,51 @@ namespace BrambleSong
             UiSkin.Label(new Rect(r.x + 34 * s, r.y + 7 * s, r.width - 44 * s, 20 * s),
                 Hud.Format("dex.title", "라비 도감  {0} / {1}", caught, order.Count), Hud.Style(14, TextAnchor.MiddleLeft, true), UiSkin.Accent);
 
+            DrawSortButtons(r, s, DexOrderRules.Read(save.DexSort));
+
             // 목록
             float ly = r.y + 34 * s;
-            float lw = 150 * s;
+            float lw = 158 * s;
             // 두 칸은 아래 키 안내 줄(26) 위에서 끝낸다: 예전엔 키 안내가 칸 안에 걸쳐 "닫기"가 자세히 칸 글과 겹쳤다.
             // 키 안내(높이 20)는 나무 테(5) 안쪽 아래 줄에 둔다: 예전엔 r.yMax - 24에 놓아 키 판 아래가 테를 뚫고 나갔다(12-17 지적).
             float sectionBottom = r.yMax - 34 * s;
             UiSkin.Section(new Rect(r.x + 6 * s, ly - 4 * s, lw + 12 * s, sectionBottom - ly + 4 * s), s, null, null);
             var detailSection = new Rect(r.x + lw + 22 * s, ly - 4 * s, r.xMax - (r.x + lw + 22 * s) - 8 * s, sectionBottom - ly + 4 * s);
             UiSkin.Section(detailSection, s, null, null);
-            // 31종은 한 화면에 다 안 들어가므로(18px × 31 > 창 높이) 고른 줄이 보이게 보이는 만큼만 그린다.
-            int visible = Mathf.Max(1, Mathf.FloorToInt((sectionBottom - 2 * s - ly) / (18 * s)));
+            // 라비 수가 창 높이보다 많으므로 고른 줄이 보이게 보이는 만큼만 그린다.
+            int visible = Mathf.Max(1, Mathf.FloorToInt((sectionBottom - 2 * s - ly) / (RowHeight * s)));
             int first = Mathf.Clamp(selected - visible / 2, 0, Mathf.Max(0, order.Count - visible));
             int last = Mathf.Min(order.Count, first + visible);
             if (visible < order.Count)
             {
                 // 목록 오른쪽 스크롤 막대(글꼴에 없는 화살표 기호 대신 칸으로 그린다).
-                var track = new Rect(r.x + 8 * s + lw + 2 * s, ly, 3 * s, visible * 18 * s);
+                var track = new Rect(r.x + 8 * s + lw + 2 * s, ly, 3 * s, visible * RowHeight * s);
                 Hud.Fill(track, UiSkin.BarEmpty);
                 float th = track.height * visible / order.Count;
                 Hud.Fill(new Rect(track.x, track.y + (track.height - th) * first / Mathf.Max(1, order.Count - visible), track.width, th), UiSkin.WoodLight);
             }
             var wheel = Event.current;
-            if (wheel.type == EventType.ScrollWheel && new Rect(r.x, ly, lw + 16 * s, visible * 18 * s).Contains(wheel.mousePosition))
+            if (wheel.type == EventType.ScrollWheel && new Rect(r.x, ly, lw + 16 * s, visible * RowHeight * s).Contains(wheel.mousePosition))
             {
                 // 마우스 휠로도 목록을 넘긴다 (보이지 않는 줄은 클릭할 수 없으니).
-                selected = Mathf.Clamp(selected + (wheel.delta.y > 0 ? 1 : -1), 0, order.Count - 1);
+                Select(Mathf.Clamp(selected + (wheel.delta.y > 0 ? 1 : -1), 0, order.Count - 1));
                 wheel.Use();
             }
             for (int i = first; i < last; i++)
             {
                 var dex = save.DexFor(order[i]);
-                var row = new Rect(r.x + 8 * s, ly + (i - first) * 18 * s, lw, 17 * s);
+                var row = new Rect(r.x + 8 * s, ly + (i - first) * RowHeight * s, lw, (RowHeight - 1) * s);
                 // 목록 줄을 마우스로 누르면 그 괴물을 고른다.
                 var ev = Event.current;
                 if (ev.type == EventType.MouseDown && ev.button == 0 && row.Contains(ev.mousePosition))
                 {
-                    selected = i;
+                    Select(i);
                     ev.Use();
                 }
                 else if (i != selected && ev.type == EventType.Repaint && row.Contains(ev.mousePosition))
                     Hud.Fill(row, UiSkin.Selected);
                 if (i == selected) UiSkin.SelectBar(row, s);
-                string name = dex.Caught ? HintText.MonsterName(order[i]) : "???";
-                string mark = dex.Caught ? "★ " : dex.HintKeys.Count > 0 ? "· " : "  ";
-                Hud.Label(new Rect(row.x + 4 * s, row.y, row.width - 4 * s, row.height), mark + name, Hud.Style(11, TextAnchor.MiddleLeft));
+                DrawRow(row, s, order[i], dex, hintCounts[i]);
             }
 
             // 고른 괴물
@@ -209,7 +237,7 @@ namespace BrambleSong
             }
 
             float tx = portrait.xMax + 10 * s, tw = r.xMax - tx - 10 * s;
-            Hud.Label(new Rect(tx, portrait.y, tw, 18 * s), d.Caught ? HintText.MonsterName(id0) : "???", Hud.Style(12, TextAnchor.UpperLeft, true));
+            Hud.Label(new Rect(tx, portrait.y, tw, 18 * s), NumberText(id0) + "  " + (d.Caught ? HintText.MonsterName(id0) : "???"), Hud.Style(12, TextAnchor.UpperLeft, true));
             // 등급 별(★1~6)과 이름. 별 수가 곧 달래기 난이도라 못 만난 라비도 미리 보여 준다(시험 소감: 등급마다 차이가 보여야 함).
             // 별빛 숲 ★6 별라비 4종(12-20)도 전설로 적는다(깊은 숲에서만 만나는 마지막 목표라).
             string kind = spec.IsLegend || (spec.GroveOnly && spec.Grade >= 6) ? Hud.Text("dex.legend", "전설의 라비") : spec.IsTrailBoss ? Hud.Text("dex.boss", "흔적 우두머리") : spec.IsFierce ? Hud.Text("dex.fierce", "사나운 라비")
@@ -248,6 +276,8 @@ namespace BrambleSong
                         ? Hud.Format("dex.band_pair", "무대 짝: {0} · {1}", HintText.MonsterName(BandSongUnlocks.PartnerOf(special, id0)), Hud.Text(BandSongBook.Get(special.Song).NameKey, ""))
                         : Hud.Text("dex.band_pair_unknown", "무대에서 함께 노래할 짝이 있는 것 같아요"));
             }
+            // 못 만난 라비: 아래 줄들이 힌트라는 것을 제목으로 알린다(목록의 "힌트 n개"와 짝).
+            if (!d.Caught && hintCounts[selected] > 0) detailLines.Add(Hud.Text("dex.hint_heading", "알아낸 힌트"));
             if (d.KnowsInstrument)
                 detailLines.Add(Hud.Format("dex.instrument", "좋아하는 악기: {0}", HintText.InstrumentName(spec.LikedInstrument)));
             // 달래며 알아낸 취향과 좋아하는 가락(몸짓 방식). 도감 창은 메뉴라 글을 그때그때 만든다.
@@ -268,9 +298,10 @@ namespace BrambleSong
             }
             if (!d.Caught)
             {
-                if (d.HintKeys.Count == 0)
+                if (hintCounts[selected] == 0)
                     detailLines.Add(Hud.Text("dex.unknown", "아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요."));
-                foreach (var key in d.HintKeys)
+                DexOrderRules.VisibleHints(d, spec, hintKeys);
+                foreach (var key in hintKeys)
                     detailLines.Add("· " + HintFromKey(spec, key));
             }
 
@@ -281,11 +312,86 @@ namespace BrambleSong
 
             // 아래 줄: 다른 창(마을 건물 창)처럼 오른쪽 끝에 키 안내를 모은다. 너비를 먼저 재서 창 안에 들어오게.
             string pickKey = PlayInput.KeyName("Move"), pickText = Hud.Text("dex.key.pick", "고르기"), closeText = Hud.Text("dex.key.close", "닫기");
-            float keysW = Hud.KeyCapWidth(pickKey, pickText) + 14 * s + Hud.KeyCapWidth("Esc", closeText);
+            string sortKey = PlayInput.KeyName("Interact"), sortText = Hud.Text("dex.key.sort", "순서 바꾸기");
+            float keysW = Hud.KeyCapWidth(pickKey, pickText) + 14 * s + Hud.KeyCapWidth(sortKey, sortText) + 14 * s + Hud.KeyCapWidth("Esc", closeText);
             float ky = r.yMax - 28 * s;
             float kx = Hud.KeyCap(r.xMax - 14 * s - keysW, ky, pickKey, pickText);
+            kx = Hud.KeyCap(kx, ky, sortKey, sortText, ClickAction.Interact);
             Hud.KeyCap(kx, ky, "Esc", closeText, ClickAction.Back);
         }
+
+        /// <summary>제목 줄 오른쪽 끝의 차례 고르기 단추 둘. 지금 차례가 금빛이다.</summary>
+        private static void DrawSortButtons(Rect r, float s, DexSort now)
+        {
+            string byCollected = Hud.Text("dex.sort.collected", "모은 순"), byNumber = Hud.Text("dex.sort.number", "번호순");
+            float pad = 20 * s, h = 20 * s, y = r.y + 7 * s;
+            float w2 = Mathf.Round(BrambleSong.Village.VillageGui.TextWidth(byNumber) + pad);
+            float w1 = Mathf.Round(BrambleSong.Village.VillageGui.TextWidth(byCollected) + pad);
+            float x2 = r.xMax - 10 * s - w2, x1 = x2 - 4 * s - w1;
+            if (BrambleSong.Village.VillageGui.Button(new Rect(x1, y, w1, h), byCollected, true, now == DexSort.Collected)) SetSort(DexSort.Collected);
+            if (BrambleSong.Village.VillageGui.Button(new Rect(x2, y, w2, h), byNumber, true, now == DexSort.Number)) SetSort(DexSort.Number);
+        }
+
+        /// <summary>
+        /// 목록 한 줄: 번호 + 아는 만큼의 모습. 힌트를 얻은 라비가 작은 점 하나로만 달라 눈에 안 띄던 것을 고쳤다(사용자 지적).
+        /// 이름은 테이밍하기 전까지 숨긴다.
+        /// </summary>
+        private static void DrawRow(Rect row, float s, string id, DexEntry dex, int hints)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var knowledge = DexOrderRules.KnowledgeOf(dex, hints);
+            float x = row.x + 8 * s; // 고른 줄의 왼쪽 금색 막대(6칸) 옆부터
+            UiSkin.Label(new Rect(x, row.y, 24 * s, row.height), NumberText(id), Hud.Style(10, TextAnchor.MiddleLeft), UiSkin.Dim);
+            x += 24 * s;
+            var picture = new Rect(x, row.y + s, RowPicture * s, row.height - 2 * s);
+            x += (RowPicture + 5) * s;
+            float right = row.xMax - 4 * s;
+            if (knowledge == DexKnowledge.Unknown)
+            {
+                // 모르는 라비는 그림 자리까지 비워 힌트를 얻은 줄과 한눈에 갈리게 한다.
+                UiSkin.Label(new Rect(x, row.y, right - x, row.height), "???", Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Dim);
+                return;
+            }
+            var old = GUI.color;
+            if (knowledge == DexKnowledge.Hinted) GUI.color = new Color(0f, 0f, 0f, 0.8f); // 그림자
+            DrawRowPicture(picture, SpriteRegistry.Frame("monster." + id, "idle", 0));
+            GUI.color = old;
+            if (knowledge == DexKnowledge.Caught)
+            {
+                Hud.Label(new Rect(x, row.y, right - x, row.height), HintText.MonsterName(id), Hud.Style(11, TextAnchor.MiddleLeft, true));
+                return;
+            }
+            if (DexOrderRules.HasNewHint(dex, hints))
+            {
+                // 아직 펼쳐 보지 않은 힌트: 오른쪽 끝에 작은 딱지.
+                string tag = Hud.Text("dex.hint_new", "새");
+                var ts = Hud.Style(10, TextAnchor.MiddleCenter, true);
+                float w = Hud.TextWidth(tag, ts) + 10 * s, h = 15 * s;
+                var pill = new Rect(right - w, row.y + (row.height - h) / 2, w, h);
+                UiSkin.Round(pill, h / 2, UiSkin.Accent);
+                UiSkin.Label(pill, tag, ts, UiSkin.TextOnDark);
+                right = pill.x - 3 * s;
+            }
+            UiSkin.Label(new Rect(x, row.y, right - x, row.height), Hud.Format("dex.hint_count", "힌트 {0}개", hints), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Accent);
+        }
+
+        /// <summary>
+        /// 줄 안의 작은 라비 그림을 칸에 꼭 맞게 그린다. 공용 CalmHud.DrawSprite는 정수·절반 배율로만 줄여서,
+        /// 낮은 줄에서는 키 큰 라비(꿀곰 등)만 절반 크기로 떨어져 콩알처럼 보였다.
+        /// </summary>
+        private static void DrawRowPicture(Rect box, Sprite sp)
+        {
+            if (sp == null || sp.texture == null) return;
+            var tr = sp.textureRect;
+            float k = Mathf.Min(box.width / tr.width, box.height / tr.height);
+            float w = Mathf.Round(tr.width * k), h = Mathf.Round(tr.height * k);
+            var dst = new Rect(Mathf.Round(box.center.x - w / 2), Mathf.Round(box.center.y - h / 2), w, h);
+            var tex = sp.texture;
+            GUI.DrawTextureWithTexCoords(dst, tex, new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height));
+        }
+
+        /// <summary>세 자리 도감 번호("007"). 메뉴라 그릴 때 만든다.</summary>
+        private static string NumberText(string id) { return DexNumbers.Of(id).ToString("000"); }
 
         /// <summary>
         /// 글 줄들을 view 칸 안에만 그린다. 다 들어가지 않으면 휠로 굴리고 오른쪽에 막대를 보인다.

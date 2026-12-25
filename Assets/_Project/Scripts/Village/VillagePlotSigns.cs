@@ -15,6 +15,8 @@ namespace BrambleSong.Village
     {
         /// <summary>그림 위 끝과 이름표 사이 간격(타일).</summary>
         private const float GapAboveArt = 0.3f;
+        /// <summary>옆으로 비켜도 그림 가운데에서 이만큼은 이름표가 덮고 있어야 한다(화면 배율 1 픽셀). 안 그러면 누구 이름표인지 모른다.</summary>
+        private const float KeepOverArt = 16f;
         /// <summary>그림 위 끝을 모를 때(그림이 아직 없을 때) 밑동 위로 띄울 높이(타일).</summary>
         private const float FallbackTilesAbove = 1.9f;
 
@@ -78,6 +80,8 @@ namespace BrambleSong.Village
             }
             var screen = view.ScreenRect;
             SignStackRules.Resolve(centerX, bottom, widths, h, active, screen.x, screen.xMax, 2 * s, lefts);
+            // 살짝 걸리면 옆으로 비킨다. 위로 올리면 뒤에 있는 큰 나무에 걸린 것처럼 보인다(사용자 지적). 많이 걸릴 때만 위로.
+            SignStackRules.SlideBesidePeople(centerX, lefts, bottom, widths, h, active, 2 * s, KeepOverArt * s, screen.x, screen.xMax, people.Left, people.Top, people.Width, people.Height);
             SignStackRules.LiftOverPeople(lefts, bottom, widths, h, active, 2 * s, people.Left, people.Top, people.Width, people.Height);
             SignStackRules.HideUnderHud(HudZones.Current, lefts, bottom, widths, h, active);
             for (int i = 0; i < measuredText.Length; i++)

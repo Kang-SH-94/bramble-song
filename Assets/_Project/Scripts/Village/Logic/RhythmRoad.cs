@@ -69,8 +69,8 @@ namespace BrambleSong.Logic
             return Math.Max(CrownHalf, OuterHalf(keys) * Math.Max(0, ScaleAtY(bottomY)));
         }
 
-        /// <summary>위쪽 보석 장식의 반 너비와 아래 끝.</summary>
+        /// <summary>위쪽 보석 장식의 반 너비와 아래 끝. 노트는 장식 뒤에서 나오므로 아래 끝을 길 위 끝 바로 밑에 둔다: 더 내리면 노트가 늦게 보여 치기 어렵다.</summary>
         public const float CrownHalf = 200;
-        public const float CrownBottom = 296;
+        public const float CrownBottom = 278;
     }
 }

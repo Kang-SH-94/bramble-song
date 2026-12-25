@@ -1,6 +1,6 @@
 # 역할: 화면에 보이는 모든 글자의 번역표. 열은 탭으로 나눈다: key, ko(한국어), en(영어), ja(일본어), zh(중국어 간체).
 # 규칙: 화면 글자는 코드에 직접 쓰지 않고 여기 키를 더해 Loc.Get("키")로 부른다. 번역이 없으면 영어 칸을 같이 채운다(빈 칸은 영어로 보인다).
-# 칸 안 줄바꿈은 \n 두 글자로 쓴다. 키는 영어 소문자를 점으로 잇는다 (예: menu.start). 자동 검사가 빠진 칸·자리표시({0})를 검사한다.
+# 칸 안 줄바꿈은 \n 두 글자로 쓴다. 칸 맨 앞·맨 뒤에 꼭 있어야 하는 빈칸은 \s로 쓴다(그냥 빈칸은 읽을 때 잘려 나간다). 키는 영어 소문자를 점으로 잇는다 (예: menu.start). 자동 검사가 빠진 칸·자리표시({0})를 검사한다.
 # 일본어·중국어는 아직 원어민 검수 전이다.
 key	ko	en	ja	zh
 lang.name	한국어	English	日本語	简体中文
@@ -316,7 +316,10 @@ tutorial.once.fierce	사나운 라비가 알아챘어요!\n@Cheer 응원 연주\
 tutorial.once.calm_failed	라비가 놀라 달아났어요. 오늘은 이 라비를 다시 못 만나요.\n@Sneak 살금살금 다가가요\n뛰면 경계가 빨리 차요. 누른 채 걸으면 천천히 차요.\n@Rhythm 박자를 놓치지 마요\n틀리거나 놓치면 경계가 올라가요.	The Labi got scared and ran off. You won't see it again today.\n@Sneak Sneak up\nRunning fills its alert fast. Hold this while walking to fill it slowly.\n@Rhythm Stay on the beat\nWrong or missed answers raise its alert.	ラビが驚いて逃げました。今日はもうこのラビに会えません。\n@Sneak そっと近づく\n走ると警戒がすぐたまります。押しながら歩くとゆっくりたまります。\n@Rhythm 拍を外さない\n間違えたり外したりすると警戒が上がります。	拉比受惊跑掉了。今天见不到它了。\n@Sneak 悄悄靠近\n跑步会让警戒很快涨满。按住它走路会慢慢涨。\n@Rhythm 别错过节拍\n答错或漏掉都会让警戒上升。
 tutorial.once.village	건물마다 하는 일이 달라요.\n@Interact 건물 앞에서 창 열기\n건물 창에서 짓기, 레벨 올리기, 만들기를 해요.\n@- 재료는 서식지에서 모아요\n레벨을 올리면 새 악기와 시설이 열려요.	Each building does something different.\n@Interact Open a building\nBuild, upgrade and craft in each building's window.\n@- Gather materials in the wild\nUpgrades unlock new instruments and facilities.	建物ごとに役目が違います。\n@Interact 建物の前で開く\n建物の画面で建てる・レベル上げ・作るができます。\n@- 材料は生息地で集める\nレベルを上げると新しい楽器や施設が開きます。	每座建筑的用途不同。\n@Interact 在建筑前打开\n在建筑界面里建造、升级、制作。\n@- 材料在栖息地收集\n升级后会解锁新乐器和设施。
 tutorial.once.herd	라비 무리가 서식지를 지나가요.\n@Sneak 살금살금 다가가요\n뛰면 놀라 달아나요. 살금살금 걸으면 경계가 천천히 올라요.\n@Instrument 악기를 꺼내요\n무리가 점선 원 안에 들어와야 가락이 들려요.	A herd of Labi is passing through.\n@Sneak Sneak up\nRunning scares them off. Sneaking keeps their alert rising slowly.\n@Instrument Take out your instrument\nThe herd must be inside the dotted circle to hear you.	ラビの群れが生息地を通っていきます。\n@Sneak そっと近づく\n走ると驚いて逃げます。そっと歩くと警戒がゆっくり上がります。\n@Instrument 楽器を出す\n群れが点線の円の中に入らないと旋律が届きません。	一群拉比正穿过栖息地。\n@Sneak 悄悄靠近\n跑步会吓跑它们。悄悄走，警戒会慢慢上升。\n@Instrument 拿出乐器\n群体要进入虚线圈内才能听到旋律。
-village.dev.gift	[개발용] +{0}멜, 재료 +{1}	[Dev] +{0} Mel, materials +{1}	[開発用] +{0}メル、材料 +{1}	[开发用] +{0}梅尔，材料 +{1}
+village.dev.gift	[개발용] +{0}멜, 재료 +{1}, 실타래 +{2}, 목장 부품	[Dev] +{0} Mel, materials +{1}, thread +{2}, ranch parts	[開発用] +{0}メル、材料 +{1}、糸 +{2}、牧場の部品	[开发用] +{0}梅尔，材料 +{1}，线团 +{2}，牧场部件
+village.dev.songs	[개발용] 공연곡을 모두 열었어요	[Dev] All concert songs unlocked	[開発用] 公演曲をすべて開きました	[开发用] 演出曲已全部解锁
+village.dev.songs_done	[개발용] 공연곡이 이미 모두 열려 있어요	[Dev] All concert songs are already unlocked	[開発用] 公演曲はもうすべて開いています	[开发用] 演出曲已经全部解锁了
+village.dev.daily	[개발용] 오늘 한 공연·저녁 연주·의뢰·상인 거래를 다시 할 수 있어요	[Dev] Today's concert, serenade, requests and trades can be done again	[開発用] 今日の公演・夕べの演奏・依頼・商人の取引をもう一度できます	[开发用] 今天的演出、傍晚演奏、委托和商人交易可以再做一次
 # 핵심 놀이: 서식지, 지도, 악기 알아보기, 달래기, 결과창, 괴물·서식지 이름
 map.title	{0}일째 · {1} · {2}멜	Day {0} · {1} · {2} Mel	{0}日目 · {1} · メル {2}	第{0}天 · {1} · 梅尔 {2}
 map.day_over	오늘은 밤까지 다 다녀왔어요.	You've visited until night today.	今日は夜まで回りました。	今天已经走到夜晚了。
@@ -569,7 +572,7 @@ area.flowers	꽃밭	flower bed	花畑	花圃
 area.rocks	바위	rock	岩	岩石
 area.light	등불	lantern	あかり	灯火
 area.hay	건초	hay	干し草	干草
-common.or	이나 	 or 	か	或
+common.or	(이)나\s	\sor\s	か	或
 habitat.companions	동료 {0}	Companions {0}	仲間 {0}	同伴 {0}
 habitat.alert	라비의 경계	Labi's alert	ラビの警戒	拉比的警戒
 habitat.tired	지쳤어요	Tired	疲れた	累了
@@ -652,6 +655,12 @@ dex.needs_companion	함께 가야 할 동료: {0}	Bring along: {0}	いっしょ�
 dex.needs_area	목장에 있어야 할 구역: {0}	Ranch area needed: {0}	牧場に必要なエリア：{0}	牧场需要的区域：{0}
 dex.instrument	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器：{0}	喜欢的乐器：{0}
 dex.unknown	아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요.	Nothing known yet. Check traces in the habitats.	まだ何もわかりません。すみかの足あとを調べましょう。	还什么都不知道。去调查栖息地的痕迹吧。
+dex.hint_count	힌트 {0}개	Hints: {0}	ヒント{0}個	线索{0}条
+dex.hint_new	새	NEW	新	新
+dex.hint_heading	알아낸 힌트	Hints found	見つけたヒント	已发现的线索
+dex.sort.collected	모은 순	Collected	集めた順	收集顺序
+dex.sort.number	번호순	Number	番号順	编号顺序
+dex.key.sort	순서 바꾸기	Sort	並べ替え	切换排序
 dex.key.pick	고르기	Select	選ぶ	选择
 dex.key.close	닫기	Close	閉じる	关闭
 hint.needs_instrument	가진 악기로는 반응이 없었어요. 다른 악기가 필요해요.	None of your instruments worked. You need another one.	持っている楽器では反応がありませんでした。別の楽器が必要です。	手上的乐器都没有反应。需要别的乐器。
@@ -722,6 +731,7 @@ village.board.swap_used	오늘은 의뢰를 바꿨어요. 내일 다시 바꿀 �
 village.toast.request_swapped	다른 의뢰로 바꿨어요	Swapped for a new request	別の依頼に入れ替えました	已换成新的委托
 village.board.drop_confirm	다시 누르기	Press again	もう一度押す	再按一次
 village.board.ready	끝낸 의뢰 {0}개	{0} ready to hand in	達成した依頼 {0}件	可交付的委托 {0}个
+village.board.both	끝낸 의뢰 {0} · 보상 {1}	Requests {0} · Rewards {1}	達成した依頼 {0} · 報酬 {1}	已完成委托 {0} · 奖励 {1}
 village.board.reward_ready	받을 기록 보상 {0}개	{0} record rewards to claim	受け取れる記録の報酬 {0}件	可领取的记录奖励 {0}个
 village.prompt.board	의뢰 게시판 보기	Read the request board	依頼の掲示板を見る	查看委托告示板
 village.toast.board_new	의뢰 게시판에 새 의뢰가 붙었어요	New requests are on the board	掲示板に新しい依頼が貼られました	告示板上贴出了新的委托
@@ -1318,6 +1328,7 @@ band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最
 band.reward.done1	오늘 보상은 받았어요	Today's reward claimed	今日の報酬は受取済み	今日奖励已领取
 band.reward.done2	기록 도전은 계속 할 수 있어요	You can still chase records	記録挑戦は何度でも	仍可反复挑战记录
 band.reward.short	오늘 보상 약 +{0}멜	Today's reward ~+{0} Mel	今日の報酬 約+{0}メル	今日奖励 约+{0}梅尔
+band.reward.with_mods	도전 ×{0}까지 넣은 값이에요	Includes challenges ×{0}	チャレンジ ×{0} 込み	已含挑战 ×{0}
 band.reward.short2	랭크·난이도가 높으면 더 받아요	Higher rank & level pay more	ランク・難易度が高いほど多い	评级难度越高越多
 band.board.score	{0}점	{0} pts	{0}点	{0}分
 band.practice.help2	곡에서 어려운 부분만 골라 되풀이해 연습해요. 점수와 보상은 없어요	Practice just the hard part of a song, over and over. No score or reward	曲の難しい所だけ選んでくり返し練習。点数と報酬はありません	只挑歌里难的部分反复练。没有分数和奖励
@@ -1493,7 +1504,15 @@ tame.result.produce_more	좋아하는 구역이면 더	More in its favorite area
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
 village.report.card_trained	훈련 레벨 업	Training level-ups	訓練でレベルアップ	训练升级
 village.report.hatched_title	알에서 나온 라비	Hatched Labi	生まれたラビ	孵化的拉比
-village.report.ranch_title	목장 친구들	Ranch friends	牧場のなかま	牧场伙伴
+village.report.ranch_title	우리 라비들	Our Labi	うちのラビたち	我们的拉比
+village.report.gifts_title	라비들이 밤사이 모아 왔어요	Gathered by your Labi overnight	ラビたちが夜の間に集めました	拉比们夜里收集来的
+village.report.gifts_why	동료도 목장 라비도 아침마다 재료를 가져와요.	Companions and ranch Labi all bring materials every morning.	仲間も牧場のラビも、毎朝材料を持ってきます。	同伴和牧场的拉比每天早上都会带来材料。
+village.report.bonus	하나씩 더: {0}	One extra each: {0}	一つずつ多め：{0}	各多带一个：{0}
+village.report.bonus_happy	기분 좋음 {0}마리	{0} happy	ごきげん {0}匹	心情好 {0}只
+village.report.bonus_fed	먹이 먹음 {0}마리	{0} fed	エサ {0}匹	吃了食物 {0}只
+village.report.bonus_lumi	루미 {0}마리	{0} Lumi	ルミ {0}匹	露米 {0}只
+village.report.none	아직 함께 사는 라비가 없어요.\n라비와 친해지면 아침마다 재료를 가져와요.	No Labi live with you yet.\nBefriend one and it will bring materials every morning.	まだ一緒に暮らすラビがいません。\n仲良くなると毎朝材料を持ってきます。	还没有一起生活的拉比。\n和拉比交上朋友后，它每天早上都会带来材料。
+village.report.none_hatched	갓 태어난 라비는 내일 아침부터 재료를 가져와요.	Newborn Labi start bringing materials tomorrow morning.	生まれたばかりのラビは、明日の朝から材料を持ってきます。	刚出生的拉比从明天早上开始带来材料。
 band.result.title	공연 끝!	Encore!	公演おわり!	演出结束!
 band.result.title_stopped	공연을 멈췄어요	Show stopped	公演を止めました	演出暂停了
 band.result.score	점수	Score	スコア	分数
@@ -1814,14 +1833,16 @@ journal.past	지나온 이야기	The story so far	これまでの話	走过的�
 journal.new_done	새 소식	News	新しい知らせ	新消息
 journal.new	새 단서	New clue	新しい手がかり	新线索
 journal.pin	화면에 띄우기	Show on screen	画面に表示	显示在画面上
-journal.pinned	화면에 띄움	On screen	表示中	正在显示
+journal.unpin	화면에서 내리기	Hide from screen	画面から消す	从画面上收起
+journal.pinned	화면에 떠 있어요	Shown on screen	画面に表示中	正在画面上显示
 journal.from	{0}에게 들음	Heard from {0}	{0}から聞いた	听{0}说的
 journal.count	{0} / {1}	{0} / {1}	{0} / {1}	{0} / {1}
 journal.empty.going	아직 이어지는 이야기가 없어요. 마을 이웃에게 말을 걸어 소문을 들어 봐요	No ongoing stories yet. Talk to your neighbors and listen for rumors	まだ続いているお話はありません。村の人に話しかけて、うわさを聞いてみよう	还没有进行中的故事。去和村里的邻居聊聊，听听传闻吧
 journal.empty.done	아직 끝낸 이야기가 없어요	No finished stories yet	まだおわった話はありません	还没有完成的故事
 journal.key.pick	고르기	Select	えらぶ	选择
 journal.key.tab	탭	Tab	タブ	标签
-journal.key.pin	띄우기·내리기	Show / hide	表示・非表示	显示／隐藏
+journal.key.pin	띄우기	Show	表示	显示
+journal.key.unpin	내리기	Hide	非表示	隐藏
 journal.key.close	닫기	Close	閉じる	关闭
 quest.storm.past.0	폭풍 속에서 노래하는 새의 소문을 들었어요	Heard of a bird that sings in storms	嵐の中で歌う鳥のうわさを聞いた	听说了在暴风雨中歌唱的鸟
 quest.storm.past.1	큰 새의 깃털을 모두 모았어요	Gathered all the great feathers	大きな羽根をすべて集めた	集齐了大鸟的羽毛
@@ -1920,7 +1941,7 @@ tutorial.once.herd.p2	@Play 가락을 불어 꾀어요\n좋아하는 가락이�
 tutorial.once.song.p2	@Play 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Play Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Play 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Play 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
 tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료의 체력과 능력을 봐요.\n@- 다음 라비부터는 골라요\n친해질 때마다 목장으로 보낼지 동료로 데려갈지 물어봐요.\n@- 동료 바꾸기\n마을 목장에서 언제든 바꿔요. 동료 칸은 목동 레벨이 오르면 늘어나요.	@Party Companion info\nCheck your companions' health and abilities in the wild.\n@- From now on, you choose\nEach time you befriend a Labi, you choose: send it to the ranch or take it along.\n@- Changing companions\nSwap anytime at the village ranch. You get more companion slots as your shepherd level rises.	@Party 仲間の情報を見る\n生息地で仲間の体力と能力を見られます。\n@- 次のラビからは選ぶ\n仲良くなるたびに、牧場へ送るか仲間として連れて行くかを聞きます。\n@- 仲間を替える\n村の牧場でいつでも替えられます。仲間の枠は羊飼いレベルが上がると増えます。	@Party 查看同伴信息\n在栖息地查看同伴的体力和能力。\n@- 之后的拉比由你选择\n每次交到朋友，都会问你送去牧场还是带作同伴。\n@- 更换同伴\n随时在村庄牧场更换。牧人等级提高后同伴栏位会增加。
 tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 건물 탭\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores tab: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Building tab\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜タブ：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 建物タブ\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱页：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 建筑页\n用材料升级工坊，解锁新乐器和音色。
-tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n목장 라비는 종류에 맞는 재료를 만들어요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nRanch Labi make materials that suit them. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n牧場のラビは種類に合った材料を作ります。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n牧场的拉比会做出符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
+tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n동료도 목장 라비도 아침마다 종류에 맞는 재료를 가져와요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nCompanions and ranch Labi all bring materials that suit them each morning. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n仲間も牧場のラビも、毎朝種類に合った材料を持ってきます。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n同伴和牧场的拉比每天早上都会带来符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
 tutorial.once.b_stage.p2	@- 보상은 하루 한 번\n기록 도전은 몇 번이고 할 수 있어요.\n@- 무대 레벨\n재료로 레벨을 올리면 무대 자리가 늘어요.	@- Rewards once a day\nYou can chase records as often as you like.\n@- Stage level\nUpgrade with materials for more spots on stage.	@- 報酬は一日一回\n記録への挑戦は何度でもできます。\n@- ステージのレベル\n材料でレベルを上げるとステージの席が増えます。	@- 奖励每天一次\n挑战记录可以随便几次。\n@- 舞台等级\n用材料升级后舞台位置会增加。
 zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요	Press [{0}] again: go to {1} · time moves to {2}	もう一度[{0}]：{1}へ移動・時間が{2}に進みます	再按一次 [{0}]：前往{1}·时间将到{2}
 goal.head	다음 목표	Next goal	次の目標	下一个目标

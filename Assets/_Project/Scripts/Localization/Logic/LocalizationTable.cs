@@ -137,7 +137,9 @@ namespace BrambleSong.Logic
 
         private static string Unescape(string s)
         {
-            return s.IndexOf('\\') < 0 ? s : s.Replace("\\n", "\n");
+            // "\s"는 빈칸: 칸 앞뒤 빈칸은 읽을 때 잘려 나가서(Trim), 꼭 있어야 하는 빈칸은 이렇게 적는다
+            // ("이나 "의 빈칸이 잘려 도감 힌트가 "아침이나낮에"로 붙어 보인 버그).
+            return s.IndexOf('\\') < 0 ? s : s.Replace("\\n", "\n").Replace("\\s", " ");
         }
     }
 }

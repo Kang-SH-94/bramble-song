@@ -673,7 +673,7 @@ namespace BrambleSong.Village
             WeeklyDone = false;
             if (!r.Failed && !BandRules.PlayedToday(save))
             {
-                double mult = BandRecords.RankMultiplier(r.Rank) * BandRecords.DifficultyMultiplier(Difficulty) * BandModifiers.Multiplier(Modifiers);
+                double mult = BandRecords.RewardMultiplier(r.Rank, Difficulty, Modifiers);
                 int coins, ups;
                 var tmpMembers = new List<MonsterInstance>();
                 // 이번 공연으로 새로 열린 곡을 알리려고, 공연 전에 잠겨 있던 곡을 적어 둔다(궁합 발견 = 새 곡, BandSongUnlocks).

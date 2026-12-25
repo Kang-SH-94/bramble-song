@@ -163,9 +163,9 @@ namespace BrambleSong.Village
             var crown = PictureCache.Get(skin.CrownPath);
             if (crown != null)
             {
-                float cw = RhythmRoad.CrownHalf * 2 * u, ch = cw * crown.height / crown.width, bottom = r.y + RhythmRoad.CrownBottom * u;
-                RhythmPaint.Glow(cx, bottom - ch * (1 - skin.GemY), 200 * u, skin.Gem, 0.4f);
-                RhythmPaint.Tex(new Rect(cx - cw / 2, bottom - ch, cw, ch), crown, Color.white);
+                var at = skin.CrownRect(crown, cx, r.y, u, 1);
+                RhythmPaint.Glow(cx, at.y + at.height * skin.GemY, 200 * u, skin.Gem, 0.4f);
+                RhythmPaint.Tex(at, crown, Color.white);
             }
             float noteW = RhythmRoad.LaneWidth(keys) * RhythmRoad.NoteFill;
             var style = Hud.Style(11, TextAnchor.MiddleCenter, true);
