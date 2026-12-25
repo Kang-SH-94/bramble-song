@@ -1,4 +1,4 @@
-// 역할: 목장 창의 "일" 탭. 왼쪽에 작업대(무엇을 무엇으로 바꾸는지·맡은 라비·지금 상태), 오른쪽에 그 일을 맡길 수 있는 라비.
+// 역할: 목장 창의 "일 맡기기" 탭. 왼쪽 위에 지어 둔 작업대(무엇을 무엇으로 바꾸는지·맡은 라비·지금 상태), 오른쪽에 그 일을 맡길 수 있는 라비, 왼쪽 아래에 작업대 더 짓기.
 // 붙이는 곳: 없음 (일반 C# 클래스). RanchPanel이 하나 들고 Height/Draw를 부른다.
 // 왜: 작업대 규칙(RanchWorkRules)만 있고 라비를 맡기는 화면이 없어 부품을 만들 수 없었다.
 //     창을 더 띄우지 않고 "왼쪽에서 고르고 오른쪽에서 누르기" 두 번으로 끝난다. 처음 열면 빈 작업대가 이미 골라져 있다.
@@ -13,6 +13,8 @@ namespace BrambleSong.Village
     public sealed class WorkSection
     {
         private const float EnergyH = 40, RowH = 62, BuildH = 42, Gap = 4, RightW = 236, LabiH = 44;
+        // 제목 붙은 칸: 위 여백(제목 판 아래), 아래 여백, 칸 사이(다음 칸 제목이 윗테에 걸치는 몫 포함)
+        private const float SecTop = 12, SecBottom = 4, SecGap = 14, NoteH = 20;
 
         private sealed class StationRow
         {
@@ -25,7 +27,8 @@ namespace BrambleSong.Village
         private sealed class BuildRow
         {
             public StationRecipe Recipe;
-            public string Name, What, Reason, OutIcon;
+            public string Name, What, Icon;
+            public Color WhatColor;
             public string[] Icons, Texts;
             public bool[] Enough;
             public bool Can;
@@ -44,7 +47,7 @@ namespace BrambleSong.Village
         private readonly List<LabiRow> labi = new List<LabiRow>();
         private int picked = -1;
         private int version, builtFor = -1;
-        private string energyText, energyHelp, slotsText, pickTitle, noneText, pickHint, othersText;
+        private string energyText, energyHelp, slotsText, pickTitle, noneText, pickHint, othersText, stationsTitle, buildTitle, costLabel;
 
         public WorkSection(VillageContext ctx) { this.ctx = ctx; }
 
@@ -54,7 +57,7 @@ namespace BrambleSong.Village
             var save = ctx.Save;
             RanchWorkRules.EnsureStarters(save);
             RanchWorkRules.DropMissingWorkers(save);
-            RanchWorkRules.Collect(save);
+            WorkNow(save);
             picked = -1;
             if (save.RanchStations != null)
                 foreach (var st in save.RanchStations) if (st.WorkerId == 0) { picked = st.Kind; break; }
@@ -62,18 +65,34 @@ namespace BrambleSong.Village
             version++;
         }
 
+        /// <summary>다른 탭에서 라비를 팔거나 동료로 데려갔을 때: 그 라비가 맡던 작업대를 비우고 목록을 다시 만든다.</summary>
+        public void Refresh()
+        {
+            RanchWorkRules.DropMissingWorkers(ctx.Save);
+            version++;
+        }
+
+        /// <summary>쌓인 부품을 창고로 옮기고, 모아 둔 노래 기운이 있으면 바로 일하게 한다(맡긴 결과가 그 자리에서 보이게).</summary>
+        private static void WorkNow(SaveData save)
+        {
+            RanchWorkRules.Collect(save);
+            if (RanchWorkRules.Run(save) > 0) RanchWorkRules.Collect(save);
+        }
+
+        private float StationsH { get { return SecTop + stations.Count * (RowH + Gap) + SecBottom; } }
+        private float BuildsH { get { return SecTop + NoteH + builds.Count * (BuildH + Gap) + SecBottom; } }
+
         public float Height
         {
             get
             {
                 Rebuild();
-                float left = stations.Count * (RowH + Gap) + (builds.Count > 0 ? 22 + builds.Count * (BuildH + Gap) : 0);
+                float left = StationsH + (slotsText != null ? SecGap + BuildsH : 0);
                 float right = 30 + Mathf.Max(1, labi.Count) * (LabiH + Gap) + 24;
-                return (EnergyH + 8 + Mathf.Max(left, right)) * VillageGui.S;
+                return (EnergyH + SecGap + Mathf.Max(left, right) + 4) * VillageGui.S;
             }
         }
 
-        private static string PartIcon(RanchPart p) { return "icon.part." + p.ToString().ToLowerInvariant(); }
         private static string PartName(RanchPart p) { return VillageText.Get(RanchWorkRules.PartNameKey(p), p.ToString()); }
         private static string T(string key, string korean) { return VillageText.Get("ranch.work." + key, korean); }
 
@@ -103,25 +122,43 @@ namespace BrambleSong.Village
             energyHelp = T("energy_help", "라비에게 연주하면 차고, 맡긴 라비가 써서 부품을 만들어요. 부품은 건물을 키울 때 써요.");
             int level = save.LevelOf(BuildingId.Ranch);
             int used = save.RanchStations == null ? 0 : save.RanchStations.Count;
-            slotsText = VillageText.Format("ranch.work.slots", "새로 놓기 · 남은 자리 {0}", Mathf.Max(0, RanchWorkRules.SlotsFor(level) - used));
+stationsTitle = T("stations", "라비가 하는 일");
+            buildTitle = T("build_title", "작업대 더 짓기");
+            costLabel = T("cost", "드는 재료");
+            int free = RanchWorkRules.SlotsFor(level) - used, next = RanchWorkRules.NextSlotLevel(level);
+            // 더 지을 자리가 없으면 다음 길(목장 레벨)을 알려 주고, 끝까지 올렸으면 칸을 숨긴다.
+            slotsText = free > 0 ? VillageText.Format("ranch.work.slots", "{0}개 더 지을 수 있어요", free)
+                : next > 0 ? VillageText.Format("ranch.work.next", "목장을 {0}레벨로 올리면 더 지을 수 있어요", next) : null;
             if (save.RanchStations != null) foreach (var st in save.RanchStations) stations.Add(MakeStation(save, st));
             foreach (var r in RanchWorkRules.AllRecipes)
             {
                 var res = RanchWorkRules.CanBuild(save, r.Kind);
                 // 지금 목장 레벨로 놓을 수 있는 것만 보인다(먼 것까지 늘어놓으면 무엇을 할지 흐려진다)
                 if (res != RanchWorkRules.BuildResult.Ok && res != RanchWorkRules.BuildResult.CantAfford) continue;
-                var b = new BuildRow { Recipe = r, Name = StationName(r.Kind), What = What(r), Can = res == RanchWorkRules.BuildResult.Ok, OutIcon = r.Makes ? PartIcon(r.Out) : null };
+                var b = new BuildRow { Recipe = r, Name = StationName(r.Kind), What = What(r), WhatColor = VillageGui.Dim, Can = res == RanchWorkRules.BuildResult.Ok, Icon = JobIcon(r) };
                 b.Icons = new string[r.Cost.Length]; b.Texts = new string[r.Cost.Length]; b.Enough = new bool[r.Cost.Length];
                 for (int i = 0; i < r.Cost.Length; i++)
                 {
                     int have = save.MaterialCount(r.Cost[i].Kind);
                     b.Icons[i] = VillageGui.MaterialIcon(r.Cost[i].Kind);
-                    b.Texts[i] = have + "/" + r.Cost[i].Amount;
+                    // 드는 수만 적는다: "31/6"은 가진 것과 드는 것이 헷갈린다(가진 수는 창 맨 위에 늘 보인다).
+                    b.Texts[i] = r.Cost[i].Amount.ToString();
                     b.Enough[i] = have >= r.Cost[i].Amount;
+                    if (!b.Enough[i] && b.WhatColor != VillageGui.Short)
+                    {
+                        b.What = VillageText.Format("ranch.work.short", "{0}이(가) {1}개 더 있어야 해요", VillageText.MaterialName(r.Cost[i].Kind), r.Cost[i].Amount - have);
+                        b.WhatColor = VillageGui.Short;
+                    }
                 }
                 builds.Add(b);
             }
             BuildLabi(save);
+        }
+
+        /// <summary>그 작업대 그림: 만드는 부품, 부품이 없는 자리(나르기·노래)는 하는 일 그림.</summary>
+        private static string JobIcon(StationRecipe r)
+        {
+            return r.Makes ? VillageGui.PartIcon(r.Out) : r.Kind == StationKind.CarryPost ? "icon.work.carry" : "icon.work.song";
         }
 
         private static string What(StationRecipe r)
@@ -135,13 +172,12 @@ namespace BrambleSong.Village
         {
             var kind = (StationKind)st.Kind;
             var r = RanchWorkRules.RecipeOf(kind);
-            var row = new StationRow { Station = st, Recipe = r, Name = StationName(kind), HelpText = r.Makes ? null : What(r) };
+            var row = new StationRow { Station = st, Recipe = r, Name = StationName(kind), HelpText = r.Makes ? null : What(r), OutIcon = JobIcon(r) };
             if (r.Makes)
             {
                 row.InIcon = VillageGui.MaterialIcon(r.InMaterial);
                 row.InText = VillageText.MaterialName(r.InMaterial) + " " + r.InAmount;
-                if (r.InPartAmount > 0) row.InPartIcon = PartIcon(r.InPart);
-                row.OutIcon = PartIcon(r.Out);
+                if (r.InPartAmount > 0) row.InPartIcon = VillageGui.PartIcon(r.InPart);
                 row.OutText = PartName(r.Out) + " " + r.OutAmount;
                 row.StoreText = VillageText.Format("ranch.work.store", "가진 것 {0}", RanchWorkRules.PartCount(save, r.Out) + st.Stock);
             }
@@ -157,13 +193,23 @@ namespace BrambleSong.Village
                     row.StateText = save.SongEnergy > 0 ? T("st_work", "일하는 중") : T("st_energy", "노래 기운을 기다려요");
                     row.StateColor = save.SongEnergy > 0 ? UiSkin.Good : UiSkin.Warn; break;
                 case RanchWorkRules.StationState.Helper: row.StateText = T("st_help", "돕는 중"); row.StateColor = UiSkin.Good; break;
-                case RanchWorkRules.StationState.Hungry: row.StateText = T("st_hungry", "배고파서 쉬어요"); row.StateColor = UiSkin.Warn; break;
+                case RanchWorkRules.StationState.Hungry: row.StateText = T("st_hungry", "라비 먹이가 없어 쉬어요"); row.StateColor = UiSkin.Warn; break;
                 case RanchWorkRules.StationState.NoInput:
-                    row.StateText = VillageText.Format("ranch.work.st_input", "{0}이(가) 더 있어야 해요", VillageText.MaterialName(r.InMaterial)); row.StateColor = UiSkin.Warn; break;
+row.StateText = InputReason(save, r); row.StateColor = UiSkin.Warn; break;
                 case RanchWorkRules.StationState.Full: row.StateText = T("st_full", "가득 만들어서 쉬어요"); row.StateColor = UiSkin.Dim; break;
                 default: row.StateText = T("st_empty", "맡길 라비를 골라요"); row.StateColor = UiSkin.Accent; break;
             }
             return row;
+        }
+
+        /// <summary>왜 못 만드는지. 재료가 있는데도 쉬면(다음 건물 몫 남김) 그 까닭을 따로 알린다.</summary>
+        private static string InputReason(SaveData save, StationRecipe r)
+        {
+            string mat = VillageText.MaterialName(r.InMaterial);
+            int have = save.MaterialCount(r.InMaterial);
+            if (have < r.InAmount) return VillageText.Format("ranch.work.st_input", "{0}이(가) 더 있어야 해요", mat);
+            if (have - RanchWorkRules.ReserveOf(save, r.InMaterial) < r.InAmount) return VillageText.Format("ranch.work.st_reserve", "건물 지을 {0}은(는) 남겨 둬요", mat);
+            return VillageText.Format("ranch.work.st_input", "{0}이(가) 더 있어야 해요", PartName(r.InPart));
         }
 
         private void BuildLabi(SaveData save)
@@ -171,7 +217,7 @@ namespace BrambleSong.Village
             pickTitle = null;
             if (picked < 0) return;
             var kind = (StationKind)picked;
-            pickTitle = VillageText.Format("ranch.work.pick", "{0} 맡기기", StationName(kind));
+            pickTitle = VillageText.Format("ranch.work.pick", "{0} 맡길 라비", StationName(kind));
             pickHint = T("pick_hint", "라비를 누르면 바로 맡겨요");
             noneText = T("none", "이 일을 할 줄 아는 라비가 아직 없어요.\n서식지에서 새 라비를 만나 봐요.");
             int others = 0;
@@ -203,23 +249,28 @@ namespace BrambleSong.Village
             Rebuild();
             float s = VillageGui.S;
             DrawEnergy(new Rect(r.x + 6 * s, r.y + 2 * s, r.width - 12 * s, EnergyH * s));
-            float top = r.y + (EnergyH + 8) * s;
+            float top = r.y + (EnergyH + SecGap) * s;
             float leftW = r.width - 12 * s - (RightW + 8) * s;
-            float y = top;
+            // 맡기는 칸과 짓는 칸은 제목 붙은 칸 둘로 나눈다. 한 줄로 이어 두면 같은 것처럼 보인다(시안 지적).
+            var jobs = new Rect(r.x + 6 * s, top, leftW, StationsH * s);
+            StageGui.Section(jobs, stationsTitle, UiSkin.Accent);
+            float y = jobs.y + SecTop * s;
             RanchStation pickNow = null;
             for (int i = 0; i < stations.Count; i++)
             {
-                if (DrawStation(new Rect(r.x + 6 * s, y, leftW, RowH * s), stations[i])) pickNow = stations[i].Station;
+                if (DrawStation(new Rect(jobs.x + 5 * s, y, jobs.width - 10 * s, RowH * s), stations[i])) pickNow = stations[i].Station;
                 y += (RowH + Gap) * s;
             }
             BuildRow buildNow = null;
-            if (builds.Count > 0)
+            if (slotsText != null)
             {
-                VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, leftW, 18 * s), slotsText, VillageGui.BodySize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
-                y += 22 * s;
+                var more = new Rect(jobs.x, jobs.yMax + SecGap * s, leftW, BuildsH * s);
+                StageGui.Section(more, buildTitle, UiSkin.Good);
+                VillageGui.Label(new Rect(more.x + 10 * s, more.y + 9 * s, more.width - 20 * s, 18 * s), slotsText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                y = more.y + (SecTop + NoteH) * s;
                 for (int i = 0; i < builds.Count; i++)
                 {
-                    if (DrawBuild(new Rect(r.x + 6 * s, y, leftW, BuildH * s), builds[i])) buildNow = builds[i];
+                    if (DrawBuild(new Rect(more.x + 5 * s, y, more.width - 10 * s, BuildH * s), builds[i])) buildNow = builds[i];
                     y += (BuildH + Gap) * s;
                 }
             }
@@ -264,7 +315,7 @@ namespace BrambleSong.Village
             float x = seat.xMax + 8 * s, right = r.xMax - 8 * s;
             VillageGui.Label(new Rect(x, r.y + 4 * s, right - x, 18 * s), row.Name, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
             if (row.StoreText != null) VillageGui.Label(new Rect(x, r.y + 4 * s, right - x, 18 * s), row.StoreText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Dim);
-            if (row.HelpText != null) VillageGui.Label(new Rect(x, r.y + 22 * s, right - x, 18 * s), row.HelpText, VillageGui.BodySize);
+            if (row.HelpText != null) Item(x, r.y + 22 * s, row.OutIcon, row.HelpText);
             else
             {
                 // 무엇을 넣으면 무엇이 나오는지: 그림 + 이름, 가운데 화살표
@@ -301,16 +352,21 @@ namespace BrambleSong.Village
         private bool DrawBuild(Rect r, BuildRow b)
         {
             float s = VillageGui.S;
-            VillageGui.Card(r);
-            float x = r.x + 10 * s;
-            if (b.OutIcon != null) { VillageGui.Icon(new Rect(x, r.y + 9 * s, 24 * s, 24 * s), b.OutIcon, 1); x += 30 * s; }
-            VillageGui.Label(new Rect(x, r.y + 3 * s, 140 * s, 18 * s), b.Name, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-            VillageGui.Label(new Rect(x, r.y + 20 * s, r.width - 90 * s, 18 * s), b.What, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
-            float w = 0;
+            // 아직 없는 것이라 종이 카드 대신 납작한 칸 + 단추로 그린다(위의 지어 둔 작업대와 다르게).
+            VillageGui.Well(r);
+            float x = r.x + 8 * s, bw = 58 * s;
+            VillageGui.Icon(new Rect(x, r.y + 9 * s, 24 * s, 24 * s), b.Icon, 1);
+            x += 32 * s;
+            float bx = r.xMax - 8 * s - bw;
+            VillageGui.Label(new Rect(x, r.y + 3 * s, VillageGui.TextWidth(b.Name, VillageGui.BodySize, true) + 2 * s, 18 * s), b.Name, VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            VillageGui.Label(new Rect(x, r.y + 21 * s, bx - x - 4 * s, 18 * s), b.What, VillageGui.BodySize, TextAnchor.MiddleLeft, false, b.WhatColor);
+            float lw = VillageGui.TextWidth(costLabel) + 6 * s, w = lw;
             for (int i = 0; i < b.Texts.Length; i++) w += VillageGui.ChipBoxWidth(b.Texts[i]) + 3 * s;
-            float cx = r.xMax - 8 * s - w;
+            float cx = r.xMax - 5 * s - w;
+            VillageGui.Label(new Rect(cx, r.y + 3 * s, lw, 16 * s), costLabel, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            cx += lw;
             for (int i = 0; i < b.Texts.Length; i++) cx = VillageGui.ChipBox(cx, r.y + 3 * s, 16 * s, b.Icons[i], b.Texts[i], b.Enough[i]);
-            return VillageGui.Button(new Rect(r.xMax - 66 * s, r.y + 21 * s, 58 * s, 18 * s), T("build", "놓기"), b.Can);
+            return VillageGui.Button(new Rect(bx, r.y + 21 * s, bw, 18 * s), T("build", "짓기"), b.Can);
         }
 
         private LabiRow DrawLabiList(Rect r)
@@ -346,7 +402,7 @@ namespace BrambleSong.Village
             bool ok = RanchWorkRules.Assign(save, st, l.Here ? 0 : l.Id);
             AudioService.PlaySfx(ok ? SoundKeys.UiToggle : SoundKeys.UiError);
             if (!ok) return;
-            RanchWorkRules.Run(save); // 모아 둔 노래 기운이 있으면 맡기자마자 일한다: 맡긴 결과가 바로 보이게
+            WorkNow(save);
             version++;
             ctx.Commit(true);
         }

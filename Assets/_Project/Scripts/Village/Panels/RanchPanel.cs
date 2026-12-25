@@ -99,6 +99,13 @@ namespace BrambleSong.Village
             version++;
         }
 
+        /// <summary>라비 큰 그림(일 맡기기 탭)은 창을 닫으면 메모리에서 내린다.</summary>
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            PictureCache.ReleaseAll();
+        }
+
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Ranch; } }
 
         // 괴물 카드 칸(논리 픽셀). 오른쪽 250은 버튼 두 줄(동료·팔기 / 먹이 셋), 왼쪽은 그림 칸과 글 세 줄.
@@ -408,6 +415,7 @@ namespace BrambleSong.Village
                 return;
             }
             AudioService.PlaySfx(SoundKeys.UiToggle);
+            work.Refresh(); // 작업대를 맡던 라비를 데려가면 그 작업대를 비운다
             if (Ctx.Save.CompanionIds.Contains(m.Id))
                 BrambleSong.Guide.Tutorial.Report(BrambleSong.Logic.TutorialSignal.CompanionPicked); // 받는 곳: 튜토리얼(동료 고르기 단계)
             version++;
@@ -453,6 +461,7 @@ namespace BrambleSong.Village
             string name = VillageText.MonsterName(m.SpeciesId);
             if (!save.RemoveMonster(id)) return;
             save.Coins += price;
+            work.Refresh();
             AudioService.PlaySfx(SoundKeys.Sell);
             AudioService.PlaySfx(SoundKeys.Coin);
             Ctx.Toast(VillageText.Format("village.toast.sold", "{0}을(를) 보냈어요. +{1}멜", name, price));

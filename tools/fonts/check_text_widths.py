@@ -130,6 +130,13 @@ RULES = [
     # 아침 창(MorningReportWindow.cs): 왼쪽 칸 210, 오른쪽 칸 300(제목 270, 아래 글 두 줄 272)
     ("village.report.ranch_title", 160), ("village.report.hatched_title", 180), ("village.report.gifts_title", 270),
     ("village.report.gifts_why", multi(2, 272)), ("village.report.bonus_", 130), ("village.report.bonus", 130), ("village.report.none", multi(4, 260)),
+    # 목장 "일 맡기기" 탭(WorkSection.cs): 왼쪽 칸 안 카드 338(그림 자리 빼고 256), 오른쪽 칸 236(카드 글 158)
+    ("ranch.work.energy_help", 590), ("ranch.work.energy", 110), ("ranch.work.tab", 68), ("ranch.work.stations", 200), ("ranch.work.build_title", 200),
+    ("ranch.work.slots", 320), ("ranch.work.next", 320), ("ranch.work.cost", 60), ("ranch.work.build", 58 - 8), ("ranch.work.short", 228),
+    ("ranch.work.carry_what", 228), ("ranch.work.song_what", 228), ("ranch.work.makes", 228), ("ranch.work.store", 90),
+    ("ranch.work.pick_hint", 216), ("ranch.work.pick", 216), ("ranch.work.none", multi(4, 216)), ("ranch.work.others", 216),
+    ("ranch.work.skill", 74), ("ranch.work.companion", 158), ("ranch.work.here", 158), ("ranch.work.busy", 158), ("ranch.work.free", 158),
+    ("ranch.work.st_", 185), ("ranch.work.", 110), ("village.reason.part", 580),
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
