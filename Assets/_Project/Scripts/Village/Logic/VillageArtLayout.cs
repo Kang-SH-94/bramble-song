@@ -23,6 +23,9 @@ namespace BrambleSong.Logic
             if (VillageLayout.HasStop) Mix(ref h, VillageLayout.StopFoot);
             foreach (var d in VillageLayout.Props) Mix(ref h, d);
             foreach (var d in decor) Mix(ref h, d);
+            foreach (var b in VillageGardens.Beds) Mix(ref h, new[] { b.CenterX, b.CenterY, b.W, b.H, b.Crops.Length });
+            foreach (var d in VillageGardens.Plants) Mix(ref h, d);
+            Mix(ref h, VillageGardens.Fences);
             return unchecked((int)h);
         }
 

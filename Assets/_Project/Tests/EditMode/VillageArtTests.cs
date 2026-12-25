@@ -31,7 +31,8 @@ namespace BrambleSong.Tests
             {
                 "building.plot", "building.cabin", "village.bridge", "village.board", "village.sign", "village.stall.empty", "village.stall.open",
                 "village.tree", "village.bigtree", "village.bush", "village.rock", "village.flower", "village.grass", "village.well", "village.lamp",
-                "village.cherry", "village.post", "village.stop", "village.flowerbed", "village.bench", "village.planter", "village.hedge", "village.vegbed",
+                "village.cherry", "village.post", "village.stop", "village.flowerbed", "village.bench", "village.shrub.white", "village.shrub.pink", "village.fern",
+                "village.flower.yellow", "village.flower.pink", "village.flower.white", "village.flower.purple", "village.crop.leaf", "village.crop.lettuce", "village.crop.cabbage",
                 "village.ground", "village.fence", "village.fence.side", "village.fence.post",
             };
             foreach (var b in new[] { "ranch", "workshop", "nursery", "stage" })
