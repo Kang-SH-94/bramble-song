@@ -590,18 +590,18 @@ namespace BrambleSong.Village
                 if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboDigits = shownCombo.ToString(); }
                 float pop = 1 - Mathf.Clamp01((float)(now - ses.LastJudgeTime) / 0.16f);
                 var ink = Color.Lerp(new Color32(214, 228, 255, 255), RhythmSkin.Gold, fever);
-                Big(new Rect(cx - roadW / 2, top + 440 * u, roadW, 130 * u), comboDigits, 54, Fade(ink, 0.5f + 0.14f * fever), 1 + 0.12f * pop, false, s);
-                Big(new Rect(cx - roadW / 2, top + 560 * u, roadW, 40 * u), Hud.Text("calm.combo_label", "콤보"), 14, Fade(ink, 0.6f), 1, false, s);
+                RhythmText.Big(new Rect(cx - roadW / 2, top + 440 * u, roadW, 130 * u), comboDigits, 54, Fade(ink, 0.5f + 0.14f * fever), 1 + 0.12f * pop, false, s);
+                RhythmText.Big(new Rect(cx - roadW / 2, top + 560 * u, roadW, 40 * u), Hud.Text("calm.combo_label", "콤보"), 14, Fade(ink, 0.6f), 1, false, s);
             }
             float jk = (float)((now - ses.LastJudgeTime) / JudgeSeconds);
             if (!blind && ses.LastJudge != BandJudge.None && jk >= 0 && jk < 1)
             {
                 float pop = jk < 0.2f ? Mathf.Lerp(1.3f, 1f, jk / 0.2f) : 1f, alpha = jk > 0.65f ? (1 - jk) / 0.35f : 1f;
-                Big(new Rect(cx - roadW / 2, top + (668 - jk * 14) * u, roadW, 64 * u), BandConcertHud.JudgeText(ses.LastJudge), 27, Fade(BandConcertHud.JudgeColor(ses.LastJudge), alpha), pop, true, s);
+                RhythmText.Big(new Rect(cx - roadW / 2, top + (668 - jk * 14) * u, roadW, 64 * u), BandConcertHud.JudgeText(ses.LastJudge), 27, Fade(BandConcertHud.JudgeColor(ses.LastJudge), alpha), pop, true, s);
             }
             int count = BandCountIn.Left(now, c.StartTime, c.BeatSeconds);
-            if (count > 0) Big(new Rect(cx - roadW / 2, top + 500 * u, roadW, 140 * u), CountDigits[count], 60, RhythmSkin.Gold, 1, true, s);
-            else if (now < c.StartTime) Big(new Rect(cx - roadW / 2, top + 540 * u, roadW, 60 * u), Hud.Text("band.hud.ready", "준비…"), 20, UiSkin.TextOnDark, 1, true, s);
+            if (count > 0) RhythmText.Big(new Rect(cx - roadW / 2, top + 500 * u, roadW, 140 * u), CountDigits[count], 60, RhythmSkin.Gold, 1, true, s);
+            else if (now < c.StartTime) RhythmText.Big(new Rect(cx - roadW / 2, top + 540 * u, roadW, 60 * u), Hud.Text("band.hud.ready", "준비…"), 20, UiSkin.TextOnDark, 1, true, s);
 
             if (!blind) DrawCheers(view, now, s, stage);
             HudZones.EndAllowEdge();
@@ -615,7 +615,7 @@ namespace BrambleSong.Village
             {
                 float k = age / HarmonySeconds, alpha = k > 0.8f ? (1 - k) / 0.2f : 1f;
                 RhythmPaintBand(new Rect(cx - 210 * s, top + 106 * u, 420 * s, 58 * u), Fade(skin.Floor, 0.7f * alpha));
-                Big(new Rect(cx - 200 * s, top + 106 * u, 400 * s, 58 * u), Hud.Text("band.hud.harmony", "하모니 타임!"), 24, Fade(RhythmSkin.Gold, alpha), Pop(k / 0.12f), true, s);
+                RhythmText.Big(new Rect(cx - 200 * s, top + 106 * u, 400 * s, 58 * u), Hud.Text("band.hud.harmony", "하모니 타임!"), 24, Fade(RhythmSkin.Gold, alpha), RhythmText.Pop(k / 0.12f), true, s);
             }
             // 콤보 고비는 오른쪽 악단 위에(보스전·폭풍 공연은 그 자리에 다른 창이 있어 쉰다)
             float mk = (float)((now - mileAt) / MileSeconds);
@@ -623,16 +623,8 @@ namespace BrambleSong.Village
             {
                 float room = RhythmRoad.ClearHalf(keys, 460) * u, x = cx + room, w = view.xMax - x, alpha = mk > 0.75f ? (1 - mk) / 0.25f : 1f;
                 if (Event.current.type == EventType.Repaint) RhythmPaint.Glow(x + w / 2, top + 420 * u, 260 * u, RhythmSkin.Gold, 0.4f * alpha);
-                Big(new Rect(x, top + 370 * u, w, 100 * u), mileText, 32, Fade(RhythmSkin.Gold, alpha), Pop(mk / 0.15f), true, s);
+                RhythmText.Big(new Rect(x, top + 370 * u, w, 100 * u), mileText, 32, Fade(RhythmSkin.Gold, alpha), RhythmText.Pop(mk / 0.15f), true, s);
             }
-        }
-
-        /// <summary>처음에 살짝 크게 튀어나왔다가 제 크기로 돌아온다.</summary>
-        private static float Pop(float k)
-        {
-            if (k >= 1) return 1;
-            float q = k - 1;
-            return Mathf.Max(0.01f, 1 + 2.7f * q * q * q + 1.7f * q * q);
         }
 
         /// <summary>양 끝이 흐려지는 가로 띠.</summary>
@@ -645,32 +637,6 @@ namespace BrambleSong.Village
                 float d = Mathf.Abs((i + 0.5f) / steps * 2 - 1);
                 Hud.Fill(new Rect(r.x + r.width * i / steps, r.y, r.width / steps, r.height), Fade(c, c.a * Mathf.Clamp01((1 - d) * 2)));
             }
-        }
-
-        /// <summary>
-        /// 큰 글. 크기 변화(톡 튀는 것)는 글꼴 크기를 바꾸지 않고 그리는 틀을 늘려서 한다: 크기마다 글꼴 그림을 새로 만들면 느려진다.
-        /// </summary>
-        private void Big(Rect r, string text, int size, Color color, float scale, bool outline, float s)
-        {
-            if (Event.current.type != EventType.Repaint || color.a <= 0.01f || string.IsNullOrEmpty(text)) return;
-            var style = Rounded(text, size);
-            var old = GUI.matrix;
-            if (scale != 1) GUIUtility.ScaleAroundPivot(new Vector2(scale, scale), r.center);
-            if (outline && color.a > 0.9f) UiSkin.OutlinedLabel(r, text, style, color, s * 0.75f);
-            else UiSkin.Label(r, text, style, color);
-            GUI.matrix = old;
-        }
-
-        // 둥근 글꼴에 글자가 다 있는지는 글이 바뀔 때만 확인한다(글자마다 찾는 일이라 매 프레임 하지 않는다)
-        private readonly System.Collections.Generic.Dictionary<string, bool> roundOk = new System.Collections.Generic.Dictionary<string, bool>();
-
-        private GUIStyle Rounded(string text, int size)
-        {
-            bool ok;
-            if (text[0] >= '0' && text[0] <= '9' && text.Length < 6 && text.IndexOf(' ') < 0) ok = true; // 숫자는 늘 있다(콤보마다 표에 쌓이지 않게)
-            else if (!roundOk.TryGetValue(text, out ok)) roundOk[text] = ok = ResultFx.CanRound(text);
-            if (ok) return ResultFx.RoundStyle(size, TextAnchor.MiddleCenter, true);
-            return Hud.Style(size, TextAnchor.MiddleCenter, true);
         }
 
         private static void Plate(Rect r, float s)

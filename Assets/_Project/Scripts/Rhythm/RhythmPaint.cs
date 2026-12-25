@@ -1,5 +1,5 @@
 // 역할: 리듬 화면에서 쓰는 빛·막대 그림을 코드로 한 번 만들어 두고 그린다(둥근 빛, 조명 빛줄기, 누운 그림자, 노트 막대).
-// 붙이는 곳: 없음 (정적 도구). BandSceneHud가 OnGUI 안에서 부른다.
+// 붙이는 곳: 없음 (정적 도구). BandSceneHud·TamingSceneHud가 OnGUI 안에서 부른다.
 // 성능: 텍스처는 처음 쓸 때 한 번만 만들고 GUI.color로 색만 입힌다. 매 프레임 새 메모리를 쓰지 않는다.
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
@@ -9,10 +9,10 @@ namespace BrambleSong
     public static class RhythmPaint
     {
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static Texture2D glow, beam, bar;
+        private static Texture2D glow, beam, bar, ring;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { glow = beam = bar = null; } // DontSave 그림은 Unity null 검사로 다시 만든다
+        private static void ResetStatics() { glow = beam = bar = ring = null; } // DontSave 그림은 Unity null 검사로 다시 만든다
 
         private delegate float Alpha(float x, float y); // x, y는 0~1(왼쪽 위에서)
 
@@ -68,6 +68,22 @@ namespace BrambleSong
             c.a = Mathf.Clamp01(alpha);
             Tex(new Rect(x - width / 2, y, width, length), beam, c);
             GUI.matrix = old;
+        }
+
+        /// <summary>땅 위로 번지는 고리. flat은 위아래로 누르는 비율(땅에 누운 고리는 0.3쯤).</summary>
+        public static void Ring(float x, float y, float radius, Color c, float alpha, float flat = 1f)
+        {
+            if (alpha <= 0.01f) return;
+            if (ring == null)
+                ring = Make(256, 256, (a, b) =>
+                {
+                    // 바깥 끝 바로 안쪽이 가장 밝고 안으로 갈수록 옅어진다(물결처럼)
+                    float d = Mathf.Sqrt((a * 2 - 1) * (a * 2 - 1) + (b * 2 - 1) * (b * 2 - 1));
+                    if (d > 1) return 0;
+                    return d > 0.95f ? (1 - d) / 0.05f : Mathf.Clamp01((d - 0.72f) / 0.23f) * Mathf.Clamp01((d - 0.72f) / 0.23f);
+                });
+            c.a = Mathf.Clamp01(alpha);
+            Tex(new Rect(x - radius, y - radius * flat, radius * 2, radius * 2 * flat), ring, c);
         }
 
         private const int BarW = 150, BarH = 41; // 노트 칸 비율(RhythmRoad: 178 × 0.84 대 41)과 같다

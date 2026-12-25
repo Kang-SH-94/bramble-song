@@ -144,6 +144,9 @@ namespace BrambleSong
                 PartName(speciesId, (int)motif[0]) + " → " + PartName(speciesId, (int)motif[1]) + " → " + PartName(speciesId, (int)motif[2]));
         }
 
+        /// <summary>지금 달래는 라비의 몸짓 부위 키(TamingSceneRules.AnchorOf가 빛날 자리를 찾는다).</summary>
+        internal static string PartKey(int kind) { return partKeys[kind]; }
+
         public static string PartName(int kind)
         {
             return Hud.Text(partKeys[kind], PartNames[kind]);
@@ -277,7 +280,7 @@ namespace BrambleSong
         }
 
         /// <summary>대기 화면 소식 칸: 금빛 테 + 가운데 글. 글이 길면 줄 수만큼 칸 안에서 위아래 가운데로 둔다.</summary>
-        private static void DrawHeadline(Rect r, string text, float s)
+        internal static void DrawHeadline(Rect r, string text, float s)
         {
             Hud.Box(r, 0.9f);
             UiSkin.Fill(new Rect(r.x, r.y, r.width, 2 * s), UiSkin.Accent);
@@ -298,7 +301,7 @@ namespace BrambleSong
         private static int reactionTitleFor = -1;
 
         /// <summary>시작 전 화면: 내 악기 소리에 라비가 반응하는 때를 세 줄로 보여 준다.</summary>
-        private static void DrawReactions(ICalmView c, Rect r, float s)
+        internal static void DrawReactions(ICalmView c, Rect r, float s)
         {
             // 악기와 언어를 한 수로 묶어 둘 중 하나가 바뀌면 글을 다시 만든다.
             int inst = (int)c.CalmInstrument * 16 + (int)BrambleSong.Localization.Loc.Current;
@@ -653,7 +656,7 @@ namespace BrambleSong
             }
         }
 
-        private static void JudgeText(CalmSession ses, Judgement j, out string text, out Color color)
+        internal static void JudgeText(CalmSession ses, Judgement j, out string text, out Color color)
         {
             switch (j)
             {
@@ -771,7 +774,7 @@ namespace BrambleSong
         }
 
         /// <summary>같은 주고받기에 반 박 거리(1박 미만)로 붙은 다른 몸짓이 있는지. 대답 노트도 부름과 같은 박이라 부름으로 본다.</summary>
-        private static bool Crowded(System.Collections.Generic.IReadOnlyList<GestureCue> cues, int cycle, double beat)
+        internal static bool Crowded(System.Collections.Generic.IReadOnlyList<GestureCue> cues, int cycle, double beat)
         {
             for (int i = 0; i < cues.Count; i++) // foreach는 열거자를 새로 만든다(메모리 할당)
             {

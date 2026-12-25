@@ -85,6 +85,7 @@ namespace BrambleSong
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            scene = new TamingSceneHud(); // 지난 Play의 그림은 이미 지워졌다
             bpmText = null;
             bpmValue = -1;
             bpmGrade = -1;
@@ -217,6 +218,16 @@ namespace BrambleSong
         /// <summary>boss면 왼쪽 아래 동료 합주 칸(BossDuetHud) 위까지만 쌓는다.</summary>
         public static void MessageColumn(Rect area, float s, bool boss, out float x, out float width, out float top, out float bottom)
         {
+            if (TamingSceneRules.Enabled && laneGesture)
+            {
+                // 새 화면: 라비 정보 칸과 편안함 게이지 사이. 우두머리전은 그 자리에 합주 칸이 있어 라비 왼쪽 위 빈자리에 쌓는다.
+                float u = area.height / TamingSceneRules.DesignHeight, side = TamingSceneRules.SideTop * u;
+                x = area.x + TamingSceneRules.SideMargin * u + (boss ? (SideWidth + 8) * s : 0);
+                width = (boss ? 150 : SideWidth) * s;
+                top = area.y + side + (boss ? 0 : (SideHeight + 4) * s);
+                bottom = area.y + (boss ? 460 : TamingSceneRules.GaugeTop - 8) * u;
+                return;
+            }
             var lanes = LaneRect(area, s);
             x = SideX(lanes, s, 0);
             width = SideWidth * s;
@@ -228,8 +239,110 @@ namespace BrambleSong
         /// <summary>달래기 창 하나만 그린다(노래 테스트 화면처럼 서식지 밖에서 쓸 때).</summary>
         public static void DrawCalmView(ICalmView c, Rect area, float s)
         {
-            if (c.Session != null) DrawCalm(c, area, s);
+            if (c.Session == null) return;
+            if (UsesScene(c))
+            {
+                GestureCalmHud.UseSpecies(c.CalmSpec.Id);
+                scene.DrawBack(c, area, s);
+            }
+            DrawCalm(c, area, s);
         }
+
+        /// <summary>등급 별(=난이도)과 빠르기 글.</summary>
+        private static void UpdateBpmText(CalmSession ses, MonsterSpec spec)
+        {
+            int bpm = ses == null ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
+            if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
+            {
+                bpmValue = bpm;
+                bpmGrade = spec.Grade;
+                // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
+                bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
+                bpmNumber = bpm.ToString();
+            }
+        }
+
+        /// <summary>왼쪽 라비 정보 칸: 이름, 기분, 악기, 연주법, 등급 별과 빠르기.</summary>
+        private static void DrawInfo(ICalmView c, Rect left, float s)
+        {
+            var ses = c.Session;
+            var spec = c.CalmSpec;
+            float inner = (SideWidth - 20) * s;
+            UpdateBpmText(ses, spec);
+            Hud.Box(left, 0.9f);
+            float lx0 = left.x + 10 * s;
+            var mood = ses == null ? spec.StartMood : ses.CurrentMood;
+            UiSkin.Label(new Rect(lx0, left.y + 8 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Accent);
+            UiSkin.Fill(new Rect(lx0, left.y + 29 * s, inner, s), UiSkin.Line);
+            Hud.Label(new Rect(lx0, left.y + 34 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(lx0, left.y + 52 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
+            // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
+            Hud.Label(new Rect(lx0, left.y + 70 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
+            UiSkin.Fill(new Rect(lx0, left.y + 106 * s, inner, s), UiSkin.Line);
+            Hud.Label(new Rect(lx0, left.y + 112 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+        }
+
+        // ---------- 새 테이밍창(큰 풍경 + 큰 라비) ----------
+
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static TamingSceneHud scene = new TamingSceneHud();
+
+        /// <summary>새 테이밍창으로 그리는 판인지. 줄 방식(예전 노트 길)은 예전 화면 그대로다.</summary>
+        public static bool UsesScene(ICalmView c)
+        {
+            if (!TamingSceneRules.Enabled || c.CalmSpec == null) return false;
+            return c.Session == null ? GestureRules.Enabled && c is HabitatController : c.Session.Style == CalmStyle.GestureAnswer;
+        }
+
+        /// <summary>
+        /// 새 테이밍창의 풍경과 라비를 그린다. 화면을 가득 덮으므로 HabitatScreen이 다른 칸보다 먼저 부른다.
+        /// 덮었으면 true: 세계에 붙은 표시(말풍선·체력 막대)는 그동안 쉰다. 테이밍 중이 아니면 큰 그림을 내린다.
+        /// </summary>
+        public static bool DrawSceneBack(HabitatController c, Rect area, float s)
+        {
+            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); return false; }
+            laneGesture = true; // 알림 줄 자리(MessageColumn)를 창이 열린 첫 프레임부터 새 화면 기준으로
+            GestureCalmHud.UseSpecies(c.CalmSpec.Id);
+            scene.DrawBack(c, area, s);
+            return true;
+        }
+
+        /// <summary>owner가 연 새 테이밍창의 큰 그림을 내린다. 남이 연 창(일시정지 위의 노래 테스트)은 건드리지 않는다.</summary>
+        public static void CloseScene(ICalmView owner) { if (ReferenceEquals(scene.Owner, owner)) scene.Close(); }
+
+        /// <summary>풍경 위의 칸들: 왼쪽 라비 정보, 오른쪽 알아낸 취향(시작 전에는 도움말), 아래 판과 게이지.</summary>
+        private static void DrawSceneFront(ICalmView c, Rect area, float s)
+        {
+            var ses = c.Session;
+            double now = c.CalmNow;
+            var habitat = c as HabitatController;
+            bool boss = habitat != null && habitat.Boss != null;
+            scene.Panel.Draw(c, s);
+            float u = scene.U, top = area.y + TamingSceneRules.SideTop * u, w = SideWidth * s;
+            var left = new Rect(area.x + TamingSceneRules.SideMargin * u, top, w, SideHeight * s);
+            var right = new Rect(area.xMax - TamingSceneRules.SideMargin * u - w, top, w, 72 * s);
+            if (boss)
+            {
+                BossDuetHud.DrawBossCard(habitat, left, s);
+                BossDuetHud.DrawDuetCard(habitat, new Rect(left.x, left.yMax + 4 * s, w, BossDuetHud.DuetHeight * s), s, now);
+                BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
+                right.y = top + (BossStageHeight + 4) * s;
+            }
+            else DrawInfo(c, left, s);
+            if (ses != null && !ses.IsCountingDown(now)) GestureCalmHud.DrawTastes(ses, right, s, now);
+            else
+            {
+                Hud.Box(right, 0.9f);
+                string help = ses == null
+                    ? Hud.Text("calm.ready_help", "라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기")
+                    : Hud.Text("calm.g.countin", "라비가 먼저 몸짓으로 불러요. 다음 마디에 같은 몸짓 키로 대답해요.");
+                Hud.Label(new Rect(right.x + 10 * s, right.y + 6 * s, w - 20 * s, right.height - 12 * s), help, Hud.Style(11, TextAnchor.MiddleCenter));
+            }
+            BrambleSong.Village.VillageGui.KeyHintRight(area.xMax - 12 * s, area.y + 10 * s, "Esc", Hud.Text("boss.quit", "그만두기"));
+        }
+
+        /// <summary>우두머리전 오른쪽 위 무대 칸 높이.</summary>
+        private const float BossStageHeight = 150;
 
         private static void DrawCalm(ICalmView c, Rect area, float s)
         {
@@ -244,6 +357,7 @@ namespace BrambleSong
             laneKeys = waiting ? (GestureRules.Enabled ? c.CalmKeyCount : 4) : (ses.Style == CalmStyle.GestureAnswer ? ses.KeyCount : 4);
             bool gesture = waiting ? GestureRules.Enabled && c is HabitatController : ses.Style == CalmStyle.GestureAnswer;
             laneGesture = gesture;
+            if (UsesScene(c)) { DrawSceneFront(c, area, s); return; }
 
             // 배치("나무 라디오 장"): 가운데 유리 노트 길을 나무 장이 두르고, 꼭대기에 LED(콤보), 아래 받침 무대에 라비와 스피커(빠르기·콤보 숫자).
             // 장 양옆에 세로 유리관 게이지(왼쪽 편안함, 오른쪽 경계), 그 바깥 왼쪽에 라비 정보 칸, 오른쪽 아래에 도움말(몸짓 방식은 알아낸 취향).
@@ -262,15 +376,7 @@ namespace BrambleSong
             // 흔적 우두머리 보스전이면 왼쪽 위는 우두머리 칸, 오른쪽 위는 무대, 왼쪽 아래에 동료 합주 칸(시안 승인 12-17).
             var bossView = c as HabitatController;
             var boss = bossView != null ? bossView.Boss : null;
-            int bpm = waiting ? WaitingBpm(spec) : Mathf.RoundToInt((float)ses.CurrentChart.Bpm);
-            if (bpm != bpmValue || bpmText == null || spec.Grade != bpmGrade)
-            {
-                bpmValue = bpm;
-                bpmGrade = spec.Grade;
-                // 등급 별(=난이도)과 빠르기를 한 줄로. 빠르기·라비가 바뀔 때만 만든다(달래는 동안은 한 번).
-                bpmText = DexPanel.GradeStars(spec.Grade) + "  " + bpm + " BPM";
-                bpmNumber = bpm.ToString();
-            }
+            UpdateBpmText(ses, spec);
 
             // ---- 왼쪽: 라비 정보 칸(초상은 아래 무대로 옮겼다) ----
             var left = new Rect(SideX(lanes, s, 0), sideTop, SideWidth * s, SideHeight * s);
@@ -281,17 +387,7 @@ namespace BrambleSong
             }
             else
             {
-            Hud.Box(left, 0.9f);
-            float lx0 = left.x + pad;
-            var mood = waiting ? spec.StartMood : ses.CurrentMood;
-            UiSkin.Label(new Rect(lx0, left.y + 8 * s, inner, 18 * s), HintText.MonsterName(spec.Id), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Accent);
-            UiSkin.Fill(new Rect(lx0, left.y + 29 * s, inner, s), UiSkin.Line);
-            Hud.Label(new Rect(lx0, left.y + 34 * s, inner, 16 * s), HintText.MoodName(mood), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.Label(new Rect(lx0, left.y + 52 * s, inner, 16 * s), HintText.InstrumentName(c.CalmInstrument), Hud.Style(11, TextAnchor.UpperCenter, true));
-            // 연주법은 언어에 따라 길어서 두 줄 칸을 준다(check_text_widths.py 표와 맞춤).
-            Hud.Label(new Rect(lx0, left.y + 70 * s, inner, 32 * s), HintText.MoodHow(mood), Hud.Style(11, TextAnchor.UpperCenter));
-            UiSkin.Fill(new Rect(lx0, left.y + 106 * s, inner, s), UiSkin.Line);
-            Hud.Label(new Rect(lx0, left.y + 112 * s, inner, 16 * s), bpmText, Hud.Style(11, TextAnchor.UpperCenter));
+                DrawInfo(c, left, s);
             }
 
             // ---- 장 틀 + 받침 무대(라비) ----
