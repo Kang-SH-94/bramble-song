@@ -227,18 +227,24 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>"아침이나 낮", "비나 안개"처럼 여럿 가운데 하나로 잇는다. 한국어 조사(이나/나)는 앞말 받침에 맞춘다.</summary>
+        public static string JoinOr(string[] parts)
+        {
+            return KoreanParticles.Resolve(string.Join(Hud.Text("common.or", "(이)나 "), parts));
+        }
+
         public static string Times(TimeSlot[] ts)
         {
             var parts = new string[ts.Length];
             for (int i = 0; i < ts.Length; i++) parts[i] = TimeName(ts[i]);
-            return string.Join(Hud.Text("common.or", "이나 "), parts);
+            return JoinOr(parts);
         }
 
         public static string Weathers(Weather[] ws)
         {
             var parts = new string[ws.Length];
             for (int i = 0; i < ws.Length; i++) parts[i] = WeatherName(ws[i]);
-            return string.Join(Hud.Text("common.or", "이나 "), parts);
+            return JoinOr(parts);
         }
     }
 }

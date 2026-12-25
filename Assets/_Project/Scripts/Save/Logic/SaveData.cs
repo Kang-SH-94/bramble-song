@@ -19,6 +19,8 @@ namespace BrambleSong.Logic
         public List<int> CalmTastes = new List<int>();
         /// <summary>숨은 좋아하는 가락을 찾은 기분(Mood 숫자). 찾으면 도감과 다음 달래기에 그 가락이 보인다.</summary>
         public List<int> FoundMotifs = new List<int>();
+        /// <summary>도감에서 펼쳐 봤을 때의 힌트 수(DexOrderRules). 지금 힌트가 더 많으면 "새 힌트"로 보인다. 덧붙임 칸: 옛 저장은 0.</summary>
+        public int SeenHints;
     }
 
     /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
@@ -145,6 +147,8 @@ namespace BrambleSong.Logic
             Materials[i] += amount;
         }
         public List<DexEntry> Dex = new List<DexEntry>();
+        /// <summary>도감 목록 차례(DexSort 숫자). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0(모은 순)으로 읽힌다.</summary>
+        public int DexSort;
         /// <summary>
         /// 괴물을 모두 모아 보상을 받은 서식지(HabitatId 숫자). 없던 칸을 더한 것뿐이라 옛 저장은 빈 목록으로 읽히고
         /// 뜻이 바뀌는 값이 없어 버전을 올리지 않는다(Migrate가 null만 채운다).
