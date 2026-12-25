@@ -58,9 +58,15 @@ namespace BrambleSong.Guide
             public Sprite Ground;
             public Sprite[][] LayerFrames;
             public Sprite[] LayerShadows;
+            public string Backdrop;      // 새 화풍 배경 그림 이름(HelpArtTable), 없으면 옛 땅 무늬
+            public int[] LayerIcons;     // 겹마다 새 아이콘 칸 번호, -1이면 그림 그대로
+            public bool[] LayerScenery;  // 배경에 이미 그려진 풀·나무
         }
 
         private readonly PageArt[] arts;
+        // 새 화풍 배경(장마다 하나씩, 같은 그림은 같이 씀)과 아이콘 묶음. 열 때 읽고 닫을 때 지운다.
+        private readonly Texture2D[] backdrops;
+        private Texture2D icons;
         private bool showArt;
         private UiRect artRect;
 
@@ -74,22 +80,57 @@ namespace BrambleSong.Guide
             canSkip = !review && prompt.TextKey == "tutorial.welcome";
             pages = TutorialPages.For(prompt.TextKey);
             arts = new PageArt[pages.Length];
+            backdrops = new Texture2D[pages.Length];
+            string me = ShepherdArt.Base; // 그림 속 목동도 고른 목동(남녀)으로
             for (int p = 0; p < pages.Length; p++)
             {
                 var scene = ArtEnabled ? TutorialArt.For(pages[p]) : null;
                 if (scene == null) continue;
-                var a = new PageArt { Scene = scene, Ground = SpriteRegistry.Get(scene.Ground) };
+                var a = new PageArt { Scene = scene, Ground = SpriteRegistry.Get(scene.Ground), Backdrop = HelpArtTable.BackdropOf(scene) };
                 int n = scene.Layers.Length;
                 a.LayerFrames = new Sprite[n][];
                 a.LayerShadows = new Sprite[n];
+                a.LayerIcons = new int[n];
+                a.LayerScenery = new bool[n];
                 for (int i = 0; i < n; i++)
                 {
                     var l = scene.Layers[i];
                     a.LayerFrames[i] = new Sprite[l.FrameCount];
-                    for (int f = 0; f < l.FrameCount; f++) a.LayerFrames[i][f] = SpriteRegistry.Get(l.FrameKey(f));
+                    a.LayerIcons[i] = HelpArtTable.IconOf(l.Key);
+                    a.LayerScenery[i] = HelpArtTable.IsScenery(l.Key);
+                    for (int f = 0; f < l.FrameCount; f++)
+                    {
+                        string frame = l.FrameKey(f);
+                        if (frame.StartsWith(NewArtRules.MaleBase, System.StringComparison.Ordinal)) frame = me + frame.Substring(NewArtRules.MaleBase.Length - 1);
+                        a.LayerFrames[i][f] = SpriteRegistry.Get(frame);
+                    }
                     if (l.Shadow != null) a.LayerShadows[i] = SpriteRegistry.Get("shadow." + l.Shadow);
                 }
                 arts[p] = a;
+            }
+        }
+
+        public override void OnOpen()
+        {
+            if (HelpArtTable.Enabled) icons = HelpArt.Load(HelpArtTable.IconFile);
+            for (int p = 0; p < arts.Length; p++)
+            {
+                if (arts[p] == null || arts[p].Backdrop == null) continue;
+                for (int q = 0; q < p && backdrops[p] == null; q++)
+                    if (arts[q] != null && arts[q].Backdrop == arts[p].Backdrop) backdrops[p] = backdrops[q];
+                if (backdrops[p] == null) backdrops[p] = HelpArt.Load(arts[p].Backdrop);
+            }
+            base.OnOpen();
+        }
+
+        public override void OnClose()
+        {
+            if (icons != null) Object.Destroy(icons);
+            icons = null;
+            for (int p = 0; p < backdrops.Length; p++)
+            {
+                if (backdrops[p] != null) Object.Destroy(backdrops[p]); // 같은 그림을 두 번 지워도 괜찮다(지운 것은 null로 보인다)
+                backdrops[p] = null;
             }
         }
 
@@ -377,8 +418,15 @@ namespace BrambleSong.Guide
             float k = 2f * s;                       // 설계 1픽셀 = 화면 몇 픽셀
             int designW = artRect.W / 2;            // 표의 X 비율을 곱할 가로(설계 픽셀)
             GUI.BeginClip(inner);
+            var back = backdrops[page];
             var ground = art.Ground;
-            if (ground != null && ground.texture != null)
+            // 배경 그림은 장면 칸과 같은 비율(4:1)로 오려 두었다. 창이 좁아지면 가운데를 남기고 양옆을 자른다.
+            if (back != null)
+            {
+                float show = Mathf.Min(1f, inner.width * back.height / (inner.height * back.width));
+                GUI.DrawTextureWithTexCoords(new Rect(0, 0, inner.width, inner.height), back, new Rect((1f - show) / 2f, 0f, show, 1f));
+            }
+            else if (ground != null && ground.texture != null)
             {
                 float t = k / Units.ArtScale(ground); // 텍스처 1칸 = 화면 k/res 픽셀
                 float tw = ground.textureRect.width * t, th = ground.textureRect.height * t;
@@ -391,14 +439,35 @@ namespace BrambleSong.Guide
             for (int i = 0; i < layers.Length; i++)
             {
                 var l = layers[i];
+                if (back != null && art.LayerScenery[i]) continue;
                 float fx = Mathf.Round(l.X * designW) * k;
-                float footY = inner.height - l.Y * k;
-                if (layerShadows[i] != null) BlitAtPivot(layerShadows[i], fx, footY, k, false);
+                if (icons != null && art.LayerIcons[i] >= 0) { DrawIcon(art.LayerIcons[i], i, now, fx, inner.height - l.Y * k, k); continue; }
                 var frames = art.LayerFrames[i];
+                float y = l.Y;
+                if (back != null && !l.Overlay && !l.MayCrop && frames[0] != null)
+                    y = HelpArtTable.FootY(y, (frames[0].textureRect.height - frames[0].pivot.y) / Units.ArtScale(frames[0]));
+                float footY = inner.height - y * k;
+                if (back != null && l.Shadow != null) UiSkin.FootShadow(new Vector2(fx, footY - 0.5f * k), HelpArtTable.ShadowWidth(l.Shadow) * k);
+                else if (layerShadows[i] != null) BlitAtPivot(layerShadows[i], fx, footY, k, false);
                 int f = frames.Length > 1 ? (int)(now * l.Fps) % frames.Length : 0;
                 BlitAtPivot(frames[f], fx, footY, k, l.Flip);
             }
             GUI.EndClip();
+        }
+
+        /// <summary>표시 아이콘(음표·하트·악기)을 가운데가 (x, y)에 오게 그린다. 움직임은 HelpArtTable.Move.</summary>
+        private void DrawIcon(int icon, int seed, float now, float x, float y, float k)
+        {
+            var c = HelpArtTable.IconAt(icon);
+            float dx, dy, scale, alpha;
+            HelpArtTable.Move(c.Motion, now, seed, out dx, out dy, out scale, out alpha);
+            float t = k * scale / HelpArtTable.IconPerDesign, w = c.W * t, h = c.H * t;
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            // 매끈한 그림이라 정수 픽셀에 맞추지 않는다(맞추면 천천히 떠오를 때 뚝뚝 끊긴다).
+            GUI.DrawTextureWithTexCoords(new Rect(x + dx * k - w / 2, y - dy * k - h / 2, w, h), icons,
+                new Rect(c.X / (float)HelpArtTable.IconW, 1f - (c.Y + c.H) / (float)HelpArtTable.IconH, c.W / (float)HelpArtTable.IconW, c.H / (float)HelpArtTable.IconH));
+            GUI.color = old;
         }
 
         /// <summary>그림 기준점(발밑)을 (x, footY)에 놓는다. k = 설계 1픽셀이 화면 몇 픽셀인지.</summary>
