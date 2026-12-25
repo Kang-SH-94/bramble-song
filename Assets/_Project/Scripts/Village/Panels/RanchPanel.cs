@@ -57,7 +57,7 @@ namespace BrambleSong.Village
         private static readonly float GrowSeconds = (float)(LullabyNotes.Length * LullabyStep);
         /// <summary>레벨이 오른 라비가 이보다 많으면 알림을 한 마리씩 띄우지 않고 마리 수로 묶는다.</summary>
         private const int MaxLevelToasts = 3;
-        private string fullText, serenadeHelp;
+        private string fullText, fullTextFavorite, serenadeHelp;
         private string tonight;
         private string header;
         private int builtForVersion = -1;
@@ -154,6 +154,7 @@ namespace BrambleSong.Village
             grownTexts.Clear();
             serenadeHelp = VillageText.Format("village.serenade.help", "좋아하는 악기 소리를 들은 라비는 오늘 기분이 좋고 경험치가 {0} 올라요", SerenadeRules.ListenExp);
             fullText = VillageText.Format("village.ranch.full_produce", "오늘은 배불러요 · 내일 재료 +{0}", RanchProduceRules.FedBonus);
+            fullTextFavorite = VillageText.Format("village.ranch.full_produce", "오늘은 배불러요 · 내일 재료 +{0}", RanchProduceRules.FedBonus + RanchRules.FavoriteExtra);
             sellIds.Clear();
             portraitKeys.Clear();
             foreach (var m in save.Ranch)
@@ -331,13 +332,15 @@ namespace BrambleSong.Village
                 float by = card.y + 31 * s;
                 if (m.LastFedDay == save.Day)
                 {
-                    VillageGui.Label(new Rect(bx, by, ButtonsW * s, 20 * s), fullText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+                    VillageGui.Label(new Rect(bx, by, ButtonsW * s, 20 * s), m.LastFedFavorite && RanchRules.FavoriteFoodEnabled ? fullTextFavorite : fullText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
                 }
                 else
                 {
                     for (int f = 0; f < Foods.Length; f++)
                     {
-                        if (VillageGui.Button(new Rect(bx + f * 84 * s, by, 82 * s, 20 * s), foodLabels[f], true, false, FoodIcon(Foods[f]))) Feed(m, Foods[f]);
+                        // 좋아하는 먹이 버튼은 켜진 모양(selected)으로 그린다: 따로 새 표시를 만들지 않고 있는 모양을 쓴다.
+                        bool favorite = RanchRules.IsFavorite(m.SpeciesId, Foods[f]);
+                        if (VillageGui.Button(new Rect(bx + f * 84 * s, by, 82 * s, 20 * s), foodLabels[f], true, favorite, FoodIcon(Foods[f]))) Feed(m, Foods[f]);
                     }
                 }
                 y += RowHeight;
@@ -444,7 +447,11 @@ namespace BrambleSong.Village
             {
                 AudioService.PlaySfx(SoundKeys.Feed);
                 // 먹이는 능력치·경험치를 올리지 않는다(RanchRules.FeedRaisesStats 끔). 실제로 생기는 일(다음 아침 재료)만 알린다.
-                Ctx.Toast(VillageText.Format("village.toast.fed_produce", "{0}이(가) 맛있게 먹었어요. 다음 아침 재료 +{1}", VillageText.MonsterName(m.SpeciesId), RanchProduceRules.FedBonus));
+                int bonus = RanchRules.ProduceBonus(m.SpeciesId, food);
+                if (RanchRules.IsFavorite(m.SpeciesId, food))
+                    Ctx.Toast(VillageText.Format("village.toast.fed_favorite", "{0}이(가) 제일 좋아하는 먹이예요! 다음 아침 재료 +{1}", VillageText.MonsterName(m.SpeciesId), bonus));
+                else
+                    Ctx.Toast(VillageText.Format("village.toast.fed_produce", "{0}이(가) 맛있게 먹었어요. 다음 아침 재료 +{1}", VillageText.MonsterName(m.SpeciesId), bonus));
             }
             version++;
             Ctx.Commit();

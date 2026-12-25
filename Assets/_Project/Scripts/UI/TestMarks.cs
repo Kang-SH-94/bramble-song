@@ -1,6 +1,6 @@
 // 역할: 시험용 화면(노래 테스트·공연 테스트)의 하트·최근 목록을 이 PC에 기억한다. 놀이 저장 파일은 건드리지 않는다.
 // 붙이는 곳: 없음. SongTestScreen·BandTestScreen이 부른다. 출시 빌드에는 빠진다.
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;

@@ -1,12 +1,12 @@
 // 역할: 도입 장면(StoryFilmScreen)의 그림 자리에 움직이는 영상을 틀어 준다. 영상이 없거나 못 읽으면 화면이 지금 수채 그림을 그대로 쓴다.
 // 붙이는 곳: 없음. StoryFilmScreen이 열 때 만들고 닫을 때 Dispose로 지운다.
 // 왜 시험판에서만: 지금 영상은 클링 무료판으로 만든 보기용이라 로고가 찍혀 있고 상업 이용이 안 된다(CREDITS.md).
-//     그래서 파일을 Assets 밖(DevMedia/StoryFilm)에 두고, 이 코드의 알맹이도 에디터·개발 빌드에서만 컴파일한다.
-//     개발 빌드에는 DevMediaBuildCopy가 파일을 옮겨 담는다. 출시 빌드에는 영상도 재생기도 들어가지 않는다.
+//     그래서 파일을 Assets 밖(DevMedia/StoryFilm)에 두고, 이 코드의 알맹이도 테스터 버전(LABI_TESTER)에서만 컴파일한다.
+//     공유용 빌드에는 DevMediaBuildCopy가 파일을 옮겨 담는다. 출시 빌드에는 영상도 재생기도 들어가지 않는다.
 // 정식 영상이 생기면: 상업 이용이 되는 파일로 바꾸고 #if를 걷어 낸다.
 using System;
 using UnityEngine;
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
+#if UNITY_EDITOR || LABI_TESTER
 using System.IO;
 using BrambleSong.Logic;
 using UnityEngine.Video;
@@ -16,7 +16,7 @@ namespace BrambleSong.Story
 {
     public sealed class StoryFilmVideo : IDisposable
     {
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
         // 영상 원본 크기. 화면에 맞춰 늘리는 일은 StoryFilmScreen이 한다.
         private const int Width = 1280, Height = 720;
 
@@ -26,6 +26,7 @@ namespace BrambleSong.Story
 
         public StoryFilmVideo()
         {
+            if (!TesterMode.On) return; // 끄면 출시판처럼 그림으로 보인다
             for (int i = 0; i < players.Length; i++)
             {
                 // 에디터: 저장소 맨 위의 DevMedia. 개발 빌드: <게임>_Data 안의 DevMedia(DevMediaBuildCopy가 넣는다).

@@ -1,8 +1,8 @@
 // 역할: 공연 테스트(시험용). 타이틀 메뉴에서 열고, 곡·난이도·편성·도전·노트 속도를 골라 하모니 밴드 공연을 바로 쳐 본다.
 //       저장·기록·보상은 건드리지 않는다(메모리 안의 시험용 저장만 쓴다). 끝나면 고르는 화면으로 돌아온다.
-// 붙이는 곳: 없음 (TitleScreen이 띄운다). 에디터와 개발 빌드에서만 들어간다 — 출시 빌드에는 파일 내용 전체가 빠진다.
+// 붙이는 곳: 없음 (TitleScreen이 띄운다). 테스터 버전(TesterMode)에만 들어간다 — 출시 빌드에는 파일 내용 전체가 빠진다.
 // 공연 자체는 마을과 같은 BandConcert·BandConcertHud를 임시 오브젝트에 붙여 돌린다(같은 판정·악보·화면).
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
+#if UNITY_EDITOR || LABI_TESTER
 using System.Collections.Generic;
 using BrambleSong.Audio;
 using BrambleSong.Controls;
@@ -150,7 +150,7 @@ namespace BrambleSong.UI
             recentTitle = Loc.Get("band.recent");
             RebuildSong();
             headSong = Loc.Get("dev.bandtest.song");
-            headDifficulty = Loc.Get("dev.bandtest.difficulty");
+            headDifficulty = Loc.Get("find.difficulty");
             headKeys = Loc.Get("dev.bandtest.keys");
             headSpeed = Loc.Get("dev.bandtest.speed");
             headHelp = Loc.Get("dev.bandtest.helpers");
@@ -242,7 +242,7 @@ namespace BrambleSong.UI
             BandRules.Combos(previewMembers, song, previewCombos);
             var sb = new System.Text.StringBuilder(Loc.Get("dev.bandtest.combos"));
             sb.Append(": ");
-            if (previewCombos.Count == 0) sb.Append(Loc.Get("dev.bandtest.no_combo"));
+            if (previewCombos.Count == 0) sb.Append(Loc.Get("find.no_combo"));
             for (int i = 0; i < previewCombos.Count; i++)
             {
                 if (i > 0) sb.Append(" · ");

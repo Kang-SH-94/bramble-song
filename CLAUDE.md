@@ -94,7 +94,7 @@
 - 라비를 도감 번호 표(`DexNumbers`)에 더할 때는 맨 끝에만 적는다. 이미 매긴 번호는 바꾸지 않는다(`DexOrderTests`).
 - 나무 테 칸(`UiSkin.Frame`, 테 5칸) 안의 글 칸은 테 두께 + 여백(양쪽 7칸 이상)만큼 안쪽에 잡는다. 4칸만 비키면 글 끝이 테에 걸려 잘려 보인다(테이밍 결과 "목장에 두면 하루" 버그).
 - 높이가 정해진 창(도감 등)에 줄 수가 바뀌는 글 목록을 그릴 때는 칸 아래 끝을 넘겨 그리지 않는다. 칸 안에 잘라 그리고(`GUI.BeginGroup`) 넘치면 휠로 굴린다(`DexScrollRules`). 키 안내 줄은 칸 밖 아래에 따로 둔다(도감 설명이 창 밖으로 뚫고 나간 버그).
-- 공용 그리기(`Hud.Label`·`UiSkin.Label`·`MenuDraw`·`VillageGui.Button`·`Hud.KeyCap`)는 에디터·개발 빌드에서 글·버튼이 그 프레임의 판(`HudZones`)을 걸쳐 밖으로 나가면 플레이 일지에 "칸넘침", 자기 칸보다 길면 "글잘림"으로 적는다(`HudZones.CheckText/CheckInside`). 테스트 뒤 일지에서 이 두 갈래를 찾아 모두 고친다. 판 테두리에 일부러 걸친 글과 잘라 그리는 칸(굴림) 안은 `HudZones.BeginAllowEdge/EndAllowEdge`로 뺀다. 어두운 막(`MenuDraw.Backdrop`) 위에 뜬 창은 새 겹이라 아래 깔린 창과 겹침을 따지지 않는다. 다른 화면(공연 테스트) 아래 깔린 마을·서식지는 HUD를 쉰다(`BandConcertHud.AnyActive`)(도감 키 안내가 창을 뚫고 나간 버그).
+- 공용 그리기(`Hud.Label`·`UiSkin.Label`·`MenuDraw`·`VillageGui.Button`·`Hud.KeyCap`)는 테스터 버전(`TesterMode`)에서 글·버튼이 그 프레임의 판(`HudZones`)을 걸쳐 밖으로 나가면 플레이 일지에 "칸넘침", 자기 칸보다 길면 "글잘림"으로 적는다(`HudZones.CheckText/CheckInside`). 테스트 뒤 일지에서 이 두 갈래를 찾아 모두 고친다. 판 테두리에 일부러 걸친 글과 잘라 그리는 칸(굴림) 안은 `HudZones.BeginAllowEdge/EndAllowEdge`로 뺀다. 어두운 막(`MenuDraw.Backdrop`) 위에 뜬 창은 새 겹이라 아래 깔린 창과 겹침을 따지지 않는다. 다른 화면(공연 테스트) 아래 깔린 마을·서식지는 HUD를 쉰다(`BandConcertHud.AnyActive`)(도감 키 안내가 창을 뚫고 나간 버그).
 - 앞으로 계속 늘어나는 것(곡, 라비, 아이템)을 고르는 자리는 창 안에 모두 늘어놓지 않는다. 지금 고른 것과 최근 몇 개만 두고, 누르면 찾기·묶음·하트가 있는 고르기 창(`FinderScreen`)을 띄운다. 새 곡을 넣으면 곡 그림(`SongArt/<곡 번호 이름 소문자>.bytes`)과 분위기(`SongFinderRules.MoodOf`)도 같이 넣고, 녹음 곡을 넣거나 바꾸면 `dotnet run -c Release --project tools/AudioPreview -- . waves`로 연습 탭 소리 모양 표(`SongWaves.txt`)를 다시 만든다(`SongWaveTests`가 빠진 곡을 잡는다)(무대 창에 곡·라비가 다 나와 어지럽고 찾기 힘들다는 지적).
 - 메뉴 글 모양(`MenuDraw.Style`)은 위 맞춤과 가운데 맞춤이 한 벌을 같이 쓴다. 여러 줄 글은 `MenuDraw.Wrapped`로만 그린다(여는 방법 글이 칸 한가운데로 내려간 버그).
 - 버튼이 아닌 글(제목, 안내, 값)은 `Hud.Label`·`MenuDraw.Text`·`UiSkin.Label`로 그린다. `GUI.Label`은 마우스를 올리면 hover(올림) 상태로 그려 글이 버튼처럼 색이 바뀐다 (자동 검사 `check_obsolete_api.py`).
@@ -103,6 +103,7 @@
 - 메뉴의 확인 안내("한 번 더 누르면…")는 판 아래가 아니라 그 줄 옆 칸(`MenuDraw.SideNote`)에 띄운다. 판 아래에 두면 해상도에 따라 아래 키 안내 띠에 가린다(타이틀 "새로 시작" 경고 버그).
 - "◀ 값 ▶"처럼 화살표로 값을 바꾸는 메뉴 줄은 마우스로 ◀를 누르면 앞, ▶를 누르면 뒤로 바꾼다(`MenuDraw.ArrowClick`로 화살표 자리를 잰다). 줄 어디를 눌러도 다음으로 넘기면 ◀가 거꾸로 움직인다(공연 테스트 곡 고르기 버그).
 - 잠금(레벨·건물·조건으로 여는 것)은 버튼·지도 같은 들어가는 길에서만 막지 않는다. 실제로 일을 하는 함수(Logic의 `Craft`·`Buy`·`Upgrade`처럼 `Check`를 다시 부르는 실행 함수)와 모든 길이 지나는 입구 한 곳(서식지는 `HabitatUnlockRules.SafeEntry`)에서도 막는다. 새 길(바로 가기·시험 키)이 검사를 빠뜨려도 잠긴 곳에 못 들어가고, 걸리면 일지에 "해금우회"로 남는다.
+- 테스터용 기능(시험용 키, 테스트 메뉴, 기록 파일, 시험 함수 `…ForTest`)은 `#if UNITY_EDITOR || LABI_TESTER` 안에 두고 실행할 때 `TesterMode.On`을 본다. `DEBUG`(개발 빌드)로 나누지 않는다. 그래야 스위치 하나로 모두 꺼지고 출시용 빌드에 하나도 안 남는다(자동 검사 `check_tester_switch.py`).
 - 잠금 규칙(곡·악기·건물을 조건으로 여는 것)을 새로 만들면 테스트 메뉴의 시험용 저장도 그 조건을 채운다(예: `BandSongUnlocks.OpenAllForTest`). 안 그러면 테스트 메뉴에서 고른 것이 잠겨 "시작을 눌러도 무반응"이 된다(공연 테스트 버그).
 - 화면 효과의 시각(번쩍임·물결·불꽃)을 static에 들고 있으면 효과 나이를 `FxTiming.Alive/Fade`로 재고(음수 나이 = 끝남), 새 판(세션)이 시작되면 지운다. 서식지 시계는 들어갈 때마다 0부터라 지난 시각이 미래가 되어 효과가 길 전체를 덮었다(달래기 창이 노랗게 된 버그).
 - 준비 화면(세션 없음)에서 도는 그리기 코드는 세션을 읽기 전에 null을 본다. 하나라도 예외가 나면 그 뒤 화면(게이지·그림·안내)이 통째로 안 그려진다(달래기 준비 화면 그림 버그).

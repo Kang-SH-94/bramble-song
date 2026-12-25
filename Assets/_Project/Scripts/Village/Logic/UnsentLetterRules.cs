@@ -174,6 +174,7 @@ namespace BrambleSong.Logic
 
         // ---------- 시험 키 ----------
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>이 이야기를 끝낸 것으로 친다(다음 이야기인 나래의 시험 키가 부른다). 벚꽃까지 본 것으로 적어 시험 중에 창이 끼어들지 않는다.</summary>
         public static void CompleteForTest(SaveData save)
         {
@@ -182,7 +183,9 @@ namespace BrambleSong.Logic
             save.LetterStep = (int)LetterStep.Blossom;
             save.LetterDay = save.Day;
         }
+#endif
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험 키(마을 F8): 다음 장면이 열릴 날짜로 맞추거나(기다리는 날 건너뛰기), 이야기가 끝났으면 처음으로.</summary>
         public static LetterStep StepForTest(SaveData save)
         {
@@ -204,5 +207,6 @@ namespace BrambleSong.Logic
             }
             return StepOf(save);
         }
+#endif
     }
 }

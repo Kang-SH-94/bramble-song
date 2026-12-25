@@ -110,7 +110,8 @@ namespace BrambleSong.Tests
             Assert.IsTrue(RegionZoneRules.Build(NewRegion.Coast, 2).Landmarks.Exists(l => l.Kind == RegionLandmark.Lighthouse), "등대 곶에 등대");
             Assert.IsTrue(RegionZoneRules.Build(NewRegion.Observatory, 1).Landmarks.Exists(l => l.Kind == RegionLandmark.Observatory), "천문대 마당에 천문대");
             // 확정 시안(12-23)에서 사용자가 바다 위 돌다리를 뺐고, 모래섬 길은 늘 걷는 젖은 모래다(밀물에 섬에 갇히지 않게). 물때 길은 만든 배치에만 있다.
-            if (!RegionZoneRules.UseFixedLayouts)
+            bool fixedLayouts = RegionZoneRules.UseFixedLayouts; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+            if (!fixedLayouts)
                 Assert.Greater(RegionZoneRules.Build(NewRegion.Coast, 1).TideCells.Count, 0, "해안 구역에 물때 길");
         }
 
@@ -118,7 +119,8 @@ namespace BrambleSong.Tests
         public void FixedLayoutsMatchApprovedDrafts()
         {
             // 확정 시안 배치를 쓰면: 9구역 모두 표가 있고, 출구 자리가 걸을 수 있는 칸이며, 시안의 볼거리(풍차 언덕 셋·등대)가 그대로 있다.
-            if (!RegionZoneRules.UseFixedLayouts) return;
+            bool fixedLayouts = RegionZoneRules.UseFixedLayouts; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+            if (!fixedLayouts) return;
             for (int r = 0; r < (int)NewRegion.Observatory; r++)
                 for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
                 {

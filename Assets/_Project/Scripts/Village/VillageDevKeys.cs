@@ -4,9 +4,9 @@
 //       F10은 나래 이야기(별보다 크게)를 한 단계씩 넘긴다(여러 날·밤을 기다리지 않고 언덕·관객·무대 장면을 확인하려고).
 //       F8은 편지 이야기(부치지 못한 편지)를 한 장면씩 넘긴다(자고 기다리는 날도 건너뛴다. 끝난 뒤 누르면 처음부터).
 //       F7은 목장 합주를 바로 연다(확률·하루 한 번을 건너뛴다. 무작위 이벤트라 기다리지 않고 확인하려고).
-// 붙이는 곳: VillageScreen이 에디터와 개발 빌드(Development Build)에서만 스스로 붙인다. 출시 빌드에는 들어가지 않는다.
+// 붙이는 곳: VillageScreen이 테스터 버전(TesterMode)에서만 스스로 붙인다. 출시 빌드에는 들어가지 않는다.
 // 개발용이라 키 변경(Input System 행동)에 넣지 않고 F5를 직접 읽는다.
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
+#if UNITY_EDITOR || LABI_TESTER
 using BrambleSong.Logic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,7 +25,7 @@ namespace BrambleSong.Village
         private void Update()
         {
             var k = Keyboard.current;
-            if (k == null) return;
+            if (k == null || !TesterMode.On) return;
             var root = GameRoot.Instance;
             if (root == null || root.FocusPaused) return;
             if (k.f6Key.wasPressedThisFrame)

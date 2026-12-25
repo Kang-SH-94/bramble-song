@@ -116,11 +116,13 @@ namespace BrambleSong.Logic
             return null;
         }
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험용 저장(테스트 메뉴): 모든 테두리를 가진 것으로 적는다.</summary>
         public static void OpenAllForTest(SaveData save)
         {
             for (int i = 0; i < Count; i++)
                 if (i != (int)Default && !save.OwnedFrames.Contains(i)) save.OwnedFrames.Add(i);
         }
+#endif
     }
 }

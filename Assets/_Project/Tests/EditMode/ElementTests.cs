@@ -123,7 +123,8 @@ namespace BrambleSong.Tests
         public void SwitchOffKeepsBossGaugeUnchanged()
         {
             // 기능 스위치가 꺼져 있으면 지금 게임과 똑같아야 한다.
-            if (ElementRules.Enabled) Assert.Ignore("스위치가 켜져 있음");
+            bool on = ElementRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+            if (on) Assert.Ignore("스위치가 켜져 있음");
             var b = new BossDuelState(HabitatId.Cave, "snail");
             Assert.IsFalse(b.ElementMatch);
             Assert.AreEqual(TrailBossRules.DuelGaugeMax, b.GaugeMax);

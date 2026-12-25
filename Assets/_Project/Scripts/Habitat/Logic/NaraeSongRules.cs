@@ -197,6 +197,7 @@ namespace BrambleSong.Logic
 
         // ---------- 시험 키 ----------
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험 키(마을 F10): 끝나지 않았으면 한 단계 앞으로, 끝났으면 처음(소문)으로. 편지 이야기와 무대 조건을 채워 준다.</summary>
         public static NaraeStage StepForTest(SaveData save)
         {
@@ -222,5 +223,6 @@ namespace BrambleSong.Logic
             }
             return StageOf(save);
         }
+#endif
     }
 }
