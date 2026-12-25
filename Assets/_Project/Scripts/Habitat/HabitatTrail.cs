@@ -77,6 +77,9 @@ namespace BrambleSong
             return best;
         }
 
+        /// <summary>흔적 하나의 자리(안내 말풍선이 덮지 않게).</summary>
+        public Vector2 PosOf(int index) { return marks[index].Pos; }
+
         /// <summary>메아리 노래: 흔적이 모두 보인다.</summary>
         public void RevealAll()
         {

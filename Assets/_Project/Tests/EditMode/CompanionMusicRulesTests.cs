@@ -28,6 +28,15 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CompanionStaysQuietWhileSomethingElseListens()
+        {
+            // 반딧불에게 들려주는데 동료 글이 섞여 헷갈렸다(사용자 지적 12-26).
+            foreach (PlayTarget t in System.Enum.GetValues(typeof(PlayTarget)))
+                Assert.AreEqual(t == PlayTarget.None, CompanionMusicRules.Reacts(t, false), t.ToString());
+            Assert.IsFalse(CompanionMusicRules.Reacts(PlayTarget.None, true), "합주·돌·부르기 중에도 가만히");
+        }
+
+        [Test]
         public void EchoRange_IsWiderThanAlone()
         {
             Assert.Greater(CompanionMusicRules.EchoHearRange, HabitatPhraseBook.HearRange);

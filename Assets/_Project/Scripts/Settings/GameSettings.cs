@@ -40,6 +40,7 @@ namespace BrambleSong.Settings
         public static bool ShowConcertFx { get { return Data.ShowConcertFx; } }
         public static bool ShowLyrics { get { return Data.ShowLyrics; } }
         public static bool ShowLyricTranslation { get { return Data.ShowLyricTranslation; } }
+        public static LyricPlace LyricPlace { get { return Data.LyricPlace; } }
         public static bool NoteHitSound { get { return Data.NoteHitSound; } }
         public static bool CallToggle { get { return Data.CallToggle; } }
         public static int AudioOffsetMs { get { return Data.AudioOffsetMs; } }

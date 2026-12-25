@@ -46,12 +46,12 @@ namespace BrambleSong.Controls
         public static InputAction Move { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Sneak { get; private set; }
-        /// <summary>숫자 고르기 1~4 (0~3): 지도에서 서식지 고르기, 악기 알아보기에서 악기 고르기, 연주 중 가락 토막 보조 키. 옵션 칸 이름도 "고르기 N".</summary>
+        /// <summary>숫자 고르기 1~4 (0~3): 지도에서 서식지 고르기, 악기 알아보기에서 악기 고르기, 서식지에서 가락 토막 불기.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction[] Play { get; private set; }
         /// <summary>
         /// 달래기(리듬) 연주 키 넷. 다른 4키 리듬게임(DJMAX, osu!mania 4K)처럼 두 손을 가운데 줄에 올리는 D F J K.
-        /// 숫자 1~4(Play)는 서식지 고르기·악기 알아보기에 남기고, 리듬은 따로 둔다: D가 이동(오른쪽)과 겹치지만
+        /// 숫자 1~4(Play)는 서식지 가락 연주·고르기에 쓰고, 리듬은 따로 둔다: D가 이동(오른쪽)과 겹치지만
         /// 달래기 중에는 걷지 않으므로 부딪히지 않는다.
         /// </summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -141,33 +141,20 @@ namespace BrambleSong.Controls
             Asset.Enable();
         }
 
-        /// <summary>
-        /// 이번 프레임에 이동 키를 새로 눌렀는지(지금 연주 키로 쓰는 앞 rhythmKeyCount개 리듬 키와 같은 키는 뺀다).
-        /// 기본 키에서 D는 오른쪽 이동이자 첫 토막 키라 연주 중엔 토막으로 읽는다. 매 프레임 불려도 할당하지 않는다.
-        /// </summary>
-        public static bool MoveStartedExceptRhythm(int rhythmKeyCount)
+        /// <summary>이번 프레임에 이동 키를 새로 눌렀는지(WASD·방향키 모두). 매 프레임 불려도 할당하지 않는다.</summary>
+        public static bool MoveStarted
         {
-            if (Move == null) return false;
-            var moveControls = Move.controls;
-            for (int i = 0; i < moveControls.Count; i++)
+            get
             {
-                var c = moveControls[i] as UnityEngine.InputSystem.Controls.ButtonControl;
-                if (c == null || !c.wasPressedThisFrame) continue;
-                if (!IsRhythmControl(c, rhythmKeyCount)) return true;
+                if (Move == null) return false;
+                var moveControls = Move.controls;
+                for (int i = 0; i < moveControls.Count; i++)
+                {
+                    var c = moveControls[i] as UnityEngine.InputSystem.Controls.ButtonControl;
+                    if (c != null && c.wasPressedThisFrame) return true;
+                }
+                return false;
             }
-            return false;
-        }
-
-        private static bool IsRhythmControl(InputControl c, int keyCount)
-        {
-            int n = Rhythm == null ? 0 : System.Math.Min(keyCount, Rhythm.Length);
-            for (int i = 0; i < n; i++)
-            {
-                var rc = Rhythm[i].controls;
-                for (int j = 0; j < rc.Count; j++)
-                    if (rc[j] == c) return true;
-            }
-            return false;
         }
 
         private static void Build()

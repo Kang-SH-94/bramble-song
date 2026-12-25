@@ -68,7 +68,7 @@ namespace BrambleSong
         {
             var comps = ctrl.Companions;
             if (comps.Count == 0) return;
-            bool raised = CompanionMusicRules.Enabled && ctrl.Sound != null && ctrl.Sound.Raised && ctrl.Phase == HabitatPhase.Explore;
+            bool raised = ctrl.Sound != null && ctrl.Sound.Raised && ctrl.Phase == HabitatPhase.Explore && ctrl.CompanionsReact;
             double pos = raised ? ctrl.Sound.BeatPosition : -1;
             Vector2 pp = ctrl.Player.transform.position;
             for (int i = 0; i < comps.Count; i++)
@@ -140,7 +140,12 @@ namespace BrambleSong
         public bool OnPhrase(double startDsp)
         {
             echoedLast = false;
-            if (!CompanionMusicRules.Enabled) return false;
+            if (!ctrl.CompanionsReact)
+            {
+                // 다른 것에 들려준 토막은 세지 않는다. 이어 불기도 처음부터.
+                for (int i = 0; i < slots.Count; i++) slots[i].Streak.Reset();
+                return false;
+            }
             var comps = ctrl.Companions;
             Vector2 pp = ctrl.Player.transform.position;
             int nearest = -1;

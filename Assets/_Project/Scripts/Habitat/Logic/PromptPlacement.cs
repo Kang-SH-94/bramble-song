@@ -35,5 +35,11 @@ namespace BrambleSong.Logic
             if (spot.X < minX) spot.X = minX;
             return spot;
         }
+
+        /// <summary>말풍선이 대상(가운데 x·y, 반너비·반높이)을 덮는지. 덮으면 부른 쪽이 발 아래로 옮긴다: 무엇에 하는 일인지 보여야 한다.</summary>
+        public static bool Covers(PromptSpot spot, float w, float h, float targetX, float targetY, float halfW, float halfH)
+        {
+            return targetX + halfW > spot.X && targetX - halfW < spot.X + w && targetY + halfH > spot.Y && targetY - halfH < spot.Y + h;
+        }
     }
 }

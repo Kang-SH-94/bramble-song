@@ -13,6 +13,15 @@ namespace BrambleSong.Logic
         Windowed = 2,
     }
 
+    /// <summary>공연창에서 가사 자막이 놓이는 자리. 옵션 파일에 숫자로 들어가므로 끝에만 추가한다.</summary>
+    public enum LyricPlace
+    {
+        Bottom = 0, // 화면 맨 아래 가운데 (기본값)
+        UnderPads = 1, // 누르는 자리 바로 아래
+        Side = 2, // 노트 길 오른쪽 옆
+        Top = 3, // 화면 맨 위
+    }
+
     [Serializable]
     public sealed class SettingsData
     {
@@ -64,6 +73,8 @@ namespace BrambleSong.Logic
         public bool ShowLyrics = true;
         /// <summary>노래가 게임 언어와 다를 때 번역 줄도 보일지. ShowLyrics가 꺼져 있으면 뜻이 없다.</summary>
         public bool ShowLyricTranslation = true;
+        /// <summary>공연창 자막 자리. 옛 옵션 파일엔 없는 값이라 기본(맨 아래)으로 읽힌다.</summary>
+        public LyricPlace LyricPlace = LyricPlace.Bottom;
 
         /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
         public bool NoteHitSound = true;
@@ -99,6 +110,7 @@ namespace BrambleSong.Logic
         {
             if (data.Language < -1 || data.Language >= LanguageCodes.All.Length) data.Language = -1;
             if (!Enum.IsDefined(typeof(WindowMode), data.WindowMode)) data.WindowMode = WindowMode.Borderless;
+            if (!Enum.IsDefined(typeof(LyricPlace), data.LyricPlace)) data.LyricPlace = LyricPlace.Bottom;
             if (data.ResolutionWidth < MinWidth || data.ResolutionHeight < MinHeight)
             {
                 data.ResolutionWidth = 0;
@@ -139,6 +151,13 @@ namespace BrambleSong.Logic
             if (index < 0) index = 0;
             int n = options.Length;
             return options[((index + direction) % n + n) % n];
+        }
+
+        /// <summary>자막 자리 고르기: 옆 자리로 옮기고 끝에서는 반대쪽으로 돈다.</summary>
+        public static LyricPlace StepLyricPlace(LyricPlace place, int direction)
+        {
+            const int count = (int)LyricPlace.Top + 1;
+            return (LyricPlace)((((int)place + direction) % count + count) % count);
         }
 
         public static int StepClamped(int value, int step, int min, int max, int direction)
