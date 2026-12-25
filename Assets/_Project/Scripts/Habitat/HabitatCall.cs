@@ -52,7 +52,7 @@ namespace BrambleSong
             if (route == null) return false;
             var seen = new bool[CallRules.Moves];
             for (int i = 0; i < seen.Length; i++) seen[i] = route.Seen(i);
-            session = new CallSession(CallRules.TemperOf(species.Grade), tune, CallRules.SoundSpeed(species, version), echoBell, seen, random);
+            session = new CallSession(CallRules.TemperOf(species.Grade), tune, CallRules.SoundSpeed(species, version), echoBell, seen, random, CallTraitRules.Trouble(species, tune));
             Bush = bush;
             spec = species;
             speciesKey = "monster." + species.Id; // 매 프레임 글을 합치지 않게 한 번만
@@ -86,6 +86,7 @@ namespace BrambleSong
                     knockIn = KnockGap;
                     break;
                 case CallCue.Relaxed: AudioService.PlaySfx(SoundKeys.CalmGood, 0.45f); break;
+                case CallCue.Bored:
                 case CallCue.Startled: AudioService.PlaySfx(SoundKeys.BushRustleWarn); break;
             }
             view.Draw(route, session, speciesKey, time, dt);

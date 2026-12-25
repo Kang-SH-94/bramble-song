@@ -13,7 +13,7 @@ namespace BrambleSong
         private enum Step { Raise = 0, Hold = 1, Switch = 2, Make = 3, Release = 4 }
 
         // 글은 상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지, 작업 규칙 1번).
-        private string likeText, doText;
+        private string likeText, doText, traitText;
         private int builtKey = -1;
         private Language builtLang;
 
@@ -23,7 +23,11 @@ namespace BrambleSong
             var call = ctrl.Call;
             if (call.Active && call.Session.Looking) { DrawStop(ctrl, root, area, s, avoid); return; }
             bool released = call.Active && call.Session.MustRelease;
-            if (call.Active && call.Session.Started && !released) return;
+            if (call.Active && call.Session.Started && !released)
+            {
+                if (call.Session.Bored01 >= CallTraitRules.BoredWarnAt) DrawBored(ctrl, root, area, s, avoid);
+                return;
+            }
             var t = call.Active ? call.Bush : ctrl.HiddenTarget();
             if (t == null) return;
             bool raised = ctrl.Sound != null && ctrl.Sound.Raised;
@@ -39,7 +43,8 @@ namespace BrambleSong
 
             var st = Hud.Style(11);
             float pad = 6 * s, line = 16 * s, icon = 16 * s;
-            float w = Mathf.Ceil(Mathf.Max(Hud.TextWidth(likeText, st) + icon + 4 * s, Hud.TextWidth(doText, st)) + 1), h = line * 2;
+            float w = Mathf.Ceil(Mathf.Max(Hud.TextWidth(likeText, st) + icon + 4 * s, Hud.TextWidth(doText, st)) + 1), h = line * (traitText != null ? 3 : 2);
+            if (traitText != null) w = Mathf.Max(w, Mathf.Ceil(Hud.TextWidth(traitText, st) + 1));
             Vector2 top = HabitatController.TopOf(t.Renderer, t.Pos, 1.4f);
             var r = Place(root, top, w + pad * 2, h + pad * 2 - 2 * s, area, s, avoid);
             Hud.Box(r, 0.8f);
@@ -47,6 +52,11 @@ namespace BrambleSong
             VillageGui.Icon(new Rect(x, y, icon, icon), IconOf(spec.LikedInstrument));
             Hud.Label(new Rect(x + icon + 4 * s, y, w - icon - 4 * s, line), likeText, st);
             var c = st.normal.textColor;
+            if (traitText != null)
+            {
+                y += line;
+                Hud.Label(new Rect(x, y, w, line), traitText, st);
+            }
             st.normal.textColor = step == Step.Hold ? UiSkin.Good : c;
             Hud.Label(new Rect(x, y + line, w, line), doText, st);
             st.normal.textColor = c;
@@ -71,6 +81,21 @@ namespace BrambleSong
             if (call.Session.Alarm > 0) Hud.Bar(new Rect(r.x + 4 * s, r.yMax - 3 * s, r.width - 8 * s, 2 * s), (float)(call.Session.Alarm / CallRules.AlarmMax), UiSkin.Warn);
         }
 
+        /// <summary>성질 급한 라비가 지루해하는 것을 알린다. 막대가 가득 차면 돌아간다.</summary>
+        private static void DrawBored(HabitatController ctrl, GameRoot root, Rect area, float s, BubbleAvoidRules avoid)
+        {
+            var call = ctrl.Call;
+            Vector2 at = call.SpotNow;
+            Vector2 top = call.Session.Stop == 0 ? HabitatController.TopOf(call.Bush.Renderer, at, 1.4f) : new Vector2(at.x, at.y + 1.3f);
+            var st = Hud.Style(11);
+            string text = Hud.Text("call.getting_bored", "지루해하고 있어요");
+            float pad = 6 * s, h = 16 * s, w = Mathf.Ceil(Hud.TextWidth(text, st) + 1);
+            var r = Place(root, top, w + pad * 2, h + pad, area, s, avoid);
+            Hud.Box(r, 0.9f);
+            Hud.Label(new Rect(r.x + pad, r.y + pad / 2 - s, w, h), text, st);
+            Hud.Bar(new Rect(r.x + 4 * s, r.yMax - 3 * s, r.width - 8 * s, 2 * s), (float)call.Session.Bored01, UiSkin.Warn);
+        }
+
         private static Rect Place(GameRoot root, Vector2 top, float w, float h, Rect area, float s, BubbleAvoidRules avoid)
         {
             var p = root.View.WorldToGui(new Vector3(top.x, top.y, 0));
@@ -85,12 +110,20 @@ namespace BrambleSong
         {
             int liked = CallRules.LikedVersion(spec);
             bool toggle = GameSettings.CallToggle;
-            int key = (((int)spec.LikedInstrument * 10 + liked) * 10 + (int)step) * 2 + (toggle ? 1 : 0);
+            var trait = CallTraitRules.TraitOf(spec);
+            int key = ((((int)spec.LikedInstrument * 10 + liked) * 10 + (int)step) * 2 + (toggle ? 1 : 0)) * 10 + (int)trait;
             var lang = BrambleSong.Localization.Loc.Current;
             if (likeText != null && key == builtKey && lang == builtLang) return;
             builtKey = key;
             builtLang = lang;
             likeText = Hud.Format("call.likes", "좋아하는 소리: {0}", HabitatController.SoundName(spec.LikedInstrument, liked));
+            traitText = null;
+            if (trait != CallTrait.None)
+            {
+                var fit = CallTraitRules.FittingSong(spec, trait);
+                traitText = Hud.Format(trait == CallTrait.Sharp ? "call.trait.sharp" : trait == CallTrait.Timid ? "call.trait.timid" : "call.trait.hasty",
+                    "성격에 맞는 가락: {0}", Hud.Text(fit.NameKey, fit.Id));
+            }
             switch (step)
             {
                 case Step.Raise: doText = Hud.Format("call.do.raise", "[{0}] 악기를 꺼내요", PlayInput.KeyName("Instrument")); break;

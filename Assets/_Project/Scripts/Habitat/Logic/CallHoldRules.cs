@@ -19,6 +19,6 @@ namespace BrambleSong.Logic
         /// 이 일이 일어난 뒤에도 켜 둔 연주가 이어지는지. 놀라 달아난 뒤에는 끈다:
         /// 한 번 멈춰야 다시 듣는데, 켜진 채 두면 끄고 켜느라 두 번 눌러야 한다. 다 왔으면 테이밍이 시작되니 끈다.
         /// </summary>
-        public static bool StaysOn(CallCue cue) { return cue != CallCue.Startled && cue != CallCue.Arrived; }
+        public static bool StaysOn(CallCue cue) { return cue != CallCue.Startled && cue != CallCue.Bored && cue != CallCue.Arrived; }
     }
 }
