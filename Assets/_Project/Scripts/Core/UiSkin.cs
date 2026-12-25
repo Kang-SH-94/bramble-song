@@ -133,6 +133,13 @@ namespace BrambleSong
         {
             new Color32(84, 128, 78, 255), new Color32(70, 104, 142, 255), new Color32(160, 100, 52, 255), new Color32(112, 78, 144, 255),
         };
+        /// <summary>종이 위 난이도 단추 색(쉬움 초록, 보통 하늘, 어려움 주황, 마스터 분홍). 어두운 글씨가 읽히는 밝은 색이다.</summary>
+        public static readonly Color[] DifficultyPaper =
+        {
+            new Color32(143, 208, 138, 255), new Color32(125, 184, 236, 255), new Color32(240, 160, 78, 255), new Color32(238, 111, 134, 255),
+        };
+        public static readonly Color SwitchOn = new Color32(134, 176, 80, 255), SwitchOnEdge = new Color32(77, 111, 37, 255);
+        public static readonly Color SwitchOff = new Color32(217, 193, 154, 255), SwitchOffEdge = new Color32(138, 90, 46, 255);
         /// <summary>파트 색: 리듬 주황, 베이스 파랑, 화음 보라, 주선율 금빛, 반짝이 청록(BandPart 순서).</summary>
         public static readonly Color[] PartColors =
         {

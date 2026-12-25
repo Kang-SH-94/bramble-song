@@ -665,9 +665,8 @@ habitat.trip.none	아직 얻은 것이 없어요	Nothing yet	まだ何もあり�
 habitat.trip.tamed	테이밍 {0}	Tamed {0}	テイミング {0}	驯服 {0}
 result.rank_bonus	(연주 {0} +{1})	(Rank {0} +{1})	（演奏{0} +{1}）	（演奏{0} +{1}）
 dev.songtest.menu	노래 테스트	Song Test	曲テスト	歌曲测试
+dev.songtest.instrument	악기	Instrument	楽器	乐器
 dev.songtest.sub	라비 테이밍해 보기	Try taming a Labi	ラビをテイミング	试着驯服拉比
-dev.songtest.title	노래 테스트 (시험용)	Song Test (dev only)	曲テスト（テスト用）	歌曲测试（测试用）
-dev.songtest.grade	악기 단계: {0} · 키 {1}개	Instrument tier: {0} · {1} keys	楽器の段階：{0}・キー{1}個	乐器阶段：{0}・{1}个键
 dev.songtest.timing	누른 때: 박보다 가운데 {0}ms ({1}) · 흔들림 {2}ms	Timing: median {0}ms vs beat ({1}) · spread {2}ms	押したタイミング：拍との中央値 {0}ms（{1}）・ばらつき {2}ms	按键时机：与节拍中位差 {0}ms（{1}）・波动 {2}ms
 dev.songtest.late	늦게	late	遅め	偏晚
 dev.songtest.early	일찍	early	早め	偏早
@@ -682,20 +681,17 @@ dev.songtest.panel_counts	완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 �
 dev.songtest.panel_continue	계속	Continue	続ける	继续
 dev.bandtest.menu	공연 테스트	Concert Test	公演テスト	演出测试
 dev.bandtest.sub	박자를 바로 쳐 보기	Jump into the beat	すぐに演奏する	马上打节拍
-dev.bandtest.title	공연 테스트 (시험용)	Concert Test (dev only)	公演テスト(テスト用)	演出测试(测试用)
-dev.bandtest.help	곡·난이도·편성·도전을 골라 공연을 쳐 봐요. 저장·보상에는 남지 않아요.	Pick song, difficulty, lineup and challenges. Nothing is saved.	曲・難易度・編成・チャレンジを選んで演奏。セーブには残りません。	选择曲目、难度、编制和挑战来演奏。不会保存。
 dev.bandtest.pick	고르기·바꾸기	Pick / change	選ぶ・変える	选择・更改
 dev.bandtest.choose	켜기·시작	Toggle / start	切替・開始	切换・开始
 dev.bandtest.difficulty	난이도	Difficulty	難易度	难度
 dev.bandtest.keys	키 수	Keys	キー数	键数
 dev.bandtest.lineup	편성	Lineup	編成	编制
 dev.bandtest.speed	노트 속도	Note speed	ノーツの速さ	音符速度
-dev.bandtest.on	켬	On	オン	开
-dev.bandtest.off	끔	Off	オフ	关
 dev.bandtest.start	공연 시작	Start concert	公演開始	开始演出
 dev.bandtest.custom	직접 고르기	Pick yourself	自分で選ぶ	自己选择
-dev.bandtest.seat	자리 {0}	Seat {0}	席 {0}	座位 {0}
 dev.bandtest.auto	자동 연주	Auto play	自動演奏	自动演奏
+dev.bandtest.song	곡	Song	曲	曲目
+dev.bandtest.helpers	도움과 도전	Help & challenges	補助とチャレンジ	辅助与挑战
 dev.bandtest.empty	비어 있음	Empty	空き	空
 dev.bandtest.combos	궁합	Combos	相性	搭配
 dev.bandtest.no_combo	없음	None	なし	无
@@ -1249,6 +1245,7 @@ find.song.hint	곡 이름이나 분위기를 써 보세요	Type a name or mood	�
 find.song.pick	이 곡으로 정하기	Choose this song	この曲に決める	选定这首
 find.tab.all	전체	All	すべて	全部
 find.tab.favorite	좋아하는 곡	Favorites	お気に入り	收藏
+find.tab.favorite_labi	좋아하는 라비	Favorites	お気に入り	收藏
 find.tab.recent	최근 곡	Recent	最近	最近
 find.tab.recent_song	최근 노래	Recent	最近	最近
 find.tab.uncleared	아직 안 깬 곡	Not cleared	未クリア	未通关

@@ -1,6 +1,6 @@
 // 역할: 많은 것 가운데 하나를 빨리 찾는 창의 공통 틀(찾기 칸, 묶음 탭, 순서 단추, 그림 카드 목록, 오른쪽 자세히 칸).
 // 붙이는 곳: 없음 (UiRoot가 띄운다). 곡 고르기(SongPickerScreen)·라비 고르기(LabiPickerScreen)·노래 테스트(SongTestScreen)가 물려받는다.
-// 시안: /mnt/project-files/mockups/song-finder/
+// 겉모습(숲 배경, 나무 액자, 천 간판)은 GladeGui 한곳에서 그린다.
 // 왜 다른 메뉴처럼 GameInput의 옮기기·취소를 쓰지 않나: 여기서는 글자를 그냥 치면 바로 찾는다. W·A·S·D, Q·E, Space, Backspace도 글자라서
 //     화살표·Tab·Enter·Esc만 직접 읽는다.
 // 누르는 자리는 그릴 때 적어 둔 표(zones)로 찾는다: 그린 칸과 눌리는 칸이 어긋날 수 없다.
@@ -53,6 +53,10 @@ namespace BrambleSong.UI
         protected abstract int Count { get; }
         protected abstract int Columns { get; }
         protected abstract int CardHeight { get; }
+        /// <summary>자세히 액자 너비.</summary>
+        protected virtual int SideWidth { get { return 286; } }
+        /// <summary>메인 화면에서 열었으면 배경이 화면을 다 덮으니 아래 화면을 그리지 않는다. 마을에서 열었으면 마을이 비쳐 보인다.</summary>
+        public override bool DrawsOverPrevious { get { return !TitleGlade.BackLoaded; } }
         protected virtual int TopHeight { get { return 0; } }
         protected virtual bool HasFoot { get { return false; } }
         protected abstract int OrderCount { get; }
@@ -115,7 +119,7 @@ namespace BrambleSong.UI
 
         private void Measure()
         {
-            Layout = FinderLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight, Columns, CardHeight, TopHeight, HasFoot);
+            Layout = FinderLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight, Columns, CardHeight, TopHeight, HasFoot, SideWidth);
         }
 
         protected void Pick(int index)
@@ -245,18 +249,19 @@ namespace BrambleSong.UI
         /// <summary>눌리는 자리를 적는다. 그리는 동안에만 부른다.</summary>
         protected void AddZone(UiRect r, int kind, int index = 0) { zones.Add(new Zone { Rect = r, Kind = kind, Index = index }); }
 
-        /// <summary>역할 단추(나무색·금빛·잠김) + 눌리는 자리.</summary>
+        /// <summary>종이 단추(고르면 금빛, 잠기면 회색 자물쇠) + 눌리는 자리.</summary>
         protected void ZoneButton(UiRect r, string label, StageGui.Look look, int kind, int index = 0)
         {
-            StageGui.Button(MenuDraw.ToScreen(r), label, look);
-            if (look != StageGui.Look.Locked) AddZone(r, kind, index);
+            if (look == StageGui.Look.Locked) { StageGui.Button(MenuDraw.ToScreen(r), label, look); return; }
+            GladeGui.Chip(r, label, look == StageGui.Look.Selected);
+            AddZone(r, kind, index);
         }
 
         /// <summary>창에 하나뿐인 주홍 실행 단추(Enter와 같다).</summary>
-        protected void GoButton(UiRect r, string label, bool enabled, int kind, int index = 0)
+        protected void GoButton(UiRect r, string label, bool arrow, int kind)
         {
-            StageGui.Go(MenuDraw.ToScreen(r), label, enabled);
-            if (enabled) AddZone(r, kind, index);
+            GladeGui.Go(r, label, arrow);
+            AddZone(r, kind);
         }
 
         // ---------- 그리기 ----------
@@ -269,9 +274,10 @@ namespace BrambleSong.UI
             Measure(); // 창 크기가 바뀌어도 바로 맞는다(값 계산뿐이라 가볍다)
             topRow = Layout.ClampTop(topRow, Count);
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            MenuDraw.Backdrop(MenuDraw.BackdropColor);
-            MenuDraw.Panel(Layout.Panel);
-            MenuDraw.Text(Layout.Title, Title, MenuDraw.Style(2, TextAnchor.MiddleLeft), UiSkin.Accent);
+            GladeGui.Back(0.72f);
+            GladeGui.Frame(Layout.Panel);
+            GladeGui.Frame(Layout.SidePanel);
+            GladeGui.Sign(w / 2, 1, Title);
             DrawSearch();
             if (Layout.Top.H > 0) DrawTop(Layout.Top);
             DrawTabs();
@@ -295,7 +301,7 @@ namespace BrambleSong.UI
             UiSkin.Icon(MenuDraw.ToScreen(new UiRect(r.X + 5, r.Y + 5, 12, 12)), UiIcon.Eye, UiSkin.Accent);
             var text = new UiRect(r.X + 22, r.Y, r.W - 46, r.H);
             var style = MenuDraw.Style(1, TextAnchor.MiddleLeft);
-            if (Query.Length == 0) MenuDraw.Text(text, Hint, style, UiSkin.Dim);
+            if (Query.Length == 0) GladeGui.Fit(text, Hint, UiSkin.Dim, TextAnchor.MiddleLeft);
             else
             {
                 MenuDraw.Text(text, Query, style, UiSkin.Text);
@@ -315,7 +321,7 @@ namespace BrambleSong.UI
             int x = Layout.Tabs.X;
             for (int i = 0; i < TabLabels.Length; i++)
             {
-                int tw = TextWidth(TabLabels[i]) + 30; // 나무 단추 양 끝의 못 자리만큼 비운다
+                int tw = TextWidth(TabLabels[i]) + 20;
                 ZoneButton(new UiRect(x, Layout.Tabs.Y, tw, Layout.Tabs.H), TabLabels[i], i == TabIndex ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneTab, i);
                 x += tw + 4;
             }
@@ -347,14 +353,12 @@ namespace BrambleSong.UI
         private void DrawKeys(int w, int h)
         {
             var bar = MenuLayout.BottomBar(w, h);
-            MenuDraw.KeyStrip(bar);
-            int total = MenuDraw.KeyHintWidth(keyMove, actMove) + MenuDraw.KeyHintWidth("Tab", actTab) + MenuDraw.KeyHintWidth("Enter", actPick)
-                + MenuDraw.KeyHintWidth("Esc", Query.Length > 0 ? clearLabel : actBack);
-            int x = bar.X + (bar.W - total) / 2;
-            x = MenuDraw.KeyHint(x, bar.Y, keyMove, actMove);
-            x = MenuDraw.KeyHint(x, bar.Y, "Tab", actTab);
-            x = MenuDraw.KeyHint(x, bar.Y, "Enter", actPick);
-            int end = MenuDraw.KeyHint(x, bar.Y, "Esc", Query.Length > 0 ? clearLabel : actBack);
+            string esc = Query.Length > 0 ? clearLabel : actBack;
+            int x = (w - GladeGui.KeyWidth(keyMove, actMove) - GladeGui.KeyWidth("Tab", actTab) - GladeGui.KeyWidth("Enter", actPick) - GladeGui.KeyWidth("Esc", esc)) / 2;
+            x = GladeGui.Key(x, bar.Y, keyMove, actMove);
+            x = GladeGui.Key(x, bar.Y, "Tab", actTab);
+            x = GladeGui.Key(x, bar.Y, "Enter", actPick);
+            int end = GladeGui.Key(x, bar.Y, "Esc", esc);
             AddZone(new UiRect(x, bar.Y, end - x, bar.H), Query.Length > 0 ? ZoneClear : ZoneBack);
         }
 
@@ -366,22 +370,12 @@ namespace BrambleSong.UI
             return Mathf.CeilToInt(MenuDraw.Style(step, TextAnchor.MiddleLeft).CalcSize(measure).x / MenuDraw.Scale);
         }
 
-        /// <summary>카드 바탕. 고른 카드는 금빛 테 두 칸.</summary>
-        protected static void CardFrame(UiRect r, bool picked)
-        {
-            if (picked) MenuDraw.Fill(new UiRect(r.X - 2, r.Y - 2, r.W + 4, r.H + 4), UiSkin.Accent);
-            StageGui.Card(MenuDraw.ToScreen(r), picked ? UiSkin.Selected : UiSkin.NoteFill, picked ? UiSkin.Outline : UiSkin.Line);
-        }
-
-        /// <summary>큰 제목 한 줄. 칸보다 길면 작은 글씨로 그린다(잘리지 않게).</summary>
-        protected void Heading(UiRect r, string text)
-        {
-            MenuDraw.Text(r, text, MenuDraw.Style(TextWidth(text, 2) <= r.W ? 2 : 1, TextAnchor.MiddleCenter), UiSkin.Accent);
-        }
+        /// <summary>카드 안에서 그림이 놓일 자리(아래 두 줄은 이름과 설명).</summary>
+        protected static UiRect CardPicture(UiRect r) { return new UiRect(r.X + 6, r.Y + 6, r.W - 12, r.H - 45); }
 
         protected static void Line(UiRect r, string text, Color color, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
-            if (!string.IsNullOrEmpty(text)) MenuDraw.Text(r, text, MenuDraw.Style(1, anchor), color);
+            GladeGui.Fit(r, text, color, anchor);
         }
 
         /// <summary>하트 단추. 켜졌으면 붉은 하트, 아니면 흐린 하트. 모양만으로도 구분되게 켜지면 바탕 칸도 채운다.</summary>

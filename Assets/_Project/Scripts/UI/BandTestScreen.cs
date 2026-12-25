@@ -15,16 +15,14 @@ namespace BrambleSong.UI
 {
     public sealed class BandTestScreen : MenuScreen
     {
-        // 왼쪽 열: 곡(누르면 곡 고르기 창), 최근 곡 셋, 난이도, 키 수, 노트 속도, 자동 연주, 도전. 오른쪽 열: 편성, 자리 다섯. 맨 아래: 시작.
-        // 왜 두 열 + 창인가: 곡 23개를 ←→로 하나씩 넘기면 원하는 곡을 찾기 힘들었다(사용자 지적).
-        // 자리를 누르면 마을 무대와 같은 라비 고르기 창이 뜨고, 추천 편성은 "직접 고르기"로 바뀐다.
+        // 왼쪽 액자: 곡(누르면 곡 고르기 창), 최근 곡 셋. 가운데 풀밭: 편성, 라비 다섯. 오른쪽 액자: 난이도, 키 수, 노트 속도, 자동 연주, 도전, 시작.
+        // 칸 자리는 BandTestLayout, 그리는 도구는 GladeGui(숲속 빈터 모습).
+        // 라비를 누르면 마을 무대와 같은 라비 고르기 창이 뜨고, 추천 편성은 "직접 고르기"로 바뀐다.
         // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
-        private const int RecentShown = 3;
-        private const int RowSong = 0, RowRecentFirst = 1, RowDifficulty = RowRecentFirst + RecentShown, RowKeys = RowDifficulty + 1, RowSpeed = RowKeys + 1,
-            RowAuto = RowSpeed + 1, RowModFirst = RowAuto + 1;
-        private static readonly int RowLineup = RowModFirst + BandModifiers.All.Length;
-        private static readonly int RowSeatFirst = RowLineup + 1;
-        private static readonly int RowStart = RowSeatFirst + BandRules.MaxSeats;
+        private const int RecentShown = BandTestLayout.Recents;
+        private const int RowSong = 0, RowRecentFirst = 1, RowLineup = RowRecentFirst + RecentShown, RowSeatFirst = RowLineup + 1, RowDifficulty = RowSeatFirst + BandRules.MaxSeats,
+            RowKeys = RowDifficulty + 1, RowSpeed = RowKeys + 1, RowAuto = RowSpeed + 1, RowModFirst = RowAuto + 1;
+        private static readonly int RowStart = RowModFirst + BandModifiers.All.Length;
         private static readonly int RowCount = RowStart + 1;
 
         // 편성 미리 만든 것: 파트 목록(같은 파트가 여럿이면 다른 종을 차례로 세운다).
@@ -53,10 +51,14 @@ namespace BrambleSong.UI
         private string songName, songTags, songPicture, changeSong, recentTitle;
         private int difficulty = (int)BandDifficulty.Normal, lineup, noteSpeed = BandNoteSpeed.Normal, mods;
         private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
-        private readonly string[] rowText = new string[RowCount];
-        private UiRect[] rects = new UiRect[0];
+        private readonly string[] recentNames = new string[RecentShown], recentPictures = new string[RecentShown], seatNames = new string[BandRules.MaxSeats], seatParts = new string[BandRules.MaxSeats];
+        private readonly string[] difficultyNames = new string[BandChart.DifficultyCount], keyNames = new string[BandChart.KeyPicks.Length], switchNames = new string[1 + BandModifiers.All.Length];
+        private string lineupName, speedName, startLabel, headSong, headDifficulty, headKeys, headSpeed, headHelp;
+        private readonly UiRect[] rects = new UiRect[RowCount];
+        private BandTestLayout layout;
         private int rectsForW, rectsForH;
-        private string title, help, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
+        private float openedAt;
+        private string title, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
 
         private bool autoPlay;
 
@@ -86,6 +88,7 @@ namespace BrambleSong.UI
             FillPreset();
             TestMarks.Load(FavoriteKey, favorites);
             TestMarks.Load(RecentKey, recents);
+            openedAt = Time.unscaledTime;
             ctx = new VillageContext { Root = GameRoot.Instance, Toast = s => { }, TestSave = new SaveData { Day = 5 } };
             host = new GameObject("BandTest");
             FillRanch(ctx.TestSave);
@@ -129,8 +132,7 @@ namespace BrambleSong.UI
 
         public override void Refresh()
         {
-            title = Loc.Get("dev.bandtest.title");
-            help = Loc.Get("dev.bandtest.help");
+            title = Loc.Get("dev.bandtest.menu");
             keyNav = "↑↓ ←→";
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
@@ -140,8 +142,18 @@ namespace BrambleSong.UI
             changeSong = Loc.Get("band.change");
             recentTitle = Loc.Get("band.recent");
             RebuildSong();
-            for (int i = 0; i < RowCount; i++) RowText(i);
-            RebuildCombos();
+            headSong = Loc.Get("dev.bandtest.song");
+            headDifficulty = Loc.Get("dev.bandtest.difficulty");
+            headKeys = Loc.Get("dev.bandtest.keys");
+            headSpeed = Loc.Get("dev.bandtest.speed");
+            headHelp = Loc.Get("dev.bandtest.helpers");
+            startLabel = Loc.Get("dev.bandtest.start");
+            for (int i = 0; i < difficultyNames.Length; i++) difficultyNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
+            for (int i = 0; i < keyNames.Length; i++) keyNames[i] = BandChart.KeyPicks[i] == 0 ? Loc.Get("band.keymode.auto") : BandChart.KeyPicks[i] + Loc.Get("band.keys");
+            switchNames[0] = Loc.Get("dev.bandtest.auto");
+            for (int i = 0; i < BandModifiers.All.Length; i++) switchNames[i + 1] = StagePanel.ModifierName(BandModifiers.All[i]);
+            speedName = noteSpeed + "%";
+            RebuildLineup();
         }
 
         private void RebuildSong()
@@ -155,7 +167,11 @@ namespace BrambleSong.UI
                 var id = (BandSongId)r;
                 if (recentIds.Count < RecentShown && id != BandSongVersions.BaseOf(song) && System.Array.IndexOf(BandSongBook.Order, id) >= 0) recentIds.Add(id);
             }
-            for (int i = 0; i < RecentShown; i++) RowText(RowRecentFirst + i);
+            for (int i = 0; i < recentIds.Count; i++)
+            {
+                recentNames[i] = StagePanel.SongName(recentIds[i]);
+                recentPictures[i] = SongPickerScreen.PictureOf(recentIds[i]);
+            }
         }
 
         private void SetSong(BandSongId id)
@@ -172,14 +188,13 @@ namespace BrambleSong.UI
             Root.Push(new SongPickerScreen(new SongPickerSetup
             {
                 Save = ctx.TestSave, Favorites = favorites, Recents = recents, Current = song, Difficulty = (BandDifficulty)difficulty, Preview = preview,
-                OwnsPausedAudio = false, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites),
+                OwnsPausedAudio = false, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites), DifficultyPicked = d => difficulty = (int)d,
             }));
         }
 
         private void OpenLabiPicker(int seat)
         {
             lineup = CustomLineup;
-            RowText(RowLineup);
             var save = ctx.TestSave;
             SeatsToSave(save);
             Root.Push(new LabiPickerScreen(save, song, seat, () =>
@@ -229,36 +244,17 @@ namespace BrambleSong.UI
             comboLine = sb.ToString();
         }
 
-        // 고를 때(키를 누를 때)만 만드는 글이라 매 프레임 할당이 아니다.
-        private void RowText(int i)
+        /// <summary>편성 이름, 자리마다 라비 이름과 파트, 궁합. 고를 때만 만드는 글이라 매 프레임 할당이 아니다.</summary>
+        private void RebuildLineup()
         {
-            if (i == RowSong) rowText[i] = ""; // 곡 칸은 그림과 함께 따로 그린다(DrawSong)
-            else if (i >= RowRecentFirst && i < RowRecentFirst + RecentShown)
-                rowText[i] = i - RowRecentFirst < recentIds.Count ? StagePanel.SongName(recentIds[i - RowRecentFirst]) : "";
-            else if (i == RowDifficulty)
-                rowText[i] = Loc.Get("dev.bandtest.difficulty") + "   ◀ " + StagePanel.DifficultyName((BandDifficulty)difficulty) + " ▶";
-            else if (i == RowKeys)
-                rowText[i] = Loc.Get("dev.bandtest.keys") + "   ◀ "
-                    + (BandChart.KeyPicks[keyPick] == 0 ? Loc.Get("band.keymode.auto") + " (" + BandChart.KeyCount((BandDifficulty)difficulty) + Loc.Get("band.keys") + ")"
-                        : BandChart.KeyPicks[keyPick] + Loc.Get("band.keys")) + " ▶";
-            else if (i == RowLineup)
-                rowText[i] = Loc.Get("dev.bandtest.lineup") + "   ◀ " + (lineup == CustomLineup ? Loc.Get("dev.bandtest.custom") : LineupName(lineup)) + " ▶";
-            else if (i >= RowSeatFirst && i < RowSeatFirst + BandRules.MaxSeats)
+            lineupName = lineup == CustomLineup ? Loc.Get("dev.bandtest.custom") : LineupName(lineup);
+            for (int i = 0; i < seatSpecies.Length; i++)
             {
-                string sp = seatSpecies[i - RowSeatFirst];
-                string who = sp == null ? Loc.Get("dev.bandtest.empty")
-                    : HintText.MonsterName(sp) + " · " + StagePanel.PartName(BandRules.VoiceOf(MonsterCatalog.Get(sp)).Part);
-                rowText[i] = Loc.Format("dev.bandtest.seat", i - RowSeatFirst + 1) + "   " + who;
+                string sp = seatSpecies[i];
+                seatNames[i] = sp == null ? Loc.Get("dev.bandtest.empty") : HintText.MonsterName(sp);
+                seatParts[i] = sp == null ? null : StagePanel.PartName(BandRules.VoiceOf(MonsterCatalog.Get(sp)).Part);
             }
-            else if (i == RowSpeed)
-                rowText[i] = Loc.Get("dev.bandtest.speed") + "   ◀ " + noteSpeed + "% ▶";
-            else if (i == RowAuto) rowText[i] = Loc.Get("dev.bandtest.auto") + "   " + Loc.Get(autoPlay ? "dev.bandtest.on" : "dev.bandtest.off");
-            else if (i == RowStart) rowText[i] = Loc.Get("dev.bandtest.start");
-            else
-            {
-                var m = BandModifiers.All[i - RowModFirst];
-                rowText[i] = StagePanel.ModifierName(m) + "   " + Loc.Get(BandModifiers.Has(mods, m) ? "dev.bandtest.on" : "dev.bandtest.off");
-            }
+            RebuildCombos();
         }
 
         private static string LineupName(int index)
@@ -276,53 +272,56 @@ namespace BrambleSong.UI
         private void EnsureRects()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            if (rects.Length == RowCount && w == rectsForW && h == rectsForH) return;
+            if (layout != null && w == rectsForW && h == rectsForH) return;
             rectsForW = w;
             rectsForH = h;
-            // 왼쪽 열: 곡 칸(높이 60) + 최근 곡 한 줄 + 값 줄. 오른쪽 열: 편성 + 자리. 시작은 가운데 아래.
-            rects = new UiRect[RowCount];
-            var p = PanelRect(w, h);
-            int colW = (p.W - 2 * Pad - 14) / 2, lx = p.X + Pad, rx = lx + colW + 14, top = p.Y + 78, step = MenuLayout.RowHeight + 4;
-            rects[RowSong] = new UiRect(lx, top, colW, 60);
-            int y = top + 82, rw = (colW - 4 * (RecentShown - 1)) / RecentShown;
-            for (int i = 0; i < RecentShown; i++) rects[RowRecentFirst + i] = new UiRect(lx + i * (rw + 4), y, rw, MenuLayout.RowHeight);
-            y += step + 2;
-            for (int i = RowDifficulty; i < RowLineup; i++, y += step) rects[i] = new UiRect(lx, y, colW, MenuLayout.RowHeight);
-            y = top;
-            for (int i = RowLineup; i < RowStart; i++, y += step) rects[i] = new UiRect(rx, y, colW, MenuLayout.RowHeight);
-            rects[RowStart] = new UiRect(rx + (colW - 220) / 2, p.Bottom - Pad - 38, 220, 38);
+            var o = layout = BandTestLayout.For(w, h, switchNames.Length);
+            rects[RowSong] = new UiRect(o.Art.X, o.Art.Y, o.Art.W, o.Change.Bottom - o.Art.Y); // 그림·이름·단추 어디를 눌러도 곡 고르기
+            for (int i = 0; i < RecentShown; i++) rects[RowRecentFirst + i] = o.Recent[i];
+            rects[RowLineup] = o.Lineup;
+            for (int i = 0; i < BandRules.MaxSeats; i++) rects[RowSeatFirst + i] = o.Seat[i];
+            rects[RowDifficulty] = Around(o.Difficulty);
+            rects[RowKeys] = Around(o.Keys);
+            rects[RowSpeed] = o.Speed;
+            for (int i = 0; i < switchNames.Length; i++) rects[RowAuto + i] = o.Switches[i];
+            rects[RowStart] = o.Start;
         }
 
-        private const int Pad = 16;
-
-        /// <summary>판 자리: 아래 키 안내 줄 위까지.</summary>
-        private static UiRect PanelRect(int w, int h)
+        private static UiRect Around(UiRect[] chips)
         {
-            int pw = Mathf.Min(w - 20, 900), ph = Mathf.Min(440, MenuLayout.BottomBar(w, h).Y - 16);
-            return new UiRect((w - pw) / 2, (MenuLayout.BottomBar(w, h).Y - ph) / 2, pw, ph);
+            var a = chips[0];
+            return new UiRect(a.X, a.Y, chips[chips.Length - 1].Right - a.X, a.H);
         }
+
+        private static bool IsRecent(int row) { return row >= RowRecentFirst && row < RowRecentFirst + RecentShown; }
+        private static bool IsSeat(int row) { return row >= RowSeatFirst && row < RowSeatFirst + BandRules.MaxSeats; }
 
         protected override void Step(int index, int direction)
         {
-            if (index == RowSong || (index >= RowRecentFirst && index < RowDifficulty) || (index >= RowSeatFirst && index < RowStart)) return; // 누르는 줄
-            if (index == RowDifficulty)
+            if (IsRecent(index) || IsSeat(index))
             {
-                difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
-                RowText(RowKeys); // "난이도대로 (6키)" 글도 바뀐다
+                // 옆으로 나란히 놓인 그림들: 좌우 키로도 옆 칸에 간다.
+                int first = IsSeat(index) ? RowSeatFirst : RowRecentFirst, count = IsSeat(index) ? BandRules.MaxSeats : recentIds.Count;
+                Cursor.Set(first + Wrap(index - first + direction, count));
+                UiAudio.Play(UiSfx.Move);
+                return;
             }
+            if (index == RowDifficulty) difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
             else if (index == RowKeys) keyPick = Wrap(keyPick + direction, BandChart.KeyPicks.Length);
             else if (index == RowLineup)
             {
                 lineup = Wrap(lineup + direction, Lineups.Length + 1); // 마지막 칸이 "직접 고르기"
                 if (lineup != CustomLineup) FillPreset();
-                for (int k = 0; k < BandRules.MaxSeats; k++) RowText(RowSeatFirst + k);
+                RebuildLineup();
             }
-            else if (index == RowSpeed) noteSpeed = BandNoteSpeed.Steps[Wrap(System.Array.IndexOf(BandNoteSpeed.Steps, noteSpeed) + direction, BandNoteSpeed.Steps.Length)];
+            else if (index == RowSpeed)
+            {
+                noteSpeed = BandNoteSpeed.Steps[Wrap(System.Array.IndexOf(BandNoteSpeed.Steps, noteSpeed) + direction, BandNoteSpeed.Steps.Length)];
+                speedName = noteSpeed + "%";
+            }
             else if (index == RowAuto) autoPlay = !autoPlay;
-            else if (index >= RowModFirst && index < RowLineup) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
-            else { UiAudio.Play(UiSfx.Denied); return; }
-            RowText(index);
-            RebuildCombos();
+            else if (index >= RowModFirst && index < RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
+            else return; // 곡·시작은 누르는 칸이다
             UiAudio.Play(UiSfx.Move);
         }
 
@@ -331,22 +330,26 @@ namespace BrambleSong.UI
             return (v % n + n) % n;
         }
 
-        /// <summary>줄의 ◀·▶를 누르면 그 방향으로 바꾼다(예전엔 어디를 눌러도 다음으로 넘어갔다).</summary>
+        /// <summary>난이도·키 수는 누른 단추로 바로, ◀ ▶ 줄은 누른 화살표 쪽으로 바꾼다.</summary>
         protected override void OnMouseClick(int index, Vector2 logical)
         {
-            if ( index < rowText.Length)
+            if (index == RowDifficulty || index == RowKeys)
             {
-                int dir = MenuDraw.ArrowClick(ItemRect(index), rowText[index], TextAnchor.MiddleCenter, logical.x);
-                if (dir != 0) { Step(index, dir); return; }
+                int hit = BandTestLayout.Hit(index == RowDifficulty ? layout.Difficulty : layout.Keys, logical.x, logical.y);
+                if (hit < 0) return;
+                if (index == RowDifficulty) difficulty = hit; else keyPick = hit;
+                UiAudio.Play(UiSfx.Move);
+                return;
             }
+            if (index == RowSpeed || index == RowLineup) { Step(index, logical.x < rects[index].X + rects[index].W / 2 ? -1 : 1); return; }
             base.OnMouseClick(index, logical);
         }
 
         protected override void Activate(int index)
         {
             if (index == RowSong) { UiAudio.Play(UiSfx.Confirm); OpenSongPicker(); return; }
-            if (index >= RowRecentFirst && index < RowDifficulty) { UiAudio.Play(UiSfx.Change); SetSong(recentIds[index - RowRecentFirst]); return; }
-            if (index >= RowSeatFirst && index < RowStart) { UiAudio.Play(UiSfx.Confirm); OpenLabiPicker(index - RowSeatFirst); return; }
+            if (IsRecent(index)) { UiAudio.Play(UiSfx.Change); SetSong(recentIds[index - RowRecentFirst]); return; }
+            if (IsSeat(index)) { UiAudio.Play(UiSfx.Confirm); OpenLabiPicker(index - RowSeatFirst); return; }
             if (index != RowStart) { Step(index, 1); return; }
             UiAudio.Play(UiSfx.Confirm);
             StartConcert();
@@ -415,42 +418,90 @@ namespace BrambleSong.UI
             // 공연 중에는 아무것도 그리지 않는다: 공연 화면(BandConcertHud)이 그 아래 칸에서 그린다.
             if (playing) return;
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            TitleBackdrop.Draw(w, h);
-            MenuDraw.Backdrop(MenuDraw.BackdropColor);
             EnsureRects();
-            var p = PanelRect(w, h);
-            MenuDraw.Panel(p);
-            MenuDraw.Text(new UiRect(p.X, p.Y + 8, p.W, 26), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), UiSkin.Accent);
-            MenuDraw.Text(new UiRect(p.X + Pad, p.Y + 34, p.W - 2 * Pad, 18), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), UiSkin.Dim);
-            DrawSong(rects[RowSong], Selected == RowSong);
-            if (recentIds.Count > 0) MenuDraw.Text(new UiRect(rects[RowSong].X, rects[RowSong].Bottom + 3, 300, 18), recentTitle, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-            for (int i = RowRecentFirst; i < RowStart; i++)
-                if (Selectable(i)) MenuDraw.Item(rects[i], rowText[i], i == Selected, true, TextAnchor.MiddleCenter);
-            // 지금 편성의 궁합: 자리 줄 바로 아래(길면 두 줄로)
-            var last = rects[RowStart - 1];
-            MenuDraw.Wrapped(new UiRect(last.X, last.Bottom + 6, last.W, 52), comboLine, UiSkin.Text);
-            var go = rects[RowStart];
-            if (Selected == RowStart) MenuDraw.Fill(new UiRect(go.X - 2, go.Y - 2, go.W + 4, go.H + 4), UiSkin.Accent);
-            StageGui.Go(MenuDraw.ToScreen(go), rowText[RowStart], true);
+            GladeGui.BackAlone(1f);
+            TitleGlade.DrawBits(Time.unscaledTime - openedAt);
+            var o = layout;
+            DrawBand(o);
+            GladeGui.Frame(o.Left);
+            GladeGui.Frame(o.Right);
+            GladeGui.Sign(w / 2, 14, title);
+            DrawSong(o);
+            DrawOptions(o);
 
             var bar = MenuLayout.BottomBar(w, h);
-            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
-            int x = bar.X + (bar.W - total) / 2;
-            x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);
-            x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actPlay);
-            MenuDraw.KeyHint(x, bar.Y, keyBack, actBack);
+            int x = (w - GladeGui.KeyWidth(keyNav, actNav) - GladeGui.KeyWidth(keyConfirm, actPlay) - GladeGui.KeyWidth(keyBack, actBack)) / 2;
+            x = GladeGui.Key(x, bar.Y, keyNav, actNav);
+            x = GladeGui.Key(x, bar.Y, keyConfirm, actPlay);
+            GladeGui.Key(x, bar.Y, keyBack, actBack);
         }
 
-        /// <summary>고른 곡 칸: 그림 + 이름 + 분위기, 오른쪽에 "곡 바꾸기". 칸 어디를 눌러도 곡 고르기 창이 열린다.</summary>
-        private void DrawSong(UiRect r, bool selected)
+        /// <summary>왼쪽 액자: 고른 곡의 큰 그림과 이름, 곡 바꾸기, 최근에 친 곡.</summary>
+        private void DrawSong(BandTestLayout o)
         {
-            if (selected) MenuDraw.Fill(new UiRect(r.X - 2, r.Y - 2, r.W + 4, r.H + 4), UiSkin.Accent);
-            StageGui.Card(MenuDraw.ToScreen(r), selected ? UiSkin.Selected : UiSkin.NoteFill, UiSkin.Line);
-            SongPickerScreen.DrawPicture(new UiRect(r.X + 4, r.Y + 4, 76, 52), songPicture, false);
-            var change = new UiRect(r.Right - 114, r.Y + 6, 108, 22);
-            MenuDraw.Text(new UiRect(r.X + 88, r.Y + 6, change.X - r.X - 92, 22), songName, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Text);
-            MenuDraw.Text(new UiRect(r.X + 88, r.Y + 34, r.W - 96, 18), songTags, MenuDraw.Style(1, TextAnchor.MiddleLeft), UiSkin.Dim);
-            StageGui.Button(MenuDraw.ToScreen(change), changeSong, StageGui.Look.Normal);
+            GladeGui.Head(o.SongHead.X, o.SongHead.Y, o.SongHead.W, headSong);
+            SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture, false);
+            GladeGui.Big(o.Name, songName, 20, UiSkin.Text);
+            GladeGui.Fit(o.Tags, songTags, UiSkin.Dim, TextAnchor.MiddleLeft);
+            if (Selected == RowSong) GladeGui.Focus(o.Change);
+            StageGui.Button(MenuDraw.ToScreen(o.Change), changeSong, StageGui.Look.Normal);
+            if (recentIds.Count == 0) return;
+            GladeGui.Head(o.RecentHead.X, o.RecentHead.Y, o.RecentHead.W, recentTitle);
+            for (int i = 0; i < recentIds.Count; i++)
+            {
+                var r = o.Recent[i];
+                var pic = new UiRect(r.X, r.Y, r.W, 46);
+                if (Selected == RowRecentFirst + i) GladeGui.Focus(pic);
+                SongPickerScreen.DrawPicture(GladeGui.Mount(pic), recentPictures[i], false);
+                GladeGui.TwoLines(new UiRect(r.X - 2, pic.Bottom + 2, r.W + 4, 34), recentNames[i], UiSkin.Text);
+            }
+        }
+
+        /// <summary>오른쪽 액자: 난이도, 키 수, 노트 속도, 도움과 도전, 시작. 키보드로 고른 줄은 뒤에 노란 띠를 깐다.</summary>
+        private void DrawOptions(BandTestLayout o)
+        {
+            if (Selected == RowDifficulty || Selected == RowKeys || Selected == RowSpeed)
+            {
+                var r = rects[Selected];
+                MenuDraw.Fill(new UiRect(r.X - 6, r.Y - 5, r.W + 12, r.H + 10), UiSkin.Selected);
+            }
+            GladeGui.Head(o.DifficultyHead.X, o.DifficultyHead.Y, o.DifficultyHead.W, headDifficulty);
+            for (int i = 0; i < o.Difficulty.Length; i++) GladeGui.Difficulty(o.Difficulty[i], difficultyNames[i], null, i, i == difficulty);
+            GladeGui.Head(o.KeysHead.X, o.KeysHead.Y, o.KeysHead.W, headKeys);
+            for (int i = 0; i < o.Keys.Length; i++) GladeGui.Chip(o.Keys[i], keyNames[i], i == keyPick);
+            GladeGui.Head(o.SpeedHead.X, o.SpeedHead.Y, o.SpeedHead.W, headSpeed);
+            GladeGui.Arrow(BandTestLayout.LeftArrow(o.Speed), false);
+            GladeGui.Fit(BandTestLayout.Value(o.Speed), speedName, UiSkin.Text);
+            GladeGui.Arrow(BandTestLayout.RightArrow(o.Speed), true);
+            GladeGui.Head(o.HelpHead.X, o.HelpHead.Y, o.HelpHead.W, headHelp);
+            for (int i = 0; i < o.Switches.Length; i++)
+                GladeGui.Switch(o.Switches[i], switchNames[i], i == 0 ? autoPlay : BandModifiers.Has(mods, BandModifiers.All[i - 1]), Selected == RowAuto + i);
+            if (Selected == RowStart) GladeGui.Focus(o.Start);
+            GladeGui.Go(o.Start, startLabel, true);
+        }
+
+        /// <summary>가운데 풀밭: 편성 이름, 궁합, 노래하는 라비 다섯과 이름표. 뒷줄을 먼저 그려 앞줄이 앞에 선다.</summary>
+        private void DrawBand(BandTestLayout o)
+        {
+            var value = BandTestLayout.Value(o.Lineup);
+            GladeGui.Arrow(BandTestLayout.LeftArrow(o.Lineup), false);
+            GladeGui.Arrow(BandTestLayout.RightArrow(o.Lineup), true);
+            GladeGui.Paper(value, Selected == RowLineup);
+            GladeGui.Fit(new UiRect(value.X + 8, value.Y, value.W - 16, value.H), lineupName, UiSkin.Text);
+            GladeGui.Note(o.Combo, comboLine);
+            for (int i = 1; i < BandRules.MaxSeats; i += 2) DrawSeat(o, i);
+            for (int i = 0; i < BandRules.MaxSeats; i += 2) DrawSeat(o, i);
+        }
+
+        private void DrawSeat(BandTestLayout o, int i)
+        {
+            if (seatSpecies[i] != null) GladeGui.Labi(MenuDraw.ToScreen(o.Labi[i]), seatSpecies[i], true, i * 1.7f);
+            else GladeGui.EmptySeat(o.Labi[i]);
+            var p = o.Plate[i];
+            GladeGui.Paper(p, Selected == RowSeatFirst + i);
+            if (seatParts[i] == null) { GladeGui.Fit(new UiRect(p.X + 4, p.Y, p.W - 8, p.H), seatNames[i], UiSkin.Dim); return; }
+            GladeGui.Fit(new UiRect(p.X + 4, p.Y + 1, p.W - 8, 17), seatNames[i], UiSkin.Text);
+            GladeGui.Fit(new UiRect(p.X + 4, p.Y + 16, p.W - 8, 16), seatParts[i], UiSkin.Accent);
         }
     }
 }

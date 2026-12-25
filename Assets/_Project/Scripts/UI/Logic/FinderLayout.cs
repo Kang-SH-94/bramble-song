@@ -1,32 +1,36 @@
-// 역할: 찾기 창(곡 고르기·라비 고르기·노래 테스트)의 칸 배치. 단위는 논리 픽셀(MenuLayout과 같음).
+// 역할: 찾기 창(곡 고르기·라비 고르기·노래 테스트)의 칸 배치. 간판 아래에 나무 액자 둘(목록, 자세히)을 나란히 놓는다. 단위는 논리 픽셀(MenuLayout과 같음).
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). FinderScreen이 쓰고, FinderLayoutTests가 16:9·16:10·21:9에서 겹침·넘침을 검사한다.
 namespace BrambleSong.Logic
 {
     public struct FinderLayout
     {
-        private const int Pad = 14, Gap = 6, SideW = 252, MaxPanelW = 960, MinPanelH = 300, RowH = 22, ScrollW = 6;
+        /// <summary>액자 그림이 칸 밖으로 나가는 폭. 칸끼리·화면 끝과 이만큼은 떨어져야 액자가 겹치지 않는다.</summary>
+        public const int FrameOut = 10;
+        private const int Side0 = 22, FrameTop = 61, FrameGap = 14, Pad = 29, Gap = 6, RowH = 22, ScrollW = 6, OrderW = 128;
 
-        public UiRect Panel, Title, Search, Order, Tabs, Top, Grid, Scroll, Foot, Side;
+        /// <summary>Panel = 목록 액자, SidePanel = 자세히 액자. 나머지는 그 안의 칸.</summary>
+        public UiRect Panel, SidePanel, Search, Order, Tabs, Top, Grid, Scroll, Foot, Side;
         public int Columns, Rows, CardW, CardH;
 
-        /// <summary>columns = 카드 열 수, cardH = 카드 높이, topH = 목록 위에 더 둘 줄 높이(라비 고르기의 무대 자리, 없으면 0), foot = 목록 아래 한 줄이 있는지.</summary>
-        public static FinderLayout For(int w, int h, int columns, int cardH, int topH, bool foot)
+        /// <summary>columns = 카드 열 수(16:9 기준, 화면이 넓으면 늘린다), cardH = 카드 높이, topH = 목록 위에 더 둘 줄 높이(라비 고르기의 무대 자리, 없으면 0),
+        /// foot = 목록 아래 한 줄이 있는지, sideW = 자세히 액자 너비.</summary>
+        public static FinderLayout For(int w, int h, int columns, int cardH, int topH, bool foot, int sideW = 286)
         {
-            var bar = MenuLayout.BottomBar(w, h);
-            int pw = System.Math.Min(w - 20, MaxPanelW), ph = System.Math.Max(MinPanelH, bar.Y - 5 - 6 - 6);
-            var o = new FinderLayout { Columns = columns, CardH = cardH };
-            o.Panel = new UiRect((w - pw) / 2, 6, pw, ph);
-            int x = o.Panel.X + Pad, y = o.Panel.Y + 10, right = o.Panel.Right - Pad;
-            o.Side = new UiRect(right - SideW, y, SideW, o.Panel.Bottom - Pad - y);
-            int listW = o.Side.X - 10 - x;
-            o.Title = new UiRect(x, y, 230, RowH + 4);
-            o.Search = new UiRect(o.Title.Right + Gap, y + 2, x + listW - o.Title.Right - Gap, RowH);
-            y += RowH + 4 + Gap;
-            if (topH > 0) { o.Top = new UiRect(x, y, listW, topH); y += topH + Gap; }
-            o.Order = new UiRect(x + listW - 128, y, 128, RowH);
-            o.Tabs = new UiRect(x, y, listW - 128 - Gap, RowH);
+            if (w >= 1100) columns += columns >= 5 ? 2 : 1; // 넓은 화면(21:9)에서 카드가 옆으로만 늘어나지 않게
+            int bottom = MenuLayout.BottomBar(w, h).Y - 6 - FrameOut;
+            var o = new FinderLayout { Columns = columns };
+            o.SidePanel = new UiRect(w - Side0 - sideW, FrameTop, sideW, bottom - FrameTop);
+            o.Panel = new UiRect(Side0, FrameTop, o.SidePanel.X - FrameGap - Side0, bottom - FrameTop);
+            o.Side = Inner(o.SidePanel);
+            var list = Inner(o.Panel);
+            int x = list.X, y = list.Y, listW = list.W;
+            o.Search = new UiRect(x, y, listW, RowH);
             y += RowH + Gap;
-            int bottom = o.Panel.Bottom - Pad;
+            if (topH > 0) { o.Top = new UiRect(x, y, listW, topH); y += topH + Gap; }
+            o.Order = new UiRect(x + listW - OrderW, y, OrderW, RowH);
+            o.Tabs = new UiRect(x, y, listW - OrderW - Gap, RowH);
+            y += RowH + Gap;
+            bottom = list.Bottom;
             if (foot) { o.Foot = new UiRect(x, bottom - RowH, listW, RowH); bottom -= RowH + Gap; }
             o.Grid = new UiRect(x, y, listW - ScrollW - 4, bottom - y);
             o.Scroll = new UiRect(x + listW - ScrollW, y, ScrollW, bottom - y);
@@ -35,6 +39,8 @@ namespace BrambleSong.Logic
             o.CardH = System.Math.Max(cardH, (o.Grid.H + Gap) / o.Rows - Gap); // 남는 높이는 카드(그림)를 키우는 데 쓴다
             return o;
         }
+
+        private static UiRect Inner(UiRect r) { return new UiRect(r.X + Pad, r.Y + Pad, r.W - 2 * Pad, r.H - 2 * Pad); }
 
         /// <summary>화면에 보이는 slot번째 카드(왼쪽 위부터) 자리.</summary>
         public UiRect Card(int slot)

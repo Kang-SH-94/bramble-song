@@ -41,10 +41,10 @@ namespace BrambleSong.UI
             this.changed = changed;
         }
 
-        public override bool DrawsOverPrevious { get { return true; } }
         protected override int Count { get { return shown.Count; } }
         protected override int Columns { get { return 5; } }
         protected override int CardHeight { get { return 100; } }
+        protected override int SideWidth { get { return 316; } }
         protected override int TopHeight { get { return 62; } }
         protected override int OrderCount { get { return Orders; } }
 
@@ -181,10 +181,14 @@ namespace BrambleSong.UI
         public static void DrawLabi(UiRect r, string species, bool variant)
         {
             var sr = MenuDraw.ToScreen(r);
-            if (variant) { VillageGui.Icon(sr, Paths(species)[2], 2); return; }
+            if (variant) { VillageGui.Icon(sr, Paths(species)[3], 2); return; }
             var p = Paths(species);
             PictureCache.DrawFit(sr, PictureCache.Get(p[0], p[1]), Color.white);
         }
+
+        public static string FrontPath(string species) { return Paths(species)[0]; }
+        public static string AlertPath(string species) { return Paths(species)[1]; }
+        public static string SingPath(string species) { return Paths(species)[2]; }
 
         // 그림 자리 글은 종마다 한 번만 만든다(그릴 때마다 글을 합치지 않게).
         [NoAutoStaticsCleanup] // 글만 들고 있는 표라 빠른 Play에서 남아도 된다
@@ -193,7 +197,7 @@ namespace BrambleSong.UI
         private static string[] Paths(string species)
         {
             string[] p;
-            if (!paths.TryGetValue(species, out p)) paths[species] = p = new[] { "RabiPoses/" + species + "/front", "RabiPoses/" + species + "/alert", "monster." + species + ".variant.idle.0" };
+            if (!paths.TryGetValue(species, out p)) paths[species] = p = new[] { "RabiPoses/" + species + "/front", "RabiPoses/" + species + "/alert", "RabiPoses/" + species + "/sing", "monster." + species + ".variant.idle.0" };
             return p;
         }
 
@@ -211,7 +215,7 @@ namespace BrambleSong.UI
                     StageGui.Lock(Mathf.Round(l.center.x - 6 * MenuDraw.Scale), Mathf.Round(l.center.y - 7 * MenuDraw.Scale), 2, UiSkin.RoleLockText);
                     continue;
                 }
-                CardFrame(c, i == seat);
+                GladeGui.Paper(c, i == seat);
                 AddZone(c, ZoneSeat, i);
                 var m = save.BandSeats[i] != 0 ? save.FindMonster(save.BandSeats[i]) : null;
                 Line(new UiRect(c.X + 4, c.Y + 2, c.W - 8, 16), seatLabels[i], i == seat ? UiSkin.Accent : UiSkin.Dim);
@@ -224,17 +228,24 @@ namespace BrambleSong.UI
         {
             var m = shown[index];
             int part = (int)PartOf(m);
-            CardFrame(r, picked);
-            var pic = new UiRect(r.X + 2, r.Y + 2, r.W - 4, r.H - 38);
-            MenuDraw.Fill(pic, UiSkin.Lighten(UiSkin.PartColors[part], 0.6f));
-            DrawLabi(pic, m.SpeciesId, m.IsVariant);
-            Line(new UiRect(r.X + 3, pic.Bottom + 1, r.W - 6, 16), names[m.Id], UiSkin.Text);
-            Pill(r.X + r.W / 2, pic.Bottom + 19, partNames[part], UiSkin.PartColors[part]);
+            GladeGui.Paper(r, picked);
+            var pic = GladeGui.Mount(CardPicture(r));
+            Portrait(pic, m, part, false);
+            Line(new UiRect(r.X + 6, r.Bottom - 38, r.W - 12, 16), names[m.Id], UiSkin.Text);
+            Pill(r.X + r.W / 2, r.Bottom - 20, partNames[part], UiSkin.PartColors[part]);
             int at = save.BandSeats.IndexOf(m.Id);
             if (at < 0) return;
             var badge = new UiRect(pic.X + 3, pic.Y + 3, TextWidth(seatLabels[at]) + 8, 16);
             MenuDraw.Fill(badge, UiSkin.RoleGold);
             Line(badge, seatLabels[at], UiSkin.RoleGoldInk);
+        }
+
+        /// <summary>사는 곳 풍경 앞의 라비. 루미(색 다른 변종)는 게임 속 변종 그림이라 파트 색 바탕에 둔다.</summary>
+        private static void Portrait(UiRect r, MonsterInstance m, int part, bool sing)
+        {
+            if (!m.IsVariant) { GladeGui.LabiScene(r, m.SpeciesId, sing); return; }
+            MenuDraw.Fill(r, UiSkin.Lighten(UiSkin.PartColors[part], 0.6f));
+            DrawLabi(r, m.SpeciesId, true);
         }
 
         /// <summary>가운데를 맞춘 색 이름표.</summary>
@@ -246,31 +257,29 @@ namespace BrambleSong.UI
 
         protected override void DrawSide(UiRect r)
         {
-            StageGui.Card(MenuDraw.ToScreen(r), UiSkin.NoteFill, UiSkin.Line);
-            int x = r.X + 8, w = r.W - 16, y = r.Y + 8;
-            var done = new UiRect(x, r.Bottom - 30, w, 22);
+            int x = r.X, w = r.W, y = r.Y;
+            var done = new UiRect(x, r.Bottom - 24, w, 24);
             ZoneButton(done, doneLabel, StageGui.Look.Normal, ZoneDone);
             if (HasLabi)
             {
                 var m = shown[Picked];
                 int part = (int)PartOf(m);
-                var pic = new UiRect(x, y, w, Mathf.Min(130, r.H - 316));
-                MenuDraw.Fill(pic, UiSkin.Lighten(UiSkin.PartColors[part], 0.6f));
-                DrawLabi(pic, m.SpeciesId, m.IsVariant);
-                y = pic.Bottom + 4;
-                Heading(new UiRect(x, y, w, 26), sideName);
-                y += 28;
-                Pill(x + w / 2, y, partNames[part], UiSkin.PartColors[part]);
-                y += 16;
-                Line(new UiRect(x, y, w, 16), sideHome, UiSkin.Dim);
-                y += 22;
+                int picH = Mathf.Min(190, r.H - 268);
+                Portrait(GladeGui.Mount(new UiRect(x, y, w, picH)), m, part, true);
+                y += picH + 4;
+                int tag = TextWidth(partNames[part]) + 9;
+                GladeGui.Big(new UiRect(x, y, w - tag - 6, 26), sideName, 20, UiSkin.Text);
+                Pill(x + w - tag / 2, y + 6, partNames[part], UiSkin.PartColors[part]);
+                y += 26;
+                Line(new UiRect(x, y, w, 16), sideHome, UiSkin.Dim, TextAnchor.MiddleLeft);
+                y += 20;
             }
             y = Combos(x, y, w, nowTitle, nowTexts, UiSkin.Text, noCombo);
             if (!HasLabi) return;
             if (gainTexts.Count == 0 && loseTexts.Count == 0) Line(new UiRect(x, y, w, 16), sameText, UiSkin.Dim, TextAnchor.MiddleLeft);
             if (gainTexts.Count > 0) y = Combos(x, y, w, gainTitle, gainTexts, UiSkin.Good, null);
             if (loseTexts.Count > 0) Combos(x, y, w, loseTitle, loseTexts, UiSkin.Warn, null);
-            GoButton(new UiRect(x, done.Y - 44, w, 34), putLabel, true, ZonePut);
+            GoButton(new UiRect(x, done.Y - 46, w, 40), putLabel, false, ZonePut);
         }
 
         /// <summary>제목 한 줄 + 궁합 이름들(칸 너비에서 다음 줄로). 다음 줄 y를 돌려준다.</summary>
