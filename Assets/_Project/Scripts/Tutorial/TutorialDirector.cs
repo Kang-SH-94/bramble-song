@@ -168,6 +168,7 @@ namespace BrambleSong.Guide
                 case "Play": return GameInput.PlayKeysLabel;
                 case "Rhythm": return GameInput.RhythmKeysLabel;
                 case "Map": return GameInput.KeyLabel(GameInput.Map);
+                case "Dex": return GameInput.KeyLabel(GameInput.Dex);
                 case "Party": return GameInput.KeyLabel(GameInput.Party);
                 case "GoHome": return GameInput.KeyLabel(GameInput.GoHome);
                 default: return null;

@@ -632,8 +632,8 @@ namespace BrambleSong.Village
             // 이야기 수첩(기본 N): 열려 있는 동안 게임이 멈추고 수첩이 키를 맡는다.
             if (PlayInput.Journal && JournalScreen.TryOpen(ctx.Save)) return;
 
-            // 지도 화면과 같은 키(악기 바꾸기 키, 기본 Q)로 마을에서도 도감을 연다.
-            if (PlayInput.SwitchInstrument)
+            // 도감 키(기본 B). 예전 키(악기 바꾸기 키, 기본 Q)도 마을에서는 그대로 된다.
+            if (PlayInput.Dex || PlayInput.SwitchInstrument)
             {
                 DexPanel.Open();
                 AudioService.PlaySfx(SoundKeys.UiTab);
@@ -658,6 +658,8 @@ namespace BrambleSong.Village
                     return;
                 }
             }
+            // 짓지 않은 터는 위·옆에서도 열린다. 가까운 문·사람·살펴볼 물건이 있으면 그것이 먼저다(엉뚱한 창이 열리지 않게).
+            else if (nearSpot < 0 && nearNeighbor < 0) nearSpot = PlotReachRules.NearestPlot(ctx.Save, p.x, p.y);
             if (nearSpot >= 0 && PlayInput.Interact)
             {
                 bubbleNeighbor = -1;
@@ -1085,7 +1087,7 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), VillageText.Get("village.help.move", "걷기"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Sneak"), VillageText.Get("village.help.sneak", "천천히"));
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), VillageText.Get("village.help.interact", "건물 들어가기"), ClickAction.Interact);
-                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), Hud.Text("map.key.dex", "도감"), ClickAction.SwitchInstrument);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 if (StoryJournalRules.Enabled) Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.title", "이야기 수첩"), ClickAction.Journal);
                 VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
