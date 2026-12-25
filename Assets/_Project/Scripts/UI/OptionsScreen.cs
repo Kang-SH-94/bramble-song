@@ -19,7 +19,7 @@ namespace BrambleSong.UI
         private readonly string[] tabLabels = new string[TabCount];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private int tab;
-        private List<ScreenSize> resolutions;
+        private List<ScreenSize> windowSizes, fullscreenSizes;
         private string title, note, onText, offText, rebindPrompt, swapNote, pressAgain;
         private string keyNav, keyChange, keyTab, keyConfirm, keyBack, actNav, actChange, actTab, actConfirm, actBack;
         private OptionsLayout layout;
@@ -57,7 +57,9 @@ namespace BrambleSong.UI
         {
             var reported = new List<ScreenSize>();
             foreach (var r in Screen.resolutions) reported.Add(new ScreenSize(r.width, r.height));
-            resolutions = ResolutionRules.ChoicesFor(reported, GameSettings.MonitorSize);
+            // 창 모드는 제목 줄·작업 표시줄 자리를 빼야 해서 전체 화면과 목록이 다르다
+            windowSizes = ResolutionRules.ChoicesFor(WindowMode.Windowed, reported, GameSettings.MonitorSize);
+            fullscreenSizes = ResolutionRules.ChoicesFor(WindowMode.Fullscreen, reported, GameSettings.MonitorSize);
         }
 
         private List<OptionItem> BuildVideo()
@@ -284,6 +286,7 @@ namespace BrambleSong.UI
 
         private void StepResolution(int d)
         {
+            var resolutions = Data.WindowMode == WindowMode.Windowed ? windowSizes : fullscreenSizes;
             var now = GameSettings.CurrentSize(Data);
             int i = ResolutionRules.IndexOf(resolutions, now.Width, now.Height);
             if (i < 0) i = resolutions.Count - 1;
