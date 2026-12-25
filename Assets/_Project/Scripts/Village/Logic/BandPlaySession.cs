@@ -3,6 +3,7 @@
 // 판정 폭은 달래기와 같다(CalmSession.PerfectWindow·GoodWindow, 사용자 결정: 판정 폭은 바꾸지 않는다).
 // 홀드: 머리를 맞힌 뒤 끝(끝 1/4박 전부터)까지 누르고 있으면 꼬리도 맞힘. 일찍 떼면 꼬리 놓침(콤보 끊김).
 // 빈 곳을 눌러도 벌점은 없다(리듬게임 고수들이 박을 손으로 세며 누르는 것을 막지 않는다).
+// 잘못 누른 키가 노트를 일찍(완벽 폭보다 앞에서) 먹었으면, 제때 다시 누른 키를 무시하지 않고 그 노트의 누름으로 받아 준다(점수·콤보는 처음 판정 그대로).
 using System.Collections.Generic;
 
 namespace BrambleSong.Logic
@@ -27,6 +28,8 @@ namespace BrambleSong.Logic
         // 노트마다 상태: 0 아직, 1 맞힘(홀드면 누르는 중), 2 끝(맞힘·놓침 모두)
         private readonly byte[] state;
         private readonly int[] holdingNote; // 길마다 지금 누르고 있는 홀드 노트 번호(-1 없음)
+        private readonly int[] earlyNote;   // 길마다 마지막에 일찍 맞은 노트 번호(-1 없음). 제때 다시 누르면 받아 준다
+        private readonly int[] looseHold;   // 길마다 일찍 잡았다 놓은 홀드 번호(-1 없음). 판정 폭이 지나도록 다시 안 누르면 꼬리 놓침
         private int firstOpen; // 판정이 남은 첫 노트(앞쪽은 건너뛰어 매 프레임 훑는 양을 줄인다)
 
         public int Perfect { get; private set; }
@@ -62,7 +65,9 @@ namespace BrambleSong.Logic
             holdGrace = stepSeconds * BandSongBook.StepsPerBeat * 0.25; // 1/4박
             state = new byte[notes.Count];
             holdingNote = new int[8];
-            for (int i = 0; i < holdingNote.Length; i++) holdingNote[i] = -1;
+            earlyNote = new int[8];
+            looseHold = new int[8];
+            for (int i = 0; i < holdingNote.Length; i++) { holdingNote[i] = -1; earlyNote[i] = -1; looseHold[i] = -1; }
             Units = BandChart.JudgeUnits(notes);
             LastLane = -1;
             // 한 프레임에 쌓일 수 있는 양만큼 미리 잡아 둔다(공연 중 목록이 커지며 메모리를 새로 쓰지 않게).
@@ -148,11 +153,12 @@ namespace BrambleSong.Logic
                 best = i;
                 break;
             }
-            if (best < 0) return BandJudge.None;
+            if (best < 0) return PressAgain(lane, now);
             var j = bestDiff <= perfect ? BandJudge.Perfect : BandJudge.Good;
             if (j == BandJudge.Perfect) Perfect++; else Good++;
             Count(j, lane, now);
             HitSources.Add(notes[best].Source);
+            if (lane < earlyNote.Length) earlyNote[lane] = TimeOf(notes[best]) - now > perfect ? best : -1;
             if (notes[best].HoldSteps > 0)
             {
                 state[best] = 1;
@@ -160,6 +166,27 @@ namespace BrambleSong.Logic
             }
             else state[best] = 2;
             return j;
+        }
+
+        /// <summary>
+        /// 칠 노트가 없는 길을 눌렀다. 바로 앞의 잘못 누른 키가 이 길의 노트를 일찍 먹은 것이면, 이번 누름을 그 노트의 것으로 받아 준다.
+        /// 왜: 놓친 노트를 급히 다시 누르거나 옆 길을 잘못 누르면 다음 노트가 일찍 맞아 버려, 정작 제때 누른 키가 무시됐다
+        /// (12-25 사용자 "틀리고 나서 잠깐 동안 제대로 안 쳐질 때가 있다"). 마구 누르기로 점수가 오르지 않게 판정은 처음 것(좋아요)을 그대로 두고 다시 세지 않는다.
+        /// </summary>
+        private BandJudge PressAgain(int lane, double now)
+        {
+            if (lane < 0 || lane >= earlyNote.Length) return BandJudge.None;
+            int i = earlyNote[lane];
+            if (i < 0 || System.Math.Abs(TimeOf(notes[i]) - now) > good + 1e-9) return BandJudge.None;
+            if (looseHold[lane] == i)
+            {
+                looseHold[lane] = -1;
+                holdingNote[lane] = i; // 놓았던 홀드를 이어서 누른다
+            }
+            LastJudge = BandJudge.Good;
+            LastLane = lane;
+            LastJudgeTime = now;
+            return BandJudge.Good;
         }
 
         /// <summary>길을 뗐다. 누르던 홀드가 끝 1/4박 전보다 일찍 떼어졌으면 꼬리 놓침.</summary>
@@ -170,6 +197,11 @@ namespace BrambleSong.Logic
             if (i < 0) return BandJudge.None;
             holdingNote[lane] = -1;
             if (state[i] != 1) return BandJudge.None;
+            if (earlyNote[lane] == i && now <= TimeOf(notes[i]) + good)
+            {
+                looseHold[lane] = i; // 아직 다시 누를 틈이 있다. 안 누르면 Tick이 꼬리 놓침으로 센다
+                return BandJudge.None;
+            }
             state[i] = 2;
             if (now >= EndTimeOf(notes[i]) - holdGrace)
             {
@@ -177,16 +209,29 @@ namespace BrambleSong.Logic
                 Count(BandJudge.HoldDone, lane, now);
                 return BandJudge.HoldDone;
             }
+            BreakHold(i, lane, now);
+            return BandJudge.HoldBroken;
+        }
+
+        private void BreakHold(int i, int lane, double now)
+        {
+            state[i] = 2;
             HoldBroken++;
             BrokenHolds.Add(notes[i].Source);
             Count(BandJudge.HoldBroken, lane, now);
-            return BandJudge.HoldBroken;
         }
 
         /// <summary>매 프레임: 지나간 노트는 놓침, 끝까지 누른 홀드는 저절로 맞힘.</summary>
         public void Tick(double now)
         {
             if (Failed) return;
+            for (int lane = 0; lane < looseHold.Length; lane++)
+            {
+                int i = looseHold[lane];
+                if (i < 0 || now <= TimeOf(notes[i]) + good) continue;
+                looseHold[lane] = -1;
+                BreakHold(i, lane, now);
+            }
             for (int i = firstOpen; i < notes.Count; i++)
             {
                 var n = notes[i];

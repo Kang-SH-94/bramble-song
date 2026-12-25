@@ -66,6 +66,69 @@ namespace BrambleSong.Tests
         }
 
         /// <summary>
+        /// 놓친 노트를 급히 다시 누른 키가 다음 노트를 일찍 먹어도, 그 노트를 제때 누른 키가 무시되지 않는다.
+        /// (12-25 사용자 "틀리고 나서 잠깐 동안 제대로 안 쳐질 때가 있다") 점수·콤보는 처음 판정 그대로 한 번만 센다.
+        /// </summary>
+        [Test]
+        public void LateRetryDoesNotMakeNextOnTimePressIgnored()
+        {
+            var s = Repeat(0.3, 3); // 0.9, 1.2, 1.5초
+            s.Tick(1.08); // 첫 노트 놓침
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.09)); // 늦은 다시 누르기가 1.2초 노트를 0.11초 일찍 맞힘
+            s.Release(1, 1.14);
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.2), "제때 누른 키가 무시됨");
+            Assert.AreEqual(1.2, s.LastJudgeTime, 1e-9, "화면 효과가 다시 나야 한다");
+            Assert.AreEqual(BandJudge.None, s.Press(1, 1.34), "판정 폭 밖은 그대로 빈 누름");
+            Assert.AreEqual(BandJudge.Perfect, s.Press(1, 1.5));
+            s.Tick(10);
+            Assert.AreEqual(1, s.Good);
+            Assert.AreEqual(1, s.Perfect);
+            Assert.AreEqual(1, s.Miss);
+            Assert.AreEqual(2, s.MaxCombo);
+            Assert.AreEqual(s.Units, s.Judged);
+            Assert.AreEqual(2, s.HitSources.Count, "음은 두 번 울리지 않는다");
+        }
+
+        /// <summary>잘못 눌러 일찍 잡힌 긴 노트를 곧바로 떼도, 판정 폭 안에 다시 누르면 이어진다(그 줄이 긴 노트 끝까지 잠기지 않는다).</summary>
+        [Test]
+        public void HoldGrabbedByStrayPressCanBeGrabbedAgain()
+        {
+            var s = OneHold();
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 0.9));
+            Assert.AreEqual(BandJudge.None, s.Release(1, 0.96));
+            s.Tick(0.98);
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.0));
+            Assert.IsTrue(s.IsHoldingLane(1));
+            s.Tick(2.1);
+            Assert.AreEqual(1, s.HoldDone);
+            Assert.IsTrue(s.FullCombo);
+        }
+
+        /// <summary>다시 누르지 않으면 예전처럼 꼬리 놓침이다(판정 폭이 지난 때 센다).</summary>
+        [Test]
+        public void HoldGrabbedByStrayPressBreaksWhenNotGrabbedAgain()
+        {
+            var s = OneHold();
+            s.Press(1, 0.9);
+            s.Release(1, 0.96);
+            s.Tick(1.12);
+            Assert.AreEqual(0, s.HoldBroken);
+            s.Tick(1.14);
+            Assert.AreEqual(1, s.HoldBroken);
+            Assert.AreEqual(1, s.BrokenHolds.Count);
+            Assert.AreEqual(BandJudge.None, s.Press(1, 1.15));
+            s.Tick(3);
+            Assert.AreEqual(0, s.HoldDone);
+            Assert.AreEqual(s.Units, s.Judged);
+        }
+
+        /// <summary>1초에 시작해 2초에 끝나는 긴 노트 하나.</summary>
+        private static BandPlaySession OneHold()
+        {
+            return new BandPlaySession(new List<BandChartNote> { new BandChartNote { Step = 4, Lane = 1, HoldSteps = 4 } }, 0.25);
+        }
+
+        /// <summary>
         /// 어느 곡·난이도·키 수에서도 같은 길 노트가 한 손가락으로 못 따라갈 만큼 빠르게 줄지어 나오지 않는다.
         /// 예전엔 음이 같으면 같은 길에 0.1~0.2초 간격으로 15개까지 이어졌다(12-23 사용자 "한 노트만 연속으로 칠 때 인식이 잘 안 된다").
         /// </summary>
