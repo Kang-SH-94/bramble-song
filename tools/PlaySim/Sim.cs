@@ -3,8 +3,9 @@
 // 쓰는 진짜 규칙: 라비 표(MonsterCatalog), 출현 조건(EncounterRules.Eligibility·LevelAllows), 날씨(DayRules),
 //   구역 지도(HabitatCatalog.Zone), 사건(HabitatEventRules.Plan·보상), 레벨(ShepherdLevelRules), 서식지 열림(HabitatUnlockRules),
 //   건물·악기 값(BuildingRules), 덤불·재료 자리 양(BuildingRules.Gather·ZoneGatherRules), 의뢰(RequestRules), 곡 만들기(SongRules),
+//   라비 부르기(CallSession·CallTraitRules: 좋아하는 악기가 없으면 못 부름, 놀라면 달아남), 편지·나래 이야기(UnsentLetterRules·NaraeSongRules),
 //   공연 멜(BandRules.BaseCoins), 밤 산물·알(DayFlow.EndDay), 목장 칸(VillageRules), 먹이(RanchRules.Feed).
-// 어림한 것(코드 밖, 사람 손): 숨은 라비를 찾을 확률, 테이밍 성공 확률, 사나운 라비 이기기, 사건 끝내기, 걸린 시간(분).
+// 어림한 것(코드 밖, 사람 손): 숨은 라비를 찾을 확률, 부르기에서 손을 떼는 빠르기, 테이밍 성공 확률, 사나운 라비 이기기, 사건 끝내기, 걸린 시간(분).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,8 @@ sealed class DayLog
     public int EmptyVisits;
     /// <summary>숨은 라비가 이미 친구인 종이었던 방문 수.</summary>
     public int KnownOnlyVisits;
+    /// <summary>숨은 라비가 아직 없는 악기를 좋아해서 부를 수 없던 방문 수, 부르다 놀라 달아난 수.</summary>
+    public int NoInstrument, CallFled, Calls;
     /// <summary>오늘 하루 어느 열린 서식지·시간대에도 못 잡은 종이 나올 수 없었다(갈 곳이 없는 날).</summary>
     public bool NoNewPossible;
     public int MatGained;
@@ -106,16 +109,25 @@ sealed class Sim
 
         Village(morning: true);
         news = cfg.UseNews ? LabiNewsRules.Today(Save) : null; // 오두막 아침 알림과 같은 때(마을 아침 일을 마친 뒤)
+        Quests(TimeSlot.Morning);
         int slots = p.SlotsPerDay;
         for (int s = 0; s < slots; s++)
         {
             var time = (TimeSlot)s;
             var (h, z) = PickDestination(time);
+            // 나래의 언덕: 이야기를 아는 밤에는 빈터 1구역으로 간다.
+            if (NaraeSongRules.SingsHere(Save, NaraeSongRules.HillHabitat, NaraeSongRules.HillZone, time) && rng.NextDouble() < p.QuestDone)
+            {
+                (h, z) = (NaraeSongRules.HillHabitat, NaraeSongRules.HillZone);
+                NaraeSongRules.Meet(Save);
+                NaraeSongRules.Befriend(Save);
+            }
             if (z < 0) continue;
             Visit(h, z, time);
             today.SlotsUsed++;
         }
         Village(morning: false);
+        Quests(TimeSlot.Evening);
 
         // 밤: 목장 산물·알 깨기·날짜 넘기기(진짜 DayFlow).
         int[] before = Save.Materials.ToArray();
@@ -438,6 +450,8 @@ sealed class Sim
 
         // 숨은 라비(게임 Plan과 같은 뽑기, 못 잡은 라비 무게만 설정으로 바꿀 수 있게 다시 적음).
         string target = PickTarget(zone, ctx);
+        if (FirstLabiRules.Applies(ctx, zone)) { var easy = FirstLabiRules.PickSpecies(target, h, ctx, Save.OwnedInstruments); if (easy != null) target = easy.Id; }
+        if (target != null) { var plan = new VisitPlan { TargetId = target }; FirstLabiRules.KeepCallable(plan, zone, ctx, Save.OwnedInstruments); target = plan.TargetId; }
         if (target == null) today.EmptyVisits++;
         else if (Caught(target)) today.KnownOnlyVisits++;
 
@@ -507,11 +521,15 @@ sealed class Sim
         if (target != null && rng.NextDouble() < p.FindChance)
         {
             var spec = MonsterCatalog.Get(target);
-            today.Attempts++;
-            today.Minutes += MinTame;
-            bool liked = Save.OwnedInstruments.Contains(spec.LikedInstrument);
-            if (rng.NextDouble() < p.TameChance(spec.Grade, liked)) Tamed(spec, false, h);
-            else Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
+            if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) today.NoInstrument++;
+            else if (!CallOver(spec)) Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
+            else
+            {
+                today.Attempts++;
+                today.Minutes += MinTame;
+                if (rng.NextDouble() < p.TameChance(spec.Grade)) Tamed(spec, false, h);
+                else Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
+            }
         }
 
         // 사나운 라비(진짜 확률: Plan과 같이 위험도·레벨 문).
@@ -529,6 +547,56 @@ sealed class Sim
                 Tamed(MonsterCatalog.Get(fid), true, h);
             }
         }
+    }
+
+    /// <summary>부르기 한 판(진짜 CallSession): 느낌표가 뜨면 성향만큼 늦게 손을 떼고, 때로 놓친다. 곁에 오면 true, 달아나면 false.</summary>
+    bool CallOver(MonsterSpec spec)
+    {
+        const double Dt = 0.05, GiveUp = 120;
+        today.Calls++;
+        int version = InstrumentVersionRules.Current(Save, spec.LikedInstrument);
+        var songs = CallRules.SongsFor(spec.LikedInstrument, version);
+        // 꼼꼼한 사람만 성격에 맞는 가락을 고른다. 나머지는 첫 가락 그대로.
+        var song = p.Route == Route.Smart ? CallTraitRules.FittingSong(spec, CallTraitRules.TraitOf(spec)) ?? songs[0] : songs[0];
+        var call = new CallSession(CallRules.TemperOf(spec.Grade), song, CallRules.SoundSpeed(spec, version), false, null, new R(rng), CallTraitRules.Trouble(spec, song));
+        bool everTamed = Save.Dex.Any(e => e.Caught);
+        int startles = 0;
+        double lag = 0;
+        for (double t = 0; t < GiveUp; t += Dt)
+        {
+            bool look = call.Looking || call.MustRelease;
+            var cue = call.Step(Dt, !look || lag > 0);
+            if (call.Looking) lag -= Dt;
+            if (cue == CallCue.Arrived) { today.Minutes += t / 60; return true; }
+            if (cue == CallCue.Stopped) lag = rng.NextDouble() < p.CallMiss ? 5 : p.CallReact * (0.6 + 0.8 * rng.NextDouble());
+            if (cue != CallCue.Startled && cue != CallCue.Bored) continue;
+            lag = 0;
+            if (!CallTraitRules.Flees(Level, ++startles, everTamed)) continue;
+            today.CallFled++;
+            today.Minutes += t / 60;
+            return false;
+        }
+        return false;
+    }
+
+    /// <summary>오늘 이어 갈 수 있는 편지·나래 이야기를 한다(진짜 규칙). 날을 넘겨야 하는 곳에서는 멈춘다.</summary>
+    void Quests(TimeSlot time)
+    {
+        if (rng.NextDouble() >= p.QuestDone) return;
+        var before = UnsentLetterRules.StepOf(Save);
+        for (int guard = 0; guard < 12; guard++)
+        {
+            var scene = UnsentLetterRules.AutoScene(Save);
+            if (scene == LetterScene.None) scene = UnsentLetterRules.TalkScene(Save, time);
+            if (scene == LetterScene.None) scene = UnsentLetterRules.LookScene(Save);
+            LetterReward reward;
+            if (scene == LetterScene.None || !UnsentLetterRules.Finish(Save, scene, time, out reward)) break;
+        }
+        if (before < LetterStep.Done && UnsentLetterRules.SongOpen(Save)) today.Notes.Add("편지 끝");
+        var stage = NaraeSongRules.StageOf(Save);
+        if (stage == NaraeStage.Rumor) NaraeSongRules.HearRumor(Save);
+        foreach (NeighborId id in Enum.GetValues(typeof(NeighborId))) NaraeSongRules.Invite(Save, id);
+        if (NaraeSongRules.SceneReady(Save, time) && NaraeSongRules.SceneShown(Save)) today.Notes.Add("나래 끝");
     }
 
     LabiNews news;

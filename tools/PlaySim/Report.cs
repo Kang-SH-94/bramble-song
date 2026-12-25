@@ -89,6 +89,18 @@ static class Report
         var top7 = sims.Select(s => RepeatsUntil(s, 7)).ToList();
         sb.AppendLine("- 7일까지 한 종을 가장 많이 잡은 수: 중앙 " + Med(top7) + "번 (친구 테스트 9번)");
         sb.AppendLine("- 구역 방문 " + visits + "번 중 숨은 라비 없음 " + Pct(empty, visits) + ", 이미 친구인 종만 숨음 " + Pct(knownOnly, visits));
+        // 부르기: 악기가 없어 못 부른 방문이 초반에 몰리면 덤불을 찾아도 할 일이 없다.
+        foreach (int n in new[] { 3, 7, days }.Where(d => d <= days).Distinct())
+        {
+            var part = sims.SelectMany(s => s.Days.Take(n)).ToList();
+            int calls = part.Sum(d => d.Calls), noInst = part.Sum(d => d.NoInstrument);
+            sb.AppendLine("- " + n + "일까지 찾은 라비 " + (calls + noInst) + "마리 중 악기가 없어 못 부름 " + Pct(noInst, calls + noInst) + ", 부르다 달아남 " + Pct(part.Sum(d => d.CallFled), calls));
+        }
+        foreach (var q in new[] { "편지 끝", "나래 끝" })
+        {
+            var ds = sims.Select(s => s.Days.FirstOrDefault(d => d.Notes.Contains(q))?.Day ?? 0).Where(x => x > 0).ToList();
+            sb.AppendLine("- " + q + ": " + ds.Count + "/" + sims.Count + "판, 중앙 " + Med(ds) + "일째");
+        }
         var noNew = sims.Select(s => s.Days.Count(d => d.NoNewPossible && d.Species < Tameable())).ToList();
         var noNewDays = sims.SelectMany(s => s.Days.Where(d => d.NoNewPossible && d.Species < Tameable()).Select(d => d.Day)).GroupBy(d => d).OrderByDescending(g => g.Count()).Take(5).Select(g => g.Key + "일째(" + g.Count() + "판)");
         sb.AppendLine("- 갈 수 있는 어디에도 못 잡은 종이 안 나오는 날(헛날): 판마다 중앙 " + Med(noNew) + "일 — 자주: " + string.Join(", ", noNewDays));
