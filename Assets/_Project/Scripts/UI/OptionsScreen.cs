@@ -103,6 +103,13 @@ namespace BrambleSong.UI
             list.Add(Volume("options.volume.sfx", () => Data.SfxVolume, v => Data.SfxVolume = v));
             list.Add(new OptionItem
             {
+                LabelKey = "options.note_hit",
+                Value = () => Data.NoteHitSound ? onText : offText,
+                Step = d => { Data.NoteHitSound = !Data.NoteHitSound; Commit(); },
+                NoteKey = "options.note_hit.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.audio_offset",
                 Value = () => Loc.Format("options.audio_offset.value", Data.AudioOffsetMs > 0 ? "+" + Data.AudioOffsetMs : Data.AudioOffsetMs.ToString()),
                 Step = d =>
@@ -181,6 +188,41 @@ namespace BrambleSong.UI
                 LabelKey = "options.screen_shake",
                 Value = () => Data.ScreenShake ? onText : offText,
                 Step = d => { Data.ScreenShake = !Data.ScreenShake; Commit(); },
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lightning",
+                Value = () => Data.LightningFlash ? onText : offText,
+                Step = d => { Data.LightningFlash = !Data.LightningFlash; Commit(); },
+                NoteKey = "options.lightning.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.concert_fx",
+                Value = () => Data.ShowConcertFx ? onText : offText,
+                Step = d => { Data.ShowConcertFx = !Data.ShowConcertFx; Commit(); },
+                NoteKey = "options.concert_fx.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyrics",
+                Value = () => Data.ShowLyrics ? onText : offText,
+                Step = d => { Data.ShowLyrics = !Data.ShowLyrics; Commit(); },
+                NoteKey = "options.lyrics.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyrictrans",
+                Value = () => Data.ShowLyricTranslation ? onText : offText,
+                Step = d => { Data.ShowLyricTranslation = !Data.ShowLyricTranslation; Commit(); },
+                NoteKey = "options.lyrictrans.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.call",
+                Value = () => Loc.Get(Data.CallToggle ? "options.call.toggle" : "options.call.hold"),
+                Step = d => { Data.CallToggle = !Data.CallToggle; Commit(); },
+                NoteKey = "options.call.note",
             });
             list.Add(new OptionItem
             {
@@ -436,7 +478,7 @@ namespace BrambleSong.UI
                 var r = layout.Tab(t, TabCount);
                 bool on = t == tab;
                 var tr = on ? new UiRect(r.X, r.Y, r.W, r.H + 6) : new UiRect(r.X, r.Y + 3, r.W, r.H - 3);
-                MenuDraw.Fill(tr, on ? (Color)UiSkin.SectionFill : new Color32(30, 40, 35, 255));
+                MenuDraw.Fill(tr, on ? UiSkin.SectionFill : UiSkin.NoteFill);
                 var border = on ? (Color)UiSkin.Accent : (Color)UiSkin.Line;
                 MenuDraw.Fill(new UiRect(tr.X, tr.Y, tr.W, 1), border);
                 MenuDraw.Fill(new UiRect(tr.X, tr.Y, 1, tr.H), border);
@@ -463,7 +505,7 @@ namespace BrambleSong.UI
                 bool selected = i == Selected;
                 bool enabled = item.IsEnabled;
                 if (selected) UiSkin.SelectBar(MenuDraw.ToScreen(row), s);
-                else if (i > 0) MenuDraw.Fill(new UiRect(row.X + 6, row.Y, row.W - 12, 1), new Color32(40, 54, 46, 255)); // 줄 사이 가는 선
+                else if (i > 0) MenuDraw.Fill(new UiRect(row.X + 6, row.Y, row.W - 12, 1), UiSkin.Line); // 줄 사이 가는 선
                 UiRect label, value;
                 OptionsLayout.Split(row, out label, out value);
                 label = new UiRect(label.X + 8, label.Y, label.W - 8, label.H);
@@ -471,17 +513,17 @@ namespace BrambleSong.UI
                 {
                     // 값은 ◀ ▶가 달린 칸 안에 (무엇을 바꾸는 자리인지 보이게)
                     var pill = new UiRect(value.X, value.Y + 2, value.W - 4, value.H - 4);
-                    MenuDraw.Fill(pill, new Color32(20, 28, 24, 255));
+                    MenuDraw.Fill(pill, UiSkin.PanelFill);
                     MenuDraw.Fill(new UiRect(pill.X, pill.Y, pill.W, 1), UiSkin.Line);
                     MenuDraw.Fill(new UiRect(pill.X, pill.Bottom - 1, pill.W, 1), UiSkin.Line);
                     MenuDraw.Fill(new UiRect(pill.X, pill.Y, 1, pill.H), UiSkin.Line);
                     MenuDraw.Fill(new UiRect(pill.Right - 1, pill.Y, 1, pill.H), UiSkin.Line);
                 }
-                var color = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.AccentText : MenuDraw.TextColor;
+                var color = !enabled ? MenuDraw.DimTextColor : MenuDraw.TextColor; // 고른 줄은 금빛 바탕이라 글은 어두운 색 그대로
                 MenuDraw.Text(label, item.LabelText, leftStyle, color);
                 if (item.HasArrows)
                 {
-                    var arrow = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.AccentText : MenuDraw.DimTextColor;
+                    var arrow = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.TextColor : MenuDraw.DimTextColor;
                     // 화살표 칸은 글자보다 넓게(14): 10이면 ▶(12)가 칸을 넘어 "칸보다 긴 글자" 경고가 났다.
                     MenuDraw.Text(new UiRect(value.X + 1, value.Y, 14, value.H), "◀", valueStyle, arrow);
                     MenuDraw.Text(new UiRect(value.Right - 18, value.Y, 14, value.H), "▶", valueStyle, arrow);

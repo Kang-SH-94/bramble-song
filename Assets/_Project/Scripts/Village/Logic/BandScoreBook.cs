@@ -22,6 +22,35 @@ namespace BrambleSong.Logic
         public readonly List<ChordSpan> Chords = new List<ChordSpan>();
         /// <summary>파트별 갈래 소리 키(BandPart 번호 순). 공연 중 글자를 합치지 않게 미리 만든다(성능 규칙).</summary>
         public string[] StemKeys;
+        /// <summary>녹음 한 파일로 트는 곡이면 그 파일 이름(SongRecordings 폴더), 아니면 null. 녹음 곡은 파트 갈래가 없다.</summary>
+        public string RecordingFile;
+        public bool IsRecording { get { return RecordingFile != null; } }
+        /// <summary>
+        /// 조용한 부분이 긴 녹음 곡이면 true: 음질을 더 높여 가져온다(SoundCategory.BandRecordingFine, 용량은 두 배쯤).
+        /// 켜는 곡의 SongRecordings 파일도 아주 높은 음질(ffmpeg -q:a 10)로 만들어 둔다.
+        /// </summary>
+        public bool FineSound;
+        /// <summary>
+        /// 노트를 놓치면 그 파트 소리를 줄일지. 녹음 곡은 한 파일이라 노래까지 통째로 작아져 먹먹하게 들린다(친구 테스트 소감). 놓침 소리로만 알린다.
+        /// </summary>
+        public bool DucksOnMiss { get { return !IsRecording; } }
+        /// <summary>박의 어디에서 뒷박이 울리는지(BandSwing). 0.5 = 고르게, 2/3 = 재즈처럼 끄는 박.</summary>
+        public double Swing = BandSwing.Straight;
+        /// <summary>8분(한 칸)의 어디에서 16분 뒷칸이 울리는지. 0.5 = 고르게, 0.585 = 펑크처럼 살짝 끄는 16분. Swing과 함께 쓰지 않는다.</summary>
+        public double SixteenthSwing = BandSwing.Straight;
+        /// <summary>빠르기가 흔들리는 녹음 곡이면 마디 시각 표, 고른 곡이면 null.</summary>
+        public BandTempoMap Tempo;
+        /// <summary>노래를 부르는 순간에 맞춘 치는 음(BandGuideChart). 없으면 null이고 마디 표에서 고른다. Tempo가 있는 곡에만 쓴다.</summary>
+        public List<BandGuideNote> Guide;
+        /// <summary>
+        /// Guide로 만든 노트의 길을 가락의 오르내림에 맞춘다(BandMelodyLanes): 음이 오르면 오른쪽, 내리면 왼쪽, 같은 음은 같은 길.
+        /// 짧게 끄는 음도 홀드가 된다. 곡마다 켜는 까닭은 이미 쳐 본 곡의 악보를 말없이 바꾸지 않기 위해서다.
+        /// </summary>
+        public bool FollowsMelody;
+        /// <summary>BandSong.HalfTime으로 넘어간다.</summary>
+        public bool HalfTime;
+        /// <summary>그 파트의 소리를 내는 갈래 자리. 녹음 곡은 어느 파트든 0번 하나.</summary>
+        public int StemIndex(int part) { return IsRecording ? 0 : part; }
 
         public Part Add(BandPart part, Voice voice, float gain, float pan = 0f, float reverb = 0.25f)
         {
@@ -48,21 +77,35 @@ namespace BrambleSong.Logic
             if (all == null)
             {
                 all = new Dictionary<BandSongId, BandScore>();
-                all[BandSongId.Festival] = Finish(VillageFair());
+                all[BandSongId.Festival] = Finish(UseRecordedSongs ? VillageFairRecorded() : VillageFair());
                 all[BandSongId.MoonLullaby] = Finish(MoonLullaby());
                 all[BandSongId.ForestRun] = Finish(ForestRun());
-                all[BandSongId.RainyTeahouse] = Finish(RainyTeahouse());
-                all[BandSongId.MarketGroove] = Finish(MarketGroove());
+                all[BandSongId.RainyTeahouse] = Finish(UseRecordedSongs ? RainyTeahouseSong() : RainyTeahouse());
+                all[BandSongId.MarketGroove] = Finish(UseRecordedSongs ? VelvetShuffleSong() : MarketGroove());
                 all[BandSongId.HillMarch] = Finish(HillMarch());
                 all[BandSongId.HomeFields] = Finish(HomeFields());
-                all[BandSongId.RoundSong] = Finish(RoundSong());
+                all[BandSongId.RoundSong] = Finish(UseRecordedSongs ? RoundSinging() : RoundSong());
                 all[BandSongId.StarSolo] = Finish(StarSolo());
-                all[BandSongId.FirstStage] = Finish(FirstStage());
+                all[BandSongId.FirstStage] = Finish(UseRecordedSongs ? FirstStageSong() : FirstStage());
                 all[BandSongId.FireflyPath] = Finish(FireflyPath());
                 all[BandSongId.CaveOath] = Finish(CaveOath());
-                all[BandSongId.AcornHideSeek] = Finish(AcornHideSeek());
+                all[BandSongId.AcornHideSeek] = Finish(UseRecordedSongs ? AcornHideSeekSong() : AcornHideSeek());
                 all[BandSongId.StormChase] = Finish(StormChase());
                 all[BandSongId.BrambleTheme] = Finish(BrambleTheme());
+                all[BandSongId.Village] = Finish(VillageSong());
+                all[BandSongId.Wind] = Finish(WindSong());
+                all[BandSongId.Echo] = Finish(EchoSong());
+                all[BandSongId.Plenty] = Finish(PlentyRock());
+                all[BandSongId.DawnRush] = Finish(UseRecordedSongs ? DawnRushSong() : DawnRush());
+                all[BandSongId.NeonFirefly] = Finish(NeonFirefly());
+                all[BandSongId.SkyHigh] = Finish(SkyHigh());
+                all[BandSongId.LouderStars] = Finish(LouderStarsSong());
+                all[BandSongId.UnsentLetter] = Finish(UnsentLetterSong());
+                all[BandSongId.FluteMedley] = Finish(FluteMedleySong());
+                all[BandSongId.HarpMedley] = Finish(HarpMedleySong());
+                all[BandSongId.MorningStar] = Finish(MorningStarSong());
+                if (UseRecordedSongs)
+                    foreach (var v in BandSongVersions.Table) all[v.Id] = Finish(StormChaseSong(v.Id));
             }
             BandScore sc;
             return all.TryGetValue(id, out sc) ? sc : null;
@@ -83,6 +126,11 @@ namespace BrambleSong.Logic
         private static BandScore Finish(BandScore sc)
         {
             sc.StemKeys = new string[StemParts.Length];
+            if (sc.IsRecording)
+            {
+                sc.StemKeys[0] = "band." + sc.Id; // 나머지 자리는 비워 둔다(소리 없음)
+                return sc;
+            }
             for (int i = 0; i < StemParts.Length; i++) sc.StemKeys[(int)StemParts[i]] = StemKey(sc.Id, StemParts[i]);
             return sc;
         }
@@ -179,7 +227,7 @@ namespace BrambleSong.Logic
                     for (int k = 1; k < len && step + k < melody.Length; k++) melody[step + k] = BandSongBook.Hold;
                 }
             }
-            return new BandSong { Id = id, Bpm = sc.Song.Bpm, RootMidi = 72, BarChords = chords, Melody = melody, FeaturedPart = featured };
+            return new BandSong { Id = id, Bpm = sc.Song.Bpm, RootMidi = 72, BarChords = chords, Melody = melody, FeaturedPart = featured, HalfTime = sc.HalfTime };
         }
 
         /// <summary>반음 수(0~11) → C장조 도수(음계 밖 음은 바로 아래 음계 음).</summary>
@@ -212,6 +260,7 @@ namespace BrambleSong.Logic
             {
                 int seat = seatOf[(int)kv.Key];
                 if (seat < 0) continue;
+                if (sc.Guide != null && kv.Key == BandPart.Melody) continue; // 아래에서 Guide로 싣는다
                 foreach (var part in kv.Value)
                     foreach (var n in part.Notes)
                         result.Add(new BandNote
@@ -225,6 +274,24 @@ namespace BrambleSong.Logic
                             Part = kv.Key,
                         });
             }
+            if (sc.Guide != null)
+                foreach (var n in sc.Guide)
+                {
+                    // 그 파트 라비가 없어도 첫 자리가 맡는다: 노래 노트가 빠지면 따라 칠 가락이 없어진다.
+                    int seat = seatOf[(int)n.Part];
+                    double step = sc.Tempo.BeatAt(n.Seconds) * BandSongBook.StepsPerBeat;
+                    result.Add(new BandNote
+                    {
+                        Step = step,
+                        Length = sc.Tempo.BeatAt(n.Seconds + n.LengthSeconds) * BandSongBook.StepsPerBeat - step,
+                        Tone = toneOf[(int)n.Part],
+                        Midi = n.Midi,
+                        Velocity = 0.85f,
+                        Seat = Math.Max(seat, 0),
+                        Part = n.Part,
+                        Guide = n.Level + 1,
+                    });
+                }
             result.Sort((a, b) => a.Step.CompareTo(b.Step));
         }
 

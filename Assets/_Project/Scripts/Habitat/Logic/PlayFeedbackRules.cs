@@ -24,5 +24,14 @@ namespace BrambleSong.Logic
         {
             return hintBottom > 0 && hintBottom + gap > wantedTop ? hintBottom + gap : wantedTop;
         }
+
+        /// <summary>
+        /// 위 가운데 칸이 왼쪽 위에서 이어지는 칸(목동 레벨 칸)에 가로로 걸리면 그 아래로 비킨다. 21:9처럼 옆으로 넓어 안 걸리면 그대로 둔다.
+        /// 16:9에서 따라 부르기 칸이 레벨 칸의 막대를 덮던 버그. chipBottom이 0 이하면 레벨 칸이 없는 것.
+        /// </summary>
+        public static float BelowTopLeftChip(float top, float boxLeft, float chipRight, float chipBottom, float gap)
+        {
+            return chipBottom > 0 && boxLeft < chipRight + gap && top < chipBottom + gap ? chipBottom + gap : top;
+        }
     }
 }

@@ -18,20 +18,21 @@ namespace BrambleSong.Logic
         /// <summary>
         /// (x, y)에서 (dx, dy)만큼 걸어 본다. 가로·세로를 따로 막아 벽을 따라 미끄러지고,
         /// 주로 한 방향으로 걷다 막히면 옆으로 비켜서 모서리를 돌아 나간다. 매 프레임 불리므로 메모리를 새로 만들지 않는다.
+        /// away: 자리를 비운 이웃(VillageLayout.IsBlocked와 같은 뜻).
         /// </summary>
-        public static void Step(ref float x, ref float y, float dx, float dy, List<DecorItem> decor)
+        public static void Step(ref float x, ref float y, float dx, float dy, List<DecorItem> decor, int away = -1)
         {
             float r = VillageLayout.BodyRadius;
             float ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
             if (ax > 0f)
             {
-                if (!VillageLayout.IsBlocked(x + dx, y, r, decor)) x += dx;
-                else if (ay < ax * 0.5f) y += Sidestep(x, y, dx, true, ax, decor);
+                if (!VillageLayout.IsBlocked(x + dx, y, r, decor, away)) x += dx;
+                else if (ay < ax * 0.5f) y += Sidestep(x, y, dx, true, ax, decor, away);
             }
             if (ay > 0f)
             {
-                if (!VillageLayout.IsBlocked(x, y + dy, r, decor)) y += dy;
-                else if (ax < ay * 0.5f) x += Sidestep(x, y, dy, false, ay, decor);
+                if (!VillageLayout.IsBlocked(x, y + dy, r, decor, away)) y += dy;
+                else if (ax < ay * 0.5f) x += Sidestep(x, y, dy, false, ay, decor, away);
             }
         }
 
@@ -39,15 +40,15 @@ namespace BrambleSong.Logic
         /// 앞(along 방향으로 move)이 막혔을 때 옆으로 얼마나 비킬지. 가까운 쪽부터 찾아 앞이 트이는 첫 자리 쪽으로
         /// 최대 speed만큼 옮긴다. 양쪽이 같은 거리에서 트이면(정면으로 부딪침) 비키지 않는다. 옆으로 옮길 자리도 막히면 0.
         /// </summary>
-        private static float Sidestep(float x, float y, float move, bool alongX, float speed, List<DecorItem> decor)
+        private static float Sidestep(float x, float y, float move, bool alongX, float speed, List<DecorItem> decor, int away)
         {
             float r = VillageLayout.BodyRadius;
             for (float o = NudgeProbe; o <= CornerNudge + 0.0001f; o += NudgeProbe)
             {
-                bool plus = alongX ? !VillageLayout.IsBlocked(x + move, y + o, r, decor) && !VillageLayout.IsBlocked(x, y + o, r, decor)
-                                   : !VillageLayout.IsBlocked(x + o, y + move, r, decor) && !VillageLayout.IsBlocked(x + o, y, r, decor);
-                bool minus = alongX ? !VillageLayout.IsBlocked(x + move, y - o, r, decor) && !VillageLayout.IsBlocked(x, y - o, r, decor)
-                                    : !VillageLayout.IsBlocked(x - o, y + move, r, decor) && !VillageLayout.IsBlocked(x - o, y, r, decor);
+                bool plus = alongX ? !VillageLayout.IsBlocked(x + move, y + o, r, decor, away) && !VillageLayout.IsBlocked(x, y + o, r, decor, away)
+                                   : !VillageLayout.IsBlocked(x + o, y + move, r, decor, away) && !VillageLayout.IsBlocked(x + o, y, r, decor, away);
+                bool minus = alongX ? !VillageLayout.IsBlocked(x + move, y - o, r, decor, away) && !VillageLayout.IsBlocked(x, y - o, r, decor, away)
+                                    : !VillageLayout.IsBlocked(x - o, y + move, r, decor, away) && !VillageLayout.IsBlocked(x - o, y, r, decor, away);
                 if (plus == minus)
                 {
                     if (plus) return 0f;
@@ -56,7 +57,7 @@ namespace BrambleSong.Logic
                 float shift = speed < o ? speed : o;
                 if (!plus) shift = -shift;
                 // 옆으로 옮길 자리가 막히면(좁은 틈) 그대로 둔다.
-                bool free = alongX ? !VillageLayout.IsBlocked(x, y + shift, r, decor) : !VillageLayout.IsBlocked(x + shift, y, r, decor);
+                bool free = alongX ? !VillageLayout.IsBlocked(x, y + shift, r, decor, away) : !VillageLayout.IsBlocked(x + shift, y, r, decor, away);
                 return free ? shift : 0f;
             }
             return 0f;

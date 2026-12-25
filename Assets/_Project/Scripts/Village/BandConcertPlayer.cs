@@ -23,12 +23,15 @@ namespace BrambleSong.Village
         private readonly List<BandNote> notes = new List<BandNote>();
         private int nextToSchedule, nextToLight;
         private double startDsp, stepSeconds;
-        private int totalSteps;
+        private double totalSteps;
         private readonly double[] seatLastStep = new double[BandRules.MaxSeats];
         private bool stems; // 완성곡: 갈래 소리로 튼다(음 예약 없음)
-        private int firstStep;
+        private double firstStep; // 실제로 울리는 자리(BandSwing.Map)
         private bool fading; // 구간 끝: 갈래 소리를 줄이는 중
         private bool section; // 곡 일부만 트는 중(목장 합주)
+        private bool waiting; // 완성곡 갈래를 뒤에서 푸는 중: 시작 시각을 아직 정하지 않았다
+        private string[] stemKeys;
+        private readonly float[] partLevel = new float[BandRules.PartCount];
 
         public bool Playing { get; private set; }
         /// <summary>방금 끝난 공연이 있으면 true. 무대 창이 결과를 알린 뒤 false로 돌린다.</summary>
@@ -36,6 +39,12 @@ namespace BrambleSong.Village
 
         /// <summary>곡 안 지금 칸(시작 전이면 음수).</summary>
         public double CurrentStep { get { return Playing ? (AudioSettings.dspTime - startDsp) / stepSeconds : 0; } }
+
+        /// <summary>곡 처음부터 흐른 시간(초). 가사 자막(SongLyricLine)이 읽는다.</summary>
+        public double SongSeconds { get { return CurrentStep * stepSeconds; } }
+        /// <summary>지금 트는 곡의 가사, 노래가 없거나 멈춰 있으면 null.</summary>
+        public SongLyrics Lyrics { get { return Playing ? lyrics : null; } }
+        private SongLyrics lyrics;
 
         /// <summary>0~1 진행.</summary>
         public float Progress { get { return Playing && totalSteps > firstStep ? Mathf.Clamp01((float)((CurrentStep - firstStep) / (totalSteps - firstStep))) : 0; } }
@@ -62,13 +71,7 @@ namespace BrambleSong.Village
         /// <summary>무대 창 미리 듣기: 꾸미기에서 끈 무대 반주 파트(mutedParts 비트)는 빼고 튼다.</summary>
         public void BeginPreview(BandSong song, List<BandNote> arranged, BandScore score, int mutedParts)
         {
-            BeginPreview(song, arranged, score, mutedParts, 1.0);
-        }
-
-        /// <summary>꾸민 곡 미리 듣기: score는 꾸민 곡(BandStemVariants), tempoScale은 그 빠르기 배율(자리 불빛을 박에 맞추려고).</summary>
-        public void BeginPreview(BandSong song, List<BandNote> arranged, BandScore score, int mutedParts, double tempoScale)
-        {
-            Begin(song, arranged, score, emptyPartLevel, 0, -1, mutedParts, tempoScale);
+            Begin(song, arranged, score, emptyPartLevel, 0, -1, mutedParts);
         }
 
         /// <summary>emptyLevel = 라비가 없는 파트 갈래 크기(목장 합주는 0: 모인 라비 소리만).</summary>
@@ -89,39 +92,54 @@ namespace BrambleSong.Village
         /// <summary>mutedParts: 꾸미기에서 끈 무대 반주 파트 비트(BandSongStyleRules.MutedMask). 라비가 없는 그 파트는 소리 0.</summary>
         public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep, int mutedParts)
         {
-            Begin(song, arranged, score, emptyLevel, fromStep, toStep, mutedParts, 1.0);
-        }
-
-        /// <summary>tempoScale: 곡 꾸미기 빠르기 배율(꾸민 곡 갈래는 그 빠르기로 그려져 있다).</summary>
-        public void Begin(BandSong song, List<BandNote> arranged, BandScore score, float emptyLevel, int fromStep, int toStep, int mutedParts, double tempoScale)
-        {
             Stop();
             notes.Clear();
+            // 음 목록은 이미 실제 자리로 옮겨져 있다(BandSwing.Apply). 구간의 처음·끝도 같은 자리로 옮겨 견준다.
+            double from = fromStep > 0 ? BandSwing.Map(fromStep, score) : 0;
+            double to = BandSwing.Map(toStep >= 0 ? toStep : BandArranger.TotalSteps(song), score);
             foreach (var n in arranged)
-                if (n.Step >= fromStep && (toStep < 0 || n.Step < toStep)) notes.Add(n);
+                if (n.Step >= from - 1e-9 && (toStep < 0 || n.Step < to - 1e-9)) notes.Add(n);
             nextToSchedule = nextToLight = 0;
-            stepSeconds = song.StepSeconds / (tempoScale > 0 ? tempoScale : 1.0);
-            totalSteps = toStep >= 0 ? toStep : BandArranger.TotalSteps(song);
-            firstStep = fromStep;
+            stepSeconds = song.StepSeconds;
+            totalSteps = to;
+            firstStep = from;
             fading = false;
             section = toStep >= 0;
             for (int i = 0; i < seatLastStep.Length; i++) seatLastStep[i] = -100;
             AudioService.BeginCalmFocus(null); // 배경음악 끄기(공연 곡만 들리게)
             stems = score != null;
-            if (stems) AudioService.PreloadBandStems(score.StemKeys); // 시각을 정하기 전에 풀어 둔다(공연과 같은 이유)
-            startDsp = AudioSettings.dspTime + leadInSeconds - fromStep * stepSeconds; // 곡 칸 = 구간 첫 칸부터 센다
+            lyrics = SongLyricSource.For(score);
+            SetStartFromNow();
             if (stems)
             {
-                AudioService.ScheduleBandStems(score.StemKeys, startDsp + fromStep * stepSeconds, 1f, fromStep * stepSeconds, 1f);
+                stemKeys = score.StemKeys;
+                AudioService.PreloadBandStems(stemKeys); // 뒤에서 푼다. 다 풀리면 Update가 시각을 정하고 튼다
                 for (int p = 0; p < BandRules.PartCount; p++)
                 {
-                    bool seated = false;
+                    // 녹음 곡(노래가 있는 곡)은 한 파일이라 편성과 상관없이 그대로 튼다.
+                    bool seated = score.IsRecording;
                     for (int i = 0; i < notes.Count && !seated; i++) seated = (int)notes[i].Part == p;
-                    AudioService.SetBandStemVolume(p, seated ? 1f : (mutedParts & (1 << p)) != 0 ? 0f : emptyLevel);
+                    partLevel[p] = seated ? 1f : (mutedParts & (1 << p)) != 0 ? 0f : emptyLevel;
                 }
             }
+            waiting = stems;
+            if (waiting && AudioService.BandStemsReady) StartStems(); // 이미 풀려 있으면(음악 플레이어가 듣던 곡) 바로
             Playing = true;
             JustFinished = false;
+        }
+
+        // 지금부터 준비 시간 뒤가 구간 첫 칸이 되게 시계를 맞춘다. 갈래를 푸는 동안은 매 프레임 불러 시계를 세워 둔다.
+        private void SetStartFromNow()
+        {
+            startDsp = AudioSettings.dspTime + leadInSeconds - firstStep * stepSeconds;
+        }
+
+        private void StartStems()
+        {
+            waiting = false;
+            SetStartFromNow();
+            AudioService.ScheduleBandStems(stemKeys, startDsp + firstStep * stepSeconds, 1f, firstStep * stepSeconds, 1f);
+            for (int p = 0; p < BandRules.PartCount; p++) AudioService.SetBandStemVolume(p, partLevel[p]);
         }
 
         /// <summary>공연을 멈춘다(창을 닫거나 화면을 떠날 때). 예약된 음도 지운다.</summary>
@@ -137,6 +155,12 @@ namespace BrambleSong.Village
         private void Update()
         {
             if (!Playing) return;
+            if (waiting)
+            {
+                if (AudioService.BandStemsReady) StartStems();
+                else SetStartFromNow();
+                return;
+            }
             double now = AudioSettings.dspTime;
             double until = now + lookAheadSeconds;
             while (nextToSchedule < notes.Count)

@@ -11,29 +11,29 @@ namespace BrambleSong.Tests
         public void MutingAnEmptyPartSilencesOnlyThatSong()
         {
             var s = new SaveData();
-            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Festival, BandPart.Bass, false, 1f));
-            Assert.IsTrue(BandSongStyleRules.ToggleMute(s, BandSongId.Festival, BandPart.Bass));
-            Assert.AreEqual(0f, BandSongStyleRules.StemLevel(s, BandSongId.Festival, BandPart.Bass, false, 1f));
-            Assert.AreEqual(0.3f, BandSongStyleRules.StemLevel(s, BandSongId.Festival, BandPart.Melody, false, 0.3f), "다른 파트는 그대로");
+            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Bass, false, 1f));
+            Assert.IsTrue(BandSongStyleRules.ToggleMute(s, BandSongId.Village, BandPart.Bass));
+            Assert.AreEqual(0f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Bass, false, 1f));
+            Assert.AreEqual(0.3f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Melody, false, 0.3f), "다른 파트는 그대로");
             Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.MoonLullaby, BandPart.Bass, false, 1f), "다른 곡은 그대로");
-            Assert.IsFalse(BandSongStyleRules.ToggleMute(s, BandSongId.Festival, BandPart.Bass), "다시 누르면 켜짐");
-            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Festival, BandPart.Bass, false, 1f));
+            Assert.IsFalse(BandSongStyleRules.ToggleMute(s, BandSongId.Village, BandPart.Bass), "다시 누르면 켜짐");
+            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Bass, false, 1f));
         }
 
         [Test]
         public void SeatedPartAlwaysPlays()
         {
             var s = new SaveData();
-            BandSongStyleRules.ToggleMute(s, BandSongId.Festival, BandPart.Rhythm);
-            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Festival, BandPart.Rhythm, true, 1f));
+            BandSongStyleRules.ToggleMute(s, BandSongId.Village, BandPart.Rhythm);
+            Assert.AreEqual(1f, BandSongStyleRules.StemLevel(s, BandSongId.Village, BandPart.Rhythm, true, 1f));
         }
 
         [Test]
         public void OnlyOpenScoreSongsCanBeCustomized()
         {
             var s = new SaveData();
-            Assert.IsTrue(BandSongStyleRules.CanCustomize(s, BandSongId.Festival));
-            Assert.IsFalse(BandSongStyleRules.CanCustomize(s, BandSongId.Village), "조합식 곡은 갈래가 없다");
+            Assert.IsFalse(BandSongStyleRules.CanCustomize(s, BandSongId.Festival), "녹음 곡은 열려 있어도 꾸미지 않는다(12-22 사용자 결정)");
+            Assert.IsTrue(BandSongStyleRules.CanCustomize(s, BandSongId.Village), "마을 노래도 완성곡이 되어(12-22) 갈래가 있다");
             Assert.IsFalse(BandSongStyleRules.CanCustomize(s, BandSongId.MoonLullaby), "아직 안 열린 곡");
         }
 
@@ -44,7 +44,7 @@ namespace BrambleSong.Tests
             old.BuildingLevels = new System.Collections.Generic.List<int> { 1, 0, 0, 1, 0, 0 };
             SaveMigrator.Migrate(old);
             Assert.IsNotNull(old.BandSongStyles);
-            Assert.AreEqual(0, BandSongStyleRules.MutedMask(old, BandSongId.Festival));
+            Assert.AreEqual(0, BandSongStyleRules.MutedMask(old, BandSongId.Village));
         }
     }
 }

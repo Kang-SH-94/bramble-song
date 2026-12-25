@@ -38,6 +38,7 @@ namespace BrambleSong.Audio.Editor
             {
                 categoryByFile = new Dictionary<string, SoundCategory>();
                 foreach (var e in SoundBank.All()) categoryByFile[SoundBank.FileName(e.Key)] = e.Category;
+                foreach (var r in SoundBank.Recordings()) categoryByFile[SoundBank.FileName(r.Key)] = r.Category;
             }
             return categoryByFile.TryGetValue(fileName, out category);
         }
@@ -47,9 +48,45 @@ namespace BrambleSong.Audio.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             string expected = VersionText();
             // 녹음 묶음(BandSamples.bytes)이 없을 때도 만든다: 이 파일이 생기기 전에 소리를 만든 PC도 한 번 새로 만들게.
-            if (File.Exists(VersionFile) && File.ReadAllText(VersionFile) == expected && Directory.Exists(OutputFolder) && File.Exists(PackPath)) return;
+            if (File.Exists(VersionFile) && File.ReadAllText(VersionFile) == expected && Directory.Exists(OutputFolder) && File.Exists(PackPath))
+            {
+                ReimportOldBandSettings();
+                return;
+            }
             Debug.Log("[Audio] 소리 파일이 없거나 소리 코드가 바뀌어서 새로 만들어요.");
             Generate();
+        }
+
+        /// <summary>
+        /// 공연 곡의 가져오기 설정이 옛것(풀 때 화면이 멈춤)이면 그 곡만 다시 가져온다.
+        /// 왜 SoundBank.Version을 올리지 않나: 소리 내용은 그대로라 모든 소리를 다시 그릴 까닭이 없다.
+        /// </summary>
+        private static void ReimportOldBandSettings()
+        {
+            var old = new List<AudioImporter>();
+            foreach (var file in Directory.GetFiles(OutputFolder))
+            {
+                SoundCategory category;
+                if (file.EndsWith(".meta") || !TryGetCategory(Path.GetFileNameWithoutExtension(file), out category)) continue;
+                if (category != SoundCategory.BandStem && category != SoundCategory.BandRecording && category != SoundCategory.BandRecordingFine) continue;
+                var importer = AssetImporter.GetAtPath(file.Replace('\\', '/')) as AudioImporter;
+                if (importer != null && !importer.loadInBackground) old.Add(importer);
+            }
+            if (old.Count == 0) return;
+            Debug.Log("[Audio] 공연 곡 " + old.Count + "개의 설정이 바뀌어 다시 가져와요. 한 번만 걸려요.");
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (var importer in old)
+                {
+                    importer.loadInBackground = true; // 나머지 설정은 AudioImportRules가 가져올 때 맞춘다
+                    importer.SaveAndReimport();
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
         }
 
         [MenuItem("Bramble Song/소리 다시 만들기 (Generate Audio)")]
@@ -111,6 +148,7 @@ namespace BrambleSong.Audio.Editor
                     {
                         if (!keep.Contains(Path.GetFileName(file))) AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
                     }
+                    written += CopyRecordings();
                 }
                 finally
                 {
@@ -127,6 +165,34 @@ namespace BrambleSong.Audio.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
+        }
+
+        /// <summary>
+        /// 녹음으로 받은 공연 곡(Assets 밖 SongRecordings)을 결과물 폴더로 복사한다. 새로 쓴 파일 수를 돌려준다.
+        /// 왜 복사하나: 결과물 폴더에 두면 가져오기 설정(AudioImportRules)을 코드가 정하고, PC마다 다른 .meta가 git 변경 목록에 뜨지 않는다.
+        /// </summary>
+        private static int CopyRecordings()
+        {
+            int written = 0;
+            var keep = new HashSet<string>();
+            foreach (var r in SoundBank.Recordings())
+            {
+                string from = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SongRecordings", r.File));
+                string to = OutputFolder + "/" + SoundBank.FileName(r.Key) + Path.GetExtension(r.File);
+                keep.Add(Path.GetFileName(to));
+                if (!File.Exists(from))
+                {
+                    Debug.LogWarning("[Audio] 녹음 곡 파일이 없어요: " + from);
+                    continue;
+                }
+                var data = File.ReadAllBytes(from);
+                if (File.Exists(to) && SameBytes(to, data)) continue;
+                File.WriteAllBytes(to, data);
+                written++;
+            }
+            foreach (var file in Directory.GetFiles(OutputFolder, "*.ogg"))
+                if (!keep.Contains(Path.GetFileName(file))) AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
+            return written;
         }
 
         private static bool SameBytes(string path, byte[] data)

@@ -1,4 +1,4 @@
-// 역할: 노래 테스트(시험용). 타이틀 메뉴에서 열고, 괴물과 기분을 골라 그 달래기 곡을 실제 달래기 창 그대로 연주해 본다.
+// 역할: 노래 테스트(시험용). 타이틀 메뉴에서 열고, 라비 그림 카드에서 이름·사는 곳·기분으로 찾아 그 달래기 곡을 실제 달래기 창 그대로 연주해 본다.
 //       저장·도감·멜·튜토리얼은 건드리지 않는다. 끝나면 등급만 보여 주고 다시 고르는 화면으로 돌아온다.
 // 붙이는 곳: 없음 (TitleScreen이 띄운다). 에디터와 개발 빌드에서만 들어간다 — 출시 빌드에는 파일 내용 전체가 빠진다.
 #if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
@@ -8,23 +8,31 @@ using BrambleSong.Controls;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
 using BrambleSong.Logic.Sound;
+using BrambleSong.Village;
 using UnityEngine;
 
 namespace BrambleSong.UI
 {
-    public sealed class SongTestScreen : MenuScreen, ICalmView
+    public sealed class SongTestScreen : FinderScreen, ICalmView
     {
         private static readonly Mood[] AllMoods = { Mood.Anxious, Mood.Curious, Mood.Angry };
 
-        // 고르는 줄: 괴물 하나에 한 줄, 기분은 ←→로 바꾼다(곡이 있는 기분만).
+        private const int ZoneHeart = ZoneCustom, ZoneMood = ZoneCustom + 1, ZoneGrade = ZoneCustom + 2, ZonePlay = ZoneCustom + 3;
+        private const int TabFavorite = 1, TabRecent = 2;
+        private const int OrderDex = 0, OrderName = 1, OrderEasy = 2, Orders = 3;
+        private const string FavoriteKey = "test.song.favorites", RecentKey = "test.song.recents";
+
+        // 라비 하나에 카드 한 장. 기분은 오른쪽 칸에서 고른다(곡이 있는 기분만).
         private readonly List<MonsterSpec> specs = new List<MonsterSpec>();
         private readonly List<Mood[]> moods = new List<Mood[]>();
         private int[] moodIndex = new int[0];
-        private string[] rowText = new string[0];
-        private UiRect[] rects = new UiRect[0];
-        private int rectsForW, rectsForH;
-        private string title, help, playHelp, lastResult;
-        private string keyNav, keyConfirm, keyBack, actNav, actPlay, actBack, keyGrade, actGrade, gradeText;
+        private readonly List<int> shown = new List<int>(); // specs 번호
+        private readonly List<string> favorites = new List<string>(), recents = new List<string>();
+        private string[] names = new string[0], homes = new string[0];
+        private string[][] words = new string[0][];
+        private readonly string[] moodLabels = new string[3], gradeLabels = new string[3], gradeKeys = new string[3];
+        private string moodTitle, gradeTitle, sideInfo, playHelp, lastResult;
+        private string keyConfirm;
         // 악기 단계(1 나무 4키, 2 전자 6키, 3 신시사이저 8키). 왜: 2·3단계 음색·키를 공방 없이 바로 들어 보게(사용자 "테스트 가능하게").
         private int grade = 1;
         private System.Func<Instrument, int> previousGrade;
@@ -61,13 +69,13 @@ namespace BrambleSong.UI
         // 결과 창이 뜬 뒤 이 시간(초) 동안은 키를 받지 않는다. 마지막 연타가 창을 바로 닫지 않게.
         private const float ResultInputDelay = 0.6f;
 
-        public override int ItemCount { get { return Session != null || resultOpen ? 0 : specs.Count; } }
-
-        public override UiRect ItemRect(int index)
-        {
-            EnsureRects();
-            return rects[index];
-        }
+        protected override bool Resting { get { return Session != null || resultOpen; } }
+        protected override int Count { get { return shown.Count; } }
+        protected override int Columns { get { return 5; } }
+        protected override int CardHeight { get { return 100; } }
+        protected override int SideWidth { get { return 316; } }
+        public override bool DrawsOverPrevious { get { return false; } } // 연주·결과 화면도 이 창이 그린다: 메인 화면이 비치면 안 된다
+        protected override int OrderCount { get { return Orders; } }
 
         public override void OnOpen()
         {
@@ -88,7 +96,8 @@ namespace BrambleSong.UI
                 int start = System.Array.IndexOf(moods[i], specs[i].StartMood);
                 moodIndex[i] = start < 0 ? 0 : start;
             }
-            rowText = new string[specs.Count];
+            TestMarks.Load(FavoriteKey, favorites);
+            TestMarks.Load(RecentKey, recents);
             // 일시정지(타이틀이 깔려 있음) 중에도 달래기 곡과 리듬 키가 돌게 한다. 닫을 때 되돌린다.
             AudioService.SetCalmPlaysWhilePaused(true);
             SetRhythmKeys(true);
@@ -107,6 +116,9 @@ namespace BrambleSong.UI
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
             AudioService.InstrumentVersion = previousGrade;
+            CalmHud.CloseScene(this);
+            PictureCache.ReleaseAll();
+            base.OnClose();
         }
 
         private int GradeOf(Instrument instrument) { return grade; }
@@ -126,69 +138,100 @@ namespace BrambleSong.UI
 
         public override void Refresh()
         {
-            title = Loc.Get("dev.songtest.title");
-            help = Loc.Get("dev.songtest.help");
+            Title = Loc.Get("dev.songtest.menu");
+            Hint = Loc.Get("find.sing.hint");
+            PickLabel = Loc.Get("find.sing.play");
+            moodTitle = Loc.Get("find.sing.mood");
+            gradeTitle = Loc.Get("dev.songtest.instrument");
             playHelp = Loc.Get("dev.songtest.play_help");
-            keyNav = "↑↓ ←→";
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
-            keyBack = GameInput.KeyLabel(GameInput.Cancel);
-            actNav = Loc.Get("dev.songtest.pick");
-            actPlay = Loc.Get("dev.songtest.play");
-            actBack = Loc.Get("action.cancel");
-            keyGrade = GameInput.KeyLabel(GameInput.TabPrev) + "/" + GameInput.KeyLabel(GameInput.TabNext);
-            actGrade = Loc.Get("dev.songtest.grade_pick");
-            GradeText();
-            for (int i = 0; i < specs.Count; i++) RowText(i);
-        }
-
-        private void RowText(int i)
-        {
-            var m = moods[i][moodIndex[i]];
-            var chart = CalmSongBook.Get(specs[i].Id, m);
-            // 고를 때(키를 누를 때)만 만드는 글이라 매 프레임 할당이 아니다.
-            rowText[i] = HintText.MonsterName(specs[i].Id) + "   ◀ " + HintText.MoodName(m) + " ▶   " + Mathf.RoundToInt((float)chart.Bpm) + " BPM";
-        }
-
-        private void GradeText()
-        {
-            gradeText = Loc.Format("dev.songtest.grade", Loc.Get("instrument.grade." + grade), CalmKeyCount);
-        }
-
-        private void EnsureRects()
-        {
-            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            if (rects.Length == specs.Count && w == rectsForW && h == rectsForH) return;
-            rectsForW = w;
-            rectsForH = h;
-            rects = MenuLayout.GridList(w, h, specs.Count, 88); // 위 세 줄(제목·도움말·악기 단계) 아래부터
-        }
-
-        protected override void Step(int index, int direction)
-        {
-            if (index < 0 || index >= specs.Count) return;
-            int n = moods[index].Length;
-            if (n <= 1) { UiAudio.Play(UiSfx.Denied); return; }
-            moodIndex[index] = (moodIndex[index] + direction + n) % n;
-            RowText(index);
-            UiAudio.Play(UiSfx.Move);
-        }
-
-        /// <summary>줄의 ◀·▶(기분)를 누르면 기분을 바꾸고, 나머지 자리를 누르면 노래를 시작한다.</summary>
-        protected override void OnMouseClick(int index, Vector2 logical)
-        {
-            if (index >= 0 && index < specs.Count && index < rowText.Length)
+            TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite_labi"), Loc.Get("find.tab.recent_song") };
+            for (int i = 0; i < gradeLabels.Length; i++)
             {
-                int dir = MenuDraw.ArrowClick(ItemRect(index), rowText[index], TextAnchor.MiddleCenter, logical.x);
-                if (dir != 0) { Step(index, dir); return; }
+                gradeLabels[i] = Loc.Get("instrument.grade." + (i + 1));
+                gradeKeys[i] = BuildingRules.KeyCountFor(i + 1) + Loc.Get("band.keys");
             }
-            base.OnMouseClick(index, logical);
+            names = new string[specs.Count];
+            homes = new string[specs.Count];
+            words = new string[specs.Count][];
+            for (int i = 0; i < specs.Count; i++)
+            {
+                names[i] = HintText.MonsterName(specs[i].Id);
+                homes[i] = LabiPickerScreen.HomeText(specs[i]);
+                var w = new List<string> { names[i], homes[i] };
+                foreach (var m in moods[i]) w.Add(HintText.MoodName(m));
+                words[i] = w.ToArray();
+            }
+            base.Refresh();
         }
 
-        protected override void Activate(int index)
+        protected override void Refilter()
         {
-            if (index < 0 || index >= specs.Count) return;
+            shown.Clear();
+            if (TabIndex == TabRecent)
+            {
+                // 최근 묶음은 마지막에 친 순서 그대로
+                foreach (var id in recents)
+                    for (int i = 0; i < specs.Count; i++) if (specs[i].Id == id && SongFinderRules.MatchesAny(words[i], Query)) shown.Add(i);
+            }
+            else
+            {
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    if (TabIndex == TabFavorite && !favorites.Contains(specs[i].Id)) continue;
+                    if (SongFinderRules.MatchesAny(words[i], Query)) shown.Add(i);
+                }
+                if (OrderIndex == OrderName) shown.Sort((a, b) => string.CompareOrdinal(names[a], names[b]));
+                else if (OrderIndex == OrderEasy) shown.Sort((a, b) => specs[a].Grade != specs[b].Grade ? specs[a].Grade.CompareTo(specs[b].Grade) : a.CompareTo(b));
+            }
+            OrderLabel = Loc.Get(OrderIndex == OrderName ? "find.order.name" : OrderIndex == OrderEasy ? "find.order.easy" : "find.order.dex");
+            EmptyText = Loc.Get(Query.Length > 0 ? "find.none" : "find.none_group");
+        }
+
+        private bool HasLabi { get { return Picked >= 0 && Picked < shown.Count; } }
+
+        protected override void OnPickedChanged()
+        {
+            if (!HasLabi) return;
+            int at = shown[Picked];
+            for (int i = 0; i < moods[at].Length; i++) moodLabels[i] = HintText.MoodName(moods[at][i]);
+            var chart = CalmSongBook.Get(specs[at].Id, moods[at][moodIndex[at]]);
+            sideInfo = (homes[at].Length > 0 ? homes[at] + " · " : "") + Mathf.RoundToInt((float)chart.Bpm) + " BPM";
+        }
+
+        protected override void Confirm()
+        {
+            if (!HasLabi) { UiAudio.Play(UiSfx.Denied); return; }
+            int at = shown[Picked];
             UiAudio.Play(UiSfx.Confirm);
-            StartPlaying(specs[index], moods[index][moodIndex[index]]);
+            TestMarks.AddRecent(recents, specs[at].Id);
+            TestMarks.Save(RecentKey, recents);
+            SetTyping(false); // 연주하는 동안 리듬 키가 입력기에서 글자로 조합되지 않게
+            StartPlaying(specs[at], moods[at][moodIndex[at]]);
+        }
+
+        protected override void OnZone(int kind, int index)
+        {
+            switch (kind)
+            {
+                case ZoneHeart:
+                    string id = specs[index].Id;
+                    if (!favorites.Remove(id)) favorites.Add(id);
+                    TestMarks.Save(FavoriteKey, favorites);
+                    UiAudio.Play(UiSfx.Change);
+                    if (TabIndex == TabFavorite) Reload();
+                    break;
+                case ZoneMood:
+                    moodIndex[shown[Picked]] = index;
+                    UiAudio.Play(UiSfx.Change);
+                    OnPickedChanged();
+                    break;
+                case ZoneGrade:
+                    grade = index + 1;
+                    UiAudio.Play(UiSfx.Change);
+                    break;
+                case ZonePlay: Confirm(); break;
+            }
         }
 
         // ---------- 연주 ----------
@@ -242,20 +285,13 @@ namespace BrambleSong.UI
                     || (mouse != null && mouse.leftButton.wasPressedThisFrame))
                 {
                     resultOpen = false;
+                    SetTyping(true);
                     UiAudio.Play(UiSfx.Back);
                 }
                 return;
             }
             if (Session == null)
             {
-                int d = GameInput.TabNext.WasPressedThisFrame() ? 1 : GameInput.TabPrev.WasPressedThisFrame() ? -1 : 0;
-                if (d != 0)
-                {
-                    grade = (grade - 1 + d + 3) % 3 + 1;
-                    GradeText();
-                    UiAudio.Play(UiSfx.Move);
-                    return;
-                }
                 base.Tick();
                 return;
             }
@@ -265,6 +301,7 @@ namespace BrambleSong.UI
                 lastResult = Loc.Get("dev.songtest.stopped");
                 timing.End("stopped");
                 StopPlaying();
+                SetTyping(true);
                 return;
             }
             double now = CalmNow;
@@ -345,19 +382,9 @@ namespace BrambleSong.UI
             var s = Session;
             timing.End(success ? "success" : "failed");
             var rank = CalmGrade.Rank(s.PerfectCount, s.GoodCount, s.MissCount);
-            lastResult = Loc.Format(success ? "dev.songtest.result" : "dev.songtest.failed",
-                HintText.MonsterName(CalmSpec.Id), rank, s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
             // 끝 소리도 실제 달래기처럼 곡의 음으로(성공 = 끝 화음, 실패 = 내려가는 세 음).
             bool sung = success ? voice.PlayCadence(s, CalmNow) : voice.PlaySigh(s, CalmNow);
             if (!sung) UiAudio.Play(success ? UiSfx.Confirm : UiSfx.Denied);
-            // 누른 때가 박보다 얼마나 일찍·늦게였는지 한 줄 더(기록 파일 요약과 같은 값). 왜: 소리 맞춤이 맞는지 바로 느끼게.
-            var t = timing.LastSummary;
-            if (t != null && t.Count >= 4)
-            {
-                int ms = (int)System.Math.Round(t.MedianMs);
-                string dir = System.Math.Abs(ms) <= CalmTimingLog.TightMs ? Loc.Get("dev.songtest.on_time") : Loc.Get(ms > 0 ? "dev.songtest.late" : "dev.songtest.early");
-                lastResult += "\n" + Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
-            }
             OpenResult(success, s, rank);
             // 실패·끝 처리 뒤에는 비워진 상태를 다시 쓰지 않는다(작업 규칙 2번).
             StopPlaying(false);
@@ -384,12 +411,7 @@ namespace BrambleSong.UI
                 resultTiming = Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
             }
             resultContinue = Loc.Get("dev.songtest.panel_continue");
-        }
-
-        protected override void Back()
-        {
-            UiAudio.Play(UiSfx.Back);
-            Root.Pop(this);
+            lastResult = HintText.MonsterName(CalmSpec.Id) + " · " + resultHeadline + " · " + resultRank; // 고르는 화면 오른쪽 칸에 남긴다
         }
 
         // ---------- 그리기 ----------
@@ -397,39 +419,71 @@ namespace BrambleSong.UI
         public override void Draw()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            TitleBackdrop.Draw(w, h);
-            MenuDraw.Backdrop(MenuDraw.BackdropColor);
             if (Session != null)
             {
+                GladeGui.BackAlone(0.5f);
                 var view = GameRoot.Instance != null && GameRoot.Instance.View != null ? GameRoot.Instance.View.ScreenRect : new Rect(0, 0, Screen.width, Screen.height);
                 CalmHud.DrawCalmView(this, view, Hud.UiScale);
-                MenuDraw.Text(new UiRect(0, 8, w, 20), playHelp, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+                // 새 테이밍창은 오른쪽 위에 Esc 안내가 따로 있다(밝은 풍경 위 흐린 글은 안 읽힌다)
+                if (!CalmHud.UsesScene(this)) MenuDraw.Text(new UiRect(0, 8, w, 20), playHelp, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
                 return;
             }
 
-            if (resultOpen) { DrawResult(w, h); return; }
+            if (resultOpen) { GladeGui.BackAlone(0.72f); DrawResult(w, h); return; }
 
-            EnsureRects();
-            MenuDraw.Text(new UiRect(0, 16, w, 28), title, MenuDraw.Style(2, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            MenuDraw.Text(new UiRect(0, 44, w, 20), help, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
-            MenuDraw.Text(new UiRect(0, 64, w, 20), gradeText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
-            for (int i = 0; i < specs.Count; i++)
-                MenuDraw.Item(rects[i], rowText[i], i == Selected, true, TextAnchor.MiddleCenter);
-            if (lastResult != null && rects.Length > 0)
+            DrawFinder();
+        }
+
+        protected override void DrawCard(UiRect r, int index, bool picked)
+        {
+            int at = shown[index];
+            GladeGui.Paper(r, picked);
+            var pic = GladeGui.Mount(CardPicture(r));
+            GladeGui.LabiScene(pic, specs[at].Id, false);
+            Line(new UiRect(r.X + 6, r.Bottom - 38, r.W - 12, 16), names[at], UiSkin.Text);
+            Line(new UiRect(r.X + 6, r.Bottom - 23, r.W - 12, 16), StarTexts[specs[at].Grade], UiSkin.Accent);
+            HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), favorites.Contains(specs[at].Id), ZoneHeart, at);
+        }
+
+        private static readonly string[] StarTexts = { "", "★", "★★", "★★★", "★★★★", "★★★★★", "★★★★★★" };
+
+        protected override void DrawSide(UiRect r)
+        {
+            if (!HasLabi) return;
+            int at = shown[Picked];
+            int x = r.X, w = r.W, y = r.Y, picH = Mathf.Min(230, r.H - 226);
+            var pic = GladeGui.Mount(new UiRect(x, y, w, picH));
+            GladeGui.LabiScene(pic, specs[at].Id, true);
+            HeartButton(new UiRect(pic.Right - 23, pic.Y + 3, 20, 20), favorites.Contains(specs[at].Id), ZoneHeart, at);
+            y += picH + 4;
+            int stars = TextWidth(StarTexts[specs[at].Grade]) + 2;
+            GladeGui.Big(new UiRect(x, y, w - stars - 6, 26), names[at], 20, UiSkin.Text);
+            Line(new UiRect(x + w - stars, y + 2, stars, 22), StarTexts[specs[at].Grade], UiSkin.Accent, TextAnchor.MiddleRight);
+            y += 26;
+            Line(new UiRect(x, y, w, 16), sideInfo, UiSkin.Dim, TextAnchor.MiddleLeft);
+            y += 20;
+            GladeGui.Head(x, y, w, moodTitle);
+            y += GladeGui.HeadH + 3;
+            int n = moods[at].Length, bw = (w - 4 * (n - 1)) / n;
+            for (int i = 0; i < n; i++)
+                ZoneButton(new UiRect(x + i * (bw + 4), y, bw, 24), moodLabels[i], i == moodIndex[at] ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneMood, i);
+            y += 28;
+            GladeGui.Head(x, y, w, gradeTitle);
+            y += GladeGui.HeadH + 3;
+            bw = (w - 8) / 3;
+            for (int i = 0; i < gradeLabels.Length; i++)
             {
-                // 여러 열로 놓이면 마지막 칸이 맨 아래가 아니니, 가장 아래 칸 밑에 결과를 쓴다.
-                int bottom = 0;
-                for (int i = 0; i < rects.Length; i++) bottom = Mathf.Max(bottom, rects[i].Bottom);
-                MenuDraw.Wrapped(new UiRect(w / 2 - 300, bottom + 10, 600, 56), lastResult, MenuDraw.AccentText);
+                // 두 줄: 이름과 키 수를 한 줄에 쓰면 일본어 "신시사이저"가 너무 작아진다
+                var c = new UiRect(x + i * (bw + 4), y, bw, 36);
+                GladeGui.Chip(c, null, i == grade - 1);
+                Line(new UiRect(c.X + 4, c.Y + 2, c.W - 8, 16), gradeLabels[i], UiSkin.Text);
+                Line(new UiRect(c.X + 4, c.Y + 18, c.W - 8, 15), gradeKeys[i], UiSkin.Accent);
+                AddZone(c, ZoneGrade, i);
             }
-
-            var bar = MenuLayout.BottomBar(w, h);
-            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyGrade, actGrade) + MenuDraw.KeyHintWidth(keyConfirm, actPlay) + MenuDraw.KeyHintWidth(keyBack, actBack);
-            int x = bar.X + (bar.W - total) / 2;
-            x = MenuDraw.KeyHint(x, bar.Y, keyNav, actNav);
-            x = MenuDraw.KeyHint(x, bar.Y, keyGrade, actGrade);
-            x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actPlay);
-            MenuDraw.KeyHint(x, bar.Y, keyBack, actBack);
+            y += 38;
+            var go = new UiRect(x, r.Bottom - 40, w, 40);
+            if (lastResult != null) Line(new UiRect(x, y, w, 16), lastResult, UiSkin.Text);
+            GoButton(go, PickLabel, true, ZonePlay);
         }
 
         /// <summary>

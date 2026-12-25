@@ -14,11 +14,16 @@ namespace BrambleSong.Village
     {
         // 논리 픽셀 배치(내용 칸 너비 592 기준). 글 칸 너비는 tools/fonts/check_text_widths.py 표와 맞춘다.
         private const float TopH = 22;
+        // 남녀 목동 대기 그림 키. 매 프레임 문자열을 합치지 않게 목동 그림이 바뀔 때만 만든다 (작업 규칙 1번).
+        private string idleBase, idleKey0, idleKey1;
         private const float PortraitW = 176;
         private const float RowH = 68;
         private const float ChipH = 48;
         private const float ButtonW = 160;
         private const float Gap = 4;
+        private static readonly float[] SwatchShades = { 0.62f, 0.82f, 1f, 1.14f };
+        // 옷장 큰 모습: 눈을 깜빡이는 사이와 감고 있는 시간(초)
+        private const float BlinkEvery = 3.6f, BlinkFor = 0.14f;
         /// <summary>탭 내용 높이(논리 픽셀).</summary>
         public const float Height = 4 + TopH + 4 + 3 * RowH + 2 * Gap + 6 + 24 + 4;
 
@@ -49,6 +54,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < trying.Length; i++) trying[i] = -1;
             pickedPart = null;
             OutfitSprites.DropPreview();
+            OutfitTintSprites.DropPortrait();
         }
 
         private int Shown(SaveData save, int part)
@@ -74,7 +80,7 @@ namespace BrambleSong.Village
             ownedText = VillageText.Get("wardrobe.owned", "가짐");
             priceText = WardrobeRules.Price.ToString();
             partNames[0] = VillageText.Get("wardrobe.part.hat", "모자");
-            partNames[1] = VillageText.Get("wardrobe.part.scarf", "목도리 · 모자 띠");
+            partNames[1] = VillageText.Get("wardrobe.part.scarf", "목도리");
             partNames[2] = VillageText.Get("wardrobe.part.shirt", "웃옷");
             for (int p = 0; p < WardrobeRules.PartCount; p++)
                 for (int c = 0; c < WardrobeRules.ColorsPerPart; c++)
@@ -85,10 +91,7 @@ namespace BrambleSong.Village
                     statusTexts[p, c] = WardrobeRules.Worn(save, part) == c ? wearingText : owned[p, c] ? ownedText : priceText;
                     if (swatches[p, c] == null)
                     {
-                        var ramp = WardrobeRules.Ramps[p][c];
-                        var sw = new Color32[ramp.Length];
-                        for (int k = 0; k < ramp.Length; k++) if (!OutfitSprites.PaletteColor(ramp[k], out sw[k])) sw[k] = new Color32(128, 128, 128, 255);
-                        swatches[p, c] = sw;
+                        swatches[p, c] = Swatch(p, c);
                     }
                 }
             canBuy = pickedPart.HasValue && WardrobeRules.CanBuy(save, pickedPart.Value, trying[(int)pickedPart.Value]);
@@ -98,6 +101,26 @@ namespace BrambleSong.Village
             bool previewing = false;
             for (int p = 0; p < WardrobeRules.PartCount; p++) previewing |= trying[p] >= 0 && trying[p] != WardrobeRules.Worn(save, (OutfitPart)p);
             captionText = previewing ? VillageText.Get("wardrobe.caption.try", "입혀 보는 중") : VillageText.Get("wardrobe.caption.now", "지금 내 모습");
+        }
+
+        // 색 견본(어두운 → 밝은). 새 목동이면 실제로 입혀지는 색을 보여 준다: 옛 픽셀 색 사다리를 그대로 두면 견본과 옷 색이 달라 보인다.
+        private static Color32[] Swatch(int part, int color)
+        {
+            Color32 worn;
+            if (OutfitTint.Enabled && NewArtRules.ShepherdEnabled && OutfitTintSprites.TargetColor(part, color, out worn))
+            {
+                var shades = new Color32[SwatchShades.Length];
+                for (int k = 0; k < shades.Length; k++)
+                {
+                    byte r = worn.r, g = worn.g, b = worn.b;
+                    shades[k] = new Color32((byte)Mathf.Min(255, r * SwatchShades[k]), (byte)Mathf.Min(255, g * SwatchShades[k]), (byte)Mathf.Min(255, b * SwatchShades[k]), 255);
+                }
+                return shades;
+            }
+            var ramp = WardrobeRules.Ramps[part][color];
+            var sw = new Color32[ramp.Length];
+            for (int k = 0; k < ramp.Length; k++) if (!OutfitSprites.PaletteColor(ramp[k], out sw[k])) sw[k] = new Color32(128, 128, 128, 255);
+            return sw;
         }
 
         public void Draw(Rect r, VillageContext ctx)
@@ -112,16 +135,21 @@ namespace BrambleSong.Village
             VillageGui.Label(new Rect(cx + 6 * s, y, x0 + w - cx - 6 * s, TopH * s), hintText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             y += (TopH + 4) * s;
 
-            // 왼쪽: 큰 모습(입혀 보는 색). 대기 2장을 천천히 번갈아 숨 쉬게 한다.
+            // 왼쪽: 큰 모습(입혀 보는 색). 새 목동은 가끔 눈을 깜빡이고, 옛 픽셀 목동은 대기 2장을 번갈아 숨 쉬게 한다.
             float bodyH = 3 * RowH + 2 * Gap;
             var portrait = new Rect(x0, y, PortraitW * s, bodyH * s);
             VillageGui.Card(portrait);
             var art = new Rect(portrait.x + 8 * s, portrait.y + 8 * s, portrait.width - 16 * s, portrait.height - 34 * s);
             VillageGui.Well(art);
-            int frame = (int)(Time.unscaledTime * 2f) % 2;
-            string key = frame == 0 ? "player.idle.0" : "player.idle.1";
-            var sp = OutfitSprites.Preview(key, Shown(save, 0), Shown(save, 1), Shown(save, 2)) ?? SpriteRegistry.Get(key);
-            VillageGui.IconSprite(new Rect(art.x + 4 * s, art.y + 4 * s, art.width - 8 * s, art.height - 8 * s), sp, 8);
+            var figure = new Rect(art.x + 4 * s, art.y + 4 * s, art.width - 8 * s, art.height - 8 * s);
+            var big = OutfitTintSprites.Portrait(ShepherdArt.Base == ShepherdLookRules.FemaleBase, Shown(save, 0), Shown(save, 1), Shown(save, 2));
+            if (big != null) DrawPortrait(figure, big);
+            else
+            {
+                string key = IdleKey((int)(Time.unscaledTime * 2f) % 2);
+                var sp = OutfitSprites.Preview(key, Shown(save, 0), Shown(save, 1), Shown(save, 2)) ?? SpriteRegistry.Get(key);
+                VillageGui.IconSprite(figure, sp, 8);
+            }
             VillageGui.Label(new Rect(portrait.x + 8 * s, portrait.yMax - 24 * s, portrait.width - 16 * s, 18 * s), captionText, VillageGui.BodySize, TextAnchor.MiddleCenter, true, VillageGui.Gold);
 
             // 오른쪽: 부위마다 한 칸(이름 + 색 칸 다섯)
@@ -212,6 +240,23 @@ namespace BrambleSong.Village
             stamp = int.MinValue;
             ctx.Commit();
             OutfitSprites.NotifyChanged();
+        }
+
+        private static void DrawPortrait(Rect box, Texture2D tex)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float w = tex.width / (float)OutfitTintSprites.PortraitFrames;
+            float k = Mathf.Min(box.width / w, box.height / tex.height);
+            var dst = new Rect(Mathf.Round(box.center.x - w * k / 2f), Mathf.Round(box.yMax - tex.height * k), Mathf.Round(w * k), Mathf.Round(tex.height * k));
+            int frame = Time.unscaledTime % BlinkEvery < BlinkFor ? 1 : 0;
+            GUI.DrawTextureWithTexCoords(dst, tex, new Rect(frame / (float)OutfitTintSprites.PortraitFrames, 0f, 1f / OutfitTintSprites.PortraitFrames, 1f));
+        }
+
+        private string IdleKey(int frame)
+        {
+            string look = ShepherdArt.Base;
+            if (look != idleBase) { idleBase = look; idleKey0 = look + ".idle.0"; idleKey1 = look + ".idle.1"; }
+            return frame == 0 ? idleKey0 : idleKey1;
         }
     }
 }

@@ -18,11 +18,23 @@ namespace BrambleSong
         {
             var root = new GameObject("World").transform;
             root.SetParent(parent, false);
-            BuildGround(root, habitat);
-            // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
-            if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
+            // 새 화풍 서식지 구역: 미리 구운 바닥 한 장(길·숲·물·울타리·꽃까지). 그림이 없으면 옛 방식으로 칠한다.
+            var bakedKey = NewArtRules.BakedHabitatZoneKey(habitat.Id, habitat.Map != null, habitat.Zone);
+            bool baked = bakedKey != null && GladeBackdrop.Create(root, bakedKey);
+            bool grove = habitat.Map != null && StarGroveRules.IsGroveZone(habitat.Zone);
+            if (!baked)
+            {
+                BuildGround(root, habitat);
+                // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
+                if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
+            }
             foreach (var p in layout.Props)
             {
+                // 구운 바닥에는 벽 칸의 숲·덤불(샘가·늪·동굴은 트인 땅을 막는 무더기까지)이 이미 있다: 나머지만 따로 놓는다.
+                if (baked && grove && !NewArtRules.DrawPropOverBakedGrove()) continue;
+                if (baked && !NewArtRules.DrawPropOverBakedHabitat(habitat.Id, habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall, p.Blocks)) continue;
+                if (baked && !p.Blocks && NewArtRules.SkipLooseProp(habitat.Id, p.Kind == PropKind.Reed,
+                        NextToPath(habitat.Map, p.At.X, p.At.Y), NearSpot(habitat, p.At.X, p.At.Y))) continue;
                 string part;
                 switch (p.Kind)
                 {
@@ -37,6 +49,21 @@ namespace BrambleSong
             // 나가는 길 표시(이정표·가로등·옛 출구 그림)는 HabitatExits가 놓는다.
         }
 
+        // 이 칸이나 상하좌우 옆 칸이 길인지(둑길 끝에 버섯이 걸치지 않게)
+        private static bool NextToPath(ZoneMap map, int x, int y)
+        {
+            return map.At(x, y) == ZoneTerrain.Path || map.At(x + 1, y) == ZoneTerrain.Path || map.At(x - 1, y) == ZoneTerrain.Path
+                || map.At(x, y + 1) == ZoneTerrain.Path || map.At(x, y - 1) == ZoneTerrain.Path;
+        }
+
+        // 뒤지기 자리 1칸 안인지(덤불·물풀 그림과 겹치지 않게)
+        private static bool NearSpot(HabitatSpec habitat, int x, int y)
+        {
+            foreach (var s in habitat.Spots)
+                if (System.Math.Abs(s.X - x) <= 1 && System.Math.Abs(s.Y - y) <= 1) return true;
+            return false;
+        }
+
         private static void BuildGround(Transform root, HabitatSpec habitat)
         {
             // 큰 바닥 한 장(타일 반복) + 군데군데 무늬 조각. 무늬는 씨앗으로 정해서 들를 때마다 같다.
@@ -44,6 +71,12 @@ namespace BrambleSong
             go.transform.SetParent(root, false);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = SpriteRegistry.Get(Key(habitat.Id, "ground"));
+            // 새 화풍 숲속 빈터: 붓질 잔디 질감(128px, 이음새 없음)을 깐다.
+            if (NewArtRules.GladeEnabled && habitat.Id == HabitatId.Glade)
+            {
+                var grass = NewArtSprites.TextureSprite("glade_grass");
+                if (grass != null) sr.sprite = grass;
+            }
             // 바닥 한 장이 (0,0)~(Width,Height)를 덮게, 그림의 피벗 위치에 맞춰 놓는다.
             var pn = new Vector2(0.5f, 0.5f);
             if (sr.sprite != null && sr.sprite.rect.width > 0)

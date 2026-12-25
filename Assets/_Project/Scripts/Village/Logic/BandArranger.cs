@@ -22,6 +22,8 @@ namespace BrambleSong.Logic
         /// <summary>true면 악기 음이 아니라 장식 소리(CalmTone: 베이스·허밍)로 울린다. 무대 반주(BandHouseBand)가 쓴다.</summary>
         public bool IsCue;
         public CalmTone CueTone;
+        /// <summary>노래를 따라가는 악보(BandScore.Guide)의 음이면 난이도 단계 + 1, 아니면 0.</summary>
+        public int Guide;
     }
 
     public static class BandArranger

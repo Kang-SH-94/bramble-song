@@ -114,7 +114,10 @@ namespace BrambleSong.Village
             for (int i = 0; i < CraftMaterials.Count; i++)
                 if (ShowsMaterial(save, i)) cx = VillageGui.ChipBox(cx, area.y + 12 * s, 20 * s, VillageGui.MaterialIcon((CraftMaterial)i), resourceTexts[i + 1]);
 
-            VillageGui.Label(new Rect(tx, area.y + 10 * s, stripLeft - tx - 8 * s, 26 * s), Title, VillageGui.TitleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
+            // 긴 이름(영어 "Instrument Workshop")은 재료 칸과 겹치지 않게 한 단계 작은 글씨로.
+            float titleW = stripLeft - tx - 8 * s;
+            int titleSize = VillageGui.TextWidth(Title, VillageGui.TitleSize, true) <= titleW ? VillageGui.TitleSize : VillageGui.BodySize + 2;
+            VillageGui.Label(new Rect(tx, area.y + 10 * s, titleW, 26 * s), Title, titleSize, TextAnchor.MiddleLeft, true, VillageGui.Gold);
             if (HeaderBuilding.HasValue)
             {
                 float px = VillageGui.Pips(tx + 2 * s, area.y + 44 * s, save.LevelOf(HeaderBuilding.Value), BuildingRules.MaxLevel);

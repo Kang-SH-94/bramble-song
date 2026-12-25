@@ -17,6 +17,8 @@ namespace BrambleSong.Logic.Sound
         Ambience = 5,     // 환경음(바람, 물): Vorbis
         Jingle = 6,       // 짧은 곡(친해짐, 하루 끝): Vorbis
         BandStem = 7,     // 공연 완성곡의 파트 갈래: Vorbis, 공연 직전에 풀어 두고 끝나면 내린다(박을 정확히)
+        BandRecording = 8, // 녹음으로 받은 공연 곡(노래 포함): 갈래와 같고 음질만 더 높다. 코드로 그리지 않고 SongRecordings에서 복사한다
+        BandRecordingFine = 9, // 조용한 부분이 긴 녹음 곡: BandRecording과 같고 음질을 더 높인다(BandScore.FineSound)
     }
 
     public sealed class SoundEntry
@@ -31,10 +33,18 @@ namespace BrambleSong.Logic.Sound
         }
     }
 
+    /// <summary>녹음으로 받은 소리 하나: 소리 키, SongRecordings 폴더의 파일 이름, 종류(압축 방식).</summary>
+    public struct SoundRecording
+    {
+        public string Key;
+        public string File;
+        public SoundCategory Category;
+    }
+
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 27;
+        public const int Version = 49;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -49,7 +59,26 @@ namespace BrambleSong.Logic.Sound
                 foreach (char c in e.Key) { h ^= c; h *= 16777619; }
                 h ^= '|'; h *= 16777619;
             }
+            foreach (var r in Recordings())
+            {
+                foreach (char c in r.Key) { h ^= c; h *= 16777619; }
+                h ^= '|'; h *= 16777619;
+            }
             return h;
+        }
+
+        /// <summary>
+        /// 녹음으로 받은 공연 곡과 마을 배경음악. 코드로 그리는 소리(All)와 따로 둔다.
+        /// 녹음 파일을 같은 이름으로 바꾸면 Version을 올린다.
+        /// </summary>
+        public static IEnumerable<SoundRecording> Recordings()
+        {
+            foreach (var score in BrambleSong.Logic.BandScoreBook.All())
+                if (score.IsRecording) yield return new SoundRecording { Key = score.StemKeys[0], File = score.RecordingFile, Category = score.FineSound ? SoundCategory.BandRecordingFine : SoundCategory.BandRecording };
+            if (BrambleSong.Logic.BandScoreBook.UseRecordedSongs)
+                yield return new SoundRecording { Key = SoundKeys.MusicVillage, File = BrambleSong.Logic.BandScoreBook.VillageLoopFile, Category = SoundCategory.Music };
+            var calls = BrambleSong.Logic.CallRules.Recordings;
+            for (int i = 0; i < calls.GetLength(0); i++) yield return new SoundRecording { Key = calls[i, 0], File = calls[i, 1], Category = SoundCategory.Music };
         }
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>
@@ -125,6 +154,9 @@ namespace BrambleSong.Logic.Sound
             foreach (var e in AmbienceBook.Entries()) yield return e;
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
             {
+                if (score.IsRecording) continue; // 녹음 곡은 Recordings()
+                // 폭풍 추격 연주곡은 언어 버전이 들어오면 어디서도 틀지 않는다(BandSongVersions.Ensure가 늘 버전으로 바꾼다). 용량을 아끼려고 만들지 않는다.
+                if (score == BrambleSong.Logic.BandScoreBook.Get(BrambleSong.Logic.BandSongId.StormChase) && BrambleSong.Logic.BandSongVersions.Ready.Count > 0) continue;
                 foreach (var part in BrambleSong.Logic.BandScoreBook.StemParts)
                 {
                     var sc = score;

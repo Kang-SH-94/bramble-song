@@ -23,6 +23,8 @@ namespace BrambleSong.Tests
         {
             var save = new SaveData { Coins = 500 };
             foreach (CraftMaterial m in System.Enum.GetValues(typeof(CraftMaterial))) save.AddMaterial(m, 50);
+            // 12-21: 악기 단계 값에 목장 부품이 든다(목장 일).
+            foreach (RanchPart p in System.Enum.GetValues(typeof(RanchPart))) RanchWorkRules.AddPart(save, p, 50);
             // 12-17 규칙 변경: 악기 등급은 공방 단계 대신 목동 레벨로 연다(2등급 Lv5, 3등급 Lv9). 공방은 있어야 한다.
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.UpgradeInstrumentGrade(save, Instrument.Flute));
             save.SetLevel(BuildingId.Workshop, 1);

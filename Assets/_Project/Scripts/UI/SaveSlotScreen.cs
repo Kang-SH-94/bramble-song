@@ -20,6 +20,8 @@ namespace BrambleSong.UI
         private const int BadgePad = 6;
 
         private readonly Mode mode;
+        /// <summary>놀이 중(일시정지 메뉴)에서 연 불러오기. 지금 진행이 사라지므로 한 번 더 눌러야 불러오고, 타이틀이 아니라 메뉴 멈춤으로 연다.</summary>
+        private readonly bool inGame;
         private readonly int count;
         private readonly int firstSlot;
         private readonly ConfirmTwice confirm = new ConfirmTwice();
@@ -37,9 +39,13 @@ namespace BrambleSong.UI
         private UiRect[] rects = new UiRect[0];
         private int rectsForW, rectsForH;
 
-        public SaveSlotScreen(Mode mode)
+        public SaveSlotScreen(Mode mode) : this(mode, false) { }
+
+        /// <summary>inGame = 일시정지 메뉴에서 연 불러오기(사용자 테스트 12-20 "게임 중에 저장은 있는데 불러오기가 없어").</summary>
+        public SaveSlotScreen(Mode mode, bool inGame)
         {
             this.mode = mode;
+            this.inGame = inGame;
             // 불러오기는 자동 칸(0)부터 6칸, 저장하기는 직접 칸(1~5)만. 자동 칸은 손으로 저장하지 않는다.
             firstSlot = mode == Mode.Load ? SaveSlotRules.AutoSlot : 1;
             count = mode == Mode.Load ? SaveSlotRules.TotalCount : SaveSlotRules.ManualCount;
@@ -52,7 +58,7 @@ namespace BrambleSong.UI
 
         /// <summary>타이틀 위에도, 일시정지 메뉴 위에도 그 화면을 흐리게 깔고 뜬다.</summary>
         public override bool DrawsOverPrevious { get { return true; } }
-        public override PauseReason PausesFor { get { return mode == Mode.Load ? PauseReason.Title : PauseReason.Menu; } }
+        public override PauseReason PausesFor { get { return mode == Mode.Load && !inGame ? PauseReason.Title : PauseReason.Menu; } }
         public override int ItemCount { get { return count; } }
 
         private int SlotOf(int index) { return firstSlot + index; }
@@ -73,7 +79,7 @@ namespace BrambleSong.UI
         public override void Refresh()
         {
             title = Loc.Get(mode == Mode.Load ? "save.title_load" : "save.title_save");
-            overwriteText = Loc.Get("save.overwrite_confirm");
+            overwriteText = Loc.Get(mode == Mode.Load ? "save.load_confirm" : "save.overwrite_confirm");
             failText = Loc.Get("save.failed");
             autoNote = Loc.Get("save.auto_note");
             doneText = doneSlot >= 0 ? Loc.Format("save.done", doneSlot) : null;
@@ -142,6 +148,8 @@ namespace BrambleSong.UI
             if (mode == Mode.Load)
             {
                 if (!filled[index]) { UiAudio.Play(UiSfx.Denied); return; }
+                // 놀이 중에 불러오면 마지막 저장 뒤 진행이 사라지므로 한 번 더 눌러야 한다(되돌릴 수 없는 일).
+                if (inGame && !confirm.Press(index, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); return; }
                 UiAudio.Play(UiSfx.Confirm);
                 // 타이틀과 이 화면을 모두 닫고 그 저장의 마을부터 이어 한다.
                 Root.CloseAll();
@@ -222,7 +230,7 @@ namespace BrambleSong.UI
             }
             else
             {
-                MenuDraw.Text(top, names[i], nameStyle, selected && enabled ? MenuDraw.AccentText : MenuDraw.TextColor);
+                MenuDraw.Text(top, names[i], nameStyle, MenuDraw.TextColor);
             }
             if (times[i].Length > 0) MenuDraw.Text(top, times[i], timeStyle, MenuDraw.DimTextColor);
             MenuDraw.Text(bottom, summaries[i], nameStyle, filled[i] ? MenuDraw.TextColor : MenuDraw.DimTextColor);

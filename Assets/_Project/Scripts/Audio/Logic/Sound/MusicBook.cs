@@ -13,9 +13,13 @@ namespace BrambleSong.Logic.Sound
             yield return Music(SoundKeys.MusicTitle, Title);
             yield return Music(SoundKeys.MusicOptions, Options);
             yield return Music(SoundKeys.MusicTutorial, Tutorial);
-            yield return Music(SoundKeys.MusicVillageSmall, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageSmall, 1));
-            yield return Music(SoundKeys.MusicVillage, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillage, 2));
-            yield return Music(SoundKeys.MusicVillageFull, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageFull, 3));
+            // 마을 곡은 녹음(SoundBank.Recordings)을 쓴다. 스위치를 끄면 마을 크기마다 파트가 다른 예전 세 곡으로 돌아간다.
+            if (!BrambleSong.Logic.BandScoreBook.UseRecordedSongs)
+            {
+                yield return Music(SoundKeys.MusicVillageSmall, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageSmall, 1));
+                yield return Music(SoundKeys.MusicVillage, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillage, 2));
+                yield return Music(SoundKeys.MusicVillageFull, () => BrambleSong.Logic.BandScoreBook.VillageLoop(SoundKeys.MusicVillageFull, 3));
+            }
             yield return Music(SoundKeys.MusicMap, Map);
             yield return Music(SoundKeys.MusicGlade, Glade);
             yield return Music(SoundKeys.MusicSpring, Spring);

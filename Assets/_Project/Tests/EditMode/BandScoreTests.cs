@@ -38,10 +38,10 @@ namespace BrambleSong.Tests
             foreach (var p in BandScoreBook.StemParts)
             {
                 Assert.IsTrue(sc.Parts.ContainsKey(p), p.ToString());
-                Assert.IsFalse(string.IsNullOrEmpty(sc.StemKeys[(int)p]), p.ToString());
+                Assert.IsFalse(string.IsNullOrEmpty(sc.StemKeys[sc.StemIndex((int)p)]), p.ToString());
             }
             var song = BandSongBook.Get(BandSongId.Festival);
-            Assert.AreEqual(32, song.Bars);
+            Assert.AreEqual(48, song.Bars, "녹음판은 가·나를 한 번 더 한다");
             Assert.AreEqual(sc.Song.Bpm, song.Bpm);
             Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, "공연 길이 = 갈래 길이");
         }
@@ -113,6 +113,38 @@ namespace BrambleSong.Tests
                 foreach (var n in p.Notes) Assert.Less(n.Beat, 64, "되풀이 길이 안");
         }
 
+        /// <summary>
+        /// 녹음 곡 악보의 마디 첫 박이 노래의 첫 박과 같다. 화음(베이스)은 대개 마디 첫 박에서 바뀌므로, 다른 박에서 더 자주 바뀌면 마디가 밀린 것이다.
+        /// "별보다 크게"가 한 박 밀려 노트의 센 박이 노래와 어긋난 버그(12-22).
+        /// </summary>
+        [TestCase(BandSongId.LouderStars)]
+        [TestCase(BandSongId.UnsentLetter)]
+        [TestCase(BandSongId.MorningStar)]
+        [TestCase(BandSongId.RoundSong)]
+        [TestCase(BandSongId.AcornHideSeek)]
+        [TestCase(BandSongId.FirstStage)]
+        [TestCase(BandSongId.FluteMedley)]
+        [TestCase(BandSongId.HarpMedley)]
+        [TestCase(BandSongId.DawnRush)]
+        [TestCase(BandSongId.RainyTeahouse)]
+        [TestCase(BandSongId.StormChaseKorean)]
+        [TestCase(BandSongId.StormChaseJapanese)]
+        [TestCase(BandSongId.StormChaseChinese)]
+        [TestCase(BandSongId.StormChaseEnglish)]
+        public void RecordedSongBarsStartOnTheDownbeat(BandSongId id)
+        {
+            var changes = new int[4];
+            int before = -1;
+            foreach (var n in BandScoreBook.Get(id).Parts[BandPart.Bass][0].Notes)
+            {
+                int pitch = (int)n.Midi % 12;
+                if (before >= 0 && pitch != before) changes[(int)System.Math.Floor(n.Beat + 1e-6) % 4]++;
+                before = pitch;
+            }
+            string counts = id + ": 박마다 베이스가 바뀐 횟수 " + string.Join(", ", changes);
+            for (int beat = 1; beat < 4; beat++) Assert.Greater(changes[0], changes[beat], counts);
+        }
+
         /// <summary>새 완성곡 셋(12-16)도 다섯 파트·갈래 키·곡 표 길이가 맞고, 쉬움이 순하며 모든 난이도에 칠 거리가 있다.</summary>
         [Test]
         public void EveryScoreSongIsCompleteAndPlayable()
@@ -121,7 +153,8 @@ namespace BrambleSong.Tests
             foreach (var p in BandScoreBook.StemParts) members.Add(new MonsterInstance { SpeciesId = FirstSpeciesOf(p) });
             foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse,
                                        BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo,
-                                       BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme })
+                                       BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme,
+                                       BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.LouderStars, BandSongId.UnsentLetter, BandSongId.MorningStar, BandSongId.FluteMedley, BandSongId.HarpMedley })
             {
                 var sc = BandScoreBook.Get(id);
                 Assert.IsNotNull(sc, id.ToString());
@@ -135,7 +168,9 @@ namespace BrambleSong.Tests
                 if (combo.HasValue) open.FoundCombos.Add((int)combo.Value);
                 var special = BandSongUnlocks.SpecialFor(id, BandSongUnlocks.Special);
                 if (special != null) open.FoundSpecialCombos.Add(special.Id);
-                Assert.IsTrue(combo.HasValue || special != null || id == BandSongId.Festival, id + ": 마을 축제 말고는 궁합으로 열린다");
+                bool quest = BandSongUnlocks.NeedsQuest(id); // 폭풍 추격·별보다 크게는 퀘스트로 열린다(12-22)
+                if (quest) open.FoundSpecialCombos.Add(BandSongUnlocks.QuestIdFor(id));
+                Assert.IsTrue(combo.HasValue || special != null || quest || id == BandSongId.Festival, id + ": 마을 축제 말고는 궁합이나 퀘스트로 열린다");
                 Assert.IsTrue(BandSongBook.IsUnlocked(open, id), id + ": 궁합을 찾으면 열림");
                 var notes = new List<BandNote>();
                 BandScoreBook.ToNotes(sc, members, notes);
@@ -150,6 +185,28 @@ namespace BrambleSong.Tests
                     if (d == 0) foreach (var c in chart) Assert.AreEqual(0, c.HoldSteps, 1e-9, id + " 쉬움은 롱노트 없음");
                 }
             }
+        }
+
+        /// <summary>공연곡은 마을 축제쯤 되어야 한다(사용자 12-22: 20초 남짓한 곡은 너무 짧다). 다시 쓴 곡이 다시 짧아지지 않게 지킨다.</summary>
+        [Test]
+        public void LengthenedSongsAreAtLeastAsLongAsFestival()
+        {
+            // 기준은 사용자가 말한 때의 마을 축제(33마디, 76초). 녹음판은 더 길어져 기준으로 쓰지 않는다.
+            var old = BandScoreBook.VillageFair().Song;
+            double fair = old.LengthBeats * old.SecondsPerBeat;
+            foreach (var id in new[] { BandSongId.Village, BandSongId.Wind, BandSongId.Echo, BandSongId.StormChase,
+                                       BandSongId.Plenty, BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh })
+            {
+                Assert.GreaterOrEqual(Seconds(id), fair, id.ToString());
+                var sc = BandScoreBook.Get(id);
+                Assert.AreEqual(BandArranger.TotalSteps(BandSongBook.Get(id)) / 2.0, sc.Song.LengthBeats, 1e-6, id + ": 공연 길이 = 갈래 길이");
+            }
+        }
+
+        private static double Seconds(BandSongId id)
+        {
+            var song = BandScoreBook.Get(id).Song;
+            return song.LengthBeats * song.SecondsPerBeat;
         }
 
         private static string FirstSpeciesOf(BandPart part)

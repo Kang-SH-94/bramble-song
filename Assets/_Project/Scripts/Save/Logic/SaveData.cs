@@ -171,6 +171,8 @@ namespace BrambleSong.Logic
         public int ShepherdExp;
         /// <summary>목동 레벨 형식 버전. 0 = 레벨이 생기기 전 저장이라 진행으로 경험치를 어림해 채운다(InitFromProgress).</summary>
         public int ShepherdVersion;
+        /// <summary>목동 남녀(ShepherdGender 숫자). 새로 시작할 때 고른다. 옛 저장은 이 칸이 없어 0(남자)으로 읽힌다.</summary>
+        public int ShepherdGender;
         /// <summary>열린 것으로 적어 둔 서식지(HabitatId 숫자, 숲속 빈터 빼고). 한 번 열리면 닫히지 않는다.</summary>
         public List<int> OpenHabitats = new List<int>();
         /// <summary>
@@ -215,6 +217,12 @@ namespace BrambleSong.Logic
         public int OutfitShirt;
         /// <summary>옷장이 생기기 전 받은 수집 기록의 실타래를 채웠는지(WardrobeRules.InitFromProgress). 0 = 아직.</summary>
         public int WardrobeVersion;
+        /// <summary>멜로 산 리듬 화면 테두리(RhythmFrame 숫자). 퀘스트로 받는 것은 퀘스트 칸을 보므로 적지 않는다. 비어 있으면 Migrate가 채운다.</summary>
+        public List<int> OwnedFrames = new List<int>();
+        /// <summary>두른 테두리(RhythmFrame 숫자, 0 = 오페라 극장). 버전을 올리지 않는 덧붙임 칸.</summary>
+        public int FrameWorn;
+        /// <summary>퀘스트로 받았다고 알린 테두리(RhythmFrameRules.TakeNews). 같은 알림을 두 번 띄우지 않는다.</summary>
+        public List<int> FramesTold = new List<int>();
         /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
         public List<int> NeighborHearts = new List<int>();
         /// <summary>들은 이웃 사연(NeighborRules.StoryIndex: 이웃 번호 × 3 + 사연 번호). 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
@@ -246,6 +254,46 @@ namespace BrambleSong.Logic
         /// <summary>관측 노트를 미루에게 전했다(별빛 숲 이야기 끝).</summary>
         public bool StarNoteGiven;
 
+        // ---- 폭풍매 퀘스트(StormQuestRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false·0·null로 읽힌다. ----
+        /// <summary>소소에게서 폭풍 속에서 노래하는 새 소문을 들었다.</summary>
+        public bool StormRumorHeard;
+        /// <summary>폭풍매 깃털을 주운 서식지(HabitatId 숫자).</summary>
+        public List<int> StormFeathers = new List<int>();
+        /// <summary>폭풍 방울을 만들었다(폭풍이 오는 날과 자리를 알려 준다).</summary>
+        public bool StormBellMade;
+        /// <summary>폭풍 날짜를 세기 시작한 날(방울을 만든 날, 테이밍한 뒤에는 테이밍한 날).</summary>
+        public int StormFirstDay;
+        /// <summary>마지막으로 폭풍 공연을 끝까지 한 날. 그날은 폭풍이 다시 오지 않는다.</summary>
+        public int StormTriedDay;
+        /// <summary>폭풍 공연으로 폭풍매를 테이밍했다(퀘스트 끝).</summary>
+        public bool StormHawkTamed;
+
+        // ---- 나래와 버섯고슴도치 퀘스트(NaraeSongRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 false·0·null로 읽힌다. ----
+        /// <summary>다온에게서 밤마다 언덕에서 노랫소리가 들린다는 소문을 들었다.</summary>
+        public bool NaraeRumorHeard;
+        /// <summary>언덕에서 가락을 되불러 주어 나래가 나왔다.</summary>
+        public bool NaraeMet;
+        /// <summary>나래와 버섯고슴도치가 친구가 된 날(0 = 아직).</summary>
+        public int NaraeFriendDay;
+        /// <summary>나래의 노래를 들어 준 이웃(NeighborId 숫자).</summary>
+        public List<int> NaraeAudience = new List<int>();
+        /// <summary>첫 관객(다온) 앞에서 부른 날(0 = 아직). 나머지 이웃은 다음 날부터 부른다.</summary>
+        public int NaraeFirstSongDay;
+        /// <summary>마지막 무대 장면이 나왔다(퀘스트 끝, 별보다 크게 해금).</summary>
+        public bool NaraeSongSeen;
+
+        // ---- 부치지 못한 편지 퀘스트(UnsentLetterRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0(아직 시작 안 함)으로 읽힌다. ----
+        /// <summary>어디까지 왔는지(LetterStep 숫자).</summary>
+        public int LetterStep;
+        /// <summary>소소와 헤어진 날, 끝난 뒤에는 마친 날. 다음 날·며칠 뒤를 이것으로 잰다.</summary>
+        public int LetterDay;
+
+        // ---- 이야기 수첩(StoryJournalRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 빈 값으로 읽힌다. ----
+        /// <summary>화면 구석에 띄운 이야기 번호 글자. 비어 있으면 진행 중인 첫 이야기, "-"면 띄우지 않음.</summary>
+        public string JournalPin = string.Empty;
+        /// <summary>수첩에서 읽은 단계("storm:2"). 지금 단계가 여기 없으면 "새 단서"로 보인다.</summary>
+        public List<string> JournalSeen = new List<string>();
+
         // ---- 하모니 밴드(BandRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 값으로 채운다. ----
         /// <summary>무대 자리마다 선 라비 Id(0 = 빈 자리). 길이는 BandRules.MaxSeats.</summary>
         public List<int> BandSeats = new List<int>();
@@ -261,14 +309,17 @@ namespace BrambleSong.Logic
         public List<BandRecord> BandRecords = new List<BandRecord>();
         /// <summary>마지막으로 고른 공연 난이도(BandDifficulty 숫자).</summary>
         public int BandDifficultyPick = 1;
+        /// <summary>공연 키 수(BandChart.KeyPicks): 0 = 난이도대로, 4·6·8 = 그 키 수로 고정. 노트 양은 난이도가 정한다. 덧붙임 칸(옛 저장은 0).</summary>
+        public int BandKeyPick;
+        /// <summary>공연 노트가 내려오는 속도(%, BandNoteSpeed.Steps). 노래 빠르기와는 상관없다. 덧붙임 칸(옛 저장은 보통 100).</summary>
+        public int BandNoteSpeed = BrambleSong.Logic.BandNoteSpeed.Normal;
         /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
-        /// <summary>연습실 구간(마디, 1부터)·빠르기 번호(BandPractice.Speeds)·반복.</summary>
+        /// <summary>연습실 구간(마디, 1부터)·반복.</summary>
         public int BandPracticeFrom = 1;
         public int BandPracticeTo = 2;
-        public int BandPracticeSpeed = BandPractice.DefaultSpeedIndex;
         public bool BandPracticeLoop = true;
         /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
         public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();
@@ -280,10 +331,31 @@ namespace BrambleSong.Logic
         public List<int> FoundSpecialCombos = new List<int>();
         /// <summary>열린 완성곡 꾸미기(곡마다 끈 무대 반주 파트, BandSongStyleRules). 덧붙임 칸.</summary>
         public List<BandSongStyle> BandSongStyles = new List<BandSongStyle>();
+        /// <summary>노래 언어 버전이 있는 곡의 열린 버전과 고른 버전(BandSongVersions). 덧붙임 칸.</summary>
+        public List<BandSongVersionState> BandSongVersions = new List<BandSongVersionState>();
+        /// <summary>하트를 누른 공연 곡(BandSongId 숫자, SongFinderRules). 덧붙임 칸.</summary>
+        public List<int> BandFavorites = new List<int>();
+        /// <summary>최근에 친 공연 곡(BandSongId 숫자, 방금 친 곡이 앞). 덧붙임 칸.</summary>
+        public List<int> BandRecents = new List<int>();
+        /// <summary>음악 플레이어 재생 목록(BandSongId 숫자, 언어 버전은 버전 번호). 비어 있으면 가진 노래를 모두 튼다. 덧붙임 칸.</summary>
+        public List<int> PlayerSongs = new List<int>();
+        /// <summary>음악 플레이어 재생 방식(PlayerMode 숫자)과 위쪽 칸 모습(PlayerView 숫자). 덧붙임 칸.</summary>
+        public int PlayerMode, PlayerView;
         /// <summary>동료가 연주에 신난 날(CompanionMusicRules). 동료마다 하루 한 번만 신나게 막는다. 덧붙임 칸.</summary>
         public int CompanionExcitedDay;
         /// <summary>CompanionExcitedDay에 신난 동료 Id. 날이 바뀌면 비운다. 덧붙임 칸.</summary>
         public List<int> CompanionExcitedIds = new List<int>();
+        // ── 목장 일(RanchWorkRules). 모두 덧붙임 칸: 옛 저장은 비어 있게 읽히고 Migrate가 null만 채운다 ──
+        /// <summary>노래 기운(0~RanchWorkRules.EnergyCap). 테이밍·덤불·공연·저녁 연주로 차고 작업대가 쓴다.</summary>
+        public int SongEnergy;
+        /// <summary>고른 부름 가락(CallSong.Id). 비었거나 없는 이름이면 그 악기의 첫 가락.</summary>
+        public string CallSong = "";
+        /// <summary>창고의 부품 수(RanchPart 숫자 자리).</summary>
+        public List<int> RanchParts = new List<int>();
+        /// <summary>지어 둔 작업대.</summary>
+        public List<RanchStation> RanchStations = new List<RanchStation>();
+        /// <summary>오늘 아침 먹이를 못 먹어 일을 쉬는 라비 Id.</summary>
+        public List<int> RanchHungryIds = new List<int>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -359,6 +431,8 @@ namespace BrambleSong.Logic
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.OwnedOutfits == null) data.OwnedOutfits = new List<int>();
+            if (data.OwnedFrames == null) data.OwnedFrames = new List<int>();
+            if (data.FramesTold == null) data.FramesTold = new List<int>();
             if (data.OwnedTools == null) data.OwnedTools = new List<int>();
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.HeardNeighborStories == null) data.HeardNeighborStories = new List<int>();
@@ -370,13 +444,28 @@ namespace BrambleSong.Logic
             if (data.BandSeats == null) data.BandSeats = new List<int>();
             if (data.FoundCombos == null) data.FoundCombos = new List<int>();
             if (data.JamHints == null) data.JamHints = new List<JamHint>();
+            if (data.NaraeAudience == null) data.NaraeAudience = new List<int>();
+            if (data.StormFeathers == null) data.StormFeathers = new List<int>();
+            if (data.JournalSeen == null) data.JournalSeen = new List<string>();
             if (data.FoundSpecialCombos == null) data.FoundSpecialCombos = new List<int>();
             if (data.BandSongStyles == null) data.BandSongStyles = new List<BandSongStyle>();
+            if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();
+            if (data.BandFavorites == null) data.BandFavorites = new List<int>();
+            if (data.BandRecents == null) data.BandRecents = new List<int>();
+            if (data.PlayerSongs == null) data.PlayerSongs = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();
+            // 노래 빠르기를 바꾸던 기능을 없앴다: 단계별 기록은 하나로 모으고, 없앤 도전 "빠르게"는 끈다.
+            BrambleSong.Logic.BandRecords.MergeOldTempos(data.BandRecords);
+            data.BandModifierPick = BandModifiers.KeepAvailable(data.BandModifierPick);
+            BandWeeklyRules.ReplaceRemovedModifier(data.BandWeekly);
             if (data.BandBoard == null) data.BandBoard = new List<BandBoardEntry>();
             if (data.CompanionExcitedIds == null) data.CompanionExcitedIds = new List<int>();
             if (data.OpenHabitats == null) data.OpenHabitats = new List<int>();
             if (data.ZoneMemories == null) data.ZoneMemories = new List<ZoneMemory>();
+            if (data.RanchParts == null) data.RanchParts = new List<int>();
+            if (data.RanchStations == null) data.RanchStations = new List<RanchStation>();
+            if (data.RanchHungryIds == null) data.RanchHungryIds = new List<int>();
+            if (data.SongEnergy < 0) data.SongEnergy = 0;
             // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
             ShepherdLevelRules.InitFromProgress(data);
             // 옷장이 생기기 전 저장: 이미 받은 수집 기록의 실타래를 한 번만 채운다.

@@ -1,5 +1,6 @@
 // 역할: 구역 땅 그림 한 장(흙길·둑길·징검돌·물·숲 그늘)을 구역 땅 지도(ZoneMap)로 칠해 바닥 위에 깐다.
 // 붙이는 곳: 서식지 "World" 아래 "Terrain" 오브젝트(HabitatWorld.Build가 만든다). 화면이 지워질 때 텍스처도 지운다.
+// 새 화풍 숲속 빈터는 흙길·숲 그늘을 질감 그림(NewArtSprites)에서 따 온다(NewArtRules.GladeEnabled).
 // 왜: 길과 물은 구역마다 모양이 달라 타일 그림 몇 장으로는 이음매가 어색하다. 들어올 때 한 번만 칠하고(약 10ms),
 //     매 프레임에는 아무것도 하지 않는다(작업 규칙 1번). 크기 1024×576이라 텍스처 상한(2048) 안이다.
 using BrambleSong.Logic;
@@ -37,11 +38,19 @@ namespace BrambleSong
             var map = habitat.Map;
             // 세계 그림판(두 배 해상도)과 같은 칸으로 칠한다: 가장자리 선·잔물결·잔돌이 1배 그림보다 곱다.
             // 64×36칸 × 32 = 2048×1152, 아틀라스 상한(2048) 안이다.
-            int ppu = Units.RenderPixelsPerUnit;
+            int ppu = Units.ArtPixelsPerUnit; // 칠하는 격자는 1칸 32px(두 배 그림판이어도 그대로: 텍스처가 2048을 넘지 않게)
             int w = ZoneMap.W * ppu, h = ZoneMap.H * ppu;
             texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[w * h];
             bool cave = habitat.Id == HabitatId.Cave;
+            // 새 화풍(숲속 빈터): 흙길·숲 그늘을 질감 그림에서 따 오고, 가장자리를 들쭉날쭉 부드럽게 한다.
+            Color32[] dirt = null, shade = null;
+            if (NewArtRules.GladeEnabled && habitat.Id == HabitatId.Glade)
+            {
+                var dt = NewArtSprites.Texture("glade_dirt");
+                var st = NewArtSprites.Texture("glade_shade");
+                if (dt != null && st != null) { dirt = dt.GetPixels32(); shade = st.GetPixels32(); }
+            }
             for (int cy = 0; cy < ZoneMap.H; cy++)
                 for (int cx = 0; cx < ZoneMap.W; cx++)
                 {
@@ -57,7 +66,10 @@ namespace BrambleSong
                             // 이 픽셀이 칸 가장자리에서 옆 칸(다른 땅)과 닿는지: 가장자리 한 줄을 진하게.
                             bool edge = (x == 0 && map.At(cx - 1, cy) != t) || (x == ppu - 1 && map.At(cx + 1, cy) != t)
                                 || (y == 0 && map.At(cx, cy - 1) != t) || (y == ppu - 1 && map.At(cx, cy + 1) != t);
-                            px[gy * w + gx] = Color(t, habitat.Id, cave, nearWater, edge, x, y, n);
+                            if (dirt != null && t != ZoneTerrain.Water)
+                                px[gy * w + gx] = NewGladeColor(map, t, cx, cy, x, y, gx, gy, ppu, n, dirt, shade);
+                            else
+                                px[gy * w + gx] = Color(t, habitat.Id, cave, nearWater, edge, x, y, n);
                         }
                 }
             texture.SetPixels32(px);
@@ -104,6 +116,29 @@ namespace BrambleSong
                     if (id == HabitatId.Swamp && n % 5 == 0) return G0;
                     return n % 4 == 0 ? G2 : G1;
             }
+        }
+
+        private const int TexSize = 128; // 땅 질감 그림 한 변(이음새 없이 반복)
+
+        /// <summary>
+        /// 새 화풍 숲속 빈터의 길·숲 그늘 한 픽셀. 다른 땅과 닿는 변까지의 거리가 들쭉날쭉한 띠(2~5픽셀)보다 가까우면 비워
+        /// 바닥 잔디가 보이게 하고, 그다음 2픽셀은 진한 테로 칠한다. 칸 모양 그대로 네모난 길이 보이지 않게(작업 규칙 10번).
+        /// </summary>
+        private static Color32 NewGladeColor(ZoneMap map, ZoneTerrain t, int cx, int cy, int x, int y, int gx, int gy, int ppu, uint n, Color32[] dirt, Color32[] shade)
+        {
+            int d = ppu;
+            if (map.At(cx - 1, cy) != t && x < d) d = x;
+            if (map.At(cx + 1, cy) != t && ppu - 1 - x < d) d = ppu - 1 - x;
+            if (map.At(cx, cy - 1) != t && y < d) d = y;
+            if (map.At(cx, cy + 1) != t && ppu - 1 - y < d) d = ppu - 1 - y;
+            // 띠 두께는 두 칸 단위로 천천히 바뀌게(픽셀마다 바뀌면 가장자리가 자글거린다).
+            int band = 2 + (int)(Hash(gx >> 2, gy >> 2) % 4);
+            if (d < band) return new Color32(0, 0, 0, 0);
+            var src = t == ZoneTerrain.Path ? dirt : shade;
+            var c = src[(gy % TexSize) * TexSize + (gx % TexSize)];
+            if (t == ZoneTerrain.Path && d < band + 2)
+                return new Color32((byte)(c.r * 4 / 5), (byte)(c.g * 4 / 5), (byte)(c.b * 4 / 5), 255);
+            return c;
         }
 
         private static uint Hash(int x, int y)

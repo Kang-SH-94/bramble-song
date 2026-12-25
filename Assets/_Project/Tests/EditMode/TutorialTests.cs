@@ -23,6 +23,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HelpCardWaitsUntilOtherScreensClose()
+        {
+            // 새로 시작하면 환영 카드가 도입 그림 장면을 덮어, 이야기가 카드 뒤에 나오던 버그.
+            var t = Fresh();
+            var card = t.Current(TutorialScreen.Village);
+            Assert.IsFalse(TutorialFlow.CardMayOpen(card, true));
+            Assert.IsTrue(TutorialFlow.CardMayOpen(card, false));
+            t.DismissCard();
+            Assert.IsFalse(TutorialFlow.CardMayOpen(t.Current(TutorialScreen.Village), false)); // 짧은 안내 줄은 카드로 열지 않는다
+        }
+
+        [Test]
         public void FullHappyPath()
         {
             var t = Fresh();
@@ -267,11 +279,11 @@ namespace BrambleSong.Tests
         [Test]
         public void HiddenBushCardShowsOnce()
         {
-            // 숨은 덤불 곁에 처음 오면 부르는 법(좋아하는 악기, 박에 맞춰 이어 불기)을 한 번 알려 준다(사용자 요청).
+            // 숨은 덤불 곁에 처음 오면 부르는 법(좋아하는 악기, 누르고 있기)을 한 번 알려 준다(사용자 요청).
             var t = Fresh();
             t.Skip();
             Assert.IsTrue(t.OnSignal(TutorialSignal.HiddenBushSeen));
-            Assert.AreEqual("tutorial.once.hidden", t.Current(TutorialScreen.Habitat).TextKey);
+            Assert.AreEqual(CallRules.Enabled ? "tutorial.once.call" : "tutorial.once.hidden", t.Current(TutorialScreen.Habitat).TextKey);
             t.DismissCard();
             Assert.IsFalse(t.OnSignal(TutorialSignal.HiddenBushSeen));
         }

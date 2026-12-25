@@ -41,6 +41,8 @@ namespace BrambleSong.Logic
         RanchZonesOpened = 25, // 목장이 2레벨이 되어 새 구역(물·그늘)이 열린 뒤 목장 창을 봤다. 처음 한 번 "구역" 도움말 카드
         BossMet = 26,          // 흔적 우두머리 보스전이 처음 열렸다(1단계 몸짓 대답 앞). 처음 한 번 보스전 도움말 카드
         BossConcertReady = 27, // 보스전 1단계를 넘겨 2단계 공연을 기다린다. 처음 한 번 2단계 도움말 카드
+        TraceFound = 28,       // 흔적 덤불에서 라비 흔적을 처음 읽었다. 처음 한 번 흔적 도움말(시간대·날씨 조건)
+        ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 처음 한 번 시간 도움말(구역 이동 = 시간대 하나)
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -83,6 +85,8 @@ namespace BrambleSong.Logic
         RanchZones = 21, // 목장을 처음 2레벨로 올렸을 때: 구역이 무엇인지(사용자 12-17 "구역이 열린다는 게 뭐야" → "처음 업그레이드할 때 도움말")
         BossDuel = 22,    // 흔적 우두머리를 처음 만났을 때: 기세·합주 게이지·동료 스킬(사용자 12-18 "보스전 튜토리얼은 넣어놨어?" → 넣기)
         BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
+        TraceIntro = 24,  // 흔적을 처음 읽었을 때: 흔적은 언제·어떤 날씨에 나오는지 단서(12-20 친구 테스트: 안개 조건을 몰라 하루를 헛보냄)
+        TimeIntro = 25,   // 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -139,6 +143,13 @@ namespace BrambleSong.Logic
         }
 
         public bool IsDone { get { return Data.Stage == TutorialStage.Done; } }
+
+        /// <summary>
+        /// 튜토리얼 판에서 돌의 노래를 아직 못 배웠다(HabitatUnlockRules.StoneSongPending, TutorialDirector가 매 프레임 넣는다).
+        /// 켜져 있으면 "마을로 돌아가기" 단계가 돌 찾기 안내로 바뀌고, 마을에 가도 단계를 넘기지 않아 다음 서식지에서 다시 안내한다.
+        /// 왜: 테이밍 뒤 바로 마을로 가라고 해서 돌을 안 배우고 돌아갔고, 샘가 조건을 채울 길을 몰랐다(사용자 테스트 12-20).
+        /// </summary>
+        public bool StonePending;
         public float Meter01 { get { return meter; } }
 
         /// <summary>지금 보여 줄 안내.</summary>
@@ -172,9 +183,14 @@ namespace BrambleSong.Logic
                 case TutorialStage.Move: return Hint("tutorial.move", "Move", TutorialScreen.Habitat, meter / MoveSeconds);
                 case TutorialStage.Sneak: return Hint("tutorial.sneak", "Sneak", TutorialScreen.Habitat, meter / SneakSeconds);
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
-                case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
+                case TutorialStage.Probe:
+                    if (CallRules.Enabled) return Hint("tutorial.call", "Cheer", TutorialScreen.Habitat);
+                    return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
-                case TutorialStage.ReturnHome: return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
+                case TutorialStage.ReturnHome:
+                    // 돌의 노래를 아직 못 배웠으면 돌아가기 전에 노래하는 돌부터 찾게 한다(돌은 빈터에 꼭 놓인다, VisitContext.NeedStoneSong).
+                    if (StonePending) return Hint("tutorial.find_stone", "Interact", TutorialScreen.Habitat);
+                    return Hint("tutorial.return_home", null, TutorialScreen.Habitat); // 아래 출구는 서식지에만 있다(지도 결과 창 뒤에 남던 버그)
                 case TutorialStage.Companion: return Hint("tutorial.companion", "Interact", TutorialScreen.Village);
                 default: return default(TutorialPrompt);
             }
@@ -190,7 +206,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.HerdIntro: return Card("tutorial.once.herd", "Sneak", TutorialScreen.Other);
                 case TutorialOnce.SongUse: return Card("tutorial.once.song", null, TutorialScreen.Other);
                 case TutorialOnce.PoleIntro: return Card("tutorial.once.pole", null, TutorialScreen.Other);
-                case TutorialOnce.HiddenListen: return Card("tutorial.once.hidden", null, TutorialScreen.Other);
+                case TutorialOnce.HiddenListen: return Card(CallRules.Enabled ? "tutorial.once.call" : "tutorial.once.hidden", null, TutorialScreen.Other);
                 case TutorialOnce.CompanionIntro: return Card("tutorial.once.companion", "Cheer", TutorialScreen.Other);
                 case TutorialOnce.WorkshopIntro: return Card("tutorial.once.b_workshop", null, TutorialScreen.Other);
                 case TutorialOnce.RanchIntro: return Card("tutorial.once.b_ranch", null, TutorialScreen.Other);
@@ -203,8 +219,29 @@ namespace BrambleSong.Logic
                 case TutorialOnce.RanchZones: return Card("tutorial.once.ranch_zones", null, TutorialScreen.Other);
                 case TutorialOnce.BossDuel: return Card("tutorial.once.boss", "Cheer", TutorialScreen.Other); // 동료 스킬 = 응원 키
                 case TutorialOnce.BossConcert: return Card("tutorial.once.boss_concert", "Cheer", TutorialScreen.Other); // 동료 솔로 = 응원 키
+                case TutorialOnce.TraceIntro: return Card("tutorial.once.trace", null, TutorialScreen.Other);
+                case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
+        }
+
+        /// <summary>설명 카드를 지금 띄워도 되는지. 이야기 장면·메뉴 같은 다른 창이 떠 있으면(카드 자신 포함) 닫힐 때까지 기다린다.</summary>
+        public static bool CardMayOpen(TutorialPrompt prompt, bool anyScreenOpen)
+        {
+            return prompt.Kind == PromptKind.Card && !anyScreenOpen;
+        }
+
+        /// <summary>한 번 카드의 안내(글 키·키 행동). 도움말 다시 보기(TutorialHelpBook)가 본 카드를 다시 띄울 때 쓴다.</summary>
+        public static TutorialPrompt CardFor(TutorialOnce once)
+        {
+            return OnceCard(once);
+        }
+
+        /// <summary>순서 단계의 설명 카드(환영 카드 등). 카드가 아닌 단계면 빈 값.</summary>
+        public static TutorialPrompt StageCardFor(TutorialStage stage)
+        {
+            var p = new TutorialFlow(null).StagePrompt(stage);
+            return p.Kind == PromptKind.Card ? p : default(TutorialPrompt);
         }
 
         /// <summary>
@@ -267,6 +304,8 @@ namespace BrambleSong.Logic
             if (screen == TutorialScreen.Map && s == TutorialStage.GoToMap) return Advance();
             if (screen == TutorialScreen.Habitat && (s == TutorialStage.GoToMap || s == TutorialStage.PickHabitat)) return JumpTo(TutorialStage.Move);
             // 서식지 단계 도중 마을로 돌아오면 다음에 서식지에 갔을 때 이어서 가르친다. 다 배웠으면 동료 단계.
+            // 돌의 노래를 못 배운 채 마을에 오면(동료는 이미 있음) 단계를 그대로 둬 다음 서식지에서 돌 찾기 안내를 다시 띄운다.
+            if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome && StonePending && Data.CompanionJoined) return false;
             if (screen == TutorialScreen.Village && s == TutorialStage.ReturnHome) return Data.CompanionJoined ? JumpTo(TutorialStage.Done) : Advance();
             return false;
         }
@@ -315,6 +354,8 @@ namespace BrambleSong.Logic
                 case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);
                 case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossDuel);
                 case TutorialSignal.BossConcertReady: return ShowOnce(TutorialOnce.BossConcert);
+                case TutorialSignal.TraceFound: return ShowOnce(TutorialOnce.TraceIntro);
+                case TutorialSignal.ZoneTraveled: return ShowOnce(TutorialOnce.TimeIntro);
             }
             var s = Data.Stage;
             switch (signal)

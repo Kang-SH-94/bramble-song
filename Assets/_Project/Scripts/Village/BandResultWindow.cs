@@ -42,8 +42,8 @@ namespace BrambleSong.Village
         // 이번에 연 결과 창에서 "누른 때·흔들림" 도움말을 이미 알렸는지(OnGUI마다 알리지 않게).
         private bool timingCardAsked;
 
-        private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
-        private static readonly Color HoldColor = new Color32(160, 200, 230, 255);
+        private static readonly Color ComboColor = new Color32(184, 92, 24, 255);
+        private static readonly Color HoldColor = new Color32(52, 104, 140, 255);
         private static readonly Color StampFill = new Color32(60, 48, 34, 255);
 
         private void Open(BandConcert concert, string songLine)
@@ -73,7 +73,7 @@ namespace BrambleSong.Village
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
             seatKeys.Clear();
-            seatKeys.Add("player");
+            seatKeys.Add(ShepherdArt.Base);
             for (int i = 0; i < concert.Members.Count && i < BandRules.MaxSeats; i++)
                 seatKeys.Add("monster." + concert.Members[i].SpeciesId + (concert.Members[i].IsVariant ? ".variant" : ""));
         }
@@ -164,7 +164,7 @@ namespace BrambleSong.Village
                 var bs = Hud.Style(11, TextAnchor.MiddleCenter);
                 float bw = Mathf.Min(sec.width - 16 * s, Hud.TextWidth(badge, bs) + 14 * s);
                 var br = new Rect(Mathf.Round(sec.center.x - bw / 2), baseY + 18 * s, bw, 18 * s);
-                UiSkin.Fill(br, UiSkin.Accent);
+                UiSkin.Fill(br, UiSkin.AccentFill);
                 UiSkin.Label(br, badge, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨
                 ResultFx.Sparkle(br.x - 6 * s, br.y + 4 * s, s, t, 0.3f);
                 ResultFx.Sparkle(br.xMax + 6 * s, br.yMax - 4 * s, s, t, 1.4f);

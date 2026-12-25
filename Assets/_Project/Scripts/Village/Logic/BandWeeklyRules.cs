@@ -69,11 +69,19 @@ namespace BrambleSong.Logic
             return w;
         }
 
+        /// <summary>옛 저장의 이번 주 의뢰가 없앤 도전("빠르게")을 요구하면 깰 수 없으므로 "노트 숨김"으로 바꾼다.</summary>
+        public static void ReplaceRemovedModifier(BandWeeklyData w)
+        {
+            if (w == null || (BandWeeklyCondition)w.Condition != BandWeeklyCondition.WithModifier) return;
+            if (BandModifiers.KeepAvailable(w.Param) == 0) w.Param = (int)BandModifier.Hidden;
+        }
+
         /// <summary>이 결과가 이번 주 의뢰를 만족하는지(곡·난이도·조건). 실패한 판(놓치면 끝)은 아니다.</summary>
         public static bool Satisfies(BandWeeklyData w, BandResult result, IList<MonsterInstance> members, IList<BandCombo> combos)
         {
             if (w == null || result.Failed) return false;
-            if ((int)result.Song != w.Song || (int)result.Difficulty != w.Difficulty) return false;
+            if ((int)BandSongVersions.BaseOf(result.Song) != w.Song || // 의뢰는 바탕 곡으로 나온다: 어느 언어 버전으로 깨도 된다
+                 (int)result.Difficulty != w.Difficulty) return false;
             switch ((BandWeeklyCondition)w.Condition)
             {
                 case BandWeeklyCondition.RankAtLeast: return (int)result.Rank >= w.Param;

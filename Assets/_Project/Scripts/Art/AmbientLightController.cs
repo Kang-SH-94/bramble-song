@@ -30,6 +30,18 @@ namespace BrambleSong.Art
         private AmbientLight to;
         private float t = 1f;
         private DayTransitionView transitionView;
+        // 지금 시간대·날씨 빛(폭풍을 얹기 전)과 폭풍 어둠·번개 빛. 폭풍 값은 StormEffects가 매 프레임 준다.
+        private AmbientLight shown = new AmbientLight(1f, 1f, 1f, 1f);
+        private float stormDark, stormLight;
+
+        /// <summary>폭풍 어둠(0~1)과 번개 빛(0~1)을 시간대 빛 위에 얹는다. 둘 다 0이면 평소 빛.</summary>
+        public void SetStorm(float dark, float light)
+        {
+            if (dark == stormDark && light == stormLight) return;
+            stormDark = dark;
+            stormLight = light;
+            Apply(shown);
+        }
 
         /// <summary>하늘 띠 연출이 화면에 떠 있는 중인지. 화면은 이 동안 위쪽 알림을 미뤄 띠와 겹치지 않게 한다.</summary>
         public bool TransitionPlaying { get { return transitionView != null && transitionView.enabled; } }
@@ -78,16 +90,21 @@ namespace BrambleSong.Art
             LowResView.AmbientTint = Color.white;
         }
 
-        private static AmbientLight Current()
+        private AmbientLight Current()
         {
+            // 폭풍이 얹힌 화면 색이 아니라 얹기 전 빛에서 이어 간다(폭풍 어둠이 두 번 곱해지지 않게).
+            if (stormDark > 0 || stormLight > 0) return shown;
             var c = LowResView.AmbientTint;
             return new AmbientLight(c.r, c.g, c.b, 1f);
         }
 
-        private static void Apply(AmbientLight a)
+        private void Apply(AmbientLight a)
         {
+            shown = a;
             // 색 × 세기를 그대로 곱한다. 세기는 규칙 코드가 최소값을 지켜 완전히 깜깜해지지 않는다
-            LowResView.AmbientTint = new Color(a.R * a.Intensity, a.G * a.Intensity, a.B * a.Intensity, 1f);
+            float r = a.R * a.Intensity, g = a.G * a.Intensity, b = a.B * a.Intensity;
+            StormSkyRules.Apply(ref r, ref g, ref b, stormDark, stormLight);
+            LowResView.AmbientTint = new Color(r, g, b, 1f);
         }
     }
 }

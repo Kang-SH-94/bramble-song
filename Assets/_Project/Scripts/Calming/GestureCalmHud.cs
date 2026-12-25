@@ -144,6 +144,9 @@ namespace BrambleSong
                 PartName(speciesId, (int)motif[0]) + " → " + PartName(speciesId, (int)motif[1]) + " → " + PartName(speciesId, (int)motif[2]));
         }
 
+        /// <summary>지금 달래는 라비의 몸짓 부위 키(TamingSceneRules.AnchorOf가 빛날 자리를 찾는다).</summary>
+        internal static string PartKey(int kind) { return partKeys[kind]; }
+
         public static string PartName(int kind)
         {
             return Hud.Text(partKeys[kind], PartNames[kind]);
@@ -254,7 +257,7 @@ namespace BrambleSong
             var big = new Rect(lanes.x + 6 * s, y, lanes.width - 12 * s, 64 * s);
             if (Hud.ClickArea(big, ClickAction.Interact)) UiSkin.Fill(big, new Color(1, 1, 1, 0.05f));
             Hud.KeyCap(big.center.x - 18 * s, big.y + 4 * s, PlayInput.KeyName("Interact"), "", ClickAction.Interact);
-            UiSkin.OutlinedLabel(new Rect(big.x, big.y + 32 * s, big.width, 24 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Text, s);
+            UiSkin.OutlinedLabel(new Rect(big.x, big.y + 32 * s, big.width, 24 * s), Hud.Text("calm.press_start", "눌러서 시작"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.TextOnDark, s);
             y += 72 * s;
 
             // 대답 줄 자리(시작 전에는 비어 있다)에 "내 악기 소리에 라비가 어떻게 반응하는지"를 적는다.
@@ -277,7 +280,7 @@ namespace BrambleSong
         }
 
         /// <summary>대기 화면 소식 칸: 금빛 테 + 가운데 글. 글이 길면 줄 수만큼 칸 안에서 위아래 가운데로 둔다.</summary>
-        private static void DrawHeadline(Rect r, string text, float s)
+        internal static void DrawHeadline(Rect r, string text, float s)
         {
             Hud.Box(r, 0.9f);
             UiSkin.Fill(new Rect(r.x, r.y, r.width, 2 * s), UiSkin.Accent);
@@ -298,7 +301,7 @@ namespace BrambleSong
         private static int reactionTitleFor = -1;
 
         /// <summary>시작 전 화면: 내 악기 소리에 라비가 반응하는 때를 세 줄로 보여 준다.</summary>
-        private static void DrawReactions(ICalmView c, Rect r, float s)
+        internal static void DrawReactions(ICalmView c, Rect r, float s)
         {
             // 악기와 언어를 한 수로 묶어 둘 중 하나가 바뀌면 글을 다시 만든다.
             int inst = (int)c.CalmInstrument * 16 + (int)BrambleSong.Localization.Loc.Current;
@@ -308,14 +311,14 @@ namespace BrambleSong
                 reactionTitleFor = inst;
                 reactionTitle = Hud.Format("calm.react.title", "{0} 소리에 라비는", HintText.InstrumentName(c.CalmInstrument));
             }
-            Label(new Rect(r.x, r.y, r.width, LabelHeight * s), reactionTitle, 11, UiSkin.Accent);
+            Label(new Rect(r.x, r.y, r.width, LabelHeight * s), reactionTitle, 11, UiSkin.AccentOnDark);
             float y = r.y + (LabelHeight + 4) * s;
             float x = r.x + 12 * s, w = r.width - 24 * s;
             var style = Hud.Style(11, TextAnchor.MiddleLeft);
             for (int i = 0; i < ReactionKeys.Length; i++)
             {
                 UiSkin.Fill(new Rect(x, y + 5 * s, 6 * s, 6 * s), ReactionColors[i]);
-                Hud.Label(new Rect(x + 10 * s, y, w - 10 * s, 16 * s), Hud.Text(ReactionKeys[i], ReactionFallback[i]), style);
+                UiSkin.Label(new Rect(x + 10 * s, y, w - 10 * s, 16 * s), Hud.Text(ReactionKeys[i], ReactionFallback[i]), style, UiSkin.TextOnDark);
                 y += 19 * s;
             }
         }
@@ -380,7 +383,7 @@ namespace BrambleSong
                 {
                     // 안개: 몸짓 색·키 글자 대신 흐린 "?" 방울만(박 자리는 보여서 언제 부르는지는 안다).
                     CalmCabinet.Circle(r.center, Mathf.Min(r.width, r.height) / s, UiSkin.FogMark, s);
-                    Label(r, "?", 12, UiSkin.Text, true);
+                    Label(r, "?", 12, UiSkin.TextOnDark, true);
                     continue;
                 }
                 // 길게 하는 몸짓: 몸짓 칸에서 끝 박까지 이어지는 띠. 라비가 몸짓하는 동안 띠가 차오른다.
@@ -427,8 +430,8 @@ namespace BrambleSong
             }
             if (bigKind >= 0 && inCall && fog)
             {
-                Label(new Rect(big.x, big.y + 6 * s, big.width, 24 * s), "?", 18, UiSkin.Dim, true);
-                Label(new Rect(big.x, big.y + 36 * s, big.width, 18 * s), Hud.Text("boss.defense.fog.name", "안개 장막"), 11, UiSkin.Dim);
+                Label(new Rect(big.x, big.y + 6 * s, big.width, 24 * s), "?", 18, UiSkin.DimOnDark, true);
+                Label(new Rect(big.x, big.y + 36 * s, big.width, 18 * s), Hud.Text("boss.defense.fog.name", "안개 장막"), 11, UiSkin.DimOnDark);
             }
             else if (bigKind >= 0 && inCall)
             {
@@ -618,13 +621,13 @@ namespace BrambleSong
         {
             Hud.Box(box, 0.88f);
             float pad = 8 * s;
-            Label(new Rect(box.x + pad, box.y + 7 * s, box.width - pad * 2, 16 * s), Hud.Text("calm.g.learned", "알아낸 취향"), 11, new Color(1f, 0.85f, 0.45f), true);
+            Label(new Rect(box.x + pad, box.y + 7 * s, box.width - pad * 2, 16 * s), Hud.Text("calm.g.learned", "알아낸 취향"), 11, UiSkin.Accent, true);
             var learned = ses.LearnedTastes;
             if (learned.Count == 0)
             {
                 // 낱말 자리에서만 줄을 바꾼다(Unity는 한글을 글자 단위로 끊어 "보/세요"처럼 잘랐다, 시험 소감).
                 float w = box.width - pad * 2;
-                Label(new Rect(box.x + pad, box.y + 22 * s, w, 34 * s), WrappedOnce(Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), w, Hud.Style(11, TextAnchor.MiddleCenter)), 11, new Color(0.7f, 0.72f, 0.66f));
+                Label(new Rect(box.x + pad, box.y + 22 * s, w, 34 * s), WrappedOnce(Hud.Text("calm.g.learned_empty", "대답 마디의 빈 박에 더 불어 보세요"), w, Hud.Style(11, TextAnchor.MiddleCenter)), 11, UiSkin.Dim);
                 return;
             }
             bool showMotif = ses.MotifKnown || ses.MotifFound;
@@ -637,7 +640,7 @@ namespace BrambleSong
                     motifFormat = fmt;
                     motifText = MotifLine(ses.Motif);
                 }
-                Label(new Rect(box.x + pad, box.yMax - 18 * s, box.width - pad * 2, 16 * s), motifText, 11, new Color(1f, 0.95f, 0.7f), true);
+                Label(new Rect(box.x + pad, box.yMax - 18 * s, box.width - pad * 2, 16 * s), motifText, 11, UiSkin.Accent, true);
             }
             float y = box.y + 22 * s;
             int start = Mathf.Max(0, learned.Count - (showMotif ? 2 : 3)); // 칸 높이에 맞춰 최근 줄만
@@ -646,14 +649,14 @@ namespace BrambleSong
                 var cue = learned[i];
                 bool like = GestureRules.IsLike(cue);
                 bool fresh = now - ses.LastFreeAt < 0.6 && i == learned.Count - 1;
-                var col = like ? new Color(1f, 0.86f, 0.5f) : new Color(0.98f, 0.6f, 0.5f);
+                var col = like ? UiSkin.Good : UiSkin.Warn; // 종이 칸 위 글이라 짙은 색
                 if (fresh) Hud.Fill(new Rect(box.x + 2 * s, y, box.width - 4 * s, 16 * s), new Color(col.r, col.g, col.b, 0.18f));
                 Label(new Rect(box.x + pad, y, box.width - pad * 2, 16 * s), TasteName(cue), 11, col);
                 y += 16 * s;
             }
         }
 
-        private static void JudgeText(CalmSession ses, Judgement j, out string text, out Color color)
+        internal static void JudgeText(CalmSession ses, Judgement j, out string text, out Color color)
         {
             switch (j)
             {
@@ -771,7 +774,7 @@ namespace BrambleSong
         }
 
         /// <summary>같은 주고받기에 반 박 거리(1박 미만)로 붙은 다른 몸짓이 있는지. 대답 노트도 부름과 같은 박이라 부름으로 본다.</summary>
-        private static bool Crowded(System.Collections.Generic.IReadOnlyList<GestureCue> cues, int cycle, double beat)
+        internal static bool Crowded(System.Collections.Generic.IReadOnlyList<GestureCue> cues, int cycle, double beat)
         {
             for (int i = 0; i < cues.Count; i++) // foreach는 열거자를 새로 만든다(메모리 할당)
             {

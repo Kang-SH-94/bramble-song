@@ -46,6 +46,8 @@ namespace BrambleSong.Logic
         public GridPoint[] Nodes = new GridPoint[0];
         /// <summary>재료 자리 종류(Nodes와 같은 순서, 길이가 더 길 수 있다).</summary>
         public TerrainNode[] NodeKinds = new TerrainNode[0];
+        /// <summary>상징 건물(별빛 숲의 천문대·별돌). 그림이 덮는 칸은 지나갈 수 없다(RegionZoneRules.LandmarkBlockCells). 없으면 빈 배열.</summary>
+        public LandmarkSpot[] Landmarks = new LandmarkSpot[0];
         /// <summary>구역 노래 자리(확성기 기둥). HasSongSpot이 false면 없다.</summary>
         public GridPoint SongSpot;
         public bool HasSongSpot;
@@ -140,8 +142,8 @@ namespace BrambleSong.Logic
             // 덤불 자리 16곳: 넓은 서식지(64×36)를 빈틈없이 둘러보게, 서로 7칸 넘게 떨어뜨려 입구 근처부터 먼 구석까지 고르게 흩었다.
             return new Dictionary<HabitatId, HabitatSpec>
             {
-                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(12, 24, 50, 27, 44, 10, 18, 9, 30, 30, 57, 16, 7, 15, 36, 19, 31, 13, 56, 23, 15, 16, 44, 22, 57, 5, 7, 29, 19, 30, 35, 7), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar", "hawk" } } },
-                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(13, 26, 54, 22, 20, 8, 47, 8, 32, 31, 8, 17, 58, 31, 38, 15, 7, 5, 12, 11, 21, 28, 34, 22, 34, 8, 26, 14, 5, 24, 55, 13), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar", "hawk" } } },
+                { HabitatId.Glade, new HabitatSpec { Id = HabitatId.Glade, Spots = Pts(12, 24, 50, 27, 44, 10, 18, 9, 30, 30, 57, 16, 7, 15, 36, 19, 31, 13, 56, 23, 15, 16, 44, 22, 57, 5, 7, 29, 19, 30, 35, 7), DangerByTime = new[] { 0, 0, 0.12, 0.2 }, FierceIds = new[] { "boar", "bison" } } },
+                { HabitatId.Spring, new HabitatSpec { Id = HabitatId.Spring, Spots = Pts(13, 26, 54, 22, 20, 8, 47, 8, 32, 31, 8, 17, 58, 31, 38, 15, 7, 5, 12, 11, 21, 28, 34, 22, 34, 8, 26, 14, 5, 24, 55, 13), DangerByTime = new[] { 0, 0, 0.1, 0.2 }, FierceIds = new[] { "boar", "bison" } } },
                 { HabitatId.Swamp, new HabitatSpec { Id = HabitatId.Swamp, Spots = Pts(14, 23, 49, 23, 30, 14, 55, 8, 9, 8, 22, 31, 44, 31, 6, 28, 26, 7, 38, 10, 56, 28, 19, 7, 36, 29, 26, 22, 20, 15, 51, 15), DangerByTime = new[] { 0.15, 0.15, 0.35, 0.5 }, FierceIds = new[] { "snake", "croc" } } },
                 { HabitatId.Cave, new HabitatSpec { Id = HabitatId.Cave, Spots = Pts(17, 19, 46, 19, 32, 26, 22, 8, 56, 12, 9, 29, 52, 31, 32, 12, 6, 17, 58, 22, 7, 5, 44, 30, 43, 5, 48, 10, 16, 26, 13, 9), DangerByTime = new[] { 0.3, 0.3, 0.5, 0.6 }, FierceIds = new[] { "boar", "snake", "panther" } } },
             };

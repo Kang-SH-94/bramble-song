@@ -51,5 +51,34 @@ namespace BrambleSong.Tests
             SignStackRules.Resolve(cx, bottom, new[] { 80f, 80f }, 15f, new[] { false, true }, 0f, 960f, 2f, left);
             Assert.AreEqual(200f, bottom[1]);
         }
+
+        /// <summary>화면 왼쪽으로 당겨진 공방 이름표가 "목동 Lv" 칸을 덮던 버그. 떨어져 있는 이름표는 그대로 보인다.</summary>
+        [Test]
+        public void SignUnderHudPanelRests()
+        {
+            var hud = new ScreenZones();
+            hud.Add(14, 80, 390, 50, ScreenZones.HudGroup, false);
+            var left = new[] { 6f, 600f };
+            var bottom = new[] { 106f, 106f };
+            var width = new[] { 346f, 300f };
+            var active = new[] { true, true };
+            SignStackRules.HideUnderHud(hud, left, bottom, width, 36, active);
+            Assert.IsFalse(active[0]);
+            Assert.IsTrue(active[1]);
+        }
+
+        /// <summary>게시판 이름표가 곁에 선 소소 얼굴과 느낌표를 덮던 버그. 옆으로 떨어진 이름표는 그대로 둔다.</summary>
+        [Test]
+        public void SignLiftsOverFaceAndQuestMark()
+        {
+            var left = new[] { 100f, 600f };
+            var bottom = new[] { 300f, 300f };
+            var width = new[] { 200f, 100f };
+            // 이름표 0이 사람 0 위로 오르면 그 위의 사람 1에 걸린다: 한 번 더 오른다. 사람 2는 마을에 없다.
+            SignStackRules.LiftOverPeople(left, bottom, width, 36, new[] { true, true }, 4,
+                new[] { 250f, 90f, 600f }, new[] { 270f, 200f, 250f }, new[] { 60f, 40f, 0f }, new[] { 70f, 50f, 0f });
+            Assert.AreEqual(196f, bottom[0]);
+            Assert.AreEqual(300f, bottom[1]);
+        }
     }
 }

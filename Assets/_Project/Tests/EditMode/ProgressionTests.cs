@@ -70,7 +70,7 @@ namespace BrambleSong.Tests
             foreach (var p in AllPlans(14, new List<string>(), BuildingRules.OpenAreas(1)))
                 if (p.FierceId != null) seen.Add(p.FierceId);
             foreach (var s in MonsterCatalog.All.Values)
-                if (s.IsFierce && !s.GroveOnly) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 2주 동안 한 번도 안 나와요"); // 별빛 숲 사나운 라비는 StarGroveTests
+                if (s.IsFierce && !s.GroveOnly && s.Id != StormQuestRules.Species) Assert.IsTrue(seen.Contains(s.Id), s.Id + "이(가) 2주 동안 한 번도 안 나와요"); // 별빛 숲 사나운 라비는 StarGroveTests
         }
 
         [Test]

@@ -55,10 +55,8 @@ namespace BrambleSong.Tests
             var roomy = VillageRoominess.Reach(Village(), VillageRoominess.RoomyRadius, Step);
             var b = VillageLayout.Bridge;
             Assert.IsTrue(Near(roomy, b.XMax + 1.0f, b.Y + b.H / 2, 0.2f), "다리를 건너 목장 쪽");
-            // 개울과 방목지 울타리 사이 길: 소소(파란 모자 이웃) 옆을 지나 아래로 넉넉히 걸어 내려간다.
-            float sx, sy;
-            NeighborRules.PositionOf(NeighborId.Soso, out sx, out sy);
-            Assert.IsTrue(Near(roomy, sx - 1.2f, sy - 1.5f, 0.6f), "소소 옆 개울가 길");
+            // 목장 서쪽 울타리 안쪽 길: 예전에 소소가 서 있어 자주 걸리던 자리(12-22부터 소소는 광장 게시판 옆)를 아래로 넉넉히 걸어 내려간다.
+            Assert.IsTrue(Near(roomy, 8.8f, -7.9f, 0.6f), "목장 서쪽 울타리 옆 길");
         }
 
         [Test]
@@ -122,7 +120,8 @@ namespace BrambleSong.Tests
         public void GrazingRoundThingsSlidesAround()
         {
             // 가로등 기둥 가장자리에 몸이 살짝 걸리게 곧장 걸어도 옆으로 비켜 지나간다.
-            var lamp = VillageLayout.Props[1];
+            // 양옆이 트인 가로등(큰길가, 아랫길 모퉁이). 다른 가로등은 한쪽이 건물에 붙어 지나갈 수 없다.
+            var lamp = VillageLayout.Props[3];
             var decor = new List<DecorItem>();
             float reach = VillageLayout.BodyRadius + VillageDecor.TrunkRadius(DecorKind.Lamp);
             foreach (float off in new[] { 0.15f, -0.15f, 0.3f, -0.3f })
@@ -138,11 +137,11 @@ namespace BrambleSong.Tests
         [Test]
         public void WallStillStopsHeadOn()
         {
-            // 곧은 벽(방목지 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
-            var pen = VillageLayout.Pen;
-            float x = pen.X - 1.0f, y = pen.Y + 1.5f, y0 = y;
+            // 곧은 벽(목장 동쪽 울타리)에 정면으로 걸으면 비키지 않고 멈춘다(엉뚱하게 미끄러지지 않음).
+            var fence = VillageLayout.RanchFence;
+            float x = fence.XMax - 1.0f, y = 0f, y0 = y;
             Walk(ref x, ref y, 0.08f, 0f, 60, null);
-            Assert.Less(x, pen.X);
+            Assert.Less(x, fence.XMax);
             Assert.AreEqual(y0, y, 0.001f);
         }
     }

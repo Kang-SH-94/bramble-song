@@ -150,5 +150,71 @@ namespace BrambleSong.Tests
                 Assert.LessOrEqual(new FileInfo(file).Length, 300 * 1024, p + ": 그림 한 장은 300KB 아래(설치 용량, 작업 규칙 1번)");
             }
         }
+
+        [Test]
+        public void CoverFillsScreenWithoutStretching()
+        {
+            foreach (var aspect in Aspects)
+            {
+                float x, y, w, h;
+                StoryFilmRules.Cover(aspect, 16f / 9f, out x, out y, out w, out h);
+                Assert.GreaterOrEqual(x, 0f);
+                Assert.GreaterOrEqual(y, 0f);
+                Assert.LessOrEqual(x + w, 1.0001f);
+                Assert.LessOrEqual(y + h, 1.0001f);
+                Assert.AreEqual(aspect, w * (16f / 9f) / h, 0.01f, "비율 " + aspect);
+            }
+        }
+
+        [Test]
+        public void DevVideosLastThroughCrossFade()
+        {
+            // 영상이 장면(8.5초) + 다음 장면과 겹치는 시간(1.4초)보다 짧으면 끝에서 멈춰 보인다.
+            string folder = Path.Combine(RepoRoot(), StoryFilmRules.DevVideoFolder);
+            if (!Directory.Exists(folder)) Assert.Ignore("시험판 영상이 없다(그림으로 보인다)");
+            for (int i = 0; i < StoryFilmRules.SceneCount; i++)
+            {
+                string file = Path.Combine(folder, StoryFilmRules.DevVideoName(i));
+                if (!File.Exists(file)) continue;
+                Assert.GreaterOrEqual(Mp4Seconds(file), StoryFilmRules.SceneSeconds + StoryFilmRules.CrossFadeSeconds, file);
+            }
+        }
+
+        [Test]
+        public void OnlyOurOwnFilmIsInsideAssets()
+        {
+            // 시험판 영상은 상업 이용이 안 된다. Assets 안에 두면 출시 빌드에 들어갈 수 있어 막는다.
+            // "별보다 크게" 장면은 상업 이용이 되는 그림(NovelAI)을 우리 코드로 움직인 영상이라 이 파일만 허락한다(CREDITS.md).
+            string assets = Path.Combine(RepoRoot(), "Assets");
+            string ours = Path.GetFullPath(Path.Combine(assets, "StreamingAssets", NaraeFilmRules.VideoPath));
+            foreach (var f in Directory.GetFiles(assets, "*.mp4", SearchOption.AllDirectories)) Assert.AreEqual(ours, Path.GetFullPath(f));
+        }
+
+        // 번역표: <저장소>/Assets/_Project/Localization/Resources/Strings.txt
+        private static string RepoRoot()
+        {
+            string dir = StringsFileTests.FindStringsFile();
+            Assert.IsNotNull(dir);
+            for (int i = 0; i < 5; i++) dir = Path.GetDirectoryName(dir);
+            return dir;
+        }
+
+        // mp4의 mvhd 칸(버전 0)에서 길이를 읽는다: 이름 뒤 12바이트에 1초의 눈금 수, 그다음 4바이트에 전체 눈금.
+        private static double Mp4Seconds(string file)
+        {
+            var b = File.ReadAllBytes(file);
+            for (int i = 0; i + 24 < b.Length; i++)
+            {
+                if (b[i] != 'm' || b[i + 1] != 'v' || b[i + 2] != 'h' || b[i + 3] != 'd') continue;
+                return BigEndian(b, i + 20) / (double)BigEndian(b, i + 16);
+            }
+            Assert.Fail(file + ": mp4 길이를 못 찾았다");
+            return 0;
+        }
+
+        private static long BigEndian(byte[] b, int at)
+        {
+            return ((long)b[at] << 24) | ((long)b[at + 1] << 16) | ((long)b[at + 2] << 8) | b[at + 3];
+        }
     }
 }

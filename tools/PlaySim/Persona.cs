@@ -1,0 +1,63 @@
+// 역할: 가상 플레이어 성향(얼마나 잘 찾고, 잘 치고, 어디로 가고, 마을 일을 얼마나 하는지).
+// 붙이는 곳: 없음(콘솔 도구 tools/PlaySim). Sim이 읽는다.
+// 왜: 한 가지 플레이어만 돌리면 "잘하는 사람" 기준으로만 맞춰진다. 대충 하는 사람·친구 테스트 같은 사람도 같이 본다.
+using BrambleSong.Logic;
+
+enum Route
+{
+    /// <summary>지금 시간·날씨에 못 잡은 라비가 나올 서식지·구역을 골라 간다(도감·힌트를 잘 읽는 사람).</summary>
+    Smart = 0,
+    /// <summary>열린 서식지를 아무렇게나, 구역도 대개 1구역(지도를 잘 안 보는 사람).</summary>
+    Casual = 1,
+    /// <summary>한 번 정한 서식지(가장 최근에 열린 곳)를 하루 내내 1→2→3구역으로 걸어 들어간다.</summary>
+    Deep = 2,
+    /// <summary>친구 테스트처럼 첫 서식지 1·2구역만 오간다(새 곳을 잘 안 감).</summary>
+    Homebody = 3,
+}
+
+sealed class Persona
+{
+    public string Name;
+    public string Ko;
+    public Route Route;
+    /// <summary>구역에 숨은 라비를 찾아낼 확률(덤불을 얼마나 살피는지).</summary>
+    public double FindChance;
+    /// <summary>등급별 테이밍 성공 확률(부르기에 성공한 뒤). ★1부터.</summary>
+    public double[] TameSkill;
+    /// <summary>구역 덤불 12곳 중 살피는 비율(재료).</summary>
+    public double BushFrac;
+    /// <summary>하루에 쓰는 시간대 수(4 = 아침~밤 모두).</summary>
+    public int SlotsPerDay = 4;
+    public double ConcertChance;
+    public bool DoesRequests;
+    /// <summary>목장이 차면 겹치는 라비를 팔아 자리를 낸다.</summary>
+    public bool ManagesRanch;
+    /// <summary>먹이를 주는 마리 수(멜이 남을 때).</summary>
+    public int FeedCount;
+    /// <summary>사나운 라비를 이기고 달랠 확률.</summary>
+    public double FierceWin;
+    /// <summary>사건(돌 노래·무리·길 잃은 라비)을 끝까지 하는 확률.</summary>
+    public double EventDone;
+
+    /// <summary>부르기에서 느낌표를 보고 손을 떼기까지 걸리는 평균 시간(초)과 딴 데 보다 놓칠 확률(멈춤 한 번마다).</summary>
+    public double CallReact = 0.45, CallMiss = 0.03;
+    /// <summary>편지·나래 이야기를 그날 이어 갈 확률(이웃에게 말을 거는지).</summary>
+    public double QuestDone = 0.95;
+
+    public static Persona[] All()
+    {
+        return new[]
+        {
+            new Persona { Name = "smart", Ko = "꼼꼼한 수집가", Route = Route.Smart, FindChance = 0.9, TameSkill = new[] { 0.97, 0.93, 0.85, 0.75, 0.6, 0.5 }, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
+            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, TameSkill = new[] { 0.95, 0.9, 0.8, 0.7, 0.55, 0.45 }, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.5, CallMiss = 0.05, QuestDone = 0.8 },
+            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, TameSkill = new[] { 0.85, 0.75, 0.6, 0.45, 0.3, 0.2 }, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.75, CallMiss = 0.15, QuestDone = 0.5 },
+            new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, TameSkill = new[] { 0.9, 0.85, 0.7, 0.6, 0.4, 0.3 }, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.65, CallMiss = 0.1, QuestDone = 0.7 },
+        };
+    }
+
+    public double TameChance(int grade)
+    {
+        int g = grade < 1 ? 1 : grade > 6 ? 6 : grade;
+        return TameSkill[g - 1];
+    }
+}

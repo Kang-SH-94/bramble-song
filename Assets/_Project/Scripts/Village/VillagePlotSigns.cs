@@ -3,6 +3,7 @@
 // 왜: 빈 터가 흙바닥일 뿐이라 테스트에서 "악기 사는 곳은 없어?"라는 질문이 나왔다. 악기는 악기 공방에서 만드는데, 공방 터가 그 자리인지 문 앞에 가야만 알 수 있었다.
 // 움직이지 않는 이름표다 (출구 표지만 살짝 움직여서 눈이 갈 곳을 하나로 둔다).
 // 자리: 이름표 아래 끝을 그 자리 그림의 위 끝 + 간격에 두고(SignStackRules), 서로 겹치면 위로 비키고 화면 끝에서는 안으로 당긴다.
+// HUD 칸(왼쪽 위 목동·목표 등)에 걸리는 이름표는 그 동안 그리지 않는다.
 // 예전에는 밑동 + 1.9타일에 띄워 공사 터 팻말 판과 겹쳐 보였다(사용자 지적, 12-18).
 using BrambleSong.Logic;
 using UnityEngine;
@@ -44,8 +45,9 @@ namespace BrambleSong.Village
         }
 
         /// <param name="texts">VillageSpot 숫자별 이름표 글. null이면 그 자리는 그리지 않는다(지은 건물).</param>
+        /// <param name="people">이웃 머리와 느낌표 칸. 이름표가 얼굴이나 느낌표를 덮지 않게 그 위로 올린다.</param>
         /// <param name="artTops">VillageSpot 숫자별 그 자리 그림의 위 끝(세계 y). NaN이면 밑동 + 1.9타일.</param>
-        public static void Draw(LowResView view, float s, string[] texts, float[] artTops)
+        public static void Draw(LowResView view, float s, string[] texts, float[] artTops, VillagePeopleBoxes people)
         {
             if (Event.current.type != EventType.Repaint || view == null || texts == null) return;
             var st = Hud.Style(10, TextAnchor.MiddleCenter, false);
@@ -54,7 +56,7 @@ namespace BrambleSong.Village
                 measuredScale = s;
                 for (int i = 0; i < measuredText.Length; i++) measuredText[i] = null;
             }
-            float h = 15 * s;
+            float h = 18 * s; // 글꼴 한 줄 + 종이 칸 테
             for (int i = 0; i < measuredText.Length; i++)
             {
                 string text = i < texts.Length ? texts[i] : null;
@@ -76,6 +78,8 @@ namespace BrambleSong.Village
             }
             var screen = view.ScreenRect;
             SignStackRules.Resolve(centerX, bottom, widths, h, active, screen.x, screen.xMax, 2 * s, lefts);
+            SignStackRules.LiftOverPeople(lefts, bottom, widths, h, active, 2 * s, people.Left, people.Top, people.Width, people.Height);
+            SignStackRules.HideUnderHud(HudZones.Current, lefts, bottom, widths, h, active);
             for (int i = 0; i < measuredText.Length; i++)
             {
                 if (!active[i]) continue;

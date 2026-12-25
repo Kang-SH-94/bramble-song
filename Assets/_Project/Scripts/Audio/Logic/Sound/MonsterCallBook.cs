@@ -1,6 +1,7 @@
 // 역할: 괴물 31종의 울음소리(눈치챘을 때, 친해졌을 때 한 번). 종마다 그 동물다운 소리를 합성한다.
 // 붙이는 곳: 없음 (엔진 없는 코드). SoundBank가 목록에 넣고, 놀이 쪽은 AudioService.PlaySfx(SoundKeys.MonsterCall(id))로 튼다.
-// 소리 규칙: 날카로운 고음·갑자기 큰 소리를 피한다. 모두 짧고(1.5초 안) 작게(최고 0.35) 둔다.
+// 소리 규칙: 날카로운 고음·갑자기 큰 소리를 피한다. 모두 짧고(1.5초 안, 녹음은 3초 안) 작게(최고 0.35) 둔다.
+// 녹음이 있는 종(SoundSamples/calls/<종>.pcm)은 합성 대신 그 녹음을 쓴다: 들소의 합성 울음이 "울음소리처럼 안 들린다"는 소감 때문.
 using System;
 using System.Collections.Generic;
 
@@ -19,6 +20,8 @@ namespace BrambleSong.Logic.Sound
             // 별빛 숲 라비 13종(12-20): 끝에만 더한다
             "ladybug", "starcat", "kiwi", "chameleon", "sloth", "cometbird", "tapir",
             "rhino", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle",
+            // 돌개바람들소(12-22): 끝에만 더한다
+            "bison",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -34,6 +37,8 @@ namespace BrambleSong.Logic.Sound
                     Category = SoundCategory.Sfx,
                     Render = () =>
                     {
+                        var take = SampleLibrary.CallOf(species);
+                        if (take != null) return Fx.Finish((float[])take.Clone(), 0f, 0.35f); // 메아리까지 다듬어 둔 녹음이라 울림을 더하지 않는다
                         var b = Fx.Buffer(1.6);
                         float reverb = Draw(species, b, s);
                         return Fx.Finish(b, reverb, 0.35f);
@@ -65,8 +70,9 @@ namespace BrambleSong.Logic.Sound
                     Category = SoundCategory.Sfx,
                     Render = () =>
                     {
-                        var full = Fx.Buffer(1.6);
-                        float reverb = Draw(species, full, s);
+                        var take = SampleLibrary.CallOf(species);
+                        var full = take != null ? FromLoudPart(take) : Fx.Buffer(1.6);
+                        float reverb = take != null ? 0.2f : Draw(species, full, s);
                         var b = Fx.Buffer(GestureSeconds + 0.25); // 뒤 0.25초는 울림 꼬리 자리
                         int cut = (int)(GestureSeconds * SoundMath.SampleRate);
                         int fade = SoundMath.SampleRate / 12;
@@ -79,6 +85,29 @@ namespace BrambleSong.Logic.Sound
                     },
                 };
             }
+        }
+
+        /// <summary>
+        /// 녹음에서 입이 벌어진 큰 소리 부분부터 잘라 낸다. 진짜 울음은 "음…" 하고 작게 시작해서,
+        /// 앞 0.2초만 쓰는 몸짓 울음이 작고 둔하게 들리기 때문이다.
+        /// </summary>
+        private static float[] FromLoudPart(float[] take)
+        {
+            int win = (int)(GestureSeconds * SoundMath.SampleRate);
+            int step = SoundMath.SampleRate / 50;
+            int best = 0;
+            double bestSum = -1;
+            for (int from = 0; from + win <= take.Length; from += step)
+            {
+                double sum = 0;
+                for (int i = 0; i < win; i++) sum += take[from + i] * take[from + i];
+                if (sum > bestSum) { bestSum = sum; best = from; }
+            }
+            var part = new float[Math.Min(win, take.Length - best)];
+            Array.Copy(take, best, part, 0, part.Length);
+            int fadeIn = Math.Min(part.Length, SoundMath.SampleRate / 100); // 소리 가운데서 자르므로 앞을 10ms 부드럽게(딸깍 막기)
+            for (int i = 0; i < fadeIn; i++) part[i] *= (float)i / fadeIn;
+            return part;
         }
 
         /// <summary>종의 울음을 b에 그린다. 반환: 울림 양.</summary>
@@ -171,6 +200,12 @@ namespace BrambleSong.Logic.Sound
                     Grunt(b, 130, 0.35, seed, 0, 0.4f);
                     Bubbles(b, 700, 3, seed + 1);
                     return 0.3f;
+                case "bison":
+                    // 낮게 울리는 "음머어" 뒤로 바람이 휘돌아 나간다.
+                    Grunt(b, 105, 0.75, seed, 0, 0.6f);
+                    Fx.Tone(b, 0.1, 0.6, 210, 165, 0.25f, 2.5, 0.08);
+                    Fx.Noise(b, 0.35, 0.8, 500, 1100, 1.5, 0.22f, 0.25, seed + 1);
+                    return 0.35f;
                 case "rhino": Grunt(b, 90, 0.5, seed); Fx.Noise(b, 0.3, 0.4, 300, 200, 1, 0.25f, 0.05, seed + 3); return 0.25f;
                 case "scorpion": Clicks(b, 5, 2200, seed); Fx.Noise(b, 0.25, 0.3, 3500, 3000, 1.2, 0.25f, 0.04, seed + 5); return 0.15f;
                 case "elk":

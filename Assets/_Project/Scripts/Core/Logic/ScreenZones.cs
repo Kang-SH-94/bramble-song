@@ -90,6 +90,18 @@ namespace BrambleSong.Logic
             return -1;
         }
 
+        /// <summary>
+        /// 자리(x,y,w,h)가 지금 겹의 판(같은 묶음) 안에 통째로 들어 있는가. 키 안내처럼 판 위에도 세계 위에도 놓이는 글이
+        /// 자기 바탕을 깔지 정할 때 쓴다(밝은 종이 판 위 글은 어두운 색이라, 판 밖에서는 바탕이 없으면 안 보인다).
+        /// </summary>
+        public bool Covered(float x, float y, float w, float h, int group)
+        {
+            var c = new ZoneBox { X = x, Y = y, W = w, H = h };
+            for (int i = Count - 1; i >= 0; i--)
+                if (boxes[i].Group == group && boxes[i].Layer == layer && Contains(boxes[i], c)) return true;
+            return false;
+        }
+
         /// <summary>새로 넣은 판(index)이 앞서 넣은 판과 걸쳐 겹치면 그 판 번호, 없으면 -1.</summary>
         public int OverlapWithEarlier(int index)
         {

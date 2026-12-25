@@ -25,6 +25,7 @@ namespace BrambleSong.Tests
 
         private static IEnumerable<Fact> Facts()
         {
+            yield return new Fact("tutorial.once.call.p2", "5", CallTraitRules.StrictLevel, "한 번만 놀라도 달아나는 목동 레벨");
             yield return new Fact("options.audio_offset.help", "16", CalibrationRules.TapsNeeded, "박자 맞춰 보기 누르는 횟수");
             yield return new Fact("action.rhythm5", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");
             yield return new Fact("action.rhythm6", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");
@@ -66,7 +67,6 @@ namespace BrambleSong.Tests
             yield return new Fact("item.tuning_fork.desc", "1", GearShopRules.TuningForkPhrases, "소리굽쇠로 아는 가락 토막");
             yield return new Fact("item.music_stand.desc", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
             yield return new Fact("habitat.stand_forgave", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
-            yield return new Fact("item.echo_bell.desc", "1", GearShopRules.EchoBellLess, "메아리 방울이 줄이는 토막");
             yield return new Fact("item.lunchbox.desc", "1", GearShopRules.LunchboxUses, "도시락 하루 쓰는 수");
         }
 

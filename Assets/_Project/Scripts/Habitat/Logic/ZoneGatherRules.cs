@@ -38,6 +38,19 @@ namespace BrambleSong.Logic
         {
             return hasActiveTarget || (hasTrace && !examined);
         }
+        /// <summary>노래 자리 노래가 덤불을 보여 주는 방식.</summary>
+        public enum PoleReveal { None = 0, Labi = 1, Trace = 2 }
+
+        /// <summary>
+        /// 숨은 라비 덤불은 흔들림(라비가 있을 때와 같은 표현), 흔적만 있는 덤불은 흔들지 않고 초록빛만 돈다.
+        /// 왜: 흔적 덤불까지 똑같이 흔들려 라비가 숨은 줄 알았다(사용자 테스트 12-20, 확성기 노래 뒤 덤불이 다 흔들림).
+        /// </summary>
+        public static PoleReveal PoleRevealOf(bool hasActiveTarget, bool hasTrace, bool examined)
+        {
+            if (hasActiveTarget) return PoleReveal.Labi;
+            return hasTrace && !examined ? PoleReveal.Trace : PoleReveal.None;
+        }
+
         /// <summary>노래 자리 연주 보상 멜(구역이 깊을수록 조금 더).</summary>
         public const int SongCoins = 3;
 
@@ -69,7 +82,8 @@ namespace BrambleSong.Logic
         /// </summary>
         public static int AmountOf(TerrainNode n, int zone)
         {
-            return (n == TerrainNode.Crystal ? 2 : 1) + System.Math.Max(0, zone);
+            // 12-21 목장 일: 깊이 덤을 두 구역마다 1로 줄였다(재료가 크게 남았다, 가상 테스트). 깊이 갈 이유는 남긴다.
+            return (n == TerrainNode.Crystal ? 2 : 1) + (System.Math.Max(0, zone) + 1) / 2;
         }
 
         public static string SpriteKey(TerrainNode n)

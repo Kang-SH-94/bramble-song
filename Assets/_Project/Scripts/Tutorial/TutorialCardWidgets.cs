@@ -1,11 +1,13 @@
 // 역할: 도움말 카드 장면 위에 게임 화면 표시를 작게 덧그린다 — "라비의 경계" 막대(차오르는 모습), 숨은 덤불 위 토막 칸(하나씩 차는 모습),
-//       보스전 기세 칸(하나씩 꺾임)·동료 합주 게이지(차오른 뒤 금빛).
+//       부르기 칸(누르고 있기·느낌표·좋아하는 소리·성격에 맞는 가락), 보스전 기세 칸(하나씩 꺾임)·동료 합주 게이지(차오른 뒤 금빛).
 //       글로 "오른쪽 위 막대가…"라고 길게 쓰는 대신 그림으로 보여 주려고(사용자 "글자수는 줄이고 그림으로").
 // 붙이는 곳: 없음 (TutorialCardScreen이 부른다). 어떤 장에 어떤 표시를 둘지는 Logic/TutorialArt 표(Widget)에 적는다.
 // 모양은 서식지 HUD(HabitatScreen.DrawAlert·DrawHiddenGuide)와 같은 UiSkin 부품을 써서 게임에서 바로 알아보게 한다.
 using BrambleSong.Localization;
 using BrambleSong.Logic;
+using BrambleSong.Settings;
 using BrambleSong.UI;
+using BrambleSong.Village;
 using UnityEngine;
 
 namespace BrambleSong.Guide
@@ -27,6 +29,34 @@ namespace BrambleSong.Guide
             else if (scene.Widget == TutorialArtWidget.StreakSlots) DrawStreakSlots(scene, inner, s, now);
             else if (scene.Widget == TutorialArtWidget.BossMorale) DrawBossMorale(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.DuetGauge) DrawDuetGauge(inner, s, now);
+            else if (scene.Widget >= TutorialArtWidget.CallHold && scene.Widget <= TutorialArtWidget.CallTrait) DrawCallBubble(scene, inner, s);
+        }
+
+        /// <summary>덤불 위 부르기 칸. 글은 서식지 화면(HabitatCallHud)과 같은 번역표 키를 써서 게임 글이 바뀌면 카드도 같이 바뀐다.</summary>
+        private static void DrawCallBubble(TutorialArtScene scene, Rect inner, float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var st = Hud.Style(11, TextAnchor.MiddleLeft);
+            bool stop = scene.Widget == TutorialArtWidget.CallStop, likes = scene.Widget == TutorialArtWidget.CallLikes;
+            // 카드가 떠 있는 동안 게임은 멈춰 있어 글을 그때그때 만들어도 놀이 프레임에 영향이 없다.
+            string text = stop ? Loc.Get(GameSettings.CallToggle ? "call.turn_off" : "call.let_go")
+                : likes ? Loc.Format("call.likes", Loc.Get("call.sound.drum.1"))
+                : scene.Widget == TutorialArtWidget.CallTrait ? Loc.Format("call.trait.sharp", Loc.Get("call.song.flute_night"))
+                : Loc.Format(GameSettings.CallToggle ? "call.do.toggle" : "call.do.hold", TutorialDirector.KeyFor("Cheer"));
+            float side = 18 * s, pad = 7 * s, lead = stop || likes ? side + 4 * s : 0;
+            float w = lead + Mathf.Ceil(Hud.TextWidth(text, st) + 1) + pad * 2, h = side + pad;
+            float k = 2f * s; // 설계 1픽셀 = 화면 몇 픽셀(장면 그림과 같다)
+            float x = Mathf.Clamp(inner.x + scene.WidgetX * inner.width - w / 2, inner.x + 4 * s, inner.xMax - w - 4 * s);
+            var r = new Rect(Mathf.Round(x), Mathf.Round(inner.yMax - scene.WidgetY * k - h), Mathf.Round(w), Mathf.Round(h));
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            var m = new Rect(r.x + pad, r.y + pad / 2, side, side);
+            if (stop)
+            {
+                UiSkin.Fill(m, UiSkin.AccentFill);
+                UiSkin.Label(m, "!", Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.KeyText);
+            }
+            else if (likes) VillageGui.Icon(m, "icon.drum");
+            UiSkin.Label(new Rect(m.x + lead, m.y, r.width - pad * 2 - lead, side), text, st, UiSkin.Text);
         }
 
         /// <summary>서식지 오른쪽 위와 같은 자리·모양(눈 아이콘 + "라비의 경계" + 10칸 막대)을 장면 오른쪽 위에.</summary>

@@ -77,6 +77,8 @@ namespace BrambleSong.Village
         private double stepSec = 0.3;
         // 완성곡(BandScoreBook)이면 그 악보. 소리는 파트 갈래(stem)가 내고, 노트는 무대에 선 라비 파트에서 뽑는다.
         private BandScore score;
+        /// <summary>지금 곡의 가사(공연 화면 자막용). 노래가 없는 곡이면 null.</summary>
+        public SongLyrics Lyrics { get; private set; }
         // 파트별: 놓친 뒤 갈래가 줄어든 상태인지(맞히면 되돌린다).
         private readonly bool[] stemDucked = new bool[BandRules.PartCount];
         // 박 시계를 실제 음악 위치에 맞춘다(완성곡만).
@@ -89,10 +91,7 @@ namespace BrambleSong.Village
         public int? SuggestedOffsetMs { get; private set; }
         /// <summary>결과 창에 "누른 때 · 흔들림" 줄이 있다(도움말 카드를 띄울지 BandResultWindow가 본다).</summary>
         public bool HasTimingNote { get; private set; }
-        private double stemRate = 1;
-        // 곡 꾸미기(BandSongStyleRules): 고른 빠르기와, 그 빠르기·음색으로 그린 갈래 키(꾸밈이 없으면 원래 갈래).
-        private int tempoPick;
-        private double baseStepSec;
+        // 곡 꾸미기(BandSongStyleRules): 고른 음색으로 그린 갈래 키(꾸밈이 없으면 원래 갈래).
         private string[] stemKeys;
         private readonly List<int> toneTmp = new List<int>();
 
@@ -107,8 +106,15 @@ namespace BrambleSong.Village
         public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
 
         public double StepSeconds { get { return stepSec; } }
+        /// <summary>노트가 길 맨 위에서 판정선까지 내려오는 시간(초). 고른 노트 속도(SaveData.BandNoteSpeed)를 판을 시작할 때 읽어 끝까지 쓴다.</summary>
+        public double ApproachSeconds { get; private set; } = BandCountIn.ApproachSeconds;
         /// <summary>한 박(4분음표) 길이(초). 악보 한 칸은 8분음표라 두 칸.</summary>
         public double BeatSeconds { get { return stepSec * 2; } }
+        /// <summary>곡 시각이 몇 번째 박인지(소수 = 박 안의 자리). 박마다 움직이는 표시는 이 값을 써야 빠르기가 흔들리는 노래에서도 소리와 함께 바뀐다.</summary>
+        public double BeatAt(double songTime)
+        {
+            return score != null && score.Tempo != null ? score.Tempo.BeatAt(songTime) : songTime / BeatSeconds;
+        }
         /// <summary>이번 공연에 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int Modifiers { get; private set; }
         public string GoldenEggSpecies { get; private set; }
@@ -128,10 +134,11 @@ namespace BrambleSong.Village
         public bool Practice { get; private set; }
         /// <summary>연습 구간 시작 시각(곡 시작부터 초). 공연이면 0. "준비…"는 이 시각 전에 보인다.</summary>
         public double StartTime { get; private set; }
+        /// <summary>곡이 얼마나 지났는지 0~1(이벤트 공연 창의 비바람 세기).</summary>
+        public double Progress { get { return endTime > 0 ? Math.Max(0, Math.Min(1, SongTime / endTime)) : 0; } }
         private int practiceFrom = 1, practiceTo = 1;
-        private double practiceSpeed = 1;
         private bool practiceLoop;
-        private int firstStep, endStep;
+        private double firstStep, endStep; // 실제로 울리는 자리(BandSwing.Map). 빠르기가 흔들리는 곡은 악보 칸과 다르다
 
         /// <summary>공연을 시작한다. 무대에 선 라비가 없거나 곡이 잠겨 있으면 false.</summary>
         public bool Begin(BandSongId id, BandDifficulty difficulty, int modifiers)
@@ -142,16 +149,15 @@ namespace BrambleSong.Village
         }
 
         /// <summary>
-        /// 연습을 시작한다: fromBar~toBar 마디만, 빠르기 × speed. loop면 끝나도 결과창 없이 다시 처음부터(Esc로 끝).
+        /// 연습을 시작한다: fromBar~toBar 마디만. loop면 끝나도 결과창 없이 다시 처음부터(Esc로 끝).
         /// 하루 공연을 이미 했어도 연습은 된다(CanPlay만 본다).
         /// </summary>
-        public bool BeginPractice(BandSongId id, BandDifficulty difficulty, int modifiers, int fromBar, int toBar, double speed, bool loop)
+        public bool BeginPractice(BandSongId id, BandDifficulty difficulty, int modifiers, int fromBar, int toBar, bool loop)
         {
             Practice = true;
             BossMode = false;
             practiceFrom = fromBar;
             practiceTo = toBar;
-            practiceSpeed = speed > 0 ? speed : 1;
             practiceLoop = loop;
             return StartRun(id, difficulty, modifiers);
         }
@@ -161,6 +167,7 @@ namespace BrambleSong.Village
         /// <summary>흔적 우두머리 보스전 2단계 판이면 true. 무대 라비는 함께 온 동료 + 우두머리, 기록·보상·결과창이 없다.</summary>
         public bool BossMode { get; private set; }
         private readonly List<MonsterInstance> bossMembers = new List<MonsterInstance>();
+        private int bossKeys;
         /// <summary>보스 판 곡이 끝났다(인자: 놓쳐서 멈췄는지). 서식지(HabitatController)가 기세를 따져 이기고 지는 것을 정한다.</summary>
         public Action<bool> BossFinished;
         /// <summary>보스 판이 중간에 멈췄다(일시정지·Esc). 서식지는 2단계 시작 전으로 돌아간다.</summary>
@@ -172,6 +179,15 @@ namespace BrambleSong.Village
         /// </summary>
         public bool BeginBoss(BandSongId id, BandDifficulty difficulty, List<MonsterInstance> members)
         {
+            return BeginBoss(id, difficulty, members, 0);
+        }
+
+        /// <summary>
+        /// 키 수가 정해진 이벤트 공연(폭풍 공연은 4키 보통). keys가 0이면 무대에서 고른 키 수. id는 언어 버전이어도 그대로 튼다.
+        /// </summary>
+        public bool BeginBoss(BandSongId id, BandDifficulty difficulty, List<MonsterInstance> members, int keys)
+        {
+            bossKeys = keys;
             Practice = false;
             BossMode = true;
             bossMembers.Clear();
@@ -185,55 +201,56 @@ namespace BrambleSong.Village
         {
             var save = ctx.Save;
             BandRules.Normalize(save);
+            // 언어 버전이 있는 곡이면 여기서 실제로 틀 버전으로 바꾼다. 모든 공연·연습이 지나는 한 곳이라 새 길도 빠뜨리지 않는다.
+            // 이벤트 공연은 부르는 쪽이 곡을 정해 준다: 잠긴 곡·안 고른 언어를 저장에 적지 않게 건너뛴다.
+            if (!BossMode) id = BandSongVersions.Ensure(save, id, BrambleSong.Localization.Loc.Current);
             if (!BossMode && BandRules.CanPlay(save, id) != ConcertResult.Played) return false;
             songId = id;
             Song = BandSongBook.Get(id);
             Difficulty = difficulty;
             Modifiers = modifiers;
             GoldenEggSpecies = null;
-            // 곡 꾸미기 빠르기(완성곡만): 그 빠르기로 새로 그린 갈래를 쓰므로 음 높이는 그대로, 칸만 짧거나 길어진다.
-            var scoreForTempo = BandScoreBook.Get(id);
-            tempoPick = scoreForTempo != null && !BossMode ? BandSongStyleRules.Tempo(save, id) : BandTempo.Normal;
-            baseStepSec = Song.StepSeconds / BandTempo.Scale(tempoPick);
-            stepSec = baseStepSec / BandModifiers.Tempo(modifiers); // 빠르게 도전: 칸이 짧아진다
-            if (Practice) stepSec /= practiceSpeed; // 느리게 듣기: 칸이 길어진다
+            // 노래의 빠르기는 공연·연습·보스전 어디서도 바꾸지 않는다(사용자 결정). 고르는 것은 노트가 내려오는 속도뿐이다.
+            stepSec = Song.StepSeconds;
+            ApproachSeconds = BandNoteSpeed.ApproachSeconds(save.BandNoteSpeed);
             if (BossMode) { Members.Clear(); Members.AddRange(bossMembers); }
             else BandRules.Members(save, Members);
             BandRules.Combos(Members, id, Combos);
             score = BandScoreBook.Get(id);
+            Lyrics = SongLyricSource.For(score);
             stemKeys = null;
             if (score != null)
             {
                 // 꾸민 곡이면 게임 안에서 그린 갈래가 준비돼 있어야 시작한다(무대 창이 미리 그려 두고, 그동안 시작 버튼을 막는다).
                 if (BossMode) toneTmp.Clear(); // 보스 판은 꾸미지 않은 원래 곡
                 else BandSongStyleRules.Tones(save, id, toneTmp);
-                if (!BandStemVariants.TryGet(score, tempoPick, toneTmp, out stemKeys)) return false;
+                if (!BandStemVariants.TryGet(score, toneTmp, out stemKeys)) return false;
             }
+            int fromStep = 0, toStep = BandArranger.TotalSteps(Song); // 악보의 칸
             if (Practice)
             {
                 BandPractice.ClampRange(Song, ref practiceFrom, ref practiceTo);
-                firstStep = BandPractice.FirstStep(practiceFrom);
-                endStep = BandPractice.EndStep(practiceTo);
+                fromStep = BandPractice.FirstStep(practiceFrom);
+                toStep = Math.Min(toStep, BandPractice.EndStep(practiceTo));
             }
-            else
-            {
-                firstStep = 0;
-                endStep = BandArranger.TotalSteps(Song);
-            }
+            firstStep = BandSwing.Map(fromStep, score);
+            endStep = BandSwing.Map(toStep, score);
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
-            // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 BandCountIn.ApproachSeconds 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
-            BandConcertChart.Build(Song, Members, difficulty, modifiers, stepSec, firstStep * stepSec,
-                Practice ? firstStep : -1, Practice ? endStep : -1, arranged, chart);
+            // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 노트가 내려오는 시간 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
+            // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
+            int keyPick = BossMode && bossKeys > 0 ? bossKeys : save.BandKeyPick;
+            BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, firstStep * stepSec, ApproachSeconds,
+                Practice ? fromStep : -1, Practice ? toStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
-            KeyCount = BandChart.KeyCount(difficulty);
+            KeyCount = BandChart.KeyCount(difficulty, keyPick);
             timingLog.Clear();
             // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
             if (timingLog.Entries.Capacity < chart.Count * 3) timingLog.Entries.Capacity = chart.Count * 3;
             timingLog.SongName = songId.ToString();
-            timingLog.Difficulty = difficulty.ToString();
+            timingLog.Difficulty = difficulty.ToString() + KeyCount + "k";
             timingLog.StepSeconds = stepSec;
             timingLog.Bpm = 60.0 / (stepSec * BandSongBook.StepsPerBeat);
             timingLog.AudioOffsetMs = BrambleSong.Settings.GameSettings.AudioOffsetMs;
@@ -256,20 +273,36 @@ namespace BrambleSong.Village
             NewBest = false;
             RewardGiven = false;
             RewardCoins = 0;
-            endTime = Math.Min(endStep, BandArranger.TotalSteps(Song)) * stepSec;
+            endTime = endStep * stepSec;
             StartTime = firstStep * stepSec;
             AudioService.BeginCalmFocus(null); // 공연 곡만 들리게(작업 규칙: 미니게임 동안 그 곡만)
-            // 완성곡 갈래는 시각을 정하기 전에 다 불러 둔다(푸는 동안 화면이 잠깐 멈춰도 박 계산이 밀리지 않게).
-            if (score != null) AudioService.PreloadBandStems(stemKeys);
-            // 구간 첫 칸이 준비 시간 뒤에 오도록 곡 시작 시각을 앞으로 당긴다.
-            // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
-            double leadIn = BandCountIn.LeadSeconds(BeatSeconds);
-            double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds;
-            startClock = soundNow + leadIn - StartTime;
+            // 완성곡 갈래는 뒤에서 푼다. 다 풀릴 때까지 시계를 카운트 직전에 세워 두고(UpdatePlaying), 그 뒤에 시각을 정해 카운트를 센다.
+            waitingForSong = score != null;
+            if (waitingForSong) AudioService.PreloadBandStems(stemKeys);
+            HoldClock();
+            if (!waitingForSong || AudioService.BandStemsReady) StartClock();
+            State = Phase.Playing;
+            return true;
+        }
+
+        private bool waitingForSong;
+
+        // 구간 첫 칸이 지금부터 준비 시간 뒤에 오도록 곡 시작 시각을 맞춘다.
+        // 준비 시간: 4박 카운트다운(BandCountIn)이 다 들어가고, 노트가 위에서 내려올 시간도 된다.
+        private void HoldClock()
+        {
+            startClock = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds + BandCountIn.LeadSeconds(BeatSeconds) - StartTime;
+        }
+
+        /// <summary>시작 시각을 정하고 카운트다운 소리와 완성곡 갈래를 예약한다. 갈래를 다 푼 뒤에만 부른다.</summary>
+        private void StartClock()
+        {
+            waitingForSong = false;
+            HoldClock();
             // 카운트다운 박 소리: 곡 첫 칸 앞 4박에 북을 친다(첫 박은 낮고 크게). 숫자(BandConcertHud)와 같은 시계라 눈과 귀가 맞는다.
             for (int k = 0; k < BandCountIn.Beats; k++)
             {
-                double at = soundNow + leadIn - (BandCountIn.Beats - k) * BeatSeconds;
+                double at = startClock + StartTime - (BandCountIn.Beats - k) * BeatSeconds;
                 AudioService.ScheduleNote(Instrument.Drum, k == 0 ? PhraseBook.DrumLow : PhraseBook.DrumHigh, CalmSound.ToDsp(at), k == 0 ? countInVolume : countInVolume * 0.8f);
             }
             for (int i = 0; i < stemDucked.Length; i++) stemDucked[i] = false;
@@ -277,12 +310,13 @@ namespace BrambleSong.Village
             {
                 // 갈래 다섯을 곡 0칸 시각에 함께 건다(연습 구간이면 그 자리부터). 노트 음은 따로 예약하지 않는다.
                 nextSchedule = arranged.Count;
-                float rate = (float)(baseStepSec / stepSec);
-                stemRate = rate;
                 musicSync.Reset();
-                AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + StartTime), stemVolume, StartTime * rate, rate);
+                // 공연은 소리 파일의 맨 처음부터 튼다: 첫 박이 0초가 아닌 곡에서 앞머리가 잘리지 않게.
+                double soundFrom = Practice ? StartTime : 0;
+                AudioService.ScheduleBandStems(stemKeys, CalmSound.ToDsp(startClock + soundFrom), stemVolume, soundFrom, 1f);
                 // 꾸미기: 라비가 없는 파트 중 끈 것은 무대 반주를 빼고 조용히(BandSongStyleRules). 라비가 선 파트는 늘 울린다.
-                for (int p = 0; p < BandRules.PartCount; p++)
+                // 녹음 곡은 갈래가 하나뿐이라 파트별로 줄이지 않는다.
+                for (int p = 0; p < BandRules.PartCount && !score.IsRecording; p++)
                 {
                     bool seated = false;
                     for (int i = 0; i < arranged.Count && !seated; i++) seated = (int)arranged[i].Part == p;
@@ -290,8 +324,6 @@ namespace BrambleSong.Village
                     if (level < 1f) AudioService.SetBandStemVolume(p, stemVolume * level);
                 }
             }
-            State = Phase.Playing;
-            return true;
         }
 
         private void Update()
@@ -305,6 +337,12 @@ namespace BrambleSong.Village
             // 일시정지·포커스 잃음·Esc: 공연을 멈춘다(박에 맞춘 소리를 중간에서 다시 이을 수 없어서). 기록과 보상은 없다.
             if (BandPause.ShouldStop(BrambleSong.UI.PauseService.Reasons, AllowedPause)) { Interrupt(); return; }
             if (PlayInput.Back) { Interrupt(); return; }
+            if (waitingForSong)
+            {
+                if (AudioService.BandStemsReady) StartClock();
+                else HoldClock();
+                return;
+            }
 
             double soundNow = CalmSound.JudgeNow + CalmSound.InputOffsetSeconds; // 박 보정 없는 소리 시계
             if (score != null)
@@ -313,7 +351,7 @@ namespace BrambleSong.Village
                 double clipSec;
                 if (AudioService.TryGetBandStemTime(out clipSec))
                 {
-                    double move = musicSync.Measure(soundNow - startClock, clipSec / stemRate);
+                    double move = musicSync.Measure(soundNow - startClock, clipSec);
                     if (move != 0) { startClock -= move; timingLog.MusicSyncMs += move * 1000; }
                 }
             }
@@ -365,6 +403,10 @@ namespace BrambleSong.Village
             // 한 프레임에 누르고 뗀 키를 모두 판정한다(화음을 같은 프레임에 누르면 예전엔 키 하나만 읽혀 나머지가 놓침이 됐다).
             int downMask = PlayInput.RhythmPressedMask(KeyCount);
             int upMask = PlayInput.RhythmReleasedMask(KeyCount);
+            int heldMask = 0; // 이번 프레임 전부터 눌려 있던 키
+            for (int lane = 0; lane < Columns.Length && lane < LaneDown.Length; lane++)
+                if (LaneDown[lane]) heldMask |= 1 << Columns[lane];
+            ReleaseKeys(RhythmKeyMask.ReleaseBeforePress(upMask, heldMask), t);
             for (int key = RhythmKeyMask.Next(downMask, 0); key >= 0; key = RhythmKeyMask.Next(downMask, key + 1))
             {
                 int lane = Array.IndexOf(Columns, key);
@@ -374,15 +416,7 @@ namespace BrambleSong.Village
                 if (j != BandJudge.None) MarkHit(lane, j, t);
                 timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
             }
-            for (int key = RhythmKeyMask.Next(upMask, 0); key >= 0; key = RhythmKeyMask.Next(upMask, key + 1))
-            {
-                int lane = Array.IndexOf(Columns, key);
-                if (lane < 0) continue;
-                LaneDown[lane] = false;
-                var j = Session.Release(lane, t);
-                if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
-                if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
-            }
+            ReleaseKeys(RhythmKeyMask.ReleaseAfterPress(upMask, heldMask), t);
             Session.Tick(t);
             PlayHits(t);
 
@@ -390,6 +424,20 @@ namespace BrambleSong.Village
             {
                 if (Practice) FinishPractice();
                 else Finish();
+            }
+        }
+
+        /// <summary>뗀 키마다 길 불빛을 끄고 홀드 꼬리를 판정한다.</summary>
+        private void ReleaseKeys(int mask, double t)
+        {
+            for (int key = RhythmKeyMask.Next(mask, 0); key >= 0; key = RhythmKeyMask.Next(mask, key + 1))
+            {
+                int lane = Array.IndexOf(Columns, key);
+                if (lane < 0) continue;
+                LaneDown[lane] = false;
+                var j = Session.Release(lane, t);
+                if (j == BandJudge.HoldDone) MarkHit(lane, j, t);
+                if (j != BandJudge.None) timingLog.Add(BandTimingKind.Release, t, lane, j, double.NaN, double.NaN);
             }
         }
 
@@ -432,6 +480,7 @@ namespace BrambleSong.Village
 
         /// <summary>
         /// 완성곡: 놓친 파트의 갈래를 줄이고, 그 파트를 다시 맞히면 되돌린다(리듬 게임에서 흔한 방식: 틀리면 그 악기가 빠진다).
+        /// 녹음 곡은 줄이지 않고 놓침 소리만 낸다(BandScore.DucksOnMiss).
         /// 맞힌 음은 갈래가 이미 제 박에 내므로 따로 울리지 않는다.
         /// </summary>
         private void UpdateStems()
@@ -439,18 +488,18 @@ namespace BrambleSong.Village
             var missed = Session.MissedSources;
             if (missed.Count > 0 || Session.BrokenHolds.Count > 0) PlayMissSound();
             LogMisses();
-            for (int i = 0; i < missed.Count; i++)
+            for (int i = 0; i < missed.Count && score.DucksOnMiss; i++)
             {
-                int p = (int)arranged[missed[i]].Part;
+                int p = score.StemIndex((int)arranged[missed[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
                 AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
             }
             missed.Clear();
             var broken = Session.BrokenHolds;
-            for (int i = 0; i < broken.Count; i++)
+            for (int i = 0; i < broken.Count && score.DucksOnMiss; i++)
             {
-                int p = (int)arranged[broken[i]].Part;
+                int p = score.StemIndex((int)arranged[broken[i]].Part);
                 if (stemDucked[p]) continue;
                 stemDucked[p] = true;
                 AudioService.SetBandStemVolume(p, stemVolume * stemMissLevel);
@@ -470,10 +519,10 @@ namespace BrambleSong.Village
                     double at = startClock + n.Step * stepSec;
                     double when = BandHitSound.When(at, soundNow + 0.005);
                     double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
-                    string key = Session.LastJudge == BandJudge.Perfect ? SoundKeys.BandHitPerfect : SoundKeys.BandHit;
-                    AudioService.ScheduleSfx(key, dsp, hitTapVolume);
+                    string key = BandHitSound.TapKey(Session.LastJudge, BrambleSong.Settings.GameSettings.NoteHitSound); // 옵션에서 껐으면 null
+                    if (key != null) AudioService.ScheduleSfx(key, dsp, hitTapVolume);
                 }
-                int p = (int)n.Part;
+                int p = score.StemIndex((int)n.Part);
                 if (!stemDucked[p]) continue;
                 stemDucked[p] = false;
                 AudioService.SetBandStemVolume(p, stemVolume);
@@ -578,7 +627,6 @@ namespace BrambleSong.Village
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
                 FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
-                Tempo = tempoPick,
             };
             NewBest = false;
             WeeklyDone = false;
@@ -617,11 +665,10 @@ namespace BrambleSong.Village
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
                 FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
-                Tempo = tempoPick,
             };
             Result = r;
             NewBest = BandRecords.Submit(save, r);
-            if (!r.Failed && r.Tempo == BandTempo.Normal) Board.Submit(save, r); // 순위표는 보통 빠르기만(같은 조건끼리 겨루게)
+            if (!r.Failed) Board.Submit(save, r);
             ResultNotes.Clear();
             WeeklyDone = false;
             if (!r.Failed && !BandRules.PlayedToday(save))
@@ -638,6 +685,9 @@ namespace BrambleSong.Village
                     RewardGiven = true;
                     RewardCoins = coins;
                     ResultNotes.Add(VillageText.Format("band.toast.done", "공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요", coins));
+                    // 목장 일: 공연은 점수에 따라 노래 기운 +3~6, 목장 라비가 바로 그 힘으로 일한다.
+                    int energy = RanchWorkRules.GainEnergy(save, RanchWorkRules.ConcertEnergy(r.Score / (float)BandPlaySession.MaxScore));
+                    if (energy > 0) { RanchWorkRules.Run(save); ResultNotes.Add(VillageText.Format("band.toast.song_energy", "목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})", energy)); }
                     foreach (var c in newCombos) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 궁합을 찾았어요: {0}", StagePanel.ComboName(c)));
                     // 특별 궁합은 Perform이 저장 끝에 덧붙이므로, 늘어난 만큼이 이번에 처음 이룬 것이다.
                     for (int k = specialBefore; save.FoundSpecialCombos != null && k < save.FoundSpecialCombos.Count; k++)
@@ -705,7 +755,7 @@ namespace BrambleSong.Village
         public void Retry()
         {
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            if (!StartRun(songId, Difficulty, Modifiers)) Close(); // 연습이면 같은 구간·빠르기로
+            if (!StartRun(songId, Difficulty, Modifiers)) Close(); // 연습이면 같은 구간으로
         }
 
         /// <summary>결과창을 닫고 무대로.</summary>

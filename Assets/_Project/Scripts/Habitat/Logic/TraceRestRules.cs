@@ -14,6 +14,13 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치. 끄면 쉬기 안내·흔적 확률 올림·지도 표시가 모두 빠진다.</summary>
         public static readonly bool Enabled = true;
 
+        /// <summary>
+        /// 기능 스위치: 흔적 덤불 곁 E로 "그 시간대까지 쉬기". 꺼 둔다(사용자 테스트 12-20).
+        /// 왜: 살피기·줍기와 같은 E 키라 흔적 덤불을 다시 살피려다 실수로 아침→저녁으로 건너뛰었다(친구 테스트 일지 23:59:20),
+        ///     사용자도 "그 기능은 필요 없을 것 같다"고 했다. 흔적 기억·확률 올림·지도 표시(Enabled)는 그대로 둔다.
+        /// </summary>
+        public static readonly bool RestEnabled = false;
+
         /// <summary>흔적을 찾은 지역에서 그 라비를 고를 무게 배수. 못 길들인 라비 2배와 곱해진다.</summary>
         public const int TracedWeight = 3;
 

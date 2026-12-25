@@ -103,7 +103,12 @@ namespace BrambleSong
             newBadge = Hud.Text("visit.result.new", "새 친구");
             variantBadge = m.IsVariant ? Hud.Text("result.variant", "루미") : null;
             desc = r.RanchFull
-                ? Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요.")
+                ? (r.RanchSwapId >= 0
+                    // 겹치는 라비가 있으면 바꿀지 묻는다(RanchSwapRules): 누구를 보내고 얼마를 받는지 적는다.
+                    ? (r.RanchSwapDuplicate
+                        ? Hud.Format("tame.swap.ask", "목장이 가득 찼어요. 겹치는 {0} 한 마리를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.", r.RanchSwapName, r.RanchSwapPrice)
+                        : Hud.Format("tame.swap.ask_lower", "목장이 가득 찼어요. 등급이 낮은 {0}를 보내고(+{1}멜) 이 라비를 데려올까요? 도감에는 적혔어요.", r.RanchSwapName, r.RanchSwapPrice))
+                    : Hud.Text("result.ranch_full", "목장이 가득 차서 숲으로 돌려보냈어요. 도감에는 적혔어요."))
                 : HintText.MonsterDescription(r.Spec.Id).Replace("\n", " "); // 창 너비 한 칸에 이어 쓴다(줄바꿈은 TextWrap이 다시 한다)
             cont = Hud.Text("result.continue", "계속");
             // 동료 처리(CompanionJoinRules): 바로 동료가 됐으면 설명 앞에 알리고, 물을 때는 고르기 글을 만든다.
@@ -112,6 +117,12 @@ namespace BrambleSong
                 ? Hud.Format("tame.join.swap", "동료로 데려가기 ({0}는 마을로)", r.SwapOutName)
                 : Hud.Text("tame.join.take", "동료로 데려가기");
             joinHome = Hud.Text("tame.join.home", "마을로 보내기");
+            if (r.RanchFull && r.RanchSwapId >= 0)
+            {
+                // 목장 바꾸기 물음도 같은 두 고르기 자리를 쓴다(1 바꾸기, 2 돌려보내기).
+                joinTake = Hud.Text("tame.swap.take", "바꿔서 데려오기");
+                joinHome = Hud.Text("tame.swap.leave", "숲으로 돌려보내기");
+            }
             joinKey0 = GameInput.KeyLabel(GameInput.Play[0]);
             joinKey1 = GameInput.KeyLabel(GameInput.Play[1]);
 
@@ -157,10 +168,10 @@ namespace BrambleSong
             else levelLine = null;
         }
 
-        private static readonly Color ComboColor = new Color32(240, 160, 96, 255);
-        private static readonly Color ExpColor = new Color32(170, 200, 255, 255);
+        private static readonly Color ComboColor = new Color32(184, 92, 24, 255);
+        private static readonly Color ExpColor = new Color32(64, 104, 164, 255);
         private static readonly Color ExpDark = new Color32(90, 120, 170, 255);
-        private static readonly Color SubColor = new Color32(124, 134, 120, 255);
+        private static readonly Color SubColor = UiSkin.Dim;
         private static readonly Color StampFill = new Color32(60, 48, 34, 255);
 
         public static void Draw(TamingResult r, Rect area, float s)
@@ -204,7 +215,8 @@ namespace BrambleSong
                 UiSkin.Fill(dr, UiSkin.Line);
                 UiSkin.Fill(new Rect(dr.x + s, dr.y + s, dr.width - 2 * s, dr.height - 2 * s), UiSkin.SectionFill);
                 UiSkin.Label(new Rect(dr.x + 12 * s, dr.y + 7 * s, dr.width - 24 * s, descH), desc, descStyle, res.RanchFull ? UiSkin.Warn : UiSkin.Dim);
-                if (!res.JoinDecided && (res.Join == CompanionJoin.Ask || res.Join == CompanionJoin.AskSwap))
+                bool askSwap = res.RanchFull && res.RanchSwapId >= 0 && !res.RanchSwapDecided;
+                if (askSwap || (!res.JoinDecided && (res.Join == CompanionJoin.Ask || res.Join == CompanionJoin.AskSwap)))
                 {
                     // 동료로 데려갈지 묻는다: 두 고르기를 가운데에 나란히(누르거나 숫자 키). 1번이 앞(추천)이다.
                     var ls = Hud.Style(11, TextAnchor.MiddleLeft);

@@ -51,6 +51,30 @@ namespace BrambleSong.Tests
         /// </summary>
         private const int SimulatedDailyCoins = 15;
 
+        /// <summary>
+        /// 12-21 목장 일: 건물 2단계부터 부품이 든다. 하루 놀이(테이밍 두 번 + 덤불 몇 번 ≈ 노래 기운 12)로 목장이 일하고,
+        /// 목장 창을 열어 부품을 모은다. 곰(나무 ★2)은 제재대, 쥐(엮기 ★1)는 엮기대, 여우는 먹이밭, 나중 거북(돌 ★2)은 돌 작업대.
+        /// </summary>
+        private const int SimulatedDailyEnergy = 12;
+
+        private static void RanchWorkDay(SaveData save)
+        {
+            RanchWorkRules.EnsureStarters(save);
+            RanchWorkRules.Build(save, StationKind.Weaver);
+            RanchWorkRules.Build(save, StationKind.StoneBench);
+            Put(save, StationKind.Saw, "bear"); Put(save, StationKind.Weaver, "mouse"); Put(save, StationKind.Garden, "fox"); Put(save, StationKind.StoneBench, "turtle");
+            RanchWorkRules.GainEnergy(save, SimulatedDailyEnergy);
+            RanchWorkRules.Run(save);
+            RanchWorkRules.Collect(save);
+        }
+
+        private static void Put(SaveData save, StationKind k, string species)
+        {
+            var st = RanchWorkRules.StationOf(save, k);
+            if (st == null || st.WorkerId != 0) return;
+            foreach (var m in save.Ranch) if (m.SpeciesId == species) { RanchWorkRules.Assign(save, st, m.Id); return; }
+        }
+
         private static int DaysToFinish(int seed)
         {
             var save = new SaveData();
@@ -71,6 +95,7 @@ namespace BrambleSong.Tests
                 // 중반에 드문 사슴(★4, 노래 결정)을 데려온 것으로 친다.
                 if (day == 8) save.Ranch.Add(Make(save.NextMonsterId++, "turtle"));
                 if (day == 14) save.Ranch.Add(Make(save.NextMonsterId++, "deer"));
+                RanchWorkDay(save);
                 while (BuyNext(save)) { }
                 if (AllDone(save)) return day;
                 DayFlow.EndDay(save, random);

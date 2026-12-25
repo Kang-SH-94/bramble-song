@@ -13,7 +13,7 @@ namespace BrambleSong
     public static class BossDuetHud
     {
         /// <summary>왼쪽 아래 동료 합주 칸 높이(배율 1). CalmHud.MessageColumn이 이만큼 알림 자리를 비운다.</summary>
-        public const float DuetHeight = 100;
+        public const float DuetHeight = 106;
         /// <summary>왼쪽 위 우두머리 칸 높이. 원래 라비 정보 칸과 같게 둬 알림 자리 위 끝이 그대로다.</summary>
         public const float BossCardHeight = 136;
         /// <summary>2단계 공연 중 무대 칸 높이.</summary>
@@ -71,7 +71,7 @@ namespace BrambleSong
             compLift = ck != null && SpriteRegistry.HasFrame(ck, "attack") ? SpriteRegistry.Frame(ck, "attack", 0) : compGather;
             compBurst = ck != null && SpriteRegistry.HasFrame(ck, "attack") ? SpriteRegistry.Frame(ck, "attack", 1) : compLift;
             compIcon = compIdle;
-            playerIdle = SpriteRegistry.Frame("player", "idle", 0);
+            playerIdle = SpriteRegistry.Frame(ShepherdArt.Base, "idle", 0);
         }
 
         // ---------- 1단계(달래기 화면 안) ----------
@@ -272,7 +272,7 @@ namespace BrambleSong
         private static void StageTitle(Rect box, float s, string text)
         {
             var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
-            UiSkin.OutlinedLabel(new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, 16 * s), text, st, UiSkin.Accent, s);
+            UiSkin.OutlinedLabel(new Rect(box.x + 8 * s, box.y + 8 * s, box.width - 16 * s, 16 * s), text, st, UiSkin.AccentOnDark, s);
         }
 
         private static void DrawShadow(float cx, float y, float halfW, float s)
@@ -345,8 +345,10 @@ namespace BrambleSong
             float cw = ConcertCardWidth * s;
             var stage = new Rect(view.xMax - cw - 10 * s, view.y + 38 * s, cw, ConcertStageHeight * s);
             DrawStage(c, stage, s, now);
-            var duet = new Rect(view.x + 10 * s, view.yMax - (DuetHeight + 10) * s, cw, DuetHeight * s);
-            var card = new Rect(view.x + 10 * s, duet.y - (BossCardHeight + 6) * s, cw, BossCardHeight * s);
+            // 누운 노트 길(새 공연 화면)은 아래가 넓어 왼쪽 아래 칸과 겹친다: 곡 이름 칸 바로 아래부터 위에서 내려 쌓는다.
+            float cardTop = BandSceneRules.Enabled ? view.y + 44 * s : view.yMax - (DuetHeight + 10 + BossCardHeight + 6) * s;
+            var card = new Rect(view.x + 10 * s, cardTop, cw, BossCardHeight * s);
+            var duet = new Rect(view.x + 10 * s, card.yMax + 6 * s, cw, DuetHeight * s);
             DrawBossCard(c, card, s);
             DrawDuetCard(c, duet, s, now);
         }

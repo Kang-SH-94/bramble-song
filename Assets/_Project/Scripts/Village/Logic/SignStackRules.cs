@@ -45,5 +45,41 @@ namespace BrambleSong.Logic
                 }
             }
         }
+
+        /// <summary>
+        /// 사람 머리(와 그 위 퀘스트 느낌표)에 걸리는 이름표를 그 위로 올린다. 게시판 이름표가 소소 얼굴과 느낌표를 덮었다(12-23 화면 확인).
+        /// 사람 칸은 왼쪽·위 끝·너비·높이(화면 픽셀, 아래로 갈수록 큰 y). 이름표가 두 사람에 걸릴 수 있어 더 올릴 것이 없을 때까지 본다.
+        /// </summary>
+        public static void LiftOverPeople(float[] left, float[] bottom, float[] width, float height, bool[] active, float gap,
+            float[] personLeft, float[] personTop, float[] personWidth, float[] personHeight)
+        {
+            for (int i = 0; i < left.Length; i++)
+            {
+                if (!active[i]) continue;
+                for (int pass = 0; pass <= personLeft.Length; pass++)
+                {
+                    bool moved = false;
+                    for (int p = 0; p < personLeft.Length; p++)
+                    {
+                        if (personWidth[p] <= 0) continue; // 마을에 없는 사람
+                        if (left[i] >= personLeft[p] + personWidth[p] || left[i] + width[i] <= personLeft[p]) continue;
+                        if (bottom[i] <= personTop[p] || bottom[i] - height >= personTop[p] + personHeight[p]) continue;
+                        bottom[i] = personTop[p] - gap;
+                        moved = true;
+                    }
+                    if (!moved) break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// HUD 칸(왼쪽 위 목동·목표·이야기 등)에 걸리는 이름표를 끈다. 화면 끝으로 당겨진 이름표가 "목동 Lv" 칸을 덮었다(사용자 지적, 12-22).
+        /// 이름표를 그리기 전에 부른다: 그린 뒤에는 이름표 자신도 HUD 칸으로 적혀 있다.
+        /// </summary>
+        public static void HideUnderHud(ScreenZones hud, float[] left, float[] bottom, float[] width, float height, bool[] active)
+        {
+            for (int i = 0; i < left.Length; i++)
+                if (active[i] && hud.Blocked(left[i], bottom[i] - height, width[i], height)) active[i] = false;
+        }
     }
 }

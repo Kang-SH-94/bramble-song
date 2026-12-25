@@ -42,6 +42,12 @@ namespace BrambleSong.Logic
         /// <summary>화면 흔들림 (작업 규칙 10번: 끌 수 있어야 한다).</summary>
         public bool ScreenShake = true;
 
+        /// <summary>폭풍 때 번개 빛(약하게 밝아짐). 끄면 천둥과 비바람만 남는다 (작업 규칙 10번: 끌 수 있어야 한다). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool LightningFlash = true;
+
+        /// <summary>공연창의 화려한 효과(날리는 꽃·별, 퍼지는 빛, 흔들리는 조명). 끄면 노트와 무대 그림만 남는다 (작업 규칙 10번: 끌 수 있어야 한다). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool ShowConcertFx = true;
+
         /// <summary>튜토리얼 안내를 보일지. 끄면 남은 단계를 건너뛴다 (옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다).</summary>
         public bool ShowTutorial = true;
 
@@ -53,6 +59,17 @@ namespace BrambleSong.Logic
 
         /// <summary>무대를 지은 뒤 박자 맞춰 보기를 한 번 띄웠는지(StageCalibrationRules). 끝에 덧붙인 칸이라 옛 설정 파일은 false로 읽혀, 이미 맞춰 본 사람도 무대에서 한 번 더 맞춘다.</summary>
         public bool StageCalibrationAsked;
+
+        /// <summary>노래에 맞춰 가사 한 줄을 보일지(공연 화면·무대 창 미리 듣기). 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool ShowLyrics = true;
+        /// <summary>노래가 게임 언어와 다를 때 번역 줄도 보일지. ShowLyrics가 꺼져 있으면 뜻이 없다.</summary>
+        public bool ShowLyricTranslation = true;
+
+        /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        public bool NoteHitSound = true;
+
+        /// <summary>라비 부르기를 한 번 눌러 켜고 끌지. 꺼져 있으면(기본) 누르고 있는 동안만 분다. 옛 옵션 파일엔 없는 값이라 기본 false로 읽힌다.</summary>
+        public bool CallToggle;
 
         public SettingsData Clone()
         {

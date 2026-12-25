@@ -40,6 +40,8 @@ namespace BrambleSong
             };
         }
 
+        private void OnDestroy() { CalmHud.CloseScene(ctrl); } // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+
         private void OnGUI()
         {
             GUI.depth = GuiOrder.Hud; // 세계 화면 위, 메뉴 아래. return보다 먼저 정한다 (GuiOrder 설명 참고).
@@ -57,7 +59,20 @@ namespace BrambleSong
                 DrawMapOverlay(root, area, s);
                 return;
             }
+            if (ctrl.PartyOpen)
+            {
+                // 동료 창은 열 때 한 번 글을 만든다(그리는 동안 문자열을 새로 만들지 않게).
+                if (partyBuilt != ctrl.PartyOpenCount)
+                {
+                    partyBuilt = ctrl.PartyOpenCount;
+                    partyWindow.Build(ctrl.Companions);
+                }
+                partyWindow.Draw(area, s, ctrl.Elapsed);
+                return;
+            }
 
+            // 새 테이밍창은 풍경 그림이 화면을 가득 덮는다: 다른 칸보다 먼저 그리고, 세계에 붙은 표시는 그동안 쉰다.
+            bool covered = CalmHud.DrawSceneBack(ctrl, area, s);
             avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
@@ -65,31 +80,42 @@ namespace BrambleSong
             DrawTopLeft(area, s);
             // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
             // 위쪽 고정 칸(왼쪽 위 정보·레벨 칸·오른쪽 위 경계 칸)도 비킬 칸으로 적는다: 화면 위쪽 덤불의 알림 말풍선이 이 칸들을 덮었다(12-17 일지 "화면겹침").
+            if (ctrl.Phase == HabitatPhase.Explore) TopLeftBottom = storyLine.Draw(area.x + 8 * s, TopLeftBottom + 4 * s, s, root.Save); // 고른 이야기 한 줄
             avoid.Reserve(area.x + 8 * s, area.y + 8 * s, TopLeftRight - area.x - 8 * s, TopLeftBottom - area.y - 8 * s);
+            var lv = default(Rect);
             if (ctrl.Phase == HabitatPhase.Explore)
             {
-                var lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
+                lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
                 avoid.Reserve(lv.x, lv.y, lv.width, lv.height);
             }
+            DrawMusicPlayer(root, area, s);
             DrawAlert(area, s);
-            DrawFierceBar(root, s);
-            DrawCompanionBars(root, s);
-            DrawPrompt(root, s);
+            if (!covered) DrawFierceBar(root, s);
+            if (!covered) DrawCompanionBars(root, s);
+            if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
-            if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert) DrawNotices(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore)
+            {
+                if (ctrl.Call != null) callHud.DrawGuide(ctrl, root, area, s, avoid);
+                else DrawHiddenGuide(root, area, s);
+            }
+            if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
-            if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
-            DrawDuet(root, s);
+            if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv);
+            if (!covered) DrawDuet(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
         }
 
+        private readonly HabitatCallHud callHud = new HabitatCallHud();
+        private readonly StoryLineHud storyLine = new StoryLineHud();
+        private readonly BrambleSong.Village.MusicPlayerHud musicPlayer = new BrambleSong.Village.MusicPlayerHud();
+        private float topRightBottom; // 오른쪽 위 음악 칸의 아래 끝. 경계 칸이 그 밑에 붙는다.
         private readonly HabitatTripPanel tripPanel = new HabitatTripPanel();
         // 물건 위 알림 말풍선이 덮으면 안 되는 칸(키 말풍선·연주 결과 줄·박자 칸). 매 프레임 다시 적는다.
         private readonly BubbleAvoidRules avoid = new BubbleAvoidRules();
@@ -99,14 +125,18 @@ namespace BrambleSong
         /// <summary>왼쪽 위 정보 창 오른쪽 끝(화면 x). 목동 레벨 칸이 그 옆에 붙는다.</summary>
         public float TopLeftRight { get; private set; }
 
+        /// <summary>왼쪽 위 창 너비(논리 픽셀). 시간·날씨·동료 칸이 긴 언어(영어)에서 창 밖으로 나가지 않게, 지난 프레임에 잰 만큼 넓힌다.</summary>
+        private float topLeftW = TopLeftMinW;
+        private const float TopLeftMinW = 236f;
+
         private void DrawTopLeft(Rect area, float s)
         {
             // 서식지 이름(잎 아이콘 + 금색) 아래에 시간·날씨·동료를 아이콘 붙은 작은 칸으로 나눈다 (사용자 요청: 글만 나열하지 않게).
             // 탐험 중에는 아래에 "이번 나들이"(얻은 멜·재료·테이밍한 라비) 칸을 붙인다(사용자 요청: 마을 가기 전에도 보이게).
             // 달래기·살펴보기 중에는 그 화면의 왼쪽 칸과 겹치지 않게 예전 크기 그대로.
             bool showTrip = ctrl.Phase == HabitatPhase.Explore && ctrl.Summary != null;
-            float tripH = showTrip ? tripPanel.Height(ctrl.Summary, (236 - 20) * s, s) : 0f;
-            var r = new Rect(area.x + 8 * s, area.y + 8 * s, 236 * s, (60 + (showTrip ? tripH + 2 : 0)) * s);
+            float tripH = showTrip ? tripPanel.Height(ctrl.Summary, (topLeftW - 20) * s, s) : 0f;
+            var r = new Rect(area.x + 8 * s, area.y + 8 * s, topLeftW * s, (60 + (showTrip ? tripH + 2 : 0)) * s);
             TopLeftBottom = r.yMax;
             TopLeftRight = r.xMax;
             Hud.Box(r);
@@ -136,8 +166,10 @@ namespace BrambleSong
             cx = Chip(cx, cy, s, ctrl.Time == TimeSlot.Night ? UiIcon.Moon : UiIcon.Sun, UiSkin.Accent, timeText);
             cx = Chip(cx, cy, s, ctrl.Weather == Weather.Rain ? UiIcon.Rain : ctrl.Weather == Weather.Fog ? UiIcon.Cloud : UiIcon.Sun,
                 ctrl.Weather == Weather.Sun ? (Color)UiSkin.Accent : (Color)UiSkin.Text, weatherText);
-            Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
-            if (showTrip) tripPanel.Draw(ctrl.Summary, r.x + 10 * s, r.y + 55 * s, (236 - 20) * s, s);
+            cx = Chip(cx, cy, s, UiIcon.Paw, alive > 0 ? UiSkin.Good : UiSkin.Dim, topLine);
+            float used = Mathf.Max(TopLeftMinW, Mathf.Ceil((cx - r.x) / s) + 8f);
+            if (showTrip) tripPanel.Draw(ctrl.Summary, r.x + 10 * s, r.y + 55 * s, (topLeftW - 20) * s, s);
+            if (Event.current.type == EventType.Repaint) topLeftW = used;
         }
 
         /// <summary>아이콘 + 짧은 글이 든 작은 칸. 다음 칸의 x를 돌려준다. 모양은 마을 위 줄과 같은 InfoChip 한곳에서 정한다.</summary>
@@ -146,13 +178,26 @@ namespace BrambleSong
             return InfoChip.Draw(x, y, s, icon, iconColor, text, UiSkin.Text, Hud.Style(11, TextAnchor.MiddleLeft));
         }
 
+        /// <summary>오른쪽 위 음악 플레이어 칸. 탐험 중에만 보이고, 악기를 꺼내 들면 노래가 쉬므로 칸도 숨는다.</summary>
+        private void DrawMusicPlayer(GameRoot root, Rect area, float s)
+        {
+            topRightBottom = area.y + 4 * s;
+            if (ctrl.Sound != null && ctrl.Sound.Raised) BrambleSong.Village.MusicPlayer.NoteInstrumentOut();
+            else if (ctrl.Phase == HabitatPhase.Explore && BrambleSong.Village.MusicPlayer.Instance != null)
+            {
+                float top = area.y + 8 * s;
+                topRightBottom = musicPlayer.Draw(area.xMax - 8 * s, top, s, root.Save);
+                avoid.Reserve(area.xMax - 252 * s, top, 244 * s, topRightBottom - top); // 말풍선이 덮지 않게 가장 넓은 칸만큼 비킨다
+            }
+        }
+
         private void DrawAlert(Rect area, float s)
         {
             if (ctrl.Phase != HabitatPhase.Explore && ctrl.Phase != HabitatPhase.Probe) return;
             if (ctrl.ExploreAlert <= 0.5) return;
             // 위쪽 가운데는 튜토리얼 안내 자리라 오른쪽 위에 둔다.
             // 눈 아이콘 + 10칸 막대: 몇 칸 찼는지 한눈에 (사용자 요청: 가시성)
-            var r = new Rect(area.xMax - 236 * s, area.y + 8 * s, 228 * s, 46 * s);
+            var r = new Rect(area.xMax - 236 * s, topRightBottom + 4 * s, 228 * s, 46 * s);
             avoid.Reserve(r.x, r.y, r.width, r.height); // 알림 말풍선이 덮지 않게
             Hud.Box(r);
             float v = (float)(ctrl.ExploreAlert / AlertGauge.Max);
@@ -397,6 +442,7 @@ namespace BrambleSong
         private void DrawBeatGuideFixed(Rect area, float s)
         {
             if (ctrl.Sound == null || !ctrl.Sound.Raised || !BeatGuideRules.Enabled) return;
+            if (ctrl.Call != null && (ctrl.Sound.Quiet || !ctrl.PhrasesUseful)) return; // 부르기에는 박을 맞출 일이 없다
             float bottom = area.yMax - 34 * s; // 키 띠(DrawKeys) 위 끝
             float top = DrawBeatGuide(area.center.x, bottom, area, s);
             avoid.Reserve(area.center.x - 60 * s, top, 120 * s, bottom - top);
@@ -434,10 +480,10 @@ namespace BrambleSong
                 Vector2 at = HabitatExits.SignSpot(e);
                 if (Vector2.Distance(player, at) > SignReadRange) continue;
                 var p = root.View.WorldToGui(new Vector3(at.x, at.y + 1.6f, 0));
-                float w = Hud.TextWidth(signLabels[i], st) + 12 * s, h = 16 * s;
+                float w = Hud.TextWidth(signLabels[i], st) + 14 * s, h = 18 * s;
                 var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                     Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
-                Hud.PlainBox(r, 0.8f);
+                Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
         }
@@ -582,7 +628,7 @@ namespace BrambleSong
             for (int i = 0; i < log.Count; i++)
             {
                 var n = log.Get(i);
-                float a = WorldNoticeLog.Alpha(n.At, now);
+                float a = WorldNoticeLog.Alpha(n.At, now, n.ShowFor);
                 if (a <= 0 || n.Text == null) continue;
                 var p = root.View.WorldToGui(new Vector3(n.X, n.Y, 0));
                 float tw = Mathf.Ceil(Mathf.Min(Hud.TextWidth(n.Text, st) + 1, NoticeMaxWidth * s));
@@ -714,7 +760,7 @@ namespace BrambleSong
                 // 밝은 칸(금빛·초록) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
                 var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
                 var tc = st.normal.textColor;
-                if (c.grayscale > 0.45f) st.normal.textColor = HabitatEvents.StoneKeyDark;
+                st.normal.textColor = c.grayscale > 0.45f ? HabitatEvents.StoneKeyDark : UiSkin.TextOnDark; // 기본 글씨는 어두워서 어두운 칸에서는 안 보인다
                 Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), st);
                 st.normal.textColor = tc;
             }
@@ -735,10 +781,11 @@ namespace BrambleSong
             Vector3 feet = ctrl.Player.transform.position;
             var c = root.View.WorldToGui(feet);
             float bottom = area.yMax - 34 * s; // 아래 키 띠 위까지만
+            bool phrases = ctrl.PhrasesUseful;
 
             if (Event.current.type == EventType.Repaint)
             {
-                float rr = root.View.WorldToGui(feet + new Vector3((float)ctrl.PlayRingRange, 0, 0)).x - c.x;
+                float rr = root.View.WorldToGui(feet + new Vector3(phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange, 0, 0)).x - c.x;
                 float dot = Mathf.Max(1, Mathf.Round(1.5f * s));
                 for (int k = 0; k < PlayKeyFanRules.RingDots; k++)
                 {
@@ -747,6 +794,12 @@ namespace BrambleSong
                     if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
                     UiSkin.Fill(new Rect(Mathf.Round(x - dot / 2), Mathf.Round(y - dot / 2), dot, dot), RingDot);
                 }
+            }
+
+            if (!phrases)
+            {
+                callHud.DrawHoldKey(ctrl, root, area, s);
+                return;
             }
 
             const int count = 4;
@@ -787,7 +840,9 @@ namespace BrambleSong
             if (ctrl.Sound != null && ctrl.Sound.Raised)
             {
                 // 연주 자세: 토막 네 칸(누르면 분다), 악기 바꾸기, 넣기. 방금 분 토막 칸 밑에 짧은 밑줄.
-                for (int i = 0; i < 4; i++)
+                bool phrases = ctrl.PhrasesUseful;
+                if (!phrases) x = Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), BrambleSong.Settings.GameSettings.CallToggle ? Hud.Text("key.call_toggle", "켜기·끄기: 라비 부르기") : Hud.Text("key.call", "누르고 있기: 라비 부르기"), ClickAction.Call);
+                for (int i = 0; phrases && i < 4; i++)
                 {
                     var kind = (PhraseKind)i;
                     float x0 = x;
@@ -795,7 +850,8 @@ namespace BrambleSong
                     if (ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.8f)
                         Hud.Fill(new Rect(x0, y + 21 * s, x - x0 - 10 * s, 2 * s), new Color(0.62f, 0.86f, 0.78f));
                 }
-                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), ctrl.Call != null ? HabitatController.SoundName(ctrl.Sound.Instrument, ctrl.SoundVersion) : HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
+                if (!phrases && ctrl.CanPickTune) x = Hud.KeyCap(x, y, PlayInput.KeyName("CallSong"), Hud.Text(ctrl.CallTune.NameKey, ctrl.CallTune.Id), ClickAction.CallSong);
                 Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.lower", "넣기"), ClickAction.Instrument);
                 return;
             }
@@ -804,6 +860,8 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("key.inspect", "살피기·줍기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.play", "악기 꺼내기"), ClickAction.Instrument);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Party"), Hud.Text("habitat.key.party", "동료"), ClickAction.Party);
+            if (StoryJournalRules.Enabled) x = Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.key", "수첩"), ClickAction.Journal);
             if (ctrl.Fierce != null && ctrl.Fierce.Aware && !ctrl.Fierce.Tired && !ctrl.Fierce.Tamed)
             {
                 string cheer;
@@ -831,6 +889,9 @@ namespace BrambleSong
         private BrambleSong.Logic.Language mapHereLang;
 
         /// <summary>서식지에서 연 지도: 어두운 바탕 + 위 줄(지금 시간대·지역) + 지도 판 + 아래 키 띠.</summary>
+        private readonly CompanionInfoWindow partyWindow = new CompanionInfoWindow();
+        private int partyBuilt = -1;
+
         private void DrawMapOverlay(GameRoot root, Rect area, float s)
         {
             Hud.Fill(area, new Color(0.08f, 0.11f, 0.09f, 1f));
@@ -842,7 +903,7 @@ namespace BrambleSong
                 mapHereLang = BrambleSong.Localization.Loc.Current;
                 mapHereText = Hud.Format("map.slot_here", "지금은 {0} · {1}에 있어요", HintText.TimeName(ctrl.Time), ctrl.ZoneName);
             }
-            Hud.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11));
+            UiSkin.Label(new Rect(area.x + 16 * s, area.y + 14 * s, area.width - 32 * s, 18 * s), mapHereText, Hud.Style(11), UiSkin.TextOnDark);
             var content = new Rect(area.x + 16 * s, area.y + 40 * s, area.width - 32 * s, area.yMax - 37 * s - (area.y + 40 * s));
             ctrl.MapPanel.Draw(content, s, save, root.Day.NextSlot, ctrl.Time, ShepherdLevelRules.Level(save), null);
             float y = area.yMax - 26 * s;

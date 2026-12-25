@@ -4,6 +4,8 @@
 //     주선율이 둘이면 화음 노트가 생긴다. 같은 곡이라도 편성을 바꿔 "가장 어려운 조합"을 찾는 놀이가 된다.
 // 난이도: 쉬움(4키, 1·3박만 = 마디에 둘), 보통(4키, 4분음표·홀드), 어려움(6키, 8분음표·동시 누르기 2), 마스터(8키, 16분음표·동시 3).
 // 쉬움은 처음 해 보는 사람도 칠 수 있게 낮췄다(쉬움도 어렵다는 테스트 소감).
+// 키 수는 난이도와 따로 고를 수 있다(KeyPick): 난이도는 노트 양·빽빽함만 정하고, 길 수는 플레이어가 고른 4·6·8키를 쓴다.
+//     4키만 하고 싶은 사람도 노트 양은 마스터까지 올릴 수 있게(사용자 요청). 0 = "난이도대로"(예전과 같은 키 수).
 // 노트 길 번호는 화면 왼쪽부터(0 = 맨 왼쪽). 키와의 연결은 화면 쪽 ColumnsFor 표가 맡는다.
 using System.Collections.Generic;
 
@@ -30,15 +32,36 @@ namespace BrambleSong.Logic
     {
         public const int DifficultyCount = 4;
 
+        /// <summary>난이도의 기본 키 수("난이도대로"를 골랐을 때).</summary>
         public static int KeyCount(BandDifficulty d)
         {
             return d == BandDifficulty.Master ? 8 : d == BandDifficulty.Hard ? 6 : 4;
         }
 
-        /// <summary>한 칸에 동시에 칠 수 있는 노트 수.</summary>
+        /// <summary>키 수 고르기 칸 순서(SaveData.BandKeyPick 값). 0 = 난이도대로.</summary>
+        public static readonly int[] KeyPicks = { 0, 4, 6, 8 };
+
+        /// <summary>고른 키 수(pick)를 실제 길 수로 바꾼다. 0이나 모르는 값이면 난이도 기본 키 수.</summary>
+        public static int KeyCount(BandDifficulty d, int pick)
+        {
+            return pick == 4 || pick == 6 || pick == 8 ? pick : KeyCount(d);
+        }
+
+        /// <summary>한 칸에 동시에 칠 수 있는 노트 수(난이도 기본 키 수일 때).</summary>
         public static int MaxChord(BandDifficulty d)
         {
             return d == BandDifficulty.Master ? 3 : d == BandDifficulty.Hard ? 2 : 1;
+        }
+
+        /// <summary>
+        /// 키 수를 따로 골랐을 때 동시 노트 수. 한 손에 둘을 넘기지 않게 길 수의 절반까지만(4키 마스터 = 2).
+        /// 왜: 4키에서 동시 셋이면 한 손이 세 길 중 둘을 같이 눌러야 해 손가락이 꼬인다.
+        /// </summary>
+        public static int MaxChord(BandDifficulty d, int keys)
+        {
+            int c = MaxChord(d);
+            int half = keys / 2;
+            return c < half ? c : half < 1 ? 1 : half;
         }
 
         /// <summary>노트를 놓을 수 있는 가장 짧은 간격(칸). 쉬움은 2분음표(1·3박), 보통은 4분음표, 어려움은 8분음표, 마스터는 16분음표.</summary>
@@ -116,14 +139,25 @@ namespace BrambleSong.Logic
         /// </summary>
         public static void Build(BandSong song, IList<BandNote> arranged, IList<MonsterInstance> members, BandDifficulty d, List<BandChartNote> result)
         {
+            Build(song, arranged, members, d, KeyCount(d), result);
+        }
+
+        /// <summary>키 수(keys = 4·6·8)를 따로 정해 악보를 만든다. 노트 양·간격·홀드는 난이도 d를 따른다.</summary>
+        public static void Build(BandSong song, IList<BandNote> arranged, IList<MonsterInstance> members, BandDifficulty d, int keys, List<BandChartNote> result)
+        {
             result.Clear();
+            if (keys < 1) keys = KeyCount(d);
+            if (BandGuideChart.Has(arranged))
+            {
+                BandGuideChart.Build(song, arranged, d, keys, result);
+                return;
+            }
             int rhythm = 0;
             foreach (var m in members)
                 if (BandRules.VoiceOf(MonsterCatalog.Get(m.SpeciesId)).Part == BandPart.Rhythm) rhythm++;
-            int keys = KeyCount(d);
             double grid = Grid(d);
             int budget = BarBudget(d, rhythm);
-            int maxChord = MaxChord(d);
+            int maxChord = MaxChord(d, keys);
             int bars = song.Bars + 1; // 끝맺음 마디 포함
             var picked = new List<Candidate>();
             var perStepCount = new Dictionary<double, int>();
@@ -176,6 +210,9 @@ namespace BrambleSong.Logic
             // 길 놓기: 파트 자리 근처에서, 같은 칸 노트·아직 눌린 홀드와 겹치지 않는 가장 가까운 길.
             var laneBusyUntil = new double[keys];
             for (int i = 0; i < keys; i++) laneBusyUntil[i] = -1;
+            var laneLast = new double[keys]; // 길마다 마지막 노트 자리(빠른 노트가 한 길에 몰리지 않게)
+            for (int i = 0; i < keys; i++) laneLast[i] = double.MinValue;
+            double sameLaneGap = MinSameLaneSeconds / song.StepSeconds;
             int lastHoldBar = -1;
             var lastPitch = new int[BandRules.PartCount];
             var lastLane = new int[BandRules.PartCount];
@@ -195,7 +232,7 @@ namespace BrambleSong.Logic
                 }
                 if (want < 0) want = 0;
                 if (want >= keys) want = keys - 1;
-                int lane = FreeLane(want, keys, c.Step, laneBusyUntil);
+                int lane = FreeLane(want, keys, c.Step, laneBusyUntil, laneLast, sameLaneGap);
                 if (lane < 0) continue; // 빈 길이 없으면 이 노트는 빼고 반주가 낸다
                 double hold = 0;
                 // 홀드는 드물게: 주선율·베이스의 1박 반 이상 긴 음만, 마디에 하나까지(롱노트가 너무 많아 손가락으로 누르기 힘들다는 소감).
@@ -207,12 +244,13 @@ namespace BrambleSong.Logic
                 }
                 // 홀드 끝이 같은 길 다음 노트를 넘지 않게 나중에 잘라 낸다.
                 laneBusyUntil[lane] = c.Step + (hold > 0 ? hold : 0.01);
+                laneLast[lane] = c.Step;
                 lastLane[p] = lane;
                 lastPitch[p] = n.Midi;
                 result.Add(new BandChartNote { Step = c.Step, Lane = lane, HoldSteps = hold, Source = c.Source, Part = n.Part, Seat = n.Seat });
             }
             TrimHolds(result, grid);
-            KeepHoldsPlayable(result, keys);
+            KeepHoldsPlayable(result, keys, d == BandDifficulty.Master);
         }
 
         /// <summary>홀드로 삼을 가장 짧은 음 길이(칸). 1박 반 미만은 한 번 누르기로 친다.</summary>
@@ -224,9 +262,9 @@ namespace BrambleSong.Logic
         /// (빠진 음은 반주가 낸다). 반대 손 한 번 누르기는 마스터에서만 허락한다.
         /// 왜: 한 손가락으로 누른 채 같은 손으로 다른 칸을 치는 배치가 많아 손가락이 꼬였다(테스트 소감).
         /// </summary>
-        private static void KeepHoldsPlayable(List<BandChartNote> notes, int keys)
+        private static void KeepHoldsPlayable(List<BandChartNote> notes, int keys, bool master)
         {
-            bool master = keys >= 8;
+            // master는 난이도로 정한다(예전엔 8키 = 마스터였다). 키 수를 따로 골라도 홀드 규칙은 난이도를 따른다.
             var drop = new bool[notes.Count];
             for (int i = 0; i < notes.Count; i++)
             {
@@ -301,15 +339,28 @@ namespace BrambleSong.Logic
             return System.Math.Abs(k - System.Math.Round(k)) < 1e-6;
         }
 
-        private static int FreeLane(int want, int keys, double step, double[] busyUntil)
+        /// <summary>
+        /// 같은 길에 이어 놓을 수 있는 가장 짧은 간격(초). 이보다 빠르면 옆 길과 번갈아 놓는다.
+        /// 왜: 음이 같으면 늘 같은 길에 놓아서 한 길에 0.1~0.2초 간격으로 15개까지 이어졌다. 한 손가락으로는 따라갈 수 없어
+        ///     누름이 밀리고 "눌러도 안 먹힌다"로 느껴졌다(같은 노트 연속 소감 두 번째, BandRepeatNoteTests).
+        /// </summary>
+        public const double MinSameLaneSeconds = 0.3;
+
+        /// <summary>
+        /// want에서 가장 가까운, 비어 있고 방금 치지 않은 길. 모두 방금 쳤으면 친 지 가장 오래된 빈 길. 빈 길이 없으면 −1.
+        /// </summary>
+        public static int FreeLane(int want, int keys, double step, double[] busyUntil, double[] lastStep, double sameLaneGap)
         {
+            int oldest = -1;
             for (int off = 0; off < keys; off++)
-            {
-                int a = want + off, b = want - off;
-                if (a < keys && busyUntil[a] < step - 1e-6) return a;
-                if (off > 0 && b >= 0 && busyUntil[b] < step - 1e-6) return b;
-            }
-            return -1;
+                for (int side = 0; side < (off == 0 ? 1 : 2); side++)
+                {
+                    int lane = side == 0 ? want + off : want - off;
+                    if (lane < 0 || lane >= keys || busyUntil[lane] >= step - 1e-6) continue;
+                    if (step - lastStep[lane] >= sameLaneGap - 1e-6) return lane;
+                    if (oldest < 0 || lastStep[lane] < lastStep[oldest]) oldest = lane;
+                }
+            return oldest;
         }
 
         /// <summary>같은 길의 다음 노트보다 한 칸(grid) 앞에서 홀드가 끝나게 자른다. 너무 짧아지면 한 번 누르기로.</summary>

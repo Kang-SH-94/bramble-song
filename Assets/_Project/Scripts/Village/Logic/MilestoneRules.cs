@@ -186,5 +186,37 @@ namespace BrambleSong.Logic
             save.Threads += d.RewardThreads;
             return true;
         }
+
+        /// <summary>
+        /// 창에 보일 차례(All의 번호)를 order에 채운다: 받을 수 있는 것 → 아직 진행 중 → 받은 것. 같은 묶음 안은 표 차례.
+        /// 왜: 다 채운 기록이 목록 아래에 묻혀 받기를 놓쳤다(사용자 테스트 12-20). order는 화면이 미리 만든 배열을 다시 써서 매번 새로 만들지 않는다.
+        /// </summary>
+        public static void DisplayOrder(SaveData save, int[] order)
+        {
+            int k = 0;
+            for (int pass = 0; pass < 3; pass++)
+                for (int i = 0; i < All.Length; i++)
+                {
+                    var d = All[i];
+                    int group = CanClaim(save, d) ? 0 : IsClaimed(save, d.Id) ? 2 : 1;
+                    if (group == pass) order[k++] = i;
+                }
+        }
+
+        /// <summary>받을 수 있는 기록을 모두 받는다. 받은 수와 합친 멜·실타래를 돌려준다.</summary>
+        public static int ClaimAll(SaveData save, out int coins, out int threads)
+        {
+            int n = 0;
+            coins = 0;
+            threads = 0;
+            foreach (var d in All)
+            {
+                if (!Claim(save, d.Id)) continue;
+                n++;
+                coins += d.RewardCoins;
+                threads += d.RewardThreads;
+            }
+            return n;
+        }
     }
 }

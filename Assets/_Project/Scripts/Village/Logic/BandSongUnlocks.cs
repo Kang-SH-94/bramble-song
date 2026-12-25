@@ -34,8 +34,19 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 1, Species = new[] { "deer", "moth" }, Song = BandSongId.FireflyPath, NameKey = "band.special.firefly" },
             new BandSpecialCombo { Id = 2, Species = new[] { "wolf", "bear" }, Song = BandSongId.CaveOath, NameKey = "band.special.cave" },
             new BandSpecialCombo { Id = 3, Species = new[] { "rabbit", "squirrel" }, Song = BandSongId.AcornHideSeek, NameKey = "band.special.acorn" },
-            new BandSpecialCombo { Id = 4, Species = new[] { "hawk", "panther" }, Song = BandSongId.StormChase, NameKey = "band.special.storm" },
+            // Id 4(폭풍매 + 그림자표범 → 폭풍 추격)는 뺐다: 폭풍 추격은 폭풍매 퀘스트로 열린다(StormQuestRules.SongComboId가 이 번호를 이어 쓰므로 다시 쓰지 않는다).
             new BandSpecialCombo { Id = 5, Species = new[] { "songbird", "wisp" }, Song = BandSongId.BrambleTheme, NameKey = "band.special.bramble" },
+            // 신나는 곡 셋: 하나는 첫 서식지 라비만으로 일찍, 하나는 중간, 하나는 별빛 숲에서 열리게 나눴다.
+            new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
+            new BandSpecialCombo { Id = 7, Species = new[] { "butterfly", "bat" }, Song = BandSongId.SkyHigh, NameKey = "band.special.sky" },
+            new BandSpecialCombo { Id = 8, Species = new[] { "ladybug", "chameleon" }, Song = BandSongId.NeonFirefly, NameKey = "band.special.neon" },
+            // 9·10은 퀘스트 번호라 건너뛴다. 둘 다 숲속 빈터에서 나무 피리 소리를 좋아하는 라비라, 피리로 불러 만난 뒤 자연스럽게 열린다.
+            new BandSpecialCombo { Id = 11, Species = new[] { "mouse", "owl" }, Song = BandSongId.FluteMedley, NameKey = "band.special.flute" },
+            // 밤에만 나오는 별라비와 맑은 아침의 라비가 만나는 때가 새벽이라 새벽별. 나중에 퀘스트로 바꾸면 이 줄을 빼고
+            // NeedsQuest·QuestIdFor·OpenAllForTest에 같은 번호 12를 넣는다(그러면 이미 연 저장도 그대로 열려 있다).
+            new BandSpecialCombo { Id = 12, Species = new[] { "starcat", "sheep" }, Song = BandSongId.MorningStar, NameKey = "band.special.morningstar" },
+            // 나무 하프 소리를 좋아하고 샘가에서 만나는 둘. 하프를 얻고 처음 부르게 되는 낮은 등급이라 메들리도 일찍 열린다.
+            new BandSpecialCombo { Id = 13, Species = new[] { "snail", "otter" }, Song = BandSongId.HarpMedley, NameKey = "band.special.harp" },
         };
 
         /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>
@@ -46,7 +57,7 @@ namespace BrambleSong.Logic
                 case BandSongId.MoonLullaby: return BandCombo.NightChorus;   // 밤의 합창 → 달빛 자장가
                 case BandSongId.ForestRun: return BandCombo.BigBeat;         // 큰 박자 → 숲길 달리기
                 case BandSongId.RainyTeahouse: return BandCombo.Duet;        // 이중주 → 비 오는 찻집
-                case BandSongId.MarketGroove: return BandCombo.Groove;       // 그루브 → 장터 그루브
+                case BandSongId.MarketGroove: return BandCombo.Groove;       // 그루브 → 벨벳 셔플(예전 장터 그루브 자리)
                 case BandSongId.HillMarch: return BandCombo.FullBand;        // 풀 편성 → 언덕 위 행진
                 case BandSongId.HomeFields: return BandCombo.Hometown;       // 고향 → 고향 들판
                 case BandSongId.RoundSong: return BandCombo.OneVoice;        // 한목소리 → 돌림노래
@@ -63,9 +74,34 @@ namespace BrambleSong.Logic
             return null;
         }
 
+        /// <summary>
+        /// "별보다 크게" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호(특별 궁합 번호와 겹치지 않게 다시 쓰지 않는다).
+        /// 퀘스트가 게임에 이어지기 전까지는 공연 테스트 메뉴에서만 칠 수 있다.
+        /// </summary>
+        public const int LouderStarsQuestId = 9;
+
+        /// <summary>"부치지 못한 편지" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호(UnsentLetterRules).</summary>
+        public const int UnsentLetterQuestId = 10;
+
+        /// <summary>퀘스트로 여는 곡이 끝났을 때 FoundSpecialCombos에 적히는 번호.</summary>
+        public static int QuestIdFor(BandSongId song)
+        {
+            if (song == BandSongId.LouderStars) return LouderStarsQuestId;
+            if (song == BandSongId.UnsentLetter) return UnsentLetterQuestId;
+            return StormQuestRules.SongComboId;
+        }
+
+        /// <summary>궁합이 아니라 퀘스트로 여는 곡인지(잠긴 곡 버튼 글도 이것으로 나눈다). 퀘스트 스위치를 끄면 처음부터 열린다.</summary>
+        public static bool NeedsQuest(BandSongId song)
+        {
+            return Enabled && (song == BandSongId.LouderStars || song == BandSongId.UnsentLetter || (StormQuestRules.Enabled && song == StormQuestRules.Song));
+        }
+
         /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
         public static bool IsOpenByCombos(SaveData save, BandSongId song)
         {
+            // 폭풍 추격은 퀘스트 성공 때 적는 번호로 연다. 예전에 특별 궁합 4번으로 열어 둔 저장도 같은 번호라 그대로 열려 있다.
+            if (NeedsQuest(song)) return save.FoundSpecialCombos != null && save.FoundSpecialCombos.Contains(QuestIdFor(song));
             return IsOpenByCombos(save, song, Special);
         }
 
@@ -90,6 +126,10 @@ namespace BrambleSong.Logic
             if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
             foreach (var sp in Special)
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
+            if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
+            if (!save.FoundSpecialCombos.Contains(LouderStarsQuestId)) save.FoundSpecialCombos.Add(LouderStarsQuestId);
+            if (!save.FoundSpecialCombos.Contains(UnsentLetterQuestId)) save.FoundSpecialCombos.Add(UnsentLetterQuestId);
+            BandSongVersions.OpenAllForTest(save);
         }
 
         /// <summary>이 라비 종이 들어 있는 특별 궁합. 없으면 null(한 종은 특별 궁합 하나에만 든다, 테스트 SpecialTableIsSound).</summary>

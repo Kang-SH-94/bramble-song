@@ -3,6 +3,7 @@
 // OnGUI 안에서만 부른다. 스타일은 한 번 만들고 다시 쓴다(매 프레임 할당 줄이기).
 using System;
 using System.Collections.Generic;
+using BrambleSong.Logic;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 
@@ -48,16 +49,14 @@ namespace BrambleSong
         /// <summary>{0} 자리에 값을 넣는 번역 글자.</summary>
         public static string Format(string key, string koreanFallback, params object[] args)
         {
-            return string.Format(Text(key, koreanFallback), args);
+            return KoreanParticles.Resolve(string.Format(Text(key, koreanFallback), args));
         }
 
         public static GUIStyle Style(int size, TextAnchor anchor = TextAnchor.UpperLeft, bool bold = false)
         {
-            // 픽셀 글꼴(12px 격자)이 번지지 않게 글자 크기는 12의 정수배로만 쓴다.
-            // size는 예전 기준 크기(11~20)이고, 화면 배율(정수)을 곱한 뒤 가장 가까운 12의 배수로 맞춘다.
-            int k = IntScale;
-            int steps = Mathf.Max(1, Mathf.RoundToInt(size * k / 12f));
-            int px = steps * 12;
+            // size는 예전 픽셀 글꼴 때의 기준 크기(11~24)다. 화면마다 정한 칸이 그 글자 크기(12·18·24)에 맞춰져 있어 단계는 그대로 두고,
+            // 부드러운 글꼴이라 소수 배율에서도 칸과 같은 배율로 키운다(해상도가 달라도 글과 칸 비율이 같다).
+            int px = FontPixels(size);
             int id = px * 100 + (int)anchor * 2 + (bold ? 1 : 0);
             GUIStyle st;
             if (styles.TryGetValue(id, out st))
@@ -74,9 +73,17 @@ namespace BrambleSong
                 fontStyle = bold ? FontStyle.Bold : FontStyle.Normal,
                 font = CurrentFont(),
             };
-            st.normal.textColor = new Color(0.95f, 0.92f, 0.84f);
+            st.clipping = TextClipping.Overflow; // 칸 높이가 한 줄보다 조금 낮아도 한자 위아래가 잘리지 않게
+            st.normal.textColor = UiSkin.Text;
             styles[id] = st;
             return st;
+        }
+
+        /// <summary>기준 크기(11~24)를 화면 글자 크기로: 논리 12·18·24픽셀 단계 × 화면 배율.</summary>
+        private static int FontPixels(int size)
+        {
+            int steps = Mathf.Max(2, Mathf.RoundToInt(size * 2 / 12f));
+            return Mathf.Max(8, Mathf.RoundToInt(steps * 6 * UiScale));
         }
 
         /// <summary>글자 배율(정수). 칸 배율 이하 가장 큰 정수: 720p는 1, 1080p는 2, 1440p는 2, 2160p는 4.</summary>
@@ -203,6 +210,7 @@ namespace BrambleSong
             float totalW = kw + 5 * s + TextWidth(action, ls0) + 4;
             bool hover = click != ClickAction.None && ClickArea(new Rect(x, y, totalW, 20 * s), click);
             HudZones.CheckInside(new Rect(x, y, totalW, 20 * s), key + " " + action); // 키 안내 칸이 창 밖으로 나가면 적는다
+            if (!string.IsNullOrEmpty(action)) UiSkin.HintPlate(new Rect(x, y, totalW, 20 * s), s);
             UiSkin.KeyFaceRect(kr, s, hover);
             var c = ks.normal.textColor;
             ks.normal.textColor = UiSkin.KeyText;

@@ -20,13 +20,18 @@ namespace BrambleSong.Village
         public bool InputLocked;
 
         private SpriteRenderer body;
+        private BrambleSong.Art.ShepherdRig rig; // 뼈대 움직임. 꺼져 있으면(null 또는 Active 아님) 그림 장 넘기기로 걷는다
+        private string facing = "";              // 앞("_down")·뒤("_up")·옆(""). 뼈대로 움직일 때만 쓴다
         private List<DecorItem> decor;
+        private int awayNeighbor = -1; // 이야기 때문에 제자리를 떠난 이웃(빈자리를 막지 않는다)
         private float animTime;
         private int lastFrame = -1;
         private bool lastWalking;
         // 매 프레임 문자열을 만들지 않으려고 그림을 미리 받아 둔다 (작업 규칙 1번).
         private readonly Sprite[] walkFrames = new Sprite[4];
         private readonly Sprite[] idleFrames = new Sprite[2];
+        // 앞(0~3)·뒤(4~7) 걷기 그림. 뼈대로 움직일 때 발밑 그림자가 이 그림의 것을 쓴다.
+        private readonly Sprite[] facingFrames = new Sprite[8];
 
         // 발자취: 지나온 자리를 일정 간격으로 고리 모양 배열에 적어 둔다(새 메모리 할당 없음). 동료가 이 자리를 밟아 따라온다.
         private const float TrailStep = 0.1f;
@@ -38,15 +43,31 @@ namespace BrambleSong.Village
         {
             decor = decorItems;
             body = GetComponent<SpriteRenderer>();
+            rig = BrambleSong.Art.ShepherdRig.Attach(body, ShepherdArt.Base); // GroundBlend보다 먼저(그쪽이 찾는다)
             ReloadFrames();
+            BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
             ResetTrail();
+        }
+
+        /// <summary>막히는 것 목록을 바꾼다(떠돌이 상인이 오거나 떠난 날).</summary>
+        public void SetDecor(List<DecorItem> decorItems, int away = -1)
+        {
+            decor = decorItems;
+            awayNeighbor = away;
         }
 
         /// <summary>그림을 다시 받는다. 옷장에서 옷 색을 바꾸면 VillageScreen이 부른다(OutfitSprites.Changed).</summary>
         public void ReloadFrames()
         {
-            for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame("player", "walk", i);
-            for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame("player", "idle", i);
+            string look = ShepherdArt.Base; // 남녀 목동 그림 (ShepherdLookRules)
+            for (int i = 0; i < walkFrames.Length; i++) walkFrames[i] = SpriteRegistry.Frame(look, "walk", i);
+            for (int i = 0; i < idleFrames.Length; i++) idleFrames[i] = SpriteRegistry.Frame(look, "idle", i);
+            for (int i = 0; i < 4; i++)
+            {
+                facingFrames[i] = SpriteRegistry.Frame(look, "walk_down", i);
+                facingFrames[4 + i] = SpriteRegistry.Frame(look, "walk_up", i);
+            }
+            if (rig != null) rig.Use(look); // 뼈대 그림판도 새 옷 색으로 갈아 끼운다
             lastFrame = -1; // 다음 Animate에서 새 그림으로 바로 바꾼다
             body.sprite = idleFrames[0];
         }
@@ -100,12 +121,25 @@ namespace BrambleSong.Village
                 var p = transform.position;
                 float dx = move.x * speed * Time.deltaTime, dy = move.y * speed * Time.deltaTime;
                 // 벽은 따라 미끄러지고, 둥근 모서리(가로등·이웃·다리 끝)에 스치면 옆으로 비켜 지나간다(VillageMove).
-                VillageMove.Step(ref p.x, ref p.y, dx, dy, decor);
+                VillageMove.Step(ref p.x, ref p.y, dx, dy, decor, awayNeighbor);
                 transform.position = p;
                 RecordTrail();
                 if (Mathf.Abs(move.x) > 0.01f) body.flipX = move.x < 0;
+                facing = NewArtRules.FacingSuffix(move.x, move.y);
             }
-            Animate(walking, walking && PlayInput.Sneak ? sneakSpeed / walkSpeed : 1f);
+            if (rig != null && rig.Active) MoveRig(walking, paused);
+            else Animate(walking, walking && PlayInput.Sneak ? sneakSpeed / walkSpeed : 1f);
+        }
+
+        private void MoveRig(bool walking, bool paused)
+        {
+            float pace = !walking ? 0f : PlayInput.Sneak ? sneakSpeed / walkSpeed : 1f;
+            int frame = rig.Tick(paused ? 0f : Time.deltaTime, pace, facing, body.flipX);
+            // 몸 그림은 그려지지 않지만 발밑 그림자가 이 그림을 보고 정해진다. 설 때는 발을 모은 장(0)을 쓴다.
+            if (!walking) frame = 0;
+            body.sprite = facing == "_down" ? facingFrames[frame] : facing == "_up" ? facingFrames[4 + frame] : walkFrames[frame];
+            lastFrame = -1;
+            if (rig.Stepped) PlayStep();
         }
 
         private void Animate(bool walking, float rate)
@@ -118,12 +152,14 @@ namespace BrambleSong.Village
             lastFrame = frame;
             body.sprite = frames[frame];
             // 발이 땅에 닿는 장(0, 2)마다 발소리. 길은 자갈, 나머지는 풀. 천천히 걸으면 작게.
-            if (walking && (frame == 0 || frame == 2))
-            {
-                var p = transform.position;
-                AudioService.PlaySfx(VillageLayout.IsOnPath(p.x, p.y) ? SoundKeys.StepStone : SoundKeys.StepGrass,
-                    PlayInput.Sneak ? 0.35f : 1f, 0.05f);
-            }
+            if (walking && (frame == 0 || frame == 2)) PlayStep();
+        }
+
+        private void PlayStep()
+        {
+            var p = transform.position;
+            AudioService.PlaySfx(VillageLayout.IsOnPath(p.x, p.y) ? SoundKeys.StepStone : SoundKeys.StepGrass,
+                PlayInput.Sneak ? 0.35f : 1f, 0.05f);
         }
 
         /// <summary>출구에서 되돌려 보낼 때(오늘은 늦었을 때) 쓴다.</summary>

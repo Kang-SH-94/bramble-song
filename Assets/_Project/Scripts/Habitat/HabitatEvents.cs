@@ -1,6 +1,7 @@
 // 역할: 서식지의 우연한 사건을 화면에 놓고 돌린다. 노래하는 돌(돌이 부르는 가락 토막을 따라 불기),
 //       지나가는 괴물 무리(가락 토막으로 꾀어 다가오게 하기), 길 잃은 괴물(우는 가락에 대답해 둥지 덤불까지 데려다주기),
 //       반딧불 합창(저녁·밤, 토막 네 가지를 모두 들려주면 반딧불이 다 켜짐),
+//       나래의 언덕(밤, 별보다 크게 퀘스트, 그림과 이야기는 NaraeHill). 듣고 따라 부르기는 노래하는 돌과 같다,
 //       별똥별(밤, 별 조각 줍기 + 별자리 가락을 따라 부르면 별빛 숲으로 들어감, StarGroveRules). 별똥별은 노래하는 돌과 같은 따라 부르기를 쓴다.
 // 붙이는 곳: 없음. HabitatController가 Begin에서 만들고(평범한 클래스) 매 프레임 Update를, 토막을 불 때 OnPhrase를 부른다.
 //            글자 화면은 HabitatScreen이 DrawGui를 부른다.
@@ -17,6 +18,8 @@ namespace BrambleSong
     {
         public const float ListenRange = 2.4f;
         public const float CancelRange = 5f;
+        // 나래 노래는 더 멀리서 듣기 시작하므로 멀어졌다고 보는 거리도 그만큼 멀다.
+        private const float NaraeCancelRange = NaraeHill.HearRange + 2f;
 
         public enum StoneState { Idle = 0, Singing = 1, Echo = 2, Done = 3, Silent = 4 }
 
@@ -49,8 +52,27 @@ namespace BrambleSong
         }
         public int HerdCharm { get; private set; }
 
-        /// <summary>노래하는 돌처럼 "듣고 따라 부르기"를 하는 사건(노래하는 돌, 별똥별).</summary>
-        public bool StoneLike { get { return Plan.Kind == HabitatEventKind.SingingStone || Plan.Kind == HabitatEventKind.StarMeteor; } }
+        /// <summary>노래하는 돌처럼 "듣고 따라 부르기"를 하는 사건(노래하는 돌, 별똥별, 나래의 언덕).</summary>
+        public bool StoneLike { get { return Plan.Kind == HabitatEventKind.SingingStone || Plan.Kind == HabitatEventKind.StarMeteor || Plan.Kind == HabitatEventKind.NaraeHill; } }
+        // 나래의 언덕일 때만 있다. 저장은 단계(만남·고슴도치)에 따라 들을 수 있는지가 달라져 들고 있는다.
+        private NaraeHill narae;
+        private SaveData naraeSave;
+
+        /// <summary>귀 기울이기 안내 글([E]).</summary>
+        public string StonePrompt()
+        {
+            if (narae != null)
+                return NaraeSongRules.Stage(naraeSave) == NaraeStage.Friend ? Hud.Text("narae.friend.prompt", "나래와 함께 노래하기") : Hud.Text("narae.hill.prompt", "노랫소리에 귀 기울이기");
+            return Text("event.meteor.prompt", "별똥별 곁에서 귀 기울이기", null, null, "event.stone.prompt", "돌의 노래 듣기");
+        }
+
+        /// <summary>따라 부르기 글을 사건에 맞게 고른다(별똥별 / 나래 / 노래하는 돌).</summary>
+        private string Text(string meteorKey, string meteorKo, string naraeKey, string naraeKo, string stoneKey, string stoneKo)
+        {
+            if (Plan.Kind == HabitatEventKind.StarMeteor) return Hud.Text(meteorKey, meteorKo);
+            if (Plan.Kind == HabitatEventKind.NaraeHill) return Hud.Text(naraeKey, naraeKo);
+            return Hud.Text(stoneKey, stoneKo);
+        }
         // 별똥별: 지금 길을 열 수 있는지(가락을 알거나 열쇠 라비가 곁에 있음), 곁에서 알림을 띄웠는지, 화면에 보여 떨어지는 모습을 보였는지.
         private bool meteorCanOpen;
         private bool meteorNoticed;
@@ -103,10 +125,18 @@ namespace BrambleSong
         private bool fireflyNoticed;
         public bool FireflyDone { get { return fireflyLit >= 4; } }
 
-        public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout, HabitatSpec habitat)
+        public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout, HabitatSpec habitat, SaveData save)
         {
             if (plan == null) return null;
             var ev = new HabitatEvents { Plan = plan };
+            if (plan.Kind == HabitatEventKind.NaraeHill)
+            {
+                ev.StonePos = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.1f);
+                ev.naraeSave = save;
+                ev.narae = new NaraeHill(parent, ev.StonePos, save);
+                ev.stoneAt = new float[plan.Phrase.Length];
+                layout.BlockCell(plan.At.X, plan.At.Y); // 사람이라 지나갈 수 없다
+            }
             if (plan.Kind == HabitatEventKind.FireflyChoir)
             {
                 ev.fireflyCenter = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.8f);
@@ -160,6 +190,7 @@ namespace BrambleSong
         public bool NearStone(Vector2 player)
         {
             if (Plan.Kind == HabitatEventKind.StarMeteor && (!meteorCanOpen || !meteorSeen || meteorEnterAt >= 0)) return false;
+            if (narae != null) return Stone == StoneState.Idle && narae.CanListen(naraeSave, player);
             return StoneLike && Stone == StoneState.Idle && Vector2.Distance(player, StonePos) < ListenRange;
         }
 
@@ -183,6 +214,11 @@ namespace BrambleSong
                 ctrl.SayAt(Hud.Text("event.meteor.listen", "별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요."), StoneTop());
                 return;
             }
+            if (narae != null)
+            {
+                ctrl.SayAt(NaraeSongRules.Stage(naraeSave) == NaraeStage.Friend ? Hud.Text("narae.friend.listen", "나래가 먼저 불러요. 잘 듣고 이어서 불러 줘요.") : Hud.Text("narae.hill.listen", "바람결에 노래가 실려 와요. 잘 듣고 같은 가락을 돌려줘요."), StoneTop());
+                return;
+            }
             ctrl.SayAt(Hud.Text("event.stone.listen", "돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요."), StoneTop());
         }
 
@@ -190,6 +226,11 @@ namespace BrambleSong
         public void Update(HabitatController ctrl, SaveData save, float dt)
         {
             if (Plan.Kind == HabitatEventKind.SingingStone) UpdateStone(ctrl, dt);
+            else if (narae != null)
+            {
+                UpdateStone(ctrl, dt);
+                narae.Update(ctrl, save, dt, StoneBusy);
+            }
             else if (Plan.Kind == HabitatEventKind.StarMeteor) UpdateMeteor(ctrl, save, dt);
             else if (Plan.Kind == HabitatEventKind.LostOne) UpdateLost(ctrl, save, dt);
             else if (Plan.Kind == HabitatEventKind.FireflyChoir) UpdateFireflies(ctrl, dt);
@@ -341,10 +382,13 @@ namespace BrambleSong
 
         private void UpdateStone(HabitatController ctrl, float dt)
         {
-            var want = StoneBusy || Stone == StoneState.Done ? stoneGlow : stoneIdle;
-            if (stoneRenderer.sprite != want) stoneRenderer.sprite = want;
+            if (stoneRenderer != null) // 나래는 돌이 아니라 사람이라 빛나는 그림이 없다
+            {
+                var want = StoneBusy || Stone == StoneState.Done ? stoneGlow : stoneIdle;
+                if (stoneRenderer.sprite != want) stoneRenderer.sprite = want;
+            }
             if (!StoneBusy) return;
-            if (!ctrl.Sound.Raised || Vector2.Distance(ctrl.Player.transform.position, StonePos) > CancelRange)
+            if (!ctrl.Sound.Raised || Vector2.Distance(ctrl.Player.transform.position, StonePos) > (narae != null ? NaraeCancelRange : CancelRange))
             {
                 // 악기를 넣거나 멀어지면 다시 들을 수 있다(벌 없음).
                 Stone = StoneState.Idle;
@@ -395,9 +439,8 @@ namespace BrambleSong
                     return true;
                 }
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
-                bool meteorWrong = Plan.Kind == HabitatEventKind.StarMeteor;
-                ctrl.SayAt(meteorWrong ? Hud.Text("event.meteor.again", "조금 달라요. 별자리 가락을 한 번 더 들려줘요.") : Hud.Text("event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
-                ctrl.PlayResult(PlayVerdict.Fail, meteorWrong ? Hud.Text("play.meteor_wrong", "별자리 가락: 가락이 달라요") : Hud.Text("play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
+                ctrl.SayAt(Text("event.meteor.again", "조금 달라요. 별자리 가락을 한 번 더 들려줘요.", "narae.hill.again", "조금 달라요. 나래가 한 번 더 불러요.", "event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
+                ctrl.PlayResult(PlayVerdict.Fail, Text("play.meteor_wrong", "별자리 가락: 가락이 달라요", "play.narae_wrong", "나래의 노래: 가락이 달라요", "play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
                 // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
                 StoneWrongIndex = StoneIndex;
                 StoneWrongKind = kind;
@@ -405,10 +448,12 @@ namespace BrambleSong
                 return true;
             }
             StoneIndex++;
+            if (narae != null) narae.Step(StoneIndex, Plan.Phrase.Length);
             bool meteor = Plan.Kind == HabitatEventKind.StarMeteor;
             if (StoneIndex < Plan.Phrase.Length)
             {
                 ctrl.PlayResult(PlayVerdict.Success, meteor ? ctrl.StepText("play.meteor_step", "별자리 가락", StoneIndex, Plan.Phrase.Length)
+                    : narae != null ? ctrl.StepText("play.narae_step", "나래의 노래", StoneIndex, Plan.Phrase.Length)
                     : ctrl.StepText("play.stone_step", "노래하는 돌", StoneIndex, Plan.Phrase.Length), "stone");
                 return true;
             }
@@ -416,6 +461,13 @@ namespace BrambleSong
             if (meteor)
             {
                 MeteorOpened(ctrl, save);
+                return true;
+            }
+            if (narae != null)
+            {
+                ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.narae_ok", "나래의 노래: 성공!"), "stone");
+                if (narae.Finished(ctrl, save)) Stone = StoneState.Idle; // 고슴도치에게 한 번 더
+                ctrl.LowerAfterEventDone();
                 return true;
             }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
@@ -569,7 +621,7 @@ namespace BrambleSong
         /// <summary>노래하는 돌 그림 위(알림 말풍선 자리).</summary>
         private Vector2 StoneTop()
         {
-            return HabitatController.TopOf(stoneRenderer, StonePos, 1.2f);
+            return narae != null ? narae.Top : HabitatController.TopOf(stoneRenderer, StonePos, 1.2f);
         }
 
         /// <summary>무리 알림 말풍선 자리: 무리 가운데 위, 얻은 것 글(떠오름 최대 2칸)보다 위.</summary>
@@ -746,8 +798,8 @@ namespace BrambleSong
 
         // ---------- 글자 화면 ----------
 
-        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다.</summary>
-        public void DrawGui(HabitatController ctrl, GameRoot root, float s)
+        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다. levelChip: 이번 프레임의 목동 레벨 칸(없으면 빈 칸).</summary>
+        public void DrawGui(HabitatController ctrl, GameRoot root, float s, Rect levelChip)
         {
             if (Plan.Kind == HabitatEventKind.LostOne)
             {
@@ -762,17 +814,17 @@ namespace BrambleSong
             int n = Plan.Phrase.Length;
             float cell = 36 * s, gap = 6 * s, pad = 6 * s, head = 18 * s;
             bool wrong = StoneWrongIndex >= 0;
-            bool meteor = Plan.Kind == HabitatEventKind.StarMeteor;
-            string title = wrong ? (meteor ? Hud.Text("event.meteor.hud_wrong", "틀렸어요! 다시 들려줘요") : Hud.Text("event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요"))
+            string title = wrong ? Text("event.meteor.hud_wrong", "틀렸어요! 다시 들려줘요", "narae.hud_wrong", "틀렸어요! 나래가 다시 불러요", "event.stone.hud_wrong", "틀렸어요! 돌이 다시 불러 줘요")
                 : Stone == StoneState.Echo
-                ? (meteor ? Hud.Text("event.meteor.hud_echo", "별자리 가락: 따라 불러요") : Hud.Text("event.stone.hud_echo", "노래하는 돌: 따라 불러요"))
-                : (meteor ? Hud.Text("event.meteor.hud_listen", "별자리 가락: 잘 들어요") : Hud.Text("event.stone.hud_listen", "노래하는 돌: 잘 들어요"));
+                ? Text("event.meteor.hud_echo", "별자리 가락: 따라 불러요", "narae.hud_echo", "나래의 노래: 따라 불러요", "event.stone.hud_echo", "노래하는 돌: 따라 불러요")
+                : Text("event.meteor.hud_listen", "별자리 가락: 잘 들어요", "narae.hud_listen", "나래의 노래: 잘 들어요", "event.stone.hud_listen", "노래하는 돌: 잘 들어요");
             var titleStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
             float cellsW = cell * n + gap * (n - 1);
             float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2;
             float h = pad + head + cell + pad;
             // 튜토리얼 안내(위 가운데)가 떠 있으면 그 아래로 비킨다. 안내가 돌 가락 칸을 덮었다(사용자 지적).
             float top = PlayFeedbackRules.TopGuideY(area.y + StoneGuideTopGap * s, BrambleSong.Guide.TutorialDirector.HintBottomGui, 4 * s);
+            top = PlayFeedbackRules.BelowTopLeftChip(top, area.center.x - w / 2, levelChip.xMax, levelChip.yMax, 4 * s);
             var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(top), w, h);
             Hud.Box(box, 0.8f);
             Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
@@ -793,7 +845,7 @@ namespace BrambleSong
                 if (!wrong && Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
                 // 밝은 칸(금빛·초록·빨강) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
-                keyStyle.normal.textColor = c.grayscale > 0.45f ? StoneKeyDark : keyColor;
+                keyStyle.normal.textColor = c.grayscale > 0.45f ? StoneKeyDark : UiSkin.TextOnDark; // 종이 바탕 기본 글씨는 어두워서 어두운 칸에서는 안 보인다
                 if (wrong && i == StoneWrongIndex) Hud.Label(r, PhraseKeyLabel(StoneWrongKind), keyStyle);
                 else if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
             }

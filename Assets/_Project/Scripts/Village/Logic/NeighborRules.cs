@@ -22,6 +22,8 @@ namespace BrambleSong.Logic
         /// <summary>두 번째 괴물(특별 궁합 짝 귀띔). 없으면 null.</summary>
         public string Monster2;
         public int Number;
+        /// <summary>괴물 없이 서식지만 말할 때 {1}에 넣을 서식지(폭풍 소식). 없으면 null.</summary>
+        public HabitatId? Habitat;
         /// <summary>사연이면 몇 번째 사연(0~2), 아니면 -1. 화면이 말한 뒤 MarkStoryHeard로 "들었음"을 적는다.</summary>
         public int StoryPart;
     }
@@ -32,19 +34,17 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 서 있는 자리(타일, 발밑). 길·문 앞을 막지 않고, 각자 일과 이어진 곳 옆에 선다:
-        /// 보리는 공방 왼쪽, 미루는 부화장 왼쪽 풀밭, 다온은 목장 울타리 앞, 소소는 의뢰 게시판 오른쪽.
+        /// 목수 보리는 자기 집안이 지은 무대 옆, 약초꾼 미루는 약초밭 옆, 꼬마 다온은 윗마을 큰 나무 아래 놀이터, 우체부 소소는 광장 게시판 옆.
         /// </summary>
         public static void PositionOf(NeighborId id, out float x, out float y)
         {
             switch (id)
             {
-                // 마을 4판 배치: 광장 둘레 빈터와 길가에 선다(밑동·문 앞·길을 막지 않게). 소소는 개울 건너 방목지 옆.
-                case NeighborId.Bori: x = -7.4f; y = 0.0f; return;
-                // 오두막·가로등과 사이에 몸이 비집고 들어가야 하는 좁은 틈이 생기지 않게 선다(VillageLayout.RoomyRadius 검사).
-                case NeighborId.Miru: x = -7.0f; y = -2.8f; return;
-                case NeighborId.Daon: x = -2.0f; y = -4.5f; return;
-                // 방목지 왼쪽 울타리에 붙어 서서 개울가 길을 막지 않는다.
-                default: x = 6.2f; y = -2.4f; return;
+                // 12-22 사용자: 이웃을 알맞은 자리에. 건물 뒤나 나무에 가리지 않고, 문 앞·길 한가운데를 막지 않게 고른 자리.
+                case NeighborId.Bori: x = 0.1f; y = -1.9f; return;
+                case NeighborId.Miru: x = -20.6f; y = 3.3f; return;
+                case NeighborId.Daon: x = -13.4f; y = 5.7f; return;
+                default: x = -10.3f; y = -3.5f; return;
             }
         }
 
@@ -61,6 +61,16 @@ namespace BrambleSong.Logic
             // 새로 열린 사연이 있으면 귀띔보다 먼저 한 번 말한다(듣고 나면 다시 하지 않는다).
             int story = NextStory(save, id);
             if (story >= 0) return new NeighborLine { Key = StoryKey(id, story), StoryPart = story };
+            // 나래 이야기(NaraeSongRules)의 새 소식(소문·관객이 되겠다는 말)은 오늘 몇 번째 말이든 바로 한 번 한다: 차례를 기다리다 못 듣는 일이 없게.
+            // 되새기는 말은 다른 귀띔 뒤에 둔다.
+            bool naraeFirst;
+            string narae = NaraeSongRules.NeighborLineKey(save, id, out naraeFirst);
+            var naraeLine = new NeighborLine { Key = narae, Habitat = NaraeSongRules.HillHabitat, StoryPart = -1 };
+            if (naraeFirst) return naraeLine;
+            // 머리 위 느낌표(NeighborQuestMarks)를 보고 온 사람에게는 오늘 몇 번째 말이든 그 이야기부터 한다: 딴말이 먼저 나오면 느낌표가 왜 떴는지 알 수 없다.
+            HabitatId? newsHabitat;
+            string news = NeighborQuestMarks.NewsKey(save, id, out newsHabitat);
+            if (news != null) return new NeighborLine { Key = news, Habitat = newsHabitat, StoryPart = -1 };
             switch (id)
             {
                 case NeighborId.Bori: BoriHints(save, lines); break;
@@ -68,6 +78,7 @@ namespace BrambleSong.Logic
                 case NeighborId.Daon: DaonHints(save, lines); break;
                 default: SosoHints(save, lines); break;
             }
+            if (narae != null) lines.Add(naraeLine);
             // 이웃만의 한마디 둘(날마다 앞뒤가 바뀐다).
             string name = id.ToString().ToLowerInvariant();
             int a = save.Day % 2;
@@ -134,9 +145,15 @@ namespace BrambleSong.Logic
         {
             int ready = 0;
             foreach (var r in save.Requests) if (RequestRules.CanComplete(save, r)) ready++;
+            // 폭풍매 퀘스트(StormQuestRules): 새 소식이면 맨 앞, 되새김이면 다른 귀띔 뒤.
+            bool stormFirst;
+            string storm = StormQuestRules.SosoLine(save, out stormFirst);
+            var stormLine = new NeighborLine { Key = storm, Habitat = StormQuestRules.LineHabitat(save), Number = System.Math.Max(0, StormQuestRules.DaysToStorm(save)), StoryPart = -1 };
+            if (storm != null && stormFirst) lines.Add(stormLine);
             if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready, StoryPart = -1 });
             if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here", StoryPart = -1 });
             else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day), StoryPart = -1 });
+            if (storm != null && !stormFirst) lines.Add(stormLine);
         }
 
         /// <summary>사연이 열리는 마음(♥) 수. 사연 0·1·2가 차례로 ♥1·3·5에 열린다(선물 ♥3·6·9와 엇갈려 친해지는 내내 무언가가 생긴다).</summary>

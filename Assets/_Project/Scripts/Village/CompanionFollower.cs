@@ -12,11 +12,13 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("걷기 애니메이션 초당 장 수")] private float walkFps = 8f;
 
         private SpriteRenderer body;
+        private BrambleSong.Art.LabiRig rig; // 초반 라비만. 없으면(null) 그림 장 넘기기로 걷는다
         private VillageWalker leader;
         private int order;
         private readonly Sprite[] walkFrames = new Sprite[4];
         private readonly Sprite[] idleFrames = new Sprite[2];
         private float animTime;
+        private string facing = ""; // 뼈대로 그릴 때 보는 쪽(""/"_down"/"_up")
 
         /// <param name="order">줄 순서(0이 플레이어 바로 뒤).</param>
         public void Setup(MonsterInstance monster, VillageWalker leaderWalker, int order)
@@ -31,8 +33,10 @@ namespace BrambleSong.Village
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
             if (monster.IsVariant) BrambleSong.Art.LumiMotes.Attach(body); // 루미 빛 알갱이
             BrambleSong.Art.StarLabiSparkle.Attach(body, monster.SpeciesId); // 별라비 큰 반짝임
+            rig = BrambleSong.Art.LabiRig.Attach(body, transform, key); // 뼈대(이펙트·그림자가 찾으므로 먼저 붙인다)
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
+            BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
             Vector2 p = leader.TrailPoint(spacing * (order + 1));
             transform.position = new Vector3(p.x, p.y, 0);
         }
@@ -47,6 +51,12 @@ namespace BrambleSong.Village
             bool moving = delta.sqrMagnitude > 0.0004f;
             transform.position = new Vector3(target.x, target.y, 0);
             animTime += Time.deltaTime;
+            if (rig != null)
+            {
+                if (moving) facing = NewArtRules.FacingSuffix(delta.x, delta.y);
+                rig.Tick(Time.deltaTime, moving, facing, moving && Mathf.Abs(delta.x) > 0.001f ? delta.x < 0 : body.flipX);
+                return;
+            }
             if (moving)
             {
                 if (Mathf.Abs(delta.x) > 0.001f) body.flipX = delta.x < 0;

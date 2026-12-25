@@ -52,7 +52,11 @@ namespace BrambleSong.Village
         private readonly string[] mileIcons = new string[MilestoneRules.All.Length], mileRewardCoins = new string[MilestoneRules.All.Length];
         private readonly string[] mileRewardMat = new string[MilestoneRules.All.Length], mileRewardMatIcon = new string[MilestoneRules.All.Length];
         private readonly bool[] mileClaimable = new bool[MilestoneRules.All.Length], mileClaimed = new bool[MilestoneRules.All.Length];
-        private string claimText, claimedText;
+        private string claimText, claimedText, claimAllText;
+        // 보일 차례(받을 수 있는 것 맨 위, 받은 것 맨 아래). 저장 값이 바뀔 때만 다시 채운다.
+        private readonly int[] mileOrder = new int[MilestoneRules.All.Length];
+        private int mileClaimableCount;
+        private const float ClaimAllH = 26;
 
         private void Rebuild()
         {
@@ -101,6 +105,9 @@ namespace BrambleSong.Village
             dropConfirmText = VillageText.Get("village.board.drop_confirm", "다시 누르기");
             claimText = VillageText.Get("village.board.claim", "받기");
             claimedText = VillageText.Get("village.board.claimed", "받았어요");
+            MilestoneRules.DisplayOrder(save, mileOrder);
+            mileClaimableCount = MilestoneRules.ClaimableCount(save);
+            claimAllText = VillageText.Format("village.board.all_claim", "한번에 받기 ({0})", mileClaimableCount);
             for (int i = 0; i < MilestoneRules.All.Length; i++)
             {
                 var d = MilestoneRules.All[i];
@@ -197,7 +204,7 @@ namespace BrambleSong.Village
         {
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return (4 + MilestoneRules.All.Length * (MileH + 4)) * s;
+            if (Tab == 1) return (4 + (mileClaimableCount >= 2 ? ClaimAllH : 0) + MilestoneRules.All.Length * (MileH + 4)) * s;
             int rows = Mathf.Max(1, count);
             return (4 + rows * (CardH + 4) + 22 + 18) * s;
         }
@@ -266,8 +273,31 @@ namespace BrambleSong.Village
         {
             float s = VillageGui.S;
             float y = r.y + 4 * s;
-            for (int i = 0; i < MilestoneRules.All.Length; i++)
+            // 받을 기록이 둘 이상이면 맨 위에 "한번에 받기"를 둔다(하나뿐이면 그 카드의 받기와 같다).
+            if (mileClaimableCount >= 2)
             {
+                float bw = 180 * s;
+                var all = new Rect(r.xMax - 6 * s - bw, y, bw, 22 * s);
+                if (VillageGui.Button(all, claimAllText, true))
+                {
+                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0;
+                    int n = MilestoneRules.ClaimAll(Ctx.Save, out int coins, out int threads);
+                    if (n > 0)
+                    {
+                        AudioService.PlaySfx(SoundKeys.Coin);
+                        Ctx.Toast(VillageText.Format("village.toast.milestone_all", "수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}", n, coins, threads));
+                        if (firstThreads && threads > 0 && WardrobeRules.Enabled)
+                            Ctx.Toast(VillageText.Get("village.toast.threads_first", "실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요"));
+                        stamp = int.MinValue;
+                        Ctx.Commit();
+                    }
+                    return; // 목록 차례가 바뀌었다: 이번 그리기는 여기서 끝낸다.
+                }
+                y += ClaimAllH * s;
+            }
+            for (int k = 0; k < MilestoneRules.All.Length; k++)
+            {
+                int i = mileOrder[k];
                 var card = new Rect(r.x + 6 * s, y, r.width - 12 * s, MileH * s);
                 VillageGui.Card(card, mileClaimable[i]);
                 var well = new Rect(card.x + 5 * s, card.y + 5 * s, 28 * s, 28 * s);

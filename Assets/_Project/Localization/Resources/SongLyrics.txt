@@ -1,0 +1,629 @@
+# 노래 가사: 부르는 시각(초, 녹음 처음부터) + 네 언어 글. SongLyrics가 읽고, 공연 화면과 미리 듣기가 지금 부르는 줄을 띄운다.
+# "@악보 Id<탭>부르는 말" 아래에 한 줄씩: 시작~끝<탭>한국어<탭>영어<탭>일본어<탭>중국어. 부르는 말 칸이 원래 가사이고 나머지는 번역이다.
+# 글이 노래보다 빠르거나 늦으면 그 줄의 숫자만, 가사가 틀렸으면 그 글만 고친다. 시작 시각은 아래로 갈수록 커야 한다.
+@dawn_rush_song	ko
+15.4~17.2	불 꺼진 마을을 지나	Past the village with its lights out	明かりの消えた村を抜けて	穿过熄了灯的村庄
+18.4~19.6	이슬 젖은 길 위에	Along the path all wet with dew	露に濡れた道の上	在沾满露水的小路上
+21.6~23.8	작은 발소리 하나둘	Little footsteps, one by one	小さな足音 ひとつふたつ	细小的脚步声一个两个
+24.7~26.9	어느새 모여들어	Before we know it, gather round	いつのまにか集まって	不知不觉聚到一起
+27.8~30.6	어둠이 걷혀 심장이 뛰어	The dark is lifting, my heart is racing	闇が晴れて 胸が高鳴る	黑暗散去 心在跳动
+31.0~33.7	망설이지 말고 지금	Don't you hesitate, right now	ためらわないで いま	不要犹豫 就是现在
+37.9~41.2	달려가 저기 새벽 끝까지	Run to where the daybreak ends	走れ あの夜明けの果てまで	奔跑吧 直到黎明的尽头
+43.3~47.9	바람을 타고 노래하자	Let's ride the wind and sing	風に乗って歌おう	乘着风一起歌唱
+49.8~54.0	숨이 차올라 멈출 수 없어	Out of breath but we can't stop	息が切れても止まれない	喘不过气也停不下来
+55.9~57.2	해가 뜰 때까지	Until the sun comes up	日が昇るまで	直到太阳升起
+63.4~65.3	넘어진 무릎을 털고	Brush off the knees that fell	転んだ膝を払って	拍拍跌倒的膝盖
+65.9~67.5	웃으며 다시 일어나	Smile and stand back up again	笑ってまた立ち上がる	笑着重新站起来
+69.3~71.2	등 뒤에 불어온 바람	The wind that blows behind us	背中に吹いてきた風が	从背后吹来的风
+71.9~73.5	우리를 밀어 주네	Is pushing us along	僕らを押してくれる	推着我们向前
+75.9~78.6	어둠이 걷혀 심장이 뛰어	The dark is lifting, my heart is racing	闇が晴れて 胸が高鳴る	黑暗散去 心在跳动
+79.0~81.5	망설이지 말고 지금	Don't you hesitate, right now	ためらわないで いま	不要犹豫 就是现在
+85.8~89.2	달려가 저기 새벽 끝까지	Run to where the daybreak ends	走れ あの夜明けの果てまで	奔跑吧 直到黎明的尽头
+91.3~95.9	바람을 타고 노래하자	Let's ride the wind and sing	風に乗って歌おう	乘着风一起歌唱
+97.8~102.0	숨이 차올라 멈출 수 없어	Out of breath but we can't stop	息が切れても止まれない	喘不过气也停不下来
+103.9~105.2	해가 뜰 때까지	Until the sun comes up	日が昇るまで	直到太阳升起
+111.2~114.6	잠시 멈춰 귀 기울이면	If you stop and listen close	少し止まって耳をすませば	停下片刻侧耳倾听
+115.6~117.7	멀리서 들려오는 소리	A sound is coming from afar	遠くから聞こえてくる音	远处传来的声音
+119.5~121.2	잊은 줄 알았던 노래가	The song we thought we had forgotten	忘れたと思っていた歌が	以为早已忘记的歌
+121.0~124.0	아직 여기 살아 있어	Is still alive right here	まだここに生きている	依然活在这里
+128.2~132.5	우리 함께라면 두려울 게 없어	Nothing to fear if we're together	一緒なら怖いものはない	只要在一起就无所畏惧
+134.6~139.2	잃어버린 꿈 다시 불러 봐	Call back the dream that you lost	なくした夢を もう一度呼んで	再次呼唤失去的梦
+140.9~145.3	가슴이 터질 듯 온 힘을 다해서	With all our might till our hearts burst	胸が張り裂けるほど 力のかぎり	用尽全力 直到胸膛沸腾
+147.3~148.7	빛을 향해 가	Go toward the light	光へ向かって	向着光前进
+151.5~158.2	달려가 저기 새벽 너머로 가자	Run with me beyond the dawn	走れ あの夜明けの向こうへ	奔跑吧 去往黎明的那一边
+@rainy_teahouse_song	ko
+11.8~13.4	창가 끝에 앉아	Sitting at the window's end	窓辺の端に座って	坐在窗边的尽头
+13.9~15.7	젖은 우산을 접고	Folding up a wet umbrella	濡れた傘をたたんで	收起淋湿的雨伞
+17.0~19.3	찻잔 위로 번지는	Spreading up above the teacup	ティーカップに広がる	望着茶杯上弥漫的
+19.9~21.4	하얀 김을 바라봐	I watch the white steam rise	白い湯気を眺めてる	白色热气
+22.7~24.2	빗방울은 유리 타고	Raindrops slide along the glass	雨粒はガラスをつたい	雨滴顺着玻璃
+25.3~27.1	조용히 길을 내고	Quietly drawing their way	静かに道をつくって	静静划出一条路
+28.1~30.2	네 손끝은 천천히	Slowly now your fingertips	君の指先はゆっくりと	你的指尖慢慢地
+30.9~32.8	설탕을 저어 가네	Go on stirring sugar in	砂糖を混ぜていく	搅动着糖
+34.7~36.5	오늘은 아무 말도	Today there is no need	今日はどんな言葉も	今天什么话
+37.4~39.1	서두를 필요 없고	To hurry any words	急ぐことはなくて	都不必着急
+40.4~41.9	젖은 거리 밖보다	More than the wet streets outside	濡れた通りの外より	比起外面潮湿的街道
+42.4~44.3	여기 공기가 더 좋아	I like the air in here	ここの空気のほうが好き	我更喜欢这里的空气
+46.0~47.8	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+49.0~51.4	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+56.1~58.2	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+60.1~62.3	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+68.7~70.9	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+71.7~73.9	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+78.2~80.0	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+81.6~85.0	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+90.1~92.2	은색 스푼이 닿을 때	When the silver spoon touches	銀のスプーンが触れるとき	银色汤匙碰到时
+93.4~94.9	작은 종소리처럼	Like a tiny bell	小さな鈴の音のように	像小小的铃声
+96.2~97.8	네가 고른 잎 향기	The scent of leaves you chose	君が選んだ葉の香り	你挑选的茶叶香
+98.7~100.6	잔 안에 번져 가고	Spreads inside the cup	カップに広がっていく	在杯中弥漫开来
+102.2~103.9	창밖엔 회색 오후	Grey afternoon outside the window	窓の外は灰色の午後	窗外是灰色的午后
+104.8~106.8	물결처럼 지나가도	Even as it drifts by like waves	波のように過ぎても	像水波一样流过
+107.7~109.0	너는 고개를 들어	You lift your head	君は顔を上げて	你抬起头
+109.6~111.9	비를 예쁘다 하네	And say the rain is pretty	雨をきれいだと言う	说雨真美
+114.3~116.2	급한 마음 다 내려	Put down all your hurried thoughts	急ぐ気持ちはみんな下ろし	放下所有急切的心
+117.1~118.4	접시에 놓아 두고	And leave them on the saucer	お皿に置いておいて	放在碟子上
+120.0~121.7	흐린 하늘 아래서도	Even under a cloudy sky	くもり空の下でも	即使在阴天之下
+122.1~123.9	너는 더 맑아 보여	You look all the clearer	君はもっと澄んで見える	你看起来更明朗
+125.6~127.4	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+128.5~131.0	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+135.6~137.8	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+139.2~141.9	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+148.6~150.2	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+151.3~153.5	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+157.9~159.7	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+161.2~164.6	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+167.4~169.6	잠깐 세상이 멈춘 듯	As if the world stopped for a while	少し世界が止まったように	仿佛世界停了片刻
+170.3~172.2	유리창만 흔들리고	Only the windowpane trembles	窓ガラスだけが揺れて	只有玻璃窗在晃动
+173.3~175.5	네 눈빛에 맺힌 빛	The light that gathers in your eyes	君の瞳に宿る光が	凝在你眼里的光
+176.0~177.6	조용히 물들어 와	Quietly colors me	静かに染めてくる	静静地染了过来
+179.7~181.3	비가 더 내려도 돼	It's fine if it rains some more	雨がもっと降ってもいい	雨再下也没关系
+181.9~183.5	우린 아직 괜찮아	We are still all right	僕らはまだ大丈夫	我们还好
+185.6~186.6	이 느린 오후 안에서	Inside this slow afternoon	このゆるやかな午後のなかで	在这缓慢的午后
+187.7~189.6	마음이 먼저 쉬어 가	The heart is first to rest	心が先にひと休み	心先歇一歇
+191.3~192.9	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+194.0~196.5	너는 천천히 웃어	You slowly start to smile	君はゆっくり笑う	你慢慢地笑
+201.2~203.3	오늘의 무게도	Even the weight of today	今日の重さも	今天的重量
+204.6~205.8	차 한 모금에 풀려	Melts away in a sip of tea	お茶ひと口でほどける	一口茶便化开
+213.8~215.6	빗소리 찻집 안에	In the teahouse full of rain sounds	雨音の喫茶店のなか	在雨声的茶馆里
+216.6~219.0	너는 그대로 좋아	I like you as you are	君はそのままでいい	你这样就很好
+223.4~225.1	젖은 계절 속에서	In the middle of the wet season	濡れた季節のなかで	在潮湿的季节里
+226.7~232.3	가장 편한 표정이야	It's the most peaceful face of all	いちばんくつろいだ顔だね	那是最自在的表情
+@storm_chase_ko	ko
+20.3~22.4	회색 강 위로 날개를 접고	Folding my wings above a grey river	灰色の川の上で翼をたたみ	在灰色的河上收起翅膀
+22.9~24.9	젖은 공기 속 너를 찾았어	I found you in the rain-soaked air	湿った空気の中 君を見つけた	在潮湿的空气里找到了你
+25.6~27.6	번개가 갈라 하늘이 울 때	When lightning splits and the sky cries out	稲妻が裂き 空が泣くとき	当闪电劈开 天空哭泣时
+28.2~30.1	나는 더 멀리 너를 따라가	I follow you farther still	僕はもっと遠くへ君を追う	我追着你飞向更远
+31.0~32.9	저 구름 끝에 네 이름이 보여	I see your name at the edge of the clouds	あの雲の果てに君の名が見える	在那云端看见你的名字
+33.6~35.5	무너진 빛도 다시 일으켜	I raise the fallen light again	崩れた光も また起こして	将崩塌的光再次扶起
+36.1~38.4	심장보다 먼저 날개가 뛰어	My wings are beating before my heart	心臓より先に翼が躍る	翅膀比心脏更先跳动
+38.7~41.5	멈춘 밤을 넘어 난 올라가	Past the frozen night I climb	止まった夜を越えて昇っていく	越过停滞的夜 我向上飞
+44.8~48.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+50.0~53.8	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+55.4~59.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+59.8~63.0	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+71.2~73.2	검은 바람이 깃을 때려도	Though black winds beat my feathers	黒い風が羽を打っても	即使黑风拍打羽毛
+73.8~75.8	젖은 부리로 노래를 물고	I hold a song in my wet beak	濡れたくちばしに歌をくわえ	用湿透的喙衔着歌
+76.3~78.4	누군가 닫은 세상의 문도	Even the door that someone shut on the world	誰かが閉ざした世界の扉も	哪怕是谁关上的世界之门
+78.8~80.7	내가 먼저 가 열어 볼게	I'll go ahead and open it	僕が先に行って開けてみせる	我也会先去把它打开
+81.7~84.5	돌아갈 길은 이미 지웠어	I've already erased the way back	帰り道はもう消した	回去的路早已抹去
+85.9~88.7	비에 젖은 발로 빛을 밟을래	With rain-wet feet I'll step on light	雨に濡れた足で光を踏むよ	我要用淋湿的脚踏上光
+91.4~93.2	저 구름 끝에 네 이름이 보여	I see your name at the edge of the clouds	あの雲の果てに君の名が見える	在那云端看见你的名字
+94.0~95.7	무너진 빛도 다시 일으켜	I raise the fallen light again	崩れた光も また起こして	将崩塌的光再次扶起
+96.4~98.5	심장보다 먼저 날개가 뛰어	My wings are beating before my heart	心臓より先に翼が躍る	翅膀比心脏更先跳动
+99.0~101.6	멈춘 밤을 넘어 난 올라가	Past the frozen night I climb	止まった夜を越えて昇っていく	越过停滞的夜 我向上飞
+105.0~109.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+110.2~114.2	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+115.6~119.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+120.0~123.3	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+131.2~134.0	잠깐 숨이 꺾여도 나는 알아	Even if my breath breaks, I know	少し息が折れても わかってる	就算一时喘不过气 我也明白
+135.8~138.8	비의 한가운데서 더 선명해져	In the heart of the rain it grows clearer	雨のただ中で もっと鮮やかになる	在雨的正中央变得更清晰
+141.1~144.1	네가 먼 곳에 있어도 괜찮아	It's all right if you're far away	君が遠くにいても大丈夫	即使你在远方也没关系
+146.2~151.0	나는 오늘도 그쪽 하늘을 봐	I look to your side of the sky today	今日もそっちの空を見てる	今天我也望着那边的天空
+152.2~156.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+157.6~161.4	부서진 하늘도 나는 놓지 않아	Even a broken sky I won't let go	砕けた空も 僕は離さない	破碎的天空我也不放手
+162.8~166.6	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+167.3~170.5	네가 있는 쪽으로 끝까지 날아가	I fly to the end, to where you are	君のいるほうへ 最後まで飛ぶ	朝着你的方向飞到最后
+173.5~177.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+177.8~182.4	하늘이 무너져도 나는 널 향해 가	Though the sky may fall, I go to you	空が崩れても 君へ向かう	即使天塌下来 我也飞向你
+@storm_chase_ja	ja
+21.4~24.9	아침놀을 가르며 검은 날개가 달린다	Black wings race, tearing the morning glow	朝焼けを裂いて 黒い羽が走る	撕开朝霞 黑色羽翼飞驰
+26.7~29.8	구름 틈으로, 아직 이름 없는 바람	Into the clouds, a wind still without a name	雲の隙間へ まだ名前のない風	飞向云隙 还没有名字的风
+32.3~35.4	날개 끝에는 먼 천둥의 냄새	At my wingtips, the scent of far thunder	翼の先には 遠い雷の匂い	翅膀尖端 是远雷的气息
+36.1~39.3	아무도 막을 수 없는 단 하나의 충동	A single impulse no one can stop	誰も止められない 一つの衝動	谁也拦不住的唯一冲动
+42.1~43.5	더 높이, 더 멀리	Higher still, farther still	もっと高く もっと遠く	更高 更远
+44.8~46.9	가슴속 울림이 멈추지 않아	The ringing in my chest won't stop	胸の奥が鳴り止まない	内心深处轰鸣不止
+47.4~50.1	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+50.4~51.6	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+52.6~55.4	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+55.7~57.1	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+74.0~77.5	비의 장막을 뚫고 나갈 때마다	Each time I break through the curtain of rain	雨のカーテンを 突き抜けるたびに	每当冲破雨的帘幕
+78.5~82.8	상처 입은 날개가 빛을 기억해	My wounded wings remember the light	傷ついた羽が 光を覚える	受伤的羽翼便记住光
+83.5~86.2	떨어지는 그림자도 내려앉는 망설임도	Falling shadows and doubts that descend	落ちてゆく影も 降りてゆく迷いも	坠落的影子 降下的迷茫
+86.6~93.4	등에 매달리는 어제를 떨쳐 내	I shake off the yesterday that clings to my back	背中にしがみつく 昨日を振り切る	甩开紧抓后背的昨天
+94.9~97.1	더 강하게, 더 멀리	Stronger still, farther still	もっと強く もっと遠く	更强 更远
+97.4~99.6	이 고동은 멈출 수 없어	This heartbeat can't be stopped	この鼓動は止められない	这心跳无法停止
+100.0~101.8	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+103.0~103.7	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+105.3~108.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+108.4~110.0	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+136.8~141.5	만약 세상이 비로 닫힌대도	Even if the world is closed off by rain	もしも世界が 雨で閉じても	就算世界被雨封闭
+142.1~146.1	네 눈동자는 아직 타오르고 있어	Your eyes are burning still	お前の瞳は まだ燃えている	你的眼睛依然在燃烧
+147.6~151.8	꺾인 날개로도 날 수 있음을 안	Even broken wings can fly, I learned	折れた羽でも 飛べると知った	明白了折断的羽翼也能飞
+152.4~157.9	그 한순간이 미래가 된다	And that one moment becomes the future	その一瞬が未来になる	那一瞬间便成为未来
+163.3~165.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+166.2~167.8	두려움보다 앞으로	Out ahead of the fear	恐れより先へ	飞到恐惧的前方
+168.5~170.3	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+171.6~173.1	하늘 끝까지 가라	Go to the very end of the sky	空の果てまで行け	去往天空的尽头
+173.9~181.0	폭풍을 쫓는 새, 폭풍을 쫓는 새	Bird chasing the storm, bird chasing the storm	嵐を追う鳥 嵐を追う鳥	追逐风暴的鸟 追逐风暴的鸟
+182.2~184.3	이름마저 넘어서	Beyond even my name	名前さえ超えて	连名字也超越
+@storm_chase_zh	zh
+20.4~22.0	나는 구름 끝에 서서	I'm standing at the edge of the clouds	雲のふちに立って	我站在云的边缘
+22.6~23.8	먼 곳이 떨리는 소리를 들어	I hear the distance trembling	遠くが震えるのを聞く	听见远处在发抖
+25.9~27.3	깃털이 바람에 한 올씩 일어나	Wind lifts my feathers one by one	羽が風に一本ずつめくられ	羽毛被风一根根掀起
+27.5~30.1	운명이 손바닥 위를 떠도는 듯해	Like fate wandering in my palm	運命が手のひらをさまようよう	像命运在我掌心游走
+31.1~31.9	검은 하늘 장막이 뒤척이고	The black curtain of sky is churning	黒い空の幕がうねり	黑色天幕在翻卷
+33.3~35.5	천둥소리가 가슴에 바짝 지나가	Thunder passes close against my chest	雷鳴が胸をかすめてゆく	雷声贴着胸口走
+36.0~37.7	나는 피하지 않고 날개를 펼쳐	I don't hide, I spread my wings	逃げずに 翼を広げて	我不躲，我把翅膀摊开
+38.2~40.7	모든 빛이 지나가게 해	And let every light pass through	すべての光を通らせる	让每一道光都经过
+42.2~42.8	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+43.1~43.9	나를 데리고 올라가 줘	Take me up with you	私を連れて昇って	把我带上去
+44.5~45.2	침묵하는 산등성이를 넘어	Over the silent mountain ridge	沈黙の尾根を越えて	越过沉默的山脊
+45.9~46.9	네 눈 속의 장마를 넘어	Over the rainy season in your eyes	君の瞳の雨季を越えて	越过你眼里的雨季
+47.5~48.1	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+48.4~49.2	나는 더 망설이지 않아	I won't hesitate anymore	もうためらわない	我不再迟疑
+49.5~50.8	다음 순간 너에게 뛰어들 거야	In a second I'll dive into you	次の瞬間 君へ飛び込む	下一秒就冲进你
+51.0~52.4	너의 가장 거센 그 하늘 끝으로	Into your wildest edge of sky	いちばん荒れた その空の果てへ	最狂的那片天际
+54.5~56.0	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+56.3~57.6	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+59.8~61.3	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+61.6~62.2	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+66.2~67.7	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+68.6~69.5	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+70.7~71.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+74.8~76.1	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+87.0~88.4	땅은 너무 고요해	The ground is far too quiet	地上は静かすぎる	地面太安静了
+88.9~90.4	새장처럼 고요해	As quiet as a cage	まるで鳥かごのように静か	安静得像一座笼
+91.4~92.7	저 멀리 물마루가 보여	I see the crest of a distant wave	遠くの波がしらが見える	我看见远方的浪头
+93.2~96.1	밤빛을 겹겹이 삼키고 있어	Swallowing the night layer by layer	夜の色を幾重にも呑み込んで	正把夜色一层层吞没
+97.1~98.7	날개가 찬 공기를 가르고	My wings cut through the cold air	翼が冷たい空気を切り	翅膀划开冷空气
+99.9~101.3	칼날이 불꽃을 일으키듯	Like a blade that strikes a spark	刃が火をともすように	像刀口擦亮了火
+102.0~103.9	떨어질 때마다 깨닫게 돼	Every fall reminds me	落ちるたびに思い出す	每一次坠落都在提醒我
+104.2~106.7	나는 여기 머물러 온 게 아니야	I didn't come here to rest	ここに留まりに来たんじゃない	我不是来这里停泊
+108.1~108.8	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+109.1~109.9	나를 데리고 올라가 줘	Take me up with you	私を連れて昇って	把我带上去
+110.4~111.0	침묵하는 산등성이를 넘어	Over the silent mountain ridge	沈黙の尾根を越えて	越过沉默的山脊
+111.7~112.9	네 눈 속의 장마를 넘어	Over the rainy season in your eyes	君の瞳の雨季を越えて	越过你眼里的雨季
+113.4~114.0	오라, 오라	Come on, come on	来い、来い	来吧，来吧
+114.3~114.6	나는 더 망설이지 않아	I won't hesitate anymore	もうためらわない	我不再迟疑
+115.5~116.6	다음 순간 너에게 뛰어들 거야	In a second I'll dive into you	次の瞬間 君へ飛び込む	下一秒就冲进你
+116.9~118.0	너의 가장 거센 그 하늘 끝으로	Into your wildest edge of sky	いちばん荒れた その空の果てへ	最狂的那片天际
+120.4~121.9	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+122.2~123.5	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+125.7~127.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+127.5~128.1	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+132.2~133.6	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+134.5~135.7	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+136.5~137.2	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+140.7~142.0	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+163.1~165.5	내일이 잿더미만 남는다면	If tomorrow is nothing but ashes	明日が灰だけになるなら	如果明天只剩灰烬
+165.8~167.7	그 재마저 길로 삼을 거야	I'll take the ashes as my road	その灰さえ道にする	我也把灰烬当成路
+168.3~170.3	세상이 내게 고개 숙이라 한다면	If the world wants me to bow my head	世界が頭を下げろと言うなら	如果世界想要我低头
+170.6~173.6	날개로 그 온도에 답할 거야	I'll answer its heat with my wings	翼でその温度に答えよう	我就用翅膀回答它的温度
+177.9~179.2	바람아, 나를 시험해 봐	Let the wind come and test me	風よ 私を試せ	让风来考验我
+180.6~181.9	밤아, 나를 기억해 줘	Let the night remember me	夜よ 私を覚えていて	让夜来记住我
+186.2~187.8	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+188.2~189.4	폭우와 넓은 하늘을 가로질러	Through heavy rain and open sky	豪雨と大空を突き抜けて	穿过暴雨和长空
+191.6~193.1	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+193.4~194.6	그 한바탕 꿈에 마음을 맡겨	I give my heart to that one dream	あのひとつの夢に心をあずけ	把心交给那一场梦
+198.1~199.5	번개에 맞는다 해도	Even if the lightning strikes me	たとえ雷に打たれても	就算被雷击中
+200.4~201.6	나는 더 거세게 날 거야	I will only fly more fiercely	もっと激しく飛んでやる	我也要飞得更凶
+202.4~203.0	나는 바람을 쫓아, 바람을 쫓아	I'm chasing wind, chasing wind	風を追う、風を追う	我追着风，追着风
+206.6~207.9	하늘이 내게 길을 내줄 때까지	Until the sky makes way for me	空が道をあけるまで	直到天空为我让路
+@storm_chase_en	en
+19.9~21.2	푸른 하늘을 반으로 갈랐지	You cut the blue in half	青空を半分に裂いた	你把蓝天劈成两半
+21.5~22.4	날아가는 칼날처럼	Like a blade in flight	空を飛ぶ刃のように	像飞行中的利刃
+22.8~23.8	먹구름이 네 이름을 불러	Black cloud calling your name	黒雲が君の名を呼ぶ	乌云呼唤你的名字
+23.8~24.9	저 먼 하늘 끝에서	From the far-off side	はるか向こう側から	从遥远的那一边
+25.3~26.5	작은 날개, 무거운 하늘	Tiny wings, heavy sky	小さな翼 重い空	小小翅膀 沉沉天空
+26.7~27.7	그래도 너는 힘껏 파고들어	Still you lean in hard	それでも強く向かっていく	你仍用力迎上去
+28.1~29.1	어둠에도 뛰는 심장이	Like you know the dark	闇にも脈打つ心があると	仿佛你知道黑暗
+29.5~30.5	있다는 걸 아는 것처럼	Has a beating heart	知っているかのように	也有一颗跳动的心
+30.9~31.9	바람은 돌아가라고 말하지만	And the wind says turn back	風は引き返せと言うけれど	风说回头吧
+31.8~33.2	너는 아래를 보지 않아	But you don't look down	君は下を見ない	你却不往下看
+33.6~34.0	너는 저 천둥을 쫓아가	You chase that thunder	君はあの雷を追いかける	你追逐那雷声
+34.5~36.0	잠든 마을들 위로	Over sleeping towns	眠る町の上を	飞过沉睡的城镇
+36.2~37.2	네 눈에 번쩍이는 빛 하나	One flash in your eye	瞳にひらめく光ひとつ	你眼中一道闪光
+37.5~38.5	하늘에 갈라지는 틈 하나	One crack in the air	空に走る亀裂ひとつ	空中一道裂痕
+38.8~39.8	너는 쫓기 위해 태어났고	You were born for the chase	追うために生まれてきた	你为追逐而生
+40.1~41.2	이미 그곳에 가 있었어	You were already there	もうそこにいたんだ	你早已在那里
+42.1~44.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+44.7~45.6	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+45.9~46.8	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+47.0~48.4	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+48.6~50.1	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+50.2~51.1	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+51.8~52.8	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+53.3~54.4	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+70.7~71.7	너는 새벽 끝을 스쳐 날아	You skim the edge of dawn	夜明けのふちをかすめ飛ぶ	你掠过黎明的边缘
+72.0~72.7	황금빛 들판 위로	Over fields of gold	金色の野原の上を	飞过金色田野
+73.2~74.2	은빛 빗줄기를 지나	Through the silver sheets	銀色の雨の幕を抜けて	穿过银色雨幕
+74.5~75.4	찬 바람이 구르는 곳으로	Where the cold winds roll	冷たい風がうねる場所へ	去往寒风翻滚之处
+76.0~77.1	날개 위의 빗방울마다	Every drop on your wings	翼に落ちる雫のひとつひとつが	你翅膀上的每一滴雨
+77.2~78.0	더 밝은 불꽃을 일으켜	Makes a brighter spark	もっと明るい火花になる	都化作更亮的火花
+78.5~79.3	마치 빛을 꿰매는 것처럼	Like you're stitching light	まるで光を縫うように	就像你把光缝进
+79.4~80.5	해진 어둠 사이로	Through a ragged dark	ほころびた闇のあいだに	破碎的黑暗里
+81.0~81.9	바람은 돌아가라고 말하지만	And the wind says turn back	風は引き返せと言うけれど	风说回头吧
+82.2~83.0	너는 아래를 보지 않아	But you don't look down	君は下を見ない	你却不往下看
+83.2~84.5	너는 저 천둥을 쫓아가	You chase that thunder	君はあの雷を追いかける	你追逐那雷声
+84.9~85.8	잠든 마을들 위로	Over sleeping towns	眠る町の上を	飞过沉睡的城镇
+85.9~87.0	네 눈에 번쩍이는 빛 하나	One flash in your eye	瞳にひらめく光ひとつ	你眼中一道闪光
+87.2~88.2	하늘에 갈라지는 틈 하나	One crack in the air	空に走る亀裂ひとつ	空中一道裂痕
+88.5~89.5	너는 쫓기 위해 태어났고	You were born for the chase	追うために生まれてきた	你为追逐而生
+89.8~90.9	이미 그곳에 가 있었어	You were already there	もうそこにいたんだ	你早已在那里
+92.5~94.1	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+95.1~96.2	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+96.3~97.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+97.4~98.8	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+99.1~100.5	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+100.6~101.5	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+102.2~103.2	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+103.7~104.7	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+120.6~122.0	폭풍은 거울일지도 몰라	Maybe the storm is a mirror	嵐は鏡なのかもしれない	也许风暴是一面镜子
+122.4~123.0	어쩌면 문일지도 몰라	Maybe it's a door	扉なのかもしれない	也许它是一扇门
+123.3~124.8	어쩌면 너는 찾고 있는지도 몰라	Maybe you're hunting the thing	君は追っているのかもしれない	也许你在追寻的
+124.9~125.7	네가 태어난 이유를	That you're made for	君が生まれた理由を	正是你生来所为
+126.0~127.1	온 세상이 흔들릴 때	When the whole world shakes	世界中が揺れるとき	当整个世界摇晃
+127.3~128.4	너는 꺾이지도 숨지도 않아	You don't fold, you don't hide	折れもせず 隠れもしない	你不屈服 也不躲藏
+128.6~129.3	그저 가슴을 펴고	You just lift your chest	ただ胸を張って	你只是挺起胸膛
+129.6~130.6	밤을 갈라 버려	And split the night	夜を切り裂く	劈开黑夜
+141.8~142.9	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+143.2~144.0	비와 함께 달려라	Run with the rain	雨とともに走れ	与雨同奔
+144.1~145.4	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+145.6~146.4	내 이름을 불러 줘	Call out my name	私の名を呼んで	呼唤我的名字
+146.1~148.0	하늘이 갈라져 열려도	If the sky breaks open	空が裂けて開いても	如果天空裂开
+148.4~149.3	너는 달아나지 않아	You don't run away	君は逃げない	你不会逃走
+149.9~150.9	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+151.4~153.3	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+160.2~161.6	폭풍새야, 폭풍새야	Stormbird, stormbird	嵐の鳥よ 嵐の鳥よ	风暴之鸟 风暴之鸟
+162.0~163.2	너는 그쪽으로 날아가	You fly that way	君はそこへ飛んでいく	你朝那边飞去
+@velvet_shuffle_song	en
+13.0~15.4	네가 들어온 순간, 할 말을 잃었어	You walked in, I lost my line	君が入ってきて 言葉を失くした	你走进来，我忘了要说的话
+17.3~20.2	체리빛 입술, 하얗게 빛나는 셔츠	Cherry lips and a clean white shine	チェリーの唇 まぶしい白	樱桃红唇，一身洁白闪亮
+21.5~24.4	구석 자리, 얼음 두 조각	Corner table, two ice cubes	隅のテーブル 氷がふたつ	角落的桌子，两块冰
+25.9~28.6	다 안다는 듯 너는 고개를 들었지	You looked up like you knew the move	すべて知ってるみたいに 君は顔を上げた	你抬起头，像早已看穿一切
+30.0~33.1	유리잔을 톡톡 두드리는 손끝	Fingers tapping on the glass	グラスを叩く指先	指尖轻敲着玻璃杯
+34.1~37.6	시간도 흘려보내는 그 느긋함	That kind of slow that makes time pass	時を忘れさせる そのゆるやかさ	那种让时间溜走的从容
+38.9~41.3	내가 물었지, "이름이 뭐야?"	I said "baby, what's your name?"	「ねえ、名前は？」と聞いたら	我问："宝贝，你叫什么名字？"
+43.1~45.8	한 번 웃더니 불을 붙였어	You smiled once and lit the flame	君は一度笑って 火をつけた	你微微一笑，点燃了火焰
+46.7~49.7	이제 내 심장은 왼쪽, 오른쪽	Now my heart goes left, then right	もう心は左へ 右へ	我的心忽左忽右
+49.9~51.7	난 이미 정신을 놓았어	I'm already out of sight	僕はもう 夢の中	我早已神魂颠倒
+51.9~52.7	넌 나를 끌어당겨	You got that pull	君には引力がある	你有那种吸引力
+53.0~53.8	넌 그렇게 빛나	You got that glow	君には輝きがある	你有那种光芒
+54.2~56.2	한 걸음이면 난 준비됐어	One little step and I'm ready to go	あと一歩で いつでも行ける	只要一小步，我就准备好了
+57.8~59.5	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+59.9~61.6	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+62.2~63.9	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+64.2~66.1	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+70.3~72.0	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+72.4~74.1	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+74.6~76.2	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+76.5~79.1	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+82.8~85.0	네 뺨에 은화처럼 내려앉은 달빛	Moon on your cheek like a silver coin	頬に銀貨のような月明かり	月光如银币落在你脸颊
+86.8~89.1	네가 하는 모든 말에 함께하고 싶어	Every word you say, I want to join	君の言葉すべてに 加わりたい	你说的每句话，我都想加入
+90.6~93.2	빨간 손톱, 까만 구두 굽	Red on your nails, black on your heel	赤い爪 黒いヒール	红色指甲，黑色鞋跟
+94.9~98.5	넌 거친 남자도 부드럽고 솔직하게 해	You make a hard man soft and real	強がる男も 素直にさせる	你让硬汉也变得温柔真实
+98.6~101.0	태연한 척하려 했어, 정말이야	I tried to play it cool, I swear	平気なふりをしたんだ 本当さ	我发誓，我试过装作冷静
+101.2~103.8	그런데 그 미소, 겁 없는 그 눈빛	But you had that grin, that fearless stare	でもその笑み その恐れ知らずの瞳	可你那笑容，那无畏的眼神
+103.9~105.9	이제 네 몸짓에서 헤어날 수 없어	Now I'm hooked on the way you move	もう君の動きに 釘づけさ	如今我迷上了你的舞姿
+106.3~107.9	도화선 곁에서 그은 성냥처럼	Like a match strike close to the fuse	導火線のそばで 擦ったマッチのように	像在引线旁划亮的火柴
+108.4~110.0	이제 내 맥박은 왼쪽, 오른쪽	Now my pulse goes left, then right	もう鼓動は左へ 右へ	我的脉搏忽左忽右
+110.1~111.8	난 이미 정신을 놓았어	I'm already out of sight	僕はもう 夢の中	我早已神魂颠倒
+112.2~113.0	넌 나를 끌어당겨	You got that pull	君には引力がある	你有那种吸引力
+113.3~114.1	넌 그렇게 빛나	You got that glow	君には輝きがある	你有那种光芒
+114.5~116.4	한 걸음이면 난 준비됐어	One little step and I'm ready to go	あと一歩で いつでも行ける	只要一小步，我就准备好了
+118.3~120.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+120.3~122.0	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+122.6~124.2	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+124.5~126.4	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+130.7~132.4	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+132.8~134.5	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+134.8~136.5	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+136.9~139.2	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+142.9~145.2	네가 가까이 오라면, 갈게	If you say come close, I'm there	近くへと言うなら すぐ行くよ	你说靠近，我就过去
+147.2~149.5	네가 머물라면, 여기 있을게	If you say stay, I'll stay right here	いてと言うなら ここにいるよ	你说留下，我就留在这里
+151.5~153.9	서두르지 말고, 그저 이 그루브	No rush, no fuss, just this groove	急がず騒がず ただこのグルーヴ	不急不躁，只有这律动
+156.3~159.7	너와 나, 같은 느린 몸짓 속에	You and me in the same slow move	君と僕 同じゆるやかな動きで	你和我，在同样缓慢的舞步里
+160.3~162.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+162.3~164.0	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+164.6~166.3	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+166.6~168.6	나를 빙글 돌려 줘	Spin me around, baby	くるりと回して ベイビー	带我旋转吧，宝贝
+172.7~174.3	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+174.8~176.5	난 네게 빠졌어, 빠졌어	You got me, you got me	君に夢中さ 夢中さ	我被你迷住，被你迷住
+176.9~178.6	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+178.9~181.3	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+188.1~190.9	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+192.5~195.7	벨벳 셔플	Velvet shuffle	ベルベットシャッフル	天鹅绒舞步
+197.1~199.1	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+201.6~202.6	난 네게 빠졌어	You got me	君に夢中さ	我被你迷住
+203.5~205.6	느껴 봐, 이 벨벳 셔플	Feel that velvet shuffle	感じて ベルベットシャッフル	感受这天鹅绒舞步
+205.8~208.6	내 이름을 불러, 날 구해 줘	Say my name, save me	名前を呼んで 僕を救って	叫我的名字，拯救我
+@louder_stars_song	ko
+13.6~16.1	아무도 없는 언덕에서	On a hill where no one was	誰もいない丘の上で	在空无一人的山丘上
+17.4~20.1	혼자 부르던 작은 노래	A little song I sang alone	ひとり歌った小さな歌	独自唱着的小小的歌
+21.2~23.8	떨리던 숨을 꼭 감추고	Hiding every trembling breath	震える息をそっと隠して	把颤抖的呼吸悄悄藏起
+24.1~27.7	바람 뒤에 숨어 있었어	I was hidden behind the wind	風の後ろに隠れていた	我躲在了风的背后
+28.7~31.8	그때 풀숲이 흔들리고	Then the bushes gave a shake	そのとき草むらが揺れて	那时草丛轻轻摇动
+32.6~35.6	네가 살며시 대답했지	And you softly answered me	君がそっと答えてくれた	你悄悄地回应了我
+35.8~38.8	서툰 내 음을 따라 부른	Singing back my clumsy notes	下手な私の歌をまねた	跟着我笨拙的音唱起来
+39.6~43.1	처음 만난 나의 친구	You, the first friend I ever met	初めて出会った私の友だち	你是我遇见的第一个朋友
+43.3~45.0	One step, 심장이 뛰어	One step, my heart is racing	One step 胸が高鳴る	One step，心在跳动
+45.1~47.8	Two steps, 손을 잡아	Two steps, take my hand	Two steps 手をつないで	Two steps，牵起手来
+48.0~51.1	이제는 숨지 않을래	I won't hide anymore	もう隠れたりしない	从今以后不再躲藏
+51.6~57.3	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
+58.4~61.5	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+61.7~64.7	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
+65.4~68.2	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
+69.0~73.3	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+73.5~76.7	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+76.8~80.2	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
+80.5~83.9	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
+84.1~90.4	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
+92.6~95.0	넘어진 날도 박자가 돼	Days I fell become the beat	転んだ日もリズムになる	跌倒的日子也成了节拍
+96.2~98.7	울던 밤도 멜로디가 돼	Nights I cried, a melody	泣いた夜もメロディーになる	哭泣的夜晚也成了旋律
+100.1~102.6	너와 발을 맞춰 걸으면	When I walk in step with you	君と歩幅を合わせて歩けば	只要和你步调一致地走
+103.6~107.5	모든 길이 무대가 돼	Every road becomes a stage	どんな道もステージになる	每条路都会变成舞台
+107.8~109.6	One step, 불이 켜지고	One step, the lights come on	One step 明かりがともり	One step，灯光亮起
+109.7~112.0	Two steps, 눈을 떠 봐	Two steps, open your eyes	Two steps 目を開けて	Two steps，睁开眼睛
+112.4~115.6	이제는 멈추지 않아	We're not stopping anymore	もう立ち止まらない	从今以后不再停下
+116.0~121.6	하나, 둘, 우리 목소리로	One, two, with our own voices	いち、に、私たちの声で	一、二，用我们的声音
+122.9~126.1	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+126.3~129.3	저 하늘 끝까지 닿을 노래	A song to reach the end of the sky	あの空の果てまで届く歌	能传到天空尽头的歌
+130.0~132.8	두려움은 모두 날려 봐	Let all of your fears fly away	怖さはみんな飛ばしてしまおう	把恐惧全都抛开吧
+133.6~137.9	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+138.1~141.3	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+141.5~144.8	작은 소리가 모여 파도가 돼	Small sounds gather into a wave	小さな声が集まって波になる	小小的声音汇成了浪潮
+145.1~148.5	눈부시게 피어나는 맘	A heart that blooms so dazzlingly	まぶしく咲いていくこの心	耀眼绽放的这颗心
+148.7~153.8	이 무대 위에, here we are	Up on this stage, here we are	このステージに here we are	在这舞台上，here we are
+154.4~157.4	혼자였다면 몰랐을 거야	Alone, I never would have known	ひとりなら知らなかった	如果只有我，永远不会知道
+158.1~161.2	내 목소리가 이렇게 큰지	Just how big my voice could be	私の声がこんなに大きいこと	原来我的声音这么响亮
+161.9~164.5	네가 내 곁에 있어 줘서	Because you stayed here by my side	君がそばにいてくれたから	因为有你陪在我身边
+164.8~169.0	나는 나를 사랑하게 됐어	I have learned to love myself	私は私を好きになれた	我学会了爱自己
+169.8~173.0	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+173.2~176.6	온 세상이 함께 부르는 노래	A song the whole world sings along	世界中が一緒に歌う歌	全世界一起唱的歌
+177.0~180.0	더는 숨길 것이 없잖아	There's nothing left for us to hide	もう隠すものなんてない	再没有什么需要隐藏
+180.4~184.8	We sing it out, 우리의 밤	We sing it out, this night is ours	We sing it out 私たちの夜	We sing it out，我们的夜晚
+185.0~188.2	Louder, louder than the stars	Louder, louder than the stars	もっと大きく 星よりも大きく	更响亮，比星星更响亮
+188.4~191.7	너와 나의 꿈이 하늘이 돼	Your dream and mine become the sky	君と私の夢が空になる	你和我的梦想化作天空
+192.3~195.5	영원히 울려 퍼질 이 맘	This heart will ring forevermore	永遠に響きわたるこの心	这颗心将永远回响
+195.9~202.0	별보다 크게, here we are	Louder than stars, here we are	星よりも大きく here we are	比星星更响亮，here we are
+@unsent_letter_song	ko
+12.9~17.8	서랍 맨 아래 접어 둔 편지엔	In the bottom drawer, a letter folded away	引き出しの奥にたたんだ手紙には	抽屉最底层折好的那封信上
+19.9~24.9	네 이름만 번져 있어	Only your name has blurred on the page	君の名前だけがにじんでいる	只有你的名字晕开了
+26.4~32.1	잘 지내냐는 그 쉬운 말을	Such easy words, "How have you been?"	「元気ですか」その簡単な言葉を	"你还好吗"这么简单的话
+32.4~38.7	세 번의 겨울 동안 쓰지 못했어	Three winters long, I couldn't write them	三度の冬のあいだ書けなかった	三个冬天里我都没能写下
+40.3~43.6	네가 떠나던 아침 정류장	At the stop, the morning you went away	君が発った朝の停留所	你离开的那个清晨的车站
+43.7~47.3	손을 흔들며 눈물을 가렸지	I waved my hand to hide my tears	手を振って涙を隠したね	我挥着手遮住了眼泪
+47.5~50.8	가지 말라고 했어야 했는데	I should have said, "Please don't go"	行かないでと言うべきだったのに	那时本该对你说别走
+50.9~54.3	조심히 가라고 웃어 버렸어	But I smiled and said, "Take care"	気をつけてねと笑ってしまった	我却笑着说路上小心
+54.8~58.5	괜찮다는 말은 거짓말	"I'm all right" was just a lie	平気だなんて嘘だった	说没关系是谎话
+58.6~63.0	너만 몰랐던 거짓말	A lie that only you believed	君だけが知らなかった嘘	只有你不知道的谎话
+65.4~68.5	보고 싶어 이 한마디가	"I miss you," just these few words	会いたい そのひとことが	我想你 就这一句话
+68.7~72.1	왜 이리 멀리 돌아왔을까	Why did they take the long way round?	なぜこんなに遠回りしたのだろう	为何绕了这么远的路
+72.2~75.6	천 번을 쓰고 천 번을 지워도	Written and erased a thousand times	千回書いて千回消しても	写了千遍 又擦去千遍
+75.8~79.8	마지막 줄은 언제나 너였어	The last line was always you	最後の行はいつも君だった	最后一行永远是你
+80.0~83.2	돌아와 줘 그 말은 못 해	"Come back to me," I cannot say	帰ってきて その言葉は言えない	回来吧 这句话我说不出口
+83.3~86.9	오늘도 우표만 붙여 놓고	Today again, I just put on the stamp	今日も切手だけ貼っておいて	今天也只是贴好了邮票
+87.0~90.5	네가 없는 계절 끝에서	At the end of a season without you	君のいない季節の終わりで	在没有你的季节尽头
+90.7~96.2	오지 않을 답장을 기다려	I wait for a reply that won't come	来るはずのない返事を待つ	等着不会来的回信
+100.2~103.9	네가 좋아한 창가 자리엔	In the window seat you used to love	君が好きだった窓辺の席には	你喜欢的那个窗边座位
+104.0~107.3	아직 햇살이 먼저 와 앉아	The sunlight still comes to sit first	今も日差しが先に来て座る	阳光至今仍会先来坐下
+107.5~110.8	비워 둔 채로 몇 번의 봄이	I kept it empty, and so many springs	空けたままで いくつもの春が	就这样空着 几度春天
+110.9~114.4	말도 없이 나를 지나갔어	Passed me by without a word	何も言わずに通り過ぎた	一声不响从我身边走过
+115.0~118.5	잊었다는 말은 거짓말	"I've forgotten" was just a lie	忘れたなんて嘘だった	说忘记了是谎话
+118.7~123.1	나도 못 믿는 거짓말	A lie that even I don't believe	私も信じられない嘘	连我自己都不信的谎话
+125.4~128.5	보고 싶어 이 한마디가	"I miss you," just these few words	会いたい そのひとことが	我想你 就这一句话
+128.7~132.1	왜 이리 멀리 돌아왔을까	Why did they take the long way round?	なぜこんなに遠回りしたのだろう	为何绕了这么远的路
+132.2~135.6	천 번을 쓰고 천 번을 지워도	Written and erased a thousand times	千回書いて千回消しても	写了千遍 又擦去千遍
+135.8~139.9	마지막 줄은 언제나 너였어	The last line was always you	最後の行はいつも君だった	最后一行永远是你
+140.0~143.2	돌아와 줘 그 말은 못 해	"Come back to me," I cannot say	帰ってきて その言葉は言えない	回来吧 这句话我说不出口
+143.3~146.9	오늘도 우표만 붙여 놓고	Today again, I just put on the stamp	今日も切手だけ貼っておいて	今天也只是贴好了邮票
+147.1~150.5	네가 없는 계절 끝에서	At the end of a season without you	君のいない季節の終わりで	在没有你的季节尽头
+150.7~155.4	오지 않을 답장을 기다려	I wait for a reply that won't come	来るはずのない返事を待つ	等着不会来的回信
+155.5~158.6	사실은 나 알고 있었어	The truth is, I already knew	本当はね わかっていたの	其实我早就知道
+158.9~161.6	부치지 않은 편지엔	That to a letter never sent	出さなかった手紙には	没有寄出的信
+162.5~165.7	답장이 올 수 없다는 걸	No reply could ever come	返事が来るはずないことを	是等不到回信的
+168.1~174.7	그러니 이번엔 숨지 않을게	So this time, I will not hide	だから今度は隠れないよ	所以这一次我不再躲藏
+174.9~182.0	떨리는 글씨 그대로 보낼게	I'll send it, shaky writing and all	震える文字のまま送るね	就把颤抖的字迹原样寄出
+184.2~187.4	보고 싶어 이 한마디를	"I miss you," these few words	会いたい そのひとことを	我想你 把这一句话
+187.6~191.0	이제야 바람에 실어 보내	At last I send them on the wind	やっと風に乗せて送るよ	如今终于托风寄去
+191.2~194.8	천 번을 울고 천 번을 참아도	A thousand tears, a thousand held back	千回泣いて千回こらえても	哭了千次 又忍了千次
+195.0~198.9	내 마지막 줄은 여전히 너야	My last line is still you	私の最後の行は今も君だよ	我的最后一行依然是你
+199.1~202.3	사랑했어 아니 사랑해	I loved you. No, I love you	愛してた いいえ 愛してる	我爱过你 不 我爱你
+202.4~206.2	늦어 버린 내 모든 말이	All of my words that came too late	遅くなった私のすべての言葉が	我所有迟来的话语
+206.3~209.5	네가 있는 계절에 닿아	Reach the season where you are	君のいる季節に届いて	传到你所在的季节
+210.1~214.7	한 번만 나를 돌아봐 줘	Look back at me just this once	一度だけ私を振り返って	请回头看我一次就好
+219.5~223.0	잘 지내니	How have you been?	元気にしてる?	你还好吗
+224.4~229.9	나는 아직, 여기 있어	I am still here	私はまだ、ここにいるよ	我还在，这里
+@morning_star_song	ko
+11.5~15.2	창문을 열면 아직 어두운 골목 끝에	I look out to the alley, dark before the dawn	窓を開ければ まだ暗い路地の先に	推开窗 还昏暗的小巷尽头
+15.8~20.6	너의 방 불빛이 조그맣게 켜져 있어	In your room a tiny light is still on	君の部屋の明かりが小さくともってる	你房间的灯 小小地亮着
+21.3~25.2	말 걸 용기가 없어 오늘도 멀리서만	Too scared to speak, once more from far away	声をかける勇気もなく 今日も遠くから	没有勇气搭话 今天也只在远处
+26.5~30.4	잘 자라는 인사를 하늘에 띄웠어	I sent a "good night" floating to the sky	おやすみの言葉を空に浮かべた	把一句晚安 放飞到天空
+31.6~34.8	별들이 하나둘씩 사라져 가도	Though the stars are fading one by one	星がひとつずつ消えていっても	就算星星一颗颗消失
+35.0~37.3	난 아직 여기 있는데	I am still right here	私はまだここにいるのに	我却还在这里
+37.7~42.9	난 아직 여기 있는데!	I am still right here!	私はまだここにいるのに！	我却还在这里！
+42.9~46.8	타올라! 이 밤이 끝날 때까지	Burn bright! Until this night is over	燃え上がれ！ この夜が終わるまで	燃烧吧！直到这一夜结束
+47.9~51.9	날 봐! 부서져도 빛날 테니까	Look at me! I'll shine even if I shatter	私を見て！ 砕けても光るから	看着我！就算破碎也会发光
+52.8~56.9	숨이 멎을 만큼 네가 보고 싶어	I miss you so much I can't breathe	息が止まるほど君に会いたい	想见你 想到快要窒息
+57.3~60.1	하늘 끝에서 소리쳐 난	I cry out from the end of the sky	空の果てで叫んでる 私は	我在天空的尽头呼喊
+60.2~63.1	들리니! 네 이름 하나만으로	Can you hear me! With just your name	聞こえる？ 君の名前ひとつだけで	听得到吗！只凭你的名字
+63.7~71.0	난 다시 타올라!	I burn again!	私はまた燃え上がる！	我又燃烧起来！
+75.7~79.2	우산도 없이 뛰던 그날의 너를 보고	I saw you run that day with no umbrella	傘もなく走る あの日の君を見て	看见那天没撑伞奔跑的你
+80.8~84.7	내 맘도 처음으로 비를 맞은 것 같아	It felt like my heart met its first rain	私の心も初めて雨に濡れたみたい	我的心也像第一次淋了雨
+86.2~90.4	몇 번을 접었다가 다시 펼쳐 본 편지	A letter folded and unfolded again	何度もたたんでは また開いた手紙	反复折起又再展开的信
+90.9~96.9	끝내 부치지 못한 채 또 하루가 가	Another day goes by, and still unsent	結局出せないまま また一日が過ぎる	终究没有寄出 又过了一天
+97.2~99.9	구름이 내 앞을 다 가린다 해도	Though the clouds may cover all my way	雲が目の前をみんな隠しても	就算云遮住我的眼前
+100.1~102.3	난 아직 여기 있는데	I am still right here	私はまだここにいるのに	我却还在这里
+102.8~108.0	난 아직 여기 있는데!	I am still right here!	私はまだここにいるのに！	我却还在这里！
+108.0~112.0	타올라! 이 밤이 끝날 때까지	Burn bright! Until this night is over	燃え上がれ！ この夜が終わるまで	燃烧吧！直到这一夜结束
+113.0~117.0	날 봐! 부서져도 빛날 테니까	Look at me! I'll shine even if I shatter	私を見て！ 砕けても光るから	看着我！就算破碎也会发光
+117.9~122.0	숨이 멎을 만큼 네가 보고 싶어	I miss you so much I can't breathe	息が止まるほど君に会いたい	想见你 想到快要窒息
+122.4~125.2	하늘 끝에서 소리쳐 난	I cry out from the end of the sky	空の果てで叫んでる 私は	我在天空的尽头呼喊
+125.3~128.3	들리니! 네 이름 하나만으로	Can you hear me! With just your name	聞こえる？ 君の名前ひとつだけで	听得到吗！只凭你的名字
+128.8~133.4	난 다시 타올라!	I burn again!	私はまた燃え上がる！	我又燃烧起来！
+139.6~143.3	사실은 무서워 이대로 사라질까 봐	I'm scared that I may simply disappear	本当は怖いの このまま消えそうで	其实我害怕 就这样消失
+145.2~149.6	한 번도 너에게 닿지 못할까 봐	Scared that I may never reach you	一度も君に届かない気がして	害怕一次也无法触碰到你
+150.6~153.9	그래도 갈게	Still, I'm going	それでも行くよ	即使如此我也要去
+154.5~159.6	지금 갈게!	I'm going now!	いま行くよ！	现在就去！
+159.7~163.5	타올라! 저 하늘을 다 가르고	Burn bright! Cut across the whole sky	燃え上がれ！ あの空を切り裂いて	燃烧吧！划破整片天空
+164.6~168.8	날 봐! 너에게로 떨어질 테니까	Look at me! I'll come falling down to you	私を見て！ 君のもとへ落ちていくから	看着我！我会向你坠落
+169.4~173.4	눈물이 흩어져 별이 될 때까지	Until my scattered tears turn into stars	涙が散って星になるまで	直到泪水飞散化作星星
+174.0~176.9	목이 터져라 소리쳐 난	I scream until my voice gives out	声がかれるまで叫ぶよ 私は	我声嘶力竭地呼喊
+177.0~180.5	사랑해! 아침이 날 지운대도	I love you! Though morning may erase me	愛してる！ 朝が私を消しても	我爱你！就算清晨将我抹去
+180.6~187.8	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
+191.4~193.1	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
+@first_stage_song	ko
+9.3~11.0	신발 끈을 두 번 묶고	I tied my laces twice	靴ひもを二回結んで	鞋带系了两遍
+11.6~13.3	물도 벌써 세 잔째야	Already on my third glass of water	お水ももう三杯目	水也喝到第三杯了
+13.8~15.3	어제까지 잘만 하던	The line I knew by heart till yesterday	昨日までは歌えてた	昨天还唱得好好的
+15.6~17.4	첫 소절이 생각 안 나	Now I can't recall how it starts	出だしが思い出せない	第一句却想不起来
+17.9~19.4	괜찮아 나도 떨려서	It's okay, I'm shaking too	大丈夫 私も震えて	没关系 我也在发抖
+19.8~21.4	손에 땀이 가득한걸	My hands are full of sweat	手が汗でいっぱいなの	手心里全是汗
+21.8~23.3	틀리면 같이 틀리자	If we slip, let's slip together	間違えるなら一緒にね	要错就一起错吧
+23.7~25.6	네가 웃어 버렸잖아	And then you burst out laughing	君が笑っちゃったじゃない	你忍不住笑了出来
+26.6~29.1	하나 둘 조명이 켜지고	One, two, the lights come on	ひとつふたつ明かりがついて	一盏两盏 灯光亮起
+29.7~31.9	숨소리도 크게 들려	Even my breath sounds loud	息の音まで大きく聞こえる	连呼吸声都那么响
+32.7~35.4	그때 저기 맨 뒤에서	Then from the very back row	そのときずっと後ろの方で	这时在最后一排
+36.0~38.1	누가 손뼉을 쳤어	Somebody clapped their hands	誰かが手をたたいた	有人拍起了手
+40.8~43.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+44.4~47.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+48.2~51.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+51.5~56.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+56.3~58.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+58.5~61.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+61.4~64.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+65.1~69.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+73.3~75.0	박자를 놓친 그 순간	The moment I lost the beat	リズムを外したその瞬間	漏掉节拍的那一刻
+75.2~77.1	네가 먼저 윙크했지	You were the first to wink	君が先にウインクした	你先对我眨了眼
+77.4~79.2	모른 척 한 바퀴 돌고	I spun around like nothing happened	知らんぷりでくるっと回って	若无其事地转了一圈
+79.3~81.1	다시 맞춰 들어갔지	And slipped right back in time	またぴったり入れたね	又重新跟上了拍子
+81.3~83.1	하나 둘 어깨가 들썩여	One, two, shoulders start to bounce	ひとりふたり肩が揺れて	一个两个 肩膀动了起来
+83.4~85.2	맨 앞줄도 일어났어	Even the front row's on its feet	一番前の列も立ち上がった	最前排也站起来了
+85.6~87.4	이제 떨리는 건 아마	If I'm still trembling now	いま震えているのはきっと	现在还在发抖 大概
+87.6~89.5	신이 나서일 거야	It must be from the thrill	楽しくてたまらないから	是因为太开心了
+90.8~93.9	자, 시작해 우리의 첫 무대	Here we go, our very first stage	さあ始めよう 私たちの初舞台	来 开始吧 我们的初次登台
+94.4~97.4	조금 서툴러도 괜찮아	It's fine if we're a little clumsy	少しくらい下手でも平気	有点笨拙也没关系
+97.9~101.0	발끝부터 박자가 올라와	The beat climbs up from my toes	つま先からリズムがのぼってくる	节拍从脚尖涌上来
+101.5~106.0	가만있을 수가 없잖아	There's no way I can stand still	じっとしてなんかいられない	怎么可能站着不动
+106.4~108.3	더 크게 손뼉을 쳐 줘	Clap your hands louder for us	もっと大きく手をたたいて	再大声点拍手吧
+108.5~111.1	오늘 밤은 끝나지 않아	Tonight is never going to end	今夜は終わらない	今夜不会结束
+111.4~114.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+115.1~119.7	여기는 우리의 첫 무대	This is our very first stage	ここは私たちの初舞台	这里是我们的初次登台
+122.8~126.1	언젠가 큰 무대에 서도	Even if I'm on a big stage someday	いつか大きな舞台に立っても	就算有天站上大舞台
+126.8~130.1	나는 오늘을 기억할래	I want to remember today	私は今日を覚えていたい	我也要记住今天
+130.4~134.2	작은 불빛 몇 개 아래	Beneath a few small lights	小さな明かりいくつかの下	在几盏小小的灯下
+134.9~138.5	네가 내 옆에 있던 밤	The night you were by my side	君が隣にいた夜	有你在我身旁的夜晚
+140.8~143.9	한 번 더! 우리의 첫 무대	One more time! Our very first stage	もう一度！ 私たちの初舞台	再来一次！我们的初次登台
+144.5~147.3	이젠 하나도 안 떨려	I'm not shaking anymore	もう少しも震えない	现在一点也不抖了
+147.8~150.8	심장부터 노래가 터져 와	The song bursts out from my heart	胸の奥から歌があふれだす	歌声从心底迸发出来
+151.4~155.9	멈출 수가 없게 됐잖아	Now there's no way to stop	もう止められなくなったよ	已经停不下来了
+156.3~158.3	다 같이 손뼉을 쳐 줘	Everybody, clap your hands	みんなで手をたたいて	大家一起拍手吧
+158.5~161.1	오늘 밤을 가져가 줘	Take this night home with you	今夜を持って帰ってね	把今夜带回家吧
+161.2~164.5	틀린 음도 노래가 되는	Where even wrong notes turn to song	外れた音も歌になる	唱错的音也能成歌
+165.1~169.7	여기는 우리의 첫 무대!	This is our very first stage!	ここは私たちの初舞台！	这里是我们的初次登台！
+@acorn_hide_seek_song	ko
+10.0~12.7	어젯밤 숨긴 도토리 하나	One acorn that I hid last night	ゆうべ隠した どんぐりひとつ	昨晚藏起的一颗橡果
+14.1~17.0	오늘은 어디로 갔을까	Where could it have gone today	今日はどこへ行ったのかな	今天跑到哪里去了呢
+18.2~21.2	나뭇잎 세 장 들춰 봐도	I lift three leaves to take a look	葉っぱを三枚めくっても	翻开三片叶子看看
+21.9~25.3	돌멩이만 데굴데굴 굴러가	But only pebbles come rolling out	小石がころころ転がるだけ	只有小石子骨碌碌滚开
+26.8~28.4	발자국은 왼쪽인데	The footprints go off to the left	足あとは左なのに	脚印明明朝左边
+28.6~30.5	꼬리는 왜 오른쪽이야	So why's that tail off to the right	しっぽはなんで右なの	尾巴怎么却在右边
+30.7~32.3	시치미 떼고 서 있어도	You stand there playing innocent	知らんぷりで立ってても	就算站着装作不知道
+32.4~35.0	볼이 빵빵한 거 다 보여	But I can see those puffed-up cheeks	ほっぺがぱんぱん 見えてるよ	鼓鼓的腮帮我都看见啦
+35.8~37.6	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+37.9~39.7	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+39.8~42.2	눈 뜬다, 다 숨었지?	Eyes open! All hidden now?	目を開けるよ みんな隠れた？	我睁眼啦 都藏好了吗？
+44.2~47.9	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+48.4~51.5	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+52.0~54.4	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+54.5~56.5	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+56.7~60.8	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+61.1~64.8	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+65.2~69.0	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+69.8~72.0	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+73.0~75.0	이번엔 내가 숨을 차례	This time it's my turn to hide	今度は私が隠れる番	这次轮到我来藏
+75.4~77.1	나무 위는 반칙 아니지	Up in a tree is not cheating, right	木の上は反則じゃないよね	躲树上不算犯规吧
+77.2~79.2	재채기만 안 나오면	As long as I don't sneeze	くしゃみさえ出なければ	只要不打喷嚏
+79.4~81.4	오늘은 내가 이긴 거야	Today I've got this won	今日は私の勝ち	今天就是我赢
+82.0~83.9	하나 둘 셋 넷	One, two, three, four	いち に さん し	一 二 三 四
+84.3~86.0	다섯 여섯 일곱	Five, six, seven	ご ろく なな	五 六 七
+86.4~88.3	에취! 아, 들켰다	Achoo! Oh no, you found me	はくしょん！ あ、ばれた	阿嚏！啊 被发现了
+90.5~94.3	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+94.8~97.9	풀숲 아래 바위 뒤로 쏙	Under the grass, behind the rock	草むらの下 岩の後ろへさっと	草丛底下 岩石后面 快躲好
+98.4~100.8	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+100.9~102.9	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+103.1~107.2	돌고 돌아 이 숲을 한 바퀴	Round and round, one lap of the woods	ぐるぐる回って この森を一周	转呀转 绕着森林跑一圈
+107.4~111.2	숨이 차도 멈출 수 없지	Out of breath, but we can't stop now	息が切れても 止まれない	气喘吁吁也停不下来
+111.6~115.4	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+115.8~118.2	다음 술래는 바로 너야	And the next one to seek is you	次の鬼は 君だよ	下一个来找的就是你
+119.2~121.1	근데 말이야, 도토리는	But hey, about that acorn	ところでさ どんぐりは	不过话说 那颗橡果
+121.3~123.2	대체 누가 가져간 거야	Who on earth went and took it	いったい誰が持っていったの	到底是谁拿走的
+123.4~125.1	너도 아니고 나도 아니면	If it's not you and it's not me	君でもなくて 私でもないなら	不是你也不是我的话
+125.3~127.9	어? 저기 저 꼬리는 뭐야!	Huh? What's that tail over there!	あれ？ あそこのしっぽは何！	啊？那边那条尾巴是谁！
+128.4~132.1	뛰어! 잡아! 도토리 숨바꼭질	Run! Catch it! Acorn hide-and-seek	走れ！ 捕まえろ！ どんぐりかくれんぼ	快跑！快抓！橡果捉迷藏
+132.6~135.7	이제 모두 한편이야	Now we're all on the same side	もうみんな味方だよ	现在大家都是一伙的
+136.2~138.6	찾았다! 하면 또 튀어 나가고	Found you! And off you dash again	見つけた！と思えば また飛び出して	找到了！一喊又蹿了出去
+138.7~140.7	잡았다! 하면 또 빠져나가	Caught you! And you slip away again	捕まえた！と思えば またすり抜ける	抓到了！一喊又溜走了
+140.9~145.0	돌고 돌아 다시 제자리	Round and round, back where we began	ぐるぐる回って また元の場所	转呀转 又回到原地
+145.3~149.0	배꼽 잡고 드러누웠지	We fell down laughing on the ground	おなかを抱えて寝ころんだ	笑得捧着肚子躺倒在地
+149.5~152.2	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
+152.5~155.8	내일도 여기서 만나!	Let's meet here again tomorrow!	明日もここで会おう！	明天也在这里见！
+@round_singing	ko
+15.6~18.6	길을 걷다 흥얼거린	A song I hummed along the road	歩きながら口ずさんだ	走在路上哼起的
+18.7~22.3	이름도 없는 노래 하나	A little song without a name	名前もない歌がひとつ	一首没有名字的歌
+22.4~25.8	바람이 슬쩍 집어 들고	The wind just picked it up and ran	風がそっと拾いあげて	风悄悄把它拾起
+25.8~28.8	언덕 너머로 뛰어갔대	Away across the hill, they say	丘の向こうへ駆けていった	听说跑到山丘那边去了
+29.6~33.2	빨래 널던 창가에서	By the window, hanging out the wash	洗濯物を干す窓辺で	在晾衣服的窗边
+33.2~36.8	나도 모르게 따라 불러	I sing along before I know	気づけば一緒に歌ってる	我不知不觉跟着唱
+36.8~40.5	어디서 들은 노래인지	Where did I hear that song before	どこで聞いた歌なのか	是在哪里听过的歌
+40.5~44.3	발끝이 먼저 알고 있어	My toes already know the tune	つま先が先に知っている	脚尖比我先知道
+44.4~48.0	하나가 둘이 되고 (둘이 되고)	One turns to two (turns to two)	ひとりがふたりになり (ふたりになり)	一个变成两个 (变成两个)
+48.0~51.7	둘이서 넷이 되고 (넷이 되고)	Two turn to four (turn to four)	ふたりが四人になり (四人になり)	两个变成四个 (变成四个)
+51.8~55.4	이제는 멈출 수 없어	There's no stopping it now	もう止められない	现在已经停不下来
+55.4~57.8	숨을 크게 들이쉬어!	Take a great big breath!	大きく息を吸って！	深深吸一口气！
+59.8~63.6	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+63.6~67.5	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+67.6~71.3	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+71.3~74.7	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+74.7~78.3	불러라 (불러라) 더 멀리 가게	Sing it (sing it), send it farther on	歌え (歌え) もっと遠くへ	唱吧 (唱吧) 让它去更远
+78.3~82.3	울려라 (울려라) 산을 넘게	Ring it (ring it), over the mountains	響け (響け) 山を越えて	响吧 (响吧) 让它越过山
+82.4~85.7	혼자 부르던 작은 노래가	The little song I sang alone	ひとりで歌った小さな歌が	独自唱过的小小的歌
+85.8~90.4	지금 온 세상을 돌고 있어	Is going round the whole wide world	いま世界中をめぐってる	现在正绕着整个世界
+93.8~97.2	틀리게 불러도 괜찮아	It's fine to sing it wrong	間違えて歌っても平気	唱错了也没关系
+97.3~101.0	그것도 노래가 되니까	That turns into a song as well	それも歌になるから	那也会变成歌
+101.0~103.8	한 박자 늦게 들어와도	Come in a beat too late, it's fine	一拍遅れて入っても	就算晚了一拍加入
+103.8~107.2	돌고 돌면 다 만나니까	Round and round, we all meet up	めぐりめぐれば みんな会える	转着转着都会相遇
+107.2~110.9	넷이서 여덟 되고 (여덟 되고)	Four turn to eight (turn to eight)	四人が八人になり (八人になり)	四个变成八个 (变成八个)
+110.9~114.9	여덟이 마을 되고 (마을 되고)	Eight turn to a town (to a town)	八人が村になり (村になり)	八个变成村庄 (变成村庄)
+115.0~118.4	발소리까지 하나로	Even our footsteps fall as one	足音までひとつに	连脚步声也合而为一
+118.4~121.0	숨을 크게 들이쉬어!	Take a great big breath!	大きく息を吸って！	深深吸一口气！
+122.5~126.3	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+126.3~130.2	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+130.3~133.9	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+133.9~137.3	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+137.3~140.9	불러라 (불러라) 더 멀리 가게	Sing it (sing it), send it farther on	歌え (歌え) もっと遠くへ	唱吧 (唱吧) 让它去更远
+141.0~145.0	울려라 (울려라) 산을 넘게	Ring it (ring it), over the mountains	響け (響け) 山を越えて	响吧 (响吧) 让它越过山
+145.1~148.3	혼자 부르던 작은 노래가	The little song I sang alone	ひとりで歌った小さな歌が	独自唱过的小小的歌
+148.3~153.0	지금 온 세상을 돌고 있어	Is going round the whole wide world	いま世界中をめぐってる	现在正绕着整个世界
+156.1~159.8	언젠가 길을 잃은 밤에 (길을 잃은 밤에)	Some night when you have lost your way (your way)	いつか道に迷った夜に (迷った夜に)	若有一天在迷路的夜里 (迷路的夜里)
+159.9~163.5	어디선가 들려온다면 (들려온다면)	If you hear it from somewhere (from somewhere)	どこかから聞こえてきたら (聞こえてきたら)	如果从某处传来 (从某处传来)
+163.6~166.9	그건 내가 보낸 노래야 (보낸 노래야)	That is the song I sent to you (sent to you)	それは私が送った歌だよ (送った歌だよ)	那就是我送出的歌 (送出的歌)
+167.0~171.0	대답해 줘, 더 크게!	Answer me, louder now!	答えて、もっと大きく！	回答我，再大声点！
+172.2~175.9	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+176.0~179.8	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+179.8~183.4	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+183.4~186.8	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+186.9~190.4	불러라 (불러라) 목이 다 쉬게	Sing it (sing it) till our throats are sore	歌え (歌え) 声がかれるまで	唱吧 (唱吧) 唱到嗓子沙哑
+190.5~194.4	울려라 (울려라) 별에 닿게	Ring it (ring it) till it finds the stars	響け (響け) 星に届くまで	响吧 (响吧) 让它碰到星星
+194.4~197.9	한 바퀴 돌아 다시 나에게	All the way around and back to me	ひとまわりして また私のもとへ	绕了一圈又回到我身边
+197.9~203.6	처음 그 노래가 돌아왔어!	That very first song has come home!	はじめのあの歌が帰ってきた！	最初的那首歌回来了！

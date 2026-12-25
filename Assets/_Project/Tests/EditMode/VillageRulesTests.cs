@@ -15,10 +15,11 @@ namespace BrambleSong.Tests
         public void RanchRoomCountsEggs()
         {
             var s = new SaveData();
-            for (int i = 0; i < 5; i++) s.Ranch.Add(Mouse(i + 1));
+            // 1레벨 목장 칸 수 - 1마리 + 알 1개 = 가득(칸 수는 12-21에 6 → 8, BuildingRules.RanchCapacity).
+            for (int i = 0; i < BuildingRules.RanchCapacity(1) - 1; i++) s.Ranch.Add(Mouse(i + 1));
             Assert.IsTrue(VillageRules.HasRanchRoom(s));
             s.Eggs.Add(new EggData { SpeciesId = "mouse" });
-            Assert.IsFalse(VillageRules.HasRanchRoom(s), "5마리 + 알 1개 = 1레벨 목장 6칸 가득");
+            Assert.IsFalse(VillageRules.HasRanchRoom(s), "칸 수 - 1마리 + 알 1개 = 1레벨 목장 가득");
             s.SetLevel(BuildingId.Ranch, 2);
             Assert.IsTrue(VillageRules.HasRanchRoom(s));
         }
@@ -39,8 +40,9 @@ namespace BrambleSong.Tests
             Assert.AreEqual(100 - RanchRules.BreedCost, s.Coins);
             Assert.AreEqual(1, s.Eggs.Count);
 
-            for (int i = 0; i < 3; i++) s.Ranch.Add(Mouse(10 + i));
-            Assert.AreEqual(BreedCheck.RanchFull, VillageRules.CheckBreed(s, a, b), "5마리 + 알 1개");
+            // 목장 칸 수만큼 채운다(라비 + 알 1개). 칸 수는 BuildingRules.RanchCapacity(1).
+            while (s.Ranch.Count + s.Eggs.Count < BuildingRules.RanchCapacity(1)) s.Ranch.Add(Mouse(10 + s.Ranch.Count));
+            Assert.AreEqual(BreedCheck.RanchFull, VillageRules.CheckBreed(s, a, b), "칸이 가득");
         }
 
         [Test]

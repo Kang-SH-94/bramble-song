@@ -47,6 +47,12 @@ namespace BrambleSong.Logic
 
         public const int Count = (int)NewRegion.Observatory + 1;
 
+        /// <summary>
+        /// 기능 스위치(작업 규칙 9번): 풍차밭·송신탑 고원·노을 해안을 사용자가 확정한 시안 배치(RegionFixedLayouts)로 만든다(12-23 확정).
+        /// 끄면 예전처럼 씨앗으로 만든 배치. 별빛 숲은 늘 만든 배치다.
+        /// </summary>
+        public const bool UseFixedLayouts = true;
+
         /// <summary>지역이 열리는 목동 레벨. ShepherdLevelRules.RegionLevels의 뒤 넷과 같아야 한다(테스트).</summary>
         public static int UnlockLevel(NewRegion r)
         {
@@ -123,6 +129,23 @@ namespace BrambleSong.Logic
             return new[] { l.At, new GridPoint(l.At.X + 1, l.At.Y), new GridPoint(l.At.X, l.At.Y + 1), new GridPoint(l.At.X + 1, l.At.Y + 1) };
         }
 
+        /// <summary>
+        /// 상징 건물 그림이 덮는 칸 = 지나갈 수 없는 칸(구운 바닥에 건물을 그리는 별빛 숲). 천문대는 그림이 크다(약 5.6×5.9칸,
+        /// 기준 칸 오른쪽 경계가 가운데): 왼쪽 2칸·오른쪽 3칸·위로 5줄을 막는다. 마당 작은 망원경도 왼쪽 끝 칸 안이다.
+        /// 바닥에 그린 건물은 캐릭터보다 늘 아래에 그려져, 그림 위를 걸으면 건물 위에 선 것처럼 보였다 → 그림 자리를 모두 막는다.
+        /// 별돌은 2×2칸(LandmarkCells) 그대로.
+        /// </summary>
+        public static List<GridPoint> LandmarkBlockCells(LandmarkSpot l)
+        {
+            var cells = new List<GridPoint>();
+            if (l.Kind != RegionLandmark.Observatory) { cells.AddRange(LandmarkCells(l)); return cells; }
+            for (int dx = -ObservatoryLeft; dx <= ObservatoryRight; dx++)
+                for (int dy = 0; dy < ObservatoryRows; dy++) cells.Add(new GridPoint(l.At.X + dx, l.At.Y + dy));
+            return cells;
+        }
+        /// <summary>천문대 그림이 덮는 칸 수(기준 칸에서 왼쪽·오른쪽·위로 몇 줄). 그림 도구 h2_scene.py의 천문대 크기(1.5배)와 맞춘다.</summary>
+        public const int ObservatoryLeft = 2, ObservatoryRight = 3, ObservatoryRows = 5;
+
         // ---------- 땅 만들기 ----------
 
         /// <summary>새 지역 구역 하나의 땅 지도·출구·상징 자리. 같은 지역·구역이면 늘 같다.</summary>
@@ -137,6 +160,11 @@ namespace BrambleSong.Logic
         /// </summary>
         public static RegionZone Build(NewRegion region, int zone, int zoneCount)
         {
+            if (UseFixedLayouts && zoneCount == ZoneRules.ZonesPerHabitat)
+            {
+                var f = RegionFixedLayouts.Find(region, zone);
+                if (f != null) return BuildFixed(f, zoneCount);
+            }
             var map = new ZoneMap { Shape = ShapeOf(region) };
             var rng = new SeededRandom(EncounterRules.Mix(9001 + (int)region * 7919 + zone * 104729));
             var rz = new RegionZone { Region = region, Zone = zone, Map = map, NextLock = LockOf(region) };
@@ -177,6 +205,63 @@ namespace BrambleSong.Logic
             rz.TideCells.RemoveAll(p => map.At(p.X, p.Y) != ZoneTerrain.Path);
             PlaceLandmarks(rz, rng);
             return rz;
+        }
+
+        /// <summary>
+        /// 확정 배치 표(RegionFixedLayouts)로 구역을 만든다. 칸 글자를 땅으로 옮기고, 맨 아래·맨 위 줄에서 걸을 수 있는 칸 무리의 가운데를 출구로 삼는다.
+        /// 배치는 그림과 한 벌이라 길을 새로 파지 않는다(파면 구운 바닥 그림과 어긋난다).
+        /// </summary>
+        private static RegionZone BuildFixed(RegionFixedLayouts.FixedZone f, int zoneCount)
+        {
+            var map = new ZoneMap { Shape = ShapeOf(f.Region) };
+            var rz = new RegionZone { Region = f.Region, Zone = f.Zone, Map = map, NextLock = LockOf(f.Region) };
+            int W = ZoneMap.W, H = ZoneMap.H;
+            for (int r = 0; r < H; r++)
+            {
+                string row = f.Rows[r]; int y = H - 1 - r;   // 표의 맨 윗줄이 맨 위 칸
+                for (int x = 0; x < W; x++)
+                {
+                    char c = row[x];
+                    map.Cells[x, y] = c == '.' ? ZoneTerrain.Open : c == '=' || c == 't' ? ZoneTerrain.Path : c == '~' ? ZoneTerrain.Water : ZoneTerrain.Wall;
+                    if (c == 't') rz.TideCells.Add(new GridPoint(x, y));
+                }
+            }
+            var exits = new List<ZoneExit>();
+            int lowX = EdgeRunCenter(map, 0);
+            exits.Add(f.Zone == 0
+                ? new ZoneExit { Kind = ZoneExitKind.Village, At = new GridPoint(lowX, 0), Side = 0, ToZone = -1 }
+                : new ZoneExit { Kind = ZoneExitKind.Back, At = new GridPoint(lowX, 0), Side = 0, ToZone = f.Zone - 1 });
+            if (f.Zone < zoneCount - 1)
+                exits.Add(new ZoneExit
+                {
+                    Kind = ZoneExitKind.Next, At = new GridPoint(EdgeRunCenter(map, H - 1), H - 1), Side = 1, ToZone = f.Zone + 1,
+                    Locked = f.Zone == zoneCount - 2,
+                });
+            rz.Exits = exits;
+            // 나무·바위 무더기에 둘러싸여 못 가는 작은 풀밭 조각은 막힘으로(그 안에 덤불·재료가 생기면 못 줍는다)
+            ZoneRules.CloseUnreachable(map, exits[0]);
+            rz.TideCells.RemoveAll(p => map.At(p.X, p.Y) != ZoneTerrain.Path);
+            rz.Landmarks.AddRange(f.Landmarks);
+            if (map.Shape == ZoneShape.Terraces)
+                rz.WindDir = new SeededRandom(EncounterRules.Mix(9001 + (int)f.Region * 7919 + f.Zone * 104729)).NextDouble() < 0.5 ? -1 : 1;
+            return rz;
+        }
+
+        /// <summary>그 줄(맨 아래 또는 맨 위)에서 가장 넓은 걸을 수 있는 칸 무리의 가운데 x. 없으면 가운데.</summary>
+        public static int EdgeRunCenter(ZoneMap map, int y)
+        {
+            int best = -1, bestLen = 0, start = -1;
+            for (int x = 0; x <= ZoneMap.W; x++)
+            {
+                bool w = x < ZoneMap.W && map.Walkable(x, y);
+                if (w && start < 0) start = x;
+                if (!w && start >= 0)
+                {
+                    if (x - start > bestLen) { bestLen = x - start; best = (start + x - 1) / 2; }
+                    start = -1;
+                }
+            }
+            return best >= 0 ? best : ZoneMap.W / 2;
         }
 
         /// <summary>바람 언덕: 세 줄 언덕 띠(아래·가운데·위)에 넓고 낮은 풀밭 2~3개씩. 띠 사이 비탈(벽)은 비탈길로만 넘는다.</summary>

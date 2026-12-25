@@ -70,7 +70,7 @@ namespace BrambleSong.Village
             {
                 // 포커스를 잃거나 창이 열리거나 멀리 가면 멈춘다(소리 예약은 멈췄다 이어 붙일 수 없다).
                 for (int i = 0; i < seatedCount; i++) if (seated[i] != null) seated[i].SetJamBeat(player.SeatLit(i));
-                if (root.FocusPaused || busy() || !penRect.ContainsWithMargin(pos.x, pos.y, stopMargin))
+                if (root.FocusPaused || busy() || !penRect.ContainsWithMargin(pos.x, pos.y, stopMargin) || !JamSpotInView(root, RanchJamRules.StopViewMargin))
                 {
                     player.Stop();
                     EndJam(false);
@@ -85,12 +85,25 @@ namespace BrambleSong.Village
             }
 
             if (root.FocusPaused || busy() || walker.InputLocked || RanchJamRules.RolledToday(ctx.Save)) return;
+            if (MusicPlayer.Instance != null && MusicPlayer.Instance.Playing) return; // 듣던 노래를 저절로 끊지 않는다. 노래를 멈추고 다가가면 그때 합주한다
             if (!penRect.ContainsWithMargin(pos.x, pos.y, startMargin)) return;
+            // 합주 자리가 화면에 보일 때만 시작한다(보이지 않는 곳에서 노래만 들리던 버그). 오늘 굴림도 안 쓴다.
+            if (!JamSpotInView(root, RanchJamRules.StartViewMargin)) return;
             CollectPen();
             // 날짜와 목장 라비 수로 씨앗을 정한다: 같은 저장이면 같은 결과(버그 재현용, 다시 들어와도 다시 굴려지지 않는다).
             var random = new SeededRandom(ctx.Save.Day * 7919 + ctx.Save.Ranch.Count * 131 + 17);
             if (RanchJamRules.Roll(ctx.Save, pen.Count, random)) StartJam();
             else if (RanchJamRules.RolledToday(ctx.Save)) ctx.Root.StoreSave();
+        }
+
+        /// <summary>합주 자리(울타리 가운데)가 세계 카메라 화면 안(margin 비율)에 있는지.</summary>
+        private static bool JamSpotInView(GameRoot root, float margin)
+        {
+            var cam = root.WorldCamera;
+            if (cam == null) return false;
+            var penRect = VillageLayout.Pen;
+            var v = cam.WorldToViewportPoint(new Vector3(penRect.CenterX, penRect.Y + penRect.H * 0.5f, 0f));
+            return RanchJamRules.InView(v.x, v.y, margin);
         }
 
         /// <summary>지금 울타리 안에 있는 라비(따라다니는 동료 빼고)를 모은다. 합주를 정할 때 한 번만 부른다.</summary>
@@ -115,12 +128,15 @@ namespace BrambleSong.Village
             RanchJamRules.RememberSpecialHints(save, plan, newlySpecial);
             ctx.Root.StoreSave();
 
-            var song = BandSongBook.Get(plan.Song);
-            var score = BandScoreBook.Get(plan.Song);
+            // 언어 버전이 있는 곡이면 고른 버전으로 튼다. 아직 잠긴 곡 조각이면 게임 언어 버전을 들려주기만 한다(열지 않음).
+            var playId = BandSongVersions.Ensure(save, plan.Song, BrambleSong.Localization.Loc.Current);
+            var song = BandSongBook.Get(playId);
+            var score = BandScoreBook.Get(playId);
             if (score != null)
             {
                 // 완성곡: 모인 라비 파트의 갈래 소리만 튼다(빈 파트 0). 공연에서 듣는 바로 그 곡의 한 조각이라 궁합 힌트가 그대로 들린다.
                 BandScoreBook.ToNotes(score, plan.Members, arranged);
+                BandSwing.Apply(score, arranged);
                 // 가 부분(5~12마디)만: 잠깐 듣는 일이라. 모든 완성곡이 도입 4마디 + 가 8마디로 시작한다.
                 player.Begin(song, arranged, score, 0f, JamFromStep, JamToStep);
             }
