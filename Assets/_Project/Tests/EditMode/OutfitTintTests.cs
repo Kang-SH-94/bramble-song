@@ -12,6 +12,8 @@ namespace BrambleSong.Tests
         [TestCase(151, 125, 70, OutfitArea.Head, 0)]   // 모자 그늘
         [TestCase(175, 0, 0, OutfitArea.Body, 1)]      // 남자 목도리
         [TestCase(218, 3, 26, OutfitArea.Body, 1)]     // 여자 목도리
+        [TestCase(147, 53, 38, OutfitArea.Body, 1)]    // 목도리 햇빛 가장자리(왼쪽 보기)
+        [TestCase(196, 84, 70, OutfitArea.Body, 1)]    // 목도리와 피부가 섞인 가장자리
         [TestCase(118, 107, 60, OutfitArea.Body, 2)]   // 남자 웃옷
         [TestCase(129, 115, 67, OutfitArea.Body, 2)]   // 여자 웃옷
         [TestCase(89, 88, 45, OutfitArea.Body, 2)]     // 웃옷 그늘
