@@ -53,14 +53,16 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void OpenAndLockedNeverMix()
+        public void LockedSongsNeverShow()
         {
+            // 하트를 켜 두거나 최근에 친 곡이거나 이름을 정확히 쳐도, 안 열린 곡은 목록에 나오지 않는다.
             var save = new SaveData();
-            var open = Run(save, SongGroup.All);
-            var locked = Run(save, SongGroup.Locked);
-            Assert.IsTrue(open.All(id => BandSongBook.IsUnlocked(save, id)));
-            Assert.IsFalse(locked.Any(id => BandSongBook.IsUnlocked(save, id)));
-            Assert.AreEqual(BandSongBook.Order.Length, open.Count + locked.Count);
+            foreach (var id in BandSongBook.Order) { save.BandFavorites.Add((int)id); save.BandRecents.Add((int)id); }
+            CollectionAssert.AreEqual(BandSongBook.Order.Where(id => BandSongBook.IsUnlocked(save, id)).ToList(), Run(save, SongGroup.All));
+            for (int g = 0; g < SongFinderRules.GroupCount; g++)
+                Assert.IsTrue(Run(save, (SongGroup)g).All(id => BandSongBook.IsUnlocked(save, id)), ((SongGroup)g).ToString());
+            Assert.IsFalse(BandSongBook.IsUnlocked(save, BandSongId.StormChase));
+            Assert.IsEmpty(Run(save, SongGroup.All, SongOrder.Basic, "stormch"));
             Assert.AreEqual(BandSongBook.Order.Length, Run(AllOpen(), SongGroup.All).Count);
         }
 

@@ -22,7 +22,7 @@ FONTS = {"ko": "jua/Jua-Regular.ttf", "ja": "mplusrounded1c/MPLUSRounded1c-Bold.
 # 번역표 열 → 글꼴 (영어 2열은 ko 글꼴)
 COLUMNS = {"ko": (1, 2), "ja": (3,), "zh": (4,)}
 # 둥근 글꼴로 그리는 글의 키 (VisitResultWindow·TameResultWindow·BandResultWindow·MorningReportWindow·GladeGui). check_fonts.py도 같은 표를 쓴다.
-ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|band\.result\.title|band\.result\.title_stopped|village\.report\.morning|journal\.title|quest\.[a-z]+\.title|monster\.[a-z0-9_]+\.name|band\.song\.[a-z]+|dev\.(bandtest|songtest)\.menu|dev\.bandtest\.(start|song|difficulty|keys|speed|helpers)|dev\.songtest\.instrument|band\.(change|recent)|find\.(song|labi)\.title|find\.song\.pick|find\.labi\.(put|move|off)|find\.sing\.(play|mood)|find\.(best|how))$")
+ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|band\.result\.title|band\.result\.title_stopped|village\.report\.morning|journal\.title|quest\.[a-z]+\.title|monster\.[a-z0-9_]+\.name|band\.song\.[a-z]+|dev\.(bandtest|songtest)\.menu|dev\.bandtest\.(start|song|difficulty|keys|speed|helpers)|dev\.songtest\.instrument|band\.(change|recent)|find\.(song|labi)\.title|find\.song\.pick|find\.labi\.(put|move|off)|find\.sing\.(play|mood)|find\.best)$")
 EXTRA = "+0123456789! SABC,-"
 
 

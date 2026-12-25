@@ -1080,9 +1080,6 @@ band.tone.marimba	마림바	Marimba	マリンバ	马林巴
 band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
-band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
-band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
-band.song.locked_quest	퀘스트 필요	Need quest	クエストが必要	需要任务
 band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
 band.version.title	노래 언어	Song language	歌の言語	歌曲语言
 band.version.name	{0} · {1}	{0} · {1}	{0}・{1}	{0} · {1}
@@ -1278,15 +1275,8 @@ find.key.move	옮기기	Move	移動	移动
 find.key.tab	묶음 바꾸기	Next tab	次のタブ	切换分组
 find.key.seat	자리 바꾸기	Next seat	次の席	换座位
 find.key.pick	정하기	Choose	決定	确定
-find.locked_open	아직 안 열린 곡 {0}개 보기	See {0} locked songs	まだ開いていない曲 {0}曲を見る	查看未解锁的 {0} 首
-find.locked_close	열린 곡으로 돌아가기	Back to open songs	開いている曲に戻る	返回已解锁曲目
-find.listening	듣는 중: {0}	Listening: {0}	試聴中：{0}	试听中：{0}
 find.length	{0}분 {1}초	{0}:{1}	{0}分{1}秒	{0}分{1}秒
 find.best	내 최고 등급	My best rank	自分の最高ランク	我的最高等级
-find.how	여는 방법	How to unlock	開け方	解锁方法
-find.how.score	공방에서 이 곡의 악보를 만들면 열려요.	Make this song's score at the workshop.	工房でこの曲の楽譜を作ると開きます。	在工坊制作这首曲子的乐谱即可解锁。
-find.how.combo	이런 무대로 공연하면 열려요: {0}	Hold a concert like this: {0}	こんなステージで公演すると開きます：{0}	用这样的舞台演出即可解锁：{0}
-find.how.quest	이야기 속 사건을 해결하면 열려요.	Finish an event in the story.	物語の出来事を解決すると開きます。	解决故事中的事件即可解锁。
 find.mood.lively	신나는	Lively	ノリノリ	激昂
 find.mood.merry	즐거운	Merry	楽しい	欢快
 find.mood.calm	잔잔한	Calm	穏やか	平静
@@ -2000,7 +1990,6 @@ player.clear	비우기	Clear	空にする	清空
 player.list	내 재생 목록	My playlist	プレイリスト	我的播放列表
 player.list.sum	{0}곡 · {1}분	{0} songs · {1} min	{0}曲 · {1}分	{0}首 · {1}分钟
 player.list.empty	아직 비어 있어요. 노래 옆의 +를 누르면 담겨요. 비워 두면 가진 노래를 모두 틀어요.	Nothing here yet. Press + next to a song to add it. While empty, all your songs play.	まだ空です。曲の横の＋を押すと入ります。空のままなら持っている曲を全部流します。	还是空的。点歌曲旁的＋即可添加。留空时会播放所有拥有的歌曲。
-player.locked	아직 안 열린 노래	Not unlocked yet	まだ開いていない曲	尚未解锁
 player.idle	듣고 싶은 노래를 눌러 보세요	Pick a song to listen to	聴きたい曲を選んでください	点一首想听的歌吧
 player.resting	잠시 쉬는 중	Paused for now	ひと休み中	暂时休息中
 player.mode.order	차례대로	In order	順番に	顺序播放

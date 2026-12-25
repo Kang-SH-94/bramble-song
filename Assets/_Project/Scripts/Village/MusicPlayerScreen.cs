@@ -40,7 +40,7 @@ namespace BrambleSong.Village
         private Vector2 pressedAt, mouse;
         private float grabY, scrollY;
         private readonly List<Spot> zones = new List<Spot>();
-        private readonly List<BandSongId> library = new List<BandSongId>(), cards = new List<BandSongId>(), locked = new List<BandSongId>(), list = new List<BandSongId>();
+        private readonly List<BandSongId> library = new List<BandSongId>(), cards = new List<BandSongId>(), list = new List<BandSongId>();
         private readonly List<string> cardNames = new List<string>(), cardTags = new List<string>(), rowNames = new List<string>();
         private readonly GUIContent measure = new GUIContent();
         private int tab, picked, topRow, listTop, heldX, heldY, timeShown = -1;
@@ -119,14 +119,11 @@ namespace BrambleSong.Village
         {
             MusicPlayerRules.Library(save, Loc.Current, library);
             cards.Clear();
-            locked.Clear();
             foreach (var id in library)
                 if (tab == 0 || save.BandFavorites.Contains((int)BandSongVersions.BaseOf(id))) cards.Add(id);
-            if (tab == 0) MusicPlayerRules.Locked(save, locked);
             cardNames.Clear();
             cardTags.Clear();
             foreach (var id in cards) { cardNames.Add(Fit(StagePanel.SongName(id), CardW)); cardTags.Add(Fit(SongPickerScreen.TagsOf(id), CardW)); }
-            foreach (var id in locked) { cardNames.Add(Fit(StagePanel.SongName(id), CardW)); cardTags.Add(Fit(Loc.Get("player.locked"), CardW)); }
             picked = Mathf.Clamp(picked, 0, Mathf.Max(0, cardNames.Count - 1));
             ClampTop();
         }
@@ -382,19 +379,17 @@ namespace BrambleSong.Village
 
         private void DrawCard(UiRect r, int i, UiRect view, float px)
         {
-            bool open = i < cards.Count, playing = open && MusicPlayer.Instance.Current == cards[i];
+            bool playing = MusicPlayer.Instance.Current == cards[i];
             var pic = new UiRect(r.X, r.Y, r.W, PicH);
             var pr = S(pic);
             if (playing) UiSkin.Round(S(new UiRect(pic.X - 4, pic.Y - 4, pic.W + 8, pic.H + 8)), 11 * px, UiSkin.PlayerAccent);
             else if (i == picked) UiSkin.Round(S(new UiRect(pic.X - 3, pic.Y - 3, pic.W + 6, pic.H + 6)), 10 * px, UiSkin.PlayerDim);
             if (playing || i == picked) UiSkin.Round(S(new UiRect(pic.X - 1, pic.Y - 1, pic.W + 2, pic.H + 2)), 9 * px, UiSkin.PlayerBottom);
             UiSkin.Round(pr, 8 * px, UiSkin.PlayerCard);
-            if (open) UiSkin.RoundPicture(pr, 8 * px, PictureCache.Get(SongPickerScreen.PictureOf(cards[i])), Color.white);
-            else StageGui.Lock(Mathf.Round(pr.center.x - 9 * px), Mathf.Round(pr.center.y - 10 * px), 3, UiSkin.PlayerDim); // 그림이 단서를 흘리지 않게 자물쇠만
-            Text(new UiRect(r.X, pic.Bottom + 4, r.W, 17), cardNames[i], !open ? UiSkin.PlayerDim : playing ? UiSkin.PlayerAccent : UiSkin.PlayerText);
+            UiSkin.RoundPicture(pr, 8 * px, PictureCache.Get(SongPickerScreen.PictureOf(cards[i])), Color.white);
+            Text(new UiRect(r.X, pic.Bottom + 4, r.W, 17), cardNames[i], playing ? UiSkin.PlayerAccent : UiSkin.PlayerText);
             Text(new UiRect(r.X, pic.Bottom + 21, r.W, 16), cardTags[i], UiSkin.PlayerDim);
             AddInside(r, view, Zone.Card, i);
-            if (!open) return;
             bool inList = MusicPlayerRules.InList(save, cards[i]);
             var b = new UiRect(pic.Right - 25, pic.Bottom - 25, 20, 20);
             bool over = Over(b) && view.Contains(mouse.x, mouse.y);
