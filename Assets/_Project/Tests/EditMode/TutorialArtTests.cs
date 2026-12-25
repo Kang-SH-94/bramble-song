@@ -50,6 +50,80 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void VillageCardGroundIsGrass()
+        {
+            // 마을 땅을 다시 구운 뒤 도움말 바닥 자리에 개울이 들어가, 라비와 목장이 물 위에 선 버그.
+            var root = PixelArtSources.FindSourceRoot(Directory.GetCurrentDirectory())
+                       ?? PixelArtSources.FindSourceRoot(TestContext.CurrentContext.TestDirectory);
+            var dir = new DirectoryInfo(root);
+            while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Assets"))) dir = dir.Parent;
+            Assert.IsNotNull(dir);
+            NewArtAtlasTable.Entry ground = default(NewArtAtlasTable.Entry);
+            foreach (var e in VillageAtlasTable.Entries) if (e.Key == "village.ground") ground = e;
+            Assert.AreEqual("village.ground", ground.Key);
+            for (int k = 1; k <= 2; k++) // 1배 묶음과 두 배 묶음
+            {
+                string file = Path.Combine(dir.FullName, "Assets/_Project/Art/NewArt/Resources/NewArt/village_atlas" + (k == 2 ? "_2x" : "") + ".bytes");
+                var c = AverageColor(File.ReadAllBytes(file), ground.X * k, ground.Y * k, ground.W * k, ground.H * k);
+                Assert.Greater(c[3], 250, file + ": 바닥이 비쳐 보인다");
+                Assert.That(c[1] > c[0] * 1.1 && c[1] > c[2] * 1.4, file + ": 풀빛이 아니다 " + string.Join(",", c));
+            }
+        }
+
+        /// <summary>PNG(8비트 RGBA, 한 장 통째) 한 구석의 평균 색. y는 아래부터(칸 표와 같은 기준).</summary>
+        private static double[] AverageColor(byte[] png, int x, int y, int w, int h)
+        {
+            int width = 0, height = 0;
+            var packed = new MemoryStream();
+            for (int p = 8; p < png.Length;)
+            {
+                int len = png[p] << 24 | png[p + 1] << 16 | png[p + 2] << 8 | png[p + 3];
+                string type = System.Text.Encoding.ASCII.GetString(png, p + 4, 4);
+                if (type == "IHDR")
+                {
+                    width = png[p + 8] << 24 | png[p + 9] << 16 | png[p + 10] << 8 | png[p + 11];
+                    height = png[p + 12] << 24 | png[p + 13] << 16 | png[p + 14] << 8 | png[p + 15];
+                    Assert.AreEqual(8, png[p + 16]);
+                    Assert.AreEqual(6, png[p + 17]);
+                }
+                else if (type == "IDAT") packed.Write(png, p + 8, len);
+                p += len + 12;
+            }
+            packed.Position = 2; // zlib 머리 2바이트를 건너뛰면 Deflate 그대로다
+            var raw = new MemoryStream();
+            using (var z = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionMode.Decompress)) z.CopyTo(raw);
+            var data = raw.ToArray();
+            int stride = width * 4;
+            var prev = new byte[stride];
+            var sum = new double[4];
+            int top = height - y - h;
+            for (int row = 0; row < top + h; row++)
+            {
+                // 줄마다 앞에 붙은 거름 방식(0~4)을 되돌린다
+                int at = row * (stride + 1), filter = data[at];
+                var line = new byte[stride];
+                for (int i = 0; i < stride; i++)
+                {
+                    int a = i >= 4 ? line[i - 4] : 0, b = prev[i], c = i >= 4 ? prev[i - 4] : 0, add = 0;
+                    if (filter == 1) add = a;
+                    else if (filter == 2) add = b;
+                    else if (filter == 3) add = (a + b) / 2;
+                    else if (filter == 4)
+                    {
+                        int pa = System.Math.Abs(b - c), pb = System.Math.Abs(a - c), pc = System.Math.Abs(a + b - 2 * c);
+                        add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+                    }
+                    line[i] = (byte)(data[at + 1 + i] + add);
+                }
+                if (row >= top)
+                    for (int i = x * 4; i < (x + w) * 4; i++) sum[i % 4] += line[i];
+                prev = line;
+            }
+            for (int i = 0; i < 4; i++) sum[i] /= w * h;
+            return sum;
+        }
+
+        [Test]
         public void LayersFitInsideBox()
         {
             // 가장자리 나무(틀 역할) 말고는 칸 밖으로 잘리면 안 된다 (작업 규칙 10번 UI: 잘리지 않게)

@@ -23,6 +23,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HelpCardWaitsUntilOtherScreensClose()
+        {
+            // 새로 시작하면 환영 카드가 도입 그림 장면을 덮어, 이야기가 카드 뒤에 나오던 버그.
+            var t = Fresh();
+            var card = t.Current(TutorialScreen.Village);
+            Assert.IsFalse(TutorialFlow.CardMayOpen(card, true));
+            Assert.IsTrue(TutorialFlow.CardMayOpen(card, false));
+            t.DismissCard();
+            Assert.IsFalse(TutorialFlow.CardMayOpen(t.Current(TutorialScreen.Village), false)); // 짧은 안내 줄은 카드로 열지 않는다
+        }
+
+        [Test]
         public void FullHappyPath()
         {
             var t = Fresh();

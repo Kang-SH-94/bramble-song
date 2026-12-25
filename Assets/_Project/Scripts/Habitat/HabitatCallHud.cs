@@ -69,7 +69,7 @@ namespace BrambleSong
             Vector2 at = call.SpotNow;
             Vector2 top = call.Session.Stop == 0 ? HabitatController.TopOf(call.Bush.Renderer, at, 1.4f) : new Vector2(at.x, at.y + 1.3f);
             var st = Hud.Style(11);
-            var mark = Hud.Style(16, TextAnchor.MiddleCenter, true);
+            var mark = Hud.Style(12, TextAnchor.MiddleCenter, true); // 16은 한 줄 높이가 칸(18)보다 커서 판 밖으로 넘쳤다
             string text = call.Blowing ? (GameSettings.CallToggle ? Hud.Text("call.turn_off", "한 번 눌러 꺼요") : Hud.Text("call.let_go", "손을 떼요")) : Hud.Text("call.wait", "기다려요");
             float pad = 6 * s, side = 18 * s, w = side + 4 * s + Mathf.Ceil(Hud.TextWidth(text, st) + 1);
             var r = Place(root, top, w + pad * 2, side + pad, area, s, avoid);
