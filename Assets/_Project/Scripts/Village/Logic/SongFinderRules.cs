@@ -48,6 +48,7 @@ namespace BrambleSong.Logic
                 case BandSongId.HomeFields:
                 case BandSongId.RoundSong:
                 case BandSongId.UnsentLetter:
+                case BandSongId.FluteMedley:
                 case BandSongId.FireflyPath:
                 case BandSongId.CaveOath:
                 case BandSongId.Wind:

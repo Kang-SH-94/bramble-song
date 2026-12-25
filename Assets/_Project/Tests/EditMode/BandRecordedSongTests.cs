@@ -39,6 +39,7 @@ namespace BrambleSong.Tests
         public void QuietSongKeepsHighSoundQuality()
         {
             Assert.IsTrue(BandScoreBook.Get(BandSongId.UnsentLetter).FineSound);
+            Assert.IsTrue(BandScoreBook.Get(BandSongId.FluteMedley).FineSound);
             string root = TestContext.CurrentContext.TestDirectory;
             while (root != null && !Directory.Exists(Path.Combine(root, "SongRecordings"))) root = Path.GetDirectoryName(root);
             if (root == null) root = Directory.GetCurrentDirectory();

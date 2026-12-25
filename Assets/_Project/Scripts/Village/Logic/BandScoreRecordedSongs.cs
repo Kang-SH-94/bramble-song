@@ -106,11 +106,31 @@ namespace BrambleSong.Logic
             sc.HalfTime = true;
             sc.FineSound = true; // 앞부분·다리·끝이 조용한 발라드
             sc.Guide = BandGuideChart.Read(UnsentLetterGuide);
-            // 곡 표(ToBandSong)가 읽는 가락도 같은 음으로 채운다.
+            FillMelodyFromGuide(sc);
+            return sc;
+        }
+
+        /// <summary>
+        /// "나무 피리 메들리" (63마디 ≈ 158초, 약 95 BPM). 라비를 부르는 세 가락(포근한·통통·밤)이 한 곡에 이어지는 나무 피리와 기타 연주곡.
+        /// 사람이 부는 것처럼 피리가 박을 조금씩 밀고 당기고 중간에 세 박짜리 마디가 있어, 노트는 피리를 부는 순간의 시각(FluteMedleyGuide)을 따라간다.
+        /// </summary>
+        public static BandScore FluteMedleySong()
+        {
+            var tempo = new BandTempoMap(FluteMedleyBarSeconds);
+            var sc = RecordedSong("flute_medley_song", "나무 피리 메들리", tempo.AverageBpm, FluteMedleyBars);
+            sc.Tempo = tempo;
+            sc.FineSound = true; // 피리와 기타뿐인 조용한 곡
+            sc.Guide = BandGuideChart.Read(FluteMedleyGuide);
+            FillMelodyFromGuide(sc);
+            return sc;
+        }
+
+        /// <summary>곡 표(ToBandSong)가 읽는 가락도 따라 치는 노트와 같은 음으로 채운다.</summary>
+        private static void FillMelodyFromGuide(BandScore sc)
+        {
             var voice = sc.Parts[BandPart.Melody][0];
             foreach (var n in sc.Guide)
-                if (n.Part == BandPart.Melody) voice.Add(tempo.BeatAt(n.Seconds), n.LengthSeconds / tempo.StepSeconds / BandSongBook.StepsPerBeat, n.Midi, 0.85f);
-            return sc;
+                if (n.Part == BandPart.Melody) voice.Add(sc.Tempo.BeatAt(n.Seconds), n.LengthSeconds / sc.Tempo.StepSeconds / BandSongBook.StepsPerBeat, n.Midi, 0.85f);
         }
 
         /// <summary>한 줄에 한 마디씩 "가락|북|베이스|화음|반짝임"으로 적은 표로 녹음 곡 악보를 만든다. 녹음 파일 이름은 id + ".ogg".</summary>
