@@ -45,6 +45,8 @@ namespace BrambleSong.Logic
             // 밤에만 나오는 별라비와 맑은 아침의 라비가 만나는 때가 새벽이라 새벽별. 나중에 퀘스트로 바꾸면 이 줄을 빼고
             // NeedsQuest·QuestIdFor·OpenAllForTest에 같은 번호 12를 넣는다(그러면 이미 연 저장도 그대로 열려 있다).
             new BandSpecialCombo { Id = 12, Species = new[] { "starcat", "sheep" }, Song = BandSongId.MorningStar, NameKey = "band.special.morningstar" },
+            // 나무 하프 소리를 좋아하고 샘가에서 만나는 둘. 하프를 얻고 처음 부르게 되는 낮은 등급이라 메들리도 일찍 열린다.
+            new BandSpecialCombo { Id = 13, Species = new[] { "snail", "otter" }, Song = BandSongId.HarpMedley, NameKey = "band.special.harp" },
         };
 
         /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>

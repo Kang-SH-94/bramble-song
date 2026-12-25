@@ -91,7 +91,7 @@ namespace BrambleSong.Tests
                 foreach (var species in sp.Species)
                     Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
             }
-            Assert.AreEqual(9, BandSongUnlocks.Special.Length); // 8 - 폭풍매 짝(12-22, 폭풍 추격은 퀘스트로 열림) + 나무 피리 메들리 + 새벽별(12-25)
+            Assert.AreEqual(10, BandSongUnlocks.Special.Length); // 8 - 폭풍매 짝(12-22, 폭풍 추격은 퀘스트로 열림) + 나무 피리 메들리 + 새벽별 + 나무 하프 메들리(12-25)
             Assert.IsFalse(ids.Contains(StormQuestRules.SongComboId), "퀘스트가 이어 쓰는 번호를 특별 궁합이 다시 썼다");
             // 한 종은 특별 궁합 하나에만: 도감·이웃이 "이 라비의 짝"을 하나로 말할 수 있게.
             var seen = new HashSet<string>();

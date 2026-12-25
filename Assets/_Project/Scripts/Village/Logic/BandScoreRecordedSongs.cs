@@ -128,6 +128,20 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// "나무 하프 메들리" (69마디 ≈ 167초, 100 BPM). 라비를 부르는 세 가락(포근한·통통·밤)이 한 곡에 이어지는 하프 독주곡.
+        /// 끝에서만 아주 조금 느려져 마디 시각 표로 맞춘다. 하프가 16분 칸에 또렷이 떨어져(어긋남 가운데값 5ms 안) 연주 시각 표(Guide)는 없어도 된다.
+        /// </summary>
+        public static BandScore HarpMedleySong()
+        {
+            var tempo = new BandTempoMap(HarpMedleyBarSeconds);
+            var sc = RecordedSong("harp_medley_song", "나무 하프 메들리", tempo.AverageBpm, HarpMedleyBars);
+            sc.Tempo = tempo;
+            sc.FineSound = true; // 하프 하나뿐인 조용한 곡
+            sc.FollowsMelody = true;
+            return sc;
+        }
+
+        /// <summary>
         /// "새벽별" (144마디 ≈ 195초, 약 177 BPM). 다 지는 밤에도 끝까지 남아 너를 부르는 별의 노래. 참다가 후렴에서 터지는 한국어 피아노 록이다.
         /// 빠르기는 거의 일정하지만(176~178) 처음과 끝이 조금 달라 3분 동안 쌓이면 어긋난다. 소리는 받은 그대로 두고 마디 시각 표로 맞춘다.
         /// 노래가 길게 끌거나 살짝 밀어 불러, 치는 노트는 글자를 부르는 순간(MorningStarGuide)을 따라간다.

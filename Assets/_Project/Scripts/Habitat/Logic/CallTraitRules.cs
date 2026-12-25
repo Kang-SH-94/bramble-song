@@ -35,6 +35,8 @@ namespace BrambleSong.Logic
         public const double TimidRest = 0.4;
         /// <summary>성질 급한 라비: 다가오기 시작하고 이만큼(초) 지나면 지루해서 돌아간다.</summary>
         public const double HastyPatience = 13;
+        /// <summary>등급이 하나 오를 때마다 더 기다려 주는 시간(초). 높은 등급은 오래 멈추고 천천히 와서, 13초 그대로면 다른 가락으로는 아예 못 부른다.</summary>
+        public const double HastyPatiencePerGrade = 1.9;
         /// <summary>지루함이 이만큼 차면(0~1) 화면에 알린다.</summary>
         public const double BoredWarnAt = 0.55;
 
@@ -46,7 +48,7 @@ namespace BrambleSong.Logic
             return trait != CallTrait.None && FittingSong(spec, trait) != null ? trait : CallTrait.None;
         }
 
-        // 도감 설명과 습성에 맞춘 표. 지금은 나무 피리를 좋아하는 라비만 켜지고, 나머지는 그 소리의 가락이 생기면 저절로 켜진다.
+        // 도감 설명과 습성에 맞춘 표. 지금은 나무 피리와 나무 하프를 좋아하는 라비만 켜지고, 나머지는 그 소리의 가락이 생기면 저절로 켜진다.
         private static CallTrait Nature(string id)
         {
             switch (id)

@@ -1105,6 +1105,7 @@ band.song.louderstars	별보다 크게	Louder Than Stars	星よりも大きく	�
 band.song.unsentletter	부치지 못한 편지	The Unsent Letter	出せなかった手紙	没能寄出的信
 band.song.morningstar	새벽별	Star of Dawn	夜明けの星	拂晓之星
 band.song.flutemedley	나무 피리 메들리	Wooden Flute Medley	木の笛メドレー	木笛组曲
+band.song.harpmedley	나무 하프 메들리	Wooden Harp Medley	木のハープメドレー	木竖琴组曲
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者
 band.special.acorn	숲 숨바꼭질	Forest Hide-and-Seek	森のかくれんぼ	森林捉迷藏
@@ -1113,6 +1114,7 @@ band.special.dawn	노을과 아침	Dusk and Dawn	夕暮れと朝	黄昏与清晨
 band.special.sky	두 하늘의 날개	Wings of Two Skies	二つの空の翼	两片天空之翼
 band.special.neon	별빛 숲의 불빛	Starlit Lights	星明かりの森の灯	星光森林之光
 band.special.flute	숲의 낮과 밤	Forest Day and Night	森の昼と夜	森林的昼与夜
+band.special.harp	샘가의 물소리	Sounds of the Spring	泉の水音	泉边水声
 band.special.morningstar	밤과 아침 사이	Night Meets Morning	夜と朝のあいだ	黑夜与清晨之间
 band.special.found	특별 궁합 {0}/{1}	Special combos {0}/{1}	特別な相性 {0}/{1}	特别组合 {0}/{1}
 band.special.done	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
@@ -1124,6 +1126,7 @@ band.special.dawn.riddle	단서: 해 질 녘의 여우와, 맑은 아침의 참�
 band.special.sky.riddle	단서: 아침 꽃밭과 밤 동굴, 서로 다른 하늘을 나는 두 라비	Clue: two fliers, one over morning flowers and one in the night cave	ヒント: 朝の花畑と夜の洞窟、違う空を飛ぶ二匹のラビ	线索：清晨花田与夜晚洞穴，飞在不同天空的两只拉比
 band.special.neon.riddle	단서: 별빛 숲에서 등이 반짝이는 라비와, 먼 별을 보는 손님	Clue: in the starlit woods, a twinkling back and a stargazing guest	ヒント: 星明かりの森で背中が光るラビと、遠い星を見る客	线索：星光森林里背上闪光的拉比和眺望远星的客人
 band.special.flute.riddle	단서: 아침 이슬을 마시는 겁쟁이와, 안개 낀 밤의 큰 눈	Clue: a shy sipper of morning dew and big eyes in a foggy night	ヒント: 朝露を飲む怖がりと、霧の夜の大きな目	线索：喝晨露的胆小鬼和雾夜里的大眼睛
+band.special.harp.riddle	단서: 비 오는 아침 돌 위의 느림보와, 갈대를 문 헤엄꾼	Clue: a slow crawler on rainy morning stones and a swimmer with a reed	ヒント: 雨の朝の石の上ののんびり屋と、葦をくわえた泳ぎ手	线索：雨天清晨石头上的慢性子，和叼着芦苇的游泳好手
 band.special.morningstar.riddle	단서: 별 주근깨가 난 밤의 고양이와, 맑은 아침의 푹신한 털	Clue: a star-freckled night cat and soft wool on a clear morning	ヒント: 星のそばかすの夜の猫と、晴れた朝のふわふわの毛	线索：长着星星雀斑的夜猫，和晴朗早晨的蓬松绒毛
 village.jam.special	처음 듣는 곡이에요! 무대 창 궁합 탭에 특별 궁합 단서가 남았어요	A song you've never heard! A special combo clue was added to the Combos tab.	初めて聴く曲です! 舞台の相性タブに特別な相性のヒントが残りました	从没听过的曲子！舞台的组合页留下了特别组合的线索
 band.toast.new_special	특별 궁합을 이뤘어요: {0}	Special combo formed: {0}	特別な相性が生まれました: {0}	达成特别组合：{0}

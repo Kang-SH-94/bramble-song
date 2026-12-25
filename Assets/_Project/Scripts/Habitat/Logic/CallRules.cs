@@ -10,6 +10,8 @@ namespace BrambleSong.Logic
     public struct CallTemper
     {
         public double RestMin, RestMax, LookMin, LookMax, Speed;
+        /// <summary>성질 급한 라비가 다른 가락을 참아 주는 시간(초).</summary>
+        public double Patience;
     }
 
     /// <summary>부름 곡 하나와 그 효과.</summary>
@@ -62,6 +64,7 @@ namespace BrambleSong.Logic
                 RestMin = 2.6 - 1.2 * t, RestMax = 4.2 - 1.6 * t,
                 LookMin = 0.9 + 0.2 * t, LookMax = 1.3 + 0.6 * t,
                 Speed = 0.16 - 0.03 * t,
+                Patience = CallTraitRules.HastyPatience + CallTraitRules.HastyPatiencePerGrade * Math.Max(0, grade - CallTraitRules.MinGrade),
             };
         }
 
@@ -91,12 +94,13 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 부름 곡 표. 수노 부름 곡이 나오면 여기에 줄을 더한다(코드로 만든 곡은 넣지 않는다).
-        /// 나무 피리는 자기 가락 셋이 있고, 아직 가락이 없는 소리는 녹음곡 "마을 축제" 되풀이판을 쓴다
+        /// 나무 피리와 나무 하프는 자기 가락 셋이 있고, 아직 가락이 없는 소리는 녹음곡 "마을 축제" 되풀이판을 쓴다
         /// (전자 피리를 들었는데 나무 피리 소리가 나면 이상해서 나무 가락을 같이 쓰지 않는다).
         /// </summary>
         public static CallSong[] SongsFor(Instrument instrument, int version)
         {
-            return instrument == Instrument.Flute && version == InstrumentVersionRules.Wood ? WoodFlute : AnyInstrument;
+            if (version != InstrumentVersionRules.Wood) return AnyInstrument;
+            return instrument == Instrument.Flute ? WoodFlute : instrument == Instrument.Harp ? WoodHarp : AnyInstrument;
         }
 
         // 빠르기·쉬는 때·봐주는 시간을 하나씩만 두드러지게 둔다: 그래야 한 줄 설명(EffectKey)이 그대로 맞는다.
@@ -107,12 +111,23 @@ namespace BrambleSong.Logic
             new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, Grace = 0.95 },
         };
 
+        // 이름과 효과는 피리와 같게 둔다: 악기를 바꿔도 "포근한 가락은 덜 멈춘다"를 다시 배우지 않는다.
+        private static readonly CallSong[] WoodHarp =
+        {
+            new CallSong { Id = "harp_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallHarpWarm, Speed = 0.75, Rest = 1.7 },
+            new CallSong { Id = "harp_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallHarpBouncy, Speed = 1.5, Rest = 0.75 },
+            new CallSong { Id = "harp_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallHarpNight, Grace = 0.95 },
+        };
+
         /// <summary>부름 가락 전용 녹음(소리 키, SongRecordings 파일). SoundBank가 등록한다.</summary>
         public static readonly string[,] Recordings =
         {
             { Sound.SoundKeys.CallFluteWarm, "call_flute_warm.ogg" },
             { Sound.SoundKeys.CallFluteBouncy, "call_flute_bouncy.ogg" },
             { Sound.SoundKeys.CallFluteNight, "call_flute_night.ogg" },
+            { Sound.SoundKeys.CallHarpWarm, "call_harp_warm.ogg" },
+            { Sound.SoundKeys.CallHarpBouncy, "call_harp_bouncy.ogg" },
+            { Sound.SoundKeys.CallHarpNight, "call_harp_night.ogg" },
         };
 
         private static readonly CallSong[] AnyInstrument = { new CallSong { Id = "festival", NameKey = "call.song.festival", SoundKey = Sound.SoundKeys.MusicVillage } };

@@ -93,6 +93,12 @@ namespace BrambleSong.Logic
             return kind == plan.HerdFavorite ? 2 : 1;
         }
 
+        /// <summary>그 자리 한 칸을 막는 사건인지(땅에 박힌 돌, 서 있는 사람). 화면(HabitatEvents)과 통행 검사가 같은 표를 쓴다.</summary>
+        public static bool BlocksCell(HabitatEventKind kind)
+        {
+            return kind == HabitatEventKind.SingingStone || kind == HabitatEventKind.StarMeteor || kind == HabitatEventKind.NaraeHill;
+        }
+
         public static HabitatEventPlan Plan(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
         {
             // 나래의 언덕: 퀘스트가 걸린 밤에는 다른 사건보다 먼저(우연에 막혀 이야기가 멈추지 않게).
@@ -142,7 +148,7 @@ namespace BrambleSong.Logic
         private static HabitatEventPlan Meteor(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, IList<GridPoint> avoid)
         {
             var rng = new SeededRandom(EncounterRules.Mix(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 59 + habitat.Zone * 977 + 3));
-            var cell = OpenCell(habitat, layout, avoid, rng, 3);
+            var cell = OpenBlockerCell(habitat, layout, avoid, rng, 3);
             if (!cell.HasValue) return null;
             return new HabitatEventPlan { Kind = HabitatEventKind.StarMeteor, At = cell.Value, Phrase = StarGroveRules.ConstellationPhrase() };
         }
@@ -155,7 +161,7 @@ namespace BrambleSong.Logic
                 var rng = new SeededRandom(EncounterRules.Mix(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 83 + 17));
                 for (int i = 0; i < 24; i++)
                 {
-                    var cell = OpenCell(habitat, layout, avoid, rng, gap);
+                    var cell = OpenBlockerCell(habitat, layout, avoid, rng, gap);
                     if (!cell.HasValue) break;
                     if (layout.IsBlocked(cell.Value.X + 1, cell.Value.Y) || layout.IsBlocked(cell.Value.X + 2, cell.Value.Y) || layout.IsBlocked(cell.Value.X, cell.Value.Y - 1)) continue;
                     return new HabitatEventPlan { Kind = HabitatEventKind.NaraeHill, At = cell.Value, Phrase = NaraeSongRules.HillMelody() };
@@ -174,8 +180,34 @@ namespace BrambleSong.Logic
             return new HabitatEventPlan { Kind = HabitatEventKind.FireflyChoir, At = cell.Value };
         }
 
+        /// <summary>막는 물건(돌·사람) 둘레로 비워 둘 칸 수. 2면 어느 쪽으로든 두 칸 폭으로 돌아서 지나간다.</summary>
+        public const int BlockerClearance = 2;
+
+        /// <summary>
+        /// 길을 막는 물건을 놓을 자리. 둘레 BlockerClearance칸이 모두 트인 곳만 고른다.
+        /// 왜: 트인 칸이면 어디든 골랐더니 길목 한가운데 노래하는 돌이 서서 길이 막히거나 몸을 비집고 지나가야 했다(통행로 검사 12-25).
+        /// 두 칸 여유가 있는 자리가 없는 좁은 구역은 한 칸 여유까지 본다. 그것도 없으면 놓지 않는다(길이 먼저다).
+        /// </summary>
+        private static GridPoint? OpenBlockerCell(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng, double gap)
+        {
+            for (int clear = BlockerClearance; clear >= 1; clear--)
+            {
+                var cell = OpenCell(habitat, layout, avoid, rng, gap, clear);
+                if (cell.HasValue) return cell;
+            }
+            return null;
+        }
+
+        private static bool ClearAround(HabitatLayout layout, int x, int y, int clear)
+        {
+            for (int v = -clear; v <= clear; v++)
+                for (int u = -clear; u <= clear; u++)
+                    if (layout.IsBlocked(x + u, y + v)) return false;
+            return true;
+        }
+
         /// <summary>입구에서 걸어갈 수 있고 덤불·막힌 자리·피할 곳에서 gap칸 넘게 떨어진, 입구에서 8칸 넘는 칸 하나.</summary>
-        private static GridPoint? OpenCell(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng, double gap)
+        private static GridPoint? OpenCell(HabitatSpec habitat, HabitatLayout layout, IList<GridPoint> avoid, SeededRandom rng, double gap, int clear = 0)
         {
             var reach = TrailRules.ReachableFrom(layout, habitat.Entrance);
             var e = habitat.Entrance;
@@ -188,6 +220,7 @@ namespace BrambleSong.Logic
                     if (!Far(habitat.Spots, x, y, gap)) continue;
                     if (!FarFromGates(habitat, x, y, gap)) continue;
                     if (avoid != null && !Far(avoid, x, y, gap)) continue;
+                    if (clear > 0 && !ClearAround(layout, x, y, clear)) continue;
                     cands.Add(new GridPoint(x, y));
                 }
             if (cands.Count == 0) return null;
@@ -255,6 +288,8 @@ namespace BrambleSong.Logic
             var reach = TrailRules.ReachableFrom(layout, habitat.Entrance);
             var e = habitat.Entrance;
             var cands = new List<GridPoint>();
+            // 둘레가 트인 자리만(OpenBlockerCell과 같은 까닭: 길목 한가운데 서면 길이 좁아진다). 두 칸 여유가 없는 구역은 한 칸까지.
+            for (int clear = BlockerClearance; clear >= 1 && cands.Count == 0; clear--)
             for (int y = 4; y < HabitatCatalog.Height - 3; y++)
                 for (int x = 4; x < HabitatCatalog.Width - 4; x++)
                 {
@@ -264,6 +299,7 @@ namespace BrambleSong.Logic
                     if (!Far(habitat.Spots, x, y, 4)) continue;
                     if (!FarFromGates(habitat, x, y, 4)) continue;
                     if (avoid != null && !Far(avoid, x, y, 4)) continue;
+                    if (!ClearAround(layout, x, y, clear)) continue;
                     cands.Add(new GridPoint(x, y));
                 }
             if (cands.Count == 0) return null;
