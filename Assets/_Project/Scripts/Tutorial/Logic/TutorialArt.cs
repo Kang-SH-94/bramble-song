@@ -231,6 +231,44 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
                 L("fx.motion.note.loop", 3, 0.44f, 36, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.52f, 28, 3f, false, null, true));
+            // 한 키로 부르기 도움말 네 장(TutorialPages).
+            // 1장: 피리 소리에 덤불이 흔들리며 다가온다
+            Add(map, "tutorial.once.call", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.8f, 24, 4f, false, null, false),
+                L("habitat.glade.grass", 0, 0.64f, 16, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.5f, 10, 4f, false, null, false),
+                L("player.act.flute", 2, 0.26f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.36f, 38, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.44f, 44, 3f, false, null, true));
+            // 2장: 피리를 내린 목동과 멈춘 덤불, 그 위의 느낌표(불안 표시)
+            Add(map, "tutorial.once.call.p2", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.bush", 0, 0.64f, 14, 0f, false, null, false),
+                L("player.idle", 2, 0.26f, 6, 2f, false, "s", false),
+                L("icon.mood.anxious", 0, 0.64f, 46, 0f, false, null, true));
+            // 3장: 고를 수 있는 악기 셋
+            Add(map, "tutorial.once.call.p3", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),
+                L("habitat.glade.flowers", 0, 0.16f, 34, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.64f, 14, 4f, false, null, false),
+                L("player.act.drum", 2, 0.26f, 6, 3f, false, "s", false),
+                L("icon.flute", 0, 0.19f, 44, 0f, false, null, true),
+                L("icon.drum", 0, 0.27f, 44, 0f, false, null, true),
+                L("icon.harp", 0, 0.35f, 44, 0f, false, null, true));
+            // 4장: 뛰는 목동과 오른쪽 위 경계 막대(막대 자리를 비우려고 나무는 왼쪽)
+            AddWithWidget(map, "tutorial.once.call.p4", "habitat.glade.ground", TutorialArtWidget.AlertBar, 0f, 0,
+                L("habitat.glade.tree", 0, 0.03f, 40, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.48f, 40, 0f, false, null, false),
+                L("habitat.glade.bush.rustle", 2, 0.66f, 14, 4f, false, null, false),
+                L("player.walk", 4, 0.3f, 6, 6f, false, "s", false),
+                L("fx.motion.dust.loop", 3, 0.23f, 4, 6f, false, null, true),
+                L("icon.mood.anxious", 0, 0.66f, 46, 0f, false, null, true));
             // 첫 테이밍 뒤: 목장 앞에서 목동 뒤를 따라 걷는 동료 라비
             Add(map, "tutorial.once.companion", "village.ground",
                 L("village.grass", 0, 0.04f, 34, 0f, false, null, false),

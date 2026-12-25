@@ -342,6 +342,8 @@ namespace BrambleSong.Logic
         // ── 목장 일(RanchWorkRules). 모두 덧붙임 칸: 옛 저장은 비어 있게 읽히고 Migrate가 null만 채운다 ──
         /// <summary>노래 기운(0~RanchWorkRules.EnergyCap). 테이밍·덤불·공연·저녁 연주로 차고 작업대가 쓴다.</summary>
         public int SongEnergy;
+        /// <summary>고른 부름 가락(CallSong.Id). 비었거나 없는 이름이면 그 악기의 첫 가락.</summary>
+        public string CallSong = "";
         /// <summary>창고의 부품 수(RanchPart 숫자 자리).</summary>
         public List<int> RanchParts = new List<int>();
         /// <summary>지어 둔 작업대.</summary>

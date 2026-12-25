@@ -928,6 +928,13 @@ namespace BrambleSong.Audio
             return false;
         }
 
+        /// <summary>소리 파일 하나(부름 곡처럼 따로 만든 소리 자리에서 트는 쪽이 쓴다). 없으면 null.</summary>
+        public static AudioClip ClipFor(string key)
+        {
+            var s = Get();
+            return s != null ? s.Clip(key) : null;
+        }
+
         private AudioClip Clip(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;

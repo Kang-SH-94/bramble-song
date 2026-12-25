@@ -1,6 +1,6 @@
 // 역할: 게임에 들어간 진짜 목장 일 규칙(RanchWorkRules·WorkAptitudeRules, PR 463)으로 목장 일을 돌리는 어댑터.
 // 붙이는 곳: 없음(콘솔 도구 tools/PlaySim). --ranchwork real로 켠다.
-// 진짜 규칙: 처음 작업대(제재대·먹이밭), 작업대 짓기 값, 적성 ★, 노래 기운(테이밍 4·덤불 1·저녁 연주 2·공연 3~6, 상한 30),
+// 진짜 규칙: 처음 작업대(제재대·먹이밭), 작업대 짓기 값, 적성 ★, 노래 기운(테이밍 4·부르기 4·저녁 연주 2·공연 3~6, 상한 30),
 //   아침 먹이(배고프면 그날 쉼), 일 점수(★×4, 4점에 한 번), 나르기 없으면 옆에 5개까지.
 // 부품을 받는 건물·악기 값은 게임 규칙(BuildCost.Parts)을 그대로 쓴다.
 using System;
@@ -25,8 +25,9 @@ sealed class RealRanchWork : RanchWorkModel
         if (s.LevelOf(BuildingId.Ranch) > 0) EnergyWasted += amount - got;
     }
 
-    public override void OnTame(SaveData s) { Gain(s, RanchWorkRules.EnergyFromTame); }
-    public override void OnBushes(SaveData s, int bushes) { Gain(s, RanchWorkRules.EnergyFromBush * bushes); }
+    // 부른 라비만 테이밍하므로 부르기 기운도 여기서 같이 준다.
+    public override void OnTame(SaveData s) { Gain(s, RanchWorkRules.EnergyFromTame + (CallRules.Enabled ? RanchWorkRules.EnergyFromCall : 0)); }
+    public override void OnBushes(SaveData s, int bushes) { if (!CallRules.Enabled) Gain(s, RanchWorkRules.EnergyFromBush * bushes); }
     public override void OnConcert(SaveData s) { Gain(s, RanchWorkRules.ConcertEnergy(0.6f)); }
 
     protected override bool HasBench(int part)

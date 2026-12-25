@@ -64,6 +64,9 @@ namespace BrambleSong.Controls
         public static InputAction Interact { get; private set; }
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Cheer { get; private set; }
+        /// <summary>부름 가락을 바꾸는 키(기본 V). 악기를 든 동안만 읽는다.</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static InputAction CallSong { get; private set; }
         /// <summary>서식지에서 악기를 꺼내고 넣는 키(기본 R). E(살피기·줍기)와 나눠, 원할 때만 연주한다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Instrument { get; private set; }
@@ -197,6 +200,8 @@ namespace BrambleSong.Controls
             Cheer = Gameplay.AddAction("Cheer", InputActionType.Button, "<Keyboard>/space");
             // R은 WASD에 손을 둔 채 닿고, 리듬 키(D F J K S L A ;)·Q·E와 겹치지 않는다.
             Instrument = Gameplay.AddAction("Instrument", InputActionType.Button, "<Keyboard>/r");
+            // V(부름 가락 바꾸기, Voice)는 악기를 든 때만 읽는다. E는 재료 얻기라 겹치지 않는 자리로 골랐다.
+            CallSong = Gameplay.AddAction("CallSong", InputActionType.Button, "<Keyboard>/v");
             // M(Map)은 리듬 키·이동 키·Q·E·R과 겹치지 않는다.
             Map = Gameplay.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             // C(동료 정보 창)도 WASD에 손을 둔 채 닿고, 리듬 키·Q·E·R·M과 겹치지 않는다.
@@ -240,6 +245,7 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Interact, 0, "action.interact"));
             RebindSlots.Add(new RebindSlot(Cheer, 0, "action.cheer"));
             RebindSlots.Add(new RebindSlot(Instrument, 0, "action.instrument"));
+            RebindSlots.Add(new RebindSlot(CallSong, 0, "action.call_song"));
             RebindSlots.Add(new RebindSlot(Map, 0, "action.map"));
             RebindSlots.Add(new RebindSlot(Party, 0, "action.party"));
             RebindSlots.Add(new RebindSlot(GoHome, 0, "action.go_home"));

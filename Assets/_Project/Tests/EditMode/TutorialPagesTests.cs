@@ -68,6 +68,9 @@ namespace BrambleSong.Tests
             }
             Assert.IsTrue(hasAlertBar, "경계 막대 장");
             Assert.IsTrue(hasSlots, "토막 칸 장");
+            bool callBar = false;
+            foreach (var page in TutorialPages.For("tutorial.once.call")) callBar |= TutorialArt.For(page).Widget == TutorialArtWidget.AlertBar;
+            Assert.IsTrue(callBar, "한 키 부르기 도움말에도 경계 막대 장");
         }
     }
 }

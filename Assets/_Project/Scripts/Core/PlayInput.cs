@@ -21,6 +21,9 @@ namespace BrambleSong
         GoHome = 8,
         Journal = 9,
         Music = 14,
+        /// <summary>숨은 라비 부르기(누르고 있는 동안). 마우스 단추를 뗄 때까지 이어진다(PlayInput.CallHeld).</summary>
+        Call = 15,
+        CallSong = 16,
         Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
         // 달래기 키 칸을 마우스로 누름(리듬 키 0~7).
         Rhythm0 = 20, Rhythm1 = 21, Rhythm2 = 22, Rhythm3 = 23, Rhythm4 = 24, Rhythm5 = 25, Rhythm6 = 26, Rhythm7 = 27,
@@ -34,12 +37,15 @@ namespace BrambleSong
         private static ClickAction clicked;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int clickedFrame = -1;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static bool mouseCalling;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             clicked = ClickAction.None;
             clickedFrame = -1;
+            mouseCalling = false;
         }
 
         /// <summary>마우스로 행동을 눌렀다(OnGUI에서 부른다). 다음 프레임의 Update가 키를 누른 것처럼 읽는다.</summary>
@@ -47,6 +53,7 @@ namespace BrambleSong
         {
             clicked = action;
             clickedFrame = Time.frameCount + 1;
+            if (action == ClickAction.Call) mouseCalling = true;
             PlayJournal.Write("클릭", action.ToString()); // 플레이 일지(출시 빌드에서는 이 줄이 빠진다)
         }
 
@@ -148,6 +155,23 @@ namespace BrambleSong
 
         public static bool SwitchInstrument { get { return GameInput.SwitchInstrument.WasPressedThisFrame() || Clicked(ClickAction.SwitchInstrument); } }
         public static bool Interact { get { return GameInput.Interact.WasPressedThisFrame() || Clicked(ClickAction.Interact); } }
+        /// <summary>부름 가락 바꾸기.</summary>
+        public static bool CallSong { get { return GameInput.CallSong.WasPressedThisFrame() || Clicked(ClickAction.CallSong); } }
+
+        /// <summary>
+        /// 부름 키를 누르고 있는지. 응원과 같은 키(기본 스페이스)를 쓴다: 응원은 사나운 라비가 덤빌 때만 쓰여 겹치지 않는다.
+        /// 화면의 부름 칸을 마우스로 누르고 있어도 된다. 창이 포커스를 잃으면 놓은 것으로 친다.
+        /// </summary>
+        public static bool CallHeld
+        {
+            get
+            {
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                if (mouseCalling && (mouse == null || !mouse.leftButton.isPressed || !Application.isFocused)) mouseCalling = false;
+                return mouseCalling || GameInput.Cheer.IsPressed();
+            }
+        }
+
         public static bool Cheer { get { return GameInput.Cheer.WasPressedThisFrame() || Clicked(ClickAction.Cheer); } }
         /// <summary>악기 꺼내기·넣기(기본 R).</summary>
         public static bool Instrument { get { return GameInput.Instrument.WasPressedThisFrame() || Clicked(ClickAction.Instrument); } }
@@ -168,6 +192,7 @@ namespace BrambleSong
             {
                 case "Interact": return GameInput.KeyLabel(GameInput.Interact);
                 case "Sneak": return GameInput.KeyLabel(GameInput.Sneak);
+                case "CallSong": return GameInput.KeyLabel(GameInput.CallSong);
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
                 case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "Map": return GameInput.KeyLabel(GameInput.Map);
