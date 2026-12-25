@@ -15,12 +15,11 @@ namespace BrambleSong.UI
 {
     public abstract class FinderScreen : MenuScreen
     {
-        private const int FootButtonW = 260; // 네 언어의 "안 열린 곡" 단추 글이 들어가는 너비
         private const int MaxQuery = 20;       // 찾기 칸 너비에 들어가는 글자 수
         private const float RepeatDelay = 0.35f, RepeatEvery = 0.09f; // 다른 메뉴(MenuScreen)와 같은 빠르기
 
         // 눌리는 자리 종류. 물려받은 화면은 ZoneCustom부터 쓴다.
-        private const int ZoneCard = 1, ZoneTab = 2, ZoneOrder = 3, ZoneClear = 4, ZoneFoot = 5, ZoneBack = 6;
+        private const int ZoneCard = 1, ZoneTab = 2, ZoneOrder = 3, ZoneClear = 4, ZoneBack = 6;
         protected const int ZoneCustom = 10;
 
         private struct Zone { public UiRect Rect; public int Kind, Index; }
@@ -42,7 +41,7 @@ namespace BrambleSong.UI
 
         protected string Title, Hint, PickLabel, EmptyText;
         protected string[] TabLabels = new string[0];
-        protected string OrderLabel, FootLabel;
+        protected string OrderLabel;
 
         public override int ItemCount { get { return 0; } } // 칸 옮기기를 여기서 직접 한다
         public override UiRect ItemRect(int index) { return new UiRect(); }
@@ -58,7 +57,6 @@ namespace BrambleSong.UI
         /// <summary>메인 화면에서 열었으면 배경이 화면을 다 덮으니 아래 화면을 그리지 않는다. 마을에서 열었으면 마을이 비쳐 보인다.</summary>
         public override bool DrawsOverPrevious { get { return !TitleGlade.BackLoaded; } }
         protected virtual int TopHeight { get { return 0; } }
-        protected virtual bool HasFoot { get { return false; } }
         protected abstract int OrderCount { get; }
         /// <summary>찾는 글·묶음·순서가 바뀌었다: 목록을 다시 담는다.</summary>
         protected abstract void Refilter();
@@ -67,12 +65,9 @@ namespace BrambleSong.UI
         protected abstract void DrawCard(UiRect r, int index, bool picked);
         protected abstract void DrawSide(UiRect r);
         protected virtual void DrawTop(UiRect r) { }
-        /// <summary>목록 아래 줄에서 단추 오른쪽 남는 자리.</summary>
-        protected virtual void DrawFootSide(UiRect r) { }
         /// <summary>Enter, 카드 두 번 누르기, 정하기 단추.</summary>
         protected abstract void Confirm();
         protected virtual void OnZone(int kind, int index) { }
-        protected virtual void OnFoot() { }
         /// <summary>아래 안내 줄에서 Tab이 하는 일(번역 키).</summary>
         protected virtual string TabKeyText { get { return "find.key.tab"; } }
         /// <summary>true면 목록이 쉬는 중(노래 테스트가 연주하는 동안 등).</summary>
@@ -119,7 +114,7 @@ namespace BrambleSong.UI
 
         private void Measure()
         {
-            Layout = FinderLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight, Columns, CardHeight, TopHeight, HasFoot, SideWidth);
+            Layout = FinderLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight, Columns, CardHeight, TopHeight, SideWidth);
         }
 
         protected void Pick(int index)
@@ -240,7 +235,6 @@ namespace BrambleSong.UI
                     Reload();
                     break;
                 case ZoneClear: typed = ""; ReadText(); UiAudio.Play(UiSfx.Back); break;
-                case ZoneFoot: OnFoot(); break;
                 case ZoneBack: Back(); break;
                 default: OnZone(kind, index); break;
             }
@@ -283,12 +277,6 @@ namespace BrambleSong.UI
             DrawTabs();
             ZoneButton(Layout.Order, OrderLabel, StageGui.Look.Normal, ZoneOrder);
             DrawGrid();
-            if (HasFoot)
-            {
-                var f = Layout.Foot;
-                if (FootLabel != null) ZoneButton(new UiRect(f.X, f.Y, FootButtonW, f.H), FootLabel, StageGui.Look.Normal, ZoneFoot);
-                DrawFootSide(new UiRect(f.X + FootButtonW + 8, f.Y + 2, f.W - FootButtonW - 8, 18));
-            }
             DrawSide(Layout.Side);
             DrawKeys(w, h);
         }

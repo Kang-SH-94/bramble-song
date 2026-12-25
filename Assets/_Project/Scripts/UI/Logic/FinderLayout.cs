@@ -9,12 +9,12 @@ namespace BrambleSong.Logic
         private const int Side0 = 22, FrameTop = 61, FrameGap = 14, Pad = 29, Gap = 6, RowH = 22, ScrollW = 6, OrderW = 128;
 
         /// <summary>Panel = 목록 액자, SidePanel = 자세히 액자. 나머지는 그 안의 칸.</summary>
-        public UiRect Panel, SidePanel, Search, Order, Tabs, Top, Grid, Scroll, Foot, Side;
+        public UiRect Panel, SidePanel, Search, Order, Tabs, Top, Grid, Scroll, Side;
         public int Columns, Rows, CardW, CardH;
 
         /// <summary>columns = 카드 열 수(16:9 기준, 화면이 넓으면 늘린다), cardH = 카드 높이, topH = 목록 위에 더 둘 줄 높이(라비 고르기의 무대 자리, 없으면 0),
-        /// foot = 목록 아래 한 줄이 있는지, sideW = 자세히 액자 너비.</summary>
-        public static FinderLayout For(int w, int h, int columns, int cardH, int topH, bool foot, int sideW = 286)
+        /// sideW = 자세히 액자 너비.</summary>
+        public static FinderLayout For(int w, int h, int columns, int cardH, int topH, int sideW = 286)
         {
             if (w >= 1100) columns += columns >= 5 ? 2 : 1; // 넓은 화면(21:9)에서 카드가 옆으로만 늘어나지 않게
             int bottom = MenuLayout.BottomBar(w, h).Y - 6 - FrameOut;
@@ -31,7 +31,6 @@ namespace BrambleSong.Logic
             o.Tabs = new UiRect(x, y, listW - OrderW - Gap, RowH);
             y += RowH + Gap;
             bottom = list.Bottom;
-            if (foot) { o.Foot = new UiRect(x, bottom - RowH, listW, RowH); bottom -= RowH + Gap; }
             o.Grid = new UiRect(x, y, listW - ScrollW - 4, bottom - y);
             o.Scroll = new UiRect(x + listW - ScrollW, y, ScrollW, bottom - y);
             o.CardW = (o.Grid.W - Gap * (columns - 1)) / columns;

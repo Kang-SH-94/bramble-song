@@ -11,10 +11,10 @@ namespace BrambleSong.Tests
         private static readonly int[][] Screens = { new[] { 960, 540 }, new[] { 960, 600 }, new[] { 1260, 540 }, new[] { 1290, 540 }, new[] { 960, 720 }, new[] { 864, 540 } };
 
         [Test]
-        public void NothingOverlapsOrLeavesPanel([Values(0, 1, 2, 3, 4, 5)] int screen, [Values(0, 74)] int topH, [Values(true, false)] bool foot, [Values(286, 316)] int sideW)
+        public void NothingOverlapsOrLeavesPanel([Values(0, 1, 2, 3, 4, 5)] int screen, [Values(0, 74)] int topH, [Values(286, 316)] int sideW)
         {
             int w = Screens[screen][0], h = Screens[screen][1];
-            var o = FinderLayout.For(w, h, 4, 100, topH, foot, sideW);
+            var o = FinderLayout.For(w, h, 4, 100, topH, sideW);
             var screenRect = new UiRect(FinderLayout.FrameOut, FinderLayout.FrameOut, w - 2 * FinderLayout.FrameOut, h - 2 * FinderLayout.FrameOut);
             Assert.IsTrue(o.Panel.Inside(screenRect));
             Assert.IsTrue(o.SidePanel.Inside(screenRect));
@@ -23,7 +23,6 @@ namespace BrambleSong.Tests
             Assert.Less(o.Panel.Bottom, MenuLayout.BottomBar(w, h).Y - FinderLayout.FrameOut, "액자가 아래 키 안내 띠를 덮는다");
             var parts = new List<UiRect> { o.Search, o.Order, o.Tabs, o.Grid, o.Scroll };
             if (topH > 0) parts.Add(o.Top);
-            if (foot) parts.Add(o.Foot);
             for (int i = 0; i < parts.Count; i++)
             {
                 Assert.IsTrue(parts[i].Inside(o.Panel), "창 밖: " + parts[i]);
@@ -36,7 +35,7 @@ namespace BrambleSong.Tests
         [Test]
         public void SelectedCardIsAlwaysVisible()
         {
-            var o = FinderLayout.For(960, 540, 4, 100, 0, true);
+            var o = FinderLayout.For(960, 540, 4, 100, 0);
             const int count = 103;
             int top = 0, sel = 0;
             var rng = new System.Random(3);

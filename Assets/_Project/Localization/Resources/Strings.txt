@@ -99,10 +99,10 @@ action.move_down	아래로	Move Down	下へ	向下
 action.move_left	왼쪽으로	Move Left	左へ	向左
 action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
-action.play1	고르기 1	Choose 1	選ぶ 1	选择 1
-action.play2	고르기 2	Choose 2	選ぶ 2	选择 2
-action.play3	고르기 3	Choose 3	選ぶ 3	选择 3
-action.play4	고르기 4	Choose 4	選ぶ 4	选择 4
+action.play1	서식지 가락·고르기 1	Habitat phrase / choose 1	すみかの調べ・選ぶ 1	栖息地旋律・选择 1
+action.play2	서식지 가락·고르기 2	Habitat phrase / choose 2	すみかの調べ・選ぶ 2	栖息地旋律・选择 2
+action.play3	서식지 가락·고르기 3	Habitat phrase / choose 3	すみかの調べ・選ぶ 3	栖息地旋律・选择 3
+action.play4	서식지 가락·고르기 4	Habitat phrase / choose 4	すみかの調べ・選ぶ 4	栖息地旋律・选择 4
 action.rhythm1	내려오는 가락	Falling tune	下りる旋律	下行旋律
 action.rhythm2	포근한 화음	Warm chord	やさしい和音	温柔和弦
 action.rhythm3	통통 가락	Bouncy tune	はねる旋律	跳跃旋律
@@ -186,9 +186,11 @@ village.ranch.header	라비 {0}/{1}마리 · 동료 {2}/{3}	Labi {0}/{1} · Comp
 village.ranch.row	{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}멜{6}	{0}  Lv {1} · HP {2} STR {3} SPD {4} · {5} Mel/day{6}	{0}  レベル{1} · 体力{2} 力{3} 素早さ{4} · 1日{5}メル{6}	{0}  等级{1} · 体力{2} 力量{3} 速度{4} · 每天{5}梅尔{6}
 village.ranch.happy	기분 좋음	Happy	ごきげん	心情好
 village.ranch.happy_song	연주를 듣고 기분 좋음	Happy from the music	演奏を聴いてごきげん	听了演奏心情好
+village.ranch.exp_gain	경험치 +{0}	EXP +{0}	経験値 +{0}	经验 +{0}
+village.ranch.grew	{0}레벨이 됐어요! {1}	Now Lv {0}! {1}	Lv{0}になった！{1}	升到{0}级了！{1}
 village.ranch.companion_on	함께 가요	In party	いっしょに行く	同行中
 village.ranch.companion_off	동료로	Take along	仲間にする	设为同伴
-village.ranch.full	오늘은 배불러요	Full for today	今日はおなかいっぱい	今天吃饱了
+village.ranch.full_produce	오늘은 배불러요 · 내일 재료 +{0}	Full today · +{0} material tomorrow	おなかいっぱい・明日の素材 +{0}	今天吃饱了 · 明天材料 +{0}
 village.ranch.sell	팔기 {0}멜	Sell {0} Mel	売る {0}メル	卖出 {0}梅尔
 village.ranch.sell_confirm	한 번 더 누르면 팔아요	Press again to sell	もう一度押すと売ります	再按一次卖出
 village.ranch.empty	아직 목장에 라비가 없어요. 서식지에서 테이밍해 데려와요	No Labi yet. Tame some in the habitats	まだラビがいません。すみかでテイミングして連れてきましょう	牧场里还没有拉比。去栖息地驯服它们带回来吧
@@ -239,13 +241,12 @@ village.shop.instruments	악기는 악기 공방에서 만들어요	Instruments 
 village.plot_sign	{0} 터	{0} site	{0}予定地	{0}用地
 village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
-village.toast.fed	{0}의 {1} +{2}	{0}: {1} +{2}	{0}の{1} +{2}	{0}的{1} +{2}
-village.toast.produce_hint	먹이를 먹은 라비는 다음 아침에 재료를 하나 더 만들어요	Fed Labi make one more material the next morning	エサを食べたラビは、次の朝に素材をひとつ多く作ります	吃过饲料的拉比，第二天早上会多做一个材料
+village.toast.fed_produce	{0}이(가) 맛있게 먹었어요. 다음 아침 재료 +{1}	{0} enjoyed the food. +{1} material next morning	{0}がおいしく食べました。次の朝の素材 +{1}	{0}吃得很香。第二天早上材料 +{1}
 village.serenade.title	저녁 연주	Evening song	夕べの演奏	傍晚演奏
 village.serenade.button	{0} · {1}마리	{0} · {1} fans	{0}・{1}匹	{0}·{1}只
 village.serenade.done	오늘 저녁 연주: {0} · {1}마리가 들었어요	Tonight's song: {0} · {1} Labi listened	今日の演奏：{0}・{1}匹が聴きました	今天的演奏：{0}·{1}只听了
-village.serenade.help	좋아하는 악기 소리를 들은 라비는 오늘 기분이 좋고 조금 자라요	Labi who hear their favorite instrument are happy today and grow a little	好きな楽器を聴いたラビは今日ごきげんで、少し育ちます	听到喜欢的乐器的拉比今天心情好，还会成长一点
-village.toast.serenade	{0}마리가 연주를 듣고 기분이 좋아졌어요	{0} Labi enjoyed the song and feel happy	{0}匹が演奏を聴いてごきげんになりました	{0}只拉比听了演奏，心情变好了
+village.serenade.help	좋아하는 악기 소리를 들은 라비는 오늘 기분이 좋고 경험치가 {0} 올라요	Labi who hear their favorite instrument are happy today and gain {0} EXP	好きな楽器を聴いたラビは今日ごきげんで、経験値を{0}もらえます	听到喜欢的乐器的拉比今天心情好，还会获得{0}点经验
+village.toast.serenade	{0}마리가 연주를 듣고 기분이 좋아졌어요. 경험치 +{1}	{0} Labi enjoyed the song and feel happy. EXP +{1}	{0}匹が演奏を聴いてごきげんになりました。経験値 +{1}	{0}只拉比听了演奏，心情变好了。经验 +{1}
 village.toast.serenade_level	레벨이 오른 라비 {0}마리	{0} Labi leveled up	レベルが上がったラビ：{0}匹	升级的拉比：{0}只
 village.toast.sold	{0}을(를) 보냈어요. +{1}멜	Said goodbye to {0}. +{1} Mel	{0}を送り出しました。+{1}メル	送走了{0}。+{1}梅尔
 village.toast.crafted	{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요	Crafted the {0}! Switch to it in habitats with {1}	{0}を作りました! すみかで{1}で持ちかえられます	制作了{0}! 在栖息地按{1}切换
@@ -273,6 +274,13 @@ options.lyrics	노래 가사	Song Lyrics	歌詞表示	显示歌词
 options.lyrics.note	공연과 미리 듣기에서 지금 부르는 가사를 한 줄씩 보여 줘요	Shows the line being sung during concerts and previews	公演と試聴で、いま歌っている歌詞を一行ずつ表示します	在演出和试听时逐行显示正在唱的歌词
 options.lyrictrans	가사 번역	Lyric Translation	歌詞の翻訳	歌词翻译
 options.lyrictrans.note	노래가 다른 언어일 때 지금 언어로 옮긴 가사를 아래에 함께 보여 줘요	Shows a translation below when a song is in another language	曲が別の言語のとき、翻訳した歌詞を下に表示します	歌曲为其他语言时，在下方显示翻译后的歌词
+options.lyricplace	자막 자리	Lyric Position	字幕の位置	字幕位置
+options.lyricplace.bottom	화면 맨 아래	Screen bottom	画面の下	屏幕最下方
+options.lyricplace.pads	누르는 자리 아래	Below the pads	判定線の下	按键处下方
+options.lyricplace.side	노트 길 옆	Beside the lane	レーンの横	音符轨道旁
+options.lyricplace.top	화면 맨 위	Screen top	画面の上	屏幕最上方
+options.lyricplace.note	공연할 때 가사가 나오는 자리를 골라요	Choose where lyrics appear during concerts	公演中に歌詞を表示する位置を選びます	选择演出时歌词显示的位置
+options.lyricplace.off	"노래 가사"를 켜면 고를 수 있어요	Turn on Song Lyrics to change this	「歌詞表示」をオンにすると選べます	开启“显示歌词”后可以选择
 options.call	라비 부르기	Calling Labi	ラビを呼ぶ	呼唤拉比
 options.call.hold	꾹 누르기	Hold	長押し	按住
 options.call.toggle	한 번 눌러 켜고 끄기	Press On/Off	押して切り替え	按一下开关
@@ -884,7 +892,6 @@ gate.need.burrow	무언가 묻힌 흙더미예요. 코가 좋은 동료가 있�
 gate.need.highnest	손이 닿지 않는 높은 둥지예요. 날쌘 동료가 있으면 올라갈 수 있어요.	The nest is out of reach. A nimble companion could get up there.	手の届かない高い巣です。身軽な仲間がいればのぼれます。	鸟巢太高够不着。有身手敏捷的伙伴就能爬上去。
 gate.need.deepmud	너무 깊은 진흙이라 들어갈 수 없어요. 늪이나 물에 익숙한 동료가 있으면 건너요.	The mud is too deep. A companion at home in swamp or water could cross it.	深すぎる泥で入れません。沼や水に慣れた仲間がいれば渡れます。	泥太深进不去。有熟悉沼泽或水的伙伴就能过去。
 gate.need.hive	잠든 벌집이에요. 서두르면 벌이 깨요. 차분한 동료가 있으면 꿀을 덜어 올 수 있어요.	A sleeping hive. Rushing would wake the bees. A calm companion could take some honey.	眠っているハチの巣です。あわてると起きます。落ち着いた仲間がいればハチミツを取れます。	沉睡的蜂巢，一着急蜜蜂就会醒。有沉稳的伙伴就能取蜂蜜。
-gate.need.boulder	무거운 바위예요. 힘이 {0} 이상인 동료가 있으면 밀 수 있어요(목장에서 고기를 먹이면 힘이 올라요).	A heavy boulder. A companion with strength {0} or more could push it (feed meat at the ranch to raise strength).	重い岩です。力が{0}以上の仲間がいれば押せます（牧場で肉をあげると力が上がります）。	沉重的石头。有力量{0}或以上的伙伴就能推开（在牧场喂肉能提高力量）。
 gate.egg	{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.	Found a {0} egg! It will hatch at the ranch tonight.	{0}のタマゴを見つけました！今夜牧場でかえります。	找到了{0}的蛋！今晚会在牧场孵化。
 gate.egg_wait	{0}의 알을 찾았어요! 부화장을 지으면 깨요.	Found a {0} egg! It will hatch once you build a Nursery.	{0}の卵を見つけました！ふ化小屋を建てると生まれます。	找到了{0}的蛋！建好孵化屋后就会孵化。
 gate.coins	+{0}멜	+{0} Mel	+{0}メル	+{0}梅尔
@@ -1070,12 +1077,9 @@ band.tone.bell	종	Bell	鐘	钟
 band.tone.musicbox	오르골	Music box	オルゴール	八音盒
 band.tone.kalimba	칼림바	Kalimba	カリンバ	卡林巴
 band.tone.marimba	마림바	Marimba	マリンバ	马林巴
-band.help	라비마다 맡는 파트가 달라요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요	Each Labi plays its own part. The same song sounds different with every lineup	ラビごとに担当パートが違います。誰を立てるかで同じ曲も違って聞こえます	每只拉比负责的声部不同。上台的成员不同，同一首曲子也会不一样
+band.help	라비를 세워야 공연할 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요	You need a Labi on stage to play. Their parts become the notes you play	ラビを立てると公演できます。立てたラビのパートが、自分がたたくノートになります	拉比上台才能演出。上台拉比的声部会变成你要按的音符
 band.seat.locked	무대 {0}레벨	Stage Lv {0}	ステージ Lv{0}	舞台 {0}级
 band.seat.empty	빈 자리	Empty	空席	空位
-band.song.locked	악보 필요	Need score	楽譜が必要	需要乐谱
-band.song.locked_combo	궁합 필요	Need a combo	相性が必要	需要组合
-band.song.locked_quest	퀘스트 필요	Need quest	クエストが必要	需要任务
 band.toast.new_song	새 곡이 열렸어요: {0}	New song unlocked: {0}	新しい曲が開きました: {0}	新曲已解锁：{0}
 band.version.title	노래 언어	Song language	歌の言語	歌曲语言
 band.version.name	{0} · {1}	{0} · {1}	{0}・{1}	{0} · {1}
@@ -1275,15 +1279,8 @@ find.key.move	옮기기	Move	移動	移动
 find.key.tab	묶음 바꾸기	Next tab	次のタブ	切换分组
 find.key.seat	자리 바꾸기	Next seat	次の席	换座位
 find.key.pick	정하기	Choose	決定	确定
-find.locked_open	아직 안 열린 곡 {0}개 보기	See {0} locked songs	まだ開いていない曲 {0}曲を見る	查看未解锁的 {0} 首
-find.locked_close	열린 곡으로 돌아가기	Back to open songs	開いている曲に戻る	返回已解锁曲目
-find.listening	듣는 중: {0}	Listening: {0}	試聴中：{0}	试听中：{0}
 find.length	{0}분 {1}초	{0}:{1}	{0}分{1}秒	{0}分{1}秒
 find.best	내 최고 등급	My best rank	自分の最高ランク	我的最高等级
-find.how	여는 방법	How to unlock	開け方	解锁方法
-find.how.score	공방에서 이 곡의 악보를 만들면 열려요.	Make this song's score at the workshop.	工房でこの曲の楽譜を作ると開きます。	在工坊制作这首曲子的乐谱即可解锁。
-find.how.combo	이런 무대로 공연하면 열려요: {0}	Hold a concert like this: {0}	こんなステージで公演すると開きます：{0}	用这样的舞台演出即可解锁：{0}
-find.how.quest	이야기 속 사건을 해결하면 열려요.	Finish an event in the story.	物語の出来事を解決すると開きます。	解决故事中的事件即可解锁。
 find.mood.lively	신나는	Lively	ノリノリ	激昂
 find.mood.merry	즐거운	Merry	楽しい	欢快
 find.mood.calm	잔잔한	Calm	穏やか	平静
@@ -1436,9 +1433,9 @@ event.herd.straggler	{0} 한 마리가 덤불에 숨었어요! 좋아하는 악�
 event.herd.hint	무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!	The herd stares at a bush. A Labi is hiding in the one that's shaking!	群れが茂みを見つめています。揺れている茂みにラビが隠れている！	兽群盯着一片灌木。摇动的灌木里藏着拉比！
 tutorial.once.companion	새 동료: {1}\n능력: {2}\n@- 동료는 서식지에 함께 다녀요\n라비마다 돕는 능력이 달라요. 숨은 덤불 찾기, 막힌 길 열기, 재료 더 줍기 같은 것이에요.\n@Cheer 응원 연주\n사나운 라비가 덤비면 동료가 대신 싸워요. 누르면 동료가 힘을 내요.	New companion: {1}\nAbility: {2}\n@- Companions travel with you\nEach Labi helps differently: finding hidden bushes, opening blocked paths, gathering more and so on.\n@Cheer Cheer song\nIf a fierce Labi attacks, your companion fights. Press this to power them up.	新しい仲間：{1}\n能力：{2}\n@- 仲間は生息地に一緒に行く\nラビごとに助ける能力が違います。隠れた茂み探し、ふさがれた道を開く、材料を多く拾うなどです。\n@Cheer 応援演奏\n荒ぶるラビが襲ってきたら仲間が代わりに戦います。押すと仲間が力を出します。	新同伴：{1}\n能力：{2}\n@- 同伴会和你一起去栖息地\n每只拉比的帮助能力不同，比如找到藏起来的灌木、打开被挡住的路、多捡材料等。\n@Cheer 助威演奏\n凶猛的拉比来袭时，同伴会替你战斗。按下它同伴会更有力。
 tutorial.once.b_workshop	악기 공방에서는 악기와 악보를 만들어요.\n@- 악기 탭: 만들기와 다듬기\n새 악기를 만들어요(북은 공방 1레벨, 하프는 2레벨). 가진 악기는 다듬기로 키를 늘려요(4개 → 6개 → 8개).\n@- 소리 고르기\n공방 레벨이 오르면 전자 악기(2레벨)·신시사이저(3레벨) 소리가 열려요. 언제든 바꿀 수 있어요.	The instrument workshop makes instruments and scores.\n@- Instruments tab: craft and refine\nCraft new instruments (drum at workshop Lv 1, harp at Lv 2). Refine yours for more keys (4 → 6 → 8).\n@- Choose a sound\nWorkshop upgrades unlock electric (Lv 2) and synth (Lv 3) sounds. Switch anytime.	楽器工房では楽器と楽譜を作ります。\n@- 楽器タブ：作る・磨く\n新しい楽器を作ります（太鼓は工房Lv1、ハープはLv2）。持っている楽器は磨くとキーが増えます（4 → 6 → 8）。\n@- 音を選ぶ\n工房レベルが上がると電子楽器（Lv2）・シンセ（Lv3）の音が開きます。いつでも替えられます。	乐器工坊可以制作乐器和乐谱。\n@- 乐器页：制作与打磨\n制作新乐器（鼓需要工坊1级，竖琴需要2级）。打磨已有乐器可增加按键（4 → 6 → 8）。\n@- 选择音色\n工坊升级会解锁电子乐器（2级）和合成器（3级）音色，随时可以切换。
-tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 동료로\n서식지에 함께 데려갈 라비를 골라요.\n@- 먹이\n하루 한 번 주면 라비가 자라고, 다음 아침 재료를 하나 더 만들어요.	Labi you befriend live on the ranch.\n@- Companion\nPick which Labi come with you into the wild.\n@- Feed\nFeed once a day: the Labi grows and makes one extra material next morning.	仲良くなったラビは牧場で暮らします。\n@- 仲間にする\n生息地に連れて行くラビを選びます。\n@- エサ\n一日一回あげるとラビが育ち、次の朝に材料を一つ多く作ります。	交上朋友的拉比住在牧场。\n@- 设为同伴\n选择要带去栖息地的拉比。\n@- 喂食\n每天喂一次，拉比会成长，第二天早上多做一份材料。
+tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 동료로\n서식지에 함께 데려갈 라비를 골라요.\n@- 먹이\n하루 한 번 주면 다음 아침에 재료를 하나 더 만들어요.	Labi you befriend live on the ranch.\n@- Companion\nPick which Labi come with you into the wild.\n@- Feed\nFeed once a day: the Labi makes one extra material next morning.	仲良くなったラビは牧場で暮らします。\n@- 仲間にする\n生息地に連れて行くラビを選びます。\n@- エサ\n一日一回あげると、次の朝に材料を一つ多く作ります。	交上朋友的拉比住在牧场。\n@- 设为同伴\n选择要带去栖息地的拉比。\n@- 喂食\n每天喂一次，第二天早上会多做一份材料。
 tutorial.once.b_nursery	부화장에서는 라비 알을 얻어요.\n@- 같은 종 두 마리 + 멜\n목장의 같은 종 두 마리를 고르고 멜을 내면 알이 생겨요.\n@- 다음 날 아침에 깨요\n새끼는 목장에서 살아요. 재료로 부화장 레벨을 올릴 수 있어요.	The nursery gives you Labi eggs.\n@- Two of a kind + Mel\nPick two ranch Labi of the same kind and pay Mel to get an egg.\n@- Hatches next morning\nThe baby lives on the ranch. Upgrade the nursery with materials.	孵化場ではラビの卵が手に入ります。\n@- 同じ種類二匹＋メル\n牧場の同じ種類のラビを二匹選んでメルを払うと卵ができます。\n@- 次の朝にかえる\n子どもは牧場で暮らします。材料で孵化場のレベルを上げられます。	在孵化场可以得到拉比蛋。\n@- 同种两只＋梅尔\n选两只牧场里同种的拉比并支付梅尔，就会得到蛋。\n@- 第二天早上孵化\n幼崽住在牧场。可用材料升级孵化场。
-tutorial.once.b_stage	무대에서는 목장 라비들과 공연을 열어요.\n@- 라비를 무대에 세워요\n무대 자리를 누르면 라비를 고를 수 있어요. 누구를 세우느냐에 따라 같은 곡도 다르게 들려요.\n@Rhythm 박에 맞춰 눌러요\n곡을 고르고 시작하면 노트가 내려와요. 공방에서 만든 악보 곡도 칠 수 있어요.	On stage, you hold concerts with your ranch Labi.\n@- Put Labi on stage\nClick a stage seat to pick a Labi. The same song sounds different with a different lineup.\n@Rhythm Press on the beat\nPick a song and start; notes fall down. You can play your workshop scores too.	ステージでは牧場のラビたちと公演をします。\n@- ラビをステージに立たせる\nステージの席を押すとラビを選べます。誰を立たせるかで同じ曲も違って聞こえます。\n@Rhythm 拍に合わせて押す\n曲を選んで始めるとノートが降りてきます。工房で作った楽譜の曲も演奏できます。	在舞台上和牧场的拉比们一起演出。\n@- 让拉比上台\n点击舞台座位就能选择拉比，换谁上台，同一首曲子听起来也不一样。\n@Rhythm 合着节拍按键\n选好曲子开始后音符会落下。工坊做的乐谱曲也能演奏。
+tutorial.once.b_stage	무대에서는 목장 라비들과 공연을 열어요.\n@- 라비를 무대에 세워요\n무대 자리를 누르면 라비를 고를 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요.\n@Rhythm 박에 맞춰 눌러요\n곡을 고르고 시작하면 노트가 내려와요. 공방에서 만든 악보 곡도 칠 수 있어요.	On stage, you hold concerts with your ranch Labi.\n@- Put Labi on stage\nClick a stage seat to pick a Labi. Their parts become the notes you play.\n@Rhythm Press on the beat\nPick a song and start; notes fall down. You can play your workshop scores too.	ステージでは牧場のラビたちと公演をします。\n@- ラビをステージに立たせる\nステージの席を押すとラビを選べます。立たせたラビのパートが、自分がたたくノートになります。\n@Rhythm 拍に合わせて押す\n曲を選んで始めるとノートが降りてきます。工房で作った楽譜の曲も演奏できます。	在舞台上和牧场的拉比们一起演出。\n@- 让拉比上台\n点击舞台座位就能选择拉比，上台拉比的声部会变成你要按的音符。\n@Rhythm 合着节拍按键\n选好曲子开始后音符会落下。工坊做的乐谱曲也能演奏。
 tutorial.once.b_cabin	오두막은 목동의 집이에요.\n@- 쉬기\n자고 내일로 넘어가요. 밤사이 목장 라비가 재료를 만들고 알이 깨요. 하루에 나갈 수 있는 나들이 수는 정해져 있어요.\n@- 상점과 도감\n멜로 장비와 동료 칸을 사고, 라비 도감도 여기서 봐요.	The cabin is the shepherd's home.\n@- Rest\nSleep to move to the next day. Overnight, ranch Labi make materials and eggs hatch. Outings per day are limited.\n@- Shop and Labidex\nBuy gear and companion slots with Mel, and check the Labidex here.	小屋は羊飼いの家です。\n@- 休む\n寝て次の日に進みます。夜の間に牧場のラビが材料を作り、卵がかえります。一日に出かけられる回数は決まっています。\n@- お店と図鑑\nメルで装備と仲間の枠を買い、ラビ図鑑もここで見られます。	小屋是牧人的家。\n@- 休息\n睡觉进入第二天。夜里牧场拉比会做材料，蛋会孵化。每天能外出的次数有限。\n@- 商店和图鉴\n用梅尔买装备和同伴栏位，也能在这里看拉比图鉴。
 tutorial.once.b_board	의뢰 게시판에는 마을 사람들의 부탁이 붙어요(최대 3개).\n@- 건네기\n의뢰를 마치면 눌러서 보상을 받아요. 아침마다 새 의뢰가 붙어요.\n@- 다른 의뢰\n마음에 들지 않으면 하루에 한 번 바꿀 수 있어요.	Villagers post requests on the board (up to 3).\n@- Hand in\nFinish a request and press this for the reward. New requests come every morning.\n@- Another request\nDon't like one? Swap it once a day.	依頼掲示板には村人の頼みごとが貼られます（最大3つ）。\n@- 渡す\n依頼を終えたら押して報酬をもらいます。毎朝新しい依頼が貼られます。\n@- 別の依頼\n気に入らなければ一日一回取り替えられます。	委托公告板上会贴出村民的请求（最多3个）。\n@- 交付\n完成委托后按下领取奖励。每天早上会有新委托。\n@- 换个委托\n不喜欢的话每天可以换一次。
 tutorial.once.b_peddler	떠돌이 상인은 사흘마다 마을에 와요.\n@- 그날만 파는 물건 3개\n재료 꾸러미와 라비 알을 팔아요. 알은 다음 날 아침 깨어나 목장에서 살아요.\n@- 오지 않은 날\n다음에 오는 날을 알려 줘요.	The peddler visits every three days.\n@- 3 items for that day only\nMaterial bundles and Labi eggs. Eggs hatch next morning and live on the ranch.\n@- On other days\nYou'll see when the next visit is.	行商人は三日ごとに村に来ます。\n@- その日だけの品物3つ\n材料の包みとラビの卵を売ります。卵は次の朝にかえって牧場で暮らします。\n@- 来ない日は\n次に来る日を教えてくれます。	流浪商人每三天来一次村庄。\n@- 当天限定商品3件\n出售材料包和拉比蛋。蛋会在第二天早上孵化，住进牧场。\n@- 没来的日子\n会告诉你下次什么时候来。
@@ -1450,7 +1447,7 @@ village.toast.new_song	서식지에서 들은 새 가락 {0}개를 악기 공방
 village.toast.new_song_build	새 가락 {0}개를 들었어요. 악기 공방을 지으면 악보로 만들 수 있어요	You heard {0} new tune(s). Build the instrument workshop to make sheet music	新しい調べを {0} つ聞きました。楽器工房を建てると楽譜にできます	你听到了 {0} 段新旋律。建好乐器工坊就能做成乐谱
 village.hud.new_song	♪ 새 가락 {0}	♪ New tunes {0}	♪ 新しい調べ {0}	♪ 新旋律 {0}
 map.visit.new_songs	새 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요	{0} new tune(s): make sheet music at the village workshop to play them in habitats	新しい調べ {0}：村の楽器工房で楽譜にすると生息地で奏でられます	新旋律 {0} 段：在村子乐器工坊做成乐谱后就能在栖息地演奏
-tutorial.once.pole	이 확성기 기둥은 노래 자리예요.\n@Rhythm 곁에서 악보 곡을 불어요\n노래가 구역 전체에 퍼지고 멜도 조금 받아요(구역마다 하루 한 번).\n@- 흔들림은 라비, 초록빛은 흔적\n숨은 라비가 있는 덤불은 흔들리고, 흔적 자리는 초록빛이 돌아요.\n@- 악보 곡이 없다면\n노래하는 돌에서 가락을 듣고 공방에서 악보로 만들어요.	This loudspeaker pole is a song spot.\n@Rhythm Play a score song next to it\nThe song spreads over the whole area and you get a little Mel (once a day per area).\n@- Shaking = Labi, green = trail\nBushes with hidden Labi shake, and trail spots glow green.\n@- No score songs yet?\nHear a melody at a singing stone, then write it down at the workshop.	この拡声器の柱は歌の場所です。\n@Rhythm そばで楽譜の曲を吹く\n歌が区域全体に広がり、メルも少しもらえます（区域ごとに一日一回）。\n@- 揺れはラビ、緑の光は痕跡\n隠れたラビのいる茂みは揺れ、痕跡の場所は緑に光ります。\n@- 楽譜の曲がないときは\n歌う石で旋律を聞き、工房で楽譜にします。	这根扩音器柱子是歌唱点。\n@Rhythm 在旁边吹乐谱曲\n歌声会传遍整个区域，还能得到少量梅尔（每个区域每天一次）。\n@- 晃动是拉比，绿光是踪迹\n藏着拉比的灌木会晃动，踪迹处会发出绿光。\n@- 还没有乐谱曲？\n在会唱歌的石头旁听旋律，再到工坊做成乐谱。
+tutorial.once.pole	이 확성기 기둥은 노래 자리예요.\n@Play 곁에서 악보 곡을 불어요\n노래가 구역 전체에 퍼지고 멜도 조금 받아요(구역마다 하루 한 번).\n@- 흔들림은 라비, 초록빛은 흔적\n숨은 라비가 있는 덤불은 흔들리고, 흔적 자리는 초록빛이 돌아요.\n@- 악보 곡이 없다면\n노래하는 돌에서 가락을 듣고 공방에서 악보로 만들어요.	This loudspeaker pole is a song spot.\n@Play Play a score song next to it\nThe song spreads over the whole area and you get a little Mel (once a day per area).\n@- Shaking = Labi, green = trail\nBushes with hidden Labi shake, and trail spots glow green.\n@- No score songs yet?\nHear a melody at a singing stone, then write it down at the workshop.	この拡声器の柱は歌の場所です。\n@Play そばで楽譜の曲を吹く\n歌が区域全体に広がり、メルも少しもらえます（区域ごとに一日一回）。\n@- 揺れはラビ、緑の光は痕跡\n隠れたラビのいる茂みは揺れ、痕跡の場所は緑に光ります。\n@- 楽譜の曲がないときは\n歌う石で旋律を聞き、工房で楽譜にします。	这根扩音器柱子是歌唱点。\n@Play 在旁边吹乐谱曲\n歌声会传遍整个区域，还能得到少量梅尔（每个区域每天一次）。\n@- 晃动是拉比，绿光是踪迹\n藏着拉比的灌木会晃动，踪迹处会发出绿光。\n@- 还没有乐谱曲？\n在会唱歌的石头旁听旋律，再到工坊做成乐谱。
 hidden.like_known	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器: {0}	喜欢的乐器：{0}
 hidden.like_unknown	좋아하는 악기: ?	Favorite instrument: ?	好きな楽器: ?	喜欢的乐器：?
 hidden.state.raise	[{0}] 악기를 꺼내 가락을 이어 불어요	[{0}] Take out an instrument and play phrases in a row	[{0}] 楽器を出してフレーズを続けて吹こう	[{0}] 拿出乐器，连续吹奏乐句
@@ -1458,10 +1455,10 @@ hidden.state.start	{0}토막을 끊지 않고 이어 불어요	Play {0} phrases 
 hidden.state.queue	울리는 동안 다음 키를 미리 눌러요	Press the next key while it plays	鳴っている間に次のキーを押そう	在声音响着时按下一个键
 hidden.state.now	지금 눌러요!	Press now!	今押して!	现在按!
 hidden.broken	가락이 끊겼어요. 처음부터 다시 이어 불어요.	The melody broke off. Start the chain again.	フレーズが途切れました。最初から続けて吹こう。	乐句断了。从头再连续吹奏吧。
-tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 덤불 가까이에서 악기를 꺼내요\n덤불이 점선 원 안에 있어야 가락이 들려요.\n@Rhythm 가락을 불어요\n좋아하는 악기면 덤불이 대답해요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument near the bush\nThe bush must be inside the dotted circle to hear you.\n@Rhythm Play a melody\nIf it's the instrument it likes, the bush answers.	揺れる茂みにラビが隠れています。\n@Instrument 茂みの近くで楽器を出す\n茂みが点線の円の中にないと旋律が届きません。\n@Rhythm 旋律を吹く\n好きな楽器なら茂みが答えます。	晃动的灌木里藏着拉比。\n@Instrument 在灌木附近拿出乐器\n灌木要在虚线圈内才能听到旋律。\n@Rhythm 吹奏旋律\n是它喜欢的乐器，灌木就会回应。
+tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 덤불 가까이에서 악기를 꺼내요\n덤불이 점선 원 안에 있어야 가락이 들려요.\n@Play 가락을 불어요\n좋아하는 악기면 덤불이 대답해요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument near the bush\nThe bush must be inside the dotted circle to hear you.\n@Play Play a melody\nIf it's the instrument it likes, the bush answers.	揺れる茂みにラビが隠れています。\n@Instrument 茂みの近くで楽器を出す\n茂みが点線の円の中にないと旋律が届きません。\n@Play 旋律を吹く\n好きな楽器なら茂みが答えます。	晃动的灌木里藏着拉比。\n@Instrument 在灌木附近拿出乐器\n灌木要在虚线圈内才能听到旋律。\n@Play 吹奏旋律\n是它喜欢的乐器，灌木就会回应。
 tutorial.once.hidden.p2	@SwitchInstrument 악기를 바꿔요\n라비마다 좋아하는 악기가 달라요. 반응이 없으면 바꿔 봐요. 알아낸 악기는 도감에 남아요.\n@- 맞는 악기가 없다면\n하프 같은 악기는 마을 공방에서 만들어요.	@SwitchInstrument Switch instruments\nEach Labi likes a different instrument. No answer? Try another. What you learn is saved in the Labidex.\n@- Don't have the right one?\nInstruments like the harp are made at the village workshop.	@SwitchInstrument 楽器を替える\nラビごとに好きな楽器が違います。反応がなければ替えてみて。わかった楽器は図鑑に残ります。\n@- 合う楽器がないときは\nハープなどの楽器は村の工房で作ります。	@SwitchInstrument 换乐器\n每只拉比喜欢的乐器不同。没反应就换一个。查到的乐器会记在图鉴里。\n@- 没有合适的乐器？\n竖琴等乐器要在村里的工坊制作。
 tutorial.once.hidden.p3	@Sneak 살금살금 걸어요\n뛰거나 틀린 악기를 불면 라비의 경계(오른쪽 위 막대)가 차요.\n@- 가득 차면 달아나요\n멈추거나 살금살금 걸으면 경계가 줄어요.	@Sneak Sneak\nRunning or playing the wrong instrument fills the Labi's alert (bar at top right).\n@- When it's full, it flees\nStand still or sneak to lower it.	@Sneak そっと歩く\n走ったり違う楽器を吹くと、ラビの警戒（右上のバー）がたまります。\n@- いっぱいになると逃げる\n止まるかそっと歩くと警戒が下がります。	@Sneak 悄悄走\n跑步或吹错乐器，拉比的警戒（右上的条）会上涨。\n@- 涨满就会逃走\n停下或悄悄走，警戒会下降。
-tutorial.once.hidden.p4	@Rhythm 끊지 말고 이어 불어요\n토막 하나로는 안 나와요. 덤불 위 칸이 다 찰 때까지 이어 불어요.\n@- 미리 눌러도 돼요\n소리가 울리는 동안 다음 키를 눌러 두면 박에 맞춰 나와요.	@Rhythm Keep playing without a break\nOne phrase isn't enough. Keep playing until the slots above the bush are full.\n@- You can press early\nPress the next key while the sound rings and it plays on the beat.	@Rhythm 途切れずに吹き続ける\n一節では出てきません。茂みの上の枠が埋まるまで続けて吹きます。\n@- 先に押してもいい\n音が鳴っている間に次のキーを押しておくと、拍に合わせて鳴ります。	@Rhythm 不要中断，接着吹\n一段不够。一直吹到灌木上方的格子填满。\n@- 可以提前按\n声音响着时先按下一个键，会合着节拍发出。
+tutorial.once.hidden.p4	@Play 끊지 말고 이어 불어요\n토막 하나로는 안 나와요. 덤불 위 칸이 다 찰 때까지 이어 불어요.\n@- 미리 눌러도 돼요\n소리가 울리는 동안 다음 키를 눌러 두면 박에 맞춰 나와요.	@Play Keep playing without a break\nOne phrase isn't enough. Keep playing until the slots above the bush are full.\n@- You can press early\nPress the next key while the sound rings and it plays on the beat.	@Play 途切れずに吹き続ける\n一節では出てきません。茂みの上の枠が埋まるまで続けて吹きます。\n@- 先に押してもいい\n音が鳴っている間に次のキーを押しておくと、拍に合わせて鳴ります。	@Play 不要中断，接着吹\n一段不够。一直吹到灌木上方的格子填满。\n@- 可以提前按\n声音响着时先按下一个键，会合着节拍发出。
 tutorial.once.call	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 가까이에서 악기를 꺼내요\n점선 원 안에 있는 라비만 들어요.\n@Cheer 누르고 있으면 다가와요\n연주가 이어지는 동안 숨어서 조금씩 와요. 짧게 연타하면 오지 않아요. 옵션에서 "한 번 눌러 켜고 끄기"로 바꿀 수 있어요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument nearby\nOnly Labi inside the dotted circle can hear you.\n@Cheer Hold to call it closer\nIt sneaks closer while the music flows. Quick taps won't work. You can switch to "Press On/Off" in Options.	揺れる茂みにラビが隠れています。\n@Instrument 近くで楽器を出す\n点線の円の中にいるラビだけが聴けます。\n@Cheer 押し続けると近づく\n演奏が続く間、隠れながら少しずつ来ます。連打では来ません。オプションで「押して切り替え」にも変えられます。	晃动的灌木里藏着拉比。\n@Instrument 在附近拿出乐器\n只有虚线圈内的拉比能听到。\n@Cheer 按住它就会靠近\n音乐持续时，它会躲着一点点过来。快速连按没有用。也可以在设置中改成“按一下开关”。
 tutorial.once.call.p2	@Cheer 느낌표가 뜨면 손을 떼요\n라비가 멈추고 똑똑 소리가 나요. 계속 불면 놀라서 처음 자리로 돌아가요.\n@- 느낌표가 사라지면 다시 불어요\n음악은 멈추지 않고 이어져요.\n@- 또 놀라게 하면 놓쳐요\n처음 한 번은 봐줘요. 목동 레벨 5부터는 한 번만 놀라도 달아나요.	@Cheer Let go at the "!"\nThe Labi stops and you hear two knocks. Keep playing and it runs back to the start.\n@- Play again when the "!" is gone\nThe music picks up where it was.\n@- Startle it again and you lose it\nThe first time is forgiven. From Herder level 5, one startle makes it flee.	@Cheer 「！」が出たら手を離す\nラビが止まり、コンコンと音がします。吹き続けると驚いて元の場所に戻ります。\n@- 「！」が消えたらまた吹く\n音楽は途切れず続きます。\n@- もう一度驚かすと逃げられる\n最初の一回は許してくれます。牧人レベル5からは一回で逃げます。	@Cheer 出现感叹号就松开\n拉比会停下，并传来两声轻敲。继续吹它就会受惊跑回原处。\n@- 感叹号消失后再吹\n音乐会接着继续。\n@- 再吓到它就会错过\n第一次会原谅你。牧人等级5起，吓到一次就会逃走。
 tutorial.once.call.p3	@SwitchInstrument 악기를 바꿔요\n덤불 위에 라비가 좋아하는 소리가 보여요. 다른 악기에는 다가오지 않아요.\n@- 전자·신시사이저 소리\n마을 공방을 올리면 쓸 수 있어요. 좋아하는 소리로 부르면 더 빨리 와요.	@SwitchInstrument Switch instruments\nThe sound it likes is shown above the bush. It won't come for other instruments.\n@- Electric and synth sounds\nUpgrade the village workshop to use them. A Labi comes faster to the sound it likes.	@SwitchInstrument 楽器を替える\n茂みの上にラビの好きな音が出ます。違う楽器では来ません。\n@- 電子・シンセの音\n村の工房を強化すると使えます。好きな音なら早く来ます。	@SwitchInstrument 换乐器\n灌木上方会显示拉比喜欢的声音。换别的乐器它不会过来。\n@- 电子和合成器的声音\n升级村里的工坊就能使用。用它喜欢的声音会来得更快。
@@ -1913,11 +1910,11 @@ help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
 help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
 pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？
-tutorial.once.herd.p2	@Rhythm 가락을 불어 꾀어요\n좋아하는 가락이면 더 잘 따라와요.\n@- 꾀면 선물을 줘요\n재료를 받고, 가끔 한 마리가 남아 덤불에 숨어요. 무리는 길들일 수 없어요.	@Rhythm Play melodies to lure them\nThey follow better if you play a melody they like.\n@- Lured herds leave gifts\nYou get materials, and sometimes one stays behind and hides in a bush. Herds can't be tamed.	@Rhythm 旋律を吹いて誘う\n好きな旋律だともっとついてきます。\n@- 誘うと贈り物をくれる\n材料がもらえて、ときどき一匹が残って茂みに隠れます。群れはテイミングできません。	@Rhythm 吹奏旋律引诱\n是喜欢的旋律会跟得更紧。\n@- 引诱后会送礼物\n能得到材料，偶尔会有一只留下躲进灌木。群体不能驯服。
-tutorial.once.song.p2	@Rhythm 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Rhythm Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Rhythm 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Rhythm 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
+tutorial.once.herd.p2	@Play 가락을 불어 꾀어요\n좋아하는 가락이면 더 잘 따라와요.\n@- 꾀면 선물을 줘요\n재료를 받고, 가끔 한 마리가 남아 덤불에 숨어요. 무리는 길들일 수 없어요.	@Play Play melodies to lure them\nThey follow better if you play a melody they like.\n@- Lured herds leave gifts\nYou get materials, and sometimes one stays behind and hides in a bush. Herds can't be tamed.	@Play 旋律を吹いて誘う\n好きな旋律だともっとついてきます。\n@- 誘うと贈り物をくれる\n材料がもらえて、ときどき一匹が残って茂みに隠れます。群れはテイミングできません。	@Play 吹奏旋律引诱\n是喜欢的旋律会跟得更紧。\n@- 引诱后会送礼物\n能得到材料，偶尔会有一只留下躲进灌木。群体不能驯服。
+tutorial.once.song.p2	@Play 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Play Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Play 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Play 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
 tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료의 체력과 능력을 봐요.\n@- 다음 라비부터는 골라요\n친해질 때마다 목장으로 보낼지 동료로 데려갈지 물어봐요.\n@- 동료 바꾸기\n마을 목장에서 언제든 바꿔요. 동료 칸은 목동 레벨이 오르면 늘어나요.	@Party Companion info\nCheck your companions' health and abilities in the wild.\n@- From now on, you choose\nEach time you befriend a Labi, you choose: send it to the ranch or take it along.\n@- Changing companions\nSwap anytime at the village ranch. You get more companion slots as your shepherd level rises.	@Party 仲間の情報を見る\n生息地で仲間の体力と能力を見られます。\n@- 次のラビからは選ぶ\n仲良くなるたびに、牧場へ送るか仲間として連れて行くかを聞きます。\n@- 仲間を替える\n村の牧場でいつでも替えられます。仲間の枠は羊飼いレベルが上がると増えます。	@Party 查看同伴信息\n在栖息地查看同伴的体力和能力。\n@- 之后的拉比由你选择\n每次交到朋友，都会问你送去牧场还是带作同伴。\n@- 更换同伴\n随时在村庄牧场更换。牧人等级提高后同伴栏位会增加。
 tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 건물 탭\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores tab: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Building tab\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜タブ：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 建物タブ\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱页：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 建筑页\n用材料升级工坊，解锁新乐器和音色。
-tutorial.once.b_ranch.p2	@- 밤마다 재료\n목장 라비는 종류에 맞는 재료를 만들어요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Materials every night\nRanch Labi make materials that suit them. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 毎晩材料を作る\n牧場のラビは種類に合った材料を作ります。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 每晚产出材料\n牧场的拉比会做出符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
+tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n목장 라비는 종류에 맞는 재료를 만들어요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nRanch Labi make materials that suit them. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n牧場のラビは種類に合った材料を作ります。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n牧场的拉比会做出符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
 tutorial.once.b_stage.p2	@- 보상은 하루 한 번\n기록 도전은 몇 번이고 할 수 있어요.\n@- 무대 레벨\n재료로 레벨을 올리면 무대 자리가 늘어요.	@- Rewards once a day\nYou can chase records as often as you like.\n@- Stage level\nUpgrade with materials for more spots on stage.	@- 報酬は一日一回\n記録への挑戦は何度でもできます。\n@- ステージのレベル\n材料でレベルを上げるとステージの席が増えます。	@- 奖励每天一次\n挑战记录可以随便几次。\n@- 舞台等级\n用材料升级后舞台位置会增加。
 zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요	Press [{0}] again: go to {1} · time moves to {2}	もう一度[{0}]：{1}へ移動・時間が{2}に進みます	再按一次 [{0}]：前往{1}·时间将到{2}
 goal.head	다음 목표	Next goal	次の目標	下一个目标
@@ -1996,7 +1993,6 @@ player.clear	비우기	Clear	空にする	清空
 player.list	내 재생 목록	My playlist	プレイリスト	我的播放列表
 player.list.sum	{0}곡 · {1}분	{0} songs · {1} min	{0}曲 · {1}分	{0}首 · {1}分钟
 player.list.empty	아직 비어 있어요. 노래 옆의 +를 누르면 담겨요. 비워 두면 가진 노래를 모두 틀어요.	Nothing here yet. Press + next to a song to add it. While empty, all your songs play.	まだ空です。曲の横の＋を押すと入ります。空のままなら持っている曲を全部流します。	还是空的。点歌曲旁的＋即可添加。留空时会播放所有拥有的歌曲。
-player.locked	아직 안 열린 노래	Not unlocked yet	まだ開いていない曲	尚未解锁
 player.idle	듣고 싶은 노래를 눌러 보세요	Pick a song to listen to	聴きたい曲を選んでください	点一首想听的歌吧
 player.resting	잠시 쉬는 중	Paused for now	ひと休み中	暂时休息中
 player.mode.order	차례대로	In order	順番に	顺序播放

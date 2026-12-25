@@ -48,9 +48,9 @@ namespace BrambleSong.Tests
         public void LockedAndOwnedNeverMix()
         {
             var save = new SaveData();
-            var locked = new List<BandSongId>();
-            MusicPlayerRules.Locked(save, locked);
+            var locked = BandSongBook.Order.Where(id => !BandSongBook.IsUnlocked(save, id)).ToList();
             Assert.IsNotEmpty(locked);
+            Assert.IsNotEmpty(Library(save), "처음부터 들을 노래가 하나는 있어야 창이 비지 않는다");
             CollectionAssert.IsEmpty(locked.Intersect(Library(save)));
             Assert.IsFalse(MusicPlayerRules.Toggle(save, locked[0]), "잠긴 곡이 목록에 담겼다");
             Assert.IsEmpty(save.PlayerSongs);

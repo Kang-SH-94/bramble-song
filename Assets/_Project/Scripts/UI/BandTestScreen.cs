@@ -447,7 +447,7 @@ namespace BrambleSong.UI
         private void DrawSong(BandTestLayout o)
         {
             GladeGui.Head(o.SongHead.X, o.SongHead.Y, o.SongHead.W, headSong);
-            SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture, false);
+            SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture);
             GladeGui.Big(o.Name, songName, 20, UiSkin.Text);
             GladeGui.Fit(o.Tags, songTags, UiSkin.Dim, TextAnchor.MiddleLeft);
             if (Selected == RowSong) GladeGui.Focus(o.Change);
@@ -459,7 +459,7 @@ namespace BrambleSong.UI
                 var r = o.Recent[i];
                 var pic = new UiRect(r.X, r.Y, r.W, 46);
                 if (Selected == RowRecentFirst + i) GladeGui.Focus(pic);
-                SongPickerScreen.DrawPicture(GladeGui.Mount(pic), recentPictures[i], false);
+                SongPickerScreen.DrawPicture(GladeGui.Mount(pic), recentPictures[i]);
                 GladeGui.TwoLines(new UiRect(r.X - 2, pic.Bottom + 2, r.W + 4, 34), recentNames[i], UiSkin.Text);
             }
         }

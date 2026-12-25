@@ -840,6 +840,8 @@ namespace BrambleSong
             if (Storm != null) Storm.Tick(dt);
             if (Sound.Raised)
             {
+                // 부름은 덤불이 흔들리는 거리보다 멀리서도 된다. 악기를 든 동안에도 봐야 첫 라비를 부르기 전에 도움말이 뜬다.
+                if (CheckHiddenSeen()) return;
                 UpdateStance();
                 return;
             }
@@ -1098,7 +1100,7 @@ namespace BrambleSong
             PlayHabitatMusic();
         }
 
-        /// <summary>연주 자세: D F J K(또는 1~4, 칸 누르기)로 토막, Q로 악기 바꾸기, E·Esc로 넣기. 걷지 않는다(D가 이동 키와 겹쳐서).</summary>
+        /// <summary>연주 자세: 1 2 3 4(또는 칸 누르기)로 토막, Q로 악기 바꾸기, E·R·Esc나 걷기로 넣기.</summary>
         private void UpdateStance()
         {
             Player.Moving = false;
@@ -1108,9 +1110,9 @@ namespace BrambleSong
                 LowerInstrument();
                 return;
             }
-            // 걷기 시작하면 악기를 저절로 넣는다(E를 따로 누르지 않아도 되게). 연주 키와 겹치는 이동 키(D)는 토막으로 읽는다.
-            // 합주 중(동료가 부름을 기다림)에는 넣지 않는다: 실수로 합주가 끊기지 않게.
-            if (DuetGate == null && PlayInput.MoveStartedExceptRhythm(4))
+            // 어느 쪽으로든 걷기 시작하면 악기를 저절로 넣는다. 예전에는 가락 키가 D F J K라 D(오른쪽)로는 멈추지 못했다(사용자 지적 12-26).
+            // 합주 중에도 걸으면 끝난다: 이제 가락 키와 이동 키가 겹치지 않아 실수로 끊길 일이 없고, 막힌 자리에서 다시 걸 수 있다.
+            if (PlayInput.MoveStarted)
             {
                 LowerInstrument();
                 return;
@@ -1136,9 +1138,8 @@ namespace BrambleSong
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
             if (DuetGate != null && Vector2.Distance(Player.transform.position, DuetGate.Pos) > HabitatGates.OpenRange + 2f) DuetGate = null;
-            int k = PlayInput.RhythmPressed;
-            if (k < 0) k = PlayInput.NotePressed;
-            if (k < 0 || k > 3) return;
+            int k = PlayInput.NotePressed;
+            if (k < 0) return;
             // 이미 한 토막이 줄 서 있으면 받지 않는다(빨리 연타하면 끝없이 이어 울리던 버그).
             if (!Sound.CanQueuePhrase) return;
             OnPhrase((PhraseKind)k);
@@ -1371,21 +1372,38 @@ namespace BrambleSong
             PlayJournal.Write("숨은라비", "이어 불기 끊김 " + had + "/" + listenNeed);
         }
 
-        /// <summary>숨은 덤불 곁(알아듣는 거리)에 처음 왔고 덤불이 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
+        /// <summary>숨은 라비 덤불이 처음 화면에 완전히 보일 때 한 번 부르기 도움말 카드를 부른다(CheckHiddenSeen).</summary>
         private bool hiddenReported;
+
+        /// <summary>이 나들이에 사나운 라비 도움말을 이미 불렀는지.</summary>
+        private bool fierceCardAsked;
 
         /// <summary>이 나들이에 "목장이 가득 찼어요" 안내를 이미 띄웠는지(숨은 라비 덤불 앞에서 한 번만).</summary>
         private bool ranchFullWarned;
 
-        private void CheckHiddenSeen()
+        private bool CheckHiddenSeen()
         {
-            if (hiddenReported) return;
+            if (hiddenReported) return false;
+            // 이미 라비를 불러 본 사람에게 뒤늦게 가르치지 않는다(세 번째 라비에서야 뜬 버그).
+            if (CallRules.Enabled && HasTamedAny()) { hiddenReported = true; return false; }
+            if (Call != null && Call.Active) return false; // 부르는 도중에 창이 가로막지 않게
             var t = HiddenTarget();
-            if (t == null || Vector2.Distance(Player.transform.position, t.Pos) > HabitatPhraseBook.TargetRange) return;
-            if (!FullyInView(t.Pos, 2f, 2f)) return;
+            if (t == null) return false;
+            float range = HiddenIntroRules.SeenRange(CallRules.Enabled, Sound.Raised, RustleRange, Call != null ? CallRange : 0f, (float)HabitatPhraseBook.TargetRange);
+            if (Vector2.Distance(Player.transform.position, t.Pos) > range) return false;
+            // 덤불 그림 전체가 HUD에 가리지 않고 보일 때만. 안 보이면 다음 프레임에 다시 본다.
+            if (!FullyInView(t.Renderer)) return false;
             hiddenReported = true;
+            t.RustleUntil = Elapsed + 3f; // 카드가 "흔들리는 덤불"을 말하니, 멀리서 악기를 꺼냈어도 흔들려 보이게
             // 받는 곳: TutorialFlow.OnSignal(HiddenBushSeen) → 한 번 카드 "tutorial.once.hidden".
             BrambleSong.Guide.Tutorial.Report(TutorialSignal.HiddenBushSeen);
+            return true;
+        }
+
+        private bool HasTamedAny()
+        {
+            foreach (var d in save.Dex) if (d.Caught) return true;
+            return false;
         }
 
         /// <summary>숨은 괴물 덤불 앞에서 분 가락: 좋아하는 악기면 모습을 드러내 달래기가 열린다.</summary>
@@ -3177,7 +3195,6 @@ namespace BrambleSong
                     AudioService.PlaySfx(SoundKeys.FierceNotice);
                     AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.8f);
                     AudioService.PlayMusic(SoundKeys.MusicBattle, 0.5f);
-                    Tutorial.Report(TutorialSignal.FierceNoticed);
                     Warn(Hud.Format("habitat.fierce_noticed", "{0} 알아챘어요! 동료가 맞서 싸워요. Space로 응원!", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가")));
                 }
                 else
@@ -3186,6 +3203,13 @@ namespace BrambleSong
                     else f.Actor.Moving = false; // 늪악어: 진흙 속에서 가만히 기다린다
                     return;
                 }
+            }
+
+            // 도움말 카드는 사나운 라비가 화면에 다 보일 때 부른다(화면 밖에서 알아채고 달려오는 중이면 기다린다).
+            if (!fierceCardAsked && FullyInView(f.Actor.Body))
+            {
+                fierceCardAsked = true;
+                Tutorial.Report(TutorialSignal.FierceNoticed);
             }
 
             // 싸우기: 가장 가까운 동료(없으면 플레이어)에게 다가가 문다.
@@ -3562,8 +3586,22 @@ namespace BrambleSong
             var cam = root != null ? root.WorldCamera : null;
             if (cam == null) return false;
             Vector2 c = cam.transform.position;
-            return ViewRules.FullyInView(feet.x, feet.y, bodyW, bodyH, c.x, c.y,
-                Units.ScreenWidth / 2f / Units.PixelsPerUnit, Units.ScreenHeight / 2f / Units.PixelsPerUnit);
+            if (!ViewRules.FullyInView(feet.x, feet.y, bodyW, bodyH, c.x, c.y,
+                Units.ScreenWidth / 2f / Units.PixelsPerUnit, Units.ScreenHeight / 2f / Units.PixelsPerUnit)) return false;
+            // 정해 둔 여백 말고도 실제로 그린 칸(왼쪽 위 정보, 오른쪽 위 안내, 아래 키 띠)에 가렸는지 본다. 글자 크기·창 비율이 달라도 맞는다.
+            var view = root.View;
+            if (view == null || view.ScreenRect.width <= 0) return true;
+            Vector2 a = view.WorldToGui(new Vector3(feet.x - bodyW / 2, feet.y + bodyH, 0)), b = view.WorldToGui(new Vector3(feet.x + bodyW / 2, feet.y, 0));
+            var sr = view.ScreenRect;
+            return !HudZones.LastDrawn.HiddenByEdgePanel(a.x, a.y, b.x - a.x, b.y - a.y, sr.x, sr.y, sr.width, sr.height, ViewRules.PanelEdge * Hud.UiScale);
+        }
+
+        /// <summary>그림 전체(실제 크기)가 화면 안, HUD에 덮이지 않은 곳에 보이는지.</summary>
+        public bool FullyInView(SpriteRenderer r)
+        {
+            if (r == null || r.sprite == null) return false;
+            var b = r.bounds;
+            return FullyInView(new Vector2(b.center.x, b.min.y), b.size.x, b.size.y);
         }
 
         private void SnapCamera(bool instant)

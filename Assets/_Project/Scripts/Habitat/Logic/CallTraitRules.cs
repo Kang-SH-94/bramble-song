@@ -29,8 +29,8 @@ namespace BrambleSong.Logic
         /// <summary>봐주는 레벨에서 달아나기까지 놀라게 한 횟수.</summary>
         public const int StartlesToFlee = 2;
 
-        /// <summary>눈치 빠른 라비: 봐주는 시간(초)과 그 뒤 1초에 차는 놀람. 느낌표가 뜨고 0.53초 안에 떼야 한다(보통은 1.8초).</summary>
-        public const double SharpGrace = 0.2, SharpAlarmPerSecond = 300;
+        /// <summary>눈치 빠른 라비: 느낌표가 뜨고 이 시간(초) 안에 떼야 한다(보통은 CallRules.GraceSeconds). 손이 아주 빠르면 되는 정도.</summary>
+        public const double SharpGrace = 0.38;
         /// <summary>겁 많은 라비: 편안하게 듣는 시간 배율.</summary>
         public const double TimidRest = 0.4;
         /// <summary>성질 급한 라비: 다가오기 시작하고 이만큼(초) 지나면 지루해서 돌아간다.</summary>
