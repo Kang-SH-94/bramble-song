@@ -33,15 +33,15 @@ def multi(lines, width):
 RULES = [
     # 찾기 창(UI/FinderScreen.cs, 배치 UI/Logic/FinderLayout.cs): 오른쪽 칸 252 - 여백 16 = 236, 순서 단추 128, 아래 단추 260.
     # 찾기 칸은 가장 좁은 화면 960에서 408 - 아이콘·지우기 46. 카드는 네 열(곡) 약 155, 다섯 열(라비) 약 122.
-    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100), ("find.locked_", 236),
-    ("find.none", 600), ("find.key.", 130), ("find.clear", 130), ("find.listening", 380), ("find.mood.", 60), ("find.speed.", 80), ("find.length", 82),
-    ("find.how.", multi(6, 236)), ("find.how", 236), ("find.best", 236), ("find.labi.seat", 100), ("find.labi.", 220), ("find.sing.", 220), ("find.song.pick", 220),
+    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100),
+    ("find.none", 600), ("find.key.", 130), ("find.clear", 130), ("find.mood.", 60), ("find.speed.", 80), ("find.length", 82),
+    ("find.best", 236), ("find.labi.seat", 100), ("find.labi.", 220), ("find.sing.", 220), ("find.song.pick", 220),
     ("lang.name", 120),
     # 무대 창(Village/Panels/StagePanel.cs, 시안 mockups/stage-panel): 창 640 - 여백 20 - 굴림막대 16 = 내용 604.
     # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
     ("band.help", 600), ("band.sec.seats", 380), ("band.sec.song", 360), ("band.change", 84), ("band.recent", 300), ("band.seat.pick", 108), ("band.sec.mods", 360), ("band.sec.concert", 150),
-    ("band.seat.", 108), ("band.song.locked", 113), ("band.song.", 121),
-    ("band.diff.title", 300), ("band.diff.", 89), ("band.keymode.title", 300), ("band.keymode.", 89), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
+    ("band.seat.", 108), ("band.song.", 121),
+    ("band.diff.title", 300), ("band.diff.", 89), ("band.amount.", 89), ("band.keymode.title", 300), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
     ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
     ("band.reward.short", 180), ("band.reason.", 180), ("band.start", 165), ("band.preview", 165), ("band.style.preparing", 165),
     ("band.ranch.empty", 580), ("band.part.", 60),
@@ -130,7 +130,7 @@ RULES = [
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
-    ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
+    ("village.ranch.full_produce", 250), ("village.ranch.exp_gain", 90), ("village.ranch.grew", 240), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
     ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
     # 목장 저녁 연주 칸(RanchPanel.DrawSerenade): 제목 + 악기 버튼 셋(134, 아이콘 몫 14+12), 결과·설명은 온 줄(592 - 16).
     ("village.serenade.title", 96), ("village.serenade.button", 134 - 8 - 14 - 12),

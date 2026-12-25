@@ -1,4 +1,4 @@
-// 역할: 곡 고르기 창. 그림 카드로 곡을 보여 주고 글자·첫소리·분위기·빠르기로 찾는다. 안 열린 곡은 맨 아래 한 줄로 접어 둔다.
+// 역할: 곡 고르기 창. 그림 카드로 곡을 보여 주고 글자·첫소리·분위기·빠르기로 찾는다. 안 열린 곡은 이름도 개수도 보여 주지 않는다(사용자 결정).
 // 붙이는 곳: 없음. 무대 창(StagePanel)과 공연 테스트(BandTestScreen)가 UiRoot.Push로 띄운다.
 // 왜 창을 따로 여나: 곡이 많아 무대 창에 다 늘어놓으면 자리만 차지하고 어지럽다(사용자 지적). 규칙은 SongFinderRules.
 using System;
@@ -36,7 +36,6 @@ namespace BrambleSong.UI
 
         private readonly SongPickerSetup setup;
         private readonly List<BandSongId> shown = new List<BandSongId>();
-        private readonly List<BandSongId> lockedSongs = new List<BandSongId>();
         private readonly string[][] words = new string[BandSongBook.Order.Length][];
         private readonly string[] names = new string[BandSongBook.Order.Length];
         private readonly string[] tags = new string[BandSongBook.Order.Length];
@@ -48,10 +47,9 @@ namespace BrambleSong.UI
         private readonly string[] diffNames = new string[BandChart.DifficultyCount];
         private readonly string[] bestTexts = new string[BandChart.DifficultyCount];
         private readonly int[] bestRank = new int[BandChart.DifficultyCount];
-        private bool showLocked;
         private bool placed; // 처음 열 때 지금 곡에 칸을 맞췄는지
         private BandSongId version; // 오른쪽 칸의 곡(언어 버전까지)
-        private string listening, sideName, sideTags, howTitle, howText, bestTitle, favoriteLabel, previewOn, previewOff;
+        private string sideName, sideTags, bestTitle, favoriteLabel, previewOn, previewOff;
 
         public SongPickerScreen(SongPickerSetup setup)
         {
@@ -62,7 +60,6 @@ namespace BrambleSong.UI
         protected override int Count { get { return shown.Count; } }
         protected override int Columns { get { return 4; } }
         protected override int CardHeight { get { return 110; } }
-        protected override bool HasFoot { get { return true; } }
         protected override int OrderCount { get { return SongFinderRules.OrderCount; } }
 
         public override void OnOpen()
@@ -85,7 +82,6 @@ namespace BrambleSong.UI
             PickLabel = Loc.Get("find.song.pick");
             bestTitle = Loc.Get(setup.DifficultyPicked != null ? "dev.bandtest.difficulty" : "find.best");
             favoriteLabel = Loc.Get("find.tab.favorite");
-            howTitle = Loc.Get("find.how");
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");
             TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite"), Loc.Get("find.tab.recent"), Loc.Get("find.tab.uncleared") };
@@ -141,30 +137,12 @@ namespace BrambleSong.UI
         protected override void Refilter()
         {
             var order = (SongOrder)OrderIndex;
-            SongFinderRules.Filter(setup.Save, setup.Favorites, setup.Recents, SongGroup.Locked, order, Query, words, names, lockedSongs);
-            if (lockedSongs.Count == 0 && Query.Length == 0) showLocked = false;
-            var group = showLocked ? SongGroup.Locked : (SongGroup)TabIndex;
-            SongFinderRules.Filter(setup.Save, setup.Favorites, setup.Recents, group, order, Query, words, names, shown);
+            SongFinderRules.Filter(setup.Save, setup.Favorites, setup.Recents, (SongGroup)TabIndex, order, Query, words, names, shown);
             OrderLabel = Loc.Get(order == SongOrder.Basic ? "find.order.basic" : order == SongOrder.Name ? "find.order.name" : "find.order.slow");
             EmptyText = Loc.Get(Query.Length > 0 ? "find.none" : "find.none_group");
-            FootLabel = showLocked ? Loc.Get("find.locked_close") : lockedSongs.Count > 0 ? Loc.Format("find.locked_open", lockedSongs.Count) : null;
             if (placed) return;
             placed = true;
             Picked = shown.IndexOf(BandSongVersions.BaseOf(setup.Current));
-        }
-
-        protected override void OnTabKey(int direction)
-        {
-            showLocked = false;
-            base.OnTabKey(direction);
-        }
-
-        protected override void OnFoot()
-        {
-            showLocked = !showLocked;
-            Picked = 0;
-            UiAudio.Play(UiSfx.Move);
-            Reload();
         }
 
         private bool HasSong { get { return Picked >= 0 && Picked < shown.Count; } }
@@ -175,15 +153,12 @@ namespace BrambleSong.UI
             versionLabels.Clear();
             if (!HasSong) { setup.Preview.Stop(); return; }
             var id = shown[Picked];
-            if (!showLocked)
-            {
-                // 지금 고른 버전을 그대로 두고, 다른 곡이면 그 곡에서 마지막에 고른 버전을 쓴다.
-                if (BandSongVersions.BaseOf(version) != id || (version == id && id != BandSongVersions.Ensure(setup.Save, id, Loc.Current)))
-                    version = BandSongVersions.Ensure(setup.Save, id, Loc.Current);
-                BandSongVersions.Choices(setup.Save, id, BandSongVersions.Ready, versions);
-                foreach (var v in versions) versionLabels.Add(StagePanel.LanguageName(BandSongVersions.LanguageOf(v).Value));
-            }
-            if (!setup.Preview.IsPlaying(version) || showLocked) setup.Preview.Stop();
+            // 지금 고른 버전을 그대로 두고, 다른 곡이면 그 곡에서 마지막에 고른 버전을 쓴다.
+            if (BandSongVersions.BaseOf(version) != id || (version == id && id != BandSongVersions.Ensure(setup.Save, id, Loc.Current)))
+                version = BandSongVersions.Ensure(setup.Save, id, Loc.Current);
+            BandSongVersions.Choices(setup.Save, id, BandSongVersions.Ready, versions);
+            foreach (var v in versions) versionLabels.Add(StagePanel.LanguageName(BandSongVersions.LanguageOf(v).Value));
+            if (!setup.Preview.IsPlaying(version)) setup.Preview.Stop();
             BuildSide(id);
         }
 
@@ -191,11 +166,9 @@ namespace BrambleSong.UI
         {
             int at = Array.IndexOf(BandSongBook.Order, id);
             sideName = names[at];
-            listening = Loc.Format("find.listening", StagePanel.SongName(version));
-            var data = BandSongBook.Get(showLocked ? id : version);
+            var data = BandSongBook.Get(version);
             int seconds = Mathf.RoundToInt((float)(data.Bars * BandSongBook.StepsPerBar * data.StepSeconds));
             sideTags = tags[at] + " · " + Loc.Format("find.length", seconds / 60, (seconds % 60).ToString("00"));
-            howText = showLocked ? HowToOpen(id) : null;
             for (int d = 0; d < bestTexts.Length; d++)
             {
                 var rec = BandRecords.Find(setup.Save, version, (BandDifficulty)d);
@@ -205,20 +178,9 @@ namespace BrambleSong.UI
             }
         }
 
-        /// <summary>안 열린 곡을 여는 방법. 아직 못 찾은 궁합은 이름을 숨기는 규칙(궁합 탭)대로 이름 없이 하는 일만 적는다.</summary>
-        private static string HowToOpen(BandSongId id)
-        {
-            if (BandSongUnlocks.NeedsQuest(id)) return Loc.Get("find.how.quest");
-            var special = BandSongUnlocks.SpecialFor(id, BandSongUnlocks.Special);
-            if (special != null) return Loc.Get(special.NameKey + ".riddle");
-            var combo = BandSongUnlocks.ComboFor(id);
-            if (combo.HasValue) return Loc.Format("find.how.combo", Loc.Get(BandRules.ComboDescKey(combo.Value)));
-            return Loc.Get("find.how.score");
-        }
-
         protected override void Confirm()
         {
-            if (!HasSong || showLocked) { UiAudio.Play(UiSfx.Denied); return; }
+            if (!HasSong) { UiAudio.Play(UiSfx.Denied); return; }
             UiAudio.Play(UiSfx.Confirm);
             var chosen = version;
             Root.Pop(this);
@@ -233,7 +195,7 @@ namespace BrambleSong.UI
                     SongFinderRules.ToggleFavorite(setup.Favorites, (BandSongId)index);
                     UiAudio.Play(UiSfx.Change);
                     if (setup.FavoritesChanged != null) setup.FavoritesChanged();
-                    if (TabIndex == (int)SongGroup.Favorite && !showLocked) Reload(); // 하트 묶음을 보는 중이면 목록에서 바로 빠진다
+                    if (TabIndex == (int)SongGroup.Favorite) Reload(); // 하트 묶음을 보는 중이면 목록에서 바로 빠진다
                     break;
                 case ZoneVersion:
                     version = versions[index];
@@ -259,10 +221,9 @@ namespace BrambleSong.UI
             int at = Array.IndexOf(BandSongBook.Order, id);
             GladeGui.Paper(r, picked);
             var pic = GladeGui.Mount(CardPicture(r));
-            DrawPicture(pic, pictures[at], showLocked);
+            DrawPicture(pic, pictures[at]);
             Line(new UiRect(r.X + 6, r.Bottom - 38, r.W - 12, 16), names[at], UiSkin.Text);
             Line(new UiRect(r.X + 6, r.Bottom - 23, r.W - 12, 16), tags[at], UiSkin.Dim);
-            if (showLocked) return;
             if (ranks[at] != null)
             {
                 int bw = TextWidth(ranks[at]) + 8;
@@ -273,19 +234,12 @@ namespace BrambleSong.UI
             HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), setup.Favorites.Contains((int)id), ZoneHeart, (int)id);
         }
 
-        /// <summary>곡 그림. 안 열린 곡은 그림이 단서를 흘리지 않게 그림 대신 자물쇠만 보여 준다.</summary>
-        public static void DrawPicture(UiRect r, string path, bool locked)
+        /// <summary>곡 그림. 다 읽히기 전에는 바탕 칸만 보인다.</summary>
+        public static void DrawPicture(UiRect r, string path)
         {
             var sr = MenuDraw.ToScreen(r);
             UiSkin.Fill(sr, UiSkin.RoleLock);
-            if (locked) StageGui.Lock(Mathf.Round(sr.center.x - 9 * MenuDraw.Scale), Mathf.Round(sr.center.y - 10 * MenuDraw.Scale), 3, UiSkin.RoleLockText);
-            else PictureCache.DrawCover(sr, PictureCache.Get(path), Color.white);
-        }
-
-        /// <summary>미리 듣는 동안 지금 듣는 곡 이름. 가사가 있는 곡은 이 줄(너비 300 이상)이 지금 부르는 가사 자리다(가사 표시는 따로 만드는 중).</summary>
-        protected override void DrawFootSide(UiRect r)
-        {
-            if (setup.Preview.IsPlaying(version)) Line(r, listening, UiSkin.Accent);
+            PictureCache.DrawCover(sr, PictureCache.Get(path), Color.white);
         }
 
         protected override void DrawSide(UiRect r)
@@ -295,18 +249,12 @@ namespace BrambleSong.UI
             int x = r.X, w = r.W, y = r.Y, versionH = (versions.Count + 1) / 2 * 25;
             // 그림 높이는 창 높이에 맞춰 줄인다: 언어 단추 두 줄이 붙어도 아래 단추까지 다 들어가게.
             int picH = Mathf.Min(170, r.H - 218 - versionH);
-            DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id), showLocked);
+            DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id));
             y += picH + 5;
             GladeGui.Big(new UiRect(x, y, w, 26), sideName, 20, UiSkin.Text);
             y += 26;
             Line(new UiRect(x, y, w, 16), sideTags, UiSkin.Dim, TextAnchor.MiddleLeft);
             y += 21;
-            if (showLocked)
-            {
-                GladeGui.Head(x, y, w, howTitle);
-                MenuDraw.Wrapped(new UiRect(x, y + 22, w, r.Bottom - y - 22), howText, UiSkin.Text);
-                return;
-            }
             for (int i = 0; i < versions.Count; i++)
                 ZoneButton(new UiRect(x + i % 2 * (w / 2 + 2), y + i / 2 * 25, w / 2 - 2, 22), versionLabels[i],
                     !BandSongVersions.IsOpen(setup.Save, versions[i]) ? StageGui.Look.Locked : versions[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneVersion, i);

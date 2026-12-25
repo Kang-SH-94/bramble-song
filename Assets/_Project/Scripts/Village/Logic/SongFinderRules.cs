@@ -10,13 +10,13 @@ namespace BrambleSong.Logic
 
     public enum SongSpeed { Slow = 0, Medium = 1, Fast = 2, VeryFast = 3 }
 
-    public enum SongGroup { All = 0, Favorite = 1, Recent = 2, NotCleared = 3, Locked = 4 }
+    public enum SongGroup { All = 0, Favorite = 1, Recent = 2, NotCleared = 3 }
 
     public enum SongOrder { Basic = 0, Name = 1, SlowFirst = 2 }
 
     public static class SongFinderRules
     {
-        public const int GroupCount = 5, OrderCount = 3;
+        public const int GroupCount = 4, OrderCount = 3;
         /// <summary>적어 두는 최근 곡 수.</summary>
         public const int RecentKeep = 8;
 
@@ -101,7 +101,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 보일 곡을 result에 담는다. words는 곡마다 찾을 말(이름·분위기·빠르기), names는 가나다순에 쓸 이름. 둘 다 BandSongBook.Order 차례.
-        /// 안 열린 곡은 "안 열린 곡" 묶음에만 나온다(목록이 못 치는 곡으로 어지럽지 않게).
+        /// 안 열린 곡은 어느 묶음에도, 글자로 찾아도 나오지 않는다(사용자 결정: 아직 안 열린 곡은 보여 주지 않는다).
         /// </summary>
         public static void Filter(SaveData save, List<int> favorites, List<int> recents, SongGroup group, SongOrder order,
             string query, string[][] words, string[] names, List<BandSongId> result)
@@ -110,8 +110,7 @@ namespace BrambleSong.Logic
             var all = BandSongBook.Order;
             for (int i = 0; i < all.Length; i++)
             {
-                bool open = BandSongBook.IsUnlocked(save, all[i]);
-                if (open == (group == SongGroup.Locked)) continue;
+                if (!BandSongBook.IsUnlocked(save, all[i])) continue;
                 if (group == SongGroup.Favorite && !favorites.Contains((int)all[i])) continue;
                 if (group == SongGroup.Recent && !recents.Contains((int)all[i])) continue;
                 if (group == SongGroup.NotCleared && IsCleared(save, all[i])) continue;

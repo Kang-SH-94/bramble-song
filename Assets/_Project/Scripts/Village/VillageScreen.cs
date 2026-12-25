@@ -224,6 +224,10 @@ namespace BrambleSong.Village
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) || d.Kind == DecorKind.Bush ? OrderStanding : OrderFlat);
             foreach (var d in VillageLayout.Props)
                 Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, VillageDecor.Blocks(d.Kind) ? OrderStanding : OrderFlat);
+            // 꽃밭·텃밭: 집 벽 앞과 이랑에 서 있는 것이라 사람처럼 발밑 높이로 앞뒤를 정한다(흙은 땅 그림에 구워져 있다).
+            foreach (var d in VillageGardens.Plants)
+                Place(VillageArt.DecorKey(d.Kind), d.X, d.Y, OrderStanding);
+            for (int i = 0; i < VillageGardens.Fences.Length; i += 4) PlaceGardenFence(i);
 
             // 울타리(마을·목장·두 길): 줄을 따라 1타일마다 땅에 박는다. 가로에 가까운 줄은 가로 그림, 세로에 가까운 줄은 세로 그림
             // (돌려 쓰지 않는다, 작업 규칙 10번). 마을 울타리는 비스듬히 굽어 조각이 계단처럼 이어진다(그림 재디자인 때 굽은 조각으로 바꾼다).
@@ -280,6 +284,15 @@ namespace BrambleSong.Village
                 if ((NeighborId)i == NeighborId.Soso) letter = NewLetterQuest(sr);
                 sr.gameObject.AddComponent<NeighborIdle>().Setup(((NeighborId)i).ToString().ToLowerInvariant(), !NewArtRules.NeighborsEnabled && (NeighborId)i == NeighborId.Soso, i * 0.37f);
             }
+        }
+
+        /// <summary>텃밭 앞 낮은 울타리 한 줄(가로). 1타일 조각을 잇고 오른쪽 끝에 기둥을 세운다.</summary>
+        private void PlaceGardenFence(int i)
+        {
+            float x0 = VillageGardens.Fences[i], y = VillageGardens.Fences[i + 1], x1 = VillageGardens.Fences[i + 2];
+            int pieces = Mathf.Max(1, Mathf.RoundToInt(x1 - x0));
+            for (int k = 0; k < pieces; k++) Place("village.fence", x0 + (x1 - x0) * (k + 0.5f) / pieces, y, OrderStanding);
+            Place("village.fence.post", x1, y, OrderStanding);
         }
 
         /// <summary>새 화풍 울타리 한 줄: 줄 기울기에 맞춰 그린 조각(기둥 + 가로대)을 잇고, 줄 끝에 기둥을 하나 더 세운다.</summary>

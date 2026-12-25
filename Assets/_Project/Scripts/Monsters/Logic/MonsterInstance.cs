@@ -19,7 +19,10 @@ namespace BrambleSong.Logic
         public int LastFedDay;
 
         /// <summary>다음 레벨까지 필요한 경험치.</summary>
-        public int ExpToNext { get { return Level * 20; } }
+        public int ExpToNext { get { return ExpFor(Level); } }
+
+        /// <summary>그 레벨에서 다음 레벨로 오르는 데 드는 경험치(경험치 막대도 이 값을 본다).</summary>
+        public static int ExpFor(int level) { return level * 20; }
 
         /// <summary>
         /// 경험치를 더하고 오른 레벨 수를 돌려준다.

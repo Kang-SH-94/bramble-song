@@ -123,7 +123,7 @@ namespace BrambleSong.Tests
         {
             foreach (var pair in LoadStrings())
             {
-                if (!pair.Key.StartsWith("gate.need.") || pair.Key == "gate.need.boulder" || pair.Key == "gate.need.boulder_push") continue;
+                if (!pair.Key.StartsWith("gate.need.") || pair.Key == "gate.need.boulder_push") continue;
                 for (int lang = 1; lang <= 4; lang++) StringAssert.DoesNotContain("{", pair.Value[lang], pair.Key);
             }
             StringAssert.DoesNotContain("{1}", LoadStrings()["gate.need.boulder_push"][1]);
