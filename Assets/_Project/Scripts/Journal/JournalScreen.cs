@@ -41,9 +41,10 @@ namespace BrambleSong
         private readonly List<string> cardTitles = new List<string>(), cardTodos = new List<string>();
         private readonly List<bool> cardNew = new List<bool>();
         private int tab, first;
+        private string pinnedId; // 화면 구석에 떠 있는 이야기 번호 글자. 없으면 null
         private bool pinnedHere, canReplay;
         private string replayText, actReplay;
-        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, newDoneText, pinText, emptyText;
+        private string title, tabGoing, tabDone, headTodo, headRumor, headPast, newText, newDoneText, pinText, pinnedText, emptyText;
         private string qTitle, qFrom, qTodo, qCount, qRumor;
         private string keyTab, keyPin, keyClose, actPick, actTab, actPin, actClose;
         private StoryInfo info;
@@ -112,7 +113,7 @@ namespace BrambleSong
             keyClose = GameInput.KeyLabel(GameInput.Cancel);
             actPick = Loc.Get("journal.key.pick");
             actTab = Loc.Get("journal.key.tab");
-            actPin = Loc.Get("journal.key.pin");
+            pinnedText = Loc.Get("journal.pinned");
             actClose = Loc.Get("journal.key.close");
             roundTitle = ResultFx.CanRound(title);
             BuildList();
@@ -162,8 +163,11 @@ namespace BrambleSong
         private void RefreshPin()
         {
             QuestStatus p;
-            pinnedHere = list.Count > 0 && StoryJournalRules.Pinned(save, pinBuffer, out p) && p.Id == list[Cursor.Index].Id;
-            pinText = Loc.Get(pinnedHere ? "journal.pinned" : "journal.pin");
+            pinnedId = StoryJournalRules.Pinned(save, pinBuffer, out p) ? p.Id : null;
+            pinnedHere = list.Count > 0 && pinnedId == list[Cursor.Index].Id;
+            // 단추와 키 안내에는 지금 상태가 아니라 누르면 일어날 일을 적는다(이미 떠 있는데 "화면에 띄움"이라 이상하다는 지적). 상태는 pinnedText와 목록의 핀이 알린다.
+            pinText = Loc.Get(pinnedHere ? "journal.unpin" : "journal.pin");
+            actPin = Loc.Get(pinnedHere ? "journal.key.unpin" : "journal.key.pin");
         }
 
         protected override void OnCursorMoved() { BuildDetail(); }
@@ -267,6 +271,7 @@ namespace BrambleSong
             var card = StoryJournalRules.Info(list[i].Id);
             UiParts.Icon(card.Icon, new Rect(r.x + 9 * s, r.y + 14 * s, 32 * s, 32 * s));
             float x = r.x + 50 * s, w = r.xMax - 12 * s - x;
+            if (list[i].Id == pinnedId) UiSkin.Icon(new Rect(r.x + 7 * s, r.y + 7 * s, 12 * s, 12 * s), UiIcon.Pin, UiSkin.Good); // 화면 구석에 떠 있는 이야기
             float badge = 0f;
             if (cardNew[i])
             {
@@ -295,6 +300,14 @@ namespace BrambleSong
             UiSkin.Label(new Rect(x, y, w, 24 * s), qTitle, qs, UiSkin.Text);
             y += 24 * s;
             UiSkin.Label(new Rect(x, y, w, 16 * s), qFrom, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Dim);
+            if (tab == 0 && pinnedHere)
+            {
+                // 떠 있다는 상태는 단추가 아니라 제목 아래 줄 오른쪽에 적는다(단추는 늘 같은 나무색). 단추 옆은 글이 긴 언어에서 "? ? ?" 줄과 겹친다.
+                var st = Hud.Style(11, TextAnchor.MiddleRight);
+                float tw = Hud.TextWidth(pinnedText, st) + 2 * s;
+                UiSkin.Icon(new Rect(x + w - tw - 15 * s, y + 2 * s, 12 * s, 12 * s), UiIcon.Pin, UiSkin.Good);
+                UiSkin.Label(new Rect(x + w - tw, y, tw, 16 * s), pinnedText, st, UiSkin.Good);
+            }
             y += 19 * s;
 
             float end = MenuDraw.ToScreen(PinRect).y - 4 * s;
@@ -347,11 +360,10 @@ namespace BrambleSong
 
             if (tab == 0 || canReplay)
             {
-                bool lit = tab == 0 && pinnedHere;
                 var pr = MenuDraw.ToScreen(PinRect);
                 bool hover = pr.Contains(Event.current.mousePosition);
-                if (!UiSkin.Plank(pr, s, lit ? UiPart.ButtonOn : hover ? UiPart.ButtonHover : UiPart.Button)) UiSkin.ThinFrame(pr, s, lit ? UiSkin.RoleGold : UiSkin.RoleWood);
-                UiSkin.Label(pr, canReplay ? replayText : pinText, Hud.Style(12, TextAnchor.MiddleCenter, true), lit ? UiSkin.RoleGoldInk : UiSkin.TextOnDark);
+                if (!UiSkin.Plank(pr, s, hover ? UiPart.ButtonHover : UiPart.Button)) UiSkin.ThinFrame(pr, s, UiSkin.RoleWood);
+                UiSkin.Label(pr, canReplay ? replayText : pinText, Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.TextOnDark);
             }
         }
 

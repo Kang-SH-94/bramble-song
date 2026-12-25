@@ -376,7 +376,7 @@ namespace BrambleSong.UI
             save.BandKeyPick = BandChart.KeyPicks[keyPick]; // 키 수는 난이도와 따로(BandConcert가 저장 값을 읽는다)
             save.BandNoteSpeed = noteSpeed;
             concert.AutoPlay = autoPlay;
-            playing = concert.BeginPractice(song, (BandDifficulty)difficulty, mods, 1, BandPractice.BarCount(s), false);
+            playing = concert.BeginPractice(song, (BandDifficulty)difficulty, mods, 0, BandPracticeRange.SecondsOf(s), false);
             if (!playing) { UiAudio.Play(UiSfx.Denied); return; }
             SongFinderRules.AddRecent(recents, song);
             TestMarks.Save(RecentKey, recents);

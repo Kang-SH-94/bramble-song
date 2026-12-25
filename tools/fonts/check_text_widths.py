@@ -51,12 +51,13 @@ RULES = [
     # 기록 탭
     ("band.weekly.title", 400), ("band.weekly.pick", 118), ("band.weekly.state_", 406), ("band.weekly.reward", 580), ("band.weekly.cond.", 580),
     ("band.records.title", 400), ("band.board.title", 400), ("band.board.empty", 580), ("band.board.score", 110), ("band.board.day", 120),
-    # 연습 탭: 반 칸 298(빠르기 버튼 셋 = 87, 반복 버튼 둘 = 135), 구간 칸 9개 = 61(표시 글은 두 칸 폭)
-    ("band.practice.help2", 600), ("band.practice.part_help", 580), ("band.practice.picked", 458),
-    ("band.practice.whole", 200), ("band.practice.speed_note", 278), ("band.practice.again_note", 278),
-    ("band.practice.again", 135), ("band.practice.once", 135), ("band.practice.from_mark", 120), ("band.practice.to_mark", 120),
-    ("band.practice.only_mark", 120), ("band.practice.calib_hint", 300), ("band.practice.calib_button", 200), ("band.practice.start", 187),
-    ("band.practice.step_", 250),
+    # 연습 탭(PracticeSection): 칸 제목 셋(반쪽 칸 296, 노트 속도 칸 145), 곡 막대 아래 단추 한 줄, 옮기기 줄 이름 50, 아래 키 안내
+    ("band.practice.step_song", 200), ("band.practice.step_part", 300), ("band.practice.step_speed", 145), ("band.practice.step_after", 280),
+    ("band.practice.listen", 90), ("band.practice.from_mark", 60), ("band.practice.to_mark", 60), ("band.practice.whole", 90),
+    ("band.practice.length", 200), ("band.practice.bar_help", multi(2, 585)), ("band.practice.no_notes", 585), ("band.practice.loading", 585),
+    ("band.practice.from", 50), ("band.practice.to", 50),
+    ("band.practice.again", 110), ("band.practice.once", 110), ("band.practice.calib_button", 90), ("band.practice.start", 150),
+    ("band.practice.key_", 105),
     # 꾸미기 탭: 파트 줄 588(이름 70 · 누가 246 · 음색 버튼 120 · 오른쪽 스위치 120). 빠르기 버튼 다섯 = 약 114, 이름 뒤 " 150%" 자리를 빼서 72
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
     ("band.tone.", 116), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),

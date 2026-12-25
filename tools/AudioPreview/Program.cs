@@ -8,6 +8,49 @@ using BrambleSong.Logic.Sound;
 
 public static class Program
 {
+    private static int WriteWaves(string samples)
+    {
+        string repo = Path.GetFullPath(Path.Combine(samples, ".."));
+        var scores = new List<BrambleSong.Logic.BandScore>(BrambleSong.Logic.BandScoreBook.All());
+        var lines = new string[scores.Count];
+        System.Threading.Tasks.Parallel.For(0, scores.Count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 3 }, i =>
+        {
+            var sc = scores[i];
+            // 길이는 게임이 쓰는 곡 길이(언어 버전도 저마다 곡 표가 있다)
+            BrambleSong.Logic.BandSong song = null;
+            foreach (BrambleSong.Logic.BandSongId id in Enum.GetValues(typeof(BrambleSong.Logic.BandSongId)))
+                if (ReferenceEquals(BrambleSong.Logic.BandScoreBook.Get(id), sc)) song = BrambleSong.Logic.BandSongBook.Get(id);
+            double seconds = BrambleSong.Logic.BandPracticeRange.SecondsOf(song);
+            float[] data;
+            int channels, rate;
+            if (sc.IsRecording) { data = Decode(Path.Combine(repo, "SongRecordings", sc.RecordingFile)); channels = 1; rate = 22050; }
+            else { var full = Mixer.Render(sc.Song); data = full.Samples; channels = full.Channels; rate = SoundMath.SampleRate; }
+            lines[i] = sc.Id + "\t" + BrambleSong.Logic.SongWave.Encode(BrambleSong.Logic.SongWave.Measure(data, channels, rate, seconds));
+            Console.WriteLine($"{sc.Id}\t곡 {seconds:0.0}초\t소리 {data.Length / channels / (double)rate:0.0}초");
+        });
+        string path = Path.Combine(repo, "Assets/_Project/Art/Songs/Resources/SongWaves.txt");
+        File.WriteAllText(path, string.Join("\n", lines) + "\n");
+        Console.WriteLine(path);
+        return 0;
+    }
+
+    /// <summary>녹음 파일을 ffmpeg로 풀어 한 줄기 소리로 읽는다.</summary>
+    private static float[] Decode(string file)
+    {
+        var info = new ProcessStartInfo("ffmpeg") { RedirectStandardOutput = true, RedirectStandardError = false };
+        foreach (var a in new[] { "-v", "error", "-i", file, "-ac", "1", "-ar", "22050", "-f", "f32le", "-" }) info.ArgumentList.Add(a);
+        using (var p = Process.Start(info))
+        using (var ms = new MemoryStream())
+        {
+            p.StandardOutput.BaseStream.CopyTo(ms);
+            p.WaitForExit();
+            if (p.ExitCode != 0 || ms.Length == 0) throw new Exception("소리를 못 읽었어요: " + file);
+            var data = new float[ms.Length / 4];
+            Buffer.BlockCopy(ms.GetBuffer(), 0, data, 0, data.Length * 4);
+            return data;
+        }
+    }
+
     public static int Main(string[] args)
     {
         string outDir = args.Length > 0 ? args[0] : "audio-preview";
@@ -17,6 +60,8 @@ public static class Program
         string samples = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../SoundSamples"));
         if (!Directory.Exists(samples)) samples = Path.GetFullPath("SoundSamples");
         Console.WriteLine("녹음 " + SampleLibrary.LoadFolder(samples) + "개: " + samples);
+        // 연습 탭 곡 막대에 그릴 소리 크기 표. 사용법: dotnet run --project tools/AudioPreview -- . waves  (저장소 폴더에서. 새 곡을 넣거나 곡을 바꾸면 다시 돌린다)
+        if (filter == "waves") return WriteWaves(samples);
         var total = Stopwatch.StartNew();
         foreach (var entry in SoundBank.All())
         {
