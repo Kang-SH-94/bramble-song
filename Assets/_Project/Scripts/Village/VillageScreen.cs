@@ -180,7 +180,8 @@ namespace BrambleSong.Village
             else if (ctx.Save.Ranch.Count == 0)
                 Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 라비를 달래 데려와요"));
             int newSongs = SongRules.PendingCraftCount(ctx.Save);
-            if (newSongs > 0)
+            // 마을 안내(VillageGuideRules)가 공방으로 이끄는 동안에는 같은 말을 알림으로 또 띄우지 않는다(한 번에 하나만).
+            if (newSongs > 0 && !(BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone) && !BrambleSong.Guide.Tutorial.Flow.GuideRunning)
                 Toast(ctx.Save.LevelOf(BuildingId.Workshop) > 0
                     ? VillageText.Format("village.toast.new_song", "서식지에서 들은 새 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요", newSongs)
                     : VillageText.Format("village.toast.new_song_build", "새 가락 {0}개를 들었어요. 악기 공방을 지으면 악보로 만들 수 있어요", newSongs));
@@ -1105,6 +1106,7 @@ namespace BrambleSong.Village
                 // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지). 이웃 얼굴과 느낌표 위로 비킨다.
                 people.Refresh(root.View, s, questMarks);
                 VillagePlotSigns.Draw(root.View, s, plotSignTexts, signTops, people);
+                DrawGuideMarker(root, s);
             }
 
             if (currentToast != null && (ambientLight == null || !ambientLight.TransitionPlaying))
@@ -1115,6 +1117,38 @@ namespace BrambleSong.Village
                 Hud.Box(tr, 0.9f);
                 Hud.Label(tr, currentToast, st);
             }
+        }
+
+        /// <summary>마을로 돌아온 뒤 안내가 가리키는 곳(목장·공방·출구·오두막)을 방향 표시로 보여 준다.</summary>
+        private void DrawGuideMarker(GameRoot root, float s)
+        {
+            if (!BrambleSong.Guide.Tutorial.Enabled) return;
+            var target = VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            if (target == VillageGuideTarget.None) return;
+            Vector2 at;
+            string label;
+            float lift = 0;
+            if (target == VillageGuideTarget.Exit)
+            {
+                // 출구 표지(VillageExitMarker)가 화면 안에서는 이미 화살표로 가리킨다. 그 표지 위에 겹치지 않게 띄운다.
+                at = new Vector2(VillageLayout.Exit.CenterX, VillageLayout.Exit.YMax + 1.6f);
+                label = exitMarkerText;
+                lift = 26 * s;
+            }
+            else
+            {
+                var spot = target == VillageGuideTarget.Ranch ? VillageSpot.Ranch : target == VillageGuideTarget.Workshop ? VillageSpot.Workshop : VillageSpot.Cabin;
+                var foot = VillageLayout.Footprint(spot);
+                float top = signTops[(int)spot];
+                at = new Vector2(foot.CenterX, float.IsNaN(top) ? foot.YMax : top);
+                label = target == VillageGuideTarget.Cabin ? VillageText.Get("village.cabin.name", "오두막")
+                    : VillageText.BuildingName(target == VillageGuideTarget.Ranch ? BuildingId.Ranch : BuildingId.Workshop);
+                if (plotSignTexts[(int)spot] != null) lift = 26 * s; // 건물 위 이름표를 덮지 않게
+            }
+            Vector2 p = walker.transform.position;
+            float hx, hy;
+            VillageGuideRules.Heading(p.x, at.x, at.y, out hx, out hy);
+            WayMarker.Draw(root.View, s, at, new Vector2(hx, hy), p, label, lift);
         }
 
         private readonly NextGoalHud nextGoal = new NextGoalHud();

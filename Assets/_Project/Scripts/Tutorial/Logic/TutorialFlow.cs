@@ -113,6 +113,8 @@ namespace BrambleSong.Logic
         public TutorialOnce Seen = TutorialOnce.None;
         /// <summary>서식지에서 이미 동료가 생겼다. 마을로 돌아와도 "동료 고르기" 단계를 건너뛴다(옛 저장은 false).</summary>
         public bool CompanionJoined;
+        /// <summary>마을로 돌아온 뒤 안내(VillageGuideRules): 0 시작 전, 1 하는 중, 2 끝남. 옛 저장은 0이라 다음에 마을에 올 때 정한다.</summary>
+        public int VillageGuide;
     }
 
     public sealed class TutorialFlow
@@ -312,6 +314,32 @@ namespace BrambleSong.Logic
             return false;
         }
 
+        /// <summary>마을로 돌아온 뒤 안내가 켜져 있는지(순서 단계를 다 마친 뒤에만).</summary>
+        public bool GuideRunning { get { return IsDone && Data.VillageGuide == VillageGuideRules.Running; } }
+
+        /// <summary>마을로 돌아온 뒤 안내를 시작하거나 끝낸다. 화면이 바뀔 때 부른다. 바뀌었으면 true.</summary>
+        public bool UpdateGuide(TutorialScreen screen, SaveData save)
+        {
+            if (!IsDone || save == null) return false;
+            if (Data.VillageGuide == VillageGuideRules.NotStarted && screen == TutorialScreen.Village)
+            {
+                Data.VillageGuide = VillageGuideRules.StartState(save);
+                return true;
+            }
+            // 할 일을 다 하고 마을을 나섰다.
+            if (GuideRunning && (screen == TutorialScreen.Map || screen == TutorialScreen.Habitat) && GuideStep(save) == VillageGuideStep.GoOut)
+            {
+                Data.VillageGuide = VillageGuideRules.Finished;
+                return true;
+            }
+            return false;
+        }
+
+        public VillageGuideStep GuideStep(SaveData save)
+        {
+            return GuideRunning && save != null ? VillageGuideRules.StepOf(save, HasSeen(TutorialOnce.RanchIntro)) : VillageGuideStep.None;
+        }
+
         /// <summary>
         /// 놀이 중 시간이 흘렀다. moving = 이동 키를 누르고 있음, sneaking = 살금살금 키도 같이 누름.
         /// 걷기·살금살금 단계는 실제로 그만큼 해 보면 끝난다 (글을 읽기만 해서는 안 끝남).
@@ -422,6 +450,7 @@ namespace BrambleSong.Logic
         public void Skip()
         {
             pendingCard = TutorialOnce.None;
+            Data.VillageGuide = VillageGuideRules.Finished; // 건너뛴 사람에게는 마을 안내도 나오지 않는다
             JumpTo(TutorialStage.Done);
         }
 

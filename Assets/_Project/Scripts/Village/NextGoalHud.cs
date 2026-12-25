@@ -19,7 +19,7 @@ namespace BrambleSong.Village
         /// <summary>칸을 그리고 아래 끝 y를 돌려준다. 보여 줄 목표가 없으면 그리지 않고 y 그대로.</summary>
         public float Draw(float x, float y, float s, SaveData save)
         {
-            bool tutorialRunning = Tutorial.Enabled && !Tutorial.Flow.IsDone;
+            bool tutorialRunning = Tutorial.Enabled && (!Tutorial.Flow.IsDone || Tutorial.Flow.GuideRunning);
             var g = NextGoalRules.Pick(save, tutorialRunning);
             if (g.Kind == NextGoalKind.None) return y;
             if (!built || !g.SameAs(shown) || lang != BrambleSong.Localization.Loc.Current) Build(g);
