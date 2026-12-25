@@ -18,6 +18,8 @@ namespace BrambleSong.Logic
         public string Id;
         /// <summary>번역표 키(화면에 보이는 가락 이름).</summary>
         public string NameKey;
+        /// <summary>효과를 쉬운 말로 적은 번역표 키. 가락을 고를 때 한 줄로 보여 준다. 효과가 없는 가락이면 null.</summary>
+        public string EffectKey;
         /// <summary>소리 키(되풀이 곡).</summary>
         public string SoundKey;
         /// <summary>다가오는 빠르기 배율.</summary>
@@ -88,10 +90,30 @@ namespace BrambleSong.Logic
         public static double SoundSpeed(MonsterSpec spec, int version) { return LikedVersion(spec) == version ? 1 : OtherSoundSpeed; }
 
         /// <summary>
-        /// 부름 곡 표. 수노 부름 곡이 나오면 여기에 줄을 더한다(코드로 만든 곡은 넣지 않는다, 사용자 결정 12-22).
-        /// 그때까지는 녹음곡 "마을 축제" 되풀이판을 쓴다.
+        /// 부름 곡 표. 수노 부름 곡이 나오면 여기에 줄을 더한다(코드로 만든 곡은 넣지 않는다).
+        /// 나무 피리는 자기 가락 셋이 있고, 아직 가락이 없는 소리는 녹음곡 "마을 축제" 되풀이판을 쓴다
+        /// (전자 피리를 들었는데 나무 피리 소리가 나면 이상해서 나무 가락을 같이 쓰지 않는다).
         /// </summary>
-        public static CallSong[] SongsFor(Instrument instrument, int version) { return AnyInstrument; }
+        public static CallSong[] SongsFor(Instrument instrument, int version)
+        {
+            return instrument == Instrument.Flute && version == InstrumentVersionRules.Wood ? WoodFlute : AnyInstrument;
+        }
+
+        // 빠르기·쉬는 때·봐주는 시간을 하나씩만 두드러지게 둔다: 그래야 한 줄 설명(EffectKey)이 그대로 맞는다.
+        private static readonly CallSong[] WoodFlute =
+        {
+            new CallSong { Id = "flute_warm", NameKey = "call.song.flute_warm", EffectKey = "call.effect.flute_warm", SoundKey = Sound.SoundKeys.CallFluteWarm, Speed = 0.75, Rest = 1.7 },
+            new CallSong { Id = "flute_bouncy", NameKey = "call.song.flute_bouncy", EffectKey = "call.effect.flute_bouncy", SoundKey = Sound.SoundKeys.CallFluteBouncy, Speed = 1.5, Rest = 0.75 },
+            new CallSong { Id = "flute_night", NameKey = "call.song.flute_night", EffectKey = "call.effect.flute_night", SoundKey = Sound.SoundKeys.CallFluteNight, Grace = 0.95 },
+        };
+
+        /// <summary>부름 가락 전용 녹음(소리 키, SongRecordings 파일). SoundBank가 등록한다.</summary>
+        public static readonly string[,] Recordings =
+        {
+            { Sound.SoundKeys.CallFluteWarm, "call_flute_warm.ogg" },
+            { Sound.SoundKeys.CallFluteBouncy, "call_flute_bouncy.ogg" },
+            { Sound.SoundKeys.CallFluteNight, "call_flute_night.ogg" },
+        };
 
         private static readonly CallSong[] AnyInstrument = { new CallSong { Id = "festival", NameKey = "call.song.festival", SoundKey = Sound.SoundKeys.MusicVillage } };
 

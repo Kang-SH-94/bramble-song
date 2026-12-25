@@ -44,7 +44,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 41;
+        public const int Version = 42;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -77,6 +77,8 @@ namespace BrambleSong.Logic.Sound
                 if (score.IsRecording) yield return new SoundRecording { Key = score.StemKeys[0], File = score.RecordingFile, Category = score.FineSound ? SoundCategory.BandRecordingFine : SoundCategory.BandRecording };
             if (BrambleSong.Logic.BandScoreBook.UseRecordedSongs)
                 yield return new SoundRecording { Key = SoundKeys.MusicVillage, File = BrambleSong.Logic.BandScoreBook.VillageLoopFile, Category = SoundCategory.Music };
+            var calls = BrambleSong.Logic.CallRules.Recordings;
+            for (int i = 0; i < calls.GetLength(0); i++) yield return new SoundRecording { Key = calls[i, 0], File = calls[i, 1], Category = SoundCategory.Music };
         }
 
         /// <summary>Resources 안의 폴더 이름. Resources.Load(ResourceFolder + "/" + FileName(key)).</summary>

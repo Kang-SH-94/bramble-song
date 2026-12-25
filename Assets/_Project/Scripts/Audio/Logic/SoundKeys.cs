@@ -27,6 +27,8 @@ namespace BrambleSong.Logic.Sound
             if (totalBuildingLevels <= 9) return MusicVillage;
             return MusicVillageFull;
         }
+        // 숨은 라비를 부르는 가락(나무 피리). 되풀이 곡이라 배경음악과 같은 종류다.
+        public const string CallFluteWarm = "music.call.flute.warm", CallFluteBouncy = "music.call.flute.bouncy", CallFluteNight = "music.call.flute.night";
         public const string MusicMap = "music.map";           // 서식지 지도
         public const string MusicGlade = "music.glade";       // 숲속 빈터
         public const string MusicSpring = "music.spring";     // 샘가
