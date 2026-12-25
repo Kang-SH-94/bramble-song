@@ -40,6 +40,8 @@ namespace BrambleSong
             };
         }
 
+        private void OnDestroy() { CalmHud.CloseScene(ctrl); } // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+
         private void OnGUI()
         {
             GUI.depth = GuiOrder.Hud; // 세계 화면 위, 메뉴 아래. return보다 먼저 정한다 (GuiOrder 설명 참고).
@@ -69,6 +71,8 @@ namespace BrambleSong
                 return;
             }
 
+            // 새 테이밍창은 풍경 그림이 화면을 가득 덮는다: 다른 칸보다 먼저 그리고, 세계에 붙은 표시는 그동안 쉰다.
+            bool covered = CalmHud.DrawSceneBack(ctrl, area, s);
             avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
@@ -86,9 +90,9 @@ namespace BrambleSong
             }
             DrawMusicPlayer(root, area, s);
             DrawAlert(area, s);
-            DrawFierceBar(root, s);
-            DrawCompanionBars(root, s);
-            DrawPrompt(root, s);
+            if (!covered) DrawFierceBar(root, s);
+            if (!covered) DrawCompanionBars(root, s);
+            if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
@@ -101,8 +105,8 @@ namespace BrambleSong
             if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
-            if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv);
-            DrawDuet(root, s);
+            if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv);
+            if (!covered) DrawDuet(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
