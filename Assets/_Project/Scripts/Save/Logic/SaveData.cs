@@ -317,9 +317,11 @@ namespace BrambleSong.Logic
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>
         public BandWeeklyData BandWeekly;
-        /// <summary>연습실 구간(마디, 1부터)·반복.</summary>
-        public int BandPracticeFrom = 1;
-        public int BandPracticeTo = 2;
+        /// <summary>연습할 부분(0.1초 칸)과 그 부분을 고른 곡(−1 = 아직 없음). 다른 곡이면 곡 전체로 시작한다(BandPracticeRange). 예전 마디 칸은 쓰지 않는다.</summary>
+        public int BandPracticeSong = -1;
+        public int BandPracticeFromTenths;
+        public int BandPracticeToTenths;
+        /// <summary>연습을 다 치고 나면 처음부터 다시 할지.</summary>
         public bool BandPracticeLoop = true;
         /// <summary>내 공연 순위표(LocalBandLeaderboard, 곡 × 난이도마다 상위 5개). 덧붙임 칸.</summary>
         public List<BandBoardEntry> BandBoard = new List<BandBoardEntry>();

@@ -29,9 +29,8 @@ namespace BrambleSong.Village
 
         /// <summary>
         /// 제목 붙은 칸: 판보다 어두운 바탕 + 선, 위에 그 구역 색 띠, 제목은 위 선에 걸친 이름표(구역 색 글 + 왼쪽 색 막대).
-        /// step이 1 이상이면 제목 앞에 번호 칸(차례대로 하는 일, 연습 탭)을 단다.
         /// </summary>
-        public static void Section(Rect r, string title, Color accent, string iconKey = null, int step = 0, string stepText = null)
+        public static void Section(Rect r, string title, Color accent, string iconKey = null)
         {
             float s = S;
             HudZones.Mark(r);
@@ -43,7 +42,7 @@ namespace BrambleSong.Village
             }
             if (string.IsNullOrEmpty(title)) return;
             float th = 14 * s;
-            float tw = VillageGui.TextWidth(title) + (iconKey != null ? 14 * s : 0) + (step > 0 ? 14 * s : 0);
+            float tw = VillageGui.TextWidth(title) + (iconKey != null ? 14 * s : 0);
             var plate = new Rect(r.x + 8 * s, r.y - th / 2, tw + 12 * s, th);
             HudZones.BeginAllowEdge(); // 칸 제목은 일부러 윗테에 걸쳐 그린다
             if (Repaint)
@@ -52,13 +51,6 @@ namespace BrambleSong.Village
                 Hud.Fill(new Rect(plate.x, plate.y, 2 * s, plate.height), accent);
             }
             float x = plate.x + 6 * s;
-            if (step > 0)
-            {
-                var b = new Rect(x, plate.y + s, 12 * s, 12 * s);
-                if (Repaint) Hud.Fill(b, accent);
-                VillageGui.Label(b, stepText, VillageGui.BodySize, TextAnchor.MiddleCenter, true, UiSkin.RoleGoldInk);
-                x += 14 * s;
-            }
             if (iconKey != null)
             {
                 VillageGui.Icon(new Rect(x, plate.y + s, 12 * s, 12 * s), iconKey, 1);
@@ -96,33 +88,6 @@ namespace BrambleSong.Village
             float cx = Mathf.Round(r.center.x), cy = r.y + 22 * s;
             Hud.Fill(new Rect(cx - 6 * s, cy - s, 12 * s, 2 * s), UiSkin.Line);
             Hud.Fill(new Rect(cx - s, cy - 6 * s, 2 * s, 12 * s), UiSkin.Line);
-        }
-
-        /// <summary>
-        /// 연습 구간 칸(곡을 마디로 나눈 한 칸): 고른 구간 안이면 파랑, 밖이면 나무색. 칸 안에 작은 음표 무늬 + 오른쪽 위 번호.
-        /// 눌리면 true.
-        /// </summary>
-        public static bool BarCell(Rect r, string number, bool inRange)
-        {
-            HudZones.CheckInside(r, number);
-            if (Repaint)
-            {
-                float s = S;
-                if (inRange) Bevel(r, Hover(r, true) ? UiSkin.Lighten(UiSkin.RoleRange, 0.1f) : UiSkin.RoleRange, UiSkin.Lighten(UiSkin.RoleRange, 0.25f), UiSkin.Darken(UiSkin.RoleRange, 0.4f));
-                else Bevel(r, Hover(r, true) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
-                Color note = inRange ? UiSkin.Lighten(UiSkin.RoleRange, 0.5f) : UiSkin.Darken(UiSkin.RoleWood, 0.25f);
-                // 음표 셋(머리 3×3 + 꼬리 1×11), 칸이 좁으면 들어가는 만큼만
-                for (int k = 0; k < 3; k++)
-                {
-                    float nx = r.x + (6 + k * 10) * s;
-                    if (nx + 4 * s > r.xMax - 12 * s) break;
-                    float ny = r.y + (18 - (k % 2) * 4) * s;
-                    Hud.Fill(new Rect(nx, ny, 3 * s, 3 * s), note);
-                    Hud.Fill(new Rect(nx + 2 * s, ny - 10 * s, s, 11 * s), note);
-                }
-                VillageGui.Label(new Rect(r.x, r.y + 2 * s, r.width - 4 * s, 12 * s), number, VillageGui.BodySize, TextAnchor.MiddleRight, false, UiSkin.InkOn(inRange ? UiSkin.RoleRange : UiSkin.RoleWood));
-            }
-            return Click(r, true);
         }
 
         /// <summary>가로 구분선(칸 안 묶음 사이).</summary>
@@ -184,6 +149,19 @@ namespace BrambleSong.Village
                 else TwoLines(r, label, sub, tc, sc);
             }
             return Click(r, on);
+        }
+
+        /// <summary>글자가 서너 개인 작은 단추(-0.1 · +0.5). 못 박힌 판자 그림은 좁은 칸에서 못이 글을 가려 못 읽는다. 그래서 무늬 없는 나무색 칸으로 그린다.</summary>
+        public static bool Small(Rect r, string label, bool enabled)
+        {
+            HudZones.CheckInside(r, label);
+            if (Repaint)
+            {
+                if (enabled) Bevel(r, Hover(r, true) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
+                else Card(r, UiSkin.SectionFill, UiSkin.Line);
+                VillageGui.Label(r, label, VillageGui.BodySize, TextAnchor.MiddleCenter, false, enabled ? UiSkin.InkOn(UiSkin.RoleWood) : UiSkin.Dim);
+            }
+            return Click(r, enabled);
         }
 
         private static void TwoLines(Rect r, string label, string sub, Color tc, Color sc)
