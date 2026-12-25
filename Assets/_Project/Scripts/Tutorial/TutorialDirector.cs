@@ -164,6 +164,8 @@ namespace BrambleSong.Guide
         {
             bool habitat = screen == TutorialScreen.Habitat;
             if (!habitat && screen != TutorialScreen.Village) return default(TutorialPrompt);
+            // 건물 창·아침 소식이 떠 있으면 쉰다: 아래쪽 자리가 창 안의 단추(목장 "일 맡기기"의 짓기)를 덮는다. 창은 그 안의 설명으로 충분하다.
+            if (!habitat && BrambleSong.Village.VillageScreen.IsPanelOpen) return default(TutorialPrompt);
             if (habitat && BrambleSong.Audio.AudioService.InCalmFocus) return default(TutorialPrompt);
             var step = flow.GuideStep(root.Save);
             string key = VillageGuideRules.TextKey(step, root.Day.IsOver, habitat);

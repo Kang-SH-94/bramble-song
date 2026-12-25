@@ -313,7 +313,7 @@ namespace BrambleSong
         /// <summary>오른쪽 끝을 맞춘 금빛 표. 아래 끝 y를 돌려준다.</summary>
         private static float Badge(float right, float y, string text, float s)
         {
-            return Badge(right, y, text, s, UiSkin.Accent);
+            return Badge(right, y, text, s, UiSkin.AccentFill);
         }
 
         /// <summary>오른쪽 끝을 맞춘 색 표(루미는 민트). 밝은 칸이라 글씨는 어두운 KeyText.</summary>
