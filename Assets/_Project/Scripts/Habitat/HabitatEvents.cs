@@ -798,8 +798,8 @@ namespace BrambleSong
 
         // ---------- 글자 화면 ----------
 
-        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다.</summary>
-        public void DrawGui(HabitatController ctrl, GameRoot root, float s)
+        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다. levelChip: 이번 프레임의 목동 레벨 칸(없으면 빈 칸).</summary>
+        public void DrawGui(HabitatController ctrl, GameRoot root, float s, Rect levelChip)
         {
             if (Plan.Kind == HabitatEventKind.LostOne)
             {
@@ -824,6 +824,7 @@ namespace BrambleSong
             float h = pad + head + cell + pad;
             // 튜토리얼 안내(위 가운데)가 떠 있으면 그 아래로 비킨다. 안내가 돌 가락 칸을 덮었다(사용자 지적).
             float top = PlayFeedbackRules.TopGuideY(area.y + StoneGuideTopGap * s, BrambleSong.Guide.TutorialDirector.HintBottomGui, 4 * s);
+            top = PlayFeedbackRules.BelowTopLeftChip(top, area.center.x - w / 2, levelChip.xMax, levelChip.yMax, 4 * s);
             var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(top), w, h);
             Hud.Box(box, 0.8f);
             Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
@@ -844,7 +845,7 @@ namespace BrambleSong
                 if (!wrong && Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
                 // 밝은 칸(금빛·초록·빨강) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
-                keyStyle.normal.textColor = c.grayscale > 0.45f ? StoneKeyDark : keyColor;
+                keyStyle.normal.textColor = c.grayscale > 0.45f ? StoneKeyDark : UiSkin.TextOnDark; // 종이 바탕 기본 글씨는 어두워서 어두운 칸에서는 안 보인다
                 if (wrong && i == StoneWrongIndex) Hud.Label(r, PhraseKeyLabel(StoneWrongKind), keyStyle);
                 else if (shown) Hud.Label(r, PhraseKeyLabel(Plan.Phrase[i]), keyStyle);
             }

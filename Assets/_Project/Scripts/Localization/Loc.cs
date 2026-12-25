@@ -79,7 +79,7 @@ namespace BrambleSong.Localization
         /// <summary>{0} 자리에 값을 넣은 글자. 새 문자열을 만드므로 값이 바뀔 때만 부른다.</summary>
         public static string Format(string key, params object[] args)
         {
-            return Table.Format(key, Current, args);
+            return KoreanParticles.Resolve(Table.Format(key, Current, args));
         }
 
         /// <summary>다른 언어의 글자 (언어 고르기 목록에서 각 언어 이름을 그 언어로 보여 줄 때).</summary>

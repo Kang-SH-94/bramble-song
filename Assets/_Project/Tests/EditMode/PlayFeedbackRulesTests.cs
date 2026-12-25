@@ -25,5 +25,15 @@ namespace BrambleSong.Tests
             // 안내가 원래 자리보다 위에서 끝나면 그대로.
             Assert.AreEqual(50f, PlayFeedbackRules.TopGuideY(50f, 20f, 8f));
         }
+
+        [Test]
+        public void StoneGuideMovesBelowTheLevelChipOnlyWhenItWouldCoverIt()
+        {
+            // 16:9(1920)에서 따라 부르기 칸(왼쪽 끝 785)이 목동 레벨 칸(오른쪽 끝 889, 아래 끝 70)을 덮던 버그.
+            Assert.AreEqual(78f, PlayFeedbackRules.BelowTopLeftChip(16f, 785f, 889f, 70f, 8f));
+            Assert.AreEqual(16f, PlayFeedbackRules.BelowTopLeftChip(16f, 1105f, 889f, 70f, 8f), "넓은 화면에서는 걸리지 않으니 그대로");
+            Assert.AreEqual(108f, PlayFeedbackRules.BelowTopLeftChip(108f, 785f, 889f, 70f, 8f), "이미 아래면 그대로");
+            Assert.AreEqual(16f, PlayFeedbackRules.BelowTopLeftChip(16f, 785f, 0f, 0f, 8f), "레벨 칸이 없으면 그대로");
+        }
     }
 }

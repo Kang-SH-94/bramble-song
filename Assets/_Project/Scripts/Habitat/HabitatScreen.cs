@@ -78,9 +78,10 @@ namespace BrambleSong
             // 위쪽 고정 칸(왼쪽 위 정보·레벨 칸·오른쪽 위 경계 칸)도 비킬 칸으로 적는다: 화면 위쪽 덤불의 알림 말풍선이 이 칸들을 덮었다(12-17 일지 "화면겹침").
             if (ctrl.Phase == HabitatPhase.Explore) TopLeftBottom = storyLine.Draw(area.x + 8 * s, TopLeftBottom + 4 * s, s, root.Save); // 고른 이야기 한 줄
             avoid.Reserve(area.x + 8 * s, area.y + 8 * s, TopLeftRight - area.x - 8 * s, TopLeftBottom - area.y - 8 * s);
+            var lv = default(Rect);
             if (ctrl.Phase == HabitatPhase.Explore)
             {
-                var lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
+                lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
                 avoid.Reserve(lv.x, lv.y, lv.width, lv.height);
             }
             DrawMusicPlayer(root, area, s);
@@ -100,7 +101,7 @@ namespace BrambleSong
             if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
-            if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s);
+            if (ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv);
             DrawDuet(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
@@ -755,7 +756,7 @@ namespace BrambleSong
                 // 밝은 칸(금빛·초록) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
                 var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
                 var tc = st.normal.textColor;
-                if (c.grayscale > 0.45f) st.normal.textColor = HabitatEvents.StoneKeyDark;
+                st.normal.textColor = c.grayscale > 0.45f ? HabitatEvents.StoneKeyDark : UiSkin.TextOnDark; // 기본 글씨는 어두워서 어두운 칸에서는 안 보인다
                 Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), st);
                 st.normal.textColor = tc;
             }
