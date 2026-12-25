@@ -111,8 +111,9 @@ action.rhythm7	차곡차곡 오르는 가락 (8키)	Climbing tune (8 keys)	一�
 action.rhythm8	숨 고르는 긴 음 (8키)	Long resting note (8 keys)	息をととのえる長い音 (8キー)	舒缓长音（8键）
 action.switch_instrument	악기 바꾸기 / 도감	Switch instrument / Dex	楽器切替 / 図鑑	切换乐器 / 图鉴
 action.interact	살피기·줍기·테이밍	Search / pick up / tame	調べる・拾う・テイム	查看/拾取/驯服
-action.cheer	응원	Cheer	応援	加油
+action.cheer	응원·라비 부르기	Cheer / Call Labi	応援・ラビを呼ぶ	加油/呼唤拉比
 action.instrument	악기 꺼내기·넣기	Instrument out / away	楽器を出す・しまう	拿出/收起乐器
+action.call_song	부름 가락 바꾸기	Change call tune	呼び歌を替える	更换呼唤旋律
 action.pause	일시정지	Pause	ポーズ	暂停
 action.confirm	고르기	Select	決定	确定
 action.cancel	뒤로	Back	戻る	返回
@@ -286,6 +287,7 @@ tutorial.sneak	누른 채 걸으면 살금살금. 발소리가 작아 라비가 
 tutorial.calm	라비가 몸짓으로 부르면 다음 마디에 같은 몸짓 키로 대답해요	When the Labi gestures, answer with the same keys next bar	ラビの仕草に、次の小節で同じキーでこたえて	拉比做动作后，下一小节用同样的键回应
 tutorial.find_bush	흔들리는 덤불 곁에서 악기 꺼내기	Take out your instrument by a rustling bush	揺れる茂みのそばで楽器を出す	在晃动的草丛旁拿出乐器
 tutorial.probe	가락 키로 불어 들려줘요. 반응이 없으면 [{0}]로 악기를 바꿔요	Play phrases with the rhythm keys. No reaction? Switch instruments with [{0}]	調べキーで奏でよう。反応がなければ[{0}]で楽器を替えよう	用旋律键演奏。没有反应就按 [{0}] 换乐器
+tutorial.call	누르고 있으면 다가와요. 느낌표가 뜨면 떼요. 악기는 [{0}]로 바꿔요	Hold to call it closer. Let go at the "!". Switch instruments with [{0}]	押し続けると近づくよ。「！」が出たら離そう。楽器は[{0}]で替える	按住它就会靠近。出现感叹号就松开。按 [{0}] 换乐器
 tutorial.find_stone	노래하는 돌을 찾아 가락을 따라 불어요	Find the singing stone and play its tune back	歌う石を探して、旋律をまねして吹こう	找到会唱歌的石头，跟着吹它的旋律
 tutorial.return_home	아래쪽 출구로 나가 마을로 돌아가요	Head out the bottom exit to return to the village	下の出口から村へ戻ろう	从下方出口回到村子
 tutorial.companion	목장에서 함께 다닐 동료를 골라요	At the ranch, choose who travels with you	牧場で一緒に行く仲間を選ぼう	在牧场选择同行的伙伴
@@ -872,13 +874,37 @@ habitat.prompt.bush	덤불 살피기	Search the bush	茂みを調べる	查看�
 habitat.prompt.bush.water	물가 살피기	Search the water	水辺を調べる	查看水边
 habitat.prompt.bush.branch	나뭇가지 살피기	Search the branches	枝を調べる	查看树枝
 habitat.prompt.bush.crevice	바위 틈 살피기	Search the crevice	岩の隙間を調べる	查看岩缝
-habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the bush! Play it a phrase on the instrument it likes.	茂みにラビが隠れています！好きな楽器で調べを聴かせよう。	灌木里藏着拉比！用它喜欢的乐器演奏给它听。
-habitat.bush_hidden.water	물가 수련잎 아래에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding under the lily pads! Play it a phrase on the instrument it likes.	水辺の葉の下にラビが隠れています！好きな楽器で調べを聴かせよう。	水边的莲叶下藏着拉比！用它喜欢的乐器演奏给它听。
-habitat.bush_hidden.branch	나뭇가지 잎 속에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the branches! Play it a phrase on the instrument it likes.	枝の葉の中にラビが隠れています！好きな楽器で調べを聴かせよう。	树枝的叶子里藏着拉比！用它喜欢的乐器演奏给它听。
-habitat.bush_hidden.crevice	바위 틈에 라비가 숨어 있어요! 좋아하는 악기로 가락을 들려줘요.	A Labi is hiding in the crevice! Play it a phrase on the instrument it likes.	岩の隙間にラビが隠れています！好きな楽器で調べを聴かせよう。	岩缝里藏着拉比！用它喜欢的乐器演奏给它听。
+habitat.bush_hidden	덤불 속에 라비가 숨어 있어요! 좋아하는 악기로 불러 봐요.	A Labi is hiding in the bush! Call it with the instrument it likes.	茂みにラビが隠れています！好きな楽器で呼んでみよう。	灌木里藏着拉比！用它喜欢的乐器呼唤它吧。
+habitat.bush_hidden.water	물가 수련잎 아래에 라비가 숨어 있어요! 좋아하는 악기로 불러 봐요.	A Labi is hiding under the lily pads! Call it with the instrument it likes.	水辺の葉の下にラビが隠れています！好きな楽器で呼んでみよう。	水边的莲叶下藏着拉比！用它喜欢的乐器呼唤它吧。
+habitat.bush_hidden.branch	나뭇가지 잎 속에 라비가 숨어 있어요! 좋아하는 악기로 불러 봐요.	A Labi is hiding in the branches! Call it with the instrument it likes.	枝の葉の中にラビが隠れています！好きな楽器で呼んでみよう。	树枝的叶子里藏着拉比！用它喜欢的乐器呼唤它吧。
+habitat.bush_hidden.crevice	바위 틈에 라비가 숨어 있어요! 좋아하는 악기로 불러 봐요.	A Labi is hiding in the crevice! Call it with the instrument it likes.	岩の隙間にラビが隠れています！好きな楽器で呼んでみよう。	岩缝里藏着拉比！用它喜欢的乐器呼唤它吧。
 habitat.has_target_play	어딘가 덤불이 흔들려요. 다가가 [{0}]로 악기 꺼내기	A bush is rustling. Get close and press [{0}] to play.	どこかで茂みが揺れています。近づいて[{0}]で楽器	某处灌木在晃动。靠近后按 [{0}] 拿出乐器
+habitat.has_target_call	어딘가 덤불이 흔들려요. 다가가 [{0}]로 악기를 꺼내요	A bush is rustling. Get close and press [{0}] for your instrument	どこかで茂みが揺れています。近づいて[{0}]で楽器を出そう	某处灌木在晃动。靠近后按 [{0}] 拿出乐器
 trail.enter_play	입구 근처에 반짝이는 흔적! 곁에서 불면 메아리가 길을 알려 줘요	Glinting tracks near the entrance! Play beside them to find the way.	入口の近くにきらめく足あと！そばで吹くとこだまが道案内	入口附近有闪光痕迹！在旁边演奏，回声会指路
 trail.bush_favorite	메아리 속에 덤불이 좋아하는 {0} 가락이 섞여 있어요.	The echo carries the bushes' favorite phrase: {0}.	こだまに茂みの好きな調べ「{0}」がまじっています。	回声里夹着草丛喜欢的旋律：{0}。
+call.sound.flute.1	나무 피리	Wooden flute	木の笛	木笛
+call.sound.flute.2	전자 피리	Electric flute	電子笛	电子笛
+call.sound.flute.3	신시사이저 피리	Synth flute	シンセ笛	合成器笛
+call.sound.drum.1	나무 북	Wooden drum	木の太鼓	木鼓
+call.sound.drum.2	전자 북	Electric drum	電子太鼓	电子鼓
+call.sound.drum.3	신시사이저 북	Synth drum	シンセ太鼓	合成器鼓
+call.sound.harp.1	나무 하프	Wooden harp	木のハープ	木竖琴
+call.sound.harp.2	전자 하프	Electric harp	電子ハープ	电子竖琴
+call.sound.harp.3	신시사이저 하프	Synth harp	シンセハープ	合成器竖琴
+call.song.festival	마을 축제	Village Festival	村の祭り	村庄庆典
+call.likes	좋아하는 소리: {0}	Likes: {0}	好きな音: {0}	喜欢的声音：{0}
+call.do.raise	[{0}] 악기를 꺼내요	[{0}] Take out instrument	[{0}] 楽器を出す	[{0}] 拿出乐器
+call.do.switch	[{0}] {1} 바꿔요	[{0}] Switch to {1}	[{0}] {1}に替える	[{0}] 换成{1}
+call.do.make	마을 공방에서 악기를 만들어요	Make it at the village workshop	村の工房で楽器を作ろう	在村里的工坊制作乐器
+call.do.release	손을 뗐다가 다시 불어요	Let go, then play again	一度離してからもう一度	松开后再吹一次
+call.do.hold	[{0}] 누르고 있으면 다가와요	Hold [{0}] to call it closer	[{0}] 押し続けると近づく	按住 [{0}] 它就会靠近
+call.let_go	손을 떼요	Let go	手を離して	松开
+call.wait	기다려요	Wait	待って	等一等
+call.startled	놀라서 처음 자리로 돌아갔어요	Startled! It ran back to where it was	驚いて元の場所に戻りました	受惊跑回了原处
+call.nobody	가까이에 숨은 라비가 없어요	No hidden Labi nearby	近くに隠れたラビはいません	附近没有隐藏的拉比
+call.no_way	라비가 여기까지 올 길이 없어요. 자리를 옮겨 봐요.	The Labi can't reach you here. Try another spot.	ラビがここまで来られません。場所を変えよう。	拉比过不来。换个地方试试。
+call.no_switch	라비가 오는 중에는 바꿀 수 없어요	You can't switch while a Labi is coming	ラビが来る間は替えられません	拉比靠近时不能更换
+key.call	누르고 있기: 라비 부르기	Hold: call Labi	長押し: ラビを呼ぶ	按住：呼唤拉比
 habitat.bush_favorite	덤불이 {0} 가락을 좋아해요! 재료가 두 배로 떨어져요.	The bushes love {0}! Materials drop double.	茂みは「{0}」が好き！素材が2倍落ちます。	草丛喜欢{0}！材料掉落翻倍。
 habitat.bush_favorite_hint	덤불마다 오늘 좋아하는 가락이 있어요. 맞히면 재료가 두 배	Bushes have a favorite phrase today. Hit it for double materials.	茂みには今日好きな調べがあります。当てると素材2倍	灌木今天有喜欢的旋律，猜中材料双倍
 habitat.instrument_switched	{0} 꺼냈어요.	Took out the {0}.	{0}を出しました。	拿出了{0}。
@@ -1373,6 +1399,10 @@ tutorial.once.hidden	흔들리는 덤불에 라비가 숨어 있어요.\n@Instru
 tutorial.once.hidden.p2	@SwitchInstrument 악기를 바꿔요\n라비마다 좋아하는 악기가 달라요. 반응이 없으면 바꿔 봐요. 알아낸 악기는 도감에 남아요.\n@- 맞는 악기가 없다면\n하프 같은 악기는 마을 공방에서 만들어요.	@SwitchInstrument Switch instruments\nEach Labi likes a different instrument. No answer? Try another. What you learn is saved in the Labidex.\n@- Don't have the right one?\nInstruments like the harp are made at the village workshop.	@SwitchInstrument 楽器を替える\nラビごとに好きな楽器が違います。反応がなければ替えてみて。わかった楽器は図鑑に残ります。\n@- 合う楽器がないときは\nハープなどの楽器は村の工房で作ります。	@SwitchInstrument 换乐器\n每只拉比喜欢的乐器不同。没反应就换一个。查到的乐器会记在图鉴里。\n@- 没有合适的乐器？\n竖琴等乐器要在村里的工坊制作。
 tutorial.once.hidden.p3	@Sneak 살금살금 걸어요\n뛰거나 틀린 악기를 불면 라비의 경계(오른쪽 위 막대)가 차요.\n@- 가득 차면 달아나요\n멈추거나 살금살금 걸으면 경계가 줄어요.	@Sneak Sneak\nRunning or playing the wrong instrument fills the Labi's alert (bar at top right).\n@- When it's full, it flees\nStand still or sneak to lower it.	@Sneak そっと歩く\n走ったり違う楽器を吹くと、ラビの警戒（右上のバー）がたまります。\n@- いっぱいになると逃げる\n止まるかそっと歩くと警戒が下がります。	@Sneak 悄悄走\n跑步或吹错乐器，拉比的警戒（右上的条）会上涨。\n@- 涨满就会逃走\n停下或悄悄走，警戒会下降。
 tutorial.once.hidden.p4	@Play 끊지 말고 이어 불어요\n토막 하나로는 안 나와요. 덤불 위 칸이 다 찰 때까지 이어 불어요.\n@- 미리 눌러도 돼요\n소리가 울리는 동안 다음 키를 눌러 두면 박에 맞춰 나와요.	@Play Keep playing without a break\nOne phrase isn't enough. Keep playing until the slots above the bush are full.\n@- You can press early\nPress the next key while the sound rings and it plays on the beat.	@Play 途切れずに吹き続ける\n一節では出てきません。茂みの上の枠が埋まるまで続けて吹きます。\n@- 先に押してもいい\n音が鳴っている間に次のキーを押しておくと、拍に合わせて鳴ります。	@Play 不要中断，接着吹\n一段不够。一直吹到灌木上方的格子填满。\n@- 可以提前按\n声音响着时先按下一个键，会合着节拍发出。
+tutorial.once.call	흔들리는 덤불에 라비가 숨어 있어요.\n@Instrument 가까이에서 악기를 꺼내요\n점선 원 안에 있는 라비만 들어요.\n@Cheer 누르고 있으면 다가와요\n연주가 이어지는 동안 숨어서 조금씩 와요. 짧게 연타하면 오지 않아요.	A Labi is hiding in the shaking bush.\n@Instrument Take out your instrument nearby\nOnly Labi inside the dotted circle can hear you.\n@Cheer Hold to call it closer\nIt sneaks closer while the music flows. Quick taps won't work.	揺れる茂みにラビが隠れています。\n@Instrument 近くで楽器を出す\n点線の円の中にいるラビだけが聴けます。\n@Cheer 押し続けると近づく\n演奏が続く間、隠れながら少しずつ来ます。連打では来ません。	晃动的灌木里藏着拉比。\n@Instrument 在附近拿出乐器\n只有虚线圈内的拉比能听到。\n@Cheer 按住它就会靠近\n音乐持续时，它会躲着一点点过来。快速连按没有用。
+tutorial.once.call.p2	@Cheer 느낌표가 뜨면 손을 떼요\n라비가 멈추고 똑똑 소리가 나요. 계속 불면 놀라서 처음 자리로 돌아가요.\n@- 느낌표가 사라지면 다시 불어요\n음악은 멈추지 않고 이어져요.	@Cheer Let go at the "!"\nThe Labi stops and you hear two knocks. Keep playing and it runs back to the start.\n@- Play again when the "!" is gone\nThe music picks up where it was.	@Cheer 「！」が出たら手を離す\nラビが止まり、コンコンと音がします。吹き続けると驚いて元の場所に戻ります。\n@- 「！」が消えたらまた吹く\n音楽は途切れず続きます。	@Cheer 出现感叹号就松开\n拉比会停下，并传来两声轻敲。继续吹它就会受惊跑回原处。\n@- 感叹号消失后再吹\n音乐会接着继续。
+tutorial.once.call.p3	@SwitchInstrument 악기를 바꿔요\n덤불 위에 라비가 좋아하는 소리가 보여요. 다른 악기에는 다가오지 않아요.\n@- 전자·신시사이저 소리\n마을 공방을 올리면 쓸 수 있어요. 좋아하는 소리로 부르면 더 빨리 와요.	@SwitchInstrument Switch instruments\nThe sound it likes is shown above the bush. It won't come for other instruments.\n@- Electric and synth sounds\nUpgrade the village workshop to use them. A Labi comes faster to the sound it likes.	@SwitchInstrument 楽器を替える\n茂みの上にラビの好きな音が出ます。違う楽器では来ません。\n@- 電子・シンセの音\n村の工房を強化すると使えます。好きな音なら早く来ます。	@SwitchInstrument 换乐器\n灌木上方会显示拉比喜欢的声音。换别的乐器它不会过来。\n@- 电子和合成器的声音\n升级村里的工坊就能使用。用它喜欢的声音会来得更快。
+tutorial.once.call.p4	@Sneak 살금살금 걸어요\n라비 가까이에서 뛰면 경계(오른쪽 위 막대)가 차요.\n@- 가득 차면 달아나요\n멈추거나 살금살금 걸으면 경계가 줄어요.	@Sneak Sneak\nRunning near a Labi fills its alert (bar at top right).\n@- When it's full, it flees\nStand still or sneak to lower it.	@Sneak そっと歩く\nラビの近くで走ると警戒（右上のバー）がたまります。\n@- いっぱいになると逃げる\n止まるかそっと歩くと警戒が下がります。	@Sneak 悄悄走\n在拉比附近跑步，警戒（右上的条）会上涨。\n@- 涨满就会逃走\n停下或悄悄走，警戒会下降。
 tutorial.once.boss	흔적 우두머리예요!\n@- 기세를 꺾어요\n오른쪽 위 기세 칸을 모두 꺾으면 친구가 돼요.	A trail boss!\n@- Break its spirit\nBreak all the spirit pips at the top right and it becomes your friend.	痕跡のボスです！\n@- 気勢をくじく\n右上の気勢の枠をすべてくじくと友だちになります。	踪迹首领出现了！\n@- 挫败气势\n把右上角的气势格全部挫败，它就会成为朋友。
 tutorial.once.boss.p2	@Rhythm 몸짓에 대답해요\n평소 테이밍처럼 대답해요. 맞힐수록 동료 합주 게이지가 차요.	@Rhythm Answer its gestures\nAnswer like normal taming. Each hit fills the duet gauge.	@Rhythm 身ぶりに答える\nいつものテイミングのように答えます。当てるほど仲間の合奏ゲージがたまります。	@Rhythm 回应它的动作\n像平时驯服一样回应。答对越多，同伴合奏槽越满。
 tutorial.once.boss.p3	@Cheer 동료 스킬\n게이지가 금빛으로 차면 눌러요. 방어를 깨서 기세가 더 많이 꺾여요.	@Cheer Companion skill\nPress when the gauge glows gold. It breaks the guard so more spirit breaks.	@Cheer 仲間のスキル\nゲージが金色にたまったら押します。守りを崩して気勢が大きくくじけます。	@Cheer 同伴技能\n槽变成金色时按下。打破防御，气势会挫败得更多。
@@ -1579,7 +1609,7 @@ item.tuning_fork.desc	테이밍 때 좋아하는 가락 한 토막을 미리 알
 item.music_stand.name	악보 받침	Music Stand	譜面台	谱架
 item.music_stand.desc	테이밍마다 첫 실수 한 번을 넘겨요	Forgives your first mistake each taming	テイミングごとに最初のミスを1回見逃します	每次驯服原谅第一次失误
 item.echo_bell.name	메아리 방울	Echo Bell	こだまの鈴	回声铃
-item.echo_bell.desc	숨은 라비가 한 토막 덜 들어도 나와요	Hidden Labi appear after one fewer phrase	隠れたラビが1節少なくても現れます	隐藏的拉比少听一段也会出现
+item.echo_bell.desc	숨은 라비가 멈춘 뒤 더 빨리 마음을 놓아요	Hidden Labi calm down sooner after they stop	隠れたラビが止まったあと、早く落ち着きます	隐藏的拉比停下后会更快安心
 item.lunchbox.name	도시락	Lunchbox	お弁当	便当
 item.lunchbox.desc	오늘 한 번, 옮겨 가도 시간이 안 흘러요	Once today, travel without time passing	今日1回、移動しても時間が進みません	今天一次，移动时时间不流逝
 item.snack.name	간식 주머니	Snack Pouch	おやつ袋	零食袋
@@ -1802,6 +1832,7 @@ help.name.herd	지나가는 무리	Passing herd	通りすがりの群れ	路过�
 help.name.song	새 가락	New melody	新しい旋律	新旋律
 help.name.pole	노래 자리	Song spot	歌の場所	歌唱点
 help.name.hidden	숨은 라비	Hidden Labi	隠れたラビ	藏起来的拉比
+help.name.call	숨은 라비 부르기	Calling hidden Labi	隠れたラビを呼ぶ	呼唤隐藏的拉比
 help.name.companion	동료	Companions	仲間	同伴
 help.name.b_workshop	악기 공방	Instrument workshop	楽器工房	乐器工坊
 help.name.b_ranch	목장	Ranch	牧場	牧场

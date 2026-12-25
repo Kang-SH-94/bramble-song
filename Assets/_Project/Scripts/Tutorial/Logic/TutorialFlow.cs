@@ -183,7 +183,9 @@ namespace BrambleSong.Logic
                 case TutorialStage.Move: return Hint("tutorial.move", "Move", TutorialScreen.Habitat, meter / MoveSeconds);
                 case TutorialStage.Sneak: return Hint("tutorial.sneak", "Sneak", TutorialScreen.Habitat, meter / SneakSeconds);
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
-                case TutorialStage.Probe: return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
+                case TutorialStage.Probe:
+                    if (CallRules.Enabled) return Hint("tutorial.call", "Cheer", TutorialScreen.Habitat);
+                    return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.ReturnHome:
                     // 돌의 노래를 아직 못 배웠으면 돌아가기 전에 노래하는 돌부터 찾게 한다(돌은 빈터에 꼭 놓인다, VisitContext.NeedStoneSong).
@@ -204,7 +206,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.HerdIntro: return Card("tutorial.once.herd", "Sneak", TutorialScreen.Other);
                 case TutorialOnce.SongUse: return Card("tutorial.once.song", null, TutorialScreen.Other);
                 case TutorialOnce.PoleIntro: return Card("tutorial.once.pole", null, TutorialScreen.Other);
-                case TutorialOnce.HiddenListen: return Card("tutorial.once.hidden", null, TutorialScreen.Other);
+                case TutorialOnce.HiddenListen: return Card(CallRules.Enabled ? "tutorial.once.call" : "tutorial.once.hidden", null, TutorialScreen.Other);
                 case TutorialOnce.CompanionIntro: return Card("tutorial.once.companion", "Cheer", TutorialScreen.Other);
                 case TutorialOnce.WorkshopIntro: return Card("tutorial.once.b_workshop", null, TutorialScreen.Other);
                 case TutorialOnce.RanchIntro: return Card("tutorial.once.b_ranch", null, TutorialScreen.Other);

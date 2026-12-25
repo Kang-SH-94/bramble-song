@@ -55,11 +55,35 @@ namespace BrambleSong
         {
             Raised = true;
             if (!save.OwnedInstruments.Contains(Instrument) && save.OwnedInstruments.Count > 0) Instrument = save.OwnedInstruments[0];
+            StartClock();
+        }
+
+        /// <summary>박자 시계와 반주를 처음부터 다시 시작한다.</summary>
+        private void StartClock()
+        {
+            Quiet = false;
             anchor = Now + 0.15;
             nextLoopAt = anchor;
             nextGuideBeat = 0;
             busyUntil = 0;
             Tick();
+        }
+
+        /// <summary>부름 곡이 흐르는 동안인지: 반주와 길잡이 북을 쉰다(곡 둘이 겹쳐 울리지 않게).</summary>
+        public bool Quiet { get; private set; }
+
+        /// <summary>반주와 북을 멈춘다. 가락 키를 치면(Play) 다시 시작한다.</summary>
+        public void Hush()
+        {
+            Quiet = true;
+            AudioService.StopCalm(0.4f);
+        }
+
+        /// <summary>든 악기를 바꾼다(부르기에서 악기와 소리를 함께 고를 때).</summary>
+        public void Take(Instrument instrument)
+        {
+            Instrument = instrument;
+            Recent.Clear(); // 악보 곡은 한 악기로 이어 불어야 한다
         }
 
         public void Lower()
@@ -72,7 +96,7 @@ namespace BrambleSong
         /// <summary>매 프레임(연주 자세일 때): 반주 다음 바퀴를 끝나기 조금 전에 미리 예약한다.</summary>
         public void Tick()
         {
-            if (!Raised) return;
+            if (!Raised || Quiet) return;
             ScheduleGuide();
             if (Now < nextLoopAt - 1.0) return;
             AudioService.ScheduleBackingLoop(backing.Key, nextLoopAt);
@@ -134,6 +158,7 @@ namespace BrambleSong
         /// <summary>목동이 토막 하나를 분다. 다음 반 박(앞 토막이 아직 울리면 그 뒤)부터 소리가 난다.</summary>
         public void Play(PhraseKind kind, float gameTime)
         {
+            if (Quiet) StartClock();
             double start = System.Math.Max(NextHalfBeat(Now + 0.03), busyUntil);
             Emit(kind, Instrument, backing.BaseMidi, start, HabitatPhraseBook.PlayerVolume);
             LastStartDsp = start;

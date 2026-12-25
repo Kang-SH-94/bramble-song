@@ -36,7 +36,10 @@ namespace BrambleSong.Logic
         // 12-21 가상 테스트: 통이 차서 버린 기운이 30일에 245~961이라 브레이크가 안 됐다 → 통 20, 테이밍 +3.
         public const int EnergyCap = 20;
         public const int EnergyFromTame = 3;
+        /// <summary>옛 부르기(CallRules.Enabled 끔)에서 덤불이 가락에 답할 때.</summary>
         public const int EnergyFromBush = 1;
+        /// <summary>숨은 라비를 끝까지 불러냈을 때. 가락으로 덤불을 뒤지던 몫을 여기로 옮겼다.</summary>
+        public const int EnergyFromCall = 4;
         public const int EnergyFromSerenade = 2;
         public const int EnergyFromConcertMin = 3;
         public const int EnergyFromConcertMax = 6;

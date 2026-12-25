@@ -1,0 +1,133 @@
+// 역할: 숨은 라비 부르기(한 키를 누르고 있기)의 숫자와 스위치. 부르는 거리, 라비마다의 조심성, 부름 곡, 좋아하는 소리.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). CallSession(진행)·CallRoutePlanner(오는 길)·HabitatCall(화면)이 읽는다.
+// 왜: 예전 부르기는 아무 키나 세 토막 이어 누르면 끝나 무엇에 반응했는지 알 수 없었다(12-25 사용자·친구 소감).
+//     이제 불면 다가오고, 멈추면 손을 떼는 놀이다. 네 키는 테이밍에서만 쓴다.
+using System;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>라비 한 마리의 조심성. 시간은 초, Speed는 부는 동안 1초에 차는 양(1이면 다 옴).</summary>
+    public struct CallTemper
+    {
+        public double RestMin, RestMax, LookMin, LookMax, Speed;
+    }
+
+    /// <summary>부름 곡 하나와 그 효과.</summary>
+    public sealed class CallSong
+    {
+        public string Id;
+        /// <summary>번역표 키(화면에 보이는 가락 이름).</summary>
+        public string NameKey;
+        /// <summary>소리 키(되풀이 곡).</summary>
+        public string SoundKey;
+        /// <summary>다가오는 빠르기 배율.</summary>
+        public double Speed = 1;
+        /// <summary>편안하게 듣는 시간 배율(클수록 덜 자주 멈춘다).</summary>
+        public double Rest = 1;
+        /// <summary>멈춘 뒤 손을 뗄 때까지 봐주는 시간(초).</summary>
+        public double Grace = CallRules.GraceSeconds;
+    }
+
+    public static class CallRules
+    {
+        /// <summary>기능 스위치(작업 규칙 9번): 끄면 가락 토막을 이어 부는 옛 부르기로 돌아간다.</summary>
+        public static readonly bool Enabled = true;
+        /// <summary>곡마다 효과를 조금씩 다르게 할지. 끄면 곡은 소리만 다르다.</summary>
+        public static readonly bool SongEffectsEnabled = true;
+
+        /// <summary>부름이 들리는 거리(타일). 덤불 둘을 거쳐 오는 모습이 보이려면 예전 3.6으로는 짧다.</summary>
+        public const double Range = 9;
+        /// <summary>늘 이만큼 옮겨 온다. 어디서 불어도 부는 양이 같게 하려는 것이다.</summary>
+        public const int Moves = 3;
+        /// <summary>불기 시작하고 이만큼은 귀만 기울인다. 연타로는 다가오지 않는다.</summary>
+        public const double WarmUpSeconds = 0.45;
+        public const double GraceSeconds = 0.5;
+        /// <summary>멈췄는데도 계속 불 때 1초에 차는 놀람(100이면 처음 자리로 돌아감)과, 편안할 때 1초에 가라앉는 양.</summary>
+        public const double AlarmPerSecond = 75, AlarmCalmPerSecond = 22, AlarmMax = 100;
+        /// <summary>한 번 옮겨 오는 시간. 몸이 보이는 구간(길·동굴 바닥)이 있으면 조금 길다.</summary>
+        public const double MoveSeconds = 0.75, SeenMoveSeconds = 0.85, FleeSeconds = 0.9;
+        /// <summary>좋아하는 소리(나무·전자·신시사이저)가 아닐 때 다가오는 빠르기 배율. 나오기는 한다.</summary>
+        public const double OtherSoundSpeed = 0.75;
+        /// <summary>메아리 방울: 편안하게 듣는 시간이 이만큼 길어진다.</summary>
+        public const double EchoBellRest = 1.35;
+
+        /// <summary>등급이 높을수록 자주 멈추고 오래 살피고 천천히 온다.</summary>
+        public static CallTemper TemperOf(int grade)
+        {
+            double t = Math.Max(0, Math.Min(1, (grade - 1) / 5.0));
+            return new CallTemper
+            {
+                RestMin = 2.6 - 1.2 * t, RestMax = 4.2 - 1.6 * t,
+                LookMin = 0.9 + 0.2 * t, LookMax = 1.3 + 0.6 * t,
+                Speed = 0.16 - 0.03 * t,
+            };
+        }
+
+        /// <summary>그 종이 좋아하는 소리(InstrumentVersionRules 번호). 전기 라비는 전자, 별라비는 신시사이저, 나머지는 나무.</summary>
+        public static int LikedVersion(MonsterSpec spec)
+        {
+            switch (spec.Element)
+            {
+                case LabiElement.Electric: return InstrumentVersionRules.Electric;
+                case LabiElement.Star: return InstrumentVersionRules.Synth;
+                default: return InstrumentVersionRules.Wood;
+            }
+        }
+
+        /// <summary>
+        /// 그 소리가 아니면 아예 안 나오는지. 지금 있는 라비는 모두 아니다(공방을 올리기 전에도 만날 수 있어야 한다, 사용자 결정).
+        /// 전자·신시사이저 전용 새 라비가 생기면 여기에 적는다.
+        /// </summary>
+        public static bool NeedsVersion(MonsterSpec spec) { return false; }
+
+        public static bool Hears(MonsterSpec spec, Instrument instrument, int version)
+        {
+            return spec.LikedInstrument == instrument && (!NeedsVersion(spec) || LikedVersion(spec) == version);
+        }
+
+        public static double SoundSpeed(MonsterSpec spec, int version) { return LikedVersion(spec) == version ? 1 : OtherSoundSpeed; }
+
+        /// <summary>
+        /// 부름 곡 표. 수노 부름 곡이 나오면 여기에 줄을 더한다(코드로 만든 곡은 넣지 않는다, 사용자 결정 12-22).
+        /// 그때까지는 녹음곡 "마을 축제" 되풀이판을 쓴다.
+        /// </summary>
+        public static CallSong[] SongsFor(Instrument instrument, int version) { return AnyInstrument; }
+
+        private static readonly CallSong[] AnyInstrument = { new CallSong { Id = "festival", NameKey = "call.song.festival", SoundKey = Sound.SoundKeys.MusicVillage } };
+
+        /// <summary>고른 가락(저장의 이름). 그 악기에 없는 가락이면 첫 가락.</summary>
+        public static CallSong SongFor(Instrument instrument, int version, string chosen)
+        {
+            var songs = SongsFor(instrument, version);
+            foreach (var s in songs) if (s.Id == chosen) return s;
+            return songs[0];
+        }
+
+        /// <summary>다음 가락. 하나뿐이면 그 가락 그대로.</summary>
+        public static CallSong NextSong(Instrument instrument, int version, string chosen)
+        {
+            var songs = SongsFor(instrument, version);
+            int at = System.Array.IndexOf(songs, SongFor(instrument, version, chosen));
+            return songs[(at + 1) % songs.Length];
+        }
+    }
+
+    /// <summary>Q 한 번으로 악기와 소리를 함께 바꾸는 순서: 나무 피리 → 전자 피리 → … → 나무 북 → …</summary>
+    public static class InstrumentCycleRules
+    {
+        /// <summary>다음 악기·소리를 고르고, 고른 소리를 저장에 적는다. 바꿀 것이 없으면 false.</summary>
+        public static bool Next(SaveData save, Instrument now, out Instrument next)
+        {
+            next = now;
+            var owned = save.OwnedInstruments;
+            if (owned.Count == 0) return false;
+            int at = owned.IndexOf(now);
+            for (int v = InstrumentVersionRules.Current(save, now) + 1; at >= 0 && v <= InstrumentVersionRules.Count; v++)
+                if (InstrumentVersionRules.Select(save, now, v)) return true;
+            if (owned.Count == 1 && InstrumentVersionRules.Current(save, now) == InstrumentVersionRules.Wood) return false;
+            next = owned[(at + 1) % owned.Count];
+            InstrumentVersionRules.Select(save, next, InstrumentVersionRules.Wood);
+            return true;
+        }
+    }
+}

@@ -66,7 +66,6 @@ namespace BrambleSong.Tests
             yield return new Fact("item.tuning_fork.desc", "1", GearShopRules.TuningForkPhrases, "소리굽쇠로 아는 가락 토막");
             yield return new Fact("item.music_stand.desc", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
             yield return new Fact("habitat.stand_forgave", "1", GearShopRules.MusicStandForgives, "악보 받침이 봐주는 실수");
-            yield return new Fact("item.echo_bell.desc", "1", GearShopRules.EchoBellLess, "메아리 방울이 줄이는 토막");
             yield return new Fact("item.lunchbox.desc", "1", GearShopRules.LunchboxUses, "도시락 하루 쓰는 수");
         }
 

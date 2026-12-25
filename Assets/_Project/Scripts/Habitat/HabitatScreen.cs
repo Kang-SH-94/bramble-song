@@ -92,7 +92,11 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore) DrawHiddenGuide(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore)
+            {
+                if (ctrl.Call != null) callHud.DrawGuide(ctrl, root, area, s, avoid);
+                else DrawHiddenGuide(root, area, s);
+            }
             if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
@@ -103,6 +107,7 @@ namespace BrambleSong
             CalmHud.Draw(ctrl, area, s);
         }
 
+        private readonly HabitatCallHud callHud = new HabitatCallHud();
         private readonly StoryLineHud storyLine = new StoryLineHud();
         private readonly BrambleSong.Village.MusicPlayerHud musicPlayer = new BrambleSong.Village.MusicPlayerHud();
         private float topRightBottom; // 오른쪽 위 음악 칸의 아래 끝. 경계 칸이 그 밑에 붙는다.
@@ -432,6 +437,7 @@ namespace BrambleSong
         private void DrawBeatGuideFixed(Rect area, float s)
         {
             if (ctrl.Sound == null || !ctrl.Sound.Raised || !BeatGuideRules.Enabled) return;
+            if (ctrl.Call != null && (ctrl.Sound.Quiet || !ctrl.PhrasesUseful)) return; // 부르기에는 박을 맞출 일이 없다
             float bottom = area.yMax - 34 * s; // 키 띠(DrawKeys) 위 끝
             float top = DrawBeatGuide(area.center.x, bottom, area, s);
             avoid.Reserve(area.center.x - 60 * s, top, 120 * s, bottom - top);
@@ -770,10 +776,11 @@ namespace BrambleSong
             Vector3 feet = ctrl.Player.transform.position;
             var c = root.View.WorldToGui(feet);
             float bottom = area.yMax - 34 * s; // 아래 키 띠 위까지만
+            bool phrases = ctrl.PhrasesUseful;
 
             if (Event.current.type == EventType.Repaint)
             {
-                float rr = root.View.WorldToGui(feet + new Vector3((float)ctrl.PlayRingRange, 0, 0)).x - c.x;
+                float rr = root.View.WorldToGui(feet + new Vector3(phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange, 0, 0)).x - c.x;
                 float dot = Mathf.Max(1, Mathf.Round(1.5f * s));
                 for (int k = 0; k < PlayKeyFanRules.RingDots; k++)
                 {
@@ -782,6 +789,12 @@ namespace BrambleSong
                     if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
                     UiSkin.Fill(new Rect(Mathf.Round(x - dot / 2), Mathf.Round(y - dot / 2), dot, dot), RingDot);
                 }
+            }
+
+            if (!phrases)
+            {
+                callHud.DrawHoldKey(ctrl, root, area, s);
+                return;
             }
 
             const int count = 4;
@@ -822,7 +835,9 @@ namespace BrambleSong
             if (ctrl.Sound != null && ctrl.Sound.Raised)
             {
                 // 연주 자세: 토막 네 칸(누르면 분다), 악기 바꾸기, 넣기. 방금 분 토막 칸 밑에 짧은 밑줄.
-                for (int i = 0; i < 4; i++)
+                bool phrases = ctrl.PhrasesUseful;
+                if (!phrases) x = Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), Hud.Text("key.call", "누르고 있기: 라비 부르기"), ClickAction.Call);
+                for (int i = 0; phrases && i < 4; i++)
                 {
                     var kind = (PhraseKind)i;
                     float x0 = x;
@@ -830,7 +845,8 @@ namespace BrambleSong
                     if (ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.8f)
                         Hud.Fill(new Rect(x0, y + 21 * s, x - x0 - 10 * s, 2 * s), new Color(0.62f, 0.86f, 0.78f));
                 }
-                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("SwitchInstrument"), ctrl.Call != null ? HabitatController.SoundName(ctrl.Sound.Instrument, ctrl.SoundVersion) : HintText.InstrumentName(ctrl.Sound.Instrument), ClickAction.SwitchInstrument);
+                if (!phrases && ctrl.CanPickTune) x = Hud.KeyCap(x, y, PlayInput.KeyName("CallSong"), Hud.Text(ctrl.CallTune.NameKey, ctrl.CallTune.Id), ClickAction.CallSong);
                 Hud.KeyCap(x, y, PlayInput.KeyName("Instrument"), Hud.Text("key.lower", "넣기"), ClickAction.Instrument);
                 return;
             }
