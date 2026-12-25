@@ -70,6 +70,77 @@ namespace BrambleSong.Tests
             Assert.IsTrue(s.Arrived, "떼었다 다시 불면 또 온다");
         }
 
+        /// <summary>느낌표가 뜬 뒤 계속 불면 몇 초 만에 놀라는지.</summary>
+        private static double StartleAfter(CallSession s)
+        {
+            double held = 0;
+            bool looking = false;
+            for (int i = 0; i < 60 * 60; i++)
+            {
+                var cue = s.Step(Dt, true);
+                if (cue == CallCue.Stopped) { looking = true; Assert.AreEqual(0, s.Alarm, 1e-9); continue; }
+                if (!looking) continue;
+                held += Dt;
+                if (cue == CallCue.Startled) return held;
+                Assert.Greater(s.Alarm, 0, "놀람 막대는 느낌표가 뜨자마자 찬다");
+            }
+            return double.MaxValue;
+        }
+
+        [Test]
+        public void StartlesHalfASecondAfterTheMark()
+        {
+            // 0.5초를 봐준 뒤에야 놀람이 차서 실제로는 1.8초였다(사용자 지적 12-26: 텀이 훨씬 길어 엄청 쉬워).
+            var bouncy = CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood)[1];
+            var night = CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood)[2];
+            CallSession Make(CallSong song, CallTrait trait, bool learning) { return new CallSession(CallRules.TemperOf(1), song, 1, false, new bool[CallRules.Moves], new SeededRandom(3), trait, learning); }
+            Assert.AreEqual(0.5, StartleAfter(Make(bouncy, CallTrait.None, false)), 2 * Dt);
+            Assert.AreEqual(CallRules.NightGraceSeconds, StartleAfter(Make(night, CallTrait.None, false)), 2 * Dt);
+            Assert.AreEqual(CallTraitRules.SharpGrace, StartleAfter(Make(bouncy, CallTrait.Sharp, false)), 2 * Dt);
+            Assert.AreEqual(CallRules.LearningGraceSeconds, StartleAfter(Make(bouncy, CallTrait.None, true)), 2 * Dt);
+            Assert.GreaterOrEqual(CallTraitRules.SharpGrace, 0.35, "사람이 보고 떼는 시간보다 짧으면 안 된다");
+        }
+
+        [Test]
+        public void PressingAgainWhileItLooksKeepsCounting()
+        {
+            var s = Session();
+            while (!s.Looking) s.Step(Dt, true);
+            bool startled = false;
+            for (int i = 0; i < 60 * 4 && !startled; i++) startled = s.Step(Dt, i % 20 < 14) == CallCue.Startled;
+            Assert.IsTrue(startled, "살피는 동안 짧게 끊어 불어도 결국 놀란다");
+        }
+
+        [Test]
+        public void OrdinaryHandsRarelyLoseALabi()
+        {
+            // 손 빠르기를 가운데 0.35초, 흔들림 0.07초로 두고(보고 바로 떼는 사람) 두 번 놀라 놓치는 비율을 잰다.
+            var hand = new SeededRandom(99);
+            foreach (int grade in new[] { 1, 2 })
+                foreach (var song in CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood))
+                {
+                    int lost = 0, startles = 0;
+                    const int Tries = 400;
+                    for (int n = 0; n < Tries; n++)
+                    {
+                        var s = new CallSession(CallRules.TemperOf(grade), song, 1, false, new bool[CallRules.Moves], new SeededRandom(n));
+                        int here = 0;
+                        double look = 0, react = 0.35;
+                        for (double t = 0; t < 120 && !s.Arrived && here < CallTraitRules.StartlesToFlee; t += Dt)
+                        {
+                            look = s.Looking ? look + Dt : 0;
+                            var cue = s.Step(Dt, look < react && !s.MustRelease);
+                            if (cue == CallCue.Stopped) react = 0.35 + 0.07 * Math.Sqrt(-2 * Math.Log(1 - hand.NextDouble())) * Math.Cos(2 * Math.PI * hand.NextDouble());
+                            if (cue == CallCue.Startled) here++;
+                        }
+                        startles += here;
+                        if (here >= CallTraitRules.StartlesToFlee) lost++;
+                    }
+                    TestContext.WriteLine($"★{grade} {song.Id}: 놀람 {startles / (double)Tries:0.00}번, 놓침 {100.0 * lost / Tries:0.0}%");
+                    Assert.Less(lost, Tries * 0.05, song.Id + ": 보통 손이면 낮은 등급을 거의 놓치지 않는다");
+                }
+        }
+
         [Test]
         public void LikedSoundIsFasterButOthersStillWork()
         {

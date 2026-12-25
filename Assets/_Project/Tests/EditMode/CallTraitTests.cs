@@ -49,7 +49,7 @@ namespace BrambleSong.Tests
             Assert.AreEqual(fit, CallTraitRules.FittingSong(spec, trait).Id);
             foreach (var tune in Tunes(species))
             {
-                double usual = Success(species, tune.Id, 0.6, out double sec), quick = Success(species, tune.Id, 0.3, out double quickSec);
+                double usual = Success(species, tune.Id, 0.42, out double sec), quick = Success(species, tune.Id, 0.3, out double quickSec);
                 TestContext.WriteLine(species + " " + tune.Id + ": 보통 손 " + usual + " (" + sec.ToString("0.0") + "초), 빠른 손 " + quick + " (" + quickSec.ToString("0.0") + "초)");
                 if (tune.Id == fit) Assert.AreEqual(1, usual, 1e-9, "맞는 가락이면 보통 손으로도 늘 된다");
                 else Assert.IsTrue(usual < 0.5 || sec > 25, tune.Id + ": 다른 가락은 뚜렷이 어렵다");
