@@ -46,14 +46,35 @@ namespace BrambleSong
         {
             if (key == null) return null;
             Sprite s;
-            if (resolved.TryGetValue(key, out s)) return s;
+            if (resolved.TryGetValue(key, out s)) return s != null && IsShepherd(key) ? Art.OutfitTintSprites.Worn(s) : s;
             if (sprites == null) Build();
             if (hasKey == null) hasKey = k => sprites.ContainsKey(k);
             var k2 = NewArtRules.AtlasKey(key, hasKey);
             if (k2 == null || !sprites.TryGetValue(k2, out s)) s = null;
-            resolved[key] = s;
-            return s;
+            resolved[key] = s; // 옷장 색을 입히기 전 그림을 적어 둔다: 옷은 도중에 바뀐다
+            return s != null && IsShepherd(key) ? Art.OutfitTintSprites.Worn(s) : s;
         }
+
+        private static bool IsShepherd(string key) { return key.StartsWith("player", System.StringComparison.Ordinal); }
+
+        /// <summary>옷장 색을 입히기 전 목동 낱장 전부(남녀 앞·옆·뒤, 왼쪽 보기 빛 포함). OutfitTintSprites가 옷을 바꿀 때만 부른다.</summary>
+        public static List<Sprite> PlainShepherds()
+        {
+            if (sprites == null) Build();
+            var list = new List<Sprite>();
+            foreach (var p in sprites) if (IsShepherd(p.Key)) list.Add(p.Value);
+            return list;
+        }
+
+        /// <summary>목동 낱장이 든 묶음을 픽셀을 읽을 수 있게 새로 푼다. 부른 쪽이 지운다. AddAtlas와 같은 판을 골라야 자리가 맞는다.</summary>
+        public static Texture2D LoadShepherdAtlas()
+        {
+            var tex = NewArtRules.HiResEnabled ? LoadTexture(AtlasPath + NewArtRules.HiResSuffix, true) : null;
+            return tex != null ? tex : LoadTexture(AtlasPath, true);
+        }
+
+        /// <summary>그림 한 장을 픽셀을 읽을 수 있게 푼다(옷 색 칠하기). 부른 쪽이 지운다.</summary>
+        public static Texture2D LoadReadable(string path) { return LoadTexture(path, true); }
 
         /// <summary>땅 질감(이음새 없는 128px): "glade_grass" · "glade_dirt" · "glade_shade". 픽셀을 읽어야 해서 CPU 사본을 남긴다.</summary>
         public static Texture2D Texture(string name)
