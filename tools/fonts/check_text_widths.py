@@ -41,7 +41,7 @@ RULES = [
     # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
     ("band.help", 600), ("band.sec.seats", 380), ("band.sec.song", 360), ("band.change", 84), ("band.recent", 300), ("band.seat.pick", 108), ("band.sec.mods", 360), ("band.sec.concert", 150),
     ("band.seat.", 108), ("band.song.locked", 113), ("band.song.", 121),
-    ("band.diff.title", 300), ("band.diff.", 89), ("band.keymode.title", 300), ("band.keymode.", 89), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
+    ("band.diff.title", 300), ("band.diff.", 89), ("band.amount.", 89), ("band.keymode.title", 300), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
     ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
     ("band.reward.short", 180), ("band.reason.", 180), ("band.start", 165), ("band.preview", 165), ("band.style.preparing", 165),
     ("band.ranch.empty", 580), ("band.part.", 60),

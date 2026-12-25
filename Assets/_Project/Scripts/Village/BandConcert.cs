@@ -238,7 +238,7 @@ namespace BrambleSong.Village
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
             // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 노트가 내려오는 시간 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
             // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
-            int keyPick = BossMode && bossKeys > 0 ? bossKeys : save.BandKeyPick;
+            int keyPick = BossMode && bossKeys > 0 ? bossKeys : BandChart.PickedKeys(save.BandKeyPick);
             BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, firstStep * stepSec, ApproachSeconds,
                 Practice ? fromStep : -1, Practice ? toStep : -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];

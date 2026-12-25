@@ -50,7 +50,7 @@ namespace BrambleSong.UI
         private SongPreview preview;
         private string songName, songTags, songPicture, changeSong, recentTitle;
         private int difficulty = (int)BandDifficulty.Normal, lineup, noteSpeed = BandNoteSpeed.Normal, mods;
-        private int keyPick; // BandChart.KeyPicks 번호(0 = 난이도대로)
+        private int keyPick; // BandChart.KeyPicks 번호(처음은 4키). 난이도와 따로다
         private readonly string[] recentNames = new string[RecentShown], recentPictures = new string[RecentShown], seatNames = new string[BandRules.MaxSeats], seatParts = new string[BandRules.MaxSeats];
         private readonly string[] difficultyNames = new string[BandChart.DifficultyCount], keyNames = new string[BandChart.KeyPicks.Length], switchNames = new string[1 + BandModifiers.All.Length];
         private string lineupName, speedName, startLabel, headSong, headDifficulty, headKeys, headSpeed, headHelp;
@@ -156,7 +156,7 @@ namespace BrambleSong.UI
             headHelp = Loc.Get("dev.bandtest.helpers");
             startLabel = Loc.Get("dev.bandtest.start");
             for (int i = 0; i < difficultyNames.Length; i++) difficultyNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
-            for (int i = 0; i < keyNames.Length; i++) keyNames[i] = BandChart.KeyPicks[i] == 0 ? Loc.Get("band.keymode.auto") : BandChart.KeyPicks[i] + Loc.Get("band.keys");
+            for (int i = 0; i < keyNames.Length; i++) keyNames[i] = BandChart.KeyPicks[i] + Loc.Get("band.keys");
             switchNames[0] = Loc.Get("dev.bandtest.auto");
             for (int i = 0; i < BandModifiers.All.Length; i++) switchNames[i + 1] = StagePanel.ModifierName(BandModifiers.All[i]);
             speedName = noteSpeed + "%";
