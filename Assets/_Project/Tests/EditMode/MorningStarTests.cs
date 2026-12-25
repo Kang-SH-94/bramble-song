@@ -1,4 +1,4 @@
-// 역할: 공연곡 "새벽별"의 노트가 노래와 맞고 난이도마다 알맞은지, 여는 방법이 정해질 때까지 잠겨 있는지 확인하는 자동 테스트.
+// 역할: 공연곡 "새벽별"의 노트가 노래와 맞고 난이도마다 알맞은지, 별고양이와 이끼양을 함께 세우면 열리는지 확인하는 자동 테스트.
 // 붙이는 곳: 없음 (EditMode 테스트).
 using System;
 using System.Collections.Generic;
@@ -59,12 +59,26 @@ namespace BrambleSong.Tests
             }
         }
 
-        /// <summary>여는 방법이 정해지기 전까지 보통 저장에서는 잠겨 있고, 공연 테스트 메뉴에서는 칠 수 있다.</summary>
+        /// <summary>별고양이(밤)와 이끼양(맑은 아침)이 함께 무대에 서면 열린다. 하나만으로는 안 열린다.</summary>
         [Test]
-        public void StaysLockedUntilItsWayInIsDecided()
+        public void OpensWhenNightAndMorningShareTheStage()
         {
             var save = new SaveData();
-            Assert.IsFalse(BandSongUnlocks.IsOpenByCombos(save, BandSongId.MorningStar));
+            var members = new List<MonsterInstance> { new MonsterInstance { SpeciesId = "starcat" } };
+            var news = new List<BandSpecialCombo>();
+            BandSongUnlocks.Record(save, members, BandSongUnlocks.Special, news);
+            Assert.IsFalse(BandSongBook.IsUnlocked(save, BandSongId.MorningStar));
+            members.Add(new MonsterInstance { SpeciesId = "sheep" });
+            BandSongUnlocks.Record(save, members, BandSongUnlocks.Special, news);
+            Assert.AreEqual(1, news.Count);
+            Assert.IsTrue(BandSongBook.IsUnlocked(save, BandSongId.MorningStar));
+        }
+
+        /// <summary>공연 테스트 메뉴에서는 조합 없이 칠 수 있다.</summary>
+        [Test]
+        public void TestMenuOpensIt()
+        {
+            var save = new SaveData();
             BandSongUnlocks.OpenAllForTest(save);
             Assert.IsTrue(BandSongUnlocks.IsOpenByCombos(save, BandSongId.MorningStar));
         }
