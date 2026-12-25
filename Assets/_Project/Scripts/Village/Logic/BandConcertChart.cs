@@ -38,7 +38,7 @@ namespace BrambleSong.Logic
             var score = BandScoreBook.Get(song.Id);
             if (score != null)
             {
-                // 완성곡: 손으로 쓴 악보가 이미 꽉 차 있어 꾸밈음을 더하지 않는다. 난이도는 BandChart가 고르는 양으로 나뉜다.
+                // 완성곡: 손으로 쓴 악보가 이미 꽉 차 있어 꾸밈음을 더하지 않는다. 난이도는 고르는 노트 양으로 나뉜다.
                 BandScoreBook.ToNotes(score, members, notes);
             }
             else
@@ -46,7 +46,8 @@ namespace BrambleSong.Logic
                 BandArranger.Arrange(song, members, notes);
                 BandEmbellisher.Embellish(song, members, difficulty, notes); // 높은 난이도일수록 꾸밈음을 더해 칠 거리를 늘린다
             }
-            BandChart.Build(song, notes, members, difficulty, keys, chart);
+            if (score != null && score.Guide == null) BandPhraseChart.Build(song, notes, members, difficulty, keys, chart); // 완성곡은 가락의 음을 먼저 싣는다
+            else BandChart.Build(song, notes, members, difficulty, keys, chart);
             BandSwing.Apply(score, chart); // 고른 칸으로 고른 뒤에 시각만 옮긴다(스윙 곡만)
             BandSwing.Apply(score, notes);
             BandModifiers.Apply(modifiers, keys, chart);
