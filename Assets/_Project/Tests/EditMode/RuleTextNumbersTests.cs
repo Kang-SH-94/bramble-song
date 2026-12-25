@@ -25,6 +25,7 @@ namespace BrambleSong.Tests
 
         private static IEnumerable<Fact> Facts()
         {
+            yield return new Fact("tutorial.once.call.p2", "5", CallTraitRules.StrictLevel, "한 번만 놀라도 달아나는 목동 레벨");
             yield return new Fact("options.audio_offset.help", "16", CalibrationRules.TapsNeeded, "박자 맞춰 보기 누르는 횟수");
             yield return new Fact("action.rhythm5", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");
             yield return new Fact("action.rhythm6", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");

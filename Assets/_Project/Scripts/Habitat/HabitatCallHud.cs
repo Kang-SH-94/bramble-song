@@ -75,7 +75,7 @@ namespace BrambleSong
             var r = Place(root, top, w + pad * 2, side + pad, area, s, avoid);
             Hud.Box(r, 0.9f);
             var m = new Rect(r.x + pad, r.y + pad / 2, side, side);
-            UiSkin.Fill(m, UiSkin.Accent);
+            UiSkin.Fill(m, UiSkin.AccentFill);
             UiSkin.Label(m, "!", mark, UiSkin.KeyText);
             Hud.Label(new Rect(m.xMax + 4 * s, m.y, w - side - 4 * s, side), text, st);
             if (call.Session.Alarm > 0) Hud.Bar(new Rect(r.x + 4 * s, r.yMax - 3 * s, r.width - 8 * s, 2 * s), (float)(call.Session.Alarm / CallRules.AlarmMax), UiSkin.Warn);

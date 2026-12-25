@@ -1065,7 +1065,13 @@ namespace BrambleSong
         {
             if (!Sound.Raised) return;
             Sound.Lower();
-            if (Call != null) Call.End();
+            if (Call != null)
+            {
+                Call.End();
+                // 부르다 말고 악기를 넣으면 "누르고 있으면 다가와요" 안내가 악기 없이 남는다. 덤불 찾기(악기 꺼내기) 안내로 되돌린다.
+                // 다 불러낸 뒤에는 이미 다음 단계(Calm)라 여기 걸리지 않는다.
+                if (Tutorial.Flow.Data.Stage == TutorialStage.Probe) Tutorial.Report(TutorialSignal.ProbeEnded);
+            }
             blowing = false; // 켜 둔 가락도 악기를 넣으면 끝난다(걷기 시작해도 넣는다)
             targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;

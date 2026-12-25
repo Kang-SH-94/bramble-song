@@ -143,7 +143,9 @@ namespace BrambleSong.Guide
             {
                 if (shown.Kind == PromptKind.Hint && prompt.TextKey != shown.TextKey && prompt.Kind != PromptKind.None) UiAudio.Play(UiSfx.TutorialStep);
                 dirty = false;
-                hintText = prompt.TextKey != null ? Loc.Get(prompt.TextKey) : string.Empty;
+                // 부르기를 "한 번 눌러 켜고 끄기"로 바꿔 두었으면 안내도 그 방식으로 적는다.
+                string textKey = prompt.TextKey == "tutorial.call" && GameSettings.CallToggle ? "tutorial.call_toggle" : prompt.TextKey;
+                hintText = textKey != null ? Loc.Get(textKey) : string.Empty;
                 // 악기 바꾸기 안내는 지금 설정된 키를 글에 넣는다(키를 글에 직접 적지 않는다, 작업 규칙 10번). 바뀔 때만 만든다.
                 if (prompt.TextKey == "tutorial.probe" || prompt.TextKey == "tutorial.call") hintText = string.Format(hintText, KeyFor("SwitchInstrument"));
                 hintKey = KeyFor(prompt.KeyAction);
@@ -161,6 +163,7 @@ namespace BrambleSong.Guide
                 case "Interact": return GameInput.KeyLabel(GameInput.Interact);
                 case "Cheer": return GameInput.KeyLabel(GameInput.Cheer);
                 case "SwitchInstrument": return GameInput.KeyLabel(GameInput.SwitchInstrument);
+                case "CallSong": return GameInput.KeyLabel(GameInput.CallSong);
                 case "Instrument": return GameInput.KeyLabel(GameInput.Instrument);
                 case "Play": return GameInput.PlayKeysLabel;
                 case "Rhythm": return GameInput.RhythmKeysLabel;
