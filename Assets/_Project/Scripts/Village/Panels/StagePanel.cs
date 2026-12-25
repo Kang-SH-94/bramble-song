@@ -118,17 +118,43 @@ namespace BrambleSong.Village
             get
             {
                 if (Ctx.Save.LevelOf(BuildingId.Stage) <= 0) return null;
-                return new[]
-                {
-                    VillageText.Get("band.tab.band", "악단"), VillageText.Get("band.tab.combos", "궁합"), VillageText.Get("band.tab.records", "기록"), VillageText.Get("band.tab.practice", "연습"),
-                    VillageText.Get("band.tab.style", "꾸미기"), VillageText.Get("band.tab.frame", "테두리"), VillageText.Get("village.tab.building", "건물"),
-                };
+                if (tabNames == null) tabNames = new string[Pages.Length]; // 매 그리기마다 배열을 새로 만들지 않게 한 번만
+                for (int i = 0; i < Pages.Length; i++) tabNames[i] = PageName(Pages[i]);
+                return tabNames;
             }
         }
 
         private readonly FrameSection frames = new FrameSection();
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 6; } }
+        // 탭이 보여 주는 쪽. 탭 번호를 코드에 바로 쓰지 않는다: 탭을 숨기거나 순서를 바꿔도 다른 탭이 밀리지 않게.
+        private enum Page { Band, Combos, Records, Practice, Style, Frame, Building }
+
+        private static readonly Page[] Pages = BandSongStyleRules.EnabledByDefault
+            ? new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Style, Page.Frame, Page.Building }
+            : new[] { Page.Band, Page.Combos, Page.Records, Page.Practice, Page.Frame, Page.Building };
+        private string[] tabNames;
+
+        private static string PageName(Page p)
+        {
+            switch (p)
+            {
+                case Page.Band: return VillageText.Get("band.tab.band", "악단");
+                case Page.Combos: return VillageText.Get("band.tab.combos", "궁합");
+                case Page.Records: return VillageText.Get("band.tab.records", "기록");
+                case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
+                case Page.Style: return VillageText.Get("band.tab.style", "꾸미기");
+                case Page.Frame: return VillageText.Get("band.tab.frame", "테두리");
+                default: return VillageText.Get("village.tab.building", "건물");
+            }
+        }
+
+        /// <summary>지금 보이는 쪽. 무대를 짓기 전에는 탭 없이 건물 쪽만 있다.</summary>
+        private Page Shown
+        {
+            get { return Ctx.Save.LevelOf(BuildingId.Stage) <= 0 ? Page.Building : Pages[Mathf.Clamp(Tab, 0, Pages.Length - 1)]; }
+        }
+
+        private bool ShowsBuilding { get { return Shown == Page.Building; } }
 
         public override void Open()
         {
@@ -357,11 +383,11 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (Tab == 1) return CombosHeight() * s;
-            if (Tab == 2) return RecordsHeight() * s;
-            if (Tab == 3) return PracticeHeight() * s;
-            if (Tab == 4) return StyleHeight() * s;
-            if (Tab == 5) return FrameSection.Height * s;
+            if (Shown == Page.Combos) return CombosHeight() * s;
+            if (Shown == Page.Records) return RecordsHeight() * s;
+            if (Shown == Page.Practice) return PracticeHeight() * s;
+            if (Shown == Page.Style) return StyleHeight() * s;
+            if (Shown == Page.Frame) return FrameSection.Height * s;
             return BandTabHeight() * s;
         }
 
@@ -395,11 +421,11 @@ namespace BrambleSong.Village
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
-            if (Tab == 1) { DrawCombos(r); return; }
-            if (Tab == 2) { DrawRecords(r); return; }
-            if (Tab == 3) { DrawPractice(r); return; }
-            if (Tab == 4) { DrawStyle(r); return; }
-            if (Tab == 5) { frames.Draw(r, Ctx); return; }
+            if (Shown == Page.Combos) { DrawCombos(r); return; }
+            if (Shown == Page.Records) { DrawRecords(r); return; }
+            if (Shown == Page.Practice) { DrawPractice(r); return; }
+            if (Shown == Page.Style) { DrawStyle(r); return; }
+            if (Shown == Page.Frame) { frames.Draw(r, Ctx); return; }
             DrawBand(r);
         }
 
