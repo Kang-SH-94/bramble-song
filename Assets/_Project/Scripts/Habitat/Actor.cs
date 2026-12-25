@@ -21,6 +21,7 @@ namespace BrambleSong
         private SpriteRenderer body;
         private BrambleSong.Art.RabiMotionFx motionFx;
         private SpriteRenderer shadow;
+        private BrambleSong.Art.ShepherdRig rig; // 목동만. 없으면(null) 그림 장 넘기기로 걷는다
         private float animTime;
         private int lastFrame = -1;
         private bool lastMoving;
@@ -55,6 +56,7 @@ namespace BrambleSong
         public void PlayAction(string anim, float seconds)
         {
             SetAction(anim, animTime + seconds);
+            if (anim == "act.cheer" && rig != null) rig.Cheer(); // 응원하며 한 번 뛴다
             // 덮치기 순간에 이름에 맞는 이펙트를 한 번 튀긴다(폭풍매 번개 불꽃 등).
             if (anim == "attack" && motionFx != null) motionFx.Burst();
         }
@@ -157,6 +159,8 @@ namespace BrambleSong
             BrambleSong.Art.StarLabiSparkle.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
             // 이름에 맞는 동작 이펙트(걷기·공격 때만). 이펙트가 없는 종이나 목동이면 null.
             a.motionFx = BrambleSong.Art.RabiMotionFx.Attach(a.body, BrambleSong.Logic.RabiMotionFxRules.SpeciesOf(spriteKey));
+            // 목동은 뼈대로 움직인다(스위치 NewArtRules.ShepherdRigEnabled). 목동이 아니면 null. GroundBlend가 찾으므로 그보다 먼저 붙인다.
+            a.rig = BrambleSong.Art.ShepherdRig.Attach(a.body, spriteKey);
             // 발 닿는 그림자와 발을 가리는 풀. 이쪽이 그림자를 맡으면 옛 타원 그림자는 끈다.
             if (BrambleSong.Art.GroundBlend.Attach(a.body, go.transform)) a.shadow.enabled = false;
             return a;
@@ -167,6 +171,11 @@ namespace BrambleSong
             // 일시정지 중에는 애니메이션도 멈춘다.
             if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) return;
             animTime += Time.deltaTime;
+            if (rig != null && rig.Active)
+            {
+                UpdateRig();
+                return;
+            }
             if (actionAnim != null)
             {
                 if (animTime >= actionUntil) StopAction();
@@ -196,6 +205,24 @@ namespace BrambleSong
         }
 
         /// <summary>
+        /// 뼈대로 움직이는 목동. 몸 그림(SpriteRenderer)은 그려지지 않지만, 발밑 그림자·머리 높이를 보는 코드가 있어 가장 비슷한 장으로 맞춰 둔다.
+        /// 동작(연주·줍기·응원) 중에는 지금처럼 옆모습으로 서 있는다.
+        /// </summary>
+        private void UpdateRig()
+        {
+            if (actionAnim != null && animTime >= actionUntil) StopAction();
+            bool acting = actionAnim != null, left = FacingX < 0;
+            if (idleFrames == null || cachedKey != SpriteKey || FacingSuffix != cachedSuffix) CacheFrames();
+            // 걷는 빠르기 1 = 보통 걷기(초당 8장). 살금살금은 4장이라 0.5가 된다.
+            int frame = rig.Tick(Time.deltaTime, Moving && !acting ? WalkFps / NormalWalkFps : 0f, acting ? "" : FacingSuffix, left);
+            body.sprite = acting ? actionFrames[0] : Moving ? walkFrames[frame] : idleFrames[0];
+            body.flipX = left;
+            lastFrame = -1; // 뼈대가 꺼지면 옛 걷기가 그림을 바로 다시 넣게 한다
+        }
+
+        private const float NormalWalkFps = 8f;
+
+        /// <summary>
         /// 그림만 픽셀 격자(1/16 타일)에 맞춘다. 실제 위치(transform)는 그대로 두고 그림(몸·그림자) 자식만 옮긴다.
         /// 왜: 카메라는 픽셀 격자에 맞춰 움직이는데 캐릭터는 소수 위치라, 480×270 그림판에 그릴 때 둘이 따로 반올림되어
         /// 캐릭터가 배경에 대해 1픽셀씩 앞뒤로 떨렸다("움직임이 끊긴다", 2026-12-14 테스트). 그림을 격자에 맞추면 함께 움직인다.
@@ -218,6 +245,7 @@ namespace BrambleSong
                 float lean = FacingSuffix.Length == 0 ? -pose.Lean * Mathf.Sign(FacingX) : 0f;
                 body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
             }
+            if (rig != null) up += rig.Lift * Units.PixelsPerUnit; // 응원 뛰기: 그림자는 땅에 남는다
             if (body != null) body.transform.localPosition = offset + new Vector3(0f, Units.SnapToRender(up / Units.PixelsPerUnit), 0f);
             if (shadow != null) shadow.transform.localPosition = offset;
         }

@@ -119,6 +119,16 @@ namespace BrambleSong.Logic
         }
         /// <summary>목동(남·여)을 새 화풍으로. 마을·다른 서식지에서도 바뀐다.</summary>
         public static readonly bool ShepherdEnabled = true;
+        /// <summary>
+        /// 목동을 그림 네 장 대신 뼈대로 움직인다(ShepherdRig, 12-25 사용자 확정: 목동만, 라비는 다시 디자인하는 중이라 보류).
+        /// 끄면 옛 네 장 걷기로 돌아간다. 마을에서 앞·뒷모습으로 걷는 것도 같이 꺼진다.
+        /// </summary>
+        public static readonly bool ShepherdRigEnabled = true;
+        /// <summary>이 그림 키를 뼈대로 그릴지(목동 남·여만).</summary>
+        public static bool UsesShepherdRig(string spriteKey)
+        {
+            return ShepherdRigEnabled && ShepherdEnabled && (spriteKey == ShepherdLookRules.MaleBase || spriteKey == ShepherdLookRules.FemaleBase);
+        }
         /// <summary>새 그림이 있는 라비(NewLabi)를 새 화풍으로. 걷기는 몸 전체 튀기(BounceWalkRules).</summary>
         public static readonly bool LabiEnabled = true;
         /// <summary>마을 이웃 넷(보리·미루·다온·소소)과 떠돌이 상인을 새 화풍으로. 끄면 이웃은 옛 그림, 상인은 (옛 그림이 없어) 서 있지 않는다.</summary>
