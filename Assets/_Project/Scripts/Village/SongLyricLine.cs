@@ -25,7 +25,14 @@ namespace BrambleSong.Village
         private int styleSize;
         private Language originalLanguage, translatedLanguage;
 
-        public SongLyricLine(TextAnchor anchor = TextAnchor.MiddleCenter) { this.anchor = anchor; }
+        /// <summary>종이 칸 없이 그림 위에 바로 그리는지(밝은 글 + 어두운 테). 공연창 새 화면이 쓴다.</summary>
+        private readonly bool overPicture;
+
+        public SongLyricLine(TextAnchor anchor = TextAnchor.MiddleCenter, bool overPicture = false)
+        {
+            this.anchor = anchor;
+            this.overPicture = overPicture;
+        }
 
         /// <summary>이 노래에 번역 줄까지 두 줄을 보여 주는지. 칸 높이를 정하는 화면이 미리 묻는다(줄마다 칸이 들썩이지 않게 곡 전체로 정한다).</summary>
         public static bool TwoLines(SongLyrics lyrics)
@@ -45,19 +52,26 @@ namespace BrambleSong.Village
             if (Event.current.type != EventType.Repaint) return true;
             RefreshStyles(lyrics.Language);
             float alpha = Mathf.Clamp01((float)(seconds - lyrics.Start(i) + SongLyrics.LeadSeconds) / FadeSeconds);
-            var ink = UiSkin.Text;
+            var ink = overPicture ? UiSkin.TextOnDark : UiSkin.Text;
             ink.a *= alpha;
             if (!TwoLines(lyrics))
             {
-                UiSkin.Label(box, lyrics.Text(i), original, ink);
+                Line(box, lyrics.Text(i), original, ink);
                 return true;
             }
             float line = TwoLineHeight / 2 * Hud.UiScale, top = box.center.y - line;
-            var dim = UiSkin.Dim;
+            var dim = overPicture ? UiSkin.AccentOnDark : UiSkin.Dim;
             dim.a *= alpha;
-            UiSkin.Label(new Rect(box.x, top, box.width, line), lyrics.Text(i), original, ink);
-            UiSkin.Label(new Rect(box.x, top + line, box.width, line), lyrics.TextIn(i, Loc.Current), translated, dim);
+            Line(new Rect(box.x, top, box.width, line), lyrics.Text(i), original, ink);
+            Line(new Rect(box.x, top + line, box.width, line), lyrics.TextIn(i, Loc.Current), translated, dim);
             return true;
+        }
+
+        private void Line(Rect r, string text, GUIStyle style, Color ink)
+        {
+            // 나타나는 동안 테까지 여덟 번 겹쳐 그리면 진하게 튀어 보인다: 거의 다 나타난 뒤에 테를 두른다.
+            if (overPicture && ink.a > 0.9f) UiSkin.OutlinedLabel(r, text, style, ink, Hud.UiScale * 0.5f);
+            else UiSkin.Label(r, text, style, ink);
         }
 
         private void RefreshStyles(Language song)

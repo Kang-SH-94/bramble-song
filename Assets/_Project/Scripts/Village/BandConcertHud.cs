@@ -49,7 +49,17 @@ namespace BrambleSong.Village
         }
 
         private void OnEnable() { if (!shown.Contains(this)) shown.Add(this); }
-        private void OnDisable() { shown.Remove(this); }
+        private void OnDisable()
+        {
+            shown.Remove(this);
+            scene.Close();
+        }
+
+        // 공연이 끝나거나 그만두면 큰 그림을 바로 내린다. OnGUI는 공연이 끝나면 그리지 않으니 여기서 본다.
+        private void Update()
+        {
+            if (concert == null || !concert.Active || concert.State != BandConcert.Phase.Playing) scene.Close();
+        }
 
 
         // 바뀔 때만 다시 만드는 글
@@ -61,6 +71,8 @@ namespace BrambleSong.Village
         private bool titlePractice;
         // 무대 라비 악단을 크게 보여 주는 양옆 창(예전 왼쪽 위 작은 자리 칸을 대신한다, 12-17 사용자)
         private readonly BandStageWindows stageWindows = new BandStageWindows();
+        // 새 공연 화면(무대 그림 + 누운 노트 길). BandSceneRules.Enabled를 끄면 아래 예전 화면으로 돌아간다.
+        private readonly BandSceneHud scene = new BandSceneHud();
 
         // 가사 한 줄: 위 띠의 곡 이름과 점수 사이 빈자리. 노트와 양옆 창을 가리지 않고 보스전·폭풍 공연에서도 같은 자리다.
         private readonly SongLyricLine lyricLine = new SongLyricLine();
@@ -83,6 +95,16 @@ namespace BrambleSong.Village
             if (concert == null || !concert.Active || GameRoot.Instance == null) return;
             var view = GameRoot.Instance.View.ScreenRect;
             float s = Hud.UiScale;
+            if (BandSceneRules.Enabled && concert.State == BandConcert.Phase.Playing)
+            {
+                resultWindow.Reset();
+                blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
+                RefreshTexts();
+                // 보스전·폭풍 공연은 뒤에 서식지가 보이고 양옆에 자기 창(Overlay)을 얹는다
+                scene.Draw(concert, view, s, Overlay == null && !concert.BossMode, blind, titleText, scoreText);
+                if (Overlay != null) Overlay(view, s);
+                return;
+            }
             Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 마을을 살짝 어둡게 해서 노트에 눈이 가게
             DrawTop(view, s);
             if (concert.State == BandConcert.Phase.Playing)
@@ -100,9 +122,9 @@ namespace BrambleSong.Village
 
         private bool blind;
 
-        private void DrawTop(Rect view, float s)
+        /// <summary>곡 이름·점수·콤보 글. 값이 바뀔 때만 다시 만든다.</summary>
+        private void RefreshTexts()
         {
-            blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
             var ses = concert.Session;
             if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titlePractice != concert.Practice || titleText == null)
             {
@@ -115,6 +137,12 @@ namespace BrambleSong.Village
             }
             if (ses.Score != shownScore) { shownScore = ses.Score; scoreText = shownScore.ToString("N0"); }
             if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboText = shownCombo >= 2 ? Hud.Format("band.hud.combo", "{0} 콤보", shownCombo) : null; }
+        }
+
+        private void DrawTop(Rect view, float s)
+        {
+            blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
+            RefreshTexts();
             var bar = new Rect(view.x + 6 * s, view.y + 6 * s, view.width - 12 * s, (24 + LyricExtra(concert)) * s);
             if (LyricExtra(concert) > 0)
             {
@@ -420,7 +448,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private static string JudgeText(BandJudge j)
+        internal static string JudgeText(BandJudge j)
         {
             switch (j)
             {
@@ -432,7 +460,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private static Color JudgeColor(BandJudge j)
+        internal static Color JudgeColor(BandJudge j)
         {
             switch (j)
             {

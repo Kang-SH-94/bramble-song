@@ -383,6 +383,7 @@ namespace BrambleSong.UI
                 if (s.NeedsSong.HasValue && !save.KnownSongs.Contains((int)s.NeedsSong.Value)) save.KnownSongs.Add((int)s.NeedsSong.Value);
             }
             BandSongUnlocks.OpenAllForTest(save);
+            RhythmFrameRules.OpenAllForTest(save);
             BandRules.Normalize(save);
         }
 

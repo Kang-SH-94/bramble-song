@@ -37,6 +37,7 @@ namespace BrambleSong.Settings
 
         public static bool ScreenShake { get { return Data.ScreenShake; } }
         public static bool LightningFlash { get { return Data.LightningFlash; } }
+        public static bool ShowConcertFx { get { return Data.ShowConcertFx; } }
         public static bool ShowLyrics { get { return Data.ShowLyrics; } }
         public static bool ShowLyricTranslation { get { return Data.ShowLyricTranslation; } }
         public static bool NoteHitSound { get { return Data.NoteHitSound; } }

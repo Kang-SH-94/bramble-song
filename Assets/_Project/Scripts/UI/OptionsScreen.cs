@@ -198,6 +198,13 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
+                LabelKey = "options.concert_fx",
+                Value = () => Data.ShowConcertFx ? onText : offText,
+                Step = d => { Data.ShowConcertFx = !Data.ShowConcertFx; Commit(); },
+                NoteKey = "options.concert_fx.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.lyrics",
                 Value = () => Data.ShowLyrics ? onText : offText,
                 Step = d => { Data.ShowLyrics = !Data.ShowLyrics; Commit(); },
