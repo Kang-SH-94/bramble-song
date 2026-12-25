@@ -1181,14 +1181,18 @@ band.reason.no_members	무대에 라비를 세워요	Put Labi on stage	ステー
 band.reason.locked	공방에서 악보를 만들어야 해요	Craft the score first	工房で楽譜を作りましょう	要先在工坊制作乐谱
 band.reason.no_stage	무대를 먼저 지어요	Build the stage first	先にステージを建てましょう	请先建造舞台
 band.keys	키	K	キー	键
-band.diff.title	난이도	Level	難易度	难度
-band.keymode.title	키 수 · 노트 양은 난이도가 정해요	Keys · Level sets how many notes	キー数・ノーツの量は難易度で決まります	键数 · 音符数量由难度决定
-band.keymode.auto	난이도대로	By level	難易度どおり	按难度
+band.diff.title	난이도 · 노트 양을 골라요	Level · how many notes	難易度 · ノーツの量を選ぶ	难度 · 选择音符数量
+band.keymode.title	키 수 · 난이도를 바꿔도 그대로예요	Keys · stays the same on any level	キー数 · 難易度を変えてもそのまま	键数 · 换难度也不会变
 band.notespeed.title	노트 속도 · 노래 빠르기는 그대로예요	Note speed · The song stays the same	ノーツの速さ・曲の速さは変わりません	音符速度·歌曲速度不变
 band.diff.easy	쉬움	Easy	かんたん	简单
 band.diff.normal	보통	Normal	ふつう	普通
 band.diff.hard	어려움	Hard	むずかしい	困难
 band.diff.master	마스터	Master	マスター	大师
+band.diff.best	최고 {0}	Best {0}	最高 {0}	最佳 {0}
+band.amount.easy	노트 적게	Few notes	ノーツ少なめ	音符较少
+band.amount.normal	노트 적당히	Some notes	ノーツふつう	音符适中
+band.amount.hard	노트 많이	Many notes	ノーツ多め	音符较多
+band.amount.master	노트 가득	Packed	ノーツぎっしり	音符很多
 band.record.none	아직 기록이 없어요	No record yet	まだ記録がありません	还没有记录
 band.preview	미리 듣기	Listen	試聴	试听
 band.preview.stop	듣기 멈추기	Stop	試聴を止める	停止试听
@@ -1303,7 +1307,6 @@ band.concert.combo	지금 궁합	Combos now	今の相性	当前组合
 band.concert.no_combo	없어요 · 파트를 섞어 세워 봐요	None · try mixing parts	なし · パートを混ぜてみよう	无 · 试试混搭声部
 band.combo.list	궁합 목록	All combos	相性一覧	组合列表
 band.combo.active	지금 켜짐	Active	発動中	生效中
-band.diff.sub_best	{0} · {1}	{0} · {1}	{0} · {1}	{0} · {1}
 band.best.score	{0}점 · {1}	{0} pts · {1}	{0}点 · {1}	{0}分 · {1}
 band.best.more	최대 콤보 {0} · {1}번 공연	Max combo {0} · {1} plays	最大コンボ {0} · {1}回	最大连击 {0} · {1}次
 band.reward.done1	오늘 보상은 받았어요	Today's reward claimed	今日の報酬は受取済み	今日奖励已领取

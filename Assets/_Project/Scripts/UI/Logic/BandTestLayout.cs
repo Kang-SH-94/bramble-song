@@ -4,14 +4,14 @@ namespace BrambleSong.Logic
 {
     public sealed class BandTestLayout
     {
-        public const int Recents = 3, Seats = 5, Chips = 4;
+        public const int Recents = 3, Seats = 5, Chips = 4, KeyChips = 3;
         private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26;
 
         public UiRect Left, Right;                       // 액자
         public UiRect SongHead, Art, Name, Tags, Change, RecentHead;
         public readonly UiRect[] Recent = new UiRect[Recents];
         public UiRect DifficultyHead, KeysHead, SpeedHead, HelpHead, Speed, Start;
-        public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[Chips];
+        public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
         public UiRect Lineup, Combo;
         public readonly UiRect[] Seat = new UiRect[Seats], Labi = new UiRect[Seats], Plate = new UiRect[Seats];
@@ -45,8 +45,8 @@ namespace BrambleSong.Logic
             for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, ChipH);
             y += ChipH + gap;
             o.KeysHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
-            int kw = (iw - 9) / 5, first = iw - 9 - 3 * kw; // 첫 칸 "난이도대로"가 길다
-            for (int i = 0; i < Chips; i++) o.Keys[i] = i == 0 ? new UiRect(x, y, first, ChipH) : new UiRect(x + first + 3 + (i - 1) * (kw + 3), y, kw, ChipH);
+            int kw = (iw - 3 * (KeyChips - 1)) / KeyChips;
+            for (int i = 0; i < KeyChips; i++) o.Keys[i] = new UiRect(x + i * (kw + 3), y, kw, ChipH);
             y += ChipH + gap;
             o.SpeedHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             o.Speed = new UiRect(x, y, iw, ChipH); y += ChipH + gap;

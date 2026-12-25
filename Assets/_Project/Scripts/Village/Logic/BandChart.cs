@@ -4,8 +4,9 @@
 //     주선율이 둘이면 화음 노트가 생긴다. 같은 곡이라도 편성을 바꿔 "가장 어려운 조합"을 찾는 놀이가 된다.
 // 난이도: 쉬움(4키, 1·3박만 = 마디에 둘), 보통(4키, 4분음표·홀드), 어려움(6키, 8분음표·동시 누르기 2), 마스터(8키, 16분음표·동시 3).
 // 쉬움은 처음 해 보는 사람도 칠 수 있게 낮췄다(쉬움도 어렵다는 테스트 소감).
-// 키 수는 난이도와 따로 고를 수 있다(KeyPick): 난이도는 노트 양·빽빽함만 정하고, 길 수는 플레이어가 고른 4·6·8키를 쓴다.
-//     4키만 하고 싶은 사람도 노트 양은 마스터까지 올릴 수 있게(사용자 요청). 0 = "난이도대로"(예전과 같은 키 수).
+// 키 수는 난이도와 따로다(KeyPick): 난이도는 노트 양·빽빽함만 정하고, 길 수는 플레이어가 고른 4·6·8키를 쓴다(처음은 4키, 고르면 기억).
+//     4키만 하고 싶은 사람도 노트 양은 마스터까지 올릴 수 있게(사용자 요청). "난이도대로"는 둘이 묶인 것처럼 보여서 없앴다.
+//     위 난이도 옆의 키 수는 테스트와 예전 악보 비교에만 쓰는 기본값이다.
 // 노트 길 번호는 화면 왼쪽부터(0 = 맨 왼쪽). 키와의 연결은 화면 쪽 ColumnsFor 표가 맡는다.
 using System.Collections.Generic;
 
@@ -32,14 +33,20 @@ namespace BrambleSong.Logic
     {
         public const int DifficultyCount = 4;
 
-        /// <summary>난이도의 기본 키 수("난이도대로"를 골랐을 때).</summary>
+        /// <summary>난이도의 기본 키 수(키 수를 넘기지 않은 악보, 곧 테스트에만 쓴다). 플레이어의 공연은 PickedKeys.</summary>
         public static int KeyCount(BandDifficulty d)
         {
             return d == BandDifficulty.Master ? 8 : d == BandDifficulty.Hard ? 6 : 4;
         }
 
-        /// <summary>키 수 고르기 칸 순서(SaveData.BandKeyPick 값). 0 = 난이도대로.</summary>
-        public static readonly int[] KeyPicks = { 0, 4, 6, 8 };
+        /// <summary>키 수 고르기 칸 순서(SaveData.BandKeyPick 값).</summary>
+        public static readonly int[] KeyPicks = { 4, 6, 8 };
+
+        /// <summary>저장한 키 수를 실제 키 수로. 고른 적이 없거나(0, 예전 "난이도대로") 모르는 값이면 4키. 난이도는 보지 않는다.</summary>
+        public static int PickedKeys(int pick)
+        {
+            return System.Array.IndexOf(KeyPicks, pick) >= 0 ? pick : KeyPicks[0];
+        }
 
         /// <summary>고른 키 수(pick)를 실제 길 수로 바꾼다. 0이나 모르는 값이면 난이도 기본 키 수.</summary>
         public static int KeyCount(BandDifficulty d, int pick)
