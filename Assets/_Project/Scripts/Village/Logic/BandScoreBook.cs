@@ -84,7 +84,7 @@ namespace BrambleSong.Logic
                 all[BandSongId.MarketGroove] = Finish(UseRecordedSongs ? VelvetShuffleSong() : MarketGroove());
                 all[BandSongId.HillMarch] = Finish(HillMarch());
                 all[BandSongId.HomeFields] = Finish(HomeFields());
-                all[BandSongId.RoundSong] = Finish(RoundSong());
+                all[BandSongId.RoundSong] = Finish(UseRecordedSongs ? RoundSinging() : RoundSong());
                 all[BandSongId.StarSolo] = Finish(StarSolo());
                 all[BandSongId.FirstStage] = Finish(UseRecordedSongs ? FirstStageSong() : FirstStage());
                 all[BandSongId.FireflyPath] = Finish(FireflyPath());

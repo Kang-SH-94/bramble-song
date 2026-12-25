@@ -41,13 +41,13 @@ namespace BrambleSong.Logic
                 case BandSongId.HillMarch:
                 case BandSongId.FirstStage:
                 case BandSongId.AcornHideSeek:
+                case BandSongId.RoundSong: // 노래판은 손뼉 치는 신나는 포크 록
                 case BandSongId.BrambleTheme:
                 case BandSongId.Village:
                 case BandSongId.Plenty: return SongMood.Merry;
                 case BandSongId.MoonLullaby:
                 case BandSongId.RainyTeahouse:
                 case BandSongId.HomeFields:
-                case BandSongId.RoundSong:
                 case BandSongId.UnsentLetter:
                 case BandSongId.FluteMedley:
                 case BandSongId.FireflyPath:

@@ -578,3 +578,52 @@
 145.3~149.0	배꼽 잡고 드러누웠지	We fell down laughing on the ground	おなかを抱えて寝ころんだ	笑得捧着肚子躺倒在地
 149.5~152.2	뛰어! 숨어! 도토리 숨바꼭질	Run! Hide! Acorn hide-and-seek	走れ！ 隠れろ！ どんぐりかくれんぼ	快跑！快藏！橡果捉迷藏
 152.5~155.8	내일도 여기서 만나!	Let's meet here again tomorrow!	明日もここで会おう！	明天也在这里见！
+@round_singing	ko
+15.6~18.6	길을 걷다 흥얼거린	A song I hummed along the road	歩きながら口ずさんだ	走在路上哼起的
+18.7~22.3	이름도 없는 노래 하나	A little song without a name	名前もない歌がひとつ	一首没有名字的歌
+22.4~25.8	바람이 슬쩍 집어 들고	The wind just picked it up and ran	風がそっと拾いあげて	风悄悄把它拾起
+25.8~28.8	언덕 너머로 뛰어갔대	Away across the hill, they say	丘の向こうへ駆けていった	听说跑到山丘那边去了
+29.6~33.2	빨래 널던 창가에서	By the window, hanging out the wash	洗濯物を干す窓辺で	在晾衣服的窗边
+33.2~36.8	나도 모르게 따라 불러	I sing along before I know	気づけば一緒に歌ってる	我不知不觉跟着唱
+36.8~40.5	어디서 들은 노래인지	Where did I hear that song before	どこで聞いた歌なのか	是在哪里听过的歌
+40.5~44.3	발끝이 먼저 알고 있어	My toes already know the tune	つま先が先に知っている	脚尖比我先知道
+44.4~48.0	하나가 둘이 되고 (둘이 되고)	One turns to two (turns to two)	ひとりがふたりになり (ふたりになり)	一个变成两个 (变成两个)
+48.0~51.7	둘이서 넷이 되고 (넷이 되고)	Two turn to four (turn to four)	ふたりが四人になり (四人になり)	两个变成四个 (变成四个)
+51.8~55.4	이제는 멈출 수 없어	There's no stopping it now	もう止められない	现在已经停不下来
+55.4~57.8	숨을 크게 들이쉬어!	Take a great big breath!	大きく息を吸って！	深深吸一口气！
+59.8~63.6	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+63.6~67.5	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+67.6~71.3	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+71.3~74.7	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+74.7~78.3	불러라 (불러라) 더 멀리 가게	Sing it (sing it), send it farther on	歌え (歌え) もっと遠くへ	唱吧 (唱吧) 让它去更远
+78.3~82.3	울려라 (울려라) 산을 넘게	Ring it (ring it), over the mountains	響け (響け) 山を越えて	响吧 (响吧) 让它越过山
+82.4~85.7	혼자 부르던 작은 노래가	The little song I sang alone	ひとりで歌った小さな歌が	独自唱过的小小的歌
+85.8~90.4	지금 온 세상을 돌고 있어	Is going round the whole wide world	いま世界中をめぐってる	现在正绕着整个世界
+93.8~97.2	틀리게 불러도 괜찮아	It's fine to sing it wrong	間違えて歌っても平気	唱错了也没关系
+97.3~101.0	그것도 노래가 되니까	That turns into a song as well	それも歌になるから	那也会变成歌
+101.0~103.8	한 박자 늦게 들어와도	Come in a beat too late, it's fine	一拍遅れて入っても	就算晚了一拍加入
+103.8~107.2	돌고 돌면 다 만나니까	Round and round, we all meet up	めぐりめぐれば みんな会える	转着转着都会相遇
+107.2~110.9	넷이서 여덟 되고 (여덟 되고)	Four turn to eight (turn to eight)	四人が八人になり (八人になり)	四个变成八个 (变成八个)
+110.9~114.9	여덟이 마을 되고 (마을 되고)	Eight turn to a town (to a town)	八人が村になり (村になり)	八个变成村庄 (变成村庄)
+115.0~118.4	발소리까지 하나로	Even our footsteps fall as one	足音までひとつに	连脚步声也合而为一
+118.4~121.0	숨을 크게 들이쉬어!	Take a great big breath!	大きく息を吸って！	深深吸一口气！
+122.5~126.3	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+126.3~130.2	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+130.3~133.9	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+133.9~137.3	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+137.3~140.9	불러라 (불러라) 더 멀리 가게	Sing it (sing it), send it farther on	歌え (歌え) もっと遠くへ	唱吧 (唱吧) 让它去更远
+141.0~145.0	울려라 (울려라) 산을 넘게	Ring it (ring it), over the mountains	響け (響け) 山を越えて	响吧 (响吧) 让它越过山
+145.1~148.3	혼자 부르던 작은 노래가	The little song I sang alone	ひとりで歌った小さな歌が	独自唱过的小小的歌
+148.3~153.0	지금 온 세상을 돌고 있어	Is going round the whole wide world	いま世界中をめぐってる	现在正绕着整个世界
+156.1~159.8	언젠가 길을 잃은 밤에 (길을 잃은 밤에)	Some night when you have lost your way (your way)	いつか道に迷った夜に (迷った夜に)	若有一天在迷路的夜里 (迷路的夜里)
+159.9~163.5	어디선가 들려온다면 (들려온다면)	If you hear it from somewhere (from somewhere)	どこかから聞こえてきたら (聞こえてきたら)	如果从某处传来 (从某处传来)
+163.6~166.9	그건 내가 보낸 노래야 (보낸 노래야)	That is the song I sent to you (sent to you)	それは私が送った歌だよ (送った歌だよ)	那就是我送出的歌 (送出的歌)
+167.0~171.0	대답해 줘, 더 크게!	Answer me, louder now!	答えて、もっと大きく！	回答我，再大声点！
+172.2~175.9	불러라 (불러라) 돌고 도는 노래	Sing it (sing it), a song that goes around	歌え (歌え) めぐりめぐる歌	唱吧 (唱吧) 转来转去的歌
+176.0~179.8	이어라 (이어라) 끊어지지 않게	Pass it (pass it), never let it break	つなげ (つなげ) 途切れないように	接上 (接上) 不要让它断
+179.8~183.4	네가 시작하면 내가 따라가고	When you begin, I follow after you	君が始めたら 私がついていく	你一开始 我就跟上
+183.4~186.8	내가 지칠 때면 네가 불러 줘	When I grow tired, you sing for me	私が疲れたら 君が歌って	等我累了 就由你来唱
+186.9~190.4	불러라 (불러라) 목이 다 쉬게	Sing it (sing it) till our throats are sore	歌え (歌え) 声がかれるまで	唱吧 (唱吧) 唱到嗓子沙哑
+190.5~194.4	울려라 (울려라) 별에 닿게	Ring it (ring it) till it finds the stars	響け (響け) 星に届くまで	响吧 (响吧) 让它碰到星星
+194.4~197.9	한 바퀴 돌아 다시 나에게	All the way around and back to me	ひとまわりして また私のもとへ	绕了一圈又回到我身边
+197.9~203.6	처음 그 노래가 돌아왔어!	That very first song has come home!	はじめのあの歌が帰ってきた！	最初的那首歌回来了！
