@@ -22,7 +22,7 @@ namespace BrambleSong.Tests
         [TestCase(200, 180, 136, OutfitArea.Body, -1)] // 바지
         [TestCase(90, 29, 3, OutfitArea.Body, -1)]     // 배낭
         [TestCase(216, 165, 94, OutfitArea.None, -1)]  // 옷이 없는 자리
-        [TestCase(118, 107, 60, OutfitArea.Head, -1)]  // 머리 자리에서는 웃옷을 찾지 않는다
+        [TestCase(216, 165, 94, OutfitArea.Body, -1)]  // 몸 자리에서는 밀짚색(배낭 위 담요)을 모자로 보지 않는다
         public void FindsOnlyClothes(int r, int g, int b, OutfitArea area, int part)
         {
             Assert.AreEqual(part, OutfitTint.PartOf((byte)r, (byte)g, (byte)b, area));
