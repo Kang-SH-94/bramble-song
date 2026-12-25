@@ -40,8 +40,8 @@ namespace BrambleSong.Tests
             yield return new Fact("calm.help", "8", CalmSession.HarmonyCombo, "어울림 시작 콤보");
             yield return new Fact("calm.g.countin", "4", GestureRules.AnswerCountInBeats, "대답 전 세는 박");
             yield return new Fact("band.board.title", "5", LocalBandLeaderboard.Keep, "내 순위표 칸 수");
-            yield return new Fact("tutorial.once.b_workshop", "1", BuildingRules.WorkshopLevelFor(Instrument.Drum), "북 만드는 공방 레벨");
-            yield return new Fact("tutorial.once.b_workshop", "2", BuildingRules.WorkshopLevelFor(Instrument.Harp), "하프 만드는 공방 레벨");
+            yield return new Fact("tutorial.once.b_workshop", "1", BuildingRules.WorkshopLevelFor(Instrument.Harp), "하프 만드는 공방 레벨");
+            yield return new Fact("tutorial.once.b_workshop", "2", BuildingRules.WorkshopLevelFor(Instrument.Drum), "북 만드는 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "2", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Electric), "전자 악기 소리 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "3", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Synth), "신시사이저 소리 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "4", BuildingRules.KeyCountFor(1), "악기 1단계 키 수");

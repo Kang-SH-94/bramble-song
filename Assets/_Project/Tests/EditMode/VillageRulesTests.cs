@@ -80,14 +80,14 @@ namespace BrambleSong.Tests
         {
             var s = new SaveData { Coins = 1000 };
             for (int i = 0; i < 5; i++) s.AddMaterial((CraftMaterial)i, 50);
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, VillageRules.CheckCraft(s, Instrument.Drum));
-            s.SetLevel(BuildingId.Workshop, 1);
-            // 12-17 사용자 결정: 악기는 공방 단계로 연다(북 1, 하프 2).
-            Assert.AreEqual(UpgradeResult.Done, VillageRules.CheckCraft(s, Instrument.Drum));
             Assert.AreEqual(UpgradeResult.NeedsWorkshop, VillageRules.CheckCraft(s, Instrument.Harp));
+            s.SetLevel(BuildingId.Workshop, 1);
+            // 12-17 사용자 결정: 악기는 공방 단계로 연다(12-25부터 하프 1, 북 2).
+            Assert.AreEqual(UpgradeResult.Done, VillageRules.CheckCraft(s, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, VillageRules.CheckCraft(s, Instrument.Drum));
             Assert.AreEqual(UpgradeResult.AlreadyOwned, VillageRules.CheckCraft(s, Instrument.Flute));
-            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Drum));
-            Assert.AreEqual(UpgradeResult.AlreadyOwned, VillageRules.CheckCraft(s, Instrument.Drum));
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(s, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.AlreadyOwned, VillageRules.CheckCraft(s, Instrument.Harp));
         }
 
         [Test]

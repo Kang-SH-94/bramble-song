@@ -87,10 +87,11 @@ namespace BrambleSong.Tests
         [Test]
         public void TutorialCostsStayCheap()
         {
-            // 사용자(12-17): 튜토리얼에 필요한 것은 빨리 열어도 된다 → 목장 1·공방 1·북은 예전 값.
+            // 사용자(12-17): 튜토리얼에 필요한 것은 빨리 열어도 된다 → 목장 1·공방 1·첫 악기는 예전 값.
+            // 12-25 첫 악기가 북에서 하프로 바뀜(하프 먼저) → 예전 북 값 10멜을 하프가 이어받는다.
             Assert.AreEqual(20, BuildingRules.CostToReach(BuildingId.Ranch, 1).Coins);
             Assert.AreEqual(15, BuildingRules.CostToReach(BuildingId.Workshop, 1).Coins);
-            Assert.AreEqual(10, BuildingRules.InstrumentCost(Instrument.Drum).Coins);
+            Assert.AreEqual(10, BuildingRules.InstrumentCost(Instrument.Harp).Coins);
             Assert.AreEqual(40, ShepherdLevelRules.ExpToNext(1));
         }
 
@@ -121,16 +122,16 @@ namespace BrambleSong.Tests
         [Test]
         public void InstrumentsOpenByWorkshopAndKeysByLevel()
         {
-            // 12-17 규칙 변경(사용자): 악기는 공방 단계(북 1, 하프 2), 키 수(다듬기)는 목동 레벨.
+            // 12-17 규칙 변경(사용자): 악기는 공방 단계, 키 수(다듬기)는 목동 레벨. 12-25 하프 1, 북 2로 바꿈.
             var save = new SaveData { ShepherdVersion = 1, Coins = 999 };
             for (int i = 0; i < CraftMaterials.Count; i++) save.AddMaterial((CraftMaterial)i, 99);
             foreach (RanchPart p in System.Enum.GetValues(typeof(RanchPart))) RanchWorkRules.AddPart(save, p, 99); // 12-21 악기 단계에 부품
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Drum));
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Harp));
             save.SetLevel(BuildingId.Workshop, 1);
-            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Harp), "하프는 공방 2레벨");
-            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(save, Instrument.Drum), "목동 Lv1이어도 공방 1레벨이면 북");
+            Assert.AreEqual(UpgradeResult.NeedsWorkshop, BuildingRules.CraftInstrument(save, Instrument.Drum), "북은 공방 2레벨");
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(save, Instrument.Harp), "목동 Lv1이어도 공방 1레벨이면 하프");
             save.SetLevel(BuildingId.Workshop, 2);
-            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(save, Instrument.Harp));
+            Assert.AreEqual(UpgradeResult.Done, BuildingRules.CraftInstrument(save, Instrument.Drum));
             Assert.AreEqual(UpgradeResult.NeedsLevel, BuildingRules.CheckInstrumentGrade(save, Instrument.Harp));
             save.ShepherdExp = ShepherdLevelRules.TotalFor(ShepherdLevelRules.LevelFor(LevelUnlock.Grade2));
             Assert.AreEqual(UpgradeResult.Done, BuildingRules.CheckInstrumentGrade(save, Instrument.Harp));
