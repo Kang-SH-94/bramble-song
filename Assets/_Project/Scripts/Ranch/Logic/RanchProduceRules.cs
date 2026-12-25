@@ -23,6 +23,22 @@ namespace BrambleSong.Logic
         }
     }
 
+    /// <summary>한 라비가 밤사이 가져온 것과 덤이 붙은 까닭. 아침 창이 "누가 왜 가져왔는지"를 보여 줄 때 쓴다.</summary>
+    public struct RanchGift
+    {
+        public string SpeciesId;
+        public bool IsVariant;
+        /// <summary>덤 +1이 붙은 까닭: 기분 좋음 / 오늘 먹이를 먹음 (변종이면 IsVariant).</summary>
+        public bool Happy, Fed;
+        public RanchProduce Made;
+
+        /// <summary>이 재료를 가져왔는지.</summary>
+        public bool Brought(CraftMaterial m)
+        {
+            return (Made.MainAmount > 0 && Made.Main == m) || (Made.ExtraAmount > 0 && Made.Extra == m);
+        }
+    }
+
     public static class RanchProduceRules
     {
         /// <summary>기능 스위치(작업 규칙 9번): 끄면 목장 라비가 아무것도 내지 않는다.</summary>
@@ -140,6 +156,12 @@ namespace BrambleSong.Logic
         /// </summary>
         public static int Tonight(SaveData save, int[] counts)
         {
+            return Tonight(save, counts, null);
+        }
+
+        /// <summary>위와 같은 계산에, 라비마다 무엇을 왜 가져왔는지도 gifts에 적는다(null이면 안 적음).</summary>
+        public static int Tonight(SaveData save, int[] counts, List<RanchGift> gifts)
+        {
             if (!Enabled) return 0;
             var areas = BuildingRules.OpenAreas(save.LevelOf(BuildingId.Ranch));
             int total = 0;
@@ -147,7 +169,9 @@ namespace BrambleSong.Logic
             {
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 if (spec == null) continue;
-                var p = Of(m, spec, SerenadeRules.IsHappy(save, spec, areas), save.Day);
+                bool happy = SerenadeRules.IsHappy(save, spec, areas);
+                var p = Of(m, spec, happy, save.Day);
+                if (gifts != null) gifts.Add(new RanchGift { SpeciesId = m.SpeciesId, IsVariant = m.IsVariant, Happy = happy, Fed = m.LastFedDay == save.Day, Made = p });
                 total += Add(counts, p.Main, p.MainAmount) + Add(counts, p.Extra, p.ExtraAmount);
             }
             return total;
@@ -156,8 +180,14 @@ namespace BrambleSong.Logic
         /// <summary>날짜를 넘기기 전에 부른다: 오늘 밤 산물을 창고에 넣고 counts(아침 소식용)에 더한다. 합계를 돌려준다.</summary>
         public static int Collect(SaveData save, int[] counts)
         {
+            return Collect(save, counts, null);
+        }
+
+        /// <summary>위와 같고, 라비마다 가져온 것도 gifts에 적는다(아침 창의 까닭 설명용).</summary>
+        public static int Collect(SaveData save, int[] counts, List<RanchGift> gifts)
+        {
             var got = new int[CraftMaterials.Count];
-            int total = Tonight(save, got);
+            int total = Tonight(save, got, gifts);
             for (int i = 0; i < got.Length; i++)
             {
                 if (got[i] == 0) continue;
