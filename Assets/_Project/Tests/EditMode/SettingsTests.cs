@@ -114,9 +114,10 @@ namespace BrambleSong.Tests
         public void SmallWindowsCanBeChosenEvenIfMonitorReportsOnlyFullHd()
         {
             var monitor = new ScreenSize(1920, 1080);
-            var c = ResolutionRules.ChoicesFor(new List<ScreenSize> { monitor }, monitor);
+            var c = ResolutionRules.ChoicesFor(WindowMode.Windowed, new List<ScreenSize> { monitor }, monitor);
             Assert.GreaterOrEqual(ResolutionRules.IndexOf(c, 1280, 720), 0, "1920보다 작은 창을 고를 수 있어야 한다");
             Assert.GreaterOrEqual(ResolutionRules.IndexOf(c, 1600, 900), 0);
+            c = ResolutionRules.ChoicesFor(WindowMode.Fullscreen, new List<ScreenSize> { monitor }, monitor);
             Assert.AreEqual(1920, c[c.Count - 1].Width, "모니터보다 큰 크기는 넣지 않는다");
         }
 
@@ -127,11 +128,40 @@ namespace BrambleSong.Tests
             var w = ResolutionRules.Effective(WindowMode.Windowed, 0, 0, monitor);
             Assert.Less(w.Width, 1920);
             Assert.Less(w.Height, 1080);
-            Assert.GreaterOrEqual(ResolutionRules.IndexOf(ResolutionRules.ChoicesFor(new List<ScreenSize>(), monitor), w.Width, w.Height), 0, "처음 창 크기도 목록에 있어야 한다");
+            Assert.GreaterOrEqual(ResolutionRules.IndexOf(ResolutionRules.ChoicesFor(WindowMode.Windowed, new List<ScreenSize>(), monitor), w.Width, w.Height), 0, "처음 창 크기도 목록에 있어야 한다");
             Assert.AreEqual(1280, ResolutionRules.Effective(WindowMode.Windowed, 1280, 720, monitor).Width, "고른 크기는 그대로");
             Assert.Less(ResolutionRules.Effective(WindowMode.Windowed, 2560, 1440, monitor).Width, 1920, "더 작은 모니터로 바꾸면 줄인다");
             Assert.AreEqual(1920, ResolutionRules.Effective(WindowMode.Fullscreen, 0, 0, monitor).Width);
             Assert.AreEqual(1920, ResolutionRules.Effective(WindowMode.Borderless, 1280, 720, monitor).Width);
+        }
+
+        /// <summary>해상도가 낮은 모니터(테스터 친구): 창이 제목 줄·작업 표시줄까지 쳐도 화면 안에 들어가고, 고른 크기가 실제로 쓰인다.</summary>
+        [TestCase(1366, 768, 1120)]
+        [TestCase(1280, 720, 1120)]
+        [TestCase(1280, 800, 1120)]
+        [TestCase(1600, 900, 1366)]
+        [TestCase(1920, 1080, 1600)]
+        [TestCase(3840, 2160, 2560)]
+        public void WindowsFitSmallMonitors(int monitorWidth, int monitorHeight, int firstWidth)
+        {
+            var monitor = new ScreenSize(monitorWidth, monitorHeight);
+            // 드라이버가 모니터보다 큰 크기를 알려 주는 경우까지 넣는다
+            var reported = new List<ScreenSize> { new ScreenSize(1920, 1080), new ScreenSize(5120, 2880), monitor };
+            Assert.AreEqual(firstWidth, ResolutionRules.Effective(WindowMode.Windowed, 0, 0, monitor).Width, "창 모드로 처음 바꿨을 때");
+            foreach (var mode in new[] { WindowMode.Windowed, WindowMode.Fullscreen })
+            {
+                var c = ResolutionRules.ChoicesFor(mode, reported, monitor);
+                Assert.Greater(c.Count, 1, "고를 크기가 둘 이상");
+                Assert.AreEqual(960, c[0].Width);
+                foreach (var s in c)
+                {
+                    Assert.LessOrEqual(s.Width, monitorWidth, s.ToString());
+                    Assert.LessOrEqual(s.Height, monitorHeight - (mode == WindowMode.Windowed ? 80 : 0), s.ToString());
+                    var used = ResolutionRules.Effective(mode, s.Width, s.Height, monitor);
+                    Assert.AreEqual(s.ToString(), used.ToString(), "고른 크기가 그대로 쓰여야 ◀▶가 안 멈춘다");
+                }
+            }
+            Assert.AreEqual(monitorWidth, ResolutionRules.Effective(WindowMode.Fullscreen, 5120, 2880, monitor).Width);
         }
 
         [Test]

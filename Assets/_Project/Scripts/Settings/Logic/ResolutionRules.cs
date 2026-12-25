@@ -48,47 +48,60 @@ namespace BrambleSong.Logic
         /// </summary>
         private static readonly ScreenSize[] Common =
         {
-            new ScreenSize(960, 540), new ScreenSize(1280, 720), new ScreenSize(1280, 800), new ScreenSize(1366, 768),
+            new ScreenSize(960, 540), new ScreenSize(1024, 576), new ScreenSize(1120, 630), new ScreenSize(1280, 720), new ScreenSize(1280, 800), new ScreenSize(1366, 768),
             new ScreenSize(1440, 900), new ScreenSize(1600, 900), new ScreenSize(1680, 1050), new ScreenSize(1920, 1080),
             new ScreenSize(1920, 1200), new ScreenSize(2560, 1080), new ScreenSize(2560, 1440), new ScreenSize(2560, 1600),
             new ScreenSize(3440, 1440), new ScreenSize(3840, 2160),
         };
 
-        /// <summary>옵션에 보여 줄 크기: 모니터가 알려 준 것 + 흔한 크기 가운데 모니터 안에 들어가는 것 + 모니터 크기.</summary>
-        public static List<ScreenSize> ChoicesFor(IList<ScreenSize> reported, ScreenSize monitor)
+        /// <summary>창의 제목 줄과 작업 표시줄 자리. 창 높이는 모니터에서 이만큼 뺀 값까지만 쓴다(화면 배율이 크면 이 줄들도 커져서 비율로도 잡는다).</summary>
+        public const int WindowFrameMinHeight = 80;
+        public const float WindowFrameShare = 0.1f;
+
+        /// <summary>
+        /// 옵션에 보여 줄 크기: 모니터가 알려 준 것 + 흔한 크기 가운데 그 화면 모드에서 모니터 안에 들어가는 것.
+        /// 모니터보다 큰 것은 드라이버가 알려 줘도 뺀다(고르면 화면 밖으로 나간다).
+        /// </summary>
+        public static List<ScreenSize> ChoicesFor(WindowMode mode, IList<ScreenSize> reported, ScreenSize monitor)
         {
-            var all = new List<ScreenSize>(reported);
-            for (int i = 0; i < Common.Length; i++)
-                if (Common[i].Width <= monitor.Width && Common[i].Height <= monitor.Height) all.Add(Common[i]);
-            all.Add(monitor);
-            return Choices(all, monitor);
+            var all = new List<ScreenSize>();
+            for (int i = 0; i < reported.Count; i++) if (Fits(mode, reported[i], monitor)) all.Add(reported[i]);
+            for (int i = 0; i < Common.Length; i++) if (Fits(mode, Common[i], monitor)) all.Add(Common[i]);
+            // 창 모드의 처음 크기, 전체 화면의 모니터 크기는 늘 목록에 있어야 ◀▶로 옮길 수 있다.
+            var first = Effective(mode, 0, 0, monitor);
+            all.Add(first);
+            return Choices(all, first);
+        }
+
+        /// <summary>그 화면 모드에서 이 크기가 모니터 밖으로 나가지 않는지. 창 모드는 제목 줄·작업 표시줄 자리까지 본다.</summary>
+        public static bool Fits(WindowMode mode, ScreenSize size, ScreenSize monitor)
+        {
+            int room = monitor.Height;
+            if (mode == WindowMode.Windowed) room -= System.Math.Max(WindowFrameMinHeight, (int)(monitor.Height * WindowFrameShare));
+            return size.Width <= monitor.Width && size.Height <= room;
         }
 
         /// <summary>
         /// 화면 모드와 저장된 크기로 실제 쓸 크기를 정한다(옵션 글자와 적용이 같은 값을 쓰게 한곳에서).
-        /// 테두리 없는 창은 늘 모니터 크기. 창 모드에서 아직 안 골랐거나 모니터보다 크면 한 단계 작은 창으로 연다:
-        /// 모니터와 같은 크기의 창은 제목 줄만큼 화면 밖으로 밀려난다.
+        /// 테두리 없는 창은 늘 모니터 크기. 아직 안 골랐거나 고른 크기가 모니터 밖으로 나가면
+        /// 전체 화면은 모니터 크기, 창 모드는 모니터에 들어가는 창으로 연다.
         /// </summary>
         public static ScreenSize Effective(WindowMode mode, int width, int height, ScreenSize monitor)
         {
             if (mode == WindowMode.Borderless) return monitor;
-            bool unset = width <= 0 || height <= 0;
-            if (mode == WindowMode.Windowed && (unset || width > monitor.Width || height > monitor.Height)) return DefaultWindow(monitor);
-            return unset ? monitor : new ScreenSize(width, height);
+            var chosen = new ScreenSize(width, height);
+            if (width > 0 && height > 0 && Fits(mode, chosen, monitor)) return chosen;
+            return mode == WindowMode.Windowed ? DefaultWindow(monitor) : monitor;
         }
 
-        /// <summary>모니터보다 가로·세로 모두 작은 흔한 크기 가운데 가장 넓은 것. 없으면(아주 작은 모니터) 모니터 크기.</summary>
+        /// <summary>모니터보다 작고 들어가는 16:9 크기 가운데 가장 큰 것. 없으면(아주 작은 모니터) 글자가 안 잘리는 가장 작은 창.</summary>
         private static ScreenSize DefaultWindow(ScreenSize monitor)
         {
-            var best = monitor;
-            long bestArea = 0;
+            var best = new ScreenSize(SettingsRules.MinWidth, SettingsRules.MinHeight);
             for (int i = 0; i < Common.Length; i++)
             {
                 var s = Common[i];
-                long area = (long)s.Width * s.Height;
-                if (s.Width >= monitor.Width || s.Height >= monitor.Height || area <= bestArea) continue;
-                best = s;
-                bestArea = area;
+                if (s.Width > best.Width && s.Width < monitor.Width && Fits(WindowMode.Windowed, s, monitor) && AspectName(s.Width, s.Height) == "16:9") best = s;
             }
             return best;
         }
