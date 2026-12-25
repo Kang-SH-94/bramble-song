@@ -1080,6 +1080,7 @@ band.song.neonfirefly	네온 반딧불	Neon Firefly	ネオンホタル	霓虹萤
 band.song.skyhigh	하늘 끝까지	Sky High	空の果てまで	直到天际
 band.song.louderstars	별보다 크게	Louder Than Stars	星よりも大きく	比星星更响亮
 band.song.unsentletter	부치지 못한 편지	The Unsent Letter	出せなかった手紙	没能寄出的信
+band.song.morningstar	새벽별	Star of Dawn	夜明けの星	拂晓之星
 band.song.flutemedley	나무 피리 메들리	Wooden Flute Medley	木の笛メドレー	木笛组曲
 band.special.firefly	반딧불 친구	Firefly Friends	ホタルの友	萤火之友
 band.special.cave	동굴 지킴이	Cave Keepers	洞窟の番人	洞窟守护者

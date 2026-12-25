@@ -34,6 +34,7 @@ namespace BrambleSong.Logic
                 case BandSongId.DawnRush:
                 case BandSongId.NeonFirefly:
                 case BandSongId.LouderStars:
+                case BandSongId.MorningStar:
                 case BandSongId.SkyHigh: return SongMood.Lively;
                 case BandSongId.Festival:
                 case BandSongId.MarketGroove:

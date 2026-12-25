@@ -78,18 +78,25 @@ namespace BrambleSong.Logic
         /// <summary>"부치지 못한 편지" 퀘스트가 끝나면 FoundSpecialCombos에 적을 번호(UnsentLetterRules).</summary>
         public const int UnsentLetterQuestId = 10;
 
+        /// <summary>
+        /// "새벽별"을 열 때 FoundSpecialCombos에 적을 번호(11은 나무 피리 메들리 궁합). 여는 방법은 아직 정해지지 않았다.
+        /// 정해지기 전까지는 다른 새 노래처럼 잠가 두고 공연 테스트 메뉴에서만 칠 수 있다.
+        /// </summary>
+        public const int MorningStarQuestId = 12;
+
         /// <summary>퀘스트로 여는 곡이 끝났을 때 FoundSpecialCombos에 적히는 번호.</summary>
         public static int QuestIdFor(BandSongId song)
         {
             if (song == BandSongId.LouderStars) return LouderStarsQuestId;
             if (song == BandSongId.UnsentLetter) return UnsentLetterQuestId;
+            if (song == BandSongId.MorningStar) return MorningStarQuestId;
             return StormQuestRules.SongComboId;
         }
 
         /// <summary>궁합이 아니라 퀘스트로 여는 곡인지(잠긴 곡 버튼 글도 이것으로 나눈다). 퀘스트 스위치를 끄면 처음부터 열린다.</summary>
         public static bool NeedsQuest(BandSongId song)
         {
-            return Enabled && (song == BandSongId.LouderStars || song == BandSongId.UnsentLetter || (StormQuestRules.Enabled && song == StormQuestRules.Song));
+            return Enabled && (song == BandSongId.LouderStars || song == BandSongId.UnsentLetter || song == BandSongId.MorningStar || (StormQuestRules.Enabled && song == StormQuestRules.Song));
         }
 
         /// <summary>궁합 조건으로 보면 열렸는지. 궁합으로 열리는 곡이 아니면 true(다른 조건은 BandSongBook이 본다).</summary>
@@ -124,6 +131,7 @@ namespace BrambleSong.Logic
             if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
             if (!save.FoundSpecialCombos.Contains(LouderStarsQuestId)) save.FoundSpecialCombos.Add(LouderStarsQuestId);
             if (!save.FoundSpecialCombos.Contains(UnsentLetterQuestId)) save.FoundSpecialCombos.Add(UnsentLetterQuestId);
+            if (!save.FoundSpecialCombos.Contains(MorningStarQuestId)) save.FoundSpecialCombos.Add(MorningStarQuestId);
             BandSongVersions.OpenAllForTest(save);
         }
 
