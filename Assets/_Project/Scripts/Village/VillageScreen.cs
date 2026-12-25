@@ -658,6 +658,8 @@ namespace BrambleSong.Village
                     return;
                 }
             }
+            // 짓지 않은 터는 위·옆에서도 열린다. 가까운 문·사람·살펴볼 물건이 있으면 그것이 먼저다(엉뚱한 창이 열리지 않게).
+            else if (nearSpot < 0 && nearNeighbor < 0) nearSpot = PlotReachRules.NearestPlot(ctx.Save, p.x, p.y);
             if (nearSpot >= 0 && PlayInput.Interact)
             {
                 bubbleNeighbor = -1;

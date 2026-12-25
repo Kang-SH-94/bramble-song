@@ -99,6 +99,14 @@ namespace BrambleSong.Tests
                     foreach (var word in old) Assert.IsFalse(cell.ToLowerInvariant().Contains(word), key + ": 옛 부르기 말 \"" + word + "\"");
         }
 
+        // 토막을 부는 키는 D F J K(Rhythm)다. 1~4(Play)도 받지만 고르기 키라 도움말에 적으면 헷갈린다(사용자 지적 12-26).
+        [Test]
+        public void HelpTextShowsRhythmKeysForPhrases()
+        {
+            foreach (var pair in LoadStrings())
+                foreach (var cell in pair.Value) StringAssert.DoesNotContain("@Play", cell, pair.Key);
+        }
+
         [Test]
         public void CallCardTeachesEveryKeyOfTheCall()
         {
