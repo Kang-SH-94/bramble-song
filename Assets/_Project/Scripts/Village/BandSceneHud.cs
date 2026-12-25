@@ -112,6 +112,7 @@ namespace BrambleSong.Village
                 else Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 뒤 서식지를 살짝 어둡게 해서 노트에 눈이 가게
                 DrawRoad(c, now, beat, pulse, fx, blind);
                 DrawNotes(c, now);
+                DrawCrown(pulse, fx, blind ? 0 : HarmonyGauge); // 노트 다음에: 노트가 왕관을 뚫지 않고 그 뒤에서 나온다
                 if (!blind) DrawHits(c, now, fx);
                 bits.Draw(new Vector2(view.x, view.y), u, bitPictures);
                 if (stage) CoverOutside(view);
@@ -411,7 +412,7 @@ namespace BrambleSong.Village
                     }
                 }
             // 하모니 게이지: 난간 안쪽을 따라 아래에서 위로 차오르는 가는 빛 한 줄
-            float gauge = harmony.On ? 1 : harmony.Gauge;
+            float gauge = HarmonyGauge;
             if (!blind && gauge > 0.01f)
             {
                 float tip = Mathf.Lerp(bottom, start, gauge);
@@ -422,21 +423,38 @@ namespace BrambleSong.Village
                     RhythmPaint.Glow(cx + (side == 0 ? -gx : gx), top + tip * u, (30 + 16 * fever) * u, skin.Gem, 0.8f);
                 }
             }
-            DrawCrown(beat, pulse, fx, blind ? 0 : gauge);
+            DrawCrownLight(beat, pulse, fx, blind ? 0 : gauge);
             DrawPads(c);
         }
 
-        private void DrawCrown(float beat, float pulse, bool fx, float gauge)
+        private float HarmonyGauge { get { return harmony.On ? 1 : harmony.Gauge; } }
+
+        /// <summary>위쪽 보석 장식이 놓이는 칸.</summary>
+        private Rect CrownRect(Texture tex, float pulse, bool fx)
+        {
+            float k = 1 + (fx ? pulse * 0.012f : 0) + 0.02f * fever;
+            return skin.CrownRect(tex, cx, top, u, k);
+        }
+
+        /// <summary>왕관 뒤로 퍼지는 큰 빛. 노트를 흐리지 않게 노트보다 먼저 그린다.</summary>
+        private void DrawCrownLight(float beat, float pulse, bool fx, float gauge)
         {
             var tex = PictureCache.Get(skin.CrownPath);
             if (tex == null) return;
-            float k = 1 + (fx ? pulse * 0.012f : 0) + 0.02f * fever;
-            float w = RhythmRoad.CrownHalf * 2 * k * u, h = w * tex.height / tex.width, y = top + RhythmRoad.CrownBottom * u;
-            float gemY = y - h * (1 - skin.GemY);
+            var r = CrownRect(tex, pulse, fx);
+            float gemY = r.y + r.height * skin.GemY;
             RhythmPaint.Glow(cx, gemY, (170 + 110 * fever) * u, skin.Gem, 0.2f + 0.2f * gauge + 0.12f * fever);
             if (fx && fever > 0.05f)
                 for (int i = 0; i < 6; i++) RhythmPaint.Beam(cx, gemY, 300 * u, 60 * u, i * 60 + beat * 3.5f, skin.Gem, 0.4f * fever);
-            RhythmPaint.Tex(new Rect(cx - w / 2, y - h, w, h), tex, Color.white);
+        }
+
+        private void DrawCrown(float pulse, bool fx, float gauge)
+        {
+            var tex = PictureCache.Get(skin.CrownPath);
+            if (tex == null) return;
+            var r = CrownRect(tex, pulse, fx);
+            float gemY = r.y + r.height * skin.GemY;
+            RhythmPaint.Tex(r, tex, Color.white);
             RhythmPaint.Glow(cx, gemY, (44 + 50 * gauge) * u, skin.Gem, 0.14f + 0.26f * gauge); // 잘 칠수록 보석이 밝아진다
         }
 
