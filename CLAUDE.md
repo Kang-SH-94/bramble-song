@@ -42,6 +42,7 @@
 7. 작업을 올릴 때 무엇을 왜 바꿨는지 한국어로 정리한다.
 
 **자주 나는 버그를 미리 막는 규칙**
+- `Scripts` 아래 새 기능 폴더를 만들면 폴더에 `BrambleSong.Game.asmref`, 그 안 `Logic` 폴더에 `BrambleSong.Logic.asmref`를(`.meta`와 함께) 꼭 넣는다. 빠지면 Unity만 그 코드를 다른 묶음에 넣어 컴파일 오류로 안전 모드 창이 뜨는데, 클라우드 컴파일과 테스트는 통과한다(`Journal` 폴더 버그, 자동 검사 `check_assembly_links.py`).
 - 트리거 구역(사다리, 물, 체크포인트 범위 등)에 "있는지"를 들어옴/나감 횟수로만 세지 않는다. 순간이동·부활·리셋 뒤 구역 안에 그대로 있으면 "들어옴"이 다시 오지 않아 상태가 깨진다. 구역 안에 있는 동안 확인(`OnTriggerStay2D`)하거나 리셋 때 다시 검사한다.
 - MonoBehaviour 안에서는 Unity 메시지 이름(`Start`, `Update`, `Awake`, `OnEnable` 등)으로 매개변수 있는 함수를 만들지 않는다. Unity가 "Start() can not take parameters" 오류를 내고 그 스크립트를 못 쓴다 (자동 검사 `check_obsolete_api.py`).
 - `Awake`에서 `enabled = false;`로 스크립트를 끄지 않는다. Unity는 꺼진 스크립트의 `Start`를 켜질 때까지 미뤄서, `Start` 안의 알림 등록(`+=`)이 안 돈다. 끄기는 `Start` 맨 앞에서 한다.

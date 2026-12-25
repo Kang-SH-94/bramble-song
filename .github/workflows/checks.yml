@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: .meta 짝 검사
         run: python3 tools/check_meta.py
+      - name: 모든 코드가 맞는 묶음(asmdef·asmref)에 들어가는지 검사
+        run: python3 tools/check_assembly_links.py
       - name: Unity 6에서 폐기된 API를 쓰지 않는지 검사
         run: python3 tools/check_obsolete_api.py
       - name: OnGUI 그리기 순서(GUI.depth)를 맨 앞에서 정하는지 검사
