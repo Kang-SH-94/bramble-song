@@ -1824,14 +1824,16 @@ journal.past	지나온 이야기	The story so far	これまでの話	走过的�
 journal.new_done	새 소식	News	新しい知らせ	新消息
 journal.new	새 단서	New clue	新しい手がかり	新线索
 journal.pin	화면에 띄우기	Show on screen	画面に表示	显示在画面上
-journal.pinned	화면에 띄움	On screen	表示中	正在显示
+journal.unpin	화면에서 내리기	Hide from screen	画面から消す	从画面上收起
+journal.pinned	화면에 떠 있어요	Shown on screen	画面に表示中	正在画面上显示
 journal.from	{0}에게 들음	Heard from {0}	{0}から聞いた	听{0}说的
 journal.count	{0} / {1}	{0} / {1}	{0} / {1}	{0} / {1}
 journal.empty.going	아직 이어지는 이야기가 없어요. 마을 이웃에게 말을 걸어 소문을 들어 봐요	No ongoing stories yet. Talk to your neighbors and listen for rumors	まだ続いているお話はありません。村の人に話しかけて、うわさを聞いてみよう	还没有进行中的故事。去和村里的邻居聊聊，听听传闻吧
 journal.empty.done	아직 끝낸 이야기가 없어요	No finished stories yet	まだおわった話はありません	还没有完成的故事
 journal.key.pick	고르기	Select	えらぶ	选择
 journal.key.tab	탭	Tab	タブ	标签
-journal.key.pin	띄우기·내리기	Show / hide	表示・非表示	显示／隐藏
+journal.key.pin	띄우기	Show	表示	显示
+journal.key.unpin	내리기	Hide	非表示	隐藏
 journal.key.close	닫기	Close	閉じる	关闭
 quest.storm.past.0	폭풍 속에서 노래하는 새의 소문을 들었어요	Heard of a bird that sings in storms	嵐の中で歌う鳥のうわさを聞いた	听说了在暴风雨中歌唱的鸟
 quest.storm.past.1	큰 새의 깃털을 모두 모았어요	Gathered all the great feathers	大きな羽根をすべて集めた	集齐了大鸟的羽毛
