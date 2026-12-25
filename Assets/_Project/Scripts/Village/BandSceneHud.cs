@@ -212,7 +212,7 @@ namespace BrambleSong.Village
                     bool great = Great(c.LaneHitJudge[lane]);
                     int color = ColorOf(c, lane);
                     float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
-                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 3, color, SceneBit(), Color.white, 760, 0.85f, 34, 0.85f, 900);
+                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 5, color, SceneBit(), Color.white, 760, 0.85f, 34, 0.85f, 900);
                     bits.Spray(x, RhythmRoad.JudgeY, 4, RhythmBits.Dot, RhythmBits.Dot, RhythmSkin.LaneColors[color], 900, 1.2f, 13, 0.5f, 500);
                 }
                 if (ses.Combo >= MileEvery && ses.Combo % MileEvery == 0 && ses.Combo != mileCombo)
@@ -529,11 +529,12 @@ namespace BrambleSong.Village
                 var col = RhythmSkin.LaneColors[ColorOf(c, lane)];
                 float e = 1 - (1 - k) * (1 - k) * (1 - k), f = 1 - k, x = LaneX(lane, 1), y = top + RhythmRoad.JudgeY * u;
                 Piece(road.PressGlows[left ? half - 1 - lane : lane - half], left, 0, RhythmRoad.DesignHeight, Fade(col, 0.75f * f));
-                RhythmPaint.Glow(x, y, (great ? 170 : 120) * (0.6f + 0.4f * e) * u, col, f * 0.9f);
+                RhythmPaint.Glow(x, y, 170 * (0.6f + 0.4f * e) * u, col, f * 0.9f);
                 RhythmPaint.Bar(Pad(lane, 0.15f * e), Fade(Color.Lerp(col, Color.white, 0.75f * f), f)); // 누른 자리가 노트 모양 그대로 밝아진다
                 if (!fx) continue;
                 UiSkin.RoundLine(Pad(lane, 0.8f * e), PadRadius(0.8f * e), Mathf.Max(1, (7 * f + 1) * u), Fade(col, f));
-                if (great) UiSkin.RoundLine(Pad(lane, 1.5f * e), PadRadius(1.5f * e), Mathf.Max(1, (4 * f + 1) * u), Fade(skin.Gem, f * 0.85f));
+                // "좋아요"도 맞힌 것이라 똑같이 터진다. 바깥 고리 색만 다르다(놓친 것처럼 보였던 소감)
+                UiSkin.RoundLine(Pad(lane, 1.5f * e), PadRadius(1.5f * e), Mathf.Max(1, (4 * f + 1) * u), Fade(great ? skin.Gem : Color.white, f * (great ? 0.85f : 0.5f)));
             }
         }
 
