@@ -45,6 +45,23 @@ namespace BrambleSong
             return Plan.Kind == HabitatEventKind.FireflyChoir && !FireflyDone && Vector2.Distance(player, fireflyCenter) < HabitatEventRules.FireflyRange;
         }
 
+        /// <summary>가락에 답할 사건 주인공(반딧불·길 잃은 라비·가장 가까운 무리)의 자리. 없으면 물은 자리 그대로.</summary>
+        public Vector2 ListenerPos(Vector2 player)
+        {
+            if (Plan.Kind == HabitatEventKind.FireflyChoir) return fireflyCenter;
+            if (lostActor != null) return lostActor.transform.position;
+            Vector2 best = player;
+            float nearest = float.MaxValue;
+            foreach (var a in herd)
+            {
+                float d = Vector2.Distance(player, a.transform.position);
+                if (!a.gameObject.activeSelf || d >= nearest) continue;
+                nearest = d;
+                best = a.transform.position;
+            }
+            return best;
+        }
+
         public bool LostNear(Vector2 player)
         {
             return Plan.Kind == HabitatEventKind.LostOne && Lost == LostState.Waiting && lostActor != null
@@ -121,8 +138,15 @@ namespace BrambleSong
         private Vector2 fireflyCenter;
         private readonly bool[] fireflyHeard = new bool[4];
         private int fireflyLit;
-        private float fireflyAlpha = 0.2f;
+        private Sprite fireflyLitSprite;
         private bool fireflyNoticed;
+        // 합창이 끝나면 숨은 라비 덤불로 날아가 앉는다: 무엇을 해 줬는지 눈으로 보이게(사용자 지적 12-26).
+        private const float FireflyFlySeconds = 2.5f;
+        private const float FireflyPulseSeconds = 2.4f;
+        private readonly System.Collections.Generic.List<Vector2> fireflyGoals = new System.Collections.Generic.List<Vector2>();
+        private float fireflyDoneAt;
+        /// <summary>반딧불이 이 가락을 이미 들었는지(키 칸에 표시).</summary>
+        public bool FireflyHeard(PhraseKind kind) { return (int)kind < fireflyHeard.Length && fireflyHeard[(int)kind]; }
         public bool FireflyDone { get { return fireflyLit >= 4; } }
 
         public static HabitatEvents Create(Transform parent, HabitatEventPlan plan, HabitatLayout layout, HabitatSpec habitat, SaveData save)
@@ -140,16 +164,16 @@ namespace BrambleSong
             if (plan.Kind == HabitatEventKind.FireflyChoir)
             {
                 ev.fireflyCenter = new Vector2(plan.At.X + 0.5f, plan.At.Y + 0.8f);
+                ev.fireflyLitSprite = SpriteRegistry.Get("fx.choirfly.lit");
                 ev.fireflies = new SpriteRenderer[FireflyCount];
                 ev.fireflyOffsets = new Vector2[FireflyCount];
                 // 반딧불 자리는 씨앗으로 정한다(같은 사건이면 같은 모양). 무릎~머리 높이에 흩어 둔다.
                 var rng = new SeededRandom(plan.At.X * 131 + plan.At.Y * 7);
                 for (int i = 0; i < FireflyCount; i++)
                 {
-                    ev.fireflyOffsets[i] = new Vector2((float)(rng.NextDouble() * 3 - 1.5), (float)(rng.NextDouble() * 1.6 - 0.4));
-                    var r = HabitatWorld.Place(parent, "fx.firefly", ev.fireflyCenter + ev.fireflyOffsets[i]);
+                    ev.fireflyOffsets[i] = new Vector2((float)((rng.NextDouble() - 0.5) * FireflyWidth), (float)(rng.NextDouble() * FireflyHeight + FireflyBottom));
+                    var r = HabitatWorld.Place(parent, "fx.choirfly", ev.fireflyCenter + ev.fireflyOffsets[i]);
                     r.sortingOrder = 40; // 사람·괴물 위에 떠 있는 빛
-                    r.color = new Color(1, 1, 1, ev.fireflyAlpha);
                     ev.fireflies[i] = r;
                 }
             }
@@ -239,24 +263,38 @@ namespace BrambleSong
 
         // ---------- 반딧불 합창 ----------
 
+        /// <summary>반딧불 무리가 퍼지는 너비·높이와 가운데에서 아래 끝까지(칸). 그림 자리와 "다 보이는지" 판정이 같은 값을 쓴다.</summary>
+        private const float FireflyWidth = 3f, FireflyHeight = 1.6f, FireflyBottom = -0.4f;
+
         private void UpdateFireflies(HabitatController ctrl, float dt)
         {
-            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f)
+            // 반딧불 무리가 화면에 다 들어왔을 때만 알린다. 거리만 보면 화면 끝에 걸치거나 가려진 채 글이 먼저 떴다(사용자 지적).
+            if (!fireflyNoticed && Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) < 7f
+                && ctrl.FullyInView(fireflyCenter + new Vector2(0, FireflyBottom), FireflyWidth, FireflyHeight))
             {
                 fireflyNoticed = true;
-                ctrl.SayAt(Hud.Text("event.firefly.appear", "희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?"), fireflyCenter + new Vector2(0, 1.2f));
+                ctrl.SayAt(Hud.Text("event.firefly.appear", "반딧불이 모여 있어요. 네 가락을 모두 들려주면 숨은 라비가 있는 곳을 알려 줘요."), fireflyCenter + new Vector2(0, 1.2f));
             }
-            // 밝기는 켜진 수를 따라 천천히 오른다(깜빡임 없이, 작업 규칙 10번). 위치는 천천히 떠돈다.
-            float target = 0.2f + 0.2f * fireflyLit;
-            fireflyAlpha = Mathf.MoveTowards(fireflyAlpha, target, dt * 0.8f);
+            // 들려준 가락 수만큼 몇 마리씩 환하게 켜져 얼마나 남았는지 보인다. 위치는 천천히 떠돈다.
+            // 배경에 떠다니는 반딧불(AmbientMotes)과 다른 그림을 쓴다: 같은 그림을 흐리게 두었더니 아무것도 없는 자리로 보였다(사용자 지적).
+            int lit = HabitatEventRules.FirefliesLit(fireflyLit, fireflyHeard.Length, fireflies.Length);
             float t = ctrl.Elapsed;
             for (int i = 0; i < fireflies.Length; i++)
             {
                 var o = fireflyOffsets[i];
                 var drift = new Vector2(Mathf.Sin(t * 0.7f + i * 1.3f) * 0.25f, Mathf.Sin(t * 0.5f + i * 2.1f) * 0.18f);
-                fireflies[i].transform.position = fireflyCenter + o + drift;
-                var c = fireflies[i].color;
-                if (Mathf.Abs(c.a - fireflyAlpha) > 0.004f) fireflies[i].color = new Color(1, 1, 1, fireflyAlpha);
+                Vector2 at = fireflyCenter + o;
+                if (FireflyDone && fireflyGoals.Count > 0)
+                {
+                    float k = Mathf.SmoothStep(0, 1, (t - fireflyDoneAt) / FireflyFlySeconds);
+                    // 덤불 위쪽에 모여 앉는다. 덤불마다 고르게 나눈다.
+                    at = Vector2.Lerp(at, fireflyGoals[i % fireflyGoals.Count] + new Vector2(o.x * 0.35f, 0.9f + o.y * 0.3f), k);
+                }
+                fireflies[i].transform.position = at + drift;
+                // 천천히 밝아졌다 어두워진다. 다 꺼지지는 않는다(깜빡임 금지, 작업 규칙 10번).
+                float glow = 0.8f + 0.2f * Mathf.Sin(t * (2 * Mathf.PI / FireflyPulseSeconds) + i * 0.7f);
+                fireflies[i].color = new Color(1, 1, 1, glow);
+                if (i < lit && fireflies[i].sprite != fireflyLitSprite) fireflies[i].sprite = fireflyLitSprite;
             }
         }
 
@@ -266,25 +304,68 @@ namespace BrambleSong
             if (Vector2.Distance(ctrl.Player.transform.position, fireflyCenter) > HabitatEventRules.FireflyRange) return false;
             if (fireflyHeard[(int)kind])
             {
-                ctrl.SayAt(Hud.Text("event.firefly.same", "이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요."), fireflyCenter + new Vector2(0, 1.2f));
-                ctrl.PlayResult(PlayVerdict.Fail, Hud.Text("play.firefly_same", "반딧불: 이미 들려준 가락이에요"));
+                // 실패가 아니라 남은 키를 알려 준다. 말풍선은 띄우지 않는다: 같은 말이 두 번 떠서 목동과 동료를 가렸다(사용자 지적).
+                ctrl.PlayResult(PlayVerdict.Info, FireflyLeftText(), "firefly");
                 return true;
             }
             fireflyHeard[(int)kind] = true;
             fireflyLit++;
             if (!FireflyDone)
             {
-                ctrl.PlayResult(PlayVerdict.Success, ctrl.StepText("play.firefly_step", "반딧불", fireflyLit, fireflyHeard.Length), "firefly");
+                ctrl.PlayResult(PlayVerdict.Success, FireflyLeftText(), "firefly");
                 return true;
             }
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
             var r = HabitatEventRules.FireflyReward(save);
             ctrl.ShowAllHidden();
-            ctrl.SayAt(Hud.Text("event.firefly.done", "반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요."), fireflyCenter + new Vector2(0, 1.2f));
+            ctrl.HiddenSpots(fireflyGoals);
+            fireflyDoneAt = ctrl.Elapsed;
+            if (fireflyGoals.Count == 0) ctrl.SayAt(Hud.Text("event.firefly.done_none", "반딧불이 모두 켜졌어요! 지금 이곳에는 숨은 라비가 없어요."), fireflyCenter + new Vector2(0, 1.2f));
+            else ctrl.SayAt(Hud.Text("event.firefly.done", "반딧불이 숨은 라비가 있는 덤불로 날아가요! 따라가 봐요."), fireflyCenter + new Vector2(0, 1.2f));
             ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.firefly_ok", "반딧불 합창: 성공!"), "firefly");
             ctrl.NoteEventReward(r);
             ctrl.HearSong(HabitatEventKind.FireflyChoir);
             return true;
+        }
+
+        private static readonly Color FireflyCore = new Color32(248, 255, 196, 255);
+        private static readonly Color FireflyHalo = new Color32(212, 236, 108, 255);
+
+        /// <summary>
+        /// 반딧불 꽁지 빛을 HUD 층에 한 번 더 그린다. 왜: 시간대 빛은 세계 그림 전체에 색을 곱해서, 밤에는 반딧불도 잿빛으로 가라앉는다.
+        /// 네모 두 개를 겹친 작은 십자라 칸 그리기 몇 번뿐이다(새 메모리 없음).
+        /// </summary>
+        public void DrawFireflyLights(GameRoot root, float s)
+        {
+            if (Plan.Kind != HabitatEventKind.FireflyChoir || Event.current.type != EventType.Repaint) return;
+            var area = root.View.ScreenRect;
+            int lit = HabitatEventRules.FirefliesLit(fireflyLit, fireflyHeard.Length, fireflies.Length);
+            for (int i = 0; i < fireflies.Length; i++)
+            {
+                var c = root.View.WorldToGui(fireflies[i].transform.position);
+                if (c.x < area.x + 12 * s || c.x > area.xMax - 12 * s || c.y < area.y + 12 * s || c.y > area.yMax - 40 * s) continue;
+                float glow = fireflies[i].color.a;
+                bool on = i < lit;
+                Cross(c, on ? 12 * s : 6 * s, on ? 8 * s : 4 * s, FireflyHalo, glow * 0.4f);
+                Cross(c, on ? 6 * s : 4 * s, on ? 4 * s : 2 * s, FireflyCore, glow);
+            }
+        }
+
+        private static void Cross(Vector2 c, float len, float thick, Color col, float alpha)
+        {
+            col.a = alpha;
+            UiSkin.Fill(new Rect(c.x - len / 2, c.y - thick / 2, len, thick), col);
+            UiSkin.Fill(new Rect(c.x - thick / 2, c.y - len / 2, thick, (len - thick) / 2), col);
+            UiSkin.Fill(new Rect(c.x - thick / 2, c.y + thick / 2, thick, (len - thick) / 2), col);
+        }
+
+        /// <summary>"반딧불 2/4 · 남은 키 J K". 토막을 불 때만 만든다(매 프레임 아님).</summary>
+        private string FireflyLeftText()
+        {
+            string left = "";
+            for (int i = 0; i < fireflyHeard.Length; i++)
+                if (!fireflyHeard[i]) left += (left.Length > 0 ? " " : "") + PhraseKeyLabel((PhraseKind)i);
+            return Hud.Format("play.firefly_left", "반딧불 {0}/{1} · 남은 키 {2}", fireflyLit, fireflyHeard.Length, left);
         }
 
         // ---------- 길 잃은 괴물 ----------
@@ -299,7 +380,7 @@ namespace BrambleSong
             {
                 lostActor.Moving = false;
                 if (d > 9f || ctrl.Phase != HabitatPhase.Explore) return;
-                if (!lostNoticed)
+                if (!lostNoticed && ctrl.FullyInView(lostActor.Body)) // 울음은 들려도, 설명은 몸이 화면에 다 보일 때
                 {
                     lostNoticed = true;
                     ctrl.SayAt(Hud.Format("event.lost.appear", "길 잃은 {0} 울고 있어요. 우는 가락과 같은 가락으로 대답해 볼까요?", HintText.J(HintText.MonsterName(Plan.HerdSpecies), "이", "가")), HabitatController.TopOf(lostActor));
@@ -540,7 +621,7 @@ namespace BrambleSong
             // 화면에 처음 보일 때 하늘에서 빛줄기가 내려와 박힌다(보이지 않는 곳에서 떨어지면 모른다, 작업 규칙: 보일 때 알림).
             if (!meteorSeen)
             {
-                if (meteorFallLeft <= 0 && ctrl.InView(StonePos, 1f))
+                if (meteorFallLeft <= 0 && ctrl.FullyInView(StonePos, 2f, 1.5f))
                 {
                     meteorFallLeft = MeteorFallSeconds;
                     meteorStreakFrom = StonePos + new Vector2(-6f, 9f);
@@ -911,9 +992,10 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>서식지에서 가락을 부는 키 이름(기본 1 2 3 4). 테이밍·공연의 D F J K와 다르다: 연주하다 어느 쪽으로든 걸어 나갈 수 있게.</summary>
         public static string PhraseKeyLabel(PhraseKind k)
         {
-            return BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Rhythm[(int)k]);
+            return BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Play[(int)k]);
         }
     }
 }

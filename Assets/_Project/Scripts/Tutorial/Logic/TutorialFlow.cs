@@ -185,7 +185,7 @@ namespace BrambleSong.Logic
                 case TutorialStage.FindBush: return Hint("tutorial.find_bush", "Instrument", TutorialScreen.Habitat); // 숨은 라비 덤불은 악기 키(R)로 꺼내 들려준다
                 case TutorialStage.Probe:
                     if (CallRules.Enabled) return Hint("tutorial.call", "Cheer", TutorialScreen.Habitat);
-                    return Hint("tutorial.probe", "Rhythm", TutorialScreen.Habitat);
+                    return Hint("tutorial.probe", "Play", TutorialScreen.Habitat);
                 case TutorialStage.Calm: return Hint("tutorial.calm", "Rhythm", TutorialScreen.Habitat);
                 case TutorialStage.ReturnHome:
                     // 돌의 노래를 아직 못 배웠으면 돌아가기 전에 노래하는 돌부터 찾게 한다(돌은 빈터에 꼭 놓인다, VisitContext.NeedStoneSong).

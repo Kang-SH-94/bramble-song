@@ -8,6 +8,9 @@ namespace BrambleSong.Logic
         None = 0, Exit = 1, Tame = 2, Stone = 3, Node = 4, Pole = 5, Gate = 6, Bush = 7, Play = 8, Rest = 9, Storm = 10,
     }
 
+    /// <summary>악기를 꺼내면 답할 대상. 안내 글이 무엇에 연주하는지 말하게 한다.</summary>
+    public enum PlayTarget { None = 0, Trail = 1, Lost = 2, Firefly = 3, Herd = 4, HiddenLabi = 5 }
+
     public static class PromptKeyRules
     {
         /// <summary>
@@ -32,9 +35,34 @@ namespace BrambleSong.Logic
         /// <summary>위와 같되 가락이 닿는 거리(hearRange)를 받는다. 바람참새(Reach)가 있으면 더 먼 덤불에도 안내를 띄운다.</summary>
         public static bool ShowPlayPrompt(bool trailNear, double herdDistance, bool lostNear, bool fireflyNear, double nearestBush, double hearRange)
         {
-            if (trailNear || lostNear || fireflyNear) return true;
-            if (herdDistance <= HabitatEventRules.LureRange) return true;
-            return nearestBush < hearRange;
+            return TargetOf(trailNear, herdDistance, lostNear, fireflyNear, nearestBush, hearRange) != PlayTarget.None;
+        }
+
+        /// <summary>
+        /// 악기를 권하는 까닭 하나. 왜: "악기 꺼내기"라고만 떠서 옆의 반딧불을 못 알아본 플레이어에게는 빈자리에 뜬 것으로 보였다(사용자 지적 12-26).
+        /// 여럿이면 가까이 가야만 뜨는 것(흔적·길 잃은 라비·반딧불)을 먼저 말한다.
+        /// </summary>
+        public static PlayTarget TargetOf(bool trailNear, double herdDistance, bool lostNear, bool fireflyNear, double nearestBush, double hearRange)
+        {
+            if (trailNear) return PlayTarget.Trail;
+            if (lostNear) return PlayTarget.Lost;
+            if (fireflyNear) return PlayTarget.Firefly;
+            if (herdDistance <= HabitatEventRules.LureRange) return PlayTarget.Herd;
+            return nearestBush < hearRange ? PlayTarget.HiddenLabi : PlayTarget.None;
+        }
+
+        /// <summary>안내 글의 번역표 키.</summary>
+        public static string TextKey(PlayTarget target)
+        {
+            switch (target)
+            {
+                case PlayTarget.Trail: return "habitat.prompt.play.trail";
+                case PlayTarget.Lost: return "habitat.prompt.play.lost";
+                case PlayTarget.Firefly: return "habitat.prompt.play.firefly";
+                case PlayTarget.Herd: return "habitat.prompt.play.herd";
+                case PlayTarget.HiddenLabi: return "habitat.prompt.play.labi";
+                default: return "habitat.prompt.play";
+            }
         }
     }
 }

@@ -72,7 +72,7 @@ RULES = [
     ("options.title", 680),
     ("options.keys.reset", TWO_COL_LABEL),
     ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
-    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
+    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, INNER)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
@@ -130,7 +130,7 @@ RULES = [
     ("village.ranch.companion_", 96 - 8), ("village.ranch.resting", 96 - 8),
     ("village.ranch.sell_confirm", 150 - 8), ("village.ranch.sell", 150 - 8),
     ("village.ranch.stats", 268), ("village.ranch.wants", 268), ("village.ranch.happy", 268),
-    ("village.ranch.full", 250), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
+    ("village.ranch.full_produce", 250), ("village.ranch.exp_gain", 90), ("village.ranch.grew", 240), ("village.ranch.header", 380), ("village.ranch.tonight", 150),
     ("village.ranch.income_day", 90), ("village.ranch.empty", 580),
     # 목장 저녁 연주 칸(RanchPanel.DrawSerenade): 제목 + 악기 버튼 셋(134, 아이콘 몫 14+12), 결과·설명은 온 줄(592 - 16).
     ("village.serenade.title", 96), ("village.serenade.button", 134 - 8 - 14 - 12),

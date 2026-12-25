@@ -62,6 +62,16 @@ namespace BrambleSong.Logic
             return !excitedIds.Contains(monsterId);
         }
 
+        /// <summary>
+        /// 동료가 연주에 반응할지(춤·하트·따라 부르기·신남). 연주를 들을 다른 것이 가까이 있으면 동료는 가만히 있는다.
+        /// 왜: 반딧불에게 들려주는데 "가시여우: 좋아하는 악기예요! 2/3"이 섞여 무엇이 된 것인지 헷갈렸다(사용자 지적 12-26).
+        /// target = 가까이에서 듣는 것, busy = 합주·돌·부르기·노래 자리·악보 곡·덤비는 라비.
+        /// </summary>
+        public static bool Reacts(PlayTarget target, bool busy)
+        {
+            return Enabled && target == PlayTarget.None && !busy;
+        }
+
         /// <summary>오늘 신났다고 적는다. 날이 바뀌었으면 목록을 비우고 새로 쓴다. 바뀐 날짜를 돌려준다.</summary>
         public static int MarkExcited(int savedDay, List<int> excitedIds, int today, int monsterId)
         {

@@ -3,6 +3,8 @@
 // 왜: 이 게임의 중심은 음악이다. 서식지에서만 연주하던 악기를 마을 돌보기에도 쓰게 해서,
 //     어떤 악기를 고를지(그 악기를 좋아하는 괴물이 듣는다)가 목장에서도 작은 선택이 된다.
 // 참고: Harvest Moon·Story of Seasons(동물을 매일 돌보면 기분과 산물이 좋아짐), Ooblets(춤·음악으로 생물과 어울림).
+using System.Collections.Generic;
+
 namespace BrambleSong.Logic
 {
     public enum SerenadeResult { Played = 0, AlreadyPlayed = 1, NoInstrument = 2, NoMonsters = 3 }
@@ -43,7 +45,8 @@ namespace BrambleSong.Logic
         /// 연주한다. 그 악기를 좋아하는 괴물은 경험치를 받고 오늘 하루 기분이 좋다(수입 25%↑, 먹이를 먹으면 아침 선물 확정).
         /// levelUps에 레벨이 오른 괴물 수를 돌려준다.
         /// </summary>
-        public static SerenadeResult Play(SaveData save, Instrument instrument, IRandom random, out int listeners, out int levelUps)
+        /// <param name="grown">주면 들은 라비마다 얼마나 자랐는지 적는다(목장 창의 경험치 막대·레벨 업 알림).</param>
+        public static SerenadeResult Play(SaveData save, Instrument instrument, IRandom random, out int listeners, out int levelUps, List<MonsterGrowth> grown = null)
         {
             listeners = 0;
             levelUps = 0;
@@ -60,7 +63,9 @@ namespace BrambleSong.Logic
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 if (spec == null || spec.LikedInstrument != instrument) continue;
                 listeners++;
-                if (m.GainExp(ListenExp, random) > 0) levelUps++;
+                var g = MonsterGrowth.Give(m, ListenExp, random);
+                if (g.LevelUps > 0) levelUps++;
+                if (grown != null) grown.Add(g);
             }
             return SerenadeResult.Played;
         }
@@ -75,7 +80,7 @@ namespace BrambleSong.Logic
         /// 목장 괴물이 오늘 기분 좋은지: 좋아하는 구역이 열렸거나, 오늘 좋아하는 악기 연주를 들었다.
         /// 목장 산물(RanchProduceRules), 의뢰(RequestRules), 목장 창이 모두 이 한 곳으로 판단한다.
         /// </summary>
-        public static bool IsHappy(SaveData save, MonsterSpec spec, System.Collections.Generic.HashSet<RanchArea> openAreas)
+        public static bool IsHappy(SaveData save, MonsterSpec spec, HashSet<RanchArea> openAreas)
         {
             if (spec == null) return false;
             if (spec.FavoriteArea != RanchArea.None && openAreas.Contains(spec.FavoriteArea)) return true;

@@ -219,6 +219,15 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
+                LabelKey = "options.lyricplace",
+                Value = () => Loc.Get(LyricPlaceKey(Data.LyricPlace)),
+                Step = d => { Data.LyricPlace = SettingsRules.StepLyricPlace(Data.LyricPlace, d); Commit(); },
+                Enabled = () => Data.ShowLyrics,
+                DisabledNoteKey = "options.lyricplace.off",
+                NoteKey = "options.lyricplace.note",
+            });
+            list.Add(new OptionItem
+            {
                 LabelKey = "options.call",
                 Value = () => Loc.Get(Data.CallToggle ? "options.call.toggle" : "options.call.hold"),
                 Step = d => { Data.CallToggle = !Data.CallToggle; Commit(); },
@@ -244,6 +253,17 @@ namespace BrambleSong.UI
                 NoteKey = "options.reset.note",
             });
             return list;
+        }
+
+        private static string LyricPlaceKey(LyricPlace p)
+        {
+            switch (p)
+            {
+                case LyricPlace.UnderPads: return "options.lyricplace.pads";
+                case LyricPlace.Side: return "options.lyricplace.side";
+                case LyricPlace.Top: return "options.lyricplace.top";
+                default: return "options.lyricplace.bottom";
+            }
         }
 
         private static string WindowModeKey(WindowMode m)

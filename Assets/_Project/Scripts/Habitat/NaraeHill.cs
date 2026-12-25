@@ -52,7 +52,7 @@ namespace BrambleSong
         {
             var stage = NaraeSongRules.Stage(save);
             float d = Vector2.Distance(ctrl.Player.transform.position, pos);
-            if (!noticed && d < NoticeRange && ctrl.InView(pos, 0.5f))
+            if (!noticed && d < NoticeRange && ctrl.FullyInView(narae))
             {
                 noticed = true;
                 if (stage == NaraeStage.Hill) ctrl.SayAt(Hud.Text("narae.hill.appear", "작은 노랫소리가 들려요. 놀라지 않게 조금 떨어져서 귀를 기울여 봐요."), Top);
@@ -70,7 +70,7 @@ namespace BrambleSong
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.7f);
             }
             if (friend == null) return;
-            if (!friendTold && stage == NaraeStage.Friend && d < NoticeRange && ctrl.InView(friend.transform.position, 0.5f))
+            if (!friendTold && stage == NaraeStage.Friend && d < NoticeRange && ctrl.FullyInView(friend))
             {
                 friendTold = true;
                 ctrl.SayAt(Hud.Text("narae.friend.appear", "버섯고슴도치가 가시를 세우고 웅크렸어요. 나래와 함께 노래를 들려줘요."), FriendTop);

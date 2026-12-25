@@ -1,5 +1,5 @@
 # 날씨·빛 효과: 비 줄기, 물튀김, 안개 가닥, 반딧불. 화면 효과는 은은하게(작업 규칙 10번).
-colors K=ink2 O=y2 P=k2 Q=r1 R=r2 W=c1 Y=y3 a=fogA b=fogB c=g4 d=g3 e=g2 g=glow h=e2 i=k1 j=m1 k=m2 r=rain
+colors K=ink2 O=y2 P=k2 Q=r1 R=r2 W=c1 Y=y3 a=fogA b=fogB c=g4 d=g3 e=g2 g=glow h=e2 i=k1 j=m1 k=m2 r=rain m=glowMid t=glowA u=glowB
 
 sprite fx.rain
 size 2 10
@@ -137,6 +137,61 @@ YWWWWY
 YWWWWY
 .YYYY.
 ..YY..
+
+# 반딧불 합창 사건의 반딧불: 짙은 몸 아래 연둣빛 꽁지. 배경 반딧불(fx.firefly)과 다르게 그려 한눈에 알아본다. 가락을 들려주면 lit. 떠 있다.
+sprite fx.choirfly
+size 14 14
+pivot 6 6
+res 2
+float
+frame -
+..............
+....tttttt....
+...tttKKttt...
+..ttuKKKKutt..
+.ttuKKKKKKutt.
+.ttuumWWmuutt.
+.ttumWWWWmutt.
+.ttumWWWWmutt.
+.ttuumWWmuutt.
+.ttuuummuuutt.
+..ttuuuuuutt..
+...tttttttt...
+....tttttt....
+..............
+
+sprite fx.choirfly.lit
+size 26 26
+pivot 12 12
+res 2
+float
+frame -
+..........................
+.........tttttttt.........
+.......tttttttttttt.......
+.....tttttttttttttttt.....
+....tttttttttttttttttt....
+...tttttttuuuuuuttttttt...
+...tttttuuuuKKuuuuttttt...
+..tttttuuuuKKKKuuuuttttt..
+..ttttuuuuKKKKKKuuuutttt..
+.tttttuuuummggmmuuuuttttt.
+.ttttuuuumggggggmuuuutttt.
+.ttttuuuumgWWWWgmuuuutttt.
+.ttttuuumggWWWWggmuuutttt.
+.ttttuuumggWWWWggmuuutttt.
+.ttttuuuumgWWWWgmuuuutttt.
+.ttttuuuumggggggmuuuutttt.
+.tttttuuuummggmmuuuuttttt.
+..ttttuuuuuummuuuuuutttt..
+..tttttuuuuuuuuuuuuttttt..
+...tttttuuuuuuuuuuttttt...
+...tttttttuuuuuuttttttt...
+....tttttttttttttttttt....
+.....tttttttttttttttt.....
+.......tttttttttttt.......
+.........tttttttt.........
+..........................
 
 # 반짝임(금빛 변종 둘레, 얻었을 때): fx.sparkle.loop.0~2, 작게 → 십자 → 흩어짐. 떠 있다.
 sprite fx.sparkle

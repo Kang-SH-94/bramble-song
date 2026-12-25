@@ -19,15 +19,15 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 괴물마다 하루 한 번만 먹일 수 있다. 성공하면 돈을 빼고 능력치를 올린다.
-        /// 고기: 힘 +1, 열매: 체력 +2, 꿀: 빠르기 +1.
-        /// </summary>
-        /// <summary>
         /// 기능 스위치: 먹이가 능력치(힘·체력·빠르기)를 올리는지. 끔(12-21 사용자 결정): 먹여서 힘을 올리면
         /// 힘이 필요한 막힘(큰 바위)이 아무 라비로나 풀려서. 먹이는 이제 기분·산물(먹은 날 +1)에만 쓴다.
         /// </summary>
         public static readonly bool FeedRaisesStats = false;
 
+        /// <summary>
+        /// 괴물마다 하루 한 번만 먹일 수 있다. 성공하면 돈을 빼고 먹은 날을 적는다(다음 아침 재료 +1, RanchProduceRules).
+        /// FeedRaisesStats를 켜면 능력치도 오른다: 고기 힘 +1, 열매 체력 +2, 꿀 빠르기 +1.
+        /// </summary>
         public static FeedResult Feed(MonsterInstance monster, Food food, int today, ref int coins, int pantryLevel = 1)
         {
             if (monster.LastFedDay == today) return FeedResult.AlreadyFedToday;
