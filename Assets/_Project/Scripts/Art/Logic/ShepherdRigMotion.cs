@@ -195,7 +195,7 @@ namespace BrambleSong.Logic
             var ground = RigAffine.Around(j.Foot, 0f, 0f, 0f, turn.X, 1f);
 
             // 줍기: 엉덩이를 낮추고(hips), 옆모습은 허리를 앞으로 굽힌다. 다리는 hips를, 윗몸은 root를 따른다
-            float bow = pick * (Held == HeldInstrument.None ? 1f : 0.3f), low = RigMath.Lerp(0.45f, 1f, pickLow), bend = side ? 50f * low * bow : 0f;
+            float bow = pick * (Held == HeldInstrument.None ? 1f : 0.3f), low = RigMath.Lerp(0.45f, 1f, pickLow), bend = side ? j.Bow * low * bow : 0f;
             var hips = RigAffine.Around(j.Foot, 0f, side ? -40f * low * bow : 0f, (side ? 58f : 62f) * low * bow) * root;
             root = hips * RigAffine.Around(j.Torso, bend, 0f, 0f, 1f, side ? 1f : 1f - 0.08f * low * bow);
             bones[(int)RigBone.Torso] = root;
@@ -215,6 +215,7 @@ namespace BrambleSong.Logic
             }
             else bones[(int)RigBone.Braid0] = bones[(int)RigBone.Braid1] = bones[(int)RigBone.Braid2] = headBone;
             bones[(int)RigBone.Skirt] = root * RigAffine.Around(j.Skirt, side ? -bend * 0.6f + hair.X * 0.45f + RigMath.Sin(a * 2f - 1f) * 2f * g : RigMath.Sin(a - 0.7f) * 3f * g, 0f, 0f, 1f + 0.03f * g * RigMath.Sin(a * 2f), 1f);
+            if (pick > 0f && j.Hem != null) bones[(int)RigBone.Skirt] = KeepHemAboveGround(j, bones[(int)RigBone.Skirt]);
             bones[(int)RigBone.Scarf] = root * RigAffine.Around(j.Scarf, -cloth.X * 1.1f + RigMath.Sin(time * 2f) * 2f);
             // 배낭은 무거워서 몸보다 조금 늦게, 작게 들썩인다
             bones[(int)RigBone.Pack] = root * RigAffine.Around(j.Pack, side ? RigMath.Sin(a * 2f - 1.5f) * 2.4f * g - hair.X * 0.2f : RigMath.Sin(a - 1f) * 2f * g, 0f, RigMath.Sin(a * 2f - 1.6f) * 4f * g);
@@ -230,6 +231,18 @@ namespace BrambleSong.Logic
             if (side || (Held == HeldInstrument.None && !ReachesInFront)) for (int b = (int)RigBone.Front1; b <= (int)RigBone.Palm2; b++) bones[b] = root;
             Leg(j, bones, hips, ground, 0, side, front, g, still, tuck);
             Leg(j, bones, hips, ground, 1, side, front, g, still, tuck);
+        }
+
+        // 몸을 낮추면 긴 치마·코트 자락이 신발을 덮고 땅 밑으로 내려간다. 서 있을 때의 옷자락 높이보다 내려간 만큼 위아래로 접어 땅 위에 둔다
+        private RigAffine KeepHemAboveGround(RigJoints j, RigAffine skirt)
+        {
+            float rest = float.MinValue, lowest = float.MinValue, waist = skirt.Apply(j.Skirt).Y;
+            foreach (var p in j.Hem) { rest = Math.Max(rest, p.Y); lowest = Math.Max(lowest, skirt.Apply(p).Y); }
+            if (lowest <= rest) return skirt;
+            float fold = RigMath.Lerp(1f, (rest - waist) / (lowest - waist), Math.Min(1f, pick * 4f)); // 처음 굽힐 때 옷자락이 튀지 않게 조금씩
+            skirt.B *= fold; skirt.D *= fold;
+            skirt.F = waist + (skirt.F - waist) * fold;
+            return skirt;
         }
 
         /// <summary>줍는 손: 옆모습은 가까운 손을 뻗고 반대 손은 무릎에 짚는다. 앞·뒷모습은 두 손을 앞으로 모은다.</summary>
@@ -383,6 +396,8 @@ namespace BrambleSong.Logic
             var h = root.Apply(hip);
             if (side)
             {
+                // 허리를 굽히면 웃옷 뒷자락이 들려 바지 윗부분이 엉덩이 뒤로 삐져나온다. 골반을 옷 안쪽(앞)으로 당긴다
+                h.X += HipTuck * RigMath.Lerp(0.45f, 1f, pickLow) * pick * (Held == HeldInstrument.None ? 1f : 0.3f);
                 Foot(p, duty, RigMath.Lerp(34f, 66f, speed) * g, RigMath.Lerp(24f, 46f, speed) * g, out x, out up);
                 if (n == 1) x -= 10f * still; // 서 있을 때 뒤쪽 발이 살짝 보이게
                 if (Held != HeldInstrument.None)
@@ -414,6 +429,8 @@ namespace BrambleSong.Logic
             var to = ground.Apply(new RigPoint(ankle.X, ankle.Y + x * (front ? 1f : -1f) - up - tuck * 24f));
             StraightLeg(bones, at, hip, ankle, h, to);
         }
+
+        private const float HipTuck = 34f;
 
         private static RigAffine Blend(RigAffine a, RigAffine b, float t)
         {

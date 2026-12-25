@@ -396,6 +396,52 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void LongClothesStayAboveTheGroundWhilePickingUp()
+        {
+            // 별빛 무대 의상 치마·코트 자락이 신발을 덮고 땅 밑으로 내려가던 버그: 서 있을 때보다 낮아지지 않는다
+            int longClothes = 0;
+            foreach (var (female, set) in Looks)
+                for (int view = 0; view < ShepherdRigView.Count; view++)
+                {
+                    var j = ShepherdRigView.JointsOf(female, view, set);
+                    if (j.Hem == null) continue;
+                    longClothes++;
+                    float rest = float.MinValue;
+                    foreach (var p in j.Hem) rest = Math.Max(rest, p.Y);
+                    var m = new ShepherdRigMotion();
+                    for (int f = 0; f < 30; f++) m.Step(Frame, 0f, view, false);
+                    m.Pick(true);
+                    for (int f = 0; f < 30; f++)
+                    {
+                        m.Step(Frame, 0f, view, false);
+                        if (m.Picking < 0.3f) continue;
+                        var b = PoseOf(m, j);
+                        foreach (var p in j.Hem) Assert.Less(b[(int)RigBone.Skirt].Apply(p).Y, rest + 2f, "방향 " + view + ": 옷자락이 땅 밑으로 내려간다");
+                    }
+                }
+            Assert.AreEqual(6, longClothes, "긴 의상(남·여 × 세 방향)에 옷자락 자리가 빠졌다");
+        }
+
+        [Test]
+        public void TrousersDoNotPokeOutBehindWhilePickingUp()
+        {
+            // 남자 목동이 굽히면 바지 윗부분 뒤쪽 모서리가 웃옷 밖으로 뾰족하게 나오던 버그
+            var j = ShepherdRigView.JointsOf(false, ShepherdRigView.Side);
+            var m = new ShepherdRigMotion();
+            for (int f = 0; f < 30; f++) m.Step(Frame, 0f, ShepherdRigView.Side, false);
+            m.Pick(true);
+            RigPoint trousers = new RigPoint(268f, 532f), coatTop = new RigPoint(244f, 480f), coatHem = new RigPoint(244f, 576f); // 그림판에서 잰 뒤쪽 가장자리
+            for (int f = 0; f < 30; f++)
+            {
+                m.Step(Frame, 0f, ShepherdRigView.Side, false);
+                var b = PoseOf(m, j);
+                RigPoint p = b[(int)RigBone.Leg1].Apply(trousers), top = b[(int)RigBone.Torso].Apply(coatTop), hem = b[(int)RigBone.Skirt].Apply(coatHem);
+                float back = RigMath.Lerp(top.X, hem.X, RigMath.Clamp((p.Y - top.Y) / (hem.Y - top.Y), 0f, 1f));
+                Assert.Greater(p.X, back, "바지가 엉덩이 뒤로 삐져나온다: " + f);
+            }
+        }
+
+        [Test]
         public void ShoesStayFlatWhilePickingUp()
         {
             foreach (var (female, set) in Looks)

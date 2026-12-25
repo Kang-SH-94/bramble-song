@@ -22,8 +22,10 @@ namespace BrambleSong.Logic
                 j.Hip1 = P(234, 568); j.Ankle1 = P(234, 735); j.Hip2 = P(266, 568); j.Ankle2 = P(266, 735);
                 j.Elbow1 = P(163, 437); j.Hand1 = P(152, 526); j.Elbow2 = P(337, 437); j.Hand2 = P(348, 526);
             }
+            j.Hem = new[] { P(110, 728), P(400, 728) };
             if (view != ShepherdRigView.Side) return j;
-            j.Torso = P(236, 579); j.Head = P(220, 323); j.Skirt = P(225, 491);
+            j.Hem = new[] { P(60, 730), P(150, 686), P(235, 640) };
+            j.Bow = 42f; j.Torso = P(236, 579); j.Head = P(220, 323); j.Skirt = P(225, 491);
             j.Mouth = P(340, 300); j.Belly = P(268, 440);
             j.Shoulder1 = P(216, 361); j.Elbow1 = P(217, 437); j.Hand1 = P(219, 511);
             j.Shoulder2 = P(230, 361); j.Elbow2 = P(231, 437); j.Hand2 = P(233, 511);
@@ -41,8 +43,9 @@ namespace BrambleSong.Logic
                 Shoulder1 = P(192, 365), Elbow1 = P(165, 430), Hand1 = P(157, 494), Shoulder2 = P(308, 365), Elbow2 = P(335, 430), Hand2 = P(343, 494),
                 Hip1 = P(237, 550), Ankle1 = P(237, 735), Hip2 = P(263, 550), Ankle2 = P(263, 735),
             };
+            j.Hem = new[] { P(90, 640), P(170, 676), P(250, 690), P(330, 676), P(415, 640) }; // 앞·옆·뒤가 거의 같은 종 모양
             if (view != ShepherdRigView.Side) return j;
-            j.Torso = P(242, 550); j.Head = P(242, 302); j.Skirt = P(242, 417);
+            j.Bow = 32f; j.Torso = P(242, 550); j.Head = P(242, 302); j.Skirt = P(242, 417);
             j.Mouth = P(331, 278); j.Belly = P(280, 412);
             j.Shoulder1 = P(242, 345); j.Elbow1 = P(242, 430); j.Hand1 = P(238, 512);
             j.Shoulder2 = P(252, 345); j.Elbow2 = P(252, 430); j.Hand2 = P(248, 512);
