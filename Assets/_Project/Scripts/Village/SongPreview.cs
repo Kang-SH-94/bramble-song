@@ -9,7 +9,6 @@ namespace BrambleSong.Village
 {
     public sealed class SongPreview
     {
-        private static readonly MonsterInstance[] NoMembers = new MonsterInstance[0];
 
         private readonly BandConcertPlayer player;
         private readonly List<BandNote> notes = new List<BandNote>();
@@ -30,7 +29,7 @@ namespace BrambleSong.Village
             var score = BandScoreBook.Get(id);
             notes.Clear();
             // 완성곡은 갈래 소리를 모두 크게, 조합식 곡(달빛)은 무대 반주(BandHouseBand)가 모든 파트를 맡는다.
-            if (score == null) BandArranger.Arrange(data, NoMembers, notes);
+            if (score == null) BandArranger.Arrange(data, System.Array.Empty<MonsterInstance>(), notes);
             player.Begin(data, notes, score, 1f);
         }
 
