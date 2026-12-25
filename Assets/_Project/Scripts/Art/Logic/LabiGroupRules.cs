@@ -33,6 +33,26 @@ namespace BrambleSong.Logic
             new[] { new LabiSpot(60, 108, 92), new LabiSpot(150, 108, 92), new LabiSpot(37, 198, 69), new LabiSpot(105, 202, 69), new LabiSpot(173, 198, 69) }
         };
 
+        /// <summary>목동 그림의 가로/세로(400×520).</summary>
+        public const float ShepherdAspect = 400f / 520f;
+
+        // 목동과 함께 서는 자리(공연 결과 창). 각 줄의 첫 칸이 목동, 나머지가 라비다. 목동은 뒷줄에 두어 앞줄 라비가 크게 보인다.
+        private static readonly LabiSpot[][] ShepherdSpots =
+        {
+            new[] { new LabiSpot(52, 190, 92), new LabiSpot(153, 190, 108) },
+            new[] { new LabiSpot(105, 108, 75), new LabiSpot(55, 198, 100), new LabiSpot(155, 198, 100) },
+            new[] { new LabiSpot(56, 108, 75), new LabiSpot(154, 108, 98), new LabiSpot(55, 198, 100), new LabiSpot(155, 198, 100) },
+            new[] { new LabiSpot(105, 108, 62), new LabiSpot(37, 108, 70), new LabiSpot(173, 108, 70), new LabiSpot(55, 198, 100), new LabiSpot(155, 198, 100) },
+            new[] { new LabiSpot(105, 108, 62), new LabiSpot(37, 108, 70), new LabiSpot(173, 108, 70), new LabiSpot(37, 198, 69), new LabiSpot(105, 202, 69), new LabiSpot(173, 198, 69) }
+        };
+
+        /// <summary>목동 하나와 라비 labis마리(1~Max)가 함께 설 자리. 0번이 목동.</summary>
+        public static LabiSpot[] SpotsWithShepherd(int labis)
+        {
+            int i = labis < 1 ? 0 : labis > Max ? Max - 1 : labis - 1;
+            return ShepherdSpots[i];
+        }
+
         /// <summary>count마리(1~Max)가 설 자리.</summary>
         public static LabiSpot[] SpotsFor(int count)
         {
