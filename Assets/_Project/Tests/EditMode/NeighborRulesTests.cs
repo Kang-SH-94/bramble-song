@@ -34,15 +34,15 @@ namespace BrambleSong.Tests
             // 귀띔 숫자는 실제 규칙(하프 = 공방 2레벨)에서 가져온다. 규칙이 바뀌어도 대사가 따로 놀지 않게.
             var s = new SaveData { Day = 2 };
             s.SetLevel(BuildingId.Workshop, 1);
-            s.OwnedInstruments.Add(Instrument.Drum);
-            NeighborLine harp = default(NeighborLine);
+            s.OwnedInstruments.Add(Instrument.Harp); // 12-25: 하프가 먼저, 북은 공방 2레벨
+            NeighborLine drum = default(NeighborLine);
             for (int t = 0; t < 4; t++)
             {
                 var line = NeighborRules.Line(s, NeighborId.Bori, t);
-                if (line.Key == "neighbor.bori.harp") harp = line;
+                if (line.Key == "neighbor.bori.drum") drum = line;
             }
-            Assert.AreEqual("neighbor.bori.harp", harp.Key);
-            Assert.AreEqual(BuildingRules.WorkshopLevelFor(Instrument.Harp), harp.Number);
+            Assert.AreEqual("neighbor.bori.drum", drum.Key);
+            Assert.AreEqual(BuildingRules.WorkshopLevelFor(Instrument.Drum), drum.Number);
         }
 
         [Test]
@@ -51,8 +51,8 @@ namespace BrambleSong.Tests
             var s = new SaveData { Day = 2 };
             Assert.AreEqual("neighbor.bori.build_workshop", NeighborRules.Line(s, NeighborId.Bori, 0).Key);
             s.SetLevel(BuildingId.Workshop, 1);
-            Assert.AreEqual("neighbor.bori.drum", NeighborRules.Line(s, NeighborId.Bori, 0).Key, "공방을 지으면 북 재료를 알려 준다");
-            // 귀띔 둘(북, 부화장) + 한마디 둘 = 4줄을 돌아가며 말한다.
+            Assert.AreEqual("neighbor.bori.harp", NeighborRules.Line(s, NeighborId.Bori, 0).Key, "공방을 지으면 하프 재료를 알려 준다(12-25 하프가 먼저)");
+            // 귀띔 둘(하프, 부화장) + 한마디 둘 = 4줄을 돌아가며 말한다.
             var seen = new System.Collections.Generic.HashSet<string>();
             for (int t = 0; t < 4; t++) seen.Add(NeighborRules.Line(s, NeighborId.Bori, t).Key);
             Assert.AreEqual(4, seen.Count);
