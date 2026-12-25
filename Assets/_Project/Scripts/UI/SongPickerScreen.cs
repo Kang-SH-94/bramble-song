@@ -19,6 +19,8 @@ namespace BrambleSong.UI
         /// <summary>지금 고른 곡(언어 버전이면 그 버전).</summary>
         public BandSongId Current;
         public BandDifficulty Difficulty;
+        /// <summary>오른쪽 칸에서 난이도를 바꿨을 때. 없으면 난이도 칸은 최고 등급만 보여 준다(무대 창은 난이도를 따로 고른다).</summary>
+        public Action<BandDifficulty> DifficultyPicked;
         public SongPreview Preview;
         /// <summary>정했을 때. 언어 버전이 있는 곡은 버전 번호를 넘긴다.</summary>
         public Action<BandSongId> Picked;
@@ -30,7 +32,7 @@ namespace BrambleSong.UI
 
     public sealed class SongPickerScreen : FinderScreen
     {
-        private const int ZoneHeart = ZoneCustom, ZoneVersion = ZoneCustom + 1, ZonePreview = ZoneCustom + 2, ZonePick = ZoneCustom + 3;
+        private const int ZoneHeart = ZoneCustom, ZoneVersion = ZoneCustom + 1, ZonePreview = ZoneCustom + 2, ZonePick = ZoneCustom + 3, ZoneDifficulty = ZoneCustom + 4;
 
         private readonly SongPickerSetup setup;
         private readonly List<BandSongId> shown = new List<BandSongId>();
@@ -49,7 +51,7 @@ namespace BrambleSong.UI
         private bool showLocked;
         private bool placed; // 처음 열 때 지금 곡에 칸을 맞췄는지
         private BandSongId version; // 오른쪽 칸의 곡(언어 버전까지)
-        private string listening, sideName, sideTags, howTitle, howText, bestTitle, previewOn, previewOff;
+        private string listening, sideName, sideTags, howTitle, howText, bestTitle, favoriteLabel, previewOn, previewOff;
 
         public SongPickerScreen(SongPickerSetup setup)
         {
@@ -57,11 +59,9 @@ namespace BrambleSong.UI
             version = setup.Current;
         }
 
-        public override bool DrawsOverPrevious { get { return true; } }
-
         protected override int Count { get { return shown.Count; } }
         protected override int Columns { get { return 4; } }
-        protected override int CardHeight { get { return 104; } }
+        protected override int CardHeight { get { return 110; } }
         protected override bool HasFoot { get { return true; } }
         protected override int OrderCount { get { return SongFinderRules.OrderCount; } }
 
@@ -83,7 +83,8 @@ namespace BrambleSong.UI
             Title = Loc.Get("find.song.title");
             Hint = Loc.Get("find.song.hint");
             PickLabel = Loc.Get("find.song.pick");
-            bestTitle = Loc.Get("find.best");
+            bestTitle = Loc.Get(setup.DifficultyPicked != null ? "dev.bandtest.difficulty" : "find.best");
+            favoriteLabel = Loc.Get("find.tab.favorite");
             howTitle = Loc.Get("find.how");
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");
@@ -239,6 +240,12 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Change);
                     OnPickedChanged();
                     break;
+                case ZoneDifficulty:
+                    setup.Difficulty = (BandDifficulty)index;
+                    setup.DifficultyPicked(setup.Difficulty);
+                    UiAudio.Play(UiSfx.Change);
+                    Refresh(); // 카드의 등급도 그 난이도 것으로 바뀐다
+                    break;
                 case ZonePreview: setup.Preview.Toggle(version); break;
                 case ZonePick: Confirm(); break;
             }
@@ -250,11 +257,11 @@ namespace BrambleSong.UI
         {
             var id = shown[index];
             int at = Array.IndexOf(BandSongBook.Order, id);
-            CardFrame(r, picked);
-            var pic = new UiRect(r.X + 2, r.Y + 2, r.W - 4, r.H - 38);
+            GladeGui.Paper(r, picked);
+            var pic = GladeGui.Mount(CardPicture(r));
             DrawPicture(pic, pictures[at], showLocked);
-            Line(new UiRect(r.X + 3, pic.Bottom + 1, r.W - 6, 16), names[at], UiSkin.Text);
-            Line(new UiRect(r.X + 3, pic.Bottom + 17, r.W - 6, 16), tags[at], UiSkin.Dim);
+            Line(new UiRect(r.X + 6, r.Bottom - 38, r.W - 12, 16), names[at], UiSkin.Text);
+            Line(new UiRect(r.X + 6, r.Bottom - 23, r.W - 12, 16), tags[at], UiSkin.Dim);
             if (showLocked) return;
             if (ranks[at] != null)
             {
@@ -285,46 +292,44 @@ namespace BrambleSong.UI
         {
             if (!HasSong) return;
             var id = shown[Picked];
-            StageGui.Card(MenuDraw.ToScreen(r), UiSkin.NoteFill, UiSkin.Line);
-            int x = r.X + 8, w = r.W - 16, y = r.Y + 8;
+            int x = r.X, w = r.W, y = r.Y, versionH = (versions.Count + 1) / 2 * 25;
             // 그림 높이는 창 높이에 맞춰 줄인다: 언어 단추 두 줄이 붙어도 아래 단추까지 다 들어가게.
-            int picH = Mathf.Min(150, r.H - 286);
-            DrawPicture(new UiRect(x, y, w, picH), PictureOf(id), showLocked);
-            y += picH + 4;
-            Heading(new UiRect(x, y, w, 26), sideName);
-            y += 27;
-            Line(new UiRect(x, y, w, 16), sideTags, UiSkin.Dim);
-            y += 22;
+            int picH = Mathf.Min(170, r.H - 218 - versionH);
+            DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id), showLocked);
+            y += picH + 5;
+            GladeGui.Big(new UiRect(x, y, w, 26), sideName, 20, UiSkin.Text);
+            y += 26;
+            Line(new UiRect(x, y, w, 16), sideTags, UiSkin.Dim, TextAnchor.MiddleLeft);
+            y += 21;
             if (showLocked)
             {
-                Line(new UiRect(x, y, w, 16), howTitle, UiSkin.Accent, TextAnchor.MiddleLeft);
-                MenuDraw.Wrapped(new UiRect(x, y + 20, w, r.Bottom - 8 - y - 20), howText, UiSkin.Text);
+                GladeGui.Head(x, y, w, howTitle);
+                MenuDraw.Wrapped(new UiRect(x, y + 22, w, r.Bottom - y - 22), howText, UiSkin.Text);
                 return;
             }
-            if (versions.Count > 0)
-            {
-                int bw = (w - 4) / 2;
-                for (int i = 0; i < versions.Count; i++)
-                    ZoneButton(new UiRect(x + i % 2 * (bw + 4), y + i / 2 * 24, bw, 21), versionLabels[i],
-                        !BandSongVersions.IsOpen(setup.Save, versions[i]) ? StageGui.Look.Locked : versions[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneVersion, i);
-                y += (versions.Count + 1) / 2 * 24 + 4;
-            }
-            Line(new UiRect(x, y, w, 16), bestTitle, UiSkin.Dim, TextAnchor.MiddleLeft);
-            y += 17;
+            for (int i = 0; i < versions.Count; i++)
+                ZoneButton(new UiRect(x + i % 2 * (w / 2 + 2), y + i / 2 * 25, w / 2 - 2, 22), versionLabels[i],
+                    !BandSongVersions.IsOpen(setup.Save, versions[i]) ? StageGui.Look.Locked : versions[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneVersion, i);
+            y += versionH;
+            GladeGui.Head(x, y, w, bestTitle);
+            y += GladeGui.HeadH + 4;
+            int bw = (w - 9) / 4;
             for (int d = 0; d < bestTexts.Length; d++)
             {
-                int bw = (w - 4) / 2;
-                var box = new UiRect(x + d % 2 * (bw + 4), y + d / 2 * 21, bw, 18);
-                MenuDraw.Fill(box, UiSkin.Lighten(UiSkin.DifficultyColors[d], 0.65f));
-                MenuDraw.Fill(new UiRect(box.X, box.Y, 3, box.H), UiSkin.DifficultyColors[d]);
-                Line(new UiRect(box.X + 7, box.Y, box.W - 40, box.H), diffNames[d], UiSkin.Text, TextAnchor.MiddleLeft);
-                Line(new UiRect(box.Right - 34, box.Y, 30, box.H), bestTexts[d], bestRank[d] >= 0 ? UiSkin.Text : UiSkin.Dim, TextAnchor.MiddleRight);
+                var box = new UiRect(x + d * (bw + 3), y, bw, 34);
+                GladeGui.Difficulty(box, diffNames[d], bestTexts[d], d, setup.DifficultyPicked != null && d == (int)setup.Difficulty);
+                if (setup.DifficultyPicked != null) AddZone(box, ZoneDifficulty, d);
             }
-            var go = new UiRect(x, r.Bottom - 46, w, 34);
-            var listen = new UiRect(x, go.Y - 28, w, 22);
+            var go = new UiRect(x, r.Bottom - 40, w, 40);
+            bool heart = setup.Favorites.Contains((int)id);
+            var fav = new UiRect(x, go.Y - 58, w, 24);
+            GladeGui.Chip(fav, favoriteLabel, heart);
+            UiSkin.Icon(MenuDraw.ToScreen(new UiRect(fav.X + 12, fav.Y + 7, 10, 10)), UiIcon.Heart, heart ? UiSkin.RoleGoHi : UiSkin.RoleLockText);
+            AddZone(fav, ZoneHeart, (int)id);
+            var listen = new UiRect(x, go.Y - 30, w, 23);
             StageGui.Outline(MenuDraw.ToScreen(listen), setup.Preview.IsPlaying(version) ? previewOn : previewOff, UiSkin.RoleTeal, true);
             AddZone(listen, ZonePreview);
-            GoButton(go, PickLabel, true, ZonePick);
+            GoButton(go, PickLabel, false, ZonePick);
         }
     }
 }

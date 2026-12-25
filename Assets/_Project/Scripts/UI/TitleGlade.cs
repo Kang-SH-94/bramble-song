@@ -49,6 +49,9 @@ namespace BrambleSong.UI
             return !missing;
         }
 
+        /// <summary>배경이 이미 읽혀 있는가. 메인 화면 위에 뜬 창만 참이다(마을에서 연 창이 큰 그림을 새로 읽어 멈칫하지 않게).</summary>
+        public static bool BackLoaded { get { return Enabled && back != null; } }
+
         /// <summary>메인 화면을 그릴 그림이 다 있는가. 하나라도 없으면 false(예전 타이틀로 그린다).</summary>
         public static bool Ready()
         {
@@ -160,6 +163,12 @@ namespace BrambleSong.UI
                 Image(cast, new Rect(x - w / 2, y - h, w, h), actors[i], a.Flip);
             }
             GUI.color = old;
+        }
+
+        /// <summary>발밑 그림자(메인 화면 그림이 읽혀 있을 때만).</summary>
+        public static void DrawShade(Rect r)
+        {
+            if (cast != null && Event.current.type == EventType.Repaint) Image(cast, r, shade, false);
         }
 
         public static void DrawBits(float elapsed)
