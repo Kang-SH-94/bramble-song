@@ -33,6 +33,26 @@ namespace BrambleSong.Logic
         public static void Build(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
             double stepSec, double startTime, double approachSeconds, int firstStep, int endStep, List<BandNote> notes, List<BandChartNote> chart)
         {
+            var score = BandScoreBook.Get(song.Id);
+            double firstAt = firstStep >= 0 ? BandSwing.Map(firstStep, score) : -1;
+            double endAt = BandSwing.Map(endStep >= 0 ? endStep : BandArranger.TotalSteps(song), score);
+            BuildAt(song, members, difficulty, keyPick, modifiers, stepSec, startTime, approachSeconds, firstAt, endAt, notes, chart);
+        }
+
+        /// <summary>
+        /// 연습 판: 곡 시각 [fromSeconds, toSeconds) 안의 노트만. startTime은 준비 박이 끝나는 시각(BandPractice.StartFor)이라 고른 구간보다 앞이다.
+        /// </summary>
+        public static void BuildPractice(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
+            double startTime, double approachSeconds, double fromSeconds, double toSeconds, List<BandNote> notes, List<BandChartNote> chart)
+        {
+            BuildAt(song, members, difficulty, keyPick, modifiers, song.StepSeconds, startTime, approachSeconds,
+                fromSeconds / song.StepSeconds, toSeconds / song.StepSeconds, notes, chart);
+        }
+
+        // firstAt·endAt = 실제로 울리는 자리(BandSwing.Map을 지난 칸). firstAt이 음수면 자르지 않는다.
+        private static void BuildAt(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
+            double stepSec, double startTime, double approachSeconds, double firstAt, double endAt, List<BandNote> notes, List<BandChartNote> chart)
+        {
             int keys = BandChart.KeyCount(difficulty, keyPick);
             notes.Clear();
             var score = BandScoreBook.Get(song.Id);
@@ -51,8 +71,11 @@ namespace BrambleSong.Logic
             BandSwing.Apply(score, chart); // 고른 칸으로 고른 뒤에 시각만 옮긴다(스윙 곡만)
             BandSwing.Apply(score, notes);
             BandModifiers.Apply(modifiers, keys, chart);
-            if (firstStep >= 0)
-                BandPractice.Trim(chart, BandSwing.Map(firstStep, score), BandSwing.Map(endStep >= 0 ? endStep : BandArranger.TotalSteps(song), score));
+            if (firstAt >= 0)
+            {
+                BandPractice.Trim(chart, firstAt, endAt);
+                BandPractice.CutHolds(chart, endAt, stepSec);
+            }
             DropDuringCountIn(chart, stepSec, startTime, approachSeconds);
             // 마지막 관문: 노트 수·빽빽함·동시 노트·같은 길 간격 한계(BandChartLimits). 어떤 악보든 이걸 지나야 공연이 시작된다.
             BandChartLimits.Sanitize(chart, keys, BandChart.MaxChord(difficulty, keys), stepSec);

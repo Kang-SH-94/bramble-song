@@ -393,10 +393,11 @@ namespace BrambleSong.Village
             }
             // 마디 줄(진한 줄)·박 줄(옅은 줄): 소리와 같은 시계
             if (c.BeatSeconds > 0)
-                for (double bt = System.Math.Ceiling(now / c.BeatSeconds) * c.BeatSeconds; bt < now + c.ApproachSeconds; bt += c.BeatSeconds)
+                for (long index = (long)System.Math.Ceiling(c.BeatAt(now)); ; index++)
                 {
+                    double bt = c.BeatTime(index);
+                    if (bt >= now + c.ApproachSeconds) break;
                     float k = RhythmRoad.Scale(RhythmRoad.Progress(bt, now, c.ApproachSeconds)), y = RhythmRoad.VanishY + (RhythmRoad.JudgeY - RhythmRoad.VanishY) * k;
-                    int index = (int)System.Math.Round(bt / c.BeatSeconds);
                     float w = RhythmRoad.HalfWidth(keys) * k * u;
                     Hud.Fill(new Rect(cx - w, top + y * u, w * 2, Mathf.Max(1, 1.5f * u)), new Color(1, 1, 1, ((index % 4) + 4) % 4 == 0 ? 0.16f : 0.05f));
                 }
@@ -666,7 +667,7 @@ namespace BrambleSong.Village
                 float pop = jk < 0.2f ? Mathf.Lerp(1.3f, 1f, jk / 0.2f) : 1f, alpha = jk > 0.65f ? (1 - jk) / 0.35f : 1f;
                 RhythmText.Big(new Rect(cx - roadW / 2, top + (668 - jk * 14) * u, roadW, 64 * u), BandConcertHud.JudgeText(ses.LastJudge), 27, Fade(BandConcertHud.JudgeColor(ses.LastJudge), alpha), pop, true, s);
             }
-            int count = BandCountIn.Left(now, c.StartTime, c.BeatSeconds);
+            int count = BandCountIn.Left(now, c.StartTime, c.CountBeatSeconds);
             if (count > 0) RhythmText.Big(new Rect(cx - roadW / 2, top + 500 * u, roadW, 140 * u), CountDigits[count], 60, RhythmSkin.Gold, 1, true, s);
             else if (now < c.StartTime) RhythmText.Big(new Rect(cx - roadW / 2, top + 540 * u, roadW, 60 * u), Hud.Text("band.hud.ready", "준비…"), 20, UiSkin.TextOnDark, 1, true, s);
 

@@ -297,6 +297,15 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
+        /// 연습할 수 있는지. 무대에 라비가 없어도 된다: 연습은 점수도 보상도 없고 노트를 익히는 일이라 라비가 필요 없다(사용자 지적).
+        /// </summary>
+        public static ConcertResult CanPractice(SaveData save, BandSongId song)
+        {
+            var r = CanPlay(save, song);
+            return r == ConcertResult.NoMembers ? ConcertResult.Played : r;
+        }
+
+        /// <summary>
         /// 공연 멜(궁합 전). 라비마다 2 + 등급 + 레벨/2. 파트가 다양할수록 소리가 꽉 차므로 파트 종류마다 +2.
         /// </summary>
         public static int BaseCoins(IList<MonsterInstance> members)
