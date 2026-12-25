@@ -43,7 +43,7 @@ namespace BrambleSong.UI
         private readonly List<BandCombo> previewCombos = new List<BandCombo>();
         private string comboLine;
 
-        private const string FavoriteKey = "test.band.favorites", RecentKey = "test.band.recents";
+        private const string FavoriteKey = "test.band.favorites", RecentKey = "test.band.recents", HeartsGivenKey = "test.band.hearts_given";
         private readonly List<int> favorites = new List<int>(), recents = new List<int>();
         private readonly List<BandSongId> recentIds = new List<BandSongId>();
         private BandSongId song = BandSongId.Village;
@@ -87,6 +87,13 @@ namespace BrambleSong.UI
             allSpecies.Sort(string.CompareOrdinal);
             FillPreset();
             TestMarks.Load(FavoriteKey, favorites);
+            var given = new List<int>();
+            TestMarks.Load(HeartsGivenKey, given);
+            if (StarterHearts.Give(favorites, given)) // 새 노래는 처음부터 하트
+            {
+                TestMarks.Save(FavoriteKey, favorites);
+                TestMarks.Save(HeartsGivenKey, given);
+            }
             TestMarks.Load(RecentKey, recents);
             openedAt = Time.unscaledTime;
             ctx = new VillageContext { Root = GameRoot.Instance, Toast = s => { }, TestSave = new SaveData { Day = 5 } };
