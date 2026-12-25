@@ -52,7 +52,11 @@ namespace BrambleSong.Village
         private readonly string[] modeNames = new string[MusicPlayerRules.ModeCount];
         private string keyTab, keyPlay, keyAdd, keyClose, actMove, actTab, actPlay, actAdd, actClose;
 
-        private MusicPlayerScreen(SaveData save) { this.save = save; }
+        private MusicPlayerScreen(SaveData save)
+        {
+            this.save = save;
+            changed = StarterHearts.Give(save.BandFavorites, save.BandHeartsGiven); // 새 노래는 처음부터 하트. 닫을 때 저장한다
+        }
 
         /// <summary>창을 연다. 닫은 그 프레임의 같은 키로 다시 열리지 않는다(스크립트 순서는 정해져 있지 않다).</summary>
         public static bool TryOpen(SaveData save)
