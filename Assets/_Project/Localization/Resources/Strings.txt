@@ -880,10 +880,10 @@ gate.opened.highnest	{0} 높은 가지에 올라 둥지를 살폈어요!	{0} cli
 gate.opened.deepmud	{0} 깊은 진흙을 건너가 가져왔어요!	{0} waded across the deep mud and brought it back!	{0}が深い泥を渡って取ってきました！	{0}穿过深泥把东西带回来了！
 gate.opened.hive	{0} 벌을 깨우지 않고 꿀을 덜어 왔어요!	{0} took honey without waking the bees!	{0}がハチを起こさずにハチミツを取ってきました！	{0}没吵醒蜜蜂就取来了蜂蜜！
 gate.opened.boulder	{0} 무거운 바위를 밀어냈어요!	{0} pushed the heavy boulder aside!	{0}が重い岩を押しのけました！	{0}推开了沉重的石头！
-gate.need.burrow	무언가 묻힌 흙더미예요. 코가 좋은 동료({0})가 있으면 찾아 팔 수 있어요.	Something is buried here. A companion with a keen nose ({0}) could dig it up.	何かが埋まった土の山です。鼻のいい仲間（{0}）がいれば掘り出せます。	土堆里埋着什么。有鼻子灵的伙伴（{0}）就能挖出来。
-gate.need.highnest	손이 닿지 않는 높은 둥지예요. 날쌘 동료({0})가 있으면 올라갈 수 있어요.	The nest is out of reach. A nimble companion ({0}) could get up there.	手の届かない高い巣です。身軽な仲間（{0}）がいればのぼれます。	鸟巢太高够不着。有身手敏捷的伙伴（{0}）就能爬上去。
-gate.need.deepmud	너무 깊은 진흙이라 들어갈 수 없어요. 늪·물 동료({0})가 있으면 건너요.	The mud is too deep. A swamp or water companion ({0}) could cross it.	深すぎる泥で入れません。沼の仲間（{0}）がいれば渡れます。	泥太深进不去。有沼泽伙伴（{0}）就能过去。
-gate.need.hive	잠든 벌집이에요. 서두르면 벌이 깨요. 차분한 동료({0})가 있으면 꿀을 덜어 올 수 있어요.	A sleeping hive. Rushing would wake the bees. A calm companion ({0}) could take some honey.	眠っているハチの巣です。あわてると起きます。落ち着いた仲間（{0}）がいればハチミツを取れます。	沉睡的蜂巢，一着急蜜蜂就会醒。有沉稳的伙伴（{0}）就能取蜂蜜。
+gate.need.burrow	무언가 묻힌 흙더미예요. 코가 좋은 동료가 있으면 찾아 팔 수 있어요.	Something is buried here. A companion with a keen nose could dig it up.	何かが埋まった土の山です。鼻のいい仲間がいれば掘り出せます。	土堆里埋着什么。有鼻子灵的伙伴就能挖出来。
+gate.need.highnest	손이 닿지 않는 높은 둥지예요. 날쌘 동료가 있으면 올라갈 수 있어요.	The nest is out of reach. A nimble companion could get up there.	手の届かない高い巣です。身軽な仲間がいればのぼれます。	鸟巢太高够不着。有身手敏捷的伙伴就能爬上去。
+gate.need.deepmud	너무 깊은 진흙이라 들어갈 수 없어요. 늪이나 물에 익숙한 동료가 있으면 건너요.	The mud is too deep. A companion at home in swamp or water could cross it.	深すぎる泥で入れません。沼や水に慣れた仲間がいれば渡れます。	泥太深进不去。有熟悉沼泽或水的伙伴就能过去。
+gate.need.hive	잠든 벌집이에요. 서두르면 벌이 깨요. 차분한 동료가 있으면 꿀을 덜어 올 수 있어요.	A sleeping hive. Rushing would wake the bees. A calm companion could take some honey.	眠っているハチの巣です。あわてると起きます。落ち着いた仲間がいればハチミツを取れます。	沉睡的蜂巢，一着急蜜蜂就会醒。有沉稳的伙伴就能取蜂蜜。
 gate.need.boulder	무거운 바위예요. 힘이 {0} 이상인 동료가 있으면 밀 수 있어요(목장에서 고기를 먹이면 힘이 올라요).	A heavy boulder. A companion with strength {0} or more could push it (feed meat at the ranch to raise strength).	重い岩です。力が{0}以上の仲間がいれば押せます（牧場で肉をあげると力が上がります）。	沉重的石头。有力量{0}或以上的伙伴就能推开（在牧场喂肉能提高力量）。
 gate.egg	{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.	Found a {0} egg! It will hatch at the ranch tonight.	{0}のタマゴを見つけました！今夜牧場でかえります。	找到了{0}的蛋！今晚会在牧场孵化。
 gate.egg_wait	{0}의 알을 찾았어요! 부화장을 지으면 깨요.	Found a {0} egg! It will hatch once you build a Nursery.	{0}の卵を見つけました！ふ化小屋を建てると生まれます。	找到了{0}的蛋！建好孵化屋后就会孵化。
@@ -995,7 +995,7 @@ event.lost.home_mark	둥지	Home	巣	家
 event.firefly.appear	희미한 반딧불이 모여 있어요. 가락 네 가지를 모두 들려주면 어떻게 될까요?	Faint fireflies are gathered here. What if you play them all four phrases?	かすかなホタルが集まっています。4つの調べを全部聞かせたら？	这里聚着微弱的萤火虫。把四种旋律都演奏给它们听会怎样？
 event.firefly.same	이 가락엔 이미 반짝였어요. 다른 가락을 들려줘요.	They already glowed for that one. Play a different phrase.	この調べにはもう光りました。別の調べを聞かせよう。	这段旋律已经亮过了。换一段旋律吧。
 event.firefly.done	반딧불이 모두 켜져 서식지를 비춰요! 숨은 라비 덤불이 어디서든 흔들려 보여요.	All the fireflies light up the habitat! Bushes hiding Labi rustle wherever you are.	ホタルが全部灯り、すみかを照らします！ラビが隠れた茂みがどこからでも揺れて見えます。	萤火虫全部亮起，照亮了栖息地！藏着拉比的草丛在哪里都看得见晃动。
-gate.need.boulder_push	무거운 바위예요. 힘이 {0} 이상인 동료나 미는 동료({1})가 있으면 밀 수 있어요.	A heavy boulder. A companion with strength {0} or more, or a pusher ({1}), can move it.	重い岩です。力が{0}以上の仲間か、押す仲間({1})がいれば動かせます。	一块沉重的岩石。力量{0}或以上的同伴或会推的同伴({1})能推动它。
+gate.need.boulder_push	무거운 바위예요. 힘이 {0} 이상이거나 미는 재주가 있는 동료가 있으면 밀 수 있어요.	A heavy boulder. A companion with strength {0} or more, or a knack for pushing, can move it.	重い岩です。力が{0}以上か、押すのが得意な仲間がいれば動かせます。	一块沉重的岩石。力量{0}或以上、或擅长推东西的同伴能推动它。
 gate.boulder.best	지금 데려온 동료 중 가장 센 힘은 {0}이에요.	Your strongest companion here has strength {0}.	今連れている仲間でいちばん強い力は{0}です。	现在带着的同伴中最大的力量是{0}。
 neighbor.bori.story.0	예전엔 저녁마다 마을 마당에서 연주회가 열렸어. 그 무대, 우리 아버지가 지은 거야.	Every evening there used to be a concert in the square. My father built that stage.	昔は毎晩、村の広場で演奏会があったんだ。あの舞台は親父が建てたのさ。	以前每天傍晚，村里广场都有演奏会。那座舞台是我父亲搭的。
 neighbor.bori.story.1	노래가 흩어진 해에 라비들이 울타리를 넘었어. 다들 짐을 쌌고, 망치 소리도 멈췄지.	The year the song scattered, Labi broke through the fences. Folks packed up, and the hammers went quiet.	歌が散った年、ラビたちが柵を越えてきた。みんな荷物をまとめて、金づちの音も止まったよ。	歌散落的那年，拉比们越过了篱笆。大家都收拾行李走了，锤子声也停了。
@@ -1490,6 +1490,7 @@ band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
 action.map	지도 열기	Open map	地図を開く	打开地图
 action.party	동료 창	Companions	仲間	同伴
+action.dex	라비 도감	Labi Book	ラビ図鑑	拉比图鉴
 action.go_home	마을로	Go home	村へ	回村
 habitat.key.map	지도	Map	地図	地图
 habitat.key.party	동료	Party	仲間	同伴
@@ -1918,10 +1919,10 @@ goal.unlock	{0} 열기: {1}	Open {0}: {1}	{0}を開く：{1}	开放{0}：{1}
 goal.meet	서식지에서 새 라비를 만나요 (친구 {0}종)	Meet new Labi in the wild ({0} kinds befriended)	生息地で新しいラビに会おう（友だち{0}種）	去栖息地遇见新的拉比（已结交{0}种）
 tutorial.welcome.p2	@Interact 아래쪽 길 끝으로 나가요\n마을 아래 "서식지 지도" 표지 앞에서 누르면 지도가 열려요. 먼저 숲속 빈터로 가요.\n@- 마을 건물은 나중에\n라비를 만나고 재료를 모은 뒤 짓고 키워요. 할 일은 오른쪽 위 튜토리얼 칸이 알려 줘요.	@Interact Head out at the bottom of the path\nPress it at the "Habitat map" sign at the bottom of the village to open the map. Start with the Forest Glade.\n@- Buildings come later\nMeet Labi and gather materials first, then build. The tutorial box at the top right shows what to do.	@Interact 下の道の端から出る\n村の下の「生息地の地図」の標識の前で押すと地図が開きます。まずは森の空き地へ。\n@- 村の建物はあとで\nラビに会って材料を集めてから建てて育てます。やることは右上のチュートリアル欄が教えてくれます。	@Interact 从下方路的尽头出发\n在村子下方"栖息地地图"路牌前按下就会打开地图。先去林间空地。\n@- 村里的建筑以后再说\n先遇见拉比、收集材料，再建造升级。右上角的教程栏会告诉你要做什么。
 tutorial.once.trace	흔적을 찾았어요!\n@- 흔적은 라비의 단서\n어떤 라비가 어느 시간대·날씨에 나오는지 알려 줘요. 도감과 지도에 남아요.\n@- 맞는 때에 다시 와요\n조건이 맞는 시간대에 오면 그 라비가 더 잘 나와요. 날씨는 날마다 바뀌어요.	You found a trace!\n@- Traces are clues\nThey tell you when and in what weather a Labi appears. They're saved in the Labidex and map.\n@- Come back at the right time\nVisit at the right time of day and that Labi shows up more. Weather changes every day.	痕跡を見つけました！\n@- 痕跡はラビの手がかり\nどのラビがどの時間帯・天気に出るかを教えてくれます。図鑑と地図に残ります。\n@- 合う時にまた来る\n条件に合う時間帯に来ると、そのラビが出やすくなります。天気は日ごとに変わります。	找到踪迹了！\n@- 踪迹是拉比的线索\n告诉你哪只拉比在什么时段、什么天气出现。会记在图鉴和地图上。\n@- 在合适的时候再来\n在条件相符的时段来，那只拉比更容易出现。天气每天都会变。
-tutorial.once.time	구역을 옮기면 시간이 흘러요.\n@- 하루는 아침 · 낮 · 저녁 · 밤\n구역을 옮기거나 지도에서 서식지를 고를 때마다 시간대가 하나 지나요.\n@- 밤이 지나면 하루 끝\n시간대마다 나오는 라비가 달라요. 어디로 갈지 골라서 움직여요.	Time passes when you change areas.\n@- Morning · Day · Evening · Night\nEach time you move to another area or pick a habitat on the map, one time slot passes.\n@- After night, the day ends\nDifferent Labi appear at different times. Choose where to go.	区域を移ると時間が進みます。\n@- 一日は朝・昼・夕方・夜\n区域を移ったり地図で生息地を選ぶたびに、時間帯が一つ進みます。\n@- 夜が過ぎると一日終わり\n時間帯ごとに出るラビが違います。どこへ行くか選んで動きましょう。	换区域时时间会流逝。\n@- 一天分早上·白天·傍晚·夜晚\n每次换区域或在地图上选择栖息地，时段就会过去一个。\n@- 夜晚过后一天结束\n每个时段出现的拉比不同。选好去哪里再行动。
+tutorial.once.time	시간이 흘러요.\n@- 하루는 아침 · 낮 · 저녁 · 밤\n서식지에 한 번 다녀오거나 구역을 옮기면 시간대가 하나 지나요. 마을로 돌아가면 다음 시간대가 돼 있어요.\n@- 밤이 지나면 하루 끝\n시간대마다 나오는 라비가 달라요. 어디로 갈지 골라서 움직여요.	Time passes.\n@- Morning · Day · Evening · Night\nEach habitat trip or move to another area takes one time slot. Back in the village, it will be the next time of day.\n@- After night, the day ends\nDifferent Labi appear at different times. Choose where to go.	時間が進みます。\n@- 一日は朝・昼・夕方・夜\n生息地へ一度行くか区域を移ると、時間帯が一つ進みます。村に帰ると次の時間帯になっています。\n@- 夜が過ぎると一日終わり\n時間帯ごとに出るラビが違います。どこへ行くか選んで動きましょう。	时间会流逝。\n@- 一天分早上·白天·傍晚·夜晚\n去一次栖息地或换一次区域，时段就会过去一个。回到村子时已经是下一个时段。\n@- 夜晚过后一天结束\n每个时段出现的拉比不同。选好去哪里再行动。
 help.name.trace	흔적	Traces	痕跡	踪迹
 help.name.time	시간대	Time of day	時間帯	时段
-gate.need.boulder_strong	무거운 바위예요. 힘센 동료({0})가 있으면 밀 수 있어요.	A heavy boulder. A strong companion ({0}) could push it.	重い岩です。力持ちの仲間({0})がいれば押せます。	沉重的岩石。有力气大的伙伴({0})就能推开。
+gate.need.boulder_strong	무거운 바위예요. 힘센 동료가 있으면 밀 수 있어요.	A heavy boulder. A strong companion could push it.	重い岩です。力持ちの仲間がいれば押せます。	沉重的岩石。有力气大的伙伴就能推开。
 ranch.part.plank	다듬은 판	Planed Plank	削った板	刨光木板
 ranch.part.reedcord	갈대 줄	Reed Cord	葦の紐	芦苇绳
 ranch.part.resostone	공명돌	Resonant Stone	共鳴石	共鸣石
