@@ -128,10 +128,11 @@ namespace BrambleSong.Tests
             Assert.Less(failed, routes / 50, "길이 없는 경우는 드물어야 한다");
         }
 
-        [Test]
-        public void WoodenFluteTunesDifferTheWayTheirLineSays()
+        [TestCase(Instrument.Flute)]
+        [TestCase(Instrument.Harp)]
+        public void WoodenTunesDifferTheWayTheirLineSays(Instrument instrument)
         {
-            var songs = CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood);
+            var songs = CallRules.SongsFor(instrument, InstrumentVersionRules.Wood);
             Assert.AreEqual(3, songs.Length);
             CallSong warm = songs[0], bouncy = songs[1], night = songs[2];
             Assert.IsTrue(warm.Speed < 1 && warm.Rest > 1, "천천히 오지만 덜 자주 멈춘다");
@@ -142,14 +143,15 @@ namespace BrambleSong.Tests
                 Assert.IsNotNull(s.EffectKey, s.Id);
                 Assert.IsTrue(System.Linq.Enumerable.Any(BrambleSong.Logic.Sound.SoundBank.Recordings(), r => r.Key == s.SoundKey), s.Id + ": 소리가 등록되지 않았다");
             }
-            Assert.AreSame(warm, CallRules.SongFor(Instrument.Flute, InstrumentVersionRules.Wood, "festival"), "옛 저장의 가락이 없으면 첫 가락");
-            Assert.AreEqual("festival", CallRules.SongFor(Instrument.Harp, InstrumentVersionRules.Wood, "flute_night").Id, "아직 가락이 없는 소리는 마을 축제");
+            Assert.AreSame(warm, CallRules.SongFor(instrument, InstrumentVersionRules.Wood, "festival"), "옛 저장의 가락이 없으면 첫 가락");
+            Assert.AreEqual("festival", CallRules.SongFor(instrument, InstrumentVersionRules.Electric, "flute_night").Id, "아직 가락이 없는 소리는 마을 축제");
         }
 
-        [Test]
-        public void EveryTuneCanStillBringEveryGrade()
+        [TestCase(Instrument.Flute)]
+        [TestCase(Instrument.Harp)]
+        public void EveryTuneCanStillBringEveryGrade(Instrument instrument)
         {
-            foreach (var song in CallRules.SongsFor(Instrument.Flute, InstrumentVersionRules.Wood))
+            foreach (var song in CallRules.SongsFor(instrument, InstrumentVersionRules.Wood))
                 for (int grade = 1; grade <= 6; grade++)
                 {
                     var s = new CallSession(CallRules.TemperOf(grade), song, 1, false, new bool[CallRules.Moves], new SeededRandom(grade));

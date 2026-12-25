@@ -52,7 +52,7 @@ namespace BrambleSong.Logic
             alarmRate = CallRules.AlarmPerSecond;
             if (trouble == CallTrait.Sharp) { grace = CallTraitRules.SharpGrace; alarmRate = CallTraitRules.SharpAlarmPerSecond; }
             else if (trouble == CallTrait.Timid) rest *= CallTraitRules.TimidRest;
-            else if (trouble == CallTrait.Hasty) patience = CallTraitRules.HastyPatience;
+            else if (trouble == CallTrait.Hasty) patience = temper.Patience;
         }
 
         /// <summary>blowing = 부름 키를 누르고 있고, 이 라비가 듣는 소리인지.</summary>
