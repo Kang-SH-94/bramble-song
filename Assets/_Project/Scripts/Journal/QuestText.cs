@@ -13,6 +13,23 @@ namespace BrambleSong
             return Loc.Format(q.TodoKey, Place(q), q.Count, q.Need);
         }
 
+        /// <summary>
+        /// 할 일에 "언제 가면 되는지" 한 줄을 붙인다(밤에만 되는 일). 없으면 할 일 그대로.
+        /// inHabitat이면 "자고 내일"은 붙이지 않는다: 지금이 바로 그 밤일 수 있다.
+        /// </summary>
+        public static string TodoWithTime(SaveData save, QuestStatus q, int nextSlot, bool inHabitat)
+        {
+            string todo = Todo(q);
+            if (q.Id != NaraeSongRules.QuestId) return todo;
+            switch (NaraeNightRules.Hint(save, nextSlot))
+            {
+                case NightHint.Later: return todo + "\n" + Loc.Format("quest.narae.time.later", NaraeNightRules.TripsBeforeNight(nextSlot));
+                case NightHint.Next: return todo + "\n" + Loc.Get("quest.narae.time.next");
+                case NightHint.Tomorrow: return inHabitat ? todo : todo + "\n" + Loc.Get("quest.narae.time.tomorrow");
+                default: return todo;
+            }
+        }
+
         /// <summary>이웃이 들려준 말. 자리표시는 이웃 말(NeighborText)과 같은 자리: {1} 서식지, {3} 숫자. 들은 말이 없으면 null.</summary>
         public static string Rumor(SaveData save, QuestStatus q)
         {

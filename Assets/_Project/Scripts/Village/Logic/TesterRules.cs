@@ -1,14 +1,15 @@
 // 역할: 마을 시험용 키(VillageDevKeys)가 저장에 주는 것: 구매 확인용 재화, 공연곡 모두 열기, 하루 한 번 하는 일 되돌리기.
-// 붙이는 곳: 없음 (엔진 없는 규칙 코드). VillageDevKeys가 에디터·개발 빌드에서만 부른다. 검사: TesterRulesTests.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). VillageDevKeys가 테스터 버전(TesterMode)에서만 부른다. 검사: TesterRulesTests.
 // 왜 따로: 퀘스트 진행·옷·테두리까지 열어 버리면 구매와 보상을 확인할 수 없으므로, 무엇을 건드리는지 한곳에 적고 테스트로 지킨다.
+#if UNITY_EDITOR || LABI_TESTER
 using System.Collections.Generic;
 
 namespace BrambleSong.Logic
 {
     public static class TesterRules
     {
-        /// <summary>F5 한 번에 주는 양. 실타래는 옷장 색을 모두 살 수 있는 만큼(색 12개 × 2).</summary>
-        public const int Coins = 300, Materials = 10, Threads = 24, Parts = 10;
+        /// <summary>F5 한 번에 주는 양. 실타래는 옷장 색을 모두 살 수 있는 만큼(색 12개 × 2 + 의상 한 벌).</summary>
+        public const int Coins = 300, Materials = 10, Threads = 24 + OutfitSetRules.Price, Parts = 10;
         // 부품이 목장 창고 한도(RanchWorkRules.PartStockCap)에 닿으면 작업대가 "가득 참"으로 멈춘다. 시험용 부품 때문에 멈추지 않게 이만큼만 채운다.
         public const int PartsUpTo = 20;
 
@@ -54,3 +55,4 @@ namespace BrambleSong.Logic
         }
     }
 }
+#endif

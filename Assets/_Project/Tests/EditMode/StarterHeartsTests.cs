@@ -7,6 +7,12 @@ namespace BrambleSong.Tests
 {
     public class StarterHeartsTests
     {
+        private bool before;
+
+        // 하트는 테스터 버전에서만 넣는다. 에디터 메뉴로 꺼 두었어도 규칙은 켠 채로 검사한다.
+        [SetUp] public void TurnOn() { before = TesterMode.On; TesterMode.Set(true); }
+        [TearDown] public void PutBack() { TesterMode.Set(before); }
+
         [Test]
         public void EveryRecordedSongStartsWithAHeart()
         {

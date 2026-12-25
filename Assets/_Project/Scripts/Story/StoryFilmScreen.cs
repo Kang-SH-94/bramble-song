@@ -5,7 +5,7 @@
 // 시간·움직임·자막 밝기·음표 흐름은 엔진 없는 규칙(StoryFilmRules)이 정하고, 여기서는 그리기·입력·소리만 맡는다.
 // 그림: Resources/StoryFilm/scene1~4.bytes(JPG 바이트). 그림 자산(.png + Unity .meta)으로 두지 않는 이유는
 //       PortraitPngLoader와 같다(클라우드에서 만든 그림 .meta를 Unity가 다시 써서 변경 목록에 뜬다, 작업 규칙 4번).
-// 영상: 시험판(에디터·개발 빌드)에서는 영상이 있는 장면을 그림 대신 영상으로 보인다(StoryFilmVideo). 출시판은 늘 그림.
+// 영상: 테스터 버전(TesterMode)에서는 영상이 있는 장면을 그림 대신 영상으로 보인다(StoryFilmVideo). 출시판은 늘 그림.
 // 성능: 그림 4장은 열 때 한 번 풀고 닫을 때 지운다. 음표는 정해진 크기 배열을 돌려 쓴다(매 프레임 할당 없음, 작업 규칙 1번).
 using BrambleSong.Audio;
 using BrambleSong.Controls;

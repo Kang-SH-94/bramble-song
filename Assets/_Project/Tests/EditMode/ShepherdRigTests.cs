@@ -11,7 +11,8 @@ namespace BrambleSong.Tests
     {
         private const float Frame = 1f / 60f;
 
-        private static readonly bool[] Both = { false, true };
+        // 남녀 × 의상(평상복, 별빛 무대): 새 의상을 더하면 여기에도 더한다
+        private static readonly (bool female, OutfitSet set)[] Looks = { (false, OutfitSet.None), (true, OutfitSet.None), (false, OutfitSet.StarStage), (true, OutfitSet.StarStage) };
 
         private static RigAffine[] PoseOf(ShepherdRigMotion m, RigJoints j)
         {
@@ -30,31 +31,31 @@ namespace BrambleSong.Tests
         [Test]
         public void EveryViewHasEveryPart()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 for (int v = 0; v < ShepherdRigView.Count; v++)
                 {
                     var names = new HashSet<string>();
-                    foreach (var p in female ? ShepherdRigTable.Female : ShepherdRigTable.Male)
+                    foreach (var p in ShepherdRigView.PartsOf(female, set))
                     {
                         if (p.View != v) continue;
                         Assert.IsTrue(names.Add(p.Name), "같은 부위가 두 번: " + p.Name);
-                        int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
+                        int height = ShepherdRigView.HeightOf(female, set);
                         foreach (int u in new[] { p.U, p.LeftU }) Assert.LessOrEqual(u + p.W * ShepherdRigTable.Scale, ShepherdRigTable.Width);
                         foreach (int t in new[] { p.V, p.LeftV }) Assert.LessOrEqual(t + p.H * ShepherdRigTable.Scale, height);
                     }
                     var need = new List<string> { "body", "head" };
                     need.AddRange(v == ShepherdRigView.Side ? new[] { "arm", "armf", "lnl", "lfl" } : new[] { "al", "ar", "ll", "lr" });
                     if (v != ShepherdRigView.Back) need.Add("lid"); // 뒷모습은 눈이 안 보인다
-                    if (!female) need.Add("pack");
-                    Assert.IsTrue(names.IsSupersetOf(need), (female ? "여자 " : "남자 ") + v + " 부위 빠짐");
+                    if (!female && set == OutfitSet.None) need.Add("pack");
+                    Assert.IsTrue(names.IsSupersetOf(need), (female ? "여자 " : "남자 ") + set + v + " 부위 빠짐");
                 }
         }
 
         [Test]
         public void StandingShepherdIsAsTallAsTheOldSprite()
         {
-            foreach (var female in Both)
-                foreach (var view in ShepherdRigView.Build(female))
+            foreach (var (female, set) in Looks)
+                foreach (var view in ShepherdRigView.Build(female, set))
                 {
                     var bones = new RigAffine[ShepherdRigView.BoneCount];
                     for (int i = 0; i < bones.Length; i++) bones[i] = RigAffine.Identity;
@@ -64,7 +65,7 @@ namespace BrambleSong.Tests
                     float top = float.MinValue, low = float.MaxValue;
                     foreach (var v in y) { top = Math.Max(top, v); low = Math.Min(low, v); }
                     // 움직이지 않은 뼈로는 원본 그림 그대로다(무게 합이 1). 여백까지 약 95칸, 발밑은 0 근처.
-                    Assert.AreEqual(94f, top, 3f);
+                    Assert.AreEqual(set == OutfitSet.None ? 94f : 92f, top, 3f); // 별빛 무대는 모자가 없어 그만큼 낮다
                     Assert.AreEqual(-1f, low, 2f);
                 }
         }
@@ -72,10 +73,10 @@ namespace BrambleSong.Tests
         [Test]
         public void OneFootIsAlwaysOnTheGround()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 foreach (float speed in new[] { 0.45f, 1f })
                 {
-                    var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                    var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side, set);
                     var m = Walking(ShepherdRigView.Side, speed);
                     for (int i = 0; i < 90; i++)
                     {
@@ -91,9 +92,9 @@ namespace BrambleSong.Tests
         [Test]
         public void ArmSwingsAgainstTheLegOnTheSameSide()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
             {
-                var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side, set);
                 var m = Walking(ShepherdRigView.Side);
                 float together = 0f, reach = 0f;
                 for (int i = 0; i < 120; i++)
@@ -164,9 +165,9 @@ namespace BrambleSong.Tests
         public void BodyStaysInOnePieceWithWildInput()
         {
             // 방향키를 마구 바꾸고 프레임이 크게 끊겨도(0.5초) 점이 몸 둘레를 벗어나지 않는다.
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
             {
-                var views = ShepherdRigView.Build(female);
+                var views = ShepherdRigView.Build(female, set);
                 var bones = new RigAffine[ShepherdRigView.BoneCount];
                 var x = new float[2000];
                 var y = new float[2000];
@@ -225,10 +226,10 @@ namespace BrambleSong.Tests
             Assert.AreEqual(ShepherdPlayPose.InstrumentCount, seen.Count);
             Assert.AreEqual(HeldInstrument.None, ShepherdPlayPose.Of("act.pickup"));
             Assert.AreEqual(HeldInstrument.None, ShepherdPlayPose.Of(null));
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
             {
                 var names = new List<string>();
-                foreach (var p in female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld) names.Add(p.Name + p.View);
+                foreach (var p in ShepherdRigView.HeldOf(female, set)) names.Add(p.Name + p.View);
                 foreach (var i in Instruments()) Assert.Contains("held" + (int)i, names);
             }
         }
@@ -236,11 +237,11 @@ namespace BrambleSong.Tests
         [Test]
         public void HandsMoveWithTheBeatAndStayOnTheInstrument()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 foreach (var held in Instruments())
                     for (int view = 0; view < ShepherdRigView.Count; view++)
                     {
-                        var j = ShepherdRigView.JointsOf(female, view);
+                        var j = ShepherdRigView.JointsOf(female, view, set);
                         var spot = ShepherdPlayPose.Spot(held, view);
                         var m = new ShepherdRigMotion();
                         float moved = 0f, rested = 0f;
@@ -258,7 +259,7 @@ namespace BrambleSong.Tests
                                 var grip = n == 0 ? spot.Hand1 : spot.Hand2;
                                 var on = b[(int)RigBone.Held].Apply(grip);
                                 float gap = (float)Math.Sqrt((hand.X - on.X) * (hand.X - on.X) + (hand.Y - on.Y) * (hand.Y - on.Y));
-                                Assert.Less(gap, sounding ? 75f : 30f, held + " 방향 " + view + " 손 " + n + (female ? " 여자" : " 남자") + ": 손이 악기에서 떨어졌다");
+                                Assert.Less(gap, sounding ? 75f : 30f, held + " 방향 " + view + " 손 " + n + (female ? " 여자 " : " 남자 ") + set + ": 손이 악기에서 떨어졌다");
                                 if (n != 0) continue;
                                 float step = Math.Abs(hand.X - last.X) + Math.Abs(hand.Y - last.Y);
                                 if (f > 60 && f < 120) rested = Math.Max(rested, step);
@@ -275,12 +276,12 @@ namespace BrambleSong.Tests
         {
             // 건반을 치는 손이 악기 한가운데를 덮어 손과 악기가 겹쳐 보이던 버그(12-26 사용자 지적).
             // 손 가운데는 늘 판의 위쪽 끝보다 위에 있어야 손끝만 건반에 닿는다.
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 foreach (var held in Instruments())
                     foreach (int view in new[] { ShepherdRigView.Side, ShepherdRigView.Front })
                     {
                         if (!ShepherdPlayPose.IsKeys(held)) continue;
-                        var j = ShepherdRigView.JointsOf(female, view);
+                        var j = ShepherdRigView.JointsOf(female, view, set);
                         var m = new ShepherdRigMotion();
                         for (int f = 0; f < 300; f++)
                         {
@@ -298,10 +299,10 @@ namespace BrambleSong.Tests
         [Test]
         public void ArmsAreNotStretchedLikeRubberWhilePlaying()
         {
-            foreach (var female in Both)
+            foreach (var (female, set) in Looks)
                 foreach (var held in Instruments())
                 {
-                    var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side);
+                    var j = ShepherdRigView.JointsOf(female, ShepherdRigView.Side, set);
                     var m = new ShepherdRigMotion();
                     for (int f = 0; f < 240; f++)
                     {

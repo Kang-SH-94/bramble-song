@@ -249,7 +249,7 @@ namespace BrambleSong.UI
             if (Event.current.type != EventType.Repaint) return;
             rect = UiSkin.Snapped(rect); // 소수 배율에서 글이 반 픽셀에 놓이지 않게
             style.Draw(rect, TempContent(TextWrap.For(text, style, rect.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
-            HudZones.CheckText(rect, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
+            HudZones.CheckText(rect, text, style); // 테스터 버전: 창 밖으로 나간 글을 일지에 적는다
         }
 
         private static GUIContent TempContent(string text)

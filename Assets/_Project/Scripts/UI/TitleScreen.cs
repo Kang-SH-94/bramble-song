@@ -9,16 +9,19 @@ namespace BrambleSong.UI
 {
     public sealed class TitleScreen : MenuScreen
     {
-#if UNITY_EDITOR || DEBUG // 시험용 "공연 테스트·노래 테스트"는 에디터·개발 빌드에서만 보인다(출시 빌드에는 없다)
-        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, BandTest = 5, SongTest = 6, Count = 7;
+#if UNITY_EDITOR || LABI_TESTER
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, BandTest = 5, SongTest = 6, MaxCount = 7;
+        // 테스터 버전을 끄면 시험용 두 줄이 빠진다(실행 중에 바뀔 수 있어 상수가 아니다).
+        private static int Count { get { return TesterMode.On ? MaxCount : TextRows; } }
 #else
-        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, Count = 5;
+        private const int Continue = 0, NewGame = 1, Options = 2, Credits = 3, Quit = 4, MaxCount = TextRows;
+        private const int Count = MaxCount;
 #endif
 
         /// <summary>글 줄 수. 그 뒤 칸(시험용)은 입장권 단추로 그린다.</summary>
         private const int TextRows = Quit + 1;
 
-        private readonly string[] labels = new string[Count], notes = new string[Count];
+        private readonly string[] labels = new string[MaxCount], notes = new string[MaxCount];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private string title, subtitle, confirmText, noSaveText;
         private string keyNav, keyConfirm, actNav, actConfirm;
@@ -66,7 +69,7 @@ namespace BrambleSong.UI
             labels[Options] = Loc.Get("menu.options");
             labels[Credits] = Loc.Get("menu.credits");
             labels[Quit] = Loc.Get("menu.quit");
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
             labels[SongTest] = Loc.Get("dev.songtest.menu");
             labels[BandTest] = Loc.Get("dev.bandtest.menu");
             notes[SongTest] = Loc.Get("dev.songtest.sub");
@@ -195,7 +198,7 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new CreditsScreen());
                     break;
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
                 case SongTest:
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Push(new SongTestScreen());

@@ -219,6 +219,9 @@ namespace BrambleSong.Logic
         public int OutfitHat;
         public int OutfitScarf;
         public int OutfitShirt;
+        /// <summary>입은 의상 세트(OutfitSet 숫자, 0 = 평상복)와 산 의상 세트. 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
+        public int OutfitSet;
+        public List<int> OwnedOutfitSets = new List<int>();
         /// <summary>옷장이 생기기 전 받은 수집 기록의 실타래를 채웠는지(WardrobeRules.InitFromProgress). 0 = 아직.</summary>
         public int WardrobeVersion;
         /// <summary>멜로 산 리듬 화면 테두리(RhythmFrame 숫자). 퀘스트로 받는 것은 퀘스트 칸을 보므로 적지 않는다. 비어 있으면 Migrate가 채운다.</summary>
@@ -439,6 +442,7 @@ namespace BrambleSong.Logic
             if (data.PeddlerSold == null) data.PeddlerSold = new List<int>();
             if (data.ClaimedMilestones == null) data.ClaimedMilestones = new List<int>();
             if (data.OwnedOutfits == null) data.OwnedOutfits = new List<int>();
+            if (data.OwnedOutfitSets == null) data.OwnedOutfitSets = new List<int>();
             if (data.OwnedFrames == null) data.OwnedFrames = new List<int>();
             if (data.FramesTold == null) data.FramesTold = new List<int>();
             if (data.OwnedTools == null) data.OwnedTools = new List<int>();

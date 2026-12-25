@@ -27,9 +27,11 @@ namespace BrambleSong.Village
             }
         }
 
-        /// <summary>파일로 쓰고 경로를 돌려준다. 못 쓰면 경고 한 번과 null(게임은 계속).</summary>
+        /// <summary>파일로 쓰고 경로를 돌려준다. 못 쓰면 경고 한 번과 null(게임은 계속). 테스터 버전이 아니면 쓰지 않고 null.</summary>
         public static string Write(BandTimingLog log)
         {
+#if UNITY_EDITOR || LABI_TESTER // 출시 빌드는 디스크에 기록을 남기지 않는다(플레이 일지와 같은 까닭)
+            if (!TesterMode.On) return null;
             try
             {
                 string dir = Folder;
@@ -47,8 +49,12 @@ namespace BrambleSong.Village
                 Debug.LogWarning("공연 기록 파일을 못 썼어요: " + e.Message);
                 return null;
             }
+#else
+            return null;
+#endif
         }
 
+#if UNITY_EDITOR || LABI_TESTER
         private static void Prune(string dir)
         {
             var files = Directory.GetFiles(dir, "band-*.csv");
@@ -56,5 +62,6 @@ namespace BrambleSong.Village
             Array.Sort(files, StringComparer.Ordinal); // 이름이 날짜 순
             for (int i = 0; i < files.Length - MaxFiles; i++) File.Delete(files[i]);
         }
+#endif
     }
 }

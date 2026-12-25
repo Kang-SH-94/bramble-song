@@ -101,6 +101,9 @@ sealed class Sim
         for (int d = 0; d < days; d++) PlayDay();
     }
 
+    /// <summary>하루 시간대 수(아침·낮·저녁·밤).</summary>
+    const int TimeSlots = (int)TimeSlot.Night + 1;
+
     void PlayDay()
     {
         today = new DayLog { Day = Save.Day };
@@ -111,12 +114,14 @@ sealed class Sim
         news = cfg.UseNews ? LabiNewsRules.Today(Save) : null; // 오두막 아침 알림과 같은 때(마을 아침 일을 마친 뒤)
         Quests(TimeSlot.Morning);
         int slots = p.SlotsPerDay;
-        for (int s = 0; s < slots; s++)
+        for (int s = 0; s < TimeSlots; s++)
         {
             var time = (TimeSlot)s;
+            // 평소 하던 만큼 다 나갔어도, 게임이 "다음 나들이가 밤이에요"라고 알려 주면(할 일 줄·알림·자기 확인) 이야기를 이어 갈 사람은 한 번 더 나간다.
+            if (s >= slots && !(NaraeNightRules.Hint(Save, s) == NightHint.Next && rng.NextDouble() < p.QuestDone)) break;
             var (h, z) = PickDestination(time);
             // 나래의 언덕: 이야기를 아는 밤에는 빈터 1구역으로 간다.
-            if (NaraeSongRules.SingsHere(Save, NaraeSongRules.HillHabitat, NaraeSongRules.HillZone, time) && rng.NextDouble() < p.QuestDone)
+            if (NaraeSongRules.SingsHere(Save, NaraeSongRules.HillHabitat, NaraeSongRules.HillZone, time) && (s >= slots || rng.NextDouble() < p.QuestDone))
             {
                 (h, z) = (NaraeSongRules.HillHabitat, NaraeSongRules.HillZone);
                 NaraeSongRules.Meet(Save);
@@ -174,7 +179,8 @@ sealed class Sim
             if (fed >= p.FeedCount) break;
             if (Save.Coins < 25) break; // 짓기 돈은 남긴다
             int c = Save.Coins;
-            if (RanchRules.Feed(m, Food.Berry, Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) == FeedResult.Fed)
+            // 12-25 좋아하는 먹이(+2)가 생겨 가상 플레이어도 그 먹이를 준다(꿀 5멜이 제일 비쌈).
+            if (RanchRules.Feed(m, RanchRules.FavoriteFood(m.SpeciesId), Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) == FeedResult.Fed)
             {
                 Spend(Save.Coins - c); Save.Coins = c; fed++;
             }

@@ -261,12 +261,16 @@ namespace BrambleSong
                     Hud.Fill(new Rect(d.x + s, d.y + s, d.width - 2 * s, d.height - 2 * s),
                         ZoneMemoryRules.IsVisited(save, h, z) ? UiSkin.Good : UiSkin.BarEmpty);
                 }
+                float markX = lx + Hud.TextWidth(ThemeTitle(i), title) + 6 * s;
                 if (RareHere[i])
                 {
                     // 제목 바로 오른쪽에 금빛 ★(안개올빼미).
-                    float tx = lx + Hud.TextWidth(ThemeTitle(i), title) + 6 * s;
-                    UiSkin.Icon(new Rect(tx, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
+                    UiSkin.Icon(new Rect(markX, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
+                    markX += 12 * s;
                 }
+                // 나래의 밤 언덕이 있는 서식지: 음표. 어느 구역인지는 지역 줄에 글로 적는다.
+                if (NaraeNightRules.MarksZone(save, h, NaraeSongRules.HillZone))
+                    UiSkin.Icon(new Rect(markX, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Note, UiSkin.Accent);
                 // 지금 시간대 위험(첫 서식지는 목동 Lv5 전에 사나운 라비가 안 나오므로 안전).
                 var spec = HabitatCatalog.Get(h);
                 var level = FierceGateRules.Allows(h, shepherdLevel) ? HabitatCatalog.LevelOf(spec.Danger(slot)) : DangerLevel.Safe;
@@ -391,10 +395,22 @@ namespace BrambleSong
                 UiSkin.Label(new Rect(tx, y + 6 * s, tw, 16 * s), rowName[z], name, dim ? UiSkin.Dim : UiSkin.Text);
                 UiSkin.Label(new Rect(tx, y + 26 * s, row.xMax - tx - 10 * s, 16 * s), rowSub[z], sub,
                     state == RowVisited ? UiSkin.Good : UiSkin.Dim);
+                if (NaraeNightRules.MarksZone(save, Theme, z)) DrawSongMark(row, y + 26 * s, tx + Hud.TextWidth(rowSub[z], sub), s);
                 if (roomy && state == RowVisited) DrawRowDetails(row, tx, y, s, z, sub);
             }
             homeRect = new Rect();
             if (inHabitat) DrawHomeRow(r, s, top + n * (rowH + gapY), lineX, rowH, gapY);
+        }
+
+        /// <summary>나래의 밤 언덕 표시: 둘째 줄 오른쪽 끝에 음표 + "밤에 노랫소리". 글이 왼쪽 글과 닿을 만큼 길면 음표만 둔다.</summary>
+        private static void DrawSongMark(Rect row, float y, float leftEnd, float s)
+        {
+            var st = Hud.Style(11, TextAnchor.UpperRight, true);
+            string text = Hud.Text("map.region.night_song", "밤에 노랫소리");
+            float right = row.xMax - 10 * s, w = Hud.TextWidth(text, st);
+            if (right - w - 14 * s < leftEnd + 8 * s) w = 0;
+            else UiSkin.Label(new Rect(right - w - 2 * s, y, w + 2 * s, 16 * s), text, st, UiSkin.Accent);
+            UiSkin.Icon(new Rect(right - w - 13 * s, y + 4 * s, 8 * s, 8 * s), UiIcon.Note, UiSkin.Accent);
         }
 
         /// <summary>1구역 밑의 마을 줄. 1구역과 점선으로 이어 "가장 아래 = 마을"로 읽히게 한다.</summary>

@@ -17,6 +17,8 @@ namespace BrambleSong.Logic
         public int Speed;
         /// <summary>마지막으로 먹이를 먹은 날. 0이면 아직 안 먹었다.</summary>
         public int LastFedDay;
+        /// <summary>마지막으로 먹은 먹이가 그 라비가 좋아하는 먹이였는지(다음 아침 재료 덤이 커짐, RanchRules.FavoriteFood). 옛 저장은 false.</summary>
+        public bool LastFedFavorite;
 
         /// <summary>다음 레벨까지 필요한 경험치.</summary>
         public int ExpToNext { get { return ExpFor(Level); } }

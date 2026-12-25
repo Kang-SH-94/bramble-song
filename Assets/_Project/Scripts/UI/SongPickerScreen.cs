@@ -80,7 +80,7 @@ namespace BrambleSong.UI
             Title = Loc.Get("find.song.title");
             Hint = Loc.Get("find.song.hint");
             PickLabel = Loc.Get("find.song.pick");
-            bestTitle = Loc.Get(setup.DifficultyPicked != null ? "dev.bandtest.difficulty" : "find.best");
+            bestTitle = Loc.Get(setup.DifficultyPicked != null ? "find.difficulty" : "find.best");
             favoriteLabel = Loc.Get("find.tab.favorite");
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");

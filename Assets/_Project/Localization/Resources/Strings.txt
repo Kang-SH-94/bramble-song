@@ -232,6 +232,7 @@ village.cabin.eggs	알 {0}개가 내일 아침에 깨요	{0} eggs hatch tomorrow
 village.cabin.eggs_wait	알 {0}개가 부화장을 기다려요	{0} eggs are waiting for a Nursery	卵{0}個がふ化小屋を待っています	{0}个蛋在等待孵化屋
 village.cabin.sleep	자고 내일로	Sleep until tomorrow	寝て明日へ	睡到明天
 village.cabin.sleep_confirm	아직 {0}번 더 나갈 수 있어요. 한 번 더 누르면 자요	You can still go out {0} more times. Press again to sleep	まだ{0}回出かけられます。もう一度押すと寝ます	还能出门{0}次。再按一次睡觉
+village.cabin.sleep_confirm_narae	오늘 밤 언덕의 노랫소리를 들을 수 있어요. 그래도 자려면 한 번 더 눌러요	You could hear the singing on the hill tonight. Press again to sleep anyway	今夜、丘の歌声が聞けます。それでも寝るならもう一度押してください	今晚能听到小山上的歌声。仍要睡觉请再按一次
 village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の朝です	第{0}天早上了
 village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an egg!	{0}が卵から生まれました!	{0}从蛋里出来了!
 village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} Labi leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只拉比升级了
@@ -242,6 +243,7 @@ village.plot_sign	{0} 터	{0} site	{0}予定地	{0}用地
 village.shop.instruments_build	악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요	Instruments aren't sold. Build the workshop on the empty lot up north to craft them	楽器は売っていません。村の上の空き地に楽器工房を建てると作れます	乐器不出售。在村子上方的空地建造乐器工坊即可制作
 village.toast.upgraded	{0}이(가) {1}레벨이 됐어요! {2}	{0} is now Lv {1}! {2}	{0}がレベル{1}になりました! {2}	{0}升到{1}级了! {2}
 village.toast.fed_produce	{0}이(가) 맛있게 먹었어요. 다음 아침 재료 +{1}	{0} enjoyed the food. +{1} material next morning	{0}がおいしく食べました。次の朝の素材 +{1}	{0}吃得很香。第二天早上材料 +{1}
+village.toast.fed_favorite	{0}이(가) 제일 좋아하는 먹이예요! 다음 아침 재료 +{1}	{0} loves this food! +{1} materials next morning	{0}の大好物です！次の朝の素材 +{1}	这是{0}最爱的食物！第二天早上材料 +{1}
 village.serenade.title	저녁 연주	Evening song	夕べの演奏	傍晚演奏
 village.serenade.button	{0} · {1}마리	{0} · {1} fans	{0}・{1}匹	{0}·{1}只
 village.serenade.done	오늘 저녁 연주: {0} · {1}마리가 들었어요	Tonight's song: {0} · {1} Labi listened	今日の演奏：{0}・{1}匹が聴きました	今天的演奏：{0}·{1}只听了
@@ -707,7 +709,7 @@ dev.bandtest.menu	공연 테스트	Concert Test	公演テスト	演出测试
 dev.bandtest.sub	박자를 바로 쳐 보기	Jump into the beat	すぐに演奏する	马上打节拍
 dev.bandtest.pick	고르기·바꾸기	Pick / change	選ぶ・変える	选择・更改
 dev.bandtest.choose	켜기·시작	Toggle / start	切替・開始	切换・开始
-dev.bandtest.difficulty	난이도	Difficulty	難易度	难度
+find.difficulty	난이도	Difficulty	難易度	难度
 dev.bandtest.keys	키 수	Keys	キー数	键数
 dev.bandtest.lineup	편성	Lineup	編成	编制
 dev.bandtest.speed	노트 속도	Note speed	ノーツの速さ	音符速度
@@ -718,7 +720,7 @@ dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.helpers	도움과 도전	Help & challenges	補助とチャレンジ	辅助与挑战
 dev.bandtest.empty	비어 있음	Empty	空き	空
 dev.bandtest.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
-dev.bandtest.no_combo	없음	None	なし	无
+find.no_combo	없음	None	なし	无
 calm.ready_help	라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the Labi, then start when ready. Esc to stop	ラビの情報を見て、準備ができたら始めます。Escでやめる	看看拉比信息，准备好就开始。Esc停止
 calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
 village.board.name	의뢰 게시판	Request Board	依頼の掲示板	委托告示板
@@ -1452,7 +1454,7 @@ event.herd.straggler	{0} 한 마리가 덤불에 숨었어요! 좋아하는 악�
 event.herd.hint	무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!	The herd stares at a bush. A Labi is hiding in the one that's shaking!	群れが茂みを見つめています。揺れている茂みにラビが隠れている！	兽群盯着一片灌木。摇动的灌木里藏着拉比！
 tutorial.once.companion	새 동료: {1}\n능력: {2}\n@- 동료는 서식지에 함께 다녀요\n라비마다 돕는 능력이 달라요. 숨은 덤불 찾기, 막힌 길 열기, 재료 더 줍기 같은 것이에요.\n@Cheer 응원 연주\n사나운 라비가 덤비면 동료가 대신 싸워요. 누르면 동료가 힘을 내요.	New companion: {1}\nAbility: {2}\n@- Companions travel with you\nEach Labi helps differently: finding hidden bushes, opening blocked paths, gathering more and so on.\n@Cheer Cheer song\nIf a fierce Labi attacks, your companion fights. Press this to power them up.	新しい仲間：{1}\n能力：{2}\n@- 仲間は生息地に一緒に行く\nラビごとに助ける能力が違います。隠れた茂み探し、ふさがれた道を開く、材料を多く拾うなどです。\n@Cheer 応援演奏\n荒ぶるラビが襲ってきたら仲間が代わりに戦います。押すと仲間が力を出します。	新同伴：{1}\n能力：{2}\n@- 同伴会和你一起去栖息地\n每只拉比的帮助能力不同，比如找到藏起来的灌木、打开被挡住的路、多捡材料等。\n@Cheer 助威演奏\n凶猛的拉比来袭时，同伴会替你战斗。按下它同伴会更有力。
 tutorial.once.b_workshop	악기 공방에서는 악기와 악보를 만들어요.\n@- 악기 탭: 만들기와 다듬기\n새 악기를 만들어요(하프는 공방 1레벨, 북은 2레벨). 가진 악기는 다듬기로 키를 늘려요(4개 → 6개 → 8개).\n@- 소리 고르기\n공방 레벨이 오르면 전자 악기(2레벨)·신시사이저(3레벨) 소리가 열려요. 언제든 바꿀 수 있어요.	The instrument workshop makes instruments and scores.\n@- Instruments tab: craft and refine\nCraft new instruments (harp at workshop Lv 1, drum at Lv 2). Refine yours for more keys (4 → 6 → 8).\n@- Choose a sound\nWorkshop upgrades unlock electric (Lv 2) and synth (Lv 3) sounds. Switch anytime.	楽器工房では楽器と楽譜を作ります。\n@- 楽器タブ：作る・磨く\n新しい楽器を作ります（ハープは工房Lv1、太鼓はLv2）。持っている楽器は磨くとキーが増えます（4 → 6 → 8）。\n@- 音を選ぶ\n工房レベルが上がると電子楽器（Lv2）・シンセ（Lv3）の音が開きます。いつでも替えられます。	乐器工坊可以制作乐器和乐谱。\n@- 乐器页：制作与打磨\n制作新乐器（竖琴需要工坊1级，鼓需要2级）。打磨已有乐器可增加按键（4 → 6 → 8）。\n@- 选择音色\n工坊升级会解锁电子乐器（2级）和合成器（3级）音色，随时可以切换。
-tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 동료로\n서식지에 함께 데려갈 라비를 골라요.\n@- 먹이\n하루 한 번 주면 다음 아침에 재료를 하나 더 만들어요.	Labi you befriend live on the ranch.\n@- Companion\nPick which Labi come with you into the wild.\n@- Feed\nFeed once a day: the Labi makes one extra material next morning.	仲良くなったラビは牧場で暮らします。\n@- 仲間にする\n生息地に連れて行くラビを選びます。\n@- エサ\n一日一回あげると、次の朝に材料を一つ多く作ります。	交上朋友的拉比住在牧场。\n@- 设为同伴\n选择要带去栖息地的拉比。\n@- 喂食\n每天喂一次，第二天早上会多做一份材料。
+tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 동료로\n서식지에 함께 데려갈 라비를 골라요.\n@- 먹이\n하루 한 번 주면 다음 아침에 재료를 하나 더 만들어요. 밝은 버튼은 그 라비가 좋아하는 먹이라 둘 더 만들어요.	Labi you befriend live on the ranch.\n@- Companion\nPick which Labi come with you into the wild.\n@- Feed\nFeed once a day: the Labi makes one extra material next morning. A bright button is its favorite food: two extra.	仲良くなったラビは牧場で暮らします。\n@- 仲間にする\n生息地に連れて行くラビを選びます。\n@- エサ\n一日一回あげると、次の朝に材料を一つ多く作ります。明るいボタンはそのラビの好物で、二つ多く作ります。	交上朋友的拉比住在牧场。\n@- 设为同伴\n选择要带去栖息地的拉比。\n@- 喂食\n每天喂一次，第二天早上会多做一份材料。亮起的按钮是它最爱的食物，会多做两份。
 tutorial.once.b_nursery	부화장에서는 라비 알을 얻어요.\n@- 같은 종 두 마리 + 멜\n목장의 같은 종 두 마리를 고르고 멜을 내면 알이 생겨요.\n@- 다음 날 아침에 깨요\n새끼는 목장에서 살아요. 재료로 부화장 레벨을 올릴 수 있어요.	The nursery gives you Labi eggs.\n@- Two of a kind + Mel\nPick two ranch Labi of the same kind and pay Mel to get an egg.\n@- Hatches next morning\nThe baby lives on the ranch. Upgrade the nursery with materials.	孵化場ではラビの卵が手に入ります。\n@- 同じ種類二匹＋メル\n牧場の同じ種類のラビを二匹選んでメルを払うと卵ができます。\n@- 次の朝にかえる\n子どもは牧場で暮らします。材料で孵化場のレベルを上げられます。	在孵化场可以得到拉比蛋。\n@- 同种两只＋梅尔\n选两只牧场里同种的拉比并支付梅尔，就会得到蛋。\n@- 第二天早上孵化\n幼崽住在牧场。可用材料升级孵化场。
 tutorial.once.b_stage	무대에서는 목장 라비들과 공연을 열어요.\n@- 라비를 무대에 세워요\n무대 자리를 누르면 라비를 고를 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요.\n@Rhythm 박에 맞춰 눌러요\n곡을 고르고 시작하면 노트가 내려와요. 공방에서 만든 악보 곡도 칠 수 있어요.	On stage, you hold concerts with your ranch Labi.\n@- Put Labi on stage\nClick a stage seat to pick a Labi. Their parts become the notes you play.\n@Rhythm Press on the beat\nPick a song and start; notes fall down. You can play your workshop scores too.	ステージでは牧場のラビたちと公演をします。\n@- ラビをステージに立たせる\nステージの席を押すとラビを選べます。立たせたラビのパートが、自分がたたくノートになります。\n@Rhythm 拍に合わせて押す\n曲を選んで始めるとノートが降りてきます。工房で作った楽譜の曲も演奏できます。	在舞台上和牧场的拉比们一起演出。\n@- 让拉比上台\n点击舞台座位就能选择拉比，上台拉比的声部会变成你要按的音符。\n@Rhythm 合着节拍按键\n选好曲子开始后音符会落下。工坊做的乐谱曲也能演奏。
 tutorial.once.b_cabin	오두막은 목동의 집이에요.\n@- 쉬기\n자고 내일로 넘어가요. 밤사이 목장 라비가 재료를 만들고 알이 깨요. 하루에 나갈 수 있는 나들이 수는 정해져 있어요.\n@- 상점과 도감\n멜로 장비와 동료 칸을 사고, 라비 도감도 여기서 봐요.	The cabin is the shepherd's home.\n@- Rest\nSleep to move to the next day. Overnight, ranch Labi make materials and eggs hatch. Outings per day are limited.\n@- Shop and Labidex\nBuy gear and companion slots with Mel, and check the Labidex here.	小屋は羊飼いの家です。\n@- 休む\n寝て次の日に進みます。夜の間に牧場のラビが材料を作り、卵がかえります。一日に出かけられる回数は決まっています。\n@- お店と図鑑\nメルで装備と仲間の枠を買い、ラビ図鑑もここで見られます。	小屋是牧人的家。\n@- 休息\n睡觉进入第二天。夜里牧场拉比会做材料，蛋会孵化。每天能外出的次数有限。\n@- 商店和图鉴\n用梅尔买装备和同伴栏位，也能在这里看拉比图鉴。
@@ -1590,6 +1592,7 @@ map.slot_here	지금은 {0} · {1}에 있어요	It's {0} · You're at {1}	今は
 map.region.title	{0}의 지역	Areas of {0}	{0}のエリア	{0}的区域
 map.region.deeper	아래에서 위로 깊어져요	Deeper toward the top	上ほど奥	越往上越深
 map.region.visited	가 봄 · 라비 {0}/{1}종 만남	Visited · Met {0}/{1} Labi	訪問済み・ラビ {0}/{1}種	已到访 · 遇见 {0}/{1} 种拉比
+map.region.night_song	밤에 노랫소리	Singing at night	夜に歌声	夜里有歌声
 map.region.not_visited	아직 안 가 봄	Not visited yet	まだ行っていない	尚未到访
 map.region.unknown	아직 모르는 곳이에요	Unknown place	まだ知らない場所	未知的地方
 map.region.here	내 위치	You	現在地	我的位置
@@ -1724,12 +1727,16 @@ wardrobe.color.shirt.1	청록	Teal	青緑	青绿
 wardrobe.color.shirt.2	자두	Plum	すもも	李紫
 wardrobe.color.shirt.3	주황	Orange	橙	橙色
 wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
-wardrobe.msg.pick	색을 누르면 입혀 봐요. 가진 색은 바로 입어요	Click a color to try it on. Owned colors are worn at once	色を押すと試着します。持っている色はすぐ着ます	点击颜色即可试穿，已有的颜色直接穿上
-wardrobe.msg.try	입어 본 색을 다시 누르면 벗어요	Click a tried color again to take it off	試着中の色をもう一度押すと脱ぎます	再次点击试穿的颜色即可脱下
+wardrobe.part.set	의상 (머리까지 한 벌)	Outfits (hair included)	衣装（髪型もセット）	服装（含发型）
+wardrobe.set.0	평상복	Everyday	ふだん着	日常服
+wardrobe.set.1	별빛 무대	Starlight Stage	星明かりの舞台	星光舞台
+wardrobe.msg.set	의상을 입는 동안은 색이 안 보여요. 색을 누르면 평상복으로 돌아가요	Colors are hidden while in an outfit. Click a color to change back	衣装の間は色が見えません。色を押すとふだん着に戻ります	穿着服装时看不到颜色，点击颜色即可换回日常服
+wardrobe.msg.pick	색이나 의상을 누르면 입혀 봐요. 가진 것은 바로 입어요	Click a color or outfit to try it on. Owned ones are worn at once	色や衣装を押すと試着します。持っているものはすぐ着ます	点击颜色或服装即可试穿，已有的直接穿上
+wardrobe.msg.try	입어 본 것을 다시 누르면 벗어요	Click it again to take it off	試着中のものをもう一度押すと脱ぎます	再次点击试穿的即可脱下
 wardrobe.msg.short	실타래가 {0}개 모자라요	Threads needed: {0} more	糸玉があと{0}個足りません	还差{0}个线团
 wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
 wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
-wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
+wardrobe.toast.bought	새 옷을 입었어요: {0} (실타래 -{1})	New look on: {0} (-{1} Threads)	新しい服を着ました：{0}（糸玉 -{1}）	换上了新衣服：{0}（线团 -{1}）
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
 village.toast.milestone_all	수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}	Record rewards x{0}: +{1} Mel, +{2} Threads	収集記録の報酬 {0}件：+{1}メル、糸玉 +{2}	收集记录奖励 {0} 项：+{1} 梅尔，线团 +{2}
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色
@@ -2026,6 +2033,7 @@ narae.prompt.watch	나래의 첫 무대 보기	Watch Narae's first show	ナレ�
 narae.prompt.again	나래의 노래 다시 듣기	Hear Narae's song again	ナレの歌をもう一度聴く	再听一次娜莱的歌
 narae.toast.audience	나래의 노래를 들어 준 이웃 {0}/{1}	Neighbors who heard Narae sing: {0}/{1}	ナレの歌を聴いた隣人 {0}/{1}	听过娜莱歌声的邻居 {0}/{1}
 narae.toast.tonight	무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요	The stage lanterns are lit. Narae is waiting beside the stage	舞台に明かりがともりました。ナレが舞台のそばで待っています	舞台的灯笼亮了。娜莱在舞台旁等着你
+narae.toast.night	밤이 됐어요. {0} 들머리에서 노랫소리가 들려올 시간이에요	Night has fallen. The singing will drift from the entrance of {0} now	夜になりました。{0}の入り口から歌声が聞こえてくるころです	入夜了。这时候{0}入口会传来歌声
 narae.toast.open	"별보다 크게"가 열렸어요. 무대에서 칠 수 있고, 장면은 이야기 수첩에서 다시 볼 수 있어요	"Louder Than Stars" unlocked. Play it on stage, or watch the scene again from the Story Journal	「星よりも大きく」が解放。舞台で演奏でき、場面はおはなし手帳でまた見られます	《比星星更响亮》已解锁。可在舞台演奏，也能在故事手册重看这段场景
 narae.hill.prompt	노랫소리에 귀 기울이기	Listen to the singing	歌声に耳をすます	倾听歌声
 narae.hill.appear	작은 노랫소리가 들려요. 놀라지 않게 조금 떨어져서 귀를 기울여 봐요.	You hear soft singing. Keep a little distance so you don't startle them, and listen.	小さな歌声が聞こえます。驚かせないよう、少し離れて耳をすましましょう。	传来轻轻的歌声。别吓到对方，隔开一点仔细听吧。
@@ -2053,6 +2061,9 @@ neighbor.soso.narae.invite	나래의 첫 관객 모집이라니, 이런 소식�
 quest.narae.title	별보다 크게	Louder Than Stars	星よりも大きく	比星星更响亮
 quest.narae.todo.hill	밤에 {0} 들머리 언덕에서 노래하는 사람을 찾아요	Find who is singing at night on the hill by the entrance of {0}	夜、{0}の入り口の丘で歌う人を探そう	夜里到{0}入口的小山上找唱歌的人
 quest.narae.todo.friend	밤에 {0} 언덕에서 나래와 함께 고슴도치에게 노래를 들려줘요	At night in {0}, sing to the Shroomhog together with Narae	夜の{0}で、ナレと一緒にハリネズミに歌を聴かせよう	夜里在{0}和娜莱一起唱给刺猬听
+quest.narae.time.later	오늘 {0}번 더 다녀오면 밤이에요	Night falls after {0} more trip(s) today	今日あと{0}回出かけると夜になります	今天再外出{0}次就到夜里了
+quest.narae.time.next	다음 나들이가 밤이에요. 지금 가요	Your next trip is at night. Go now	次のお出かけは夜です。今行きましょう	下次外出就是夜里。现在就去吧
+quest.narae.time.tomorrow	오늘 밤은 지났어요. 자고 내일 밤에 가요	Tonight has passed. Sleep, then go tomorrow night	今夜はもう過ぎました。寝て、明日の夜に行きましょう	今晚已经过去了。睡一觉，明晚再去吧
 quest.narae.todo.first	하룻밤 자고, 다온에게 나래의 노래를 들어 달라고 해요	After a night's sleep, ask Daon to listen to Narae	一晩寝てから、ダオンにナレの歌を聴いてもらおう	睡一晚后，请达温来听娜莱唱歌
 quest.narae.todo.more	하룻밤 자고, 이웃들에게 나래의 노래를 들어 달라고 해요 ({1}/{2})	After a night's sleep, invite the neighbors to hear Narae ({1}/{2})	一晩寝てから、隣人たちをナレの歌に誘おう ({1}/{2})	睡一晚后，请邻居们来听娜莱唱歌 ({1}/{2})
 quest.narae.todo.stage	저녁이 되면 무대 곁의 나래에게 가요	Go to Narae beside the stage in the evening	夕方になったら舞台のそばのナレに会いに行こう	到了傍晚，去舞台旁找娜莱

@@ -179,11 +179,13 @@ namespace BrambleSong.Logic
             return any;
         }
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>개발용: 네 곳을 모두 연다 (지도 F9).</summary>
         public static void OpenAllForTest(SaveData save)
         {
             foreach (var h in new[] { HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave })
                 if (!save.OpenHabitats.Contains((int)h)) save.OpenHabitats.Add((int)h);
         }
+#endif
     }
 }

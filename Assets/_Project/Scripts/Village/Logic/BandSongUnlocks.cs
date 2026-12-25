@@ -115,6 +115,7 @@ namespace BrambleSong.Logic
             return true;
         }
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>
         /// 시험용 저장(공연 테스트 메뉴)에서 궁합으로 잠긴 곡을 모두 연다: 기본 궁합·특별 궁합을 다 찾은 것으로 적는다.
         /// 왜: 곡 열기 규칙이 생긴 뒤 테스트 메뉴에서 잠긴 곡을 고르면 공연이 시작되지 않았다(시작 눌러도 무반응 버그).
@@ -131,6 +132,7 @@ namespace BrambleSong.Logic
             if (!save.FoundSpecialCombos.Contains(UnsentLetterQuestId)) save.FoundSpecialCombos.Add(UnsentLetterQuestId);
             BandSongVersions.OpenAllForTest(save);
         }
+#endif
 
         /// <summary>이 라비 종이 들어 있는 특별 궁합. 없으면 null(한 종은 특별 궁합 하나에만 든다, 테스트 SpecialTableIsSound).</summary>
         public static BandSpecialCombo SpecialWith(string speciesId)

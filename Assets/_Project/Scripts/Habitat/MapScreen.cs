@@ -149,12 +149,12 @@ namespace BrambleSong
             if (panel.Update(root.Save, root.Day.NextSlot) == RegionMapCommand.Travel) Go(root, panel.Theme, panel.Zone);
         }
 
-        /// <summary>개발용(에디터·개발 빌드): F9 = 서식지 네 곳 모두 열기.</summary>
+        /// <summary>개발용(테스터 버전 TesterMode): F9 = 서식지 네 곳 모두 열기.</summary>
         private void DevUnlockKey(GameRoot root)
         {
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
+#if UNITY_EDITOR || LABI_TESTER
             var k = UnityEngine.InputSystem.Keyboard.current;
-            if (k == null || !k.f9Key.wasPressedThisFrame) return;
+            if (!TesterMode.On || k == null || !k.f9Key.wasPressedThisFrame) return;
             HabitatUnlockRules.OpenAllForTest(root.Save);
             root.StoreSave();
             ShowNotice("[시험] 서식지 네 곳을 모두 열었어요.", true, 2.5f);

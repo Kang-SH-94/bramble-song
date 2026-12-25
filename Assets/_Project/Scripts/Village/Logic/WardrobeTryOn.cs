@@ -7,6 +7,42 @@ namespace BrambleSong.Logic
     {
         // 부위마다 입어 보는 색. -1이면 입은 색 그대로.
         private readonly int[] trying = { -1, -1, -1 };
+        // 입어 보는 의상 세트. 없으면 -1. 세트와 색은 함께 입을 수 없어, 한쪽을 입어 보면 다른 쪽은 벗는다.
+        private int tryingSet = -1;
+
+        /// <summary>입어 보는 의상 세트. 없으면 -1.</summary>
+        public int TrySet(SaveData save)
+        {
+            return tryingSet > 0 && !OutfitSetRules.IsOwned(save, tryingSet) ? tryingSet : -1;
+        }
+
+        private bool TryingColor(SaveData save)
+        {
+            for (int p = 0; p < WardrobeRules.PartCount; p++) if (Color(save, (OutfitPart)p) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>큰 그림에 보여 줄 의상: 입어 보는 세트, 색을 입어 보는 중이면 평상복, 아니면 입은 의상.</summary>
+        public OutfitSet ShownSet(SaveData save)
+        {
+            int set = TrySet(save);
+            if (set > 0) return (OutfitSet)set;
+            return TryingColor(save) ? OutfitSet.None : OutfitSetRules.Worn(save);
+        }
+
+        /// <summary>의상 칸을 눌렀다. 안 가진 의상은 입어 보고 다시 누르면 벗는다. 가진 의상(평상복 포함)은 바로 입는다. 저장이 바뀌었으면 true.</summary>
+        public bool PickSet(SaveData save, int set)
+        {
+            if (!OutfitSetRules.Enabled || !OutfitSetRules.Valid(set)) return false;
+            bool takeOff = tryingSet == set;
+            Clear();
+            if (!OutfitSetRules.IsOwned(save, set))
+            {
+                if (!takeOff) tryingSet = set;
+                return false;
+            }
+            return (int)OutfitSetRules.Worn(save) != set && OutfitSetRules.Wear(save, set);
+        }
 
         /// <summary>입어 보는 색. 없으면 -1. 그 사이 가진 색이 됐으면 입어 보는 것으로 치지 않는다(값을 두 번 받지 않게).</summary>
         public int Color(SaveData save, OutfitPart part)
@@ -29,30 +65,35 @@ namespace BrambleSong.Logic
         public bool Pick(SaveData save, OutfitPart part, int color)
         {
             if (!WardrobeRules.Valid(color)) return false;
+            tryingSet = -1;
             if (!WardrobeRules.IsOwned(save, part, color))
             {
                 trying[(int)part] = trying[(int)part] == color ? -1 : color;
                 return false;
             }
             trying[(int)part] = -1;
-            return WardrobeRules.Worn(save, part) != color && WardrobeRules.Wear(save, part, color);
+            // 의상을 입은 채 색을 고르면 평상복으로 갈아입는다: 안 그러면 색을 눌러도 아무것도 안 바뀐다
+            bool undressed = OutfitSetRules.Worn(save) != OutfitSet.None && OutfitSetRules.Wear(save, 0);
+            return (WardrobeRules.Worn(save, part) != color && WardrobeRules.Wear(save, part, color)) || undressed;
         }
 
         public void Clear()
         {
             for (int i = 0; i < trying.Length; i++) trying[i] = -1;
+            tryingSet = -1;
         }
 
-        /// <summary>살 색의 수.</summary>
+        /// <summary>살 것의 수(색마다 하나, 의상은 한 벌에 하나).</summary>
         public int Count(SaveData save)
         {
+            if (TrySet(save) > 0) return 1;
             int n = 0;
             for (int p = 0; p < WardrobeRules.PartCount; p++) if (Color(save, (OutfitPart)p) >= 0) n++;
             return n;
         }
 
         /// <summary>입어 본 것 모두의 값(실타래).</summary>
-        public int Cost(SaveData save) { return Count(save) * WardrobeRules.Price; }
+        public int Cost(SaveData save) { return TrySet(save) > 0 ? OutfitSetRules.Price : Count(save) * WardrobeRules.Price; }
 
         /// <summary>모자란 실타래. 넉넉하면 0.</summary>
         public int Short(SaveData save) { return System.Math.Max(0, Cost(save) - save.Threads); }
@@ -64,6 +105,13 @@ namespace BrambleSong.Logic
         {
             if (!CanBuy(save)) return 0;
             int cost = Cost(save);
+            if (TrySet(save) > 0)
+            {
+                if (!OutfitSetRules.Buy(save, tryingSet)) return 0;
+                Clear();
+                return cost;
+            }
+            OutfitSetRules.Wear(save, 0); // 산 색이 보이게 평상복으로
             for (int p = 0; p < WardrobeRules.PartCount; p++)
             {
                 int c = Color(save, (OutfitPart)p);

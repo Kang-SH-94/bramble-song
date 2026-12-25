@@ -32,6 +32,7 @@ namespace BrambleSong.Art
         private float[] xs, ys;
         private Texture2D texture;
         private int outfit; // 그림판에 입힌 옷 조합(OutfitTintSprites.WornCombo)
+        private OutfitSet set; // 입은 의상 세트. 세트마다 부위·관절이 달라 그물부터 새로 만든다
         private Material material;
         private MeshFilter filter;
         private MeshRenderer drawn;
@@ -62,7 +63,7 @@ namespace BrambleSong.Art
         public void Use(string key)
         {
             bool sameArt = NewArtRules.UsesShepherdRig(key) && SpriteRegistry.Frame(key, "idle", 0) == NewArtSprites.Find(key + ".idle.0");
-            if (sameArt && spriteKey != key) { Clear(); sameArt = Build(key); }
+            if (sameArt && (spriteKey != key || set != OutfitTintSprites.WornSet)) { Clear(); sameArt = Build(key); }
             else if (sameArt && outfit != OutfitTintSprites.WornCombo) Dress();
             Show(sameArt && drawn != null);
         }
@@ -74,8 +75,9 @@ namespace BrambleSong.Art
             texture = shader != null ? LoadArt(female) : null;
             if (texture == null) return false;
             spriteKey = key;
+            set = OutfitTintSprites.WornSet;
             material = new Material(shader) { mainTexture = texture, color = Color.white };
-            views = ShepherdRigView.Build(female);
+            views = ShepherdRigView.Build(female, set);
             MakeMeshes(views, meshes);
             var go = new GameObject("Rig");
             go.transform.SetParent(body.transform, false);
@@ -92,6 +94,7 @@ namespace BrambleSong.Art
         private Texture2D LoadArt(bool female)
         {
             outfit = OutfitTintSprites.WornCombo;
+            if (OutfitTintSprites.WornSet == OutfitSet.StarStage) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_star_f" : "NewArt/shepherd_rig_star_m");
             return OutfitTintSprites.LoadRig(female ? "NewArt/shepherd_rig_f" : "NewArt/shepherd_rig_m", female, outfit);
         }
 
@@ -167,16 +170,16 @@ namespace BrambleSong.Art
             return i > 0;
         }
 
-        /// <summary>기뻐서 한 번 뛴다.</summary>
         // 이 악기를 든 그물(None이면 앞으로 뻗는 맨손 그물)을 처음 쓸 때 한 번만 만든다
         private void NeedHeld(HeldInstrument held)
         {
             int i = (int)held;
             if (heldViews[i] != null) return;
-            heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held);
+            heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held, set);
             heldMeshes[i] = new Mesh[meshes.Length];
             MakeMeshes(heldViews[i], heldMeshes[i]);
         }
+        /// <summary>기뻐서 한 번 뛴다.</summary>
         public void Cheer() { if (Active) motion.Cheer(); }
         /// <summary>몸을 굽혀 줍는다(low: 땅바닥, 아니면 덤불 높이). 뼈대로 보여 줄 수 없으면 false.</summary>
         public bool Pick(bool low)
@@ -191,7 +194,7 @@ namespace BrambleSong.Art
         {
             int held = (int)motion.Held;
             // 앞·뒷모습으로 주울 때는 팔뚝이 몸 앞에 있는 그물(0번)을 쓴다
-            bool heldMesh = held > 0 || motion.ReachesInFront;
+            bool heldMesh = held > 0 || (motion.ReachesInFront && heldViews[0] != null); // 줍는 중에 옷을 갈아입으면 그물이 비어 있을 수 있다
             var view = (heldMesh ? heldViews[held] : views)[motion.View];
             motion.Pose(view.Joints, bones);
             view.Skin(bones, SourceScale, motion.EyesShut, xs, ys);
