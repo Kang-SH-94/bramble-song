@@ -115,6 +115,10 @@ namespace BrambleSong.Village
         /// </summary>
         public static string UpgradeReason(UpgradeResult r, CostView cost)
         {
+            // 목장 부품은 줍는 것이 아니라 라비에게 일을 맡겨 만든다.
+            if (r == UpgradeResult.NotEnoughMaterials && cost != null && cost.FirstShortMaterial == null && cost.FirstShortPart != null)
+                return Format("village.reason.part", "{0}이(가) 모자라요. 목장 '일 맡기기'에서 라비가 만들어요",
+                    Get(RanchWorkRules.PartNameKey(cost.FirstShortPart.Value), cost.FirstShortPart.Value.ToString()));
             if (r != UpgradeResult.NotEnoughMaterials || cost == null || cost.FirstShortMaterial == null) return UpgradeReason(r);
             var m = cost.FirstShortMaterial.Value;
             // 목장에서만 나는 재료(솜털·비늘·노래 결정)는 어떤 등급 라비를 목장에 두면 되는지 알려 준다.

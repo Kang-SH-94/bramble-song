@@ -65,6 +65,13 @@ namespace BrambleSong.Logic
             return 7;
         }
 
+        /// <summary>작업대 자리가 늘어나는 다음 목장 단계(더 안 늘면 0). 목장 창이 "몇 레벨로 올리면 더 지을 수 있어요"에 쓴다.</summary>
+        public static int NextSlotLevel(int ranchLevel)
+        {
+            for (int lv = ranchLevel + 1; lv <= BuildingRules.MaxLevel; lv++) if (SlotsFor(lv) > SlotsFor(ranchLevel)) return lv;
+            return 0;
+        }
+
         private static readonly StationRecipe[] Recipes =
         {
             // 처음 두 대(제재대·먹이밭)는 목장을 지으면 거저 준다(StarterStations): 방식을 익히는 극초반은 적게.
