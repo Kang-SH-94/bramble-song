@@ -11,15 +11,15 @@ namespace BrambleSong
     {
         private const int TuftCount = 30, RippleCount = 10, RippleSizes = 3, StopTufts = 6;
 
-        [SerializeField, Tooltip("지나가는 라비 앞에서 풀이 돋아 보이기 시작하는 거리(타일)")] private float grassAhead = 0.5f;
-        [SerializeField, Tooltip("지나간 뒤 풀이 가라앉는 거리(타일)")] private float grassBehind = 1.3f;
+        [SerializeField, Tooltip("지나가는 라비 앞에서 풀이 돋아 보이기 시작하는 거리(타일)")] private float grassAhead = 0.7f;
+        [SerializeField, Tooltip("지나간 뒤 풀이 가라앉는 거리(타일)")] private float grassBehind = 2f;
         [SerializeField, Tooltip("물결 하나가 번지는 시간(초)")] private float rippleSeconds = 0.9f;
         [SerializeField, Tooltip("물결이 생기는 간격(초)")] private float rippleEvery = 0.16f;
 
         private readonly SpriteRenderer[] tufts = new SpriteRenderer[TuftCount];
         private readonly SpriteRenderer[] ripples = new SpriteRenderer[RippleCount];
         private readonly float[] rippleAge = new float[RippleCount];
-        private readonly Sprite[] tuftSprites = new Sprite[FootGrassRules.TuftVariants];
+        private readonly Sprite[] tuftSprites = new Sprite[CallGrassArt.Variants * CallGrassArt.Leans];
         private readonly Sprite[] rippleSprites = new Sprite[RippleSizes];
         private SpriteRenderer[] mushrooms;
         private Vector2[] mushroomAt;
@@ -31,7 +31,7 @@ namespace BrambleSong
         public void Init(CallField field)
         {
             if (GroundBlend.Ground != null) tint = new Color(GroundBlend.Ground.TintR, GroundBlend.Ground.TintG, GroundBlend.Ground.TintB);
-            for (int i = 0; i < tuftSprites.Length; i++) tuftSprites[i] = GroundBlend.Raised(NewArtSprites.Find("blend.tuft." + i), GrassTufts.HabitatSortRise);
+            for (int i = 0; i < tuftSprites.Length; i++) tuftSprites[i] = TuftSprite(i / CallGrassArt.Leans, i % CallGrassArt.Leans);
             for (int i = 0; i < RippleSizes; i++) rippleSprites[i] = RippleSprite(24 + i * 14);
             for (int i = 0; i < TuftCount; i++) tufts[i] = NewRenderer("CallTuft", 0);
             // 물결은 바닥 그림 위, 서 있는 것들 아래.
@@ -55,6 +55,17 @@ namespace BrambleSong
             sr.spriteSortPoint = SpriteSortPoint.Pivot;
             sr.enabled = false;
             return sr;
+        }
+
+        /// <summary>풀포기 한 장. 바닥에 깔린 풀과 달라야 눈에 띄어서 따로 만든다(CallGrassArt, 시작할 때 한 번).</summary>
+        private static Sprite TuftSprite(int variant, int lean)
+        {
+            int w = CallGrassArt.Width, h = CallGrassArt.Height;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            tex.LoadRawTextureData(CallGrassArt.Pixels(variant, lean));
+            tex.Apply(false, true);
+            // 기준점을 몸 가운데 높이로 올려 목동·라비와 발밑끼리 앞뒤를 견준다(서식지 정렬 방식).
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, GrassTufts.HabitatSortRise * Units.HiResArtPixelsPerUnit / h), Units.HiResArtPixelsPerUnit, 0, SpriteMeshType.FullRect);
         }
 
         /// <summary>납작한 물결 고리 한 장. 늘려 쓰면 픽셀이 일그러져서 크기마다 따로 만든다(시작할 때 한 번).</summary>
@@ -110,6 +121,7 @@ namespace BrambleSong
         private void Rest(CallStop stop, CallSession s, float time, float dt)
         {
             float sway = s.Looking ? 0f : s.Coming ? 0.07f : 0.025f;
+            float lean = s.Looking ? 0f : s.Coming ? 1f : 0.55f;
             switch (stop.Cover)
             {
                 case CallCover.Grass:
@@ -117,7 +129,7 @@ namespace BrambleSong
                     for (int i = 0; i < StopTufts; i++)
                     {
                         float a = i * Mathf.PI * 2f / StopTufts;
-                        Tuft(stop.X + Mathf.Cos(a) * 0.42f + Mathf.Sin(time * 11f + i * 1.7f) * sway, stop.Y + Mathf.Sin(a) * 0.24f, i, 1f);
+                        Tuft(stop.X + Mathf.Cos(a) * 0.36f, stop.Y + Mathf.Sin(a) * 0.2f, i, Mathf.Sin(time * (s.Coming ? 11f : 3f) + i * 1.7f) * lean, 1f);
                     }
                     break;
                 case CallCover.Water:
@@ -160,14 +172,17 @@ namespace BrambleSong
                 if (leg[i].Ground != CallGround.Grass || i % 2 != 0) continue;
                 float d = (at - i) * gap; // 양수면 이미 지나간 자리
                 if (d < -grassAhead || d > grassBehind) continue;
-                float show = d < 0 ? 1f + d / grassAhead : 1f - d / grassBehind;
+                // 흐린 채로 있으면 잔디에 묻히니 빨리 또렷해지고, 끝에서만 사라진다.
+                float show = 2.5f * (d < 0 ? 1f + d / grassAhead : 1f - d / grassBehind);
                 float part = 0.12f + 0.2f * Mathf.Clamp01(1f - Mathf.Abs(d) / 0.7f);
                 var n = i + 1 < leg.Length ? leg[i + 1] : leg[i - 1];
                 float nx = -(n.Y - leg[i].Y), ny = n.X - leg[i].X, len = Mathf.Max(0.01f, Mathf.Sqrt(nx * nx + ny * ny));
                 nx *= part / len;
                 ny *= part * 0.6f / len;
-                Tuft(leg[i].X + nx, leg[i].Y + ny, i, show);
-                Tuft(leg[i].X - nx, leg[i].Y - ny, i + 1, show);
+                // 지나는 몸에 밀려 바깥으로 누웠다가, 지나간 뒤 천천히 일어선다.
+                float push = Mathf.Clamp01(1f - Mathf.Abs(d) / 1.2f) * (nx < 0f ? -1f : 1f);
+                Tuft(leg[i].X + nx, leg[i].Y + ny, i, push, show);
+                Tuft(leg[i].X - nx, leg[i].Y - ny, i + 1, -push, show);
             }
         }
 
@@ -183,11 +198,11 @@ namespace BrambleSong
             if (p.Ground == CallGround.Water) Ripple(p.X, p.Y, Time.deltaTime);
         }
 
-        private void Tuft(float x, float y, int variant, float alpha)
+        private void Tuft(float x, float y, int variant, float lean, float alpha)
         {
             if (used >= TuftCount) return;
             var sr = tufts[used++];
-            sr.sprite = tuftSprites[variant % tuftSprites.Length];
+            sr.sprite = tuftSprites[variant % CallGrassArt.Variants * CallGrassArt.Leans + CallGrassArt.LeanStep(lean)];
             sr.color = new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(alpha));
             sr.transform.position = new Vector3(Units.SnapToRender(x), Units.SnapToRender(y) + GrassTufts.HabitatSortRise, 0f);
             sr.enabled = true;
@@ -221,7 +236,13 @@ namespace BrambleSong
         private void OnDestroy()
         {
             // 코드로 만든 그림은 Unity가 저절로 지우지 않는다.
-            foreach (var s in rippleSprites)
+            Drop(rippleSprites);
+            Drop(tuftSprites);
+        }
+
+        private static void Drop(Sprite[] made)
+        {
+            foreach (var s in made)
             {
                 if (s == null) continue;
                 Destroy(s.texture);

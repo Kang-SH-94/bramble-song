@@ -19,6 +19,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void RingDotsStayCloseWhenRangeGrows()
+        {
+            // 부르기 범위가 3.6칸에서 9칸으로 커지면서 점이 흩어져 원으로 안 보였던 버그. 1칸 = 32 설계 픽셀.
+            foreach (double tiles in new[] { HabitatPhraseBook.TargetRange, CallRules.Range })
+            {
+                float r = (float)tiles * 32f;
+                int n = PlayKeyFanRules.RingDotsFor(r);
+                PlayKeyFanRules.RingDir(0, n, out var ax, out var ay);
+                PlayKeyFanRules.RingDir(1, n, out var bx, out var by);
+                double gap = System.Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)) * r;
+                Assert.LessOrEqual(gap, 13, tiles + "칸 범위 원의 점 사이가 벌어지면 원으로 안 읽힌다");
+                Assert.GreaterOrEqual(gap, 6, "점이 붙으면 점선이 아니라 굵은 줄이 된다");
+            }
+        }
+
+        [Test]
         public void FanSitsUnderFeetAndMiddleIsLowest()
         {
             PlayKeyFanRules.KeyCenter(0, 4, out _, out var y0);
