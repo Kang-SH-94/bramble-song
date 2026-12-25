@@ -125,6 +125,21 @@ namespace BrambleSong.Logic
             return sc;
         }
 
+        /// <summary>
+        /// "새벽별" (144마디 ≈ 195초, 약 177 BPM). 다 지는 밤에도 끝까지 남아 너를 부르는 별의 노래. 참다가 후렴에서 터지는 한국어 피아노 록이다.
+        /// 빠르기는 거의 일정하지만(176~178) 처음과 끝이 조금 달라 3분 동안 쌓이면 어긋난다. 소리는 받은 그대로 두고 마디 시각 표로 맞춘다.
+        /// 노래가 길게 끌거나 살짝 밀어 불러, 치는 노트는 글자를 부르는 순간(MorningStarGuide)을 따라간다.
+        /// </summary>
+        public static BandScore MorningStarSong()
+        {
+            var tempo = new BandTempoMap(MorningStarBarSeconds);
+            var sc = RecordedSong("morning_star_song", "새벽별", tempo.AverageBpm, MorningStarBars);
+            sc.Tempo = tempo;
+            sc.Guide = BandGuideChart.Read(MorningStarGuide);
+            FillMelodyFromGuide(sc);
+            return sc;
+        }
+
         /// <summary>곡 표(ToBandSong)가 읽는 가락도 따라 치는 노트와 같은 음으로 채운다.</summary>
         private static void FillMelodyFromGuide(BandScore sc)
         {

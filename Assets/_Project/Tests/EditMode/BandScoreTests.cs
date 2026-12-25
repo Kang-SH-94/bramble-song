@@ -119,6 +119,7 @@ namespace BrambleSong.Tests
         /// </summary>
         [TestCase(BandSongId.LouderStars)]
         [TestCase(BandSongId.UnsentLetter)]
+        [TestCase(BandSongId.MorningStar)]
         [TestCase(BandSongId.FluteMedley)]
         [TestCase(BandSongId.DawnRush)]
         [TestCase(BandSongId.RainyTeahouse)]
@@ -149,7 +150,7 @@ namespace BrambleSong.Tests
             foreach (var id in new[] { BandSongId.Festival, BandSongId.MoonLullaby, BandSongId.ForestRun, BandSongId.RainyTeahouse,
                                        BandSongId.MarketGroove, BandSongId.HillMarch, BandSongId.HomeFields, BandSongId.RoundSong, BandSongId.StarSolo,
                                        BandSongId.FirstStage, BandSongId.FireflyPath, BandSongId.CaveOath, BandSongId.AcornHideSeek, BandSongId.StormChase, BandSongId.BrambleTheme,
-                                       BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.LouderStars, BandSongId.UnsentLetter, BandSongId.FluteMedley })
+                                       BandSongId.DawnRush, BandSongId.NeonFirefly, BandSongId.SkyHigh, BandSongId.LouderStars, BandSongId.UnsentLetter, BandSongId.MorningStar, BandSongId.FluteMedley })
             {
                 var sc = BandScoreBook.Get(id);
                 Assert.IsNotNull(sc, id.ToString());

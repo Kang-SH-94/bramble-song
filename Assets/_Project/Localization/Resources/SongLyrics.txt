@@ -444,3 +444,41 @@
 210.1~214.7	한 번만 나를 돌아봐 줘	Look back at me just this once	一度だけ私を振り返って	请回头看我一次就好
 219.5~223.0	잘 지내니	How have you been?	元気にしてる?	你还好吗
 224.4~229.9	나는 아직, 여기 있어	I am still here	私はまだ、ここにいるよ	我还在，这里
+@morning_star_song	ko
+11.5~15.2	창문을 열면 아직 어두운 골목 끝에	I look out to the alley, dark before the dawn	窓を開ければ まだ暗い路地の先に	推开窗 还昏暗的小巷尽头
+15.8~20.6	너의 방 불빛이 조그맣게 켜져 있어	In your room a tiny light is still on	君の部屋の明かりが小さくともってる	你房间的灯 小小地亮着
+21.3~25.2	말 걸 용기가 없어 오늘도 멀리서만	Too scared to speak, once more from far away	声をかける勇気もなく 今日も遠くから	没有勇气搭话 今天也只在远处
+26.5~30.4	잘 자라는 인사를 하늘에 띄웠어	I sent a "good night" floating to the sky	おやすみの言葉を空に浮かべた	把一句晚安 放飞到天空
+31.6~34.8	별들이 하나둘씩 사라져 가도	Though the stars are fading one by one	星がひとつずつ消えていっても	就算星星一颗颗消失
+35.0~37.3	난 아직 여기 있는데	I am still right here	私はまだここにいるのに	我却还在这里
+37.7~42.9	난 아직 여기 있는데!	I am still right here!	私はまだここにいるのに！	我却还在这里！
+42.9~46.8	타올라! 이 밤이 끝날 때까지	Burn bright! Until this night is over	燃え上がれ！ この夜が終わるまで	燃烧吧！直到这一夜结束
+47.9~51.9	날 봐! 부서져도 빛날 테니까	Look at me! I'll shine even if I shatter	私を見て！ 砕けても光るから	看着我！就算破碎也会发光
+52.8~56.9	숨이 멎을 만큼 네가 보고 싶어	I miss you so much I can't breathe	息が止まるほど君に会いたい	想见你 想到快要窒息
+57.3~60.1	하늘 끝에서 소리쳐 난	I cry out from the end of the sky	空の果てで叫んでる 私は	我在天空的尽头呼喊
+60.2~63.1	들리니! 네 이름 하나만으로	Can you hear me! With just your name	聞こえる？ 君の名前ひとつだけで	听得到吗！只凭你的名字
+63.7~71.0	난 다시 타올라!	I burn again!	私はまた燃え上がる！	我又燃烧起来！
+75.7~79.2	우산도 없이 뛰던 그날의 너를 보고	I saw you run that day with no umbrella	傘もなく走る あの日の君を見て	看见那天没撑伞奔跑的你
+80.8~84.7	내 맘도 처음으로 비를 맞은 것 같아	It felt like my heart met its first rain	私の心も初めて雨に濡れたみたい	我的心也像第一次淋了雨
+86.2~90.4	몇 번을 접었다가 다시 펼쳐 본 편지	A letter folded and unfolded again	何度もたたんでは また開いた手紙	反复折起又再展开的信
+90.9~96.9	끝내 부치지 못한 채 또 하루가 가	Another day goes by, and still unsent	結局出せないまま また一日が過ぎる	终究没有寄出 又过了一天
+97.2~99.9	구름이 내 앞을 다 가린다 해도	Though the clouds may cover all my way	雲が目の前をみんな隠しても	就算云遮住我的眼前
+100.1~102.3	난 아직 여기 있는데	I am still right here	私はまだここにいるのに	我却还在这里
+102.8~108.0	난 아직 여기 있는데!	I am still right here!	私はまだここにいるのに！	我却还在这里！
+108.0~112.0	타올라! 이 밤이 끝날 때까지	Burn bright! Until this night is over	燃え上がれ！ この夜が終わるまで	燃烧吧！直到这一夜结束
+113.0~117.0	날 봐! 부서져도 빛날 테니까	Look at me! I'll shine even if I shatter	私を見て！ 砕けても光るから	看着我！就算破碎也会发光
+117.9~122.0	숨이 멎을 만큼 네가 보고 싶어	I miss you so much I can't breathe	息が止まるほど君に会いたい	想见你 想到快要窒息
+122.4~125.2	하늘 끝에서 소리쳐 난	I cry out from the end of the sky	空の果てで叫んでる 私は	我在天空的尽头呼喊
+125.3~128.3	들리니! 네 이름 하나만으로	Can you hear me! With just your name	聞こえる？ 君の名前ひとつだけで	听得到吗！只凭你的名字
+128.8~133.4	난 다시 타올라!	I burn again!	私はまた燃え上がる！	我又燃烧起来！
+139.6~143.3	사실은 무서워 이대로 사라질까 봐	I'm scared that I may simply disappear	本当は怖いの このまま消えそうで	其实我害怕 就这样消失
+145.2~149.6	한 번도 너에게 닿지 못할까 봐	Scared that I may never reach you	一度も君に届かない気がして	害怕一次也无法触碰到你
+150.6~153.9	그래도 갈게	Still, I'm going	それでも行くよ	即使如此我也要去
+154.5~159.6	지금 갈게!	I'm going now!	いま行くよ！	现在就去！
+159.7~163.5	타올라! 저 하늘을 다 가르고	Burn bright! Cut across the whole sky	燃え上がれ！ あの空を切り裂いて	燃烧吧！划破整片天空
+164.6~168.8	날 봐! 너에게로 떨어질 테니까	Look at me! I'll come falling down to you	私を見て！ 君のもとへ落ちていくから	看着我！我会向你坠落
+169.4~173.4	눈물이 흩어져 별이 될 때까지	Until my scattered tears turn into stars	涙が散って星になるまで	直到泪水飞散化作星星
+174.0~176.9	목이 터져라 소리쳐 난	I scream until my voice gives out	声がかれるまで叫ぶよ 私は	我声嘶力竭地呼喊
+177.0~180.5	사랑해! 아침이 날 지운대도	I love you! Though morning may erase me	愛してる！ 朝が私を消しても	我爱你！就算清晨将我抹去
+180.6~187.8	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
+191.4~193.1	영원히 타올라!	Burning forever!	永遠に燃え上がれ！	永远燃烧吧！
