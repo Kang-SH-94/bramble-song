@@ -1,6 +1,6 @@
-// 역할: 오두막 창의 "옷장" 탭. 왼쪽에 지금 내 모습(고른 색을 입혀 본 모습), 오른쪽에 모자·목도리·웃옷 색 칸, 아래에 사기 단추.
+// 역할: 오두막 창의 "옷장" 탭. 왼쪽에 지금 내 모습(고른 색을 입혀 본 모습), 오른쪽에 모자·목도리·웃옷 색 칸, 아래에 살 것 목록과 사기 단추.
 // 붙이는 곳: 없음 (일반 C# 클래스). CabinPanel이 탭 2에서 그린다.
-// 왜: 수집 기록 보상(실타래)을 쓰는 곳. 색을 누르면 큰 그림에 먼저 입혀 보고(안 가진 색도), 가진 색은 바로 입는다.
+// 왜: 수집 기록 보상(실타래)을 쓰는 곳. 안 가진 색은 부위마다 입어 볼 수 있고(WardrobeTryOn) 모두 한 번에 산다. 가진 색은 바로 입는다.
 // 참고: 동물의 숲 옷 가게(입어 보기 → 사기), 스타듀 밸리 옷장(부위별 고르기).
 using BrambleSong.Art;
 using BrambleSong.Audio;
@@ -19,47 +19,44 @@ namespace BrambleSong.Village
         private const float PortraitW = 176;
         private const float RowH = 68;
         private const float ChipH = 48;
-        private const float ButtonW = 160;
+        private const float ButtonW = 160, ResetW = 96;
         private const float Gap = 4;
+        private const float CartH = 18;
         private static readonly float[] SwatchShades = { 0.62f, 0.82f, 1f, 1.14f };
         // 옷장 큰 모습: 눈을 깜빡이는 사이와 감고 있는 시간(초)
         private const float BlinkEvery = 3.6f, BlinkFor = 0.14f;
         /// <summary>탭 내용 높이(논리 픽셀).</summary>
-        public const float Height = 4 + TopH + 4 + 3 * RowH + 2 * Gap + 6 + 24 + 4;
+        public const float Height = 4 + TopH + 4 + 3 * RowH + 2 * Gap + 6 + CartH + 4 + 24 + 4;
 
-        // 입혀 보는 색(부위별). -1이면 입은 색 그대로.
-        private readonly int[] trying = { -1, -1, -1 };
-        private OutfitPart? pickedPart; // 마지막으로 누른 안 가진 색의 부위(사기 단추가 살 것)
+        private readonly WardrobeTryOn tryOn = new WardrobeTryOn();
 
         // 글은 저장 값·고른 색이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         private int stamp = int.MinValue;
-        private string threadsText, hintText, buyText, messageText, captionText;
+        private string threadsText, hintText, buyText, resetText, cartText, itemsText, messageText, captionText;
         private readonly string[] partNames = new string[WardrobeRules.PartCount];
         private readonly string[,] colorNames = new string[WardrobeRules.PartCount, WardrobeRules.ColorsPerPart];
         private readonly string[,] statusTexts = new string[WardrobeRules.PartCount, WardrobeRules.ColorsPerPart];
         private readonly bool[,] owned = new bool[WardrobeRules.PartCount, WardrobeRules.ColorsPerPart];
         private readonly Color32[,][] swatches = new Color32[WardrobeRules.PartCount, WardrobeRules.ColorsPerPart][];
-        private bool canBuy;
+        private bool canBuy, hasCart;
         private string wearingText, ownedText, priceText;
 
         public void Open()
         {
-            for (int i = 0; i < trying.Length; i++) trying[i] = -1;
-            pickedPart = null;
+            tryOn.Clear();
             stamp = int.MinValue;
         }
 
         public void Close()
         {
-            for (int i = 0; i < trying.Length; i++) trying[i] = -1;
-            pickedPart = null;
+            tryOn.Clear();
             OutfitSprites.DropPreview();
             OutfitTintSprites.DropPortrait();
         }
 
         private int Shown(SaveData save, int part)
         {
-            return trying[part] >= 0 ? trying[part] : WardrobeRules.Worn(save, (OutfitPart)part);
+            return tryOn.Shown(save, (OutfitPart)part);
         }
 
         private void Rebuild(SaveData save)
@@ -69,13 +66,13 @@ namespace BrambleSong.Village
             {
                 now = save.Threads * 31 + save.OwnedOutfits.Count;
                 for (int p = 0; p < WardrobeRules.PartCount; p++) now = (now * 31 + Shown(save, p)) * 31 + WardrobeRules.Worn(save, (OutfitPart)p);
-                now = now * 31 + (pickedPart.HasValue ? (int)pickedPart.Value + 1 : 0);
             }
             if (now == stamp) return;
             stamp = now;
             threadsText = VillageText.Format("wardrobe.threads", "실타래 {0}", save.Threads);
             hintText = VillageText.Get("wardrobe.hint", "실타래는 수집 기록을 채우면 받아요");
-            buyText = VillageText.Format("wardrobe.buy", "실타래 {0}개로 바꾸기", WardrobeRules.Price);
+            buyText = VillageText.Format("wardrobe.buy", "실타래 {0}개로 사기", tryOn.Cost(save));
+            resetText = VillageText.Get("wardrobe.reset", "원래 옷으로");
             wearingText = VillageText.Get("wardrobe.wearing", "입는 중");
             ownedText = VillageText.Get("wardrobe.owned", "가짐");
             priceText = WardrobeRules.Price.ToString();
@@ -94,13 +91,26 @@ namespace BrambleSong.Village
                         swatches[p, c] = Swatch(p, c);
                     }
                 }
-            canBuy = pickedPart.HasValue && WardrobeRules.CanBuy(save, pickedPart.Value, trying[(int)pickedPart.Value]);
-            if (!pickedPart.HasValue) messageText = VillageText.Get("wardrobe.msg.pick", "색을 누르면 입혀 봐요. 가진 색은 바로 입어요");
-            else if (canBuy) messageText = VillageText.Get("wardrobe.msg.try", "입혀 봤어요. 마음에 들면 바꿔요");
-            else messageText = VillageText.Get("wardrobe.msg.short", "실타래가 모자라요. 수집 기록에서 받아요");
-            bool previewing = false;
-            for (int p = 0; p < WardrobeRules.PartCount; p++) previewing |= trying[p] >= 0 && trying[p] != WardrobeRules.Worn(save, (OutfitPart)p);
-            captionText = previewing ? VillageText.Get("wardrobe.caption.try", "입혀 보는 중") : VillageText.Get("wardrobe.caption.now", "지금 내 모습");
+            hasCart = tryOn.Count(save) > 0;
+            canBuy = tryOn.CanBuy(save);
+            itemsText = Items(save);
+            // 살 것 목록은 사기 단추 바로 위에 둔다: 무엇을 사는지 모르고 여러 벌을 사지 않게.
+            cartText = hasCart ? VillageText.Format("wardrobe.cart", "살 것: {0}", itemsText) : VillageText.Get("wardrobe.msg.pick", "색을 누르면 입혀 봐요. 가진 색은 바로 입어요");
+            messageText = !hasCart ? "" : canBuy ? VillageText.Get("wardrobe.msg.try", "입어 본 색을 다시 누르면 벗어요")
+                : VillageText.Format("wardrobe.msg.short", "실타래가 {0}개 모자라요", tryOn.Short(save));
+            captionText = hasCart ? VillageText.Get("wardrobe.caption.try", "입혀 보는 중") : VillageText.Get("wardrobe.caption.now", "지금 내 모습");
+        }
+
+        // "모자 남색 · 목도리 파랑". 고른 색이 바뀔 때만 만든다.
+        private string Items(SaveData save)
+        {
+            string text = "";
+            for (int p = 0; p < WardrobeRules.PartCount; p++)
+            {
+                int c = tryOn.Color(save, (OutfitPart)p);
+                if (c >= 0) text += (text.Length > 0 ? " · " : "") + partNames[p] + " " + colorNames[p, c];
+            }
+            return text;
         }
 
         // 색 견본(어두운 → 밝은). 새 목동이면 실제로 입혀지는 색을 보여 준다: 옛 픽셀 색 사다리를 그대로 두면 견본과 옷 색이 달라 보인다.
@@ -168,10 +178,20 @@ namespace BrambleSong.Village
             }
             y += (bodyH + 6) * s;
 
-            // 아래 줄: 안내 + 사기 단추
+            // 아래: 살 것 목록(없으면 안내), 그 밑에 모자란 실타래·되돌리기·사기
+            VillageGui.Label(new Rect(x0 + 2 * s, y, w - 4 * s, CartH * s), cartText, VillageGui.BodySize, TextAnchor.MiddleLeft, hasCart, hasCart ? VillageGui.Ink : VillageGui.Dim);
+            y += (CartH + 4) * s;
+            if (!hasCart) return;
             var btn = new Rect(x0 + w - ButtonW * s, y, ButtonW * s, 24 * s);
-            VillageGui.Label(new Rect(x0 + 2 * s, y, btn.x - x0 - 10 * s, 24 * s), messageText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, pickedPart.HasValue && !canBuy ? VillageGui.Short : VillageGui.Dim);
-            if (pickedPart.HasValue && VillageGui.Button(btn, buyText, canBuy, false, VillageGui.ThreadIcon)) Buy(ctx);
+            var reset = new Rect(btn.x - (ResetW + 6) * s, y, ResetW * s, 24 * s);
+            VillageGui.Label(new Rect(x0 + 2 * s, y, reset.x - x0 - 10 * s, 24 * s), messageText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, canBuy ? VillageGui.Dim : VillageGui.Short);
+            if (VillageGui.Button(reset, resetText))
+            {
+                AudioService.PlaySfx(SoundKeys.UiTab);
+                tryOn.Clear();
+                stamp = int.MinValue;
+            }
+            else if (VillageGui.Button(btn, buyText, canBuy, false, VillageGui.ThreadIcon)) Buy(ctx);
         }
 
         private bool DrawChip(Rect chip, SaveData save, int p, int c)
@@ -203,40 +223,22 @@ namespace BrambleSong.Village
 
         private void Pick(VillageContext ctx, int p, int c)
         {
-            var save = ctx.Save;
-            var part = (OutfitPart)p;
             AudioService.PlaySfx(SoundKeys.UiTab);
-            if (WardrobeRules.IsOwned(save, part, c))
+            if (tryOn.Pick(ctx.Save, (OutfitPart)p, c))
             {
-                // 가진 색은 바로 입는다
-                trying[p] = -1;
-                if (pickedPart == part) pickedPart = null;
-                if (WardrobeRules.Worn(save, part) != c && WardrobeRules.Wear(save, part, c))
-                {
-                    ctx.Commit();
-                    OutfitSprites.NotifyChanged();
-                }
-            }
-            else
-            {
-                // 안 가진 색은 큰 그림에 먼저 입혀 본다. 다른 부위에서 입혀 보던 안 가진 색은 거둔다(사기 단추는 하나라 헷갈리지 않게).
-                for (int i = 0; i < trying.Length; i++) if (i != p) trying[i] = -1;
-                trying[p] = c;
-                pickedPart = part;
+                ctx.Commit();
+                OutfitSprites.NotifyChanged();
             }
             stamp = int.MinValue;
         }
 
         private void Buy(VillageContext ctx)
         {
-            if (!pickedPart.HasValue) return;
-            var part = pickedPart.Value;
-            int c = trying[(int)part];
-            if (!WardrobeRules.Buy(ctx.Save, part, c)) return;
+            string bought = itemsText;
+            int cost = tryOn.BuyAll(ctx.Save);
+            if (cost == 0) return;
             AudioService.PlaySfx(SoundKeys.Coin);
-            ctx.Toast(VillageText.Format("wardrobe.toast.bought", "새 색을 입었어요: {0} (실타래 -{1})", colorNames[(int)part, c], WardrobeRules.Price));
-            trying[(int)part] = -1;
-            pickedPart = null;
+            ctx.Toast(VillageText.Format("wardrobe.toast.bought", "새 색을 입었어요: {0} (실타래 -{1})", bought, cost));
             stamp = int.MinValue;
             ctx.Commit();
             OutfitSprites.NotifyChanged();
