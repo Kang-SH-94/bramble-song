@@ -1,0 +1,233 @@
+// 역할: 목동 뼈대의 움직임 — 걸음(발이 땅을 딛고 무릎은 따라옴), 팔 흔들기(다리와 반대), 숨쉬기·눈 깜빡임, 머리카락·배낭·옷자락이 한 박자 늦게 따라오는 용수철.
+//   엔진 없는 규칙 코드.
+// 붙이는 곳: 없음. ShepherdRig가 프레임마다 Step → Pose를 부른다. 관절 자리는 ShepherdRigSpec, 사용자가 확정한 시안은 "움직임 비교" 화면(12-25).
+// 성능: 새 메모리를 만들지 않는다. 뼈 16개 계산이 전부다.
+using System;
+
+namespace BrambleSong.Logic
+{
+    /// <summary>목표를 따라가다 조금 지나쳐 되돌아오는 용수철.</summary>
+    public struct RigSpring
+    {
+        public float Stiff, Damp, X, V;
+        public RigSpring(float stiff, float damp, float x = 0f) { Stiff = stiff; Damp = damp; X = x; V = 0f; }
+
+        public void Step(float target, float dt)
+        {
+            // 한 번에 크게 넘기면 튕겨 나가므로 0.008초씩 나눠 계산한다(느린 PC에서도 같은 움직임).
+            int n = Math.Max(1, (int)Math.Ceiling(dt / 0.008f));
+            float h = dt / n;
+            for (int i = 0; i < n; i++) { V += ((target - X) * Stiff - V * Damp) * h; X += V * h; }
+        }
+    }
+
+    public sealed class ShepherdRigMotion
+    {
+        /// <summary>보통 걷기에서 걸음 한 바퀴(두 발) 횟수(초당)와 아주 천천히 걸을 때 횟수.</summary>
+        public const float FastCycles = 2.5f, SlowCycles = 1.3f;
+        /// <summary>옆 ↔ 반대 옆으로 돌 때 앞모습을 잠깐 거치는 초.</summary>
+        public const float TurnSeconds = 0.075f;
+        /// <summary>응원하며 뛰어오르는 동작: 웅크림, 뜬 시간, 높이(원본 칸), 착지까지 전체.</summary>
+        public const float CheerCrouch = 0.13f, CheerAir = 0.34f, CheerHeight = 80f, CheerSeconds = 0.62f;
+        private const float MaxStep = 0.1f, BlinkSeconds = 0.13f;
+
+        /// <summary>지금 그릴 방향(ShepherdRigView.Side·Front·Back)과 왼쪽 보기.</summary>
+        public int View { get; private set; }
+        public bool FlipX { get; private set; }
+        public bool EyesShut { get { return blink < 0f; } }
+        /// <summary>땅에서 뜬 높이(원본 칸). 그림자를 땅에 두려고 자세에 넣지 않고 따로 알린다.</summary>
+        public float Lift { get; private set; }
+        /// <summary>방금 Step에서 발이 땅에 닿았는지(발소리).</summary>
+        public bool Stepped { get; private set; }
+        /// <summary>
+        /// 옛 걷기 그림 네 장 가운데 지금 걸음과 가장 비슷한 장(0·2 모은 발, 1·3 벌린 발). 발밑 그림자가 이 장의 그림자를 쓴다.
+        /// </summary>
+        public int WalkFrame { get { return (int)(phase * 4f + 1.5f) & 3; } }
+
+        private float phase, speed, go, time, turnLeft, blink = 2f, cheerAt = -1f, lastTarget;
+        private int wantView, blinkCount;
+        private bool wantFlip;
+        private RigSpring lean = new RigSpring(140f, 13f), bounce = new RigSpring(260f, 14f), hair = new RigSpring(70f, 6.5f);
+        private RigSpring cloth = new RigSpring(230f, 12f), head = new RigSpring(120f, 14f), turn = new RigSpring(300f, 20f, 1f);
+
+        public void Cheer() { cheerAt = 0f; }
+
+        /// <summary>한 프레임 나아간다. walk는 걷는 빠르기(0 서 있음, 1 보통 걷기, 살금살금은 약 0.45).</summary>
+        public void Step(float dt, float walk, int view, bool flipX)
+        {
+            if (dt <= 0f) { Stepped = false; return; }
+            dt = Math.Min(dt, MaxStep);
+            walk = RigMath.Clamp(walk, 0f, 1.2f);
+            Face(view, flipX);
+            time += dt;
+            float before = speed;
+            speed = RigMath.Lerp(speed, walk, Math.Min(1f, dt * 16f));
+            if (walk <= 0f && speed < 0.02f) speed = 0f;
+            float accel = (speed - before) / dt;
+
+            Stepped = false;
+            if (speed > 0.02f && walk > 0f)
+            {
+                int half = (int)(phase * 2f);
+                phase += dt * RigMath.Lerp(SlowCycles, FastCycles, speed);
+                Stepped = (int)(phase * 2f) != half; // 반 바퀴마다 한 발이 앞에서 땅을 딛는다
+                if (phase >= 1f) phase -= 1f;
+            }
+            else
+            {
+                // 멈추면 가까운 반 바퀴로 모아, 다음에 걸을 때 어색한 자리에서 시작하지 않게 한다
+                float near = (float)Math.Round(phase * 2f) / 2f;
+                phase += (near - phase) * Math.Min(1f, dt * 12f);
+                if (phase >= 1f) phase -= 1f;
+            }
+            go += (RigMath.Smooth(0f, 0.18f, speed) - go) * Math.Min(1f, dt * 14f);
+
+            lean.Step(speed * 3.5f + RigMath.Clamp(accel * 0.7f, -9f, 9f), dt);
+            if (lastTarget > 0.3f && walk < 0.05f) bounce.V -= 2.2f; // 멈추는 순간 몸이 살짝 눌린다
+            lastTarget = walk;
+            bounce.Step(0f, dt);
+            float beat = RigMath.Sin(phase * RigMath.Tau * 2f) * go;
+            hair.Step(-speed * 7f + beat * 3f, dt);
+            cloth.Step(-speed * 9f - beat * 6f - bounce.X * 30f, dt);
+            head.Step(-lean.X * 0.5f + beat * 1.4f, dt);
+            turn.Step(1f, dt);
+
+            blink -= dt;
+            if (blink < -BlinkSeconds) blink = 1.6f + 3f * (float)FootGrassRules.Hash(++blinkCount, 0, 7);
+            if (cheerAt >= 0f) { cheerAt += dt; if (cheerAt >= CheerSeconds) cheerAt = -1f; }
+            float air = cheerAt < 0f ? 0f : RigMath.Clamp((cheerAt - CheerCrouch) / CheerAir, 0f, 1f);
+            Lift = 4f * air * (1f - air) * CheerHeight;
+
+            if (turnLeft > 0f) turnLeft -= dt;
+            View = turnLeft > 0f ? ShepherdRigView.Front : wantView;
+            if (turnLeft <= 0f) FlipX = wantFlip;
+        }
+
+        private void Face(int view, bool flipX)
+        {
+            if (view == wantView && flipX == wantFlip) return;
+            if (view == ShepherdRigView.Side && wantView == ShepherdRigView.Side) turnLeft = TurnSeconds;
+            wantView = view;
+            wantFlip = flipX;
+            turn.X = 0.86f; turn.V = 0f;
+            hair.V += flipX ? 260f : -260f;
+        }
+
+        /// <summary>발 자리: 땅을 딛고 뒤로 밀리다가(디딤) 들어서 앞으로 나간다(내딛기).</summary>
+        private static void Foot(float p, float duty, float reach, float height, out float x, out float up)
+        {
+            p -= (float)Math.Floor(p);
+            if (p < duty) { x = reach * (1f - 2f * p / duty); up = 0f; return; }
+            float q = (p - duty) / (1f - duty);
+            x = reach * (2f * q * q * (3f - 2f * q) - 1f);
+            up = height * RigMath.Sin((float)Math.PI * (float)Math.Pow(q, 0.8));
+        }
+
+        /// <summary>골반과 발목 자리에서 무릎 자리를 구한다. 무릎은 앞으로 굽는다.</summary>
+        private static RigPoint Knee(RigPoint hip, RigPoint foot, float thigh, float shin)
+        {
+            float dx = foot.X - hip.X, dy = foot.Y - hip.Y, d = Math.Max(0.001f, (float)Math.Sqrt(dx * dx + dy * dy)), max = (thigh + shin) * 0.999f;
+            float reach = Math.Min(d, max), a = (thigh * thigh - shin * shin + reach * reach) / (2f * reach);
+            float h = (float)Math.Sqrt(Math.Max(0f, thigh * thigh - a * a)), r = d > max ? a * d / max : a;
+            return new RigPoint(hip.X + dx / d * r + dy / d * h, hip.Y + dy / d * r - dx / d * h);
+        }
+
+        private static float Distance(RigPoint a, RigPoint b) { float x = a.X - b.X, y = a.Y - b.Y; return (float)Math.Sqrt(x * x + y * y); }
+
+        /// <summary>지금 자세의 뼈 변환을 bones(16칸, RigBone 순서)에 적는다.</summary>
+        public void Pose(RigJoints j, RigAffine[] bones)
+        {
+            bool side = View == ShepherdRigView.Side, front = View == ShepherdRigView.Front;
+            float g = go, still = 1f - g, a = phase * RigMath.Tau, breath = RigMath.Sin(time * 2.6f), wave = RigMath.Sin(a);
+            float crouch = 0f, tuck = 0f;
+            if (cheerAt >= 0f)
+            {
+                if (cheerAt < CheerCrouch) crouch = RigMath.Sin(cheerAt / CheerCrouch * (float)Math.PI * 0.5f);
+                else if (cheerAt < CheerCrouch + CheerAir) tuck = RigMath.Sin((float)Math.PI * (cheerAt - CheerCrouch) / CheerAir);
+                else crouch = 0.8f * (1f - (cheerAt - CheerCrouch - CheerAir) / (CheerSeconds - CheerCrouch - CheerAir));
+            }
+            // 몸 전체: 한 걸음마다 한 번 떠오르고, 옆모습은 앞으로 기울고, 앞·뒷모습은 좌우로 흔들린다
+            float bob = (1f - RigMath.Cos(a * 2f + 0.9f)) * 0.5f * g;
+            float sy = 1f - crouch * 0.13f - bounce.X * 0.072f + breath * 0.008f * still + (bob - 0.5f) * 0.03f * g;
+            float roll = side ? 0f : wave * 3f * g;
+            var root = RigAffine.Around(j.Foot, (side ? lean.X : 0f) + roll, 0f, -bob * RigMath.Lerp(7f, 16f, speed), (2f - sy) * turn.X, sy);
+            var ground = RigAffine.Around(j.Foot, 0f, 0f, 0f, turn.X, 1f);
+
+            bones[(int)RigBone.Torso] = root;
+            float nod = side ? head.X * 0.7f + RigMath.Sin(a * 2f - 1f) * 1.6f * g + breath * 0.5f * still : -roll * 0.7f + RigMath.Sin(time * 0.8f) * 0.9f * still;
+            var headBone = root * RigAffine.Around(j.Head, nod, 0f, RigMath.Sin(a * 2f - 1.3f) * 5f * g + breath * 1.6f * still + crouch * 10f);
+            bones[(int)RigBone.Head] = headBone;
+            if (j.Braid != null)
+            {
+                float swing = side ? -hair.X * 0.9f : 0f, fly = Lift * (front ? 1f : -1f);
+                var b0 = headBone * RigAffine.Around(j.Braid[0], swing + Sway(side, a, 0.6f, g, still) + fly * 0.03f);
+                var b1 = b0 * RigAffine.Around(j.Braid[1], swing * 0.6f + Sway(side, a, 1.4f, g, still) * 1.2f + fly * 0.05f);
+                bones[(int)RigBone.Braid0] = b0;
+                bones[(int)RigBone.Braid1] = b1;
+                bones[(int)RigBone.Braid2] = b1 * RigAffine.Around(j.Braid[2], swing * 0.6f + Sway(side, a, 2.2f, g, still) * 1.6f);
+            }
+            else bones[(int)RigBone.Braid0] = bones[(int)RigBone.Braid1] = bones[(int)RigBone.Braid2] = headBone;
+            bones[(int)RigBone.Skirt] = root * RigAffine.Around(j.Skirt, side ? hair.X * 0.45f + RigMath.Sin(a * 2f - 1f) * 2f * g : RigMath.Sin(a - 0.7f) * 3f * g, 0f, 0f, 1f + 0.03f * g * RigMath.Sin(a * 2f), 1f);
+            bones[(int)RigBone.Scarf] = root * RigAffine.Around(j.Scarf, -cloth.X * 1.1f + RigMath.Sin(time * 2f) * 2f);
+            // 배낭은 무거워서 몸보다 조금 늦게, 작게 들썩인다
+            bones[(int)RigBone.Pack] = root * RigAffine.Around(j.Pack, side ? RigMath.Sin(a * 2f - 1.5f) * 2.4f * g - hair.X * 0.2f : RigMath.Sin(a - 1f) * 2f * g, 0f, RigMath.Sin(a * 2f - 1.6f) * 4f * g);
+
+            Arm(j, bones, root, 0, side, front, a, breath, g, still);
+            Arm(j, bones, root, 1, side, front, a, breath, g, still);
+            Leg(j, bones, root, ground, 0, side, front, g, still, tuck);
+            Leg(j, bones, root, ground, 1, side, front, g, still, tuck);
+        }
+
+        private float Sway(bool side, float a, float late, float g, float still)
+        {
+            return (side ? RigMath.Sin(a * 2f - late) * 3.4f : RigMath.Sin(a - late) * 4.5f) * g + RigMath.Sin(time * 1.7f - late) * 1.6f * still;
+        }
+
+        private void Arm(RigJoints j, RigAffine[] bones, RigAffine root, int n, bool side, bool front, float a, float breath, float g, float still)
+        {
+            float s = n == 0 ? 1f : -1f, upper, fore, length = 1f;
+            RigPoint shoulder = n == 0 ? j.Shoulder1 : j.Shoulder2, elbow = n == 0 ? j.Elbow1 : j.Elbow2;
+            float c = RigMath.Cos(a) * s; // 같은 쪽 다리가 앞에 있으면 1
+            if (side)
+            {
+                // 같은 쪽 다리와 반대로 흔들고, 팔이 앞으로 나올 때 팔꿈치가 조금 늦게 접힌다
+                upper = (c * RigMath.Lerp(15f, 25f, speed) - 2f) * g + breath * 1.2f * still - Lift * 0.9f * (n == 0 ? 1f : 0.8f);
+                fore = -(RigMath.Lerp(6f, 13f, speed) + RigMath.Lerp(8f, 20f, speed) * (1f - RigMath.Cos(a - 0.45f) * s) * 0.5f) * g;
+            }
+            else
+            {
+                float ahead = -c * g; // 앞으로 나온 팔은 짧아 보이고 안쪽으로 온다
+                upper = s * (3f + 3f * g * speed + breath * 0.8f * still - ahead * 3f + Lift * 1.1f);
+                fore = -s * Math.Max(0f, ahead) * (front ? 15f : 7f);
+                length = 1f - (ahead > 0f ? 0.13f : 0.03f) * ahead;
+            }
+            int at = (int)RigBone.Arm1 + n * 2;
+            bones[at] = root * RigAffine.Around(shoulder, upper, 0f, 0f, 1f, length);
+            bones[at + 1] = bones[at] * RigAffine.Around(elbow, fore);
+        }
+
+        private void Leg(RigJoints j, RigAffine[] bones, RigAffine root, RigAffine ground, int n, bool side, bool front, float g, float still, float tuck)
+        {
+            RigPoint hip = n == 0 ? j.Hip1 : j.Hip2, knee = n == 0 ? j.Knee1 : j.Knee2, ankle = n == 0 ? j.Ankle1 : j.Ankle2;
+            int at = (int)RigBone.Leg1 + n * 2;
+            float duty = RigMath.Lerp(0.6f, 0.5f, speed), p = phase + n * 0.5f, x, up;
+            var h = root.Apply(hip);
+            if (side)
+            {
+                Foot(p, duty, RigMath.Lerp(34f, 66f, speed) * g, RigMath.Lerp(24f, 46f, speed) * g, out x, out up);
+                if (n == 1) x -= 10f * still; // 서 있을 때 뒤쪽 발이 살짝 보이게
+                var f = ground.Apply(new RigPoint(ankle.X + x, ankle.Y - up - tuck * 34f));
+                f.X += tuck * (n == 0 ? 22f : -26f);
+                var k = Knee(h, f, Distance(hip, knee), Distance(knee, ankle));
+                bones[at] = RigAffine.Segment(hip, knee, h, k);
+                bones[at + 1] = RigAffine.Segment(knee, ankle, k, f);
+                return;
+            }
+            // 앞·뒷모습: 발이 위아래로 오가고, 다리는 골반에서 발까지 길이만 바뀐다
+            Foot(p, duty, 12f * g * RigMath.Lerp(0.6f, 1f, speed), RigMath.Lerp(22f, 40f, speed) * g, out x, out up);
+            var to = ground.Apply(new RigPoint(ankle.X, ankle.Y + x * (front ? 1f : -1f) - up - tuck * 24f));
+            float len = ankle.Y - hip.Y, stretch = (to.Y - h.Y) / len, shear = (to.X - h.X - (ankle.X - hip.X)) / len;
+            bones[at] = bones[at + 1] = new RigAffine { A = 1f, C = shear, D = stretch, E = h.X - hip.X - shear * hip.Y, F = h.Y - stretch * hip.Y };
+        }
+    }
+}
