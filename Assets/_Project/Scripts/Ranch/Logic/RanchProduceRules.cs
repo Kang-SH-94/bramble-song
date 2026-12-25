@@ -139,14 +139,14 @@ namespace BrambleSong.Logic
         public const int FedBonus = 1;
 
         /// <summary>
-        /// 이 라비가 오늘 밤 낼 산물. 기분 좋음(좋아하는 구역·저녁 연주), 변종, 오늘 먹이를 먹음 — 각각 첫 재료 +1.
+        /// 이 라비가 오늘 밤 낼 산물. 기분 좋음(좋아하는 구역·저녁 연주), 변종, 오늘 먹이를 먹음 — 각각 첫 재료 +1(좋아하는 먹이면 먹이 몫 +2).
         /// </summary>
         public static RanchProduce Of(MonsterInstance m, MonsterSpec spec, bool isHappy, int today)
         {
             var p = BaseOf(spec);
             if (isHappy) p.MainAmount++;
             if (m.IsVariant) p.MainAmount++;
-            if (m.LastFedDay == today) p.MainAmount += FedBonus;
+            if (m.LastFedDay == today) p.MainAmount += FedBonus + (m.LastFedFavorite && RanchRules.FavoriteFoodEnabled ? RanchRules.FavoriteExtra : 0);
             return p;
         }
 
