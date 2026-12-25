@@ -29,7 +29,7 @@ namespace BrambleSong.Village
         private readonly BandRoadArt road = new BandRoadArt();
         private readonly RhythmBits bits = new RhythmBits();
         private readonly HarmonyTime harmony = new HarmonyTime();
-        private readonly SongLyricLine lyricLine = new SongLyricLine(TextAnchor.MiddleCenter, true);
+        private readonly SongLyricLine lyricLine = new SongLyricLine();
         private readonly Texture2D[] bitPictures = new Texture2D[BitPaths.Length];
         private readonly Texture2D[] noteTextures = new Texture2D[4];
         private readonly double[] seenHit = new double[8];
@@ -583,6 +583,8 @@ namespace BrambleSong.Village
         // ---------- 글 ----------
 
         private const float PlateHeight = 30, ScoreWidth = 150;
+        // 가장 긴 가사(296, tools/fonts/check_text_widths.py)와 양옆 여백. 줄마다 칸 너비가 들썩이지 않게 하나로 정한다.
+        private const float LyricWidth = 324, LyricTwoLines = 40;
 
         private void DrawTexts(BandConcert c, Rect view, float s, double now, bool blind, string title, string score, bool stage)
         {
@@ -608,8 +610,11 @@ namespace BrambleSong.Village
             {
                 float half = view.center.x - left.xMax - 8 * s; // 곡 이름과 점수 사이. 가운데를 지킨다
                 half = Mathf.Min(half, rightEdge - ScoreWidth * s - view.center.x - 8 * s);
-                float h = SongLyricLine.TwoLines(c.Lyrics) ? 34 : 20;
-                lyricLine.Draw(new Rect(view.center.x - half, view.y + 8 * s, half * 2, h * s), c.Lyrics, now);
+                half = Mathf.Min(half, LyricWidth / 2 * s);
+                // 곡 이름·점수와 같은 종이 칸을 깐다: 칸 없이 작은 글만 띄우니 화려한 무대 그림에 묻혀 자막이 없는 줄 알았다(테스트 소감).
+                var box = new Rect(view.center.x - half, view.y + 8 * s, half * 2, (SongLyricLine.TwoLines(c.Lyrics) ? LyricTwoLines : PlateHeight) * s);
+                if (SongLyricLine.Showing(c.Lyrics, now)) Plate(box, s);
+                lyricLine.Draw(box, c.Lyrics, now);
             }
             if (stage && leadText != null)
             {

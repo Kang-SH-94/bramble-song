@@ -597,6 +597,7 @@ namespace BrambleSong.Village
             if (ui == null) return;
             if (player != null) player.Stop();
             var save = Ctx.Save;
+            if (StarterHearts.Give(save.BandFavorites, save.BandHeartsGiven)) Ctx.Commit(); // 새 노래는 처음부터 하트
             ui.Push(new BrambleSong.UI.SongPickerScreen(new BrambleSong.UI.SongPickerSetup
             {
                 Save = save, Favorites = save.BandFavorites, Recents = save.BandRecents, Current = SelectedSong, Difficulty = SelectedDifficulty,
