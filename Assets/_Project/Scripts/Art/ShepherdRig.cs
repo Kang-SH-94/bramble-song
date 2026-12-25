@@ -28,6 +28,7 @@ namespace BrambleSong.Art
         private Vector3[] points;
         private float[] xs, ys;
         private Texture2D texture;
+        private int outfit; // 그림판에 입힌 옷 조합(OutfitTintSprites.WornCombo)
         private Material material;
         private MeshFilter filter;
         private MeshRenderer drawn;
@@ -54,11 +55,12 @@ namespace BrambleSong.Art
             return rig;
         }
 
-        /// <summary>그림이 바뀌었을 수 있을 때(옷장, 남녀) 다시 정한다. 옷 색을 바꾼 목동은 옛 픽셀 그림이라 뼈대를 쉰다.</summary>
+        /// <summary>그림이 바뀌었을 수 있을 때(옷장, 남녀) 다시 정한다. 옷 색이 바뀌었으면 그림판만 새 색으로 갈아 끼운다.</summary>
         public void Use(string key)
         {
             bool sameArt = NewArtRules.UsesShepherdRig(key) && SpriteRegistry.Frame(key, "idle", 0) == NewArtSprites.Find(key + ".idle.0");
             if (sameArt && spriteKey != key) { Clear(); sameArt = Build(key); }
+            else if (sameArt && outfit != OutfitTintSprites.WornCombo) Dress();
             Show(sameArt && drawn != null);
         }
 
@@ -66,7 +68,7 @@ namespace BrambleSong.Art
         {
             bool female = key == ShepherdLookRules.FemaleBase;
             var shader = Shader.Find("Sprites/Default"); // 늘 빌드에 들어가는 셰이더(GraphicsSettings)
-            texture = shader != null ? NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_f" : "NewArt/shepherd_rig_m") : null;
+            texture = shader != null ? LoadArt(female) : null;
             if (texture == null) return false;
             spriteKey = key;
             material = new Material(shader) { mainTexture = texture, color = Color.white };
@@ -90,6 +92,22 @@ namespace BrambleSong.Art
             shownColor = Color.white;
             Draw();
             return true;
+        }
+
+        private Texture2D LoadArt(bool female)
+        {
+            outfit = OutfitTintSprites.WornCombo;
+            return OutfitTintSprites.LoadRig(female ? "NewArt/shepherd_rig_f" : "NewArt/shepherd_rig_m", female, outfit);
+        }
+
+        // 부위 자리는 그대로라 그물은 두고 그림판만 바꾼다
+        private void Dress()
+        {
+            var next = LoadArt(spriteKey == ShepherdLookRules.FemaleBase);
+            if (next == null) return;
+            Destroy(texture);
+            texture = next;
+            material.mainTexture = next;
         }
 
         private Mesh MakeMesh(ShepherdRigView view, bool left)

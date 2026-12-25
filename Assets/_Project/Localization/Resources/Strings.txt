@@ -1619,7 +1619,7 @@ wardrobe.buy	실타래 {0}개로 바꾸기	Dye ({0} Threads)	糸玉{0}個で染�
 wardrobe.wearing	입는 중	Wearing	着用中	穿着中
 wardrobe.owned	가짐	Owned	所持	已有
 wardrobe.part.hat	모자	Hat	帽子	帽子
-wardrobe.part.scarf	목도리 · 모자 띠	Scarf · Hat band	マフラー・帽子のリボン	围巾・帽带
+wardrobe.part.scarf	목도리	Scarf	マフラー	围巾
 wardrobe.part.shirt	웃옷	Shirt	上着	上衣
 wardrobe.color.hat.0	밀짚	Straw	麦わら	草编
 wardrobe.color.hat.1	가죽	Leather	革	皮革

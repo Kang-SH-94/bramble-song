@@ -67,7 +67,7 @@ namespace BrambleSong.Village
                 facingFrames[i] = SpriteRegistry.Frame(look, "walk_down", i);
                 facingFrames[4 + i] = SpriteRegistry.Frame(look, "walk_up", i);
             }
-            if (rig != null) rig.Use(look); // 옷 색을 바꾸면 옛 픽셀 그림이라 뼈대를 쉬고, 기본 옷이면 다시 켠다
+            if (rig != null) rig.Use(look); // 뼈대 그림판도 새 옷 색으로 갈아 끼운다
             lastFrame = -1; // 다음 Animate에서 새 그림으로 바로 바꾼다
             body.sprite = idleFrames[0];
         }
