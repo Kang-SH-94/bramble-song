@@ -280,7 +280,7 @@ namespace BrambleSong.Village
                 var all = new Rect(r.xMax - 6 * s - bw, y, bw, 22 * s);
                 if (VillageGui.Button(all, claimAllText, true))
                 {
-                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0;
+                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0 && Ctx.Save.OwnedOutfitSets.Count == 0;
                     int n = MilestoneRules.ClaimAll(Ctx.Save, out int coins, out int threads);
                     if (n > 0)
                     {
@@ -317,7 +317,7 @@ namespace BrambleSong.Village
                 else if (VillageGui.Button(btn, claimText, mileClaimable[i]))
                 {
                     var d = MilestoneRules.All[i];
-                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0;
+                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0 && Ctx.Save.OwnedOutfitSets.Count == 0;
                     if (MilestoneRules.Claim(Ctx.Save, d.Id))
                     {
                         AudioService.PlaySfx(SoundKeys.Coin);

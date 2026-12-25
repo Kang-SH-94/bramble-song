@@ -20,6 +20,8 @@ namespace BrambleSong
         private const string NaraeAtlasPath = "NewArt/narae_atlas";
         // 마을 집·나무·울타리(1024×512). 마을에서만 함께 나와 한 장으로 그린다.
         private const string VillageAtlasPath = "NewArt/village_atlas";
+        // "별빛 무대" 의상을 입은 목동 낱장(남녀 걷기, 왼쪽 보기 빛, 발밑 그림자).
+        private const string StarAtlasPath = "NewArt/outfit_star_atlas";
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> sprites;
@@ -31,6 +33,10 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<string, Sprite> resolved = new Dictionary<string, Sprite>();
 
+        // 평상복 낱장 → 별빛 무대 낱장
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Dictionary<Sprite, Sprite> starSprites = new Dictionary<Sprite, Sprite>();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -39,6 +45,7 @@ namespace BrambleSong
             textures.Clear();
             hasKey = null;
             resolved.Clear();
+            starSprites.Clear();
         }
 
         /// <summary>새 그림이 있으면 그 Sprite, 아니면 null(옛 그림 표를 본다).</summary>
@@ -46,13 +53,26 @@ namespace BrambleSong
         {
             if (key == null) return null;
             Sprite s;
-            if (resolved.TryGetValue(key, out s)) return s != null && IsShepherd(key) ? Art.OutfitTintSprites.Worn(s) : s;
+            if (resolved.TryGetValue(key, out s)) return s != null && IsShepherd(key) ? Dressed(s) : s;
             if (sprites == null) Build();
             if (hasKey == null) hasKey = k => sprites.ContainsKey(k);
             var k2 = NewArtRules.AtlasKey(key, hasKey);
             if (k2 == null || !sprites.TryGetValue(k2, out s)) s = null;
             resolved[key] = s; // 옷장 색을 입히기 전 그림을 적어 둔다: 옷은 도중에 바뀐다
-            return s != null && IsShepherd(key) ? Art.OutfitTintSprites.Worn(s) : s;
+            return s != null && IsShepherd(key) ? Dressed(s) : s;
+        }
+
+        /// <summary>목동 낱장(그림자·작은 창·뼈대를 끈 걷기)을 입은 옷으로: 의상 세트면 그 옷의 같은 장, 아니면 옷장 색을 칠한 장.</summary>
+        private static Sprite Dressed(Sprite plain)
+        {
+            if (Art.OutfitTintSprites.WornSet != OutfitSet.StarStage) return Art.OutfitTintSprites.Worn(plain);
+            Sprite s;
+            if (starSprites.TryGetValue(plain, out s)) return s;
+            // 의상 묶음은 처음 입을 때만 푼다(안 산 사람은 메모리를 쓰지 않는다)
+            if (starSprites.Count == 0) AddAtlas(StarAtlasPath, OutfitStarAtlasTable.Entries);
+            if (!sprites.TryGetValue(NewArtRules.StarPrefix + plain.name, out s)) s = plain;
+            starSprites[plain] = s; // 이름 합치기는 그림마다 한 번만(작업 규칙 1번)
+            return s;
         }
 
         private static bool IsShepherd(string key) { return key.StartsWith("player", System.StringComparison.Ordinal); }

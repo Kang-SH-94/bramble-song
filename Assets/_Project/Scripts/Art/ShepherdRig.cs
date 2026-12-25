@@ -32,6 +32,7 @@ namespace BrambleSong.Art
         private float[] xs, ys;
         private Texture2D texture;
         private int outfit; // 그림판에 입힌 옷 조합(OutfitTintSprites.WornCombo)
+        private OutfitSet set; // 입은 의상 세트. 세트마다 부위·관절이 달라 그물부터 새로 만든다
         private Material material;
         private MeshFilter filter;
         private MeshRenderer drawn;
@@ -62,7 +63,7 @@ namespace BrambleSong.Art
         public void Use(string key)
         {
             bool sameArt = NewArtRules.UsesShepherdRig(key) && SpriteRegistry.Frame(key, "idle", 0) == NewArtSprites.Find(key + ".idle.0");
-            if (sameArt && spriteKey != key) { Clear(); sameArt = Build(key); }
+            if (sameArt && (spriteKey != key || set != OutfitTintSprites.WornSet)) { Clear(); sameArt = Build(key); }
             else if (sameArt && outfit != OutfitTintSprites.WornCombo) Dress();
             Show(sameArt && drawn != null);
         }
@@ -74,8 +75,9 @@ namespace BrambleSong.Art
             texture = shader != null ? LoadArt(female) : null;
             if (texture == null) return false;
             spriteKey = key;
+            set = OutfitTintSprites.WornSet;
             material = new Material(shader) { mainTexture = texture, color = Color.white };
-            views = ShepherdRigView.Build(female);
+            views = ShepherdRigView.Build(female, set);
             MakeMeshes(views, meshes);
             var go = new GameObject("Rig");
             go.transform.SetParent(body.transform, false);
@@ -92,6 +94,7 @@ namespace BrambleSong.Art
         private Texture2D LoadArt(bool female)
         {
             outfit = OutfitTintSprites.WornCombo;
+            if (OutfitTintSprites.WornSet == OutfitSet.StarStage) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_star_f" : "NewArt/shepherd_rig_star_m");
             return OutfitTintSprites.LoadRig(female ? "NewArt/shepherd_rig_f" : "NewArt/shepherd_rig_m", female, outfit);
         }
 
@@ -164,7 +167,7 @@ namespace BrambleSong.Art
             int i = (int)held;
             if (i > 0 && heldViews[i] == null)
             {
-                heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held);
+                heldViews[i] = ShepherdRigView.BuildHeld(spriteKey == ShepherdLookRules.FemaleBase, held, set);
                 heldMeshes[i] = new Mesh[meshes.Length];
                 MakeMeshes(heldViews[i], heldMeshes[i]);
             }

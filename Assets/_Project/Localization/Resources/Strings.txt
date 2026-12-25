@@ -1724,12 +1724,16 @@ wardrobe.color.shirt.1	청록	Teal	青緑	青绿
 wardrobe.color.shirt.2	자두	Plum	すもも	李紫
 wardrobe.color.shirt.3	주황	Orange	橙	橙色
 wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
-wardrobe.msg.pick	색을 누르면 입혀 봐요. 가진 색은 바로 입어요	Click a color to try it on. Owned colors are worn at once	色を押すと試着します。持っている色はすぐ着ます	点击颜色即可试穿，已有的颜色直接穿上
-wardrobe.msg.try	입어 본 색을 다시 누르면 벗어요	Click a tried color again to take it off	試着中の色をもう一度押すと脱ぎます	再次点击试穿的颜色即可脱下
+wardrobe.part.set	의상 (머리까지 한 벌)	Outfits (hair included)	衣装（髪型もセット）	服装（含发型）
+wardrobe.set.0	평상복	Everyday	ふだん着	日常服
+wardrobe.set.1	별빛 무대	Starlight Stage	星明かりの舞台	星光舞台
+wardrobe.msg.set	의상을 입는 동안은 색이 안 보여요. 색을 누르면 평상복으로 돌아가요	Colors are hidden while in an outfit. Click a color to change back	衣装の間は色が見えません。色を押すとふだん着に戻ります	穿着服装时看不到颜色，点击颜色即可换回日常服
+wardrobe.msg.pick	색이나 의상을 누르면 입혀 봐요. 가진 것은 바로 입어요	Click a color or outfit to try it on. Owned ones are worn at once	色や衣装を押すと試着します。持っているものはすぐ着ます	点击颜色或服装即可试穿，已有的直接穿上
+wardrobe.msg.try	입어 본 것을 다시 누르면 벗어요	Click it again to take it off	試着中のものをもう一度押すと脱ぎます	再次点击试穿的即可脱下
 wardrobe.msg.short	실타래가 {0}개 모자라요	Threads needed: {0} more	糸玉があと{0}個足りません	还差{0}个线团
 wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
 wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
-wardrobe.toast.bought	새 색을 입었어요: {0} (실타래 -{1})	New color on: {0} (-{1} Threads)	新しい色を着ました：{0}（糸玉 -{1}）	换上了新颜色：{0}（线团 -{1}）
+wardrobe.toast.bought	새 옷을 입었어요: {0} (실타래 -{1})	New look on: {0} (-{1} Threads)	新しい服を着ました：{0}（糸玉 -{1}）	换上了新衣服：{0}（线团 -{1}）
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
 village.toast.milestone_all	수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}	Record rewards x{0}: +{1} Mel, +{2} Threads	収集記録の報酬 {0}件：+{1}メル、糸玉 +{2}	收集记录奖励 {0} 项：+{1} 梅尔，线团 +{2}
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色

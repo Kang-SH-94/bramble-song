@@ -11,6 +11,7 @@ namespace BrambleSong.Art
 {
     public static class OutfitTintSprites
     {
+        private const string PortraitStarMale = "NewArt/wardrobe_star_m", PortraitStarFemale = "NewArt/wardrobe_star_f";
         private const string PortraitMale = "NewArt/wardrobe_m", PortraitFemale = "NewArt/wardrobe_f";
         /// <summary>옷장 큰 모습 한 장에 나란히 든 칸 수(눈 뜬 모습, 감은 모습).</summary>
         public const int PortraitFrames = 2;
@@ -40,7 +41,18 @@ namespace BrambleSong.Art
             portraitStamp = -1;
         }
 
-        /// <summary>지금 저장이 입은 옷 조합(0 = 기본 옷). 뼈대가 옷이 바뀌었는지 볼 때도 쓴다.</summary>
+        /// <summary>지금 저장이 입은 의상 세트. 새 화풍 목동에만 그림이 있다.</summary>
+        public static OutfitSet WornSet
+        {
+            get
+            {
+                if (!NewArtRules.ShepherdEnabled) return OutfitSet.None;
+                var root = GameRoot.Instance;
+                return OutfitSetRules.Worn(root != null ? root.Save : null);
+            }
+        }
+
+        /// <summary>지금 저장이 입은 옷 조합(0 = 기본 옷, 의상 세트를 입은 동안도 0). 뼈대가 옷이 바뀌었는지 볼 때도 쓴다.</summary>
         public static int WornCombo
         {
             get
@@ -48,7 +60,7 @@ namespace BrambleSong.Art
                 if (!OutfitTint.Enabled) return 0;
                 var root = GameRoot.Instance;
                 var save = root != null ? root.Save : null;
-                if (save == null || WardrobeRules.IsDefault(save)) return 0;
+                if (save == null || WardrobeRules.IsDefault(save) || WornSet != OutfitSet.None) return 0;
                 return OutfitSprites.Combo(WardrobeRules.Worn(save, OutfitPart.Hat), WardrobeRules.Worn(save, OutfitPart.Scarf), WardrobeRules.Worn(save, OutfitPart.Shirt));
             }
         }
@@ -148,15 +160,15 @@ namespace BrambleSong.Art
         /// <summary>
         /// 옷장 큰 모습(가로로 PortraitFrames칸). 안 가진 색도 입혀 볼 수 있게 색을 따로 받는다. 색이 바뀔 때만 다시 칠한다. 못 만들면 null.
         /// </summary>
-        public static Texture2D Portrait(bool female, int hat, int scarf, int shirt)
+        public static Texture2D Portrait(bool female, int hat, int scarf, int shirt, OutfitSet set)
         {
             if (!OutfitTint.Enabled || !NewArtRules.ShepherdEnabled) return null;
-            int combo = OutfitSprites.Combo(hat, scarf, shirt);
-            int stamp = combo * 2 + (female ? 1 : 0);
+            int combo = set == OutfitSet.None ? OutfitSprites.Combo(hat, scarf, shirt) : 0;
+            int stamp = (combo * OutfitSetRules.Count + (int)set) * 2 + (female ? 1 : 0);
             if (stamp == portraitStamp) return portrait;
             DropPortrait();
             portraitStamp = stamp; // 못 만들어도 매 프레임 다시 하지 않는다
-            var tex = NewArtSprites.LoadReadable(female ? PortraitFemale : PortraitMale);
+            var tex = NewArtSprites.LoadReadable(set == OutfitSet.StarStage ? (female ? PortraitStarFemale : PortraitStarMale) : female ? PortraitFemale : PortraitMale);
             if (tex == null) return null;
             int w = tex.width, h = tex.height;
             var px = tex.GetPixels32();

@@ -100,16 +100,16 @@ namespace BrambleSong.Logic
         private float[] px, py, weight;
         private int[] first, bone;
 
-        public static ShepherdRigView[] Build(bool female)
+        public static ShepherdRigView[] Build(bool female, OutfitSet set = OutfitSet.None)
         {
-            var parts = female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
-            int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
+            var parts = PartsOf(female, set);
+            int height = HeightOf(female, set);
             var views = new ShepherdRigView[Count];
             for (int v = 0; v < Count; v++)
             {
                 var own = new List<ShepherdRigTable.Part>();
                 foreach (var p in parts) if (p.View == v) own.Add(p);
-                views[v] = BuildView(JointsOf(female, v), v, own, height);
+                views[v] = BuildView(JointsOf(female, v, set), v, own, height);
             }
             return views;
         }
@@ -117,12 +117,12 @@ namespace BrambleSong.Logic
         /// <summary>
         /// 악기를 든 그물 셋(옆·앞·뒤). 몸 부위는 같고 악기가 끼어들며, 앞모습에서는 팔뚝을 몸 앞에 한 번 더 그린다(팔은 원래 몸 뒤에 있다).
         /// </summary>
-        public static ShepherdRigView[] BuildHeld(bool female, HeldInstrument held)
+        public static ShepherdRigView[] BuildHeld(bool female, HeldInstrument held, OutfitSet set = OutfitSet.None)
         {
-            var parts = female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
-            int height = female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
+            var parts = PartsOf(female, set);
+            int height = HeightOf(female, set);
             ShepherdRigTable.Part thing = default(ShepherdRigTable.Part), fore1 = thing, fore2 = thing, sideThing = thing;
-            foreach (var p in female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld)
+            foreach (var p in HeldOf(female, set))
             {
                 if (p.Name == "held" && p.View == (int)held) thing = p;
                 if (p.Name == "heldside" && p.View == (int)held) sideThing = p;
@@ -134,7 +134,7 @@ namespace BrambleSong.Logic
             for (int v = 0; v < Count; v++)
             {
                 thing = v == Side && sideThing.Name != null ? sideThing : frontThing; // 건반은 옆에서 본 그림이 따로 있다
-                var j = JointsOf(female, v);
+                var j = JointsOf(female, v, set);
                 var own = new List<ShepherdRigTable.Part>();
                 if (v == Back) own.Add(thing); // 등 뒤에서 보면 악기가 가장 멀다
                 foreach (var p in parts)
@@ -156,6 +156,25 @@ namespace BrambleSong.Logic
             }
             return views;
         }
+        /// <summary>의상·남녀마다 그림판 하나: 부위 표, 드는 악기 표, 그림판 높이.</summary>
+        public static ShepherdRigTable.Part[] PartsOf(bool female, OutfitSet set)
+        {
+            if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemale : ShepherdRigTable.StarMale;
+            return female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
+        }
+
+        public static ShepherdRigTable.Part[] HeldOf(bool female, OutfitSet set)
+        {
+            if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemaleHeld : ShepherdRigTable.StarMaleHeld;
+            return female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld;
+        }
+
+        public static int HeightOf(bool female, OutfitSet set)
+        {
+            if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemaleHeight : ShepherdRigTable.StarMaleHeight;
+            return female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
+        }
+
         /// <summary>팔꿈치 아래로 남겨 두는 원본 팔(칸). 팔뚝 그림의 둥근 팔꿈치가 잘린 자리를 덮는다.</summary>
         private const float ElbowKeep = 4f;
 
@@ -227,7 +246,7 @@ namespace BrambleSong.Logic
         {
             switch (part)
             {
-                case "body":
+                case "body": case "tail": // tail: 다리 뒤에 보이는 옷자락 안감. 옷과 똑같이 휘어야 틈이 안 생긴다
                     float skirt = RigMath.Smooth(j.SkirtFrom, j.SkirtTo, y);
                     float scarf = j.ScarfFrom > 0f ? RigMath.Smooth(j.ScarfFrom, j.ScarfFrom + 26f, x) * RigMath.Smooth(338f, 352f, y) * RigMath.Smooth(402f, 392f, y) : 0f;
                     m[(int)RigBone.Torso] = (1f - skirt) * (1f - scarf); m[(int)RigBone.Skirt] = skirt; m[(int)RigBone.Scarf] = scarf * (1f - skirt);
@@ -237,6 +256,7 @@ namespace BrambleSong.Logic
                     float a = RigMath.Smooth(300f, 345f, y) * on, b = RigMath.Smooth(365f, 410f, y) * on, c = RigMath.Smooth(455f, 490f, y) * on;
                     m[(int)RigBone.Head] = 1f - a; m[(int)RigBone.Braid0] = a - b; m[(int)RigBone.Braid1] = b - c; m[(int)RigBone.Braid2] = c;
                     return;
+                case "cape": m[(int)RigBone.Torso] = 1f; return; // 팔 위를 덮는 어깨 망토
                 case "lid": m[(int)RigBone.Head] = 1f; return;
                 case "pack": m[(int)RigBone.Pack] = 1f; return;
                 case "arm": case "al": Joint(m, RigBone.Arm1, RigMath.Smooth(j.Elbow1.Y - 30f, j.Elbow1.Y + 30f, y)); return;
@@ -284,8 +304,9 @@ namespace BrambleSong.Logic
 
         private static RigPoint P(float x, float y) { return new RigPoint(x, y); }
 
-        public static RigJoints JointsOf(bool female, int view)
+        public static RigJoints JointsOf(bool female, int view, OutfitSet set = OutfitSet.None)
         {
+            if (set == OutfitSet.StarStage) return ShepherdRigStarSpec.JointsOf(female, view);
             if (female)
                 switch (view)
                 {
