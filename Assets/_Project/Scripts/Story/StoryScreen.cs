@@ -1,6 +1,6 @@
 // 역할: 이야기 장면 창. 짧은 글을 한 장씩 넘겨 보여 준다(새로 시작할 때의 도입, 전설의 라비와 친구가 된 뒤의 엔딩).
 // 붙이는 곳: 없음 (메뉴 화면). TitleScreen이 도입을, StoryDirector가 엔딩을 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 확인 키·클릭 = 다음 장, 마지막 장에서 닫기. Esc = 남은 장을 건너뛰고 닫기.
+// 조작: 확인 키·클릭 = 다음 장, 마지막 장에서 닫기. Esc나 안내 칸을 꾹 누르기 = 남은 장을 건너뛰고 닫기.
 // 글 높이는 CalcHeight로 재서 창 높이를 정한다(작업 규칙 2번: 길이가 바뀌는 글은 칸 높이를 고정하지 않는다).
 // 본문은 번역표에서 문장마다 줄을 나눠 두고(\n), 그리는 공용 함수(TextWrap)가 낱말·금칙 규칙으로 더 나눈다.
 using System.Collections.Generic;
@@ -21,7 +21,8 @@ namespace BrambleSong.Story
         private readonly List<string> pageKeys;
         private readonly string lastButtonKey;
         private int page;
-        private string title, body, pageLabel, buttonText, keyConfirm, actConfirm, keyCancel, actSkip;
+        private string title, body, pageLabel, buttonText, keyConfirm, actConfirm;
+        private readonly SkipHoldKey skip = new SkipHoldKey();
         private UiRect panel;
         private readonly UiRect[] rects = new UiRect[1];
         private int forW = -1, forH = -1, forPage = -1;
@@ -47,8 +48,7 @@ namespace BrambleSong.Story
             buttonText = Loc.Get(page < pageKeys.Count - 1 ? "story.next" : lastButtonKey);
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             actConfirm = Loc.Get("action.confirm");
-            keyCancel = GameInput.KeyLabel(GameInput.Cancel);
-            actSkip = Loc.Get("story.skip");
+            skip.Refresh();
         }
 
         public override UiRect ItemRect(int index)
@@ -91,12 +91,22 @@ namespace BrambleSong.Story
             Root.Pop(this);
         }
 
-        // Esc: 남은 장을 건너뛰고 닫는다(다시 뜨지 않는다).
-        protected override void Back()
+        public override void Tick()
         {
-            UiAudio.Play(UiSfx.Back);
-            Root.Pop(this);
+            // 꾹 누르기가 다 차면 남은 장을 건너뛰고 닫는다(다시 뜨지 않는다).
+            if (skip.Tick())
+            {
+                UiAudio.Play(UiSfx.Back);
+                Root.Pop(this);
+                return;
+            }
+            base.Tick();
         }
+
+        // 한 번 누른 Esc로는 닫지 않는다(실수로 넘기지 않게, 꾹 눌러야 한다).
+        protected override void Back() { }
+
+        protected override bool OnMouseClickOutside(Vector2 logical) { return skip.Press(logical); }
 
         public override void Draw()
         {
@@ -109,10 +119,10 @@ namespace BrambleSong.Story
             MenuDraw.Item(rects[0], buttonText, Selected == 0, true, TextAnchor.MiddleCenter);
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);
             // KeyHint·KeyHintWidth는 뒤 칸 사이 여백까지 셈한다.
-            int total = MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyCancel, actSkip);
+            int total = MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + skip.Width;
             int x = bar.X + (bar.W - total) / 2;
             x = MenuDraw.KeyHint(x, bar.Y, keyConfirm, actConfirm);
-            MenuDraw.KeyHint(x, bar.Y, keyCancel, actSkip);
+            skip.Draw(x, bar.Y);
         }
     }
 }

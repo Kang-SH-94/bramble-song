@@ -1015,7 +1015,7 @@ story.title	첫 자장가	The First Lullaby	はじまりの子守歌	最初的�
 story.next	다음	Next	次へ	下一页
 story.begin	시작하기	Begin	はじめる	开始
 story.continue	이어서 하기	Keep playing	つづける	继续游戏
-story.skip	건너뛰기	Skip	スキップ	跳过
+story.skip	꾹 눌러 건너뛰기	Hold to skip	長押しでスキップ	按住跳过
 story.intro.0	아주 옛날, 세상은 한 곡의 자장가로 잠들고 깨어났어요.\n사람들은 그 노래를 "첫 자장가"라고 불렀어요.	Long ago, the world fell asleep and awoke to a single lullaby.\nPeople called it "the First Lullaby."	むかしむかし、世界はひとつの子守歌で眠り、目覚めていました。\n人々はその歌を「はじまりの子守歌」と呼びました。	很久以前，世界随着一首摇篮曲入睡、醒来。\n人们称它为“最初的摇篮曲”。
 story.intro.1	노래의 조각들은 숲과 샘, 늪과 동굴에 스며들어 모습을 얻었어요.\n그들이 바로 라비예요.\n사람들은 라비에게 연주를 들려주며 함께 살았어요.	Pieces of the song seeped into forests, springs, swamps and caves, and took shape.\nThese were the Labi.\nPeople lived beside them and played music for them.	歌のかけらは森や泉、沼や洞窟にしみこみ、姿を得ました。\nそれがラビです。\n人々はラビに演奏を聴かせ、ともに暮らしていました。	歌的碎片渗入森林、泉边、沼泽和洞窟，化成了形体。\n它们就是拉比。\n人们为拉比演奏，与它们一起生活。
 story.intro.2	그런데 언제부턴가 노래가 흩어지기 시작했어요.\n노래를 잃은 라비는 불안해져 사나워졌고, 사람들은 하나둘 마을을 떠났어요.\n라비의 노래를 기록하던 마을 연구소도 불이 꺼졌어요.	But one day the song began to scatter.\nLabi who lost their song grew uneasy and fierce, and one by one, people left the village.\nEven the little lab that recorded Labi songs went dark.	ところがいつからか、歌が散りはじめました。\n歌を失ったラビは不安になって荒ぶり、人々はひとり、またひとりと村を去りました。\nラビの歌を記録していた村の研究所も、明かりが消えました。	可不知从何时起，歌开始散落。\n失去歌声的拉比变得不安而凶猛，人们一个接一个离开了村子。\n记录拉比歌声的村研究所也熄了灯。
