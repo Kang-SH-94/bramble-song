@@ -17,12 +17,15 @@ namespace BrambleSong.Localization
         private static readonly Font[] cache = new Font[3];
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Font[] roundCache = new Font[3];
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Font[] titleCache = new Font[3];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             for (int i = 0; i < cache.Length; i++) cache[i] = null;
             for (int i = 0; i < roundCache.Length; i++) roundCache[i] = null;
+            for (int i = 0; i < titleCache.Length; i++) titleCache[i] = null;
         }
 
         private static int SlotFor(Language language)
@@ -65,6 +68,19 @@ namespace BrambleSong.Localization
         }
 
         public static Font RoundCurrent { get { return RoundFor(Loc.Current); } }
+
+        private static readonly string[] titleFileNames = { "Fonts/TitleFont-ko", "Fonts/TitleFont-ja", "Fonts/TitleFont-zh" };
+
+        /// <summary>메인 화면 메뉴 글꼴(로고와 같은 명조). 메뉴 글자만 남긴 글꼴이라(tools/fonts/build_title_fonts.py) 다른 글에는 쓰지 않는다. 없으면 본문 글꼴.</summary>
+        public static Font TitleCurrent
+        {
+            get
+            {
+                int slot = SlotFor(Loc.Current);
+                if (titleCache[slot] == null) titleCache[slot] = Resources.Load<Font>(titleFileNames[slot]);
+                return titleCache[slot] != null ? titleCache[slot] : Current;
+            }
+        }
 
         /// <summary>UI Toolkit 화면에 쓰는 글꼴 지정값.</summary>
         public static StyleFontDefinition DefinitionFor(Language language)
