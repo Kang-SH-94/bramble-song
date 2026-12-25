@@ -1,8 +1,8 @@
 // 역할: 플레이 일지(PlayJournal)에 "저절로 보이는 것"을 적는다: 누른 키(행동 이름 + 지금 키), 이동 방향 바뀜, 화면 바뀜,
 //       멈춤/이어서, 창 포커스, 멜·날짜 바뀜, 재료·건물 단계·악기·악기 등급·동료 칸 바뀜(재화 개편 때 무엇을 사고 지었는지 몰랐다), Console(콘솔)의 경고·오류, 판 시작 정보(버전·해상도·언어·저장 상태).
-// 붙이는 곳: 없음. Play를 누르면 스스로 만들어진다(DontDestroyOnLoad). 에디터·개발 빌드에서만 있다(출시 빌드에는 이 클래스가 없다).
+// 붙이는 곳: 없음. Play를 누르면 스스로 만들어진다(DontDestroyOnLoad). 테스터 버전(TesterMode)에서만 있다(출시 빌드에는 이 클래스가 없다).
 // 성능: Update는 행동 목록(미리 만든 배열)을 훑으며 눌림만 본다. 새 메모리는 실제로 무언가 바뀐 프레임에만 쓴다(작업 규칙 1번).
-#if UNITY_EDITOR || DEBUG
+#if UNITY_EDITOR || LABI_TESTER
 using System;
 using BrambleSong.Controls;
 using BrambleSong.Logic;
@@ -26,7 +26,7 @@ namespace BrambleSong
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
-            if (instance != null) return;
+            if (instance != null || !TesterMode.On) return;
             var go = new GameObject("PlayJournalRecorder");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<PlayJournalRecorder>();
@@ -77,7 +77,7 @@ namespace BrambleSong
 #if UNITY_EDITOR
             PlayJournal.Write("시작", "에디터 Play");
 #else
-            PlayJournal.Write("시작", "개발 빌드");
+            PlayJournal.Write("시작", "공유용 빌드");
 #endif
         }
 

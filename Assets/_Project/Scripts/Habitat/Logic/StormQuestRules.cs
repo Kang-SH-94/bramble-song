@@ -283,6 +283,7 @@ namespace BrambleSong.Logic
 
         // ---------- 시험 키 ----------
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험 키(마을 F9): 진행을 지우고 소소가 소문을 말할 레벨까지 올린다. 테이밍한 라비와 열린 곡은 그대로 둔다.</summary>
         public static void RestartForTest(SaveData save)
         {
@@ -295,7 +296,9 @@ namespace BrambleSong.Logic
             int exp = ShepherdLevelRules.TotalFor(MinLevel);
             if (save.ShepherdExp < exp) save.ShepherdExp = exp;
         }
+#endif
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험 키(서식지 F9): 소문·깃털·방울을 모두 채우고 오늘 이 서식지에 폭풍이 오게 한다. 폭풍 자리는 부르는 쪽이 정한다.</summary>
         public static void ReadyForTest(SaveData save)
         {
@@ -306,5 +309,6 @@ namespace BrambleSong.Logic
             save.StormFirstDay = save.Day;
             save.StormTriedDay = 0;
         }
+#endif
     }
 }

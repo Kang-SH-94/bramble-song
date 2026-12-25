@@ -560,7 +560,7 @@ namespace BrambleSong.Audio
         }
 
         /// <summary>
-        /// 시험용 노래 테스트 화면(타이틀 메뉴, 에디터·개발 빌드 전용)은 일시정지 중에 달래기 곡을 튼다.
+        /// 시험용 노래 테스트 화면(타이틀 메뉴, 테스터 버전 전용)은 일시정지 중에 달래기 곡을 튼다.
         /// 그동안 달래기 반주·어울림 겹·준비 박 소리가 일시정지(AudioListener.pause)에 멈추지 않게 한다. 닫을 때 false로 되돌린다.
         /// </summary>
         public static void SetCalmPlaysWhilePaused(bool on)

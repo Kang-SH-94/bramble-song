@@ -263,7 +263,7 @@ namespace BrambleSong.Village
         public static bool Button(Rect r, string label, bool enabled = true, bool selected = false, string iconKey = null)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
-            HudZones.CheckInside(r, label); // 에디터·개발 빌드: 창 밖으로 나간 버튼을 일지에 적는다
+            HudZones.CheckInside(r, label); // 테스터 버전: 창 밖으로 나간 버튼을 일지에 적는다
             if (Event.current.type == EventType.Repaint)
             {
                 var look = !enabled ? UiPart.ButtonLock : selected ? UiPart.ButtonOn : hover ? UiPart.ButtonHover : UiPart.Button;

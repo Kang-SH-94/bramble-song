@@ -707,7 +707,7 @@ dev.bandtest.menu	공연 테스트	Concert Test	公演テスト	演出测试
 dev.bandtest.sub	박자를 바로 쳐 보기	Jump into the beat	すぐに演奏する	马上打节拍
 dev.bandtest.pick	고르기·바꾸기	Pick / change	選ぶ・変える	选择・更改
 dev.bandtest.choose	켜기·시작	Toggle / start	切替・開始	切换・开始
-dev.bandtest.difficulty	난이도	Difficulty	難易度	难度
+find.difficulty	난이도	Difficulty	難易度	难度
 dev.bandtest.keys	키 수	Keys	キー数	键数
 dev.bandtest.lineup	편성	Lineup	編成	编制
 dev.bandtest.speed	노트 속도	Note speed	ノーツの速さ	音符速度
@@ -718,7 +718,7 @@ dev.bandtest.song	곡	Song	曲	曲目
 dev.bandtest.helpers	도움과 도전	Help & challenges	補助とチャレンジ	辅助与挑战
 dev.bandtest.empty	비어 있음	Empty	空き	空
 dev.bandtest.combos	합주 보너스	Ensemble bonus	合奏ボーナス	合奏加成
-dev.bandtest.no_combo	없음	None	なし	无
+find.no_combo	없음	None	なし	无
 calm.ready_help	라비 정보를 확인하고 준비되면 시작해요. Esc 그만두기	Check the Labi, then start when ready. Esc to stop	ラビの情報を見て、準備ができたら始めます。Escでやめる	看看拉比信息，准备好就开始。Esc停止
 calm.press_start	눌러서 시작	Press to start	押して開始	按下开始
 village.board.name	의뢰 게시판	Request Board	依頼の掲示板	委托告示板

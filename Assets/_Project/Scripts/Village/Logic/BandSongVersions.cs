@@ -173,11 +173,13 @@ namespace BrambleSong.Logic
             if (open < 2) result.Clear();
         }
 
+#if UNITY_EDITOR || LABI_TESTER
         /// <summary>시험용 저장(공연 테스트 메뉴)에서 모든 버전을 연다. 안 그러면 테스트에서 고른 버전이 잠겨 시작되지 않는다.</summary>
         public static void OpenAllForTest(SaveData save)
         {
             foreach (var v in Ready) OpenAll(save, v.Base, v.Language, true, Ready);
         }
+#endif
 
         private static BandSongVersionState Add(SaveData save, BandSongId root)
         {

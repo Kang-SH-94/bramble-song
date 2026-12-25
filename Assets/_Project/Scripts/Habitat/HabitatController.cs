@@ -1741,7 +1741,7 @@ namespace BrambleSong
         /// <summary>
         /// 흔적 끝 덤불에 우두머리가 나올지 정한다. 조건이 모자라면 보통 라비가 숨고, 덤불 위에 모자란 조건 하나를 띄운다.
         /// </summary>
-        // 시험용(F10): 우두머리 출현 조건 무시. 에디터·개발 빌드의 시험 키로만 켠다.
+        // 시험용(F10): 우두머리 출현 조건 무시. 테스터 버전의 시험 키로만 켠다.
         private bool devBossAnyway;
 
         /// <summary>시험용(F11): 켜 두면 다음에 들어가는 보통 구역(1·3구역)에 별똥별이 꼭 떨어진다. 구역을 옮기면 화면을 새로 만들어 static에 둔다.</summary>
@@ -3827,16 +3827,16 @@ namespace BrambleSong
         }
 
         /// <summary>
-        /// 시험용 키(에디터와 개발 빌드에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
+        /// 시험용 키(테스터 버전 TesterMode에서만). F1 숨은 괴물 덤불로 순간이동, F2 멜 +50·재료 +5,
         /// F3 지금 달래기 바로 성공, F4 사나운 괴물 바로 나오기, F5 지금 사나운 괴물 지치게 하기,
         /// F6 다음 흔적(흔적 길) 앞으로 순간이동, F7 악보 곡 모두 알기, F8 다음 구역 출구 앞으로 순간이동, F9 폭풍 부르기, F10 우두머리 조건 무시, F11 별똥별, F12 루미.
         /// 출시 빌드에는 들어가지 않는다.
         /// </summary>
         private void DevKeys()
         {
-#if UNITY_EDITOR || DEBUG // DEVELOPMENT_BUILD는 Unity 6.7에서 폐기(UAC0009). DEBUG는 에디터·개발 빌드에서만 켜진다
+#if UNITY_EDITOR || LABI_TESTER
             var k = UnityEngine.InputSystem.Keyboard.current;
-            if (k == null) return;
+            if (k == null || !TesterMode.On) return;
             if (k.f1Key.wasPressedThisFrame && Phase == HabitatPhase.Explore)
             {
                 var t = HiddenTarget();

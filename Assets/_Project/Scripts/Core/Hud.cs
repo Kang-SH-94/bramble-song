@@ -161,7 +161,7 @@ namespace BrambleSong
             r = UiSkin.Snapped(r); // 소수 배율에서 글이 반 픽셀에 놓여 획이 뭉개지지 않게
             // 줄바꿈 글은 낱말·금칙 규칙으로 미리 나눈다(TextWrap 설명 참고).
             style.Draw(r, Content(TextWrap.For(text, style, r.width)), false, false, false, false);
-            HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
+            HudZones.CheckText(r, text, style); // 테스터 버전: 창 밖으로 나간 글을 일지에 적는다
         }
 
         public static void Label(Rect r, string text)

@@ -1,7 +1,9 @@
-// 역할: 친구에게 테스트를 부탁할 "공유용 빌드"(Windows 개발 빌드)를 만든다. 개발 빌드라 시험 키와 플레이 일지(PlayJournal·CalmPlay·BandPlay)가 켜진다.
-//       빌드 폴더에 "로그 보내기.bat"(저장 폴더의 일지·로그·저장을 바탕화면에 zip 하나로 묶음), "읽어 주세요.txt"(친구용 안내),
+// 역할: Windows 빌드 두 가지를 만든다.
+//   공유용: 친구에게 테스트를 부탁할 개발 빌드. 테스터 버전 표시(LABI_TESTER)를 켜서 시험용 키, 테스트 메뉴, 플레이 일지(PlayJournal·CalmPlay·BandPlay)가 들어간다.
+//   출시용: 테스터용 기능과 아래 안내 파일이 하나도 안 들어간다(TesterMode).
+// 공유용 빌드 폴더에는 "로그 보내기.bat"(저장 폴더의 일지·로그·저장을 바탕화면에 zip 하나로 묶음), "읽어 주세요.txt"(친구용 안내),
 //       "테스터용 추가 조작.txt"(시험용 키 표)를 같이 넣는다. 시험용 키를 바꾸면 TesterKeys 글도 고친다(TesterKeyGuideTests가 빠진 키를 잡는다).
-// 붙이는 곳: 없음. 메뉴 "Bramble Song → 공유용 빌드 만들기", 또는 명령줄:
+// 붙이는 곳: 없음. 메뉴 "Bramble Song → 공유용 빌드 만들기 / 출시용 빌드 만들기", 또는 명령줄(공유용):
 //   Unity.exe -batchmode -projectPath <저장소> -executeMethod BrambleSong.EditorTools.ShareBuild.BuildFromCommandLine -shareBuildOut <폴더> -logFile <파일>
 //   -quit은 붙이지 않는다: 에디터가 스스로 도는 그림·소리·시작 씬 만들기(delayCall)를 먼저 끝내게 기다린 뒤 빌드하고, 끝나면 스스로 닫는다.
 // 결과물은 저장소 밖(기본: 저장소 옆 Builds 폴더)에 만든다. 저장소 안에 두면 변경 목록·용량을 어지럽힌다.
@@ -24,22 +26,27 @@ namespace BrambleSong.EditorTools
         // 왜 기다리나: 명령줄로 열면 그림·소리 결과물 만들기가 delayCall(다음 에디터 차례)로 돈다. 그보다 먼저 빌드하면 옛 결과물이 들어간다.
         private const double CommandLineWaitSeconds = 10.0;
 
-        [MenuItem("Bramble Song/공유용 빌드 만들기 (Windows 개발 빌드)")]
-        private static void BuildFromMenu()
+        [MenuItem("Bramble Song/공유용 빌드 만들기 (테스터용 기능 켜짐)")]
+        private static void BuildFromMenu() { BuildFromMenu(true); }
+
+        [MenuItem("Bramble Song/출시용 빌드 만들기 (테스터용 기능 없음)")]
+        private static void BuildReleaseFromMenu() { BuildFromMenu(false); }
+
+        private static void BuildFromMenu(bool tester)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("[공유용 빌드] Play를 멈춘 뒤 다시 눌러 주세요.");
+                Debug.LogWarning("[빌드] Play를 멈춘 뒤 다시 눌러 주세요.");
                 return;
             }
-            string outDir = DefaultOutputFolder();
-            if (Build(outDir)) EditorUtility.RevealInFinder(Path.Combine(outDir, ExeName));
+            string outDir = DefaultOutputFolder(tester);
+            if (Build(outDir, tester)) EditorUtility.RevealInFinder(Path.Combine(outDir, ExeName));
         }
 
         /// <summary>명령줄 입구. 결과물 만들기가 끝날 때까지 기다린 뒤 빌드하고, 성공 0·실패 1로 에디터를 닫는다.</summary>
         public static void BuildFromCommandLine()
         {
-            string outDir = ArgAfter("-shareBuildOut") ?? DefaultOutputFolder();
+            string outDir = ArgAfter("-shareBuildOut") ?? DefaultOutputFolder(true);
             double start = EditorApplication.timeSinceStartup;
             EditorApplication.CallbackFunction tick = null;
             tick = () =>
@@ -48,21 +55,22 @@ namespace BrambleSong.EditorTools
                 if (EditorApplication.timeSinceStartup - start < CommandLineWaitSeconds) return;
                 EditorApplication.update -= tick;
                 int code = 1;
-                try { code = Build(outDir) ? 0 : 1; }
+                try { code = Build(outDir, true) ? 0 : 1; }
                 catch (Exception e) { Debug.LogError("[공유용 빌드] " + e); }
                 EditorApplication.Exit(code);
             };
             EditorApplication.update += tick;
         }
 
-        /// <summary>outDir에 Windows 64비트 개발 빌드와 친구용 파일 두 개를 만든다. 성공하면 true.</summary>
-        public static bool Build(string outDir)
+        /// <summary>outDir에 Windows 64비트 빌드를 만든다. tester면 테스터용 기능을 켠 개발 빌드 + 친구용 파일, 아니면 출시용. 성공하면 true.</summary>
+        public static bool Build(string outDir, bool tester)
         {
+            string tag = tester ? "[공유용 빌드] " : "[출시용 빌드] ";
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) scenes = new[] { BootSceneSetup.Path }; // 갓 받은 PC: Build Settings가 비어 있어도 시작 씬으로 빌드
             if (!File.Exists(scenes[0]))
             {
-                Debug.LogError("[공유용 빌드] 시작 씬이 없어요: " + scenes[0] + " (메뉴 Bramble Song → 시작 씬 다시 만들기)");
+                Debug.LogError(tag + "시작 씬이 없어요: " + scenes[0] + " (메뉴 Bramble Song → 시작 씬 다시 만들기)");
                 return false;
             }
 
@@ -75,23 +83,30 @@ namespace BrambleSong.EditorTools
                 scenes = scenes,
                 locationPathName = Path.Combine(outDir, ExeName),
                 target = BuildTarget.StandaloneWindows64,
-                // 개발 빌드: 시험 키(F5 등)와 플레이 일지가 켜진다. 프로파일러 연결·디버거 대기는 켜지 않는다(친구 PC에서 느려지지 않게).
-                options = BuildOptions.Development,
+                // 공유용은 개발 빌드(오류 내용을 자세히 남긴다). 프로파일러 연결·디버거 대기는 켜지 않는다(친구 PC에서 느려지지 않게).
+                options = tester ? BuildOptions.Development : BuildOptions.None,
+                // 테스터용 코드는 이 표시가 있을 때만 컴파일된다. 이 빌드에만 붙고 프로젝트 설정은 안 바뀐다.
+                extraScriptingDefines = tester ? new[] { TesterSwitch.Define } : new string[0],
             };
             // 왜 되돌리나: 빌드하는 동안 URP가 셰이더 거르기 값(URP2D_Pipeline 등)과 프로젝트 설정을 고쳐 써서
             // 빌드만 했는데 GitHub Desktop 변경 목록에 설정 파일이 뜬다(작업 규칙 4번). 빌드 전 내용을 들고 있다가 끝나면 되돌린다.
             var before = SnapshotSettings();
             BuildReport report;
+            TesterSwitch.BuildingTester = tester;
             try { report = BuildPipeline.BuildPlayer(options); }
-            finally { RestoreSettings(before); }
+            finally
+            {
+                TesterSwitch.BuildingTester = false;
+                RestoreSettings(before);
+            }
             if (report.summary.result != BuildResult.Succeeded)
             {
-                Debug.LogError("[공유용 빌드] 실패: " + report.summary.result + ", 오류 " + report.summary.totalErrors + "개");
+                Debug.LogError(tag + "실패: " + report.summary.result + ", 오류 " + report.summary.totalErrors + "개");
                 return false;
             }
 
-            WriteSideFiles(outDir);
-            Debug.Log("[공유용 빌드] 끝: " + outDir + " (" + (FolderBytes(outDir) / (1024 * 1024)) + "MB)");
+            if (tester) WriteSideFiles(outDir);
+            Debug.Log(tag + "끝: " + outDir + " (" + (FolderBytes(outDir) / (1024 * 1024)) + "MB)");
             return true;
         }
 
@@ -119,7 +134,7 @@ namespace BrambleSong.EditorTools
             }
             if (restored > 0)
             {
-                Debug.Log("[공유용 빌드] 빌드가 고쳐 쓴 설정 파일 " + restored + "개를 빌드 전 내용으로 되돌렸어요.");
+                Debug.Log("[빌드] 빌드가 고쳐 쓴 설정 파일 " + restored + "개를 빌드 전 내용으로 되돌렸어요.");
                 if (!Application.isBatchMode) AssetDatabase.Refresh();
             }
         }
@@ -247,12 +262,12 @@ namespace BrambleSong.EditorTools
 "\"노래 테스트\"  라비마다 테이밍 노래를 골라 쳐 보기\n" +
 "\"공연 테스트\"  모든 공연곡을 골라 쳐 보기 (저장에 안 남아요)\n";
 
-        private static string DefaultOutputFolder()
+        private static string DefaultOutputFolder(bool tester)
         {
             // 저장소 옆 Builds\LabiHarmony-날짜 (저장소 밖이라 git에 안 잡힌다)
             string repo = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             string parent = Path.GetDirectoryName(repo) ?? repo;
-            return Path.Combine(parent, "Builds", "LabiHarmony-" + DateTime.Now.ToString("yyyyMMdd-HHmm"));
+            return Path.Combine(parent, "Builds", (tester ? "LabiHarmony-" : "LabiHarmony-release-") + DateTime.Now.ToString("yyyyMMdd-HHmm"));
         }
 
         private static string ArgAfter(string name)

@@ -4,6 +4,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
+    <!-- 테스터용 규칙(TesterRules 등)도 검사한다 -->
+    <DefineConstants>$(DefineConstants);LABI_TESTER</DefineConstants>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

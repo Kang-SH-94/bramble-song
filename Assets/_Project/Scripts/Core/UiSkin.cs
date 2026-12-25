@@ -577,7 +577,7 @@ namespace BrambleSong
             r = Snapped(r);
             style.Draw(r, Hud.Content(TextWrap.For(text, style, r.width)), false, false, false, false); // 줄바꿈 글은 미리 나눈다
             style.normal.textColor = old;
-            HudZones.CheckText(r, text, style); // 에디터·개발 빌드: 창 밖으로 나간 글을 일지에 적는다
+            HudZones.CheckText(r, text, style); // 테스터 버전: 창 밖으로 나간 글을 일지에 적는다
         }
 
         /// <summary>글 둘레에 어두운 선을 둘러 그린다(밝은 배경 위 제목이 묻히지 않게). 8방향 1픽셀.</summary>
