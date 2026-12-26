@@ -1,5 +1,5 @@
 // 역할: 가상 플레이테스트 실행기. 맵 끼임 검사 + 성향별 여러 판 시뮬레이션 → 보고서(마크다운).
-// 쓰는 법: dotnet run -c Release --project tools/PlaySim -- [--days 30] [--runs 40] [--weight 2] [--ranchwork real|model] [--no-ranchwork] [--skip-tutorial] [--out 파일]
+// 쓰는 법: dotnet run -c Release --project tools/PlaySim -- [--days 30] [--runs 40] [--weight 2] [--ranchwork real|model] [--no-ranchwork] [--skip-tutorial] [--skill(손 솜씨별 테이밍·공연 점수만)] [--out 파일]
 using System;
 using System.IO;
 using System.Text;
@@ -21,6 +21,7 @@ static class Program
                 case "--no-news": Report.UseNews = false; break;
                 case "--no-meeting": Report.UseMeeting = false; break;
                 case "--skip-tutorial": tutorial = false; break;
+                case "--skill": { var t = new StringBuilder(); Skill.Table(t); Console.Write(t); return 0; }
                 case "--daily": daily = true; break;
                 case "--out": outPath = args[++i]; break;
                 case "--harp1": Report.HarpAtWorkshop1 = true; break;
