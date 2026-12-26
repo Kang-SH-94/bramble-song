@@ -123,11 +123,13 @@ namespace BrambleSong.Village
         private readonly RanchMeadowView meadow = new RanchMeadowView();
         private int meadowStamp = int.MinValue;
 
-        public override bool FullScreen { get { return SceneOn; } }
+        public override bool FullScreen { get { return SceneOn || ExpandOn; } }
+        protected override BuildingSection Expanding { get { return Ctx.Save.LevelOf(BuildingId.Ranch) <= 0 || Tab == TabBuilding ? building : null; } }
+        protected override int JobsTab { get { return Ctx.Save.LevelOf(BuildingId.Ranch) > 0 ? TabWork : -1; } }
 
         public override bool StepBack()
         {
-            if (!SceneOn) return false;
+            if (!SceneOn) return base.StepBack();
             if (Tab == TabLabi) return meadow.StepBack();
             SelectTab(TabLabi);
             version++; // 일 맡기기에서 바꾼 것(맡은 라비)이 풀밭 이름표에 바로 나오게
@@ -136,7 +138,7 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            if (!SceneOn || ExpandOn) { base.Draw(area, out closeRequested); return; }
             closeRequested = false;
             // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 목장이 눌리지 않게 한다.
             var ui = BrambleSong.UI.UiRoot.Instance;
@@ -238,7 +240,9 @@ namespace BrambleSong.Village
                 bool happy = SerenadeRules.IsHappy(save, spec, areas);
                 var produce = spec != null ? RanchProduceRules.Of(m, spec, happy, save.Day) : default(RanchProduce);
                 string mood = MoodText(save, spec, happy, areas);
-                rowTexts.Add(VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""));
+                // 새끼는 언제 다 크는지가 가장 궁금하다: 기분 글 자리에 남은 밤을 적는다.
+                if (LabiGrowthRules.IsKid(m)) mood = KidText(m);
+                rowTexts.Add(VillageText.LabiName(m));
                 hpTexts.Add(m.Hp.ToString());
                 attackTexts.Add(m.Attack.ToString());
                 speedTexts.Add(m.Speed.ToString());
@@ -295,8 +299,14 @@ namespace BrambleSong.Village
                 return VillageText.Get("village.ranch.happy_song", "연주를 듣고 기분 좋음");
             if (happy) return VillageText.Get("village.ranch.happy", "기분 좋음");
             if (spec == null || spec.FavoriteArea == RanchArea.None) return "";
-            return VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
+            return VillageText.Format("village.ranch.wants", "{0} 쉼터를 좋아해요(목장 {1}레벨)",
                 HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
+        }
+
+        /// <summary>새끼가 다 크기까지 남은 밤.</summary>
+        internal static string KidText(MonsterInstance m)
+        {
+            return VillageText.Format("village.ranch.growing", "새끼 · {0}밤 뒤 다 커요", LabiGrowthRules.NightsLeft(m));
         }
 
         /// <summary>레벨이 올라 좋아진 것: "체력 +2 · 힘 +1".</summary>
@@ -394,10 +404,11 @@ namespace BrambleSong.Village
 
                 // 오늘 서식지에서 쓰러진 괴물은 그날은 쉰다(동료로 못 고른다). 이미 동료였다면 빼기만 할 수 있다.
                 bool downed = Ctx.Root.Day.DownedToday.Contains(m.Id);
-                string companionLabel = downed && !isCompanion ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
+                bool kid = LabiGrowthRules.IsKid(m);
+                string companionLabel = kid ? VillageText.Get("village.ranch.companion_kid", "자라는 중") : downed && !isCompanion ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
                     : isCompanion ? VillageText.Get("village.ranch.companion_on", "함께 가요") : VillageText.Get("village.ranch.companion_off", "동료로");
                 // 버튼 너비는 네 언어 중 가장 긴 글에 맞춘다 (tools/fonts/check_text_widths.py의 마을 버튼 표와 같이 고친다).
-                if (VillageGui.Button(new Rect(bx, card.y + 5 * s, 96 * s, 20 * s), companionLabel, !downed || isCompanion, isCompanion))
+                if (VillageGui.Button(new Rect(bx, card.y + 5 * s, 96 * s, 20 * s), companionLabel, (!downed && !kid) || isCompanion, isCompanion))
                     ToggleCompanion(m);
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 if (ConfirmButton(new Rect(bx + 100 * s, card.y + 5 * s, 150 * s, 20 * s), sellIds[i], sellLabels[i], confirm, spec != null))

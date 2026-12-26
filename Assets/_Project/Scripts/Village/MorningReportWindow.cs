@@ -35,7 +35,10 @@ namespace BrambleSong.Village
         private bool skipped;
         private string title, cont, leftTitle, cardsTitle, why, bonus, nothing;
         private bool titleRoundOk;
-        private bool hatched;
+        private bool hatched; // 왼쪽 칸에 새로 태어난 라비나 다 자란 라비를 크게 보이는지
+        private int newborn;  // 그중 앞에서부터 몇 마리가 새로 태어난 라비인지(나머지는 다 자란 라비)
+        private string grownTitle;
+        private readonly List<string> labiMarks = new List<string>();
         private readonly List<Card> cards = new List<Card>();
         private readonly List<string> labiIds = new List<string>();
         private readonly List<string> labiKeys = new List<string>();
@@ -84,8 +87,16 @@ namespace BrambleSong.Village
 
             // 왼쪽 칸: 새로 태어난 라비가 있으면 그 라비(큰 수채 그림), 없으면 목장 친구들(픽셀 그림)이 아침 햇살에 서 있다
             labiIds.Clear(); labiKeys.Clear(); labiNames.Clear(); labiRoundOk.Clear(); labiVariant.Clear();
-            hatched = report.Hatched.Count > 0;
-            var list = hatched ? report.Hatched : save.Ranch;
+            labiMarks.Clear();
+            hatched = report.Hatched.Count + report.GrownUp.Count > 0;
+            var list = save.Ranch;
+            if (hatched)
+            {
+                list = new List<MonsterInstance>(report.Hatched);
+                list.AddRange(report.GrownUp);
+            }
+            newborn = report.Hatched.Count;
+            grownTitle = Hud.Text("village.report.grown_title", "다 자란 라비");
             int max = hatched ? 8 : MorningReportRules.MaxFriends;
             for (int i = 0; i < list.Count && labiIds.Count < max; i++)
             {
@@ -96,6 +107,7 @@ namespace BrambleSong.Village
                 labiNames.Add(n);
                 labiRoundOk.Add(ResultFx.CanRound(n));
                 labiVariant.Add(m.IsVariant);
+                labiMarks.Add(VillageText.GenderMark(m.Gender));
                 if (hatched) continue;
                 friends.Add(m.SpeciesId, m.IsVariant);
             }
@@ -200,12 +212,13 @@ namespace BrambleSong.Village
 
         private void DrawHatched(Rect sec, float s, float t)
         {
-            UiSkin.Section(sec, s, leftTitle, Hud.Style(11, TextAnchor.MiddleLeft));
             double pop = VisitResultRules.Progress(t, VisitResultRules.LabiAt, VisitResultRules.PopSeconds);
-            if (pop <= 0) return;
             int n = labiIds.Count;
             float settled = t - (float)(VisitResultRules.LabiAt + VisitResultRules.PopSeconds);
             int idx = n > 1 && settled > 0 ? (int)(settled / CycleSeconds) % n : 0;
+            // 태어난 라비와 다 자란 라비를 번갈아 보이므로 칸 제목도 지금 보이는 라비에 맞춘다.
+            UiSkin.Section(sec, s, idx < newborn ? leftTitle : grownTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            if (pop <= 0) return;
             float baseY = sec.y + 140 * s;
             ResultFx.Glow(new Rect(sec.x + 10 * s, sec.y + 6 * s, sec.width - 20 * s, baseY - sec.y), UiSkin.Accent, (float)pop);
             UiSkin.FootShadow(new Vector2(sec.center.x, baseY - 2 * s), 120 * s); // 종이 위에 서 있게: 초록 판 대신 옅은 그림자
@@ -218,6 +231,12 @@ namespace BrambleSong.Village
             string name = labiNames[idx] + (labiVariant[idx] ? " ★" : "");
             var ns = ResultFx.RoundStyle(20, TextAnchor.MiddleCenter, labiRoundOk[idx] && !labiVariant[idx]);
             UiSkin.OutlinedLabel(new Rect(sec.x, baseY + 12 * s, sec.width, 24 * s), name, ns, labiVariant[idx] ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
+            if (labiMarks[idx].Length > 0)
+            {
+                // 둥근 글꼴에는 암수 기호가 없어 이름 오른쪽에 본문 글꼴로 따로 적는다.
+                float half = Hud.TextWidth(name, ns) / 2;
+                UiSkin.Label(new Rect(sec.center.x + half + 6 * s, baseY + 14 * s, 20 * s, 22 * s), labiMarks[idx], Hud.Style(16, TextAnchor.MiddleLeft), UiSkin.Text);
+            }
             if (n > 1)
             {
                 // 함께 태어난 라비들을 작은 그림으로(지금 소개 중인 라비는 금빛 테)

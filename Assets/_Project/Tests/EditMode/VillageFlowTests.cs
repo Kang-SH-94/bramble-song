@@ -144,8 +144,14 @@ namespace BrambleSong.Tests
             save.Ranch.Add(Make(2, "mouse"));
             save.NextMonsterId = 3;
             int bred = 0;
-            while (VillageRules.Breed(save, save.Ranch[0], save.Ranch[1]) == BreedCheck.Ok) bred++;
-            Assert.AreEqual(VillageRules.RanchCapacity(save) - 2, bred);
+            while (save.Ranch.Count < VillageRules.RanchCapacity(save) - 2) save.Ranch.Add(Make(50 + save.Ranch.Count, "mouse")); // 둥지(3개)보다 목장 칸이 먼저 차게
+            int before = save.Ranch.Count;
+            while (VillageRules.Breed(save, save.Ranch[0], save.Ranch[1]) == BreedCheck.Ok)
+            {
+                bred++;
+                save.Ranch[0].LastBredDay = save.Ranch[1].LastBredDay = 0; // 하루 한 번 규칙은 따로 본다(LabiGrowthTests). 여기서는 칸만 센다
+            }
+            Assert.AreEqual(VillageRules.RanchCapacity(save) - before, bred);
             DayFlow.EndDay(save, new FixedRandom(0.9));
             Assert.AreEqual(VillageRules.RanchCapacity(save), save.Ranch.Count);
             Assert.AreEqual(BreedCheck.RanchFull, VillageRules.CheckBreed(save, save.Ranch[0], save.Ranch[1]));

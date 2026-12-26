@@ -226,6 +226,7 @@ namespace BrambleSong.Logic
             if (monsterId == 0) { st.WorkerId = 0; return true; }
             var m = s.FindMonster(monsterId);
             if (m == null || !s.Ranch.Contains(m) || (s.CompanionIds != null && s.CompanionIds.Contains(monsterId))) return false;
+            if (LabiGrowthRules.IsKid(m)) return false; // 새끼는 다 클 때까지 일하지 않는다
             var r = RecipeOf((StationKind)st.Kind);
             if (r == null || StarsFor(m.SpeciesId, (StationKind)st.Kind) <= 0) return false;
             var old = StationOfWorker(s, monsterId);
