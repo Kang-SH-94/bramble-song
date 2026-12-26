@@ -224,7 +224,7 @@ namespace BrambleSong.Village
             }
             var ses = c.Session;
             // 블라인드 도전은 맞혔는지 화면으로 알리지 않는다: 게이지도 차지 않는다.
-            if (!blind && harmony.Update(ses.Perfect + ses.Good + ses.HoldDone, ses.Miss + ses.HoldBroken, now) && fx)
+            if (!blind && harmony.Update(ses.Perfect + ses.Good + ses.HoldDone, ses.Fails, now) && fx)
                 for (int d = -1; d <= 1; d += 2)
                     bits.Spray(HalfView() + d * SideSpray(), 900, 34, RainA(), RainB(), Color.white, 1900, 0.3f, 48, 2.4f, 950, d * 0.2f, true); // 난간 밖에서 바깥쪽으로 솟아 노트를 가리지 않는다
             fever += ((harmony.On ? 1 : 0) - fever) * (1 - Mathf.Exp(-dt * 3.2f));
@@ -565,7 +565,7 @@ namespace BrambleSong.Village
             if (!BandModifiers.Has(c.Modifiers, BandModifier.Blind))
                 for (int i = last; i >= 0 && drawn < BandChartLimits.MaxDrawnNotes; i--)
                 {
-                    if (ses.TimeOf(notes[i]) < now - CalmSession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
+                    if (ses.TimeOf(notes[i]) < now - BandPlaySession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
                     float p, alpha;
                     if (double.IsNaN(ses.MissedAt(i)) || !LateNoteRules.Passing(now - ses.MissedAt(i), approach, out p, out alpha)) continue;
                     DrawNote(c, notes[i].Lane, p, MissedTint, alpha * 0.8f);

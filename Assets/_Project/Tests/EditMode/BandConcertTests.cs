@@ -120,9 +120,11 @@ namespace BrambleSong.Tests
             var ses = new BandPlaySession(Notes(2, 4, 6), 0.25); // 칸 = 0.25초: 노트 0.5, 1.0, 1.5초
             Assert.AreEqual(BandJudge.Perfect, ses.Press(0, 0.5 + 0.03));
             Assert.AreEqual(BandJudge.Good, ses.Press(0, 1.0 - 0.1));
-            Assert.AreEqual(BandJudge.None, ses.Press(0, 1.2), "빈 곳 누르기는 벌점 없음");
+            Assert.AreEqual(BandJudge.Miss, ses.Press(0, 1.2), "칠 노트가 없는데 누르면 놓침");
+            Assert.AreEqual(0, ses.Combo);
             ses.Tick(2.0);
             Assert.AreEqual(1, ses.Miss);
+            Assert.AreEqual(2, ses.Fails);
             Assert.AreEqual(2, ses.MaxCombo);
             Assert.AreEqual(0, ses.Combo);
             Assert.IsTrue(ses.Finished);
@@ -133,7 +135,7 @@ namespace BrambleSong.Tests
         public void WrongLaneDoesNotHit()
         {
             var ses = new BandPlaySession(Notes(2), 0.25);
-            Assert.AreEqual(BandJudge.None, ses.Press(1, 0.5));
+            Assert.AreEqual(BandJudge.Miss, ses.Press(1, 0.5));
             Assert.AreEqual(BandJudge.Perfect, ses.Press(0, 0.5));
         }
 

@@ -79,6 +79,20 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void ResumeKeepsEmptyPressesAndForgetsTheForgivenOne()
+        {
+            var s = Session();
+            s.Press(0, 1); s.Release(0, 1.05); s.Tick(1.1);
+            s.Press(2, 1.5); // 헛누름 하나
+            Assert.AreEqual(1, s.EmptyPress);
+            s.Press(1, 2); s.Tick(2.05);
+            s.RewindHolds();
+            Assert.AreEqual(1, s.EmptyPress, "멈췄다 이어도 앞의 헛누름은 지워지지 않는다");
+            Assert.AreEqual(BandJudge.Miss, s.Press(1, 1.7), "되돌린 긴 노트를 맞혀 얻은 '한 번 봐주기'가 남으면 안 된다");
+            Assert.AreEqual(BandJudge.Perfect, s.Press(1, 2));
+        }
+
+        [Test]
         public void LosingFocusOpensMenuButACardDoesNot()
         {
             Assert.IsTrue(BandPause.OpensMenu(PauseReason.FocusLost, PauseReason.None));
