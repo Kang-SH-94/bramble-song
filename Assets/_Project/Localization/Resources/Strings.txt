@@ -1283,8 +1283,6 @@ band.length.short	짧게	Short	短め	短版
 band.length.full	전체	Full	全曲	完整
 band.recent	최근에 친 곡	Recently played	最近演奏した曲	最近演奏的曲目
 band.recent.pick	곡 선택하기	Pick this song	この曲を選ぶ	选择这首
-band.recent.keep	그대로 두기	Keep current	そのままにする	保持不变
-band.recent.ask	이 곡으로 바꿀까요? {0}	Switch to this song? {0}	この曲に変えますか? {0}	换成这首吗? {0}
 band.seat.pick	라비 고르기	Pick a Labi	ラビを選ぶ	选择拉比
 band.sec.song	고른 곡	Chosen song	選んだ曲	已选曲目
 find.song.title	곡 고르기	Pick a song	曲を選ぶ	选择曲目
@@ -1540,22 +1538,18 @@ band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
 # 무대 창 첫 안내(StageBandSection·StageBonusSection)
 band.guide.why1	라비가 무대에서 연주하면, 나는 그 소리를 박자에 맞춰 눌러요.	Your Labi play on stage, and you press along to the beat.	ラビが舞台で演奏し、わたしはその音に合わせてキーを押します。	拉比在舞台上演奏，我跟着节拍按键。
-band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	After the concert villagers give you Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	Afterwards you earn Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.step_song	곡 고르기	Pick a song	曲を選ぶ	选择曲目
+band.guide.step_play	노트 양 고르고 공연	Notes, then play	ノーツを選んで公演	选好音符就开演
+band.guide.mods	도전하면 멜을 더 받아요	Challenges for more Mel	チャレンジ · メルが増える	挑战 · 获得更多梅尔
 band.guide.step1	라비 세우기	Choose your Labi	ラビを立たせる	让拉比上台
-band.guide.step2	곡과 노트 양 고르기	Pick a song and note amount	曲とノーツの量を選ぶ	选择曲目和音符数量
-band.guide.step3	공연하기	Hold the concert	公演する	开始演出
+band.guide.keys	키 수	Keys	キー数	键数
+band.guide.speed	노트 속도	Note speed	ノーツの速さ	音符速度
 band.guide.fill	빈 자리 알아서 채우기	Fill for me	おまかせで埋める	自动填满空位
 band.guide.fill_hint	잘 모르겠으면 눌러 보세요	Not sure? Press this	迷ったら押してみよう	不确定就点这里
 band.guide.seat_hint	라비를 누르면 바꿀 수 있어요	Click a Labi to change it	ラビを押すと変えられます	点击拉比可以更换
 band.guide.next_seat	무대 {0}레벨이면 자리가 늘어요	More seats at Stage Lv {0}	舞台Lv{0}で席が増えます	舞台{0}级会增加座位
-band.guide.pick_sub	눌러서 골라요	Click to pick	押して選ぶ	点击选择
 band.amount.first	처음엔 여기!	Start here!	はじめはここ!	新手选这里!
-band.guide.more	더 고르기	More options	もっと選ぶ	更多选项
-band.guide.more_now	{0}키 · 노트 속도 {1}% · {2}	{0} keys · note speed {1}% · {2}	{0}キー · 速度{1}% · {2}	{0}键 · 音符速度{1}% · {2}
-band.guide.more_mods	도전 {0}개	{0} challenges	チャレンジ{0}個	{0}项挑战
-band.guide.more_title	더 고르기 · 익숙해지면 바꿔 보세요	More options · try these once you are used to it	もっと選ぶ · 慣れたら変えてみよう	更多选项 · 熟悉后再调整
-band.guide.more_done	다 골랐어요	Done	選びおわった	选好了
-band.guide.how	이렇게 쳐요	How to play	遊びかた	演奏方法
 band.guide.how_text	노트가 누르는 선에 닿을 때\n그 줄의 키를 눌러요	When a note reaches the line,\npress the key for its lane	ノーツが線に届いたら\nその列のキーを押します	音符碰到判定线时\n按下那一列的键
 band.guide.get	마치면 받아요	What you get	終わるともらえる	结束后获得
 band.guide.get_none	라비를 한 마리만 세워도\n공연할 수 있어요	Even one Labi on stage\nis enough for a concert	ラビが一匹いれば\n公演できます	只要一只拉比上台\n就能演出
@@ -1567,7 +1561,6 @@ band.guide.mod.hidden	노트가 끝에서 사라져요	Notes fade early	ノー�
 band.guide.mod.mirror	줄이 좌우로 뒤집혀요	Lanes are flipped	列が左右逆になる	左右列会颠倒
 band.guide.mod.sudden	하나 놓치면 끝나요	One miss ends it	一度のミスで終わり	失误一次就结束
 band.guide.mod.blind	점수가 안 보여요	Your score is hidden	スコアが見えない	看不到分数
-band.guide.mod.bonus	멜 +{0}%	Mel +{0}%	メル +{0}%	梅尔 +{0}%
 band.does.rhythm	쿵짝, 박자를 잡아요	Keeps the beat	リズムを刻む	打着节拍
 band.does.bass	둥둥, 낮게 받쳐요	Deep, low sound	低く支える	低音托底
 band.does.harmony	화음으로 감싸요	Warm harmony	和音で包む	和声环绕
