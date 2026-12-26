@@ -116,7 +116,7 @@ namespace BrambleSong.Logic
             return best;
         }
 
-        private static bool Suitable(MonsterSpec s, HabitatId habitat, ICollection<Instrument> owned)
+        internal static bool Suitable(MonsterSpec s, HabitatId habitat, ICollection<Instrument> owned)
         {
             if (s.IsFierce || s.IsRare || s.IsLegend) return false;
             if (s.RequiredCompanionId != null || s.RequiredArea != RanchArea.None) return false;
@@ -127,12 +127,18 @@ namespace BrambleSong.Logic
         /// <summary>입구에서 가장 가까운 숨는 자리(MinDistanceFromEntrance 이상). 좋아하는 자리 종류가 있으면 그중에서.</summary>
         public static GridPoint NearSpot(HabitatSpec habitat, SpotKind want)
         {
+            return NearSpot(habitat, want, habitat.Entrance);
+        }
+
+        /// <summary>도착한 칸(from)에서 가장 가까운 숨는 자리. 뒤 구역에서 돌아오거나 샛길로 오면 입구가 아닌 곳에 선다(MeetingRules).</summary>
+        public static GridPoint NearSpot(HabitatSpec habitat, SpotKind want, GridPoint from)
+        {
             int best = -1, bestDist = int.MaxValue;
             bool bestKind = false;
             for (int i = 0; i < habitat.Spots.Length; i++)
             {
                 var p = habitat.Spots[i];
-                int d = System.Math.Abs(p.X - habitat.Entrance.X) + System.Math.Abs(p.Y - habitat.Entrance.Y);
+                int d = System.Math.Abs(p.X - from.X) + System.Math.Abs(p.Y - from.Y);
                 // 너무 가까운 자리는 멀리 있는 것처럼 친다(다른 자리가 없을 때만 고르게).
                 int score = d < MinDistanceFromEntrance ? 1000 + d : d;
                 bool kind = habitat.SpotKinds != null && habitat.KindOf(i) == want;

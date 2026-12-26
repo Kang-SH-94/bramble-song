@@ -33,6 +33,8 @@ namespace BrambleSong.Logic
         /// <summary>숨어 있는 괴물. 없으면 null.</summary>
         public string TargetId;
         public GridPoint TargetSpot;
+        /// <summary>숨은 라비는 정했는데 자리를 아직 안 정했다(MeetingRules가 빈 구역을 채우는 동안만 켜진다).</summary>
+        internal bool TargetSpotPending;
         public List<FaintTrace> Traces = new List<FaintTrace>();
         /// <summary>사나운 괴물이 들어온 뒤 몇 초에 나타나는지. 안 나오면 -1.</summary>
         public double FierceAt = -1;

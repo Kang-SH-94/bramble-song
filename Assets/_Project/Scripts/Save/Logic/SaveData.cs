@@ -184,6 +184,11 @@ namespace BrambleSong.Logic
         /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 목록으로 채운다(모든 지역을 아직 안 가 본 것으로 본다).
         /// </summary>
         public List<ZoneMemory> ZoneMemories = new List<ZoneMemory>();
+        /// <summary>
+        /// 라비를 못 만나고 이어서 지나온 구역 수(MeetingRules). 다음 구역에서 도와줄지 정한다. 하루가 지나도 이어진다.
+        /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0으로 읽힌다.
+        /// </summary>
+        public int LabiMissStreak;
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()

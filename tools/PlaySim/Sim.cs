@@ -24,6 +24,8 @@ sealed class DayLog
     public int SlotsUsed;
     /// <summary>그 시간대·구역에 숨은 라비가 아예 없던 구역 방문 수.</summary>
     public int EmptyVisits;
+    /// <summary>들어간 구역 수, 아직 아무도 못 만난 서식지에 들어간 수와 그때 만난 수.</summary>
+    public int ZoneVisits, FirstVisits, FirstMet;
     /// <summary>숨은 라비가 이미 친구인 종이었던 방문 수.</summary>
     public int KnownOnlyVisits;
     /// <summary>숨은 라비가 아직 없는 악기를 좋아해서 부를 수 없던 방문 수, 부르다 놀라 달아난 수.</summary>
@@ -458,6 +460,20 @@ sealed class Sim
         string target = PickTarget(zone, ctx);
         if (FirstLabiRules.Applies(ctx, zone)) { var easy = FirstLabiRules.PickSpecies(target, h, ctx, Save.OwnedInstruments); if (easy != null) target = easy.Id; }
         if (target != null) { var plan = new VisitPlan { TargetId = target }; FirstLabiRules.KeepCallable(plan, zone, ctx, Save.OwnedInstruments); target = plan.TargetId; }
+        // 못 만나는 일 줄이기(진짜 MeetingRules). 가리켜 주면 거의 다 찾는다고 어림한다.
+        double findChance = p.FindChance;
+        int misses = MeetingRules.Enter(Save);
+        bool firstHere = MeetingRules.IsNewcomer(Save, h);
+        if (Report.UseMeeting && !FirstLabiRules.Applies(ctx, zone))
+        {
+            var plan = new VisitPlan { TargetId = target, TargetSpot = zone.Spots[0] };
+            for (int i = target != null ? 1 : 0; i < zone.Spots.Length; i++) plan.Traces.Add(new FaintTrace { Spot = zone.Spots[i] });
+            var help = MeetingRules.Apply(plan, zone, ctx, Save.OwnedInstruments, firstHere, misses, zone.Entrance);
+            target = plan.TargetId;
+            if ((help & MeetingHelp.Nearby) != 0) findChance = Math.Max(findChance, 0.95);
+        }
+        today.ZoneVisits++;
+        if (firstHere) today.FirstVisits++;
         if (target == null) today.EmptyVisits++;
         else if (Caught(target)) today.KnownOnlyVisits++;
 
@@ -524,7 +540,7 @@ sealed class Sim
         }
 
         // 테이밍.
-        if (target != null && rng.NextDouble() < p.FindChance)
+        if (target != null && rng.NextDouble() < findChance)
         {
             var spec = MonsterCatalog.Get(target);
             if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) today.NoInstrument++;
@@ -533,6 +549,9 @@ sealed class Sim
             {
                 today.Attempts++;
                 today.Minutes += MinTame;
+                MeetingRules.Met(Save);
+                ZoneMemoryRules.RecordMet(Save, h, z, spec.Id);
+                if (firstHere) today.FirstMet++;
                 if (rng.NextDouble() < p.TameChance(spec.Grade)) Tamed(spec, false, h);
                 else Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
             }
