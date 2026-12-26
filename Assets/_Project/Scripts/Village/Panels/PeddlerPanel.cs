@@ -25,8 +25,46 @@ namespace BrambleSong.Village
         {
             base.Open();
             stamp = int.MinValue;
+            stallStamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
+            if (SceneEnabled) stall.Open(Ctx.Save);
             // 만난 날을 적어 장터 위 "상인이 왔어요" 이름표를 내린다(글은 창을 닫을 때 마을 화면이 다시 만든다).
             if (PeddlerRules.MarkVisited(Ctx.Save)) Ctx.Commit();
+        }
+
+        // ---------- 좌판 화면 ----------
+
+        /// <summary>좌판 화면 스위치. 끄면 예전 글 창으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private readonly PeddlerStallView stall = new PeddlerStallView();
+        private int stallStamp = int.MinValue; // 예전 창의 stamp와 따로 둔다: 창 높이를 잴 때 그쪽이 먼저 바뀐다
+
+        public override bool FullScreen { get { return SceneEnabled; } }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            if (SceneEnabled) PictureCache.ReleaseAll(); // 큰 그림(숲, 상인)을 메모리에서 내린다
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!SceneEnabled) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 물건이 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            int now = Stamp(Ctx.Save);
+            if (now != stallStamp) { stallStamp = now; stall.Rebuild(Ctx.Save); }
+            switch (stall.Draw())
+            {
+                case PeddlerAction.Buy: Buy(stall.Selected, stall.NameOf(stall.Selected)); break;
+                case PeddlerAction.Leave: closeRequested = true; break;
+            }
+        }
+
+        private static int Stamp(SaveData save)
+        {
+            unchecked { return ((VillageGui.Stamp(save) * 31 + save.PeddlerSold.Count) * 31 + save.PeddlerSoldDay) * 31 + save.Day; }
         }
 
         // 글은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
@@ -40,8 +78,7 @@ namespace BrambleSong.Village
         private void Rebuild()
         {
             var save = Ctx.Save;
-            int now;
-            unchecked { now = (VillageGui.Stamp(save) * 31 + save.PeddlerSold.Count) * 31 + save.PeddlerSoldDay; }
+            int now = Stamp(save);
             if (now == stamp) return;
             stamp = now;
             here = PeddlerRules.IsHere(save.Day);
@@ -116,16 +153,15 @@ namespace BrambleSong.Village
                     VillageGui.Label(btn, soldText, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Good);
                 else if (VillageGui.Button(btn, prices[i], canBuy[i], false, VillageGui.CoinIcon))
                 {
-                    Buy(i);
+                    Buy(i, names[i]);
                     return;
                 }
                 y = card.yMax + 4 * s;
             }
         }
 
-        private void Buy(int i)
+        private void Buy(int i, string name)
         {
-            string name = names[i];
             if (PeddlerRules.Buy(Ctx.Save, i) != PeddlerBuyResult.Bought) return;
             AudioService.PlaySfx(SoundKeys.Coin);
             Ctx.Toast(VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", name));
