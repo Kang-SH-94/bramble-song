@@ -181,7 +181,7 @@ namespace BrambleSong.Guide
             if (habitat && BrambleSong.Audio.AudioService.InCalmFocus) return default(TutorialPrompt);
             var step = flow.GuideStep(root.Save);
             string key = VillageGuideRules.TextKey(step, root.Day.IsOver, habitat);
-            if (key == null) return default(TutorialPrompt);
+            if (key == null || (key == VillageGuideRules.RestKey && DuskPromiseRules.HoldsRestHint(root.Save, root.Day.NextSlot))) return default(TutorialPrompt);
             if (step == VillageGuideStep.WorkshopGather)
             {
                 var cost = BuildingRules.CostToReach(BuildingId.Workshop, 1);

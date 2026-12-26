@@ -482,6 +482,20 @@ namespace BrambleSong
             }
         }
 
+        // 저녁 약속 알림을 이번 구역에서 이미 했는지. 구역을 옮기거나 시간대가 바뀌면 화면을 새로 만드니 저녁과 밤에 다시 알린다.
+        private bool promiseTold;
+
+        /// <summary>해가 진 서식지에서 마을의 저녁 약속을 한 번 알린다. 악기를 든 동안과 놀이 중에는 기다렸다가 걷기 시작하면 띄운다.</summary>
+        private void RemindPromise()
+        {
+            if (promiseTold || Elapsed < DuskPromiseRules.HabitatDelay || InStarGrove || (Sound != null && Sound.Raised)) return;
+            promiseTold = true;
+            var promise = DuskPromiseRules.At(save, Time);
+            if (promise == DuskPromise.None) return;
+            Notify(Hud.Format("promise.habitat", "해가 졌어요!\n{0}.\n마을로 돌아가면 만날 수 있어요.", Hud.Text(DuskPromiseRules.WaitKey(promise), "")), NoticeTone.Reward);
+            AudioService.PlaySfx(SoundKeys.UiTutorialStep);
+        }
+
         // ---------- 만들기 ----------
 
         private void BuildBushes()
@@ -893,6 +907,7 @@ namespace BrambleSong
 
         private void UpdateExplore(float dt)
         {
+            RemindPromise();
             if (Storm != null) Storm.Tick(dt);
             if (Sound.Raised)
             {

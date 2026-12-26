@@ -20,6 +20,9 @@ namespace BrambleSong.Logic
         /// <summary>기능 스위치: 끄면 예전처럼 마을에 돌아오면 안내가 끝난다 (작업 규칙 9번).</summary>
         public static readonly bool Enabled = true;
 
+        /// <summary>늦어서 더 못 나갈 때 오두막에서 쉬라는 글.</summary>
+        public const string RestKey = "guide.rest";
+
         // TutorialData.VillageGuide에 적는 값.
         public const int NotStarted = 0, Running = 1, Finished = 2;
 
@@ -63,8 +66,8 @@ namespace BrambleSong.Logic
             {
                 case VillageGuideStep.Ranch: return "guide.ranch";
                 case VillageGuideStep.WorkshopBuild: return "guide.workshop_build";
-                case VillageGuideStep.WorkshopGather: return dayOver ? "guide.rest" : "guide.workshop_gather";
-                case VillageGuideStep.GoOut: return dayOver ? "guide.rest" : "guide.go_out";
+                case VillageGuideStep.WorkshopGather: return dayOver ? RestKey : "guide.workshop_gather";
+                case VillageGuideStep.GoOut: return dayOver ? RestKey : "guide.go_out";
                 default: return null;
             }
         }
