@@ -222,6 +222,15 @@ namespace BrambleSong
             {
                 // 새 화면: 라비 정보 칸과 편안함 게이지 사이. 우두머리전은 그 자리에 합주 칸이 있어 라비 왼쪽 위 빈자리에 쌓는다.
                 float u = area.height / TamingSceneRules.DesignHeight, side = TamingSceneRules.SideTop * u;
+                if (boss && BossSceneRules.Enabled)
+                {
+                    // 한 장면: 왼쪽 위 빈자리에는 이제 우두머리가 선다. 오른쪽 취향 칸 아래, 목동 등 뒤에 쌓는다(좁은 화면에서는 목동을 가리지 않게 칸을 좁힌다).
+                    width = Mathf.Min(SideWidth * s, area.width / 2 - (TamingSceneRules.SideMargin + BossSceneRules.ShepherdRight) * u);
+                    x = area.xMax - TamingSceneRules.SideMargin * u - width;
+                    top = area.y + side + (TastesHeight + 40) * s; // 40 = 취향 칸이 늘어나는 두 줄 + 틈
+                    bottom = area.y + (TamingSceneRules.GaugeTop - 8) * u;
+                    return;
+                }
                 x = area.x + TamingSceneRules.SideMargin * u + (boss ? (SideWidth + 8) * s : 0);
                 width = (boss ? 150 : SideWidth) * s;
                 top = area.y + side + (boss ? 0 : (SideHeight + 4) * s);
@@ -300,7 +309,9 @@ namespace BrambleSong
         /// </summary>
         public static bool DrawSceneBack(HabitatController c, Rect area, float s)
         {
-            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); return false; }
+            // 우두머리전 2단계를 기다리는 동안에도 같은 숲 장면이 이어진다
+            if (BossSceneCast.IsWaitingConcert(c)) { BossSceneCast.DrawWaiting(c, area); return true; }
+            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); BossSceneCast.Close(); return false; }
             laneGesture = true; // 알림 줄 자리(MessageColumn)를 창이 열린 첫 프레임부터 새 화면 기준으로
             GestureCalmHud.UseSpecies(c.CalmSpec.Id);
             scene.DrawBack(c, area, s);
@@ -325,8 +336,11 @@ namespace BrambleSong
             {
                 BossDuetHud.DrawBossCard(habitat, left, s);
                 BossDuetHud.DrawDuetCard(habitat, new Rect(left.x, left.yMax + 4 * s, w, BossDuetHud.DuetHeight * s), s, now);
-                BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
-                right.y = top + (BossStageHeight + 4) * s;
+                if (!BossSceneRules.Enabled)
+                {
+                    BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
+                    right.y = top + (BossStageHeight + 4) * s;
+                }
             }
             else DrawInfo(c, left, s);
             if (ses != null && !ses.IsCountingDown(now))

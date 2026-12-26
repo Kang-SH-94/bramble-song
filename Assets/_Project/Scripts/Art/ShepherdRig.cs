@@ -72,7 +72,7 @@ namespace BrambleSong.Art
         {
             bool female = key == ShepherdLookRules.FemaleBase;
             var shader = Shader.Find("Sprites/Default"); // 늘 빌드에 들어가는 셰이더(GraphicsSettings)
-            texture = shader != null ? LoadArt(female) : null;
+            texture = shader != null ? LoadArt(female, out outfit) : null;
             if (texture == null) return false;
             spriteKey = key;
             set = OutfitTintSprites.WornSet;
@@ -91,7 +91,8 @@ namespace BrambleSong.Art
             return true;
         }
 
-        private Texture2D LoadArt(bool female)
+        /// <summary>지금 입은 옷의 부위 그림판. 부른 쪽이 다 쓰면 지운다. 큰 장면의 목동(ShepherdStand)도 같은 그림을 쓴다.</summary>
+        internal static Texture2D LoadArt(bool female, out int outfit)
         {
             outfit = OutfitTintSprites.WornCombo;
             if (OutfitTintSprites.WornSet == OutfitSet.StarStage) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_star_f" : "NewArt/shepherd_rig_star_m");
@@ -101,7 +102,7 @@ namespace BrambleSong.Art
         // 부위 자리는 그대로라 그물은 두고 그림판만 바꾼다
         private void Dress()
         {
-            var next = LoadArt(spriteKey == ShepherdLookRules.FemaleBase);
+            var next = LoadArt(spriteKey == ShepherdLookRules.FemaleBase, out outfit);
             if (next == null) return;
             Destroy(texture);
             texture = next;

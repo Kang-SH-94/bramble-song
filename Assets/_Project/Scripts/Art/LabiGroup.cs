@@ -90,7 +90,7 @@ namespace BrambleSong
         }
 
         /// <summary>지금 입은 옷 그대로의 목동 큰 그림.</summary>
-        private static Texture ShepherdPicture()
+        internal static Texture ShepherdPicture()
         {
             var save = GameRoot.Instance.Save;
             return OutfitTintSprites.Portrait(ShepherdArt.Base == ShepherdLookRules.FemaleBase, WardrobeRules.Worn(save, (OutfitPart)0), WardrobeRules.Worn(save, (OutfitPart)1), WardrobeRules.Worn(save, (OutfitPart)2), OutfitTintSprites.WornSet);
