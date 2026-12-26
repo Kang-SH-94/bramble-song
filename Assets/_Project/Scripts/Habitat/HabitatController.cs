@@ -866,6 +866,11 @@ namespace BrambleSong
                 if (Events != null && Events.NearStone(Player.transform.position) && !HiddenTargetHears()) Events.StartStone(this);
                 return;
             }
+            if (CanGoHomeNow && PlayInput.GoHome)
+            {
+                PressGoHome();
+                return;
+            }
             if (!PlayInput.Interact) return;
             if (ExitHere != null)
             {
@@ -3761,6 +3766,27 @@ namespace BrambleSong
         /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를, 마을 길은 "한 번 더 E: 나들이를 마치고 마을로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
         /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
         /// </summary>
+        // "마을로 가기" 버튼·키의 두 번 누르기. 출구(E)와 따로 센다: 출구를 한 번 누른 뒤 이 키를 눌러도 바로 나가지 않게.
+        private readonly ConfirmTwice homeConfirm = new ConfirmTwice();
+
+        /// <summary>걷는 중에 바로 마을로 갈 수 있는지. 별빛 숲은 집으로 가는 길이 따로 있어 뺀다.</summary>
+        public bool CanGoHomeNow
+        {
+            get { return HomeButtonRules.Enabled && Phase == HabitatPhase.Explore && !InStarGrove && (Sound == null || !Sound.Raised); }
+        }
+
+        private void PressGoHome()
+        {
+            if (homeConfirm.Press(0, Elapsed))
+            {
+                PlayJournal.Write("서식지", "마을로 가기 버튼");
+                Leave();
+                return;
+            }
+            AudioService.PlaySfx(SoundKeys.MapSelect);
+            Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("GoHome")), NoticeTone.Plain);
+        }
+
         private bool ConfirmExit(ZoneExit e)
         {
             bool home = LeadsToVillage(e);
