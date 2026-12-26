@@ -80,6 +80,11 @@ namespace BrambleSong.Village
         private int[] holdHandles = new int[0];
         // 긴 노트를 누르는 동안 타격음을 굴리는 때(완성곡만. 조합식 곡은 긴 음 자체가 울린다).
         private readonly BandHoldRoll holdRoll = new BandHoldRoll();
+        // 긴 노트로 울리는 중인 타격음(그 노트의 칸과 소리 손잡이). 일찍 놓치면 그 소리만 멈춘다.
+        private readonly double[] ringStep = new double[8];
+        private readonly int[] ringHandle = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        private int nextRing;
+        private readonly List<string> hitKeys = new List<string>();
         private readonly List<BandCombo> newCombos = new List<BandCombo>();
         private VillageContext ctx;
         private BandSongId songId;
@@ -300,6 +305,10 @@ namespace BrambleSong.Village
             foreach (var n in chart) owned[n.Source] = true;
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
             holdRoll.Reset();
+            for (int i = 0; i < ringHandle.Length; i++) ringHandle[i] = -1;
+            hitKeys.Clear();
+            BandHitVoice.CollectKeys(songId, hitKeys);
+            for (int i = 0; i < hitKeys.Count; i++) AudioService.Preload(hitKeys[i]); // 첫 노트에서 파일을 읽느라 멈칫하지 않게
             KeyCount = BandChart.KeyCount(difficulty, keyPick);
             timingLog.Clear();
             // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
@@ -563,6 +572,7 @@ namespace BrambleSong.Village
             }
             missed.Clear();
             var broken = Session.BrokenHolds;
+            for (int i = 0; i < broken.Count; i++) CutRing(arranged[broken[i]].Step);
             for (int i = 0; i < broken.Count && score.DucksOnMiss; i++)
             {
                 int p = score.StemIndex((int)arranged[broken[i]].Part);
@@ -599,23 +609,49 @@ namespace BrambleSong.Village
         {
             float optionGain = BrambleSong.Settings.GameSettings.NoteHitGain;
             if (optionGain <= 0) return;
-            float volume;
-            string key = BandHitVoice.KeyAt(songId, step, judge, out volume);
+            var hit = BandHitVoice.At(songId, step, judge);
             double when = BandHitSound.When(at, soundNow + 0.005);
             double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
-            AudioService.ScheduleNoteHit(key, dsp, volume * level * hitTapVolume * optionGain);
+            float volume = hit.Volume * level * hitTapVolume * optionGain;
+            if (!hit.Rings)
+            {
+                AudioService.ScheduleNoteHit(hit.Key, dsp, volume);
+                return;
+            }
+            bool holds;
+            double ring = BandHitVoice.RingSeconds(Session.Notes, step, stepSec, out holds);
+            int handle = AudioService.ScheduleNoteRing(hit.Key, dsp, volume, hit.Pitch, ring, BandHitVoice.RingFadeSeconds);
+            if (!holds) return;
+            ringStep[nextRing] = step;
+            ringHandle[nextRing] = handle;
+            nextRing = (nextRing + 1) % ringHandle.Length;
         }
 
-        /// <summary>긴 노트를 누르는 동안 그 노트의 타격음을 잘게 굴리고, 끝까지 누르면 노트가 끝나는 박에 마무리 소리를 낸다.</summary>
+        /// <summary>긴 노트를 일찍 놓치면 울리던 소리도 곧 멈춘다.</summary>
+        private void CutRing(double step)
+        {
+            for (int i = 0; i < ringHandle.Length; i++)
+            {
+                if (ringHandle[i] < 0 || System.Math.Abs(ringStep[i] - step) > 1e-6) continue;
+                AudioService.CutNoteRing(ringHandle[i], BandHitVoice.RingCutSeconds);
+                ringHandle[i] = -1;
+            }
+        }
+
+        /// <summary>긴 노트를 누르는 동안 그 노트의 북을 여리게 굴린다. 울리는 악기는 다시 치지 않는다.</summary>
         private void RollHolds(double soundNow)
         {
+            var style = BandHitVoice.HoldStyleOf(songId);
             for (int lane = 0; lane < KeyCount && lane < LaneDown.Length; lane++)
             {
                 int note;
                 double at;
                 float level;
-                while (holdRoll.Next(Session, lane, soundNow - startClock, out note, out at, out level))
-                    PlayNoteHit(Session.Notes[note].Step, startClock + at, soundNow, BandJudge.Perfect, level);
+                while (holdRoll.Next(Session, style, lane, soundNow - startClock, out note, out at, out level))
+                {
+                    double step = Session.Notes[note].Step;
+                    if (!BandHitVoice.At(songId, step, BandJudge.Perfect).Rings) PlayNoteHit(step, startClock + at, soundNow, BandJudge.Perfect, level);
+                }
             }
         }
 

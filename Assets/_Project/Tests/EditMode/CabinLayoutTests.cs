@@ -47,6 +47,21 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void CabinPanelCountsShopItemsFromTheLayout()
+        {
+            // CabinPanel은 Unity 코드라 여기서 돌릴 수 없어 글로 본다: 물건 수를 따로 적으면 물건을 더할 때 오두막이 오류로 비어 버린다(노래 오르골 버그).
+            var dir = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+            string path = null;
+            for (; dir != null && path == null; dir = dir.Parent)
+            {
+                var p = System.IO.Path.Combine(dir.FullName, "Assets", "_Project", "Scripts", "Village", "Panels", "CabinPanel.cs");
+                if (System.IO.File.Exists(p)) path = p;
+            }
+            Assert.IsNotNull(path, "CabinPanel.cs를 찾지 못했다");
+            StringAssert.Contains("const int ItemCount = CabinShopLayout.ItemCount;", System.IO.File.ReadAllText(path));
+        }
+
+        [Test]
         public void ShopFitsEveryScreen()
         {
             foreach (var sc in Screens)
