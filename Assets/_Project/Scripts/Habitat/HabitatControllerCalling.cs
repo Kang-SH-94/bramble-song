@@ -20,8 +20,8 @@ namespace BrambleSong
         private bool callToldThisHold;
         private bool blowing;
 
-        /// <summary>부름이 들리는 거리(타일). 바람참새(Reach)가 있으면 넓다.</summary>
-        public float CallRange { get { return (float)AbilityRules.HearRange(CallRules.Range, HasAbility(CompanionAbility.Reach)); } }
+        /// <summary>부름이 들리는 거리(타일). 지금 든 악기를 다듬을수록, 바람참새(Reach)가 있으면 더 넓다.</summary>
+        public float CallRange { get { return (float)AbilityRules.HearRange(CallRules.RangeFor(save.InstrumentGradeOf(Sound.Instrument)), HasAbility(CompanionAbility.Reach)); } }
 
         /// <summary>지금 드는 악기의 소리 버전(나무·전자·신시사이저).</summary>
         public int SoundVersion { get { return InstrumentVersionRules.Current(save, Sound.Instrument); } }

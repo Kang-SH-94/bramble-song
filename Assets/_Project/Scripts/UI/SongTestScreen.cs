@@ -44,8 +44,8 @@ namespace BrambleSong.UI
         public CalmSession Session { get; private set; }
         public MonsterSpec CalmSpec { get; private set; }
         public Instrument CalmInstrument { get; private set; }
-        /// <summary>고른 악기 단계의 키 수(4·6·8).</summary>
-        public int CalmKeyCount { get { return BuildingRules.KeyCountFor(grade); } }
+        /// <summary>실제 테이밍과 같은 키 수(TamingStarRules).</summary>
+        public int CalmKeyCount { get { return TamingStarRules.KeysFor(CalmSpec != null ? CalmSpec.Grade : 1, BuildingRules.KeyCountFor(grade)); } }
         public double CalmNow { get { return CalmSound.JudgeNow; } }
         public float Elapsed { get { return Time.unscaledTime; } }
         public int LastLane { get; private set; } = -1;
@@ -203,7 +203,7 @@ namespace BrambleSong.UI
             int at = shown[Picked];
             for (int i = 0; i < moods[at].Length; i++) moodLabels[i] = HintText.MoodName(moods[at][i]);
             var chart = CalmSongBook.Get(specs[at].Id, moods[at][moodIndex[at]]);
-            sideInfo = (homes[at].Length > 0 ? homes[at] + " · " : "") + Mathf.RoundToInt((float)chart.Bpm) + " BPM";
+            sideInfo = (homes[at].Length > 0 ? homes[at] + " · " : "") + Mathf.RoundToInt((float)TamingStarRules.BpmFor(specs[at].Grade, chart.Bpm)) + " BPM";
         }
 
         protected override void Confirm()
@@ -508,8 +508,10 @@ namespace BrambleSong.UI
                 // 두 줄: 이름과 키 수를 한 줄에 쓰면 일본어 "신시사이저"가 너무 작아진다
                 var c = new UiRect(x + i * (bw + 4), y, bw, 36);
                 GladeGui.Chip(c, null, i == grade - 1);
-                Line(new UiRect(c.X + 4, c.Y + 2, c.W - 8, 16), gradeLabels[i], UiSkin.Text);
-                Line(new UiRect(c.X + 4, c.Y + 18, c.W - 8, 15), gradeKeys[i], UiSkin.Accent);
+                // 키 수가 악기를 따르지 않으면(4키 고정) 소리만 고르는 칸이라 이름만 적는다.
+                bool keysToo = TamingStarRules.KeysFollowInstrument;
+                Line(new UiRect(c.X + 4, c.Y + (keysToo ? 2 : 10), c.W - 8, 16), gradeLabels[i], UiSkin.Text);
+                if (keysToo) Line(new UiRect(c.X + 4, c.Y + 18, c.W - 8, 15), gradeKeys[i], UiSkin.Accent);
                 AddZone(c, ZoneGrade, i);
             }
             y += 38;

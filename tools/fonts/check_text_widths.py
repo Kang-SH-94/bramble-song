@@ -120,7 +120,7 @@ RULES = [
     # 공방 악보 탭(SongSection): 카드 592 - 안쪽 여백 20 = 572, 버튼 84.
     ("village.song.write", 84 - 8), ("village.song.known", 200), ("village.song.", 572),
     ("village.workshop.craft", 84 - 8), ("village.workshop.flute", 420),
-    ("village.workshop.needs_level", 420), ("village.workshop.keys_next", 420), ("village.workshop.version_next", 200),
+    ("village.workshop.needs_level", 420), ("village.workshop.grade", 420), ("village.workshop.range_next", 420), ("village.workshop.version_next", 200),
     # 목동 레벨(Progress/ShepherdLevelHud·ShepherdLevelScreen): 칸 이름 66, 레벨 업 판 글 236 - 44 = 192(두 줄),
     # 레벨 창 경험치 얻는 곳 이름 180·값 88, 레벨별 표 이름 314 - 62 - 70 = 182(한 줄 = 같은 레벨 둘을 " · "로 묶음).
     ("level.chip", 80), ("level.up.opened", multi(2, 192)), ("level.up", 192),
