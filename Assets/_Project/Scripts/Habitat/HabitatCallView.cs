@@ -11,8 +11,6 @@ namespace BrambleSong
     {
         private const int TuftCount = 30, RippleCount = 10, RippleSizes = 3, StopTufts = 6;
 
-        [SerializeField, Tooltip("지나가는 라비 앞에서 풀이 돋아 보이기 시작하는 거리(타일)")] private float grassAhead = 0.7f;
-        [SerializeField, Tooltip("지나간 뒤 풀이 가라앉는 거리(타일)")] private float grassBehind = 2f;
         [SerializeField, Tooltip("물결 하나가 번지는 시간(초)")] private float rippleSeconds = 0.9f;
         [SerializeField, Tooltip("물결이 생기는 간격(초)")] private float rippleEvery = 0.16f;
 
@@ -152,7 +150,7 @@ namespace BrambleSong
             var dir = new Vector2(b.X - a.X, b.Y - a.Y);
             float gap = Mathf.Max(0.05f, dir.magnitude);
             dir /= gap;
-            Grass(leg, at, gap);
+            Grass(leg, at, gap, t, 1f);
             if (a.Ground == CallGround.Water) Ripple(p.x, p.y, dt);
             if (a.Ground != CallGround.Road && a.Ground != CallGround.Bare) return false;
             if (runner == null) runner = Actor.Create(transform, "CallRunner", speciesKey, p, "s");
@@ -164,16 +162,15 @@ namespace BrambleSong
             return true;
         }
 
-        /// <summary>지나가는 자리 둘레의 풀이 양옆으로 벌어졌다가 가라앉는다.</summary>
-        private void Grass(CallPoint[] leg, float at, float gap)
+        /// <summary>지나가는 자리 둘레의 풀이 양옆으로 벌어졌다가 금방 가라앉는다. heading: 길 순서대로 가면 1, 거꾸로면 -1.</summary>
+        private void Grass(CallPoint[] leg, float at, float gap, float t, float heading)
         {
             for (int i = 0; i < leg.Length && used < TuftCount - 1; i++)
             {
                 if (leg[i].Ground != CallGround.Grass || i % 2 != 0) continue;
-                float d = (at - i) * gap; // 양수면 이미 지나간 자리
-                if (d < -grassAhead || d > grassBehind) continue;
-                // 흐린 채로 있으면 잔디에 묻히니 빨리 또렷해지고, 끝에서만 사라진다.
-                float show = 2.5f * (d < 0 ? 1f + d / grassAhead : 1f - d / grassBehind);
+                float d = (at - i) * gap * heading; // 양수면 이미 지나간 자리
+                float show = CallWakeRules.Show(d, t);
+                if (show <= 0f) continue;
                 float part = 0.12f + 0.2f * Mathf.Clamp01(1f - Mathf.Abs(d) / 0.7f);
                 var n = i + 1 < leg.Length ? leg[i + 1] : leg[i - 1];
                 float nx = -(n.Y - leg[i].Y), ny = n.X - leg[i].X, len = Mathf.Max(0.01f, Mathf.Sqrt(nx * nx + ny * ny));
@@ -193,7 +190,7 @@ namespace BrambleSong
             int k = Mathf.Min(fromStop - 1, (int)whole);
             var leg = route.Legs[k];
             float at = (whole - k) * (leg.Length - 1);
-            Grass(leg, at, 0.25f);
+            Grass(leg, at, 0.25f, t, -1f); // 거꾸로 달리니 지나간 쪽도 반대다
             var p = leg[Mathf.Clamp((int)at, 0, leg.Length - 1)];
             if (p.Ground == CallGround.Water) Ripple(p.X, p.Y, Time.deltaTime);
         }

@@ -1641,9 +1641,8 @@ map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
 map.region.home	마을	Village	村	村庄
-map.region.home_button	마을로 돌아가기	Return to village	村に帰る	返回村庄
 map.region.home_confirm	한 번 더 누르면 나들이를 마치고 마을로 가요	Press again to end the trip and go home	もう一度押すとおでかけを終えて村に帰ります	再按一次就结束外出回村
-map.region.home_title	마을로 돌아가기	Return to the village	村へ帰る	返回村庄
+map.region.home_title	마을로 가기	Go to the village	村へ行く	去村子
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
 map.region.story	이 지역 이야기	About this area	この地域のお話	这片区域的故事
@@ -1725,14 +1724,13 @@ boss.skill.croc	늪물 꼬리치기	Swamp Tail Slap	ぬまの尾うち	沼泽甩
 boss.skill.songbird	덤불의 노래	Bramble Song	いばらの歌	荆棘之歌
 boss.start	공연 시작	Start Concert	演奏開始	开始演出
 boss.quit	그만두기	Quit	やめる	放弃
-village.tab.wardrobe	옷장	Wardrobe	クローゼット	衣柜
 wardrobe.threads	실타래 {0}	Threads {0}	糸玉 {0}	线团 {0}
 wardrobe.hint	실타래는 수집 기록을 채우면 받아요	Earn Threads by finishing Records	糸玉は収集記録を達成するともらえます	完成收集记录可获得线团
 wardrobe.buy	실타래 {0}개로 사기	Buy ({0} Threads)	糸玉{0}個で買う	用{0}个线团购买
 wardrobe.reset	원래 옷으로	Undo all	元の服に戻す	恢复原样
 wardrobe.cart	살 것: {0}	To buy: {0}	買うもの：{0}	要购买：{0}
 wardrobe.wearing	입는 중	Wearing	着用中	穿着中
-wardrobe.owned	가짐	Owned	所持	已有
+wardrobe.owned	가진 옷	Owned	持っている服	已有
 wardrobe.part.hat	모자	Hat	帽子	帽子
 wardrobe.part.scarf	목도리	Scarf	マフラー	围巾
 wardrobe.part.shirt	웃옷	Shirt	上着	上衣
@@ -1751,17 +1749,27 @@ wardrobe.color.shirt.1	청록	Teal	青緑	青绿
 wardrobe.color.shirt.2	자두	Plum	すもも	李紫
 wardrobe.color.shirt.3	주황	Orange	橙	橙色
 wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
-wardrobe.part.set	의상 (머리까지 한 벌)	Outfits (hair included)	衣装（髪型もセット）	服装（含发型）
 wardrobe.set.0	평상복	Everyday	ふだん着	日常服
 wardrobe.set.1	별빛 무대	Starlight Stage	星明かりの舞台	星光舞台
 wardrobe.lock.title	색이 정해진 의상이에요	This outfit has set colors	色が決まっている衣装です	这套服装的颜色是固定的
-wardrobe.lock.hint	아래에서 평상복을 고르면 색을 바꿀 수 있어요	Pick Everyday below to change colors	下でふだん着を選ぶと色を変えられます	在下方选择日常服即可更换颜色
-wardrobe.msg.pick	색이나 의상을 누르면 입혀 봐요. 가진 것은 바로 입어요	Click a color or outfit to try it on. Owned ones are worn at once	色や衣装を押すと試着します。持っているものはすぐ着ます	点击颜色或服装即可试穿，已有的直接穿上
-wardrobe.msg.try	입어 본 것을 다시 누르면 벗어요	Click it again to take it off	試着中のものをもう一度押すと脱ぎます	再次点击试穿的即可脱下
 wardrobe.msg.short	실타래가 {0}개 모자라요	Threads needed: {0} more	糸玉があと{0}個足りません	还差{0}个线团
-wardrobe.caption.try	입혀 보는 중	Trying on	試着中	试穿中
-wardrobe.caption.now	지금 내 모습	My look	今の姿	现在的样子
 wardrobe.toast.bought	새 옷을 입었어요: {0} (실타래 -{1})	New look on: {0} (-{1} Threads)	新しい服を着ました：{0}（糸玉 -{1}）	换上了新衣服：{0}（线团 -{1}）
+wardrobe.title	옷장	Wardrobe	クローゼット	衣柜
+wardrobe.open	옷장 열기	Open wardrobe	クローゼットを開く	打开衣柜
+wardrobe.back	오두막으로	To cabin	小屋へ	回小屋
+wardrobe.list	의상 {0}벌	Outfits: {0}	衣装 {0}着	服装 {0}套
+wardrobe.look	게임 속 모습	In-game look	ゲーム内の姿	游戏中的样子
+wardrobe.colors	평상복 색	Everyday colors	ふだん着の色	日常服颜色
+wardrobe.contents	한 벌에 든 것	What's included	セット内容	套装内容
+wardrobe.wear	이 옷 입기	Wear this	この服を着る	换上这套
+wardrobe.worn	지금 입고 있어요	Wearing now	着用中です	正在穿着
+wardrobe.msg.color	색을 누르면 게임 속 모습에 입혀 봐요	Click a color to try it in-game	色を押すとゲーム内の姿で試着します	点击颜色可在游戏形象上试穿
+wardrobe.about.0	모자, 목도리, 웃옷 색을 바꿀 수 있어요	Change the hat, scarf and shirt colors	帽子・マフラー・上着の色を変えられます	可以更换帽子、围巾和上衣的颜色
+wardrobe.about.1	머리까지 맞춘 공연 의상이에요	A stage outfit with matching hair	髪型まで合わせた舞台衣装です	连发型也搭配好的演出服
+wardrobe.item.1.m0	단정한 머리와 별 머리핀	Neat hair with a star hairpin	整えた髪と星のヘアピン	整洁的发型和星星发夹
+wardrobe.item.1.m1	흰 연미복과 리본 장식	White tailcoat with ribbons	白い燕尾服とリボン飾り	白色燕尾服和丝带装饰
+wardrobe.item.1.f0	올림머리와 별 머리핀	Updo with a star hairpin	まとめ髪と星のヘアピン	盘发和星星发夹
+wardrobe.item.1.f1	별 무늬 긴 무대 드레스	Long stage dress with stars	星模様のロングドレス	星星图案的长礼服
 village.toast.milestone_threads	수집 기록 보상: {0} (+{1}멜, 실타래 +{2})	Record reward: {0} (+{1} Mel, +{2} Threads)	収集記録の報酬：{0}（+{1}メル、糸玉 +{2}）	收集记录奖励：{0}（+{1} 梅尔，线团 +{2}）
 village.toast.milestone_all	수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}	Record rewards x{0}: +{1} Mel, +{2} Threads	収集記録の報酬 {0}件：+{1}メル、糸玉 +{2}	收集记录奖励 {0} 项：+{1} 梅尔，线团 +{2}
 village.toast.threads_first	실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요	Use Threads at the cabin wardrobe to change outfit colors	糸玉は小屋のクローゼットで服の色を変えるのに使います	线团可在小屋的衣柜里更换衣服颜色

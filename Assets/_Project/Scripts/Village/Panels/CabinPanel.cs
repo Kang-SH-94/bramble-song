@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
+using BrambleSong.UI;
 using UnityEngine;
 
 namespace BrambleSong.Village
@@ -33,9 +34,7 @@ namespace BrambleSong.Village
         {
             get
             {
-                bool wardrobeOn = WardrobeRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
-                if (!wardrobeOn) return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") };
-                return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점"), VillageText.Get("village.tab.wardrobe", "옷장") };
+                return new[] { VillageText.Get("village.tab.rest", "쉬기"), VillageText.Get("village.tab.shop", "상점") };
             }
         }
 
@@ -45,13 +44,62 @@ namespace BrambleSong.Village
             DexRequested = false;
             SleepStarted = false;
             ReportLines.Clear();
-            wardrobe.Open();
         }
 
         public override void OnClosed()
         {
             base.OnClosed();
+            LeaveWardrobe();
+        }
+
+        // ---------- 옷장: 탭이 아니라 단추로 여는 따로 된 화면(사용자 결정). 화면 전체를 써서 큰 일러스트가 주인공이고, 의상이 늘어도 목록이 좁아지지 않는다 ----------
+
+        private bool wardrobeOpen;
+
+        public override bool FullScreen { get { return wardrobeOpen; } }
+
+        /// <summary>옷장 화면을 연다. 닫으면(Esc, "오두막으로") 보던 오두막 창으로 돌아온다.</summary>
+        public void OpenWardrobe()
+        {
+            wardrobeOpen = true;
+            PendingConfirm = null;
+            AudioService.PlaySfx(SoundKeys.UiTab);
+            wardrobe.Open(Ctx.Save);
+        }
+
+        public override bool StepBack()
+        {
+            if (!wardrobeOpen) return false;
+            LeaveWardrobe();
+            AudioService.PlaySfx(SoundKeys.UiTab);
+            return true;
+        }
+
+        private void LeaveWardrobe()
+        {
+            if (!wardrobeOpen) return;
+            wardrobeOpen = false;
             wardrobe.Close();
+            TitleGlade.Release();
+        }
+
+        protected override void DrawBesideTabs(Rect row)
+        {
+            bool on = WardrobeRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+            if (!on) return;
+            string label = VillageText.Get("wardrobe.open", "옷장 열기");
+            float w = VillageGui.TextWidth(label) + 44 * VillageGui.S;
+            if (VillageGui.Button(new Rect(row.xMax - w, row.y, w, row.height), label)) OpenWardrobe();
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!wardrobeOpen) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 옷장이 눌리지 않게 한다.
+            var ui = UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            if (wardrobe.Draw(Ctx)) StepBack();
         }
 
         private readonly WardrobeSection wardrobe = new WardrobeSection();
@@ -117,7 +165,6 @@ namespace BrambleSong.Village
             float s = VillageGui.S;
             Rebuild();
             if (Tab == 1) return ShopHeight() * s;
-            if (Tab == 2) return WardrobeSection.Height * s;
             return (4 + 64 + 8 + 26 + 6 + 24 + 4) * s;
         }
 
@@ -125,7 +172,6 @@ namespace BrambleSong.Village
         {
             Rebuild();
             if (Tab == 1) DrawShop(r);
-            else if (Tab == 2) wardrobe.Draw(r, Ctx);
             else DrawRest(r);
         }
 
