@@ -36,7 +36,7 @@ namespace BrambleSong.Village
             switch (b)
             {
                 case BuildingId.Ranch:
-                    return Format(key, level == 1 ? "라비 {0}마리, 건초·꽃밭 구역" : level == 2 ? "라비 {0}마리, 물·그늘 구역 열림" : "라비 {0}마리, 바위·등불 구역 열림",
+                    return Format(key, level == 1 ? "라비 {0}마리, 건초·꽃밭 쉼터" : level == 2 ? "라비 {0}마리, 물·그늘 쉼터 열림" : "라비 {0}마리, 바위·등불 쉼터 열림",
                         BuildingRules.RanchCapacity(level));
                 case BuildingId.Workshop:
                     return Get(key, level == 1 ? "나무 악기 소리" : level == 2 ? "전자 악기 소리 열림" : "신시사이저 소리 열림");
