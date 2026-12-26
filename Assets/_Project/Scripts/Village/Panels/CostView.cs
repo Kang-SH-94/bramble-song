@@ -14,6 +14,11 @@ namespace BrambleSong.Village
         public readonly string[] Names = new string[MaxParts];
         public readonly string[] Counts = new string[MaxParts];
         public readonly float[] Ratios = new float[MaxParts];
+        /// <summary>그 칸이 재료인지 목장 부품인지(멜·깃털은 둘 다 null). 칸마다 어디서 얻는지 알려 줄 때 쓴다.</summary>
+        public readonly CraftMaterial?[] MaterialOf = new CraftMaterial?[MaxParts];
+        public readonly RanchPart?[] PartOf = new RanchPart?[MaxParts];
+        /// <summary>모자란 수(다 있으면 0).</summary>
+        public readonly int[] Short = new int[MaxParts];
         public int Count;
         /// <summary>모자란 것의 이름(이유 글에 쓴다). 다 있으면 null.</summary>
         public string FirstShortName;
@@ -24,17 +29,28 @@ namespace BrambleSong.Village
 
         public void Set(BuildCost cost, SaveData save)
         {
+            Clear();
+            if (cost == null) return;
+            Add(VillageGui.CoinIcon, VillageText.Get("village.coins", "멜"), save.Coins, cost.Coins);
+            AddItems(cost, save);
+        }
+
+        public void Clear()
+        {
             Count = 0;
             FirstShortName = null;
             FirstShortMaterial = null;
             FirstShortPart = null;
-            if (cost == null) return;
-            Add(VillageGui.CoinIcon, VillageText.Get("village.coins", "멜"), save.Coins, cost.Coins);
+        }
+
+        /// <summary>멜을 뺀 재료와 부품만 더한다(폭풍 방울처럼 멜이 들지 않는 것).</summary>
+        public void AddItems(BuildCost cost, SaveData save)
+        {
             foreach (var m in cost.Materials)
             {
                 int have = save.MaterialCount(m.Kind);
                 if (have < m.Amount && FirstShortMaterial == null) FirstShortMaterial = m.Kind;
-                Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), have, m.Amount);
+                Add(VillageGui.MaterialIcon(m.Kind), VillageText.MaterialName(m.Kind), have, m.Amount, m.Kind);
             }
             // 목장 부품: "일 맡기기" 탭과 같은 그림을 써서 같은 물건으로 읽히게 한다.
             if (cost.Parts != null)
@@ -42,11 +58,11 @@ namespace BrambleSong.Village
                 {
                     int have = RanchWorkRules.PartCount(save, p.Kind);
                     if (have < p.Amount && FirstShortPart == null) FirstShortPart = p.Kind;
-                    Add(VillageGui.PartIcon(p.Kind), VillageText.Get(RanchWorkRules.PartNameKey(p.Kind), p.Kind.ToString()), have, p.Amount);
+                    Add(VillageGui.PartIcon(p.Kind), VillageText.Get(RanchWorkRules.PartNameKey(p.Kind), p.Kind.ToString()), have, p.Amount, null, p.Kind);
                 }
         }
 
-        private void Add(string icon, string name, int have, int need)
+        public void Add(string icon, string name, int have, int need, CraftMaterial? material = null, RanchPart? part = null)
         {
             if (Count >= MaxParts) return;
             Icons[Count] = icon;
@@ -55,6 +71,9 @@ namespace BrambleSong.Village
             Texts[Count] = name + " " + Counts[Count];
             Ratios[Count] = need <= 0 ? 1f : (float)have / need;
             Enough[Count] = have >= need;
+            Short[Count] = System.Math.Max(0, need - have);
+            MaterialOf[Count] = material;
+            PartOf[Count] = part;
             if (have < need && FirstShortName == null) FirstShortName = name;
             Count++;
         }
