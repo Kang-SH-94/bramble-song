@@ -49,6 +49,7 @@ namespace BrambleSong.Village
         public override void OnClosed()
         {
             base.OnClosed();
+            pairScene.Stop();
             PictureCache.ReleaseAll(); // 큰 그림(방, 알, 라비)을 메모리에서 내린다
         }
 
@@ -58,6 +59,9 @@ namespace BrambleSong.Village
         public static readonly bool SceneEnabled = true;
         private const int TabPairs = 0, TabBuilding = 1;
         private const float SubBackBright = 0.4f; // 넓히기 창 뒤의 같은 방은 더 어둡게
+        /// <summary>짝짓기 뒤 짧은 장면 스위치. 움직이는 시안을 사용자가 보고 좋다고 하면 켠다.</summary>
+        public static readonly bool PairSceneEnabled = false;
+        private readonly PairSceneView pairScene = new PairSceneView();
         private readonly NurseryShelfView shelf = new NurseryShelfView();
 
         /// <summary>아직 안 지었으면 둥지도 없으니 예전 짓기 창을 쓴다.</summary>
@@ -68,6 +72,7 @@ namespace BrambleSong.Village
         public override bool StepBack()
         {
             if (!SceneOn) return base.StepBack();
+            if (pairScene.Playing) return true; // Esc는 꾹 눌러 건너뛰기로 쓴다
             if (Tab == TabPairs) return shelf.StepBack();
             SelectTab(TabPairs);
             return true;
@@ -79,6 +84,7 @@ namespace BrambleSong.Village
             closeRequested = false;
             // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 부화장이 눌리지 않게 한다.
             var ui = BrambleSong.UI.UiRoot.Instance;
+            if (pairScene.Playing) { pairScene.Draw(ui != null && ui.Top != null); return; }
             if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
             if (Tab != TabPairs)
             {
@@ -209,8 +215,12 @@ namespace BrambleSong.Village
         private void Breed(MonsterInstance a, MonsterInstance b)
         {
             if (VillageRules.Breed(Ctx.Save, a, b) != BreedCheck.Ok) return;
-            AudioService.PlaySfx(SoundKeys.Feed);
-            Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
+            if (PairSceneEnabled && SceneOn) pairScene.Play(a, b); // 알림과 소리는 장면이 대신한다
+            else
+            {
+                AudioService.PlaySfx(SoundKeys.Feed);
+                Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
+            }
             pickA = pickB = -1;
             stamp = int.MinValue;
             shelf.EggLaid();
