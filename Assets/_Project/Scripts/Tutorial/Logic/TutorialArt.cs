@@ -198,18 +198,18 @@ namespace BrambleSong.Logic
                 L("fx.motion.note.loop", 3, 0.48f, 46, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.58f, 38, 3f, false, null, true));
             // 마중 자리: 지도 칸과 차린 자리 / 자리 곁에 와서 기다리는 라비와 만나러 온 목동
-            AddWithWidget(map, "tutorial.once.welcome", "habitat.glade.ground", TutorialArtWidget.Welcome, 0f, 0,
+            AddWithWidget(map, "tutorial.once.invite", "habitat.glade.ground", TutorialArtWidget.Welcome, 0f, 0,
                 L("habitat.glade.tree", 0, 0.95f, 30, 0f, false, null, false),
                 L("welcome.mat", 0, 0.62f, 4, 0f, false, null, false),
-                L("welcome.set", 0, 0.62f, 9, 0f, false, null, false),
-                L("player.act.flute", 2, 0.34f, 6, 3f, false, "s", false));
-            Add(map, "tutorial.once.welcome.p2", "habitat.glade.ground",
+                L("welcome.set.card", 0, 0.62f, 4, 0f, false, null, false),
+                L("player.act.flute", 2, 0.34f, 4, 3f, false, "s", false));
+            Add(map, "tutorial.once.invite.p2", "habitat.glade.ground",
                 L("habitat.glade.tree", 0, 0.06f, 30, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.72f, 8, 2f, true, "l", false),
+                L("player.act.flute", 2, 0.24f, 6, 3f, false, "s", false),
                 L("welcome.mat", 0, 0.48f, 4, 0f, false, null, false),
-                L("welcome.set", 0, 0.48f, 9, 0f, false, null, false),
-                L("monster.sheep.idle", 2, 0.74f, 8, 2f, true, "l", false),
-                L("fx.heart.loop", 2, 0.74f, 42, 3f, false, null, true),
-                L("player.act.flute", 2, 0.24f, 6, 3f, false, "s", false));
+                L("welcome.set.card", 0, 0.48f, 4, 0f, false, null, false),
+                L("fx.heart.loop", 2, 0.72f, 42, 3f, false, null, true));
             Add(map, "tutorial.once.hidden", "habitat.glade.ground",
                 L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
                 L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),

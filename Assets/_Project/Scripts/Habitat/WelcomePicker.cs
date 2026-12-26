@@ -263,7 +263,7 @@ namespace BrambleSong
         {
             MenuDraw.Fill(r, UiSkin.Line);
             MenuDraw.Fill(new UiRect(r.X + 1, r.Y + 1, r.W - 2, r.H - 2), UiSkin.SectionFill);
-            VillageGui.Icon(MenuDraw.ToScreen(new UiRect(r.X + 4, r.Y + 5, 24, 24)), VillageGui.PartIcon(c.Part), 1);
+            VillageGui.Icon(MenuDraw.ToScreen(new UiRect(r.X + 4, r.Y + 5, 24, 24)), VillageGui.PartIcon(c.Part), 2);
             GladeGui.Fit(new UiRect(r.X + 31, r.Y + 1, r.W - 34, 16), c.Name, UiSkin.Text, TextAnchor.MiddleLeft);
             GladeGui.Fit(new UiRect(r.X + 31, r.Y + 16, r.W - 34, 16), c.Count, c.Enough ? UiSkin.Good : UiSkin.Warn, TextAnchor.MiddleLeft);
         }

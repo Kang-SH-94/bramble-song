@@ -244,7 +244,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
                 case TutorialOnce.WorkIntro: return Card("tutorial.once.work", null, TutorialScreen.Other);
                 case TutorialOnce.TodaySong: return Card("tutorial.once.today_song", null, TutorialScreen.Other);
-                case TutorialOnce.Welcome: return Card("tutorial.once.welcome", null, TutorialScreen.Other);
+                case TutorialOnce.Welcome: return Card("tutorial.once.invite", null, TutorialScreen.Other);
                 case TutorialOnce.LevelIntro: return Card("tutorial.once.level", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }

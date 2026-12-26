@@ -11,7 +11,7 @@ namespace BrambleSong
 {
     public sealed class WelcomeDesk
     {
-        public const int ChipH = 24;
+        public const int ChipH = 20;
         private readonly WelcomePicker picker = new WelcomePicker();
         private bool open;
 
@@ -122,9 +122,9 @@ namespace BrambleSong
         {
             float keyW = KeyW(key, s);
             if (ring) UiSkin.RoundLine(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), 4 * s, 1.5f * s, UiSkin.Accent);
-            UiSkin.Icon(new Rect(r.x + 9 * s, r.y + 6 * s, 12 * s, 12 * s), UiIcon.Heart, UiSkin.Accent);
+            UiSkin.Icon(new Rect(r.x + 9 * s, r.y + 4 * s, 12 * s, 12 * s), UiIcon.Heart, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 26 * s, r.y, r.width - keyW - 38 * s, r.height), text, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
-            var k = new Rect(r.xMax - keyW - 7 * s, r.y + 4 * s, keyW, 16 * s);
+            var k = new Rect(r.xMax - keyW - 7 * s, r.y + 2 * s, keyW, 16 * s);
             UiSkin.KeyFaceRect(k, s, hover);
             UiSkin.Label(new Rect(k.x, k.y - s, k.width, k.height), key, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Text);
         }

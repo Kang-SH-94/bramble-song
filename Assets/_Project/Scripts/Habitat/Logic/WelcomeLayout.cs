@@ -19,10 +19,10 @@ namespace BrambleSong.Logic
             if (x < 0) x = 0;
             if (y < 0) y = 0;
             o.Frame = new UiRect(x + 45, y + 34, 870, 462);
-            o.Title = new UiRect(x + 95, y + 60, 520, 28);
-            o.Slots = new UiRect(x + 625, y + 62, 140, 24);
-            o.Close = new UiRect(x + 780, y + 60, 86, 28);
-            o.Sub = new UiRect(x + 95, y + 92, 770, 18);
+            o.Title = new UiRect(x + 95, y + 65, 520, 28);
+            o.Slots = new UiRect(x + 625, y + 67, 140, 24);
+            o.Close = new UiRect(x + 780, y + 65, 86, 28);
+            o.Sub = new UiRect(x + 95, y + 96, 770, 18);
             for (int i = 0; i < PageSize; i++) o.Card[i] = new UiRect(x + 95 + i % Columns * 110, y + 120 + i / Columns * 106, 102, 98);
             o.Prev = new UiRect(x + 95, y + 440, 34, 26);
             o.PageText = new UiRect(x + 135, y + 440, 352, 26);

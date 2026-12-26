@@ -566,6 +566,12 @@ namespace BrambleSong
                 welcomeLabelLang = lang;
                 welcomeLabel = WelcomeText.State(w, ctrl.WelcomeNow);
             }
+            // 들어서며 띄운 알림에 같은 글이 아직 떠 있으면 쉰다(같은 말풍선 두 개가 겹쳐 뜬다).
+            for (int i = 0; i < ctrl.Notices.Count; i++)
+            {
+                var n = ctrl.Notices.Get(i);
+                if (n.Text == welcomeLabel && WorldNoticeLog.Alpha(n, ctrl.Elapsed) > 0) return;
+            }
             var st = Hud.Style(11);
             float tw = Mathf.Min(Mathf.Ceil(Hud.TextWidth(welcomeLabel, st)) + s, NoticeMaxWidth * s), th = Hud.TextHeight(welcomeLabel, st, tw);
             float bw = tw + 14 * s, bh = th + 8 * s;

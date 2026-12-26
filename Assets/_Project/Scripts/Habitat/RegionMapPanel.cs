@@ -92,6 +92,7 @@ namespace BrambleSong
             hereCell = playerCell;
             hereTime = timeHere;
             stayConfirm.Cancel();
+            Array.Clear(welcomeMark, 0, welcomeMark.Length); // 내 위치가 바뀌면 짧은 글·긴 글이 바뀐다
             infoKey = -1;
             miniKey = -1; // 걸어 본 칸이 늘었을 수 있으니 열 때마다 다시 칠한다
             held = true;  // 여는 키를 누른 채 방향키가 같이 들어오지 않게
@@ -428,7 +429,12 @@ namespace BrambleSong
                 float markLeft = tx + Hud.TextWidth(rowSub[z], sub), markRight = row.xMax - 10 * s;
                 if (NaraeNightRules.MarksZone(save, Theme, z)) markRight = DrawMark(markRight, y + 26 * s, markLeft, s, UiIcon.Note, Hud.Text("map.region.night_song", "밤에 노랫소리")) - 8 * s;
                 var spot = WelcomeRules.At(save, Theme, z);
-                if (spot != null) DrawMark(markRight, y + 26 * s, markLeft, s, UiIcon.Heart, WelcomeMark(spot, z, nextSlot));
+                if (spot != null)
+                {
+                    // 이름 줄 오른쪽이 넓다. 거기 "내 위치"가 있으면 둘째 줄로 내린다.
+                    bool here = IsHere(Theme, z);
+                    DrawMark(here ? markRight : row.xMax - 10 * s, here ? y + 26 * s : y + 7 * s, here ? markLeft : tx + Hud.TextWidth(rowName[z], name), s, UiIcon.Heart, WelcomeMark(spot, z, inHabitat ? (int)hereTime : nextSlot, here));
+                }
                 if (roomy && state == RowVisited) DrawRowDetails(row, tx, y, s, z, sub);
             }
             homeRect = new Rect();
@@ -452,16 +458,19 @@ namespace BrambleSong
         private readonly int[] welcomeMarkSlot = new int[ZoneRules.ZonesPerHabitat];
         private Language welcomeMarkLang;
 
-        private string WelcomeMark(WelcomeSpot spot, int z, int nextSlot)
+        // slot = "지금"으로 볼 시간대. 서식지에서 연 지도는 지금 시간대다: 다음 시간대로 보면 아직 안 온 라비를 "지금"이라고 적는다.
+        private string WelcomeMark(WelcomeSpot spot, int z, int slot, bool narrow)
         {
             var lang = BrambleSong.Localization.Loc.Current;
-            if (welcomeMark[z] != null && welcomeMarkOf[z] == spot.SpeciesId && welcomeMarkSlot[z] == nextSlot && welcomeMarkLang == lang) return welcomeMark[z];
+            if (welcomeMark[z] != null && welcomeMarkOf[z] == spot.SpeciesId && welcomeMarkSlot[z] == slot && welcomeMarkLang == lang) return welcomeMark[z];
             if (welcomeMarkLang != lang) Array.Clear(welcomeMark, 0, welcomeMark.Length);
             welcomeMarkLang = lang;
             welcomeMarkOf[z] = spot.SpeciesId;
-            welcomeMarkSlot[z] = nextSlot;
+            welcomeMarkSlot[z] = slot;
             var spec = MonsterCatalog.Get(spot.SpeciesId);
-            bool now = nextSlot <= (int)TimeSlot.Night && WelcomeRules.ComesAt(spec, (TimeSlot)nextSlot);
+            // "내 위치" 아래 줄은 좁아 긴 글이 통째로 빠졌다. 언제 오는지만 적는다(내 위치가 바뀌면 Open에서 지우고 다시 만든다).
+            if (narrow) return welcomeMark[z] = HintText.Times(spec.Times);
+            bool now = slot <= (int)TimeSlot.Night && WelcomeRules.ComesAt(spec, (TimeSlot)slot);
             return welcomeMark[z] = now ? Hud.Text("welcome.region_now", "초대한 라비: 지금") : Hud.Format("welcome.region_when", "초대한 라비: {0}", HintText.Times(spec.Times));
         }
 

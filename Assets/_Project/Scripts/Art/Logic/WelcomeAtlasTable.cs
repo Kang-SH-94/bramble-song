@@ -5,7 +5,10 @@ namespace BrambleSong.Logic
     public static class WelcomeAtlasTable
     {
         public const int AtlasWidth = 132, AtlasHeight = 52;
-        public const string Mat = "welcome.mat", Set = "welcome.set";
+        public const string Prefix = "welcome.", Mat = "welcome.mat", Set = "welcome.set";
+
+        /// <summary>돗자리와 같은 칸에 그대로 겹쳐 그리는 차림(도움말 카드 그림).</summary>
+        public const string SetOnMat = "welcome.set.card";
 
         /// <summary>
         /// 차림(그루터기, 열매 그릇, 방석, 팻말) 그림에서 땅에 닿는 줄의 높이(픽셀). 그 아래 빈 칸은 잘라 내고 이만큼 올려 놓는다.
@@ -16,6 +19,7 @@ namespace BrambleSong.Logic
         public static readonly NewArtAtlasTable.Entry[] Entries =
         {
             new NewArtAtlasTable.Entry(Mat, 0, 0, 66, 52),
+            new NewArtAtlasTable.Entry(SetOnMat, 66, 0, 66, 52),
             new NewArtAtlasTable.Entry(Set, 66, SetFoot, 66, 52 - SetFoot),
         };
     }

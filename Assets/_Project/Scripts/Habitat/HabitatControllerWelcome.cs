@@ -92,7 +92,11 @@ namespace BrambleSong
             }
             var b = GuestBush();
             if (b != null) b.RustleUntil = WelcomeRustle;
-            Reward(Hud.Format("welcome.here", "초대한 {0} 와 있어요!\n화살표를 따라가 불러 보세요.", HintText.J(name, "이", "가")));
+            // 가까운 덤불에는 화살표가 안 뜬다(HabitatScreen.DrawMeetMarker). 없는 화살표를 따라가라고 하지 않게 글을 나눈다.
+            string who = HintText.J(name, "이", "가");
+            bool near = b != null && Vector2.Distance(Player.transform.position, b.Pos) < RustleRange;
+            Reward(near ? Hud.Format("welcome.here_near", "초대한 {0} 와 있어요!\n흔들리는 곳에 다가가 불러 보세요.", who)
+                : Hud.Format("welcome.here", "초대한 {0} 와 있어요!\n화살표를 따라가 불러 보세요.", who));
             AudioService.PlaySfx(SoundKeys.UiTutorialStep);
         }
 
@@ -156,7 +160,7 @@ namespace BrambleSong
                 case WelcomeState.Startled: return Hud.Format("welcome.state.startled", "{0} 놀라 달아났어요.\n내일 다시 와요.", name);
                 case WelcomeState.NeedsCompanion: return Hud.Format("welcome.state.companion", "{0} 망설이고 있어요.\n{1} 함께 오면 나와요.", name, HintText.J(HintText.MonsterName(spec.RequiredCompanionId), "이", "가"));
                 case WelcomeState.NeedsRanchArea: return Hud.Format("welcome.state.area", "{0} 망설이고 있어요.\n목장에 {1} 쉼터가 있으면 나와요.", name, HintText.AreaName(spec.RequiredArea));
-                default: return Hud.Format("welcome.state.time", "{0} {1}에 와요.", name, HintText.Times(spec.Times));
+                default: return Hud.Format("welcome.state.time", "초대한 {0} {1}에 와요.", name, HintText.Times(spec.Times));
             }
         }
     }

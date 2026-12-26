@@ -345,8 +345,8 @@ namespace BrambleSong
             var slot = (TimeSlot)root.Day.NextSlot;
             // 폭풍 방울이 울리는 날에는 어디로 가야 하는지를 이 줄에서 알려 준다.
             var stormAt = StormQuestRules.StormToday(save);
-            float chipLeft = welcome.DrawChip(area.xMax - 16 * s, area.y + (MapHeader.Bottom + 4) * s, s);
-            UiSkin.Label(new Rect(area.x + 16 * s, area.y + (MapHeader.Bottom + 7) * s, chipLeft - area.x - 24 * s, 18 * s),
+            float chipLeft = welcome.DrawChip(area.xMax - 32 * s, area.y + (MapHeader.Bottom + 2) * s, s);
+            UiSkin.Label(new Rect(area.x + 16 * s, area.y + (MapHeader.Bottom + 4) * s, chipLeft - area.x - 24 * s, 18 * s),
                 stormAt.HasValue
                     ? Hud.Format("map.slot_storm", "지금은 {0}. 폭풍 방울이 울려요: 오늘 {1}에 폭풍이 와요.", HintText.TimeName(slot), HintText.HabitatName(stormAt.Value))
                     : welcome.NowText ?? Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11), UiSkin.TextOnDark);
