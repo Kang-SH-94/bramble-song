@@ -115,10 +115,11 @@ namespace BrambleSong.Village
                 spots.Add(new Spot
                 {
                     Monster = m, Growth = growth, Species = m.SpeciesId, Tag = tag,
-                    Name = VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""),
+                    Name = VillageText.LabiName(m),
                     TagText = tag == RanchTag.Companion ? VillageText.Get("village.ranch.companion_on", "함께 가요")
                         : tag == RanchTag.Hungry ? VillageText.Get("ranch.tag.hungry", "배고파요")
-                        : tag == RanchTag.Working ? VillageText.Get("ranch.tag.working", "일해요") : null,
+                        : tag == RanchTag.Working ? VillageText.Get("ranch.tag.working", "일해요")
+                        : tag == RanchTag.Growing ? VillageText.Get("village.ranch.companion_kid", "자라는 중") : null,
                     GrownText = growth == null ? null : growth.LevelUps > 0 ? VillageText.Format("village.level", "{0}레벨", m.Level) + "!"
                         : VillageText.Format("village.ranch.exp_gain", "경험치 +{0}", growth.Gained),
                     KnowsSong = spec != null, Likes = spec != null ? spec.LikedInstrument : Instrument.Flute,
@@ -167,12 +168,14 @@ namespace BrambleSong.Village
             moodGood = happy;
             if (spot.Growth != null && spot.Growth.LevelUps > 0) { moodText = RanchPanel.StatUps(spot.Growth); moodGood = true; }
             else if (spot.Tag == RanchTag.Hungry) { moodText = VillageText.Get("ranch.hungry_why", "먹이밭에서 먹이를 만들어야 일해요"); moodBad = true; }
+            else if (spot.Tag == RanchTag.Growing) { moodText = RanchPanel.KidText(m); moodGood = true; } // 새끼는 언제 다 크는지가 가장 궁금하다
             else moodText = RanchPanel.MoodText(save, spec, happy, areas);
 
             companionOn = save.CompanionIds.Contains(m.Id);
             // 오늘 쓰러진 라비는 그날은 쉰다. 이미 동료였다면 빼기만 할 수 있다.
-            resting = !companionOn && downed.Contains(m.Id);
-            goText = resting ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
+            bool kid = spot.Tag == RanchTag.Growing; // 새끼는 다 커야 함께 간다
+            resting = !companionOn && (kid || downed.Contains(m.Id));
+            goText = kid ? VillageText.Get("village.ranch.companion_kid", "자라는 중") : resting ? VillageText.Get("village.ranch.resting", "오늘은 쉬어요")
                 : companionOn ? VillageText.Get("ranch.stay", "목장에 두기") : VillageText.Get("ranch.go_with", "함께 가기");
             sellText = spec != null ? VillageText.Format("village.ranch.sell", "팔기 {0}멜", RanchRules.SellPrice(m, spec)) : null;
 

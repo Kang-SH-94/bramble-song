@@ -328,7 +328,7 @@ sealed class Sim
     void Concert()
     {
         if (Save.LevelOf(BuildingId.Stage) <= 0 || BandRules.PlayedToday(Save) || Save.Ranch.Count == 0) return;
-        var members = Save.Ranch.OrderByDescending(m => Spec(m).Grade).Take(4).ToList();
+        var members = Save.Ranch.Where(m => !LabiGrowthRules.IsKid(m)).OrderByDescending(m => Spec(m).Grade).Take(4).ToList();
         int coins = ShepherdLevelRules.ScaleIncome(BandRules.BaseCoins(members), Level);
         Gain("공연", coins);
         Save.ConcertDay = Save.Day;
@@ -350,6 +350,7 @@ sealed class Sim
         var need = MonsterCatalog.All.Values.Where(s => s.RequiredCompanionId != null && !Caught(s.Id)).Select(s => s.RequiredCompanionId).ToHashSet();
         foreach (var m in Save.Ranch) if (need.Contains(m.SpeciesId) && want.All(w => w.SpeciesId != m.SpeciesId)) want.Add(m);
         foreach (var m in Save.Ranch.OrderByDescending(m => Spec(m).Grade)) if (!want.Contains(m)) want.Add(m);
+        want.RemoveAll(LabiGrowthRules.IsKid); // 새끼는 다 클 때까지 동료가 못 된다
         Save.CompanionIds.Clear();
         foreach (var m in want.Take(slots)) Save.CompanionIds.Add(m.Id);
         if (!companionChosen) { companionChosen = true; }

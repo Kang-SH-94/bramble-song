@@ -296,6 +296,8 @@ namespace BrambleSong.Village
             var news = LabiNewsRules.Today(Ctx.Save);
             if (news != null)
                 ReportLines.Add(VillageText.Format("village.report.news", "오늘 소식: {0} {1}에 {2}이(가) 자주 보인대요", HintText.HabitatName(news.Habitat), HintText.TimeName(news.Time), VillageText.MonsterName(news.SpeciesId)));
+            foreach (var m in report.GrownUp)
+                ReportLines.Add(VillageText.Format("village.report.grown", "{0}이(가) 다 자랐어요!", VillageText.LabiName(m)));
             foreach (var baby in report.Hatched)
                 ReportLines.Add(VillageText.Format("village.report.hatched", "{0}이(가) 알에서 나왔어요!", VillageText.MonsterName(baby.SpeciesId) + (baby.IsVariant ? " ★" : "")));
             for (int i = 0; i < report.Produce.Length; i++)
