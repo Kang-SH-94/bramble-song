@@ -94,6 +94,8 @@ namespace BrambleSong.Logic.Sound
         public const string CalmMoodChange = "calm.moodchange";
         public const string BandHit = "band.hit";                  // 공연에서 노트를 맞힘: 짧은 나무 "탁"(음 높이 없음, 곡 화음과 안 부딪힘)
         public const string BandHitPerfect = "band.hit.perfect";   // 완벽: "탁" + 아주 작은 반짝임
+        public const string BandHitKick = "band.hit.kick";         // 노래에 맞춘 타격음: 큰북(BandHitVoice)
+        public const string BandHitSnare = "band.hit.snare";       // 노래에 맞춘 타격음: 작은북
         public const string BandMiss = "band.miss";                // 놓침: 낮고 부드러운 "툭"(놓친 걸 알리되 귀가 피곤하지 않게)
 
         // 사나운 괴물, 전투

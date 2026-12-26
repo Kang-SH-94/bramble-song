@@ -166,8 +166,8 @@ namespace BrambleSong.UI
             list.Add(new OptionItem
             {
                 LabelKey = "options.note_hit",
-                Value = () => Data.NoteHitSound ? onText : offText,
-                Step = d => { Data.NoteHitSound = !Data.NoteHitSound; Commit(); },
+                Value = () => Data.NoteHitVolume > SettingsRules.VolumeMin ? Loc.Format("options.volume.value", Data.NoteHitVolume) : offText,
+                Step = StepNoteHitVolume,
                 NoteKey = "options.note_hit.note",
             });
             list.Add(new OptionItem
@@ -315,6 +315,15 @@ namespace BrambleSong.UI
             Data.ResolutionWidth = resolutions[i].Width;
             Data.ResolutionHeight = resolutions[i].Height;
             Commit();
+        }
+
+        /// <summary>노트 치는 소리 크기를 바꾸고, 바뀐 크기로 한 번 들려준다(메뉴 소리와 겹치지 않게 끌 때만 메뉴 소리를 낸다).</summary>
+        private void StepNoteHitVolume(int d)
+        {
+            Data.NoteHitVolume = SettingsRules.StepClamped(Data.NoteHitVolume, SettingsRules.VolumeStep, SettingsRules.VolumeMin, SettingsRules.VolumeMax, d);
+            if (Data.NoteHitVolume <= SettingsRules.VolumeMin) { Commit(); return; }
+            GameSettings.Commit();
+            BrambleSong.Audio.AudioService.PlayNoteHitSample(GameSettings.NoteHitGain);
         }
 
         private void Commit()
