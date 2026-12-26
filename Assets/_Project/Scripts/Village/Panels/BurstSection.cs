@@ -23,6 +23,7 @@ namespace BrambleSong.Village
         private const float LoopSeconds = 2.9f, HitGap = 0.4f, HoldFrom = 1.3f, HoldTo = 2.1f;
         private readonly RhythmBits bits = new RhythmBits();
         private readonly Texture2D[] pictures = new Texture2D[5];
+        private readonly RhythmBurstPictures[] painted = new RhythmBurstPictures[RhythmBurstRules.Count];
         private const int StarBit = 4;
         private const string StarPath = "RhythmFx/star4";
         private float clock, lastTime;
@@ -47,6 +48,7 @@ namespace BrambleSong.Village
         {
             trying = -1;
             preview.Release();
+            for (int i = 0; i < painted.Length; i++) if (painted[i] != null) painted[i].Release();
         }
 
         private void Rebuild(SaveData save)
@@ -124,7 +126,7 @@ namespace BrambleSong.Village
             // 견본: 밝은 조각도 보이게 어두운 칸 위에
             var sw = new Rect(row.x + 7 * s, row.y + 4 * s, 25 * s, 25 * s);
             UiSkin.Round(sw, 4 * s, UiSkin.StageBack);
-            var icon = PictureCache.Get(RhythmBurstLook.Of(f).Pictures[f == RhythmBurst.Snow || f == RhythmBurst.Drop ? 0 : f == RhythmBurst.Flower ? 3 : 2]);
+            var icon = PicturesOf(f)[0];
             if (icon != null && Event.current.type == EventType.Repaint)
             {
                 float iw = 20 * s, ih = iw * icon.height / icon.width;
@@ -160,6 +162,14 @@ namespace BrambleSong.Village
             ctx.Commit();
         }
 
+        /// <summary>그 이펙트의 그림 넷. 처음 볼 때 한 번 만들고 창을 닫으면 지운다.</summary>
+        private RhythmBurstPictures PicturesOf(RhythmBurst b)
+        {
+            var p = painted[(int)b] ?? (painted[(int)b] = new RhythmBurstPictures());
+            p.Build(b);
+            return p;
+        }
+
         /// <summary>공연창과 같은 세기로 조각을 뿜는다(BandSceneHud.Step의 숫자).</summary>
         private void Play(Rect r, RhythmBurst burst)
         {
@@ -169,23 +179,23 @@ namespace BrambleSong.Village
             clock += dt;
             var look = RhythmBurstLook.Of(burst);
             bits.SetLook(look);
-            for (int i = 0; i < 4; i++) pictures[i] = PictureCache.Get(look.Pictures[i]);
+            for (int i = 0; i < RhythmBurstPictures.Count; i++) pictures[i] = PicturesOf(burst)[i];
             pictures[StarBit] = PictureCache.Get(StarPath);
             for (int lane = 0; lane < 3; lane++)
             {
                 float at = 0.15f + lane * HitGap;
-                if (before < at && clock >= at) Burst(burst, look, keys, lane, 6, 760, 0.85f, 34, 0.85f, 900);
+                if (before < at && clock >= at) Burst(burst, keys, lane, 6, 760, 0.85f, 34, 0.85f, 900);
             }
-            if (clock >= HoldFrom && clock < HoldTo && bits.Next01() < dt * BandHoldFx.SpraysPerSecond) Burst(burst, look, keys, 3, BandHoldFx.SprayBits, 820, 0.55f, 32, 0.8f, 1000);
-            if (before < HoldTo && clock >= HoldTo) Burst(burst, look, keys, 3, BandHoldFx.FinishBits, 1150, 0.7f, 40, 1.1f, 1000);
+            if (clock >= HoldFrom && clock < HoldTo && bits.Next01() < dt * BandHoldFx.SpraysPerSecond) Burst(burst, keys, 3, BandHoldFx.SprayBits, 820, 0.55f, 32, 0.8f, 1000);
+            if (before < HoldTo && clock >= HoldTo) Burst(burst, keys, 3, BandHoldFx.FinishBits, 1150, 0.7f, 40, 1.1f, 1000);
             if (clock >= LoopSeconds) clock = 0;
             bits.Step(dt);
             bits.Draw(new Vector2(r.center.x, r.y), r.height / RhythmRoad.DesignHeight, pictures);
         }
 
-        private void Burst(RhythmBurst burst, RhythmBurstLook look, int keys, int lane, int n, float speed, float spread, float size, float life, float gravity)
+        private void Burst(RhythmBurst burst, int keys, int lane, int n, float speed, float spread, float size, float life, float gravity)
         {
-            int second = burst == RhythmBurst.Flower ? StarBit : look.SecondFor(lane);
+            int second = burst == RhythmBurst.Flower ? StarBit : RhythmBurstLook.SecondFor(lane);
             bits.Spray(RhythmRoad.LaneOffset(keys, lane), RhythmRoad.JudgeY - 6, n, lane, second, Color.white, speed, spread, size, life, gravity);
         }
     }

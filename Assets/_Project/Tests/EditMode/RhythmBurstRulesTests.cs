@@ -69,15 +69,14 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void EveryEffectHasFourPictures()
+        public void EveryEffectHasItsShapes()
         {
             var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
             while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Assets", "_Project"))) dir = dir.Parent;
             Assert.IsNotNull(dir);
             string folder = Path.Combine(dir.FullName, "Assets", "_Project", "Art", "Rhythm", "Resources", "RhythmFx");
-            foreach (var name in new[] { "star", "note", "snow", "leaf", "fly", "drop" })
-                foreach (var color in new[] { "blue", "green", "gold", "pink" })
-                    FileAssert.Exists(Path.Combine(folder, "b_" + name + "_" + color + ".bytes"));
+            foreach (var name in new[] { "flower_0", "star_0", "leaf_0", "fly_0", "drop_0", "note_0", "note_1", "note_2", "note_3", "snow_0", "snow_1", "snow_2", "snow_3" })
+                FileAssert.Exists(Path.Combine(folder, "b_" + name + ".bytes"));
         }
     }
 }
