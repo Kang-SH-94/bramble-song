@@ -46,7 +46,9 @@ namespace BrambleSong.Logic
         public int ResolutionWidth;
         public int ResolutionHeight;
 
+        /// <summary>직접 고른 프레임 수(0 = 제한 없음). VSync가 켜져 있으면 쓰이지 않는다. 옵션 화면은 둘을 "프레임" 한 줄로 보여 준다(SettingsRules.PickFrameChoice).</summary>
         public int FrameLimit = 60;
+        /// <summary>모니터 주사율에 맞춤(수직동기화).</summary>
         public bool VSync = true;
 
         /// <summary>음량 0~100.</summary>
@@ -106,7 +108,9 @@ namespace BrambleSong.Logic
     public static class SettingsRules
     {
         /// <summary>프레임 제한 고르기 칸 (작업 규칙 1번 목표 수치).</summary>
-        public static readonly int[] FrameLimitOptions = { 30, 60, 120, 144, 165 };
+        public static readonly int[] FrameLimitOptions = { 30, 60, 120, 144, 165, 240, UnlimitedFrames };
+        /// <summary>프레임 제한 없음.</summary>
+        public const int UnlimitedFrames = 0;
 
         public const int VolumeMin = 0;
         public const int VolumeMax = 100;
@@ -174,9 +178,11 @@ namespace BrambleSong.Logic
 
         public static int NearestFrameLimit(int fps)
         {
+            if (fps == UnlimitedFrames) return UnlimitedFrames;
             int best = FrameLimitOptions[0];
             for (int i = 1; i < FrameLimitOptions.Length; i++)
             {
+                if (FrameLimitOptions[i] == UnlimitedFrames) continue; // 망가진 값이 "제한 없음"으로 바뀌어 컴퓨터를 뜨겁게 하지 않게
                 if (Math.Abs(FrameLimitOptions[i] - fps) < Math.Abs(best - fps)) best = FrameLimitOptions[i];
             }
             return best;
@@ -226,10 +232,29 @@ namespace BrambleSong.Logic
             return VolumeToGain(volume) / VolumeToGain(NoteHitVolumeDefault);
         }
 
-        /// <summary>수직동기화를 켜면 모니터 주사율을 따르므로 프레임 제한은 쓰이지 않는다 (옵션 칸을 흐리게 한다).</summary>
-        public static bool FrameLimitApplies(SettingsData data)
+        /// <summary>"프레임" 목록의 줄 수: 맨 앞 "모니터에 맞춤" + 프레임 수들.</summary>
+        public static int FrameChoiceCount { get { return FrameLimitOptions.Length + 1; } }
+
+        /// <summary>지금 고른 "프레임" 줄. 0 = 모니터에 맞춤.</summary>
+        public static int FrameChoice(SettingsData data)
         {
-            return !data.VSync;
+            return data.VSync ? 0 : Array.IndexOf(FrameLimitOptions, NearestFrameLimit(data.FrameLimit)) + 1;
+        }
+
+        /// <summary>
+        /// "프레임" 줄을 고른다. 프레임 수를 고르면 수직동기화를 같이 끈다.
+        /// 왜: 수직동기화가 켜져 있으면 Unity가 고른 수를 무시해, 따로 두면 골라도 안 바뀐다.
+        /// </summary>
+        public static void PickFrameChoice(SettingsData data, int choice)
+        {
+            data.VSync = choice <= 0;
+            if (choice > 0) data.FrameLimit = FrameLimitOptions[Math.Min(choice, FrameLimitOptions.Length) - 1];
+        }
+
+        /// <summary>Unity(Application.targetFrameRate)에 넘길 값. -1 = 제한 없음(수직동기화가 켜져 있으면 모니터가 정한다).</summary>
+        public static int TargetFrameRate(SettingsData data)
+        {
+            return data.VSync || data.FrameLimit == UnlimitedFrames ? -1 : data.FrameLimit;
         }
 
         private static int Clamp(int v, int min, int max)

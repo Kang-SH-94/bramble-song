@@ -90,20 +90,21 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
-                LabelKey = "options.vsync",
-                Value = () => Data.VSync ? onText : offText,
-                Step = d => { Data.VSync = !Data.VSync; Commit(); },
-            });
-            list.Add(new OptionItem
-            {
                 LabelKey = "options.frame_limit",
-                Value = () => Loc.Format("options.frame_limit.value", Data.FrameLimit),
-                List = () => Choices("options.frame_limit", null, SettingsRules.FrameLimitOptions.Length, i => Loc.Format("options.frame_limit.value", SettingsRules.FrameLimitOptions[i]),
-                    System.Array.IndexOf(SettingsRules.FrameLimitOptions, Data.FrameLimit), i => Data.FrameLimit = SettingsRules.FrameLimitOptions[i]),
-                Enabled = () => SettingsRules.FrameLimitApplies(Data),
-                DisabledNoteKey = "options.vsync_note",
+                Value = () => FrameText(SettingsRules.FrameChoice(Data)),
+                List = () => Choices("options.frame_limit", "options.frame_limit.note", SettingsRules.FrameChoiceCount, FrameText,
+                    SettingsRules.FrameChoice(Data), i => SettingsRules.PickFrameChoice(Data, i)),
+                NoteKey = "options.frame_limit.note",
             });
             return list;
+        }
+
+        /// <summary>"프레임" 줄 이름(SettingsRules.FrameChoice 번호).</summary>
+        private static string FrameText(int choice)
+        {
+            if (choice == 0) return Loc.Get("options.frame_limit.monitor");
+            int fps = SettingsRules.FrameLimitOptions[choice - 1];
+            return fps == SettingsRules.UnlimitedFrames ? Loc.Get("options.frame_limit.unlimited") : Loc.Format("options.frame_limit.value", fps);
         }
 
         private List<OptionItem> BuildAudio()

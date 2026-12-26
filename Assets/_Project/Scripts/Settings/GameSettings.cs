@@ -126,7 +126,7 @@ namespace BrambleSong.Settings
             // 수직동기화를 켜면 targetFrameRate는 무시된다. 끄면 고른 프레임 제한을 쓴다.
             RememberEditorVSync();
             QualitySettings.vSyncCount = d.VSync ? 1 : 0;
-            Application.targetFrameRate = d.VSync ? -1 : d.FrameLimit;
+            Application.targetFrameRate = SettingsRules.TargetFrameRate(d);
 
             AudioListener.volume = SettingsRules.VolumeToGain(d.MasterVolume);
 

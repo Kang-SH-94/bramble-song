@@ -12,7 +12,7 @@
 
 **목표 수치**
 - 정한 최소 사양 PC에서 최소 60fps
-- 프레임 제한 옵션: 30 / 60 / 120 / 144 / 165, 수직동기화
+- 프레임 옵션(한 줄): 모니터에 맞춤(처음 값) / 30 / 60 / 120 / 144 / 165 / 240 / 제한 없음
 - 설치 용량은 정한 상한 안에서 최대한 작게
 
 **성능**
@@ -56,6 +56,7 @@
 - 에디터를 열 때 스스로 도는 코드(`[InitializeOnLoad]`, `delayCall`)는 "갓 받은 저장소를 처음 연 상태"(저장 안 된 Untitled 씬 하나, 결과물 없음)에서 오류 없이 돌아야 한다. 이때 새 씬은 `NewSceneMode.Additive`로 만들 수 없으니(Unity가 막는다) 열린 씬 상태를 보고 나눈다.
 - OnGUI로 그리는 스크립트는 `OnGUI` 맨 앞(어떤 `return`보다 먼저)에서 `GUI.depth = GuiOrder.X;`로 순서를 정한다. Unity는 Layout(배치) 이벤트 때 순서를 정해서, Repaint 때만 정하면 세계 화면이 HUD·안내를 덮는다. 숫자는 `GuiOrder` 표에만 적는다 (자동 검사 `check_gui_depth.py`).
 - 목동이 걷는 규칙은 `CornerSlide` 한 곳만 쓴다(마을 `VillageMove`, 서식지 `HabitatMove`가 막힘 표만 넘긴다). 가로·세로를 따로 막아 보는 방식으로 새로 짜지 않는다: 둥근 것(사람·가로등)에 대각선으로 닿으면 둘 다 막혀 딱 붙는다. 막는 물건이나 새 맵을 더하면 `CornerSlideTests`(걸림·떨림·벽 속)를 통과시킨다(갈림길에서 조금만 잘못 눌러도 벽에 걸린 지적).
+- 움직임·감속·흔들림은 프레임마다 정해진 양(`*= 0.9f`, `+= 0.001f`)으로 바꾸지 않고 지난 시간으로 계산한다(`FrameDamp`). 소리 시계(`dspTime`)는 버퍼마다 계단으로 올라 그대로 그리면 높은 프레임에서 끊긴다(`SmoothClock`을 거친 `CalmSound.JudgeNow`를 쓴다). 새 움직임은 30·60·165·240프레임에서 같은지 테스트한다(165프레임에서 성공 하트가 3분의 1만 떠오르고 노트가 끊긴 버그, `FrameRateTests`).
 - 물리 이동은 `FixedUpdate`에서, 입력 읽기는 `Update`에서 한다. 빠른 물체(총알 등)는 `Rigidbody2D`의 Collision Detection(충돌 감지)을 Continuous(연속)로 두어 벽을 뚫지 않게 한다.
 - 이 프로젝트는 빠른 Play(도메인 다시 읽기 끔)를 쓴다. 정적(static) 필드·자동 속성·이벤트는 모두 `[NoAutoStaticsCleanup]`을 붙이고, 같은 클래스의 `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] ResetStatics()`에서 Play마다 되돌린다. 안 그러면 지난 Play의 값(열린 창, 지워진 오브젝트)이 다음 Play를 깨뜨린다 (자동 검사 `check_statics.py`).
 - 자식 오브젝트를 지우는 컴포넌트는 자기가 만든 전용 부모 아래만 지운다. 다른 오브젝트에 `AddComponent`로 붙으면 `transform`의 자식은 남의 것이다(날씨 효과가 서식지 전체를 지운 버그).
