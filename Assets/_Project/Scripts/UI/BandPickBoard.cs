@@ -12,7 +12,8 @@ namespace BrambleSong.UI
     {
         public const int RecentShown = BandTestLayout.Recents;
         public const int RowSong = 0, RowLength = 1, RowChange = 2, RowRecentFirst = 3, RowRecentPick = RowRecentFirst + RecentShown, RowLineup = RowRecentPick + 1, RowSeatFirst = RowLineup + 1,
-            RowDifficulty = RowSeatFirst + BandRules.MaxSeats, RowKeys = RowDifficulty + 1, RowSpeed = RowKeys + 1, RowSwitchFirst = RowSpeed + 1;
+            RowDifficulty = RowSeatFirst + BandRules.MaxSeats, RowKeys = RowDifficulty + 1, RowSpeed = RowKeys + 1,
+            RowOffset = RowSpeed + 1, RowOffsetZero = RowOffset + 1, RowOffsetTune = RowOffsetZero + 1, RowSwitchFirst = RowOffsetTune + 1; // 소리 지연 보정 세 칸은 공연 테스트만
         public readonly int RowStart, RowPreview, RowCount;
 
         // 쓰는 쪽이 값이 바뀔 때만 채우는 글과 값(그리기에서는 읽기만 해서 매 프레임 할당이 없다)
@@ -28,6 +29,8 @@ namespace BrambleSong.UI
         public int Difficulty, KeyPick;
         public readonly string[] DifficultyNames = new string[BandChart.DifficultyCount], DifficultySubs = new string[BandChart.DifficultyCount], KeyNames = new string[BandChart.KeyPicks.Length];
         public string SpeedName;
+        public string HeadOffset, OffsetName, OffsetZeroLabel, OffsetTuneLabel;
+        public bool OffsetIsZero;
         public readonly string[] SwitchNames;
         public readonly bool[] SwitchOn;
         public string LineupName, ComboLine;        // 편성 고르기와 그 아래 쪽지(공연 테스트만)
@@ -88,6 +91,9 @@ namespace BrambleSong.UI
                 rects[RowDifficulty] = Around(o.Difficulty);
                 rects[RowKeys] = Around(o.Keys);
                 rects[RowSpeed] = o.Speed;
+                rects[RowOffset] = o.Offset;
+                rects[RowOffsetZero] = o.OffsetZero;
+                rects[RowOffsetTune] = o.OffsetTune;
                 for (int i = 0; i < SwitchNames.Length; i++) rects[RowSwitchFirst + i] = o.Switches[i];
                 rects[RowStart] = o.Start;
                 rects[RowPreview] = o.Preview;
@@ -106,7 +112,8 @@ namespace BrambleSong.UI
         {
             if (row == RowRecentPick) return PendingRecent >= 0;
             if (row == RowLength) return HasShort;
-            if (row == RowLineup) return !stage;
+            if (row == RowOffsetZero) return !stage && !OffsetIsZero;
+            if (row == RowLineup || row == RowOffset || row == RowOffsetTune) return !stage;
             if (IsSeat(row)) return row - RowSeatFirst < SeatCount;
             return !IsRecent(row) || row - RowRecentFirst < RecentCount;
         }
@@ -202,7 +209,7 @@ namespace BrambleSong.UI
         /// <summary>오른쪽 액자: 난이도, 키 수, 노트 속도, 도전, (무대 창) 마치면 받는 것, 시작. 키보드로 고른 줄은 뒤에 노란 띠를 깐다.</summary>
         private void DrawOptions(BandTestLayout o)
         {
-            if (Selected == RowDifficulty || Selected == RowKeys || Selected == RowSpeed)
+            if (Selected == RowDifficulty || Selected == RowKeys || Selected == RowSpeed || Selected == RowOffset)
             {
                 var r = rects[Selected];
                 MenuDraw.Fill(new UiRect(r.X - 6, r.Y - 5, r.W + 12, r.H + 10), UiSkin.Selected);
@@ -220,6 +227,7 @@ namespace BrambleSong.UI
             GladeGui.Arrow(BandTestLayout.LeftArrow(o.Speed), false);
             GladeGui.Fit(BandTestLayout.Value(o.Speed), SpeedName, UiSkin.Text);
             GladeGui.Arrow(BandTestLayout.RightArrow(o.Speed), true);
+            if (!stage) DrawOffset(o);
             GladeGui.Head(o.HelpHead.X, o.HelpHead.Y, o.HelpHead.W, HeadSwitches);
             for (int i = 0; i < o.Switches.Length; i++) GladeGui.Switch(o.Switches[i], SwitchNames[i], SwitchOn[i], Selected == RowSwitchFirst + i);
             if (stage)
@@ -229,6 +237,18 @@ namespace BrambleSong.UI
             }
             if (Selected == RowStart || StartNow) GladeGui.Focus(o.Start);
             GladeGui.Go(o.Start, StartLabel, true, StartEnabled);
+        }
+
+        /// <summary>소리 지연 보정: 노트 속도와 같은 모양의 줄 + 단추 둘. 이미 0이면 되돌리기는 회색.</summary>
+        private void DrawOffset(BandTestLayout o)
+        {
+            GladeGui.Head(o.OffsetHead.X, o.OffsetHead.Y, o.OffsetHead.W, HeadOffset);
+            GladeGui.Arrow(BandTestLayout.LeftArrow(o.Offset), false);
+            GladeGui.Fit(BandTestLayout.Value(o.Offset), OffsetName, UiSkin.Text);
+            GladeGui.Arrow(BandTestLayout.RightArrow(o.Offset), true);
+            if (OffsetIsZero) GladeGui.ChipOff(o.OffsetZero, OffsetZeroLabel);
+            else GladeGui.Chip(o.OffsetZero, OffsetZeroLabel, Selected == RowOffsetZero);
+            GladeGui.Chip(o.OffsetTune, OffsetTuneLabel, Selected == RowOffsetTune);
         }
 
         /// <summary>가운데 풀밭: (공연 테스트) 편성 이름과 합주 보너스, 노래하는 라비들과 이름표. 뒷줄을 먼저 그려 앞줄이 앞에 선다.</summary>

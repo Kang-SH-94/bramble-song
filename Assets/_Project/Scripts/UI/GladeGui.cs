@@ -209,6 +209,16 @@ namespace BrambleSong.UI
 
         private static readonly Color HoverGlow = new Color(1f, 1f, 1f, 0.35f);
 
+        /// <summary>지금은 누를 수 없는 종이 단추: 자리는 그대로 두고 흐리게.</summary>
+        public static void ChipOff(UiRect r, string label)
+        {
+            var before = GUI.color;
+            GUI.color = new Color(before.r, before.g, before.b, before.a * 0.45f);
+            Paper(r, false);
+            Fit(new UiRect(r.X + 5, r.Y, r.W - 10, r.H), label, UiSkin.Text);
+            GUI.color = before;
+        }
+
         /// <summary>난이도 단추: 고르면 그 난이도 색으로 채우고, 아니면 종이 아래에 색 줄. sub는 작은 둘째 줄(최고 등급). levelNumber가 있으면 둘째 줄 앞에 난이도 단계 숫자 표를 붙인다.</summary>
         public static void Difficulty(UiRect r, string label, string sub, int level, bool on, SongLevelGui levels = null, int levelNumber = 0)
         {

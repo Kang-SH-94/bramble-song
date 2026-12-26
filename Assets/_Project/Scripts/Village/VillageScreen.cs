@@ -589,6 +589,12 @@ namespace BrambleSong.Village
 
         private void TellNewFrame(GameRoot root)
         {
+            var burst = RhythmBurstRules.TakeNews(root.Save);
+            if (burst.HasValue)
+            {
+                Toast(VillageText.Format("burst.toast.quest", "새 이펙트를 받았어요: {0}. 무대 창에서 바꿔요", VillageText.Get(RhythmBurstRules.NameKey(burst.Value), burst.Value.ToString())));
+                root.StoreSave();
+            }
             var got = RhythmFrameRules.TakeNews(root.Save);
             if (!got.HasValue) return;
             Toast(VillageText.Format("frame.toast.quest", "새 테두리를 받았어요: {0}. 무대 창에서 갈아입어요", VillageText.Get(RhythmFrameRules.NameKey(got.Value), got.Value.ToString())));

@@ -87,7 +87,7 @@ namespace BrambleSong.Village
         private readonly BandTimingLog timingLog = new BandTimingLog();
         /// <summary>마지막으로 쓴 기록 파일 경로(결과창 안내용). 없으면 null.</summary>
         public string LastLogPath { get; private set; }
-        /// <summary>결과창에서 바로 적용할 수 있는 소리 맞춤 새 값(ms). 추천이 없거나 이미 적용했으면 null.</summary>
+        /// <summary>결과창에서 바로 적용할 수 있는 소리 지연 보정 새 값(ms). 추천이 없거나 이미 적용했으면 null.</summary>
         public int? SuggestedOffsetMs { get; private set; }
         /// <summary>결과 창에 "누른 때 · 흔들림" 줄이 있다(도움말 카드를 띄울지 BandResultWindow가 본다).</summary>
         public bool HasTimingNote { get; private set; }
@@ -618,7 +618,7 @@ namespace BrambleSong.Village
             string medText = med > 0 ? "+" + med : med.ToString();
             ResultNotes.Add(VillageText.Format("band.result.timing", "누른 때 {0}ms · 흔들림 ±{1}ms", medText, (int)Math.Round(sum.SpreadMs)));
             // 추천 줄: 치우친 만큼(약 Nms)과 "지금 값 → 새 값"을 같이 보여 준다. 새 값만 적으면 누른 때(-24)와 동떨어진 숫자(-150)로 보였다.
-            // 결과로 소리 맞춤을 추천하는 것은 꺼 두었다(BandTimingLog.OffsetAdviceEnabled 주석: 화면 보고 치면 추천이 끝값까지 밀린다).
+            // 결과로 소리 지연 보정을 추천하는 것은 꺼 두었다(BandTimingLog.OffsetAdviceEnabled 주석: 화면 보고 치면 추천이 끝값까지 밀린다).
             var advice = BandTimingLog.OffsetAdviceEnabled ? BandTimingLog.Advise(sum, BrambleSong.Settings.GameSettings.AudioOffsetMs) : null;
             if (advice.HasValue)
             {
@@ -626,13 +626,13 @@ namespace BrambleSong.Village
                 string dir = a.Late ? VillageText.Get("band.result.late", "늦게") : VillageText.Get("band.result.early", "일찍");
                 if (a.AtLimit)
                 {
-                    ResultNotes.Add(VillageText.Format("band.result.timing_hint_limit", "늘 {0} 눌렀어요(약 {1}ms). 소리 맞춤이 이미 끝값({2}ms)이에요",
+                    ResultNotes.Add(VillageText.Format("band.result.timing_hint_limit", "늘 {0} 눌렀어요(약 {1}ms). 소리 지연 보정이 이미 끝값({2}ms)이에요",
                         dir, Math.Abs(a.Shift), Signed(a.Current)));
                 }
                 else
                 {
                     SuggestedOffsetMs = a.Next;
-                    ResultNotes.Add(VillageText.Format("band.result.timing_hint2", "늘 {0} 눌렀어요(약 {1}ms). 소리 맞춤 {2} → {3}ms 추천",
+                    ResultNotes.Add(VillageText.Format("band.result.timing_hint2", "늘 {0} 눌렀어요(약 {1}ms). 소리 지연 보정 {2} → {3}ms 추천",
                         dir, Math.Abs(a.Shift), Signed(a.Current), Signed(a.Next)));
                 }
             }
@@ -801,14 +801,14 @@ namespace BrambleSong.Village
         }
 
         /// <summary>같은 곡·난이도로 다시(결과창 버튼).</summary>
-        /// <summary>결과창 "소리 맞춤 적용": 추천 값을 옵션에 저장한다. 다음 판부터 판정 시계가 그만큼 옮겨진다.</summary>
+        /// <summary>결과창 "소리 지연 보정 적용": 추천 값을 옵션에 저장한다. 다음 판부터 판정 시계가 그만큼 옮겨진다.</summary>
         public void ApplySuggestedOffset()
         {
             if (!SuggestedOffsetMs.HasValue) return;
             BrambleSong.Settings.GameSettings.Data.AudioOffsetMs = SuggestedOffsetMs.Value;
             BrambleSong.Settings.GameSettings.Commit();
             AudioService.PlaySfx(SoundKeys.UiConfirm);
-            ResultNotes.Add(VillageText.Format("band.result.offset_applied", "소리 맞춤을 {0}ms로 바꿨어요", SuggestedOffsetMs.Value > 0 ? "+" + SuggestedOffsetMs.Value : SuggestedOffsetMs.Value.ToString()));
+            ResultNotes.Add(VillageText.Format("band.result.offset_applied", "소리 지연 보정을 {0}ms로 바꿨어요", SuggestedOffsetMs.Value > 0 ? "+" + SuggestedOffsetMs.Value : SuggestedOffsetMs.Value.ToString()));
             SuggestedOffsetMs = null;
         }
 

@@ -15,7 +15,7 @@ namespace BrambleSong.Logic
     public struct BandTimingEntry
     {
         public BandTimingKind Kind;
-        /// <summary>곡 시각(초, 판정 시계 = 소리 맞춤 반영 뒤).</summary>
+        /// <summary>곡 시각(초, 판정 시계 = 소리 지연 보정 반영 뒤).</summary>
         public double Time;
         public int Lane;
         public BandJudge Judge;
@@ -38,7 +38,7 @@ namespace BrambleSong.Logic
         public int GridCount;
     }
 
-    /// <summary>소리 맞춤 추천 한 건. 지금 값에서 Next로 바꾸자는 뜻(Shift = 바꿀 만큼, + = 늦게 누른 편).</summary>
+    /// <summary>소리 지연 보정 추천 한 건. 지금 값에서 Next로 바꾸자는 뜻(Shift = 바꿀 만큼, + = 늦게 누른 편).</summary>
     public struct BandOffsetAdvice
     {
         public int Shift;
@@ -54,10 +54,10 @@ namespace BrambleSong.Logic
         /// <summary>분석에 넣는 최대 어긋남(초). 이보다 멀면 다른 노트를 노린 것으로 본다.</summary>
         public const double Window = 0.25;
         /// <summary>
-        /// 기능 스위치: 공연 결과창에서 누른 때 치우침으로 소리 맞춤을 추천할지. 꺼 둔다.
-        /// 왜: 소리 맞춤은 "소리와 화면(노트·판정)" 사이만 옮긴다. 떨어지는 노트를 보고 치는 사람은 화면과 판정이 같이 움직여
-        ///     소리 맞춤을 옮겨도 치우침이 그대로라, 추천을 따를수록 값이 한쪽 끝(-150)까지 밀리고 소리만 화면과 어긋났다
-        ///     (12-17 기록: -126에서도 -150에서도 평균 약 -23ms로 같음). 소리 맞춤은 "박자 맞춰 보기"(소리만 듣고 누름)로만 정한다.
+        /// 기능 스위치: 공연 결과창에서 누른 때 치우침으로 소리 지연 보정을 추천할지. 꺼 둔다.
+        /// 왜: 소리 지연 보정은 "소리와 화면(노트·판정)" 사이만 옮긴다. 떨어지는 노트를 보고 치는 사람은 화면과 판정이 같이 움직여
+        ///     소리 지연 보정을 옮겨도 치우침이 그대로라, 추천을 따를수록 값이 한쪽 끝(-150)까지 밀리고 소리만 화면과 어긋났다
+        ///     (12-17 기록: -126에서도 -150에서도 평균 약 -23ms로 같음). 소리 지연 보정은 "박자 맞춰 보기"(소리만 듣고 누름)로만 정한다.
         /// </summary>
         public static readonly bool OffsetAdviceEnabled = false;
 
@@ -118,8 +118,8 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 소리 맞춤을 바꾸자고 할 만한지: 누름이 넉넉하고(16번 이상), 퍼짐에 비해 치우침이 뚜렷할 때만(음감이 흔들려도 우연히 치우친 값을 믿지 않게).
-        /// 돌려주는 값은 지금 소리 맞춤에 더할 ms(5ms 단위). 없으면 null.
+        /// 소리 지연 보정을 바꾸자고 할 만한지: 누름이 넉넉하고(16번 이상), 퍼짐에 비해 치우침이 뚜렷할 때만(음감이 흔들려도 우연히 치우친 값을 믿지 않게).
+        /// 돌려주는 값은 지금 소리 지연 보정에 더할 ms(5ms 단위). 없으면 null.
         /// </summary>
         public static int? SuggestShiftMs(BandTimingSummary s)
         {
@@ -131,7 +131,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 결과창에 띄울 소리 맞춤 추천. 치우침이 뚜렷할 때만 값이 있다(SuggestShiftMs).
+        /// 결과창에 띄울 소리 지연 보정 추천. 치우침이 뚜렷할 때만 값이 있다(SuggestShiftMs).
         /// Next = 지금 값 + 치우침(끝값 안으로). 왜 따로 두나: 지금 값이 이미 끝값(-150)이면 Next가 지금 값과 같아
         /// "-150ms 추천"처럼 이미 쓰는 값을 추천해 보였다(12-17 공연 결과 소감: 누른 때 -24ms인데 -150 추천).
         /// 그때는 AtLimit으로 알려 "이미 끝값"이라고 말하고, 적용 버튼은 띄우지 않는다.

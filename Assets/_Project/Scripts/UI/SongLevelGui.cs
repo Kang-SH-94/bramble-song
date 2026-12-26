@@ -33,12 +33,13 @@ namespace BrambleSong.UI
             GladeGui.Fit(new UiRect(x, y - 1, BadgeW, 16), numbers[level], UiSkin.TextOnDark);
         }
 
-        /// <summary>"난이도 6단계" 글과 열 칸 막대.</summary>
+        /// <summary>"난이도 6단계" 글과 열 칸 막대. 칸이 좁으면(공연 테스트의 제목 줄 옆) 막대만 그린다. 숫자는 난이도 단추에도 있다.</summary>
         public void Bar(UiRect r, int level)
         {
             if (level <= 0) return;
-            GladeGui.Fit(new UiRect(r.X, r.Y, BarTextW, r.H), names[level], UiSkin.Text, TextAnchor.MiddleLeft);
-            int cell = (r.W - BarTextW - 4 + CellGap) / BandLevelRules.Max - CellGap;
+            int text = r.W < BarTextW * 2 ? 0 : BarTextW + 4;
+            if (text > 0) GladeGui.Fit(new UiRect(r.X, r.Y, BarTextW, r.H), names[level], UiSkin.Text, TextAnchor.MiddleLeft);
+            int cell = (r.W - text + CellGap) / BandLevelRules.Max - CellGap;
             int x = r.Right - BandLevelRules.Max * (cell + CellGap) + CellGap; // 남는 픽셀은 글 쪽에 두어 오른쪽 끝을 맞춘다
             for (int i = 0; i < BandLevelRules.Max; i++)
                 MenuDraw.Fill(new UiRect(x + i * (cell + CellGap), r.Y + 3, cell, r.H - 6), i < level ? UiSkin.LevelColor(level) : UiSkin.BarEmpty);

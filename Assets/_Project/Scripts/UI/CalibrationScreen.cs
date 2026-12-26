@@ -118,15 +118,13 @@ namespace BrambleSong.UI
             earlyText = Loc.Get("options.audio_offset.early");
             lateText = Loc.Get("options.audio_offset.late");
             result = unsteady ? Loc.Format("options.audio_offset.unsteady", Mathf.RoundToInt((float)spreadMs), keyConfirm)
-                : suggestion.HasValue ? Loc.Format("options.audio_offset.result", Signed(suggestion.Value), keyConfirm) + "  " + Loc.Format("options.audio_offset.spread", Mathf.RoundToInt((float)spreadMs))
+                : suggestion.HasValue ? Loc.Format("options.audio_offset.result", AudioOffsetPick.Signed(NewOffset), keyConfirm, AudioOffsetPick.Signed(GameSettings.Data.AudioOffsetMs)) + "  " + Loc.Format("options.audio_offset.spread", Mathf.RoundToInt((float)spreadMs))
                 : string.Empty;
             countShown = -1;
         }
 
-        private static string Signed(int v)
-        {
-            return v > 0 ? "+" + v : v.ToString();
-        }
+        /// <summary>적용하면 저장될 값. 잰 전체 지연을 그대로 보여 주면 적용 뒤 화면의 값과 달라 보여, 이 값을 적는다.</summary>
+        private int NewOffset { get { return AudioLatencyRules.ResidualMs(suggestion.Value, CalmSound.OutputLatencySeconds); } }
 
         public override void Tick()
         {
@@ -142,7 +140,7 @@ namespace BrambleSong.UI
                 if (GameInput.Confirm.WasPressedThisFrame())
                 {
                     // 잰 값은 출력 지연까지 포함한 전체라, 달래기가 자동으로 더하는 지연(CalmSound.OutputLatencySeconds)을 빼고 나머지만 저장한다.
-                    GameSettings.Data.AudioOffsetMs = AudioLatencyRules.ResidualMs(suggestion.Value, CalmSound.OutputLatencySeconds);
+                    GameSettings.Data.AudioOffsetMs = NewOffset;
                     GameSettings.Commit();
                     UiAudio.Play(UiSfx.Confirm);
                     Root.Pop(this);

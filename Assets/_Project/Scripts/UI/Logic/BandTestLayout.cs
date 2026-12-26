@@ -5,12 +5,13 @@ namespace BrambleSong.Logic
     public sealed class BandTestLayout
     {
         public const int Recents = 3, Seats = 5, Chips = 4, KeyChips = 3;
-        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24, LevelH = 16;
+        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24, LevelH = 16, OffsetButtonH = 22, LevelHeadW = 64;
 
         public UiRect Left, Right;                       // 액자
         public UiRect SongHead, Art, Name, Tags, Change, RecentHead, RecentPick;
         public readonly UiRect[] Recent = new UiRect[Recents];
         public UiRect DifficultyHead, LevelBar, KeysHead, SpeedHead, HelpHead, Speed, Start;
+        public UiRect OffsetHead, Offset, OffsetZero, OffsetTune; // 공연 테스트 창만: 소리 지연 보정(◀ 값 ▶, 0으로 되돌리기, 박자 맞춰 보기)
         public readonly UiRect[] Length = new UiRect[2]; // 짧게 · 전체
         public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
@@ -49,21 +50,35 @@ namespace BrambleSong.Logic
 
             x = o.Right.X + Pad;
             y = Top + Pad;
-            int diffH = 32, startH = stage ? 40 : 44, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0; // 난이도 단추는 두 줄(이름, 난이도 단계와 최고 기록)
-            int gap = System.Math.Max(5, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - diffH - 4 - LevelH - 2 * ChipH - 21 * switches - rewardH - startH) / (stage ? 5 : 4))); // 남는 높이를 묶음 사이에 나눈다
-            o.DifficultyHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
+            // 난이도 단추는 두 줄(이름, 난이도 단계와 최고 기록). 소리 지연 보정이 있는 공연 테스트 창은 자리가 모자라 단계 막대를 제목 줄 오른쪽에 둔다.
+            int diffH = 32, levelH = stage ? 4 + LevelH : 0, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0, offsetH = stage ? 0 : HeadH + 4 + ChipH + 4 + OffsetButtonH;
+            int room = end - y - 4 * (HeadH + 4) - diffH - levelH - 2 * ChipH - rewardH - offsetH;
+            bool low = !stage && room - 40 - 21 * switches < 5 * 8; // 낮은 화면(540)에서는 켜고 끄는 줄과 시작 단추를 조금 줄여 서로 겹치지 않게
+            int step = low ? 19 : 21, startH = low ? 36 : 40;
+            int gap = System.Math.Max(5, System.Math.Min(14, (room - startH - step * switches) / 5)); // 남는 높이를 묶음 사이에 나눈다
+            o.DifficultyHead = new UiRect(x, y, stage ? iw : LevelHeadW, HeadH);
+            if (!stage) o.LevelBar = new UiRect(x + LevelHeadW + 6, y, iw - LevelHeadW - 6, LevelH);
+            y += HeadH + 4;
             int cw = (iw - 9) / Chips;
             for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, diffH);
-            y += diffH + 4;
-            o.LevelBar = new UiRect(x, y, iw, LevelH); y += LevelH + gap;
+            if (stage) o.LevelBar = new UiRect(x, y + diffH + 4, iw, LevelH);
+            y += diffH + levelH + gap;
             o.KeysHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int kw = (iw - 3 * (KeyChips - 1)) / KeyChips;
             for (int i = 0; i < KeyChips; i++) o.Keys[i] = new UiRect(x + i * (kw + 3), y, kw, ChipH);
             y += ChipH + gap;
             o.SpeedHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             o.Speed = new UiRect(x, y, iw, ChipH); y += ChipH + gap;
+            if (!stage)
+            {
+                o.OffsetHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
+                o.Offset = new UiRect(x, y, iw, ChipH); y += ChipH + 4;
+                o.OffsetZero = new UiRect(x, y, (iw - 4) / 2, OffsetButtonH);
+                o.OffsetTune = new UiRect(o.OffsetZero.Right + 4, y, iw - o.OffsetZero.W - 4, OffsetButtonH);
+                y += OffsetButtonH + gap;
+            }
             o.HelpHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
-            for (int i = 0; i < switches; i++, y += 21) o.Switches[i] = new UiRect(x, y, iw, 20);
+            for (int i = 0; i < switches; i++, y += step) o.Switches[i] = new UiRect(x, y, iw, step - 1);
             o.Start = new UiRect(x, end - startH, iw, startH);
             if (stage)
             {

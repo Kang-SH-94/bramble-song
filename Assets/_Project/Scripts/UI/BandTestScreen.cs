@@ -21,6 +21,7 @@ namespace BrambleSong.UI
         // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
         private const int RowSong = BandPickBoard.RowSong, RowLength = BandPickBoard.RowLength, RowChange = BandPickBoard.RowChange, RowRecentFirst = BandPickBoard.RowRecentFirst, RowRecentPick = BandPickBoard.RowRecentPick,
             RowLineup = BandPickBoard.RowLineup, RowSeatFirst = BandPickBoard.RowSeatFirst, RowDifficulty = BandPickBoard.RowDifficulty, RowKeys = BandPickBoard.RowKeys, RowSpeed = BandPickBoard.RowSpeed,
+            RowOffset = BandPickBoard.RowOffset, RowOffsetZero = BandPickBoard.RowOffsetZero, RowOffsetTune = BandPickBoard.RowOffsetTune,
             RowAuto = BandPickBoard.RowSwitchFirst, RowModFirst = RowAuto + 1;
         private readonly BandPickBoard board = new BandPickBoard(1 + BandModifiers.All.Length, false);
 
@@ -155,6 +156,11 @@ namespace BrambleSong.UI
             board.SwitchNames[0] = Loc.Get("dev.bandtest.auto");
             for (int i = 0; i < BandModifiers.All.Length; i++) board.SwitchNames[i + 1] = StagePanel.ModifierName(BandModifiers.All[i]);
             board.SpeedName = noteSpeed + "%";
+            board.HeadOffset = Loc.Get("options.audio_offset");
+            board.OffsetZeroLabel = Loc.Get("options.audio_offset.zero");
+            board.OffsetTuneLabel = Loc.Get("options.audio_offset.test");
+            board.OffsetName = AudioOffsetPick.ValueText(); // 값을 바꾸거나 박자 맞춰 보기를 다녀오면 Refresh가 다시 불린다
+            board.OffsetIsZero = AudioOffsetPick.IsZero;
             RebuildLineup();
         }
 
@@ -296,6 +302,7 @@ namespace BrambleSong.UI
                 UiAudio.Play(UiSfx.Move);
                 return;
             }
+            if (index == RowOffset) { UiAudio.Play(AudioOffsetPick.Step(direction) ? UiSfx.Move : UiSfx.Denied); return; } // 옵션과 같은 저장 값
             if (index == RowDifficulty) difficulty = BandPickBoard.Wrap(difficulty + direction, BandChart.DifficultyCount);
             else if (index == RowLength) fullSongs = !fullSongs;
             else if (index == RowKeys) keyPick = BandPickBoard.Wrap(keyPick + direction, BandChart.KeyPicks.Length);
@@ -329,7 +336,7 @@ namespace BrambleSong.UI
                 UiAudio.Play(UiSfx.Move);
                 return;
             }
-            if (index == RowSpeed || index == RowLineup) { Step(index, board.ArrowAt(index, logical)); return; }
+            if (index == RowSpeed || index == RowLineup || index == RowOffset) { Step(index, board.ArrowAt(index, logical)); return; }
             base.OnMouseClick(index, logical);
         }
 
@@ -352,6 +359,13 @@ namespace BrambleSong.UI
                 return;
             }
             if (BandPickBoard.IsSeat(index)) { UiAudio.Play(UiSfx.Confirm); OpenLabiPicker(index - RowSeatFirst); return; }
+            if (index == RowOffsetZero)
+            {
+                Cursor.Set(RowOffset); // 0이 되면 이 단추는 못 누른다
+                if (AudioOffsetPick.Zero()) UiAudio.Play(UiSfx.Change);
+                return;
+            }
+            if (index == RowOffsetTune) { preview.Stop(); UiAudio.Play(UiSfx.Confirm); Root.Push(new CalibrationScreen()); return; }
             if (index != board.RowStart) { Step(index, 1); return; }
             UiAudio.Play(UiSfx.Confirm);
             StartConcert();
@@ -387,6 +401,7 @@ namespace BrambleSong.UI
             }
             BandSongUnlocks.OpenAllForTest(save);
             RhythmFrameRules.OpenAllForTest(save);
+            RhythmBurstRules.OpenAllForTest(save);
             BandRules.Normalize(save);
         }
 

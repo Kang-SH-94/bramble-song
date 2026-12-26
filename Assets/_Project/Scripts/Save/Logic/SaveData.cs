@@ -230,6 +230,12 @@ namespace BrambleSong.Logic
         public int FrameWorn;
         /// <summary>퀘스트로 받았다고 알린 테두리(RhythmFrameRules.TakeNews). 같은 알림을 두 번 띄우지 않는다.</summary>
         public List<int> FramesTold = new List<int>();
+        /// <summary>멜로 산 노트 이펙트(RhythmBurst 숫자). 테두리와 같은 방식의 덧붙임 칸.</summary>
+        public List<int> OwnedBursts = new List<int>();
+        /// <summary>쓰는 노트 이펙트(RhythmBurst 숫자, 0 = 꽃).</summary>
+        public int BurstWorn;
+        /// <summary>퀘스트로 받았다고 알린 이펙트(RhythmBurstRules.TakeNews).</summary>
+        public List<int> BurstsTold = new List<int>();
         /// <summary>이웃 마음(♥) 수, NeighborId 숫자 순(FriendshipRules). 옛 저장에 없던 칸이라 비어 있으면 Migrate가 채운다.</summary>
         public List<int> NeighborHearts = new List<int>();
         /// <summary>들은 이웃 사연(NeighborRules.StoryIndex: 이웃 번호 × 3 + 사연 번호). 버전을 올리지 않는 덧붙임 칸: 비어 있으면 Migrate가 채운다.</summary>
@@ -451,6 +457,8 @@ namespace BrambleSong.Logic
             if (data.OwnedOutfitSets == null) data.OwnedOutfitSets = new List<int>();
             if (data.OwnedFrames == null) data.OwnedFrames = new List<int>();
             if (data.FramesTold == null) data.FramesTold = new List<int>();
+            if (data.OwnedBursts == null) data.OwnedBursts = new List<int>();
+            if (data.BurstsTold == null) data.BurstsTold = new List<int>();
             if (data.OwnedTools == null) data.OwnedTools = new List<int>();
             if (data.NeighborHearts == null) data.NeighborHearts = new List<int>();
             if (data.HeardNeighborStories == null) data.HeardNeighborStories = new List<int>();
