@@ -1,4 +1,5 @@
-// 역할: 부화장 창. 같은 종 두 마리를 골라 알을 얻고(번식), 품은 알을 보고, 부화장을 짓거나 올린다.
+// 역할: 부화장 창. 같은 종 수컷과 암컷으로 알을 얻고, 품은 알과 자라는 새끼를 보고, 부화장을 짓거나 올린다.
+//   첫 화면은 나무 선반(NurseryShelfView, 화면 전체), 부화장 넓히기는 왼쪽 위 단추로 연다. Esc는 한 단계씩 돌아간다.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 부화장 문 앞(또는 빈 터)에서 E를 누르면 연다.
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
@@ -26,12 +27,12 @@ namespace BrambleSong.Village
         {
             get
             {
-                if (Ctx.Save.LevelOf(BuildingId.Nursery) <= 0) return null;
+                if (SceneOn || Ctx.Save.LevelOf(BuildingId.Nursery) <= 0) return null; // 선반 화면에서는 탭 대신 단추로 연다
                 return new[] { VillageText.Get("village.tab.breed", "짝짓기"), VillageText.Get("village.tab.building", "건물") };
             }
         }
 
-        private bool ShowsBuilding { get { return Tabs == null || Tab == 1; } }
+        private bool ShowsBuilding { get { return Ctx.Save.LevelOf(BuildingId.Nursery) <= 0 || Tab == TabBuilding; } }
 
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Nursery; } }
 
@@ -40,6 +41,58 @@ namespace BrambleSong.Village
             base.Open();
             pickA = pickB = -1;
             stamp = int.MinValue;
+            if (SceneOn) shelf.Open(Ctx.Save);
+        }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            PictureCache.ReleaseAll(); // 큰 그림(방, 알, 라비)을 메모리에서 내린다
+        }
+
+        // ---------- 나무 선반 화면 ----------
+
+        /// <summary>선반 화면 스위치. 끄면 예전 탭 창(짝짓기·건물)으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private const int TabPairs = 0, TabBuilding = 1;
+        private const float SubBackBright = 0.4f; // 넓히기 창 뒤의 같은 방은 더 어둡게
+        private readonly NurseryShelfView shelf = new NurseryShelfView();
+
+        /// <summary>아직 안 지었으면 둥지도 없으니 예전 짓기 창을 쓴다.</summary>
+        private bool SceneOn { get { return SceneEnabled && LabiGrowthRules.Enabled && Ctx.Save.LevelOf(BuildingId.Nursery) > 0; } }
+
+        public override bool FullScreen { get { return SceneOn; } }
+
+        public override bool StepBack()
+        {
+            if (!SceneOn) return false;
+            if (Tab == TabPairs) return shelf.StepBack();
+            SelectTab(TabPairs);
+            return true;
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 부화장이 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            if (Tab != TabPairs)
+            {
+                NurseryShelfView.DrawBack(SubBackBright);
+                bool back;
+                base.Draw(area, out back);
+                if (back) StepBack();
+                return;
+            }
+            shelf.Warmth = Mathf.Clamp01(Ctx.Root.Day.NextSlot / (float)((int)TimeSlot.Night + 1));
+            switch (shelf.Draw(Ctx.Save))
+            {
+                case NurseryAction.Breed: Breed(shelf.Father, shelf.Mother); break;
+                case NurseryAction.Grow: SelectTab(TabBuilding); break;
+                case NurseryAction.Leave: closeRequested = true; break;
+            }
         }
 
         // 괴물 고르기 칸: 세 줄로 놓는 작은 카드(그림 + 이름 + 레벨).
@@ -158,6 +211,7 @@ namespace BrambleSong.Village
             Ctx.Toast(VillageText.Format("village.toast.egg", "{0} 알이 생겼어요! 내일 아침에 깨요", VillageText.MonsterName(a.SpeciesId)));
             pickA = pickB = -1;
             stamp = int.MinValue;
+            shelf.EggLaid();
             Ctx.Commit();
         }
 

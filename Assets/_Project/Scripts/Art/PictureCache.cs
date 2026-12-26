@@ -56,14 +56,44 @@ namespace BrambleSong
             return tex == null && entries.TryGetValue(path, out e) ? Get(fallback) : tex;
         }
 
+        /// <summary>그림 이름 뒤에 붙이면 읽을 때 한 번 바꿔 준다: 빈 둘레 자르기, 새끼 비율(LabiKidPicture), 루미 색. 글 합치기는 부르는 쪽이 미리 해 둔다.</summary>
+        public const string Cut = "#cut", Kid = "#kid", Lumi = "#lumi";
+
         private static Texture2D Load(string path)
         {
+            int mark = path.IndexOf('#');
+            if (mark >= 0) return LoadShaped(path, path.Substring(0, mark));
             var asset = Resources.Load<TextAsset>(path);
             if (asset == null) return null;
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true); // 밉맵: 작은 카드로 줄여도 자글거리지 않게
             bool ok = tex.LoadImage(asset.bytes, true);
             Resources.UnloadAsset(asset);
             if (!ok) { Object.Destroy(tex); return null; }
+            tex.name = path;
+            tex.filterMode = FilterMode.Trilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        // 큰 라비 그림(RabiPoses/종/자세)을 새끼나 루미로 바꿔 읽는다. 바꾼 뒤에는 CPU 사본을 버린다.
+        private static Texture2D LoadShaped(string path, string file)
+        {
+            var asset = Resources.Load<TextAsset>(file);
+            if (asset == null) return null;
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            bool ok = source.LoadImage(asset.bytes, false);
+            Resources.UnloadAsset(asset);
+            if (!ok) { Object.Destroy(source); return null; }
+            string[] parts = file.Split('/');
+            string species = parts.Length > 1 ? parts[parts.Length - 2] : "";
+            var raw = source.GetRawTextureData();
+            if (path.Contains(Lumi)) BrambleSong.Logic.LumiPortraitRules.RecolorAll(raw, species);
+            int w, h;
+            raw = BrambleSong.Logic.LabiKidPicture.Shape(raw, source.width, source.height, path.Contains(Kid) ? BrambleSong.Logic.LabiKidPicture.ChinOf(species) : 0f, out w, out h);
+            Object.Destroy(source);
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true);
+            tex.SetPixelData(raw, 0);
+            tex.Apply(true, true);
             tex.name = path;
             tex.filterMode = FilterMode.Trilinear;
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -105,6 +135,22 @@ namespace BrambleSong
             float k = Mathf.Min(r.width / tex.width, r.height / tex.height);
             float w = tex.width * k, h = tex.height * k;
             Draw(UiSkin.Snapped(new Rect(r.center.x - w / 2, r.yMax - h, w, h)), tex, new Rect(0, 0, 1, 1), tint);
+        }
+
+        /// <summary>DrawFit과 같고, flip이면 좌우를 뒤집는다(마주 보는 두 라비).</summary>
+        public static void DrawFit(Rect r, Texture2D tex, Color tint, bool flip)
+        {
+            if (!flip) { DrawFit(r, tex, tint); return; }
+            if (tex == null || Event.current.type != EventType.Repaint) return;
+            float k = Mathf.Min(r.width / tex.width, r.height / tex.height), w = tex.width * k, h = tex.height * k;
+            Draw(UiSkin.Snapped(new Rect(r.center.x - w / 2, r.yMax - h, w, h)), tex, new Rect(1, 0, -1, 1), tint);
+        }
+
+        /// <summary>칸에 꼭 맞춰 그린다(칸 비율을 그림에 맞게 잡아 둔 경우).</summary>
+        public static void DrawStretch(Rect r, Texture2D tex, Color tint)
+        {
+            if (tex == null || Event.current.type != EventType.Repaint) return;
+            Draw(UiSkin.Snapped(r), tex, new Rect(0, 0, 1, 1), tint);
         }
 
         private static void Draw(Rect r, Texture2D tex, Rect uv, Color tint)

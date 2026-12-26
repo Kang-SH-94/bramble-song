@@ -73,6 +73,7 @@ namespace BrambleSong
         public static readonly Color ShelfBack = new Color32(78, 50, 34, 255), ShelfSeam = new Color32(50, 31, 21, 255);
         public static readonly Color ShelfShine = new Color32(96, 64, 44, 255), ShelfShade = new Color32(30, 18, 12, 110);
         // 악기 공방 벽: 진열대 뒤판보다 밝은 나무(어두운 악기 그림이 묻히지 않게)
+        public static readonly Color GenderMale = new Color32(79, 127, 168, 255), GenderFemale = new Color32(194, 96, 124, 255); // 암수 표: 색에 더해 늘 기호(♂♀)를 같이 적는다
         public static readonly Color WallBoard = new Color32(116, 74, 49, 255), WallShine = new Color32(134, 90, 61, 255);
         public static readonly Color StripFill = new Color32(240, 226, 196, 244);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
