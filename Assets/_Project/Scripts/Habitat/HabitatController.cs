@@ -2319,6 +2319,9 @@ namespace BrambleSong
         /// 목동이 드는 악기 그림. 공방에서 고른 버전(InstrumentVersionRules)을 따른다(이야기: 노래 채집기를 손볼수록 높은 악기를 다룬다).
         /// 전자: 피리·북은 전자 키보드, 하프는 일렉 기타. 신시사이저: 신시사이저. 그림이 없으면 나무 악기 그림을 쓴다.
         /// </summary>
+        /// <summary>테이밍에서 든 악기의 모습(큰 장면의 목동이 같은 악기를 든다). 글자를 만드니 장면을 열 때 한 번만 부른다.</summary>
+        public HeldInstrument CalmHeldLook() { return ShepherdPlayPose.Of(HeldAction(CalmInstrument)); }
+
         private string HeldAction(Instrument i)
         {
             string act = ActionOf(i, InstrumentVersionRules.Current(save, i));
@@ -2922,6 +2925,7 @@ namespace BrambleSong
             bossConcertHud = host.AddComponent<BandConcertHud>();
             bossConcertHud.Setup(bossConcert);
             bossConcertHud.Overlay = DrawBossConcertOverlay;
+            if (BossSceneRules.Enabled) bossConcertHud.Back = view => BossSceneCast.DrawConcertBack(this, view);
             bossConcert.BossFinished = OnBossConcertFinished;
             bossConcert.BossStopped = OnBossConcertStopped;
         }

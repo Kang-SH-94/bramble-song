@@ -42,6 +42,7 @@ namespace BrambleSong
 
         private void OnDestroy()
         {
+            BossSceneCast.Close();
             CalmHud.CloseScene(ctrl); // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
             songHud.Dispose();
             playWave.Dispose(); // 코드로 만든 그림은 Unity가 저절로 지우지 않는다
@@ -382,9 +383,11 @@ namespace BrambleSong
             {
                 // 탐험 중 알림(설명창)은 오른쪽 아래에 쌓는다. 가운데 아래는 노래하는 돌의 가락 칸 자리이고,
                 // 왼쪽 아래에 넓게 두면 그 칸·목동과 겹쳤다(사용자 지적).
-                w = MessageWidth * s;
+                bool waiting = BossSceneCast.IsWaitingConcert(ctrl);
+                w = (waiting ? CalmHud.SideWidth : MessageWidth) * s;
                 x = area.xMax - w - 8 * s;
-                y -= 26 * s;
+                // 우두머리전 2단계를 기다릴 때는 그 자리에 동료와 목동이 서 있다: 머리 위로 올리고, 가운데 안내 판에 닿지 않게 좁힌다
+                y = waiting ? area.y + BossSceneRules.WaitMessageY * area.height / TamingSceneRules.DesignHeight : y - 26 * s;
             }
             var st = Hud.Style(11);
             for (int i = list.Count - 1; i >= 0; i--)

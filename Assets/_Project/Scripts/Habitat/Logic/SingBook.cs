@@ -106,5 +106,14 @@ namespace BrambleSong.Logic
             int j = i + steps, up = j >= 0 ? j / 7 : -((6 - j) / 7);
             return (octave + up) * 12 + scale[j - up * 7];
         }
+
+        /// <summary>음계 칸 사이까지 이어지는 높이(0.5칸이면 두 음의 가운데). 목소리가 미끄러지는 동안 쓴다.</summary>
+        public static double SlideInScale(int midi, double steps)
+        {
+            int low = (int)System.Math.Floor(steps);
+            double part = steps - low;
+            int from = ShiftInScale(midi, low);
+            return part <= 0 ? from : from + (ShiftInScale(midi, low + 1) - from) * part;
+        }
     }
 }
