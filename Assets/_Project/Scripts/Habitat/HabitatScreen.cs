@@ -685,9 +685,11 @@ namespace BrambleSong
             for (int i = 0; i < log.Count; i++)
             {
                 var n = log.Get(i);
-                float a = WorldNoticeLog.Alpha(n.At, now, n.ShowFor);
+                float a = WorldNoticeLog.Alpha(n, now);
                 if (a <= 0 || n.Text == null) continue;
-                var p = root.View.WorldToGui(new Vector3(n.X, n.Y, 0));
+                // 목동에 대한 알림은 띄운 자리에 두고 오지 않고 지금 머리 위에 그린다.
+                Vector2 at = n.FollowsPlayer && ctrl.Player != null ? HabitatController.TopOf(ctrl.Player) : new Vector2(n.X, n.Y);
+                var p = root.View.WorldToGui(new Vector3(at.x, at.y, 0));
                 float tw = Mathf.Ceil(Mathf.Min(Hud.TextWidth(n.Text, st) + 1, NoticeMaxWidth * s));
                 float th = Mathf.Ceil(Hud.TextHeight(n.Text, st, tw));
                 float bw = tw + 12 * s, bh = th + 8 * s, tail = 3 * s;
@@ -699,7 +701,7 @@ namespace BrambleSong
                 // 위에 자리가 없어 아래로 내려왔으면 물건 자체도 덮지 않게 그 아래까지 내린다(흙더미 위 알림이 흙더미를 덮은 지적).
                 if (below)
                 {
-                    float under = root.View.WorldToGui(new Vector3(n.X, n.Y - NoticeObjectHeight, 0)).y + tail + 2 * s;
+                    float under = root.View.WorldToGui(new Vector3(at.x, at.y - NoticeObjectHeight, 0)).y + tail + 2 * s;
                     if (ry < under) ry = Mathf.Max(ry, avoid.PlaceY(spot.X, under, bw, bh, under, 2 * s));
                 }
                 var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
