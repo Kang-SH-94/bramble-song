@@ -764,9 +764,20 @@ village.prompt.board	의뢰 게시판 보기	Read the request board	依頼の掲
 village.toast.board_new	의뢰 게시판에 새 의뢰가 붙었어요	New requests are on the board	掲示板に新しい依頼が貼られました	告示板上贴出了新的委托
 village.toast.request_done	의뢰 완료: {0} (+{1}멜)	Request done: {0} (+{1} Mel)	依頼達成：{0}（+{1}メル）	委托完成：{0}（+{1} 梅尔）
 village.toast.request_bonus	덤으로 {0} {1}개를 받았어요	You also got {0} x{1}	おまけに{0}を{1}個もらいました	另外得到了{0} {1}个
-village.hearts	♥{0}	♥{0}	♥{0}	♥{0}
-village.toast.friend_gift	{0}의 선물(♥{1}): {2} {3}개	Gift from {0} (♥{1}): {2} ×{3}	{0}からの贈り物（♥{1}）：{2} ×{3}	{0}的礼物（♥{1}）：{2} ×{3}
-village.toast.friend_gift_coins	{0}의 선물(♥{1}): {2} {3}개, +{4}멜	Gift from {0} (♥{1}): {2} ×{3}, +{4} Mel	{0}からの贈り物（♥{1}）：{2} ×{3}、+{4}メル	{0}的礼物（♥{1}）：{2} ×{3}，+{4} 梅尔
+village.friend.up	친밀도 +{0}	Friendship +{0}	親密度 +{0}	亲密度 +{0}
+village.friend.up_gift	친밀도 +{0} · 선물도 받아요	Friendship +{0} · and a gift	親密度 +{0} · 贈り物つき	亲密度 +{0} · 还有礼物
+village.friend.value	친밀도 {0}/{1}	Friendship {0}/{1}	親密度 {0}/{1}	亲密度 {0}/{1}
+village.friend.intro	의뢰를 끝내면 부탁한 이웃과 친밀도가 올라요. 친해지면 선물을 주고 이야기를 들려줘요	Finish a neighbor's request to grow your friendship. Friends give gifts and tell stories	依頼を終えると、頼んだ隣人との親密度が上がります。仲良くなると贈り物や話がもらえます	完成委托会提升与委托人的亲密度。变得亲近后会送礼物、讲故事
+village.friend.next_gift	의뢰 {0}개 더 하면 선물	Gift in {0} more	あと{0}件で贈り物	再完成{0}个可收礼物
+village.friend.gift_all	선물을 모두 받았어요	All gifts received	贈り物は全部もらいました	礼物已全部收到
+village.friend.story_ready	새 이야기가 있어요. 말을 걸어 보세요	Has a new story. Go talk!	新しい話があります。話しかけよう	有新故事。去聊聊吧
+village.friend.story_next	의뢰 {0}개 더 하면 새 이야기	New story in {0} more	あと{0}件で新しい話	再完成{0}个可听新故事
+village.friend.story_all	이야기를 모두 들었어요	All stories heard	話は全部聞きました	故事已全部听完
+village.friend.thanks	{0}: 고마워요!	{0}: Thank you!	{0}：ありがとう！	{0}：谢谢你！
+village.friend.got_gift	선물을 받았어요	You got a gift	贈り物をもらいました	收到了礼物
+village.tab.friends	이웃 친밀도	Friendship	隣人の親密度	邻居亲密度
+village.toast.friend_gift	{0}의 선물(친밀도 {1}): {2} {3}개	Gift from {0} (Friendship {1}): {2} ×{3}	{0}からの贈り物（親密度{1}）：{2} ×{3}	{0}的礼物（亲密度{1}）：{2} ×{3}
+village.toast.friend_gift_coins	{0}의 선물(친밀도 {1}): {2} {3}개, +{4}멜	Gift from {0} (Friendship {1}): {2} ×{3}, +{4} Mel	{0}からの贈り物（親密度{1}）：{2} ×{3}、+{4}メル	{0}的礼物（亲密度{1}）：{2} ×{3}，+{4} 梅尔
 village.toast.miru_rare	약초꾼 미루가 이제 드문 라비 소문도 알려 줘요	Miru the herbalist now shares rumors of rare Labi	薬草摘みのミルが珍しいラビの噂も教えてくれるようになりました	采药人米露现在也会告诉你稀有拉比的传闻
 request.deliver	{0} {1}개 가져다주기	Bring {1} {0}	{0}を{1}個届ける	送去{1}个{0}
 request.show	목장에 {0} 데려오기	Bring a {0} to the ranch	牧場に{0}を連れてくる	把{0}带回牧场
@@ -825,8 +836,8 @@ milestone.variant	루미 라비 키우기	Raise a Lumi	ルミを育てる	养一
 milestone.requests	의뢰 {0}개 마치기	Finish {0} requests	依頼を{0}件終える	完成{0}个委托
 milestone.instruments	악기 셋 모두 갖기	Own all three instruments	楽器を3つともそろえる	集齐三种乐器
 milestone.serenades	저녁 연주 {0}번 하기	Play {0} evening songs	夕べの演奏を{0}回する	进行{0}次傍晚演奏
-milestone.friends_all	이웃 넷 모두와 ♥{0}	♥{0} with all four neighbors	隣人4人みんなと♥{0}	和四位邻居都达到♥{0}
-milestone.best_friend	이웃 한 명과 ♥{0}	♥{0} with one neighbor	隣人ひとりと♥{0}	和一位邻居达到♥{0}
+milestone.friends_all	이웃 넷 모두와 친밀도 {0}	Friendship {0} with all four neighbors	隣人4人みんなと親密度{0}	和四位邻居都达到亲密度{0}
+milestone.best_friend	이웃 한 명과 친밀도 {0}	Friendship {0} with one neighbor	隣人ひとりと親密度{0}	和一位邻居达到亲密度{0}
 calm.g.part.tail	꼬리	Tail	しっぽ	尾巴
 calm.g.part.paw	앞발	Paw	前足	前爪
 calm.g.part.ear	귀	Ears	耳	耳朵
