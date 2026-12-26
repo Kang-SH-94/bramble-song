@@ -209,6 +209,22 @@ namespace BrambleSong.Village
             fever += ((harmony.On ? 1 : 0) - fever) * (1 - Mathf.Exp(-dt * 3.2f));
             if (fx && !blind)
             {
+                if (BandHoldFx.Look > 0)
+                    for (int lane = 0; lane < keys; lane++)
+                    {
+                        float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
+                        int color = ColorOf(c, lane);
+                        if (c.Session.IsHoldingLane(lane) && bits.Next01() < dt * BandHoldFx.BitsPerSecond)
+                        {
+                            if (BandHoldFx.Look == 2) bits.Spray(x, RhythmRoad.JudgeY - 6, 2, color, SceneBit(), Color.white, 820, 0.55f, 32, 0.8f, 1000);
+                            else bits.Spray(x + (bits.Next01() - 0.5f) * 110, RhythmRoad.JudgeY - 6, 2, RhythmBits.Dot, RhythmBits.Dot, Color.Lerp(RhythmSkin.LaneColors[color], Color.white, 0.4f), 620, 0.25f, 15, 0.6f, 200);
+                        }
+                        if (c.Session.HoldDoneAt(lane) == now || (c.Session.HoldDoneAt(lane) > now - dt && c.Session.HoldDoneAt(lane) <= now))
+                        {
+                            bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.Look == 2 ? 20 : 12, color, BitStar, Color.white, 1150, 0.7f, 40, 1.1f, 1000);
+                            bits.Spray(x, RhythmRoad.JudgeY, 8, RhythmBits.Dot, RhythmBits.Dot, Color.white, 1200, 1f, 16, 0.6f, 500);
+                        }
+                    }
                 for (int lane = 0; lane < keys; lane++)
                 {
                     if (c.LaneHitTime[lane] == seenHit[lane]) continue;
@@ -498,6 +514,7 @@ namespace BrambleSong.Village
                 bool left = n.Lane < half;
                 int color = ColorOf(c, n.Lane);
                 Piece(road.Ribbons[left ? half - 1 - n.Lane : n.Lane - half], left, RhythmRoad.YAt(tail), RhythmRoad.YAt(head), Fade(RhythmSkin.LaneColors[color], holding ? 0.9f : 0.55f));
+                if (holding && hideFrom > 1) BandHoldFx.Ribbon(road.Ribbons[left ? half - 1 - n.Lane : n.Lane - half], left, cx, top, u, tail, head, (float)(now - ses.TimeOf(n)), RhythmSkin.LaneColors[color]);
                 if (holding && hideFrom > 1) RhythmPaint.Glow(LaneX(n.Lane, 1), top + RhythmRoad.JudgeY * u, 110 * u, RhythmSkin.LaneColors[color], 0.7f);
                 drawn++;
             }
@@ -534,6 +551,18 @@ namespace BrambleSong.Village
         private void DrawHits(BandConcert c, double now, bool fx)
         {
             int half = keys / 2;
+            for (int lane = 0; lane < keys; lane++)
+            {
+                int L = lane; var hc = RhythmSkin.LaneColors[ColorOf(c, lane)];
+                int hn = c.Session.HoldingNote(lane);
+                if (hn >= 0)
+                {
+                    double a = c.Session.TimeOf(c.Session.Notes[hn]), b = c.Session.EndTimeOf(c.Session.Notes[hn]);
+                    BandHoldFx.Hold(g => Pad(L, g), PadRadius, u, Mathf.Clamp01((float)((now - a) / (b - a))), Mathf.Max(0, (float)(now - a)), hc, skin.Gem);
+                }
+                float hk = (float)((now - c.Session.HoldDoneAt(lane)) / 0.5);
+                if (hk >= 0 && hk < 1) BandHoldFx.Finish(g => Pad(L, g), PadRadius, u, hk, hc, skin.Gem);
+            }
             for (int lane = 0; lane < keys; lane++)
             {
                 float k = (float)((now - c.LaneHitTime[lane]) / HitSeconds);

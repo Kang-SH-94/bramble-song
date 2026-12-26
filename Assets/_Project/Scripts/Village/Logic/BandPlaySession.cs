@@ -28,6 +28,7 @@ namespace BrambleSong.Logic
         // 노트마다 상태: 0 아직, 1 맞힘(홀드면 누르는 중), 2 끝(맞힘·놓침 모두)
         private readonly byte[] state;
         private readonly double[] missedAt; // 놓침으로 정해진 때(놓치지 않았으면 NaN). 화면이 놓친 노트만 지나가게 그린다
+        private readonly double[] holdDoneAt = { double.MinValue, double.MinValue, double.MinValue, double.MinValue, double.MinValue, double.MinValue, double.MinValue, double.MinValue };
         private readonly int[] holdingNote; // 길마다 지금 누르고 있는 홀드 노트 번호(-1 없음)
         private readonly int[] earlyNote;   // 길마다 마지막에 일찍 맞은 노트 번호(-1 없음). 제때 다시 누르면 받아 준다
         private readonly int[] looseHold;   // 길마다 일찍 잡았다 놓은 홀드 번호(-1 없음). 판정 폭이 지나도록 다시 안 누르면 꼬리 놓침
@@ -89,6 +90,10 @@ namespace BrambleSong.Logic
         /// <summary>놓친 노트가 놓침으로 정해진 때. 맞혔거나 아직이면 NaN.</summary>
         public double MissedAt(int i) { return missedAt[i]; }
         /// <summary>이 길에서 홀드를 누르고 있는지(자동 연주 불빛용).</summary>
+        /// <summary>그 길에서 마지막으로 홀드를 끝까지 누른 시각(초). 키를 끝에 맞춰 뗐든 계속 누르고 있었든 같은 값이라 효과와 소리가 함께 읽는다.</summary>
+        public double HoldDoneAt(int lane) { return holdDoneAt[lane]; }
+        /// <summary>그 길에서 지금 누르고 있는 홀드 노트 번호(-1 없음).</summary>
+        public int HoldingNote(int lane) { return holdingNote[lane]; }
         public bool IsHoldingLane(int lane) { return lane >= 0 && lane < holdingNote.Length && holdingNote[lane] >= 0; }
         /// <summary>홀드를 누르고 있는 중인지.</summary>
         public bool IsHolding(int i) { return state[i] == 1; }
@@ -269,6 +274,7 @@ namespace BrambleSong.Logic
             LastJudge = j;
             LastLane = lane;
             LastJudgeTime = now;
+            if (j == BandJudge.HoldDone && lane < holdDoneAt.Length) holdDoneAt[lane] = now;
             if (j == BandJudge.Miss || j == BandJudge.HoldBroken)
             {
                 Combo = 0;
