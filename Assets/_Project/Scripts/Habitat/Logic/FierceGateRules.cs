@@ -24,5 +24,19 @@ namespace BrambleSong.Logic
             if (!Enabled || !IsEarlyHabitat(h)) return true;
             return shepherdLevel >= EarlyHabitatMinLevel;
         }
+
+        /// <summary>
+        /// 지금 갈 수 있는 서식지 가운데 사나운 라비가 나올 수 있는 곳이 하나라도 있는지.
+        /// 사나운 라비에게만 쓰는 것(달빛 자장가)을 언제부터 줄지 정할 때 쓴다: 만날 수도 없는데 먼저 주면 쓸모가 없다(사용자 지적).
+        /// </summary>
+        public static bool CanMeetFierce(SaveData save)
+        {
+            int level = ShepherdLevelRules.Level(save);
+            foreach (var h in AllHabitats)
+                if (HabitatUnlockRules.IsOpen(save, h) && Allows(h, level)) return true;
+            return false;
+        }
+
+        private static readonly HabitatId[] AllHabitats = { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave };
     }
 }

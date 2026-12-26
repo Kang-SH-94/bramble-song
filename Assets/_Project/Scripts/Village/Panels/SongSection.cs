@@ -55,12 +55,15 @@ namespace BrambleSong.Village
             {
                 var id = SongRules.All[i];
                 names[i] = VillageText.Get(SongRules.NameKey(id), id.ToString());
-                effects[i] = VillageText.Get(SongRules.EffectKey(id), "");
+                bool early = SongRules.TooEarly(save, id);
+                effects[i] = early
+                    ? VillageText.Format("song.moon.effect_later", "사나운 라비가 졸려서 덜 알아채요. 목동 {0}레벨부터 도움이 돼요.", FierceGateRules.EarlyHabitatMinLevel)
+                    : VillageText.Get(SongRules.EffectKey(id), "");
                 checks[i] = SongRules.Check(save, id);
                 bool heard = SongRules.Heard(save, id) || SongRules.Known(save, id);
                 thirds[i] = heard
                     ? VillageText.Format("village.song.sequence", "부는 순서: {0}", SequenceLabel(id))
-                    : HintOf(id);
+                    : early ? VillageText.Format("village.song.hint.trail_later", "목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요", FierceGateRules.EarlyHabitatMinLevel) : HintOf(id);
                 costs[i].Set(checks[i] == CraftSongResult.AlreadyKnown || !heard ? null : SongRules.Cost(id), save);
                 reasons[i] = ReasonOf(checks[i], costs[i]);
             }
