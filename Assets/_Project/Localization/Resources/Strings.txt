@@ -2433,7 +2433,7 @@ sing.key.up	위로	Up	上へ	向上
 sing.key.down	아래로	Down	下へ	向下
 sing.key.hold	꾹 누르기	Hold	長押し	按住
 sing.key.release	떼기	Release	離す	松开
-sing.pitch.how	길을 따라 위아래로 옮겨요	Move up and down along the path	道に沿って上下に動かします	沿着路上下移动
+sing.pitch.how	누르면 움직이고, 떼면 멈춰요	Hold to move, release to stop	押すと動き、離すと止まります	按住移动，松开停下
 sing.breath.how	칸이 있으면 누르고, 끊기면 떼요	Hold on the bars, release at the gaps	帯があるときは押し、切れたら離します	有条时按住，断开时松开
 sing.pitch.good	잘 어울려요	Sounds lovely	よく合っています	很合拍
 sing.pitch.great	화음까지 어울려요!	Even the harmony fits!	ハーモニーもぴったり！	连和声都很合！
