@@ -93,6 +93,7 @@ namespace BrambleSong
             {
                 float foot = Top + TamingSceneRules.FootY * U;
                 bool hit = c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good;
+                RhythmPaint.Glow(Cx + BossSceneRules.ShepherdX * U, foot - (BossSceneRules.ShepherdFootUp + 4) * U, 74 * U, Color.black, 0.45f, 0.2f);
                 BossSceneCast.DrawCompanion(boss, Cx + BossSceneRules.CompanionX * U, foot, U, new Vector2(labiX, foot - 210 * U), c.Elapsed, c.CalmNow, hit ? c.Elapsed - c.LastJudgeAt : 99);
             }
             Bits.Draw(new Vector2(view.x, view.y), U, BitPictures);

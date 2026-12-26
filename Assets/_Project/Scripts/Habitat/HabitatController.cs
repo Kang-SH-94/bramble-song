@@ -3102,6 +3102,7 @@ namespace BrambleSong
             bossConcertHud = host.AddComponent<BandConcertHud>();
             bossConcertHud.Setup(bossConcert);
             bossConcertHud.Overlay = DrawBossConcertOverlay;
+            if (BossSceneRules.Enabled) bossConcertHud.Back = view => BossSceneCast.DrawConcertBack(this, view);
             bossConcert.BossFinished = OnBossConcertFinished;
             bossConcert.BossStopped = OnBossConcertStopped;
         }

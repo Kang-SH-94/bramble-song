@@ -10,7 +10,7 @@ namespace BrambleSong.Logic
 
         // 설계 픽셀(화면 높이 1080). X는 화면 가운데에서의 거리, 키는 그림 칸 높이.
         public const float BossX = -120, CompanionX = 235, ShepherdX = 440;
-        public const float CompanionHeight = 270, ShepherdHeight = 300;
+        public const float CompanionHeight = 270, ShepherdHeight = 270;
         /// <summary>목동은 동료보다 반 걸음 뒤(위)에 선다: 동료가 앞에서 우두머리와 겨룬다.</summary>
         public const float ShepherdFootUp = 16;
         /// <summary>판정 글 높이. 동료·목동 머리 위 하늘에 띄운다.</summary>

@@ -14,8 +14,34 @@ namespace BrambleSong
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() { cachedId = singPath = happyPath = alertPath = null; }
 
+        /// <summary>2단계 공연의 뒤 풍경. 1단계에서 밝아진 숲이 그대로 이어진다.</summary>
+        public static void DrawConcertBack(HabitatController c, Rect view)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var tex = PictureCache.Get(TamingSceneRules.FileOf(TamingSceneRules.SceneOf(c.CalmSpec.Id), true));
+            Hud.Fill(view, UiSkin.StageBack);
+            if (tex == null) return;
+            float want = view.width / view.height, have = (float)tex.width / tex.height;
+            float w = have > want ? want / have : 1, h = have > want ? 1 : have / want;
+            GUI.DrawTextureWithTexCoords(view, tex, new Rect((1 - w) / 2, (1 - h) / 2, w, h));
+        }
+
+        /// <summary>2단계 공연: 노트 길 왼쪽에 우두머리, 오른쪽에 동료(와 목동)가 길을 사이에 두고 마주 본다.</summary>
+        public static void DrawConcert(HabitatController c, Rect view, double now)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float u = view.height / TamingSceneRules.DesignHeight, cx = view.center.x, foot = view.y + BossSceneRules.ConcertFootY * u;
+            float bx = cx + BossSceneRules.ConcertBossX * u, h = BossSceneRules.ConcertBossHeight * u, t = c.Elapsed;
+            RhythmPaint.Glow(bx, foot - 4 * u, 170 * u, Color.black, 0.5f, 0.2f);
+            RhythmPaint.Glow(cx + BossSceneRules.ConcertShepherdX * u, foot - 4 * u, 80 * u, Color.black, 0.45f, 0.2f);
+            RabiPortrait.SetFacing(1);
+            RabiPortrait.Draw(new Rect(bx - h * 0.625f, foot - h, h * 1.25f, h), c.CalmSpec.Id, t, PortraitReaction.None, 0, false, 0, c.Boss.SoloActive(now) ? PortraitPoseKind.Alert : PortraitPoseKind.Sing);
+            RabiPortrait.SetFacing(0);
+            DrawCompanion(c.Boss, cx + BossSceneRules.ConcertCompanionX * u, foot, u, new Vector2(bx, foot - h * 0.5f), t, now, 0, true);
+        }
+
         /// <summary>동료와 합주 빛. (x, foot)는 동료 발 자리, target은 우두머리 몸 가운데(화면 픽셀), u는 설계 픽셀 배율.</summary>
-        public static void DrawCompanion(BossDuelState boss, float x, float foot, float u, Vector2 target, float t, double now, float hitAge)
+        public static void DrawCompanion(BossDuelState boss, float x, float foot, float u, Vector2 target, float t, double now, float hitAge, bool acrossRoad = false)
         {
             if (Event.current.type != EventType.Repaint || !boss.HasCompanion) return;
             string id = boss.CompanionSpeciesId;
@@ -60,6 +86,7 @@ namespace BrambleSong
             {
                 float q = fly * 1.5f - i * 0.036f;
                 if (q <= 0 || q >= 1) continue;
+                if (acrossRoad && q > 0.16f && q < 0.72f) continue; // 노트 길 위로는 지나가지 않는다: 내려오는 노트와 섞여 보인다
                 float px = Mathf.Lerp(x - 60 * u, target.x, q), py = Mathf.Lerp(mid, target.y, q) - Mathf.Sin(q * Mathf.PI) * 90 * u;
                 RhythmPaint.Glow(px, py, (46 - i * 2.4f) * u, i % 3 == 0 ? Color.white : fx, 0.95f - i * 0.05f);
             }
