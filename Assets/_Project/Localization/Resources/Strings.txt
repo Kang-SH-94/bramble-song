@@ -273,6 +273,7 @@ village.cabin.dex	라비 도감 보기	Open Labi book	ラビ図鑑を見る	查�
 village.help.exit	아래쪽 길 끝에서 서식지로 나가요	Head out at the end of the path below	下の道の先からすみかへ出かけます	在下方小路尽头前往栖息地
 village.exit_marker	서식지 지도	Habitat map	すみかの地図	栖息地地图
 village.hud.day	{0}일째	Day {0}	{0}日目	第{0}天
+village.hud.day_time	{0}일째 · {1}	Day {0} · {1}	{0}日目 · {1}	第{0}天 · {1}
 village.hud.coins	{0}멜	{0} Mel	{0}メル	{0}梅尔
 instrument.flute.name	피리	Flute	笛	笛子
 instrument.drum.name	북	Drum	太鼓	鼓
