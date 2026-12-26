@@ -129,6 +129,7 @@ namespace BrambleSong
                 && ctrl.DuetGate == null) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
+            if (!covered && ctrl.DuetGate == null) DrawMeetMarker(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
@@ -685,6 +686,19 @@ namespace BrambleSong
         /// "무거운 바위예요" 같은 중요한 알림을 못 봤다(사용자 지적). 화면 끝이면 안쪽으로 밀고, 위로 넘치면 물건 아래로 옮긴다.
         /// 글 높이는 Hud.TextHeight(그릴 때와 같은 줄 나눔, 결과 기억)로 재서 매 프레임 새 글을 만들지 않는다.
         /// </summary>
+        /// <summary>
+        /// 도와준 구역(MeetingRules)에서 숨은 라비 덤불 쪽을 가리킨다. 가까이 가면(덤불이 흔들려 보이는 거리) 사라져 그 위 안내를 가리지 않는다.
+        /// 왜: "어딘가 덤불이 흔들려요"만으로는 입구에서 40칸 떨어진 덤불을 못 찾고 지나쳤다(사용자 지적 12-26).
+        /// </summary>
+        private void DrawMeetMarker(GameRoot root, float s)
+        {
+            var b = ctrl.MarkedBush();
+            if (b == null) return;
+            Vector2 p = ctrl.Player.transform.position;
+            if (Vector2.Distance(p, b.Pos) < HabitatController.RustleRange) return;
+            WayMarker.Draw(root.View, s, HabitatController.TopOf(b.Renderer, b.Pos, 1.4f), b.Pos, p, Hud.Text("habitat.meet.mark", "라비 기척"), 4 * s);
+        }
+
         private void DrawNotices(GameRoot root, Rect area, float s)
         {
             // 목동 몸도 비킬 칸으로 적는다: 아래쪽 물건(흙더미) 알림이 목동을 통째로 덮었다(사용자 지적).

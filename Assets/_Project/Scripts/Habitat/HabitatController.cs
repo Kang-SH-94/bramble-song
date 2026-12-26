@@ -320,6 +320,17 @@ namespace BrambleSong
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
             if (!InStarGrove) FirstLabiRules.KeepCallable(Plan, Habitat, ctx, save.OwnedInstruments);
+            // 빈손으로 돌아오는 일이 드물게: 빈 시간대 채우기, 새 서식지 첫 만남, 못 만난 다음 구역(MeetingRules).
+            // 첫 라비를 만나기 전에는 위 FirstLabiRules가 이미 도와준다.
+            meetHelp = MeetingHelp.None;
+            if (!InStarGrove && Habitat.Map != null)
+            {
+                int misses = MeetingRules.Enter(save);
+                if (!FirstLabiRules.Applies(ctx, Habitat))
+                    meetHelp = MeetingRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments, MeetingRules.IsNewcomer(save, habitatId), misses, ZoneRules.ArrivalCell(Habitat, arrival));
+                PlayJournal.Write("숨은라비", Habitat.Id + " " + (Habitat.Zone + 1) + "구역 " + Time + " " + Weather + ": "
+                    + (Plan.TargetId ?? "없음") + " (" + Plan.TargetSpot.X + "," + Plan.TargetSpot.Y + ") 헛걸음 " + misses + " 도움 " + meetHelp);
+            }
             // 흔적 덤불 곁에서 쉬고 다시 열린 구역: 그 덤불에 그 라비를 숨긴다(지금 나올 수 있을 때만).
             string restSpecies;
             int restSpot = HabitatZoneTravel.TakeRest(out restSpecies);
@@ -438,6 +449,9 @@ namespace BrambleSong
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else if (CallRules.Enabled) Say(Hud.Format("habitat.has_target_call", "어딘가 덤불이 흔들려요. 가까이 가서 악기를 꺼내([{0}]) 불러 보세요.", PlayInput.KeyName("Instrument")));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
+            // 도와준 까닭을 알린다. 아직 못 만난 라비일 수 있어 이름은 적지 않는다.
+            if ((meetHelp & MeetingHelp.Newcomer) != 0) TrailNote(Hud.Text("habitat.meet.newcomer", "처음 온 손님이 궁금한 라비가 가까이 와 있어요!"));
+            else if ((meetHelp & MeetingHelp.Filled) != 0) TrailNote(Hud.Text("habitat.meet.filled", "늘 나오는 때가 아닌데 라비 한 마리가 나와 있어요."));
             // 상점 반딧불 등: 밤에 숨은 라비 덤불이 한동안 흔들려 자리를 보여 준다.
             if (GearShopRules.LampLit(save, time))
             {
@@ -2140,6 +2154,18 @@ namespace BrambleSong
             return best;
         }
 
+        // 이번 구역에서 라비를 만나게 도와준 것(MeetingRules).
+        private MeetingHelp meetHelp;
+
+        /// <summary>가리켜 줄 숨은 라비 덤불(도와준 구역에서만). 부르기 시작했거나 다 만났으면 null.</summary>
+        public BushSpot MarkedBush()
+        {
+            if ((meetHelp & MeetingHelp.Nearby) == 0 || Phase != HabitatPhase.Explore || (Call != null && Call.Active)) return null;
+            foreach (var b in Bushes)
+                if (b.TargetId == Plan.TargetId && b.Cell.X == Plan.TargetSpot.X && b.Cell.Y == Plan.TargetSpot.Y) return b.Done ? null : b;
+            return null;
+        }
+
         private void UpdateFootsteps(float dt)
         {
             var t = HiddenTarget();
@@ -2473,6 +2499,7 @@ namespace BrambleSong
         private void ShowRevealed()
         {
             if (ActiveBush == null || CalmSpec == null) return;
+            MeetingRules.Met(save);
             // 지도 정보 표 "만난 라비": 이 지역에서 나온 종을 적는다.
             if (Habitat.Map != null) ZoneMemoryRules.RecordMet(save, Habitat.Id, Habitat.Zone, CalmSpec.Id);
             if (revealed == null)
@@ -3630,11 +3657,12 @@ namespace BrambleSong
         private void UpdateBushVisuals()
         {
             bool clue = HasAbility(CompanionAbility.Clue);
+            var marked = MarkedBush(); // 가리켜 주는 덤불은 멀리서도 흔들려 보인다
             foreach (var b in Bushes)
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
-                bool rustle = (hidden && !calming && (clue || WindSong || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
+                bool rustle = (hidden && !calming && (clue || WindSong || b == marked || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
                 bool? called = Call != null ? Call.Rustles(b) : null; // 부르는 중이면 라비가 있는 덤불만 흔들린다
                 if (called.HasValue) rustle = called.Value;
                 var idle = SpotIdle(b.Kind);

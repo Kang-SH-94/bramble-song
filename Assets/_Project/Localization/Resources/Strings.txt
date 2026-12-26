@@ -414,6 +414,9 @@ habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 �
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
 habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
 habitat.prompt.rest	{0}까지 쉬기	Rest until {0}	{0}まで休む	休息到{0}
+habitat.meet.newcomer	처음 온 손님이 궁금한 라비가 가까이 와 있어요!	A Labi curious about the newcomer is close by!	はじめてのお客さんが気になるラビが、近くに来ています！	有只对新客人好奇的拉比就在附近！
+habitat.meet.filled	늘 나오는 때가 아닌데 라비 한 마리가 나와 있어요.	It's not the usual time, but a Labi is out and about.	いつもの時間ではないのに、ラビが一匹出てきています。	虽然不是平常的时间，却有一只拉比出来了。
+habitat.meet.mark	라비 기척	A Labi	ラビの気配	拉比的动静
 habitat.rest.found	{0}까지 쉬었어요. {1}가 덤불에 숨어들었어요!	You rested until {0}. {1} slipped into the bush!	{0}まで休みました。{1}が茂みにもぐりこみました！	休息到了{0}。{1}钻进了草丛！
 habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어요.	You rested until {0}, but {1} did not come today.	{0}まで休みましたが、{1}は今日は現れませんでした。	休息到了{0}，但{1}今天没有出现。
 map.region.trace	흔적	Trace	足あと	痕迹
