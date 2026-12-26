@@ -88,7 +88,7 @@ namespace BrambleSong
         public static void DrawConcertBack(IBossView c, Rect view)
         {
             if (Event.current.type != EventType.Repaint) return;
-            var tex = PictureCache.Get(TamingSceneRules.FileOf(TamingSceneRules.SceneOf(c.CalmSpec.Id), true));
+            var tex = PictureCache.Get(TamingSceneRules.FileOf(TamingSceneHud.SceneFor(c), true));
             Hud.Fill(view, UiSkin.StageBack);
             if (tex == null) return;
             float want = view.width / view.height, have = (float)tex.width / tex.height;
