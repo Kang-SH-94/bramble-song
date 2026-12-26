@@ -5,12 +5,13 @@ namespace BrambleSong.Logic
     public sealed class BandTestLayout
     {
         public const int Recents = 3, Seats = 5, Chips = 4, KeyChips = 3;
-        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24;
+        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24, OffsetButtonH = 22;
 
         public UiRect Left, Right;                       // 액자
         public UiRect SongHead, Art, Name, Tags, Change, RecentHead, RecentPick;
         public readonly UiRect[] Recent = new UiRect[Recents];
         public UiRect DifficultyHead, KeysHead, SpeedHead, HelpHead, Speed, Start;
+        public UiRect OffsetHead, Offset, OffsetZero, OffsetTune; // 공연 테스트 창만: 소리 지연 보정(◀ 값 ▶, 0으로 되돌리기, 박자 맞춰 보기)
         public readonly UiRect[] Length = new UiRect[2]; // 짧게 · 전체
         public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
@@ -49,8 +50,10 @@ namespace BrambleSong.Logic
 
             x = o.Right.X + Pad;
             y = Top + Pad;
-            int diffH = stage ? 30 : ChipH, startH = stage ? 40 : 44, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0; // 무대 창의 난이도 단추에는 최고 기록 줄이 하나 더 있다
-            int gap = System.Math.Max(6, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - diffH - 2 * ChipH - 21 * switches - rewardH - startH) / (stage ? 5 : 4))); // 남는 높이를 묶음 사이에 나눈다
+            int diffH = stage ? 30 : ChipH, startH = 40, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0, offsetH = stage ? 0 : HeadH + 4 + ChipH + 4 + OffsetButtonH; // 무대 창의 난이도 단추에는 최고 기록 줄이 하나 더 있다
+            int free = end - y - 4 * (HeadH + 4) - diffH - 2 * ChipH - rewardH - offsetH - startH;
+            int step = !stage && free - 21 * switches < 5 * 8 ? 19 : 21; // 낮은 화면(540)에서는 켜고 끄는 줄을 조금 좁혀 시작 단추와 겹치지 않게
+            int gap = System.Math.Max(stage ? 6 : 5, System.Math.Min(14, (free - step * switches) / 5)); // 남는 높이를 묶음 사이에 나눈다
             o.DifficultyHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int cw = (iw - 9) / Chips;
             for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, diffH);
@@ -61,8 +64,16 @@ namespace BrambleSong.Logic
             y += ChipH + gap;
             o.SpeedHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             o.Speed = new UiRect(x, y, iw, ChipH); y += ChipH + gap;
+            if (!stage)
+            {
+                o.OffsetHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
+                o.Offset = new UiRect(x, y, iw, ChipH); y += ChipH + 4;
+                o.OffsetZero = new UiRect(x, y, (iw - 4) / 2, OffsetButtonH);
+                o.OffsetTune = new UiRect(o.OffsetZero.Right + 4, y, iw - o.OffsetZero.W - 4, OffsetButtonH);
+                y += OffsetButtonH + gap;
+            }
             o.HelpHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
-            for (int i = 0; i < switches; i++, y += 21) o.Switches[i] = new UiRect(x, y, iw, 20);
+            for (int i = 0; i < switches; i++, y += step) o.Switches[i] = new UiRect(x, y, iw, step - 1);
             o.Start = new UiRect(x, end - startH, iw, startH);
             if (stage)
             {

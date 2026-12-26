@@ -1,4 +1,4 @@
-// 역할: 출력 지연 어림과 소리 맞춤 나머지 계산 테스트.
+// 역할: 출력 지연 어림과 소리 지연 보정 나머지 계산 테스트.
 // 붙이는 곳: 없음 (EditMode 테스트). 시험 소감: 가이드음·몸짓·내가 친 음이 서로 어긋나게 느껴졌다(출력 지연 미보정).
 using BrambleSong.Logic;
 using NUnit.Framework;
@@ -29,6 +29,14 @@ namespace BrambleSong.Tests
             int stored = AudioLatencyRules.ResidualMs(60, 0.021);
             Assert.AreEqual(39, stored);
             Assert.AreEqual(60, stored + 21);
+        }
+
+        /// <summary>박자 맞춰 보기가 저장할 값은 옵션에서 고를 수 있는 범위를 넘지 않는다(넘으면 ◀ ▶ 줄과 값이 어긋난다).</summary>
+        [Test]
+        public void StoredOffsetStaysInsideTheOptionRange()
+        {
+            Assert.AreEqual(SettingsRules.AudioOffsetMin, AudioLatencyRules.ResidualMs(-150, 0.05));
+            Assert.AreEqual(SettingsRules.AudioOffsetMax, AudioLatencyRules.ResidualMs(400, 0.02));
         }
     }
 }

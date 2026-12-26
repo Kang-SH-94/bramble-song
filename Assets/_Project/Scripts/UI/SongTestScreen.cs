@@ -17,7 +17,8 @@ namespace BrambleSong.UI
     {
         private static readonly Mood[] AllMoods = { Mood.Anxious, Mood.Curious, Mood.Angry };
 
-        private const int ZoneHeart = ZoneCustom, ZoneMood = ZoneCustom + 1, ZoneGrade = ZoneCustom + 2, ZonePlay = ZoneCustom + 3;
+        private const int ZoneHeart = ZoneCustom, ZoneMood = ZoneCustom + 1, ZoneGrade = ZoneCustom + 2, ZonePlay = ZoneCustom + 3,
+            ZoneOffset = ZoneCustom + 4, ZoneOffsetZero = ZoneCustom + 5, ZoneOffsetTune = ZoneCustom + 6;
         private const int TabFavorite = 1, TabRecent = 2;
         private const int OrderDex = 0, OrderName = 1, OrderEasy = 2, Orders = 3;
         private const string FavoriteKey = "test.song.favorites", RecentKey = "test.song.recents";
@@ -31,6 +32,7 @@ namespace BrambleSong.UI
         private string[] names = new string[0], homes = new string[0];
         private string[][] words = new string[0][];
         private readonly string[] moodLabels = new string[3], gradeLabels = new string[3], gradeKeys = new string[3];
+        private string offsetTitle, offsetValue, offsetZero, offsetTune;
         private string moodTitle, gradeTitle, sideInfo, playHelp, lastResult;
         private string keyConfirm;
         // 악기 단계(1 나무 4키, 2 전자 6키, 3 신시사이저 8키). 왜: 2·3단계 음색·키를 공방 없이 바로 들어 보게(사용자 "테스트 가능하게").
@@ -72,7 +74,8 @@ namespace BrambleSong.UI
         protected override bool Resting { get { return Session != null || resultOpen; } }
         protected override int Count { get { return shown.Count; } }
         protected override int Columns { get { return 5; } }
-        protected override int CardHeight { get { return 100; } }
+        protected override int CardHeight { get { return 90; } } // 위에 보정 줄이 있어도 16:9에서 세 줄이 보이게
+        protected override int TopHeight { get { return 26; } } // 소리 지연 보정 줄
         protected override int SideWidth { get { return 316; } }
         public override bool DrawsOverPrevious { get { return false; } } // 연주·결과 화면도 이 창이 그린다: 메인 화면이 비치면 안 된다
         protected override int OrderCount { get { return Orders; } }
@@ -143,6 +146,10 @@ namespace BrambleSong.UI
             PickLabel = Loc.Get("find.sing.play");
             moodTitle = Loc.Get("find.sing.mood");
             gradeTitle = Loc.Get("dev.songtest.instrument");
+            offsetTitle = Loc.Get("options.audio_offset");
+            offsetValue = AudioOffsetPick.ValueText(); // 값을 바꾸거나 박자 맞춰 보기를 다녀오면 Refresh가 다시 불린다
+            offsetZero = Loc.Get("options.audio_offset.zero");
+            offsetTune = Loc.Get("options.audio_offset.test");
             playHelp = Loc.Get("dev.songtest.play_help");
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
             TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite_labi"), Loc.Get("find.tab.recent_song") };
@@ -231,6 +238,9 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Change);
                     break;
                 case ZonePlay: Confirm(); break;
+                case ZoneOffset: UiAudio.Play(AudioOffsetPick.Step(index) ? UiSfx.Move : UiSfx.Denied); break; // index = 방향(-1, 1)
+                case ZoneOffsetZero: if (AudioOffsetPick.Zero()) UiAudio.Play(UiSfx.Change); break;
+                case ZoneOffsetTune: UiAudio.Play(UiSfx.Confirm); Root.Push(new CalibrationScreen()); break;
             }
         }
 
@@ -446,6 +456,28 @@ namespace BrambleSong.UI
         }
 
         private static readonly string[] StarTexts = { "", "★", "★★", "★★★", "★★★★", "★★★★★", "★★★★★★" };
+
+        /// <summary>찾기 칸 아래 한 줄: 소리 지연 보정 ◀ 값 ▶, 0으로 되돌리기, 박자 맞춰 보기. 어느 라비든 같은 값이라 라비 칸이 아니라 목록 위에 둔다.</summary>
+        protected override void DrawTop(UiRect r)
+        {
+            const int arrow = 26, value = 64, gap = 4;
+            int button = Mathf.Min(120, (r.W - 2 * arrow - value - 5 * gap) / 3), label = r.W - 2 * arrow - value - 2 * button - 5 * gap;
+            GladeGui.Big(new UiRect(r.X, r.Y, label, r.H), offsetTitle, 14, UiSkin.Accent);
+            int x = r.X + label + gap;
+            var left = new UiRect(x, r.Y, arrow, r.H);
+            var right = new UiRect(left.Right + value + 2 * gap, r.Y, arrow, r.H);
+            GladeGui.Arrow(left, false);
+            Line(new UiRect(left.Right + gap, r.Y, value, r.H), offsetValue, UiSkin.Text);
+            GladeGui.Arrow(right, true);
+            AddZone(left, ZoneOffset, -1);
+            AddZone(right, ZoneOffset, 1);
+            x = right.Right + gap;
+            bool zero = AudioOffsetPick.IsZero;
+            var z = new UiRect(x, r.Y, button, r.H);
+            if (zero) GladeGui.ChipOff(z, offsetZero);
+            else ZoneButton(z, offsetZero, StageGui.Look.Normal, ZoneOffsetZero);
+            ZoneButton(new UiRect(z.Right + gap, r.Y, button, r.H), offsetTune, StageGui.Look.Normal, ZoneOffsetTune);
+        }
 
         protected override void DrawSide(UiRect r)
         {

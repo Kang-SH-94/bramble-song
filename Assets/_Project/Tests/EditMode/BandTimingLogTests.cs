@@ -53,7 +53,7 @@ namespace BrambleSong.Tests
         [Test]
         public void AdviceAtLimitDoesNotRecommendCurrentValue()
         {
-            // 12-17 버그: 소리 맞춤이 이미 -150(끝값)인데 "-150ms 추천"이 떴다. 끝값이면 AtLimit으로 알리고 같은 값을 추천하지 않는다.
+            // 12-17 버그: 소리 지연 보정이 이미 -150(끝값)인데 "-150ms 추천"이 떴다. 끝값이면 AtLimit으로 알리고 같은 값을 추천하지 않는다.
             var a = BandTimingLog.Advise(Make(-0.024, 30, 0.005).Summarize(), SettingsRules.AudioOffsetMin);
             Assert.IsTrue(a.HasValue);
             Assert.IsTrue(a.Value.AtLimit);
@@ -67,8 +67,8 @@ namespace BrambleSong.Tests
         [Test]
         public void ResultOffsetAdviceIsOff()
         {
-            // 12-17 기록: 소리 맞춤을 -126 → -150으로 옮겨도 공연 치우침이 그대로(약 -23ms)였다. 화면을 보고 치면 소리 맞춤으로 안 고쳐지므로
-            // 결과창 추천을 따르면 값이 끝까지 밀린다. 결과창 추천은 꺼 두고, 소리 맞춤은 박자 맞춰 보기로만 정한다.
+            // 12-17 기록: 소리 지연 보정을 -126 → -150으로 옮겨도 공연 치우침이 그대로(약 -23ms)였다. 화면을 보고 치면 소리 지연 보정으로 안 고쳐지므로
+            // 결과창 추천을 따르면 값이 끝까지 밀린다. 결과창 추천은 꺼 두고, 소리 지연 보정은 박자 맞춰 보기로만 정한다.
             Assert.IsFalse(BandTimingLog.OffsetAdviceEnabled);
         }
 

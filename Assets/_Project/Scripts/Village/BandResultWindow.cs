@@ -98,10 +98,10 @@ namespace BrambleSong.Village
             var ses = concert.Session;
             int st = ses.Score * 7 + (concert.Interrupted ? 1 : 0) + (concert.NewBest ? 2 : 0) + concert.Members.Count * 131 + (int)concert.Song.Id * 17;
             if (stamp != st) { stamp = st; Open(concert, songLine); } // 새 판의 결과(다시 하기 뒤 포함)면 새로 연다
-            noteCount = concert.ResultNotes.Count; // "소리 맞춤 적용"을 누르면 줄이 늘어난다
+            noteCount = concert.ResultNotes.Count; // "소리 지연 보정 적용"을 누르면 줄이 늘어난다
             float t = Now;
 
-            // 높이: 위(등급·점수) + 판정 카드 2줄 + 소식 줄(길면 줄바꿈) + 소리 맞춤 버튼
+            // 높이: 위(등급·점수) + 판정 카드 2줄 + 소식 줄(길면 줄바꿈) + 소리 지연 보정 버튼
             float rightW = WindowW - 36f - LeftW - 14f - 24f;
             var ns = Hud.Style(11);
             float notesH = 0f;
@@ -246,7 +246,7 @@ namespace BrambleSong.Village
                 if (offsetFor != concert.SuggestedOffsetMs.Value)
                 {
                     offsetFor = concert.SuggestedOffsetMs.Value;
-                    offsetLabel = Hud.Format("band.result.apply_offset", "소리 맞춤 {0}ms 적용", offsetFor > 0 ? "+" + offsetFor : offsetFor.ToString());
+                    offsetLabel = Hud.Format("band.result.apply_offset", "소리 지연 보정 {0}ms 적용", offsetFor > 0 ? "+" + offsetFor : offsetFor.ToString());
                 }
                 if (VillageGui.Button(new Rect(sec.center.x - 90 * s, ny + 3 * s, 180 * s, 22 * s), offsetLabel)) concert.ApplySuggestedOffset();
             }
