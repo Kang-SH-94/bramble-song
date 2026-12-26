@@ -66,6 +66,9 @@ namespace BrambleSong.Village
             version++;
         }
 
+        /// <summary>마당에서 그 작업대에 말을 걸어 열었을 때: 그 작업대를 골라 둔다.</summary>
+        public void Pick(StationKind k) { picked = (int)k; version++; }
+
         /// <summary>다른 탭에서 라비를 팔거나 동료로 데려갔을 때: 그 라비가 맡던 작업대를 비우고 목록을 다시 만든다.</summary>
         public void Refresh()
         {

@@ -14,7 +14,9 @@ namespace BrambleSong.Logic
         Cherry = 14, PostBox = 15,
         // 꽃밭·텃밭(VillageGardens): 작은 덤불, 고사리, 꽃 네 색, 밭작물. 모두 밟고 지나간다
         ShrubWhite = 16, ShrubPink = 17, Fern = 18, FlowerYellow = 19, FlowerPink = 20, FlowerWhite = 21, FlowerPurple = 22,
-        CropLeaf = 23, CropLettuce = 24, CropCabbage = 25 }
+        CropLeaf = 23, CropLettuce = 24, CropCabbage = 25,
+        // 목장 마당 작업대의 막히는 몸(그림은 RanchYard가 따로 놓는다)
+        WorkStation = 26 }
 
     public struct DecorItem
     {
@@ -62,7 +64,7 @@ namespace BrambleSong.Logic
         {
             return k == DecorKind.Tree || k == DecorKind.Rock || k == DecorKind.Well || k == DecorKind.Lamp || k == DecorKind.Peddler
                 || k == DecorKind.BigTree || k == DecorKind.Bench
-                || k == DecorKind.Cherry || k == DecorKind.PostBox;
+                || k == DecorKind.Cherry || k == DecorKind.PostBox || k == DecorKind.WorkStation;
         }
 
         /// <summary>막히는 장식의 밑동 반지름(타일). 보이는 줄기·바위 밑 크기에 맞춘다.</summary>
@@ -79,6 +81,7 @@ namespace BrambleSong.Logic
                 case DecorKind.Bench: return 0.45f;
                 case DecorKind.Cherry: return 0.35f;  // 어린 벚나무라 줄기가 가늘다
                 case DecorKind.PostBox: return 0.25f;
+                case DecorKind.WorkStation: return 0.35f; // 작업대 폭만큼 나란히 놓는다(RanchYardRules.AddSolids)
                 default: return 0f;                   // 작은 덤불·밭작물·꽃·풀은 밟고 지나간다
             }
         }
