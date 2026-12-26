@@ -32,6 +32,7 @@ namespace BrambleSong.Guide
             else if (scene.Widget == TutorialArtWidget.SongEnergy) DrawSongEnergy(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.LevelChip) DrawLevelChip(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.TodaySong) DrawTodaySongChip(inner, s);
+            else if (scene.Widget == TutorialArtWidget.Welcome) DrawWelcomeChip(inner, s);
             else if (scene.Widget == TutorialArtWidget.FogMarks) DrawFogMarks(scene, inner, s, now);
             else if (scene.Widget >= TutorialArtWidget.CallHold && scene.Widget <= TutorialArtWidget.CallTrait) DrawCallBubble(scene, inner, s);
         }
@@ -76,6 +77,17 @@ namespace BrambleSong.Guide
             var r = new Rect(inner.x + 6 * s, inner.y + 6 * s, TodaySongDesk.ChipWidth(text, key, s), TodaySongDesk.ChipH * s);
             UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
             TodaySongDesk.DrawChipBody(r, s, text, key, false, true);
+        }
+
+        /// <summary>지도 안내 줄과 같은 마중 자리 칸(WelcomeDesk가 그린다).</summary>
+        private static void DrawWelcomeChip(Rect inner, float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var save = GameRoot.Instance != null ? GameRoot.Instance.Save : null;
+            string text = Loc.Format("welcome.chip", 0, save != null ? Mathf.Max(1, WelcomeRules.Slots(save)) : 1), key = TutorialDirector.KeyFor("Instrument");
+            var r = new Rect(inner.x + 6 * s, inner.y + 6 * s, WelcomeDesk.ChipWidth(text, key, s), WelcomeDesk.ChipH * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            WelcomeDesk.DrawChipBody(r, s, text, key, false, true);
         }
 
         /// <summary>화면 왼쪽 위와 같은 목동 레벨 칸(ShepherdLevelHud가 그린다). 지금 레벨에서 막대가 차오른다.</summary>

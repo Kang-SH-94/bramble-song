@@ -116,6 +116,13 @@ namespace BrambleSong.Logic
             return null;
         }
 
+        public static bool InHabitat(SaveData save, HabitatId habitat)
+        {
+            if (!Enabled || save == null) return false;
+            foreach (var w in List(save)) if (w.Habitat == (int)habitat) return true;
+            return false;
+        }
+
         public static WelcomeSpot Of(SaveData save, string speciesId)
         {
             if (!Enabled || save == null) return null;
@@ -347,6 +354,15 @@ namespace BrambleSong.Logic
                     best = new GridPoint(x, y);
                 }
             return best;
+        }
+
+        /// <summary>차림이 놓인 칸을 막아도 되는지: 둘레 여덟 칸이 모두 트여 있으면 옆으로 돌아갈 수 있다.</summary>
+        public static bool CanBlock(HabitatLayout layout, GridPoint c)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (layout.IsBlocked(c.X + dx, c.Y + dy)) return false;
+            return true;
         }
 
         private static bool Free(HabitatSpec h, HabitatLayout layout, int x, int y)

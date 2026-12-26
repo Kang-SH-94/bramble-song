@@ -29,6 +29,8 @@ namespace BrambleSong.Logic
             { "tutorial.once.b_ranch", new[] { "tutorial.once.b_ranch", "tutorial.once.b_ranch.p2" } },
             // 목장 "일 맡기기": 맡기는 법과 먹이 → 노래 기운 올리는 법
             { "tutorial.once.work", new[] { "tutorial.once.work", "tutorial.once.work.p2" } },
+            // 마중 자리: 지도에서 초대하기 → 제시간에 만나러 가기
+            { "tutorial.once.welcome", new[] { "tutorial.once.welcome", "tutorial.once.welcome.p2" } },
             { "tutorial.once.b_stage", new[] { "tutorial.once.b_stage", "tutorial.once.b_stage.p2" } },
         };
 

@@ -228,7 +228,7 @@ namespace BrambleSong
             var listR = new Rect(midR.x, midR.y, midR.width, midR.height - goH - 6 * s);
             var goR = new Rect(midR.x, listR.yMax + 6 * s, midR.width, goH);
             bool open = HabitatUnlockRules.IsOpen(save, Theme);
-            if (open) DrawRegions(listR, s, save);
+            if (open) DrawRegions(listR, s, save, nextSlot);
             else DrawConditions(listR, s, save);
             DrawGo(goR, s, save, nextSlot, currentSlot, open);
             DrawInfo(infoR, s, save, open);
@@ -294,7 +294,13 @@ namespace BrambleSong
                 }
                 // 나래의 밤 언덕이 있는 서식지: 음표. 어느 구역인지는 지역 줄에 글로 적는다.
                 if (NaraeNightRules.MarksZone(save, h, NaraeSongRules.HillZone))
+                {
                     UiSkin.Icon(new Rect(markX, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Note, UiSkin.Accent);
+                    markX += 12 * s;
+                }
+                // 마중 자리가 있는 서식지: 하트. 언제 오는지는 지역 줄에 적는다.
+                if (WelcomeRules.InHabitat(save, h) && markX + 8 * s < t.xMax - 14 * s - zn * 12 * s)
+                    UiSkin.Icon(new Rect(markX, t.y + 23 * s, 8 * s, 8 * s), UiIcon.Heart, UiSkin.Accent);
                 // 지금 시간대 위험(첫 서식지는 목동 Lv5 전에 사나운 라비가 안 나오므로 안전).
                 var spec = HabitatCatalog.Get(h);
                 var level = FierceGateRules.Allows(h, shepherdLevel) ? HabitatCatalog.LevelOf(spec.Danger(slot)) : DangerLevel.Safe;
@@ -343,7 +349,7 @@ namespace BrambleSong
         private const float HomeRowH = 34f;
         private const float RegionRowH = 86f, RegionRowGap = 14f, RegionRowMinH = 48f, LabiChip = 16f;
 
-        private void DrawRegions(Rect r, float s, SaveData save)
+        private void DrawRegions(Rect r, float s, SaveData save, int nextSlot)
         {
             // 판 테만 그리고(Hud.Box는 판 전체를 칸 표에 적는다), 칸 표에는 제목 띠와 지역 줄이 있는 자리만 적는다.
             // 지역이 적으면 아래가 비는데, 그 빈자리에 튜토리얼 안내가 들어가야 안내가 정보 표를 가리지 않는다(지도 겹창 지적).
@@ -419,22 +425,44 @@ namespace BrambleSong
                 UiSkin.Label(new Rect(tx, y + 6 * s, tw, 16 * s), rowName[z], name, dim ? UiSkin.Dim : UiSkin.Text);
                 UiSkin.Label(new Rect(tx, y + 26 * s, row.xMax - tx - 10 * s, 16 * s), rowSub[z], sub,
                     state == RowVisited ? UiSkin.Good : UiSkin.Dim);
-                if (NaraeNightRules.MarksZone(save, Theme, z)) DrawSongMark(row, y + 26 * s, tx + Hud.TextWidth(rowSub[z], sub), s);
+                float markLeft = tx + Hud.TextWidth(rowSub[z], sub), markRight = row.xMax - 10 * s;
+                if (NaraeNightRules.MarksZone(save, Theme, z)) markRight = DrawMark(markRight, y + 26 * s, markLeft, s, UiIcon.Note, Hud.Text("map.region.night_song", "밤에 노랫소리")) - 8 * s;
+                var spot = WelcomeRules.At(save, Theme, z);
+                if (spot != null) DrawMark(markRight, y + 26 * s, markLeft, s, UiIcon.Heart, WelcomeMark(spot, z, nextSlot));
                 if (roomy && state == RowVisited) DrawRowDetails(row, tx, y, s, z, sub);
             }
             homeRect = new Rect();
             if (inHabitat) DrawHomeRow(r, s, top + n * (rowH + gapY), lineX, rowH, gapY);
         }
 
-        /// <summary>나래의 밤 언덕 표시: 둘째 줄 오른쪽 끝에 음표 + "밤에 노랫소리". 글이 왼쪽 글과 닿을 만큼 길면 음표만 둔다.</summary>
-        private static void DrawSongMark(Rect row, float y, float leftEnd, float s)
+        /// <summary>지역 줄 둘째 줄 오른쪽 끝의 표시(그림 + 짧은 글). 글이 왼쪽 글과 닿을 만큼 길면 그림만 둔다. 그린 것의 왼쪽 끝 x를 돌려준다.</summary>
+        private static float DrawMark(float right, float y, float leftEnd, float s, UiIcon icon, string text)
         {
             var st = Hud.Style(11, TextAnchor.UpperRight, true);
-            string text = Hud.Text("map.region.night_song", "밤에 노랫소리");
-            float right = row.xMax - 10 * s, w = Hud.TextWidth(text, st);
+            float w = Hud.TextWidth(text, st);
             if (right - w - 14 * s < leftEnd + 8 * s) w = 0;
             else UiSkin.Label(new Rect(right - w - 2 * s, y, w + 2 * s, 16 * s), text, st, UiSkin.Accent);
-            UiSkin.Icon(new Rect(right - w - 13 * s, y + 4 * s, 8 * s, 8 * s), UiIcon.Note, UiSkin.Accent);
+            UiSkin.Icon(new Rect(right - w - 13 * s, y + 4 * s, 8 * s, 8 * s), icon, UiSkin.Accent);
+            return right - w - 13 * s;
+        }
+
+        // 마중 자리 표시 글: 자리·시간대·언어가 바뀔 때만 만든다.
+        private readonly string[] welcomeMark = new string[ZoneRules.ZonesPerHabitat];
+        private readonly string[] welcomeMarkOf = new string[ZoneRules.ZonesPerHabitat];
+        private readonly int[] welcomeMarkSlot = new int[ZoneRules.ZonesPerHabitat];
+        private Language welcomeMarkLang;
+
+        private string WelcomeMark(WelcomeSpot spot, int z, int nextSlot)
+        {
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (welcomeMark[z] != null && welcomeMarkOf[z] == spot.SpeciesId && welcomeMarkSlot[z] == nextSlot && welcomeMarkLang == lang) return welcomeMark[z];
+            if (welcomeMarkLang != lang) Array.Clear(welcomeMark, 0, welcomeMark.Length);
+            welcomeMarkLang = lang;
+            welcomeMarkOf[z] = spot.SpeciesId;
+            welcomeMarkSlot[z] = nextSlot;
+            var spec = MonsterCatalog.Get(spot.SpeciesId);
+            bool now = nextSlot <= (int)TimeSlot.Night && WelcomeRules.ComesAt(spec, (TimeSlot)nextSlot);
+            return welcomeMark[z] = now ? Hud.Text("welcome.region_now", "초대한 라비: 지금") : Hud.Format("welcome.region_when", "초대한 라비: {0}", HintText.Times(spec.Times));
         }
 
         /// <summary>1구역 밑의 마을 줄. 1구역과 점선으로 이어 "가장 아래 = 마을"로 읽히게 한다.</summary>
