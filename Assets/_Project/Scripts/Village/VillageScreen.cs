@@ -632,7 +632,7 @@ namespace BrambleSong.Village
                 // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
-                if (PlayInput.Back || PlayInput.Interact) { ClosePanel(); return; }
+                if (PlayInput.Back || PlayInput.Interact) { if (!openPanel.StepBack()) ClosePanel(); return; }
                 if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
             }

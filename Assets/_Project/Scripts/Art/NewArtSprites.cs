@@ -52,23 +52,44 @@ namespace BrambleSong
         public static Sprite Find(string key)
         {
             if (key == null) return null;
+            var s = Plain(key);
+            return s != null && IsShepherd(key) ? Dressed(s) : s;
+        }
+
+        /// <summary>
+        /// 옷장: 지금 입은 옷과 상관없이 그 의상(평상복이면 그 색 조합)을 입은 목동 낱장. 새 화풍 그림이 없으면 null.
+        /// </summary>
+        public static Sprite ShepherdIn(string key, OutfitSet set, int combo)
+        {
+            var s = Plain(key);
+            if (s == null) return null;
+            return set == OutfitSet.StarStage ? InStar(s) : Art.OutfitTintSprites.Try(s, combo);
+        }
+
+        // 옷을 입히기 전 그림
+        private static Sprite Plain(string key)
+        {
             Sprite s;
-            if (resolved.TryGetValue(key, out s)) return s != null && IsShepherd(key) ? Dressed(s) : s;
+            if (resolved.TryGetValue(key, out s)) return s;
             if (sprites == null) Build();
             if (hasKey == null) hasKey = k => sprites.ContainsKey(k);
             var k2 = NewArtRules.AtlasKey(key, hasKey);
             if (k2 == null || !sprites.TryGetValue(k2, out s)) s = null;
             resolved[key] = s; // 옷장 색을 입히기 전 그림을 적어 둔다: 옷은 도중에 바뀐다
-            return s != null && IsShepherd(key) ? Dressed(s) : s;
+            return s;
         }
 
         /// <summary>목동 낱장(그림자·작은 창·뼈대를 끈 걷기)을 입은 옷으로: 의상 세트면 그 옷의 같은 장, 아니면 옷장 색을 칠한 장.</summary>
         private static Sprite Dressed(Sprite plain)
         {
-            if (Art.OutfitTintSprites.WornSet != OutfitSet.StarStage) return Art.OutfitTintSprites.Worn(plain);
+            return Art.OutfitTintSprites.WornSet == OutfitSet.StarStage ? InStar(plain) : Art.OutfitTintSprites.Worn(plain);
+        }
+
+        private static Sprite InStar(Sprite plain)
+        {
             Sprite s;
             if (starSprites.TryGetValue(plain, out s)) return s;
-            // 의상 묶음은 처음 입을 때만 푼다(안 산 사람은 메모리를 쓰지 않는다)
+            // 의상 묶음은 처음 입거나 옷장에서 볼 때만 푼다(안 산 사람은 메모리를 쓰지 않는다)
             if (starSprites.Count == 0) AddAtlas(StarAtlasPath, OutfitStarAtlasTable.Entries);
             if (!sprites.TryGetValue(NewArtRules.StarPrefix + plain.name, out s)) s = plain;
             starSprites[plain] = s; // 이름 합치기는 그림마다 한 번만(작업 규칙 1번)

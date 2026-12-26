@@ -77,11 +77,17 @@ namespace BrambleSong.Village
         /// <summary>창이 닫힐 때(Esc, E, 닫기 누름). 창 안에서 돌던 것(공연 소리 등)을 멈춘다.</summary>
         public virtual void OnClosed() { }
 
+        /// <summary>닫기 키를 눌렀을 때 창 안에서 한 단계만 돌아가면 true(옷장 → 오두막). false면 창을 닫는다.</summary>
+        public virtual bool StepBack() { return false; }
+
         /// <summary>창이 열린 동안 매 프레임(키 읽기 등). 창 위에 다른 화면(곡 고르기, 도움말 카드)이 떠 있으면 부르지 않는다.</summary>
         public virtual void Tick() { }
 
         /// <summary>아래 줄 왼쪽(Esc 닫기 옆 빈 자리)에 이 창의 키 안내를 그린다. left·y는 화면 픽셀.</summary>
         protected virtual void DrawFooterHints(float left, float y) { }
+
+        /// <summary>탭 줄 오른쪽 빈자리에 이 창만의 단추를 그린다(오두막의 "옷장 열기").</summary>
+        protected virtual void DrawBesideTabs(Rect row) { }
 
         /// <summary>화면 전체를 쓰는 창인지(마을 HUD가 쉰다).</summary>
         public virtual bool FullScreen { get { return false; } }
@@ -162,6 +168,7 @@ namespace BrambleSong.Village
                     }
                     x += w + 4 * s;
                 }
+                DrawBesideTabs(new Rect(x + 8 * s, y - 3 * s, area.xMax - (Pad + 2) * s - x - 8 * s, TabHeight * s));
                 y += TabHeight * s;
                 Hud.Fill(new Rect(area.x + Pad * s, y - s, area.width - 2 * Pad * s, s), VillageGui.Gold);
             }
