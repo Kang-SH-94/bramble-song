@@ -63,6 +63,25 @@ namespace BrambleSong.Logic
             if (doneToday) return null;
             var rng = new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 17 + 3));
             if (rng.NextDouble() >= Chance) return null;
+            return Build(habitat, layout, ctx, visit, rng, avoid);
+        }
+
+        /// <summary>기다리는 우두머리(TrailBossRules.Waiting)에게 가는 길. 확률도 하루 한 번도 따지지 않는다: 처음 만난 우두머리를 운으로 잃지 않게.</summary>
+        public static TrailPlan PlanWaiting(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, VisitPlan visit, IList<GridPoint> avoid = null)
+        {
+            // 끝 덤불을 잘못 고르면 흔적을 놓을 자리가 없을 수 있어, 씨앗을 바꿔 가며 몇 번 더 해 본다.
+            for (int i = 0; i < WaitingTries; i++)
+            {
+                var plan = Build(habitat, layout, ctx, visit, new SeededRandom(unchecked(EncounterRules.Seed(ctx.Day, ctx.Time, habitat.Id) * 17 + 5 + i)), avoid);
+                if (plan != null) return plan;
+            }
+            return null;
+        }
+
+        private const int WaitingTries = 12;
+
+        private static TrailPlan Build(HabitatSpec habitat, HabitatLayout layout, VisitContext ctx, VisitPlan visit, IRandom rng, IList<GridPoint> avoid)
+        {
 
             var ids = new List<string>(MonsterCatalog.All.Keys);
             ids.Sort(StringComparer.Ordinal); // Dictionary 순서에 기대지 않는다(같은 씨앗이면 같은 결과)

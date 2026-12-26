@@ -49,6 +49,119 @@ namespace BrambleSong.Tests
             Assert.IsFalse(b.Cast(11), "1단계 스킬은 한 번만");
         }
 
+        // 예전 장막은 부를 때부터 모든 키를 가려, 음높이를 알아맞혀야만 풀 수 있었다(사용자 12-26 "절대음감으로 알아야 해?").
+        [Test]
+        public void FogShowsEveryKeyDuringTheCallAndHidesWhenAnswering()
+        {
+            foreach (var id in new[] { "flowerbadger", "mooncatfish" })
+            {
+                var b = Duel();
+                var s = new CalmSession(MonsterCatalog.Get(id), 0, 5, 0, new AlertModifiers(), new FixedRandom(0.4, 0.7, 0.2, 0.9, 0.55), CalmStyle.GestureAnswer, default(CalmBoosts));
+                s.Tick(s.CycleStart(0));
+                int seen = 0;
+                for (int i = 0; i < s.Cues.Count; i++)
+                {
+                    if (s.Cues[i].Cycle != 0) continue;
+                    seen++;
+                    for (double beat = 0; beat <= GestureRules.AnswerStart - FogVeilRules.RollInBeats; beat += 0.25)
+                        Assert.AreEqual(0f, FogVeilRules.CoverOf(b, s, i, beat), id + " 부르는 동안과 외우는 동안은 다 보인다");
+                    Assert.AreEqual(1f, FogVeilRules.CoverOf(b, s, i, GestureRules.AnswerStart), id + " 칠 때는 가려진다");
+                    Assert.AreEqual(0f, FogVeilRules.CoverOf(null, s, i, GestureRules.AnswerStart), "보통 테이밍은 안 가린다");
+                }
+                Assert.Greater(seen, 1);
+                // 친 자리는 걷힌다.
+                NoteEvent first = null;
+                foreach (var n in s.Notes) if (n.Cycle == 0 && (first == null || n.Time < first.Time)) first = n;
+                s.Play(first.Note, first.Time);
+                Assert.AreEqual(0f, FogVeilRules.CoverOf(b, s, 0, GestureRules.AnswerStart), "친 자리는 다시 보인다");
+                // 합주로 장막을 깨면 모두 보인다.
+                for (int i = 0; i < TrailBossRules.DuelGaugeMax; i++) b.OnAnswer(true);
+                b.Cast(1);
+                Assert.AreEqual(0f, FogVeilRules.CoverOf(b, s, seen - 1, GestureRules.AnswerStart));
+            }
+        }
+
+        // 처음 보는 방식에 적응하다 놓치면 너무 아깝다. 첫 번째는 될 때까지, 두 번째는 기회 3번, 그다음부터는 1번(사용자 12-26).
+        [Test]
+        public void TriesShrinkAsTheSameDefenseIsFoughtAgain()
+        {
+            var save = new SaveData();
+            Assert.AreEqual(TrailBossRules.Unlimited, TrailBossRules.TriesFor(save, BossDefense.Fog));
+            Assert.IsFalse(TrailBossRules.Waiting(save, HabitatId.Glade), "아직 만나지 않았으면 기다리는 길도 없다");
+            TrailBossRules.MarkMet(save, HabitatId.Glade);
+            Assert.IsTrue(TrailBossRules.Waiting(save, HabitatId.Glade));
+            Assert.IsFalse(TrailBossRules.Waiting(save, HabitatId.Spring), "다른 서식지는 그대로");
+            TrailBossRules.EndBout(save, BossDefense.Fog);
+            save.DexFor(TrailBossRules.SpeciesFor(HabitatId.Glade)).Caught = true;
+            Assert.IsFalse(TrailBossRules.Waiting(save, HabitatId.Glade));
+            Assert.AreEqual(3, TrailBossRules.TriesFor(save, TrailBossRules.DefenseFor(HabitatId.Swamp)));
+            TrailBossRules.EndBout(save, BossDefense.Fog);
+            Assert.AreEqual(1, TrailBossRules.TriesFor(save, BossDefense.Fog));
+            TrailBossRules.EndBout(save, BossDefense.Fog);
+            Assert.AreEqual(1, TrailBossRules.TriesFor(save, BossDefense.Fog));
+            Assert.AreEqual(TrailBossRules.Unlimited, TrailBossRules.TriesFor(save, BossDefense.Thorns), "방어가 바뀌면 새로 센다");
+        }
+
+        [Test]
+        public void OldSaveWithBefriendedBossCountsAsFirstDone()
+        {
+            var save = new SaveData();
+            save.DexFor(TrailBossRules.SpeciesFor(HabitatId.Cave)).Caught = true;
+            Assert.AreEqual(3, TrailBossRules.TriesFor(save, BossDefense.Thorns));
+        }
+
+        [Test]
+        public void ThirdLossOfThreeTriesLetsTheBossRun()
+        {
+            var b = new BossDuelState(HabitatId.Swamp, "moth", 3);
+            Assert.IsTrue(b.LoseTry());
+            Assert.AreEqual(2, b.TriesLeft);
+            b.ClearDuel();
+            b.BeginConcert(40, 0);
+            Assert.AreEqual(BossStage.ConcertReady, b.FinishConcert(false));
+            b.BeginConcert(40, 0);
+            Assert.AreEqual(BossStage.Lost, b.FinishConcert(false), "1단계와 2단계에서 진 것을 함께 센다");
+            Assert.IsFalse(new BossDuelState(HabitatId.Swamp, "moth", 1).LoseTry());
+        }
+
+        [Test]
+        public void LosingWithTriesLeftKeepsTheSpiritAlreadyBroken()
+        {
+            var b = new BossDuelState(HabitatId.Glade, "moth", TrailBossRules.Unlimited);
+            b.ClearDuel();
+            Assert.AreEqual(TrailBossRules.ConcertMorale, b.MoraleLeft, 1e-9);
+            b.BeginConcert(40, 0);
+            for (int i = 0; i < 10; i++) b.OnConcertHit(true, i);
+            int points = b.ConcertPoints;
+            double left = b.MoraleLeft;
+            Assert.AreEqual(BossStage.ConcertReady, b.FinishConcert(false), "달아나지 않고 2단계 앞으로");
+            Assert.AreEqual(left, b.MoraleLeft, 1e-9);
+            b.BeginConcert(40, 0);
+            Assert.AreEqual(points, b.ConcertPoints);
+            b.PauseConcert();
+            b.BeginConcert(40, 0);
+            Assert.AreEqual(points, b.ConcertPoints, "멈췄다 다시 해도 남는다");
+            while (b.ConcertPoints < b.ConcertNeed) b.OnConcertHit(true, 1);
+            Assert.AreEqual(BossStage.Won, b.FinishConcert(false));
+        }
+
+        [Test]
+        public void MistakesThinTheFogButNeverMoreThanHalf()
+        {
+            var b = Duel();
+            Assert.IsFalse(b.OnPhraseEnd(true), "다 맞히면 그대로");
+            for (int i = 0; i < 10; i++) b.OnPhraseEnd(false);
+            Assert.AreEqual(FogVeilRules.MaxGaps, b.FogGaps);
+            Assert.IsFalse(Duel(HabitatId.Spring).OnPhraseEnd(false), "가시 갑옷에는 안개가 없다");
+            for (int count = 1; count <= 8; count++)
+                for (int gaps = 0; gaps <= FogVeilRules.MaxGaps; gaps++)
+                {
+                    int shown = 0;
+                    for (int i = 0; i < count; i++) if (FogVeilRules.IsGap(i, count, gaps)) shown++;
+                    Assert.AreEqual(System.Math.Min(gaps, count / 2), shown, count + "개 가운데 " + gaps);
+                }
+        }
+
         [Test]
         public void ThornsHalveGainUntilBroken()
         {

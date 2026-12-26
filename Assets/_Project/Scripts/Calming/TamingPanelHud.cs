@@ -147,7 +147,8 @@ namespace BrambleSong
             double cb = ses.CycleBeat(now, out cycle);
             bool counting = ses.IsCountingDown(now), inCall = !counting && cb < GestureRules.CallBeats;
             int countLeft = counting ? ses.CountInLeft(now) : ses.AnswerCountLeft(now);
-            bool answering = !counting && !inCall && countLeft == 0, fog = TamingSceneHud.Foggy(c);
+            bool answering = !counting && !inCall && countLeft == 0;
+            var boss = TamingSceneHud.BossOf(c);
             double callAt = counting ? -9 : cb >= GestureRules.CycleBeats - 0.5 ? cb - GestureRules.CycleBeats : inCall ? cb : -9;
             double answerAt = !counting && cb >= GestureRules.AnswerStart - 0.5 ? cb - GestureRules.AnswerStart : -9;
             double follow = answering ? cb - GestureRules.AnswerStart : -9; // 대답하는 동안 부름 줄에도 같은 박을 보여 준다
@@ -186,15 +187,16 @@ namespace BrambleSong
                 if (q.Cycle != cycle || now < q.Time - 0.02) continue;
                 float age = (float)(now - q.Time), x = BeatX(q.Beat);
                 int kind = (int)q.Kind;
-                if (fog)
+                float cover = FogVeilRules.CoverOf(boss, ses, i, cb), clear = 1 - cover;
+                if (cover > 0)
                 {
-                    // 안개 장막: 색과 키 글자 대신 흐린 "?"만. 박 자리는 보여서 언제 부르는지는 안다.
-                    UiSkin.Round(Area(x - 30, callY - 30, 60, 60), 30 * u, UiSkin.FogMark);
-                    RhythmText.Big(Area(x - 40, callY - 40, 80, 80), "?", 18, UiSkin.TextOnDark, 1, false, s);
-                    continue;
+                    // 안개 장막: 칠 때는 키 글자와 색 대신 흐린 "?"만. 박 자리는 그대로 보인다.
+                    UiSkin.Round(Area(x - 30, callY - 30, 60, 60), 30 * u, Fade(UiSkin.FogMark, UiSkin.FogMark.a * cover));
+                    RhythmText.Big(Area(x - 40, callY - 40, 80, 80), "?", 18, Fade(UiSkin.TextOnDark, cover), 1, false, s);
+                    if (cover >= 1) continue;
                 }
                 var col = TamingSceneHud.KindColor(kind);
-                if (q.HoldBeats > 0) Tail(x, callY, q.HoldBeats, col, (float)(age / (q.HoldBeats * spb)), 1);
+                if (q.HoldBeats > 0) Tail(x, callY, q.HoldBeats, col, (float)(age / (q.HoldBeats * spb)), clear);
                 if (age < 0.5f) RhythmPaint.Glow(cx + x * u, top + callY * u, 130 * u, col, 1 - age / 0.5f);
                 float pop = age < 0.16f ? 1 + (1 - Mathf.Clamp01(age / 0.16f)) * (MarkLayoutRules.MaxPop - 1) : 1, since = follow >= 0 ? (float)(follow - q.Beat) : -1;
                 if (since >= 0 && since < FollowFlashBeats)
@@ -203,7 +205,7 @@ namespace BrambleSong
                     RhythmPaint.Glow(cx + x * u, top + callY * u, 100 * u, col, 0.8f * k);
                     pop = Mathf.Max(pop, 1 + k * (MarkLayoutRules.MaxPop - 1));
                 }
-                Orb(x, callY, kind, pop, follow >= 0 && since >= FollowFlashBeats ? 0.5f : 1);
+                Orb(x, callY, kind, pop, (follow >= 0 && since >= FollowFlashBeats ? 0.5f : 1) * clear);
             }
 
             bool hint = ses.Tier.ShowHint(cycle);
@@ -212,7 +214,7 @@ namespace BrambleSong
                 var n = notes[i];
                 if (n.Cycle != cycle) continue;
                 float x = BeatX(n.Beat);
-                bool good = n.Judged && (n.Result == Judgement.Perfect || n.Result == Judgement.Good), shown = hint && !inCall && !fog;
+                bool good = n.Judged && (n.Result == Judgement.Perfect || n.Result == Judgement.Good), shown = hint && !inCall && !(boss != null && boss.FogActive);
                 var col = TamingSceneHud.KindColor(n.Note);
                 if (n.IsHold && (good || n.HoldBroken || (shown && !n.Judged)))
                 {
@@ -398,12 +400,8 @@ namespace BrambleSong
             if (inCall && cue >= 0 && cueAge < 0.8)
             {
                 float a = Mathf.Clamp01(1.6f - (float)cueAge * 2f), pop = 1 + 0.12f * Mathf.Clamp01(1 - (float)cueAge * 4);
-                if (TamingSceneHud.Foggy(c)) Say(330, "?", 32, UiSkin.DimOnDark, a, 1);
-                else
-                {
-                    Say(300, GestureCalmHud.PartName(cue), 32, TamingSceneHud.KindColor(cue), a, pop);
-                    Say(366, GestureCalmHud.PhraseName(cue), 14, UiSkin.TextOnDark, a, 1);
-                }
+                Say(300, GestureCalmHud.PartName(cue), 32, TamingSceneHud.KindColor(cue), a, pop);
+                Say(366, GestureCalmHud.PhraseName(cue), 14, UiSkin.TextOnDark, a, 1);
             }
             else if (!counting && !inCall) // 처음 카운트 때는 라비가 먼저 부르니 띄우지 않는다
                 Say(330, ses.AnswerCountLeft(now) > 0 ? Hud.Text("calm.g.get_ready", "대답 준비") : Hud.Text("calm.g.your_turn", "대답해요!"), 20, AnswerColor, 1, 1);

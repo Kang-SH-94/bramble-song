@@ -84,14 +84,15 @@ namespace BrambleSong.Logic
         PeddlerIntro = 19, // 떠돌이 상인 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
         BandTimingIntro = 20, // 공연 결과의 "누른 때"·"흔들림" 뜻과 소리 지연 보정 추천(사용자 12-17 "흔들림은 뭐야")
         RanchZones = 21, // 목장을 처음 2레벨로 올렸을 때: 구역이 무엇인지(사용자 12-17 "구역이 열린다는 게 뭐야" → "처음 업그레이드할 때 도움말")
-        BossDuel = 22,    // 흔적 우두머리를 처음 만났을 때: 기세·합주 게이지·동료 스킬(사용자 12-18 "보스전 튜토리얼은 넣어놨어?" → 넣기)
+        BossDuel = 22,    // 이제 안 뜨는 옛 우두머리 카드. 이미 본 저장에서도 새 설명이 한 번 나오게 28번(BossGuide)으로 바꿨다. 저장에 남은 번호라 지우지 않는다.
         BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
         TraceIntro = 24,  // 흔적을 처음 읽었을 때: 흔적은 언제·어떤 날씨에 나오는지 단서(12-20 친구 테스트: 안개 조건을 몰라 하루를 헛보냄)
         TimeIntro = 25,   // 처음 마을로 돌아가라고 할 때(그때 이미 낮이 된다, 사용자 12-26), 튜토리얼을 건너뛰었으면 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
         LevelIntro = 26,  // 경험치를 얻은 뒤 마을이 조용해졌을 때: 목동 레벨은 무엇으로 오르고 무엇이 열리는지(사용자 12-26 "튜토리얼을 못 본 것 같다")
         WorkIntro = 27,   // 목장 "일 맡기기" 탭을 처음 열었을 때: 일 맡기는 법과 노래 기운 올리는 법. 목장 소개 카드의 셋째 장이었는데,
                           // 목장 카드를 이미 본 저장에서는 새 장이 안 나왔다(사용자 12-26 "노래 기운은 어떻게 올려? 튜토리얼이 없네")
-        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 28부터 이어 쓴다.
+        BossGuide = 28,   // 흔적 우두머리를 처음 만났을 때: 평소 테이밍과 다른 점(두 단계·기세·방어·동료 합주). 22번을 대신한다(사용자 12-26 "다른 점 설명이 부족해")
+        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 29부터 이어 쓴다.
         // 이미 나간 카드에 새 내용을 더할 때는 장을 덧붙이지 말고 새 카드로 만든다: 옛 저장은 그 카드를 본 것으로 되어 새 장을 못 본다.
     }
 
@@ -231,7 +232,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.PeddlerIntro: return Card("tutorial.once.b_peddler", null, TutorialScreen.Other);
                 case TutorialOnce.BandTimingIntro: return Card("tutorial.once.band_timing", null, TutorialScreen.Other);
                 case TutorialOnce.RanchZones: return Card("tutorial.once.ranch_zones", null, TutorialScreen.Other);
-                case TutorialOnce.BossDuel: return Card("tutorial.once.boss", "Cheer", TutorialScreen.Other); // 동료 스킬 = 응원 키
+                case TutorialOnce.BossGuide: return Card("tutorial.once.boss", "Cheer", TutorialScreen.Other); // 동료 스킬 = 응원 키
                 case TutorialOnce.BossConcert: return Card("tutorial.once.boss_concert", "Cheer", TutorialScreen.Other); // 동료 솔로 = 응원 키
                 case TutorialOnce.TraceIntro: return Card("tutorial.once.trace", null, TutorialScreen.Other);
                 case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
@@ -426,7 +427,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.BoardOpened: return ShowOnce(TutorialOnce.BoardIntro);
                 case TutorialSignal.PeddlerOpened: return ShowOnce(TutorialOnce.PeddlerIntro);
                 case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);
-                case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossDuel);
+                case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossGuide);
                 case TutorialSignal.BossConcertReady: return ShowOnce(TutorialOnce.BossConcert);
                 case TutorialSignal.TraceFound: return ShowOnce(TutorialOnce.TraceIntro);
                 case TutorialSignal.WorkTabOpened: return ShowOnce(TutorialOnce.WorkIntro);

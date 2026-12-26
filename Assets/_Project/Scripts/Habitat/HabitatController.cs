@@ -401,7 +401,9 @@ namespace BrambleSong
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
             // 별빛 숲에는 흔적 길·우연한 사건이 없다(별똥별로 들어온 특별한 밤 자체가 사건).
-            var trailPlan = InStarGrove ? null : TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
+            var trailPlan = InStarGrove ? null
+                : TrailBossRules.Waiting(save, habitatId) ? TrailRules.PlanWaiting(Habitat, layout, ctx, Plan, gateCells) // 못 이기고 떠난 첫 우두머리는 다음에 와도 기다린다
+                : TrailRules.Plan(Habitat, layout, ctx, Plan, save.DayTrailsDone.Contains((int)habitatId), gateCells);
             Trail = HabitatTrail.Create(transform, trailPlan, HasAbility(CompanionAbility.Clue));
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
@@ -605,6 +607,7 @@ namespace BrambleSong
                 {
                     CalmSound.Current.StopMusic();
                     calmTiming.End("paused");
+                    KeepBossCalm();
                     Session = null;
                     restartCalmAfterPause = true;
                 }
@@ -2200,6 +2203,13 @@ namespace BrambleSong
 
         private void TargetFlees(BushSpot b, string message)
         {
+            if (b.IsBossDen && TrailBossRules.TriesFor(save, TrailBossRules.DefenseFor(Habitat.Id)) == TrailBossRules.Unlimited)
+            {
+                // 아직 친구가 되지 못한 첫 우두머리는 겨루기 전에 놀라도 달아나지 않는다(처음 만난 우두머리를 허무하게 잃지 않게).
+                ExploreAlert = 0;
+                SayAt(Hud.Text("boss.wait.startled", "우두머리가 놀랐지만 달아나지 않고 기다려요. 다시 불러 봐요."), b.Pos + Vector2.up * 1.2f);
+                return;
+            }
             b.Done = true;
             // 흔적 길 괴물은 그날의 흔적 길만 끝내고, 같은 종의 보통 만남은 막지 않는다.
             if (b.IsTrailDen) MarkTrailDone();
@@ -2561,12 +2571,24 @@ namespace BrambleSong
             calmHeadline = null; // 지난 달래기의 소식이 다음 대기 화면에 남지 않게
             CalmInstrument = instrument;
             // 흔적 길 끝 라비는 "흔적 우두머리": 보스전(동료 합주)으로 테이밍한다. 멈췄다 다시 열 때(일시정지)는 상태를 이어 간다.
-            if (Boss == null && TrailBossRules.Enabled && ActiveBush != null && ActiveBush.IsTrailDen && ActiveBush.IsBossDen)
+            bool bossDen = TrailBossRules.Enabled && ActiveBush != null && ActiveBush.IsTrailDen && ActiveBush.IsBossDen;
+            if (Boss == null && bossDen && bossWaiting != null)
             {
-                Boss = new BossDuelState(Habitat.Id, FirstCompanionSpecies());
+                Boss = bossWaiting; // 그만뒀던 우두머리: 깎아 둔 기세 그대로 이어서 겨룬다
+                PlayJournal.Write("보스", "이어서 " + Boss.Stage);
+            }
+            else if (Boss == null && bossDen)
+            {
+                Boss = new BossDuelState(Habitat.Id, FirstCompanionSpecies(), TrailBossRules.TriesFor(save, TrailBossRules.DefenseFor(Habitat.Id)));
+                bossCalmKept = 0;
+                if (Boss.Tries == TrailBossRules.Unlimited)
+                {
+                    TrailBossRules.MarkMet(save, Habitat.Id);
+                    root.StoreSave();
+                }
                 SayAt(Hud.Text("boss.appear", "흔적 우두머리가 나타났어요! 기세를 꺾으면 친구가 돼요."), ActiveBush.Pos + Vector2.up * 1.2f);
                 PlayJournal.Write("보스", "만남 " + (CalmSpec != null ? CalmSpec.Id : "?") + " 방어 " + Boss.Defense);
-                Tutorial.Report(TutorialSignal.BossMet); // 처음 한 번 보스전 도움말(기세·합주 게이지·동료 스킬)
+                Tutorial.Report(TutorialSignal.BossMet); // 처음 한 번 보스전 도움말(두 단계·기세·방어·동료 합주)
             }
             if (Sound != null) Sound.Silence(); // 서식지에서 분 토막이 달래기 반주와 겹치지 않게
             // 배경음악 대신 이 괴물의 테마곡을 튼다. 달래기 동안 다른 배경음악(전투 곡 등)은 끼어들지 않는다.
@@ -2578,6 +2600,12 @@ namespace BrambleSong
             Player.HoldAction(HeldAction(instrument));
             Tutorial.Report(TutorialSignal.CalmStarted);
             LastJudgeAt = -10;
+            if (Boss != null && Boss.Stage == BossStage.ConcertReady)
+            {
+                // 1단계를 이미 넘긴 우두머리를 다시 만났다: 2단계 앞에서 이어 간다.
+                Phase = HabitatPhase.BossConcert;
+                AudioService.EndCalmFocus();
+            }
         }
 
         private string calmHeadline;
@@ -2619,6 +2647,8 @@ namespace BrambleSong
                 boosts.StartCalm += snack;
                 PlayJournal.Write("상점", "간식 주머니 씀 +" + snack);
             }
+            // 기회가 남은 우두머리에게 다시 도전하면 앞 판에서 채운 편안함부터 시작한다.
+            if (Boss != null) boosts.StartCalm = System.Math.Max(boosts.StartCalm, bossCalmKept);
             // 목동 레벨이 라비 레벨보다 모자라면 경계가 더 빨리 오른다(TameLevelRules). 서식지 발소리 경계에는 넣지 않는다.
             var mods = Modifiers();
             mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
@@ -2722,6 +2752,8 @@ namespace BrambleSong
             VoiceCues(now);
             if (Session.Style == CalmStyle.GestureAnswer) AnimateGesture(now);
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
+            // 안개 장막: 틀린 마디 다음부터 칠 때도 보이는 방울이 는다. 알림은 우두머리 칸의 방어 설명이 바뀌는 것으로 한다.
+            if (tick.PhraseEnded && Boss != null && Boss.OnPhraseEnd(tick.PhraseClean)) PlayJournal.Write("보스", "안개 옅어짐 " + Boss.FogGaps);
             if (tick.Misses > 0)
             {
                 calmTiming.Missed(tick.Misses, now);
@@ -2850,8 +2882,15 @@ namespace BrambleSong
 
         private void CancelCalm(string message)
         {
-            Boss = null; // 그만두면 우두머리는 덤불에 남고, 다음에 처음(1단계)부터
-            bossCalmSession = null;
+            // 그만두면 우두머리는 덤불에 남고, 다음에 처음(1단계)부터. 여러 번 도전할 수 있는 우두머리면 하던 데서 이어 간다.
+            if (Boss != null && Boss.KeepsProgress)
+            {
+                KeepBossCalm();
+                bossWaiting = Boss;
+                message = Hud.Text("boss.wait.stopped", "우두머리가 기다려 줘요. 다시 부르면 이어서 겨뤄요.");
+            }
+            else bossCalmSession = null;
+            Boss = null;
             calmTiming.End("stopped");
             CalmSound.Current.StopMusic();
             AudioService.StopPhrases();
@@ -2864,6 +2903,9 @@ namespace BrambleSong
 
         private void CalmFailed()
         {
+            if (Boss != null && Boss.LoseTry()) { BossWaitsForRetry(); return; }
+            bool bossFled = Boss != null;
+            bossWaiting = null;
             Boss = null;
             bossCalmSession = null;
             calmTiming.End("failed");
@@ -2886,6 +2928,7 @@ namespace BrambleSong
             }
             else if (b != null)
             {
+                if (bossFled) TrailBossRules.EndBout(save, TrailBossRules.DefenseFor(Habitat.Id));
                 TargetFlees(b, Hud.Format("habitat.fled_calm", "경계가 가득 차서 {0} 달아났어요.", HintText.J(HintText.MonsterName(spec.Id), "이", "가")));
             }
             else if (Fierce != null && Fierce.Guard)
@@ -2950,6 +2993,32 @@ namespace BrambleSong
             Say(Hud.Format("boss.cast", "{0}: {1}!", HintText.MonsterName(Boss.CompanionSpeciesId), Hud.Text(CompanionSkillRules.NameKey(Boss.CompanionSpeciesId), Boss.CompanionSpeciesId)));
             Say(Hud.Text("boss.defense.broken", "방어를 깼어요! 기세가 두 배로 꺾여요."));
             PlayJournal.Write("보스", "1단계 스킬 " + Boss.CompanionSpeciesId);
+        }
+
+        // 그만둔 우두머리(BossDuelState.KeepsProgress). 이 구역에 있는 동안 다시 부르면 이 상태로 이어서 겨룬다.
+        private BossDuelState bossWaiting;
+        // 앞 판에서 채운 편안함.
+        private double bossCalmKept;
+
+        private void KeepBossCalm()
+        {
+            if (Boss != null && Boss.KeepsProgress && Boss.Stage == BossStage.Duel && Session != null) bossCalmKept = Session.Calm;
+        }
+
+        /// <summary>1단계에서 경계가 가득 찼지만 기회가 남았다: 창을 닫지 않고 "눌러서 시작"으로 돌아간다. 편안함·합주 게이지·깬 방어는 남는다.</summary>
+        private void BossWaitsForRetry()
+        {
+            KeepBossCalm();
+            calmTiming.End("boss-retry");
+            AudioService.StopPhrases();
+            AudioService.StopCalm(2.5f);
+            if (!calmVoice.PlaySigh(Session, CalmNow)) AudioService.PlaySfx(SoundKeys.CalmMiss);
+            RememberCalm();
+            Session = null;
+            ExploreAlert = 0;
+            LastJudgeAt = -10;
+            calmHeadline = Hud.Text("boss.wait.retry", "우두머리가 기다려 줘요. 채운 편안함은 그대로예요.");
+            PlayJournal.Write("보스", "1단계 다시 편안함 " + (int)bossCalmKept);
         }
 
         /// <summary>1단계 끝: 기세 1칸이 꺾이고, 2단계 공연을 기다리는 화면으로 넘어간다.</summary>
@@ -3056,6 +3125,14 @@ namespace BrambleSong
                 CalmSucceeded();
                 return;
             }
+            if (stage == BossStage.ConcertReady)
+            {
+                // 기회가 남았다: 달아나지 않고 2단계 앞으로 돌아간다. 깎은 기세는 남는다.
+                bossStopFrame = UnityEngine.Time.frameCount;
+                AudioService.PlaySfx(SoundKeys.CalmMiss);
+                PlayHabitatMusic();
+                return;
+            }
             BossLost();
         }
 
@@ -3065,7 +3142,9 @@ namespace BrambleSong
             calmTiming.End("boss-lost");
             AudioService.PlaySfx(SoundKeys.JingleFlee);
             var b = ActiveBush;
+            TrailBossRules.EndBout(save, Boss.Defense);
             Boss = null;
+            bossWaiting = null;
             bossCalmSession = null;
             Session = null;
             EndProbe();
@@ -3136,10 +3215,12 @@ namespace BrambleSong
             if (trailDen && TrailBossRules.Enabled && ActiveBush.IsBossDen)
             {
                 TrailBossRules.ApplyStats(m);
+                TrailBossRules.EndBout(save, TrailBossRules.DefenseFor(Habitat.Id));
                 Reward(Hud.Text("boss.won", "우두머리가 마음을 열었어요!"));
                 PlayJournal.Write("보스", "승리 " + spec.Id);
             }
             Boss = null;
+            bossWaiting = null;
             bossCalmSession = null;
             var res = new TamingResult
             {

@@ -26,6 +26,8 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
         private static BrambleSong.Logic.Language cachedLang;
         [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
+        private static int cachedTries;
+        [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
         private static string bossName, bossSub, compName, skillName, readyText, soloReadyText, soloText, stage2Text;
         [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
         private static Sprite bossIdle, bossHit, bossAttack, compIdle, compGather, compLift, compBurst, compIdle1, playerIdle, compIcon;
@@ -34,6 +36,7 @@ namespace BrambleSong
         private static void ResetStatics()
         {
             cachedBoss = cachedComp = null;
+            cachedTries = 0;
             cachedLang = default(BrambleSong.Logic.Language);
             bossName = bossSub = compName = skillName = readyText = soloReadyText = soloText = stage2Text = null;
             bossIdle = bossHit = bossAttack = compIdle = compGather = compLift = compBurst = compIdle1 = playerIdle = compIcon = null;
@@ -46,12 +49,15 @@ namespace BrambleSong
             string bossId = spec != null ? spec.Id : null;
             string compId = boss != null ? boss.CompanionSpeciesId : null;
             var lang = BrambleSong.Localization.Loc.Current;
-            if (bossId == cachedBoss && compId == cachedComp && lang == cachedLang && bossName != null) return;
+            // 기회가 여러 번으로 정해진 우두머리만 남은 기회를 보여 준다(될 때까지·한 번뿐이면 셀 것이 없다).
+            int tries = boss != null && boss.Tries > 1 ? boss.TriesLeft : 0;
+            if (tries == cachedTries && bossId == cachedBoss && compId == cachedComp && lang == cachedLang && bossName != null) return;
             cachedBoss = bossId;
+            cachedTries = tries;
             cachedComp = compId;
             cachedLang = lang;
             bossName = bossId != null ? HintText.MonsterName(bossId) : "";
-            bossSub = Hud.Text("boss.title", "흔적 우두머리") + (spec != null ? "  " + DexPanel.GradeStars(spec.Grade) : "");
+            bossSub = (tries > 0 ? Hud.Format("boss.tries", "남은 기회 {0}번", tries) : Hud.Text("boss.title", "흔적 우두머리")) + (spec != null ? "  " + DexPanel.GradeStars(spec.Grade) : "");
             compName = compId != null ? HintText.MonsterName(compId) : "";
             skillName = compId != null ? Hud.Text(CompanionSkillRules.NameKey(compId), compId) : "";
             string cheer = PlayInput.KeyName("Cheer");
@@ -126,7 +132,8 @@ namespace BrambleSong
                     return;
                 case BossDefense.Fog:
                     name = Hud.Text("boss.defense.fog.name", "안개 장막");
-                    desc = Hud.Text("boss.defense.fog.desc", "부름 방울이 가려져요. 소리로 들어요.");
+                    desc = boss.FogGaps > 0 ? Hud.Text("boss.defense.fog.thin", "안개가 옅어졌어요. 몇 개는 보여요.")
+                        : Hud.Text("boss.defense.fog.desc", "칠 때 키가 가려져요. 부를 때 외워요.");
                     return;
                 default:
                     name = Hud.Text("boss.now", "지금");
@@ -325,7 +332,9 @@ namespace BrambleSong
             UiSkin.Label(new Rect(panel.x + pad, panel.y + 8 * s, inner, 18 * s), Hud.Text("boss.stage2", "2단계 · 동료와 공연"), Hud.Style(12, TextAnchor.UpperCenter, true), UiSkin.Accent);
             UiSkin.Fill(new Rect(panel.x + pad, panel.y + 28 * s, inner, s), UiSkin.Line);
             Hud.Label(new Rect(panel.x + pad, panel.y + 34 * s, inner, 16 * s), Hud.Text("boss.concert.desc", "노트를 맞힐수록 기세가 꺾여요."), Hud.Style(11, TextAnchor.UpperCenter));
-            Hud.Label(new Rect(panel.x + pad, panel.y + 50 * s, inner, 16 * s), Hud.Text("boss.concert.solo_desc", "동료 솔로 동안은 두 배로 꺾여요."), Hud.Style(11, TextAnchor.UpperCenter));
+            Hud.Label(new Rect(panel.x + pad, panel.y + 50 * s, inner, 16 * s), boss.ConcertPoints > 0
+                ? Hud.Text("boss.wait.concert", "우두머리가 기다려 줘요. 꺾은 기세는 그대로예요.")
+                : Hud.Text("boss.concert.solo_desc", "동료 솔로 동안은 두 배로 꺾여요."), Hud.Style(11, TextAnchor.UpperCenter));
             UiSkin.Label(new Rect(panel.x + pad, panel.y + 70 * s, inner, 16 * s), stage2Text, Hud.Style(11, TextAnchor.UpperCenter, true), UiSkin.Text);
             string start = Hud.Text("boss.start", "공연 시작");
             float kw1 = Hud.KeyCapWidth(PlayInput.KeyName("Interact"), start);
