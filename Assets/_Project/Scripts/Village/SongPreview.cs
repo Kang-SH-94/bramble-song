@@ -18,6 +18,10 @@ namespace BrambleSong.Village
 
         public bool IsPlaying(BandSongId id) { return player != null && player.Playing && song == id; }
 
+        /// <summary>지금 들려주는 곡의 가사(없으면 null)와 흐른 시간. 고르기 창이 그림 아래쪽에 자막으로 보여 준다.</summary>
+        public SongLyrics Lyrics { get { return player != null ? player.Lyrics : null; } }
+        public double Seconds { get { return player.SongSeconds; } }
+
         public void Toggle(BandSongId id)
         {
             if (player == null) return;

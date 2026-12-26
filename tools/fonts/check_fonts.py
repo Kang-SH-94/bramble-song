@@ -60,7 +60,7 @@ with open(rnd.CHARS, encoding="utf-8") as f:
 for code in rnd.FONTS:
     made = set(TTFont(os.path.join(RES, "Fonts", "RoundFont-%s.ttf" % code)).getBestCmap())
     listed, absent = table[code]
-    gone = {ch for ch in rnd.round_text(code) if ch != " " and ch not in listed and ch not in absent}
+    gone = {ch for ch in rnd.round_text(code, short=rnd.SHORT) if ch != " " and ch not in listed and ch not in absent}
     gone |= {ch for ch in listed if ord(ch) not in made}  # 표에는 있는데 글꼴에 없으면 그 글자만 다른 글꼴로 나온다
     if gone:
         round_missing[code] = gone
