@@ -115,10 +115,10 @@ namespace BrambleSong.Village
             }
         }
 
-        // "라비 자리 14 → 20". 처음 짓는 것이면 "라비 자리 8".
-        private static string Range(string name, BuildingGain g)
+        // "라비 자리 14 → 20". 처음 짓는 것이거나 더 넓힐 것이 없으면 "라비 자리 20".
+        private string Range(string name, BuildingGain g)
         {
-            return g.From <= 0 ? name + " " + g.To : VillageText.Format("village.gain.range", "{0} {1} → {2}", name, g.From, g.To);
+            return g.From <= 0 || atMax ? name + " " + g.To : VillageText.Format("village.gain.range", "{0} {1} → {2}", name, g.From, g.To);
         }
 
         private static string AreaSprite(RanchArea a)

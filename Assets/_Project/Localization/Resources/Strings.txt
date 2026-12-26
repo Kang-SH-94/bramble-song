@@ -243,7 +243,7 @@ village.expand.if_grown	넓히면	Once expanded	広げると	扩建后
 village.gain.range	{0} {1} → {2}	{0} {1} → {2}	{0} {1} → {2}	{0} {1} → {2}
 village.gain.ranch_seats	라비 자리	Labi spots	ラビの場所	拉比位置
 village.gain.work_slots	작업대 자리	Workbench spots	作業台の場所	工作台位置
-village.gain.area	{0} 쉼터	{0} area	{0}エリア	{0}区
+village.gain.area	{0} 쉼터	Area: {0}	{0}エリア	{0}区
 village.gain.area_note	쉼터를 좋아하는 라비는\n아침 재료를 {0}개 더 가져와요	Labi that like an area bring\n{0} more material each morning	好きなエリアがあるラビは\n朝の材料を{0}個多く持ってきます	喜欢该区域的拉比\n早上会多带来{0}个材料
 village.gain.craft	{0} 만들기	Craft the {0}	{0}作り	制作{0}
 village.gain.sound	{0} 소리	{0} sound	{0}の音	{0}音色
@@ -404,6 +404,7 @@ level.unlock.grade2	악기 다듬기 2단계	Instrument upgrade 2	楽器の仕�
 level.unlock.grade3	악기 다듬기 3단계	Instrument upgrade 3	楽器の仕上げ3段階	乐器改造3阶
 level.window.title	목동 레벨	Herder Level	牧人レベル	牧人等级
 level.window.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
+level.window.to_next	다음 레벨까지 {0}	{0} to next level	次のレベルまで {0}	距下一级还差 {0}
 level.window.max	최고 레벨이에요	Max level	最高レベルです	已达最高等级
 level.window.next_at	다음에 열려요 · Lv {0}	Opens next · Lv {0}	次に開く · Lv {0}	接下来开放 · Lv {0}
 level.window.later_at	나중에 열려요 · Lv {0}	Opens later · Lv {0}	あとで開く · Lv {0}	以后开放 · Lv {0}
