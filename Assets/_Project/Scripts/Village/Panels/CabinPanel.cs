@@ -30,8 +30,12 @@ namespace BrambleSong.Village
 
         public CabinPanel(VillageContext ctx) : base(ctx) { }
 
-        /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
-        public override TutorialSignal HelpSignal { get { return TutorialSignal.CabinOpened; } }
+        /// <summary>
+        /// 처음 열 때 한 번 뜨는 도움말(TutorialFlow). 소개를 이미 본 사람에게는 시간을 골라 쉴 수 있을 때 그 방법을 한 번 알린다.
+        /// 처음 온 날 두 장이 잇달아 뜨지 않게, 소개를 봤는지는 창을 연 순간의 것으로 본다.
+        /// </summary>
+        public override TutorialSignal HelpSignal { get { return introSeen && !wardrobeOpen && !shopOpen && CanRestNow ? TutorialSignal.CabinRestReady : TutorialSignal.CabinOpened; } }
+        private bool introSeen;
 
         /// <summary>달밤 화면 스위치. 끄면 예전 탭 창(쉬기·상점)으로 돌아간다.</summary>
         public static readonly bool SceneEnabled = true;
@@ -57,6 +61,7 @@ namespace BrambleSong.Village
             DexRequested = false;
             SleepStarted = false;
             RestStarted = false;
+            introSeen = BrambleSong.Guide.Tutorial.Flow.HasSeen(TutorialOnce.CabinIntro);
             ReportLines.Clear();
             shopOpen = false;
             stamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
@@ -164,6 +169,8 @@ namespace BrambleSong.Village
         private readonly RestChoice[] restStates = new RestChoice[CabinRestRules.SlotCount];
 
         private static bool TutorialRunning { get { return BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone; } }
+
+        private bool CanRestNow { get { return CabinRestRules.CanRest(TimeSlot.Night, Ctx.Root.Day.NextSlot, TutorialRunning); } } // 밤은 맨 끝이라, 밤으로 못 가면 어디로도 못 간다
 
         private void PickRest(TimeSlot slot)
         {
