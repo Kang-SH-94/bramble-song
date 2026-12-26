@@ -14,6 +14,7 @@ namespace BrambleSong.UI
     public sealed class OptionsScreen : MenuScreen
     {
         private const int TabVideo = 0, TabAudio = 1, TabConcert = 2, TabControls = 3, TabGame = 4, TabCount = 5;
+        private const int ConfirmKeys = 1, ConfirmAll = 2; // 두 번 눌러야 하는 칸
         private const int KeyRows = 16; // 조작 탭 왼쪽 열: 걷기 제목 + 5칸, 서식지 제목 + 9칸
         private static readonly string[] tabKeys = { "options.tab.video", "options.tab.audio", "options.tab.concert", "options.tab.controls", "options.tab.game" };
 
@@ -157,7 +158,7 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.audio_offset",
                 Value = AudioOffsetPick.ValueText,
-                Step = d => AudioOffsetPick.Step(d),
+                Step = d => UiAudio.Play(AudioOffsetPick.Step(d) ? UiSfx.Change : UiSfx.Denied),
                 NoteKey = "options.audio_offset.note",
             });
             list.Add(new OptionItem
@@ -178,6 +179,8 @@ namespace BrambleSong.UI
                 LabelKey = "options.lyrictrans",
                 Value = () => Data.ShowLyricTranslation ? onText : offText,
                 Step = d => { Data.ShowLyricTranslation = !Data.ShowLyricTranslation; Commit(); },
+                Enabled = () => Data.ShowLyrics, // 가사를 끄면 번역도 안 나온다
+                DisabledNoteKey = "options.lyricplace.off",
                 NoteKey = "options.lyrictrans.note",
             });
             list.Add(new OptionItem
@@ -242,7 +245,7 @@ namespace BrambleSong.UI
                 Value = () => string.Empty,
                 Activate = () =>
                 {
-                    if (!confirm.Press(2, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
+                    if (!confirm.Press(ConfirmAll, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
                     UiAudio.Play(UiSfx.Confirm);
                     GameSettings.ResetToDefaults();
                 },
@@ -302,10 +305,11 @@ namespace BrambleSong.UI
             var sizes = Data.WindowMode == WindowMode.Windowed ? windowSizes : Data.WindowMode == WindowMode.Borderless ? borderlessSizes : fullscreenSizes;
             var monitor = GameSettings.MonitorSize;
             var now = GameSettings.CurrentSize(Data);
+            int at = ResolutionRules.IndexOf(sizes, now.Width, now.Height); // 다른 모니터에서 고른 크기면 목록에 없을 수 있다
             int last = sizes.Count - 1;
             return Choices("options.resolution", "options.resolution_note", sizes.Count,
                 i => SizeText(sizes[last - i]) + (sizes[last - i].Width == monitor.Width && sizes[last - i].Height == monitor.Height ? "  (" + Loc.Get("options.pick.monitor") + ")" : string.Empty),
-                last - ResolutionRules.IndexOf(sizes, now.Width, now.Height),
+                at < 0 ? -1 : last - at,
                 i =>
                 {
                     var picked = sizes[last - i];
@@ -326,8 +330,8 @@ namespace BrambleSong.UI
 
         private void Commit()
         {
-            UiAudio.Play(UiSfx.Change);
             GameSettings.Commit(); // 적용·저장 후 Changed -> UiRoot.RefreshAll -> 이 화면 Refresh
+            UiAudio.Play(UiSfx.Change); // 적용한 뒤에 낸다: 먼저 내면 음량을 바꿔도 바꾸기 전 크기로 들린다
         }
 
         // ---------------- 키 바꾸기 ----------------
@@ -342,16 +346,16 @@ namespace BrambleSong.UI
             UiAudio.Play(UiSfx.Confirm);
             waitingForKey = true;
             note = rebindPrompt;
-            GameInput.StartRebind(slot, swapped =>
+            GameInput.StartRebind(slot, (end, path, other) =>
             {
                 waitingForKey = false;
                 rebindEndedFrame = Time.frameCount;
                 Refresh();
-                if (swapped != null)
-                {
-                    // 겹친 키는 서로 바꿨다고 알린다
-                    note = Loc.Format("options.keys.in_use", KeyNames.Short(slot.EffectivePath), Loc.Get(swapped.LabelKey));
-                }
+                // 겹친 키는 서로 바꿨다고, 못 바꿨으면 왜인지 알린다
+                if (end == RebindEnd.Swapped) note = Loc.Format("options.keys.in_use", KeyNames.Short(path), Loc.Get(other.LabelKey));
+                else if (end == RebindEnd.Blocked) note = Loc.Format("options.keys.blocked", KeyNames.Short(path), Loc.Get(other.LabelKey));
+                else if (end == RebindEnd.Arrow) note = Loc.Get("options.keys.arrow");
+                if (end == RebindEnd.Blocked || end == RebindEnd.Arrow) UiAudio.Play(UiSfx.Denied);
             });
         }
 
@@ -429,6 +433,8 @@ namespace BrambleSong.UI
         public override void Tick()
         {
             AudioOffsetPick.TickMouseHold();
+            // "한 번 더 누르면" 시간이 지나면 안내도 거둔다. 남겨 두면 눌러도 다시 첫 누름이 된다.
+            if (note == pressAgain && !confirm.IsArmed(tab == TabControls ? ConfirmKeys : ConfirmAll, Time.realtimeSinceStartupAsDouble)) UpdateNote();
             if (!CapturesInput)
             {
                 if (GameInput.TabPrev.WasPressedThisFrame()) { SwitchTab(-1); return; }
@@ -456,7 +462,7 @@ namespace BrambleSong.UI
         {
             if (keyBoard.IsKeyCount(index)) return; // 키 수는 ←→나 단추로 바꾼다
             if (!keyBoard.IsReset(index)) { BeginRebind(keyBoard.SlotOf(index)); return; }
-            if (!confirm.Press(1, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
+            if (!confirm.Press(ConfirmKeys, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
             UiAudio.Play(UiSfx.Confirm);
             GameInput.ResetAllBindings(); // BindingsChanged -> UiRoot가 Refresh
         }
@@ -516,6 +522,7 @@ namespace BrambleSong.UI
 
         public override void HandleMouse(Event e)
         {
+            if (e.type == EventType.MouseDown) dragItem = null; // 끄는 중에 다른 창으로 가면 뗀 것을 못 받는다. 새로 누르면 새로 시작
             if (dragItem != null)
             {
                 if (e.rawType == EventType.MouseUp) dragItem = null;

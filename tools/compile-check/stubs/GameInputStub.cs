@@ -32,6 +32,8 @@ namespace BrambleSong.Controls
         public string EffectivePath { get { return ""; } }
     }
 
+    public enum RebindEnd { Done = 0, Swapped = 1, Blocked = 2, Arrow = 3 }
+
     public static class GameInput
     {
         public static InputActionAsset Asset;
@@ -49,7 +51,7 @@ namespace BrambleSong.Controls
         public static string MoveUpLabel, MoveDownLabel;
         public static void ReadUpDown(out int pressed, out int held) { pressed = held = 0; }
         public static bool MoveStarted { get { return false; } }
-        public static void StartRebind(RebindSlot slot, Action<RebindSlot> onDone) { }
+        public static void StartRebind(RebindSlot slot, Action<RebindEnd, string, RebindSlot> onDone) { }
         public static void ResetAllBindings() { BindingsChanged?.Invoke(); }
     }
 }
