@@ -57,6 +57,8 @@ namespace BrambleSong.Tests
             yield return new Fact("band.combo.onevoice.desc", "3", BandRules.OneVoiceMin, "같은 악기 궁합 마리 수");
             yield return new Fact("band.combo.nightchorus.desc", "3", BandRules.NightChorusMin, "밤 합창 궁합 마리 수");
             yield return new Fact("event.firefly.appear", "4", BuildingRules.KeyCountFor(1), "반딧불에 들려줄 기본 가락 가짓수");
+            yield return new Fact("milestone.short.friends_all", "4", NeighborRules.Count, "이웃 수");
+            yield return new Fact("milestone.short.instruments", "3", MilestoneRules.TargetOf(MilestoneRules.All[System.Array.FindIndex(MilestoneRules.All, d => d.Id == MilestoneId.AllInstruments)]), "악기 수");
             yield return new Fact("milestone.friends_all", "4", NeighborRules.Count, "이웃 수");
             yield return new Fact("village.jam.too_few", "2", RanchJamRules.MinMembers, "목장 합주 최소 마리");
             yield return new Fact("item.bag.desc_tier", "1", GearShopRules.BagExtraAmount, "채집 가방 덤 재료 수");
@@ -77,7 +79,7 @@ namespace BrambleSong.Tests
             { "tutorial.once.band_timing", new[] { "0" } }, // "0ms에 가까울수록"
             // "하루 1번"·"1일" 같은 하루 단위, 짝(두 마리), 두 배, 한 칸·한 마리 늘기는 규칙 값이 아니라 말의 단위다.
             { "village.ranch.row", new[] { "1" } }, { "level.src.concert", new[] { "1" } }, { "tame.result.produce", new[] { "1" } },
-            { "village.board.swap_help", new[] { "1" } }, { "tutorial.once.b_board", new[] { "1" } }, { "tutorial.once.b_ranch", new[] { "1" } },
+            { "village.board.swap_help", new[] { "1" } }, { "village.board.change_note", new[] { "1" } }, { "tutorial.once.b_board", new[] { "1" } }, { "tutorial.once.b_ranch", new[] { "1" } },
             { "tutorial.once.b_cabin", new[] { "1" } }, { "tutorial.once.b_stage", new[] { "1" } }, { "band.practice.bar_help", new[] { "0.1" } }, { "band.practice.key_nudge", new[] { "0.1" } },
             { "item.companion_slot.desc", new[] { "1" } },
             { "building.nursery.effect.1", new[] { "2" } }, { "village.nursery.help", new[] { "2" } }, { "village.reason.not_pair", new[] { "2" } },
