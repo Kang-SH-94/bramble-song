@@ -29,12 +29,17 @@ namespace BrambleSong.Village
             for (int i = 0; i < names.Length; i++)
             {
                 names[i] = StagePanel.DifficultyName((BandDifficulty)i);
-                var rec = BandRecords.Find(save, song, (BandDifficulty)i, BandShortSongs.Picked(save, song));
-                subs[i] = rec != null && rec.Plays > 0 && rec.BestScore > 0
-                    ? VillageText.Format("band.diff.best", "최고 {0}", BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""))
-                    : i == 0 && StageGuideRules.IsFirstTime(save) ? VillageText.Get("band.amount.first", "처음엔 여기!")
-                    : AmountText((BandDifficulty)i);
+                subs[i] = SubText(save, song, (BandDifficulty)i);
             }
+        }
+
+        /// <summary>난이도 단추 아랫줄: 쳐 본 난이도는 최고 랭크, 처음이면 "처음엔 여기!", 아니면 노트 양.</summary>
+        public static string SubText(SaveData save, BandSongId song, BandDifficulty difficulty)
+        {
+            var rec = BandRecords.Find(save, song, difficulty, BandShortSongs.Picked(save, song));
+            if (rec != null && rec.Plays > 0 && rec.BestScore > 0)
+                return VillageText.Format("band.diff.best", "최고 {0}", BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""));
+            return difficulty == BandDifficulty.Easy && StageGuideRules.IsFirstTime(save) ? VillageText.Get("band.amount.first", "처음엔 여기!") : AmountText(difficulty);
         }
 
         /// <summary>노트 양 칸: 쉬움 초록 · 보통 파랑 · 어려움 주황 · 마스터 보라. 아랫줄은 노트 양, 쳐 본 난이도는 최고 랭크. 바꿨으면 true(부른 쪽이 저장).</summary>

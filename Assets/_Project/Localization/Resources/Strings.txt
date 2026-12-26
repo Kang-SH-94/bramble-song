@@ -1533,7 +1533,10 @@ band.result.score	점수	Score	スコア	分数
 band.result.hold	홀드	Hold	ホールド	长按
 # 무대 창 첫 안내(StageBandSection·StageBonusSection)
 band.guide.why1	라비가 무대에서 연주하면, 나는 그 소리를 박자에 맞춰 눌러요.	Your Labi play on stage, and you press along to the beat.	ラビが舞台で演奏し、わたしはその音に合わせてキーを押します。	拉比在舞台上演奏，我跟着节拍按键。
-band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	After the concert villagers give you Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.why2	공연을 마치면 마을 사람들이 멜을 주고, 무대에 선 라비가 자라요.	Afterwards you earn Mel, and the Labi on stage grow.	公演が終わると村人がメルをくれて、舞台のラビが育ちます。	演出结束后村民会给梅尔，上台的拉比也会成长。
+band.guide.step_song	곡 고르기	Pick a song	曲を選ぶ	选择曲目
+band.guide.step_play	노트 양 고르고 공연	Notes, then play	ノーツを選んで公演	选好音符就开演
+band.guide.mods	도전하면 멜을 더 받아요	Challenges for more Mel	チャレンジ · メルが増える	挑战 · 获得更多梅尔
 band.guide.step1	라비 세우기	Choose your Labi	ラビを立たせる	让拉比上台
 band.guide.step2	곡과 노트 양 고르기	Pick a song and note amount	曲とノーツの量を選ぶ	选择曲目和音符数量
 band.guide.step3	공연하기	Hold the concert	公演する	开始演出

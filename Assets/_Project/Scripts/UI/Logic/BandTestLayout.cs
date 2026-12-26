@@ -1,5 +1,5 @@
-// 역할: 공연 테스트 창의 칸 배치. 왼쪽 액자 = 곡, 가운데 풀밭 = 편성과 라비 다섯, 오른쪽 액자 = 난이도·키 수·속도·도움과 도전·시작. 단위는 논리 픽셀.
-// 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandTestScreen이 쓰고, BandTestLayoutTests가 16:9·16:10·21:9에서 겹침·넘침을 검사한다.
+// 역할: 공연 테스트 창과 마을 무대 창(공연 탭)이 같이 쓰는 칸 배치. 왼쪽 액자 = 곡, 가운데 풀밭 = 편성과 라비 다섯, 오른쪽 액자 = 난이도·키 수·속도·도움과 도전·시작. 단위는 논리 픽셀.
+// 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandPickBoard가 쓰고, BandTestLayoutTests가 16:9·16:10·21:9에서 겹침·넘침을 검사한다.
 namespace BrambleSong.Logic
 {
     public sealed class BandTestLayout
@@ -15,11 +15,15 @@ namespace BrambleSong.Logic
         public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
         public UiRect Lineup, Combo;
+        // 마을 무대 창에만 있는 칸: 탭 줄, 안내 쪽지들이 쌓이는 자리(간판·탭과 라비 머리 사이), 미리 듣기, 마치면 받는 것
+        public UiRect Tabs, Guide, Preview, RewardHead;
+        public readonly UiRect[] Reward = new UiRect[RewardLines];
+        public const int RewardLines = 3, TabsY = 79, TabsH = 23;
         public readonly UiRect[] Seat = new UiRect[Seats], Labi = new UiRect[Seats], Plate = new UiRect[Seats];
         public int CenterX;
 
-        /// <summary>switches = 켜고 끄는 줄 수(자동 연주 + 도전).</summary>
-        public static BandTestLayout For(int w, int h, int switches)
+        /// <summary>switches = 켜고 끄는 줄 수. stage면 마을 무대 창: 편성 줄 대신 탭과 안내가 들어가고, 시작 단추 위에 받을 것을 적는다. seats = 열린 자리 수(가운데로 모아 세운다).</summary>
+        public static BandTestLayout For(int w, int h, int switches, bool stage = false, int seats = Seats)
         {
             var o = new BandTestLayout { Switches = new UiRect[switches] };
             int bottom = MenuLayout.BottomBar(w, h).Y - 6 - FinderLayout.FrameOut, frameW = w < 950 ? 238 : 258;
@@ -35,7 +39,9 @@ namespace BrambleSong.Logic
             o.Tags = new UiRect(x, y, iw, 16); y += 20;
             for (int i = 0; i < o.Length.Length; i++) o.Length[i] = new UiRect(x + i * ((iw - 4) / 2 + 4), y, (iw - 4) / 2, ChipH);
             y += ChipH + 5;
-            o.Change = new UiRect(x, y, iw, 28); y += 36;
+            o.Change = new UiRect(x, y, stage ? (iw - 4) / 2 : iw, 28);
+            if (stage) o.Preview = new UiRect(o.Change.Right + 4, y, iw - o.Change.W - 4, 28);
+            y += 36;
             o.RecentHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int rw = (iw - 6 * (Recents - 1)) / Recents;
             for (int i = 0; i < Recents; i++) o.Recent[i] = new UiRect(x + i * (rw + 6), y, rw, RecentH);
@@ -43,11 +49,12 @@ namespace BrambleSong.Logic
 
             x = o.Right.X + Pad;
             y = Top + Pad;
-            int gap = System.Math.Max(6, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - 3 * ChipH - 21 * switches - 44) / 4)); // 남는 높이를 묶음 사이에 나눈다
+            int diffH = stage ? 30 : ChipH, startH = stage ? 40 : 44, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0; // 무대 창의 난이도 단추에는 최고 기록 줄이 하나 더 있다
+            int gap = System.Math.Max(6, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - diffH - 2 * ChipH - 21 * switches - rewardH - startH) / (stage ? 5 : 4))); // 남는 높이를 묶음 사이에 나눈다
             o.DifficultyHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int cw = (iw - 9) / Chips;
-            for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, ChipH);
-            y += ChipH + gap;
+            for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, diffH);
+            y += diffH + gap;
             o.KeysHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int kw = (iw - 3 * (KeyChips - 1)) / KeyChips;
             for (int i = 0; i < KeyChips; i++) o.Keys[i] = new UiRect(x + i * (kw + 3), y, kw, ChipH);
@@ -56,25 +63,49 @@ namespace BrambleSong.Logic
             o.Speed = new UiRect(x, y, iw, ChipH); y += ChipH + gap;
             o.HelpHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             for (int i = 0; i < switches; i++, y += 21) o.Switches[i] = new UiRect(x, y, iw, 20);
-            o.Start = new UiRect(x, end - 44, iw, 44);
+            o.Start = new UiRect(x, end - startH, iw, startH);
+            if (stage)
+            {
+                y = end - startH - gap - rewardH;
+                o.RewardHead = new UiRect(x, y, iw, HeadH); y += HeadH + 3;
+                for (int i = 0; i < RewardLines; i++) o.Reward[i] = new UiRect(x, y + 16 * i, iw, 16);
+            }
 
             // 가운데: 앞줄 셋(양 끝과 가운데), 뒷줄 둘(그 사이). 발 높이는 배경 풀밭에 맞춰 화면 높이에 비례한다.
-            int gx = o.Left.Right + 14, gw = o.Right.X - 14 - gx, unit = System.Math.Min(115, gw / Seats), plateY = bottom - 34;
+            int gx = o.Left.Right + 14, gw = o.Right.X - 14 - gx, unit = System.Math.Min(stage ? 124 : 115, gw / seats), plateY = bottom - 34;
             o.CenterX = w / 2;
             int lw = System.Math.Min(gw, 380);
             o.Lineup = new UiRect(o.CenterX - lw / 2, 84, lw, ChipH);
             o.Combo = new UiRect(o.CenterX - (lw - 2 * (ArrowW + 6)) / 2, o.Lineup.Bottom + 6, lw - 2 * (ArrowW + 6), 40);
-            for (int i = 0; i < Seats; i++)
+            for (int i = 0; i < seats; i++)
             {
                 bool back = i % 2 == 1;
-                int cx = o.CenterX + (i - 2) * unit, lh = (back ? 80 : 98) * h / 540;
+                int cx = o.CenterX + (2 * i - (seats - 1)) * unit / 2, lh = (back ? 80 : 98) * h / 540;
                 int foot = System.Math.Min(plateY - 8, (i == 2 ? 440 : back ? 392 : 432) * h / 540);
                 o.Labi[i] = new UiRect(cx - unit / 2, foot - lh, unit, lh);
                 o.Plate[i] = new UiRect(cx - unit / 2 + 2, plateY, unit - 4, 34);
                 o.Seat[i] = new UiRect(cx - unit / 2, foot - lh, unit, plateY + 34 - foot + lh);
             }
+            if (!stage) return o;
+            o.Tabs = new UiRect(gx, TabsY, gw, TabsH);
+            int top = o.Tabs.Bottom + 10, head = o.Labi[0].Y;
+            for (int i = 1; i < seats; i++) head = System.Math.Min(head, o.Labi[i].Y);
+            int guideW = System.Math.Min(gw, 400);
+            o.Guide = new UiRect(o.CenterX - guideW / 2, top, guideW, head - 4 - top);
             return o;
         }
+
+        /// <summary>무대 창의 다른 탭(연습·합주 보너스·기록 등)을 담는 큰 액자. 탭 줄은 공연 탭과 같은 자리에 있다.</summary>
+        public static UiRect PageFrame(int w, int h)
+        {
+            int top = TabsY + TabsH + FinderLayout.FrameOut + 2, bottom = MenuLayout.BottomBar(w, h).Y - 6 - FinderLayout.FrameOut, fw = System.Math.Min(w - 2 * Edge, PageW);
+            return new UiRect((w - fw) / 2, top, fw, bottom - top);
+        }
+
+        /// <summary>큰 액자 안쪽(내용이 들어가는 칸).</summary>
+        public static UiRect PageInner(UiRect frame) { return new UiRect(frame.X + PagePadX, frame.Y + PagePadY, frame.W - 2 * PagePadX, frame.H - 2 * PagePadY); }
+
+        private const int PageW = 696, PagePadX = 30, PagePadY = 21;
 
         /// <summary>◀ 값 ▶ 줄의 양 끝 단추.</summary>
         public static UiRect LeftArrow(UiRect row) { return new UiRect(row.X, row.Y, ArrowW, row.H); }
