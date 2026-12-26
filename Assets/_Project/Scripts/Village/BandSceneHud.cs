@@ -34,7 +34,7 @@ namespace BrambleSong.Village
         private float keyY = RhythmRoad.KeyY; // 키 판 높이: 자막이 아래에 놓이면 조금 비켜 준다
         private readonly Texture2D[] bitPictures = new Texture2D[BitPaths.Length];
         private readonly Texture2D[] noteTextures = new Texture2D[4];
-        private readonly double[] seenHit = new double[8];
+        private readonly double[] seenHit = new double[8], seenHold = new double[8];
 
         private BandPlaySession session; // 새 판인지 알아본다
         private RhythmSkin skin;
@@ -111,7 +111,7 @@ namespace BrambleSong.Village
                 if (stage) DrawStage(c, view, now, beat, pulse, fx);
                 else Hud.Fill(view, new Color(0, 0, 0, 0.35f)); // 뒤 서식지를 살짝 어둡게 해서 노트에 눈이 가게
                 DrawRoad(c, now, beat, pulse, fx, blind);
-                DrawNotes(c, now);
+                DrawNotes(c, now, fx);
                 DrawCrown(pulse, fx, blind ? 0 : HarmonyGauge); // 노트 다음에: 노트가 왕관을 뚫지 않고 그 뒤에서 나온다
                 if (!blind) DrawHits(c, now, fx);
                 bits.Draw(new Vector2(view.x, view.y), u, bitPictures);
@@ -142,7 +142,7 @@ namespace BrambleSong.Village
             mileAt = double.MinValue;
             shownCombo = -1;
             for (int i = 0; i < poses.Length; i++) { poses[i] = new StagePose(); voices[i] = 0; }
-            for (int i = 0; i < seenHit.Length; i++) seenHit[i] = c.LaneHitTime[i]; // 지난 판의 맞힘으로 꽃이 터지지 않게
+            for (int i = 0; i < seenHit.Length; i++) { seenHit[i] = c.LaneHitTime[i]; seenHold[i] = session.HoldDoneAt(i); } // 지난 판의 맞힘으로 꽃이 터지지 않게
             scene = BandSceneRules.SceneOf(c.Song.Id);
             scenePath = BandSceneRules.FileOf(scene, false);
             climaxPath = BandSceneRules.FileOf(scene, true);
@@ -216,8 +216,21 @@ namespace BrambleSong.Village
             {
                 for (int lane = 0; lane < keys; lane++)
                 {
+                    float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
+                    // 긴 노트를 누르는 동안 꽃과 별이 솟는다(꽃 분수)
+                    if (ses.IsHoldingLane(lane) && bits.Next01() < dt * BandHoldFx.SpraysPerSecond)
+                        bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.SprayBits, ColorOf(c, lane), SceneBit(), Color.white, 820, 0.55f, 32, 0.8f, 1000);
+                    double done = ses.HoldDoneAt(lane);
+                    if (done == seenHold[lane] || done > now) continue; // 조금 일찍 떼도 노트가 끝나는 박에 터진다(끝 소리와 같은 때)
+                    seenHold[lane] = done;
+                    bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.FinishBits, ColorOf(c, lane), BitStar, Color.white, 1150, 0.7f, 40, 1.1f, 1000);
+                    bits.Spray(x, RhythmRoad.JudgeY, 8, RhythmBits.Dot, RhythmBits.Dot, Color.white, 1200, 1f, 16, 0.6f, 500);
+                }
+                for (int lane = 0; lane < keys; lane++)
+                {
                     if (c.LaneHitTime[lane] == seenHit[lane]) continue;
                     seenHit[lane] = c.LaneHitTime[lane];
+                    if (c.LaneHitJudge[lane] == BandJudge.HoldDone) continue; // 긴 노트의 끝은 위에서 터뜨린다
                     bool great = Great(c.LaneHitJudge[lane]);
                     int color = ColorOf(c, lane);
                     float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
@@ -480,8 +493,8 @@ namespace BrambleSong.Village
         /// <summary>칸 lane의 누르는 자리. grow만큼 바깥으로 퍼진 네모(노트와 같은 모양).</summary>
         private Rect Pad(int lane, float grow)
         {
-            float w = RhythmRoad.LaneWidth(keys) * RhythmRoad.NoteFill, e = grow * 46;
-            return new Rect(LaneX(lane, 1) - (w / 2 + e) * u, top + (RhythmRoad.JudgeY - RhythmRoad.NoteHeight / 2 - e * 0.55f) * u, (w + 2 * e) * u, (RhythmRoad.NoteHeight + 1.1f * e) * u);
+            float w = RhythmRoad.LaneWidth(keys) * RhythmRoad.NoteFill;
+            return BandHoldFx.Grow(new Rect(LaneX(lane, 1) - w / 2 * u, top + (RhythmRoad.JudgeY - RhythmRoad.NoteHeight / 2) * u, w * u, RhythmRoad.NoteHeight * u), grow, u);
         }
 
         private float PadRadius(float grow) { return (RhythmRoad.NoteHeight * 0.42f + grow * 18) * u; }
@@ -499,7 +512,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private void DrawNotes(BandConcert c, double now)
+        private void DrawNotes(BandConcert c, double now, bool fx)
         {
             var ses = c.Session;
             var notes = ses.Notes;
@@ -525,6 +538,7 @@ namespace BrambleSong.Village
                 bool left = n.Lane < half;
                 int color = ColorOf(c, n.Lane);
                 Piece(road.Ribbons[left ? half - 1 - n.Lane : n.Lane - half], left, RhythmRoad.YAt(tail), RhythmRoad.YAt(head), Fade(RhythmSkin.LaneColors[color], holding ? 0.9f : 0.55f));
+                if (holding && hideFrom > 1 && fx) BandHoldFx.Ribbon(road.Ribbons[left ? half - 1 - n.Lane : n.Lane - half], left, cx, top, u, tail, head, RhythmSkin.LaneColors[color]);
                 if (holding && hideFrom > 1) RhythmPaint.Glow(LaneX(n.Lane, 1), top + RhythmRoad.JudgeY * u, 110 * u, RhythmSkin.LaneColors[color], 0.7f);
                 drawn++;
             }
@@ -563,8 +577,21 @@ namespace BrambleSong.Village
             int half = keys / 2;
             for (int lane = 0; lane < keys; lane++)
             {
+                var ses = c.Session;
+                var col = RhythmSkin.LaneColors[ColorOf(c, lane)];
+                int held = ses.HoldingNote(lane);
+                if (held >= 0)
+                {
+                    double start = ses.TimeOf(ses.Notes[held]), end = ses.EndTimeOf(ses.Notes[held]);
+                    BandHoldFx.Hold(Pad(lane, 0), PadRadius(0), u, Mathf.Clamp01((float)((now - start) / (end - start))), Mathf.Max(0, (float)(now - start)), col, skin.Gem, fx);
+                }
+                float done = (float)((now - ses.HoldDoneAt(lane)) / BandHoldFx.FinishSeconds);
+                if (done >= 0 && done < 1) BandHoldFx.Finish(Pad(lane, 0), PadRadius(0), u, done, col, skin.Gem, fx);
+            }
+            for (int lane = 0; lane < keys; lane++)
+            {
                 float k = (float)((now - c.LaneHitTime[lane]) / HitSeconds);
-                if (k < 0 || k > 1) continue;
+                if (k < 0 || k > 1 || c.LaneHitJudge[lane] == BandJudge.HoldDone) continue;
                 bool great = Great(c.LaneHitJudge[lane]), left = lane < half;
                 var col = RhythmSkin.LaneColors[ColorOf(c, lane)];
                 float e = 1 - (1 - k) * (1 - k) * (1 - k), f = 1 - k, x = LaneX(lane, 1), y = top + RhythmRoad.JudgeY * u;
