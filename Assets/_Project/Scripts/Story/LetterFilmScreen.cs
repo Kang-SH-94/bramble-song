@@ -1,6 +1,6 @@
 // 역할: "부치지 못한 편지"의 마지막 장면. 소소의 고백 여덟 줄 아래로 노래가 작게 흐르다가, 말이 끝나면 커지고 노래에 맞춰 그림이 바뀐다.
 // 붙이는 곳: 없음 (메뉴 화면). VillageLetterQuest(봉투를 건넨 뒤)와 StoryDirector.Replay(이야기 수첩)가 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 확인·상호작용 키나 클릭 = 고백을 빨리 넘김(가만히 두면 저절로), Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다).
+// 조작: 확인·상호작용 키나 클릭 = 고백을 빨리 넘김(가만히 두면 저절로), Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다. 처음 볼 때는 노래 영상이 있다고 알리고 한 번 더 묻는다).
 // 시계: 노래의 실제 위치 하나로 대사·그림·가사를 정한다(LetterFilmRules). 멈춘 그림만 쓴다(사용자 결정 12-23).
 // 소리: 장면 동안 이 노래만 들린다(BeginCalmFocus). 게임이 멈춰 있어 소리 시계를 따로 흐르게 한다(SetCalmPlaysWhilePaused).
 using BrambleSong.Audio;
@@ -35,9 +35,14 @@ namespace BrambleSong.Story
         private Vector2 lastMouse;
 
         private readonly SkipHoldKey skip = new SkipHoldKey();
+        private bool asking; // 건너뛸지 묻는 창이 위에 떠 있는지
+        private readonly bool firstTime;
         private string keyNext, actNext;
         private GUIStyle lyricStyle, translationStyle;
         private float lyricScale = -1;
+
+        /// <param name="firstTime">이야기에서 처음 보는 것인지. 그때만 건너뛰기 전에 노래 영상이 있다고 알린다.</param>
+        public LetterFilmScreen(bool firstTime) { this.firstTime = firstTime; }
 
         public override PauseReason PausesFor { get { return PauseReason.Tutorial; } }
         public override int ItemCount { get { return 0; } }
@@ -62,7 +67,7 @@ namespace BrambleSong.Story
         public override void OnClose()
         {
             AudioService.StopBandStems();
-            AudioService.SetCalmPlaysWhilePaused(false);
+            if (!asking) AudioService.SetCalmPlaysWhilePaused(false); // 묻는 동안 이미 놓았다(짝을 맞춘다)
             AudioService.EndCalmFocus();
             AudioService.SetStoryLevel(1f);
             pictures.Dispose();
@@ -80,8 +85,18 @@ namespace BrambleSong.Story
         public override void Tick()
         {
             float dt = Time.unscaledDeltaTime;
+            if (asking) // 이 화면이 다시 맨 위로 왔다 = "이어서 보기"
+            {
+                asking = false;
+                AudioService.SetCalmPlaysWhilePaused(true);
+            }
             if (keyLeft > 0) keyLeft -= dt;
-            if (skip.Tick()) { Back(); return; }
+            if (skip.Tick())
+            {
+                if (firstTime) AskSkip();
+                else Back(); // 수첩에서 다시 보는 중이면 영상인 것을 아니 바로 닫는다
+                return;
+            }
             if (skip.Holding) keyLeft = Mathf.Max(keyLeft, KeyShowSeconds / 2); // 짧게 눌러도 "꾹 눌러" 안내가 보이게
             if (!started)
             {
@@ -118,6 +133,15 @@ namespace BrambleSong.Story
             if (skip.Press(logical)) return true;
             Press();
             return true;
+        }
+
+        /// <summary>노래를 멈춰 두고 정말 건너뛸지 묻는다. 묻는 동안 놓치는 장면이 없게 한다.</summary>
+        private void AskSkip()
+        {
+            asking = true;
+            AudioService.SetCalmPlaysWhilePaused(false); // 게임이 멈춰 있어 노래와 소리 시계가 그 자리에 선다
+            UiAudio.Play(UiSfx.Open);
+            Root.Push(LeaveConfirmScreen.ForSongFilm(!confession.Done, () => Root.Pop(this)));
         }
 
         private void Press()

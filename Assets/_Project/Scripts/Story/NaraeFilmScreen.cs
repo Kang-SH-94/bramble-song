@@ -1,6 +1,6 @@
 // 역할: "별보다 크게" 퀘스트의 마지막 장면. 노래 전체를 들려주며 미리 만든 영상을 틀고, 그 위에 노래 제목과 가사를 지금 언어로 그린다.
 // 붙이는 곳: 없음 (메뉴 화면). StoryDirector.ShowNaraeFilm이 UiRoot에 띄운다. 떠 있는 동안 게임이 멈춘다.
-// 조작: 보기만 하는 장면이다. Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다). 다른 키·클릭은 받지 않는다(실수로 넘어가지 않게).
+// 조작: 보기만 하는 장면이다. Esc나 안내 칸을 꾹 누르기 = 건너뛰기(곡은 이미 열려 있다. 처음 볼 때는 노래 영상이 있다고 알리고 한 번 더 묻는다). 다른 키·클릭은 받지 않는다(실수로 넘어가지 않게).
 // 시계: 노래의 실제 위치가 기준이고 영상·글자가 따라간다. 영상을 못 틀면 구간마다 그림 한 장으로 보인다.
 // 소리: 장면 동안 이 노래만 들린다(BeginCalmFocus). 게임이 멈춰 있어 소리 시계를 따로 흐르게 한다(SetCalmPlaysWhilePaused).
 using BrambleSong.Audio;
@@ -37,6 +37,8 @@ namespace BrambleSong.Story
         private Vector2 lastMouse;
 
         private readonly SkipHoldKey skip = new SkipHoldKey();
+        private bool asking; // 건너뛸지 묻는 창이 위에 떠 있는지
+        private readonly bool firstTime;
         private string title, subtitle;
         private string[] titleLetters;
         private float[] titleX;
@@ -45,6 +47,9 @@ namespace BrambleSong.Story
         private GUIStyle subtitleStyle;
         private readonly GUIStyle[] lyricStyles = new GUIStyle[2], translationStyles = new GUIStyle[2];
         private float lyricScale = -1;
+
+        /// <param name="firstTime">이야기에서 처음 보는 것인지. 그때만 건너뛰기 전에 노래 영상이 있다고 알린다.</param>
+        public NaraeFilmScreen(bool firstTime) { this.firstTime = firstTime; }
 
         public override PauseReason PausesFor { get { return PauseReason.Tutorial; } }
         public override int ItemCount { get { return 0; } }
@@ -65,7 +70,7 @@ namespace BrambleSong.Story
         public override void OnClose()
         {
             AudioService.StopBandStems();
-            AudioService.SetCalmPlaysWhilePaused(false);
+            if (!asking) AudioService.SetCalmPlaysWhilePaused(false); // 묻는 동안 이미 놓았다(짝을 맞춘다)
             AudioService.EndCalmFocus();
             video.Dispose();
             for (int i = 0; i < stills.Length; i++)
@@ -91,8 +96,19 @@ namespace BrambleSong.Story
         public override void Tick()
         {
             float dt = Time.unscaledDeltaTime;
+            if (asking) // 이 화면이 다시 맨 위로 왔다 = "이어서 보기"
+            {
+                asking = false;
+                AudioService.SetCalmPlaysWhilePaused(true);
+                video.Hold(false);
+            }
             if (keyLeft > 0) keyLeft -= dt;
-            if (skip.Tick()) { Back(); return; }
+            if (skip.Tick())
+            {
+                if (firstTime) AskSkip();
+                else Back(); // 수첩에서 다시 보는 중이면 영상인 것을 아니 바로 닫는다
+                return;
+            }
             if (skip.Holding) keyLeft = Mathf.Max(keyLeft, KeyShowSeconds / 2); // 짧게 눌러도 "꾹 눌러" 안내가 보이게
             if (!started)
             {
@@ -115,6 +131,16 @@ namespace BrambleSong.Story
             if (!video.Active && !video.Loading && song > 0 && song < 1) video.Play();
             video.Follow(song);
             if (song >= NaraeFilmRules.SongSeconds) Root.Pop(this);
+        }
+
+        /// <summary>노래와 영상를 멈춰 두고 정말 건너뛸지 묻는다. 묻는 동안 놓치는 장면이 없게 한다.</summary>
+        private void AskSkip()
+        {
+            asking = true;
+            AudioService.SetCalmPlaysWhilePaused(false); // 게임이 멈춰 있어 노래와 소리 시계가 그 자리에 선다
+            video.Hold(true);
+            UiAudio.Play(UiSfx.Open);
+            Root.Push(LeaveConfirmScreen.ForSongFilm(false, () => Root.Pop(this)));
         }
 
         protected override bool OnMouseClickOutside(Vector2 logical) { return skip.Press(logical); }

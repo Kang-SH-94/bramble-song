@@ -1248,6 +1248,15 @@ namespace BrambleSong.Village
             }
         }
 
+        /// <summary>노트 속도 목록을 띄운다(공연 탭·연습 탭이 같이 쓴다). 소리는 그대로라 듣던 노래를 멈추지 않는다.</summary>
+        internal void OpenNoteSpeedPicker()
+        {
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui == null) return;
+            AudioService.PlaySfx(SoundKeys.UiToggle);
+            ui.Push(BrambleSong.UI.ChoiceListScreen.ForNoteSpeed(Ctx.Save.BandNoteSpeed, SetNoteSpeed));
+        }
+
         internal void SetNoteSpeed(int percent)
         {
             Ctx.Save.BandNoteSpeed = percent;

@@ -83,6 +83,9 @@ options.concert_fx	화려한 공연 효과	Flashy Concert Effects	華やかな�
 options.concert_fx.note	노트를 맞히면 꽃과 빛이 터져요. 끄면 무대 그림과 노트만 남아요	Flowers and light burst on hits. Off keeps only the stage and notes	花と光がはじけます。オフでは舞台とノートだけになります	击中音符时花与光会绽放。关闭后只保留舞台和音符
 options.lightning	번개 빛	Lightning Glow	稲光	闪电光
 options.lightning.note	폭풍 때 화면이 부드럽게 밝아져요. 끄면 비바람과 천둥만 남아요	Soft glow during storms. Off keeps rain and thunder	嵐のときのやわらかい光。オフでも雨と雷の音は残ります	暴风雨时画面会柔和变亮。关闭后只保留风雨和雷声
+options.pick.now	지금 값	Current	今の設定	当前
+options.pick.monitor	모니터 크기	Monitor size	モニターのサイズ	显示器大小
+options.pick.cancel	취소	Cancel	キャンセル	取消
 options.language	언어	Language	言語	语言
 options.back	돌아가기	Back	戻る	返回
 options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默认
@@ -90,7 +93,7 @@ options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new k
 options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
 menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved day yet. Start a new game	セーブデータがありません。はじめから遊んでください	暂无存档，请开始新游戏
-options.resolution_note	전체 화면은 어떤 해상도든 화면을 꽉 채워요. 테두리 없는 창에서 더 작은 크기를 고르면 창 모드로 바뀌어요	Fullscreen always fills the screen. Picking a smaller size in Borderless switches to Windowed	フルスクリーンはどの解像度でも画面いっぱいに表示します。ボーダーレスで小さいサイズを選ぶとウィンドウに切り替わります	全屏模式下任何分辨率都会铺满屏幕。在无边框窗口中选择更小的尺寸会切换为窗口模式
+options.resolution_note	전체 화면은 어떤 해상도든 화면을 꽉 채워요. 테두리 없는 창에서 더 작은 크기를 고르면 창 모드로 바뀌어요	Fullscreen always fills the screen. Picking a smaller size in Borderless switches to Windowed	フルスクリーンは常に画面いっぱいに表示します。ボーダーレスで小さいサイズを選ぶとウィンドウになります	全屏模式下任何分辨率都会铺满屏幕。在无边框窗口中选择更小的尺寸会切换为窗口模式
 options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽. 꾹 누르면 빨리 바뀌어요	Adjust if notes always feel early or late. Use + if you tend to press late. Hold to change faster	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ。長押しで速く変わります	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调。长按可快速调整
 options.audio_offset.apply	적용	Apply	適用	应用
 options.audio_offset.keep	바꾸지 않기	Keep current	変更しない	不更改
@@ -1205,6 +1208,11 @@ story.next	다음	Next	次へ	下一页
 story.begin	시작하기	Begin	はじめる	开始
 story.continue	이어서 하기	Keep playing	つづける	继续游戏
 story.skip	꾹 눌러 건너뛰기	Hold to skip	長押しでスキップ	按住跳过
+film.skip.ahead	이 뒤에 노래 영상이 나와요	A song video is coming up	このあと歌のムービーが始まります	马上就有歌曲影像
+film.skip.left	노래 영상이 아직 남아 있어요	The song video isn't over yet	歌のムービーはまだ続きます	歌曲影像还没放完
+film.skip.body	지금 건너뛰면 노래와 영상도 함께 넘어가요.\n나중에 이야기 수첩에서 다시 볼 수 있어요.	Skipping now also skips the song and its video.\nYou can watch it later from the Story Journal.	いまスキップすると、歌とムービーも飛ばされます。\nあとで「おはなし手帳」から見られます。	现在跳过，歌曲和影像也会一起跳过。\n之后可以在故事手册里重看。
+film.skip.stay	이어서 보기	Keep watching	つづきを見る	继续观看
+film.skip.leave	건너뛰기	Skip	スキップ	跳过
 story.intro.0	아주 옛날, 세상은 한 곡의 자장가로 잠들고 깨어났어요.\n사람들은 그 노래를 "첫 자장가"라고 불렀어요.	Long ago, the world fell asleep and awoke to a single lullaby.\nPeople called it "the First Lullaby."	むかしむかし、世界はひとつの子守歌で眠り、目覚めていました。\n人々はその歌を「はじまりの子守歌」と呼びました。	很久以前，世界随着一首摇篮曲入睡、醒来。\n人们称它为“最初的摇篮曲”。
 story.intro.1	노래의 조각들은 숲과 샘, 늪과 동굴에 스며들어 모습을 얻었어요.\n그들이 바로 라비예요.\n사람들은 라비에게 연주를 들려주며 함께 살았어요.	Pieces of the song seeped into forests, springs, swamps and caves, and took shape.\nThese were the Labi.\nPeople lived beside them and played music for them.	歌のかけらは森や泉、沼や洞窟にしみこみ、姿を得ました。\nそれがラビです。\n人々はラビに演奏を聴かせ、ともに暮らしていました。	歌的碎片渗入森林、泉边、沼泽和洞窟，化成了形体。\n它们就是拉比。\n人们为拉比演奏，与它们一起生活。
 story.intro.2	그런데 언제부턴가 노래가 흩어지기 시작했어요.\n노래를 잃은 라비는 불안해져 사나워졌고, 사람들은 하나둘 마을을 떠났어요.\n라비의 노래를 기록하던 마을 연구소도 불이 꺼졌어요.	But one day the song began to scatter.\nLabi who lost their song grew uneasy and fierce, and one by one, people left the village.\nEven the little lab that recorded Labi songs went dark.	ところがいつからか、歌が散りはじめました。\n歌を失ったラビは不安になって荒ぶり、人々はひとり、またひとりと村を去りました。\nラビの歌を記録していた村の研究所も、明かりが消えました。	可不知从何时起，歌开始散落。\n失去歌声的拉比变得不安而凶猛，人们一个接一个离开了村子。\n记录拉比歌声的村研究所也熄了灯。

@@ -66,6 +66,14 @@ namespace BrambleSong.Story
             player.Play();
         }
 
+        /// <summary>그 자리에 멈춰 둔다(on) / 이어서 튼다(off). 건너뛸지 묻는 창이 떠 있는 동안 쓴다.</summary>
+        public void Hold(bool on)
+        {
+            if (!playing || player == null) return;
+            if (on) player.Pause();
+            else player.Play();
+        }
+
         /// <summary>매 프레임: 노래의 지금 위치(초)에 맞춘다. 노래가 기준이다.</summary>
         public void Follow(double songSeconds)
         {

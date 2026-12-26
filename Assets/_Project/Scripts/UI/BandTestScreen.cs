@@ -308,14 +308,18 @@ namespace BrambleSong.UI
             else if (index == RowKeys) keyPick = BandPickBoard.Wrap(keyPick + direction, BandChart.KeyPicks.Length);
             else if (index == RowLineup)
             {
-                lineup = BandPickBoard.Wrap(lineup + direction, Lineups.Length + 1); // 마지막 칸이 "직접 고르기"
-                if (lineup != CustomLineup) FillPreset();
-                RebuildLineup();
+                var labels = new string[Lineups.Length + 1]; // 마지막 줄이 "직접 고르기"
+                for (int i = 0; i < Lineups.Length; i++) labels[i] = LineupName(i);
+                labels[CustomLineup] = Loc.Get("dev.bandtest.custom");
+                UiAudio.Play(UiSfx.Open);
+                Root.Push(new ChoiceListScreen(new ChoiceListSetup { Title = Loc.Get("dev.bandtest.lineup"), Labels = labels, Current = lineup, Apply = PickLineup }));
+                return;
             }
             else if (index == RowSpeed)
             {
-                noteSpeed = BandNoteSpeed.Steps[BandPickBoard.Wrap(System.Array.IndexOf(BandNoteSpeed.Steps, noteSpeed) + direction, BandNoteSpeed.Steps.Length)];
-                board.SpeedName = noteSpeed + "%";
+                UiAudio.Play(UiSfx.Open);
+                Root.Push(ChoiceListScreen.ForNoteSpeed(noteSpeed, PickNoteSpeed));
+                return;
             }
             else if (index == RowAuto) autoPlay = !autoPlay;
             else if (index >= RowModFirst && index < board.RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
@@ -324,7 +328,23 @@ namespace BrambleSong.UI
             UiAudio.Play(UiSfx.Move);
         }
 
-        /// <summary>난이도·키 수는 누른 단추로 바로, ◀ ▶ 줄은 누른 화살표 쪽으로 바꾼다.</summary>
+        private void PickLineup(int index)
+        {
+            lineup = index;
+            if (lineup != CustomLineup) FillPreset();
+            RebuildLineup();
+            UiAudio.Play(UiSfx.Change);
+        }
+
+        private void PickNoteSpeed(int percent)
+        {
+            noteSpeed = percent;
+            board.SpeedName = noteSpeed + "%";
+            SavePicks();
+            UiAudio.Play(UiSfx.Change);
+        }
+
+        /// <summary>난이도·키 수는 누른 단추로 바로, 편성·노트 속도는 목록 창, ◀ ▶ 줄은 누른 화살표 쪽으로 바꾼다.</summary>
         protected override void OnMouseClick(int index, Vector2 logical)
         {
             if (index == RowDifficulty || index == RowKeys || index == RowLength)
