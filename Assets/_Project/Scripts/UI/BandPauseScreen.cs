@@ -1,9 +1,11 @@
-// 역할: 공연 중 Esc로 여는 멈춤 메뉴. 이어 하기 / 처음부터 다시 / 노트 속도 / 옵션 / 나가기.
+// 역할: 공연 중 Esc로 여는 멈춤 메뉴. 이어 하기 / 처음부터 다시 / 노트 속도 / 소리 지연 보정 / 박자 맞춰 보기 / 옵션 / 나가기.
+// 치다가 바로 손보고 싶은 두 가지(속도, 박자)는 옵션 안까지 들어가지 않게 첫 화면에 꺼내 둔다.
 // 붙이는 곳: 없음 (BandConcert가 멈출 때 띄운다). 마을 공연·연습·공연 테스트·우두머리전 2단계·폭풍 공연이 모두 이 메뉴를 쓴다.
 // 닫히기만 하면 공연이 스스로 박을 다시 세고 이어진다(BandConcert.Resume). 바꾼 옵션은 그때 적용된다.
 using BrambleSong.Controls;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
+using BrambleSong.Settings;
 using BrambleSong.Village;
 using UnityEngine;
 
@@ -11,14 +13,14 @@ namespace BrambleSong.UI
 {
     public sealed class BandPauseScreen : MenuScreen
     {
-        private const int Continue = 0, Restart = 1, Speed = 2, Options = 3, Leave = 4, Count = 5;
+        private const int Continue = 0, Restart = 1, Speed = 2, Offset = 3, Tune = 4, Options = 5, Leave = 6, Count = 7;
         private const int PanelWidth = 300, RowHeight = 26;
 
         private readonly BandConcert concert;
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private readonly string[] labels = new string[Count];
         private readonly UiRect[] rects = new UiRect[Count];
-        private string title, hint, speedText, restartNote, leaveNote;
+        private string title, hint, speedText, offsetText, offsetNote, restartNote, leaveNote;
         private string keyNav, keyConfirm, keyBack, actNav, actConfirm;
         private UiRect panel;
         private int hintHeight;
@@ -42,9 +44,13 @@ namespace BrambleSong.UI
             labels[Continue] = Loc.Get("band.pause.resume");
             labels[Restart] = Loc.Get("band.pause.restart");
             labels[Speed] = Loc.Get("band.guide.speed");
+            labels[Offset] = Loc.Get("options.audio_offset");
+            labels[Tune] = Loc.Get("options.audio_offset.test");
             labels[Options] = Loc.Get("menu.options");
             labels[Leave] = Loc.Get("band.pause.leave");
             speedText = "◀ " + concert.NoteSpeed + "% ▶";
+            offsetText = "◀ " + AudioOffsetPick.ValueText() + " ▶"; // 박자 맞춰 보기를 다녀오면 Refresh가 다시 불린다
+            offsetNote = Loc.Get("options.audio_offset.note");
             restartNote = Loc.Get("band.pause.restart_confirm");
             leaveNote = Loc.Get(concert.Practice || concert.BossMode ? "band.pause.leave_confirm" : "band.pause.leave_confirm_reward");
             keyNav = "↑↓ ←→";
@@ -77,11 +83,27 @@ namespace BrambleSong.UI
             }
         }
 
+        public override void Tick()
+        {
+            int before = GameSettings.Data.AudioOffsetMs;
+            AudioOffsetPick.TickMouseHold(); // 화살표를 마우스로 꾹 누르면 이어서 바뀐다
+            if (before != GameSettings.Data.AudioOffsetMs) Refresh();
+            base.Tick();
+        }
+
         protected override void OnCursorMoved() { confirm.Cancel(); }
 
         protected override void Step(int index, int direction)
         {
-            if (index != Speed || direction == 0) return;
+            if (direction == 0) return;
+            if (index == Offset)
+            {
+                if (!AudioOffsetPick.Step(direction)) { UiAudio.Play(UiSfx.Denied); return; }
+                UiAudio.Play(UiSfx.Move);
+                Refresh();
+                return;
+            }
+            if (index != Speed) return;
             if (!concert.StepNoteSpeed(direction)) { UiAudio.Play(UiSfx.Denied); return; }
             UiAudio.Play(UiSfx.Change);
             Refresh();
@@ -89,7 +111,8 @@ namespace BrambleSong.UI
 
         protected override void OnMouseClick(int index, Vector2 logical)
         {
-            if (index == Speed) Step(index, MenuDraw.ArrowClick(SpeedRect(), speedText, TextAnchor.MiddleRight, logical.x));
+            if (index == Speed) Step(index, MenuDraw.ArrowClick(ValueRect(Speed), speedText, TextAnchor.MiddleRight, logical.x));
+            else if (index == Offset) Step(index, MenuDraw.ArrowClick(ValueRect(Offset), offsetText, TextAnchor.MiddleRight, logical.x));
             else Activate(index);
         }
 
@@ -106,7 +129,12 @@ namespace BrambleSong.UI
                     concert.RestartFromMenu();
                     break;
                 case Speed:
+                case Offset:
                     Step(index, 1);
+                    break;
+                case Tune:
+                    UiAudio.Play(UiSfx.Confirm);
+                    Root.Push(new CalibrationScreen());
                     break;
                 case Options:
                     UiAudio.Play(UiSfx.Confirm);
@@ -128,9 +156,9 @@ namespace BrambleSong.UI
             return yes;
         }
 
-        private UiRect SpeedRect()
+        private UiRect ValueRect(int index)
         {
-            var r = rects[Speed];
+            var r = rects[index];
             return new UiRect(r.X, r.Y, r.W - 10, r.H);
         }
 
@@ -141,6 +169,8 @@ namespace BrambleSong.UI
                 case Continue: return UiIcon.Play;
                 case Restart: return UiIcon.New;
                 case Speed: return UiIcon.Note;
+                case Offset: return UiIcon.Sound;
+                case Tune: return UiIcon.Ring;
                 case Options: return UiIcon.Gear;
                 default: return UiIcon.Door;
             }
@@ -159,10 +189,12 @@ namespace BrambleSong.UI
                 if (i == Speed || i == Leave) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - 6, rects[i].W - 16);
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, true);
             }
-            MenuDraw.Text(SpeedRect(), speedText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
+            MenuDraw.Text(ValueRect(Speed), speedText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
+            MenuDraw.Text(ValueRect(Offset), offsetText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(Restart, now)) MenuDraw.SideNote(panel, rects[Restart], restartNote, MenuDraw.TextColor);
             else if (confirm.IsArmed(Leave, now)) MenuDraw.SideNote(panel, rects[Leave], leaveNote, MenuDraw.TextColor);
+            else if (Selected == Offset) MenuDraw.SideNote(panel, rects[Offset], offsetNote, MenuDraw.TextColor); // 어느 쪽으로 옮길지는 값만 봐서는 모른다
 
             var bar = MenuLayout.BottomBar(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight);
             MenuDraw.KeyStrip(bar);
