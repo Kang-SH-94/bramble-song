@@ -156,7 +156,7 @@ namespace BrambleSong
         }
 
         /// <summary>지금 토막을 더 받을 수 있는지(울리는 토막 뒤에 한 토막까지만 줄 선다, HabitatPhraseBook.AcceptsPhrase).</summary>
-        public bool CanQueuePhrase { get { return HabitatPhraseBook.AcceptsPhrase(busyUntil - Now, PhraseSeconds); } }
+        public bool CanQueuePhrase { get { return HabitatPhraseBook.AcceptsPhrase(busyUntil - Now, PhraseSeconds, SecondsPerBeat / 2); } }
 
         /// <summary>목동이 토막 하나를 분다. 다음 반 박(앞 토막이 아직 울리면 그 뒤)부터 소리가 난다.</summary>
         public void Play(PhraseKind kind, float gameTime)

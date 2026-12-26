@@ -514,8 +514,7 @@ namespace BrambleSong
             if (stoneTimer > 0) return;
             Stone = StoneState.Echo;
             StoneSinging = -1;
-            StoneIndex = 0;
-            ctrl.SayAt(Hud.Text("event.stone.your_turn", "이제 따라 불러요!"), StoneTop());
+            StoneIndex = 0; // "따라 불러요"는 위 가락 칸 제목이 알린다(말풍선까지 띄우면 같은 말이 겹친다)
         }
 
         /// <summary>목동이 토막을 불었을 때. 돌·무리가 받아들였으면 true(덤불 등 다른 대상에는 안 보낸다).</summary>
@@ -527,11 +526,32 @@ namespace BrambleSong
             return HerdPhrase(ctrl, save, random, kind);
         }
 
+        /// <summary>돌이 부르는 중이나 틀린 칸을 보여 주는 중인지(아직 따라 부를 차례가 아닌 때).</summary>
+        private bool StoneNotReady { get { return Stone == StoneState.Singing || (Stone == StoneState.Echo && StoneWrongIndex >= 0); } }
+
+        /// <summary>아직 차례가 아니어도 첫 가락을 맞게 눌렀으면 바로 대답으로 받는다. 이때 부르는 쪽이 남은 부름 소리를 멈춘다.</summary>
+        public bool AnswersEarly(PhraseKind kind)
+        {
+            return StoneLike && StoneNotReady && EchoAnswerRules.StartsAnswer(Plan.Phrase, kind);
+        }
+
         private bool StonePhrase(HabitatController ctrl, SaveData save, IRandom random, PhraseKind kind)
         {
-            if (Stone == StoneState.Singing) return true; // 듣는 중에는 덤불에도 안 보낸다(겹쳐 울리지 않게)
+            if (AnswersEarly(kind))
+            {
+                Stone = StoneState.Echo;
+                StoneSinging = -1;
+                StoneIndex = 0;
+                StoneWrongIndex = -1;
+            }
+            else if (StoneNotReady)
+            {
+                // 말없이 버리면 "눌러도 반응이 없다"로 느껴진다(사용자 지적). 덤불에도 안 보낸다(겹쳐 울리지 않게).
+                ctrl.PlayResult(PlayVerdict.Info, Stone == StoneState.Singing ? Hud.Text("play.echo_listen", "부르는 중이에요. 첫 키부터 따라 눌러요")
+                    : Hud.Text("play.echo_restart", "첫 키부터 다시 눌러요"), "stone");
+                return true;
+            }
             if (Stone != StoneState.Echo) return false;
-            if (StoneWrongIndex >= 0) return true; // 틀린 칸을 보여 주는 중에는 누름을 받지 않는다
             if (!HabitatEventRules.EchoMatches(Plan.Phrase, StoneIndex, kind))
             {
                 stoneMisses++;
@@ -544,7 +564,6 @@ namespace BrambleSong
                     return true;
                 }
                 // 틀리면 돌이 처음부터 다시 불러 준다(쉬운 쪽: 평화로운 분위기).
-                ctrl.SayAt(Text("event.meteor.again", "조금 달라요. 별자리 가락을 한 번 더 들려줘요.", "narae.hill.again", "조금 달라요. 나래가 한 번 더 불러요.", "event.stone.again", "조금 달라요. 돌이 한 번 더 불러 줘요."), StoneTop());
                 ctrl.PlayResult(PlayVerdict.Fail, Text("play.meteor_wrong", "별자리 가락: 가락이 달라요", "play.narae_wrong", "나래의 노래: 가락이 달라요", "play.stone_wrong", "노래하는 돌: 가락이 달라요"), "stone");
                 // 바로 다시 부르지 않고, 틀린 칸(빨강)과 내가 분 키를 잠깐 보여 준다(맞았는지 틀렸는지 모르겠다는 지적).
                 StoneWrongIndex = StoneIndex;
@@ -927,12 +946,12 @@ namespace BrambleSong
 
         // ---------- 글자 화면 ----------
 
-        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다. levelChip: 이번 프레임의 목동 레벨 칸(없으면 빈 칸).</summary>
-        public void DrawGui(HabitatController ctrl, GameRoot root, float s, Rect levelChip)
+        /// <summary>노래하는 돌 위에 부른 토막 순서(키 이름 칸)와 맞힌 수를 그린다. HabitatScreen.OnGUI가 부른다. levelChip: 이번 프레임의 목동 레벨 칸(없으면 빈 칸). avoid: 그린 칸을 적어 알림이 비키게 한다.</summary>
+        public void DrawGui(HabitatController ctrl, GameRoot root, float s, Rect levelChip, BubbleAvoidRules avoid)
         {
             if (Plan.Kind == HabitatEventKind.LostOne)
             {
-                DrawLostBubble(ctrl, root, s);
+                DrawLostBubble(ctrl, root, s, avoid);
                 DrawHomeMarker(ctrl, root, s);
                 return;
             }
@@ -955,6 +974,7 @@ namespace BrambleSong
             float top = PlayFeedbackRules.TopGuideY(area.y + StoneGuideTopGap * s, BrambleSong.Guide.TutorialDirector.HintBottomGui, 4 * s);
             top = PlayFeedbackRules.BelowTopLeftChip(top, area.center.x - w / 2, levelChip.xMax, levelChip.yMax, 4 * s);
             var box = new Rect(Mathf.Round(area.center.x - w / 2), Mathf.Round(top), w, h);
+            avoid.Reserve(box.x, box.y, box.width, box.height); // 알림 말풍선이 가락 칸을 덮지 않게
             Hud.Box(box, 0.8f);
             Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
             float x0 = box.x + (box.width - cellsW) / 2;
@@ -967,9 +987,9 @@ namespace BrambleSong
                 bool shown = Stone == StoneState.Echo || i <= StoneSinging;
                 Color c;
                 // 맞힌 칸은 초록, 틀린 칸은 빨강(그 칸에 내가 분 키를 보여 준다), 아직 안 친 칸은 어둡게.
-                if (wrong && i == StoneWrongIndex) c = new Color(0.86f, 0.36f, 0.32f);
-                else if (Stone == StoneState.Echo) c = i < StoneIndex ? new Color(0.48f, 0.82f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
-                else c = i == StoneSinging ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
+                if (wrong && i == StoneWrongIndex) c = StoneCellWrong;
+                else if (Stone == StoneState.Echo) c = i < StoneIndex ? StoneCellGood : StoneCellWaiting;
+                else c = i == StoneSinging ? StoneCellSinging : StoneCellWaiting;
                 // 다음에 불러야 할 칸은 밝은 테두리로 짚어 준다.
                 if (!wrong && Stone == StoneState.Echo && i == StoneIndex) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
@@ -983,16 +1003,20 @@ namespace BrambleSong
 
         /// <summary>돌 가락 칸 위 끝과 화면 위의 간격(설계 픽셀). 왼쪽 위 서식지 이름 칸과 같은 높이에서 시작한다.</summary>
         public const float StoneGuideTopGap = 8f;
+        // 따라 부르기 칸 색(돌 가락 칸과 합주 칸이 같이 쓴다): 맞힘·틀림·지금 부르는 칸·아직.
+        internal static readonly Color StoneCellGood = new Color(0.48f, 0.82f, 0.5f), StoneCellWrong = new Color(0.86f, 0.36f, 0.32f),
+            StoneCellSinging = new Color(0.95f, 0.85f, 0.5f), StoneCellWaiting = new Color(0.3f, 0.29f, 0.32f);
         // 밝은 칸 위 키 글씨 색(진한 밤색). 흰 글씨는 금빛·초록 칸에서 대비가 낮아 안 보였다.
         internal static readonly Color StoneKeyDark = new Color(0.16f, 0.12f, 0.1f);
 
         /// <summary>길 잃은 괴물이 울 때 머리 위 말풍선에 우는 가락의 키를 잠깐 띄운다(소리를 못 들어도 알 수 있게).</summary>
-        private void DrawLostBubble(HabitatController ctrl, GameRoot root, float s)
+        private void DrawLostBubble(HabitatController ctrl, GameRoot root, float s, BubbleAvoidRules avoid)
         {
             if (Lost != LostState.Waiting || ctrl.Elapsed - LostCriedAt > 2f) return;
             var p = root.View.WorldToGui(lostActor.transform.position + new Vector3(0, 1.5f, 0));
             float cell = 24 * s;
             var box = new Rect(p.x - cell / 2 - 4 * s, p.y - cell - 8 * s, cell + 8 * s, cell + 8 * s);
+            avoid.Reserve(box.x, box.y, box.width, box.height);
             Hud.Box(box, 0.75f);
             var r = new Rect(box.x + 4 * s, box.y + 4 * s, cell, cell);
             Hud.Fill(r, new Color(0.95f, 0.85f, 0.5f));

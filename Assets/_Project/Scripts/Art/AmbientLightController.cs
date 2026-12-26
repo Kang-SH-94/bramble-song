@@ -19,11 +19,16 @@ namespace BrambleSong.Art
         [NoAutoStaticsCleanup] // 빠른 Play: 아래 ResetStatics가 Play마다 직접 되돌린다
         private static int lastShownSlot = -1;
 
+        // 지금 화면 빛을 정하는 화면. 옛 화면이 늦게 지워지며 새 화면의 빛을 지우지 않게 한다(AmbientTintOwner 설명 참고).
+        [NoAutoStaticsCleanup] // 빠른 Play: 아래 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly AmbientTintOwner tintOwner = new AmbientTintOwner();
+
         // 빠른 Play(도메인 다시 읽기 끔)에서 지난 Play의 시간대가 남지 않게 한다
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             lastShownSlot = -1;
+            tintOwner.Clear();
         }
 
         private AmbientLight from;
@@ -49,6 +54,7 @@ namespace BrambleSong.Art
         public void SetTarget(TimeSlot time, Weather weather, HabitatId habitat, bool instant)
         {
             from = Current();
+            tintOwner.Claim(this);
             to = AmbientLightRules.For(time, weather, habitat);
             t = instant ? 1f : 0f;
             Apply(instant ? to : from);
@@ -60,6 +66,7 @@ namespace BrambleSong.Art
         /// </summary>
         public void EnterTime(TimeSlot time, Weather weather, HabitatId habitat)
         {
+            tintOwner.Claim(this);
             int previous = lastShownSlot;
             lastShownSlot = (int)time;
             if (!SkyArcRules.ShouldAnimate(previous, time))
@@ -86,8 +93,9 @@ namespace BrambleSong.Art
 
         private void OnDestroy()
         {
-            // 화면이 사라지면 다음 화면이 정할 때까지 원래 밝기로 둔다
-            LowResView.AmbientTint = Color.white;
+            // 화면이 사라지면 다음 화면이 정할 때까지 원래 밝기로 둔다.
+            // 새 화면이 이미 빛을 정했으면 건드리지 않는다: OnDestroy는 새 화면이 만들어진 뒤 그 프레임 끝에 불린다.
+            if (tintOwner.Release(this)) LowResView.AmbientTint = Color.white;
         }
 
         private AmbientLight Current()
@@ -101,6 +109,7 @@ namespace BrambleSong.Art
         private void Apply(AmbientLight a)
         {
             shown = a;
+            if (!tintOwner.Owns(this)) return; // 이미 다른 화면이 빛을 정한다
             // 색 × 세기를 그대로 곱한다. 세기는 규칙 코드가 최소값을 지켜 완전히 깜깜해지지 않는다
             float r = a.R * a.Intensity, g = a.G * a.Intensity, b = a.B * a.Intensity;
             StormSkyRules.Apply(ref r, ref g, ref b, stormDark, stormLight);

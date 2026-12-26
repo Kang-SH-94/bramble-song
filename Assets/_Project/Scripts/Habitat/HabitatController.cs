@@ -209,6 +209,13 @@ namespace BrambleSong
         public int DuetAnswered { get; private set; }
         /// <summary>동료가 부르는 동안(이 시각까지)은 대답을 받지 않는다.</summary>
         public float DuetListenUntil { get; private set; }
+        /// <summary>틀린 칸과 그때 누른 가락. 틀린 적이 없거나 다시 맞히기 시작했으면 -1(합주 칸이 빨갛게 보여 준다).</summary>
+        public int DuetWrongIndex { get; private set; } = -1;
+        public PhraseKind DuetWrongKind { get; private set; }
+        /// <summary>합주 칸 제목("가시여우를 따라 눌러요"). 합주를 시작할 때 한 번만 만든다.</summary>
+        public string DuetTitle { get; private set; }
+        // 동료가 토막마다 부르기 시작하는 시각(Elapsed). 합주 칸이 지금 부르는 칸을 밝힌다.
+        private readonly float[] duetAt = new float[4];
         /// <summary>오늘 이 서식지 덤불이 좋아하는 토막(첫 흔적이나 우연히 맞혀서 알게 된다).</summary>
         public PhraseKind BushFavorite { get; private set; }
 
@@ -652,6 +659,7 @@ namespace BrambleSong
             }
             float dt = UnityEngine.Time.deltaTime;
             Elapsed += dt;
+            if (DuetGate != null) Notices.Hold(dt); // 합주 중에는 다른 말풍선을 미뤄 두고(HabitatScreen), 끝나면 남은 시간만큼 이어서 보여 준다
             if (Player != null) Notices.Tick(Player.transform.position.x, Player.transform.position.y, Elapsed);
             for (int i = messages.Count - 1; i >= 0; i--)
                 if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
@@ -1100,6 +1108,7 @@ namespace BrambleSong
                 if (Tutorial.Flow.Data.Stage == TutorialStage.Probe) Tutorial.Report(TutorialSignal.ProbeEnded);
             }
             blowing = false; // 켜 둔 가락도 악기를 넣으면 끝난다(걷기 시작해도 넣는다)
+            if (DuetGate != null && Elapsed < DuetListenUntil) Sound.Silence(); // 합주를 그만두면 동료가 부르던 가락도 멈춘다
             targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;
             // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).
@@ -1150,7 +1159,12 @@ namespace BrambleSong
             int k = PlayInput.NotePressed;
             if (k < 0) return;
             // 이미 한 토막이 줄 서 있으면 받지 않는다(빨리 연타하면 끝없이 이어 울리던 버그).
-            if (!Sound.CanQueuePhrase) return;
+            if (!Sound.CanQueuePhrase)
+            {
+                // 말없이 버리면 "눌러도 반응이 없다"로 느껴진다(사용자 지적). 왜 안 받았는지 알린다.
+                PlayResult(PlayVerdict.Info, Hud.Text("play.wait_phrase", "앞 가락이 끝나면 눌러요"), "busy");
+                return;
+            }
             OnPhrase((PhraseKind)k);
         }
 
@@ -1221,14 +1235,20 @@ namespace BrambleSong
         private void OnPhrase(PhraseKind kind)
         {
             if (Call != null) Call.StopSong(); // 가락 키를 치면 부름 곡은 비키고 반주가 돌아온다
+            // 동료·돌이 부르는 중에 대답하면 남은 부름은 멈춘다(내 가락과 겹쳐 들리지 않게).
+            if (DuetGate != null ? Elapsed < DuetListenUntil : Events != null && Events.AnswersEarly(kind))
+            {
+                Sound.Silence();
+                DuetListenUntil = Elapsed;
+            }
             Sound.Play(kind, Elapsed);
             PlayLog.AddPhrase(kind, Elapsed);
             resultThisPhrase = false;
             autoLowerAt = -1; // 이어서 분 토막이 있으면 앞 토막의 "넣기 예약"은 취소한다
             bool duet = DuetGate != null;
-            if (Events != null && Events.StoneBusy)
+            if (duet || (Events != null && Events.StoneBusy))
             {
-                // 돌 가락을 따라 부르는 동안은 악보 곡 진행("바람의 노래 2/3")·곡 실패 줄을 띄우지 않는다.
+                // 합주·돌 가락을 따라 부르는 동안은 악보 곡 진행("바람의 노래 2/3")·곡 실패 줄을 띄우지 않는다.
                 // 돌 가락 칸과 다른 진행 글이 함께 떠서, 돌을 성공했는데 2/3처럼 보였다(사용자 지적).
                 SongWatch = null;
                 SongWatchProgress = 0;
@@ -1662,46 +1682,63 @@ namespace BrambleSong
             RaiseInstrument();
             DuetGate = gate;
             DuetCall = HabitatPhraseBook.CompanionCall(gate.Spot.Kind);
+            DuetWrongIndex = -1;
             CallDuet();
+            PlayJournal.Write("합주", gate.Spot.Kind + " 시작");
         }
 
-        /// <summary>동료가 몸짓과 함께 두 토막을 부른다. 다 부를 때까지는 대답을 받지 않는다.</summary>
+        /// <summary>
+        /// 동료가 몸짓과 함께 두 토막을 부른다. 부르는 중에도 대답을 받는다: 누를 키가 처음부터 칸에 보이는데
+        /// 다 부를 때까지(약 3.5초) 누른 키를 버려서, 맞게 눌러도 반응이 없었다(사용자 지적 12-26).
+        /// 안내는 합주 칸 하나로만 한다. 동료 머리 위 말풍선·결과 줄까지 띄우니 같은 말이 셋이라 서로 겹쳤다.
+        /// </summary>
         private void CallDuet()
         {
             DuetAnswered = 0;
             var helper = HabitatGates.HelperFor(DuetGate.Spot.Kind, Companions);
             double wait = 0;
-            for (int i = 0; i < DuetCall.Length; i++) wait = Sound.Voice(DuetCall[i], 1 + i * HabitatPhraseBook.PhraseBeats);
+            for (int i = 0; i < DuetCall.Length; i++) 
+            {
+                wait = Sound.Voice(DuetCall[i], 1 + i * HabitatPhraseBook.PhraseBeats);
+                if (i < duetAt.Length) duetAt[i] = Elapsed + (float)wait;
+            }
             DuetListenUntil = Elapsed + (float)(wait + Sound.PhraseSeconds * 0.75);
             if (helper != null)
             {
                 helper.Actor.FacingX = Mathf.Sign(Player.transform.position.x - helper.Actor.transform.position.x);
                 helper.Actor.PlayAction("attack", 0.4f);
-                SayAt(Hud.Format("gate.duet.call", "{0} 가락을 불러요. 같은 가락으로 대답해요!", HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가")), TopOf(helper.Actor));
+                DuetTitle = Hud.Format("gate.duet.follow", "{0} 따라 눌러요", HintText.J(HintText.MonsterName(helper.Spec.Id), "을", "를"));
+            }
+        }
+
+        /// <summary>합주에서 지금 동료가 부르는 칸. 안 부르는 중이면 -1.</summary>
+        public int DuetSinging
+        {
+            get
+            {
+                if (DuetCall == null || Elapsed >= DuetListenUntil) return -1;
+                int at = -1;
+                for (int i = 0; i < DuetCall.Length && i < duetAt.Length; i++) if (Elapsed >= duetAt[i]) at = i;
+                return at;
             }
         }
 
         private void DuetPhrase(PhraseKind kind)
         {
-            if (Elapsed < DuetListenUntil)
+            bool wrong;
+            int wrongAt = DuetAnswered;
+            DuetAnswered = EchoAnswerRules.Next(DuetCall, DuetAnswered, kind, out wrong);
+            PlayJournal.Write("합주", kind + (wrong ? " 틀림 " : " 맞음 ") + DuetAnswered + "/" + DuetCall.Length);
+            if (wrong)
             {
-                PlayResult(PlayVerdict.Info, Hud.Text("play.duet_wait", "합주: 동료가 부르는 중이에요"));
-                return; // 동료가 부르는 중
-            }
-            if (!HabitatPhraseBook.AnswerMatches(DuetCall, DuetAnswered, kind))
-            {
-                SayAt(Hud.Text("gate.duet.again", "조금 달라요. 동료가 한 번 더 불러 줘요."), TopOf(DuetGate.Renderer, DuetGate.Pos, 2f));
-                PlayResult(PlayVerdict.Fail, Hud.Text("play.duet_wrong", "합주: 가락이 달라요"), "duet");
+                DuetWrongIndex = wrongAt;
+                DuetWrongKind = kind;
+                AudioService.PlaySfx(SoundKeys.CalmMiss, 0.5f);
                 CallDuet();
                 return;
             }
-            DuetAnswered++;
-            if (DuetAnswered < DuetCall.Length)
-            {
-                PlayResult(PlayVerdict.Success, StepText("play.duet_step", "합주", DuetAnswered, DuetCall.Length), "duet");
-                return;
-            }
-            PlayResult(PlayVerdict.Success, Hud.Text("play.duet_ok", "합주: 성공!"), "duet");
+            DuetWrongIndex = -1;
+            if (DuetAnswered < DuetCall.Length) return; // 맞힌 칸이 초록으로 켜진다
             var gate = DuetGate;
             LowerInstrument();
             AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.7f);

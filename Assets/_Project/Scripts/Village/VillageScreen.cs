@@ -1108,6 +1108,7 @@ namespace BrambleSong.Village
                 {
                     // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 그 뒤 아침 소식 창(MorningReportWindow)을 띄운다.
                     cabinPanel.SleepStarted = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     if (cabinPanel.LastReport != null) morning.Open(cabinPanel.LastReport, ctx.Save);
                     else for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
@@ -1132,6 +1133,7 @@ namespace BrambleSong.Village
                 {
                     // 오두막의 "도감 보기": 오두막 창을 닫고 도감 창을 연다(두 창을 겹쳐 그리지 않는다).
                     cabinPanel.DexRequested = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     DexPanel.Open();
                 }
@@ -1241,7 +1243,7 @@ namespace BrambleSong.Village
         private void DrawHud(Rect view, float s)
         {
             // 날짜·멜·재료를 아이콘 칸으로 나눠 그린다 (VillageTopBar 한곳).
-            var bar = topBar.Draw(view, s, ctx.Save);
+            var bar = topBar.Draw(view, s, ctx.Save, SkySlot);
             // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
             var lv = ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
             // 다음 목표 한 줄: 목동 레벨 칸 바로 아래(할 일을 몰라 헤맨 소감, 12-20). 건물 창이 열려 있으면 창이 가리므로 숨긴다.
