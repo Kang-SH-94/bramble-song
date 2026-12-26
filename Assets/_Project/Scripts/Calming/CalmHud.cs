@@ -311,7 +311,7 @@ namespace BrambleSong
         {
             // 우두머리전 2단계를 기다리는 동안에도 같은 숲 장면이 이어진다
             if (BossSceneCast.IsWaitingConcert(c)) { BossSceneCast.DrawWaiting(c, area); return true; }
-            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); BossSceneCast.Close(); return false; }
+            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); BossSceneCast.Close(c); return false; }
             laneGesture = true; // 알림 줄 자리(MessageColumn)를 창이 열린 첫 프레임부터 새 화면 기준으로
             GestureCalmHud.UseSpecies(c.CalmSpec.Id);
             scene.DrawBack(c, area, s);
@@ -326,19 +326,19 @@ namespace BrambleSong
         {
             var ses = c.Session;
             double now = c.CalmNow;
-            var habitat = c as HabitatController;
-            bool boss = habitat != null && habitat.Boss != null;
+            var bossView = c as IBossView;
+            bool boss = bossView != null && bossView.Boss != null;
             scene.Panel.Draw(c, s);
             float u = scene.U, top = area.y + TamingSceneRules.SideTop * u, w = SideWidth * s;
             var left = new Rect(area.x + TamingSceneRules.SideMargin * u, top, w, SideHeight * s);
             var right = new Rect(area.xMax - TamingSceneRules.SideMargin * u - w, top, w, TastesHeight * s);
             if (boss)
             {
-                BossDuetHud.DrawBossCard(habitat, left, s);
-                BossDuetHud.DrawDuetCard(habitat, new Rect(left.x, left.yMax + 4 * s, w, BossDuetHud.DuetHeight * s), s, now);
+                BossDuetHud.DrawBossCard(bossView, left, s);
+                BossDuetHud.DrawDuetCard(bossView, new Rect(left.x, left.yMax + 4 * s, w, BossDuetHud.DuetHeight * s), s, now);
                 if (!BossSceneRules.Enabled)
                 {
-                    BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
+                    BossDuetHud.DrawStage(bossView, new Rect(right.x, top, w, BossStageHeight * s), s, now);
                     right.y = top + (BossStageHeight + 4) * s;
                 }
             }
@@ -394,7 +394,7 @@ namespace BrambleSong
             UpdateComboText(combo, harmony);
 
             // 흔적 우두머리 보스전이면 왼쪽 위는 우두머리 칸, 오른쪽 위는 무대, 왼쪽 아래에 동료 합주 칸(시안 승인 12-17).
-            var bossView = c as HabitatController;
+            var bossView = c as IBossView;
             var boss = bossView != null ? bossView.Boss : null;
             UpdateBpmText(ses, spec);
 

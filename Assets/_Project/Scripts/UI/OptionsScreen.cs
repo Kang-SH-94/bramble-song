@@ -19,7 +19,7 @@ namespace BrambleSong.UI
         private readonly string[] tabLabels = new string[TabCount];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
         private int tab;
-        private List<ScreenSize> windowSizes, fullscreenSizes;
+        private List<ScreenSize> windowSizes, fullscreenSizes, borderlessSizes;
         private string title, note, onText, offText, rebindPrompt, swapNote, pressAgain;
         private string keyNav, keyChange, keyTab, keyConfirm, keyBack, actNav, actChange, actTab, actConfirm, actBack;
         private OptionsLayout layout;
@@ -60,6 +60,7 @@ namespace BrambleSong.UI
             foreach (var r in Screen.resolutions) reported.Add(new ScreenSize(r.width, r.height));
             // 창 모드는 제목 줄·작업 표시줄 자리를 빼야 해서 전체 화면과 목록이 다르다
             windowSizes = ResolutionRules.ChoicesFor(WindowMode.Windowed, reported, GameSettings.MonitorSize);
+            borderlessSizes = ResolutionRules.ChoicesFor(WindowMode.Borderless, reported, GameSettings.MonitorSize);
             fullscreenSizes = ResolutionRules.ChoicesFor(WindowMode.Fullscreen, reported, GameSettings.MonitorSize);
         }
 
@@ -77,9 +78,7 @@ namespace BrambleSong.UI
                 LabelKey = "options.resolution",
                 Value = ResolutionText,
                 Step = StepResolution,
-                // 테두리 없는 창은 늘 모니터 크기라 해상도를 고를 수 없다.
-                Enabled = () => Data.WindowMode != WindowMode.Borderless,
-                DisabledNoteKey = "options.resolution_note",
+                NoteKey = "options.resolution_note",
             });
             list.Add(new OptionItem
             {
@@ -307,11 +306,12 @@ namespace BrambleSong.UI
 
         private void StepResolution(int d)
         {
-            var resolutions = Data.WindowMode == WindowMode.Windowed ? windowSizes : fullscreenSizes;
+            var resolutions = Data.WindowMode == WindowMode.Windowed ? windowSizes : Data.WindowMode == WindowMode.Borderless ? borderlessSizes : fullscreenSizes;
             var now = GameSettings.CurrentSize(Data);
             int i = ResolutionRules.IndexOf(resolutions, now.Width, now.Height);
             if (i < 0) i = resolutions.Count - 1;
             i = (i + d + resolutions.Count) % resolutions.Count;
+            Data.WindowMode = ResolutionRules.ModeFor(Data.WindowMode, resolutions[i], GameSettings.MonitorSize);
             Data.ResolutionWidth = resolutions[i].Width;
             Data.ResolutionHeight = resolutions[i].Height;
             Commit();

@@ -87,6 +87,7 @@ namespace BrambleSong.Tests
             { "habitat.bush_favorite", new[] { "2" } }, { "habitat.bush_favorite_hint", new[] { "2" } },
             { "milestone.instruments", new[] { "3" } }, // 피리·북·하프 세 가지
             { "boss.stage1", new[] { "1" } }, { "boss.stage2", new[] { "2" } },
+            { "dev.songtest.boss.first", new[] { "1" } }, { "dev.songtest.boss.concert", new[] { "2" } }, // 우두머리전 단계 이름
             { "boss.stage1_clear", new[] { "2" } }, { "boss.stage2_ready", new[] { "2" } }, { "boss.paused", new[] { "2" } },
         };
 

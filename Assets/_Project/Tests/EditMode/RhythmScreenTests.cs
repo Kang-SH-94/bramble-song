@@ -244,5 +244,24 @@ namespace BrambleSong.Tests
             Assert.Less(alpha, 1f);
             Assert.IsFalse(LateNoteRules.Passing(LateNoteRules.PassSeconds, 2, out p, out alpha));
         }
+
+        /// <summary>하모니 타임에 내리는 잎과 별, 옆에서 솟는 꽃이 노트를 가린 지적.</summary>
+        [Test]
+        public void HarmonyBitsNeverCoverTheNotes([Values(4, 6, 8)] int keys)
+        {
+            for (float progress = 0; progress <= 1.1f; progress += 0.05f)
+            {
+                float y = RhythmRoad.YAt(progress), half = RhythmRoad.HalfWidth(keys) * RhythmRoad.Scale(progress);
+                for (float x = -half; x <= half; x += 10) Assert.AreEqual(0, RhythmRoad.SideBitAlpha(keys, x, y, 0), "길 위 " + x + ", " + y);
+                Assert.AreEqual(0, RhythmRoad.SideBitAlpha(keys, half + 30, y, 30), "큰 조각의 끝도 길에 걸치면 안 된다");
+            }
+            for (float along = 0; along <= 1; along += 0.1f)
+                for (int side = 0; side < 2; side++)
+                {
+                    float x = RhythmRoad.SideFallX(keys, 960, side, along);
+                    Assert.That(x, Is.InRange(0f, 1920f));
+                    Assert.AreEqual(1, RhythmRoad.SideBitAlpha(keys, x - 960, RhythmRoad.JudgeY, 0), 0.001f, "양옆에서는 온전히 보인다");
+                }
+        }
     }
 }
