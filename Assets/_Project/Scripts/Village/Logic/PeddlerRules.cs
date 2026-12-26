@@ -56,6 +56,29 @@ namespace BrambleSong.Logic
             return day >= VisitEvery && day % VisitEvery == 0;
         }
 
+        /// <summary>오늘 온 상인을 이미 만났는지(장터 창을 열어 봤는지).</summary>
+        public static bool VisitedToday(SaveData save)
+        {
+            return IsHere(save.Day) && save.PeddlerVisitDay == save.Day;
+        }
+
+        /// <summary>
+        /// "상인이 왔어요"라고 알릴지(장터 이름표, 우체부 소소의 귀띔). 온 날이고 아직 안 만났을 때만.
+        /// 왜: 이미 들러 본 뒤에도 이름표가 하루 내내 남아 있다는 지적(12-26). 날짜로 적어 다음에 오면 저절로 다시 뜬다.
+        /// </summary>
+        public static bool ShouldAnnounce(SaveData save)
+        {
+            return IsHere(save.Day) && !VisitedToday(save);
+        }
+
+        /// <summary>장터 창을 열었을 때 부른다. 새로 적었으면 true(저장할 때). 상인이 없는 날은 적지 않는다.</summary>
+        public static bool MarkVisited(SaveData save)
+        {
+            if (!ShouldAnnounce(save)) return false;
+            save.PeddlerVisitDay = save.Day;
+            return true;
+        }
+
         /// <summary>다음에 오는 날(오늘 와 있으면 오늘).</summary>
         public static int NextVisit(int day)
         {

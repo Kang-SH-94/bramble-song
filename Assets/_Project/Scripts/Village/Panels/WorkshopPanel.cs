@@ -1,4 +1,4 @@
-// 역할: 악기 공방 창. 악기 만들기(공방 단계: 북 1, 하프 2), 악기 다듬기(키 4 → 6 → 8, 목동 레벨),
+// 역할: 악기 공방 창. 악기 만들기(공방 단계: 하프 1, 북 2), 악기 다듬기(키 4 → 6 → 8, 목동 레벨),
 //       소리 버전 고르기(나무·전자·신시사이저, 공방 단계로 열림, InstrumentVersionRules), 악보 만들기(SongSection), 공방 짓기·레벨 올리기.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 공방 문 앞(또는 빈 터)에서 E를 누르면 연다.
 using BrambleSong.Audio;
@@ -90,7 +90,7 @@ namespace BrambleSong.Village
                 icons[k] = InstrumentIcon(inst, owned[k] ? currentVersion[k] : 1);
                 if (!owned[k])
                 {
-                    // 악기는 공방 단계로 연다(북 1, 하프 2). 사용자 결정 12-17.
+                    // 악기는 공방 단계로 연다(하프 1, 북 2). 사용자 결정 12-17.
                     descs[k] = VillageText.Format("village.workshop.needs_level", "공방 {0}레벨에서 만들어요", BuildingRules.WorkshopLevelFor(inst));
                     checks[k] = VillageRules.CheckCraft(save, inst);
                     costs[k].Set(BuildingRules.InstrumentCost(inst), save);

@@ -11,6 +11,7 @@ namespace BrambleSong.Logic
         RanchFull = 1,     // 목장이 가득 차 새 라비를 데려올 자리가 없다
         UnlockHabitat = 2, // 다음 서식지를 열 조건 하나(Habitat, Cond)
         MeetLabi = 3,      // 열린 서식지에서 새 라비를 만나기(FriendCount = 지금 친구 종 수)
+        RanchFullMax = 4,  // 목장이 가득 찼고 목장도 최고 레벨이다(레벨을 올리라고 하지 않는다)
     }
 
     public struct NextGoal
@@ -40,7 +41,7 @@ namespace BrambleSong.Logic
             if (!Enabled || save == null || tutorialRunning) return g;
             if (!VillageRules.HasRanchRoom(save))
             {
-                g.Kind = NextGoalKind.RanchFull;
+                g.Kind = save.LevelOf(BuildingId.Ranch) >= BuildingRules.MaxLevel ? NextGoalKind.RanchFullMax : NextGoalKind.RanchFull;
                 return g;
             }
             if (HabitatUnlockRules.Enabled && HabitatUnlockRules.Mode(save) != HabitatUnlockMode.None)
@@ -61,8 +62,10 @@ namespace BrambleSong.Logic
                     break; // 조건을 다 채웠는데 아직 안 열렸으면(앞 곳 대기) 다음 서식지는 보지 않는다
                 }
             }
+            int friends = HabitatUnlockRules.FriendSpecies(save);
+            if (friends >= MonsterCatalog.All.Count) return g; // 모두 친구가 됐으면 "새 라비를 만나요"라고 하지 않는다
             g.Kind = NextGoalKind.MeetLabi;
-            g.FriendCount = HabitatUnlockRules.FriendSpecies(save);
+            g.FriendCount = friends;
             return g;
         }
     }

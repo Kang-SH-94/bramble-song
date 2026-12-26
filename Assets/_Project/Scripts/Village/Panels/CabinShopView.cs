@@ -143,7 +143,7 @@ namespace BrambleSong.Village
             }
             GladeGui.Big(l.SlotHead, heads[3], 14, UiSkin.AccentOnDark, TextAnchor.MiddleCenter);
             // 악기를 상점에서 찾는 사람이 많아(테스트 지적) 어디로 가야 하는지 쪽지로 붙여 둔다
-            GladeGui.WrappedNote(l.InstrumentNote.X, l.InstrumentNote.Y, l.InstrumentNote.W, noteText, 0);
+            if (noteText != null) GladeGui.WrappedNote(l.InstrumentNote.X, l.InstrumentNote.Y, l.InstrumentNote.W, noteText, 0); // 악기를 다 가졌으면 안내가 없다
         }
 
         private void DrawItem(CabinShopLayout l, int i)

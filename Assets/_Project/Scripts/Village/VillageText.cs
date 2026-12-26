@@ -28,10 +28,10 @@ namespace BrambleSong.Village
             }
         }
 
-        /// <summary>레벨별 효과 한 줄. 숫자는 BuildingRules에서 꺼내 넣어 표와 어긋나지 않게 한다.</summary>
-        public static string Effect(BuildingId b, int level)
+        /// <summary>레벨별 효과 한 줄. 숫자는 BuildingRules에서 꺼내 넣어 표와 어긋나지 않게 한다. 이미 만든 악기는 말하지 않는다.</summary>
+        public static string Effect(BuildingId b, int level, SaveData save)
         {
-            string key = VillageRules.EffectKey(b, level);
+            string key = VillageRules.EffectKey(b, level, save);
             if (level <= 0) return Get("building.effect.none", "아직 짓지 않았어요");
             switch (b)
             {
@@ -39,7 +39,7 @@ namespace BrambleSong.Village
                     return Format(key, level == 1 ? "라비 {0}마리, 건초·꽃밭 구역" : level == 2 ? "라비 {0}마리, 물·그늘 구역 열림" : "라비 {0}마리, 바위·등불 구역 열림",
                         BuildingRules.RanchCapacity(level));
                 case BuildingId.Workshop:
-                    return Get(key, level == 1 ? "북을 만들 수 있어요" : level == 2 ? "하프를 만들 수 있어요" : "신시사이저 소리 열림");
+                    return Get(key, level == 1 ? "나무 악기 소리" : level == 2 ? "전자 악기 소리 열림" : "신시사이저 소리 열림");
                 case BuildingId.Nursery:
                     return Format(key, level == 1 ? "같은 종 두 마리로 알을 얻어요" : "루미가 나올 확률 +{0}%",
                         UnityEngine.Mathf.RoundToInt((float)(BuildingRules.VariantBonus(level) * 100)));

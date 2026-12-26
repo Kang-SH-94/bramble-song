@@ -209,6 +209,8 @@ namespace BrambleSong.Logic
         public List<int> PeddlerSold = new List<int>();
         /// <summary>"상인이 왔어요" 알림을 띄운 날. 하루에 한 번만 알린다.</summary>
         public int PeddlerGreetDay;
+        /// <summary>상인의 물건을 마지막으로 본 날(장터 창을 연 날). 오늘이면 "상인이 왔어요" 이름표를 띄우지 않는다. 덧붙임 칸: 옛 저장에는 0.</summary>
+        public int PeddlerVisitDay;
         /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
         public List<int> ClaimedMilestones = new List<int>();
         /// <summary>실타래: 수집 기록으로만 모으는 꾸밈 재화(WardrobeRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 0.</summary>

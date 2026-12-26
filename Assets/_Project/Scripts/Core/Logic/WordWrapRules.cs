@@ -27,14 +27,25 @@ namespace BrambleSong.Core.Logic
                 string tryLine = line.Length == 0 ? w : line + " " + w;
                 if (line.Length > 0 && measure(tryLine) > maxWidth)
                 {
-                    sb.Append(line).Append('\n');
-                    line = w;
+                    AppendRow(sb, line);
+                    line = IsDot(w) ? "" : w;
                 }
                 else line = tryLine;
             }
             sb.Append(line);
             return sb.ToString();
         }
+
+        /// <summary>
+        /// 꺾인 줄 하나를 붙인다. 줄 끝에 걸린 가운데 점은 뺀다: 점은 한 줄 안에서 두 말을 나누는 표시라,
+        /// 줄이 바뀌면 할 일이 없고 끝에 덩그러니 남아 이상해 보인다(구역 이동 안내 지적). 다음 줄 맨 앞에 올 점도 같은 까닭으로 뺀다(IsDot).
+        /// </summary>
+        private static void AppendRow(StringBuilder sb, string row)
+        {
+            sb.Append(row.TrimEnd(' ', '·', '・')).Append('\n');
+        }
+
+        private static bool IsDot(string piece) { return piece == "·" || piece == "・"; }
 
         // 줄 맨 앞에 오면 안 되는 글자(닫는 괄호·마침표·작은 가나·장음). 일본어·중국어 줄바꿈 금칙.
         private const string NoLineStart = "、。，．・：；？！ー…‥）〕］｝〉》」』】〙〗〟’”ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々〻,.!?:;)]}%";
@@ -110,8 +121,8 @@ namespace BrambleSong.Core.Logic
                 string tryRow = row.Length == 0 ? pieces[i] : row + (spaceBefore[i] ? " " : "") + pieces[i];
                 if (row.Length > 0 && measure(tryRow) > maxWidth)
                 {
-                    sb.Append(row).Append('\n');
-                    row = pieces[i];
+                    AppendRow(sb, row);
+                    row = IsDot(pieces[i]) ? "" : pieces[i];
                 }
                 else row = tryRow;
             }

@@ -117,6 +117,24 @@ namespace BrambleSong
         // 실제로 보일 때 알린다(안 보이는데 갑자기 설명이 뜨면 안 된다는 사용자 요청).
         private bool herdAnnounced;
         private float herdPause; // 가락을 듣고 멈춰 서서 바라보는 남은 시간
+        private const float HerdWaitSeconds = 2.5f; // 토막이 끝난 뒤 다음 가락을 기다려 주는 시간
+        private const float HerdDanceSeconds = 7f; // 하트가 다 차면 곁에 와서 춤추는 시간
+        private readonly bool[] herdHeard = new bool[4]; // 이미 들려준 토막(키 칸을 가라앉힌다)
+        private readonly HerdReaction herdReaction = new HerdReaction();
+        /// <summary>무리가 이 가락을 이미 들었는지(키 칸을 회색으로).</summary>
+        public bool HerdHeard(PhraseKind kind) { return (int)kind < herdHeard.Length && herdHeard[(int)kind]; }
+        /// <summary>들려줘서 알아낸, 무리가 좋아하는 가락인지(키 칸에 금빛 표시).</summary>
+        public bool HerdFavoriteFound(PhraseKind kind) { return kind == Plan.HerdFavorite && HerdHeard(kind); }
+        /// <summary>무리에게 가락이 들리는 거리인지.</summary>
+        public bool HerdListening(Vector2 player) { return LurableHerdDistance(player) <= HabitatEventRules.LureRange; }
+
+        /// <summary>무리 머리 위 하트 칸과 표시. HabitatScreen이 알림 말풍선보다 먼저 부른다(말풍선이 비키게).</summary>
+        public void DrawHerd(HabitatController ctrl, GameRoot root, float s, BubbleAvoidRules avoid)
+        {
+            if (!herdSpawned || herdGone) return;
+            bool meter = herdLured ? herdPause > 0 : HerdLurable && (HerdCharm > 0 || ctrl.Sound != null && ctrl.Sound.Raised) && HerdListening(ctrl.Player.transform.position);
+            herdReaction.Draw(ctrl, root, herd, meter ? HerdCharm : -1, s, avoid);
+        }
         // 꾄 뒤 덤불에 숨은 한 마리(무리 목록 번호). -1이면 없음. 그 괴물은 다시 걷지 않는다.
         private int stragglerIndex = -1;
         private Vector2 lastPlayer;
@@ -594,20 +612,28 @@ namespace BrambleSong
             if (!HerdLurable) return false;
             Vector2 player = ctrl.Player.transform.position;
             if (NearestHerd(player) > HabitatEventRules.LureRange) return false;
-            HerdCharm += HabitatEventRules.LureGain(Plan, kind);
-            herdPause = 2.5f; // 멈춰 서서 귀를 기울인다
+            bool favorite = kind == Plan.HerdFavorite;
+            int gain = HabitatEventRules.HerdGain(Plan, kind, herdHeard[(int)kind]);
+            herdHeard[(int)kind] = true;
+            HerdCharm = Mathf.Min(HabitatEventRules.LureNeeded, HerdCharm + gain);
+            // 멈춰 서서 귀를 기울인다. 하트를 보고 다음 키를 고를 틈까지 기다려 준다.
+            herdPause = (float)ctrl.Sound.PhraseSeconds + HerdWaitSeconds;
             foreach (var a in herd)
                 if (a.gameObject.activeSelf) a.FacingX = Mathf.Sign(player.x - a.transform.position.x);
             if (HerdCharm < HabitatEventRules.LureNeeded)
             {
-                if (kind == Plan.HerdFavorite) ctrl.SayAt(Hud.Text("event.herd.likes", "무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요."), HerdTop(ctrl));
-                ctrl.PlayResult(PlayVerdict.Success, kind == Plan.HerdFavorite
-                    ? Hud.Text("play.herd_fav", "무리: 좋아하는 가락이에요!")
-                    : Hud.Text("play.herd", "무리: 귀를 기울여요"));
+                // 하트가 몇 칸 찼는지 늘 같이 적는다. "귀를 기울여요"만 뜨니 되고 있는지, 몇 번 남았는지 몰랐다(사용자 지적 12-26).
+                herdReaction.Hear(ctrl, Plan.HerdSpecies, gain == 0 ? HerdMood.Puzzled : favorite ? HerdMood.Loves : HerdMood.Listens);
+                ctrl.PlayResult(gain == 0 ? PlayVerdict.Info : PlayVerdict.Success, gain == 0
+                    ? Hud.Text("play.herd_again", "이미 들려준 가락이에요. 다른 키를 눌러 봐요")
+                    : favorite
+                    ? Hud.Format("play.herd_fav", "무리가 좋아하는 가락이에요! 하트 {0}/{1}", HerdCharm, HabitatEventRules.LureNeeded)
+                    : Hud.Format("play.herd", "무리가 귀를 기울여요. 하트 {0}/{1}", HerdCharm, HabitatEventRules.LureNeeded), "herd");
                 return true;
             }
             herdLured = true;
-            herdPause = 4f;
+            herdPause = HerdDanceSeconds;
+            herdReaction.Hear(ctrl, Plan.HerdSpecies, HerdMood.Dances);
             AudioService.PlaySfx(SoundKeys.Clue);
             var r = HabitatEventRules.HerdReward(save, Plan.HerdSpecies);
             var spec = MonsterCatalog.Get(Plan.HerdSpecies);
@@ -623,7 +649,7 @@ namespace BrambleSong
                 ctrl.SayAt(Hud.Format("event.herd.lured_coins", "무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔아 멜 +{0}", r.Coins), HerdTop(ctrl));
                 ctrl.Gains.Add(Hud.Format("gain.mel", "멜 +{0}", r.Coins), center.x, center.y, ctrl.Elapsed);
             }
-            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.herd_ok", "무리: 성공, 가까이 왔어요!"));
+            ctrl.PlayResult(PlayVerdict.Success, Hud.Text("play.herd_ok", "무리: 성공, 가까이 왔어요!"), "herd");
             ctrl.NoteEventReward(r);
             PlayJournal.Write("무리", Plan.HerdSpecies + " 꾐: " + (r.LearnedInstrument ? "좋아하는 악기 알아냄" : "멜 +" + r.Coins));
             // 가끔 덤: 한 마리가 남아 숨기(길들일 기회), 숨은 라비 자리 알려 주기(사용자: 랜덤하게).
@@ -736,6 +762,20 @@ namespace BrambleSong
             return HerdCenter(ctrl.Player.transform.position) + new Vector2(0, 2.8f);
         }
 
+        private const float HerdSpacing = 0.9f; // 목동 곁에 모일 때 서로 떨어지는 거리(타일)
+
+        /// <summary>next로 가면 다른 라비에게 더 바짝 붙는지. 이미 가까운 사이라도 멀어지는 걸음은 막지 않는다.</summary>
+        private bool HerdCrowds(Actor self, Vector2 next, Vector2 now)
+        {
+            foreach (var o in herd)
+            {
+                if (o == self || !o.gameObject.activeSelf) continue;
+                float d = Vector2.Distance(o.transform.position, next);
+                if (d < HerdSpacing && d < Vector2.Distance(o.transform.position, now)) return true;
+            }
+            return false;
+        }
+
         /// <summary>보이는 무리 가운데 자리(없으면 목동 자리). 얻은 것 글을 여기 띄운다.</summary>
         private Vector2 HerdCenter(Vector2 fallback)
         {
@@ -795,6 +835,7 @@ namespace BrambleSong
             }
             Vector2 player = ctrl.Player.transform.position;
             // 가락을 들은 무리는 잠깐 멈춰 목동 쪽을 본다. 꾀인 뒤에는 목동 곁으로 조금 다가온다.
+            herdReaction.Tick(ctrl, herd);
             if (herdPause > 0)
             {
                 herdPause -= dt;
@@ -807,7 +848,8 @@ namespace BrambleSong
                     {
                         var next = Vector2.MoveTowards(pos, player, 1.4f * dt);
                         // 막힌 칸으로는 들어가지 않는다(무리도 같은 땅 규칙, 작업 규칙 10번).
-                        if (!ctrl.Blocked(next)) a.transform.position = next;
+                        // 먼저 간 라비와 겹쳐 서지 않는다(한 덩어리로 보인다).
+                        if (!ctrl.Blocked(next) && !HerdCrowds(a, next, pos)) a.transform.position = next;
                         else approach = false;
                     }
                     a.Moving = approach;
@@ -884,7 +926,7 @@ namespace BrambleSong
         private void AnnounceHerd(HabitatController ctrl)
         {
             herdAnnounced = true;
-            ctrl.SayAt(Hud.Format("event.herd.appear", "{0} 무리가 서식지를 가로질러 가요. 살금살금 다가가 가락으로 꾀어 볼까요?", HintText.MonsterName(Plan.HerdSpecies)), HerdTop(ctrl));
+            ctrl.SayAt(Hud.Format("event.herd.appear", "{0} 무리가 지나가요. 살금살금 다가가 가락으로 하트 네 칸을 채워 봐요", HintText.MonsterName(Plan.HerdSpecies)), HerdTop(ctrl));
             // 받는 곳: TutorialFlow.OnSignal(HerdSeen) → 한 번 카드 "tutorial.once.herd".
             BrambleSong.Guide.Tutorial.Report(TutorialSignal.HerdSeen);
         }

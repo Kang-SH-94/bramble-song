@@ -186,5 +186,17 @@ namespace BrambleSong.Tests
             Assert.IsTrue(SaveMigrator.Migrate(s));
             Assert.IsNotNull(s.HeardNeighborStories);
         }
+
+        [Test]
+        public void DaonDoesNotAskForSerenadeAfterItWasPlayed()
+        {
+            var s = new SaveData { Day = 4 };
+            s.Ranch.Add(new MonsterInstance { Id = 1, SpeciesId = "carp" });
+            s.SerenadeDay = 4;
+            for (int talk = 0; talk < 4; talk++)
+                Assert.AreNotEqual("neighbor.daon.likes", NeighborRules.Line(s, NeighborId.Daon, talk).Key, "오늘 연주했는데 또 권하지 않는다");
+            s.Day = 5;
+            Assert.AreEqual("neighbor.daon.likes", NeighborRules.Line(s, NeighborId.Daon, 0).Key, "다음 날에는 다시 권한다");
+        }
     }
 }

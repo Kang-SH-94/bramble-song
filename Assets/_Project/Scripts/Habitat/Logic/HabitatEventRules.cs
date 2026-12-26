@@ -93,6 +93,15 @@ namespace BrambleSong.Logic
             return kind == plan.HerdFavorite ? 2 : 1;
         }
 
+        /// <summary>
+        /// 무리에게 토막 하나를 들려줬을 때 실제로 차는 하트 수. 이미 들려준 토막은 0, 좋아하는 토막은 되풀이해도 2.
+        /// 왜: 같은 키만 눌러도 되면 키가 넷일 까닭이 없다(사용자 지적). 네 토막을 하나씩 들려주면 좋아하는 토막을 몰라도 꼭 찬다.
+        /// </summary>
+        public static int HerdGain(HabitatEventPlan plan, PhraseKind kind, bool heardBefore)
+        {
+            return heardBefore && kind != plan.HerdFavorite ? 0 : LureGain(plan, kind);
+        }
+
         /// <summary>그 자리 한 칸을 막는 사건인지(땅에 박힌 돌, 서 있는 사람). 화면(HabitatEvents)과 통행 검사가 같은 표를 쓴다.</summary>
         public static bool BlocksCell(HabitatEventKind kind)
         {
