@@ -3,6 +3,7 @@
 // 판정 폭은 공연만의 값이다(PerfectWindow·GoodWindow). 테이밍(CalmSession)보다 좁다: 넓으면 아무 때나 눌러도 다 맞았다.
 // 홀드: 머리를 맞힌 뒤 끝(끝 1/4박 전부터)까지 누르고 있으면 꼬리도 맞힘. 일찍 떼면 꼬리 놓침(콤보 끊김).
 // 칠 노트가 없는 길을 누르면(헛누름) 놓침으로 알리고 콤보를 끊고 점수를 깎는다: 벌점이 없으면 모든 키를 막 눌러도 다 성공했다.
+//   옆 길을 잘못 눌러 놓친 것은 놓침 하나로 합친다. 쉬움은 판정 폭이 더 넉넉하다(EasyPerfectWindow·EasyGoodWindow).
 //   봐주는 때: 노트가 화면에 없을 때(시작 전·간주), 맞힌 직후 한 번 더 닿은 키, 놓친 노트·끊긴 홀드를 늦게 누른 키(이미 놓침으로 셌다).
 // 잘못 누른 키가 노트를 일찍(완벽 폭보다 앞에서) 먹었으면, 제때 다시 누른 키를 무시하지 않고 그 노트의 누름으로 받아 준다(점수·콤보는 처음 판정 그대로).
 using System.Collections.Generic;
@@ -23,6 +24,8 @@ namespace BrambleSong.Logic
         public const double GoodWeight = 0.6;
         /// <summary>완벽·좋아요로 치는 폭(초, 앞뒤 각각). 예전엔 테이밍과 같은 0.06·0.13이었다.</summary>
         public const double PerfectWindow = 0.055, GoodWindow = 0.10;
+        /// <summary>쉬움만 쓰는 넉넉한 폭(12-27 사용자). 가상으로 쳐 보니 처음 하는 사람(±55ms)이 쉬움에서도 늘 C였다. 막 누르기는 이 폭에서도 C다(BandMashTests).</summary>
+        public const double EasyPerfectWindow = 0.075, EasyGoodWindow = 0.13;
         /// <summary>헛누름 한 번에 깎는 양(판정 한 칸 = 1). 노트마다 네 키를 한꺼번에 누르면 셋이 헛누름이라 점수가 남지 않는다.</summary>
         public const double EmptyPressCost = 0.5;
         /// <summary>앞으로 이 시간(초) 안에 칠 노트가 없으면 헛누름으로 치지 않는다(시작 전·간주). 보통 속도에서 노트가 화면에 보이는 시간과 같다. 노트 속도를 바꿔도 점수 규칙이 같게 고정한다.</summary>
@@ -48,6 +51,7 @@ namespace BrambleSong.Logic
         private readonly bool[] perfectHead; // 노트마다 머리를 완벽으로 맞혔는지(누르던 긴 노트를 되돌릴 때 어느 수에서 뺄지)
         private readonly double[] freeUntil; // 길마다 이때까지 헛누름 한 번을 봐준다(쓰면 지운다)
         private readonly int[] tooEarly;     // 길마다 너무 일찍 눌러 헛누름으로 센 노트 번호(-1 없음)
+        private readonly double[] emptyAt;   // 길마다 마지막 헛누름 시각(없거나 이미 놓침과 합쳤으면 아주 먼 과거)
         private int firstOpen; // 판정이 남은 첫 노트(앞쪽은 건너뛰어 매 프레임 훑는 양을 줄인다)
 
         public int Perfect { get; private set; }
@@ -80,12 +84,17 @@ namespace BrambleSong.Logic
         public bool Failed { get; private set; }
         public bool SuddenDeath { get; set; }
 
-        public BandPlaySession(List<BandChartNote> notes, double stepSeconds)
+        /// <summary>이 공연의 좋아요 폭(초). 난이도마다 다르니 화면은 상수 대신 이것을 읽는다.</summary>
+        public double GoodSeconds { get { return good; } }
+
+        public BandPlaySession(List<BandChartNote> notes, double stepSeconds) : this(notes, stepSeconds, BandDifficulty.Normal) { }
+
+        public BandPlaySession(List<BandChartNote> notes, double stepSeconds, BandDifficulty difficulty)
         {
             this.notes = notes;
             this.stepSeconds = stepSeconds;
-            perfect = PerfectWindow;
-            good = GoodWindow;
+            perfect = difficulty == BandDifficulty.Easy ? EasyPerfectWindow : PerfectWindow;
+            good = difficulty == BandDifficulty.Easy ? EasyGoodWindow : GoodWindow;
             holdGrace = stepSeconds * BandSongBook.StepsPerBeat * 0.25; // 1/4박
             state = new byte[notes.Count];
             perfectHead = new bool[notes.Count];
@@ -98,6 +107,8 @@ namespace BrambleSong.Logic
             looseHold = new int[8];
             freeUntil = new double[8];
             tooEarly = new int[8];
+            emptyAt = new double[8];
+            for (int i = 0; i < emptyAt.Length; i++) emptyAt[i] = double.MinValue;
             for (int i = 0; i < holdingNote.Length; i++) { holdingNote[i] = -1; earlyNote[i] = -1; looseHold[i] = -1; freeUntil[i] = double.MinValue; tooEarly[i] = -1; }
             Units = BandChart.JudgeUnits(notes);
             LastLane = -1;
@@ -159,6 +170,7 @@ namespace BrambleSong.Logic
             {
                 holdingNote[lane] = earlyNote[lane] = looseHold[lane] = tooEarly[lane] = -1;
                 holdDoneAt[lane] = double.MinValue;
+                emptyAt[lane] = double.MinValue; // 곡 시각이 뒤로 가므로 지난 헛누름을 뒤의 놓침과 합치지 않는다
             }
             while (firstOpen < notes.Count && state[firstOpen] == 2) firstOpen++;
             LastJudge = BandJudge.None;
@@ -277,6 +289,7 @@ namespace BrambleSong.Logic
                 return BandJudge.None;
             }
             EmptyPress++;
+            emptyAt[lane] = now;
             Combo = 0;
             LastJudge = BandJudge.Miss;
             LastLane = lane;
@@ -284,6 +297,23 @@ namespace BrambleSong.Logic
             tooEarly[lane] = NextWithin(lane, now, good + EarlySeconds);
             if (SuddenDeath) Failed = true;
             return BandJudge.Miss;
+        }
+
+        /// <summary>
+        /// 놓친 노트의 판정 폭 안에서 옆 길을 잘못 눌렀으면 그 헛누름 하나를 놓침과 합친다. 길을 헷갈린 한 번의 실수를 두 번 세지 않게.
+        /// 막 누르기는 노트를 맞히고 남는 키가 헛누름이라(놓침이 없음) 봐주지 않는다.
+        /// </summary>
+        private void MergeWrongLane(double noteTime)
+        {
+            for (int lane = 0; lane < emptyAt.Length; lane++)
+            {
+                if (System.Math.Abs(emptyAt[lane] - noteTime) > good) continue;
+                emptyAt[lane] = double.MinValue;
+                EmptyPress--;
+                // 이 헛누름이 그 길의 다음 노트를 너무 일찍 누른 것으로도 적혀 있으면 지운다(하나를 두 번 빼지 않게).
+                tooEarly[lane] = -1;
+                return;
+            }
         }
 
         /// <summary>누르는 중인 홀드가 있거나 곧(EmptyLookAhead) 칠 노트가 있는지. 노트가 안 보이는 때의 누름은 세지 않는다.</summary>
@@ -362,7 +392,8 @@ namespace BrambleSong.Logic
                     {
                         freeUntil[n.Lane] = n.HoldSteps > 0 ? EndTimeOf(n) : now + LateSeconds;
                         // 너무 일찍 눌러서 놓친 노트: 앞의 헛누름과 이 놓침은 한 번의 실수라 하나로 합친다.
-                        if (tooEarly[n.Lane] == i) { EmptyPress--; tooEarly[n.Lane] = -1; }
+                        if (tooEarly[n.Lane] == i) { EmptyPress--; tooEarly[n.Lane] = -1; emptyAt[n.Lane] = double.MinValue; }
+                        else MergeWrongLane(t);
                     }
                     MissedSources.Add(n.Source);
                     // 홀드 머리를 놓치면 꼬리도 놓침(두 번 센다: 분모가 두 칸이므로)

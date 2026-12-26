@@ -141,7 +141,7 @@ static class Skill
         var song = BandSongBook.Get(id);
         var chart = new List<BandChartNote>();
         BandConcertChart.Build(song, band, d, 4, 0, song.StepSeconds, 0, -1, -1, new List<BandNote>(), chart);
-        var s = new BandPlaySession(chart, song.StepSeconds);
+        var s = new BandPlaySession(chart, song.StepSeconds, d);
         var keys = new List<Key>();
         foreach (var n in s.Notes)
         {
