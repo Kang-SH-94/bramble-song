@@ -224,6 +224,7 @@ namespace BrambleSong.Logic
             var taken = new List<GridPoint>();
             foreach (var l in rz.Landmarks) taken.AddRange(RegionZoneRules.LandmarkCells(l));
             var spots = ZoneRules.PickSpotsLoosening(rz.Map, rz.Exits, taken, ZoneRules.SpotsPerZone, 5);
+            ZoneOpenings.Apply(rz.Map, source.Id, zone); // 덤불 자리를 고른 뒤에 연다(자리가 바뀌지 않게)
             var danger = new double[source.DangerByTime.Length];
             // 숲은 늘 밤: 들어온 서식지의 밤 위험도를 절반으로(별빛이 밝아 덜 위험하다).
             for (int i = 0; i < danger.Length; i++) danger[i] = source.DangerByTime[(int)TimeSlot.Night] * 0.5;
