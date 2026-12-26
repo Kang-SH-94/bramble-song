@@ -52,14 +52,16 @@ namespace BrambleSong.Story
             if (NaraeSongRules.SceneReady(root.Save, time)) opened = NaraeSongRules.SceneShown(root.Save);
             if (opened) root.StoreSave();
             if (opened) PlayJournal.Write("나래", "마지막 장면, 곡 열림");
-            return ReplayNaraeFilm(root.Save);
+            return PushNaraeFilm(root.Save, opened);
         }
 
         /// <summary>이미 본 장면을 다시 띄운다(이야기 수첩, 마을의 나래). 아직 안 봤으면 아무것도 안 한다.</summary>
-        public static bool ReplayNaraeFilm(SaveData save)
+        public static bool ReplayNaraeFilm(SaveData save) { return PushNaraeFilm(save, false); }
+
+        private static bool PushNaraeFilm(SaveData save, bool firstTime)
         {
             if (UiRoot.Instance == null || !NaraeSongRules.SongOpen(save)) return false;
-            UiRoot.Instance.Push(new NaraeFilmScreen());
+            UiRoot.Instance.Push(new NaraeFilmScreen(firstTime));
             return true;
         }
 
@@ -68,7 +70,7 @@ namespace BrambleSong.Story
         {
             if (questId != "letter") return ReplayNaraeFilm(save);
             if (UiRoot.Instance == null || !UnsentLetterRules.SongOpen(save)) return false;
-            UiRoot.Instance.Push(new LetterFilmScreen());
+            UiRoot.Instance.Push(new LetterFilmScreen(false));
             return true;
         }
 

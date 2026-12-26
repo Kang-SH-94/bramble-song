@@ -119,7 +119,7 @@ namespace BrambleSong.Village
             if (scene != LetterScene.Handover) return;
             if (Rewarded != null) Rewarded(reward);
             UiRoot.Instance.Pop(screen);
-            UiRoot.Instance.Push(new LetterFilmScreen());
+            UiRoot.Instance.Push(new LetterFilmScreen(true));
         }
 
         /// <summary>받은 선물 한 줄(+60멜, 나무 +8 …).</summary>
