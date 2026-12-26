@@ -116,6 +116,8 @@ namespace BrambleSong.Guide
                 // 화면이 바뀔 때만 보므로 매 프레임 일이 없다.
                 var save = GameRoot.Instance != null ? GameRoot.Instance.Save : null;
                 if (screen == TutorialScreen.Village && save != null && save.Ranch.Count > 0) Tutorial.ReportCompanion(save);
+                // 오늘의 노래 도움말: 이 카드가 생기기 전에 악보를 만든 저장도 마을에 오면 한 번 본다(이미 봤으면 아무 일 없다).
+                if (screen == TutorialScreen.Village && TodaySongRules.Available(save)) Tutorial.Report(TutorialSignal.ScoreReady);
             }
 
             // 마을 건물 창을 처음 연 것(마을 첫 카드·건물별 도움말)은 VillageScreen이 연 창을 보고 직접 알린다(VillagePanel.HelpSignal).
@@ -179,7 +181,7 @@ namespace BrambleSong.Guide
             if (habitat && BrambleSong.Audio.AudioService.InCalmFocus) return default(TutorialPrompt);
             var step = flow.GuideStep(root.Save);
             string key = VillageGuideRules.TextKey(step, root.Day.IsOver, habitat);
-            if (key == null) return default(TutorialPrompt);
+            if (key == null || (key == VillageGuideRules.RestKey && DuskPromiseRules.HoldsRestHint(root.Save, root.Day.NextSlot))) return default(TutorialPrompt);
             if (step == VillageGuideStep.WorkshopGather)
             {
                 var cost = BuildingRules.CostToReach(BuildingId.Workshop, 1);

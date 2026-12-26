@@ -31,7 +31,32 @@ namespace BrambleSong.Guide
             else if (scene.Widget == TutorialArtWidget.DuetGauge) DrawDuetGauge(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.SongEnergy) DrawSongEnergy(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.LevelChip) DrawLevelChip(inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.TodaySong) DrawTodaySongChip(inner, s);
+            else if (scene.Widget == TutorialArtWidget.FogMarks) DrawFogMarks(scene, inner, s, now);
             else if (scene.Widget >= TutorialArtWidget.CallHold && scene.Widget <= TutorialArtWidget.CallTrait) DrawCallBubble(scene, inner, s);
+        }
+
+        // 안개 장막 한 바퀴(초): 키가 보이는 동안 → 안개가 덮는 동안 → 가려진 동안.
+        private const float FogShow = 2.4f, FogRoll = 0.6f, FogHide = 2f;
+        private const int FogKeys = 4;
+
+        /// <summary>테이밍 판의 부름 줄처럼 방울 네 개의 키가 보였다가 "?"로 가려진다. 위 글도 "라비 부름"에서 "내 대답"으로 바뀐다.</summary>
+        private static void DrawFogMarks(TutorialArtScene scene, Rect inner, float s, float now)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float t = now % (FogShow + FogRoll + FogHide), cover = Mathf.Clamp01((t - FogShow) / FogRoll);
+            float size = 24 * s, gap = 8 * s, pad = 8 * s, w = FogKeys * size + (FogKeys - 1) * gap + pad * 2, h = 18 * s + size + pad * 2;
+            var r = new Rect(Mathf.Round(inner.x + scene.WidgetX * inner.width - w / 2), Mathf.Round(Mathf.Max(inner.y + 4 * s, inner.yMax - scene.WidgetY * 2 * s - h)), w, h);
+            UiSkin.Round(r, 6 * s, UiSkin.WoodDark);
+            UiSkin.Label(new Rect(r.x + pad, r.y + 4 * s, w - pad * 2, 16 * s), Loc.Get(cover < 0.5f ? "calm.g.call" : "taming.row.answer"), Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.TextOnDark);
+            var key = Hud.Style(12, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < FogKeys; i++)
+            {
+                var m = new Rect(r.x + pad + i * (size + gap), r.y + 18 * s + pad, size, size);
+                Color col = TamingSceneHud.KindColor(i), ink = UiSkin.RoleGoldInk;
+                UiSkin.Round(m, size / 2, Color.Lerp(col, new Color(UiSkin.FogMark.r, UiSkin.FogMark.g, UiSkin.FogMark.b, 1), cover));
+                UiSkin.Label(m, cover < 0.5f ? CalmHud.RhythmKeyLabel(i) : "?", key, ink);
+            }
         }
 
         /// <summary>목장 "일 맡기기" 탭의 노래 기운 칸과 같은 이름·막대가 장면 오른쪽 위에서 차오른다.</summary>
@@ -41,6 +66,16 @@ namespace BrambleSong.Guide
             UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
             UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("ranch.work.energy"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             UiSkin.SegmentBar(new Rect(r.x + 7 * s, r.y + 23 * s, r.width - 14 * s, 9 * s), s, GaugeValue(now), 10, UiSkin.AccentFill);
+        }
+
+        /// <summary>지도 위쪽과 같은 오늘의 노래 칸(TodaySongDesk가 그린다).</summary>
+        private static void DrawTodaySongChip(Rect inner, float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            string text = Loc.Get("todaysong.none"), key = TutorialDirector.KeyFor("SwitchInstrument");
+            var r = new Rect(inner.x + 6 * s, inner.y + 6 * s, TodaySongDesk.ChipWidth(text, key, s), TodaySongDesk.ChipH * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            TodaySongDesk.DrawChipBody(r, s, text, key, false, true);
         }
 
         /// <summary>화면 왼쪽 위와 같은 목동 레벨 칸(ShepherdLevelHud가 그린다). 지금 레벨에서 막대가 차오른다.</summary>
@@ -128,10 +163,10 @@ namespace BrambleSong.Guide
         // 합주 게이지 한 바퀴: GaugeRise초 차오름 → GaugeHold초 금빛("지금").
         private const float GaugeRise = 3f, GaugeHold = 1.6f;
 
-        /// <summary>보스전 화면 위 "기세" 칸과 같은 모양(제목 + 칸)이 장면 오른쪽 위에서 하나씩 꺾인다.</summary>
+        /// <summary>보스전 화면 위 "기세" 칸과 같은 모양(제목 + 칸)이 장면 왼쪽 위에서 하나씩 꺾인다.</summary>
         private static void DrawBossMorale(Rect inner, float s, float now)
         {
-            var r = new Rect(inner.xMax - 96 * s, inner.y + 4 * s, 92 * s, 38 * s);
+            var r = new Rect(inner.x + 4 * s, inner.y + 4 * s, 92 * s, 38 * s);
             UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
             UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("boss.morale"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             // 보스전 HUD(BossDuetHud)와 같은 칸 막대·색

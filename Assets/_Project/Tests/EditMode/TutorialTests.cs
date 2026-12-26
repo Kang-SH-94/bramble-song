@@ -139,6 +139,18 @@ namespace BrambleSong.Tests
             Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
         }
 
+        // 옛 우두머리 카드를 이미 본 저장에서도, 평소 테이밍과 다른 점을 적은 새 카드가 한 번 나와야 한다(사용자 12-26 "설명이 부족해").
+        [Test]
+        public void NewBossGuideShowsEvenIfOldBossCardWasSeen()
+        {
+            var data = new TutorialData { Stage = TutorialStage.Done, Seen = (TutorialOnce)TutorialFlow.BitOf(TutorialOnce.BossDuel) };
+            var t = new TutorialFlow(data);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BossMet));
+            Assert.AreEqual("tutorial.once.boss", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(new TutorialFlow(data).OnSignal(TutorialSignal.BossMet), "한 번만");
+        }
+
         [Test]
         public void BossCardsShowOnceAtEachStage()
         {
@@ -249,15 +261,15 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void PoleIntroCardShowsOnce()
+        public void TodaySongCardShowsOnce()
         {
-            // 확성기 근처에 처음 가면 노래 자리 설명을 한 번 띄운다(사용자 요청).
+            // 악보를 처음 만들면(또는 이미 가진 저장으로 마을에 오면) 오늘의 노래를 한 번 알린다(사용자 요청).
             var t = Fresh();
             t.Skip();
-            Assert.IsTrue(t.OnSignal(TutorialSignal.PoleSeen));
-            Assert.AreEqual("tutorial.once.pole", t.Current(TutorialScreen.Habitat).TextKey);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.ScoreReady));
+            Assert.AreEqual("tutorial.once.today_song", t.Current(TutorialScreen.Village).TextKey);
             t.DismissCard();
-            Assert.IsFalse(t.OnSignal(TutorialSignal.PoleSeen));
+            Assert.IsFalse(t.OnSignal(TutorialSignal.ScoreReady));
         }
 
         [Test]
@@ -270,7 +282,7 @@ namespace BrambleSong.Tests
             t.DismissCard();
             Assert.IsTrue(t.OnSignal(TutorialSignal.SongHeard), "새 가락 카드는 따로 뜬다");
             t.DismissCard();
-            Assert.IsTrue(t.OnSignal(TutorialSignal.PoleSeen), "노래 자리 카드도 따로 뜬다");
+            Assert.IsTrue(t.OnSignal(TutorialSignal.ScoreReady), "오늘의 노래 카드도 따로 뜬다");
             t.DismissCard();
             Assert.IsFalse(t.OnSignal(TutorialSignal.HerdSeen));
             Assert.IsFalse(t.OnSignal(TutorialSignal.SongHeard));

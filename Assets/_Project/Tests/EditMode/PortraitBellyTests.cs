@@ -21,6 +21,11 @@ namespace BrambleSong.Tests
         [TestCase("chameleon/relax", 155, 208)]
         [TestCase("skymanta/relax", 230, 195)]
         [TestCase("hedgehog/happy", 190, 195)]
+        // 사용자가 고른 네 발 정면(12-23). 두 발로 서거나 옆을 보던 예전 그림을 바꾸며 밝은 배를 함께 지우지 않았는지 본다.
+        [TestCase("newt/front", 160, 200)]
+        [TestCase("otter/front", 160, 170)]
+        [TestCase("croc/front", 160, 190)]
+        [TestCase("lizard/front", 160, 200)]
         public void BellyIsNotSeeThrough(string pose, int x, int y)
         {
             Assert.Greater(AlphaAt(Path.Combine(FindPoses(), pose + ".bytes"), x, y), 240, pose + ": 배가 비쳐 보인다");

@@ -262,15 +262,14 @@ instrument.grade.1	나무 악기	Wooden	木の楽器	木制乐器
 instrument.grade.2	전자 악기	Electric	電子楽器	电子乐器
 instrument.grade.3	신시사이저	Synthesizer	シンセサイザー	合成器
 village.tab.songs	악보	Sheet music	楽譜	乐谱
-village.song.help	서식지에서 들은 가락을 악보로 만들면, 서식지에서 순서대로 불어 쓸 수 있어요	Write tunes you heard into sheet music, then play them in order in a habitat	聴いた調べを楽譜にすると、すみかで順番に奏でて使えます	把听到的曲调写成乐谱，就能在栖息地按顺序演奏
+village.song.help	서식지에서 들은 가락을 악보로 만들면, 지도에서 오늘의 노래로 부를 수 있어요	Write tunes you heard into sheet music, then sing them on the map as today's song	聴いた調べを楽譜にすると、地図で今日の歌として歌えます	把听到的曲调写成乐谱，就能在地图上当作今日之歌来唱
 village.song.write	악보로	Write	楽譜にする	写成乐谱
 village.song.known	악보 있음	Written	楽譜あり	已有乐谱
-village.song.sequence	부는 순서: {0}	Play: {0}	奏で方：{0}	演奏顺序：{0}
 village.song.hint.stone	노래하는 돌을 따라 부르면 들을 수 있어요	Heard by singing along with a singing stone	歌う石に合わせて歌うと聴けます	跟着会唱歌的石头唱就能听到
 village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있어요	Heard by luring a passing herd with a tune	通りかかる群れを調べで誘うと聴けます	用曲调引来路过的兽群就能听到
 village.song.hint.trail	흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end Labi or a firefly chorus	足あとの道の先のラビや、ホタルの合唱で聴けます	可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.song.hint.trail_later	목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	From Herder Lv {0}: heard from a trail's-end Labi or a firefly chorus	牧人Lv{0}から、足あとの道の先のラビやホタルの合唱で聴けます	牧人{0}级起，可以从痕迹之路尽头的拉比或萤火虫合唱中听到
-village.toast.song_written	{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요	Wrote {0}! Play {1} in a habitat	{0}の楽譜ができました！すみかで{1}の順に奏でます	写好了{0}的乐谱！在栖息地按{1}的顺序演奏
+village.toast.song_written	{0} 악보를 만들었어요! 지도에서 오늘의 노래로 불러요	Wrote {0}! Sing it on the map as today's song	{0}の楽譜ができました！地図で今日の歌として歌えます	写好了{0}的乐谱！在地图上当作今日之歌来唱吧
 nursery.egg_laid	{0} 알을 품었어요	{0} egg in the nest	{0}の卵ができました	有了{0}的蛋
 nursery.egg_when	내일 아침에 깨요	Hatches tomorrow	明日の朝 生まれます	明早孵化
 nursery.eggs_more	알 {0}개도 내일 아침에 깨요	{0} more hatch tomorrow	あと{0}個も明日の朝に生まれます	另外{0}个蛋也在明早孵化
@@ -397,6 +396,7 @@ guide.workshop_build	왼쪽 위 빈터에 악기 공방을 지어요. 들은 가
 guide.workshop_gather	악기 공방을 지을 것을 서식지에서 모아요: {0}	Gather what the workshop needs in the habitat: {0}	楽器工房に必要なものをすみかで集めよう: {0}	去栖息地收集建造乐器工坊所需的东西：{0}
 guide.workshop_ready	악기 공방을 지을 수 있어요. 마을로 돌아가 지어 봐요	You can build the workshop now. Head back to the village	楽器工房を建てられます。村へ戻って建てよう	可以建造乐器工坊了。回村子去建吧
 guide.go_out	마을 준비가 끝났어요! 다시 서식지로 나가 새 라비를 만나요	The village is ready! Go back out and meet new Labi	村の準備ができました！またすみかへ出て新しいラビに会おう	村子准备好了！再去栖息地认识新的拉比吧
+village.toast.evening_promise	오늘은 늦어서 더 나갈 수 없어요. {0}	It's too late to go out today. {0}	今日はもう遅くて出かけられません。{0}	今天太晚了，不能再出门。{0}
 guide.rest	오늘은 늦었어요. 오두막에서 자고 내일 다시 나가요. {0}키로 바로 열 수 있어요	It is late. Sleep in the cabin and head out tomorrow. Press {0} to open it	今日はもう遅いです。小屋で眠って明日また出かけよう。{0}キーで小屋を開けます	今天很晚了。在小屋睡一觉，明天再出门吧。按{0}键就能打开小屋
 tutorial.once.fierce	사나운 라비가 알아챘어요!\n@Cheer 응원 연주\n동료가 싸우는 동안 누르면 동료가 힘을 내요. 지치게 만들면 테이밍할 수 있어요.\n@- 동료가 없으면 도망쳐요\n출구로 나가면 피할 수 있어요.	A fierce Labi noticed you!\n@Cheer Cheer song\nPress it while your companion fights to power them up. Tire the Labi out and you can tame it.\n@- No companion? Run\nLeave through an exit to get away.	荒ぶるラビに気づかれました！\n@Cheer 応援演奏\n仲間が戦っている間に押すと仲間が力を出します。疲れさせるとテイミングできます。\n@- 仲間がいなければ逃げる\n出口から出れば逃げられます。	凶猛的拉比发现你了！\n@Cheer 助威演奏\n同伴战斗时按下，同伴会更有力。让它累了就能驯服。\n@- 没有同伴就逃跑\n从出口离开就能躲开。
 tutorial.once.calm_failed	라비가 놀라 달아났어요. 오늘은 이 라비를 다시 못 만나요.\n@Sneak 살금살금 다가가요\n뛰면 경계가 빨리 차요. 누른 채 걸으면 천천히 차요.\n@Rhythm 박자를 놓치지 마요\n틀리거나 놓치면 경계가 올라가요.	The Labi got scared and ran off. You won't see it again today.\n@Sneak Sneak up\nRunning fills its alert fast. Hold this while walking to fill it slowly.\n@Rhythm Stay on the beat\nWrong or missed answers raise its alert.	ラビが驚いて逃げました。今日はもうこのラビに会えません。\n@Sneak そっと近づく\n走ると警戒がすぐたまります。押しながら歩くとゆっくりたまります。\n@Rhythm 拍を外さない\n間違えたり外したりすると警戒が上がります。	拉比受惊跑掉了。今天见不到它了。\n@Sneak 悄悄靠近\n跑步会让警戒很快涨满。按住它走路会慢慢涨。\n@Rhythm 别错过节拍\n答错或漏掉都会让警戒上升。
@@ -495,10 +495,6 @@ habitat.meet.mark	라비 기척	A Labi	ラビの気配	拉比的动静
 habitat.rest.found	{0}까지 쉬었어요. {1}가 덤불에 숨어들었어요!	You rested until {0}. {1} slipped into the bush!	{0}まで休みました。{1}が茂みにもぐりこみました！	休息到了{0}。{1}钻进了草丛！
 habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어요.	You rested until {0}, but {1} did not come today.	{0}まで休みましたが、{1}は今日は現れませんでした。	休息到了{0}，但{1}今天没有出现。
 map.region.trace	흔적	Trace	足あと	痕迹
-song.echo.none	이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요.	No Labi whose traces you read here can appear right now.	ここで足あとを読んだラビで、今出てこられる子はいません。	这里读过痕迹的拉比，现在都不能出现。
-song.echo.no_bush	라비가 숨을 덤불이 없어요.	There is no bush for a Labi to hide in.	ラビが隠れる茂みがありません。	没有可供拉比躲藏的草丛。
-song.echo.missed	메아리가 {0}에게 닿지 않았어요. 다른 지역에서 다시	The echo missed {0}. Try another area.	こだまが{0}に届かなかった。別の場所で	回声没传到{0}。去别处再试
-song.echo.tried	이 지역에선 메아리를 이미 썼어요. 다른 지역에서 다시	Echo already used here. Try another area.	ここではこだまを使いました。別の場所で	这里已用过回声。去别的地方再试
 song.echo.called	메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.	Hearing the echo, {0} slipped into a bush! Look for the rustling one.	こだまを聞いて{0}が茂みにもぐりこみました！揺れる茂みを探しましょう。	听到回声，{0}钻进了草丛！找找摇晃的草丛吧。
 habitat.known_instrument	도감에 적힌 대로 {0} 꺼냈어요.	As your book says, you take out the {0}.	図鑑の通りに{0}を取り出しました。	按图鉴所写，拿出了{0}。
 habitat.need_instrument	이 라비는 {0} 좋아해요. 공방에서 만들어요	This Labi likes the {0}. Make one at the workshop.	このラビは{0}が好き。工房で作ろう	这只拉比喜欢{0}。去工坊做一个
@@ -1146,18 +1142,16 @@ habitat.bush_favorite_hint	덤불마다 오늘 좋아하는 가락이 있어요.
 habitat.instrument_switched	{0} 꺼냈어요.	Took out the {0}.	{0}を出しました。	拿出了{0}。
 habitat.known_switch	이 라비는 {0} 좋아해요. [{1}]로 악기를 바꿔요.	This Labi likes the {0}. Switch with [{1}].	このラビは{0}が好き。[{1}]で楽器を替えよう。	这只拉比喜欢{0}。按 [{1}] 换乐器。
 habitat.no_reaction_switch	{0}에는 반응이 없어요. [{1}]로 다른 악기를 꺼내 봐요.	No reaction to the {0}. Try another instrument with [{1}].	{0}には反応がありません。[{1}]で別の楽器を出そう。	对{0}没有反应。按 [{1}] 换别的乐器试试。
-song.already	{0}는 이번엔 이미 불었어요.	You already played {0} this visit.	{0}は今回もう奏でました。	这次已经演奏过{0}了。
-song.played	{0}! {1}	{0}! {1}	{0}！{1}	{0}！{1}
 song.heard	새 가락: {0}! 마을 공방에서 악보로 만들어요	New tune: {0}! Make it into a score at the workshop.	新しい調べ：{0}！村の工房で楽譜に	新曲调：{0}！去村里工坊做成乐谱
 song.wind.name	바람의 노래	Song of Wind	風の歌	风之歌
 song.plenty.name	풍요의 노래	Song of Plenty	実りの歌	丰收之歌
 song.moon.name	달빛 자장가	Moonlight Lullaby	月明かりの子守歌	月光摇篮曲
 song.echo.name	메아리 노래	Echo Song	こだまの歌	回声之歌
-song.wind.effect	숨은 라비 덤불이 어디서든 흔들려 보여요.	Bushes hiding Labi rustle wherever you are.	ラビが隠れた茂みがどこからでも揺れて見えます。	藏着拉比的草丛在哪里都看得见晃动。
-song.plenty.effect	이번에는 덤불 재료가 하나씩 더 나와요.	Bushes give one extra material this visit.	今回は茂みの素材が1つずつ多く出ます。	这次草丛的材料各多一个。
-song.moon.effect	사나운 라비가 졸려서 덜 알아채요.	Fierce Labi grow sleepy and notice you less.	凶暴なラビが眠くなり気づきにくくなります。	凶猛的拉比昏昏欲睡，不易察觉你。
-song.moon.effect_later	사나운 라비가 졸려서 덜 알아채요. 목동 {0}레벨부터 도움이 돼요.	Fierce Labi grow sleepy and notice you less. Useful from Herder Lv {0}.	凶暴なラビが眠くなり気づきにくくなります。牧人Lv{0}から役立ちます。	凶猛的拉比昏昏欲睡，不易察觉你。牧人{0}级起有用。
-song.echo.effect	흔적을 읽은 라비 한 마리를 가끔 덤불로 불러와요.	Sometimes calls one Labi whose traces you read into a bush.	足あとを読んだラビを一匹、ときどき茂みに呼びよせます。	有时会把读过痕迹的一只拉比唤进草丛。
+song.wind.effect	지역에 들어서면 테이밍할 라비가 있는지 알려 줘요.	Tells you if a Labi is hiding when you enter an area.	エリアに入るとテイムできるラビがいるか教えてくれます。	进入区域时，会告诉你有没有可驯服的拉比。
+song.plenty.effect	덤불에서 재료가 가끔 하나 더 나와요.	Bushes sometimes give one extra material.	茂みの素材がときどき1つ多く出ます。	草丛有时会多给一个材料。
+song.moon.effect	사나운 라비가 온종일 덜 알아채요.	Fierce Labi notice you less all day.	凶暴なラビが一日中気づきにくくなります。	凶猛的拉比一整天都不易察觉你。
+song.moon.effect_later	사나운 라비가 온종일 덜 알아채요. 목동 {0}레벨부터 도움이 돼요.	Fierce Labi notice you less all day. Useful from Herder Lv {0}.	凶暴なラビが一日中気づきにくくなります。牧人Lv{0}から役立ちます。	凶猛的拉比一整天都不易察觉你。牧人{0}级起有用。
+song.echo.effect	흔적을 읽은 라비 한 마리를 하루 한 번 불러와요.	Once a day, calls one Labi whose traces you read.	足あとを読んだラビを一日一回、一匹呼びよせます。	每天一次，唤来一只你读过痕迹的拉比。
 gate.prompt.duet	동료와 합주하기	Play a duet with your companion	仲間と合奏する	与同伴合奏
 gate.duet.follow	{0} 따라 눌러요	Play along with {0}	{0}に続けて押そう	跟着{0}按键
 gate.duet.restart	가락이 달라요. 처음부터 눌러요	Wrong tune. Start over	違う節です。最初から押そう	旋律不对，从头再按
@@ -1550,9 +1544,9 @@ zone.cave.1.story	벽마다 수정이 박혀 소리를 되돌려 줘요.\n메아
 zone.cave.2.story	녹슨 철길이 동굴 깊은 곳으로 이어져요.\n옛 광부들이 남긴 길에 귀한 라비가 숨어 있어요.	Rusty rails lead deep into the cave.\nPrecious Labi hide along the miners' old path.	さびた線路が洞窟の奥へ続きます。\n昔の鉱夫が残した道に貴重なラビが隠れています。	生锈的铁轨通向洞穴深处。\n旧矿工留下的路上藏着珍贵的拉比。
 zone.prompt.go	{0}(으)로 가기	Go to {0}	{0}へ行く	前往{0}
 zone.locked	길이 막혀 있어요.	The way is blocked.	道がふさがっています。	路被挡住了。
-zone.side.need_song	샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요.	The side path is overgrown. Play a song you know beside the signpost.	わき道が茂みに覆われています。道しるべのそばで知っている曲を吹いてみましょう。	小路被灌木挡住了。在路标旁吹一首你会的曲子试试。
+zone.side.need_song	샛길이 덤불에 덮여 있어요. 공방에서 악보를 하나 만들면 열려요.	The side path is overgrown. Write any score at the workshop to open it.	わき道が茂みに覆われています。工房で楽譜を一つ作ると開きます。	小路被灌木挡住了。在工坊做一张乐谱就能打开。
 zone.side.habitat_locked	{0}은(는) 아직 잠겨 있어요. 조건은 지도에서	{0} is still locked. Check the map for conditions.	{0}はまだ行けません。条件は地図で	{0}还未开放。条件见地图
-zone.side.opened	곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!	The bushes part to the song and a side path opens!	曲に合わせて茂みが分かれ、わき道が開きました！	灌木随着曲子分开，小路打开了！
+zone.side.opened	노래를 흥얼거리자 덤불이 갈라지며 샛길이 열렸어요!	You hum your song, the bushes part and a side path opens!	歌を口ずさむと茂みが分かれ、わき道が開きました！	哼起歌来，灌木分开，小路打开了！
 zone.too_late	날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요.	It's too late to go farther. Head back to the village.	日が暮れてこれ以上は行けません。村へ帰りましょう。	天黑了，不能再往前走了。回村子吧。
 guard.prompt	길목지기 테이밍	Tame the path guard	道の番人をテイミング	驯服守路者
 guard.appear	{0} 길목을 지켜요. 졸 때 살금살금 지나가거나 [{1}]로 테이밍	{0} guards the path. Sneak past while it dozes, or tame with [{1}].	{0}が道を守っています。居眠り中にそっと通るか[{1}]でテイミング	{0}守着路口。趁它打盹悄悄通过，或按 [{1}] 驯服
@@ -1565,12 +1559,6 @@ node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵�
 node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
 node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
 node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
-zone.pole.label.locked	노래 자리 · 악보 곡을 배우면 여기서 불어요	Song spot · Learn a song to play it here	歌の場所・楽譜の曲を覚えたらここで奏でよう	歌唱点 · 学会乐谱曲后在这里演奏
-zone.pole.label	노래 자리 · 악보 곡을 불면 구역에 퍼져요	Song spot · Play a song to spread it through the area	歌の場所・楽譜の曲を奏でると区域に広がる	歌唱点 · 演奏乐谱曲会传遍整个区域
-zone.pole.label.done	노래 자리 · 오늘은 노래가 퍼졌어요	Song spot · Your song already spread today	歌の場所・今日はもう歌が広がった	歌唱点 · 今天歌声已经传开了
-zone.pole.prompt	악기 꺼내 곡 부르기	Play a song here	楽器で曲を奏でる	用乐器演奏曲子
-zone.pole.played	노래가 퍼졌어요! 흔들리면 라비, 초록빛은 흔적이에요. 멜 +{0}	The song spreads! Rustling means a Labi, a green glow means tracks. Mel +{0}	歌が広がった！揺れたらラビ、緑の光は痕跡。メル +{0}	歌声传开了！摇动的是拉比，绿光是痕迹。梅尔 +{0}
-zone.pole.again	오늘은 이 구역에 이미 노래가 퍼졌어요.	The song already spread here today.	今日はもうここに歌が広がった。	今天歌声已经传遍这里了。
 play.nobody	근처에 연주에 답할 것이 없어요	Nothing nearby answers your playing	近くに演奏に応えるものはない	附近没有回应演奏的东西
 play.nothing_lower	근처에 얻을 것이 없어 악기를 넣어요	Nothing to find nearby, putting the instrument away	近くに得るものがないので楽器をしまいます	附近没有可得的东西，收起乐器
 companion.music.likes	{0}: 좋아하는 악기예요! {1}/{2}	{0}: Loves this instrument! {1}/{2}	{0}：好きな楽器です！ {1}/{2}	{0}：喜欢这个乐器！ {1}/{2}
@@ -1586,12 +1574,6 @@ play.wait_phrase	앞 가락이 끝나면 눌러요	Press again after this phrase
 play.echo_listen	부르는 중이에요. 첫 키부터 따라 눌러요	Still singing. Follow from the first key	演奏中です。最初のキーから押そう	还在演唱。从第一个键开始跟着按
 play.echo_restart	첫 키부터 다시 눌러요	Start again from the first key	最初のキーからもう一度	从第一个键重新按
 play.trail	흔적: 메아리가 답했어요	Trace: the echo answered	痕跡：こだまが応えた	痕迹：回声回应了
-play.side_ok	샛길: 성공, 길이 열렸어요!	Side path: success, it opened!	脇道：成功、道が開いた！	小路：成功，路打开了！
-play.song_ok	{0} 연주 성공!	{0} played successfully!	{0} 演奏成功！	{0} 演奏成功！
-play.song_broke	{0}: 순서가 달라요	{0}: wrong order	{0}：順番が違う	{0}：顺序不对
-play.song_progress	{0} {1}/{2}	{0} {1}/{2}	{0} {1}/{2}	{0} {1}/{2}
-play.pole_again	노래 자리: 오늘은 이미 퍼졌어요	Song spot: already spread today	歌の場所：今日はもう広がった	歌唱点：今天已经传开了
-play.pole_ok	노래 자리: 성공, 노래가 퍼졌어요!	Song spot: success, the song spread!	歌の場所：成功、歌が広がった！	歌唱点：成功，歌声传开了！
 play.stone_fail	노래하는 돌: 실패, 돌이 조용해졌어요	Singing stone: failed, it fell silent	歌う石：失敗、石が静かになった	歌唱之石：失败，石头安静了
 play.stone_wrong	노래하는 돌: 가락이 달라요	Singing stone: different tune	歌う石：節が違う	歌唱之石：旋律不对
 play.stone_step	노래하는 돌 {0}/{1}	Singing stone {0}/{1}	歌う石 {0}/{1}	歌唱之石 {0}/{1}
@@ -1632,7 +1614,6 @@ village.toast.new_song	서식지에서 들은 가락 {0}개를 악기 공방에�
 village.toast.new_song_build	악보로 만들 가락이 {0}개 있어요. 먼저 악기 공방을 지어요	You have {0} tune(s) to write up. Build the instrument workshop first	楽譜にする調べが {0} つあります。まず楽器工房を建てましょう	有 {0} 段曲调可以写成乐谱。先建造乐器工坊吧
 village.hud.new_song	♪ 악보로 만들 가락 {0}	♪ Tunes to write up {0}	♪ 楽譜にする調べ {0}	♪ 可写成乐谱 {0}
 map.visit.new_songs	악보로 만들 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요	{0} tune(s) to write up: make sheet music at the village workshop to play them in habitats	楽譜にする調べ {0}：村の楽器工房で楽譜にすると生息地で奏でられます	可写成乐谱的曲调 {0} 段：在村子乐器工坊做成乐谱后就能在栖息地演奏
-tutorial.once.pole	이 확성기 기둥은 노래 자리예요.\n@Play 곁에서 악보 곡을 불어요\n노래가 구역 전체에 퍼지고 멜도 조금 받아요(구역마다 하루 한 번).\n@- 흔들림은 라비, 초록빛은 흔적\n숨은 라비가 있는 덤불은 흔들리고, 흔적 자리는 초록빛이 돌아요.\n@- 악보 곡이 없다면\n노래하는 돌에서 가락을 듣고 공방에서 악보로 만들어요.	This loudspeaker pole is a song spot.\n@Play Play a score song next to it\nThe song spreads over the whole area and you get a little Mel (once a day per area).\n@- Shaking = Labi, green = trail\nBushes with hidden Labi shake, and trail spots glow green.\n@- No score songs yet?\nHear a melody at a singing stone, then write it down at the workshop.	この拡声器の柱は歌の場所です。\n@Play そばで楽譜の曲を吹く\n歌が区域全体に広がり、メルも少しもらえます（区域ごとに一日一回）。\n@- 揺れはラビ、緑の光は痕跡\n隠れたラビのいる茂みは揺れ、痕跡の場所は緑に光ります。\n@- 楽譜の曲がないときは\n歌う石で旋律を聞き、工房で楽譜にします。	这根扩音器柱子是歌唱点。\n@Play 在旁边吹乐谱曲\n歌声会传遍整个区域，还能得到少量梅尔（每个区域每天一次）。\n@- 晃动是拉比，绿光是踪迹\n藏着拉比的灌木会晃动，踪迹处会发出绿光。\n@- 还没有乐谱曲？\n在会唱歌的石头旁听旋律，再到工坊做成乐谱。
 hidden.like_known	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器: {0}	喜欢的乐器：{0}
 hidden.like_unknown	좋아하는 악기: ?	Favorite instrument: ?	好きな楽器: ?	喜欢的乐器：?
 hidden.state.raise	[{0}] 악기를 꺼내 가락을 이어 불어요	[{0}] Take out an instrument and play phrases in a row	[{0}] 楽器を出してフレーズを続けて吹こう	[{0}] 拿出乐器，连续吹奏乐句
@@ -1649,9 +1630,9 @@ tutorial.once.call.p2	@Cheer 느낌표가 뜨면 손을 떼요\n라비가 멈추
 tutorial.once.call.p3	@SwitchInstrument 악기를 바꿔요\n덤불 위에 라비가 좋아하는 소리가 보여요. 다른 악기에는 다가오지 않아요.\n@- 전자·신시사이저 소리\n마을 공방을 올리면 쓸 수 있어요. 좋아하는 소리로 부르면 더 빨리 와요.	@SwitchInstrument Switch instruments\nThe sound it likes is shown above the bush. It won't come for other instruments.\n@- Electric and synth sounds\nUpgrade the village workshop to use them. A Labi comes faster to the sound it likes.	@SwitchInstrument 楽器を替える\n茂みの上にラビの好きな音が出ます。違う楽器では来ません。\n@- 電子・シンセの音\n村の工房を強化すると使えます。好きな音なら早く来ます。	@SwitchInstrument 换乐器\n灌木上方会显示拉比喜欢的声音。换别的乐器它不会过来。\n@- 电子和合成器的声音\n升级村里的工坊就能使用。用它喜欢的声音会来得更快。
 tutorial.once.call.p4	@CallSong 부름 가락을 바꿔요\n가락마다 라비가 다가오는 빠르기나 멈추는 때가 달라요. 가락이 여러 개인 악기에서 바꿀 수 있어요.\n@- 성격에 맞는 가락\n등급이 높은 라비는 성격이 있어요. 덤불 위에 나온 가락으로 불러야 편하게 와요.\n@- 부르기 전에 골라요\n라비가 오는 중에는 악기도 가락도 바꿀 수 없어요.	@CallSong Change the call tune\nEach tune changes how fast a Labi comes or when it stops. Works with instruments that have several tunes.\n@- A tune that fits its nature\nHigher-grade Labi have a nature. Use the tune shown above the bush and they come more easily.\n@- Choose before you call\nYou can't switch instruments or tunes while a Labi is coming.	@CallSong 呼び歌を替える\n曲によって、近づく速さや止まる回数が変わります。曲が複数ある楽器で替えられます。\n@- 性格に合う曲\n等級の高いラビには性格があります。茂みの上に出る曲で呼ぶと、楽に来てくれます。\n@- 呼ぶ前に選ぶ\nラビが来る間は、楽器も曲も替えられません。	@CallSong 更换呼唤旋律\n不同旋律会改变拉比靠近的快慢或停下的时机。有多首旋律的乐器才能更换。\n@- 适合性格的旋律\n等级高的拉比有自己的性格。用灌木上方显示的旋律呼唤，它会更容易过来。\n@- 呼唤前先选好\n拉比靠近时，乐器和旋律都不能更换。
 tutorial.once.call.p5	@Sneak 살금살금 걸어요\n라비 가까이에서 뛰면 경계(오른쪽 위 막대)가 차고, 가득 차면 달아나요. 멈추거나 살금살금 걸으면 줄어요.\n@Interact 덤불 재료 얻기\n재료는 불어도 떨어지지 않아요. 덤불 곁에서 눌러 얻어요.	@Sneak Sneak\nRunning near a Labi fills its alert (bar at top right). When it's full, it flees. Stand still or sneak to lower it.\n@Interact Gather from bushes\nPlaying music doesn't drop materials. Press this next to a bush.	@Sneak そっと歩く\nラビの近くで走ると警戒（右上のバー）がたまり、いっぱいになると逃げます。止まるかそっと歩くと下がります。\n@Interact 茂みの材料を集める\n演奏しても材料は落ちません。茂みのそばで押します。	@Sneak 悄悄走\n在拉比附近跑步，警戒（右上的条）会上涨，涨满就会逃走。停下或悄悄走会下降。\n@Interact 收集灌木材料\n吹奏不会掉落材料。在灌木旁按下即可获得。
-tutorial.once.boss	흔적 우두머리예요!\n@- 기세를 꺾어요\n오른쪽 위 기세 칸을 모두 꺾으면 친구가 돼요.	A trail boss!\n@- Break its spirit\nBreak all the spirit pips at the top right and it becomes your friend.	痕跡のボスです！\n@- 気勢をくじく\n右上の気勢の枠をすべてくじくと友だちになります。	踪迹首领出现了！\n@- 挫败气势\n把右上角的气势格全部挫败，它就会成为朋友。
-tutorial.once.boss.p2	@Rhythm 몸짓에 대답해요\n평소 테이밍처럼 대답해요. 맞힐수록 동료 합주 게이지가 차요.	@Rhythm Answer its gestures\nAnswer like normal taming. Each hit fills the duet gauge.	@Rhythm 身ぶりに答える\nいつものテイミングのように答えます。当てるほど仲間の合奏ゲージがたまります。	@Rhythm 回应它的动作\n像平时驯服一样回应。答对越多，同伴合奏槽越满。
-tutorial.once.boss.p3	@Cheer 동료 스킬\n게이지가 금빛으로 차면 눌러요. 방어를 깨서 기세가 더 많이 꺾여요.	@Cheer Companion skill\nPress when the gauge glows gold. It breaks the guard so more spirit breaks.	@Cheer 仲間のスキル\nゲージが金色にたまったら押します。守りを崩して気勢が大きくくじけます。	@Cheer 同伴技能\n槽变成金色时按下。打破防御，气势会挫败得更多。
+tutorial.once.boss	흔적 우두머리예요! 평소 테이밍과 달라요.\n@- 두 단계로 겨뤄요\n먼저 몸짓에 대답하고, 그다음 동료와 함께 공연해요.\n@- 기세를 다 꺾어요\n왼쪽 위 기세 칸을 공연이 끝날 때까지 모두 꺾으면 친구가 돼요. 처음 보는 방어라면 져도 기다려 줘요.	A trail boss! This isn't normal taming.\n@- Two stages\nFirst answer its gestures, then perform a concert with your companion.\n@- Break all its spirit\nBreak every spirit pip at the top left before the concert ends and it becomes your friend. If its defense is new to you, it waits even when you lose.	痕跡のボスです！いつものテイミングとは違います。\n@- 二段階で挑む\nまず身ぶりに答え、次に仲間と一緒に公演します。\n@- 気勢をすべてくじく\n公演が終わるまでに左上の気勢の枠をすべてくじくと友だちになります。初めて見る守りなら、負けても待っていてくれます。	踪迹首领出现了！和平时的驯服不一样。\n@- 分两个阶段\n先回应它的动作，再和同伴一起演出。\n@- 挫败全部气势\n在演出结束前把左上角的气势格全部挫败，它就会成为朋友。如果是第一次遇到的防御，输了它也会等你。
+tutorial.once.boss.p2	우두머리는 방어를 둘러요.\n@- 안개 장막\n라비가 부를 때는 키가 보이고, 칠 때는 가려져요. 부를 때 외워요. 틀리면 안개가 옅어져 몇 개는 보여요.\n@- 가시 갑옷\n대답을 맞혀도 편안함이 절반만 차요.	A boss wears a defense.\n@- Fog Veil\nKeys show while it calls and hide while you play. Memorize the call. Mistakes thin the fog, so a few stay visible.\n@- Thorn Armor\nEven right answers fill calm at half speed.	ボスは守りをまとっています。\n@- 霧のとばり\n呼ぶ間はキーが見え、弾く時は隠れます。呼びかけで覚えましょう。間違えると霧が薄れ、いくつか見えます。\n@- いばらのよろい\n正しく答えても、安らぎが半分しかたまりません。	首领会披上防御。\n@- 雾之帷幕\n它呼唤时会显示按键，演奏时会遮住。呼唤时记下来。弹错后雾会变薄，能看到几个按键。\n@- 荆棘铠甲\n即使答对，安心也只涨一半。
+tutorial.once.boss.p3	방어는 동료 합주로 깨요.\n@Rhythm 맞혀서 게이지를 채워요\n대답을 맞힐 때마다 왼쪽 동료 합주 게이지가 차요.\n@Cheer 게이지가 가득 차면 합주해요\n동료가 스킬로 방어를 없애요. 그 뒤로 편안함이 훨씬 빨리 차요.	Break the defense with a companion duet.\n@Rhythm Fill the gauge\nEach right answer fills the Companion Duet gauge on the left.\n@Cheer Play together when full\nYour companion removes the defense with its skill. After that, calm fills much faster.	守りは仲間との合奏で破ります。\n@Rhythm 当ててゲージをためる\n正しく答えるたびに、左の合奏ゲージがたまります。\n@Cheer いっぱいになったら合奏\n仲間がスキルで守りを消します。その後は安らぎがずっと早くたまります。	用伙伴合奏来打破防御。\n@Rhythm 答对来充能\n每次答对，左边的伙伴合奏槽就会上涨。\n@Cheer 满了就合奏\n伙伴会用技能消除防御。之后安心会涨得快很多。
 tutorial.once.boss_concert	다음은 동료와 함께 공연해요.\n@Rhythm 노트를 맞혀요\n맞힐수록 기세가 꺾여요.	Next, perform together with your companion.\n@Rhythm Hit the notes\nEvery hit breaks its spirit.	次は仲間と一緒に演奏します。\n@Rhythm ノートを当てる\n当てるほど気勢がくじけます。	接下来和同伴一起演出。\n@Rhythm 击中音符\n击中越多，气势越受挫。
 tutorial.once.boss_concert.p2	@Cheer 동료 솔로\n게이지가 차면 눌러요. 솔로 동안은 기세가 더 많이 꺾여요.	@Cheer Companion solo\nPress when the gauge is full. During the solo, more spirit breaks.	@Cheer 仲間のソロ\nゲージがたまったら押します。ソロの間は気勢が大きくくじけます。	@Cheer 同伴独奏\n槽满后按下。独奏期间气势会挫败得更多。
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
@@ -1768,15 +1749,10 @@ map.region.no_map	아직 가 보지 않은 곳이에요	You haven't been here ye
 map.region.no_map2	걸으며 찾은 곳이 지도에 그려져요	Places you walk appear here	歩いた場所が地図に描かれる	走过的地方会画在地图上
 map.region.legend.path	길	Path	道	路
 map.region.legend.material	재료	Material	素材	材料
-map.region.legend.song	노래 자리	Song spot	歌の場所	歌唱点
 map.region.legend.hide	숨는 곳	Hiding spot	隠れ場所	藏身处
 map.region.row.met	만난 라비	Labi met	会ったラビ	遇见的拉比
 map.region.row.materials	재료	Materials	素材	材料
-map.region.row.song	노래 자리	Song spot	歌の場所	歌唱点
 map.region.row.danger	위험	Danger	危険	危险
-map.region.song.found	찾음	Found	発見	已找到
-map.region.song.not_found	아직 못 찾음	Not found yet	まだ見つけていない	尚未找到
-map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
 map.region.home	마을	Village	村	村庄
@@ -1804,12 +1780,14 @@ map.region.locked_title	잠긴 곳이에요	Locked	ロック中	未开放
 map.region.locked_sub	조건을 채우면 지도에서 열려요	Meet the conditions to open it	条件を満たすと開く	满足条件后开放
 zone.go_home_night	날이 저물어 마을로 돌아가요.	It's getting dark. Heading home.	日が暮れたので村へ帰ります。	天黑了，回村里吧。
 boss.title	흔적 우두머리	Trail Chief	足あとのぬし	足迹首领
+boss.tries	남은 기회 {0}번	Tries left: {0}	残り{0}回	剩余{0}次机会
 boss.morale	기세	Spirit	勢い	气势
 boss.stage1	1단계 · 몸짓 대답	Stage 1 · Gesture answers	第1段階・しぐさで答える	第1阶段·动作回应
 boss.stage2	2단계 · 동료와 공연	Stage 2 · Concert with friends	第2段階・仲間と公演	第2阶段·与伙伴演出
 boss.now	지금	Now	いま	现在
 boss.defense.fog.name	안개 장막	Fog Veil	霧のとばり	雾之帷幕
-boss.defense.fog.desc	부름 방울이 가려져요. 소리로 들어요.	The call bubbles are hidden. Listen instead.	呼びかけの玉が隠れます。音で聴きましょう。	呼唤泡泡被遮住了。用耳朵听吧。
+boss.defense.fog.desc	칠 때 키가 가려져요. 부를 때 외워요.	Keys hide when you play. Memorize the call.	弾く時はキーが隠れます。呼びかけで覚えよう。	演奏时按键会被遮住。呼唤时记下来。
+boss.defense.fog.thin	안개가 옅어졌어요. 몇 개는 보여요.	The fog thinned. You can see a few keys.	霧が薄れました。いくつか見えます。	雾变薄了。能看到几个按键。
 boss.defense.thorns.name	가시 갑옷	Thorn Armor	いばらのよろい	荆棘铠甲
 boss.defense.thorns.desc	편안함이 절반만 차요.	Calm fills at half speed.	安らぎが半分しかたまりません。	安心只能涨一半。
 boss.defense.broken	방어를 깼어요! 기세가 두 배로 꺾여요.	Defense broken! Its spirit falls twice as fast.	守りを破った！勢いが二倍で崩れます。	防御被打破了！气势下降两倍。
@@ -1832,6 +1810,10 @@ boss.stage1_clear	기세가 꺾였어요! 2단계: 동료와 함께 공연해요
 boss.stage2_ready	{0} 키를 누르면 2단계 공연을 시작해요	Press {0} to start the stage 2 concert	{0}キーで第2段階の公演を始めます	按{0}键开始第2阶段演出
 boss.paused	공연이 멈췄어요. {0} 키로 2단계를 처음부터 다시 해요.	The concert stopped. Press {0} to restart stage 2.	公演が止まりました。{0}キーで第2段階をやり直します。	演出停止了。按{0}键重新开始第2阶段。
 boss.won	우두머리가 마음을 열었어요!	The chief opened its heart!	ぬしが心を開いた！	首领敞开了心扉！
+boss.wait.startled	우두머리가 놀랐지만 달아나지 않고 기다려요. 다시 불러 봐요.	The boss was startled, but it waits. Call it again.	ボスは驚きましたが、逃げずに待っています。もう一度呼んでみましょう。	首领吓了一跳，但没有逃走，还在等你。再呼唤一次吧。
+boss.wait.stopped	우두머리가 기다려 줘요. 다시 부르면 이어서 겨뤄요.	The boss will wait. Call it again to continue.	ボスは待っていてくれます。もう一度呼ぶと続きから挑めます。	首领会等你。再次呼唤就能继续。
+boss.wait.retry	우두머리가 기다려 줘요. 채운 편안함은 그대로예요.	The boss waits for you. The calm you filled stays.	ボスが待っていてくれます。ためた安らぎはそのままです。	首领在等你。已积累的安心不会消失。
+boss.wait.concert	우두머리가 기다려 줘요. 꺾은 기세는 그대로예요.	The boss waits for you. The spirit you broke stays broken.	ボスが待っていてくれます。くじいた勢いはそのままです。	首领在等你。已挫败的气势不会恢复。
 boss.lost	우두머리의 기세가 남아 있어 달아났어요.	The chief still had spirit left and ran off.	ぬしの勢いが残っていて、逃げてしまいました。	首领还有气势，逃走了。
 boss.cast	{0}: {1}!	{0}: {1}!	{0}：{1}！	{0}：{1}！
 boss.skill.mouse	솜털 구르기	Fluff Roll	ふわふわころがり	绒毛翻滚
@@ -1927,6 +1909,7 @@ cabin.left	오늘 남은 나들이 {0}번	Outings left today: {0}	今日のお�
 cabin.left_none	오늘 나들이를 모두 다녀왔어요	All outings done for today	今日のお出かけは全部終わりました	今天的外出都完成了
 cabin.sleep_again	한 번 더 누르면 자요	Press again to sleep	もう一度押すと寝ます	再按一次就睡觉
 cabin.sleep_note	아직 {0}번 더 나갈 수 있어요	You can still go out {0} more times	まだ{0}回出かけられます	还能出门{0}次
+village.cabin.sleep_confirm_promise	{0}. 그래도 자려면 한 번 더 눌러요	{0}. Press again to sleep anyway	{0}。それでも寝るならもう一度押してください	{0}。仍要睡觉请再按一次
 cabin.sleep_note_narae	오늘 밤 언덕의 노랫소리를 들을 수 있어요	You could hear the singing on the hill tonight	今夜、丘の歌声が聞けます	今晚能听到小山上的歌声
 cabin.after	자고 나면	After you sleep	寝たあとは	睡醒之后
 cabin.no_produce	내일 들어올 목장 재료가 없어요	No ranch materials tomorrow	明日届く牧場素材はありません	明天没有牧场材料
@@ -2175,7 +2158,6 @@ help.name.calm_failed	라비가 달아났을 때	When a Labi runs off	ラビが�
 help.name.village	마을	The village	村	村庄
 help.name.herd	지나가는 무리	Passing herd	通りすがりの群れ	路过的群体
 help.name.song	새 가락	New melody	新しい旋律	新旋律
-help.name.pole	노래 자리	Song spot	歌の場所	歌唱点
 help.name.hidden	숨은 라비	Hidden Labi	隠れたラビ	藏起来的拉比
 help.name.call	숨은 라비 부르기	Calling hidden Labi	隠れたラビを呼ぶ	呼唤隐藏的拉比
 help.name.companion	동료	Companions	仲間	同伴
@@ -2192,7 +2174,6 @@ help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
 pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？
 tutorial.once.herd.p2	@Play 네 가락을 하나씩 들려줘요\n무리 머리 위 하트가 차요. 좋아하는 가락이면 두 칸씩 차요.\n@- 하트가 다 차면 가까이 와요\n좋아하는 악기를 도감에 적거나 멜을 얻어요. 가끔 한 마리가 남아 덤불에 숨어요.	@Play Play the four tunes one by one\nHearts fill above the herd. A tune they like fills two at once.\n@- Full hearts bring them close\nYou note their favorite instrument in the guide or earn Mel. Sometimes one stays and hides in a bush.	@Play 四つの旋律を一つずつ聞かせる\n群れの上のハートが満ちます。好きな旋律なら二つずつ満ちます。\n@- ハートが満ちると近づいてくる\n好きな楽器を図鑑に書くか、メルがもらえます。ときどき一匹が残って茂みに隠れます。	@Play 逐一吹奏四段旋律\n兽群头上的爱心会填满。喜欢的旋律一次填两颗。\n@- 爱心填满后会靠近\n会把喜欢的乐器记入图鉴，或得到梅尔。偶尔会有一只留下躲进灌木。
-tutorial.once.song.p2	@Play 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Play Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Play 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Play 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
 tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료의 체력과 능력을 봐요.\n@- 다음 라비부터는 골라요\n친해질 때마다 목장으로 보낼지 동료로 데려갈지 물어봐요.\n@- 동료 바꾸기\n마을 목장에서 언제든 바꿔요. 동료 칸은 목동 레벨이 오르면 늘어나요.	@Party Companion info\nCheck your companions' health and abilities in the wild.\n@- From now on, you choose\nEach time you befriend a Labi, you choose: send it to the ranch or take it along.\n@- Changing companions\nSwap anytime at the village ranch. You get more companion slots as your shepherd level rises.	@Party 仲間の情報を見る\n生息地で仲間の体力と能力を見られます。\n@- 次のラビからは選ぶ\n仲良くなるたびに、牧場へ送るか仲間として連れて行くかを聞きます。\n@- 仲間を替える\n村の牧場でいつでも替えられます。仲間の枠は羊飼いレベルが上がると増えます。	@Party 查看同伴信息\n在栖息地查看同伴的体力和能力。\n@- 之后的拉比由你选择\n每次交到朋友，都会问你送去牧场还是带作同伴。\n@- 更换同伴\n随时在村庄牧场更换。牧人等级提高后同伴栏位会增加。
 tutorial.once.b_workshop.p2	@- 악보 단추: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 공방 넓히기 단추\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores button: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Expand workshop button\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜ボタン：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 工房を広げるボタン\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱按钮：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 扩建工坊按钮\n用材料升级工坊，解锁新乐器和音色。
 tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n동료도 목장 라비도 아침마다 종류에 맞는 재료를 가져와요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장을 넓혀 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nCompanions and ranch Labi all bring materials that suit them each morning. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or expand the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n仲間も牧場のラビも、毎朝種類に合った材料を持ってきます。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場を広げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n同伴和牧场的拉比每天早上都会带来符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或扩建牧场增加位置。
@@ -2354,6 +2335,14 @@ quest.letter.todo.window	정류장 옆 보리네 창가로 가요	Go to the wind
 quest.letter.todo.chair	창가 의자를 살펴봐요	Look at the chair by the window	窓辺のいすを調べよう	查看窗边的椅子
 quest.letter.todo.sleep	날이 저물면 오두막에서 쉬어요	Rest at the cabin when the day ends	日が暮れたら小屋で休もう	天黑后在小屋休息
 quest.letter.todo.evening	서식지에 다녀와 저녁이 되면, 우체통 앞 소소에게 가요	After a trip to the habitats, see Soso by the post box in the evening	すみかから戻って夕方になったら、ポストの前のソソに会いに行こう	去栖息地回来后，傍晚到邮筒前找苏苏
+promise.soso.wait	소소가 우체통 앞에서 기다려요	Soso is waiting by the post box	ソソがポストの前で待っています	苏苏在邮筒前等着你
+promise.narae.wait	나래가 무대 곁에서 기다려요	Narae is waiting beside the stage	ナレが舞台のそばで待っています	娜莱在舞台旁等着你
+promise.soso.later	오늘 저녁에 소소를 만나기로 했어요	You are meeting Soso this evening	今日の夕方、ソソと会う約束です	今天傍晚和苏苏有约
+promise.narae.later	오늘 저녁에 나래가 무대에 서요	Narae takes the stage this evening	今日の夕方、ナレが舞台に立ちます	今天傍晚娜莱要登台
+promise.habitat	해가 졌어요!\n{0}.\n마을로 돌아가면 만날 수 있어요.	The sun has set!\n{0}.\nHead back to the village to meet them.	日が暮れました。\n{0}。\n村に戻れば会えます。	太阳下山了。\n{0}。\n回到村里就能见面。
+quest.dusk.later	오늘 {0}번 더 다녀오면 저녁이에요	Evening comes after {0} more trip(s) today	今日あと{0}回出かけると夕方になります	今天再外出{0}次就到傍晚了
+quest.dusk.home	지금 마을로 돌아가면 만날 수 있어요	Head back to the village now to meet them	今、村に戻れば会えます	现在回村里就能见面
+quest.dusk.now	지금 만날 수 있어요	You can meet them now	今、会えます	现在就能见面
 quest.letter.done	소소가 부치지 못했던 편지를 부쳤어요	Soso sent the letter that had gone unsent	ソソが、出せなかった手紙を出した	苏苏寄出了那封未能寄出的信
 quest.letter.past.0	소소의 가방에서 떨어진 봉투를 맡았어요	Took care of the envelope that fell from Soso's bag	ソソのかばんから落ちた封筒を預かった	保管了从苏苏包里掉出的信封
 quest.letter.past.1	소소는 번진 시간표의 첫차 시각을 알고 있었어요	Soso knew the first bus time on a blurred timetable	ソソは、にじんだ時刻表の始発を知っていた	苏苏知道晕开的时刻表上的首班车时间
@@ -2414,3 +2403,61 @@ tutorial.once.work	라비에게 일을 맡기면 건물을 키울 때 쓰는 부
 tutorial.once.work.p2	일하는 라비는 노래 기운을 써요. 기운이 없으면 다시 찰 때까지 쉬어요.\n@- 연주하면 차요\n그날 첫 공연 +{1}~{2}, 숨은 라비 부르기 +{3}, 테이밍 +{4}, 저녁 연주 +{5}\n@- {0}까지 모여요\n가득 차면 더 쌓이지 않으니, 일을 맡겨 두고 연주하면 좋아요.	Working Labi use song energy. When it runs out, they rest until it fills again.\n@- Play music to fill it\nFirst concert of the day: +{1}~{2}. Calling a hidden Labi: +{3}. Taming: +{4}. Evening song: +{5}\n@- It holds up to {0}\nOnce full it stops filling, so give Labi jobs before you play.	働くラビは歌の元気を使います。なくなると、またたまるまで休みます。\n@- 演奏するとたまる\nその日最初の公演 +{1}~{2}、隠れたラビを呼ぶ +{3}、テイム +{4}、夕べの演奏 +{5}\n@- {0}までたまる\nいっぱいになるとそれ以上たまらないので、お仕事をまかせてから演奏しましょう。	工作的拉比会用掉歌之力。用完后会休息，直到再次积攒。\n@- 演奏就会积攒\n当天第一次演出 +{1}~{2}，呼唤隐藏的拉比 +{3}，驯服 +{4}，傍晚演奏 +{5}\n@- 最多积攒到{0}\n满了就不会再增加，先分配好工作再演奏吧。
 help.name.work	일 맡기기와 노래 기운	Jobs and song energy	お仕事と歌の元気	分配工作与歌之力
 ranch.work.energy_fill	연주하면 차요: 그날 첫 공연 +{0}~{1}, 숨은 라비 부르기 +{2}, 테이밍 +{3}, 저녁 연주 +{4}	Play to fill it: first concert +{0}~{1}, calling Labi +{2}, taming +{3}, evening song +{4}	演奏でたまる：最初の公演 +{0}~{1}、ラビを呼ぶ +{2}、テイム +{3}、夕べの演奏 +{4}	演奏就会积攒：当天首次演出 +{0}~{1}，呼唤拉比 +{2}，驯服 +{3}，傍晚演奏 +{4}
+village.song.use	지도에서 하루 한 곡 부르면 온종일 이어져요	Sing one song a day on the map and it lasts all day	地図で一日一曲歌うと、その日ずっと続きます	在地图上每天唱一首，效果持续一整天
+todaysong.now	오늘의 노래: {0}	Today's song: {0}	今日の歌：{0}	今日之歌：{0}
+todaysong.none	오늘의 노래: 아직 안 불렀어요	Today's song: not sung yet	今日の歌：まだ歌っていません	今日之歌：还没唱
+todaysong.wind.new	처음 보는 라비가 있어요!	A Labi you have never met is here!	初めて見るラビがいます！	有没见过的拉比！
+todaysong.wind.known	{0} 있어요	{0} is here	{0}がいます	{0}在这里
+todaysong.wind.follow	나뭇잎이 날아가는 쪽에 숨어 있어요	It hides where the leaves are drifting	葉っぱが飛んでいく方に隠れています	就藏在树叶飘去的方向
+todaysong.wind.quiet	여기는 조용해요	It is quiet here	ここは静かです	这里很安静
+todaysong.wind.go	숨은 라비가 없어요. 다른 지역으로 가 보세요	No hidden Labi. Try another area	隠れたラビはいません。別のエリアへ行ってみましょう	没有隐藏的拉比。去别的区域看看吧
+todaysong.pick.title	오늘은 어떤 노래를 부를까요?	Which song will you sing today?	今日はどの歌を歌いますか？	今天唱哪首歌呢？
+todaysong.pick.sub	하루에 한 곡만 부를 수 있어요. 효과는 오늘 내내, 모든 서식지에서 이어져요.	One song a day. Its effect lasts all day in every habitat.	一日に一曲だけ歌えます。効果は今日ずっと、すべてのすみかで続きます。	每天只能唱一首。效果持续一整天，在所有栖息地都有效。
+todaysong.pick.done	오늘은 이미 불렀어요. 내일 다시 고를 수 있어요.	You already sang today. Choose again tomorrow.	今日はもう歌いました。明日また選べます。	今天已经唱过了，明天可以再选。
+todaysong.pick.locked	아직 악보가 없어요	No score yet	まだ楽譜がありません	还没有乐谱
+todaysong.pick.locked_how	서식지에서 가락을 들으면 공방에서 만들 수 있어요	Hear its tune in a habitat, then write it at the workshop	すみかで調べを聴くと工房で作れます	在栖息地听到曲调后，可在工坊制作
+todaysong.style.pitch	음높이 따라가기	Follow the pitch	音の高さを追う	跟随音高
+todaysong.style.breath	숨 이어 부르기	Hold your breath	息をつなげて歌う	连气歌唱
+todaysong.go	부르기	Sing	歌う	开始唱
+todaysong.learn	부르는 방법 보기	See how to sing	歌い方を見る	看看怎么唱
+todaysong.orgel	노래 오르골로 틀기	Play the Song Music Box	歌のオルゴールで流す	用歌声八音盒播放
+todaysong.orgel_note	놀이 없이 바로 효과가 걸려요	Skips singing, same effect	歌わずにすぐ効果が出ます	不用唱，效果立即生效
+todaysong.guide.title	여기서 오늘의 노래를 골라요	Choose today's song here	ここで今日の歌を選びます	在这里选择今日之歌
+todaysong.guide.body	{0}를 누르거나 여기를 눌러요	Press {0} or click here	{0}を押すか、ここをクリック	按{0}或点击这里
+sing.quit	그만두기	Quit	やめる	放弃
+sing.how	방법 보기	How to	歌い方	唱法
+sing.try	직접 불러 보기	Try it yourself	自分で歌ってみる	自己唱唱看
+sing.demo	시범이에요. 보고 있으면 돼요	This is a demo. Just watch	お手本です。見ているだけで大丈夫	这是示范，看着就好
+sing.key.up	위로	Up	上へ	向上
+sing.key.down	아래로	Down	下へ	向下
+sing.key.hold	꾹 누르기	Hold	長押し	按住
+sing.key.release	떼기	Release	離す	松开
+sing.pitch.how	길을 따라 위아래로 옮겨요	Move up and down along the path	道に沿って上下に動かします	沿着路上下移动
+sing.breath.how	칸이 있으면 누르고, 끊기면 떼요	Hold on the bars, release at the gaps	帯があるときは押し、切れたら離します	有条时按住，断开时松开
+sing.pitch.good	잘 어울려요	Sounds lovely	よく合っています	很合拍
+sing.pitch.great	화음까지 어울려요!	Even the harmony fits!	ハーモニーもぴったり！	连和声都很合！
+sing.pitch.up	조금 더 위로	A little higher	もう少し上へ	再高一点
+sing.pitch.down	조금 더 아래로	A little lower	もう少し下へ	再低一点
+sing.cue.ready	빛이 칸에 닿으면 눌러요	Hold when the light reaches a bar	光が帯に届いたら押します	光碰到条时按下
+sing.cue.press	지금 눌러요!	Hold now!	今押して！	现在按下！
+sing.cue.keep	그대로 이어요	Keep holding	そのまま続けて	保持住
+sing.cue.soon	이제 떼요	Release soon	もうすぐ離します	快松开了
+sing.cue.release	떼고 숨 쉬어요	Release and breathe	離して息をします	松开换气
+sing.cue.breathe	숨 쉬어요	Breathe	息をします	换气
+sing.phrase.great	고운 숨!	Lovely breath!	きれいな息！	气息真美！
+sing.phrase.good	좋아요	Good	いいね	不错
+sing.phrase.short	다음엔 길게	Longer next time	次は長く	下次再长些
+sing.demo.again	시범 다시 보기	Watch again	もう一度見る	再看一次
+sing.demo.end	이렇게 부르면 돼요	That is how you sing it	こう歌えば大丈夫です	这样唱就可以了
+sing.result.great	고운 노래였어요!	What a lovely song!	きれいな歌でした！	唱得真好听！
+sing.result.done	노래가 퍼졌어요	Your song has spread	歌が広がりました	歌声传开了
+sing.result.orgel	오르골이 노래를 틀었어요	The music box played your song	オルゴールが歌を流しました	八音盒播放了歌曲
+sing.result.all_day	오늘 내내 이어져요	It lasts all day	今日ずっと続きます	持续一整天
+sing.result.coins	멜 +{0}	Mel +{0}	メル +{0}	梅尔 +{0}
+sing.result.bonus	멜 +{0} (잘 부른 덤 +{1})	Mel +{0} (lovely singing +{1})	メル +{0}（上手に歌ったおまけ +{1}）	梅尔 +{0}（唱得好 +{1}）
+sing.result.same	못 불러도 효과는 똑같아요	The effect is the same however you sing	うまく歌えなくても効果は同じです	唱得不好效果也一样
+sing.result.back	지도로 돌아가기	Back to the map	地図に戻る	返回地图
+item.song_orgel.name	노래 오르골	Song Music Box	歌のオルゴール	歌声八音盒
+item.song_orgel.desc	오늘의 노래를 놀이 없이 바로 틀 수 있어요	Play today's song without singing it yourself	今日の歌を歌わずにすぐ流せます	不用自己唱就能播放今日之歌
+tutorial.once.today_song	악보가 있으면 지도에서 오늘의 노래를 부를 수 있어요!\n@Map 지도를 열어요\n지도 위쪽의 오늘의 노래 칸에서 부를 노래를 골라요.\n@- 하루에 한 곡만 불러요\n한 곡을 부르면 그날 내내, 모든 서식지에서 효과가 이어져요.	With a score, you can sing today's song on the map!\n@Map Open the map\nPick a song from the Today's song box at the top of the map.\n@- One song a day\nIts effect lasts all day in every habitat.	楽譜があると、地図で今日の歌を歌えます！\n@Map 地図を開く\n地図の上にある今日の歌の欄から歌を選びます。\n@- 一日に一曲だけ\n一曲歌うと、その日ずっと、すべてのすみかで効果が続きます。	有了乐谱，就能在地图上唱今日之歌！\n@Map 打开地图\n在地图上方的今日之歌栏里选歌。\n@- 每天只唱一首\n唱过之后，效果持续一整天，在所有栖息地都有效。
+help.name.today_song	오늘의 노래	Today's song	今日の歌	今日之歌

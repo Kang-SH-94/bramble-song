@@ -155,9 +155,11 @@ namespace BrambleSong.Logic
 
         // ---------- 이야기 수첩 ----------
 
+        public const string QuestId = "letter";
+
         public static bool Status(SaveData save, out QuestStatus q)
         {
-            q = new QuestStatus { Id = "letter", TitleKey = "quest.letter.title", StepCount = 3 };
+            q = new QuestStatus { Id = QuestId, TitleKey = "quest.letter.title", StepCount = 3 };
             if (!Heard(save) || (!Enabled && !SongOpen(save))) return false;
             switch (StepOf(save))
             {

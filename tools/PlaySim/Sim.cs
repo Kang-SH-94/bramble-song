@@ -169,6 +169,7 @@ sealed class Sim
         if (p.DoesRequests) DoRequests();
         Build();
         CraftSongs();
+        if (morning) SingTodaySong();
         if (!morning && rng.NextDouble() < p.ConcertChance) Concert();
         HabitatUnlockRules.Refresh(Save, null);
     }
@@ -323,6 +324,16 @@ sealed class Sim
                 today.Notes.Add("곡 " + id);
             }
         }
+    }
+
+    /// <summary>아침에 지도에서 오늘의 노래를 하나 부른다. 가진 악보 가운데 아무거나, 절반은 잘 부른 것으로 친다.</summary>
+    void SingTodaySong()
+    {
+        var known = SongRules.All.Where(id => TodaySongRules.CanSing(Save, id)).ToList();
+        if (known.Count == 0) return;
+        int c0 = Save.Coins;
+        TodaySongRules.Sing(Save, known[rng.Next(known.Count)], rng.NextDouble() < 0.5);
+        Count("오늘의 노래", Save.Coins - c0);
     }
 
     void Concert()
@@ -519,6 +530,7 @@ sealed class Sim
             int amount = got.Amount + RegionPlan.BushBonus[(int)h];
             if (cfg.RanchWork != null) amount = cfg.RanchWork.BushAmount(amount, rng);
             if (amount <= 0) continue;
+            amount += TodaySongRules.PlentyExtra(Save, new R(rng)); // 오늘의 노래가 풍요면 가끔 하나 더
             Save.AddMaterial(got.Kind, amount);
             MatIn[(int)got.Kind] += amount;
             today.MatGained += amount;
@@ -534,12 +546,6 @@ sealed class Sim
             MatIn[(int)m] += amount;
             today.MatGained += amount;
         }
-        // 노래 자리: 아는 곡이 있으면 멜.
-        if (zone.HasSongSpot && Save.KnownSongs.Count > 0 && rng.NextDouble() < p.EventDone)
-        {
-            Gain("노래 자리", ZoneGatherRules.SongCoins + z);
-        }
-
         // 테이밍.
         if (target != null && rng.NextDouble() < findChance)
         {
