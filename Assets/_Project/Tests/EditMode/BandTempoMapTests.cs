@@ -112,5 +112,43 @@ namespace BrambleSong.Tests
                 Assert.LessOrEqual(chart.Count / 232.0, whole[d], "전체 " + (BandDifficulty)d);
             }
         }
+
+        /// <summary>
+        /// 같은 후렴을 두 번 부르면 노트도 같은 박 자리에 놓인다. 글자 시각을 잘못 잰 줄은 두 번의 자리가 서로 달라 여기서 걸린다
+        /// (어려움에서 노래와 타이밍이 안 맞던 버그: 글자 다섯에 하나가 0.15초 넘게 어긋나 있었다).
+        /// </summary>
+        [Test]
+        public void RepeatedLetterChorusPutsNotesOnTheSameBeats()
+        {
+            var score = BandScoreBook.Get(BandSongId.UnsentLetter);
+            // 후렴 한 줄마다: 첫 번째로 부르기 시작하는 시각, 두 번째 시각, 글자 수
+            double[,] lines = { { 54.73, 114.91, 9 }, { 65.37, 125.42, 9 }, { 68.59, 128.63, 10 }, { 72.09, 132.13, 11 }, { 75.72, 135.74, 11 }, { 80.02, 140.00, 9 }, { 83.29, 143.29, 10 }, { 87.02, 146.97, 9 }, { 90.60, 150.60, 10 } };
+            int moved = 0, all = 0;
+            for (int i = 0; i < lines.GetLength(0); i++)
+            {
+                var first = SungBeats(score, lines[i, 0], (int)lines[i, 2]);
+                var second = SungBeats(score, lines[i, 1], (int)lines[i, 2]);
+                var gaps = new List<double>();
+                for (int k = 0; k < first.Count; k++) gaps.Add(second[k] - first[k]);
+                var sorted = new List<double>(gaps);
+                sorted.Sort();
+                double middle = sorted[sorted.Count / 2], beat = score.Tempo.StepSeconds * BandSongBook.StepsPerBeat;
+                foreach (double g in gaps)
+                {
+                    all++;
+                    if (System.Math.Abs(g - middle) * beat > 0.15) moved++;
+                }
+            }
+            Assert.LessOrEqual(moved, all / 20, "두 번의 후렴에서 자리가 0.15초 넘게 다른 글자 (모두 " + all + ")");
+        }
+
+        // from초 가까이에서 시작하는 노래 글자 count개의 박 자리.
+        private static List<double> SungBeats(BandScore score, double from, int count)
+        {
+            var beats = new List<double>();
+            foreach (var g in score.Guide)
+                if (g.Part == BandPart.Melody && g.Seconds > from - 0.25 && beats.Count < count) beats.Add(score.Tempo.BeatAt(g.Seconds));
+            return beats;
+        }
     }
 }
