@@ -38,6 +38,7 @@ save.summary	{0}일째 · {1}멜 · 라비 {2}마리	Day {0} · {1} Mel · {2} L
 save.overwrite_confirm	이미 저장이 있어요. 한 번 더 누르면 덮어써요	This slot has a save. Press again to overwrite	データがあります。もう一度押すと上書きします	已有存档。再按一次覆盖
 save.load_confirm	저장하지 않은 진행은 사라져요. 한 번 더 누르면 불러와요	Unsaved progress will be lost. Press again to load	セーブしていない進行は消えます。もう一度押すとロードします	未保存的进度会丢失。再按一次读取
 save.done	칸 {0}에 저장했어요	Saved to slot {0}	スロット {0} にセーブしました	已保存到存档 {0}
+save.just_saved	방금 저장했어요	Just saved	セーブしました	刚刚保存
 save.failed	저장하지 못했어요. 다시 해 주세요	Could not save. Please try again	セーブできませんでした。もう一度お試しください	保存失败，请重试
 save.auto_note	자동 저장은 중요한 일이 있을 때마다 저절로 돼요	Autosave happens on its own after every important step	オートセーブは大事な出来事のたびに自動で行われます	每次重要进展后都会自动存档
 save.action_save	저장	Save	セーブ	保存

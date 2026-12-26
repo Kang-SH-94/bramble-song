@@ -925,6 +925,7 @@ namespace BrambleSong.Audio
                 case UiSfx.Open: return SoundKeys.UiOpen;
                 case UiSfx.Arm: return SoundKeys.UiArm;
                 case UiSfx.TutorialStep: return SoundKeys.UiTutorialStep;
+                case UiSfx.Saved: return SoundKeys.UiTutorialStep; // "해냈다" 소리를 같이 쓴다(새 소리 파일 없이)
                 default: return SoundKeys.UiMove;
             }
         }
