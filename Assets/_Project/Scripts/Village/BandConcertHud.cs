@@ -81,6 +81,8 @@ namespace BrambleSong.Village
 
         /// <summary>공연 중 화면 위에 더 그릴 것(보스전 BossDuetHud). 인자: 화면 칸, UI 배율.</summary>
         public System.Action<Rect, float> Overlay;
+        /// <summary>노트 길 뒤에 먼저 깔 풍경(보스전). 없으면 뒤 서식지가 그대로 보인다.</summary>
+        public System.Action<Rect> Back;
 
         public void Setup(BandConcert c)
         {
@@ -102,6 +104,7 @@ namespace BrambleSong.Village
                 blind = BandModifiers.Has(concert.Modifiers, BandModifier.Blind);
                 RefreshTexts();
                 // 보스전·폭풍 공연은 뒤에 서식지가 보이고 양옆에 자기 창(Overlay)을 얹는다
+                if (Back != null) Back(view);
                 scene.Draw(concert, view, s, Overlay == null && !concert.BossMode, blind, titleText, scoreText);
                 if (Overlay != null) Overlay(view, s);
                 return;

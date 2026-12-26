@@ -413,20 +413,29 @@ namespace BrambleSong
                 Color col;
                 GestureCalmHud.JudgeText(ses, c.LastJudgement, out text, out col);
                 bool brief = c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good || c.LastJudgement == Judgement.Miss;
-                RhythmText.Big(Area(150, 606 - jk * 12, 500, 64), text, brief ? 27 : 16, Fade(col, jk > 0.65f ? (1 - jk) / 0.35f : 1), jk < 0.2f ? Mathf.Lerp(1.25f, 1, jk / 0.2f) : 1, true, s);
+                RhythmText.Big(JudgeArea(c, jk), text, brief ? 27 : 16, Fade(col, jk > 0.65f ? (1 - jk) / 0.35f : 1), jk < 0.2f ? Mathf.Lerp(1.25f, 1, jk / 0.2f) : 1, true, s);
             }
             if (ses.Combo > 1)
             {
                 if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboDigits = shownCombo.ToString(); }
+                // 우두머리전: 그 자리는 옆으로 비켜선 우두머리의 꼬리다. 하늘로 올린다.
+                float up = BossSceneRules.Enabled && TamingSceneHud.BossOf(c) != null ? BossSceneRules.ComboUp : 0;
                 var ink = ses.IsHarmony ? RhythmSkin.Gold : UiSkin.TextOnDark;
-                if (ses.IsHarmony) RhythmText.Big(Area(-490, 478, 240, 40), Hud.Text("calm.harmony", "어울림 ×1.5"), 14, ink, 1, true, s);
-                RhythmText.Big(Area(-490, 514, 240, 84), comboDigits, 36, ink, 1 + 0.12f * Mathf.Clamp01(1 - jk * 4), true, s);
-                RhythmText.Big(Area(-490, 598, 240, 36), Hud.Text("calm.combo_label", "콤보"), 12, ink, 1, true, s);
+                if (ses.IsHarmony) RhythmText.Big(Area(-490, 478 + up, 240, 40), Hud.Text("calm.harmony", "어울림 ×1.5"), 14, ink, 1, true, s);
+                RhythmText.Big(Area(-490, 514 + up, 240, 84), comboDigits, 36, ink, 1 + 0.12f * Mathf.Clamp01(1 - jk * 4), true, s);
+                RhythmText.Big(Area(-490, 598 + up, 240, 36), Hud.Text("calm.combo_label", "콤보"), 12, ink, 1, true, s);
             }
             // 한 마디를 다 맞힘·좋아하는 가락: 라비 머리 위 가운데
             float motif = (float)(now - ses.LastMotifAt), clean = (float)(now - ses.LastPhraseCleanAt);
             if (motif >= 0 && motif < 1.5f) Cheer(Hud.Text("calm.g.motif", "좋아하는 가락!"), motif / 1.5f, RhythmSkin.Gold);
             else if (clean >= 0 && clean < 1.3f) Cheer(Hud.Text("calm.g.clean", "마음이 통했어요!"), clean / 1.3f, new Color32(255, 190, 212, 255));
+        }
+
+        // 판정 글: 평소에는 라비 옆 아래, 우두머리전에는 그 자리에 동료·목동이 서 있어 머리 위 하늘에.
+        private Rect JudgeArea(ICalmView c, float jk)
+        {
+            if (BossSceneRules.Enabled && TamingSceneHud.BossOf(c) != null) return Area(140, BossSceneRules.JudgeY - jk * 12, 500, 64);
+            return Area(150, 606 - jk * 12, 500, 64);
         }
 
         private void Say(float y, string text, int size, Color col, float alpha, float scale)

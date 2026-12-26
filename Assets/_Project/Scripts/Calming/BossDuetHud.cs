@@ -283,6 +283,9 @@ namespace BrambleSong
             StageTitle(box, s, title);
         }
 
+        /// <summary>동료 스킬 이름(지금 언어). DrawBossCard가 그려질 때마다 새로 맞춘다.</summary>
+        internal static string SkillName { get { return skillName; } }
+
         private static void StageTitle(Rect box, float s, string text)
         {
             var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
@@ -332,7 +335,7 @@ namespace BrambleSong
             var card = new Rect(area.x + 8 * s, area.y + 78 * s, cw, BossCardHeight * s);
             DrawBossCard(c, card, s);
             var stage = new Rect(area.xMax - cw - 8 * s, area.y + 78 * s, cw, ConcertStageHeight * s);
-            DrawStage(c, stage, s, now);
+            if (!BossSceneRules.Enabled) DrawStage(c, stage, s, now); // 새 장면에서는 뒤 풍경에 모두 서 있다(BossSceneCast.DrawWaiting)
             var panel = new Rect(Mathf.Round(area.center.x - 170 * s), Mathf.Round(area.center.y - 60 * s), 340 * s, 120 * s);
             Hud.Box(panel, 0.95f);
             float pad = 12 * s, inner = panel.width - 24 * s;
@@ -347,7 +350,7 @@ namespace BrambleSong
             float kw1 = Hud.KeyCapWidth(PlayInput.KeyName("Interact"), start);
             float kw2 = Hud.KeyCapWidth("Esc", Hud.Text("boss.quit", "그만두기"));
             float kx = Mathf.Round(panel.center.x - (kw1 + kw2 + 12 * s) / 2);
-            kx += Hud.KeyCap(kx, panel.y + 92 * s, PlayInput.KeyName("Interact"), start, ClickAction.Interact) + 12 * s;
+            kx = Hud.KeyCap(kx, panel.y + 92 * s, PlayInput.KeyName("Interact"), start, ClickAction.Interact) + 12 * s;
             Hud.KeyCap(kx, panel.y + 92 * s, "Esc", Hud.Text("boss.quit", "그만두기"));
         }
 
@@ -360,7 +363,8 @@ namespace BrambleSong
             double now = run.SongTime;
             float cw = ConcertCardWidth * s;
             var stage = new Rect(view.xMax - cw - 10 * s, view.y + 38 * s, cw, ConcertStageHeight * s);
-            DrawStage(c, stage, s, now);
+            if (BossSceneRules.Enabled) BossSceneCast.DrawConcert(c, view, now);
+            else DrawStage(c, stage, s, now);
             // 누운 노트 길(새 공연 화면)은 아래가 넓어 왼쪽 아래 칸과 겹친다: 곡 이름 칸 바로 아래부터 위에서 내려 쌓는다.
             float cardTop = BandSceneRules.Enabled ? view.y + 44 * s : view.yMax - (DuetHeight + 10 + BossCardHeight + 6) * s;
             var card = new Rect(view.x + 10 * s, cardTop, cw, BossCardHeight * s);
