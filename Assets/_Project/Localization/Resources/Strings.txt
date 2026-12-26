@@ -813,6 +813,30 @@ village.board.name	의뢰 게시판	Request Board	依頼の掲示板	委托告�
 village.board.empty	붙은 의뢰가 없어요. 내일 아침에 새 의뢰가 붙어요	No requests right now. New ones are posted in the morning	依頼はありません。明日の朝に新しい依頼が貼られます	现在没有委托。明天早上会贴出新的委托
 village.board.done	지금까지 마친 의뢰 {0}개	Requests finished so far: {0}	これまでに終えた依頼 {0}件	已完成的委托 {0}个
 village.board.give	건네기	Hand over	渡す	交付
+village.board.change_to	다른 의뢰로 바꾸기	Swap this request	別の依頼に替える	换成别的委托
+village.board.change_ask	한 번 더 누르면 바꿔요	Press again to swap	もう一度押すと替えます	再按一次就更换
+village.board.change_note	이 의뢰가 사라지고 새 의뢰가 붙어요.\n하루에 한 번만 할 수 있어요	This request goes away for a new one.\nOnce a day only	この依頼が消えて新しい依頼になります。\n1日1回だけです	这个委托会换成新的。\n每天只能换一次
+village.board.change_done	내일 또 바꿀 수 있어요	Swap again tomorrow	明日また替えられます	明天可以再换
+village.board.ready_tag	다 됐어요	Ready	そろいました	已完成
+village.board.rewards	받는 것	Rewards	もらえるもの	可获得
+village.board.got	받은 것	Received	もらったもの	已获得
+village.board.gift	선물	Gift	贈り物	礼物
+village.board.thanks	고마워요!	Thank you!	ありがとう！	谢谢你！
+village.board.back	게시판으로	To the board	掲示板へ	回告示板
+village.reward.coins	{0}멜	{0} Mel	{0}メル	{0}梅尔
+request.short.0	보리	Bori	ボリ	波莉
+request.short.1	미루	Miru	ミル	米露
+request.short.2	다온	Daon	ダオン	达温
+request.short.3	소소	Soso	ソソ	苏苏
+milestone.short.species	{0}종	{0} kinds	{0}種類	{0}种
+milestone.short.species_all	순한 라비	All gentle	おだやか全種	温顺拉比
+milestone.short.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛拉比
+milestone.short.variant	루미	Lumi	ルミ	露米
+milestone.short.requests	의뢰 {0}개	{0} requests	依頼{0}件	委托{0}个
+milestone.short.instruments	악기 셋	Instruments	楽器3つ	三种乐器
+milestone.short.serenades	저녁 연주	Evening songs	夕べの演奏	傍晚演奏
+milestone.short.friends_all	이웃 넷	Neighbors	隣人4人	四位邻居
+milestone.short.best_friend	단짝 이웃	Best friend	親友	挚友邻居
 village.board.swap	다른 의뢰	New request	別の依頼	换个委托
 village.board.swap_help	"다른 의뢰"는 하루에 한 번, 의뢰 하나를 바로 바꿔 줘요	"New request" swaps one request right away, once a day	「別の依頼」は1日1回、依頼をひとつすぐ入れ替えます	“换个委托”每天一次，可立刻换掉一个委托
 village.board.swap_used	오늘은 의뢰를 바꿨어요. 내일 다시 바꿀 수 있어요	You swapped a request today. You can swap again tomorrow	今日は依頼を入れ替えました。明日また入れ替えられます	今天已经换过委托了，明天可以再换
@@ -876,6 +900,21 @@ village.peddler.name	떠돌이 상인	Wandering Peddler	旅の行商人	流浪�
 village.peddler.sign	떠돌이 상인이 왔어요	The peddler is here	行商人が来ています	流浪商人来了
 village.peddler.away	상인은 사흘마다 와요. 다음에는 {0}일째에 와요	The peddler comes every three days. Next visit: day {0}	行商人は三日ごとに来ます。次は{0}日目です	商人每三天来一次。下次是第{0}天
 village.peddler.help	오늘만 파는 물건이에요. 알은 다음 아침에 깨요	Today only. Eggs hatch the next morning	今日だけの品物です。卵は次の朝にかえります	只在今天出售。蛋会在第二天早上孵化
+village.peddler.bundle_done	창고에 넣었어요	Put into storage	倉庫に入れました	已放进仓库
+village.peddler.today	오늘만 팔아요. {0}일 뒤에 새 물건을 가져와요	Today only. New goods in {0} days	今日だけの販売です。{0}日後に新しい品物を持ってきます	仅限今天。{0}天后会带来新东西
+village.peddler.buy	사기	Buy	買う	购买
+village.peddler.hatch	내일 아침에 깨어나요	Hatches tomorrow morning	明日の朝にかえります	明天早上孵化
+village.peddler.ranch	목장 자리 {0}/{1}	Ranch spots {0}/{1}	牧場のラビ {0}/{1}	牧场位置 {0}/{1}
+village.peddler.ranch_next	목장 자리 {0} → {1}/{2}	Ranch spots {0} → {1}/{2}	牧場のラビ {0} → {1}/{2}	牧场位置 {0} → {1}/{2}
+village.peddler.short	멜이 {0} 부족해요	{0} Mel short	あと{0}メル足りません	还差{0}梅尔
+village.peddler.next	다음에 오는 날	Next visit	次に来る日	下次到来
+village.peddler.tomorrow	내일	Tomorrow	明日	明天
+village.peddler.in_days	{0}일 뒤	In {0} days	{0}日後	{0}天后
+village.peddler.on_day	{0}일째 아침	Morning of day {0}	{0}日目の朝	第{0}天早上
+village.peddler.every	{0}일마다 와요	Every {0} days	{0}日ごとに来ます	每{0}天来一次
+village.peddler.brings	가져오는 물건	Usual goods	持ってくる品物	带来的东西
+village.peddler.brings_bundle	재료 꾸러미	Material bundles	素材のたば	成捆材料
+village.peddler.brings_egg	라비 알	Labi eggs	ラビの卵	拉比蛋
 village.peddler.sold	팔렸어요	Sold	売り切れ	已售出
 village.peddler.egg	{0}의 알	{0} egg	{0}の卵	{0}的蛋
 village.peddler.egg_desc	품으면 다음 아침에 깨어나 목장에서 살아요	Hatches the next morning and lives on your ranch	次の朝にかえって牧場で暮らします	第二天早上孵化，住进牧场
