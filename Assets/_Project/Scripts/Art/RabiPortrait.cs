@@ -88,6 +88,14 @@ namespace BrambleSong
         /// </summary>
         public static void SetLumiWipe(float wipe) { lumiWipe = wipe; }
 
+        /// <summary>
+        /// 보는 쪽을 정해 둔다: 1 오른쪽, -1 왼쪽, 0이면 평소처럼 가끔 돌아선다.
+        /// 상대와 마주 서는 장면(우두머리전)이 Draw 바로 앞에서 부르고, 바로 뒤에 0으로 되돌린다.
+        /// </summary>
+        public static void SetFacing(int side) { fixedFacing = side; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int fixedFacing;
+
         /// <summary>PortraitPoseKind 개수(Side 포함).</summary>
         private const int PoseCount = 6;
         /// <summary>숨 쉴 때 자세 그림이 위로 늘어나는 비율(부위가 없어 몸통만 따로 못 움직이니 통째로 아주 조금).</summary>
@@ -117,6 +125,7 @@ namespace BrambleSong
             lumiHappy = null; // 그림 자체는 PortraitPngLoader.ReleaseAll이 지운다
             lumiTried = false;
             lumiWipe = -1f;
+            fixedFacing = 0;
             LastWholeRect = default;
             LastHeadTop = Vector2.zero;
             LastHeadWidth = 0f;
@@ -167,7 +176,7 @@ namespace BrambleSong
             Load(id);
             lumiWipe = wantLumi;
             squash = hitSquash;
-            float facing = PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
+            float facing = fixedFacing != 0 ? fixedFacing : PortraitFacing.ScaleX(time, facingSeed, PortraitFacing.StartsLeft(facingSeed));
             mirrorX = box.center.x;
             var pose = PortraitMotion.Compute(time, seed, reaction, reactionAge);
             var old = GUI.color;

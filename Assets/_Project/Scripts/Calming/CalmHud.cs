@@ -325,8 +325,11 @@ namespace BrambleSong
             {
                 BossDuetHud.DrawBossCard(habitat, left, s);
                 BossDuetHud.DrawDuetCard(habitat, new Rect(left.x, left.yMax + 4 * s, w, BossDuetHud.DuetHeight * s), s, now);
-                BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
-                right.y = top + (BossStageHeight + 4) * s;
+                if (!BossSceneRules.Enabled)
+                {
+                    BossDuetHud.DrawStage(habitat, new Rect(right.x, top, w, BossStageHeight * s), s, now);
+                    right.y = top + (BossStageHeight + 4) * s;
+                }
             }
             else DrawInfo(c, left, s);
             if (ses != null && !ses.IsCountingDown(now))
