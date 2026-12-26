@@ -202,6 +202,8 @@ namespace BrambleSong.UI
         public static string VariantIcon(string species) { return Paths(species)[3]; }
         public static string SingPath(string species) { return Paths(species)[2]; }
 
+        public static string HappyPath(string species) { return Paths(species)[4]; }
+
         // 그림 자리 글은 종마다 한 번만 만든다(그릴 때마다 글을 합치지 않게).
         [NoAutoStaticsCleanup] // 글만 들고 있는 표라 빠른 Play에서 남아도 된다
         private static readonly Dictionary<string, string[]> paths = new Dictionary<string, string[]>();
@@ -209,7 +211,7 @@ namespace BrambleSong.UI
         private static string[] Paths(string species)
         {
             string[] p;
-            if (!paths.TryGetValue(species, out p)) paths[species] = p = new[] { "RabiPoses/" + species + "/front", "RabiPoses/" + species + "/alert", "RabiPoses/" + species + "/sing", "monster." + species + ".variant.idle.0" };
+            if (!paths.TryGetValue(species, out p)) paths[species] = p = new[] { "RabiPoses/" + species + "/front", "RabiPoses/" + species + "/alert", "RabiPoses/" + species + "/sing", "monster." + species + ".variant.idle.0", "RabiPoses/" + species + "/happy" };
             return p;
         }
 

@@ -1,4 +1,5 @@
-// 역할: 목장 창. 괴물 목록(동료 고르기, 먹이 주기, 팔기)과 목장 레벨 올리기.
+// 역할: 목장 창. 동료 고르기, 먹이 주기, 팔기, 저녁 연주, 일 맡기기(WorkSection), 목장 레벨 올리기.
+//   첫 화면은 풀밭에 모인 라비(RanchMeadowView, 화면 전체), 일 맡기기와 목장 넓히기는 아래 단추로 연다. Esc는 한 단계씩 돌아간다.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 목장 문 앞에서 E를 누르면 연다.
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -89,7 +90,8 @@ namespace BrambleSong.Village
 
         protected override string[] Tabs
         {
-            get { return new[] { VillageText.Get("village.tab.monsters", "라비"), VillageText.Get("ranch.work.tab", "일 맡기기"), VillageText.Get("village.tab.building", "건물") }; }
+            // 풀밭 화면에서는 탭 대신 아래 단추로 여니 탭 줄이 없다
+            get { return SceneOn ? null : new[] { VillageText.Get("village.tab.monsters", "라비"), VillageText.Get("ranch.work.tab", "일 맡기기"), VillageText.Get("village.tab.building", "건물") }; }
         }
 
         public override void Open()
@@ -99,6 +101,7 @@ namespace BrambleSong.Village
             levelJinglePending = false;
             work.Open();
             version++;
+            if (SceneOn) meadow.Open(Ctx.Save);
         }
 
         /// <summary>라비 큰 그림(일 맡기기 탭)은 창을 닫으면 메모리에서 내린다.</summary>
@@ -106,6 +109,76 @@ namespace BrambleSong.Village
         {
             base.OnClosed();
             PictureCache.ReleaseAll();
+        }
+
+        // ---------- 풀밭 화면 ----------
+
+        /// <summary>풀밭 화면 스위치. 끄면 예전 탭 창(라비·일 맡기기·건물)으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private const float SubBackBright = 0.5f; // 일 맡기기·넓히기 창 뒤의 같은 풀밭은 어둡게
+        private const int TabLabi = 0;
+        /// <summary>아직 안 지었으면 라비가 살 곳이 없으니 예전 짓기 창을 쓴다.</summary>
+        private bool SceneOn { get { return SceneEnabled && Ctx.Save.LevelOf(BuildingId.Ranch) > 0; } }
+
+        private readonly RanchMeadowView meadow = new RanchMeadowView();
+        private int meadowStamp = int.MinValue;
+
+        public override bool FullScreen { get { return SceneOn; } }
+
+        public override bool StepBack()
+        {
+            if (!SceneOn) return false;
+            if (Tab == TabLabi) return meadow.StepBack();
+            SelectTab(TabLabi);
+            version++; // 일 맡기기에서 바꾼 것(맡은 라비)이 풀밭 이름표에 바로 나오게
+            return true;
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 목장이 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            if (Tab != TabLabi)
+            {
+                RanchMeadowView.DrawBack(SubBackBright);
+                bool back;
+                base.Draw(area, out back);
+                if (back) StepBack();
+                return;
+            }
+            int now = unchecked((VillageGui.Stamp(Ctx.Save) * 31 + version) * 31 + Ctx.Root.Day.DownedToday.Count);
+            if (now != meadowStamp || meadow.NeedsRebuild)
+            {
+                meadowStamp = now;
+                meadow.NeedsRebuild = false;
+                meadow.Rebuild(Ctx.Save, Ctx.Root.RanchAreas(), Ctx.Root.Day.DownedToday, grown);
+            }
+            var m = Ctx.Save.FindMonster(meadow.SelectedId);
+            switch (meadow.Draw(GrowRatio()))
+            {
+                case RanchAction.Companion: if (m != null) ToggleCompanion(m); break;
+                case RanchAction.Sell: if (m != null) Sell(m.Id); break;
+                case RanchAction.Feed: if (m != null) Feed(m, meadow.PickedFood); break;
+                case RanchAction.Serenade: Serenade(meadow.PickedInstrument); meadow.CloseSong(); break; // 라비가 자라는 모습이 보이게 쪽지를 접는다
+                case RanchAction.Jobs: SelectTab(TabWork); break;
+                case RanchAction.Grow: SelectTab(TabBuilding); break;
+                case RanchAction.Leave: closeRequested = true; break;
+            }
+        }
+
+        /// <summary>저녁 연주로 자라는 막대가 찬 정도. 다 차는 순간 레벨 업 소리를 한 번 낸다.</summary>
+        private float GrowRatio()
+        {
+            float grow = grown.Count > 0 ? (Time.unscaledTime - grownAt) / GrowSeconds : 1f;
+            if (levelJinglePending && grow >= 1f)
+            {
+                levelJinglePending = false;
+                AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
+            }
+            return grow;
         }
 
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Ranch; } }
@@ -164,14 +237,7 @@ namespace BrambleSong.Village
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 bool happy = SerenadeRules.IsHappy(save, spec, areas);
                 var produce = spec != null ? RanchProduceRules.Of(m, spec, happy, save.Day) : default(RanchProduce);
-                // 기분이 좋으면 그렇다고, 아니면 좋아하는 구역과 그 구역이 열리는 목장 레벨을 알려 목장을 키울 이유를 보여 준다.
-                string mood = "";
-                if (happy && SerenadeRules.Heard(save, spec) && !(spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)))
-                    mood = VillageText.Get("village.ranch.happy_song", "연주를 듣고 기분 좋음");
-                else if (happy) mood = VillageText.Get("village.ranch.happy", "기분 좋음");
-                else if (spec != null && spec.FavoriteArea != RanchArea.None)
-                    mood = VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
-                        HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
+                string mood = MoodText(save, spec, happy, areas);
                 rowTexts.Add(VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""));
                 hpTexts.Add(m.Hp.ToString());
                 attackTexts.Add(m.Attack.ToString());
@@ -222,8 +288,19 @@ namespace BrambleSong.Village
             return null;
         }
 
+        /// <summary>기분이 좋으면 그렇다고, 아니면 좋아하는 구역과 그 구역이 열리는 목장 레벨을 알려 목장을 키울 이유를 보여 준다.</summary>
+        internal static string MoodText(SaveData save, MonsterSpec spec, bool happy, HashSet<RanchArea> areas)
+        {
+            if (happy && SerenadeRules.Heard(save, spec) && !(spec.FavoriteArea != RanchArea.None && areas.Contains(spec.FavoriteArea)))
+                return VillageText.Get("village.ranch.happy_song", "연주를 듣고 기분 좋음");
+            if (happy) return VillageText.Get("village.ranch.happy", "기분 좋음");
+            if (spec == null || spec.FavoriteArea == RanchArea.None) return "";
+            return VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
+                HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
+        }
+
         /// <summary>레벨이 올라 좋아진 것: "체력 +2 · 힘 +1".</summary>
-        private static string StatUps(MonsterGrowth g)
+        internal static string StatUps(MonsterGrowth g)
         {
             string text = VillageText.Get("village.stat.hp", "체력") + " +" + g.HpUp;
             if (g.AttackUp > 0) text += " · " + VillageText.Get("village.stat.attack", "힘") + " +" + g.AttackUp;
@@ -279,12 +356,7 @@ namespace BrambleSong.Village
             string confirm = VillageText.Get("village.ranch.sell_confirm", "한 번 더 누르면 팔아요");
             // 목록을 도는 중에 팔기로 목록이 바뀌면 안 되므로, 누른 일은 기억했다가 다 그린 뒤 한다.
             int sellId = -1;
-            float grow = grown.Count > 0 ? (Time.unscaledTime - grownAt) / GrowSeconds : 1f;
-            if (levelJinglePending && grow >= 1f)
-            {
-                levelJinglePending = false;
-                AudioService.PlaySfx(SoundKeys.JingleLevelUp, 0.6f);
-            }
+            float grow = GrowRatio();
             for (int i = 0; i < save.Ranch.Count && i < rowTexts.Count; i++)
             {
                 var m = save.Ranch[i];

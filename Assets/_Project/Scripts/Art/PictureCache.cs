@@ -31,11 +31,16 @@ namespace BrambleSong
         }
 
         /// <summary>그림. 아직 못 읽었거나 파일이 없으면 null(부르는 쪽은 빈 칸을 그린다).</summary>
-        public static Texture2D Get(string path)
+        public static Texture2D Get(string path) { return Get(path, path, null); }
+
+        /// <summary>루미(색 다른 라비) 털빛으로 바꾼 큰 그림. key는 부르는 쪽이 한 번 만들어 둔 이름이다(매 프레임 글을 합치지 않게).</summary>
+        public static Texture2D GetLumi(string key, string path, string species) { return Get(key, path, species); }
+
+        private static Texture2D Get(string key, string path, string lumi)
         {
-            if (string.IsNullOrEmpty(path)) return null;
+            if (string.IsNullOrEmpty(key)) return null;
             Entry e;
-            if (entries.TryGetValue(path, out e))
+            if (entries.TryGetValue(key, out e))
             {
                 e.LastUsed = Time.frameCount;
                 return e.Texture;
@@ -43,8 +48,8 @@ namespace BrambleSong
             if (loadedFrame == Time.frameCount) return null; // 이번 프레임 몫은 썼다
             loadedFrame = Time.frameCount;
             if (entries.Count >= Keep) DropOldest();
-            e = new Entry { LastUsed = Time.frameCount, Texture = Load(path) };
-            entries[path] = e;
+            e = new Entry { LastUsed = Time.frameCount, Texture = Load(path, lumi) };
+            entries[key] = e;
             return e.Texture;
         }
 
@@ -56,14 +61,21 @@ namespace BrambleSong
             return tex == null && entries.TryGetValue(path, out e) ? Get(fallback) : tex;
         }
 
-        private static Texture2D Load(string path)
+        private static Texture2D Load(string path, string lumi)
         {
             var asset = Resources.Load<TextAsset>(path);
             if (asset == null) return null;
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true); // 밉맵: 작은 카드로 줄여도 자글거리지 않게
-            bool ok = tex.LoadImage(asset.bytes, true);
+            bool ok = tex.LoadImage(asset.bytes, lumi == null); // 루미는 픽셀을 바꿔야 하므로 CPU 사본을 잠깐 남긴다
             Resources.UnloadAsset(asset);
             if (!ok) { Object.Destroy(tex); return null; }
+            if (lumi != null)
+            {
+                var raw = tex.GetRawTextureData();
+                BrambleSong.Logic.LumiPortraitRules.RecolorAll(raw, lumi);
+                tex.LoadRawTextureData(raw);
+                tex.Apply(true, true); // 줄인 그림(밉맵)도 새 색으로 만들고 CPU 사본은 버린다
+            }
             tex.name = path;
             tex.filterMode = FilterMode.Trilinear;
             tex.wrapMode = TextureWrapMode.Clamp;
