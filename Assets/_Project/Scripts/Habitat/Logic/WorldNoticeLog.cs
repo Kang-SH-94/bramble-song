@@ -136,6 +136,20 @@ namespace BrambleSong.Logic
             }
         }
 
+        /// <summary>
+        /// 말풍선을 잠깐 미뤄 둔 프레임마다 부른다: 남은 시간이 줄지 않게 띄운 시각을 그만큼 뒤로 옮긴다.
+        /// 왜: 합주처럼 키를 눌러야 하는 동안에는 다른 알림을 쉬게 하고, 끝난 뒤 이어서 보여 준다(알림이 한꺼번에 떠서 겹친다는 지적).
+        /// </summary>
+        public void Hold(float dt)
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (items[i].At < 0) continue;
+                items[i].At += dt;
+                if (items[i].LeftAt >= 0) items[i].LeftAt += dt;
+            }
+        }
+
         /// <summary>이 글을 읽는 데 지켜 줄 가장 짧은 시간(초).</summary>
         public static float ReadSeconds(string text)
         {

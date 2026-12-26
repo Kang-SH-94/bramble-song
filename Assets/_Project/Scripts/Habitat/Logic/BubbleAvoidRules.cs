@@ -7,7 +7,7 @@ namespace BrambleSong.Logic
     public sealed class BubbleAvoidRules
     {
         // 위쪽 고정 칸 3 + 머리 위 칸 3~4개 + 숨은 라비 안내 1 + 알림 말풍선(WorldNoticeLog.Capacity 3) + 얻은 것 알림(GainPopupLog.MaxPopups)이 서로 비킬 만큼.
-        public const int Capacity = 24;
+        public const int Capacity = 40; // 합주·돌 가락 칸, 이정표 이름까지 적어도 남게(넘치면 말없이 겹친다)
         private readonly float[] xs = new float[Capacity], ys = new float[Capacity], ws = new float[Capacity], hs = new float[Capacity];
         public int Count { get; private set; }
 
@@ -55,6 +55,39 @@ namespace BrambleSong.Logic
             }
             return down;
         }
+
+        /// <summary>
+        /// 말풍선을 영역(minX~maxX, minY~maxY) 안의 빈자리에 놓는다. 이미 안쪽이고 안 겹치면 그대로 둔다.
+        /// 아니면 적힌 칸들의 위·아래·왼쪽·오른쪽에 붙는 자리 가운데 가장 가까운 곳으로 옮긴다. 빈자리가 없으면 false(자리는 그대로).
+        /// 왜: PlaceY는 위아래로만 밀어서, 칸이 몰리면 화면 아래 키 띠 밑까지 내려갔다(12-26 일지 "화면겹침").
+        /// 겹칠 때만 자리를 찾으니 평소에는 한 번 훑고 끝난다.
+        /// </summary>
+        public bool PlaceInside(ref float x, ref float y, float w, float h, float minX, float minY, float maxX, float maxY, float gap)
+        {
+            float bestX = 0, bestY = 0, best = float.MaxValue;
+            // 후보 번호: 0 = 원래 자리, 그다음은 칸마다 앞쪽(왼쪽·위)과 뒤쪽(오른쪽·아래)에 붙는 자리.
+            for (int a = 0; a <= Count * 2; a++)
+            {
+                float cy = Clamp(a == 0 ? y : a % 2 == 1 ? ys[(a - 1) / 2] - h - gap : ys[(a - 1) / 2] + hs[(a - 1) / 2] + gap, minY, maxY - h);
+                for (int b = 0; b <= Count * 2; b++)
+                {
+                    float cx = Clamp(b == 0 ? x : b % 2 == 1 ? xs[(b - 1) / 2] - w - gap : xs[(b - 1) / 2] + ws[(b - 1) / 2] + gap, minX, maxX - w);
+                    float d = System.Math.Abs(cx - x) + System.Math.Abs(cy - y);
+                    if (d >= best || AnyHit(cx, cy, w, h, gap)) continue;
+                    best = d;
+                    bestX = cx;
+                    bestY = cy;
+                    if (d <= 0) break;
+                }
+                if (best <= 0) break;
+            }
+            if (best == float.MaxValue) return false;
+            x = bestX;
+            y = bestY;
+            return true;
+        }
+
+        private static float Clamp(float v, float min, float max) { return v > max ? (max < min ? min : max) : v < min ? min : v; }
 
         private bool AnyHit(float x, float y, float w, float h, float gap)
         {
