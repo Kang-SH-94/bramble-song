@@ -48,7 +48,7 @@ namespace BrambleSong.UI
             labels[Tune] = Loc.Get("options.audio_offset.test");
             labels[Options] = Loc.Get("menu.options");
             labels[Leave] = Loc.Get("band.pause.leave");
-            speedText = "◀ " + concert.NoteSpeed + "% ▶";
+            speedText = concert.NoteSpeed + "%"; // 선택지가 많아 ◀▶ 대신 목록을 띄운다(▼ 표시)
             offsetText = "◀ " + AudioOffsetPick.ValueText() + " ▶"; // 박자 맞춰 보기를 다녀오면 Refresh가 다시 불린다
             offsetNote = Loc.Get("options.audio_offset.note");
             restartNote = Loc.Get("band.pause.restart_confirm");
@@ -103,16 +103,19 @@ namespace BrambleSong.UI
                 Refresh();
                 return;
             }
-            if (index != Speed) return;
-            if (!concert.StepNoteSpeed(direction)) { UiAudio.Play(UiSfx.Denied); return; }
-            UiAudio.Play(UiSfx.Change);
-            Refresh();
+            if (index == Speed) OpenSpeedList();
+        }
+
+        /// <summary>노트 속도 목록(무대 창·연습 탭과 같은 창). 적용을 누르면 바뀌고 이 메뉴로 돌아온다.</summary>
+        private void OpenSpeedList()
+        {
+            UiAudio.Play(UiSfx.Confirm);
+            Root.Push(ChoiceListScreen.ForNoteSpeed(concert.NoteSpeed, percent => { concert.SetNoteSpeed(percent); Refresh(); }));
         }
 
         protected override void OnMouseClick(int index, Vector2 logical)
         {
-            if (index == Speed) Step(index, MenuDraw.ArrowClick(ValueRect(Speed), speedText, TextAnchor.MiddleRight, logical.x));
-            else if (index == Offset) Step(index, MenuDraw.ArrowClick(ValueRect(Offset), offsetText, TextAnchor.MiddleRight, logical.x));
+            if (index == Offset) Step(index, MenuDraw.ArrowClick(ValueRect(Offset), offsetText, TextAnchor.MiddleRight, logical.x));
             else Activate(index);
         }
 
@@ -129,6 +132,8 @@ namespace BrambleSong.UI
                     concert.RestartFromMenu();
                     break;
                 case Speed:
+                    OpenSpeedList();
+                    break;
                 case Offset:
                     Step(index, 1);
                     break;
@@ -189,7 +194,9 @@ namespace BrambleSong.UI
                 if (i == Speed || i == Leave) MenuDraw.Divider(rects[i].X + 8, rects[i].Y - 6, rects[i].W - 16);
                 MenuDraw.IconItem(rects[i], IconOf(i), labels[i], i == Selected, true);
             }
-            MenuDraw.Text(ValueRect(Speed), speedText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
+            var speed = ValueRect(Speed);
+            MenuDraw.Text(new UiRect(speed.X, speed.Y, speed.W - 16, speed.H), speedText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
+            MenuDraw.DownArrow(speed.Right - 6, speed.Y + speed.H / 2, MenuDraw.TextColor);
             MenuDraw.Text(ValueRect(Offset), offsetText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.TextColor);
             double now = Time.realtimeSinceStartupAsDouble;
             if (confirm.IsArmed(Restart, now)) MenuDraw.SideNote(panel, rects[Restart], restartNote, MenuDraw.TextColor);

@@ -829,13 +829,10 @@ namespace BrambleSong.Village
         /// <summary>지금 노트 속도(%)와 바꾸기(멈춤 메뉴). 이어 할 때 적용된다.</summary>
         public int NoteSpeed { get { return BandNoteSpeed.Clamp(ctx.Save.BandNoteSpeed); } }
 
-        public bool StepNoteSpeed(int direction)
+        public void SetNoteSpeed(int percent)
         {
-            int next = BandNoteSpeed.Next(NoteSpeed, direction);
-            if (next == NoteSpeed) return false;
-            ctx.Save.BandNoteSpeed = next;
+            ctx.Save.BandNoteSpeed = BandNoteSpeed.Clamp(percent);
             if (!BossMode) ctx.Commit(); // 서식지에서는 나들이 도중 상태를 저장하지 않는다(나들이가 끝날 때 함께 저장된다)
-            return true;
         }
 
         /// <summary>멈춤 메뉴의 "처음부터 다시".</summary>

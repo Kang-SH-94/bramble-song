@@ -245,8 +245,7 @@ namespace BrambleSong.Village
             }
             if (row == BandPickBoard.RowSpeed)
             {
-                int n = BandNoteSpeed.Steps.Length, now = System.Array.IndexOf(BandNoteSpeed.Steps, BandNoteSpeed.Clamp(save.BandNoteSpeed));
-                panel.SetNoteSpeed(BandNoteSpeed.Steps[BandPickBoard.Wrap(now + board.ArrowAt(row, at), n)]);
+                panel.OpenNoteSpeedPicker();
                 return;
             }
             if (board.IsSwitch(row)) save.BandModifierPick = BandModifiers.Toggle(save.BandModifierPick, BandModifiers.All[row - BandPickBoard.RowSwitchFirst]);

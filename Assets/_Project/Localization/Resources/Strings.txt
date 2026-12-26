@@ -83,6 +83,9 @@ options.concert_fx	화려한 공연 효과	Flashy Concert Effects	華やかな�
 options.concert_fx.note	노트를 맞히면 꽃과 빛이 터져요. 끄면 무대 그림과 노트만 남아요	Flowers and light burst on hits. Off keeps only the stage and notes	花と光がはじけます。オフでは舞台とノートだけになります	击中音符时花与光会绽放。关闭后只保留舞台和音符
 options.lightning	번개 빛	Lightning Glow	稲光	闪电光
 options.lightning.note	폭풍 때 화면이 부드럽게 밝아져요. 끄면 비바람과 천둥만 남아요	Soft glow during storms. Off keeps rain and thunder	嵐のときのやわらかい光。オフでも雨と雷の音は残ります	暴风雨时画面会柔和变亮。关闭后只保留风雨和雷声
+options.pick.now	지금 값	Current	今の設定	当前
+options.pick.monitor	모니터 크기	Monitor size	モニターのサイズ	显示器大小
+options.pick.cancel	취소	Cancel	キャンセル	取消
 options.language	언어	Language	言語	语言
 options.back	돌아가기	Back	戻る	返回
 options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默认
@@ -90,7 +93,7 @@ options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new k
 options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
 menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved day yet. Start a new game	セーブデータがありません。はじめから遊んでください	暂无存档，请开始新游戏
-options.resolution_note	전체 화면은 어떤 해상도든 화면을 꽉 채워요. 테두리 없는 창에서 더 작은 크기를 고르면 창 모드로 바뀌어요	Fullscreen always fills the screen. Picking a smaller size in Borderless switches to Windowed	フルスクリーンはどの解像度でも画面いっぱいに表示します。ボーダーレスで小さいサイズを選ぶとウィンドウに切り替わります	全屏模式下任何分辨率都会铺满屏幕。在无边框窗口中选择更小的尺寸会切换为窗口模式
+options.resolution_note	전체 화면은 어떤 해상도든 화면을 꽉 채워요. 테두리 없는 창에서 더 작은 크기를 고르면 창 모드로 바뀌어요	Fullscreen always fills the screen. Picking a smaller size in Borderless switches to Windowed	フルスクリーンは常に画面いっぱいに表示します。ボーダーレスで小さいサイズを選ぶとウィンドウになります	全屏模式下任何分辨率都会铺满屏幕。在无边框窗口中选择更小的尺寸会切换为窗口模式
 options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽. 꾹 누르면 빨리 바뀌어요	Adjust if notes always feel early or late. Use + if you tend to press late. Hold to change faster	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ。長押しで速く変わります	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调。长按可快速调整
 options.audio_offset.apply	적용	Apply	適用	应用
 options.audio_offset.keep	바꾸지 않기	Keep current	変更しない	不更改

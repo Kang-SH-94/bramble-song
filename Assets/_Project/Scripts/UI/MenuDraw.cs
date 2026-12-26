@@ -260,6 +260,12 @@ namespace BrambleSong.UI
             return tempContent;
         }
 
+        /// <summary>누르면 목록이 펼쳐진다는 ▼ 표시. 글꼴에 없는 글자라 줄로 그린다.</summary>
+        public static void DownArrow(int cx, int cy, Color c)
+        {
+            for (int i = 0; i < 5; i++) Fill(new UiRect(cx - 4 + i, cy - 2 + i, 9 - 2 * i, 1), c);
+        }
+
         /// <summary>메뉴 칸 하나 (고른 칸은 밝게, 흐린 칸은 흐린 글자).</summary>
         /// <summary>아이콘 + 글 메뉴 줄 (타이틀·일시정지). 아이콘은 2배 크기, 고르면 금색.</summary>
         public static void IconItem(UiRect r, UiIcon icon, string text, bool selected, bool enabled)
