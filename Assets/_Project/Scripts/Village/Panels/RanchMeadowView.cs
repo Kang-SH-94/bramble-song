@@ -45,10 +45,13 @@ namespace BrambleSong.Village
             public float Phase;
             /// <summary>루미일 때만 있는 그림 이름(정면, 노래, 기쁨, 놀람).</summary>
             public string[] LumiKeys;
+            /// <summary>새끼일 때만 있는 그림 이름(같은 차례). 읽을 때 새끼 비율로 바꾼다.</summary>
+            public string[] KidKeys;
 
             /// <summary>수채 그림. 루미는 같은 그림을 자기 털빛으로 바꿔 쓴다.</summary>
             public Texture2D Picture(string path, int pose)
             {
+                if (KidKeys != null) return PictureCache.Get(KidKeys[pose]);
                 return LumiKeys != null ? PictureCache.GetLumi(LumiKeys[pose], path, Species) : PictureCache.Get(path);
             }
         }
@@ -124,12 +127,24 @@ namespace BrambleSong.Village
                         : VillageText.Format("village.ranch.exp_gain", "경험치 +{0}", growth.Gained),
                     KnowsSong = spec != null, Likes = spec != null ? spec.LikedInstrument : Instrument.Flute,
                     Phase = m.Id * 1.7f,
-                    LumiKeys = m.IsVariant ? new[] { "lumi.front." + m.SpeciesId, "lumi.sing." + m.SpeciesId, "lumi.happy." + m.SpeciesId, "lumi.alert." + m.SpeciesId } : null
+                    LumiKeys = m.IsVariant ? new[] { "lumi.front." + m.SpeciesId, "lumi.sing." + m.SpeciesId, "lumi.happy." + m.SpeciesId, "lumi.alert." + m.SpeciesId } : null,
+                    KidKeys = tag == RanchTag.Growing ? KidKeysOf(m) : null
                 });
             }
             BuildSongs(save);
             if (selected >= 0) BuildPicked(save, areas, downed);
         }
+
+        private static string[] KidKeysOf(MonsterInstance m)
+        {
+            string end = PictureCache.Kid + (m.IsVariant ? PictureCache.Lumi : "");
+            return new[] { LabiPickerScreen.FrontPath(m.SpeciesId) + end, LabiPickerScreen.SingPath(m.SpeciesId) + end,
+                LabiPickerScreen.HappyPath(m.SpeciesId) + end, LabiPickerScreen.AlertPath(m.SpeciesId) + end };
+        }
+
+        private const float KidSize = 0.68f;
+        // 새끼는 같은 자리에 발을 두고 작게 선다.
+        private static Rect KidRect(Rect r) { return new Rect(r.center.x - r.width * KidSize / 2, r.yMax - r.height * KidSize, r.width * KidSize, r.height * KidSize); }
 
         private void BuildSongs(SaveData save)
         {
@@ -316,6 +331,7 @@ namespace BrambleSong.Village
             var tex = singing != null ? singing : spot.Picture(LabiPickerScreen.FrontPath(spot.Species), 0);
             if (tex == null) tex = spot.Picture(LabiPickerScreen.AlertPath(spot.Species), 3); // 정면 그림이 없는 라비
             if (tex == null) return;
+            if (spot.KidKeys != null) r = KidRect(r);
             float k = Mathf.Min(r.width / tex.width, r.height / tex.height), w = tex.width * k;
             Shade(r, w);
             float wave = singing != null ? Mathf.Sin(Time.realtimeSinceStartup * 3.7f + spot.Phase) * 0.014f : Mathf.Sin(Time.realtimeSinceStartup * 1.5f + spot.Phase) * 0.008f;
@@ -428,6 +444,7 @@ namespace BrambleSong.Village
             var tex = spot.Picture(LabiPickerScreen.HappyPath(spot.Species), 2);
             if (tex == null) tex = spot.Picture(LabiPickerScreen.FrontPath(spot.Species), 0);
             if (tex == null) return;
+            if (spot.KidKeys != null) r = KidRect(r);
             Shade(r, r.width);
             PictureCache.DrawFit(r, tex, Color.white);
         }

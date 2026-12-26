@@ -195,7 +195,7 @@ village.reason.ranch_full	목장이 가득 찼어요 (알도 자리를 차지해
 village.reason.not_pair	같은 종 두 마리를 골라요	Pick two of the same kind	同じ種類を2匹選びましょう	请选两只同种的拉比
 village.reason.same_gender	수컷과 암컷이 한 마리씩 있어야 해요	You need one male and one female	オスとメスが一匹ずつ必要です	需要一公一母
 village.reason.still_kid	아직 자라는 중이에요. 다 크면 짝을 지을 수 있어요	Still growing. It can pair up once grown	まだ育っている途中です。大人になればペアになれます	还在长大。长大后才能配对
-village.reason.bred_today	오늘은 이미 알을 품었어요. 내일 다시 할 수 있어요	Already had an egg today. Try again tomorrow	今日はもう卵を産みました。また明日どうぞ	今天已经有过蛋了。明天再来吧
+village.reason.bred_today	오늘 이미 짝짓기 했어요. 내일 또 할 수 있어요	Already paired today. You can pair again tomorrow	今日はもうペアになりました。また明日できます	今天已经配对过了。明天可以再来
 village.reason.nests_full	둥지가 가득 찼어요. 알은 {0}개까지 품을 수 있어요	The nests are full. You can keep up to {0} eggs	巣がいっぱいです。卵は{0}個まで温められます	巢已经满了。最多只能孵{0}个蛋
 village.reason.never_pairs	이 라비는 짝을 짓지 않아요	This Labi does not pair up	このラビはペアになりません	这只拉比不会配对
 village.ranch.header	라비 {0}/{1}마리 · 동료 {2}/{3}	Labi {0}/{1} · Companions {2}/{3}	ラビ {0}/{1}匹 · 仲間 {2}/{3}	拉比 {0}/{1}只 · 同伴 {2}/{3}
@@ -270,6 +270,30 @@ village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있
 village.song.hint.trail	흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end Labi or a firefly chorus	足あとの道の先のラビや、ホタルの合唱で聴けます	可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.song.hint.trail_later	목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	From Herder Lv {0}: heard from a trail's-end Labi or a firefly chorus	牧人Lv{0}から、足あとの道の先のラビやホタルの合唱で聴けます	牧人{0}级起，可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.toast.song_written	{0} 악보를 만들었어요! 지도에서 오늘의 노래로 불러요	Wrote {0}! Sing it on the map as today's song	{0}の楽譜ができました！地図で今日の歌として歌えます	写好了{0}的乐谱！在地图上当作今日之歌来唱吧
+nursery.egg_when	내일 아침에 깨요	Hatches tomorrow	明日の朝 生まれます	明早孵化
+nursery.eggs_more	알 {0}개도 내일 아침에 깨요	{0} more hatch tomorrow	あと{0}個も明日の朝に生まれます	另外{0}个蛋也在明早孵化
+nursery.kids	자라는 새끼 {0}	Growing up: {0}	育ち中の子 {0}	成长中的宝宝 {0}
+nursery.kids_note	다 크면 짝짓기·동료·일을 할 수 있어요	Once grown they can pair, travel and work	育つとペア・仲間・仕事ができます	长大后可以配对、同行、干活
+nursery.kids_empty	알에서 깬 새끼가 여기서 자라요	Hatched babies grow up here	卵から生まれた子がここで育ちます	孵出来的宝宝在这里长大
+nursery.nights	{0}밤 뒤 다 커요	Grown in {0} nights	あと{0}晩で大人に	还有{0}晚长大
+nursery.night_one	내일 다 커요	Grown tomorrow	明日 大人に	明天长大
+nursery.grow	부화장 넓히기	Expand nursery	ふ化小屋を広げる	扩建孵化屋
+nursery.swap	바꾸기	Change	かえる	更换
+nursery.pick	라비 고르기	Choose a Labi	ラビをえらぶ	选择拉比
+nursery.back_to_kinds	다른 라비	Other Labi	ほかのラビ	其他拉比
+nursery.gain	새끼는	Baby gets	子どもは	宝宝
+nursery.gain_none	부모를 키우면 새끼가 더 강해요	Raise the parents for a stronger baby	親を育てると子が強くなります	培养父母，宝宝会更强
+nursery.gain_attack	힘 +{0}	Str +{0}	力 +{0}	力量 +{0}
+nursery.gain_hp	체력 +{0}	HP +{0}	体力 +{0}	体力 +{0}
+nursery.gain_lumi	루미 {0}%	Lumi {0}%	ルミ {0}%	露米 {0}%
+nursery.stats	힘 {0} · 체력 {1}	Str {0} · HP {1}	力 {0} · 体力 {1}	力量 {0} · 体力 {1}
+nursery.no_male	수컷이 없어요	No male yet	オスがいません	还没有公的
+nursery.no_female	암컷이 없어요	No female yet	メスがいません	还没有母的
+nursery.bred_today	오늘 짝짓기 했어요	Paired today	今日はペアになりました	今天配对过了
+nursery.companion	동료	In party	仲間	同伴
+nursery.picked	고름	Chosen	選択中	已选
+nursery.lumi	루미	Lumi	ルミ	露米
+nursery.nobody	짝을 지을 라비가 아직 없어요	No Labi to pair yet	ペアになれるラビがまだいません	还没有能配对的拉比
 village.nursery.help	같은 종 수컷 ♂ 과 암컷 ♀ 을 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick a male ♂ and a female ♀ of the same kind for an egg. It hatches the next morning	同じ種類のオス♂とメス♀を選ぶと卵ができ、次の朝に生まれます	选同种的公♂和母♀拉比就会有蛋，第二天早上孵化
 village.nursery.breed	짝짓기 {0}멜	Pair {0} Mel	ペアにする {0}メル	配对 {0}梅尔
 village.nursery.eggs	품은 알 {0}개	Eggs: {0}	卵 {0}個	蛋 {0}个

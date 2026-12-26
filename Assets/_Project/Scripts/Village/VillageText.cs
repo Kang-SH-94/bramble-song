@@ -170,7 +170,7 @@ namespace BrambleSong.Village
                 case BreedCheck.NotAPair: return Get("village.reason.not_pair", "같은 종 두 마리를 골라요");
                 case BreedCheck.SameGender: return Get("village.reason.same_gender", "수컷과 암컷이 한 마리씩 있어야 해요");
                 case BreedCheck.StillKid: return Get("village.reason.still_kid", "아직 자라는 중이에요. 다 크면 짝을 지을 수 있어요");
-                case BreedCheck.RestingToday: return Get("village.reason.bred_today", "오늘은 이미 알을 품었어요. 내일 다시 할 수 있어요");
+                case BreedCheck.RestingToday: return Get("village.reason.bred_today", "오늘 이미 짝짓기 했어요. 내일 또 할 수 있어요");
                 case BreedCheck.NestsFull: return Format("village.reason.nests_full", "둥지가 가득 찼어요. 알은 {0}개까지 품을 수 있어요", LabiGrowthRules.MaxEggs);
                 case BreedCheck.NeverPairs: return Get("village.reason.never_pairs", "이 라비는 짝을 짓지 않아요");
                 case BreedCheck.NotEnoughCoins: return Get("village.reason.coins", "멜이 모자라요");
