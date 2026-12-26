@@ -108,6 +108,7 @@ namespace BrambleSong.Audio
         private double[] phraseStart, phraseUntil;
         // 긴 음(피리 긴 파일) 자리마다: 줄이기 시작할 dspTime(0 = 없음), 원래 음량, 자리를 다시 쓴 횟수(오래된 손잡이 무시용).
         private double[] phraseEnd;
+        private float[] phraseFade; // 0이면 NoteReleaseSeconds 동안 곧게, 아니면 이 빠르기(초)로 서서히 사라진다(ScheduleNoteRing)
         private float[] phraseVolume;
         private int[] phraseGeneration;
         private readonly Dictionary<int, string> longNoteKeys = new Dictionary<int, string>();
@@ -538,6 +539,39 @@ namespace BrambleSong.Audio
             if (s != null && volume > 0) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume * s.sfxGain));
         }
 
+        /// <summary>
+        /// 울리는 악기 타격음을 예약한다. dspTime + ringSeconds부터 fadeSeconds 빠르기로 건반을 놓듯 사라진다.
+        /// 반환: CutNoteRing에 넘길 손잡이(-1 = 소리 없음).
+        /// </summary>
+        public static int ScheduleNoteRing(string key, double dspTime, float volume, float pitch, double ringSeconds, float fadeSeconds)
+        {
+            var s = Get();
+            var clip = s != null && volume > 0 ? s.Clip(key) : null;
+            if (clip == null) return -1;
+            var src = s.TakePhraseVoice(dspTime, clip, pitch);
+            int i = s.lastPhrase;
+            float v = Mathf.Clamp01(volume * s.sfxGain);
+            src.clip = clip;
+            src.volume = v;
+            src.pitch = pitch;
+            src.PlayScheduled(dspTime);
+            s.phraseEnd[i] = dspTime + ringSeconds;
+            s.phraseVolume[i] = v;
+            s.phraseFade[i] = fadeSeconds;
+            return s.phraseGeneration[i] * PhraseVoices + i;
+        }
+
+        /// <summary>긴 노트를 일찍 놓쳤을 때: 울리던 소리를 지금부터 fadeSeconds 빠르기로 없앤다.</summary>
+        public static void CutNoteRing(int handle, float fadeSeconds)
+        {
+            var s = Get();
+            if (s == null || handle < 0) return;
+            int i = handle % PhraseVoices;
+            if (s.phraseGeneration[i] != handle / PhraseVoices || s.phraseEnd[i] <= 0) return;
+            s.phraseFade[i] = fadeSeconds;
+            s.phraseEnd[i] = System.Math.Min(s.phraseEnd[i], AudioSettings.dspTime);
+        }
+
         /// <summary>옵션에서 타격음 크기를 바꿀 때 그 크기로 한 번 들려준다(메뉴는 일시정지 중이라 예약 대신 메뉴 효과음 자리로 바로 낸다).</summary>
         public static void PlayNoteHitSample(float volume)
         {
@@ -877,6 +911,7 @@ namespace BrambleSong.Audio
             bandStems = MakeSources("BandStems", 5, false, false);
             songStems = MakeSources("PlayerSong", 5, false, true);
             phraseEnd = new double[PhraseVoices];
+            phraseFade = new float[PhraseVoices];
             phraseVolume = new float[PhraseVoices];
             phraseGeneration = new int[PhraseVoices];
             phraseStart = new double[PhraseVoices];
@@ -1019,6 +1054,7 @@ namespace BrambleSong.Audio
             src.Stop();
             src.pitch = 1f;
             phraseEnd[i] = 0;
+            phraseFade[i] = 0;
             phraseGeneration[i] = (phraseGeneration[i] + 1) & 0xFFFFF;
             phraseStart[i] = dspTime;
             phraseUntil[i] = dspTime + (clip != null ? clip.length / Mathf.Max(0.05f, pitch) : 0.5);
@@ -1034,7 +1070,12 @@ namespace BrambleSong.Audio
                 if (phraseEnd[i] <= 0 || now < phraseEnd[i]) continue;
                 var src = phraseVoices[i];
                 if (!src.isPlaying) { phraseEnd[i] = 0; continue; }
-                src.volume = Mathf.MoveTowards(src.volume, 0f, phraseVolume[i] / NoteReleaseSeconds * dt);
+                if (phraseFade[i] > 0)
+                {
+                    src.volume *= Mathf.Exp(-dt / phraseFade[i]);
+                    if (src.volume < 0.002f) src.volume = 0f; // 거의 안 들리면 자리를 비운다
+                }
+                else src.volume = Mathf.MoveTowards(src.volume, 0f, phraseVolume[i] / NoteReleaseSeconds * dt);
                 if (src.volume <= 0f)
                 {
                     src.Stop();

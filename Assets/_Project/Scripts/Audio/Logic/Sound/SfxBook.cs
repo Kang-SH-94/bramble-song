@@ -111,6 +111,8 @@ namespace BrambleSong.Logic.Sound
                 Fx.Tone(b, 0, 0.1, 210, 170, 0.6f, 30);
                 Fx.Noise(b, 0, 0.12, 3000, 2200, 1, 0.7f, 0.001, 58);
             });
+            // 다른 노래들의 북·탬버린·악기 음(BandHitClips). 녹음은 악기끼리 귀에 같은 크기로 맞춰 두었으므로 키우지 않고 그대로 쓴다.
+            foreach (var hitName in BandHitClips.Names()) yield return SongHit(hitName);
             // 공연 놓침 소리: 놓쳤는데 아무 소리가 없어 이상하다는 소감. 음 높이가 흐린 낮은 "툭"이라 화음과 안 부딪히고, 작게 낸다.
             yield return Custom(SoundKeys.BandMiss, b =>
             {
@@ -309,6 +311,31 @@ namespace BrambleSong.Logic.Sound
                     var b = Fx.Buffer(0.45);
                     draw(b);
                     return Fx.Finish(b, 0f, peak);
+                },
+            };
+        }
+
+        // 노래별 타격음 하나. 녹음이 없으면(자동 검사·옛 저장소) 비슷한 짧은 북이나 음으로 대신 낸다.
+        private static SoundEntry SongHit(string name)
+        {
+            return new SoundEntry
+            {
+                Key = BandHitClips.KeyOf(name),
+                Category = SoundCategory.Sfx,
+                Render = () =>
+                {
+                    var take = SampleLibrary.HitOf(name);
+                    if (take != null)
+                    {
+                        float peak = 0;
+                        foreach (float v in take) peak = Math.Max(peak, Math.Abs(v));
+                        return Fx.Finish((float[])take.Clone(), 0f, peak);
+                    }
+                    double hz = BandHitClips.FallbackHz(name);
+                    var b = Fx.Buffer(hz > 0 ? 1.6 : 0.45);
+                    if (hz > 0) Fx.Tone(b, 0, 1.6, hz, hz, 1f, 3);
+                    else Fx.Knock(b, 0, name.EndsWith("kick") ? 90 : 220, 0.9f, 59);
+                    return Fx.Finish(b, 0f, 0.3f);
                 },
             };
         }
