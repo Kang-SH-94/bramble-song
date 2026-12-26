@@ -45,6 +45,34 @@ namespace BrambleSong.Tests
             Assert.LessOrEqual(LabiRigTable.AtlasHeight, 2048);
         }
 
+        // 다람쥐 새끼 얼굴이 찌그러졌던 지적: 머리에 온전히 딸린 점들은 가로세로가 같은 배율로 커져야 한다.
+        [Test]
+        public void KidFaceGrowsEvenlySoItIsNotSquashed()
+        {
+            foreach (var e in LabiRigTable.Entries)
+            {
+                var kid = LabiKidShape.Of(e.Species);
+                Assert.That(kid.Size, Is.InRange(0.5f, 0.75f), e.Species);
+                var s = e.Shapes[ShepherdRigView.Side];
+                var v = new LabiRigView(s);
+                var bones = new RigAffine[LabiRigView.BoneCount];
+                for (int i = 0; i < bones.Length; i++) bones[i] = RigAffine.Identity;
+                var x = new float[v.VertexCount]; var y = new float[v.VertexCount];
+                var kx = new float[v.VertexCount]; var ky = new float[v.VertexCount];
+                v.Skin(bones, e.GameHeight, x, y);
+                v.SkinKid(bones, e.GameHeight, kid, ShepherdRigView.Side, kx, ky);
+                var pivot = Region(s, LabiBone.Head).Pivot;
+                float k = e.GameHeight / s.Tall, nx = (pivot.X - s.Foot.X) * k, ny = (s.Foot.Y - pivot.Y) * k;
+                int face = 0;
+                for (int i = 0; i < x.Length; i++)
+                {
+                    float wantX = nx * kid.Wide + (x[i] - nx) * kid.Head, wantY = ny * kid.Legs + (y[i] - ny) * kid.Head;
+                    if (Math.Abs(kx[i] - wantX) < 0.01f && Math.Abs(ky[i] - wantY) < 0.01f) face++;
+                }
+                Assert.Greater(face, 15, e.Species + " 얼굴 점이 한 배율로 커지지 않는다");
+            }
+        }
+
         [Test]
         public void WithoutMotionThePictureIsUnchanged()
         {
