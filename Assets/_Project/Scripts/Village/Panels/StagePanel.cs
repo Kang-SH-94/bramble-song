@@ -232,6 +232,7 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             now = (now * 31 + save.BandKeyPick) * 31 + save.BandNoteSpeed;
+            now = now * 2 + (save.BandFullSongs ? 1 : 0); // 짧게·전체를 바꾸면 최고 기록 줄이 바뀐다
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
             foreach (var e in save.BandBoard) now = now * 31 + e.Score;
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
@@ -261,7 +262,7 @@ namespace BrambleSong.Village
             concertModLine = modTag.Length == 0 ? VillageText.Get("band.concert.no_mod", "도전 없음")
                 : VillageText.Get("band.mod.title", "도전") + ": " + modTag.Substring(3).Replace(" · ", ", "); // "도전: 거울, 놓치면 끝". 줄이 바뀔 때 가운뎃점이 줄 앞에 오지 않게 쉼표로
             bestTitle = VillageText.Get("band.concert.best", "내 최고 기록");
-            var best = BandRecords.Find(save, song, diff);
+            var best = BandRecords.Find(save, song, diff, BandShortSongs.Picked(save, song));
             if (best != null && best.BestScore > 0)
             {
                 bestLine1 = VillageText.Format("band.best.score", "{0}점 · {1}", best.BestScore.ToString("N0"),
@@ -879,13 +880,14 @@ namespace BrambleSong.Village
             // 순위표: 악단 탭에서 고른 곡 × 난이도. 지금은 내 기록 상위 5개(스팀 순위표는 출시 때 같은 자리에).
             var song = SelectedSong;
             var diff = SelectedDifficulty;
+            bool shortBoard = BandShortSongs.Picked(save, song); // 지금 고른 길이의 순위표
             boardTitle = VillageText.Format(concert != null && concert.Board.Online ? "band.board.title_online" : "band.board.title",
-                concert != null && concert.Board.Online ? "순위표 · {0} {1}" : "내 순위표 · {0} {1} (상위 5)", SongName(song), DifficultyName(diff));
+                concert != null && concert.Board.Online ? "순위표 · {0} {1}" : "내 순위표 · {0} {1} (상위 5)", SongName(song) + (shortBoard ? " · " + VillageText.Get("band.length.short", "짧게") : ""), DifficultyName(diff));
             boardEmpty = VillageText.Get("band.board.empty", "아직 기록이 없어요. 공연을 끝내면 여기에 남아요");
             boardCount = 0;
             if (concert != null)
             {
-                concert.Board.Top(save, song, diff, LocalBandLeaderboard.Keep, boardList);
+                concert.Board.Top(save, song, diff, LocalBandLeaderboard.Keep, boardList, shortBoard);
                 boardCount = boardList.Count;
                 for (int i = 0; i < boardCount; i++)
                 {
@@ -907,7 +909,7 @@ namespace BrambleSong.Village
                 recordSongNames[i] = SongName(id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
-                    var rec = BandRecords.Find(save, id, (BandDifficulty)d);
+                    var rec = BandRecords.FindBest(save, id, (BandDifficulty)d);
                     bool has = rec != null && rec.BestScore > 0;
                     recordRank[i, d] = has ? rec.BestRank : -1;
                     recordCells[i, d] = has ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
@@ -1201,6 +1203,14 @@ namespace BrambleSong.Village
             SongFinderRules.AddRecent(Ctx.Save.BandRecents, SelectedSong);
             NewSongRules.Hear(Ctx.Save, SelectedSong);
             ConcertStarted = true;
+        }
+
+        /// <summary>단추에 적는 "짧게 1:06" · "전체 3:14".</summary>
+        public static string LengthLabel(BandSongId id, bool shortSong)
+        {
+            int seconds = Mathf.RoundToInt((float)BandShortSongs.SecondsOf(id, shortSong));
+            string time = seconds / 60 + ":" + (seconds % 60).ToString("00");
+            return (shortSong ? VillageText.Get("band.length.short", "짧게") : VillageText.Get("band.length.full", "전체")) + " " + time;
         }
 
         /// <summary>미리 듣기: 지금 편성으로 편곡한 소리만 튼다(보상·기록 없음). 공연 전에 편성 소리를 비교해 볼 수 있다.</summary>

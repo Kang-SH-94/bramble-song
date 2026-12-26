@@ -17,6 +17,7 @@ namespace BrambleSong.Tests
             var o = BandTestLayout.For(w, h, 1 + BandModifiers.All.Length);
             var left = new List<UiRect> { o.SongHead, o.Art, o.Name, o.Tags, o.Change, o.RecentHead, o.RecentPick };
             left.AddRange(o.Recent);
+            left.AddRange(o.Length);
             Check(left, o.Left);
             Assert.GreaterOrEqual(o.Art.H, 100, "곡 그림이 너무 납작하다");
             var right = new List<UiRect> { o.DifficultyHead, o.KeysHead, o.SpeedHead, o.HelpHead, o.Speed, o.Start };

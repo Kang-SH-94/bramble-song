@@ -29,7 +29,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < names.Length; i++)
             {
                 names[i] = StagePanel.DifficultyName((BandDifficulty)i);
-                var rec = BandRecords.Find(save, song, (BandDifficulty)i);
+                var rec = BandRecords.Find(save, song, (BandDifficulty)i, BandShortSongs.Picked(save, song));
                 subs[i] = rec != null && rec.Plays > 0 && rec.BestScore > 0
                     ? VillageText.Format("band.diff.best", "최고 {0}", BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : ""))
                     : i == 0 && StageGuideRules.IsFirstTime(save) ? VillageText.Get("band.amount.first", "처음엔 여기!")

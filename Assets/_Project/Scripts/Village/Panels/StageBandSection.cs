@@ -42,6 +42,7 @@ namespace BrambleSong.Village
         private readonly List<string> versionLabels = new List<string>(), recentLabels = new List<string>();
         private int seatCount, keyCount;
         private StageStep step;
+        private string shortLabel, fullLabel; // 길이 단추("짧게 1:06" · "전체 3:14"). 짧은 버전이 없는 곡이면 null
         private bool canFill, firstTime, canPlay;
         private string why1, why2, step1, step2, step3, fill, seatHint, pick, pickSub, changeSong, newSongs, moreLabel, moreNow, moreTitle, moreDone;
         private string songName, songTags, songPicture, speedTitle, modTitle, modLine, recentTitle, recentPick, recentKeep, recentAsk;
@@ -82,7 +83,11 @@ namespace BrambleSong.Village
             songName = StagePanel.SongName(song);
             songTags = SongPickerScreen.TagsOf(song);
             songPicture = SongPickerScreen.PictureOf(song);
+            bool hasShort = BandShortSongs.Has(song);
+            shortLabel = hasShort ? StagePanel.LengthLabel(song, true) : null;
+            fullLabel = hasShort ? StagePanel.LengthLabel(song, false) : null;
             BandSongVersions.Choices(save, song, BandSongVersions.Ready, versions);
+            if (versions.Count > 0) songName = StagePanel.SongName(BandSongVersions.BaseOf(song)); // 부르는 언어는 바로 아래 단추가 보여 주니 이름에서 뺀다(길이 단추 자리)
             versionLabels.Clear();
             foreach (var v in versions) versionLabels.Add(StagePanel.LanguageName(BandSongVersions.LanguageOf(v).Value));
             RefreshMore(save, song);
@@ -302,20 +307,40 @@ namespace BrambleSong.Village
             UiSkin.Fill(pic, UiSkin.RoleLock); // 그림을 읽어 오는 한두 프레임 동안의 바탕
             if (Event.current.type == EventType.Repaint) PictureCache.DrawCover(pic, PictureCache.Get(songPicture), Color.white);
             float tx = pic.xMax + 8 * s, right = c.xMax - 8 * s, bw = 108 * s;
-            float tagW = newSongs != null ? 66 * s : 0;
+            // 길이 단추는 분위기 글 오른쪽에 둔다. 노래 언어가 여럿인 곡은 그 줄을 언어가 다 쓰므로 이름 줄로 올라가고, NEW는 그림 위로 비킨다.
+            bool lengthUp = shortLabel != null && versions.Count > 0;
+            float lw = lengthUp ? 68 * s : bw, lengthW = shortLabel == null ? 0 : 2 * lw + 4 * s;
+            if (lengthUp) bw = 94 * s;
+            float tagW = newSongs != null && !lengthUp ? 66 * s : 0;
             if (newSongs != null)
             {
                 // 새로 열린 곡이 있으면 "NEW 2"를 "곡 바꾸기" 바로 옆에 알린다(없으면 이 자리는 곡 이름이 쓴다).
-                var tag = new Rect(right - bw - 4 * s - tagW, pic.y + s, tagW, 17 * s);
+                var tag = lengthUp ? new Rect(pic.x, pic.y, pic.width, 17 * s) : new Rect(right - bw - 4 * s - tagW, pic.y + s, tagW, 17 * s);
                 UiSkin.Fill(tag, UiSkin.RoleGo);
                 VillageGui.Label(tag, newSongs, VillageGui.BodySize, TextAnchor.MiddleCenter, false, Color.white);
             }
-            StageGuideGui.Text(tx, pic.y, right - bw - tagW - 8 * s - tx, songName, UiSkin.Text, true, TextAnchor.MiddleLeft, 20);
+            StageGuideGui.Text(tx, pic.y, right - bw - tagW - (lengthUp ? lengthW + 4 * s : 0) - 8 * s - tx, songName, UiSkin.Text, true, TextAnchor.MiddleLeft, 20);
             if (StageGui.Button(new Rect(right - bw, pic.y - s, bw, 21 * s), changeSong, StageGui.Look.Normal)) panel.OpenSongPicker();
             float line = pic.y + 22 * s;
-            if (versions.Count == 0) StageGuideGui.Text(tx, line, right - tx, songTags, UiSkin.Dim, false, TextAnchor.MiddleLeft, 20);
+            if (shortLabel != null && DrawLength(lengthUp ? new Rect(right - bw - 4 * s - lengthW, pic.y - s, lengthW, 21 * s) : new Rect(right - lengthW, line, lengthW, 21 * s), playing)) return;
+            if (versions.Count == 0) StageGuideGui.Text(tx, line, right - tx - (shortLabel != null ? lengthW + 4 * s : 0), songTags, UiSkin.Dim, false, TextAnchor.MiddleLeft, 20);
             else if (DrawVersions(new Rect(tx, line, right - tx, 20 * s), playing)) return; // 고르면 글을 다시 만드니 이번 그리기는 여기서 멈춘다
             if (picks.DrawAmountButtons(new Rect(c.x + 8 * s, c.y + 59 * s, c.width - 16 * s, 32 * s), ctx.Save, !playing)) ctx.Commit();
+        }
+
+        /// <summary>곡 길이: 짧게 · 전체. 바꿨으면 true(최고 기록 글을 다시 만드니 이번 그리기는 여기서 멈춘다).</summary>
+        private bool DrawLength(Rect c, bool playing)
+        {
+            float gap = 4 * VillageGui.S, w = (c.width - gap) / 2;
+            var save = ctx.Save;
+            bool full = save.BandFullSongs;
+            bool pickShort = StageGui.Button(new Rect(c.x, c.y, w, c.height), shortLabel, full ? StageGui.Look.Normal : StageGui.Look.Selected, !playing);
+            bool pickFull = StageGui.Button(new Rect(c.x + w + gap, c.y, w, c.height), fullLabel, full ? StageGui.Look.Selected : StageGui.Look.Normal, !playing);
+            if (!(full ? pickShort : pickFull)) return false;
+            save.BandFullSongs = !full;
+            AudioService.PlaySfx(SoundKeys.UiToggle);
+            ctx.Commit();
+            return true;
         }
 
         /// <summary>노래 언어(여러 언어로 부른 곡만). 안 열린 언어는 자물쇠.</summary>

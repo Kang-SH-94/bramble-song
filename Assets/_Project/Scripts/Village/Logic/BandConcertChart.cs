@@ -49,6 +49,15 @@ namespace BrambleSong.Logic
                 fromSeconds / song.StepSeconds, toSeconds / song.StepSeconds, notes, chart);
         }
 
+        /// <summary>
+        /// 짧은 버전(BandShortSongs): 전체 곡과 같은 악보에서 endSeconds 뒤의 노트만 뺀다. 끝에 걸친 긴 노트는 끝에 맞춰 줄인다.
+        /// </summary>
+        public static void BuildShort(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
+            double startTime, double approachSeconds, double endSeconds, List<BandNote> notes, List<BandChartNote> chart)
+        {
+            BuildAt(song, members, difficulty, keyPick, modifiers, song.StepSeconds, startTime, approachSeconds, 0, endSeconds / song.StepSeconds, notes, chart);
+        }
+
         // firstAt·endAt = 실제로 울리는 자리(BandSwing.Map을 지난 칸). firstAt이 음수면 자르지 않는다.
         private static void BuildAt(BandSong song, List<MonsterInstance> members, BandDifficulty difficulty, int keyPick, int modifiers,
             double stepSec, double startTime, double approachSeconds, double firstAt, double endAt, List<BandNote> notes, List<BandChartNote> chart)

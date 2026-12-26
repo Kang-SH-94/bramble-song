@@ -22,6 +22,8 @@ namespace BrambleSong.Logic
         public int Plays;
         /// <summary>옛 저장 읽기용: 노래 빠르기 단계마다 기록을 나누던 때의 단계. MergeOldTempos가 0으로 모은다. 새로 쓰지 않는다.</summary>
         public int Tempo;
+        /// <summary>짧은 버전으로 친 기록이면 true. 덧붙임 칸(옛 기록은 모두 전체 곡).</summary>
+        public bool Short;
     }
 
     /// <summary>한 번 공연한 결과(기록·보상·순위표에 넘기는 값).</summary>
@@ -37,15 +39,33 @@ namespace BrambleSong.Logic
         public bool Failed;
         /// <summary>챌린지 수식어(BandModifiers 비트). 수식어가 없으면 0.</summary>
         public int Modifiers;
+        /// <summary>짧은 버전(BandShortSongs)으로 쳤으면 true.</summary>
+        public bool Short;
     }
 
     public static class BandRecords
     {
+        /// <summary>전체 곡 기록.</summary>
         public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d)
         {
+            return Find(save, song, d, false);
+        }
+
+        /// <summary>짧은 버전과 전체 곡의 기록은 따로다: 짧으면 풀 콤보가 훨씬 쉬워 한 줄로 겨루면 전체 곡 기록이 뜻을 잃는다.</summary>
+        public static BandRecord Find(SaveData save, BandSongId song, BandDifficulty d, bool shortSong)
+        {
             foreach (var r in save.BandRecords)
-                if (r.Song == (int)song && r.Difficulty == (int)d) return r;
+                if (r.Song == (int)song && r.Difficulty == (int)d && r.Short == shortSong) return r;
             return null;
+        }
+
+        /// <summary>길이와 상관없이 등급이 더 높은 쪽(같으면 전체 곡). 곡 고르기 창·기록 표처럼 곡마다 한 칸만 있는 곳에 쓴다.</summary>
+        public static BandRecord FindBest(SaveData save, BandSongId song, BandDifficulty d)
+        {
+            var full = Find(save, song, d, false);
+            var cut = Find(save, song, d, true);
+            if (full == null || full.BestScore <= 0) return cut ?? full;
+            return cut != null && cut.BestScore > 0 && cut.BestRank > full.BestRank ? cut : full;
         }
 
         /// <summary>
@@ -61,7 +81,7 @@ namespace BrambleSong.Logic
                 r.Tempo = 0;
                 BandRecord same = null;
                 for (int k = 0; k < records.Count && same == null; k++)
-                    if (k != i && records[k] != null && records[k].Song == r.Song && records[k].Difficulty == r.Difficulty) same = records[k];
+                    if (k != i && records[k] != null && records[k].Song == r.Song && records[k].Difficulty == r.Difficulty && records[k].Short == r.Short) same = records[k];
                 if (same == null) continue;
                 same.BestScore = Math.Max(same.BestScore, r.BestScore);
                 same.BestRank = Math.Max(same.BestRank, r.BestRank);
@@ -76,10 +96,10 @@ namespace BrambleSong.Logic
         /// <summary>결과를 기록한다. 최고 점수가 바뀌었으면 true.</summary>
         public static bool Submit(SaveData save, BandResult result)
         {
-            var r = Find(save, result.Song, result.Difficulty);
+            var r = Find(save, result.Song, result.Difficulty, result.Short);
             if (r == null)
             {
-                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty };
+                r = new BandRecord { Song = (int)result.Song, Difficulty = (int)result.Difficulty, Short = result.Short };
                 save.BandRecords.Add(r);
             }
             r.Plays++;
@@ -141,8 +161,11 @@ namespace BrambleSong.Logic
         public static int ClearedDifficulties(SaveData save, BandSongId song)
         {
             int n = 0;
-            foreach (var r in save.BandRecords)
-                if (r.Song == (int)song && r.BestRank >= (int)BandRank.B) n++;
+            for (int d = 0; d < BandChart.DifficultyCount; d++)
+            {
+                var r = FindBest(save, song, (BandDifficulty)d); // 짧게 깨도 깬 것이다. 두 길이를 다 깨도 난이도 하나로 센다
+                if (r != null && r.BestRank >= (int)BandRank.B) n++;
+            }
             return n;
         }
     }

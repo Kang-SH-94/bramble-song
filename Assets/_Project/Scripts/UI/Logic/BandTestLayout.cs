@@ -11,6 +11,7 @@ namespace BrambleSong.Logic
         public UiRect SongHead, Art, Name, Tags, Change, RecentHead, RecentPick;
         public readonly UiRect[] Recent = new UiRect[Recents];
         public UiRect DifficultyHead, KeysHead, SpeedHead, HelpHead, Speed, Start;
+        public readonly UiRect[] Length = new UiRect[2]; // 짧게 · 전체
         public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
         public UiRect Lineup, Combo;
@@ -27,11 +28,13 @@ namespace BrambleSong.Logic
 
             int x = o.Left.X + Pad, y = Top + Pad, iw = frameW - 2 * Pad, end = bottom - Pad;
             o.SongHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
-            const int below = 5 + 26 + 20 + 28 + 8 + HeadH + 4 + RecentH + 4 + PickH; // 그림 아래에 올 것들의 높이
+            const int below = 5 + 26 + 20 + ChipH + 5 + 28 + 8 + HeadH + 4 + RecentH + 4 + PickH; // 그림 아래에 올 것들의 높이
             int artH = System.Math.Min(190, end - y - below);
             o.Art = new UiRect(x, y, iw, artH); y += artH + 5;
             o.Name = new UiRect(x, y, iw, 26); y += 26;
             o.Tags = new UiRect(x, y, iw, 16); y += 20;
+            for (int i = 0; i < o.Length.Length; i++) o.Length[i] = new UiRect(x + i * ((iw - 4) / 2 + 4), y, (iw - 4) / 2, ChipH);
+            y += ChipH + 5;
             o.Change = new UiRect(x, y, iw, 28); y += 36;
             o.RecentHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int rw = (iw - 6 * (Recents - 1)) / Recents;

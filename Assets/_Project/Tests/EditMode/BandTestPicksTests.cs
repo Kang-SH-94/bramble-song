@@ -14,11 +14,12 @@ namespace BrambleSong.Tests
                 for (int key = 0; key < BandChart.KeyPicks.Length; key++)
                 {
                     var saved = new List<int>();
-                    new BandTestPicks { NoteSpeed = speed, Difficulty = (int)BandDifficulty.Hard, KeyPick = key, Song = BandSongId.StormChaseJapanese }.Write(saved);
+                    new BandTestPicks { NoteSpeed = speed, Difficulty = (int)BandDifficulty.Hard, KeyPick = key, Song = BandSongId.StormChaseJapanese, FullSongs = key == 1 }.Write(saved);
                     var p = BandTestPicks.Read(saved);
                     Assert.AreEqual(speed, p.NoteSpeed);
                     Assert.AreEqual((int)BandDifficulty.Hard, p.Difficulty);
                     Assert.AreEqual(key, p.KeyPick);
+                    Assert.AreEqual(key == 1, p.FullSongs);
                     Assert.AreEqual(BandSongId.StormChaseJapanese, p.Song, "언어 버전까지 기억해야 한다");
                 }
         }

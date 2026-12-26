@@ -20,7 +20,7 @@ namespace BrambleSong.UI
         // 라비를 누르면 마을 무대와 같은 라비 고르기 창이 뜨고, 추천 편성은 "직접 고르기"로 바뀐다.
         // 자동 연주: 노트를 정확한 박에 대신 쳐 준다(곡이 어떻게 들려야 하는지 듣고 확인하는 용도).
         private const int RecentShown = BandTestLayout.Recents;
-        private const int RowSong = 0, RowRecentFirst = 1, RowRecentPick = RowRecentFirst + RecentShown, RowLineup = RowRecentPick + 1, RowSeatFirst = RowLineup + 1, RowDifficulty = RowSeatFirst + BandRules.MaxSeats,
+        private const int RowSong = 0, RowLength = 1, RowChange = 2, RowRecentFirst = 3, RowRecentPick = RowRecentFirst + RecentShown, RowLineup = RowRecentPick + 1, RowSeatFirst = RowLineup + 1, RowDifficulty = RowSeatFirst + BandRules.MaxSeats,
             RowKeys = RowDifficulty + 1, RowSpeed = RowKeys + 1, RowAuto = RowSpeed + 1, RowModFirst = RowAuto + 1;
         private static readonly int RowStart = RowModFirst + BandModifiers.All.Length;
         private static readonly int RowCount = RowStart + 1;
@@ -63,6 +63,8 @@ namespace BrambleSong.UI
         private string title, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
 
         private bool autoPlay;
+        private bool fullSongs, hasShort; // 곡 길이: 짧게가 처음. 짧은 버전이 없는 곡이면 단추를 숨긴다
+        private readonly string[] lengthNames = new string[2];
 
         private GameObject host;
         private BandConcert concert;
@@ -80,6 +82,7 @@ namespace BrambleSong.UI
         public override bool Selectable(int index)
         {
             if (index == RowRecentPick) return pendingRecent >= 0;
+            if (index == RowLength) return hasShort;
             return index < RowRecentFirst || index >= RowRecentFirst + RecentShown || index - RowRecentFirst < recentIds.Count;
         }
 
@@ -114,6 +117,7 @@ namespace BrambleSong.UI
             noteSpeed = last.NoteSpeed;
             difficulty = last.Difficulty;
             keyPick = last.KeyPick;
+            fullSongs = last.FullSongs;
             SetSong(last.Song);
             // 일시정지(타이틀이 깔려 있음) 중에도 공연 소리와 리듬 키가 돌게 한다. 닫을 때 되돌린다.
             AudioService.SetCalmPlaysWhilePaused(true);
@@ -179,6 +183,9 @@ namespace BrambleSong.UI
             songName = StagePanel.SongName(song);
             songTags = SongPickerScreen.TagsOf(song);
             songPicture = SongPickerScreen.PictureOf(song);
+            hasShort = BandShortSongs.Has(song);
+            lengthNames[0] = StagePanel.LengthLabel(song, true);
+            lengthNames[1] = StagePanel.LengthLabel(song, false);
             recentIds.Clear();
             pendingRecent = -1; // 목록이 바뀌면 눌러 둔 칸이 다른 곡을 가리킨다
             foreach (int r in recents)
@@ -197,7 +204,7 @@ namespace BrambleSong.UI
         private void SavePicks()
         {
             var values = new List<int>();
-            new BandTestPicks { NoteSpeed = noteSpeed, Difficulty = difficulty, KeyPick = keyPick, Song = song }.Write(values);
+            new BandTestPicks { NoteSpeed = noteSpeed, Difficulty = difficulty, KeyPick = keyPick, Song = song, FullSongs = fullSongs }.Write(values);
             TestMarks.Save(PicksKey, values);
         }
 
@@ -304,7 +311,9 @@ namespace BrambleSong.UI
             rectsForW = w;
             rectsForH = h;
             var o = layout = BandTestLayout.For(w, h, switchNames.Length);
-            rects[RowSong] = new UiRect(o.Art.X, o.Art.Y, o.Art.W, o.Change.Bottom - o.Art.Y); // 그림·이름·단추 어디를 눌러도 곡 고르기
+            rects[RowSong] = new UiRect(o.Art.X, o.Art.Y, o.Art.W, o.Tags.Bottom - o.Art.Y); // 그림·이름을 눌러도 곡 고르기
+            rects[RowLength] = Around(o.Length);
+            rects[RowChange] = o.Change;
             for (int i = 0; i < RecentShown; i++) rects[RowRecentFirst + i] = o.Recent[i];
             rects[RowRecentPick] = o.RecentPick;
             rects[RowLineup] = o.Lineup;
@@ -336,6 +345,7 @@ namespace BrambleSong.UI
                 return;
             }
             if (index == RowDifficulty) difficulty = Wrap(difficulty + direction, BandChart.DifficultyCount);
+            else if (index == RowLength) fullSongs = !fullSongs;
             else if (index == RowKeys) keyPick = Wrap(keyPick + direction, BandChart.KeyPicks.Length);
             else if (index == RowLineup)
             {
@@ -363,11 +373,11 @@ namespace BrambleSong.UI
         /// <summary>난이도·키 수는 누른 단추로 바로, ◀ ▶ 줄은 누른 화살표 쪽으로 바꾼다.</summary>
         protected override void OnMouseClick(int index, Vector2 logical)
         {
-            if (index == RowDifficulty || index == RowKeys)
+            if (index == RowDifficulty || index == RowKeys || index == RowLength)
             {
-                int hit = BandTestLayout.Hit(index == RowDifficulty ? layout.Difficulty : layout.Keys, logical.x, logical.y);
+                int hit = BandTestLayout.Hit(index == RowDifficulty ? layout.Difficulty : index == RowKeys ? layout.Keys : layout.Length, logical.x, logical.y);
                 if (hit < 0) return;
-                if (index == RowDifficulty) difficulty = hit; else keyPick = hit;
+                if (index == RowDifficulty) difficulty = hit; else if (index == RowKeys) keyPick = hit; else fullSongs = hit == 1;
                 SavePicks();
                 UiAudio.Play(UiSfx.Move);
                 return;
@@ -378,7 +388,7 @@ namespace BrambleSong.UI
 
         protected override void Activate(int index)
         {
-            if (index == RowSong) { UiAudio.Play(UiSfx.Confirm); OpenSongPicker(); return; }
+            if (index == RowSong || index == RowChange) { UiAudio.Play(UiSfx.Confirm); OpenSongPicker(); return; }
             if (IsRecent(index))
             {
                 pendingRecent = index - RowRecentFirst;
@@ -409,12 +419,10 @@ namespace BrambleSong.UI
             SeatsToSave(save);
             BandRules.Members(save, previewMembers);
             if (previewMembers.Count == 0) { UiAudio.Play(UiSfx.Denied); return; } // 자리가 모두 비었다
-            var s = BandSongBook.Get(song);
-            // 연습으로 돌린다: 곡 전체 구간, 반복 없음. 기록·보상은 남지 않는다.
             save.BandKeyPick = BandChart.KeyPicks[keyPick]; // 키 수는 난이도와 따로(BandConcert가 저장 값을 읽는다)
             save.BandNoteSpeed = noteSpeed;
             concert.AutoPlay = autoPlay;
-            playing = concert.BeginPractice(song, (BandDifficulty)difficulty, mods, 0, BandPracticeRange.SecondsOf(s), false);
+            playing = concert.BeginTrial(song, (BandDifficulty)difficulty, mods, !fullSongs); // 연습으로 돌린다: 기록·보상은 남지 않는다
             if (!playing) { UiAudio.Play(UiSfx.Denied); return; }
             SongFinderRules.AddRecent(recents, song);
             TestMarks.Save(RecentKey, recents);
@@ -485,10 +493,16 @@ namespace BrambleSong.UI
         private void DrawSong(BandTestLayout o)
         {
             GladeGui.Head(o.SongHead.X, o.SongHead.Y, o.SongHead.W, headSong);
+            if (Selected == RowSong) GladeGui.Focus(o.Art);
             SongPickerScreen.DrawPicture(GladeGui.Mount(o.Art), songPicture);
             GladeGui.Big(o.Name, songName, 20, UiSkin.Text);
             GladeGui.Fit(o.Tags, songTags, UiSkin.Dim, TextAnchor.MiddleLeft);
-            if (Selected == RowSong) GladeGui.Focus(o.Change);
+            if (hasShort)
+            {
+                if (Selected == RowLength) GladeGui.Focus(rects[RowLength]);
+                for (int i = 0; i < o.Length.Length; i++) GladeGui.Chip(o.Length[i], lengthNames[i], (i == 1) == fullSongs);
+            }
+            if (Selected == RowChange) GladeGui.Focus(o.Change);
             StageGui.Button(MenuDraw.ToScreen(o.Change), changeSong, StageGui.Look.Normal);
             if (recentIds.Count == 0) return;
             GladeGui.Head(o.RecentHead.X, o.RecentHead.Y, o.RecentHead.W, recentTitle);
