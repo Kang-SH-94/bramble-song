@@ -26,6 +26,7 @@ namespace BrambleSong.Village
         private readonly BandConcertPlayer player;
         private readonly StageNotePicks picks = new StageNotePicks();
         private readonly SongLyricLine lyric = new SongLyricLine(TextAnchor.MiddleCenter);
+        private int pendingRecent = -1; // 눌러 둔 최근 곡(-1 = 없음). "곡 선택하기"까지 눌러야 바뀐다(실수로 누르면 앞 곡을 다시 찾아야 한다는 지적)
         private bool more; // "더 고르기"를 폈는지
 
         // Refresh에서만 다시 만드는 값(그리기에서는 읽기만 해서 매 프레임 할당이 없다)
@@ -43,7 +44,7 @@ namespace BrambleSong.Village
         private StageStep step;
         private bool canFill, firstTime, canPlay;
         private string why1, why2, step1, step2, step3, fill, seatHint, pick, pickSub, changeSong, newSongs, moreLabel, moreNow, moreTitle, moreDone;
-        private string songName, songTags, songPicture, speedTitle, modTitle, modLine, recentTitle;
+        private string songName, songTags, songPicture, speedTitle, modTitle, modLine, recentTitle, recentPick, recentKeep, recentAsk;
         private string howTitle, howText, bestTitle, best1, best2, getTitle, getNone, get1, get2, bonus, bonusNames, noBonus, modNow, reason, start, preparing, preview, stopPreview;
 
         public StageBandSection(StagePanel panel, VillageContext ctx, BandConcertPlayer player)
@@ -53,7 +54,7 @@ namespace BrambleSong.Village
             this.player = player;
         }
 
-        public void Open() { more = false; }
+        public void Open() { more = false; pendingRecent = -1; }
 
         /// <summary>글과 편성을 다시 만든다. 저장 값·언어가 바뀔 때만 StagePanel.Rebuild가 부른다.</summary>
         public void Refresh(BandSongId song, BandDifficulty difficulty, string concertReason, string best1, string best2)
@@ -153,6 +154,7 @@ namespace BrambleSong.Village
             modNow = on == 0 ? null : VillageText.Format("band.guide.more_mods", "도전 {0}개", on) + " · ×" + BandModifiers.Multiplier(save.BandModifierPick).ToString("0.00");
 
             recentTitle = VillageText.Get("band.recent", "최근에 친 곡");
+            var pending = pendingRecent >= 0 && pendingRecent < recents.Count ? recents[pendingRecent] : (BandSongId?)null;
             recents.Clear();
             recentLabels.Clear();
             foreach (int r in save.BandRecents)
@@ -163,6 +165,10 @@ namespace BrambleSong.Village
                 recents.Add(id);
                 recentLabels.Add(StagePanel.SongName(id));
             }
+            pendingRecent = pending.HasValue ? recents.IndexOf(pending.Value) : -1; // 목록이 바뀌어도 눌러 둔 그 곡을 가리키게
+            recentPick = VillageText.Get("band.recent.pick", "곡 선택하기");
+            recentKeep = VillageText.Get("band.recent.keep", "그대로 두기");
+            recentAsk = pendingRecent < 0 ? null : VillageText.Format("band.recent.ask", "이 곡으로 바꿀까요? {0}", recentLabels[pendingRecent]);
         }
 
         private void RefreshConcert(SaveData save, BandDifficulty difficulty, string concertReason, string bestLine1, string bestLine2)
@@ -342,10 +348,17 @@ namespace BrambleSong.Village
                 StageGui.Section(new Rect(x, y, w, boxH * s), recentTitle, UiSkin.Accent, "icon.flute");
                 float rw = (w - 16 * s - 4 * s * (RecentShown - 1)) / RecentShown;
                 for (int i = 0; i < recents.Count; i++)
-                    if (StageGui.Button(new Rect(x + 8 * s + i * (rw + 4 * s), y + 10 * s, rw, 21 * s), recentLabels[i], StageGui.Look.Normal, !playing)) { panel.PickSong(recents[i]); return; }
+                    if (StageGui.Button(new Rect(x + 8 * s + i * (rw + 4 * s), y + 10 * s, rw, 21 * s), recentLabels[i], i == pendingRecent ? StageGui.Look.Selected : StageGui.Look.Normal, !playing))
+                    {
+                        pendingRecent = i;
+                        recentAsk = VillageText.Format("band.recent.ask", "이 곡으로 바꿀까요? {0}", recentLabels[i]);
+                        AudioService.PlaySfx(SoundKeys.UiToggle);
+                    }
                 y += (boxH + gap) * s;
             }
-            if (picks.DrawKeys(new Rect(x, y, w, boxH * s), save, !playing)) ctx.Commit();
+            // 최근 곡을 눌러 둔 동안에는 바로 아래 칸(키 수)이 "바꿀까요?"가 된다. 칸 높이가 같아 창이 들썩이지 않는다.
+            if (pendingRecent >= 0) { if (DrawRecentPick(new Rect(x, y, w, boxH * s), playing)) return; }
+            else if (picks.DrawKeys(new Rect(x, y, w, boxH * s), save, !playing)) ctx.Commit();
             y += (boxH + gap) * s;
 
             StageGui.Section(new Rect(x, y, w, boxH * s), speedTitle, UiSkin.Lighten(UiSkin.DifficultyColors[1], 0.4f), "icon.hud.speed");
@@ -371,8 +384,29 @@ namespace BrambleSong.Village
             if (StageGui.Button(new Rect(x, c.yMax - 28 * s, w, 23 * s), moreDone, StageGui.Look.Normal))
             {
                 more = false;
+                pendingRecent = -1;
                 AudioService.PlaySfx(SoundKeys.UiToggle);
             }
+        }
+
+        /// <summary>눌러 둔 최근 곡으로 바꿀지 묻는 칸. 곡을 바꿨으면 true(글을 다시 만드니 이번 그리기는 여기서 멈춘다).</summary>
+        private bool DrawRecentPick(Rect c, bool playing)
+        {
+            float s = VillageGui.S, bw = (c.width - 20 * s) / 2;
+            StageGui.Section(c, recentAsk, UiSkin.Accent, "icon.flute");
+            if (StageGui.Button(new Rect(c.x + 8 * s, c.y + 10 * s, bw, 21 * s), recentPick, StageGui.Look.Selected, !playing))
+            {
+                var id = recents[pendingRecent];
+                pendingRecent = -1;
+                panel.PickSong(id);
+                return true;
+            }
+            if (StageGui.Button(new Rect(c.x + 12 * s + bw, c.y + 10 * s, bw, 21 * s), recentKeep, StageGui.Look.Normal))
+            {
+                pendingRecent = -1;
+                AudioService.PlaySfx(SoundKeys.UiToggle);
+            }
+            return false;
         }
 
         /// <summary>오른쪽 공연 칸: 처음이면 치는 법, 해 봤으면 내 최고 기록 → 마치면 받는 것 → 공연 시작·미리 듣기.</summary>

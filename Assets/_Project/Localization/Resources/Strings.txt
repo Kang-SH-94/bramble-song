@@ -1273,6 +1273,9 @@ band.sec.mods	도전 · 켤수록 보상이 늘어요	Challenges · more on, mor
 band.sec.concert	공연	Concert	公演	演出
 band.change	곡 바꾸기	Change song	曲を変える	更换曲目
 band.recent	최근에 친 곡	Recently played	最近演奏した曲	最近演奏的曲目
+band.recent.pick	곡 선택하기	Pick this song	この曲を選ぶ	选择这首
+band.recent.keep	그대로 두기	Keep current	そのままにする	保持不变
+band.recent.ask	이 곡으로 바꿀까요? {0}	Switch to this song? {0}	この曲に変えますか? {0}	换成这首吗? {0}
 band.seat.pick	라비 고르기	Pick a Labi	ラビを選ぶ	选择拉比
 band.sec.song	고른 곡	Chosen song	選んだ曲	已选曲目
 find.song.title	곡 고르기	Pick a song	曲を選ぶ	选择曲目
