@@ -804,6 +804,30 @@ village.board.name	의뢰 게시판	Request Board	依頼の掲示板	委托告�
 village.board.empty	붙은 의뢰가 없어요. 내일 아침에 새 의뢰가 붙어요	No requests right now. New ones are posted in the morning	依頼はありません。明日の朝に新しい依頼が貼られます	现在没有委托。明天早上会贴出新的委托
 village.board.done	지금까지 마친 의뢰 {0}개	Requests finished so far: {0}	これまでに終えた依頼 {0}件	已完成的委托 {0}个
 village.board.give	건네기	Hand over	渡す	交付
+village.board.change_to	다른 의뢰로 바꾸기	Swap this request	別の依頼に替える	换成别的委托
+village.board.change_ask	한 번 더 누르면 바꿔요	Press again to swap	もう一度押すと替えます	再按一次就更换
+village.board.change_note	이 의뢰가 사라지고 새 의뢰가 붙어요.\n하루에 한 번만 할 수 있어요	This request goes away for a new one.\nOnce a day only	この依頼が消えて新しい依頼になります。\n1日1回だけです	这个委托会换成新的。\n每天只能换一次
+village.board.change_done	내일 또 바꿀 수 있어요	Swap again tomorrow	明日また替えられます	明天可以再换
+village.board.ready_tag	다 됐어요	Ready	そろいました	已完成
+village.board.rewards	받는 것	Rewards	もらえるもの	可获得
+village.board.got	받은 것	Received	もらったもの	已获得
+village.board.gift	선물	Gift	贈り物	礼物
+village.board.thanks	고마워요!	Thank you!	ありがとう！	谢谢你！
+village.board.back	게시판으로	To the board	掲示板へ	回告示板
+village.reward.coins	{0}멜	{0} Mel	{0}メル	{0}梅尔
+request.short.0	보리	Bori	ボリ	波莉
+request.short.1	미루	Miru	ミル	米露
+request.short.2	다온	Daon	ダオン	达温
+request.short.3	소소	Soso	ソソ	苏苏
+milestone.short.species	{0}종	{0} kinds	{0}種類	{0}种
+milestone.short.species_all	순한 라비	All gentle	おだやか全種	温顺拉比
+milestone.short.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛拉比
+milestone.short.variant	루미	Lumi	ルミ	露米
+milestone.short.requests	의뢰 {0}개	{0} requests	依頼{0}件	委托{0}个
+milestone.short.instruments	악기 셋	Instruments	楽器3つ	三种乐器
+milestone.short.serenades	저녁 연주	Evening songs	夕べの演奏	傍晚演奏
+milestone.short.friends_all	이웃 넷	Neighbors	隣人4人	四位邻居
+milestone.short.best_friend	단짝 이웃	Best friend	親友	挚友邻居
 village.board.swap	다른 의뢰	New request	別の依頼	换个委托
 village.board.swap_help	"다른 의뢰"는 하루에 한 번, 의뢰 하나를 바로 바꿔 줘요	"New request" swaps one request right away, once a day	「別の依頼」は1日1回、依頼をひとつすぐ入れ替えます	“换个委托”每天一次，可立刻换掉一个委托
 village.board.swap_used	오늘은 의뢰를 바꿨어요. 내일 다시 바꿀 수 있어요	You swapped a request today. You can swap again tomorrow	今日は依頼を入れ替えました。明日また入れ替えられます	今天已经换过委托了，明天可以再换

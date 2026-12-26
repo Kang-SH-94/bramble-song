@@ -13,7 +13,7 @@ namespace BrambleSong.Village
         private const int Slots = RequestRules.MaxOpen;
         private const float CardH = 60, ButtonW = 96;
 
-        private const int TabFriends = 1, TabMilestones = 2;
+        private const int TabRequests = 0, TabFriends = 1, TabMilestones = 2;
         private readonly FriendshipBoard friends = new FriendshipBoard();
 
         public RequestPanel(VillageContext ctx) : base(ctx) { }
@@ -21,13 +21,14 @@ namespace BrambleSong.Village
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
         public override TutorialSignal HelpSignal { get { return TutorialSignal.BoardOpened; } }
 
-        public override string Title { get { return VillageText.Get("village.board.name", "의뢰 게시판"); } }
+        public override string Title { get { return SceneEnabled && Tab == TabFriends ? VillageText.Get("village.tab.friends", "이웃 친밀도") : VillageText.Get("village.board.name", "의뢰 게시판"); } }
 
         protected override string HeaderThumb { get { return "village.board"; } }
 
         protected override string[] Tabs
         {
-            get { return tabNames ?? (tabNames = new[] { VillageText.Get("village.tab.requests", "의뢰"), VillageText.Get("village.tab.friends", "이웃 친밀도"), VillageText.Get("village.tab.milestones", "수집 기록") }); }
+            // 새 화면에서는 탭 대신 아래 나무 단추로 여니 탭 줄이 없다.
+            get { return SceneEnabled ? null : tabNames ?? (tabNames = new[] { VillageText.Get("village.tab.requests", "의뢰"), VillageText.Get("village.tab.friends", "이웃 친밀도"), VillageText.Get("village.tab.milestones", "수집 기록") }); }
         }
 
         // 탭 이름은 창을 열 때마다 다시 만든다(언어가 바뀌었을 수 있다). 그리기마다 새 배열을 만들지 않게 담아 둔다.
@@ -39,6 +40,90 @@ namespace BrambleSong.Village
             tabNames = null;
             friends.Clear();
             stamp = int.MinValue;
+            sceneStamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
+            if (SceneEnabled) board.Open(Ctx.Save);
+        }
+
+        // ---------- 게시판 화면 ----------
+
+        /// <summary>코르크판·메달 화면 스위치. 끄면 예전 탭 창(의뢰·친밀도·수집 기록)으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private const float SubBackBright = 0.4f; // 이웃 친밀도 창 뒤의 같은 풀밭은 어둡게
+        private readonly RequestBoardView board = new RequestBoardView();
+        private readonly MilestoneShelfView shelf = new MilestoneShelfView();
+        private int sceneStamp = int.MinValue; // 예전 창의 stamp와 따로 둔다: 창 높이를 잴 때 그쪽이 먼저 바뀐다
+
+        public override bool FullScreen { get { return SceneEnabled; } }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            if (SceneEnabled) PictureCache.ReleaseAll(); // 큰 그림(풀밭, 이웃, 라비)을 메모리에서 내린다
+        }
+
+        public override bool StepBack()
+        {
+            if (!SceneEnabled || Tab == TabRequests) return false;
+            ShowTab(TabRequests);
+            return true;
+        }
+
+        private void ShowTab(int tab)
+        {
+            if (tab == TabMilestones) shelf.Open(Ctx.Save);
+            SelectTab(tab);
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!SceneEnabled) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 쪽지가 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            if (Tab == TabFriends)
+            {
+                RanchMeadowView.DrawBack(SubBackBright);
+                bool back;
+                base.Draw(area, out back);
+                if (back) StepBack();
+                return;
+            }
+            int now = Stamp(Ctx.Save);
+            if (now != sceneStamp) { sceneStamp = now; board.Rebuild(Ctx.Save); shelf.Rebuild(Ctx.Save); }
+            if (Tab == TabMilestones) DrawShelf();
+            else DrawBoard(out closeRequested);
+        }
+
+        private void DrawBoard(out bool closeRequested)
+        {
+            closeRequested = false;
+            switch (board.Draw())
+            {
+                case BoardAction.Give: Rebuild(); Complete(board.Selected); break;
+                case BoardAction.Swap: Rebuild(); Swap(board.Selected); break;
+                case BoardAction.Friends: ShowTab(TabFriends); break;
+                case BoardAction.Records: ShowTab(TabMilestones); break;
+                case BoardAction.Leave: closeRequested = true; break;
+            }
+        }
+
+        private void DrawShelf()
+        {
+            switch (shelf.Draw())
+            {
+                case ShelfAction.Claim: Claim(shelf.SelectedIndex); break;
+                case ShelfAction.ClaimAll: ClaimAll(); break;
+                case ShelfAction.Board: StepBack(); break;
+            }
+        }
+
+        private static int Stamp(SaveData save)
+        {
+            int fed = 0, caught = 0;
+            foreach (var m in save.Ranch) if (m.LastFedDay == save.Day) fed++;
+            foreach (var e in save.Dex) if (e.Caught) caught++;
+            unchecked { return (((((VillageGui.Stamp(save) * 31 + save.Requests.Count) * 31 + save.RequestsDone) * 31 + fed) * 31 + caught) * 31 + save.ClaimedMilestones.Count) * 31 + save.Threads; }
         }
 
         // 카드 글은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
@@ -66,12 +151,7 @@ namespace BrambleSong.Village
         private void Rebuild()
         {
             var save = Ctx.Save;
-            int fed = 0;
-            foreach (var m in save.Ranch) if (m.LastFedDay == save.Day) fed++;
-            int now;
-            int caught = 0;
-            foreach (var e in save.Dex) if (e.Caught) caught++;
-            unchecked { now = ((((VillageGui.Stamp(save) * 31 + save.Requests.Count) * 31 + save.RequestsDone) * 31 + fed) * 31 + caught) * 31 + save.ClaimedMilestones.Count; }
+            int now = Stamp(save);
             if (now == stamp) return;
             stamp = now;
             friends.Rebuild(save);
@@ -142,7 +222,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private static string MilestoneName(MilestoneId id, int target)
+        internal static string MilestoneName(MilestoneId id, int target)
         {
             switch (id)
             {
@@ -184,7 +264,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private static string Goal(RequestData r)
+        internal static string Goal(RequestData r)
         {
             switch (r.Kind)
             {
@@ -278,11 +358,7 @@ namespace BrambleSong.Village
                 var drop = new Rect(give.x, card.y + 34 * s, give.width, 18 * s);
                 if (ConfirmButton(drop, DropId(i), dropText, dropConfirmText, !swappedToday))
                 {
-                    if (RequestRules.Swap(Ctx.Save, shown[i]))
-                        Ctx.Toast(VillageText.Get("village.toast.request_swapped", "다른 의뢰로 바꿨어요"));
-                    AudioService.PlaySfx(SoundKeys.UiTab);
-                    stamp = int.MinValue;
-                    Ctx.Commit();
+                    Swap(i);
                     return;
                 }
                 y = card.yMax + 4 * s;
@@ -302,17 +378,7 @@ namespace BrambleSong.Village
                 var all = new Rect(r.xMax - 6 * s - bw, y, bw, 22 * s);
                 if (VillageGui.Button(all, claimAllText, true))
                 {
-                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0 && Ctx.Save.OwnedOutfitSets.Count == 0;
-                    int n = MilestoneRules.ClaimAll(Ctx.Save, out int coins, out int threads);
-                    if (n > 0)
-                    {
-                        AudioService.PlaySfx(SoundKeys.Coin);
-                        Ctx.Toast(VillageText.Format("village.toast.milestone_all", "수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}", n, coins, threads));
-                        if (firstThreads && threads > 0 && WardrobeRules.Enabled)
-                            Ctx.Toast(VillageText.Get("village.toast.threads_first", "실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요"));
-                        stamp = int.MinValue;
-                        Ctx.Commit();
-                    }
+                    ClaimAll();
                     return; // 목록 차례가 바뀌었다: 이번 그리기는 여기서 끝낸다.
                 }
                 y += ClaimAllH * s;
@@ -338,22 +404,51 @@ namespace BrambleSong.Village
                     VillageGui.Label(btn, claimedText, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Good);
                 else if (VillageGui.Button(btn, claimText, mileClaimable[i]))
                 {
-                    var d = MilestoneRules.All[i];
-                    bool firstThreads = Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0 && Ctx.Save.OwnedOutfitSets.Count == 0;
-                    if (MilestoneRules.Claim(Ctx.Save, d.Id))
-                    {
-                        AudioService.PlaySfx(SoundKeys.Coin);
-                        Ctx.Toast(VillageText.Format("village.toast.milestone_threads", "수집 기록 보상: {0} (+{1}멜, 실타래 +{2})", mileNames[i], d.RewardCoins, d.RewardThreads));
-                        // 처음 받은 실타래는 어디에 쓰는지 한 줄 알린다(처음 보는 물건은 한 줄 설명, 작업 규칙 10번)
-                        if (firstThreads && WardrobeRules.Enabled)
-                            Ctx.Toast(VillageText.Get("village.toast.threads_first", "실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요"));
-                        stamp = int.MinValue;
-                        Ctx.Commit();
-                    }
+                    Claim(i);
                     return;
                 }
                 y = card.yMax + 4 * s;
             }
+        }
+
+        private void Swap(int i)
+        {
+            if (RequestRules.Swap(Ctx.Save, shown[i]))
+                Ctx.Toast(VillageText.Get("village.toast.request_swapped", "다른 의뢰로 바꿨어요"));
+            AudioService.PlaySfx(SoundKeys.UiTab);
+            stamp = sceneStamp = int.MinValue;
+            Ctx.Commit();
+        }
+
+        // 실타래를 한 번도 받은 적이 없는지: 처음 받을 때만 어디에 쓰는지 한 줄 알린다(처음 보는 물건은 한 줄 설명, 작업 규칙 10번)
+        private bool NoThreadsYet { get { return Ctx.Save.Threads == 0 && Ctx.Save.OwnedOutfits.Count == 0 && Ctx.Save.OwnedOutfitSets.Count == 0; } }
+
+        private void ClaimAll()
+        {
+            bool first = NoThreadsYet;
+            int n = MilestoneRules.ClaimAll(Ctx.Save, out int coins, out int threads);
+            if (n <= 0) return;
+            AudioService.PlaySfx(SoundKeys.Coin);
+            Ctx.Toast(VillageText.Format("village.toast.milestone_all", "수집 기록 보상 {0}개: +{1}멜, 실타래 +{2}", n, coins, threads));
+            ThreadsHelp(first && threads > 0);
+        }
+
+        private void Claim(int i)
+        {
+            var d = MilestoneRules.All[i];
+            bool first = NoThreadsYet;
+            if (!MilestoneRules.Claim(Ctx.Save, d.Id)) return;
+            AudioService.PlaySfx(SoundKeys.Coin);
+            Ctx.Toast(VillageText.Format("village.toast.milestone_threads", "수집 기록 보상: {0} (+{1}멜, 실타래 +{2})", MilestoneName(d.Id, MilestoneRules.TargetOf(d)), d.RewardCoins, d.RewardThreads));
+            ThreadsHelp(first);
+        }
+
+        private void ThreadsHelp(bool first)
+        {
+            if (first && WardrobeRules.Enabled)
+                Ctx.Toast(VillageText.Get("village.toast.threads_first", "실타래는 오두막 옷장에서 옷 색을 바꿀 때 써요"));
+            stamp = sceneStamp = int.MinValue;
+            Ctx.Commit();
         }
 
         // 확인 버튼 표시 이름. 칸마다 미리 만든 글을 써서 그리기마다 글을 새로 만들지 않는다.
@@ -388,7 +483,8 @@ namespace BrambleSong.Village
                 Ctx.Toast(VillageText.Format("village.toast.request_bonus", "덤으로 {0} {1}개를 받았어요", VillageText.MaterialName(r.RewardMaterial), r.RewardMaterialAmount));
             if (giftTier > 0) ToastFriendGift((NeighborId)r.Giver, giftTier, gift);
             friends.Thank(Ctx.Save, (NeighborId)r.Giver, grows, giftTier, gift);
-            stamp = int.MinValue;
+            if (SceneEnabled) board.Thank(Ctx.Save, r, grows, giftTier, gift);
+            stamp = sceneStamp = int.MinValue;
             Ctx.Commit();
         }
     }
