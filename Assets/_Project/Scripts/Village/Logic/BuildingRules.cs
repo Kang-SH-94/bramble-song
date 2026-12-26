@@ -251,10 +251,10 @@ namespace BrambleSong.Logic
             return nurseryLevel >= 1;
         }
 
-        /// <summary>부화장 2레벨부터 변종이 더 잘 나온다(변종이 흔해지지 않게 예전 8%·15%의 반쯤).</summary>
+        /// <summary>부화장 2레벨부터 변종이 더 잘 나온다(기본 확률을 올린 만큼 덤은 작게).</summary>
         public static double VariantBonus(int nurseryLevel)
         {
-            return nurseryLevel >= 3 ? 0.08 : nurseryLevel >= 2 ? 0.04 : 0;
+            return nurseryLevel >= 3 ? 0.04 : nurseryLevel >= 2 ? 0.02 : 0;
         }
 
         /// <summary>훈련장: 서식지에 안 데려간 괴물이 하루에 받는 경험치.</summary>

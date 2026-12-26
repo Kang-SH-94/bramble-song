@@ -85,6 +85,7 @@ namespace BrambleSong.Village
             }
             foreach (var m in save.Ranch)
             {
+                if (LabiGrowthRules.IsKid(m)) continue;
                 var list = faces[(int)StageGuideGui.PartOf(m)];
                 if (list.Count < FacesPerSound && !list.Exists(o => o.SpeciesId == m.SpeciesId)) list.Add(m); // 같은 종을 거듭 보여 주지 않는다
             }

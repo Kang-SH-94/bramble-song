@@ -70,7 +70,7 @@ namespace BrambleSong.Logic
                 int bestCoins = -1;
                 foreach (var m in save.Ranch)
                 {
-                    if (save.BandSeats.Contains(m.Id)) continue;
+                    if (save.BandSeats.Contains(m.Id) || LabiGrowthRules.IsKid(m)) continue;
                     LineupRules.MembersWith(save, seat, m.Id, members);
                     BandRules.Combos(members, song, combos);
                     int coins = BandRules.PreviewCoins(members, combos);
@@ -94,7 +94,7 @@ namespace BrambleSong.Logic
             group.Clear();
             var all = new List<MonsterInstance>();
             BandRules.Members(save, all);
-            foreach (var m in save.Ranch) if (!all.Contains(m)) all.Add(m);
+            foreach (var m in save.Ranch) if (!all.Contains(m) && !LabiGrowthRules.IsKid(m)) all.Add(m);
             switch (combo)
             {
                 case BandCombo.Groove:

@@ -107,6 +107,7 @@ namespace BrambleSong.Village
                 var check = PeddlerRules.Check(save, o, i);
                 canBuy[i] = check == PeddlerBuyResult.Bought;
                 reasons[i] = check == PeddlerBuyResult.RanchFull ? VillageText.BreedReason(BreedCheck.RanchFull)
+                    : check == PeddlerBuyResult.NestsFull ? VillageText.BreedReason(BreedCheck.NestsFull)
                     : check == PeddlerBuyResult.NotEnoughCoins ? VillageText.UpgradeReason(UpgradeResult.NotEnoughCoins) : null;
             }
         }
