@@ -25,6 +25,8 @@ namespace BrambleSong.Logic
         public int Day;
         /// <summary>이름(스팀이면 친구 이름). 내 순위표는 비워 둔다.</summary>
         public string Name;
+        /// <summary>짧은 버전으로 낸 점수면 true. 덧붙임 칸.</summary>
+        public bool Short;
     }
 
     /// <summary>순위표 창구. 내 순위표와 (출시 때) 스팀 순위표가 같은 모양을 쓴다.</summary>
@@ -34,8 +36,8 @@ namespace BrambleSong.Logic
         bool Online { get; }
         /// <summary>끝난 공연 결과를 올린다. 실패한 판·연습은 부르는 쪽이 거른다.</summary>
         void Submit(SaveData save, BandResult result);
-        /// <summary>곡 × 난이도 상위 count개를 점수 순으로 result에 채운다(다시 쓰는 목록).</summary>
-        void Top(SaveData save, BandSongId song, BandDifficulty difficulty, int count, List<BandBoardEntry> result);
+        /// <summary>곡 × 난이도 × 길이(짧게·전체) 상위 count개를 점수 순으로 result에 채운다(다시 쓰는 목록).</summary>
+        void Top(SaveData save, BandSongId song, BandDifficulty difficulty, int count, List<BandBoardEntry> result, bool shortSong = false);
     }
 
     /// <summary>스팀 순위표 이름. 스팀 파트너 사이트에 같은 이름으로 순위표를 만든다(곡·난이도마다, 주간 의뢰는 주마다).</summary>
@@ -73,7 +75,7 @@ namespace BrambleSong.Logic
             for (int i = 0; i < list.Count; i++)
             {
                 var e = list[i];
-                if (e.Song != (int)result.Song || e.Difficulty != (int)result.Difficulty) continue;
+                if (e.Song != (int)result.Song || e.Difficulty != (int)result.Difficulty || e.Short != result.Short) continue;
                 count++;
                 if (worst < 0 || e.Score < list[worst].Score) worst = i;
             }
@@ -85,15 +87,15 @@ namespace BrambleSong.Logic
             list.Add(new BandBoardEntry
             {
                 Song = (int)result.Song, Difficulty = (int)result.Difficulty, Score = result.Score, Rank = (int)result.Rank,
-                FullCombo = result.FullCombo, Modifiers = result.Modifiers, Day = save.Day,
+                FullCombo = result.FullCombo, Modifiers = result.Modifiers, Day = save.Day, Short = result.Short,
             });
         }
 
-        public void Top(SaveData save, BandSongId song, BandDifficulty difficulty, int count, List<BandBoardEntry> result)
+        public void Top(SaveData save, BandSongId song, BandDifficulty difficulty, int count, List<BandBoardEntry> result, bool shortSong = false)
         {
             result.Clear();
             foreach (var e in save.BandBoard)
-                if (e.Song == (int)song && e.Difficulty == (int)difficulty) result.Add(e);
+                if (e.Song == (int)song && e.Difficulty == (int)difficulty && e.Short == shortSong) result.Add(e);
             // 점수 높은 순, 같으면 먼저 낸 순(날짜 이른 순). 많아야 5개라 단순 삽입 정렬.
             for (int i = 1; i < result.Count; i++)
             {

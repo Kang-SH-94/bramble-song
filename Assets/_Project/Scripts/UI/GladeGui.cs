@@ -133,6 +133,18 @@ namespace BrambleSong.UI
             else TwoLines(new UiRect(r.X + 8, r.Y + 4, r.W - 16, r.H - 6), text, UiSkin.Text);
         }
 
+        /// <summary>글 길이에 맞춰 높이가 정해지는 종이쪽지(언어마다 줄 수가 다르다). left만큼 왼쪽을 비워 둔다. 쪽지 아래 끝 y를 돌려준다.</summary>
+        public static int WrappedNote(int x, int y, int w, string text, int left)
+        {
+            float s = MenuDraw.Scale;
+            int tw = w - 20 - left;
+            int h = Mathf.CeilToInt(Hud.TextHeight(text, MenuDraw.Style(1, TextAnchor.UpperCenter), tw * s) / s);
+            var r = new UiRect(x, y, w, h + 12);
+            Paper(r, false);
+            TwoLines(new UiRect(x + 10 + left, y + 6, tw, h + 2), text, UiSkin.Text);
+            return r.Bottom;
+        }
+
         /// <summary>빈 자리: 풀밭 그림자 위에 + 쪽지.</summary>
         public static void EmptySeat(UiRect r)
         {
@@ -144,9 +156,18 @@ namespace BrambleSong.UI
             MenuDraw.Fill(new UiRect(p.X + 12, p.Y + 7, 2, 12), UiSkin.Accent);
         }
 
-        /// <summary>구역 제목: 둥근 글 + 오른쪽으로 가는 선.</summary>
-        public static void Head(int x, int y, int w, string text)
+        /// <summary>구역 제목: 둥근 글 + 오른쪽으로 가는 선. number를 주면 앞에 차례 번호를 붙인다.</summary>
+        public static void Head(int x, int y, int w, string text, string number = null)
         {
+            if (number != null)
+            {
+                // 할 차례 번호: 주홍 둥근 표
+                var b = new UiRect(x, y, HeadH, HeadH);
+                Round(b, UiSkin.RoleGo);
+                Fit(b, number, UiSkin.TextOnDark);
+                x += HeadH + 5;
+                w -= HeadH + 5;
+            }
             var st = Round(text, 14, TextAnchor.MiddleLeft);
             int tw = Mathf.CeilToInt(Hud.TextWidth(text, st) / MenuDraw.Scale);
             UiSkin.Label(MenuDraw.ToScreen(new UiRect(x, y, Mathf.Min(tw + 2, w), HeadH)), text, st, UiSkin.Accent);
@@ -228,19 +249,20 @@ namespace BrambleSong.UI
             MenuDraw.Fill(new UiRect(r.X, r.Y + 4, r.W, r.H - 8), c);
         }
 
-        /// <summary>창에 하나뿐인 주홍 실행 단추. arrow면 글 앞에 ▶.</summary>
-        public static void Go(UiRect r, string label, bool arrow)
+        /// <summary>창에 하나뿐인 주홍 실행 단추. arrow면 글 앞에 ▶. 못 누르면 회색.</summary>
+        public static void Go(UiRect r, string label, bool arrow, bool enabled = true)
         {
             var sr = MenuDraw.ToScreen(r);
             float s = MenuDraw.Scale;
-            if (!UiSkin.Plank(sr, s, UiPart.ButtonGo)) StageGui.Card(sr, UiSkin.RoleGo, UiSkin.RoleGoRim);
-            if (Hover(r)) MenuDraw.Fill(new UiRect(r.X + 5, r.Y + 5, r.W - 10, r.H - 11), GoGlow);
+            if (!UiSkin.Plank(sr, s, enabled ? UiPart.ButtonGo : UiPart.ButtonLock)) StageGui.Card(sr, enabled ? UiSkin.RoleGo : UiSkin.RoleLock, enabled ? UiSkin.RoleGoRim : UiSkin.RoleLockEdge);
+            var ink = enabled ? UiSkin.TextOnDark : UiSkin.RoleLockText;
+            if (enabled && Hover(r)) MenuDraw.Fill(new UiRect(r.X + 5, r.Y + 5, r.W - 10, r.H - 11), GoGlow);
             int size = 18, lead = arrow ? 18 : 0;
             var st = Round(label, size, TextAnchor.MiddleLeft);
             while (size > 10 && Hud.TextWidth(label, st) > sr.width - (lead + 36) * s) st = Round(label, --size, TextAnchor.MiddleLeft);
             float tw = Hud.TextWidth(label, st), x = sr.center.x - (tw + lead * s) / 2, cy = sr.center.y - s;
-            if (arrow) for (int i = 0; i < 6; i++) UiSkin.Fill(new Rect(x + i * 2 * s, cy - (6 - i) * s, 2 * s, (12 - 2 * i) * s), UiSkin.TextOnDark);
-            UiSkin.Label(new Rect(x + lead * s, sr.y - s, tw + 4 * s, sr.height), label, st, UiSkin.TextOnDark);
+            if (arrow) for (int i = 0; i < 6; i++) UiSkin.Fill(new Rect(x + i * 2 * s, cy - (6 - i) * s, 2 * s, (12 - 2 * i) * s), ink);
+            UiSkin.Label(new Rect(x + lead * s, sr.y - s, tw + 4 * s, sr.height), label, st, ink);
         }
 
         private static readonly Color GoGlow = new Color(1f, 1f, 1f, 0.12f);
@@ -286,8 +308,16 @@ namespace BrambleSong.UI
         }
 
         /// <summary>라비 한 마리. 발이 칸 아래에 닿는다. 그림자는 숨쉬기를 따라 움직이지 않는다.</summary>
-        public static void Labi(Rect r, string species, bool sing, float phase)
+        public static void Labi(Rect r, string species, bool sing, float phase, bool variant = false)
         {
+            if (variant)
+            {
+                // 루미(색 다른 라비)는 색이 다르니 게임 속 변종 그림을 쓴다
+                if (!Repaint) return;
+                TitleGlade.DrawShade(new Rect(r.center.x - r.width * 0.36f, r.yMax - r.width * 0.07f, r.width * 0.72f, r.width * 0.13f));
+                VillageGui.IconBottom(r, LabiPickerScreen.VariantIcon(species), 3);
+                return;
+            }
             var tex = sing ? PictureCache.Get(LabiPickerScreen.SingPath(species), LabiPickerScreen.FrontPath(species)) : PictureCache.Get(LabiPickerScreen.FrontPath(species), LabiPickerScreen.AlertPath(species));
             if (tex == null || !Repaint) return;
             float k = Mathf.Min(r.width / tex.width, r.height / tex.height), w = tex.width * k;

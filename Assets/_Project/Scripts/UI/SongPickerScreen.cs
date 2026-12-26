@@ -106,7 +106,7 @@ namespace BrambleSong.UI
                 languageBadges[i] = versions.Count > 0 ? Loc.Format("find.languages", versions.Count) : null;
                 var root = setup.Save;
                 var played = BandSongBook.IsUnlocked(root, id) ? BandSongVersions.Ensure(root, id, Loc.Current) : id;
-                var rec = BandRecords.Find(root, played, setup.Difficulty);
+                var rec = BandRecords.FindBest(root, played, setup.Difficulty);
                 rankIndex[i] = rec != null && rec.BestScore > 0 ? rec.BestRank : -1;
                 ranks[i] = rankIndex[i] >= 0 ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
             }
@@ -212,7 +212,7 @@ namespace BrambleSong.UI
             sideTags = tags[at] + " · " + Loc.Format("find.length", seconds / 60, (seconds % 60).ToString("00"));
             for (int d = 0; d < bestTexts.Length; d++)
             {
-                var rec = BandRecords.Find(setup.Save, version, (BandDifficulty)d);
+                var rec = BandRecords.FindBest(setup.Save, version, (BandDifficulty)d);
                 bool has = rec != null && rec.BestScore > 0;
                 bestRank[d] = has ? rec.BestRank : -1;
                 bestTexts[d] = has ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : "-";
