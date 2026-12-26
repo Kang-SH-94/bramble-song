@@ -355,7 +355,7 @@ namespace BrambleSong.UI
             int bw = (w - 9) / 4;
             for (int d = 0; d < bestTexts.Length; d++)
             {
-                var box = new UiRect(x + d * (bw + 3), y, bw, 50);
+                var box = new UiRect(x + d * (bw + 3), y, bw, GladeGui.RankedH);
                 GladeGui.Difficulty(box, diffNames[d], bestTexts[d], d, setup.DifficultyPicked != null && d == (int)setup.Difficulty, levels, LevelOf(version, (BandDifficulty)d));
                 if (setup.DifficultyPicked != null) AddZone(box, ZoneDifficulty, d);
             }

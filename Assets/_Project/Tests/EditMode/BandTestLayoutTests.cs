@@ -21,7 +21,7 @@ namespace BrambleSong.Tests
             Check(left, o.Left);
             Assert.GreaterOrEqual(o.Art.H, 100, "곡 그림이 너무 납작하다");
             var right = new List<UiRect> { o.DifficultyHead, o.KeysHead, o.SpeedHead, o.HelpHead, o.Speed, o.OffsetHead, o.Offset, o.OffsetZero, o.OffsetTune, o.Start };
-            if (BandTestLayout.MarkStyle > 0) right.Add(o.LevelBar);
+            right.Add(o.LevelBar);
             right.AddRange(o.Difficulty);
             right.AddRange(o.Keys);
             right.AddRange(o.Switches);
@@ -49,7 +49,7 @@ namespace BrambleSong.Tests
             left.AddRange(o.Length);
             Check(left, o.Left);
             var right = new List<UiRect> { o.DifficultyHead, o.KeysHead, o.SpeedHead, o.HelpHead, o.Speed, o.RewardHead, o.Start };
-            if (BandTestLayout.MarkStyle > 0) right.Add(o.LevelBar);
+            right.Add(o.LevelBar);
             right.AddRange(o.Difficulty);
             right.AddRange(o.Keys);
             right.AddRange(o.Switches);

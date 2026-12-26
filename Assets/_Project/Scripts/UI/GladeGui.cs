@@ -240,12 +240,16 @@ namespace BrambleSong.UI
                 if (sub != null) Fit(new UiRect(r.X + 2, r.Y + h - 1, r.W - 4, h - 1), sub, on ? UiSkin.Text : UiSkin.Dim);
                 return;
             }
-            // 이름, 단계 숫자, (자리가 있으면) 최고 등급을 한 줄씩: 숫자와 등급이 나란히 붙으면 한 낱말처럼 읽힌다
-            bool three = sub != null && r.H >= 46;
+            // 이름, 단계 숫자, (높은 단추면) 최고 등급을 한 줄씩. 등급이 없어도 숫자는 같은 자리·같은 크기다: 단추마다 숫자 크기가 다르면 큰 쪽이 고른 것처럼 튄다
             Fit(new UiRect(r.X + 2, r.Y + 1, r.W - 4, 16), label, UiSkin.Text);
-            levels.Number(new UiRect(r.X + 2, r.Y + (three ? 17 : 15), r.W - 4, three ? r.H - 35 : r.H - 18), levelNumber, on);
-            if (three) Fit(new UiRect(r.X + 2, r.Bottom - 19, r.W - 4, 16), sub, on ? UiSkin.Text : UiSkin.Dim);
+            levels.Number(new UiRect(r.X + 2, r.Y + 15, r.W - 4, 16), levelNumber, on);
+            if (r.H < RankedH) return;
+            if (sub != null) Fit(new UiRect(r.X + 2, r.Y + 29, r.W - 4, 16), sub, on ? UiSkin.Text : UiSkin.Dim);
+            else MenuDraw.Fill(new UiRect(r.X + r.W / 2 - 4, r.Y + 37, 8, 1), UiSkin.Line); // 아직 등급 없음
         }
+
+        /// <summary>최고 등급 줄까지 들어가는 난이도 단추 높이.</summary>
+        public const int RankedH = BandTestLayout.RankedChipH;
 
         /// <summary>한 줄 스위치: 왼쪽 글, 오른쪽 둥근 스위치(켜면 초록에 손잡이가 오른쪽).</summary>
         public static void Switch(UiRect r, string label, bool on, bool selected)
