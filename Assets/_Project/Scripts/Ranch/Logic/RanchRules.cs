@@ -101,45 +101,72 @@ namespace BrambleSong.Logic
             return a != null && b != null && a.Id != b.Id && a.SpeciesId == b.SpeciesId && coins >= BreedCost;
         }
 
-        /// <summary>짝짓기: 돈을 빼고 알을 만든다. 알은 다음 날 아침에 깨어난다.</summary>
+        /// <summary>
+        /// 짝짓기: 돈을 빼고 알을 만든다. 알은 다음 날 아침에 깨어난다.
+        /// 알에는 종 기본값 + 부모에게서 물려받은 몫(LabiGrowthRules.Inherit)을 적는다.
+        /// </summary>
         public static EggData Breed(MonsterInstance a, MonsterInstance b, ref int coins)
         {
             coins -= BreedCost;
+            var spec = MonsterCatalog.Get(a.SpeciesId);
             return new EggData
             {
                 SpeciesId = a.SpeciesId,
-                Hp = (a.Hp + b.Hp) / 2.0,
-                Attack = (a.Attack + b.Attack) / 2.0,
-                Speed = (a.Speed + b.Speed) / 2.0,
+                Hp = EggStat((a.Hp + b.Hp) / 2.0, spec != null ? spec.BaseHp : 0),
+                Attack = EggStat((a.Attack + b.Attack) / 2.0, spec != null ? spec.BaseAttack : 0),
+                Speed = EggStat((a.Speed + b.Speed) / 2.0, spec != null ? spec.BaseSpeed : 0),
                 ParentVariant = a.IsVariant || b.IsVariant,
+                BothParentsVariant = a.IsVariant && b.IsVariant,
             };
         }
 
-        // 색 다른 라비(변종)가 너무 흔하면 귀한 맛이 없어서 낮게 둔다(사용자 12-17: 부모가 변종이면 20%, 나머지는 예전의 반).
+        private static double EggStat(double parentAverage, int speciesBase)
+        {
+            return speciesBase + LabiGrowthRules.Inherit(parentAverage, speciesBase);
+        }
+
+        // 색 다른 라비(루미)가 너무 흔하면 귀한 맛이 없어서 낮게 둔다. 새끼가 자라는 며칠과 암수를 맞추는 수고가 생겨
+        // 보통 부모는 조금 올리고, 루미끼리 짝을 맞추면 한 단계 더 높다(사용자 12-26).
         /// <summary>서식지에서 테이밍한 라비가 변종일 확률(흔적 길 끝 라비는 따로 늘 변종).</summary>
         public const double WildVariantChance = 0.03;
         /// <summary>부모 둘 다 변종이 아닐 때 새끼가 변종일 확률.</summary>
-        public const double HatchVariantChance = 0.06;
-        /// <summary>부모 중 하나라도 변종일 때 새끼가 변종일 확률.</summary>
+        public const double HatchVariantChance = 0.08;
+        /// <summary>부모 중 한쪽만 변종일 때 새끼가 변종일 확률.</summary>
         public const double HatchVariantChanceFromVariantParent = 0.2;
+        /// <summary>부모 둘 다 변종일 때 새끼가 변종일 확률.</summary>
+        public const double HatchVariantChanceFromBothVariant = 0.35;
+
+        /// <summary>새끼가 루미일 확률. 부화장 창이 보여 주는 숫자도 이 함수로 센다.</summary>
+        public static double LumiChance(bool parentVariant, bool bothVariant, double nurseryBonus)
+        {
+            return (bothVariant ? HatchVariantChanceFromBothVariant : parentVariant ? HatchVariantChanceFromVariantParent : HatchVariantChance) + nurseryBonus;
+        }
 
         /// <summary>
-        /// 새끼: 부모 능력치 평균에서 ±10% 흔들린다. 변종은 6%(부모 중 변종이 있으면 20%) 확률에 부화장 보너스를 더해 나오고 20% 강하다.
+        /// 새끼: 종 기본값에서 ±10% 흔들리고(변종이면 20% 강하다), 물려받은 몫을 그대로 더한다.
+        /// 태어나면 며칠 동안 새끼다(LabiGrowthRules.GrowNights). 암수는 목장에 넣을 때 정한다(GiveGender).
         /// </summary>
         /// <param name="variantBonus">부화장 레벨로 오르는 변종 확률(0~).</param>
         public static MonsterInstance Hatch(int id, EggData egg, IRandom random, double variantBonus = 0)
         {
-            bool variant = random.NextDouble() < (egg.ParentVariant ? HatchVariantChanceFromVariantParent : HatchVariantChance) + variantBonus;
+            bool variant = random.NextDouble() < LumiChance(egg.ParentVariant, egg.BothParentsVariant, variantBonus);
             double f = variant ? 1.2 : 1.0;
+            var spec = MonsterCatalog.Get(egg.SpeciesId);
             return new MonsterInstance
             {
                 Id = id,
                 SpeciesId = egg.SpeciesId,
                 IsVariant = variant,
-                Hp = MonsterInstance.Roll(egg.Hp, f, random),
-                Attack = MonsterInstance.Roll(egg.Attack, f, random),
-                Speed = MonsterInstance.Roll(egg.Speed, f, random),
+                Hp = BornStat(egg.Hp, spec != null ? spec.BaseHp : 0, f, random),
+                Attack = BornStat(egg.Attack, spec != null ? spec.BaseAttack : 0, f, random),
+                Speed = BornStat(egg.Speed, spec != null ? spec.BaseSpeed : 0, f, random),
+                GrowLeft = LabiGrowthRules.Enabled ? LabiGrowthRules.GrowNights : 0,
             };
+        }
+
+        private static int BornStat(double eggStat, int speciesBase, double factor, IRandom random)
+        {
+            return MonsterInstance.Roll(speciesBase, factor, random) + (int)Math.Round(LabiGrowthRules.CapBonus(eggStat - speciesBase, speciesBase));
         }
     }
 }

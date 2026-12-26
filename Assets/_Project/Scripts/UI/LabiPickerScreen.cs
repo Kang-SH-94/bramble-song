@@ -92,6 +92,7 @@ namespace BrambleSong.UI
             shown.Clear();
             foreach (var m in save.Ranch)
             {
+                if (LabiGrowthRules.IsKid(m)) continue; // 새끼는 다 큰 뒤에 무대에 선다
                 if (TabIndex > 0 && (int)PartOf(m) != TabIndex - 1) continue;
                 if (SongFinderRules.MatchesAny(words[m.Id], Query)) shown.Add(m);
             }

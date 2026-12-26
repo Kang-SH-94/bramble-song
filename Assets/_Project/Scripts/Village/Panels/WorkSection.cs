@@ -233,14 +233,15 @@ row.StateText = InputReason(save, r); row.StateColor = UiSkin.Warn; break;
                 if (stars <= 0) { others++; continue; }
                 var at = RanchWorkRules.StationOfWorker(save, m.Id);
                 bool companion = save.CompanionIds.Contains(m.Id);
+                bool kid = LabiGrowthRules.IsKid(m);
                 bool here = at != null && at.Kind == picked;
                 labi.Add(new LabiRow
                 {
-                    Id = m.Id, Stars = stars, Here = here, Can = !companion,
-                    Name = VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""),
+                    Id = m.Id, Stars = stars, Here = here, Can = !companion && !kid,
+                    Name = VillageText.LabiName(m),
                     Path = "RabiPoses/" + m.SpeciesId + "/happy",
                     Skill = stars >= 3 ? T("skill3", "아주 잘해요") : stars == 2 ? T("skill2", "잘해요") : T("skill1", "할 수 있어요"),
-                    Note = companion ? T("companion", "함께 다니는 중") : here ? T("here", "맡고 있어요 · 누르면 쉬어요")
+                    Note = kid ? VillageText.Format("village.ranch.growing", "새끼 · {0}밤 뒤 다 커요", LabiGrowthRules.NightsLeft(m)) : companion ? T("companion", "함께 다니는 중") : here ? T("here", "맡고 있어요 · 누르면 쉬어요")
                         : at != null ? VillageText.Format("ranch.work.busy", "지금은 {0}", StationName((StationKind)at.Kind)) : T("free", "쉬고 있어요")
                 });
             }

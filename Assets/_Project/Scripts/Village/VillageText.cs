@@ -132,6 +132,19 @@ namespace BrambleSong.Village
             return Format("village.reason.material_where", "{0}이(가) 모자라요. {1}에서 주워 와요", MaterialName(m), names);
         }
 
+        /// <summary>암수 기호. 색으로만 나누지 않게 이름 곁에 늘 기호를 적는다. 정하지 않은 라비(우두머리·전설)는 빈 글.</summary>
+        public static string GenderMark(LabiGender g)
+        {
+            return g == LabiGender.Male ? "♂" : g == LabiGender.Female ? "♀" : "";
+        }
+
+        /// <summary>목록에 적는 라비 이름: 이름 + 암수 기호 + 루미 별.</summary>
+        public static string LabiName(MonsterInstance m)
+        {
+            string mark = GenderMark(m.Gender);
+            return MonsterName(m.SpeciesId) + (mark.Length > 0 ? " " + mark : "") + (m.IsVariant ? " ★" : "");
+        }
+
         public static string BreedReason(BreedCheck r)
         {
             switch (r)
@@ -139,6 +152,11 @@ namespace BrambleSong.Village
                 case BreedCheck.NoNursery: return Get("village.reason.no_nursery", "부화장을 먼저 지어요");
                 case BreedCheck.RanchFull: return Get("village.reason.ranch_full", "목장이 가득 찼어요 (알도 자리를 차지해요)");
                 case BreedCheck.NotAPair: return Get("village.reason.not_pair", "같은 종 두 마리를 골라요");
+                case BreedCheck.SameGender: return Get("village.reason.same_gender", "수컷과 암컷이 한 마리씩 있어야 해요");
+                case BreedCheck.StillKid: return Get("village.reason.still_kid", "아직 자라는 중이에요. 다 크면 짝을 지을 수 있어요");
+                case BreedCheck.RestingToday: return Get("village.reason.bred_today", "오늘은 이미 알을 품었어요. 내일 다시 할 수 있어요");
+                case BreedCheck.NestsFull: return Format("village.reason.nests_full", "둥지가 가득 찼어요. 알은 {0}개까지 품을 수 있어요", LabiGrowthRules.MaxEggs);
+                case BreedCheck.NeverPairs: return Get("village.reason.never_pairs", "이 라비는 짝을 짓지 않아요");
                 case BreedCheck.NotEnoughCoins: return Get("village.reason.coins", "멜이 모자라요");
                 default: return string.Empty;
             }

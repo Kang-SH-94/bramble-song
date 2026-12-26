@@ -52,7 +52,7 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly string[] statTexts = new string[3];
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static string title, name, level, rankText, rhythmTitle, gotTitle, newBadge, variantBadge, desc, cont, levelLine;
+        private static string title, name, level, rankText, rhythmTitle, gotTitle, newBadge, variantBadge, desc, cont, levelLine, genderMark;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string joinTake, joinHome, joinKey0, joinKey1;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -68,6 +68,7 @@ namespace BrambleSong
             for (int i = 0; i < rows.Length; i++) rows[i] = default(Row);
             for (int i = 0; i < 3; i++) { statIcons[i] = null; statTexts[i] = null; }
             title = name = level = rankText = rhythmTitle = gotTitle = newBadge = variantBadge = desc = cont = levelLine = null;
+            genderMark = null;
             joinTake = joinHome = joinKey0 = joinKey1 = null;
             titleRoundOk = nameRoundOk = false;
         }
@@ -96,6 +97,7 @@ namespace BrambleSong
             titleRoundOk = ResultFx.CanRound(title);
             name = HintText.MonsterName(r.Spec.Id);
             nameRoundOk = ResultFx.CanRound(name);
+            genderMark = BrambleSong.Village.VillageText.GenderMark(m.Gender);
             level = "Lv." + m.Level;
             rankText = r.Rank.ToString();
             rhythmTitle = Hud.Text("tame.result.rhythm", "연주 결과");
@@ -277,9 +279,12 @@ namespace BrambleSong
             var ns = ResultFx.RoundStyle(20, TextAnchor.MiddleLeft, nameRoundOk);
             var ls = Hud.Style(11, TextAnchor.MiddleCenter);
             float nw = Hud.TextWidth(name, ns), lw = Hud.TextWidth(level, ls) + 8 * s;
-            float nx = Mathf.Round(sec.center.x - (nw + 6 * s + lw) / 2), ny = baseY + 10 * s;
+            var gs = Hud.Style(16, TextAnchor.MiddleCenter); // 암수 기호는 둥근 글꼴에 없어 본문 글꼴로 이름 옆에 따로 적는다
+            float gw = !string.IsNullOrEmpty(genderMark) ? 18 * s : 0f;
+            float nx = Mathf.Round(sec.center.x - (nw + gw + 6 * s + lw) / 2), ny = baseY + 10 * s;
             UiSkin.OutlinedLabel(new Rect(nx, ny, nw + 4 * s, 24 * s), name, ns, res.Monster.IsVariant ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
-            var lr = new Rect(nx + nw + 6 * s, ny + 4 * s, lw, 16 * s);
+            if (gw > 0) UiSkin.Label(new Rect(nx + nw + 2 * s, ny + 1 * s, gw, 22 * s), genderMark, gs, UiSkin.Text);
+            var lr = new Rect(nx + nw + gw + 6 * s, ny + 4 * s, lw, 16 * s);
             UiSkin.Fill(lr, UiSkin.Accent);
             UiSkin.Fill(new Rect(lr.x + s, lr.y + s, lr.width - 2 * s, lr.height - 2 * s), UiSkin.SectionFill);
             UiSkin.Label(lr, level, ls, UiSkin.Accent);

@@ -60,18 +60,18 @@ namespace BrambleSong.Village
             int now = (VillageGui.Stamp(save) * 31 + pickA) * 31 + pickB;
             if (now == stamp) return;
             stamp = now;
-            helpText = VillageText.Get("village.nursery.help", "같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요");
+            helpText = VillageText.Get("village.nursery.help", "같은 종 수컷 ♂ 과 암컷 ♀ 을 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요");
             var a = save.FindMonster(pickA);
             var b = save.FindMonster(pickB);
             check = VillageRules.CheckBreed(save, a, b);
-            pairText = (a != null ? VillageText.MonsterName(a.SpeciesId) : "?") + " + " + (b != null ? VillageText.MonsterName(b.SpeciesId) : "?");
+            pairText = (a != null ? VillageText.LabiName(a) : "?") + " + " + (b != null ? VillageText.LabiName(b) : "?");
             breedLabel = VillageText.Format("village.nursery.breed", "짝짓기 {0}멜", RanchRules.BreedCost);
             reason = check != BreedCheck.Ok && (a != null || b != null) ? VillageText.BreedReason(check) : null;
             names.Clear(); levels.Clear(); portraits.Clear(); eggTexts.Clear();
             foreach (var m in save.Ranch)
             {
-                names.Add(VillageText.MonsterName(m.SpeciesId) + (m.IsVariant ? " ★" : ""));
-                levels.Add(VillageText.Format("village.level", "{0}레벨", m.Level));
+                names.Add(VillageText.LabiName(m));
+                levels.Add(LabiGrowthRules.IsKid(m) ? VillageText.Format("village.ranch.growing", "새끼 · {0}밤 뒤 다 커요", LabiGrowthRules.NightsLeft(m)) : VillageText.Format("village.level", "{0}레벨", m.Level));
                 portraits.Add("monster." + m.SpeciesId + (m.IsVariant ? ".variant" : "") + ".idle.0");
             }
             eggsTitle = VillageText.Format("village.nursery.eggs", "품은 알 {0}개", save.Eggs.Count);
