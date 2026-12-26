@@ -7,7 +7,7 @@ namespace BrambleSong.Logic
     {
         // 부위마다 입어 보는 색. -1이면 입은 색 그대로.
         private readonly int[] trying = { -1, -1, -1 };
-        // 입어 보는 의상 세트. 없으면 -1. 세트와 색은 함께 입을 수 없어, 한쪽을 입어 보면 다른 쪽은 벗는다.
+        // 입어 보는 의상 세트. 없으면 -1. 세트와 색은 함께 입을 수 없어, 세트를 입어 보면 입어 보던 색은 벗는다.
         private int tryingSet = -1;
 
         /// <summary>입어 보는 의상 세트. 없으면 -1.</summary>
@@ -29,6 +29,12 @@ namespace BrambleSong.Logic
             if (set > 0) return (OutfitSet)set;
             return TryingColor(save) ? OutfitSet.None : OutfitSetRules.Worn(save);
         }
+
+        /// <summary>
+        /// 의상 세트를 입었거나 입어 보는 동안은 색을 못 고른다. 세트는 색이 정해진 옷이라, 색을 눌렀다고 세트가 벗겨지면 "원래 옷으로 돌아간다"고 느껴진다(사용자 지적).
+        /// 고른 색은 지우지 않으니 평상복으로 갈아입으면 그대로 돌아온다.
+        /// </summary>
+        public bool ColorsLocked(SaveData save) { return ShownSet(save) != OutfitSet.None; }
 
         /// <summary>의상 칸을 눌렀다. 안 가진 의상은 입어 보고 다시 누르면 벗는다. 가진 의상(평상복 포함)은 바로 입는다. 저장이 바뀌었으면 true.</summary>
         public bool PickSet(SaveData save, int set)
@@ -59,22 +65,19 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 색 칸을 눌렀다. 안 가진 색은 입어 보고, 입어 보던 색을 다시 누르면 벗는다. 가진 색은 바로 입는다.
+        /// 색 칸을 눌렀다. 의상 세트가 보이는 동안은 아무것도 안 바뀐다. 안 가진 색은 입어 보고, 입어 보던 색을 다시 누르면 벗는다. 가진 색은 바로 입는다.
         /// 다른 부위에서 입어 보던 것은 그대로 둔다. 입은 옷(저장)이 바뀌었으면 true.
         /// </summary>
         public bool Pick(SaveData save, OutfitPart part, int color)
         {
-            if (!WardrobeRules.Valid(color)) return false;
-            tryingSet = -1;
+            if (!WardrobeRules.Valid(color) || ColorsLocked(save)) return false;
             if (!WardrobeRules.IsOwned(save, part, color))
             {
                 trying[(int)part] = trying[(int)part] == color ? -1 : color;
                 return false;
             }
             trying[(int)part] = -1;
-            // 의상을 입은 채 색을 고르면 평상복으로 갈아입는다: 안 그러면 색을 눌러도 아무것도 안 바뀐다
-            bool undressed = OutfitSetRules.Worn(save) != OutfitSet.None && OutfitSetRules.Wear(save, 0);
-            return (WardrobeRules.Worn(save, part) != color && WardrobeRules.Wear(save, part, color)) || undressed;
+            return WardrobeRules.Worn(save, part) != color && WardrobeRules.Wear(save, part, color);
         }
 
         public void Clear()
@@ -111,7 +114,6 @@ namespace BrambleSong.Logic
                 Clear();
                 return cost;
             }
-            OutfitSetRules.Wear(save, 0); // 산 색이 보이게 평상복으로
             for (int p = 0; p < WardrobeRules.PartCount; p++)
             {
                 int c = Color(save, (OutfitPart)p);

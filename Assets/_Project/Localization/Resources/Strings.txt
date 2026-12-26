@@ -1757,7 +1757,8 @@ wardrobe.color.shirt.4	크림	Cream	クリーム	奶油
 wardrobe.part.set	의상 (머리까지 한 벌)	Outfits (hair included)	衣装（髪型もセット）	服装（含发型）
 wardrobe.set.0	평상복	Everyday	ふだん着	日常服
 wardrobe.set.1	별빛 무대	Starlight Stage	星明かりの舞台	星光舞台
-wardrobe.msg.set	의상을 입는 동안은 색이 안 보여요. 색을 누르면 평상복으로 돌아가요	Colors are hidden while in an outfit. Click a color to change back	衣装の間は色が見えません。色を押すとふだん着に戻ります	穿着服装时看不到颜色，点击颜色即可换回日常服
+wardrobe.lock.title	색이 정해진 의상이에요	This outfit has set colors	色が決まっている衣装です	这套服装的颜色是固定的
+wardrobe.lock.hint	아래에서 평상복을 고르면 색을 바꿀 수 있어요	Pick Everyday below to change colors	下でふだん着を選ぶと色を変えられます	在下方选择日常服即可更换颜色
 wardrobe.msg.pick	색이나 의상을 누르면 입혀 봐요. 가진 것은 바로 입어요	Click a color or outfit to try it on. Owned ones are worn at once	色や衣装を押すと試着します。持っているものはすぐ着ます	点击颜色或服装即可试穿，已有的直接穿上
 wardrobe.msg.try	입어 본 것을 다시 누르면 벗어요	Click it again to take it off	試着中のものをもう一度押すと脱ぎます	再次点击试穿的即可脱下
 wardrobe.msg.short	실타래가 {0}개 모자라요	Threads needed: {0} more	糸玉があと{0}個足りません	还差{0}个线团
