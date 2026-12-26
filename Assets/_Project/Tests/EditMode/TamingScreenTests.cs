@@ -27,6 +27,32 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void SceneryFollowsThePlaceWhereTheLabiIsMet()
+        {
+            // 새소리 라비는 빈터와 샘가 두 곳에 산다: 만난 곳의 풍경이 나와야 한다
+            Assert.AreEqual(TamingScene.Glade, TamingSceneRules.SceneAt("bird", HabitatId.Glade, false));
+            Assert.AreEqual(TamingScene.Spring, TamingSceneRules.SceneAt("bird", HabitatId.Spring, false));
+            Assert.AreEqual(TamingScene.Swamp, TamingSceneRules.SceneAt("croc", HabitatId.Swamp, false));
+            Assert.AreEqual(TamingScene.Grove, TamingSceneRules.SceneAt("panther", HabitatId.Cave, true), "별빛 숲에서는 들어온 서식지가 아니라 숲 풍경");
+            Assert.AreEqual(TamingScene.Cliff, TamingSceneRules.SceneAt("hawk", HabitatId.Spring, false));
+        }
+
+        [Test]
+        public void HomeSceneryIsAPlaceTheLabiReallyLivesIn()
+        {
+            foreach (var spec in MonsterCatalog.All.Values)
+            {
+                if (spec.Id == "hawk") continue; // 폭풍매는 늘 구름 벼랑
+                var home = TamingSceneRules.SceneOf(spec.Id);
+                bool lives = spec.GroveOnly && home == TamingScene.Grove;
+                foreach (var habitat in HabitatCatalog.All.Values)
+                    if (Array.IndexOf(spec.Habitats ?? new HabitatId[0], habitat.Id) >= 0 || Array.IndexOf(habitat.FierceIds, spec.Id) >= 0)
+                        lives |= TamingSceneRules.SceneAt(spec.Id, habitat.Id, false) == home;
+                Assert.IsTrue(lives, spec.Id + " → " + home);
+            }
+        }
+
+        [Test]
         public void OrbsStayInsideTheirRowAndCell()
         {
             float half = TamingSceneRules.OrbSize / 2 * MarkLayoutRules.MaxPop;

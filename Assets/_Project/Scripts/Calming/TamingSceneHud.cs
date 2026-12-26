@@ -53,6 +53,13 @@ namespace BrambleSong
         /// <summary>몸짓 색: 앞 넷은 공연창 길 색과 같고, 6·8키의 나머지 넷은 예전 색 그대로.</summary>
         public static Color KindColor(int kind) { return kind < RhythmSkin.LaneColors.Length ? RhythmSkin.LaneColors[kind] : CalmCabinet.LaneColors[kind]; }
 
+        /// <summary>뒤에 깔 풍경. 서식지에서는 만난 곳, 테이밍 테스트에서는 그 라비가 사는 곳.</summary>
+        public static TamingScene SceneFor(ICalmView c)
+        {
+            var place = c as ICalmPlace;
+            return place != null ? place.CalmScene : TamingSceneRules.SceneOf(c.CalmSpec.Id);
+        }
+
         public static Color Fade(Color c, float a) { c.a = Mathf.Clamp01(a); return c; }
 
         /// <summary>테이밍이 끝났다: 큰 그림을 모두 내린다(탐험으로 돌아가면 쓰지 않는 메모리). 닫힌 채 불러도 된다.</summary>
@@ -80,7 +87,7 @@ namespace BrambleSong
             if (!open || ses != session || !ReferenceEquals(Owner, c)) Begin(c);
             if (Event.current.type != EventType.Repaint) return;
             bool fx = GameSettings.ShowConcertFx;
-            var scene = TamingSceneRules.SceneOf(c.CalmSpec.Id);
+            var scene = SceneFor(c);
             for (int i = 0; i < BitPictures.Length; i++) BitPictures[i] = PictureCache.Get(BitPaths[i]);
             Step(c, view, fx);
             DrawScenery(view, scene, c.Elapsed, fx);
