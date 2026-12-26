@@ -104,9 +104,9 @@ namespace BrambleSong.Village
         {
             board.HeadDifficulty = VillageText.Get("band.guide.step_play", "노트 양 고르고 공연");
             board.NumberDifficulty = "3";
-            board.HeadKeys = BrambleSong.Localization.Loc.Get("dev.bandtest.keys");
-            board.HeadSpeed = BrambleSong.Localization.Loc.Get("dev.bandtest.speed");
-            board.HeadSwitches = VillageText.Get("band.guide.mods", "도전 · 멜을 더 받아요");
+            board.HeadKeys = VillageText.Get("band.guide.keys", "키 수");
+            board.HeadSpeed = VillageText.Get("band.guide.speed", "노트 속도");
+            board.HeadSwitches = VillageText.Get("band.guide.mods", "도전하면 멜을 더 받아요");
             board.Difficulty = (int)difficulty;
             for (int i = 0; i < board.DifficultyNames.Length; i++)
             {

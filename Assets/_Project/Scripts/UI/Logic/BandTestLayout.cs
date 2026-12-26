@@ -72,7 +72,8 @@ namespace BrambleSong.Logic
             }
 
             // 가운데: 앞줄 셋(양 끝과 가운데), 뒷줄 둘(그 사이). 발 높이는 배경 풀밭에 맞춰 화면 높이에 비례한다.
-            int gx = o.Left.Right + 14, gw = o.Right.X - 14 - gx, unit = System.Math.Min(stage ? 124 : 115, gw / seats), plateY = bottom - 34;
+            int gx = o.Left.Right + 14, gw = o.Right.X - 14 - gx, unit = System.Math.Min(stage ? 124 : 115, gw / seats) / 2 * 2, plateY = bottom - 34;
+            // 자리 간격은 짝수로: 자리가 넷이면 반 칸씩 밀려서, 홀수면 이웃 자리와 1칸 겹친다
             o.CenterX = w / 2;
             int lw = System.Math.Min(gw, 380);
             o.Lineup = new UiRect(o.CenterX - lw / 2, 84, lw, ChipH);

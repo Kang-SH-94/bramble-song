@@ -31,12 +31,12 @@ def multi(lines, width):
 
 # (키 앞부분 또는 정확한 키, 최대 너비). 위에서부터 처음 맞는 줄을 쓴다.
 RULES = [
-    # 무대 창 첫 안내(Village/Panels/StageBandSection.cs·StageBonusSection.cs): 왼쪽 칸 410, 오른쪽 공연 칸 196(안쪽 176), 안내 띠 글 568,
+    # 무대 창 첫 안내(Village/Panels/StageBandSection.cs·StageBonusSection.cs): 가운데 쪽지 400(글 380), 두 액자 안쪽 198(배치 UI/Logic/BandTestLayout.cs, 공연 테스트 창과 같음),
     # 보너스 탭 소리 카드 116(굴림막대가 있으면 112), 할 수 있는 줄 글 = 584 - 100 - 122 = 362, 라비 고르기 오른쪽 칸 316 - 여백 = 290.
-    ("band.guide.why", 566), ("band.guide.step3", 150), ("band.guide.step", 340), ("band.guide.fill_hint", 230), ("band.guide.fill", 130), ("band.guide.seat_hint", 230),
-    ("band.guide.next_seat", 230), ("band.guide.pick_sub", 118), ("band.guide.more_now", 290), ("band.guide.more_title", 370), ("band.guide.more_mods", 100), ("band.guide.more_done", 300),
-    ("band.guide.more", 98), ("band.guide.how_text", 176 * 2), ("band.guide.how", 176), ("band.guide.get_none", 176 * 2), ("band.guide.get", 176), ("band.guide.get_mel", 158),
-    ("band.guide.no_bonus", 176 * 2), ("band.guide.bonus", 170), ("band.guide.mod.bonus", 100), ("band.guide.mod.", 126),
+    ("band.guide.why", 380), ("band.guide.step_", 176), ("band.guide.step", 130), ("band.guide.mods", 198), ("band.guide.keys", 198), ("band.guide.speed", 198), ("band.guide.fill_hint", 230), ("band.guide.fill", 130), ("band.guide.seat_hint", 230),
+    ("band.guide.next_seat", 230), 
+    ("band.guide.how_text", 176 * 2), ("band.guide.get_none", 176 * 2), ("band.guide.get", 176), ("band.guide.get_mel", 198), ("band.guide.get_exp", 198),
+    ("band.guide.no_bonus", 176 * 2), ("band.guide.bonus", 170), ("band.guide.mod.", 126),
     ("band.does.", 110), ("band.bonus.why", 550), ("band.bonus.none_yet", 110), ("band.bonus.mel", 130), ("band.bonus.new_song", 170), ("band.bonus.on", 112), ("band.bonus.seat", 96),
     ("band.bonus.", 560), ("band.combo.*.desc", 330),
     ("find.labi.does", 290), ("find.labi.earn", 290), ("find.labi.stage", 290), ("find.labi.on_stage", 290),
@@ -48,7 +48,7 @@ RULES = [
     ("lang.name", 120),
     # 무대 창(Village/Panels/StagePanel.cs, 시안 mockups/stage-panel): 창 640 - 여백 20 - 굴림막대 16 = 내용 604.
     # 악단 탭: 오른쪽 공연 칸 196(안쪽 180), 왼쪽 400(곡 버튼 셋 = 125, 난이도 넷 = 93, 도전 다섯 = 73). 칸 크기를 바꾸면 여기도 고친다.
-    ("band.help", 600), ("band.sec.seats", 380), ("band.sec.song", 360), ("band.change", 84), ("band.length.", 36), ("band.recent", 300), ("band.recent.pick", 170), ("band.recent.keep", 170), ("band.recent.ask", 340), ("band.seat.pick", 108), ("band.sec.mods", 360), ("band.sec.concert", 150),
+    ("band.help", 600), ("band.sec.seats", 380), ("band.sec.song", 360), ("band.change", 84), ("band.length.", 36), ("band.recent", 300), ("band.recent.pick", 170), ("band.seat.pick", 108), ("band.sec.mods", 360), ("band.sec.concert", 150),
     ("band.seat.", 108), ("band.song.", 121),
     ("band.diff.title", 300), ("band.diff.", 89), ("band.amount.", 89), ("band.keymode.title", 300), ("band.notespeed.title", 300), ("band.mod.none", 380), ("band.mod.line", 380), ("band.mod.title", 60), ("band.mod.", 70),
     ("band.concert.", 180), ("band.best.", 180), ("band.record.none", 180), ("band.reward.done1", 180), ("band.reward.done2", 180),
