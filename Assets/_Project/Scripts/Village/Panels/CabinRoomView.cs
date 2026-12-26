@@ -74,7 +74,7 @@ namespace BrambleSong.Village
             var sr = MenuDraw.ToScreen(r);
             float s = MenuDraw.Scale;
             HudZones.Mark(sr);
-            bool locked = look == UiPart.ButtonLock;
+            bool locked = look == UiPart.ButtonLock, on = look == UiPart.ButtonOn; // 켠 단추는 밝은 금빛이라 글과 그림을 어둡게 한다
             if (look == UiPart.Button && sr.Contains(Event.current.mousePosition)) look = UiPart.ButtonHover;
             if (!UiSkin.Plank(sr, s, look)) StageGui.Card(sr, locked ? UiSkin.RoleLock : look == UiPart.ButtonGo ? UiSkin.RoleGo : UiSkin.Wood, UiSkin.WoodDark);
             if (look == UiPart.ButtonGo && sr.Contains(Event.current.mousePosition)) MenuDraw.Fill(new UiRect(r.X + 5, r.Y + 5, r.W - 10, r.H - 11), Glow);
@@ -86,9 +86,9 @@ namespace BrambleSong.Village
             {
                 var ir = new Rect(x, cy - iconSize * s / 2, iconSize * s, iconSize * s);
                 if (icon == VillageGui.CoinIcon) VillageGui.Icon(ir, icon);
-                else PictureCache.DrawFit(ir, PictureCache.Get(icon), Color.white);
+                else PictureCache.DrawFit(ir, PictureCache.Get(icon), on ? UiSkin.Text : Color.white);
             }
-            UiSkin.Label(new Rect(x + lead, sr.y - s, tw + 4 * s, sr.height), label, st, locked ? UiSkin.RoleLockText : UiSkin.TextOnDark);
+            UiSkin.Label(new Rect(x + lead, sr.y - s, tw + 4 * s, sr.height), label, st, locked ? UiSkin.RoleLockText : on ? UiSkin.Text : UiSkin.TextOnDark);
         }
 
         internal static bool Pressed(UiRect r) { return GUI.Button(MenuDraw.ToScreen(r), GUIContent.none, GUIStyle.none); }

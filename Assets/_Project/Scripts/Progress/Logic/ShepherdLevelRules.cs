@@ -146,6 +146,9 @@ namespace BrambleSong.Logic
         /// </summary>
         public static readonly int[] RegionLevels = { 1, 3, 5, 7, 9, 11, 13, 15 };
 
+        /// <summary>레벨마다 느는 마을 벌이(%). 레벨 창도 이 값을 읽는다.</summary>
+        public const int IncomePercentPerLevel = 10;
+
         /// <summary>
         /// 마을 벌이(의뢰·공연·이웃 선물) 멜 배율: 레벨마다 +10% (Lv1 1배, Lv11 2배, Lv20 2.9배).
         /// 뒤 단계 값이 단계마다 약 2배로 오르는데 벌이가 그대로면 지루해지므로 함께 오르게 한다(12-17 재화 개편).
@@ -154,7 +157,7 @@ namespace BrambleSong.Logic
         {
             if (coins <= 0) return coins;
             int l = level < 1 ? 1 : level;
-            return (int)System.Math.Round(coins * (1.0 + 0.1 * (l - 1)));
+            return (int)System.Math.Round(coins * (1.0 + IncomePercentPerLevel / 100.0 * (l - 1)));
         }
 
         /// <summary>경험치를 더한다. 오른 레벨 수를 돌려준다 (0이면 그대로).</summary>
