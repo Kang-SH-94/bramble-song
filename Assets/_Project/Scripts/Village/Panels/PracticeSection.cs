@@ -360,10 +360,10 @@ namespace BrambleSong.Village
         private void DrawSpeed(Rect c, float s)
         {
             StageGui.Section(c, secSpeed, UiSkin.Accent);
-            // 누르면 속도 목록이 펼쳐진다(공연 탭과 같은 목록)
+            // 누르면 속도 목록이 펼쳐진다(공연 탭과 같은 목록). ▼는 단추 끝 못 장식을 비켜 안쪽에 둔다
             var r = new Rect(c.x + 8 * s, c.y + 15 * s, c.width - 16 * s, 24 * s);
             if (StageGui.Button(r, speedNow, StageGui.Look.Normal)) panel.OpenNoteSpeedPicker();
-            for (int i = 0; i < 5; i++) UiSkin.Fill(new Rect(r.xMax - (18 - i) * s, r.center.y + (i - 2) * s, (9 - 2 * i) * s, s), UiSkin.Accent);
+            for (int i = 0; i < 5; i++) UiSkin.Fill(new Rect(r.xMax - (36 - i) * s, r.center.y + (i - 2) * s, (9 - 2 * i) * s, s), UiSkin.Accent);
         }
 
         private void DrawPart(Rect c, float s)
