@@ -33,6 +33,35 @@ namespace BrambleSong.Tests
             Assert.Greater(found, 10, "번역표에서 판정·콤보 글을 찾지 못했다");
         }
 
+        // 왜: 공연 테스트의 곡 이름 "폭풍 추격 · 중국어"에서 "· 중국"만 얇은 글꼴이었다. 이름과 버전을 코드에서 이어 붙여, 키 목록만으로는 빠진 글자를 못 찾는다.
+        [Test]
+        public void ShortTextsNeverMissTheRoundFont()
+        {
+            string raw = ReadResource("Fonts/RoundFontChars.txt");
+            var table = RoundFontTable.Parse(raw);
+            Assert.IsTrue(table.Covers(0, "폭풍 추격 · 중국어"), "곡 이름과 버전을 잇는 가운뎃점까지 둥근 글꼴에 있어야 한다");
+            var known = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (string line in raw.Split('\n'))
+            {
+                string[] c = line.TrimEnd('\r').Split('\t');
+                if (c.Length >= 3) known[c[0]] = c[1] + c[2] + " "; // 셋째 칸 = 원래 글꼴에 없어 글 전체를 본문 글꼴로 그리는 글자
+            }
+            string[] codes = { null, "ko", "ko", "ja", "zh" };
+            foreach (string line in ReadResource("Strings.txt").Split('\n'))
+            {
+                if (line.StartsWith("#")) continue;
+                string[] cells = line.TrimEnd('\r').Split('\t');
+                for (int col = 1; col < cells.Length && col < codes.Length; col++)
+                {
+                    if (cells[col].Length > ShortText) continue;
+                    foreach (char ch in cells[col])
+                        Assert.IsTrue(known[codes[col]].IndexOf(ch) >= 0, cells[0] + " '" + cells[col] + "'의 '" + ch + "'가 둥근 글꼴에 없다. python3 tools/fonts/build_round_fonts.py를 다시 돌린다");
+                }
+            }
+        }
+
+        private const int ShortText = 20; // build_round_fonts.py의 SHORT와 같은 값
+
         [Test]
         public void OneMissingLetterSendsWholeWordToBodyFont()
         {
