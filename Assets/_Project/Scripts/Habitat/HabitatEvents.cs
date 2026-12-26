@@ -743,6 +743,20 @@ namespace BrambleSong
             return HerdCenter(ctrl.Player.transform.position) + new Vector2(0, 2.8f);
         }
 
+        private const float HerdSpacing = 0.9f; // 목동 곁에 모일 때 서로 떨어지는 거리(타일)
+
+        /// <summary>next로 가면 다른 라비에게 더 바짝 붙는지. 이미 가까운 사이라도 멀어지는 걸음은 막지 않는다.</summary>
+        private bool HerdCrowds(Actor self, Vector2 next, Vector2 now)
+        {
+            foreach (var o in herd)
+            {
+                if (o == self || !o.gameObject.activeSelf) continue;
+                float d = Vector2.Distance(o.transform.position, next);
+                if (d < HerdSpacing && d < Vector2.Distance(o.transform.position, now)) return true;
+            }
+            return false;
+        }
+
         /// <summary>보이는 무리 가운데 자리(없으면 목동 자리). 얻은 것 글을 여기 띄운다.</summary>
         private Vector2 HerdCenter(Vector2 fallback)
         {
@@ -815,7 +829,8 @@ namespace BrambleSong
                     {
                         var next = Vector2.MoveTowards(pos, player, 1.4f * dt);
                         // 막힌 칸으로는 들어가지 않는다(무리도 같은 땅 규칙, 작업 규칙 10번).
-                        if (!ctrl.Blocked(next)) a.transform.position = next;
+                        // 먼저 간 라비와 겹쳐 서지 않는다(한 덩어리로 보인다).
+                        if (!ctrl.Blocked(next) && !HerdCrowds(a, next, pos)) a.transform.position = next;
                         else approach = false;
                     }
                     a.Moving = approach;
