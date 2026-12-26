@@ -57,6 +57,12 @@ namespace BrambleSong.Logic
             return (a == KeyUse.Walk && b == KeyUse.Notes) || (a == KeyUse.Notes && b == KeyUse.Walk);
         }
 
+        /// <summary>Windows가 먼저 가져가는 키: Windows 키(시작 메뉴)와 Alt(Alt+Tab, 창 메뉴). 키를 기다리는 중 Alt+Tab을 하면 Alt가 새 키로 잡히던 것을 막는다.</summary>
+        public static bool IsSystemKey(string path)
+        {
+            return path.EndsWith("Meta", System.StringComparison.OrdinalIgnoreCase) || path.EndsWith("Alt", System.StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>방향키는 걷기에 늘 같이 쓰인다(바꿀 수 없음). 걷기와 나눠 쓸 수 없는 행동에 주면 걸을 때마다 그 행동이 된다.</summary>
         public static bool IsArrow(string path)
         {

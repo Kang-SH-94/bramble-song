@@ -372,8 +372,8 @@ namespace BrambleSong.Controls
                     string newPath = slot.EffectivePath;
                     RebindSlot other = null;
                     RebindEnd end;
-                    // 묶음 키(anyKey)나 Windows 키(누르면 시작 메뉴가 뜬다)가 잡혔으면 원래 키로
-                    if (newPath.EndsWith("/anyKey", StringComparison.OrdinalIgnoreCase) || newPath.EndsWith("Meta", StringComparison.OrdinalIgnoreCase))
+                    // 묶음 키(anyKey)나 Windows가 먼저 가져가는 키(Windows 키, Alt)가 잡혔으면 원래 키로
+                    if (newPath.EndsWith("/anyKey", StringComparison.OrdinalIgnoreCase) || KeyNames.IsSystemKey(newPath))
                     {
                         slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath);
                         end = RebindEnd.Done;

@@ -79,7 +79,7 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.window_mode",
                 Value = () => Loc.Get(WindowModeKey(Data.WindowMode)),
-                List = () => Choices("options.window_mode", null, 3, i => Loc.Get(WindowModeKey((WindowMode)i)), (int)Data.WindowMode, i => Data.WindowMode = (WindowMode)i),
+                List = () => Choices("options.window_mode", null, 3, i => Loc.Get(WindowModeKey((WindowMode)i)), (int)Data.WindowMode, i => ResolutionRules.SwitchMode(Data, (WindowMode)i)),
             });
             list.Add(new OptionItem
             {

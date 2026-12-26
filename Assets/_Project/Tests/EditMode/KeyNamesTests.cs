@@ -56,6 +56,13 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void KeysThatWindowsTakesFirstAreNotAccepted()
+        {
+            foreach (var k in new[] { "leftAlt", "rightAlt", "alt", "leftMeta", "rightMeta" }) Assert.IsTrue(KeyNames.IsSystemKey("<Keyboard>/" + k), k);
+            foreach (var k in new[] { "a", "tab", "leftShift", "leftCtrl", "space" }) Assert.IsFalse(KeyNames.IsSystemKey("<Keyboard>/" + k), k);
+        }
+
+        [Test]
         public void ArrowKeysAreNotHandedToOtherActions()
         {
             var paths = new List<string> { "<Keyboard>/upArrow", "<Keyboard>/e" };
