@@ -30,6 +30,15 @@ namespace BrambleSong.Logic
         {
             return secondsUntilFree <= phraseSeconds + 0.02;
         }
+
+        /// <summary>
+        /// 누른 토막은 다음 반 박까지 기다렸다 울린다(startWait, 최대 반 박). 그 기다림은 줄 선 것으로 치지 않는다.
+        /// 왜: "3 1"을 빠르게 이어 누르면 3이 아직 울리기 전이라 남은 시간이 한 토막을 넘어, 1이 아무 표시 없이 버려졌다.
+        /// </summary>
+        public static bool AcceptsPhrase(double secondsUntilFree, double phraseSeconds, double startWait)
+        {
+            return AcceptsPhrase(secondsUntilFree - startWait, phraseSeconds);
+        }
         /// <summary>
         /// 노래하는 돌·동료·길 잃은 라비가 부르는 토막의 소리 크기. 한 옥타브 위 하프라 귀에 더 크게 들려서
         /// 목동 악기보다 확실히 작게 둔다. 예전 0.9 대 0.6에서는 "내 악기 소리가 돌 노래보다 너무 작다"는 지적(12-17)이 나왔다.

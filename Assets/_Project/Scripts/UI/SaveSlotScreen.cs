@@ -2,6 +2,8 @@
 //   불러오기(타이틀의 "이어하기"): 맨 위에 "자동 저장" 표시가 붙은 자동 칸, 그 아래 직접 저장 칸 1~5. 빈 칸은 고를 수 없다.
 //   저장하기(일시정지 메뉴): 직접 저장 칸 1~5만. 이미 저장이 있는 칸은 한 번 더 눌러야 덮어쓴다.
 // 붙이는 곳: 없음 (TitleScreen·PauseMenu가 UiRoot에 띄운다).
+// 저장하면 창 위에 큰 알림(SaveNoticeRules)이 내려오고, 방금 저장한 칸에는 "방금 저장했어요" 표시가 창을 닫을 때까지 남는다.
+//   왜: 아래 안내 줄 작은 글만 바뀌고 저장된 건지 알 수 없었다(사용자 지적).
 // 칸 글은 열 때·저장한 뒤에만 Refresh()에서 만든다 (Draw에서 문자열을 만들지 않으려고, 작업 규칙 1번).
 using System;
 using BrambleSong.Controls;
@@ -17,7 +19,7 @@ namespace BrambleSong.UI
 
         // 칸 크기(논리 픽셀). 한 칸에 두 줄(이름·저장 시각 / 진행 요약)이 들어간다.
         private const int RowH = 40, RowGap = 4, AutoGap = 10, PanelMaxW = 520, TitleH = 36, NoteH = 22, FooterH = 26;
-        private const int BadgePad = 6;
+        private const int BadgePad = 6, NoticePad = 16, NoticeIcon = 24;
 
         private readonly Mode mode;
         /// <summary>놀이 중(일시정지 메뉴)에서 연 불러오기. 지금 진행이 사라지므로 한 번 더 눌러야 불러오고, 타이틀이 아니라 메뉴 멈춤으로 연다.</summary>
@@ -30,10 +32,12 @@ namespace BrambleSong.UI
         // 칸마다 미리 만든 글
         private readonly string[] names, summaries, times;
         private readonly bool[] filled, broken;
-        private string title, overwriteText, doneText, failText, autoNote;
+        private string title, overwriteText, doneText, failText, autoNote, justSavedText;
         private string keyNav, keyConfirm, keyBack, actNav, actConfirm, actBack;
         private int doneSlot = -1;
         private bool lastSaveFailed;
+        /// <summary>알림을 띄운 때(realtimeSinceStartup). 음수면 띄울 알림 없음.</summary>
+        private double noticeAt = -1;
 
         private UiRect panel;
         private UiRect[] rects = new UiRect[0];
@@ -82,6 +86,7 @@ namespace BrambleSong.UI
             overwriteText = Loc.Get(mode == Mode.Load ? "save.load_confirm" : "save.overwrite_confirm");
             failText = Loc.Get("save.failed");
             autoNote = Loc.Get("save.auto_note");
+            justSavedText = Loc.Get("save.just_saved");
             doneText = doneSlot >= 0 ? Loc.Format("save.done", doneSlot) : null;
             keyNav = "↑↓";
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
@@ -161,13 +166,15 @@ namespace BrambleSong.UI
             if ((filled[index] || broken[index]) && !confirm.Press(index, Time.realtimeSinceStartupAsDouble))
             {
                 UiAudio.Play(UiSfx.Arm);
+                noticeAt = -1; // 앞 알림을 거둔다: 덮어쓰기를 묻는 동안 "저장했어요"가 보이면 벌써 된 줄 안다
                 return;
             }
             bool ok = GameRoot.Instance != null && GameRoot.Instance.SaveToSlot(slot);
-            UiAudio.Play(ok ? UiSfx.Confirm : UiSfx.Denied);
+            UiAudio.Play(ok ? UiSfx.Saved : UiSfx.Denied);
             lastSaveFailed = !ok;
             doneSlot = ok ? slot : -1;
-            Refresh(); // 칸 내용·저장 시각을 새로 읽고 "저장했어요"를 띄운다
+            noticeAt = Time.realtimeSinceStartupAsDouble; // 같은 칸에 또 저장해도 매번 처음부터 다시 뜬다
+            Refresh(); // 칸 내용·저장 시각과 알림 글을 새로 만든다
         }
 
         public override void Draw()
@@ -188,12 +195,11 @@ namespace BrambleSong.UI
             var timeStyle = MenuDraw.Style(1, TextAnchor.MiddleRight);
             for (int i = 0; i < count; i++) DrawRow(i, nameStyle, timeStyle);
 
-            // 아래 안내: 덮어쓰기 확인 > 저장 결과 > (불러오기) 자동 저장 설명
+            // 아래 안내: 덮어쓰기 확인 > 저장 실패(다시 할 때까지 남긴다) > (불러오기) 자동 저장 설명. 저장 성공은 위 알림과 칸 표시로 알린다.
             var note = new UiRect(panel.X + 10, panel.Bottom - FooterH - NoteH, panel.W - 20, NoteH);
             var noteStyle = MenuDraw.Style(1, TextAnchor.MiddleCenter);
             if (confirm.IsArmed(Selected, Time.realtimeSinceStartupAsDouble)) MenuDraw.Text(note, overwriteText, noteStyle, MenuDraw.AccentText);
-            else if (lastSaveFailed) MenuDraw.Text(note, failText, noteStyle, MenuDraw.AccentText);
-            else if (doneText != null) MenuDraw.Text(note, doneText, noteStyle, MenuDraw.AccentText);
+            else if (lastSaveFailed) MenuDraw.Text(note, failText, noteStyle, UiSkin.Warn);
             else if (mode == Mode.Load) MenuDraw.Text(note, autoNote, noteStyle, MenuDraw.DimTextColor);
 
             int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyBack, actBack);
@@ -202,6 +208,24 @@ namespace BrambleSong.UI
             x = MenuDraw.KeyHint(x, y, keyNav, actNav);
             x = MenuDraw.KeyHint(x, y, keyConfirm, actConfirm);
             MenuDraw.KeyHint(x, y, keyBack, actBack);
+            DrawNotice(w);
+        }
+
+        /// <summary>저장 결과 알림: 서식지 알림과 같은 크림 판. 성공은 초록 테 + 체크, 실패는 주황 테 + 느낌표.</summary>
+        private void DrawNotice(int screenW)
+        {
+            if (noticeAt < 0) return;
+            double age = Time.realtimeSinceStartupAsDouble - noticeAt;
+            if (!SaveNoticeRules.Visible(age)) return;
+            string text = lastSaveFailed ? failText : doneText;
+            if (text == null) return;
+            var style = MenuDraw.Style(2, TextAnchor.MiddleLeft);
+            int textW = Mathf.CeilToInt(style.CalcSize(Hud.Content(text)).x / MenuDraw.Scale) + 2;
+            var r = SaveNoticeRules.Rect(panel, NoticePad * 2 + NoticeIcon + 10 + textW, screenW, age);
+            UiSkin.NoticeBubble(MenuDraw.ToScreen(r), MenuDraw.Scale, lastSaveFailed ? UiSkin.NoticeWarnEdge : UiSkin.NoticeTrailEdge);
+            UiSkin.Icon(MenuDraw.ToScreen(new UiRect(r.X + NoticePad, r.Y + (r.H - NoticeIcon) / 2, NoticeIcon, NoticeIcon)),
+                lastSaveFailed ? UiIcon.Info : UiIcon.Check, lastSaveFailed ? UiSkin.Warn : UiSkin.Good);
+            MenuDraw.Text(new UiRect(r.X + NoticePad + NoticeIcon + 10, r.Y + 6, textW, r.H - 12), text, style, UiSkin.NoticeText);
         }
 
         private void DrawRow(int i, GUIStyle nameStyle, GUIStyle timeStyle)
@@ -234,6 +258,14 @@ namespace BrambleSong.UI
             }
             if (times[i].Length > 0) MenuDraw.Text(top, times[i], timeStyle, MenuDraw.DimTextColor);
             MenuDraw.Text(bottom, summaries[i], nameStyle, filled[i] ? MenuDraw.TextColor : MenuDraw.DimTextColor);
+            // 방금 저장한 칸: 알림이 사라진 뒤에도 어느 칸인지 알 수 있게 창을 닫을 때까지 남긴다.
+            if (mode == Mode.Save && SlotOf(i) == doneSlot)
+            {
+                measure.text = justSavedText;
+                int tw = Mathf.CeilToInt(nameStyle.CalcSize(measure).x / MenuDraw.Scale) + 1;
+                MenuDraw.Text(new UiRect(bottom.Right - tw, bottom.Y, tw, bottom.H), justSavedText, timeStyle, UiSkin.Good);
+                UiSkin.Icon(MenuDraw.ToScreen(new UiRect(bottom.Right - tw - 16, bottom.Y + 3, 12, 12)), UiIcon.Check, UiSkin.Good);
+            }
         }
     }
 }

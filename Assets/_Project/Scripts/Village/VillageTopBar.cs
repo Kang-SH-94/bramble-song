@@ -1,4 +1,4 @@
-// 역할: 마을 화면 맨 위 정보 줄(날짜·멜 | 나무·갈대·돌·이끼·송곳니)을 아이콘 붙은 칸으로 나눠 그린다.
+// 역할: 마을 화면 맨 위 정보 줄(날짜와 시간대·멜 | 나무·갈대·돌·이끼·송곳니)을 아이콘 붙은 칸으로 나눠 그린다.
 // 붙이는 곳: 없음 (VillageScreen이 하나 만들어 OnGUI에서 Draw를 부른다).
 // 왜: 예전 줄은 숫자만 한 줄로 이어 써서 칸 구분이 없고 무엇의 숫자인지 읽기 어려웠다(사용자 소감). 칸 모양은 InfoChip 한곳에서 정한다.
 using BrambleSong.Logic;
@@ -14,7 +14,7 @@ namespace BrambleSong.Village
         private const int MaterialCount = CraftMaterials.Count;
 
         // 글은 값이나 언어가 바뀔 때만 만든다 (매 프레임 문자열을 만들지 않게, 작업 규칙 1번)
-        private int day = -1, coins = int.MinValue;
+        private int day = -1, slot = -1, coins = int.MinValue;
         private readonly int[] counts = new int[MaterialCount];
         private Language lang = (Language)(-1);
         private string dayText, coinText;
@@ -24,16 +24,15 @@ namespace BrambleSong.Village
         private readonly string[] names = new string[MaterialCount];
         private readonly string[] values = new string[MaterialCount];
         // 그림은 한 번만 찾는다
-        private Sprite dayIcon, coinIcon;
+        private Sprite coinIcon;
         private readonly Sprite[] materialIcons = new Sprite[MaterialCount];
 
         /// <summary>정보 줄을 그리고 판 자리를 돌려준다 (그 아래에 목동 레벨 칸이 붙는다).</summary>
-        public Rect Draw(Rect view, float s, SaveData save)
+        public Rect Draw(Rect view, float s, SaveData save, TimeSlot time)
         {
-            Refresh(save);
-            if (dayIcon == null)
+            Refresh(save, time);
+            if (coinIcon == null)
             {
-                dayIcon = SpriteRegistry.Get(VillageRules.HudDayIconKey);
                 coinIcon = SpriteRegistry.Get(VillageGui.CoinIcon);
                 for (int i = 0; i < MaterialCount; i++) materialIcons[i] = SpriteRegistry.Get(VillageRules.MaterialHudIconKey((CraftMaterial)i));
             }
@@ -53,7 +52,8 @@ namespace BrambleSong.Village
             Hud.Box(bar, 0.75f);
 
             float x = bar.x + pad * s, y = bar.y + pad * s;
-            x = InfoChip.Draw(x, y, s, dayIcon, null, dayText, UiSkin.Accent, st);
+            // 날짜 칸에 지금 시간대를 같이 적는다(마을에서 몇 시쯤인지 알 수 없다는 지적). 해·달 그림은 서식지 시간 칸과 같다.
+            x = InfoChip.Draw(x, y, s, time == TimeSlot.Night ? UiIcon.Moon : UiIcon.Sun, UiSkin.Accent, dayText, UiSkin.Accent, st);
             x = InfoChip.Draw(x, y, s, coinIcon, null, coinText, UiSkin.Accent, st);
             // 날짜·돈과 재료 사이 나무색 세로 선 (두 묶음이 나뉘어 보이게)
             UiSkin.Fill(new Rect(x + s, y + 3 * s, s, (InfoChip.Height - 6) * s), UiSkin.WoodLight);
@@ -93,19 +93,20 @@ namespace BrambleSong.Village
             return inner;
         }
 
-        private void Refresh(SaveData save)
+        private void Refresh(SaveData save, TimeSlot time)
         {
             var nowLang = BrambleSong.Localization.Loc.Current;
             int songs = SongRules.PendingCraftCount(save);
-            bool changed = dayText == null || day != save.Day || coins != save.Coins || nowLang != lang || songs != pendingSongs;
+            bool changed = dayText == null || day != save.Day || slot != (int)time || coins != save.Coins || nowLang != lang || songs != pendingSongs;
             for (int i = 0; i < MaterialCount && !changed; i++) changed = counts[i] != save.MaterialCount((CraftMaterial)i);
             if (!changed) return;
             day = save.Day;
+            slot = (int)time;
             coins = save.Coins;
             lang = nowLang;
             pendingSongs = songs;
             songText = songs > 0 ? VillageText.Format("village.hud.new_song", "♪ 새 가락 {0}", songs) : null;
-            dayText = VillageText.Format("village.hud.day", "{0}일째", save.Day);
+            dayText = VillageText.Format("village.hud.day_time", "{0}일째 · {1}", save.Day, HintText.TimeName(time));
             coinText = VillageText.Format("village.hud.coins", "{0}멜", save.Coins);
             for (int i = 0; i < MaterialCount; i++)
             {

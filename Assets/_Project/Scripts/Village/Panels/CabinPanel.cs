@@ -1,6 +1,8 @@
 // 역할: 오두막 창. 자고 내일로 넘어가기(하루 결과 보기), 상점(장비, 동료 칸), 옷장(실타래로 목동 옷 색 바꾸기).
+//   세 화면 모두 화면 전체를 쓴다: 첫 화면(CabinRoomView) → 상점(CabinShopView)·옷장(WardrobeSection). Esc는 한 단계씩 돌아간다.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 오두막 문 앞에서 E를 누르면 연다.
 using System.Collections.Generic;
+using BrambleSong.Art;
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
@@ -28,6 +30,14 @@ namespace BrambleSong.Village
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow).</summary>
         public override TutorialSignal HelpSignal { get { return TutorialSignal.CabinOpened; } }
 
+        /// <summary>달밤 화면 스위치. 끄면 예전 탭 창(쉬기·상점)으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private static bool SceneOn { get { return SceneEnabled && GearShopRules.Enabled; } }
+
+        private readonly CabinRoomView room = new CabinRoomView();
+        private readonly CabinShopView shop = new CabinShopView();
+        private bool shopOpen;
+
         public override string Title { get { return VillageText.Get("village.cabin.name", "오두막"); } }
 
         protected override string[] Tabs
@@ -44,19 +54,30 @@ namespace BrambleSong.Village
             DexRequested = false;
             SleepStarted = false;
             ReportLines.Clear();
+            shopOpen = false;
+            stamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
         }
 
         public override void OnClosed()
         {
             base.OnClosed();
             LeaveWardrobe();
+            ReleaseScene();
+        }
+
+        /// <summary>큰 그림(달밤, 물건, 일러스트)을 메모리에서 내린다. 자거나 도감으로 넘어갈 때는 OnClosed를 거치지 않아 VillageScreen이 직접 부른다.</summary>
+        public void ReleaseScene()
+        {
+            shopOpen = false;
+            PictureCache.ReleaseAll();
+            OutfitIllust.Drop();
         }
 
         // ---------- 옷장: 탭이 아니라 단추로 여는 따로 된 화면(사용자 결정). 화면 전체를 써서 큰 일러스트가 주인공이고, 의상이 늘어도 목록이 좁아지지 않는다 ----------
 
         private bool wardrobeOpen;
 
-        public override bool FullScreen { get { return wardrobeOpen; } }
+        public override bool FullScreen { get { return wardrobeOpen || SceneOn; } }
 
         /// <summary>옷장 화면을 연다. 닫으면(Esc, "오두막으로") 보던 오두막 창으로 돌아온다.</summary>
         public void OpenWardrobe()
@@ -69,7 +90,8 @@ namespace BrambleSong.Village
 
         public override bool StepBack()
         {
-            if (!wardrobeOpen) return false;
+            if (!wardrobeOpen && !shopOpen) return false;
+            shopOpen = false;
             LeaveWardrobe();
             AudioService.PlaySfx(SoundKeys.UiTab);
             return true;
@@ -94,12 +116,49 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!wardrobeOpen) { base.Draw(area, out closeRequested); return; }
+            if (!wardrobeOpen && !SceneOn) { base.Draw(area, out closeRequested); return; }
             closeRequested = false;
-            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 옷장이 눌리지 않게 한다.
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 오두막이 눌리지 않게 한다.
             var ui = UiRoot.Instance;
             if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
-            if (wardrobe.Draw(Ctx)) StepBack();
+            if (wardrobeOpen) { if (wardrobe.Draw(Ctx)) StepBack(); }
+            else if (shopOpen) DrawShopScene();
+            else DrawRoom(out closeRequested);
+        }
+
+        private void DrawRoom(out bool closeRequested)
+        {
+            closeRequested = false;
+            Rebuild();
+            bool over = Ctx.Root.Day.IsOver, on = WardrobeRules.Enabled;
+            var action = room.Draw(Ctx.Save, PendingConfirm == "sleep", on);
+            CabinShopView.Warm(); // 상점을 열 때 물건이 하나씩 튀어나오지 않게 미리 읽어 둔다
+            if (action == CabinRoomAction.Sleep)
+            {
+                // 나들이가 남았으면 두 번 눌러야 잔다.
+                if (over || PendingConfirm == "sleep") { PendingConfirm = null; Sleep(); }
+                else { PendingConfirm = "sleep"; AudioService.PlaySfx(SoundKeys.UiTab); }
+            }
+            else if (action == CabinRoomAction.Wardrobe) OpenWardrobe();
+            else if (action == CabinRoomAction.Shop)
+            {
+                PendingConfirm = null;
+                shopOpen = true;
+                shop.Open();
+                AudioService.PlaySfx(SoundKeys.UiTab);
+            }
+            else if (action == CabinRoomAction.Dex) DexRequested = true;
+            else if (action == CabinRoomAction.Leave) closeRequested = true;
+            else if (Event.current.type == EventType.MouseDown) PendingConfirm = null; // 빈 곳을 누르면 자기 확인을 푼다
+        }
+
+        private void DrawShopScene()
+        {
+            Rebuild();
+            int bought;
+            var back = CabinRoomLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight).Back;
+            if (shop.Draw(back, out bought)) StepBack();
+            else if (bought >= 0) Buy(bought);
         }
 
         private readonly WardrobeSection wardrobe = new WardrobeSection();
@@ -154,11 +213,35 @@ namespace BrambleSong.Village
             dexText = VillageText.Get("village.cabin.dex", "라비 도감 보기");
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             BuildShopTexts(save);
+            BuildSceneTexts(save, left, produce);
             // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
             // 악기를 다 가졌으면 할 일이 없는 안내라 쉰다.
             instrumentsText = VillageRules.OwnsAllInstruments(save) ? null : save.LevelOf(BuildingId.Workshop) <= 0
                 ? VillageText.Get("village.shop.instruments_build", "악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요")
                 : VillageText.Get("village.shop.instruments", "악기는 악기 공방에서 만들어요");
+        }
+
+        private void BuildSceneTexts(SaveData save, int left, int produce)
+        {
+            // 나들이가 남아 있으면 아직 밤이 아니니 날짜만 적는다.
+            room.DayText = left == 0 ? VillageText.Format("cabin.night", "{0}일째 밤", save.Day) : VillageText.Format("cabin.day", "{0}일째", save.Day);
+            room.LeftText = left == 0 ? VillageText.Get("cabin.left_none", "오늘 나들이를 모두 다녀왔어요") : VillageText.Format("cabin.left", "오늘 남은 나들이 {0}번", left);
+            room.SleepText = sleepText;
+            room.ArmedText = VillageText.Get("cabin.sleep_again", "한 번 더 누르면 자요");
+            room.NoteText = left == 0 ? null : NaraeNightRules.Waiting(save)
+                ? VillageText.Get("cabin.sleep_note_narae", "오늘 밤 언덕의 노랫소리를 들을 수 있어요")
+                : VillageText.Format("cabin.sleep_note", "아직 {0}번 더 나갈 수 있어요", left);
+            room.AfterText = VillageText.Get("cabin.after", "자고 나면");
+            room.ProduceText = produce > 0 ? incomeText : VillageText.Get("cabin.no_produce", "내일 들어올 목장 재료가 없어요");
+            room.ProduceIcon = produceIcon;
+            room.EggsText = eggsText;
+            room.WardrobeText = VillageText.Get("wardrobe.title", "옷장");
+            room.ShopText = VillageText.Get("village.tab.shop", "상점");
+            room.DexText = VillageText.Get("action.dex", "라비 도감");
+            room.LeaveText = VillageText.Get("cabin.leave", "나가기");
+            shop.Rebuild(save, save.LevelOf(BuildingId.Workshop) <= 0
+                ? VillageText.Get("shop.note.build", "악기는 마을 빈 터에 악기 공방을 지으면 만들 수 있어요")
+                : instrumentsText);
         }
 
         protected override float ContentHeight(float width)
@@ -249,28 +332,33 @@ namespace BrambleSong.Village
             }
         }
 
-        private static string ItemName(SaveData save, ShopItem item)
+        /// <summary>단계를 뺀 이름.</summary>
+        internal static string PlainName(ShopItem item)
         {
-            string name;
             switch (item)
             {
-                case ShopItem.Boots: name = VillageText.Get("item.soft_boots.name", "부드러운 신발"); break;
-                case ShopItem.Cloak: name = VillageText.Get("item.moss_cloak.name", "이끼 망토"); break;
-                case ShopItem.Bag: name = VillageText.Get("item.bag.name", "채집 가방"); break;
+                case ShopItem.Boots: return VillageText.Get("item.soft_boots.name", "부드러운 신발");
+                case ShopItem.Cloak: return VillageText.Get("item.moss_cloak.name", "이끼 망토");
+                case ShopItem.Bag: return VillageText.Get("item.bag.name", "채집 가방");
                 case ShopItem.TuningFork: return VillageText.Get("item.tuning_fork.name", "소리굽쇠");
                 case ShopItem.MusicStand: return VillageText.Get("item.music_stand.name", "악보 받침");
                 case ShopItem.EchoBell: return VillageText.Get("item.echo_bell.name", "메아리 방울");
                 case ShopItem.Lunchbox: return VillageText.Get("item.lunchbox.name", "도시락");
                 case ShopItem.Snack: return VillageText.Get("item.snack.name", "간식 주머니");
                 case ShopItem.Lamp: return VillageText.Get("item.lamp.name", "반딧불 등");
-                default: return VillageText.Format("item.companion_slot.name", "동료 칸 ({0}/{1})", save.CompanionSlots, ShopRules.MaxCompanionSlots);
+                default: return VillageText.Get("item.companion_slot.name", "동료 칸 늘리기"); // "동료 칸"만 적으면 라비를 파는 것처럼 읽힌다(사용자 지적)
             }
+        }
+
+        private static string ItemName(SaveData save, ShopItem item)
+        {
+            if (GearShopRules.KindOf(item) != ShopKind.Tiered) return PlainName(item);
             // 단계 장비는 지금 단계를 이름 옆에 붙인다.
-            return VillageText.Format("shop.tier", "{0} {1}/{2}단계", name, GearShopRules.TierOf(save, item), GearShopRules.MaxTier);
+            return VillageText.Format("shop.tier", "{0} {1}/{2}단계", PlainName(item), GearShopRules.TierOf(save, item), GearShopRules.MaxTier);
         }
 
         /// <summary>단계 장비는 다음 단계 효과(다 올렸으면 지금 효과)를 숫자로 적는다.</summary>
-        private static string ItemDesc(SaveData save, ShopItem item)
+        internal static string ItemDesc(SaveData save, ShopItem item)
         {
             int tier = System.Math.Min(GearShopRules.TierOf(save, item) + 1, GearShopRules.MaxTier);
             switch (item)
@@ -346,7 +434,9 @@ namespace BrambleSong.Village
             if (result != BuyResult.Bought) return;
             AudioService.PlaySfx(SoundKeys.Coin);
             string name = ItemName(Ctx.Save, item); // 단계 장비는 오른 단계로 알린다
-            Ctx.Toast(VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", name));
+            Ctx.Toast(item == ShopItem.CompanionSlot
+                ? VillageText.Format("shop.toast.slot", "이제 동료를 {0}마리까지 데려갈 수 있어요", Ctx.Save.CompanionSlots)
+                : VillageText.Format("village.toast.bought", "{0}을(를) 샀어요", name));
             PlayJournal.Write("상점", item + " 삼, 남은 멜 " + Ctx.Save.Coins);
             stamp = int.MinValue;
             Ctx.Commit();

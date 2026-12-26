@@ -150,6 +150,7 @@ namespace BrambleSong.Guide
                 hintText = textKey != null ? Loc.Get(textKey) : string.Empty;
                 // 악기 바꾸기 안내는 지금 설정된 키를 글에 넣는다(키를 글에 직접 적지 않는다, 작업 규칙 10번). 바뀔 때만 만든다.
                 if (prompt.TextKey == "tutorial.probe" || prompt.TextKey == "tutorial.call") hintText = string.Format(hintText, KeyFor("SwitchInstrument"));
+                if (prompt.TextKey == "guide.ranch") hintText = string.Format(hintText, KeyFor("Ranch"));
                 if (prompt.TextKey == "guide.workshop_gather" && rootNow != null) hintText = string.Format(hintText, MissingText(rootNow.Save));
                 hintKey = KeyFor(prompt.KeyAction);
             }
@@ -209,6 +210,7 @@ namespace BrambleSong.Guide
                 case "Dex": return GameInput.KeyLabel(GameInput.Dex);
                 case "Party": return GameInput.KeyLabel(GameInput.Party);
                 case "GoHome": return GameInput.KeyLabel(GameInput.GoHome);
+                case "Ranch": return GameInput.KeyLabel(GameInput.Ranch);
                 default: return null;
             }
         }

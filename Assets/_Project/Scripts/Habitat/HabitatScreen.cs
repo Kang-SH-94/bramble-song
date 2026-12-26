@@ -40,7 +40,11 @@ namespace BrambleSong
             };
         }
 
-        private void OnDestroy() { CalmHud.CloseScene(ctrl); } // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+        private void OnDestroy()
+        {
+            CalmHud.CloseScene(ctrl); // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+            playWave.Dispose(); // 코드로 만든 그림은 Unity가 저절로 지우지 않는다
+        }
 
         private void OnGUI()
         {
@@ -94,7 +98,13 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore)
             {
                 lv = ShepherdLevelHud.Draw(TopLeftRight + 6 * s, area.y + 8 * s, s, root.Save);
-                avoid.Reserve(lv.x, lv.y, lv.width, lv.height);
+                avoid.Reserve(lv.x, lv.y, Mathf.Max(lv.xMax, ShepherdLevelHud.GainRight) - lv.x, lv.height);
+                // 레벨 업 판(칸 아래로 4초 내려오는 넓은 판)도 비킬 칸이다: 합주 알림이 이 판을 덮었다(12-26 일지 "화면겹침").
+                if (ShepherdLevelHud.BannerBottom > lv.yMax)
+                {
+                    avoid.Reserve(lv.x, lv.yMax, ShepherdLevelHud.BannerWidth * s, ShepherdLevelHud.BannerBottom - lv.yMax);
+                    lv.height = ShepherdLevelHud.BannerBottom - lv.y; // 돌 가락 칸도 판 아래로 내려온다
+                }
             }
             DrawMusicPlayer(root, area, s);
             DrawAlert(area, s);
@@ -105,17 +115,19 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
+            // 합주 칸·돌 가락 칸은 지금 눌러야 할 키라서 먼저 자리를 잡고, 알림 말풍선이 이 칸을 비킨다(예전엔 나중에 그려 서로 겹쳤다).
+            if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv, avoid);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore)
+            if (!covered) DrawDuet(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.DuetGate == null) // 합주 중에는 부르기가 안 되니 부르기 안내도 쉰다
             {
                 if (ctrl.Call != null) callHud.DrawGuide(ctrl, root, area, s, avoid);
                 else DrawHiddenGuide(root, area, s);
             }
-            if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert) DrawNotices(root, area, s);
+            if (ctrl.Phase != HabitatPhase.Calm && ctrl.Phase != HabitatPhase.BossConcert && ctrl.Phase != HabitatPhase.StormConcert
+                && ctrl.DuetGate == null) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
-            if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv);
-            if (!covered) DrawDuet(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
@@ -415,8 +427,6 @@ namespace BrambleSong
             float y = head.y;
             var c0 = GUI.color;
 
-            float fbW = 0; // 머리 위에 그린 칸의 가장 넓은 너비(알림 말풍선이 비킬 칸을 적는 데 쓴다)
-
             if (phraseAlpha > 0)
             {
                 float cell = 18 * s, gap = 3 * s;
@@ -425,9 +435,9 @@ namespace BrambleSong
                 float songW = song != null ? Hud.TextWidth(song, songStyle) + 12 * s : 0;
                 int n = log.PhraseCount;
                 float w = n * cell + (n - 1) * gap + (song != null ? songW + gap * 2 : 0);
-                fbW = Mathf.Max(fbW, w);
                 float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
                 y -= cell + 4 * s;
+                avoid.Reserve(x, y, w, cell); // 뒤에 그리는 합주 칸·알림 말풍선이 비키게
                 GUI.color = new Color(1, 1, 1, phraseAlpha);
                 var keyStyle = Hud.Style(10, TextAnchor.MiddleCenter, true);
                 for (int i = 0; i < n; i++)
@@ -463,11 +473,12 @@ namespace BrambleSong
                 if (a <= 0) continue;
                 float tw = Hud.TextWidth(line.Text, lineStyle);
                 float w = Mathf.Min(tw + tag + 16 * s, area.width - 8 * s);
-                fbW = Mathf.Max(fbW, w);
                 y -= lh + 3 * s;
                 if (y < area.y) break; // 화면 위로 넘치면 그리지 않는다(다른 칸과 겹치지 않게)
                 float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
+                y = Mathf.Round(avoid.PlaceY(x, y, w, lh, area.y + 4 * s, 2 * s)); // 위쪽 돌 가락 칸 등을 덮지 않게
                 var r = new Rect(x, y, w, lh);
+                avoid.Reserve(r.x, r.y, r.width, r.height);
                 GUI.color = new Color(1, 1, 1, a);
                 Hud.PlainBox(r, 0.82f);
                 var col = line.Outcome == PlayVerdict.Success ? UiSkin.Good : line.Outcome == PlayVerdict.Fail ? UiSkin.Warn : UiSkin.Dim;
@@ -478,7 +489,6 @@ namespace BrambleSong
                 lineStyle.normal.textColor = tc;
             }
             GUI.color = c0;
-            if (fbW > 0 && y < head.y) avoid.Reserve(head.x - fbW / 2, y, fbW, head.y - y);
         }
 
         /// <summary>
@@ -530,6 +540,7 @@ namespace BrambleSong
                 var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                     Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
                 r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+                avoid.Reserve(r.x, r.y, r.width, r.height); // 뒤에 그리는 알림 말풍선이 이정표 이름을 덮지 않게(12-26 일지)
                 Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
@@ -569,6 +580,7 @@ namespace BrambleSong
             var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
                 Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
             r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+            avoid.Reserve(r.x, r.y, r.width, r.height);
             Hud.PlainBox(r, 0.8f);
             Hud.Label(r, poleLabel, st);
         }
@@ -676,6 +688,13 @@ namespace BrambleSong
                 var head = root.View.WorldToGui(headAt);
                 var feet = root.View.WorldToGui(ctrl.Player.transform.position);
                 avoid.Reserve(feet.x - 10 * s, head.y + 3 * s, 20 * s, feet.y - head.y - 3 * s);
+                if (ctrl.Sound != null && ctrl.Sound.Raised)
+                {
+                    // 악기를 들면 발밑의 가락 키도 비킬 칸이다(알림이 누를 키를 가렸다).
+                    float half = PlayKeyFanRules.KeySize / 2 + 2;
+                    avoid.Reserve(feet.x - (PlayKeyFanRules.RadiusX + half) * s, feet.y - half * s,
+                        2 * (PlayKeyFanRules.RadiusX + half) * s, (PlayKeyFanRules.RadiusY + 2 * half) * s);
+                }
             }
             var log = ctrl.Notices;
             float now = ctrl.Elapsed;
@@ -704,7 +723,11 @@ namespace BrambleSong
                     float under = root.View.WorldToGui(new Vector3(at.x, at.y - NoticeObjectHeight, 0)).y + tail + 2 * s;
                     if (ry < under) ry = Mathf.Max(ry, avoid.PlaceY(spot.X, under, bw, bh, under, 2 * s));
                 }
-                var r = new Rect(Mathf.Round(spot.X), Mathf.Round(ry), bw, bh);
+                // 위아래로만 비키면 화면 아래 키 띠 밑까지 밀려 나갔다(12-26 일지). 화면 밖이면 옆 빈자리까지 찾는다.
+                float rx = spot.X;
+                if (!avoid.PlaceInside(ref rx, ref ry, bw, bh, area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s, 2 * s)) continue;
+                var r = new Rect(Mathf.Round(rx), Mathf.Round(ry), bw, bh);
+                below = r.y > p.y;
                 // 먼저 그린 말풍선 자리를 적는다: 같은 자리 근처 알림끼리 겹쳐 쌓이지 않고 위·아래로 비킨다(꼬리 칸 포함).
                 avoid.Reserve(r.x, r.y - tail, r.width, r.height + 2 * tail);
                 GUI.color = new Color(1, 1, 1, a);
@@ -805,37 +828,70 @@ namespace BrambleSong
             return songChipText;
         }
 
-        /// <summary>동료와 합주: 막힌 자리 위에 동료가 부른 두 토막(키 이름)과 대답한 수를 그린다.</summary>
-        private void DrawDuet(GameRoot root, float s)
+        /// <summary>
+        /// 동료와 합주: 막힌 자리 위의 칸 하나에 할 일(제목), 누를 키, 맞힌 수, 틀린 칸을 모두 보여 준다. 다른 말풍선·결과 줄은 띄우지 않는다.
+        /// 초록 = 맞힘, 빨강 = 틀림(누른 키), 금빛 칸 = 동료가 지금 부르는 가락, 금빛 테 = 다음에 누를 키.
+        /// </summary>
+        private void DrawDuet(GameRoot root, Rect area, float s)
         {
             var g = ctrl.DuetGate;
             if (g == null || ctrl.DuetCall == null) return;
             var p = root.View.WorldToGui(new Vector3(g.Pos.x, g.Pos.y + 2.4f, 0));
             int n = ctrl.DuetCall.Length;
-            float cell = 26 * s, gap = 4 * s;
-            float w = cell * n + gap * (n - 1);
-            var box = new Rect(p.x - w / 2 - 6 * s, p.y - cell - 12 * s, w + 12 * s, cell + 12 * s);
-            Hud.Box(box, 0.75f);
-            bool listening = ctrl.Elapsed < ctrl.DuetListenUntil;
+            bool wrong = ctrl.DuetWrongIndex >= 0;
+            string title = wrong ? Hud.Text("gate.duet.restart", "가락이 달라요. 처음부터 눌러요") : ctrl.DuetTitle;
+            var titleStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
+            float cell = 26 * s, gap = 6 * s, pad = 6 * s, head = 18 * s;
+            float cellsW = cell * n + gap * (n - 1);
+            float w = Mathf.Max(cellsW, Hud.TextWidth(title, titleStyle) + 8 * s) + pad * 2, h = pad + head + cell + pad;
+            float bx = Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s), by = Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - 34 * s - h);
+            avoid.PlaceInside(ref bx, ref by, w, h, area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s, 2 * s);
+            var box = new Rect(Mathf.Round(bx), Mathf.Round(by), w, h);
+            avoid.Reserve(box.x, box.y, box.width, box.height);
+            Hud.Box(box, 0.85f);
+            Hud.Label(new Rect(box.x, box.y + pad - 2 * s, box.width, head), title, titleStyle);
+            float x0 = box.x + (box.width - cellsW) / 2;
+            int singing = ctrl.DuetSinging;
+            var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
+            var tc = st.normal.textColor;
             for (int i = 0; i < n; i++)
             {
-                var r = new Rect(box.x + 6 * s + i * (cell + gap), box.y + 6 * s, cell, cell);
-                var c = i < ctrl.DuetAnswered ? new Color(0.62f, 0.86f, 0.78f) : listening ? new Color(0.95f, 0.85f, 0.5f) : new Color(0.3f, 0.29f, 0.32f);
+                var r = new Rect(x0 + i * (cell + gap), box.y + pad + head, cell, cell);
+                bool bad = wrong && i == ctrl.DuetWrongIndex;
+                var c = i < ctrl.DuetAnswered ? HabitatEvents.StoneCellGood : bad ? HabitatEvents.StoneCellWrong
+                    : i == singing ? HabitatEvents.StoneCellSinging : HabitatEvents.StoneCellWaiting;
+                if (i == ctrl.DuetAnswered) Hud.Fill(new Rect(r.x - 2 * s, r.y - 2 * s, r.width + 4 * s, r.height + 4 * s), UiSkin.Accent);
                 Hud.Fill(r, c);
-                // 밝은 칸(금빛·초록) 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
-                var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
-                var tc = st.normal.textColor;
-                st.normal.textColor = c.grayscale > 0.45f ? HabitatEvents.StoneKeyDark : UiSkin.TextOnDark; // 기본 글씨는 어두워서 어두운 칸에서는 안 보인다
+                // 밝은 칸 위에는 어두운 글씨, 어두운 칸 위에는 흰 글씨(노란 바탕 흰 글씨가 안 보인다는 지적).
+                st.normal.textColor = c.grayscale > 0.45f ? HabitatEvents.StoneKeyDark : UiSkin.TextOnDark;
                 Hud.Label(r, HabitatEvents.PhraseKeyLabel(ctrl.DuetCall[i]), st);
-                st.normal.textColor = tc;
             }
+            st.normal.textColor = tc;
         }
 
         /// <summary>범위 원 점 색: 금빛. 반투명이면 금빛 섞인 잔디에 묻혀서 거의 불투명하게 둔다.</summary>
         private static readonly Color RingDot = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.95f);
 
+        private readonly PlayWave playWave = new PlayWave();
+
+        /// <summary>물결 스위치를 껐을 때의 옛 범위 표시(점선 원).</summary>
+        private void DrawRangeDots(Rect area, Vector2 c, float rr, float bottom, float s)
+        {
+            float dot = Mathf.Max(2, Mathf.Round(2f * s));
+            int dots = PlayKeyFanRules.RingDotsFor(rr / s);
+            for (int k = 0; k < dots; k++)
+            {
+                PlayKeyFanRules.RingDir(k, dots, out var ux, out var uy);
+                float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
+                if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
+                // 어두운 테 + 밝은 점: 밝은 잔디에서도 밤에도 보인다(인식 범위 원과 같은 방식).
+                UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
+                UiSkin.Fill(new Rect(x, y, dot, dot), RingDot);
+            }
+        }
+
         /// <summary>
-        /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 점선 원으로 보여 준다.
+        /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 퍼지는 물결로 보여 준다.
         /// 왜: 아래 키 띠만 있으면 연주할 때 눈이 캐릭터에서 멀어졌다(사용자 지적). 아래 키 띠는 이름과 함께 그대로 둔다.
         /// 원은 실제 판정(Vector2.Distance ≤ HearRange)과 같은 둥근 원이다. 납작하게 그리면 범위를 잘못 읽는다.
         /// </summary>
@@ -850,18 +906,13 @@ namespace BrambleSong
 
             if (Event.current.type == EventType.Repaint)
             {
-                float rr = root.View.WorldToGui(feet + new Vector3(phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange, 0, 0)).x - c.x;
-                float dot = Mathf.Max(2, Mathf.Round(2f * s));
-                int dots = PlayKeyFanRules.RingDotsFor(rr / s);
-                for (int k = 0; k < dots; k++)
-                {
-                    PlayKeyFanRules.RingDir(k, dots, out var ux, out var uy);
-                    float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
-                    if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
-                    // 어두운 테 + 밝은 점: 밝은 잔디에서도 밤에도 보인다(인식 범위 원과 같은 방식).
-                    UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
-                    UiSkin.Fill(new Rect(x, y, dot, dot), RingDot);
-                }
+                float range = phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange;
+                // 지나가는 무리는 덤불보다 멀리서도 듣는다. 물결도 그만큼 퍼져야 "닿지 않는데 멈췄다"로 보이지 않는다.
+                if (phrases && ctrl.Events != null && ctrl.Events.LurableHerdDistance(feet) <= HabitatEventRules.LureRange) range = Mathf.Max(range, (float)HabitatEventRules.LureRange);
+                float rr = root.View.WorldToGui(feet + new Vector3(range, 0, 0)).x - c.x;
+                bool sounding = phrases ? ctrl.Sound.PhraseSounding : ctrl.Call != null && ctrl.Call.Blowing;
+                if (PlayWaveRules.Enabled) playWave.Draw(area, bottom, c, rr, sounding, ctrl.Elapsed);
+                else DrawRangeDots(area, c, rr, bottom, s);
             }
 
             if (!phrases)

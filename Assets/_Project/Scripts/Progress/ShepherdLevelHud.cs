@@ -17,12 +17,18 @@ namespace BrambleSong
     {
         public const float Width = 196f;
         public const float Height = 28f;
+        /// <summary>레벨 업 판 너비(설계 픽셀).</summary>
+        public const float BannerWidth = 236f;
         private const float FlySeconds = 0.6f, FillSeconds = 1.0f, GainSeconds = 2.4f, BannerSeconds = 4f;
         private const int Orbs = 5;
 
         /// <summary>레벨 업 판의 아래 끝(화면 y). 안 떠 있으면 0. 그 아래 칸(다음 목표)이 비키는 데 쓴다.</summary>
         [NoAutoStaticsCleanup]
         public static float BannerBottom { get; private set; }
+
+        /// <summary>칸 오른쪽 바깥에 뜨는 "+40"의 오른쪽 끝(화면 x). 안 떠 있으면 0. 알림 말풍선이 비키는 데 쓴다.</summary>
+        [NoAutoStaticsCleanup]
+        public static float GainRight { get; private set; }
 
         // 빠른 Play(도메인 다시 읽기 끔): 아래 값은 ResetStatics가 Play마다 되돌린다.
         [NoAutoStaticsCleanup] private static SaveData forSave;
@@ -47,6 +53,7 @@ namespace BrambleSong
             hasSource = false;
             bannerStart = -1f;
             BannerBottom = 0;
+            GainRight = 0;
             bannerTitle = bannerBody = gainText = levelText = null;
             levelTextFor = -1;
             levelTextLang = (Language)(-1);
@@ -200,12 +207,14 @@ namespace BrambleSong
         /// <summary>얻은 수 "+40"을 막대 오른쪽 바깥에 잠깐 보인다.</summary>
         private static void DrawGain(Rect chip, float s, float now)
         {
+            GainRight = 0;
             if (animStart < 0 || gainText == null) return;
             float t = now - animStart - FlySeconds * 0.8f;
             if (t < 0 || t > GainSeconds) return;
             var col = UiSkin.GoodOnDark; // 칸 밖 세계 위에 뜨는 글
             col.a = t < GainSeconds - 0.5f ? 1f : (GainSeconds - t) / 0.5f;
             var r = new Rect(chip.xMax + 4 * s, chip.y, 48 * s, chip.height);
+            GainRight = r.xMax;
             HudZones.Mark(r);
             UiSkin.Label(r, gainText, Hud.Style(11, TextAnchor.MiddleLeft, true), col);
         }
@@ -230,7 +239,7 @@ namespace BrambleSong
             }
             float p = Mathf.Clamp01(t / 0.35f);
             p = 1f - (1f - p) * (1f - p) * (1f - p);
-            float w = 236 * s;
+            float w = BannerWidth * s;
             var titleStyle = Hud.Style(11, TextAnchor.UpperLeft, true);
             var bodyStyle = Hud.Style(11);
             float bodyH = bannerBody != null ? Mathf.Max(16 * s, Hud.TextHeight(bannerBody, bodyStyle, w - 44 * s)) : 0f;
