@@ -54,10 +54,11 @@ options.window_mode	화면 모드	Display Mode	表示モード	显示模式
 options.window_mode.fullscreen	전체 화면	Fullscreen	フルスクリーン	全屏
 options.window_mode.borderless	테두리 없는 창	Borderless	ボーダーレス	无边框窗口
 options.window_mode.windowed	창 모드	Windowed	ウィンドウ	窗口
-options.frame_limit	프레임 제한	Frame Limit	フレームレート上限	帧率上限
+options.frame_limit	프레임	Frame Rate	フレームレート	帧率
 options.frame_limit.value	{0} fps	{0} fps	{0} fps	{0} fps
-options.vsync	수직동기화	V-Sync	垂直同期	垂直同步
-options.vsync_note	수직동기화가 켜져 있으면 화면 주사율에 맞춰져 프레임 제한은 쓰이지 않아요	With V-Sync on, the frame rate follows your monitor and the frame limit is not used	垂直同期がオンのときはモニターに合わせるため、上限は使われません	开启垂直同步时帧率跟随显示器，帧率上限不生效
+options.frame_limit.monitor	모니터에 맞춤	Match Monitor	モニターに合わせる	跟随显示器
+options.frame_limit.unlimited	제한 없음	Unlimited	無制限	无限制
+options.frame_limit.note	잘 모르겠으면 모니터에 맞춤이 좋아요. 프레임이 높을수록 컴퓨터가 더 뜨거워져요	Match Monitor is best if unsure. Higher frame rates make your PC run hotter	迷ったら「モニターに合わせる」がおすすめ。高いほどPCが熱くなります	不确定时建议选择跟随显示器。帧率越高，电脑发热越多
 options.on	켜짐	On	オン	开
 options.off	꺼짐	Off	オフ	关
 options.volume.master	전체 음량	Master Volume	全体音量	总音量

@@ -439,7 +439,7 @@ namespace BrambleSong.Village
                 {
                     // 중간부터 튼 곡은 갈래가 시작한 뒤부터 잰다: 예약만 된 동안에는 위치가 시작 자리에 서 있어 시계를 잘못 당긴다.
                     bool started = soundNow - startClock >= soundFrom + BandMusicSync.WarmUp;
-                    double move = started ? musicSync.Measure(soundNow - startClock, clipSec) : 0;
+                    double move = started ? musicSync.Measure(CalmSound.SoundBlockNow - startClock, clipSec) : 0;
                     if (move != 0) { startClock -= move; timingLog.MusicSyncMs += move * 1000; }
                 }
             }

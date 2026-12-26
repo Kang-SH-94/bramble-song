@@ -182,8 +182,9 @@ namespace BrambleSong.Logic
             m.Age += dt;
             m.X += m.VX * dt;
             m.Y += m.VY * dt;
-            if (flow == StoryFilmFlow.Ribbon) m.Y += (float)Math.Sin(m.Age * 1.6f + m.Phase) * 0.0011f;
-            else if (flow == StoryFilmFlow.Fall || flow == StoryFilmFlow.Rise) m.X += (float)Math.Sin(m.Age * 2f + m.Phase) * 0.0005f;
+            float frames = dt * FrameDamp.BaseFps; // 60프레임에서 본 흔들림 크기를 어느 프레임에서나 지킨다
+            if (flow == StoryFilmFlow.Ribbon) m.Y += (float)Math.Sin(m.Age * 1.6f + m.Phase) * 0.0011f * frames;
+            else if (flow == StoryFilmFlow.Fall || flow == StoryFilmFlow.Rise) m.X += (float)Math.Sin(m.Age * 2f + m.Phase) * 0.0005f * frames;
         }
 
         /// <summary>음표 진하기: 천천히 나타났다 수명 끝에 사라진다. 흩어지는 음표는 더 흐리다(노래를 잃는 장면).</summary>
