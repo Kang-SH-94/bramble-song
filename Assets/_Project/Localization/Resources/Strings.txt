@@ -1906,8 +1906,8 @@ shop.section.gear	장비: 단계를 올려요	Gear: upgrade by tier	装備：段
 shop.section.tool	연주 도구: 한 번 사면 계속	Music tools: buy once, keep forever	演奏道具：一度買えばずっと	演奏道具：买一次永久使用
 shop.section.daily	하루 쓰는 물건: 오늘만	Daily goods: today only	一日用品：今日だけ	当日用品：仅限今天
 shop.section.slot	동료	Companions	仲間	同伴
-cabin.day	{0}일째	Day {0}	{0}日目	第{0}天
-cabin.night	{0}일째 밤	Night {0}	{0}日目の夜	第{0}天夜晚
+cabin.day_time	{0}일째 {1}	Day {0}, {1}	{0}日目の{1}	第{0}天{1}
+cabin.now	지금	Now	今	现在
 cabin.left	오늘 남은 나들이 {0}번	Outings left today: {0}	今日のお出かけ残り{0}回	今天还能出门{0}次
 cabin.left_none	오늘 나들이를 모두 다녀왔어요	All outings done for today	今日のお出かけは全部終わりました	今天的外出都完成了
 cabin.sleep_again	한 번 더 누르면 자요	Press again to sleep	もう一度押すと寝ます	再按一次就睡觉

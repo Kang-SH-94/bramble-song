@@ -51,6 +51,12 @@ namespace BrambleSong.Art
         /// <summary>하늘 띠 연출이 화면에 떠 있는 중인지. 화면은 이 동안 위쪽 알림을 미뤄 띠와 겹치지 않게 한다.</summary>
         public bool TransitionPlaying { get { return transitionView != null && transitionView.enabled; } }
 
+        /// <summary>하늘 띠를 바로 끝낸다. 화면 전체를 쓰는 창(오두막 등)을 띠가 도는 사이에 열면 띠가 창의 글을 덮는다.</summary>
+        public void HideTransition()
+        {
+            if (TransitionPlaying) transitionView.enabled = false;
+        }
+
         public void SetTarget(TimeSlot time, Weather weather, HabitatId habitat, bool instant)
         {
             from = Current();

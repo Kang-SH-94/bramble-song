@@ -1137,6 +1137,7 @@ namespace BrambleSong.Village
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
             bool fullPanel = openPanel != null && openPanel.FullScreen;
+            if (fullPanel && ambientLight != null) ambientLight.HideTransition();
             if (!fullPanel || root.FocusPaused) DrawHud(view, s); // 화면 전체를 쓰는 창(무대) 아래에서는 HUD가 쉰다
             // 멈춘 동안(일시정지 메뉴, 포커스 잃음)에는 창 버튼이 눌리지 않게 위 줄만 그린다.
             if (root.FocusPaused) return;

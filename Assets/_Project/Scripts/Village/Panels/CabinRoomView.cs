@@ -12,14 +12,24 @@ namespace BrambleSong.Village
 
     public sealed class CabinRoomView
     {
-        public const string BackPath = "Cabin/moon";
+        // 배경은 지금 시간대를 따른다(낮에 들어가도 달밤이라 이상하다는 지적). 네 장 모두 해·달이 같은 자리라 글과 단추 자리는 그대로다.
+        private static readonly string[] BackPaths = { "Cabin/sky_morning", "Cabin/sky_day", "Cabin/sky_evening", "Cabin/moon" };
+        // 그림을 읽는 첫 프레임에 까는 하늘 색
+        private static readonly Color[] SkyColors = { new Color32(190, 222, 236, 255), new Color32(172, 214, 240, 255), new Color32(214, 150, 142, 255), UiSkin.MoonSky };
+        // 해·달 위에 쓰는 글 색
+        private static readonly Color[] InkColors = { new Color32(74, 66, 92, 255), new Color32(52, 74, 104, 255), new Color32(92, 46, 58, 255), UiSkin.MoonInk };
+        // 목동 일러스트에 얹는 빛
+        private static readonly Color[] StandTints = { new Color(1f, 0.99f, 0.97f, 1f), Color.white, new Color(1f, 0.93f, 0.88f, 1f), new Color(0.88f, 0.9f, 0.98f, 1f) };
+
+        /// <summary>지금 시간대. CabinPanel이 정한다.</summary>
+        public TimeSlot Slot;
         private const string EggIcon = "Cabin/icon_egg";
 
         // 글은 CabinPanel이 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         public string DayText, LeftText, SleepText, ArmedText, NoteText, AfterText, ProduceText, ProduceIcon, EggsText, WardrobeText, ShopText, DexText, LeaveText;
 
         // 시간 보내기(CabinRestRules). RestStates가 null이면 칸을 그리지 않는다(기능 스위치).
-        public string RestTitle, RestNowText, RestAskText, RestSkipText;
+        public string RestTitle, RestNowText, NowTag, RestAskText, RestSkipText;
         public RestChoice[] RestStates;
         public readonly string[] RestNames = new string[CabinRestRules.SlotCount];
         /// <summary>Rest를 돌려줄 때 누른 시간대.</summary>
@@ -34,11 +44,12 @@ namespace BrambleSong.Village
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             if (layout == null || layoutW != w || layoutH != h) layout = CabinRoomLayout.For(layoutW = w, layoutH = h);
             var l = layout;
-            DrawBack(l.Back, 1f);
+            DrawBack(l.Back, 1f, Slot);
+            var ink = InkColors[(int)Slot];
             DrawStand(l, save);
 
-            GladeGui.Big(l.Day, DayText, 44, UiSkin.MoonInk, TextAnchor.MiddleCenter);
-            GladeGui.Big(l.Left, LeftText, 16, UiSkin.MoonInk, TextAnchor.MiddleCenter);
+            GladeGui.Big(l.Day, DayText, 44, ink, TextAnchor.MiddleCenter);
+            GladeGui.Big(l.Left, LeftText, 16, ink, TextAnchor.MiddleCenter);
 
             if (armed) ResultFx.Glow(MenuDraw.ToScreen(new UiRect(l.Sleep.X - 50, l.Sleep.Y - 40, l.Sleep.W + 100, l.Sleep.H + 80)), UiSkin.RoleGold, 1.6f);
             IconButton(l.Sleep, armed ? ArmedText : SleepText, armed ? null : "Cabin/icon_moon", 24, UiPart.ButtonGo, 22);
@@ -63,12 +74,13 @@ namespace BrambleSong.Village
 
         // ---------- 상점 화면과 같이 쓰는 그리기 ----------
 
-        /// <summary>달밤 배경. 그림을 읽는 첫 프레임에는 밤하늘 색만 깐다(마을이 비쳐 번쩍이지 않게).</summary>
-        internal static void DrawBack(UiRect at, float bright)
+        /// <summary>시간대 배경. 그림을 읽는 첫 프레임에는 하늘 색만 깐다(마을이 비쳐 번쩍이지 않게).</summary>
+        internal static void DrawBack(UiRect at, float bright, TimeSlot slot)
         {
-            MenuDraw.Backdrop(UiSkin.MoonSky);
+            var sky = SkyColors[(int)slot];
+            MenuDraw.Backdrop(new Color(sky.r * bright, sky.g * bright, sky.b * bright, 1f));
             HudZones.NewLayer(); // 배경 위는 새 겹이라 아래 깔린 마을 화면과 겹침을 따지지 않는다
-            PictureCache.DrawCover(MenuDraw.ToScreen(at), PictureCache.Get(BackPath), new Color(bright, bright, bright, 1f));
+            PictureCache.DrawCover(MenuDraw.ToScreen(at), PictureCache.Get(BackPaths[(int)slot]), new Color(bright, bright, bright, 1f));
         }
 
         /// <summary>오른쪽 아래 "Esc 나가기" 쪽지. 눌러도 된다.</summary>
@@ -106,11 +118,10 @@ namespace BrambleSong.Village
         internal static bool Pressed(UiRect r) { return GUI.Button(MenuDraw.ToScreen(r), GUIContent.none, GUIStyle.none); }
 
         private static readonly Color Glow = new Color(1f, 1f, 1f, 0.12f);
-        private static readonly Color NightTint = new Color(0.88f, 0.9f, 0.98f, 1f); // 달빛 아래라 조금 어둡고 푸르게
 
         // ---------- 이 화면만의 그리기 ----------
 
-        private static void DrawStand(CabinRoomLayout l, SaveData save)
+        private void DrawStand(CabinRoomLayout l, SaveData save)
         {
             bool setsOn = OutfitSetRules.Enabled && NewArtRules.ShepherdEnabled;
             var tex = OutfitIllust.Get(ShepherdArt.Base == ShepherdLookRules.FemaleBase, setsOn ? (int)OutfitSetRules.Worn(save) : 0);
@@ -118,9 +129,11 @@ namespace BrambleSong.Village
             float s = MenuDraw.Scale;
             var foot = MenuDraw.ToScreen(new UiRect(l.StandX, l.StandFoot, 1, 1));
             float hh = l.StandH * s, ww = hh * tex.width / tex.height;
-            UiSkin.FootShadow(new Vector2(foot.x, foot.y - 3 * s), l.StandH * 0.3f * s);
+            // 밝은 낮 배경에서는 공용 발밑 그림자(FootShadow)의 겹친 테가 띠처럼 드러나, 가장자리가 옅어지는 그림자를 쓴다
+            float sw = l.StandH * 0.42f * s;
+            ResultFx.Glow(new Rect(foot.x - sw / 2, foot.y - 16 * s, sw, 26 * s), UiSkin.Text, 2.2f);
             var old = GUI.color;
-            GUI.color = NightTint;
+            GUI.color = StandTints[(int)Slot];
             GUI.DrawTexture(new Rect(Mathf.Round(foot.x - ww / 2), Mathf.Round(foot.y - hh), Mathf.Round(ww), Mathf.Round(hh)), tex);
             GUI.color = old;
         }
@@ -157,7 +170,7 @@ namespace BrambleSong.Village
             GladeGui.Fit(new UiRect(n.X + 12, n.Y + 23, n.W - 24, 18), RestSkipText, UiSkin.Dim);
         }
 
-        private static void TimeChip(UiRect r, string label, string icon, RestChoice state, bool armed)
+        private void TimeChip(UiRect r, string label, string icon, RestChoice state, bool armed)
         {
             if (Event.current.type != EventType.Repaint) return;
             bool ahead = state == RestChoice.Ahead, now = state == RestChoice.Now;
@@ -165,7 +178,10 @@ namespace BrambleSong.Village
             var look = armed ? UiPart.ButtonGo : now ? UiPart.ButtonOn : !ahead ? UiPart.ButtonLock : sr.Contains(Event.current.mousePosition) ? UiPart.ButtonHover : UiPart.Button;
             // 테를 얇게 그린다: 좁은 단추에서 양 끝 못 장식이 가운데에서 맞닿으면 세로 이음매가 보인다
             if (!UiParts.Draw(look, sr, MenuDraw.Scale, 0.6f)) StageGui.Card(sr, armed ? UiSkin.RoleGo : now ? UiSkin.RoleGold : ahead ? UiSkin.Wood : UiSkin.RoleLock, UiSkin.WoodDark);
-            PictureCache.DrawFit(MenuDraw.ToScreen(new UiRect(r.X + (r.W - 20) / 2, r.Y + 4, 20, 20)), PictureCache.Get(icon), ahead || now ? Color.white : PastIcon);
+            // 지금 칸은 색만으로는 뜻을 알기 어려워 그림 옆에 "지금"을 적는다
+            int ix = now ? r.X + 11 : r.X + (r.W - 20) / 2;
+            if (now) GladeGui.Big(new UiRect(ix + 22, r.Y + 5, r.Right - 6 - ix - 22, 18), NowTag, 12, UiSkin.Accent);
+            PictureCache.DrawFit(MenuDraw.ToScreen(new UiRect(ix, r.Y + 4, 20, 20)), PictureCache.Get(icon), ahead || now ? Color.white : PastIcon);
             GladeGui.Big(new UiRect(r.X + 6, r.Y + 23, r.W - 12, 18), label, 14, now ? UiSkin.Text : ahead ? UiSkin.TextOnDark : UiSkin.RoleLockText, TextAnchor.MiddleCenter);
         }
 

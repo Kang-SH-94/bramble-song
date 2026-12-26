@@ -89,13 +89,13 @@ namespace BrambleSong.Village
         }
 
         /// <summary>그리고 누름을 받는다. 산 물건 번호를 bought에(없으면 -1), "오두막으로"를 눌렀으면 true.</summary>
-        public bool Draw(UiRect back, out int bought)
+        public bool Draw(UiRect back, TimeSlot slot, out int bought)
         {
             bought = -1;
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             if (layout == null || layoutW != w || layoutH != h) layout = CabinShopLayout.For(layoutW = w, layoutH = h);
             var l = layout;
-            CabinRoomView.DrawBack(back, BackBright);
+            CabinRoomView.DrawBack(back, BackBright, slot);
             DrawCabinet(l);
             for (int i = 0; i < Count; i++) DrawItem(l, i);
             GladeGui.Sign(l.SignX, l.SignY, title);

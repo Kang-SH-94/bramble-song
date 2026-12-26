@@ -214,7 +214,7 @@ namespace BrambleSong.Village
             Rebuild();
             int bought;
             var back = CabinRoomLayout.For(MenuDraw.LogicalWidth, MenuDraw.LogicalHeight).Back;
-            if (shop.Draw(back, out bought)) StepBack();
+            if (shop.Draw(back, room.Slot, out bought)) StepBack();
             else if (bought >= 0) Buy(bought);
         }
 
@@ -297,8 +297,10 @@ namespace BrambleSong.Village
 
         private void BuildSceneTexts(SaveData save, int left, int produce)
         {
-            // 나들이가 남아 있으면 아직 밤이 아니니 날짜만 적는다.
-            room.DayText = left == 0 ? VillageText.Format("cabin.night", "{0}일째 밤", save.Day) : VillageText.Format("cabin.day", "{0}일째", save.Day);
+            // 날짜 옆에 지금 시간대를 적고 배경도 거기에 맞춘다(저녁인지 낮인지 알 수 없다는 지적).
+            room.Slot = AmbientLightRules.VillageSlot(Ctx.Root.Day.NextSlot);
+            room.DayText = VillageText.Format("cabin.day_time", "{0}일째 {1}", save.Day, HintText.TimeName(room.Slot));
+            room.NowTag = VillageText.Get("cabin.now", "지금");
             room.LeftText = left == 0 ? VillageText.Get("cabin.left_none", "오늘 나들이를 모두 다녀왔어요") : VillageText.Format("cabin.left", "오늘 남은 나들이 {0}번", left);
             room.SleepText = sleepText;
             room.ArmedText = VillageText.Get("cabin.sleep_again", "한 번 더 누르면 자요");
