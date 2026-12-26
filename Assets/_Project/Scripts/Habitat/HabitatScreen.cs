@@ -106,6 +106,7 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.Events != null) ctrl.Events.DrawHerd(ctrl, root, s, avoid);
             if (ctrl.Phase == HabitatPhase.Explore)
             {
                 if (ctrl.Call != null) callHud.DrawGuide(ctrl, root, area, s, avoid);
@@ -874,6 +875,7 @@ namespace BrambleSong
             var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
             var kinds = GestureCalmHud.KindColors;
             bool fireflies = ctrl.Events != null && ctrl.Events.FireflyNear(feet);
+            bool herd = ctrl.Events != null && ctrl.Events.HerdListening(feet);
             for (int i = 0; i < count; i++)
             {
                 PlayKeyFanRules.KeyCenter(i, count, out var dx, out var dy);
@@ -885,10 +887,12 @@ namespace BrambleSong
                 bool justPlayed = ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.25f;
                 UiSkin.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), justPlayed || hover ? UiSkin.Accent : UiSkin.Outline);
                 // 반딧불에게 이미 들려준 가락은 칸을 회색으로 가라앉혀, 색이 남은 키만 누르면 되게 한다.
-                bool heard = fireflies && ctrl.Events.FireflyHeard(kind);
+                // 무리도 같다: 이미 들려준 가락은 하트가 안 차니 가라앉히고, 좋아하는 가락을 찾았으면 그 키는 밝게 두고 금빛 표시를 단다.
+                bool herdFavorite = herd && ctrl.Events.HerdFavoriteFound(kind);
+                bool heard = fireflies && ctrl.Events.FireflyHeard(kind) || herd && !herdFavorite && ctrl.Events.HerdHeard(kind);
                 UiSkin.Fill(r, heard ? UiSkin.KeyShade : i < kinds.Length ? kinds[i] : UiSkin.NoteFill);
                 UiSkin.Fill(new Rect(r.x, r.yMax - 2 * s, r.width, 2 * s), UiSkin.KeyShade); // 키 판처럼 아래 두께
-                if (ctrl.BushFavoriteKnown && kind == ctrl.BushFavorite)
+                if (herdFavorite || !herd && ctrl.BushFavoriteKnown && kind == ctrl.BushFavorite)
                 {
                     // 오늘 덤불이 좋아하는 가락을 알아냈으면 그 키 위에 금빛 표시(사용자: 알아낸 가락은 표시해 달라).
                     float m = 5 * s;

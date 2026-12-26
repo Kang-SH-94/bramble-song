@@ -148,6 +148,20 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HerdNeedsDifferentPhrasesAndFourAlwaysFillTheHearts()
+        {
+            for (int fav = 0; fav < 4; fav++)
+            {
+                var plan = new HabitatEventPlan { HerdFavorite = (PhraseKind)fav };
+                int all = 0;
+                for (int k = 0; k < 4; k++) all += HabitatEventRules.HerdGain(plan, (PhraseKind)k, false);
+                Assert.GreaterOrEqual(all, HabitatEventRules.LureNeeded, "네 가락을 하나씩 들려주면 꼭 찬다");
+                Assert.AreEqual(0, HabitatEventRules.HerdGain(plan, (PhraseKind)((fav + 1) % 4), true), "같은 가락만 되풀이해서는 안 찬다");
+                Assert.AreEqual(2, HabitatEventRules.HerdGain(plan, (PhraseKind)fav, true), "좋아하는 가락은 되풀이해도 찬다");
+            }
+        }
+
+        [Test]
         public void EchoMatchesOnlyInOrder()
         {
             var phrase = new[] { PhraseKind.Fall, PhraseKind.Trill, PhraseKind.Swell };

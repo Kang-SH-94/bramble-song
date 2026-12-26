@@ -1034,8 +1034,7 @@ event.stone.done	돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나�
 event.stone.hud_listen	노래하는 돌: 잘 들어요	Singing stone: listen	歌う石：よく聴いて	唱歌的石头：仔细听
 event.stone.hud_echo	노래하는 돌: 따라 불러요	Singing stone: your turn	歌う石：まねして奏でよう	唱歌的石头：跟着演奏
 event.stone.hud_wrong	틀렸어요! 돌이 다시 불러 줘요	Wrong! The stone sings it again	違います！石がもう一度歌います	错了！石头再唱一遍
-event.herd.appear	{0} 무리가 지나가요. 살금살금 다가가 가락으로 꾀어요	A herd of {0} is passing. Sneak up and lure them with a tune.	{0}の群れが通ります。そっと近づいて調べで誘おう	一群{0}经过。悄悄靠近用旋律引诱
-event.herd.likes	무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요.	The herd loves this phrase! Their ears perk up.	群れはこの調べが好き！耳をぴんと立てます。	兽群喜欢这段旋律！竖起了耳朵。
+event.herd.appear	{0} 무리가 지나가요. 살금살금 다가가 가락으로 하트 네 칸을 채워 봐요	A herd of {0} is passing. Sneak up and fill four hearts with your tunes	{0}の群れが通ります。そっと近づき、旋律でハートを四つ満たそう	一群{0}经过。悄悄靠近，用旋律填满四颗心
 event.herd.learned	{0} 무리가 가락에 흔들흔들! 좋아하는 소리: {1} (도감에 적음)	The {0} herd sways along! They like the {1} (noted in guide).	{0}の群れがゆらゆら！好きな音：{1}（図鑑に記録）	{0}群随旋律摇摆！喜欢的声音：{1}（已记入图鉴）
 event.herd.lured	무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔 수 있겠어요.	The herd comes close and sways to the tune. You can sell the fur they shed.	群れが近づき調べに合わせて体を揺らします。落ちた毛玉が売れそう。	兽群靠过来随旋律摇摆。掉下的毛团可以卖钱。
 event.herd.startled	발소리에 무리가 달아났어요. 다음엔 살금살금	Your footsteps scared the herd. Sneak next time.	足音で群れが逃げた。次はそっと	脚步声吓跑了兽群。下次悄悄靠近
@@ -1464,8 +1463,9 @@ play.stone_step	노래하는 돌 {0}/{1}	Singing stone {0}/{1}	歌う石 {0}/{1}
 play.stone_ok	노래하는 돌: 성공!	Singing stone: success!	歌う石：成功！	歌唱之石：成功！
 play.firefly_left	반딧불 {0}/{1} · 남은 키 {2}	Fireflies {0}/{1} · Keys left {2}	ホタル {0}/{1} · 残りのキー {2}	萤火虫 {0}/{1} · 剩余按键 {2}
 play.firefly_ok	반딧불 합창: 성공!	Firefly choir: success!	ホタルの合唱：成功！	萤火虫合唱：成功！
-play.herd_fav	무리: 좋아하는 가락이에요!	Herd: their favorite tune!	群れ：好きな節だ！	兽群：喜欢的旋律！
-play.herd	무리: 귀를 기울여요	Herd: they're listening	群れ：耳を傾けている	兽群：在倾听
+play.herd_fav	무리가 좋아하는 가락이에요! 하트 {0}/{1}	The herd loves this tune! Hearts {0}/{1}	群れの好きな旋律！ハート {0}/{1}	兽群喜欢这段旋律！爱心 {0}/{1}
+play.herd	무리가 귀를 기울여요. 하트 {0}/{1}	The herd is listening. Hearts {0}/{1}	群れが耳を傾けている。ハート {0}/{1}	兽群在倾听。爱心 {0}/{1}
+play.herd_again	이미 들려준 가락이에요. 다른 키를 눌러 봐요	They already heard that. Try another key	もう聞かせた旋律です。別のキーを押そう	这段已经听过了。试试别的键
 play.herd_ok	무리: 성공, 가까이 왔어요!	Herd: success, they came close!	群れ：成功、近くに来た！	兽群：成功，靠近了！
 play.lost_wrong	길 잃은 라비: 우는 가락과 달라요	Lost Labi: not the tune it cried	迷子のラビ：鳴いた節と違う	迷路的拉比：和它的叫声旋律不同
 play.lost_ok	길 잃은 라비: 성공, 따라와요!	Lost Labi: success, it follows you!	迷子のラビ：成功、ついてくる！	迷路的拉比：成功，跟上来了！
@@ -2021,7 +2021,7 @@ help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
 help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
 pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？
-tutorial.once.herd.p2	@Play 가락을 불어 꾀어요\n좋아하는 가락이면 더 잘 따라와요.\n@- 꾀면 선물을 줘요\n재료를 받고, 가끔 한 마리가 남아 덤불에 숨어요. 무리는 길들일 수 없어요.	@Play Play melodies to lure them\nThey follow better if you play a melody they like.\n@- Lured herds leave gifts\nYou get materials, and sometimes one stays behind and hides in a bush. Herds can't be tamed.	@Play 旋律を吹いて誘う\n好きな旋律だともっとついてきます。\n@- 誘うと贈り物をくれる\n材料がもらえて、ときどき一匹が残って茂みに隠れます。群れはテイミングできません。	@Play 吹奏旋律引诱\n是喜欢的旋律会跟得更紧。\n@- 引诱后会送礼物\n能得到材料，偶尔会有一只留下躲进灌木。群体不能驯服。
+tutorial.once.herd.p2	@Play 네 가락을 하나씩 들려줘요\n무리 머리 위 하트가 차요. 좋아하는 가락이면 두 칸씩 차요.\n@- 하트가 다 차면 가까이 와요\n좋아하는 악기를 도감에 적거나 멜을 얻어요. 가끔 한 마리가 남아 덤불에 숨어요.	@Play Play the four tunes one by one\nHearts fill above the herd. A tune they like fills two at once.\n@- Full hearts bring them close\nYou note their favorite instrument in the guide or earn Mel. Sometimes one stays and hides in a bush.	@Play 四つの旋律を一つずつ聞かせる\n群れの上のハートが満ちます。好きな旋律なら二つずつ満ちます。\n@- ハートが満ちると近づいてくる\n好きな楽器を図鑑に書くか、メルがもらえます。ときどき一匹が残って茂みに隠れます。	@Play 逐一吹奏四段旋律\n兽群头上的爱心会填满。喜欢的旋律一次填两颗。\n@- 爱心填满后会靠近\n会把喜欢的乐器记入图鉴，或得到梅尔。偶尔会有一只留下躲进灌木。
 tutorial.once.song.p2	@Play 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Play Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Play 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Play 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
 tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료의 체력과 능력을 봐요.\n@- 다음 라비부터는 골라요\n친해질 때마다 목장으로 보낼지 동료로 데려갈지 물어봐요.\n@- 동료 바꾸기\n마을 목장에서 언제든 바꿔요. 동료 칸은 목동 레벨이 오르면 늘어나요.	@Party Companion info\nCheck your companions' health and abilities in the wild.\n@- From now on, you choose\nEach time you befriend a Labi, you choose: send it to the ranch or take it along.\n@- Changing companions\nSwap anytime at the village ranch. You get more companion slots as your shepherd level rises.	@Party 仲間の情報を見る\n生息地で仲間の体力と能力を見られます。\n@- 次のラビからは選ぶ\n仲良くなるたびに、牧場へ送るか仲間として連れて行くかを聞きます。\n@- 仲間を替える\n村の牧場でいつでも替えられます。仲間の枠は羊飼いレベルが上がると増えます。	@Party 查看同伴信息\n在栖息地查看同伴的体力和能力。\n@- 之后的拉比由你选择\n每次交到朋友，都会问你送去牧场还是带作同伴。\n@- 更换同伴\n随时在村庄牧场更换。牧人等级提高后同伴栏位会增加。
 tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 건물 탭\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores tab: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Building tab\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜タブ：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 建物タブ\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱页：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 建筑页\n用材料升级工坊，解锁新乐器和音色。
