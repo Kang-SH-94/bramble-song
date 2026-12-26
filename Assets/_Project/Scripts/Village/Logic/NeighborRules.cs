@@ -137,6 +137,8 @@ namespace BrambleSong.Logic
                 else
                     lines.Add(new NeighborLine { Key = "neighbor.daon.special_one", Monster = owned, Monster2 = missing, StoryPart = -1 });
             }
+            // 저녁 연주를 권하는 말이라 오늘 이미 연주해 줬으면 하지 않는다.
+            if (SerenadeRules.PlayedToday(save)) return;
             var m = save.Ranch[save.Day % save.Ranch.Count];
             lines.Add(new NeighborLine { Key = "neighbor.daon.likes", Monster = m.SpeciesId, StoryPart = -1 });
         }
@@ -152,8 +154,9 @@ namespace BrambleSong.Logic
             var stormLine = new NeighborLine { Key = storm, Habitat = StormQuestRules.LineHabitat(save), Number = System.Math.Max(0, StormQuestRules.DaysToStorm(save)), StoryPart = -1 };
             if (storm != null && stormFirst) lines.Add(stormLine);
             if (ready > 0) lines.Add(new NeighborLine { Key = "neighbor.soso.ready", Number = ready, StoryPart = -1 });
-            if (PeddlerRules.IsHere(save.Day)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here", StoryPart = -1 });
-            else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(save.Day), StoryPart = -1 });
+            if (PeddlerRules.ShouldAnnounce(save)) lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_here", StoryPart = -1 });
+            // 오늘 이미 만났으면 그다음에 오는 날을 알려 준다.
+            else lines.Add(new NeighborLine { Key = "neighbor.soso.peddler_next", Number = PeddlerRules.NextVisit(PeddlerRules.VisitedToday(save) ? save.Day + 1 : save.Day), StoryPart = -1 });
             if (storm != null && !stormFirst) lines.Add(stormLine);
         }
 

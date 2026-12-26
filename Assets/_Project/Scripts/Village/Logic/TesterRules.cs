@@ -51,6 +51,7 @@ namespace BrambleSong.Logic
             save.SerenadeDay = 0;
             save.RequestSwapDay = 0;
             save.PeddlerSoldDay = 0;
+            save.PeddlerVisitDay = 0;
             if (save.BandWeekly != null) save.BandWeekly.Done = false;
         }
     }

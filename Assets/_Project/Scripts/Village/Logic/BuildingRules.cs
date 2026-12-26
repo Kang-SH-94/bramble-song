@@ -134,7 +134,7 @@ namespace BrambleSong.Logic
 
         // ---------- 악기 공방 ----------
 
-        /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다(0). 북 1, 하프 2.</summary>
+        /// <summary>악기를 만들려면 필요한 공방 레벨. 피리는 처음부터 있다(0). 하프 1, 북 2.</summary>
         public static int WorkshopLevelFor(Instrument i)
         {
             // 12-25 하프를 먼저(공방 1), 북을 나중에(공방 2): 부르기 가락이 나무 피리·나무 하프만 있고 북은 아직 없다.
@@ -158,7 +158,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 악기를 만들 수 있는 때인지(값 빼고): 공방이 그 악기 레벨 이상(북 1, 하프 2).
+        /// 악기를 만들 수 있는 때인지(값 빼고): 공방이 그 악기 레벨 이상(하프 1, 북 2).
         /// 사용자 결정(12-17): 악기는 공방 단계로 연다("공방을 안 올렸는데 하프를 만들 수 있다" 지적). 키 수(다듬기)만 목동 레벨로 연다.
         /// </summary>
         public static UpgradeResult InstrumentGate(SaveData save, Instrument i)

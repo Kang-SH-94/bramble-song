@@ -42,5 +42,24 @@ namespace BrambleSong.Tests
             Assert.AreEqual(NextGoalKind.MeetLabi, g.Kind);
             Assert.AreEqual(0, g.FriendCount);
         }
+
+        [Test]
+        public void FullRanchAtTopLevelDoesNotAskForUpgrade()
+        {
+            var save = NewSave(HabitatUnlockMode.Tutorial);
+            save.SetLevel(BuildingId.Ranch, BuildingRules.MaxLevel);
+            int cap = VillageRules.RanchCapacity(save);
+            for (int i = 0; i < cap; i++) save.Ranch.Add(new MonsterInstance { Id = i + 1, SpeciesId = "fox" });
+            Assert.AreEqual(NextGoalKind.RanchFullMax, NextGoalRules.Pick(save, false).Kind);
+        }
+
+        [Test]
+        public void NoNewLabiGoalWhenEveryoneIsAFriend()
+        {
+            var save = NewSave(HabitatUnlockMode.Tutorial);
+            HabitatUnlockRules.OpenAllForTest(save);
+            foreach (var spec in MonsterCatalog.All.Values) save.DexFor(spec.Id).Caught = true;
+            Assert.AreEqual(NextGoalKind.None, NextGoalRules.Pick(save, false).Kind);
+        }
     }
 }
