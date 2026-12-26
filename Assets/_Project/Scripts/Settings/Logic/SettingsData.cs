@@ -22,6 +22,15 @@ namespace BrambleSong.Logic
         Top = 3, // 화면 맨 위
     }
 
+    /// <summary>공연창 뒤에 깔리는 배경. 옵션 파일에 숫자로 들어가므로 끝에만 추가한다.</summary>
+    public enum StageBackdrop
+    {
+        Picture = 0, // 무대 그림 + 라비 + 관객 + 조명 (기본값)
+        Dark = 1, // 어두운 바탕만
+        DarkWithLabi = 2, // 어두운 바탕 + 함께 공연하는 라비
+        DimPicture = 3, // 무대 그림을 아주 어둡게
+    }
+
     [Serializable]
     public sealed class SettingsData
     {
@@ -76,6 +85,9 @@ namespace BrambleSong.Logic
         /// <summary>공연창 자막 자리. 옛 옵션 파일엔 없는 값이라 기본(맨 아래)으로 읽힌다.</summary>
         public LyricPlace LyricPlace = LyricPlace.Bottom;
 
+        /// <summary>공연창 배경. 그림이 노트 보기를 방해한다는 사람이 있어 고를 수 있다. 옛 옵션 파일엔 없는 값이라 기본(무대 그림)으로 읽힌다.</summary>
+        public StageBackdrop StageBackdrop = StageBackdrop.Picture;
+
         /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
         public bool NoteHitSound = true;
 
@@ -118,6 +130,7 @@ namespace BrambleSong.Logic
             if (data.Language < -1 || data.Language >= LanguageCodes.All.Length) data.Language = -1;
             if (!Enum.IsDefined(typeof(WindowMode), data.WindowMode)) data.WindowMode = WindowMode.Borderless;
             if (!Enum.IsDefined(typeof(LyricPlace), data.LyricPlace)) data.LyricPlace = LyricPlace.Bottom;
+            if (!Enum.IsDefined(typeof(StageBackdrop), data.StageBackdrop)) data.StageBackdrop = StageBackdrop.Picture;
             if (data.ResolutionWidth < MinWidth || data.ResolutionHeight < MinHeight)
             {
                 data.ResolutionWidth = 0;
@@ -167,6 +180,13 @@ namespace BrambleSong.Logic
         {
             const int count = (int)LyricPlace.Top + 1;
             return (LyricPlace)((((int)place + direction) % count + count) % count);
+        }
+
+        /// <summary>공연 배경 고르기: 옆 배경으로 옮기고 끝에서는 반대쪽으로 돈다.</summary>
+        public static StageBackdrop StepStageBackdrop(StageBackdrop backdrop, int direction)
+        {
+            const int count = (int)StageBackdrop.DimPicture + 1;
+            return (StageBackdrop)((((int)backdrop + direction) % count + count) % count);
         }
 
         public static int StepClamped(int value, int step, int min, int max, int direction)

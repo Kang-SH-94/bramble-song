@@ -181,6 +181,7 @@ namespace BrambleSong.Tests
 
         // 옵션 화면에서 가장 칸이 많은 탭: 조작 탭(키 13칸 + 되돌리기 = 14칸, 2열).
         [TestCase(14, 2)]
+        [TestCase(8, 1)] // 공연 탭
         [TestCase(5, 1)]
         [TestCase(4, 1)]
         public void OptionsFitAndDoNotOverlap(int items, int columns)
@@ -203,7 +204,7 @@ namespace BrambleSong.Tests
                     Assert.IsTrue(l.Row(i).Inside(l.Rows), "항목이 칸 밖: " + at + " #" + i);
                     for (int j = i + 1; j < items; j++) Assert.IsFalse(l.Row(i).Overlaps(l.Row(j)), "항목 겹침: " + at);
                 }
-                for (int t = 0; t < 4; t++) Assert.IsTrue(l.Tab(t, 4).Inside(l.Tabs));
+                for (int t = 0; t < 5; t++) Assert.IsTrue(l.Tab(t, 5).Inside(l.Tabs));
                 // 값 칸에 "< 1920 × 1080 >"이 들어갈 너비(12px 글꼴, 약 15글자 = 100 논리 픽셀)가 있어야 한다.
                 UiRect label, value;
                 OptionsLayout.Split(l.Row(0), out label, out value);
