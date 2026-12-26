@@ -92,11 +92,13 @@ namespace BrambleSong.EditorTools
             // 빌드만 했는데 GitHub Desktop 변경 목록에 설정 파일이 뜬다(작업 규칙 4번). 빌드 전 내용을 들고 있다가 끝나면 되돌린다.
             var before = SnapshotSettings();
             BuildReport report;
+            Texture2D[] iconsBefore = AppIcon.Apply();
             TesterSwitch.BuildingTester = tester;
             try { report = BuildPipeline.BuildPlayer(options); }
             finally
             {
                 TesterSwitch.BuildingTester = false;
+                AppIcon.Restore(iconsBefore); // 메모리의 설정도 되돌려야 Unity가 나중에 저장할 때 변경 목록에 안 뜬다
                 RestoreSettings(before);
             }
             if (report.summary.result != BuildResult.Succeeded)
