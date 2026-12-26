@@ -143,7 +143,7 @@ building.workshop.effect.1.owned	나무 악기 소리	Wooden sound	木の楽器�
 building.workshop.effect.2	북을 만들 수 있어요 · 전자 악기 소리 열림	Craft the drum · electric sound opens	太鼓を作れます・電子楽器の音が開く	可以制作鼓 · 开放电子乐器音色
 building.workshop.effect.2.owned	전자 악기 소리 열림	Electric sound opens	電子楽器の音が開く	开放电子乐器音色
 building.workshop.effect.3	신시사이저 소리 열림	Synthesizer sound opens	シンセサイザーの音が開く	开放合成器音色
-building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
+building.nursery.effect.1	같은 종 수컷과 암컷으로 알을 얻어요	Pair a male and a female of the same kind to get an egg	同じ種類のオスとメスから卵がとれます	同种的一公一母可以得到蛋
 building.nursery.effect.2	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
 building.nursery.effect.3	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
 material.wood.name	나무	Wood	木	木材
@@ -193,14 +193,21 @@ village.reason.owned	이미 가지고 있어요	Already owned	もう持ってい
 village.reason.no_nursery	부화장을 먼저 지어요	Build the nursery first	先にふ化小屋を建てましょう	请先建造孵化屋
 village.reason.ranch_full	목장이 가득 찼어요 (알도 자리를 차지해요)	The ranch is full (eggs take space too)	牧場がいっぱいです (卵も場所をとります)	牧场满了 (蛋也占位置)
 village.reason.not_pair	같은 종 두 마리를 골라요	Pick two of the same kind	同じ種類を2匹選びましょう	请选两只同种的拉比
+village.reason.same_gender	수컷과 암컷이 한 마리씩 있어야 해요	You need one male and one female	オスとメスが一匹ずつ必要です	需要一公一母
+village.reason.still_kid	아직 자라는 중이에요. 다 크면 짝을 지을 수 있어요	Still growing. It can pair up once grown	まだ育っている途中です。大人になればペアになれます	还在长大。长大后才能配对
+village.reason.bred_today	오늘은 이미 알을 품었어요. 내일 다시 할 수 있어요	Already had an egg today. Try again tomorrow	今日はもう卵を産みました。また明日どうぞ	今天已经有过蛋了。明天再来吧
+village.reason.nests_full	둥지가 가득 찼어요. 알은 {0}개까지 품을 수 있어요	The nests are full. You can keep up to {0} eggs	巣がいっぱいです。卵は{0}個まで温められます	巢已经满了。最多只能孵{0}个蛋
+village.reason.never_pairs	이 라비는 짝을 짓지 않아요	This Labi does not pair up	このラビはペアになりません	这只拉比不会配对
 village.ranch.header	라비 {0}/{1}마리 · 동료 {2}/{3}	Labi {0}/{1} · Companions {2}/{3}	ラビ {0}/{1}匹 · 仲間 {2}/{3}	拉比 {0}/{1}只 · 同伴 {2}/{3}
 village.ranch.row	{0}  {1}레벨 · 체력 {2} 힘 {3} 빠르기 {4} · 하루 {5}멜{6}	{0}  Lv {1} · HP {2} STR {3} SPD {4} · {5} Mel/day{6}	{0}  レベル{1} · 体力{2} 力{3} 素早さ{4} · 1日{5}メル{6}	{0}  等级{1} · 体力{2} 力量{3} 速度{4} · 每天{5}梅尔{6}
 village.ranch.happy	기분 좋음	Happy	ごきげん	心情好
 village.ranch.happy_song	연주를 듣고 기분 좋음	Happy from the music	演奏を聴いてごきげん	听了演奏心情好
+village.ranch.growing	새끼 · {0}밤 뒤 다 커요	Baby · nights to grow: {0}	子ども · あと{0}晩で大人	幼崽 · 再过{0}晚长大
 village.ranch.exp_gain	경험치 +{0}	EXP +{0}	経験値 +{0}	经验 +{0}
 village.ranch.grew	{0}레벨이 됐어요! {1}	Now Lv {0}! {1}	Lv{0}になった！{1}	升到{0}级了！{1}
 village.ranch.companion_on	함께 가요	In party	いっしょに行く	同行中
 village.ranch.companion_off	동료로	Take along	仲間にする	设为同伴
+village.ranch.companion_kid	자라는 중	Growing	育ち中	成长中
 village.ranch.full_produce	오늘은 배불러요 · 내일 재료 +{0}	Full today · +{0} material tomorrow	おなかいっぱい・明日の素材 +{0}	今天吃饱了 · 明天材料 +{0}
 village.ranch.sell	팔기 {0}멜	Sell {0} Mel	売る {0}メル	卖出 {0}梅尔
 village.ranch.sell_confirm	한 번 더 누르면 팔아요	Press again to sell	もう一度押すと売ります	再按一次卖出
@@ -264,7 +271,7 @@ village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있
 village.song.hint.trail	흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end Labi or a firefly chorus	足あとの道の先のラビや、ホタルの合唱で聴けます	可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.song.hint.trail_later	목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	From Herder Lv {0}: heard from a trail's-end Labi or a firefly chorus	牧人Lv{0}から、足あとの道の先のラビやホタルの合唱で聴けます	牧人{0}级起，可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.toast.song_written	{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요	Wrote {0}! Play {1} in a habitat	{0}の楽譜ができました！すみかで{1}の順に奏でます	写好了{0}的乐谱！在栖息地按{1}的顺序演奏
-village.nursery.help	같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick two of the same kind for an egg. It hatches the next morning	同じ種類を2匹選ぶと卵ができ、次の朝に生まれます	选两只同种的拉比就会有蛋，第二天早上孵化
+village.nursery.help	같은 종 수컷 ♂ 과 암컷 ♀ 을 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick a male ♂ and a female ♀ of the same kind for an egg. It hatches the next morning	同じ種類のオス♂とメス♀を選ぶと卵ができ、次の朝に生まれます	选同种的公♂和母♀拉比就会有蛋，第二天早上孵化
 village.nursery.breed	짝짓기 {0}멜	Pair {0} Mel	ペアにする {0}メル	配对 {0}梅尔
 village.nursery.eggs	품은 알 {0}개	Eggs: {0}	卵 {0}個	蛋 {0}个
 village.nursery.egg_row	{0} 알 · 내일 아침에 깨요	{0} egg · hatches tomorrow morning	{0}の卵 · 明日の朝に生まれます	{0}的蛋 · 明天早上孵化
@@ -278,6 +285,7 @@ village.cabin.sleep_confirm	아직 {0}번 더 나갈 수 있어요. 한 번 더 
 village.cabin.sleep_confirm_narae	오늘 밤 언덕의 노랫소리를 들을 수 있어요. 그래도 자려면 한 번 더 눌러요	You could hear the singing on the hill tonight. Press again to sleep anyway	今夜、丘の歌声が聞けます。それでも寝るならもう一度押してください	今晚能听到小山上的歌声。仍要睡觉请再按一次
 village.report.morning	{0}일째 아침이에요	Morning of day {0}	{0}日目の朝です	第{0}天早上了
 village.report.hatched	{0}이(가) 알에서 나왔어요!	{0} hatched from an egg!	{0}が卵から生まれました!	{0}从蛋里出来了!
+village.report.grown	{0}이(가) 다 자랐어요!	{0} is all grown up!	{0}が大人になりました!	{0}长大了!
 village.report.trained	훈련으로 {0}마리가 레벨이 올랐어요	{0} Labi leveled up from training	訓練で{0}匹のレベルが上がりました	训练让{0}只拉比升级了
 village.report.produce	목장 라비들이 {0} {1}개를 만들었어요	Your ranch Labi made {0} x{1}	牧場のラビたちが{0}を{1}個作りました	牧场的拉比们做出了{1}个{0}
 village.shop.buy	사기 {0}멜	Buy {0} Mel	買う {0}メル	购买 {0}梅尔
@@ -868,7 +876,7 @@ village.prompt.exit	서식지로 나가기	Head out to the wilds	生息地へ出
 neighbor.bori.build_workshop	공방 지을 자리 봤지? 나무랑 갈대만 모아 오면 뚝딱 지어 줄게.	See the spot for the workshop? Bring wood and reeds and I'll build it in no time.	工房の場所、見たかい？木と葦を集めてくれたらすぐ建てるよ。	看到建工坊的地方了吗？带来木头和芦苇，我马上帮你盖。
 neighbor.bori.drum	북은 공방이 {3}레벨은 돼야 만들 수 있어. 돌은 샘가나 동굴에서 주워 와.	A drum needs the workshop at level {3}. Pick up stone at the spring or the cave.	太鼓は工房がレベル{3}ないと作れないんだ。石は泉か洞窟で拾っておいで。	鼓要工坊到{3}级才能做。石头去泉边或洞穴捡吧。
 neighbor.bori.harp	하프는 나무랑 갈대로 만들어. 빈터에서 넉넉히 모아 와.	A harp is made of wood and reeds. Gather plenty in the glade.	ハープは木と葦で作るよ。空き地でたっぷり集めておいで。	竖琴用木头和芦苇做。去空地多收集一些吧。
-neighbor.bori.build_nursery	부화장을 지으면 같은 라비 둘에게서 알을 얻을 수 있어. 아랫길 끝 빈 터야.	Build a hatchery and two of the same Labi can give you an egg. It's the empty lot on the lower path.	ふ化小屋を建てれば、同じラビ2匹から卵がもらえるよ。下の道の空き地さ。	建了孵化屋，两只同种拉比就能生蛋。就在下面小路的空地。
+neighbor.bori.build_nursery	부화장을 지으면 같은 라비 암수 한 쌍에게서 알을 얻을 수 있어. 아랫길 끝 빈 터야.	Build a hatchery and a pair of the same Labi can give you an egg. It's the empty lot on the lower path.	ふ化小屋を建てれば、同じラビのオスとメスから卵がもらえるよ。下の道の空き地さ。	建了孵化屋，同种拉比的一公一母就能生蛋。就在下面小路的空地。
 neighbor.bori.chat.0	망치 소리랑 납땜 냄새가 좋아. 나한텐 그게 음악이지.	I love the sound of a hammer and the smell of solder. That's music to me.	金づちの音とはんだの匂いが好きでね。わたしにはあれが音楽さ。	我喜欢锤子声和焊锡味。对我来说那就是音乐。
 neighbor.bori.chat.1	마을이 커지는 걸 보면 뿌듯해. 다음엔 뭘 지을까?	Watching the village grow makes me proud. What should we build next?	村が大きくなるのを見ると誇らしいよ。次は何を建てようか？	看着村子变大真骄傲。下次盖什么好呢？
 neighbor.miru.rumor_time	{0}? {1}에서 봤다는 얘기가 있어요. {4}에 나온대요.	{0}? Someone saw one at the {1}. It comes out in the {4}.	{0}？{1}で見たって話よ。{4}に出るんですって。	{0}？听说有人在{1}见过。据说{4}出现。
@@ -1586,7 +1594,7 @@ event.herd.hint	무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 
 tutorial.once.companion	새 동료: {1}\n능력: {2}\n@- 동료는 서식지에 함께 다녀요\n라비마다 돕는 능력이 달라요. 숨은 덤불 찾기, 막힌 길 열기, 재료 더 줍기 같은 것이에요.\n@Cheer 응원 연주\n사나운 라비가 덤비면 동료가 대신 싸워요. 누르면 동료가 힘을 내요.	New companion: {1}\nAbility: {2}\n@- Companions travel with you\nEach Labi helps differently: finding hidden bushes, opening blocked paths, gathering more and so on.\n@Cheer Cheer song\nIf a fierce Labi attacks, your companion fights. Press this to power them up.	新しい仲間：{1}\n能力：{2}\n@- 仲間は生息地に一緒に行く\nラビごとに助ける能力が違います。隠れた茂み探し、ふさがれた道を開く、材料を多く拾うなどです。\n@Cheer 応援演奏\n荒ぶるラビが襲ってきたら仲間が代わりに戦います。押すと仲間が力を出します。	新同伴：{1}\n能力：{2}\n@- 同伴会和你一起去栖息地\n每只拉比的帮助能力不同，比如找到藏起来的灌木、打开被挡住的路、多捡材料等。\n@Cheer 助威演奏\n凶猛的拉比来袭时，同伴会替你战斗。按下它同伴会更有力。
 tutorial.once.b_workshop	악기 공방에서는 악기와 악보를 만들어요.\n@- 벽에 걸린 악기: 만들기와 다듬기\n새 악기를 만들어요(하프는 공방 1레벨, 북은 2레벨). 가진 악기를 다듬으면 더 멀리 있는 라비도 부를 수 있어요.\n@- 소리 고르기\n공방 레벨이 오르면 전자 악기(2레벨)·신시사이저(3레벨) 소리가 열려요. 언제든 바꿀 수 있어요.	The instrument workshop makes instruments and scores.\n@- Instruments on the wall: craft and upgrade\nCraft new instruments (harp at workshop Lv 1, drum at Lv 2). Upgrade yours to call Labi from farther away.\n@- Choose a sound\nWorkshop upgrades unlock electric (Lv 2) and synth (Lv 3) sounds. Switch anytime.	楽器工房では楽器と楽譜を作ります。\n@- 壁の楽器：作る・仕上げる\n新しい楽器を作ります（ハープは工房Lv1、太鼓はLv2）。持っている楽器を仕上げると、もっと遠くのラビも呼べます。\n@- 音を選ぶ\n工房レベルが上がると電子楽器（Lv2）・シンセ（Lv3）の音が開きます。いつでも替えられます。	乐器工坊可以制作乐器和乐谱。\n@- 墙上的乐器：制作和改造\n制作新乐器（竖琴需要工坊1级，鼓需要2级）。改造已有的乐器，就能呼唤更远的拉比。\n@- 选择音色\n工坊升级会解锁电子乐器（2级）和合成器（3级）音色，随时可以切换。
 tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 함께 가기\n라비를 누르고 서식지에 데려갈지 골라요.\n@- 먹이\n하루 한 번 주면 다음 아침에 재료를 하나 더 만들어요. 하트가 붙은 먹이는 그 라비가 좋아해서 둘 더 만들어요.\n@Ranch 목장 바로 열기\n마을 어디서나 누르면 이 창이 열려요. 여기까지 걸어오지 않아도 돼요.	Labi you befriend live on the ranch.\n@- Take along\nClick a Labi, then choose whether it comes with you into the wild.\n@- Feed\nFeed once a day: the Labi makes one extra material next morning. A heart marks its favorite food: two extra.\n@Ranch Open the ranch\nPress it anywhere in the village to open this window. No need to walk here.	仲良くなったラビは牧場で暮らします。\n@- いっしょに行く\nラビを押して、生息地に連れて行くか選びます。\n@- エサ\n一日一回あげると、次の朝に材料を一つ多く作ります。ハートがついたエサはそのラビの好物で、二つ多く作ります。\n@Ranch 牧場をすぐ開く\n村のどこで押してもこの画面が開きます。ここまで歩かなくても大丈夫です。	交上朋友的拉比住在牧场。\n@- 一起去\n点击拉比，选择是否带去栖息地。\n@- 喂食\n每天喂一次，第二天早上会多做一份材料。带爱心的是它最爱的食物，会多做两份。\n@Ranch 直接打开牧场\n在村里任何地方按下都会打开这个界面，不用走过来。
-tutorial.once.b_nursery	부화장에서는 라비 알을 얻어요.\n@- 같은 종 두 마리 + 멜\n목장의 같은 종 두 마리를 고르고 멜을 내면 알이 생겨요.\n@- 다음 날 아침에 깨요\n새끼는 목장에서 살아요. 재료로 부화장 레벨을 올릴 수 있어요.	The nursery gives you Labi eggs.\n@- Two of a kind + Mel\nPick two ranch Labi of the same kind and pay Mel to get an egg.\n@- Hatches next morning\nThe baby lives on the ranch. Upgrade the nursery with materials.	孵化場ではラビの卵が手に入ります。\n@- 同じ種類二匹＋メル\n牧場の同じ種類のラビを二匹選んでメルを払うと卵ができます。\n@- 次の朝にかえる\n子どもは牧場で暮らします。材料で孵化場のレベルを上げられます。	在孵化场可以得到拉比蛋。\n@- 同种两只＋梅尔\n选两只牧场里同种的拉比并支付梅尔，就会得到蛋。\n@- 第二天早上孵化\n幼崽住在牧场。可用材料升级孵化场。
+tutorial.once.b_nursery	부화장에서는 라비 알을 얻어요.\n@- 같은 종 수컷과 암컷 + 멜\n목장에서 한 마리씩 고르고 멜을 내면 알이 생겨요. 한 라비는 하루 한 번만 알을 품어요.\n@- 다음 날 아침에 깨요\n새끼는 세 밤 자면 다 커요. 저녁 연주를 하면 더 빨리 자라요.	The nursery gives you Labi eggs.\n@- A male and a female of one kind + Mel\nPick one of each from the ranch and pay Mel to get an egg. Each Labi can do this once a day.\n@- Hatches next morning\nThe baby is grown after three nights. Evening music makes it grow faster.	孵化場ではラビの卵が手に入ります。\n@- 同じ種類のオスとメス＋メル\n牧場から一匹ずつ選んでメルを払うと卵ができます。一匹につき一日一回だけです。\n@- 次の朝にかえる\n子どもは三晩で大人になります。夕方の演奏をすると早く育ちます。	在孵化场可以得到拉比蛋。\n@- 同种的一公一母＋梅尔\n从牧场各选一只并支付梅尔，就会得到蛋。每只拉比一天只能一次。\n@- 第二天早上孵化\n幼崽过三晚就会长大。傍晚演奏会让它长得更快。
 tutorial.once.b_stage	무대에서는 목장 라비들과 공연을 열어요.\n@- 라비를 무대에 세워요\n무대 자리를 누르면 라비를 고를 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요.\n@Rhythm 박에 맞춰 눌러요\n곡을 고르고 시작하면 노트가 내려와요. 공방에서 만든 악보 곡도 칠 수 있어요.	On stage, you hold concerts with your ranch Labi.\n@- Put Labi on stage\nClick a stage seat to pick a Labi. Their parts become the notes you play.\n@Rhythm Press on the beat\nPick a song and start; notes fall down. You can play your workshop scores too.	ステージでは牧場のラビたちと公演をします。\n@- ラビをステージに立たせる\nステージの席を押すとラビを選べます。立たせたラビのパートが、自分がたたくノートになります。\n@Rhythm 拍に合わせて押す\n曲を選んで始めるとノートが降りてきます。工房で作った楽譜の曲も演奏できます。	在舞台上和牧场的拉比们一起演出。\n@- 让拉比上台\n点击舞台座位就能选择拉比，上台拉比的声部会变成你要按的音符。\n@Rhythm 合着节拍按键\n选好曲子开始后音符会落下。工坊做的乐谱曲也能演奏。
 tutorial.once.b_cabin	오두막은 목동의 집이에요.\n@- 자고 내일로\n자면 다음 날이 돼요. 밤사이 목장 라비가 재료를 만들고 알이 깨요. 하루에 나갈 수 있는 나들이 수는 정해져 있어요.\n@- 상점과 옷장\n멜로 장비를 사고 함께 다닐 동료 칸을 늘려요. 옷장에서는 옷을 갈아입어요.\n@Cabin 오두막 바로 열기\n마을 어디서나 누르면 이 화면이 열려요.	The cabin is the shepherd's home.\n@- Sleep until tomorrow\nSleeping starts the next day. Overnight, ranch Labi make materials and eggs hatch. Outings per day are limited.\n@- Shop and wardrobe\nBuy gear and add companion slots with Mel. Change outfits in the wardrobe.\n@Cabin Open the cabin\nPress it anywhere in the village to open this screen.	小屋は羊飼いの家です。\n@- 寝て明日へ\n寝ると次の日になります。夜の間に牧場のラビが素材を作り、卵がかえります。一日に出かけられる回数は決まっています。\n@- お店とクローゼット\nメルで装備を買い、連れて歩く仲間の枠を増やせます。クローゼットでは着替えができます。\n@Cabin 小屋をすぐ開く\n村のどこで押してもこの画面が開きます。	小屋是牧人的家。\n@- 睡到明天\n睡觉后进入第二天。夜里牧场拉比会做材料，蛋会孵化。每天能外出的次数有限。\n@- 商店和衣柜\n用梅尔买装备、增加同伴栏位。在衣柜里可以换衣服。\n@Cabin 直接打开小屋\n在村里任何地方按下都会打开这个界面。
 tutorial.once.b_board	의뢰 게시판에는 마을 사람들의 부탁이 붙어요(최대 3개).\n@- 건네기\n의뢰를 마치면 눌러서 보상을 받아요. 부탁한 이웃과 친밀도도 올라요.\n아침마다 새 의뢰가 붙어요.\n@- 다른 의뢰\n마음에 들지 않으면 하루에 한 번 바꿀 수 있어요.	Villagers post requests on the board (up to 3).\n@- Hand in\nFinish a request and press this for the reward. Your friendship with that neighbor grows too.\nNew requests come every morning.\n@- Another request\nDon't like one? Swap it once a day.	依頼掲示板には村人の頼みごとが貼られます（最大3つ）。\n@- 渡す\n依頼を終えたら押して報酬をもらいます。頼んだ隣人との親密度も上がります。\n毎朝新しい依頼が貼られます。\n@- 別の依頼\n気に入らなければ一日一回取り替えられます。	委托公告板上会贴出村民的请求（最多3个）。\n@- 交付\n完成委托后按下领取奖励。与委托人的亲密度也会提升。\n每天早上会有新委托。\n@- 换个委托\n不喜欢的话每天可以换一次。
@@ -1639,6 +1647,7 @@ tame.result.produce_more	좋아하는 구역이면 더	More in its favorite area
 tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
 village.report.card_trained	훈련 레벨 업	Training level-ups	訓練でレベルアップ	训练升级
 village.report.hatched_title	알에서 나온 라비	Hatched Labi	生まれたラビ	孵化的拉比
+village.report.grown_title	다 자란 라비	All grown up	大人になったラビ	长大的拉比
 village.report.ranch_title	우리 라비들	Our Labi	うちのラビたち	我们的拉比
 village.report.gifts_title	라비들이 밤사이 모아 왔어요	Gathered by your Labi overnight	ラビたちが夜の間に集めました	拉比们夜里收集来的
 village.report.gifts_why	동료도 목장 라비도 아침마다 재료를 가져와요.	Companions and ranch Labi all bring materials every morning.	仲間も牧場のラビも、毎朝材料を持ってきます。	同伴和牧场的拉比每天早上都会带来材料。

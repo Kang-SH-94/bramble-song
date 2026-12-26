@@ -125,13 +125,15 @@ namespace BrambleSong.Logic
     }
 
     /// <summary>라비 발치 이름표. 모두 달면 글이 많아지니 알아야 할 것 하나만 단다.</summary>
-    public enum RanchTag { None = 0, Companion = 1, Hungry = 2, Working = 3 }
+    public enum RanchTag { None = 0, Companion = 1, Hungry = 2, Working = 3, Growing = 4 }
 
     public static class RanchMeadowRules
     {
         public static RanchTag TagOf(SaveData save, int id)
         {
             if (save.CompanionIds.Contains(id)) return RanchTag.Companion;
+            var labi = save.FindMonster(id);
+            if (labi != null && LabiGrowthRules.IsKid(labi)) return RanchTag.Growing; // 왜 못 데려가고 일도 못 맡기는지 풀밭에서 바로 보이게
             if (RanchWorkRules.StationOfWorker(save, id) == null) return RanchTag.None;
             // 먹이가 없어 일을 쉬는 것은 손을 써야 하는 일이라 "일해요"보다 먼저 알린다
             return RanchWorkRules.IsHungry(save, id) ? RanchTag.Hungry : RanchTag.Working;

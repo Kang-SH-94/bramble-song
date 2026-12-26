@@ -90,11 +90,11 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 금빛 기운 알을 굴린다(그날 보상을 받을 때 한 번). 무대에 선 라비 가운데 한 종의 알, 부모가 금빛인 알처럼 금빛이 잘 나온다.
-        /// 목장 자리가 없으면 주지 않는다. 받은 종 Id(없으면 null).
+        /// 목장 자리나 빈 둥지가 없으면 주지 않는다. 받은 종 Id(없으면 null).
         /// </summary>
         public static string RollGoldenEgg(SaveData save, IList<MonsterInstance> members, int mods, BandRank rank, IRandom random)
         {
-            if (members.Count == 0 || !VillageRules.HasRanchRoom(save)) return null;
+            if (members.Count == 0 || !LabiGrowthRules.HasEggRoom(save)) return null;
             if (random.NextDouble() >= GoldenEggChance(mods, rank)) return null;
             var m = members[(int)(random.NextDouble() * members.Count) % members.Count];
             var spec = MonsterCatalog.Get(m.SpeciesId);

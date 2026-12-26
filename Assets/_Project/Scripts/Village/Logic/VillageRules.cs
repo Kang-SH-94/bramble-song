@@ -10,6 +10,11 @@ namespace BrambleSong.Logic
         RanchFull = 2,     // 목장(품은 알 포함)이 가득 찼다
         NotAPair = 3,      // 같은 종 두 마리가 아니다
         NotEnoughCoins = 4,
+        SameGender = 5,    // 같은 종이지만 둘 다 수컷이거나 둘 다 암컷이다
+        StillKid = 6,      // 아직 자라는 새끼가 있다
+        RestingToday = 7,  // 오늘 이미 짝짓기를 한 라비가 있다
+        NestsFull = 9,     // 둥지가 모두 찼다(LabiGrowthRules.MaxEggs)
+        NeverPairs = 8,    // 우두머리·전설은 짝을 짓지 않는다
     }
 
     public static class VillageRules
@@ -68,7 +73,15 @@ namespace BrambleSong.Logic
         {
             if (!BuildingRules.CanBreed(save.LevelOf(BuildingId.Nursery))) return BreedCheck.NoNursery;
             if (a == null || b == null || a.Id == b.Id || a.SpeciesId != b.SpeciesId) return BreedCheck.NotAPair;
+            if (LabiGrowthRules.Enabled)
+            {
+                if (!LabiGrowthRules.CanPair(a.SpeciesId)) return BreedCheck.NeverPairs;
+                if (LabiGrowthRules.IsKid(a) || LabiGrowthRules.IsKid(b)) return BreedCheck.StillKid;
+                if (a.Gender != LabiGender.None && a.Gender == b.Gender) return BreedCheck.SameGender;
+                if (LabiGrowthRules.BredToday(save, a) || LabiGrowthRules.BredToday(save, b)) return BreedCheck.RestingToday;
+            }
             if (!HasRanchRoom(save)) return BreedCheck.RanchFull;
+            if (!LabiGrowthRules.HasEggRoom(save)) return BreedCheck.NestsFull;
             if (save.Coins < RanchRules.BreedCost) return BreedCheck.NotEnoughCoins;
             return BreedCheck.Ok;
         }
@@ -81,6 +94,7 @@ namespace BrambleSong.Logic
             int coins = save.Coins;
             save.Eggs.Add(RanchRules.Breed(a, b, ref coins));
             save.Coins = coins;
+            a.LastBredDay = b.LastBredDay = save.Day;
             return BreedCheck.Ok;
         }
 

@@ -19,6 +19,12 @@ namespace BrambleSong.Logic
         public int LastFedDay;
         /// <summary>마지막으로 먹은 먹이가 그 라비가 좋아하는 먹이였는지(다음 아침 재료 덤이 커짐, RanchRules.FavoriteFood). 옛 저장은 false.</summary>
         public bool LastFedFavorite;
+        /// <summary>암수(LabiGrowthRules). 옛 저장은 None이고 불러올 때 채운다.</summary>
+        public LabiGender Gender;
+        /// <summary>다 자랄 때까지 남은 밤. 0이면 다 큰 라비(옛 저장의 라비는 모두 0).</summary>
+        public int GrowLeft;
+        /// <summary>마지막으로 짝짓기를 한 날. 0이면 아직 안 했다.</summary>
+        public int LastBredDay;
 
         /// <summary>다음 레벨까지 필요한 경험치.</summary>
         public int ExpToNext { get { return ExpFor(Level); } }

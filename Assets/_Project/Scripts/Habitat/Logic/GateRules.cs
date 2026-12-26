@@ -208,14 +208,14 @@ namespace BrambleSong.Logic
                     break;
                 case GateKind.HighNest:
                     r.EggSpecies = NestEgg(h, random);
-                    if (r.EggSpecies != null && VillageRules.HasRanchRoom(save))
+                    if (r.EggSpecies != null && LabiGrowthRules.HasEggRoom(save))
                     {
                         var s = MonsterCatalog.Get(r.EggSpecies);
                         save.Eggs.Add(new EggData { SpeciesId = s.Id, Hp = s.BaseHp, Attack = s.BaseAttack, Speed = s.BaseSpeed });
                     }
                     else
                     {
-                        // 목장이 가득 차면 알은 두고 둥지 재료만(알을 깨뜨리지 않게)
+                        // 목장이나 둥지가 가득 차면 알은 두고 둥지 재료만(알을 깨뜨리지 않게)
                         r.EggSpecies = null;
                         Add(r, CraftMaterial.Reed, 2);
                         Add(r, CraftMaterial.Wood, 1);
