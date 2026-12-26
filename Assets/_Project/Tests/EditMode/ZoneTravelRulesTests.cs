@@ -36,6 +36,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void StayingInThisAreaAlwaysMovesTimeForward()
+        {
+            // 지금 지역에서 시간만 보낼 방법이 없던 지적. 도시락을 쓴 나들이(다음 시간대 = 지금)에서도 눌렀으면 꼭 흐른다.
+            int night = (int)TimeSlot.Night;
+            Assert.AreEqual(1, ZoneTravelRules.StaySlot(0, 1, night), "아침 → 낮");
+            Assert.AreEqual(night, ZoneTravelRules.StaySlot(2, 3, night), "저녁 → 밤");
+            Assert.AreEqual(2, ZoneTravelRules.StaySlot(1, 1, night), "도시락을 쓴 낮 → 저녁");
+            Assert.AreEqual(-1, ZoneTravelRules.StaySlot(night, night + 1, night), "밤에는 더 흐를 시간이 없다");
+            Assert.AreEqual(-1, ZoneTravelRules.StaySlot(night, night, night), "도시락을 쓴 밤도 마찬가지");
+        }
+
+        [Test]
         public void ExitSaysVillageExactlyWhenItLeadsThere()
         {
             // 길 안내 글과 실제 이동이 LeadsToVillage 하나를 쓴다. 밤에 마을로 가는 앞 구역 길에 구역 이름이 적혔던 버그.

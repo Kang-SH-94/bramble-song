@@ -281,6 +281,7 @@ namespace BrambleSong
             ZoneExitKind arrival;
             VisitSummary carried;
             int zone = HabitatZoneTravel.Take(out arrival, out carried);
+            Vector2? stayAt = HabitatZoneTravel.TakeStay(); // 제자리에서 시간만 보냈으면 서 있던 자리
             Habitat = ZoneRules.Enabled ? HabitatCatalog.Zone(habitatId, zone) : HabitatCatalog.Get(habitatId);
             Time = time;
             Weather = DayRules.WeatherOf(save.Day);
@@ -327,7 +328,8 @@ namespace BrambleSong
             {
                 int misses = MeetingRules.Enter(save);
                 if (!FirstLabiRules.Applies(ctx, Habitat))
-                    meetHelp = MeetingRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments, MeetingRules.IsNewcomer(save, habitatId), misses, ZoneRules.ArrivalCell(Habitat, arrival));
+                    meetHelp = MeetingRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments, MeetingRules.IsNewcomer(save, habitatId), misses,
+                        stayAt.HasValue ? new GridPoint(Mathf.FloorToInt(stayAt.Value.x), Mathf.FloorToInt(stayAt.Value.y)) : ZoneRules.ArrivalCell(Habitat, arrival));
                 PlayJournal.Write("숨은라비", Habitat.Id + " " + (Habitat.Zone + 1) + "구역 " + Time + " " + Weather + ": "
                     + (Plan.TargetId ?? "없음") + " (" + Plan.TargetSpot.X + "," + Plan.TargetSpot.Y + ") 헛걸음 " + misses + " 도움 " + meetHelp);
             }
@@ -373,6 +375,7 @@ namespace BrambleSong
             var start = new Vector2(startCell.X + 0.5f, startCell.Y + (arrival == ZoneExitKind.Side || arrival == ZoneExitKind.Back ? 0.5f : 1.5f));
             // 쉬고 깨어나면 쉬던 덤불(뭍 칸) 곁에 선다.
             if (restSpot >= 0) start = new Vector2(Habitat.Spots[restSpot].X + 0.5f, Habitat.Spots[restSpot].Y + 0.5f);
+            if (stayAt.HasValue) start = stayAt.Value;
             Player = Actor.Create(transform, "Player", ShepherdArt.Base, start, "s");
             Player.WalkFps = 8;
             BuildCompanions(start);
@@ -408,6 +411,8 @@ namespace BrambleSong
             if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
             // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
             avoid.AddRange(Habitat.Nodes);
+            // 시간만 보낸 자리에 목동이 그대로 서 있으니 그 위에 사건 물건이 생기지 않게.
+            if (stayAt.HasValue) avoid.Add(new GridPoint(Mathf.FloorToInt(start.x), Mathf.FloorToInt(start.y)));
             if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
             Events = InStarGrove || stormHere ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat, save);
             Sound = new HabitatPlayer(habitatId, save);
@@ -445,6 +450,7 @@ namespace BrambleSong
                     PlayJournal.Write("별빛 숲", "관측 노트 주움");
                 }
             }
+            else if (stayAt.HasValue) Say(Hud.Format("habitat.stayed", "시간이 흘러 {0}이 됐어요.", HintText.TimeName(time)));
             else Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else if (CallRules.Enabled) Say(Hud.Format("habitat.has_target_call", "어딘가 덤불이 흔들려요. 가까이 가서 악기를 꺼내([{0}]) 불러 보세요.", PlayInput.KeyName("Instrument")));
@@ -826,7 +832,7 @@ namespace BrambleSong
             if (mapPanel == null) mapPanel = new RegionMapPanel();
             Vector2 p = Player != null ? (Vector2)Player.transform.position : Vector2.zero;
             int zone = Habitat.Map != null ? Habitat.Zone : 0;
-            mapPanel.Open(Habitat.Id, zone, true, Habitat.Id, zone, p);
+            mapPanel.Open(Habitat.Id, zone, true, Habitat.Id, zone, p, Time);
             if (Player != null) Player.Moving = false;
             MapOpen = true;
             AudioService.PlaySfx(SoundKeys.UiOpen);
@@ -855,10 +861,32 @@ namespace BrambleSong
                 Leave();
                 return;
             }
+            if (cmd == RegionMapCommand.Stay)
+            {
+                PassTimeHere();
+                return;
+            }
             if (cmd != RegionMapCommand.Travel) return;
             MapOpen = false;
             PlayJournal.Write("지도", "바로 가기: " + HintText.HabitatName(mapPanel.Theme) + " " + (mapPanel.Zone + 1) + "구역");
             MoveToZone(mapPanel.Theme, mapPanel.Zone, ZoneExitKind.Next, true);
+        }
+
+        /// <summary>
+        /// 지금 지역에서 시간만 보낸다: 다음 시간대로 넘기고 같은 구역을 다시 열어 그 시간대의 라비·재료가 나오게 한다.
+        /// 하루 한 번 쓰는 도시락(이동에 시간이 안 흐름)은 여기서 쓰지 않는다. 시간을 보내려고 누른 것이기 때문이다.
+        /// </summary>
+        private void PassTimeHere()
+        {
+            int slot = ZoneTravelRules.StaySlot((int)Time, root.Day.NextSlot, (int)TimeSlot.Night);
+            if (slot < 0) return;
+            MapOpen = false;
+            PlayJournal.Write("지도", "제자리에서 시간 보내기: " + HintText.TimeName(Time) + " → " + HintText.TimeName((TimeSlot)slot));
+            root.Day.CurrentSlot = (TimeSlot)slot;
+            root.Day.NextSlot = slot + 1;
+            HabitatZoneTravel.SetStay(Player.transform.position);
+            // 시간은 위에서 직접 옮겼으니 MoveToZone은 시간을 더 쓰지 않는다.
+            MoveToZone(Habitat.Id, Habitat.Zone, ZoneExitKind.Next, false);
         }
 
         private void UpdateExplore(float dt)
