@@ -98,10 +98,23 @@ namespace BrambleSong.Village
         {
             base.Open();
             grown.Clear();
+            fromYard = false;
             levelJinglePending = false;
             work.Open();
             version++;
             if (SceneOn) meadow.Open(Ctx.Save);
+        }
+
+        // 마당 작업대에서 바로 연 창: 닫으면 풀밭 화면을 거치지 않고 마당으로 돌아간다.
+        private bool fromYard;
+
+        /// <summary>마당의 작업대 앞에서 E: 일 맡기기를 바로 열고 그 작업대를 골라 둔다.</summary>
+        public void OpenJob(StationKind kind)
+        {
+            Open();
+            Tab = TabWork;
+            work.Pick(kind);
+            fromYard = true;
         }
 
         /// <summary>라비 큰 그림(일 맡기기 탭)은 창을 닫으면 메모리에서 내린다.</summary>
@@ -131,6 +144,7 @@ namespace BrambleSong.Village
         {
             if (!SceneOn) return base.StepBack();
             if (Tab == TabLabi) return meadow.StepBack();
+            if (fromYard && Tab == TabWork) return false;
             SelectTab(TabLabi);
             version++; // 일 맡기기에서 바꾼 것(맡은 라비)이 풀밭 이름표에 바로 나오게
             return true;
@@ -148,7 +162,7 @@ namespace BrambleSong.Village
                 RanchMeadowView.DrawBack(SubBackBright);
                 bool back;
                 base.Draw(area, out back);
-                if (back) StepBack();
+                if (back && !StepBack()) closeRequested = true;
                 return;
             }
             int now = unchecked((VillageGui.Stamp(Ctx.Save) * 31 + version) * 31 + Ctx.Root.Day.DownedToday.Count);

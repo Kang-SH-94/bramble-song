@@ -36,6 +36,52 @@ namespace BrambleSong.Village
         private float jamFaceX;
         private bool jamBeat;
         private bool noteForJamOnly;
+        // 작업대를 맡은 라비만 있다. 있으면 돌아다니는 대신 이것이 움직임을 정한다.
+        private RanchWorker worker;
+
+        /// <summary>작업대를 맡겼다. 이제부터 풀밭을 돌아다니지 않고 일자리에서 일한다.</summary>
+        public void SetWorker(RanchWorker w) { worker = w; }
+
+        /// <summary>to 쪽으로 한 걸음. 닿았으면 true.</summary>
+        public bool StepTo(Vector2 to, float times = 1f)
+        {
+            Vector2 p = transform.position, d = to - p;
+            float dist = d.magnitude, stepLen = speed * times * Time.deltaTime;
+            if (dist <= stepLen)
+            {
+                transform.position = new Vector3(to.x, to.y, 0);
+                return true;
+            }
+            p += d / dist * stepLen;
+            transform.position = new Vector3(p.x, p.y, 0);
+            WalkPose(d);
+            return false;
+        }
+
+        /// <summary>제자리에 선다. beat면 이번 프레임에 몸을 한 번 까딱한다(일하는 몸짓).</summary>
+        public void StandAt(bool faceLeft, bool beat)
+        {
+            if (rig != null)
+            {
+                if (beat) rig.Beat();
+                rig.Tick(Time.deltaTime, false, "", faceLeft);
+                return;
+            }
+            body.flipX = faceLeft;
+            // 뼈대가 없는 종은 까딱한 뒤 잠깐 대기 둘째 장(숨 들이쉰 자세)으로 들썩인다.
+            if (beat) nodLeft = 0.25f;
+            nodLeft -= Time.deltaTime;
+            body.sprite = idleFrames[nodLeft > 0f ? 1 % idleFrames.Length : 0];
+        }
+
+        private float nodLeft;
+
+        private void WalkPose(Vector2 to)
+        {
+            if (rig != null) { Walk(to); return; }
+            if (Mathf.Abs(to.x) > 0.01f) body.flipX = to.x < 0;
+            body.sprite = walkFrames[(int)(animTime * walkFpsPerTile * speed) % walkFrames.Length];
+        }
 
         /// <summary>목장 합주에 불렀다. spot으로 걸어가 faceX 쪽을 보고 선다.</summary>
         public void JoinJam(Vector2 spot, float faceX)
@@ -44,6 +90,7 @@ namespace BrambleSong.Village
             jamSpot = spot;
             jamFaceX = faceX;
             jamBeat = false;
+            if (worker != null) worker.LeaveForJam();
             // 저녁 연주 음표가 없던 라비도 합주 동안은 머리 위 음표로 "연주 중"을 알린다.
             if (note == null) { MakeNote(); noteForJamOnly = true; }
             note.gameObject.SetActive(true);
@@ -54,6 +101,7 @@ namespace BrambleSong.Village
         {
             if (!jamming) return;
             jamming = false;
+            if (worker != null) worker.BackFromJam();
             if (noteForJamOnly && note != null) note.gameObject.SetActive(false);
             restLeft = 0.5f + (float)random.NextDouble();
             PickTarget();
@@ -168,7 +216,12 @@ namespace BrambleSong.Village
             }
             if (jamming)
             {
-                UpdateJam();
+                if (worker == null || !worker.WalkingToJam()) UpdateJam();
+                return;
+            }
+            if (worker != null)
+            {
+                worker.Tick();
                 return;
             }
             if (restLeft > 0)
