@@ -951,8 +951,9 @@ namespace BrambleSong
                     cheer = cheerWaitText;
                 }
                 else cheer = Hud.Text("key.cheer", "응원");
-                Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer, ClickAction.Cheer);
+                x = Hud.KeyCap(x, y, PlayInput.KeyName("Cheer"), cheer, ClickAction.Cheer);
             }
+            if (ctrl.CanGoHomeNow) HomeButton.DrawInStrip(area, s, x);
         }
 
         // 지도 판 위 줄 글: 시간대·지역이 바뀔 때만 다시 만든다.

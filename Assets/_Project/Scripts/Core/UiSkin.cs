@@ -124,6 +124,8 @@ namespace BrambleSong
         public static readonly Color RoleGoHi = new Color32(228, 128, 88, 255);
         public static readonly Color RoleGoLo = new Color32(120, 46, 30, 255);
         public static readonly Color RoleGoRim = new Color32(232, 190, 104, 255);
+        public static readonly Color GoBadge = new Color(0.38f, 0.12f, 0.06f, 0.6f);     // 주홍 버튼 안 둥근 키 표: 버튼과 한 덩어리로 보이게 같은 계열의 짙은 색
+        public static readonly Color GoHoverGlow = new Color(1f, 0.92f, 0.8f, 0.14f);    // 마우스를 올린 주홍 버튼을 살짝 밝힌다
         public static readonly Color RoleGoShadow = new Color32(16, 12, 10, 255);
         public static readonly Color RoleTeal = new Color32(32, 92, 86, 255);   // 보조 버튼(테두리만) = 청록
         public static readonly Color RoleRange = new Color32(70, 104, 142, 255);   // 고른 구간(연습 칸)

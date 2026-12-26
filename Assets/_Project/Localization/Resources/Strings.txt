@@ -1641,9 +1641,8 @@ map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
 map.region.home	마을	Village	村	村庄
-map.region.home_button	마을로 돌아가기	Return to village	村に帰る	返回村庄
 map.region.home_confirm	한 번 더 누르면 나들이를 마치고 마을로 가요	Press again to end the trip and go home	もう一度押すとおでかけを終えて村に帰ります	再按一次就结束外出回村
-map.region.home_title	마을로 돌아가기	Return to the village	村へ帰る	返回村庄
+map.region.home_title	마을로 가기	Go to the village	村へ行く	去村子
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
 map.region.story	이 지역 이야기	About this area	この地域のお話	这片区域的故事
