@@ -136,6 +136,14 @@ namespace BrambleSong
             return st;
         }
 
+        /// <summary>둥근 도장 한가운데의 등급 글자. 글꼴마다 대문자 높이가 달라 가운데에 오게 옮겨 그린다(RankStampRules).</summary>
+        public static void StampLetter(Vector2 center, float r, string text, Color color, float s)
+        {
+            int size = RankStampRules.SizeFor(text.Length);
+            float down = RankStampRules.DownPerSize(Loc.Current, text == "-") * size * s;
+            UiSkin.OutlinedLabel(new Rect(center.x - r, center.y - r + down, 2 * r, 2 * r), text, RoundStyle(size, TextAnchor.MiddleCenter, true), color, s * 0.5f);
+        }
+
         /// <summary>창 위 테에 걸친 나무 판 리본 + 둥근 글꼴 큰 제목. 열린 뒤 0.25초 동안 위에서 살짝 내려온다.</summary>
         public static Rect TitleRibbon(Rect window, string title, bool roundOk, float s, float t, float openSeconds)
         {

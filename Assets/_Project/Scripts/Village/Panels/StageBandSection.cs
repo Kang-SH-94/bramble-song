@@ -81,7 +81,7 @@ namespace BrambleSong.Village
             board.NewTag = news > 0 ? VillageText.Format("band.new_songs", "NEW {0}", news) : null;
             board.ChangeLabel = VillageText.Get("band.change", "곡 바꾸기");
             board.HasShort = BandShortSongs.Has(song);
-            board.Full = save.BandFullSongs;
+            board.Full = !save.BandShortPick;
             board.LengthNames[0] = StagePanel.LengthLabel(song, true);
             board.LengthNames[1] = StagePanel.LengthLabel(song, false);
 
@@ -245,8 +245,7 @@ namespace BrambleSong.Village
             }
             if (row == BandPickBoard.RowSpeed)
             {
-                int n = BandNoteSpeed.Steps.Length, now = System.Array.IndexOf(BandNoteSpeed.Steps, BandNoteSpeed.Clamp(save.BandNoteSpeed));
-                panel.SetNoteSpeed(BandNoteSpeed.Steps[BandPickBoard.Wrap(now + board.ArrowAt(row, at), n)]);
+                panel.OpenNoteSpeedPicker();
                 return;
             }
             if (board.IsSwitch(row)) save.BandModifierPick = BandModifiers.Toggle(save.BandModifierPick, BandModifiers.All[row - BandPickBoard.RowSwitchFirst]);
@@ -256,7 +255,7 @@ namespace BrambleSong.Village
                 if (chip < 0) return;
                 if (row == BandPickBoard.RowDifficulty) save.BandDifficultyPick = chip;
                 else if (row == BandPickBoard.RowKeys) save.BandKeyPick = BandChart.KeyPicks[chip];
-                else save.BandFullSongs = chip == 1;
+                else save.BandShortPick = chip != 1;
             }
             AudioService.PlaySfx(SoundKeys.UiToggle);
             ctx.Commit();

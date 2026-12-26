@@ -23,6 +23,12 @@ namespace BrambleSong.UI
         /// <summary>값을 그 언어 글꼴로 그릴 때 (언어 고르기 칸). null이면 지금 언어.</summary>
         public Func<Language?> ValueLanguage;
 
+        /// <summary>선택지가 셋 이상인 칸: 누르면(←→도) 이 목록 창을 띄우고, 창에서 "적용"할 때만 바뀐다. 켜고 끄기처럼 둘뿐이면 Step을 쓴다.</summary>
+        public Func<ChoiceListSetup> List;
+        /// <summary>0~100 막대로 보여 주는 칸(음량): 지금 값과 바꾸기. 막대를 누르거나 끌면 그 값으로 바로 간다.</summary>
+        public Func<int> BarValue;
+        public Action<int> SetBar;
+
         // 화면에 그릴 글자 (Refresh 때 만든다)
         public string LabelText = string.Empty;
         public string ValueText = string.Empty;

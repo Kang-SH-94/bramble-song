@@ -365,8 +365,7 @@ namespace BrambleSong
                 ResultFx.Disk(new Rect(mc.x - r + 2 * s, mc.y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), StampFill);
                 ResultFx.Disk(new Rect(mc.x - r + 5 * s, mc.y - r + 5 * s, 2 * r - 10 * s, 2 * r - 10 * s), col);
                 ResultFx.Disk(new Rect(mc.x - r + 7 * s, mc.y - r + 7 * s, 2 * r - 14 * s, 2 * r - 14 * s), StampFill);
-                var st = ResultFx.RoundStyle(40, TextAnchor.MiddleCenter, true);
-                UiSkin.OutlinedLabel(new Rect(mc.x - r, mc.y - r - 2 * s, 2 * r, 2 * r), rankText, st, col, s * 0.5f);
+                ResultFx.StampLetter(mc, r, rankText, col, s);
                 double since = t - TameResultRules.RankAt;
                 if (since < 0.6)
                     for (int a = 0; a < 8; a++)

@@ -225,9 +225,8 @@ namespace BrambleSong.UI
             GladeGui.Head(o.KeysHead.X, o.KeysHead.Y, o.KeysHead.W, HeadKeys);
             for (int i = 0; i < o.Keys.Length; i++) GladeGui.Chip(o.Keys[i], KeyNames[i], i == KeyPick);
             GladeGui.Head(o.SpeedHead.X, o.SpeedHead.Y, o.SpeedHead.W, HeadSpeed);
-            GladeGui.Arrow(BandTestLayout.LeftArrow(o.Speed), false);
-            GladeGui.Fit(BandTestLayout.Value(o.Speed), SpeedName, UiSkin.Text);
-            GladeGui.Arrow(BandTestLayout.RightArrow(o.Speed), true);
+            GladeGui.Chip(o.Speed, SpeedName, false); // 누르면 속도 목록이 펼쳐진다
+            MenuDraw.DownArrow(o.Speed.Right - 16, o.Speed.Y + o.Speed.H / 2, UiSkin.Accent);
             if (!stage) DrawOffset(o);
             GladeGui.Head(o.HelpHead.X, o.HelpHead.Y, o.HelpHead.W, HeadSwitches);
             for (int i = 0; i < o.Switches.Length; i++) GladeGui.Switch(o.Switches[i], SwitchNames[i], SwitchOn[i], Selected == RowSwitchFirst + i);
@@ -257,11 +256,9 @@ namespace BrambleSong.UI
         {
             if (!stage)
             {
-                var value = BandTestLayout.Value(o.Lineup);
-                GladeGui.Arrow(BandTestLayout.LeftArrow(o.Lineup), false);
-                GladeGui.Arrow(BandTestLayout.RightArrow(o.Lineup), true);
-                GladeGui.Paper(value, Selected == RowLineup);
-                GladeGui.Fit(new UiRect(value.X + 8, value.Y, value.W - 16, value.H), LineupName, UiSkin.Text);
+                GladeGui.Paper(o.Lineup, Selected == RowLineup); // 누르면 편성 목록이 펼쳐진다
+                GladeGui.Fit(new UiRect(o.Lineup.X + 26, o.Lineup.Y, o.Lineup.W - 52, o.Lineup.H), LineupName, UiSkin.Text);
+                MenuDraw.DownArrow(o.Lineup.Right - 16, o.Lineup.Y + o.Lineup.H / 2, UiSkin.Accent);
                 GladeGui.Note(o.Combo, ComboLine);
             }
             for (int i = 1; i < SeatCount; i += 2) DrawSeat(o, i);

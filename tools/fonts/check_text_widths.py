@@ -71,7 +71,7 @@ RULES = [
     ("band.style.help", 600), ("band.style.on_short", 78), ("band.style.off", 78), ("band.style.seated", 116), ("band.style.house", 246),
     ("band.tone.", 116), ("band.style.title", 380), ("band.style.locked", 580), ("band.style.parts", 300), ("band.style.rendering", 580),
     ("game.title", (960 - 40) // 5),  # 타이틀 제목은 5배(60px) 글자: 논리 폭 960에서 양쪽 20씩 남긴다 (TitleScreen)
-    ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940), ("pause.leave_confirm", multi(3, 320)), ("shepherd.pick.title", 320), ("shepherd.pick.male", 128), ("shepherd.pick.female", 128),
+    ("menu.new_game_confirm", 940), ("menu.no_save", 940), ("pause.to_title_confirm", 940), ("pause.leave_confirm", multi(3, 320)), ("band.pause.hint", multi(4, 252)), ("band.pause.restart_confirm", multi(3, 320)), ("band.pause.leave_confirm", multi(3, 320)), ("band.pause.", 212), ("shepherd.pick.title", 320), ("shepherd.pick.male", 128), ("shepherd.pick.female", 128),
     # 저장 칸 고르기 화면(UI/SaveSlotScreen): 판 520 - 칸 여백 20 - 글 여백 16 = 484. 이름 줄은 오른쪽 저장 시각(16글자 ≈ 100) 자리를 뺀다.
     ("save.menu", 212), ("save.title_", 500), ("save.auto_note", 500), ("save.overwrite_confirm", 500), ("save.load_confirm", 500), ("save.menu_load", 212), ("save.done", 500), ("save.just_saved", 140), ("save.failed", 500),
     ("save.auto", 120), ("save.slot", 370), ("save.empty", 484), ("save.broken", 484), ("save.summary", 484), ("save.action_", 120),
@@ -82,9 +82,11 @@ RULES = [
     ("options.title", 680),
     ("options.keys.reset", TWO_COL_LABEL), ("options.keys.group_", TWO_COL_LABEL), ("options.keys.notes.help", multi(2, INNER)), ("options.keys.count.note", multi(2, INNER)),
     ("options.keys.notes", 180), ("options.keys.count", 56), ("options.keys.rebind_prompt", 280),
-    ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
-    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, INNER)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
+    ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, 372)),
+    ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, 372)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100), ("options.audio_offset.keep", 100), ("options.audio_offset.stop", 380),
+    # 선택지 목록 창(UI/Logic/ChoiceListLayout.cs): 줄 글 372 - 굴림막대 14 - 여백. 설명은 두 줄 372.
+    ("options.pick.now", 58), ("options.pick.monitor", 150), ("options.pick.cancel", 170), ("options.backdrop.note", multi(2, 372)),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 64), ("options.audio_offset.zero", 88), ("options.audio_offset.test", 88),
     ("options.", ONE_COL_LABEL),

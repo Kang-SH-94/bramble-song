@@ -152,6 +152,8 @@ namespace BrambleSong.UI
                 st.normal.textColor = TextColor;
                 styles[step, a, fontSlot] = st;
             }
+            // 위 맞춤과 가운데 맞춤이 한 벌을 같이 쓴다. 먼저 만든 쪽 맞춤이 남으면 메뉴 줄 글이 위로 붙어 보여서(서식지 멈춤 메뉴), 부를 때마다 맞춘다.
+            if (st.alignment != anchor) st.alignment = anchor;
             return st;
         }
 
@@ -256,6 +258,12 @@ namespace BrambleSong.UI
         {
             tempContent.text = text;
             return tempContent;
+        }
+
+        /// <summary>누르면 목록이 펼쳐진다는 ▼ 표시. 글꼴에 없는 글자라 줄로 그린다.</summary>
+        public static void DownArrow(int cx, int cy, Color c)
+        {
+            for (int i = 0; i < 5; i++) Fill(new UiRect(cx - 4 + i, cy - 2 + i, 9 - 2 * i, 1), c);
         }
 
         /// <summary>메뉴 칸 하나 (고른 칸은 밝게, 흐린 칸은 흐린 글자).</summary>
