@@ -6,6 +6,9 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace BrambleSong.Logic
 {
+    /// <summary>키를 언제 쓰는지. 걷기와 노트 치기는 같은 키를 나눠 쓴다.</summary>
+    public enum KeyUse { Other = 0, Walk = 1, Notes = 2 }
+
     public static class KeyNames
     {
         [NoAutoStaticsCleanup] // 한 번 만들면 바뀌지 않는 표라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
@@ -38,6 +41,27 @@ namespace BrambleSong.Logic
             if (lower.StartsWith("numpad") && lower.Length > 6) return "Num" + Short(lower.Substring(6));
             if (lower.StartsWith("digit") && lower.Length > 5) return lower.Substring(5);
             return lower.ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// 처음부터 같은 키를 나눠 쓰는 두 묶음인지. 걷기(WASD)와 노트 치기(A S D …)는 동시에 하지 않아 기본 키부터 겹친다.
+        /// 이걸 겹침으로 보면 노트 키를 S로 바꿨을 때 "아래로 걷기"가 엉뚱한 키로 바뀐다.
+        /// </summary>
+        public static bool CanShareKey(KeyUse a, KeyUse b)
+        {
+            return (a == KeyUse.Walk && b == KeyUse.Notes) || (a == KeyUse.Notes && b == KeyUse.Walk);
+        }
+
+        /// <summary>FindConflict와 같지만, 같은 키를 나눠 써도 되는 묶음(CanShareKey)의 칸은 겹침으로 보지 않는다. uses는 paths와 같은 순서다.</summary>
+        public static int FindConflict(IList<string> paths, IList<KeyUse> uses, int changing, string newPath)
+        {
+            if (string.IsNullOrEmpty(newPath)) return -1;
+            for (int i = 0; i < paths.Count; i++)
+            {
+                if (i == changing || CanShareKey(uses[i], uses[changing])) continue;
+                if (string.Equals(paths[i], newPath, System.StringComparison.OrdinalIgnoreCase)) return i;
+            }
+            return -1;
         }
 
         /// <summary>
