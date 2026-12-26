@@ -107,6 +107,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void MissingPartWithoutItsStationIsToldFirst()
+        {
+            var s = Save(3, 0);
+            var spec = new MonsterSpec { Grade = 4 }; // 먹이 + 갈대 줄 + 공명돌
+            RanchWorkRules.EnsureStarters(s);
+            s.RanchStations.Add(new RanchStation { Kind = (int)StationKind.Weaver, Slot = 2 });
+            Assert.AreEqual(RanchPart.ResoStone, WelcomeRules.MissingPart(s, spec, false), "돌 작업대가 없으면 기다려도 안 생긴다: 엮기대가 만들고 있는 줄보다 먼저 알린다");
+            RanchWorkRules.AddPart(s, RanchPart.ResoStone, 30);
+            Assert.AreEqual(RanchPart.ReedCord, WelcomeRules.MissingPart(s, spec, false));
+            RanchWorkRules.AddPart(s, RanchPart.ReedCord, 30);
+            Assert.AreEqual(RanchPart.LabiFood, WelcomeRules.MissingPart(s, spec, false));
+            RanchWorkRules.AddPart(s, RanchPart.LabiFood, 30);
+            Assert.IsNull(WelcomeRules.MissingPart(s, spec, false));
+        }
+
+        [Test]
         public void LabiWithoutItsInstrumentCannotBeInvited()
         {
             var s = Save();

@@ -144,7 +144,7 @@ namespace BrambleSong
                     messageText = Hud.Text("welcome.pick.placed", "자리를 차려 뒀어요. 치우면 놓은 부품을 모두 돌려받아요.");
                     return;
                 case WelcomeBlock.NeedsInstrument:
-                    messageText = Hud.Format("welcome.pick.instrument", "와도 부를 악기가 없어요. 먼저 공방에서 {0}(을)를 만들어요.", HintText.InstrumentName(o.Spec.LikedInstrument));
+                    messageText = Hud.Format("welcome.pick.instrument", "와도 부를 악기가 없어요. 먼저 공방에서 {0}을(를) 만들어요.", HintText.InstrumentName(o.Spec.LikedInstrument));
                     return;
                 case WelcomeBlock.NoSlot:
                     messageText = WelcomeRules.Slots(save) < WelcomeRules.MaxSlots
@@ -157,12 +157,12 @@ namespace BrambleSong
             }
             if (!WelcomeRules.CanAfford(save, o.Spec, lumi))
             {
-                messageText = Hud.Text("welcome.pick.parts", "부품이 모자라요. 목장 '일 맡기기'에서 라비가 만들어 줘요.");
+                messageText = PartsMessage(save, o);
                 return;
             }
             if (o.Spec.RequiredCompanionId != null)
             {
-                messageText = Hud.Format("welcome.pick.companion", "{0}(와)과 함께 가야 나와요. 동료로 데려가요.", HintText.MonsterName(o.Spec.RequiredCompanionId));
+                messageText = Hud.Format("welcome.pick.companion", "{0}과(와) 함께 가야 나와요. 동료로 데려가요.", HintText.MonsterName(o.Spec.RequiredCompanionId));
                 messageBad = false;
                 return;
             }
@@ -173,6 +173,20 @@ namespace BrambleSong
             }
             messageBad = false;
             messageText = Hud.Text("welcome.pick.ready", "날씨가 나빠도 와요. 놀라 달아나도 다음 날 다시 와요.");
+        }
+
+        // 무엇이 모자라고 어떻게 하면 생기는지까지 적는다. "부품이 모자라요"만으로는 작업대를 지어야 하는지, 기다리면 되는지 모른다.
+        private string PartsMessage(SaveData save, WelcomeOption o)
+        {
+            var part = WelcomeRules.MissingPart(save, o.Spec, lumi);
+            if (part == null) return "";
+            var station = RanchWorkRules.RecipeOfPart(part.Value);
+            string name = Hud.Text(RanchWorkRules.PartNameKey(part.Value), part.Value.ToString());
+            if (RanchWorkRules.StationOf(save, station.Kind) != null)
+                return Hud.Format("welcome.pick.parts", "{0}이(가) 모자라요. 목장에서 라비가 일하면 모여요. 맡긴 라비가 있는지 봐요.", name);
+            if (save.LevelOf(BuildingId.Ranch) < station.RanchLevel)
+                return Hud.Format("welcome.pick.parts_ranch", "{0}이(가) 모자라요. 목장을 {1}레벨로 키우면 만들 수 있어요.", name, station.RanchLevel);
+            return Hud.Format("welcome.pick.parts_build", "{0}이(가) 모자라요. 목장 '일 맡기기'에서 '{1}' 작업대를 지어요.", name, BrambleSong.Village.WorkSection.StationName(station.Kind));
         }
 
         private int Page { get { return index / WelcomeLayout.PageSize; } }

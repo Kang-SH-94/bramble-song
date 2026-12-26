@@ -49,7 +49,7 @@ namespace BrambleSong
             foreach (var w in WelcomeRules.List(save))
             {
                 if (WelcomeRules.StateOf(w, ctx, slot) != WelcomeState.Here) continue;
-                nowText = Hud.Format("welcome.map_now", "지금은 {0}. 초대한 {1}(이)가 {2} {3}에 와 있어요!", HintText.TimeName(slot), HintText.MonsterName(w.SpeciesId),
+                nowText = Hud.Format("welcome.map_now", "지금은 {0}. 초대한 {1}이(가) {2} {3}에 와 있어요!", HintText.TimeName(slot), HintText.MonsterName(w.SpeciesId),
                     HintText.HabitatName((HabitatId)w.Habitat), Hud.Text(ZoneRules.NameKey((HabitatId)w.Habitat, w.Zone), ""));
                 break;
             }

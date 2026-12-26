@@ -2505,6 +2505,7 @@ welcome.here_near	초대한 {0} 와 있어요!\n흔들리는 곳에 다가가 �
 welcome.mark	초대한 라비	Your guest	招待したラビ	邀请的拉比
 welcome.state.here	{0} 와 있어요!	{0} is here!	{0}が来ています！	{0}来了！
 welcome.state.time	초대한 {0} {1}에 와요.	{0} comes in the {1}.	{0}は{1}に来ます。	{0}会在{1}来。
+welcome.state.room	목장이 가득 찼어요.\n자리를 비우면 {0} 또 와요.	The ranch is full.\nMake room and {0} will be here again.	牧場がいっぱいです。\n空きを作って来ると{0}がまた来ています。	牧场满了。\n腾出位置再来，{0}还会在这里。
 welcome.state.startled	{0} 놀라 달아났어요.\n내일 다시 와요.	{0} got startled and ran.\nIt comes back tomorrow.	{0}は驚いて逃げました。\n明日また来ます。	{0}受惊跑掉了。\n明天还会再来。
 welcome.state.companion	{0} 망설이고 있어요.\n{1} 함께 오면 나와요.	{0} is hesitating.\nBring {1} along and it will come out.	{0}はためらっています。\n{1}と一緒に来ると出てきます。	{0}还在犹豫。\n带上{1}一起来，它就会出来。
 welcome.state.area	{0} 망설이고 있어요.\n목장에 {1} 쉼터가 있으면 나와요.	{0} is hesitating.\nIt comes out if your ranch has a {1} area.	{0}はためらっています。\n牧場に{1}のエリアがあると出てきます。	{0}还在犹豫。\n牧场有{1}区域的话，它就会出来。
@@ -2529,7 +2530,9 @@ welcome.pick.instrument	와도 부를 악기가 없어요. 먼저 공방에서 {
 welcome.pick.no_slot	자리를 모두 썼어요. 하나를 치우거나 목장을 키우면 더 차릴 수 있어요.	All spots are in use. Clear one, or upgrade the ranch for more.	席はすべて使っています。ひとつ片づけるか、牧場を強化すると増やせます。	席位都用完了。收起一个，或升级牧场就能再摆。
 welcome.pick.no_slot_max	자리를 모두 썼어요. 하나를 치우면 새로 차릴 수 있어요.	All spots are in use. Clear one to set a new one.	席はすべて使っています。ひとつ片づけると新しく用意できます。	席位都用完了。收起一个就能重新摆放。
 welcome.pick.zone_taken	그 지역에는 이미 다른 라비의 자리가 있어요. 한 지역에 하나만 차릴 수 있어요.	Another Labi already has a spot in that area. Each area holds one.	その地域にはもう別のラビの席があります。ひとつの地域に席はひとつです。	那个区域已经有其他拉比的席位了。每个区域只能摆一个。
-welcome.pick.parts	부품이 모자라요. 목장 '일 맡기기'에서 라비가 만들어 줘요.	You need more parts. Labi make them under Jobs at the ranch.	部品が足りません。牧場の「お仕事」でラビが作ってくれます。	零件不够。在牧场的“分配工作”里让拉比制作吧。
+welcome.pick.parts	{0}이(가) 모자라요. 목장에서 라비가 일하면 모여요. 맡긴 라비가 있는지 봐요.	Not enough {0}. Labi working at the ranch make it. Check that someone has the job.	{0}が足りません。牧場で働くラビが作ります。お仕事をまかせたか見てみましょう。	{0}不够。在牧场工作的拉比会制作它。看看有没有分配工作。
+welcome.pick.parts_ranch	{0}이(가) 모자라요. 목장을 {1}레벨로 키우면 만들 수 있어요.	Not enough {0}. Raise the ranch to level {1} to make it.	{0}が足りません。牧場をレベル{1}にすると作れます。	{0}不够。把牧场升到{1}级就能制作。
+welcome.pick.parts_build	{0}이(가) 모자라요. 목장 '일 맡기기'에서 '{1}' 작업대를 지어요.	Not enough {0}. Build the {1} station under Jobs at the ranch.	{0}が足りません。牧場の「お仕事」で「{1}」の作業台を建てましょう。	{0}不够。在牧场的“分配工作”里建造“{1}”工作台吧。
 welcome.pick.companion	{0}과(와) 함께 가야 나와요. 동료로 데려가요.	It only comes out if {0} is with you. Bring it as a companion.	{0}と一緒でないと出てきません。仲間として連れていきましょう。	要和{0}一起去它才会出来。把它带作同伴吧。
 welcome.pick.ranch_full	목장이 가득 찼어요. 만나기 전에 자리를 비워 두면 좋아요.	Your ranch is full. Make room before you meet it.	牧場がいっぱいです。会う前に空きを作っておきましょう。	牧场满了。见面之前先腾出位置吧。
 welcome.pick.ready	날씨가 나빠도 와요. 놀라 달아나도 다음 날 다시 와요.	It comes in any weather. If startled, it returns the next day.	天気が悪くても来ます。驚いて逃げても次の日にまた来ます。	天气不好也会来。受惊跑掉后，第二天还会再来。

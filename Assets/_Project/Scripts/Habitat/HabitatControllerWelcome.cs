@@ -123,7 +123,12 @@ namespace BrambleSong
         private void FinishWelcome(bool ranchFull)
         {
             if (Welcome == null || ActiveBush == null || !ActiveBush.IsGuest) return;
-            if (ranchFull) { guestWaitsForRoom = true; return; }
+            if (ranchFull)
+            {
+                guestWaitsForRoom = true;
+                WelcomeNow = WelcomeState.NoRoom; // 이름표가 "와 있어요"로 남지 않게
+                return;
+            }
             TakeWelcomeDown();
         }
 
@@ -158,6 +163,7 @@ namespace BrambleSong
             {
                 case WelcomeState.Here: return Hud.Format("welcome.state.here", "{0} 와 있어요!", name);
                 case WelcomeState.Startled: return Hud.Format("welcome.state.startled", "{0} 놀라 달아났어요.\n내일 다시 와요.", name);
+                case WelcomeState.NoRoom: return Hud.Format("welcome.state.room", "목장이 가득 찼어요.\n자리를 비우면 {0} 또 와요.", name);
                 case WelcomeState.NeedsCompanion: return Hud.Format("welcome.state.companion", "{0} 망설이고 있어요.\n{1} 함께 오면 나와요.", name, HintText.J(HintText.MonsterName(spec.RequiredCompanionId), "이", "가"));
                 case WelcomeState.NeedsRanchArea: return Hud.Format("welcome.state.area", "{0} 망설이고 있어요.\n목장에 {1} 쉼터가 있으면 나와요.", name, HintText.AreaName(spec.RequiredArea));
                 default: return Hud.Format("welcome.state.time", "초대한 {0} {1}에 와요.", name, HintText.Times(spec.Times));

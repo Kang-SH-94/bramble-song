@@ -56,6 +56,8 @@ namespace BrambleSong.Logic
         NeedsCompanion = 3,
         /// <summary>목장에 그 라비가 좋아하는 구역이 없다.</summary>
         NeedsRanchArea = 4,
+        /// <summary>만났지만 목장이 가득 차 못 데려왔다. 화면에서만 쓰고 StateOf는 돌려주지 않는다.</summary>
+        NoRoom = 5,
     }
 
     public static class WelcomeRules
@@ -69,14 +71,15 @@ namespace BrambleSong.Logic
         /// <summary>솜실·조율 결정을 놓은 자리에서 루미(색 다른 라비)일 확률. 그냥 만날 때는 RanchRules.WildVariantChance(0.03).</summary>
         public const double LumiChance = 0.2;
 
-        // ── 드는 부품: 등급이 오를수록 새 작업대가 필요하다. ★1은 처음 받는 먹이밭만으로 되어 방법을 익힌다 ──
+        // ── 드는 부품: 등급이 오를수록 새 작업대(엮기대, 돌 작업대, 조율대)가 필요하다. ★1·★2는 처음 받는 먹이밭만으로 되어 방법을 익힌다.
+        // 다듬은 판은 받지 않는다: 가상 플레이에서 목장 2단계에 쓸 판이 모자라 이틀 늦어졌다. 늘 남아도는 먹이와 갈대 줄을 쓴다 ──
         private static readonly PartCost[][] Costs =
         {
-            new[] { new PartCost(RanchPart.LabiFood, 3) },
-            new[] { new PartCost(RanchPart.LabiFood, 4), new PartCost(RanchPart.Plank, 1) },
-            new[] { new PartCost(RanchPart.LabiFood, 5), new PartCost(RanchPart.Plank, 2), new PartCost(RanchPart.ReedCord, 2) },
-            new[] { new PartCost(RanchPart.LabiFood, 6), new PartCost(RanchPart.ReedCord, 2), new PartCost(RanchPart.ResoStone, 3) },
-            new[] { new PartCost(RanchPart.LabiFood, 8), new PartCost(RanchPart.ResoStone, 4), new PartCost(RanchPart.TunedCrystal, 2) },
+            new[] { new PartCost(RanchPart.LabiFood, 4) },
+            new[] { new PartCost(RanchPart.LabiFood, 6) },
+            new[] { new PartCost(RanchPart.LabiFood, 8), new PartCost(RanchPart.ReedCord, 3) },
+            new[] { new PartCost(RanchPart.LabiFood, 12), new PartCost(RanchPart.ReedCord, 4), new PartCost(RanchPart.ResoStone, 3) },
+            new[] { new PartCost(RanchPart.LabiFood, 16), new PartCost(RanchPart.ResoStone, 5), new PartCost(RanchPart.TunedCrystal, 2) },
         };
         private static readonly PartCost[] LumiExtra = { new PartCost(RanchPart.Yarn, 2), new PartCost(RanchPart.TunedCrystal, 1) };
 
@@ -226,6 +229,19 @@ namespace BrambleSong.Logic
             foreach (var c in CostOf(s)) if (c.Kind == part) n += c.Amount;
             if (lumi) foreach (var c in LumiExtra) if (c.Kind == part) n += c.Amount;
             return n;
+        }
+
+        /// <summary>모자란 부품 하나(없으면 null). 만드는 작업대가 아직 없는 부품을 먼저 알린다: 기다려도 안 생기니 지어야 한다.</summary>
+        public static RanchPart? MissingPart(SaveData save, MonsterSpec s, bool lumi)
+        {
+            RanchPart? found = null;
+            foreach (RanchPart p in Enum.GetValues(typeof(RanchPart)))
+            {
+                if (RanchWorkRules.PartCount(save, p) >= Need(s, p, lumi)) continue;
+                if (RanchWorkRules.StationOf(save, RanchWorkRules.RecipeOfPart(p).Kind) == null) return p;
+                if (found == null) found = p;
+            }
+            return found;
         }
 
         /// <summary>자리를 차린다. 화면이 검사를 빠뜨려도 여기서 다시 막는다. 안 되면 null이고 부품은 그대로다.</summary>
