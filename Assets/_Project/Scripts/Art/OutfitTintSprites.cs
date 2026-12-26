@@ -28,6 +28,13 @@ namespace BrambleSong.Art
         private static Texture2D portrait;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static int portraitStamp = -1;
+        // 옷장에서 입어 보는 색 조합(게임 속 모습). 창을 닫으면 버린다
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int tryCombo;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Texture2D trySheet;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static readonly Dictionary<Sprite, Sprite> trySprites = new Dictionary<Sprite, Sprite>();
         private static readonly byte[][] targets = new byte[WardrobeRules.PartCount][]; // 칠하기 직전에 늘 다시 채운다
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -37,6 +44,9 @@ namespace BrambleSong.Art
             wornCombo = 0;
             wornSheet = null;
             wornSprites.Clear();
+            tryCombo = 0;
+            trySheet = null;
+            trySprites.Clear();
             portrait = null;
             portraitStamp = -1;
         }
@@ -73,19 +83,42 @@ namespace BrambleSong.Art
             if (combo == 0) return plain;
             Sprite s;
             if (wornSprites.TryGetValue(plain, out s)) return s;
-            if (wornSprites.Count == 0) BuildWorn(combo);
+            if (wornSprites.Count == 0) wornSheet = BuildSheet(combo, wornSprites);
             // 묶음에 없던 그림은 원래 그림으로 적어 두어 다시 칠하려 들지 않는다
             if (!wornSprites.TryGetValue(plain, out s)) wornSprites[plain] = s = plain;
             return s;
         }
 
+        /// <summary>옷장: 그 색 조합을 입어 본 낱장. 조합이 바뀔 때만 다시 칠한다. 못 만들면 받은 그림 그대로.</summary>
+        public static Sprite Try(Sprite plain, int combo)
+        {
+            if (combo == 0 || !OutfitTint.Enabled) return plain;
+            if (combo == WornCombo) return Worn(plain);
+            if (combo != tryCombo) { DropTry(); tryCombo = combo; }
+            Sprite s;
+            if (trySprites.TryGetValue(plain, out s)) return s;
+            if (trySprites.Count == 0) trySheet = BuildSheet(combo, trySprites);
+            if (!trySprites.TryGetValue(plain, out s)) trySprites[plain] = s = plain;
+            return s;
+        }
+
+        /// <summary>옷장 창을 닫을 때 입어 본 그림을 버린다(메모리).</summary>
+        public static void DropTry()
+        {
+            foreach (var p in trySprites) if (p.Value != null && p.Value != p.Key) Object.Destroy(p.Value);
+            trySprites.Clear();
+            if (trySheet != null) Object.Destroy(trySheet);
+            trySheet = null;
+            tryCombo = 0;
+        }
+
         // 목동 낱장만 작은 판 한 장에 모아 칠한다: 큰 묶음(서식지 물건까지 든 판)을 통째로 하나 더 들고 있지 않게.
-        private static void BuildWorn(int combo)
+        private static Texture2D BuildSheet(int combo, Dictionary<Sprite, Sprite> into)
         {
             var plains = NewArtSprites.PlainShepherds();
-            if (plains.Count == 0 || !FillTargets(combo)) return;
+            if (plains.Count == 0 || !FillTargets(combo)) return null;
             var atlas = NewArtSprites.LoadShepherdAtlas(); // 읽을 수 있는 사본. 칠하고 바로 버린다
-            if (atlas == null) return;
+            if (atlas == null) return null;
             var from = atlas.GetPixels32();
             int fromW = atlas.width;
             Object.Destroy(atlas);
@@ -115,15 +148,16 @@ namespace BrambleSong.Art
                         to[(p.y + row) * SheetW + p.x + col] = Tint(from[(fy + row) * fromW + fx + col], area);
                 }
             }
-            wornSheet = NewTexture(SheetW, sheetH, to, FilterMode.Point);
+            var sheet = NewTexture(SheetW, sheetH, to, FilterMode.Point);
             for (int i = 0; i < plains.Count; i++)
             {
                 var p = plains[i];
                 var r = new Rect(places[i].x, places[i].y, places[i].width, places[i].height);
-                var s = Sprite.Create(wornSheet, r, new Vector2(p.pivot.x / p.rect.width, p.pivot.y / p.rect.height), p.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                var s = Sprite.Create(sheet, r, new Vector2(p.pivot.x / p.rect.width, p.pivot.y / p.rect.height), p.pixelsPerUnit, 0, SpriteMeshType.FullRect);
                 s.name = p.name; // 발밑 그림자·왼쪽 보기 그림을 이름으로 찾는다(GroundBlend)
-                wornSprites[p] = s;
+                into[p] = s;
             }
+            return sheet;
         }
 
         /// <summary>뼈대 그림판을 입은 옷 색으로 읽는다. 부른 쪽(ShepherdRig)이 주인이라 다 쓰면 지운다.</summary>

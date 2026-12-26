@@ -652,6 +652,7 @@ namespace BrambleSong
             }
             float dt = UnityEngine.Time.deltaTime;
             Elapsed += dt;
+            if (Player != null) Notices.Tick(Player.transform.position.x, Player.transform.position.y, Elapsed);
             for (int i = messages.Count - 1; i >= 0; i--)
                 if (Elapsed - messages[i].At > 6f) messages.RemoveAt(i);
 
@@ -1729,7 +1730,7 @@ namespace BrambleSong
             AudioService.PlaySfx(SoundKeys.Clue);
             Sound.Voice(kind, HabitatPhraseBook.PhraseBeats);
             PlayResult(PlayVerdict.Success, Hud.Text("play.trail", "흔적: 메아리가 답했어요"));
-            TrailNote(Trail.Read(mark, save));
+            TrailNoteHere(Trail.Read(mark, save));
             // 첫 흔적은 오늘 덤불이 좋아하는 가락도 알려 준다(흔적을 따라가는 보람).
             if (Call == null && mark == 0 && !favoriteFound) // 새 부르기에서는 연주로 재료를 얻지 않아 좋아하는 가락도 쓰이지 않는다
             {
@@ -2255,7 +2256,7 @@ namespace BrambleSong
                     summary.Hints++;
                 }
                 AudioService.PlaySfx(SoundKeys.Clue);
-                TrailNote(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
+                TrailNoteHere(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
                 // 지역 기억에 남긴다: 이 지역에서 그 라비가 (나오는 시간대에) 더 잘 나오고 지도에 "흔적"으로 보인다.
                 if (Habitat.Map != null) TraceRestRules.RecordTrace(save, Habitat.Id, Habitat.Zone, spec.Id);
                 foundTrace = true;
@@ -3414,7 +3415,7 @@ namespace BrambleSong
             {
                 f.NextBlockSay = Elapsed + 4f;
                 AudioService.PlaySfx(SoundKeys.MonsterCall(f.Spec.Id), 0.5f);
-                Warn(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, [{1}]로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
+                WarnHere(Hud.Format("guard.block", "{0} 길을 막아요. 머리 위에 z가 뜨면 살금살금 지나가거나, [{1}]로 달래 보세요.", HintText.J(HintText.MonsterName(f.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
             }
         }
 
@@ -3727,18 +3728,18 @@ namespace BrambleSong
             if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
             {
                 // 두 줄을 한 말풍선에(같은 자리 말풍선은 바꿔 쓰니 따로 띄우면 앞 줄이 지워진다).
-                Warn(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind) + BoulderBest(e.LockKind));
+                WarnHere(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind) + BoulderBest(e.LockKind));
                 return;
             }
             if (!HabitatUnlockRules.IsOpen(save, e.ToHabitat))
             {
                 // 샛길은 다른 서식지로 이어진다. 지도에서 잠긴 서식지는 샛길로도 들어가지 않는다(HabitatUnlockRules).
-                Warn(Hud.Format("zone.side.habitat_locked", "{0}은(는) 아직 갈 수 없어요. 지도에서 여는 조건을 확인해 보세요.", HintText.HabitatName(e.ToHabitat)));
+                WarnHere(Hud.Format("zone.side.habitat_locked", "{0}은(는) 아직 갈 수 없어요. 지도에서 여는 조건을 확인해 보세요.", HintText.HabitatName(e.ToHabitat)));
                 return;
             }
             if (e.NeedsSong && !Exits.SideOpened)
             {
-                Warn(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
+                WarnHere(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
                 return;
             }
             // 밤에 앞 구역으로 돌아가는 길은 시간이 남지 않아 곧장 마을로 간다(깊은 구역에 갇히지 않게, ZoneTravelRules).
@@ -3751,7 +3752,7 @@ namespace BrambleSong
             }
             if (ZoneTravelRules.TooLate(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
             {
-                Warn(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
+                WarnHere(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
             if (!ConfirmExit(e)) return;
@@ -3800,12 +3801,12 @@ namespace BrambleSong
             armedExitAt = Elapsed;
             if (home)
             {
-                Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
+                NotifyHere(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
                 return false;
             }
             string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
             string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
-            Notify(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
+            NotifyHere(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
             return false;
         }
 
@@ -4025,14 +4026,25 @@ namespace BrambleSong
         /// </summary>
         public void Warn(string text)
         {
+            Warn(text, false);
+        }
+
+        /// <summary>지금 이 자리(막힌 출구·길목지기)에 대한 경고. 목동이 자리를 떠나면 사라진다.</summary>
+        public void WarnHere(string text)
+        {
+            Warn(text, true);
+        }
+
+        private void Warn(string text, bool here)
+        {
             if (string.IsNullOrEmpty(text)) return;
             // 같은 경고가 되풀이되면 세 번째부터 첫 문장만 짧게 띄운다(RepeatNoticeTracker, 12-20 친구 테스트에서 같은 경고 9번).
             int count = repeatWarns.Count(text, Elapsed);
-            if (!RepeatNoticeTracker.IsShort(count)) { Notify(text, NoticeTone.Warn); return; }
+            if (!RepeatNoticeTracker.IsShort(count)) { NotifyPlayer(text, NoticeTone.Warn, here); return; }
             string shortText = RepeatNoticeTracker.ShortForm(text);
             if (Player == null || Phase == HabitatPhase.Calm) { Say(shortText); return; }
             var top = TopOf(Player);
-            Notices.Add(shortText, top.x, top.y, Elapsed, NoticeTone.Warn, RepeatNoticeTracker.ShortShowSeconds);
+            Notices.Add(shortText, top.x, top.y, Elapsed, NoticeTone.Warn, RepeatNoticeTracker.ShortShowSeconds, !here);
             PlayJournal.Write("경고", shortText + " (" + count + "번째, 짧게)");
         }
 
@@ -4050,19 +4062,43 @@ namespace BrambleSong
             Notify(text, NoticeTone.Trail);
         }
 
-        /// <summary>목동 머리 위(또는 at 자리) 갈래 말풍선. 테이밍 화면에서는 말풍선이 안 그려지니 알림 줄로 보낸다.</summary>
+        /// <summary>방금 살핀 덤불·흔적에 대한 알림. 목동이 자리를 떠나면 사라진다.</summary>
+        public void TrailNoteHere(string text)
+        {
+            NotifyHere(text, NoticeTone.Trail);
+        }
+
+        /// <summary>자리와 상관없는 알림(보상·쉬기 결과 등). 목동 머리 위를 따라다니며 시간이 지나면 사라진다.</summary>
         public void Notify(string text, NoticeTone tone)
+        {
+            NotifyPlayer(text, tone, false);
+        }
+
+        /// <summary>지금 서 있는 자리(출구 등)에 대한 알림. 목동이 자리를 떠나면 사라진다.</summary>
+        public void NotifyHere(string text, NoticeTone tone)
+        {
+            NotifyPlayer(text, tone, true);
+        }
+
+        /// <summary>목동 머리 위 갈래 말풍선. 테이밍 화면에서는 말풍선이 안 그려지니 알림 줄로 보낸다.</summary>
+        private void NotifyPlayer(string text, NoticeTone tone, bool here)
         {
             if (string.IsNullOrEmpty(text)) return;
             if (Player == null || Phase == HabitatPhase.Calm) { Say(text); return; }
-            NotifyAt(text, TopOf(Player), tone);
+            AddNotice(text, TopOf(Player), tone, !here);
         }
 
+        /// <summary>물건(at 자리)에 대한 갈래 말풍선. 목동이 멀어지면 사라진다.</summary>
         public void NotifyAt(string text, Vector2 top, NoticeTone tone)
         {
             if (string.IsNullOrEmpty(text)) return;
             if (Phase == HabitatPhase.Calm) { Say(text); return; }
-            Notices.Add(text, top.x, top.y, Elapsed, tone);
+            AddNotice(text, top, tone, false);
+        }
+
+        private void AddNotice(string text, Vector2 top, NoticeTone tone, bool followsPlayer)
+        {
+            Notices.Add(text, top.x, top.y, Elapsed, tone, WorldNoticeLog.ShowSeconds, followsPlayer);
             PlayJournal.Write(tone == NoticeTone.Warn ? "경고" : tone == NoticeTone.Reward ? "보상" : "흔적", text);
         }
 

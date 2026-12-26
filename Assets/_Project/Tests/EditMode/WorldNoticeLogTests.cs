@@ -75,5 +75,76 @@ namespace BrambleSong.Tests
             Assert.AreEqual(NoticeTone.Trail, log.Get(1).Tone);
             Assert.IsFalse(log.Get(0).Warn);
         }
+
+        private const string Trace = "솜털쥐의 흔적: 맑은 날 아침에 나와요.";
+
+        [Test]
+        public void SpotNoticeFadesSoonAfterWalkingAway()
+        {
+            // 덤불 흔적 알림이 멀어져도 화면 끝에 끌려오며 끝까지 남은 버그.
+            var log = new WorldNoticeLog();
+            log.Add(Trace, 10, 5, 0, NoticeTone.Trail);
+            log.Tick(10, 4, 0);
+            log.Tick(16, 4, 3);
+            Assert.AreEqual(0f, WorldNoticeLog.Alpha(log.Get(0), 3 + WorldNoticeLog.LeaveFadeSeconds));
+            Assert.Less(3 + WorldNoticeLog.LeaveFadeSeconds, WorldNoticeLog.ShowSeconds);
+            // 되돌아와도 사라진 알림이 다시 켜지지 않는다.
+            log.Tick(10, 4, 4);
+            Assert.AreEqual(0f, WorldNoticeLog.Alpha(log.Get(0), 4));
+        }
+
+        [Test]
+        public void SpotNoticeStaysWhileNearby()
+        {
+            var log = new WorldNoticeLog();
+            log.Add(Trace, 10, 5, 0, NoticeTone.Trail);
+            log.Tick(10, 4, 0);
+            log.Tick(13, 4, 4);
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), 5));
+        }
+
+        [Test]
+        public void LeavingAtOnceStillLeavesTimeToRead()
+        {
+            var log = new WorldNoticeLog();
+            log.Add(Trace, 10, 5, 0, NoticeTone.Trail);
+            log.Tick(10, 4, 0);
+            log.Tick(16, 4, 0.8f);
+            float read = WorldNoticeLog.ReadSeconds(Trace);
+            Assert.GreaterOrEqual(read, WorldNoticeLog.MinReadSeconds);
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), read));
+            Assert.AreEqual(0f, WorldNoticeLog.Alpha(log.Get(0), read + WorldNoticeLog.LeaveFadeSeconds + 0.01f));
+        }
+
+        [Test]
+        public void FarEventNoticeStaysWhileApproachingThenFadesAfterPassing()
+        {
+            // 멀리 떨어진 별똥별 알림은 뜨자마자 사라지면 안 되고, 다가갔다가 지나치면 사라져야 한다.
+            var log = new WorldNoticeLog();
+            log.Add("별똥별이 떨어졌어요!", 30, 0, 0);
+            log.Tick(10, 0, 0);
+            log.Tick(20, 0, 2);
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), 3));
+            log.Tick(28, 0, 3);
+            log.Tick(20, 0, 4);
+            Assert.AreEqual(0f, WorldNoticeLog.Alpha(log.Get(0), 4.5f));
+        }
+
+        [Test]
+        public void PlayerNoticeIgnoresDistanceAndReusedSlotStartsFresh()
+        {
+            var log = new WorldNoticeLog();
+            log.Add("새 가락을 들었어요", 0, 0, 0, NoticeTone.Reward, WorldNoticeLog.ShowSeconds, true);
+            log.Tick(0, 0, 0);
+            log.Tick(25, 0, 4);
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), 5));
+
+            log.Clear();
+            log.Add(Trace, 0, 0, 10);
+            log.Tick(0, 0, 10);
+            log.Tick(9, 0, 13);
+            log.Add("다시 살폈어요", 0, 0, 14); // 떠난 표시가 남은 칸을 바꿔 써도 새 알림은 또렷하게 뜬다
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), 14));
+        }
 }
 }

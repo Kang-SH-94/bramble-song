@@ -125,7 +125,7 @@ namespace BrambleSong
 
         private void SayOverPlayer(string text)
         {
-            ctrl.SayAt(text, HabitatController.TopOf(ctrl.Player));
+            ctrl.Notify(text, NoticeTone.Plain); // 하늘을 보며 하는 혼잣말이라 걸어가도 따라간다
         }
 
         /// <summary>날개 그림자가 화면 오른쪽 밖에서 왼쪽 밖으로 스쳐 간다(바람 방향).</summary>
@@ -308,7 +308,7 @@ namespace BrambleSong
             var song = StormQuestRules.ConcertSong(save, Loc.Current);
             if (!concert.BeginBoss(song, StormQuestRules.ConcertDifficulty, members, StormQuestRules.ConcertKeys))
             {
-                ctrl.Warn(Hud.Text("storm.not_ready", "바람이 너무 세요. 잠깐 뒤에 다시 불러 봐요."));
+                ctrl.WarnHere(Hud.Text("storm.not_ready", "바람이 너무 세요. 잠깐 뒤에 다시 불러 봐요."));
                 PlayJournal.Write("폭풍매", "공연을 시작하지 못함 " + song);
                 return;
             }
