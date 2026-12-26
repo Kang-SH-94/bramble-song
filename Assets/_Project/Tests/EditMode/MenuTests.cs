@@ -252,6 +252,9 @@ namespace BrambleSong.Tests
                 Assert.IsTrue(l.Panel.Inside(screen), "판이 화면 밖: " + at);
                 var parts = new[] { l.Title, l.Tabs, l.Rows, l.Note, l.Footer };
                 foreach (var p in parts) Assert.IsTrue(p.Inside(l.Panel), "칸이 판 밖: " + at + " " + p);
+                // 돌아가기 버튼: 제목 줄 안, 가운데 제목 글(최대 200)과 안 겹치게
+                Assert.IsTrue(l.BackButton.Inside(l.Title), "돌아가기 버튼이 제목 줄 밖: " + at);
+                Assert.Greater(l.BackButton.X, l.Title.X + l.Title.W / 2 + 100, "돌아가기 버튼이 제목과 겹침: " + at);
                 for (int i = 0; i < parts.Length; i++)
                     for (int j = i + 1; j < parts.Length; j++)
                         Assert.IsFalse(parts[i].Overlaps(parts[j]), "겹침: " + at + " " + parts[i] + " " + parts[j]);

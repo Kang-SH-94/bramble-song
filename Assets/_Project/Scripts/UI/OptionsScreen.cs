@@ -25,7 +25,7 @@ namespace BrambleSong.UI
         private int tab;
         private List<ScreenSize> windowSizes, fullscreenSizes, borderlessSizes;
         private string title, note, onText, offText, rebindPrompt, swapNote, pressAgain;
-        private string keyNav, keyChange, keyTab, keyConfirm, keyBack, actNav, actChange, actTab, actConfirm, actBack;
+        private string keyNav, keyChange, keyTab, keyConfirm, keyBack, actNav, actChange, actTab, actConfirm, actBack, actBackButton;
         private OptionsLayout layout;
         private int layoutForW, layoutForH;
         private bool waitingForKey;
@@ -388,6 +388,7 @@ namespace BrambleSong.UI
             actTab = Loc.Get("action.tab");
             actConfirm = Loc.Get("action.confirm");
             actBack = Loc.Get("action.cancel");
+            actBackButton = Loc.Get("options.back");
             UpdateNote();
         }
 
@@ -541,6 +542,7 @@ namespace BrambleSong.UI
         protected override bool OnMouseClickOutside(Vector2 logical)
         {
             EnsureLayout();
+            if (layout.BackButton.Contains(logical.x, logical.y)) { Back(); return true; }
             for (int t = 0; t < TabCount; t++)
             {
                 if (layout.Tab(t, TabCount).Contains(logical.x, logical.y)) { SetTab(t); return true; }
@@ -595,6 +597,7 @@ namespace BrambleSong.UI
             int tx0 = layout.Title.X + (layout.Title.W - titleW - 22) / 2;
             UiSkin.Icon(MenuDraw.ToScreen(new UiRect(tx0, layout.Title.Y + 5, 16, 16)), UiIcon.Gear, UiSkin.Accent);
             MenuDraw.Text(new UiRect(tx0 + 22, layout.Title.Y, titleW + 4, layout.Title.H), title, titleStyle, MenuDraw.AccentText);
+            GladeGui.Chip(layout.BackButton, actBackButton, false); // Esc를 몰라도 마우스로 나갈 수 있게
 
             // 탭: 폴더 탭처럼. 고른 탭은 아래 칸과 이어지고 금색 테, 나머지는 어둡게 내려앉는다.
             var rowsBox = new UiRect(layout.Rows.X - 4, layout.Rows.Y - 4, layout.Rows.W + 8, layout.Rows.H + 8);
