@@ -121,7 +121,7 @@ namespace BrambleSong.UI
             if (host != null) UnityEngine.Object.Destroy(host);
             host = null;
             Concert = null;
-            BossSceneCast.Close();
+            BossSceneCast.Close(view);
         }
     }
 }

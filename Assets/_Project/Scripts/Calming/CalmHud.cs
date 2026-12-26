@@ -311,7 +311,7 @@ namespace BrambleSong
         {
             // 우두머리전 2단계를 기다리는 동안에도 같은 숲 장면이 이어진다
             if (BossSceneCast.IsWaitingConcert(c)) { BossSceneCast.DrawWaiting(c, area); return true; }
-            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); BossSceneCast.Close(); return false; }
+            if (c.Phase != HabitatPhase.Calm || !UsesScene(c)) { CloseScene(c); BossSceneCast.Close(c); return false; }
             laneGesture = true; // 알림 줄 자리(MessageColumn)를 창이 열린 첫 프레임부터 새 화면 기준으로
             GestureCalmHud.UseSpecies(c.CalmSpec.Id);
             scene.DrawBack(c, area, s);

@@ -11,6 +11,8 @@ namespace BrambleSong
     public static class BossSceneCast
     {
         [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
+        private static IBossView owner; // 장면을 연 화면
+        [NoAutoStaticsCleanup] // 빠른 Play: ResetStatics가 되돌린다
         private static BossDuelState opened; // 지금 장면을 연 우두머리전. 바뀌면 동료·목동을 새로 준비한다
         private const int Alert = 0, Sing = 1, Happy = 2;
         [NoAutoStaticsCleanup]
@@ -29,6 +31,7 @@ namespace BrambleSong
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            owner = null;
             opened = null;
             shepherd = null;
             lumi = false;
@@ -40,7 +43,8 @@ namespace BrambleSong
         private static void Open(IBossView c)
         {
             if (ReferenceEquals(opened, c.Boss)) return;
-            Close();
+            Close(owner);
+            owner = c;
             opened = c.Boss;
             string id = opened.CompanionSpeciesId;
             Paths[Alert] = "RabiPoses/" + id + "/alert";
@@ -52,10 +56,11 @@ namespace BrambleSong
             shepherd = new ShepherdStand(c.CalmHeldLook());
         }
 
-        /// <summary>우두머리전이 끝났다: 큰 그림과 목동 그물을 내린다. 연 적이 없으면 아무것도 안 한다.</summary>
-        public static void Close()
+        /// <summary>우두머리전이 끝났다: 큰 그림과 목동 그물을 내린다. 남이 연 장면(서식지 위에서 연 노래 테스트)은 건드리지 않는다.</summary>
+        public static void Close(IBossView by)
         {
-            if (opened == null) return;
+            if (opened == null || !ReferenceEquals(owner, by)) return;
+            owner = null;
             opened = null;
             if (shepherd != null) shepherd.Dispose();
             shepherd = null;
