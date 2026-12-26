@@ -1,4 +1,4 @@
-// 역할: 옵션 화면. 탭 넷(화면, 소리, 조작, 게임)에 칸을 늘어놓고, 바꾸면 바로 적용·저장한다 (GameSettings.Commit).
+// 역할: 옵션 화면. 탭 다섯(화면, 소리, 공연, 조작, 게임)에 칸을 늘어놓고, 바꾸면 바로 적용·저장한다 (GameSettings.Commit).
 // 붙이는 곳: 없음 (타이틀·일시정지 메뉴가 띄운다).
 // 칸 글자는 값이 바뀔 때만 다시 만든다 (Refresh). Draw는 그리기만 한다.
 using System.Collections.Generic;
@@ -12,8 +12,8 @@ namespace BrambleSong.UI
 {
     public sealed class OptionsScreen : MenuScreen
     {
-        private const int TabVideo = 0, TabAudio = 1, TabControls = 2, TabGame = 3, TabCount = 4;
-        private static readonly string[] tabKeys = { "options.tab.video", "options.tab.audio", "options.tab.controls", "options.tab.game" };
+        private const int TabVideo = 0, TabAudio = 1, TabConcert = 2, TabControls = 3, TabGame = 4, TabCount = 5;
+        private static readonly string[] tabKeys = { "options.tab.video", "options.tab.audio", "options.tab.concert", "options.tab.controls", "options.tab.game" };
 
         private readonly List<OptionItem>[] tabs = new List<OptionItem>[TabCount];
         private readonly string[] tabLabels = new string[TabCount];
@@ -36,6 +36,7 @@ namespace BrambleSong.UI
             BuildResolutions();
             tabs[TabVideo] = BuildVideo();
             tabs[TabAudio] = BuildAudio();
+            tabs[TabConcert] = BuildConcert();
             tabs[TabControls] = BuildControls();
             tabs[TabGame] = BuildGame();
         }
@@ -103,31 +104,6 @@ namespace BrambleSong.UI
             list.Add(Volume("options.volume.master", () => Data.MasterVolume, v => Data.MasterVolume = v));
             list.Add(Volume("options.volume.music", () => Data.MusicVolume, v => Data.MusicVolume = v));
             list.Add(Volume("options.volume.sfx", () => Data.SfxVolume, v => Data.SfxVolume = v));
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.note_hit",
-                Value = () => Data.NoteHitSound ? onText : offText,
-                Step = d => { Data.NoteHitSound = !Data.NoteHitSound; Commit(); },
-                NoteKey = "options.note_hit.note",
-            });
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.audio_offset",
-                Value = () => Loc.Format("options.audio_offset.value", Data.AudioOffsetMs > 0 ? "+" + Data.AudioOffsetMs : Data.AudioOffsetMs.ToString()),
-                Step = d =>
-                {
-                    Data.AudioOffsetMs = SettingsRules.StepClamped(Data.AudioOffsetMs, SettingsRules.AudioOffsetStep,
-                        SettingsRules.AudioOffsetMin, SettingsRules.AudioOffsetMax, d);
-                    Commit();
-                },
-                NoteKey = "options.audio_offset.note",
-            });
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.audio_offset.test",
-                Value = () => string.Empty,
-                Activate = () => { UiAudio.Play(UiSfx.Confirm); Root.Push(new CalibrationScreen()); },
-            });
             return list;
         }
 
@@ -169,6 +145,75 @@ namespace BrambleSong.UI
             return list;
         }
 
+        /// <summary>공연(과 테이밍)에서만 쓰는 칸을 한 탭에 모은다. 새 공연 옵션도 여기에 넣는다.</summary>
+        private List<OptionItem> BuildConcert()
+        {
+            var list = new List<OptionItem>();
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.backdrop",
+                Value = () => Loc.Get(BackdropKey(Data.StageBackdrop)),
+                Step = d => { Data.StageBackdrop = SettingsRules.StepStageBackdrop(Data.StageBackdrop, d); Commit(); },
+                NoteKey = "options.backdrop.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.concert_fx",
+                Value = () => Data.ShowConcertFx ? onText : offText,
+                Step = d => { Data.ShowConcertFx = !Data.ShowConcertFx; Commit(); },
+                NoteKey = "options.concert_fx.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.note_hit",
+                Value = () => Data.NoteHitSound ? onText : offText,
+                Step = d => { Data.NoteHitSound = !Data.NoteHitSound; Commit(); },
+                NoteKey = "options.note_hit.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.audio_offset",
+                Value = () => Loc.Format("options.audio_offset.value", Data.AudioOffsetMs > 0 ? "+" + Data.AudioOffsetMs : Data.AudioOffsetMs.ToString()),
+                Step = d =>
+                {
+                    Data.AudioOffsetMs = SettingsRules.StepClamped(Data.AudioOffsetMs, SettingsRules.AudioOffsetStep,
+                        SettingsRules.AudioOffsetMin, SettingsRules.AudioOffsetMax, d);
+                    Commit();
+                },
+                NoteKey = "options.audio_offset.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.audio_offset.test",
+                Value = () => string.Empty,
+                Activate = () => { UiAudio.Play(UiSfx.Confirm); Root.Push(new CalibrationScreen()); },
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyrics",
+                Value = () => Data.ShowLyrics ? onText : offText,
+                Step = d => { Data.ShowLyrics = !Data.ShowLyrics; Commit(); },
+                NoteKey = "options.lyrics.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyrictrans",
+                Value = () => Data.ShowLyricTranslation ? onText : offText,
+                Step = d => { Data.ShowLyricTranslation = !Data.ShowLyricTranslation; Commit(); },
+                NoteKey = "options.lyrictrans.note",
+            });
+            list.Add(new OptionItem
+            {
+                LabelKey = "options.lyricplace",
+                Value = () => Loc.Get(LyricPlaceKey(Data.LyricPlace)),
+                Step = d => { Data.LyricPlace = SettingsRules.StepLyricPlace(Data.LyricPlace, d); Commit(); },
+                Enabled = () => Data.ShowLyrics,
+                DisabledNoteKey = "options.lyricplace.off",
+                NoteKey = "options.lyricplace.note",
+            });
+            return list;
+        }
+
         private List<OptionItem> BuildGame()
         {
             var list = new List<OptionItem>();
@@ -200,36 +245,6 @@ namespace BrambleSong.UI
             });
             list.Add(new OptionItem
             {
-                LabelKey = "options.concert_fx",
-                Value = () => Data.ShowConcertFx ? onText : offText,
-                Step = d => { Data.ShowConcertFx = !Data.ShowConcertFx; Commit(); },
-                NoteKey = "options.concert_fx.note",
-            });
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.lyrics",
-                Value = () => Data.ShowLyrics ? onText : offText,
-                Step = d => { Data.ShowLyrics = !Data.ShowLyrics; Commit(); },
-                NoteKey = "options.lyrics.note",
-            });
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.lyrictrans",
-                Value = () => Data.ShowLyricTranslation ? onText : offText,
-                Step = d => { Data.ShowLyricTranslation = !Data.ShowLyricTranslation; Commit(); },
-                NoteKey = "options.lyrictrans.note",
-            });
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.lyricplace",
-                Value = () => Loc.Get(LyricPlaceKey(Data.LyricPlace)),
-                Step = d => { Data.LyricPlace = SettingsRules.StepLyricPlace(Data.LyricPlace, d); Commit(); },
-                Enabled = () => Data.ShowLyrics,
-                DisabledNoteKey = "options.lyricplace.off",
-                NoteKey = "options.lyricplace.note",
-            });
-            list.Add(new OptionItem
-            {
                 LabelKey = "options.call",
                 Value = () => Loc.Get(Data.CallToggle ? "options.call.toggle" : "options.call.hold"),
                 Step = d => { Data.CallToggle = !Data.CallToggle; Commit(); },
@@ -255,6 +270,17 @@ namespace BrambleSong.UI
                 NoteKey = "options.reset.note",
             });
             return list;
+        }
+
+        private static string BackdropKey(StageBackdrop b)
+        {
+            switch (b)
+            {
+                case StageBackdrop.Dark: return "options.backdrop.dark";
+                case StageBackdrop.DarkWithLabi: return "options.backdrop.labi";
+                case StageBackdrop.DimPicture: return "options.backdrop.dim";
+                default: return "options.backdrop.picture";
+            }
         }
 
         private static string LyricPlaceKey(LyricPlace p)
@@ -461,20 +487,20 @@ namespace BrambleSong.UI
             layoutForW = w;
             layoutForH = h;
             layoutForTab = tab;
-            // 칸 수가 가장 많은 탭(조작)에 맞춰 판 높이를 고정한다. 탭을 넘길 때 판 크기가 바뀌면 눈이 피곤하다.
-            int columns = tab == TabControls ? 2 : 1;
-            int maxRowsTwoCol = (tabs[TabControls].Count + 1) / 2;
-            int rowsHere = columns == 2 ? Items.Count : Mathf.Max(Items.Count, maxRowsTwoCol);
-            layout = MenuLayout.Options(w, h, rowsHere, columns);
+            // 칸이 가장 많은 탭에 맞춰 판 높이를 고정한다. 탭을 넘길 때 판 크기가 바뀌면 눈이 피곤하다.
+            int columns = tab == TabControls ? 2 : 1, rows = 0;
+            for (int t = 0; t < TabCount; t++) rows = Mathf.Max(rows, t == TabControls ? (tabs[t].Count + 1) / 2 : tabs[t].Count);
+            layout = MenuLayout.Options(w, h, rows * columns, columns);
         }
 
         private static UiIcon TabIcon(int t)
         {
             switch (t)
             {
-                case 0: return UiIcon.Screen;
-                case 1: return UiIcon.Sound;
-                case 2: return UiIcon.Pad;
+                case TabVideo: return UiIcon.Screen;
+                case TabAudio: return UiIcon.Sound;
+                case TabConcert: return UiIcon.Note;
+                case TabControls: return UiIcon.Pad;
                 default: return UiIcon.Flag;
             }
         }
