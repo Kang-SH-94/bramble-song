@@ -82,7 +82,7 @@ namespace BrambleSong.Logic
         public const int ColumnGap = 14;
         public const int NoteHeight = 30;   // 두 줄 안내 (흐린 칸의 이유, 키 바꾸기 안내)
         public const int FooterHeight = 22; // 키 그림 칸 안내 줄
-        public const int PanelMaxWidth = 720;
+        public const int PanelMaxWidth = 880; // 조작 탭의 노트 길 그림 + 키 목록 두 줄이 들어가는 너비
 
         public static int UiScale(int screenHeight)
         {

@@ -28,6 +28,9 @@ namespace BrambleSong.Tests
             yield return new Fact("tutorial.once.call.p2", "5", CallTraitRules.StrictLevel, "한 번만 놀라도 달아나는 목동 레벨");
             yield return new Fact("options.audio_offset.help", "16", CalibrationRules.TapsNeeded, "박자 맞춰 보기 누르는 횟수");
             yield return new Fact("options.audio_offset.zero", "0", new SettingsData().AudioOffsetMs, "소리 지연 보정을 되돌리는 값(처음 값)");
+            for (int i = 1; i <= 4; i++) yield return new Fact("action.rhythm" + i, "4", BandChart.KeyCount(BandDifficulty.Easy), "4키 공연(쉬움)");
+            yield return new Fact("options.keys.count.note", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
+            yield return new Fact("options.keys.count.note", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
             yield return new Fact("action.rhythm5", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
             yield return new Fact("action.rhythm6", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
             yield return new Fact("action.rhythm7", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
@@ -72,6 +75,7 @@ namespace BrambleSong.Tests
         private static readonly Dictionary<string, string[]> Labels = new Dictionary<string, string[]>
         {
             { "credits.*", null }, // 글꼴·라이선스 이름(1.1 등)
+            { "action.rhythm1", new[] { "1" } }, { "action.rhythm2", new[] { "2" } }, { "action.rhythm3", new[] { "3" } }, // 왼쪽부터의 줄 번호
             { "action.play1", new[] { "1" } }, { "action.play2", new[] { "2" } }, { "action.play3", new[] { "3" } }, { "action.play4", new[] { "4" } },
             { "level.unlock.slot2", new[] { "2" } }, { "level.unlock.slot3", new[] { "3" } },
             { "level.unlock.grade2", new[] { "2" } }, { "level.unlock.grade3", new[] { "3" } },

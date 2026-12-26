@@ -81,9 +81,17 @@ namespace BrambleSong.UI
         private void MoveCursor(int dir)
         {
             int before = Cursor.Index;
-            Cursor.Move(dir, ItemCount, Selectable);
+            int next = NextItem(0, dir);
+            if (next >= 0) Cursor.Set(next);
+            else if (next == ListOrder) Cursor.Move(dir, ItemCount, Selectable);
             if (Cursor.Index != before) { UiAudio.Play(UiSfx.Move); OnCursorMoved(); }
         }
+
+        /// <summary>NextItem이 돌려주면 칸 번호 차례대로 옮긴다.</summary>
+        protected const int ListOrder = -2;
+
+        /// <summary>칸이 그림처럼 놓인 화면은 그 방향의 칸 번호를 돌려준다(-1 = 그쪽에 칸이 없어 그대로 둔다). 기본은 번호 차례.</summary>
+        protected virtual int NextItem(int dirX, int dirY) { return ListOrder; }
 
         protected virtual void OnCursorMoved() { }
 
