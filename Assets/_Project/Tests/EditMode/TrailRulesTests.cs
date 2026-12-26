@@ -33,6 +33,22 @@ namespace BrambleSong.Tests
             }
         }
 
+        // 못 이기고 떠난 첫 우두머리를 운으로 잃지 않게, 기다리는 동안은 언제 와도 흔적 길이 난다.
+        [Test]
+        public void WaitingBossTrailAppearsOnEveryVisit()
+        {
+            foreach (var h in HabitatCatalog.All.Values)
+            {
+                var layout = HabitatLayout.Generate(h);
+                for (int day = 1; day <= 30; day++)
+                    for (int t = 0; t < 4; t++)
+                    {
+                        var ctx = Ctx(day, (TimeSlot)t);
+                        Assert.IsNotNull(TrailRules.PlanWaiting(h, layout, ctx, EncounterRules.Plan(h, ctx)), h.Id + " " + day + " " + t);
+                    }
+            }
+        }
+
         [Test]
         public void MarksAreWalkableAndSpacedFromBushes()
         {

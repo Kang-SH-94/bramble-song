@@ -1629,9 +1629,9 @@ tutorial.once.call.p2	@Cheer 느낌표가 뜨면 손을 떼요\n라비가 멈추
 tutorial.once.call.p3	@SwitchInstrument 악기를 바꿔요\n덤불 위에 라비가 좋아하는 소리가 보여요. 다른 악기에는 다가오지 않아요.\n@- 전자·신시사이저 소리\n마을 공방을 올리면 쓸 수 있어요. 좋아하는 소리로 부르면 더 빨리 와요.	@SwitchInstrument Switch instruments\nThe sound it likes is shown above the bush. It won't come for other instruments.\n@- Electric and synth sounds\nUpgrade the village workshop to use them. A Labi comes faster to the sound it likes.	@SwitchInstrument 楽器を替える\n茂みの上にラビの好きな音が出ます。違う楽器では来ません。\n@- 電子・シンセの音\n村の工房を強化すると使えます。好きな音なら早く来ます。	@SwitchInstrument 换乐器\n灌木上方会显示拉比喜欢的声音。换别的乐器它不会过来。\n@- 电子和合成器的声音\n升级村里的工坊就能使用。用它喜欢的声音会来得更快。
 tutorial.once.call.p4	@CallSong 부름 가락을 바꿔요\n가락마다 라비가 다가오는 빠르기나 멈추는 때가 달라요. 가락이 여러 개인 악기에서 바꿀 수 있어요.\n@- 성격에 맞는 가락\n등급이 높은 라비는 성격이 있어요. 덤불 위에 나온 가락으로 불러야 편하게 와요.\n@- 부르기 전에 골라요\n라비가 오는 중에는 악기도 가락도 바꿀 수 없어요.	@CallSong Change the call tune\nEach tune changes how fast a Labi comes or when it stops. Works with instruments that have several tunes.\n@- A tune that fits its nature\nHigher-grade Labi have a nature. Use the tune shown above the bush and they come more easily.\n@- Choose before you call\nYou can't switch instruments or tunes while a Labi is coming.	@CallSong 呼び歌を替える\n曲によって、近づく速さや止まる回数が変わります。曲が複数ある楽器で替えられます。\n@- 性格に合う曲\n等級の高いラビには性格があります。茂みの上に出る曲で呼ぶと、楽に来てくれます。\n@- 呼ぶ前に選ぶ\nラビが来る間は、楽器も曲も替えられません。	@CallSong 更换呼唤旋律\n不同旋律会改变拉比靠近的快慢或停下的时机。有多首旋律的乐器才能更换。\n@- 适合性格的旋律\n等级高的拉比有自己的性格。用灌木上方显示的旋律呼唤，它会更容易过来。\n@- 呼唤前先选好\n拉比靠近时，乐器和旋律都不能更换。
 tutorial.once.call.p5	@Sneak 살금살금 걸어요\n라비 가까이에서 뛰면 경계(오른쪽 위 막대)가 차고, 가득 차면 달아나요. 멈추거나 살금살금 걸으면 줄어요.\n@Interact 덤불 재료 얻기\n재료는 불어도 떨어지지 않아요. 덤불 곁에서 눌러 얻어요.	@Sneak Sneak\nRunning near a Labi fills its alert (bar at top right). When it's full, it flees. Stand still or sneak to lower it.\n@Interact Gather from bushes\nPlaying music doesn't drop materials. Press this next to a bush.	@Sneak そっと歩く\nラビの近くで走ると警戒（右上のバー）がたまり、いっぱいになると逃げます。止まるかそっと歩くと下がります。\n@Interact 茂みの材料を集める\n演奏しても材料は落ちません。茂みのそばで押します。	@Sneak 悄悄走\n在拉比附近跑步，警戒（右上的条）会上涨，涨满就会逃走。停下或悄悄走会下降。\n@Interact 收集灌木材料\n吹奏不会掉落材料。在灌木旁按下即可获得。
-tutorial.once.boss	흔적 우두머리예요!\n@- 기세를 꺾어요\n오른쪽 위 기세 칸을 모두 꺾으면 친구가 돼요.	A trail boss!\n@- Break its spirit\nBreak all the spirit pips at the top right and it becomes your friend.	痕跡のボスです！\n@- 気勢をくじく\n右上の気勢の枠をすべてくじくと友だちになります。	踪迹首领出现了！\n@- 挫败气势\n把右上角的气势格全部挫败，它就会成为朋友。
-tutorial.once.boss.p2	@Rhythm 몸짓에 대답해요\n평소 테이밍처럼 대답해요. 맞힐수록 동료 합주 게이지가 차요.	@Rhythm Answer its gestures\nAnswer like normal taming. Each hit fills the duet gauge.	@Rhythm 身ぶりに答える\nいつものテイミングのように答えます。当てるほど仲間の合奏ゲージがたまります。	@Rhythm 回应它的动作\n像平时驯服一样回应。答对越多，同伴合奏槽越满。
-tutorial.once.boss.p3	@Cheer 동료 스킬\n게이지가 금빛으로 차면 눌러요. 방어를 깨서 기세가 더 많이 꺾여요.	@Cheer Companion skill\nPress when the gauge glows gold. It breaks the guard so more spirit breaks.	@Cheer 仲間のスキル\nゲージが金色にたまったら押します。守りを崩して気勢が大きくくじけます。	@Cheer 同伴技能\n槽变成金色时按下。打破防御，气势会挫败得更多。
+tutorial.once.boss	흔적 우두머리예요! 평소 테이밍과 달라요.\n@- 두 단계로 겨뤄요\n먼저 몸짓에 대답하고, 그다음 동료와 함께 공연해요.\n@- 기세를 다 꺾어요\n왼쪽 위 기세 칸을 공연이 끝날 때까지 모두 꺾으면 친구가 돼요. 처음 보는 방어라면 져도 기다려 줘요.	A trail boss! This isn't normal taming.\n@- Two stages\nFirst answer its gestures, then perform a concert with your companion.\n@- Break all its spirit\nBreak every spirit pip at the top left before the concert ends and it becomes your friend. If its defense is new to you, it waits even when you lose.	痕跡のボスです！いつものテイミングとは違います。\n@- 二段階で挑む\nまず身ぶりに答え、次に仲間と一緒に公演します。\n@- 気勢をすべてくじく\n公演が終わるまでに左上の気勢の枠をすべてくじくと友だちになります。初めて見る守りなら、負けても待っていてくれます。	踪迹首领出现了！和平时的驯服不一样。\n@- 分两个阶段\n先回应它的动作，再和同伴一起演出。\n@- 挫败全部气势\n在演出结束前把左上角的气势格全部挫败，它就会成为朋友。如果是第一次遇到的防御，输了它也会等你。
+tutorial.once.boss.p2	우두머리는 방어를 둘러요.\n@- 안개 장막\n라비가 부를 때는 키가 보이고, 칠 때는 가려져요. 부를 때 외워요. 틀리면 안개가 옅어져 몇 개는 보여요.\n@- 가시 갑옷\n대답을 맞혀도 편안함이 절반만 차요.	A boss wears a defense.\n@- Fog Veil\nKeys show while it calls and hide while you play. Memorize the call. Mistakes thin the fog, so a few stay visible.\n@- Thorn Armor\nEven right answers fill calm at half speed.	ボスは守りをまとっています。\n@- 霧のとばり\n呼ぶ間はキーが見え、弾く時は隠れます。呼びかけで覚えましょう。間違えると霧が薄れ、いくつか見えます。\n@- いばらのよろい\n正しく答えても、安らぎが半分しかたまりません。	首领会披上防御。\n@- 雾之帷幕\n它呼唤时会显示按键，演奏时会遮住。呼唤时记下来。弹错后雾会变薄，能看到几个按键。\n@- 荆棘铠甲\n即使答对，安心也只涨一半。
+tutorial.once.boss.p3	방어는 동료 합주로 깨요.\n@Rhythm 맞혀서 게이지를 채워요\n대답을 맞힐 때마다 왼쪽 동료 합주 게이지가 차요.\n@Cheer 게이지가 가득 차면 합주해요\n동료가 스킬로 방어를 없애요. 그 뒤로 편안함이 훨씬 빨리 차요.	Break the defense with a companion duet.\n@Rhythm Fill the gauge\nEach right answer fills the Companion Duet gauge on the left.\n@Cheer Play together when full\nYour companion removes the defense with its skill. After that, calm fills much faster.	守りは仲間との合奏で破ります。\n@Rhythm 当ててゲージをためる\n正しく答えるたびに、左の合奏ゲージがたまります。\n@Cheer いっぱいになったら合奏\n仲間がスキルで守りを消します。その後は安らぎがずっと早くたまります。	用伙伴合奏来打破防御。\n@Rhythm 答对来充能\n每次答对，左边的伙伴合奏槽就会上涨。\n@Cheer 满了就合奏\n伙伴会用技能消除防御。之后安心会涨得快很多。
 tutorial.once.boss_concert	다음은 동료와 함께 공연해요.\n@Rhythm 노트를 맞혀요\n맞힐수록 기세가 꺾여요.	Next, perform together with your companion.\n@Rhythm Hit the notes\nEvery hit breaks its spirit.	次は仲間と一緒に演奏します。\n@Rhythm ノートを当てる\n当てるほど気勢がくじけます。	接下来和同伴一起演出。\n@Rhythm 击中音符\n击中越多，气势越受挫。
 tutorial.once.boss_concert.p2	@Cheer 동료 솔로\n게이지가 차면 눌러요. 솔로 동안은 기세가 더 많이 꺾여요.	@Cheer Companion solo\nPress when the gauge is full. During the solo, more spirit breaks.	@Cheer 仲間のソロ\nゲージがたまったら押します。ソロの間は気勢が大きくくじけます。	@Cheer 同伴独奏\n槽满后按下。独奏期间气势会挫败得更多。
 tame.result.rhythm	연주 결과	Performance	演奏の結果	演奏结果
@@ -1779,12 +1779,14 @@ map.region.locked_title	잠긴 곳이에요	Locked	ロック中	未开放
 map.region.locked_sub	조건을 채우면 지도에서 열려요	Meet the conditions to open it	条件を満たすと開く	满足条件后开放
 zone.go_home_night	날이 저물어 마을로 돌아가요.	It's getting dark. Heading home.	日が暮れたので村へ帰ります。	天黑了，回村里吧。
 boss.title	흔적 우두머리	Trail Chief	足あとのぬし	足迹首领
+boss.tries	남은 기회 {0}번	Tries left: {0}	残り{0}回	剩余{0}次机会
 boss.morale	기세	Spirit	勢い	气势
 boss.stage1	1단계 · 몸짓 대답	Stage 1 · Gesture answers	第1段階・しぐさで答える	第1阶段·动作回应
 boss.stage2	2단계 · 동료와 공연	Stage 2 · Concert with friends	第2段階・仲間と公演	第2阶段·与伙伴演出
 boss.now	지금	Now	いま	现在
 boss.defense.fog.name	안개 장막	Fog Veil	霧のとばり	雾之帷幕
-boss.defense.fog.desc	부름 방울이 가려져요. 소리로 들어요.	The call bubbles are hidden. Listen instead.	呼びかけの玉が隠れます。音で聴きましょう。	呼唤泡泡被遮住了。用耳朵听吧。
+boss.defense.fog.desc	칠 때 키가 가려져요. 부를 때 외워요.	Keys hide when you play. Memorize the call.	弾く時はキーが隠れます。呼びかけで覚えよう。	演奏时按键会被遮住。呼唤时记下来。
+boss.defense.fog.thin	안개가 옅어졌어요. 몇 개는 보여요.	The fog thinned. You can see a few keys.	霧が薄れました。いくつか見えます。	雾变薄了。能看到几个按键。
 boss.defense.thorns.name	가시 갑옷	Thorn Armor	いばらのよろい	荆棘铠甲
 boss.defense.thorns.desc	편안함이 절반만 차요.	Calm fills at half speed.	安らぎが半分しかたまりません。	安心只能涨一半。
 boss.defense.broken	방어를 깼어요! 기세가 두 배로 꺾여요.	Defense broken! Its spirit falls twice as fast.	守りを破った！勢いが二倍で崩れます。	防御被打破了！气势下降两倍。
@@ -1807,6 +1809,10 @@ boss.stage1_clear	기세가 꺾였어요! 2단계: 동료와 함께 공연해요
 boss.stage2_ready	{0} 키를 누르면 2단계 공연을 시작해요	Press {0} to start the stage 2 concert	{0}キーで第2段階の公演を始めます	按{0}键开始第2阶段演出
 boss.paused	공연이 멈췄어요. {0} 키로 2단계를 처음부터 다시 해요.	The concert stopped. Press {0} to restart stage 2.	公演が止まりました。{0}キーで第2段階をやり直します。	演出停止了。按{0}键重新开始第2阶段。
 boss.won	우두머리가 마음을 열었어요!	The chief opened its heart!	ぬしが心を開いた！	首领敞开了心扉！
+boss.wait.startled	우두머리가 놀랐지만 달아나지 않고 기다려요. 다시 불러 봐요.	The boss was startled, but it waits. Call it again.	ボスは驚きましたが、逃げずに待っています。もう一度呼んでみましょう。	首领吓了一跳，但没有逃走，还在等你。再呼唤一次吧。
+boss.wait.stopped	우두머리가 기다려 줘요. 다시 부르면 이어서 겨뤄요.	The boss will wait. Call it again to continue.	ボスは待っていてくれます。もう一度呼ぶと続きから挑めます。	首领会等你。再次呼唤就能继续。
+boss.wait.retry	우두머리가 기다려 줘요. 채운 편안함은 그대로예요.	The boss waits for you. The calm you filled stays.	ボスが待っていてくれます。ためた安らぎはそのままです。	首领在等你。已积累的安心不会消失。
+boss.wait.concert	우두머리가 기다려 줘요. 꺾은 기세는 그대로예요.	The boss waits for you. The spirit you broke stays broken.	ボスが待っていてくれます。くじいた勢いはそのままです。	首领在等你。已挫败的气势不会恢复。
 boss.lost	우두머리의 기세가 남아 있어 달아났어요.	The chief still had spirit left and ran off.	ぬしの勢いが残っていて、逃げてしまいました。	首领还有气势，逃走了。
 boss.cast	{0}: {1}!	{0}: {1}!	{0}：{1}！	{0}：{1}！
 boss.skill.mouse	솜털 구르기	Fluff Roll	ふわふわころがり	绒毛翻滚

@@ -40,7 +40,7 @@ namespace BrambleSong.Logic
         None = 0,
         AlertBar = 1,    // 서식지 오른쪽 위 "라비의 경계" 막대(장면 오른쪽 위에, 차오르는 모습)
         StreakSlots = 2, // 숨은 덤불 위 이어 분 토막 칸(하나씩 차는 모습)
-        BossMorale = 3,  // 보스전 "기세" 칸(장면 오른쪽 위에, 하나씩 꺾이는 모습)
+        BossMorale = 3,  // 보스전 "기세" 칸(실제 화면처럼 장면 왼쪽 위에, 하나씩 꺾이는 모습)
         DuetGauge = 4,   // 보스전 "동료 합주" 게이지(장면 왼쪽 위에, 차오른 뒤 금빛으로 "지금"을 알리는 모습)
         CallHold = 5,    // 부르기: 덤불 위 "[키] 누르고 있으면 다가와요" 칸
         CallStop = 6,    // 부르기: 느낌표와 "손을 떼요" 칸
@@ -49,6 +49,7 @@ namespace BrambleSong.Logic
         LevelChip = 9,   // 목동 레벨 칸(장면 왼쪽 위에, 경험치 막대가 차오르는 모습)
         SongEnergy = 10, // 목장 "노래 기운" 막대(장면 오른쪽 위에, 연주에 차오르는 모습)
         TodaySong = 11,  // 지도 위쪽 "오늘의 노래" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
+        FogMarks = 12,   // 보스전 안개 장막: 부름 방울의 키가 보였다가 칠 때 "?"로 가려지는 모습
     }
 
     public sealed class TutorialArtScene
@@ -364,7 +365,7 @@ namespace BrambleSong.Logic
                 L("fx.motion.note.loop", 3, 0.62f, 52, 3f, false, null, true));
             // 보스전 도움말(TutorialPages 3장 + 2장). 우두머리(꽃갈기오소리)와 목동·동료가 서로 마주 본다(보스전 시안 규칙).
             // 위 두 모서리는 기세 칸·합주 게이지 자리라 나무를 가운데 뒤쪽에만 둔다.
-            // 1장: 우두머리 앞의 목동과 동료, 오른쪽 위 기세 칸이 하나씩 꺾인다.
+            // 1장: 우두머리 앞의 목동과 동료, 왼쪽 위 기세 칸이 하나씩 꺾인다.
             AddWithWidget(map, "tutorial.once.boss", "habitat.glade.ground", TutorialArtWidget.BossMorale, 0f, 0,
                 L("habitat.glade.tree", 0, 0.50f, 44, 0f, false, null, false),
                 L("habitat.glade.flowers", 0, 0.36f, 30, 0f, false, null, false),
@@ -373,15 +374,6 @@ namespace BrambleSong.Logic
                 L("monster.fox.idle", 2, 0.34f, 8, 2f, false, "m", false),
                 L("player.act.flute", 2, 0.16f, 6, 3f, false, "s", false),
                 L("fx.motion.note.loop", 3, 0.24f, 40, 3f, false, null, true));
-            // 2장: 몸짓에 대답하는 목동(음표), 왼쪽 위 합주 게이지가 차오른다.
-            AddWithWidget(map, "tutorial.once.boss.p2", "habitat.glade.ground", TutorialArtWidget.DuetGauge, 0f, 0,
-                L("habitat.glade.tree", 0, 0.52f, 44, 0f, false, null, false),
-                L("habitat.glade.grass", 0, 0.92f, 28, 0f, false, null, false),
-                L("monster.flowerbadger.idle", 2, 0.76f, 10, 2f, true, "l", false),
-                L("monster.fox.idle", 2, 0.34f, 8, 2f, false, "m", false),
-                L("player.act.flute", 2, 0.16f, 6, 3f, false, "s", false),
-                L("fx.motion.note.loop", 3, 0.26f, 38, 3f, false, null, true),
-                L("fx.motion.note.loop", 3, 0.48f, 30, 3f, false, null, true));
             // 3장: 동료가 스킬로 덮치고 우두머리 쪽에 불꽃, 게이지는 금빛으로 "지금".
             AddWithWidget(map, "tutorial.once.boss.p3", "habitat.glade.ground", TutorialArtWidget.DuetGauge, 0f, 0,
                 L("habitat.glade.tree", 0, 0.52f, 44, 0f, false, null, false),
@@ -391,7 +383,14 @@ namespace BrambleSong.Logic
                 L("player.act.cheer", 2, 0.16f, 6, 3f, false, "s", false),
                 L("fx.motion.spark.loop", 3, 0.66f, 26, 3f, false, null, true),
                 L("fx.heart.loop", 2, 0.76f, 46, 3f, false, null, true));
-            // 2단계 1장: 무대 앞 공연, 오른쪽 위 기세 칸이 꺾인다.
+            // 2장: 우두머리가 두르는 방어. 가운데 위 방울의 키가 보였다가 "?"로 가려진다.
+            AddWithWidget(map, "tutorial.once.boss.p2", "habitat.glade.ground", TutorialArtWidget.FogMarks, 0.5f, 62,
+                L("habitat.glade.flowers", 0, 0.30f, 30, 0f, false, null, false),
+                L("habitat.glade.grass", 0, 0.92f, 26, 0f, false, null, false),
+                L("monster.flowerbadger.idle", 2, 0.76f, 10, 2f, true, "l", false),
+                L("monster.fox.idle", 2, 0.34f, 8, 2f, false, "m", false),
+                L("player.act.flute", 2, 0.16f, 6, 3f, false, "s", false));
+            // 2단계 1장: 무대 앞 공연, 왼쪽 위 기세 칸이 꺾인다.
             AddWithWidget(map, "tutorial.once.boss_concert", "village.ground", TutorialArtWidget.BossMorale, 0f, 0,
                 L("building.stage.lv1", 0, 0.40f, 14, 0f, false, null, false),
                 L("monster.flowerbadger.idle", 2, 0.82f, 6, 2f, true, "l", false),

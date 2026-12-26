@@ -422,8 +422,7 @@ namespace BrambleSong
             // 몸짓 방식: 라비가 몸짓하면 무대 위에서 톡 튀고, 깔개가 그 몸짓 색으로 빛난다.
             int gestureKind = -1;
             float hop = waiting ? 0 : GestureCalmHud.PortraitHop(ses, now, out gestureKind);
-            // 안개 장막 동안은 깔개 빛으로 몸짓 색을 알려 주지 않는다(부름 방울을 가린 뜻이 없어지므로).
-            var glow = gestureKind >= 0 && !(boss != null && boss.FogActive) ? CalmCabinet.LaneColors[gestureKind] : Color.clear;
+            var glow = gestureKind >= 0 ? CalmCabinet.LaneColors[gestureKind] : Color.clear;
             var small = Hud.Style(11, TextAnchor.MiddleCenter);
             CalmCabinet.DrawStage(lanes, s, portraitSprite, Mathf.Round(hop * s), glow,
                 bpmNumber, Hud.Text("calm.bpm", "BPM"), combo > 0 ? comboNumber : "-", Hud.Text("calm.combo_label", "콤보"), small);

@@ -263,9 +263,9 @@ namespace BrambleSong
             RhythmPaint.Glow(Cx, foot - 4 * U, 190 * U, Color.black, 0.5f, 0.2f); // 발밑 그림자
             RabiPortrait.Draw(box, spec.Id, t, reaction, (float)age, false, PortraitFacingPicker.Seed(ses, spec.Id), pose, waiting ? 0f : PortraitMarkRules.Squash(PortraitMarks.HitAge(t)));
             if (waiting) return;
-            // 부른 몸 자리가 그 몸짓 색으로 빛난다. 우두머리의 안개 장막은 몸짓을 가리는 방어라 그동안은 알려 주지 않는다.
+            // 부른 몸 자리가 그 몸짓 색으로 빛난다.
             float glow = 1 - (float)(cueAge / 0.6);
-            if (inCall && cue >= 0 && glow > 0 && !Foggy(c))
+            if (inCall && cue >= 0 && glow > 0)
             {
                 float ax, ay, wide = box.height * 1.2f;
                 TamingSceneRules.AnchorOf(GestureCalmHud.PartKey(cue), out ax, out ay);
@@ -278,11 +278,11 @@ namespace BrambleSong
             PortraitMarks.Draw(marks, s * 1.4f, t, cue, cueAge, happyAge, mistake, judgeAge);
         }
 
-        /// <summary>흔적 우두머리의 안개 장막이 부름을 가리는 중인지.</summary>
-        public static bool Foggy(ICalmView c)
+        /// <summary>흔적 우두머리와 겨루는 중이면 그 상태(안개 장막이 방울을 가릴 때 읽는다). 아니면 null.</summary>
+        public static BossDuelState BossOf(ICalmView c)
         {
             var habitat = c as HabitatController;
-            return habitat != null && habitat.Boss != null && habitat.Boss.FogActive;
+            return habitat != null ? habitat.Boss : null;
         }
 
         /// <summary>16:9가 아닌 창의 검은 여백으로 삐져나온 빛줄기와 꽃을 덮는다(여백은 원래 검은색이다).</summary>

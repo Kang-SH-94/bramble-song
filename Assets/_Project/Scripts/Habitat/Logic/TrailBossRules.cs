@@ -127,6 +127,64 @@ namespace BrambleSong.Logic
             }
         }
 
+        private static readonly HabitatId[] BossHabitats = { HabitatId.Glade, HabitatId.Spring, HabitatId.Swamp, HabitatId.Cave };
+
+        /// <summary>몇 번을 져도 기다려 주는 우두머리의 기회 수(TriesFor).</summary>
+        public const int Unlimited = 0;
+        /// <summary>같은 방어의 두 번째 우두머리에게 주는 기회 수. 봐주는 정도를 바꾸려면 이 숫자만 고친다.</summary>
+        public const int SecondTries = 3;
+
+        /// <summary>
+        /// 이번 우두머리에게 몇 번까지 도전할 수 있는지(사용자 12-26): 첫 번째는 친구가 될 때까지, 두 번째는 3번, 그다음부터는 1번.
+        /// 종마다가 아니라 방어마다 센다: 처음 보는 방식에 적응하다 놓치면 아깝지만, 방법이 같으면 긴장이 있어야 한다.
+        /// </summary>
+        public static int TriesFor(SaveData save, BossDefense defense)
+        {
+            int bouts = Bouts(save, defense);
+            return bouts == 0 ? Unlimited : bouts == 1 ? SecondTries : 1;
+        }
+
+        /// <summary>이 방어를 두른 우두머리와 끝까지 겨룬 횟수(친구가 됐거나 놓침).</summary>
+        public static int Bouts(SaveData save, BossDefense defense)
+        {
+            int n = defense == BossDefense.Thorns ? save.BossThornsBouts : save.BossFogBouts;
+            // 이 횟수를 적기 전의 저장: 이미 친구가 된 우두머리가 있으면 첫 번째는 지난 것으로 본다.
+            return n == 0 && Befriended(save, defense) ? 1 : n;
+        }
+
+        /// <summary>겨루기가 끝났다(친구가 됐거나 마지막 기회까지 져서 달아남).</summary>
+        public static void EndBout(SaveData save, BossDefense defense)
+        {
+            int n = Bouts(save, defense) + 1;
+            if (defense == BossDefense.Thorns) save.BossThornsBouts = n;
+            else save.BossFogBouts = n;
+        }
+
+        private static bool Befriended(SaveData save, BossDefense defense)
+        {
+            foreach (var h in BossHabitats)
+            {
+                if (DefenseFor(h) != defense) continue;
+                string id = SpeciesFor(h);
+                foreach (var d in save.Dex) if (d.Caught && d.SpeciesId == id) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 첫 우두머리를 만났다고 적는다. 못 이기고 떠나도 다음에 이 서식지에 오면 흔적 길이 꼭 다시 난다(Waiting).
+        /// </summary>
+        public static void MarkMet(SaveData save, HabitatId habitat)
+        {
+            save.BossWaiting |= 1 << (int)habitat;
+        }
+
+        /// <summary>만났지만 아직 친구가 되지 못한 첫 우두머리가 이 서식지에서 기다리는지.</summary>
+        public static bool Waiting(SaveData save, HabitatId habitat)
+        {
+            return Enabled && (save.BossWaiting & (1 << (int)habitat)) != 0 && TriesFor(save, DefenseFor(habitat)) == Unlimited;
+        }
+
         /// <summary>2단계 난이도: ★6 주인은 어려움, 드문(★4)·★5는 보통, 그 아래는 쉬움(리듬게임 초심자도 깰 수 있게).</summary>
         public static BandDifficulty ConcertDifficulty(int grade)
         {
@@ -166,6 +224,13 @@ namespace BrambleSong.Logic
         /// <summary>함께 온 동료 속성이 이 서식지 우두머리 장막을 푸는 속성인지(ElementRules 기능 스위치가 켜졌을 때만).</summary>
         public readonly bool ElementMatch;
 
+        /// <summary>처음 받은 기회 수(TrailBossRules.TriesFor). Unlimited면 될 때까지.</summary>
+        public readonly int Tries;
+        /// <summary>남은 기회(이번 판 포함). Tries가 Unlimited면 뜻이 없다.</summary>
+        public int TriesLeft { get; private set; }
+        /// <summary>져도 끝나지 않는 우두머리인지. 참이면 그만두거나 져도 채운 편안함과 꺾은 기세가 남는다.</summary>
+        public bool KeepsProgress { get { return Tries != 1; } }
+
         public BossStage Stage { get; private set; }
         /// <summary>합주 게이지(0 ~ GaugeMax).</summary>
         public int Gauge { get; private set; }
@@ -179,8 +244,11 @@ namespace BrambleSong.Logic
         public int ConcertNeed { get; private set; }
         public double SoloUntil { get; private set; }
 
-        public BossDuelState(HabitatId habitat, string companionSpeciesId)
+        public BossDuelState(HabitatId habitat, string companionSpeciesId) : this(habitat, companionSpeciesId, 1) { }
+
+        public BossDuelState(HabitatId habitat, string companionSpeciesId, int tries)
         {
+            Tries = TriesLeft = tries;
             Habitat = habitat;
             Defense = TrailBossRules.DefenseFor(habitat);
             CompanionSpeciesId = companionSpeciesId;
@@ -188,6 +256,14 @@ namespace BrambleSong.Logic
             Stage = BossStage.Duel;
             SkillAt = -100;
             SoloUntil = -100;
+        }
+
+        /// <summary>한 번 졌다: 기회를 하나 쓴다. 우두머리가 아직 기다려 주면 true, 마지막 기회였으면 false.</summary>
+        public bool LoseTry()
+        {
+            if (Tries == TrailBossRules.Unlimited) return true;
+            if (TriesLeft > 0) TriesLeft--;
+            return TriesLeft > 0;
         }
 
         public int GaugeMax { get { return Stage == BossStage.Duel ? TrailBossRules.DuelGaugeFor(ElementMatch) : TrailBossRules.ConcertGaugeMax; } }
@@ -205,8 +281,19 @@ namespace BrambleSong.Logic
             }
         }
 
-        /// <summary>안개 장막이 걷히지 않아 부름 방울을 가려야 하는지.</summary>
+        /// <summary>안개 장막이 아직 걷히지 않았는지. 언제 얼마나 가리는지는 FogVeilRules가 정한다.</summary>
         public bool FogActive { get { return Stage == BossStage.Duel && Defense == BossDefense.Fog && !DefenseBroken; } }
+
+        /// <summary>안개가 옅어져 칠 때도 보이는 방울 수. 틀린 마디마다 하나씩 는다(FogVeilRules).</summary>
+        public int FogGaps { get; private set; }
+
+        /// <summary>1단계: 대답 마디 하나가 끝났다. 장막이 있는 동안 틀렸으면 안개가 옅어진다. 옅어졌으면 true.</summary>
+        public bool OnPhraseEnd(bool clean)
+        {
+            if (clean || !FogActive || FogGaps >= FogVeilRules.MaxGaps) return false;
+            FogGaps++;
+            return true;
+        }
 
         /// <summary>남은 기세(0~3, 소수). 2단계는 점수만큼 2칸이 줄어든다.</summary>
         public double MoraleLeft
@@ -218,7 +305,6 @@ namespace BrambleSong.Logic
                     case BossStage.Duel: return TrailBossRules.Morale;
                     case BossStage.Won: return 0;
                     case BossStage.Lost:
-                    case BossStage.ConcertReady:
                         return TrailBossRules.ConcertMorale;
                     default:
                         double done = ConcertNeed > 0 ? System.Math.Min(1.0, (double)ConcertPoints / ConcertNeed) : 0;
@@ -256,12 +342,12 @@ namespace BrambleSong.Logic
             Gauge = 0;
         }
 
-        /// <summary>2단계 공연을 (다시) 시작한다. 멈췄다가 다시 하면 처음부터.</summary>
+        /// <summary>2단계 공연을 (다시) 시작한다. 노래는 처음부터지만, 기회가 남아 다시 하는 것이면 앞 공연에서 꺾은 기세가 남아 있다.</summary>
         public void BeginConcert(int judgeUnits, double startAt)
         {
             Stage = BossStage.Concert;
             ConcertNeed = TrailBossRules.ConcertNeed(judgeUnits);
-            ConcertPoints = 0;
+            if (!KeepsProgress) ConcertPoints = 0;
             Gauge = 0;
             SoloUntil = -100;
             SkillAt = startAt - 100;
@@ -270,7 +356,9 @@ namespace BrambleSong.Logic
         /// <summary>공연이 멈췄다(일시정지·Esc): 2단계 시작 전으로 돌아간다.</summary>
         public void PauseConcert()
         {
-            if (Stage == BossStage.Concert) Stage = BossStage.ConcertReady;
+            if (Stage != BossStage.Concert) return;
+            Stage = BossStage.ConcertReady;
+            if (!KeepsProgress) ConcertPoints = 0;
         }
 
         /// <summary>2단계: 노트를 맞혔다. 기세 점수와 합주 게이지가 오른다.</summary>
@@ -282,11 +370,11 @@ namespace BrambleSong.Logic
             if (!solo && Gauge < GaugeMax) Gauge++;
         }
 
-        /// <summary>공연이 끝났다. 기세를 다 꺾었으면 이긴다.</summary>
+        /// <summary>공연이 끝났다. 기세를 다 꺾었으면 이긴다. 못 꺾었으면 지는데, 기회가 남았으면 2단계 앞으로 돌아가 다시 겨룬다.</summary>
         public BossStage FinishConcert(bool failed)
         {
             if (Stage != BossStage.Concert) return Stage;
-            Stage = !failed && ConcertPoints >= ConcertNeed ? BossStage.Won : BossStage.Lost;
+            Stage = !failed && ConcertPoints >= ConcertNeed ? BossStage.Won : LoseTry() ? BossStage.ConcertReady : BossStage.Lost;
             return Stage;
         }
     }

@@ -139,6 +139,18 @@ namespace BrambleSong.Tests
             Assert.AreEqual(TutorialStage.ReturnHome, t.Data.Stage);
         }
 
+        // 옛 우두머리 카드를 이미 본 저장에서도, 평소 테이밍과 다른 점을 적은 새 카드가 한 번 나와야 한다(사용자 12-26 "설명이 부족해").
+        [Test]
+        public void NewBossGuideShowsEvenIfOldBossCardWasSeen()
+        {
+            var data = new TutorialData { Stage = TutorialStage.Done, Seen = (TutorialOnce)TutorialFlow.BitOf(TutorialOnce.BossDuel) };
+            var t = new TutorialFlow(data);
+            Assert.IsTrue(t.OnSignal(TutorialSignal.BossMet));
+            Assert.AreEqual("tutorial.once.boss", t.Current(TutorialScreen.Habitat).TextKey);
+            t.DismissCard();
+            Assert.IsFalse(new TutorialFlow(data).OnSignal(TutorialSignal.BossMet), "한 번만");
+        }
+
         [Test]
         public void BossCardsShowOnceAtEachStage()
         {

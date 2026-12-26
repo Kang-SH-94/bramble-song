@@ -16,7 +16,7 @@ namespace BrambleSong.Logic
             { "tutorial.once.hidden", new[] { "tutorial.once.hidden", "tutorial.once.hidden.p2", "tutorial.once.hidden.p3", "tutorial.once.hidden.p4" } },
             // 한 키로 부르기(CallRules.Enabled): 누르고 있기 → 멈추면 떼기 → 악기 바꾸기 → 가락 바꾸기(성격) → 경계 막대·덤불 재료
             { "tutorial.once.call", new[] { "tutorial.once.call", "tutorial.once.call.p2", "tutorial.once.call.p3", "tutorial.once.call.p4", "tutorial.once.call.p5" } },
-            // 보스전 1단계: 기세를 꺾으면 친구 → 몸짓 대답으로 합주 게이지 → 게이지가 차면 동료 스킬
+            // 우두머리가 평소 테이밍과 다른 점: 두 단계와 기세 → 두르는 방어 → 동료 합주로 방어 깨기
             { "tutorial.once.boss", new[] { "tutorial.once.boss", "tutorial.once.boss.p2", "tutorial.once.boss.p3" } },
             // 보스전 2단계: 노트로 기세 꺾기 → 동료 솔로
             { "tutorial.once.boss_concert", new[] { "tutorial.once.boss_concert", "tutorial.once.boss_concert.p2" } },

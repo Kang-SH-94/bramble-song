@@ -199,6 +199,10 @@ namespace BrambleSong.Logic
         /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0으로 읽힌다.
         /// </summary>
         public int LabiMissStreak;
+        /// <summary>만났지만 아직 친구가 되지 못한 첫 흔적 우두머리가 기다리는 서식지(1 << HabitatId, TrailBossRules.Waiting). 덧붙임 칸: 옛 저장은 0.</summary>
+        public int BossWaiting;
+        /// <summary>안개 장막·가시 갑옷 우두머리와 끝까지 겨룬 횟수(TrailBossRules.Bouts). 기회 수를 정한다. 덧붙임 칸: 옛 저장은 0.</summary>
+        public int BossFogBouts, BossThornsBouts;
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
