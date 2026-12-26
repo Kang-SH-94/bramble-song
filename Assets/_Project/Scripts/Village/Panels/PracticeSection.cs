@@ -335,7 +335,7 @@ namespace BrambleSong.Village
             // 둘째 줄: 노트 양(난이도) | 노트 속도
             float speedW = 170 * s;
             if (picks.DrawAmount(new Rect(x, y, w - gap - speedW, RowB * s), save, true)) ctx.Commit();
-            DrawSpeed(new Rect(x + w - speedW, y, speedW, RowB * s), save, s);
+            DrawSpeed(new Rect(x + w - speedW, y, speedW, RowB * s), s);
             y += (RowB + Gap) * s;
 
             DrawPart(new Rect(x, y, w, PartH * s), s);
@@ -357,21 +357,13 @@ namespace BrambleSong.Village
             if (StageGui.Button(button, change, StageGui.Look.Normal)) panel.OpenSongPicker();
         }
 
-        private void DrawSpeed(Rect c, SaveData save, float s)
+        private void DrawSpeed(Rect c, float s)
         {
             StageGui.Section(c, secSpeed, UiSkin.Accent);
-            int now = BandNoteSpeed.Clamp(save.BandNoteSpeed);
-            float aw = 40 * s, h = 24 * s, by = c.y + 15 * s;
-            if (StageGui.Button(new Rect(c.x + 8 * s, by, aw, h), "◀", StageGui.Look.Normal, now != BandNoteSpeed.Steps[0])) SetSpeed(save, -1);
-            VillageGui.Label(new Rect(c.x + 8 * s + aw, by, c.width - 16 * s - aw * 2, h), speedNow, VillageGui.BodySize, TextAnchor.MiddleCenter, true, UiSkin.Accent);
-            if (StageGui.Button(new Rect(c.xMax - 8 * s - aw, by, aw, h), "▶", StageGui.Look.Normal, now != BandNoteSpeed.Steps[BandNoteSpeed.Steps.Length - 1])) SetSpeed(save, 1);
-        }
-
-        private void SetSpeed(SaveData save, int direction)
-        {
-            save.BandNoteSpeed = BandNoteSpeed.Next(save.BandNoteSpeed, direction);
-            AudioService.PlaySfx(SoundKeys.UiToggle);
-            ctx.Commit();
+            // 누르면 속도 목록이 펼쳐진다(공연 탭과 같은 목록)
+            var r = new Rect(c.x + 8 * s, c.y + 15 * s, c.width - 16 * s, 24 * s);
+            if (StageGui.Button(r, speedNow, StageGui.Look.Normal)) panel.OpenNoteSpeedPicker();
+            for (int i = 0; i < 5; i++) UiSkin.Fill(new Rect(r.xMax - (18 - i) * s, r.center.y + (i - 2) * s, (9 - 2 * i) * s, s), UiSkin.Accent);
         }
 
         private void DrawPart(Rect c, float s)

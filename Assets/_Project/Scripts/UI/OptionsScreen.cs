@@ -1,4 +1,5 @@
 // 역할: 옵션 화면. 탭 다섯(화면, 소리, 공연, 조작, 게임)에 칸을 늘어놓고, 바꾸면 바로 적용·저장한다 (GameSettings.Commit).
+//       선택지가 셋 이상인 칸(해상도 등)은 목록 창(ChoiceListScreen)에서 고르고 "적용"할 때만 바뀐다.
 // 붙이는 곳: 없음 (타이틀·일시정지 메뉴가 띄운다).
 // 칸 글자는 값이 바뀔 때만 다시 만든다 (Refresh). Draw는 그리기만 한다.
 using System.Collections.Generic;
@@ -71,13 +72,13 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.window_mode",
                 Value = () => Loc.Get(WindowModeKey(Data.WindowMode)),
-                Step = d => { Data.WindowMode = (WindowMode)(((int)Data.WindowMode + d + 3) % 3); Commit(); },
+                List = () => Choices("options.window_mode", null, 3, i => Loc.Get(WindowModeKey((WindowMode)i)), (int)Data.WindowMode, i => Data.WindowMode = (WindowMode)i),
             });
             list.Add(new OptionItem
             {
                 LabelKey = "options.resolution",
                 Value = ResolutionText,
-                Step = StepResolution,
+                List = ResolutionList,
                 NoteKey = "options.resolution_note",
             });
             list.Add(new OptionItem
@@ -90,7 +91,8 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.frame_limit",
                 Value = () => Loc.Format("options.frame_limit.value", Data.FrameLimit),
-                Step = d => { Data.FrameLimit = SettingsRules.StepOption(SettingsRules.FrameLimitOptions, Data.FrameLimit, d); Commit(); },
+                List = () => Choices("options.frame_limit", null, SettingsRules.FrameLimitOptions.Length, i => Loc.Format("options.frame_limit.value", SettingsRules.FrameLimitOptions[i]),
+                    System.Array.IndexOf(SettingsRules.FrameLimitOptions, Data.FrameLimit), i => Data.FrameLimit = SettingsRules.FrameLimitOptions[i]),
                 Enabled = () => SettingsRules.FrameLimitApplies(Data),
                 DisabledNoteKey = "options.vsync_note",
             });
@@ -113,6 +115,8 @@ namespace BrambleSong.UI
                 LabelKey = key,
                 Value = () => Loc.Format("options.volume.value", get()),
                 Step = d => { set(SettingsRules.StepClamped(get(), SettingsRules.VolumeStep, SettingsRules.VolumeMin, SettingsRules.VolumeMax, d)); Commit(); },
+                BarValue = get,
+                SetBar = v => { set(v); Commit(); },
             };
         }
 
@@ -152,7 +156,7 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.backdrop",
                 Value = () => Loc.Get(BackdropKey(Data.StageBackdrop)),
-                Step = d => { Data.StageBackdrop = SettingsRules.StepStageBackdrop(Data.StageBackdrop, d); Commit(); },
+                List = () => Choices("options.backdrop", "options.backdrop.note", (int)StageBackdrop.DimPicture + 1, i => Loc.Get(BackdropKey((StageBackdrop)i)), (int)Data.StageBackdrop, i => Data.StageBackdrop = (StageBackdrop)i),
                 NoteKey = "options.backdrop.note",
             });
             list.Add(new OptionItem
@@ -166,7 +170,9 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.note_hit",
                 Value = () => Data.NoteHitVolume > SettingsRules.VolumeMin ? Loc.Format("options.volume.value", Data.NoteHitVolume) : offText,
-                Step = StepNoteHitVolume,
+                Step = d => SetNoteHitVolume(SettingsRules.StepClamped(Data.NoteHitVolume, SettingsRules.VolumeStep, SettingsRules.VolumeMin, SettingsRules.VolumeMax, d)),
+                BarValue = () => Data.NoteHitVolume,
+                SetBar = SetNoteHitVolume,
                 NoteKey = "options.note_hit.note",
             });
             list.Add(new OptionItem
@@ -200,7 +206,7 @@ namespace BrambleSong.UI
             {
                 LabelKey = "options.lyricplace",
                 Value = () => Loc.Get(LyricPlaceKey(Data.LyricPlace)),
-                Step = d => { Data.LyricPlace = SettingsRules.StepLyricPlace(Data.LyricPlace, d); Commit(); },
+                List = () => Choices("options.lyricplace", "options.lyricplace.note", (int)LyricPlace.Top + 1, i => Loc.Get(LyricPlaceKey((LyricPlace)i)), (int)Data.LyricPlace, i => Data.LyricPlace = (LyricPlace)i),
                 Enabled = () => Data.ShowLyrics,
                 DisabledNoteKey = "options.lyricplace.off",
                 NoteKey = "options.lyricplace.note",
@@ -217,11 +223,12 @@ namespace BrambleSong.UI
                 // 언어 이름은 그 언어 글자로 보여 준다 (다른 언어를 고른 사람도 자기 언어를 찾을 수 있게).
                 Value = () => Loc.GetIn("lang.name", Loc.Current),
                 ValueLanguage = () => Loc.Current,
-                Step = d =>
+                List = () =>
                 {
-                    int n = LanguageCodes.All.Length;
-                    Data.Language = (((int)Loc.Current) + d + n) % n;
-                    Commit();
+                    var setup = Choices("options.language", null, LanguageCodes.All.Length, k => Loc.GetIn("lang.name", (Language)k), (int)Loc.Current, k => Data.Language = k);
+                    setup.LabelLanguages = new Language[LanguageCodes.All.Length];
+                    for (int k = 0; k < setup.LabelLanguages.Length; k++) setup.LabelLanguages[k] = (Language)k;
+                    return setup;
                 },
             });
             list.Add(new OptionItem
@@ -298,29 +305,42 @@ namespace BrambleSong.UI
             }
         }
 
-        private string ResolutionText()
+        /// <summary>목록 창 내용을 만든다. set은 값만 바꾸고, 적용·저장은 여기서 한 번에 한다.</summary>
+        private ChoiceListSetup Choices(string titleKey, string noteKey, int count, System.Func<int, string> label, int current, System.Action<int> set)
         {
-            var s = GameSettings.CurrentSize(Data);
-            return s.Width + "×" + s.Height + " " + ResolutionRules.AspectName(s.Width, s.Height);
+            var labels = new string[count];
+            for (int i = 0; i < count; i++) labels[i] = label(i);
+            return new ChoiceListSetup { Title = Loc.Get(titleKey), Note = noteKey != null ? Loc.Get(noteKey) : null, Labels = labels, Current = current, Apply = i => { set(i); Commit(); } };
         }
 
-        private void StepResolution(int d)
+        private static string SizeText(ScreenSize s) { return s.Width + "×" + s.Height + "  " + ResolutionRules.AspectName(s.Width, s.Height); }
+
+        private string ResolutionText() { return SizeText(GameSettings.CurrentSize(Data)); }
+
+        /// <summary>큰 것부터 늘어놓는다(많은 사람이 모니터에 가까운 크기를 찾는다). 모니터 크기에는 표시를 붙인다.</summary>
+        private ChoiceListSetup ResolutionList()
         {
-            var resolutions = Data.WindowMode == WindowMode.Windowed ? windowSizes : Data.WindowMode == WindowMode.Borderless ? borderlessSizes : fullscreenSizes;
+            BuildResolutions(); // 옵션을 연 채 창을 다른 모니터로 옮겼을 수 있다
+            var sizes = Data.WindowMode == WindowMode.Windowed ? windowSizes : Data.WindowMode == WindowMode.Borderless ? borderlessSizes : fullscreenSizes;
+            var monitor = GameSettings.MonitorSize;
             var now = GameSettings.CurrentSize(Data);
-            int i = ResolutionRules.IndexOf(resolutions, now.Width, now.Height);
-            if (i < 0) i = resolutions.Count - 1;
-            i = (i + d + resolutions.Count) % resolutions.Count;
-            Data.WindowMode = ResolutionRules.ModeFor(Data.WindowMode, resolutions[i], GameSettings.MonitorSize);
-            Data.ResolutionWidth = resolutions[i].Width;
-            Data.ResolutionHeight = resolutions[i].Height;
-            Commit();
+            int last = sizes.Count - 1;
+            return Choices("options.resolution", "options.resolution_note", sizes.Count,
+                i => SizeText(sizes[last - i]) + (sizes[last - i].Width == monitor.Width && sizes[last - i].Height == monitor.Height ? "  (" + Loc.Get("options.pick.monitor") + ")" : string.Empty),
+                last - ResolutionRules.IndexOf(sizes, now.Width, now.Height),
+                i =>
+                {
+                    var picked = sizes[last - i];
+                    Data.WindowMode = ResolutionRules.ModeFor(Data.WindowMode, picked, monitor);
+                    Data.ResolutionWidth = picked.Width;
+                    Data.ResolutionHeight = picked.Height;
+                });
         }
 
         /// <summary>노트 치는 소리 크기를 바꾸고, 바뀐 크기로 한 번 들려준다(메뉴 소리와 겹치지 않게 끌 때만 메뉴 소리를 낸다).</summary>
-        private void StepNoteHitVolume(int d)
+        private void SetNoteHitVolume(int volume)
         {
-            Data.NoteHitVolume = SettingsRules.StepClamped(Data.NoteHitVolume, SettingsRules.VolumeStep, SettingsRules.VolumeMin, SettingsRules.VolumeMax, d);
+            Data.NoteHitVolume = volume;
             if (Data.NoteHitVolume <= SettingsRules.VolumeMin) { Commit(); return; }
             GameSettings.Commit();
             BrambleSong.Audio.AudioService.PlayNoteHitSample(GameSettings.NoteHitGain);
@@ -442,13 +462,15 @@ namespace BrambleSong.UI
         {
             var item = Items[index];
             if (!item.IsEnabled) { UiAudio.Play(UiSfx.Denied); return; }
-            if (item.Activate != null) item.Activate();
+            if (item.List != null) { UiAudio.Play(UiSfx.Open); Root.Push(new ChoiceListScreen(item.List())); }
+            else if (item.Activate != null) item.Activate();
             else if (item.Step != null) item.Step(+1);
         }
 
         protected override void Step(int index, int direction)
         {
             var item = Items[index];
+            if (item.List != null) { Activate(index); return; }
             if (item.Step == null) return;
             if (!item.IsEnabled) { UiAudio.Play(UiSfx.Denied); return; }
             item.Step(direction);
@@ -462,9 +484,31 @@ namespace BrambleSong.UI
                 // 값 칸의 왼쪽 절반을 누르면 ←, 오른쪽 절반은 →
                 UiRect label, value;
                 OptionsLayout.Split(ItemRect(index), out label, out value);
+                if (item.SetBar != null && ValueBarRules.Bar(value).Contains(logical.x, logical.y)) { dragItem = item; dragBar = ValueBarRules.Bar(value); DragTo(logical.x); return; }
                 if (value.Contains(logical.x, logical.y)) { Step(index, logical.x < value.X + value.W / 2 ? -1 : +1); return; }
             }
             Activate(index);
+        }
+
+        // 끌고 있는 음량 막대. null = 안 끄는 중
+        private OptionItem dragItem;
+        private UiRect dragBar;
+
+        public override void HandleMouse(Event e)
+        {
+            if (dragItem != null)
+            {
+                if (e.rawType == EventType.MouseUp) dragItem = null;
+                else if (e.type == EventType.MouseDrag) { DragTo(MenuDraw.ToLogical(e.mousePosition).x); e.Use(); }
+                return;
+            }
+            base.HandleMouse(e);
+        }
+
+        private void DragTo(float x)
+        {
+            int v = ValueBarRules.At(dragBar, x, SettingsRules.VolumeMin, SettingsRules.VolumeMax, SettingsRules.VolumeStep);
+            if (v != dragItem.BarValue()) dragItem.SetBar(v); // 단계가 바뀔 때만 적용·저장한다
         }
 
         protected override bool OnMouseClickOutside(Vector2 logical)
@@ -573,6 +617,14 @@ namespace BrambleSong.UI
                 }
                 var color = !enabled ? MenuDraw.DimTextColor : MenuDraw.TextColor; // 고른 줄은 금빛 바탕이라 글은 어두운 색 그대로
                 MenuDraw.Text(label, item.LabelText, leftStyle, color);
+                if (item.BarValue != null)
+                {
+                    // 음량 막대: 찬 만큼 금빛. 누른 자리로 바로 간다
+                    var b = ValueBarRules.Bar(value);
+                    MenuDraw.Fill(b, UiSkin.BarEmpty);
+                    MenuDraw.Fill(new UiRect(b.X, b.Y, b.W * item.BarValue() / SettingsRules.VolumeMax, b.H), UiSkin.RoleGold);
+                }
+                if (item.List != null) MenuDraw.DownArrow(value.Right - 13, value.Y + value.H / 2, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
                 if (item.HasArrows)
                 {
                     var arrow = !enabled ? MenuDraw.DimTextColor : selected ? MenuDraw.TextColor : MenuDraw.DimTextColor;
