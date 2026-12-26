@@ -31,6 +31,7 @@ namespace BrambleSong.Guide
             else if (scene.Widget == TutorialArtWidget.DuetGauge) DrawDuetGauge(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.SongEnergy) DrawSongEnergy(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.LevelChip) DrawLevelChip(inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.TodaySong) DrawTodaySongChip(inner, s);
             else if (scene.Widget >= TutorialArtWidget.CallHold && scene.Widget <= TutorialArtWidget.CallTrait) DrawCallBubble(scene, inner, s);
         }
 
@@ -41,6 +42,16 @@ namespace BrambleSong.Guide
             UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
             UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("ranch.work.energy"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             UiSkin.SegmentBar(new Rect(r.x + 7 * s, r.y + 23 * s, r.width - 14 * s, 9 * s), s, GaugeValue(now), 10, UiSkin.AccentFill);
+        }
+
+        /// <summary>지도 위쪽과 같은 오늘의 노래 칸(TodaySongDesk가 그린다).</summary>
+        private static void DrawTodaySongChip(Rect inner, float s)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            string text = Loc.Get("todaysong.none"), key = TutorialDirector.KeyFor("SwitchInstrument");
+            var r = new Rect(inner.x + 6 * s, inner.y + 6 * s, TodaySongDesk.ChipWidth(text, key, s), TodaySongDesk.ChipH * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            TodaySongDesk.DrawChipBody(r, s, text, key, false, true);
         }
 
         /// <summary>화면 왼쪽 위와 같은 목동 레벨 칸(ShepherdLevelHud가 그린다). 지금 레벨에서 막대가 차오른다.</summary>

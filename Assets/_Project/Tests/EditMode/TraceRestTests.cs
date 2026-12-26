@@ -87,7 +87,6 @@ namespace BrambleSong.Tests
             Assert.AreEqual("wolf", TraceRestRules.EchoPick(traced, new List<string>(), id => id == "wolf"), "지금 나올 수 있는 라비만");
             Assert.IsNull(TraceRestRules.EchoPick(traced, new List<string>(), id => false));
             Assert.IsNull(TraceRestRules.EchoPick(new List<string>(), null, null));
-            Assert.AreEqual(0.3, TraceRestRules.EchoChance, 1e-9, "사용자 결정 30%");
         }
 
         [Test]

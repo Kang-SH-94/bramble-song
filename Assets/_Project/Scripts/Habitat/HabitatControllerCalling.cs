@@ -32,7 +32,7 @@ namespace BrambleSong
         public bool CanPickTune { get { return Call != null && CallRules.SongsFor(Sound.Instrument, SoundVersion).Length > 1; } }
 
         /// <summary>
-        /// 네 가락 키로 할 일이 곁에 있는지(노래하는 돌·합주 바위·흔적·무리·노래 자리·샛길). 이때만 가락 키를 크게 보여 준다:
+        /// 네 가락 키로 할 일이 곁에 있는지(노래하는 돌·합주 바위·흔적·무리). 이때만 가락 키를 크게 보여 준다:
         /// 부르기는 한 키만 쓰는데 네 키를 같이 띄우면 무엇을 눌러야 할지 헷갈린다(12-25 사용자·친구 소감).
         /// </summary>
         public bool PhrasesUseful
@@ -42,21 +42,19 @@ namespace BrambleSong
                 if (!CallRules.Enabled || DuetGate != null) return true;
                 Vector2 p = Player.transform.position;
                 if (Events != null && (Events.StoneBusy || Events.LostNear(p) || Events.FireflyNear(p) || Events.LurableHerdDistance(p) <= HabitatEventRules.LureRange)) return true;
-                if (Trail != null && Trail.NearestReadable(p, (float)PlayRingRange) >= 0) return true;
-                return save.KnownSongs.Count > 0 && (Extras.NearPole(p) || (!Exits.SideOpened && Exits.SideNear(p, SideSongRange) != null));
+                return Trail != null && Trail.NearestReadable(p, (float)PlayRingRange) >= 0;
             }
         }
 
-        /// <summary>동료가 연주에 반응해도 되는지: 들어 줄 다른 것(라비·흔적·사건·막힌 자리·악보 곡 등)이 가까이 없을 때만.</summary>
+        /// <summary>동료가 연주에 반응해도 되는지: 들어 줄 다른 것(라비·흔적·사건·막힌 자리 등)이 가까이 없을 때만.</summary>
         public bool CompanionsReact
         {
             get
             {
                 Vector2 p = Player.transform.position;
-                bool busy = DuetGate != null || SongWatch.HasValue || (Call != null && Call.Active)
+                bool busy = DuetGate != null || (Call != null && Call.Active)
                     || (Events != null && Events.StoneBusy) || (Fierce != null && Fierce.Aware && !Fierce.Tamed)
-                    || (Gates != null && Gates.Nearest(p) != null)
-                    || (save.KnownSongs.Count > 0 && (Extras.NearPole(p) || (!Exits.SideOpened && Exits.SideNear(p, SideSongRange) != null)));
+                    || (Gates != null && Gates.Nearest(p) != null);
                 return CompanionMusicRules.Reacts(PlayTargetAt(p, out _), busy);
             }
         }
@@ -191,8 +189,6 @@ namespace BrambleSong
             if (!InstrumentCycleRules.Next(save, Sound.Instrument, out next)) return;
             Sound.Take(next);
             Call.End();
-            SongWatch = null; // 악보 곡은 한 악기로 이어 불어야 한다
-            SongWatchProgress = 0;
             Player.HoldAction(HeldAction(next));
             Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(SoundName(next, SoundVersion), "을", "를")));
         }

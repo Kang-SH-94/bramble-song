@@ -43,6 +43,7 @@ namespace BrambleSong
         private void OnDestroy()
         {
             CalmHud.CloseScene(ctrl); // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+            songHud.Dispose();
             playWave.Dispose(); // 코드로 만든 그림은 Unity가 저절로 지우지 않는다
         }
 
@@ -87,12 +88,14 @@ namespace BrambleSong
             avoid.Clear(); // 알림 말풍선이 비켜야 할 칸은 이 이벤트에서 다시 적는다
             // 범위 원·발밑 키는 세계에 붙은 표시라 다른 HUD 칸보다 먼저(아래에) 그린다.
             if (ctrl.Phase == HabitatPhase.Explore && ctrl.Events != null) ctrl.Events.DrawFireflyLights(root, s);
+            if (ctrl.Phase == HabitatPhase.Explore) songHud.DrawLeaves(ctrl, root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayKeyFan(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawFierceRing(root, area, s);
             DrawTopLeft(area, s);
             // 목동 레벨 칸: 왼쪽 위 정보 창 오른쪽 같은 줄. 달래기 중에는 달래기 화면을 가리지 않게 숨기고, 탐험으로 돌아오면 그때 차오른다.
             // 위쪽 고정 칸(왼쪽 위 정보·레벨 칸·오른쪽 위 경계 칸)도 비킬 칸으로 적는다: 화면 위쪽 덤불의 알림 말풍선이 이 칸들을 덮었다(12-17 일지 "화면겹침").
             if (ctrl.Phase == HabitatPhase.Explore) TopLeftBottom = storyLine.Draw(area.x + 8 * s, TopLeftBottom + 4 * s, s, root.Save); // 고른 이야기 한 줄
+            if (ctrl.Phase == HabitatPhase.Explore) TopLeftBottom = songHud.DrawChip(ctrl, area.x + 8 * s, TopLeftBottom + 4 * s, s);
             avoid.Reserve(area.x + 8 * s, area.y + 8 * s, TopLeftRight - area.x - 8 * s, TopLeftBottom - area.y - 8 * s);
             var lv = default(Rect);
             if (ctrl.Phase == HabitatPhase.Explore)
@@ -113,7 +116,6 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) ReserveMessages(area, s); // 이정표 이름표가 알림 줄 밑에 깔리지 않게
             if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
-            if (ctrl.Phase == HabitatPhase.Explore) DrawPoleLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             // 합주 칸·돌 가락 칸은 지금 눌러야 할 키라서 먼저 자리를 잡고, 알림 말풍선이 이 칸을 비킨다(예전엔 나중에 그려 서로 겹쳤다).
             if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv, avoid);
@@ -136,6 +138,7 @@ namespace BrambleSong
         }
 
         private readonly HabitatCallHud callHud = new HabitatCallHud();
+        private readonly HabitatSongHud songHud = new HabitatSongHud();
         private readonly StoryLineHud storyLine = new StoryLineHud();
         private readonly BrambleSong.Village.MusicPlayerHud musicPlayer = new BrambleSong.Village.MusicPlayerHud();
         private float topRightBottom; // 오른쪽 위 음악 칸의 아래 끝. 경계 칸이 그 밑에 붙는다.
@@ -406,13 +409,8 @@ namespace BrambleSong
             }
         }
 
-        // 곡 진행 글("바람의 노래 2/3")은 바뀔 때만 새로 만든다(OnGUI는 한 프레임에 여러 번 돈다, 작업 규칙 1번).
-        private string songChipText;
-        private int songChipKey = -1;
-        private Language songChipLang;
-
         /// <summary>
-        /// 연주 결과: 목동 머리 위에 방금 분 토막 칸(최근 6개, 새것일수록 오른쪽)과 맞춰 가는 곡 진행,
+        /// 연주 결과: 목동 머리 위에 방금 분 토막 칸(최근 6개, 새것일수록 오른쪽),
         /// 그 위에 대상별 성공(초록)·실패(주황)·알림(회색) 줄을 쌓는다. 4초 뒤 흐려지며 사라진다.
         /// 목동이 화면 가운데에 있어 눈이 가장 먼저 가는 자리다(사용자 요청: 보기 편한 위치).
         /// </summary>
@@ -421,7 +419,7 @@ namespace BrambleSong
             var log = ctrl.PlayLog;
             float now = ctrl.Elapsed;
             float phraseAlpha = log.PhraseCount > 0 ? PlayFeedbackLog.Alpha(log.LastPhraseAt, now) : 0;
-            // 악기를 들고 있으면 토막 칸은 흐려지지 않고 남는다(이어 부는 곡 순서를 볼 수 있게).
+            // 악기를 들고 있으면 토막 칸은 흐려지지 않고 남는다(이어 부는 순서를 볼 수 있게).
             if (log.PhraseCount > 0 && ctrl.Sound != null && ctrl.Sound.Raised) phraseAlpha = 1;
             bool anyResult = false;
             for (int i = 0; i < log.ResultCount; i++)
@@ -438,11 +436,8 @@ namespace BrambleSong
             if (phraseAlpha > 0)
             {
                 float cell = 18 * s, gap = 3 * s;
-                string song = SongChip();
-                var songStyle = Hud.Style(10, TextAnchor.MiddleCenter, true);
-                float songW = song != null ? Hud.TextWidth(song, songStyle) + 12 * s : 0;
                 int n = log.PhraseCount;
-                float w = n * cell + (n - 1) * gap + (song != null ? songW + gap * 2 : 0);
+                float w = n * cell + (n - 1) * gap;
                 float x = Mathf.Clamp(head.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s);
                 y -= cell + 4 * s;
                 avoid.Reserve(x, y, w, cell); // 뒤에 그리는 합주 칸·알림 말풍선이 비키게
@@ -458,16 +453,6 @@ namespace BrambleSong
                     var kinds = GestureCalmHud.KindColors;
                     UiSkin.Fill(r, ki < kinds.Length ? kinds[ki] : UiSkin.NoteFill);
                     Hud.Label(r, HabitatEvents.PhraseKeyLabel(k), keyStyle);
-                }
-                if (song != null)
-                {
-                    var r = new Rect(x + n * (cell + gap) + gap, y, songW, cell);
-                    Hud.PlainBox(r, 0.85f * phraseAlpha);
-                    var st = songStyle;
-                    var tc = st.normal.textColor;
-                    st.normal.textColor = UiSkin.Accent;
-                    Hud.Label(r, song, st);
-                    st.normal.textColor = tc;
                 }
             }
 
@@ -552,45 +537,6 @@ namespace BrambleSong
                 Hud.Box(r, 0.8f);
                 Hud.Label(r, signLabels[i], st);
             }
-        }
-
-        /// <summary>노래 자리 이름표를 읽는 거리(타일). 이정표와 같다.</summary>
-        public const float PoleReadRange = 3f;
-        // 노래 자리 이름표: 언어·상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지).
-        private string poleLabel;
-        private int poleLabelState = -1;
-        private Language poleLabelLang;
-
-        /// <summary>
-        /// 노래 자리(확성기 기둥) 위 이름표. 기둥만 서 있고 무엇을 하는 자리인지 몰랐다(사용자 질문: 여기서 왜 악기 꺼내기가 뜨나).
-        /// 아는 악보 곡이 없으면 말풍선 대신 "악보 곡을 배우면 여기서 불어요"라고만 알린다.
-        /// </summary>
-        private void DrawPoleLabel(GameRoot root, Rect area, float s)
-        {
-            var ex = ctrl.Extras;
-            if (ex == null || !ex.HasPole) return;
-            if (ctrl.Sound != null && ctrl.Sound.Raised) return; // 연주 중에는 머리 위 칸·발밑 키와 겹치지 않게
-            Vector2 at = ex.PolePos;
-            if (Vector2.Distance(ctrl.Player.transform.position, at) > PoleReadRange) return;
-            int state = ctrl.PoleLabelState();
-            var lang = BrambleSong.Localization.Loc.Current;
-            if (poleLabel == null || state != poleLabelState || lang != poleLabelLang)
-            {
-                poleLabelState = state;
-                poleLabelLang = lang;
-                poleLabel = state == 0 ? Hud.Text("zone.pole.label.locked", "노래 자리 · 악보 곡을 배우면 여기서 불어요")
-                    : state == 1 ? Hud.Text("zone.pole.label", "노래 자리 · 악보 곡을 불면 구역에 퍼져요")
-                    : Hud.Text("zone.pole.label.done", "노래 자리 · 오늘은 노래가 퍼졌어요");
-            }
-            var st = Hud.Style(10, TextAnchor.MiddleCenter);
-            var p = root.View.WorldToGui(new Vector3(at.x, at.y + 3.2f, 0)); // 확성기 그림(3칸) 바로 위
-            float w = Hud.TextWidth(poleLabel, st) + 12 * s, h = 16 * s;
-            var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - w / 2, area.x + 4 * s, area.xMax - w - 4 * s)),
-                Mathf.Round(Mathf.Clamp(p.y - h, area.y + 4 * s, area.yMax - h - 34 * s)), w, h);
-            r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
-            avoid.Reserve(r.x, r.y, r.width, r.height);
-            Hud.PlainBox(r, 0.8f);
-            Hud.Label(r, poleLabel, st);
         }
 
         // 숨은 덤불 안내 글: 언어·악기·필요 수·상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지).
@@ -832,21 +778,6 @@ namespace BrambleSong
                     UiSkin.Fill(new Rect(sx - (3 - i) * s, y + dot + 1 * s + i * s, (6 - 2 * i) * s, s), UiSkin.Good);
             }
             return y - 4 * s;
-        }
-
-        private string SongChip()
-        {
-            if (!ctrl.SongWatch.HasValue) return null;
-            var id = ctrl.SongWatch.Value;
-            int key = (int)id * 16 + ctrl.SongWatchProgress;
-            var lang = BrambleSong.Localization.Loc.Current;
-            if (songChipText == null || key != songChipKey || lang != songChipLang)
-            {
-                songChipKey = key;
-                songChipLang = lang;
-                songChipText = Hud.Format("play.song_progress", "{0} {1}/{2}", Hud.Text(SongRules.NameKey(id), id.ToString()), ctrl.SongWatchProgress, SongRules.Sequence(id).Length);
-            }
-            return songChipText;
         }
 
         /// <summary>

@@ -25,12 +25,6 @@ namespace BrambleSong.Logic
         public const int TracedWeight = 3;
 
         /// <summary>
-        /// 메아리 노래가 흔적 라비를 불러오는 확률(사용자 결정 30%). 실패하면 곡을 쓴 것으로 치지 않지만 그 구역 방문에서는
-        /// 다시 굴리지 못한다(다음 구역이나 쉬고 나서 다시). 하루 네 구역이면 하루 한 번 이상 성공할 확률이 약 76%.
-        /// </summary>
-        public const double EchoChance = 0.3;
-
-        /// <summary>
         /// 지금 다음 시간대(nextSlot)부터 밤까지 중 그 라비가 나오는 가장 이른 시간대. 없으면 -1.
         /// times가 비면 아무 때나 나온다(시간 탓이 아니니 쉬기를 띄우지 않는다: -1).
         /// </summary>

@@ -1,4 +1,4 @@
-// 역할: 악기 공방 창의 "악보" 탭. 서식지에서 들은 가락(SongRules)을 악보로 만들고, 부는 순서를 보여 준다.
+// 역할: 악기 공방 창의 "악보" 탭. 서식지에서 들은 가락(SongRules)을 악보로 만든다. 만든 악보는 지도에서 오늘의 노래로 부른다.
 // 붙이는 곳: 없음 (일반 C# 클래스). WorkshopPanel이 만들어 악보 탭에서 그린다.
 // 왜: 서식지에서 들은 가락을 마을에서 악보로 정리해야 곡으로 쓸 수 있다(하루 중간에 마을로 돌아올 이유).
 //     아직 못 들은 곡도 이름과 "어디서 들을 수 있는지"를 보여 줘서 찾아갈 목표가 된다.
@@ -11,7 +11,7 @@ namespace BrambleSong.Village
 {
     public sealed class SongSection
     {
-        // 카드: 이름 줄(드는 것·버튼), 효과 줄, 부는 순서(또는 들을 곳) 줄 + 이유 줄(모자랄 때만).
+        // 카드: 이름 줄(드는 것·버튼), 효과 줄, 쓰는 곳(또는 들을 곳) 줄 + 이유 줄(모자랄 때만).
         // 도움말 아래 한 줄: 모은 첫 자장가 조각 수(이야기 목표, StoryRules).
         private const float CardH = 60, ReasonH = 16, HelpH = 22, FragmentH = 18;
 
@@ -35,7 +35,7 @@ namespace BrambleSong.Village
             checks = new CraftSongResult[count];
         }
 
-        /// <summary>창을 열 때 부른다: 옵션에서 키를 바꿨을 수 있어 부는 순서 글을 다시 만든다.</summary>
+        /// <summary>창을 열 때 부른다: 언어가 바뀌었을 수 있어 글을 다시 만든다.</summary>
         public void Invalidate()
         {
             stamp = int.MinValue;
@@ -46,7 +46,7 @@ namespace BrambleSong.Village
             int now = VillageGui.Stamp(save);
             if (now == stamp) return;
             stamp = now;
-            help = VillageText.Get("village.song.help", "서식지에서 들은 가락을 악보로 만들면, 서식지에서 순서대로 불어 쓸 수 있어요");
+            help = VillageText.Get("village.song.help", "서식지에서 들은 가락을 악보로 만들면, 지도에서 오늘의 노래로 부를 수 있어요");
             fragments = VillageText.Format("village.song.fragments", "첫 자장가 조각 {0} / {1}", StoryRules.FragmentCount(save), StoryRules.FragmentTotal);
             writeLabel = VillageText.Get("village.song.write", "악보로");
             knownLabel = VillageText.Get("village.song.known", "악보 있음");
@@ -61,23 +61,11 @@ namespace BrambleSong.Village
                 checks[i] = SongRules.Check(save, id);
                 bool heard = SongRules.Heard(save, id) || SongRules.Known(save, id);
                 thirds[i] = heard
-                    ? VillageText.Format("village.song.sequence", "부는 순서: {0}", SequenceLabel(id))
+                    ? VillageText.Get("village.song.use", "지도에서 하루 한 곡 부르면 온종일 이어져요")
                     : early ? VillageText.Format("village.song.hint.trail_later", "목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요", FierceGateRules.EarlyHabitatMinLevel) : HintOf(id);
                 costs[i].Set(checks[i] == CraftSongResult.AlreadyKnown || !heard ? null : SongRules.Cost(id), save);
                 reasons[i] = ReasonOf(checks[i], costs[i]);
             }
-        }
-
-        /// <summary>
-        /// 부는 순서를 서식지에서 실제로 누르는 키 이름으로("4 3 4"). 서식지와 같은 함수를 쓴다.
-        /// 왜: 서식지 가락 키가 1 2 3 4로 바뀐 뒤에도 여기는 공연 키(D F J K)를 보여 줘, 적힌 대로 누르면 곡이 되지 않았다.
-        /// </summary>
-        private static string SequenceLabel(SongId id)
-        {
-            var seq = SongRules.Sequence(id);
-            string s = "";
-            for (int i = 0; i < seq.Length; i++) s += (i > 0 ? " " : "") + HabitatEvents.PhraseKeyLabel(seq[i]);
-            return s;
         }
 
         /// <summary>아직 못 들은 곡: 어디서 들을 수 있는지(SongRules.HearFrom과 같은 짝).</summary>
@@ -165,8 +153,10 @@ namespace BrambleSong.Village
                 return;
             }
             AudioService.PlaySfx(SoundKeys.Craft);
-            ctx.Toast(VillageText.Format("village.toast.song_written", "{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요",
-                VillageText.Get(SongRules.NameKey(id), id.ToString()), SequenceLabel(id)));
+            ctx.Toast(VillageText.Format("village.toast.song_written", "{0} 악보를 만들었어요! 지도에서 오늘의 노래로 불러요",
+                VillageText.Get(SongRules.NameKey(id), id.ToString())));
+            // 받는 곳: TutorialFlow.OnSignal(ScoreReady) → 한 번 카드 "tutorial.once.today_song".
+            BrambleSong.Guide.Tutorial.Report(TutorialSignal.ScoreReady);
             stamp = int.MinValue;
             ctx.Commit();
         }

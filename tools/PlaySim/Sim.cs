@@ -533,12 +533,6 @@ sealed class Sim
             MatIn[(int)m] += amount;
             today.MatGained += amount;
         }
-        // 노래 자리: 아는 곡이 있으면 멜.
-        if (zone.HasSongSpot && Save.KnownSongs.Count > 0 && rng.NextDouble() < p.EventDone)
-        {
-            Gain("노래 자리", ZoneGatherRules.SongCoins + z);
-        }
-
         // 테이밍.
         if (target != null && rng.NextDouble() < findChance)
         {

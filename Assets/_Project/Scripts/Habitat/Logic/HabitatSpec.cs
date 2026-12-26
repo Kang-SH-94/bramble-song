@@ -48,9 +48,9 @@ namespace BrambleSong.Logic
         public TerrainNode[] NodeKinds = new TerrainNode[0];
         /// <summary>상징 건물(별빛 숲의 천문대·별돌). 그림이 덮는 칸은 지나갈 수 없다(RegionZoneRules.LandmarkBlockCells). 없으면 빈 배열.</summary>
         public LandmarkSpot[] Landmarks = new LandmarkSpot[0];
-        /// <summary>구역 노래 자리(확성기 기둥). HasSongSpot이 false면 없다.</summary>
-        public GridPoint SongSpot;
-        public bool HasSongSpot;
+        /// <summary>나무·장식을 두지 않고 비워 두는 자리(예전 확성기 자리, ZoneGatherRules.Place). HasClearSpot이 false면 없다.</summary>
+        public GridPoint ClearSpot;
+        public bool HasClearSpot;
 
         public SpotKind KindOf(int spotIndex)
         {

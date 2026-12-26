@@ -343,6 +343,7 @@ namespace BrambleSong.Village
                 case ShopItem.TuningFork: return VillageText.Get("item.tuning_fork.name", "소리굽쇠");
                 case ShopItem.MusicStand: return VillageText.Get("item.music_stand.name", "악보 받침");
                 case ShopItem.EchoBell: return VillageText.Get("item.echo_bell.name", "메아리 방울");
+                case ShopItem.SongOrgel: return VillageText.Get("item.song_orgel.name", "노래 오르골");
                 case ShopItem.Lunchbox: return VillageText.Get("item.lunchbox.name", "도시락");
                 case ShopItem.Snack: return VillageText.Get("item.snack.name", "간식 주머니");
                 case ShopItem.Lamp: return VillageText.Get("item.lamp.name", "반딧불 등");
@@ -369,6 +370,7 @@ namespace BrambleSong.Village
                 case ShopItem.TuningFork: return VillageText.Get("item.tuning_fork.desc", "테이밍 때 좋아하는 가락 한 토막을 미리 알아요");
                 case ShopItem.MusicStand: return VillageText.Get("item.music_stand.desc", "테이밍마다 첫 실수 한 번을 넘겨요");
                 case ShopItem.EchoBell: return VillageText.Get("item.echo_bell.desc", "숨은 라비가 한 토막 덜 들어도 나와요");
+                case ShopItem.SongOrgel: return VillageText.Get("item.song_orgel.desc", "오늘의 노래를 놀이 없이 바로 틀 수 있어요");
                 case ShopItem.Lunchbox: return VillageText.Get("item.lunchbox.desc", "오늘 한 번, 옮겨 가도 시간이 안 흘러요");
                 case ShopItem.Snack: return VillageText.Format("item.snack.desc", "오늘 첫 테이밍을 편안함 {0} 찬 채 시작해요", GearShopRules.SnackStartCalm);
                 case ShopItem.Lamp: return VillageText.Get("item.lamp.desc", "오늘 밤 숨은 라비가 있는 덤불을 비춰요");

@@ -193,23 +193,8 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void SongMatchesOnlyKnownSongAtTheEnd()
+        public void HearFromSkipsHeard()
         {
-            var known = new List<int> { (int)SongId.Moon };
-            var recent = new List<PhraseKind> { PhraseKind.Trill, PhraseKind.Fall, PhraseKind.Swell, PhraseKind.Fall };
-            Assert.AreEqual(SongId.Moon, SongRules.Match(recent, known));
-            recent.Add(PhraseKind.Bounce);
-            Assert.IsNull(SongRules.Match(recent, known), "끝 토막이 곡과 달라지면 아니다");
-            var wind = new List<PhraseKind>(SongRules.Sequence(SongId.Wind));
-            Assert.IsNull(SongRules.Match(wind, known), "모르는 곡은 불어도 안 된다");
-        }
-
-        [Test]
-        public void SongSequencesAreDistinctAndHearFromSkipsHeard()
-        {
-            var seqs = new HashSet<string>();
-            foreach (var id in SongRules.All) seqs.Add(string.Join(",", SongRules.Sequence(id)));
-            Assert.AreEqual(SongRules.All.Length, seqs.Count);
             var save = new SaveData();
             var rnd = new SeededRandom(3);
             Assert.AreEqual(SongId.Plenty, SongRules.HearFrom(HabitatEventKind.PassingHerd, save, rnd));

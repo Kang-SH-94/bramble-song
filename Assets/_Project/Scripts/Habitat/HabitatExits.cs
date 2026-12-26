@@ -14,7 +14,7 @@ namespace BrambleSong
         public const float UseRange = 2.4f;
 
         public readonly List<ZoneExit> Exits = new List<ZoneExit>();
-        /// <summary>샛길 곁에서 아는 악보 곡을 불어 이번 방문에 연 샛길.</summary>
+        /// <summary>이번 방문에 샛길이 열렸는지(악보를 가진 목동이 이정표에 다가가면 열린다).</summary>
         public bool SideOpened;
 
         // 막힌 길(바위·진흙 등) 앞에 놓은 막힘 그림. 동료로 열 수 있으면 열린 그림으로 바꾼다(RefreshLocks).
@@ -110,7 +110,7 @@ namespace BrambleSong
             return best;
         }
 
-        /// <summary>샛길 이정표 곁(악보 곡을 불면 열리는 거리)인 샛길. 없으면 null.</summary>
+        /// <summary>샛길 이정표 곁인 샛길. 없으면 null.</summary>
         public ZoneExit SideNear(Vector2 p, float range)
         {
             for (int i = 0; i < Exits.Count; i++)

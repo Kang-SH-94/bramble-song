@@ -58,8 +58,8 @@ namespace BrambleSong
         // 흔적을 읽은(아직 못 만난) 라비: 이름과 "흔적 · 밤"을 초록으로 보인다(사용자: 흔적으로 확률이 오르면 지도에 표시).
         private readonly List<bool> speciesTraced = new List<bool>();
         private readonly List<string> speciesTraceText = new List<string>();
-        private string materialsText, songText, dangerText, titleText;
-        private Color songColor, dangerColor;
+        private string materialsText, dangerText, titleText;
+        private Color dangerColor;
         private readonly string[] rowSub = new string[ZoneRules.ZonesPerHabitat];
         private readonly string[] rowName = new string[ZoneRules.ZonesPerHabitat];
         private readonly int[] rowState = new int[ZoneRules.ZonesPerHabitat];
@@ -598,7 +598,7 @@ namespace BrambleSong
             float cellH = 32 * s;
             float metH = 8 * s + rows * cellH + (rows - 1) * 4 * s;
             float rowH = 24 * s;
-            float tableH = metH + 3 * (rowH - s);
+            float tableH = metH + 2 * (rowH - s);
             float legendH = 20 * s;
             float top = r.y + 34 * s;
             float avail = r.yMax - 10 * s - top - legendH - 6 * s - tableH;
@@ -622,7 +622,6 @@ namespace BrambleSong
             var ls = Hud.Style(11);
             lx = Legend(lx, ly, s, UiIcon.Door, UiSkin.Accent, Hud.Text("map.region.legend.path", "길"), ls);
             lx = Legend(lx, ly, s, UiIcon.Gem, UiSkin.WoodLight, Hud.Text("map.region.legend.material", "재료"), ls);
-            lx = Legend(lx, ly, s, UiIcon.Note, UiSkin.Accent, Hud.Text("map.region.legend.song", "노래 자리"), ls);
             lx = Legend(lx, ly, s, UiIcon.Leaf, UiSkin.Good, Hud.Text("map.region.legend.hide", "숨는 곳"), ls);
             if (IsHere(Theme, Zone) && lx + 60 * s < r.xMax) Legend(lx, ly, s, UiIcon.Pin, UiSkin.Accent, Hud.Text("map.region.here", "내 위치"), ls);
 
@@ -663,9 +662,6 @@ namespace BrambleSong
             TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.materials", "재료"), labelStyle);
             UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), materialsText, vs, UiSkin.Text);
             y += rowH - s;
-            TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.song", "노래 자리"), labelStyle);
-            UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), songText, vs, songColor);
-            y += rowH - s;
             TableRow(new Rect(tx, y, tableW, rowH), labelW, s, Hud.Text("map.region.row.danger", "위험"), labelStyle);
             UiSkin.Label(new Rect(vx + 10 * s, y, valueW - 20 * s, rowH), dangerText, vs, dangerColor);
             y += rowH;
@@ -676,7 +672,6 @@ namespace BrambleSong
         {
             float w = Hud.TextWidth(Hud.Text("map.region.row.met", "만난 라비"), st);
             w = Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.materials", "재료"), st));
-            w = Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.song", "노래 자리"), st));
             return Mathf.Max(w, Hud.TextWidth(Hud.Text("map.region.row.danger", "위험"), st));
         }
 
@@ -750,8 +745,6 @@ namespace BrambleSong
             if (spec.Nodes != null)
                 foreach (var p in spec.Nodes)
                     if (ZoneMemoryRules.IsExplored(mem, p.X, p.Y)) Marker(CellRect(r, p.X, p.Y, cell), s, UiIcon.Gem, MarkerGem);
-            if (spec.HasSongSpot && ZoneMemoryRules.IsExplored(mem, spec.SongSpot.X, spec.SongSpot.Y))
-                Marker(CellRect(r, spec.SongSpot.X, spec.SongSpot.Y, cell), s, UiIcon.Note, UiSkin.AccentOnDark);
             if (spec.Exits != null)
                 foreach (var e in spec.Exits)
                 {
@@ -928,10 +921,6 @@ namespace BrambleSong
             }
             materialsText = MaterialsNames(Theme);
             var spec = HabitatCatalog.Zone(Theme, Zone);
-            var mem = ZoneMemoryRules.Find(save, Theme, Zone, false);
-            if (!spec.HasSongSpot) { songText = Hud.Text("map.region.song.none", "없음"); songColor = UiSkin.Dim; }
-            else if (ZoneMemoryRules.IsExplored(mem, spec.SongSpot.X, spec.SongSpot.Y)) { songText = Hud.Text("map.region.song.found", "찾음"); songColor = UiSkin.Text; }
-            else { songText = Hud.Text("map.region.song.not_found", "아직 못 찾음"); songColor = UiSkin.Dim; }
             // 위험: 사나운 라비가 나올 수 있으면 그 이름만(시간대는 적지 않는다, 사용자 결정), 아니면 안전.
             bool fierce = FierceGateRules.Allows(Theme, shepherdLevel) && spec.FierceIds != null && spec.FierceIds.Length > 0 && MaxDanger(spec) > 0;
             if (fierce)

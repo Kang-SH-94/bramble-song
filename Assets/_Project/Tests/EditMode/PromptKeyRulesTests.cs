@@ -9,8 +9,6 @@ namespace BrambleSong.Tests
         [Test]
         public void InstrumentPromptsShowInstrumentKey()
         {
-            // 노래 자리(확성기) "악기 꺼내 곡 부르기"가 E로 보이던 버그
-            Assert.IsTrue(PromptKeyRules.UsesInstrumentKey(HabitatPrompt.Pole));
             Assert.IsTrue(PromptKeyRules.UsesInstrumentKey(HabitatPrompt.Play));
         }
 

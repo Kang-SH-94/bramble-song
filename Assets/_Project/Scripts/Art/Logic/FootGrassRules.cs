@@ -165,7 +165,7 @@ namespace BrambleSong.Logic
         public static bool HabitatFree(HabitatSpec spec, HabitatLayout layout, float x, float y)
         {
             if (layout.IsBlocked((int)Math.Floor(x), (int)Math.Floor(y))) return false;
-            if (Near(spec.Entrance, x, y, 2f) || (spec.HasSongSpot && Near(spec.SongSpot, x, y, 1.3f))) return false;
+            if (Near(spec.Entrance, x, y, 2f) || (spec.HasClearSpot && Near(spec.ClearSpot, x, y, 1.3f))) return false;
             foreach (var p in spec.Spots) if (Near(p, x, y, 1.3f)) return false;
             foreach (var p in spec.Nodes) if (Near(p, x, y, 1.1f)) return false;
             foreach (var g in spec.Gates) if (Near(g.At, x, y, 2f)) return false;
