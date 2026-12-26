@@ -61,6 +61,7 @@
 - 게임 내내 남는 서비스(소리 재생기 등)는 Play 멈춤·게임 종료 중(`OnDestroy` 뒤)에는 다시 만들지 않는다. 다른 오브젝트의 `OnDestroy`가 불러도 새로 생기면 "Some objects were not cleaned up" 경고가 뜬다.
 - 미니게임(달래기 등) 동안에는 그 미니게임의 곡만 들려야 한다. 시작할 때 `AudioService.BeginCalmFocus`, 끝날 때 `EndCalmFocus`를 부른다. 그 사이 다른 코드의 `PlayMusic`(전투 곡, 서식지 곡)은 미뤄졌다가 끝난 뒤 나온다. 새 미니게임도 같은 창구를 쓴다(달래기 중 배경음악이 겹친 버그).
 - 리듬 놀이(공연·달래기)에서 플레이어가 맞힌 음은 누른 순간이 아니라 그 음의 박 자리에 울린다(일찍 누르면 기다림, 늦으면 바로·짧게). 반주 음은 길이를 넘겨 긴 음으로 예약한다(`ScheduleNote(…, length)`). 누른 순간에 울리거나 짧은 음만 쓰면 엇박처럼, 비어 들린다(공연이 노래처럼 안 들린 소감).
+- 예약 소리(`ScheduleSfx`)는 여러 박을 한꺼번에 걸지 않고 바로 앞 0.25초 것만 건다. 소리 자리(`VoiceStealRules.ScheduledVoices`, 12개)를 넘기면 가장 먼저 울릴 소리부터 사라진다(테이밍 시작 숫자는 지나가는데 소리가 안 난 버그, `TamingCountSoundTests`).
 - 리듬 놀이의 판정·화면 시계는 `CalmSound.JudgeNow`(소리 장치 출력 지연 + 옵션 소리 지연 보정을 뺀 시계)만 쓰고, 소리 예약은 `CalmSound.ToDsp`로 바꾼다. `AudioSettings.dspTime`을 판정·화면에 바로 쓰면 소리가 버퍼만큼 늦게 들려 화면·박 소리·내 소리가 어긋난다(달래기 소감).
 - 리듬 놀이에서 처음에 한 번 예약해 끝까지 혼자 흐르는 긴 곡(공연 갈래)은 풀어 둔 채(DecompressOnLoad) 불러 시작을 정확히 하고, 판정 시계는 그 곡의 실제 위치(`timeSamples`)에 맞춰 따라가게 한다(`BandMusicSync`). 압축한 채 예약하면 시작이 늦어 눈으로 보고 쳐야 맞았다(공연 소감).
 - 풀어 두는 긴 곡은 뒤에서 읽고(`loadInBackground`), 트는 쪽은 다 읽힐 때까지(`AudioService.BandStemsReady`·`SongReady`) 시작 시각·카운트·소리 예약을 미룬다. 그 자리에서 읽으면 화면이 1초쯤 멈추고, 읽기 전에 예약하면 박이 어긋난다. 메모리 내리기는 `AudioService`의 `Unload`만 쓴다(읽는 중이면 끝난 뒤 내림).

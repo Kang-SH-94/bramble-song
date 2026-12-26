@@ -26,9 +26,8 @@ namespace BrambleSong
         public readonly CueNote[] Cues = new CueNote[CalmCueBook.MaxCues];
         /// <summary>괴물 부름 가락을 어디까지 예약했는지(판정 시계). 소리 자리(16개)를 미리 다 쓰지 않게 바로 앞 것만 예약한다.</summary>
         private double cueVoicedUntil;
-        /// <summary>세기 마디(4·3·2·1) 소리를 예약한 마지막 주고받기 번호.</summary>
-        /// <summary>은은한 박 소리를 다음에 예약할 주고받기 번호와 그 안의 박(-1이면 처음부터).</summary>
-        private int guideCycle = -1, guideBeat;
+        /// <summary>박 소리(시작 세기·가이드 박·대답 세기)를 어디까지 예약했는지.</summary>
+        private readonly GuideBeatPlan guide = new GuideBeatPlan();
         /// <summary>홀드로 이어 부는 끝음의 소리 자리(일찍 떼면 AudioService.ReleaseNote로 줄인다). 없으면 -1.</summary>
         private int heldNoteHandle = -1;
 
@@ -43,8 +42,7 @@ namespace BrambleSong
         {
             startChords = null;
             cueVoicedUntil = 0;
-            guideCycle = -1;
-            guideBeat = 0;
+            guide.Reset();
             heldNoteHandle = -1;
             // 기분이 바뀌면 다른 곡(다른 조·화음)으로 넘어간다. 토막·장식 소리가 지금 곡의 화음을 따르게 기분마다 표를 만든다.
             for (int m = 0; m < moodChords.Length; m++)
@@ -362,41 +360,24 @@ namespace BrambleSong
         private void ScheduleGuideBeats(CalmSession session, double now)
         {
             // 가이드 스위치를 꺼도 세기 소리는 나야 하므로 둘 다 꺼졌을 때만 빠진다.
-            if ((!GestureRules.GuideBeatsEnabled && GestureRules.GapBeats <= 0) || session.IsCompleted || session.IsFailed || now < session.StartTime - 0.25) return;
-            double spb = session.SecondsPerBeat;
-            int cycleBeats = GestureRules.CycleBeats;
-            for (int guard = 0; guard < 4; guard++)
-            {
-                if (guideCycle < 0) { guideCycle = 0; guideBeat = 0; }
-                double t = session.CycleStart(guideCycle) + guideBeat * spb;
-                if (t > now + 0.25) return;
-                if (t >= now - 0.05)
-                {
-                    int countIndex = guideBeat - GestureRules.CallBeats;
-                    if (countIndex >= GestureRules.GapBeats) countIndex = -1;
-                    ScheduleBeat(DspAt(t), spb, GestureRules.IsBarStart(guideBeat), countIndex, GestureRules.GapBeats);
-                }
-                if (++guideBeat >= cycleBeats) { guideBeat = 0; guideCycle++; }
-            }
-        }
-
-        /// <summary>
-        /// 바퀴들을 소리 시계에 예약한다. 기분이 바뀌어 다른 곡으로 넘어가는 바퀴는 앞 바퀴 마지막 박에
-        /// 새 곡 첫 화음으로 올라가는 장식을 깔아 뚝 끊기지 않게 한다. (0번은 준비 박, 1번은 첫 바퀴라 건너뛴다.)
-        /// 돌려주는 값: 다음에 예약할 바퀴 번호.
-        /// </summary>
-        /// <summary>준비 박: 박마다 가이드 나무 박, 그 위에 세기 소리(마지막 박만 강세). 대답 전 세기와 같은 소리다.</summary>
-        private static void ScheduleIntroCount(double bpm, double dspStart, int beats)
-        {
-            double spb = 60.0 / bpm;
-            for (int i = 0; i < beats; i++)
-            {
-                ScheduleBeat(dspStart + i * spb, spb, GestureRules.IsBarStart(i), i, beats);
-            }
+            if (!GestureRules.GuideBeatsEnabled && GestureRules.GapBeats <= 0) return;
+            GuideBeat b;
+            while (guide.Next(session, now, out b)) ScheduleBeat(DspAt(b.Time), session.SecondsPerBeat, b.BarStart, b.CountIndex, b.CountBeats);
         }
 
         // 세기 박 소리 차례(GestureRules.CountToneIndex): 솔·미·레·높은 도.
         private static readonly string[] CountKeys = { SoundKeys.CalmCountIn, SoundKeys.CalmCountInMi, SoundKeys.CalmCountInRe, SoundKeys.CalmCountInAccent };
+
+        /// <summary>
+        /// 박 소리 파일을 미리 불러 둔다. 테이밍 시각을 정하기 전에 부른다: 처음 쓸 때 불러오느라 화면이 잠깐 멈추면 첫 숫자 소리가 늦거나 빠진다.
+        /// </summary>
+        public static void PreloadBeats()
+        {
+            AudioService.Preload(SoundKeys.CalmGuide);
+            AudioService.Preload(SoundKeys.CalmGuideDown);
+            AudioService.Preload(SoundKeys.CalmGuideShaker);
+            foreach (string key in CountKeys) AudioService.Preload(key);
+        }
 
         /// <summary>
         /// 박 하나의 가이드 소리. 박 방식 3번(AccentedGuide): 마디 첫 박은 낮은 테 북, 나머지는 나무 블록, 반 박 뒤에 작은 셰이커.
@@ -413,6 +394,11 @@ namespace BrambleSong
             if (countIndex >= 0) AudioService.ScheduleSfx(CountKeys[GestureRules.CountToneIndex(countIndex, countBeats)], dsp, CountLayerVolume);
         }
 
+        /// <summary>
+        /// 바퀴들을 소리 시계에 예약한다. 기분이 바뀌어 다른 곡으로 넘어가는 바퀴는 앞 바퀴 마지막 박에
+        /// 새 곡 첫 화음으로 올라가는 장식을 깔아 뚝 끊기지 않게 한다. (0번은 준비 박, 1번은 첫 바퀴라 건너뛴다.)
+        /// 돌려주는 값: 다음에 예약할 바퀴 번호.
+        /// </summary>
         public int ScheduleLoops(CalmSession session, string speciesId, int scheduledLoops)
         {
             // 판정 시계 T의 음은 소리 시계 T에 예약한다. 기기의 소리 지연만큼 늦게 들리고,
@@ -424,9 +410,9 @@ namespace BrambleSong
                 double at = System.Math.Max(CalmSound.ToDsp(loop.StartTime), AudioSettings.dspTime + 0.02);
                 if (!GestureRules.UsesChordIntro(session.Style))
                 {
-                    // 반주 없는 몸짓 방식: 준비 박도 대답 세기와 같은 짧은 나무 박 + 세기 소리로 센다(긴 화음 없이).
-                    // 곡 바퀴는 반주가 꺼져 있으니 예약하지 않는다.
-                    if (loop.Chart.IsCountIn) ScheduleIntroCount(loop.Chart.Bpm, at, loop.Chart.LoopBeats);
+                    // 반주 없는 몸짓 방식: 시작 세기는 다른 박과 함께 ScheduleGuideBeats가 맡는다. 곡 바퀴는 반주가 꺼져 있으니 예약하지 않는다.
+                    // 첫 숫자는 시작한 그 프레임에 바로 건다(다음 프레임이 늦어도 빠지지 않게).
+                    if (loop.Chart.IsCountIn) ScheduleGuideBeats(session, CalmSound.JudgeNow);
                     scheduledLoops++;
                     continue;
                 }
