@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음 (정적 도구). BandSceneHud와 TamingPanelHud가 OnGUI 안에서 부른다.
 // 글꼴 크기를 바꾸지 않는 까닭: 크기마다 글꼴 그림을 새로 만들면 느려진다(작업 규칙 1번).
 using System.Collections.Generic;
+using BrambleSong.Localization;
 using UnityEngine;
 using Unity.Scripting.LifecycleManagement;
 
@@ -13,8 +14,11 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<string, bool> roundOk = new Dictionary<string, bool>();
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static int roundFor = -1; // 확인한 언어: 언어를 바꾸면 글꼴이 달라져 다시 확인한다
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { roundOk.Clear(); }
+        private static void ResetStatics() { roundOk.Clear(); roundFor = -1; }
 
         /// <summary>칸 가운데의 큰 글. scale은 칸 가운데를 기준으로 한 배율, outline이면 어두운 테.</summary>
         public static void Big(Rect r, string text, int size, Color color, float scale, bool outline, float s)
@@ -30,6 +34,7 @@ namespace BrambleSong
 
         private static GUIStyle Rounded(string text, int size)
         {
+            if (roundFor != (int)Loc.Current || roundOk.Count > 400) { roundOk.Clear(); roundFor = (int)Loc.Current; }
             bool ok;
             if (text[0] >= '0' && text[0] <= '9' && text.Length < 6 && text.IndexOf(' ') < 0) ok = true; // 숫자는 늘 있다(콤보마다 표에 쌓이지 않게)
             else if (!roundOk.TryGetValue(text, out ok)) roundOk[text] = ok = ResultFx.CanRound(text);

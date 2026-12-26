@@ -20,12 +20,16 @@ namespace BrambleSong.Localization
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Font[] titleCache = new Font[3];
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static RoundFontTable roundTable;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             for (int i = 0; i < cache.Length; i++) cache[i] = null;
             for (int i = 0; i < roundCache.Length; i++) roundCache[i] = null;
             for (int i = 0; i < titleCache.Length; i++) titleCache[i] = null;
+            roundTable = null;
         }
 
         private static int SlotFor(Language language)
@@ -68,6 +72,18 @@ namespace BrambleSong.Localization
         }
 
         public static Font RoundCurrent { get { return RoundFor(Loc.Current); } }
+
+        /// <summary>지금 언어의 둥근 글꼴로 그 글을 한 글자도 빠짐없이 그릴 수 있는지. 글자 표로 본다(까닭은 RoundFontTable).</summary>
+        public static bool CanRound(string text)
+        {
+            if (roundTable == null)
+            {
+                var file = Resources.Load<TextAsset>("Fonts/RoundFontChars");
+                if (file == null) Debug.LogError("둥근 글꼴 글자 표를 찾지 못함: Resources/Fonts/RoundFontChars");
+                roundTable = RoundFontTable.Parse(file != null ? file.text : null);
+            }
+            return RoundCurrent != null && roundTable.Covers(SlotFor(Loc.Current), text);
+        }
 
         private static readonly string[] titleFileNames = { "Fonts/TitleFont-ko", "Fonts/TitleFont-ja", "Fonts/TitleFont-zh" };
 

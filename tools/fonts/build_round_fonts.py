@@ -16,14 +16,16 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STRINGS = os.path.join(ROOT, "Assets", "_Project", "Localization", "Resources", "Strings.txt")
 OUT = os.path.join(ROOT, "Assets", "_Project", "Localization", "Resources", "Fonts")
+# 글꼴에 실제로 들어간 글자 표. 게임(RoundFontTable)이 이 표로 둥근 글꼴을 쓸지 정하고, check_fonts.py가 글꼴·번역표와 맞는지 본다.
+CHARS = os.path.join(OUT, "RoundFontChars.txt")
 FONT_DIR = os.path.join(ROOT, "tools", "title", ".fonts")
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 FONTS = {"ko": "jua/Jua-Regular.ttf", "ja": "mplusrounded1c/MPLUSRounded1c-Bold.ttf", "zh": "zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"}
 # 번역표 열 → 글꼴 (영어 2열은 ko 글꼴)
 COLUMNS = {"ko": (1, 2), "ja": (3,), "zh": (4,)}
-# 둥근 글꼴로 그리는 글의 키 (VisitResultWindow·TameResultWindow·BandResultWindow·MorningReportWindow·GladeGui). check_fonts.py도 같은 표를 쓴다.
-ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|band\.result\.title|band\.result\.title_stopped|village\.report\.morning|journal\.title|quest\.[a-z]+\.title|monster\.[a-z0-9_]+\.name|band\.song\.[a-z]+|dev\.(bandtest|songtest)\.menu|dev\.bandtest\.(start|song|difficulty|keys|speed|helpers)|dev\.songtest\.instrument|band\.(change|recent)|find\.(song|labi)\.title|find\.song\.pick|find\.labi\.(put|move|off)|find\.sing\.(play|mood)|find\.best)$")
-EXTRA = "+0123456789! SABC,-"
+# 둥근 글꼴로 그리는 글의 키 (VisitResultWindow·TameResultWindow·BandResultWindow·MorningReportWindow·GladeGui·RhythmText). check_fonts.py도 같은 표를 쓴다.
+ROUND_KEYS = re.compile(r"^(visit\.result\.title|result\.title|result\.title_fierce|band\.result\.title|band\.result\.title_stopped|village\.report\.morning|journal\.title|quest\.[a-z]+\.title|monster\.[a-z0-9_]+\.name|band\.song\.[a-z]+|dev\.(bandtest|songtest)\.menu|dev\.bandtest\.(start|song|difficulty|keys|speed|helpers)|dev\.songtest\.instrument|band\.(change|recent)|find\.(song|labi)\.title|find\.song\.pick|find\.labi\.(put|move|off)|find\.sing\.(play|mood)|find\.best|band\.judge\.[a-z]+|band\.hud\.(combo|harmony|ready)|calm\.combo_label|calm\.harmony|calm\.press_start|calm\.j\.(perfect|good|stray|miss)|calm\.g\.(wrong|interrupt|free|hold_done|hold_broken|get_ready|your_turn|motif|clean)|calm\.g\.(part|phrase)\.[a-z]+|calm\.taste\.[0-9]+)$")
+EXTRA = "+0123456789! SABC,-?×%."
 
 
 def round_text(code, keys=ROUND_KEYS, extra=EXTRA):
@@ -53,9 +55,12 @@ def font_path(code, fonts=FONTS):
 
 def build(fonts, keys, extra, name):
     """fonts의 글꼴마다 번역표 keys 줄의 글자만 남겨 name-<언어>.ttf로 쓴다(build_title_fonts.py도 쓴다)."""
+    lines = []
     for code in fonts:
         text = round_text(code, keys, extra)
         font = TTFont(font_path(code, fonts))
+        have = font.getBestCmap()
+        lines.append("\t".join([code, "".join(c for c in text if c != " " and ord(c) in have), "".join(c for c in text if c != " " and ord(c) not in have)]))
         opts = subset.Options()
         opts.layout_features = ["kern", "liga"]
         opts.name_IDs = ["*"]
@@ -66,7 +71,9 @@ def build(fonts, keys, extra, name):
         out = os.path.join(OUT, "%s-%s.ttf" % (name, code))
         font.save(out)
         print("%s: 글자 %d개, %d KB" % (out, len(text), os.path.getsize(out) // 1024))
+    return lines
 
 
 if __name__ == "__main__":
-    build(FONTS, ROUND_KEYS, EXTRA, "RoundFont")
+    with open(CHARS, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(build(FONTS, ROUND_KEYS, EXTRA, "RoundFont")) + "\n")
