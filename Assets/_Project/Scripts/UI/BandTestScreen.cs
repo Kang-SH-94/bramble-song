@@ -143,6 +143,7 @@ namespace BrambleSong.UI
             board.RecentTitle = Loc.Get("band.recent");
             board.RecentPick = Loc.Get("band.recent.pick");
             RebuildSong();
+            board.RefreshLevels();
             board.HeadSong = Loc.Get("dev.bandtest.song");
             board.HeadDifficulty = Loc.Get("find.difficulty");
             board.HeadKeys = Loc.Get("dev.bandtest.keys");
@@ -159,6 +160,7 @@ namespace BrambleSong.UI
 
         private void RebuildSong()
         {
+            board.Song = song;
             board.SongName = StagePanel.SongName(song);
             board.SongTags = SongPickerScreen.TagsOf(song);
             board.SongPicture = SongPickerScreen.PictureOf(song);
@@ -203,7 +205,7 @@ namespace BrambleSong.UI
             Root.Push(new SongPickerScreen(new SongPickerSetup
             {
                 Save = ctx.TestSave, Favorites = favorites, Recents = recents, Current = song, Difficulty = (BandDifficulty)difficulty, Preview = preview,
-                OwnsPausedAudio = false, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites), DifficultyPicked = d => { difficulty = (int)d; SavePicks(); },
+                OwnsPausedAudio = false, Keys = BandChart.KeyPicks[keyPick], FullSongs = fullSongs, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites), DifficultyPicked = d => { difficulty = (int)d; SavePicks(); },
             }));
         }
 

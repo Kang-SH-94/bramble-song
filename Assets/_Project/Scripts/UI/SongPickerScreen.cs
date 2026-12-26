@@ -19,6 +19,9 @@ namespace BrambleSong.UI
         /// <summary>지금 고른 곡(언어 버전이면 그 버전).</summary>
         public BandSongId Current;
         public BandDifficulty Difficulty;
+        /// <summary>난이도 단계를 잴 키 수와 길이(전체로 치는지).</summary>
+        public int Keys = BandChart.KeyPicks[0];
+        public bool FullSongs;
         /// <summary>오른쪽 칸에서 난이도를 바꿨을 때. 없으면 난이도 칸은 최고 등급만 보여 준다(무대 창은 난이도를 따로 고른다).</summary>
         public Action<BandDifficulty> DifficultyPicked;
         public SongPreview Preview;
@@ -41,6 +44,8 @@ namespace BrambleSong.UI
         private readonly string[] names = new string[BandSongBook.Order.Length];
         private readonly string[] tags = new string[BandSongBook.Order.Length];
         private readonly string[] ranks = new string[BandSongBook.Order.Length];
+        private readonly SongLevelGui levels = new SongLevelGui();
+        private readonly BandSongId[] playedIds = new BandSongId[BandSongBook.Order.Length]; // 카드의 곡(언어 버전까지)
         private readonly int[] rankIndex = new int[BandSongBook.Order.Length];
         private readonly bool[] isNew = new bool[BandSongBook.Order.Length];
         private readonly string[] languageBadges = new string[BandSongBook.Order.Length]; // 언어 버전이 여럿인 곡만 "언어 4가지"
@@ -91,6 +96,7 @@ namespace BrambleSong.UI
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");
             newLabel = Loc.Get("find.new");
+            levels.Refresh();
             BuildTabs();
             for (int i = 0; i < diffNames.Length; i++) diffNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
             for (int i = 0; i < names.Length; i++)
@@ -106,6 +112,7 @@ namespace BrambleSong.UI
                 languageBadges[i] = versions.Count > 0 ? Loc.Format("find.languages", versions.Count) : null;
                 var root = setup.Save;
                 var played = BandSongBook.IsUnlocked(root, id) ? BandSongVersions.Ensure(root, id, Loc.Current) : id;
+                playedIds[i] = played;
                 var rec = BandRecords.FindBest(root, played, setup.Difficulty);
                 rankIndex[i] = rec != null && rec.BestScore > 0 ? rec.BestRank : -1;
                 ranks[i] = rankIndex[i] >= 0 ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
@@ -215,7 +222,7 @@ namespace BrambleSong.UI
                 var rec = BandRecords.FindBest(setup.Save, version, (BandDifficulty)d);
                 bool has = rec != null && rec.BestScore > 0;
                 bestRank[d] = has ? rec.BestRank : -1;
-                bestTexts[d] = has ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : "-";
+                bestTexts[d] = has ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : BandLevels.Enabled ? null : "-"; // 등급이 없으면 난이도 단계만
             }
         }
 
@@ -280,7 +287,13 @@ namespace BrambleSong.UI
                 MenuDraw.Fill(lang, UiSkin.RoleTeal);
                 Line(lang, languageBadges[at], Color.white);
             }
+            levels.Badge(pic.Right - SongLevelGui.BadgeW - 3, pic.Bottom - SongLevelGui.BadgeH - 3, LevelOf(playedIds[at], setup.Difficulty));
             HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), setup.Favorites.Contains((int)id), ZoneHeart, (int)id);
+        }
+
+        private int LevelOf(BandSongId id, BandDifficulty d)
+        {
+            return BandLevels.Ask(id, d, setup.Keys, !setup.FullSongs && BandShortSongs.Has(id), Time.frameCount);
         }
 
         /// <summary>곡 그림. 다 읽히기 전에는 바탕 칸만 보인다.</summary>
@@ -341,7 +354,7 @@ namespace BrambleSong.UI
             for (int d = 0; d < bestTexts.Length; d++)
             {
                 var box = new UiRect(x + d * (bw + 3), y, bw, 34);
-                GladeGui.Difficulty(box, diffNames[d], bestTexts[d], d, setup.DifficultyPicked != null && d == (int)setup.Difficulty);
+                GladeGui.Difficulty(box, diffNames[d], bestTexts[d], d, setup.DifficultyPicked != null && d == (int)setup.Difficulty, levels, LevelOf(version, (BandDifficulty)d));
                 if (setup.DifficultyPicked != null) AddZone(box, ZoneDifficulty, d);
             }
             var go = new UiRect(x, r.Bottom - 40, w, 40);

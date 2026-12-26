@@ -1279,6 +1279,7 @@ band.sec.seats	무대 자리 · 눌러서 라비를 골라요	Stage seats · cli
 band.sec.mods	도전 · 켤수록 보상이 늘어요	Challenges · more on, more reward	チャレンジ · 多いほど報酬アップ	挑战 · 开得越多奖励越多
 band.sec.concert	공연	Concert	公演	演出
 band.change	곡 바꾸기	Change song	曲を変える	更换曲目
+band.level	난이도 {0}단계	Level {0}	難易度 {0}	难度 {0}级
 band.length.short	짧게	Short	短め	短版
 band.length.full	전체	Full	全曲	完整
 band.recent	최근에 친 곡	Recently played	最近演奏した曲	最近演奏的曲目

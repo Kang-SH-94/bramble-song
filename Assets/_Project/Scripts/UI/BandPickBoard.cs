@@ -24,6 +24,7 @@ namespace BrambleSong.UI
         public string RecentTitle, RecentPick;
         public int RecentCount, PendingRecent = -1; // 눌러 둔 최근 곡. "곡 선택하기"까지 눌러야 바뀐다(실수로 누르면 앞 곡을 다시 찾아야 한다는 지적)
         public readonly string[] RecentNames = new string[RecentShown], RecentPictures = new string[RecentShown];
+        public BandSongId Song;                      // 난이도 단계를 잴 곡(언어 버전까지)
         public int Difficulty, KeyPick;
         public readonly string[] DifficultyNames = new string[BandChart.DifficultyCount], DifficultySubs = new string[BandChart.DifficultyCount], KeyNames = new string[BandChart.KeyPicks.Length];
         public string SpeedName;
@@ -42,6 +43,7 @@ namespace BrambleSong.UI
         /// <summary>키보드로 고른 칸. 마우스만 쓰는 창이면 -1.</summary>
         public int Selected = -1;
 
+        private readonly SongLevelGui levels = new SongLevelGui();
         private readonly bool stage;
         private readonly UiRect[] rects;
         private int forW, forH, forSeats;
@@ -58,6 +60,9 @@ namespace BrambleSong.UI
             RowCount = stage ? RowPreview + 1 : RowStart + 1;
             rects = new UiRect[RowPreview + 1];
         }
+
+        /// <summary>언어가 바뀌면 다시 만드는 글(난이도 단계).</summary>
+        public void RefreshLevels() { levels.Refresh(); }
 
         public static bool IsRecent(int row) { return row >= RowRecentFirst && row < RowRecentFirst + RecentShown; }
         public static bool IsSeat(int row) { return row >= RowSeatFirst && row < RowSeatFirst + BandRules.MaxSeats; }
@@ -203,7 +208,12 @@ namespace BrambleSong.UI
                 MenuDraw.Fill(new UiRect(r.X - 6, r.Y - 5, r.W + 12, r.H + 10), UiSkin.Selected);
             }
             GladeGui.Head(o.DifficultyHead.X, o.DifficultyHead.Y, o.DifficultyHead.W, HeadDifficulty, NumberDifficulty);
-            for (int i = 0; i < o.Difficulty.Length; i++) GladeGui.Difficulty(o.Difficulty[i], DifficultyNames[i], DifficultySubs[i], i, i == Difficulty);
+            for (int i = 0; i < o.Difficulty.Length; i++) 
+            {
+                int level = BandLevels.Ask(Song, (BandDifficulty)i, BandChart.KeyPicks[KeyPick], HasShort && !Full, Time.frameCount);
+                GladeGui.Difficulty(o.Difficulty[i], DifficultyNames[i], DifficultySubs[i], i, i == Difficulty, levels, level);
+                if (i == Difficulty) levels.Bar(o.LevelBar, level);
+            }
             GladeGui.Head(o.KeysHead.X, o.KeysHead.Y, o.KeysHead.W, HeadKeys);
             for (int i = 0; i < o.Keys.Length; i++) GladeGui.Chip(o.Keys[i], KeyNames[i], i == KeyPick);
             GladeGui.Head(o.SpeedHead.X, o.SpeedHead.Y, o.SpeedHead.W, HeadSpeed);

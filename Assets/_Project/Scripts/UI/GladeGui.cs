@@ -209,8 +209,8 @@ namespace BrambleSong.UI
 
         private static readonly Color HoverGlow = new Color(1f, 1f, 1f, 0.35f);
 
-        /// <summary>난이도 단추: 고르면 그 난이도 색으로 채우고, 아니면 종이 아래에 색 줄. sub는 작은 둘째 줄(최고 등급).</summary>
-        public static void Difficulty(UiRect r, string label, string sub, int level, bool on)
+        /// <summary>난이도 단추: 고르면 그 난이도 색으로 채우고, 아니면 종이 아래에 색 줄. sub는 작은 둘째 줄(최고 등급). levelNumber가 있으면 둘째 줄 앞에 난이도 단계 숫자 표를 붙인다.</summary>
+        public static void Difficulty(UiRect r, string label, string sub, int level, bool on, SongLevelGui levels = null, int levelNumber = 0)
         {
             var col = UiSkin.DifficultyPaper[level];
             if (on)
@@ -223,9 +223,18 @@ namespace BrambleSong.UI
                 Chip(r, null, false);
                 MenuDraw.Fill(new UiRect(r.X + 3, r.Bottom - 3, r.W - 6, 3), col);
             }
-            int h = sub != null ? r.H / 2 : r.H;
-            Fit(new UiRect(r.X + 2, r.Y + (sub != null ? 1 : 0), r.W - 4, h), label, UiSkin.Text);
-            if (sub != null) Fit(new UiRect(r.X + 2, r.Y + h - 1, r.W - 4, h - 1), sub, on ? UiSkin.Text : UiSkin.Dim);
+            bool badge = levels != null && levelNumber > 0;
+            int h = sub != null || levels != null ? r.H / 2 : r.H;
+            Fit(new UiRect(r.X + 2, r.Y + (h < r.H ? 1 : 0), r.W - 4, h), label, UiSkin.Text);
+            var line = new UiRect(r.X + 2, r.Y + h - 1, r.W - 4, h - 1);
+            if (badge)
+            {
+                // 등급이 있으면 숫자 표를 왼쪽에, 없으면 가운데에
+                int bx = sub != null ? line.X + 2 : r.X + (r.W - SongLevelGui.BadgeW) / 2;
+                levels.Badge(bx, line.Y + 1, levelNumber);
+                line = new UiRect(bx + SongLevelGui.BadgeW, line.Y, line.Right - bx - SongLevelGui.BadgeW, line.H);
+            }
+            if (sub != null) Fit(line, sub, on ? UiSkin.Text : UiSkin.Dim);
         }
 
         /// <summary>한 줄 스위치: 왼쪽 글, 오른쪽 둥근 스위치(켜면 초록에 손잡이가 오른쪽).</summary>

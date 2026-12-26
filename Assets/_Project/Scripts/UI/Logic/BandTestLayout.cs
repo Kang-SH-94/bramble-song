@@ -5,12 +5,12 @@ namespace BrambleSong.Logic
     public sealed class BandTestLayout
     {
         public const int Recents = 3, Seats = 5, Chips = 4, KeyChips = 3;
-        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24;
+        private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24, LevelH = 16;
 
         public UiRect Left, Right;                       // 액자
         public UiRect SongHead, Art, Name, Tags, Change, RecentHead, RecentPick;
         public readonly UiRect[] Recent = new UiRect[Recents];
-        public UiRect DifficultyHead, KeysHead, SpeedHead, HelpHead, Speed, Start;
+        public UiRect DifficultyHead, LevelBar, KeysHead, SpeedHead, HelpHead, Speed, Start;
         public readonly UiRect[] Length = new UiRect[2]; // 짧게 · 전체
         public readonly UiRect[] Difficulty = new UiRect[Chips], Keys = new UiRect[KeyChips];
         public UiRect[] Switches;
@@ -49,12 +49,13 @@ namespace BrambleSong.Logic
 
             x = o.Right.X + Pad;
             y = Top + Pad;
-            int diffH = stage ? 30 : ChipH, startH = stage ? 40 : 44, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0; // 무대 창의 난이도 단추에는 최고 기록 줄이 하나 더 있다
-            int gap = System.Math.Max(6, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - diffH - 2 * ChipH - 21 * switches - rewardH - startH) / (stage ? 5 : 4))); // 남는 높이를 묶음 사이에 나눈다
+            int diffH = 32, startH = stage ? 40 : 44, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0; // 난이도 단추는 두 줄(이름, 난이도 단계와 최고 기록)
+            int gap = System.Math.Max(5, System.Math.Min(14, (end - y - 4 * (HeadH + 4) - diffH - 4 - LevelH - 2 * ChipH - 21 * switches - rewardH - startH) / (stage ? 5 : 4))); // 남는 높이를 묶음 사이에 나눈다
             o.DifficultyHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int cw = (iw - 9) / Chips;
             for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, diffH);
-            y += diffH + gap;
+            y += diffH + 4;
+            o.LevelBar = new UiRect(x, y, iw, LevelH); y += LevelH + gap;
             o.KeysHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int kw = (iw - 3 * (KeyChips - 1)) / KeyChips;
             for (int i = 0; i < KeyChips; i++) o.Keys[i] = new UiRect(x + i * (kw + 3), y, kw, ChipH);

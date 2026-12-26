@@ -152,6 +152,12 @@ namespace BrambleSong
             new Color32(242, 202, 112, 255), new Color32(200, 204, 210, 255), new Color32(200, 140, 90, 255),
         };
         /// <summary>랭크 색(C~SSS). 높을수록 금빛.</summary>
+        public static Color LevelColor(int level)
+        {
+            return level <= 3 ? DifficultyColors[0] : level <= 6 ? LevelAmber : level <= 8 ? RoleGo : LevelPlum;
+        }
+        private static readonly Color LevelAmber = new Color32(158, 104, 34, 255), LevelPlum = new Color32(122, 48, 92, 255);
+
         public static Color RankColor(int rank)
         {
             switch (rank)

@@ -42,6 +42,14 @@ namespace BrambleSong.Village
             return difficulty == BandDifficulty.Easy && StageGuideRules.IsFirstTime(save) ? VillageText.Get("band.amount.first", "처음엔 여기!") : AmountText(difficulty);
         }
 
+        /// <summary>난이도 단계 숫자 옆에 적는 짧은 글: 쳐 본 난이도는 최고 랭크, 아니면 없음(null). 단계를 끄면 예전 글 그대로.</summary>
+        public static string ShortSubText(SaveData save, BandSongId song, BandDifficulty difficulty)
+        {
+            if (!BandLevels.Enabled) return SubText(save, song, difficulty);
+            var rec = BandRecords.Find(save, song, difficulty, BandShortSongs.Picked(save, song));
+            return rec != null && rec.Plays > 0 && rec.BestScore > 0 ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
+        }
+
         /// <summary>노트 양 칸: 쉬움 초록 · 보통 파랑 · 어려움 주황 · 마스터 보라. 아랫줄은 노트 양, 쳐 본 난이도는 최고 랭크. 바꿨으면 true(부른 쪽이 저장).</summary>
         public bool DrawAmount(Rect c, SaveData save, bool enabled)
         {
