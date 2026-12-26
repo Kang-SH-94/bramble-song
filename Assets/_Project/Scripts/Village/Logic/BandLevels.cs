@@ -16,6 +16,8 @@ namespace BrambleSong.Logic
 
         [NoAutoStaticsCleanup] // 한 번 재면 바뀌지 않는 값이라 빠른 Play(도메인 다시 읽기 끔)에서 남아도 된다
         private static readonly Dictionary<int, int> known = new Dictionary<int, int>();
+        [NoAutoStaticsCleanup] // known과 같은 까닭으로 남아도 된다(곡마다 하나)
+        private static readonly Dictionary<int, int> grades = new Dictionary<int, int>();
         [NoAutoStaticsCleanup] // 기준 편성(다섯 파트 한 마리씩). 바뀌지 않는다
         private static List<MonsterInstance> lineup;
         [NoAutoStaticsCleanup] // 마지막으로 잰 화면 프레임. 지난 Play의 값이 남아도 다음 프레임에 다시 잰다
@@ -43,6 +45,29 @@ namespace BrambleSong.Logic
             level = BandLevelRules.LevelOf(LoadOf(song, difficulty, keys, shortSong));
             known[key] = level;
             return level;
+        }
+
+        /// <summary>화면에서 쓰는 곡 난이도(1~5, SongGradeRules). Ask처럼 한 프레임에 하나만 재고, 아직이면 0.</summary>
+        public static int AskGrade(BandSongId song, int frame)
+        {
+            if (!Enabled) return 0;
+            int grade;
+            if (grades.TryGetValue((int)song, out grade)) return grade;
+            if (frame == measuredFrame) return 0;
+            measuredFrame = frame;
+            return GradeOf(song);
+        }
+
+        /// <summary>곡 난이도를 바로 재서 돌려준다. 네 난이도를 모두 4키·전체 길이로 잰다.</summary>
+        public static int GradeOf(BandSongId song)
+        {
+            int grade;
+            if (grades.TryGetValue((int)song, out grade)) return grade;
+            var loads = new double[BandChart.DifficultyCount];
+            for (int d = 0; d < loads.Length; d++) loads[d] = LoadOf(song, (BandDifficulty)d, SongGradeRules.Keys, false);
+            grade = SongGradeRules.GradeOf(loads);
+            grades[(int)song] = grade;
+            return grade;
         }
 
         /// <summary>1초에 치는 양(단계로 바꾸기 전 값).</summary>

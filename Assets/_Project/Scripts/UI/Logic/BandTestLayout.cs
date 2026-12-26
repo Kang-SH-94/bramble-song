@@ -4,6 +4,9 @@ namespace BrambleSong.Logic
 {
     public sealed class BandTestLayout
     {
+        /// <summary>시안 고르기: 0 단추의 숫자만, 1 나뭇잎 줄, 2 음표 줄.</summary>
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+        public static readonly int MarkStyle = 0;
         public const int Recents = 3, Seats = 5, Chips = 4, KeyChips = 3;
         private const int Edge = 22, Top = 30, Pad = 30, ChipH = 26, HeadH = 17, ArrowW = 26, RecentH = 84, PickH = 24, LevelH = 16, OffsetButtonH = 22, LevelHeadW = 64;
 
@@ -51,17 +54,17 @@ namespace BrambleSong.Logic
             x = o.Right.X + Pad;
             y = Top + Pad;
             // 난이도 단추는 두 줄(이름, 난이도 단계와 최고 기록). 소리 지연 보정이 있는 공연 테스트 창은 자리가 모자라 단계 막대를 제목 줄 오른쪽에 둔다.
-            int diffH = 32, levelH = stage ? 4 + LevelH : 0, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0, offsetH = stage ? 0 : HeadH + 4 + ChipH + 4 + OffsetButtonH;
+            int diffH = stage && MarkStyle == 0 ? 52 : 32, levelH = stage && MarkStyle > 0 ? 4 + LevelH : 0, rewardH = stage ? HeadH + 3 + 16 * RewardLines : 0, offsetH = stage ? 0 : HeadH + 4 + ChipH + 4 + OffsetButtonH;
             int room = end - y - 4 * (HeadH + 4) - diffH - levelH - 2 * ChipH - rewardH - offsetH;
             bool low = !stage && room - 40 - 21 * switches < 5 * 8; // 낮은 화면(540)에서는 켜고 끄는 줄과 시작 단추를 조금 줄여 서로 겹치지 않게
             int step = low ? 19 : 21, startH = low ? 36 : 40;
             int gap = System.Math.Max(5, System.Math.Min(14, (room - startH - step * switches) / 5)); // 남는 높이를 묶음 사이에 나눈다
-            o.DifficultyHead = new UiRect(x, y, stage ? iw : LevelHeadW, HeadH);
-            if (!stage) o.LevelBar = new UiRect(x + LevelHeadW + 6, y, iw - LevelHeadW - 6, LevelH);
+            o.DifficultyHead = new UiRect(x, y, stage || MarkStyle == 0 ? iw : LevelHeadW, HeadH);
+            if (!stage && MarkStyle > 0) o.LevelBar = new UiRect(x + LevelHeadW + 6, y, iw - LevelHeadW - 6, LevelH);
             y += HeadH + 4;
             int cw = (iw - 9) / Chips;
             for (int i = 0; i < Chips; i++) o.Difficulty[i] = new UiRect(x + i * (cw + 3), y, cw, diffH);
-            if (stage) o.LevelBar = new UiRect(x, y + diffH + 4, iw, LevelH);
+            if (stage && MarkStyle > 0) o.LevelBar = new UiRect(x, y + diffH + 4, iw, LevelH);
             y += diffH + levelH + gap;
             o.KeysHead = new UiRect(x, y, iw, HeadH); y += HeadH + 4;
             int kw = (iw - 3 * (KeyChips - 1)) / KeyChips;

@@ -283,11 +283,11 @@ namespace BrambleSong.UI
             else if (isNew[at]) GladeGui.NewTag(pic.X + 3, pic.Y + 3, newLabel, TextWidth(newLabel));
             if (languageBadges[at] != null)
             {
-                var lang = new UiRect(pic.X + 3, pic.Bottom - 19, TextWidth(languageBadges[at]) + 12, 16);
+                var lang = new UiRect(pic.X + 3, pic.Bottom - 40, TextWidth(languageBadges[at]) + 12, 16);
                 MenuDraw.Fill(lang, UiSkin.RoleTeal);
                 Line(lang, languageBadges[at], Color.white);
             }
-            levels.Badge(pic.Right - SongLevelGui.BadgeW - 3, pic.Bottom - SongLevelGui.BadgeH - 3, LevelOf(playedIds[at], setup.Difficulty));
+            levels.Grade(pic.Right - 3, pic.Bottom - 21, BandLevels.AskGrade(playedIds[at], Time.frameCount), false);
             HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), setup.Favorites.Contains((int)id), ZoneHeart, (int)id);
         }
 
@@ -327,8 +327,10 @@ namespace BrambleSong.UI
             var id = shown[Picked];
             int x = r.X, w = r.W, y = r.Y, versionH = versions.Count == 0 ? 0 : GladeGui.HeadH + 4 + (versions.Count + 1) / 2 * 25;
             // 그림 높이는 창 높이에 맞춰 줄인다: 언어 단추 두 줄이 붙어도 아래 단추까지 다 들어가게.
-            int picH = Mathf.Min(170, r.H - 218 - versionH);
-            DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id));
+            int picH = Mathf.Min(170, r.H - 234 - versionH);
+            var big = GladeGui.Mount(new UiRect(x, y, w, picH));
+            DrawPicture(big, PictureOf(id));
+            levels.Grade(big.Right - 3, big.Y + 3, BandLevels.AskGrade(version, Time.frameCount), true);
             DrawLyric(new UiRect(x, y, w, picH));
             y += picH + 5;
             GladeGui.Big(new UiRect(x, y, w, 26), sideName, 20, UiSkin.Text);
@@ -353,7 +355,7 @@ namespace BrambleSong.UI
             int bw = (w - 9) / 4;
             for (int d = 0; d < bestTexts.Length; d++)
             {
-                var box = new UiRect(x + d * (bw + 3), y, bw, 34);
+                var box = new UiRect(x + d * (bw + 3), y, bw, 50);
                 GladeGui.Difficulty(box, diffNames[d], bestTexts[d], d, setup.DifficultyPicked != null && d == (int)setup.Difficulty, levels, LevelOf(version, (BandDifficulty)d));
                 if (setup.DifficultyPicked != null) AddZone(box, ZoneDifficulty, d);
             }

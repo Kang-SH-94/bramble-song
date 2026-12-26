@@ -65,7 +65,8 @@ namespace BrambleSong.UI
         }
 
         /// <summary>언어가 바뀌면 다시 만드는 글(난이도 단계).</summary>
-        public void RefreshLevels() { levels.Refresh(); }
+        public void RefreshLevels() { levels.Refresh(); bestPrefix = BrambleSong.Localization.Loc.Get("band.best_short") + " "; }
+        private string bestPrefix;
 
         public static bool IsRecent(int row) { return row >= RowRecentFirst && row < RowRecentFirst + RecentShown; }
         public static bool IsSeat(int row) { return row >= RowSeatFirst && row < RowSeatFirst + BandRules.MaxSeats; }
@@ -167,6 +168,7 @@ namespace BrambleSong.UI
             var art = GladeGui.Mount(o.Art);
             SongPickerScreen.DrawPicture(art, SongPicture);
             if (NewTag != null) GladeGui.NewTag(art.X + 3, art.Y + 3, NewTag, Mathf.CeilToInt(VillageGui.TextWidth(NewTag) / MenuDraw.Scale));
+            levels.Grade(art.Right - 3, art.Y + 3, BandLevels.AskGrade(Song, Time.frameCount), true);
             if (PreviewProgress >= 0f)
             {
                 // 미리 듣는 중: 그림 아래 끝에 어디까지 왔는지
@@ -219,7 +221,9 @@ namespace BrambleSong.UI
             {
                 int level = BandLevels.Ask(Song, (BandDifficulty)i, BandChart.KeyPicks[KeyPick], HasShort && !Full, Time.frameCount);
                 GladeGui.Difficulty(o.Difficulty[i], DifficultyNames[i], DifficultySubs[i], i, i == Difficulty, levels, level);
-                if (i == Difficulty) levels.Bar(o.LevelBar, level);
+                if (i != Difficulty) continue;
+                levels.Bar(o.LevelBar, level);
+                if (stage && DifficultySubs[i] != null && BandTestLayout.MarkStyle > 0) GladeGui.Fit(new UiRect(o.LevelBar.Right - 62, o.LevelBar.Y, 62, 16), bestPrefix + DifficultySubs[i], UiSkin.Dim, TextAnchor.MiddleRight);
             }
             GladeGui.Head(o.KeysHead.X, o.KeysHead.Y, o.KeysHead.W, HeadKeys);
             for (int i = 0; i < o.Keys.Length; i++) GladeGui.Chip(o.Keys[i], KeyNames[i], i == KeyPick);

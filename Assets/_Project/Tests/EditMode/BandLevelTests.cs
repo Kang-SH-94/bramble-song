@@ -106,5 +106,28 @@ namespace BrambleSong.Tests
             Assert.AreEqual(a, BandLevels.Ask(BandSongId.Wind, BandDifficulty.Hard, 8, true, 900001));
             Assert.Greater(BandLevels.Ask(BandSongId.Echo, BandDifficulty.Hard, 8, true, 900002), 0);
         }
+
+        /// <summary>곡 난이도(1~5)는 곡마다 하나이고, 직접 쳐 본 느낌의 차례와 맞는다: 편지 &lt; 마을 축제 &lt; 첫 무대 &lt; 폭풍 추격 노래.</summary>
+        [Test]
+        public void SongGradeOrdersSongsByHowBusyTheyAre()
+        {
+            int letter = BandLevels.GradeOf(BandSongId.UnsentLetter), festival = BandLevels.GradeOf(BandSongId.Festival), stage = BandLevels.GradeOf(BandSongId.FirstStage), storm = BandLevels.GradeOf(BandSongId.StormChaseKorean);
+            Assert.IsTrue(letter < festival && festival < stage && stage < storm);
+            Assert.AreEqual(SongGradeRules.Min, letter);
+            Assert.AreEqual(SongGradeRules.Max, storm);
+        }
+
+        /// <summary>한 난이도에서만 튀는 곡이 없어야 곡 난이도 하나로 말할 수 있다: 난이도마다 잰 배수가 곡 평균에서 크게 벗어나지 않는다.</summary>
+        [Test]
+        public void NoSongIsHardOnlyInOneDifficulty()
+        {
+            foreach (BandSongId id in Enum.GetValues(typeof(BandSongId)))
+            {
+                var loads = new double[BandChart.DifficultyCount];
+                for (int d = 0; d < loads.Length; d++) loads[d] = BandLevels.LoadOf(id, (BandDifficulty)d, SongGradeRules.Keys, false);
+                double all = SongGradeRules.RatioOf(loads);
+                for (int d = 0; d < loads.Length; d++) Assert.AreEqual(1, loads[d] / SongGradeRules.UsualOf(d) / all, 0.3, id + " " + (BandDifficulty)d);
+            }
+        }
     }
 }

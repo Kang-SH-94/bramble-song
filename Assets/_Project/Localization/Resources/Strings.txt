@@ -1299,7 +1299,8 @@ band.sec.seats	무대 자리 · 눌러서 라비를 골라요	Stage seats · cli
 band.sec.mods	도전 · 켤수록 보상이 늘어요	Challenges · more on, more reward	チャレンジ · 多いほど報酬アップ	挑战 · 开得越多奖励越多
 band.sec.concert	공연	Concert	公演	演出
 band.change	곡 바꾸기	Change song	曲を変える	更换曲目
-band.level	난이도 {0}단계	Level {0}	難易度 {0}	难度 {0}级
+band.best_short	최고	Best	最高	最高
+song.grade	곡 난이도	Song	曲の難しさ	曲目难度
 band.length.short	짧게	Short	短め	短版
 band.length.full	전체	Full	全曲	完整
 band.recent	최근에 친 곡	Recently played	最近演奏した曲	最近演奏的曲目
@@ -1337,10 +1338,10 @@ find.best	내 최고 등급	My best rank	自分の最高ランク	我的最高�
 find.mood.lively	신나는	Lively	ノリノリ	激昂
 find.mood.merry	즐거운	Merry	楽しい	欢快
 find.mood.calm	잔잔한	Calm	穏やか	平静
-find.speed.slow	느림	Slow	遅い	慢
-find.speed.medium	보통	Medium	普通	中速
-find.speed.fast	빠름	Fast	速い	快
-find.speed.very_fast	아주 빠름	Very fast	とても速い	很快
+find.speed.slow	느린 노래	Slow tempo	遅いテンポ	慢节奏
+find.speed.medium	중간 빠르기	Mid tempo	中間テンポ	中等节奏
+find.speed.fast	빠른 노래	Fast tempo	速いテンポ	快节奏
+find.speed.very_fast	아주 빠른 노래	Rapid tempo	超ハイテンポ	很快的节奏
 find.labi.title	라비 고르기	Pick a Labi	ラビを選ぶ	选择拉比
 find.labi.hint	이름, 사는 곳, 파트로 찾아요	Name, habitat or part	名前・生息地・パートで探す	按名字、栖息地或声部查找
 find.labi.seat	{0}번 자리	Seat {0}	{0}番の席	{0}号座位

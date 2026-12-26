@@ -156,6 +156,8 @@ namespace BrambleSong
         {
             return level <= 3 ? DifficultyColors[0] : level <= 6 ? LevelAmber : level <= 8 ? RoleGo : LevelPlum;
         }
+        /// <summary>곡 난이도 표시(어두운 판 위): 채운 칸과 빈 칸. 악보 단계 색과 헷갈리지 않게 한 색만 쓴다.</summary>
+        public static readonly Color GradeOn = new Color32(246, 204, 120, 255), GradeOff = new Color32(120, 100, 84, 255);
         private static readonly Color LevelAmber = new Color32(158, 104, 34, 255), LevelPlum = new Color32(122, 48, 92, 255);
 
         public static Color RankColor(int rank)
