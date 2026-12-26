@@ -396,7 +396,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private static void FitScreen(Rect r, string text, Color color)
+        internal static void FitScreen(Rect r, string text, Color color)
         {
             var st = MenuDraw.Style(1, TextAnchor.MiddleLeft);
             int full = st.fontSize;
