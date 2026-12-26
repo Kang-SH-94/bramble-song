@@ -45,6 +45,7 @@ namespace BrambleSong.Art
         private Transform foot;
         private Vector2 lastFoot;
         private float pace, height, natural;
+        private LabiKidShape kid; // 새끼면 큰 머리·짧은 다리 비율, 다 컸으면 null
         private Vector3[] points;
         private Color32[] colors;
         private float[] xs, ys;
@@ -57,12 +58,14 @@ namespace BrambleSong.Art
         public float FloatHeight { get { return Active ? motion.Lift * height : 0f; } }
 
         /// <summary>라비 몸 그림에 붙인다. foot은 땅에 닿은 자리(걷는 빠르기를 잰다). 표에 없는 종이거나 스위치가 꺼졌거나 그림이 없으면 null(옛 움직임 그대로).</summary>
-        public static LabiRig Attach(SpriteRenderer body, Transform foot, string spriteKey)
+        /// <param name="kidSpecies">새끼면 종 이름(새끼 비율로 그린다). 몸 크기는 부른 쪽이 오브젝트 배율(LabiKidShape.Size)로 줄인다.</param>
+        public static LabiRig Attach(SpriteRenderer body, Transform foot, string spriteKey, string kidSpecies = null)
         {
             if (body == null) return null;
             var entry = NewArtRules.LabiRigOf(spriteKey);
             if (entry == null || !Prepare()) return null;
             var rig = body.gameObject.AddComponent<LabiRig>();
+            if (kidSpecies != null) rig.kid = LabiKidShape.Of(kidSpecies);
             rig.Setup(body, foot, entry, spriteKey);
             return rig;
         }
@@ -87,8 +90,9 @@ namespace BrambleSong.Art
             entry = e;
             lastFoot = foot.position;
             height = e.GameHeight / Units.HiResArtPixelsPerUnit;
-            natural = LabiRigMotion.NaturalSpeed(e.Gait, height);
-            motion = new LabiRigMotion(e.Gait, ++born); // 번호가 달라 무리가 똑같이 움직이지 않는다
+            var gait = kid != null ? LabiKidShape.GaitOf(e.Gait) : e.Gait;
+            natural = LabiRigMotion.NaturalSpeed(gait, kid != null ? height * kid.Size : height);
+            motion = new LabiRigMotion(gait, ++born); // 번호가 달라 무리가 똑같이 움직이지 않는다
             if (!shapes.TryGetValue(e, out views))
             {
                 views = new LabiRigView[e.Shapes.Length];
@@ -164,7 +168,8 @@ namespace BrambleSong.Art
             Color32 want = body.color;
             if (meshes[at] == null) { Fill(want); meshes[at] = MakeMesh(view, motion.FlipX); meshColors[at] = want; }
             motion.Pose(view.Shape, bones);
-            view.Skin(bones, height, xs, ys);
+            if (kid != null) view.SkinKid(bones, height, kid, motion.View, xs, ys);
+            else view.Skin(bones, height, xs, ys);
             // 왼쪽 보기는 좌우를 뒤집고, 빛을 반대로 그려 둔 그림을 쓴다: 뒤집혀도 햇빛은 왼쪽 위에서 온다.
             float side = motion.FlipX ? -1f : 1f, up = motion.Lift * height;
             for (int i = 0; i < view.VertexCount; i++) points[i] = new Vector3(xs[i] * side, ys[i] + up, 0f);

@@ -84,6 +84,8 @@ namespace BrambleSong.Logic
         public readonly int[] Triangles;
         private readonly float[] px, py, weight;
         private readonly int[] first, bone;
+        /// <summary>새끼 비율에서 점마다 머리·꼬리에 딸리는 정도. 새끼를 처음 그릴 때 한 번만 만든다.</summary>
+        private float[] kidHead, kidTail;
 
         public LabiRigView(LabiShape shape)
         {
@@ -204,6 +206,37 @@ namespace BrambleSong.Logic
                 }
                 xs[i] = (ox - Shape.Foot.X) * scale;
                 ys[i] = (Shape.Foot.Y - oy) * scale;
+            }
+        }
+
+        /// <summary>
+        /// 새끼 비율로 놓는다: 자세대로 옮긴 점을, 몸은 발밑 기준으로 낮추고 머리는 목을 기준으로 가로세로 똑같이 키운다(얼굴이 찌그러지지 않게).
+        /// view는 ShepherdRigView의 방향. 처음 한 번만 표를 만들고 그 뒤로는 새 메모리를 만들지 않는다.
+        /// </summary>
+        public void SkinKid(RigAffine[] bones, float height, LabiKidShape kid, int view, float[] xs, float[] ys)
+        {
+            if (kidHead == null)
+            {
+                var h = new float[VertexCount]; var t = new float[VertexCount];
+                // 따로 오린 다리는 몸에 딸린다(두 값 모두 0)
+                int start = 0, body = (Columns + 1) * (Rows + 1);
+                foreach (var l in Shape.Legs) if (!l.Near) start += (LegColumns + 1) * (LegRows + 1);
+                for (int i = start; i < start + body; i++) LabiKidShape.Fields(Shape, px[i], py[i], out h[i], out t[i]);
+                kidHead = h; kidTail = t;
+            }
+            Skin(bones, height, xs, ys);
+            float scale = height / Shape.Tall, big = view == ShepherdRigView.Back ? 1f + (kid.Head - 1f) * LabiKidShape.BackHeadPart : kid.Head;
+            float nx = 0f, ny = 0f, rx = 0f, ry = 0f;
+            foreach (var r in Shape.Regions)
+            {
+                if (r.Bone == LabiBone.Head) { var n = bones[(int)LabiBone.Head].Apply(r.Pivot); nx = (n.X - Shape.Foot.X) * scale; ny = (Shape.Foot.Y - n.Y) * scale; }
+                else if (r.Bone == LabiBone.Tail0) { var n = bones[(int)LabiBone.Body].Apply(r.Line[0]); rx = (n.X - Shape.Foot.X) * scale; ry = (Shape.Foot.Y - n.Y) * scale; }
+            }
+            for (int i = 0; i < VertexCount; i++)
+            {
+                float x = xs[i], y = ys[i], h = kidHead[i], t = kidTail[i], b = 1f - h - t;
+                xs[i] = x * kid.Wide * b + (nx * kid.Wide + (x - nx) * big) * h + (rx * kid.Wide + (x - rx) * kid.Tail) * t;
+                ys[i] = y * kid.Legs * b + (ny * kid.Legs + (y - ny) * big) * h + (ry * kid.Legs + (y - ry) * kid.Tail) * t;
             }
         }
     }

@@ -152,12 +152,13 @@ namespace BrambleSong.Art
             shadow.enabled = show;
             if (show)
             {
+                float size = foot.localScale.x; // 새끼는 오브젝트 배율로 작아진다: 그림자도 같이 줄인다
                 shadow.sprite = look.Shadow;
                 shadow.flipX = body.flipX;
                 // 햇빛이 왼쪽 위에서 오니 그림자는 오른쪽 아래로 조금 비킨다. 그림자 그림은 발 줄이 가운데다.
-                float half = look.Shadow.bounds.size.y * 0.5f;
+                float half = look.Shadow.bounds.size.y * 0.5f * size;
                 shadow.transform.position = new Vector3(drawn.x + 3f / Units.HiResArtPixelsPerUnit, groundY - half - 1f / Units.HiResArtPixelsPerUnit, 0f);
-                float shrink = 1f - Mathf.Min(0.3f, lift * 0.5f);
+                float shrink = size * (1f - Mathf.Min(0.3f, lift * 0.5f));
                 shadow.transform.localScale = new Vector3(look.ShadowScale * shrink, shrink, 1f);
                 shadow.color = new Color(1f, 1f, 1f, body.color.a * Mathf.Clamp01(1f - lift * liftFade));
             }
@@ -205,10 +206,10 @@ namespace BrambleSong.Art
             float alpha = show ? body.color.a : 0f;
             // 발 앞 풀은 몸과 같은 방식(발밑 또는 그림 가운데)으로 견줬을 때 바로 앞에 오도록 기준점을 올린다.
             int bucket = 0;
-            if (show && body.spriteSortPoint == SpriteSortPoint.Center) bucket = Mathf.Max(0, Mathf.FloorToInt(baseSprite.bounds.size.y * 0.5f * 8f));
+            if (show && body.spriteSortPoint == SpriteSortPoint.Center) bucket = Mathf.Max(0, Mathf.FloorToInt(baseSprite.bounds.size.y * 0.5f * 8f * foot.localScale.y));
             if (at == grassAt && alpha == grassAlpha && bucket == grassBucket) return;
             grassAt = at; grassAlpha = alpha; grassBucket = bucket;
-            float half = show ? FootGrassRules.HalfWidth(baseSprite.bounds.size.x) : 0f;
+            float half = show ? FootGrassRules.HalfWidth(baseSprite.bounds.size.x * foot.localScale.x) : 0f;
             Place(front, show ? FootGrassRules.Fill(ground, at.x, at.y, half, true, buffer) : 0, alpha, bucket);
             Place(back, show ? FootGrassRules.Fill(ground, at.x, at.y, half, false, buffer) : 0, alpha, 0);
         }
