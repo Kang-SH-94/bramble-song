@@ -61,11 +61,13 @@ namespace BrambleSong
             AudioService.PlayWeatherAmbience(null);
             summary = PendingSummary;
             PendingSummary = null;
-            OpenReadyHabitats(GameRoot.Instance);
+            // 나들이에서 돌아온 길이면 결과 창만 보이고 바로 마을로 간다. 새로 열린 서식지는 지도가 보이는 다음번에 열고 알린다
+            // (여기서 알리면 결과 창 뒤에 묻혀 못 본다).
+            if (summary == null || !HasVillage) OpenReadyHabitats(GameRoot.Instance);
             panel.Open(HabitatId.Glade, 0, false, HabitatId.Glade, -1, Vector2.zero);
-            // 지도에서 Esc는 "마을로"(아래 키 안내에도 Esc 마을이라고 적혀 있다)와 결과창 닫기다.
-            // 예전에는 일시정지 메뉴도 같이 Esc를 받아 메뉴가 먼저 떴다. 마을이 없을 때만 Esc가 메뉴를 연다.
-            escBlocker = () => summary != null || showReport || HasVillage;
+            // 지도에서 Esc는 결과 창 닫기에만 쓰고, 그 밖에는 다른 화면처럼 일시정지 메뉴를 연다.
+            // Esc로 마을에 가지 않는다(사용자 요청으로 없앰). 마을은 버튼과 지도 키로 간다.
+            escBlocker = () => summary != null || showReport;
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
 
@@ -77,7 +79,7 @@ namespace BrambleSong
         private float noticeUntil;
         private readonly System.Collections.Generic.List<HabitatId> openedNow = new System.Collections.Generic.List<HabitatId>();
 
-        /// <summary>조건을 채운 잠긴 서식지를 열고 알린다. 지도에 들어올 때(마을·서식지에서 돌아올 때마다) 부른다.</summary>
+        /// <summary>조건을 채운 잠긴 서식지를 열고 알린다. 마을에서 지도를 열 때마다 부른다.</summary>
         private void OpenReadyHabitats(GameRoot root)
         {
             if (root == null || root.Save == null) return;
@@ -118,7 +120,13 @@ namespace BrambleSong
                 if (PlayInput.Confirm || PlayInput.Interact || PlayInput.Back)
                 {
                     if (!resultWindow.Done && !PlayInput.Back) resultWindow.Skip();
-                    else { summary = null; resultWindow.Close(); }
+                    else
+                    {
+                        summary = null;
+                        resultWindow.Close();
+                        // "마을로 가기" 길로 나왔으니 서식지 고르는 지도를 띄우지 않고 바로 마을로 간다.
+                        if (HasVillage) root.GoTo(GameScreen.Village);
+                    }
                 }
                 return;
             }
@@ -135,11 +143,11 @@ namespace BrambleSong
             }
             if (root.Day.IsOver)
             {
-                if (PlayInput.Confirm || PlayInput.Interact || (PlayInput.Back && HasVillage)) FinishDay(root);
+                if (PlayInput.Confirm || PlayInput.Interact) FinishDay(root);
                 return;
             }
-            // 지도 키(기본 M)나 Esc로 마을에 돌아간다(마을에서 M으로 바로 열었을 때 같은 키로 닫는다).
-            if (HasVillage && (PlayInput.Map || PlayInput.Back))
+            // 지도 키(기본 M)나 위 버튼으로 마을에 돌아간다(마을에서 M으로 바로 열었을 때 같은 키로 닫는다).
+            if (HasVillage && PlayInput.Map)
             {
                 root.GoTo(GameScreen.Village);
                 return;
@@ -279,12 +287,12 @@ namespace BrambleSong
             float noticeRight = area.xMax - 16 * s;
             if (HasVillage)
             {
-                // 마을로 돌아가기: 위 줄 오른쪽 끝의 버튼. 아래 키 띠의 "Esc 마을"만으로는 눈에 안 띄었다(사용자 지적).
+                // 마을로 돌아가기: 위 줄 오른쪽 끝의 버튼. 아래 키 띠만으로는 눈에 안 띄었다(사용자 지적).
                 // 여기서는 나들이가 시작되지 않아 잃는 것이 없으니 서식지 지도와 달리 한 번에 간다.
                 string label = Hud.Text("map.to_village", "마을로 돌아가기");
                 float w = BrambleSong.Village.VillageGui.TextWidth(label) + DexPanel.MapButtonPad * s;
                 var home = new Rect(noticeRight - w, area.y + 8 * s, w, DexPanel.MapButtonH * s);
-                if (BrambleSong.Village.VillageGui.Button(home, label)) PlayInput.Click(ClickAction.Back);
+                if (BrambleSong.Village.VillageGui.Button(home, label)) PlayInput.Click(ClickAction.Map);
                 noticeRight = home.x - 8 * s;
             }
             noticeRight = DexPanel.DrawOpenButton(noticeRight, area.y + 8 * s, s) - 8 * s;
@@ -297,7 +305,7 @@ namespace BrambleSong
             x = Hud.KeyCap(x, y, ArrowKeys, Hud.Text("map.key.region", "지역"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
-            if (HasVillage) Hud.KeyCap(x, y, "Esc", Hud.Text("map.key.village", "마을"), ClickAction.Back);
+            if (HasVillage) Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("map.key.village", "마을"), ClickAction.Map);
         }
 
         /// <summary>위 정보 줄 오른쪽(마을 버튼 왼쪽)에 알림 칸(새로 열림)을 그린다. 지도 판과 겹치지 않게 위 줄에 둔다. 시간이 지나면 사라진다.</summary>

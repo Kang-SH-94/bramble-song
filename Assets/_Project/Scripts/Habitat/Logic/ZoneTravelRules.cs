@@ -27,6 +27,17 @@ namespace BrambleSong.Logic
             return kind == ZoneExitKind.Back && nextSlot > lastSlot;
         }
 
+        /// <summary>
+        /// 이 길로 나가면 마을에 닿는지. 길 안내 글·한 번 더 묻기·실제 이동이 모두 이 판단 하나를 쓴다.
+        /// 마을과 이어진 1구역 아래 길은 늘 마을, 앞 구역 길은 밤에 시간이 없을 때만 마을이다. 나머지 길은 이어진 구역 이름을 적고 그리로 간다.
+        /// 왜: "마을로 돌아가기"라고 적힌 길에서 서식지 고르는 지도가 뜨고, 밤에 마을로 가는 길에 앞 구역 이름이 적혀 글과 실제가 달랐다(사용자 지적).
+        /// 별빛 숲 안의 두 구역은 시간이 흐르지 않아 밤이어도 앞 구역으로 갈 수 있다.
+        /// </summary>
+        public static bool LeadsToVillage(ZoneExitKind kind, int nextSlot, int lastSlot, bool inStarGrove)
+        {
+            return kind == ZoneExitKind.Village || (!inStarGrove && GoesHomeInstead(kind, nextSlot, lastSlot));
+        }
+
         /// <summary>지도에서 바로 갈 때 시간대가 넉넉한지(바로 가기도 시간이 한 칸 흐른다).</summary>
         public static bool CanFastTravel(int nextSlot, int lastSlot)
         {
