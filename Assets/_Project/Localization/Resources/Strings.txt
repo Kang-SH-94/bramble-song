@@ -1727,7 +1727,12 @@ map.region.go_title	{0}(으)로 바로 가기	Travel to {0}	{0}へすぐ行く	�
 map.region.arrive	{0}에 도착해요	You'll arrive in the {0}	{0}に着く	将在{0}到达
 map.region.time_passes	시간이 한 칸 흘러요 ({0} → {1})	Time passes ({0} → {1})	時間が進む（{0} → {1}）	时间流逝（{0} → {1}）
 map.region.here_title	지금 있는 지역이에요	You are here	今いるエリア	你就在这里
-map.region.here_sub	다른 지역을 고르면 바로 갈 수 있어요	Pick another area to travel	他のエリアを選ぶとすぐ行ける	选择其他区域即可前往
+map.region.here_sub	밤이 깊었어요. 마을로 돌아가 쉬어요	It's late at night. Head back and rest	夜がふけました。村に帰って休もう	夜深了。回村里休息吧
+map.region.stay_title	이 지역에서 시간 보내기	Pass time in this area	このエリアで時間を過ごす	在这片区域消磨时间
+map.region.stay_go	시간 보내기	Pass time	時間を過ごす	消磨时间
+map.region.stay_confirm	한 번 더 누르면 {0}이 돼요	Press again to skip to {0}	もう一度押すと{0}になります	再按一次就到{0}
+map.region.stay_confirm_sub	이 지역의 라비와 재료가 새로 나와요	New Labi and materials will appear here	このエリアのラビと材料が新しく出ます	这片区域会出现新的拉比和材料
+habitat.stayed	시간이 흘러 {0}이 됐어요.	Time passed. It is now {0}.	時間が過ぎて{0}になりました。	时间流逝，到了{0}。
 map.region.cant_title	아직 바로 갈 수 없어요	Can't travel here yet	まだすぐには行けない	还不能直接前往
 map.region.cant_sub	한 번 걸어서 가 본 지역만 바로 가요	Only areas you've walked to	一度歩いて行ったエリアだけ	只能前往走过的区域
 map.region.too_late	날이 저물어 갈 수 없어요	Too late to travel	日が暮れて行けない	天黑了无法前往
