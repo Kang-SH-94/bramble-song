@@ -41,6 +41,11 @@ namespace BrambleSong.UI
         private readonly string[] tags = new string[BandSongBook.Order.Length];
         private readonly string[] ranks = new string[BandSongBook.Order.Length];
         private readonly int[] rankIndex = new int[BandSongBook.Order.Length];
+        private readonly bool[] isNew = new bool[BandSongBook.Order.Length];
+        private readonly string[] languageBadges = new string[BandSongBook.Order.Length]; // 언어 버전이 여럿인 곡만 "언어 4가지"
+        private readonly List<SongGroup> groups = new List<SongGroup>(); // 탭 차례대로의 묶음(NEW는 있을 때만)
+        private readonly List<bool> versionNew = new List<bool>();
+        private string newLabel, versionTitle;
         private readonly string[] pictures = new string[BandSongBook.Order.Length];
         private readonly List<BandSongId> versions = new List<BandSongId>();
         private readonly List<string> versionLabels = new List<string>();
@@ -84,7 +89,8 @@ namespace BrambleSong.UI
             favoriteLabel = Loc.Get("find.tab.favorite");
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");
-            TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite"), Loc.Get("find.tab.recent"), Loc.Get("find.tab.uncleared") };
+            newLabel = Loc.Get("find.new");
+            BuildTabs();
             for (int i = 0; i < diffNames.Length; i++) diffNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
             for (int i = 0; i < names.Length; i++)
             {
@@ -94,6 +100,9 @@ namespace BrambleSong.UI
                 tags[i] = TagsOf(id);
                 words[i] = new[] { names[i], mood, speed };
                 pictures[i] = PictureOf(id);
+                isNew[i] = NewSongRules.IsNew(setup.Save, id);
+                BandSongVersions.Choices(setup.Save, id, BandSongVersions.Ready, versions);
+                languageBadges[i] = versions.Count > 0 ? Loc.Format("find.languages", versions.Count) : null;
                 var root = setup.Save;
                 var played = BandSongBook.IsUnlocked(root, id) ? BandSongVersions.Ensure(root, id, Loc.Current) : id;
                 var rec = BandRecords.Find(root, played, setup.Difficulty);
@@ -101,6 +110,31 @@ namespace BrambleSong.UI
                 ranks[i] = rankIndex[i] >= 0 ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
             }
             base.Refresh();
+        }
+
+        /// <summary>묶음 탭. NEW는 새 곡이 있을 때만 둘째 자리에 개수와 함께 낀다. 창을 연 동안에는 들어도 탭을 없애지 않는다(누르던 자리가 밀리지 않게).</summary>
+        private void BuildTabs()
+        {
+            int news = NewSongRules.Count(setup.Save);
+            bool keep = groups.Contains(SongGroup.New);
+            groups.Clear();
+            var labels = new List<string>();
+            groups.Add(SongGroup.All); labels.Add(Loc.Get("find.tab.all"));
+            if (news > 0 || keep) { groups.Add(SongGroup.New); labels.Add(newLabel + " " + news); }
+            groups.Add(SongGroup.Favorite); labels.Add(Loc.Get("find.tab.favorite"));
+            groups.Add(SongGroup.Recent); labels.Add(Loc.Get("find.tab.recent"));
+            groups.Add(SongGroup.NotCleared); labels.Add(Loc.Get("find.tab.uncleared"));
+            TabLabels = labels.ToArray();
+        }
+
+        /// <summary>지금 보는 곡을 들은 것으로 적는다. 목록 차례는 창을 다시 열 때 바뀐다(보던 카드가 갑자기 옮겨 가지 않게).</summary>
+        private void MarkHeard()
+        {
+            if (!NewSongRules.Hear(setup.Save, version)) return;
+            isNew[Array.IndexOf(BandSongBook.Order, BandSongVersions.BaseOf(version))] = false;
+            BuildTabs();
+            for (int i = 0; i < versions.Count; i++) versionNew[i] = NewSongRules.IsNew(setup.Save, versions[i]);
+            if (setup.FavoritesChanged != null) setup.FavoritesChanged(); // 저장
         }
 
         /// <summary>곡 그림 자리(PictureCache.Get). 언어 버전도 바탕 곡 그림을 쓴다.</summary>
@@ -137,7 +171,7 @@ namespace BrambleSong.UI
         protected override void Refilter()
         {
             var order = (SongOrder)OrderIndex;
-            SongFinderRules.Filter(setup.Save, setup.Favorites, setup.Recents, (SongGroup)TabIndex, order, Query, words, names, shown);
+            SongFinderRules.Filter(setup.Save, setup.Favorites, setup.Recents, groups[TabIndex], order, Query, words, names, shown);
             OrderLabel = Loc.Get(order == SongOrder.Basic ? "find.order.basic" : order == SongOrder.Name ? "find.order.name" : "find.order.slow");
             EmptyText = Loc.Get(Query.Length > 0 ? "find.none" : "find.none_group");
             if (placed) return;
@@ -151,13 +185,19 @@ namespace BrambleSong.UI
         {
             versions.Clear();
             versionLabels.Clear();
+            versionNew.Clear();
             if (!HasSong) { setup.Preview.Stop(); return; }
             var id = shown[Picked];
             // 지금 고른 버전을 그대로 두고, 다른 곡이면 그 곡에서 마지막에 고른 버전을 쓴다.
             if (BandSongVersions.BaseOf(version) != id || (version == id && id != BandSongVersions.Ensure(setup.Save, id, Loc.Current)))
                 version = BandSongVersions.Ensure(setup.Save, id, Loc.Current);
             BandSongVersions.Choices(setup.Save, id, BandSongVersions.Ready, versions);
-            foreach (var v in versions) versionLabels.Add(StagePanel.LanguageName(BandSongVersions.LanguageOf(v).Value));
+            foreach (var v in versions)
+            {
+                versionLabels.Add(StagePanel.LanguageName(BandSongVersions.LanguageOf(v).Value));
+                versionNew.Add(NewSongRules.IsNew(setup.Save, v));
+            }
+            versionTitle = versions.Count > 0 ? Loc.Format("find.languages.title", versions.Count) : null;
             if (!setup.Preview.IsPlaying(version)) setup.Preview.Stop();
             BuildSide(id);
         }
@@ -183,6 +223,7 @@ namespace BrambleSong.UI
             if (!HasSong) { UiAudio.Play(UiSfx.Denied); return; }
             UiAudio.Play(UiSfx.Confirm);
             var chosen = version;
+            MarkHeard();
             Root.Pop(this);
             setup.Picked(chosen);
         }
@@ -195,7 +236,7 @@ namespace BrambleSong.UI
                     SongFinderRules.ToggleFavorite(setup.Favorites, (BandSongId)index);
                     UiAudio.Play(UiSfx.Change);
                     if (setup.FavoritesChanged != null) setup.FavoritesChanged();
-                    if (TabIndex == (int)SongGroup.Favorite) Reload(); // 하트 묶음을 보는 중이면 목록에서 바로 빠진다
+                    if (groups[TabIndex] == SongGroup.Favorite) Reload(); // 하트 묶음을 보는 중이면 목록에서 바로 빠진다
                     break;
                 case ZoneVersion:
                     version = versions[index];
@@ -208,7 +249,7 @@ namespace BrambleSong.UI
                     UiAudio.Play(UiSfx.Change);
                     Refresh(); // 카드의 등급도 그 난이도 것으로 바뀐다
                     break;
-                case ZonePreview: setup.Preview.Toggle(version); break;
+                case ZonePreview: setup.Preview.Toggle(version); MarkHeard(); break;
                 case ZonePick: Confirm(); break;
             }
         }
@@ -231,6 +272,13 @@ namespace BrambleSong.UI
                 MenuDraw.Fill(badge, UiSkin.NoteFill);
                 Line(badge, ranks[at], UiSkin.RankColor(rankIndex[at]));
             }
+            else if (isNew[at]) GladeGui.NewTag(pic.X + 3, pic.Y + 3, newLabel, TextWidth(newLabel));
+            if (languageBadges[at] != null)
+            {
+                var lang = new UiRect(pic.X + 3, pic.Bottom - 19, TextWidth(languageBadges[at]) + 12, 16);
+                MenuDraw.Fill(lang, UiSkin.RoleTeal);
+                Line(lang, languageBadges[at], Color.white);
+            }
             HeartButton(new UiRect(pic.Right - 21, pic.Y + 3, 18, 18), setup.Favorites.Contains((int)id), ZoneHeart, (int)id);
         }
 
@@ -246,7 +294,7 @@ namespace BrambleSong.UI
         {
             if (!HasSong) return;
             var id = shown[Picked];
-            int x = r.X, w = r.W, y = r.Y, versionH = (versions.Count + 1) / 2 * 25;
+            int x = r.X, w = r.W, y = r.Y, versionH = versions.Count == 0 ? 0 : GladeGui.HeadH + 4 + (versions.Count + 1) / 2 * 25;
             // 그림 높이는 창 높이에 맞춰 줄인다: 언어 단추 두 줄이 붙어도 아래 단추까지 다 들어가게.
             int picH = Mathf.Min(170, r.H - 218 - versionH);
             DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id));
@@ -255,9 +303,18 @@ namespace BrambleSong.UI
             y += 26;
             Line(new UiRect(x, y, w, 16), sideTags, UiSkin.Dim, TextAnchor.MiddleLeft);
             y += 21;
+            if (versions.Count > 0) GladeGui.Head(x, y, w, versionTitle);
             for (int i = 0; i < versions.Count; i++)
-                ZoneButton(new UiRect(x + i % 2 * (w / 2 + 2), y + i / 2 * 25, w / 2 - 2, 22), versionLabels[i],
+            {
+                var vr = new UiRect(x + i % 2 * (w / 2 + 2), y + GladeGui.HeadH + 4 + i / 2 * 25, w / 2 - 2, 22);
+                // 아직 안 들어 본 언어는 오른쪽에 NEW. 언어 이름은 그만큼 왼쪽 칸에 써서 겹치지 않게 한다.
+                int newW = versionNew[i] ? TextWidth(newLabel) + 4 : 0;
+                ZoneButton(vr, newW > 0 ? "" : versionLabels[i],
                     !BandSongVersions.IsOpen(setup.Save, versions[i]) ? StageGui.Look.Locked : versions[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneVersion, i);
+                if (newW == 0) continue;
+                Line(new UiRect(vr.X + 5, vr.Y, vr.W - newW - 14, vr.H), versionLabels[i], UiSkin.Text);
+                GladeGui.NewTag(vr.Right - newW - 5, vr.Y + 3, newLabel, newW - 12);
+            }
             y += versionH;
             GladeGui.Head(x, y, w, bestTitle);
             y += GladeGui.HeadH + 4;

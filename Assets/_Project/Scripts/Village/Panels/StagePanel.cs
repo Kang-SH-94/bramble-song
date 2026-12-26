@@ -1170,6 +1170,7 @@ namespace BrambleSong.Village
             }
             AudioService.PlaySfx(SoundKeys.UiConfirm);
             SongFinderRules.AddRecent(save.BandRecents, SelectedSong);
+            NewSongRules.Hear(save, SelectedSong);
             ConcertStarted = true;
         }
 
@@ -1198,6 +1199,7 @@ namespace BrambleSong.Village
             if (concert == null || !concert.Begin(SelectedSong, SelectedDifficulty, Ctx.Save.BandModifierPick)) { AudioService.PlaySfx(SoundKeys.UiError); return; }
             AudioService.PlaySfx(SoundKeys.UiConfirm);
             SongFinderRules.AddRecent(Ctx.Save.BandRecents, SelectedSong);
+            NewSongRules.Hear(Ctx.Save, SelectedSong);
             ConcertStarted = true;
         }
 

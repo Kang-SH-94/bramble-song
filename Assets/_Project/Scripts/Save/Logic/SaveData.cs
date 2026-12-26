@@ -346,6 +346,10 @@ namespace BrambleSong.Logic
         public List<int> BandFavorites = new List<int>();
         /// <summary>처음부터 하트를 켜 준 곡(BandSongId 숫자, StarterHearts). 끈 하트를 다시 켜지 않게 적어 둔다. 덧붙임 칸.</summary>
         public List<int> BandHeartsGiven = new List<int>();
+        /// <summary>들어 본 공연 곡과 언어 버전(BandSongId 숫자, NewSongRules). 열렸는데 여기 없으면 NEW. 덧붙임 칸.</summary>
+        public List<int> SongsHeard = new List<int>();
+        /// <summary>SongsHeard를 쓰기 시작했는지. 옛 저장은 그때 열려 있던 곡을 모두 들은 것으로 적고 켠다.</summary>
+        public bool SongsHeardReady;
         /// <summary>최근에 친 공연 곡(BandSongId 숫자, 방금 친 곡이 앞). 덧붙임 칸.</summary>
         public List<int> BandRecents = new List<int>();
         /// <summary>음악 플레이어 재생 목록(BandSongId 숫자, 언어 버전은 버전 번호). 비어 있으면 가진 노래를 모두 튼다. 덧붙임 칸.</summary>
@@ -464,6 +468,7 @@ namespace BrambleSong.Logic
             if (data.BandSongVersions == null) data.BandSongVersions = new List<BandSongVersionState>();
             if (data.BandFavorites == null) data.BandFavorites = new List<int>();
             if (data.BandHeartsGiven == null) data.BandHeartsGiven = new List<int>();
+            if (data.SongsHeard == null) data.SongsHeard = new List<int>();
             if (data.BandRecents == null) data.BandRecents = new List<int>();
             if (data.PlayerSongs == null) data.PlayerSongs = new List<int>();
             if (data.BandRecords == null) data.BandRecords = new List<BandRecord>();

@@ -169,6 +169,8 @@ namespace BrambleSong.Village
                 devKeys.StoryChanged = RebuildDynamic; // 편지 이야기는 무대도 짓는다
             }
 #endif
+            // 옛 저장은 지금 열려 있는 곡을 모두 들은 것으로 적는다. 아래에서 새로 여는 곡에는 NEW가 붙게 그보다 먼저 한다.
+            if (NewSongRules.Prepare(ctx.Save)) ctx.Commit();
             // 퀘스트를 끝낸 뒤 업데이트로 노래 파일이 들어왔으면 그 버전도 연다(StormQuestRules.OpenSongs).
             if (StormQuestRules.OpenSongs(ctx.Save, BrambleSong.Localization.Loc.Current))
             {
