@@ -87,16 +87,39 @@ namespace BrambleSong
 
             Hud.Box(r, 0.85f);
             int level = ShepherdLevelRules.LevelOfExp((int)shownExp);
-            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 10 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
-            UiSkin.Label(new Rect(r.x + 22 * s, r.y, 80 * s, r.height), LevelText(level), Hud.Style(11, TextAnchor.MiddleLeft, true), UiSkin.Accent);
-            var bar = new Rect(r.x + 104 * s, r.y + 10 * s, r.width - 114 * s, 8 * s);
-            DrawBar(bar, s, level, now);
+            int inLevel, need;
+            ShepherdLevelRules.Progress((int)shownExp, out inLevel, out need);
+            float frac = need > 0 ? Mathf.Clamp01((shownExp - ShepherdLevelRules.TotalFor(level)) / need) : 1f;
+            var bar = DrawChipBody(r, s, level, frac, CanClick && r.Contains(Event.current.mousePosition));
+            DrawBarGlow(bar, s, frac, now);
             DrawOrbs(bar, s, now);
             DrawGain(r, s, now);
             DrawBanner(r, s, now);
             HandleClick(r);
             return r;
         }
+
+        /// <summary>
+        /// 레벨 칸 속(별·레벨·막대·"›" 단추). 누를 수 있다는 것이 보이게 오른쪽 끝에 작은 단추를 두고, 마우스를 올리면 칸이 밝아진다.
+        /// 도움말 카드 그림(TutorialCardWidgets)도 이걸로 그려 게임과 늘 같은 모습이다. 막대 자리를 돌려준다.
+        /// </summary>
+        public static Rect DrawChipBody(Rect r, float s, int level, float frac, bool hover)
+        {
+            if (hover) Hud.Fill(new Rect(r.x + 5 * s, r.y + 4 * s, r.width - 10 * s, r.height - 8 * s), HoverTint);
+            UiSkin.Icon(new Rect(r.x + 10 * s, r.y + 10 * s, 8 * s, 8 * s), UiIcon.Star, UiSkin.Accent);
+            UiSkin.Label(new Rect(r.x + 22 * s, r.y, 80 * s, r.height), LevelText(level), Hud.Style(11, TextAnchor.MiddleLeft, true), UiSkin.Accent);
+            var bar = new Rect(r.x + 100 * s, r.y + 10 * s, r.width - 130 * s, 8 * s);
+            DrawBar(bar, s, frac);
+            var button = new Rect(r.xMax - 24 * s, r.y + 6 * s, 16 * s, 16 * s);
+            Hud.Fill(new Rect(button.x - s, button.y - s, button.width + 2 * s, button.height + 2 * s), UiSkin.Wood);
+            Hud.Fill(button, hover ? UiSkin.KeyFaceHover : UiSkin.Selected);
+            UiSkin.Icon(new Rect(button.x + 4 * s, button.y + 4 * s, 8 * s, 8 * s), UiIcon.Arrow, UiSkin.Text);
+            return bar;
+        }
+
+        private static readonly Color HoverTint = new Color(1f, 0.86f, 0.5f, 0.35f);
+
+        private static bool CanClick { get { return !BrambleSong.UI.PauseService.IsPaused && BrambleSong.UI.UiRoot.Instance != null; } }
 
         private static void StartAnim(int target, float now)
         {
@@ -158,11 +181,8 @@ namespace BrambleSong
             return levelText;
         }
 
-        private static void DrawBar(Rect bar, float s, int level, float now)
+        private static void DrawBar(Rect bar, float s, float frac)
         {
-            int inLevel, need;
-            ShepherdLevelRules.Progress((int)shownExp, out inLevel, out need);
-            float frac = need > 0 ? Mathf.Clamp01((shownExp - ShepherdLevelRules.TotalFor(level)) / need) : 1f;
             Hud.Fill(new Rect(bar.x - s, bar.y - s, bar.width + 2 * s, bar.height + 2 * s), UiSkin.Outline);
             Hud.Fill(bar, UiSkin.BarEmpty);
             float fw = Mathf.Round(bar.width * frac);
@@ -170,15 +190,18 @@ namespace BrambleSong
             {
                 Hud.Fill(new Rect(bar.x, bar.y, fw, bar.height), UiSkin.AccentFill);
                 Hud.Fill(new Rect(bar.x, bar.y, fw, Mathf.Max(s, Mathf.Round(bar.height / 3))), UiSkin.KeyFaceHover);
-                // 차오르는 동안 끝에 부드러운 빛 (번쩍임 아님)
-                if (animStart >= 0 && now - animStart > FlySeconds && now - animStart < FlySeconds + FillSeconds)
-                {
-                    var glow = UiSkin.KeyFaceHover;
-                    glow.a = 0.55f;
-                    Hud.Fill(new Rect(bar.x + Mathf.Max(0, fw - 6 * s), bar.y, Mathf.Min(6 * s, fw), bar.height), glow);
-                }
             }
             for (int i = 1; i < 10; i++) Hud.Fill(new Rect(bar.x + Mathf.Round(bar.width * i / 10f), bar.y, s, bar.height), new Color(0, 0, 0, 0.16f));
+        }
+
+        /// <summary>차오르는 동안 막대 끝에 부드러운 빛 (번쩍임 아님).</summary>
+        private static void DrawBarGlow(Rect bar, float s, float frac, float now)
+        {
+            float fw = Mathf.Round(bar.width * frac);
+            if (fw <= 0 || animStart < 0 || now - animStart <= FlySeconds || now - animStart >= FlySeconds + FillSeconds) return;
+            var glow = UiSkin.KeyFaceHover;
+            glow.a = 0.55f;
+            Hud.Fill(new Rect(bar.x + Mathf.Max(0, fw - 6 * s), bar.y, Mathf.Min(6 * s, fw), bar.height), glow);
         }
 
         /// <summary>경험치 방울: 음표 다섯 개가 조금씩 늦게 출발해 휘어지며 막대 끝으로 날아간다.</summary>
@@ -256,7 +279,7 @@ namespace BrambleSong
         {
             var e = Event.current;
             if (e == null || e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return;
-            if (BrambleSong.UI.PauseService.IsPaused || BrambleSong.UI.UiRoot.Instance == null) return;
+            if (!CanClick) return;
             e.Use();
             AudioService.PlaySfx(SoundKeys.UiOpen);
             BrambleSong.UI.UiRoot.Instance.Push(new ShepherdLevelScreen());

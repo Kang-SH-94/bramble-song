@@ -46,6 +46,8 @@ namespace BrambleSong.Logic
         CallStop = 6,    // 부르기: 느낌표와 "손을 떼요" 칸
         CallLikes = 7,   // 부르기: "좋아하는 소리" 칸
         CallTrait = 8,   // 부르기: 성격과 맞는 가락 칸
+        LevelChip = 9,   // 목동 레벨 칸(장면 왼쪽 위에, 경험치 막대가 차오르는 모습)
+        SongEnergy = 10, // 목장 "노래 기운" 막대(장면 오른쪽 위에, 연주에 차오르는 모습)
     }
 
     public sealed class TutorialArtScene
@@ -274,6 +276,15 @@ namespace BrambleSong.Logic
                 L("monster.fox.walk", 4, 0.52f, 4, 6f, false, "m", false),
                 L("player.walk", 4, 0.72f, 4, 6f, false, "s", false),
                 L("fx.heart.loop", 2, 0.52f, 36, 3f, false, null, true));
+            // 목동 레벨: 왼쪽 위 레벨 칸이 차오르고, 라비와 친해진 목동이 연주한다(왼쪽 위는 칸 자리라 비운다)
+            AddWithWidget(map, "tutorial.once.level", "village.ground", TutorialArtWidget.LevelChip, 0f, 0,
+                L("village.tree", 0, 0.95f, 24, 0f, false, null, false),
+                L("building.stage.lv1", 0, 0.68f, 14, 0f, false, null, false),
+                L("village.flower", 0, 0.10f, 12, 0f, false, null, false),
+                L("monster.fox.idle", 2, 0.42f, 6, 2f, true, "m", false),
+                L("player.act.flute", 2, 0.26f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.50f, 34, 3f, false, null, true),
+                L("fx.heart.loop", 2, 0.42f, 30, 3f, false, null, true));
             // 건물 창을 처음 열 때(건물마다 하는 일)
             Add(map, "tutorial.once.b_workshop", "village.ground",
                 L("village.tree", 0, 0.95f, 26, 0f, false, null, false),
@@ -290,6 +301,19 @@ namespace BrambleSong.Logic
                 L("monster.sheep.idle", 2, 0.62f, 8, 2f, false, "l", false),
                 L("monster.fox.idle", 2, 0.85f, 4, 2f, true, "m", false),
                 L("fx.heart.loop", 2, 0.62f, 42, 3f, false, null, true));
+            // 일 맡기기: 목장 앞에서 일하는 라비 둘 / 연주를 듣고 기운이 차오르는 라비
+            Add(map, "tutorial.once.work", "village.ground",
+                L("village.tree", 0, 0.94f, 26, 0f, false, null, false),
+                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
+                L("monster.mouse.idle", 2, 0.56f, 8, 2f, false, "s", false),
+                L("monster.sheep.idle", 2, 0.76f, 6, 2f, true, "l", false),
+                L("fx.motion.dust.loop", 3, 0.64f, 8, 3f, false, null, true));
+            AddWithWidget(map, "tutorial.once.work.p2", "village.ground", TutorialArtWidget.SongEnergy, 0f, 0,
+                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
+                L("monster.mouse.idle", 2, 0.76f, 8, 2f, true, "s", false),
+                L("monster.sheep.idle", 2, 0.90f, 6, 2f, true, "l", false),
+                L("player.act.flute", 2, 0.54f, 4, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.64f, 24, 3f, false, null, true));
             // 구역 카드: 2레벨 목장 앞 물가(바위)와 그늘(나무)에서 기분 좋은 라비(하트)
             Add(map, "tutorial.once.ranch_zones", "village.ground",
                 L("village.tree", 0, 0.92f, 26, 0f, false, null, false),
