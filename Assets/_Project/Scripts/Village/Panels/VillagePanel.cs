@@ -83,6 +83,9 @@ namespace BrambleSong.Village
         /// <summary>아래 줄 왼쪽(Esc 닫기 옆 빈 자리)에 이 창의 키 안내를 그린다. left·y는 화면 픽셀.</summary>
         protected virtual void DrawFooterHints(float left, float y) { }
 
+        /// <summary>화면 전체를 쓰는 창인지(마을 HUD가 쉰다).</summary>
+        public virtual bool FullScreen { get { return false; } }
+
         /// <summary>내용에 맞춘 창 높이(화면 픽셀). 빈 곳이 크게 남지 않게 VillageScreen이 이 높이로 창을 잡는다.</summary>
         public float PreferredHeight(float width)
         {
@@ -96,7 +99,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>창 전체를 그린다: 머리줄(건물 그림·이름·레벨·가진 것), 탭, 내용(넘치면 굴려 보기), 닫기 키.</summary>
-        public void Draw(Rect area, out bool closeRequested)
+        public virtual void Draw(Rect area, out bool closeRequested)
         {
             closeRequested = false;
             float s = VillageGui.S;
@@ -154,10 +157,7 @@ namespace BrambleSong.Village
                         VillageGui.Label(tb, tabs[i], VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
                         if (GUI.Button(tr, GUIContent.none, GUIStyle.none))
                         {
-                            Tab = i;
-                            AudioService.PlaySfx(SoundKeys.UiTab);
-                            scroll = Vector2.zero;
-                            PendingConfirm = null;
+                            SelectTab(i);
                         }
                     }
                     x += w + 4 * s;
@@ -171,24 +171,32 @@ namespace BrambleSong.Village
             var paper = new Rect(area.x + Pad * s, y, area.width - 2 * Pad * s, area.yMax - y - FooterHeight * s);
             VillageGui.PaperBox(paper);
             var content = new Rect(paper.x, paper.y + 4 * s, paper.width, paper.height - 8 * s);
-            float h = ContentHeight(content.width);
-            if (h > content.height + 0.5f)
-            {
-                scroll = GUI.BeginScrollView(content, scroll, new Rect(0, 0, content.width - 16 * s, h));
-                HudZones.BeginAllowEdge(); // 굴리는 칸 안은 좌표가 칸 기준이고 밖은 잘려 안 보인다
-                DrawContent(new Rect(0, 0, content.width - 16 * s, h));
-                HudZones.EndAllowEdge();
-                GUI.EndScrollView();
-            }
-            else
-            {
-                DrawContent(content);
-            }
+            DrawScrolled(content);
 
             DrawFooterHints(area.x + (Pad + 4) * s, area.yMax - 21 * s);
             // 아래 줄: [Esc] 닫기 (눌러도 닫힌다)
             if (VillageGui.KeyHintRight(area.xMax - (Pad + 4) * s, area.yMax - 21 * s, "Esc", VillageText.Get("village.close_short", "닫기")))
                 closeRequested = true;
+        }
+
+        protected void SelectTab(int i)
+        {
+            Tab = i;
+            AudioService.PlaySfx(SoundKeys.UiTab);
+            scroll = Vector2.zero;
+            PendingConfirm = null;
+        }
+
+        /// <summary>내용을 칸에 그린다. 넘치면 굴려 본다.</summary>
+        protected void DrawScrolled(Rect content)
+        {
+            float s = VillageGui.S, h = ContentHeight(content.width);
+            if (h <= content.height + 0.5f) { DrawContent(content); return; }
+            scroll = GUI.BeginScrollView(content, scroll, new Rect(0, 0, content.width - 16 * s, h));
+            HudZones.BeginAllowEdge(); // 굴리는 칸 안은 좌표가 칸 기준이고 밖은 잘려 안 보인다
+            DrawContent(new Rect(0, 0, content.width - 16 * s, h));
+            HudZones.EndAllowEdge();
+            GUI.EndScrollView();
         }
 
         /// <summary>머리줄에 그 재료 칸을 그릴지: 목장에서만 나는 재료는 가진 뒤에만(제목 칸 자리를 덜 먹게, VillageTopBar와 같은 기준).</summary>

@@ -1,6 +1,6 @@
 // 역할: 이펙트 조각 그림 넷을 만든다. 명암만 있는 회색 그림에 그 이펙트의 색을 입힌다.
 // 붙이는 곳: 없음 (일반 C# 클래스). 공연창(BandSceneHud)과 무대 창 이펙트 칸(BurstSection)이 하나씩 들고 있다가 다 쓰면 Release를 부른다.
-// 왜 색을 게임에서 입히나: 이펙트·노래마다 색 그림을 따로 두면 파일이 몇 배로 는다. 작은 그림(96칸)이라 넷을 만드는 데 1밀리초 안팎이고, 이펙트가 바뀔 때만 만든다.
+// 왜 색을 게임에서 입히나: 이펙트마다 색 그림을 따로 두면 파일이 몇 배로 는다. 작은 그림(96칸)이라 넷을 만드는 데 1밀리초 안팎이고, 이펙트가 바뀔 때만 만든다.
 using BrambleSong.Logic;
 using UnityEngine;
 
@@ -17,18 +17,13 @@ namespace BrambleSong
 
         public Texture2D this[int i] { get { return pictures[i]; } }
 
-        public void Build(RhythmBurst burst, int song = 0, Color songA = default(Color), Color songB = default(Color))
+        public void Build(RhythmBurst burst)
         {
-            int stamp = (int)burst * 100 + song;
-            if (built == stamp) return;
+            if (built == (int)burst) return;
             Release();
-            built = stamp;
+            built = (int)burst;
             var look = RhythmBurstLook.Of(burst);
-            for (int i = 0; i < Count; i++)
-            {
-                var color = song == 0 || i < 2 ? look.Colors[i] : i == 2 ? songA : songB;
-                pictures[i] = Paint(look.Shapes[i % look.Shapes.Length], color);
-            }
+            for (int i = 0; i < Count; i++) pictures[i] = Paint(look.Shapes[i % look.Shapes.Length], look.Colors[i]);
         }
 
         public void Release()

@@ -138,7 +138,8 @@ namespace BrambleSong.Village
                     if (!UiSkin.Plank(r, s, Hover(r, on) ? UiPart.ButtonHover : UiPart.Button)) Bevel(r, Hover(r, on) ? UiSkin.RoleWoodHover : UiSkin.RoleWood, UiSkin.RoleWoodHi, UiSkin.RoleWoodLo);
                     tc = sc = enabled ? UiSkin.RoleGoldInk : UiSkin.RoleLockText;
                 }
-                if (look == Look.Locked)
+                if (string.IsNullOrEmpty(label)) { } // 글을 부르는 쪽이 따로 그린다. 자물쇠를 그리면 그 글 한가운데를 가린다
+                else if (look == Look.Locked)
                 {
                     // 자물쇠 + 글을 가운데에
                     float w = VillageGui.TextWidth(label) + 9 * s;

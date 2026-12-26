@@ -40,9 +40,6 @@ namespace BrambleSong.Village
         private RhythmSkin skin;
         private RhythmBurst burst; // 고른 이펙트
         private readonly RhythmBurstPictures burstPictures = new RhythmBurstPictures();
-        public static int SongMock; // 시안용
-        private static Color SongA(BandScene s) { return s == BandScene.StormSky ? new Color(.36f,.56f,1f) : s == BandScene.VelvetClub ? new Color(.82f,.24f,.38f) : s == BandScene.StarHill ? new Color(.66f,.52f,.94f) : new Color(1f,.50f,.42f); }
-        private static Color SongB(BandScene s) { return s == BandScene.StormSky ? new Color(.72f,.64f,1f) : s == BandScene.VelvetClub ? new Color(.94f,.68f,.46f) : s == BandScene.StarHill ? new Color(.94f,.90f,.76f) : new Color(1f,.80f,.60f); }
         private BandScene scene;
         private string scenePath, climaxPath;
         private double lastTime;
@@ -85,6 +82,7 @@ namespace BrambleSong.Village
             session = null;
             road.Release();
             bits.Clear();
+            burstPictures.Release();
             for (int i = 0; i < noteTextures.Length; i++)
             {
                 if (noteTextures[i] != null) Object.Destroy(noteTextures[i]);
@@ -164,7 +162,7 @@ namespace BrambleSong.Village
             burst = root != null ? RhythmBurstRules.Worn(root.Save) : RhythmBurstRules.Default;
             var look = RhythmBurstLook.Of(burst);
             bits.SetLook(look);
-            if (SongMock > 0) burstPictures.Build(burst, 1 + (int)scene, SongA(scene), SongB(scene)); else burstPictures.Build(burst);
+            burstPictures.Build(burst);
             for (int i = 0; i < bitPictures.Length; i++) bitPictures[i] = i < RhythmBurstPictures.Count ? burstPictures[i] : PictureCache.Get(BitPaths[i]);
             PictureCache.Get(skin.CrownPath);
             if (!stage) return;
@@ -683,7 +681,7 @@ namespace BrambleSong.Village
                 UiSkin.Label(new Rect(right.x + 10 * s, right.y, 50 * s, right.height), Hud.Text("band.hud.score", "점수"), Hud.Style(12, TextAnchor.MiddleLeft), UiSkin.Dim);
                 UiSkin.Label(new Rect(right.x + 50 * s, right.y, right.width - 60 * s, right.height), score, ResultFx.RoundStyle(18, TextAnchor.MiddleRight, true), UiSkin.Text);
             }
-            if (c.Lyrics != null && GameSettings.LyricPlace != LyricPlace.Top) stageLyric.Draw(c.Lyrics, keys, view, cx, u, s, now);
+            if (c.Lyrics != null && GameSettings.LyricPlace != LyricPlace.Top) stageLyric.Draw(c.Lyrics, keys, view, cx, u, s, c.LyricTime);
             else if (c.Lyrics != null)
             {
                 float half = view.center.x - left.xMax - 8 * s; // 곡 이름과 점수 사이. 가운데를 지킨다
@@ -691,8 +689,8 @@ namespace BrambleSong.Village
                 half = Mathf.Min(half, LyricWidth / 2 * s);
                 // 곡 이름·점수와 같은 종이 칸을 깐다: 칸 없이 작은 글만 띄우니 화려한 무대 그림에 묻혀 자막이 없는 줄 알았다(테스트 소감).
                 var box = new Rect(view.center.x - half, view.y + 8 * s, half * 2, (SongLyricLine.TwoLines(c.Lyrics) ? LyricTwoLines : PlateHeight) * s);
-                if (SongLyricLine.Showing(c.Lyrics, now)) Plate(box, s);
-                lyricLine.Draw(box, c.Lyrics, now);
+                if (SongLyricLine.Showing(c.Lyrics, c.LyricTime)) Plate(box, s);
+                lyricLine.Draw(box, c.Lyrics, c.LyricTime);
             }
             if (stage && leadText != null && ShowsLabi)
             {

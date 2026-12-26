@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
+using BrambleSong.UI;
 using UnityEngine;
 
 namespace BrambleSong.Village
@@ -199,6 +200,7 @@ namespace BrambleSong.Village
             practice.Leave();
             if (player != null) player.Stop();
             looks.Close();
+            ReleaseScene();
             PictureCache.ReleaseAll(); // 곡·라비 큰 그림은 창을 닫으면 메모리에서 내린다
         }
 
@@ -232,6 +234,7 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             now = (now * 31 + save.BandKeyPick) * 31 + save.BandNoteSpeed;
+            now = now * 2 + (save.BandFullSongs ? 1 : 0); // 짧게·전체를 바꾸면 최고 기록 줄이 바뀐다
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
             foreach (var e in save.BandBoard) now = now * 31 + e.Score;
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
@@ -261,7 +264,7 @@ namespace BrambleSong.Village
             concertModLine = modTag.Length == 0 ? VillageText.Get("band.concert.no_mod", "도전 없음")
                 : VillageText.Get("band.mod.title", "도전") + ": " + modTag.Substring(3).Replace(" · ", ", "); // "도전: 거울, 놓치면 끝". 줄이 바뀔 때 가운뎃점이 줄 앞에 오지 않게 쉼표로
             bestTitle = VillageText.Get("band.concert.best", "내 최고 기록");
-            var best = BandRecords.Find(save, song, diff);
+            var best = BandRecords.Find(save, song, diff, BandShortSongs.Picked(save, song));
             if (best != null && best.BestScore > 0)
             {
                 bestLine1 = VillageText.Format("band.best.score", "{0}점 · {1}", best.BestScore.ToString("N0"),
@@ -387,7 +390,7 @@ namespace BrambleSong.Village
             RebuildSpecial(save);
             if (!StageGuideRules.Enabled) return;
             FitHints(HintWidth * VillageGui.S);
-            band.Refresh(song, diff, concertReason, bestLine1, bestLine2);
+            band.Refresh(song, diff, concertReason);
             bonus.Refresh(song, combos);
         }
 
@@ -422,7 +425,6 @@ namespace BrambleSong.Village
             if (ShowsBuilding) return building.Height;
             Rebuild();
             float s = VillageGui.S;
-            if (StageGuideRules.Enabled && Shown == Page.Band) return StageBandSection.Height * s;
             if (StageGuideRules.Enabled && Shown == Page.Combos) return bonus.Height * s;
             if (Shown == Page.Combos) return CombosHeight() * s;
             if (Shown == Page.Records) return RecordsHeight() * s;
@@ -456,6 +458,95 @@ namespace BrambleSong.Village
             ui.Push(new BrambleSong.UI.CalibrationScreen());
         }
 
+        // ---------- 화면 전체를 쓰는 모습(공연 테스트 창과 같은 숲속 빈터) ----------
+
+        /// <summary>무대를 지은 뒤에는 화면 전체를 쓴다. 짓기 전(건물 쪽만)이나 스위치를 끄면 다른 건물과 같은 창.</summary>
+        public override bool FullScreen { get { return StageGuideRules.Enabled && Ctx.Save.LevelOf(BuildingId.Stage) > 0; } }
+
+        /// <summary>숲 배경 그림을 메모리에서 내린다. 창을 닫을 때와 공연 화면으로 넘어갈 때 부른다.</summary>
+        public void ReleaseScene() { TitleGlade.Release(); }
+
+        private string coinText;
+        private int coinShown = -1;
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!FullScreen) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 곡·라비 고르기 창이나 일시정지가 위에 떠 있으면 그 창의 빈 곳을 눌러도 뒤의 이 창이 눌리지 않게 한다.
+            var ui = UiRoot.Instance;
+            if (ui != null && ui.Top != null && Event.current.isMouse) return;
+            TitleGlade.SceneReady(); // 처음 한 번만 읽는다
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            var tabs = Tabs;
+            bool concertPage = Shown == Page.Band;
+            GladeGui.Back(concertPage ? 1f : PageBright);
+            TitleGlade.DrawBits(Time.unscaledTime - openedAt);
+            var bar = MenuLayout.BottomBar(w, h);
+            string close = VillageText.Get("village.close_short", "닫기");
+            int closeW = GladeGui.KeyWidth("Esc", close);
+            if (concertPage)
+            {
+                DrawContent(area);
+                if (ConcertStarted) return; // 공연 화면이 자리를 넘겨받는다
+                closeRequested = CloseKey((w - closeW) / 2, bar.Y, closeW, close);
+            }
+            else
+            {
+                var frame = BandTestLayout.PageFrame(w, h);
+                GladeGui.Frame(frame);
+                DrawScrolled(MenuDraw.ToScreen(BandTestLayout.PageInner(frame)));
+                if (ConcertStarted) return;
+                var strip = new UiRect(frame.X, bar.Y - 3, frame.W - closeW, bar.H + 6);
+                if (ShowsPractice)
+                {
+                    GladeGui.Paper(strip, false);
+                    HudZones.Mark(MenuDraw.ToScreen(strip));
+                    var at = MenuDraw.ToScreen(new UiRect(strip.X + 8, bar.Y + 2, 1, 1));
+                    DrawFooterHints(at.x, at.y);
+                }
+                closeRequested = CloseKey(frame.Right - closeW + 7, bar.Y, closeW, close);
+                DrawCoins(frame.Right);
+            }
+            GladeGui.Sign(w / 2, 14, Title);
+            DrawTabs(w, h, tabs);
+        }
+
+        private const float PageBright = 0.82f; // 글이 많은 탭에서는 숲을 조금 어둡게 해 액자가 돋보이게
+
+        private static bool CloseKey(int x, int y, int w, string label)
+        {
+            GladeGui.Key(x, y, "Esc", label);
+            return GUI.Button(MenuDraw.ToScreen(new UiRect(x, y - 3, w - 7, MenuLayout.FooterHeight + 6)), GUIContent.none, GUIStyle.none);
+        }
+
+        /// <summary>가진 멜(테두리 사기·무대 올리기에 쓴다). 큰 액자 오른쪽 위.</summary>
+        private void DrawCoins(int right)
+        {
+            if (coinShown != Ctx.Save.Coins) coinText = (coinShown = Ctx.Save.Coins).ToString();
+            var at = MenuDraw.ToScreen(new UiRect(right, 42, 1, 1));
+            VillageGui.ChipBox(at.x - VillageGui.ChipBoxWidth(coinText), at.y, 20 * VillageGui.S, VillageGui.CoinIcon, coinText);
+        }
+
+        /// <summary>간판 바로 아래 탭 줄. 어느 탭에서나 같은 자리다. 이름 길이만큼 자리를 나누고, 모자라면 글씨를 줄인다.</summary>
+        private void DrawTabs(int w, int h, string[] tabs)
+        {
+            const int gap = 4, pad = 16;
+            var row = band.TabRow;
+            float s = MenuDraw.Scale, total = 0;
+            for (int i = 0; i < tabs.Length; i++) total += VillageGui.TextWidth(tabs[i]) / s + pad;
+            float k = Mathf.Min(1f, (row.W - gap * (tabs.Length - 1)) / total);
+            int x = row.X + Mathf.RoundToInt((row.W - gap * (tabs.Length - 1) - total * k) / 2);
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int tw = Mathf.FloorToInt((VillageGui.TextWidth(tabs[i]) / s + pad) * k);
+                var r = new UiRect(x, row.Y, tw, row.H);
+                GladeGui.Chip(r, tabs[i], i == Tab);
+                if (i != Tab && GUI.Button(MenuDraw.ToScreen(r), GUIContent.none, GUIStyle.none)) SelectTab(i);
+                x += tw + gap;
+            }
+        }
+
         public override void Tick()
         {
             if (ShowsPractice) practice.Tick();
@@ -475,7 +566,7 @@ namespace BrambleSong.Village
             if (ShowsBuilding) { building.Draw(r); return; }
             Rebuild();
             if (player != null && player.JustFinished) player.JustFinished = false;
-            if (StageGuideRules.Enabled && Shown == Page.Band) { band.Draw(r); return; }
+            if (StageGuideRules.Enabled && Shown == Page.Band) { band.Draw(); return; }
             if (StageGuideRules.Enabled && Shown == Page.Combos) { bonus.Draw(r); return; }
             if (Shown == Page.Combos) { DrawCombos(r); return; }
             if (Shown == Page.Records) { DrawRecords(r); return; }
@@ -879,13 +970,14 @@ namespace BrambleSong.Village
             // 순위표: 악단 탭에서 고른 곡 × 난이도. 지금은 내 기록 상위 5개(스팀 순위표는 출시 때 같은 자리에).
             var song = SelectedSong;
             var diff = SelectedDifficulty;
+            bool shortBoard = BandShortSongs.Picked(save, song); // 지금 고른 길이의 순위표
             boardTitle = VillageText.Format(concert != null && concert.Board.Online ? "band.board.title_online" : "band.board.title",
-                concert != null && concert.Board.Online ? "순위표 · {0} {1}" : "내 순위표 · {0} {1} (상위 5)", SongName(song), DifficultyName(diff));
+                concert != null && concert.Board.Online ? "순위표 · {0} {1}" : "내 순위표 · {0} {1} (상위 5)", SongName(song) + (shortBoard ? " · " + VillageText.Get("band.length.short", "짧게") : ""), DifficultyName(diff));
             boardEmpty = VillageText.Get("band.board.empty", "아직 기록이 없어요. 공연을 끝내면 여기에 남아요");
             boardCount = 0;
             if (concert != null)
             {
-                concert.Board.Top(save, song, diff, LocalBandLeaderboard.Keep, boardList);
+                concert.Board.Top(save, song, diff, LocalBandLeaderboard.Keep, boardList, shortBoard);
                 boardCount = boardList.Count;
                 for (int i = 0; i < boardCount; i++)
                 {
@@ -907,7 +999,7 @@ namespace BrambleSong.Village
                 recordSongNames[i] = SongName(id);
                 for (int d = 0; d < BandChart.DifficultyCount; d++)
                 {
-                    var rec = BandRecords.Find(save, id, (BandDifficulty)d);
+                    var rec = BandRecords.FindBest(save, id, (BandDifficulty)d);
                     bool has = rec != null && rec.BestScore > 0;
                     recordRank[i, d] = has ? rec.BestRank : -1;
                     recordCells[i, d] = has ? BandPlaySession.RankText((BandRank)rec.BestRank) + (rec.FullCombo ? "★" : "") : null;
@@ -1201,6 +1293,14 @@ namespace BrambleSong.Village
             SongFinderRules.AddRecent(Ctx.Save.BandRecents, SelectedSong);
             NewSongRules.Hear(Ctx.Save, SelectedSong);
             ConcertStarted = true;
+        }
+
+        /// <summary>단추에 적는 "짧게 1:06" · "전체 3:14".</summary>
+        public static string LengthLabel(BandSongId id, bool shortSong)
+        {
+            int seconds = Mathf.RoundToInt((float)BandShortSongs.SecondsOf(id, shortSong));
+            string time = seconds / 60 + ":" + (seconds % 60).ToString("00");
+            return (shortSong ? VillageText.Get("band.length.short", "짧게") : VillageText.Get("band.length.full", "전체")) + " " + time;
         }
 
         /// <summary>미리 듣기: 지금 편성으로 편곡한 소리만 튼다(보상·기록 없음). 공연 전에 편성 소리를 비교해 볼 수 있다.</summary>

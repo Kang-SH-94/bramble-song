@@ -12,9 +12,9 @@ namespace BrambleSong.Village
     public sealed class BurstSection
     {
         // 논리 픽셀 배치(내용 칸 너비 592 기준)
-        private const float HelpH = 20, RowH = 33, RowGap = 3, ListW = 252, ButtonW = 150, ButtonH = 26;
+        private const float HelpH = 20, RowH = 31, RowGap = 2, ListW = 252, ButtonW = 150, ButtonH = 26;
         private const float BodyH = RhythmBurstRules.Count * RowH + (RhythmBurstRules.Count - 1) * RowGap;
-        /// <summary>탭 내용 높이(논리 픽셀).</summary>
+        /// <summary>탭 내용 높이(논리 픽셀). 위 단추 줄까지 더해 330을 넘기지 않는다: 가장 낮은 화면에서도 굴리지 않고 일곱 줄이 다 보이게.</summary>
         public const float Height = 4 + HelpH + 4 + BodyH + 8 + ButtonH + 4;
 
         private readonly RoadPreview preview = new RoadPreview();
@@ -124,7 +124,7 @@ namespace BrambleSong.Village
             bool shown = trying >= 0 ? trying == i : RhythmBurstRules.Worn(save) == f;
             VillageGui.Card(row, shown);
             // 견본: 밝은 조각도 보이게 어두운 칸 위에
-            var sw = new Rect(row.x + 7 * s, row.y + 4 * s, 25 * s, 25 * s);
+            var sw = new Rect(row.x + 7 * s, row.y + 3 * s, 25 * s, 25 * s);
             UiSkin.Round(sw, 4 * s, UiSkin.StageBack);
             var icon = PicturesOf(f)[0];
             if (icon != null && Event.current.type == EventType.Repaint)
@@ -133,8 +133,8 @@ namespace BrambleSong.Village
                 RhythmPaint.Tex(new Rect(sw.center.x - iw / 2, sw.center.y - ih / 2, iw, ih), icon, Color.white);
             }
             float tx = sw.xMax + 8 * s, tw = row.xMax - tx - 6 * s;
-            VillageGui.Label(new Rect(tx, row.y + 1 * s, tw, 16 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
-            var note = new Rect(tx, row.y + 16 * s, tw, 16 * s);
+            VillageGui.Label(new Rect(tx, row.y, tw, 16 * s), names[i], VillageGui.BodySize, TextAnchor.MiddleLeft, true);
+            var note = new Rect(tx, row.y + 14 * s, tw, 16 * s);
             if (!owned[i] && RhythmBurstRules.SourceOf(f) == FrameSource.Shop) VillageGui.Chip(tx, note, VillageGui.CoinIcon, notesText[i], save.Coins >= RhythmBurstRules.PriceOf(f));
             else VillageGui.Label(note, notesText[i], VillageGui.BodySize, TextAnchor.MiddleLeft, false, RhythmBurstRules.Worn(save) == f ? VillageGui.Good : VillageGui.Dim);
             return GUI.Button(row, GUIContent.none, GUIStyle.none);

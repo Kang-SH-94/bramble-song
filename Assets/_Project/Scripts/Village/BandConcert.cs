@@ -143,6 +143,12 @@ namespace BrambleSong.Village
         [SerializeField, Tooltip("연습을 되풀이할 때 부분이 끝나고 다시 시작하기까지 쉬는 시간(초)")] private double loopRestSeconds = 0.6;
         private double practiceFrom, practiceTo; // 연습할 부분(곡 시각, 초)
         private bool practiceLoop;
+        private bool trialShort; // 공연 테스트에서 짧은 버전을 골랐는지
+        private BandShortCut shortCut;
+        /// <summary>짧은 버전(BandShortSongs)으로 치는 판이면 true. 기록이 전체 곡과 따로 남는다.</summary>
+        public bool ShortSong { get; private set; }
+        /// <summary>가사를 고를 곡 시각. 짧은 버전은 소리가 사라진 뒤 부르지 않은 다음 줄이 뜨지 않게 끝에서 멈춘다.</summary>
+        public double LyricTime { get { return ShortSong ? Math.Min(SongTime, shortCut.Length) : SongTime; } }
         private bool practiceFaded; // 부분이 끝나 갈래 소리를 줄였다(다시 키우지 않게)
         private double soundFrom; // 갈래를 틀기 시작할 곡 시각(초)
         private readonly List<MonsterInstance> standIns = new List<MonsterInstance>(); // 라비 없이 연습할 때 악보만 만드는 대역(화면에는 안 나온다)
@@ -164,9 +170,22 @@ namespace BrambleSong.Village
         {
             Practice = true;
             BossMode = false;
+            trialShort = false;
             practiceFrom = fromSeconds;
             practiceTo = toSeconds;
             practiceLoop = loop;
+            return StartRun(id, difficulty, modifiers);
+        }
+
+        /// <summary>공연 테스트: 기록·보상 없이 한 판. shortSong이면 짧은 버전이 있는 곡은 짧게 친다.</summary>
+        public bool BeginTrial(BandSongId id, BandDifficulty difficulty, int modifiers, bool shortSong)
+        {
+            Practice = true;
+            BossMode = false;
+            trialShort = shortSong;
+            practiceFrom = 0;
+            practiceTo = BandPracticeRange.SecondsOf(BandSongBook.Get(id));
+            practiceLoop = false;
             return StartRun(id, difficulty, modifiers);
         }
 
@@ -215,6 +234,9 @@ namespace BrambleSong.Village
             if (!BossMode && (Practice ? BandRules.CanPractice(save, id) : BandRules.CanPlay(save, id)) != ConcertResult.Played) return false;
             songId = id;
             Song = BandSongBook.Get(id);
+            // 이벤트 공연(BossMode)은 이야기 길이에 맞춘 곡이라 늘 끝까지 친다. 연습은 고른 부분을 치므로 상관없다.
+            shortCut = new BandShortCut();
+            ShortSong = !BossMode && (Practice ? trialShort : !save.BandFullSongs) && BandShortSongs.TryGet(id, out shortCut);
             Difficulty = difficulty;
             Modifiers = modifiers;
             GoldenEggSpecies = null;
@@ -250,6 +272,7 @@ namespace BrambleSong.Village
                 firstStep = StartTime / stepSec;
                 endStep = Math.Min(endStep, practiceTo / stepSec);
             }
+            if (ShortSong) endStep = Math.Min(endStep, shortCut.EndSeconds / stepSec);
             // 편곡·난이도·도전·연습 구간·카운트 중 노트 빼기를 한 곳(BandConcertChart)에서 한다.
             // 카운트 동안 노트가 안 보이게: 곡 시작 뒤 노트가 내려오는 시간 안의 노트는 반주로 울린다(테스트 BandCountInNotesTests).
             // 키 수는 난이도와 따로 고른 값(무대 창·테스트 메뉴, 보스전도 같은 값). 노트 양은 난이도가 정한다.
@@ -261,6 +284,7 @@ namespace BrambleSong.Village
                 BandConcertChart.BuildPractice(Song, players, difficulty, keyPick, modifiers, StartTime, ApproachSeconds, practiceFrom, endStep * stepSec, arranged, chart);
                 if (chart.Count == 0) return false; // 노래 없는 구간만 고른 것: 칠 것이 없는 연습을 시작하지 않는다
             }
+            else if (ShortSong) BandConcertChart.BuildShort(Song, Members, difficulty, keyPick, modifiers, StartTime, ApproachSeconds, endStep * stepSec, arranged, chart);
             else BandConcertChart.Build(Song, Members, difficulty, keyPick, modifiers, stepSec, StartTime, ApproachSeconds, -1, -1, arranged, chart);
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
@@ -270,7 +294,7 @@ namespace BrambleSong.Village
             timingLog.Clear();
             // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
             if (timingLog.Entries.Capacity < chart.Count * 3) timingLog.Entries.Capacity = chart.Count * 3;
-            timingLog.SongName = songId.ToString();
+            timingLog.SongName = songId + (ShortSong ? "_short" : "");
             timingLog.Difficulty = difficulty.ToString() + KeyCount + "k";
             timingLog.StepSeconds = stepSec;
             timingLog.Bpm = 60.0 / (stepSec * BandSongBook.StepsPerBeat);
@@ -398,14 +422,17 @@ namespace BrambleSong.Village
             }
 
             // 연습할 부분이 끝나면 갈래 소리를 짧게 줄인다(고르지 않은 뒷부분이 계속 들리지 않게). 곡 끝이면 마지막 화음을 그대로 둔다.
-            if (Practice && !practiceFaded && EndsMidSong && songSound >= endTime)
+            // 짧은 버전은 노래가 끝난 것처럼 들리게 더 천천히 줄인다(BandShortSongs.Fade).
+            if ((Practice || ShortSong) && !practiceFaded && EndsMidSong && songSound >= endTime)
             {
                 practiceFaded = true;
-                for (int p = 0; p < BandRules.PartCount; p++) AudioService.SetBandStemVolume(p, 0f);
+                if (ShortSong) AudioService.FadeOutBandStems((float)shortCut.FadeSeconds);
+                else
+                    for (int p = 0; p < BandRules.PartCount; p++) AudioService.SetBandStemVolume(p, 0f);
             }
 
             double t = SongTime;
-            double tail = Practice && practiceLoop && EndsMidSong ? loopRestSeconds : tailSeconds;
+            double tail = Practice && practiceLoop && EndsMidSong ? loopRestSeconds : ShortSong ? Math.Max(tailSeconds, shortCut.FadeSeconds + 0.2) : tailSeconds;
             if (AutoPlay)
             {
                 // 자동 연주: 키는 읽지 않는다(눌러도 놓침이 생기지 않게). 누른 칸은 잠깐(홀드는 끝까지) 빛난다.
@@ -655,7 +682,7 @@ namespace BrambleSong.Village
             Result = new BandResult
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
-                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
+                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers, Short = ShortSong,
             };
             NewBest = false;
             WeeklyDone = false;
@@ -689,11 +716,15 @@ namespace BrambleSong.Village
             }
             var save = ctx.Save;
             if (Session.Failed) StopSound(true);
-            else AudioService.EndCalmFocus();
+            else
+            {
+                if (ShortSong) AudioService.StopBandStems(); // 소리는 다 줄었지만 녹음은 뒤에서 계속 흐르고 있다
+                AudioService.EndCalmFocus();
+            }
             var r = new BandResult
             {
                 Song = songId, Difficulty = Difficulty, Score = Session.Score, Rank = Session.Rank, MaxCombo = Session.MaxCombo,
-                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers,
+                FullCombo = Session.FullCombo, AllPerfect = Session.AllPerfect, Failed = Session.Failed, Modifiers = Modifiers, Short = ShortSong,
             };
             Result = r;
             NewBest = BandRecords.Submit(save, r);

@@ -1044,7 +1044,8 @@ namespace BrambleSong.Village
             if (VillageLetterQuest.Showing) return; // 편지 이야기 대화 동안에는 마을 HUD가 쉰다(대사 칸과 겹치지 않게)
             var view = root.View.ScreenRect;
             float s = Hud.UiScale;
-            DrawHud(view, s);
+            bool fullPanel = openPanel != null && openPanel.FullScreen;
+            if (!fullPanel || root.FocusPaused) DrawHud(view, s); // 화면 전체를 쓰는 창(무대) 아래에서는 HUD가 쉰다
             // 멈춘 동안(일시정지 메뉴, 포커스 잃음)에는 창 버튼이 눌리지 않게 위 줄만 그린다.
             if (root.FocusPaused) return;
             morning.Draw(view, s);
@@ -1079,6 +1080,7 @@ namespace BrambleSong.Village
                 {
                     // 공연이 시작되면 무대 창을 닫고 공연 화면(BandConcertHud)에 자리를 넘긴다.
                     stagePanel.ConcertStarted = false;
+                    stagePanel.ReleaseScene(); // 공연 화면은 제 그림을 쓴다. 돌아오면 다시 읽는다
                     openPanel = null;
                 }
                 else if (cabinPanel.DexRequested)
@@ -1146,8 +1148,9 @@ namespace BrambleSong.Village
             {
                 var st = Hud.Style(12, TextAnchor.MiddleCenter, true);
                 float tw = Mathf.Min(view.width - 20 * s, Hud.TextWidth(currentToast, st) + 24 * s);
+                // 화면 전체를 쓰는 창(무대)은 아래 끝까지 키 안내가 있어 창 맨 위에 붙인다(16:10은 세계 그림 위에 빈 띠가 있어 view 기준이면 간판을 가린다).
                 // 창이 열려 있으면 화면 맨 아래 끝에 붙인다: 조금만 올라와도 창 아래 키 안내 줄(연습 탭의 옮기기·듣기 키)을 가린다.
-                var tr = new Rect(view.x + (view.width - tw) / 2, view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 23 * s : 36 * s), tw, 22 * s);
+                var tr = new Rect(view.x + (view.width - tw) / 2, fullPanel ? s : view.y + (openPanel != null || DexPanel.IsOpen ? view.height - 23 * s : 36 * s), tw, 22 * s);
                 Hud.Box(tr, 0.9f);
                 Hud.Label(tr, currentToast, st);
             }

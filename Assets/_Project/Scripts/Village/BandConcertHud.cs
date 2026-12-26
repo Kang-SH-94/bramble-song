@@ -161,7 +161,7 @@ namespace BrambleSong.Village
                 // 글은 띠 가운데에 두고, 너비는 곡 이름과 점수 가운데 더 가까운 쪽까지만 쓴다.
                 float titleEnd = bar.x + 16 * s + Hud.Style(12, TextAnchor.MiddleLeft, true).CalcSize(Hud.Content(titleText)).x;
                 float half = Mathf.Min(bar.center.x - titleEnd, bar.xMax - ScoreWidth * s - bar.center.x);
-                lyricLine.Draw(new Rect(bar.center.x - half, bar.y, half * 2, bar.height), concert.Lyrics, concert.SongTime);
+                lyricLine.Draw(new Rect(bar.center.x - half, bar.y, half * 2, bar.height), concert.Lyrics, concert.LyricTime);
             }
         }
 

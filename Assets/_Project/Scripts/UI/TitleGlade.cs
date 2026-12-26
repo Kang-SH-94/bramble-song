@@ -49,7 +49,15 @@ namespace BrambleSong.UI
             return !missing;
         }
 
-        /// <summary>배경이 이미 읽혀 있는가. 메인 화면 위에 뜬 창만 참이다(마을에서 연 창이 큰 그림을 새로 읽어 멈칫하지 않게).</summary>
+        /// <summary>배경과 꽃잎·그림자만 읽는다(로고 빼고). 마을 무대 창이 열릴 때 부르고, 닫히면 Release로 내린다.</summary>
+        public static bool SceneReady()
+        {
+            if (!BackReady()) return false;
+            if (cast == null) LoadCast();
+            return true;
+        }
+
+        /// <summary>배경이 이미 읽혀 있는가. 메인 화면과 무대 창 위에 뜬 창만 참이다(마을의 다른 창이 큰 그림을 새로 읽어 멈칫하지 않게).</summary>
         public static bool BackLoaded { get { return Enabled && back != null; } }
 
         /// <summary>메인 화면을 그릴 그림이 다 있는가. 하나라도 없으면 false(예전 타이틀로 그린다).</summary>

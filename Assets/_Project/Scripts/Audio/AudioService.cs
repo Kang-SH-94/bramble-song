@@ -89,6 +89,8 @@ namespace BrambleSong.Audio
         private AudioSource[] bandStems;
         private readonly float[] stemLevel = new float[5];
         private readonly float[] stemTarget = new float[5];
+        private const float StemQuickFade = 6f; // 1초에 바뀌는 음량. 0.15초쯤에 다 바뀐다
+        private float stemFadeSpeed = StemQuickFade;
 
         // 음악 플레이어(MusicPlayer) 곡. 공연 갈래와 자리를 나눠야 공연·미리 듣기가 플레이어 곡을 빼앗지 않는다.
         // 일시정지 메뉴에서도 배경음악처럼 이어지게 ignoreListenerPause를 켠다(그래서 SetCalmPlaysWhilePaused에는 넣지 않는다).
@@ -237,6 +239,7 @@ namespace BrambleSong.Audio
         {
             var s = Get();
             if (s == null || keys == null) return;
+            s.stemFadeSpeed = StemQuickFade;
             for (int i = 0; i < s.bandStems.Length && i < keys.Length; i++)
             {
                 var src = s.bandStems[i];
@@ -258,6 +261,15 @@ namespace BrambleSong.Audio
             var s = Get();
             if (s == null || part < 0 || part >= s.stemTarget.Length) return;
             s.stemTarget[part] = Mathf.Clamp01(volume);
+        }
+
+        /// <summary>갈래를 모두 seconds초에 걸쳐 줄여 없앤다(짧은 버전의 끝). 다음 곡을 틀면 원래 빠르기로 돌아온다.</summary>
+        public static void FadeOutBandStems(float seconds)
+        {
+            var s = Get();
+            if (s == null) return;
+            s.stemFadeSpeed = 1f / Mathf.Max(0.05f, seconds);
+            for (int i = 0; i < s.stemTarget.Length; i++) s.stemTarget[i] = 0f;
         }
 
         /// <summary>
@@ -1216,7 +1228,7 @@ namespace BrambleSong.Audio
             ReleaseLongNotes(dt);
             for (int i = 0; i < bandStems.Length; i++)
             {
-                stemLevel[i] = Mathf.MoveTowards(stemLevel[i], stemTarget[i], 6f * dt); // 0.15초쯤에 다 바뀐다
+                stemLevel[i] = Mathf.MoveTowards(stemLevel[i], stemTarget[i], stemFadeSpeed * dt);
                 if (bandStems[i].isPlaying) bandStems[i].volume = stemLevel[i] * musicGain;
             }
             calmHarmonyLevel = Mathf.MoveTowards(calmHarmonyLevel, calmHarmonyTarget, 1.5f * dt);

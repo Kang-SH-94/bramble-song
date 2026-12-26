@@ -1,6 +1,8 @@
 // 역할: 노트 이펙트를 얻고 갈아 끼우는 규칙(RhythmBurstRules)과 이펙트 그림 파일을 검사한다. 어디에 쓰나: EditMode 테스트(Unity 없이 dotnet에서도 돈다).
+using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using BrambleSong.Logic;
 using NUnit.Framework;
 
@@ -71,12 +73,38 @@ namespace BrambleSong.Tests
         [Test]
         public void EveryEffectHasItsShapes()
         {
+            string folder = Path.Combine(ProjectFolder(), "Art", "Rhythm", "Resources", "RhythmFx");
+            foreach (var name in new[] { "flower_0", "star_0", "leaf_0", "fly_0", "drop_0", "note_0", "note_1", "note_2", "note_3", "snow_0", "snow_1", "snow_2", "snow_3" })
+                FileAssert.Exists(Path.Combine(folder, "b_" + name + ".bytes"));
+        }
+
+        /// <summary>이펙트가 모두 노트 줄 색 넷을 써서 모양이 달라도 색감이 똑같아 보였다. 이펙트마다 색 넷의 평균이 서로 뚜렷이 달라야 한다.</summary>
+        [Test]
+        public void EveryBurstHasItsOwnColors()
+        {
+            // 색 표는 Unity의 Color를 써서 여기서 바로 부를 수 없다. 글로 읽는다.
+            string code = File.ReadAllText(Path.Combine(ProjectFolder(), "Scripts", "Rhythm", "RhythmBurstLook.cs"));
+            var averages = Regex.Matches(code, @"Colors = new\[\] \{(.*?)\} ?[,}]").Cast<Match>().Select(m =>
+            {
+                var c = Regex.Matches(m.Groups[1].Value, @"C\((\d+), (\d+), (\d+)\)").Cast<Match>().ToArray();
+                Assert.AreEqual(4, c.Length);
+                return Enumerable.Range(1, 3).Select(k => c.Average(x => int.Parse(x.Groups[k].Value))).ToArray();
+            }).ToArray();
+            Assert.AreEqual(RhythmBurstRules.Count, averages.Length);
+            for (int a = 0; a < averages.Length; a++)
+                for (int b = a + 1; b < averages.Length; b++)
+                {
+                    double far = Math.Sqrt(Enumerable.Range(0, 3).Sum(k => Math.Pow(averages[a][k] - averages[b][k], 2)));
+                    Assert.Greater(far, 40, (RhythmBurst)a + "와 " + (RhythmBurst)b + "의 색이 너무 비슷하다");
+                }
+        }
+
+        private static string ProjectFolder()
+        {
             var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
             while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Assets", "_Project"))) dir = dir.Parent;
             Assert.IsNotNull(dir);
-            string folder = Path.Combine(dir.FullName, "Assets", "_Project", "Art", "Rhythm", "Resources", "RhythmFx");
-            foreach (var name in new[] { "flower_0", "star_0", "leaf_0", "fly_0", "drop_0", "note_0", "note_1", "note_2", "note_3", "snow_0", "snow_1", "snow_2", "snow_3" })
-                FileAssert.Exists(Path.Combine(folder, "b_" + name + ".bytes"));
+            return Path.Combine(dir.FullName, "Assets", "_Project");
         }
     }
 }
