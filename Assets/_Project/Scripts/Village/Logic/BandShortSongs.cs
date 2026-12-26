@@ -83,7 +83,7 @@ namespace BrambleSong.Logic
         /// <summary>지금 고른 길이로 이 곡을 치면 짧은 버전인지. 고른 길이는 곡마다가 아니라 한 값이다(곡을 바꿀 때마다 다시 고르지 않게).</summary>
         public static bool Picked(SaveData save, BandSongId id)
         {
-            return !save.BandFullSongs && Has(id);
+            return save.BandShortPick && Has(id);
         }
 
         /// <summary>단추에 적는 길이(초).</summary>

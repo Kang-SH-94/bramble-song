@@ -17,7 +17,7 @@ namespace BrambleSong.Logic
 
         public static BandTestPicks Default
         {
-            get { return new BandTestPicks { NoteSpeed = BandNoteSpeed.Normal, Difficulty = (int)BandDifficulty.Normal, KeyPick = 0, Song = BandSongId.Village }; }
+            get { return new BandTestPicks { NoteSpeed = BandNoteSpeed.Normal, Difficulty = (int)BandDifficulty.Normal, KeyPick = 0, Song = BandSongId.Village, FullSongs = true }; }
         }
 
         public void Write(List<int> to)
@@ -27,7 +27,7 @@ namespace BrambleSong.Logic
             to.Add(Difficulty);
             to.Add(BandChart.KeyPicks[KeyPick]); // 번호가 아니라 키 수로 적어, 표 차례가 바뀌어도 뜻이 그대로다
             to.Add((int)Song);
-            to.Add(FullSongs ? 1 : 0);
+            to.Add(FullSongs ? 1 : 2); // 예전에 적힌 0은 처음 값이던 "짧게"라 고른 것으로 치지 않는다
         }
 
         /// <summary>적어 둔 것이 없거나 지금은 없는 값이면 그 항목만 처음 값으로 둔다.</summary>
@@ -38,7 +38,7 @@ namespace BrambleSong.Logic
             if (from.Count > 1 && from[1] >= 0 && from[1] < BandChart.DifficultyCount) p.Difficulty = from[1];
             if (from.Count > 2) p.KeyPick = Math.Max(0, Array.IndexOf(BandChart.KeyPicks, from[2]));
             if (from.Count > 3 && Array.IndexOf(BandSongBook.Order, BandSongVersions.BaseOf((BandSongId)from[3])) >= 0) p.Song = (BandSongId)from[3];
-            if (from.Count > 4) p.FullSongs = from[4] == 1;
+            if (from.Count > 4) p.FullSongs = from[4] != 2;
             return p;
         }
     }

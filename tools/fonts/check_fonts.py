@@ -76,4 +76,24 @@ for code in ttl.FONTS:
     if gone:
         title_missing[code] = gone
         print("메인 화면 글꼴 %s에 없는 글자: %s (python3 tools/fonts/build_title_fonts.py 를 다시 돌려 주세요)" % (code, "".join(gone)))
-sys.exit(1 if (missing or title_missing or round_missing) else 0)
+
+# 등급 도장(RankStampRules.cs): 표에 적은 값이 지금 둥근 글꼴의 대문자·"-" 높이와 맞는지. 어긋나면 등급이 도장 가운데에서 벗어난다.
+import re  # noqa: E402
+from fontTools.pens.boundsPen import BoundsPen  # noqa: E402
+with open(os.path.join(ROOT, "Assets", "_Project", "Scripts", "Core", "Logic", "RankStampRules.cs"), encoding="utf-8") as f:
+    stamp = {m[0]: float(m[1]) for m in re.findall(r"((?:Letter|Dash)(?:Ko|Ja|Zh)) = (-?[0-9.]+)f", f.read())}
+stamp_bad = False
+for code in rnd.FONTS:
+    font = TTFont(os.path.join(RES, "Fonts", "RoundFont-%s.ttf" % code))
+    glyphs, cmap, em = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
+    line_mid = (font["hhea"].ascent + font["hhea"].descent) / 2
+    for kind, chars in (("Letter", "SABC"), ("Dash", "-")):
+        want = stamp[kind + code.capitalize()]
+        for ch in chars:
+            pen = BoundsPen(glyphs)
+            glyphs[cmap[ord(ch)]].draw(pen)
+            real = ((pen.bounds[1] + pen.bounds[3]) / 2 - line_mid) / em
+            if abs(real - want) > 0.0125:  # 글자 크기 40에서 반 칸
+                stamp_bad = True
+                print("등급 도장 %s '%s': 표 %.4f, 글꼴 %.4f (RankStampRules.cs를 고쳐 주세요)" % (code, ch, want, real))
+sys.exit(1 if (missing or title_missing or round_missing or stamp_bad) else 0)

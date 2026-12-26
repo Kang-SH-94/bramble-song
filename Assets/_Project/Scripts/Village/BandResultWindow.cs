@@ -95,7 +95,7 @@ namespace BrambleSong.Village
             shownScore = -1;
             stats[0] = new Stat { Icon = TameResultRules.IconPerfect, Label = Hud.Text("band.judge.perfect", "완벽"), Target = ses.Perfect, Shown = -1, Color = UiSkin.Accent };
             stats[1] = new Stat { Icon = TameResultRules.IconGood, Label = Hud.Text("band.judge.good", "좋아요"), Target = ses.Good, Shown = -1, Color = UiSkin.Good };
-            stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Miss + ses.HoldBroken, Shown = -1, Color = UiSkin.Dim };
+            stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Fails, Shown = -1, Color = UiSkin.Dim };
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
             timingTitle = Hud.Text("band.result.timing_title", "박자");
@@ -207,8 +207,7 @@ namespace BrambleSong.Village
                 ResultFx.Disk(new Rect(mc.x - r + 2 * s, mc.y - r + 2 * s, 2 * r - 4 * s, 2 * r - 4 * s), StampFill);
                 ResultFx.Disk(new Rect(mc.x - r + 5 * s, mc.y - r + 5 * s, 2 * r - 10 * s, 2 * r - 10 * s), col);
                 ResultFx.Disk(new Rect(mc.x - r + 7 * s, mc.y - r + 7 * s, 2 * r - 14 * s, 2 * r - 14 * s), StampFill);
-                int size = rankText.Length >= 3 ? 22 : rankText.Length == 2 ? 30 : 40; // SSS도 도장 안에 들어가게
-                UiSkin.OutlinedLabel(new Rect(mc.x - r, mc.y - r - 2 * s, 2 * r, 2 * r), rankText, ResultFx.RoundStyle(size, TextAnchor.MiddleCenter, true), col, s * 0.5f);
+                ResultFx.StampLetter(mc, r, rankText, col, s);
                 double since = t - BandResultRules.RankAt;
                 if (since < 0.6)
                     for (int a = 0; a < 8; a++)

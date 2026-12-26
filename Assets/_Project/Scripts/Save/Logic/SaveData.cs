@@ -347,8 +347,11 @@ namespace BrambleSong.Logic
         public int BandKeyPick;
         /// <summary>공연 노트가 내려오는 속도(%, BandNoteSpeed.Steps). 노래 빠르기와는 상관없다. 덧붙임 칸(옛 저장은 보통 100).</summary>
         public int BandNoteSpeed = BrambleSong.Logic.BandNoteSpeed.Normal;
-        /// <summary>긴 곡을 끝까지 치기로 골랐으면 true. 처음과 옛 저장은 짧게(BandShortSongs). 짧은 버전이 없는 곡에는 상관없다. 덧붙임 칸.</summary>
-        public bool BandFullSongs;
+        /// <summary>
+        /// 긴 곡을 짧게(BandShortSongs) 치기로 골랐으면 true. 처음은 전체. 짧은 버전이 없는 곡에는 상관없다. 덧붙임 칸.
+        /// 예전 칸 BandFullSongs(처음 값 짧게)는 읽지 않는다: 거기 적힌 "짧게"는 고른 것인지 처음 값 그대로인지 알 수 없다.
+        /// </summary>
+        public bool BandShortPick;
         /// <summary>마지막으로 켠 챌린지 수식어(BandModifier 비트).</summary>
         public int BandModifierPick;
         /// <summary>이번 주 공연 의뢰(BandWeeklyRules). 처음 무대 창을 열 때 정해진다. null이면 아직 없음.</summary>

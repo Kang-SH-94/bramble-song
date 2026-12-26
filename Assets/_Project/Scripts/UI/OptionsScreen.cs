@@ -32,6 +32,9 @@ namespace BrambleSong.UI
         private List<OptionItem> Items { get { return tabs[tab]; } }
         private SettingsData Data { get { return GameSettings.Data; } }
 
+        /// <summary>공연 중에 열 때: 공연 탭부터 보여 준다.</summary>
+        public static OptionsScreen ForConcert() { return new OptionsScreen { tab = TabConcert }; }
+
         public OptionsScreen()
         {
             BuildResolutions();

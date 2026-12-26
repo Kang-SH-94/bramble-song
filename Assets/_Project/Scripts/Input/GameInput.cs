@@ -381,17 +381,24 @@ namespace BrambleSong.Controls
         private static RebindSlot SwapIfConflict(RebindSlot changed, string oldPath)
         {
             var paths = new List<string>(RebindSlots.Count);
+            var uses = new List<KeyUse>(RebindSlots.Count);
             int changedIndex = -1;
             for (int i = 0; i < RebindSlots.Count; i++)
             {
                 paths.Add(RebindSlots[i].EffectivePath);
+                uses.Add(UseOf(RebindSlots[i].Action));
                 if (RebindSlots[i] == changed) changedIndex = i;
             }
-            int other = KeyNames.FindConflict(paths, changedIndex, changed.EffectivePath);
+            int other = KeyNames.FindConflict(paths, uses, changedIndex, changed.EffectivePath);
             if (other < 0) return null;
             var slot = RebindSlots[other];
             slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath);
             return slot;
+        }
+
+        private static KeyUse UseOf(InputAction action)
+        {
+            return action == Move ? KeyUse.Walk : Array.IndexOf(Rhythm, action) >= 0 ? KeyUse.Notes : KeyUse.Other;
         }
 
         private static void FinishRebind()
