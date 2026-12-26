@@ -1124,7 +1124,10 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 if (StoryJournalRules.Enabled) Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.title", "이야기 수첩"), ClickAction.Journal);
-                VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
+                // 출구 표지("서식지 지도")나 길 안내 화살표가 떠 있으면 같은 자리라 겹친다. 하나만 보인다(VillageExitSignRules).
+                bool signShown = !root.Day.IsOver && VillageExitMarker.Visible(root.View, s);
+                if (VillageExitSignRules.TextVisible(signShown, GuideTarget(root) != VillageGuideTarget.None))
+                    VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, UiSkin.TextOnDark);
             }
 
@@ -1154,11 +1157,16 @@ namespace BrambleSong.Village
             }
         }
 
+        private VillageGuideTarget GuideTarget(GameRoot root)
+        {
+            if (!BrambleSong.Guide.Tutorial.Enabled) return VillageGuideTarget.None;
+            return VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+        }
+
         /// <summary>마을로 돌아온 뒤 안내가 가리키는 곳(목장·공방·출구·오두막)을 방향 표시로 보여 준다.</summary>
         private void DrawGuideMarker(GameRoot root, float s)
         {
-            if (!BrambleSong.Guide.Tutorial.Enabled) return;
-            var target = VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            var target = GuideTarget(root);
             if (target == VillageGuideTarget.None) return;
             Vector2 at;
             string label;
