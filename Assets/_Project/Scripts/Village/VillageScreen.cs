@@ -632,6 +632,8 @@ namespace BrambleSong.Village
                 // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
+                // 목장 바로 열기 키는 목장 창만 닫는다. 다른 건물 창이 떠 있을 때 누르면 아무 일도 없다(보던 창을 바꿔치지 않게).
+                if (PlayInput.Ranch && openPanel == panels[(int)VillageSpot.Ranch]) { ClosePanel(); return; }
                 if (PlayInput.Back || PlayInput.Interact) { if (!openPanel.StepBack()) ClosePanel(); return; }
                 if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
@@ -658,6 +660,13 @@ namespace BrambleSong.Village
             if (PlayInput.Map)
             {
                 LeaveForMap(true);
+                return;
+            }
+
+            // 목장 키(기본 G): 목장까지 걷지 않고 창을 바로 연다. 목동은 그 자리에 그대로라 닫으면 하던 일을 잇는다.
+            if (PlayInput.Ranch && RanchShortcutRules.Enabled)
+            {
+                OpenRanchByKey();
                 return;
             }
 
@@ -711,6 +720,36 @@ namespace BrambleSong.Village
             // 저절로 지도가 뜨고 Esc로 닫는 일이 반복됐다(친구 테스트 12-20, 11번). 지도 키(M)는 그대로 바로 연다.
             atExit = VillageLayout.Exit.Contains(p.x, p.y);
             if (atExit && PlayInput.Interact) LeaveForMap(true);
+        }
+
+        private RanchShortcutResult RanchShortcut()
+        {
+            return RanchShortcutRules.Check(ctx.Save, BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone);
+        }
+
+        private void OpenRanchByKey()
+        {
+            var result = RanchShortcut();
+            if (result == RanchShortcutResult.Open)
+            {
+                bubbleNeighbor = -1;
+                openPanel = panels[(int)VillageSpot.Ranch];
+                openPanel.Open();
+                AudioService.PlaySfx(SoundKeys.Door);
+                return;
+            }
+            AudioService.PlaySfx(SoundKeys.UiError);
+            ToastNow(result == RanchShortcutResult.NotBuilt
+                ? VillageText.Get("village.toast.ranch_not_built", "목장을 먼저 지어요. 오른쪽 다리 건너에 터가 있어요")
+                : VillageText.Get("village.toast.ranch_no_labi", "아직 목장에 라비가 없어요. 먼저 서식지에서 라비를 만나요"));
+        }
+
+        /// <summary>아래 줄 오른쪽 끝의 목장 키 칸. 건물·이웃 곁에서 가운데 [E] 안내로 바뀌어도 늘 같은 자리에 있어 마우스로 바로 누른다.</summary>
+        private void DrawRanchKey(Rect view, float s)
+        {
+            if (RanchShortcut() != RanchShortcutResult.Open) return; // 못 여는 동안에는 칸을 두지 않는다
+            string key = PlayInput.KeyName("Ranch"), label = VillageText.Get("village.key.ranch", "목장");
+            Hud.KeyCap(view.xMax - Hud.KeyCapWidth(key, label) - 10 * s, view.yMax - 28 * s, key, label, ClickAction.Ranch);
         }
 
         // 목동이 출구 길 끝에 서 있는지(아래 안내 "[E] 서식지로 나가기"를 띄운다).
@@ -960,6 +999,14 @@ namespace BrambleSong.Village
             if (currentToast == null) NextToast();
         }
 
+        /// <summary>키를 눌러 막힌 까닭처럼 바로 보여야 하는 알림. 떠 있던 알림은 뒤로 미루고, 같은 키를 여러 번 눌러도 쌓이지 않는다.</summary>
+        private void ToastNow(string text)
+        {
+            if (currentToast != null && currentToast != text) toasts.Enqueue(currentToast);
+            currentToast = text;
+            toastLeft = toastSeconds;
+        }
+
         private void NextToast()
         {
             currentToast = toasts.Count > 0 ? toasts.Dequeue() : null;
@@ -1061,6 +1108,7 @@ namespace BrambleSong.Village
                 {
                     // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 그 뒤 아침 소식 창(MorningReportWindow)을 띄운다.
                     cabinPanel.SleepStarted = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     if (cabinPanel.LastReport != null) morning.Open(cabinPanel.LastReport, ctx.Save);
                     else for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
@@ -1085,6 +1133,7 @@ namespace BrambleSong.Village
                 {
                     // 오두막의 "도감 보기": 오두막 창을 닫고 도감 창을 연다(두 창을 겹쳐 그리지 않는다).
                     cabinPanel.DexRequested = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     DexPanel.Open();
                 }
@@ -1124,12 +1173,16 @@ namespace BrambleSong.Village
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
                 x = Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("habitat.key.map", "지도"), ClickAction.Map);
                 if (StoryJournalRules.Enabled) Hud.KeyCap(x, y, PlayInput.KeyName("Journal"), Hud.Text("journal.title", "이야기 수첩"), ClickAction.Journal);
-                VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
+                // 출구 표지("서식지 지도")나 길 안내 화살표가 떠 있으면 같은 자리라 겹친다. 하나만 보인다(VillageExitSignRules).
+                bool signShown = !root.Day.IsOver && VillageExitMarker.Visible(root.View, s);
+                if (VillageExitSignRules.TextVisible(signShown, GuideTarget(root) != VillageGuideTarget.None))
+                    VillageGui.Label(new Rect(view.x + view.width / 2 - 140 * s, view.yMax - 50 * s, 280 * s, 16 * s),
                     VillageText.Get("village.help.exit", "아래쪽 길 끝에서 서식지로 나가요"), 10, TextAnchor.MiddleCenter, false, UiSkin.TextOnDark);
             }
 
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             bool windowOpen = openPanel != null || DexPanel.IsOpen || morning.IsOpen; // 창이 떠 있으면 세계 위 이름표·말풍선이 창을 덮지 않게 쉰다
+            if (!windowOpen) DrawRanchKey(view, s);
             if (!windowOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
             if (!windowOpen)
             {
@@ -1154,11 +1207,16 @@ namespace BrambleSong.Village
             }
         }
 
+        private VillageGuideTarget GuideTarget(GameRoot root)
+        {
+            if (!BrambleSong.Guide.Tutorial.Enabled) return VillageGuideTarget.None;
+            return VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+        }
+
         /// <summary>마을로 돌아온 뒤 안내가 가리키는 곳(목장·공방·출구·오두막)을 방향 표시로 보여 준다.</summary>
         private void DrawGuideMarker(GameRoot root, float s)
         {
-            if (!BrambleSong.Guide.Tutorial.Enabled) return;
-            var target = VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            var target = GuideTarget(root);
             if (target == VillageGuideTarget.None) return;
             Vector2 at;
             string label;
@@ -1193,7 +1251,7 @@ namespace BrambleSong.Village
         private void DrawHud(Rect view, float s)
         {
             // 날짜·멜·재료를 아이콘 칸으로 나눠 그린다 (VillageTopBar 한곳).
-            var bar = topBar.Draw(view, s, ctx.Save);
+            var bar = topBar.Draw(view, s, ctx.Save, SkySlot);
             // 목동 레벨 칸: 위 줄은 재료 칸으로 화면 너비 대부분을 쓰므로 그 바로 아래 왼쪽에 둔다.
             var lv = ShepherdLevelHud.Draw(bar.x, bar.yMax + 4 * s, s, ctx.Save);
             // 다음 목표 한 줄: 목동 레벨 칸 바로 아래(할 일을 몰라 헤맨 소감, 12-20). 건물 창이 열려 있으면 창이 가리므로 숨긴다.

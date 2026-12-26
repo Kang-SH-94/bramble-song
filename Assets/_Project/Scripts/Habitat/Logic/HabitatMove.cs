@@ -1,7 +1,5 @@
-// 역할: 서식지에서 목동 발밑 상자가 막힌 칸에 닿는지 보고(Blocked), 한 프레임 걸음을 옮긴다(Step). 모서리에 스치면 옆으로 비켜 지나간다.
+// 역할: 서식지에서 목동 발밑 상자가 막힌 칸에 닿는지 보고(Blocked), 한 프레임 걸음을 옮긴다(Step). 미끄러지기·모퉁이 비키기는 마을과 같은 규칙(CornerSlide)이다.
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). HabitatController.MovePlayer·Blocked가 부르고, 좁은 틈 검사(HabitatRoominess)도 같은 상자를 쓴다.
-// 왜: 가로·세로를 따로 막기만 하면 곧은 벽은 따라 미끄러지지만, 나무 한 칸·바위·길 모서리에 몸 끝만 걸려도 그 자리에 딱 멈췄다
-//     (마을 다리 끼임과 같은 문제, 사용자 지적 12-19). 막힌 방향 옆으로 조금만 비키면 지나갈 수 있으면 걷는 속도만큼 비켜 준다.
 namespace BrambleSong.Logic
 {
     public static class HabitatMove
@@ -9,10 +7,15 @@ namespace BrambleSong.Logic
         /// <summary>발밑 상자 반폭(타일). 상자는 발밑(y)에서 위로 같은 높이만큼.</summary>
         public const float PlayerRadius = 0.3f;
 
-        /// <summary>막혔을 때 옆으로 비켜 볼 최대 거리(타일). 한 칸짜리 나무·바위 모서리를 돌아 나갈 만큼.</summary>
-        public const float CornerNudge = 0.45f;
+        /// <summary>모퉁이에서 옆으로 비켜 줄 최대 거리(타일). 몸 폭만큼: 몸 가운데가 벽 끝에서 몸 반쯤 안쪽이어도 돌아 나간다(마을과 같은 기준).</summary>
+        public const float CornerNudge = PlayerRadius * 2f;
 
-        private const float NudgeProbe = 0.05f;
+        // 서식지 막힘 표를 CornerSlide에 넘기는 작은 묶음.
+        private struct Block : IWalkBlock
+        {
+            public HabitatLayout Layout;
+            public bool Blocked(float x, float y) { return HabitatMove.Blocked(Layout, x, y); }
+        }
 
         /// <summary>반폭 half, 발밑에서 아래 down·위 up만큼 뻗은 상자가 막힌 칸이나 지도 끝에 닿으면 true.</summary>
         public static bool BoxBlocked(HabitatLayout layout, float px, float py, float half, float down, float up)
@@ -34,7 +37,7 @@ namespace BrambleSong.Logic
             return BoxBlocked(layout, px, py, PlayerRadius, 0f, PlayerRadius);
         }
 
-        /// <summary>(x, y)에서 (dx, dy)만큼 걸어 본다. 벽은 따라 미끄러지고, 주로 한 방향으로 걷다 막히면 옆으로 비켜 모서리를 돈다.</summary>
+        /// <summary>(x, y)에서 (dx, dy)만큼 걸어 본다. 벽은 따라 미끄러지고, 모퉁이에 걸리면 옆으로 비켜 돈다.</summary>
         public static void Step(HabitatLayout layout, ref float x, ref float y, float dx, float dy)
         {
             // 이미 막힌 자리에 서 있으면(도착 자리가 잠긴 길 바위·나무와 겹침 등) 어느 쪽도 "안 막힘"이 아니라 영영 못 움직였다
@@ -46,17 +49,8 @@ namespace BrambleSong.Logic
                 if (ny > 0.5f && ny < HabitatCatalog.Height - 1 - PlayerRadius * 2) y = ny;
                 return;
             }
-            float ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
-            if (ax > 0f)
-            {
-                if (!Blocked(layout, x + dx, y)) x += dx;
-                else if (ay < ax * 0.5f) y += Sidestep(layout, x, y, dx, true, ax);
-            }
-            if (ay > 0f)
-            {
-                if (!Blocked(layout, x, y + dy)) y += dy;
-                else if (ax < ay * 0.5f) x += Sidestep(layout, x, y, dy, false, ay);
-            }
+            var world = new Block { Layout = layout };
+            CornerSlide.Step(ref world, ref x, ref y, dx, dy, CornerNudge);
         }
 
         /// <summary>
@@ -82,28 +76,6 @@ namespace BrambleSong.Logic
                     }
                 if (best < float.MaxValue) { x = bx; y = by; return; }
             }
-        }
-
-        /// <summary>앞이 막혔을 때 옆으로 비킬 거리. 가까운 쪽부터 찾고, 양쪽이 같이 트이면(정면) 비키지 않는다.</summary>
-        private static float Sidestep(HabitatLayout layout, float x, float y, float move, bool alongX, float speed)
-        {
-            for (float o = NudgeProbe; o <= CornerNudge + 0.0001f; o += NudgeProbe)
-            {
-                bool plus = alongX ? !Blocked(layout, x + move, y + o) && !Blocked(layout, x, y + o)
-                                   : !Blocked(layout, x + o, y + move) && !Blocked(layout, x + o, y);
-                bool minus = alongX ? !Blocked(layout, x + move, y - o) && !Blocked(layout, x, y - o)
-                                    : !Blocked(layout, x - o, y + move) && !Blocked(layout, x - o, y);
-                if (plus == minus)
-                {
-                    if (plus) return 0f;
-                    continue;
-                }
-                float shift = speed < o ? speed : o;
-                if (!plus) shift = -shift;
-                bool free = alongX ? !Blocked(layout, x, y + shift) : !Blocked(layout, x + shift, y);
-                return free ? shift : 0f;
-            }
-            return 0f;
         }
     }
 }

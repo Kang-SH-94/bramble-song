@@ -1,0 +1,135 @@
+// 역할: 오두막 첫 화면(화면 전체). 큰 달 안에 날짜와 "자고 내일로", 왼쪽에 지금 옷을 입은 목동 일러스트, 아래에 옷장·상점·라비 도감 단추.
+// 붙이는 곳: 없음 (일반 C# 클래스). CabinPanel이 글을 채우고 그린다. 배치는 CabinRoomLayout.
+// 왜: 창이 거의 비어 있고 자는 단추가 도감 단추와 나란히 작게 있어, 자는 곳이라는 느낌이 없었다(사용자 지적).
+using BrambleSong.Art;
+using BrambleSong.Logic;
+using BrambleSong.UI;
+using UnityEngine;
+
+namespace BrambleSong.Village
+{
+    public enum CabinRoomAction { None = 0, Sleep = 1, Wardrobe = 2, Shop = 3, Dex = 4, Leave = 5 }
+
+    public sealed class CabinRoomView
+    {
+        public const string BackPath = "Cabin/moon";
+        private const string EggIcon = "Cabin/icon_egg";
+
+        // 글은 CabinPanel이 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
+        public string DayText, LeftText, SleepText, ArmedText, NoteText, AfterText, ProduceText, ProduceIcon, EggsText, WardrobeText, ShopText, DexText, LeaveText;
+
+        private CabinRoomLayout layout;
+        private int layoutW, layoutH;
+
+        public CabinRoomAction Draw(SaveData save, bool armed, bool wardrobe)
+        {
+            int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
+            if (layout == null || layoutW != w || layoutH != h) layout = CabinRoomLayout.For(layoutW = w, layoutH = h);
+            var l = layout;
+            DrawBack(l.Back, 1f);
+            DrawStand(l, save);
+
+            GladeGui.Big(l.Day, DayText, 44, UiSkin.MoonInk, TextAnchor.MiddleCenter);
+            GladeGui.Big(l.Left, LeftText, 16, UiSkin.MoonInk, TextAnchor.MiddleCenter);
+
+            if (armed) ResultFx.Glow(MenuDraw.ToScreen(new UiRect(l.Sleep.X - 50, l.Sleep.Y - 40, l.Sleep.W + 100, l.Sleep.H + 80)), UiSkin.RoleGold, 1.6f);
+            IconButton(l.Sleep, armed ? ArmedText : SleepText, armed ? null : "Cabin/icon_moon", 24, UiPart.ButtonGo, 22);
+            if (armed && NoteText != null) GladeGui.WrappedNote(l.Note.X, l.Note.Y, l.Note.W, NoteText, 0);
+
+            DrawPaper(l.Paper);
+            if (wardrobe) IconButton(l.Wardrobe, WardrobeText, "Cabin/icon_wardrobe", 18, UiPart.Button, 16);
+            IconButton(l.Shop, ShopText, "Cabin/icon_shop", 18, UiPart.Button, 16);
+            IconButton(l.Dex, DexText, "Cabin/icon_dex", 18, UiPart.Button, 16);
+            bool leave = BackKey(w, h, LeaveText);
+
+            if (Pressed(l.Sleep)) return CabinRoomAction.Sleep;
+            if (wardrobe && Pressed(l.Wardrobe)) return CabinRoomAction.Wardrobe;
+            if (Pressed(l.Shop)) return CabinRoomAction.Shop;
+            if (Pressed(l.Dex)) return CabinRoomAction.Dex;
+            return leave ? CabinRoomAction.Leave : CabinRoomAction.None;
+        }
+
+        // ---------- 상점 화면과 같이 쓰는 그리기 ----------
+
+        /// <summary>달밤 배경. 그림을 읽는 첫 프레임에는 밤하늘 색만 깐다(마을이 비쳐 번쩍이지 않게).</summary>
+        internal static void DrawBack(UiRect at, float bright)
+        {
+            MenuDraw.Backdrop(UiSkin.MoonSky);
+            HudZones.NewLayer(); // 배경 위는 새 겹이라 아래 깔린 마을 화면과 겹침을 따지지 않는다
+            PictureCache.DrawCover(MenuDraw.ToScreen(at), PictureCache.Get(BackPath), new Color(bright, bright, bright, 1f));
+        }
+
+        /// <summary>오른쪽 아래 "Esc 나가기" 쪽지. 눌러도 된다.</summary>
+        internal static bool BackKey(int w, int h, string text)
+        {
+            int kw = GladeGui.KeyWidth("Esc", text), x = w - 20 - kw, y = h - 27;
+            GladeGui.Key(x, y, "Esc", text);
+            return Pressed(new UiRect(x, y - 3, kw - 7, MenuLayout.FooterHeight + 6));
+        }
+
+        /// <summary>나무(또는 주홍·잠김) 판 단추: 그림 + 둥근 글. 글이 길면(다른 언어) 글씨를 줄인다.</summary>
+        internal static void IconButton(UiRect r, string label, string icon, int iconSize, UiPart look, int size)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var sr = MenuDraw.ToScreen(r);
+            float s = MenuDraw.Scale;
+            HudZones.Mark(sr);
+            bool locked = look == UiPart.ButtonLock;
+            if (look == UiPart.Button && sr.Contains(Event.current.mousePosition)) look = UiPart.ButtonHover;
+            if (!UiSkin.Plank(sr, s, look)) StageGui.Card(sr, locked ? UiSkin.RoleLock : look == UiPart.ButtonGo ? UiSkin.RoleGo : UiSkin.Wood, UiSkin.WoodDark);
+            if (look == UiPart.ButtonGo && sr.Contains(Event.current.mousePosition)) MenuDraw.Fill(new UiRect(r.X + 5, r.Y + 5, r.W - 10, r.H - 11), Glow);
+            float lead = icon != null ? (iconSize + 7) * s : 0;
+            var st = GladeGui.Round(label, size, TextAnchor.MiddleLeft);
+            while (size > 10 && Hud.TextWidth(label, st) > sr.width - lead - 30 * s) st = GladeGui.Round(label, --size, TextAnchor.MiddleLeft);
+            float tw = Hud.TextWidth(label, st), x = sr.center.x - (tw + lead) / 2, cy = sr.center.y - s;
+            if (icon != null)
+            {
+                var ir = new Rect(x, cy - iconSize * s / 2, iconSize * s, iconSize * s);
+                if (icon == VillageGui.CoinIcon) VillageGui.Icon(ir, icon);
+                else PictureCache.DrawFit(ir, PictureCache.Get(icon), Color.white);
+            }
+            UiSkin.Label(new Rect(x + lead, sr.y - s, tw + 4 * s, sr.height), label, st, locked ? UiSkin.RoleLockText : UiSkin.TextOnDark);
+        }
+
+        internal static bool Pressed(UiRect r) { return GUI.Button(MenuDraw.ToScreen(r), GUIContent.none, GUIStyle.none); }
+
+        private static readonly Color Glow = new Color(1f, 1f, 1f, 0.12f);
+        private static readonly Color NightTint = new Color(0.88f, 0.9f, 0.98f, 1f); // 달빛 아래라 조금 어둡고 푸르게
+
+        // ---------- 이 화면만의 그리기 ----------
+
+        private static void DrawStand(CabinRoomLayout l, SaveData save)
+        {
+            bool setsOn = OutfitSetRules.Enabled && NewArtRules.ShepherdEnabled;
+            var tex = OutfitIllust.Get(ShepherdArt.Base == ShepherdLookRules.FemaleBase, setsOn ? (int)OutfitSetRules.Worn(save) : 0);
+            if (tex == null || Event.current.type != EventType.Repaint) return;
+            float s = MenuDraw.Scale;
+            var foot = MenuDraw.ToScreen(new UiRect(l.StandX, l.StandFoot, 1, 1));
+            float hh = l.StandH * s, ww = hh * tex.width / tex.height;
+            UiSkin.FootShadow(new Vector2(foot.x, foot.y - 3 * s), l.StandH * 0.3f * s);
+            var old = GUI.color;
+            GUI.color = NightTint;
+            GUI.DrawTexture(new Rect(Mathf.Round(foot.x - ww / 2), Mathf.Round(foot.y - hh), Mathf.Round(ww), Mathf.Round(hh)), tex);
+            GUI.color = old;
+        }
+
+        // "자고 나면": 자면 무엇이 좋은지. 알이 없으면 한 줄만이라 종이도 줄인다.
+        private void DrawPaper(UiRect r)
+        {
+            if (EggsText == null) r = new UiRect(r.X, r.Y, r.W, r.H - 24);
+            GladeGui.Paper(r, false);
+            HudZones.Mark(MenuDraw.ToScreen(r));
+            GladeGui.Head(r.X + 14, r.Y + 12, r.W - 28, AfterText);
+            Line(new UiRect(r.X + 14, r.Y + 38, r.W - 28, 18), ProduceIcon, ProduceText);
+            if (EggsText != null) Line(new UiRect(r.X + 14, r.Y + 62, r.W - 28, 18), EggIcon, EggsText);
+        }
+
+        private static void Line(UiRect r, string icon, string text)
+        {
+            var at = MenuDraw.ToScreen(new UiRect(r.X, r.Y, 18, 18));
+            if (icon == EggIcon) PictureCache.DrawFit(at, PictureCache.Get(icon), Color.white);
+            else VillageGui.Icon(at, icon);
+            GladeGui.Fit(new UiRect(r.X + 24, r.Y, r.W - 24, r.H), text, UiSkin.Text, TextAnchor.MiddleLeft);
+        }
+    }
+}

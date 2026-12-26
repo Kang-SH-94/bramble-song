@@ -31,11 +31,22 @@ namespace BrambleSong.Village
             measuredWidth = 0;
         }
 
+        private static Vector2 AnchorOf(LowResView view)
+        {
+            var exit = VillageLayout.Exit;
+            return view.WorldToGui(new Vector3(exit.CenterX, exit.YMax + TilesAboveExit, 0));
+        }
+
+        /// <summary>표지가 아래 키 안내 줄에 걸리지 않고 온전히 보이는지. 아니면 표지를 쉬고 화면 아래 글로 알린다.</summary>
+        public static bool Visible(LowResView view, float s)
+        {
+            return view != null && VillageExitSignRules.SignVisible(AnchorOf(view).y, view.ScreenRect.yMax, s);
+        }
+
         public static void Draw(LowResView view, float s, string text)
         {
-            if (Event.current.type != EventType.Repaint || view == null || string.IsNullOrEmpty(text)) return;
-            var exit = VillageLayout.Exit;
-            Vector2 anchor = view.WorldToGui(new Vector3(exit.CenterX, exit.YMax + TilesAboveExit, 0));
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text) || !Visible(view, s)) return;
+            Vector2 anchor = AnchorOf(view);
             var st = Hud.Style(11, TextAnchor.MiddleCenter, true);
             // 글 너비는 글이나 배율이 바뀔 때만 잰다 (OnGUI는 매 프레임 돌아서 새 GUIContent를 만들지 않으려고).
             if (!ReferenceEquals(measuredText, text) || measuredScale != s)

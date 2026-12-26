@@ -138,7 +138,10 @@ namespace BrambleSong.UI
         {
             float s = MenuDraw.Scale;
             int tw = w - 20 - left;
-            int h = Mathf.CeilToInt(Hud.TextHeight(text, MenuDraw.Style(1, TextAnchor.UpperCenter), tw * s) / s);
+            var st = MenuDraw.Style(1, TextAnchor.UpperCenter);
+            st.wordWrap = true; // 꺼진 채 재면 늘 한 줄 높이가 나와 둘째 줄부터 종이 밖으로 나간다
+            int h = Mathf.CeilToInt(Hud.TextHeight(text, st, tw * s) / s);
+            st.wordWrap = false;
             var r = new UiRect(x, y, w, h + 12);
             Paper(r, false);
             TwoLines(new UiRect(x + 10 + left, y + 6, tw, h + 2), text, UiSkin.Text);

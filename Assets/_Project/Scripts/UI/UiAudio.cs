@@ -18,6 +18,7 @@ namespace BrambleSong.UI
         Open = 5,     // 일시정지 메뉴 열기
         Arm = 6,      // "한 번 더 누르면 확정" 첫 누름
         TutorialStep = 7, // 튜토리얼 단계 넘어감
+        Saved = 8,    // 직접 저장 칸에 저장됨 (고르기 소리와 구분되게)
     }
 
     /// <summary>배경음 자리.</summary>
