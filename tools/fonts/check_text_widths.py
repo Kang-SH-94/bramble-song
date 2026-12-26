@@ -160,7 +160,7 @@ RULES = [
     ("village.reason.", 464),  # 이유 글은 온 줄(부화장 짝 카드가 가장 좁다: 592 - 128)
     # 오두막 옷장 탭(Village/Panels/WardrobeSection.cs): 내용 592 - 여백 12, 큰 모습 176, 색 칸 = (396 - 20) / 5 = 75 - 여백 7. 의상 칸 = 192, 상태 62.
     ("wardrobe.color.", 68), ("wardrobe.wearing", 62), ("wardrobe.owned", 62), ("wardrobe.part.", 380),
-    ("wardrobe.threads", 120), ("wardrobe.hint", 420), ("wardrobe.buy", 160 - 8 - 14), ("wardrobe.msg.pick", 570), ("wardrobe.msg.set", 570), ("wardrobe.set.", 192 - 74), ("wardrobe.msg.", 306), ("wardrobe.cart", 570), ("wardrobe.reset", 96 - 8),
+    ("wardrobe.threads", 120), ("wardrobe.hint", 420), ("wardrobe.buy", 160 - 8 - 14), ("wardrobe.msg.pick", 570), ("wardrobe.lock.", 304), ("wardrobe.set.", 192 - 74), ("wardrobe.msg.", 306), ("wardrobe.cart", 570), ("wardrobe.reset", 96 - 8),
     ("wardrobe.caption.", 160 - 16), ("wardrobe.toast.", 580),
     ("village.cabin.sleep_confirm", 580), ("village.cabin.sleep", 580), ("village.cabin.dex", 580),
     ("village.cabin.", 576),

@@ -46,10 +46,6 @@ namespace BrambleSong.Tests
             Assert.IsFalse(t.PickSet(s, Star), "사기 전에는 저장이 안 바뀐다");
             Assert.AreEqual(OutfitSet.StarStage, t.ShownSet(s));
             Assert.AreEqual(OutfitSetRules.Price, t.Cost(s), "같이 못 입는 색 값은 받지 않는다");
-            t.Pick(s, OutfitPart.Hat, 3);
-            Assert.AreEqual(OutfitSet.None, t.ShownSet(s));
-            Assert.AreEqual(WardrobeRules.Price, t.Cost(s));
-            t.PickSet(s, Star);
             t.PickSet(s, Star);
             Assert.AreEqual(0, t.Count(s), "다시 누르면 벗는다");
             t.PickSet(s, Star);
@@ -59,21 +55,24 @@ namespace BrambleSong.Tests
             Assert.AreEqual(0, t.Count(s));
         }
 
+        // 별빛 무대를 고른 뒤 색을 누르면 의상이 벗겨지고 원래 옷으로 돌아가던 버그(12-26 사용자 지적).
         [Test]
-        public void PickingAColorTakesTheSetOff()
+        public void PickingAColorDoesNotTakeTheSetOff()
         {
             var s = new SaveData { Threads = 50, OutfitHat = 3 };
             s.OwnedOutfits.Add(WardrobeRules.Code(OutfitPart.Hat, 3));
-            OutfitSetRules.Buy(s, Star);
             var t = new WardrobeTryOn();
-            Assert.IsTrue(t.Pick(s, OutfitPart.Hat, 3), "이미 고른 색이어도 의상을 벗으니 저장이 바뀐다");
-            Assert.AreEqual(OutfitSet.None, OutfitSetRules.Worn(s));
-            Assert.AreEqual(3, WardrobeRules.Worn(s, OutfitPart.Hat), "의상을 입어도 고른 색은 남는다");
-            Assert.IsTrue(t.PickSet(s, Star));
+            t.PickSet(s, Star);
+            foreach (int color in new[] { 0, 1, 3 }) Assert.IsFalse(t.Pick(s, OutfitPart.Hat, color));
+            Assert.AreEqual(OutfitSet.StarStage, t.ShownSet(s), "입어 보는 동안");
+            Assert.AreEqual(OutfitSetRules.Price, t.BuyAll(s));
+            foreach (int color in new[] { 0, 1, 3 }) Assert.IsFalse(t.Pick(s, OutfitPart.Hat, color));
+            Assert.AreEqual(OutfitSet.StarStage, OutfitSetRules.Worn(s), "산 뒤");
+            Assert.AreEqual(0, t.Count(s));
+            Assert.IsTrue(t.PickSet(s, 0));
+            Assert.AreEqual(3, WardrobeRules.Worn(s, OutfitPart.Hat), "평상복으로 돌아오면 고른 색이 그대로다");
             t.Pick(s, OutfitPart.Scarf, 1);
-            Assert.AreEqual(OutfitSet.None, t.ShownSet(s), "색을 입어 보는 동안은 평상복으로 보여 준다");
-            Assert.AreEqual(WardrobeRules.Price, t.BuyAll(s));
-            Assert.AreEqual(OutfitSet.None, OutfitSetRules.Worn(s), "산 색이 보여야 한다");
+            Assert.AreEqual(1, t.Shown(s, OutfitPart.Scarf), "평상복에서는 다시 색을 고른다");
         }
 
         [Test]
