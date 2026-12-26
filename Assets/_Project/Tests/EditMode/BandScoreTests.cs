@@ -162,7 +162,7 @@ namespace BrambleSong.Tests
                 var song = BandSongBook.Get(id);
                 Assert.AreEqual(id, song.Id);
                 Assert.AreEqual(BandArranger.TotalSteps(song) / 2.0, sc.Song.LengthBeats, 1e-6, id + ": 공연 길이 = 갈래 길이");
-                // 규칙이 바뀜(사용자 결정): 처음 열린 완성곡은 마을 축제뿐, 나머지는 궁합을 찾으면 열린다(BandSongUnlocksTests).
+                // 규칙이 바뀜(사용자 결정): 처음 열린 완성곡은 마을 축제·첫 무대, 악기 메들리는 악기를 얻으면, 나머지는 궁합을 찾으면 열린다(BandSongUnlocksTests).
                 var open = new SaveData();
                 var combo = BandSongUnlocks.ComboFor(id);
                 if (combo.HasValue) open.FoundCombos.Add((int)combo.Value);
@@ -170,7 +170,9 @@ namespace BrambleSong.Tests
                 if (special != null) open.FoundSpecialCombos.Add(special.Id);
                 bool quest = BandSongUnlocks.NeedsQuest(id); // 폭풍 추격·별보다 크게는 퀘스트로 열린다(12-22)
                 if (quest) open.FoundSpecialCombos.Add(BandSongUnlocks.QuestIdFor(id));
-                Assert.IsTrue(combo.HasValue || special != null || quest || id == BandSongId.Festival, id + ": 마을 축제 말고는 궁합이나 퀘스트로 열린다");
+                var medley = BandInstrumentSongs.ForSong(id);
+                if (medley != null && !open.OwnedInstruments.Contains(medley.Instrument)) open.OwnedInstruments.Add(medley.Instrument);
+                Assert.IsTrue(combo.HasValue || medley != null || special != null || quest || id == BandSongId.Festival || id == BandSongId.FirstStage, id + ": 처음 여는 곡 말고는 궁합이나 퀘스트로 열린다");
                 Assert.IsTrue(BandSongBook.IsUnlocked(open, id), id + ": 궁합을 찾으면 열림");
                 var notes = new List<BandNote>();
                 BandScoreBook.ToNotes(sc, members, notes);

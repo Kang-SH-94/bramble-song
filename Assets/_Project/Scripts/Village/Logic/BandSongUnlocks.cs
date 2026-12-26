@@ -1,8 +1,9 @@
 // 역할: 공연 완성곡이 언제 열리는지 정하는 표와 규칙. 기본 궁합을 처음 찾으면 그 분위기 곡이,
 //       특별 궁합(정해진 라비 2~3종을 함께 세움)을 이루면 그 라비들의 테마곡이 열린다.
+//       악기 메들리는 그 악기를 얻으면 열린다(BandInstrumentSongs).
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). BandSongBook.IsUnlocked·BandRules.Perform이 부른다. EditMode 테스트 BandSongUnlockTests.
 // 왜: 사용자 결정 — 궁합 발견 = 새 곡 열림. 모든 조합에 곡이 있을 필요는 없고, 특정 라비를 모아야 열리는 곡이
-//     라비 수집의 목적이 된다. 처음부터 열린 완성곡은 마을 축제 하나.
+//     라비 수집의 목적이 된다. 처음부터 열린 완성곡은 마을 축제·첫 무대·나무 피리 메들리(처음에 칠 곡이 너무 적다는 소감)와 예전부터 열려 있던 마을 노래.
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
@@ -40,16 +41,13 @@ namespace BrambleSong.Logic
             new BandSpecialCombo { Id = 6, Species = new[] { "fox", "bird" }, Song = BandSongId.DawnRush, NameKey = "band.special.dawn" },
             new BandSpecialCombo { Id = 7, Species = new[] { "butterfly", "bat" }, Song = BandSongId.SkyHigh, NameKey = "band.special.sky" },
             new BandSpecialCombo { Id = 8, Species = new[] { "ladybug", "chameleon" }, Song = BandSongId.NeonFirefly, NameKey = "band.special.neon" },
-            // 9·10은 퀘스트 번호라 건너뛴다. 둘 다 숲속 빈터에서 나무 피리 소리를 좋아하는 라비라, 피리로 불러 만난 뒤 자연스럽게 열린다.
-            new BandSpecialCombo { Id = 11, Species = new[] { "mouse", "owl" }, Song = BandSongId.FluteMedley, NameKey = "band.special.flute" },
+            // 9·10은 퀘스트 번호라 건너뛴다. Id 11(나무 피리 메들리)·13(나무 하프 메들리)은 악기를 얻으면 열리는 곡이 되어 뺐다. 번호는 BandInstrumentSongs가 이어 쓰므로 다시 쓰지 않는다.
             // 밤에만 나오는 별라비와 맑은 아침의 라비가 만나는 때가 새벽이라 새벽별. 나중에 퀘스트로 바꾸면 이 줄을 빼고
             // NeedsQuest·QuestIdFor·OpenAllForTest에 같은 번호 12를 넣는다(그러면 이미 연 저장도 그대로 열려 있다).
             new BandSpecialCombo { Id = 12, Species = new[] { "starcat", "sheep" }, Song = BandSongId.MorningStar, NameKey = "band.special.morningstar" },
-            // 나무 하프 소리를 좋아하고 샘가에서 만나는 둘. 하프를 얻고 처음 부르게 되는 낮은 등급이라 메들리도 일찍 열린다.
-            new BandSpecialCombo { Id = 13, Species = new[] { "snail", "otter" }, Song = BandSongId.HarpMedley, NameKey = "band.special.harp" },
         };
 
-        /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님).</summary>
+        /// <summary>이 곡을 여는 기본 궁합. 없으면 null(궁합으로 열리는 곡이 아님). 곡과 어울림(SongMatch)은 멜만 늘리고 여는 곡이 없다.</summary>
         public static BandCombo? ComboFor(BandSongId song)
         {
             switch (song)
@@ -62,7 +60,6 @@ namespace BrambleSong.Logic
                 case BandSongId.HomeFields: return BandCombo.Hometown;       // 고향 → 고향 들판
                 case BandSongId.RoundSong: return BandCombo.OneVoice;        // 한목소리 → 돌림노래
                 case BandSongId.StarSolo: return BandCombo.StarSolo;         // 금빛 독주 → 별빛 독주
-                case BandSongId.FirstStage: return BandCombo.SongMatch;      // 곡과 어울림 → 첫 무대
                 default: return null;
             }
         }
@@ -102,6 +99,8 @@ namespace BrambleSong.Logic
         {
             // 폭풍 추격은 퀘스트 성공 때 적는 번호로 연다. 예전에 특별 궁합 4번으로 열어 둔 저장도 같은 번호라 그대로 열려 있다.
             if (NeedsQuest(song)) return save.FoundSpecialCombos != null && save.FoundSpecialCombos.Contains(QuestIdFor(song));
+            var medley = BandInstrumentSongs.ForSong(song);
+            if (Enabled && medley != null) return BandInstrumentSongs.IsOpen(save, medley);
             return IsOpenByCombos(save, song, Special);
         }
 
@@ -127,6 +126,8 @@ namespace BrambleSong.Logic
             if (save.FoundSpecialCombos == null) save.FoundSpecialCombos = new List<int>();
             foreach (var sp in Special)
                 if (!save.FoundSpecialCombos.Contains(sp.Id)) save.FoundSpecialCombos.Add(sp.Id);
+            foreach (var medley in BandInstrumentSongs.All) // 악기는 주지 않고 곡만 연다
+                if (!save.FoundSpecialCombos.Contains(medley.OpenId)) save.FoundSpecialCombos.Add(medley.OpenId);
             if (!save.FoundSpecialCombos.Contains(StormQuestRules.SongComboId)) save.FoundSpecialCombos.Add(StormQuestRules.SongComboId);
             if (!save.FoundSpecialCombos.Contains(LouderStarsQuestId)) save.FoundSpecialCombos.Add(LouderStarsQuestId);
             if (!save.FoundSpecialCombos.Contains(UnsentLetterQuestId)) save.FoundSpecialCombos.Add(UnsentLetterQuestId);

@@ -1,5 +1,5 @@
 // 역할: 궁합 발견 = 새 곡 열림 규칙 테스트(BandSongUnlocks).
-// 왜: 사용자 결정 — 처음 열린 완성곡은 마을 축제뿐, 기본 궁합을 처음 찾으면 그 분위기 곡, 특별 궁합(정해진 라비)을 이루면 테마곡이 열린다.
+// 왜: 사용자 결정 — 처음부터 칠 곡 넷(마을 축제·첫 무대·나무 피리 메들리·마을 노래)이 있고, 기본 궁합을 처음 찾으면 그 분위기 곡, 특별 궁합(정해진 라비)을 이루면 테마곡이 열린다.
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using NUnit.Framework;
@@ -9,7 +9,7 @@ namespace BrambleSong.Tests
     public class BandSongUnlocksTests
     {
         [Test]
-        public void OnlyFestivalIsOpenAtStart()
+        public void ComboSongsAreLockedAtStart()
         {
             var s = new SaveData();
             Assert.IsTrue(BandSongBook.IsUnlocked(s, BandSongId.Festival));
@@ -91,7 +91,13 @@ namespace BrambleSong.Tests
                 foreach (var species in sp.Species)
                     Assert.IsTrue(MonsterCatalog.All.ContainsKey(species), sp.NameKey + ": 없는 라비 " + species);
             }
-            Assert.AreEqual(10, BandSongUnlocks.Special.Length); // 8 - 폭풍매 짝(12-22, 폭풍 추격은 퀘스트로 열림) + 나무 피리 메들리 + 새벽별 + 나무 하프 메들리(12-25)
+            Assert.AreEqual(8, BandSongUnlocks.Special.Length); // 악기 메들리 둘은 악기를 얻으면 열려 짝을 뺐다(12-26 사용자). 그 전: 8 - 폭풍매 짝(12-22, 폭풍 추격은 퀘스트로 열림) + 나무 피리 메들리 + 새벽별 + 나무 하프 메들리(12-25)
+            foreach (var medley in BandInstrumentSongs.All)
+            {
+                Assert.IsTrue(ids.Add(medley.OpenId), "악기 메들리 번호 " + medley.OpenId + " 겹침");
+                Assert.IsTrue(songs.Add(medley.Song), medley.Song + ": 여는 길이 둘");
+                Assert.IsNull(BandSongUnlocks.ComboFor(medley.Song), medley.Song + ": 기본 궁합도 이 곡을 연다");
+            }
             Assert.IsFalse(ids.Contains(StormQuestRules.SongComboId), "퀘스트가 이어 쓰는 번호를 특별 궁합이 다시 썼다");
             // 한 종은 특별 궁합 하나에만: 도감·이웃이 "이 라비의 짝"을 하나로 말할 수 있게.
             var seen = new HashSet<string>();
@@ -99,13 +105,46 @@ namespace BrambleSong.Tests
                 foreach (var species in sp.Species) Assert.IsTrue(seen.Add(species), species + "가 특별 궁합 둘에 든다");
         }
 
+        /// <summary>처음에 칠 곡이 너무 적다는 소감: 새 게임도, 하던 저장(곡 표가 비었거나 옛 번호 11이 남음)도 이 곡들은 바로 칠 수 있다.</summary>
         [Test]
-        public void AllScoreSongsButFestivalStartLocked()
+        public void StartingSongsAreOpenInNewAndOldSaves()
+        {
+            var starting = new[] { BandSongId.Festival, BandSongId.FirstStage, BandSongId.FluteMedley, BandSongId.Village };
+            var old = new SaveData { FoundSpecialCombos = null, FoundCombos = null };
+            var older = new SaveData();
+            older.FoundSpecialCombos.Add(11);
+            foreach (var s in new[] { new SaveData(), old, older })
+                foreach (var id in BandSongBook.Order)
+                    if (BandScoreBook.Get(id) != null)
+                        Assert.AreEqual(System.Array.IndexOf(starting, id) >= 0, BandSongBook.IsUnlocked(s, id), id.ToString());
+        }
+
+        /// <summary>악기 메들리는 그 악기를 얻는 순간 열리고 NEW가 붙는다. 이미 하프를 가진 저장과 예전 특별 궁합(13)으로 연 저장도 열려 있다.</summary>
+        [Test]
+        public void GettingAnInstrumentOpensItsMedley()
         {
             var s = new SaveData();
-            foreach (var id in BandSongBook.Order)
-                if (BandScoreBook.Get(id) != null && id != BandSongId.Festival && id != BandSongId.Village) // 마을 노래는 완성곡이 되기 전부터 처음에 열려 있던 곡
-                    Assert.IsFalse(BandSongBook.IsUnlocked(s, id), id + "는 처음엔 잠겨 있다");
+            NewSongRules.Prepare(s);
+            Assert.IsFalse(BandSongBook.IsUnlocked(s, BandSongId.HarpMedley));
+            Assert.AreEqual(BandSongId.HarpMedley, BandInstrumentSongs.SongOpenedBy(s, Instrument.Harp));
+            Assert.IsNull(BandInstrumentSongs.SongOpenedBy(s, Instrument.Drum), "메들리가 없는 악기");
+            Assert.IsNull(BandInstrumentSongs.SongOpenedBy(s, Instrument.Flute), "이미 열린 곡은 다시 알리지 않는다");
+            s.OwnedInstruments.Add(Instrument.Harp);
+            Assert.IsTrue(BandSongBook.IsUnlocked(s, BandSongId.HarpMedley));
+            Assert.IsTrue(NewSongRules.IsNew(s, BandSongId.HarpMedley));
+
+            var old = new SaveData();
+            old.FoundSpecialCombos.Add(13);
+            Assert.IsTrue(BandSongBook.IsUnlocked(old, BandSongId.HarpMedley));
+            Assert.IsNull(BandInstrumentSongs.SongOpenedBy(old, Instrument.Harp));
+        }
+
+        /// <summary>여는 곡이 없는 보너스에 "새 곡이 열려요"를 붙이지 않는다.</summary>
+        [Test]
+        public void SongMatchDoesNotPromiseANewSong()
+        {
+            Assert.IsFalse(StageGuideRules.OpensNewSong(new SaveData(), BandCombo.SongMatch));
+            Assert.IsTrue(StageGuideRules.OpensNewSong(new SaveData(), BandCombo.Duet));
         }
 
         [Test]

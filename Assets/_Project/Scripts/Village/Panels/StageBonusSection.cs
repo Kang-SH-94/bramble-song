@@ -69,7 +69,7 @@ namespace BrambleSong.Village
         {
             var save = ctx.Save;
             why1 = VillageText.Get("band.bonus.why1", "잘 어울리는 라비를 함께 세우면 공연에서 받는 멜이 늘어요.");
-            why2 = VillageText.Get("band.bonus.why2", "보너스를 처음 이루면 새 곡도 열려요.");
+            why2 = VillageText.Get("band.bonus.why2", "처음 이루면 새 곡이 열리는 보너스도 있어요.");
             soundsTitle = VillageText.Format("band.bonus.sounds", "라비가 내는 소리 {0}가지", BandRules.PartCount);
             noneYet = VillageText.Get("band.bonus.none_yet", "아직 없어요");
             canTitle = VillageText.Get("band.bonus.can", "지금 가진 라비로 할 수 있어요");
