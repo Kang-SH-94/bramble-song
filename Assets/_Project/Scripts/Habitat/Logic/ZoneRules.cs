@@ -544,6 +544,8 @@ namespace BrambleSong.Logic
                 taken.AddRange(gateAt);
                 ZoneGatherRules.Place(map, exits, taken, out nodes, out song, out hasSong);
             }
+            // 풀만 있는 좁은 띠는 자리들을 모두 고른 뒤에 연다(기존 자리가 바뀌지 않게).
+            ZoneOpenings.Apply(map, habitat.Id, zone);
             var kinds = GateKindsOf(habitat.Id, zone);
             var gates = new GateSpot[gateAt.Count];
             for (int i = 0; i < gates.Length; i++) gates[i] = new GateSpot(kinds[i % kinds.Length], gateAt[i].X, gateAt[i].Y);
