@@ -372,23 +372,28 @@ level.unlock.slot3	동료 칸 3	Companion slot 3	仲間枠 3	伙伴栏 3
 level.unlock.grade2	악기 다듬기 2단계	Instrument upgrade 2	楽器の仕上げ2段階	乐器改造2阶
 level.unlock.grade3	악기 다듬기 3단계	Instrument upgrade 3	楽器の仕上げ3段階	乐器改造3阶
 level.window.title	목동 레벨	Herder Level	牧人レベル	牧人等级
-level.window.close	닫기	Close	閉じる	关闭
 level.window.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
-level.window.exp	경험치 {0} / {1}	EXP {0} / {1}	経験値 {0} / {1}	经验 {0} / {1}
 level.window.max	최고 레벨이에요	Max level	最高レベルです	已达最高等级
-level.window.to_next	다음 레벨까지 {0}	{0} to next level	次のレベルまで {0}	距下一级 {0}
-level.window.sources	경험치 얻는 곳	Ways to earn EXP	経験値の手に入れ方	获得经验的方法
-level.window.table	레벨별로 열리는 것	Unlocks by level	レベルで開くもの	按等级开放
-level.window.next	다음	Next	次	下一个
+level.window.next_at	다음에 열려요 · Lv {0}	Opens next · Lv {0}	次に開く · Lv {0}	接下来开放 · Lv {0}
+level.window.later_at	나중에 열려요 · Lv {0}	Opens later · Lv {0}	あとで開く · Lv {0}	以后开放 · Lv {0}
+level.window.done_at	열렸어요 · Lv {0}	Open · Lv {0}	開きました · Lv {0}	已开放 · Lv {0}
+level.window.to_level	Lv {0}까지	To Lv {0}	Lv {0}まで	距 Lv {0}
+level.window.income	마을에서 버는 멜	Mel earned in the village	村で稼ぐメル	村里赚的梅尔
+level.window.income_value	레벨마다 +{0}%	+{0}% per level	レベルごとに +{0}%	每级 +{0}%
+level.window.road_end	다음 길은 준비 중	More to come	この先は準備中	前路准备中
+level.window.today	오늘 아직	Still today	今日まだ	今天还没
+level.window.left	{0}개 남음	{0} left	残り{0}件	剩{0}个
+level.window.slot_desc	라비를 한 마리 더 데리고 다녀요	Bring one more Labi with you	ラビをもう一匹連れて歩けます	可以多带一只拉比同行
+level.window.grade_desc	공방에서 악기를 더 좋게 다듬어요	Refine instruments further at the workshop	工房で楽器をさらに仕上げられます	可以在工坊把乐器改造得更好
 level.src.tame	라비 테이밍	Taming a Labi	ラビのテイム	驯服拉比
 level.src.tame_value	+{0}~{1}	+{0}~{1}	+{0}~{1}	+{0}~{1}
-level.src.first	처음 친구가 된 종	First of a species	初めて友達になった種	第一次成为朋友的种类
+level.src.first	처음 친구 된 종	New species	初めての種	第一次交朋友的种类
 level.src.first_value	{0}배	×{0}	{0}倍	{0}倍
-level.src.fierce	사나운 라비 달래기	Calming a fierce Labi	荒ぶるラビをなだめる	安抚凶猛拉比
-level.src.concert	공연 (하루 첫 공연)	Concert (first each day)	公演（1日の最初）	演出（每天第一次）
+level.src.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛拉比
+level.src.concert	하루 첫 공연	First concert today	1日最初の公演	每天首次演出
 level.src.concert_value	+{0}	+{0}	+{0}	+{0}
 level.src.request	마을 의뢰	Village request	村の依頼	村庄委托
-level.src.stone	노래하는 돌의 새 가락	New tune from a singing stone	歌う石の新しい旋律	唱歌的石头的新旋律
+level.src.stone	돌의 새 가락	New stone tune	石の新しい旋律	石头的新旋律
 map.unlock.level	목동 Lv{0}	Herder Lv{0}	牧人 Lv{0}	牧人 Lv{0}
 map.unlock.level_now	지금 Lv{0}	Now Lv{0}	今 Lv{0}	现在 Lv{0}
 village.reason.level	목동 레벨이 더 높아야 해요	Your herder level is too low	牧人レベルが足りません	牧人等级不够
