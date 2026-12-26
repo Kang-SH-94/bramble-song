@@ -29,7 +29,7 @@ namespace BrambleSong
         public static ICalmSoundBackend Backend;
 
         /// <summary>
-        /// 입력 지연 보정(초). 옵션의 "소리 맞춤"(밀리초)을 그대로 쓴다. 양수면 소리가 늦게 들리는 기기:
+        /// 입력 지연 보정(초). 옵션의 "소리 지연 보정"(밀리초)을 그대로 쓴다. 양수면 소리가 늦게 들리는 기기:
         /// 판정 시계를 그만큼 늦추고, 음악은 진짜 소리 시계에 그대로 예약한다.
         /// </summary>
         public static double InputOffsetSeconds { get { return BrambleSong.Settings.GameSettings.AudioOffsetMs / 1000.0 + OutputLatencySeconds; } }

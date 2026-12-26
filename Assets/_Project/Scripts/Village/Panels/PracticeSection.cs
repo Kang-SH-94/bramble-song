@@ -152,7 +152,7 @@ namespace BrambleSong.Village
                 onceLabel = VillageText.Get("band.practice.once", "한 번만");
                 startLabel = VillageText.Get("band.practice.start", "연습 시작");
                 preparingLabel = VillageText.Get("band.style.preparing", "소리 준비 중…");
-                calibLabel = VillageText.Get("band.practice.calib_button", "박자 맞추기");
+                calibLabel = VillageText.Get("band.practice.calib_button", "박자 맞춰 보기");
                 keyPick = VillageText.Get("band.practice.key_pick", "처음·끝 고르기");
                 keyNudge = VillageText.Get("band.practice.key_nudge", "0.1초씩 옮기기");
                 keyListen = VillageText.Get("band.practice.key_listen", "듣기·멈추기");
