@@ -219,8 +219,8 @@ namespace BrambleSong.UI
             GUI.color = before;
         }
 
-        /// <summary>난이도 단추: 고르면 그 난이도 색으로 채우고, 아니면 종이 아래에 색 줄. sub는 작은 둘째 줄(최고 등급).</summary>
-        public static void Difficulty(UiRect r, string label, string sub, int level, bool on)
+        /// <summary>난이도 단추: 고르면 그 난이도 색으로 채우고, 아니면 종이 아래에 색 줄. sub는 작은 둘째 줄(최고 등급). levels를 주면 이름 아래에 악보 단계 숫자를 크게 쓴다.</summary>
+        public static void Difficulty(UiRect r, string label, string sub, int level, bool on, SongLevelGui levels = null, int levelNumber = 0)
         {
             var col = UiSkin.DifficultyPaper[level];
             if (on)
@@ -233,10 +233,23 @@ namespace BrambleSong.UI
                 Chip(r, null, false);
                 MenuDraw.Fill(new UiRect(r.X + 3, r.Bottom - 3, r.W - 6, 3), col);
             }
-            int h = sub != null ? r.H / 2 : r.H;
-            Fit(new UiRect(r.X + 2, r.Y + (sub != null ? 1 : 0), r.W - 4, h), label, UiSkin.Text);
-            if (sub != null) Fit(new UiRect(r.X + 2, r.Y + h - 1, r.W - 4, h - 1), sub, on ? UiSkin.Text : UiSkin.Dim);
+            if (levels == null)
+            {
+                int h = sub != null ? r.H / 2 : r.H;
+                Fit(new UiRect(r.X + 2, r.Y + (sub != null ? 1 : 0), r.W - 4, h), label, UiSkin.Text);
+                if (sub != null) Fit(new UiRect(r.X + 2, r.Y + h - 1, r.W - 4, h - 1), sub, on ? UiSkin.Text : UiSkin.Dim);
+                return;
+            }
+            // 이름, 단계 숫자, (높은 단추면) 최고 등급을 한 줄씩. 등급이 없어도 숫자는 같은 자리·같은 크기다: 단추마다 숫자 크기가 다르면 큰 쪽이 고른 것처럼 튄다
+            Fit(new UiRect(r.X + 2, r.Y + 1, r.W - 4, 16), label, UiSkin.Text);
+            levels.Number(new UiRect(r.X + 2, r.Y + 15, r.W - 4, 16), levelNumber, on);
+            if (r.H < RankedH) return;
+            if (sub != null) Fit(new UiRect(r.X + 2, r.Y + 29, r.W - 4, 16), sub, on ? UiSkin.Text : UiSkin.Dim);
+            else MenuDraw.Fill(new UiRect(r.X + r.W / 2 - 4, r.Y + 37, 8, 1), UiSkin.Line); // 아직 등급 없음
         }
+
+        /// <summary>최고 등급 줄까지 들어가는 난이도 단추 높이.</summary>
+        public const int RankedH = BandTestLayout.RankedChipH;
 
         /// <summary>한 줄 스위치: 왼쪽 글, 오른쪽 둥근 스위치(켜면 초록에 손잡이가 오른쪽).</summary>
         public static void Switch(UiRect r, string label, bool on, bool selected)

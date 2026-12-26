@@ -72,6 +72,8 @@ namespace BrambleSong.Village
         {
             board.HeadSong = VillageText.Get("band.guide.step_song", "곡 고르기");
             board.NumberSong = "1";
+            board.Song = song;
+            board.RefreshLevels();
             board.SongName = StagePanel.SongName(song);
             board.SongTags = SongPickerScreen.TagsOf(song);
             board.SongPicture = SongPickerScreen.PictureOf(song);
@@ -111,7 +113,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < board.DifficultyNames.Length; i++)
             {
                 board.DifficultyNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
-                board.DifficultySubs[i] = StageNotePicks.SubText(save, song, (BandDifficulty)i);
+                board.DifficultySubs[i] = StageNotePicks.ShortSubText(save, song, (BandDifficulty)i);
             }
             keyCount = BandChart.PickedKeys(save.BandKeyPick);
             board.KeyPick = System.Math.Max(0, System.Array.IndexOf(BandChart.KeyPicks, keyCount));
