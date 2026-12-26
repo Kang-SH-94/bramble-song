@@ -159,9 +159,14 @@ namespace BrambleSong.Village
             for (int i = 0; i < bitPictures.Length; i++) bitPictures[i] = PictureCache.Get(BitPaths[i]);
             PictureCache.Get(skin.CrownPath);
             if (!stage) return;
-            PictureCache.Get(scenePath);
-            PictureCache.Get(climaxPath);
-            PictureCache.Get(CrowdPath);
+            // 고른 배경에 쓰는 그림만 읽는다(어두운 바탕이면 큰 그림을 메모리에 올리지 않는다).
+            var backdrop = GameSettings.StageBackdrop;
+            if (backdrop == StageBackdrop.Picture || backdrop == StageBackdrop.DimPicture) PictureCache.Get(scenePath);
+            if (backdrop == StageBackdrop.Picture)
+            {
+                PictureCache.Get(climaxPath);
+                PictureCache.Get(CrowdPath);
+            }
             RefreshMembers(c);
         }
 
@@ -282,6 +287,12 @@ namespace BrambleSong.Village
 
         private void DrawStage(BandConcert c, Rect view, double now, float beat, float pulse, bool fx)
         {
+            var backdrop = GameSettings.StageBackdrop;
+            if (backdrop != StageBackdrop.Picture)
+            {
+                DrawPlainStage(c, view, now, beat, backdrop);
+                return;
+            }
             Hud.Fill(view, UiSkin.StageBack); // 그림을 읽는 첫 몇 프레임
             PictureCache.DrawCover(view, PictureCache.Get(scenePath), Color.white);
             if (fever > 0.01f) PictureCache.DrawCover(view, PictureCache.Get(climaxPath), new Color(1, 1, 1, fever));
@@ -298,6 +309,22 @@ namespace BrambleSong.Village
             DrawMembers(c, view, now, beat, beams);
             DrawCrowd(view, beat, beams, fx);
         }
+
+        private static readonly Color PlainBack = new Color32(17, 16, 26, 255);
+        private static readonly Color PlainGlow = new Color32(70, 66, 110, 255);
+        private const float DimPictureAlpha = 0.22f;
+
+        /// <summary>옵션에서 무대 그림을 끈 배경: 노트에 집중되는 어두운 바탕. 고른 것에 따라 라비나 아주 어두운 그림만 더한다(관객·조명은 없다).</summary>
+        private void DrawPlainStage(BandConcert c, Rect view, double now, float beat, StageBackdrop backdrop)
+        {
+            Hud.Fill(view, PlainBack);
+            RhythmPaint.Glow(cx, top + 620 * u, 1250 * u, PlainGlow, 0.35f); // 새까만 판처럼 보이지 않게 길 둘레만 은은하게
+            if (backdrop == StageBackdrop.DimPicture) PictureCache.DrawCover(view, PictureCache.Get(scenePath), new Color(1, 1, 1, DimPictureAlpha));
+            if (backdrop == StageBackdrop.DarkWithLabi) DrawMembers(c, view, now, beat, BeamColors[(int)scene]);
+        }
+
+        /// <summary>지금 배경에 라비가 나오는지. 안 나오면 라비 이름표도 숨긴다.</summary>
+        private static bool ShowsLabi { get { return GameSettings.StageBackdrop == StageBackdrop.Picture || GameSettings.StageBackdrop == StageBackdrop.DarkWithLabi; } }
 
         private void DrawMembers(BandConcert c, Rect view, double now, float beat, Color[] beams)
         {
@@ -658,7 +685,7 @@ namespace BrambleSong.Village
                 if (SongLyricLine.Showing(c.Lyrics, now)) Plate(box, s);
                 lyricLine.Draw(box, c.Lyrics, now);
             }
-            if (stage && leadText != null)
+            if (stage && leadText != null && ShowsLabi)
             {
                 var small = Hud.Style(12, TextAnchor.MiddleCenter);
                 float w = Hud.TextWidth(leadText, small) + 20 * s;
