@@ -59,8 +59,10 @@ namespace BrambleSong.Village
         public bool WeeklyDone { get; private set; }
         /// <summary>결과 창 소식 줄(보상·레벨 등). 새 곡과 누른 때는 따로 둔다: 섞어 두면 놓치면 안 되는 새 곡이 묻히고, 줄이 길어져 창을 넘친다.</summary>
         public readonly List<string> ResultNotes = new List<string>();
-        /// <summary>새로 열린 곡을 한 줄로 모은 글. 없으면 null. 결과 창이 맨 앞에 금빛으로 보여 준다.</summary>
-        public string NewSongNote { get; private set; }
+        /// <summary>이번 공연으로 새로 열린 곡. 결과 창이 곡 그림 카드로 보여 준다.</summary>
+        public readonly List<BandSongId> NewSongs = new List<BandSongId>();
+        /// <summary>이번 공연으로 오른 노래 기운. 멜(RewardCoins)과 함께 점수 옆에 보여 준다.</summary>
+        public int RewardEnergy { get; private set; }
         /// <summary>누른 때·흔들림과 소리 지연 보정 줄. 결과 창 왼쪽 악단 아래에 따로 보여 준다.</summary>
         public readonly List<string> TimingNotes = new List<string>();
 
@@ -675,7 +677,8 @@ namespace BrambleSong.Village
         {
             ResultNotes.Clear();
             TimingNotes.Clear();
-            NewSongNote = null;
+            NewSongs.Clear();
+            RewardEnergy = 0;
         }
 
         private static string Signed(int ms)
@@ -783,10 +786,7 @@ namespace BrambleSong.Village
                     RewardGiven = true;
                     RewardCoins = coins;
                     // 같은 종류는 한 줄로 모은다: 하나씩 늘어놓으면 한꺼번에 많이 얻은 날 창이 넘친다(공연 결과 창 지적).
-                    var songNames = new List<string>();
-                    foreach (var id in lockedBefore) if (BandSongBook.IsUnlocked(save, id)) songNames.Add(StagePanel.SongName(id));
-                    if (songNames.Count == 1) NewSongNote = VillageText.Format("band.toast.new_song", "새 곡이 열렸어요: {0}", songNames[0]);
-                    else if (songNames.Count > 1) NewSongNote = VillageText.Format("band.result.new_songs", "새 곡 {0}곡이 열렸어요: {1}", songNames.Count, string.Join(", ", songNames.ToArray()));
+                    foreach (var id in lockedBefore) if (BandSongBook.IsUnlocked(save, id)) NewSongs.Add(id);
                     var comboNames = new List<string>();
                     foreach (var c in newCombos) comboNames.Add(StagePanel.ComboName(c));
                     if (comboNames.Count == 1) ResultNotes.Add(VillageText.Format("band.toast.new_combo", "새 합주 보너스를 찾았어요: {0}", comboNames[0]));
@@ -797,10 +797,9 @@ namespace BrambleSong.Village
                         foreach (var sp in BandSongUnlocks.Special)
                             if (sp.Id == save.FoundSpecialCombos[k]) specialNames.Add(VillageText.Get(sp.NameKey, sp.NameKey));
                     if (specialNames.Count > 0) ResultNotes.Add(VillageText.Format("band.toast.new_special", "특별 합주 보너스를 이뤘어요: {0}", string.Join(", ", specialNames.ToArray())));
-                    ResultNotes.Add(VillageText.Format("band.result.coins", "마을 사람들이 +{0}멜을 줬어요", coins));
                     // 목장 일: 공연은 점수에 따라 노래 기운 +3~6, 목장 라비가 바로 그 힘으로 일한다.
-                    int energy = RanchWorkRules.GainEnergy(save, RanchWorkRules.ConcertEnergy(r.Score / (float)BandPlaySession.MaxScore));
-                    if (energy > 0) { RanchWorkRules.Run(save); ResultNotes.Add(VillageText.Format("band.result.energy", "목장 라비들이 힘이 났어요 (노래 기운 +{0})", energy)); }
+                    RewardEnergy = RanchWorkRules.GainEnergy(save, RanchWorkRules.ConcertEnergy(r.Score / (float)BandPlaySession.MaxScore));
+                    if (RewardEnergy > 0) RanchWorkRules.Run(save);
                     if (ups > 0) ResultNotes.Add(VillageText.Format("band.toast.levelup", "라비 {0}마리가 레벨이 올랐어요", ups));
                     // 챌린지를 켜고 S 이상이면 금빛 기운 알을 얻을 수 있다(BandModifiers.GoldenEggChance).
                     GoldenEggSpecies = BandModifiers.RollGoldenEgg(save, Members, Modifiers, r.Rank, new SeededRandom(save.Day * 7349 + r.Score));
