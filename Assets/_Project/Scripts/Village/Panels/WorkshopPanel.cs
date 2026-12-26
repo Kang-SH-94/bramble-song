@@ -322,10 +322,12 @@ namespace BrambleSong.Village
 
         private void Craft(Instrument inst)
         {
+            var newSong = BandInstrumentSongs.SongOpenedBy(Ctx.Save, inst); // 악기를 주기 전에 물어야 "새로" 열린 곡인지 안다
             if (BuildingRules.CraftInstrument(Ctx.Save, inst) != UpgradeResult.Done) return;
             AudioService.PlaySfx(SoundKeys.Craft);
             Ctx.Toast(VillageText.Format("village.toast.crafted", "{0}을(를) 만들었어요! 서식지에서 {1}로 바꿔 들 수 있어요",
                 VillageText.InstrumentName(inst), PlayInput.KeyName("SwitchInstrument")));
+            if (newSong.HasValue) Ctx.Toast(VillageText.Format("band.toast.new_song", "새 곡이 열렸어요: {0}", StagePanel.SongName(newSong.Value)));
             stamp = int.MinValue;
             Ctx.Commit();
         }
