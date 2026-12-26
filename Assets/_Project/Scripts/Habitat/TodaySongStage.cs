@@ -184,9 +184,10 @@ namespace BrambleSong
             GameInput.ReadUpDown(out int pressed, out int held);
             if ((pressed & 1) != 0) pitch.Press(1);
             if ((pressed & 2) != 0) pitch.Press(-1);
-            if (pitch.Held > 0 && (held & 1) == 0 && !mouseHeld) pitch.Release(1);
-            if (pitch.Held < 0 && (held & 2) == 0 && !mouseHeld) pitch.Release(-1);
-            if (mouseHeld && !MouseDown()) { mouseHeld = false; pitch.ReleaseAll(); }
+            if (mouseHeld && !MouseDown()) mouseHeld = false;
+            if (mouseHeld) return; // 화면의 키 그림을 누르는 동안에는 자판의 뗌으로 풀지 않는다
+            if ((held & 1) == 0) pitch.Release(1);
+            if ((held & 2) == 0) pitch.Release(-1);
         }
 
         private bool mouseHeld; // 화면의 위·아래 키 그림을 마우스로 누르고 있는지
@@ -206,9 +207,9 @@ namespace BrambleSong
             else breath.Update(beat, dt, auto);
 
             int note = song.MidiAt(System.Math.Max(0, beat));
-            bool off = game.OffSteps != 0;
+            bool off = game.OffMelody;
             float second = !game.MelodyOn ? 0f : off ? OffVolume : beat < 0 ? 0f : game.Streak * (pitch != null ? PitchHarmony : BreathHarmony);
-            voice.Sing(game.MelodyOn && !off, SingBook.ShiftInScale(note, off ? game.OffSteps : HarmonySteps), second);
+            voice.Sing(game.MelodyOn && !off, SingBook.SlideInScale(note, off ? game.OffSteps : HarmonySteps), second);
             StepPetals(dt);
         }
 
@@ -549,7 +550,7 @@ namespace BrambleSong
         {
             if (pitch != null)
             {
-                if (beat < 0) return Hud.Text("sing.pitch.how", "길을 따라 위아래로 옮겨요");
+                if (beat < 0) return Hud.Text("sing.pitch.how", "누르면 움직이고, 떼면 멈춰요");
                 if (pitch.OnPath || beat >= song.Beats) return pitch.Streak > 0.95f ? Hud.Text("sing.pitch.great", "화음까지 어울려요!") : Hud.Text("sing.pitch.good", "잘 어울려요");
                 return pitch.PathAbove(beat) ? Hud.Text("sing.pitch.up", "조금 더 위로") : Hud.Text("sing.pitch.down", "조금 더 아래로");
             }
@@ -572,7 +573,7 @@ namespace BrambleSong
             HudZones.NewLayer();
             GladeGui.Frame(l.End);
             GladeGui.Big(l.EndTitle, Hud.Text("sing.demo.end", "이렇게 부르면 돼요"), 21, UiSkin.Accent, TextAnchor.MiddleCenter);
-            GladeGui.Fit(new UiRect(l.EndTitle.X, l.EndTitle.Bottom + 6, l.EndTitle.W, 18), pitch != null ? Hud.Text("sing.pitch.how", "길을 따라 위아래로 옮겨요") : Hud.Text("sing.breath.how", "칸이 있으면 누르고, 끊기면 떼요"), UiSkin.Text);
+            GladeGui.Fit(new UiRect(l.EndTitle.X, l.EndTitle.Bottom + 6, l.EndTitle.W, 18), pitch != null ? Hud.Text("sing.pitch.how", "누르면 움직이고, 떼면 멈춰요") : Hud.Text("sing.breath.how", "칸이 있으면 누르고, 끊기면 떼요"), UiSkin.Text);
             if (VillageGui.Button(MenuDraw.ToScreen(l.EndAgain), Hud.Text("sing.demo.again", "시범 다시 보기"))) PlayInput.Click(ClickAction.Instrument);
             GladeGui.Go(l.EndTry, Hud.Text("sing.try", "직접 불러 보기"), false);
             if (CabinRoomView.Pressed(l.EndTry)) PlayInput.Click(ClickAction.Interact);

@@ -423,6 +423,7 @@ namespace BrambleSong.UI
         {
             // 공연 중에는 BandConcert가 키(리듬·Esc·Enter)를 읽는다. 메뉴 이동은 쉰다.
             if (playing || closedFrame == Time.frameCount) return;
+            AudioOffsetPick.TickMouseHold();
             base.Tick();
         }
 

@@ -65,12 +65,12 @@ namespace BrambleSong.Audio
 
         private static bool Loading(AudioSource s) { return s.clip != null && s.clip.loadState == AudioDataLoadState.Loading; }
 
-        /// <summary>노래 가락을 들려줄지, 둘째 목소리가 부를 음과 크기(0~1).</summary>
-        public void Sing(bool melody, int secondMidi, float secondVolume)
+        /// <summary>노래 가락을 들려줄지, 둘째 목소리가 부를 음(소수면 음 사이)과 크기(0~1).</summary>
+        public void Sing(bool melody, double secondMidi, float secondVolume)
         {
             voiceWant = melody ? 1f : 0f;
             holdWant = secondVolume;
-            semitoneWant = secondMidi - holdMidi;
+            semitoneWant = (float)(secondMidi - holdMidi);
             if (hold.volume <= 0.001f) semitone = semitoneWant; // 안 들릴 때는 미끄러지지 않고 바로 그 음에서 시작한다
         }
 

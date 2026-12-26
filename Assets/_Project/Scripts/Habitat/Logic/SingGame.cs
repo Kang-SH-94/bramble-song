@@ -22,8 +22,10 @@ namespace BrambleSong.Logic
 
         /// <summary>노래 가락을 들려줄지.</summary>
         public bool MelodyOn { get; protected set; }
-        /// <summary>둘째 목소리가 가락에서 음계로 몇 칸 떨어진 음을 부르는지. 0이면 길을 벗어나지 않은 것(화음은 3도 아래).</summary>
-        public int OffSteps { get; protected set; }
+        /// <summary>길을 벗어나 가락 대신 둘째 목소리로 부르는 중인지(아니면 둘째 목소리는 3도 아래 화음).</summary>
+        public bool OffMelody { get; protected set; }
+        /// <summary>벗어난 목소리가 가락에서 음계로 몇 칸 떨어졌는지. 움직이는 동안 음이 계단처럼 바뀌지 않게 소수로 이어진다.</summary>
+        public double OffSteps { get; protected set; }
 
         protected SingGame(SingSong song) { Song = song; }
 
@@ -58,24 +60,28 @@ namespace BrambleSong.Logic
         private const double Tolerance = 0.72;       // 길에서 이만큼(칸) 안이면 맞은 것
         private const double GraceBeats = 0.5;       // 자리가 바뀐 뒤 이만큼은 점수에 넣지 않는다(옮기는 중)
         private const double OffAfterSeconds = 0.15; // 이만큼 벗어나 있어야 다른 음으로 부른다(잠깐 스친 것은 봐준다)
-        private const double RepeatFirst = 0.4, RepeatNext = 0.25;
-        private const double AutoLead = 0.15;        // 시범이 길보다 조금 먼저 옮기는 박
+        // 한 번에 한 칸씩 움직이면 끊겨서 맞추기 어렵다(사용자 지적 12-26). 누르는 동안 이어서 움직인다.
+        private const double MoveSpeed = 2.2;        // 1초에 움직이는 칸. 비스듬한 길(약 1.6칸)보다 조금 빨라 늦게 눌러도 따라잡는다
+        private const double MoveEase = 0.05;        // 움직이기 시작하고 멈추는 데 걸리는 시간(초)
+        private const double ToneFollow = 14;        // 벗어난 음이 목소리 높이를 따라가는 빠르기
+        private const double BackToMelody = 0.2;     // 음이 이만큼(음계 칸) 가까워지면 다시 가락을 부른다
+        private const double AutoLeadSeconds = 0.28; // 시범이 길 가운데를 지나도록 먼저 누르는 시간
+        private const double AutoStart = 0.3;        // 시범이 키를 누르기 시작하는 차이(칸)
 
         public readonly int[] Lanes;
-        /// <summary>고른 칸(0 = 맨 아래)과 화면에서 미끄러지는 목소리 높이.</summary>
-        public int Lane { get; private set; }
+        /// <summary>목소리 높이(칸, 0 = 맨 아래). 칸 사이에도 멈춘다.</summary>
         public double Y { get; private set; }
         public bool OnPath { get; private set; }
-        /// <summary>지금 누르고 있는 쪽(1 위, -1 아래, 0 없음). 시범에서는 키 그림을 눌러 보이는 데 쓴다.</summary>
+        /// <summary>지금 움직이는 쪽(1 위, -1 아래, 0 없음). 시범에서는 키 그림을 눌러 보이는 데 쓴다.</summary>
         public int Held { get; private set; }
 
-        private double repeatIn, away, autoUntil = double.MinValue;
+        private bool upDown, downDown;
+        private double speed, away;
 
         public SingPitchGame(SingSong song) : base(song)
         {
             Lanes = BuildLanes(song);
-            Lane = Lanes[0];
-            Y = Lane;
+            Y = Lanes[0];
         }
 
         /// <summary>자리마다 가락의 평균 높이를 다섯 칸으로 나누고, 이웃 자리와는 한 칸까지만 다르게 한다(두 칸 옮기기는 너무 어렵다).</summary>
@@ -121,36 +127,32 @@ namespace BrambleSong.Logic
 
         public void Press(int direction)
         {
-            Move(direction);
-            Held = direction;
-            repeatIn = RepeatFirst;
+            if (direction > 0) upDown = true; else downDown = true;
+            Held = direction; // 둘 다 누르면 나중에 누른 쪽
         }
 
-        public void Release(int direction) { if (Held == direction) Held = 0; }
-        public override void ReleaseAll() { Held = 0; }
+        public void Release(int direction)
+        {
+            if (direction > 0) upDown = false; else downDown = false;
+            Held = upDown ? (downDown ? Held : 1) : downDown ? -1 : 0; // 남은 키가 있으면 그쪽으로 이어 움직인다
+        }
 
-        private void Move(int d) { Lane = Math.Max(0, Math.Min(LaneCount - 1, Lane + d)); }
+        public override void ReleaseAll() { upDown = downDown = false; Held = 0; }
+
+        /// <summary>시범: 바뀔 자리를 조금 먼저 보고 누르기 시작해, 닿으면 뗀다.</summary>
+        private void HoldLikeAPlayer(double beat)
+        {
+            double gap = Lanes[SegmentAt(beat + AutoLeadSeconds / Song.SecondsPerBeat)] - Y;
+            if (Held != 0) { if (gap * Held <= Math.Abs(speed) * MoveEase) Held = 0; }
+            else if (Math.Abs(gap) > AutoStart) Held = Math.Sign(gap);
+        }
 
         /// <summary>한 프레임. auto면 시범(스스로 길을 따라간다).</summary>
         public void Update(double beat, double dt, bool auto)
         {
-            if (auto)
-            {
-                int want = Lanes[SegmentAt(beat + AutoLead)];
-                if (want != Lane && beat > autoUntil)
-                {
-                    Held = Math.Sign(want - Lane);
-                    Move(Held);
-                    autoUntil = beat + 0.4;
-                }
-                else if (beat > autoUntil - 0.2) Held = 0;
-            }
-            else if (Held != 0 && (repeatIn -= dt) < 0)
-            {
-                Move(Held);
-                repeatIn = RepeatNext;
-            }
-            Y += (Lane - Y) * Math.Min(1, dt * 11);
+            if (auto) HoldLikeAPlayer(beat);
+            speed += (Held * MoveSpeed - speed) * (1 - Math.Exp(-dt / MoveEase));
+            Y = Math.Max(0, Math.Min(LaneCount - 1, Y + speed * dt));
 
             bool running = Running(beat);
             double off = Y - HeightAt(Math.Max(0, Math.Min(Song.Beats - 0.01, beat)));
@@ -165,13 +167,28 @@ namespace BrambleSong.Logic
             Streak = OnPath ? Math.Min(1f, Streak + (float)dt / 1.2f) : Math.Max(0f, Streak - (float)dt * 2f);
             away = near ? 0 : away + dt;
             MelodyOn = beat > -0.5 && beat < Song.Beats;
-            OffSteps = 0;
-            if (running && away > OffAfterSeconds)
-            {
-                int lanes = (int)Math.Round(off);
-                OffSteps = 2 * (lanes != 0 ? lanes : Math.Sign(off));
-            }
+            Slide(running, near, off, dt);
             if (OnPath) Paint(beat, !was);
+        }
+
+        /// <summary>
+        /// 길을 벗어나면 가락에서 목소리 높이만큼 미끄러져 나가고, 멈추면 어울리는 음에 내려앉는다.
+        /// 돌아올 때도 가락까지 미끄러져 온 뒤에 가락으로 이어, 음이 뚝 바뀌는 순간이 없다.
+        /// </summary>
+        private void Slide(bool running, bool near, double off, double dt)
+        {
+            if (!running) { OffMelody = false; OffSteps = 0; return; }
+            if (!OffMelody)
+            {
+                if (away <= OffAfterSeconds) return;
+                OffMelody = true;
+                OffSteps = 0;
+            }
+            double steps = 2 * off, want = near ? 0 : Held != 0 ? steps : Math.Round(steps);
+            OffSteps += (want - OffSteps) * (1 - Math.Exp(-dt * ToneFollow));
+            if (!near || Math.Abs(OffSteps) >= BackToMelody) return;
+            OffMelody = false;
+            OffSteps = 0;
         }
 
         /// <summary>길이 지금 목소리보다 위에 있는지(도움말 "조금 더 위로").</summary>

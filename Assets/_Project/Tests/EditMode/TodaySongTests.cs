@@ -139,14 +139,82 @@ namespace BrambleSong.Tests
         {
             var s = SingBook.Of(SongId.Wind);
             var game = new SingPitchGame(s);
-            int away = game.Lane >= SingPitchGame.LaneCount / 2 ? -1 : 1;
+            int away = game.Y >= SingPitchGame.LaneCount / 2 ? -1 : 1;
             for (double t = 0; t < 1.2; t += Frame)
             {
-                if (t < Frame) { game.Press(away); game.Release(away); game.Press(away); game.Release(away); }
+                if (t < Frame) game.Press(away);
                 game.Update(t / s.SecondsPerBeat, Frame, false);
             }
-            Assert.AreNotEqual(0, game.OffSteps);
+            Assert.IsTrue(game.OffMelody);
             Assert.AreEqual(away, Math.Sign(game.OffSteps));
+        }
+
+        [Test]
+        public void VoiceGlidesWhileHeldAndStopsWhereReleased()
+        {
+            // 한 칸씩 움직이면 끊겨서 맞추기 어렵다는 지적(12-26): 누르는 동안 이어서 움직이고 떼면 칸 사이라도 멈춘다.
+            var g = new SingPitchGame(SingBook.Of(SongId.Wind));
+            double before = g.Y;
+            g.Press(1);
+            for (int i = 0; i < 40; i++)
+            {
+                g.Update(-3, Frame, false);
+                Assert.Greater(g.Y, before, "누르는 동안 매 프레임 움직인다");
+                Assert.Less(g.Y - before, 0.06, "한 프레임에 뛰지 않는다");
+                before = g.Y;
+            }
+            g.Release(1);
+            for (int i = 0; i < 30; i++) g.Update(-3, Frame, false);
+            Assert.Less(g.Y - before, 0.15, "떼면 바로 멈춘다");
+            double rest = g.Y;
+            for (int i = 0; i < 60; i++) g.Update(-3, Frame, false);
+            Assert.AreEqual(rest, g.Y, 0.001, "멈춘 자리에서 저절로 움직이지 않는다");
+        }
+
+        [Test]
+        public void ReleasingOneOfTwoKeysKeepsTheOtherMoving()
+        {
+            var g = new SingPitchGame(SingBook.Of(SongId.Wind));
+            g.Press(1);
+            g.Press(-1);
+            Assert.AreEqual(-1, g.Held, "나중에 누른 쪽");
+            g.Release(-1);
+            Assert.AreEqual(1, g.Held);
+            g.Release(1);
+            Assert.AreEqual(0, g.Held);
+        }
+
+        [Test]
+        public void VoiceTurnsBackWithoutJumpingInPitch()
+        {
+            // 길을 벗어났다 돌아올 때 음이 계단처럼 바뀌지 않아야 한다. 가락과 바꿔 부르는 순간에도 거의 같은 음이다.
+            foreach (var id in new[] { SongId.Wind, SongId.Echo })
+            {
+                var s = SingBook.Of(id);
+                var g = new SingPitchGame(s);
+                double last = 0;
+                bool left = false, back = false;
+                for (double t = 0; !g.Done(t / s.SecondsPerBeat); t += Frame)
+                {
+                    double beat = t / s.SecondsPerBeat, gap = g.HeightAt(beat) - g.Y;
+                    int want = t < 1.2 ? (g.Y > 2 ? -1 : 1) : Math.Abs(gap) > 0.2 ? Math.Sign(gap) : 0;
+                    if (want != g.Held) { g.ReleaseAll(); if (want != 0) g.Press(want); }
+                    g.Update(beat, Frame, false);
+                    left |= g.OffMelody;
+                    back |= left && !g.OffMelody;
+                    Assert.Less(Math.Abs(g.OffSteps - last), 0.6, id + " " + t.ToString("0.00") + "초");
+                    last = g.OffSteps;
+                }
+                Assert.IsTrue(left && back, id + " 벗어났다가 가락으로 돌아온다");
+            }
+        }
+
+        [Test]
+        public void SlidingPitchPassesThroughTheScale()
+        {
+            Assert.AreEqual(76, SingBook.SlideInScale(72, 2), 1e-9);
+            Assert.AreEqual(73, SingBook.SlideInScale(72, 0.5), 1e-9);
+            Assert.AreEqual(70, SingBook.SlideInScale(72, -1.5), 1e-9);
         }
 
         [Test]
@@ -217,15 +285,19 @@ namespace BrambleSong.Tests
             if (s.Style == SingStyle.Pitch)
             {
                 var g = new SingPitchGame(s);
-                double next = -1;
                 for (double t = -1; !g.Done(t / s.SecondsPerBeat); t += Frame)
                 {
                     double beat = t / s.SecondsPerBeat;
                     if (!auto)
                     {
-                        // 비스듬한 길 가운데를 지날 때 옮긴다(보고 누르는 사람)
-                        int want = (int)Math.Round(g.HeightAt(Math.Max(0, beat - lag)));
-                        if (want != g.Lane && t >= next) { int d = Math.Sign(want - g.Lane); g.Press(d); g.Release(d); next = t + 0.15; }
+                        // 길이 목소리보다 위에 보이면 위로, 아래에 보이면 아래로 누르고 닿으면 뗀다(보고 누르는 사람)
+                        double gap = g.HeightAt(Math.Max(0, beat - lag)) - g.Y;
+                        if (g.Held == 0 ? Math.Abs(gap) > 0.3 : gap * g.Held < 0.05)
+                        {
+                            int d = g.Held == 0 ? Math.Sign(gap) : 0;
+                            g.ReleaseAll();
+                            if (d != 0) g.Press(d);
+                        }
                     }
                     g.Update(beat, Frame, auto);
                 }

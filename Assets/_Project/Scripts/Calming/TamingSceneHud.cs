@@ -33,6 +33,8 @@ namespace BrambleSong
 
         private CalmSession session;
         private bool open;
+        private BossDuelState boss;
+        private float labiX; // 라비가 선 자리(화면 픽셀)
         private float lastTime, seenJudgeAt;
         private double seenCleanAt, seenMotifAt;
 
@@ -82,8 +84,23 @@ namespace BrambleSong
             for (int i = 0; i < BitPictures.Length; i++) BitPictures[i] = PictureCache.Get(BitPaths[i]);
             Step(c, view, fx);
             DrawScenery(view, scene, c.Elapsed, fx);
+            // 우두머리전: 우두머리가 왼쪽으로 비켜서고, 오른쪽에 동료와 목동이 마주 선다(BossSceneRules).
+            boss = BossSceneRules.Enabled ? BossOf(c) : null;
+            labiX = boss != null ? Cx + BossSceneRules.BossX * U : Cx;
             DrawWaves(c.Elapsed, fx);
             DrawLabi(c, s);
+            if (boss != null)
+            {
+                float foot = Top + TamingSceneRules.FootY * U;
+                bool hit = c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good;
+                var habitat = (HabitatController)c; // boss가 있으면 늘 서식지다(BossOf)
+                var run = c.Session;
+                // 동료보다 반 걸음 뒤라 목동을 먼저 그린다. 판이 시작되면 끝까지 박에 맞춰 연주하고, 그 전에는 악기를 들고 기다린다.
+                bool playing = run != null && !run.IsCountingDown(c.CalmNow);
+                float beat = playing ? (float)((c.CalmNow - run.StartTime) / run.SecondsPerBeat) : 0f;
+                BossSceneCast.DrawShepherd(habitat, Cx + BossSceneRules.ShepherdX * U, foot - BossSceneRules.ShepherdFootUp * U, U, playing, beat);
+                BossSceneCast.DrawCompanion(habitat, Cx + BossSceneRules.CompanionX * U, foot, U, new Vector2(labiX, foot - 210 * U), c.CalmNow, hit ? c.Elapsed - c.LastJudgeAt : 99);
+            }
             Bits.Draw(new Vector2(view.x, view.y), U, BitPictures);
             CoverOutside(view);
         }
@@ -204,18 +221,18 @@ namespace BrambleSong
             {
                 float k = (t - hitAt[i]) / HitSeconds;
                 if (k < 0 || k >= 1) continue;
-                RhythmPaint.Ring(Cx, foot, (120 + 320 * Ease(k)) * U, hitColor[i], (1 - k) * 0.8f, 0.3f);
+                RhythmPaint.Ring(labiX, foot, (120 + 320 * Ease(k)) * U, hitColor[i], (1 - k) * 0.8f, 0.3f);
             }
             float w = (t - waveAt) / WaveSeconds;
             if (w < 0 || w >= 1) return;
             float r = (160 + 950 * Ease(w)) * U, a = 1 - w;
-            RhythmPaint.Ring(Cx, foot, r, RhythmSkin.Gold, a, 0.3f);
-            RhythmPaint.Ring(Cx, foot, r * 0.8f, new Color32(255, 160, 200, 255), a * 0.8f, 0.3f);
+            RhythmPaint.Ring(labiX, foot, r, RhythmSkin.Gold, a, 0.3f);
+            RhythmPaint.Ring(labiX, foot, r * 0.8f, new Color32(255, 160, 200, 255), a * 0.8f, 0.3f);
             if (!fx) return;
             for (int i = 0; i < WaveFlowers; i++)
             {
                 float th = i * Mathf.PI * 2 / WaveFlowers;
-                Stamp(Pick(i), Cx + Mathf.Cos(th) * r * 0.9f, foot + Mathf.Sin(th) * r * 0.27f, 54 * (1 - w * 0.4f), (th + w * 3) * Mathf.Rad2Deg, Mathf.Min(1, a * 1.2f));
+                Stamp(Pick(i), labiX + Mathf.Cos(th) * r * 0.9f, foot + Mathf.Sin(th) * r * 0.27f, 54 * (1 - w * 0.4f), (th + w * 3) * Mathf.Rad2Deg, Mathf.Min(1, a * 1.2f));
             }
         }
 
@@ -243,7 +260,7 @@ namespace BrambleSong
             double now = c.CalmNow;
             bool waiting = ses == null;
             float t = c.Elapsed, foot = Top + TamingSceneRules.FootY * U;
-            var box = new Rect(Cx - TamingSceneRules.LabiHalf * U, foot - TamingSceneRules.LabiHeight * U, TamingSceneRules.LabiHalf * 2 * U, TamingSceneRules.LabiHeight * U);
+            var box = new Rect(labiX - TamingSceneRules.LabiHalf * U, foot - TamingSceneRules.LabiHeight * U, TamingSceneRules.LabiHalf * 2 * U, TamingSceneRules.LabiHeight * U);
             var reaction = PortraitReaction.None;
             double age = 0, cueAge = 99, happyAge = 99, judgeAge = t - c.LastJudgeAt;
             int cue = -1;
@@ -259,9 +276,12 @@ namespace BrambleSong
                 inCall = !ses.IsCountingDown(now) && ses.CycleBeat(now, out cycle) < GestureRules.CallBeats;
             }
             var pose = TamingSceneRules.PoseOf(waiting, inCall, Calm, waiting ? -1 : now - ses.LastMotifAt, waiting ? -1 : now - ses.LastPhraseCleanAt, mistake ? judgeAge : 99);
-            RhythmPaint.Glow(Cx, foot - 200 * U, 430 * U, Calm > 0.4f ? Sun : Mist, 0.3f + 0.1f * Calm);
-            RhythmPaint.Glow(Cx, foot - 4 * U, 190 * U, Color.black, 0.5f, 0.2f); // 발밑 그림자
+            if (boss != null && pose == PortraitPoseKind.Front) pose = PortraitPoseKind.Side; // 정면을 보지 않고 동료·목동과 마주 본다
+            RhythmPaint.Glow(labiX, foot - 200 * U, 430 * U, Calm > 0.4f ? Sun : Mist, 0.3f + 0.1f * Calm);
+            RhythmPaint.Glow(labiX, foot - 4 * U, 190 * U, Color.black, 0.5f, 0.2f); // 발밑 그림자
+            RabiPortrait.SetFacing(boss != null ? 1 : 0);
             RabiPortrait.Draw(box, spec.Id, t, reaction, (float)age, false, PortraitFacingPicker.Seed(ses, spec.Id), pose, waiting ? 0f : PortraitMarkRules.Squash(PortraitMarks.HitAge(t)));
+            RabiPortrait.SetFacing(0);
             if (waiting) return;
             // 부른 몸 자리가 그 몸짓 색으로 빛난다.
             float glow = 1 - (float)(cueAge / 0.6);
@@ -269,7 +289,7 @@ namespace BrambleSong
             {
                 float ax, ay, wide = box.height * 1.2f;
                 TamingSceneRules.AnchorOf(GestureCalmHud.PartKey(cue), out ax, out ay);
-                float x = Cx + (ax - 0.5f) * wide * (RabiPortrait.LastFacesRight ? 1 : -1), y = foot - ay * box.height * 0.95f;
+                float x = labiX + (ax - 0.5f) * wide * (RabiPortrait.LastFacesRight ? 1 : -1), y = foot - ay * box.height * 0.95f;
                 var col = KindColor(cue);
                 RhythmPaint.Glow(x, y, 150 * U, col, glow * 0.85f);
                 RhythmPaint.Ring(x, y, (60 + 80 * (1 - glow)) * U, col, glow);
