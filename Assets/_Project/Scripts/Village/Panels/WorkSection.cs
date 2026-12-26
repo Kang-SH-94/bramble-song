@@ -100,7 +100,8 @@ namespace BrambleSong.Village
         private static string PartName(RanchPart p) { return VillageText.Get(RanchWorkRules.PartNameKey(p), p.ToString()); }
         private static string T(string key, string korean) { return VillageText.Get("ranch.work." + key, korean); }
 
-        private static string StationName(StationKind k)
+        /// <summary>작업대 이름. 마중 자리 창도 "이 작업대를 지어요"라고 같은 이름으로 짚어 준다.</summary>
+        public static string StationName(StationKind k)
         {
             switch (k)
             {

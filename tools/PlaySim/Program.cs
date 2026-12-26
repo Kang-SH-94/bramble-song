@@ -19,6 +19,8 @@ static class Program
                 case "--ranchwork": ranchWork = true; if (i + 1 < args.Length && (args[i + 1] == "real" || args[i + 1] == "model")) { Report.RealRanch = args[i + 1] == "real"; i++; } break;
                 case "--no-ranchwork": ranchWork = false; break;
                 case "--no-news": Report.UseNews = false; break;
+                case "--no-welcome": Report.UseWelcome = false; break;
+                case "--no-outing": Report.UseOuting = false; break;
                 case "--no-meeting": Report.UseMeeting = false; break;
                 case "--skip-tutorial": tutorial = false; break;
                 case "--skill": { var t = new StringBuilder(); Skill.Table(t); Console.Write(t); return 0; }

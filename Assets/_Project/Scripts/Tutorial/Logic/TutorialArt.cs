@@ -49,6 +49,8 @@ namespace BrambleSong.Logic
         LevelChip = 9,   // 목동 레벨 칸(장면 왼쪽 위에, 경험치 막대가 차오르는 모습)
         SongEnergy = 10, // 목장 "노래 기운" 막대(장면 오른쪽 위에, 연주에 차오르는 모습)
         TodaySong = 11,  // 지도 위쪽 "오늘의 노래" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
+        Welcome = 13,    // 지도 안내 줄의 "마중 자리" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
+        Outing = 14,     // 지도 안내 줄의 "나들이 채비" 칸(장면 왼쪽 위에)
         FogMarks = 12,   // 보스전 안개 장막: 부름 방울의 키가 보였다가 칠 때 "?"로 가려지는 모습
     }
 
@@ -196,6 +198,31 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.36f, 6, 3f, false, "s", false),
                 L("fx.motion.note.loop", 3, 0.48f, 46, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.58f, 38, 3f, false, null, true));
+            // 마중 자리: 지도 칸과 차린 자리 / 자리 곁에 와서 기다리는 라비와 만나러 온 목동
+            AddWithWidget(map, "tutorial.once.invite", "habitat.glade.ground", TutorialArtWidget.Welcome, 0f, 0,
+                L("habitat.glade.tree", 0, 0.95f, 30, 0f, false, null, false),
+                L("welcome.mat", 0, 0.62f, 4, 0f, false, null, false),
+                L("welcome.set.card", 0, 0.62f, 4, 0f, false, null, false),
+                L("player.act.flute", 2, 0.34f, 4, 3f, false, "s", false));
+            Add(map, "tutorial.once.invite.p2", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.06f, 30, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.72f, 8, 2f, true, "l", false),
+                L("player.act.flute", 2, 0.24f, 6, 3f, false, "s", false),
+                L("welcome.mat", 0, 0.48f, 4, 0f, false, null, false),
+                L("welcome.set.card", 0, 0.48f, 4, 0f, false, null, false),
+                L("fx.heart.loop", 2, 0.72f, 42, 3f, false, null, true));
+            // 나들이 채비: 지도 칸과 챙겨 나선 목동 / 챙긴 다리로 진흙을 혼자 건너는 목동
+            AddWithWidget(map, "tutorial.once.outing", "habitat.glade.ground", TutorialArtWidget.Outing, 0f, 0,
+                L("habitat.glade.tree", 0, 0.95f, 30, 0f, false, null, false),
+                L("outing.bridge", 0, 0.80f, 4, 0f, false, null, false),
+                L("outing.echostone", 0, 0.62f, 4, 0f, false, null, false),
+                L("player.act.flute", 2, 0.34f, 4, 3f, false, "s", false));
+            Add(map, "tutorial.once.outing.p2", "habitat.glade.ground",
+                L("habitat.glade.tree", 0, 0.06f, 30, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.74f, 8, 2f, true, "l", false),
+                L("player.act.flute", 2, 0.24f, 6, 3f, false, "s", false),
+                L("outing.bridge", 0, 0.46f, 4, 0f, false, null, false),
+                L("fx.heart.loop", 2, 0.74f, 42, 3f, false, null, true));
             Add(map, "tutorial.once.hidden", "habitat.glade.ground",
                 L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
                 L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),

@@ -78,8 +78,8 @@ namespace BrambleSong
             var free = new List<BushSpot>();
             foreach (var b in Bushes)
             {
-                if (b.TargetId == null) free.Add(b); // 라비가 숨었던 자리는 쓰지 않는다
-                else if (!b.Done) hidden.Add(b.TargetId);
+                if (b.TargetId == null && b != GuestBush()) free.Add(b); // 라비가 숨었던 자리는 쓰지 않는다
+                else if (b.TargetId != null && !b.Done) hidden.Add(b.TargetId);
             }
             if (free.Count == 0) return;
             string pick = TraceRestRules.EchoPick(TraceRestRules.TracedIn(save, Habitat.Id, Habitat.Zone), hidden, CanAppearNow);

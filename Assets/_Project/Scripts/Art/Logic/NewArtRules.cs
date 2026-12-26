@@ -201,6 +201,8 @@ namespace BrambleSong.Logic
             if (key.StartsWith(MonsterPrefix, System.StringComparison.Ordinal)) return LabiKey(key, has);
             if (key.StartsWith(VillagePrefix, System.StringComparison.Ordinal) || key.StartsWith(BuildingPrefix, System.StringComparison.Ordinal))
                 return VillageEnabled && has(key) ? key : null;
+            if (key.StartsWith(WelcomeAtlasTable.Prefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 마중 자리
+            if (key.StartsWith(OutingAtlasTable.Prefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 나들이 도구
             if (key.StartsWith(NeighborPrefix, System.StringComparison.Ordinal)) return NeighborsEnabled && has(key) ? key : null;
             if (!ShepherdEnabled) return null;
             if (key.StartsWith(StarPrefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 왼쪽 보기 빛(GroundBlend가 묻는다)

@@ -42,7 +42,7 @@ namespace BrambleSong.Tests
                 foreach (var l in scene.Layers)
                 {
                     for (int i = 0; i < l.FrameCount; i++)
-                        Assert.IsTrue(spriteOfKey.ContainsKey(l.FrameKey(i)), textKey + ": " + l.FrameKey(i));
+                        Assert.IsTrue(spriteOfKey.ContainsKey(l.FrameKey(i)) || IsAtlasKey(l.FrameKey(i)), textKey + ": " + l.FrameKey(i));
                     if (l.Shadow != null) Assert.IsTrue(spriteOfKey.ContainsKey("shadow." + l.Shadow), textKey + ": 그림자 " + l.Shadow);
                     if (l.FrameCount > 1) Assert.Greater(l.Fps, 0f, textKey + ": " + l.Key + " 움직임 빠르기");
                 }
@@ -123,6 +123,27 @@ namespace BrambleSong.Tests
             return sum;
         }
 
+        // 픽셀 원본 없이 그림 묶음으로만 있는 그림(마중 자리, 나들이 도구). 묶음은 한 칸 32픽셀, 카드 표는 한 칸 16이라 절반이다.
+        private static bool IsAtlasKey(string key)
+        {
+            foreach (var e in WelcomeAtlasTable.Entries) if (e.Key == key) return true;
+            foreach (var e in OutingAtlasTable.Entries) if (e.Key == key) return true;
+            return false;
+        }
+
+        private static void AtlasLayerFits(string textKey, TutorialArtLayer l)
+        {
+            var entries = new System.Collections.Generic.List<NewArtAtlasTable.Entry>(WelcomeAtlasTable.Entries);
+            entries.AddRange(OutingAtlasTable.Entries);
+            foreach (var e in entries)
+            {
+                if (e.Key != l.Key) continue;
+                float w = e.W / 2f, cx = l.X * TutorialArt.ReferenceWidth;
+                Assert.That(cx - w / 2 >= 0 && cx + w / 2 <= TutorialArt.ReferenceWidth, textKey + ": " + l.Key + " 가로가 칸 밖");
+                Assert.That(l.Y >= 0 && l.Y + e.H / 2f <= TutorialArt.DesignHeight, textKey + ": " + l.Key + " 세로가 칸 밖");
+            }
+        }
+
         [Test]
         public void LayersFitInsideBox()
         {
@@ -133,6 +154,7 @@ namespace BrambleSong.Tests
                 foreach (var l in TutorialArt.For(textKey).Layers)
                 {
                     if (l.MayCrop) continue;
+                    if (IsAtlasKey(l.Key)) { AtlasLayerFits(textKey, l); continue; }
                     var s = spriteOfKey[l.FrameKey(0)];
                     float w = s.Width / (float)s.Res, h = s.Height / (float)s.Res;
                     float px = s.PivotX / (float)s.Res, py = s.PivotY / (float)s.Res;
