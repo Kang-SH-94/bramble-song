@@ -231,6 +231,7 @@ village.song.sequence	부는 순서: {0}	Play: {0}	奏で方：{0}	演奏顺序�
 village.song.hint.stone	노래하는 돌을 따라 부르면 들을 수 있어요	Heard by singing along with a singing stone	歌う石に合わせて歌うと聴けます	跟着会唱歌的石头唱就能听到
 village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있어요	Heard by luring a passing herd with a tune	通りかかる群れを調べで誘うと聴けます	用曲调引来路过的兽群就能听到
 village.song.hint.trail	흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end Labi or a firefly chorus	足あとの道の先のラビや、ホタルの合唱で聴けます	可以从痕迹之路尽头的拉比或萤火虫合唱中听到
+village.song.hint.trail_later	목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	From Herder Lv {0}: heard from a trail's-end Labi or a firefly chorus	牧人Lv{0}から、足あとの道の先のラビやホタルの合唱で聴けます	牧人{0}级起，可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.toast.song_written	{0} 악보를 만들었어요! 서식지에서 {1} 순서로 불어요	Wrote {0}! Play {1} in a habitat	{0}の楽譜ができました！すみかで{1}の順に奏でます	写好了{0}的乐谱！在栖息地按{1}的顺序演奏
 village.nursery.help	같은 종 두 마리를 고르면 알이 생기고, 다음 날 아침에 새끼가 나와요	Pick two of the same kind for an egg. It hatches the next morning	同じ種類を2匹選ぶと卵ができ、次の朝に生まれます	选两只同种的拉比就会有蛋，第二天早上孵化
 village.nursery.breed	짝짓기 {0}멜	Pair {0} Mel	ペアにする {0}メル	配对 {0}梅尔
@@ -1042,6 +1043,7 @@ song.echo.name	메아리 노래	Echo Song	こだまの歌	回声之歌
 song.wind.effect	숨은 라비 덤불이 어디서든 흔들려 보여요.	Bushes hiding Labi rustle wherever you are.	ラビが隠れた茂みがどこからでも揺れて見えます。	藏着拉比的草丛在哪里都看得见晃动。
 song.plenty.effect	이번에는 덤불 재료가 하나씩 더 나와요.	Bushes give one extra material this visit.	今回は茂みの素材が1つずつ多く出ます。	这次草丛的材料各多一个。
 song.moon.effect	사나운 라비가 졸려서 덜 알아채요.	Fierce Labi grow sleepy and notice you less.	凶暴なラビが眠くなり気づきにくくなります。	凶猛的拉比昏昏欲睡，不易察觉你。
+song.moon.effect_later	사나운 라비가 졸려서 덜 알아채요. 목동 {0}레벨부터 도움이 돼요.	Fierce Labi grow sleepy and notice you less. Useful from Herder Lv {0}.	凶暴なラビが眠くなり気づきにくくなります。牧人Lv{0}から役立ちます。	凶猛的拉比昏昏欲睡，不易察觉你。牧人{0}级起有用。
 song.echo.effect	흔적을 읽은 라비 한 마리를 가끔 덤불로 불러와요.	Sometimes calls one Labi whose traces you read into a bush.	足あとを読んだラビを一匹、ときどき茂みに呼びよせます。	有时会把读过痕迹的一只拉比唤进草丛。
 gate.prompt.duet	동료와 합주하기	Play a duet with your companion	仲間と合奏する	与同伴合奏
 gate.duet.follow	{0} 따라 눌러요	Play along with {0}	{0}に続けて押そう	跟着{0}按键

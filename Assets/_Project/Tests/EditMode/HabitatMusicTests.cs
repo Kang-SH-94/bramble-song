@@ -220,6 +220,27 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void MoonLullabyIsHeardOnlyWhenFierceLabiCanAppear()
+        {
+            // 초반에는 사나운 라비가 안 나오는데 달빛 자장가를 먼저 배워 쓸 데가 없던 지적(12-26).
+            var rnd = new SeededRandom(3);
+            foreach (var mode in new[] { HabitatUnlockMode.Tutorial, HabitatUnlockMode.Skipped })
+            {
+                var save = new SaveData { HabitatUnlock = (int)mode };
+                Assert.IsTrue(SongRules.TooEarly(save, SongId.Moon));
+                Assert.AreEqual(SongId.Echo, SongRules.HearFrom(HabitatEventKind.FireflyChoir, save, rnd), "그전에는 메아리 노래");
+                SongRules.MarkHeard(save, SongId.Echo);
+                Assert.IsNull(SongRules.HearFrom(HabitatEventKind.None, save, rnd), "메아리도 들었으면 원래 보상만");
+                while (ShepherdLevelRules.Level(save) < FierceGateRules.EarlyHabitatMinLevel) save.ShepherdExp += 10;
+                Assert.IsFalse(SongRules.TooEarly(save, SongId.Moon));
+                Assert.AreEqual(SongId.Moon, SongRules.HearFrom(HabitatEventKind.FireflyChoir, save, rnd));
+                Assert.AreEqual(SongId.Moon, SongRules.HearFrom(HabitatEventKind.None, save, rnd));
+            }
+            // 늪·동굴이 처음부터 열린 옛 저장은 사나운 라비를 바로 만나니 그대로 들린다.
+            Assert.AreEqual(SongId.Moon, SongRules.HearFrom(HabitatEventKind.None, new SaveData { HabitatUnlock = (int)HabitatUnlockMode.None }, rnd));
+        }
+
+        [Test]
         public void OldSaveGetsEmptySongLists()
         {
             var data = new SaveData { Version = 2, HeardSongs = null, KnownSongs = null };
