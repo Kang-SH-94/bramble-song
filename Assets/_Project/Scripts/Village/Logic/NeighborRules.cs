@@ -188,6 +188,14 @@ namespace BrambleSong.Logic
             return -1;
         }
 
+        /// <summary>다음 사연이 열릴 때까지 더 끝낼 의뢰 수. 들을 사연이 이미 있거나 모두 열렸으면 0.</summary>
+        public static int LeftToStory(SaveData save, NeighborId id)
+        {
+            int hearts = FriendshipRules.Hearts(save, id);
+            foreach (int need in StoryHearts) if (hearts < need) return NextStory(save, id) >= 0 ? 0 : need - hearts;
+            return 0;
+        }
+
         /// <summary>사연을 말했으면 "들었음"을 적는다. 사연이 아니면 아무것도 안 한다. 적었으면 true(저장할 때).</summary>
         public static bool MarkStoryHeard(SaveData save, NeighborId id, NeighborLine line)
         {

@@ -10,6 +10,12 @@ namespace BrambleSong.Logic
     public static class VoiceStealRules
     {
         /// <summary>
+        /// 예약 효과음(박 소리·라비 울음·타격음) 자리 수. 한 프레임에 이보다 많이 예약하면 먼저 울릴 소리부터 사라진다(③).
+        /// 그래서 예약하는 쪽은 바로 앞(0.25초) 것만 건다. 테이밍은 TamingCountSoundTests가 지킨다.
+        /// </summary>
+        public const int ScheduledVoices = 12;
+
+        /// <summary>
         /// 다시 쓸 자리 번호를 고른다. start[i] = 그 자리 음이 울리기 시작하는(했던) 소리 시각, until[i] = 다 울리고 끝나는 시각
         /// (0 이하 = 비어 있음). now = 지금 소리 시각. from = 같은 조건이면 여기부터 찾는다(돌려 쓰기 순서 유지).
         /// </summary>
