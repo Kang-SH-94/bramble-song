@@ -1,7 +1,7 @@
-// 역할: 서식지에서 "들은 가락"을 마을 악기 공방에서 악보로 만들고, 악보 곡(토막 셋을 순서대로)을 서식지에서 불면 생기는 일을 정한다.
+// 역할: 서식지에서 "들은 가락"을 마을 악기 공방에서 악보로 만드는 규칙. 악보로 만든 곡은 지도에서 "오늘의 노래"로 부른다(TodaySongRules).
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 서식지는 HabitatController가, 공방 창은 마을 쪽이 이 함수를 부른다.
 // 왜: 서식지에서 배운 가락을 마을에서 악보로 정리해야 쓸 수 있어서, 하루 중간에 마을로 돌아올 이유가 생긴다.
-//     곡을 불어 서식지에 변화를 주는 것이 이 게임의 "음악으로 세상과 이어지는" 재미다.
+//     노래를 불러 서식지에 변화를 주는 것이 이 게임의 "음악으로 세상과 이어지는" 재미다.
 using System.Collections.Generic;
 
 namespace BrambleSong.Logic
@@ -9,32 +9,20 @@ namespace BrambleSong.Logic
     /// <summary>악보 곡. 저장에 들어가므로 숫자를 직접 적고 끝에만 더한다(작업 규칙 9번).</summary>
     public enum SongId
     {
-        Wind = 0,   // 바람의 노래: 숨은 괴물 덤불이 멀리서도 흔들려 보인다
-        Plenty = 1, // 풍요의 노래: 이번 방문 동안 덤불 재료 +1
+        Wind = 0,   // 바람의 노래: 지역에 들어서면 테이밍할 라비가 있는지와 있는 쪽을 알려 준다
+        Plenty = 1, // 풍요의 노래: 덤불 재료가 가끔 하나 더 나온다
         Moon = 2,   // 달빛 자장가: 사나운 괴물이 덜 알아챈다(인식 범위가 좁아진다)
-        Echo = 3,   // 메아리 노래: 흔적을 읽은 라비 한 마리를 확률로 덤불에 불러온다(TraceRestRules.EchoChance)
+        Echo = 3,   // 메아리 노래: 흔적을 읽은 라비 한 마리를 하루 한 번 덤불에 불러온다
     }
 
     public enum CraftSongResult { Done = 0, NotHeard = 1, AlreadyKnown = 2, NotEnoughCoins = 3, NotEnoughMaterials = 4, NeedsWorkshop = 5 }
 
     public static class SongRules
     {
-        /// <summary>풍요의 노래: 이번 방문 동안 덤불 재료 덤(곡 효과 글 "하나씩 더"와 같아야 한다, RuleTextNumbersTests).</summary>
+        /// <summary>풍요의 노래가 한 번에 더 주는 덤불 재료 수(곡 효과 글 "하나 더"와 같아야 한다, RuleTextNumbersTests).</summary>
         public const int PlentyBonus = 1;
 
         public static readonly SongId[] All = { SongId.Wind, SongId.Plenty, SongId.Moon, SongId.Echo };
-
-        /// <summary>곡을 불 때 토막 순서. 서로 앞 두 토막이 겹치지 않게 골라서 헷갈리지 않는다.</summary>
-        public static PhraseKind[] Sequence(SongId id)
-        {
-            switch (id)
-            {
-                case SongId.Wind: return new[] { PhraseKind.Trill, PhraseKind.Bounce, PhraseKind.Trill };
-                case SongId.Plenty: return new[] { PhraseKind.Swell, PhraseKind.Bounce, PhraseKind.Swell };
-                case SongId.Moon: return new[] { PhraseKind.Fall, PhraseKind.Swell, PhraseKind.Fall };
-                default: return new[] { PhraseKind.Bounce, PhraseKind.Fall, PhraseKind.Trill };
-            }
-        }
 
         public static string NameKey(SongId id)
         {
@@ -130,25 +118,6 @@ namespace BrambleSong.Logic
             foreach (var m in cost.Materials) save.AddMaterial(m.Kind, -m.Amount);
             save.KnownSongs.Add((int)id);
             return CraftSongResult.Done;
-        }
-
-        /// <summary>
-        /// 방금까지 분 토막들(오래된 것부터)의 끝이 아는 곡과 맞는지. 맞으면 그 곡, 아니면 null.
-        /// recent는 부르는 쪽이 고정 크기 고리로 들고 있다가 넘긴다(매 번 새 목록을 만들지 않게).
-        /// </summary>
-        public static SongId? Match(IList<PhraseKind> recent, ICollection<int> known)
-        {
-            foreach (var id in All)
-            {
-                if (!known.Contains((int)id)) continue;
-                var seq = Sequence(id);
-                if (recent.Count < seq.Length) continue;
-                bool ok = true;
-                for (int i = 0; i < seq.Length && ok; i++)
-                    ok = recent[recent.Count - seq.Length + i] == seq[i];
-                if (ok) return id;
-            }
-            return null;
         }
     }
 }

@@ -78,7 +78,7 @@ namespace BrambleSong.Tests
                     var avoid = new List<GridPoint>();
                     foreach (var g in zone.Gates) avoid.Add(g.At);
                     avoid.AddRange(zone.Nodes);
-                    if (zone.HasSongSpot) avoid.Add(zone.SongSpot);
+                    if (zone.HasClearSpot) avoid.Add(zone.ClearSpot);
                     var cells = new HashSet<int>();
                     for (int day = 1; day <= Days; day++)
                         for (int t = 0; t < 4; t++)

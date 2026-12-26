@@ -52,7 +52,7 @@ namespace BrambleSong.Logic
     /// <summary>상점 화면. 물건 번호는 GearShopRules.Order 순서(0~8 = 세 줄 세 칸, 9 = 동료 칸).</summary>
     public sealed class CabinShopLayout
     {
-        public const int Rows = 3, ItemCount = 10, ItemSize = 88, BoardH = 22;
+        public const int Rows = 3, ItemCount = 11, ItemSize = 88, BoardH = 22;
         private const int RowStep = 142, ColStep = 150;
 
         public UiRect Cabinet, Coins, Frame, Name, Picture, Pips, Desc, Reason, Buy;
@@ -76,13 +76,14 @@ namespace BrambleSong.Logic
             }
             for (int i = 0; i < ItemCount; i++)
             {
-                int row = i < 9 ? i / 3 : 1, col = i < 9 ? i % 3 : 3; // 동료 칸은 한 갈래에 하나뿐이라 가운데 줄 끝에 둔다
+                // 동료 칸은 한 갈래에 하나뿐이라 맨 윗줄 끝에, 노래 오르골은 연주 도구 줄 끝에 둔다
+                int row = i < 9 ? i / 3 : i - 9, col = i < 9 ? i % 3 : 3;
                 int cx = x + 118 + col * ColStep, by = o.Boards[row].Y;
                 o.Items[i] = new UiRect(cx - ItemSize / 2, by - ItemSize, ItemSize, ItemSize);
                 o.Tags[i] = new UiRect(cx - 72, by + 3, 144, 16);
                 o.Hits[i] = new UiRect(cx - 72, by - 92, 144, 92 + BoardH);
             }
-            o.SlotHead = new UiRect(o.Items[9].X - 28, o.Heads[1].Y, 144, 18);
+            o.SlotHead = new UiRect(o.Items[9].X - 28, o.Heads[0].Y, 144, 18);
             o.InstrumentNote = new UiRect(o.Items[9].X - 26, o.Boards[2].Y - 88, 140, 82);
 
             o.Frame = new UiRect(x + 680, y + 62, 254, 430);

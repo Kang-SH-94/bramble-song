@@ -218,7 +218,7 @@ namespace BrambleSong.Logic
         /// <summary>오늘 주운 자리 번호(서식지 안 0~99)가 어느 구역 것인지. 모르는 번호면 -1.</summary>
         public static int ZoneOfSpotIndex(int k)
         {
-            if (k >= ZoneGatherRules.SongSpotIndexBase) return k - ZoneGatherRules.SongSpotIndexBase;
+            if (k >= ZoneGatherRules.OldSongSpotIndexBase) return k - ZoneGatherRules.OldSongSpotIndexBase;
             if (k >= ZoneGatherRules.NodeIndexBase) return (k - ZoneGatherRules.NodeIndexBase) / ZoneGatherRules.NodeStride;
             if (k >= GateRules.SpotIndexBase) return (k - GateRules.SpotIndexBase) / ZoneRules.GateStride;
             return k / ZoneRules.SpotStride;

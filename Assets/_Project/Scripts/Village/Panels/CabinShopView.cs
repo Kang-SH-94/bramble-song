@@ -19,7 +19,7 @@ namespace BrambleSong.Village
             "Cabin/item_boots", "Cabin/item_cloak", "Cabin/item_bag",
             "Cabin/item_fork", "Cabin/item_stand", "Cabin/item_bell",
             "Cabin/item_lunch", "Cabin/item_snack", "Cabin/item_lamp",
-            "Cabin/item_slot",
+            "Cabin/item_slot", "Cabin/item_orgel",
         };
         private static readonly Color LockedTint = new Color(0.6f, 0.58f, 0.62f, 0.8f); // 아직 못 사는 물건은 어둡게
         private static readonly Color UsedTint = new Color(1f, 1f, 1f, 0.5f);            // 오늘 쓴 물건은 흐리게
@@ -161,7 +161,7 @@ namespace BrambleSong.Village
         }
 
         // 물건 그림(256칸) 아래에 비어 있는 몫. 그림을 새로 그려 넣으면 다시 잰다.
-        private static readonly float[] gaps = { 0.098f, 0.125f, 0.137f, 0.086f, 0.051f, 0.016f, 0.156f, 0.117f, 0.125f, 0.113f };
+        private static readonly float[] gaps = { 0.098f, 0.125f, 0.137f, 0.086f, 0.051f, 0.016f, 0.156f, 0.117f, 0.125f, 0.113f, 0.098f };
         private static float GroundGap(int i) { return gaps[i]; }
 
         // 선반 턱의 표: 단계 점(있으면) + 값(동전) / 자물쇠와 레벨 / 초록 "가진 것"

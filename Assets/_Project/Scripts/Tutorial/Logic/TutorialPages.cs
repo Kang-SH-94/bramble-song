@@ -24,7 +24,6 @@ namespace BrambleSong.Logic
             // 첫 카드: 무엇을 하는 게임인지 → 지금 무엇부터 할지(마을이 어지럽고 할 일을 몰랐다는 소감, 12-20)
             { "tutorial.welcome", new[] { "tutorial.welcome", "tutorial.welcome.p2" } },
             { "tutorial.once.herd", new[] { "tutorial.once.herd", "tutorial.once.herd.p2" } },
-            { "tutorial.once.song", new[] { "tutorial.once.song", "tutorial.once.song.p2" } },
             { "tutorial.once.companion", new[] { "tutorial.once.companion", "tutorial.once.companion.p2" } },
             { "tutorial.once.b_workshop", new[] { "tutorial.once.b_workshop", "tutorial.once.b_workshop.p2" } },
             { "tutorial.once.b_ranch", new[] { "tutorial.once.b_ranch", "tutorial.once.b_ranch.p2" } },

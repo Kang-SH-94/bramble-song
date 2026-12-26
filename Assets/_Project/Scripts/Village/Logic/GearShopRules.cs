@@ -12,6 +12,7 @@ namespace BrambleSong.Logic
         TuningFork = 3, MusicStand = 4, EchoBell = 5,
         Lunchbox = 6, Snack = 7, Lamp = 8,
         CompanionSlot = 9,
+        SongOrgel = 10,
     }
 
     /// <summary>물건 갈래: 단계 장비(1~3단계), 연주 도구(한 번 사면 계속), 하루 쓰는 물건(그날만), 동료 칸.</summary>
@@ -34,6 +35,7 @@ namespace BrambleSong.Logic
             ShopItem.TuningFork, ShopItem.MusicStand, ShopItem.EchoBell,
             ShopItem.Lunchbox, ShopItem.Snack, ShopItem.Lamp,
             ShopItem.CompanionSlot,
+            ShopItem.SongOrgel,
         };
 
         // ---------- 값 표 (재화 재계산 때 여기만 고친다) ----------
@@ -47,9 +49,12 @@ namespace BrambleSong.Logic
         public const int TuningForkPrice = 120;
         public const int MusicStandPrice = 100;
         public const int EchoBellPrice = 90;
+        /// <summary>노래 오르골: 오늘의 노래를 부르기 놀이 없이 튼다. 한 번 사면 계속 쓴다.</summary>
+        public const int SongOrgelPrice = 150;
         public const int TuningForkLevel = 3;
         public const int MusicStandLevel = 2;
         public const int EchoBellLevel = 2;
+        public const int SongOrgelLevel = 2;
 
         public const int LunchboxPrice = 20;
         public const int SnackPrice = 15;
@@ -83,7 +88,7 @@ namespace BrambleSong.Logic
             switch (item)
             {
                 case ShopItem.Boots: case ShopItem.Cloak: case ShopItem.Bag: return ShopKind.Tiered;
-                case ShopItem.TuningFork: case ShopItem.MusicStand: case ShopItem.EchoBell: return ShopKind.Tool;
+                case ShopItem.TuningFork: case ShopItem.MusicStand: case ShopItem.EchoBell: case ShopItem.SongOrgel: return ShopKind.Tool;
                 case ShopItem.Lunchbox: case ShopItem.Snack: case ShopItem.Lamp: return ShopKind.Daily;
                 default: return ShopKind.Slot;
             }
@@ -140,6 +145,7 @@ namespace BrambleSong.Logic
                 case ShopItem.TuningFork: return TuningForkPrice;
                 case ShopItem.MusicStand: return MusicStandPrice;
                 case ShopItem.EchoBell: return EchoBellPrice;
+                case ShopItem.SongOrgel: return SongOrgelPrice;
                 case ShopItem.Lunchbox: return LunchboxPrice;
                 case ShopItem.Snack: return SnackPrice;
                 case ShopItem.Lamp: return LampPrice;
@@ -154,7 +160,8 @@ namespace BrambleSong.Logic
             {
                 case ShopKind.Tiered: return TierLevels[Math.Min(TierOf(save, item), MaxTier - 1)];
                 case ShopKind.Tool:
-                    return item == ShopItem.TuningFork ? TuningForkLevel : item == ShopItem.MusicStand ? MusicStandLevel : EchoBellLevel;
+                    return item == ShopItem.TuningFork ? TuningForkLevel : item == ShopItem.MusicStand ? MusicStandLevel
+                        : item == ShopItem.SongOrgel ? SongOrgelLevel : EchoBellLevel;
                 case ShopKind.Slot: return ShepherdLevelRules.LevelForCompanionSlots(save.CompanionSlots + 1);
                 default: return 1;
             }
@@ -201,7 +208,7 @@ namespace BrambleSong.Logic
                 case ShopItem.Boots: save.BootsLevel = BootsLevel(save) + 1; save.HasSoftBoots = true; break;
                 case ShopItem.Cloak: save.CloakLevel = CloakLevel(save) + 1; save.HasMossCloak = true; break;
                 case ShopItem.Bag: save.BagLevel = BagLevel(save) + 1; break;
-                case ShopItem.TuningFork: case ShopItem.MusicStand: case ShopItem.EchoBell: save.OwnedTools.Add((int)item); break;
+                case ShopItem.TuningFork: case ShopItem.MusicStand: case ShopItem.EchoBell: case ShopItem.SongOrgel: save.OwnedTools.Add((int)item); break;
                 case ShopItem.Lunchbox: save.LunchboxDay = save.Day; break;
                 case ShopItem.Snack: save.SnackDay = save.Day; break;
                 case ShopItem.Lamp: save.LampDay = save.Day; break;

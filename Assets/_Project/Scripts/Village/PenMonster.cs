@@ -78,7 +78,11 @@ namespace BrambleSong.Village
             // 금빛 괴물은 반짝임을 붙여 한눈에 귀한 것임을 알게 한다.
             if (monster.IsVariant) BrambleSong.Art.LumiMotes.Attach(body); // 루미 빛 알갱이
             BrambleSong.Art.StarLabiSparkle.Attach(body, monster.SpeciesId); // 별라비 큰 반짝임
-            rig = BrambleSong.Art.LabiRig.Attach(body, transform, key); // 뼈대(이펙트·그림자가 찾으므로 먼저 붙인다)
+            // 새끼는 작게. 뼈대가 있는 종은 머리가 크고 다리가 짧은 새끼 몸으로, 없는 종은 크기만 줄여 선다.
+            bool kid = LabiGrowthRules.IsKid(monster);
+            float size = kid ? LabiKidShape.Of(monster.SpeciesId).Size : 1f;
+            transform.localScale = new Vector3(size, size, 1f);
+            rig = BrambleSong.Art.LabiRig.Attach(body, transform, key, kid ? monster.SpeciesId : null); // 뼈대(이펙트·그림자가 찾으므로 먼저 붙인다)
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
             BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
@@ -99,6 +103,7 @@ namespace BrambleSong.Village
             float h = body.sprite != null ? body.sprite.bounds.size.y : 1f;
             noteBaseY = h + 2f / 16f;
             go.transform.localPosition = new Vector3(0, noteBaseY, 0);
+            go.transform.localScale = new Vector3(1f / transform.localScale.x, 1f / transform.localScale.y, 1f); // 새끼 위 음표도 같은 크기로
             note = go.transform;
         }
 

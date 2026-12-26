@@ -9,17 +9,16 @@ namespace BrambleSong.Tests
         [Test]
         public void NothingAnswered_Lowers()
         {
-            Assert.IsTrue(AutoLowerRules.ShouldLower(false, false, false, false, false));
+            Assert.IsTrue(AutoLowerRules.ShouldLower(false, false, false, false));
         }
 
         [Test]
         public void AnythingAnswering_KeepsInstrument()
         {
-            Assert.IsFalse(AutoLowerRules.ShouldLower(true, false, false, false, false), "합주 중");
-            Assert.IsFalse(AutoLowerRules.ShouldLower(false, true, false, false, false), "사건이 받음");
-            Assert.IsFalse(AutoLowerRules.ShouldLower(false, false, true, false, false), "덤불 등이 답함");
-            Assert.IsFalse(AutoLowerRules.ShouldLower(false, false, false, true, false), "곡을 맞춰 가는 중");
-            Assert.IsFalse(AutoLowerRules.ShouldLower(false, false, false, false, true), "숨은 라비 앞");
+            Assert.IsFalse(AutoLowerRules.ShouldLower(true, false, false, false), "합주 중");
+            Assert.IsFalse(AutoLowerRules.ShouldLower(false, true, false, false), "사건이 받음");
+            Assert.IsFalse(AutoLowerRules.ShouldLower(false, false, true, false), "덤불 등이 답함");
+            Assert.IsFalse(AutoLowerRules.ShouldLower(false, false, false, true), "숨은 라비 앞");
         }
     }
 }
