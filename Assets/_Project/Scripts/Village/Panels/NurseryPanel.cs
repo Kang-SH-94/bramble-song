@@ -59,8 +59,8 @@ namespace BrambleSong.Village
         public static readonly bool SceneEnabled = true;
         private const int TabPairs = 0, TabBuilding = 1;
         private const float SubBackBright = 0.4f; // 넓히기 창 뒤의 같은 방은 더 어둡게
-        /// <summary>짝짓기 뒤 짧은 장면 스위치. 움직이는 시안을 사용자가 보고 좋다고 하면 켠다.</summary>
-        public static readonly bool PairSceneEnabled = false;
+        /// <summary>짝짓기 뒤 짧은 장면 스위치. 끄면 예전처럼 알림과 소리만 난다.</summary>
+        public static readonly bool PairSceneEnabled = true;
         private readonly PairSceneView pairScene = new PairSceneView();
         private readonly NurseryShelfView shelf = new NurseryShelfView();
 
