@@ -7,6 +7,7 @@ namespace BrambleSong.Tests
     public class TutorialTraceTimeCardsTests
     {
         [TestCase(TutorialSignal.TraceFound, "tutorial.once.trace", TutorialOnce.TraceIntro)]
+        [TestCase(TutorialSignal.WorkTabOpened, "tutorial.once.work", TutorialOnce.WorkIntro)]
         [TestCase(TutorialSignal.ZoneTraveled, "tutorial.once.time", TutorialOnce.TimeIntro)]
         public void SignalShowsCardOnce(TutorialSignal signal, string key, TutorialOnce once)
         {
@@ -52,10 +53,13 @@ namespace BrambleSong.Tests
         [Test]
         public void NewBitsDoNotOverlapOldCards()
         {
-            int all = 0;
+            int all = 0, more = 0;
             foreach (TutorialOnce o in System.Enum.GetValues(typeof(TutorialOnce)))
             {
-                int b = TutorialFlow.BitOf(o);
+                int b = TutorialFlow.BitOf(o), m = TutorialFlow.MoreBitOf(o);
+                if (o != TutorialOnce.None) Assert.IsTrue((b != 0) != (m != 0), o + " 은(는) 두 칸 가운데 꼭 한 칸에 적힌다");
+                Assert.AreEqual(0, more & m, o + " 비트가 다른 카드와 겹친다");
+                more |= m;
                 if (b == 0) continue;
                 Assert.AreEqual(0, all & b, o + " 비트가 다른 카드와 겹친다");
                 all |= b;

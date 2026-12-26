@@ -47,6 +47,7 @@ namespace BrambleSong.Village
         private readonly List<LabiRow> labi = new List<LabiRow>();
         private int picked = -1;
         private int version, builtFor = -1;
+        private bool energyLow;
         private string energyText, energyHelp, slotsText, pickTitle, noneText, pickHint, othersText, stationsTitle, buildTitle, costLabel;
 
         public WorkSection(VillageContext ctx) { this.ctx = ctx; }
@@ -119,7 +120,12 @@ namespace BrambleSong.Village
             builtFor = stamp;
             stations.Clear(); builds.Clear(); labi.Clear();
             energyText = save.SongEnergy + "/" + RanchWorkRules.EnergyCap;
-            energyHelp = T("energy_help", "라비에게 연주하면 차고, 맡긴 라비가 써서 부품을 만들어요. 부품은 건물을 키울 때 써요.");
+            // 기운이 적으면 어디에 쓰는지보다 어떻게 올리는지가 먼저다(0/20인데 올리는 법이 안 보인 지적).
+            energyLow = RanchWorkRules.EnergyIsLow(save);
+            energyHelp = energyLow
+                ? VillageText.Format("ranch.work.energy_fill", "연주하면 차요: 그날 첫 공연 +{0}~{1}, 숨은 라비 부르기 +{2}, 테이밍 +{3}, 저녁 연주 +{4}",
+                    RanchWorkRules.EnergyFromConcertMin, RanchWorkRules.EnergyFromConcertMax, RanchWorkRules.EnergyFromCall, RanchWorkRules.EnergyFromTame, RanchWorkRules.EnergyFromSerenade)
+                : T("energy_help", "라비에게 연주하면 차고, 맡긴 라비가 써서 부품을 만들어요. 부품은 건물을 키울 때 써요.");
             int level = save.LevelOf(BuildingId.Ranch);
             int used = save.RanchStations == null ? 0 : save.RanchStations.Count;
 stationsTitle = T("stations", "라비가 하는 일");
@@ -297,7 +303,7 @@ row.StateText = InputReason(save, r); row.StateColor = UiSkin.Warn; break;
                 Hud.Fill(c, i < ctx.Save.SongEnergy ? UiSkin.AccentFill : UiSkin.BarEmpty);
             }
             VillageGui.Label(new Rect(x + RanchWorkRules.EnergyCap * 10 * s + 4 * s, r.y + 3 * s, 60 * s, 18 * s), energyText, VillageGui.BodySize);
-            VillageGui.Label(new Rect(r.x + 10 * s, r.y + 20 * s, r.width - 20 * s, 16 * s), energyHelp, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
+            VillageGui.Label(new Rect(r.x + 10 * s, r.y + 20 * s, r.width - 20 * s, 16 * s), energyHelp, VillageGui.BodySize, TextAnchor.MiddleLeft, false, energyLow ? UiSkin.Accent : VillageGui.Dim);
         }
 
         private bool DrawStation(Rect r, StationRow row)

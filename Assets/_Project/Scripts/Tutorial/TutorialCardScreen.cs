@@ -49,7 +49,7 @@ namespace BrambleSong.Guide
         /// <summary>기능 스위치: 카드 장면 그림. 문제가 생기면 false로 끄면 글만 보인다 (작업 규칙 9번).</summary>
         public const bool ArtEnabled = true;
 
-        private const string SongCardKey = "tutorial.once.song", CompanionCardKey = "tutorial.once.companion";
+        private const string SongCardKey = "tutorial.once.song", CompanionCardKey = "tutorial.once.companion", LevelCardKey = "tutorial.once.level", EnergyPageKey = "tutorial.once.work.p2";
 
         /// <summary>한 장의 그림: 장면 표와, 카드를 만들 때 한 번만 찾아 둔 그림(그릴 때 문자열 합치기·찾기 없음, 작업 규칙 1번).</summary>
         private sealed class PageArt
@@ -171,6 +171,12 @@ namespace BrambleSong.Guide
                 string k2 = Tutorial.DetailKey2 ?? (song ? "song.wind.effect" : "monster.fox.ability");
                 return Loc.Format(textKey, key ?? "", Loc.Get(k1), Loc.Get(k2));
             }
+            // 목동 레벨 카드의 숫자는 규칙 값을 그대로 끼운다(규칙을 바꿔도 글이 어긋나지 않게).
+            if (textKey == LevelCardKey)
+                return Loc.Format(textKey, ShepherdLevelRules.TameExpOfGrade(1), ShepherdLevelRules.FirstFriendMultiplier, ShepherdLevelRules.ConcertExp, ShepherdLevelRules.RequestExp);
+            if (textKey == EnergyPageKey)
+                return Loc.Format(textKey, RanchWorkRules.EnergyCap, RanchWorkRules.EnergyFromConcertMin, RanchWorkRules.EnergyFromConcertMax,
+                    RanchWorkRules.EnergyFromCall, RanchWorkRules.EnergyFromTame, RanchWorkRules.EnergyFromSerenade);
             return key != null ? Loc.Format(textKey, key) : Loc.Get(textKey);
         }
 

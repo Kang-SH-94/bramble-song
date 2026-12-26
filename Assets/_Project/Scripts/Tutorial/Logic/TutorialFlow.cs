@@ -43,6 +43,7 @@ namespace BrambleSong.Logic
         BossConcertReady = 27, // 보스전 1단계를 넘겨 2단계 공연을 기다린다. 처음 한 번 2단계 도움말 카드
         TraceFound = 28,       // 흔적 덤불에서 라비 흔적을 처음 읽었다. 처음 한 번 흔적 도움말(시간대·날씨 조건)
         ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 시간 도움말을 아직 못 봤으면 여기서(튜토리얼 판은 보통 마을로 돌아가기 단계에서 먼저 본다)
+        WorkTabOpened = 30,    // 목장 창의 "일 맡기기" 탭을 열었다. 처음 한 번 일 맡기기·노래 기운 도움말 카드
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -87,6 +88,11 @@ namespace BrambleSong.Logic
         BossConcert = 23, // 보스전 2단계 공연 앞: 노트로 기세 꺾기·동료 솔로
         TraceIntro = 24,  // 흔적을 처음 읽었을 때: 흔적은 언제·어떤 날씨에 나오는지 단서(12-20 친구 테스트: 안개 조건을 몰라 하루를 헛보냄)
         TimeIntro = 25,   // 처음 마을로 돌아가라고 할 때(그때 이미 낮이 된다, 사용자 12-26), 튜토리얼을 건너뛰었으면 구역을 처음 옮겼을 때: 옮길 때마다 시간대가 흐른다(12-20 친구 테스트: 갑자기 밤이 됐다)
+        LevelIntro = 26,  // 경험치를 얻은 뒤 마을이 조용해졌을 때: 목동 레벨은 무엇으로 오르고 무엇이 열리는지(사용자 12-26 "튜토리얼을 못 본 것 같다")
+        WorkIntro = 27,   // 목장 "일 맡기기" 탭을 처음 열었을 때: 일 맡기는 법과 노래 기운 올리는 법. 목장 소개 카드의 셋째 장이었는데,
+                          // 목장 카드를 이미 본 저장에서는 새 장이 안 나왔다(사용자 12-26 "노래 기운은 어떻게 올려? 튜토리얼이 없네")
+        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 28부터 이어 쓴다.
+        // 이미 나간 카드에 새 내용을 더할 때는 장을 덧붙이지 말고 새 카드로 만든다: 옛 저장은 그 카드를 본 것으로 되어 새 장을 못 본다.
     }
 
     public enum PromptKind { None = 0, Hint = 1, Card = 2 }
@@ -107,10 +113,12 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class TutorialData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2; // 2 = 새 부르기 도움말을 못 본 옛 저장에 한 번 더 보여 줌(Sanitize)
         public int Version = CurrentVersion;
         public TutorialStage Stage = TutorialStage.Welcome;
         public TutorialOnce Seen = TutorialOnce.None;
+        /// <summary>27번 카드부터의 "봤음" 비트(MoreBitOf). 옛 저장은 0이라 새 카드가 한 번씩 나온다.</summary>
+        public int SeenMore;
         /// <summary>서식지에서 이미 동료가 생겼다. 마을로 돌아와도 "동료 고르기" 단계를 건너뛴다(옛 저장은 false).</summary>
         public bool CompanionJoined;
         /// <summary>마을로 돌아온 뒤 안내(VillageGuideRules): 0 시작 전, 1 하는 중, 2 끝남. 옛 저장은 0이라 다음에 마을에 올 때 정한다.</summary>
@@ -141,6 +149,10 @@ namespace BrambleSong.Logic
             {
                 d.Stage = TutorialStage.Done; // 모르는 값이면 가르치지 않는다 (같은 걸 또 보는 것보다 낫다)
             }
+            // 부르기를 한 키로 바꾸면서 덤불 카드의 글이 통째로 바뀌었는데 "봤음" 자리는 그대로라, 옛 방식 카드를 본 저장은 새 부르는 법을 못 봤다.
+            // 그때 저장은 마을 안내 칸(VillageGuide, 새 부르기 바로 뒤에 생김)이 비어 있다. 그 저장만 한 번 다시 보여 준다.
+            if (d.Version < 2 && d.Stage == TutorialStage.Done && d.VillageGuide == VillageGuideRules.NotStarted)
+                d.Seen = (TutorialOnce)((int)d.Seen & ~BitOf(TutorialOnce.HiddenListen));
             d.Version = TutorialData.CurrentVersion;
         }
 
@@ -223,6 +235,8 @@ namespace BrambleSong.Logic
                 case TutorialOnce.BossConcert: return Card("tutorial.once.boss_concert", "Cheer", TutorialScreen.Other); // 동료 솔로 = 응원 키
                 case TutorialOnce.TraceIntro: return Card("tutorial.once.trace", null, TutorialScreen.Other);
                 case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
+                case TutorialOnce.WorkIntro: return Card("tutorial.once.work", null, TutorialScreen.Other);
+                case TutorialOnce.LevelIntro: return Card("tutorial.once.level", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
         }
@@ -284,6 +298,7 @@ namespace BrambleSong.Logic
             if (pendingCard != TutorialOnce.None)
             {
                 Data.Seen = (TutorialOnce)((int)Data.Seen | BitOf(pendingCard));
+                Data.SeenMore |= MoreBitOf(pendingCard);
                 pendingCard = TutorialOnce.None;
                 return true;
             }
@@ -367,6 +382,28 @@ namespace BrambleSong.Logic
             return false;
         }
 
+        /// <summary>목동 레벨 카드가 뜨기 전에 마을이 조용해야 하는 시간(초).</summary>
+        public const float LevelCardQuietSeconds = 1.5f;
+        private float levelQuiet;
+
+        /// <summary>
+        /// 목동 레벨 도움말: 경험치를 얻은 뒤 마을에서 다른 창·카드 없이 잠깐 조용할 때 한 번 띄운다.
+        /// 왜 테이밍 직후가 아닌가: 첫 테이밍 뒤에는 동료·가락·시간 카드가 이어서 떠서 또 띄우면 읽지 않고 넘긴다.
+        /// 왜 일(신호)이 아니라 경험치를 보나: 이 카드가 생기기 전부터 하던 저장에서도 한 번은 나와야 한다.
+        /// calm = 마을이고 건물 창·아침 소식·다른 카드가 하나도 안 떠 있음. 바뀌었으면 true.
+        /// </summary>
+        public bool TickLevelCard(float deltaSeconds, bool calm, int shepherdExp)
+        {
+            if (HasSeen(TutorialOnce.LevelIntro)) return false;
+            if (!calm || shepherdExp <= 0 || pendingCard != TutorialOnce.None)
+            {
+                levelQuiet = 0f;
+                return false;
+            }
+            levelQuiet += deltaSeconds;
+            return levelQuiet >= LevelCardQuietSeconds && ShowOnce(TutorialOnce.LevelIntro);
+        }
+
         /// <summary>다른 화면이 알려 준 일. 단계를 넘기거나 한 번 카드를 띄운다. 바뀌었으면 true.</summary>
         public bool OnSignal(TutorialSignal signal)
         {
@@ -392,6 +429,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.BossMet: return ShowOnce(TutorialOnce.BossDuel);
                 case TutorialSignal.BossConcertReady: return ShowOnce(TutorialOnce.BossConcert);
                 case TutorialSignal.TraceFound: return ShowOnce(TutorialOnce.TraceIntro);
+                case TutorialSignal.WorkTabOpened: return ShowOnce(TutorialOnce.WorkIntro);
                 case TutorialSignal.ZoneTraveled: return ShowOnce(TutorialOnce.TimeIntro);
             }
             var s = Data.Stage;
@@ -427,12 +465,12 @@ namespace BrambleSong.Logic
         /// <summary>그 한 번 카드를 이미 봤는지(목장 창이 소개 카드 뒤에 구역 카드를 고를 때).</summary>
         public bool HasSeen(TutorialOnce once)
         {
-            return ((int)Data.Seen & BitOf(once)) != 0;
+            return ((int)Data.Seen & BitOf(once)) != 0 || (Data.SeenMore & MoreBitOf(once)) != 0;
         }
 
         private bool ShowOnce(TutorialOnce once)
         {
-            if (((int)Data.Seen & BitOf(once)) != 0 || pendingCard != TutorialOnce.None) return false;
+            if (HasSeen(once) || pendingCard != TutorialOnce.None) return false;
             pendingCard = once;
             return true;
         }
@@ -445,9 +483,18 @@ namespace BrambleSong.Logic
         public static int BitOf(TutorialOnce once)
         {
             int v = (int)once;
-            if (v <= 0) return 0;
+            if (v <= 0 || v >= FirstMore) return 0;
             if (v <= 8 && (v & (v - 1)) == 0) return v;
             return 1 << (v + 4);
+        }
+
+        private const int FirstMore = 27;
+
+        /// <summary>27번 카드부터의 "봤음" 비트(Data.SeenMore). 그 앞 카드는 0.</summary>
+        public static int MoreBitOf(TutorialOnce once)
+        {
+            int v = (int)once;
+            return v >= FirstMore ? 1 << (v - FirstMore) : 0;
         }
 
         /// <summary>튜토리얼 건너뛰기 (옵션에서 끄거나 "건너뛰기"를 눌렀을 때).</summary>
