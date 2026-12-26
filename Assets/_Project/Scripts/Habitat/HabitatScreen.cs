@@ -117,6 +117,7 @@ namespace BrambleSong
             if (ctrl.Phase == HabitatPhase.Explore) ReserveMessages(area, s); // 이정표 이름표가 알림 줄 밑에 깔리지 않게
             if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.DuetGate == null) DrawWelcomeLabel(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             // 합주 칸·돌 가락 칸은 지금 눌러야 할 키라서 먼저 자리를 잡고, 알림 말풍선이 이 칸을 비킨다(예전엔 나중에 그려 서로 겹쳤다).
             if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv, avoid);
@@ -542,6 +543,47 @@ namespace BrambleSong
             }
         }
 
+        // 마중 자리 이름표 글: 상태나 언어가 바뀔 때만 다시 만든다.
+        private string welcomeLabel;
+        private WelcomeState welcomeLabelState;
+        private Language welcomeLabelLang;
+        private const float WelcomeReadRange = 5f; // 이만큼 가까이 가면 자리 위에 이름표가 뜬다(칸)
+
+        /// <summary>
+        /// 마중 자리 위 이름표: 누구를 초대했고 언제 오는지. 와서 기다리는 동안에는 덤불 위 부르기 안내가 있으니 띄우지 않는다.
+        /// 악기를 든 동안에도 쉰다(발밑 키와 안내가 먼저다).
+        /// </summary>
+        private void DrawWelcomeLabel(GameRoot root, Rect area, float s)
+        {
+            var w = ctrl.Welcome;
+            if (w == null || ctrl.WaitingGuest() != null || (ctrl.Sound != null && ctrl.Sound.Raised)) return;
+            Vector2 top = ctrl.WelcomeTop, player = ctrl.Player.transform.position;
+            if (Vector2.Distance(player, top) > WelcomeReadRange) return;
+            var lang = BrambleSong.Localization.Loc.Current;
+            if (welcomeLabel == null || welcomeLabelState != ctrl.WelcomeNow || welcomeLabelLang != lang)
+            {
+                welcomeLabelState = ctrl.WelcomeNow;
+                welcomeLabelLang = lang;
+                welcomeLabel = WelcomeText.State(w, ctrl.WelcomeNow);
+            }
+            // 들어서며 띄운 알림에 같은 글이 아직 떠 있으면 쉰다(같은 말풍선 두 개가 겹쳐 뜬다).
+            for (int i = 0; i < ctrl.Notices.Count; i++)
+            {
+                var n = ctrl.Notices.Get(i);
+                if (n.Text == welcomeLabel && WorldNoticeLog.Alpha(n, ctrl.Elapsed) > 0) return;
+            }
+            var st = Hud.Style(11);
+            float tw = Mathf.Min(Mathf.Ceil(Hud.TextWidth(welcomeLabel, st)) + s, NoticeMaxWidth * s), th = Hud.TextHeight(welcomeLabel, st, tw);
+            float bw = tw + 14 * s, bh = th + 8 * s;
+            var p = root.View.WorldToGui(new Vector3(top.x, top.y, 0));
+            var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - bw / 2, area.x + 4 * s, area.xMax - bw - 4 * s)),
+                Mathf.Round(Mathf.Clamp(p.y - bh - 3 * s, area.y + 4 * s, area.yMax - bh - 34 * s)), bw, bh);
+            r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+            avoid.Reserve(r.x, r.y, r.width, r.height);
+            Hud.Box(r, 0.85f);
+            Hud.Label(new Rect(r.x + 7 * s, r.y + 4 * s, tw, th), welcomeLabel, st);
+        }
+
         // 숨은 덤불 안내 글: 언어·악기·필요 수·상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지).
         private string hiddenLikeText, hiddenStateText;
         private int hiddenKey = -1;
@@ -645,7 +687,8 @@ namespace BrambleSong
             if (b == null) return;
             Vector2 p = ctrl.Player.transform.position;
             if (Vector2.Distance(p, b.Pos) < HabitatController.RustleRange) return;
-            WayMarker.Draw(root.View, s, HabitatController.TopOf(b.Renderer, b.Pos, 1.4f), b.Pos, p, Hud.Text("habitat.meet.mark", "라비 기척"), 4 * s);
+            WayMarker.Draw(root.View, s, HabitatController.TopOf(b.Renderer, b.Pos, 1.4f), b.Pos, p,
+                b.IsGuest ? Hud.Text("welcome.mark", "초대한 라비") : Hud.Text("habitat.meet.mark", "라비 기척"), 4 * s);
         }
 
         private void DrawNotices(GameRoot root, Rect area, float s)

@@ -31,6 +31,8 @@ namespace BrambleSong
         public bool Done;
         /// <summary>부르다가 놀라게(지루하게) 한 횟수. 자리를 떠났다 와도 이어서 센다.</summary>
         public int CallStartles;
+        /// <summary>마중 자리로 초대한 라비가 숨은 덤불.</summary>
+        public bool IsGuest;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
         public bool IsTrailDen;
         /// <summary>흔적 길 끝 덤불에 흔적 우두머리가 숨었는지(출현 조건을 채웠을 때만, TrailBossRules.Gate).</summary>
@@ -344,6 +346,7 @@ namespace BrambleSong
                 var why = rs != null ? EncounterRules.Eligibility(rs, Habitat.Id, ctx) : null;
                 restFound = TraceRestRules.ForceTarget(Plan, Habitat.Spots[restSpot], restSpecies, why != null && why.Count == 0);
             }
+            PlanWelcome(ctx, restFound ? Habitat.Spots[restSpot] : (GridPoint?)null); // 우연히 숨는 라비가 다 정해진 뒤에 더한다
             // 길목지기가 있는 구역은 사나운 라비가 돌아다니는 대신 길목을 지킨다(둘이 겹치지 않게).
             // 첫 서식지는 목동 Lv5 전에는 길목지기도 없다(사나운 라비를 테이밍할 악기가 아직 없다).
             Guard = FierceGateRules.Allows(habitatId, ctx.ShepherdLevel) ? GuardRules.GuardFor(Habitat, root.Day.FledToday) : null;
@@ -389,6 +392,7 @@ namespace BrambleSong
                 if (!ZoneLockRules.BlocksWay(e, GateRules.CanOpen(e.LockKind, lockParty))) continue;
                 foreach (var c in ZoneLockRules.Cells(e)) layout.BlockCell(c.X, c.Y);
             }
+            BuildWelcome();
             // 도착 자리가 막힌 칸(잠긴 길 바위·나무 등)과 겹치면 가장 가까운 트인 칸으로 옮긴다(끼어 못 움직이던 버그).
             {
                 Vector2 sp = Player.transform.position;
@@ -403,6 +407,7 @@ namespace BrambleSong
             // 흔적 길: 서식지마다 하루 한 번. 단서 능력 동료가 있으면 길 전체가 처음부터 보인다.
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
+            AvoidWelcome(gateCells);
             // 별빛 숲에는 흔적 길·우연한 사건이 없다(별똥별로 들어온 특별한 밤 자체가 사건).
             var trailPlan = InStarGrove ? null
                 : TrailBossRules.Waiting(save, habitatId) ? TrailRules.PlanWaiting(Habitat, layout, ctx, Plan, gateCells) // 못 이기고 떠난 첫 우두머리는 다음에 와도 기다린다
@@ -455,12 +460,13 @@ namespace BrambleSong
             }
             else if (stayAt.HasValue) Say(Hud.Format("habitat.stayed", "시간이 흘러 {0}이 됐어요.", HintText.TimeName(time)));
             else Say(Hud.Format("habitat.enter", "{0}에 왔어요. {1}, {2}.", ZoneName, HintText.TimeName(time), HintText.WeatherName(Weather)));
-            if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
+            if (Plan.TargetId == null && Plan.GuestId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else if (CallRules.Enabled) Say(Hud.Format("habitat.has_target_call", "어딘가 덤불이 흔들려요. 가까이 가서 악기를 꺼내([{0}]) 불러 보세요.", PlayInput.KeyName("Instrument")));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
             // 도와준 까닭을 알린다. 아직 못 만난 라비일 수 있어 이름은 적지 않는다.
             if ((meetHelp & MeetingHelp.Newcomer) != 0) TrailNote(Hud.Text("habitat.meet.newcomer", "처음 온 손님이 궁금한 라비가 가까이 와 있어요!"));
             else if ((meetHelp & MeetingHelp.Filled) != 0) TrailNote(Hud.Text("habitat.meet.filled", "늘 나오는 때가 아닌데 라비 한 마리가 나와 있어요."));
+            TellWelcome();
             // 상점 반딧불 등: 밤에 숨은 라비 덤불이 한동안 흔들려 자리를 보여 준다.
             if (GearShopRules.LampLit(save, time))
             {
@@ -510,6 +516,11 @@ namespace BrambleSong
                 var show = Habitat.SpotShow != null && i < Habitat.SpotShow.Length ? Habitat.SpotShow[i] : cell;
                 var b = new BushSpot { Index = i, Cell = cell, Kind = kind, Pos = new Vector2(show.X + 0.5f, show.Y + 0.3f) };
                 if (Plan.TargetId != null && Plan.TargetSpot.X == cell.X && Plan.TargetSpot.Y == cell.Y) b.TargetId = Plan.TargetId;
+                if (Plan.GuestId != null && Plan.GuestSpot.X == cell.X && Plan.GuestSpot.Y == cell.Y)
+                {
+                    b.TargetId = Plan.GuestId;
+                    b.IsGuest = true;
+                }
                 foreach (var t in Plan.Traces)
                     if (t.Spot.X == cell.X && t.Spot.Y == cell.Y) b.Trace = t;
                 var go = new GameObject("Bush" + i);
@@ -791,6 +802,7 @@ namespace BrambleSong
             int price = RanchSwapRules.Swap(save, r.RanchSwapId, r.Monster);
             if (price < 0) return;
             r.RanchFull = false;
+            WelcomeSwapped();
             // 나들이 결과(다녀왔어요 창)에도 데려온 라비로 적는다.
             summary.Caught.Add(r.Monster.IsVariant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(r.Spec.Id)) : HintText.MonsterName(r.Spec.Id));
             summary.CaughtIds.Add(r.Spec.Id);
@@ -2012,7 +2024,10 @@ namespace BrambleSong
         /// <summary>가리켜 줄 숨은 라비 덤불(도와준 구역에서만). 부르기 시작했거나 다 만났으면 null.</summary>
         public BushSpot MarkedBush()
         {
-            if ((meetHelp & MeetingHelp.Nearby) == 0 || Phase != HabitatPhase.Explore || (Call != null && Call.Active)) return null;
+            if (Phase != HabitatPhase.Explore || (Call != null && Call.Active)) return null;
+            var guest = WaitingGuest(); // 초대한 라비를 먼저 가리킨다
+            if (guest != null) return guest;
+            if ((meetHelp & MeetingHelp.Nearby) == 0 || Plan.TargetId == null) return null; // 초대한 라비와 합쳐졌으면 우연히 숨은 자리는 비어 있다
             foreach (var b in Bushes)
                 if (b.TargetId == Plan.TargetId && b.Cell.X == Plan.TargetSpot.X && b.Cell.Y == Plan.TargetSpot.Y) return b.Done ? null : b;
             return null;
@@ -2066,7 +2081,8 @@ namespace BrambleSong
             ExploreAlert = 0;
             AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
-            Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
+            if (GuestStartled(b)) Warn(WelcomeText.State(Welcome, WelcomeNow));
+            else Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
         }
 
         public AlertModifiers Modifiers()
@@ -3072,7 +3088,7 @@ namespace BrambleSong
         private void FinishTaming(MonsterSpec spec, CalmSession s, int perfect, int good, int miss, int bestCombo)
         {
             bool fierce = ActiveBush == null;
-            bool variant = random.NextDouble() < RanchRules.WildVariantChance || DevForceLumi; // DevForceLumi: 시험 키 F12
+            bool variant = random.NextDouble() < VariantChance() || DevForceLumi; // DevForceLumi: 시험 키 F12
             // 흔적 길 끝 라비(흔적 우두머리): 색 다른 확률은 평소대로(사용자 12-17 "이로치는 더 희귀하게"),
             // 대신 능력치가 센 개체로 남는다(TrailBossRules.ApplyStats). 흔적 길 덤 노래는 그대로.
             bool trailDen = ActiveBush != null && ActiveBush.IsTrailDen;
@@ -3160,6 +3176,7 @@ namespace BrambleSong
             if (ActiveBush != null)
             {
                 ActiveBush.Done = true;
+                FinishWelcome(res.RanchFull);
             }
             else if (Fierce != null && s != null) // 폭풍 공연이면 곁에 있던 사나운 라비(시험 키 F4)와 상관없다
             {
