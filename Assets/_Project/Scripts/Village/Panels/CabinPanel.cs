@@ -155,7 +155,8 @@ namespace BrambleSong.Village
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             BuildShopTexts(save);
             // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
-            instrumentsText = save.LevelOf(BuildingId.Workshop) <= 0
+            // 악기를 다 가졌으면 할 일이 없는 안내라 쉰다.
+            instrumentsText = VillageRules.OwnsAllInstruments(save) ? null : save.LevelOf(BuildingId.Workshop) <= 0
                 ? VillageText.Get("village.shop.instruments_build", "악기는 팔지 않아요. 마을 위쪽 빈 터에 악기 공방을 지으면 만들 수 있어요")
                 : VillageText.Get("village.shop.instruments", "악기는 악기 공방에서 만들어요");
         }
@@ -335,7 +336,7 @@ namespace BrambleSong.Village
                 }
                 y += (ShopCardH + 4) * s;
             }
-            VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 18 * s), instrumentsText, VillageGui.BodySize);
+            if (instrumentsText != null) VillageGui.Label(new Rect(r.x + 10 * s, y + 2 * s, r.width - 20 * s, 18 * s), instrumentsText, VillageGui.BodySize);
         }
 
         private void Buy(int index)

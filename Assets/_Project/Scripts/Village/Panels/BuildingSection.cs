@@ -40,7 +40,7 @@ namespace BrambleSong.Village
             atMax = level >= BuildingRules.MaxLevel;
             nowKey = VillageArt.BuildingKey(building, level);
             nowTitle = level <= 0 ? VillageText.Get("village.not_built", "아직 짓지 않았어요") : VillageText.Get("village.now", "지금");
-            nowEffect = level <= 0 ? null : VillageText.Effect(building, level);
+            nowEffect = level <= 0 ? null : VillageText.Effect(building, level, save);
             if (atMax)
             {
                 nextKey = null;
@@ -53,7 +53,7 @@ namespace BrambleSong.Village
             {
                 nextKey = VillageArt.BuildingKey(building, level + 1);
                 nextTitle = VillageText.Format("village.level", "{0}레벨", level + 1);
-                nextEffect = VillageText.Effect(building, level + 1);
+                nextEffect = VillageText.Effect(building, level + 1, save);
                 cost.Set(BuildingRules.CostToReach(building, level + 1), save);
                 check = VillageRules.CheckUpgrade(save, building);
             }
@@ -155,7 +155,7 @@ namespace BrambleSong.Village
             }
             else AudioService.PlaySfx(SoundKeys.JingleLevelUp);
             ctx.Toast(VillageText.Format("village.toast.upgraded", "{0}이(가) {1}레벨이 됐어요! {2}",
-                VillageText.BuildingName(building), now, VillageText.Effect(building, now)));
+                VillageText.BuildingName(building), now, VillageText.Effect(building, now, save)));
             ctx.Commit(true);
         }
     }

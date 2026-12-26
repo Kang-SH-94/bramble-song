@@ -138,7 +138,9 @@ building.ranch.effect.1	라비 {0}마리, 건초·꽃밭 구역	{0} Labi, hay an
 building.ranch.effect.2	라비 {0}마리, 물·그늘 구역 열림	{0} Labi, water and shade areas open	ラビ{0}匹、水辺・日かげエリアが開く	可养{0}只拉比，开放水边和树荫区
 building.ranch.effect.3	라비 {0}마리, 바위·등불 구역 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
 building.workshop.effect.1	하프를 만들 수 있어요 · 나무 악기 소리	Craft the harp · wooden sound	ハープを作れます・木の楽器の音	可以制作竖琴 · 木制乐器音色
+building.workshop.effect.1.owned	나무 악기 소리	Wooden sound	木の楽器の音	木制乐器音色
 building.workshop.effect.2	북을 만들 수 있어요 · 전자 악기 소리 열림	Craft the drum · electric sound opens	太鼓を作れます・電子楽器の音が開く	可以制作鼓 · 开放电子乐器音色
+building.workshop.effect.2.owned	전자 악기 소리 열림	Electric sound opens	電子楽器の音が開く	开放电子乐器音色
 building.workshop.effect.3	신시사이저 소리 열림	Synthesizer sound opens	シンセサイザーの音が開く	开放合成器音色
 building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
 building.nursery.effect.2	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
@@ -2050,6 +2052,7 @@ zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)�
 zone.confirm_home	한 번 더 [{0}]: 나들이를 마치고 마을로 가요	Press [{0}] again: end the trip and go to the village	もう一度[{0}]：おでかけを終えて村へ	再按一次 [{0}]：结束外出回村子
 goal.head	다음 목표	Next goal	次の目標	下一个目标
 goal.ranch_full	목장이 가득 찼어요. 목장 레벨을 올리거나 라비를 팔아 자리를 만들어요	The ranch is full. Upgrade it or sell a Labi to make room	牧場がいっぱいです。レベルを上げるかラビを売って場所を作りましょう	牧场满了。升级牧场或卖掉拉比腾出位置
+goal.ranch_full_max	목장이 가득 찼어요. 라비를 팔아 자리를 만들어요	The ranch is full. Sell a Labi to make room	牧場がいっぱいです。ラビを売って場所を作りましょう	牧场满了。卖掉拉比腾出位置
 goal.unlock	{0} 열기: {1}	Open {0}: {1}	{0}を開く：{1}	开放{0}：{1}
 goal.meet	서식지에서 새 라비를 만나요 (친구 {0}종)	Meet new Labi in the wild ({0} kinds befriended)	生息地で新しいラビに会おう（友だち{0}種）	去栖息地遇见新的拉比（已结交{0}种）
 tutorial.welcome.p2	@Interact 아래쪽 길 끝으로 나가요\n마을 아래 "서식지 지도" 표지 앞에서 누르면 지도가 열려요. 먼저 숲속 빈터로 가요.\n@- 마을 건물은 나중에\n라비를 만나고 재료를 모은 뒤 짓고 키워요. 할 일은 오른쪽 위 튜토리얼 칸이 알려 줘요.	@Interact Head out at the bottom of the path\nPress it at the "Habitat map" sign at the bottom of the village to open the map. Start with the Forest Glade.\n@- Buildings come later\nMeet Labi and gather materials first, then build. The tutorial box at the top right shows what to do.	@Interact 下の道の端から出る\n村の下の「生息地の地図」の標識の前で押すと地図が開きます。まずは森の空き地へ。\n@- 村の建物はあとで\nラビに会って材料を集めてから建てて育てます。やることは右上のチュートリアル欄が教えてくれます。	@Interact 从下方路的尽头出发\n在村子下方"栖息地地图"路牌前按下就会打开地图。先去林间空地。\n@- 村里的建筑以后再说\n先遇见拉比、收集材料，再建造升级。右上角的教程栏会告诉你要做什么。

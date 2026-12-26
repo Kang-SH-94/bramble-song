@@ -998,7 +998,7 @@ namespace BrambleSong.Village
             promptTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day)
                 ? VillageText.Get("village.prompt.peddler", "떠돌이 상인 보기")
                 : VillageText.Get("village.prompt.stall", "빈 장터 살피기");
-            plotSignTexts[(int)VillageSpot.Stall] = PeddlerRules.IsHere(save.Day) ? VillageText.Get("village.peddler.sign", "떠돌이 상인이 왔어요") : null;
+            plotSignTexts[(int)VillageSpot.Stall] = PeddlerRules.ShouldAnnounce(save) ? VillageText.Get("village.peddler.sign", "떠돌이 상인이 왔어요") : null;
             // 건넬 수 있는 의뢰·받을 수 있는 수집 기록 보상이 있으면 게시판 위에 알림 이름표를 띄운다(빈 터 이름표와 같은 자리·모양).
             // 둘을 한 숫자로 합치면 보상만 남아도 "끝낸 의뢰"로 보여 따로 센다(BoardSignRules).
             int readyRequests = BoardSignRules.ReadyRequests(save);
