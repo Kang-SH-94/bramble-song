@@ -35,6 +35,7 @@ namespace BrambleSong.UI
         private const int ZoneHeart = ZoneCustom, ZoneVersion = ZoneCustom + 1, ZonePreview = ZoneCustom + 2, ZonePick = ZoneCustom + 3, ZoneDifficulty = ZoneCustom + 4;
 
         private readonly SongPickerSetup setup;
+        private readonly SongLyricLine lyric = new SongLyricLine(TextAnchor.MiddleCenter);
         private readonly List<BandSongId> shown = new List<BandSongId>();
         private readonly string[][] words = new string[BandSongBook.Order.Length][];
         private readonly string[] names = new string[BandSongBook.Order.Length];
@@ -290,6 +291,23 @@ namespace BrambleSong.UI
             PictureCache.DrawCover(sr, PictureCache.Get(path), Color.white);
         }
 
+        /// <summary>미리 듣는 동안 큰 그림 아래쪽에 지금 부르는 가사(노래 말이 다르면 번역까지). 종이는 아래 끝을 지키고 줄 수만큼 위로 자란다.</summary>
+        private void DrawLyric(UiRect pic)
+        {
+            if (!setup.Preview.IsPlaying(version)) return;
+            var lyrics = setup.Preview.Lyrics;
+            double now = lyrics != null ? setup.Preview.Seconds : 0;
+            float s = MenuDraw.Scale;
+            int textW = pic.W - 8;
+            float h = lyric.WrappedHeight(lyrics, now, textW * s);
+            if (h <= 0) return;
+            int boxH = Mathf.CeilToInt(h / s) + 8;
+            var box = new UiRect(pic.X - 3, pic.Bottom - boxH + 3, pic.W + 6, boxH);
+            GladeGui.Paper(box, false);
+            var sr = MenuDraw.ToScreen(new UiRect(pic.X + 4, box.Y + 4, textW, boxH - 8));
+            lyric.DrawWrapped(sr, lyrics, now);
+        }
+
         protected override void DrawSide(UiRect r)
         {
             if (!HasSong) return;
@@ -298,6 +316,7 @@ namespace BrambleSong.UI
             // 그림 높이는 창 높이에 맞춰 줄인다: 언어 단추 두 줄이 붙어도 아래 단추까지 다 들어가게.
             int picH = Mathf.Min(170, r.H - 218 - versionH);
             DrawPicture(GladeGui.Mount(new UiRect(x, y, w, picH)), PictureOf(id));
+            DrawLyric(new UiRect(x, y, w, picH));
             y += picH + 5;
             GladeGui.Big(new UiRect(x, y, w, 26), sideName, 20, UiSkin.Text);
             y += 26;
