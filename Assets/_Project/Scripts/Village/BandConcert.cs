@@ -117,7 +117,17 @@ namespace BrambleSong.Village
         private readonly double[] autoUpAt = new double[8];
 
         /// <summary>곡 시작부터 판정 시각(초). 시작 전이면 음수.</summary>
-        public double SongTime { get { return CalmSound.JudgeNow - startClock; } }
+        public double SongTime { get { return Paused ? pausedAt : CalmSound.JudgeNow - startClock; } }
+
+        // ---------- 일시정지 ----------
+
+        /// <summary>공연이 멈춰 있는지(Esc 메뉴, 창 포커스 잃음, 도움말 카드). 멈춘 동안 SongTime은 그 자리에 서 있다.</summary>
+        public bool Paused { get; private set; }
+        private double pausedAt;
+        private BrambleSong.UI.BandPauseScreen pauseMenu; // 떠 있는 멈춤 메뉴(없으면 null)
+        private bool menuRequested; // 화면의 "Esc 메뉴"를 마우스로 눌렀다. OnGUI에서 바로 열지 않고 다음 Update에서 연다
+        // 이어 한 뒤 첫 노트의 판정 폭이 열리는 시각. 그 전에는 다시 들려주는 부분이라 누른 키를 판정하지 않는다.
+        private double pressFrom = double.MinValue;
 
         public double StepSeconds { get { return stepSec; } }
         /// <summary>노트가 길 맨 위에서 판정선까지 내려오는 시간(초). 고른 노트 속도(SaveData.BandNoteSpeed)를 판을 시작할 때 읽어 끝까지 쓴다.</summary>
@@ -211,7 +221,9 @@ namespace BrambleSong.Village
         private int bossKeys;
         /// <summary>보스 판 곡이 끝났다(인자: 놓쳐서 멈췄는지). 서식지(HabitatController)가 기세를 따져 이기고 지는 것을 정한다.</summary>
         public Action<bool> BossFinished;
-        /// <summary>보스 판이 중간에 멈췄다(일시정지·Esc). 서식지는 2단계 시작 전으로 돌아간다.</summary>
+        /// <summary>멈춤 메뉴에서 "처음부터 다시"를 골랐다. 부른 쪽이 자기 상태를 되돌리고 BeginBoss를 다시 부른다.</summary>
+        public Action BossRestart;
+        /// <summary>보스 판을 중간에 그만뒀다(멈춤 메뉴의 나가기). 서식지는 2단계 시작 전으로 돌아간다.</summary>
         public Action BossStopped;
 
         /// <summary>
@@ -241,6 +253,9 @@ namespace BrambleSong.Village
         private bool StartRun(BandSongId id, BandDifficulty difficulty, int modifiers)
         {
             var save = ctx.Save;
+            Paused = false;
+            menuRequested = false;
+            pressFrom = double.MinValue;
             BandRules.Normalize(save);
             // 언어 버전이 있는 곡이면 여기서 실제로 틀 버전으로 바꾼다. 모든 공연·연습이 지나는 한 곳이라 새 길도 빠뜨리지 않는다.
             // 이벤트 공연은 부르는 쪽이 곡을 정해 준다: 잠긴 곡·안 고른 언어를 저장에 적지 않게 건너뛴다.
@@ -398,9 +413,16 @@ namespace BrambleSong.Village
 
         private void UpdatePlaying()
         {
-            // 일시정지·포커스 잃음·Esc: 공연을 멈춘다(박에 맞춘 소리를 중간에서 다시 이을 수 없어서). 기록과 보상은 없다.
-            if (BandPause.ShouldStop(BrambleSong.UI.PauseService.Reasons, AllowedPause)) { Interrupt(); return; }
-            if (PlayInput.Back) { Interrupt(); return; }
+            var reasons = BrambleSong.UI.PauseService.Reasons;
+            if (Paused)
+            {
+                // 메뉴가 닫히고 다른 멈출 까닭(포커스, 도움말 카드)도 없으면 박을 다시 세고 잇는다.
+                if (pauseMenu == null && !BandPause.ShouldStop(reasons, AllowedPause)) Resume();
+                return;
+            }
+            // Esc·창 포커스 잃음은 메뉴를 띄우고 멈춘다. 다른 창(도움말 카드 등)이 멈춘 것이면 그 창이 닫힐 때까지 조용히 기다린다.
+            if (BandPause.ShouldStop(reasons, AllowedPause)) { Pause(BandPause.OpensMenu(reasons, AllowedPause)); return; }
+            if (PlayInput.Back || menuRequested) { Pause(true); return; }
             if (waitingForSong)
             {
                 if (AudioService.BandStemsReady) StartClock();
@@ -415,7 +437,9 @@ namespace BrambleSong.Village
                 double clipSec;
                 if (AudioService.TryGetBandStemTime(out clipSec))
                 {
-                    double move = musicSync.Measure(soundNow - startClock, clipSec);
+                    // 중간부터 튼 곡은 갈래가 시작한 뒤부터 잰다: 예약만 된 동안에는 위치가 시작 자리에 서 있어 시계를 잘못 당긴다.
+                    bool started = soundNow - startClock >= soundFrom + BandMusicSync.WarmUp;
+                    double move = started ? musicSync.Measure(soundNow - startClock, clipSec) : 0;
                     if (move != 0) { startClock -= move; timingLog.MusicSyncMs += move * 1000; }
                 }
             }
@@ -488,6 +512,7 @@ namespace BrambleSong.Village
                 int lane = Array.IndexOf(Columns, key);
                 if (lane < 0) continue;
                 LaneDown[lane] = true;
+                if (t < pressFrom) continue; // 이어 하기 전에 들려주는 부분: 칠 노트가 아직 없다
                 var j = Session.Press(lane, t);
                 if (j == BandJudge.Miss) emptyPressed = true;
                 else if (j != BandJudge.None) MarkHit(lane, j, t);
@@ -729,8 +754,119 @@ namespace BrambleSong.Village
             return ms > 0 ? "+" + ms : ms.ToString();
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            // 창이 뒤로 가면 Update가 멈출 수 있어 그 자리에서 바로 멈춘다. 늦으면 돌아왔을 때 곡 시각이 건너뛴다.
+            if (!hasFocus && State == Phase.Playing && !Paused) Pause(BandPause.OpensMenu(BrambleSong.UI.PauseService.Reasons, AllowedPause));
+        }
+
+        /// <summary>화면의 "Esc 메뉴"를 마우스로 눌렀다.</summary>
+        public void RequestMenu()
+        {
+            if (State == Phase.Playing && !Paused) menuRequested = true;
+        }
+
+        /// <summary>공연을 그 자리에 세운다. openMenu면 멈춤 메뉴를 띄운다.</summary>
+        private void Pause(bool openMenu)
+        {
+            pausedAt = SongTime;
+            Paused = true;
+            menuRequested = false;
+            HushSound();
+            for (int i = 0; i < LaneDown.Length; i++) LaneDown[i] = false;
+            if (!openMenu) return;
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui == null) { Interrupt(); return; }
+            pauseMenu = new BrambleSong.UI.BandPauseScreen(this);
+            ui.Push(pauseMenu);
+        }
+
+        /// <summary>멈춤 메뉴가 닫혔다(메뉴가 부른다). 처음부터·나가기를 고르지 않았으면 다음 Update가 이어 한다.</summary>
+        public void OnPauseMenuClosed() { pauseMenu = null; }
+
+        /// <summary>
+        /// 멈춘 곳부터 잇는다: 조금 앞의 박으로 돌아가 4박을 세고, 노래를 들려주며 들어간다(BandResume).
+        /// 옵션은 여기서 다시 읽는다: 노트 속도는 아래에서, 소리 지연 보정은 새로 정하는 시작 시각에, 나머지(타격음·배경·자막)는 그릴 때·울릴 때마다.
+        /// </summary>
+        private void Resume()
+        {
+            Paused = false;
+            ApproachSeconds = BandNoteSpeed.ApproachSeconds(ctx.Save.BandNoteSpeed);
+            timingLog.AudioOffsetMs = BrambleSong.Settings.GameSettings.AudioOffsetMs;
+            Session.RewindHolds();
+            double open = Session.NextOpenTime;
+            var start = BandResume.StartFor(Song, score, Math.Min(pausedAt, endTime), open, ApproachSeconds);
+            StartTime = start.Seconds;
+            CountBeatSeconds = start.BeatSeconds;
+            soundFrom = start.SoundFrom;
+            pressFrom = open - BandPlaySession.GoodWindow;
+            // 이미 판정이 끝난 노트의 음은 다시 들려주는 동안 반주가 대신 울린다(조합식 곡. 완성곡은 노래에 들어 있다).
+            for (int i = 0; i < Session.Notes.Count; i++)
+                if (Session.IsDone(i)) owned[Session.Notes[i].Source] = false;
+            nextSchedule = 0;
+            while (nextSchedule < arranged.Count && arranged[nextSchedule].Step * stepSec < StartTime - 1e-9) nextSchedule++;
+            nextLight = nextSchedule;
+            practiceFaded = false;
+            // 화면 효과가 읽는 시각은 비운다: 곡 시각이 뒤로 가서 지난 효과가 "앞으로 올 일"이 된다.
+            for (int i = 0; i < SeatLastSound.Length; i++) SeatLastSound[i] = -100;
+            for (int i = 0; i < LaneHitTime.Length; i++) { LaneHitTime[i] = -100; LaneHitJudge[i] = BandJudge.None; }
+            for (int i = 0; i < autoUpAt.Length; i++) autoUpAt[i] = 0;
+            for (int i = 0; i < ringHandle.Length; i++) ringHandle[i] = -1;
+            for (int i = 0; i < holdHandles.Length; i++) holdHandles[i] = -1;
+            holdRoll.Reset();
+            waitingForSong = true; // 다음 Update에서 시작한다: 일시정지에 멈췄던 소리 시계가 다시 흐른 뒤에 시각을 정한다
+            HoldClock();
+        }
+
+        /// <summary>울리는 소리와 예약한 소리를 모두 멈춘다. 곡은 메모리에 남겨 바로 이을 수 있게 한다.</summary>
+        private static void HushSound()
+        {
+            AudioService.StopPhrases();
+            AudioService.StopScheduledSfx();
+            AudioService.HushBandStems();
+        }
+
+        /// <summary>지금 노트 속도(%)와 바꾸기(멈춤 메뉴). 이어 할 때 적용된다.</summary>
+        public int NoteSpeed { get { return BandNoteSpeed.Clamp(ctx.Save.BandNoteSpeed); } }
+
+        public bool StepNoteSpeed(int direction)
+        {
+            int next = BandNoteSpeed.Next(NoteSpeed, direction);
+            if (next == NoteSpeed) return false;
+            ctx.Save.BandNoteSpeed = next;
+            if (!BossMode) ctx.Commit(); // 서식지에서는 나들이 도중 상태를 저장하지 않는다(나들이가 끝날 때 함께 저장된다)
+            return true;
+        }
+
+        /// <summary>멈춤 메뉴의 "처음부터 다시".</summary>
+        public void RestartFromMenu()
+        {
+            if (State != Phase.Playing) return;
+            if (!BossMode)
+            {
+                if (!StartRun(songId, Difficulty, Modifiers)) Close();
+                return;
+            }
+            State = Phase.Idle;
+            BossMode = false;
+            Paused = false;
+            if (BossRestart != null) BossRestart();
+            if (State == Phase.Playing) return;
+            StopSound(true); // 다시 시작하지 못했으면 그만둔 것과 같게
+            if (BossStopped != null) BossStopped();
+        }
+
+        /// <summary>멈춤 메뉴의 "나가기". 결과 창 없이 바로 돌아간다(기록과 보상은 없다).</summary>
+        public void LeaveFromMenu()
+        {
+            if (State != Phase.Playing) return;
+            Interrupt();
+            if (State == Phase.Results) Close();
+        }
+
         private void Interrupt()
         {
+            Paused = false;
             Interrupted = true;
             StopSound(true);
             if (BossMode)
@@ -909,6 +1045,7 @@ namespace BrambleSong.Village
         public void Close()
         {
             if (State == Phase.Playing) StopSound(true);
+            Paused = false;
             State = Phase.Idle;
             if (Closed != null) Closed();
         }
@@ -916,6 +1053,7 @@ namespace BrambleSong.Village
         private void StopSound(bool resumeMusic)
         {
             AudioService.StopPhrases();
+            AudioService.StopScheduledSfx();
             AudioService.StopBandStems();
             AudioService.EndCalmFocus(resumeMusic);
         }

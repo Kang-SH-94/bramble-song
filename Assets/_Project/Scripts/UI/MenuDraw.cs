@@ -152,6 +152,8 @@ namespace BrambleSong.UI
                 st.normal.textColor = TextColor;
                 styles[step, a, fontSlot] = st;
             }
+            // 위 맞춤과 가운데 맞춤이 한 벌을 같이 쓴다. 먼저 만든 쪽 맞춤이 남으면 메뉴 줄 글이 위로 붙어 보여서(서식지 멈춤 메뉴), 부를 때마다 맞춘다.
+            if (st.alignment != anchor) st.alignment = anchor;
             return st;
         }
 

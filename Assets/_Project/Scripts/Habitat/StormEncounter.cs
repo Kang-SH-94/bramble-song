@@ -300,6 +300,7 @@ namespace BrambleSong
                 view.Overlay = DrawOverlay;
                 concert.BossFinished = OnFinished;
                 concert.BossStopped = OnStopped;
+                concert.BossRestart = StartConcert;
                 hud = new StormConcertHud();
             }
             members.Clear();

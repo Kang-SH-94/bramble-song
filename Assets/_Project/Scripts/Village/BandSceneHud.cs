@@ -151,6 +151,14 @@ namespace BrambleSong.Village
             climaxPath = BandSceneRules.FileOf(scene, true);
         }
 
+        /// <summary>멈췄다 이어서 곡 시각이 뒤로 갔다. 비워진 판정 시각을 "새로 맞힘"으로 보고 꽃을 터뜨리지 않게 다시 맞춘다.</summary>
+        private void Rewound(BandConcert c)
+        {
+            mileAt = double.MinValue;
+            for (int i = 0; i < poses.Length; i++) poses[i] = new StagePose();
+            for (int i = 0; i < seenHit.Length; i++) { seenHit[i] = c.LaneHitTime[i]; seenHold[i] = c.Session.HoldDoneAt(i); }
+        }
+
         private void Prepare(BandConcert c, bool stage)
         {
             var root = GameRoot.Instance;
@@ -205,6 +213,7 @@ namespace BrambleSong.Village
 
         private void Step(BandConcert c, double now, bool blind, bool fx)
         {
+            if (now < lastTime - 0.5) Rewound(c);
             float dt = Mathf.Clamp((float)(now - lastTime), 0f, 0.05f); // 곡 시계로 잰다: 멈추면 조각도 멈춘다
             lastTime = now;
             for (int i = 0; i < memberCount; i++)
@@ -626,7 +635,7 @@ namespace BrambleSong.Village
         private void HandleClicks(BandConcert c)
         {
             var e = Event.current;
-            if (e.type != EventType.MouseDown || e.button != 0) return;
+            if (c.Paused || e.type != EventType.MouseDown || e.button != 0) return;
             for (int lane = 0; lane < keys; lane++)
             {
                 var pad = Pad(lane, 0);
@@ -703,12 +712,13 @@ namespace BrambleSong.Village
                 Plate(plate, s);
                 UiSkin.Label(plate, leadText, small, UiSkin.Text);
             }
-            VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 26 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
+            BandConcertHud.MenuHint(c, view.xMax - 12 * s, view.yMax - 26 * s);
 
             // 길 위의 큰 글: 콤보 → 판정 → 카운트
             float roadW = 260 * s;
             HudZones.BeginAllowEdge(); // 판이 아니라 무대 그림 위에 뜨는 글이라 칸넘침 검사에서 뺀다
-            if (!blind && ses.Combo >= 3)
+            // 멈췄다 이을 때는 콤보가 남아 있다. 카운트 숫자와 겹치지 않게 셀 동안은 쉰다
+            if (!blind && ses.Combo >= 3 && now >= c.StartTime)
             {
                 if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboDigits = shownCombo.ToString(); }
                 float pop = 1 - Mathf.Clamp01((float)(now - ses.LastJudgeTime) / 0.16f);
