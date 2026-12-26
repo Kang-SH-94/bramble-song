@@ -137,6 +137,8 @@ namespace BrambleSong.Logic
 
         /// <summary>오늘 먹이를 먹은 라비가 다음 아침에 더 만드는 재료 수(목장 창 글도 이 값을 쓴다).</summary>
         public const int FedBonus = 1;
+        /// <summary>기분 좋은 라비(좋아하는 쉼터가 있거나 저녁 연주를 들음)가 더 만드는 재료 수(넓히기 화면 글도 이 값을 쓴다).</summary>
+        public const int HappyBonus = 1;
 
         /// <summary>
         /// 이 라비가 오늘 밤 낼 산물. 기분 좋음(좋아하는 구역·저녁 연주), 변종, 오늘 먹이를 먹음 — 각각 첫 재료 +1(좋아하는 먹이면 먹이 몫 +2).
@@ -144,7 +146,7 @@ namespace BrambleSong.Logic
         public static RanchProduce Of(MonsterInstance m, MonsterSpec spec, bool isHappy, int today)
         {
             var p = BaseOf(spec);
-            if (isHappy) p.MainAmount++;
+            if (isHappy) p.MainAmount += HappyBonus;
             if (m.IsVariant) p.MainAmount++;
             if (m.LastFedDay == today) p.MainAmount += FedBonus + (m.LastFedFavorite && RanchRules.FavoriteFoodEnabled ? RanchRules.FavoriteExtra : 0);
             return p;
