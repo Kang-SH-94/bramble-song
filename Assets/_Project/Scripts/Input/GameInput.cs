@@ -91,6 +91,10 @@ namespace BrambleSong.Controls
         /// <summary>목장 창 바로 열기·닫기(기본 G). 마을 어디서나 걷지 않고 연다.</summary>
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
         public static InputAction Ranch { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
+        public static InputAction Stage { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): Build가 Play마다 다시 만든다(Map과 같음)
+        public static InputAction Cabin { get; private set; }
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         public static InputAction Pause { get; private set; }
@@ -207,6 +211,9 @@ namespace BrambleSong.Controls
             GoHome = Gameplay.AddAction("GoHome", InputActionType.Button, "<Keyboard>/h");
             // G(목장 바로 열기)는 WASD에 손을 둔 채 닿고, 리듬 키·이동 키와 위의 다른 키와 겹치지 않는다. 날마다 자주 누르는 키라 가까이 둔다.
             Ranch = Gameplay.AddAction("Ranch", InputActionType.Button, "<Keyboard>/g");
+            // T(무대 바로 열기, sTage)는 G 바로 위, Z(오두막 바로 열기, 쿨쿨 zZ)는 왼손 아래: 둘 다 WASD에 손을 둔 채 닿고 다른 키와 겹치지 않는다.
+            Stage = Gameplay.AddAction("Stage", InputActionType.Button, "<Keyboard>/t");
+            Cabin = Gameplay.AddAction("Cabin", InputActionType.Button, "<Keyboard>/z");
 
             // ---- 메뉴 ----
             Ui = Asset.AddActionMap("UI");
@@ -247,6 +254,8 @@ namespace BrambleSong.Controls
             RebindSlots.Add(new RebindSlot(Dex, 0, "action.dex"));
             RebindSlots.Add(new RebindSlot(GoHome, 0, "action.go_home"));
             RebindSlots.Add(new RebindSlot(Ranch, 0, "action.ranch"));
+            RebindSlots.Add(new RebindSlot(Stage, 0, "action.stage"));
+            RebindSlots.Add(new RebindSlot(Cabin, 0, "action.cabin"));
             RebindSlots.Add(new RebindSlot(Journal, 0, "action.journal"));
             RebindSlots.Add(new RebindSlot(Music, 0, "action.music"));
 
