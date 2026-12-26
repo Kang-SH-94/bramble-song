@@ -1,8 +1,10 @@
 // 역할: 노래 테스트(시험용). 타이틀 메뉴에서 열고, 라비 그림 카드에서 이름·사는 곳·기분으로 찾아 그 달래기 곡을 실제 달래기 창 그대로 연주해 본다.
+//       우두머리 네 종은 우두머리전(1단계 몸짓 대답 → 2단계 공연)으로도 해 볼 수 있다(BossTestRun).
 //       저장·도감·멜·튜토리얼은 건드리지 않는다. 끝나면 등급만 보여 주고 다시 고르는 화면으로 돌아온다.
 // 붙이는 곳: 없음 (TitleScreen이 띄운다). 테스터 버전(TesterMode)에만 들어간다 — 출시 빌드에는 파일 내용 전체가 빠진다.
 #if UNITY_EDITOR || LABI_TESTER
 using System.Collections.Generic;
+using BrambleSong.Art;
 using BrambleSong.Audio;
 using BrambleSong.Controls;
 using BrambleSong.Localization;
@@ -13,13 +15,13 @@ using UnityEngine;
 
 namespace BrambleSong.UI
 {
-    public sealed class SongTestScreen : FinderScreen, ICalmView
+    public sealed class SongTestScreen : FinderScreen, IBossView
     {
         private static readonly Mood[] AllMoods = { Mood.Anxious, Mood.Curious, Mood.Angry };
 
         private const int ZoneHeart = ZoneCustom, ZoneMood = ZoneCustom + 1, ZoneGrade = ZoneCustom + 2, ZonePlay = ZoneCustom + 3,
-            ZoneOffset = ZoneCustom + 4, ZoneOffsetZero = ZoneCustom + 5, ZoneOffsetTune = ZoneCustom + 6;
-        private const int TabFavorite = 1, TabRecent = 2;
+            ZoneOffset = ZoneCustom + 4, ZoneOffsetZero = ZoneCustom + 5, ZoneOffsetTune = ZoneCustom + 6, ZoneBossStart = ZoneCustom + 7;
+        private const int TabFavorite = 1, TabRecent = 2, TabBoss = 3;
         private const int OrderDex = 0, OrderName = 1, OrderEasy = 2, Orders = 3;
         private const string FavoriteKey = "test.song.favorites", RecentKey = "test.song.recents";
 
@@ -35,6 +37,11 @@ namespace BrambleSong.UI
         private string offsetTitle, offsetValue, offsetZero, offsetTune;
         private string moodTitle, gradeTitle, sideInfo, playHelp, lastResult;
         private string keyConfirm;
+        private readonly string[] bossStartLabels = new string[3];
+        private string bossStartTitle;
+        private BossTestStart bossStart = BossTestStart.FirstStage;
+        // 해 보는 중인 우두머리전. 보통 테이밍이면 null.
+        private BossTestRun bossRun;
         // 악기 단계(1 나무 4키, 2 전자 6키, 3 신시사이저 8키). 왜: 2·3단계 음색·키를 공방 없이 바로 들어 보게(사용자 "테스트 가능하게").
         private int grade = 1;
         private System.Func<Instrument, int> previousGrade;
@@ -53,6 +60,15 @@ namespace BrambleSong.UI
         public Judgement LastJudgement { get; private set; }
         public double LastOffset { get; private set; }
         public float LastJudgeAt { get; private set; } = -10;
+        public BossDuelState Boss { get { return bossRun != null ? bossRun.Duel : null; } }
+        public bool BossConcertPart { get { return bossRun != null && Session == null; } }
+        public BandConcert BossConcertRun { get { return bossRun != null ? bossRun.Concert : null; } }
+        public bool BossCompanionIsLumi { get { return false; } }
+        public HeldInstrument CalmHeldLook()
+        {
+            string act = HabitatController.ActionOf(CalmInstrument, grade);
+            return ShepherdPlayPose.Of(SpriteRegistry.HasFrame(ShepherdArt.Base, act) ? act : HabitatController.ActionOf(CalmInstrument));
+        }
         private int scheduledLoops;
         // 실제 달래기(서식지)와 같은 소리 코드: 키 = 가락 토막, 라비 부름 가락, 판정 종, 끝 화음.
         private readonly CalmVoice voice = new CalmVoice();
@@ -71,7 +87,7 @@ namespace BrambleSong.UI
         // 결과 창이 뜬 뒤 이 시간(초) 동안은 키를 받지 않는다. 마지막 연타가 창을 바로 닫지 않게.
         private const float ResultInputDelay = 0.6f;
 
-        protected override bool Resting { get { return Session != null || resultOpen; } }
+        protected override bool Resting { get { return Session != null || resultOpen || bossRun != null; } }
         protected override int Count { get { return shown.Count; } }
         protected override int Columns { get { return 5; } }
         protected override int CardHeight { get { return 90; } } // 위에 보정 줄이 있어도 16:9에서 세 줄이 보이게
@@ -115,6 +131,7 @@ namespace BrambleSong.UI
         {
             timing.End("stopped"); // 연주 중에 화면을 닫아도 그때까지 기록은 남긴다(끝난 판이면 아무것도 안 한다)
             StopPlaying();
+            CloseBoss();
             AudioService.EndCalmFocus(); // 혹시 남은 달래기 상태도 풀어 타이틀 배경음악을 되돌린다
             AudioService.SetCalmPlaysWhilePaused(false);
             SetRhythmKeys(false);
@@ -137,6 +154,15 @@ namespace BrambleSong.UI
                 if (on) keys[i].Enable();
                 else if (PauseService.IsPaused) keys[i].Disable();
             }
+            SetKey(GameInput.Cheer, on); // 우두머리전: 동료 합주
+            SetKey(GameInput.Interact, on); // 우두머리전: 2단계 시작
+        }
+
+        private static void SetKey(UnityEngine.InputSystem.InputAction key, bool on)
+        {
+            if (key == null) return;
+            if (on) key.Enable();
+            else if (PauseService.IsPaused) key.Disable();
         }
 
         public override void Refresh()
@@ -152,7 +178,11 @@ namespace BrambleSong.UI
             offsetTune = Loc.Get("options.audio_offset.test");
             playHelp = Loc.Get("dev.songtest.play_help");
             keyConfirm = GameInput.KeyLabel(GameInput.Confirm);
-            TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite_labi"), Loc.Get("find.tab.recent_song") };
+            TabLabels = new[] { Loc.Get("find.tab.all"), Loc.Get("find.tab.favorite_labi"), Loc.Get("find.tab.recent_song"), Loc.Get("boss.title") };
+            bossStartTitle = Loc.Get("dev.songtest.boss");
+            bossStartLabels[(int)BossTestStart.FirstStage] = Loc.Get("dev.songtest.boss.first");
+            bossStartLabels[(int)BossTestStart.ConcertOnly] = Loc.Get("dev.songtest.boss.concert");
+            bossStartLabels[(int)BossTestStart.PlainTaming] = Loc.Get("dev.songtest.boss.plain");
             for (int i = 0; i < gradeLabels.Length; i++)
             {
                 gradeLabels[i] = Loc.Get("instrument.grade." + (i + 1));
@@ -186,6 +216,7 @@ namespace BrambleSong.UI
                 for (int i = 0; i < specs.Count; i++)
                 {
                     if (TabIndex == TabFavorite && !favorites.Contains(specs[i].Id)) continue;
+                    if (TabIndex == TabBoss && !BossTestRules.IsBoss(specs[i].Id)) continue;
                     if (SongFinderRules.MatchesAny(words[i], Query)) shown.Add(i);
                 }
                 if (OrderIndex == OrderName) shown.Sort((a, b) => string.CompareOrdinal(names[a], names[b]));
@@ -197,6 +228,8 @@ namespace BrambleSong.UI
 
         private bool HasLabi { get { return Picked >= 0 && Picked < shown.Count; } }
 
+        private bool pickedBoss; // 고른 라비가 우두머리 종인지
+
         protected override void OnPickedChanged()
         {
             if (!HasLabi) return;
@@ -204,6 +237,9 @@ namespace BrambleSong.UI
             for (int i = 0; i < moods[at].Length; i++) moodLabels[i] = HintText.MoodName(moods[at][i]);
             var chart = CalmSongBook.Get(specs[at].Id, moods[at][moodIndex[at]]);
             sideInfo = (homes[at].Length > 0 ? homes[at] + " · " : "") + Mathf.RoundToInt((float)TamingStarRules.BpmFor(specs[at].Grade, chart.Bpm)) + " BPM";
+            HabitatId home;
+            pickedBoss = BossTestRules.TryHabitat(specs[at].Id, out home);
+            if (pickedBoss) sideInfo += " · " + Loc.Get(TrailBossRules.DefenseFor(home) == BossDefense.Thorns ? "boss.defense.thorns.name" : "boss.defense.fog.name");
         }
 
         protected override void Confirm()
@@ -214,7 +250,64 @@ namespace BrambleSong.UI
             TestMarks.AddRecent(recents, specs[at].Id);
             TestMarks.Save(RecentKey, recents);
             SetTyping(false); // 연주하는 동안 리듬 키가 입력기에서 글자로 조합되지 않게
-            StartPlaying(specs[at], moods[at][moodIndex[at]]);
+            AudioService.SetCalmPlaysWhilePaused(true); // 박자 맞춰 보기를 다녀오면 소리 시계 잡아 둔 것이 풀려 있다
+            var duel = BossTestRules.Open(specs[at].Id, bossStart);
+            if (duel == null) StartPlaying(specs[at], moods[at][moodIndex[at]]);
+            else StartBoss(specs[at], moods[at][moodIndex[at]], duel);
+        }
+
+        // ---------- 우두머리전 ----------
+
+        private void StartBoss(MonsterSpec spec, Mood mood, BossDuelState duel)
+        {
+            CloseBoss();
+            bossRun = new BossTestRun(this, spec, duel);
+            bossRun.Ended = OnBossEnded;
+            if (duel.Stage == BossStage.Duel)
+            {
+                StartPlaying(spec, mood);
+                Session.ExtraGainScale = duel.DuelGainScale; // 가시 갑옷이면 절반
+                return;
+            }
+            CalmSpec = spec;
+            playMood = mood;
+            CalmInstrument = spec.LikedInstrument;
+            lastResult = null;
+        }
+
+        private void CloseBoss()
+        {
+            if (bossRun == null) return;
+            bossRun.Close();
+            bossRun = null;
+        }
+
+        /// <summary>1단계를 깼다: 결과 창 대신 2단계를 기다리는 화면으로 넘어간다.</summary>
+        private void BossDuelCleared()
+        {
+            timing.End("success");
+            if (!voice.PlayCadence(Session, CalmNow)) UiAudio.Play(UiSfx.Confirm);
+            StopPlaying(false);
+            CalmHud.CloseScene(this);
+            bossRun.Duel.ClearDuel();
+        }
+
+        private void OnBossEnded(bool won)
+        {
+            var s = bossRun.Concert.Session;
+            string why = won ? null : Loc.Format("dev.songtest.boss.left", BossTestRules.BrokenPercent(bossRun.Duel));
+            UiAudio.Play(won ? UiSfx.Confirm : UiSfx.Denied);
+            ShowResult(won, Loc.Get("boss.stage2"), why, s.Perfect, s.Good, s.Miss, s.MaxCombo);
+            resultTiming = null;
+            CloseBoss();
+        }
+
+        private void QuitBoss()
+        {
+            UiAudio.Play(UiSfx.Back);
+            lastResult = Loc.Get("dev.songtest.stopped");
+            CloseBoss();
+            SetTyping(true);
         }
 
         protected override void OnZone(int kind, int index)
@@ -235,6 +328,10 @@ namespace BrambleSong.UI
                     break;
                 case ZoneGrade:
                     grade = index + 1;
+                    UiAudio.Play(UiSfx.Change);
+                    break;
+                case ZoneBossStart:
+                    bossStart = (BossTestStart)index;
                     UiAudio.Play(UiSfx.Change);
                     break;
                 case ZonePlay: Confirm(); break;
@@ -302,6 +399,11 @@ namespace BrambleSong.UI
                 }
                 return;
             }
+            if (BossConcertPart)
+            {
+                if (!bossRun.TickConcert(GameInput.Cancel.WasPressedThisFrame(), PlayInput.Interact || GameInput.Confirm.WasPressedThisFrame())) QuitBoss();
+                return;
+            }
             if (Session == null)
             {
                 base.Tick();
@@ -313,6 +415,7 @@ namespace BrambleSong.UI
                 lastResult = Loc.Get("dev.songtest.stopped");
                 timing.End("stopped");
                 StopPlaying();
+                CloseBoss();
                 SetTyping(true);
                 return;
             }
@@ -322,6 +425,11 @@ namespace BrambleSong.UI
             voice.VoiceCues(Session, CalmInstrument, CalmSpec.LikedInstrument, CalmSpec.Id, now);
             bool gesture = Session.Style == CalmStyle.GestureAnswer;
             if (tick.PhraseEnded && tick.PhraseClean) AudioService.PlaySfx(SoundKeys.CalmHarmony, 0.45f);
+            if (bossRun != null)
+            {
+                if (tick.PhraseEnded) bossRun.Duel.OnPhraseEnd(tick.PhraseClean); // 틀린 마디 다음부터 안개가 옅어진다
+                if (PlayInput.Cheer) bossRun.CastInDuel(Session, now);
+            }
             if (tick.Misses > 0)
             {
                 timing.Missed(tick.Misses, now);
@@ -374,6 +482,7 @@ namespace BrambleSong.UI
                 voice.PlayPhrase(Session, CalmInstrument, (PhraseKind)k, now, 1f, true, holdStarted ? Session.Holding.HoldEndAt : 0, CalmVoice.SnapsToBeat(o.Judgement));
             }
             if (o.Judgement != Judgement.Ignored) Judge(o.Judgement, o.Offset);
+            if (bossRun != null) bossRun.Duel.OnAnswer(o.Judgement == Judgement.Perfect || o.Judgement == Judgement.Good);
             if (o.Motif) AudioService.PlaySfx(SoundKeys.JingleDiscovery, 0.6f);
             if (o.Judgement != Judgement.Interrupt || (Session.Tier != null && Session.Tier.InterruptPenalty > 0))
                 voice.JudgeSound(Session, o.Judgement, now, gesture);
@@ -391,29 +500,22 @@ namespace BrambleSong.UI
 
         private void Finish(bool success)
         {
+            if (success && bossRun != null) { BossDuelCleared(); return; }
             var s = Session;
             timing.End(success ? "success" : "failed");
-            var rank = CalmGrade.Rank(s.PerfectCount, s.GoodCount, s.MissCount);
             // 끝 소리도 실제 달래기처럼 곡의 음으로(성공 = 끝 화음, 실패 = 내려가는 세 음).
             bool sung = success ? voice.PlayCadence(s, CalmNow) : voice.PlaySigh(s, CalmNow);
             if (!sung) UiAudio.Play(success ? UiSfx.Confirm : UiSfx.Denied);
-            OpenResult(success, s, rank);
+            OpenResult(success, s);
             // 실패·끝 처리 뒤에는 비워진 상태를 다시 쓰지 않는다(작업 규칙 2번).
             StopPlaying(false);
+            CloseBoss();
         }
 
         /// <summary>결과 창 글을 한 번 만들어 둔다(끝날 때 한 번이라 매 프레임 할당이 아니다).</summary>
-        private void OpenResult(bool success, CalmSession s, CalmRank rank)
+        private void OpenResult(bool success, CalmSession s)
         {
-            resultOpen = true;
-            resultSuccess = success;
-            resultOpenedAt = Elapsed;
-            resultRankValue = rank;
-            resultHeadline = Loc.Get(success ? "dev.songtest.panel_success" : "dev.songtest.panel_failed");
-            string who = HintText.MonsterName(CalmSpec.Id) + " · " + HintText.MoodName(playMood);
-            resultSub = success ? who : who + " · " + Loc.Get("dev.songtest.panel_fail_reason");
-            resultRank = Loc.Format("dev.songtest.panel_rank", rank);
-            resultCounts = Loc.Format("dev.songtest.panel_counts", s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
+            ShowResult(success, bossRun != null ? Loc.Get("boss.stage1") : HintText.MoodName(playMood), success ? null : Loc.Get("dev.songtest.panel_fail_reason"), s.PerfectCount, s.GoodCount, s.MissCount, s.BestCombo);
             var t = timing.LastSummary;
             resultTiming = null;
             if (t != null && t.Count >= 4)
@@ -422,6 +524,21 @@ namespace BrambleSong.UI
                 string dir = System.Math.Abs(ms) <= CalmTimingLog.TightMs ? Loc.Get("dev.songtest.on_time") : Loc.Get(ms > 0 ? "dev.songtest.late" : "dev.songtest.early");
                 resultTiming = Loc.Format("dev.songtest.timing", ms > 0 ? "+" + ms : ms.ToString(), dir, (int)System.Math.Round(t.SpreadMs));
             }
+        }
+
+        /// <summary>달래기와 우두머리전 2단계가 같이 쓰는 결과 창. what은 기분이나 단계 이름, why는 진 까닭(이겼으면 null).</summary>
+        private void ShowResult(bool success, string what, string why, int perfect, int good, int miss, int combo)
+        {
+            var rank = CalmGrade.Rank(perfect, good, miss);
+            resultOpen = true;
+            resultSuccess = success;
+            resultOpenedAt = Elapsed;
+            resultRankValue = rank;
+            resultHeadline = Loc.Get(success ? "dev.songtest.panel_success" : "dev.songtest.panel_failed");
+            string who = HintText.MonsterName(CalmSpec.Id) + " · " + what;
+            resultSub = why == null ? who : who + " · " + why;
+            resultRank = Loc.Format("dev.songtest.panel_rank", rank);
+            resultCounts = Loc.Format("dev.songtest.panel_counts", perfect, good, miss, combo);
             resultContinue = Loc.Get("dev.songtest.panel_continue");
             lastResult = HintText.MonsterName(CalmSpec.Id) + " · " + resultHeadline + " · " + resultRank; // 고르는 화면 오른쪽 칸에 남긴다
         }
@@ -438,6 +555,17 @@ namespace BrambleSong.UI
                 CalmHud.DrawCalmView(this, view, Hud.UiScale);
                 // 새 테이밍창은 오른쪽 위에 Esc 안내가 따로 있다(밝은 풍경 위 흐린 글은 안 읽힌다)
                 if (!CalmHud.UsesScene(this)) MenuDraw.Text(new UiRect(0, 8, w, 20), playHelp, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
+                return;
+            }
+
+            if (BossConcertPart)
+            {
+                // 공연 중에는 아무것도 그리지 않는다: 공연 화면(BandConcertHud)이 그 아래 칸에서 그린다
+                if (Boss.Stage != BossStage.ConcertReady) return;
+                var view = GameRoot.Instance != null && GameRoot.Instance.View != null ? GameRoot.Instance.View.ScreenRect : new Rect(0, 0, Screen.width, Screen.height);
+                Hud.Fill(new Rect(0, 0, Screen.width, Screen.height), Color.black); // 16:9가 아닌 창의 여백
+                if (BossSceneCast.IsWaitingConcert(this)) BossSceneCast.DrawWaiting(this, view);
+                BossDuetHud.DrawReady(this, view, Hud.UiScale, CalmNow);
                 return;
             }
 
@@ -481,11 +609,13 @@ namespace BrambleSong.UI
             ZoneButton(new UiRect(z.Right + gap, r.Y, button, r.H), offsetTune, StageGui.Look.Normal, ZoneOffsetTune);
         }
 
+        private const int BossRowH = GladeGui.HeadH + 3 + 28; // 우두머리 종에만 있는 "어디부터" 줄
+
         protected override void DrawSide(UiRect r)
         {
             if (!HasLabi) return;
             int at = shown[Picked];
-            int x = r.X, w = r.W, y = r.Y, picH = Mathf.Min(230, r.H - 226);
+            int x = r.X, w = r.W, y = r.Y, picH = Mathf.Min(230, r.H - 226 - (pickedBoss ? BossRowH : 0));
             var pic = GladeGui.Mount(new UiRect(x, y, w, picH));
             GladeGui.LabiScene(pic, specs[at].Id, true);
             HeartButton(new UiRect(pic.Right - 23, pic.Y + 3, 20, 20), favorites.Contains(specs[at].Id), ZoneHeart, at);
@@ -496,6 +626,15 @@ namespace BrambleSong.UI
             y += 26;
             Line(new UiRect(x, y, w, 16), sideInfo, UiSkin.Dim, TextAnchor.MiddleLeft);
             y += 20;
+            if (pickedBoss)
+            {
+                GladeGui.Head(x, y, w, bossStartTitle);
+                y += GladeGui.HeadH + 3;
+                int bossW = (w - 8) / 3;
+                for (int i = 0; i < bossStartLabels.Length; i++)
+                    ZoneButton(new UiRect(x + i * (bossW + 4), y, bossW, 24), bossStartLabels[i], i == (int)bossStart ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneBossStart, i);
+                y += 28;
+            }
             GladeGui.Head(x, y, w, moodTitle);
             y += GladeGui.HeadH + 3;
             int n = moods[at].Length, bw = (w - 4 * (n - 1)) / n;
