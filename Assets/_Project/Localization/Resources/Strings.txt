@@ -390,7 +390,7 @@ habitat.enter	{0}에 왔어요. {1}, {2}.	You arrived at {0}. {1}, {2}.	{0}に�
 habitat.no_target	지금 나올 라비가 없어요. 흔적에서 단서를 찾아요	No Labi around now. Look for clues in traces.	今は出てくるラビがいません。足あとで手がかりを	现在没有拉比。从痕迹找线索
 habitat.has_target	어딘가 덤불이 흔들려요. 살금살금(Shift) 다가가 E로 살펴보세요.	A bush is rustling somewhere. Sneak up (Shift) and check it with E.	どこかの茂みが揺れています。そっと（Shift）近づいてEで調べましょう。	某处的草丛在晃动。悄悄（Shift）靠近，按E查看。
 habitat.calm_paused	잠깐 멈췄어요. 준비 박부터 다시 시작해요.	Paused for a moment. Starting again from the count-in.	少し止まりました。準備の拍からやり直します。	暂停了一下。从预备拍重新开始。
-habitat.prompt.leave	마을로 돌아가기	Head back to the village	村へ帰る	回村子
+habitat.prompt.leave	마을로 가기	Go to the village	村へ行く	去村子
 habitat.prompt.tame	지친 라비 테이밍	Tame the tired Labi	疲れたラビをテイミング	驯服疲惫的拉比
 habitat.prompt.listen	덤불에 악기 들려주기	Play to the bush	茂みに楽器を聞かせる	对草丛演奏
 habitat.prompt.listen.water	물가에 악기 들려주기	Play to the water	水辺に楽器を聞かせる	对水边演奏
@@ -2032,6 +2032,7 @@ tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서
 tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n동료도 목장 라비도 아침마다 종류에 맞는 재료를 가져와요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nCompanions and ranch Labi all bring materials that suit them each morning. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n仲間も牧場のラビも、毎朝種類に合った材料を持ってきます。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n同伴和牧场的拉比每天早上都会带来符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
 tutorial.once.b_stage.p2	@- 보상은 하루 한 번\n기록 도전은 몇 번이고 할 수 있어요.\n@- 무대 레벨\n재료로 레벨을 올리면 무대 자리가 늘어요.	@- Rewards once a day\nYou can chase records as often as you like.\n@- Stage level\nUpgrade with materials for more spots on stage.	@- 報酬は一日一回\n記録への挑戦は何度でもできます。\n@- ステージのレベル\n材料でレベルを上げるとステージの席が増えます。	@- 奖励每天一次\n挑战记录可以随便几次。\n@- 舞台等级\n用材料升级后舞台位置会增加。
 zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요	Press [{0}] again: go to {1} · time moves to {2}	もう一度[{0}]：{1}へ移動・時間が{2}に進みます	再按一次 [{0}]：前往{1}·时间将到{2}
+zone.confirm_home	한 번 더 [{0}]: 나들이를 마치고 마을로 가요	Press [{0}] again: end the trip and go to the village	もう一度[{0}]：おでかけを終えて村へ	再按一次 [{0}]：结束外出回村子
 goal.head	다음 목표	Next goal	次の目標	下一个目标
 goal.ranch_full	목장이 가득 찼어요. 목장 레벨을 올리거나 라비를 팔아 자리를 만들어요	The ranch is full. Upgrade it or sell a Labi to make room	牧場がいっぱいです。レベルを上げるかラビを売って場所を作りましょう	牧场满了。升级牧场或卖掉拉比腾出位置
 goal.unlock	{0} 열기: {1}	Open {0}: {1}	{0}を開く：{1}	开放{0}：{1}

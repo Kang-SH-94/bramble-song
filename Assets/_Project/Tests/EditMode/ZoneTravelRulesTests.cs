@@ -34,5 +34,30 @@ namespace BrambleSong.Tests
             Assert.IsTrue(ZoneTravelRules.CanFastTravel(3, 3));
             Assert.IsFalse(ZoneTravelRules.CanFastTravel(4, 3));
         }
+
+        [Test]
+        public void ExitSaysVillageExactlyWhenItLeadsThere()
+        {
+            // 길 안내 글과 실제 이동이 LeadsToVillage 하나를 쓴다. 밤에 마을로 가는 앞 구역 길에 구역 이름이 적혔던 버그.
+            int last = (int)TimeSlot.Night;
+            Assert.IsTrue(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Village, 1, last, false), "1구역 아래 길");
+            Assert.IsTrue(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Village, last + 1, last, true), "별빛 숲 나가는 길");
+            Assert.IsTrue(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Back, last + 1, last, false), "밤에 앞 구역 길");
+            Assert.IsFalse(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Back, last, last, false), "시간이 남은 앞 구역 길");
+            Assert.IsFalse(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Back, last + 1, last, true), "별빛 숲 안쪽끼리");
+            Assert.IsFalse(ZoneTravelRules.LeadsToVillage(ZoneExitKind.Next, last + 1, last, false), "더 깊은 길");
+        }
+
+        [Test]
+        public void OnlyFirstZonesConnectToVillage()
+        {
+            foreach (HabitatId h in System.Enum.GetValues(typeof(HabitatId)))
+                for (int z = 0; z < ZoneRules.ZonesPerHabitat; z++)
+                {
+                    bool village = false;
+                    foreach (var e in HabitatCatalog.Zone(h, z).Exits) if (e.Kind == ZoneExitKind.Village) village = true;
+                    Assert.AreEqual(z == 0, village, h + " " + (z + 1) + "구역");
+                }
+        }
     }
 }

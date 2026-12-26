@@ -1,5 +1,5 @@
 // 역할: 시간이 흐르는 구역 이동의 "한 번 더 누르기" 확인 규칙(엔진 없는 계산).
-// 붙이는 곳: 없음. HabitatController.ConfirmTravel이 부른다. 검사: ExitConfirmRulesTests.
+// 붙이는 곳: 없음. HabitatController.ConfirmExit이 부른다. 검사: ExitConfirmRulesTests.
 // 왜: 출구 곁 덤불을 살피려던 E가 구역 이동이 되어 시간대를 잃었다(12-20 친구 테스트, 되돌릴 수 없는 일은 따로 확인).
 namespace BrambleSong.Logic
 {

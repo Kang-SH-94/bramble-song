@@ -3679,18 +3679,23 @@ namespace BrambleSong
 
         private string ExitPrompt(ZoneExit e)
         {
-            if (e.Kind == ZoneExitKind.Village) return InStarGrove ? Hud.Text("grove.prompt.home", "집으로 돌아가기") : Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            if (LeadsToVillage(e)) return InStarGrove ? Hud.Text("grove.prompt.home", "집으로 돌아가기") : Hud.Text("habitat.prompt.leave", "마을로 가기");
             var to = HabitatCatalog.Zone(e.ToHabitat, e.ToZone);
             string name = Hud.Text(ZoneRules.NameKey(to.Id, to.Zone), "");
             return Hud.Format("zone.prompt.go", "{0}(으)로 가기", name);
         }
 
-        /// <summary>나가는 길을 쓴다: 마을 길은 서식지를 나가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
+        private bool LeadsToVillage(ZoneExit e)
+        {
+            return ZoneTravelRules.LeadsToVillage(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night, InStarGrove);
+        }
+
+        /// <summary>나가는 길을 쓴다: 마을 길은 한 번 더 묻고 마을로 가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
         private void UseExit(ZoneExit e)
         {
             if (e.Kind == ZoneExitKind.Village)
             {
-                Leave();
+                if (ConfirmExit(e)) Leave();
                 return;
             }
             if (InStarGrove)
@@ -3717,8 +3722,9 @@ namespace BrambleSong
                 return;
             }
             // 밤에 앞 구역으로 돌아가는 길은 시간이 남지 않아 곧장 마을로 간다(깊은 구역에 갇히지 않게, ZoneTravelRules).
-            if (ZoneTravelRules.GoesHomeInstead(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
+            if (LeadsToVillage(e))
             {
+                if (!ConfirmExit(e)) return;
                 Say(Hud.Text("zone.go_home_night", "날이 저물어 마을로 돌아가요."));
                 Leave();
                 return;
@@ -3728,21 +3734,22 @@ namespace BrambleSong
                 Warn(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
-            if (!ConfirmTravel(e)) return;
+            if (!ConfirmExit(e)) return;
             TravelTo(e);
         }
 
-        // 구역 길 확인: 시간이 흐르는 이동은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
+        // 나가는 길 확인: 시간이 흐르는 이동과 나들이를 끝내는 마을 길은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
         private ZoneExit armedExit;
         private float armedExitAt = -100f;
 
         /// <summary>
-        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를, 마을 길은 "한 번 더 E: 나들이를 마치고 마을로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
         /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
         /// </summary>
-        private bool ConfirmTravel(ZoneExit e)
+        private bool ConfirmExit(ZoneExit e)
         {
-            if (!ZoneTravelRules.CostsTime(e.Kind) || !ExitConfirmRules.Enabled) return true;
+            bool home = LeadsToVillage(e);
+            if (!ExitConfirmRules.Enabled || (!home && !ZoneTravelRules.CostsTime(e.Kind))) return true;
             if (ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, e), armedExitAt, Elapsed))
             {
                 armedExit = null;
@@ -3750,6 +3757,11 @@ namespace BrambleSong
             }
             armedExit = e;
             armedExitAt = Elapsed;
+            if (home)
+            {
+                Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
+                return false;
+            }
             string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
             string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
             Notify(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
@@ -3796,6 +3808,7 @@ namespace BrambleSong
             root.GoTo(GameScreen.Habitat);
         }
 
+        /// <summary>나들이를 마치고 마을로 간다. 가는 길에 MapScreen이 "다녀왔어요" 창만 보여 주고, 닫으면 지도 없이 바로 마을이다.</summary>
         private void Leave()
         {
             int exp = EncounterRules.VisitExp(wonFight, tamedFierce);
