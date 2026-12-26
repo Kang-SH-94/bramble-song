@@ -29,7 +29,29 @@ namespace BrambleSong.Guide
             else if (scene.Widget == TutorialArtWidget.StreakSlots) DrawStreakSlots(scene, inner, s, now);
             else if (scene.Widget == TutorialArtWidget.BossMorale) DrawBossMorale(inner, s, now);
             else if (scene.Widget == TutorialArtWidget.DuetGauge) DrawDuetGauge(inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.SongEnergy) DrawSongEnergy(inner, s, now);
+            else if (scene.Widget == TutorialArtWidget.LevelChip) DrawLevelChip(inner, s, now);
             else if (scene.Widget >= TutorialArtWidget.CallHold && scene.Widget <= TutorialArtWidget.CallTrait) DrawCallBubble(scene, inner, s);
+        }
+
+        /// <summary>목장 "일 맡기기" 탭의 노래 기운 칸과 같은 이름·막대가 장면 오른쪽 위에서 차오른다.</summary>
+        private static void DrawSongEnergy(Rect inner, float s, float now)
+        {
+            var r = new Rect(inner.xMax - 132 * s, inner.y + 4 * s, 128 * s, 38 * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            UiSkin.Label(new Rect(r.x + 7 * s, r.y + 4 * s, r.width - 14 * s, 16 * s), Loc.Get("ranch.work.energy"), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
+            UiSkin.SegmentBar(new Rect(r.x + 7 * s, r.y + 23 * s, r.width - 14 * s, 9 * s), s, GaugeValue(now), 10, UiSkin.AccentFill);
+        }
+
+        /// <summary>화면 왼쪽 위와 같은 목동 레벨 칸(ShepherdLevelHud가 그린다). 지금 레벨에서 막대가 차오른다.</summary>
+        private static void DrawLevelChip(Rect inner, float s, float now)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var save = GameRoot.Instance != null ? GameRoot.Instance.Save : null;
+            int level = save != null ? ShepherdLevelRules.Level(save) : 1;
+            var r = new Rect(inner.x + 5 * s, inner.y + 5 * s, ShepherdLevelHud.Width * s, ShepherdLevelHud.Height * s);
+            UiSkin.ThinFrame(r, s, UiSkin.PanelFill);
+            ShepherdLevelHud.DrawChipBody(r, s, level, GaugeValue(now), false);
         }
 
         /// <summary>덤불 위 부르기 칸. 글은 서식지 화면(HabitatCallHud)과 같은 번역표 키를 써서 게임 글이 바뀌면 카드도 같이 바뀐다.</summary>
