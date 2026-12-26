@@ -591,7 +591,7 @@ calm.probe.help	틀린 악기는 경계를 올려요. 멀어지거나 Esc를 누
 calm.calm	편안함	Calm	安らぎ	安心
 calm.alert	경계	Alert	警戒	警戒
 calm.combo	콤보 {0}	Combo {0}	コンボ {0}	连击 {0}
-calm.harmony	어울림 ×1.5	Harmony ×1.5	ハーモニー ×1.5	和鸣 ×1.5
+calm.harmony	어울림 x1.5	Harmony x1.5	ハーモニー ×1.5	和鸣 ×1.5
 calm.bpm	BPM	BPM	BPM	BPM
 band.hud.harmony	하모니 타임!	Harmony Time!	ハーモニータイム！	和谐时刻！
 band.hud.score	점수	Score	スコア	分数
@@ -1216,7 +1216,7 @@ band.preview	미리 듣기	Listen	試聴	试听
 band.preview.stop	듣기 멈추기	Stop	試聴を止める	停止试听
 band.start	공연 시작	Start Show	公演スタート	开始演出
 band.hud.combo	{0} 콤보	{0} Combo	{0} コンボ	{0} 连击
-band.hud.ready	준비…	Ready…	準備…	准备…
+band.hud.ready	준비...	Ready...	準備…	准备…
 band.hud.stop	멈추기	Stop	やめる	停止
 band.window.stage	무대	Stage	ステージ	舞台
 band.judge.perfect	완벽	Perfect	パーフェクト	完美
