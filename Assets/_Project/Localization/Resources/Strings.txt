@@ -685,7 +685,6 @@ dex.needs_area	목장에 있어야 할 구역: {0}	Ranch area needed: {0}	牧場
 dex.instrument	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器：{0}	喜欢的乐器：{0}
 dex.unknown	아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요.	Nothing known yet. Check traces in the habitats.	まだ何もわかりません。すみかの足あとを調べましょう。	还什么都不知道。去调查栖息地的痕迹吧。
 dex.hint_count	힌트 {0}개	Hints: {0}	ヒント{0}個	线索{0}条
-dex.hint_new	새	NEW	新	新
 dex.hint_heading	알아낸 힌트	Hints found	見つけたヒント	已发现的线索
 dex.sort.collected	모은 순	Collected	集めた順	收集顺序
 dex.sort.number	번호순	Number	番号順	编号顺序
@@ -706,7 +705,6 @@ visit.result.title	다녀왔어요!	We're back!	ただいま!	回来啦!
 visit.result.sub	{0} · {1}	{0} · {1}	{0} · {1}	{0} · {1}
 visit.result.labi	데려온 라비	Labi brought home	連れてきたラビ	带回的拉比
 visit.result.got	가지고 온 것	Brought home	持ち帰ったもの	带回的东西
-visit.result.new	새 친구	NEW	NEW	新朋友
 visit.result.coins	멜	Mel	メル	梅尔
 visit.result.hints	도감 단서	Dex clues	図鑑の手がかり	图鉴线索
 visit.result.nothing	이번에는 가지고 온 것이 없어요	Nothing brought home this time	今回は持ち帰ったものはありません	这次没有带回东西

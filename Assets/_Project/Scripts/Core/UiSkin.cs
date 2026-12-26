@@ -63,7 +63,7 @@ namespace BrambleSong
         public static readonly Color NoticeWarnEdge = new Color32(214, 106, 62, 255);
         public static readonly Color NoticeRewardEdge = new Color32(222, 170, 40, 255);
         public static readonly Color NoticeTrailEdge = new Color32(98, 160, 84, 255);
-        /// <summary>루미(색 다른 변종) 표 바탕(밝은 민트, 글씨는 어두운 KeyText). 금빛 "새 친구" 표와 구분된다.</summary>
+        /// <summary>루미(색 다른 변종) 표 바탕(밝은 민트, 글씨는 어두운 KeyText). 주홍 "NEW" 표와 구분된다.</summary>
         public static readonly Color LumiBadge = new Color32(150, 225, 205, 255);
         /// <summary>루미 오로라 색 세 가지(민트·하늘·연보라). 결과 창 그림 뒤 띠에 쓴다. 세계의 빛 알갱이(LumiMotes)와 같은 색.</summary>
         public static readonly Color LumiAurora0 = new Color32(150, 245, 215, 255), LumiAurora1 = new Color32(170, 210, 255, 255), LumiAurora2 = new Color32(215, 185, 255, 255);
@@ -255,6 +255,13 @@ namespace BrambleSong
             GUI.color = c;
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = old;
+        }
+
+        /// <summary>새것을 알리는 "NEW" 표(주홍 칸 + 흰 글씨). 곡 고르기 창(GladeGui.NewTag)과 도감·결과 창이 같은 모습이 되게 색을 여기 한 곳에서 정한다.</summary>
+        public static void NewTag(Rect r, string text, GUIStyle style)
+        {
+            Fill(r, RoleGo);
+            Label(r, text, style, Color.white);
         }
 
         /// <summary>모서리가 둥근 칸. radius는 화면 픽셀.</summary>
