@@ -124,7 +124,7 @@ namespace BrambleSong.Logic
             w.Done = true;
             coins = RewardCoins(w, save);
             save.AddMaterial(CraftMaterial.Fang, FangReward);
-            if (members.Count > 0 && VillageRules.HasRanchRoom(save))
+            if (members.Count > 0 && LabiGrowthRules.HasEggRoom(save))
             {
                 var spec = MonsterCatalog.Get(members[(int)(random.NextDouble() * members.Count) % members.Count].SpeciesId);
                 if (spec != null)

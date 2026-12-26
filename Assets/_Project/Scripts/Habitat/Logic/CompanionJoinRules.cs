@@ -36,6 +36,7 @@ namespace BrambleSong.Logic
         public static int Join(SaveData save, int monsterId)
         {
             if (save.CompanionIds.Contains(monsterId) || save.FindMonster(monsterId) == null) return -1;
+            if (LabiGrowthRules.IsKid(save.FindMonster(monsterId))) return -1;
             int swapped = SwapOutId(save);
             if (swapped >= 0) save.CompanionIds.Remove(swapped);
             save.CompanionIds.Add(monsterId);

@@ -18,6 +18,7 @@ namespace BrambleSong
         None = 0,
         Travel = 1,
         Home = 2, // 서식지 안 지도에서 "마을로 돌아가기"를 골랐다
+        Stay = 3, // 서식지 안 지도에서 지금 있는 지역을 골라 시간만 보낸다
     }
 
     public sealed class RegionMapPanel : IDisposable
@@ -35,6 +36,7 @@ namespace BrambleSong
         private HabitatId hereHabitat;
         private int hereZone;
         private Vector2 hereCell;
+        private TimeSlot hereTime;
 
         // 마우스: OnGUI가 누른 칸을 적어 두고 Update가 한 번만 쓴다(화면 바꾸기는 Update에서).
         private readonly Rect[] tabRects = new Rect[ThemeCount];
@@ -80,7 +82,7 @@ namespace BrambleSong
         private const int RowVisited = 0, RowNew = 1, RowLockedKnown = 2, RowUnknown = 3;
 
         /// <summary>지도를 연다. 서식지 안이면 지금 지역을 고른 채로, 마을이면 숲속 빈터 1구역부터.</summary>
-        public void Open(HabitatId theme, int zone, bool fromHabitat, HabitatId here, int hereZoneIndex, Vector2 playerCell)
+        public void Open(HabitatId theme, int zone, bool fromHabitat, HabitatId here, int hereZoneIndex, Vector2 playerCell, TimeSlot timeHere = TimeSlot.Morning)
         {
             Theme = theme;
             Zone = Mathf.Clamp(zone, 0, ZoneRules.ZonesPerHabitat - 1);
@@ -88,6 +90,8 @@ namespace BrambleSong
             hereHabitat = here;
             hereZone = hereZoneIndex;
             hereCell = playerCell;
+            hereTime = timeHere;
+            stayConfirm.Cancel();
             infoKey = -1;
             miniKey = -1; // 걸어 본 칸이 늘었을 수 있으니 열 때마다 다시 칠한다
             held = true;  // 여는 키를 누른 채 방향키가 같이 들어오지 않게
@@ -104,6 +108,17 @@ namespace BrambleSong
         // 왜: 1구역에서 S로 내려가 E를 누르면 바로 마을로 가서, 지도를 보다 실수로 나들이가 끝났다(친구 테스트 12-20).
         private readonly ConfirmTwice homeConfirm = new ConfirmTwice();
         private bool HomeArmed { get { return homeSelected && homeConfirm.IsArmed(0, Time.realtimeSinceStartupAsDouble); } }
+
+        // 지금 있는 지역에서 시간만 보내기도 되돌릴 수 없으니 두 번 눌러야 한다. 지도를 열면 지금 지역이 골라져 있어 실수로 누르기 쉽다.
+        private readonly ConfirmTwice stayConfirm = new ConfirmTwice();
+        private bool StayArmed { get { return stayConfirm.IsArmed(0, Time.realtimeSinceStartupAsDouble); } }
+
+        /// <summary>지금 고른 곳이 내가 있는 지역이고 시간을 보낼 수 있으면 될 시간대, 아니면 -1.</summary>
+        public int StaySlot(int nextSlot)
+        {
+            if (homeSelected || !IsHere(Theme, Zone)) return -1;
+            return ZoneTravelRules.StaySlot((int)hereTime, nextSlot, (int)TimeSlot.Night);
+        }
 
         private bool IsHere(HabitatId h, int z) { return inHabitat && h == hereHabitat && z == hereZone; }
 
@@ -124,6 +139,7 @@ namespace BrambleSong
             clickedHome = false;
             if (homePress)
             {
+                stayConfirm.Cancel(); // 두 확인이 같이 걸려 있지 않게 마지막에 누른 것만 남긴다
                 double now = Time.realtimeSinceStartupAsDouble;
                 if (homeSelected && homeConfirm.Press(0, now)) return RegionMapCommand.Home;
                 if (!homeSelected) { homeSelected = true; homeConfirm.Cancel(); homeConfirm.Press(0, now); }
@@ -162,12 +178,20 @@ namespace BrambleSong
                 AudioService.PlaySfx(SoundKeys.MapSelect);
             }
             if (!homeAllowed) homeSelected = false;
+            int staySlot = StaySlot(nextSlot);
+            if (staySlot < 0) stayConfirm.Cancel(); // 다른 곳을 골랐다 돌아오면 처음부터 다시 묻는다
             if (PlayInput.Interact || PlayInput.Confirm)
             {
                 if (homeSelected)
                 {
                     // E로도 마을 버튼을 확정할 수 있지만 두 번째 누름일 때만(첫 누름은 확인 안내).
                     if (homeConfirm.Press(0, Time.realtimeSinceStartupAsDouble)) return RegionMapCommand.Home;
+                    AudioService.PlaySfx(SoundKeys.MapSelect);
+                    return RegionMapCommand.None;
+                }
+                if (staySlot >= 0)
+                {
+                    if (stayConfirm.Press(0, Time.realtimeSinceStartupAsDouble)) return RegionMapCommand.Stay;
                     AudioService.PlaySfx(SoundKeys.MapSelect);
                     return RegionMapCommand.None;
                 }
@@ -512,6 +536,7 @@ namespace BrambleSong
             Hud.Box(r);
             string title, sub;
             bool ok = false;
+            int staySlot = StaySlot(nextSlot);
             if (!open)
             {
                 title = Hud.Text("map.region.locked_title", "잠긴 곳이에요");
@@ -525,10 +550,25 @@ namespace BrambleSong
                     ? Hud.Text("map.region.home_confirm", "한 번 더 누르면 마을로 가요")
                     : Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");
             }
+            else if (staySlot >= 0)
+            {
+                ok = true;
+                string later = HintText.TimeName((TimeSlot)staySlot);
+                if (StayArmed)
+                {
+                    title = Hud.Format("map.region.stay_confirm", "한 번 더 누르면 {0}이 돼요", later);
+                    sub = Hud.Text("map.region.stay_confirm_sub", "이 지역의 라비와 재료가 새로 나와요");
+                }
+                else
+                {
+                    title = Hud.Text("map.region.stay_title", "이 지역에서 시간 보내기");
+                    sub = Hud.Format("map.region.time_passes", "시간이 한 칸 흘러요 ({0} → {1})", HintText.TimeName(currentSlot), later);
+                }
+            }
             else if (IsHere(Theme, Zone))
             {
                 title = Hud.Text("map.region.here_title", "지금 있는 지역이에요");
-                sub = Hud.Text("map.region.here_sub", "다른 지역을 고르면 바로 갈 수 있어요");
+                sub = Hud.Text("map.region.here_sub", "밤이 깊었어요. 마을로 돌아가 쉬어요");
             }
             else if (!ZoneMemoryRules.CanFastTravel(save, Theme, Zone))
             {
@@ -556,7 +596,7 @@ namespace BrambleSong
             if (ok)
             {
                 string key = PlayInput.KeyName(homeSelected ? "GoHome" : "Interact");
-                string act = homeSelected ? Hud.Text("map.region.home_go", "돌아가기") : Hud.Text("map.region.go", "바로 가기");
+                string act = homeSelected ? Hud.Text("map.region.home_go", "돌아가기") : staySlot >= 0 ? Hud.Text("map.region.stay_go", "시간 보내기") : Hud.Text("map.region.go", "바로 가기");
                 float w = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s) + 5 * s + Hud.TextWidth(act, Hud.Style(11, TextAnchor.MiddleLeft));
                 Hud.KeyCap(r.center.x - w / 2, r.y + 58 * s, key, act, homeSelected ? ClickAction.GoHome : ClickAction.Interact);
             }

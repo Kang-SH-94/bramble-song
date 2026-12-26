@@ -169,6 +169,7 @@ sealed class Sim
         if (p.DoesRequests) DoRequests();
         Build();
         CraftSongs();
+        if (morning) SingTodaySong();
         if (!morning && rng.NextDouble() < p.ConcertChance) Concert();
         HabitatUnlockRules.Refresh(Save, null);
     }
@@ -325,10 +326,20 @@ sealed class Sim
         }
     }
 
+    /// <summary>아침에 지도에서 오늘의 노래를 하나 부른다. 가진 악보 가운데 아무거나, 절반은 잘 부른 것으로 친다.</summary>
+    void SingTodaySong()
+    {
+        var known = SongRules.All.Where(id => TodaySongRules.CanSing(Save, id)).ToList();
+        if (known.Count == 0) return;
+        int c0 = Save.Coins;
+        TodaySongRules.Sing(Save, known[rng.Next(known.Count)], rng.NextDouble() < 0.5);
+        Count("오늘의 노래", Save.Coins - c0);
+    }
+
     void Concert()
     {
         if (Save.LevelOf(BuildingId.Stage) <= 0 || BandRules.PlayedToday(Save) || Save.Ranch.Count == 0) return;
-        var members = Save.Ranch.OrderByDescending(m => Spec(m).Grade).Take(4).ToList();
+        var members = Save.Ranch.Where(m => !LabiGrowthRules.IsKid(m)).OrderByDescending(m => Spec(m).Grade).Take(4).ToList();
         int coins = ShepherdLevelRules.ScaleIncome(BandRules.BaseCoins(members), Level);
         Gain("공연", coins);
         Save.ConcertDay = Save.Day;
@@ -350,6 +361,7 @@ sealed class Sim
         var need = MonsterCatalog.All.Values.Where(s => s.RequiredCompanionId != null && !Caught(s.Id)).Select(s => s.RequiredCompanionId).ToHashSet();
         foreach (var m in Save.Ranch) if (need.Contains(m.SpeciesId) && want.All(w => w.SpeciesId != m.SpeciesId)) want.Add(m);
         foreach (var m in Save.Ranch.OrderByDescending(m => Spec(m).Grade)) if (!want.Contains(m)) want.Add(m);
+        want.RemoveAll(LabiGrowthRules.IsKid); // 새끼는 다 클 때까지 동료가 못 된다
         Save.CompanionIds.Clear();
         foreach (var m in want.Take(slots)) Save.CompanionIds.Add(m.Id);
         if (!companionChosen) { companionChosen = true; }
@@ -518,6 +530,7 @@ sealed class Sim
             int amount = got.Amount + RegionPlan.BushBonus[(int)h];
             if (cfg.RanchWork != null) amount = cfg.RanchWork.BushAmount(amount, rng);
             if (amount <= 0) continue;
+            amount += TodaySongRules.PlentyExtra(Save, new R(rng)); // 오늘의 노래가 풍요면 가끔 하나 더
             Save.AddMaterial(got.Kind, amount);
             MatIn[(int)got.Kind] += amount;
             today.MatGained += amount;

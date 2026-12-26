@@ -20,6 +20,8 @@ namespace BrambleSong
         private static int restSpot = -1;
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static string restSpecies;
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static Vector2? stayAt;
 
         // 빠른 Play(도메인 다시 읽기 끔)라 정적 값이 지난 Play에서 남는다. Play마다 맨 먼저(씬보다 앞) 비운다.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -30,6 +32,21 @@ namespace BrambleSong
             carried = null;
             restSpot = -1;
             restSpecies = null;
+            stayAt = null;
+        }
+
+        /// <summary>지금 지역에서 시간만 보냈다: 다시 연 같은 구역에서 목동을 있던 자리에 그대로 세운다.</summary>
+        public static void SetStay(Vector2 position)
+        {
+            stayAt = position;
+        }
+
+        /// <summary>맡긴 자리를 꺼낸다(한 번만). 시간 보내기로 온 것이 아니면 null.</summary>
+        public static Vector2? TakeStay()
+        {
+            var at = stayAt;
+            stayAt = null;
+            return at;
         }
 
         /// <summary>흔적 덤불 곁에서 쉬었다: 다시 연 같은 구역에서 그 자리(Spots 번호)에 그 라비를 숨기고 목동을 그 곁에 세운다.</summary>

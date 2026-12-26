@@ -2,6 +2,7 @@
 // 붙이는 곳: 없음(평범한 클래스). HabitatScreen이 하나 들고 OnGUI에서 부른다.
 // 왜 HUD 층인가: 세계 그림으로 그리면 밤에 시간대 빛이 곱해져 잎이 안 보인다(작업 규칙 10번).
 using BrambleSong.Logic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace BrambleSong
@@ -69,7 +70,8 @@ namespace BrambleSong
     /// <summary>끝이 뾰족한 잎 모양 흰 그림. 색은 그릴 때 입힌다. 코드로 만들어 용량이 들지 않는다.</summary>
     internal static class LeafTexture
     {
-        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] private static Texture2D texture;
+        [NoAutoStaticsCleanup] // ResetStatics에서 되돌린다
+        private static Texture2D texture;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() { texture = null; }

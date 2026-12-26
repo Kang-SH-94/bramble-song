@@ -21,6 +21,7 @@ namespace BrambleSong.Logic
         SoldOut = 2,
         NotEnoughCoins = 3,
         RanchFull = 4,
+        NestsFull = 5, // 품은 알이 이미 둥지 수만큼 있다
     }
 
     public struct PeddlerOffer
@@ -163,6 +164,7 @@ namespace BrambleSong.Logic
             if (IsSold(save, index)) return PeddlerBuyResult.SoldOut;
             if (save.Coins < offer.Price) return PeddlerBuyResult.NotEnoughCoins;
             if (offer.Kind == PeddlerOfferKind.Egg && !VillageRules.HasRanchRoom(save)) return PeddlerBuyResult.RanchFull;
+            if (offer.Kind == PeddlerOfferKind.Egg && !LabiGrowthRules.HasEggRoom(save)) return PeddlerBuyResult.NestsFull;
             return PeddlerBuyResult.Bought;
         }
 

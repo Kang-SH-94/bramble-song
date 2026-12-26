@@ -993,7 +993,8 @@ namespace BrambleSong
             float x = area.x + 16 * s;
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Move"), Hud.Text("map.key.region", "지역"));
-            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
+            x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"),
+                ctrl.MapPanel.StaySlot(root.Day.NextSlot) >= 0 ? Hud.Text("map.region.stay_go", "시간 보내기") : Hud.Text("map.key.go", "가기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
             Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("map.key.close", "지도 닫기"), ClickAction.Map);
         }

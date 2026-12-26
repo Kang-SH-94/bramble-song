@@ -14,7 +14,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 새 라비 대신 보낼 목장 라비 Id. 없으면 -1.
-        /// 보낼 수 있는 라비: 동료가 아님, 작업대에서 일하지 않음, 루미(변종) 아님. 먼저 겹치는(같은 종 둘 이상) 라비 중
+        /// 보낼 수 있는 라비: 동료가 아님, 작업대에서 일하지 않음, 루미(변종) 아님, 새끼 아님. 먼저 겹치는(같은 종 둘 이상) 라비 중
         /// 새 라비보다 등급이 높지 않은 것, 없으면 새 라비보다 등급이 낮은 라비. 그중 등급 낮은 순 → 레벨 낮은 순 → 먼저 온 순.
         /// 새 라비가 목장에 이미 있는 종이고 루미도 아니면 바꿔도 얻는 게 없어 묻지 않는다.
         /// </summary>
@@ -52,6 +52,7 @@ namespace BrambleSong.Logic
             {
                 if (duplicatesOnly && counts[m.SpeciesId] < 2) continue;
                 if (m.IsVariant) continue;
+                if (LabiGrowthRules.IsKid(m)) continue; // 공들여 얻은 새끼가 1레벨이라는 까닭으로 먼저 뽑혀 나가지 않게
                 if (save.CompanionIds.Contains(m.Id) || IsWorking(save, m.Id)) continue;
                 var spec = MonsterCatalog.Get(m.SpeciesId);
                 int grade = spec != null ? spec.Grade : 1;
