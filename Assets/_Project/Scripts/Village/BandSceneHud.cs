@@ -117,7 +117,7 @@ namespace BrambleSong.Village
                 DrawNotes(c, now, fx);
                 DrawCrown(pulse, fx, blind ? 0 : HarmonyGauge); // 노트 다음에: 노트가 왕관을 뚫지 않고 그 뒤에서 나온다
                 if (!blind) DrawHits(c, now, fx);
-                bits.Draw(new Vector2(view.x, view.y), u, bitPictures);
+                bits.Draw(new Vector2(view.x, view.y), u, bitPictures, keys, HalfView());
                 if (stage) CoverOutside(view);
             }
             DrawKeys(c);
@@ -149,6 +149,14 @@ namespace BrambleSong.Village
             scene = BandSceneRules.SceneOf(c.Song.Id);
             scenePath = BandSceneRules.FileOf(scene, false);
             climaxPath = BandSceneRules.FileOf(scene, true);
+        }
+
+        /// <summary>멈췄다 이어서 곡 시각이 뒤로 갔다. 비워진 판정 시각을 "새로 맞힘"으로 보고 꽃을 터뜨리지 않게 다시 맞춘다.</summary>
+        private void Rewound(BandConcert c)
+        {
+            mileAt = double.MinValue;
+            for (int i = 0; i < poses.Length; i++) poses[i] = new StagePose();
+            for (int i = 0; i < seenHit.Length; i++) { seenHit[i] = c.LaneHitTime[i]; seenHold[i] = c.Session.HoldDoneAt(i); }
         }
 
         private void Prepare(BandConcert c, bool stage)
@@ -205,6 +213,7 @@ namespace BrambleSong.Village
 
         private void Step(BandConcert c, double now, bool blind, bool fx)
         {
+            if (now < lastTime - 0.5) Rewound(c);
             float dt = Mathf.Clamp((float)(now - lastTime), 0f, 0.05f); // 곡 시계로 잰다: 멈추면 조각도 멈춘다
             lastTime = now;
             for (int i = 0; i < memberCount; i++)
@@ -215,9 +224,9 @@ namespace BrambleSong.Village
             }
             var ses = c.Session;
             // 블라인드 도전은 맞혔는지 화면으로 알리지 않는다: 게이지도 차지 않는다.
-            if (!blind && harmony.Update(ses.Perfect + ses.Good + ses.HoldDone, ses.Miss + ses.HoldBroken, now) && fx)
+            if (!blind && harmony.Update(ses.Perfect + ses.Good + ses.HoldDone, ses.Fails, now) && fx)
                 for (int d = -1; d <= 1; d += 2)
-                    bits.Spray(HalfView() + d * (RhythmRoad.HalfWidth(keys) - 16), 900, 34, RainA(), RainB(), Color.white, 1900, 0.5f, 48, 2.4f, 950, d * 0.35f);
+                    bits.Spray(HalfView() + d * SideSpray(), 900, 34, RainA(), RainB(), Color.white, 1900, 0.3f, 48, 2.4f, 950, d * 0.2f, true); // 난간 밖에서 바깥쪽으로 솟아 노트를 가리지 않는다
             fever += ((harmony.On ? 1 : 0) - fever) * (1 - Mathf.Exp(-dt * 3.2f));
             if (fx && !blind)
             {
@@ -246,8 +255,8 @@ namespace BrambleSong.Village
                 }
                 if (ses.Combo >= MileEvery && ses.Combo % MileEvery == 0 && ses.Combo != mileCombo)
                     for (int d = -1; d <= 1; d += 2)
-                        bits.Spray(HalfView() + d * (RhythmRoad.HalfWidth(keys) - 26), 860, 18, RainA(), RainB(), Color.white, 1500, 0.35f, 44, 1.8f, 1100, d * 0.12f);
-                if (fever > 0.3f && bits.Next01() < dt * 11) bits.Fall(bits.Next01() * HalfView() * 2, bits.Next01() < 0.5f ? RainA() : RainB());
+                        bits.Spray(HalfView() + d * SideSpray(), 860, 18, RainA(), RainB(), Color.white, 1500, 0.28f, 44, 1.8f, 1100, d * 0.15f, true);
+                if (fever > 0.3f && bits.Next01() < dt * 11) bits.Fall(RhythmRoad.SideFallX(keys, HalfView(), bits.Next01(), bits.Next01()), bits.Next01() < 0.5f ? RainA() : RainB());
             }
             if (ses.Combo >= MileEvery && ses.Combo % MileEvery == 0 && ses.Combo != mileCombo)
             {
@@ -258,6 +267,9 @@ namespace BrambleSong.Village
             else if (ses.Combo < mileCombo) mileCombo = 0;
             bits.Step(dt);
         }
+
+        /// <summary>축하 조각이 솟는 자리: 난간 바로 밖.</summary>
+        private float SideSpray() { return RhythmRoad.OuterHalf(keys) + RhythmRoad.BitFade; }
 
         /// <summary>화면 반 너비(설계 픽셀).</summary>
         private float HalfView() { return cx / u - ViewLeft; }
@@ -553,7 +565,7 @@ namespace BrambleSong.Village
             if (!BandModifiers.Has(c.Modifiers, BandModifier.Blind))
                 for (int i = last; i >= 0 && drawn < BandChartLimits.MaxDrawnNotes; i--)
                 {
-                    if (ses.TimeOf(notes[i]) < now - CalmSession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
+                    if (ses.TimeOf(notes[i]) < now - BandPlaySession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
                     float p, alpha;
                     if (double.IsNaN(ses.MissedAt(i)) || !LateNoteRules.Passing(now - ses.MissedAt(i), approach, out p, out alpha)) continue;
                     DrawNote(c, notes[i].Lane, p, MissedTint, alpha * 0.8f);
@@ -623,7 +635,7 @@ namespace BrambleSong.Village
         private void HandleClicks(BandConcert c)
         {
             var e = Event.current;
-            if (e.type != EventType.MouseDown || e.button != 0) return;
+            if (c.Paused || e.type != EventType.MouseDown || e.button != 0) return;
             for (int lane = 0; lane < keys; lane++)
             {
                 var pad = Pad(lane, 0);
@@ -700,12 +712,13 @@ namespace BrambleSong.Village
                 Plate(plate, s);
                 UiSkin.Label(plate, leadText, small, UiSkin.Text);
             }
-            VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 26 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
+            BandConcertHud.MenuHint(c, view.xMax - 12 * s, view.yMax - 26 * s);
 
             // 길 위의 큰 글: 콤보 → 판정 → 카운트
             float roadW = 260 * s;
             HudZones.BeginAllowEdge(); // 판이 아니라 무대 그림 위에 뜨는 글이라 칸넘침 검사에서 뺀다
-            if (!blind && ses.Combo >= 3)
+            // 멈췄다 이을 때는 콤보가 남아 있다. 카운트 숫자와 겹치지 않게 셀 동안은 쉰다
+            if (!blind && ses.Combo >= 3 && now >= c.StartTime)
             {
                 if (ses.Combo != shownCombo) { shownCombo = ses.Combo; comboDigits = shownCombo.ToString(); }
                 float pop = 1 - Mathf.Clamp01((float)(now - ses.LastJudgeTime) / 0.16f);

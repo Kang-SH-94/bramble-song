@@ -70,6 +70,7 @@ namespace BrambleSong.Village
         private BandDifficulty titleDiff;
         private int titleMods;
         private bool titlePractice;
+        private Language titleLanguage;
         // 무대 라비 악단을 크게 보여 주는 양옆 창(예전 왼쪽 위 작은 자리 칸을 대신한다, 12-17 사용자)
         private readonly BandStageWindows stageWindows = new BandStageWindows();
         // 새 공연 화면(무대 그림 + 누운 노트 길). BandSceneRules.Enabled를 끄면 아래 예전 화면으로 돌아간다.
@@ -130,8 +131,10 @@ namespace BrambleSong.Village
         private void RefreshTexts()
         {
             var ses = concert.Session;
-            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titlePractice != concert.Practice || titleText == null)
+            if (titleSong != concert.Song || titleDiff != concert.Difficulty || titleMods != concert.Modifiers || titlePractice != concert.Practice || titleLanguage != BrambleSong.Localization.Loc.Current || titleText == null)
             {
+                titleLanguage = BrambleSong.Localization.Loc.Current; // 멈춘 동안 옵션에서 언어를 바꿀 수 있다
+                shownCombo = -1;
                 titleMods = concert.Modifiers;
                 titlePractice = concert.Practice;
                 titleSong = concert.Song;
@@ -273,7 +276,7 @@ namespace BrambleSong.Village
                 if (down) SoftColumn(lx + 2 * s, colW - 4 * s, judgeY, Mathf.Min(pressGlowHeight * s, judgeY - lanes.y), laneColor, 0.22f, s);
                 var cell = new Rect(lx, keyRow.y, colW, keyRow.height);
                 CalmCabinet.KeyCell(cell, CalmHud.RhythmKeyLabel(key), "", laneColor, down, s, keyStyle, nameStyle);
-                if (ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
+                if (!concert.Paused && ev.type == EventType.MouseDown && ev.button == 0 && cell.Contains(ev.mousePosition))
                 {
                     PlayInput.Click(ClickAction.Rhythm0 + key);
                     ev.Use();
@@ -285,7 +288,8 @@ namespace BrambleSong.Village
                 CalmCabinet.Receptor(new Vector2(LaneX(lanes, col, colW, s) + colW / 2, judgeY), noteD + 2, LaneColor(col), concert.LaneDown[col], s);
 
             // 흐린 큰 콤보: 노트 뒤 길 위쪽에(콤보 2부터). 흐름을 느끼게 하는 배경 글이라 옅게.
-            if (!blind && combo > 1)
+            // 멈췄다 이을 때 카운트 숫자와 겹치지 않게, 세는 동안은 쉰다.
+            if (!blind && combo > 1 && now >= concert.StartTime)
             {
                 float cy = lanes.y + lanes.height * 0.2f;
                 UiSkin.Label(new Rect(lanes.x, cy - 22 * s, lanes.width, 16 * s), Hud.Text("calm.combo_label", "콤보"), Hud.Style(11, TextAnchor.MiddleCenter), new Color(0.8f, 0.86f, 0.82f, 0.45f));
@@ -347,8 +351,14 @@ namespace BrambleSong.Village
             else if (now < concert.StartTime)
                 UiSkin.OutlinedLabel(new Rect(lanes.x - 40 * s, lanes.y + lanes.height * 0.3f, lanes.width + 80 * s, 24 * s), Hud.Text("band.hud.ready", "준비…"), Hud.Style(12, TextAnchor.MiddleCenter, true), UiSkin.AccentOnDark, s);
 
-            // 아래 안내: Esc 멈추기
-            VillageGui.KeyHintRight(view.xMax - 12 * s, view.yMax - 22 * s, "Esc", Hud.Text("band.hud.stop", "멈추기"));
+            MenuHint(concert, view.xMax - 12 * s, view.yMax - 22 * s);
+        }
+
+        /// <summary>오른쪽 아래 "Esc 메뉴". 늘 보이고 마우스로 눌러도 메뉴가 열린다.</summary>
+        internal static void MenuHint(BandConcert c, float right, float y)
+        {
+            bool clicked = VillageGui.KeyHintRight(right, y, BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Cancel), Hud.Text("band.hud.menu", "메뉴"));
+            if (clicked) c.RequestMenu();
         }
 
         /// <summary>

@@ -370,6 +370,13 @@ namespace BrambleSong.Logic
             if (!solo && Gauge < GaugeMax) Gauge++;
         }
 
+        /// <summary>2단계: 칠 노트가 없는데 눌렀다(count번, 음수면 되돌림). 좋아요 하나만큼 기세 점수를 잃는다.</summary>
+        public void OnConcertEmptyPress(int count)
+        {
+            if (Stage != BossStage.Concert) return;
+            ConcertPoints = System.Math.Max(0, ConcertPoints - count * TrailBossRules.HitValue(false, false));
+        }
+
         /// <summary>공연이 끝났다. 기세를 다 꺾었으면 이긴다. 못 꺾었으면 지는데, 기회가 남았으면 2단계 앞으로 돌아가 다시 겨룬다.</summary>
         public BossStage FinishConcert(bool failed)
         {

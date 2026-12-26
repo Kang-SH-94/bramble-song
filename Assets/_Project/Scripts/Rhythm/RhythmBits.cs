@@ -17,6 +17,7 @@ namespace BrambleSong
         {
             public float X, Y, Vx, Vy, Gravity, Turn, Spin, Size, Age, Life, Drag, Sway;
             public int Picture;
+            public bool OffRoad; // 분위기 조각: 노트 길 위에서는 그리지 않는다
             public Color Tint;
         }
 
@@ -39,8 +40,9 @@ namespace BrambleSong
 
         /// <summary>
         /// (x, y)에서 위쪽 부채꼴로 n개를 뿜는다. pictureA·pictureB를 번갈아 쓴다. lean은 기울기(라디안, 0 = 똑바로 위), spread는 벌어지는 정도.
+        /// offRoad면 노트 길 위에 온 동안 보이지 않는다(노트를 치는 손맛과 상관없는 축하 조각에 쓴다).
         /// </summary>
-        public void Spray(float x, float y, int n, int pictureA, int pictureB, Color tint, float speed, float spread, float size, float life, float gravity, float lean = 0f)
+        public void Spray(float x, float y, int n, int pictureA, int pictureB, Color tint, float speed, float spread, float size, float life, float gravity, float lean = 0f, bool offRoad = false)
         {
             for (int i = 0; i < n && count < Max; i++)
             {
@@ -52,7 +54,7 @@ namespace BrambleSong
                     X = x, Y = y, Vx = Mathf.Cos(angle) * v, Vy = Mathf.Sin(angle) * v, Gravity = dot ? gravity : gravity * look.Gravity, Drag = 1.6f, Sway = dot ? 0 : look.Sway,
                     Turn = Rand(-1, 1) * look.Tilt, Spin = Rand(-380, 380) * look.Spin,
                     Size = Rand(0.7f, 1.25f) * size * (dot ? 1 : look.Size), Life = Rand(0.6f, 1f) * life * (dot ? 1 : look.Life),
-                    Picture = picture, Tint = tint,
+                    Picture = picture, Tint = tint, OffRoad = offRoad,
                 };
             }
         }
@@ -64,7 +66,7 @@ namespace BrambleSong
             bits[count++] = new Bit
             {
                 X = x, Y = -30, Vx = Rand(-30, 30), Vy = Rand(120, 220), Gravity = 25, Drag = 0.05f, Sway = 60,
-                Turn = Rand(-1, 1) * look.Tilt, Spin = Rand(-130, 130) * look.Spin, Size = Rand(20, 38) * look.Size, Life = Rand(3.5f, 5f), Picture = picture, Tint = Color.white,
+                Turn = Rand(-1, 1) * look.Tilt, Spin = Rand(-130, 130) * look.Spin, Size = Rand(20, 38) * look.Size, Life = Rand(3.5f, 5f), Picture = picture, Tint = Color.white, OffRoad = true,
             };
         }
 
@@ -87,14 +89,22 @@ namespace BrambleSong
             }
         }
 
-        /// <summary>u = 설계 1픽셀의 화면 크기. pictures는 아직 못 읽은 칸이 null일 수 있다.</summary>
-        public void Draw(Vector2 origin, float u, Texture2D[] pictures)
+        /// <summary>노트 길이 없는 화면(테이밍창, 이펙트 미리보기)용.</summary>
+        public void Draw(Vector2 origin, float u, Texture2D[] pictures) { Draw(origin, u, pictures, 0, 0); }
+
+        /// <summary>u = 설계 1픽셀의 화면 크기. pictures는 아직 못 읽은 칸이 null일 수 있다. roadX = 길 가운데(설계 픽셀).</summary>
+        public void Draw(Vector2 origin, float u, Texture2D[] pictures, int keys, float roadX)
         {
             var old = GUI.matrix;
             for (int i = 0; i < count; i++)
             {
                 var b = bits[i];
                 float k = b.Age / b.Life, alpha = k < 0.1f ? k * 10 : 1 - Mathf.Max(0, k - 0.55f) / 0.45f;
+                if (b.OffRoad)
+                {
+                    alpha *= RhythmRoad.SideBitAlpha(keys, b.X - roadX, b.Y, b.Size * 0.5f);
+                    if (alpha <= 0.01f) continue; // 안 보이는 조각은 그리기 호출도 아낀다
+                }
                 float x = origin.x + b.X * u, y = origin.y + b.Y * u;
                 if (b.Picture == Dot) { RhythmPaint.Glow(x, y, b.Size * u, b.Tint, alpha); continue; }
                 var tex = pictures[b.Picture];

@@ -53,7 +53,7 @@ namespace BrambleSong.UI
         private string title, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
 
         private bool autoPlay;
-        private bool fullSongs; // 곡 길이: 짧게가 처음
+        private bool fullSongs; // 곡 길이: 전체가 처음
 
         private GameObject host;
         private BandConcert concert;
@@ -416,6 +416,7 @@ namespace BrambleSong.UI
         private void OnConcertClosed()
         {
             playing = false;
+            if (noteSpeed != concert.NoteSpeed) { noteSpeed = concert.NoteSpeed; board.SpeedName = noteSpeed + "%"; SavePicks(); } // 멈춤 메뉴에서 바꾼 속도
             closedFrame = Time.frameCount; // 결과창을 닫은 Esc가 같은 프레임에 이 화면까지 닫지 않게
         }
 

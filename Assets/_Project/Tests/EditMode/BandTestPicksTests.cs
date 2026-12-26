@@ -29,6 +29,8 @@ namespace BrambleSong.Tests
         {
             Assert.AreEqual(BandTestPicks.Default, BandTestPicks.Read(new List<int>()));
             Assert.AreEqual(BandTestPicks.Default, BandTestPicks.Read(new List<int> { 123, 99, 5, 99999 }));
+            Assert.IsTrue(BandTestPicks.Default.FullSongs, "곡 길이는 전체가 처음");
+            Assert.IsTrue(BandTestPicks.Read(new List<int> { 100, 1, 4, (int)BandSongId.Village, 0 }).FullSongs, "처음 값이 짧게이던 때 적힌 0은 고른 것이 아니다");
             Assert.AreEqual(150, BandTestPicks.Read(new List<int> { 150 }).NoteSpeed);
         }
     }

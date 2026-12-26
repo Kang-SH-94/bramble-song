@@ -24,7 +24,7 @@ namespace BrambleSong.UI
         private readonly int grade;
         private readonly List<MonsterInstance> members = new List<MonsterInstance>();
         private GameObject host;
-        private int perfectSeen, goodSeen;
+        private int perfectSeen, goodSeen, emptySeen;
         private int stopFrame = -1; // 공연을 멈춘 Esc가 같은 프레임에 "그만두기"로 또 읽히지 않게
 
         public BossTestRun(IBossView view, MonsterSpec spec, BossDuelState duel)
@@ -59,6 +59,8 @@ namespace BrambleSong.UI
             // 서식지와 같이 공연의 판정 수가 늘어난 만큼 기세 점수를 더한다
             while (perfectSeen < Concert.Session.Perfect) { perfectSeen++; Duel.OnConcertHit(true, t); }
             while (goodSeen < Concert.Session.Good) { goodSeen++; Duel.OnConcertHit(false, t); }
+            while (emptySeen < Concert.Session.EmptyPress) { emptySeen++; Duel.OnConcertEmptyPress(1); } // 헛누름은 본 게임과 똑같이 기세를 되돌린다
+            while (emptySeen > Concert.Session.EmptyPress) { emptySeen--; Duel.OnConcertEmptyPress(-1); }
             if (PlayInput.Cheer && Duel.Cast(t)) AudioService.PlaySfx(SoundKeys.MonsterCall(Duel.CompanionSpeciesId), 0.5f);
             return true;
         }
@@ -71,7 +73,7 @@ namespace BrambleSong.UI
             members.Add(new MonsterInstance { Id = -1, SpeciesId = speciesId, Level = 1 });
             if (!Concert.BeginBoss(TrailBossRules.ConcertSong, TrailBossRules.ConcertDifficulty(grade), members)) { UiAudio.Play(UiSfx.Denied); return; }
             Duel.BeginConcert(Concert.Session.Units, Concert.SongTime);
-            perfectSeen = goodSeen = 0;
+            perfectSeen = goodSeen = emptySeen = 0;
         }
 
         private void MakeConcert()
@@ -95,6 +97,7 @@ namespace BrambleSong.UI
             Concert.AllowedPause = PauseReason.Title | PauseReason.Menu; // 이 화면 자체가 타이틀 위 메뉴라 늘 일시정지 상태다
             Concert.BossFinished = OnFinished;
             Concert.BossStopped = OnStopped;
+            Concert.BossRestart = () => { Duel.PauseConcert(); StartConcert(); };
             var hud = host.AddComponent<BandConcertHud>();
             hud.Setup(Concert);
             hud.Overlay = (area, s) => BossDuetHud.DrawConcertOverlay(view, area, s);
@@ -117,7 +120,7 @@ namespace BrambleSong.UI
         public void Close()
         {
             Ended = null;
-            if (Concert != null) { Concert.BossFinished = null; Concert.BossStopped = null; }
+            if (Concert != null) { Concert.BossFinished = null; Concert.BossStopped = null; Concert.BossRestart = null; }
             if (host != null) UnityEngine.Object.Destroy(host);
             host = null;
             Concert = null;

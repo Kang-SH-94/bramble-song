@@ -81,7 +81,12 @@ namespace BrambleSong.Logic
         /// </summary>
         public static BandPracticeStart StartFor(BandSong song, BandScore score, double fromSeconds, double approachSeconds)
         {
-            double latest = fromSeconds - Math.Max(BandCountIn.ApproachSeconds, approachSeconds);
+            return StartAt(song, score, fromSeconds - Math.Max(BandCountIn.ApproachSeconds, approachSeconds));
+        }
+
+        /// <summary>곡 시각 latest를 넘지 않는 가장 늦은 박에서 시작한다. 곡의 첫 박보다 앞이면 첫 박.</summary>
+        public static BandPracticeStart StartAt(BandSong song, BandScore score, double latest)
+        {
             long beat = 0;
             long low = 0, high = BandArranger.TotalSteps(song) / BandSongBook.StepsPerBeat;
             while (low <= high)
