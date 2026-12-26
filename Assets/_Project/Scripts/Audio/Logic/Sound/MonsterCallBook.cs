@@ -256,10 +256,13 @@ namespace BrambleSong.Logic.Sound
                     Fx.Note(b, 0.09, Voice.MusicBox, 91, 0.3, 0.4f, seed + 1);
                     return 0.4f;
                 case "wisp":
-                    Fx.Note(b, 0, Voice.Bell, 81, 0.8, 0.5f, seed);
-                    Fx.Note(b, 0.15, Voice.Bell, 88, 0.8, 0.35f, seed + 1);
-                    Fx.Note(b, 0.3, Voice.Bell, 85, 0.8, 0.3f, seed + 2);
-                    return 0.6f;
+                    // 늪에서 "퐁" 하고 떠오르는 물방울(12-26 사용자가 고름). 예전 높은 종소리는 테이밍 내내 귀가 아팠다.
+                    // 앞 0.2초(첫 두 방울)는 테이밍 몸짓 울음으로도 쓴다.
+                    Fx.Tone(b, 0, 0.13, 260, 560, 0.5f, 14, 0.006);
+                    Fx.Tone(b, 0.09, 0.11, 390, 700, 0.22f, 18, 0.006);
+                    Fx.Tone(b, 0.34, 0.14, 230, 480, 0.4f, 14, 0.006);
+                    Fx.Tone(b, 0.52, 0.12, 330, 620, 0.25f, 16, 0.006);
+                    return 0.35f;
                 default: Squeaks(b, 1500, 2, 0.08, 0.1); return 0.2f;
             }
         }
