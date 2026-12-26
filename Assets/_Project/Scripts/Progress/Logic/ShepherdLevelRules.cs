@@ -168,12 +168,18 @@ namespace BrambleSong.Logic
             return Level(save) - before;
         }
 
+        /// <summary>레벨 창·레벨업 알림에 적어도 되는지. 다듬기가 닫혀 있으면 악기 단계는 열려도 할 수 있는 일이 없다.</summary>
+        public static bool IsShown(LevelUnlock u)
+        {
+            return (u != LevelUnlock.Grade2 && u != LevelUnlock.Grade3) || BuildingRules.RefineOpen;
+        }
+
         /// <summary>from 초과 ~ to 이하 레벨에서 새로 열린 것들 (레벨업 알림 글).</summary>
         public static void UnlocksBetween(int from, int to, List<LevelUnlock> result)
         {
             result.Clear();
             for (int i = 0; i < Table.Length; i++)
-                if (Table[i].Level > from && Table[i].Level <= to) result.Add(Table[i].Unlock);
+                if (Table[i].Level > from && Table[i].Level <= to && IsShown(Table[i].Unlock)) result.Add(Table[i].Unlock);
         }
 
         /// <summary>

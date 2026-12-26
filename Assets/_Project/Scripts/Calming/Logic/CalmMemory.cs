@@ -34,7 +34,8 @@ namespace BrambleSong.Logic
         public static void Recall(DexEntry dex, CalmSession session)
         {
             if (dex == null || session == null || dex.CalmTastes == null) return;
-            for (int i = 0; i < dex.CalmTastes.Count; i++) session.RememberTaste((TasteCue)dex.CalmTastes[i]);
+            for (int i = 0; i < dex.CalmTastes.Count; i++) 
+                if (TamingStarRules.TasteShown((TasteCue)dex.CalmTastes[i])) session.RememberTaste((TasteCue)dex.CalmTastes[i]);
         }
 
         public static bool KnowsMotif(DexEntry dex, Mood mood)
