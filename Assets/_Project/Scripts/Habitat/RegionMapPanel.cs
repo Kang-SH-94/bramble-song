@@ -419,18 +419,9 @@ namespace BrambleSong
             for (float t = y - gapY + 2 * s; t < y - 2 * s; t += 6 * s) Hud.Fill(new Rect(lineX, t, 2 * s, 3 * s), new Color32(150, 128, 90, 255));
             var row = new Rect(r.x + 18 * s, y, r.width - 36 * s, HomeRowH * s);
             homeRect = row;
-            Hud.Fill(row, homeSelected ? UiSkin.Selected : UiSkin.SectionFill);
-            DrawOutline(row, s, homeSelected ? UiSkin.Accent : UiSkin.Line);
-            if (homeSelected) Hud.Fill(new Rect(row.x, row.y, 3 * s, row.height), UiSkin.Accent);
-            var dot = new Rect(lineX - 5 * s, y + 11 * s, 12 * s, 12 * s);
-            Hud.Fill(dot, UiSkin.Outline);
-            Hud.Fill(new Rect(dot.x + s, dot.y + s, dot.width - 2 * s, dot.height - 2 * s), UiSkin.Accent);
-            // 버튼처럼 보이게: 글 + 오른쪽 끝 키 판(마을 키). 지역 줄과 달리 방향키로 오지 않는다.
-            UiSkin.Label(new Rect(lineX + 16 * s, y + 9 * s, row.xMax - lineX - 26 * s, 16 * s),
-                Hud.Text("map.region.home_button", "마을로 돌아가기"), Hud.Style(12, TextAnchor.UpperLeft, true), UiSkin.Text);
-            string hk = PlayInput.KeyName("GoHome");
-            float kw = Mathf.Max(22 * s, Hud.TextWidth(hk, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s);
-            Hud.KeyCap(row.xMax - kw - 8 * s, y + 7 * s, hk, "", ClickAction.None);
+            // 걷는 화면 오른쪽 아래와 같은 버튼. 지역 줄과 달리 방향키로 오지 않아, 골랐을 때만 금빛 테를 두른다.
+            HomeButton.Draw(row, s, true, row.Contains(Event.current.mousePosition));
+            if (homeSelected) UiSkin.RoundLine(new Rect(row.x - 2 * s, row.y - 2 * s, row.width + 4 * s, row.height + 4 * s), row.height / 2 + 2 * s, 2 * s, UiSkin.AccentFill);
         }
 
         /// <summary>가 본 지역 줄 아래쪽: 만난 라비 칸(못 만난 종은 ?)과 재료 아이콘·이름.</summary>
@@ -529,7 +520,7 @@ namespace BrambleSong
             else if (homeSelected)
             {
                 ok = true;
-                title = Hud.Text("map.region.home_title", "마을로 돌아가기");
+                title = Hud.Text("map.region.home_title", "마을로 가기");
                 sub = HomeArmed
                     ? Hud.Text("map.region.home_confirm", "한 번 더 누르면 나들이를 마치고 마을로 가요")
                     : Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");

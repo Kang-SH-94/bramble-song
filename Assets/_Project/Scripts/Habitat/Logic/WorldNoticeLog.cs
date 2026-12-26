@@ -27,6 +27,12 @@ namespace BrambleSong.Logic
         public float ShowFor = WorldNoticeLog.ShowSeconds;
         /// <summary>경고 말풍선인지(막힌 길·못 함·위험).</summary>
         public bool Warn { get { return Tone == NoticeTone.Warn; } }
+        /// <summary>true면 자리가 아니라 목동에 대한 알림(보상·쉬기 결과 등). 목동 머리 위를 따라가며 시간으로만 사라진다.</summary>
+        public bool FollowsPlayer;
+        /// <summary>뜬 뒤 목동이 이 자리에 가장 가까웠던 거리(타일). 여기서 더 멀어지면 떠난 것으로 본다.</summary>
+        public float Nearest = float.MaxValue;
+        /// <summary>목동이 자리를 떠난 시각. 음수면 아직 곁에 있다.</summary>
+        public float LeftAt = -1f;
     }
 
     public sealed class WorldNoticeLog
@@ -39,6 +45,14 @@ namespace BrambleSong.Logic
         public const float FadeSeconds = 0.6f;
         /// <summary>이 거리(타일) 안의 옛 말풍선은 새 글로 바꿔 쓴다. 같은 물건 위에 말풍선이 쌓이지 않게.</summary>
         public const float SameSpotRange = 1.5f;
+        /// <summary>가장 가까웠을 때보다 이만큼(타일) 더 멀어지면 자리에 묶인 말풍선을 거둔다.
+        /// 그 자리까지의 거리만 보면 멀리서 난 사건(별똥별) 알림이 뜨자마자 사라지므로 "더 멀어진 만큼"으로 잰다.</summary>
+        public const float LeaveRange = 4f;
+        /// <summary>떠난 뒤 흐려지는 시간(초).</summary>
+        public const float LeaveFadeSeconds = 0.4f;
+        /// <summary>곧바로 멀어져도 읽을 수 있게 지키는 가장 짧은 시간(초). 글이 길면 최대까지 늘어난다.</summary>
+        public const float MinReadSeconds = 1.5f, MaxReadSeconds = 2.5f;
+        private const float ReadBaseSeconds = 1f, ReadSecondsPerLetter = 0.035f;
 
         private readonly WorldNotice[] items = new WorldNotice[Capacity];
 
@@ -70,6 +84,12 @@ namespace BrambleSong.Logic
         /// <summary>showSeconds: 또렷하게 보이는 시간(되풀이된 경고는 짧게).</summary>
         public void Add(string text, float x, float y, float now, NoticeTone tone, float showSeconds)
         {
+            Add(text, x, y, now, tone, showSeconds, false);
+        }
+
+        /// <summary>followsPlayer: 자리와 상관없는 알림. 목동을 따라가고 멀어져도 사라지지 않는다(x, y는 띄운 자리).</summary>
+        public void Add(string text, float x, float y, float now, NoticeTone tone, float showSeconds, bool followsPlayer)
+        {
             if (string.IsNullOrEmpty(text)) return;
             WorldNotice slot = null;
             // 1) 같은 자리 말풍선은 바꿔 쓴다.
@@ -82,7 +102,7 @@ namespace BrambleSong.Logic
             }
             // 2) 빈 칸이나 끝난 칸, 없으면 가장 오래된 칸.
             for (int i = 0; i < Capacity && slot == null; i++)
-                if (Alpha(items[i].At, now, items[i].ShowFor) <= 0) slot = items[i];
+                if (Alpha(items[i], now) <= 0) slot = items[i];
             if (slot == null)
             {
                 slot = items[0];
@@ -94,6 +114,43 @@ namespace BrambleSong.Logic
             slot.At = now;
             slot.Tone = tone;
             slot.ShowFor = showSeconds > 0 ? showSeconds : ShowSeconds;
+            slot.FollowsPlayer = followsPlayer;
+            slot.Nearest = float.MaxValue;
+            slot.LeftAt = -1f;
+        }
+
+        /// <summary>
+        /// 매 프레임 목동 자리를 알려 준다. 자리에 묶인 말풍선은 목동이 멀어지면 거둔다.
+        /// 왜: 덤불 흔적 알림이 걸어서 멀어져도 화면 끝에 끌려오며 끝까지 남았다(사용자 지적).
+        /// </summary>
+        public void Tick(float playerX, float playerY, float now)
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                var n = items[i];
+                if (n.At < 0 || n.FollowsPlayer || n.LeftAt >= 0) continue;
+                float dx = n.X - playerX, dy = n.Y - playerY;
+                float distance = (float)System.Math.Sqrt(dx * dx + dy * dy);
+                if (distance < n.Nearest) n.Nearest = distance;
+                else if (distance > n.Nearest + LeaveRange) n.LeftAt = now;
+            }
+        }
+
+        /// <summary>이 글을 읽는 데 지켜 줄 가장 짧은 시간(초).</summary>
+        public static float ReadSeconds(string text)
+        {
+            float t = ReadBaseSeconds + (text != null ? text.Length : 0) * ReadSecondsPerLetter;
+            return t < MinReadSeconds ? MinReadSeconds : t > MaxReadSeconds ? MaxReadSeconds : t;
+        }
+
+        /// <summary>말풍선 불투명도: 시간으로 흐려지는 값과, 자리를 떠나 흐려지는 값 가운데 작은 쪽.</summary>
+        public static float Alpha(WorldNotice n, float now)
+        {
+            float a = Alpha(n.At, now, n.ShowFor);
+            if (a <= 0 || n.LeftAt < 0) return a;
+            float from = System.Math.Max(n.LeftAt, n.At + ReadSeconds(n.Text));
+            float left = 1f - (now - from) / LeaveFadeSeconds;
+            return left <= 0 ? 0f : left < a ? left : a;
         }
 
         public void Clear()
