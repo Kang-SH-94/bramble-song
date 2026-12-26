@@ -13,7 +13,7 @@ namespace BrambleSong
     public sealed class VisitResultWindow
     {
         // ---- 크기(설계 픽셀) ----
-        private const float WindowW = 620f, LeftW = 230f, CardH = 56f, CardGapY = 10f, NewsH = 18f, TitleBandH = 66f, BottomH = 44f;
+        private const float WindowW = 620f, LeftW = 230f, CardH = 56f, LowCardH = 40f, CardGapY = 10f, LowCardGapY = 5f, NewsH = 18f, TitleBandH = 66f, BottomH = 44f;
         private const float LeftMinH = 228f, NoLabiH = 44f, BigPortrait = 200f, MultiPortrait = 170f;
         /// <summary>여러 마리를 데려오면 큰 그림이 이 간격(초)으로 한 마리씩 바뀐다.</summary>
         private const float CycleSeconds = 2.2f;
@@ -40,6 +40,8 @@ namespace BrambleSong
         private readonly List<bool> labiRoundOk = new List<bool>();
         private readonly List<Sprite> labiSprites = new List<Sprite>();
         private readonly LabiGroup companions = new LabiGroup();
+        private readonly ScrollArea newsScroll = new ScrollArea();
+        private float cardH = CardH, cardGapY = CardGapY;
         private string title, sub, labiTitle, gotTitle, newBadge, nothing, compTitle, noLabi, noLabiTip, cont;
         private bool titleRoundOk;
 
@@ -65,6 +67,7 @@ namespace BrambleSong
             openedAt = Time.unscaledTime;
             skipped = false;
             pinnedLabi = -1;
+            newsScroll.Reset();
             // 글·카드는 열 때 한 번만 만든다 (매 프레임 새로 만들지 않게, 작업 규칙 1번)
             title = Hud.Text("visit.result.title", "다녀왔어요!");
             sub = Hud.Format("visit.result.sub", "{0} · {1}", HintText.HabitatName(v.Habitat), HintText.TimeName(v.Time));
@@ -125,12 +128,16 @@ namespace BrambleSong
             float newsW = (hasLeft ? WindowW - 36f - LeftW - 14f : WindowW - 36f) - 24f - 20f;
             float newsTotal = 0f;
             for (int i = 0; i < news.Count; i++) newsTotal += NewsHeight(i, newsW * s, s) / s + 2f;
-            float rightH = 16f + rows * (CardH + CardGapY) + newsTotal + 6f;
-            float bodyH = Mathf.Max(hasLabi ? LeftMinH : hasLeft ? LabiGroupRules.BoxH + NoLabiH : 0f, rightH);
+            bool low = rows > ResultLayoutRules.TallCardRows; // 가져온 종류가 많으면 낮은 카드로 바꿔 소식 줄 자리를 남긴다
+            cardH = low ? LowCardH : CardH;
+            cardGapY = low ? LowCardGapY : CardGapY;
+            float rightH = 16f + rows * (cardH + cardGapY) + newsTotal + 6f;
+            float topMargin = MapHeader.Bottom + 18f;
+            float bodyH = ResultLayoutRules.BodyHeight(Mathf.Max(hasLabi ? LeftMinH : hasLeft ? LabiGroupRules.BoxH + NoLabiH : 0f, rightH), area.height / s, topMargin, TitleBandH, BottomH);
             float h = TitleBandH + bodyH + BottomH;
-            float topLimit = area.y + (MapHeader.Bottom + 18f) * s;
+            float topLimit = area.y + topMargin * s;
             var r = new Rect(Mathf.Round(area.center.x - WindowW / 2 * s), 0, WindowW * s, h * s);
-            r.y = Mathf.Round(Mathf.Max(topLimit, area.center.y - r.height / 2 + 10 * s));
+            r.y = Mathf.Round(Mathf.Clamp(area.center.y - r.height / 2 + 10 * s, topLimit, Mathf.Max(topLimit, area.yMax - ResultLayoutRules.BottomMargin * s - r.height)));
 
             HudZones.Mark(r); // 안의 키 안내가 "창 밖"으로 보여 종이를 덧깔지 않게
 
@@ -276,7 +283,7 @@ namespace BrambleSong
                 double p = VisitResultRules.Progress(t, at, VisitResultRules.PopSeconds);
                 if (p <= 0) continue;
                 int col = i % cols, row = i / cols;
-                var full = new Rect(sec.x + 12 * s + col * (cw + 10 * s), sec.y + 16 * s + row * (CardH + CardGapY) * s, cw, CardH * s);
+                var full = new Rect(sec.x + 12 * s + col * (cw + 10 * s), sec.y + 16 * s + row * (cardH + cardGapY) * s, cw, cardH * s);
                 float k = (float)VisitResultRules.Pop(p);
                 if (p < 1)
                 {
@@ -287,28 +294,34 @@ namespace BrambleSong
                 }
                 UiSkin.Frame(full, s, UiSkin.NoteFill);
                 var c = cards[i];
-                ResultFx.SpriteBottom(new Rect(full.x + 12 * s, full.y + 16 * s, 24 * s, 24 * s), c.Icon);
-                UiSkin.Label(new Rect(full.x + 46 * s, full.y + 10 * s, full.width - 52 * s, 16 * s), c.Label, labelStyle, UiSkin.Dim);
+                ResultFx.SpriteBottom(new Rect(full.x + 12 * s, full.y + (cardH / 2 - 12) * s, 24 * s, 24 * s), c.Icon);
+                UiSkin.Label(new Rect(full.x + 46 * s, full.y + (cardH / 2 - 18) * s, full.width - 52 * s, 16 * s), c.Label, labelStyle, UiSkin.Dim);
                 int shown = VisitResultRules.CountValue(c.Target, t, at);
                 if (shown != c.Shown) { c.Shown = shown; c.ShownText = "+" + shown; cards[i] = c; } // 숫자가 바뀔 때만 글을 만든다
-                UiSkin.OutlinedLabel(new Rect(full.x + 46 * s, full.y + 26 * s, full.width - 52 * s, 24 * s), c.ShownText, numStyle, c.Gold ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
+                UiSkin.OutlinedLabel(new Rect(full.x + 46 * s, full.y + (cardH / 2 - 3) * s, full.width - 52 * s, 22 * s), c.ShownText, numStyle, c.Gold ? UiSkin.Accent : UiSkin.Text, s * 0.5f);
                 double since = t - (at + VisitResultRules.PopSeconds);
                 if (since < 0.6) ResultFx.Sparkle(full.xMax - 14 * s, full.y + 12 * s, s, t, 0f, (float)(1 - since / 0.6));
             }
             // 소식 줄(레벨 업·쓰러진 동료 등): 카드가 다 나온 뒤
             if (news.Count == 0 || t < VisitResultRules.CardAt(cards.Count, hasLabi)) return;
             int cardRows = Mathf.Max(1, (cards.Count + cols - 1) / cols);
-            float ny = sec.y + 16 * s + cardRows * (CardH + CardGapY) * s;
+            float top = sec.y + 16 * s + cardRows * (cardH + cardGapY) * s;
             var ns = Hud.Style(11);
+            float total = 0f;
+            for (int i = 0; i < news.Count; i++) total += NewsHeight(i, sec.width - 24 * s - 20 * s, s) + 2 * s;
+            // 칸보다 많으면 버튼 자리로 넘치지 않고 칸 안에서 굴린다
+            var at0 = newsScroll.Begin(new Rect(sec.x + 12 * s, top, sec.width - 24 * s, sec.yMax - 6 * s - top), total - 2 * s, s);
+            float ny = at0.y;
             for (int i = 0; i < news.Count; i++)
             {
                 float nh = NewsHeight(i, sec.width - 24 * s - 20 * s, s);
-                var nr = new Rect(sec.x + 12 * s, ny, sec.width - 24 * s, nh);
+                var nr = new Rect(at0.x, ny, sec.width - 24 * s, nh);
                 UiSkin.Fill(nr, UiSkin.NoteFill);
                 UiSkin.Icon(new Rect(nr.x + 5 * s, nr.y + 5 * s, 8 * s, 8 * s), UiIcon.Heart, UiSkin.Accent);
                 Hud.Label(new Rect(nr.x + 18 * s, nr.y + 1 * s, nr.width - 20 * s, nh), news[i], ns);
                 ny += nh + 2f * s;
             }
+            newsScroll.End(s);
         }
 
         private float NewsHeight(int i, float width, float s)

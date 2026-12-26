@@ -129,6 +129,14 @@ namespace BrambleSong.Guide
                 else if (flow.Meter01 != before) shown.Progress = -2f; // 진행 막대만 새로 (글은 그대로)
             }
 
+            // 목동 레벨 도움말: 경험치를 얻은 뒤 마을이 조용할 때 한 번(이미 봤으면 비트 하나 확인으로 끝난다).
+            if (rootNow != null && rootNow.Save != null)
+            {
+                bool calm = screen == TutorialScreen.Village && !PauseService.IsPaused && !BrambleSong.Village.VillageScreen.IsPanelOpen
+                    && (UiRoot.Instance == null || UiRoot.Instance.Top == null);
+                if (flow.TickLevelCard(Time.unscaledDeltaTime, calm, rootNow.Save.ShepherdExp)) Tutorial.Store();
+            }
+
             // 꺼진 상태에서도 한 번 카드(사나운 괴물 등 안전 안내)는 보인다. 순서 안내(첫 환영 카드 포함)는 숨긴다.
             var prompt = flow.Current(screen, Tutorial.Enabled);
             if (prompt.Kind == PromptKind.None && Tutorial.Enabled && flow.GuideRunning && rootNow != null) prompt = GuidePrompt(flow, screen, rootNow);
@@ -151,6 +159,7 @@ namespace BrambleSong.Guide
                 // 악기 바꾸기 안내는 지금 설정된 키를 글에 넣는다(키를 글에 직접 적지 않는다, 작업 규칙 10번). 바뀔 때만 만든다.
                 if (prompt.TextKey == "tutorial.probe" || prompt.TextKey == "tutorial.call") hintText = string.Format(hintText, KeyFor("SwitchInstrument"));
                 if (prompt.TextKey == "guide.ranch") hintText = string.Format(hintText, KeyFor("Ranch"));
+                if (prompt.TextKey == "guide.rest") hintText = string.Format(hintText, KeyFor("Cabin"));
                 if (prompt.TextKey == "guide.workshop_gather" && rootNow != null) hintText = string.Format(hintText, MissingText(rootNow.Save));
                 hintKey = KeyFor(prompt.KeyAction);
             }
@@ -211,6 +220,8 @@ namespace BrambleSong.Guide
                 case "Party": return GameInput.KeyLabel(GameInput.Party);
                 case "GoHome": return GameInput.KeyLabel(GameInput.GoHome);
                 case "Ranch": return GameInput.KeyLabel(GameInput.Ranch);
+                case "Stage": return GameInput.KeyLabel(GameInput.Stage);
+                case "Cabin": return GameInput.KeyLabel(GameInput.Cabin);
                 default: return null;
             }
         }

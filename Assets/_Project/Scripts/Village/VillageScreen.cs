@@ -632,8 +632,9 @@ namespace BrambleSong.Village
                 // 다른 카드가 떠 있으면 닫힌 뒤에 뜨게. 이미 본 카드는 비트 하나 확인으로 끝나 할당이 없다.
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
-                // 목장 바로 열기 키는 목장 창만 닫는다. 다른 건물 창이 떠 있을 때 누르면 아무 일도 없다(보던 창을 바꿔치지 않게).
-                if (PlayInput.Ranch && openPanel == panels[(int)VillageSpot.Ranch]) { ClosePanel(); return; }
+                // 바로 열기 키는 제 창만 닫는다. 다른 건물 창이 떠 있을 때 누르면 아무 일도 없다(보던 창을 바꿔치지 않게).
+                int close = PressedShortcut();
+                if (close >= 0 && openPanel == panels[close]) { ClosePanel(); return; }
                 if (PlayInput.Back || PlayInput.Interact) { if (!openPanel.StepBack()) ClosePanel(); return; }
                 if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
@@ -663,10 +664,11 @@ namespace BrambleSong.Village
                 return;
             }
 
-            // 목장 키(기본 G): 목장까지 걷지 않고 창을 바로 연다. 목동은 그 자리에 그대로라 닫으면 하던 일을 잇는다.
-            if (PlayInput.Ranch && RanchShortcutRules.Enabled)
+            // 바로 열기 키(기본 목장 G·무대 T·오두막 Z): 걷지 않고 창을 연다. 목동은 그 자리에 그대로라 닫으면 하던 일을 잇는다.
+            int shortcut = PressedShortcut();
+            if (shortcut >= 0)
             {
-                OpenRanchByKey();
+                OpenByKey((VillageSpot)shortcut);
                 return;
             }
 
@@ -722,34 +724,72 @@ namespace BrambleSong.Village
             if (atExit && PlayInput.Interact) LeaveForMap(true);
         }
 
-        private RanchShortcutResult RanchShortcut()
+        private VillageShortcutResult Shortcut(VillageSpot spot)
         {
-            return RanchShortcutRules.Check(ctx.Save, BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone);
+            return VillageShortcutRules.Check(ctx.Save, spot, BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone, ctx.Root.Day.IsOver);
         }
 
-        private void OpenRanchByKey()
+        /// <summary>이번 프레임에 누른 바로 열기 키(목장 G·무대 T·오두막 Z)의 장소. 안 눌렀으면 -1.</summary>
+        private static int PressedShortcut()
         {
-            var result = RanchShortcut();
-            if (result == RanchShortcutResult.Open)
+            if (!VillageShortcutRules.Enabled) return -1;
+            if (PlayInput.Ranch) return (int)VillageSpot.Ranch;
+            if (PlayInput.Stage) return (int)VillageSpot.Stage;
+            if (PlayInput.Cabin) return (int)VillageSpot.Cabin;
+            return -1;
+        }
+
+        private void OpenByKey(VillageSpot spot)
+        {
+            var result = Shortcut(spot);
+            if (result == VillageShortcutResult.Off) return;
+            if (result == VillageShortcutResult.Open)
             {
                 bubbleNeighbor = -1;
-                openPanel = panels[(int)VillageSpot.Ranch];
+                openPanel = panels[(int)spot];
                 openPanel.Open();
                 AudioService.PlaySfx(SoundKeys.Door);
                 return;
             }
             AudioService.PlaySfx(SoundKeys.UiError);
-            ToastNow(result == RanchShortcutResult.NotBuilt
-                ? VillageText.Get("village.toast.ranch_not_built", "목장을 먼저 지어요. 오른쪽 다리 건너에 터가 있어요")
-                : VillageText.Get("village.toast.ranch_no_labi", "아직 목장에 라비가 없어요. 먼저 서식지에서 라비를 만나요"));
+            ToastNow(ShortcutReason(spot, result));
         }
 
-        /// <summary>아래 줄 오른쪽 끝의 목장 키 칸. 건물·이웃 곁에서 가운데 [E] 안내로 바뀌어도 늘 같은 자리에 있어 마우스로 바로 누른다.</summary>
-        private void DrawRanchKey(Rect view, float s)
+        /// <summary>바로 열기 키를 눌렀지만 아직 못 여는 까닭.</summary>
+        private static string ShortcutReason(VillageSpot spot, VillageShortcutResult result)
         {
-            if (RanchShortcut() != RanchShortcutResult.Open) return; // 못 여는 동안에는 칸을 두지 않는다
-            string key = PlayInput.KeyName("Ranch"), label = VillageText.Get("village.key.ranch", "목장");
-            Hud.KeyCap(view.xMax - Hud.KeyCapWidth(key, label) - 10 * s, view.yMax - 28 * s, key, label, ClickAction.Ranch);
+            if (result == VillageShortcutResult.NotBuilt)
+                return spot == VillageSpot.Stage
+                    ? VillageText.Get("village.toast.stage_not_built", "무대를 먼저 지어요. 광장 오른쪽에 터가 있어요")
+                    : VillageText.Get("village.toast.ranch_not_built", "목장을 먼저 지어요. 오른쪽 다리 건너에 터가 있어요");
+            return spot == VillageSpot.Ranch
+                ? VillageText.Get("village.toast.ranch_no_labi", "아직 목장에 라비가 없어요. 먼저 서식지에서 라비를 만나요")
+                : VillageText.Get("village.toast.shortcut_no_labi", "먼저 서식지에서 라비를 만나요");
+        }
+
+        /// <summary>
+        /// 아래 줄 오른쪽 끝의 바로 열기 키 칸들(목장·무대·오두막). 건물·이웃 곁에서 가운데 [E] 안내로 바뀌어도 늘 같은 자리에 있어 마우스로 바로 누른다.
+        /// 못 여는 곳은 칸을 두지 않고 나머지를 오른쪽으로 붙인다.
+        /// </summary>
+        private void DrawShortcutKeys(Rect view, float s)
+        {
+            float right = view.xMax - 10 * s;
+            var spots = VillageShortcutRules.Spots;
+            for (int i = spots.Length - 1; i >= 0; i--)
+            {
+                if (Shortcut(spots[i]) != VillageShortcutResult.Open) continue;
+                string key, label;
+                ClickAction click;
+                switch (spots[i])
+                {
+                    case VillageSpot.Ranch: key = PlayInput.KeyName("Ranch"); label = VillageText.Get("village.key.ranch", "목장"); click = ClickAction.Ranch; break;
+                    case VillageSpot.Stage: key = PlayInput.KeyName("Stage"); label = VillageText.Get("village.key.stage", "무대"); click = ClickAction.Stage; break;
+                    default: key = PlayInput.KeyName("Cabin"); label = VillageText.Get("village.key.cabin", "오두막"); click = ClickAction.Cabin; break;
+                }
+                right -= Hud.KeyCapWidth(key, label);
+                Hud.KeyCap(right, view.yMax - 28 * s, key, label, click);
+                right -= 14 * s - 4; // Hud.KeyCap이 다음 칸까지 띄우는 간격과 같게: 왼쪽 조작 안내 줄과 한 줄로 보인다
+            }
         }
 
         // 목동이 출구 길 끝에 서 있는지(아래 안내 "[E] 서식지로 나가기"를 띄운다).
@@ -1182,7 +1222,7 @@ namespace BrambleSong.Village
 
             // 출구 표지: 창·도감이 떠 있을 때와 오늘 더 나갈 수 없을 때(저녁)는 숨긴다.
             bool windowOpen = openPanel != null || DexPanel.IsOpen || morning.IsOpen; // 창이 떠 있으면 세계 위 이름표·말풍선이 창을 덮지 않게 쉰다
-            if (!windowOpen) DrawRanchKey(view, s);
+            if (!windowOpen) DrawShortcutKeys(view, s);
             if (!windowOpen && !root.Day.IsOver) VillageExitMarker.Draw(root.View, s, exitMarkerText);
             if (!windowOpen)
             {

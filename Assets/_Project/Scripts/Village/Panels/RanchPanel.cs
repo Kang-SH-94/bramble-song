@@ -76,6 +76,8 @@ namespace BrambleSong.Village
             {
                 int level = Ctx.Save.LevelOf(BuildingId.Ranch);
                 if (level <= 0) return TutorialSignal.None;
+                // "일 맡기기" 탭을 처음 열면 일·노래 기운 카드. 목장 소개 카드를 못 봤으면 그것부터(라비 탭이 먼저 열려 보통 이미 봤다).
+                if (Tab == TabWork && BrambleSong.Guide.Tutorial.Flow.HasSeen(TutorialOnce.RanchIntro)) return TutorialSignal.WorkTabOpened;
                 // 2레벨부터 구역이 늘어난다: 목장 소개 카드를 본 뒤에는 "구역이 무엇인지" 카드를 한 번 띄운다.
                 // 창 안에서 2레벨로 올리면 VillageScreen이 매 프레임 알리므로 바로 뜬다(사용자 12-17 "처음 업그레이드할 때 도움말").
                 if (level >= 2 && BrambleSong.Guide.Tutorial.Flow.HasSeen(TutorialOnce.RanchIntro)) return TutorialSignal.RanchZonesOpened;
