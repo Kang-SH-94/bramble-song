@@ -10,7 +10,7 @@ namespace BrambleSong.Logic
 
     public enum SongSpeed { Slow = 0, Medium = 1, Fast = 2, VeryFast = 3 }
 
-    public enum SongGroup { All = 0, Favorite = 1, Recent = 2, NotCleared = 3 }
+    public enum SongGroup { All = 0, Favorite = 1, Recent = 2, NotCleared = 3, New = 4 }
 
     public enum SongOrder { Basic = 0, Name = 1, SlowFirst = 2 }
 
@@ -113,6 +113,7 @@ namespace BrambleSong.Logic
                 if (!BandSongBook.IsUnlocked(save, all[i])) continue;
                 if (group == SongGroup.Favorite && !favorites.Contains((int)all[i])) continue;
                 if (group == SongGroup.Recent && !recents.Contains((int)all[i])) continue;
+                if (group == SongGroup.New && !NewSongRules.IsNew(save, all[i])) continue;
                 if (group == SongGroup.NotCleared && IsCleared(save, all[i])) continue;
                 if (MatchesAny(words[i], query)) result.Add(all[i]);
             }
@@ -126,6 +127,16 @@ namespace BrambleSong.Logic
                 });
             else if (group == SongGroup.Recent)
                 result.Sort((a, b) => recents.IndexOf((int)a).CompareTo(recents.IndexOf((int)b))); // 방금 친 곡이 앞
+            if (group == SongGroup.Recent || order != SongOrder.Basic) return;
+            // 새로 열린 곡은 맨 앞에: 스크롤 아래에 숨으면 열린 줄도 모른다(사용자 지적).
+            int front = 0;
+            for (int i = 0; i < result.Count; i++)
+            {
+                var id = result[i];
+                if (!NewSongRules.IsNew(save, id)) continue;
+                result.RemoveAt(i);
+                result.Insert(front++, id);
+            }
         }
 
         public static bool MatchesAny(string[] words, string query)

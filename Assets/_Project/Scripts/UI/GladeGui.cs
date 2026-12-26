@@ -163,6 +163,14 @@ namespace BrambleSong.UI
             if (!UiParts.Draw(on ? UiPart.NoteOn : UiPart.Note, sr, MenuDraw.Scale, 0.6f)) StageGui.Card(sr, on ? UiSkin.Selected : UiSkin.NoteFill, UiSkin.Line);
         }
 
+        /// <summary>"새 곡" 주홍 표. textW = 글 너비.</summary>
+        public static void NewTag(int x, int y, string label, int textW)
+        {
+            var r = new UiRect(x, y, textW + 12, 16);
+            MenuDraw.Fill(r, UiSkin.RoleGo);
+            Fit(r, label, Color.white);
+        }
+
         /// <summary>지금 고른 칸 둘레의 짙은 주황 테(키보드로 어디에 있는지 보인다).</summary>
         public static void Focus(UiRect r)
         {
