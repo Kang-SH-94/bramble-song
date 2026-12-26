@@ -13,14 +13,19 @@ namespace BrambleSong.Logic
         public static readonly bool Enabled = true;
 
         public const int Count = 2;
-        /// <summary>옷장 창의 의상 줄 높이(논리 픽셀). 창이 화면 높이에 맞는지 테스트가 볼 수 있게 여기 둔다.</summary>
-        public const int RowHeight = 52;
         /// <summary>한 벌 값(실타래). 색 하나(2개)보다 비싸지만, 라비를 열 종쯤 만나면 모이는 만큼이다.</summary>
         public const int Price = 5;
 
         private static readonly string[] nameKeys = { "wardrobe.set.0", "wardrobe.set.1" };
         /// <summary>번역표 키.</summary>
         public static string NameKey(int set) { return nameKeys[set]; }
+
+        /// <summary>옷장에서 의상 이름 아래 한 줄 설명.</summary>
+        public static string AboutKey(int set) { return "wardrobe.about." + set; }
+
+        public const int ItemLines = 2;
+        /// <summary>한 벌에 든 것(머리 모양, 옷). 남녀 옷이 달라 따로 적는다.</summary>
+        public static string ItemKey(int set, bool female, int line) { return "wardrobe.item." + set + (female ? ".f" : ".m") + line; }
 
         public static bool Valid(int set) { return set >= 0 && set < Count; }
 

@@ -17,8 +17,6 @@ namespace BrambleSong.Logic
 
         public const int PartCount = 3;
         public const int ColorsPerPart = 5;
-        /// <summary>옷장 창의 부위 한 줄 높이(논리 픽셀).</summary>
-        public const int RowHeight = 66;
         /// <summary>색 하나 값(실타래). 수집 기록 전부가 실타래 20개라 지금은 색 열 개쯤 열 수 있다.</summary>
         public const int Price = 2;
 
