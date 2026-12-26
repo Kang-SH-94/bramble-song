@@ -89,6 +89,10 @@ def scan(root):
             mono = MONOBEHAVIOUR.search(code) is not None
             # 달래기를 여는 화면은 그동안 배경음악을 꺼야 한다(작업 규칙 2번: BeginCalmFocus/EndCalmFocus).
             # 노래 테스트가 이걸 빼먹어 타이틀 배경음악과 라비 곡이 겹쳤다(사용자 테스트).
+            if "SongRules.Sequence(" in code and "GameInput.Rhythm" in code:
+                # 공방 악보 탭이 서식지 키(1 2 3 4) 대신 공연 키(D F J K)를 보여 줘, 적힌 대로 눌러도 곡이 안 되던 버그
+                problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), 1, "GameInput.Rhythm",
+                                 "악보 곡 부는 순서는 HabitatEvents.PhraseKeyLabel(서식지 가락 키)로 적는다"))
             if "new CalmSession(" in code and "/Tests/" not in path.replace(os.sep, "/") and ("BeginCalmFocus(" not in code or "EndCalmFocus(" not in code):
                 problems.append((os.path.relpath(path, os.path.join(root, "..", "..")), 1, "new CalmSession(",
                                  "달래기를 여는 화면은 AudioService.BeginCalmFocus / EndCalmFocus를 같이 부른다"))

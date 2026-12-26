@@ -3,7 +3,6 @@
 // 왜: 서식지에서 들은 가락을 마을에서 악보로 정리해야 곡으로 쓸 수 있다(하루 중간에 마을로 돌아올 이유).
 //     아직 못 들은 곡도 이름과 "어디서 들을 수 있는지"를 보여 줘서 찾아갈 목표가 된다.
 using BrambleSong.Audio;
-using BrambleSong.Controls;
 using BrambleSong.Logic.Sound;
 using BrambleSong.Logic;
 using UnityEngine;
@@ -66,17 +65,15 @@ namespace BrambleSong.Village
             }
         }
 
-        /// <summary>부는 순서를 지금 설정된 리듬 키 이름으로("K J K"). 토막 번호 = 리듬 키 번호(서식지와 같은 약속).</summary>
+        /// <summary>
+        /// 부는 순서를 서식지에서 실제로 누르는 키 이름으로("4 3 4"). 서식지와 같은 함수를 쓴다.
+        /// 왜: 서식지 가락 키가 1 2 3 4로 바뀐 뒤에도 여기는 공연 키(D F J K)를 보여 줘, 적힌 대로 누르면 곡이 되지 않았다.
+        /// </summary>
         private static string SequenceLabel(SongId id)
         {
             var seq = SongRules.Sequence(id);
             string s = "";
-            for (int i = 0; i < seq.Length; i++)
-            {
-                int k = (int)seq[i];
-                var action = GameInput.Rhythm != null && k < GameInput.Rhythm.Length ? GameInput.Rhythm[k] : null;
-                s += (i > 0 ? " " : "") + GameInput.KeyLabel(action);
-            }
+            for (int i = 0; i < seq.Length; i++) s += (i > 0 ? " " : "") + HabitatEvents.PhraseKeyLabel(seq[i]);
             return s;
         }
 

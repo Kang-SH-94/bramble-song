@@ -88,7 +88,7 @@ namespace BrambleSong
             if (v.Hints > 0) cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.HudDexIconKey), Label = Hud.Text("visit.result.hints", "도감 단서"), Target = v.Hints, Shown = -1 });
 
             news.Clear();
-            if (v.NewSongs > 0) news.Add(Hud.Format("map.visit.new_songs", "새 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요", v.NewSongs));
+            if (v.NewSongs > 0) news.Add(Hud.Format("map.visit.new_songs", "악보로 만들 가락 {0}개: 마을 악기 공방에서 악보로 만들면 서식지에서 불 수 있어요", v.NewSongs));
             news.AddRange(v.LevelUps);
             if (v.Downed.Count > 0) news.Add(Hud.Format("map.visit.downed", "쓰러진 동료: {0} (오늘은 쉬어요)", string.Join(", ", v.Downed.ToArray())));
             if (v.ChasedOut) news.Add(Hud.Text("habitat.player_fled", "사나운 라비에게 쫓겨 서식지를 빠져나왔어요."));

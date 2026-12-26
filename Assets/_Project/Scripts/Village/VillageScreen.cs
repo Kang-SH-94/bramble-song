@@ -188,8 +188,8 @@ namespace BrambleSong.Village
             // 마을 안내(VillageGuideRules)가 공방으로 이끄는 동안에는 같은 말을 알림으로 또 띄우지 않는다(한 번에 하나만).
             if (newSongs > 0 && !(BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone) && !BrambleSong.Guide.Tutorial.Flow.GuideRunning)
                 Toast(ctx.Save.LevelOf(BuildingId.Workshop) > 0
-                    ? VillageText.Format("village.toast.new_song", "서식지에서 들은 새 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요", newSongs)
-                    : VillageText.Format("village.toast.new_song_build", "새 가락 {0}개를 들었어요. 악기 공방을 지으면 악보로 만들 수 있어요", newSongs));
+                    ? VillageText.Format("village.toast.new_song", "서식지에서 들은 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요", newSongs)
+                    : VillageText.Format("village.toast.new_song_build", "악보로 만들 가락이 {0}개 있어요. 먼저 악기 공방을 지어요", newSongs));
         }
 
         // ---------- 그림 놓기 ----------
@@ -1075,7 +1075,7 @@ namespace BrambleSong.Village
             // 악보로 만들 수 있는 새 가락이 있으면 지은 공방 위에 이름표(게시판 알림과 같은 모양).
             int songs = SongRules.PendingCraftCount(save);
             if (songs > 0 && save.LevelOf(BuildingId.Workshop) > 0)
-                plotSignTexts[(int)VillageSpot.Workshop] = VillageText.Format("village.workshop.new_song", "♪ 새 가락 {0}개 · 악보로 만들기", songs);
+                plotSignTexts[(int)VillageSpot.Workshop] = VillageText.Format("village.workshop.new_song", "♪ 악보로 만들 가락 {0}개", songs);
         }
 
         // ---------- 화면 글자 ----------
