@@ -1,5 +1,5 @@
 // 역할: 하모니 밴드 공연이 끝나면 뜨는 결과 창. 함께 공연한 목동과 라비들(아침 창과 같은 LabiGroup), 등급 도장, 점수 올라가기, 기록 표(올 퍼펙트·풀 콤보·최고 기록),
-//       판정 카드(완벽·좋아요·놓침·홀드·최대 콤보), 소식 줄(보상·새 궁합·새 곡), 다시 하기·무대로 버튼을 차례로 보여 준다.
+//       판정 카드(완벽·좋아요·놓침·홀드·최대 콤보), 소식 줄(새 곡·새 궁합·보상), 누른 때 칸, 다시 하기·무대로 버튼을 차례로 보여 준다.
 // 붙이는 곳: 없음 (BandConcertHud가 하나 들고 Draw를 부르고, BandConcert가 Animating/Skip으로 키를 처리한다).
 // 왜: 예전 창은 큰 등급 글자와 글 줄뿐이라 허전했다(사용자 소감: 글만 있는 창은 모두 고치기). 다녀왔어요·길들였어요 창과 같은 모양(ResultFx).
 //     순서·시간은 BandResultRules(엔진 없음, 테스트)에 있고 여기는 그리기만 한다. 글은 결과가 바뀔 때만 만든다(작업 규칙 1번).
@@ -12,6 +12,11 @@ namespace BrambleSong.Village
     public sealed class BandResultWindow
     {
         private const float WindowW = 600f, LeftW = LabiGroupRules.BoxW, TitleBandH = 64f, TopH = 92f, CardH = 38f, NoteH = 18f, BottomH = 44f;
+        /// <summary>창 위에 비워 두는 자리(위쪽 곡 이름 칸).</summary>
+        private const float TopMargin = 40f;
+        /// <summary>오른쪽 칸 안에서 소식 줄이 시작하는 높이, 소식 글 한 줄의 너비.</summary>
+        private const float NotesTop = TopH + 2 * (CardH + 6f) + 4f, NoteTextW = WindowW - 36f - LeftW - 14f - 24f - 20f;
+        private const float TimingGap = 14f, OfferH = 26f;
 
         private struct Stat
         {
@@ -23,13 +28,14 @@ namespace BrambleSong.Village
         private int stamp = -1;
         private float openedAt;
         private bool skipped;
-        private string title, sub, rankText, badge, scoreLabel, retryLabel, closeLabel, offsetLabel, scoreText, bandTitle;
+        private string title, sub, rankText, badge, scoreLabel, retryLabel, closeLabel, offsetLabel, scoreText, bandTitle, timingTitle;
         private int shownScore = -1, offsetFor = int.MinValue, noteCount;
         private bool titleRoundOk;
         private readonly Stat[] stats = new Stat[BandResultRules.CardCount];
         // 악단 그림: 첫째가 주선율 라비. 색 다른 라비는 자기 색으로 칠한 그림
         private readonly LabiGroup band = new LabiGroup { WithShepherd = true };
         private readonly BandPart[] seatParts = new BandPart[BandRules.MaxSeats];
+        private readonly ScrollArea notes = new ScrollArea();
         private const float BadgeH = 20f;
 
         private float Now { get { return skipped || !BandResultRules.Animate ? 999f : Time.unscaledTime - openedAt; } }
@@ -59,6 +65,7 @@ namespace BrambleSong.Village
             openedAt = Time.unscaledTime;
             skipped = false;
             timingCardAsked = false;
+            notes.Reset();
             var ses = concert.Session;
             var r = concert.Result;
             title = concert.Interrupted ? Hud.Text("band.result.title_stopped", "공연을 멈췄어요") : Hud.Text("band.result.title", "공연 끝!");
@@ -80,6 +87,7 @@ namespace BrambleSong.Village
             stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Miss + ses.HoldBroken, Shown = -1, Color = UiSkin.Dim };
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
+            timingTitle = Hud.Text("band.result.timing_title", "박자");
             bandTitle = Hud.Text("band.result.band", "우리 악단");
             band.Clear();
             int count = Mathf.Min(concert.Members.Count, BandRules.MaxSeats);
@@ -98,19 +106,19 @@ namespace BrambleSong.Village
             var ses = concert.Session;
             int st = ses.Score * 7 + (concert.Interrupted ? 1 : 0) + (concert.NewBest ? 2 : 0) + concert.Members.Count * 131 + (int)concert.Song.Id * 17;
             if (stamp != st) { stamp = st; Open(concert, songLine); } // 새 판의 결과(다시 하기 뒤 포함)면 새로 연다
-            noteCount = concert.ResultNotes.Count; // "소리 지연 보정 적용"을 누르면 줄이 늘어난다
+            noteCount = NoteCount(concert);
             float t = Now;
 
-            // 높이: 위(등급·점수) + 판정 카드 2줄 + 소식 줄(길면 줄바꿈) + 소리 지연 보정 버튼
-            float rightW = WindowW - 36f - LeftW - 14f - 24f;
+            // 높이: 오른쪽 = 위(등급·점수) + 판정 카드 2줄 + 소식 줄, 왼쪽 = 악단 + 누른 때 칸. 화면보다 길면 소식 줄만 칸 안에서 굴린다(버튼 자리는 늘 그대로).
             var ns = Hud.Style(11);
             float notesH = 0f;
-            for (int i = 0; i < noteCount; i++) notesH += NoteHeight(concert.ResultNotes[i], ns, (rightW - 20f) * s, s) + 2 * s;
-            bool offer = concert.SuggestedOffsetMs.HasValue;
-            float bodyH = Mathf.Max(LabiGroupRules.BoxH + (badge != null ? BadgeH : 0f), TopH + 2 * (CardH + 6f) + 8f + notesH / s + (offer ? 28f : 0f) + 8f);
+            for (int i = 0; i < noteCount; i++) notesH += NoteHeight(NoteText(concert, i), ns, NoteTextW * s, s) + 2 * s;
+            float timingH = TimingHeight(concert, ns, s) / s;
+            float need = Mathf.Max(LabiGroupRules.BoxH + (badge != null ? BadgeH : 0f) + timingH, NotesTop + notesH / s + 8f);
+            float bodyH = ResultLayoutRules.BodyHeight(need, view.height / s, TopMargin, TitleBandH, BottomH);
             float h = TitleBandH + bodyH + BottomH;
-            var win = new Rect(Mathf.Round(view.center.x - WindowW / 2 * s), 0, Mathf.Min(WindowW * s, view.width - 20 * s), Mathf.Min(h * s, view.height - 40 * s));
-            win.y = Mathf.Round(Mathf.Max(view.y + 40 * s, view.center.y - win.height / 2 + 10 * s));
+            var win = new Rect(Mathf.Round(view.center.x - WindowW / 2 * s), 0, WindowW * s, h * s);
+            win.y = Mathf.Round(Mathf.Clamp(view.center.y - win.height / 2 + 10 * s, view.y + TopMargin * s, Mathf.Max(view.y + TopMargin * s, view.yMax - ResultLayoutRules.BottomMargin * s - win.height)));
             HudZones.Mark(win);
 
             double open = VisitResultRules.Progress(t, 0, BandResultRules.OpenSeconds);
@@ -125,8 +133,9 @@ namespace BrambleSong.Village
             UiSkin.Label(new Rect(win.x, win.y + 36 * s, win.width, 16 * s), sub, Hud.Style(11, TextAnchor.MiddleCenter), UiSkin.Dim);
 
             float bodyY = win.y + TitleBandH * s;
-            var left = new Rect(win.x + 18 * s, bodyY, LeftW * s, bodyH * s);
+            var left = new Rect(win.x + 18 * s, bodyY, LeftW * s, (bodyH - timingH) * s);
             DrawBand(left, s, t);
+            if (timingH > 0 && !Animating) DrawTiming(concert, new Rect(left.x, left.yMax + TimingGap * s, left.width, (timingH - TimingGap) * s), s, ns);
             var right = new Rect(left.xMax + 14 * s, bodyY, win.xMax - 18 * s - left.xMax - 14 * s, bodyH * s);
             DrawRight(concert, right, s, t, ns);
 
@@ -222,34 +231,69 @@ namespace BrambleSong.Village
                 UiSkin.OutlinedLabel(new Rect(c.x + 28 * s, c.y + 17 * s, c.width - 30 * s, 20 * s), stt.ShownText, numStyle, stt.Color, s * 0.5f);
             }
 
-            // 소식 줄(보상·새 궁합·새 곡·누른 때)
-            float ny = cy + 2 * (CardH + 6f) * s + 4 * s;
+            // 소식 줄: 새로 열린 곡(금빛)이 맨 앞, 그다음 새 궁합·보상
+            float ny0 = sec.y + NotesTop * s, total = 0f;
+            var list = new Rect(sec.x + 12 * s, ny0, sec.width - 24 * s, sec.yMax - 8 * s - ny0);
+            for (int i = 0; i < noteCount; i++) total += NoteHeight(NoteText(concert, i), ns, NoteTextW * s, s) + 2 * s;
+            var at0 = notes.Begin(list, total - 2 * s, s);
+            float ny = at0.y;
             for (int i = 0; i < noteCount; i++)
             {
                 if (t < BandResultRules.NoteAt(i)) break;
-                string text = concert.ResultNotes[i];
-                float nh = NoteHeight(text, ns, sec.width - 24 * s - 20 * s, s);
-                var nr = new Rect(sec.x + 12 * s, ny, sec.width - 24 * s, nh);
-                UiSkin.Fill(nr, UiSkin.NoteFill);
-                UiSkin.Icon(new Rect(nr.x + 5 * s, nr.y + 5 * s, 8 * s, 8 * s), UiIcon.Heart, UiSkin.Accent);
-                Hud.Label(new Rect(nr.x + 18 * s, nr.y + 1 * s, nr.width - 20 * s, nh), text, ns);
+                string text = NoteText(concert, i);
+                bool song = i == 0 && concert.NewSongNote != null;
+                float nh = NoteHeight(text, ns, NoteTextW * s, s);
+                var nr = new Rect(at0.x, ny, list.width, nh);
+                UiSkin.Fill(nr, song ? UiSkin.AccentFill : UiSkin.NoteFill);
+                UiSkin.Icon(new Rect(nr.x + 5 * s, nr.y + 5 * s, 8 * s, 8 * s), UiIcon.Heart, song ? UiSkin.KeyText : UiSkin.Accent);
+                UiSkin.Label(new Rect(nr.x + 18 * s, nr.y + 1 * s, NoteTextW * s, nh), text, ns, song ? UiSkin.KeyText : UiSkin.Text); // 밝은 칸에는 어두운 글씨
                 ny += nh + 2 * s;
             }
+            notes.End(s);
+        }
+
+        /// <summary>악단 아래 "누른 때" 칸: 누른 때·흔들림과 소리 지연 보정. 보상과 뜻이 달라 소식 줄에 섞지 않는다.</summary>
+        private void DrawTiming(BandConcert concert, Rect sec, float s, GUIStyle ns)
+        {
+            UiSkin.Section(sec, s, timingTitle, Hud.Style(11, TextAnchor.MiddleLeft));
+            float y = sec.y + 12 * s, w = sec.width - 20 * s;
+            for (int i = 0; i < concert.TimingNotes.Count; i++)
+            {
+                float h = Hud.TextHeight(concert.TimingNotes[i], ns, w);
+                Hud.Label(new Rect(sec.x + 10 * s, y, w, h), concert.TimingNotes[i], ns);
+                y += h + 2 * s;
+            }
             // "누른 때·흔들림" 줄이 다 보인 뒤 처음 한 번 그 뜻을 알려 주는 도움말 카드(사용자 12-17 "흔들림은 뭐야").
-            if (!timingCardAsked && concert.HasTimingNote && !Animating)
+            if (!timingCardAsked && concert.HasTimingNote)
             {
                 timingCardAsked = true;
                 BrambleSong.Guide.Tutorial.Report(TutorialSignal.BandTimingShown);
             }
-            if (concert.SuggestedOffsetMs.HasValue && !Animating)
+            if (concert.SuggestedOffsetMs.HasValue)
             {
                 if (offsetFor != concert.SuggestedOffsetMs.Value)
                 {
                     offsetFor = concert.SuggestedOffsetMs.Value;
                     offsetLabel = Hud.Format("band.result.apply_offset", "소리 지연 보정 {0}ms 적용", offsetFor > 0 ? "+" + offsetFor : offsetFor.ToString());
                 }
-                if (VillageGui.Button(new Rect(sec.center.x - 90 * s, ny + 3 * s, 180 * s, 22 * s), offsetLabel)) concert.ApplySuggestedOffset();
+                if (VillageGui.Button(new Rect(sec.center.x - 90 * s, y + 2 * s, 180 * s, 22 * s), offsetLabel)) concert.ApplySuggestedOffset();
             }
+        }
+
+        private static float TimingHeight(BandConcert concert, GUIStyle ns, float s)
+        {
+            if (concert.TimingNotes.Count == 0) return 0f;
+            float h = (TimingGap + 12f + 6f) * s;
+            for (int i = 0; i < concert.TimingNotes.Count; i++) h += Hud.TextHeight(concert.TimingNotes[i], ns, (LeftW - 20f) * s) + 2 * s;
+            return concert.SuggestedOffsetMs.HasValue ? h + OfferH * s : h;
+        }
+
+        private static int NoteCount(BandConcert concert) { return concert.ResultNotes.Count + (concert.NewSongNote != null ? 1 : 0); }
+
+        private static string NoteText(BandConcert concert, int i)
+        {
+            if (concert.NewSongNote == null) return concert.ResultNotes[i];
+            return i == 0 ? concert.NewSongNote : concert.ResultNotes[i - 1];
         }
 
         private static float NoteHeight(string text, GUIStyle style, float width, float s)

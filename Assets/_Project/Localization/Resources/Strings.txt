@@ -1235,8 +1235,6 @@ band.combo.bigbeat.desc	박자를 잡는 라비 둘 이상	Two or more beat Labi
 band.combo.songmatch.desc	고른 곡에 잘 맞는 소리의 라비	A Labi whose sound suits the song	選んだ曲に合う音のラビ	声音适合所选曲目的拉比
 band.combo.nightchorus.desc	셋 이상이 모두 밤에 만나는 라비	Three or more who all appear at night	3匹以上がみんな夜に会えるラビ	三只以上都是夜里出现的拉比
 band.ranch.empty	목장에 라비가 없어요	No Labi in the ranch	牧場にラビがいません	牧场里没有拉比
-band.toast.done	공연이 끝났어요! 마을 사람들이 +{0}멜을 줬어요	Show's over! The villagers gave +{0} Mel	公演終了! 村人が +{0}メルくれました	演出结束! 村民给了 +{0}梅尔
-band.toast.song_energy	목장 라비들이 노래를 듣고 힘이 났어요 (노래 기운 +{0})	The ranch Labi feel inspired by the song (Song energy +{0})	牧場のラビたちが歌で元気になりました(歌の力 +{0})	牧场的拉比听了歌充满干劲(歌之力 +{0})
 band.toast.new_combo	새 합주 보너스를 찾았어요: {0}	New ensemble bonus: {0}	新しい合奏ボーナス: {0}	发现新合奏加成: {0}
 band.toast.levelup	라비 {0}마리가 레벨이 올랐어요	{0} Labi leveled up	ラビ{0}匹のレベルが上がりました	{0}只拉比升级了
 band.reason.done	오늘은 이미 공연했어요	Already performed today	今日はもう公演しました	今天已经演出过了
@@ -1274,6 +1272,11 @@ band.result.combo	최대 콤보 {0}	Max combo {0}	最大コンボ {0}	最大连�
 band.result.all_perfect	올 퍼펙트!	All Perfect!	オールパーフェクト!	全完美!
 band.result.full_combo	풀 콤보!	Full Combo!	フルコンボ!	全连击!
 band.result.new_best	최고 기록!	New Best!	ベスト更新!	新纪录!
+band.result.new_songs	새 곡 {0}곡이 열렸어요: {1}	{0} new songs unlocked: {1}	新しい曲が{0}曲開きました：{1}	解锁了{0}首新曲：{1}
+band.result.new_combos	새 합주 보너스 {0}개: {1}	{0} new ensemble bonuses: {1}	新しい合奏ボーナス{0}個：{1}	{0}个新合奏加成：{1}
+band.result.coins	마을 사람들이 +{0}멜을 줬어요	The villagers gave +{0} Mel	村人が+{0}メルくれました	村民给了+{0}梅尔
+band.result.energy	목장 라비들이 힘이 났어요 (노래 기운 +{0})	The ranch Labi feel inspired (Song energy +{0})	牧場のラビたちが元気になりました（歌の力 +{0}）	牧场的拉比充满干劲（歌之力 +{0}）
+band.result.timing_title	박자	Timing	リズム	节奏
 band.result.retry	다시 하기	Retry	もう一度	再来一次
 band.result.close	무대로	Back to Stage	ステージへ	回到舞台
 band.result.stopped	공연을 멈췄어요. 기록과 보상은 없어요	Show stopped. No record or reward	公演を止めました。記録と報酬はありません	演出已停止。没有记录和奖励
