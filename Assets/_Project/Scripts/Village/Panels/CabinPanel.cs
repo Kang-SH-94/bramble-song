@@ -130,13 +130,13 @@ namespace BrambleSong.Village
         {
             closeRequested = false;
             Rebuild();
-            bool over = Ctx.Root.Day.IsOver, on = WardrobeRules.Enabled;
+            bool ask = DuskPromiseRules.AsksBeforeSleep(Ctx.Save, Ctx.Root.Day.IsOver), on = WardrobeRules.Enabled;
             var action = room.Draw(Ctx.Save, PendingConfirm == "sleep", on);
             CabinShopView.Warm(); // 상점을 열 때 물건이 하나씩 튀어나오지 않게 미리 읽어 둔다
             if (action == CabinRoomAction.Sleep)
             {
-                // 나들이가 남았으면 두 번 눌러야 잔다.
-                if (over || PendingConfirm == "sleep") { PendingConfirm = null; Sleep(); }
+                // 나들이나 저녁 약속이 남았으면 두 번 눌러야 잔다.
+                if (!ask || PendingConfirm == "sleep") { PendingConfirm = null; Sleep(); }
                 else { PendingConfirm = "sleep"; AudioService.PlaySfx(SoundKeys.UiTab); }
             }
             else if (action == CabinRoomAction.Wardrobe) OpenWardrobe();
@@ -193,7 +193,8 @@ namespace BrambleSong.Village
         {
             var save = Ctx.Save;
             var day = Ctx.Root.Day;
-            int now = ((VillageGui.Stamp(save) * 31 + day.NextSlot) * 31 + ShepherdLevelRules.Level(save)) * 2 + (NaraeNightRules.Waiting(save) ? 1 : 0); // 레벨이 오르면 동료 칸 글을 다시 만든다
+            int now = ((VillageGui.Stamp(save) * 31 + day.NextSlot) * 31 + ShepherdLevelRules.Level(save)) * 2 + (NaraeNightRules.Waiting(save) ? 1 : 0);
+            now = now * 4 + (int)DuskPromiseRules.Pending(save); // 레벨이 오르면 동료 칸 글을 다시 만든다
             if (now == stamp) return;
             stamp = now;
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
@@ -210,6 +211,8 @@ namespace BrambleSong.Village
             // 이야기를 기다리다 모르고 자는 일을 막는다: 오늘 밤에 할 수 있는 일을 자기 전에 한 번 알린다.
             if (left > 0 && NaraeNightRules.Waiting(save))
                 sleepConfirmText = VillageText.Get("village.cabin.sleep_confirm_narae", "오늘 밤 언덕의 노랫소리를 들을 수 있어요. 그래도 자려면 한 번 더 눌러요");
+            promiseText = PromiseText(save, day.NextSlot);
+            if (promiseText != null) sleepConfirmText = VillageText.Format("village.cabin.sleep_confirm_promise", "{0}. 그래도 자려면 한 번 더 눌러요", promiseText);
             dexText = VillageText.Get("village.cabin.dex", "라비 도감 보기");
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             BuildShopTexts(save);
@@ -221,6 +224,17 @@ namespace BrambleSong.Village
                 : VillageText.Get("village.shop.instruments", "악기는 악기 공방에서 만들어요");
         }
 
+        // 자면 놓치는 저녁 약속 한 줄. 없으면 null.
+        private string promiseText;
+
+        private static string PromiseText(SaveData save, int nextSlot)
+        {
+            var now = DuskPromiseRules.WaitingNow(save, nextSlot);
+            if (now != DuskPromise.None) return VillageText.Get(DuskPromiseRules.WaitKey(now), "");
+            var later = DuskPromiseRules.Pending(save);
+            return later != DuskPromise.None ? VillageText.Get(DuskPromiseRules.LaterKey(later), "") : null;
+        }
+
         private void BuildSceneTexts(SaveData save, int left, int produce)
         {
             // 나들이가 남아 있으면 아직 밤이 아니니 날짜만 적는다.
@@ -228,7 +242,7 @@ namespace BrambleSong.Village
             room.LeftText = left == 0 ? VillageText.Get("cabin.left_none", "오늘 나들이를 모두 다녀왔어요") : VillageText.Format("cabin.left", "오늘 남은 나들이 {0}번", left);
             room.SleepText = sleepText;
             room.ArmedText = VillageText.Get("cabin.sleep_again", "한 번 더 누르면 자요");
-            room.NoteText = left == 0 ? null : NaraeNightRules.Waiting(save)
+            room.NoteText = promiseText != null ? promiseText : left == 0 ? null : NaraeNightRules.Waiting(save)
                 ? VillageText.Get("cabin.sleep_note_narae", "오늘 밤 언덕의 노랫소리를 들을 수 있어요")
                 : VillageText.Format("cabin.sleep_note", "아직 {0}번 더 나갈 수 있어요", left);
             room.AfterText = VillageText.Get("cabin.after", "자고 나면");
@@ -273,11 +287,11 @@ namespace BrambleSong.Village
                 VillageGui.Label(new Rect(info.x + 8 * s, info.y + 42 * s, info.width - 16 * s, 18 * s), eggsText, VillageGui.BodySize, TextAnchor.MiddleLeft, false, VillageGui.Dim);
             y = info.yMax + 8 * s;
 
-            // 자기: 나들이가 남았으면 두 번 눌러야 잔다. 버튼 너비는 긴 확인 글에 맞춰 잰다(양 끝 장식 무늬에 글이 닿지 않게 여백을 넉넉히).
+            // 자기: 나들이나 저녁 약속이 남았으면 두 번 눌러야 잔다. 버튼 너비는 긴 확인 글에 맞춰 잰다(양 끝 장식 무늬에 글이 닿지 않게 여백을 넉넉히).
             bool armed = PendingConfirm == "sleep";
             float bw = Mathf.Max(130 * s, VillageGui.TextWidth(armed ? sleepConfirmText : sleepText) + 44 * s);
             var btn = new Rect(r.x + 6 * s, y, Mathf.Min(bw, r.width - 12 * s), 26 * s);
-            bool ok = root.Day.IsOver ? VillageGui.Button(btn, sleepText) : ConfirmButton(btn, "sleep", sleepText, sleepConfirmText);
+            bool ok = DuskPromiseRules.AsksBeforeSleep(Ctx.Save, root.Day.IsOver) ? ConfirmButton(btn, "sleep", sleepText, sleepConfirmText) : VillageGui.Button(btn, sleepText);
             if (ok) Sleep();
             y += 32 * s;
             if (VillageGui.Button(new Rect(r.x + 6 * s, y, Mathf.Max(130 * s, VillageGui.TextWidth(dexText) + 24 * s), 22 * s), dexText))

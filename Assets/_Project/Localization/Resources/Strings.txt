@@ -395,6 +395,7 @@ guide.workshop_build	왼쪽 위 빈터에 악기 공방을 지어요. 들은 가
 guide.workshop_gather	악기 공방을 지을 것을 서식지에서 모아요: {0}	Gather what the workshop needs in the habitat: {0}	楽器工房に必要なものをすみかで集めよう: {0}	去栖息地收集建造乐器工坊所需的东西：{0}
 guide.workshop_ready	악기 공방을 지을 수 있어요. 마을로 돌아가 지어 봐요	You can build the workshop now. Head back to the village	楽器工房を建てられます。村へ戻って建てよう	可以建造乐器工坊了。回村子去建吧
 guide.go_out	마을 준비가 끝났어요! 다시 서식지로 나가 새 라비를 만나요	The village is ready! Go back out and meet new Labi	村の準備ができました！またすみかへ出て新しいラビに会おう	村子准备好了！再去栖息地认识新的拉比吧
+village.toast.evening_promise	오늘은 늦어서 더 나갈 수 없어요. {0}	It's too late to go out today. {0}	今日はもう遅くて出かけられません。{0}	今天太晚了，不能再出门。{0}
 guide.rest	오늘은 늦었어요. 오두막에서 자고 내일 다시 나가요. {0}키로 바로 열 수 있어요	It is late. Sleep in the cabin and head out tomorrow. Press {0} to open it	今日はもう遅いです。小屋で眠って明日また出かけよう。{0}キーで小屋を開けます	今天很晚了。在小屋睡一觉，明天再出门吧。按{0}键就能打开小屋
 tutorial.once.fierce	사나운 라비가 알아챘어요!\n@Cheer 응원 연주\n동료가 싸우는 동안 누르면 동료가 힘을 내요. 지치게 만들면 테이밍할 수 있어요.\n@- 동료가 없으면 도망쳐요\n출구로 나가면 피할 수 있어요.	A fierce Labi noticed you!\n@Cheer Cheer song\nPress it while your companion fights to power them up. Tire the Labi out and you can tame it.\n@- No companion? Run\nLeave through an exit to get away.	荒ぶるラビに気づかれました！\n@Cheer 応援演奏\n仲間が戦っている間に押すと仲間が力を出します。疲れさせるとテイミングできます。\n@- 仲間がいなければ逃げる\n出口から出れば逃げられます。	凶猛的拉比发现你了！\n@Cheer 助威演奏\n同伴战斗时按下，同伴会更有力。让它累了就能驯服。\n@- 没有同伴就逃跑\n从出口离开就能躲开。
 tutorial.once.calm_failed	라비가 놀라 달아났어요. 오늘은 이 라비를 다시 못 만나요.\n@Sneak 살금살금 다가가요\n뛰면 경계가 빨리 차요. 누른 채 걸으면 천천히 차요.\n@Rhythm 박자를 놓치지 마요\n틀리거나 놓치면 경계가 올라가요.	The Labi got scared and ran off. You won't see it again today.\n@Sneak Sneak up\nRunning fills its alert fast. Hold this while walking to fill it slowly.\n@Rhythm Stay on the beat\nWrong or missed answers raise its alert.	ラビが驚いて逃げました。今日はもうこのラビに会えません。\n@Sneak そっと近づく\n走ると警戒がすぐたまります。押しながら歩くとゆっくりたまります。\n@Rhythm 拍を外さない\n間違えたり外したりすると警戒が上がります。	拉比受惊跑掉了。今天见不到它了。\n@Sneak 悄悄靠近\n跑步会让警戒很快涨满。按住它走路会慢慢涨。\n@Rhythm 别错过节拍\n答错或漏掉都会让警戒上升。
@@ -1901,6 +1902,7 @@ cabin.left	오늘 남은 나들이 {0}번	Outings left today: {0}	今日のお�
 cabin.left_none	오늘 나들이를 모두 다녀왔어요	All outings done for today	今日のお出かけは全部終わりました	今天的外出都完成了
 cabin.sleep_again	한 번 더 누르면 자요	Press again to sleep	もう一度押すと寝ます	再按一次就睡觉
 cabin.sleep_note	아직 {0}번 더 나갈 수 있어요	You can still go out {0} more times	まだ{0}回出かけられます	还能出门{0}次
+village.cabin.sleep_confirm_promise	{0}. 그래도 자려면 한 번 더 눌러요	{0}. Press again to sleep anyway	{0}。それでも寝るならもう一度押してください	{0}。仍要睡觉请再按一次
 cabin.sleep_note_narae	오늘 밤 언덕의 노랫소리를 들을 수 있어요	You could hear the singing on the hill tonight	今夜、丘の歌声が聞けます	今晚能听到小山上的歌声
 cabin.after	자고 나면	After you sleep	寝たあとは	睡醒之后
 cabin.no_produce	내일 들어올 목장 재료가 없어요	No ranch materials tomorrow	明日届く牧場素材はありません	明天没有牧场材料
@@ -2326,6 +2328,14 @@ quest.letter.todo.window	정류장 옆 보리네 창가로 가요	Go to the wind
 quest.letter.todo.chair	창가 의자를 살펴봐요	Look at the chair by the window	窓辺のいすを調べよう	查看窗边的椅子
 quest.letter.todo.sleep	날이 저물면 오두막에서 쉬어요	Rest at the cabin when the day ends	日が暮れたら小屋で休もう	天黑后在小屋休息
 quest.letter.todo.evening	서식지에 다녀와 저녁이 되면, 우체통 앞 소소에게 가요	After a trip to the habitats, see Soso by the post box in the evening	すみかから戻って夕方になったら、ポストの前のソソに会いに行こう	去栖息地回来后，傍晚到邮筒前找苏苏
+promise.soso.wait	소소가 우체통 앞에서 기다려요	Soso is waiting by the post box	ソソがポストの前で待っています	苏苏在邮筒前等着你
+promise.narae.wait	나래가 무대 곁에서 기다려요	Narae is waiting beside the stage	ナレが舞台のそばで待っています	娜莱在舞台旁等着你
+promise.soso.later	오늘 저녁에 소소를 만나기로 했어요	You are meeting Soso this evening	今日の夕方、ソソと会う約束です	今天傍晚和苏苏有约
+promise.narae.later	오늘 저녁에 나래가 무대에 서요	Narae takes the stage this evening	今日の夕方、ナレが舞台に立ちます	今天傍晚娜莱要登台
+promise.habitat	해가 졌어요!\n{0}.\n마을로 돌아가면 만날 수 있어요.	The sun has set!\n{0}.\nHead back to the village to meet them.	日が暮れました。\n{0}。\n村に戻れば会えます。	太阳下山了。\n{0}。\n回到村里就能见面。
+quest.dusk.later	오늘 {0}번 더 다녀오면 저녁이에요	Evening comes after {0} more trip(s) today	今日あと{0}回出かけると夕方になります	今天再外出{0}次就到傍晚了
+quest.dusk.home	지금 마을로 돌아가면 만날 수 있어요	Head back to the village now to meet them	今、村に戻れば会えます	现在回村里就能见面
+quest.dusk.now	지금 만날 수 있어요	You can meet them now	今、会えます	现在就能见面
 quest.letter.done	소소가 부치지 못했던 편지를 부쳤어요	Soso sent the letter that had gone unsent	ソソが、出せなかった手紙を出した	苏苏寄出了那封未能寄出的信
 quest.letter.past.0	소소의 가방에서 떨어진 봉투를 맡았어요	Took care of the envelope that fell from Soso's bag	ソソのかばんから落ちた封筒を預かった	保管了从苏苏包里掉出的信封
 quest.letter.past.1	소소는 번진 시간표의 첫차 시각을 알고 있었어요	Soso knew the first bus time on a blurred timetable	ソソは、にじんだ時刻表の始発を知っていた	苏苏知道晕开的时刻表上的首班车时间
