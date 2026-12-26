@@ -69,6 +69,26 @@ namespace BrambleSong.Logic
             return Math.Max(CrownHalf, OuterHalf(keys) * Math.Max(0, ScaleAtY(bottomY)));
         }
 
+        /// <summary>분위기 조각(하모니 타임에 내리는 잎·별, 옆에서 솟는 꽃)이 길에 다가갈 때 흐려지기 시작하는 거리.</summary>
+        public const float BitFade = 50;
+
+        /// <summary>
+        /// 분위기 조각의 진하기(0~1). 길과 난간 위에서는 0이라 노트를 가리지 않고, 난간 밖 BitFade 거리부터 온전히 보인다.
+        /// fromCenter = 길 가운데에서 떨어진 거리, reach = 조각의 반지름(조각 끝도 길에 걸치지 않게).
+        /// </summary>
+        public static float SideBitAlpha(int keys, float fromCenter, float y, float reach)
+        {
+            float edge = OuterHalf(keys) * Math.Max(ScaleAtY(TopY), ScaleAtY(y)); // 길 위 끝보다 위는 위 끝 너비로 본다
+            return Math.Max(0, Math.Min(1, (Math.Abs(fromCenter) - edge - reach) / BitFade));
+        }
+
+        /// <summary>하모니 타임에 조각이 내리기 시작하는 가로 자리(왼쪽 끝 = 0). 길이 가장 넓은 판정선에서도 난간 밖인 양옆만 쓴다. pick·along은 0~1 난수.</summary>
+        public static float SideFallX(int keys, float halfView, float pick, float along)
+        {
+            float width = Math.Max(40, halfView - OuterHalf(keys) - BitFade); // 좁은 창에서도 끝자락에는 내린다
+            return pick < 0.5f ? along * width : halfView * 2 - along * width;
+        }
+
         /// <summary>위쪽 보석 장식의 반 너비와 아래 끝. 노트는 장식 뒤에서 나오므로 아래 끝을 길 위 끝 바로 밑에 둔다: 더 내리면 노트가 늦게 보여 치기 어렵다.</summary>
         public const float CrownHalf = 200;
         public const float CrownBottom = 278;
