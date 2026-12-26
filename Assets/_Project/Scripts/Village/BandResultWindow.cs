@@ -95,7 +95,7 @@ namespace BrambleSong.Village
             shownScore = -1;
             stats[0] = new Stat { Icon = TameResultRules.IconPerfect, Label = Hud.Text("band.judge.perfect", "완벽"), Target = ses.Perfect, Shown = -1, Color = UiSkin.Accent };
             stats[1] = new Stat { Icon = TameResultRules.IconGood, Label = Hud.Text("band.judge.good", "좋아요"), Target = ses.Good, Shown = -1, Color = UiSkin.Good };
-            stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Miss + ses.HoldBroken, Shown = -1, Color = UiSkin.Dim };
+            stats[2] = new Stat { Icon = TameResultRules.IconMiss, Label = Hud.Text("band.judge.miss", "놓침"), Target = ses.Fails, Shown = -1, Color = UiSkin.Dim };
             stats[3] = new Stat { Icon = BandResultRules.IconHold, Label = Hud.Text("band.result.hold", "홀드"), Target = ses.HoldDone, Shown = -1, Color = HoldColor };
             stats[4] = new Stat { Icon = TameResultRules.IconCombo, Label = Hud.Text("tame.result.combo", "최고 콤보"), Target = ses.MaxCombo, Shown = -1, Color = ComboColor };
             timingTitle = Hud.Text("band.result.timing_title", "박자");

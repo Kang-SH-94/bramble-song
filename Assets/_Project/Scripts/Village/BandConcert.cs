@@ -250,7 +250,7 @@ namespace BrambleSong.Village
             Song = BandSongBook.Get(id);
             // 이벤트 공연(BossMode)은 이야기 길이에 맞춘 곡이라 늘 끝까지 친다. 연습은 고른 부분을 치므로 상관없다.
             shortCut = new BandShortCut();
-            ShortSong = !BossMode && (Practice ? trialShort : !save.BandFullSongs) && BandShortSongs.TryGet(id, out shortCut);
+            ShortSong = !BossMode && (Practice ? trialShort : save.BandShortPick) && BandShortSongs.TryGet(id, out shortCut);
             Difficulty = difficulty;
             Modifiers = modifiers;
             GoldenEggSpecies = null;
@@ -482,15 +482,18 @@ namespace BrambleSong.Village
             for (int lane = 0; lane < Columns.Length && lane < LaneDown.Length; lane++)
                 if (LaneDown[lane]) heldMask |= 1 << Columns[lane];
             ReleaseKeys(RhythmKeyMask.ReleaseBeforePress(upMask, heldMask), t);
+            bool emptyPressed = false; // 칠 노트가 없는 길을 눌렀다
             for (int key = RhythmKeyMask.Next(downMask, 0); key >= 0; key = RhythmKeyMask.Next(downMask, key + 1))
             {
                 int lane = Array.IndexOf(Columns, key);
                 if (lane < 0) continue;
                 LaneDown[lane] = true;
                 var j = Session.Press(lane, t);
-                if (j != BandJudge.None) MarkHit(lane, j, t);
+                if (j == BandJudge.Miss) emptyPressed = true;
+                else if (j != BandJudge.None) MarkHit(lane, j, t);
                 timingLog.Add(BandTimingKind.Press, t, lane, j, Session.NearestNoteTime(lane, t), Session.NearestNoteTime(-1, t));
             }
+            if (emptyPressed) PlayMissSound(); // 한 프레임에 여러 키를 헛눌러도 소리는 한 번
             ReleaseKeys(RhythmKeyMask.ReleaseAfterPress(upMask, heldMask), t);
             Session.Tick(t);
             PlayHits(t);
@@ -655,10 +658,14 @@ namespace BrambleSong.Village
             }
         }
 
+        private double nextMissSound;
+        [SerializeField, Tooltip("놓침 소리를 다시 내기까지 두는 최소 간격(초)")] private float missSoundGap = 0.09f;
+
         /// <summary>놓침 소리: 놓친 것을 안 순간(판정 폭이 지난 때) 바로 작게 낸다. 박 자리를 이미 지났으므로 기다리지 않는다.</summary>
         private void PlayMissSound()
         {
-            if (missVolume <= 0) return;
+            if (missVolume <= 0 || AudioSettings.dspTime < nextMissSound) return;
+            nextMissSound = AudioSettings.dspTime + missSoundGap; // 막 누르면 놓침 소리가 쌓여 노래와 타격음 자리를 빼앗지 않게
             AudioService.ScheduleSfx(SoundKeys.BandMiss, AudioSettings.dspTime + 0.005, missVolume);
         }
 
