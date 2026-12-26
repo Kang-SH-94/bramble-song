@@ -35,6 +35,19 @@ namespace BrambleSong.Logic
             return (BandFinger)fromCenter;
         }
 
+        /// <summary>길 색 번호(0 하늘, 1 풀, 2 금, 3 분홍). 6·8키는 같은 손가락 같은 색, 4키는 몸짓 색(왼쪽부터 차례).</summary>
+        public static int ColorIndex(int keyCount, int column)
+        {
+            if (!UsesFingerColors(keyCount)) return column & 3;
+            switch (FingerOf(keyCount, column))
+            {
+                case BandFinger.Index: return 2;
+                case BandFinger.Middle: return 0;
+                case BandFinger.Ring: return 1;
+                default: return 3;
+            }
+        }
+
         /// <summary>칸 앞에 더해지는 틈(논리 픽셀). 오른손 칸들만 틈만큼 오른쪽으로 민다.</summary>
         public static float GapBefore(int keyCount, int column)
         {

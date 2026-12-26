@@ -15,10 +15,10 @@ LANG_NAME = {1: "ko", 2: "en", 3: "ja", 4: "zh"}
 PX = 12  # 글꼴 격자 = 배율 1의 글자 크기
 
 # 가장 좁은 논리 화면: 960×540 (1920×1080을 배율 2로) -> 옵션 판 720, 안쪽 700.
-INNER = 700
-TWO_COL_LABEL = (INNER - 14) // 2 * 11 // 20 - 6 - 8   # 조작 탭 칸 이름 = 174 (고른 줄 금색 막대만큼 8 안쪽)
-ONE_COL_LABEL = INNER * 11 // 20 - 6 - 8               # 다른 탭 칸 이름 = 371
-TAB = INNER // 4 - 4 - 14                              # 탭 = 157 (탭 아이콘 8 + 틈 6)
+INNER = 860  # 옵션 창 880 - 안쪽 여백 20
+TWO_COL_LABEL = (INNER - 370 - 14 - 12) // 2 - 12 - 54     # 조작 탭 오른쪽 목록 칸 이름 = 166 (KeyOptionsBoard: 그림 370, 키 판 54를 뺀다)
+ONE_COL_LABEL = INNER * 11 // 20 - 6 - 8               # 다른 탭 칸 이름 = 459
+TAB = INNER // 5 - 4 - 14                              # 탭 = 154 (탭 아이콘 8 + 틈 6)
 CALM_SIDE = 196 - 20                               # 달래기 세로 칸 안쪽 = 176
 
 
@@ -80,14 +80,16 @@ RULES = [
     ("menu.", 196), ("pause.title", 240), ("pause.focus_lost", 290), ("pause.", 212),
     ("options.tab.", TAB - 8),
     ("options.title", 680),
-    ("options.keys.reset", TWO_COL_LABEL),
+    ("options.keys.reset", TWO_COL_LABEL), ("options.keys.group_", TWO_COL_LABEL), ("options.keys.notes.help", multi(2, INNER)), ("options.keys.count.note", multi(2, INNER)),
+    ("options.keys.notes", 180), ("options.keys.count", 56), ("options.keys.rebind_prompt", 280),
     ("options.keys.", multi(2, INNER)), ("options.vsync_note", multi(2, INNER)), ("options.resolution_note", multi(2, INNER)),
     ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, INNER)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100), ("options.audio_offset.keep", 100), ("options.audio_offset.stop", 380),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
     ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 64), ("options.audio_offset.zero", 88), ("options.audio_offset.test", 88),
     ("options.", ONE_COL_LABEL),
-    ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL), ("action.rhythm", TWO_COL_LABEL),
+    ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL), ("action.rhythm", TWO_COL_LABEL), ("action.call_song", TWO_COL_LABEL),
+    *((k, TWO_COL_LABEL) for k in ("action.map", "action.party", "action.dex", "action.go_home", "action.ranch", "action.stage", "action.cabin", "action.journal", "action.music")),
     ("action.switch_instrument", TWO_COL_LABEL), ("action.interact", TWO_COL_LABEL), ("action.cheer", TWO_COL_LABEL), ("action.instrument", TWO_COL_LABEL),
     ("action.", 90),  # 키 안내 줄의 짧은 동작 글 (다섯 개가 한 줄에 들어가야 한다)
     ("ui.", multi(2, INNER)),

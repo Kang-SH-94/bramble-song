@@ -275,14 +275,7 @@ namespace BrambleSong.Village
         /// <summary>길 색 번호(0 하늘, 1 풀, 2 금, 3 분홍). 6·8키는 같은 손가락 같은 색, 4키는 몸짓 색(예전 화면과 같은 규칙).</summary>
         private int ColorOf(BandConcert c, int lane)
         {
-            if (!BandLaneLayout.UsesFingerColors(keys)) return c.Columns[lane] & 3;
-            switch (BandLaneLayout.FingerOf(keys, lane))
-            {
-                case BandFinger.Index: return 2;
-                case BandFinger.Middle: return 0;
-                case BandFinger.Ring: return 1;
-                default: return 3;
-            }
+            return BandLaneLayout.ColorIndex(keys, lane); // 옵션 "조작" 탭의 길 그림과 같은 표
         }
 
         // ---------- 무대 ----------
