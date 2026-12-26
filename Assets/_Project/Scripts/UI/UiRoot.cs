@@ -131,6 +131,7 @@ namespace BrambleSong.UI
 
         private void Update()
         {
+            GameSettings.TickScreenCheck(); // 창을 바꾸는 동안 포커스를 잃을 수 있어 멈춤 검사보다 먼저 본다
             if (PauseService.Has(PauseReason.FocusLost))
             {
                 if (Application.isFocused && AnyPressThisFrame()) PauseService.Set(PauseReason.FocusLost, false);
