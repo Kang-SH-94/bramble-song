@@ -3160,6 +3160,7 @@ namespace BrambleSong
                 HearSong(HabitatEventKind.None);
             }
             var m = MonsterInstance.CreateWild(save.NextMonsterId++, spec, variant, random);
+            LabiGrowthRules.GiveGender(save, m, random); // 같은 종 두 번째는 꼭 다른 성별
             if (trailDen && TrailBossRules.Enabled && ActiveBush.IsBossDen)
             {
                 TrailBossRules.ApplyStats(m);

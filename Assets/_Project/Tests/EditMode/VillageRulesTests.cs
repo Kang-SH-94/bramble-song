@@ -42,6 +42,7 @@ namespace BrambleSong.Tests
 
             // 목장 칸 수만큼 채운다(라비 + 알 1개). 칸 수는 BuildingRules.RanchCapacity(1).
             while (s.Ranch.Count + s.Eggs.Count < BuildingRules.RanchCapacity(1)) s.Ranch.Add(Mouse(10 + s.Ranch.Count));
+            a.LastBredDay = b.LastBredDay = 0; // 다음 날이 된 셈: 쉬는 까닭이 아니라 칸 까닭을 본다
             Assert.AreEqual(BreedCheck.RanchFull, VillageRules.CheckBreed(s, a, b), "칸이 가득");
         }
 

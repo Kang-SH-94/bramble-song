@@ -118,27 +118,30 @@ namespace BrambleSong.Tests
             int coins = 10;
             var egg = RanchRules.Breed(a, b, ref coins);
             Assert.AreEqual(5, coins);
-            Assert.AreEqual(12, egg.Hp, 1e-9);
+            Assert.AreEqual(11, egg.Hp, 1e-9); // 기본 10 + 부모가 키운 몫 평균 2의 절반(통째로 물려주면 세대마다 끝없이 세진다)
             Assert.IsTrue(egg.ParentVariant);
             var baby = RanchRules.Hatch(9, egg, new FixedRandom(0.9, 0.5, 0.5, 0.5));
             Assert.IsFalse(baby.IsVariant); // 0.9 ≥ 0.2
-            Assert.AreEqual(12, baby.Hp);
+            Assert.AreEqual(11, baby.Hp);
             Assert.AreEqual("fox", baby.SpeciesId);
         }
 
         [Test]
         public void VariantChancesStayLow()
         {
-            // 부모가 변종이면 20%, 아니면 6%, 서식지 3% (사용자 12-17 결정). 경계 바로 아래·위로 확인한다.
+            // 둘 다 변종 35%, 한쪽만 변종 20%, 아니면 8%, 서식지 3% (사용자 12-26 결정). 경계 바로 아래·위로 확인한다.
             var plain = new EggData { SpeciesId = "fox", Hp = 10, Attack = 3, Speed = 5 };
             var fromVariant = new EggData { SpeciesId = "fox", Hp = 10, Attack = 3, Speed = 5, ParentVariant = true };
             Assert.IsTrue(RanchRules.Hatch(1, fromVariant, new FixedRandom(0.19, 0.5, 0.5, 0.5)).IsVariant);
             Assert.IsFalse(RanchRules.Hatch(1, fromVariant, new FixedRandom(0.21, 0.5, 0.5, 0.5)).IsVariant);
-            Assert.IsTrue(RanchRules.Hatch(1, plain, new FixedRandom(0.05, 0.5, 0.5, 0.5)).IsVariant);
-            Assert.IsFalse(RanchRules.Hatch(1, plain, new FixedRandom(0.07, 0.5, 0.5, 0.5)).IsVariant);
+            Assert.IsTrue(RanchRules.Hatch(1, plain, new FixedRandom(0.07, 0.5, 0.5, 0.5)).IsVariant);
+            Assert.IsFalse(RanchRules.Hatch(1, plain, new FixedRandom(0.09, 0.5, 0.5, 0.5)).IsVariant);
+            var fromBoth = new EggData { SpeciesId = "fox", Hp = 10, Attack = 3, Speed = 5, ParentVariant = true, BothParentsVariant = true };
+            Assert.IsTrue(RanchRules.Hatch(1, fromBoth, new FixedRandom(0.34, 0.5, 0.5, 0.5)).IsVariant);
+            Assert.IsFalse(RanchRules.Hatch(1, fromBoth, new FixedRandom(0.36, 0.5, 0.5, 0.5)).IsVariant);
             Assert.AreEqual(0.03, RanchRules.WildVariantChance, 1e-9);
-            Assert.AreEqual(0.04, BuildingRules.VariantBonus(2), 1e-9);
-            Assert.AreEqual(0.08, BuildingRules.VariantBonus(3), 1e-9);
+            Assert.AreEqual(0.02, BuildingRules.VariantBonus(2), 1e-9);
+            Assert.AreEqual(0.04, BuildingRules.VariantBonus(3), 1e-9);
         }
 
         [Test]

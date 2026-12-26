@@ -23,7 +23,7 @@ namespace BrambleSong.Logic
         public int SeenHints;
     }
 
-    /// <summary>알. 부모를 팔아도 새끼가 나오도록 부모 능력치 평균을 알에 적어 둔다.</summary>
+    /// <summary>알. 부모를 팔아도 새끼가 나오도록 태어날 능력치(종 기본값 + 물려받은 몫)를 알에 적어 둔다.</summary>
     [Serializable]
     public sealed class EggData
     {
@@ -32,6 +32,8 @@ namespace BrambleSong.Logic
         public double Attack;
         public double Speed;
         public bool ParentVariant;
+        /// <summary>부모 둘 다 루미였는지. 옛 저장의 알은 false(한쪽만 루미인 확률).</summary>
+        public bool BothParentsVariant;
     }
 
 
@@ -411,11 +413,12 @@ namespace BrambleSong.Logic
             return true;
         }
 
-        /// <summary>동료 고르기. 칸이 차 있으면 false.</summary>
+        /// <summary>동료 고르기. 칸이 차 있거나 아직 새끼면 false.</summary>
         public bool ToggleCompanion(int id)
         {
             if (CompanionIds.Remove(id)) return true;
-            if (CompanionIds.Count >= CompanionSlots || FindMonster(id) == null) return false;
+            var m = FindMonster(id);
+            if (CompanionIds.Count >= CompanionSlots || m == null || LabiGrowthRules.IsKid(m)) return false;
             CompanionIds.Add(id);
             return true;
         }
@@ -501,6 +504,8 @@ namespace BrambleSong.Logic
             if (data.RanchStations == null) data.RanchStations = new List<RanchStation>();
             if (data.RanchHungryIds == null) data.RanchHungryIds = new List<int>();
             if (data.SongEnergy < 0) data.SongEnergy = 0;
+            // 암수가 생기기 전 저장: 같은 종 두 마리면 짝이 맞게 정해 준다. 자라는 중 칸은 0이라 모두 다 큰 라비다.
+            LabiGrowthRules.FillMissingGenders(data);
             // 목동 레벨이 생기기 전 저장: 이미 한 일(친구 종·공연·의뢰·가락)로 경험치를 어림해 채운다(한 번만).
             ShepherdLevelRules.InitFromProgress(data);
             // 옷장이 생기기 전 저장: 이미 받은 수집 기록의 실타래를 한 번만 채운다.

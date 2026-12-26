@@ -40,7 +40,7 @@ namespace BrambleSong.Logic
 
     public enum ConcertResult { Played = 0, AlreadyPlayed = 1, NoStage = 2, NoMembers = 3, SongLocked = 4 }
 
-    public enum SeatResult { Done = 0, NoSeat = 1, NotInRanch = 2 }
+    public enum SeatResult { Done = 0, NoSeat = 1, NotInRanch = 2, StillKid = 3 }
 
     public static class BandRules
     {
@@ -192,6 +192,7 @@ namespace BrambleSong.Logic
             Normalize(save);
             if (seat < 0 || seat >= SeatCount(save.LevelOf(BuildingId.Stage))) return SeatResult.NoSeat;
             if (monsterId != 0 && save.FindMonster(monsterId) == null) return SeatResult.NotInRanch;
+            if (monsterId != 0 && LabiGrowthRules.IsKid(save.FindMonster(monsterId))) return SeatResult.StillKid;
             if (monsterId != 0)
             {
                 int old = save.BandSeats.IndexOf(monsterId);
