@@ -32,8 +32,6 @@ namespace BrambleSong.Tests
             yield return new Fact("action.rhythm6", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
             yield return new Fact("action.rhythm7", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
             yield return new Fact("action.rhythm8", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
-            yield return new Fact("level.unlock.grade2", "6", BuildingRules.KeyCountFor(2), "악기 2단계 키 수");
-            yield return new Fact("level.unlock.grade3", "8", BuildingRules.KeyCountFor(3), "악기 3단계 키 수");
             yield return new Fact("monster.snail.ability", "1", AbilityRules.GiftAmount, "이끼 가져오는 수");
             yield return new Fact("monster.mole.ability", "1", AbilityRules.GiftAmount, "돌 가져오는 수");
             yield return new Fact("monster.raccoon.ability", "1", AbilityRules.CoinsExtra, "테이밍 덤 멜");

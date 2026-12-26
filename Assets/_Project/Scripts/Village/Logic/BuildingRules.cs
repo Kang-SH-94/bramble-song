@@ -226,10 +226,10 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 공방의 "다듬기"(키 늘리기)를 지금 할 수 있는지. 늘린 키는 테이밍에서만 쓰였으므로, 테이밍 키 수가 악기를 따르지 않는 동안은
-        /// 닫아 둔다. 안 그러면 멜과 재료를 내고 아무것도 얻지 못한다. 이미 다듬은 단계는 저장에 그대로 남는다.
+        /// 공방의 "다듬기"(악기 단계 올리기)를 지금 할 수 있는지. 다듬어서 얻는 것(더 먼 부름 또는 테이밍 키)이 하나라도 있을 때만 연다.
+        /// 안 그러면 멜과 재료를 내고 아무것도 얻지 못한다. 이미 다듬은 단계는 저장에 그대로 남는다.
         /// </summary>
-        public static bool RefineOpen { get { return TamingStarRules.KeysFollowInstrument; } }
+        public static bool RefineOpen { get { return (CallRules.Enabled && CallRules.RangeGrowsWithRefine) || TamingStarRules.KeysFollowInstrument; } }
 
         /// <summary>공방 화면이 부르는 다듬기. 닫혀 있으면 아무것도 받지 않고 MaxLevel을 돌려준다.</summary>
         public static UpgradeResult RefineInstrument(SaveData save, Instrument i)

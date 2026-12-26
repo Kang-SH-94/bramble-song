@@ -22,7 +22,7 @@ namespace BrambleSong.Tests
         public void RingDotsStayCloseWhenRangeGrows()
         {
             // 부르기 범위가 3.6칸에서 9칸으로 커지면서 점이 흩어져 원으로 안 보였던 버그. 1칸 = 32 설계 픽셀.
-            foreach (double tiles in new[] { HabitatPhraseBook.TargetRange, CallRules.Range })
+            foreach (double tiles in new[] { HabitatPhraseBook.TargetRange, CallRules.Range, AbilityRules.HearRange(CallRules.RangeFor(BuildingRules.MaxInstrumentGrade), true) })
             {
                 float r = (float)tiles * 32f;
                 int n = PlayKeyFanRules.RingDotsFor(r);

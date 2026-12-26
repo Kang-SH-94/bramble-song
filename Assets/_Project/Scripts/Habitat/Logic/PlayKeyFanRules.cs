@@ -57,7 +57,7 @@ namespace BrambleSong.Logic
         /// <summary>듣는 범위 원의 점 사이 간격(설계 픽셀).</summary>
         public const float RingGap = 11f;
         /// <summary>한 원에 그리는 점의 위 한계(그리기 호출 수).</summary>
-        public const int MaxRingDots = 180;
+        public const int MaxRingDots = 270; // 가장 넓은 부르기 범위(다듬은 악기 13칸 + 동료 1.2칸)까지 점 간격이 유지되는 수. 화면 밖 점은 그리지 않는다
 
         /// <summary>
         /// 반지름(설계 픽셀)에 맞는 점 개수. 왜: 부르기 범위가 3.6칸에서 9칸으로 커졌는데 점 수가 그대로라
