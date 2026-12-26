@@ -43,5 +43,19 @@ namespace BrambleSong.Logic
         {
             return nextSlot <= lastSlot;
         }
+
+        /// <summary>기능 스위치: 지도에서 지금 있는 지역을 골라 제자리에서 시간만 보내기.</summary>
+        public static readonly bool StayEnabled = true;
+
+        /// <summary>
+        /// 지금 지역에서 시간을 보내면 될 시간대. 밤이라 더 흐를 시간이 없으면 -1.
+        /// 왜: 이 지역에서 다른 시간대 라비를 기다리려면 옆 지역에 갔다 와야 해서 시간이 두 칸 흘렀다(사용자 지적).
+        /// 도시락을 쓴 나들이는 다음 시간대가 지금과 같다. 그대로 쓰면 눌러도 시간이 안 흐르니 꼭 지금보다 뒤로 보낸다.
+        /// </summary>
+        public static int StaySlot(int currentSlot, int nextSlot, int lastSlot)
+        {
+            int slot = nextSlot > currentSlot ? nextSlot : currentSlot + 1;
+            return StayEnabled && slot <= lastSlot ? slot : -1;
+        }
     }
 }
