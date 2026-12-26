@@ -105,7 +105,7 @@ namespace BrambleSong.Tests
         public void HabitatHelpShowsNumberKeysForPhrases()
         {
             var strings = LoadStrings();
-            foreach (var key in new[] { "tutorial.once.pole", "tutorial.once.hidden", "tutorial.once.hidden.p4", "tutorial.once.herd.p2", "tutorial.once.song.p2" })
+            foreach (var key in new[] { "tutorial.once.hidden", "tutorial.once.hidden.p4", "tutorial.once.herd.p2" })
                 for (int lang = 1; lang <= 4; lang++)
                 {
                     StringAssert.Contains("@Play ", strings[key][lang], key);

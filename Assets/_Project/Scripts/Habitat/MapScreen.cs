@@ -28,6 +28,7 @@ namespace BrambleSong
             PendingSummary = null; // 지난 Play의 다녀온 결과가 첫 지도에 뜨지 않게
         }
         private VisitSummary summary;
+        private TodaySongDesk songs; // 오늘의 노래(위쪽 칸, 고르기 창, 부르기 화면)
         private readonly MapHeader header = new MapHeader();
         private readonly VisitResultWindow resultWindow = new VisitResultWindow();
 
@@ -59,6 +60,7 @@ namespace BrambleSong
             AudioService.PlayMusic(SoundKeys.MusicMap);
             AudioService.PlayAmbience(null);
             AudioService.PlayWeatherAmbience(null);
+            songs = new TodaySongDesk(transform);
             summary = PendingSummary;
             PendingSummary = null;
             // 나들이에서 돌아온 길이면 결과 창만 보이고 바로 마을로 간다. 새로 열린 서식지는 지도가 보이는 다음번에 열고 알린다
@@ -67,7 +69,8 @@ namespace BrambleSong
             panel.Open(HabitatId.Glade, 0, false, HabitatId.Glade, -1, Vector2.zero);
             // 지도에서 Esc는 결과 창 닫기에만 쓰고, 그 밖에는 다른 화면처럼 일시정지 메뉴를 연다.
             // Esc로 마을에 가지 않는다(사용자 요청으로 없앰). 마을은 버튼과 지도 키로 간다.
-            escBlocker = () => summary != null || showReport;
+            var gameRoot = GameRoot.Instance;
+            escBlocker = () => summary != null || showReport || songs.IsOpen || !gameRoot.Day.IsOver && songs.GuideOn(gameRoot.Save);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
 
@@ -103,7 +106,12 @@ namespace BrambleSong
         private void Update()
         {
             var root = GameRoot.Instance;
-            if (root == null || root.FocusPaused) return;
+            if (root == null) return;
+            if (root.FocusPaused)
+            {
+                songs.ReleaseKeys();
+                return;
+            }
             if (showReport)
             {
                 // 나타나는 중에 누르면 다 나온 창을 바로, 다 나온 뒤에 누르면 닫는다. Esc도 닫기(마을 아침 소식 창과 같게).
@@ -135,6 +143,22 @@ namespace BrambleSong
                 DexPanel.Update();
                 return;
             }
+            if (songs.IsOpen)
+            {
+                songs.Update(root.Save);
+                return;
+            }
+            if (!root.Day.IsOver && songs.GuideOn(root.Save))
+            {
+                songs.UpdateGuide(root.Save);
+                return;
+            }
+            // 악보가 있으면 Q는 오늘의 노래다. 도감은 도감 키로 연다.
+            if (PlayInput.SwitchInstrument && !root.Day.IsOver && TodaySongRules.Available(root.Save))
+            {
+                songs.Open(root.Save);
+                return;
+            }
             if (PlayInput.Dex || PlayInput.SwitchInstrument)
             {
                 DexPanel.Open();
@@ -157,12 +181,19 @@ namespace BrambleSong
             if (panel.Update(root.Save, root.Day.NextSlot) == RegionMapCommand.Travel) Go(root, panel.Theme, panel.Zone);
         }
 
-        /// <summary>개발용(테스터 버전 TesterMode): F9 = 서식지 네 곳 모두 열기.</summary>
+        /// <summary>개발용(테스터 버전 TesterMode): F9 = 서식지 네 곳 모두 열기, F8 = 오늘의 노래를 다시 부를 수 있게 하기.</summary>
         private void DevUnlockKey(GameRoot root)
         {
 #if UNITY_EDITOR || LABI_TESTER
             var k = UnityEngine.InputSystem.Keyboard.current;
-            if (!TesterMode.On || k == null || !k.f9Key.wasPressedThisFrame) return;
+            if (!TesterMode.On || k == null) return;
+            if (k.f8Key.wasPressedThisFrame)
+            {
+                root.Save.TodaySongDay = 0;
+                root.StoreSave();
+                ShowNotice("[시험] 오늘의 노래를 다시 부를 수 있어요.", true, 2.5f);
+            }
+            if (!k.f9Key.wasPressedThisFrame) return;
             HabitatUnlockRules.OpenAllForTest(root.Save);
             root.StoreSave();
             ShowNotice("[시험] 서식지 네 곳을 모두 열었어요.", true, 2.5f);
@@ -237,13 +268,30 @@ namespace BrambleSong
             if (area.width <= 0) return;
             float s = Hud.UiScale;
             var save = root.Save;
+            if (songs.StageOpen)
+            {
+                songs.Draw(save);
+                return;
+            }
+            // 고르기 창 아래로는 지도가 보이기만 한다: 누름은 창이 먼저 받아야 해서 그릴 때 말고는 지도를 건너뛴다.
+            if (songs.IsOpen && Event.current.type != EventType.Repaint && Event.current.type != EventType.Layout)
+            {
+                songs.Draw(save);
+                return;
+            }
             Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
 
             var weather = DayRules.WeatherOf(save.Day);
             // 위쪽 정보 줄: 날짜·날씨·멜을 아이콘 칸으로 (마을 위 줄과 같은 모양, 판은 내용만큼만). 시간대 안내는 그 아래 줄.
+            bool guide = summary == null && !showReport && !root.Day.IsOver && !DexPanel.IsOpen && songs.GuideOn(save);
+            if (guide && Event.current.type != EventType.Repaint && Event.current.type != EventType.Layout)
+            {
+                songs.ClickGuide();
+                return;
+            }
             float headerRight = header.Draw(area, s, save.Day, weather, save.Coins);
             // 목동 레벨 칸: 정보 줄 오른쪽, 같은 높이 (누르면 레벨 창, 경험치가 오르면 차오름)
-            ShepherdLevelHud.Draw(headerRight + 6 * s, area.y + 6 * s, s, save);
+            float levelRight = ShepherdLevelHud.Draw(headerRight + 6 * s, area.y + 6 * s, s, save).xMax;
 
             if (showReport)
             {
@@ -296,16 +344,23 @@ namespace BrambleSong
                 noticeRight = home.x - 8 * s;
             }
             noticeRight = DexPanel.DrawOpenButton(noticeRight, area.y + 8 * s, s) - 8 * s;
-            DrawNotice(area, s, area.y + 6 * s, noticeRight);
+            var songChip = songs.DrawChip(save, levelRight + 6 * s, noticeRight, area.y + 7 * s, s);
+            DrawNotice(area, s, area.y + (songChip.width > 0 ? MapHeader.Bottom + 2 : 6) * s, noticeRight);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
             UiSkin.Strip(new Rect(area.x, y - 5 * s, area.width, area.yMax - y + 5 * s), s);
+            if (songs.IsOpen)
+            {
+                songs.Draw(save); // 고르기 창은 자기 키 안내를 같은 자리에 그린다
+                return;
+            }
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
             x = Hud.KeyCap(x, y, ArrowKeys, Hud.Text("map.key.region", "지역"));
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Interact"), Hud.Text("map.key.go", "가기"), ClickAction.Interact);
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Dex"), Hud.Text("map.key.dex", "도감"), ClickAction.Dex);
             if (HasVillage) Hud.KeyCap(x, y, PlayInput.KeyName("Map"), Hud.Text("map.key.village", "마을"), ClickAction.Map);
+            songs.DrawGuide(save, songChip, area, s);
         }
 
         /// <summary>위 정보 줄 오른쪽(마을 버튼 왼쪽)에 알림 칸(새로 열림)을 그린다. 지도 판과 겹치지 않게 위 줄에 둔다. 시간이 지나면 사라진다.</summary>
@@ -324,6 +379,7 @@ namespace BrambleSong
         private void OnDestroy()
         {
             DexPanel.Close();
+            if (songs != null) songs.Dispose();
             resultWindow.Dispose();
             panel.Dispose();
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);

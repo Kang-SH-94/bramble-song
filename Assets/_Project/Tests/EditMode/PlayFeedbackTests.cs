@@ -45,32 +45,6 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void SongProgressFollowsKnownSongPrefix()
-        {
-            var wind = SongRules.Sequence(SongId.Wind);
-            var known = new List<int> { (int)SongId.Wind };
-            var recent = new List<PhraseKind> { PhraseKind.Fall, wind[0] };
-            int p;
-            Assert.AreEqual(SongId.Wind, SongProgressRules.Best(recent, known, out p));
-            Assert.AreEqual(1, p);
-            recent.Add(wind[1]);
-            Assert.AreEqual(2, SongProgressRules.Progress(recent, wind));
-            recent.Add(wind[2]);
-            Assert.AreEqual(3, SongProgressRules.Progress(recent, wind), "다 맞으면 곡 길이");
-            // 모르는 곡은 진행을 보이지 않는다.
-            Assert.IsNull(SongProgressRules.Best(recent, new List<int>(), out p));
-        }
-
-        [Test]
-        public void SongBreaksOnlyAfterTwoMatchedPhrases()
-        {
-            Assert.IsTrue(SongProgressRules.Broke(2, 0, 3), "두 토막 맞춘 뒤 틀리면 실패");
-            Assert.IsFalse(SongProgressRules.Broke(2, 3, 3), "이어 맞으면 실패 아님");
-            Assert.IsFalse(SongProgressRules.Broke(1, 0, 3), "한 토막은 우연히 자주 맞아서 알리지 않는다");
-            Assert.IsFalse(SongProgressRules.Broke(3, 0, 3), "이미 끝난 곡은 실패 아님");
-        }
-    
-        [Test]
         public void GroupedStepLineIsReplacedBySuccess()
         {
             // 노래하는 돌 성공 때 "2/3" 줄이 "성공!" 위에 남던 버그: 같은 묶음 줄은 새 줄만 남는다.

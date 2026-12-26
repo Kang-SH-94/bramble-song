@@ -112,46 +112,4 @@ namespace BrambleSong.Logic
             return left <= 0 ? 0 : left >= 1 ? 1 : left;
         }
     }
-
-    public static class SongProgressRules
-    {
-        /// <summary>
-        /// 최근 토막 끝이 곡 앞부분과 몇 토막 맞는지(0~곡 길이). 예: 바람의 노래(K J K)에 최근 …K J 이면 2.
-        /// </summary>
-        public static int Progress(IList<PhraseKind> recent, PhraseKind[] seq)
-        {
-            int max = System.Math.Min(recent.Count, seq.Length);
-            for (int k = max; k > 0; k--)
-            {
-                bool ok = true;
-                for (int i = 0; i < k && ok; i++) ok = recent[recent.Count - k + i] == seq[i];
-                if (ok) return k;
-            }
-            return 0;
-        }
-
-        /// <summary>아는 곡 가운데 가장 많이 맞은 곡(같으면 앞 곡). 하나도 안 맞으면 null.</summary>
-        public static SongId? Best(IList<PhraseKind> recent, ICollection<int> known, out int progress)
-        {
-            progress = 0;
-            SongId? best = null;
-            foreach (var id in SongRules.All)
-            {
-                if (!known.Contains((int)id)) continue;
-                int p = Progress(recent, SongRules.Sequence(id));
-                if (p > progress)
-                {
-                    progress = p;
-                    best = id;
-                }
-            }
-            return best;
-        }
-
-        /// <summary>곡이 어긋났다고 알릴지: 두 토막 넘게 맞춰 가던 곡이 다음 토막에서 끊겼을 때만(한 토막은 우연히 자주 맞는다).</summary>
-        public static bool Broke(int before, int after, int length)
-        {
-            return before >= 2 && before < length && after != before + 1;
-        }
-    }
 }

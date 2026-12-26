@@ -146,8 +146,6 @@ namespace BrambleSong.Logic
                 var k = habitat.KindOf(i);
                 if (k == SpotKind.Branch || k == SpotKind.Crevice) layout.blocked[habitat.Spots[i].X, habitat.Spots[i].Y] = true;
             }
-            // 노래 자리 기둥도 막힌다(기둥은 땅에 박힌 구조물). 곁에 서서 연주한다.
-            if (habitat.HasSongSpot) layout.blocked[habitat.SongSpot.X, habitat.SongSpot.Y] = true;
             // 상징 건물(별빛 숲 천문대·별돌)은 그림이 덮는 칸을 막는다. 그림이 바닥에 구워져 있어 그 위를 걸으면 건물 위에 선 것처럼 보였다.
             foreach (var l in habitat.Landmarks)
                 foreach (var c in RegionZoneRules.LandmarkBlockCells(l))
@@ -171,7 +169,7 @@ namespace BrambleSong.Logic
             foreach (var g in habitat.Gates) targets.Add(g.At);
             foreach (var e in habitat.Exits) targets.Add(e.At);
             targets.AddRange(habitat.Nodes);
-            if (habitat.HasSongSpot) targets.Add(habitat.SongSpot);
+            if (habitat.HasClearSpot) targets.Add(habitat.ClearSpot);
             var before = ReachableCells(habitat.Entrance);
             var kind = habitat.Id == HabitatId.Cave ? PropKind.Rock : PropKind.Tree;
             var cells = new List<GridPoint>();
@@ -261,7 +259,7 @@ namespace BrambleSong.Logic
             var objs = new List<GridPoint>(habitat.Spots);
             foreach (var g in habitat.Gates) objs.Add(g.At);
             objs.AddRange(habitat.Nodes);
-            if (habitat.HasSongSpot) objs.Add(habitat.SongSpot);
+            if (habitat.HasClearSpot) objs.Add(habitat.ClearSpot);
             foreach (var e in habitat.Exits) objs.Add(ZoneRules.SignCell(e));
             int side = TreeCrownSide + 1;
             foreach (var o in objs)
@@ -279,7 +277,7 @@ namespace BrambleSong.Logic
             var around = new List<GridPoint>(habitat.Spots);
             foreach (var g in habitat.Gates) around.Add(g.At);
             around.AddRange(habitat.Nodes);
-            if (habitat.HasSongSpot) around.Add(habitat.SongSpot);
+            if (habitat.HasClearSpot) around.Add(habitat.ClearSpot);
             foreach (var s in around)
                 for (int dx = -2; dx <= 2; dx++)
                     for (int dy = -2; dy <= 2; dy++) set.Add(Key(s.X + dx, s.Y + dy));

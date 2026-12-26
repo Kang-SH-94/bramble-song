@@ -78,14 +78,14 @@ namespace BrambleSong.Tests
         {
             var s = NewSave();
             s.GatheredDay = s.Day;
-            // 1구역 덤불 3, 2구역 덤불 2, 2구역 막힌 자리 0, 2구역 재료 자리 1, 2구역 노래 자리, 1구역 노래 자리
+            // 1구역 덤불 3, 2구역 덤불 2, 2구역 막힌 자리 0, 2구역 재료 자리 1, 옛 저장에 남은 2구역·1구역 확성기 자리
             int g = (int)HabitatId.Glade * 100;
             s.GatheredSpots.AddRange(new[] {
                 g + 3, g + ZoneRules.SpotStride + 2, g + GateRules.SpotIndexBase + ZoneRules.GateStride,
-                g + ZoneGatherRules.NodeIndex(1, 1), g + ZoneGatherRules.SongIndex(1), g + ZoneGatherRules.SongIndex(0),
+                g + ZoneGatherRules.NodeIndex(1, 1), g + (ZoneGatherRules.OldSongSpotIndexBase + 1), g + (ZoneGatherRules.OldSongSpotIndexBase + 0),
                 (int)HabitatId.Spring * 100 + ZoneRules.SpotStride + 2 });
             ZoneMemoryRules.ResetZoneGathered(s, HabitatId.Glade, 1);
-            CollectionAssert.AreEquivalent(new[] { g + 3, g + ZoneGatherRules.SongIndex(0), (int)HabitatId.Spring * 100 + ZoneRules.SpotStride + 2 }, s.GatheredSpots);
+            CollectionAssert.AreEquivalent(new[] { g + 3, g + (ZoneGatherRules.OldSongSpotIndexBase + 0), (int)HabitatId.Spring * 100 + ZoneRules.SpotStride + 2 }, s.GatheredSpots);
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace BrambleSong.Tests
                 Assert.AreEqual(z, ZoneMemoryRules.ZoneOfSpotIndex(z * ZoneRules.SpotStride + ZoneRules.SpotsPerZone - 1));
                 Assert.AreEqual(z, ZoneMemoryRules.ZoneOfSpotIndex(GateRules.SpotIndexBase + z * ZoneRules.GateStride + ZoneRules.GatesPerZone - 1));
                 Assert.AreEqual(z, ZoneMemoryRules.ZoneOfSpotIndex(ZoneGatherRules.NodeIndex(z, ZoneGatherRules.NodesPerZone - 1)));
-                Assert.AreEqual(z, ZoneMemoryRules.ZoneOfSpotIndex(ZoneGatherRules.SongIndex(z)));
+                Assert.AreEqual(z, ZoneMemoryRules.ZoneOfSpotIndex((ZoneGatherRules.OldSongSpotIndexBase + z)));
             }
         }
 

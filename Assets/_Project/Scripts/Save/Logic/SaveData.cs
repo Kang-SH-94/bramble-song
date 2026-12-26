@@ -166,8 +166,16 @@ namespace BrambleSong.Logic
         public List<int> DayTrailsDone = new List<int>();
         /// <summary>서식지에서 들은 가락(SongId 숫자). 마을 악기 공방에서 악보로 만들 수 있다(버전 3부터).</summary>
         public List<int> HeardSongs = new List<int>();
-        /// <summary>악보로 만든 곡(SongId 숫자). 서식지에서 토막 셋을 순서대로 불면 효과가 난다(버전 3부터).</summary>
+        /// <summary>악보로 만든 곡(SongId 숫자). 지도에서 오늘의 노래로 부를 수 있다(TodaySongRules, 버전 3부터).</summary>
         public List<int> KnownSongs = new List<int>();
+        // ---- 오늘의 노래(TodaySongRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0(아직 안 부름)으로 읽힌다. ----
+        /// <summary>오늘의 노래를 부른 날과 그 노래(SongId 숫자). 날이 지금 날과 다르면 오늘은 아직 안 부른 것이다.</summary>
+        public int TodaySongDay;
+        public int TodaySongId;
+        /// <summary>메아리 노래가 라비를 불러온 날(하루 한 번).</summary>
+        public int TodayEchoDay;
+        /// <summary>한 번만 보여 주는 안내를 봤는지(TodaySongGuide 비트).</summary>
+        public int TodaySongGuides;
         /// <summary>
         /// 서식지 잠금 방식(HabitatUnlockMode 숫자). 옛 저장은 이 칸이 없어 0(잠금 없음)으로 읽혀 네 곳 모두 열린다.
         /// 새로 시작하면 튜토리얼(1), 튜토리얼을 건너뛰면 건너뛰기(2). 규칙은 HabitatUnlockRules.

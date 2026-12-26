@@ -48,6 +48,7 @@ namespace BrambleSong.Tests
             yield return new Fact("tutorial.once.band_timing", "20", BandTimingLog.TightMs, "아주 고른 흔들림(ms)");
             yield return new Fact("tutorial.once.ranch_zones", "3", FirstRanchLevelWith(RanchArea.Rocks), "바위·등불 구역 여는 목장 레벨");
             yield return new Fact("tutorial.once.ranch_zones", "3", FirstRanchLevelWith(RanchArea.Light), "바위·등불 구역 여는 목장 레벨");
+            yield return new Fact("song.plenty.effect", "1", SongRules.PlentyBonus, "풍요의 노래 덤");
             // 한국어는 "둘·셋 이상"처럼 낱말로, 일본어·중국어는 숫자로 쓴 글. 숫자가 있는 언어에서 규칙 값과 견준다.
             yield return new Fact("band.combo.bigbeat.desc", "2", BandRules.BigBeatMin, "리듬 궁합 마리 수");
             yield return new Fact("band.combo.duet.desc", "2", BandRules.DuetMin, "주선율 궁합 마리 수");
@@ -59,7 +60,6 @@ namespace BrambleSong.Tests
             yield return new Fact("milestone.short.friends_all", "4", NeighborRules.Count, "이웃 수");
             yield return new Fact("milestone.short.instruments", "3", MilestoneRules.TargetOf(MilestoneRules.All[System.Array.FindIndex(MilestoneRules.All, d => d.Id == MilestoneId.AllInstruments)]), "악기 수");
             yield return new Fact("milestone.friends_all", "4", NeighborRules.Count, "이웃 수");
-            yield return new Fact("song.plenty.effect", "1", SongRules.PlentyBonus, "풍요의 노래 덤");
             yield return new Fact("village.jam.too_few", "2", RanchJamRules.MinMembers, "목장 합주 최소 마리");
             yield return new Fact("item.bag.desc_tier", "1", GearShopRules.BagExtraAmount, "채집 가방 덤 재료 수");
             yield return new Fact("item.tuning_fork.desc", "1", GearShopRules.TuningForkPhrases, "소리굽쇠로 아는 가락 토막");

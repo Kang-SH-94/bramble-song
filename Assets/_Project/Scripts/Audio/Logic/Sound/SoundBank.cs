@@ -44,7 +44,7 @@ namespace BrambleSong.Logic.Sound
     public static class SoundBank
     {
         /// <summary>소리 코드를 고치면 1 올린다. 에디터가 이 값으로 다시 만들지 정한다.</summary>
-        public const int Version = 52;
+        public const int Version = 53;
 
         /// <summary>
         /// 소리 키 목록의 지문(FNV-1a). 에디터는 Version과 이 값이 같을 때만 소리를 다시 만들지 않는다.
@@ -152,6 +152,7 @@ namespace BrambleSong.Logic.Sound
             foreach (var e in MonsterCallBook.Entries()) yield return e;
             foreach (var e in MonsterCallBook.GestureEntries()) yield return e;
             foreach (var e in AmbienceBook.Entries()) yield return e;
+            foreach (var e in SingVoiceBook.Entries()) yield return e;
             foreach (var score in BrambleSong.Logic.BandScoreBook.All())
             {
                 if (score.IsRecording) continue; // 녹음 곡은 Recordings()

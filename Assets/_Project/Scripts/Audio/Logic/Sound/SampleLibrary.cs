@@ -210,6 +210,15 @@ namespace BrambleSong.Logic.Sound
             }
         }
 
+        /// <summary>그 높이의 녹음 원본(SoundMath.SampleRate). 없으면 null. 돌려받은 배열은 고치지 않는다.</summary>
+        public static float[] TakeOf(Voice voice, int midi)
+        {
+            List<Take> list;
+            if (!takes.TryGetValue(voice, out list)) return null;
+            foreach (var t in list) if (t.Midi == midi) return t.Data;
+            return null;
+        }
+
         private static float[] Resample(float[] src, double step)
         {
             if (Math.Abs(step - 1.0) < 1e-9) return src;
