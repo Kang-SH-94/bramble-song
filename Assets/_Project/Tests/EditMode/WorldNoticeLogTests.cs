@@ -15,6 +15,19 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void HeldNoticesKeepTheirRemainingTime()
+        {
+            // 합주 4초 동안 미뤄 둔 말풍선은 끝난 뒤에도 남은 시간만큼 보인다(말없이 사라지지 않는다).
+            var log = new WorldNoticeLog();
+            log.Add("덤불이 흔들려요", 3, 3, 10f);
+            for (int i = 0; i < 40; i++) log.Hold(0.1f);
+            float before = 10f + WorldNoticeLog.ShowSeconds;
+            Assert.AreEqual(1f, WorldNoticeLog.Alpha(log.Get(0), before + 3.5f), 0.001f);
+            Assert.AreEqual(0f, WorldNoticeLog.Alpha(log.Get(0), before + 4f + WorldNoticeLog.FadeSeconds + 0.1f), 0.001f);
+            Assert.AreEqual(-1f, log.Get(1).At, "빈 칸은 그대로 비어 있다");
+        }
+
+        [Test]
         public void SameSpotReplacesInsteadOfStacking()
         {
             var log = new WorldNoticeLog();

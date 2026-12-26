@@ -1039,12 +1039,10 @@ song.plenty.effect	이번에는 덤불 재료가 하나씩 더 나와요.	Bushes
 song.moon.effect	사나운 라비가 졸려서 덜 알아채요.	Fierce Labi grow sleepy and notice you less.	凶暴なラビが眠くなり気づきにくくなります。	凶猛的拉比昏昏欲睡，不易察觉你。
 song.echo.effect	흔적을 읽은 라비 한 마리를 가끔 덤불로 불러와요.	Sometimes calls one Labi whose traces you read into a bush.	足あとを読んだラビを一匹、ときどき茂みに呼びよせます。	有时会把读过痕迹的一只拉比唤进草丛。
 gate.prompt.duet	동료와 합주하기	Play a duet with your companion	仲間と合奏する	与同伴合奏
-gate.duet.call	{0} 가락을 불러요. 같은 가락으로 대답해요!	{0} sings a phrase. Answer with the same one!	{0}が調べを歌います。同じ調べで答えよう！	{0}唱出一段旋律。用同样的旋律回应！
-gate.duet.again	조금 달라요. 동료가 한 번 더 불러 줘요.	Not quite. Your companion sings it again.	少し違います。仲間がもう一度歌ってくれます。	有点不对。同伴再唱一遍。
+gate.duet.follow	{0} 따라 눌러요	Play along with {0}	{0}に続けて押そう	跟着{0}按键
+gate.duet.restart	가락이 달라요. 처음부터 눌러요	Wrong tune. Start over	違う節です。最初から押そう	旋律不对，从头再按
 event.stone.prompt	돌의 노래 듣기	Listen to the stone	石の歌を聴く	听石头唱歌
 event.stone.listen	돌이 노래해요. 잘 듣고 같은 가락을 순서대로 불러 보세요.	The stone sings. Listen, then play the same phrases in order.	石が歌います。よく聴いて同じ調べを順に奏でよう。	石头在唱歌。仔细听，然后按顺序演奏同样的旋律。
-event.stone.your_turn	이제 따라 불러요!	Your turn!	さあ、まねして奏でよう！	轮到你了！
-event.stone.again	조금 달라요. 돌이 한 번 더 불러 줘요.	Not quite. The stone sings it again.	少し違います。石がもう一度歌ってくれます。	有点不对。石头再唱一遍。
 event.stone.fail	가락이 어긋나자 돌이 조용해졌어요.	The tune went astray and the stone fell silent.	調べがずれて、石は静かになりました。	旋律走调了，石头安静了下来。
 event.stone.done	돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나왔어요.	The stone rings with joy! Something rolls out of a crack.	石がうれしそうに響きます！すき間から何かが転がり出ました。	石头欢快地鸣响！石缝里滚出了什么。
 event.stone.hud_listen	노래하는 돌: 잘 들어요	Singing stone: listen	歌う石：よく聴いて	唱歌的石头：仔细听
@@ -1463,10 +1461,9 @@ play.target_other	숨은 라비: {0} 좋아해요	Hidden Labi: likes {0}	隠れ�
 play.target_ok	숨은 라비: 성공, 모습을 드러냈어요!	Hidden Labi: success, it appeared!	隠れたラビ：成功、姿を見せた！	藏着的拉比：成功，现身了！
 play.target_no	숨은 라비: {0}에는 반응이 없어요	Hidden Labi: no reaction to {0}	隠れたラビ：{0}には反応なし	藏着的拉比：对{0}没有反应
 play.target_none	숨은 라비: 가진 악기로는 반응이 없어요	Hidden Labi: none of your instruments work	隠れたラビ：手持ちの楽器では反応なし	藏着的拉比：现有乐器都没反应
-play.duet_wait	합주: 동료가 부르는 중이에요	Duet: your companion is still playing	合奏：仲間が演奏中	合奏：同伴还在演奏
-play.duet_wrong	합주: 가락이 달라요	Duet: different tune	合奏：節が違う	合奏：旋律不对
-play.duet_step	합주 {0}/{1}	Duet {0}/{1}	合奏 {0}/{1}	合奏 {0}/{1}
-play.duet_ok	합주: 성공!	Duet: success!	合奏：成功！	合奏：成功！
+play.wait_phrase	앞 가락이 끝나면 눌러요	Press again after this phrase	この節が終わってから押そう	等这段旋律结束再按
+play.echo_listen	부르는 중이에요. 첫 키부터 따라 눌러요	Still singing. Follow from the first key	演奏中です。最初のキーから押そう	还在演唱。从第一个键开始跟着按
+play.echo_restart	첫 키부터 다시 눌러요	Start again from the first key	最初のキーからもう一度	从第一个键重新按
 play.trail	흔적: 메아리가 답했어요	Trace: the echo answered	痕跡：こだまが応えた	痕迹：回声回应了
 play.side_ok	샛길: 성공, 길이 열렸어요!	Side path: success, it opened!	脇道：成功、道が開いた！	小路：成功，路打开了！
 play.song_ok	{0} 연주 성공!	{0} played successfully!	{0} 演奏成功！	{0} 演奏成功！
@@ -1887,7 +1884,6 @@ boss.skill.crystalpangolin	수정 비늘 울림	Crystal Scale Chime	水晶うろ
 dex.boss	흔적 우두머리	Trail Chief	足あとの主	足迹首领
 event.meteor.prompt	별똥별 곁에서 귀 기울이기	Listen by the fallen star	流れ星のそばで耳をすます	在流星旁倾听
 event.meteor.listen	별똥별이 별자리 가락을 들려줘요. 잘 듣고 순서대로 따라 불러 보세요.	The fallen star plays the constellation tune. Listen, then play it back in order.	流れ星が星座の調べを聴かせてくれます。よく聴いて順にまねして奏でよう。	流星奏出星座旋律。仔细听，然后按顺序跟着演奏。
-event.meteor.again	조금 달라요. 별자리 가락을 한 번 더 들려줘요.	Not quite. The constellation tune plays once more.	少し違います。星座の調べをもう一度聴かせてくれます。	有点不对。星座旋律再响一遍。
 event.meteor.fell	별똥별이 떨어졌어요! 떨어진 자리가 빛나요.	A shooting star fell! The spot where it landed is glowing.	流れ星が落ちました！落ちた場所が光っています。	流星落下了！落下的地方在发光。
 event.meteor.fragment	따뜻한 별 조각을 주웠어요! 미루에게 보여 주면 무언가 알지도 몰라요.	You picked up a warm star fragment! Miru might know something about it.	あたたかい星のかけらを拾いました！ミルに見せたら何かわかるかも。	捡到了一块温暖的星星碎片！给米露看看，她也许知道些什么。
 event.meteor.can_open	별똥별 곁에서 귀 기울여 보세요.	Try listening closely by the fallen star.	流れ星のそばで耳をすましてみよう。	在流星旁仔细听听吧。
@@ -2109,7 +2105,6 @@ narae.hill.prompt	노랫소리에 귀 기울이기	Listen to the singing	歌声�
 narae.hill.appear	작은 노랫소리가 들려요. 놀라지 않게 조금 떨어져서 귀를 기울여 봐요.	You hear soft singing. Keep a little distance so you don't startle them, and listen.	小さな歌声が聞こえます。驚かせないよう、少し離れて耳をすましましょう。	传来轻轻的歌声。别吓到对方，隔开一点仔细听吧。
 narae.hill.shy	인기척에 노래가 뚝 멈췄어요. 몇 걸음 떨어져서 들어 봐요.	The singing stopped at your footsteps. Step back a little and listen.	人の気配で歌が止まりました。何歩か離れて聴いてみましょう。	察觉有人，歌声停了。退后几步再听听吧。
 narae.hill.listen	바람결에 노래가 실려 와요. 잘 듣고 같은 가락을 돌려줘요.	A song drifts on the wind. Listen well, then play the same phrases back.	風に乗って歌が届きます。よく聴いて、同じ調べを返しましょう。	歌声随风飘来。仔细听，再把同样的旋律还给对方。
-narae.hill.again	조금 달라요. 나래가 한 번 더 불러요.	Not quite. The song starts once more.	少し違います。もう一度歌ってくれます。	有点不对。歌声又响了一遍。
 narae.hill.met	나래: 내 노래를 끝까지 불러 준 사람은 처음이에요. 라비들은 내가 노래하자 모두 달아났는데…	Narae: No one ever played my song to the end before. When I sang, all the Labi ran away...	ナレ：わたしの歌を最後まで返してくれた人は初めて。わたしが歌ったら、ラビはみんな逃げたのに…	娜莱：你是第一个把我的歌奏到最后的人。我一唱歌，拉比就全跑了……
 narae.friend.appear	버섯고슴도치가 가시를 세우고 웅크렸어요. 나래와 함께 노래를 들려줘요.	A Shroomhog curls up with its spines raised. Play the song for it together with Narae.	キノコハリネズミが針を立てて丸まっています。ナレと一緒に歌を聴かせましょう。	蘑菇刺猬竖起尖刺蜷成一团。和娜莱一起唱给它听吧。
 narae.friend.prompt	나래와 함께 노래하기	Sing with Narae	ナレと一緒に歌う	和娜莱一起唱
