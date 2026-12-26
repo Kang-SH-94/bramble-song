@@ -43,6 +43,21 @@ namespace BrambleSong.Logic
 
         /// <summary>부름이 들리는 거리(타일). 덤불 둘을 거쳐 오는 모습이 보이려면 예전 3.6으로는 짧다.</summary>
         public const double Range = 9;
+        /// <summary>
+        /// 기능 스위치(작업 규칙 9번): 악기를 다듬으면 부름이 더 멀리 들린다. 끄면 다듬기도 공방에서 사라진다(BuildingRules.RefineOpen).
+        /// 왜: 테이밍을 4키로 고정하면서 다듬어도 얻는 것이 없어졌다(사용자 결정 12-26). 테이밍의 어려움은 건드리지 않는 이점이다.
+        /// </summary>
+        public static readonly bool RangeGrowsWithRefine = true;
+        // 악기 단계(1~3)마다 부르는 거리(타일). 화면 가운데서 옆 끝까지가 15칸쯤이라, 동료 도움(+1.2)까지 더해도
+        // 범위 원의 양옆이 화면 안에 보이는 13을 끝으로 둔다(위아래는 9칸일 때도 화면을 조금 넘는다).
+        private static readonly double[] RangeByGrade = { Range, 11, 13 };
+
+        /// <summary>그 악기 단계로 불 때 부름이 들리는 거리(타일). 동료 능력은 AbilityRules.HearRange가 더한다.</summary>
+        public static double RangeFor(int grade)
+        {
+            return RangeGrowsWithRefine ? RangeByGrade[Math.Max(1, Math.Min(RangeByGrade.Length, grade)) - 1] : Range;
+        }
+
         /// <summary>늘 이만큼 옮겨 온다. 어디서 불어도 부는 양이 같게 하려는 것이다.</summary>
         public const int Moves = 3;
         /// <summary>불기 시작하고 이만큼은 귀만 기울인다. 연타로는 다가오지 않는다.</summary>

@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class SettingsData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
 
@@ -88,8 +88,11 @@ namespace BrambleSong.Logic
         /// <summary>공연창 배경. 그림이 노트 보기를 방해한다는 사람이 있어 고를 수 있다. 옛 옵션 파일엔 없는 값이라 기본(무대 그림)으로 읽힌다.</summary>
         public StageBackdrop StageBackdrop = StageBackdrop.Picture;
 
-        /// <summary>공연에서 노트를 맞힐 때 "탁" 소리를 낼지. 노래를 들을 때 거슬릴 수 있어 끌 수 있다. 옛 옵션 파일엔 없는 값이라 기본 true로 읽힌다.</summary>
+        /// <summary>버전 2까지 쓰던 "노트 치는 소리" 켜짐/꺼짐. 지금은 NoteHitVolume(0 = 끔)이 대신하고, 옛 파일을 옮길 때만 읽는다.</summary>
         public bool NoteHitSound = true;
+
+        /// <summary>공연에서 노트를 칠 때 나는 소리 크기 0~100. 0이면 꺼짐. 처음 값(NoteHitVolumeDefault)이 노래와 함께 들어 보고 정한 크기다.</summary>
+        public int NoteHitVolume = SettingsRules.NoteHitVolumeDefault;
 
         /// <summary>라비 부르기를 한 번 눌러 켜고 끌지. 꺼져 있으면(기본) 누르고 있는 동안만 분다. 옛 옵션 파일엔 없는 값이라 기본 false로 읽힌다.</summary>
         public bool CallToggle;
@@ -108,6 +111,8 @@ namespace BrambleSong.Logic
         public const int VolumeMin = 0;
         public const int VolumeMax = 100;
         public const int VolumeStep = 10;
+        /// <summary>노트 치는 소리의 처음 크기. 이 값에서 배율이 1이고, 더 크게도 할 수 있게 100보다 낮게 둔다.</summary>
+        public const int NoteHitVolumeDefault = 70;
 
         public const int AudioOffsetMin = -150;
         public const int AudioOffsetMax = 150;
@@ -140,6 +145,7 @@ namespace BrambleSong.Logic
             data.MasterVolume = Clamp(data.MasterVolume, VolumeMin, VolumeMax);
             data.MusicVolume = Clamp(data.MusicVolume, VolumeMin, VolumeMax);
             data.SfxVolume = Clamp(data.SfxVolume, VolumeMin, VolumeMax);
+            data.NoteHitVolume = Clamp(data.NoteHitVolume, VolumeMin, VolumeMax);
             data.AudioOffsetMs = Clamp(data.AudioOffsetMs, AudioOffsetMin, AudioOffsetMax);
             if (data.KeyBindings == null) data.KeyBindings = string.Empty;
         }
@@ -151,6 +157,8 @@ namespace BrambleSong.Logic
             // 버전 1 → 2: 옛 공연 결과창의 잘못된 추천을 따라 끝까지 밀린 소리 지연 보정을 0으로 되돌린다(MistakenOffsetMs).
             // 버전 2부터는 사람이 직접 고른 값이라 끝값이어도 그대로 둔다.
             if (data.Version < 2 && data.AudioOffsetMs <= MistakenOffsetMs) data.AudioOffsetMs = 0;
+            // 버전 2 → 3: 노트 치는 소리가 켜짐/꺼짐에서 크기로 바뀌었다. 꺼 둔 사람은 그대로 꺼져 있게 한다.
+            if (data.Version < 3 && !data.NoteHitSound) data.NoteHitVolume = VolumeMin;
             data.Version = SettingsData.CurrentVersion;
             Sanitize(data);
             return true;
@@ -202,6 +210,12 @@ namespace BrambleSong.Logic
         {
             float v = Clamp(volume, VolumeMin, VolumeMax) / 100f;
             return v * v;
+        }
+
+        /// <summary>노트 치는 소리 크기 칸을 배율로 바꾼다. 처음 값이면 1, 0이면 0(꺼짐), 100이면 약 2배.</summary>
+        public static float NoteHitGain(int volume)
+        {
+            return VolumeToGain(volume) / VolumeToGain(NoteHitVolumeDefault);
         }
 
         /// <summary>수직동기화를 켜면 모니터 주사율을 따르므로 프레임 제한은 쓰이지 않는다 (옵션 칸을 흐리게 한다).</summary>

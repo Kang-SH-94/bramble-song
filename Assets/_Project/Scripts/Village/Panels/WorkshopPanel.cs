@@ -98,11 +98,11 @@ namespace BrambleSong.Village
                     reasons[k] = checks[k] == UpgradeResult.Done || checks[k] == UpgradeResult.NeedsWorkshop ? null : VillageText.UpgradeReason(checks[k], costs[k]);
                     continue;
                 }
-                // 가진 악기: 지금 소리 버전과 키 수, 다음 키 수로 다듬는 값.
+                // 가진 악기: 지금 소리 버전과 부르는 거리, 다음 단계로 다듬는 값.
                 checks[k] = UpgradeResult.AlreadyOwned;
                 if (!BuildingRules.RefineOpen)
                 {
-                    // 키를 늘리는 다듬기가 닫혀 있으면 소리만 고르는 칸이다.
+                    // 다듬기가 닫혀 있으면 소리만 고르는 칸이다.
                     descs[k] = VersionName(currentVersion[k]);
                     gradeChecks[k] = UpgradeResult.MaxLevel;
                     costs[k].Set(null, save);
@@ -110,7 +110,7 @@ namespace BrambleSong.Village
                     continue;
                 }
                 int grade = save.InstrumentGradeOf(inst);
-                descs[k] = VillageText.Format("village.workshop.grade", "{0} · 키 {1}개", VersionName(currentVersion[k]), BuildingRules.KeyCountFor(grade));
+                descs[k] = VillageText.Format("village.workshop.grade", "{0} · 부르는 거리 {1}칸", VersionName(currentVersion[k]), CallRules.RangeFor(grade));
                 gradeChecks[k] = BuildingRules.CheckInstrumentGrade(save, inst);
                 if (gradeChecks[k] == UpgradeResult.MaxLevel)
                 {
@@ -120,8 +120,8 @@ namespace BrambleSong.Village
                 }
                 int next = grade + 1;
                 costs[k].Set(BuildingRules.InstrumentGradeCost(inst, next), save);
-                string nextText = VillageText.Format("village.workshop.keys_next", "다음: 키 {0}개 (목동 Lv{1})",
-                    BuildingRules.KeyCountFor(next), ShepherdLevelRules.LevelForGrade(next));
+                string nextText = VillageText.Format("village.workshop.range_next", "다음: 부르는 거리 {0}칸 (목동 Lv{1})",
+                    CallRules.RangeFor(next), ShepherdLevelRules.LevelForGrade(next));
                 reasons[k] = gradeChecks[k] == UpgradeResult.Done || gradeChecks[k] == UpgradeResult.NeedsWorkshop || gradeChecks[k] == UpgradeResult.NeedsLevel
                     ? nextText : VillageText.UpgradeReason(gradeChecks[k], costs[k]);
             }
@@ -314,8 +314,8 @@ namespace BrambleSong.Village
             if (BuildingRules.RefineInstrument(Ctx.Save, inst) != UpgradeResult.Done) return;
             AudioService.PlaySfx(SoundKeys.Craft);
             int grade = Ctx.Save.InstrumentGradeOf(inst);
-            Ctx.Toast(VillageText.Format("village.toast.keys_up", "{0}을(를) 다듬었어요! 이제 테이밍할 때 키 {1}개로 불어요",
-                VillageText.InstrumentName(inst), BuildingRules.KeyCountFor(grade)));
+            Ctx.Toast(VillageText.Format("village.toast.range_up", "{0}을(를) 다듬었어요! 이제 {1}칸 떨어진 라비도 부를 수 있어요",
+                VillageText.InstrumentName(inst), CallRules.RangeFor(grade)));
             stamp = int.MinValue;
             Ctx.Commit();
         }

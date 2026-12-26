@@ -166,15 +166,16 @@ namespace BrambleSong.Tests
                     var layout = HabitatLayout.Generate(spec);
                     var field = new CallField(spec, layout);
                     var random = new SeededRandom(11 + zone);
+                    double far = AbilityRules.HearRange(CallRules.RangeFor(BuildingRules.MaxInstrumentGrade), true); // 다 다듬은 악기 + 동료 도움
                     for (int i = 0; i < spec.Spots.Length; i++)
-                        for (int k = 0; k < 6; k++)
+                        for (int k = 0; k < 12; k++)
                         {
-                            float x = spec.SpotShow[i].X + 0.5f + (float)(random.NextDouble() * 16 - 8), y = spec.SpotShow[i].Y + 0.5f + (float)(random.NextDouble() * 16 - 8);
+                            float x = spec.SpotShow[i].X + 0.5f + (float)((random.NextDouble() * 2 - 1) * far), y = spec.SpotShow[i].Y + 0.5f + (float)((random.NextDouble() * 2 - 1) * far);
                             int cx = (int)Math.Floor(x), cy = (int)Math.Floor(y);
                             if (!spec.Map.Walkable(cx, cy) || layout.IsBlocked(cx, cy)) continue;
                             float sx = spec.SpotShow[i].X + 0.5f, sy = spec.SpotShow[i].Y + 0.3f;
                             float d = CallField.Distance(sx, sy, x, y);
-                            if (d > CallRules.Range || d < 1.5f) continue;
+                            if (d > far || d < 1.5f) continue;
                             var r = CallRoutePlanner.Plan(field, spec.Spots[i], sx, sy, i, x, y);
                             routes++;
                             if (r == null) { failed++; continue; }

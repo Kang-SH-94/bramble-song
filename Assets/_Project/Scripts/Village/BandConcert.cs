@@ -71,6 +71,8 @@ namespace BrambleSong.Village
         // 편곡 음 번호마다 맞혀서 울린 긴 음 손잡이(−1 없음). 일찍 뗀 홀드를 줄일 때 쓴다.
         // 예전 Dictionary는 맞힐 때마다 커지며 공연 중에 메모리를 새로 썼다. 공연 시작 때 편곡 음 수만큼 한 번 잡는다.
         private int[] holdHandles = new int[0];
+        // 긴 노트를 누르는 동안 타격음을 굴리는 때(완성곡만. 조합식 곡은 긴 음 자체가 울린다).
+        private readonly BandHoldRoll holdRoll = new BandHoldRoll();
         private readonly List<BandCombo> newCombos = new List<BandCombo>();
         private VillageContext ctx;
         private BandSongId songId;
@@ -290,6 +292,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
             Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
+            holdRoll.Reset();
             KeyCount = BandChart.KeyCount(difficulty, keyPick);
             timingLog.Clear();
             // 누름·놓침 기록이 공연 중에 커지며 메모리를 새로 쓰지 않게 노트 수에 맞춰 미리 잡는다(누름 + 놓침 + 헛누름 여유).
@@ -573,10 +576,7 @@ namespace BrambleSong.Village
                 {
                     lastTapStep = n.Step;
                     double at = startClock + n.Step * stepSec;
-                    double when = BandHitSound.When(at, soundNow + 0.005);
-                    double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
-                    string key = BandHitSound.TapKey(Session.LastJudge, BrambleSong.Settings.GameSettings.NoteHitSound); // 옵션에서 껐으면 null
-                    if (key != null) AudioService.ScheduleSfx(key, dsp, hitTapVolume);
+                    PlayNoteHit(n.Step, at, soundNow, Session.LastJudge, 1f);
                 }
                 int p = score.StemIndex((int)n.Part);
                 if (!stemDucked[p] || practiceFaded) continue;
@@ -584,6 +584,32 @@ namespace BrambleSong.Village
                 AudioService.SetBandStemVolume(p, stemVolume);
             }
             hits.Clear();
+            RollHolds(soundNow);
+        }
+
+        /// <summary>노래에 맞춘 타격음(BandHitVoice)을 at(소리 시계)에 울린다. 이미 지났으면 바로. 옵션에서 껐으면 내지 않는다.</summary>
+        private void PlayNoteHit(double step, double at, double soundNow, BandJudge judge, float level)
+        {
+            float optionGain = BrambleSong.Settings.GameSettings.NoteHitGain;
+            if (optionGain <= 0) return;
+            float volume;
+            string key = BandHitVoice.KeyAt(songId, step, judge, out volume);
+            double when = BandHitSound.When(at, soundNow + 0.005);
+            double dsp = when > soundNow + 0.005 ? CalmSound.ToDsp(when) : AudioSettings.dspTime + 0.005;
+            AudioService.ScheduleNoteHit(key, dsp, volume * level * hitTapVolume * optionGain);
+        }
+
+        /// <summary>긴 노트를 누르는 동안 그 노트의 타격음을 잘게 굴리고, 끝까지 누르면 노트가 끝나는 박에 마무리 소리를 낸다.</summary>
+        private void RollHolds(double soundNow)
+        {
+            for (int lane = 0; lane < KeyCount && lane < LaneDown.Length; lane++)
+            {
+                int note;
+                double at;
+                float level;
+                while (holdRoll.Next(Session, lane, soundNow - startClock, out note, out at, out level))
+                    PlayNoteHit(Session.Notes[note].Step, startClock + at, soundNow, BandJudge.Perfect, level);
+            }
         }
 
         /// <summary>놓침 소리: 놓친 것을 안 순간(판정 폭이 지난 때) 바로 작게 낸다. 박 자리를 이미 지났으므로 기다리지 않는다.</summary>

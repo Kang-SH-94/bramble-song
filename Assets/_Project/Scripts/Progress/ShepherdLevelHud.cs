@@ -264,10 +264,10 @@ namespace BrambleSong
                 case LevelUnlock.Spring: return HintText.HabitatName(HabitatId.Spring);
                 case LevelUnlock.CompanionSlot2: return Hud.Text("level.unlock.slot2", "동료 칸 2");
                 case LevelUnlock.Swamp: return HintText.HabitatName(HabitatId.Swamp);
-                case LevelUnlock.Grade2: return Hud.Text("level.unlock.grade2", "악기 2단계(6키)");
+                case LevelUnlock.Grade2: return Hud.Text("level.unlock.grade2", "악기 다듬기 2단계");
                 case LevelUnlock.Cave: return HintText.HabitatName(HabitatId.Cave);
                 case LevelUnlock.CompanionSlot3: return Hud.Text("level.unlock.slot3", "동료 칸 3");
-                case LevelUnlock.Grade3: return Hud.Text("level.unlock.grade3", "악기 3단계(8키)");
+                case LevelUnlock.Grade3: return Hud.Text("level.unlock.grade3", "악기 다듬기 3단계");
                 default: return "";
             }
         }

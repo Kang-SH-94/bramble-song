@@ -133,21 +133,29 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void RefiningTakesNothingWhileItGivesNothing()
+        public void RefiningMakesTheCallReachFartherButKeepsFourKeys()
         {
-            // 키 수가 악기를 따르지 않으면 다듬기는 아무 이점이 없다. 재료를 받지도, 레벨 창에 적지도 않는다.
-            Assume.That(TamingStarRules.KeysFollowInstrument, Is.False);
+            // 테이밍을 4키로 고정한 뒤 다듬기는 값만 받고 주는 것이 없었다. 지금은 단계마다 부르는 거리가 늘어야 한다(사용자 결정 12-26).
+            Assert.AreEqual(CallRules.Range, CallRules.RangeFor(1), "다듬지 않은 악기는 그대로");
+            for (int g = 2; g <= BuildingRules.MaxInstrumentGrade; g++) Assert.GreaterOrEqual(CallRules.RangeFor(g), CallRules.RangeFor(g - 1) + 2, g + "단계: 늘어난 것이 눈에 보여야 한다");
+            double widest = AbilityRules.HearRange(CallRules.RangeFor(BuildingRules.MaxInstrumentGrade), true);
+            Assert.Less(widest, 14.5, "범위 원의 양옆이 화면(가운데서 15칸쯤) 안에 보여야 한다");
             var save = new SaveData { ShepherdVersion = 1, Coins = 999, ShepherdExp = ShepherdLevelRules.TotalFor(ShepherdLevelRules.MaxLevel) };
             save.SetLevel(BuildingId.Workshop, 3);
             for (int i = 0; i < CraftMaterials.Count; i++) save.AddMaterial((CraftMaterial)i, 99);
             foreach (RanchPart p in Enum.GetValues(typeof(RanchPart))) RanchWorkRules.AddPart(save, p, 99);
-            Assert.AreNotEqual(UpgradeResult.Done, BuildingRules.RefineInstrument(save, Instrument.Flute));
-            Assert.AreEqual(999, save.Coins);
-            Assert.AreEqual(1, save.InstrumentGradeOf(Instrument.Flute));
+            for (int g = 2; g <= BuildingRules.MaxInstrumentGrade; g++)
+            {
+                Assert.AreEqual(UpgradeResult.Done, BuildingRules.RefineInstrument(save, Instrument.Flute));
+                Assert.AreEqual(g, save.InstrumentGradeOf(Instrument.Flute));
+                Assert.AreEqual(4, TamingStarRules.KeysFor(6, BuildingRules.KeyCountFor(g)), "테이밍은 그대로 4키");
+            }
+            Assert.Less(save.Coins, 999);
+            Assert.AreEqual(1, save.InstrumentGradeOf(Instrument.Harp), "다른 악기는 따로 다듬는다");
             var list = new List<LevelUnlock>();
             ShepherdLevelRules.UnlocksBetween(0, ShepherdLevelRules.MaxLevel, list);
-            CollectionAssert.DoesNotContain(list, LevelUnlock.Grade2);
-            CollectionAssert.DoesNotContain(list, LevelUnlock.Grade3);
+            CollectionAssert.Contains(list, LevelUnlock.Grade2);
+            CollectionAssert.Contains(list, LevelUnlock.Grade3);
         }
 
         [Test]

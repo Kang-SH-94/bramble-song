@@ -64,7 +64,7 @@ options.volume.music	배경음	Music	BGM	音乐
 options.volume.sfx	효과음	Sound Effects	効果音	音效
 options.volume.value	{0}%	{0}%	{0}%	{0}%
 options.note_hit	노트 치는 소리	Note Hit Sound	ノーツを叩く音	音符击打音
-options.note_hit.note	공연에서 노트를 맞힐 때 나는 "탁" 소리예요. 끄면 노래만 들려요	The tap when you hit a note in a concert. Off lets you hear only the song	公演でノーツを叩いたときの音です。オフにすると曲だけが聞こえます	演出中击中音符时的敲击声。关闭后只听到歌曲
+options.note_hit.note	공연에서 노트를 칠 때 나는 소리의 크기예요. 끝까지 줄이면 꺼지고 노래만 들려요	How loud notes sound when you hit them. Turn it all the way down to hear only the song	公演でノーツを叩いたときの音の大きさです。一番下まで下げると消えて、曲だけが聞こえます	演出中击中音符时的音量。调到最低就会关闭，只听到歌曲
 options.audio_offset	소리 지연 보정	Audio Offset	音ズレ補正	音频延迟校准
 options.audio_offset.value	{0} ms	{0} ms	{0} ms	{0} ms
 options.audio_offset.zero	0으로 되돌리기	Reset to 0	0に戻す	归零
@@ -209,14 +209,14 @@ village.stat.speed	빠르기	SPD	素早さ	速度
 village.workshop.flute	처음부터 가지고 있어요	Owned from the start	最初から持っています	一开始就有
 village.workshop.craft	만들기	Craft	作る	制作
 village.workshop.upgrade	다듬기	Upgrade	仕上げる	改造
-village.workshop.grade	{0} · 키 {1}개	{0} · {1} keys	{0} · {1}キー	{0} · {1}键
+village.workshop.grade	{0} · 부르는 거리 {1}칸	{0} · call reach {1} tiles	{0} · 呼ぶ距離 {1}マス	{0} · 呼唤距离{1}格
 village.workshop.grade_max	가장 높은 등급이에요	Highest grade	最高の等級です	已是最高等级
 village.workshop.needs_level	공방 {0}레벨에서 만들어요	Made at workshop Lv {0}	工房レベル{0}で作れます	工坊{0}级可制作
 village.workshop.version	소리	Sound	音	音色
 village.workshop.version_next	공방 {0}레벨: {1}	Workshop Lv{0}: {1}	工房Lv{0}: {1}	工坊{0}级：{1}
-village.workshop.keys_next	다음: 키 {0}개 (목동 Lv{1})	Next: {0} keys (herder Lv{1})	次: {0}キー (牧人 Lv{1})	下一级：{0}键（牧人 Lv{1}）
+village.workshop.range_next	다음: 부르는 거리 {0}칸 (목동 Lv{1})	Next: call reach {0} tiles (herder Lv{1})	次: 呼ぶ距離 {0}マス (牧人 Lv{1})	下一级：呼唤距离{0}格（牧人 Lv{1}）
 village.toast.version	{0} 소리를 {1}(으)로 바꿨어요	Switched the {0} to {1} sound	{0}の音を{1}にしました	已将{0}音色换成{1}
-village.toast.keys_up	{0}을(를) 다듬었어요! 이제 테이밍할 때 키 {1}개로 불어요	Upgraded the {0}! You now tame with {1} keys	{0}を仕上げました! これからは{1}キーでテイミングします	已改造{0}！现在驯服时可用{1}个键
+village.toast.range_up	{0}을(를) 다듬었어요! 이제 {1}칸 떨어진 라비도 부를 수 있어요	Upgraded the {0}! You can now call Labi {1} tiles away	{0}を仕上げました! これからは{1}マス離れたラビも呼べます	已改造{0}！现在可以呼唤{1}格外的拉比
 instrument.grade.1	나무 악기	Wooden	木の楽器	木制乐器
 instrument.grade.2	전자 악기	Electric	電子楽器	电子乐器
 instrument.grade.3	신시사이저	Synthesizer	シンセサイザー	合成器
@@ -357,8 +357,8 @@ level.unlock.drum	북 만들기	Make a drum	太鼓を作れる	可以制作鼓
 level.unlock.harp	하프 만들기	Make a harp	ハープを作れる	可以制作竖琴
 level.unlock.slot2	동료 칸 2	Companion slot 2	仲間枠 2	伙伴栏 2
 level.unlock.slot3	동료 칸 3	Companion slot 3	仲間枠 3	伙伴栏 3
-level.unlock.grade2	악기 2단계(6키)	Instrument tier 2 (6 keys)	楽器2段階（6キー）	乐器2阶（6键）
-level.unlock.grade3	악기 3단계(8키)	Instrument tier 3 (8 keys)	楽器3段階（8キー）	乐器3阶（8键）
+level.unlock.grade2	악기 다듬기 2단계	Instrument upgrade 2	楽器の仕上げ2段階	乐器改造2阶
+level.unlock.grade3	악기 다듬기 3단계	Instrument upgrade 3	楽器の仕上げ3段階	乐器改造3阶
 level.window.title	목동 레벨	Herder Level	牧人レベル	牧人等级
 level.window.close	닫기	Close	閉じる	关闭
 level.window.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
@@ -1487,7 +1487,7 @@ event.herd.lured_coins	무리가 다가와 가락에 맞춰 몸을 흔들어요.
 event.herd.straggler	{0} 한 마리가 덤불에 숨었어요! 좋아하는 악기로 불러내요	One {0} hid in a bush! Call it out with its favorite instrument.	{0}が一匹茂みに隠れた！好きな楽器で呼び出そう	一只{0}躲进了灌木！用它喜欢的乐器叫出来
 event.herd.hint	무리가 한쪽 덤불을 바라봐요. 흔들리는 덤불에 라비가 숨어 있어요!	The herd stares at a bush. A Labi is hiding in the one that's shaking!	群れが茂みを見つめています。揺れている茂みにラビが隠れている！	兽群盯着一片灌木。摇动的灌木里藏着拉比！
 tutorial.once.companion	새 동료: {1}\n능력: {2}\n@- 동료는 서식지에 함께 다녀요\n라비마다 돕는 능력이 달라요. 숨은 덤불 찾기, 막힌 길 열기, 재료 더 줍기 같은 것이에요.\n@Cheer 응원 연주\n사나운 라비가 덤비면 동료가 대신 싸워요. 누르면 동료가 힘을 내요.	New companion: {1}\nAbility: {2}\n@- Companions travel with you\nEach Labi helps differently: finding hidden bushes, opening blocked paths, gathering more and so on.\n@Cheer Cheer song\nIf a fierce Labi attacks, your companion fights. Press this to power them up.	新しい仲間：{1}\n能力：{2}\n@- 仲間は生息地に一緒に行く\nラビごとに助ける能力が違います。隠れた茂み探し、ふさがれた道を開く、材料を多く拾うなどです。\n@Cheer 応援演奏\n荒ぶるラビが襲ってきたら仲間が代わりに戦います。押すと仲間が力を出します。	新同伴：{1}\n能力：{2}\n@- 同伴会和你一起去栖息地\n每只拉比的帮助能力不同，比如找到藏起来的灌木、打开被挡住的路、多捡材料等。\n@Cheer 助威演奏\n凶猛的拉比来袭时，同伴会替你战斗。按下它同伴会更有力。
-tutorial.once.b_workshop	악기 공방에서는 악기와 악보를 만들어요.\n@- 악기 탭: 만들기\n새 악기를 만들어요(하프는 공방 1레벨, 북은 2레벨). 라비마다 좋아하는 악기가 달라요.\n@- 소리 고르기\n공방 레벨이 오르면 전자 악기(2레벨)·신시사이저(3레벨) 소리가 열려요. 언제든 바꿀 수 있어요.	The instrument workshop makes instruments and scores.\n@- Instruments tab: craft\nCraft new instruments (harp at workshop Lv 1, drum at Lv 2). Each Labi has a favorite instrument.\n@- Choose a sound\nWorkshop upgrades unlock electric (Lv 2) and synth (Lv 3) sounds. Switch anytime.	楽器工房では楽器と楽譜を作ります。\n@- 楽器タブ：作る\n新しい楽器を作ります（ハープは工房Lv1、太鼓はLv2）。ラビによって好きな楽器が違います。\n@- 音を選ぶ\n工房レベルが上がると電子楽器（Lv2）・シンセ（Lv3）の音が開きます。いつでも替えられます。	乐器工坊可以制作乐器和乐谱。\n@- 乐器页：制作\n制作新乐器（竖琴需要工坊1级，鼓需要2级）。每只拉比喜欢的乐器都不同。\n@- 选择音色\n工坊升级会解锁电子乐器（2级）和合成器（3级）音色，随时可以切换。
+tutorial.once.b_workshop	악기 공방에서는 악기와 악보를 만들어요.\n@- 악기 탭: 만들기와 다듬기\n새 악기를 만들어요(하프는 공방 1레벨, 북은 2레벨). 가진 악기를 다듬으면 더 멀리 있는 라비도 부를 수 있어요.\n@- 소리 고르기\n공방 레벨이 오르면 전자 악기(2레벨)·신시사이저(3레벨) 소리가 열려요. 언제든 바꿀 수 있어요.	The instrument workshop makes instruments and scores.\n@- Instruments tab: craft and upgrade\nCraft new instruments (harp at workshop Lv 1, drum at Lv 2). Upgrade yours to call Labi from farther away.\n@- Choose a sound\nWorkshop upgrades unlock electric (Lv 2) and synth (Lv 3) sounds. Switch anytime.	楽器工房では楽器と楽譜を作ります。\n@- 楽器タブ：作る・仕上げる\n新しい楽器を作ります（ハープは工房Lv1、太鼓はLv2）。持っている楽器を仕上げると、もっと遠くのラビも呼べます。\n@- 音を選ぶ\n工房レベルが上がると電子楽器（Lv2）・シンセ（Lv3）の音が開きます。いつでも替えられます。	乐器工坊可以制作乐器和乐谱。\n@- 乐器页：制作和改造\n制作新乐器（竖琴需要工坊1级，鼓需要2级）。改造已有的乐器，就能呼唤更远的拉比。\n@- 选择音色\n工坊升级会解锁电子乐器（2级）和合成器（3级）音色，随时可以切换。
 tutorial.once.b_ranch	친해진 라비는 목장에서 살아요.\n@- 동료로\n서식지에 함께 데려갈 라비를 골라요.\n@- 먹이\n하루 한 번 주면 다음 아침에 재료를 하나 더 만들어요. 밝은 버튼은 그 라비가 좋아하는 먹이라 둘 더 만들어요.	Labi you befriend live on the ranch.\n@- Companion\nPick which Labi come with you into the wild.\n@- Feed\nFeed once a day: the Labi makes one extra material next morning. A bright button is its favorite food: two extra.	仲良くなったラビは牧場で暮らします。\n@- 仲間にする\n生息地に連れて行くラビを選びます。\n@- エサ\n一日一回あげると、次の朝に材料を一つ多く作ります。明るいボタンはそのラビの好物で、二つ多く作ります。	交上朋友的拉比住在牧场。\n@- 设为同伴\n选择要带去栖息地的拉比。\n@- 喂食\n每天喂一次，第二天早上会多做一份材料。亮起的按钮是它最爱的食物，会多做两份。
 tutorial.once.b_nursery	부화장에서는 라비 알을 얻어요.\n@- 같은 종 두 마리 + 멜\n목장의 같은 종 두 마리를 고르고 멜을 내면 알이 생겨요.\n@- 다음 날 아침에 깨요\n새끼는 목장에서 살아요. 재료로 부화장 레벨을 올릴 수 있어요.	The nursery gives you Labi eggs.\n@- Two of a kind + Mel\nPick two ranch Labi of the same kind and pay Mel to get an egg.\n@- Hatches next morning\nThe baby lives on the ranch. Upgrade the nursery with materials.	孵化場ではラビの卵が手に入ります。\n@- 同じ種類二匹＋メル\n牧場の同じ種類のラビを二匹選んでメルを払うと卵ができます。\n@- 次の朝にかえる\n子どもは牧場で暮らします。材料で孵化場のレベルを上げられます。	在孵化场可以得到拉比蛋。\n@- 同种两只＋梅尔\n选两只牧场里同种的拉比并支付梅尔，就会得到蛋。\n@- 第二天早上孵化\n幼崽住在牧场。可用材料升级孵化场。
 tutorial.once.b_stage	무대에서는 목장 라비들과 공연을 열어요.\n@- 라비를 무대에 세워요\n무대 자리를 누르면 라비를 고를 수 있어요. 세운 라비의 파트가 내가 칠 노트가 돼요.\n@Rhythm 박에 맞춰 눌러요\n곡을 고르고 시작하면 노트가 내려와요. 공방에서 만든 악보 곡도 칠 수 있어요.	On stage, you hold concerts with your ranch Labi.\n@- Put Labi on stage\nClick a stage seat to pick a Labi. Their parts become the notes you play.\n@Rhythm Press on the beat\nPick a song and start; notes fall down. You can play your workshop scores too.	ステージでは牧場のラビたちと公演をします。\n@- ラビをステージに立たせる\nステージの席を押すとラビを選べます。立たせたラビのパートが、自分がたたくノートになります。\n@Rhythm 拍に合わせて押す\n曲を選んで始めるとノートが降りてきます。工房で作った楽譜の曲も演奏できます。	在舞台上和牧场的拉比们一起演出。\n@- 让拉比上台\n点击舞台座位就能选择拉比，上台拉比的声部会变成你要按的音符。\n@Rhythm 合着节拍按键\n选好曲子开始后音符会落下。工坊做的乐谱曲也能演奏。

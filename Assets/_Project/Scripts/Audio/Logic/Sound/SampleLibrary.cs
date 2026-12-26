@@ -45,13 +45,27 @@ namespace BrambleSong.Logic.Sound
             return calls.TryGetValue(species, out data) ? data : null;
         }
 
+        /// <summary>공연 타격음 녹음 폴더(SoundSamples/hits). 파일 이름 = 북 이름(kick, snare). 이미 다듬은 한 번 치는 소리다.</summary>
+        public const string HitFolder = "hits";
+
+        // 북 이름 → 녹음. calls처럼 읽기 전용 표이고, 게임에는 만들어진 소리 파일만 들어가므로 Pack에는 넣지 않는다.
+        [NoAutoStaticsCleanup]
+        private static readonly Dictionary<string, float[]> hits = new Dictionary<string, float[]>();
+
+        /// <summary>그 북의 녹음. 없으면 null(부른 쪽이 코드 소리로 대신 낸다).</summary>
+        public static float[] HitOf(string name)
+        {
+            float[] data;
+            return hits.TryGetValue(name, out data) ? data : null;
+        }
+
         public static bool Has(Voice voice)
         {
             List<Take> list;
             return takes.TryGetValue(voice, out list) && list.Count > 0;
         }
 
-        public static void Clear() { takes.Clear(); calls.Clear(); }
+        public static void Clear() { takes.Clear(); calls.Clear(); hits.Clear(); }
 
         /// <summary>root(저장소의 SoundSamples) 아래 악기 폴더를 모두 읽는다. 없는 폴더는 건너뛴다. 읽은 음 수를 돌려준다.</summary>
         public static int LoadFolder(string root)
@@ -70,13 +84,21 @@ namespace BrambleSong.Logic.Sound
                     count++;
                 }
             }
-            string callDir = Path.Combine(root, CallFolder);
-            if (Directory.Exists(callDir))
-                foreach (var file in Directory.GetFiles(callDir, "*.pcm"))
-                {
-                    calls[Path.GetFileNameWithoutExtension(file)] = Decode(File.ReadAllBytes(file));
-                    count++;
-                }
+            count += LoadNamed(Path.Combine(root, CallFolder), calls);
+            count += LoadNamed(Path.Combine(root, HitFolder), hits);
+            return count;
+        }
+
+        /// <summary>파일 이름으로 찾는 녹음 폴더 하나를 표에 읽는다. 읽은 수를 돌려준다.</summary>
+        private static int LoadNamed(string dir, Dictionary<string, float[]> table)
+        {
+            if (!Directory.Exists(dir)) return 0;
+            int count = 0;
+            foreach (var file in Directory.GetFiles(dir, "*.pcm"))
+            {
+                table[Path.GetFileNameWithoutExtension(file)] = Decode(File.ReadAllBytes(file));
+                count++;
+            }
             return count;
         }
 
