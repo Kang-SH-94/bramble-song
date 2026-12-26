@@ -76,6 +76,11 @@ namespace BrambleSong
         public static readonly Color GenderMale = new Color32(79, 127, 168, 255), GenderFemale = new Color32(194, 96, 124, 255); // 암수 표: 색에 더해 늘 기호(♂♀)를 같이 적는다
         public static readonly Color WallBoard = new Color32(116, 74, 49, 255), WallShine = new Color32(134, 90, 61, 255);
         public static readonly Color MeadowDusk = new Color32(120, 142, 92, 255); // 목장 그림을 읽는 첫 프레임에 까는 풀색
+        // 의뢰 게시판: 코르크판, 쪽지 종이, 사진 뒤 풀색, 빨간 핀
+        public static readonly Color Cork = new Color32(172, 132, 84, 255), CorkLight = new Color32(192, 154, 104, 255), CorkDark = new Color32(146, 108, 66, 255);
+        public static readonly Color PaperNote = new Color32(250, 241, 218, 255), PhotoMeadow = new Color32(188, 210, 160, 255);
+        public static readonly Color PinEdge = new Color32(92, 26, 16, 255), PinShine = new Color32(255, 176, 150, 255);
+        public static readonly Color GladeDusk = new Color32(92, 78, 58, 255);    // 숲 그림을 읽는 첫 프레임에 까는 색
         public static readonly Color StripFill = new Color32(240, 226, 196, 244);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
         public static readonly Color StageBack = new Color32(30, 24, 34, 255);

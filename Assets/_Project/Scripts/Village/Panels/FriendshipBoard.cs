@@ -130,7 +130,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>하트 아홉 칸. 셋마다 선물 상자를 끼워 어디서 선물을 받는지 보이게 한다. pop 번째 하트는 커졌다 자리 잡는다.</summary>
-        private static float Hearts(float x, float y, int have, int pop, float t)
+        internal static float Hearts(float x, float y, int have, int pop, float t)
         {
             float s = VillageGui.S;
             for (int i = 0; i < FriendshipRules.MaxHearts; i++)
