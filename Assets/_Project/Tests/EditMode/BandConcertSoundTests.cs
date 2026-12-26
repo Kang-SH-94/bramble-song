@@ -16,7 +16,8 @@ namespace BrambleSong.Tests
             Assert.IsNull(BandHitSound.TapKey(BandJudge.Good, false), "옵션을 끄면 맞힘 소리가 안 난다");
             Assert.AreEqual(SoundKeys.BandHitPerfect, BandHitSound.TapKey(BandJudge.Perfect, true));
             Assert.AreEqual(SoundKeys.BandHit, BandHitSound.TapKey(BandJudge.Good, true));
-            Assert.IsTrue(new SettingsData().NoteHitSound, "처음에는 켜져 있다");
+            Assert.AreEqual(1f, SettingsRules.NoteHitGain(new SettingsData().NoteHitVolume), 1e-6f, "처음에는 정한 크기로 켜져 있다");
+            Assert.AreEqual(0f, SettingsRules.NoteHitGain(SettingsRules.VolumeMin), "끝까지 줄이면 소리가 안 난다");
         }
 
         /// <summary>

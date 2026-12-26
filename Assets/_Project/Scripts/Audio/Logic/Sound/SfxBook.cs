@@ -100,6 +100,17 @@ namespace BrambleSong.Logic.Sound
                 Fx.Noise(b, 0, 0.015, 3200, 2600, 1.2, 0.35f, 0.0005, 54);
                 Fx.Noise(b, 0.01, 0.09, 9000, 7000, 2.5, 0.22f, 0.004, 55); // 아주 작은 "찰랑" 반짝임
             }, 0.15, 0.1f, 0.48f);
+            // 노래에 맞춘 타격음(BandHitVoice). 크기는 사용자가 노래와 함께 들어 보고 고른 값이다.
+            yield return DrumHit(SoundKeys.BandHitKick, "kick", 0.309f, b =>
+            {
+                Fx.Tone(b, 0, 0.18, 120, 50, 1f, 18);
+                Fx.Noise(b, 0, 0.01, 2500, 1500, 1, 0.2f, 0.0005, 57);
+            });
+            yield return DrumHit(SoundKeys.BandHitSnare, "snare", 0.228f, b =>
+            {
+                Fx.Tone(b, 0, 0.1, 210, 170, 0.6f, 30);
+                Fx.Noise(b, 0, 0.12, 3000, 2200, 1, 0.7f, 0.001, 58);
+            });
             // 공연 놓침 소리: 놓쳤는데 아무 소리가 없어 이상하다는 소감. 음 높이가 흐린 낮은 "툭"이라 화음과 안 부딪히고, 작게 낸다.
             yield return Custom(SoundKeys.BandMiss, b =>
             {
@@ -280,6 +291,24 @@ namespace BrambleSong.Logic.Sound
                     var b = Fx.Buffer(seconds + 0.6);
                     draw(b);
                     return Fx.Finish(b, reverb, peak);
+                },
+            };
+        }
+
+        /// <summary>북 녹음(SoundSamples/hits)으로 만드는 타격음. 녹음이 없으면(자동 검사 등) draw로 대신 그린다.</summary>
+        private static SoundEntry DrumHit(string key, string sample, float peak, Action<float[]> draw)
+        {
+            return new SoundEntry
+            {
+                Key = key,
+                Category = SoundCategory.Sfx,
+                Render = () =>
+                {
+                    var take = SampleLibrary.HitOf(sample);
+                    if (take != null) return Fx.Finish((float[])take.Clone(), 0f, peak);
+                    var b = Fx.Buffer(0.45);
+                    draw(b);
+                    return Fx.Finish(b, 0f, peak);
                 },
             };
         }

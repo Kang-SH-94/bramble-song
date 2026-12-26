@@ -522,6 +522,27 @@ namespace BrambleSong.Audio
             if (s != null) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume) * s.sfxGain);
         }
 
+        /// <summary>
+        /// 공연 타격음을 dspTime에 예약한다. volume은 옵션 "노트 치는 소리" 크기까지 곱한 값이라 1보다 클 수 있다(효과음 음량을 곱한 뒤에만 1로 자른다).
+        /// </summary>
+        public static void ScheduleNoteHit(string key, double dspTime, float volume)
+        {
+            var s = Get();
+            if (s != null && volume > 0) s.ScheduleOneShot(key, dspTime, Mathf.Clamp01(volume * s.sfxGain));
+        }
+
+        /// <summary>옵션에서 타격음 크기를 바꿀 때 그 크기로 한 번 들려준다(메뉴는 일시정지 중이라 예약 대신 메뉴 효과음 자리로 바로 낸다).</summary>
+        public static void PlayNoteHitSample(float volume)
+        {
+            var s = Get();
+            var clip = s != null ? s.Clip(SoundKeys.BandHit) : null;
+            if (clip == null || volume <= 0) return;
+            var src = s.sfx[s.nextSfx];
+            s.nextSfx = (s.nextSfx + 1) % s.sfx.Length;
+            src.pitch = 1f;
+            src.PlayOneShot(clip, Mathf.Clamp01(volume * s.sfxGain));
+        }
+
         /// <summary>효과음을 dspTime에 음 높이(pitch 배율, 1 = 그대로)를 바꿔 예약한다. 달래기 몸짓 울음처럼 한 소리를 여러 높이로 쓸 때.</summary>
         public static void ScheduleSfxPitched(string key, double dspTime, float volume, float pitch)
         {
