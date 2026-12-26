@@ -23,7 +23,7 @@ namespace BrambleSong.Logic
     {
         /// <summary>기능 스위치(작업 규칙 9번). 끄면 고르는 단추가 사라지고 모든 곡을 끝까지 친다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
-        public static readonly bool Enabled = true;
+        public static readonly bool Enabled = false; // 끝맺음 소리를 확인받는 동안 꺼 둔다. 확인되면 true
 
         private struct Cut
         {
@@ -58,8 +58,15 @@ namespace BrambleSong.Logic
         public static bool TryGet(BandSongId id, out BandShortCut cut)
         {
             cut = new BandShortCut();
+            return Enabled && Find(id, out cut);
+        }
+
+        /// <summary>스위치와 상관없이 표에 적힌 끝 자리. 게임은 TryGet을 쓰고, 이것은 꺼 둔 동안에도 표를 검사하는 테스트가 쓴다.</summary>
+        public static bool Find(BandSongId id, out BandShortCut cut)
+        {
+            cut = new BandShortCut();
             Cut c;
-            if (!Enabled || !Cuts.TryGetValue(id, out c)) return false;
+            if (!Cuts.TryGetValue(id, out c)) return false;
             var score = BandScoreBook.Get(id);
             if (score == null || !score.IsRecording) return false;
             cut.EndSeconds = BandPractice.BeatTime(BandSongBook.Get(id), score, c.Bar * 4 + c.Beat);

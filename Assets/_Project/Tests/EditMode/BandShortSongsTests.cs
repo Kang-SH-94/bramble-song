@@ -36,7 +36,7 @@ namespace BrambleSong.Tests
             {
                 double whole = BandShortSongs.SecondsOf(id, false);
                 BandShortCut cut;
-                if (!BandShortSongs.TryGet(id, out cut))
+                if (!BandShortSongs.Find(id, out cut))
                 {
                     Assert.Less(whole, 100, id + ": 긴 곡인데 짧은 버전이 없다. BandShortSongs 표에 넣는다");
                     continue;
@@ -55,7 +55,7 @@ namespace BrambleSong.Tests
             {
                 BandShortCut cut;
                 SongLyrics lyrics;
-                if (!BandShortSongs.TryGet(id, out cut) || !songs.TryGetValue(BandScoreBook.Get(id).Id, out lyrics)) continue;
+                if (!BandShortSongs.Find(id, out cut) || !songs.TryGetValue(BandScoreBook.Get(id).Id, out lyrics)) continue;
                 seen++;
                 for (int i = 0; i < lyrics.Count; i++)
                 {
@@ -74,7 +74,7 @@ namespace BrambleSong.Tests
         public void ShortVersionIsSilentBeforeTheNextPhraseLeadsIn(BandSongId id, double nextPhrase)
         {
             BandShortCut cut;
-            Assert.IsTrue(BandShortSongs.TryGet(id, out cut));
+            Assert.IsTrue(BandShortSongs.Find(id, out cut));
             Assert.LessOrEqual(cut.Length, nextPhrase, id + ": 다음 부분으로 이끄는 소리가 들린다");
         }
 
@@ -86,7 +86,7 @@ namespace BrambleSong.Tests
             foreach (var id in Playable())
             {
                 BandShortCut end;
-                if (!BandShortSongs.TryGet(id, out end)) continue;
+                if (!BandShortSongs.Find(id, out end)) continue;
                 double step = BandSongBook.Get(id).StepSeconds;
                 Charts(id, d, full, cut, end.EndSeconds);
                 Assert.Greater(cut.Count, 20, id + ": 칠 노트가 너무 적다");
@@ -128,7 +128,7 @@ namespace BrambleSong.Tests
         public void PickedLengthOnlyMattersForSongsWithAShortVersion()
         {
             var save = new SaveData();
-            Assert.IsTrue(BandShortSongs.Picked(save, BandSongId.DawnRush), "처음에는 짧게");
+            Assert.AreEqual(BandShortSongs.Enabled, BandShortSongs.Picked(save, BandSongId.DawnRush), "켜져 있으면 처음에는 짧게, 꺼져 있으면 늘 전체");
             Assert.IsFalse(BandShortSongs.Picked(save, BandSongId.Village));
             save.BandFullSongs = true;
             Assert.IsFalse(BandShortSongs.Picked(save, BandSongId.DawnRush));
