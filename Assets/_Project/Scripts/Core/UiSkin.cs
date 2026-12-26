@@ -74,6 +74,7 @@ namespace BrambleSong
         public static readonly Color ShelfShine = new Color32(96, 64, 44, 255), ShelfShade = new Color32(30, 18, 12, 110);
         // 악기 공방 벽: 진열대 뒤판보다 밝은 나무(어두운 악기 그림이 묻히지 않게)
         public static readonly Color WallBoard = new Color32(116, 74, 49, 255), WallShine = new Color32(134, 90, 61, 255);
+        public static readonly Color MeadowDusk = new Color32(120, 142, 92, 255); // 목장 그림을 읽는 첫 프레임에 까는 풀색
         public static readonly Color StripFill = new Color32(240, 226, 196, 244);
         // 보스전 무대(BossDuetHud): 붉은 막, 나무 바닥, 어두운 뒤판. 채도를 낮춰 눈이 편하게.
         public static readonly Color StageBack = new Color32(30, 24, 34, 255);
