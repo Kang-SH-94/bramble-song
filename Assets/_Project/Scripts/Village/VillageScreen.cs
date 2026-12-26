@@ -1006,8 +1006,6 @@ namespace BrambleSong.Village
             for (int i = 0; i < NeighborRules.Count; i++)
             {
                 neighborPrompts[i] = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", NeighborText.Name((NeighborId)i));
-                int hearts = FriendshipRules.Hearts(save, (NeighborId)i);
-                if (hearts > 0) neighborPrompts[i] += " " + VillageText.Format("village.hearts", "♥{0}", hearts);
             }
             letter.RefreshTexts();
             naraeTalkText = VillageText.Format("village.prompt.talk", "{0}에게 말 걸기", VillageText.Get("narae.name", "나래"));
