@@ -46,8 +46,15 @@ namespace BrambleSong.Logic
             return "song." + id.ToString().ToLowerInvariant() + ".effect";
         }
 
+        /// <summary>달빛 자장가인데 아직 사나운 라비를 만날 수 없는지. 공방이 "몇 레벨부터"를 같이 적는다(옛 저장은 일찍 들었을 수 있다).</summary>
+        public static bool TooEarly(SaveData save, SongId id)
+        {
+            return id == SongId.Moon && !FierceGateRules.CanMeetFierce(save);
+        }
+
         /// <summary>
-        /// 어디서 들을 수 있는지: 노래하는 돌을 따라 부르면 바람·메아리, 무리를 이끌면 풍요, 흔적 길 끝 괴물을 데려오면 달빛.
+        /// 어디서 들을 수 있는지: 노래하는 돌을 따라 부르면 바람·메아리, 무리를 이끌면 풍요, 흔적 길 끝 괴물·반딧불 합창은 달빛.
+        /// 달빛 자장가는 사나운 라비를 만날 수 있을 때부터 들린다. 그전에는 흔적 길 끝·반딧불이 메아리 노래(흔적 라비를 부르는 곡)를 들려준다.
         /// 이미 들은 곡은 빼고 고른다. 모두 들었으면 null.
         /// </summary>
         public static SongId? HearFrom(HabitatEventKind source, SaveData save, IRandom random)
@@ -57,7 +64,7 @@ namespace BrambleSong.Logic
             {
                 case HabitatEventKind.SingingStone: pool.Add(SongId.Wind); pool.Add(SongId.Echo); break;
                 case HabitatEventKind.PassingHerd: pool.Add(SongId.Plenty); break;
-                default: pool.Add(SongId.Moon); break;
+                default: pool.Add(FierceGateRules.CanMeetFierce(save) ? SongId.Moon : SongId.Echo); break;
             }
             for (int i = pool.Count - 1; i >= 0; i--)
                 if (Heard(save, pool[i])) pool.RemoveAt(i);
