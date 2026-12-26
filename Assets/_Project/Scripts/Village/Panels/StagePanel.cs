@@ -737,6 +737,7 @@ namespace BrambleSong.Village
             {
                 Save = save, Favorites = save.BandFavorites, Recents = save.BandRecents, Current = SelectedSong, Difficulty = SelectedDifficulty,
                 Preview = new SongPreview(player), Picked = PickSong, FavoritesChanged = () => Ctx.Commit(),
+                Keys = BandChart.PickedKeys(save.BandKeyPick), FullSongs = save.BandFullSongs,
             }));
         }
 

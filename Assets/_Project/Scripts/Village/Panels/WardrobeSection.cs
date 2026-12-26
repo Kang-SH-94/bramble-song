@@ -25,6 +25,9 @@ namespace BrambleSong.Village
         private const float ButtonW = 160, ResetW = 96;
         private const float Gap = 3;
         private const float CartH = 18;
+        // 의상을 고른 동안 색 칸 위에 뜨는 안내 칸과, 색 칸을 흐리게 덮는 종이색
+        private const float LockW = 320, LockH = 50;
+        private static readonly Color LockVeil = new Color(VillageGui.Paper.r, VillageGui.Paper.g, VillageGui.Paper.b, 0.66f);
         private static readonly float[] SwatchShades = { 0.62f, 0.82f, 1f, 1.14f };
         // 옷장 큰 모습: 눈을 깜빡이는 사이와 감고 있는 시간(초)
         private const float BlinkEvery = 3.6f, BlinkFor = 0.14f;
@@ -54,6 +57,8 @@ namespace BrambleSong.Village
         private readonly string[] setStatus = new string[OutfitSetRules.Count];
         private readonly bool[] setOwned = new bool[OutfitSetRules.Count];
         private OutfitSet shownSet, wornSet;
+        private bool colorsLocked;
+        private string lockTitle, lockHint;
         private string setTitle, setPriceText;
         private bool canBuy, hasCart;
         private string wearingText, ownedText, priceText;
@@ -88,6 +93,9 @@ namespace BrambleSong.Village
             stamp = now;
             shownSet = tryOn.ShownSet(save);
             wornSet = OutfitSetRules.Worn(save);
+            colorsLocked = tryOn.ColorsLocked(save);
+            lockTitle = VillageText.Get("wardrobe.lock.title", "색이 정해진 의상이에요");
+            lockHint = VillageText.Get("wardrobe.lock.hint", "아래에서 평상복을 고르면 색을 바꿀 수 있어요");
             threadsText = VillageText.Format("wardrobe.threads", "실타래 {0}", save.Threads);
             hintText = VillageText.Get("wardrobe.hint", "실타래는 수집 기록을 채우면 받아요");
             buyText = VillageText.Format("wardrobe.buy", "실타래 {0}개로 사기", tryOn.Cost(save));
@@ -122,8 +130,7 @@ namespace BrambleSong.Village
             canBuy = tryOn.CanBuy(save);
             itemsText = Items(save);
             // 살 것 목록은 사기 단추 바로 위에 둔다: 무엇을 사는지 모르고 여러 벌을 사지 않게.
-            cartText = hasCart ? VillageText.Format("wardrobe.cart", "살 것: {0}", itemsText) : wornSet != OutfitSet.None
-                ? VillageText.Get("wardrobe.msg.set", "의상을 입는 동안은 색이 안 보여요. 색을 누르면 평상복으로 돌아가요")
+            cartText = hasCart ? VillageText.Format("wardrobe.cart", "살 것: {0}", itemsText) : colorsLocked ? ""
                 : VillageText.Get("wardrobe.msg.pick", "색이나 의상을 누르면 입혀 봐요. 가진 것은 바로 입어요");
             messageText = !hasCart ? "" : canBuy ? VillageText.Get("wardrobe.msg.try", "입어 본 것을 다시 누르면 벗어요")
                 : VillageText.Format("wardrobe.msg.short", "실타래가 {0}개 모자라요", tryOn.Short(save));
@@ -203,9 +210,11 @@ namespace BrambleSong.Village
                 for (int c = 0; c < WardrobeRules.ColorsPerPart; c++)
                 {
                     var chip = new Rect(sec.x + 4 * s + c * (chipW + Gap * s), sec.y + 18 * s, chipW, ChipH * s);
-                    if (DrawChip(chip, save, p, c)) Pick(ctx, p, c);
+                    DrawChip(chip, save, p, c);
+                    if (!colorsLocked && GUI.Button(chip, GUIContent.none, GUIStyle.none)) Pick(ctx, p, c);
                 }
             }
+            if (colorsLocked) DrawLock(new Rect(rx, y, rw, (WardrobeRules.PartCount * (RowH + Gap) - Gap) * s));
             if (SetsShown)
             {
                 // 의상은 이름이 길고 수가 적어 넓은 칸에 이름과 상태를 한 줄로 적는다
@@ -243,7 +252,7 @@ namespace BrambleSong.Village
             return wornSet == OutfitSet.None && WardrobeRules.Worn(save, (OutfitPart)p) == c;
         }
 
-        private bool DrawChip(Rect chip, SaveData save, int p, int c)
+        private void DrawChip(Rect chip, SaveData save, int p, int c)
         {
             float s = VillageGui.S;
             bool shown = shownSet == OutfitSet.None && Shown(save, p) == c;
@@ -252,7 +261,17 @@ namespace BrambleSong.Village
             VillageGui.Label(new Rect(chip.x + 2 * s, chip.y + 14 * s, chip.width - 4 * s, 16 * s), colorNames[p, c], VillageGui.BodySize, TextAnchor.MiddleCenter, shown);
             var status = new Rect(chip.x + 2 * s, chip.y + 29 * s, chip.width - 4 * s, 16 * s);
             DrawStatus(status, statusTexts[p, c], owned[p, c], WornColor(save, p, c), save.Threads >= WardrobeRules.Price);
-            return GUI.Button(chip, GUIContent.none, GUIStyle.none);
+        }
+
+        // 의상을 고른 동안 색 칸을 흐리게 덮고 까닭을 적는다: 눌러도 아무 일이 없으면 고장처럼 보인다.
+        private void DrawLock(Rect area)
+        {
+            float s = VillageGui.S;
+            Hud.Fill(area, LockVeil);
+            var note = new Rect(Mathf.Round(area.center.x - LockW * s / 2f), Mathf.Round(area.center.y - LockH * s / 2f), LockW * s, LockH * s);
+            VillageGui.Card(note);
+            VillageGui.Label(new Rect(note.x + 8 * s, note.y + 6 * s, note.width - 16 * s, 18 * s), lockTitle, VillageGui.BodySize, TextAnchor.MiddleCenter, true);
+            VillageGui.Label(new Rect(note.x + 8 * s, note.y + 26 * s, note.width - 16 * s, 18 * s), lockHint, VillageGui.BodySize, TextAnchor.MiddleCenter, false, VillageGui.Dim);
         }
 
         private bool DrawSetChip(Rect chip, int i, bool enough)

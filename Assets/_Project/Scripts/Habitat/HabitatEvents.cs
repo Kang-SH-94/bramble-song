@@ -370,6 +370,9 @@ namespace BrambleSong
 
         // ---------- 길 잃은 괴물 ----------
 
+        private const float LostSpacing = 1.4f, LostFollowSpeed = 4.6f; // 목동과의 간격(타일), 따라오는 빠르기(타일/초)
+        private FollowGait lostGait;
+
         private void UpdateLost(HabitatController ctrl, SaveData save, float dt)
         {
             if (Lost == LostState.Home) return;
@@ -400,10 +403,11 @@ namespace BrambleSong
                 ctrl.SayAt(Hud.Text("event.lost.wait", "너무 멀어져서 멈춰 섰어요. 돌아가 다시 대답해 줘요."), HabitatController.TopOf(lostActor));
                 return;
             }
-            bool walk = d > 1.4f;
-            if (walk)
+            var next = pos;
+            if (d > LostSpacing)
             {
-                var next = Vector2.MoveTowards(pos, player, 4.6f * dt);
+                // 간격만큼만 다가선다: 한 걸음 크게 갔다가 서기를 되풀이하면 떨려 흐려 보인다
+                next = Vector2.MoveTowards(pos, player, Mathf.Min(LostFollowSpeed * dt, d - LostSpacing));
                 if (ctrl.Blocked(next))
                 {
                     // 축마다 따로 시도해 벽을 따라 미끄러진다(목동 걷기와 같은 방식).
@@ -411,10 +415,12 @@ namespace BrambleSong
                     var ny = new Vector2(pos.x, next.y);
                     next = !ctrl.Blocked(nx) ? nx : !ctrl.Blocked(ny) ? ny : pos;
                 }
-                if (Mathf.Abs(next.x - pos.x) > 0.001f) lostActor.FacingX = Mathf.Sign(next.x - pos.x);
                 lostActor.transform.position = next;
             }
-            lostActor.Moving = walk;
+            lostGait.Step(next.x - pos.x, next.y - pos.y, dt);
+            if (lostGait.Moving) lostActor.FacingX = lostGait.Left ? -1f : 1f;
+            lostActor.Moving = lostGait.Moving;
+            lostActor.Lead = ctrl.Player.transform; // 그림을 목동과 같은 격자에 맞춘다
             // 데려다주는 동안 둥지 덤불이 계속 흔들려 어딘지 보이게 한다(말풍선이 사라져 못 본 지적).
             ctrl.Bushes[Plan.LostHomeSpot].RustleUntil = ctrl.Elapsed + 0.5f;
             if (Vector2.Distance(lostActor.transform.position, lostHome) > HabitatEventRules.LostHomeRange) return;

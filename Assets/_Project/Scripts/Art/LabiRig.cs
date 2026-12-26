@@ -131,12 +131,13 @@ namespace BrambleSong.Art
         }
 
         /// <summary>한 프레임 움직인다. 주인이 멈춤(일시정지)이 아닐 때만 부른다. suffix는 앞·뒷모습("_down"/"_up"), 옆모습이면 "".</summary>
-        public void Tick(float dt, bool moving, string suffix, bool flipX)
+        /// <param name="tilesPerSecond">진짜 빠르기를 아는 주인(그림 격자에 맞춰 놓는 마을 동료)이 준다. 음수면 옮겨 간 거리로 잰다.</param>
+        public void Tick(float dt, bool moving, string suffix, bool flipX, float tilesPerSecond = -1f)
         {
             if (!Active || dt <= 0f) return;
             // 걷는 빠르기는 실제로 옮겨 간 거리로 잰다: 천천히 걷는 무리와 뛰어 따라오는 동료의 걸음이 저절로 맞는다.
             Vector2 at = foot.position;
-            float moved = (at - lastFoot).magnitude / dt;
+            float moved = tilesPerSecond >= 0f ? tilesPerSecond : (at - lastFoot).magnitude / dt;
             lastFoot = at;
             float want = moving ? Mathf.Clamp(moved / natural, 0.5f, LabiRigMotion.MaxWalk) : 0f;
             pace = moving && pace > 0f ? Mathf.Lerp(pace, want, Mathf.Min(1f, dt * 8f)) : want;

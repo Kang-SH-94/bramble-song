@@ -52,6 +52,7 @@ namespace BrambleSong
         public float Hp;
         public float Cooldown;
         public bool Down;
+        public FollowGait Gait; // 따라올 때 걷는 중인지와 보는 쪽
     }
 
     /// <summary>사나운 괴물.</summary>
@@ -245,8 +246,8 @@ namespace BrambleSong
         private bool fierceSpawned;
         private bool footstepWarned;
         private bool restartCalmAfterPause;
-        private readonly List<Vector2> trail = new List<Vector2>();
-        private float trailTimer;
+        private readonly FollowTrail trail = new FollowTrail(); // 목동이 지나온 길. 동료가 이 길을 밟아 따라온다
+        private Vector2 trailLast;
         private int scheduledLoops;
         private int devExitIndex;
 
@@ -497,7 +498,7 @@ namespace BrambleSong
                 if (m == null) continue;
                 if (MonsterCatalog.Get(m.SpeciesId) == null) continue;
                 n++;
-                SpawnCompanion(m, start + new Vector2(-0.8f * n, -0.4f));
+                SpawnCompanion(m, start + new Vector2(-StandLeft * n, -StandDown));
             }
         }
 
@@ -506,6 +507,7 @@ namespace BrambleSong
             var spec = MonsterCatalog.Get(m.SpeciesId);
             if (spec == null) return;
             var a = Actor.Create(transform, "Companion" + m.Id, MonsterKey(m), at, "s");
+            a.Lead = Player.transform;
             Companions.Add(new CompanionState { Monster = m, Spec = spec, Actor = a, Hp = m.Hp });
         }
 
@@ -2001,14 +2003,6 @@ namespace BrambleSong
                 }
             }
             else stepTimer = 0;
-
-            trailTimer += dt;
-            if (Player.Moving && trailTimer > 0.08f)
-            {
-                trailTimer = 0;
-                trail.Insert(0, p);
-                if (trail.Count > 60) trail.RemoveAt(trail.Count - 1);
-            }
         }
 
         private float stepTimer;
@@ -3480,47 +3474,47 @@ namespace BrambleSong
             if (CheerCooldownLeft > 0) CheerCooldownLeft -= dt;
             bool fighting = Fierce != null && Fierce.Aware && !Fierce.Tired && !Fierce.Tamed && Phase != HabitatPhase.Calm;
             bool hasTire = fighting && HasAbility(CompanionAbility.Tire);
+            // 길은 목동의 이번 프레임 이동(걷기, 문지기에게 밀림)이 다 끝난 여기서 적는다
+            Vector2 lead = Player.transform.position;
+            float leadSpeed = dt > 0f ? Mathf.Min(WalkSpeed, (lead - trailLast).magnitude / dt) : 0f;
+            trailLast = lead;
+            trail.Record(lead.x, lead.y);
             int n = 0;
             foreach (var c in Companions)
             {
                 if (c.Down) continue;
                 n++;
                 Vector2 cp = c.Actor.transform.position;
-                Vector2 goal;
-                if (fighting)
-                {
-                    goal = Fierce.Actor.transform.position;
-                    c.Cooldown -= dt;
-                    float d = Vector2.Distance(cp, goal);
-                    if (d <= FierceAttackRange && c.Cooldown <= 0)
-                    {
-                        c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
-                        float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
-                        if (hasTire) dmg *= (float)AbilityRules.TireDamageMultiplier;
-                        c.Actor.PlayAction("attack", 0.3f);
-                        Fierce.Hp -= dmg;
-                        AudioService.PlaySfx(SoundKeys.BattleHit, 0.8f, 0.08f);
-                        HabitatFx.Hit(transform, goal);
-                        if (FierceRules.IsTired(Mathf.CeilToInt(Fierce.Hp), Fierce.MaxHp))
-                        {
-                            Fierce.Tired = true;
-                            Fierce.Hp = Mathf.Max(1, Fierce.Hp);
-                            wonFight = true;
-                            AudioService.PlaySfx(SoundKeys.FierceTired);
-                            PlayHabitatMusic();
-                            Reward(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
-                        }
-                    }
-                    if (d < FierceAttackRange * 0.7f) goal = cp;
-                }
-                else
-                {
-                    int idx = Mathf.Min(trail.Count - 1, n * 6);
-                    goal = idx >= 0 ? trail[idx] : (Vector2)Player.transform.position;
-                    if (Vector2.Distance(cp, Player.transform.position) < 0.9f * n) goal = cp;
-                }
-                Vector2 to = goal - cp;
                 float sp = Units.FromProto(30 + c.Monster.Speed * 4);
+                if (!fighting)
+                {
+                    FollowLeader(c, cp, n, leadSpeed, sp, dt);
+                    continue;
+                }
+                Vector2 goal = Fierce.Actor.transform.position;
+                c.Cooldown -= dt;
+                float d = Vector2.Distance(cp, goal);
+                if (d <= FierceAttackRange && c.Cooldown <= 0)
+                {
+                    c.Cooldown = Mathf.Max(0.45f, 1.5f - c.Monster.Speed * 0.1f);
+                    float dmg = c.Monster.Attack * (CheerLeft > 0 ? 1.5f : 1f);
+                    if (hasTire) dmg *= (float)AbilityRules.TireDamageMultiplier;
+                    c.Actor.PlayAction("attack", 0.3f);
+                    Fierce.Hp -= dmg;
+                    AudioService.PlaySfx(SoundKeys.BattleHit, 0.8f, 0.08f);
+                    HabitatFx.Hit(transform, goal);
+                    if (FierceRules.IsTired(Mathf.CeilToInt(Fierce.Hp), Fierce.MaxHp))
+                    {
+                        Fierce.Tired = true;
+                        Fierce.Hp = Mathf.Max(1, Fierce.Hp);
+                        wonFight = true;
+                        AudioService.PlaySfx(SoundKeys.FierceTired);
+                        PlayHabitatMusic();
+                        Reward(Hud.Format("habitat.fierce_tired", "{0} 지쳤어요! 다가가 [{1}]로 달래면 길들일 수 있어요.", HintText.J(HintText.MonsterName(Fierce.Spec.Id), "이", "가"), PlayInput.KeyName("Interact")));
+                    }
+                }
+                if (d < FierceAttackRange * 0.7f) goal = cp;
+                Vector2 to = goal - cp;
                 if (to.magnitude > 0.15f)
                 {
                     float step = Mathf.Min(to.magnitude, sp * dt * (to.magnitude > 4 ? 2f : 1f));
@@ -3530,6 +3524,27 @@ namespace BrambleSong
                 }
                 else c.Actor.Moving = false;
             }
+        }
+
+        // 구역에 들어설 때 동료가 서는 자리(BuildCompanions와 같다): 목동 왼쪽으로 한 마리마다 이만큼
+        private const float StandLeft = 0.8f, StandDown = 0.4f;
+
+        /// <summary>목동이 지나온 길을 밟아 n번째로 따라간다. 판단은 FollowTrail·FollowStep·FollowGait(테스트 FollowTrailTests).</summary>
+        private void FollowLeader(CompanionState c, Vector2 cp, int n, float leadSpeed, float own, float dt)
+        {
+            float distance = FollowStep.HabitatSpacing * n, gx, gy;
+            float left = trail.Behind(distance, out gx, out gy) / distance;
+            // 아직 줄이 안 펴졌으면 처음 선 자리에서 길 쪽으로 천천히 들어온다
+            gx -= StandLeft * n * left;
+            gy -= StandDown * left;
+            Vector2 at = cp;
+            FollowStep.Toward(ref at.x, ref at.y, gx, gy, leadSpeed, own, dt);
+            c.Actor.transform.position = at;
+            c.Gait.Step(at.x - cp.x, at.y - cp.y, dt);
+            c.Actor.Moving = c.Gait.Moving;
+            if (!c.Gait.Moving) return; // 서 있을 때는 다른 코드(신남 등)가 정한 쪽을 그대로 둔다
+            c.Actor.FacingX = c.Gait.Left ? -1f : 1f;
+            c.Actor.FacingSuffix = c.Gait.Suffix;
         }
 
         // ---------- 보이는 것 ----------
@@ -3679,18 +3694,23 @@ namespace BrambleSong
 
         private string ExitPrompt(ZoneExit e)
         {
-            if (e.Kind == ZoneExitKind.Village) return InStarGrove ? Hud.Text("grove.prompt.home", "집으로 돌아가기") : Hud.Text("habitat.prompt.leave", "서식지 나가기");
+            if (LeadsToVillage(e)) return InStarGrove ? Hud.Text("grove.prompt.home", "집으로 돌아가기") : Hud.Text("habitat.prompt.leave", "마을로 가기");
             var to = HabitatCatalog.Zone(e.ToHabitat, e.ToZone);
             string name = Hud.Text(ZoneRules.NameKey(to.Id, to.Zone), "");
             return Hud.Format("zone.prompt.go", "{0}(으)로 가기", name);
         }
 
-        /// <summary>나가는 길을 쓴다: 마을 길은 서식지를 나가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
+        private bool LeadsToVillage(ZoneExit e)
+        {
+            return ZoneTravelRules.LeadsToVillage(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night, InStarGrove);
+        }
+
+        /// <summary>나가는 길을 쓴다: 마을 길은 한 번 더 묻고 마을로 가고, 구역 길은 막힌 까닭이 없으면 다음 구역으로 옮긴다.</summary>
         private void UseExit(ZoneExit e)
         {
             if (e.Kind == ZoneExitKind.Village)
             {
-                Leave();
+                if (ConfirmExit(e)) Leave();
                 return;
             }
             if (InStarGrove)
@@ -3717,8 +3737,9 @@ namespace BrambleSong
                 return;
             }
             // 밤에 앞 구역으로 돌아가는 길은 시간이 남지 않아 곧장 마을로 간다(깊은 구역에 갇히지 않게, ZoneTravelRules).
-            if (ZoneTravelRules.GoesHomeInstead(e.Kind, root.Day.NextSlot, (int)TimeSlot.Night))
+            if (LeadsToVillage(e))
             {
+                if (!ConfirmExit(e)) return;
                 Say(Hud.Text("zone.go_home_night", "날이 저물어 마을로 돌아가요."));
                 Leave();
                 return;
@@ -3728,21 +3749,22 @@ namespace BrambleSong
                 Warn(Hud.Text("zone.too_late", "날이 저물어 더 멀리 갈 수 없어요. 마을로 돌아가요."));
                 return;
             }
-            if (!ConfirmTravel(e)) return;
+            if (!ConfirmExit(e)) return;
             TravelTo(e);
         }
 
-        // 구역 길 확인: 시간이 흐르는 이동은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
+        // 나가는 길 확인: 시간이 흐르는 이동과 나들이를 끝내는 마을 길은 E를 한 번 더 눌러야 간다(ExitConfirmRules).
         private ZoneExit armedExit;
         private float armedExitAt = -100f;
 
         /// <summary>
-        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를, 마을 길은 "한 번 더 E: 나들이를 마치고 마을로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
         /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
         /// </summary>
-        private bool ConfirmTravel(ZoneExit e)
+        private bool ConfirmExit(ZoneExit e)
         {
-            if (!ZoneTravelRules.CostsTime(e.Kind) || !ExitConfirmRules.Enabled) return true;
+            bool home = LeadsToVillage(e);
+            if (!ExitConfirmRules.Enabled || (!home && !ZoneTravelRules.CostsTime(e.Kind))) return true;
             if (ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, e), armedExitAt, Elapsed))
             {
                 armedExit = null;
@@ -3750,6 +3772,11 @@ namespace BrambleSong
             }
             armedExit = e;
             armedExitAt = Elapsed;
+            if (home)
+            {
+                Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
+                return false;
+            }
             string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
             string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
             Notify(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
@@ -3796,6 +3823,7 @@ namespace BrambleSong
             root.GoTo(GameScreen.Habitat);
         }
 
+        /// <summary>나들이를 마치고 마을로 간다. 가는 길에 MapScreen이 "다녀왔어요" 창만 보여 주고, 닫으면 지도 없이 바로 마을이다.</summary>
         private void Leave()
         {
             int exp = EncounterRules.VisitExp(wonFight, tamedFierce);
