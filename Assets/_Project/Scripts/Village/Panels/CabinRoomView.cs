@@ -12,12 +12,12 @@ namespace BrambleSong.Village
 
     public sealed class CabinRoomView
     {
-        // 배경은 지금 시간대를 따른다(낮에 들어가도 달밤이라 이상하다는 지적). 네 장 모두 해·달이 같은 자리라 글과 단추 자리는 그대로다.
+        // 배경은 지금 시간대를 따른다(낮에 들어가도 달밤이라 이상하다는 지적). 밤만 큰 달이 있고, 나머지는 눈이 편한 중간 밝기로 둔다.
         private static readonly string[] BackPaths = { "Cabin/sky_morning", "Cabin/sky_day", "Cabin/sky_evening", "Cabin/moon" };
         // 그림을 읽는 첫 프레임에 까는 하늘 색
-        private static readonly Color[] SkyColors = { new Color32(190, 222, 236, 255), new Color32(172, 214, 240, 255), new Color32(214, 150, 142, 255), UiSkin.MoonSky };
-        // 해·달 위에 쓰는 글 색
-        private static readonly Color[] InkColors = { new Color32(74, 66, 92, 255), new Color32(52, 74, 104, 255), new Color32(92, 46, 58, 255), UiSkin.MoonInk };
+        private static readonly Color[] SkyColors = { new Color32(122, 146, 170, 255), new Color32(112, 160, 176, 255), new Color32(160, 112, 118, 255), UiSkin.MoonSky };
+        // 날짜 글 색: 밤은 달 위, 나머지는 종이 위
+        private static readonly Color[] InkColors = { UiSkin.Text, UiSkin.Text, UiSkin.Text, UiSkin.MoonInk };
         // 목동 일러스트에 얹는 빛
         private static readonly Color[] StandTints = { new Color(1f, 0.99f, 0.97f, 1f), Color.white, new Color(1f, 0.93f, 0.88f, 1f), new Color(0.88f, 0.9f, 0.98f, 1f) };
 
@@ -48,6 +48,8 @@ namespace BrambleSong.Village
             var ink = InkColors[(int)Slot];
             DrawStand(l, save);
 
+            // 아침·낮·저녁 배경에는 큰 해가 없다(하얀 해가 눈부시다는 지적). 글은 종이 위에 적는다
+            if (Slot != TimeSlot.Night) GladeGui.Paper(new UiRect(l.Day.X, l.Day.Y - 16, l.Day.W, l.Left.Bottom + 12 - l.Day.Y + 16), false);
             GladeGui.Big(l.Day, DayText, 44, ink, TextAnchor.MiddleCenter);
             GladeGui.Big(l.Left, LeftText, 16, ink, TextAnchor.MiddleCenter);
 
