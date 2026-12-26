@@ -135,9 +135,9 @@ building.ranch.name	목장	Ranch	牧場	牧场
 building.workshop.name	악기 공방	Instrument Workshop	楽器工房	乐器工坊
 building.nursery.name	부화장	Nursery	ふ化小屋	孵化屋
 building.effect.none	아직 짓지 않았어요	Not built yet	まだ建てていません	还没有建造
-building.ranch.effect.1	라비 {0}마리, 건초·꽃밭 구역	{0} Labi, hay and flower areas	ラビ{0}匹、干し草・花畑エリア	可养{0}只拉比，干草和花田区
-building.ranch.effect.2	라비 {0}마리, 물·그늘 구역 열림	{0} Labi, water and shade areas open	ラビ{0}匹、水辺・日かげエリアが開く	可养{0}只拉比，开放水边和树荫区
-building.ranch.effect.3	라비 {0}마리, 바위·등불 구역 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
+building.ranch.effect.1	라비 {0}마리, 건초·꽃밭 쉼터	{0} Labi, hay and flower areas	ラビ{0}匹、干し草・花畑エリア	可养{0}只拉比，干草和花田区
+building.ranch.effect.2	라비 {0}마리, 물·그늘 쉼터 열림	{0} Labi, water and shade areas open	ラビ{0}匹、水辺・日かげエリアが開く	可养{0}只拉比，开放水边和树荫区
+building.ranch.effect.3	라비 {0}마리, 바위·등불 쉼터 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
 building.workshop.effect.1	하프를 만들 수 있어요 · 나무 악기 소리	Craft the harp · wooden sound	ハープを作れます・木の楽器の音	可以制作竖琴 · 木制乐器音色
 building.workshop.effect.1.owned	나무 악기 소리	Wooden sound	木の楽器の音	木制乐器音色
 building.workshop.effect.2	북을 만들 수 있어요 · 전자 악기 소리 열림	Craft the drum · electric sound opens	太鼓を作れます・電子楽器の音が開く	可以制作鼓 · 开放电子乐器音色
@@ -233,6 +233,23 @@ workshop.can_craft	만들 수 있어요	Ready to craft	作れます	可以制作
 workshop.gathering	재료 모으는 중	Gathering	材料集め中	收集材料中
 village.cost.red	빨간 칸을 더 모아야 해요	Gather more of the red ones	赤いマスがまだ足りません	红色格子还需要收集
 village.cost.short	{0} 부족	{0} short	あと{0}	缺{0}
+village.expand.title	{0} 넓히기	Expand {0}	{0}を広げる	扩建{0}
+village.expand.build_title	{0} 짓기	Build {0}	{0}を建てる	建造{0}
+village.expand.go	넓히기	Expand	広げる	扩建
+village.expand.back	돌아가기	Back	戻る	返回
+village.expand.jobs	부품 만들러 가기	Go make parts	部品を作りに行く	去制作部件
+village.expand.if_built	지으면	Once built	建てると	建成后
+village.expand.if_grown	넓히면	Once expanded	広げると	扩建后
+village.gain.range	{0} {1} → {2}	{0} {1} → {2}	{0} {1} → {2}	{0} {1} → {2}
+village.gain.ranch_seats	라비 자리	Labi spots	ラビの場所	拉比位置
+village.gain.work_slots	작업대 자리	Workbench spots	作業台の場所	工作台位置
+village.gain.area	{0} 쉼터	Area: {0}	{0}エリア	{0}区
+village.gain.area_note	쉼터를 좋아하는 라비는\n아침 재료를 {0}개 더 가져와요	Labi that like an area bring\n{0} more material each morning	好きなエリアがあるラビは\n朝の材料を{0}個多く持ってきます	喜欢该区域的拉比\n早上会多带来{0}个材料
+village.gain.craft	{0} 만들기	Craft the {0}	{0}作り	制作{0}
+village.gain.sound	{0} 소리	{0} sound	{0}の音	{0}音色
+village.gain.eggs	짝을 지어 알 얻기	Pair Labi for eggs	ペアで卵をもらう	配对获得蛋
+village.gain.lumi	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
+village.gain.band_seats	악단 자리	Band seats	楽団の席	乐团位置
 storm.feather	폭풍매 깃털	Stormhawk feather	アラシタカの羽根	风暴鹰羽毛
 instrument.grade.1	나무 악기	Wooden	木の楽器	木制乐器
 instrument.grade.2	전자 악기	Electric	電子楽器	电子乐器
@@ -387,6 +404,7 @@ level.unlock.grade2	악기 다듬기 2단계	Instrument upgrade 2	楽器の仕�
 level.unlock.grade3	악기 다듬기 3단계	Instrument upgrade 3	楽器の仕上げ3段階	乐器改造3阶
 level.window.title	목동 레벨	Herder Level	牧人レベル	牧人等级
 level.window.level	Lv {0}	Lv {0}	Lv {0}	Lv {0}
+level.window.to_next	다음 레벨까지 {0}	{0} to next level	次のレベルまで {0}	距下一级还差 {0}
 level.window.max	최고 레벨이에요	Max level	最高レベルです	已达最高等级
 level.window.next_at	다음에 열려요 · Lv {0}	Opens next · Lv {0}	次に開く · Lv {0}	接下来开放 · Lv {0}
 level.window.later_at	나중에 열려요 · Lv {0}	Opens later · Lv {0}	あとで開く · Lv {0}	以后开放 · Lv {0}
@@ -475,7 +493,7 @@ hint.wrong_weather	날씨가 {0}일 때 나올 것 같아요	It might come out w
 hint.time_weather	{0}에 날씨가 {1}일 때 나올 것 같아요	It might come out in the {0} when the weather is {1}	{0}、天気が{1}のときに出てきそう	{0}、天气{1}时可能会出现
 hint.needs_companion	{0}처럼 든든한 동료가 있어야 나올 것 같아요	It might come out with a sturdy companion like {0}	{0}のような頼もしい仲間がいれば出てきそう	有{0}这样可靠的同伴也许会出现
 hint.fled_today	오늘은 놀라서 숨어 버렸어요	It got startled and hid for today	今日は驚いて隠れてしまいました	今天受惊躲起来了
-hint.needs_area	목장에 {0} 구역이 있으면 따라올 것 같아요	It might follow you if the ranch had a {0} area	牧場に{0}のエリアがあればついてきそう	牧场有{0}区域的话也许会跟来
+hint.needs_area	목장에 {0} 쉼터가 있으면 따라올 것 같아요	It might follow you if the ranch had a {0} area	牧場に{0}のエリアがあればついてきそう	牧场有{0}区域的话也许会跟来
 monster.mouse.name	솜털쥐	Fluffmouse	わたネズミ	绒毛鼠
 monster.fox.name	가시여우	Thornfox	トゲギツネ	刺狐
 monster.bird.name	바람참새	Windsparrow	カゼスズメ	风雀
@@ -704,7 +722,7 @@ calm.drum.low	둥	Boom	ドン	咚
 calm.drum.mid	덩	Dum	ドコ	嘭
 calm.drum.high	딱	Tak	カッ	嗒
 calm.drum.slap	탁	Slap	パン	啪
-village.ranch.wants	{0} 구역을 좋아해요(목장 {1}레벨)	Likes the {0} area (Ranch Lv {1})	{0}エリアが好き(牧場レベル{1})	喜欢{0}区(牧场等级{1})
+village.ranch.wants	{0} 쉼터를 좋아해요(목장 {1}레벨)	Likes the {0} area (Ranch Lv {1})	{0}エリアが好き(牧場レベル{1})	喜欢{0}区(牧场等级{1})
 dex.title	라비 도감  {0} / {1}	Labi Book  {0} / {1}	ラビ図鑑  {0} / {1}	拉比图鉴  {0} / {1}
 dex.fierce	사나운 라비	Fierce Labi	荒ぶるラビ	凶猛拉比
 dex.rare	드문 라비	Rare Labi	珍しいラビ	稀有拉比
@@ -715,7 +733,7 @@ dex.where	나오는 곳: {0}	Found in: {0}	出る場所：{0}	出没地点：{0}
 dex.when	때: {0} · 날씨: {1}	Time: {0} · Weather: {1}	時間：{0} · 天気：{1}	时间：{0} · 天气：{1}
 dex.any	언제나	any	いつでも	任何时候
 dex.needs_companion	함께 가야 할 동료: {0}	Bring along: {0}	いっしょに行く仲間：{0}	需要同伴：{0}
-dex.needs_area	목장에 있어야 할 구역: {0}	Ranch area needed: {0}	牧場に必要なエリア：{0}	牧场需要的区域：{0}
+dex.needs_area	목장에 있어야 할 쉼터: {0}	Ranch area needed: {0}	牧場に必要なエリア：{0}	牧场需要的区域：{0}
 dex.instrument	좋아하는 악기: {0}	Favorite instrument: {0}	好きな楽器：{0}	喜欢的乐器：{0}
 dex.unknown	아직 아무것도 몰라요. 서식지의 흔적을 살펴보세요.	Nothing known yet. Check traces in the habitats.	まだ何もわかりません。すみかの足あとを調べましょう。	还什么都不知道。去调查栖息地的痕迹吧。
 dex.hint_count	힌트 {0}개	Hints: {0}	ヒント{0}個	线索{0}条
@@ -1535,7 +1553,7 @@ tutorial.once.b_cabin	오두막은 목동의 집이에요.\n@- 자고 내일로\
 tutorial.once.b_board	의뢰 게시판에는 마을 사람들의 부탁이 붙어요(최대 3개).\n@- 건네기\n의뢰를 마치면 눌러서 보상을 받아요. 부탁한 이웃과 친밀도도 올라요.\n아침마다 새 의뢰가 붙어요.\n@- 다른 의뢰\n마음에 들지 않으면 하루에 한 번 바꿀 수 있어요.	Villagers post requests on the board (up to 3).\n@- Hand in\nFinish a request and press this for the reward. Your friendship with that neighbor grows too.\nNew requests come every morning.\n@- Another request\nDon't like one? Swap it once a day.	依頼掲示板には村人の頼みごとが貼られます（最大3つ）。\n@- 渡す\n依頼を終えたら押して報酬をもらいます。頼んだ隣人との親密度も上がります。\n毎朝新しい依頼が貼られます。\n@- 別の依頼\n気に入らなければ一日一回取り替えられます。	委托公告板上会贴出村民的请求（最多3个）。\n@- 交付\n完成委托后按下领取奖励。与委托人的亲密度也会提升。\n每天早上会有新委托。\n@- 换个委托\n不喜欢的话每天可以换一次。
 tutorial.once.b_peddler	떠돌이 상인은 사흘마다 마을에 와요.\n@- 그날만 파는 물건 3개\n재료 꾸러미와 라비 알을 팔아요. 알은 다음 날 아침 깨어나 목장에서 살아요.\n@- 오지 않은 날\n다음에 오는 날을 알려 줘요.	The peddler visits every three days.\n@- 3 items for that day only\nMaterial bundles and Labi eggs. Eggs hatch next morning and live on the ranch.\n@- On other days\nYou'll see when the next visit is.	行商人は三日ごとに村に来ます。\n@- その日だけの品物3つ\n材料の包みとラビの卵を売ります。卵は次の朝にかえって牧場で暮らします。\n@- 来ない日は\n次に来る日を教えてくれます。	流浪商人每三天来一次村庄。\n@- 当天限定商品3件\n出售材料包和拉比蛋。蛋会在第二天早上孵化，住进牧场。\n@- 没来的日子\n会告诉你下次什么时候来。
 tutorial.once.band_timing	공연 결과의 두 숫자는 박을 얼마나 잘 맞췄는지예요.\n@- 누른 때\n노트보다 평균 얼마나 일찍(-)·늦게(+) 눌렀는지예요. 0ms에 가까울수록 딱 맞아요.\n@- 흔들림\n누를 때마다 들쭉날쭉한 정도예요. 작을수록 고르게 눌렀어요(±20ms 안이면 아주 고른 편).\n@- 소리가 늘 어긋나면\n옵션 → 공연 → "박자 맞춰 보기"로 맞춰요.	The two numbers on the concert result show how well you hit the beat.\n@- Timing\nOn average, how early (-) or late (+) you pressed. Closer to 0ms is better.\n@- Wobble\nHow much each press varies. Smaller is steadier (within ±20ms is very steady).\n@- If the sound always feels off\nGo to Options → Concert → "Calibrate" to calibrate.	公演結果の二つの数字は、拍にどれだけ合わせられたかです。\n@- 押したタイミング\nノートより平均どれだけ早く（-）・遅く（+）押したか。0msに近いほどぴったりです。\n@- ブレ\n押すたびのばらつきです。小さいほど均等です（±20ms以内ならとても均等）。\n@- 音がいつもずれるなら\nオプション → 公演 → 「タイミング調整」で合わせます。	演出结果的两个数字表示你合拍的程度。\n@- 按键时机\n平均比音符早（-）或晚（+）多少。越接近0ms越准。\n@- 晃动\n每次按键的偏差程度。越小越稳（±20ms以内非常稳）。\n@- 如果声音总是对不上\n在 设置 → 演出 → "节拍校准" 里调整。
-tutorial.once.ranch_zones	목장이 커져 새 구역이 생겼어요.\n@- 구역은 라비가 지내는 자리\n건초·꽃밭, 물·그늘, 바위·등불처럼 라비마다 좋아하는 자리가 있어요. 좋아하는 구역이 열리면 다음 아침 재료를 하나 더 만들어요.\n@- 구역이 있어야 따라오는 라비\n도감 힌트에 필요한 구역이 적혀 있어요. 목장 3레벨에는 바위·등불 구역이 열려요.	Your ranch grew and a new zone opened.\n@- Zones are where Labi live\nHay and flowers, water and shade, rocks and lamps: each Labi has a favorite. With its favorite zone open, it makes one extra material each morning.\n@- Some Labi need a zone to follow you\nThe Labidex hint says which zone. Ranch Lv 3 opens rocks and lamps.	牧場が広がり、新しい区域ができました。\n@- 区域はラビの居場所\n干し草・花畑、水・日陰、岩・灯りのように、ラビごとに好きな場所があります。好きな区域が開くと次の朝に材料を一つ多く作ります。\n@- 区域がないとついてこないラビ\n図鑑のヒントに必要な区域が書いてあります。牧場Lv3で岩・灯りの区域が開きます。	牧场扩大了，新区域开放了。\n@- 区域是拉比生活的地方\n干草·花田、水·树荫、岩石·灯火，每只拉比都有喜欢的地方。喜欢的区域开放后，第二天早上会多做一份材料。\n@- 有些拉比需要区域才会跟来\n图鉴提示里写着需要哪个区域。牧场3级会开放岩石·灯火区域。
+tutorial.once.ranch_zones	목장이 커져 새 쉼터가 생겼어요.\n@- 쉼터는 라비가 지내는 자리\n건초·꽃밭, 물·그늘, 바위·등불처럼 라비마다 좋아하는 자리가 있어요. 좋아하는 쉼터가 열리면 다음 아침 재료를 하나 더 만들어요.\n@- 쉼터가 있어야 따라오는 라비\n도감 힌트에 필요한 쉼터가 적혀 있어요. 목장 3레벨에는 바위·등불 쉼터가 열려요.	Your ranch grew and a new zone opened.\n@- Zones are where Labi live\nHay and flowers, water and shade, rocks and lamps: each Labi has a favorite. With its favorite zone open, it makes one extra material each morning.\n@- Some Labi need a zone to follow you\nThe Labidex hint says which zone. Ranch Lv 3 opens rocks and lamps.	牧場が広がり、新しい区域ができました。\n@- 区域はラビの居場所\n干し草・花畑、水・日陰、岩・灯りのように、ラビごとに好きな場所があります。好きな区域が開くと次の朝に材料を一つ多く作ります。\n@- 区域がないとついてこないラビ\n図鑑のヒントに必要な区域が書いてあります。牧場Lv3で岩・灯りの区域が開きます。	牧场扩大了，新区域开放了。\n@- 区域是拉比生活的地方\n干草·花田、水·树荫、岩石·灯火，每只拉比都有喜欢的地方。喜欢的区域开放后，第二天早上会多做一份材料。\n@- 有些拉比需要区域才会跟来\n图鉴提示里写着需要哪个区域。牧场3级会开放岩石·灯火区域。
 tutorial.once.song	새로 들은 가락: {1}\n효과: {2}\n@- 공방에서 악보로 만들어요\n들은 가락은 마을 악기 공방의 악보 단추에서 악보 곡이 돼요.	New melody: {1}\nEffect: {2}\n@- Turn it into a score at the workshop\nMelodies you hear become songs with the Scores button in the village workshop.	新しく聞いた旋律：{1}\n効果：{2}\n@- 工房で楽譜にする\n聞いた旋律は村の楽器工房の楽譜ボタンから曲になります。	新听到的旋律：{1}\n效果：{2}\n@- 在工坊做成乐谱\n听到的旋律可在村庄乐器工坊用乐谱按钮做成曲子。
 village.workshop.new_song	♪ 악보로 만들 가락 {0}개	♪ {0} tune(s) to write up	♪ 楽譜にする調べ {0}	♪ 可写成乐谱的曲调 {0} 段
 village.toast.new_song	서식지에서 들은 가락 {0}개를 악기 공방에서 악보로 만들 수 있어요	You can turn {0} tune(s) you heard in the habitats into sheet music at the instrument workshop	生息地で聞いた調べ {0} つを楽器工房で楽譜にできます	可以在乐器工坊把在栖息地听到的 {0} 段曲调做成乐谱
@@ -2091,7 +2109,7 @@ help.name.b_cabin	오두막	Cabin	小屋	小屋
 help.name.b_board	의뢰 게시판	Request board	依頼掲示板	委托公告板
 help.name.b_peddler	떠돌이 상인	Peddler	行商人	流浪商人
 help.name.band_timing	누른 때와 흔들림	Timing and wobble	押したタイミングとブレ	按键时机与晃动
-help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
+help.name.ranch_zones	목장 쉼터	Ranch zones	牧場の区域	牧场区域
 help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
 pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？

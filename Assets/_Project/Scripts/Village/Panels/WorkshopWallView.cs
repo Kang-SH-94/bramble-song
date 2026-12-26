@@ -151,7 +151,7 @@ namespace BrambleSong.Village
         }
 
         /// <summary>고른 소리에 맞는 악기 그림(전자: 건반·일렉 기타, 신시사이저).</summary>
-        private static string PictureOf(Instrument inst, int version)
+        internal static string PictureOf(Instrument inst, int version)
         {
             if (version >= InstrumentVersionRules.Synth) return "Workshop/item_synth";
             if (version == InstrumentVersionRules.Electric) return inst == Instrument.Harp ? "Workshop/item_guitar" : "Workshop/item_keyboard";
@@ -179,7 +179,7 @@ namespace BrambleSong.Village
             int count = bell ? Slots : Slots - 1;
             for (int i = 0; i < count; i++) DrawSlot(l, i);
             GladeGui.Sign(l.SignX, l.SignY, title);
-            DrawCoins(l.Coins);
+            DrawCoins(l.Coins, coins);
             CabinRoomView.IconButton(l.Songs, songsText, "Workshop/icon_sheet", 20, UiPart.Button, 16);
             if (newSongs != null) GladeGui.NewTag(l.Songs.Right - 34, l.Songs.Y - 5, newSongs, 18);
             if (canGrow) CabinRoomView.IconButton(l.Grow, growText, "Workshop/icon_up", 20, UiPart.Button, 16);
@@ -258,11 +258,18 @@ namespace BrambleSong.Village
             float s = MenuDraw.Scale, w = (BuildingRules.MaxInstrumentGrade * 13 + 11) * s;
             var t = new Rect(Mathf.Round(at.center.x - w / 2), at.y + 2 * s, w, 16 * s);
             UiSkin.Round(t, 8 * s, on ? UiSkin.Selected : UiSkin.PanelFill);
-            for (int i = 0; i < BuildingRules.MaxInstrumentGrade; i++)
+            DrawPips(t.x + 7 * s, t.center.y, grade, BuildingRules.MaxInstrumentGrade);
+        }
+
+        /// <summary>단계 동그라미. x·centerY는 화면 픽셀, 한 칸은 13(논리 픽셀).</summary>
+        internal static void DrawPips(float x, float centerY, int filled, int count)
+        {
+            float s = MenuDraw.Scale;
+            for (int i = 0; i < count; i++)
             {
-                var o = new Rect(t.x + (7 + i * 13) * s, t.center.y - 5 * s, 10 * s, 10 * s);
+                var o = new Rect(x + i * 13 * s, centerY - 5 * s, 10 * s, 10 * s);
                 UiSkin.Round(o, 5 * s, UiSkin.SwitchOffEdge);
-                UiSkin.Round(new Rect(o.x + 1.6f * s, o.y + 1.6f * s, o.width - 3.2f * s, o.height - 3.2f * s), 3.4f * s, i < grade ? UiSkin.AccentFill : UiSkin.PanelFill);
+                UiSkin.Round(new Rect(o.x + 1.6f * s, o.y + 1.6f * s, o.width - 3.2f * s, o.height - 3.2f * s), 3.4f * s, i < filled ? UiSkin.AccentFill : UiSkin.PanelFill);
             }
         }
 
@@ -279,7 +286,7 @@ namespace BrambleSong.Village
 
         // ---------- 고른 악기 ----------
 
-        private void DrawCoins(UiRect r)
+        internal static void DrawCoins(UiRect r, string coins)
         {
             GladeGui.Paper(r, false);
             HudZones.Mark(MenuDraw.ToScreen(r));
