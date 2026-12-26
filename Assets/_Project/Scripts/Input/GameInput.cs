@@ -29,6 +29,15 @@ namespace BrambleSong.Controls
         public string EffectivePath { get { return Action.bindings[BindingIndex].effectivePath; } }
     }
 
+    /// <summary>키 바꾸기가 어떻게 끝났는지. 옵션 화면이 안내 글을 고를 때 쓴다.</summary>
+    public enum RebindEnd
+    {
+        Done = 0,    // 바꿨거나 취소
+        Swapped = 1, // 다른 칸이 쓰던 키라 서로 바꿨다
+        Blocked = 2, // 서로 바꾸면 또 다른 칸과 겹쳐서 바꾸지 않았다
+        Arrow = 3,   // 방향키는 걷기 전용이라 바꾸지 않았다
+    }
+
     public static class GameInput
     {
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
@@ -342,9 +351,10 @@ namespace BrambleSong.Controls
 
         /// <summary>
         /// 키 바꾸기를 시작한다. 다음에 누른 키가 새 키가 되고, Esc는 취소다.
-        /// 다른 칸이 이미 그 키를 쓰면 두 칸의 키를 서로 바꾸고 onDone(겹친 칸)을 알려 준다. 겹침이 없거나 취소면 null.
+        /// 다른 칸이 이미 그 키를 쓰면 두 칸의 키를 서로 바꾸고, 바꿀 수 없으면 원래 키로 둔다(KeyNames.PlanSwap).
+        /// onDone(끝난 모양, 누른 키, 겹친 칸)으로 알려 준다. 겹친 칸이 없으면 null.
         /// </summary>
-        public static void StartRebind(RebindSlot slot, Action<RebindSlot> onDone)
+        public static void StartRebind(RebindSlot slot, Action<RebindEnd, string, RebindSlot> onDone)
         {
             if (activeRebind != null) return;
             string oldPath = slot.EffectivePath;
@@ -359,41 +369,56 @@ namespace BrambleSong.Controls
                 .OnMatchWaitForAnother(0.05f)
                 .OnComplete(op =>
                 {
-                    if (slot.EffectivePath.EndsWith("/anyKey", StringComparison.OrdinalIgnoreCase))
+                    string newPath = slot.EffectivePath;
+                    RebindSlot other = null;
+                    RebindEnd end;
+                    // 묶음 키(anyKey)나 Windows가 먼저 가져가는 키(Windows 키, Alt)가 잡혔으면 원래 키로
+                    if (newPath.EndsWith("/anyKey", StringComparison.OrdinalIgnoreCase) || KeyNames.IsSystemKey(newPath))
                     {
-                        slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath); // 묶음 키가 잡혔으면 원래 키로
-                        FinishRebind();
-                        if (onDone != null) onDone(null);
-                        return;
+                        slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath);
+                        end = RebindEnd.Done;
                     }
-                    RebindSlot swapped = SwapIfConflict(slot, oldPath);
+                    else end = SwapIfConflict(slot, oldPath, newPath, out other);
                     FinishRebind();
-                    if (onDone != null) onDone(swapped);
+                    if (onDone != null) onDone(end, newPath, other);
                 })
                 .OnCancel(op =>
                 {
                     FinishRebind();
-                    if (onDone != null) onDone(null);
+                    if (onDone != null) onDone(RebindEnd.Done, oldPath, null);
                 })
                 .Start();
         }
 
-        private static RebindSlot SwapIfConflict(RebindSlot changed, string oldPath)
+        private static RebindEnd SwapIfConflict(RebindSlot changed, string oldPath, string newPath, out RebindSlot other)
         {
+            other = null;
+            if (UseOf(changed.Action) == KeyUse.Other && KeyNames.IsArrow(newPath))
+            {
+                changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
+                return RebindEnd.Arrow;
+            }
             var paths = new List<string>(RebindSlots.Count);
             var uses = new List<KeyUse>(RebindSlots.Count);
             int changedIndex = -1;
             for (int i = 0; i < RebindSlots.Count; i++)
             {
-                paths.Add(RebindSlots[i].EffectivePath);
+                paths.Add(RebindSlots[i] == changed ? oldPath : RebindSlots[i].EffectivePath);
                 uses.Add(UseOf(RebindSlots[i].Action));
                 if (RebindSlots[i] == changed) changedIndex = i;
             }
-            int other = KeyNames.FindConflict(paths, uses, changedIndex, changed.EffectivePath);
-            if (other < 0) return null;
-            var slot = RebindSlots[other];
-            slot.Action.ApplyBindingOverride(slot.BindingIndex, oldPath);
-            return slot;
+            var swaps = new List<int>();
+            int blocked = KeyNames.PlanSwap(paths, uses, changedIndex, newPath, swaps);
+            if (blocked >= 0)
+            {
+                changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
+                other = RebindSlots[blocked];
+                return RebindEnd.Blocked;
+            }
+            if (swaps.Count == 0) return RebindEnd.Done;
+            foreach (int i in swaps) RebindSlots[i].Action.ApplyBindingOverride(RebindSlots[i].BindingIndex, oldPath);
+            other = RebindSlots[swaps[0]];
+            return RebindEnd.Swapped;
         }
 
         private static KeyUse UseOf(InputAction action)

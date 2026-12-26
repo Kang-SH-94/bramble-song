@@ -22,8 +22,9 @@ sealed class Persona
     public Route Route;
     /// <summary>구역에 숨은 라비를 찾아낼 확률(덤불을 얼마나 살피는지).</summary>
     public double FindChance;
-    /// <summary>등급별 테이밍 성공 확률(부르기에 성공한 뒤). ★1부터.</summary>
-    public double[] TameSkill;
+    /// <summary>박에서 벗어나는 정도(초, 표준편차)와 음마다 못 누름·다른 키 누름 확률. 테이밍과 공연을 이 손으로 진짜 쳐 본다(Skill). 사용자 공연 기록이 ±0.026초였다.</summary>
+    public double HitSigma, NoteMiss, WrongKey;
+    public BandDifficulty ConcertDifficulty = BandDifficulty.Easy;
     /// <summary>구역 덤불 12곳 중 살피는 비율(재료).</summary>
     public double BushFrac;
     /// <summary>하루에 쓰는 시간대 수(4 = 아침~밤 모두).</summary>
@@ -43,21 +44,23 @@ sealed class Persona
     public double CallReact = 0.33, CallMiss = 0.03;
     /// <summary>편지·나래 이야기를 그날 이어 갈 확률(이웃에게 말을 거는지).</summary>
     public double QuestDone = 0.95;
+    /// <summary>그날 잊지 않고 하는 확률: 오늘의 노래, 저녁 연주, 게시판(의뢰·수집 기록) 받기, 짝짓기, 먹이. 사람은 언제나 잊을 수 있다(12-26 사용자).</summary>
+    public double SongDone = 0.7, SerenadeDone = 0.5, ClaimDone = 0.5, BreedDone = 0.1, RequestDone = 1;
+    /// <summary>못 끝낸 의뢰를 다른 의뢰로 바꿀 확률(하루 한 번 단추).</summary>
+    public double SwapChance = 0.2;
+    /// <summary>다음에 지을 것에 멜만 모자라면 다른 것을 사지 않고 모을 확률.</summary>
+    public double Saves = 0.5;
 
     public static Persona[] All()
     {
         return new[]
         {
-            new Persona { Name = "smart", Ko = "꼼꼼한 수집가", Route = Route.Smart, FindChance = 0.9, TameSkill = new[] { 0.97, 0.93, 0.85, 0.75, 0.6, 0.5 }, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
-            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, TameSkill = new[] { 0.95, 0.9, 0.8, 0.7, 0.55, 0.45 }, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.35, CallMiss = 0.05, QuestDone = 0.8 },
-            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, TameSkill = new[] { 0.85, 0.75, 0.6, 0.45, 0.3, 0.2 }, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.42, CallMiss = 0.15, QuestDone = 0.5 },
-            new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, TameSkill = new[] { 0.9, 0.85, 0.7, 0.6, 0.4, 0.3 }, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.7 },
+            new Persona { Name = "smart", Ko = "꼼꼼한 수집가", SwapChance = 0.8, Route = Route.Smart, FindChance = 0.9, HitSigma = 0.03, NoteMiss = 0.02, WrongKey = 0.02, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.95, SerenadeDone = 0.9, ClaimDone = 0.95, BreedDone = 0.5, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
+            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, HitSigma = 0.04, NoteMiss = 0.04, WrongKey = 0.05, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.7, SerenadeDone = 0.4, ClaimDone = 0.6, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.35, CallMiss = 0.05, QuestDone = 0.8 },
+            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, HitSigma = 0.065, NoteMiss = 0.1, WrongKey = 0.1, SongDone = 0.5, SerenadeDone = 0.2, ClaimDone = 0.2, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.42, CallMiss = 0.15, QuestDone = 0.5 },
+            new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, HitSigma = 0.05, NoteMiss = 0.06, WrongKey = 0.07, SongDone = 0.7, SerenadeDone = 0.5, ClaimDone = 0.5, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.7 },
+            // 할 일을 자주 잊는 사람: 손은 친구 테스트와 같고, 약속·의뢰·노래·먹이를 절반 넘게 잊는다.
+            new Persona { Name = "forget", Ko = "자주 잊는 사람", SwapChance = 0, Route = Route.Homebody, FindChance = 0.65, HitSigma = 0.05, NoteMiss = 0.06, WrongKey = 0.07, SongDone = 0.3, SerenadeDone = 0.15, ClaimDone = 0.15, BreedDone = 0, RequestDone = 0.35, BushFrac = 0.5, ConcertChance = 0.15, DoesRequests = true, ManagesRanch = false, FeedCount = 0, FierceWin = 0.5, EventDone = 0.5, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.35 },
         };
-    }
-
-    public double TameChance(int grade)
-    {
-        int g = grade < 1 ? 1 : grade > 6 ? 6 : grade;
-        return TameSkill[g - 1];
     }
 }

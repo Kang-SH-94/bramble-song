@@ -23,6 +23,11 @@ namespace BrambleSong.Logic
             { "backquote", "`" }, { "quote", "'" }, { "semicolon", ";" }, { "comma", "," }, { "period", "." },
             { "slash", "/" }, { "backslash", "\\" }, { "leftbracket", "[" }, { "rightbracket", "]" },
             { "minus", "-" }, { "equals", "=" },
+            // 줄이지 않으면 "PRINTSCREEN"처럼 키 판 밖으로 삐져나온다
+            { "pageup", "PgUp" }, { "pagedown", "PgDn" }, { "insert", "Ins" }, { "delete", "Del" }, { "home", "Home" }, { "end", "End" },
+            { "printscreen", "PrtSc" }, { "scrolllock", "ScrLk" }, { "numlock", "NumLk" }, { "pause", "Pause" }, { "contextmenu", "Menu" },
+            { "leftmeta", "Win" }, { "rightmeta", "Win" },
+            { "numpadplus", "Num+" }, { "numpadminus", "Num-" }, { "numpadmultiply", "Num*" }, { "numpaddivide", "Num/" }, { "numpadperiod", "Num." }, { "numpadequals", "Num=" },
             { "leftbutton", "LMB" }, { "rightbutton", "RMB" }, { "middlebutton", "MMB" },
         };
 
@@ -51,6 +56,43 @@ namespace BrambleSong.Logic
         {
             return (a == KeyUse.Walk && b == KeyUse.Notes) || (a == KeyUse.Notes && b == KeyUse.Walk);
         }
+
+        /// <summary>Windows가 먼저 가져가는 키: Windows 키(시작 메뉴)와 Alt(Alt+Tab, 창 메뉴). 키를 기다리는 중 Alt+Tab을 하면 Alt가 새 키로 잡히던 것을 막는다.</summary>
+        public static bool IsSystemKey(string path)
+        {
+            return path.EndsWith("Meta", System.StringComparison.OrdinalIgnoreCase) || path.EndsWith("Alt", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>방향키는 걷기에 늘 같이 쓰인다(바꿀 수 없음). 걷기와 나눠 쓸 수 없는 행동에 주면 걸을 때마다 그 행동이 된다.</summary>
+        public static bool IsArrow(string path)
+        {
+            string name = Short(path);
+            return name == "↑" || name == "↓" || name == "←" || name == "→";
+        }
+
+        /// <summary>
+        /// 칸 changing의 키를 newPath로 바꿀 때 옛 키(paths[changing])를 받아야 하는 칸들을 swaps에 담는다. paths는 바꾸기 전 키다.
+        /// 돌려주는 값: 서로 바꿔도 되면 -1, 옛 키를 받을 칸이 또 다른 칸과 겹치면 그 받을 칸 번호(이때는 아무것도 바꾸지 않아야 한다).
+        /// 왜: 걷기 D와 노트 D처럼 한 키를 두 칸이 나눠 쓴다. 한 칸만 보고 바꾸면 노트 D를 E로 바꿨을 때 "살피기"가 D가 되어
+        /// 오른쪽으로 걸을 때마다 살피기가 되고, "살피기"를 D로 바꾸면 노트 D가 그대로 남아 한 키가 두 일을 했다(12-27 옵션 점검).
+        /// </summary>
+        public static int PlanSwap(IList<string> paths, IList<KeyUse> uses, int changing, string newPath, List<int> swaps)
+        {
+            swaps.Clear();
+            string oldPath = paths[changing];
+            if (Same(oldPath, newPath)) return -1;
+            for (int i = 0; i < paths.Count; i++)
+                if (i != changing && Same(paths[i], newPath) && !CanShareKey(uses[i], uses[changing])) swaps.Add(i);
+            foreach (int taker in swaps)
+            {
+                if (uses[taker] == KeyUse.Other && IsArrow(oldPath)) return taker;
+                for (int j = 0; j < paths.Count; j++)
+                    if (j != changing && j != taker && Same(paths[j], oldPath) && !CanShareKey(uses[j], uses[taker])) return taker;
+            }
+            return -1;
+        }
+
+        private static bool Same(string a, string b) { return string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase); }
 
         /// <summary>FindConflict와 같지만, 같은 키를 나눠 써도 되는 묶음(CanShareKey)의 칸은 겹침으로 보지 않는다. uses는 paths와 같은 순서다.</summary>
         public static int FindConflict(IList<string> paths, IList<KeyUse> uses, int changing, string newPath)

@@ -20,7 +20,7 @@ namespace BrambleSong.Tests
             var song = BandSongBook.Get(id);
             var chart = new List<BandChartNote>();
             BandConcertChart.Build(song, band, d, 4, 0, song.StepSeconds, 0, -1, -1, new List<BandNote>(), chart);
-            return new BandPlaySession(chart, song.StepSeconds);
+            return new BandPlaySession(chart, song.StepSeconds, d);
         }
 
         private static double End(BandPlaySession s) { return s.EndTimeOf(s.Notes[s.Notes.Count - 1]) + 1; }
@@ -153,6 +153,39 @@ namespace BrambleSong.Tests
             late.Tick(1.11);
             Assert.AreEqual(BandJudge.None, late.Press(0, 1.13));
             Assert.AreEqual(1, late.Fails, "늦게 눌러 놓친 노트도 놓침 하나");
+        }
+
+        [Test]
+        public void WrongLanePressAndTheMissedNoteCountAsOneMiss()
+        {
+            // 1초 노트(왼쪽 길)를 치려다 옆 길을 눌렀다: 놓침 하나만 남아야 한다.
+            var s = Notes(At(1, 0), At(3, 2));
+            Assert.AreEqual(BandJudge.Miss, s.Press(1, 1.02));
+            s.Tick(1.2);
+            Assert.AreEqual(1, s.Miss);
+            Assert.AreEqual(0, s.EmptyPress, "옆 길 실수는 놓침과 합친다");
+            // 옆 길을 누른 뒤 제때 고쳐 누른 것은 놓침이 없으니 헛누름이 그대로 남는다.
+            var fixedPress = Notes(At(1, 0), At(3, 2));
+            fixedPress.Press(1, 1.0);
+            Assert.AreEqual(BandJudge.Perfect, fixedPress.Press(0, 1.03));
+            fixedPress.Tick(1.2);
+            Assert.AreEqual(1, fixedPress.EmptyPress);
+            // 헛누름 하나가 그 길의 다음 노트에서도 한 번 더 빠지지 않는다.
+            var twice = Notes(At(1, 0), At(1.15, 1));
+            twice.Press(1, 1.0);
+            twice.Tick(1.5);
+            Assert.AreEqual(2, twice.Miss);
+            Assert.AreEqual(0, twice.EmptyPress);
+        }
+
+        [Test]
+        public void OnlyEasyHasTheWiderWindow()
+        {
+            var note = new List<BandChartNote> { At(1, 0) };
+            Assert.AreEqual(BandJudge.Good, new BandPlaySession(note, 0.25, BandDifficulty.Easy).Press(0, 1.12));
+            Assert.AreEqual(BandJudge.Perfect, new BandPlaySession(note, 0.25, BandDifficulty.Easy).Press(0, 1.07));
+            Assert.AreEqual(BandJudge.Miss, new BandPlaySession(note, 0.25, BandDifficulty.Normal).Press(0, 1.12));
+            Assert.AreEqual(BandJudge.Good, new BandPlaySession(note, 0.25, BandDifficulty.Hard).Press(0, 1.07));
         }
 
         [Test]

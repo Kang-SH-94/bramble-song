@@ -43,6 +43,12 @@ namespace BrambleSong.Logic
         public int Columns;
         public int RowsPerColumn;
 
+        /// <summary>제목 줄 오른쪽 끝의 "돌아가기" 버튼. 가운데 제목·아래 탭과 겹치지 않는 크기.</summary>
+        public UiRect BackButton
+        {
+            get { return new UiRect(Title.Right - MenuLayout.TabGap - MenuLayout.BackWidth, Title.Y, MenuLayout.BackWidth, MenuLayout.TabHeight - 1); }
+        }
+
         /// <summary>탭 번호의 칸 (탭 줄을 같은 너비로 나눈다).</summary>
         public UiRect Tab(int index, int tabCount)
         {
@@ -78,6 +84,7 @@ namespace BrambleSong.Logic
         public const int TitleHeight = 26;
         public const int TabHeight = 22;
         public const int TabGap = 4;
+        public const int BackWidth = 96;
         public const int RowHeight = 22;
         public const int ColumnGap = 14;
         public const int NoteHeight = 30;   // 두 줄 안내 (흐린 칸의 이유, 키 바꾸기 안내)

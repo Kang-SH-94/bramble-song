@@ -39,6 +39,12 @@ namespace BrambleSong.Logic
         /// <summary>게시판에 붙는 의뢰 수.</summary>
         public const int MaxOpen = 3;
 
+        /// <summary>
+        /// "라비 데려오기" 의뢰는 한 번에 이만큼만 붙는다. 못 만난 라비 의뢰가 게시판 세 칸을 다 차지하면
+        /// 끝낼 의뢰가 없어 7일째쯤부터 멜 벌이가 뚝 떨어졌다(12-27 가상 플레이).
+        /// </summary>
+        public const int MaxShowMonster = 1;
+
         /// <summary>마을 사람 수(번역표 request.giver.0 ~ 3).</summary>
         public const int GiverCount = 4;
 
@@ -53,7 +59,7 @@ namespace BrambleSong.Logic
             var random = new SeededRandom(save.Day * 7349 + 101);
             bool added = false;
             int guard = 0;
-            while (save.Requests.Count < MaxOpen && guard++ < 20)
+            while (save.Requests.Count < MaxOpen && guard++ < 40)
             {
                 var r = Make(save, random);
                 if (r == null) continue;
@@ -84,6 +90,7 @@ namespace BrambleSong.Logic
                 }
                 case RequestKind.ShowMonster:
                 {
+                    if (CountOf(save, kind) >= MaxShowMonster) return null;
                     string id = PickSpecies(save, random);
                     if (id == null || HasSame(save, kind, 0, id)) return null;
                     r.SpeciesId = id;
@@ -258,6 +265,13 @@ namespace BrambleSong.Logic
             foreach (var h in spec.Habitats)
                 if (HabitatUnlockRules.IsOpen(save, h) && level >= RegionPlan.AppearLevel((int)h, spec.Grade)) return true;
             return false;
+        }
+
+        private static int CountOf(SaveData save, RequestKind kind)
+        {
+            int n = 0;
+            foreach (var r in save.Requests) if (r.Kind == kind) n++;
+            return n;
         }
 
         private static bool HasSame(SaveData save, RequestKind kind, CraftMaterial material, string speciesId)

@@ -203,7 +203,7 @@ namespace BrambleSong.UI
                 UiSkin.RoundLine(c, 4 * s, Mathf.Max(1, (on ? 2 : 1) * s), on ? UiSkin.RoleGoldHi : skin.Line);
                 UiSkin.Round(new Rect(c.x + c.width * 0.24f, c.yMax - 5 * s, c.width * 0.52f, 2 * s), s, tint);
                 string text = on && waiting ? "…" : noteKeys[GestureCalmHud.ColumnsFor(lanes)[lane]];
-                MenuDraw.Text(new UiRect(cap.X, cap.Y - 1, cap.W, cap.H - 2), text, middle, on ? UiSkin.RoleGoldInk : skin.KeyInk);
+                GladeGui.Fit(new UiRect(cap.X, cap.Y - 1, cap.W, cap.H - 2), text, on ? UiSkin.RoleGoldInk : skin.KeyInk); // 8키 판은 좁아 "Space" 같은 긴 이름만 조금 작게
             }
             if (waiting && picked >= 0)
             {

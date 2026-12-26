@@ -127,6 +127,11 @@ static class Report
         var src = sims.SelectMany(x => x.CoinSources).GroupBy(kv => kv.Key).Select(g => (g.Key, g.Sum(kv => kv.Value))).OrderByDescending(t => t.Item2).ToList();
         int srcTotal = src.Sum(t => t.Item2);
         sb.AppendLine("- 멜 벌이 나눔: " + string.Join(", ", src.Select(t => t.Key + " " + Pct(t.Item2, srcTotal))));
+        var sink = sims.SelectMany(x => x.CoinSinks).GroupBy(kv => kv.Key).Select(g => (g.Key, g.Sum(kv => kv.Value))).OrderByDescending(t => t.Item2).ToList();
+        sb.AppendLine("- 멜 쓴 곳: " + string.Join(", ", sink.Select(t => t.Key + " " + Pct(t.Item2, sink.Sum(x => x.Item2)))));
+        sb.AppendLine("- 테이밍 성공(진짜 판정으로 쳐 봄): " + string.Join(", ", Enumerable.Range(1, 6).Where(g => sims.Sum(x => x.TameTries[g]) > 0).Select(g => "★" + g + " " + Pct(sims.Sum(x => x.TameWins[g]), sims.Sum(x => x.TameTries[g])) + "(" + sims.Sum(x => x.TameTries[g]) + "번)")));
+        sb.AppendLine("- 공연 등급(" + p.ConcertDifficulty + "): " + string.Join(", ", Enumerable.Range(0, 6).Select(r => (BandRank)r + " " + Pct(sims.Sum(x => x.ConcertRanks[r]), sims.Sum(x => x.ConcertRanks.Sum())))) + ", 판마다 " + sims.Average(x => x.ConcertRanks.Sum()).ToString("0.0") + "번");
+        EarlyBlock(sb, sims);
         // 건물.
         sb.AppendLine("- 지은 날(중앙): " + Builds(sims));
         var blockers = sims.SelectMany(x => x.BuildBlockers()).GroupBy(x => x).OrderByDescending(g => g.Count()).Take(5).Select(g => g.Key + "(" + g.Count() + "판)");
@@ -136,6 +141,51 @@ static class Report
         sb.AppendLine("- 하루 걸린 시간 어림: " + Med(sims.SelectMany(s => s.Days).Select(d => d.Minutes).ToList()).ToString("0.0") + "분, " + days + "일 합 " + (int)Med(sims.Select(s => s.TotalMinutes).ToList()) + "분");
         if (ranchWork) RanchWorkLines(sb, sims);
         sb.AppendLine();
+    }
+
+    /// <summary>초반(새 게임 ~ "별보다 크게" 끝)만 잘라 본다: 이야기가 끝난 날의 시간·레벨·멜과, 날마다 저녁에 남은 멜·새 친구.</summary>
+    static void EarlyBlock(StringBuilder sb, List<Sim> sims)
+    {
+        var ends = sims.Select(s => s.Days.FirstOrDefault(d => d.Notes.Contains("나래 끝"))).Where(d => d != null).ToList();
+        var byDay = sims.Select(s => (s, end: s.Days.FirstOrDefault(d => d.Notes.Contains("나래 끝")))).Where(t => t.end != null).ToList();
+        if (ends.Count > 0)
+            sb.AppendLine("- 초반 끝(별보다 크게 끝): " + ends.Count + "/" + sims.Count + "판, 날 " + Spread(ends.Select(d => (double)d.Day)) + ", 분 " + Spread(byDay.Select(t => t.s.Days.Where(d => d.Day <= t.end.Day).Sum(d => d.Minutes))) + ", 레벨 " + Spread(ends.Select(d => (double)d.Level)) + ", 멜 " + Spread(ends.Select(d => (double)d.Coins)) + ", 친구 " + Spread(ends.Select(d => (double)d.Species)) + " (낮은 10% / 가운데 / 높은 10%)");
+        int days = Math.Min(14, sims[0].Days.Count);
+        sb.AppendLine("| 날 | " + string.Join(" | ", Enumerable.Range(1, days)) + " |");
+        sb.AppendLine("|---|" + string.Concat(Enumerable.Repeat("---|", days)));
+        Row(sb, "레벨", sims, days, d => d.Level);
+        Row(sb, "번 멜", sims, days, d => d.CoinsGained);
+        Row(sb, "쓴 멜", sims, days, d => d.CoinsSpent);
+        Row(sb, "남은 멜", sims, days, d => d.Coins);
+        Row(sb, "친구 종", sims, days, d => d.Species);
+        Row(sb, "분", sims, days, d => d.Minutes);
+        Mean(sb, "끝낸 의뢰(평균)", sims, days, d => d.RequestsDone);
+        Mean(sb, "남은 의뢰: 아직 못 구하는 재료", sims, days, d => d.StuckNoSource);
+        Mean(sb, "남은 의뢰: 재료 모자람", sims, days, d => d.StuckMaterial);
+        Mean(sb, "남은 의뢰: 라비 데려오기", sims, days, d => d.StuckLabi);
+        Mean(sb, "남은 의뢰: 먹이·기분", sims, days, d => d.StuckOther);
+        Mean(sb, "목장이 차서 못 데려온 새 종", sims, days, d => d.RanchFullLostNew);
+        sb.AppendLine("| 새 친구 없는 판 | " + string.Join(" | ", Enumerable.Range(0, days).Select(i => Pct(sims.Count(s => s.Days[i].NewToday == 0), sims.Count))) + " |");
+        foreach (int d in new[] { 5, 8, 11 }.Where(x => x <= days))
+            sb.AppendLine("| 목장2를 막은 것 " + d + "일째: " + string.Join(", ", sims.Where(s => s.Days[d - 1].Ranch2Missing != null).GroupBy(s => s.Days[d - 1].Ranch2Missing).OrderByDescending(g => g.Count()).Take(4).Select(g => (g.Key == "" ? "없음" : g.Key) + " " + Pct(g.Count(), sims.Count))) + " |");
+        sb.AppendLine("| 아무것도 안 산 판 | " + string.Join(" | ", Enumerable.Range(0, days).Select(i => Pct(sims.Count(s => s.Days[i].CoinsSpent == 0), sims.Count))) + " |");
+        sb.AppendLine();
+    }
+
+    static void Mean(StringBuilder sb, string name, List<Sim> sims, int days, Func<DayLog, double> pick)
+    {
+        sb.AppendLine("| " + name + " | " + string.Join(" | ", Enumerable.Range(0, days).Select(i => sims.Average(s => pick(s.Days[i])).ToString("0.0"))) + " |");
+    }
+
+    static void Row(StringBuilder sb, string name, List<Sim> sims, int days, Func<DayLog, double> pick)
+    {
+        sb.AppendLine("| " + name + " | " + string.Join(" | ", Enumerable.Range(0, days).Select(i => Med(sims.Select(s => pick(s.Days[i])).ToList()).ToString("0"))) + " |");
+    }
+
+    static string Spread(IEnumerable<double> values)
+    {
+        var v = values.OrderBy(x => x).ToList();
+        return v[v.Count / 10].ToString("0") + "/" + v[v.Count / 2].ToString("0") + "/" + v[v.Count * 9 / 10].ToString("0");
     }
 
     static void RanchWorkLines(StringBuilder sb, List<Sim> sims)

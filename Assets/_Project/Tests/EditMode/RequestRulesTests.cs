@@ -30,6 +30,27 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void OnlyOneShowMonsterRequestAtATime()
+        {
+            // 못 끝낸 "라비 데려오기"가 세 칸을 다 차지해 끝낼 의뢰가 없어지던 문제. 데려오기는 안 하고 다른 의뢰만 끝내며 여러 날을 보낸다.
+            var s = new SaveData { Day = 1 };
+            s.SetLevel(BuildingId.Ranch, 1);
+            for (int i = 0; i < 3; i++) s.Ranch.Add(Monster(i + 1, "mouse"));
+            int seen = 0;
+            for (; s.Day < 60; s.Day++)
+            {
+                RequestRules.Refill(s);
+                Assert.AreEqual(RequestRules.MaxOpen, s.Requests.Count, "day " + s.Day);
+                RequestRules.Swap(s, s.Requests[0]);
+                int show = s.Requests.FindAll(r => r.Kind == RequestKind.ShowMonster).Count;
+                Assert.LessOrEqual(show, RequestRules.MaxShowMonster, "day " + s.Day);
+                seen += show;
+                s.Requests.RemoveAll(r => r.Kind != RequestKind.ShowMonster);
+            }
+            Assert.Greater(seen, 0, "데려오기 의뢰가 아예 사라지면 안 된다");
+        }
+
+        [Test]
         public void RefillPostsThreeOncePerDay()
         {
             var s = new SaveData { Day = 2 };
