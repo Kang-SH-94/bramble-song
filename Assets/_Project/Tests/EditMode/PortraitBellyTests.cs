@@ -26,6 +26,7 @@ namespace BrambleSong.Tests
         [TestCase("otter/front", 160, 170)]
         [TestCase("croc/front", 160, 190)]
         [TestCase("lizard/front", 160, 200)]
+        [TestCase("deer/front", 160, 150)]
         public void BellyIsNotSeeThrough(string pose, int x, int y)
         {
             Assert.Greater(AlphaAt(Path.Combine(FindPoses(), pose + ".bytes"), x, y), 240, pose + ": 배가 비쳐 보인다");
