@@ -1,5 +1,6 @@
 // 역할: 악기 공방 창. 악기 만들기(공방 단계: 하프 1, 북 2), 악기 다듬기(키 4 → 6 → 8, 목동 레벨),
 //       소리 버전 고르기(나무·전자·신시사이저, 공방 단계로 열림, InstrumentVersionRules), 악보 만들기(SongSection), 공방 짓기·레벨 올리기.
+//   첫 화면은 벽에 걸린 악기(WorkshopWallView, 화면 전체), 악보와 공방 넓히기는 아래 단추로 연다. Esc는 한 단계씩 돌아간다.
 // 붙이는 곳: 없음 (일반 C# 클래스). VillageScreen이 공방 문 앞(또는 빈 터)에서 E를 누르면 연다.
 using BrambleSong.Audio;
 using BrambleSong.Logic.Sound;
@@ -24,6 +25,76 @@ namespace BrambleSong.Village
         {
             base.Open();
             songs.Invalidate();
+            wallStamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
+            if (SceneOn) { wall.Open(Ctx.Save); wallStamp = WallStamp(); }
+        }
+
+        public override void OnClosed()
+        {
+            base.OnClosed();
+            PictureCache.ReleaseAll(); // 큰 그림(방, 악기)을 메모리에서 내린다
+        }
+
+        // ---------- 벽에 걸린 악기 화면 ----------
+
+        /// <summary>벽 화면 스위치. 끄면 예전 탭 창(악기·악보·건물)으로 돌아간다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private const float SubBackBright = 0.5f; // 악보·넓히기 창 뒤의 같은 방은 어둡게
+        /// <summary>아직 안 지었으면 걸 악기가 없으니 예전 짓기 창을 쓴다.</summary>
+        private bool SceneOn { get { return SceneEnabled && Ctx.Save.LevelOf(BuildingId.Workshop) > 0; } }
+
+        private readonly WorkshopWallView wall = new WorkshopWallView();
+        private int wallStamp = int.MinValue;
+
+        public override bool FullScreen { get { return SceneOn; } }
+
+        public override bool StepBack()
+        {
+            if (!SceneOn || Tab == TabInstruments) return false;
+            SelectTab(TabInstruments);
+            return true;
+        }
+
+        private int WallStamp()
+        {
+            var save = Ctx.Save;
+            unchecked
+            {
+                int h = (VillageGui.Stamp(save) * 31 + ShepherdLevelRules.Level(save)) * 31 + (int)StormQuestRules.Stage(save);
+                h = h * 31 + StormQuestRules.FeatherCount(save);
+                h = h * 31 + SongRules.PendingCraftCount(save);
+                for (int i = 0; i < Count; i++) h = (h * 31 + save.InstrumentGradeOf(InstrumentAt(i))) * 31 + save.InstrumentVersionOf(InstrumentAt(i));
+                return h;
+            }
+        }
+
+        public override void Draw(Rect area, out bool closeRequested)
+        {
+            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 공방이 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            if (Tab != TabInstruments)
+            {
+                WorkshopWallView.DrawBack(SubBackBright);
+                bool back;
+                base.Draw(area, out back);
+                if (back) StepBack();
+                return;
+            }
+            int now = WallStamp();
+            if (now != wallStamp) { wallStamp = now; wall.Rebuild(Ctx.Save); }
+            switch (wall.Draw())
+            {
+                case WorkshopAction.Craft: Craft(wall.SelectedInstrument); break;
+                case WorkshopAction.Refine: Upgrade(wall.SelectedInstrument); break;
+                case WorkshopAction.CraftBell: CraftBell(); break;
+                case WorkshopAction.PickSound: PickVersion(wall.SelectedInstrument, wall.PickedVersion); break;
+                case WorkshopAction.Songs: SelectTab(TabSongs); break;
+                case WorkshopAction.Grow: SelectTab(TabBuilding); break;
+                case WorkshopAction.Leave: closeRequested = true; break;
+            }
         }
 
         /// <summary>처음 열 때 한 번 뜨는 도움말(TutorialFlow). 아직 안 지었으면 짓기 안내(마을 첫 카드)가 대신 뜬다.</summary>
@@ -36,7 +107,8 @@ namespace BrambleSong.Village
             get
             {
                 // 아직 안 지었으면 만들 것이 없으니 짓기 칸만 보인다.
-                if (Ctx.Save.LevelOf(BuildingId.Workshop) <= 0) return null;
+                // 벽 화면에서는 탭 대신 아래 단추로 여니 탭 줄이 없다.
+                if (SceneOn || Ctx.Save.LevelOf(BuildingId.Workshop) <= 0) return null;
                 return new[] { VillageText.Get("village.tab.instruments", "악기"), VillageText.Get("village.tab.songs", "악보"), VillageText.Get("village.tab.building", "건물") };
             }
         }

@@ -115,12 +115,28 @@ namespace BrambleSong.Village
         /// </summary>
         public static string UpgradeReason(UpgradeResult r, CostView cost)
         {
-            // 목장 부품은 줍는 것이 아니라 라비에게 일을 맡겨 만든다.
-            if (r == UpgradeResult.NotEnoughMaterials && cost != null && cost.FirstShortMaterial == null && cost.FirstShortPart != null)
-                return Format("village.reason.part", "{0}이(가) 모자라요. 목장 '일 맡기기'에서 라비가 만들어요",
-                    Get(RanchWorkRules.PartNameKey(cost.FirstShortPart.Value), cost.FirstShortPart.Value.ToString()));
-            if (r != UpgradeResult.NotEnoughMaterials || cost == null || cost.FirstShortMaterial == null) return UpgradeReason(r);
-            var m = cost.FirstShortMaterial.Value;
+            if (r != UpgradeResult.NotEnoughMaterials || cost == null) return UpgradeReason(r);
+            if (cost.FirstShortMaterial != null) return MaterialReason(cost.FirstShortMaterial.Value);
+            return cost.FirstShortPart != null ? PartReason(cost.FirstShortPart.Value) : UpgradeReason(r);
+        }
+
+        /// <summary>드는 것 한 칸의 설명: 모자라면 어디서 얻는지, 넉넉하면 이름과 수.</summary>
+        public static string CostReason(CostView cost, int i)
+        {
+            if (cost.Enough[i]) return cost.Texts[i];
+            if (cost.MaterialOf[i] != null) return MaterialReason(cost.MaterialOf[i].Value);
+            if (cost.PartOf[i] != null) return PartReason(cost.PartOf[i].Value);
+            return cost.Icons[i] == VillageGui.CoinIcon ? UpgradeReason(UpgradeResult.NotEnoughCoins) : cost.Texts[i];
+        }
+
+        /// <summary>모자란 목장 부품: 줍는 것이 아니라 라비에게 일을 맡겨 만든다.</summary>
+        private static string PartReason(RanchPart p)
+        {
+            return Format("village.reason.part", "{0}이(가) 모자라요. 목장 '일 맡기기'에서 라비가 만들어요", Get(RanchWorkRules.PartNameKey(p), p.ToString()));
+        }
+
+        private static string MaterialReason(CraftMaterial m)
+        {
             // 목장에서만 나는 재료(솜털·비늘·노래 결정)는 어떤 등급 라비를 목장에 두면 되는지 알려 준다.
             if (CraftMaterials.IsRanchOnly(m))
                 return Format("village.reason.material_ranch", "{0}이(가) 모자라요. 목장에 ★{1} 이상 라비를 두면 만들어요", MaterialName(m), RanchProduceRules.MinGradeFor(m));
