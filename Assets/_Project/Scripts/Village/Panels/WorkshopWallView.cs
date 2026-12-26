@@ -214,14 +214,15 @@ namespace BrambleSong.Village
 
         // ---------- 벽 ----------
 
-        private static void DrawBoard(UiRect c)
+        /// <summary>널빤지를 댄 벽(수집 기록 진열장도 같이 쓴다).</summary>
+        internal static void DrawBoard(UiRect c, int firstSeam = 73, int seamStep = 74)
         {
             HudZones.Mark(MenuDraw.ToScreen(c));
             MenuDraw.Fill(new UiRect(c.X - 7, c.Y - 7, c.W + 14, c.H + 14), UiSkin.Outline);
             MenuDraw.Fill(new UiRect(c.X - 6, c.Y - 6, c.W + 12, c.H + 12), UiSkin.Wood);
             MenuDraw.Fill(new UiRect(c.X - 6, c.Y - 6, c.W + 12, 2), UiSkin.WoodLight);
             MenuDraw.Fill(c, UiSkin.WallBoard);
-            for (int x = c.X + 73; x < c.Right - 20; x += 74) // 널빤지 이음매
+            for (int x = c.X + firstSeam; x < c.Right - 20; x += seamStep) // 널빤지 이음매. 글과 겹치면 부르는 쪽이 자리를 옮긴다
             {
                 MenuDraw.Fill(new UiRect(x, c.Y, 1, c.H), UiSkin.ShelfSeam);
                 MenuDraw.Fill(new UiRect(x + 1, c.Y, 1, c.H), UiSkin.WallShine);
