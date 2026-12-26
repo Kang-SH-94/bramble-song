@@ -65,6 +65,26 @@ namespace BrambleSong.Tests
                 StringAssert.DoesNotContain("Cancel.WasPressedThisFrame", File.ReadAllText(file), Path.GetFileName(file));
         }
 
+        // 노래 영상이 나오는 장면은 처음 볼 때 말없이 건너뛰지 않는다(대화인 줄 알고 넘기다 노래 영상까지 놓친다는 지적).
+        [Test]
+        public void SongFilmsWarnBeforeTheFirstSkip()
+        {
+            string dir = Here();
+            for (int i = 0; i < 3; i++) dir = Path.GetDirectoryName(dir);
+            int films = 0;
+            foreach (var file in Directory.GetFiles(Path.Combine(dir, "Scripts", "Story"), "*Screen.cs"))
+            {
+                string code = File.ReadAllText(file);
+                if (!code.Contains("ScheduleBandStems")) continue; // 노래에 맞춘 영상을 트는 장면
+                films++;
+                StringAssert.Contains("if (firstTime) AskSkip();", code, Path.GetFileName(file));
+                StringAssert.Contains("LeaveConfirmScreen.ForSongFilm", code, Path.GetFileName(file));
+            }
+            Assert.GreaterOrEqual(films, 2);
+            StringAssert.Contains("new LetterFilmScreen(true)", File.ReadAllText(Path.Combine(dir, "Scripts", "Village", "VillageLetterQuest.cs")));
+            StringAssert.Contains("PushNaraeFilm(root.Save, opened)", File.ReadAllText(Path.Combine(dir, "Scripts", "Story", "StoryDirector.cs")));
+        }
+
         private static string Here([CallerFilePath] string path = "") { return path; }
     }
 }
