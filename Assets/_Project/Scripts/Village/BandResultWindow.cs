@@ -18,7 +18,7 @@ namespace BrambleSong.Village
         private const float NotesTop = TopH + CardH + 10f, NoteTextW = WindowW - 36f - LeftW - 14f - 24f - 20f;
         // 새로 열린 곡 카드: 한 줄에 네 장, 두 줄까지. 더 많으면 마지막 칸에 나머지 수를 적는다.
         private const int SongCols = 4, MaxSongTiles = 8;
-        private const float SongTitleH = 20f, SongPicH = 52f, SongTileH = SongPicH + 20f, SongGap = 6f;
+        private const float SongTitleH = 20f, TallPicH = 52f, LowPicH = 42f, SongGap = 6f;
         private const float TimingGap = 14f, OfferH = 26f;
 
         private struct Stat
@@ -39,6 +39,7 @@ namespace BrambleSong.Village
         private readonly LabiGroup band = new LabiGroup { WithShepherd = true };
         private readonly BandPart[] seatParts = new BandPart[BandRules.MaxSeats];
         private readonly System.Collections.Generic.List<string> songNames = new System.Collections.Generic.List<string>();
+        private float songPicH, songTileH;
         private string songTitle, songMore, coinText, energyText;
         private readonly ScrollArea notes = new ScrollArea();
         private const float BadgeH = 20f;
@@ -72,6 +73,9 @@ namespace BrambleSong.Village
             timingCardAsked = false;
             notes.Reset();
             songNames.Clear();
+            for (int i = 0; i < concert.NewSongs.Count; i++) songNames.Add(StagePanel.SongName(concert.NewSongs[i]));
+            songTitle = Hud.Format("band.result.songs_title", "새로 열린 곡 {0}", songNames.Count);
+            songMore = "+" + (songNames.Count - MaxSongTiles + 1);
             coinText = null;
             var ses = concert.Session;
             var r = concert.Result;
@@ -120,6 +124,11 @@ namespace BrambleSong.Village
             var ns = Hud.Style(11);
             float notesH = 0f;
             for (int i = 0; i < noteCount; i++) notesH += NoteHeight(concert.ResultNotes[i], ns, NoteTextW * s, s) + 2 * s;
+            // 긴 곡 이름이 하나라도 두 줄이면 카드를 모두 같은 높이로 키운다(이름이 잘리지 않게)
+            float nameH = 16f, tileW = ((NoteTextW + 20f - (SongCols - 1) * SongGap) / SongCols - 6f) * s;
+            for (int i = 0; i < Mathf.Min(songNames.Count, MaxSongTiles); i++) nameH = Mathf.Max(nameH, Hud.TextHeight(songNames[i], Hud.Style(11, TextAnchor.MiddleCenter), tileW) / s);
+            songPicH = songNames.Count > SongCols ? LowPicH : TallPicH; // 두 줄이면 그림을 낮춰 아래 소식 줄 자리를 남긴다
+            songTileH = songPicH + nameH + 4f;
             float timingH = TimingHeight(concert, ns, s) / s;
             float need = Mathf.Max(LabiGroupRules.BoxH + (badge != null ? BadgeH : 0f) + timingH, NotesTop + SongsHeight(concert) + notesH / s + 8f);
             float bodyH = ResultLayoutRules.BodyHeight(need, view.height / s, TopMargin, TitleBandH, BottomH);
@@ -297,23 +306,16 @@ namespace BrambleSong.Village
             return concert.SuggestedOffsetMs.HasValue ? h + OfferH * s : h;
         }
 
-        private static float SongsHeight(BandConcert concert)
+        private float SongsHeight(BandConcert concert)
         {
             int n = Mathf.Min(concert.NewSongs.Count, MaxSongTiles);
-            return n == 0 ? 0f : SongTitleH + (n + SongCols - 1) / SongCols * (SongTileH + SongGap) + 2f;
+            return n == 0 ? 0f : SongTitleH + (n + SongCols - 1) / SongCols * (songTileH + SongGap) + 2f;
         }
 
         /// <summary>"새로 열린 곡" 금빛 띠와 곡 그림 카드.</summary>
         private void DrawSongs(BandConcert concert, Rect r, float s)
         {
             int n = concert.NewSongs.Count, tiles = Mathf.Min(n, MaxSongTiles);
-            if (songNames.Count != n)
-            {
-                songNames.Clear();
-                for (int i = 0; i < n; i++) songNames.Add(StagePanel.SongName(concert.NewSongs[i]));
-                songTitle = Hud.Format("band.result.songs_title", "새로 열린 곡 {0}", n);
-                songMore = "+" + (n - MaxSongTiles + 1);
-            }
             var bar = new Rect(r.x, r.y, r.width, 17 * s);
             UiSkin.Fill(bar, UiSkin.AccentFill);
             UiSkin.Label(new Rect(bar.x + 8 * s, bar.y, bar.width - 16 * s, bar.height), songTitle, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.KeyText);
@@ -321,12 +323,12 @@ namespace BrambleSong.Village
             var st = Hud.Style(11, TextAnchor.MiddleCenter);
             for (int i = 0; i < tiles; i++)
             {
-                var c = new Rect(r.x + i % SongCols * (w + SongGap * s), r.y + (SongTitleH + i / SongCols * (SongTileH + SongGap)) * s, w, SongTileH * s);
+                var c = new Rect(r.x + i % SongCols * (w + SongGap * s), r.y + (SongTitleH + i / SongCols * (songTileH + SongGap)) * s, w, songTileH * s);
                 UiSkin.Fill(c, UiSkin.AccentFill);
                 UiSkin.Fill(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, c.height - 4 * s), UiSkin.NoteFill);
                 if (n > MaxSongTiles && i == tiles - 1) { UiSkin.Label(c, songMore, st, UiSkin.Text); continue; }
-                PictureCache.DrawCover(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, SongPicH * s), PictureCache.Get(BrambleSong.UI.SongPickerScreen.PictureOf(concert.NewSongs[i])), Color.white);
-                UiSkin.Label(new Rect(c.x + 3 * s, c.y + (SongPicH + 2f) * s, c.width - 6 * s, 16 * s), songNames[i], st, UiSkin.Text);
+                PictureCache.DrawCover(new Rect(c.x + 2 * s, c.y + 2 * s, c.width - 4 * s, songPicH * s), PictureCache.Get(BrambleSong.UI.SongPickerScreen.PictureOf(concert.NewSongs[i])), Color.white);
+                UiSkin.Label(new Rect(c.x + 3 * s, c.y + (songPicH + 2f) * s, c.width - 6 * s, (songTileH - songPicH - 4f) * s), songNames[i], st, UiSkin.Text);
             }
         }
 
