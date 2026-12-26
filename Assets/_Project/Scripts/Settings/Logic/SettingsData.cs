@@ -25,7 +25,7 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class SettingsData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
 
@@ -101,6 +101,13 @@ namespace BrambleSong.Logic
         public const int AudioOffsetMax = 150;
         public const int AudioOffsetStep = 5;
 
+        /// <summary>
+        /// 옛 설정(버전 1)에서 이 값 이하면 잘못 밀린 값으로 본다(ms). 음수는 "소리가 예약보다 먼저 들린다"는 뜻이라 실제 장치에서는 나올 수 없고,
+        /// 박보다 조금 일찍 누르는 버릇(보통 20~50ms)만큼만 생긴다. 12-17에 추천을 따라 -66, -126, -150으로 밀린 뒤 그대로 남아,
+        /// 노트가 노래보다 0.13초 먼저 내려왔다("부치지 못한 편지" 타이밍이 안 맞는다는 소감).
+        /// </summary>
+        public const int MistakenOffsetMs = -60;
+
         /// <summary>창 모드에서 너무 작은 창은 글자가 잘려서 막는다.</summary>
         public const int MinWidth = 960;
         public const int MinHeight = 540;
@@ -128,7 +135,9 @@ namespace BrambleSong.Logic
         public static bool Migrate(SettingsData data)
         {
             if (data.Version > SettingsData.CurrentVersion) return false;
-            // 버전 1이 첫 형식이다. 형식이 바뀌면 if (data.Version == 1) { ...; data.Version = 2; } 를 여기에 더한다.
+            // 버전 1 → 2: 옛 공연 결과창의 잘못된 추천을 따라 끝까지 밀린 소리 맞춤을 0으로 되돌린다(MistakenOffsetMs).
+            // 버전 2부터는 사람이 직접 고른 값이라 끝값이어도 그대로 둔다.
+            if (data.Version < 2 && data.AudioOffsetMs <= MistakenOffsetMs) data.AudioOffsetMs = 0;
             data.Version = SettingsData.CurrentVersion;
             Sanitize(data);
             return true;

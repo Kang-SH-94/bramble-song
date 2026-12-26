@@ -79,6 +79,29 @@ namespace BrambleSong.Tests
             Assert.IsTrue(SettingsRules.FrameLimitApplies(new SettingsData { VSync = false }));
         }
 
+        // 버그: 옛 추천을 따라 -150까지 밀린 소리 맞춤이 저장에 남아, 노래가 노트보다 0.13초 늦게 들렸다(12-26 소감).
+        [Test]
+        public void OldMistakenAudioOffsetGoesBackToZeroOnce()
+        {
+            var old = new SettingsData { Version = 1, AudioOffsetMs = -150 };
+            Assert.IsTrue(SettingsRules.Migrate(old));
+            Assert.AreEqual(0, old.AudioOffsetMs);
+            Assert.AreEqual(SettingsData.CurrentVersion, old.Version);
+
+            // 조금 일찍 누르는 버릇이나 소리가 늦는 장치(블루투스)에 맞춘 값은 그대로 둔다.
+            foreach (int kept in new[] { -40, 0, 120 })
+            {
+                var fine = new SettingsData { Version = 1, AudioOffsetMs = kept };
+                SettingsRules.Migrate(fine);
+                Assert.AreEqual(kept, fine.AudioOffsetMs);
+            }
+
+            // 새 형식에서 직접 고른 값은 다시 되돌리지 않는다.
+            var chosen = new SettingsData { AudioOffsetMs = -150 };
+            SettingsRules.Migrate(chosen);
+            Assert.AreEqual(-150, chosen.AudioOffsetMs);
+        }
+
         [Test]
         public void MigrateKeepsCurrentAndRejectsNewer()
         {
