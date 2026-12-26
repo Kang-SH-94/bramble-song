@@ -183,6 +183,8 @@ namespace BrambleSong.Village
 
         private bool ShowsBuilding { get { return Shown == Page.Building; } }
 
+        protected override BuildingSection Expanding { get { return ShowsBuilding ? building : null; } }
+
         public override void Open()
         {
             base.Open();
@@ -197,6 +199,7 @@ namespace BrambleSong.Village
         /// <summary>창을 닫으면 미리 듣기도 멈춘다(창 밖에서 소리만 남지 않게). 공연(리듬 놀이)은 공연 화면이 따로 맡는다.</summary>
         public override void OnClosed()
         {
+            base.OnClosed();
             practice.Leave();
             if (player != null) player.Stop();
             looks.Close();
@@ -461,7 +464,7 @@ namespace BrambleSong.Village
         // ---------- 화면 전체를 쓰는 모습(공연 테스트 창과 같은 숲속 빈터) ----------
 
         /// <summary>무대를 지은 뒤에는 화면 전체를 쓴다. 짓기 전(건물 쪽만)이나 스위치를 끄면 다른 건물과 같은 창.</summary>
-        public override bool FullScreen { get { return StageGuideRules.Enabled && Ctx.Save.LevelOf(BuildingId.Stage) > 0; } }
+        public override bool FullScreen { get { return ExpandOn || (StageGuideRules.Enabled && Ctx.Save.LevelOf(BuildingId.Stage) > 0); } }
 
         /// <summary>숲 배경 그림을 메모리에서 내린다. 창을 닫을 때와 공연 화면으로 넘어갈 때 부른다.</summary>
         public void ReleaseScene() { TitleGlade.Release(); }
@@ -471,7 +474,7 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!FullScreen) { base.Draw(area, out closeRequested); return; }
+            if (!FullScreen || ExpandOn) { base.Draw(area, out closeRequested); return; }
             closeRequested = false;
             // 곡·라비 고르기 창이나 일시정지가 위에 떠 있으면 그 창의 빈 곳을 눌러도 뒤의 이 창이 눌리지 않게 한다.
             var ui = UiRoot.Instance;

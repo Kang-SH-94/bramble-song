@@ -1,5 +1,6 @@
 // 역할: 건물 창 안의 "짓기·레벨 올리기" 칸. 지금 모습과 다음 레벨 모습을 나란히 보이고, 드는 것(아이콘 + 가진/필요), 버튼, 효과를 적는다.
-// 붙이는 곳: 없음 (일반 C# 클래스). 목장·공방·부화장 창이 같이 쓴다.
+//       화면 전체 모습은 BuildingExpandView가 그린다(스위치 SceneEnabled). 아래 카드 그리기는 스위치를 껐을 때의 예전 모습이다.
+// 붙이는 곳: 없음 (일반 C# 클래스). 목장·공방·부화장·무대 창이 같이 쓴다. 창은 VillagePanel.Expanding으로 이 칸을 넘기기만 하면 된다.
 // 배치(논리 픽셀, 시안 mockups/village-ui-unify): 그림 카드 두 장(150×116, "지금"/"N레벨" 제목 띠) + 화살표 + 오른쪽 "드는 것" 카드
 // (줄마다 아이콘·이름·가진/필요·막대, 아래 버튼). 효과는 그 아래 온 너비 카드에 "지금"/"다음" 꼬리표와 함께, 못 하는 이유는 따로 경고 띠로.
 using BrambleSong.Audio;
@@ -27,6 +28,29 @@ namespace BrambleSong.Village
         {
             this.ctx = ctx;
             this.building = building;
+            view = new BuildingExpandView(building);
+        }
+
+        /// <summary>화면 전체를 쓰는 짓기·넓히기 화면 스위치. 끄면 예전처럼 창 안의 카드로 보인다.</summary>
+        public static readonly bool SceneEnabled = true;
+        private readonly BuildingExpandView view;
+        private int viewStamp = int.MinValue;
+
+        /// <summary>창을 열 때: 언어를 바꾸고 다시 열어도 새 글이 나오게 한다.</summary>
+        public void Open() { viewStamp = int.MinValue; stamp = int.MinValue; }
+
+        /// <summary>지금 짓거나 넓히는 단계가 처음(0)인지. 처음이면 돌아갈 화면이 없어 창을 닫는다.</summary>
+        public bool NotBuilt { get { return ctx.Save.LevelOf(building) <= 0; } }
+
+        /// <summary>화면 전체를 그린다. 넓히기는 여기서 끝내고, 자리를 옮기는 일만 창에 돌려준다.</summary>
+        public ExpandAction DrawScreen(bool canOpenJobs)
+        {
+            int now = VillageGui.Stamp(ctx.Save);
+            if (now != viewStamp) { viewStamp = now; view.Rebuild(ctx.Save); }
+            var act = view.Draw(canOpenJobs);
+            if (act != ExpandAction.Go) return act;
+            Upgrade(ctx.Save);
+            return ExpandAction.None;
         }
 
         public float Height { get { return (8 + CardH + 6 + EffectH + 4 + WarnH + 8) * VillageGui.S; } }
@@ -147,6 +171,7 @@ namespace BrambleSong.Village
         {
             if (BuildingRules.Upgrade(save, building) != UpgradeResult.Done) return;
             int now = save.LevelOf(building);
+            view.Grown();
             // 처음 지으면 망치 소리 + 완성 소리, 레벨이 오르면 축하 가락.
             if (now == 1)
             {

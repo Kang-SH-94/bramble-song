@@ -123,11 +123,13 @@ namespace BrambleSong.Village
         private readonly RanchMeadowView meadow = new RanchMeadowView();
         private int meadowStamp = int.MinValue;
 
-        public override bool FullScreen { get { return SceneOn; } }
+        public override bool FullScreen { get { return SceneOn || ExpandOn; } }
+        protected override BuildingSection Expanding { get { return Ctx.Save.LevelOf(BuildingId.Ranch) <= 0 || Tab == TabBuilding ? building : null; } }
+        protected override int JobsTab { get { return Ctx.Save.LevelOf(BuildingId.Ranch) > 0 ? TabWork : -1; } }
 
         public override bool StepBack()
         {
-            if (!SceneOn) return false;
+            if (!SceneOn) return base.StepBack();
             if (Tab == TabLabi) return meadow.StepBack();
             SelectTab(TabLabi);
             version++; // 일 맡기기에서 바꾼 것(맡은 라비)이 풀밭 이름표에 바로 나오게
@@ -136,7 +138,7 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            if (!SceneOn || ExpandOn) { base.Draw(area, out closeRequested); return; }
             closeRequested = false;
             // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 목장이 눌리지 않게 한다.
             var ui = BrambleSong.UI.UiRoot.Instance;
@@ -295,7 +297,7 @@ namespace BrambleSong.Village
                 return VillageText.Get("village.ranch.happy_song", "연주를 듣고 기분 좋음");
             if (happy) return VillageText.Get("village.ranch.happy", "기분 좋음");
             if (spec == null || spec.FavoriteArea == RanchArea.None) return "";
-            return VillageText.Format("village.ranch.wants", "{0} 구역을 좋아해요(목장 {1}레벨)",
+            return VillageText.Format("village.ranch.wants", "{0} 쉼터를 좋아해요(목장 {1}레벨)",
                 HintText.AreaName(spec.FavoriteArea), VillageRules.RanchLevelFor(spec.FavoriteArea));
         }
 

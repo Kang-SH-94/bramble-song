@@ -72,13 +72,46 @@ namespace BrambleSong.Village
             scroll = Vector2.zero;
             PendingConfirm = null;
             headerStamp = int.MinValue;
+            if (Expanding != null) Expanding.Open();
         }
 
         /// <summary>창이 닫힐 때(Esc, E, 닫기 누름). 창 안에서 돌던 것(공연 소리 등)을 멈춘다.</summary>
-        public virtual void OnClosed() { }
+        public virtual void OnClosed()
+        {
+            if (expandDrawn) PictureCache.ReleaseAll(); // 넓히기 화면이 읽은 큰 그림을 메모리에서 내린다
+            expandDrawn = false;
+        }
+
+        // ---------- 짓기·넓히기 화면(모든 건물 공통) ----------
+
+        /// <summary>지금 짓기·넓히기 칸을 보일 차례면 그 칸. 아니면 null. 건물 창이 정한다.</summary>
+        protected virtual BuildingSection Expanding { get { return null; } }
+        /// <summary>넓히기 화면에서 "부품 만들러 가기"로 갈 탭. 없으면(목장이 아니면) -1.</summary>
+        protected virtual int JobsTab { get { return -1; } }
+        protected bool ExpandOn { get { return BuildingSection.SceneEnabled && Expanding != null; } }
+        private bool expandDrawn;
+
+        protected void DrawExpand(out bool closeRequested)
+        {
+            closeRequested = false;
+            // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 단추가 눌리지 않게 한다.
+            var ui = BrambleSong.UI.UiRoot.Instance;
+            if (ui != null && ui.Top != null && (Event.current.isMouse || Event.current.type == EventType.ScrollWheel)) return;
+            expandDrawn = true;
+            switch (Expanding.DrawScreen(JobsTab >= 0))
+            {
+                case ExpandAction.Jobs: SelectTab(JobsTab); break;
+                case ExpandAction.Leave: closeRequested = !StepBack(); break;
+            }
+        }
 
         /// <summary>닫기 키를 눌렀을 때 창 안에서 한 단계만 돌아가면 true(옷장 → 오두막). false면 창을 닫는다.</summary>
-        public virtual bool StepBack() { return false; }
+        public virtual bool StepBack()
+        {
+            if (!ExpandOn || Expanding.NotBuilt) return false;
+            SelectTab(0); // 넓히기에서 그 건물의 첫 화면으로
+            return true;
+        }
 
         /// <summary>창이 열린 동안 매 프레임(키 읽기 등). 창 위에 다른 화면(곡 고르기, 도움말 카드)이 떠 있으면 부르지 않는다.</summary>
         public virtual void Tick() { }
@@ -90,7 +123,7 @@ namespace BrambleSong.Village
         protected virtual void DrawBesideTabs(Rect row) { }
 
         /// <summary>화면 전체를 쓰는 창인지(마을 HUD가 쉰다).</summary>
-        public virtual bool FullScreen { get { return false; } }
+        public virtual bool FullScreen { get { return ExpandOn; } }
 
         /// <summary>내용에 맞춘 창 높이(화면 픽셀). 빈 곳이 크게 남지 않게 VillageScreen이 이 높이로 창을 잡는다.</summary>
         public float PreferredHeight(float width)
@@ -107,6 +140,7 @@ namespace BrambleSong.Village
         /// <summary>창 전체를 그린다: 머리줄(건물 그림·이름·레벨·가진 것), 탭, 내용(넘치면 굴려 보기), 닫기 키.</summary>
         public virtual void Draw(Rect area, out bool closeRequested)
         {
+            if (ExpandOn) { DrawExpand(out closeRequested); return; }
             closeRequested = false;
             float s = VillageGui.S;
             var save = Ctx.Save;

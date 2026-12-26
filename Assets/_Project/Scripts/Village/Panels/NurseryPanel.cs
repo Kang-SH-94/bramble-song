@@ -33,6 +33,8 @@ namespace BrambleSong.Village
 
         private bool ShowsBuilding { get { return Tabs == null || Tab == 1; } }
 
+        protected override BuildingSection Expanding { get { return ShowsBuilding ? building : null; } }
+
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Nursery; } }
 
         public override void Open()
