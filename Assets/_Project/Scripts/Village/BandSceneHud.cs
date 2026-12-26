@@ -20,10 +20,10 @@ namespace BrambleSong.Village
         // 날리는 조각 그림. 순서를 아래 번호가 가리킨다.
         private static readonly string[] BitPaths =
         {
-            "RhythmFx/f_blue", "RhythmFx/leaf", "RhythmFx/f_gold", "RhythmFx/f_pink", "RhythmFx/f_white", "RhythmFx/petal", "RhythmFx/star4",
+            null, null, null, null, "RhythmFx/f_white", "RhythmFx/petal", "RhythmFx/star4", "RhythmFx/leaf",
         };
-        private const int BitLeaf = 1, BitWhite = 4, BitPetal = 5, BitStar = 6;
-        // 앞의 네 장은 길마다 피는 꽃(하늘 꽃·잎·금빛 꽃·분홍 꽃)이고 길 색 차례와 같다.
+        private const int BitLeaf = 7, BitWhite = 4, BitPetal = 5, BitStar = 6;
+        // 앞의 네 칸은 고른 이펙트의 색 넷(burstPictures)이 들어간다. 나머지는 꽃 이펙트에 섞이는 무대 조각이다.
         private const string CrowdPath = "RhythmFx/crowd";
 
         private readonly BandRoadArt road = new BandRoadArt();
@@ -38,6 +38,8 @@ namespace BrambleSong.Village
 
         private BandPlaySession session; // 새 판인지 알아본다
         private RhythmSkin skin;
+        private RhythmBurst burst; // 고른 이펙트
+        private readonly RhythmBurstPictures burstPictures = new RhythmBurstPictures();
         private BandScene scene;
         private string scenePath, climaxPath;
         private double lastTime;
@@ -80,6 +82,7 @@ namespace BrambleSong.Village
             session = null;
             road.Release();
             bits.Clear();
+            burstPictures.Release();
             for (int i = 0; i < noteTextures.Length; i++)
             {
                 if (noteTextures[i] != null) Object.Destroy(noteTextures[i]);
@@ -156,7 +159,11 @@ namespace BrambleSong.Village
             for (int i = 0; i < noteTextures.Length; i++)
                 if (noteTextures[i] == null) noteTextures[i] = RhythmPaint.MakeNote(RhythmSkin.LaneColors[i]);
             // PictureCache는 한 프레임에 한 장만 읽는다: 절정 그림까지 카운트 동안 미리 다 읽어 곡 중간에 멈칫하지 않게 한다.
-            for (int i = 0; i < bitPictures.Length; i++) bitPictures[i] = PictureCache.Get(BitPaths[i]);
+            burst = root != null ? RhythmBurstRules.Worn(root.Save) : RhythmBurstRules.Default;
+            var look = RhythmBurstLook.Of(burst);
+            bits.SetLook(look);
+            burstPictures.Build(burst);
+            for (int i = 0; i < bitPictures.Length; i++) bitPictures[i] = i < RhythmBurstPictures.Count ? burstPictures[i] : PictureCache.Get(BitPaths[i]);
             PictureCache.Get(skin.CrownPath);
             if (!stage) return;
             // 고른 배경에 쓰는 그림만 읽는다(어두운 바탕이면 큰 그림을 메모리에 올리지 않는다).
@@ -219,11 +226,11 @@ namespace BrambleSong.Village
                     float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
                     // 긴 노트를 누르는 동안 꽃과 별이 솟는다(꽃 분수)
                     if (ses.IsHoldingLane(lane) && bits.Next01() < dt * BandHoldFx.SpraysPerSecond)
-                        bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.SprayBits, ColorOf(c, lane), SceneBit(), Color.white, 820, 0.55f, 32, 0.8f, 1000);
+                        bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.SprayBits, ColorOf(c, lane), SceneBit(ColorOf(c, lane)), Color.white, 820, 0.55f, 32, 0.8f, 1000);
                     double done = ses.HoldDoneAt(lane);
                     if (done == seenHold[lane] || done > now) continue; // 조금 일찍 떼도 노트가 끝나는 박에 터진다(끝 소리와 같은 때)
                     seenHold[lane] = done;
-                    bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.FinishBits, ColorOf(c, lane), BitStar, Color.white, 1150, 0.7f, 40, 1.1f, 1000);
+                    bits.Spray(x, RhythmRoad.JudgeY - 6, BandHoldFx.FinishBits, ColorOf(c, lane), burst == RhythmBurst.Flower ? BitStar : SceneBit(ColorOf(c, lane)), Color.white, 1150, 0.7f, 40, 1.1f, 1000);
                     bits.Spray(x, RhythmRoad.JudgeY, 8, RhythmBits.Dot, RhythmBits.Dot, Color.white, 1200, 1f, 16, 0.6f, 500);
                 }
                 for (int lane = 0; lane < keys; lane++)
@@ -234,7 +241,7 @@ namespace BrambleSong.Village
                     bool great = Great(c.LaneHitJudge[lane]);
                     int color = ColorOf(c, lane);
                     float x = HalfView() + RhythmRoad.LaneOffset(keys, lane);
-                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 5, color, SceneBit(), Color.white, 760, 0.85f, 34, 0.85f, 900);
+                    bits.Spray(x, RhythmRoad.JudgeY - 6, great ? 6 : 5, color, SceneBit(color), Color.white, 760, 0.85f, 34, 0.85f, 900);
                     bits.Spray(x, RhythmRoad.JudgeY, 4, RhythmBits.Dot, RhythmBits.Dot, RhythmSkin.LaneColors[color], 900, 1.2f, 13, 0.5f, 500);
                 }
                 if (ses.Combo >= MileEvery && ses.Combo % MileEvery == 0 && ses.Combo != mileCombo)
@@ -256,9 +263,9 @@ namespace BrambleSong.Village
         private float HalfView() { return cx / u - ViewLeft; }
         private float ViewLeft { get { return GameRoot.Instance.View.ScreenRect.x / u; } }
 
-        private int SceneBit() { var b = BandSceneRules.BitsOf(scene); return b == SceneBits.Leaf ? BitLeaf : b == SceneBits.Petal ? BitPetal : BitStar; }
-        private int RainA() { return BandSceneRules.BitsOf(scene) == SceneBits.Leaf ? BitLeaf : BitWhite; }
-        private int RainB() { return BandSceneRules.BitsOf(scene) == SceneBits.Petal ? BitPetal : BitStar; }
+        private int SceneBit(int color) { if (burst != RhythmBurst.Flower) return RhythmBurstLook.SecondFor(color); var b = BandSceneRules.BitsOf(scene); return b == SceneBits.Leaf ? BitLeaf : b == SceneBits.Petal ? BitPetal : BitStar; }
+        private int RainA() { if (burst != RhythmBurst.Flower) return 0; return BandSceneRules.BitsOf(scene) == SceneBits.Leaf ? BitLeaf : BitWhite; }
+        private int RainB() { if (burst != RhythmBurst.Flower) return 1; return BandSceneRules.BitsOf(scene) == SceneBits.Petal ? BitPetal : BitStar; }
 
         private static bool Great(BandJudge j) { return j == BandJudge.Perfect || j == BandJudge.HoldDone; }
 

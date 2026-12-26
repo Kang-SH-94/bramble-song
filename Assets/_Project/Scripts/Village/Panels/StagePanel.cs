@@ -123,7 +123,7 @@ namespace BrambleSong.Village
             }
         }
 
-        private readonly FrameSection frames = new FrameSection();
+        private readonly LookSection looks = new LookSection();
         private readonly PracticeSection practice;
 
         // 탭이 보여 주는 쪽. 탭 번호를 코드에 바로 쓰지 않는다: 탭을 숨기거나 순서를 바꿔도 다른 탭이 밀리지 않게.
@@ -165,7 +165,7 @@ namespace BrambleSong.Village
                 case Page.Records: return VillageText.Get("band.tab.records", "기록");
                 case Page.Practice: return VillageText.Get("band.tab.practice", "연습");
                 case Page.Style: return VillageText.Get("band.tab.style", "꾸미기");
-                case Page.Frame: return VillageText.Get("band.tab.frame", "테두리");
+                case Page.Frame: return VillageText.Get("band.tab.frame", "테두리·이펙트");
                 default: return VillageText.Get("village.tab.building", "건물");
             }
         }
@@ -188,7 +188,7 @@ namespace BrambleSong.Village
             base.Open();
             stamp = int.MinValue;
             openedAt = Time.unscaledTime;
-            frames.Open();
+            looks.Open();
             practice.Open();
             band.Open();
             BandRules.Normalize(Ctx.Save);
@@ -199,7 +199,7 @@ namespace BrambleSong.Village
         {
             practice.Leave();
             if (player != null) player.Stop();
-            frames.Close();
+            looks.Close();
             ReleaseScene();
             PictureCache.ReleaseAll(); // 곡·라비 큰 그림은 창을 닫으면 메모리에서 내린다
         }
@@ -430,7 +430,7 @@ namespace BrambleSong.Village
             if (Shown == Page.Records) return RecordsHeight() * s;
             if (Shown == Page.Practice) return PracticeSection.Height * s;
             if (Shown == Page.Style) return StyleHeight() * s;
-            if (Shown == Page.Frame) return FrameSection.Height * s;
+            if (Shown == Page.Frame) return looks.Height * s;
             return BandTabHeight() * s;
         }
 
@@ -572,7 +572,7 @@ namespace BrambleSong.Village
             if (Shown == Page.Records) { DrawRecords(r); return; }
             if (Shown == Page.Practice) { practice.Draw(r); return; }
             if (Shown == Page.Style) { DrawStyle(r); return; }
-            if (Shown == Page.Frame) { frames.Draw(r, Ctx); return; }
+            if (Shown == Page.Frame) { looks.Draw(r, Ctx); return; }
             DrawBand(r);
         }
 
