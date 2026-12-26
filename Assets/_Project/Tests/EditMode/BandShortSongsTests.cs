@@ -124,6 +124,59 @@ namespace BrambleSong.Tests
             Assert.AreEqual(950000, top[0].Score);
         }
 
+        /// <summary>모든 노트를 제때 치고 긴 노트를 끝까지 누른 판.</summary>
+        private static BandPlaySession PlayPerfectly(List<BandChartNote> chart, double stepSeconds)
+        {
+            var session = new BandPlaySession(chart, stepSeconds);
+            var keys = new List<KeyValuePair<double, int>>(); // 시각, 길(떼기는 -1 - 길)
+            foreach (var n in chart)
+            {
+                keys.Add(new KeyValuePair<double, int>(session.TimeOf(n), n.Lane));
+                keys.Add(new KeyValuePair<double, int>(session.EndTimeOf(n), -1 - n.Lane));
+            }
+            // 같은 시각이면 떼기(음수)를 먼저: 게임도 뗌 먼저, 누름 다음으로 읽는다
+            keys.Sort((x, y) => x.Key != y.Key ? x.Key.CompareTo(y.Key) : x.Value.CompareTo(y.Value));
+            foreach (var k in keys)
+            {
+                session.Tick(k.Key);
+                if (k.Value >= 0) session.Press(k.Value, k.Key);
+                else session.Release(-1 - k.Value, k.Key);
+            }
+            session.Tick(keys[keys.Count - 1].Key + 5);
+            return session;
+        }
+
+        // 사용자 결정(12-26): 짧게 쳐도 보상은 전체와 같다. 보상 셈은 모두 점수·등급(비율)에서 나오므로,
+        // 노트 수가 적어도 똑같이 잘 치면 점수와 등급이 같고 멜·경험치·노래 기운·주간 의뢰도 같아야 한다.
+        [Test]
+        public void ShortVersionPaysTheSameAsTheFullSong()
+        {
+            var full = new List<BandChartNote>();
+            var cut = new List<BandChartNote>();
+            foreach (var id in Playable())
+            {
+                BandShortCut end;
+                if (!BandShortSongs.Find(id, out end)) continue;
+                double step = BandSongBook.Get(id).StepSeconds;
+                Charts(id, BandDifficulty.Normal, full, cut, end.EndSeconds);
+                var whole = PlayPerfectly(full, step);
+                var part = PlayPerfectly(cut, step);
+                Assert.AreEqual(BandPlaySession.MaxScore, part.Score, id + ": 짧은 곡도 다 맞히면 만점이다");
+                Assert.AreEqual(whole.Score, part.Score, id.ToString());
+                Assert.AreEqual(whole.Rank, part.Rank, id.ToString());
+                Assert.IsTrue(part.AllPerfect, id.ToString());
+            }
+
+            foreach (BandWeeklyCondition c in System.Enum.GetValues(typeof(BandWeeklyCondition)))
+            {
+                var weekly = new BandWeeklyData { Song = (int)BandSongId.DawnRush, Difficulty = (int)BandDifficulty.Normal, Condition = (int)c, Param = c == BandWeeklyCondition.RankAtLeast ? (int)BandRank.S : (int)BandModifier.Hidden };
+                var result = new BandResult { Song = BandSongId.DawnRush, Difficulty = BandDifficulty.Normal, Score = 1000000, Rank = BandRank.SSS, FullCombo = true, Modifiers = (int)BandModifier.Hidden };
+                bool byFull = BandWeeklyRules.Satisfies(weekly, result, new List<MonsterInstance>(), new List<BandCombo>());
+                result.Short = true;
+                Assert.AreEqual(byFull, BandWeeklyRules.Satisfies(weekly, result, new List<MonsterInstance>(), new List<BandCombo>()), "주간 의뢰는 길이를 가리지 않는다: " + c);
+            }
+        }
+
         [Test]
         public void PickedLengthOnlyMattersForSongsWithAShortVersion()
         {
