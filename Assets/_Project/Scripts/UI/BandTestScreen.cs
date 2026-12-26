@@ -43,7 +43,7 @@ namespace BrambleSong.UI
         private readonly List<BandCombo> previewCombos = new List<BandCombo>();
         private string comboLine;
 
-        private const string FavoriteKey = "test.band.favorites", RecentKey = "test.band.recents", HeartsGivenKey = "test.band.hearts_given";
+        private const string FavoriteKey = "test.band.favorites", RecentKey = "test.band.recents", HeartsGivenKey = "test.band.hearts_given", PicksKey = "test.band.picks";
         private readonly List<int> favorites = new List<int>(), recents = new List<int>();
         private readonly List<BandSongId> recentIds = new List<BandSongId>();
         // 눌러 둔 최근 곡(-1 = 없음). 한 번 눌러 바로 바꾸면 실수로 눌렀을 때 앞 곡을 다시 찾아야 해서, "곡 선택하기"까지 눌러야 바뀐다(사용자 지적).
@@ -108,6 +108,13 @@ namespace BrambleSong.UI
             concert.AllowedPause = PauseReason.Title | PauseReason.Menu; // 이 화면 자체가 타이틀 위 메뉴라 늘 일시정지 상태다
             concert.Closed = OnConcertClosed;
             host.AddComponent<BandConcertHud>().Setup(concert);
+            var saved = new List<int>();
+            TestMarks.Load(PicksKey, saved);
+            var last = BandTestPicks.Read(saved); // 지난번에 고른 그대로(나갔다 올 때마다 노트 속도를 다시 맞추던 지적)
+            noteSpeed = last.NoteSpeed;
+            difficulty = last.Difficulty;
+            keyPick = last.KeyPick;
+            SetSong(last.Song);
             // 일시정지(타이틀이 깔려 있음) 중에도 공연 소리와 리듬 키가 돌게 한다. 닫을 때 되돌린다.
             AudioService.SetCalmPlaysWhilePaused(true);
             SetRhythmKeys(true);
@@ -186,11 +193,20 @@ namespace BrambleSong.UI
             }
         }
 
+        /// <summary>고른 값을 바꿀 때마다 적는다. 닫을 때만 적으면 게임을 바로 껐을 때 잊는다.</summary>
+        private void SavePicks()
+        {
+            var values = new List<int>();
+            new BandTestPicks { NoteSpeed = noteSpeed, Difficulty = difficulty, KeyPick = keyPick, Song = song }.Write(values);
+            TestMarks.Save(PicksKey, values);
+        }
+
         private void SetSong(BandSongId id)
         {
             if (BandSongVersions.LanguageOf(id).HasValue) BandSongVersions.Pick(ctx.TestSave, id);
             else id = BandSongVersions.Ensure(ctx.TestSave, id, Loc.Current);
             song = id;
+            SavePicks();
             RebuildSong();
             RebuildCombos();
         }
@@ -200,7 +216,7 @@ namespace BrambleSong.UI
             Root.Push(new SongPickerScreen(new SongPickerSetup
             {
                 Save = ctx.TestSave, Favorites = favorites, Recents = recents, Current = song, Difficulty = (BandDifficulty)difficulty, Preview = preview,
-                OwnsPausedAudio = false, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites), DifficultyPicked = d => difficulty = (int)d,
+                OwnsPausedAudio = false, Picked = SetSong, FavoritesChanged = () => TestMarks.Save(FavoriteKey, favorites), DifficultyPicked = d => { difficulty = (int)d; SavePicks(); },
             }));
         }
 
@@ -335,6 +351,7 @@ namespace BrambleSong.UI
             else if (index == RowAuto) autoPlay = !autoPlay;
             else if (index >= RowModFirst && index < RowStart) mods = BandModifiers.Toggle(mods, BandModifiers.All[index - RowModFirst]);
             else return; // 곡·곡 선택하기·시작은 누르는 칸이다
+            SavePicks();
             UiAudio.Play(UiSfx.Move);
         }
 
@@ -351,6 +368,7 @@ namespace BrambleSong.UI
                 int hit = BandTestLayout.Hit(index == RowDifficulty ? layout.Difficulty : layout.Keys, logical.x, logical.y);
                 if (hit < 0) return;
                 if (index == RowDifficulty) difficulty = hit; else keyPick = hit;
+                SavePicks();
                 UiAudio.Play(UiSfx.Move);
                 return;
             }
