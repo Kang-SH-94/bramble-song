@@ -15,6 +15,9 @@ namespace BrambleSong.Logic
         public int MoonX, MoonY, MoonR;
         public int StandX, StandFoot, StandH;       // 목동 일러스트의 가운데, 발 끝, 키
         public UiRect Day, Left, Sleep, Note, Paper, Wardrobe, Shop, Dex;
+        // 시간 보내기: 달 아래 종이 한 장(제목 줄 + 시간대 네 칸). 확인 쪽지는 누른 칸 바로 위에 둔다.
+        public UiRect Rest, RestHead, RestNow, RestNote;
+        public readonly UiRect[] RestSlots = new UiRect[CabinRestRules.SlotCount];
 
         public static CabinRoomLayout For(int w, int h)
         {
@@ -42,6 +45,11 @@ namespace BrambleSong.Logic
             o.Wardrobe = new UiRect(o.StandX - 83, by, 166, bh0);
             o.Shop = new UiRect(o.MoonX - 84, by, 166, bh0);
             o.Dex = new UiRect(o.Shop.Right + 18, by, 166, bh0);
+            o.Rest = new UiRect(o.MoonX - 163, by - 12 - 88, 326, 88);
+            o.RestHead = new UiRect(o.Rest.X + 14, o.Rest.Y + 8, 120, 18);
+            o.RestNow = new UiRect(o.RestHead.Right + 6, o.Rest.Y + 8, o.Rest.Right - 14 - o.RestHead.Right - 6, 18);
+            for (int i = 0; i < o.RestSlots.Length; i++) o.RestSlots[i] = new UiRect(o.Rest.X + 12 + i * 76, o.Rest.Y + 31, 74, 46);
+            o.RestNote = new UiRect(o.MoonX - 150, o.Rest.Y - 8 - 46, 300, 46);
             o.Paper = new UiRect(w - side - 34 - 250, 50 + (h - 540) / 2, 250, 100);
             return o;
         }

@@ -45,6 +45,7 @@ namespace BrambleSong.Logic
         ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 시간 도움말을 아직 못 봤으면 여기서(튜토리얼 판은 보통 마을로 돌아가기 단계에서 먼저 본다)
         WorkTabOpened = 30,    // 목장 창의 "일 맡기기" 탭을 열었다. 처음 한 번 일 맡기기·노래 기운 도움말 카드
         ScoreReady = 31,       // 공방에서 악보를 만들었다, 또는 악보가 있는 저장으로 마을에 왔다. 처음 한 번 오늘의 노래 도움말 카드
+        CabinRestReady = 32,   // 오두막 소개를 이미 본 채로, 시간대를 골라 쉴 수 있을 때 오두막을 열었다. 처음 한 번 시간 보내기 도움말 카드
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -94,7 +95,8 @@ namespace BrambleSong.Logic
                           // 목장 카드를 이미 본 저장에서는 새 장이 안 나왔다(사용자 12-26 "노래 기운은 어떻게 올려? 튜토리얼이 없네")
         TodaySong = 28,   // 첫 악보를 만들었을 때(이미 악보가 있던 저장은 마을에 왔을 때): 지도에서 오늘의 노래를 부르는 법
         BossGuide = 29,   // 흔적 우두머리를 처음 만났을 때: 평소 테이밍과 다른 점(두 단계·기세·방어·동료 합주). 22번을 대신한다(사용자 12-26 "다른 점 설명이 부족해")
-        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 30부터 이어 쓴다.
+        CabinRest = 30,   // 오두막 소개를 본 뒤 다시 열었을 때: 시간대를 골라 쉬는 법
+        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 31부터 이어 쓴다.
         // 이미 나간 카드에 새 내용을 더할 때는 장을 덧붙이지 말고 새 카드로 만든다: 옛 저장은 그 카드를 본 것으로 되어 새 장을 못 본다.
     }
 
@@ -229,6 +231,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.NurseryIntro: return Card("tutorial.once.b_nursery", null, TutorialScreen.Other);
                 case TutorialOnce.StageIntro: return Card("tutorial.once.b_stage", null, TutorialScreen.Other);
                 case TutorialOnce.CabinIntro: return Card("tutorial.once.b_cabin", null, TutorialScreen.Other);
+                case TutorialOnce.CabinRest: return Card("tutorial.once.cabin_rest", null, TutorialScreen.Other);
                 case TutorialOnce.BoardIntro: return Card("tutorial.once.b_board", null, TutorialScreen.Other);
                 case TutorialOnce.PeddlerIntro: return Card("tutorial.once.b_peddler", null, TutorialScreen.Other);
                 case TutorialOnce.BandTimingIntro: return Card("tutorial.once.band_timing", null, TutorialScreen.Other);
@@ -426,6 +429,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.NurseryOpened: return ShowOnce(TutorialOnce.NurseryIntro);
                 case TutorialSignal.StageOpened: return ShowOnce(TutorialOnce.StageIntro);
                 case TutorialSignal.CabinOpened: return ShowOnce(TutorialOnce.CabinIntro);
+                case TutorialSignal.CabinRestReady: return ShowOnce(TutorialOnce.CabinRest);
                 case TutorialSignal.BoardOpened: return ShowOnce(TutorialOnce.BoardIntro);
                 case TutorialSignal.PeddlerOpened: return ShowOnce(TutorialOnce.PeddlerIntro);
                 case TutorialSignal.BandTimingShown: return ShowOnce(TutorialOnce.BandTimingIntro);

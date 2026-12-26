@@ -98,7 +98,7 @@ RULES = [
     ("tutorial.card_title", 400), ("tutorial.ok", 196), ("tutorial.start", 196), ("tutorial.skip", 196),
     # 도움말 카드(TutorialCardScreen): 창 560 - 여백 24씩 = 본문 512, 높이는 글을 재서 늘린다.
     # 쓰임 카드는 문장이 많아 길다. 카드 높이는 글을 재서 늘리므로 10줄까지 둔다.
-    ("tutorial.once.companion", multi(12, 512)), ("tutorial.once.b_workshop", multi(12, 512)), ("tutorial.once.b_ranch", multi(12, 512)), ("tutorial.once.b_nursery", multi(12, 512)), ("tutorial.once.b_stage", multi(12, 512)), ("tutorial.once.b_cabin", multi(12, 512)), ("tutorial.once.b_board", multi(12, 512)), ("tutorial.once.b_peddler", multi(12, 512)), ("tutorial.once.song", multi(10, 512)), ("tutorial.once.pole", multi(10, 512)), ("tutorial.once.hidden", multi(3, 512)),
+    ("tutorial.once.companion", multi(12, 512)), ("tutorial.once.b_workshop", multi(12, 512)), ("tutorial.once.b_ranch", multi(12, 512)), ("tutorial.once.b_nursery", multi(12, 512)), ("tutorial.once.b_stage", multi(12, 512)), ("tutorial.once.b_cabin", multi(12, 512)), ("tutorial.once.cabin_rest", multi(12, 512)), ("tutorial.once.b_board", multi(12, 512)), ("tutorial.once.b_peddler", multi(12, 512)), ("tutorial.once.song", multi(10, 512)), ("tutorial.once.pole", multi(10, 512)), ("tutorial.once.hidden", multi(3, 512)),
     ("tutorial.once.", multi(6, 512)), ("tutorial.welcome", multi(6, 512)),
     ("tutorial.", multi(2, 380)),
     # 이야기 장면(StoryScreen): 창 600, 본문 여백 28씩 = 본문 544(낱말 줄바꿈 여유 4를 빼 540), 제목 한 줄, 버튼 200.
@@ -171,7 +171,9 @@ RULES = [
     ("wardrobe.buy", 164 - 36), ("wardrobe.wear", 218), ("wardrobe.worn", 244), ("wardrobe.list", 238), ("wardrobe.look", 254), ("wardrobe.colors", 254), ("wardrobe.contents", 254),
     ("wardrobe.back", 120), ("wardrobe.open", 160), ("wardrobe.title", 220), ("wardrobe.cart", 254), ("wardrobe.toast.", 580),
     # 오두막 달밤 화면·상점 진열대(CabinRoomView·CabinShopView·CabinLayout): 달 안 280, 자고 나면 종이 198, 선반 표 144 - 14(단계 점 42 빼고), 액자 안 214
-    ("cabin.day", 300), ("cabin.night", 300), ("cabin.left", 280), ("cabin.sleep_again", 270), ("cabin.sleep_note", 280), ("promise.soso.", 280), ("promise.narae.", 280), ("cabin.after", 190), ("cabin.no_produce", 198), ("cabin.leave", 120),
+    ("cabin.day_time", 300), ("cabin.now", 35), ("cabin.left", 280), ("cabin.sleep_again", 270), ("cabin.sleep_note", 280), ("promise.soso.", 280), ("promise.narae.", 280), ("cabin.after", 190), ("cabin.no_produce", 198), ("cabin.leave", 120),
+    # 달 아래 시간 보내기 종이: 오른쪽 안내 172, 확인 쪽지 276
+    ("cabin.rest_skip", 276), ("cabin.rest_", 172),
     ("shop.shelf.", 200), ("shop.tag.", 80), ("shop.buy", 160), ("shop.short", 214), ("shop.note.", 500), ("shop.toast.", 580),
     ("village.cabin.sleep_confirm", 580), ("village.cabin.sleep", 580), ("village.cabin.dex", 580),
     ("village.cabin.", 576),

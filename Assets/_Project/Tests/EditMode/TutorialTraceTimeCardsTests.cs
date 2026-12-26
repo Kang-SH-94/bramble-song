@@ -8,6 +8,7 @@ namespace BrambleSong.Tests
     {
         [TestCase(TutorialSignal.TraceFound, "tutorial.once.trace", TutorialOnce.TraceIntro)]
         [TestCase(TutorialSignal.WorkTabOpened, "tutorial.once.work", TutorialOnce.WorkIntro)]
+        [TestCase(TutorialSignal.CabinRestReady, "tutorial.once.cabin_rest", TutorialOnce.CabinRest)]
         [TestCase(TutorialSignal.ZoneTraveled, "tutorial.once.time", TutorialOnce.TimeIntro)]
         public void SignalShowsCardOnce(TutorialSignal signal, string key, TutorialOnce once)
         {
