@@ -3765,7 +3765,7 @@ namespace BrambleSong
         private float armedExitAt = -100f;
 
         /// <summary>
-        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를, 마을 길은 "한 번 더 E: 나들이를 마치고 마을로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 첫 E에 "한 번 더 누르면 어디로 가요"와 그 결과(시간이 흐름, 나들이가 끝남)를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
         /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
         /// </summary>
         // "마을로 가기" 버튼·키의 두 번 누르기. 출구(E)와 따로 센다: 출구를 한 번 누른 뒤 이 키를 눌러도 바로 나가지 않게.
@@ -3786,7 +3786,33 @@ namespace BrambleSong
                 return;
             }
             AudioService.PlaySfx(SoundKeys.MapSelect);
-            Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("GoHome")), NoticeTone.Plain);
+            armedExit = null; // 두 확인이 같이 걸려 있으면 보이는 안내와 다른 키로도 나가 버린다. 마지막에 누른 것만 남긴다.
+            SetConfirmText("GoHome", ClickAction.GoHome, Hud.Text("zone.confirm_home", "한 번 더 누르면 마을로 가요"), Hud.Text("zone.confirm_home_sub", "오늘 나들이가 끝나요"));
+        }
+
+        /// <summary>"한 번 더 누르면…" 안내: 키 그림 옆 한 줄과 그 아래 무슨 일이 생기는지 한 줄. 누를 때 한 번 만들고 그릴 때는 읽기만 한다.</summary>
+        public string ConfirmKey { get; private set; }
+        public ClickAction ConfirmClick { get; private set; }
+        public string ConfirmText { get; private set; }
+        public string ConfirmSub { get; private set; }
+
+        /// <summary>지금 한 번 더 누르면 나가는 때인지. 이 동안 머리 위 행동 안내 자리에 확인 안내를 대신 그린다(같은 키가 두 칸에 뜨지 않게).</summary>
+        public bool ConfirmShown
+        {
+            get
+            {
+                if (Phase != HabitatPhase.Explore || (Sound != null && Sound.Raised)) return false;
+                if (homeConfirm.IsArmed(0, Elapsed)) return true;
+                return ExitHere != null && ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, ExitHere), armedExitAt, Elapsed);
+            }
+        }
+
+        private void SetConfirmText(string key, ClickAction click, string text, string sub)
+        {
+            ConfirmKey = key;
+            ConfirmClick = click;
+            ConfirmText = text;
+            ConfirmSub = sub;
         }
 
         private bool ConfirmExit(ZoneExit e)
@@ -3800,14 +3826,18 @@ namespace BrambleSong
             }
             armedExit = e;
             armedExitAt = Elapsed;
+            homeConfirm.Cancel();
             if (home)
             {
-                NotifyHere(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
+                // 앞 구역으로 가려던 길이 밤이라 마을로 이어질 때는 까닭도 같이 알린다.
+                SetConfirmText("Interact", ClickAction.Interact, Hud.Text("zone.confirm_home", "한 번 더 누르면 마을로 가요"),
+                    e.Kind == ZoneExitKind.Village ? Hud.Text("zone.confirm_home_sub", "오늘 나들이가 끝나요") : Hud.Text("zone.confirm_home_night", "날이 저물어 나들이가 끝나요"));
                 return false;
             }
             string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
             string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
-            NotifyHere(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
+            SetConfirmText("Interact", ClickAction.Interact, Hud.Format("zone.confirm_travel", "한 번 더 누르면 {0}(으)로 가요", zoneName),
+                Hud.Format("zone.confirm_travel_sub", "이동하면 {0}이 돼요", when));
             return false;
         }
 

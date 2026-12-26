@@ -1652,7 +1652,7 @@ map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
 map.region.home	마을	Village	村	村庄
-map.region.home_confirm	한 번 더 누르면 나들이를 마치고 마을로 가요	Press again to end the trip and go home	もう一度押すとおでかけを終えて村に帰ります	再按一次就结束外出回村
+map.region.home_confirm	한 번 더 누르면 마을로 가요	Press again to go to the village	もう一度押すと村へ行きます	再按一次就回村子
 map.region.home_title	마을로 가기	Go to the village	村へ行く	去村子
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
@@ -2046,8 +2046,11 @@ tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료�
 tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 건물 탭\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores tab: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Building tab\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜タブ：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 建物タブ\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱页：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 建筑页\n用材料升级工坊，解锁新乐器和音色。
 tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n동료도 목장 라비도 아침마다 종류에 맞는 재료를 가져와요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nCompanions and ranch Labi all bring materials that suit them each morning. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n仲間も牧場のラビも、毎朝種類に合った材料を持ってきます。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n同伴和牧场的拉比每天早上都会带来符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
 tutorial.once.b_stage.p2	@- 보상은 하루 한 번\n기록 도전은 몇 번이고 할 수 있어요.\n@- 무대 레벨\n재료로 레벨을 올리면 무대 자리가 늘어요.	@- Rewards once a day\nYou can chase records as often as you like.\n@- Stage level\nUpgrade with materials for more spots on stage.	@- 報酬は一日一回\n記録への挑戦は何度でもできます。\n@- ステージのレベル\n材料でレベルを上げるとステージの席が増えます。	@- 奖励每天一次\n挑战记录可以随便几次。\n@- 舞台等级\n用材料升级后舞台位置会增加。
-zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요	Press [{0}] again: go to {1} · time moves to {2}	もう一度[{0}]：{1}へ移動・時間が{2}に進みます	再按一次 [{0}]：前往{1}·时间将到{2}
-zone.confirm_home	한 번 더 [{0}]: 나들이를 마치고 마을로 가요	Press [{0}] again: end the trip and go to the village	もう一度[{0}]：おでかけを終えて村へ	再按一次 [{0}]：结束外出回村子
+zone.confirm_travel	한 번 더 누르면 {0}(으)로 가요	Press again to go to {0}	もう一度押すと{0}へ行きます	再按一次前往{0}
+zone.confirm_home	한 번 더 누르면 마을로 가요	Press again to go to the village	もう一度押すと村へ行きます	再按一次就回村子
+zone.confirm_travel_sub	이동하면 {0}이 돼요	It will be {0} when you arrive	移動すると{0}になります	到达时会变成{0}
+zone.confirm_home_sub	오늘 나들이가 끝나요	Today's outing will end	今日のおでかけが終わります	今天的外出就结束了
+zone.confirm_home_night	날이 저물어 나들이가 끝나요	It's getting dark, so the outing ends	日が暮れたのでおでかけが終わります	天黑了，外出就结束了
 goal.head	다음 목표	Next goal	次の目標	下一个目标
 goal.ranch_full	목장이 가득 찼어요. 목장 레벨을 올리거나 라비를 팔아 자리를 만들어요	The ranch is full. Upgrade it or sell a Labi to make room	牧場がいっぱいです。レベルを上げるかラビを売って場所を作りましょう	牧场满了。升级牧场或卖掉拉比腾出位置
 goal.unlock	{0} 열기: {1}	Open {0}: {1}	{0}を開く：{1}	开放{0}：{1}

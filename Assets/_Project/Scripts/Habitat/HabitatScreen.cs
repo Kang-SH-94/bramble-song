@@ -284,18 +284,23 @@ namespace BrambleSong
 
         private void DrawPrompt(GameRoot root, float s)
         {
-            var text = ctrl.InteractPrompt();
+            // 한 번 누른 뒤에는 "E ○○로 가기" 자리에 확인 안내(두 줄)를 대신 그린다. 따로 띄우면 같은 말이 두 칸에 나온다(사용자 지적).
+            bool confirm = ctrl.ConfirmShown;
+            var text = confirm ? ctrl.ConfirmText : ctrl.InteractPrompt();
             if (text == null) return;
             var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
             var foot = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, -0.3f, 0));
             var st = Hud.Style(11);
-            float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
-            float bw = w + 4 * s, bh = 26 * s, tail = 3 * s, gap = 2 * s;
+            string key = PlayInput.KeyName(confirm ? ctrl.ConfirmKey : ctrl.PromptIsInstrument ? "Instrument" : "Interact");
+            float keyW = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s); // 긴 키 이름("Space")도 칸 안에
+            float textW = Hud.TextWidth(text, st);
+            if (confirm) textW = Mathf.Max(textW, Hud.TextWidth(ctrl.ConfirmSub, st));
+            float bw = 5 * s + keyW + 5 * s + textW + 12 * s, bh = (confirm ? 44 : 26) * s, tail = 3 * s, gap = 2 * s; // 매 프레임 new GUIContent를 만들지 않는다
             // 화면 끝에 붙으면 말풍선을 안쪽으로 밀고, 위로 넘치면 발 아래로 옮긴다(위쪽 출구에서 키 글자가 잘린 버그).
             var area = root.View.ScreenRect;
-            var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
+            var spot = PromptPlacement.Place(p.x + 2 * s, p.y + 10 * s - bh, foot.y + tail + 2 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
-            if (ctrl.PromptTargetPos.HasValue && !spot.Below)
+            if (!confirm && ctrl.PromptTargetPos.HasValue && !spot.Below)
             {
                 // 연주할 대상이 머리 바로 위쪽에 있으면 말풍선이 그것을 가려 빈자리처럼 보였다(사용자 지적). 발 아래로 옮긴다.
                 var target = root.View.WorldToGui((Vector3)ctrl.PromptTargetPos.Value + new Vector3(0, 0.4f, 0));
@@ -322,8 +327,9 @@ namespace BrambleSong
                 float ty = spot.Below ? r.y - (i + 1) * s : r.yMax + i * s;
                 UiSkin.Fill(new Rect(tx - (3 - i) * s, ty, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
             }
-            if (ctrl.PromptIsInstrument) Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Instrument"), text, ClickAction.Instrument);
-            else Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
+            var click = confirm ? ctrl.ConfirmClick : ctrl.PromptIsInstrument ? ClickAction.Instrument : ClickAction.Interact;
+            Hud.KeyCap(r.x + 5 * s, r.y + (confirm ? 4 : 3) * s, key, text, click);
+            if (confirm) UiSkin.Label(new Rect(r.x + 10 * s + keyW, r.y + 24 * s, textW + 4 * s, 16 * s), ctrl.ConfirmSub, st, UiSkin.Dim);
         }
 
         /// <summary>알림을 띄운 물건 그림의 높이로 치는 값(타일). 말풍선이 아래로 비킬 때 이만큼 더 내려 물건을 가리지 않는다.</summary>
