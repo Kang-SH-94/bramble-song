@@ -112,6 +112,14 @@ namespace BrambleSong
                     : (last ? Hud.Text("call.startled_last", "놀라서 돌아갔어요. 한 번 더 놀라면 달아나요") : Hud.Text("call.startled", "놀라서 처음 자리로 돌아갔어요")), "call");
                 return;
             }
+            if (LunchBack(b))
+            {
+                // 도시락 냄새에 돌아왔다: "달아났어요"를 먼저 띄우지 않는다(두 글이 서로 어긋난다).
+                Call.End();
+                blowing = false;
+                callToldThisHold = true;
+                return;
+            }
             string name = HintText.J(HintText.MonsterName(b.TargetId), "이", "가");
             string text = bored ? Hud.Format("call.fled_bored", "지루해서 {0} 가 버렸어요.", name) : Hud.Format("call.fled", "놀라서 {0} 달아났어요.", name);
             Call.End();

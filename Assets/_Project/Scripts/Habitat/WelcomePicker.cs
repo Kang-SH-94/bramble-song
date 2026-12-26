@@ -175,18 +175,10 @@ namespace BrambleSong
             messageText = Hud.Text("welcome.pick.ready", "날씨가 나빠도 와요. 놀라 달아나도 다음 날 다시 와요.");
         }
 
-        // 무엇이 모자라고 어떻게 하면 생기는지까지 적는다. "부품이 모자라요"만으로는 작업대를 지어야 하는지, 기다리면 되는지 모른다.
         private string PartsMessage(SaveData save, WelcomeOption o)
         {
             var part = WelcomeRules.MissingPart(save, o.Spec, lumi);
-            if (part == null) return "";
-            var station = RanchWorkRules.RecipeOfPart(part.Value);
-            string name = Hud.Text(RanchWorkRules.PartNameKey(part.Value), part.Value.ToString());
-            if (RanchWorkRules.StationOf(save, station.Kind) != null)
-                return Hud.Format("welcome.pick.parts", "{0}이(가) 모자라요. 목장에서 라비가 일하면 모여요. 맡긴 라비가 있는지 봐요.", name);
-            if (save.LevelOf(BuildingId.Ranch) < station.RanchLevel)
-                return Hud.Format("welcome.pick.parts_ranch", "{0}이(가) 모자라요. 목장을 {1}레벨로 키우면 만들 수 있어요.", name, station.RanchLevel);
-            return Hud.Format("welcome.pick.parts_build", "{0}이(가) 모자라요. 목장 '일 맡기기'에서 '{1}' 작업대를 지어요.", name, BrambleSong.Village.WorkSection.StationName(station.Kind));
+            return part == null ? "" : OutingText.Missing(save, part.Value);
         }
 
         private int Page { get { return index / WelcomeLayout.PageSize; } }
@@ -257,7 +249,7 @@ namespace BrambleSong
                 UiSkin.Icon(MenuDraw.ToScreen(new UiRect(l.When.X, l.When.Y + 3, 12, 12)), UiIcon.Sun, UiSkin.Accent);
                 GladeGui.Fit(new UiRect(l.When.X + 17, l.When.Y, l.When.W - 17, l.When.H), whenText, UiSkin.Text, TextAnchor.MiddleLeft);
                 GladeGui.Head(l.CostHead.X, l.CostHead.Y, l.CostHead.W, placed ? Hud.Text("welcome.pick.cost_placed", "차려 놓은 부품") : Hud.Text("welcome.pick.cost", "자리에 놓을 부품"));
-                for (int i = 0; i < costs.Count && i < l.Cost.Length; i++) DrawCost(l.Cost[i], costs[i]);
+                for (int i = 0; i < costs.Count && i < l.Cost.Length; i++) DrawCost(l.Cost[i], costs[i].Part, costs[i].Name, costs[i].Count, costs[i].Enough);
                 MenuDraw.Wrapped(l.Message, messageText, messageBad ? UiSkin.Warn : UiSkin.Dim);
             }
             if (!placed)
@@ -273,13 +265,14 @@ namespace BrambleSong
             else if (VillageGui.Button(MenuDraw.ToScreen(new UiRect(l.Go.X, l.Go.Y + 4, l.Go.W, 34)), goText)) PlayInput.Click(ClickAction.Interact);
         }
 
-        private static void DrawCost(UiRect r, CostText c)
+        /// <summary>부품 칸 하나(그림, 이름, 가진 수/드는 수). 나들이 채비 창도 쓴다.</summary>
+        public static void DrawCost(UiRect r, RanchPart part, string name, string count, bool enough)
         {
             MenuDraw.Fill(r, UiSkin.Line);
             MenuDraw.Fill(new UiRect(r.X + 1, r.Y + 1, r.W - 2, r.H - 2), UiSkin.SectionFill);
-            VillageGui.Icon(MenuDraw.ToScreen(new UiRect(r.X + 4, r.Y + 5, 24, 24)), VillageGui.PartIcon(c.Part), 2);
-            GladeGui.Fit(new UiRect(r.X + 31, r.Y + 1, r.W - 34, 16), c.Name, UiSkin.Text, TextAnchor.MiddleLeft);
-            GladeGui.Fit(new UiRect(r.X + 31, r.Y + 16, r.W - 34, 16), c.Count, c.Enough ? UiSkin.Good : UiSkin.Warn, TextAnchor.MiddleLeft);
+            VillageGui.Icon(MenuDraw.ToScreen(new UiRect(r.X + 4, r.Y + 5, 24, 24)), VillageGui.PartIcon(part), 2);
+            GladeGui.Fit(new UiRect(r.X + 31, r.Y + 1, r.W - 34, 16), name, UiSkin.Text, TextAnchor.MiddleLeft);
+            GladeGui.Fit(new UiRect(r.X + 31, r.Y + 16, r.W - 34, 16), count, enough ? UiSkin.Good : UiSkin.Warn, TextAnchor.MiddleLeft);
         }
 
         private void DrawKeys(int w, int h, SaveData save)

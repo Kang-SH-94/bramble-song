@@ -31,6 +31,8 @@ namespace BrambleSong.Logic
             { "tutorial.once.work", new[] { "tutorial.once.work", "tutorial.once.work.p2" } },
             // 마중 자리: 지도에서 초대하기 → 제시간에 만나러 가기
             { "tutorial.once.invite", new[] { "tutorial.once.invite", "tutorial.once.invite.p2" } },
+            // 나들이 채비: 지도에서 챙기기 → 숲에서 쓰이는 때
+            { "tutorial.once.outing", new[] { "tutorial.once.outing", "tutorial.once.outing.p2" } },
             { "tutorial.once.b_stage", new[] { "tutorial.once.b_stage", "tutorial.once.b_stage.p2" } },
         };
 

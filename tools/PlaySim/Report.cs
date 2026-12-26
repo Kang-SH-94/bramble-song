@@ -15,6 +15,8 @@ static class Report
     public static bool UseMeeting = true;
     /// <summary>마중 자리(WelcomeRules)를 쓴다. --no-welcome으로 끄고 견준다.</summary>
     public static bool UseWelcome = true;
+    /// <summary>나들이 채비(OutingRules)를 쓴다. --no-outing으로 끄고 견준다.</summary>
+    public static bool UseOuting = true;
     public static bool RealRanch = true; // 기본은 진짜 목장 일 규칙(부품 값이 게임에 들어가 목장 일 없이는 건물이 막힌다)
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
@@ -141,6 +143,7 @@ static class Report
         int full = sims.Sum(s => s.Days.Sum(d => d.RanchFullLost));
         if (full > 0) sb.AppendLine("- 목장이 가득해 못 데려간 테이밍: 판마다 평균 " + (full / (double)sims.Count).ToString("0.0") + "번 (첫 날 " + Med(sims.Select(s => s.Days.FirstOrDefault(d => d.RanchFullLost > 0)?.Day ?? 0).Where(x => x > 0).ToList()) + "일째)");
         if (UseWelcome)
+            sb.AppendLine("- 나들이 채비: 판마다 쓴 횟수 간식·도시락·다리·줄사다리·울림돌 " + string.Join("·", Enumerable.Range(0, 5).Select(i => sims.Average(s => s.OutingUses[i]).ToString("0.0"))) + ", 끝에 남은 먹이 " + sims.Average(s => RanchWorkRules.PartCount(s.Save, RanchPart.LabiFood)).ToString("0"));
             sb.AppendLine("- 마중 자리: 판마다 차린 것 " + sims.Average(s => s.GuestPlaced).ToString("0.0") + "번, 초대한 라비를 만난 것 " + sims.Average(s => s.GuestMeets).ToString("0.0") + "번, 친구가 된 것 " + sims.Average(s => s.GuestFriends).ToString("0.0") + "번, 놓은 부품 판·줄·공명돌·먹이·실·결정 " + string.Join("·", Enumerable.Range(0, 6).Select(i => sims.Average(s => s.GuestParts[i]).ToString("0"))));
         sb.AppendLine("- 하루 걸린 시간 어림: " + Med(sims.SelectMany(s => s.Days).Select(d => d.Minutes).ToList()).ToString("0.0") + "분, " + days + "일 합 " + (int)Med(sims.Select(s => s.TotalMinutes).ToList()) + "분");
         if (ranchWork) RanchWorkLines(sb, sims);

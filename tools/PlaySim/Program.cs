@@ -20,6 +20,7 @@ static class Program
                 case "--no-ranchwork": ranchWork = false; break;
                 case "--no-news": Report.UseNews = false; break;
                 case "--no-welcome": Report.UseWelcome = false; break;
+                case "--no-outing": Report.UseOuting = false; break;
                 case "--no-meeting": Report.UseMeeting = false; break;
                 case "--skip-tutorial": tutorial = false; break;
                 case "--skill": { var t = new StringBuilder(); Skill.Table(t); Console.Write(t); return 0; }

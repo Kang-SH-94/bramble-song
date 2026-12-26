@@ -117,12 +117,12 @@ namespace BrambleSong
             return Mathf.Ceil(Hud.TextWidth(text, Hud.Style(11, TextAnchor.MiddleLeft))) + KeyW(key, s) + 46 * s;
         }
 
-        /// <summary>칸 안쪽(하트, 글, 키). 도움말 카드도 같은 모양을 쓴다.</summary>
-        public static void DrawChipBody(Rect r, float s, string text, string key, bool hover, bool ring)
+        /// <summary>칸 안쪽(아이콘, 글, 키). 나들이 채비 칸과 도움말 카드도 같은 모양을 쓴다.</summary>
+        public static void DrawChipBody(Rect r, float s, string text, string key, bool hover, bool ring, UiIcon icon = UiIcon.Heart)
         {
             float keyW = KeyW(key, s);
             if (ring) UiSkin.RoundLine(new Rect(r.x + s, r.y + s, r.width - 2 * s, r.height - 2 * s), 4 * s, 1.5f * s, UiSkin.Accent);
-            UiSkin.Icon(new Rect(r.x + 9 * s, r.y + 4 * s, 12 * s, 12 * s), UiIcon.Heart, UiSkin.Accent);
+            UiSkin.Icon(new Rect(r.x + 9 * s, r.y + 4 * s, 12 * s, 12 * s), icon, UiSkin.Accent);
             UiSkin.Label(new Rect(r.x + 26 * s, r.y, r.width - keyW - 38 * s, r.height), text, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Text);
             var k = new Rect(r.xMax - keyW - 7 * s, r.y + 2 * s, keyW, 16 * s);
             UiSkin.KeyFaceRect(k, s, hover);

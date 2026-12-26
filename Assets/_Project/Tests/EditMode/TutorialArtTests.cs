@@ -123,16 +123,19 @@ namespace BrambleSong.Tests
             return sum;
         }
 
-        // 픽셀 원본 없이 그림 묶음으로만 있는 그림(마중 자리). 묶음은 한 칸 32픽셀, 카드 표는 한 칸 16이라 절반이다.
+        // 픽셀 원본 없이 그림 묶음으로만 있는 그림(마중 자리, 나들이 도구). 묶음은 한 칸 32픽셀, 카드 표는 한 칸 16이라 절반이다.
         private static bool IsAtlasKey(string key)
         {
             foreach (var e in WelcomeAtlasTable.Entries) if (e.Key == key) return true;
+            foreach (var e in OutingAtlasTable.Entries) if (e.Key == key) return true;
             return false;
         }
 
         private static void AtlasLayerFits(string textKey, TutorialArtLayer l)
         {
-            foreach (var e in WelcomeAtlasTable.Entries)
+            var entries = new System.Collections.Generic.List<NewArtAtlasTable.Entry>(WelcomeAtlasTable.Entries);
+            entries.AddRange(OutingAtlasTable.Entries);
+            foreach (var e in entries)
             {
                 if (e.Key != l.Key) continue;
                 float w = e.W / 2f, cx = l.X * TutorialArt.ReferenceWidth;

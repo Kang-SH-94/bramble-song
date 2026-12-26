@@ -148,6 +148,14 @@ namespace BrambleSong
             });
             if (r.Fierce)
                 cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(CraftMaterial.Fang)), Label = HintText.MaterialName(CraftMaterial.Fang), Prefix = "+", Target = BuildingRules.FangsFromFierce, Shown = -1, Color = UiSkin.Text });
+            if (r.HasGift)
+                cards.Add(new Card
+                {
+                    Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(r.Gift.Main)), Label = Hud.Text("outing.snack.gift", "간식 선물") + "\n" + (r.Gift.ExtraAmount > 0
+                        ? Hud.Format("outing.snack.both", "{0}, {1} +{2}", HintText.MaterialName(r.Gift.Main), HintText.MaterialName(r.Gift.Extra), r.Gift.ExtraAmount)
+                        : HintText.MaterialName(r.Gift.Main)), // 카드에 덧붙임 줄 자리가 없어 덤 재료까지 이름 줄에 적는다
+                    Prefix = "+", Target = r.Gift.MainAmount, Shown = -1, Color = UiSkin.Good,
+                });
             if (!r.RanchFull)
             {
                 // 목장은 멜 대신 종류별 재료를 낸다(RanchProduceRules): 첫 재료 아이콘과 하루 개수, 덤 재료는 아랫줄에.
