@@ -414,6 +414,7 @@ namespace BrambleSong.UI
 
         public override void Tick()
         {
+            AudioOffsetPick.TickMouseHold();
             if (!CapturesInput)
             {
                 if (GameInput.TabPrev.WasPressedThisFrame()) { SwitchTab(-1); return; }

@@ -287,6 +287,7 @@ namespace BrambleSong.UI
 
         public override void Tick()
         {
+            AudioOffsetPick.TickMouseHold();
             if (resultOpen)
             {
                 // 결과 창: 확인·취소 키나 마우스 클릭으로 닫고 고르는 목록으로 돌아간다.

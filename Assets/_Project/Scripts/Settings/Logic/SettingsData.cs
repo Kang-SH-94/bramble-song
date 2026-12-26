@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
     [Serializable]
     public sealed class SettingsData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int Version = CurrentVersion;
 
@@ -116,7 +116,7 @@ namespace BrambleSong.Logic
 
         public const int AudioOffsetMin = -150;
         public const int AudioOffsetMax = 150;
-        public const int AudioOffsetStep = 5;
+        public const int AudioOffsetStep = 1;
 
         /// <summary>
         /// 옛 설정(버전 1)에서 이 값 이하면 잘못 밀린 값으로 본다(ms). 음수는 "소리가 예약보다 먼저 들린다"는 뜻이라 실제 장치에서는 나올 수 없고,
@@ -124,6 +124,12 @@ namespace BrambleSong.Logic
         /// 노트가 노래보다 0.13초 먼저 내려왔다("부치지 못한 편지" 타이밍이 안 맞는다는 소감).
         /// </summary>
         public const int MistakenOffsetMs = -60;
+
+        /// <summary>
+        /// 버전 2·3 설정에서 이 값 이하면 "박자 맞춰 보기"에서 박을 따라 계속 누르다 모르게 적용된 값으로 본다(ms).
+        /// 제대로 맞춰도 일찍 누르는 버릇에 자동 지연(약 21ms)을 빼면 -70쯤까지는 나올 수 있어 -60보다 넉넉히 둔다.
+        /// </summary>
+        public const int AccidentalOffsetMs = -100;
 
         /// <summary>창 모드에서 너무 작은 창은 글자가 잘려서 막는다.</summary>
         public const int MinWidth = 960;
@@ -155,10 +161,12 @@ namespace BrambleSong.Logic
         {
             if (data.Version > SettingsData.CurrentVersion) return false;
             // 버전 1 → 2: 옛 공연 결과창의 잘못된 추천을 따라 끝까지 밀린 소리 지연 보정을 0으로 되돌린다(MistakenOffsetMs).
-            // 버전 2부터는 사람이 직접 고른 값이라 끝값이어도 그대로 둔다.
             if (data.Version < 2 && data.AudioOffsetMs <= MistakenOffsetMs) data.AudioOffsetMs = 0;
             // 버전 2 → 3: 노트 치는 소리가 켜짐/꺼짐에서 크기로 바뀌었다. 꺼 둔 사람은 그대로 꺼져 있게 한다.
             if (data.Version < 3 && !data.NoteHitSound) data.NoteHitVolume = VolumeMin;
+            // 버전 3 → 4: 박자 맞춰 보기가 다 누른 뒤의 다음 누름을 "적용"으로 받아, 고르지 않은 값이 저장됐다. 실제로 나올 수 없는 값만 되돌린다.
+            // 버전 4부터는 사람이 직접 고른 값이라 끝값이어도 그대로 둔다.
+            if (data.Version < 4 && data.AudioOffsetMs <= AccidentalOffsetMs) data.AudioOffsetMs = 0;
             data.Version = SettingsData.CurrentVersion;
             Sanitize(data);
             return true;
