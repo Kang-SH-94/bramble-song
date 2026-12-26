@@ -40,7 +40,11 @@ namespace BrambleSong
             };
         }
 
-        private void OnDestroy() { CalmHud.CloseScene(ctrl); } // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+        private void OnDestroy()
+        {
+            CalmHud.CloseScene(ctrl); // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
+            playWave.Dispose(); // 코드로 만든 그림은 Unity가 저절로 지우지 않는다
+        }
 
         private void OnGUI()
         {
@@ -868,8 +872,26 @@ namespace BrambleSong
         /// <summary>범위 원 점 색: 금빛. 반투명이면 금빛 섞인 잔디에 묻혀서 거의 불투명하게 둔다.</summary>
         private static readonly Color RingDot = new Color(UiSkin.Accent.r, UiSkin.Accent.g, UiSkin.Accent.b, 0.95f);
 
+        private readonly PlayWave playWave = new PlayWave();
+
+        /// <summary>물결 스위치를 껐을 때의 옛 범위 표시(점선 원).</summary>
+        private void DrawRangeDots(Rect area, Vector2 c, float rr, float bottom, float s)
+        {
+            float dot = Mathf.Max(2, Mathf.Round(2f * s));
+            int dots = PlayKeyFanRules.RingDotsFor(rr / s);
+            for (int k = 0; k < dots; k++)
+            {
+                PlayKeyFanRules.RingDir(k, dots, out var ux, out var uy);
+                float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
+                if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
+                // 어두운 테 + 밝은 점: 밝은 잔디에서도 밤에도 보인다(인식 범위 원과 같은 방식).
+                UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
+                UiSkin.Fill(new Rect(x, y, dot, dot), RingDot);
+            }
+        }
+
         /// <summary>
-        /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 점선 원으로 보여 준다.
+        /// 악기를 들면 목동 발밑에 가락 키 네 칸을 부채꼴로 놓고(승인 시안 3번, 키 글자만), 가락이 들리는 범위(HearRange)를 퍼지는 물결로 보여 준다.
         /// 왜: 아래 키 띠만 있으면 연주할 때 눈이 캐릭터에서 멀어졌다(사용자 지적). 아래 키 띠는 이름과 함께 그대로 둔다.
         /// 원은 실제 판정(Vector2.Distance ≤ HearRange)과 같은 둥근 원이다. 납작하게 그리면 범위를 잘못 읽는다.
         /// </summary>
@@ -884,18 +906,13 @@ namespace BrambleSong
 
             if (Event.current.type == EventType.Repaint)
             {
-                float rr = root.View.WorldToGui(feet + new Vector3(phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange, 0, 0)).x - c.x;
-                float dot = Mathf.Max(2, Mathf.Round(2f * s));
-                int dots = PlayKeyFanRules.RingDotsFor(rr / s);
-                for (int k = 0; k < dots; k++)
-                {
-                    PlayKeyFanRules.RingDir(k, dots, out var ux, out var uy);
-                    float x = Mathf.Round(c.x + ux * rr - dot / 2), y = Mathf.Round(c.y + uy * rr - dot / 2);
-                    if (x < area.x || x > area.xMax || y < area.y || y > bottom) continue;
-                    // 어두운 테 + 밝은 점: 밝은 잔디에서도 밤에도 보인다(인식 범위 원과 같은 방식).
-                    UiSkin.Fill(new Rect(x - s, y - s, dot + 2 * s, dot + 2 * s), FierceRingEdge);
-                    UiSkin.Fill(new Rect(x, y, dot, dot), RingDot);
-                }
+                float range = phrases ? (float)ctrl.PlayRingRange : ctrl.CallRange;
+                // 지나가는 무리는 덤불보다 멀리서도 듣는다. 물결도 그만큼 퍼져야 "닿지 않는데 멈췄다"로 보이지 않는다.
+                if (phrases && ctrl.Events != null && ctrl.Events.LurableHerdDistance(feet) <= HabitatEventRules.LureRange) range = Mathf.Max(range, (float)HabitatEventRules.LureRange);
+                float rr = root.View.WorldToGui(feet + new Vector3(range, 0, 0)).x - c.x;
+                bool sounding = phrases ? ctrl.Sound.PhraseSounding : ctrl.Call != null && ctrl.Call.Blowing;
+                if (PlayWaveRules.Enabled) playWave.Draw(area, bottom, c, rr, sounding, ctrl.Elapsed);
+                else DrawRangeDots(area, c, rr, bottom, s);
             }
 
             if (!phrases)
