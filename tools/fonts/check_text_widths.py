@@ -107,6 +107,7 @@ RULES = [
     # 칸 너비를 바꾸면 여기도 고친다. 버튼은 (버튼 너비 - 안쪽 여백 8).
     # 의뢰 게시판 창(RequestPanel): 카드 592 - 그림 칸 62 - 버튼 104 - 여백 8 = 글 칸 418, 진행 "8/8" 자리 40을 뺀 목표 글 378.
     ("village.board.give", 96 - 8), ("village.board.drop_confirm", 96 - 8), ("village.board.swap_help", 580), ("village.board.swap_used", 580), ("village.board.swap", 96 - 8),
+    ("village.friend.intro", 584), ("village.friend.up_gift", 250), ("village.friend.up", 150), ("village.friend.value", 200), ("village.friend.next_gift", 200), ("village.friend.gift_all", 500), ("village.friend.story_", 282), ("village.friend.thanks", 330), ("village.friend.got_gift", 300), ("village.tab.friends", 200),
     ("village.board.empty", 572), ("village.board.done", 580), ("village.board.name", 254),
     ("request.giver.", 418), ("request.", 378),
     # 장터 창(PeddlerPanel): 카드 592 - 그림 칸 52 - 버튼 104 - 여백 8 = 글 칸 428.

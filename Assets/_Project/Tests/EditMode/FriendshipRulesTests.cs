@@ -68,6 +68,44 @@ namespace BrambleSong.Tests
             Assert.AreEqual(0, FriendshipRules.AddHeart(s, (NeighborId)7, out g), "모르는 의뢰인 번호는 건너뛴다");
         }
 
+        /// <summary>게시판에 미리 보여 주는 선물·남은 수가 실제로 받는 것과 같아야 한다.</summary>
+        [Test]
+        public void ShownNextGiftIsTheGiftReallyGiven()
+        {
+            var s = new SaveData();
+            s.ShepherdExp = 2600; // 레벨 배율이 붙은 멜도 같은지 본다
+            for (int k = 0; k < FriendshipRules.MaxHearts; k++)
+            {
+                FriendGift shown, got;
+                int left = FriendshipRules.LeftToGift(s, NeighborId.Soso, out shown);
+                Assert.Greater(left, 0);
+                int tier = FriendshipRules.AddHeart(s, NeighborId.Soso, out got);
+                Assert.AreEqual(left == 1, tier > 0, "남은 수가 1일 때만 선물을 받는다");
+                if (tier == 0) continue;
+                Assert.AreEqual(shown.Coins, got.Coins);
+                Assert.AreEqual(shown.Material, got.Material);
+                Assert.AreEqual(shown.Amount, got.Amount);
+            }
+            FriendGift none;
+            Assert.AreEqual(0, FriendshipRules.LeftToGift(s, NeighborId.Soso, out none));
+            Assert.IsFalse(FriendshipRules.CanGrow(s, NeighborId.Soso));
+            Assert.IsFalse(FriendshipRules.CanGrow(s, (NeighborId)7), "모르는 의뢰인 번호");
+        }
+
+        [Test]
+        public void LeftToStoryCountsDownToTheNextStory()
+        {
+            var s = new SaveData();
+            FriendGift g;
+            Assert.AreEqual(1, NeighborRules.LeftToStory(s, NeighborId.Soso));
+            FriendshipRules.AddHeart(s, NeighborId.Soso, out g);
+            Assert.AreEqual(0, NeighborRules.LeftToStory(s, NeighborId.Soso), "들을 이야기가 있으면 0");
+            NeighborRules.MarkStoryHeard(s, NeighborId.Soso, new NeighborLine { StoryPart = 0 });
+            Assert.AreEqual(2, NeighborRules.LeftToStory(s, NeighborId.Soso));
+            for (int k = 0; k < FriendshipRules.MaxHearts; k++) FriendshipRules.AddHeart(s, NeighborId.Soso, out g);
+            Assert.AreEqual(0, NeighborRules.LeftToStory(s, NeighborId.Soso), "모두 열렸으면 0");
+        }
+
         [Test]
         public void MiruTellsRareAfterFriendship()
         {

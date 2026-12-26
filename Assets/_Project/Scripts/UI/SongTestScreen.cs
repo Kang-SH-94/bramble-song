@@ -256,6 +256,7 @@ namespace BrambleSong.UI
             // 방식은 실제 달래기와 같게 고른다. 왜: 예전엔 늘 줄 방식으로 열려 라비 등급별 난이도가 연습에서 안 나왔다(시험 소감).
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
             var boosts = new CalmBoosts { KeyCount = CalmKeyCount };
+            CalmVoice.PreloadBeats();
             Session = new CalmSession(spec, CalmNow + 0.1, 5, 0, new AlertModifiers(), random, mood, style, boosts);
             scheduledLoops = 0;
             LastJudgeAt = -10;
