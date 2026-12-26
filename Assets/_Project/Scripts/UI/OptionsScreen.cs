@@ -14,21 +14,23 @@ namespace BrambleSong.UI
     public sealed class OptionsScreen : MenuScreen
     {
         private const int TabVideo = 0, TabAudio = 1, TabConcert = 2, TabControls = 3, TabGame = 4, TabCount = 5;
+        private const int KeyRows = 16; // 조작 탭 왼쪽 열: 걷기 제목 + 5칸, 서식지 제목 + 9칸
         private static readonly string[] tabKeys = { "options.tab.video", "options.tab.audio", "options.tab.concert", "options.tab.controls", "options.tab.game" };
 
         private readonly List<OptionItem>[] tabs = new List<OptionItem>[TabCount];
         private readonly string[] tabLabels = new string[TabCount];
         private readonly ConfirmTwice confirm = new ConfirmTwice();
+        private readonly KeyOptionsBoard keyBoard = new KeyOptionsBoard(); // 조작 탭은 그림판이 따로 그린다
         private int tab;
         private List<ScreenSize> windowSizes, fullscreenSizes, borderlessSizes;
         private string title, note, onText, offText, rebindPrompt, swapNote, pressAgain;
         private string keyNav, keyChange, keyTab, keyConfirm, keyBack, actNav, actChange, actTab, actConfirm, actBack;
         private OptionsLayout layout;
-        private int layoutForW, layoutForH, layoutForTab = -1;
+        private int layoutForW, layoutForH;
         private bool waitingForKey;
 
         public override bool DrawsOverPrevious { get { return false; } }
-        public override int ItemCount { get { return Items.Count; } }
+        public override int ItemCount { get { return tab == TabControls ? keyBoard.ItemCount : Items.Count; } }
         private List<OptionItem> Items { get { return tabs[tab]; } }
         private SettingsData Data { get { return GameSettings.Data; } }
 
@@ -41,7 +43,7 @@ namespace BrambleSong.UI
             tabs[TabVideo] = BuildVideo();
             tabs[TabAudio] = BuildAudio();
             tabs[TabConcert] = BuildConcert();
-            tabs[TabControls] = BuildControls();
+            tabs[TabControls] = new List<OptionItem>(); // 칸은 keyBoard가 갖는다
             tabs[TabGame] = BuildGame();
         }
 
@@ -53,6 +55,7 @@ namespace BrambleSong.UI
 
         public override void OnClose()
         {
+            keyBoard.Release();
             if (PauseService.Has(PauseReason.Title)) UiAudio.RequestMusic(MusicCue.Title);
         }
 
@@ -121,34 +124,6 @@ namespace BrambleSong.UI
                 BarValue = get,
                 SetBar = v => { set(v); Commit(); },
             };
-        }
-
-        private List<OptionItem> BuildControls()
-        {
-            var list = new List<OptionItem>();
-            foreach (var slot in GameInput.RebindSlots)
-            {
-                var s = slot;
-                list.Add(new OptionItem
-                {
-                    LabelKey = s.LabelKey,
-                    Value = () => KeyNames.Short(s.EffectivePath),
-                    Activate = () => BeginRebind(s),
-                    NoteKey = "options.keys.help",
-                });
-            }
-            list.Add(new OptionItem
-            {
-                LabelKey = "options.keys.reset",
-                Value = () => string.Empty,
-                Activate = () =>
-                {
-                    if (!confirm.Press(1, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
-                    UiAudio.Play(UiSfx.Confirm);
-                    GameInput.ResetAllBindings(); // BindingsChanged -> UiRoot가 Refresh
-                },
-            });
-            return list;
         }
 
         /// <summary>공연(과 테이밍)에서만 쓰는 칸을 한 탭에 모은다. 새 공연 옵션도 여기에 넣는다.</summary>
@@ -398,6 +373,7 @@ namespace BrambleSong.UI
                     item.ValueText = item.Value != null ? item.Value() : string.Empty;
                 }
             }
+            keyBoard.Refresh();
             keyNav = "↑↓";
             keyChange = "←→";
             keyTab = GameInput.KeyLabel(GameInput.TabPrev) + "/" + GameInput.KeyLabel(GameInput.TabNext);
@@ -415,10 +391,25 @@ namespace BrambleSong.UI
         {
             if (waitingForKey) { note = rebindPrompt; return; }
             note = string.Empty;
+            if (tab == TabControls) { note = KeyNote(); return; }
             if (Items.Count == 0) return;
             var item = Items[Mathf.Clamp(Selected, 0, Items.Count - 1)];
             if (!item.IsEnabled && item.DisabledNoteKey != null) note = Loc.Get(item.DisabledNoteKey);
             else if (item.NoteKey != null) note = Loc.Format(item.NoteKey, keyConfirm);
+        }
+
+        private string KeyNote()
+        {
+            if (keyBoard.IsKeyCount(Selected)) return Loc.Get("options.keys.count.note");
+            if (keyBoard.IsReset(Selected)) return string.Empty;
+            return Loc.Format(keyBoard.IsNote(Selected) ? "options.keys.notes.help" : "options.keys.help", keyConfirm);
+        }
+
+        protected override int NextItem(int dirX, int dirY)
+        {
+            if (tab != TabControls) return ListOrder;
+            EnsureLayout();
+            return keyBoard.Next(Selected, dirX, dirY);
         }
 
         protected override void OnCursorMoved()
@@ -461,8 +452,18 @@ namespace BrambleSong.UI
             UpdateNote();
         }
 
+        private void ActivateKey(int index)
+        {
+            if (keyBoard.IsKeyCount(index)) return; // 키 수는 ←→나 단추로 바꾼다
+            if (!keyBoard.IsReset(index)) { BeginRebind(keyBoard.SlotOf(index)); return; }
+            if (!confirm.Press(1, Time.realtimeSinceStartupAsDouble)) { UiAudio.Play(UiSfx.Arm); note = pressAgain; return; }
+            UiAudio.Play(UiSfx.Confirm);
+            GameInput.ResetAllBindings(); // BindingsChanged -> UiRoot가 Refresh
+        }
+
         protected override void Activate(int index)
         {
+            if (tab == TabControls) { ActivateKey(index); return; }
             var item = Items[index];
             if (!item.IsEnabled) { UiAudio.Play(UiSfx.Denied); return; }
             if (item.List != null) { UiAudio.Play(UiSfx.Open); Root.Push(new ChoiceListScreen(item.List())); }
@@ -472,6 +473,16 @@ namespace BrambleSong.UI
 
         protected override void Step(int index, int direction)
         {
+            if (tab == TabControls)
+            {
+                if (keyBoard.IsKeyCount(index)) { UiAudio.Play(UiSfx.Change); keyBoard.StepKeyCount(direction); return; }
+                int next = NextItem(direction, 0);
+                if (next < 0) return;
+                Cursor.Set(next);
+                UiAudio.Play(UiSfx.Move);
+                OnCursorMoved();
+                return;
+            }
             var item = Items[index];
             if (item.List != null) { Activate(index); return; }
             if (item.Step == null) return;
@@ -481,6 +492,12 @@ namespace BrambleSong.UI
 
         protected override void OnMouseClick(int index, Vector2 logical)
         {
+            if (tab == TabControls)
+            {
+                if (!keyBoard.IsKeyCount(index)) ActivateKey(index);
+                else if (keyBoard.ClickKeyCount(logical)) UiAudio.Play(UiSfx.Change);
+                return;
+            }
             var item = Items[index];
             if (item.Step != null)
             {
@@ -529,20 +546,22 @@ namespace BrambleSong.UI
         public override UiRect ItemRect(int index)
         {
             EnsureLayout();
-            return layout.Row(index);
+            return tab == TabControls ? keyBoard.ItemRect(index) : layout.Row(index);
         }
 
         private void EnsureLayout()
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
-            if (layout != null && w == layoutForW && h == layoutForH && tab == layoutForTab) return;
-            layoutForW = w;
-            layoutForH = h;
-            layoutForTab = tab;
-            // 칸이 가장 많은 탭에 맞춰 판 높이를 고정한다. 탭을 넘길 때 판 크기가 바뀌면 눈이 피곤하다.
-            int columns = tab == TabControls ? 2 : 1, rows = 0;
-            for (int t = 0; t < TabCount; t++) rows = Mathf.Max(rows, t == TabControls ? (tabs[t].Count + 1) / 2 : tabs[t].Count);
-            layout = MenuLayout.Options(w, h, rows * columns, columns);
+            if (layout == null || w != layoutForW || h != layoutForH)
+            {
+                layoutForW = w;
+                layoutForH = h;
+                // 판 높이는 조작 탭(묶음 제목까지 16줄)에 맞춰 고정한다. 탭을 넘길 때 판 크기가 바뀌면 눈이 피곤하다.
+                int rows = KeyRows;
+                for (int t = 0; t < TabCount; t++) rows = Mathf.Max(rows, tabs[t].Count);
+                layout = MenuLayout.Options(w, h, rows, 1);
+            }
+            keyBoard.Place(layout.Rows);
         }
 
         private static UiIcon TabIcon(int t)
@@ -594,6 +613,7 @@ namespace BrambleSong.UI
             var activeTab = layout.Tab(tab, TabCount);
             MenuDraw.Fill(new UiRect(activeTab.X + 1, rowsBox.Y, activeTab.W - 2, 1), UiSkin.SectionFill); // 고른 탭과 칸을 잇는다
 
+            if (tab == TabControls) keyBoard.Draw(Selected, waitingForKey);
             var items = Items;
             var leftStyle = MenuDraw.Style(1, TextAnchor.MiddleLeft);
             var valueStyle = MenuDraw.Style(1, TextAnchor.MiddleCenter);
@@ -640,17 +660,7 @@ namespace BrambleSong.UI
                     var inner = new UiRect(value.X + 10, value.Y, value.W - 20, value.H);
                     Language? lang = item.ValueLanguage != null ? item.ValueLanguage() : null;
                     var st = lang.HasValue ? MenuDraw.StyleIn(lang.Value, 1, TextAnchor.MiddleCenter) : valueStyle;
-                    bool keyBox = tab == TabControls && item.Activate != null && item.Step == null;
-                    if (keyBox)
-                    {
-                        // 키 칸은 키 그림 판처럼 그린다
-                        bool waiting = waitingForKey && selected;
-                        var cap = new UiRect(inner.X + inner.W / 2 - 22, inner.Y + 2, 44, inner.H - 4);
-                        if (waiting) MenuDraw.Fill(cap, MenuDraw.HoverColor);
-                        else UiSkin.KeyFaceRect(MenuDraw.ToScreen(cap), s, false);
-                        MenuDraw.Text(new UiRect(cap.X, cap.Y - (waiting ? 0 : 1), cap.W, cap.H), waiting ? "…" : item.ValueText, st, waiting ? MenuDraw.AccentText : MenuDraw.KeyCapText);
-                    }
-                    else MenuDraw.Text(inner, item.ValueText, st, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
+                    MenuDraw.Text(inner, item.ValueText, st, enabled ? MenuDraw.TextColor : MenuDraw.DimTextColor);
                 }
             }
 
@@ -664,11 +674,13 @@ namespace BrambleSong.UI
 
             var f = layout.Footer;
             MenuDraw.Divider(f.X, f.Y - 1, f.W);
-            int total = MenuDraw.KeyHintWidth(keyNav, actNav) + MenuDraw.KeyHintWidth(keyChange, actChange) + MenuDraw.KeyHintWidth(keyTab, actTab)
+            bool keys = tab == TabControls; // 조작 탭은 ←→도 옮기기다
+            string nav = keys ? "↑↓←→" : keyNav;
+            int total = MenuDraw.KeyHintWidth(nav, actNav) + (keys ? 0 : MenuDraw.KeyHintWidth(keyChange, actChange)) + MenuDraw.KeyHintWidth(keyTab, actTab)
                 + MenuDraw.KeyHintWidth(keyConfirm, actConfirm) + MenuDraw.KeyHintWidth(keyBack, actBack);
             int x = f.X + Mathf.Max(0, (f.W - total) / 2);
-            x = MenuDraw.KeyHint(x, f.Y, keyNav, actNav);
-            x = MenuDraw.KeyHint(x, f.Y, keyChange, actChange);
+            x = MenuDraw.KeyHint(x, f.Y, nav, actNav);
+            if (!keys) x = MenuDraw.KeyHint(x, f.Y, keyChange, actChange);
             x = MenuDraw.KeyHint(x, f.Y, keyTab, actTab);
             x = MenuDraw.KeyHint(x, f.Y, keyConfirm, actConfirm);
             MenuDraw.KeyHint(x, f.Y, keyBack, actBack);

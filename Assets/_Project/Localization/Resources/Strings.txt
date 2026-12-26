@@ -89,7 +89,7 @@ options.pick.cancel	취소	Cancel	キャンセル	取消
 options.language	언어	Language	言語	语言
 options.back	돌아가기	Back	戻る	返回
 options.reset	기본값으로	Reset to Default	初期設定に戻す	恢复默认
-options.keys.rebind_prompt	바꿀 키를 누르세요 (Esc 취소)	Press a new key (Esc to cancel)	新しいキーを押してください (Escでキャンセル)	请按新按键 (Esc 取消)
+options.keys.rebind_prompt	새로 쓸 키를 누르세요 (Esc 취소)	Press a new key (Esc to cancel)	新しいキーを押してください (Escでキャンセル)	请按新按键 (Esc 取消)
 options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重置按键
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
 menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved day yet. Start a new game	セーブデータがありません。はじめから遊んでください	暂无存档，请开始新游戏
@@ -104,6 +104,13 @@ options.audio_offset.spread	흔들림 ±{0} ms	Spread ±{0} ms	ぶれ ±{0} ms	�
 options.audio_offset.early	일찍	Early	早い	早
 options.audio_offset.late	늦게	Late	遅い	晚
 options.keys.help	[{0}]를 눌러 키를 바꿔요. 다른 행동이 쓰던 키면 서로 바뀌어요	Press [{0}] to change the key. If another action uses it, they swap	[{0}]でキーを変更。他の操作で使用中なら入れ替わります	按 [{0}] 更改按键。若已被其他操作使用则互换
+options.keys.notes	노트 치는 키	Note Keys	ノーツのキー	音符按键
+options.keys.count	{0}키	{0} keys	{0}キー	{0}键
+options.keys.count.note	공연에서 고른 키 수의 그림을 보고 키를 바꿔요. 6키와 8키는 양옆에 줄이 더 붙어요	Pick the layout you play with, then change its keys. 6 and 8 keys add lanes on both sides	ステージで使うキー数の図を見てキーを変えます。6キーと8キーは両側にレーンが増えます	选择演出时用的键数，对照图片更改按键。6键和8键会在两侧增加音符道
+options.keys.notes.help	노트가 내려오는 줄을 고르고 새 키를 눌러요. 공연과 테이밍에서 같은 키를 써요	Pick a note lane, then press a new key. Concerts and taming use the same keys	ノーツが降りるレーンを選んで新しいキーを押します。ステージとテイミングで共通です	选择音符落下的那一条，再按新按键。演出和驯服使用相同按键
+options.keys.group_walk	걷기	Walking	歩く	行走
+options.keys.group_habitat	서식지에서	In Habitats	すみかで	在栖息地
+options.keys.group_open	창 열기·바로 가기	Windows & Shortcuts	画面を開く・近道	打开窗口
 options.reset.note	언어와 키 설정은 그대로 두고 나머지를 처음 값으로 돌려요	Resets everything except language and keys	言語とキー設定以外を初期値に戻します	除语言和按键外全部恢复默认
 action.change	바꾸기	Change	変更	更改
 action.tab	탭	Tab	タブ	标签
@@ -113,23 +120,23 @@ action.move_down	아래로	Move Down	下へ	向下
 action.move_left	왼쪽으로	Move Left	左へ	向左
 action.move_right	오른쪽으로	Move Right	右へ	向右
 action.sneak	살금살금	Sneak	忍び足	潜行
-action.play1	서식지 가락·고르기 1	Habitat phrase / choose 1	すみかの調べ・選ぶ 1	栖息地旋律・选择 1
-action.play2	서식지 가락·고르기 2	Habitat phrase / choose 2	すみかの調べ・選ぶ 2	栖息地旋律・选择 2
-action.play3	서식지 가락·고르기 3	Habitat phrase / choose 3	すみかの調べ・選ぶ 3	栖息地旋律・选择 3
-action.play4	서식지 가락·고르기 4	Habitat phrase / choose 4	すみかの調べ・選ぶ 4	栖息地旋律・选择 4
-action.rhythm1	내려오는 가락	Falling tune	下りる旋律	下行旋律
-action.rhythm2	포근한 화음	Warm chord	やさしい和音	温柔和弦
-action.rhythm3	통통 가락	Bouncy tune	はねる旋律	跳跃旋律
-action.rhythm4	반짝 떨림	Sparkle trill	きらめくトリル	闪烁颤音
-action.rhythm5	공연 왼쪽 끝 노트 (6키)	Far-left stage note (6 keys)	公演の一番左ノート (6キー)	演出最左音符（6键）
-action.rhythm6	공연 오른쪽 끝 노트 (6키)	Far-right stage note (6 keys)	公演の一番右ノート (6キー)	演出最右音符（6键）
-action.rhythm7	공연 왼쪽 끝 노트 (8키)	Far-left stage note (8 keys)	公演の一番左ノート (8キー)	演出最左音符（8键）
-action.rhythm8	공연 오른쪽 끝 노트 (8키)	Far-right stage note (8 keys)	公演の一番右ノート (8キー)	演出最右音符（8键）
+action.play1	연주·번호 고르기 1	Play / choose 1	演奏・番号選択 1	演奏・选号 1
+action.play2	연주·번호 고르기 2	Play / choose 2	演奏・番号選択 2	演奏・选号 2
+action.play3	연주·번호 고르기 3	Play / choose 3	演奏・番号選択 3	演奏・选号 3
+action.play4	연주·번호 고르기 4	Play / choose 4	演奏・番号選択 4	演奏・选号 4
+action.rhythm1	4키 노트 1번째 줄	4-key 1st note lane	4キー 1番目のレーン	4键 第1条音符道
+action.rhythm2	4키 노트 2번째 줄	4-key 2nd note lane	4キー 2番目のレーン	4键 第2条音符道
+action.rhythm3	4키 노트 3번째 줄	4-key 3rd note lane	4キー 3番目のレーン	4键 第3条音符道
+action.rhythm4	4키 노트 4번째 줄	4-key 4th note lane	4キー 4番目のレーン	4键 第4条音符道
+action.rhythm5	6키 노트 맨 왼쪽 줄	6-key far-left note lane	6キー いちばん左のレーン	6键 最左音符道
+action.rhythm6	6키 노트 맨 오른쪽 줄	6-key far-right note lane	6キー いちばん右のレーン	6键 最右音符道
+action.rhythm7	8키 노트 맨 왼쪽 줄	8-key far-left note lane	8キー いちばん左のレーン	8键 最左音符道
+action.rhythm8	8키 노트 맨 오른쪽 줄	8-key far-right note lane	8キー いちばん右のレーン	8键 最右音符道
 action.switch_instrument	악기 바꾸기 / 도감	Switch instrument / Dex	楽器切替 / 図鑑	切换乐器 / 图鉴
 action.interact	살피기·줍기·테이밍	Search / pick up / tame	調べる・拾う・テイム	查看/拾取/驯服
 action.cheer	응원·라비 부르기	Cheer / Call Labi	応援・ラビを呼ぶ	加油/呼唤拉比
 action.instrument	악기 꺼내기·넣기	Instrument out / away	楽器を出す・しまう	拿出/收起乐器
-action.call_song	부름 가락 바꾸기	Change call tune	呼び歌を替える	更换呼唤旋律
+action.call_song	라비 부르는 노래 바꾸기	Change calling song	ラビを呼ぶ歌を変える	更换呼唤拉比的歌
 action.pause	일시정지	Pause	ポーズ	暂停
 action.confirm	고르기	Select	決定	确定
 action.cancel	뒤로	Back	戻る	返回
@@ -1738,7 +1745,7 @@ find.labi.earn	공연 멜 {0} · 이 라비 경험치 +{1}	Concert Mel {0} · th
 action.map	지도 열기	Open map	地図を開く	打开地图
 action.party	동료 창	Companions	仲間	同伴
 action.dex	라비 도감	Labi Book	ラビ図鑑	拉比图鉴
-action.go_home	마을로	Go home	村へ	回村
+action.go_home	마을로 돌아가기	Go home	村へ	回村
 action.ranch	목장 바로 열기	Open ranch	牧場を開く	打开牧场
 action.stage	무대 바로 열기	Open stage	ステージを開く	打开舞台
 action.cabin	오두막 바로 열기	Open cabin	小屋を開く	打开小屋
