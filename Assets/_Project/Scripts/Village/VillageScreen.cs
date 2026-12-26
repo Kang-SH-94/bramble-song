@@ -36,6 +36,8 @@ namespace BrambleSong.Village
         private StagePanel stagePanel;
         private BandConcert concert;
         private RanchJam ranchJam;
+        private RanchYard yard; // 목장 마당 작업대
+        private RanchStation nearStation;
         private int concertClosedFrame = -1;
         private int nearSpot = -1;
         // 이웃(NeighborRules): 가까운 이웃, 말 건 횟수(날이 바뀌면 처음부터), 말풍선.
@@ -57,7 +59,7 @@ namespace BrambleSong.Village
         private float bubbleLeft, bubbleHeight, bubbleWidth, bubbleScale;
         private readonly GUIContent bubbleMeasure = new GUIContent();
         private string[] promptTexts;
-        private string exitMarkerText, exitPromptText;
+        private string exitMarkerText, exitPromptText, stationPromptText;
         private string[] plotSignTexts;
         // VillageSpot 숫자별 그 자리 그림 위 끝(세계 y). 이름표를 그림 바로 위에 띄우려고 그림을 놓을 때 적어 둔다.
         private readonly float[] signTops = NewTops();
@@ -144,6 +146,8 @@ namespace BrambleSong.Village
             // 발밑 땅(풀·흙길)은 이웃·라비·목동을 세우기 전에 정해 둔다(GroundBlend가 붙을 때 읽는다).
             Art.GroundBlend.Ground = FootGroundMap.ForVillage();
             BuildStatic();
+            yard = gameObject.AddComponent<RanchYard>();
+            yard.Setup(ctx, Place);
             Art.GrassTufts.Create(transform, Art.GroundBlend.Ground,
                 new Rect(-VillageLayout.HalfWidth, -VillageLayout.HalfHeight, VillageLayout.HalfWidth * 2, VillageLayout.HalfHeight * 2),
                 VillageDecor.VillageSeed, 0f, (x, y) => !VillageLayout.IsProtected(x, y) && !VillageLayout.IsBlocked(x, y, 0.4f, solidDecor));
@@ -358,6 +362,8 @@ namespace BrambleSong.Village
             monsterRoot.SetParent(transform, false);
             var pen = VillageLayout.Pen;
             var spread = new SeededRandom(save.Ranch.Count * 31 + save.Day);
+            yard.Rebuild();
+            RefreshSolid();
             foreach (var m in save.Ranch)
             {
                 // 동료는 울타리 안이 아니라 플레이어 뒤를 따라온다. 오늘 쓰러진 동료는 울타리에서 쉰다.
@@ -366,7 +372,9 @@ namespace BrambleSong.Village
                 float y = pen.Y + 1f + (float)spread.NextDouble() * (pen.H - 2f);
                 var sr = Place("monster", x, y, OrderStanding, monsterRoot);
                 sr.gameObject.name = "Monster_" + m.Id;
-                sr.gameObject.AddComponent<PenMonster>().Setup(m, SerenadeRules.Heard(save, MonsterCatalog.Get(m.SpeciesId)));
+                var labi = sr.gameObject.AddComponent<PenMonster>();
+                labi.Setup(m, SerenadeRules.Heard(save, MonsterCatalog.Get(m.SpeciesId)));
+                yard.Employ(m, labi); // 작업대를 맡은 라비는 풀밭 대신 일자리로
             }
             SpawnCompanions();
             RefreshPrompts();
@@ -397,9 +405,11 @@ namespace BrambleSong.Village
         {
             solidDecor = cachedSolid;
             bool sosoAway = letter != null && letter.SosoAway;
-            if (peddler != null || narae != null || sosoAway)
+            bool stations = RanchYardRules.Enabled && ctx.Save.RanchStations != null && ctx.Save.RanchStations.Count > 0;
+            if (peddler != null || narae != null || sosoAway || stations)
             {
                 solidDecor = new List<DecorItem>(cachedSolid);
+                if (stations) RanchYardRules.AddSolids(ctx.Save, solidDecor);
                 if (peddler != null) solidDecor.Add(PeddlerRules.Body);
                 if (narae != null) solidDecor.Add(NaraeSongRules.Body);
                 if (sosoAway) solidDecor.Add(new DecorItem { Kind = DecorKind.Peddler, X = letter.SosoX, Y = letter.SosoY }); // 상인과 같은 몸 크기
@@ -711,6 +721,15 @@ namespace BrambleSong.Village
                 bubbleNeighbor = -1;
                 openPanel = panels[nearSpot];
                 openPanel.Open();
+                AudioService.PlaySfx(SoundKeys.Door);
+                return;
+            }
+            nearStation = nearSpot < 0 && nearNeighbor < 0 && !nearLook ? RanchYardRules.Nearest(ctx.Save, p.x, p.y) : null;
+            if (nearStation != null && PlayInput.Interact)
+            {
+                var ranch = (RanchPanel)panels[(int)VillageSpot.Ranch];
+                openPanel = ranch;
+                ranch.OpenJob((StationKind)nearStation.Kind);
                 AudioService.PlaySfx(SoundKeys.Door);
                 return;
             }
@@ -1086,6 +1105,7 @@ namespace BrambleSong.Village
                     : VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.BuildingName(b));
             }
             exitMarkerText = VillageText.Get("village.exit_marker", "서식지 지도");
+            stationPromptText = VillageText.Get("ranch.work.tab", "일 맡기기");
             exitPromptText = VillageText.Get("village.prompt.exit", "서식지로 나가기");
             promptTexts[(int)VillageSpot.Cabin] = VillageText.Format("village.prompt.enter", "{0} 들어가기", VillageText.Get("village.cabin.name", "오두막"));
             promptTexts[(int)VillageSpot.Board] = VillageText.Get("village.prompt.board", "의뢰 게시판 보기");
@@ -1212,6 +1232,10 @@ namespace BrambleSong.Village
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), promptTexts[nearSpot], ClickAction.Interact);
             }
+            else if (nearStation != null)
+            {
+                Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), stationPromptText, ClickAction.Interact);
+            }
             else if (nearNeighbor >= 0)
             {
                 Hud.KeyCap(view.x + view.width / 2 - 70 * s, view.yMax - 34 * s, PlayInput.KeyName("Interact"), nearNeighbor < NeighborRules.Count ? neighborPrompts[nearNeighbor] : NaraeSceneOpen ? naraeWatchText : naraeTalkText, ClickAction.Interact);
@@ -1245,6 +1269,7 @@ namespace BrambleSong.Village
             {
                 // 이웃 말풍선과 느낌표를 먼저 그린다: 이름표는 이미 그린 칸에 걸리면 쉬므로, 말하는 동안 말풍선을 덮지 않는다.
                 DrawBubble(root.View, s);
+                yard.DrawSigns(root.View, s);
                 DrawQuestMarks(root.View, s);
                 // 빈 건물 터 이름표 (악기 공방 등 어디에 무엇을 지을 수 있는지). 이웃 얼굴과 느낌표 위로 비킨다.
                 people.Refresh(root.View, s, questMarks);

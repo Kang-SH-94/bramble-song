@@ -20,6 +20,8 @@ namespace BrambleSong
         private const string NaraeAtlasPath = "NewArt/narae_atlas";
         // 마을 집·나무·울타리(1024×512). 마을에서만 함께 나와 한 장으로 그린다.
         private const string VillageAtlasPath = "NewArt/village_atlas";
+        // 목장 마당 작업대(256×256). 그림 도구가 따로라 마을 묶음을 다시 구울 때 서로 덮어쓰지 않는다.
+        private const string RanchYardAtlasPath = "NewArt/ranch_yard_atlas";
         // "별빛 무대" 의상을 입은 목동 낱장(남녀 걷기, 왼쪽 보기 빛, 발밑 그림자).
         private const string StarAtlasPath = "NewArt/outfit_star_atlas";
 
@@ -148,6 +150,7 @@ namespace BrambleSong
             if (NewArtRules.NeighborsEnabled) AddAtlas(NeighborAtlasPath, NeighborAtlasTable.Entries);
             if (NewArtRules.NeighborsEnabled) AddAtlas(NaraeAtlasPath, NaraeAtlasTable.Entries);
             if (NewArtRules.VillageEnabled) AddAtlas(VillageAtlasPath, VillageAtlasTable.Entries);
+            if (NewArtRules.VillageEnabled && RanchYardRules.Enabled) AddAtlas(RanchYardAtlasPath, RanchYardAtlasTable.Entries);
             if (NewArtRules.LabiRigEnabled && NewArtRules.LabiEnabled) AddRigStills();
         }
 
