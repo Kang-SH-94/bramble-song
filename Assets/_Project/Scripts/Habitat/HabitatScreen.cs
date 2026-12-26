@@ -42,7 +42,7 @@ namespace BrambleSong
 
         private void OnDestroy()
         {
-            BossSceneCast.Close();
+            BossSceneCast.Close(ctrl);
             CalmHud.CloseScene(ctrl); // 테이밍 도중에 서식지를 떠나도 큰 그림이 남지 않게
             songHud.Dispose();
             playWave.Dispose(); // 코드로 만든 그림은 Unity가 저절로 지우지 않는다

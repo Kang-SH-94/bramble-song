@@ -815,6 +815,11 @@ dev.songtest.panel_failed	테이밍 실패	Taming failed	失敗	驯服失败
 dev.songtest.panel_fail_reason	경계가 가득 찼어요	Alert filled up	警戒がいっぱいになりました	警戒已满
 dev.songtest.panel_rank	등급 {0}	Rank {0}	ランク {0}	等级 {0}
 dev.songtest.panel_counts	완벽 {0} · 좋아요 {1} · 놓침 {2} · 최고 콤보 {3}	Perfect {0} · Good {1} · Miss {2} · Best combo {3}	パーフェクト {0}・グッド {1}・ミス {2}・最高コンボ {3}	完美 {0}・不错 {1}・失误 {2}・最高连击 {3}
+dev.songtest.boss	어디부터 할까요	Start from	どこから始める	从哪里开始
+dev.songtest.boss.first	1단계부터	Stage 1	第1段階から	第1阶段起
+dev.songtest.boss.concert	2단계만	Stage 2 only	第2段階だけ	仅第2阶段
+dev.songtest.boss.plain	보통 테이밍	Plain taming	ふつうのテイミング	普通驯服
+dev.songtest.boss.left	기세를 {0}%만 꺾었어요	Only {0}% of its spirit was broken	勢いを{0}%しかくじけませんでした	只削弱了{0}%的气势
 dev.songtest.panel_continue	계속	Continue	続ける	继续
 dev.bandtest.menu	공연 테스트	Concert Test	公演テスト	演出测试
 dev.bandtest.sub	박자를 바로 쳐 보기	Jump into the beat	すぐに演奏する	马上打节拍

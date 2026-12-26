@@ -24,7 +24,8 @@ namespace BrambleSong.Logic
             o.Title = new UiRect(x, y, w, TitleH); y += TitleH + Gap;
             bool scrolls = count > rows;
             o.List = new UiRect(x, y, scrolls ? w - BarW - 6 : w, rows * RowH);
-            o.Bar = new UiRect(x + w - BarW, y, scrolls ? BarW : 0, rows * RowH); y += rows * RowH + Gap;
+            int barW = scrolls ? BarW : 0; // 안 굴리면 너비 0으로 목록 오른쪽 끝에 붙인다
+            o.Bar = new UiRect(x + w - barW, y, barW, rows * RowH); y += rows * RowH + Gap;
             o.Note = new UiRect(x, y, w, hasNote ? NoteH : 0); y += noteH;
             int half = (w - Gap) / 2;
             o.Cancel = new UiRect(x, y, half, ButtonH);
