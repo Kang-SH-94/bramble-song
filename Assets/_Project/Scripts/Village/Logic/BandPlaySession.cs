@@ -32,6 +32,7 @@ namespace BrambleSong.Logic
         private readonly int[] holdingNote; // 길마다 지금 누르고 있는 홀드 노트 번호(-1 없음)
         private readonly int[] earlyNote;   // 길마다 마지막에 일찍 맞은 노트 번호(-1 없음). 제때 다시 누르면 받아 준다
         private readonly int[] looseHold;   // 길마다 일찍 잡았다 놓은 홀드 번호(-1 없음). 판정 폭이 지나도록 다시 안 누르면 꼬리 놓침
+        private readonly bool[] perfectHead; // 노트마다 머리를 완벽으로 맞혔는지(누르던 긴 노트를 되돌릴 때 어느 수에서 뺄지)
         private int firstOpen; // 판정이 남은 첫 노트(앞쪽은 건너뛰어 매 프레임 훑는 양을 줄인다)
 
         public int Perfect { get; private set; }
@@ -66,6 +67,7 @@ namespace BrambleSong.Logic
             good = CalmSession.GoodWindow;
             holdGrace = stepSeconds * BandSongBook.StepsPerBeat * 0.25; // 1/4박
             state = new byte[notes.Count];
+            perfectHead = new bool[notes.Count];
             missedAt = new double[notes.Count];
             for (int i = 0; i < missedAt.Length; i++) missedAt[i] = double.NaN;
             holdDoneAt = new double[8];
@@ -107,6 +109,38 @@ namespace BrambleSong.Logic
 
         /// <summary>판정이 남은 첫 노트 번호. 이보다 앞 노트는 모두 끝났다(그리기·자동 연주가 여기서부터 훑는다).</summary>
         public int FirstOpen { get { return firstOpen; } }
+
+        /// <summary>이 노트의 판정이 모두 끝났는지(맞힘·놓침).</summary>
+        public bool IsDone(int i) { return state[i] == 2; }
+
+        /// <summary>아직 칠 것이 남은 첫 노트의 시각(초). 남은 노트가 없으면 무한대.</summary>
+        public double NextOpenTime { get { return firstOpen < notes.Count ? TimeOf(notes[firstOpen]) : double.PositiveInfinity; } }
+
+        /// <summary>
+        /// 공연을 멈췄다가 이을 때: 누르고 있던 긴 노트를 "아직 안 친 노트"로 되돌리고, 화면 효과가 읽는 마지막 판정들을 비운다.
+        /// 왜: 멈추면 손을 떼게 된다. 그대로 두면 이어 하자마자 끊김으로 세고, 끝까지 누른 것으로 치면 안 친 것이 점수가 된다.
+        ///     이미 끝난 판정(맞힘·놓침)과 최대 콤보는 그대로 둔다.
+        /// </summary>
+        public void RewindHolds()
+        {
+            for (int i = firstOpen; i < notes.Count; i++)
+            {
+                if (state[i] != 1) continue;
+                state[i] = 0;
+                Judged--;
+                if (perfectHead[i]) Perfect--; else Good--;
+                if (Combo > 0) Combo--;
+            }
+            for (int lane = 0; lane < holdingNote.Length; lane++)
+            {
+                holdingNote[lane] = earlyNote[lane] = looseHold[lane] = -1;
+                holdDoneAt[lane] = double.MinValue;
+            }
+            while (firstOpen < notes.Count && state[firstOpen] == 2) firstOpen++;
+            LastJudge = BandJudge.None;
+            LastLane = -1;
+            LastJudgeTime = -100;
+        }
 
         /// <summary>
         /// 길 lane에서 now와 가장 가까운 노트 시각(이미 판정된 노트 포함). lane이 −1이면 모든 길. 없으면 NaN. 누를 때만 부른다(기록용).
@@ -172,6 +206,7 @@ namespace BrambleSong.Logic
             var j = bestDiff <= perfect ? BandJudge.Perfect : BandJudge.Good;
             if (j == BandJudge.Perfect) Perfect++; else Good++;
             Count(j, lane, now);
+            perfectHead[best] = j == BandJudge.Perfect;
             HitSources.Add(notes[best].Source);
             if (lane < earlyNote.Length) earlyNote[lane] = TimeOf(notes[best]) - now > perfect ? best : -1;
             if (notes[best].HoldSteps > 0)

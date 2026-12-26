@@ -827,6 +827,19 @@ namespace BrambleSong.Audio
             }
         }
 
+        /// <summary>박에 맞춰 예약해 둔 효과음(노트 치는 소리 등)을 모두 멈춘다. 공연을 멈출 때 부른다: 안 그러면 다시 이을 때 남은 소리가 엉뚱한 박에 울린다.</summary>
+        public static void StopScheduledSfx()
+        {
+            var s = Get();
+            if (s == null) return;
+            for (int i = 0; i < s.scheduled.Length; i++)
+            {
+                s.scheduled[i].Stop();
+                s.scheduledStart[i] = 0;
+                s.scheduledUntil[i] = 0;
+            }
+        }
+
         /// <param name="pitchJitter">발소리처럼 자주 나는 소리는 0.05 정도로 높이를 살짝 흔들어 같은 소리처럼 안 들리게 한다.</param>
         public static void PlaySfx(string key, float volume = 1f, float pitchJitter = 0f)
         {

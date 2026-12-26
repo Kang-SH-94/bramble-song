@@ -1370,7 +1370,14 @@ band.preview.stop	듣기 멈추기	Stop	試聴を止める	停止试听
 band.start	공연 시작	Start Show	公演スタート	开始演出
 band.hud.combo	{0} 콤보	{0} Combo	{0} コンボ	{0} 连击
 band.hud.ready	준비...	Ready...	準備…	准备…
-band.hud.stop	멈추기	Stop	やめる	停止
+band.hud.menu	메뉴	Menu	メニュー	菜单
+band.pause.hint	{0}박을 센 뒤 조금 앞부터 이어져요.\n바꾼 옵션은 바로 적용돼요.	Resuming counts {0} beats and picks up slightly earlier.\nChanged options apply right away.	再開すると{0}拍数えて、少し前から続きます。\n変えた設定はすぐ反映されます。	继续时会数{0}拍，从稍前的地方接着唱。\n更改的设置会立即生效。
+band.pause.resume	이어 하기	Resume	つづける	继续
+band.pause.restart	처음부터 다시	Restart	最初から	从头开始
+band.pause.restart_confirm	한 번 더 누르면 처음부터 다시 해요	Press again to start over	もう一度押すと最初からやり直します	再按一次从头开始
+band.pause.leave	나가기	Leave	やめる	退出
+band.pause.leave_confirm	한 번 더 누르면 나가요	Press again to leave	もう一度押すとやめます	再按一次退出
+band.pause.leave_confirm_reward	한 번 더 누르면 나가요\n기록과 보상은 없어요	Press again to leave\nNo record or reward	もう一度押すとやめます\n記録とごほうびはありません	再按一次退出\n没有记录和奖励
 band.window.stage	무대	Stage	ステージ	舞台
 band.judge.perfect	완벽	Perfect	パーフェクト	完美
 band.judge.good	좋아요	Good	グッド	不错

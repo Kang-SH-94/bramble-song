@@ -95,6 +95,7 @@ namespace BrambleSong.UI
             Concert.AllowedPause = PauseReason.Title | PauseReason.Menu; // 이 화면 자체가 타이틀 위 메뉴라 늘 일시정지 상태다
             Concert.BossFinished = OnFinished;
             Concert.BossStopped = OnStopped;
+            Concert.BossRestart = () => { Duel.PauseConcert(); StartConcert(); };
             var hud = host.AddComponent<BandConcertHud>();
             hud.Setup(Concert);
             hud.Overlay = (area, s) => BossDuetHud.DrawConcertOverlay(view, area, s);
@@ -117,7 +118,7 @@ namespace BrambleSong.UI
         public void Close()
         {
             Ended = null;
-            if (Concert != null) { Concert.BossFinished = null; Concert.BossStopped = null; }
+            if (Concert != null) { Concert.BossFinished = null; Concert.BossStopped = null; Concert.BossRestart = null; }
             if (host != null) UnityEngine.Object.Destroy(host);
             host = null;
             Concert = null;

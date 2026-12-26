@@ -2941,6 +2941,7 @@ namespace BrambleSong
             if (BossSceneRules.Enabled) bossConcertHud.Back = view => BossSceneCast.DrawConcertBack(this, view);
             bossConcert.BossFinished = OnBossConcertFinished;
             bossConcert.BossStopped = OnBossConcertStopped;
+            bossConcert.BossRestart = () => { Boss.PauseConcert(); StartBossConcert(); };
         }
 
         private void DrawBossConcertOverlay(Rect view, float s)
