@@ -633,7 +633,8 @@ namespace BrambleSong.Village
                 var help = openPanel.HelpSignal;
                 BrambleSong.Guide.Tutorial.Report(help != TutorialSignal.None ? help : TutorialSignal.PanelOpened);
                 // 목장 바로 열기 키는 목장 창만 닫는다. 다른 건물 창이 떠 있을 때 누르면 아무 일도 없다(보던 창을 바꿔치지 않게).
-                if (PlayInput.Back || PlayInput.Interact || (PlayInput.Ranch && openPanel == panels[(int)VillageSpot.Ranch])) { ClosePanel(); return; }
+                if (PlayInput.Ranch && openPanel == panels[(int)VillageSpot.Ranch]) { ClosePanel(); return; }
+                if (PlayInput.Back || PlayInput.Interact) { if (!openPanel.StepBack()) ClosePanel(); return; }
                 if (BrambleSong.UI.UiRoot.Instance == null || BrambleSong.UI.UiRoot.Instance.Top == null) openPanel.Tick();
                 return;
             }
