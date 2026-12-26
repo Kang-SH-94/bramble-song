@@ -164,6 +164,9 @@ RULES = [
     ("wardrobe.part.", 60), ("wardrobe.color.", 80), ("wardrobe.msg.", 254), ("wardrobe.reset", 84 - 6), ("wardrobe.threads", 90), ("wardrobe.hint", 240),
     ("wardrobe.buy", 164 - 36), ("wardrobe.wear", 218), ("wardrobe.worn", 244), ("wardrobe.list", 238), ("wardrobe.look", 254), ("wardrobe.colors", 254), ("wardrobe.contents", 254),
     ("wardrobe.back", 120), ("wardrobe.open", 160), ("wardrobe.title", 220), ("wardrobe.cart", 254), ("wardrobe.toast.", 580),
+    # 오두막 달밤 화면·상점 진열대(CabinRoomView·CabinShopView·CabinLayout): 달 안 280, 자고 나면 종이 198, 선반 표 144 - 14(단계 점 42 빼고), 액자 안 214
+    ("cabin.day", 300), ("cabin.night", 300), ("cabin.left", 280), ("cabin.sleep_again", 270), ("cabin.sleep_note", 280), ("cabin.after", 190), ("cabin.no_produce", 198), ("cabin.leave", 120),
+    ("shop.shelf.", 200), ("shop.tag.", 80), ("shop.buy", 160), ("shop.short", 214), ("shop.note.", 500), ("shop.toast.", 580),
     ("village.cabin.sleep_confirm", 580), ("village.cabin.sleep", 580), ("village.cabin.dex", 580),
     ("village.cabin.", 576),
     ("village.tab.", 300),  # 탭은 글 너비에 맞춰 늘어난다

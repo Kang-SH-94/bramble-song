@@ -1108,6 +1108,7 @@ namespace BrambleSong.Village
                 {
                     // 자고 나면 오두막 창을 닫아 밤→아침 하늘 연출이 보이게 하고, 그 뒤 아침 소식 창(MorningReportWindow)을 띄운다.
                     cabinPanel.SleepStarted = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     if (cabinPanel.LastReport != null) morning.Open(cabinPanel.LastReport, ctx.Save);
                     else for (int i = 0; i < cabinPanel.ReportLines.Count; i++) Toast(cabinPanel.ReportLines[i]);
@@ -1132,6 +1133,7 @@ namespace BrambleSong.Village
                 {
                     // 오두막의 "도감 보기": 오두막 창을 닫고 도감 창을 연다(두 창을 겹쳐 그리지 않는다).
                     cabinPanel.DexRequested = false;
+                    cabinPanel.ReleaseScene();
                     openPanel = null;
                     DexPanel.Open();
                 }
