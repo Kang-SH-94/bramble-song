@@ -119,6 +119,8 @@ RULES = [
     ("neighbor.", multi(3, 240)), ("village.prompt.talk", 300),
     ("village.close_short", 80), ("village.close", 84 - 8), ("village.cost", 240),
     # 공방 악보 탭(SongSection): 카드 592 - 안쪽 여백 20 = 572, 버튼 84.
+    # 마을 위 정보 줄(VillageTopBar): 재료 이름을 뺀 줄이 좁은 화면 960에서도 넘치지 않게 할 일 글은 짧게.
+    ("village.hud.new_song", 170),
     ("village.song.write", 84 - 8), ("village.song.known", 200), ("village.song.", 572),
     ("village.workshop.craft", 84 - 8), ("village.workshop.flute", 420),
     ("village.workshop.needs_level", 420), ("village.workshop.grade", 420), ("village.workshop.range_next", 420), ("village.workshop.version_next", 200),

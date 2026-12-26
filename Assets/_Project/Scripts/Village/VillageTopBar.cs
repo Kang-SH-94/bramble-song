@@ -18,7 +18,7 @@ namespace BrambleSong.Village
         private readonly int[] counts = new int[MaterialCount];
         private Language lang = (Language)(-1);
         private string dayText, coinText;
-        // 악보로 만들 새 가락 칸(없으면 null). 사용자 선택: 배운 가락은 공방 단계를 두고 알림을 또렷하게.
+        // 아직 악보로 안 만든 가락 칸(없으면 null). "새 가락 1"은 무엇을 하라는 것인지 몰랐다(사용자 지적) → 할 일을 이름에 적는다. 사용자 선택: 배운 가락은 공방 단계를 두고 알림을 또렷하게.
         private int pendingSongs = -1;
         private string songText;
         private readonly string[] names = new string[MaterialCount];
@@ -105,7 +105,7 @@ namespace BrambleSong.Village
             coins = save.Coins;
             lang = nowLang;
             pendingSongs = songs;
-            songText = songs > 0 ? VillageText.Format("village.hud.new_song", "♪ 새 가락 {0}", songs) : null;
+            songText = songs > 0 ? VillageText.Format("village.hud.new_song", "♪ 악보로 만들 가락 {0}", songs) : null;
             dayText = VillageText.Format("village.hud.day_time", "{0}일째 · {1}", save.Day, HintText.TimeName(time));
             coinText = VillageText.Format("village.hud.coins", "{0}멜", save.Coins);
             for (int i = 0; i < MaterialCount; i++)
