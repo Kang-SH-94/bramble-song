@@ -272,6 +272,7 @@ village.song.hint.herd	지나가는 무리를 가락으로 꾀면 들을 수 있
 village.song.hint.trail	흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	Heard from a trail's-end Labi or a firefly chorus	足あとの道の先のラビや、ホタルの合唱で聴けます	可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.song.hint.trail_later	목동 {0}레벨부터 흔적 길 끝 라비나 반딧불 합창에서 들을 수 있어요	From Herder Lv {0}: heard from a trail's-end Labi or a firefly chorus	牧人Lv{0}から、足あとの道の先のラビやホタルの合唱で聴けます	牧人{0}级起，可以从痕迹之路尽头的拉比或萤火虫合唱中听到
 village.toast.song_written	{0} 악보를 만들었어요! 지도에서 오늘의 노래로 불러요	Wrote {0}! Sing it on the map as today's song	{0}の楽譜ができました！地図で今日の歌として歌えます	写好了{0}的乐谱！在地图上当作今日之歌来唱吧
+nursery.egg_laid	{0} 알을 품었어요	{0} egg in the nest	{0}の卵ができました	有了{0}的蛋
 nursery.egg_when	내일 아침에 깨요	Hatches tomorrow	明日の朝 生まれます	明早孵化
 nursery.eggs_more	알 {0}개도 내일 아침에 깨요	{0} more hatch tomorrow	あと{0}個も明日の朝に生まれます	另外{0}个蛋也在明早孵化
 nursery.kids	자라는 새끼 {0}	Growing up: {0}	育ち中の子 {0}	成长中的宝宝 {0}
