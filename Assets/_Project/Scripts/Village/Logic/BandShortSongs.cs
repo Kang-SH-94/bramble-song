@@ -2,7 +2,7 @@
 // 붙이는 곳: 없음 (엔진 없는 규칙 코드). 공연(BandConcert)이 끝을 자르고, 무대 창·공연 테스트가 고르는 단추에 길이를 적는다.
 // 왜: 녹음 곡은 3분 안팎이라 이어 치면 피로하다는 사용자 소감. 노래를 새로 만들거나 빠르게 하지 않고, 처음부터 첫 후렴이 끝나는 자리까지만 친다.
 //     늘 곡의 처음에서 시작하므로 준비 박·노트·가사 시각은 전체 곡과 같고, 노트도 같은 악보에서 끝만 자른 것이다.
-// 끝 자리 고르는 법: 후렴 마지막 글자가 끝난 뒤의 마디 첫 박. 잦아드는 동안 다음 절의 첫 글자가 들리면 안 된다(BandShortSongsTests가 가사표로 검사).
+// 끝 자리 고르는 법: 후렴 마지막 글자가 끝난 뒤의 마디 첫 박. 잦아드는 동안 다음 절의 첫 글자(숨소리)나 다음 가락으로 이끄는 음이 들리면 안 된다(BandShortSongsTests가 검사).
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
@@ -36,13 +36,13 @@ namespace BrambleSong.Logic
         [NoAutoStaticsCleanup] // 바뀌지 않는 표
         private static readonly Dictionary<BandSongId, Cut> Cuts = new Dictionary<BandSongId, Cut>
         {
-            { BandSongId.Festival, new Cut { Bar = 28, Fade = 1.2 } }, // 도입 4 + 가 8 + 나 8 + 가 8. 으뜸화음으로 끝난다
+            { BandSongId.Festival, new Cut { Bar = 27, Beat = 1, Fade = 0.65 } }, // 으뜸음으로 내려앉는 자리. 63.6초부터 다음 하이라이트로 이끄는 음이 나온다
             { BandSongId.FirstStage, new Cut { Bar = 35, Fade = 2.5 } },
             { BandSongId.AcornHideSeek, new Cut { Bar = 34, Beat = 1, Fade = 0.8 } }, // 다음 절이 곧바로 이어져 짧게 잦아든다
             { BandSongId.RoundSong, new Cut { Bar = 49, Fade = 1.6 } },
             { BandSongId.MarketGroove, new Cut { Bar = 37, Fade = 2.2 } }, // 벨벳 셔플
             { BandSongId.DawnRush, new Cut { Bar = 36, Fade = 2.5 } },
-            { BandSongId.LouderStars, new Cut { Bar = 48, Fade = 1.5 } },
+            { BandSongId.LouderStars, new Cut { Bar = 47, Beat = 2, Fade = 1.5 } }, // 길게 끄는 "are"가 잦아든다. 92초부터 다음 소절의 숨소리가 들린다
             { BandSongId.UnsentLetter, new Cut { Bar = 56, Fade = 1.9 } },
             { BandSongId.MorningStar, new Cut { Bar = 52, Fade = 3 } },
             { BandSongId.RainyTeahouse, new Cut { Bar = 30, Fade = 3 } },
@@ -50,7 +50,7 @@ namespace BrambleSong.Logic
             { BandSongId.StormChaseJapanese, new Cut { Bar = 44, Fade = 3 } },
             { BandSongId.StormChaseChinese, new Cut { Bar = 58, Fade = 3 } },
             { BandSongId.StormChaseEnglish, new Cut { Bar = 42, Fade = 2.5 } },
-            { BandSongId.FluteMedley, new Cut { Bar = 19, Beat = 3, Fade = 0.6 } }, // 포근한 가락 하나가 끝나는 자리
+            { BandSongId.FluteMedley, new Cut { Bar = 19, Beat = 1, Fade = 0.75 } }, // 포근한 가락의 긴 끝음. 49.5초부터 다음 가락으로 올라간다
             { BandSongId.HarpMedley, new Cut { Bar = 31, Beat = 1, Fade = 1.4 } }, // 둘째 가락 뒤 잠깐 쉬는 자리
         };
 

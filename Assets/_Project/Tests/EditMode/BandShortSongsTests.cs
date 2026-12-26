@@ -67,6 +67,17 @@ namespace BrambleSong.Tests
             Assert.GreaterOrEqual(seen, 13);
         }
 
+        // 가사표에 없는 소리(이끄는 음, 숨소리)가 시작되는 시각. 짧은 곡 끝에 다음 부분이 살짝 들린다는 지적에서 녹음을 재어 적었다.
+        [TestCase(BandSongId.Festival, 63.6)]
+        [TestCase(BandSongId.LouderStars, 91.9)]
+        [TestCase(BandSongId.FluteMedley, 49.5)]
+        public void ShortVersionIsSilentBeforeTheNextPhraseLeadsIn(BandSongId id, double nextPhrase)
+        {
+            BandShortCut cut;
+            Assert.IsTrue(BandShortSongs.TryGet(id, out cut));
+            Assert.LessOrEqual(cut.Length, nextPhrase, id + ": 다음 부분으로 이끄는 소리가 들린다");
+        }
+
         [Test]
         public void ShortVersionPlaysTheSameNotesUpToTheEnd([Values] BandDifficulty d)
         {
