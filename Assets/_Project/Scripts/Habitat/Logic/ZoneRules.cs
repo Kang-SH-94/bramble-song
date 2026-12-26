@@ -566,8 +566,8 @@ namespace BrambleSong.Logic
                 SpotShow = show,
                 Nodes = nodes,
                 NodeKinds = ZoneGatherRules.NodesOf(habitat.Id),
-                SongSpot = song,
-                HasSongSpot = hasSong,
+                ClearSpot = song,
+                HasClearSpot = hasSong,
                 SpotOffset = zone * SpotStride,
                 GateOffset = zone * GateStride,
             };

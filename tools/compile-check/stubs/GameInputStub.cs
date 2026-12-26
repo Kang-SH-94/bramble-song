@@ -46,6 +46,8 @@ namespace BrambleSong.Controls
         public static string RhythmKeysLabel;
         public static bool IsRebinding;
         public static string KeyLabel(InputAction a) { return ""; }
+        public static string MoveUpLabel, MoveDownLabel;
+        public static void ReadUpDown(out int pressed, out int held) { pressed = held = 0; }
         public static bool MoveStarted { get { return false; } }
         public static void StartRebind(RebindSlot slot, Action<RebindSlot> onDone) { }
         public static void ResetAllBindings() { BindingsChanged?.Invoke(); }

@@ -26,7 +26,7 @@ namespace BrambleSong.Logic
         ProbeEnded = 10,     // 악기 알아보기·달래기 창이 닫혔다(성공·실패·그만둠·멀어짐 모두)
         HerdSeen = 11,       // 서식지 "지나가는 무리"가 처음 화면에 보였다
         SongHeard = 12,      // 노래하는 돌 등에서 새 가락(악보 곡)을 처음 들었다
-        PoleSeen = 13,       // 노래 자리(확성기 기둥) 곁에 처음 왔다(기둥이 화면에 다 보일 때)
+        // 13은 없앤 노래 자리(확성기)가 쓰던 번호라 비워 둔다.
         HiddenBushSeen = 14, // 숨은 라비 덤불 곁에 처음 왔다(덤불이 화면에 보일 때)
         CompanionJoined = 15, // 테이밍한 라비가 서식지에서 바로 동료가 됐다(CompanionJoinRules)
         CompanionCardReady = 16, // 동료 도움말 카드를 띄울 때: 동료가 생긴 채 테이밍 결과 창을 닫았다, 또는 친해진 라비가 있는 채 마을에 왔다
@@ -44,6 +44,7 @@ namespace BrambleSong.Logic
         TraceFound = 28,       // 흔적 덤불에서 라비 흔적을 처음 읽었다. 처음 한 번 흔적 도움말(시간대·날씨 조건)
         ZoneTraveled = 29,     // 구역 길로 다른 구역에 처음 왔다. 시간 도움말을 아직 못 봤으면 여기서(튜토리얼 판은 보통 마을로 돌아가기 단계에서 먼저 본다)
         WorkTabOpened = 30,    // 목장 창의 "일 맡기기" 탭을 열었다. 처음 한 번 일 맡기기·노래 기운 도움말 카드
+        ScoreReady = 31,       // 공방에서 악보를 만들었다, 또는 악보가 있는 저장으로 마을에 왔다. 처음 한 번 오늘의 노래 도움말 카드
     }
 
     /// <summary>순서대로 지나가는 단계. 숫자 = 저장 값.</summary>
@@ -71,8 +72,8 @@ namespace BrambleSong.Logic
         CalmFailed = 2,   // 달아났을 때: 살금살금, 박자 지키기
         VillageIntro = 4, // 마을 건물 창을 처음 열었을 때
         HerdIntro = 8,    // 지나가는 무리를 처음 봤을 때: 무엇인지, 살금살금 다가가 가락으로 꾀기
-        SongUse = 9,      // 새 가락을 처음 들었을 때: 공방에서 악보로 만들고, 서식지에서 순서대로 불어 쓰는 법
-        PoleIntro = 10,   // 노래 자리 곁에 처음 왔을 때: 무엇을 하는 곳인지, 악보 곡이 있어야 한다는 것
+        SongUse = 9,      // 새 가락을 처음 들었을 때: 공방에서 악보로 만든다는 것
+        // 10은 없앤 노래 자리 카드의 번호다. 옛 저장의 '봤음' 비트에 남아 있어 다시 쓰지 않는다.
         HiddenListen = 11, // 숨은 라비 덤불: 좋아하는 악기로 가락을 박에 맞춰 이어 불어야 나온다
         CompanionIntro = 12, // 첫 테이밍 뒤: 첫 라비는 동료로 함께 다니고, 다음부터는 목장/동료를 묻는다(사용자 12-17)
         WorkshopIntro = 13, // 악기 공방 창을 처음 열었을 때: 무엇을 하는 곳인지(사용자 12-17 "공방을 지었는데 튜토리얼이 없어")
@@ -91,7 +92,8 @@ namespace BrambleSong.Logic
         LevelIntro = 26,  // 경험치를 얻은 뒤 마을이 조용해졌을 때: 목동 레벨은 무엇으로 오르고 무엇이 열리는지(사용자 12-26 "튜토리얼을 못 본 것 같다")
         WorkIntro = 27,   // 목장 "일 맡기기" 탭을 처음 열었을 때: 일 맡기는 법과 노래 기운 올리는 법. 목장 소개 카드의 셋째 장이었는데,
                           // 목장 카드를 이미 본 저장에서는 새 장이 안 나왔다(사용자 12-26 "노래 기운은 어떻게 올려? 튜토리얼이 없네")
-        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 28부터 이어 쓴다.
+        TodaySong = 28,   // 첫 악보를 만들었을 때(이미 악보가 있던 저장은 마을에 왔을 때): 지도에서 오늘의 노래를 부르는 법
+        // 27부터는 "봤음"을 TutorialData.SeenMore에 적는다(Seen의 비트가 26까지 찼다). 새 카드는 29부터 이어 쓴다.
         // 이미 나간 카드에 새 내용을 더할 때는 장을 덧붙이지 말고 새 카드로 만든다: 옛 저장은 그 카드를 본 것으로 되어 새 장을 못 본다.
     }
 
@@ -219,7 +221,6 @@ namespace BrambleSong.Logic
                 case TutorialOnce.VillageIntro: return Card("tutorial.once.village", null, TutorialScreen.Other);
                 case TutorialOnce.HerdIntro: return Card("tutorial.once.herd", "Sneak", TutorialScreen.Other);
                 case TutorialOnce.SongUse: return Card("tutorial.once.song", null, TutorialScreen.Other);
-                case TutorialOnce.PoleIntro: return Card("tutorial.once.pole", null, TutorialScreen.Other);
                 case TutorialOnce.HiddenListen: return Card(CallRules.Enabled ? "tutorial.once.call" : "tutorial.once.hidden", null, TutorialScreen.Other);
                 case TutorialOnce.CompanionIntro: return Card("tutorial.once.companion", "Cheer", TutorialScreen.Other);
                 case TutorialOnce.WorkshopIntro: return Card("tutorial.once.b_workshop", null, TutorialScreen.Other);
@@ -236,6 +237,7 @@ namespace BrambleSong.Logic
                 case TutorialOnce.TraceIntro: return Card("tutorial.once.trace", null, TutorialScreen.Other);
                 case TutorialOnce.TimeIntro: return Card("tutorial.once.time", null, TutorialScreen.Other);
                 case TutorialOnce.WorkIntro: return Card("tutorial.once.work", null, TutorialScreen.Other);
+                case TutorialOnce.TodaySong: return Card("tutorial.once.today_song", null, TutorialScreen.Other);
                 case TutorialOnce.LevelIntro: return Card("tutorial.once.level", null, TutorialScreen.Other);
                 default: return default(TutorialPrompt);
             }
@@ -414,7 +416,7 @@ namespace BrambleSong.Logic
                 case TutorialSignal.PanelOpened: return ShowOnce(TutorialOnce.VillageIntro);
                 case TutorialSignal.HerdSeen: return ShowOnce(TutorialOnce.HerdIntro);
                 case TutorialSignal.SongHeard: return ShowOnce(TutorialOnce.SongUse);
-                case TutorialSignal.PoleSeen: return ShowOnce(TutorialOnce.PoleIntro);
+                case TutorialSignal.ScoreReady: return ShowOnce(TutorialOnce.TodaySong);
                 case TutorialSignal.HiddenBushSeen: return ShowOnce(TutorialOnce.HiddenListen);
                 case TutorialSignal.CompanionCardReady: return ShowOnce(TutorialOnce.CompanionIntro);
                 case TutorialSignal.WorkshopOpened: return ShowOnce(TutorialOnce.WorkshopIntro);

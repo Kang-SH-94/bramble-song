@@ -48,6 +48,7 @@ namespace BrambleSong.Logic
         CallTrait = 8,   // 부르기: 성격과 맞는 가락 칸
         LevelChip = 9,   // 목동 레벨 칸(장면 왼쪽 위에, 경험치 막대가 차오르는 모습)
         SongEnergy = 10, // 목장 "노래 기운" 막대(장면 오른쪽 위에, 연주에 차오르는 모습)
+        TodaySong = 11,  // 지도 위쪽 "오늘의 노래" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
     }
 
     public sealed class TutorialArtScene
@@ -186,16 +187,14 @@ namespace BrambleSong.Logic
                 L("player.act.flute", 2, 0.28f, 6, 3f, false, "s", false),
                 L("fx.motion.note.loop", 3, 0.56f, 46, 3f, false, null, true),
                 L("fx.motion.note.loop", 3, 0.46f, 38, 3f, false, null, true));
-            Add(map, "tutorial.once.pole", "habitat.spring.ground",
-                L("habitat.spring.tree", 0, 0.04f, 40, 0f, false, null, false),
-                L("habitat.spring.flowers", 0, 0.48f, 28, 0f, false, null, false),
-                L("habitat.spring.bush.rustle", 2, 0.90f, 22, 4f, false, null, false),
-                L("habitat.spring.grass", 0, 0.70f, 12, 0f, false, null, false),
-                L("habitat.pole.speaker.ring", 2, 0.60f, 10, 3f, false, null, false),
-                L("habitat.spring.reed", 0, 0.95f, 6, 0f, false, null, false),
-                L("player.act.keyboard", 2, 0.22f, 6, 3f, false, "s", false),
-                L("fx.motion.note.loop", 3, 0.76f, 52, 3f, false, null, true),
-                L("fx.motion.note.loop", 3, 0.44f, 50, 3f, false, null, true));
+            // 마을에서 노래하는 목동과 그 노래를 듣는 라비: 떠나기 전에 부른다는 것이 보이게.
+            AddWithWidget(map, "tutorial.once.today_song", "village.ground", TutorialArtWidget.TodaySong, 0f, 0,
+                L("village.tree", 0, 0.94f, 26, 0f, false, null, false),
+                L("village.flower", 0, 0.08f, 24, 0f, false, null, false),
+                L("monster.sheep.idle", 2, 0.72f, 6, 2f, true, "l", false),
+                L("player.act.flute", 2, 0.36f, 6, 3f, false, "s", false),
+                L("fx.motion.note.loop", 3, 0.48f, 46, 3f, false, null, true),
+                L("fx.motion.note.loop", 3, 0.58f, 38, 3f, false, null, true));
             Add(map, "tutorial.once.hidden", "habitat.glade.ground",
                 L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
                 L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),

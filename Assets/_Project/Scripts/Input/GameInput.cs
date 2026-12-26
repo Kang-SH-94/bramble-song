@@ -164,6 +164,32 @@ namespace BrambleSong.Controls
             }
         }
 
+        /// <summary>
+        /// 위·아래 이동 키를 하나씩 읽는다(비트 1 = 위, 2 = 아래). 노래 부르기처럼 누른 순간과 쪽이 중요한 놀이가 쓴다.
+        /// 왜 Move 값을 쓰지 않나: W를 떼기 전에 S를 누르면 두 값이 서로 지워져 0이 되고, S를 누른 순간을 놓친다.
+        /// </summary>
+        public static void ReadUpDown(out int pressed, out int held)
+        {
+            pressed = held = 0;
+            if (Move == null || !Move.enabled) return;
+            var moveControls = Move.controls;
+            for (int i = 0; i < moveControls.Count; i++)
+            {
+                var c = moveControls[i] as UnityEngine.InputSystem.Controls.ButtonControl;
+                if (c == null) continue;
+                int part = Move.GetBindingIndexForControl(c) % 5; // 묶음 하나가 머리 + 위·아래·왼쪽·오른쪽 다섯 칸
+                if (part != 1 && part != 2) continue;
+                if (c.wasPressedThisFrame) pressed |= part;
+                if (c.isPressed) held |= part;
+            }
+        }
+
+        /// <summary>위·아래 이동 키 이름(지금 설정된 키).</summary>
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static string MoveUpLabel { get; private set; }
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        public static string MoveDownLabel { get; private set; }
+
         private static void Build()
         {
             Asset = ScriptableObject.CreateInstance<InputActionAsset>();
@@ -297,6 +323,8 @@ namespace BrambleSong.Controls
                     labelCache[action] = action.bindings.Count > 0 ? KeyNames.Short(FirstPlainBinding(action).effectivePath) : string.Empty;
                 }
             }
+            MoveUpLabel = KeyNames.Short(Move.bindings[1].effectivePath);
+            MoveDownLabel = KeyNames.Short(Move.bindings[2].effectivePath);
             PlayKeysLabel = KeyLabel(Play[0]) + " " + KeyLabel(Play[1]) + " " + KeyLabel(Play[2]) + " " + KeyLabel(Play[3]);
             RhythmKeysLabel = KeyLabel(Rhythm[0]) + " " + KeyLabel(Rhythm[1]) + " " + KeyLabel(Rhythm[2]) + " " + KeyLabel(Rhythm[3]);
         }

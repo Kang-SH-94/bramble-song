@@ -70,12 +70,6 @@ static class MapCheck
                             if (!Near(seen, zone.Nodes[i].X + 0.5f, zone.Nodes[i].Y + 0.5f, ReachRange))
                                 problems.Add(new Problem { Where = where, What = kind + " 도착 → 재료 자리(" + zone.Nodes[i].X + "," + zone.Nodes[i].Y + ")에 못 감" });
                         }
-                        if (zone.HasSongSpot)
-                        {
-                            targetsChecked++;
-                            if (!Near(seen, zone.SongSpot.X + 0.5f, zone.SongSpot.Y + 0.5f, 3f))
-                                problems.Add(new Problem { Where = where, What = kind + " 도착 → 노래 자리에 못 감" });
-                        }
                     }
                 }
         report.AppendLine("## 맵 끼임 검사");

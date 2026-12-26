@@ -37,8 +37,6 @@ namespace BrambleSong
         public bool IsBossDen;
         /// <summary>가락에 답해 흔들리는 시각(게임 시간)까지.</summary>
         public float RustleUntil;
-        /// <summary>이 때까지 초록빛이 돈다(노래 자리 노래가 흔적 덤불을 알릴 때). 흔들림과 달리 라비가 있다는 뜻이 아니다.</summary>
-        public float TraceGlowUntil;
         /// <summary>바닥 단서 그림(없으면 null).</summary>
         public SpriteRenderer Clue;
     }
@@ -409,11 +407,11 @@ namespace BrambleSong
             // 우연한 사건: 막힌 자리·흔적과 떨어진 곳에.
             var avoid = new List<GridPoint>(gateCells);
             if (trailPlan != null) avoid.AddRange(trailPlan.Marks);
-            // 사건(노래하는 돌 등)이 재료 자리·노래 자리 위에 겹치지 않게.
+            // 사건(노래하는 돌 등)이 재료 자리 위에 겹치지 않게.
             avoid.AddRange(Habitat.Nodes);
             // 시간만 보낸 자리에 목동이 그대로 서 있으니 그 위에 사건 물건이 생기지 않게.
             if (stayAt.HasValue) avoid.Add(new GridPoint(Mathf.FloorToInt(start.x), Mathf.FloorToInt(start.y)));
-            if (Habitat.HasSongSpot) avoid.Add(Habitat.SongSpot);
+            if (Habitat.HasClearSpot) avoid.Add(Habitat.ClearSpot); // 예전과 같은 자리에 사건이 놓이게
             Events = InStarGrove || stormHere ? null : HabitatEvents.Create(transform, HabitatEventRules.Plan(Habitat, layout, ctx, avoid), layout, Habitat, save);
             Sound = new HabitatPlayer(habitatId, save);
             if (CallRules.Enabled) Call = HabitatCall.Create(transform, Habitat, layout);
@@ -422,6 +420,7 @@ namespace BrambleSong
             PlayHabitatMusic();
             AudioService.PlayAmbience(SoundKeys.HabitatAmbience(habitatId, time));
             AudioService.PlayWeatherAmbience(SoundKeys.WeatherAmbience(Weather));
+            BeginTodaySong();
             // 시간대 빛과 날씨(그림 스레드). 날씨 효과는 세계 그림 위, 글자 화면 아래에 그려진다.
             var ambient = gameObject.AddComponent<BrambleSong.Art.AmbientLightController>();
             ambient.EnterTime(time, Weather, habitatId);
@@ -903,7 +902,7 @@ namespace BrambleSong
             UpdateFootsteps(dt);
             ExitHere = Exits.Near(Player.transform.position);
             NearExit = ExitHere != null;
-            CheckPoleSeen();
+            TickTodaySong();
             CheckHiddenSeen();
             if (!CallRules.Enabled) CheckListenBroken();
 
@@ -1089,30 +1088,6 @@ namespace BrambleSong
             summary.Materials[(int)mat] += got;
         }
 
-        private void PlayAtPole()
-        {
-            Extras.Ring(Elapsed);
-            int coins = ZoneGatherRules.PlaySong(save, Habitat.Id, Habitat.Zone);
-            if (coins <= 0)
-            {
-                SayAt(Hud.Text("zone.pole.again", "오늘은 이 구역에 이미 노래가 퍼졌어요."), PoleTop());
-                PlayResult(PlayVerdict.Info, Hud.Text("play.pole_again", "노래 자리: 오늘은 이미 퍼졌어요"));
-                return;
-            }
-            // 숨은 라비 덤불만 흔들고, 안 읽은 흔적 덤불은 초록빛으로만 알린다. 재료만 남은 덤불은 그대로.
-            float until = Elapsed + ZoneGatherRules.RevealSeconds;
-            foreach (var b in Bushes)
-                switch (ZoneGatherRules.PoleRevealOf(b.TargetId != null && !b.Done, b.Trace != null && b.Trace.SpeciesId != null, b.Examined))
-                {
-                    case ZoneGatherRules.PoleReveal.Labi: b.RustleUntil = until; break;
-                    case ZoneGatherRules.PoleReveal.Trace: b.TraceGlowUntil = until; break;
-                }
-            summary.Coins += coins;
-            AudioService.PlaySfx(SoundKeys.CalmHarmony);
-            PlayResult(PlayVerdict.Success, Hud.Text("play.pole_ok", "노래 자리: 성공, 노래가 퍼졌어요!"));
-            SayAt(Hud.Format("zone.pole.played", "노래가 구역에 퍼져 숨은 자리가 흔들려요! 멜 +{0}", coins), PoleTop());
-        }
-
         // ---------- 연주 자세 ----------
 
         /// <summary>숨은 라비가 지금 자리에서 부름이 들리는 거리 안에 있는지.</summary>
@@ -1126,8 +1101,6 @@ namespace BrambleSong
         {
             // 새로 꺼낼 때마다 머리 위 기록을 비운다(지난번에 분 토막·결과가 남아 보이던 버그).
             PlayLog.Clear();
-            SongWatch = null;
-            SongWatchProgress = 0;
             autoLowerAt = -1;
             Sound.Raise(save);
             // 서식지 배경음악 대신 같은 서식지의 조용한 반주(화음만)를 튼다. 토막이 그 화음에서 음을 골라 어울린다.
@@ -1153,9 +1126,6 @@ namespace BrambleSong
             if (DuetGate != null && Elapsed < DuetListenUntil) Sound.Silence(); // 합주를 그만두면 동료가 부르던 가락도 멈춘다
             targetStreak.Reset(); // 다시 꺼내면 박 시계가 새로 시작하므로 이어 불기도 처음부터
             DuetGate = null;
-            // 악기를 넣으면 곡 진행도 처음부터(Sound.Recent가 비워진다).
-            SongWatch = null;
-            SongWatchProgress = 0;
             if (Player != null) Player.StopAction();
             PlayHabitatMusic();
         }
@@ -1192,8 +1162,6 @@ namespace BrambleSong
             }
             else if (PlayInput.SwitchInstrument && Sound.Cycle(save))
             {
-                SongWatch = null; // 악보 곡은 한 악기로 이어 불어야 한다(Cycle이 Recent를 비운다)
-                SongWatchProgress = 0;
                 Player.HoldAction(HeldAction(Sound.Instrument));
                 Say(Hud.Format("habitat.instrument_switched", "{0} 꺼냈어요.", HintText.J(HintText.InstrumentName(Sound.Instrument), "을", "를")));
             }
@@ -1216,9 +1184,6 @@ namespace BrambleSong
         public readonly PlayFeedbackLog PlayLog = new PlayFeedbackLog();
         /// <summary>얻은 자리 위로 떠오르는 글("갈대 +2"). HabitatScreen이 그린다.</summary>
         public readonly GainPopupLog Gains = new GainPopupLog();
-        /// <summary>맞춰 가는 중인 악보 곡과 맞은 토막 수(머리 위 "바람의 노래 2/3"). 없으면 null.</summary>
-        public SongId? SongWatch { get; private set; }
-        public int SongWatchProgress { get; private set; }
         private bool resultThisPhrase;
 
         /// <summary>연주에 대한 결과 한 줄을 머리 위에 띄운다.</summary>
@@ -1248,31 +1213,6 @@ namespace BrambleSong
             return Hud.Format(key, koName + " {0}/{1}", done, total);
         }
 
-        /// <summary>곡 진행을 따라가며, 맞춰 가던 곡이 끊기면 실패 줄을 띄운다. Sound.Recent에 새 토막이 들어간 뒤 부른다.</summary>
-        private void TrackSong()
-        {
-            if (SongWatch.HasValue)
-            {
-                var seq = SongRules.Sequence(SongWatch.Value);
-                int after = SongProgressRules.Progress(Sound.Recent, seq);
-                if (SongProgressRules.Broke(SongWatchProgress, after, seq.Length))
-                    PlayResult(PlayVerdict.Fail, Hud.Format("play.song_broke", "{0}: 순서가 달라요", Hud.Text(SongRules.NameKey(SongWatch.Value), SongWatch.Value.ToString())));
-            }
-            int p;
-            var best = SongProgressRules.Best(Sound.Recent, save.KnownSongs, out p);
-            // 다 맞은 곡은 CheckSong이 "성공"을 띄운다. 맞춰 가는 중일 때만 진행을 보인다.
-            if (best.HasValue && p < SongRules.Sequence(best.Value).Length)
-            {
-                SongWatch = best;
-                SongWatchProgress = p;
-            }
-            else
-            {
-                SongWatch = null;
-                SongWatchProgress = 0;
-            }
-        }
-
         /// <summary>목동이 토막 하나를 불었다. 가까운 것부터 듣는다: 합주 → 돌·무리 → 흔적 → 숨은 괴물·덤불.</summary>
         private void OnPhrase(PhraseKind kind)
         {
@@ -1288,31 +1228,19 @@ namespace BrambleSong
             resultThisPhrase = false;
             autoLowerAt = -1; // 이어서 분 토막이 있으면 앞 토막의 "넣기 예약"은 취소한다
             bool duet = DuetGate != null;
-            if (duet || (Events != null && Events.StoneBusy))
-            {
-                // 합주·돌 가락을 따라 부르는 동안은 악보 곡 진행("바람의 노래 2/3")·곡 실패 줄을 띄우지 않는다.
-                // 돌 가락 칸과 다른 진행 글이 함께 떠서, 돌을 성공했는데 2/3처럼 보였다(사용자 지적).
-                SongWatch = null;
-                SongWatchProgress = 0;
-            }
-            else
-            {
-                TrackSong();
-                CheckSong();
-            }
             // 동료 라비가 듣고 답한다. 연주를 들을 다른 것이 가까이 있으면 답하지 않는다(CompanionsReact).
             if (CompanionMusic != null) CompanionMusic.OnPhrase(Sound.LastStartDsp);
             bool handled = HearPhrase(kind);
             var t = HiddenTarget();
             bool targetNear = t != null && Vector2.Distance(Player.transform.position, t.Pos) < HabitatPhraseBook.TargetRange;
-            if (AutoLowerRules.ShouldLower(duet, handled, resultThisPhrase, SongWatch.HasValue, targetNear))
+            if (AutoLowerRules.ShouldLower(duet, handled, resultThisPhrase, targetNear))
             {
                 // 얻을 것이 없으면 토막 소리가 끝난 뒤 악기를 저절로 넣는다(사용자 요청). 이유를 머리 위에 분명히 적는다.
                 PlayResult(PlayVerdict.Info, Hud.Text("play.nothing_lower", "근처에 얻을 것이 없어 악기를 넣어요"));
                 Say(Hud.Text("play.nothing_lower", "근처에 얻을 것이 없어 악기를 넣어요")); // 넣은 뒤 머리 위 줄은 지워지니 알림 칸에도 남긴다
                 autoLowerAt = Elapsed + (float)(Sound.PhraseSeconds + AutoLowerRules.LowerAfterPhrasePadding);
             }
-            else if (!resultThisPhrase && !SongWatch.HasValue && !handled)
+            else if (!resultThisPhrase && !handled)
                 PlayResult(PlayVerdict.Info, Hud.Text("play.nobody", "근처에 연주에 답할 것이 없어요"));
         }
 
@@ -1571,107 +1499,6 @@ namespace BrambleSong
             return true;
         }
 
-        // ---------- 악보 곡 ----------
-
-        // 곡마다 이번 방문에 이미 불었는지(효과는 한 번만). 크기는 SongId 수.
-        private readonly bool[] songUsed = new bool[4];
-        /// <summary>바람의 노래: 숨은 괴물 덤불이 어디서든 흔들려 보인다.</summary>
-        public bool WindSong { get; private set; }
-        /// <summary>풍요의 노래: 덤불 재료 +1.</summary>
-        private int plentyBonus;
-        /// <summary>달빛 자장가: 사나운 괴물이 덜 알아챈다.</summary>
-        public bool MoonSong { get; private set; }
-
-        /// <summary>방금 분 토막들의 끝이 아는 악보 곡이면 곡의 힘이 생긴다(방문마다 곡 하나에 한 번).</summary>
-        private void CheckSong()
-        {
-            var id = SongRules.Match(Sound.Recent, save.KnownSongs);
-            if (!id.HasValue) return;
-            Sound.Recent.Clear();
-            // 샛길 곁에서 부른 곡은 덤불에 덮인 샛길을 연다(곡 효과를 이미 썼어도 열린다).
-            var side = Exits.SideOpened ? null : Exits.SideNear(Player.transform.position, SideSongRange);
-            if (side != null)
-            {
-                Exits.SideOpened = true;
-                AudioService.PlaySfx(SoundKeys.CalmHarmony);
-                Vector2 sign = HabitatExits.SignSpot(side);
-                SayAt(Hud.Text("zone.side.opened", "곡에 맞춰 덤불이 갈라지며 샛길이 열렸어요!"), new Vector2(sign.x, sign.y + 2.2f));
-                PlayResult(PlayVerdict.Success, Hud.Text("play.side_ok", "샛길: 성공, 길이 열렸어요!"));
-            }
-            // 노래 자리(확성기 기둥) 곁에서 부른 곡은 구역에 퍼져 숨은 자리가 모두 흔들린다(구역마다 하루 한 번).
-            if (Extras.NearPole(Player.transform.position)) PlayAtPole();
-            int i = (int)id.Value;
-            string name = Hud.Text(SongRules.NameKey(id.Value), id.Value.ToString());
-            PlayResult(PlayVerdict.Success, Hud.Format("play.song_ok", "{0} 연주 성공!", name));
-            if (i < songUsed.Length && songUsed[i])
-            {
-                Warn(Hud.Format("song.already", "{0}는 이번엔 이미 불었어요.", name));
-                return;
-            }
-            // 메아리 노래: 흔적 라비 한 마리를 불러온다. 부를 라비·숨을 덤불이 없으면 곡을 쓴 것으로 치지 않는다.
-            if (id.Value == SongId.Echo && !EchoCallsTraced()) return;
-            if (i < songUsed.Length) songUsed[i] = true;
-            switch (id.Value)
-            {
-                case SongId.Wind: WindSong = true; break;
-                case SongId.Plenty: plentyBonus = SongRules.PlentyBonus; break;
-                case SongId.Moon: MoonSong = true; break;
-                case SongId.Echo: break; // EchoCallsTraced가 이미 라비를 숨겼다
-            }
-            AudioService.PlaySfx(SoundKeys.CalmHarmony);
-            Reward(Hud.Format("song.played", "{0}! {1}", name, Hud.Text(SongRules.EffectKey(id.Value), "")));
-        }
-
-        /// <summary>
-        /// 메아리 노래(사용자 결정): 이 지역에서 흔적을 읽은 라비 가운데 지금 나올 수 있는 한 마리가 EchoChance 확률로
-        /// 이 구역 덤불 하나(라비가 숨은 적 없는 덤불, 다 살핀 덤불이어도 된다)에 숨는다. 덤불이 오래 흔들리고 위에 표시가 뜬다.
-        /// 부를 라비가 없거나 덤불이 없거나 확률에서 빠지면 까닭을 알리고 false(곡을 쓴 것으로 치지 않는다).
-        /// </summary>
-        private bool echoTried;
-
-        private bool EchoCallsTraced()
-        {
-            var hidden = new List<string>();
-            foreach (var b in Bushes) if (b.TargetId != null && !b.Done) hidden.Add(b.TargetId);
-            string pick = Habitat.Map == null ? null : TraceRestRules.EchoPick(TraceRestRules.TracedIn(save, Habitat.Id, Habitat.Zone), hidden,
-                id => { var sp = MonsterCatalog.Get(id); var why = sp != null ? EncounterRules.Eligibility(sp, Habitat.Id, visitCtx) : null; return why != null && why.Count == 0; });
-            if (pick == null)
-            {
-                Warn(Hud.Text("song.echo.none", "이 지역에서 흔적을 읽은 라비 중 지금 나올 수 있는 라비가 없어요."));
-                return false;
-            }
-            var free = new List<BushSpot>();
-            foreach (var b in Bushes) if (b.TargetId == null) free.Add(b); // 라비가 숨었던 자리는 쓰지 않는다
-            if (free.Count == 0)
-            {
-                Warn(Hud.Text("song.echo.no_bush", "라비가 숨을 덤불이 없어요."));
-                return false;
-            }
-            // 실패하면 이 구역 방문에서는 다시 굴리지 못한다(계속 다시 불면 결국 100%가 된다). 다른 구역·쉬고 나면 새 방문이라 다시 된다.
-            if (echoTried)
-            {
-                Warn(Hud.Text("song.echo.tried", "이 지역에서는 메아리가 다시 닿지 않아요. 다른 지역에 가거나 쉬고 나서 불어 보세요."));
-                return false;
-            }
-            echoTried = true;
-            // 난수는 늘 두 번 뽑는다(성공·실패와 상관없이 뒤 결과가 같게).
-            bool hit = random.NextDouble() < TraceRestRules.EchoChance;
-            var best = free[(int)(random.NextDouble() * free.Count) % free.Count];
-            if (!hit)
-            {
-                Warn(Hud.Format("song.echo.missed", "메아리가 {0}에게 닿지 않았어요. 다른 지역에 가거나 쉬고 나서 다시 불어 보세요.", HintText.MonsterName(pick)));
-                PlayJournal.Write("곡", "메아리 노래: " + pick + " 불러오기 실패");
-                return false;
-            }
-            best.TargetId = pick;
-            best.Done = false;
-            best.RustleUntil = Elapsed + 10f;
-            Gains.Add(Hud.Text("gain.herd_straggler", "여기 숨었어요!"), best.Pos.x, best.Pos.y, Elapsed);
-            Reward(Hud.Format("song.echo.called", "메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.", HintText.MonsterName(pick)));
-            PlayJournal.Write("곡", "메아리 노래: " + pick + " 불러옴");
-            return true;
-        }
-
         /// <summary>아직 숨어 있는 라비 덤불 자리들. 반딧불이 날아가 앉을 곳(부르는 쪽 목록을 채워 새 메모리를 안 쓴다).</summary>
         public void HiddenSpots(System.Collections.Generic.List<Vector2> into)
         {
@@ -1680,10 +1507,12 @@ namespace BrambleSong
                 if (b.TargetId != null && !b.Done) into.Add(b.Pos);
         }
 
+        private bool hiddenRustle;
+
         /// <summary>숨은 라비 덤불이 이번 방문 동안 어디서든 흔들려 보이게 한다.</summary>
-        public void ShowAllHidden()
+        public void ShowAllHidden() // 반딧불 합창의 보상
         {
-            WindSong = true;
+            hiddenRustle = true;
         }
 
         /// <summary>노래하는 돌·무리·흔적 끝 괴물에게서 새 가락을 듣는다. 마을 악기 공방에서 악보로 만들 수 있다.</summary>
@@ -1947,29 +1776,6 @@ namespace BrambleSong
         public bool PromptIsInstrument { get { return PromptKeyRules.UsesInstrumentKey(LastPrompt); } }
 
         /// <summary>지금 E를 누르면 무엇을 하는지(안내 글). 없으면 null.</summary>
-        /// <summary>노래 자리 곁(이름표가 뜨는 거리)으로 처음 왔고 기둥 전체가 화면에 보이면 한 번 튜토리얼 카드를 부른다.</summary>
-        public const float PoleIntroRange = 3f;
-        private bool poleReported;
-
-        private void CheckPoleSeen()
-        {
-            if (poleReported || Extras == null || !Extras.HasPole) return;
-            Vector2 at = Extras.PolePos;
-            if (Vector2.Distance(Player.transform.position, at) > PoleIntroRange) return;
-            // 보일 때만 알린다(작업 규칙: 안 보이는데 설명이 뜨면 안 된다).
-            if (!FullyInView(at, 2f, 3f)) return; // 확성기 그림 64×96(res 2) = 2×3칸
-            poleReported = true;
-            // 받는 곳: TutorialFlow.OnSignal(PoleSeen) → 한 번 카드 "tutorial.once.pole".
-            BrambleSong.Guide.Tutorial.Report(TutorialSignal.PoleSeen);
-        }
-
-        /// <summary>노래 자리 이름표에 쓸 상태: 0 = 아는 곡 없음, 1 = 곡을 불 수 있음, 2 = 오늘 이미 퍼짐.</summary>
-        public int PoleLabelState()
-        {
-            if (ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)) return 2;
-            return save.KnownSongs.Count > 0 ? 1 : 0;
-        }
-
         public string InteractPrompt()
         {
             LastPrompt = HabitatPrompt.None;
@@ -1986,8 +1792,6 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Stone, Events.StonePrompt());
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
-            if (Extras != null && Extras.NearPole(p) && ZoneGatherRules.ShowPolePrompt(save.KnownSongs.Count, ZoneGatherRules.SongPlayedToday(save, Habitat.Id, Habitat.Zone)))
-                return Prompt(HabitatPrompt.Pole, Hud.Text("zone.pole.prompt", "악기 꺼내 곡 부르기"));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate));
@@ -2323,8 +2127,8 @@ namespace BrambleSong
                     save.AddMaterial(got.Kind, AbilityRules.ForageExtra);
                     got.Amount += AbilityRules.ForageExtra;
                 }
-                // 좋아하는 가락이면 두 배, 풍요의 노래를 불었으면 +1(저장에는 TryGather가 넣은 만큼에 더한다).
-                int extra = (favorite ? got.Amount : 0) + plentyBonus;
+                // 좋아하는 가락이면 두 배, 오늘의 노래가 풍요면 가끔 +1(저장에는 TryGather가 넣은 만큼에 더한다).
+                int extra = (favorite ? got.Amount : 0) + TodaySongRules.PlentyExtra(save, random);
                 // 상점 채집 가방: 단계마다 하나 더 들고 올 확률이 오른다.
                 extra += GearShopRules.BagExtra(save, random);
                 if (extra > 0) save.AddMaterial(got.Kind, extra);
@@ -2353,6 +2157,7 @@ namespace BrambleSong
                 foundTrace = true;
                 // 받는 곳: TutorialFlow.OnSignal(TraceFound) → 한 번 카드 "tutorial.once.trace"(흔적 = 시간대·날씨 단서).
                 Tutorial.Report(TutorialSignal.TraceFound);
+                TryEcho(); // 오늘 메아리 노래를 불렀으면 방금 흔적을 읽은 라비도 불려 올 수 있다
             }
             b.Examined = true;
             if (gotTotal <= 0 && !foundTrace) return false;
@@ -3320,7 +3125,7 @@ namespace BrambleSong
                 // 알아채는 거리 배율은 거리를 나눠서 적용한다(배율 1.4면 1.4배 먼 곳까지 알아챈다).
                 double pd = Units.ToProto(Vector2.Distance(Player.transform.position, fp)) / aware;
                 // 달빛 자장가: 사나운 괴물이 졸려 덜 알아챈다(거리를 더 멀게 쳐서 인식 범위가 약 0.6배).
-                if (MoonSong) pd /= 0.6;
+                if (TodaySongRules.Is(save, SongId.Moon)) pd /= TodaySongRules.MoonNoticeScale;
                 bool notice = FierceRules.NoticesPlayer(pd, Sneaking);
                 foreach (var c in Companions)
                     if (!c.Down && FierceRules.NoticesCompanion(Units.ToProto(Vector2.Distance(c.Actor.transform.position, fp)) / aware, Sneaking)) notice = true;
@@ -3681,8 +3486,6 @@ namespace BrambleSong
             return spotIdle[k];
         }
 
-        private static readonly Color TraceGlow = new Color(0.62f, 1f, 0.6f);
-
         private void UpdateBushVisuals()
         {
             bool clue = HasAbility(CompanionAbility.Clue);
@@ -3691,7 +3494,7 @@ namespace BrambleSong
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
-                bool rustle = (hidden && !calming && (clue || WindSong || b == marked || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
+                bool rustle = (hidden && !calming && (clue || hiddenRustle || b == marked || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
                 bool? called = Call != null ? Call.Rustles(b) : null; // 부르는 중이면 라비가 있는 덤불만 흔들린다
                 if (called.HasValue) rustle = called.Value;
                 var idle = SpotIdle(b.Kind);
@@ -3701,18 +3504,11 @@ namespace BrambleSong
                 float wobble = rustle ? Mathf.Sin(Elapsed * 18) * 0.06f : 0;
                 b.Renderer.transform.position = b.Pos + new Vector2(wobble, 0);
                 var tint = b.Done || (b.Examined && b.TargetId == null) ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
-                // 흔적 덤불 초록빛: 천천히(1.2초 주기) 옅게 오가서 번쩍임 없이 눈에 띄게 한다(작업 규칙 10번: 깜빡임 금지). 살피면 바로 끈다.
-                if (Elapsed < b.TraceGlowUntil && !b.Examined)
-                {
-                    float g = 0.5f + 0.5f * Mathf.Sin(Elapsed * 5.2f);
-                    tint = Color.Lerp(tint, TraceGlow, 0.35f + 0.25f * g);
-                }
                 b.Renderer.color = tint;
                 if (b.Clue != null && b.Done && b.Clue.enabled) b.Clue.enabled = false;
             }
             if (Trail != null) Trail.UpdateVisuals(Elapsed);
             if (Gates != null) Gates.UpdateVisuals();
-            if (Extras != null) Extras.UpdateVisuals(Elapsed);
         }
 
         private float shakeLeft;
@@ -3784,7 +3580,7 @@ namespace BrambleSong
 
         // ---------- 나가기 ----------
 
-        /// <summary>샛길 이정표에서 이 거리(타일) 안에서 악보 곡을 불면 샛길이 열린다.</summary>
+        /// <summary>악보를 하나라도 가진 목동이 샛길 이정표에 이만큼(타일) 다가가면 샛길이 열린다.</summary>
         public const float SideSongRange = 5f;
 
         /// <summary>이정표에 적힌 글(어디로 가는 길인지). 이정표 곁에 서면 HabitatScreen이 이정표 위에 띄운다.</summary>
@@ -3834,7 +3630,7 @@ namespace BrambleSong
             }
             if (e.NeedsSong && !Exits.SideOpened)
             {
-                WarnHere(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 이정표 곁에서 아는 악보 곡을 불어 보세요."));
+                WarnHere(Hud.Text("zone.side.need_song", "샛길이 덤불에 덮여 있어요. 공방에서 악보를 하나 만들면 열려요."));
                 return;
             }
             // 밤에 앞 구역으로 돌아가는 길은 시간이 남지 않아 곧장 마을로 간다(깊은 구역에 갇히지 않게, ZoneTravelRules).
@@ -4128,13 +3924,6 @@ namespace BrambleSong
                 return new Vector2(b.center.x, b.max.y);
             }
             return new Vector2(feet.x, feet.y + fallbackHeight);
-        }
-
-        /// <summary>노래 자리(확성기 기둥, 그림 3칸) 위.</summary>
-        private Vector2 PoleTop()
-        {
-            var at = Extras != null ? Extras.PolePos : (Vector2)Player.transform.position;
-            return new Vector2(at.x, at.y + 3f);
         }
 
         /// <summary>라비·목동 머리 위.</summary>

@@ -309,6 +309,13 @@ namespace BrambleSong.Audio
             else if (!unloadLater.Contains(clip)) unloadLater.Add(clip);
         }
 
+        /// <summary>자기 소리 자리에서 튼 쪽(SingVoicePlayer)이 다 쓴 소리를 메모리에서 내린다. 읽는 중이면 끝난 뒤 내린다.</summary>
+        public static void UnloadClip(AudioClip clip)
+        {
+            // Get()을 부르지 않는다: 게임이 끝나는 중에 불리면 소리 재생기가 다시 생긴다.
+            if (instance != null) instance.Unload(clip);
+        }
+
         private static bool Holds(AudioSource[] sources, AudioClip clip)
         {
             for (int i = 0; i < sources.Length; i++) if (sources[i].clip == clip) return true;
