@@ -320,7 +320,7 @@ namespace BrambleSong
             PlayJournal.Write("폭풍매", "공연 시작 " + song + " 노트 " + concert.Session.Units + " 필요 " + need);
         }
 
-        private int Hits { get { return concert.Session.Perfect + concert.Session.Good; } }
+        private int Hits { get { return concert.Session.NetHits; } }
 
         private void DrawOverlay(Rect view, float s)
         {
@@ -342,7 +342,7 @@ namespace BrambleSong
             int hits = Hits;
             bool won = !failed && hits >= need;
             PlayJournal.Write("폭풍매", (won ? "공연 성공 " : "공연 실패 ") + hits + "/" + need);
-            int perfect = concert.Session.Perfect, good = concert.Session.Good, miss = concert.Session.Miss, best = concert.Session.MaxCombo;
+            int perfect = concert.Session.Perfect, good = concert.Session.Good, miss = concert.Session.Miss + concert.Session.EmptyPress, best = concert.Session.MaxCombo;
             StormQuestRules.MarkTried(save);
             BackToHabitat();
             storm = false;

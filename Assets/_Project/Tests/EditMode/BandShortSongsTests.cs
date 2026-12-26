@@ -181,10 +181,10 @@ namespace BrambleSong.Tests
         public void PickedLengthOnlyMattersForSongsWithAShortVersion()
         {
             var save = new SaveData();
-            Assert.AreEqual(BandShortSongs.Enabled, BandShortSongs.Picked(save, BandSongId.DawnRush), "켜져 있으면 처음에는 짧게, 꺼져 있으면 늘 전체");
+            Assert.IsFalse(BandShortSongs.Picked(save, BandSongId.DawnRush), "처음에는 전체");
+            save.BandShortPick = true;
+            Assert.AreEqual(BandShortSongs.Enabled, BandShortSongs.Picked(save, BandSongId.DawnRush), "켜져 있으면 짧게, 꺼져 있으면 늘 전체");
             Assert.IsFalse(BandShortSongs.Picked(save, BandSongId.Village));
-            save.BandFullSongs = true;
-            Assert.IsFalse(BandShortSongs.Picked(save, BandSongId.DawnRush));
         }
 
         private static string LyricFile()

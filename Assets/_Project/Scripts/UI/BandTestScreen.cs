@@ -53,7 +53,7 @@ namespace BrambleSong.UI
         private string title, keyNav, keyConfirm, keyBack, actNav, actPlay, actBack;
 
         private bool autoPlay;
-        private bool fullSongs; // 곡 길이: 짧게가 처음
+        private bool fullSongs; // 곡 길이: 전체가 처음
 
         private GameObject host;
         private BandConcert concert;

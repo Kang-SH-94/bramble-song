@@ -2812,7 +2812,7 @@ namespace BrambleSong
         private CalmSession bossCalmSession;
         private BandConcert bossConcert;
         private BandConcertHud bossConcertHud;
-        private int bossPerfectSeen, bossGoodSeen;
+        private int bossPerfectSeen, bossGoodSeen, bossEmptySeen;
         // 공연이 Esc로 멈춘 프레임. 같은 프레임의 Esc를 "포기"로 또 읽지 않게 한다(Update 순서가 정해져 있지 않다).
         private int bossStopFrame = -1;
         /// <summary>2단계 공연 판(화면이 노트 길 위에 칸을 얹을 때 쓴다). 없으면 null.</summary>
@@ -2917,6 +2917,9 @@ namespace BrambleSong
             // 판정 수가 늘어난 만큼 기세 점수를 더한다(공연 판정 코드는 고치지 않고 결과만 읽는다).
             while (bossPerfectSeen < ses.Perfect) { bossPerfectSeen++; Boss.OnConcertHit(true, t); }
             while (bossGoodSeen < ses.Good) { bossGoodSeen++; Boss.OnConcertHit(false, t); }
+            // 헛누름은 기세를 되돌린다. 안 그러면 모든 키를 막 눌러도 이긴다. 놓침 하나로 합쳐진 헛누름(수가 줄어듦)은 돌려준다.
+            while (bossEmptySeen < ses.EmptyPress) { bossEmptySeen++; Boss.OnConcertEmptyPress(1); }
+            while (bossEmptySeen > ses.EmptyPress) { bossEmptySeen--; Boss.OnConcertEmptyPress(-1); }
             if (PlayInput.Cheer)
             {
                 if (Boss.Cast(t))
@@ -2965,7 +2968,7 @@ namespace BrambleSong
                 return;
             }
             Boss.BeginConcert(bossConcert.Session.Units, bossConcert.SongTime);
-            bossPerfectSeen = bossGoodSeen = 0;
+            bossPerfectSeen = bossGoodSeen = bossEmptySeen = 0;
             PlayJournal.Write("보스", "2단계 시작 노트 " + bossConcert.Session.Units + " 필요 " + Boss.ConcertNeed);
         }
 

@@ -237,7 +237,7 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             int now = ((VillageGui.Stamp(save) * 31 + save.BandSong) * 31 + save.BandDifficultyPick + save.BandRecords.Count * 7) * 31 + save.BandModifierPick;
             now = (now * 31 + save.BandKeyPick) * 31 + save.BandNoteSpeed;
-            now = now * 2 + (save.BandFullSongs ? 1 : 0); // 짧게·전체를 바꾸면 최고 기록 줄이 바뀐다
+            now = now * 2 + (save.BandShortPick ? 1 : 0); // 짧게·전체를 바꾸면 최고 기록 줄이 바뀐다
             foreach (var rec in save.BandRecords) now = now * 31 + rec.BestScore;
             foreach (var e in save.BandBoard) now = now * 31 + e.Score;
             if (save.BandWeekly != null) now = now * 31 + save.BandWeekly.Week * 2 + (save.BandWeekly.Done ? 1 : 0);
@@ -740,7 +740,7 @@ namespace BrambleSong.Village
             {
                 Save = save, Favorites = save.BandFavorites, Recents = save.BandRecents, Current = SelectedSong, Difficulty = SelectedDifficulty,
                 Preview = new SongPreview(player), Picked = PickSong, FavoritesChanged = () => Ctx.Commit(),
-                Keys = BandChart.PickedKeys(save.BandKeyPick), FullSongs = save.BandFullSongs,
+                Keys = BandChart.PickedKeys(save.BandKeyPick), FullSongs = !save.BandShortPick,
             }));
         }
 

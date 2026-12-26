@@ -19,8 +19,8 @@ namespace BrambleSong.Tests
         }
 
         /// <summary>노트마다 한 번씩 눌렀으면 판정 폭 안에서 얼마나 치우쳐도 모두 맞는다.</summary>
-        [TestCase(0.2, 0.11)]   // 새벽 질주 8분: 다음 노트가 더 가까울 만큼 늦음
-        [TestCase(0.2, -0.11)]
+        [TestCase(0.2, 0.09)]   // 새벽 질주 8분: 다음 노트가 더 가까울 만큼 늦음
+        [TestCase(0.2, -0.09)]
         [TestCase(0.1, 0.06)]   // 새벽 질주 16분
         [TestCase(0.1, 0.09)]
         [TestCase(0.1, -0.06)]
@@ -46,7 +46,7 @@ namespace BrambleSong.Tests
         {
             var s = Repeat(0.2, 3);
             Assert.AreEqual(BandJudge.Perfect, s.Press(1, 1.0));
-            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.31));
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.29));
             Assert.AreEqual(BandJudge.Perfect, s.Press(1, 1.4));
             s.Tick(10);
             Assert.AreEqual(0, s.Miss);
@@ -73,18 +73,18 @@ namespace BrambleSong.Tests
         public void LateRetryDoesNotMakeNextOnTimePressIgnored()
         {
             var s = Repeat(0.3, 3); // 0.9, 1.2, 1.5초
-            s.Tick(1.08); // 첫 노트 놓침
-            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.09)); // 늦은 다시 누르기가 1.2초 노트를 0.11초 일찍 맞힘
+            s.Tick(1.105); // 첫 노트 놓침
+            Assert.AreEqual(BandJudge.Good, s.Press(1, 1.11)); // 늦은 다시 누르기가 1.2초 노트를 0.09초 일찍 맞힘
             s.Release(1, 1.14);
             Assert.AreEqual(BandJudge.Good, s.Press(1, 1.2), "제때 누른 키가 무시됨");
             Assert.AreEqual(1.2, s.LastJudgeTime, 1e-9, "화면 효과가 다시 나야 한다");
-            Assert.AreEqual(BandJudge.None, s.Press(1, 1.34), "판정 폭 밖은 그대로 빈 누름");
+            Assert.AreEqual(BandJudge.Miss, s.Press(1, 1.34), "판정 폭 밖에서 또 누르면 헛누름");
             Assert.AreEqual(BandJudge.Perfect, s.Press(1, 1.5));
             s.Tick(10);
             Assert.AreEqual(1, s.Good);
             Assert.AreEqual(1, s.Perfect);
             Assert.AreEqual(1, s.Miss);
-            Assert.AreEqual(2, s.MaxCombo);
+            Assert.AreEqual(1, s.MaxCombo, "헛누름이 콤보를 끊는다");
             Assert.AreEqual(s.Units, s.Judged);
             Assert.AreEqual(2, s.HitSources.Count, "음은 두 번 울리지 않는다");
         }
@@ -111,9 +111,9 @@ namespace BrambleSong.Tests
             var s = OneHold();
             s.Press(1, 0.9);
             s.Release(1, 0.96);
-            s.Tick(1.12);
+            s.Tick(1.09);
             Assert.AreEqual(0, s.HoldBroken);
-            s.Tick(1.14);
+            s.Tick(1.11);
             Assert.AreEqual(1, s.HoldBroken);
             Assert.AreEqual(1, s.BrokenHolds.Count);
             Assert.AreEqual(BandJudge.None, s.Press(1, 1.15));
