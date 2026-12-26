@@ -258,7 +258,9 @@ namespace BrambleSong.Logic
             // 준비 박(숫자 4·3·2·1) 동안에는 노트가 보이지 않게 한다(시험 소감: 숫자를 세는데 노트가 벌써 내려옴).
             // 그래서 숫자가 끝난 뒤 "다가오는 박"(LeadBeats) 동안 첫 노트가 길 맨 위에서 판정선까지 내려온다.
             // 이 동안에도 박자 소리는 이어서 친다.
-            leadBeats = LeadBeatsFor(first.SecondsPerBeat);
+            // 몸짓 방식(반주 없음)은 내려오는 노트가 없으니 기다리지 않는다: "1" 바로 다음 박에 라비가 부른다. 예전엔 숫자가 끝나고 2~4박이 비어
+            // 언제 시작하는지 알 수 없었고, 그 박 수가 셋이면 마디 첫 박 북도 어긋났다.
+            leadBeats = GestureRules.UsesChordIntro(style) ? LeadBeatsFor(first.SecondsPerBeat) : 0;
             CountInStart = now;
             NotesShowFrom = now + MoodMelodies.CountInBeats * first.SecondsPerBeat;
             ApproachSeconds = leadBeats * first.SecondsPerBeat;
@@ -313,7 +315,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>노트가 다가오는 시간을 맞출 박 수: 약 1.6초 이상이 되는 가장 작은 박 수(2~4박).
-        /// 4박을 넘기지 않는 이유: 준비 박 소리(4박 + 이 박)가 소리 예약 자리 8개 안에 들어가야 한다(AudioService.ScheduledVoices).</summary>
+        /// 4박을 넘기지 않는 이유: 시작이 너무 늦어지지 않게.</summary>
         public static int LeadBeatsFor(double secondsPerBeat)
         {
             int beats = (int)Math.Ceiling(MinApproachSeconds / secondsPerBeat);

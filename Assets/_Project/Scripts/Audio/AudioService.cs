@@ -16,7 +16,7 @@ namespace BrambleSong.Audio
     {
         private const int SfxVoices = 14;
         // 세기 박 4개 + 몸짓 울음(엇박·길게 하는 몸짓의 되울음)이 한꺼번에 예약돼도 앞 소리를 빼앗지 않게 넉넉히.
-        private const int ScheduledVoices = 12;
+        private const int ScheduledVoices = VoiceStealRules.ScheduledVoices;
         // 가락 토막 음은 한 토막에 최대 12음, 앞 토막 꼬리와 겹칠 수 있어 넉넉히 둔다.
         private const int PhraseVoices = 24;
         // 같은 효과음이 이 시간 안에 또 오면 무시한다. 여러 개가 겹쳐 갑자기 커지는 것을 막는다(소리 규칙).

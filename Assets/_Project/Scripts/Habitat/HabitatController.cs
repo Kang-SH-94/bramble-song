@@ -2558,6 +2558,7 @@ namespace BrambleSong
             // 목동 레벨이 라비 레벨보다 모자라면 경계가 더 빨리 오른다(TameLevelRules). 서식지 발소리 경계에는 넣지 않는다.
             var mods = Modifiers();
             mods.LevelGap = TameLevelRules.Gap(CalmSpec.Grade, ShepherdLevelRules.Level(save));
+            CalmVoice.PreloadBeats();
             Session = new CalmSession(CalmSpec, CalmNow + 0.1, save.Day, extra, mods, random, style, boosts);
             if (Boss != null) Session.ExtraGainScale = Boss.DuelGainScale; // 가시 갑옷이면 절반, 깨면 두 배
             PrepareCalmPhrases();
