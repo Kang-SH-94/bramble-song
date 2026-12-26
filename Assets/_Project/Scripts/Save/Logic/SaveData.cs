@@ -346,7 +346,7 @@ namespace BrambleSong.Logic
         public List<int> BandFavorites = new List<int>();
         /// <summary>처음부터 하트를 켜 준 곡(BandSongId 숫자, StarterHearts). 끈 하트를 다시 켜지 않게 적어 둔다. 덧붙임 칸.</summary>
         public List<int> BandHeartsGiven = new List<int>();
-        /// <summary>들어 본 공연 곡과 언어 버전(BandSongId 숫자, NewSongRules). 열렸는데 여기 없으면 "새 곡". 덧붙임 칸.</summary>
+        /// <summary>들어 본 공연 곡과 언어 버전(BandSongId 숫자, NewSongRules). 열렸는데 여기 없으면 NEW. 덧붙임 칸.</summary>
         public List<int> SongsHeard = new List<int>();
         /// <summary>SongsHeard를 쓰기 시작했는지. 옛 저장은 그때 열려 있던 곡을 모두 들은 것으로 적고 켠다.</summary>
         public bool SongsHeardReady;

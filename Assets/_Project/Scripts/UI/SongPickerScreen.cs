@@ -43,9 +43,9 @@ namespace BrambleSong.UI
         private readonly int[] rankIndex = new int[BandSongBook.Order.Length];
         private readonly bool[] isNew = new bool[BandSongBook.Order.Length];
         private readonly string[] languageBadges = new string[BandSongBook.Order.Length]; // 언어 버전이 여럿인 곡만 "언어 4가지"
-        private readonly List<SongGroup> groups = new List<SongGroup>(); // 탭 차례대로의 묶음("새 곡"은 있을 때만)
+        private readonly List<SongGroup> groups = new List<SongGroup>(); // 탭 차례대로의 묶음(NEW는 있을 때만)
         private readonly List<bool> versionNew = new List<bool>();
-        private string newLabel, newShort, versionTitle;
+        private string newLabel, versionTitle;
         private readonly string[] pictures = new string[BandSongBook.Order.Length];
         private readonly List<BandSongId> versions = new List<BandSongId>();
         private readonly List<string> versionLabels = new List<string>();
@@ -90,7 +90,6 @@ namespace BrambleSong.UI
             previewOff = Loc.Get("band.preview");
             previewOn = Loc.Get("band.preview.stop");
             newLabel = Loc.Get("find.new");
-            newShort = Loc.Get("find.new_short");
             BuildTabs();
             for (int i = 0; i < diffNames.Length; i++) diffNames[i] = StagePanel.DifficultyName((BandDifficulty)i);
             for (int i = 0; i < names.Length; i++)
@@ -113,7 +112,7 @@ namespace BrambleSong.UI
             base.Refresh();
         }
 
-        /// <summary>묶음 탭. "새 곡"은 새 곡이 있을 때만 둘째 자리에 개수와 함께 낀다. 창을 연 동안에는 들어도 탭을 없애지 않는다(누르던 자리가 밀리지 않게).</summary>
+        /// <summary>묶음 탭. NEW는 새 곡이 있을 때만 둘째 자리에 개수와 함께 낀다. 창을 연 동안에는 들어도 탭을 없애지 않는다(누르던 자리가 밀리지 않게).</summary>
         private void BuildTabs()
         {
             int news = NewSongRules.Count(setup.Save);
@@ -308,9 +307,13 @@ namespace BrambleSong.UI
             for (int i = 0; i < versions.Count; i++)
             {
                 var vr = new UiRect(x + i % 2 * (w / 2 + 2), y + GladeGui.HeadH + 4 + i / 2 * 25, w / 2 - 2, 22);
-                ZoneButton(vr, versionLabels[i],
+                // 아직 안 들어 본 언어는 오른쪽에 NEW. 언어 이름은 그만큼 왼쪽 칸에 써서 겹치지 않게 한다.
+                int newW = versionNew[i] ? TextWidth(newLabel) + 4 : 0;
+                ZoneButton(vr, newW > 0 ? "" : versionLabels[i],
                     !BandSongVersions.IsOpen(setup.Save, versions[i]) ? StageGui.Look.Locked : versions[i] == version ? StageGui.Look.Selected : StageGui.Look.Normal, ZoneVersion, i);
-                if (versionNew[i]) GladeGui.NewTag(vr.Right - TextWidth(newShort) - 15, vr.Y + 3, newShort, TextWidth(newShort) - 2); // 아직 안 들어 본 언어
+                if (newW == 0) continue;
+                Line(new UiRect(vr.X + 5, vr.Y, vr.W - newW - 14, vr.H), versionLabels[i], UiSkin.Text);
+                GladeGui.NewTag(vr.Right - newW - 5, vr.Y + 3, newLabel, newW - 12);
             }
             y += versionH;
             GladeGui.Head(x, y, w, bestTitle);

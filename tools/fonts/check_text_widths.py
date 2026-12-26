@@ -42,7 +42,7 @@ RULES = [
     ("find.labi.does", 290), ("find.labi.earn", 290), ("find.labi.stage", 290), ("find.labi.on_stage", 290),
     # 찾기 창(UI/FinderScreen.cs, 배치 UI/Logic/FinderLayout.cs): 오른쪽 칸 252 - 여백 16 = 236, 순서 단추 128, 아래 단추 260.
     # 찾기 칸은 가장 좁은 화면 960에서 408 - 아이콘·지우기 46. 카드는 네 열(곡) 약 155, 다섯 열(라비) 약 122.
-    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100),
+    ("find.song.title", 230), ("find.labi.title", 230), ("find.*.hint", 360), ("find.order.", 112), ("find.tab.", 100), ("find.languages.title", 224), ("find.languages", 90), ("find.new", 40), ("band.new_songs", 60),
     ("find.none", 600), ("find.key.", 130), ("find.clear", 130), ("find.mood.", 60), ("find.speed.", 80), ("find.length", 82),
     ("find.best", 236), ("find.labi.seat", 100), ("find.labi.", 220), ("find.sing.", 220), ("find.song.pick", 220),
     ("lang.name", 120),

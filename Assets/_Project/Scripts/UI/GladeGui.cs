@@ -163,7 +163,7 @@ namespace BrambleSong.UI
             if (!UiParts.Draw(on ? UiPart.NoteOn : UiPart.Note, sr, MenuDraw.Scale, 0.6f)) StageGui.Card(sr, on ? UiSkin.Selected : UiSkin.NoteFill, UiSkin.Line);
         }
 
-        /// <summary>"새 곡" 주홍 표. textW = 글 너비.</summary>
+        /// <summary>NEW 주홍 표. textW = 글 너비.</summary>
         public static void NewTag(int x, int y, string label, int textW)
         {
             var r = new UiRect(x, y, textW + 12, 16);

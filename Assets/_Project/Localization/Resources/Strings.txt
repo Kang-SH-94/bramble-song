@@ -1279,11 +1279,10 @@ find.song.title	곡 고르기	Pick a song	曲を選ぶ	选择曲目
 find.song.hint	곡 이름이나 분위기를 써 보세요	Type a name or mood	曲名や雰囲気を入力	输入曲名或氛围
 find.song.pick	이 곡으로 정하기	Choose this song	この曲に決める	选定这首
 find.tab.all	전체	All	すべて	全部
-find.new	새 곡	New	新曲	新歌
-find.new_short	새	N	新	新
+find.new	NEW	NEW	NEW	NEW
 find.languages	언어 {0}가지	{0} languages	{0}言語	{0}种语言
 find.languages.title	노래 언어 {0}가지	Sung in {0} languages	歌の言語 {0}種類	{0}种演唱语言
-band.new_songs	새 곡 {0}개	{0} new	新曲 {0}曲	新歌 {0}首
+band.new_songs	NEW {0}	NEW {0}	NEW {0}	NEW {0}
 find.tab.favorite	좋아하는 곡	Favorites	お気に入り	收藏
 find.tab.favorite_labi	좋아하는 라비	Favorites	お気に入り	收藏
 find.tab.recent	최근 곡	Recent	最近	最近

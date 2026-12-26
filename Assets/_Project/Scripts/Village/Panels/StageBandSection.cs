@@ -77,7 +77,7 @@ namespace BrambleSong.Village
 
             changeSong = VillageText.Get("band.change", "곡 바꾸기");
             int news = NewSongRules.Count(save);
-            newSongs = news > 0 ? VillageText.Format("band.new_songs", "새 곡 {0}개", news) : null;
+            newSongs = news > 0 ? VillageText.Format("band.new_songs", "NEW {0}", news) : null;
             songName = StagePanel.SongName(song);
             songTags = SongPickerScreen.TagsOf(song);
             songPicture = SongPickerScreen.PictureOf(song);
@@ -296,10 +296,10 @@ namespace BrambleSong.Village
             UiSkin.Fill(pic, UiSkin.RoleLock); // 그림을 읽어 오는 한두 프레임 동안의 바탕
             if (Event.current.type == EventType.Repaint) PictureCache.DrawCover(pic, PictureCache.Get(songPicture), Color.white);
             float tx = pic.xMax + 8 * s, right = c.xMax - 8 * s, bw = 108 * s;
-            float tagW = newSongs != null ? 62 * s : 0;
+            float tagW = newSongs != null ? 66 * s : 0;
             if (newSongs != null)
             {
-                // 새로 열린 곡이 있으면 "곡 바꾸기" 바로 옆에 알린다(없으면 이 자리는 곡 이름이 쓴다).
+                // 새로 열린 곡이 있으면 "NEW 2"를 "곡 바꾸기" 바로 옆에 알린다(없으면 이 자리는 곡 이름이 쓴다).
                 var tag = new Rect(right - bw - 4 * s - tagW, pic.y + s, tagW, 17 * s);
                 UiSkin.Fill(tag, UiSkin.RoleGo);
                 VillageGui.Label(tag, newSongs, VillageGui.BodySize, TextAnchor.MiddleCenter, false, Color.white);
