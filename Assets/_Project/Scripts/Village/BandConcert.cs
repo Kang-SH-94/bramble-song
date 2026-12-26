@@ -318,7 +318,7 @@ namespace BrambleSong.Village
             if (owned.Length < arranged.Count) owned = new bool[arranged.Count];
             for (int i = 0; i < owned.Length; i++) owned[i] = false;
             foreach (var n in chart) owned[n.Source] = true;
-            Session = new BandPlaySession(chart, stepSec) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
+            Session = new BandPlaySession(chart, stepSec, difficulty) { SuddenDeath = BandModifiers.Has(modifiers, BandModifier.SuddenDeath) };
             holdRoll.Reset();
             for (int i = 0; i < ringHandle.Length; i++) ringHandle[i] = -1;
             hitKeys.Clear();
@@ -799,7 +799,7 @@ namespace BrambleSong.Village
             StartTime = start.Seconds;
             CountBeatSeconds = start.BeatSeconds;
             soundFrom = start.SoundFrom;
-            pressFrom = open - BandPlaySession.GoodWindow;
+            pressFrom = open - Session.GoodSeconds;
             // 이미 판정이 끝난 노트의 음은 다시 들려주는 동안 반주가 대신 울린다(조합식 곡. 완성곡은 노래에 들어 있다).
             for (int i = 0; i < Session.Notes.Count; i++)
                 if (Session.IsDone(i)) owned[Session.Notes[i].Source] = false;

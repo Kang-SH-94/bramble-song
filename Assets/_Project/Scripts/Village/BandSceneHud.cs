@@ -558,7 +558,7 @@ namespace BrambleSong.Village
             if (!BandModifiers.Has(c.Modifiers, BandModifier.Blind))
                 for (int i = last; i >= 0 && drawn < BandChartLimits.MaxDrawnNotes; i--)
                 {
-                    if (ses.TimeOf(notes[i]) < now - BandPlaySession.GoodWindow - LateNoteRules.PassSeconds - 0.1) break;
+                    if (ses.TimeOf(notes[i]) < now - ses.GoodSeconds - LateNoteRules.PassSeconds - 0.1) break;
                     float p, alpha;
                     if (double.IsNaN(ses.MissedAt(i)) || !LateNoteRules.Passing(now - ses.MissedAt(i), approach, out p, out alpha)) continue;
                     DrawNote(c, notes[i].Lane, p, MissedTint, alpha * 0.8f);
