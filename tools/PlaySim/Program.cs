@@ -19,6 +19,7 @@ static class Program
                 case "--ranchwork": ranchWork = true; if (i + 1 < args.Length && (args[i + 1] == "real" || args[i + 1] == "model")) { Report.RealRanch = args[i + 1] == "real"; i++; } break;
                 case "--no-ranchwork": ranchWork = false; break;
                 case "--no-news": Report.UseNews = false; break;
+                case "--no-meeting": Report.UseMeeting = false; break;
                 case "--skip-tutorial": tutorial = false; break;
                 case "--daily": daily = true; break;
                 case "--out": outPath = args[++i]; break;

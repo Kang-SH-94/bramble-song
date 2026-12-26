@@ -11,6 +11,8 @@ static class Report
     public static bool HarpAtWorkshop1, ReleaseWhenFull;
     public static double HarpPathCoinScale = 1;
     public static bool UseNews = true;
+    /// <summary>못 만나는 일 줄이기(MeetingRules). --no-meeting으로 끄고 전후를 견준다.</summary>
+    public static bool UseMeeting = true;
     public static bool RealRanch = true; // 기본은 진짜 목장 일 규칙(부품 값이 게임에 들어가 목장 일 없이는 건물이 막힌다)
     public static void Run(StringBuilder sb, int days, int runs, int weight, bool ranchWork, bool tutorial, bool daily)
     {
@@ -89,6 +91,13 @@ static class Report
         var top7 = sims.Select(s => RepeatsUntil(s, 7)).ToList();
         sb.AppendLine("- 7일까지 한 종을 가장 많이 잡은 수: 중앙 " + Med(top7) + "번 (친구 테스트 9번)");
         sb.AppendLine("- 구역 방문 " + visits + "번 중 숨은 라비 없음 " + Pct(empty, visits) + ", 이미 친구인 종만 숨음 " + Pct(knownOnly, visits));
+        foreach (int n in new[] { 7, days }.Where(d => d <= days).Distinct())
+        {
+            var part = sims.SelectMany(s => s.Days.Take(n)).ToList();
+            int zones = part.Sum(d => d.ZoneVisits), met = part.Sum(d => d.Attempts);
+            sb.AppendLine("- " + n + "일까지 라비를 못 만난 구역 " + Pct(zones - met, zones) + ", 하루 종일 못 만난 날 " + Pct(part.Count(d => d.ZoneVisits > 0 && d.Attempts == 0), part.Count(d => d.ZoneVisits > 0)));
+        }
+        sb.AppendLine("- 새 서식지에서 첫 라비를 만나기까지 들어간 구역: 평균 " + (sims.Sum(s => s.Days.Sum(d => d.FirstVisits)) / Math.Max(1.0, sims.Sum(s => s.Days.Sum(d => d.FirstMet)))).ToString("0.0") + "곳");
         // 부르기: 악기가 없어 못 부른 방문이 초반에 몰리면 덤불을 찾아도 할 일이 없다.
         foreach (int n in new[] { 3, 7, days }.Where(d => d <= days).Distinct())
         {

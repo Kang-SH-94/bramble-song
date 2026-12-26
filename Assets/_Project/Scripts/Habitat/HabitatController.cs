@@ -320,6 +320,17 @@ namespace BrambleSong
             // 아직 라비를 못 길들였으면 입구 가까이에 달랠 수 있는 라비를 꼭 하나 숨긴다(튜토리얼에서 배운 달래기를 바로 해 보게).
             FirstLabiRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments);
             if (!InStarGrove) FirstLabiRules.KeepCallable(Plan, Habitat, ctx, save.OwnedInstruments);
+            // 빈손으로 돌아오는 일이 드물게: 빈 시간대 채우기, 새 서식지 첫 만남, 못 만난 다음 구역(MeetingRules).
+            // 첫 라비를 만나기 전에는 위 FirstLabiRules가 이미 도와준다.
+            meetHelp = MeetingHelp.None;
+            if (!InStarGrove && Habitat.Map != null)
+            {
+                int misses = MeetingRules.Enter(save);
+                if (!FirstLabiRules.Applies(ctx, Habitat))
+                    meetHelp = MeetingRules.Apply(Plan, Habitat, ctx, save.OwnedInstruments, MeetingRules.IsNewcomer(save, habitatId), misses, ZoneRules.ArrivalCell(Habitat, arrival));
+                PlayJournal.Write("숨은라비", Habitat.Id + " " + (Habitat.Zone + 1) + "구역 " + Time + " " + Weather + ": "
+                    + (Plan.TargetId ?? "없음") + " (" + Plan.TargetSpot.X + "," + Plan.TargetSpot.Y + ") 헛걸음 " + misses + " 도움 " + meetHelp);
+            }
             // 흔적 덤불 곁에서 쉬고 다시 열린 구역: 그 덤불에 그 라비를 숨긴다(지금 나올 수 있을 때만).
             string restSpecies;
             int restSpot = HabitatZoneTravel.TakeRest(out restSpecies);
@@ -438,6 +449,9 @@ namespace BrambleSong
             if (Plan.TargetId == null) Say(Hud.Text("habitat.no_target", "지금은 나올 라비가 없는 것 같아요. 흔적을 살펴 단서를 모아 보세요."));
             else if (CallRules.Enabled) Say(Hud.Format("habitat.has_target_call", "어딘가 덤불이 흔들려요. 가까이 가서 악기를 꺼내([{0}]) 불러 보세요.", PlayInput.KeyName("Instrument")));
             else Say(Hud.Format("habitat.has_target_play", "어딘가 덤불이 흔들려요. 살금살금 다가가 악기를 꺼내([{0}]) 가락을 들려주세요.", PlayInput.KeyName("Instrument")));
+            // 도와준 까닭을 알린다. 아직 못 만난 라비일 수 있어 이름은 적지 않는다.
+            if ((meetHelp & MeetingHelp.Newcomer) != 0) TrailNote(Hud.Text("habitat.meet.newcomer", "처음 온 손님이 궁금한 라비가 가까이 와 있어요!"));
+            else if ((meetHelp & MeetingHelp.Filled) != 0) TrailNote(Hud.Text("habitat.meet.filled", "늘 나오는 때가 아닌데 라비 한 마리가 나와 있어요."));
             // 상점 반딧불 등: 밤에 숨은 라비 덤불이 한동안 흔들려 자리를 보여 준다.
             if (GearShopRules.LampLit(save, time))
             {
@@ -2140,6 +2154,18 @@ namespace BrambleSong
             return best;
         }
 
+        // 이번 구역에서 라비를 만나게 도와준 것(MeetingRules).
+        private MeetingHelp meetHelp;
+
+        /// <summary>가리켜 줄 숨은 라비 덤불(도와준 구역에서만). 부르기 시작했거나 다 만났으면 null.</summary>
+        public BushSpot MarkedBush()
+        {
+            if ((meetHelp & MeetingHelp.Nearby) == 0 || Phase != HabitatPhase.Explore || (Call != null && Call.Active)) return null;
+            foreach (var b in Bushes)
+                if (b.TargetId == Plan.TargetId && b.Cell.X == Plan.TargetSpot.X && b.Cell.Y == Plan.TargetSpot.Y) return b.Done ? null : b;
+            return null;
+        }
+
         private void UpdateFootsteps(float dt)
         {
             var t = HiddenTarget();
@@ -2473,6 +2499,7 @@ namespace BrambleSong
         private void ShowRevealed()
         {
             if (ActiveBush == null || CalmSpec == null) return;
+            MeetingRules.Met(save);
             // 지도 정보 표 "만난 라비": 이 지역에서 나온 종을 적는다.
             if (Habitat.Map != null) ZoneMemoryRules.RecordMet(save, Habitat.Id, Habitat.Zone, CalmSpec.Id);
             if (revealed == null)
@@ -3630,11 +3657,12 @@ namespace BrambleSong
         private void UpdateBushVisuals()
         {
             bool clue = HasAbility(CompanionAbility.Clue);
+            var marked = MarkedBush(); // 가리켜 주는 덤불은 멀리서도 흔들려 보인다
             foreach (var b in Bushes)
             {
                 bool hidden = b.TargetId != null && !b.Done;
                 bool calming = Phase != HabitatPhase.Explore && ActiveBush == b;
-                bool rustle = (hidden && !calming && (clue || WindSong || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
+                bool rustle = (hidden && !calming && (clue || WindSong || b == marked || Vector2.Distance(Player.transform.position, b.Pos) < RustleRange)) || Elapsed < b.RustleUntil;
                 bool? called = Call != null ? Call.Rustles(b) : null; // 부르는 중이면 라비가 있는 덤불만 흔들린다
                 if (called.HasValue) rustle = called.Value;
                 var idle = SpotIdle(b.Kind);
@@ -3802,7 +3830,7 @@ namespace BrambleSong
         private float armedExitAt = -100f;
 
         /// <summary>
-        /// 시간대가 흐르는 구역 이동은 첫 E에 "한 번 더 E: 어디로 · 몇 시로"를, 마을 길은 "한 번 더 E: 나들이를 마치고 마을로"를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
+        /// 첫 E에 "한 번 더 누르면 어디로 가요"와 그 결과(시간이 흐름, 나들이가 끝남)를 머리 위에 띄우고, 정한 시간 안에 같은 길에서 다시 눌러야 간다.
         /// 왜: 출구 가까이 덤불이 있으면 살피려던 E가 구역 이동이 되어 시간대를 하나 잃었다(되돌릴 수 없는 일은 따로 확인, 작업 규칙).
         /// </summary>
         // "마을로 가기" 버튼·키의 두 번 누르기. 출구(E)와 따로 센다: 출구를 한 번 누른 뒤 이 키를 눌러도 바로 나가지 않게.
@@ -3823,7 +3851,33 @@ namespace BrambleSong
                 return;
             }
             AudioService.PlaySfx(SoundKeys.MapSelect);
-            Notify(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("GoHome")), NoticeTone.Plain);
+            armedExit = null; // 두 확인이 같이 걸려 있으면 보이는 안내와 다른 키로도 나가 버린다. 마지막에 누른 것만 남긴다.
+            SetConfirmText("GoHome", ClickAction.GoHome, Hud.Text("zone.confirm_home", "한 번 더 누르면 마을로 가요"), Hud.Text("zone.confirm_home_sub", "오늘 나들이가 끝나요"));
+        }
+
+        /// <summary>"한 번 더 누르면…" 안내: 키 그림 옆 한 줄과 그 아래 무슨 일이 생기는지 한 줄. 누를 때 한 번 만들고 그릴 때는 읽기만 한다.</summary>
+        public string ConfirmKey { get; private set; }
+        public ClickAction ConfirmClick { get; private set; }
+        public string ConfirmText { get; private set; }
+        public string ConfirmSub { get; private set; }
+
+        /// <summary>지금 한 번 더 누르면 나가는 때인지. 이 동안 머리 위 행동 안내 자리에 확인 안내를 대신 그린다(같은 키가 두 칸에 뜨지 않게).</summary>
+        public bool ConfirmShown
+        {
+            get
+            {
+                if (Phase != HabitatPhase.Explore || (Sound != null && Sound.Raised)) return false;
+                if (homeConfirm.IsArmed(0, Elapsed)) return true;
+                return ExitHere != null && ExitConfirmRules.IsConfirmed(ReferenceEquals(armedExit, ExitHere), armedExitAt, Elapsed);
+            }
+        }
+
+        private void SetConfirmText(string key, ClickAction click, string text, string sub)
+        {
+            ConfirmKey = key;
+            ConfirmClick = click;
+            ConfirmText = text;
+            ConfirmSub = sub;
         }
 
         private bool ConfirmExit(ZoneExit e)
@@ -3837,14 +3891,18 @@ namespace BrambleSong
             }
             armedExit = e;
             armedExitAt = Elapsed;
+            homeConfirm.Cancel();
             if (home)
             {
-                NotifyHere(Hud.Format("zone.confirm_home", "한 번 더 [{0}]: 나들이를 마치고 마을로 가요", PlayInput.KeyName("Interact")), NoticeTone.Plain);
+                // 앞 구역으로 가려던 길이 밤이라 마을로 이어질 때는 까닭도 같이 알린다.
+                SetConfirmText("Interact", ClickAction.Interact, Hud.Text("zone.confirm_home", "한 번 더 누르면 마을로 가요"),
+                    e.Kind == ZoneExitKind.Village ? Hud.Text("zone.confirm_home_sub", "오늘 나들이가 끝나요") : Hud.Text("zone.confirm_home_night", "날이 저물어 나들이가 끝나요"));
                 return false;
             }
             string zoneName = Hud.Text("zone." + e.ToHabitat.ToString().ToLowerInvariant() + "." + e.ToZone + ".name", HintText.HabitatName(e.ToHabitat));
             string when = HintText.TimeName((TimeSlot)root.Day.NextSlot);
-            NotifyHere(Hud.Format("zone.confirm_travel", "한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요", PlayInput.KeyName("Interact"), zoneName, when), NoticeTone.Plain);
+            SetConfirmText("Interact", ClickAction.Interact, Hud.Format("zone.confirm_travel", "한 번 더 누르면 {0}(으)로 가요", zoneName),
+                Hud.Format("zone.confirm_travel_sub", "이동하면 {0}이 돼요", when));
             return false;
         }
 

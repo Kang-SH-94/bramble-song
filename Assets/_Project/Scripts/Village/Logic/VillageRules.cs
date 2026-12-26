@@ -117,6 +117,31 @@ namespace BrambleSong.Logic
             return "building." + b.ToString().ToLowerInvariant() + ".effect." + level;
         }
 
+        /// <summary>
+        /// 저장 상태에 맞춘 효과 설명 키. 공방은 그 레벨에 만드는 악기를 이미 가졌으면 악기 말을 뺀 글(….owned)을 쓴다.
+        /// 왜: 북을 가졌는데 "다음: 북을 만들 수 있어요"가 나왔다(12-25에 하프와 북의 공방 레벨을 바꾸기 전에 북을 만든 저장, 만든 뒤의 "지금" 줄도 같다).
+        /// </summary>
+        public static string EffectKey(BuildingId b, int level, SaveData save)
+        {
+            string key = EffectKey(b, level);
+            if (b != BuildingId.Workshop) return key;
+            bool any = false;
+            foreach (var i in CraftableInstruments)
+            {
+                if (BuildingRules.WorkshopLevelFor(i) != level) continue;
+                if (!save.OwnedInstruments.Contains(i)) return key;
+                any = true;
+            }
+            return any ? key + ".owned" : key;
+        }
+
+        /// <summary>만들 수 있는 악기를 모두 가졌는지(상점의 "악기는 공방에서 만들어요" 안내를 쉬게 할 때).</summary>
+        public static bool OwnsAllInstruments(SaveData save)
+        {
+            foreach (var i in CraftableInstruments) if (!save.OwnedInstruments.Contains(i)) return false;
+            return true;
+        }
+
         /// <summary>위 정보 줄의 날짜 아이콘 그림 키 (Art/Source/Shared/icons_hud.txt).</summary>
         public const string HudDayIconKey = "icon.hud.day";
         /// <summary>도감 아이콘 그림 키 (결과 창 "도감 단서" 카드).</summary>

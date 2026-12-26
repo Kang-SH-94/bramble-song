@@ -50,6 +50,9 @@ namespace BrambleSong.Village
                 case NextGoalKind.RanchFull:
                     body = Hud.Text("goal.ranch_full", "목장이 가득 찼어요. 목장 레벨을 올리거나 라비를 팔아 자리를 만들어요");
                     break;
+                case NextGoalKind.RanchFullMax:
+                    body = Hud.Text("goal.ranch_full_max", "목장이 가득 찼어요. 라비를 팔아 자리를 만들어요");
+                    break;
                 case NextGoalKind.UnlockHabitat:
                     body = Hud.Format("goal.unlock", "{0} 열기: {1}", HintText.HabitatName(g.Habitat), RegionMapPanel.CondText(g.Cond));
                     break;

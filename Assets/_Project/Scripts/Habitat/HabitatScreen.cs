@@ -119,6 +119,7 @@ namespace BrambleSong
             if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv, avoid);
             if (ctrl.Phase == HabitatPhase.Explore) DrawPlayFeedback(root, area, s);
             if (!covered) DrawDuet(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.Events != null) ctrl.Events.DrawHerd(ctrl, root, s, avoid);
             if (ctrl.Phase == HabitatPhase.Explore && ctrl.DuetGate == null) // 합주 중에는 부르기가 안 되니 부르기 안내도 쉰다
             {
                 if (ctrl.Call != null) callHud.DrawGuide(ctrl, root, area, s, avoid);
@@ -128,6 +129,7 @@ namespace BrambleSong
                 && ctrl.DuetGate == null) DrawNotices(root, area, s);
             // 얻은 것 알림("갈대 +2")은 말풍선(흔적·경고·키 안내) 다음에 그려 그 위로 비킨다: 흔적 말풍선 뒤에 가려 안 보였다(사용자 지적).
             if (ctrl.Phase == HabitatPhase.Explore) DrawGains(root, area, s);
+            if (!covered && ctrl.DuetGate == null) DrawMeetMarker(root, s);
             DrawMessages(area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawKeys(area, s);
             CalmHud.Draw(ctrl, area, s);
@@ -292,18 +294,23 @@ namespace BrambleSong
 
         private void DrawPrompt(GameRoot root, float s)
         {
-            var text = ctrl.InteractPrompt();
+            // 한 번 누른 뒤에는 "E ○○로 가기" 자리에 확인 안내(두 줄)를 대신 그린다. 따로 띄우면 같은 말이 두 칸에 나온다(사용자 지적).
+            bool confirm = ctrl.ConfirmShown;
+            var text = confirm ? ctrl.ConfirmText : ctrl.InteractPrompt();
             if (text == null) return;
             var p = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, 1.9f, 0));
             var foot = root.View.WorldToGui(ctrl.Player.transform.position + new Vector3(0, -0.3f, 0));
             var st = Hud.Style(11);
-            float w = Hud.TextWidth(text, st) + 40 * s; // 매 프레임 new GUIContent를 만들지 않는다
-            float bw = w + 4 * s, bh = 26 * s, tail = 3 * s, gap = 2 * s;
+            string key = PlayInput.KeyName(confirm ? ctrl.ConfirmKey : ctrl.PromptIsInstrument ? "Instrument" : "Interact");
+            float keyW = Mathf.Max(22 * s, Hud.TextWidth(key, Hud.Style(11, TextAnchor.MiddleCenter, true)) + 10 * s); // 긴 키 이름("Space")도 칸 안에
+            float textW = Hud.TextWidth(text, st);
+            if (confirm) textW = Mathf.Max(textW, Hud.TextWidth(ctrl.ConfirmSub, st));
+            float bw = 5 * s + keyW + 5 * s + textW + 12 * s, bh = (confirm ? 44 : 26) * s, tail = 3 * s, gap = 2 * s; // 매 프레임 new GUIContent를 만들지 않는다
             // 화면 끝에 붙으면 말풍선을 안쪽으로 밀고, 위로 넘치면 발 아래로 옮긴다(위쪽 출구에서 키 글자가 잘린 버그).
             var area = root.View.ScreenRect;
-            var spot = PromptPlacement.Place(p.x + 2 * s, p.y - 16 * s, foot.y + tail + 2 * s, bw, bh,
+            var spot = PromptPlacement.Place(p.x + 2 * s, p.y + 10 * s - bh, foot.y + tail + 2 * s, bw, bh,
                 area.x + 4 * s, area.y + 4 * s, area.xMax - 4 * s, area.yMax - 34 * s);
-            if (ctrl.PromptTargetPos.HasValue && !spot.Below)
+            if (!confirm && ctrl.PromptTargetPos.HasValue && !spot.Below)
             {
                 // 연주할 대상이 머리 바로 위쪽에 있으면 말풍선이 그것을 가려 빈자리처럼 보였다(사용자 지적). 발 아래로 옮긴다.
                 var target = root.View.WorldToGui((Vector3)ctrl.PromptTargetPos.Value + new Vector3(0, 0.4f, 0));
@@ -330,8 +337,9 @@ namespace BrambleSong
                 float ty = spot.Below ? r.y - (i + 1) * s : r.yMax + i * s;
                 UiSkin.Fill(new Rect(tx - (3 - i) * s, ty, (6 - 2 * i) * s, s), i == 2 ? UiSkin.Outline : UiSkin.Wood);
             }
-            if (ctrl.PromptIsInstrument) Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Instrument"), text, ClickAction.Instrument);
-            else Hud.KeyCap(r.x + 5 * s, r.y + 3 * s, PlayInput.KeyName("Interact"), text, ClickAction.Interact);
+            var click = confirm ? ctrl.ConfirmClick : ctrl.PromptIsInstrument ? ClickAction.Instrument : ClickAction.Interact;
+            Hud.KeyCap(r.x + 5 * s, r.y + (confirm ? 4 : 3) * s, key, text, click);
+            if (confirm) UiSkin.Label(new Rect(r.x + 10 * s + keyW, r.y + 24 * s, textW + 4 * s, 16 * s), ctrl.ConfirmSub, st, UiSkin.Dim);
         }
 
         /// <summary>알림을 띄운 물건 그림의 높이로 치는 값(타일). 말풍선이 아래로 비킬 때 이만큼 더 내려 물건을 가리지 않는다.</summary>
@@ -678,6 +686,19 @@ namespace BrambleSong
         /// "무거운 바위예요" 같은 중요한 알림을 못 봤다(사용자 지적). 화면 끝이면 안쪽으로 밀고, 위로 넘치면 물건 아래로 옮긴다.
         /// 글 높이는 Hud.TextHeight(그릴 때와 같은 줄 나눔, 결과 기억)로 재서 매 프레임 새 글을 만들지 않는다.
         /// </summary>
+        /// <summary>
+        /// 도와준 구역(MeetingRules)에서 숨은 라비 덤불 쪽을 가리킨다. 가까이 가면(덤불이 흔들려 보이는 거리) 사라져 그 위 안내를 가리지 않는다.
+        /// 왜: "어딘가 덤불이 흔들려요"만으로는 입구에서 40칸 떨어진 덤불을 못 찾고 지나쳤다(사용자 지적 12-26).
+        /// </summary>
+        private void DrawMeetMarker(GameRoot root, float s)
+        {
+            var b = ctrl.MarkedBush();
+            if (b == null) return;
+            Vector2 p = ctrl.Player.transform.position;
+            if (Vector2.Distance(p, b.Pos) < HabitatController.RustleRange) return;
+            WayMarker.Draw(root.View, s, HabitatController.TopOf(b.Renderer, b.Pos, 1.4f), b.Pos, p, Hud.Text("habitat.meet.mark", "라비 기척"), 4 * s);
+        }
+
         private void DrawNotices(GameRoot root, Rect area, float s)
         {
             // 목동 몸도 비킬 칸으로 적는다: 아래쪽 물건(흙더미) 알림이 목동을 통째로 덮었다(사용자 지적).
@@ -927,6 +948,7 @@ namespace BrambleSong
             var keyStyle = Hud.Style(11, TextAnchor.MiddleCenter, true);
             var kinds = GestureCalmHud.KindColors;
             bool fireflies = ctrl.Events != null && ctrl.Events.FireflyNear(feet);
+            bool herd = ctrl.Events != null && ctrl.Events.HerdListening(feet);
             for (int i = 0; i < count; i++)
             {
                 PlayKeyFanRules.KeyCenter(i, count, out var dx, out var dy);
@@ -938,10 +960,12 @@ namespace BrambleSong
                 bool justPlayed = ctrl.Sound.LastPhrase == kind && ctrl.Elapsed - ctrl.Sound.LastAt < 0.25f;
                 UiSkin.Fill(new Rect(r.x - s, r.y - s, r.width + 2 * s, r.height + 2 * s), justPlayed || hover ? UiSkin.Accent : UiSkin.Outline);
                 // 반딧불에게 이미 들려준 가락은 칸을 회색으로 가라앉혀, 색이 남은 키만 누르면 되게 한다.
-                bool heard = fireflies && ctrl.Events.FireflyHeard(kind);
+                // 무리도 같다: 이미 들려준 가락은 하트가 안 차니 가라앉히고, 좋아하는 가락을 찾았으면 그 키는 밝게 두고 금빛 표시를 단다.
+                bool herdFavorite = herd && ctrl.Events.HerdFavoriteFound(kind);
+                bool heard = fireflies && ctrl.Events.FireflyHeard(kind) || herd && !herdFavorite && ctrl.Events.HerdHeard(kind);
                 UiSkin.Fill(r, heard ? UiSkin.KeyShade : i < kinds.Length ? kinds[i] : UiSkin.NoteFill);
                 UiSkin.Fill(new Rect(r.x, r.yMax - 2 * s, r.width, 2 * s), UiSkin.KeyShade); // 키 판처럼 아래 두께
-                if (ctrl.BushFavoriteKnown && kind == ctrl.BushFavorite)
+                if (herdFavorite || !herd && ctrl.BushFavoriteKnown && kind == ctrl.BushFavorite)
                 {
                     // 오늘 덤불이 좋아하는 가락을 알아냈으면 그 키 위에 금빛 표시(사용자: 알아낸 가락은 표시해 달라).
                     float m = 5 * s;

@@ -139,7 +139,9 @@ building.ranch.effect.1	라비 {0}마리, 건초·꽃밭 구역	{0} Labi, hay an
 building.ranch.effect.2	라비 {0}마리, 물·그늘 구역 열림	{0} Labi, water and shade areas open	ラビ{0}匹、水辺・日かげエリアが開く	可养{0}只拉比，开放水边和树荫区
 building.ranch.effect.3	라비 {0}마리, 바위·등불 구역 열림	{0} Labi, rock and lantern areas open	ラビ{0}匹、岩・ランタンエリアが開く	可养{0}只拉比，开放岩石和灯火区
 building.workshop.effect.1	하프를 만들 수 있어요 · 나무 악기 소리	Craft the harp · wooden sound	ハープを作れます・木の楽器の音	可以制作竖琴 · 木制乐器音色
+building.workshop.effect.1.owned	나무 악기 소리	Wooden sound	木の楽器の音	木制乐器音色
 building.workshop.effect.2	북을 만들 수 있어요 · 전자 악기 소리 열림	Craft the drum · electric sound opens	太鼓を作れます・電子楽器の音が開く	可以制作鼓 · 开放电子乐器音色
+building.workshop.effect.2.owned	전자 악기 소리 열림	Electric sound opens	電子楽器の音が開く	开放电子乐器音色
 building.workshop.effect.3	신시사이저 소리 열림	Synthesizer sound opens	シンセサイザーの音が開く	开放合成器音色
 building.nursery.effect.1	같은 종 두 마리로 알을 얻어요	Pair two of the same kind to get an egg	同じ種類の2匹から卵がとれます	同种的两只可以得到蛋
 building.nursery.effect.2	루미가 나올 확률 +{0}%	Lumi chance +{0}%	ルミが出る確率 +{0}%	露米出现几率 +{0}%
@@ -413,6 +415,9 @@ habitat.tame_level_warn	목동 레벨이 라비보다 낮아 경계가 빨리 �
 habitat.gathered	{0} +{1}	{0} +{1}	{0} +{1}	{0} +{1}
 habitat.trace	{0}의 흔적: {1}	Traces of {0}: {1}	{0}の足あと：{1}	{0}的痕迹：{1}
 habitat.prompt.rest	{0}까지 쉬기	Rest until {0}	{0}まで休む	休息到{0}
+habitat.meet.newcomer	처음 온 손님이 궁금한 라비가 가까이 와 있어요!	A Labi curious about the newcomer is close by!	はじめてのお客さんが気になるラビが、近くに来ています！	有只对新客人好奇的拉比就在附近！
+habitat.meet.filled	늘 나오는 때가 아닌데 라비 한 마리가 나와 있어요.	It's not the usual time, but a Labi is out and about.	いつもの時間ではないのに、ラビが一匹出てきています。	虽然不是平常的时间，却有一只拉比出来了。
+habitat.meet.mark	라비 기척	A Labi	ラビの気配	拉比的动静
 habitat.rest.found	{0}까지 쉬었어요. {1}가 덤불에 숨어들었어요!	You rested until {0}. {1} slipped into the bush!	{0}まで休みました。{1}が茂みにもぐりこみました！	休息到了{0}。{1}钻进了草丛！
 habitat.rest.missed	{0}까지 쉬었지만 {1}는 오늘 나타나지 않았어요.	You rested until {0}, but {1} did not come today.	{0}まで休みましたが、{1}は今日は現れませんでした。	休息到了{0}，但{1}今天没有出现。
 map.region.trace	흔적	Trace	足あと	痕迹
@@ -1050,8 +1055,7 @@ event.stone.done	돌이 기쁘게 울려요! 돌 틈에서 무언가 굴러 나�
 event.stone.hud_listen	노래하는 돌: 잘 들어요	Singing stone: listen	歌う石：よく聴いて	唱歌的石头：仔细听
 event.stone.hud_echo	노래하는 돌: 따라 불러요	Singing stone: your turn	歌う石：まねして奏でよう	唱歌的石头：跟着演奏
 event.stone.hud_wrong	틀렸어요! 돌이 다시 불러 줘요	Wrong! The stone sings it again	違います！石がもう一度歌います	错了！石头再唱一遍
-event.herd.appear	{0} 무리가 지나가요. 살금살금 다가가 가락으로 꾀어요	A herd of {0} is passing. Sneak up and lure them with a tune.	{0}の群れが通ります。そっと近づいて調べで誘おう	一群{0}经过。悄悄靠近用旋律引诱
-event.herd.likes	무리가 이 가락을 좋아해요! 귀를 쫑긋 세워요.	The herd loves this phrase! Their ears perk up.	群れはこの調べが好き！耳をぴんと立てます。	兽群喜欢这段旋律！竖起了耳朵。
+event.herd.appear	{0} 무리가 지나가요. 살금살금 다가가 가락으로 하트 네 칸을 채워 봐요	A herd of {0} is passing. Sneak up and fill four hearts with your tunes	{0}の群れが通ります。そっと近づき、旋律でハートを四つ満たそう	一群{0}经过。悄悄靠近，用旋律填满四颗心
 event.herd.learned	{0} 무리가 가락에 흔들흔들! 좋아하는 소리: {1} (도감에 적음)	The {0} herd sways along! They like the {1} (noted in guide).	{0}の群れがゆらゆら！好きな音：{1}（図鑑に記録）	{0}群随旋律摇摆！喜欢的声音：{1}（已记入图鉴）
 event.herd.lured	무리가 다가와 가락에 맞춰 몸을 흔들어요. 떨어진 털 뭉치를 팔 수 있겠어요.	The herd comes close and sways to the tune. You can sell the fur they shed.	群れが近づき調べに合わせて体を揺らします。落ちた毛玉が売れそう。	兽群靠过来随旋律摇摆。掉下的毛团可以卖钱。
 event.herd.startled	발소리에 무리가 달아났어요. 다음엔 살금살금	Your footsteps scared the herd. Sneak next time.	足音で群れが逃げた。次はそっと	脚步声吓跑了兽群。下次悄悄靠近
@@ -1479,8 +1483,9 @@ play.stone_step	노래하는 돌 {0}/{1}	Singing stone {0}/{1}	歌う石 {0}/{1}
 play.stone_ok	노래하는 돌: 성공!	Singing stone: success!	歌う石：成功！	歌唱之石：成功！
 play.firefly_left	반딧불 {0}/{1} · 남은 키 {2}	Fireflies {0}/{1} · Keys left {2}	ホタル {0}/{1} · 残りのキー {2}	萤火虫 {0}/{1} · 剩余按键 {2}
 play.firefly_ok	반딧불 합창: 성공!	Firefly choir: success!	ホタルの合唱：成功！	萤火虫合唱：成功！
-play.herd_fav	무리: 좋아하는 가락이에요!	Herd: their favorite tune!	群れ：好きな節だ！	兽群：喜欢的旋律！
-play.herd	무리: 귀를 기울여요	Herd: they're listening	群れ：耳を傾けている	兽群：在倾听
+play.herd_fav	무리가 좋아하는 가락이에요! 하트 {0}/{1}	The herd loves this tune! Hearts {0}/{1}	群れの好きな旋律！ハート {0}/{1}	兽群喜欢这段旋律！爱心 {0}/{1}
+play.herd	무리가 귀를 기울여요. 하트 {0}/{1}	The herd is listening. Hearts {0}/{1}	群れが耳を傾けている。ハート {0}/{1}	兽群在倾听。爱心 {0}/{1}
+play.herd_again	이미 들려준 가락이에요. 다른 키를 눌러 봐요	They already heard that. Try another key	もう聞かせた旋律です。別のキーを押そう	这段已经听过了。试试别的键
 play.herd_ok	무리: 성공, 가까이 왔어요!	Herd: success, they came close!	群れ：成功、近くに来た！	兽群：成功，靠近了！
 play.lost_wrong	길 잃은 라비: 우는 가락과 달라요	Lost Labi: not the tune it cried	迷子のラビ：鳴いた節と違う	迷路的拉比：和它的叫声旋律不同
 play.lost_ok	길 잃은 라비: 성공, 따라와요!	Lost Labi: success, it follows you!	迷子のラビ：成功、ついてくる！	迷路的拉比：成功，跟上来了！
@@ -1657,7 +1662,7 @@ map.region.song.none	없음	None	なし	无
 map.region.conditions	여는 조건	To open	解放条件	开放条件
 map.region.go	바로 가기	Travel	すぐ行く	立即前往
 map.region.home	마을	Village	村	村庄
-map.region.home_confirm	한 번 더 누르면 나들이를 마치고 마을로 가요	Press again to end the trip and go home	もう一度押すとおでかけを終えて村に帰ります	再按一次就结束外出回村
+map.region.home_confirm	한 번 더 누르면 마을로 가요	Press again to go to the village	もう一度押すと村へ行きます	再按一次就回村子
 map.region.home_title	마을로 가기	Go to the village	村へ行く	去村子
 map.region.home_sub	오늘 나들이를 마치고 마을로 가요	End today's outing and head home	今日のおでかけを終えて村へ	结束今天的外出回村庄
 map.region.home_go	돌아가기	Return	帰る	返回
@@ -2063,16 +2068,20 @@ help.name.ranch_zones	목장 구역	Ranch zones	牧場の区域	牧场区域
 help.name.boss	우두머리	Trail boss	ボス	首领
 help.name.boss_concert	우두머리 공연	Boss concert	ボスとの演奏	首领演奏
 pause.leave_confirm	저장하지 않은 진행은 사라져요. 정말 나갈까요?	Unsaved progress will be lost. Leave anyway?	保存していない進行は消えます。本当に出ますか？	未保存的进度将丢失。确定要离开吗？
-tutorial.once.herd.p2	@Play 가락을 불어 꾀어요\n좋아하는 가락이면 더 잘 따라와요.\n@- 꾀면 선물을 줘요\n재료를 받고, 가끔 한 마리가 남아 덤불에 숨어요. 무리는 길들일 수 없어요.	@Play Play melodies to lure them\nThey follow better if you play a melody they like.\n@- Lured herds leave gifts\nYou get materials, and sometimes one stays behind and hides in a bush. Herds can't be tamed.	@Play 旋律を吹いて誘う\n好きな旋律だともっとついてきます。\n@- 誘うと贈り物をくれる\n材料がもらえて、ときどき一匹が残って茂みに隠れます。群れはテイミングできません。	@Play 吹奏旋律引诱\n是喜欢的旋律会跟得更紧。\n@- 引诱后会送礼物\n能得到材料，偶尔会有一只留下躲进灌木。群体不能驯服。
+tutorial.once.herd.p2	@Play 네 가락을 하나씩 들려줘요\n무리 머리 위 하트가 차요. 좋아하는 가락이면 두 칸씩 차요.\n@- 하트가 다 차면 가까이 와요\n좋아하는 악기를 도감에 적거나 멜을 얻어요. 가끔 한 마리가 남아 덤불에 숨어요.	@Play Play the four tunes one by one\nHearts fill above the herd. A tune they like fills two at once.\n@- Full hearts bring them close\nYou note their favorite instrument in the guide or earn Mel. Sometimes one stays and hides in a bush.	@Play 四つの旋律を一つずつ聞かせる\n群れの上のハートが満ちます。好きな旋律なら二つずつ満ちます。\n@- ハートが満ちると近づいてくる\n好きな楽器を図鑑に書くか、メルがもらえます。ときどき一匹が残って茂みに隠れます。	@Play 逐一吹奏四段旋律\n兽群头上的爱心会填满。喜欢的旋律一次填两颗。\n@- 爱心填满后会靠近\n会把喜欢的乐器记入图鉴，或得到梅尔。偶尔会有一只留下躲进灌木。
 tutorial.once.song.p2	@Play 세 토막을 순서대로 불어요\n악기를 꺼내 악보 곡의 토막을 차례로 불면 효과가 생겨요.\n@- 한 구역에 한 번\n같은 곡은 한 구역에서 한 번만 돼요. 다른 구역에 가면 다시 돼요.\n@- 어디서 불까요\n덮인 샛길 곁에서 불면 길이 열리고, 확성기 곁에서 불면 구역 전체에 퍼져요.	@Play Play the three phrases in order\nTake out your instrument and play the song's phrases in order for its effect.\n@- Once per area\nEach song works once per area. Go to another area to use it again.\n@- Where to play\nNext to an overgrown path it opens the way; next to a loudspeaker it spreads over the whole area.	@Play 三つの節を順に吹く\n楽器を出して曲の節を順に吹くと効果が出ます。\n@- 一つの区域で一回\n同じ曲は一つの区域で一回だけ。別の区域に行けばまた使えます。\n@- どこで吹く？\nふさがれた脇道のそばで吹くと道が開き、拡声器のそばだと区域全体に広がります。	@Play 按顺序吹三段\n拿出乐器按顺序吹出曲子的各段，就会产生效果。\n@- 每个区域一次\n同一首曲子在一个区域只能用一次。去别的区域可以再用。\n@- 在哪里吹\n在被挡住的小路旁吹会打开道路，在扩音器旁吹会传遍整个区域。
 tutorial.once.companion.p2	@Party 동료 정보 보기\n서식지에서 동료의 체력과 능력을 봐요.\n@- 다음 라비부터는 골라요\n친해질 때마다 목장으로 보낼지 동료로 데려갈지 물어봐요.\n@- 동료 바꾸기\n마을 목장에서 언제든 바꿔요. 동료 칸은 목동 레벨이 오르면 늘어나요.	@Party Companion info\nCheck your companions' health and abilities in the wild.\n@- From now on, you choose\nEach time you befriend a Labi, you choose: send it to the ranch or take it along.\n@- Changing companions\nSwap anytime at the village ranch. You get more companion slots as your shepherd level rises.	@Party 仲間の情報を見る\n生息地で仲間の体力と能力を見られます。\n@- 次のラビからは選ぶ\n仲良くなるたびに、牧場へ送るか仲間として連れて行くかを聞きます。\n@- 仲間を替える\n村の牧場でいつでも替えられます。仲間の枠は羊飼いレベルが上がると増えます。	@Party 查看同伴信息\n在栖息地查看同伴的体力和能力。\n@- 之后的拉比由你选择\n每次交到朋友，都会问你送去牧场还是带作同伴。\n@- 更换同伴\n随时在村庄牧场更换。牧人等级提高后同伴栏位会增加。
 tutorial.once.b_workshop.p2	@- 악보 탭: 악보 곡 만들기\n서식지에서 들은 가락을 악보로 만들어요. 서식지와 무대 공연에서 연주해요.\n@- 건물 탭\n재료로 공방 레벨을 올려요. 새 악기와 소리가 열려요.	@- Scores tab: write songs\nTurn melodies you heard in the wild into scores. Play them in the wild and on stage.\n@- Building tab\nUpgrade the workshop with materials to unlock new instruments and sounds.	@- 楽譜タブ：曲を作る\n生息地で聞いた旋律を楽譜にします。生息地とステージ公演で演奏できます。\n@- 建物タブ\n材料で工房のレベルを上げると、新しい楽器と音が開きます。	@- 乐谱页：制作曲子\n把在栖息地听到的旋律做成乐谱，可在栖息地和舞台演出时演奏。\n@- 建筑页\n用材料升级工坊，解锁新乐器和音色。
 tutorial.once.b_ranch.p2	@- 자라기\n저녁 연주를 들려주거나 함께 다녀오면 경험치 막대가 차요. 다 차면 레벨이 올라 체력과 힘·빠르기가 좋아져요.\n@- 밤마다 재료\n동료도 목장 라비도 아침마다 종류에 맞는 재료를 가져와요. 등급이 높은 라비는 목장에서만 나는 재료도 만들어요.\n@- 목장이 가득 차면\n팔기로 보내거나 목장 레벨을 올려 자리를 늘려요.	@- Growing\nPlay an evening song or go on trips together to fill the EXP bar. When it fills, the Labi levels up and gets stronger or faster.\n@- Materials every night\nCompanions and ranch Labi all bring materials that suit them each morning. Higher-grade Labi also make ranch-only materials.\n@- When the ranch is full\nSell a Labi or upgrade the ranch for more room.	@- 育つ\n夕べの演奏を聴かせたり一緒に出かけると、経験値がたまります。いっぱいになるとレベルが上がり、体力と力・素早さが伸びます。\n@- 毎晩材料を作る\n仲間も牧場のラビも、毎朝種類に合った材料を持ってきます。等級の高いラビは牧場でしか取れない材料も作ります。\n@- 牧場がいっぱいなら\n売って送り出すか、牧場のレベルを上げて場所を増やします。	@- 成长\n傍晚演奏给它听，或一起外出，经验条就会增加。满了就会升级，体力和力量、速度会提高。\n@- 每晚产出材料\n同伴和牧场的拉比每天早上都会带来符合种类的材料，高等级拉比还会做牧场专属材料。\n@- 牧场满了的话\n卖掉送走，或升级牧场增加位置。
 tutorial.once.b_stage.p2	@- 보상은 하루 한 번\n기록 도전은 몇 번이고 할 수 있어요.\n@- 무대 레벨\n재료로 레벨을 올리면 무대 자리가 늘어요.	@- Rewards once a day\nYou can chase records as often as you like.\n@- Stage level\nUpgrade with materials for more spots on stage.	@- 報酬は一日一回\n記録への挑戦は何度でもできます。\n@- ステージのレベル\n材料でレベルを上げるとステージの席が増えます。	@- 奖励每天一次\n挑战记录可以随便几次。\n@- 舞台等级\n用材料升级后舞台位置会增加。
-zone.confirm_travel	한 번 더 [{0}]: {1}(으)로 가요 · 시간이 {2}(으)로 흘러요	Press [{0}] again: go to {1} · time moves to {2}	もう一度[{0}]：{1}へ移動・時間が{2}に進みます	再按一次 [{0}]：前往{1}·时间将到{2}
-zone.confirm_home	한 번 더 [{0}]: 나들이를 마치고 마을로 가요	Press [{0}] again: end the trip and go to the village	もう一度[{0}]：おでかけを終えて村へ	再按一次 [{0}]：结束外出回村子
+zone.confirm_travel	한 번 더 누르면 {0}(으)로 가요	Press again to go to {0}	もう一度押すと{0}へ行きます	再按一次前往{0}
+zone.confirm_home	한 번 더 누르면 마을로 가요	Press again to go to the village	もう一度押すと村へ行きます	再按一次就回村子
+zone.confirm_travel_sub	이동하면 {0}이 돼요	It will be {0} when you arrive	移動すると{0}になります	到达时会变成{0}
+zone.confirm_home_sub	오늘 나들이가 끝나요	Today's outing will end	今日のおでかけが終わります	今天的外出就结束了
+zone.confirm_home_night	날이 저물어 나들이가 끝나요	It's getting dark, so the outing ends	日が暮れたのでおでかけが終わります	天黑了，外出就结束了
 goal.head	다음 목표	Next goal	次の目標	下一个目标
 goal.ranch_full	목장이 가득 찼어요. 목장 레벨을 올리거나 라비를 팔아 자리를 만들어요	The ranch is full. Upgrade it or sell a Labi to make room	牧場がいっぱいです。レベルを上げるかラビを売って場所を作りましょう	牧场满了。升级牧场或卖掉拉比腾出位置
+goal.ranch_full_max	목장이 가득 찼어요. 라비를 팔아 자리를 만들어요	The ranch is full. Sell a Labi to make room	牧場がいっぱいです。ラビを売って場所を作りましょう	牧场满了。卖掉拉比腾出位置
 goal.unlock	{0} 열기: {1}	Open {0}: {1}	{0}を開く：{1}	开放{0}：{1}
 goal.meet	서식지에서 새 라비를 만나요 (친구 {0}종)	Meet new Labi in the wild ({0} kinds befriended)	生息地で新しいラビに会おう（友だち{0}種）	去栖息地遇见新的拉比（已结交{0}种）
 tutorial.welcome.p2	@Interact 아래쪽 길 끝으로 나가요\n마을 아래 "서식지 지도" 표지 앞에서 누르면 지도가 열려요. 먼저 숲속 빈터로 가요.\n@- 마을 건물은 나중에\n라비를 만나고 재료를 모은 뒤 짓고 키워요. 할 일은 오른쪽 위 튜토리얼 칸이 알려 줘요.	@Interact Head out at the bottom of the path\nPress it at the "Habitat map" sign at the bottom of the village to open the map. Start with the Forest Glade.\n@- Buildings come later\nMeet Labi and gather materials first, then build. The tutorial box at the top right shows what to do.	@Interact 下の道の端から出る\n村の下の「生息地の地図」の標識の前で押すと地図が開きます。まずは森の空き地へ。\n@- 村の建物はあとで\nラビに会って材料を集めてから建てて育てます。やることは右上のチュートリアル欄が教えてくれます。	@Interact 从下方路的尽头出发\n在村子下方"栖息地地图"路牌前按下就会打开地图。先去林间空地。\n@- 村里的建筑以后再说\n先遇见拉比、收集材料，再建造升级。右上角的教程栏会告诉你要做什么。

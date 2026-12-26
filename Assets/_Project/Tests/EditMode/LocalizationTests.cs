@@ -217,5 +217,31 @@ namespace BrambleSong.Tests
                 }
             }
         }
+
+        [Test]
+        public void WorkshopEffectDoesNotOfferOwnedInstruments()
+        {
+            // 버그(12-26 지적): 북을 이미 가졌는데 공방 "다음" 줄에 "북을 만들 수 있어요"가 나왔다.
+            var t = Load();
+            for (int level = 1; level <= BuildingRules.MaxLevel; level++)
+            {
+                var none = new SaveData();
+                Assert.AreEqual(VillageRules.EffectKey(BuildingId.Workshop, level), VillageRules.EffectKey(BuildingId.Workshop, level, none), "아직 없으면 그대로 알린다");
+                var all = new SaveData();
+                foreach (var i in VillageRules.CraftableInstruments) all.OwnedInstruments.Add(i);
+                string en = t.Get(VillageRules.EffectKey(BuildingId.Workshop, level, all), Language.English).ToLowerInvariant();
+                StringAssert.DoesNotContain("harp", en);
+                StringAssert.DoesNotContain("drum", en);
+                StringAssert.DoesNotContain("craft", en);
+                // 악기 말고 좋아지는 것(소리)은 그대로 알린다.
+                StringAssert.Contains("sound", en);
+                StringAssert.DoesNotContain("building.", en, "번역표에 글이 있어야 한다");
+            }
+            // 사진 속 저장: 공방 1레벨에 북만 있다. 하프는 아직 만들 수 있고, 다음 레벨의 북은 말하지 않는다.
+            var drumOnly = new SaveData();
+            drumOnly.OwnedInstruments.Add(Instrument.Drum);
+            Assert.AreEqual("building.workshop.effect.1", VillageRules.EffectKey(BuildingId.Workshop, 1, drumOnly));
+            Assert.AreEqual("building.workshop.effect.2.owned", VillageRules.EffectKey(BuildingId.Workshop, 2, drumOnly));
+        }
     }
 }

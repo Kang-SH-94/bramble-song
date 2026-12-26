@@ -25,6 +25,8 @@ namespace BrambleSong.Village
         {
             base.Open();
             stamp = int.MinValue;
+            // 만난 날을 적어 장터 위 "상인이 왔어요" 이름표를 내린다(글은 창을 닫을 때 마을 화면이 다시 만든다).
+            if (PeddlerRules.MarkVisited(Ctx.Save)) Ctx.Commit();
         }
 
         // 글은 저장 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).

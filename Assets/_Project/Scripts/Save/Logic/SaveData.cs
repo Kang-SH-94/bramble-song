@@ -184,6 +184,11 @@ namespace BrambleSong.Logic
         /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 Migrate가 빈 목록으로 채운다(모든 지역을 아직 안 가 본 것으로 본다).
         /// </summary>
         public List<ZoneMemory> ZoneMemories = new List<ZoneMemory>();
+        /// <summary>
+        /// 라비를 못 만나고 이어서 지나온 구역 수(MeetingRules). 다음 구역에서 도와줄지 정한다. 하루가 지나도 이어진다.
+        /// 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 없어서 0으로 읽힌다.
+        /// </summary>
+        public int LabiMissStreak;
 
         /// <summary>하루가 끝나면 "오늘" 기록을 비운다.</summary>
         public void ClearToday()
@@ -209,6 +214,8 @@ namespace BrambleSong.Logic
         public List<int> PeddlerSold = new List<int>();
         /// <summary>"상인이 왔어요" 알림을 띄운 날. 하루에 한 번만 알린다.</summary>
         public int PeddlerGreetDay;
+        /// <summary>상인의 물건을 마지막으로 본 날(장터 창을 연 날). 오늘이면 "상인이 왔어요" 이름표를 띄우지 않는다. 덧붙임 칸: 옛 저장에는 0.</summary>
+        public int PeddlerVisitDay;
         /// <summary>보상을 받은 수집 기록(MilestoneId 숫자). 한 번 받은 기록은 다시 받지 않는다.</summary>
         public List<int> ClaimedMilestones = new List<int>();
         /// <summary>실타래: 수집 기록으로만 모으는 꾸밈 재화(WardrobeRules). 버전을 올리지 않는 덧붙임 칸: 옛 저장에는 0.</summary>

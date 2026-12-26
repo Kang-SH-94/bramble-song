@@ -89,5 +89,25 @@ namespace BrambleSong.Tests
             for (int day = 3; day <= 30; day += 3)
                 Assert.AreEqual("bear", PeddlerRules.Offers(s, day)[2].SpeciesId);
         }
+
+        [Test]
+        public void SignGoesAwayAfterVisitAndReturnsNextTime()
+        {
+            // 버그(12-26 지적): 상인을 만난 뒤에도 "떠돌이 상인이 왔어요" 이름표가 그대로 남았다.
+            var s = new SaveData { Day = 2 };
+            Assert.IsFalse(PeddlerRules.ShouldAnnounce(s), "안 온 날");
+            Assert.IsFalse(PeddlerRules.MarkVisited(s), "안 온 날 빈 장터를 봐도 적지 않는다");
+            s.Day = 3;
+            Assert.IsTrue(PeddlerRules.ShouldAnnounce(s));
+            Assert.AreEqual("neighbor.soso.peddler_here", NeighborRules.Line(s, NeighborId.Soso, 0).Key);
+            Assert.IsTrue(PeddlerRules.MarkVisited(s));
+            Assert.IsFalse(PeddlerRules.ShouldAnnounce(s), "만난 날에는 더 알리지 않는다");
+            Assert.IsFalse(PeddlerRules.MarkVisited(s), "두 번째 방문은 다시 저장할 것이 없다");
+            var soso = NeighborRules.Line(s, NeighborId.Soso, 0);
+            Assert.AreEqual("neighbor.soso.peddler_next", soso.Key, "소소도 이미 만난 상인을 왔다고 하지 않는다");
+            Assert.AreEqual(6, soso.Number, "그다음에 오는 날");
+            s.Day = 6;
+            Assert.IsTrue(PeddlerRules.ShouldAnnounce(s), "다음에 오면 다시 알린다");
+        }
     }
 }
