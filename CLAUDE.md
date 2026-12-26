@@ -101,6 +101,7 @@
 - 목동을 따라다니는 것(동료 라비 등)은 뒤따를 자리를 일정 간격·시간마다 적은 점이 아니라 지금 목동 자리부터 프레임마다 재고, 그림은 목동에게서 떨어진 칸 수로 맞춘다(`FollowTrail`·`FollowStep`·`FollowGait`·`FollowSnap`). 걷는 중·보는 쪽은 한 프레임 이동량으로 바로 바꾸지 않는다. 빨리 따라갈 때는 뛰는 횟수와 몸짓을 줄인다(`LabiRigMotion.RunRate`)(목동은 멀쩡한데 따라오는 라비만 떨려 흐려 보인 지적, `FollowTrailTests`).
 - 길이가 바뀌는 글(설명, 번역된 문장)은 칸 높이를 고정하지 않는다. `GUIStyle.CalcHeight`로 재서 아래 줄을 내리고 창을 늘린다. 오른쪽 위 표시(등급 등)가 있으면 글 칸 너비에서 그 자리를 뺀다(결과창 설명이 잘리고 등급과 겹친 버그).
 - 시간대·날씨 빛(`AmbientLightController`)은 세계를 그리는 모든 화면(마을, 서식지)에 붙인다. 새 화면을 만들면 빛도 붙인다(밤인데 마을만 낮이던 버그).
+- 화면 전체에 하나뿐인 값(화면 빛 `LowResView.AmbientTint` 등)을 `OnDestroy`에서 되돌릴 때는, 아직 자기가 주인일 때만 되돌린다(`AmbientTintOwner`). Unity는 옛 화면의 `OnDestroy`를 새 화면이 만들어진 뒤 그 프레임 끝에 불러, 새 화면이 정한 값을 지운다(이어하기 뒤 저녁 마을이 대낮처럼 밝다가 지도를 닫자 갑자기 어두워진 버그, `AmbientTintOwnerTests`).
 - 글 칸 높이는 글꼴 한 줄(12px 글꼴은 16) 이상으로 잡는다. 줄바꿈 글은 공용 그리기(`Hud.Label`·`UiSkin.Label`·`MenuDraw`)가 `TextWrap`(`WordWrapRules.WrapText`)으로 미리 나눈다: 한국어·영어는 띄어쓰기 자리, 일본어·중국어는 낱자 사이(。、」는 줄 앞에, 「는 줄 끝에 두지 않음). Unity 자동 줄바꿈은 한글을 글자 단위로 끊는다("불어 보/세요", "따/라와요", "살금살/금" 버그). 여러 줄 글 높이는 `Hud.TextHeight`로만 잰다(`CalcHeight` 바로 쓰기 금지, 자동 검사 `check_obsolete_api.py`). 여러 문장으로 된 긴 글(이야기·설명)은 번역표에서 문장마다 `\n`으로 줄을 나누고 `WordWrapRules.WrapLines`로 그린다(이야기 창이 줄바꿈 없이 빽빽했던 소감).
 - 번역표 칸의 맨 앞·맨 뒤 빈칸은 읽을 때 잘린다. 꼭 있어야 하면 `\s`로 적고, 여럿을 "이나"로 잇는 글은 `HintText.JoinOr`만 쓴다(힌트가 "아침이나낮에"로 붙어 보인 버그).
 - 라비를 도감 번호 표(`DexNumbers`)에 더할 때는 맨 끝에만 적는다. 이미 매긴 번호는 바꾸지 않는다(`DexOrderTests`).
