@@ -97,6 +97,51 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void NoticeNeverLeavesTheScreenWhenPushedDown()
+        {
+            // 화면 맨 아래에서 띄운 알림이 머리 위 칸에 밀려 아래 키 띠 밑(화면 밖)까지 내려갔다(12-26 일지, 2560×1440).
+            var a = new BubbleAvoidRules();
+            a.Reserve(1700, 1240, 700, 100);
+            float x = 1737, y = 1385;
+            Assert.IsTrue(a.PlaceInside(ref x, ref y, 592, 113, 11, 11, 2549, 1349, 5));
+            Assert.LessOrEqual(y + 113, 1349f, "키 띠 위에 있어야 한다");
+            Assert.IsFalse(x < 2400 && x + 592 > 1700 && y < 1340 && y + 113 > 1240, "다른 칸과 겹치지 않는다");
+        }
+
+        [Test]
+        public void ManyBubblesNearOneSpotNeverOverlap()
+        {
+            // 여우와 흙더미: 정보 칸·레벨 업 판·합주 칸·알림 셋이 한곳에 몰려 겹쳤다(사용자 지적 12-26). 960×540 화면.
+            var a = new BubbleAvoidRules();
+            var boxes = new System.Collections.Generic.List<float[]>();
+            void Put(float x, float y, float w, float h)
+            {
+                Assert.IsTrue(a.PlaceInside(ref x, ref y, w, h, 4, 4, 956, 506, 2));
+                foreach (var b in boxes)
+                    Assert.IsFalse(x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1], "칸끼리 겹치면 안 된다");
+                Assert.IsTrue(x >= 4 && y >= 4 && x + w <= 956 && y + h <= 506, "화면 안에 있어야 한다");
+                a.Reserve(x, y, w, h);
+                boxes.Add(new[] { x, y, w, h });
+            }
+            Put(8, 8, 236, 110);    // 왼쪽 위 정보
+            Put(250, 8, 196, 28);   // 레벨 칸
+            Put(250, 42, 236, 48);  // 레벨 업 판
+            Put(462, 42, 140, 56);  // 합주 칸
+            for (int i = 0; i < 6; i++) Put(300 + i * 12, 60 + i * 5, 222, 42);
+        }
+
+        [Test]
+        public void PlaceInsideKeepsAFreeSpot()
+        {
+            var a = new BubbleAvoidRules();
+            a.Reserve(0, 0, 100, 100);
+            float x = 300, y = 200;
+            Assert.IsTrue(a.PlaceInside(ref x, ref y, 100, 40, 4, 4, 956, 506, 2));
+            Assert.AreEqual(300f, x);
+            Assert.AreEqual(200f, y);
+        }
+
+        [Test]
         public void CapacityAlsoHoldsGainPopups()
         {
             Assert.GreaterOrEqual(BubbleAvoidRules.Capacity, 3 + 4 + 1 + WorldNoticeLog.Capacity + GainPopupLog.MaxPopups);
