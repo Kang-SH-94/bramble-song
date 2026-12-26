@@ -17,7 +17,7 @@ namespace BrambleSong.Logic
     public struct CalmTimingEntry
     {
         public CalmTimingKind Kind;
-        /// <summary>판정 시계 시각(초, 소리 맞춤·출력 지연 반영 뒤).</summary>
+        /// <summary>판정 시계 시각(초, 소리 지연 보정·출력 지연 반영 뒤).</summary>
         public double Time;
         /// <summary>누른 키(몸짓 번호). 놓침은 -1.</summary>
         public int Lane;
@@ -125,8 +125,8 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 소리 맞춤을 바꾸자고 할 만한지: 누름이 넉넉하고(12번 이상), 퍼짐에 비해 치우침이 뚜렷할 때만.
-        /// 돌려주는 값은 지금 소리 맞춤에 더할 ms(SettingsRules.AudioOffsetStep 단위). 없으면 null.
+        /// 소리 지연 보정을 바꾸자고 할 만한지: 누름이 넉넉하고(12번 이상), 퍼짐에 비해 치우침이 뚜렷할 때만.
+        /// 돌려주는 값은 지금 소리 지연 보정에 더할 ms(SettingsRules.AudioOffsetStep 단위). 없으면 null.
         /// </summary>
         public static int? SuggestShiftMs(CalmTimingSummary s)
         {

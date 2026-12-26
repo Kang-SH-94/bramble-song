@@ -34,7 +34,7 @@ namespace BrambleSong.Logic
             return (Reasons & reason) != 0;
         }
 
-        /// <summary>일시정지 중에도 소리 시계를 흐르게 붙잡은 화면 수(리듬 테스트 화면, 소리 맞춤).</summary>
+        /// <summary>일시정지 중에도 소리 시계를 흐르게 붙잡은 화면 수(리듬 테스트 화면, 소리 지연 보정).</summary>
         public int AudioClockHolds { get; private set; }
 
         /// <summary>

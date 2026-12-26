@@ -14,7 +14,7 @@ namespace BrambleSong.Tests
             return new CalmSession(MonsterCatalog.Get(id), 0, 5, 0, new AlertModifiers(), new FixedRandom(0.4, 0.7, 0.2, 0.9, 0.55), CalmStyle.GestureAnswer, default(CalmBoosts));
         }
 
-        /// <summary>같은 마디 안에서 키가 다르고 0.6초 안에 붙은 두 대답 몸짓을 찾을 때까지 시간을 흘린다.</summary>
+        /// <summary>같은 마디 안에서 키가 다르고 0.3초 안(반 박)에 붙은 두 대답 몸짓을 찾을 때까지 시간을 흘린다.</summary>
         private static bool FindPair(CalmSession s, out NoteEvent a, out NoteEvent b)
         {
             for (int c = 0; c < 30; c++)
@@ -23,7 +23,7 @@ namespace BrambleSong.Tests
                 var list = s.Notes.Where(n => !n.Judged).OrderBy(n => n.Time).ToList();
                 for (int i = 0; i + 1 < list.Count; i++)
                 {
-                    if (list[i].Cycle == list[i + 1].Cycle && list[i].Note != list[i + 1].Note && list[i + 1].Time - list[i].Time <= 0.6 && !list[i].IsHold)
+                    if (list[i].Cycle == list[i + 1].Cycle && list[i].Note != list[i + 1].Note && list[i + 1].Time - list[i].Time <= 0.3 && !list[i].IsHold)
                     {
                         a = list[i];
                         b = list[i + 1];
@@ -41,7 +41,7 @@ namespace BrambleSong.Tests
         {
             var s = New(id);
             NoteEvent a, b;
-            Assume.That(FindPair(s, out a, out b), "붙은 두 몸짓이 안 나옴");
+            Assert.IsTrue(FindPair(s, out a, out b), "붙은 두 몸짓이 안 나옴");
             // 앞 몸짓 판정 폭이 막 지난 때(놓침) 앞 몸짓 키를 늦게 누른다.
             double late = a.Time + s.GoodLimit + 0.03;
             s.Tick(late);
@@ -62,7 +62,7 @@ namespace BrambleSong.Tests
         {
             var s = New(id);
             NoteEvent a, b;
-            Assume.That(FindPair(s, out a, out b), "붙은 두 몸짓이 안 나옴");
+            Assert.IsTrue(FindPair(s, out a, out b), "붙은 두 몸짓이 안 나옴");
             double early = b.Time - s.GoodLimit - 0.03;
             Assume.That(System.Math.Abs(early - a.Time) <= s.GoodLimit, "앞 몸짓 판정 폭 안이어야 이 버그가 난다");
             s.Tick(early);

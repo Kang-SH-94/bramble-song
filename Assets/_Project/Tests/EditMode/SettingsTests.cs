@@ -79,7 +79,7 @@ namespace BrambleSong.Tests
             Assert.IsTrue(SettingsRules.FrameLimitApplies(new SettingsData { VSync = false }));
         }
 
-        // 버그: 옛 추천을 따라 -150까지 밀린 소리 맞춤이 저장에 남아, 노래가 노트보다 0.13초 늦게 들렸다(12-26 소감).
+        // 버그: 옛 추천을 따라 -150까지 밀린 소리 지연 보정이 저장에 남아, 노래가 노트보다 0.13초 늦게 들렸다(12-26 소감).
         [Test]
         public void OldMistakenAudioOffsetGoesBackToZeroOnce()
         {

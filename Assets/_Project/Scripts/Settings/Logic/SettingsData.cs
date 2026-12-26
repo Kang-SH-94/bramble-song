@@ -148,7 +148,7 @@ namespace BrambleSong.Logic
         public static bool Migrate(SettingsData data)
         {
             if (data.Version > SettingsData.CurrentVersion) return false;
-            // 버전 1 → 2: 옛 공연 결과창의 잘못된 추천을 따라 끝까지 밀린 소리 맞춤을 0으로 되돌린다(MistakenOffsetMs).
+            // 버전 1 → 2: 옛 공연 결과창의 잘못된 추천을 따라 끝까지 밀린 소리 지연 보정을 0으로 되돌린다(MistakenOffsetMs).
             // 버전 2부터는 사람이 직접 고른 값이라 끝값이어도 그대로 둔다.
             if (data.Version < 2 && data.AudioOffsetMs <= MistakenOffsetMs) data.AudioOffsetMs = 0;
             data.Version = SettingsData.CurrentVersion;

@@ -85,7 +85,7 @@ RULES = [
     ("options.audio_offset.note", multi(2, INNER)), ("options.note_hit.note", multi(2, INNER)), ("options.reset.note", multi(2, INNER)), ("options.lyricplace.note", multi(2, INNER)), ("options.lyricplace.off", multi(2, INNER)), ("options.tutorial.note", multi(2, INNER)),
     ("options.audio_offset.help", multi(2, 372)), ("options.audio_offset.result", 380), ("options.audio_offset.apply", 100),
     ("options.on", 120), ("options.off", 120), ("options.window_mode.", 280),
-    ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 120),
+    ("options.frame_limit.value", 120), ("options.volume.value", 120), ("options.audio_offset.value", 64), ("options.audio_offset.zero", 88), ("options.audio_offset.test", 88),
     ("options.", ONE_COL_LABEL),
     ("action.move", TWO_COL_LABEL), ("action.sneak", TWO_COL_LABEL), ("action.play", TWO_COL_LABEL), ("action.rhythm", TWO_COL_LABEL),
     ("action.switch_instrument", TWO_COL_LABEL), ("action.interact", TWO_COL_LABEL), ("action.cheer", TWO_COL_LABEL), ("action.instrument", TWO_COL_LABEL),

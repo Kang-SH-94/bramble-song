@@ -173,13 +173,8 @@ namespace BrambleSong.UI
             list.Add(new OptionItem
             {
                 LabelKey = "options.audio_offset",
-                Value = () => Loc.Format("options.audio_offset.value", Data.AudioOffsetMs > 0 ? "+" + Data.AudioOffsetMs : Data.AudioOffsetMs.ToString()),
-                Step = d =>
-                {
-                    Data.AudioOffsetMs = SettingsRules.StepClamped(Data.AudioOffsetMs, SettingsRules.AudioOffsetStep,
-                        SettingsRules.AudioOffsetMin, SettingsRules.AudioOffsetMax, d);
-                    Commit();
-                },
+                Value = AudioOffsetPick.ValueText,
+                Step = d => AudioOffsetPick.Step(d),
                 NoteKey = "options.audio_offset.note",
             });
             list.Add(new OptionItem

@@ -27,6 +27,7 @@ namespace BrambleSong.Tests
         {
             yield return new Fact("tutorial.once.call.p2", "5", CallTraitRules.StrictLevel, "한 번만 놀라도 달아나는 목동 레벨");
             yield return new Fact("options.audio_offset.help", "16", CalibrationRules.TapsNeeded, "박자 맞춰 보기 누르는 횟수");
+            yield return new Fact("options.audio_offset.zero", "0", new SettingsData().AudioOffsetMs, "소리 지연 보정을 되돌리는 값(처음 값)");
             yield return new Fact("action.rhythm5", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
             yield return new Fact("action.rhythm6", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
             yield return new Fact("action.rhythm7", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");

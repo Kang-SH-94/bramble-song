@@ -272,7 +272,7 @@ namespace BrambleSong.Village
             return Click(r, enabled);
         }
 
-        /// <summary>테두리만 있는 보조 버튼(미리 듣기·박자 맞추기). 앞에 작은 스피커 그림. 실행 버튼보다 덜 눈에 띄게.</summary>
+        /// <summary>테두리만 있는 보조 버튼(미리 듣기·박자 맞춰 보기). 앞에 작은 스피커 그림. 실행 버튼보다 덜 눈에 띄게.</summary>
         public static bool Outline(Rect r, string label, Color col, bool enabled)
         {
             HudZones.CheckInside(r, label);
