@@ -139,7 +139,7 @@ namespace BrambleSong
         public bool ChasedOut;
     }
 
-    public sealed partial class HabitatController : MonoBehaviour, ICalmView, ICalmHeadline
+    public sealed partial class HabitatController : MonoBehaviour, IBossView, ICalmHeadline
     {
         // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
         public const float WalkSpeed = 5.4f;
@@ -2817,6 +2817,19 @@ namespace BrambleSong
         private int bossStopFrame = -1;
         /// <summary>2단계 공연 판(화면이 노트 길 위에 칸을 얹을 때 쓴다). 없으면 null.</summary>
         public BandConcert BossConcertRun { get { return bossConcert; } }
+        public bool BossConcertPart { get { return Phase == HabitatPhase.BossConcert; } }
+        public bool BossCompanionIsLumi
+        {
+            get
+            {
+                for (int i = 0; i < Companions.Count; i++)
+                {
+                    var m = Companions[i].Monster;
+                    if (!Companions[i].Down && m != null && Boss != null && m.SpeciesId == Boss.CompanionSpeciesId) return m.IsVariant;
+                }
+                return false;
+            }
+        }
 
         /// <summary>합주 스킬을 쓸 동료 = 함께 온 동료 중 쓰러지지 않은 첫째. 없으면 null.</summary>
         private string FirstCompanionSpecies()

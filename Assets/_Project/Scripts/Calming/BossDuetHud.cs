@@ -1,6 +1,6 @@
 // 역할: 흔적 우두머리 보스전 화면 칸을 그린다. 왼쪽 위 우두머리 칸(기세 3칸·지금 방어), 왼쪽 아래 동료 합주 칸(게이지),
 //       오른쪽 위 무대(우두머리와 동료·목동이 마주 보고, 합주하면 동료가 자기 스킬 모션을 보인다), 2단계 시작 전 안내 판.
-// 붙이는 곳: 없음 (정적 그리기). 1단계는 CalmHud가, 2단계 공연 중에는 BandConcertHud.Overlay(HabitatController)가 부른다.
+// 붙이는 곳: 없음 (정적 그리기). 1단계는 CalmHud가, 2단계 공연 중에는 BandConcertHud.Overlay(HabitatController, 시험용 BossTestRun)가 부른다.
 // 시안: /mnt/project-files/mockups/boss-companion-duet/ (mock2.py, 사용자 승인 12-17: 기본 디자인 그대로, 합주 칸 왼쪽 아래,
 //       오른쪽 위 무대, 무대 위에서 서로 바라봄).
 // 성능: OnGUI라 한 프레임에 여러 번 돈다. 글은 바뀔 때만 다시 만들고(캐시), 그림은 종이 바뀔 때만 찾는다(작업 규칙 1번).
@@ -42,7 +42,7 @@ namespace BrambleSong
             bossIdle = bossHit = bossAttack = compIdle = compGather = compLift = compBurst = compIdle1 = playerIdle = compIcon = null;
         }
 
-        private static void Refresh(HabitatController c)
+        private static void Refresh(IBossView c)
         {
             var spec = c.CalmSpec;
             var boss = c.Boss;
@@ -83,7 +83,7 @@ namespace BrambleSong
         // ---------- 1단계(달래기 화면 안) ----------
 
         /// <summary>왼쪽 위 우두머리 칸: 이름·등급, 기세 3칸, 지금 단계, 지금 방어(깨면 줄을 긋는다).</summary>
-        public static void DrawBossCard(HabitatController c, Rect r, float s)
+        public static void DrawBossCard(IBossView c, Rect r, float s)
         {
             var boss = c.Boss;
             if (boss == null) return;
@@ -150,7 +150,7 @@ namespace BrambleSong
         }
 
         /// <summary>왼쪽 아래 동료 합주 칸: 동료 그림·이름·스킬 이름, 게이지, 지금 할 일.</summary>
-        public static void DrawDuetCard(HabitatController c, Rect r, float s, double now)
+        public static void DrawDuetCard(IBossView c, Rect r, float s, double now)
         {
             var boss = c.Boss;
             if (boss == null) return;
@@ -187,7 +187,7 @@ namespace BrambleSong
         /// 무대: 왼쪽에 우두머리(오른쪽을 봄), 오른쪽에 동료와 목동(왼쪽을 봄, 서로 마주 봄 — 사용자 12-17 지적).
         /// 스킬을 쓰면 TrailBossRules.SkillShowSeconds 동안 모으기 → 날아오름 → 빛 터짐 → 빛이 우두머리 쪽으로.
         /// </summary>
-        public static void DrawStage(HabitatController c, Rect box, float s, double now)
+        public static void DrawStage(IBossView c, Rect box, float s, double now)
         {
             var boss = c.Boss;
             if (boss == null || box.height < 80 * s) return;
@@ -326,7 +326,7 @@ namespace BrambleSong
         // ---------- 2단계 ----------
 
         /// <summary>1단계를 깬 뒤 2단계 시작을 기다리는 화면: 가운데 안내 판 + 왼쪽 우두머리 칸 + 오른쪽 위 무대.</summary>
-        public static void DrawReady(HabitatController c, Rect area, float s, double now)
+        public static void DrawReady(IBossView c, Rect area, float s, double now)
         {
             var boss = c.Boss;
             if (boss == null || boss.Stage != BossStage.ConcertReady) return;
@@ -355,7 +355,7 @@ namespace BrambleSong
         }
 
         /// <summary>2단계 공연 중 위에 얹는 칸: 오른쪽 위 무대, 왼쪽 아래 우두머리 기세 + 동료 합주 칸.</summary>
-        public static void DrawConcertOverlay(HabitatController c, Rect view, float s)
+        public static void DrawConcertOverlay(IBossView c, Rect view, float s)
         {
             var boss = c.Boss;
             var run = c.BossConcertRun;

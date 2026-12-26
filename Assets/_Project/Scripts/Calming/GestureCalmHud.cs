@@ -363,8 +363,7 @@ namespace BrambleSong
             bool answering = !counting && !inCall && countLeft == 0;
             // 흔적 우두머리의 안개 장막: 부를 때는 키를 보여 주고 칠 때 부름 방울과 대답 힌트를 가린다(FogVeilRules).
             // 동료 합주 스킬로 걷어 낸다(BossDuelState.FogActive).
-            var bossView = c as HabitatController;
-            var boss = bossView != null ? bossView.Boss : null;
+            var boss = TamingSceneHud.BossOf(c);
             bool fog = boss != null && boss.FogActive;
 
             // ---- 괴물 부름 줄 ----

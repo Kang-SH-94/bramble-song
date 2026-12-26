@@ -37,7 +37,7 @@ namespace BrambleSong
             for (int i = 0; i < Paths.Length; i++) Paths[i] = null;
         }
 
-        private static void Open(HabitatController c)
+        private static void Open(IBossView c)
         {
             if (ReferenceEquals(opened, c.Boss)) return;
             Close();
@@ -46,14 +46,7 @@ namespace BrambleSong
             Paths[Alert] = "RabiPoses/" + id + "/alert";
             Paths[Sing] = "RabiPoses/" + id + "/sing";
             Paths[Happy] = "RabiPoses/" + id + "/happy";
-            lumi = false;
-            for (int i = 0; i < c.Companions.Count; i++)
-            {
-                var m = c.Companions[i].Monster;
-                if (c.Companions[i].Down || m == null || m.SpeciesId != id) continue;
-                lumi = m.IsVariant;
-                break;
-            }
+            lumi = c.BossCompanionIsLumi;
             pose = lastPose = Alert;
             poseAt = c.Elapsed - 10;
             shepherd = new ShepherdStand(c.CalmHeldLook());
@@ -71,13 +64,13 @@ namespace BrambleSong
 
         // ---------- 2단계를 기다리는 화면 ----------
 
-        public static bool IsWaitingConcert(HabitatController c)
+        public static bool IsWaitingConcert(IBossView c)
         {
-            return BossSceneRules.Enabled && c.Phase == HabitatPhase.BossConcert && c.Boss != null && c.Boss.Stage == BossStage.ConcertReady && c.CalmSpec != null;
+            return BossSceneRules.Enabled && c.BossConcertPart && c.Boss != null && c.Boss.Stage == BossStage.ConcertReady && c.CalmSpec != null;
         }
 
         /// <summary>공연을 시작하기 전: 공연과 같은 자리에 서서 기다린다. 가운데 안내 판은 BossDuetHud.DrawReady가 위에 그린다.</summary>
-        public static void DrawWaiting(HabitatController c, Rect view)
+        public static void DrawWaiting(IBossView c, Rect view)
         {
             DrawConcertBack(c, view);
             DrawCast(c, view, NoSkill, false, 0f);
@@ -87,7 +80,7 @@ namespace BrambleSong
         private const double NoSkill = -1e6;
 
         /// <summary>2단계 공연의 뒤 풍경. 1단계에서 밝아진 숲이 그대로 이어진다.</summary>
-        public static void DrawConcertBack(HabitatController c, Rect view)
+        public static void DrawConcertBack(IBossView c, Rect view)
         {
             if (Event.current.type != EventType.Repaint) return;
             var tex = PictureCache.Get(TamingSceneRules.FileOf(TamingSceneRules.SceneOf(c.CalmSpec.Id), true));
@@ -99,14 +92,14 @@ namespace BrambleSong
         }
 
         /// <summary>2단계 공연: 노트 길 왼쪽에 우두머리, 오른쪽에 동료(와 목동)가 길을 사이에 두고 마주 본다.</summary>
-        public static void DrawConcert(HabitatController c, Rect view, double now)
+        public static void DrawConcert(IBossView c, Rect view, double now)
         {
             var run = c.BossConcertRun;
             bool playing = run != null && run.BeatSeconds > 0 && now >= 0; // 카운트 동안에는 악기를 들고 기다린다
             DrawCast(c, view, now, playing, playing ? (float)run.BeatAt(now) : 0f);
         }
 
-        private static void DrawCast(HabitatController c, Rect view, double now, bool playing, float beat)
+        private static void DrawCast(IBossView c, Rect view, double now, bool playing, float beat)
         {
             if (Event.current.type != EventType.Repaint) return;
             float u = view.height / TamingSceneRules.DesignHeight, cx = view.center.x, foot = view.y + BossSceneRules.ConcertFootY * u;
@@ -124,7 +117,7 @@ namespace BrambleSong
         }
 
         /// <summary>목동: 입은 옷 그대로 왼쪽(우두머리)을 보고 선다. playing이면 beat에 맞춰 연주하고, 아니면 악기를 든 채 쉰다.</summary>
-        public static void DrawShepherd(HabitatController c, float x, float foot, float u, bool playing, float beat)
+        public static void DrawShepherd(IBossView c, float x, float foot, float u, bool playing, float beat)
         {
             if (Event.current.type != EventType.Repaint) return;
             Open(c);
@@ -133,7 +126,7 @@ namespace BrambleSong
         }
 
         /// <summary>동료와 합주 빛. (x, foot)는 동료 발 자리, target은 우두머리 몸 가운데(화면 픽셀), u는 설계 픽셀 배율.</summary>
-        public static void DrawCompanion(HabitatController c, float x, float foot, float u, Vector2 target, double now, float hitAge, bool acrossRoad = false)
+        public static void DrawCompanion(IBossView c, float x, float foot, float u, Vector2 target, double now, float hitAge, bool acrossRoad = false)
         {
             var boss = c.Boss;
             if (Event.current.type != EventType.Repaint || !boss.HasCompanion) return;
