@@ -304,15 +304,15 @@ namespace BrambleSong.Logic
             // 일 맡기기: 목장 앞에서 일하는 라비 둘 / 연주를 듣고 기운이 차오르는 라비
             Add(map, "tutorial.once.work", "village.ground",
                 L("village.tree", 0, 0.94f, 26, 0f, false, null, false),
-                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
                 L("monster.mouse.idle", 2, 0.56f, 8, 2f, false, "s", false),
                 L("monster.sheep.idle", 2, 0.76f, 6, 2f, true, "l", false),
+                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
                 L("fx.motion.dust.loop", 3, 0.64f, 8, 3f, false, null, true));
             AddWithWidget(map, "tutorial.once.work.p2", "village.ground", TutorialArtWidget.SongEnergy, 0f, 0,
-                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
                 L("monster.mouse.idle", 2, 0.76f, 8, 2f, true, "s", false),
                 L("monster.sheep.idle", 2, 0.90f, 6, 2f, true, "l", false),
                 L("player.act.flute", 2, 0.54f, 4, 3f, false, "s", false),
+                L("building.ranch.lv1", 0, 0.24f, 4, 0f, false, null, false),
                 L("fx.motion.note.loop", 3, 0.64f, 24, 3f, false, null, true));
             // 구역 카드: 2레벨 목장 앞 물가(바위)와 그늘(나무)에서 기분 좋은 라비(하트)
             Add(map, "tutorial.once.ranch_zones", "village.ground",
