@@ -30,6 +30,8 @@ sealed class DayLog
     public int KnownOnlyVisits;
     /// <summary>숨은 라비가 아직 없는 악기를 좋아해서 부를 수 없던 방문 수, 부르다 놀라 달아난 수.</summary>
     public int NoInstrument, CallFled, Calls;
+    /// <summary>목동 레벨이 모자라 테이밍을 시작할 수 없던 라비.</summary>
+    public int TooHard;
     /// <summary>오늘 하루 어느 열린 서식지·시간대에도 못 잡은 종이 나올 수 없었다(갈 곳이 없는 날).</summary>
     public bool NoNewPossible;
     public int MatGained;
@@ -38,6 +40,12 @@ sealed class DayLog
     public int CoinsGained;
     public int CoinsSpent;
     public int RanchFullLost;
+    /// <summary>그 가운데 목장에 없는 종(정말 아까운 것).</summary>
+    public int RanchFullLostNew;
+    /// <summary>하루 끝에 게시판에 남은 의뢰: 지금 열린 곳에서 안 나는 재료, 재료가 모자람, 못 데려온 라비, 그 밖.</summary>
+    public int StuckNoSource, StuckMaterial, StuckLabi, StuckOther, RequestsDone;
+    /// <summary>목장 2단계를 짓지 못하게 막은 것(멜, 재료, 부품).</summary>
+    public string Ranch2Missing;
     public double Minutes;
     public List<string> Notes = new List<string>();
     /// <summary>레벨은 됐는데 다른 조건(악기·곡·동료) 때문에 못 여는 서식지와 빠진 조건.</summary>
@@ -82,7 +90,7 @@ sealed class Sim
     bool companionChosen;
 
     // 걸린 시간 어림(분): 친구 테스트 7일 49분에 맞췄다(구역 하나 ~1.3분, 테이밍 한 판 ~1.5분, 마을 한 바퀴 ~1.5분).
-    const double MinZone = 1.3, MinTame = 1.5, MinFierce = 1.5, MinEvent = 0.8, MinVillage = 1.5, MinConcert = 2.5;
+    const double MinZone = 1.3, MinTame = 0.7, MinFierce = 1.5, MinEvent = 0.8, MinVillage = 1.5, MinConcertMenu = 0.7;
 
     public Sim(Persona persona, SimConfig config, int seed)
     {
@@ -109,7 +117,6 @@ sealed class Sim
     void PlayDay()
     {
         today = new DayLog { Day = Save.Day };
-        int coins0 = Save.Coins;
         today.NoNewPossible = !AnyNewPossibleToday();
 
         Village(morning: true);
@@ -148,6 +155,26 @@ sealed class Sim
         today.Species = Save.Dex.Count(e => e.Caught);
         today.MatStock = Save.Materials.Sum();
         today.OpenCount = OpenHabitats().Count;
+        foreach (var r in Save.Requests)
+        {
+            if (r.Kind == RequestKind.DeliverMaterial)
+            {
+                if (!OpenHabitats().Any(h => BuildingRules.MaterialsOf(h).Contains(r.Material))) today.StuckNoSource++;
+                else today.StuckMaterial++;
+            }
+            else if (r.Kind == RequestKind.ShowMonster) today.StuckLabi++;
+            else today.StuckOther++;
+        }
+        if (Save.LevelOf(BuildingId.Ranch) == 1)
+        {
+            var c = Cost(BuildingId.Ranch, 2);
+            var miss = new List<string>();
+            if (Save.Coins < c.Coins) miss.Add("멜");
+            string[] names = { "나무", "갈대", "돌", "이끼", "송곳니", "솜털", "비늘", "노래 결정" };
+            foreach (var m in c.Materials) if (Save.MaterialCount(m.Kind) < m.Amount) miss.Add(names[(int)m.Kind]);
+            if (cfg.RanchWork != null && !cfg.RanchWork.CanPayParts(c)) miss.Add("부품");
+            today.Ranch2Missing = string.Join("+", miss);
+        }
         today.Blocked = BlockedNote();
         today.Minutes += MinVillage * 2;
         TotalMinutes += today.Minutes;
@@ -166,10 +193,13 @@ sealed class Sim
             SetCompanions();
             Feed();
         }
-        if (p.DoesRequests) DoRequests();
+        if (p.DoesRequests && rng.NextDouble() < p.RequestDone) DoRequests();
+        if (rng.NextDouble() < p.ClaimDone) ClaimMilestones();
         Build();
         CraftSongs();
-        if (morning) SingTodaySong();
+        if (morning && rng.NextDouble() < p.SongDone) SingTodaySong();
+        if (!morning && rng.NextDouble() < p.SerenadeDone) Serenade();
+        if (rng.NextDouble() < p.BreedDone) Breed();
         if (!morning && rng.NextDouble() < p.ConcertChance) Concert();
         HabitatUnlockRules.Refresh(Save, null);
     }
@@ -185,13 +215,25 @@ sealed class Sim
             // 12-25 좋아하는 먹이(+2)가 생겨 가상 플레이어도 그 먹이를 준다(꿀 5멜이 제일 비쌈).
             if (RanchRules.Feed(m, RanchRules.FavoriteFood(m.SpeciesId), Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) == FeedResult.Fed)
             {
-                Spend(Save.Coins - c); Save.Coins = c; fed++;
+                Spend(Save.Coins - c); Paid("먹이", Save.Coins - c); Save.Coins = c; fed++;
             }
         }
     }
 
     void DoRequests()
     {
+        // 먹이 의뢰가 붙어 있으면 평소에 먹이를 안 주는 사람도 그만큼은 준다(가장 싼 먹이).
+        foreach (var r in Save.Requests)
+        {
+            if (r.Kind != RequestKind.FeedMonsters) continue;
+            foreach (var m in Save.Ranch)
+            {
+                if (RequestRules.CanComplete(Save, r)) break;
+                int c = Save.Coins;
+                if (RanchRules.Feed(m, Food.Berry, Save.Day, ref c, Save.LevelOf(BuildingId.Pantry)) != FeedResult.Fed) continue;
+                Spend(Save.Coins - c); Paid("먹이", Save.Coins - c); Save.Coins = c;
+            }
+        }
         foreach (var r in Save.Requests.ToList())
         {
             if (!RequestRules.CanComplete(Save, r)) continue;
@@ -200,24 +242,27 @@ sealed class Sim
             int[] mats = Save.Materials.ToArray();
             int c0 = Save.Coins;
             int lv = Level;
-            if (RequestRules.Complete(Save, r))
+            if (RequestRules.Complete(Save, r)) // 경험치도 이 안에서 준다(여기서 또 더하면 두 배가 된다)
             {
                 TrackMaterialDelta(mats);
                 Count("의뢰", Save.Coins - c0);
-                ShepherdLevelRules.Gain(Save, ShepherdLevelRules.RequestExp);
+                today.RequestsDone++;
                 Note(lv);
             }
         }
+        // 못 끝낸 의뢰 하나를 다른 의뢰로 바꾼다(하루 한 번, 이 단추를 아는 사람만).
+        if (Save.Requests.Count > 0 && rng.NextDouble() < p.SwapChance) RequestRules.Swap(Save, Save.Requests[0]);
     }
 
-    // 짓는 차례: 튜토리얼 필수(목장1·공방1·북) → 무대1(공연 벌이) → 공방2·하프(샘가) → 목장2 → 부화장 → 나머지.
+    // 짓는 차례: 튜토리얼 필수(목장1·공방1·하프) → 무대1 → 공방2·북(늪) → 목장2 → 나머지. 게임에서 지을 수 있는 건물만(VillageRules.VisibleBuildings).
     static readonly (BuildingId b, int lv)[] BuildOrder =
     {
-        (BuildingId.Ranch, 1), (BuildingId.Workshop, 1), (BuildingId.Stage, 1), (BuildingId.Workshop, 2), (BuildingId.Ranch, 2),
-        (BuildingId.Nursery, 1), (BuildingId.Pantry, 1), (BuildingId.Lookout, 1), (BuildingId.Workshop, 3), (BuildingId.Ranch, 3),
-        (BuildingId.Stage, 2), (BuildingId.Nursery, 2), (BuildingId.Pantry, 2), (BuildingId.TrainingYard, 1), (BuildingId.Lookout, 2),
-        (BuildingId.Stage, 3), (BuildingId.Nursery, 3), (BuildingId.Pantry, 3), (BuildingId.TrainingYard, 2), (BuildingId.Lookout, 3), (BuildingId.TrainingYard, 3),
+        (BuildingId.Ranch, 1), (BuildingId.Workshop, 1), (BuildingId.Stage, 1), (BuildingId.Workshop, 2),
+        (BuildingId.Nursery, 1), (BuildingId.Ranch, 2), (BuildingId.Stage, 2), (BuildingId.Workshop, 3), (BuildingId.Nursery, 2),
+        (BuildingId.Ranch, 3), (BuildingId.Stage, 3), (BuildingId.Nursery, 3),
     };
+    // 오두막 상점에서 사고 싶어 하는 차례(진짜 값·레벨 조건은 GearShopRules).
+    static readonly ShopItem[] WishOrder = { ShopItem.Boots, ShopItem.CompanionSlot, ShopItem.Bag, ShopItem.Cloak, ShopItem.EchoBell, ShopItem.MusicStand, ShopItem.TuningFork, ShopItem.SongOrgel };
 
     (BuildingId b, int lv)? NextBuild()
     {
@@ -267,20 +312,29 @@ sealed class Sim
                 if (cfg.RanchWork != null && inst != Instrument.Drum) cost = cfg.RanchWork.AdjustCost(cost, 2);
                 if (!CanPay(cost)) continue;
                 Pay(cost);
+                Paid("악기", cost.Coins);
                 Save.OwnedInstruments.Add(inst);
                 today.Notes.Add(InstName(inst) + " 만듦");
                 did = true;
             }
+            bool saving = false;
             foreach (var (b, lv) in Buildable().ToList())
             {
                 var cost = Cost(b, lv);
-                if (!CanPay(cost)) continue;
+                if (!CanPay(cost))
+                {
+                    // 재료는 다 있고 멜만 모자라면, 모으는 사람은 다른 데 쓰지 않고 기다린다.
+                    if (BuildingRules.HasItems(Save, cost) && rng.NextDouble() < p.Saves) { saving = true; break; }
+                    continue;
+                }
                 Pay(cost);
                 Save.SetLevel(b, lv);
                 today.Notes.Add(BuildName(b) + lv);
+                Paid("짓기", cost.Coins);
                 did = true;
                 break;
             }
+            if (!did && !saving) did = Shop();
             if (!did) break;
         }
     }
@@ -310,6 +364,63 @@ sealed class Sim
 
     void Spend(int coins) { today.CoinsSpent += coins; }
 
+    /// <summary>멜을 어디에 썼는지 나눠 센다.</summary>
+    public readonly Dictionary<string, int> CoinSinks = new Dictionary<string, int>();
+    void Paid(string sink, int coins) { CoinSinks[sink] = CoinSinks.TryGetValue(sink, out var c) ? c + coins : coins; }
+
+    /// <summary>오두막 상점에서 갖고 싶은 것 하나를 사거나, 살 수 있는 악기 다듬기를 한다. 튜토리얼 악기를 만들기 전에는 신발만.</summary>
+    bool Shop()
+    {
+        int c0 = Save.Coins;
+        foreach (var item in WishOrder)
+        {
+            if (item != ShopItem.Boots && !Save.OwnedInstruments.Contains(Instrument.Harp)) break;
+            if (GearShopRules.Buy(Save, item) != BuyResult.Bought) continue;
+            Spend(c0 - Save.Coins);
+            Paid("상점", c0 - Save.Coins);
+            today.Notes.Add("산 것 " + item);
+            return true;
+        }
+        foreach (var inst in Save.OwnedInstruments.ToList())
+        {
+            int[] mats = Save.Materials.ToArray();
+            if (BuildingRules.RefineInstrument(Save, inst) != UpgradeResult.Done) continue;
+            TrackMaterialDelta(mats);
+            Spend(c0 - Save.Coins);
+            Paid("다듬기", c0 - Save.Coins);
+            today.Notes.Add(InstName(inst) + " 다듬기");
+            return true;
+        }
+        return false;
+    }
+
+    void ClaimMilestones()
+    {
+        int coins, threads;
+        if (MilestoneRules.ClaimAll(Save, out coins, out threads) > 0) Count("수집 기록", coins);
+    }
+
+    void Serenade()
+    {
+        int listeners, ups;
+        foreach (var i in Save.OwnedInstruments.OrderByDescending(x => SerenadeRules.ListenerCount(Save, x)))
+            if (SerenadeRules.Play(Save, i, new R(rng), out listeners, out ups) == SerenadeResult.Played) return;
+    }
+
+    void Breed()
+    {
+        foreach (var a in Save.Ranch)
+            foreach (var b in Save.Ranch)
+            {
+                int c0 = Save.Coins;
+                if (VillageRules.CheckBreed(Save, a, b) != BreedCheck.Ok) continue;
+                VillageRules.Breed(Save, a, b);
+                Spend(c0 - Save.Coins);
+                Paid("짝짓기", c0 - Save.Coins);
+                return;
+            }
+    }
+
     void CraftSongs()
     {
         foreach (var id in SongRules.All)
@@ -320,6 +431,7 @@ sealed class Sim
             if (SongRules.Craft(Save, id) == CraftSongResult.Done)
             {
                 Spend(c0 - Save.Coins);
+                Paid("악보", c0 - Save.Coins);
                 TrackMaterialDelta(mats);
                 today.Notes.Add("곡 " + id);
             }
@@ -336,26 +448,39 @@ sealed class Sim
         Count("오늘의 노래", Save.Coins - c0);
     }
 
+    public readonly int[] ConcertRanks = new int[6];
+    public readonly int[] TameTries = new int[7], TameWins = new int[7];
+
     void Concert()
     {
         if (Save.LevelOf(BuildingId.Stage) <= 0 || BandRules.PlayedToday(Save) || Save.Ranch.Count == 0) return;
-        var members = Save.Ranch.Where(m => !LabiGrowthRules.IsKid(m)).OrderByDescending(m => Spec(m).Grade).Take(4).ToList();
-        int coins = ShepherdLevelRules.ScaleIncome(BandRules.BaseCoins(members), Level);
-        Gain("공연", coins);
-        Save.ConcertDay = Save.Day;
-        Save.ConcertsDone++;
-        int lv = Level;
-        ShepherdLevelRules.Gain(Save, ShepherdLevelRules.ConcertExp);
+        // 등급 높은 라비를 자리 수만큼 세운다(진짜 자리 수·합주 보너스·등급 배율).
+        for (int i = 0; i < BandRules.MaxSeats; i++) BandRules.Seat(Save, i, 0);
+        int seat = 0;
+        foreach (var m in Save.Ranch.Where(m => !LabiGrowthRules.IsKid(m)).OrderByDescending(m => Spec(m).Grade).ThenBy(m => m.Id).Take(BandRules.SeatCount(Save.LevelOf(BuildingId.Stage))).ToList())
+            BandRules.Seat(Save, seat++, m.Id);
+        var open = BandSongBook.Order.Where(id => BandSongBook.IsUnlocked(Save, id)).ToList();
+        if (open.Count == 0) return;
+        var song = open[rng.Next(open.Count)];
+        var result = Skill.Concert(p, song, p.ConcertDifficulty, rng);
+        int lv = Level, coins, ups;
+        var combos = new List<BandCombo>();
+        var members = new List<MonsterInstance>();
+        double mult = BandRecords.RewardMultiplier(result.Rank, result.Difficulty, 0);
+        if (BandRules.Perform(Save, song, new R(rng), members, combos, new List<BandCombo>(), mult, out coins, out ups) != ConcertResult.Played) return;
+        Count("공연", coins);
+        ConcertRanks[(int)result.Rank]++;
+        int weekly; string egg;
+        if (BandWeeklyRules.TryComplete(Save, result, members, combos, new R(rng), out weekly, out egg)) Count("주간 공연", weekly);
         Note(lv);
-        today.Minutes += MinConcert;
+        today.Minutes += MinConcertMenu + Skill.SecondsOf(song) / 60;
         cfg.RanchWork?.OnConcert(Save);
     }
 
     void SetCompanions()
     {
         if (Save.Ranch.Count == 0) return;
-        int slots = Level >= ShepherdLevelRules.LevelForCompanionSlots(3) ? 3 : Level >= ShepherdLevelRules.LevelForCompanionSlots(2) ? 2 : 1;
-        Save.CompanionSlots = slots;
+        int slots = Math.Max(1, Save.CompanionSlots); // 칸은 상점에서 산다(Shop)
         // 못 잡은 라비가 요구하는 동료를 먼저, 그다음 높은 등급.
         var want = new List<MonsterInstance>();
         var need = MonsterCatalog.All.Values.Where(s => s.RequiredCompanionId != null && !Caught(s.Id)).Select(s => s.RequiredCompanionId).ToHashSet();
@@ -546,11 +671,24 @@ sealed class Sim
             MatIn[(int)m] += amount;
             today.MatGained += amount;
         }
+        // 막힌 자리(진짜 규칙): 데려간 동료가 열 수 있으면 연다.
+        var party = new PartyInfo();
+        foreach (var cid in ctx.CompanionSpecies) { party.Species.Add(cid); party.Abilities.Add(MonsterCatalog.Get(cid).Ability); }
+        for (int g = 0; g < zone.Gates.Length; g++)
+        {
+            if (!GateRules.CanOpen(zone.Gates[g].Kind, party) || rng.NextDouble() >= p.EventDone) continue;
+            int[] mats = Save.Materials.ToArray();
+            var got = GateRules.Open(Save, h, zone.GateOffset + g, zone.Gates[g].Kind, new R(rng));
+            if (got == null) continue;
+            Count("막힌 자리", got.Coins);
+            TrackMaterialDelta(mats);
+        }
         // 테이밍.
         if (target != null && rng.NextDouble() < findChance)
         {
             var spec = MonsterCatalog.Get(target);
             if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) today.NoInstrument++;
+            else if (!TameLevelRules.CanTame(spec.Grade, Level)) today.TooHard++;
             else if (!CallOver(spec)) Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
             else
             {
@@ -559,7 +697,11 @@ sealed class Sim
                 MeetingRules.Met(Save);
                 ZoneMemoryRules.RecordMet(Save, h, z, spec.Id);
                 if (firstHere) today.FirstMet++;
-                if (rng.NextDouble() < p.TameChance(spec.Grade)) Tamed(spec, false, h);
+                var tried = Skill.Tame(p, spec, Save, new R(rng), rng);
+                today.Minutes += tried.Seconds / 60;
+                int g = Math.Min(6, spec.Grade);
+                TameTries[g]++;
+                if (tried.Ok) { TameWins[g]++; Tamed(spec, false, h, CalmGrade.Bonus(tried.Rank)); }
                 else Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
             }
         }
@@ -572,7 +714,7 @@ sealed class Sim
         {
             today.Minutes += MinFierce;
             var fid = zone.FierceIds[rng.Next(zone.FierceIds.Length)];
-            if (rng.NextDouble() < p.FierceWin)
+            if (TameLevelRules.CanTame(MonsterCatalog.Get(fid).Grade, Level) && rng.NextDouble() < p.FierceWin)
             {
                 Save.AddMaterial(CraftMaterial.Fang, BuildingRules.FangsFromFierce);
                 MatIn[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
@@ -616,6 +758,8 @@ sealed class Sim
     {
         if (rng.NextDouble() >= p.QuestDone) return;
         var before = UnsentLetterRules.StepOf(Save);
+        int coins0 = Save.Coins;
+        int[] mats0 = Save.Materials.ToArray();
         for (int guard = 0; guard < 12; guard++)
         {
             var scene = UnsentLetterRules.AutoScene(Save);
@@ -624,6 +768,8 @@ sealed class Sim
             LetterReward reward;
             if (scene == LetterScene.None || !UnsentLetterRules.Finish(Save, scene, time, out reward)) break;
         }
+        if (Save.Coins > coins0) Count("편지 선물", Save.Coins - coins0);
+        TrackMaterialDelta(mats0);
         if (before < LetterStep.Done && UnsentLetterRules.SongOpen(Save)) today.Notes.Add("편지 끝");
         var stage = NaraeSongRules.StageOf(Save);
         if (stage == NaraeStage.Rumor) NaraeSongRules.HearRumor(Save);
@@ -674,13 +820,13 @@ sealed class Sim
         if (id.HasValue && SongRules.MarkHeard(Save, id.Value)) today.Notes.Add("들은 곡 " + id.Value);
     }
 
-    void Tamed(MonsterSpec spec, bool fierce, HabitatId h)
+    void Tamed(MonsterSpec spec, bool fierce, HabitatId h, int rankBonus = 1)
     {
         bool first = !Caught(spec.Id);
         int lv = Level;
-        // 진짜 보상(HabitatController 테이밍 끝): 멜 2(사나운 6) + 등급 보너스(어림 1),
+        // 진짜 보상(HabitatController 테이밍 끝): 멜 2(사나운 6) + 등급 보너스(사나운 라비만 어림 1),
         // 경험치 = 등급 표(첫 종 2배) + 사나운 라비면 더. 목장이 가득해도 도감·경험치는 받는다.
-        int reward = (fierce ? 6 : 2) + 1;
+        int reward = (fierce ? 6 : 2) + rankBonus;
         Gain("테이밍", reward);
         ShepherdLevelRules.Gain(Save, ShepherdLevelRules.TameExp(spec.Grade, first) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0));
         cfg.RanchWork?.OnTame(Save);
@@ -714,10 +860,12 @@ sealed class Sim
         if (!VillageRules.HasRanchRoom(Save))
         {
             today.RanchFullLost++;
+            if (!Save.Ranch.Any(x => x.SpeciesId == spec.Id)) today.RanchFullLostNew++;
             Note(lv);
             return;
         }
-        var m = MonsterInstance.CreateWild(Save.NextMonsterId++, spec, false, new R(rng));
+        var m = MonsterInstance.CreateWild(Save.NextMonsterId++, spec, rng.NextDouble() < RanchRules.WildVariantChance, new R(rng));
+        LabiGrowthRules.GiveGender(Save, m, new R(rng));
         Save.Ranch.Add(m);
         if (Save.CompanionIds.Count == 0) Save.CompanionIds.Add(m.Id);
         Note(lv);
