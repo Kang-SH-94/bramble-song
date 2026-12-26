@@ -23,7 +23,7 @@ namespace BrambleSong.Logic
     {
         /// <summary>기능 스위치(작업 규칙 9번). 끄면 고르는 단추가 사라지고 모든 곡을 끝까지 친다.</summary>
         [NoAutoStaticsCleanup] // 상수 스위치
-        public static readonly bool Enabled = false; // 끝맺음 소리를 확인받는 동안 꺼 둔다. 확인되면 true
+        public static readonly bool Enabled = true;
 
         private struct Cut
         {
