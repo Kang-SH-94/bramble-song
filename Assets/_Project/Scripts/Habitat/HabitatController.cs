@@ -141,7 +141,7 @@ namespace BrambleSong
         public bool ChasedOut;
     }
 
-    public sealed partial class HabitatController : MonoBehaviour, IBossView, ICalmHeadline
+    public sealed partial class HabitatController : MonoBehaviour, IBossView, ICalmHeadline, ICalmPlace
     {
         // ---- 움직임 수치(타일 단위). 시험판 3에서 옮겼다. ----
         public const float WalkSpeed = 5.4f;
@@ -229,6 +229,8 @@ namespace BrambleSong
         /// <summary>테이밍에서 쓰는 키 수(별마다 정한 표, TamingStarRules).</summary>
         public int CalmKeyCount { get { return TamingStarRules.KeysFor(CalmSpec != null ? CalmSpec.Grade : 1, BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument))); } }
         public MonsterSpec CalmSpec { get; private set; }
+        /// <summary>테이밍창 풍경: 지금 있는 서식지를 따른다.</summary>
+        public TamingScene CalmScene { get { return TamingSceneRules.SceneAt(CalmSpec.Id, Habitat.Id, InStarGrove); } }
         public TamingResult Result { get; private set; }
         public float CheerLeft { get; private set; }
         public float CheerCooldownLeft { get; private set; }

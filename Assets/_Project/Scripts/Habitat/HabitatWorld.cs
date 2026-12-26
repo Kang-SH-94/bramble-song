@@ -258,6 +258,7 @@ namespace BrambleSong
 
     public sealed class FxParticle : MonoBehaviour
     {
+        private const float KeepPerFrame = 0.9f; // 60프레임에서 한 장마다 남는 빠르기
         public Vector2 Velocity;
         public float Life = 0.4f;
         private float age;
@@ -271,8 +272,9 @@ namespace BrambleSong
         private void Update()
         {
             age += Time.deltaTime;
-            transform.position += (Vector3)(Velocity * Time.deltaTime);
-            Velocity *= 0.9f;
+            // 프레임마다 곱하지 않고 시간으로 계산한다: 높은 프레임에서도 하트가 같은 높이로 떠오른다(FrameDamp)
+            transform.position += (Vector3)(Velocity * BrambleSong.Logic.FrameDamp.Travel(KeepPerFrame, Time.deltaTime));
+            Velocity *= BrambleSong.Logic.FrameDamp.Keep(KeepPerFrame, Time.deltaTime);
             if (sr != null)
             {
                 var c = sr.color;

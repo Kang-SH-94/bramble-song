@@ -62,13 +62,30 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static StallProofClock clock = new StallProofClock();
 
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static SmoothClock smooth = new SmoothClock();
+
         /// <summary>
         /// 달래기 판정 시계(초) = 소리 시계 - 입력 보정. dspTime을 바로 읽지 않고 이것을 쓴다:
         /// 에디터에서 소리 장치가 바뀌면 dspTime이 멈춰 노트·준비 숫자·키 입력이 모두 멈춘 것처럼 보이기 때문이다(StallProofClock).
+        /// 그 값은 소리 버퍼 단위로 계단처럼 올라 높은 프레임에서 노트가 끊겨 보이므로 고르게 편다(SmoothClock).
         /// </summary>
         public static double JudgeNow
         {
-            get { return clock.Sample(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble) - InputOffsetSeconds; }
+            get
+            {
+                double real = Time.realtimeSinceStartupAsDouble;
+                return smooth.Sample(clock.Sample(AudioSettings.dspTime, real), real) - InputOffsetSeconds;
+            }
+        }
+
+        /// <summary>
+        /// 고르게 펴기 전 소리 시계(초, 입력 보정 없음). 음악 위치(timeSamples)와 견줄 때만 쓴다:
+        /// 음악 위치도 같은 버퍼 계단으로 오르므로, 계단끼리 견줘야 어긋남이 흔들리지 않는다(BandMusicSync).
+        /// </summary>
+        public static double SoundBlockNow
+        {
+            get { return clock.Sample(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble); }
         }
 
         /// <summary>판정 시계로 정한 소리 시각(악보 바퀴 시작 등)을 실제 소리 장치 시각으로 바꾼다. 소리를 예약할 때 쓴다.</summary>
@@ -83,6 +100,7 @@ namespace BrambleSong
         {
             Backend = null; // AudioCalmBackend가 BeforeSceneLoad에서 다시 꽂는다
             fallback = null; // 지난 Play의 임시 소리 오브젝트는 이미 지워졌다
+            smooth = new SmoothClock();
             clock = new StallProofClock(); // 지난 Play에서 쌓인 멈춤 보정을 버린다
             outputLatency = -1; // 소리 장치 설정이 바뀌었을 수 있어 다시 잰다
         }

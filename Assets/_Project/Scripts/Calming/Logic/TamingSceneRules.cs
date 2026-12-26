@@ -6,7 +6,7 @@ using System;
 namespace BrambleSong.Logic
 {
     /// <summary>테이밍 풍경. 파일 이름은 TamingSceneRules.FileOf.</summary>
-    public enum TamingScene { Glade = 0, Cliff = 1 }
+    public enum TamingScene { Glade = 0, Cliff = 1, Spring = 2, Swamp = 3, Cave = 4, Grove = 5 }
 
     public static class TamingSceneRules
     {
@@ -27,24 +27,57 @@ namespace BrambleSong.Logic
         /// <summary>양옆 칸(라비 정보, 알아낸 취향)의 위 끝·화면 끝과의 사이.</summary>
         public const float SideTop = 150, SideMargin = 16;
 
-        /// <summary>종에 어울리는 풍경. 하늘을 나는 라비는 구름 위 벼랑, 나머지는 숲속 빈터.</summary>
+        /// <summary>
+        /// 지금 있는 곳의 풍경. 같은 라비라도 만난 서식지에 따라 달라진다.
+        /// 폭풍매만 어디서 만나든 폭풍이 치는 구름 벼랑이다(폭풍을 쫓는 이야기의 새).
+        /// </summary>
+        public static TamingScene SceneAt(string speciesId, HabitatId habitat, bool inStarGrove)
+        {
+            if (speciesId == "hawk") return TamingScene.Cliff;
+            return inStarGrove ? TamingScene.Grove : HabitatScene(habitat);
+        }
+
+        /// <summary>만난 곳을 모를 때(카드·테이밍 테스트) 그 라비가 사는 곳의 풍경.</summary>
         public static TamingScene SceneOf(string speciesId)
         {
+            MonsterSpec spec;
+            if (speciesId == "hawk") return TamingScene.Cliff;
+            if (speciesId == null || !MonsterCatalog.All.TryGetValue(speciesId, out spec)) return TamingScene.Glade;
+            if (spec.GroveOnly) return TamingScene.Grove;
+            if (spec.Habitats != null && spec.Habitats.Length > 0) return HabitatScene(spec.Habitats[0]);
+            // 사나운 라비는 사는 곳이 종 표에 없고 서식지 표(HabitatCatalog의 FierceIds)에 여럿 적혀 있다. 가장 어울리는 한 곳을 쓴다.
             switch (speciesId)
             {
-                case "hawk":
-                case "cometbird":
-                case "skymanta":
-                    return TamingScene.Cliff;
+                case "snake":
+                case "croc": return TamingScene.Swamp;
+                case "panther": return TamingScene.Cave;
+            }
+            return TamingScene.Glade;
+        }
+
+        private static TamingScene HabitatScene(HabitatId habitat)
+        {
+            switch (habitat)
+            {
+                case HabitatId.Spring: return TamingScene.Spring;
+                case HabitatId.Swamp: return TamingScene.Swamp;
+                case HabitatId.Cave: return TamingScene.Cave;
                 default: return TamingScene.Glade;
             }
         }
 
-        /// <summary>그림 파일(Resources/). bloom이면 마음이 열렸을 때의 밝은 그림.</summary>
+        /// <summary>그림 파일(Resources/). bloom이면 마음이 열렸을 때의 밝은 그림. 매 프레임 부르므로 글을 이어 붙이지 않는다.</summary>
         public static string FileOf(TamingScene scene, bool bloom)
         {
-            if (scene == TamingScene.Cliff) return bloom ? "TamingScene/cliff" : "TamingScene/cliff_w";
-            return bloom ? "TamingScene/glade" : "TamingScene/glade_w";
+            switch (scene)
+            {
+                case TamingScene.Cliff: return bloom ? "TamingScene/cliff" : "TamingScene/cliff_w";
+                case TamingScene.Spring: return bloom ? "TamingScene/spring" : "TamingScene/spring_w";
+                case TamingScene.Swamp: return bloom ? "TamingScene/swamp" : "TamingScene/swamp_w";
+                case TamingScene.Cave: return bloom ? "TamingScene/cave" : "TamingScene/cave_w";
+                case TamingScene.Grove: return bloom ? "TamingScene/grove" : "TamingScene/grove_w";
+                default: return bloom ? "TamingScene/glade" : "TamingScene/glade_w";
+            }
         }
 
         /// <summary>경계할 때 비가 오는 풍경인지(아니면 안개).</summary>

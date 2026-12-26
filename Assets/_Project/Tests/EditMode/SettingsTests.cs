@@ -42,9 +42,10 @@ namespace BrambleSong.Tests
         public void FrameLimitSnapsToOptions()
         {
             Assert.AreEqual(144, SettingsRules.NearestFrameLimit(140));
-            Assert.AreEqual(165, SettingsRules.NearestFrameLimit(240));
-            Assert.AreEqual(30, SettingsRules.NearestFrameLimit(0));
-            CollectionAssert.AreEqual(new[] { 30, 60, 120, 144, 165 }, SettingsRules.FrameLimitOptions);
+            Assert.AreEqual(240, SettingsRules.NearestFrameLimit(999), "망가진 큰 값이 제한 없음이 되면 안 된다");
+            Assert.AreEqual(30, SettingsRules.NearestFrameLimit(-5));
+            Assert.AreEqual(0, SettingsRules.NearestFrameLimit(SettingsRules.UnlimitedFrames));
+            CollectionAssert.AreEqual(new[] { 30, 60, 120, 144, 165, 240, 0 }, SettingsRules.FrameLimitOptions);
         }
 
         [Test]
@@ -52,8 +53,8 @@ namespace BrambleSong.Tests
         {
             var o = SettingsRules.FrameLimitOptions;
             Assert.AreEqual(120, SettingsRules.StepOption(o, 60, +1));
-            Assert.AreEqual(30, SettingsRules.StepOption(o, 165, +1));
-            Assert.AreEqual(165, SettingsRules.StepOption(o, 30, -1));
+            Assert.AreEqual(30, SettingsRules.StepOption(o, 0, +1));
+            Assert.AreEqual(0, SettingsRules.StepOption(o, 30, -1));
             Assert.AreEqual(60, SettingsRules.StepOption(o, 77, +1)); // 목록에 없는 값이면 처음부터
         }
 
@@ -73,10 +74,22 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void FrameLimitIsGreyedWhenVSyncOn()
+        public void PickedFrameRateIsReallyUsed()
         {
-            Assert.IsFalse(SettingsRules.FrameLimitApplies(new SettingsData { VSync = true }));
-            Assert.IsTrue(SettingsRules.FrameLimitApplies(new SettingsData { VSync = false }));
+            var d = new SettingsData();
+            Assert.AreEqual(0, SettingsRules.FrameChoice(d), "처음 값은 모니터에 맞춤");
+            for (int i = 1; i < SettingsRules.FrameChoiceCount; i++)
+            {
+                SettingsRules.PickFrameChoice(d, i);
+                SettingsRules.Sanitize(d); // 저장했다 다시 켜도 같아야 한다
+                Assert.IsFalse(d.VSync, "수직동기화가 켜져 있으면 Unity가 고른 수를 무시한다");
+                Assert.AreEqual(i, SettingsRules.FrameChoice(d));
+                int fps = SettingsRules.FrameLimitOptions[i - 1];
+                Assert.AreEqual(fps == 0 ? -1 : fps, SettingsRules.TargetFrameRate(d));
+            }
+            SettingsRules.PickFrameChoice(d, 0);
+            Assert.IsTrue(d.VSync);
+            Assert.AreEqual(-1, SettingsRules.TargetFrameRate(d));
         }
 
         // 버그: 옛 추천을 따라 -150까지 밀린 소리 지연 보정이 저장에 남아, 노래가 노트보다 0.13초 늦게 들렸다(12-26 소감).
