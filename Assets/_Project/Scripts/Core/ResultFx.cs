@@ -116,11 +116,7 @@ namespace BrambleSong
         /// <summary>둥근 글꼴에 그 글의 모든 글자가 있는지(없으면 본문 글꼴로 그린다: 중국어 鸮처럼 원래 글꼴에 없는 글자).</summary>
         public static bool CanRound(string text)
         {
-            var f = LocFonts.RoundCurrent;
-            if (f == null || string.IsNullOrEmpty(text)) return false;
-            for (int i = 0; i < text.Length; i++)
-                if (text[i] != ' ' && !f.HasCharacter(text[i])) return false;
-            return true;
+            return LocFonts.CanRound(text);
         }
 
         /// <summary>둥근 글꼴 글 모양. roundOk가 거짓이면(글자가 없으면) 굵은 본문 글꼴.</summary>

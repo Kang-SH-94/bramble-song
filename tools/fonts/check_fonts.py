@@ -49,24 +49,21 @@ for code, chars in missing.items():
 if missing:
     print("python3 tools/fonts/build_fonts.py 를 다시 돌려 주세요")
 
-# 둥근 글꼴(결과 창 제목·숫자·라비 이름): 번역표에서 그 키의 글자가 들어 있는지.
-# 원래 글꼴에 없는 글자(예: 중국어 鸮)는 게임이 그 이름만 본문 글꼴로 그리므로 괜찮다. 그래서 "원래 글꼴에도 없는 글자"는 넘어가고,
-# 원래 글꼴에는 있는데 만든 글꼴에 빠진 글자(다시 만들지 않음)만 실패로 본다.
+# 둥근 글꼴(결과 창 제목·숫자·라비 이름·리듬 화면의 판정과 콤보): 번역표에서 그 키의 글자가 글자 표(RoundFontChars.txt)와 글꼴에 있는지.
+# 원래 글꼴에 없는 글자(예: 중국어 鸮)는 표의 셋째 칸에 적혀 있고, 게임이 그 글 전체를 본문 글꼴로 그리므로 괜찮다.
+# 표에 아예 없는 글자는 글꼴을 다시 만들지 않은 것이라 실패로 본다(자동 검사에는 원래 글꼴이 없어 표로 본다).
 sys.path.insert(0, os.path.dirname(__file__))
 import build_round_fonts as rnd  # noqa: E402
 round_missing = {}
+with open(rnd.CHARS, encoding="utf-8") as f:
+    table = {cells[0]: cells[1:] for cells in (line.rstrip("\n").split("\t") for line in f)}
 for code in rnd.FONTS:
     made = set(TTFont(os.path.join(RES, "Fonts", "RoundFont-%s.ttf" % code)).getBestCmap())
-    src_path = os.path.join(rnd.FONT_DIR, os.path.basename(rnd.FONTS[code]))
-    src = set(TTFont(src_path).getBestCmap()) if os.path.exists(src_path) else None
-    for ch in rnd.round_text(code):
-        if ord(ch) in made:
-            continue
-        if src is not None and ord(ch) not in src:
-            continue  # 원래 글꼴에 없는 글자: 게임이 본문 글꼴로 대신 그린다
-        if src is None and not ch.isdigit() and ch not in "+!":
-            continue  # 원래 글꼴을 못 받은 자동 검사: 숫자·기호만 꼭 본다
-        round_missing.setdefault(code, set()).add(ch)
+    listed, absent = table[code]
+    gone = {ch for ch in rnd.round_text(code) if ch != " " and ch not in listed and ch not in absent}
+    gone |= {ch for ch in listed if ord(ch) not in made}  # 표에는 있는데 글꼴에 없으면 그 글자만 다른 글꼴로 나온다
+    if gone:
+        round_missing[code] = gone
 for code, chars in round_missing.items():
     print("둥근 글꼴 %s에 없는 글자: %s (python3 tools/fonts/build_round_fonts.py 를 다시 돌려 주세요)" % (code, "".join(sorted(chars))))
 
