@@ -403,6 +403,8 @@ namespace BrambleSong.Logic
         public List<RanchStation> RanchStations = new List<RanchStation>();
         /// <summary>오늘 아침 먹이를 못 먹어 일을 쉬는 라비 Id.</summary>
         public List<int> RanchHungryIds = new List<int>();
+        /// <summary>차려 둔 마중 자리(WelcomeRules). 옛 저장에는 없어 빈 목록으로 시작한다.</summary>
+        public List<WelcomeSpot> WelcomeSpots = new List<WelcomeSpot>();
 
         public DexEntry DexFor(string speciesId)
         {
@@ -518,6 +520,8 @@ namespace BrambleSong.Logic
             if (data.RanchParts == null) data.RanchParts = new List<int>();
             if (data.RanchStations == null) data.RanchStations = new List<RanchStation>();
             if (data.RanchHungryIds == null) data.RanchHungryIds = new List<int>();
+            if (data.WelcomeSpots == null) data.WelcomeSpots = new List<WelcomeSpot>();
+            data.WelcomeSpots.RemoveAll(w => w == null || string.IsNullOrEmpty(w.SpeciesId) || MonsterCatalog.Get(w.SpeciesId) == null);
             if (data.SongEnergy < 0) data.SongEnergy = 0;
             // 암수가 생기기 전 저장: 같은 종 두 마리면 짝이 맞게 정해 준다. 자라는 중 칸은 0이라 모두 다 큰 라비다.
             LabiGrowthRules.FillMissingGenders(data);

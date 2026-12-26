@@ -39,6 +39,11 @@ namespace BrambleSong.Logic
         /// <summary>사나운 괴물이 들어온 뒤 몇 초에 나타나는지. 안 나오면 -1.</summary>
         public double FierceAt = -1;
         public string FierceId;
+        /// <summary>마중 자리로 초대한 라비(WelcomeRules). 지금 와 있지 않으면 null. 우연히 숨은 라비(TargetId)와 따로다.</summary>
+        public string GuestId;
+        /// <summary>초대한 라비의 덤불 칸. HasGuestSpot이 켜졌을 때만 쓴다(와 있지 않아도 자리는 있다).</summary>
+        public GridPoint GuestSpot;
+        public bool HasGuestSpot;
     }
 
     /// <summary>방문 때 알아야 하는 플레이어 쪽 상황.</summary>
