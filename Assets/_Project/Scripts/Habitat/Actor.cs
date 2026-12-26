@@ -109,6 +109,10 @@ namespace BrambleSong
         public bool BounceWalk;
         public bool BounceHeavy;
 
+        /// <summary>같이 걷는 목동(동료 라비만). 그림을 목동에게서 떨어진 칸 수로 맞춰, 따라오는 동안 화면에서 떨리지 않게 한다.</summary>
+        public Transform Lead;
+        private BrambleSong.Logic.FollowSnap followSnap;
+
         public void StopAction()
         {
             heldAnim = null;
@@ -279,8 +283,14 @@ namespace BrambleSong
         private void LateUpdate()
         {
             Vector3 w = transform.position;
+            float drawX = Units.SnapToRender(w.x), drawY = Units.SnapToRender(w.y);
+            if (Lead != null)
+            {
+                Vector3 lead = Lead.position;
+                followSnap.Place(w.x, w.y, lead.x, lead.y, Units.RenderPixelsPerUnit, out drawX, out drawY);
+            }
             // 세계 그림판(두 배 해상도) 격자에 맞춘다. 카메라(HabitatController.SnapCamera)와 같은 격자라야 떨리지 않는다.
-            var offset = new Vector3(Units.SnapToRender(w.x) - w.x, Units.SnapToRender(w.y) - w.y, 0f);
+            var offset = new Vector3(drawX - w.x, drawY - w.y, 0f);
             // 뛰기 높이(hopPixels)는 설계 픽셀(16 PPU) 단위다.
             float up = hopPixels;
             if (body != null && BounceWalk && labi == null)

@@ -41,6 +41,13 @@ namespace BrambleSong.Logic
         public const float MaxWalk = 2.2f;
         /// <summary>빨라진 몫의 절반은 잦은 걸음, 절반은 넓은 걸음이 맡는다(한쪽만 늘리면 종종거리거나 미끄러진다).</summary>
         private static float Faster(float walk) { return walk > 1f ? 1f + (walk - 1f) * 0.5f : 1f; }
+        /// <summary>
+        /// 편한 걸음보다 빨리 따라갈 때의 차분함(0 보통, 1 다 가라앉음). 목동은 작은 라비의 편한 걸음보다 서너 배 빨라서,
+        /// 그 빠르기만큼 자주·크게 뛰면 1초에 예닐곱 번 들썩여 흐려 보였다(12-26 지적). 빨리 갈 때는 낮고 길게 뛴다.
+        /// </summary>
+        private float Calm { get { return RigMath.Clamp((speed - 1f) / 0.6f, 0f, 1f); } }
+        /// <summary>빨리 갈 때 1초에 뛰는(뒤뚱거리는) 횟수의 끝. 눈이 한 번 한 번을 따라갈 수 있는 만큼.</summary>
+        public const float RunRate = 2.8f;
         private const float MaxStep = 0.1f;
 
         public int View { get; private set; }
@@ -98,7 +105,9 @@ namespace BrambleSong.Logic
             if (walk <= 0f && speed < 0.02f) speed = 0f;
             float before = Lift;
             bool fly = gait.Move == LabiMove.Fly;
-            float rate = gait.Rate * RigMath.Lerp(0.72f, 1f, Math.Min(1f, speed)) * Faster(speed);
+            float rate = gait.Rate * RigMath.Lerp(0.72f, 1f, Math.Min(1f, speed)) * Faster(speed), calm = Calm;
+            // 네 발은 발이 미끄러지지 않게 잦은 걸음을 그대로 두고 몸만 덜 흔든다
+            if (gait.Move == LabiMove.Hop || gait.Move == LabiMove.Waddle) rate = RigMath.Lerp(rate, Math.Min(RunRate, gait.Rate * 1.25f), calm);
             if (fly)
             {
                 // 날개는 쉬지 않는다: 떠 있으려면 가만히 있을 때도 천천히 젓는다
@@ -120,14 +129,14 @@ namespace BrambleSong.Logic
                     else Stepped = (int)(phase * 2f) != (int)(was * 2f);
                     if (phase >= 1f)
                     {
-                        if (gait.Move == LabiMove.Hop) squash.V -= gait.Squash * 5f; // 내려앉는 순간 눌렸다 되돌아온다
+                        if (gait.Move == LabiMove.Hop) squash.V -= gait.Squash * 5f * (1f - 0.65f * calm); // 내려앉는 순간 눌렸다 되돌아온다
                         if (wantsCheer && ++cheer >= 2f) cheer = -1f;
                         phase = walk > 0f || (wantsCheer && cheer >= 0f) ? phase - 1f : 0f;
                     }
                 }
                 go += ((walk > 0f || phase > 0f ? 1f : 0f) - go) * Math.Min(1f, dt * 14f);
                 float q = RigMath.Clamp((phase - GroundPart) / (1f - GroundPart), 0f, 1f);
-                if (gait.Move == LabiMove.Hop) Lift = 4f * q * (1f - q) * gait.Height * (wantsCheer ? 1.35f : RigMath.Lerp(0.7f, 1f, Math.Min(1f, speed)));
+                if (gait.Move == LabiMove.Hop) Lift = 4f * q * (1f - q) * gait.Height * (wantsCheer ? 1.35f : RigMath.Lerp(0.7f, 1f, Math.Min(1f, speed)) * (1f - 0.4f * calm));
                 else Lift = Math.Abs(RigMath.Sin(phase * RigMath.Tau)) * go * (gait.Move == LabiMove.Trot ? 0.02f : gait.Height);
             }
             jump = 0f;
@@ -175,37 +184,37 @@ namespace BrambleSong.Logic
         public void Pose(LabiShape s, RigAffine[] bones)
         {
             bool side = View == ShepherdRigView.Side;
-            float tall = s.Tall, a = phase * RigMath.Tau, still = 1f - go;
+            float tall = s.Tall, a = phase * RigMath.Tau, still = 1f - go, soft = 1f - 0.55f * Calm;
             float stretch = squash.X + RigMath.Sin(time * 2.7f) * 0.012f * (gait.Move == LabiMove.Fly ? 0.5f : still);
             float roll = 0f, dx = 0f;
             switch (gait.Move)
             {
                 case LabiMove.Hop:
                     if (phase > 0f && phase < GroundPart)
-                        stretch -= gait.Squash * 0.7f * RigMath.Sin((float)Math.PI * phase / GroundPart); // 뛰기 전에 웅크린다
+                        stretch -= gait.Squash * 0.7f * soft * RigMath.Sin((float)Math.PI * phase / GroundPart); // 뛰기 전에 웅크린다
                     else if (phase >= GroundPart)
                     {
                         float q = (phase - GroundPart) / (1f - GroundPart), c = RigMath.Cos((float)Math.PI * q);
-                        stretch += gait.Squash * 0.7f * c * c;
-                        if (side) roll = -gait.Tilt * c; // 솟을 때 코가 들리고 내려올 때 숙인다
+                        stretch += gait.Squash * 0.7f * soft * c * c;
+                        if (side) roll = -gait.Tilt * soft * c; // 솟을 때 코가 들리고 내려올 때 숙인다
                     }
                     if (side && gait.Stride > 0f && cheer < 0f)
                     {
                         float half = gait.Stride * GroundPart * 0.5f * Math.Min(1f, speed), g = phase / GroundPart;
                         dx = g < 1f ? half * (1f - 2f * g) : half * (2f * RigMath.Smooth(0f, 1f, (phase - GroundPart) / (1f - GroundPart)) - 1f);
-                        dx *= go;
+                        dx *= go * (1f - Calm); // 발을 땅에 붙이려 몸을 되돌리는 몫: 빨리 갈 때는 앞뒤로 덜컥거려 보여 뺀다
                     }
                     break;
                 case LabiMove.Waddle:
                     float sway = RigMath.Sin(a);
-                    roll = sway * gait.Tilt * go * (side ? 0.55f : 1f);
-                    stretch += (Math.Abs(sway) - 0.5f) * gait.Squash * 0.6f * go;
+                    roll = sway * gait.Tilt * soft * go * (side ? 0.55f : 1f);
+                    stretch += (Math.Abs(sway) - 0.5f) * gait.Squash * 0.6f * soft * go;
                     dx = side ? 0f : sway * 0.02f * go;
                     break;
                 case LabiMove.Trot:
                     // 두 발짝마다 몸이 한 번씩 뜨고, 앞뒤로 살짝 끄덕인다
-                    roll = side ? RigMath.Sin(a * 2f + 0.6f) * gait.Tilt * 0.35f * go : RigMath.Sin(a) * gait.Tilt * 0.5f * go;
-                    stretch += RigMath.Sin(a * 2f - 0.5f) * gait.Squash * 0.3f * go;
+                    roll = side ? RigMath.Sin(a * 2f + 0.6f) * gait.Tilt * 0.35f * soft * go : RigMath.Sin(a) * gait.Tilt * 0.5f * soft * go;
+                    stretch += RigMath.Sin(a * 2f - 0.5f) * gait.Squash * 0.3f * soft * go;
                     break;
                 default:
                     if (side) roll = lean.X;

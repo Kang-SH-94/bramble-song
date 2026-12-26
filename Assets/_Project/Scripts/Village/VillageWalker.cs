@@ -33,11 +33,8 @@ namespace BrambleSong.Village
         // 앞(0~3)·뒤(4~7) 걷기 그림. 뼈대로 움직일 때 발밑 그림자가 이 그림의 것을 쓴다.
         private readonly Sprite[] facingFrames = new Sprite[8];
 
-        // 발자취: 지나온 자리를 일정 간격으로 고리 모양 배열에 적어 둔다(새 메모리 할당 없음). 동료가 이 자리를 밟아 따라온다.
-        private const float TrailStep = 0.1f;
-        private readonly Vector2[] trail = new Vector2[64];
-        private int trailHead;
-        private int trailCount;
+        // 발자취: 지나온 길. 동료가 이 길을 밟아 따라온다.
+        private readonly FollowTrail trail = new FollowTrail();
 
         public void Setup(List<DecorItem> decorItems)
         {
@@ -74,37 +71,17 @@ namespace BrambleSong.Village
 
         private void ResetTrail()
         {
-            trail[0] = transform.position;
-            trailHead = 0;
-            trailCount = 1;
-        }
-
-        private void RecordTrail()
-        {
-            Vector2 p = transform.position;
-            if ((p - trail[trailHead]).sqrMagnitude < TrailStep * TrailStep) return;
-            trailHead = (trailHead + 1) % trail.Length;
-            trail[trailHead] = p;
-            if (trailCount < trail.Length) trailCount++;
+            trail.Reset(transform.position.x, transform.position.y);
         }
 
         /// <summary>
-        /// 발자취를 따라 distance(타일)만큼 뒤의 자리. 아직 그만큼 걷지 않았으면 가장 오래된 자리.
-        /// 처음 들어왔을 때는 동료가 플레이어 아래쪽(길 쪽)에 줄 서 있게 한다.
+        /// 발자취를 따라 distance(타일)만큼 뒤의 자리. 지금 목동 자리부터 재므로 목동이 걷는 만큼 매끄럽게 따라온다.
+        /// 아직 그만큼 걷지 않았으면 동료가 플레이어 아래쪽(길 쪽)에 줄 서 있게 한다.
         /// </summary>
         public Vector2 TrailPoint(float distance)
         {
-            float left = distance;
-            int idx = trailHead;
-            for (int i = 1; i < trailCount; i++)
-            {
-                int prev = (idx - 1 + trail.Length) % trail.Length;
-                float seg = Vector2.Distance(trail[idx], trail[prev]);
-                if (seg >= left) return Vector2.Lerp(trail[idx], trail[prev], seg > 0 ? left / seg : 0);
-                left -= seg;
-                idx = prev;
-            }
-            return trail[idx] + new Vector2(0, -left * 0.5f);
+            float x, y, left = trail.Behind(distance, out x, out y);
+            return new Vector2(x, y - left * 0.5f);
         }
 
         private void Update()
@@ -123,7 +100,7 @@ namespace BrambleSong.Village
                 // 벽은 따라 미끄러지고, 둥근 모서리(가로등·이웃·다리 끝)에 스치면 옆으로 비켜 지나간다(VillageMove).
                 VillageMove.Step(ref p.x, ref p.y, dx, dy, decor, awayNeighbor);
                 transform.position = p;
-                RecordTrail();
+                trail.Record(p.x, p.y);
                 if (Mathf.Abs(move.x) > 0.01f) body.flipX = move.x < 0;
                 facing = NewArtRules.FacingSuffix(move.x, move.y);
             }
@@ -168,10 +145,7 @@ namespace BrambleSong.Village
         public void Stage(float x, float y, int awayX)
         {
             transform.position = new Vector3(x, y, 0);
-            trail[0] = new Vector2(x + awayX * StageTrail, y);
-            trail[1] = new Vector2(x, y);
-            trailHead = 1;
-            trailCount = 2;
+            trail.Lay(x + awayX * StageTrail, y, x, y);
             facing = "";
             body.flipX = awayX > 0;
         }
