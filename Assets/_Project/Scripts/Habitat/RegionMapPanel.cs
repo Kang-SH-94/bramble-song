@@ -522,7 +522,7 @@ namespace BrambleSong
                 ok = true;
                 title = Hud.Text("map.region.home_title", "마을로 가기");
                 sub = HomeArmed
-                    ? Hud.Text("map.region.home_confirm", "한 번 더 누르면 나들이를 마치고 마을로 가요")
+                    ? Hud.Text("map.region.home_confirm", "한 번 더 누르면 마을로 가요")
                     : Hud.Text("map.region.home_sub", "오늘 나들이를 마치고 마을로 가요");
             }
             else if (IsHere(Theme, Zone))

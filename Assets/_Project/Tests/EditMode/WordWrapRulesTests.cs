@@ -24,6 +24,18 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void Middle_dot_is_not_left_at_line_end_or_start()
+        {
+            // 구역 이동 안내 버그: "물안개 샘으로 가요 ·"처럼 점이 줄 끝에 혼자 남았다.
+            Assert.AreEqual("샘으로 가요\n밤이 돼요", WordWrapRules.WrapText("샘으로 가요 · 밤이 돼요", 9, Len), "줄 끝");
+            Assert.AreEqual("샘으로 가요\n밤이 돼요", WordWrapRules.WrapText("샘으로 가요 · 밤이 돼요", 7, Len), "다음 줄 앞");
+            Assert.AreEqual("샘으로 가요\n밤이 돼요", WordWrapRules.Wrap("샘으로 가요 · 밤이 돼요", 9, Len), "띄어쓰기 줄바꿈");
+            Assert.AreEqual("前往泉水\n到了晚上", WordWrapRules.WrapText("前往泉水·到了晚上", 5, Len), "중국어");
+            Assert.AreEqual("泉へ行く\n夜になる", WordWrapRules.WrapText("泉へ行く・夜になる", 5, Len), "일본어");
+            Assert.AreEqual("나무 · 갈대", WordWrapRules.WrapText("나무 · 갈대", 20, Len), "한 줄 안의 점은 그대로");
+        }
+
+        [Test]
         public void Short_text_and_text_without_spaces_are_unchanged()
         {
             Assert.AreEqual("짧은 글", WordWrapRules.Wrap("짧은 글", 20, Len));
