@@ -15,7 +15,7 @@ namespace BrambleSong.Village
         // 배경은 지금 시간대를 따른다(낮에 들어가도 달밤이라 이상하다는 지적). 밤만 큰 달이 있고, 나머지는 눈이 편한 중간 밝기로 둔다.
         private static readonly string[] BackPaths = { "Cabin/sky_morning", "Cabin/sky_day", "Cabin/sky_evening", "Cabin/moon" };
         // 그림을 읽는 첫 프레임에 까는 하늘 색
-        private static readonly Color[] SkyColors = { new Color32(122, 146, 170, 255), new Color32(112, 160, 176, 255), new Color32(160, 112, 118, 255), UiSkin.MoonSky };
+        private static readonly Color[] SkyColors = { new Color32(122, 146, 170, 255), new Color32(158, 202, 212, 255), new Color32(160, 112, 118, 255), UiSkin.MoonSky };
         // 날짜 글 색: 밤은 달 위, 나머지는 종이 위
         private static readonly Color[] InkColors = { UiSkin.Text, UiSkin.Text, UiSkin.Text, UiSkin.MoonInk };
         // 목동 일러스트에 얹는 빛
