@@ -170,7 +170,8 @@ namespace BrambleSong.Village
         private string produceIcon = "icon.mat.wood";
         private string dayText, incomeText, eggsText, sleepText, sleepConfirmText, dexText, instrumentsText, ownedText;
         // 상점 줄(GearShopRules.Order 순서). 글은 값이 바뀔 때만 다시 만든다(Rebuild).
-        private const int ItemCount = 10;
+        // 개수를 여기 따로 적지 않는다: 물건(노래 오르골)을 더했을 때 여기만 10으로 남아, 오두막을 열면 오류로 화면이 비었다.
+        private const int ItemCount = CabinShopLayout.ItemCount;
         private readonly string[] itemNames = new string[ItemCount], itemDescs = new string[ItemCount], itemPrices = new string[ItemCount], itemStatus = new string[ItemCount];
         private readonly ShopState[] itemStates = new ShopState[ItemCount];
         private readonly int[] itemPriceValues = new int[ItemCount];
