@@ -90,6 +90,16 @@ namespace BrambleSong.Logic
             return picked.Width == monitor.Width && picked.Height == monitor.Height ? WindowMode.Borderless : WindowMode.Windowed;
         }
 
+        /// <summary>
+        /// 화면 모드를 바꾼다. 전체 화면으로 갈 때는 고른 크기를 지워 모니터 크기로 시작한다(그 뒤 더 작게 고르는 것은 그대로 된다).
+        /// 왜: 창 모드에서 쓰던 작은 크기가 그대로 남으면 화면 전체로 늘어나 흐려진다.
+        /// </summary>
+        public static void SwitchMode(SettingsData d, WindowMode next)
+        {
+            if (next == WindowMode.Fullscreen && d.WindowMode != WindowMode.Fullscreen) { d.ResolutionWidth = 0; d.ResolutionHeight = 0; }
+            d.WindowMode = next;
+        }
+
         /// <summary>그 화면 모드에서 이 크기가 모니터 밖으로 나가지 않는지. 창 모드는 제목 줄·작업 표시줄 자리까지 본다.</summary>
         public static bool Fits(WindowMode mode, ScreenSize size, ScreenSize monitor)
         {

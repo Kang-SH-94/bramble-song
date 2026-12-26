@@ -159,6 +159,18 @@ namespace BrambleSong.Tests
             Assert.AreEqual(1920, c[c.Count - 1].Width, "모니터보다 큰 크기는 넣지 않는다");
         }
 
+        [Test]
+        public void SmallWindowSizeDoesNotFollowIntoFullscreen()
+        {
+            var monitor = new ScreenSize(2560, 1440);
+            var d = new SettingsData { WindowMode = WindowMode.Windowed, ResolutionWidth = 960, ResolutionHeight = 540 };
+            ResolutionRules.SwitchMode(d, WindowMode.Fullscreen);
+            Assert.AreEqual(2560, ResolutionRules.Effective(d.WindowMode, d.ResolutionWidth, d.ResolutionHeight, monitor).Width, "작은 창 크기가 남으면 늘어나 흐려진다");
+            d.ResolutionWidth = 1280; d.ResolutionHeight = 720;
+            ResolutionRules.SwitchMode(d, WindowMode.Fullscreen);
+            Assert.AreEqual(1280, d.ResolutionWidth, "전체 화면에서 직접 고른 크기는 그대로");
+        }
+
         /// <summary>12-26 테스터: 최대 해상도에서 다시 내릴 수 없었다. 어느 화면 모드에서든 가장 큰 크기에서 한 칸씩 내려가고, 고른 크기가 실제로 쓰여야 한다.</summary>
         [Test]
         public void CanGoDownFromTheLargestResolutionInEveryMode([Values] WindowMode mode, [Values(1366, 1920, 2560)] int monitorWidth)
