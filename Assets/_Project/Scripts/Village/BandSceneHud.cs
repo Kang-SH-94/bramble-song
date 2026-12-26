@@ -36,7 +36,6 @@ namespace BrambleSong.Village
         private readonly Texture2D[] noteTextures = new Texture2D[4];
         private readonly double[] seenHit = new double[8], seenHold = new double[8];
 
-        public static RhythmBurst BurstForMock; // 시안용(게임에 넣을 때 저장 값으로 바꾼다)
         private BandPlaySession session; // 새 판인지 알아본다
         private RhythmSkin skin;
         private RhythmBurst burst; // 고른 이펙트
@@ -158,7 +157,7 @@ namespace BrambleSong.Village
             for (int i = 0; i < noteTextures.Length; i++)
                 if (noteTextures[i] == null) noteTextures[i] = RhythmPaint.MakeNote(RhythmSkin.LaneColors[i]);
             // PictureCache는 한 프레임에 한 장만 읽는다: 절정 그림까지 카운트 동안 미리 다 읽어 곡 중간에 멈칫하지 않게 한다.
-            burst = BurstForMock;
+            burst = root != null ? RhythmBurstRules.Worn(root.Save) : RhythmBurstRules.Default;
             var look = RhythmBurstLook.Of(burst);
             bits.SetLook(look);
             for (int i = 0; i < bitPictures.Length; i++) bitPictures[i] = PictureCache.Get(i < 4 ? look.Pictures[i] : BitPaths[i]);

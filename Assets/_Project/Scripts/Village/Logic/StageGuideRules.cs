@@ -32,12 +32,14 @@ namespace BrambleSong.Logic
         /// <summary>기록 탭: 보여 줄 기록이 생긴 뒤부터.</summary>
         public static bool ShowsRecordsTab(SaveData save) { return !Enabled || !IsFirstTime(save); }
 
-        /// <summary>테두리 탭: 몇 번 공연했거나, 이미 얻은 테두리가 있으면 보인다(퀘스트로 얻고 못 찾는 일이 없게).</summary>
+        /// <summary>테두리·이펙트 탭: 몇 번 공연했거나, 이미 얻은 테두리나 이펙트가 있으면 보인다(퀘스트로 얻고 못 찾는 일이 없게).</summary>
         public static bool ShowsFrameTab(SaveData save)
         {
             if (!Enabled || save.ConcertsDone >= FrameTabConcerts) return true;
             for (int i = 0; i < RhythmFrameRules.Count; i++)
                 if (i != (int)RhythmFrameRules.Default && RhythmFrameRules.IsOwned(save, (RhythmFrame)i)) return true;
+            for (int i = 0; i < RhythmBurstRules.Count; i++)
+                if (i != (int)RhythmBurstRules.Default && RhythmBurstRules.IsOwned(save, (RhythmBurst)i)) return true;
             return false;
         }
 

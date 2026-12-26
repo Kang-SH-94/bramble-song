@@ -602,7 +602,7 @@ calm.harmony	어울림 x1.5	Harmony x1.5	ハーモニー ×1.5	和鸣 ×1.5
 calm.bpm	BPM	BPM	BPM	BPM
 band.hud.harmony	하모니 타임!	Harmony Time!	ハーモニータイム！	和谐时刻！
 band.hud.score	점수	Score	スコア	分数
-band.tab.frame	테두리	Frames	フレーム	边框
+band.tab.frame	테두리·이펙트	Frames & Effects	フレーム・効果	边框·特效
 frame.help	공연창과 테이밍창에 두르는 테두리예요. 노트와 판정은 그대로예요	Frames for concerts and taming. Notes and timing stay the same	演奏とテイミングのフレームです。ノートと判定は変わりません	用于演出和驯服画面的边框。音符与判定不变
 frame.wearing	두르는 중	In use	使用中	使用中
 frame.msg.pick	눌러서 둘러 봐요. 가진 테두리는 바로 바뀌어요	Tap to preview. Owned frames switch right away	押すと試せます。持っているフレームはすぐ変わります	点击可预览。已拥有的边框会立即更换
@@ -621,6 +621,25 @@ frame.name.5	오로라 수정	Aurora Crystal	オーロラ水晶	极光水晶
 frame.quest.1	퀘스트: 별보다 크게	Quest: Louder Than Stars	クエスト: 星よりも大きく	任务：比星星更响亮
 frame.quest.2	퀘스트: 별이 떨어지는 밤	Quest: The Night Stars Fall	クエスト: 星が落ちる夜	任务：星星坠落之夜
 frame.quest.4	퀘스트: 부치지 못한 편지	Quest: The Unsent Letter	クエスト: 出せなかった手紙	任务：没能寄出的信
+look.frame	테두리	Frames	フレーム	边框
+look.burst	노트 이펙트	Note effects	ノート効果	音符特效
+burst.help	공연에서 노트를 치면 솟는 이펙트예요. 노트와 판정은 그대로예요	Effects when you hit notes in concerts. Notes and timing stay the same	公演でノートを叩くと出る効果です。ノートと判定は変わりません	演出中击中音符时的特效。音符与判定不变
+burst.wearing	쓰는 중	In use	使用中	使用中
+burst.msg.pick	눌러서 미리 봐요. 가진 이펙트는 바로 바뀌어요	Tap to preview. Owned effects switch right away	押すと試せます。持っている効果はすぐ変わります	点击可预览。已拥有的特效会立即更换
+burst.msg.quest	미리 보는 중이에요. 퀘스트를 마치면 받아요	Previewing. Finish the quest to get it	お試し中です。クエストを終えるともらえます	预览中。完成任务即可获得
+burst.msg.try	미리 보는 중이에요. 마음에 들면 사요	Previewing. Buy it if you like it	お試し中です。気に入ったら買えます	预览中。喜欢就买下吧
+burst.toast.bought	새 이펙트로 바꿨어요: {0} (-{1}멜)	New effect on: {0} (-{1} Mel)	新しい効果にしました: {0} (-{1}メル)	换上了新特效：{0}（-{1}梅尔）
+burst.toast.quest	새 이펙트를 받았어요: {0}. 무대 창에서 바꿔요	New effect: {0}. Change it at the stage	新しい効果をもらいました: {0}。舞台で変えられます	获得了新特效：{0}。可在舞台更换
+burst.name.0	꽃	Flowers	花	花朵
+burst.name.1	별	Stars	星	星星
+burst.name.2	음표	Music notes	音符	音符
+burst.name.3	눈송이	Snowflakes	雪の結晶	雪花
+burst.name.4	나뭇잎	Leaves	木の葉	树叶
+burst.name.5	반딧불	Fireflies	ホタル	萤火虫
+burst.name.6	물방울	Water drops	しずく	水滴
+burst.quest.1	퀘스트: 별이 떨어지는 밤	Quest: The Night Stars Fall	クエスト: 星が落ちる夜	任务：星星坠落之夜
+burst.quest.2	퀘스트: 별보다 크게	Quest: Louder Than Stars	クエスト: 星よりも大きく	任务：比星星更响亮
+burst.quest.6	퀘스트: 폭풍을 쫓는 새	Quest: The Bird That Chases Storms	クエスト: 嵐を追う鳥	任务：追逐暴风的鸟
 calm.combo_label	콤보	Combo	コンボ	连击
 calm.countin	박자를 들어요. 노트가 선에 닿을 때 눌러요.	Listen to the beat. Press when a note reaches the line.	リズムを聞いて。ノートが線に届いたら押します。	先听节拍。音符碰到线时按键。
 calm.help	처음 두 음은 연습이에요. 콤보 8부터 어울림! Esc 그만두기	The first two notes are practice. Harmony from combo 8! Esc to stop	最初の二音は練習です。コンボ8からハーモニー！Escでやめる	前两个音是练习。连击8开始和鸣！Esc停止

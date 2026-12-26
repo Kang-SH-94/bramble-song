@@ -432,6 +432,7 @@ namespace BrambleSong.UI
             }
             BandSongUnlocks.OpenAllForTest(save);
             RhythmFrameRules.OpenAllForTest(save);
+            RhythmBurstRules.OpenAllForTest(save);
             BandRules.Normalize(save);
         }
 
