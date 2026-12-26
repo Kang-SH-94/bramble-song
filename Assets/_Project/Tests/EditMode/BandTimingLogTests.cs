@@ -40,12 +40,12 @@ namespace BrambleSong.Tests
         [Test]
         public void AdviceShowsCurrentAndNextValue()
         {
-            // 누른 때 -24ms면 지금 값에서 -25만 옮기자고 한다(새 값만 보이면 -150처럼 커 보였다).
+            // 누른 때 -24ms면 지금 값에서 -24만 옮기자고 한다(새 값만 보이면 -150처럼 커 보였다).
             var a = BandTimingLog.Advise(Make(-0.024, 30, 0.005).Summarize(), -100);
             Assert.IsTrue(a.HasValue);
-            Assert.AreEqual(-25, a.Value.Shift);
+            Assert.AreEqual(-24, a.Value.Shift);
             Assert.AreEqual(-100, a.Value.Current);
-            Assert.AreEqual(-125, a.Value.Next);
+            Assert.AreEqual(-124, a.Value.Next);
             Assert.IsFalse(a.Value.Late);
             Assert.IsFalse(a.Value.AtLimit);
         }

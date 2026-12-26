@@ -105,7 +105,7 @@ namespace BrambleSong.Tests
         public void SuggestsRoundedMedianIgnoringOutliers()
         {
             var d = new List<double> { 42, 38, 51, 40, 47, 400, 44, -300 };
-            Assert.AreEqual(45, CalibrationRules.Suggest(d));
+            Assert.AreEqual(43, CalibrationRules.Suggest(d), "1ms 단위로 그대로 추천한다(5단위로 뭉개지 않는다)");
         }
 
         [Test]
@@ -120,10 +120,66 @@ namespace BrambleSong.Tests
             var d = new List<double> { 200, -180, 40, 42, 38, 44, 41, 39, 40, 43, 37, 45, 40, 42, 41, 39 };
             var used = CalibrationRules.AfterWarmUp(d);
             Assert.AreEqual(14, used.Count, "앞 두 번(손 익히기)은 뺀다");
-            Assert.AreEqual(40, CalibrationRules.Suggest(used));
+            Assert.AreEqual(41, CalibrationRules.Suggest(used), "가운데 값 40.5를 1ms 단위로");
             Assert.Less(CalibrationRules.SpreadMs(used), 5);
             var shaky = new List<double> { 0, 120, -100, 90, -80, 110, -120, 60, -60, 100, -90, 0 };
             Assert.Greater(CalibrationRules.SpreadMs(shaky), CalibrationRules.MaxSpreadMs, "흔들리면 다시 하자고 한다");
+        }
+
+        // 버그: 16번을 다 누른 뒤 박을 따라 한 번 더 누르면(0.6초 뒤) 결과를 보기도 전에 적용되고 닫혔다(12-26 테스터).
+        [Test]
+        public void NextBeatPressAfterTheLastTapDoesNotApply()
+        {
+            double last = 100, beat = 0.6;
+            for (int i = 0; i < 5; i++)
+            {
+                Assert.IsFalse(CalibrationRules.HandsRested(last + beat * 1.3, last), "늦게 누른 다음 박도 적용이 아니다");
+                last += beat;
+            }
+            Assert.IsTrue(CalibrationRules.HandsRested(last + 1.2, last), "손을 멈춘 뒤에는 적용을 받는다");
+        }
+
+        /// <summary>적용하지 않고 닫았다가 다시 재도 추천 값이 쌓이지 않는다. 닫힌 동안 소리 시계가 멈춰 있어도 같다.</summary>
+        [Test]
+        public void MeasuringAgainWithoutApplyingGivesTheSameValue()
+        {
+            const double block = 256.0 / 48000, latency = 0.0213, late = 0.034; // 귀에 들린 뒤 34ms 늦게 누르는 사람
+            var clock = new StallProofClock();
+            double real = 50, running = 7; // running = 멈추지 않고 흐른 소리 시간
+            int? first = null;
+            for (int round = 0; round < 4; round++)
+            {
+                System.Func<double, double> now = at => clock.Sample(System.Math.Floor((running + at - real) / block) * block, at);
+                double start = real, firstBeat = now(real) + 1.2;
+                var deltas = new List<double>();
+                double frame = start;
+                for (int i = 0; i < CalibrationRules.TapsNeeded; i++)
+                {
+                    double press = start + 1.2 + i * 0.6 + late;
+                    while (frame + 1 / 60.0 < press) { frame += 1 / 60.0; now(frame); }
+                    deltas.Add(CalibrationRules.DeltaToNearestBeat(now(press), firstBeat, 0.6));
+                    frame = press;
+                }
+                int stored = AudioLatencyRules.ResidualMs(CalibrationRules.Suggest(CalibrationRules.AfterWarmUp(deltas)).Value, latency);
+                if (first == null) first = stored;
+                Assert.AreEqual(first.Value, stored, 6, round + 1 + "번째 재기"); // 소리 시계 한 칸(5.3ms) 안
+                running += frame - real;
+                real = frame + 3.7; // 닫힌 채 3.7초: 소리 시계는 멈춰 있다
+            }
+        }
+
+        // 버그: 5ms씩만 바뀌어 딱 맞출 수 없었다(12-26 테스터).
+        [Test]
+        public void TapsMoveByOneAndHoldingGetsFaster()
+        {
+            Assert.AreEqual(1, SettingsRules.AudioOffsetStep);
+            var tap = new HoldStepRules();
+            for (int i = 0; i < 30; i++) Assert.AreEqual(1, tap.NextSize(i * 0.2, 1), "톡톡 누르면 늘 1");
+            var held = new HoldStepRules();
+            int moved = held.NextSize(0, 1);
+            for (int i = 0; i < 40; i++) moved += held.NextSize(0.35 + i * 0.1, 1);
+            Assert.Greater(moved, 125, "꾹 누르면 4초 남짓에 -125에서 0까지 간다");
+            Assert.AreEqual(1, held.NextSize(0.35 + 40 * 0.1, -1), "방향을 바꾸면 다시 1부터");
         }
 
         [Test]

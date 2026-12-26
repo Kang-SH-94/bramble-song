@@ -119,7 +119,7 @@ namespace BrambleSong.Logic
 
         /// <summary>
         /// 소리 지연 보정을 바꾸자고 할 만한지: 누름이 넉넉하고(16번 이상), 퍼짐에 비해 치우침이 뚜렷할 때만(음감이 흔들려도 우연히 치우친 값을 믿지 않게).
-        /// 돌려주는 값은 지금 소리 지연 보정에 더할 ms(5ms 단위). 없으면 null.
+        /// 돌려주는 값은 지금 소리 지연 보정에 더할 ms(SettingsRules.AudioOffsetStep 단위). 없으면 null.
         /// </summary>
         public static int? SuggestShiftMs(BandTimingSummary s)
         {

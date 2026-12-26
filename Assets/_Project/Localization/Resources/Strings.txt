@@ -91,8 +91,10 @@ options.keys.reset	키 설정 되돌리기	Reset Keys	キー設定を戻す	重�
 options.keys.in_use	[{0}]는 "{1}"에서 쓰는 중이라 서로 바꿨어요	[{0}] was used by "{1}", so they were swapped	[{0}]は「{1}」で使用中だったので入れ替えました	[{0}] 已被“{1}”使用，已互换
 menu.no_save	저장된 하루가 없어요. 새로 시작해 주세요	No saved day yet. Start a new game	セーブデータがありません。はじめから遊んでください	暂无存档，请开始新游戏
 options.resolution_note	테두리 없는 창은 늘 모니터 크기를 써요. 해상도를 고르려면 창 모드나 전체 화면으로 바꾸세요	Borderless always uses your monitor size. Switch to Windowed or Fullscreen to pick a resolution	ボーダーレスは常にモニターの解像度です。解像度を選ぶにはウィンドウかフルスクリーンにしてください	无边框窗口始终使用显示器分辨率。要选择分辨率，请切换到窗口或全屏
-options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽	Adjust if notes always feel early or late. Use + if you tend to press late	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调
+options.audio_offset.note	연주 판정이 늘 빠르거나 늦게 나오면 조절하세요. 늦게 누르는 편이면 + 쪽. 꾹 누르면 빨리 바뀌어요	Adjust if notes always feel early or late. Use + if you tend to press late. Hold to change faster	判定がいつも早い・遅いときに調整します。遅れがちなら＋へ。長押しで速く変わります	若判定总是偏早或偏晚请调整。习惯按晚就往 + 调。长按可快速调整
 options.audio_offset.apply	적용	Apply	適用	应用
+options.audio_offset.keep	바꾸지 않기	Keep current	変更しない	不更改
+options.audio_offset.stop	다 됐어요. 손을 멈춰 주세요	Done. Stop pressing	完了です。手を止めてください	完成了。请停手
 options.audio_offset.retry	다시 하기	Retry	やり直す	重试
 options.audio_offset.unsteady	누른 때가 많이 흔들렸어요(±{0} ms). [{1}] 다시 하기	Your taps were unsteady (±{0} ms). [{1}] Retry	押すタイミングがぶれました（±{0} ms）。[{1}] やり直す	按键波动较大（±{0} ms）。[{1}] 重试
 options.audio_offset.spread	흔들림 ±{0} ms	Spread ±{0} ms	ぶれ ±{0} ms	波动 ±{0} ms

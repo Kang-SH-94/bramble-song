@@ -102,6 +102,21 @@ namespace BrambleSong.Tests
             Assert.AreEqual(-150, chosen.AudioOffsetMs);
         }
 
+        // 버그: 박자 맞춰 보기에서 모르게 적용된 -125가 저장에 남아 있었다(12-26 테스터).
+        [Test]
+        public void AccidentallyAppliedOffsetGoesBackToZeroOnce()
+        {
+            var old = new SettingsData { Version = 3, AudioOffsetMs = -125 };
+            Assert.IsTrue(SettingsRules.Migrate(old));
+            Assert.AreEqual(0, old.AudioOffsetMs);
+            foreach (int kept in new[] { -66, -21, 0, 120 })
+            {
+                var fine = new SettingsData { Version = 3, AudioOffsetMs = kept };
+                SettingsRules.Migrate(fine);
+                Assert.AreEqual(kept, fine.AudioOffsetMs);
+            }
+        }
+
         [Test]
         public void MigrateKeepsCurrentAndRejectsNewer()
         {

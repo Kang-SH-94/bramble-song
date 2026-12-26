@@ -20,6 +20,19 @@ namespace BrambleSong.Logic
         /// <summary>흔들림(가운데 절대 편차)이 이보다 크면 값을 믿지 않고 다시 하자고 한다(음감·손이 흔들린 판).</summary>
         public const double MaxSpreadMs = 45;
 
+        /// <summary>
+        /// 다 누른 뒤 손을 이만큼(초) 멈춰야 확인 키를 "적용"으로 받는다. 박 간격(0.6초)보다 넉넉히 길게.
+        /// 왜: 박을 누르는 키와 적용 키가 같아, 박을 따라 한 번만 더 눌러도 모르는 사이에 적용되고 창이 닫혔다.
+        /// 그대로 다시 재면 안 받아들인 값이 쌓이는 것처럼 보였다(테스터 지적).
+        /// </summary>
+        public const double RestBeforeAnswerSeconds = 1.0;
+
+        /// <summary>마지막 누름 뒤 손을 충분히 멈췄는지. 멈추기 전의 누름은 박을 따라 누른 것으로 보고 버린다.</summary>
+        public static bool HandsRested(double now, double lastPressAt)
+        {
+            return now - lastPressAt >= RestBeforeAnswerSeconds;
+        }
+
         /// <summary>앞 WarmUpTaps번을 뺀 누름들(ms). 결과는 새 목록.</summary>
         public static List<double> AfterWarmUp(IList<double> deltasMs)
         {
@@ -60,7 +73,7 @@ namespace BrambleSong.Logic
         }
 
         /// <summary>
-        /// 차이들의 가운데 값(중앙값)을 보정 단위(5ms)로 맞추고 허용 범위로 자른다.
+        /// 차이들의 가운데 값(중앙값)을 보정 단위(1ms)로 맞추고 허용 범위로 자른다.
         /// 평균 대신 중앙값을 쓰는 이유: 한두 번 크게 빗나가도 추천 값이 끌려가지 않는다.
         /// 쓸 만한 누름이 모자라면 null.
         /// </summary>

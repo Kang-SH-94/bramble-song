@@ -38,7 +38,8 @@ namespace BrambleSong.UI
         private int? suggestion;
         private bool unsteady;     // 흔들림이 커서 다시 해야 함
         private double spreadMs;
-        private string title, help, result, countText, keyBack, actBack, keyConfirm, actApply, actRetry, earlyText, lateText;
+        private double lastPressAt; // 마지막 누름(실제 시각). 손을 멈췄는지 본다
+        private string title, help, result, countText, keyBack, actBack, keyConfirm, actApply, actKeep, actRetry, stopText, earlyText, lateText;
         private int countShown = -1;
 
         public override bool DrawsOverPrevious { get { return true; } }
@@ -114,6 +115,8 @@ namespace BrambleSong.UI
             keyBack = GameInput.KeyLabel(GameInput.Cancel);
             actBack = Loc.Get("action.cancel");
             actApply = Loc.Get("options.audio_offset.apply");
+            actKeep = Loc.Get("options.audio_offset.keep");
+            stopText = Loc.Get("options.audio_offset.stop");
             actRetry = Loc.Get("options.audio_offset.retry");
             earlyText = Loc.Get("options.audio_offset.early");
             lateText = Loc.Get("options.audio_offset.late");
@@ -126,18 +129,25 @@ namespace BrambleSong.UI
         /// <summary>적용하면 저장될 값. 잰 전체 지연을 그대로 보여 주면 적용 뒤 화면의 값과 달라 보여, 이 값을 적는다.</summary>
         private int NewOffset { get { return AudioLatencyRules.ResidualMs(suggestion.Value, CalmSound.OutputLatencySeconds); } }
 
+        /// <summary>박을 따라 누르던 손을 멈췄는가. 그 전에는 결과·적용 안내 대신 "손을 멈춰 주세요"를 띄운다.</summary>
+        private bool Rested { get { return CalibrationRules.HandsRested(Time.realtimeSinceStartupAsDouble, lastPressAt); } }
+
         public override void Tick()
         {
             if (GameInput.Cancel.WasPressedThisFrame()) { Back(); return; }
 
+            bool pressed = GameInput.Confirm.WasPressedThisFrame();
+            bool rested = Rested; // 이번 누름을 적기 전에 본다
+            if (pressed) lastPressAt = Time.realtimeSinceStartupAsDouble;
+
             if (unsteady)
             {
-                if (GameInput.Confirm.WasPressedThisFrame()) { UiAudio.Play(UiSfx.Confirm); StartRun(); }
+                if (pressed && rested) { UiAudio.Play(UiSfx.Confirm); StartRun(); }
                 return;
             }
             if (suggestion.HasValue)
             {
-                if (GameInput.Confirm.WasPressedThisFrame())
+                if (pressed && rested)
                 {
                     // 잰 값은 출력 지연까지 포함한 전체라, 달래기가 자동으로 더하는 지연(CalmSound.OutputLatencySeconds)을 빼고 나머지만 저장한다.
                     GameSettings.Data.AudioOffsetMs = NewOffset;
@@ -149,7 +159,7 @@ namespace BrambleSong.UI
             }
 
             ScheduleAhead();
-            if (GameInput.Confirm.WasPressedThisFrame())
+            if (pressed)
             {
                 double now = Now;
                 if (now > firstBeat - BeatInterval / 2)
@@ -212,13 +222,14 @@ namespace BrambleSong.UI
             MenuDraw.Text(new UiRect(lx - 60, lineY - 8, 56, 16), earlyText, MenuDraw.Style(1, TextAnchor.MiddleRight), MenuDraw.DimTextColor);
             MenuDraw.Text(new UiRect(lx + lineW + 4, lineY - 8, 56, 16), lateText, MenuDraw.Style(1, TextAnchor.MiddleLeft), MenuDraw.DimTextColor);
             MenuDraw.Text(new UiRect(panel.X, panel.Y + 120, panel.W, 20), countText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.DimTextColor);
-            if (suggestion.HasValue || unsteady)
-                MenuDraw.Text(new UiRect(panel.X, panel.Y + 140, panel.W, 20), result, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
+            bool done = suggestion.HasValue || unsteady, rested = Rested;
+            if (done)
+                MenuDraw.Text(new UiRect(panel.X, panel.Y + 140, panel.W, 20), rested ? result : stopText, MenuDraw.Style(1, TextAnchor.MiddleCenter), MenuDraw.AccentText);
 
             int x = panel.X + 14;
-            if (suggestion.HasValue) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actApply);
-            else if (unsteady) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actRetry);
-            MenuDraw.KeyHint(x, panel.Bottom - 28, keyBack, actBack);
+            if (suggestion.HasValue && rested) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actApply);
+            else if (unsteady && rested) x = MenuDraw.KeyHint(x, panel.Bottom - 28, keyConfirm, actRetry);
+            MenuDraw.KeyHint(x, panel.Bottom - 28, keyBack, suggestion.HasValue ? actKeep : actBack);
         }
 
         /// <summary>짧은 나무 두드림 소리: 낮은 사인파 두 개 + 빠르게 줄어드는 소리 크기. 날카로운 고음을 피한다.</summary>
