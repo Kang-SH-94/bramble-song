@@ -5,6 +5,7 @@
 // 누를 때마다 점으로 일찍(왼쪽)·늦게(오른쪽)를 보여 준다. 소리만 듣고 누르도록 박 점은 크기만 은은하게 바꾼다.
 // 박자 소리는 코드로 만든 짧은 나무 두드림 소리다 (파일 없음, 저장하지 않음). 귀가 편하게 낮고 짧게 (작업 규칙 10번 소리).
 using System.Collections.Generic;
+using BrambleSong.Audio;
 using BrambleSong.Controls;
 using BrambleSong.Localization;
 using BrambleSong.Logic;
@@ -35,6 +36,7 @@ namespace BrambleSong.UI
         private AudioSource[] sources;
         private double firstBeat;
         private int scheduled;
+        private bool quietedMusic; // 이 창이 배경음악을 쉬게 했다
         private int? suggestion;
         private bool unsteady;     // 흔들림이 커서 다시 해야 함
         private double spreadMs;
@@ -60,11 +62,17 @@ namespace BrambleSong.UI
                 s.clip = clickClip;
                 s.playOnAwake = false;
                 s.ignoreListenerPause = true; // 일시정지 중에도 들려야 한다
-                s.volume = 0.5f * GameSettings.SfxGain;
+                s.volume = 0.5f * Mathf.Max(GameSettings.SfxGain, GameSettings.MusicGain); // 효과음을 꺼 둔 사람도 박은 들어야 잴 수 있다
                 sources[i] = s;
             }
             // 일시정지 중이라도 소리 시계를 흐르게 한다. 멈춘 시계에서는 예약한 딸깍이 0.5초까지 일찍 울려 맞춤 값이 틀어졌다.
             PauseService.HoldAudioClock(true);
+            // 박 소리만 들리게 배경음악을 쉰다(작업 규칙 2번). 공연 멈춤 메뉴에서 열었으면 이미 쉬는 중이라 건드리지 않는다.
+            if (!AudioService.InCalmFocus)
+            {
+                AudioService.BeginCalmFocus(null);
+                quietedMusic = true;
+            }
             StartRun();
             base.OnOpen();
         }
@@ -72,6 +80,8 @@ namespace BrambleSong.UI
         public override void OnClose()
         {
             PauseService.HoldAudioClock(false);
+            if (quietedMusic) AudioService.EndCalmFocus();
+            quietedMusic = false;
             if (audioObject != null) Object.Destroy(audioObject);
             // 한 번 열어 봤으면 첫 공연 전에 다시 띄우지 않는다(적용하지 않고 닫아도).
             if (!GameSettings.Data.CalibrationDone)
@@ -121,6 +131,7 @@ namespace BrambleSong.UI
             earlyText = Loc.Get("options.audio_offset.early");
             lateText = Loc.Get("options.audio_offset.late");
             result = unsteady ? Loc.Format("options.audio_offset.unsteady", Mathf.RoundToInt((float)spreadMs), keyConfirm)
+                : suggestion.HasValue && NewOffset == GameSettings.Data.AudioOffsetMs ? Loc.Format("options.audio_offset.same", AudioOffsetPick.Signed(NewOffset))
                 : suggestion.HasValue ? Loc.Format("options.audio_offset.result", AudioOffsetPick.Signed(NewOffset), keyConfirm, AudioOffsetPick.Signed(GameSettings.Data.AudioOffsetMs)) + "  " + Loc.Format("options.audio_offset.spread", Mathf.RoundToInt((float)spreadMs))
                 : string.Empty;
             countShown = -1;

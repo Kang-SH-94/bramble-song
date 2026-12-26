@@ -58,6 +58,7 @@ namespace BrambleSong.Settings
             data = null;
             Changed = null;
             screenCheckAt = 0;
+            screenApplied = false;
         }
 
         // 첫 화면이 뜨기 전에 언어·프레임 제한을 맞춰야 깜빡이며 바뀌지 않는다.
@@ -166,11 +167,24 @@ namespace BrambleSong.Settings
             var size = CurrentSize(d);
             int width = size.Width;
             int height = size.Height;
+            // 화면 칸이 그대로면 건드리지 않는다. 왜: 음량·키 같은 다른 칸을 바꿀 때마다 창을 다시 맞춰, 옮겨 둔 창이 움직이거나 화면이 끊길 수 있었다.
+            if (screenApplied && appliedSize.Width == width && appliedSize.Height == height && appliedMode == d.WindowMode) return;
+            screenApplied = true;
+            appliedSize = size;
+            appliedMode = d.WindowMode;
             // 처음 켤 때 이미 같은 상태면 다시 설정하지 않는다 (창이 한 번 깜빡이는 것을 막는다).
             if (firstTime && Screen.width == width && Screen.height == height && Screen.fullScreenMode == mode) return;
             Screen.SetResolution(width, height, mode);
             screenCheckAt = Time.realtimeSinceStartupAsDouble + ScreenCheckDelay;
         }
+
+        // 마지막으로 맞춘 화면 칸 (빠른 Play에서는 ResetStatics가 screenApplied를 되돌려 나머지도 안 쓰인다)
+        [NoAutoStaticsCleanup]
+        private static bool screenApplied;
+        [NoAutoStaticsCleanup]
+        private static ScreenSize appliedSize;
+        [NoAutoStaticsCleanup]
+        private static WindowMode appliedMode;
 
         private const double ScreenCheckDelay = 0.5; // 창이 새 크기로 바뀌는 데 몇 프레임이 걸린다
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다

@@ -103,6 +103,7 @@ namespace BrambleSong.UI
                 e.Use();
                 return;
             }
+            if (e.type == EventType.MouseDown) draggingBar = false; // 끄는 중에 다른 창으로 가면 뗀 것을 못 받는다
             if (draggingBar)
             {
                 if (e.rawType == EventType.MouseUp) draggingBar = false;
