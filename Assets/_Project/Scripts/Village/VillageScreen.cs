@@ -181,7 +181,10 @@ namespace BrambleSong.Village
             if (stormAt.HasValue && !root.Day.IsOver)
                 Toast(VillageText.Format("storm.bell_rings", "폭풍 방울이 울려요! 오늘 {0}에 폭풍이 와요", HintText.HabitatName(stormAt.Value)));
             if (root.Day.IsOver)
-                Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+            {
+                // 저녁 약속이 남았으면 자러 가라고 하지 않는다(기다린다는 알림은 GreetOnArrival이 띄운다).
+                if (!DuskPromiseRules.HoldsRestHint(ctx.Save, root.Day.NextSlot)) Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+            }
             else if (ctx.Save.Ranch.Count == 0)
                 Toast(VillageText.Get("village.toast.first", "아래 길로 나가 서식지에서 라비를 달래 데려와요"));
             int newSongs = SongRules.PendingCraftCount(ctx.Save);
@@ -834,6 +837,8 @@ namespace BrambleSong.Village
         private void GreetOnArrival()
         {
             var save = ctx.Save;
+            // 저녁에 편지를 건네기로 한 소소가 기다린다고 알린다(마을에 들어올 때마다, 만날 때까지).
+            if (DuskPromiseRules.WaitingNow(save, ctx.Root.Day.NextSlot) == DuskPromise.SosoLetter) Toast(VillageText.Get("promise.soso.wait", "소소가 우체통 앞에서 기다려요"));
             // 관객이 다 모인 저녁: 나래가 무대에서 기다린다고 알린다(마을에 들어올 때 한 번).
             if (NaraeSongRules.SceneReady(save, SkySlot)) Toast(VillageText.Get("narae.toast.tonight", "무대에 등불이 켜졌어요. 나래가 무대 곁에서 기다려요"));
             // 밤 언덕에 갈 일이 있는데 이제 밤이다: 하루를 마치기 전에 알려 준다(가라고 막지는 않는다).
@@ -1009,7 +1014,9 @@ namespace BrambleSong.Village
                 var e = VillageLayout.Exit;
                 if (!byKey) walker.PlaceAt(e.CenterX, e.YMax + 1f);
                 AudioService.PlaySfx(SoundKeys.UiError);
-                Toast(VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요"));
+                var promise = DuskPromiseRules.WaitingNow(root.Save, root.Day.NextSlot);
+                Toast(promise == DuskPromise.None ? VillageText.Get("village.toast.evening", "오늘은 늦었어요. 오두막에서 쉬어요")
+                    : VillageText.Format("village.toast.evening_promise", "오늘은 늦어서 더 나갈 수 없어요. {0}", VillageText.Get(DuskPromiseRules.WaitKey(promise), "")));
                 return;
             }
             if (VillageRules.ExitNeedsRanchWarning(root.Save, ranchFullWarned))
@@ -1250,7 +1257,8 @@ namespace BrambleSong.Village
         private VillageGuideTarget GuideTarget(GameRoot root)
         {
             if (!BrambleSong.Guide.Tutorial.Enabled) return VillageGuideTarget.None;
-            return VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            var target = VillageGuideRules.TargetOf(BrambleSong.Guide.Tutorial.Flow.GuideStep(ctx.Save), root.Day.IsOver);
+            return target == VillageGuideTarget.Cabin && DuskPromiseRules.HoldsRestHint(ctx.Save, root.Day.NextSlot) ? VillageGuideTarget.None : target;
         }
 
         /// <summary>마을로 돌아온 뒤 안내가 가리키는 곳(목장·공방·출구·오두막)을 방향 표시로 보여 준다.</summary>
