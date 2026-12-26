@@ -93,13 +93,13 @@ namespace BrambleSong
             {
                 float foot = Top + TamingSceneRules.FootY * U;
                 bool hit = c.LastJudgement == Judgement.Perfect || c.LastJudgement == Judgement.Good;
-                var habitat = (HabitatController)c; // boss가 있으면 늘 서식지다(BossOf)
+                var bossView = (IBossView)c; // boss가 있으면 늘 이 창구가 있다(BossOf)
                 var run = c.Session;
                 // 동료보다 반 걸음 뒤라 목동을 먼저 그린다. 판이 시작되면 끝까지 박에 맞춰 연주하고, 그 전에는 악기를 들고 기다린다.
                 bool playing = run != null && !run.IsCountingDown(c.CalmNow);
                 float beat = playing ? (float)((c.CalmNow - run.StartTime) / run.SecondsPerBeat) : 0f;
-                BossSceneCast.DrawShepherd(habitat, Cx + BossSceneRules.ShepherdX * U, foot - BossSceneRules.ShepherdFootUp * U, U, playing, beat);
-                BossSceneCast.DrawCompanion(habitat, Cx + BossSceneRules.CompanionX * U, foot, U, new Vector2(labiX, foot - 210 * U), c.CalmNow, hit ? c.Elapsed - c.LastJudgeAt : 99);
+                BossSceneCast.DrawShepherd(bossView, Cx + BossSceneRules.ShepherdX * U, foot - BossSceneRules.ShepherdFootUp * U, U, playing, beat);
+                BossSceneCast.DrawCompanion(bossView, Cx + BossSceneRules.CompanionX * U, foot, U, new Vector2(labiX, foot - 210 * U), c.CalmNow, hit ? c.Elapsed - c.LastJudgeAt : 99);
             }
             Bits.Draw(new Vector2(view.x, view.y), U, BitPictures);
             CoverOutside(view);
@@ -301,8 +301,8 @@ namespace BrambleSong
         /// <summary>흔적 우두머리와 겨루는 중이면 그 상태(안개 장막이 방울을 가릴 때 읽는다). 아니면 null.</summary>
         public static BossDuelState BossOf(ICalmView c)
         {
-            var habitat = c as HabitatController;
-            return habitat != null ? habitat.Boss : null;
+            var view = c as IBossView;
+            return view != null ? view.Boss : null;
         }
 
         /// <summary>16:9가 아닌 창의 검은 여백으로 삐져나온 빛줄기와 꽃을 덮는다(여백은 원래 검은색이다).</summary>

@@ -57,6 +57,7 @@ namespace BrambleSong.Settings
         {
             data = null;
             Changed = null;
+            screenCheckAt = 0;
         }
 
         // 첫 화면이 뜨기 전에 언어·프레임 제한을 맞춰야 깜빡이며 바뀌지 않는다.
@@ -168,6 +169,25 @@ namespace BrambleSong.Settings
             // 처음 켤 때 이미 같은 상태면 다시 설정하지 않는다 (창이 한 번 깜빡이는 것을 막는다).
             if (firstTime && Screen.width == width && Screen.height == height && Screen.fullScreenMode == mode) return;
             Screen.SetResolution(width, height, mode);
+            screenCheckAt = Time.realtimeSinceStartupAsDouble + ScreenCheckDelay;
+        }
+
+        private const double ScreenCheckDelay = 0.5; // 창이 새 크기로 바뀌는 데 몇 프레임이 걸린다
+        [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
+        private static double screenCheckAt; // 0 = 확인할 것 없음
+
+        /// <summary>
+        /// 화면 크기를 바꾼 뒤 정말 바뀌었는지 한 번 확인하고, 아니면 한 번만 다시 바꾼다. UiRoot가 매 프레임 부른다(평소엔 숫자 하나만 본다).
+        /// 왜: 화면 모드와 크기를 한꺼번에 바꾸면 Unity가 크기를 무시하고 전 크기로 남는 일이 있다(Unity 오류 UUM-114407).
+        /// </summary>
+        public static void TickScreenCheck()
+        {
+            if (screenCheckAt <= 0 || Time.realtimeSinceStartupAsDouble < screenCheckAt) return;
+            screenCheckAt = 0;
+            var size = CurrentSize(Data);
+            var mode = ToUnityMode(Data.WindowMode);
+            if (Screen.width == size.Width && Screen.height == size.Height && Screen.fullScreenMode == mode) return;
+            Screen.SetResolution(size.Width, size.Height, mode);
         }
 
         /// <summary>지금 모니터 크기.</summary>

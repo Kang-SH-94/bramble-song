@@ -159,6 +159,22 @@ namespace BrambleSong.Tests
             Assert.AreEqual(1920, c[c.Count - 1].Width, "모니터보다 큰 크기는 넣지 않는다");
         }
 
+        /// <summary>12-26 테스터: 최대 해상도에서 다시 내릴 수 없었다. 어느 화면 모드에서든 가장 큰 크기에서 한 칸씩 내려가고, 고른 크기가 실제로 쓰여야 한다.</summary>
+        [Test]
+        public void CanGoDownFromTheLargestResolutionInEveryMode([Values] WindowMode mode, [Values(1366, 1920, 2560)] int monitorWidth)
+        {
+            var monitor = new ScreenSize(monitorWidth, monitorWidth * 9 / 16);
+            var choices = ResolutionRules.ChoicesFor(mode, new List<ScreenSize> { monitor }, monitor);
+            Assert.Greater(choices.Count, 1);
+            var now = mode;
+            for (int i = choices.Count - 1; i >= 0; i--)
+            {
+                now = ResolutionRules.ModeFor(now, choices[i], monitor);
+                var used = ResolutionRules.Effective(now, choices[i].Width, choices[i].Height, monitor);
+                Assert.AreEqual(choices[i].ToString(), used.ToString(), mode + "에서 고른 크기가 그대로 쓰여야 한다");
+            }
+        }
+
         [Test]
         public void WindowedStartsSmallerThanMonitor()
         {

@@ -64,6 +64,13 @@ namespace BrambleSong.Logic
         /// </summary>
         public static List<ScreenSize> ChoicesFor(WindowMode mode, IList<ScreenSize> reported, ScreenSize monitor)
         {
+            // 테두리 없는 창에서 작은 크기를 고르면 창 모드가 되므로(ModeFor) 창에 들어가는 크기 + 모니터 크기를 보여 준다
+            if (mode == WindowMode.Borderless)
+            {
+                var sizes = ChoicesFor(WindowMode.Windowed, reported, monitor);
+                sizes.Add(monitor);
+                return Choices(sizes, monitor);
+            }
             var all = new List<ScreenSize>();
             for (int i = 0; i < reported.Count; i++) if (Fits(mode, reported[i], monitor)) all.Add(reported[i]);
             for (int i = 0; i < Common.Length; i++) if (Fits(mode, Common[i], monitor)) all.Add(Common[i]);
@@ -71,6 +78,16 @@ namespace BrambleSong.Logic
             var first = Effective(mode, 0, 0, monitor);
             all.Add(first);
             return Choices(all, first);
+        }
+
+        /// <summary>
+        /// 크기를 골랐을 때 쓸 화면 모드. 테두리 없는 창은 늘 모니터 크기라, 더 작은 크기를 고르면 창 모드로 바꾼다.
+        /// 왜: 처음 값이 테두리 없는 창인데 해상도 칸이 모니터 크기(가장 큰 값)에서 잠겨 있어, 최대에서 다시 내릴 수 없었다(12-26 테스터).
+        /// </summary>
+        public static WindowMode ModeFor(WindowMode mode, ScreenSize picked, ScreenSize monitor)
+        {
+            if (mode != WindowMode.Borderless) return mode;
+            return picked.Width == monitor.Width && picked.Height == monitor.Height ? WindowMode.Borderless : WindowMode.Windowed;
         }
 
         /// <summary>그 화면 모드에서 이 크기가 모니터 밖으로 나가지 않는지. 창 모드는 제목 줄·작업 표시줄 자리까지 본다.</summary>
