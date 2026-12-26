@@ -139,6 +139,8 @@ namespace BrambleSong.Logic
         private int cycleCount;
         private int closedCycles;
         private Mood gestureMood;
+        /// <summary>앞 부름의 엇박 틀 번호(같은 틀이 잇달아 나오지 않게). 아직 없으면 -1.</summary>
+        private int lastPattern = -1;
 
         public AlertGauge Alert { get; private set; }
         public double StartTime { get; private set; }
@@ -236,7 +238,7 @@ namespace BrambleSong.Logic
             this.extraWindow = Math.Max(0, extraWindow);
             Alert = new AlertGauge();
             scheduleMood = startMood;
-            var first = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
+            var first = ChartFor(scheduleMood);
             gestureMood = startMood;
             gestureSpb = first.SecondsPerBeat;
             if (style == CalmStyle.GestureAnswer)
@@ -244,6 +246,7 @@ namespace BrambleSong.Logic
                 // 라비 등급(★1~5)이 난이도를 정한다. 등급은 곡 난이도와 같게 맞춰 두었다(테스트로 확인).
                 int grade = spec.Grade > 0 ? spec.Grade : (first.Song != null ? first.Song.Difficulty : 2);
                 Tier = GestureRules.ForGrade(grade, first.Bpm);
+                TamingStarRules.Apply(Tier);
                 // 라비가 부르는 몸짓은 플레이어 악기 키로 누를 수 있는 것까지만.
                 Tier.KindCount = Math.Min(Tier.KindCount, KeyCount);
                 this.extraWindow = Math.Max(0, extraWindow) + (Tier.Window - GoodWindow);
@@ -495,7 +498,7 @@ namespace BrambleSong.Logic
                 bool firstLoop = loops.Count == 1;
                 if (MoodShiftsDuringCalm && !firstLoop && !spec.IsFierce && random.NextDouble() < (spec.IsRare ? 0.5 : 0.3))
                     scheduleMood = scheduleMood == Mood.Anxious ? Mood.Curious : Mood.Anxious;
-                var chart = MoodMelodies.ForSpecies(spec.Id, scheduleMood);
+                var chart = ChartFor(scheduleMood);
                 double start = scheduledUntil;
                 loops.Add(new LoopEvent { StartTime = start, Chart = chart });
                 if (Style == CalmStyle.Lanes)
@@ -571,7 +574,7 @@ namespace BrambleSong.Logic
             {
                 int cycle = cycleCount++;
                 double start = cyclesUntil;
-                int n = GestureRules.BuildCall(Tier, gestureMood, Calm / 100.0, random, callPositions, callKinds);
+                int n = TamingStarRules.BuildCall(Tier, gestureMood, Calm / 100.0, random, callPositions, callKinds, ref lastPattern);
                 GestureRules.AssignHolds(Tier, callPositions, n, random, callHolds);
                 for (int i = 0; i < n; i++)
                 {
@@ -651,6 +654,20 @@ namespace BrambleSong.Logic
                 if (d < best)
                 {
                     best = d;
+                    target = n;
+                }
+            }
+            // 빠른 곡에서는 반 박(140 BPM이면 0.21초) 이웃의 판정 폭이 서로 겹친다. 누른 키와 같은 몸짓이 폭 안에 있으면 더 가까운
+            // 다른 몸짓보다 먼저 고른다. 안 그러면 조금 늦게 누른 맞는 키가 다음 몸짓을 "틀림"으로 먹는다.
+            if (target != null && target.Note != note)
+            {
+                double bestSame = GoodLimit;
+                foreach (var n in notes)
+                {
+                    if (n.Judged || n.Note != note) continue;
+                    double d = Math.Abs(now - n.Time);
+                    if (d > bestSame) continue;
+                    bestSame = best = d;
                     target = n;
                 }
             }
@@ -871,6 +888,17 @@ namespace BrambleSong.Logic
             // 같은 세 가락이 겹쳐서 바로 또 잡히지 않게 기억을 비운다.
             recentKinds[0] = recentKinds[1] = recentKinds[2] = -1;
             o.Completed = IsCompleted;
+        }
+
+        /// <summary>
+        /// 이 라비의 악보. 몸짓 방식은 빠르기만 별마다 정한 값(TamingStarRules)으로 바꾼 것을 쓴다. 테마 곡 자체는 그대로다.
+        /// </summary>
+        private MoodChart ChartFor(Mood mood)
+        {
+            var chart = MoodMelodies.ForSpecies(spec.Id, mood);
+            if (Style == CalmStyle.GestureAnswer)
+                chart.Bpm = TamingStarRules.BpmFor(spec.Grade > 0 ? spec.Grade : (chart.Song != null ? chart.Song.Difficulty : 2), chart.Bpm);
+            return chart;
         }
 
         private static MoodChart CountInChart(MoodChart like, int beats)

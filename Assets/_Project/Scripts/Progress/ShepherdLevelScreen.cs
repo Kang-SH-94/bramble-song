@@ -61,6 +61,7 @@ namespace BrambleSong
             var t = ShepherdLevelRules.Table;
             for (int i = 0; i < t.Length; i++)
             {
+                if (!ShepherdLevelRules.IsShown(t[i].Unlock)) continue;
                 string name = ShepherdLevelHud.UnlockName(t[i].Unlock);
                 int last = rowLevelNums.Count - 1;
                 if (last >= 0 && rowLevelNums[last] == t[i].Level) { rowNames[last] += " · " + name; continue; }

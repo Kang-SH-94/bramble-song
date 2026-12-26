@@ -100,6 +100,15 @@ namespace BrambleSong.Village
                 }
                 // 가진 악기: 지금 소리 버전과 키 수, 다음 키 수로 다듬는 값.
                 checks[k] = UpgradeResult.AlreadyOwned;
+                if (!BuildingRules.RefineOpen)
+                {
+                    // 키를 늘리는 다듬기가 닫혀 있으면 소리만 고르는 칸이다.
+                    descs[k] = VersionName(currentVersion[k]);
+                    gradeChecks[k] = UpgradeResult.MaxLevel;
+                    costs[k].Set(null, save);
+                    reasons[k] = null;
+                    continue;
+                }
                 int grade = save.InstrumentGradeOf(inst);
                 descs[k] = VillageText.Format("village.workshop.grade", "{0} · 키 {1}개", VersionName(currentVersion[k]), BuildingRules.KeyCountFor(grade));
                 gradeChecks[k] = BuildingRules.CheckInstrumentGrade(save, inst);
@@ -233,7 +242,7 @@ namespace BrambleSong.Village
                 bool maxed = owned[i] && gradeChecks[i] == UpgradeResult.MaxLevel;
                 if (maxed)
                 {
-                    VillageGui.Label(new Rect(card.x, card.y, card.width - 12 * s, CardH * s), maxGradeText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
+                    if (BuildingRules.RefineOpen) VillageGui.Label(new Rect(card.x, card.y, card.width - 12 * s, CardH * s), maxGradeText, VillageGui.BodySize, TextAnchor.MiddleRight, false, VillageGui.Good);
                 }
                 else
                 {
@@ -302,7 +311,7 @@ namespace BrambleSong.Village
 
         private void Upgrade(Instrument inst)
         {
-            if (BuildingRules.UpgradeInstrumentGrade(Ctx.Save, inst) != UpgradeResult.Done) return;
+            if (BuildingRules.RefineInstrument(Ctx.Save, inst) != UpgradeResult.Done) return;
             AudioService.PlaySfx(SoundKeys.Craft);
             int grade = Ctx.Save.InstrumentGradeOf(inst);
             Ctx.Toast(VillageText.Format("village.toast.keys_up", "{0}을(를) 다듬었어요! 이제 테이밍할 때 키 {1}개로 불어요",

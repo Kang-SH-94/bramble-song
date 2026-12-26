@@ -28,10 +28,10 @@ namespace BrambleSong.Tests
             yield return new Fact("tutorial.once.call.p2", "5", CallTraitRules.StrictLevel, "한 번만 놀라도 달아나는 목동 레벨");
             yield return new Fact("options.audio_offset.help", "16", CalibrationRules.TapsNeeded, "박자 맞춰 보기 누르는 횟수");
             yield return new Fact("options.audio_offset.zero", "0", new SettingsData().AudioOffsetMs, "소리 지연 보정을 되돌리는 값(처음 값)");
-            yield return new Fact("action.rhythm5", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");
-            yield return new Fact("action.rhythm6", "6", BuildingRules.KeyCountFor(2), "6키 악기(2단계)");
-            yield return new Fact("action.rhythm7", "8", BuildingRules.KeyCountFor(3), "8키 악기(3단계)");
-            yield return new Fact("action.rhythm8", "8", BuildingRules.KeyCountFor(3), "8키 악기(3단계)");
+            yield return new Fact("action.rhythm5", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
+            yield return new Fact("action.rhythm6", "6", BandChart.KeyCount(BandDifficulty.Hard), "6키 공연(어려움)");
+            yield return new Fact("action.rhythm7", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
+            yield return new Fact("action.rhythm8", "8", BandChart.KeyCount(BandDifficulty.Master), "8키 공연(마스터)");
             yield return new Fact("level.unlock.grade2", "6", BuildingRules.KeyCountFor(2), "악기 2단계 키 수");
             yield return new Fact("level.unlock.grade3", "8", BuildingRules.KeyCountFor(3), "악기 3단계 키 수");
             yield return new Fact("monster.snail.ability", "1", AbilityRules.GiftAmount, "이끼 가져오는 수");
@@ -45,9 +45,6 @@ namespace BrambleSong.Tests
             yield return new Fact("tutorial.once.b_workshop", "2", BuildingRules.WorkshopLevelFor(Instrument.Drum), "북 만드는 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "2", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Electric), "전자 악기 소리 공방 레벨");
             yield return new Fact("tutorial.once.b_workshop", "3", InstrumentVersionRules.WorkshopLevelFor(InstrumentVersionRules.Synth), "신시사이저 소리 공방 레벨");
-            yield return new Fact("tutorial.once.b_workshop", "4", BuildingRules.KeyCountFor(1), "악기 1단계 키 수");
-            yield return new Fact("tutorial.once.b_workshop", "6", BuildingRules.KeyCountFor(2), "악기 2단계 키 수");
-            yield return new Fact("tutorial.once.b_workshop", "8", BuildingRules.KeyCountFor(3), "악기 3단계 키 수");
             yield return new Fact("tutorial.once.b_board", "3", RequestRules.MaxOpen, "게시판 의뢰 최대 수");
             yield return new Fact("tutorial.once.b_peddler", "3", PeddlerRules.OfferCount, "상인 물건 수");
             yield return new Fact("tutorial.once.band_timing", "20", BandTimingLog.TightMs, "아주 고른 흔들림(ms)");

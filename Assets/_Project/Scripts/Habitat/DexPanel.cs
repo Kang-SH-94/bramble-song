@@ -283,9 +283,9 @@ namespace BrambleSong
             // 달래며 알아낸 취향과 좋아하는 가락(몸짓 방식). 도감 창은 메뉴라 글을 그때그때 만든다.
             if (d.CalmTastes != null && d.CalmTastes.Count > 0)
             {
-                var names = new string[d.CalmTastes.Count];
-                for (int i = 0; i < names.Length; i++) names[i] = GestureCalmHud.TasteName((TasteCue)d.CalmTastes[i]);
-                detailLines.Add(Hud.Format("dex.calm_tastes", "알아낸 취향: {0}", string.Join(", ", names)));
+                var names = new List<string>();
+                foreach (int t in d.CalmTastes) if (TamingStarRules.TasteShown((TasteCue)t)) names.Add(GestureCalmHud.TasteName((TasteCue)t));
+                if (names.Count > 0) detailLines.Add(Hud.Format("dex.calm_tastes", "알아낸 취향: {0}", string.Join(", ", names)));
             }
             if (d.FoundMotifs != null)
             {

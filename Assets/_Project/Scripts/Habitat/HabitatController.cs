@@ -218,8 +218,8 @@ namespace BrambleSong
         public InstrumentProbe Probe { get; private set; }
         public CalmSession Session { get; private set; }
         public Instrument CalmInstrument { get; private set; }
-        /// <summary>달래는 악기의 키 수(악기 등급, 공방에서 다듬기).</summary>
-        public int CalmKeyCount { get { return BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument)); } }
+        /// <summary>테이밍에서 쓰는 키 수(별마다 정한 표, TamingStarRules).</summary>
+        public int CalmKeyCount { get { return TamingStarRules.KeysFor(CalmSpec != null ? CalmSpec.Grade : 1, BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument))); } }
         public MonsterSpec CalmSpec { get; private set; }
         public TamingResult Result { get; private set; }
         public float CheerLeft { get; private set; }
@@ -2545,8 +2545,7 @@ namespace BrambleSong
             var style = GestureRules.Enabled ? CalmStyle.GestureAnswer : CalmStyle.Lanes;
             // 동료 능력이 주는 달래기 도움: 이끼양(편안함 조금 찬 채 시작), 달빛토끼(어울림 콤보 빨리), 덤불노래새(편안함 더).
             var boosts = AbilityRules.Boosts(HasAbility(CompanionAbility.Warmth), HasAbility(CompanionAbility.Harmony), HasAbility(CompanionAbility.Chorus));
-            // 악기 등급(공방에서 다듬기)이 키 수를 정한다: 나무 4키, 전자 6키, 신시사이저 8키.
-            boosts.KeyCount = BuildingRules.KeyCountFor(save.InstrumentGradeOf(CalmInstrument));
+            boosts.KeyCount = CalmKeyCount;
             // 연주에 신난 동료가 있으면(하루 한 번, CompanionMusic) 편안함을 조금 채운 채 시작한다.
             if (CompanionMusic != null && CompanionMusic.ExcitedThisTrip) boosts.StartCalm += CompanionMusicRules.ExcitedStartCalm;
             // 상점 간식 주머니: 오늘 첫 테이밍이면 편안함을 조금 채운 채 시작한다(하루 한 번).

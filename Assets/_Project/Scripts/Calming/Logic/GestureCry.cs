@@ -41,6 +41,9 @@ namespace BrambleSong.Logic
         /// <summary>내 대답 음 길이(초). 가장 빠른 곡(128 BPM)의 반 박보다 짧게 끊어 다음 박과 안 겹친다. 길게 하는 몸짓만 끝까지 늘린다.</summary>
         public const double AnswerSeconds = 0.22;
 
+        /// <summary>그 빠르기에서의 대답 음 길이. 128 BPM보다 빠르면(별 6개) 반 박보다 짧게 줄여 다음 음과 안 겹치게 한다.</summary>
+        public static double AnswerSecondsAt(double secondsPerBeat) { return System.Math.Min(AnswerSeconds, secondsPerBeat * 0.5 * 0.94); }
+
         /// <summary>대답 음 높이 범위(MIDI). 날카로운 고음(작업 규칙 10번)과 너무 낮아 뭉개지는 음을 피한다.</summary>
         public const int AnswerMidiLow = 60, AnswerMidiHigh = 85;
 

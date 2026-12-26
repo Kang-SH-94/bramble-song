@@ -60,7 +60,8 @@ namespace BrambleSong
                 var first = moodChords[m][0];
                 moodTonic[m] = first.Root;
                 moodMinor[m] = IsMinor(first);
-                moodStepSeconds[m] = song.StepSeconds;
+                // 테이밍 빠르기는 테마 곡과 다를 수 있다(TamingStarRules). 끝 화음도 지금 치는 박에 맞춘다.
+                moodStepSeconds[m] = session.Style == CalmStyle.GestureAnswer ? session.SecondsPerBeat / song.StepsPerBeat : song.StepSeconds;
             }
             startChords = moodChords[(int)session.CurrentMood];
             // 몸짓 방식은 반주를 낮춰 라비 부름·내 가락이 앞에 나오게 한다(EndCalmFocus가 되돌린다).
@@ -195,7 +196,7 @@ namespace BrambleSong
             }
             // 짧은 음 파일은 0.5초 넘게 울려서(오카리나) 정한 길이(AnswerSeconds)에서 부드럽게 끊는다.
             // 왜: ScheduleNote(길이)는 짧은 음이면 길이를 무시하고 파일 끝까지 울려, 대답 음이 길게 끌렸다(12-17 소감 "음이 이상").
-            AudioService.ScheduleNoteCut(instrument, answerMidi, start, volume, GestureCry.AnswerSeconds);
+            AudioService.ScheduleNoteCut(instrument, answerMidi, start, volume, GestureCry.AnswerSecondsAt(session.SecondsPerBeat));
             return -1;
         }
 

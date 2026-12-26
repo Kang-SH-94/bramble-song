@@ -616,7 +616,7 @@ namespace BrambleSong
             if (waitingSpecId != spec.Id)
             {
                 waitingSpecId = spec.Id;
-                waitingBpm = Mathf.RoundToInt((float)CalmSongBook.Get(spec.Id, spec.StartMood).Bpm);
+                waitingBpm = Mathf.RoundToInt((float)TamingStarRules.BpmFor(spec.Grade, CalmSongBook.Get(spec.Id, spec.StartMood).Bpm));
             }
             return waitingBpm;
         }
