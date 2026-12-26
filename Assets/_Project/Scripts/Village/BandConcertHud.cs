@@ -289,23 +289,9 @@ namespace BrambleSong.Village
                 UiSkin.Label(new Rect(lanes.x - 20 * s, cy - 4 * s, lanes.width + 40 * s, 40 * s), comboDigits, Hud.Style(36, TextAnchor.MiddleCenter, true), new Color(0.86f, 0.92f, 0.88f, 0.28f));
             }
 
-            // 박자 줄: 박마다 옅은 가로줄, 마디(8칸)마다 진한 줄. 소리와 같은 시계라 귀와 눈이 맞는다.
             // 낙하 속도 = 길 높이 / 고른 노트 속도의 내려오는 시간(BandNoteSpeed). 노트가 나타나는 때를 규칙 코드와 똑같이 맞춰,
             // 카운트 중에는 노트가 안 보이게 한 규칙(BandConcertChart)이 화면에서도 그대로 지켜진다.
             float speed = (float)((judgeY - lanes.y) / concert.ApproachSeconds);
-            if (beat > 0)
-            {
-                for (long bi = (long)System.Math.Ceiling(concert.BeatAt(now - 0.3)); ; bi++)
-                {
-                    double bt = concert.BeatTime(bi);
-                    float y = judgeY - (float)((bt - now) * speed);
-                    if (y < lanes.y) break;
-                    if (y > judgeY) continue;
-                    bool bar = ((bi % 4) + 4) % 4 == 0;
-                    UiSkin.Fill(new Rect(lanes.x, Mathf.Round(y), lanes.width, Mathf.Max(1, s)), new Color(1, 1, 1, bar ? 0.14f : 0.05f));
-                }
-            }
-
             // 노트: 위에서 떨어지는 둥근 소리 방울(달래기와 같은 그림), 홀드는 점선 리본.
             var notes = ses.Notes;
             // 노트 숨김: 판정선에서 길 높이의 일정 비율 안으로 들어온 노트 머리는 그리지 않는다.

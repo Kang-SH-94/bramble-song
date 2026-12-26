@@ -391,16 +391,7 @@ namespace BrambleSong.Village
                 int i = left ? half - 1 - lane : lane - half;
                 Piece(road.PressGlows[i], left, 0, bottom, Fade(RhythmSkin.LaneColors[ColorOf(c, lane)], c.LaneDown[lane] ? 0.5f : 0.08f));
             }
-            // 마디 줄(진한 줄)·박 줄(옅은 줄): 소리와 같은 시계
-            if (c.BeatSeconds > 0)
-                for (long index = (long)System.Math.Ceiling(c.BeatAt(now)); ; index++)
-                {
-                    double bt = c.BeatTime(index);
-                    if (bt >= now + c.ApproachSeconds) break;
-                    float k = RhythmRoad.Scale(RhythmRoad.Progress(bt, now, c.ApproachSeconds)), y = RhythmRoad.VanishY + (RhythmRoad.JudgeY - RhythmRoad.VanishY) * k;
-                    float w = RhythmRoad.HalfWidth(keys) * k * u;
-                    Hud.Fill(new Rect(cx - w, top + y * u, w * 2, Mathf.Max(1, 1.5f * u)), new Color(1, 1, 1, ((index % 4) + 4) % 4 == 0 ? 0.16f : 0.05f));
-                }
+            // 마디·박을 알리는 가로 줄은 긋지 않는다: 가로로 납작한 노트와 헷갈린다(플레이 소감). 가로로 놓이는 것은 노트와 누르는 자리의 판정선뿐이다.
             if (fx)
                 for (int band = 0; band < 2; band++)
                 {
