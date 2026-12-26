@@ -26,6 +26,8 @@ namespace BrambleSong
         CallSong = 16,
         Dex = 17,
         Ranch = 18,
+        Stage = 19,
+        Cabin = 28,
         Note0 = 10, Note1 = 11, Note2 = 12, Note3 = 13,
         // 달래기 키 칸을 마우스로 누름(리듬 키 0~7).
         Rhythm0 = 20, Rhythm1 = 21, Rhythm2 = 22, Rhythm3 = 23, Rhythm4 = 24, Rhythm5 = 25, Rhythm6 = 26, Rhythm7 = 27,
@@ -171,6 +173,10 @@ namespace BrambleSong
         public static bool GoHome { get { return (GameInput.GoHome != null && GameInput.GoHome.WasPressedThisFrame()) || Clicked(ClickAction.GoHome); } }
         /// <summary>목장 창 바로 열기·닫기(기본 G). 마을에서만 읽는다.</summary>
         public static bool Ranch { get { return (GameInput.Ranch != null && GameInput.Ranch.WasPressedThisFrame()) || Clicked(ClickAction.Ranch); } }
+        /// <summary>무대 창 바로 열기·닫기(기본 T). 마을에서만 읽는다.</summary>
+        public static bool Stage { get { return (GameInput.Stage != null && GameInput.Stage.WasPressedThisFrame()) || Clicked(ClickAction.Stage); } }
+        /// <summary>오두막 창 바로 열기·닫기(기본 Z). 마을에서만 읽는다.</summary>
+        public static bool Cabin { get { return (GameInput.Cabin != null && GameInput.Cabin.WasPressedThisFrame()) || Clicked(ClickAction.Cabin); } }
         /// <summary>도감 열기·닫기(기본 B). 마을·지도·서식지에서 같은 키.</summary>
         public static bool Dex { get { return (GameInput.Dex != null && GameInput.Dex.WasPressedThisFrame()) || Clicked(ClickAction.Dex); } }
         public static bool Party { get { return (GameInput.Party != null && GameInput.Party.WasPressedThisFrame()) || Clicked(ClickAction.Party); } }
@@ -197,6 +203,8 @@ namespace BrambleSong
                 case "Journal": return GameInput.KeyLabel(GameInput.Journal);
                 case "GoHome": return GameInput.KeyLabel(GameInput.GoHome);
                 case "Ranch": return GameInput.KeyLabel(GameInput.Ranch);
+                case "Stage": return GameInput.KeyLabel(GameInput.Stage);
+                case "Cabin": return GameInput.KeyLabel(GameInput.Cabin);
                 case "SwitchInstrument": return GameInput.KeyLabel(GameInput.SwitchInstrument);
                 case "Move": return GameInput.KeyLabel(GameInput.Move);
                 case "Pause": return GameInput.KeyLabel(GameInput.Pause);
