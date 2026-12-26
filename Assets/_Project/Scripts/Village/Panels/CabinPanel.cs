@@ -22,6 +22,9 @@ namespace BrambleSong.Village
         /// <summary>마지막으로 잔 밤의 결과. VillageScreen이 아침 소식 창(MorningReportWindow)에 넘긴다.</summary>
         public DayEndReport LastReport;
 
+        /// <summary>오늘 뒤 시간대까지 쉬었다. VillageScreen이 보고 창을 닫아 하늘이 흐르는 연출을 보여 준다.</summary>
+        public bool RestStarted;
+
         /// <summary>"도감 보기"를 눌렀다. VillageScreen이 보고 오두막 창을 닫고 도감을 연다.</summary>
         public bool DexRequested;
 
@@ -53,6 +56,7 @@ namespace BrambleSong.Village
             base.Open();
             DexRequested = false;
             SleepStarted = false;
+            RestStarted = false;
             ReportLines.Clear();
             shopOpen = false;
             stamp = int.MinValue; // 언어를 바꾸고 다시 열어도 새 글이 나오게
@@ -131,7 +135,7 @@ namespace BrambleSong.Village
             closeRequested = false;
             Rebuild();
             bool ask = DuskPromiseRules.AsksBeforeSleep(Ctx.Save, Ctx.Root.Day.IsOver), on = WardrobeRules.Enabled;
-            var action = room.Draw(Ctx.Save, PendingConfirm == "sleep", on);
+            var action = room.Draw(Ctx.Save, PendingConfirm == "sleep", PendingConfirm == RestConfirm ? restSlot : -1, on);
             CabinShopView.Warm(); // 상점을 열 때 물건이 하나씩 튀어나오지 않게 미리 읽어 둔다
             if (action == CabinRoomAction.Sleep)
             {
@@ -139,6 +143,7 @@ namespace BrambleSong.Village
                 if (!ask || PendingConfirm == "sleep") { PendingConfirm = null; Sleep(); }
                 else { PendingConfirm = "sleep"; AudioService.PlaySfx(SoundKeys.UiTab); }
             }
+            else if (action == CabinRoomAction.Rest) PickRest(room.PickedSlot);
             else if (action == CabinRoomAction.Wardrobe) OpenWardrobe();
             else if (action == CabinRoomAction.Shop)
             {
@@ -150,6 +155,51 @@ namespace BrambleSong.Village
             else if (action == CabinRoomAction.Dex) DexRequested = true;
             else if (action == CabinRoomAction.Leave) closeRequested = true;
             else if (Event.current.type == EventType.MouseDown) PendingConfirm = null; // 빈 곳을 누르면 자기 확인을 푼다
+        }
+
+        // ---------- 시간 보내기: 되돌릴 수 없으니 같은 칸을 두 번 눌러야 쉰다 ----------
+
+        private const string RestConfirm = "rest";
+        private int restSlot = -1;
+        private readonly RestChoice[] restStates = new RestChoice[CabinRestRules.SlotCount];
+
+        private static bool TutorialRunning { get { return BrambleSong.Guide.Tutorial.Enabled && !BrambleSong.Guide.Tutorial.Flow.IsDone; } }
+
+        private void PickRest(TimeSlot slot)
+        {
+            if (PendingConfirm != RestConfirm || restSlot != (int)slot)
+            {
+                PendingConfirm = RestConfirm;
+                restSlot = (int)slot;
+                room.RestAskText = VillageText.Format("map.region.stay_confirm", "한 번 더 누르면 {0}이 돼요", HintText.TimeName(slot));
+                room.RestSkipText = VillageText.Format("cabin.rest_skip", "오늘 나들이 {0}번을 건너뛰어요", CabinRestRules.TripsSkipped(slot, Ctx.Root.Day.NextSlot));
+                AudioService.PlaySfx(SoundKeys.UiTab);
+                return;
+            }
+            PendingConfirm = null;
+            if (!Ctx.Root.RestUntil(slot, TutorialRunning)) return;
+            AudioService.PlaySfx(SoundKeys.UiConfirm);
+            RestStarted = true;
+            if (Ctx.WorldChanged != null) Ctx.WorldChanged(); // 저녁에만 나오는 이웃을 새로 놓는다
+        }
+
+        private void BuildRestTexts()
+        {
+            bool on = CabinRestRules.Enabled; // 스위치(상수)를 변수로 받아 "닿지 않는 코드" 경고를 피한다
+            room.RestStates = on ? restStates : null;
+            int next = Ctx.Root.Day.NextSlot;
+            bool tutorial = TutorialRunning;
+            for (int i = 0; i < restStates.Length; i++)
+            {
+                restStates[i] = CabinRestRules.StateOf((TimeSlot)i, next, tutorial);
+                string name = HintText.TimeName((TimeSlot)i);
+                room.RestNames[i] = char.ToUpperInvariant(name[0]) + name.Substring(1); // 영어 이름은 문장 속에서 쓰느라 소문자다
+            }
+            room.RestTitle = VillageText.Get("map.region.stay_go", "시간 보내기");
+            var now = AmbientLightRules.VillageSlot(next);
+            room.RestNowText = now == TimeSlot.Night ? VillageText.Get("cabin.rest_night", "밤이에요. 자면 아침이 돼요")
+                : tutorial ? VillageText.Get("cabin.rest_locked", "첫 나들이 뒤에 쓸 수 있어요")
+                : VillageText.Get("cabin.rest_pick", "언제까지 쉴까요?");
         }
 
         private void DrawShopScene()
@@ -195,7 +245,8 @@ namespace BrambleSong.Village
             var save = Ctx.Save;
             var day = Ctx.Root.Day;
             int now = ((VillageGui.Stamp(save) * 31 + day.NextSlot) * 31 + ShepherdLevelRules.Level(save)) * 2 + (NaraeNightRules.Waiting(save) ? 1 : 0);
-            now = now * 4 + (int)DuskPromiseRules.Pending(save); // 레벨이 오르면 동료 칸 글을 다시 만든다
+            now = now * 4 + (int)DuskPromiseRules.Pending(save);
+            now = now * 2 + (TutorialRunning ? 1 : 0); // 레벨이 오르면 동료 칸 글을 다시 만든다
             if (now == stamp) return;
             stamp = now;
             int left = Mathf.Max(0, (int)TimeSlot.Night + 1 - day.NextSlot);
@@ -218,6 +269,7 @@ namespace BrambleSong.Village
             ownedText = VillageText.UpgradeReason(UpgradeResult.AlreadyOwned);
             BuildShopTexts(save);
             BuildSceneTexts(save, left, produce);
+            BuildRestTexts();
             // 악기는 팔지 않고 공방에서 만든다. 상점에서 악기를 찾는 사람이 많아(테스트 지적) 흐린 글이 아니라 보통 글로 어디로 가야 하는지 적는다.
             // 악기를 다 가졌으면 할 일이 없는 안내라 쉰다.
             instrumentsText = VillageRules.OwnsAllInstruments(save) ? null : save.LevelOf(BuildingId.Workshop) <= 0

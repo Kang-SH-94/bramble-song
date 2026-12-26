@@ -1169,6 +1169,15 @@ namespace BrambleSong.Village
                     RefreshPrompts();
                     GreetOnArrival();
                 }
+                else if (cabinPanel.RestStarted)
+                {
+                    // 오늘 뒤 시간대까지 쉬었다: 창을 닫아 하늘이 흐르는 연출이 보이게 하고, 그때 기다리는 이웃을 알린다.
+                    cabinPanel.RestStarted = false;
+                    cabinPanel.ReleaseScene();
+                    openPanel = null;
+                    RefreshPrompts();
+                    GreetOnArrival();
+                }
                 else if (stagePanel.ConcertStarted)
                 {
                     // 공연이 시작되면 무대 창을 닫고 공연 화면(BandConcertHud)에 자리를 넘긴다.

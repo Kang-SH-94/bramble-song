@@ -1,4 +1,4 @@
-// 역할: 오두막 첫 화면(화면 전체). 큰 달 안에 날짜와 "자고 내일로", 왼쪽에 지금 옷을 입은 목동 일러스트, 아래에 옷장·상점·라비 도감 단추.
+// 역할: 오두막 첫 화면(화면 전체). 큰 달 안에 날짜와 "자고 내일로", 왼쪽에 지금 옷을 입은 목동 일러스트, 달 아래에 오늘 뒤 시간대까지 쉬는 칸, 맨 아래에 옷장·상점·라비 도감 단추.
 // 붙이는 곳: 없음 (일반 C# 클래스). CabinPanel이 글을 채우고 그린다. 배치는 CabinRoomLayout.
 // 왜: 창이 거의 비어 있고 자는 단추가 도감 단추와 나란히 작게 있어, 자는 곳이라는 느낌이 없었다(사용자 지적).
 using BrambleSong.Art;
@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace BrambleSong.Village
 {
-    public enum CabinRoomAction { None = 0, Sleep = 1, Wardrobe = 2, Shop = 3, Dex = 4, Leave = 5 }
+    public enum CabinRoomAction { None = 0, Sleep = 1, Wardrobe = 2, Shop = 3, Dex = 4, Leave = 5, Rest = 6 }
 
     public sealed class CabinRoomView
     {
@@ -18,10 +18,18 @@ namespace BrambleSong.Village
         // 글은 CabinPanel이 값이 바뀔 때만 다시 만든다(OnGUI는 한 프레임에 여러 번 불린다).
         public string DayText, LeftText, SleepText, ArmedText, NoteText, AfterText, ProduceText, ProduceIcon, EggsText, WardrobeText, ShopText, DexText, LeaveText;
 
+        // 시간 보내기(CabinRestRules). RestStates가 null이면 칸을 그리지 않는다(기능 스위치).
+        public string RestTitle, RestNowText, RestAskText, RestSkipText;
+        public RestChoice[] RestStates;
+        public readonly string[] RestNames = new string[CabinRestRules.SlotCount];
+        /// <summary>Rest를 돌려줄 때 누른 시간대.</summary>
+        public TimeSlot PickedSlot;
+        private static readonly string[] RestIcons = { "Cabin/icon_time_morning", "Cabin/icon_time_day", "Cabin/icon_time_evening", "Cabin/icon_time_night" };
+
         private CabinRoomLayout layout;
         private int layoutW, layoutH;
 
-        public CabinRoomAction Draw(SaveData save, bool armed, bool wardrobe)
+        public CabinRoomAction Draw(SaveData save, bool armed, int restArmed, bool wardrobe)
         {
             int w = MenuDraw.LogicalWidth, h = MenuDraw.LogicalHeight;
             if (layout == null || layoutW != w || layoutH != h) layout = CabinRoomLayout.For(layoutW = w, layoutH = h);
@@ -37,12 +45,16 @@ namespace BrambleSong.Village
             if (armed && NoteText != null) GladeGui.WrappedNote(l.Note.X, l.Note.Y, l.Note.W, NoteText, 0);
 
             DrawPaper(l.Paper);
+            if (RestStates != null) DrawRest(l, restArmed);
             if (wardrobe) IconButton(l.Wardrobe, WardrobeText, "Cabin/icon_wardrobe", 18, UiPart.Button, 16);
             IconButton(l.Shop, ShopText, "Cabin/icon_shop", 18, UiPart.Button, 16);
             IconButton(l.Dex, DexText, "Cabin/icon_dex", 18, UiPart.Button, 16);
             bool leave = BackKey(w, h, LeaveText);
 
             if (Pressed(l.Sleep)) return CabinRoomAction.Sleep;
+            if (RestStates != null)
+                for (int i = 0; i < RestStates.Length; i++)
+                    if (RestStates[i] == RestChoice.Ahead && Pressed(l.RestSlots[i])) { PickedSlot = (TimeSlot)i; return CabinRoomAction.Rest; }
             if (wardrobe && Pressed(l.Wardrobe)) return CabinRoomAction.Wardrobe;
             if (Pressed(l.Shop)) return CabinRoomAction.Shop;
             if (Pressed(l.Dex)) return CabinRoomAction.Dex;
@@ -123,6 +135,41 @@ namespace BrambleSong.Village
             Line(new UiRect(r.X + 14, r.Y + 38, r.W - 28, 18), ProduceIcon, ProduceText);
             if (EggsText != null) Line(new UiRect(r.X + 14, r.Y + 62, r.W - 28, 18), EggIcon, EggsText);
         }
+
+        // 시간대 네 칸: 지난 때는 흐리게, 지금은 금빛, 뒤 시간은 눌러서 쉰다. armed = 한 번 눌러 확인을 기다리는 칸(-1이면 없음).
+        private void DrawRest(CabinRoomLayout l, int armed)
+        {
+            GladeGui.Paper(l.Rest, false);
+            HudZones.Mark(MenuDraw.ToScreen(l.Rest));
+            GladeGui.Big(l.RestHead, RestTitle, 14, UiSkin.Accent);
+            GladeGui.Fit(l.RestNow, RestNowText, UiSkin.Dim, TextAnchor.MiddleRight);
+            for (int i = 0; i < RestStates.Length; i++)
+            {
+                var r = l.RestSlots[i];
+                if (i == armed) ResultFx.Glow(MenuDraw.ToScreen(new UiRect(r.X - 16, r.Y - 14, r.W + 32, r.H + 28)), UiSkin.RoleGold, 1.4f);
+                TimeChip(r, RestNames[i], RestIcons[i], RestStates[i], i == armed);
+            }
+            if (armed < 0) return;
+            GladeGui.Paper(l.RestNote, false);
+            HudZones.Mark(MenuDraw.ToScreen(l.RestNote));
+            var n = l.RestNote;
+            GladeGui.Big(new UiRect(n.X + 12, n.Y + 4, n.W - 24, 20), RestAskText, 14, UiSkin.Text, TextAnchor.MiddleCenter);
+            GladeGui.Fit(new UiRect(n.X + 12, n.Y + 23, n.W - 24, 18), RestSkipText, UiSkin.Dim);
+        }
+
+        private static void TimeChip(UiRect r, string label, string icon, RestChoice state, bool armed)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            bool ahead = state == RestChoice.Ahead, now = state == RestChoice.Now;
+            var sr = MenuDraw.ToScreen(r);
+            var look = armed ? UiPart.ButtonGo : now ? UiPart.ButtonOn : !ahead ? UiPart.ButtonLock : sr.Contains(Event.current.mousePosition) ? UiPart.ButtonHover : UiPart.Button;
+            // 테를 얇게 그린다: 좁은 단추에서 양 끝 못 장식이 가운데에서 맞닿으면 세로 이음매가 보인다
+            if (!UiParts.Draw(look, sr, MenuDraw.Scale, 0.6f)) StageGui.Card(sr, armed ? UiSkin.RoleGo : now ? UiSkin.RoleGold : ahead ? UiSkin.Wood : UiSkin.RoleLock, UiSkin.WoodDark);
+            PictureCache.DrawFit(MenuDraw.ToScreen(new UiRect(r.X + (r.W - 20) / 2, r.Y + 4, 20, 20)), PictureCache.Get(icon), ahead || now ? Color.white : PastIcon);
+            GladeGui.Big(new UiRect(r.X + 6, r.Y + 23, r.W - 12, 18), label, 14, now ? UiSkin.Text : ahead ? UiSkin.TextOnDark : UiSkin.RoleLockText, TextAnchor.MiddleCenter);
+        }
+
+        private static readonly Color PastIcon = new Color(1f, 1f, 1f, 0.45f);
 
         private static void Line(UiRect r, string icon, string text)
         {

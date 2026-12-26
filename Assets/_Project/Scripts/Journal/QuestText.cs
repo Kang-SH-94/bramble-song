@@ -37,7 +37,7 @@ namespace BrambleSong
         {
             if (q.Done || q.Id != DuskPromiseRules.QuestIdOf(DuskPromiseRules.Pending(save))) return null;
             int trips = DuskPromiseRules.TripsBeforeDusk(nextSlot);
-            if (trips > 0) return Loc.Format("quest.dusk.later", trips);
+            if (trips > 0) return Loc.Format(!inHabitat && CabinRestRules.Enabled ? "quest.dusk.later_rest" : "quest.dusk.later", trips); // 마을에서는 오두막에서 저녁까지 쉴 수도 있다
             return Loc.Get(inHabitat ? "quest.dusk.home" : "quest.dusk.now");
         }
 

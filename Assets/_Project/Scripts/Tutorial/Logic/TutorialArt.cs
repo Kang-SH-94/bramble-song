@@ -344,6 +344,11 @@ namespace BrambleSong.Logic
                 L("village.flower", 0, 0.62f, 12, 0f, false, null, false),
                 L("player.idle", 2, 0.70f, 4, 2f, false, "s", false),
                 L("fx.doze.loop", 2, 0.78f, 32, 3f, false, null, true));
+            Add(map, "tutorial.once.b_cabin.p2", "village.ground",
+                L("village.tree", 0, 0.93f, 24, 0f, false, null, false),
+                L("building.cabin", 0, 0.30f, 14, 0f, false, null, false),
+                L("neighbor.soso.idle", 2, 0.82f, 6, 2f, true, "s", false),
+                L("player.idle", 2, 0.66f, 4, 2f, false, "s", false));
             Add(map, "tutorial.once.b_board", "village.ground",
                 L("village.tree", 0, 0.08f, 26, 0f, false, null, false),
                 L("village.board", 0, 0.42f, 14, 0f, false, null, false),

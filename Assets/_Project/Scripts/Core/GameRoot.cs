@@ -138,6 +138,19 @@ namespace BrambleSong
             return report;
         }
 
+        /// <summary>
+        /// 오두막에서 오늘 뒤 시간대까지 쉰다. 날짜는 그대로고 그 사이 나들이만 건너뛴다. 못 가는 때면 아무 일도 하지 않고 false.
+        /// 단추만 막지 않고 여기서도 규칙을 다시 본다(작업 규칙 2번: 잠금은 실제로 일을 하는 곳에서도).
+        /// </summary>
+        public bool RestUntil(TimeSlot slot, bool tutorialRunning)
+        {
+            if (!CabinRestRules.CanRest(slot, Day.NextSlot, tutorialRunning)) return false;
+            PlayJournal.Write("하루", Save.Day + "일째 오두막에서 쉬기: " + Day.NextSlot + " → " + (int)slot);
+            Day.NextSlot = (int)slot;
+            StoreSave();
+            return true;
+        }
+
         /// <summary>지금 목장 레벨로 열린 구역(괴물 등장 조건 검사용).</summary>
         public HashSet<RanchArea> RanchAreas()
         {

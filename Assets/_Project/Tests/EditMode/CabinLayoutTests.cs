@@ -19,7 +19,11 @@ namespace BrambleSong.Tests
                 var stand = new UiRect(l.StandX - 91, l.StandFoot - l.StandH, 182, l.StandH); // 일러스트 420×1016의 너비
                 // 오른쪽 아래 "Esc 나가기" 자리(가장 긴 언어도 이 안)
                 var back = new UiRect(sc[0] - 20 - 150, sc[1] - 30, 150, 28);
-                Apart(new List<UiRect> { stand, l.Day, l.Left, l.Sleep, l.Note, l.Paper, l.Wardrobe, l.Shop, l.Dex, back }, new UiRect(0, 0, sc[0], sc[1]), where);
+                Apart(new List<UiRect> { stand, l.Day, l.Left, l.Sleep, l.Note, l.Rest, l.Paper, l.Wardrobe, l.Shop, l.Dex, back }, new UiRect(0, 0, sc[0], sc[1]), where);
+                // 확인 쪽지는 자기 단추와 시간 칸 사이에 뜬다(자기 확인 쪽지와는 한꺼번에 뜨지 않는다)
+                Apart(new List<UiRect> { stand, l.Sleep, l.RestNote, l.Rest, l.Paper }, new UiRect(0, 0, sc[0], sc[1]), where);
+                var row = new List<UiRect>(l.RestSlots) { l.RestHead, l.RestNow };
+                Apart(row, l.Rest, where);
             }
         }
 
