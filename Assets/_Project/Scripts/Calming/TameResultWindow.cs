@@ -100,7 +100,7 @@ namespace BrambleSong
             rankText = r.Rank.ToString();
             rhythmTitle = Hud.Text("tame.result.rhythm", "연주 결과");
             gotTitle = Hud.Text("tame.result.got", "받은 것");
-            newBadge = Hud.Text("visit.result.new", "새 친구");
+            newBadge = Hud.Text("find.new", "NEW");
             variantBadge = m.IsVariant ? Hud.Text("result.variant", "루미") : null;
             desc = r.RanchFull
                 ? (r.RanchSwapId >= 0
@@ -284,10 +284,10 @@ namespace BrambleSong
             UiSkin.Fill(new Rect(lr.x + s, lr.y + s, lr.width - 2 * s, lr.height - 2 * s), UiSkin.SectionFill);
             UiSkin.Label(lr, level, ls, UiSkin.Accent);
 
-            // 왼쪽 위 표: 처음 만난 종이면 "새 친구", 루미(색 다른 변종)면 그 아래 "루미"
+            // 왼쪽 위 표: 처음 만난 종이면 "NEW", 루미(색 다른 변종)면 그 아래 "루미"
             float by = sec.y + 8 * s;
-            if (res.IsNew) by = Badge(sec.xMax - 8 * s, by, newBadge, s) + 2 * s;
-            if (variantBadge != null && wipe >= 1f) Badge(sec.xMax - 8 * s, by, variantBadge, s, UiSkin.LumiBadge);
+            if (res.IsNew) by = Badge(sec.xMax - 8 * s, by, newBadge, s, true) + 2 * s;
+            if (variantBadge != null && wipe >= 1f) Badge(sec.xMax - 8 * s, by, variantBadge, s, false);
 
             // 능력치 칩 3개(하트=체력, 발=힘, 깃털=빠르기)
             float cw = 64 * s, gap = 6 * s;
@@ -310,19 +310,14 @@ namespace BrambleSong
             ResultFx.Sparkle(sec.x + 112 * s, sec.y + 18 * s, s, t, 2.6f);
         }
 
-        /// <summary>오른쪽 끝을 맞춘 금빛 표. 아래 끝 y를 돌려준다.</summary>
-        private static float Badge(float right, float y, string text, float s)
-        {
-            return Badge(right, y, text, s, UiSkin.AccentFill);
-        }
-
-        /// <summary>오른쪽 끝을 맞춘 색 표(루미는 민트). 밝은 칸이라 글씨는 어두운 KeyText.</summary>
-        private static float Badge(float right, float y, string text, float s, Color fill)
+        /// <summary>오른쪽 끝을 맞춘 표. isNew면 공용 "NEW" 표, 아니면 루미(민트 칸이라 글씨는 어두운 KeyText). 아래 끝 y를 돌려준다.</summary>
+        private static float Badge(float right, float y, string text, float s, bool isNew)
         {
             var bs = Hud.Style(11, TextAnchor.MiddleCenter);
             float bw = Hud.TextWidth(text, bs) + 12 * s;
             var br = new Rect(Mathf.Round(right - bw), y, bw, 16 * s);
-            UiSkin.Fill(br, fill);
+            if (isNew) { UiSkin.NewTag(br, text, bs); return br.yMax; }
+            UiSkin.Fill(br, UiSkin.LumiBadge);
             UiSkin.Label(br, text, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨(작업 규칙 10번 UI)
             return br.yMax;
         }

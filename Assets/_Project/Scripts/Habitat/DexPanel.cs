@@ -2,7 +2,7 @@
 //       잡은 괴물: 그림, 이름, 설명, 좋아하는 악기, 나오는 서식지·시간·날씨, 필요한 동료·목장 구역, 능력.
 //       못 잡은 괴물: 그림자와 "???", 지금까지 모은 단서만.
 //       목록 줄은 아는 만큼 다르게 보인다(DexOrderRules): 테이밍함 = 제 색 그림 + 이름, 힌트 있음 = 그림자 그림 + "힌트 n개"
-//       (아직 안 펼쳐 본 힌트는 "새" 딱지), 모름 = 흐린 "???". 차례는 모은 순(기본)·번호순을 바꿀 수 있고 저장에 남는다.
+//       (아직 안 펼쳐 본 힌트는 "NEW" 딱지), 모름 = 흐린 "???". 차례는 모은 순(기본)·번호순을 바꿀 수 있고 저장에 남는다.
 // 붙이는 곳: 없음 (정적 도구). 마을·지도·서식지 화면이 도감 키(기본 B)로 열고 Update/Draw를 부른다. 마을과 지도에서는 Q도 된다.
 using System.Collections.Generic;
 using BrambleSong.Audio;
@@ -363,13 +363,12 @@ namespace BrambleSong
             }
             if (DexOrderRules.HasNewHint(dex, hints))
             {
-                // 아직 펼쳐 보지 않은 힌트: 오른쪽 끝에 작은 딱지.
-                string tag = Hud.Text("dex.hint_new", "새");
+                // 아직 펼쳐 보지 않은 힌트: 오른쪽 끝에 작은 딱지(곡 고르기 창과 같은 모습).
+                string tag = Hud.Text("find.new", "NEW");
                 var ts = Hud.Style(10, TextAnchor.MiddleCenter, true);
                 float w = Hud.TextWidth(tag, ts) + 10 * s, h = 15 * s;
                 var pill = new Rect(right - w, row.y + (row.height - h) / 2, w, h);
-                UiSkin.Round(pill, h / 2, UiSkin.Accent);
-                UiSkin.Label(pill, tag, ts, UiSkin.TextOnDark);
+                UiSkin.NewTag(pill, tag, ts);
                 right = pill.x - 3 * s;
             }
             UiSkin.Label(new Rect(x, row.y, right - x, row.height), Hud.Format("dex.hint_count", "힌트 {0}개", hints), Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.Accent);

@@ -90,7 +90,7 @@ namespace BrambleSong
         public int RankBonus;
         public bool Fierce;
         public bool RanchFull;
-        /// <summary>도감에 처음 적힌 종인지(결과 창 "새 친구" 표).</summary>
+        /// <summary>도감에 처음 적힌 종인지(결과 창 "NEW" 표).</summary>
         public bool IsNew;
         /// <summary>이번 테이밍으로 얻은 목동 경험치(0이면 결과 창에 경험치 카드를 그리지 않는다). 목동 레벨 기능이 채운다.</summary>
         public int Exp;
@@ -3104,13 +3104,13 @@ namespace BrambleSong
             save.Coins += res.Reward;
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
-            res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "새 친구"
+            res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "NEW"
             if (!res.RanchFull)
             {
                 summary.Caught.Add(variant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(spec.Id)) : HintText.MonsterName(spec.Id)); // 루미(색 다른 변종)는 이름 뒤에 표시(★는 등급 별과 헷갈려 뺐다)
                 summary.CaughtIds.Add(spec.Id);
                 summary.CaughtVariant.Add(variant);
-                summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "새 친구"
+                summary.CaughtNew.Add(!dex.Caught); // 도감에 적기 전에 본다: 처음 만난 종이면 "NEW"
             }
             // 목동 경험치: ★ × 10, 처음 친구가 된 종은 2배, 사나운 라비는 더. 위 레벨 칸이 탐험으로 돌아오면 차오른다.
             res.Exp = ShepherdLevelRules.TameExp(spec.Grade, !dex.Caught) + (fierce ? ShepherdLevelRules.FierceCalmExp : 0);

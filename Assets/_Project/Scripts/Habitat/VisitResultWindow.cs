@@ -72,7 +72,7 @@ namespace BrambleSong
                 ? Hud.Text("visit.result.labi", "데려온 라비") + "  " + v.CaughtIds.Count
                 : Hud.Text("visit.result.labi", "데려온 라비");
             gotTitle = Hud.Text("visit.result.got", "가지고 온 것");
-            newBadge = Hud.Text("visit.result.new", "새 친구");
+            newBadge = Hud.Text("find.new", "NEW");
             nothing = Hud.Text("visit.result.nothing", "이번에는 가지고 온 것이 없어요");
             compTitle = Hud.Text("visit.result.companions", "함께 다녀온 동료");
             noLabi = Hud.Text("visit.result.no_labi", "이번에는 데려온 라비가 없어요");
@@ -215,8 +215,7 @@ namespace BrambleSong
                 var bs = Hud.Style(11, TextAnchor.MiddleCenter);
                 float bw = Hud.TextWidth(newBadge, bs) + 12 * s;
                 var br = new Rect(Mathf.Round(sec.center.x - bw / 2), by, bw, 16 * s);
-                UiSkin.Fill(br, UiSkin.AccentFill);
-                UiSkin.Label(br, newBadge, bs, UiSkin.KeyText); // 밝은 칸에는 어두운 글씨(작업 규칙 10번 UI)
+                UiSkin.NewTag(br, newBadge, bs);
             }
             if (n > 1)
             {
