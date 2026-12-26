@@ -107,7 +107,7 @@ namespace BrambleSong
             DefenseText(boss, out defName, out defDesc);
             var ds = Hud.Style(11, TextAnchor.UpperLeft);
             Hud.Label(new Rect(sec.x + 4 * s, sec.y + 2 * s, sec.width - 8 * s, 16 * s), defName, Hud.Style(11, TextAnchor.UpperLeft, true));
-            if (boss.DefenseBroken)
+            if (boss.DefenseBroken && boss.Stage == BossStage.Duel)
             {
                 // 깬 방어는 이름에 줄을 긋는다(시안 그대로).
                 float nw = Mathf.Min(sec.width - 8 * s, Hud.TextWidth(defName, Hud.Style(11, TextAnchor.UpperLeft, true)));
@@ -118,6 +118,13 @@ namespace BrambleSong
 
         private static void DefenseText(BossDuelState boss, out string name, out string desc)
         {
+            if (boss.Stage != BossStage.Duel)
+            {
+                // 방어는 1단계에만 있다. 공연 중에 "부를 때 외워요"가 남아 있으면 할 일을 잘못 알려 준다.
+                name = Hud.Text("boss.now", "지금");
+                desc = Hud.Text("boss.concert.desc", "노트를 맞힐수록 기세가 꺾여요.");
+                return;
+            }
             if (boss.DefenseBroken)
             {
                 name = boss.Defense == BossDefense.Thorns ? Hud.Text("boss.defense.thorns.name", "가시 갑옷") : Hud.Text("boss.defense.fog.name", "안개 장막");
