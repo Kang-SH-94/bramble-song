@@ -63,11 +63,11 @@ namespace BrambleSong.Village
         /// <summary>아직 안 지었으면 둥지도 없으니 예전 짓기 창을 쓴다.</summary>
         private bool SceneOn { get { return SceneEnabled && LabiGrowthRules.Enabled && Ctx.Save.LevelOf(BuildingId.Nursery) > 0; } }
 
-        public override bool FullScreen { get { return SceneOn; } }
+        public override bool FullScreen { get { return SceneOn || ExpandOn; } }
 
         public override bool StepBack()
         {
-            if (!SceneOn) return false;
+            if (!SceneOn) return base.StepBack();
             if (Tab == TabPairs) return shelf.StepBack();
             SelectTab(TabPairs);
             return true;
@@ -75,7 +75,7 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            if (!SceneOn || ExpandOn) { base.Draw(area, out closeRequested); return; } // 넓히기는 모든 건물 공통 화면
             closeRequested = false;
             // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 부화장이 눌리지 않게 한다.
             var ui = BrambleSong.UI.UiRoot.Instance;
