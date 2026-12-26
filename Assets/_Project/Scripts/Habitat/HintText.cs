@@ -56,7 +56,7 @@ namespace BrambleSong
                 case AbsenceReason.TooShallow:
                     return Hud.Text("hint.too_shallow", "이 서식지 더 깊은 구역에서 지내는 것 같아요");
                 default:
-                    return Hud.Format("hint.needs_area", "목장에 {0} 구역이 있으면 따라올 것 같아요", AreaName(s.RequiredArea));
+                    return Hud.Format("hint.needs_area", "목장에 {0} 쉼터가 있으면 따라올 것 같아요", AreaName(s.RequiredArea));
             }
         }
 

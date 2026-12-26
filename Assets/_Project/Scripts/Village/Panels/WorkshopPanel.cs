@@ -46,11 +46,13 @@ namespace BrambleSong.Village
         private readonly WorkshopWallView wall = new WorkshopWallView();
         private int wallStamp = int.MinValue;
 
-        public override bool FullScreen { get { return SceneOn; } }
+        public override bool FullScreen { get { return SceneOn || ExpandOn; } }
+        protected override BuildingSection Expanding { get { return ShowsBuilding ? building : null; } }
 
         public override bool StepBack()
         {
-            if (!SceneOn || Tab == TabInstruments) return false;
+            if (!SceneOn) return base.StepBack();
+            if (Tab == TabInstruments) return false;
             SelectTab(TabInstruments);
             return true;
         }
@@ -70,7 +72,7 @@ namespace BrambleSong.Village
 
         public override void Draw(Rect area, out bool closeRequested)
         {
-            if (!SceneOn) { base.Draw(area, out closeRequested); return; }
+            if (!SceneOn || ExpandOn) { base.Draw(area, out closeRequested); return; }
             closeRequested = false;
             // 일시정지 메뉴가 위에 떠 있으면 그 메뉴의 빈 곳을 눌러도 뒤의 공방이 눌리지 않게 한다.
             var ui = BrambleSong.UI.UiRoot.Instance;

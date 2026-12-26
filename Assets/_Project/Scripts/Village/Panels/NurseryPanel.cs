@@ -34,6 +34,8 @@ namespace BrambleSong.Village
 
         private bool ShowsBuilding { get { return Ctx.Save.LevelOf(BuildingId.Nursery) <= 0 || Tab == TabBuilding; } }
 
+        protected override BuildingSection Expanding { get { return ShowsBuilding ? building : null; } }
+
         protected override BuildingId? HeaderBuilding { get { return BuildingId.Nursery; } }
 
         public override void Open()
