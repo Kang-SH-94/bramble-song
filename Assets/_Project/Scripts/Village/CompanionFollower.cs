@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace BrambleSong.Village
 {
+    [DefaultExecutionOrder(10)] // 목동(VillageWalker)이 걸은 뒤에 따라간다: 먼저 돌면 한 프레임 늦은 자리를 밟아 떨린다
     public sealed class CompanionFollower : MonoBehaviour
     {
         [SerializeField, Tooltip("앞사람과의 거리(타일)")] private float spacing = 1.1f;
@@ -18,7 +19,9 @@ namespace BrambleSong.Village
         private readonly Sprite[] walkFrames = new Sprite[4];
         private readonly Sprite[] idleFrames = new Sprite[2];
         private float animTime;
-        private string facing = ""; // 뼈대로 그릴 때 보는 쪽(""/"_down"/"_up")
+        private Vector2 place;     // 진짜 자리. transform은 그림판 격자에 맞춘 자리라 따로 들고 있는다
+        private FollowGait gait;   // 걷는 중인지와 보는 쪽
+        private FollowSnap snap;
 
         /// <param name="order">줄 순서(0이 플레이어 바로 뒤).</param>
         public void Setup(MonsterInstance monster, VillageWalker leaderWalker, int order)
@@ -37,8 +40,17 @@ namespace BrambleSong.Village
             // 이름에 맞는 동작 이펙트: 걸을 때만 나온다(폭풍매 바람, 그림자 연기 등).
             BrambleSong.Art.RabiMotionFx.Attach(body, monster.SpeciesId);
             BrambleSong.Art.GroundBlend.Attach(body, transform); // 발밑 그림자와 풀
-            Vector2 p = leader.TrailPoint(spacing * (order + 1));
-            transform.position = new Vector3(p.x, p.y, 0);
+            place = leader.TrailPoint(spacing * (order + 1));
+            Draw();
+        }
+
+        /// <summary>목동과 같은 격자에 맞춰 놓는다. 카메라가 목동을 따라가므로 목동에게서 떨어진 칸 수가 그대로면 화면에서 떨리지 않는다.</summary>
+        private void Draw()
+        {
+            Vector2 lead = leader.transform.position;
+            float x, y;
+            snap.Place(place.x, place.y, lead.x, lead.y, Units.RenderPixelsPerUnit, out x, out y);
+            transform.position = new Vector3(x, y, 0);
         }
 
         /// <summary>
@@ -47,11 +59,11 @@ namespace BrambleSong.Village
         /// </summary>
         public void StandInLine()
         {
-            Vector2 p = leader.TrailPoint(spacing * (order + 1));
-            transform.position = new Vector3(p.x, p.y, 0);
-            facing = "";
-            body.flipX = leader.transform.position.x < p.x;
-            if (rig != null) rig.Tick(StandTick, false, facing, body.flipX);
+            place = leader.TrailPoint(spacing * (order + 1));
+            Draw();
+            gait.Look("", leader.transform.position.x < place.x);
+            body.flipX = gait.Left;
+            if (rig != null) rig.Tick(StandTick, false, "", gait.Left);
             else body.sprite = idleFrames[0];
         }
 
@@ -62,23 +74,20 @@ namespace BrambleSong.Village
         {
             if (body == null || leader == null) return;
             if (GameRoot.Instance != null && GameRoot.Instance.FocusPaused) return;
+            float dt = Time.deltaTime;
             Vector2 target = leader.TrailPoint(spacing * (order + 1));
-            Vector2 p = transform.position;
-            Vector2 delta = target - p;
-            bool moving = delta.sqrMagnitude > 0.0004f;
-            transform.position = new Vector3(target.x, target.y, 0);
-            animTime += Time.deltaTime;
+            float speed = dt > 0f ? (target - place).magnitude / dt : 0f;
+            gait.Step(target.x - place.x, target.y - place.y, dt);
+            place = target;
+            Draw();
+            animTime += dt;
             if (rig != null)
             {
-                if (moving) facing = NewArtRules.FacingSuffix(delta.x, delta.y);
-                rig.Tick(Time.deltaTime, moving, facing, moving && Mathf.Abs(delta.x) > 0.001f ? delta.x < 0 : body.flipX);
+                rig.Tick(dt, gait.Moving, gait.Suffix, gait.Left, speed);
                 return;
             }
-            if (moving)
-            {
-                if (Mathf.Abs(delta.x) > 0.001f) body.flipX = delta.x < 0;
-                body.sprite = walkFrames[(int)(animTime * walkFps) % walkFrames.Length];
-            }
+            body.flipX = gait.Left;
+            if (gait.Moving) body.sprite = walkFrames[(int)(animTime * walkFps) % walkFrames.Length];
             else
             {
                 body.sprite = idleFrames[(int)(animTime * 2f) % idleFrames.Length];
