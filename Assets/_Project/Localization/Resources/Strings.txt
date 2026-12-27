@@ -1592,6 +1592,7 @@ node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵�
 node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
 node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
 node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
+node.reed.prompt	갈대 꺾기	Cut reeds	葦を刈る	割芦苇
 play.nobody	근처에 연주에 답할 것이 없어요	Nothing nearby answers your playing	近くに演奏に応えるものはない	附近没有回应演奏的东西
 play.nothing_lower	근처에 얻을 것이 없어 악기를 넣어요	Nothing to find nearby, putting the instrument away	近くに得るものがないので楽器をしまいます	附近没有可得的东西，收起乐器
 companion.music.likes	{0}: 좋아하는 악기예요! {1}/{2}	{0}: Loves this instrument! {1}/{2}	{0}：好きな楽器です！ {1}/{2}	{0}：喜欢这个乐器！ {1}/{2}
@@ -2553,14 +2554,16 @@ outing.full	{0}가지까지 챙길 수 있어요. 하나를 빼면 이것을 챙
 outing.note.snack	저절로 나눠 먹어요. 먹이 {0}개는 다른 데 쓰도록 남겨 둬요.	Shared on its own. It always leaves {0} food for other uses.	自動で分け合います。ごはん{0}個はほかの使い道に残します。	会自动分享。总会留下{0}份饲料作他用。
 outing.note.lunch	라비가 달아나려는 순간 저절로 써요. 한 마리에 한 번이에요.	Used on its own the moment a Labi would run. Once per Labi.	ラビが逃げようとした瞬間に自動で使います。同じラビには一度だけです。	拉比要逃跑的瞬间会自动使用。每只一次。
 outing.note.tool	알맞은 동료가 없을 때 그 앞에서 {0} 키를 누르면 써요. 지역 사이를 막은 길은 못 열어요.	With no fitting companion, press {0} in front of it. It cannot open paths blocked between areas.	合う仲間がいないとき、その前で{0}キーを押すと使います。エリアの間をふさぐ道は開けられません。	没有合适的同伴时，在它前面按{0}键使用。打不开区域之间被堵住的路。
+outing.note.bridge	늪 물가의 말뚝 앞에서 {0} 키를 누르면 다리를 놓아요. 섬에 있는 것은 걸어가서 직접 주워요.	Press {0} at the posts on the swamp shore to lay it. Walk over and pick things up yourself.	沼の岸の杭の前で{0}キーを押すと橋をかけます。島のものは歩いて行って自分で拾います。	在沼泽岸边的木桩前按{0}键架桥。岛上的东西要走过去自己捡。
+outing.note.swamp	늪에서만 써요. 늪이 열리면 챙길 수 있어요.	Only for the swamp. You can pack it once the swamp opens.	沼でだけ使います。沼に行けるようになると用意できます。	只在沼泽使用。沼泽开放后就能带上。
 outing.snack	간식	Snack	おやつ	点心
 outing.snack.effect	이미 친구인 라비를 또 길들이면 재료를 선물 받아요 (하루 {0}번)	Tame a kind you already know and get a gift of materials ({0} a day)	もう友だちの種類をまた手なずけると素材をもらえます (一日{0}回)	再次驯服已是朋友的种类时，会收到材料礼物（每天{0}次）
 outing.lunch	라비 도시락	Labi lunchbox	ラビのお弁当	拉比便当
 outing.lunch.effect	놀라 달아나려던 라비가 숨은 자리로 돌아와요	A startled Labi comes back to its hiding spot instead of running off	驚いて逃げかけたラビが隠れ場所に戻ってきます	受惊要逃的拉比会回到藏身处
 outing.bridge	판자 다리	Plank bridge	板の橋	木板桥
-outing.bridge.effect	깊은 진흙 웅덩이를 동료 없이 건너요	Cross a deep mud pool without a companion	深い泥沼を仲間なしで渡れます	没有同伴也能走过深泥坑
+outing.bridge.effect	늪 물가에 다리를 놓고 작은 섬까지 걸어가요	Lay it at the swamp shore and walk to a little island	沼の岸にかけて、小さな島まで歩いて渡れます	架在沼泽岸边，走到小岛上
 outing.bridge.use	판자 다리 놓기	Lay the plank bridge	板の橋をかける	架上木板桥
-outing.bridge.used	판자 다리를 놓고 진흙을 건넜어요!	You laid the bridge and crossed the mud!	板の橋をかけて泥を渡りました！	架起木板桥走过了泥坑！
+outing.bridge.used	건너가 봐요!	Walk across!	渡ってみましょう！	走过去看看吧！
 outing.ladder	줄사다리	Rope ladder	なわばしご	绳梯
 outing.ladder.effect	높은 둥지에 동료 없이 올라가요	Climb to a high nest without a companion	高い巣に仲間なしでのぼれます	没有同伴也能爬上高处的鸟巢
 outing.ladder.use	줄사다리 걸기	Hang the rope ladder	なわばしごをかける	挂上绳梯
@@ -2568,15 +2571,19 @@ outing.ladder.used	줄사다리를 타고 둥지를 살폈어요!	You climbed th
 outing.echostone	울림돌	Echo stone	ひびき石	回声石
 outing.echostone.effect	무거운 바위를 동료 없이 울려서 굴려요	Hum a heavy boulder out of place without a companion	重い岩を仲間なしでひびかせて転がします	没有同伴也能用回响滚开重岩石
 outing.echostone.use	울림돌 놓기	Set the echo stone	ひびき石を置く	放下回声石
-outing.echostone.used	울림돌이 웅웅 울려 바위가 굴러갔어요!	The echo stone hummed and the boulder rolled away!	ひびき石がうなり、岩が転がりました！	回声石嗡嗡作响，岩石滚开了！
+outing.echostone.used	울림돌이 웅웅 울려 바위가 굴러갔어요!\n바위 밑에 돌 조각이 쌓여 있었어요.	The echo stone hummed and the boulder rolled away!\nThere were loose stones under it.	ひびき石がうなり、岩が転がりました！\n岩の下に石のかけらがたまっていました。	回声石嗡嗡作响，岩石滚开了！\n岩石下面堆着碎石。
 outing.spent	{0} -{1}	{0} -{1}	{0} -{1}	{0} -{1}
 outing.hint.short	챙긴 {0}을(를) 쓰려면 {1}이(가) 더 필요해요.	Your {0} needs more {1}.	用意した{0}を使うには{1}がもっと必要です。	要使用带来的{0}，还需要更多{1}。
 outing.hint.pack	지도에서 {0}을(를) 챙겨 오면 혼자서도 돼요.	Pack the {0} on the map and you can do it alone.	地図で{0}を用意してくれば、ひとりでもできます。	在地图上带上{0}，一个人也能行。
 outing.hint.exit	길을 막은 것은 너무 커서 챙긴 도구로는 안 돼요.	What blocks this path is too big for the tool you packed.	道をふさぐものは大きすぎて、用意した道具では無理です。	堵路的东西太大，带来的工具不管用。
+islet.need	물 건너에 작은 섬이 있어요. 판자 다리를 놓으면 걸어서 갈 수 있어요.	There is a little island across the water. A plank bridge would let you walk there.	水の向こうに小さな島があります。板の橋をかければ歩いて行けます。	水对面有座小岛。架上木板桥就能走过去。
+islet.prompt.look	작은 섬 바라보기	Look at the island	小さな島をながめる	眺望小岛
+islet.prompt.box	상자 열기	Open the box	箱を開ける	打开箱子
+islet.box	물에 떠내려온 상자예요. 멜이 들어 있었어요!	A box that drifted here. There was Mel inside!	流れ着いた箱です。メルが入っていました！	漂来的箱子，里面有梅尔！
 outing.lunch.back	도시락 냄새에 {0} 돌아왔어요!\n흔들리는 곳에서 다시 불러 봐요.	{0} smelled the lunchbox and came back!\nCall again where it rustles.	お弁当のにおいで{0}戻ってきました！\nゆれている所でまた呼んでみましょう。	{0}闻到便当香味回来了！\n在晃动的地方再呼唤一次吧。
 outing.snack.gift	간식 선물	Snack gift	おやつ返し	点心回礼
 outing.snack.both	{0}, {1} +{2}	{0}, {1} +{2}	{0}、{1} +{2}	{0}，{1} +{2}
 help.name.outing	나들이 채비	Outing kit	おでかけの支度	外出准备
 tutorial.once.outing	목장 부품으로 나들이를 준비할 수 있어요!\n@Party 지도에서 두 가지 챙기기\n지도 위쪽의 나들이 채비 칸을 눌러도 열려요.\n@- 한 번만 고르면 돼요\n다음 나들이에도 그대로 챙겨 가요. 언제든 바꿀 수 있어요.	Use ranch parts to get ready for outings!\n@Party Pack two things on the map\nYou can also click the Outing kit box at the top.\n@- Choose just once\nThey stay packed for every outing. Change them any time.	牧場の部品でおでかけの支度ができます！\n@Party 地図でふたつ用意する\n地図の上のおでかけの支度の欄を押しても開きます。\n@- 選ぶのは一度だけ\n次のおでかけにもそのまま持っていきます。いつでも変えられます。	可以用牧场零件做外出准备！\n@Party 在地图上带上两样\n点击地图上方的外出准备栏也能打开。\n@- 只需选一次\n以后每次外出都会带着，随时可以更换。
-tutorial.once.outing.p2	챙긴 것은 필요한 순간에 도와줘요.\n@Interact 막힌 자리 앞에서 도구 쓰기\n진흙, 높은 둥지, 바위를 동료 없이도 살필 수 있어요.\n@- 간식과 도시락은 저절로\n라비와 만날 때 알아서 꺼내요. 부품은 쓸 때만 줄어요.	What you packed helps at the right moment.\n@Interact Use a tool at a blocked spot\nCheck mud, high nests and boulders without a companion.\n@- Snacks and lunches are automatic\nThey come out when you meet a Labi. Parts are spent only on use.	用意したものは必要なときに助けてくれます。\n@Interact ふさがった場所の前で道具を使う\n泥、高い巣、岩を仲間なしでも調べられます。\n@- おやつとお弁当は自動\nラビに会ったときに出します。部品は使うときだけ減ります。	带上的东西会在需要时帮忙。\n@Interact 在受阻的地方使用工具\n没有同伴也能查看泥坑、高处鸟巢和岩石。\n@- 点心和便当会自动使用\n遇到拉比时自然会拿出来。零件只在使用时减少。
+tutorial.once.outing.p2	챙긴 것은 필요한 순간에 도와줘요.\n@Interact 그 자리 앞에서 도구 쓰기\n늪 물가에 다리를 놓아 섬으로 건너고, 높은 둥지와 바위를 동료 없이 살펴요.\n@- 간식과 도시락은 저절로\n라비와 만날 때 알아서 꺼내요. 부품은 쓸 때만 줄어요.	What you packed helps at the right moment.\n@Interact Use a tool at its spot\nBridge the swamp water to an island, and check high nests and boulders without a companion.\n@- Snacks and lunches are automatic\nThey come out when you meet a Labi. Parts are spent only on use.	用意したものは必要なときに助けてくれます。\n@Interact その場所の前で道具を使う\n沼の岸に橋をかけて島へ渡り、高い巣や岩を仲間なしで調べます。\n@- おやつとお弁当は自動\nラビに会ったときに出します。部品は使うときだけ減ります。	带上的东西会在需要时帮忙。\n@Interact 在对应的地方使用工具\n在沼泽岸边架桥走上小岛，没有同伴也能查看高处鸟巢和岩石。\n@- 点心和便当会自动使用\n遇到拉比时自然会拿出来。零件只在使用时减少。
 outing.packed	챙겼어요	Packed	用意しました	已带上

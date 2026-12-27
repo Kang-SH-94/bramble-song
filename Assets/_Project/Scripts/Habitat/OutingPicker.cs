@@ -101,6 +101,11 @@ namespace BrambleSong
         private void BuildMessage(SaveData save, Line l)
         {
             messageBad = true;
+            if (OutingRules.NeedsSwamp(save, l.Item))
+            {
+                messageText = Hud.Text("outing.note.swamp", "늪에서만 써요. 늪이 열리면 챙길 수 있어요.");
+                return;
+            }
             if (!l.Unlocked || !l.Enough)
             {
                 messageText = OutingText.Missing(save, OutingRules.CostOf(l.Item).Kind);
@@ -114,6 +119,7 @@ namespace BrambleSong
             messageBad = false;
             if (l.Item == OutingItem.Snack) messageText = Hud.Format("outing.note.snack", "저절로 나눠 먹어요. 먹이 {0}개는 다른 데 쓰도록 남겨 둬요.", OutingRules.FoodKept);
             else if (l.Item == OutingItem.Lunch) messageText = Hud.Text("outing.note.lunch", "라비가 달아나려는 순간 저절로 써요. 한 마리에 한 번이에요.");
+            else if (l.Item == OutingItem.Bridge) messageText = Hud.Format("outing.note.bridge", "늪 물가의 말뚝 앞에서 {0} 키를 누르면 다리를 놓아요. 섬에 있는 것은 직접 주워요.", PlayInput.KeyName("Interact"));
             else messageText = Hud.Format("outing.note.tool", "알맞은 동료가 없을 때 그 앞에서 {0} 키를 누르면 써요. 지역 사이를 막은 길은 못 열어요.", PlayInput.KeyName("Interact"));
         }
 

@@ -694,6 +694,16 @@ sealed class Sim
             Count("막힌 자리", got.Coins);
             TrackMaterialDelta(mats);
         }
+        // 늪 작은 섬(진짜 규칙): 챙긴 판자로 다리를 놓고 건너가 이끼·갈대·상자를 직접 줍는다.
+        if (Report.UseOuting && IsletRules.For(h, z) != null && OutingRules.Ready(Save, OutingItem.Bridge) && rng.NextDouble() < p.EventDone && IsletRules.Lay(Save, z))
+        {
+            OutingUses[(int)OutingItem.Bridge]++;
+            int[] mats = Save.Materials.ToArray();
+            ZoneGatherRules.Gather(Save, h, z, IsletRules.MossNode, TerrainNode.Moss);
+            ZoneGatherRules.Gather(Save, h, z, IsletRules.ReedNode, TerrainNode.Reed);
+            Count("작은 섬 상자", IsletRules.OpenBox(Save, z, new R(rng)));
+            TrackMaterialDelta(mats);
+        }
         // 테이밍.
         if (target != null && rng.NextDouble() < findChance) Meet(MonsterCatalog.Get(target), h, z, firstHere, null);
         // 마중 자리: 초대한 라비는 우연히 숨은 라비와 따로 와 있다. 화살표로 가리켜 주니 거의 다 찾는다.

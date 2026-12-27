@@ -128,6 +128,7 @@ namespace BrambleSong.Tests
         {
             foreach (var e in WelcomeAtlasTable.Entries) if (e.Key == key) return true;
             foreach (var e in OutingAtlasTable.Entries) if (e.Key == key) return true;
+            foreach (var e in IsletAtlasTable.Entries) if (e.Key == key) return true;
             return false;
         }
 
@@ -135,6 +136,7 @@ namespace BrambleSong.Tests
         {
             var entries = new System.Collections.Generic.List<NewArtAtlasTable.Entry>(WelcomeAtlasTable.Entries);
             entries.AddRange(OutingAtlasTable.Entries);
+            entries.AddRange(IsletAtlasTable.Entries);
             foreach (var e in entries)
             {
                 if (e.Key != l.Key) continue;

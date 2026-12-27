@@ -875,6 +875,7 @@ namespace BrambleSong
             var mem = show ? ZoneMemoryRules.Find(save, Theme, Zone, false) : null;
             Color wall, ground, path, water;
             ThemeColors(Theme, out wall, out ground, out path, out water);
+            var islet = IsletRules.For(spec);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -885,7 +886,7 @@ namespace BrambleSong
                         {
                             case ZoneTerrain.Open: c = ground; break;
                             case ZoneTerrain.Path: c = path; break;
-                            case ZoneTerrain.Water: c = water; break;
+                            case ZoneTerrain.Water: c = islet != null && islet.OnLand(x, y) ? ground : water; break;
                             default: c = wall; break;
                         }
                     }

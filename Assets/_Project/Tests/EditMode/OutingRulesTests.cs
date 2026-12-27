@@ -58,14 +58,15 @@ namespace BrambleSong.Tests
             Assert.IsFalse(OutingRules.Use(s, OutingItem.Bridge), "안 챙긴 것은 못 쓴다");
         }
 
+        // 판자 다리는 막힌 자리가 아니라 물을 건너는 데 쓴다(IsletTests). 진흙은 동료만 건넌다.
         [Test]
         public void ToolOpensOnlyItsOwnGate()
         {
             var s = Rich();
-            OutingRules.Toggle(s, OutingItem.Bridge);
-            foreach (GateKind k in Enum.GetValues(typeof(GateKind))) Assert.AreEqual(k == GateKind.DeepMud, OutingRules.CanOpen(s, k), k.ToString());
-            RanchWorkRules.AddPart(s, RanchPart.Plank, -20);
-            Assert.IsFalse(OutingRules.CanOpen(s, GateKind.DeepMud), "부품이 없으면 못 쓴다");
+            s.OutingItems = new System.Collections.Generic.List<int> { (int)OutingItem.Ladder, (int)OutingItem.Bridge };
+            foreach (GateKind k in Enum.GetValues(typeof(GateKind))) Assert.AreEqual(k == GateKind.HighNest, OutingRules.CanOpen(s, k), k.ToString());
+            RanchWorkRules.AddPart(s, RanchPart.ReedCord, -20);
+            Assert.IsFalse(OutingRules.CanOpen(s, GateKind.HighNest), "부품이 없으면 못 쓴다");
         }
 
         [Test]

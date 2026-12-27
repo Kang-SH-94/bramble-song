@@ -14,7 +14,7 @@ namespace BrambleSong.Logic
         Snack = 0,
         /// <summary>놀라 달아나려던 라비가 냄새를 맡고 숨은 자리로 돌아온다(라비마다 한 번).</summary>
         Lunch = 1,
-        /// <summary>깊은 진흙을 동료 없이 건넌다.</summary>
+        /// <summary>늪 물가에서 작은 섬까지 걸어서 건너는 다리를 놓는다(IsletRules).</summary>
         Bridge = 2,
         /// <summary>높은 둥지에 동료 없이 오른다.</summary>
         Ladder = 3,
@@ -63,9 +63,13 @@ namespace BrambleSong.Logic
         /// <summary>이 도구를 만드는 부품의 작업대를 지었거나 부품이 남아 있는지. 아니면 아직 챙길 수 없다.</summary>
         public static bool Unlocked(SaveData save, OutingItem i)
         {
+            if (NeedsSwamp(save, i)) return false;
             var part = CostOf(i).Kind;
             return RanchWorkRules.PartCount(save, part) > 0 || RanchWorkRules.StationOf(save, RanchWorkRules.RecipeOfPart(part).Kind) != null;
         }
+
+        /// <summary>판자 다리는 늪에서만 쓴다. 늪이 열리기 전에 챙기면 칸만 차지하고 쓸 곳이 없다.</summary>
+        public static bool NeedsSwamp(SaveData save, OutingItem i) { return i == OutingItem.Bridge && !HabitatUnlockRules.IsOpen(save, HabitatId.Swamp); }
 
         /// <summary>챙기거나 뺀다. 가득 찼거나 아직 만들 수 없으면 false이고 아무것도 안 바뀐다(앞에 고른 것을 말없이 빼지 않는다).</summary>
         public static bool Toggle(SaveData save, OutingItem i)
@@ -100,7 +104,6 @@ namespace BrambleSong.Logic
         {
             switch (k)
             {
-                case GateKind.DeepMud: return OutingItem.Bridge;
                 case GateKind.HighNest: return OutingItem.Ladder;
                 case GateKind.Boulder: return OutingItem.EchoStone;
                 default: return null;

@@ -9,9 +9,8 @@ namespace BrambleSong.Logic
 
         public static readonly NewArtAtlasTable.Entry[] Entries =
         {
-            new NewArtAtlasTable.Entry(Prefix + "bridge", 0, 0, 44, 51),
-            new NewArtAtlasTable.Entry(Prefix + "ladder", 46, 0, 26, 64),
-            new NewArtAtlasTable.Entry(Prefix + "echostone", 74, 0, 30, 22),
+            new NewArtAtlasTable.Entry(Prefix + "ladder", 0, 0, 26, 64),
+            new NewArtAtlasTable.Entry(Prefix + "echostone", 28, 0, 30, 22),
         };
     }
 }

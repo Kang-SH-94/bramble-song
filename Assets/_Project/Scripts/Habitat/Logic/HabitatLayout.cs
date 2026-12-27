@@ -353,6 +353,13 @@ namespace BrambleSong.Logic
             blocked[x, y] = true;
         }
 
+        /// <summary>그 방문에만 새로 생긴 길(판자 다리와 섬)의 칸을 연다.</summary>
+        public void OpenCell(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= HabitatCatalog.Width || y >= HabitatCatalog.Height) return;
+            blocked[x, y] = false;
+        }
+
         /// <summary>두 칸 사이 걸어가는 길(4방향, 가장 짧은 길). 못 가면 null. 지나가는 괴물 무리가 땅 규칙을 지키게 쓴다.</summary>
         public List<GridPoint> FindPath(GridPoint from, GridPoint to)
         {

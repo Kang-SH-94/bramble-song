@@ -15,7 +15,7 @@ namespace BrambleSong
 
         // ---------- 막힌 자리에 도구 쓰기 ----------
 
-        /// <summary>동료 없이 지금 쓸 수 있는 도구가 있으면 그 안내 글("판자 다리 놓기"). 없으면 null.</summary>
+        /// <summary>동료 없이 지금 쓸 수 있는 도구가 있으면 그 안내 글("줄사다리 걸기"). 없으면 null.</summary>
         private string ToolPrompt(GateKind kind)
         {
             if (!OutingRules.CanOpen(save, kind)) return null;
@@ -54,8 +54,7 @@ namespace BrambleSong
             }
             else if (tool == OutingItem.Ladder) at.y -= 0.02f; // 나무 밑동보다 아래여야 줄기 앞에 그려진다(위로 올리면 줄기 뒤로 숨는다)
             var sr = HabitatWorld.Place(transform, key, at);
-            if (tool == OutingItem.Bridge) sr.sortingOrder = gate.Renderer.sortingOrder + 1;        // 진흙 위, 사람 발밑
-            else if (tool == OutingItem.Ladder) { sr.sortingOrder = gate.Renderer.sortingOrder; sr.spriteSortPoint = SpriteSortPoint.Pivot; } // 나무 바로 앞, 앞에 선 사람보다는 뒤
+            if (tool == OutingItem.Ladder) { sr.sortingOrder = gate.Renderer.sortingOrder; sr.spriteSortPoint = SpriteSortPoint.Pivot; } // 나무 바로 앞, 앞에 선 사람보다는 뒤
         }
 
         /// <summary>
@@ -65,11 +64,16 @@ namespace BrambleSong
         private string ToolHint(GateKind kind)
         {
             var tool = OutingRules.ToolFor(kind);
-            if (!tool.HasValue || !OutingRules.Available(save)) return "";
-            string name = Hud.Text(OutingRules.NameKey(tool.Value), "");
-            if (OutingRules.Packed(save, tool.Value))
-                return "\n" + Hud.Format("outing.hint.short", "챙긴 {0}을(를) 쓰려면 {1}이(가) 더 필요해요.", name, OutingText.PartName(OutingRules.CostOf(tool.Value).Kind));
-            return OutingRules.Unlocked(save, tool.Value) ? "\n" + Hud.Format("outing.hint.pack", "지도에서 {0}을(를) 챙겨 오면 혼자서도 돼요.", name) : "";
+            return tool.HasValue ? ToolHint(tool.Value) : "";
+        }
+
+        private string ToolHint(OutingItem tool)
+        {
+            if (!OutingRules.Available(save)) return "";
+            string name = Hud.Text(OutingRules.NameKey(tool), "");
+            if (OutingRules.Packed(save, tool))
+                return "\n" + Hud.Format("outing.hint.short", "챙긴 {0}을(를) 쓰려면 {1}이(가) 더 필요해요.", name, OutingText.PartName(OutingRules.CostOf(tool).Kind));
+            return OutingRules.Unlocked(save, tool) ? "\n" + Hud.Format("outing.hint.pack", "지도에서 {0}을(를) 챙겨 오면 혼자서도 돼요.", name) : "";
         }
 
         /// <summary>지역 사이를 막은 길은 도구로 못 연다. 챙겨 온 사람에게만 까닭을 알린다(도구가 고장 난 것처럼 보이지 않게).</summary>

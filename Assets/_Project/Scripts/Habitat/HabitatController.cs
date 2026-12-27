@@ -321,7 +321,10 @@ namespace BrambleSong
             // 덤불·막힌 자리·재료 자리·노래 자리가 다시 생긴다(사용자 결정). 자리 그림을 만들기(Gates·Extras·덤불) 전에 지운다.
             if (Habitat.Map != null)
             {
+                // 제자리에서 시간만 보냈으면 놓아 둔 다리는 남긴다(섬에 서 있다가 돌아갈 길이 사라지지 않게).
+                bool keepBridge = stayAt.HasValue && IsletRules.For(Habitat) != null && IsletRules.Laid(save, Habitat.Zone);
                 ZoneMemoryRules.ResetZoneGathered(save, habitatId, Habitat.Zone);
+                if (keepBridge) IsletRules.MarkLaid(save, Habitat.Zone);
                 ZoneMemoryRules.MarkVisited(save, habitatId, Habitat.Zone);
                 zoneMemory = ZoneMemoryRules.Find(save, habitatId, Habitat.Zone, true);
             }
@@ -376,6 +379,7 @@ namespace BrambleSong
             Gates = HabitatGates.Create(transform, Habitat, save);
             Exits = HabitatExits.Create(transform, Habitat);
             Extras = HabitatZoneExtras.Create(transform, Habitat, save);
+            islet = HabitatIslet.Create(transform, Habitat, layout, save, Extras);
             BuildBushes();
             var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
             // 돌아온 길(Back)은 위쪽 출구 두 칸 아래 칸 가운데에 선다. 예전엔 +1.5라 잠긴 위 길의 바위 줄(출구 한 칸 아래)과 겹쳐
@@ -413,6 +417,7 @@ namespace BrambleSong
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
             AvoidWelcome(gateCells);
+            AvoidIslet(gateCells);
             // 별빛 숲에는 흔적 길·우연한 사건이 없다(별똥별로 들어온 특별한 밤 자체가 사건).
             var trailPlan = InStarGrove ? null
                 : TrailBossRules.Waiting(save, habitatId) ? TrailRules.PlanWaiting(Habitat, layout, ctx, Plan, gateCells) // 못 이기고 떠난 첫 우두머리는 다음에 와도 기다린다
@@ -983,6 +988,11 @@ namespace BrambleSong
                 GatherNode(node);
                 return;
             }
+            if (IsletHere(Player.transform.position))
+            {
+                UseIslet(Player.transform.position);
+                return;
+            }
             var gate = Gates.Nearest(Player.transform.position);
             if (gate != null)
             {
@@ -1102,7 +1112,7 @@ namespace BrambleSong
         // ---------- 구역 재료 자리·노래 자리 ----------
 
         // 안내 글 키를 미리 만들어 둔다(매 프레임 문자열 합치기를 하지 않게). TerrainNode 순서와 같다.
-        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt" };
+        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt", "node.reed.prompt" };
 
         private void GatherNode(HabitatZoneExtras.Node node)
         {
@@ -1830,6 +1840,7 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Stone, Events.StonePrompt());
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
+            if (IsletHere(p)) return Prompt(HabitatPrompt.Islet, IsletPrompt(p));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : ToolPrompt(gate.Spot.Kind) ?? HabitatGates.Prompt(gate));

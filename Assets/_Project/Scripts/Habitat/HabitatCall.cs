@@ -46,6 +46,9 @@ namespace BrambleSong
             return c;
         }
 
+        /// <summary>섬까지 다리가 놓였다: 섬에서 불러도 라비가 올라올 수 있게 한다.</summary>
+        public void OpenIslet(Islet islet) { field.SetIslet(islet, true); }
+
         /// <summary>이 라비를 부르기 시작한다. 올 길이 없으면 false.</summary>
         public bool Begin(BushSpot bush, MonsterSpec species, Vector2 her, int version, CallSong tune, bool echoBell, bool learning, IRandom random)
         {
