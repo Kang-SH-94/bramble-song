@@ -8,7 +8,7 @@ namespace BrambleSong.Art
 {
     public sealed class WeatherEffects : MonoBehaviour
     {
-        [SerializeField, Tooltip("빗줄기 개수. 많을수록 세찬 비")] private int rainDrops = 70;
+        [SerializeField, Tooltip("빗줄기 개수. 많을수록 세찬 비")] private int rainDrops = 88;
         [SerializeField, Tooltip("빗줄기 떨어지는 빠르기(유닛/초)")] private float rainSpeed = 9f;
         [SerializeField, Tooltip("안개 가닥 개수 (굵은 것과 가는 것을 반씩)")] private int fogPuffs = 10;
         [SerializeField, Tooltip("안개 흐르는 빠르기(유닛/초)")] private float fogSpeed = 0.25f;
@@ -16,6 +16,7 @@ namespace BrambleSong.Art
 
         private Camera cam;
         private Transform[] drops = new Transform[0];
+        private RainDrop[] rain = new RainDrop[0]; // 줄기마다의 자리. 규칙은 RainRules
         private Transform[] splashes = new Transform[0];
         private float[] splashLife = new float[0];
         private Transform[] fogs = new Transform[0];
@@ -39,7 +40,12 @@ namespace BrambleSong.Art
                 splashes = MakePool("fx.splash", rainDrops / 3, 1f);
                 splashLife = new float[splashes.Length];
                 var area = Area();
-                foreach (var d in drops) d.position = RandomIn(area);
+                rain = new RainDrop[drops.Length];
+                for (int i = 0; i < drops.Length; i++)
+                {
+                    rain[i] = RainRules.Start(rng, area.xMin, area.yMin, area.width, area.height);
+                    drops[i].position = new Vector3(rain[i].X, rain[i].Y, 0f);
+                }
                 foreach (var s in splashes) s.gameObject.SetActive(false);
             }
             else if (weather == Weather.Fog)
@@ -97,6 +103,7 @@ namespace BrambleSong.Art
             if (effectRoot != null)
                 for (int i = effectRoot.childCount - 1; i >= 0; i--) Destroy(effectRoot.GetChild(i).gameObject);
             drops = new Transform[0];
+            rain = new RainDrop[0];
             splashes = new Transform[0];
             splashLife = new float[0];
             fogs = new Transform[0];
@@ -111,11 +118,6 @@ namespace BrambleSong.Art
             return new Rect(c.x - w / 2f, c.y - h / 2f, w, h);
         }
 
-        private Vector3 RandomIn(Rect r)
-        {
-            return new Vector3(r.xMin + (float)rng.NextDouble() * r.width, r.yMin + (float)rng.NextDouble() * r.height, 0f);
-        }
-
         private void Update()
         {
             if (drops.Length == 0 && fogs.Length == 0) return;
@@ -123,18 +125,11 @@ namespace BrambleSong.Art
             float dt = Time.deltaTime;
             for (int i = 0; i < drops.Length; i++)
             {
-                var p = drops[i].position;
-                p.y -= rainSpeed * dt;
-                p.x -= rainSpeed * 0.08f * dt; // 바람에 살짝 기운 비
-                // 빗줄기마다 떨어지는 바닥 높이가 달라 화면 곳곳에서 물이 튄다
-                if (p.y < area.yMin + (i * 0.37f % 1f) * area.height * 0.9f && (float)rng.NextDouble() < 0.25f)
-                {
-                    Splash(p);
-                    p = new Vector3(area.xMin + (float)rng.NextDouble() * area.width, area.yMax, 0f);
-                }
-                else if (p.y < area.yMin) p = new Vector3(area.xMin + (float)rng.NextDouble() * area.width, area.yMax, 0f);
-                if (p.x < area.xMin) p.x += area.width;
-                drops[i].position = p;
+                float hx, hy;
+                // 물튀김은 두 줄기에 하나만: 모두 튀면 바닥이 어수선하다
+                if (RainRules.Step(ref rain[i], rng, rainSpeed, dt, area.xMin, area.yMin, area.width, area.height, out hx, out hy) && i % 2 == 0)
+                    Splash(new Vector3(hx, hy, 0f));
+                drops[i].position = new Vector3(rain[i].X, rain[i].Y, 0f);
             }
             for (int i = 0; i < splashes.Length; i++)
             {
