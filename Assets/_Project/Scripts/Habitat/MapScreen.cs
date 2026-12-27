@@ -29,6 +29,7 @@ namespace BrambleSong
         }
         private VisitSummary summary;
         private TodaySongDesk songs; // 오늘의 노래(위쪽 칸, 고르기 창, 부르기 화면)
+        private readonly WelcomeDesk welcome = new WelcomeDesk(); // 마중 자리(안내 줄 오른쪽 칸, 초대 창)
         private readonly MapHeader header = new MapHeader();
         private readonly VisitResultWindow resultWindow = new VisitResultWindow();
 
@@ -70,7 +71,7 @@ namespace BrambleSong
             // 지도에서 Esc는 결과 창 닫기에만 쓰고, 그 밖에는 다른 화면처럼 일시정지 메뉴를 연다.
             // Esc로 마을에 가지 않는다(사용자 요청으로 없앰). 마을은 버튼과 지도 키로 간다.
             var gameRoot = GameRoot.Instance;
-            escBlocker = () => summary != null || showReport || songs.IsOpen || !gameRoot.Day.IsOver && songs.GuideOn(gameRoot.Save);
+            escBlocker = () => summary != null || showReport || songs.IsOpen || welcome.IsOpen || !gameRoot.Day.IsOver && songs.GuideOn(gameRoot.Save);
             BrambleSong.UI.PauseService.EscBlockers.Add(escBlocker);
         }
 
@@ -152,6 +153,22 @@ namespace BrambleSong
             {
                 songs.UpdateGuide(root.Save);
                 return;
+            }
+            if (welcome.IsOpen)
+            {
+                welcome.Update(root.Save);
+                return;
+            }
+            if (!root.Day.IsOver)
+            {
+                welcome.Refresh(root, (TimeSlot)root.Day.NextSlot);
+                // 바로 초대할 수 있는 지도가 처음 보일 때 한 번 카드를 띄운다. 받는 곳: TutorialFlow.OnSignal(WelcomeReady).
+                if (welcome.Ready) BrambleSong.Guide.Tutorial.Report(TutorialSignal.WelcomeReady);
+                if (PlayInput.Instrument && welcome.CanOpen)
+                {
+                    welcome.Open(root.Save);
+                    return;
+                }
             }
             // 악보가 있으면 Q는 오늘의 노래다. 도감은 도감 키로 연다.
             if (PlayInput.SwitchInstrument && !root.Day.IsOver && TodaySongRules.Available(root.Save))
@@ -279,6 +296,11 @@ namespace BrambleSong
                 songs.Draw(save);
                 return;
             }
+            if (welcome.IsOpen && Event.current.type != EventType.Repaint && Event.current.type != EventType.Layout)
+            {
+                welcome.Draw(save);
+                return;
+            }
             Hud.Fill(area, new Color(0.1f, 0.14f, 0.11f));
 
             var weather = DayRules.WeatherOf(save.Day);
@@ -323,10 +345,11 @@ namespace BrambleSong
             var slot = (TimeSlot)root.Day.NextSlot;
             // 폭풍 방울이 울리는 날에는 어디로 가야 하는지를 이 줄에서 알려 준다.
             var stormAt = StormQuestRules.StormToday(save);
-            UiSkin.Label(new Rect(area.x + 16 * s, area.y + (MapHeader.Bottom + 4) * s, area.width - 32 * s, 18 * s),
+            float chipLeft = welcome.DrawChip(area.xMax - 32 * s, area.y + (MapHeader.Bottom + 2) * s, s);
+            UiSkin.Label(new Rect(area.x + 16 * s, area.y + (MapHeader.Bottom + 4) * s, chipLeft - area.x - 24 * s, 18 * s),
                 stormAt.HasValue
                     ? Hud.Format("map.slot_storm", "지금은 {0}. 폭풍 방울이 울려요: 오늘 {1}에 폭풍이 와요.", HintText.TimeName(slot), HintText.HabitatName(stormAt.Value))
-                    : Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11), UiSkin.TextOnDark);
+                    : welcome.NowText ?? Hud.Format("map.slot", "지금은 {0}. 어디로 갈까요? (하루에 네 번: 아침 · 낮 · 저녁 · 밤)", HintText.TimeName(slot)), Hud.Style(11), UiSkin.TextOnDark);
 
             if (Event.current.type == EventType.Layout) RefreshScout(root, slot);
             // 테마 칸·지역 길·미니맵·정보 표(시안 승인 12-17). 위 정보 줄 아래부터 아래 키 띠 위까지.
@@ -345,7 +368,7 @@ namespace BrambleSong
             }
             noticeRight = DexPanel.DrawOpenButton(noticeRight, area.y + 8 * s, s) - 8 * s;
             var songChip = songs.DrawChip(save, levelRight + 6 * s, noticeRight, area.y + 7 * s, s);
-            DrawNotice(area, s, area.y + (songChip.width > 0 ? MapHeader.Bottom + 2 : 6) * s, noticeRight);
+            DrawNotice(area, s, area.y + (songChip.width > 0 ? MapHeader.Bottom + 2 : 6) * s, songChip.width > 0 ? Mathf.Min(noticeRight, chipLeft - 6 * s) : noticeRight);
 
             float y = area.yMax - 26 * s;
             float x = area.x + 16 * s;
@@ -353,6 +376,11 @@ namespace BrambleSong
             if (songs.IsOpen)
             {
                 songs.Draw(save); // 고르기 창은 자기 키 안내를 같은 자리에 그린다
+                return;
+            }
+            if (welcome.IsOpen)
+            {
+                welcome.Draw(save);
                 return;
             }
             x = Hud.KeyCap(x, y, PlayInput.KeyName("Play"), Hud.Text("map.key.theme", "테마"));
@@ -380,6 +408,7 @@ namespace BrambleSong
         {
             DexPanel.Close();
             if (songs != null) songs.Dispose();
+            welcome.Dispose();
             resultWindow.Dispose();
             panel.Dispose();
             if (escBlocker != null) BrambleSong.UI.PauseService.EscBlockers.Remove(escBlocker);

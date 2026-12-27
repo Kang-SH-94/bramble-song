@@ -128,7 +128,7 @@ sealed class Sim
             var time = (TimeSlot)s;
             // 평소 하던 만큼 다 나갔어도, 게임이 "다음 나들이가 밤이에요"라고 알려 주면(할 일 줄·알림·자기 확인) 이야기를 이어 갈 사람은 한 번 더 나간다.
             if (s >= slots && !(NaraeNightRules.Hint(Save, s) == NightHint.Next && rng.NextDouble() < p.QuestDone)) break;
-            var (h, z) = PickDestination(time);
+            var (h, z) = GuestDestination(time) ?? PickDestination(time);
             // 나래의 언덕: 이야기를 아는 밤에는 빈터 1구역으로 간다.
             if (NaraeSongRules.SingsHere(Save, NaraeSongRules.HillHabitat, NaraeSongRules.HillZone, time) && (s >= slots || rng.NextDouble() < p.QuestDone))
             {
@@ -197,6 +197,7 @@ sealed class Sim
         if (rng.NextDouble() < p.ClaimDone) ClaimMilestones();
         Build();
         CraftSongs();
+        if (morning) InviteLabi();
         if (morning && rng.NextDouble() < p.SongDone) SingTodaySong();
         if (!morning && rng.NextDouble() < p.SerenadeDone) Serenade();
         if (rng.NextDouble() < p.BreedDone) Breed();
@@ -592,6 +593,7 @@ sealed class Sim
         var zone = HabitatCatalog.Zone(h, z);
         var ctx = Context(h, z, time);
         today.Minutes += MinZone;
+        var guest = Report.UseWelcome ? WelcomeRules.At(Save, h, z) : null;
 
         // 숨은 라비(게임 Plan과 같은 뽑기, 못 잡은 라비 무게만 설정으로 바꿀 수 있게 다시 적음).
         string target = PickTarget(zone, ctx);
@@ -661,6 +663,7 @@ sealed class Sim
             today.MatGained += amount;
         }
         cfg.RanchWork?.OnBushes(Save, bushes);
+        ReadTraces(zone, h, z, ctx);
         // 재료 자리 두 곳(진짜 양).
         for (int n = 0; n < zone.Nodes.Length; n++)
         {
@@ -684,27 +687,9 @@ sealed class Sim
             TrackMaterialDelta(mats);
         }
         // 테이밍.
-        if (target != null && rng.NextDouble() < findChance)
-        {
-            var spec = MonsterCatalog.Get(target);
-            if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) today.NoInstrument++;
-            else if (!TameLevelRules.CanTame(spec.Grade, Level)) today.TooHard++;
-            else if (!CallOver(spec)) Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
-            else
-            {
-                today.Attempts++;
-                today.Minutes += MinTame;
-                MeetingRules.Met(Save);
-                ZoneMemoryRules.RecordMet(Save, h, z, spec.Id);
-                if (firstHere) today.FirstMet++;
-                var tried = Skill.Tame(p, spec, Save, new R(rng), rng);
-                today.Minutes += tried.Seconds / 60;
-                int g = Math.Min(6, spec.Grade);
-                TameTries[g]++;
-                if (tried.Ok) { TameWins[g]++; Tamed(spec, false, h, CalmGrade.Bonus(tried.Rank)); }
-                else Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id));
-            }
-        }
+        if (target != null && rng.NextDouble() < findChance) Meet(MonsterCatalog.Get(target), h, z, firstHere, null);
+        // 마중 자리: 초대한 라비는 우연히 숨은 라비와 따로 와 있다. 화살표로 가리켜 주니 거의 다 찾는다.
+        if (guest != null && Welcomed(guest, ctx) && rng.NextDouble() < 0.97) Meet(MonsterCatalog.Get(guest.SpeciesId), h, z, firstHere, guest);
 
         // 사나운 라비(진짜 확률: Plan과 같이 위험도·레벨 문).
         double danger = zone.Danger(time);
@@ -720,6 +705,76 @@ sealed class Sim
                 MatIn[(int)CraftMaterial.Fang] += BuildingRules.FangsFromFierce;
                 Tamed(MonsterCatalog.Get(fid), true, h);
             }
+        }
+    }
+
+    /// <summary>찾은 라비를 부르고 테이밍해 본다. guest = 마중 자리로 온 라비면 그 자리(친구가 되면 비운다).</summary>
+    void Meet(MonsterSpec spec, HabitatId h, int z, bool firstHere, WelcomeSpot guest)
+    {
+        if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) { today.NoInstrument++; return; }
+        if (!TameLevelRules.CanTame(spec.Grade, Level)) { today.TooHard++; return; }
+        if (guest != null) GuestMeets++;
+        if (!CallOver(spec)) { Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id)); return; }
+        today.Attempts++;
+        today.Minutes += MinTame;
+        MeetingRules.Met(Save);
+        ZoneMemoryRules.RecordMet(Save, h, z, spec.Id);
+        if (firstHere) today.FirstMet++;
+        var tried = Skill.Tame(p, spec, Save, new R(rng), rng);
+        today.Minutes += tried.Seconds / 60;
+        int g = Math.Min(6, spec.Grade);
+        TameTries[g]++;
+        if (!tried.Ok) { Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id)); return; }
+        TameWins[g]++;
+        if (guest != null)
+        {
+            GuestFriends++;
+            WelcomeRules.Befriended(Save, guest);
+        }
+        Tamed(spec, false, h, CalmGrade.Bonus(tried.Rank));
+    }
+
+    // ---------------- 마중 자리 ----------------
+
+    /// <summary>차린 자리, 초대한 라비를 만난 횟수, 친구가 된 횟수.</summary>
+    public int GuestPlaced, GuestMeets, GuestFriends;
+    /// <summary>자리에 놓은 부품 수(RanchPart 순서).</summary>
+    public readonly int[] GuestParts = new int[6];
+
+    bool Welcomed(WelcomeSpot w, VisitContext ctx)
+    {
+        return WelcomeRules.StateOf(w, ctx, ctx.Time) == WelcomeState.Here && TameLevelRules.CanTame(MonsterCatalog.Get(w.SpeciesId).Grade, Level);
+    }
+
+    /// <summary>아침에 지도에서 아직 친구가 아닌 라비를 초대한다(부품이 되는 만큼). 잊는 사람은 그날 건너뛴다.</summary>
+    void InviteLabi()
+    {
+        if (!Report.UseWelcome || !WelcomeRules.Available(Save) || rng.NextDouble() >= p.InviteDone) return;
+        for (int guard = 0; guard < WelcomeRules.MaxSlots; guard++)
+        {
+            var o = WelcomeRules.Options(Save).FirstOrDefault(x => x.Block == WelcomeBlock.None && !x.Caught && TameLevelRules.CanTame(x.Spec.Grade, Level));
+            if (o == null || WelcomeRules.Place(Save, o.Spec.Id, false) == null) return;
+            GuestPlaced++;
+            foreach (RanchPart k in Enum.GetValues(typeof(RanchPart))) GuestParts[(int)k] += WelcomeRules.Need(o.Spec, k, false);
+        }
+    }
+
+    /// <summary>초대한 라비가 지금 와 있는 곳. 지도에 하트와 시간이 적혀 있어도 잊는 사람은 평소처럼 고른다.</summary>
+    (HabitatId, int)? GuestDestination(TimeSlot time)
+    {
+        if (!Report.UseWelcome || rng.NextDouble() >= p.InviteDone) return null;
+        foreach (var w in WelcomeRules.List(Save))
+            if (Welcomed(w, Context((HabitatId)w.Habitat, w.Zone, time))) return ((HabitatId)w.Habitat, w.Zone);
+        return null;
+    }
+
+    /// <summary>덤불에서 흔적을 읽는다(지금 조건이 안 맞아 안 나오는 라비). 읽은 라비는 만나지 않았어도 초대할 수 있다.</summary>
+    void ReadTraces(HabitatSpec zone, HabitatId h, int z, VisitContext ctx)
+    {
+        foreach (var s in MonsterCatalog.All.Values)
+        {
+            var why = EncounterRules.Eligibility(s, zone.Id, ctx);
+            if (why != null && why.Count > 0 && rng.NextDouble() < p.BushFrac) TraceRestRules.RecordTrace(Save, h, z, s.Id);
         }
     }
 

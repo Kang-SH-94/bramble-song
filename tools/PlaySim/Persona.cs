@@ -48,6 +48,8 @@ sealed class Persona
     public double SongDone = 0.7, SerenadeDone = 0.5, ClaimDone = 0.5, BreedDone = 0.1, RequestDone = 1;
     /// <summary>못 끝낸 의뢰를 다른 의뢰로 바꿀 확률(하루 한 번 단추).</summary>
     public double SwapChance = 0.2;
+    /// <summary>마중 자리를 잊지 않을 확률(아침에 초대하기, 와 있는 시간에 찾아가기).</summary>
+    public double InviteDone = 0.6;
     /// <summary>다음에 지을 것에 멜만 모자라면 다른 것을 사지 않고 모을 확률.</summary>
     public double Saves = 0.5;
 
@@ -55,12 +57,12 @@ sealed class Persona
     {
         return new[]
         {
-            new Persona { Name = "smart", Ko = "꼼꼼한 수집가", SwapChance = 0.8, Route = Route.Smart, FindChance = 0.9, HitSigma = 0.03, NoteMiss = 0.02, WrongKey = 0.02, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.95, SerenadeDone = 0.9, ClaimDone = 0.95, BreedDone = 0.5, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
-            new Persona { Name = "deep", Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, HitSigma = 0.04, NoteMiss = 0.04, WrongKey = 0.05, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.7, SerenadeDone = 0.4, ClaimDone = 0.6, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.35, CallMiss = 0.05, QuestDone = 0.8 },
-            new Persona { Name = "casual", Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, HitSigma = 0.065, NoteMiss = 0.1, WrongKey = 0.1, SongDone = 0.5, SerenadeDone = 0.2, ClaimDone = 0.2, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.42, CallMiss = 0.15, QuestDone = 0.5 },
+            new Persona { Name = "smart", InviteDone = 0.95, Ko = "꼼꼼한 수집가", SwapChance = 0.8, Route = Route.Smart, FindChance = 0.9, HitSigma = 0.03, NoteMiss = 0.02, WrongKey = 0.02, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.95, SerenadeDone = 0.9, ClaimDone = 0.95, BreedDone = 0.5, BushFrac = 0.6, ConcertChance = 0.8, DoesRequests = true, ManagesRanch = true, FeedCount = 3, FierceWin = 0.7, EventDone = 0.9 },
+            new Persona { Name = "deep", InviteDone = 0.5, Ko = "깊이 파는 탐험가", Route = Route.Deep, FindChance = 0.8, HitSigma = 0.04, NoteMiss = 0.04, WrongKey = 0.05, ConcertDifficulty = BandDifficulty.Normal, SongDone = 0.7, SerenadeDone = 0.4, ClaimDone = 0.6, BushFrac = 0.8, ConcertChance = 0.3, DoesRequests = true, ManagesRanch = true, FeedCount = 1, FierceWin = 0.6, EventDone = 0.8, CallReact = 0.35, CallMiss = 0.05, QuestDone = 0.8 },
+            new Persona { Name = "casual", InviteDone = 0.3, Ko = "대충 하는 사람", Route = Route.Casual, FindChance = 0.6, HitSigma = 0.065, NoteMiss = 0.1, WrongKey = 0.1, SongDone = 0.5, SerenadeDone = 0.2, ClaimDone = 0.2, BushFrac = 0.35, SlotsPerDay = 3, ConcertChance = 0.4, DoesRequests = false, ManagesRanch = false, FeedCount = 0, FierceWin = 0.35, EventDone = 0.5, CallReact = 0.42, CallMiss = 0.15, QuestDone = 0.5 },
             new Persona { Name = "friend", Ko = "친구 테스트 재현", Route = Route.Homebody, FindChance = 0.75, HitSigma = 0.05, NoteMiss = 0.06, WrongKey = 0.07, SongDone = 0.7, SerenadeDone = 0.5, ClaimDone = 0.5, BushFrac = 0.7, ConcertChance = 0.2, DoesRequests = true, ManagesRanch = false, FeedCount = 2, FierceWin = 0.5, EventDone = 0.6, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.7 },
             // 할 일을 자주 잊는 사람: 손은 친구 테스트와 같고, 약속·의뢰·노래·먹이를 절반 넘게 잊는다.
-            new Persona { Name = "forget", Ko = "자주 잊는 사람", SwapChance = 0, Route = Route.Homebody, FindChance = 0.65, HitSigma = 0.05, NoteMiss = 0.06, WrongKey = 0.07, SongDone = 0.3, SerenadeDone = 0.15, ClaimDone = 0.15, BreedDone = 0, RequestDone = 0.35, BushFrac = 0.5, ConcertChance = 0.15, DoesRequests = true, ManagesRanch = false, FeedCount = 0, FierceWin = 0.5, EventDone = 0.5, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.35 },
+            new Persona { Name = "forget", InviteDone = 0.3, Ko = "자주 잊는 사람", SwapChance = 0, Route = Route.Homebody, FindChance = 0.65, HitSigma = 0.05, NoteMiss = 0.06, WrongKey = 0.07, SongDone = 0.3, SerenadeDone = 0.15, ClaimDone = 0.15, BreedDone = 0, RequestDone = 0.35, BushFrac = 0.5, ConcertChance = 0.15, DoesRequests = true, ManagesRanch = false, FeedCount = 0, FierceWin = 0.5, EventDone = 0.5, CallReact = 0.38, CallMiss = 0.1, QuestDone = 0.35 },
         };
     }
 }

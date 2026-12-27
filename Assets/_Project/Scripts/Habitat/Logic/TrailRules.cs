@@ -96,6 +96,8 @@ namespace BrambleSong.Logic
             {
                 var s = habitat.Spots[i];
                 if (visit != null && visit.TargetId != null && visit.TargetSpot.X == s.X && visit.TargetSpot.Y == s.Y) continue;
+                // 초대한 라비의 덤불도 비켜 둔다(지금 와 있지 않아도 자리 그림이 곁에 있다).
+                if (visit != null && visit.HasGuestSpot && visit.GuestSpot.X == s.X && visit.GuestSpot.Y == s.Y) continue;
                 if (Dist(s.X, s.Y, e.X, e.Y) < MinDenDistance) continue;
                 dens.Add(i);
             }
