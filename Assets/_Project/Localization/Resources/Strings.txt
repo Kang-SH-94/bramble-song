@@ -2552,7 +2552,7 @@ outing.make	하나 만들기	Make one	ひとつ作る	做一个
 outing.take	하나 빼기	Take one out	ひとつ外す	取出一个
 outing.made	{0}개 챙김	{0} packed	{0}個用意	已带{0}个
 outing.ran_out	다 썼어요	Used up	使い切りました	用完了
-outing.have	{0} {1}개	{0} x{1}	{0} {1}個	{0} {1}个
+outing.left	x{0}	x{0}	x{0}	x{0}
 outing.max	한 가지는 {0}개까지 만들어 둘 수 있어요.	You can keep up to {0} of each kind.	ひとつの種類は{0}個まで作っておけます。	每种最多可以做好{0}个。
 outing.hungry	더 만들면 내일 아침 일하는 라비가 먹을 먹이가 모자라요. 그래도 만들 수 있어요.	Making more leaves too little food for your working Labi tomorrow morning. You can still make it.	もっと作ると、明日の朝はたらくラビの食べ物が足りなくなります。それでも作れます。	再做的话，明早工作的拉比就不够吃了。不过仍然可以制作。
 outing.full	{0}가지까지 챙길 수 있어요. 챙긴 것 하나를 모두 빼면 이것을 만들 수 있어요.	You can carry {0} kinds. Take all of one kind out to make this.	用意できるのは{0}種類までです。どれか一種類を全部外すとこれを作れます。	最多能带{0}种。把其中一种全部取出，就能制作这个。
@@ -2563,7 +2563,7 @@ outing.note.bridge	늪 물가의 말뚝 앞에서 {0} 키를 누르면 다리를
 outing.note.swamp	늪에서만 써요. 늪이 열리면 만들 수 있어요.	Only for the swamp. You can make it once the swamp opens.	沼でだけ使います。沼に行けるようになると作れます。	只在沼泽使用。沼泽开放后就能制作。
 outing.snack	간식	Snack	おやつ	点心
 outing.snack.effect	이미 친구인 라비를 또 길들였을 때 나눠 주면 재료를 선물 받아요 (하루 {0}번)	Share it after taming a kind you already know and get materials ({0} a day)	もう友だちの種類を手なずけたとき分けると素材をもらえます (一日{0}回)	再次驯服已是朋友的种类时分享，会收到材料（每天{0}次）
-outing.snack.use	나눠 주기	Share	分ける	分享
+outing.snack.use	간식 나눠주기	Share a snack	おやつを分ける	分享点心
 outing.lunch	라비 도시락	Labi lunchbox	ラビのお弁当	拉比便当
 outing.lunch.effect	라비가 달아난 자리에 놓으면 다시 돌아와요	Set it where a Labi ran off and it comes back	ラビが逃げた場所に置くと戻ってきます	放在拉比逃走的地方，它就会回来
 outing.lunch.use	라비 도시락 놓기	Set the lunchbox down	お弁当を置く	放下拉比便当

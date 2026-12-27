@@ -157,7 +157,7 @@ namespace BrambleSong
             if (r.CanSnack)
                 cards.Add(new Card
                 {
-                    Snack = true, Label = Hud.Text("outing.snack.use", "나눠 주기") + "\n" + OutingText.Have(OutingItem.Snack),
+                    Snack = true, Label = Hud.Text("outing.snack.use", "간식 나눠주기"), Sub = OutingText.Left(OutingItem.Snack),
                     ShownText = GameInput.KeyLabel(GameInput.Play[SnackNote]), Color = UiSkin.KeyText,
                 });
             if (r.HasGift)
@@ -485,6 +485,8 @@ namespace BrambleSong
             // 옆의 받은 것 종이와 한눈에 갈리게 고른 칸과 같은 금빛 종이를 쓴다
             if (!UiParts.Draw(UiPart.NoteOn, full, s, 0.6f)) UiSkin.Frame(full, s, UiSkin.AccentFill);
             PictureCache.DrawFit(new Rect(full.center.x - 15 * s, full.y + 6 * s, 30 * s, 30 * s), PictureCache.Get(OutingRules.PicturePath(OutingItem.Snack)), Color.white);
+            // 남은 수는 글에 섞지 않고 그림 옆 숫자로 둔다("나눠 주기 간식 2개"가 이상하다는 지적)
+            UiSkin.Label(new Rect(full.center.x + 14 * s, full.y + 18 * s, full.xMax - full.center.x - 18 * s, 18 * s), c.Sub, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.KeyText);
             var ks = Hud.Style(11, TextAnchor.MiddleCenter);
             float kw = Mathf.Max(20 * s, Hud.TextWidth(c.ShownText, ks) + 8 * s);
             var kr = new Rect(Mathf.Round(full.center.x - kw / 2), full.y + 36 * s, kw, 18 * s);

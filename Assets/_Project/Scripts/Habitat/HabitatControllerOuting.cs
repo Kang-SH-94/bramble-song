@@ -174,10 +174,10 @@ namespace BrambleSong
             return Hud.Format("outing.spent", "{0} -{1} ({2}개 남음)", ItemName(i), 1, OutingRules.Count(GameRoot.Instance.Save, i));
         }
 
-        /// <summary>쓰기 전에 보여 주는 가진 수("간식 2개").</summary>
-        public static string Have(OutingItem i)
+        /// <summary>쓰기 전에 그림 옆에 보여 주는 가진 수("x2").</summary>
+        public static string Left(OutingItem i)
         {
-            return Hud.Format("outing.have", "{0} {1}개", ItemName(i), OutingRules.Count(GameRoot.Instance.Save, i));
+            return Hud.Format("outing.left", "x{0}", OutingRules.Count(GameRoot.Instance.Save, i));
         }
 
         /// <summary>
