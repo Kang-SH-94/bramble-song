@@ -111,7 +111,7 @@ namespace BrambleSong
             slotsText = Hud.Format("welcome.pick.slots", "자리 {0}/{1}", WelcomeRules.List(save).Count, WelcomeRules.Slots(save));
             pageText = Hud.Format("welcome.pick.page", "{0}/{1}쪽", Page + 1, Pages);
             names.Clear();
-            foreach (var o in options) names.Add(WelcomeRules.IsKnown(save, o.Spec.Id) ? HintText.MonsterName(o.Spec.Id) : "???");
+            foreach (var o in options) names.Add(HintText.MetName(save, o.Spec.Id));
             costs.Clear();
             var c = Current;
             if (c == null) return;

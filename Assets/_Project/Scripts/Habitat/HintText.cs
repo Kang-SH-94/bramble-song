@@ -33,6 +33,15 @@ namespace BrambleSong
             }
         }
 
+        /// <summary>
+        /// 흔적 글·지도 표에 쓰는 이름. 아직 한 번도 못 만난 라비는 도감처럼 "???"로 가린다(흔적만으로 누구인지 다 알면 만나는 재미가 준다, 사용자 12-27).
+        /// 문장 속에 "???"가 어색한 자리는 WelcomeText.Name("라비")을 쓴다.
+        /// </summary>
+        public static string MetName(SaveData save, string id)
+        {
+            return WelcomeRules.IsKnown(save, id) ? MonsterName(id) : "???";
+        }
+
         /// <summary>흔적을 살폈을 때 보이는 단서 글.</summary>
         public static string Describe(MonsterSpec s, AbsenceReason reason)
         {
