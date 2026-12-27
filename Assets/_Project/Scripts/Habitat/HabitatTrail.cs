@@ -111,7 +111,7 @@ namespace BrambleSong
             switch (clue)
             {
                 case TrailClue.Species:
-                    return Hud.Format("trail.species", "{0}의 흔적이에요. 금빛 털이 섞여 있어요! {1} 쪽으로 이어져요.", HintText.MonsterName(Plan.SpeciesId), dir);
+                    return Hud.Format("trail.species", "{0}의 흔적이에요. 금빛 털이 섞여 있어요! {1} 쪽으로 이어져요.", HintText.MetName(save, Plan.SpeciesId), dir);
                 case TrailClue.Instrument:
                 {
                     // 따라온 보람: 좋아하는 악기를 미리 알아서 덤불 앞에서 바로 꺼낸다.

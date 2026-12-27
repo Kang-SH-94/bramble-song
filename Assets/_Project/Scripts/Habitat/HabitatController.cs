@@ -479,7 +479,7 @@ namespace BrambleSong
             if (restSpot >= 0)
             {
                 // 쉬고 깨어났다: 쉬던 덤불이 흔들리며 그 라비가 숨은 것을 알린다(못 나왔으면 까닭 없이 알리기만).
-                string labi = HintText.MonsterName(restSpecies);
+                string labi = WelcomeText.Name(save, restSpecies);
                 if (restFound && restSpot < Bushes.Count)
                 {
                     Bushes[restSpot].RustleUntil = 6f;
@@ -2054,7 +2054,7 @@ namespace BrambleSong
                     AudioService.PlaySfx(SoundKeys.MonsterCall(t.TargetId), 0.6f);
                     Warn(Hud.Text("habitat.footstep_warn", "발소리에 라비가 불안해해요! Shift로 살금살금 걸어요."));
                 }
-                if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(HintText.MonsterName(t.TargetId), "이", "가")));
+                if (ExploreAlert >= AlertGauge.Max) TargetFlees(t, Hud.Format("habitat.fled_footsteps", "발소리에 놀라 {0} 달아났어요.", HintText.J(WelcomeText.Name(save, t.TargetId), "이", "가")));
             }
             else
             {
@@ -2194,7 +2194,7 @@ namespace BrambleSong
                     summary.Hints++;
                 }
                 AudioService.PlaySfx(SoundKeys.Clue);
-                TrailNoteHere(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MonsterName(spec.Id), HintText.Describe(spec, b.Trace.Reason)));
+                TrailNoteHere(Hud.Format("habitat.trace", "{0}의 흔적: {1}", HintText.MetName(save, spec.Id), HintText.Describe(spec, b.Trace.Reason)));
                 // 지역 기억에 남긴다: 이 지역에서 그 라비가 (나오는 시간대에) 더 잘 나오고 지도에 "흔적"으로 보인다.
                 if (Habitat.Map != null) TraceRestRules.RecordTrace(save, Habitat.Id, Habitat.Zone, spec.Id);
                 foundTrace = true;

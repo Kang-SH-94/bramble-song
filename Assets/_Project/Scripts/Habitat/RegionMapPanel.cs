@@ -992,7 +992,7 @@ namespace BrambleSong
                 bool traced = !met && TraceRestRules.IsTraced(save, Theme, Zone, sp.Id);
                 speciesTraced.Add(traced);
                 speciesTraceText.Add(traced ? TraceText(sp) : "");
-                speciesNames.Add(met || traced ? HintText.MonsterName(sp.Id) : "???");
+                speciesNames.Add(met || traced ? HintText.MetName(save, sp.Id) : "???"); // 흔적만 읽었으면 가리고, 다른 지역에서 만난 라비면 이름을 적는다
                 speciesStars.Add("★" + sp.Grade);
                 speciesInstruments.Add(met && KnowsInstrument(save, sp.Id) ? HintText.InstrumentName(sp.LikedInstrument) : "?");
             }
