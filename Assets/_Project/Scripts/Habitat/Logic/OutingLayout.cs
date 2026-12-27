@@ -30,6 +30,7 @@ namespace BrambleSong.Logic
         public static UiRect Name(UiRect r) { return new UiRect(r.X + 70, r.Y + 6, 390, 22); }
         public static UiRect Effect(UiRect r) { return new UiRect(r.X + 70, r.Y + 30, 390, 18); }
         public static UiRect Cost(UiRect r) { return new UiRect(r.X + 470, r.Y + 11, 112, 34); }
-        public static UiRect Button(UiRect r) { return new UiRect(r.X + 592, r.Y + 13, 88, 30); }
+        public static UiRect Make(UiRect r) { return new UiRect(r.X + 592, r.Y + 4, 92, 23); }
+        public static UiRect Take(UiRect r) { return new UiRect(r.X + 592, r.Y + 29, 92, 23); }
     }
 }

@@ -31,8 +31,10 @@ namespace BrambleSong
         public bool Done;
         /// <summary>부르다가 놀라게(지루하게) 한 횟수. 자리를 떠났다 와도 이어서 센다.</summary>
         public int CallStartles;
-        /// <summary>도시락으로 한 번 붙잡은 라비(OutingRules). 다음에 놀라면 정말 달아난다.</summary>
+        /// <summary>도시락으로 한 번 돌아온 라비(OutingRules). 다음에 놀라면 정말 달아난다.</summary>
         public bool LunchUsed;
+        /// <summary>라비가 달아났고, 챙긴 도시락을 놓으면 돌아오는 덤불.</summary>
+        public bool LunchWaiting;
         /// <summary>마중 자리로 초대한 라비가 숨은 덤불.</summary>
         public bool IsGuest;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
@@ -115,6 +117,8 @@ namespace BrambleSong
         public bool RanchSwapDuplicate;
         /// <summary>바꿀지 고르기를 마쳤다.</summary>
         public bool RanchSwapDecided;
+        /// <summary>결과 창에서 간식을 나눠 줄 수 있는지(이미 친구인 종을 또 길들였을 때). 주면 꺼지고 HasGift가 켜진다.</summary>
+        public bool CanSnack;
         /// <summary>간식을 나눠 먹고 받은 선물(OutingRules.ShareSnack). 결과 창에 카드 하나를 더한다.</summary>
         public bool HasGift;
         public RanchProduce Gift;
@@ -736,6 +740,12 @@ namespace BrambleSong
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.StormConcert: break; // 공연 판(BandConcert)이 스스로 돌고, 끝나면 StormEncounter가 알린다
                 case HabitatPhase.Result:
+                    if (Result != null && Result.CanSnack && TameResultWindow.Done && PlayInput.NotePressed == TameResultWindow.SnackNote)
+                    {
+                        // 간식은 창을 닫지 않는다: 선물 카드로 바뀐 것을 보고 나서 동료·계속을 고른다.
+                        ShareSnack(Result);
+                        break;
+                    }
                     if (AskingRanchSwap)
                     {
                         // 목장이 가득 차 바꿀지 묻는 중: 1(또는 E) 바꾸기, 2 숲으로 돌려보내기. 고르면 바로 닫는다.
@@ -991,6 +1001,12 @@ namespace BrambleSong
             if (IsletHere(Player.transform.position))
             {
                 UseIslet(Player.transform.position);
+                return;
+            }
+            var lunch = LunchHere(Player.transform.position);
+            if (lunch != null)
+            {
+                PlaceLunch(lunch);
                 return;
             }
             var gate = Gates.Nearest(Player.transform.position);
@@ -1841,6 +1857,7 @@ namespace BrambleSong
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
             if (IsletHere(p)) return Prompt(HabitatPrompt.Islet, IsletPrompt(p));
+            if (LunchHere(p) != null) return Prompt(HabitatPrompt.Lunch, Hud.Text(OutingRules.UseKey(OutingItem.Lunch), "라비 도시락 놓기"));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
                 return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : ToolPrompt(gate.Spot.Kind) ?? HabitatGates.Prompt(gate));
@@ -2091,7 +2108,6 @@ namespace BrambleSong
                 SayAt(Hud.Text("boss.wait.startled", "우두머리가 놀랐지만 달아나지 않고 기다려요. 다시 불러 봐요."), b.Pos + Vector2.up * 1.2f);
                 return;
             }
-            if (LunchBack(b)) return;
             b.Done = true;
             // 흔적 길 괴물은 그날의 흔적 길만 끝내고, 같은 종의 보통 만남은 막지 않는다.
             if (b.IsTrailDen) MarkTrailDone();
@@ -2099,7 +2115,9 @@ namespace BrambleSong
             ExploreAlert = 0;
             AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
-            if (GuestStartled(b)) Warn(WelcomeText.State(save, Welcome, WelcomeNow));
+            bool guest = GuestStartled(b);
+            if (OfferLunch(b)) return; // "오늘은 다시 안 나와요" 대신 덤불 위에 도시락 안내가 뜬다(HabitatScreen.DrawLunchLabels)
+            if (guest) Warn(WelcomeText.State(save, Welcome, WelcomeNow));
             else Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
         }
 
@@ -3157,7 +3175,7 @@ namespace BrambleSong
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
             res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "NEW"
-            ShareSnack(res);
+            res.CanSnack = !res.IsNew && !fierce && OutingRules.CanShareSnack(save);
             if (!res.RanchFull)
             {
                 summary.Caught.Add(variant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(spec.Id)) : HintText.MonsterName(spec.Id)); // 루미(색 다른 변종)는 이름 뒤에 표시(★는 등급 별과 헷갈려 뺐다)

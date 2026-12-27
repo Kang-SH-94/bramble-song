@@ -11,6 +11,7 @@ namespace BrambleSong.Logic
         {
             new NewArtAtlasTable.Entry(Prefix + "ladder", 0, 0, 26, 64),
             new NewArtAtlasTable.Entry(Prefix + "echostone", 28, 0, 30, 22),
+            new NewArtAtlasTable.Entry(Prefix + "lunch", 60, 0, 22, 20),
         };
     }
 }

@@ -30,7 +30,8 @@ namespace BrambleSong.Tests
             var s = new SaveData { Day = 5 };
             s.SetLevel(BuildingId.Ranch, 1);
             RanchWorkRules.AddPart(s, RanchPart.Plank, 2);
-            s.OutingItems = new List<int> { (int)OutingItem.Bridge };
+            Assert.IsTrue(OutingRules.Make(s, OutingItem.Bridge));
+            Assert.IsTrue(OutingRules.Make(s, OutingItem.Bridge));
             return s;
         }
 
@@ -130,14 +131,13 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void LayingSpendsOnePlankSetAndLootIsPickedOnce()
+        public void LayingSpendsOneBridgeAndLootIsPickedOnce()
         {
             var s = WithBridge();
-            int cost = OutingRules.CostOf(OutingItem.Bridge).Amount;
             Assert.IsTrue(IsletRules.Lay(s, 0));
-            Assert.AreEqual(2 - cost, RanchWorkRules.PartCount(s, RanchPart.Plank));
-            Assert.IsFalse(IsletRules.Lay(s, 0), "이미 놓인 다리에 판자를 또 쓰지 않는다");
-            Assert.AreEqual(2 - cost, RanchWorkRules.PartCount(s, RanchPart.Plank));
+            Assert.AreEqual(1, OutingRules.Count(s, OutingItem.Bridge));
+            Assert.IsFalse(IsletRules.Lay(s, 0), "이미 놓인 다리에 또 쓰지 않는다");
+            Assert.AreEqual(1, OutingRules.Count(s, OutingItem.Bridge));
             int coins = s.Coins;
             int got = IsletRules.OpenBox(s, 0, new SeededRandom(1));
             Assert.GreaterOrEqual(got, IsletRules.BoxMin);
@@ -187,12 +187,12 @@ namespace BrambleSong.Tests
         public void BridgeCannotBePackedBeforeTheSwampOpens()
         {
             var s = WithBridge();
-            s.OutingItems.Clear();
+            while (OutingRules.TakeOut(s, OutingItem.Bridge)) { }
             s.HabitatUnlock = (int)HabitatUnlockMode.Tutorial; // 새 게임 판. 없으면 옛 저장처럼 모두 열린 것으로 본다
             Assert.IsFalse(HabitatUnlockRules.IsOpen(s, HabitatId.Swamp));
-            Assert.IsFalse(OutingRules.Toggle(s, OutingItem.Bridge));
+            Assert.IsFalse(OutingRules.Make(s, OutingItem.Bridge));
             s.OpenHabitats.Add((int)HabitatId.Swamp);
-            Assert.IsTrue(OutingRules.Toggle(s, OutingItem.Bridge));
+            Assert.IsTrue(OutingRules.Make(s, OutingItem.Bridge));
         }
     }
 }

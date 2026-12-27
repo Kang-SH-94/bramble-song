@@ -18,7 +18,7 @@ namespace BrambleSong
 
         public bool IsOpen { get { return open; } }
         public bool CanOpen { get { return available; } }
-        /// <summary>바로 챙길 것이 있는지(도움말 카드가 물어본다).</summary>
+        /// <summary>바로 만들 것이 있는지(도움말 카드가 물어본다).</summary>
         public bool Ready { get { return available && ready; } }
 
         /// <summary>칸 글과 테. 챙긴 것·부품·언어가 달라질 때만 다시 만든다.</summary>
@@ -26,7 +26,7 @@ namespace BrambleSong
         {
             var lang = BrambleSong.Localization.Loc.Current;
             int key = save.LevelOf(BuildingId.Ranch);
-            foreach (int i in OutingRules.List(save)) key = key * 7 + i + 1;
+            foreach (int i in OutingRules.List(save)) key = unchecked((key * 7 + i + 1) * 7 + OutingRules.Count(save, (OutingItem)i));
             foreach (var i in OutingRules.All) key = unchecked(key * 31 + RanchWorkRules.PartCount(save, OutingRules.CostOf(i).Kind));
             if (key == builtFor && lang == builtLang) return;
             builtFor = key;
@@ -35,16 +35,17 @@ namespace BrambleSong
             if (!available) return;
             ready = false;
             bool lacking = false;
+            var gone = OutingItem.Snack;
             foreach (var i in OutingRules.All)
             {
-                var c = OutingRules.CostOf(i);
-                bool enough = RanchWorkRules.PartCount(save, c.Kind) >= c.Amount;
-                if (OutingRules.Packed(save, i)) lacking |= !enough;
-                else ready |= enough;
+                ready |= OutingRules.CanMake(save, i);
+                if (lacking || !OutingRules.RanOut(save, i)) continue;
+                lacking = true;
+                gone = i;
             }
             int packed = OutingRules.List(save).Count;
-            // 챙긴 것을 못 쓰게 되면 칸에서 바로 알린다. 숲에 가서야 알면 헛걸음이다.
-            chipText = lacking ? Hud.Text("outing.chip_short", "채비: 부품 모자람") : Hud.Format("outing.chip", "나들이 채비 {0}/{1}", packed, OutingRules.MaxPacked);
+            // 챙긴 것을 다 썼으면 칸에서 바로 알린다. 숲에 가서야 알면 헛걸음이다.
+            chipText = lacking ? Hud.Format("outing.chip_short", "채비: {0} 다 씀", OutingText.ItemName(gone)) : Hud.Format("outing.chip", "나들이 채비 {0}/{1}", packed, OutingRules.MaxPacked);
             ring = ready && packed < OutingRules.MaxPacked || lacking;
         }
 
@@ -59,18 +60,21 @@ namespace BrambleSong
         /// <summary>창이 떠 있는 동안 지도 대신 부른다.</summary>
         public void Update(SaveData save)
         {
-            switch (picker.Update(save))
+            var pick = picker.Update(save);
+            switch (pick)
             {
-                case OutingPick.Toggle:
+                case OutingPick.Make:
+                case OutingPick.TakeOut:
                     var item = picker.Current;
-                    if (!OutingRules.Toggle(save, item))
+                    bool make = pick == OutingPick.Make;
+                    if (!(make ? OutingRules.Make(save, item) : OutingRules.TakeOut(save, item)))
                     {
                         AudioService.PlaySfx(SoundKeys.UiError); // 까닭은 창 아래에 늘 적혀 있다
                         break;
                     }
                     GameRoot.Instance.StoreSave();
-                    AudioService.PlaySfx(OutingRules.Packed(save, item) ? SoundKeys.Gather : SoundKeys.UiClose);
-                    PlayJournal.Write("채비", (OutingRules.Packed(save, item) ? "챙김 " : "뺌 ") + item);
+                    AudioService.PlaySfx(make ? SoundKeys.Gather : SoundKeys.UiClose);
+                    PlayJournal.Write("채비", (make ? "만듦 " : "뺌 ") + item + " " + OutingRules.Count(save, item));
                     picker.Refresh();
                     break;
                 case OutingPick.Close:

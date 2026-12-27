@@ -23,7 +23,7 @@ namespace BrambleSong.Tests
                 Apart(at + "창", all.ToArray());
                 foreach (var r in l.Row)
                 {
-                    var cells = new[] { OutingLayout.Picture(r), OutingLayout.Name(r), OutingLayout.Effect(r), OutingLayout.Cost(r), OutingLayout.Button(r) };
+                    var cells = new[] { OutingLayout.Picture(r), OutingLayout.Name(r), OutingLayout.Effect(r), OutingLayout.Cost(r), OutingLayout.Make(r), OutingLayout.Take(r) };
                     foreach (var c in cells) Inside(r, c, at);
                     Apart(at + "한 줄", cells);
                 }

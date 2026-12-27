@@ -1,4 +1,4 @@
-// 역할: 지도에서 여는 "나들이 채비" 창. 목장 부품으로 쓰는 도구를 한 줄씩 놓고, 두 가지를 챙기거나 뺀다.
+// 역할: 지도에서 여는 "나들이 채비" 창. 한 줄에 하나씩 놓인 채비를 목장 부품으로 만들거나 도로 뺀다.
 // 붙이는 곳: 없음(평범한 클래스). OutingDesk가 들고 그리며, 고른 일을 돌려받는다.
 using BrambleSong.Audio;
 using BrambleSong.Logic;
@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace BrambleSong
 {
-    public enum OutingPick { None = 0, Toggle = 1, Close = 2 }
+    public enum OutingPick { None = 0, Make = 1, Close = 2, TakeOut = 3 }
 
     public sealed class OutingPicker
     {
@@ -19,15 +19,15 @@ namespace BrambleSong
         private struct Line
         {
             public OutingItem Item;
-            public string Picture, Name, Effect, Part, Count, Button;
-            public bool Packed, Unlocked, Enough;
+            public string Picture, Name, Effect, Part, Count, Made;
+            public bool Packed, Unlocked, Enough, CanMake, RanOut;
         }
 
         private readonly Line[] lines = new Line[OutingRules.All.Length];
         private int index;
         private bool stickMoved, stale = true;
         private Language lang;
-        private string titleText, subText, countText, packedText, messageText;
+        private string titleText, subText, countText, makeText, takeText, messageText;
         private bool messageBad;
 
         public OutingItem Current { get { return OutingRules.All[index]; } }
@@ -51,7 +51,8 @@ namespace BrambleSong
                 stickMoved = true;
                 Select(index + (move.y > 0 ? -1 : 1));
             }
-            return PlayInput.Interact || PlayInput.Confirm ? OutingPick.Toggle : OutingPick.None;
+            if (PlayInput.SwitchInstrument) return OutingPick.TakeOut;
+            return PlayInput.Interact || PlayInput.Confirm ? OutingPick.Make : OutingPick.None;
         }
 
         private void Select(int i)
@@ -70,15 +71,17 @@ namespace BrambleSong
             stale = false;
             lang = now;
             titleText = Hud.Text("outing.title", "나들이 채비");
-            subText = Hud.Format("outing.sub", "{0}가지를 챙기면 필요할 때 도와줘요. 부품은 쓰는 순간에만 줄고, 고른 것은 다음에도 그대로예요.", OutingRules.MaxPacked);
+            subText = Hud.Format("outing.sub", "부품으로 만들어 {0}가지까지 챙겨요. 안 쓴 것은 다음에도 남고, 빼면 부품이 돌아와요.", OutingRules.MaxPacked);
             countText = Hud.Format("outing.count", "챙긴 것 {0}/{1}", OutingRules.List(save).Count, OutingRules.MaxPacked);
-            packedText = Hud.Text("outing.packed", "챙겼어요");
+            makeText = Hud.Text("outing.make", "하나 만들기");
+            takeText = Hud.Text("outing.take", "하나 빼기");
             for (int i = 0; i < lines.Length; i++)
             {
                 var item = OutingRules.All[i];
                 var cost = OutingRules.CostOf(item);
                 int have = RanchWorkRules.PartCount(save, cost.Kind);
                 bool packed = OutingRules.Packed(save, item);
+                int made = OutingRules.Count(save, item);
                 lines[i] = new Line
                 {
                     Item = item,
@@ -92,7 +95,9 @@ namespace BrambleSong
                     Packed = packed,
                     Unlocked = OutingRules.Unlocked(save, item),
                     Enough = have >= cost.Amount,
-                    Button = packed ? Hud.Text("outing.unpack", "빼기") : Hud.Text("outing.pack", "챙기기"),
+                    CanMake = OutingRules.CanMake(save, item),
+                    Made = !packed ? null : made > 0 ? Hud.Format("outing.made", "{0}개 챙김", made) : Hud.Text("outing.ran_out", "다 썼어요"),
+                    RanOut = made == 0,
                 };
             }
             BuildMessage(save, lines[index]);
@@ -106,27 +111,31 @@ namespace BrambleSong
                 messageText = Hud.Text("outing.note.swamp", "늪에서만 써요. 늪이 열리면 챙길 수 있어요.");
                 return;
             }
+            if (OutingRules.Count(save, l.Item) >= OutingRules.MaxMade)
+            {
+                messageText = Hud.Format("outing.max", "한 가지는 {0}개까지 만들어 둘 수 있어요.", OutingRules.MaxMade);
+                return;
+            }
             if (!l.Unlocked || !l.Enough)
             {
                 messageText = OutingText.Missing(save, OutingRules.CostOf(l.Item).Kind);
                 return;
             }
-            if (!l.Packed && OutingRules.List(save).Count >= OutingRules.MaxPacked)
+            if (!OutingRules.HasRoom(save, l.Item))
             {
-                messageText = Hud.Format("outing.full", "{0}가지까지 챙길 수 있어요. 하나를 빼면 이것을 챙길 수 있어요.", OutingRules.MaxPacked);
+                messageText = Hud.Format("outing.full", "{0}가지까지 챙길 수 있어요. 챙긴 것 하나를 모두 빼면 이것을 만들 수 있어요.", OutingRules.MaxPacked);
+                return;
+            }
+            if (OutingRules.LeavesWorkersHungry(save, l.Item))
+            {
+                messageText = Hud.Text("outing.hungry", "더 만들면 내일 아침 일하는 라비가 먹을 먹이가 모자라요. 그래도 만들 수 있어요.");
                 return;
             }
             messageBad = false;
-            if (l.Item == OutingItem.Snack) messageText = Hud.Format("outing.note.snack", "저절로 나눠 먹어요. 먹이 {0}개는 다른 데 쓰도록 남겨 둬요.", OutingRules.FoodKept);
-            else if (l.Item == OutingItem.Lunch) messageText = Hud.Text("outing.note.lunch", "라비가 달아나려는 순간 저절로 써요. 한 마리에 한 번이에요.");
+            if (l.Item == OutingItem.Snack) messageText = Hud.Format("outing.note.snack", "길들인 뒤 결과 창에서 {0} 키를 누르거나 간식 칸을 누르면 나눠 줘요.", BrambleSong.Controls.GameInput.KeyLabel(BrambleSong.Controls.GameInput.Play[TameResultWindow.SnackNote]));
+            else if (l.Item == OutingItem.Lunch) messageText = Hud.Format("outing.note.lunch", "라비가 달아난 자리에 가서 {0} 키를 누르면 놓아요. 한 마리에 한 번이에요.", PlayInput.KeyName("Interact"));
             else if (l.Item == OutingItem.Bridge) messageText = Hud.Format("outing.note.bridge", "늪 물가의 말뚝 앞에서 {0} 키를 누르면 다리를 놓아요. 섬에 있는 것은 직접 주워요.", PlayInput.KeyName("Interact"));
             else messageText = Hud.Format("outing.note.tool", "알맞은 동료가 없을 때 그 앞에서 {0} 키를 누르면 써요. 지역 사이를 막은 길은 못 열어요.", PlayInput.KeyName("Interact"));
-        }
-
-        /// <summary>누르면 바뀌는 줄인지. 못 바꾸는 줄은 까닭이 아래에 적혀 있다.</summary>
-        private bool CanToggle(SaveData save, Line l)
-        {
-            return l.Packed || l.Unlocked && OutingRules.List(save).Count < OutingRules.MaxPacked;
         }
 
         public void Draw(SaveData save)
@@ -140,12 +149,12 @@ namespace BrambleSong
             GladeGui.Fit(l.Count, countText, UiSkin.Accent, TextAnchor.MiddleRight);
             GladeGui.Fit(l.Sub, subText, UiSkin.Dim, TextAnchor.MiddleLeft);
             if (VillageGui.Button(MenuDraw.ToScreen(l.Close), Hud.Text("village.close_short", "닫기"))) PlayInput.Click(ClickAction.Back);
-            for (int i = 0; i < lines.Length; i++) DrawRow(l.Row[i], save, i);
+            for (int i = 0; i < lines.Length; i++) DrawRow(l.Row[i], i);
             if (Event.current.type == EventType.Repaint) MenuDraw.Wrapped(l.Message, messageText, messageBad ? UiSkin.Warn : UiSkin.Dim);
-            DrawKeys(w, h, save);
+            DrawKeys(w, h);
         }
 
-        private void DrawRow(UiRect r, SaveData save, int i)
+        private void DrawRow(UiRect r, int i)
         {
             var l = lines[i];
             GladeGui.Paper(r, i == index);
@@ -157,36 +166,43 @@ namespace BrambleSong
                 WelcomePicker.DrawCost(OutingLayout.Cost(r), OutingRules.CostOf(l.Item).Kind, l.Part, l.Count, l.Enough);
                 if (l.Packed)
                 {
-                    // 고른 줄(금빛)과 챙긴 것이 헷갈리지 않게 글로도 적는다
+                    // 고른 줄(금빛)과 챙긴 것이 헷갈리지 않게 수를 글로 적는다. 다 쓴 것은 주황으로 알린다.
                     var n = OutingLayout.Name(r);
-                    int tw = Mathf.CeilToInt(Hud.TextWidth(packedText, MenuDraw.Style(1, TextAnchor.MiddleRight)) / MenuDraw.Scale);
-                    GladeGui.Fit(new UiRect(n.Right - tw - 2, n.Y, tw + 2, n.H), packedText, UiSkin.Good, TextAnchor.MiddleRight);
-                    UiSkin.Icon(MenuDraw.ToScreen(new UiRect(n.Right - tw - 20, n.Y + 5, 12, 12)), UiIcon.Check, UiSkin.Good);
+                    var col = l.RanOut ? UiSkin.Warn : UiSkin.Good;
+                    int tw = Mathf.CeilToInt(Hud.TextWidth(l.Made, MenuDraw.Style(1, TextAnchor.MiddleRight)) / MenuDraw.Scale);
+                    GladeGui.Fit(new UiRect(n.Right - tw - 2, n.Y, tw + 2, n.H), l.Made, col, TextAnchor.MiddleRight);
+                    if (!l.RanOut) UiSkin.Icon(MenuDraw.ToScreen(new UiRect(n.Right - tw - 20, n.Y + 5, 12, 12)), UiIcon.Check, col);
                 }
             }
-            var b = OutingLayout.Button(r);
-            if (CanToggle(save, l))
-            {
-                GladeGui.Chip(b, l.Button, false);
-                if (CabinRoomView.Pressed(b))
-                {
-                    Select(i);
-                    PlayInput.Click(ClickAction.Interact);
-                    return;
-                }
-            }
-            else GladeGui.ChipOff(b, l.Button);
+            if (DrawButton(OutingLayout.Make(r), makeText, l.CanMake, i, ClickAction.Interact)) return;
+            if (DrawButton(OutingLayout.Take(r), takeText, l.Packed, i, ClickAction.SwitchInstrument)) return;
             if (CabinRoomView.Pressed(r)) Select(i);
         }
 
-        private void DrawKeys(int w, int h, SaveData save)
+        /// <summary>줄 오른쪽 단추 하나. 누르면 그 줄을 고르고 같은 일을 하는 키를 누른 것으로 친다. 눌렀으면 true.</summary>
+        private bool DrawButton(UiRect b, string label, bool on, int row, ClickAction action)
         {
-            string move = PlayInput.KeyName("Move"), pick = Hud.Text("find.key.move", "옮기기"), close = Hud.Text("village.close_short", "닫기"), go = PlayInput.KeyName("Interact");
-            bool act = CanToggle(save, lines[index]);
-            string label = lines[index].Button;
-            int x = (w - GladeGui.KeyWidth(move, pick) - GladeGui.KeyWidth("Esc", close) - (act ? GladeGui.KeyWidth(go, label) : 0)) / 2, y = h - 27;
+            if (!on)
+            {
+                GladeGui.ChipOff(b, label);
+                return false;
+            }
+            GladeGui.Chip(b, label, false);
+            if (!CabinRoomView.Pressed(b)) return false;
+            Select(row);
+            PlayInput.Click(action);
+            return true;
+        }
+
+        private void DrawKeys(int w, int h)
+        {
+            string move = PlayInput.KeyName("Move"), pick = Hud.Text("find.key.move", "옮기기"), close = Hud.Text("village.close_short", "닫기");
+            string go = PlayInput.KeyName("Interact"), back = PlayInput.KeyName("SwitchInstrument");
+            bool make = lines[index].CanMake, take = lines[index].Packed;
+            int x = (w - GladeGui.KeyWidth(move, pick) - GladeGui.KeyWidth("Esc", close) - (make ? GladeGui.KeyWidth(go, makeText) : 0) - (take ? GladeGui.KeyWidth(back, takeText) : 0)) / 2, y = h - 27;
             x = GladeGui.Key(x, y, move, pick);
-            if (act) x = GladeGui.Key(x, y, go, label);
+            if (make) x = GladeGui.Key(x, y, go, makeText);
+            if (take) x = GladeGui.Key(x, y, back, takeText);
             GladeGui.Key(x, y, "Esc", close);
         }
     }

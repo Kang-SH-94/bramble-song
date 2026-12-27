@@ -758,6 +758,8 @@ sealed class Sim
     /// <summary>쓴 횟수(OutingItem 순서).</summary>
     public readonly int[] OutingUses = new int[5];
 
+    const int FoodForGuests = 8;
+
     bool LunchBack()
     {
         if (!Report.UseOuting || !OutingRules.Use(Save, OutingItem.Lunch)) return false;
@@ -765,12 +767,15 @@ sealed class Sim
         return true;
     }
 
-    /// <summary>한 번 고르면 남으니 빈 칸이 있을 때만 챙긴다. 성향마다 고르는 순서가 다르다.</summary>
+    /// <summary>가지마다 둘씩 채워 둔다. 성향마다 고르는 순서가 다르다. 라비 아침 먹이와 초대할 먹이는 남긴다.</summary>
     void PackOuting()
     {
         if (!Report.UseOuting || !OutingRules.Available(Save) || rng.NextDouble() >= p.InviteDone) return;
         var order = p.Route == Route.Deep ? new[] { OutingItem.Ladder, OutingItem.Bridge, OutingItem.Snack } : p.Route == Route.Casual ? new[] { OutingItem.Lunch, OutingItem.Snack } : new[] { OutingItem.Snack, OutingItem.Ladder, OutingItem.Lunch };
-        foreach (var i in order) if (!OutingRules.Packed(Save, i)) OutingRules.Toggle(Save, i);
+        foreach (var i in order)
+            while (OutingRules.Count(Save, i) < 2 && !OutingRules.LeavesWorkersHungry(Save, i)
+                && (OutingRules.CostOf(i).Kind != RanchPart.LabiFood || RanchWorkRules.PartCount(Save, RanchPart.LabiFood) - OutingRules.CostOf(i).Amount >= FoodForGuests)
+                && OutingRules.Make(Save, i)) { }
     }
 
     // ---------------- 마중 자리 ----------------
