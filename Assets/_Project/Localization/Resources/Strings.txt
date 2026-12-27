@@ -2503,6 +2503,7 @@ tutorial.once.today_song	악보가 있으면 지도에서 오늘의 노래를 �
 help.name.today_song	오늘의 노래	Today's song	今日の歌	今日之歌
 welcome.here	초대한 {0} 와 있어요!\n화살표를 따라가 불러 보세요.	{0}, your guest, is here!\nFollow the arrow and call.	招待した{0}が来ています！\n矢印の先で呼んでみましょう。	你邀请的{0}来了！\n跟着箭头去呼唤它吧。
 welcome.here_near	초대한 {0} 와 있어요!\n흔들리는 곳에 다가가 불러 보세요.	{0}, your guest, is here!\nGo to the rustling spot and call.	招待した{0}が来ています！\nゆれている所に近づいて呼んでみましょう。	你邀请的{0}来了！\n走近晃动的地方去呼唤它吧。
+welcome.unmet	라비	Labi	ラビ	拉比
 welcome.mark	초대한 라비	Your guest	招待したラビ	邀请的拉比
 welcome.state.here	{0} 와 있어요!	{0} is here!	{0}が来ています！	{0}来了！
 welcome.state.time	초대한 {0} {1}에 와요.	{0} comes in the {1}.	{0}は{1}に来ます。	{0}会在{1}来。

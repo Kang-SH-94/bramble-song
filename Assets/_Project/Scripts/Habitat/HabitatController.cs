@@ -2081,7 +2081,7 @@ namespace BrambleSong
             ExploreAlert = 0;
             AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
-            if (GuestStartled(b)) Warn(WelcomeText.State(Welcome, WelcomeNow));
+            if (GuestStartled(b)) Warn(WelcomeText.State(save, Welcome, WelcomeNow));
             else Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
         }
 
