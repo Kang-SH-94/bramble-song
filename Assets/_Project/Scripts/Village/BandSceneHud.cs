@@ -289,13 +289,20 @@ namespace BrambleSong.Village
 
         // ---------- 무대 ----------
 
-        private static readonly Color[][] BeamColors =
+        /// <summary>무대 조명 색(BandSceneRules.BeamHexOf 표를 색으로 바꾼 것). 처음 한 번만 만든다.</summary>
+        private static readonly Color[][] BeamColors = MakeBeamColors();
+
+        private static Color[][] MakeBeamColors()
         {
-            new Color[] { new Color32(190, 170, 255, 255), new Color32(255, 190, 170, 255), new Color32(255, 226, 170, 255) },
-            new Color[] { new Color32(150, 190, 255, 255), new Color32(255, 206, 150, 255), new Color32(200, 150, 255, 255) },
-            new Color[] { new Color32(120, 220, 230, 255), new Color32(190, 150, 255, 255), new Color32(255, 210, 140, 255) },
-            new Color[] { new Color32(255, 170, 190, 255), new Color32(255, 214, 150, 255), new Color32(214, 160, 255, 255) },
-        };
+            var all = new Color[System.Enum.GetValues(typeof(BandScene)).Length][];
+            for (int i = 0; i < all.Length; i++)
+            {
+                var hex = BandSceneRules.BeamHexOf((BandScene)i);
+                all[i] = new Color[hex.Length];
+                for (int k = 0; k < hex.Length; k++) all[i][k] = new Color32((byte)(hex[k] >> 16), (byte)(hex[k] >> 8), (byte)hex[k], 255);
+            }
+            return all;
+        }
 
         private void DrawStage(BandConcert c, Rect view, double now, float beat, float pulse, bool fx)
         {
