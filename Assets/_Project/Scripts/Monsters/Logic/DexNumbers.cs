@@ -22,6 +22,7 @@ namespace BrambleSong.Logic
             "ladybug", "starcat", "kiwi", "chameleon", "sloth", "cometbird", "tapir", "rhino", "scorpion",          // 036~044
             "elk", "skymanta", "ursa", "galaxyturtle",                                                              // 045~048
             "songbird",                                                                                             // 049
+            "dandelion", "catkin", "mushtrio", "echoling", "geode", "konpeito",                                     // 050~055 동물이 아닌 라비(12-28)
             // 새 라비는 여기(맨 끝)에만 더한다.
         };
 

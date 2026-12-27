@@ -33,6 +33,7 @@ namespace BrambleSong.Logic
         private static readonly string[] HoneyLovers =
         {
             "bear", "butterfly", "moth", "songbird", "ladybug", "ursa", "cometbird", "wisp", "flowerbadger",
+            "dandelion", "konpeito", "echoling", // 꽃과 단것을 좋아하는 라비(12-28)
         };
 
         /// <summary>그 종이 좋아하는 먹이. 목장 창은 이 먹이 버튼을 켜진 모양으로 보여 준다.</summary>

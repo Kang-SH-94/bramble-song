@@ -632,11 +632,14 @@ namespace BrambleSong.Logic
                 case "otter":
                 case "carp":
                 case "newt":
+                case "catkin":
                 case "turtle":
                 case "toad": return SpotKind.Water;
                 case "bat":
                 case "mole":
                 case "lizard":
+                case "echoling":
+                case "geode":
                 case "crab": return SpotKind.Crevice;
                 default: return SpotKind.Bush;
             }

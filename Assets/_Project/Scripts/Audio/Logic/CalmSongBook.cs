@@ -320,6 +320,28 @@ namespace BrambleSong.Logic
                 "3-4-3-1-|2---1---|3-4-3-2-|-2-1-2--|4-3-2-1-|4--1--4-|2-1-2-3-|1-------|" +
                 "1-3-4-34|3-1-2-3-|-4-3-2-1|2-------|3-4-34-1|-2-1-2-3|4-3-2-1-|1-------",
                 "C:4 Am:4 F:4 G:4 C:4 Am:4 Dm:4 G:4 F:4 G:4 Em:4 Am:4 Dm:4 G:4 F:2 G:2 C:4", Instrument.Harp);
+
+            // ---- 동물이 아닌 라비 6종(12-28) ----
+            // ★1 홀씨뭉치(피리): 바람에 떠올랐다 내려앉는 가락. 버들강아지(피리): 물결처럼 가만가만 오르내린다. 4분음표만.
+            Add(map, "dandelion", Mood.Curious, 1, 100, 67, "1-3-4---|3-2-----|1-3-4-3-|1-------", "G:4 D:4 C:4 G:4", Instrument.Flute);
+            Add(map, "dandelion", Mood.Anxious, 1, 88, 67, "3-2-1---|2-3-----|3-2-1-2-|1-------", "Em:4 C:4 D:4 G:4", Instrument.Flute);
+            Add(map, "catkin", Mood.Anxious, 1, 90, 70, "1-2-1---|2-3-----|3-2-1-2-|1-------", "Bb:4 F:4 Gm:4 Bb:4", Instrument.Flute);
+            Add(map, "catkin", Mood.Curious, 1, 104, 70, "2-3-2---|1-2-----|3-4-3-2-|1-------", "Bb:4 Eb:4 F:4 Bb:4", Instrument.Flute);
+            // ★2 별사탕(하프): 또르르 굴러 내려오는 가락.
+            Add(map, "konpeito", Mood.Curious, 2, 106, 74, "4-3-2-1-|3-4-----|4-3-2-3-|1-------", "D:4 A:4 G:4 D:4", Instrument.Harp);
+            Add(map, "konpeito", Mood.Anxious, 2, 92, 74, "4-3-2---|3-2-----|2-3-2-1-|1-------", "Bm:4 G:4 A:4 D:4", Instrument.Harp);
+            // ★3 화음버섯(하프): 셋이 차례로 들어오듯 도 미 솔을 쌓는다. 수정알(하프): 쉬었다 울리는 돌 속 종소리.
+            Add(map, "mushtrio", Mood.Curious, 3, 98, 65, "1-3-4---|1-34-3--|2-3-4-3-|1-------", "F:4 Dm:4 Bb:2 C:2 F:4", Instrument.Harp);
+            Add(map, "mushtrio", Mood.Anxious, 3, 86, 65, "1-3-4---|3--2--1-|1-3-4-3-|1-------", "Dm:4 Bb:4 C:4 F:4", Instrument.Harp);
+            Add(map, "geode", Mood.Anxious, 3, 84, 64, "4---3---|1-2--3--|4-3-1-2-|1-------", "E:4 C#m:4 A:2 B:2 E:4", Instrument.Harp);
+            Add(map, "geode", Mood.Curious, 3, 96, 64, "1-4-3---|2-34-3--|1-4-3-2-|1-------", "E:4 A:4 B:4 E:4", Instrument.Harp);
+            // ★4 메아리꼬마(피리): 한 마디를 부르면 다음 마디가 끝을 되받는 8마디.
+            Add(map, "echoling", Mood.Curious, 4, 104, 69,
+                "1-3-4-3-|--4-3---|2-3-4-2-|--4-2---|3-34-3-1|--3-1---|4-3-2-3-|1-------",
+                "A:4 F#m:4 D:4 E:4 A:4 F#m:4 D:2 E:2 A:4", Instrument.Flute);
+            Add(map, "echoling", Mood.Anxious, 4, 90, 69,
+                "3-2-1---|--2-1---|4-3-2---|--3-2---|1-2-3-4-|--3--4--|3-2-1-2-|1-------",
+                "F#m:4 D:4 A:4 E:4 F#m:4 D:4 E:4 A:4", Instrument.Flute);
             return map;
         }
 

@@ -22,6 +22,8 @@ namespace BrambleSong.Logic.Sound
             "rhino", "scorpion", "elk", "skymanta", "ursa", "galaxyturtle",
             // 돌개바람들소(12-22): 끝에만 더한다
             "bison",
+            // 동물이 아닌 라비 6종(12-28): 끝에만 더한다
+            "dandelion", "catkin", "mushtrio", "echoling", "geode", "konpeito",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -262,6 +264,45 @@ namespace BrambleSong.Logic.Sound
                     Fx.Tone(b, 0.09, 0.11, 390, 700, 0.22f, 18, 0.006);
                     Fx.Tone(b, 0.34, 0.14, 230, 480, 0.4f, 14, 0.006);
                     Fx.Tone(b, 0.52, 0.12, 330, 620, 0.25f, 16, 0.006);
+                    return 0.35f;
+                // ---- 동물이 아닌 라비(12-28): 짐승 소리 대신 그 물건다운 소리 ----
+                case "dandelion":
+                    // 숨소리가 섞인 여린 휘파람: 홀씨를 "후" 부는 소리.
+                    Fx.Tone(b, 0, 0.34, 980, 1240, 0.38f, 4, 0.03);
+                    Fx.Noise(b, 0, 0.45, 1500, 1100, 1.2, 0.22f, 0.04, seed);
+                    return 0.3f;
+                case "catkin":
+                    // 폭신하고 짧은 "퐁" 두 번.
+                    Fx.Tone(b, 0, 0.14, 420, 640, 0.5f, 13, 0.006);
+                    Fx.Tone(b, 0.2, 0.16, 480, 760, 0.38f, 13, 0.006);
+                    return 0.25f;
+                case "mushtrio":
+                    // 높이가 다른 세 목소리가 차례로 들어와 화음이 된다(도 미 솔).
+                    Fx.Note(b, 0.00, Voice.Flute, 67, 0.7, 0.4f, seed);
+                    Fx.Note(b, 0.16, Voice.Flute, 71, 0.55, 0.36f, seed + 1);
+                    Fx.Note(b, 0.32, Voice.Flute, 74, 0.45, 0.36f, seed + 2);
+                    return 0.35f;
+                case "echoling":
+                    // 두 음을 부르고, 조금 뒤 같은 두 음이 작게 되돌아온다.
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float far = i == 0 ? 0.5f : i == 1 ? 0.24f : 0.11f;
+                        Fx.Tone(b, i * 0.36, 0.12, 640, 700, far, 9, 0.012);
+                        Fx.Tone(b, i * 0.36 + 0.13, 0.16, 860, 900, far, 8, 0.012);
+                    }
+                    return 0.5f;
+                case "geode":
+                    // 돌 안에서 울리는 유리 종: 낮은 톡 다음에 맑은 울림.
+                    Fx.Tone(b, 0, 0.06, 240, 190, 0.4f, 30, 0.002);
+                    Fx.Note(b, 0.03, Voice.Bell, 76, 0.7, 0.35f, seed);
+                    Fx.Note(b, 0.24, Voice.Bell, 79, 0.7, 0.22f, seed + 1);
+                    return 0.45f;
+                case "konpeito":
+                    // 또르르 구르는 오르골: 점점 촘촘하게 내려온다.
+                    Fx.Note(b, 0.00, Voice.MusicBox, 86, 0.2, 0.4f, seed);
+                    Fx.Note(b, 0.13, Voice.MusicBox, 83, 0.2, 0.36f, seed + 1);
+                    Fx.Note(b, 0.24, Voice.MusicBox, 81, 0.2, 0.32f, seed + 2);
+                    Fx.Note(b, 0.33, Voice.MusicBox, 79, 0.3, 0.32f, seed + 3);
                     return 0.35f;
                 default: Squeaks(b, 1500, 2, 0.08, 0.1); return 0.2f;
             }

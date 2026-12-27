@@ -107,6 +107,13 @@ namespace BrambleSong.Logic
                 t["skymanta"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Scale, 1);
                 t["ursa"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Down, 1);
                 t["galaxyturtle"] = P(CraftMaterial.SongCrystal, 2, CraftMaterial.Scale, 1);
+                // 동물이 아닌 라비(12-28)
+                t["dandelion"] = P(CraftMaterial.Reed, 1);
+                t["catkin"] = P(CraftMaterial.Wood, 1);
+                t["mushtrio"] = P(CraftMaterial.Down, 1, CraftMaterial.Moss, 1);
+                t["echoling"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Down, 1);
+                t["geode"] = P(CraftMaterial.Scale, 1, CraftMaterial.Stone, 1);
+                t["konpeito"] = P(CraftMaterial.Stone, 2);
                 table = t;
                 return table;
             }

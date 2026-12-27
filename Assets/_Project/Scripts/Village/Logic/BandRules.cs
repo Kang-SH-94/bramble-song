@@ -131,6 +131,9 @@ namespace BrambleSong.Logic
             // 반짝이: 0 마디 끝 반짝, 1 메아리, 2 쉼표 채우기
             { "butterfly", P(BandPart.Sparkle, 0) }, { "moth", P(BandPart.Sparkle, 1) },
             { "snake", P(BandPart.Sparkle, 1) }, { "wisp", P(BandPart.Sparkle, 2) },
+            // 동물이 아닌 라비(12-28): 메아리꼬마는 메아리, 화음버섯은 셋이 함께 긴 화음
+            { "dandelion", P(BandPart.Melody, 1) }, { "catkin", P(BandPart.Melody, 0) }, { "mushtrio", P(BandPart.Harmony, 0) },
+            { "echoling", P(BandPart.Sparkle, 1) }, { "geode", P(BandPart.Sparkle, 0) }, { "konpeito", P(BandPart.Sparkle, 2) },
         };
 
         private static int P(BandPart part, int style)

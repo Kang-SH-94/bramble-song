@@ -56,8 +56,10 @@ namespace BrambleSong.Logic
                 case "owl": case "wolf": case "rabbit": case "cometbird": case "chameleon": case "elk": case "skymanta": case "mooncatfish":
                     return CallTrait.Sharp;
                 case "mistheron": case "turtle": case "deer": case "sheep": case "kiwi": case "sloth": case "tapir": case "galaxyturtle": case "crystalpangolin":
+                case "geode":
                     return CallTrait.Timid;
                 case "raccoon": case "bear": case "crab": case "lizard": case "wisp": case "songbird": case "flowerbadger": case "ursa":
+                case "mushtrio": case "echoling":
                     return CallTrait.Hasty;
                 default: return CallTrait.None;
             }
