@@ -39,7 +39,7 @@ namespace BrambleSong.Village
             Hud.Fill(r, UiSkin.StageBack);
             PictureCache.DrawCover(r, PictureCache.Get(BandSceneRules.FileOf(BandScene.StarHill, false)), new Color(0.72f, 0.72f, 0.78f, 1));
             road.Build(skin, keys, u, true);
-            for (int side = 0; side < 2; side++) BandRoadArt.Draw(road.Road, cx, r.y, u, side == 0, RhythmRoad.TopY, RhythmRoad.DesignHeight, Color.white);
+            road.DrawRoad(cx, r.y, u, BrambleSong.Settings.GameSettings.RoadClear);
             var crown = PictureCache.Get(skin.CrownPath);
             if (crown != null)
             {

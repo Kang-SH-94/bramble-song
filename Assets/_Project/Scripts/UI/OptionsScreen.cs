@@ -139,6 +139,9 @@ namespace BrambleSong.UI
                 List = () => Choices("options.backdrop", "options.backdrop.note", (int)StageBackdrop.DimPicture + 1, i => Loc.Get(BackdropKey((StageBackdrop)i)), (int)Data.StageBackdrop, i => Data.StageBackdrop = (StageBackdrop)i),
                 NoteKey = "options.backdrop.note",
             });
+            var roadClear = Volume("options.road_clear", () => Data.RoadClear, v => Data.RoadClear = v);
+            roadClear.NoteKey = "options.road_clear.note";
+            list.Add(roadClear);
             list.Add(new OptionItem
             {
                 LabelKey = "options.concert_fx",

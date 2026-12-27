@@ -441,7 +441,7 @@ namespace BrambleSong.Village
         private void DrawRoad(BandConcert c, double now, float beat, float pulse, bool fx, bool blind)
         {
             const float bottom = RhythmRoad.DesignHeight, start = RhythmRoad.TopY;
-            for (int side = 0; side < 2; side++) Piece(road.Road, side == 0, start, bottom, Color.white);
+            road.DrawRoad(cx, top, u, GameSettings.RoadClear);
             // 누름 빛은 판정선 바로 위만 짧게(길 전체를 칠하면 내려오는 노트를 가린다는 지적)
             int half = keys / 2;
             for (int lane = 0; lane < keys; lane++)
