@@ -96,7 +96,7 @@ namespace BrambleSong
             ExploreAlert = 0;
             footstepWarned = false;
             AudioService.PlaySfx(SoundKeys.Gather);
-            Reward(Hud.Format("outing.lunch.back", "도시락 냄새에 {0} 돌아왔어요!\n흔들리는 곳에서 다시 불러 봐요.", HintText.J(HintText.MonsterName(b.TargetId), "이", "가"))
+            Reward(Hud.Format("outing.lunch.back", "도시락 냄새에 {0} 돌아왔어요!\n흔들리는 곳에서 다시 불러 봐요.", HintText.J(WelcomeText.Name(save, b.TargetId), "이", "가"))
                 + "\n" + OutingText.Spent(OutingItem.Lunch));
             PlayJournal.Write("채비", "도시락 씀 " + b.TargetId);
             root.StoreSave();

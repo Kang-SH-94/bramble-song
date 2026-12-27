@@ -120,7 +120,7 @@ namespace BrambleSong
                 callToldThisHold = true;
                 return;
             }
-            string name = HintText.J(HintText.MonsterName(b.TargetId), "이", "가");
+            string name = HintText.J(WelcomeText.Name(save, b.TargetId), "이", "가"); // 못 만난 채 달아난 라비는 이름을 알리지 않는다
             string text = bored ? Hud.Format("call.fled_bored", "지루해서 {0} 가 버렸어요.", name) : Hud.Format("call.fled", "놀라서 {0} 달아났어요.", name);
             Call.End();
             blowing = false;

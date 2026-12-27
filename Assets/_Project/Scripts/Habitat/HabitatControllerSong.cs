@@ -91,7 +91,7 @@ namespace BrambleSong
             TodaySongRules.MarkEcho(save);
             root.StoreSave();
             AudioService.PlaySfx(SoundKeys.CalmHarmony);
-            Reward(Hud.Format("song.echo.called", "메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.", HintText.MonsterName(pick)));
+            Reward(Hud.Format("song.echo.called", "메아리를 듣고 {0}가 덤불에 숨어들었어요! 흔들리는 덤불을 찾아보세요.", WelcomeText.Name(save, pick)));
             PlayJournal.Write("곡", "메아리 노래: " + pick + " 불러옴");
         }
 
