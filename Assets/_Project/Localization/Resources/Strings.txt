@@ -81,7 +81,7 @@ options.backdrop.labi	어두운 바탕 + 라비	Dark + Labi	暗い背景＋ラ�
 options.backdrop.dim	어두운 무대 그림	Dimmed art	暗い舞台の絵	调暗的舞台画面
 options.backdrop.note	공연할 때 노트 뒤에 보이는 배경이에요. 어두울수록 노트가 잘 보여요	What shows behind the notes. Darker makes notes easier to see	公演中の背景です。暗いほどノーツが見やすくなります	演出时音符后面的背景。越暗音符越清楚
 options.road_clear	노트 길 투명도	Note Lane Transparency	ノーツレーンの透明度	音符轨道透明度
-options.road_clear.note	0%면 뒤가 전혀 안 비쳐 노트만 또렷해요. 올릴수록 무대가 비쳐 보여요	At 0% nothing shows through, so notes stand out. Higher lets the stage show	0%なら後ろが透けず、ノーツだけがはっきり見えます。上げるほど舞台が透けます	0%时完全不透，只突出音符。越高越能看到舞台
+options.road_clear.note	끝까지 낮추면 뒤가 전혀 안 비쳐 노트만 또렷해요. 올릴수록 무대가 비쳐 보여요	All the way down, nothing shows through and notes stand out. Higher lets the stage show	一番下まで下げると後ろが透けず、ノーツだけがはっきり見えます。上げるほど舞台が透けます	调到最低时完全不透，只突出音符。越高越能看到舞台
 options.concert_fx	화려한 공연 효과	Flashy Concert Effects	華やかな演奏効果	华丽演出效果
 options.concert_fx.note	노트를 맞히면 꽃과 빛이 터져요. 끄면 무대 그림과 노트만 남아요	Flowers and light burst on hits. Off keeps only the stage and notes	花と光がはじけます。オフでは舞台とノートだけになります	击中音符时花与光会绽放。关闭后只保留舞台和音符
 options.lightning	번개 빛	Lightning Glow	稲光	闪电光
