@@ -66,6 +66,19 @@ namespace BrambleSong.Logic
                 if (spec.KindOf(i) == SpotKind.Bush)
                     Bushes.Add(new CallStop { X = spec.Spots[i].X + 0.5f, Y = spec.Spots[i].Y + 0.3f, Cover = CallCover.Bush, Spot = i });
             if (Cave) PlaceMushrooms(spec, layout);
+            var islet = IsletRules.For(spec);
+            if (islet != null) SetIslet(islet, !layout.IsBlocked(islet.Box.X, islet.Box.Y));
+        }
+
+        /// <summary>
+        /// 늪 작은 섬: 다리를 놓기 전에는 막힌 땅(물로 오는 라비가 섬 위로 헤엄치지 않게), 놓은 뒤에는 섬은 풀밭, 다리는 길.
+        /// </summary>
+        public void SetIslet(Islet islet, bool open)
+        {
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    if (islet.OnLand(x, y)) ground[y * W + x] = open ? CallGround.Grass : CallGround.Blocked;
+                    else if (open && islet.OnBridge(x, y)) ground[y * W + x] = CallGround.Road;
         }
 
         private CallGround GroundOf(HabitatSpec spec, HabitatLayout layout, int x, int y)

@@ -12,6 +12,7 @@ namespace BrambleSong.Logic
         Sap = 1,     // 나무 수액 → 나무
         Crystal = 2, // 굴 수정 → 돌(많이)
         Moss = 3,    // 늪 이끼 → 이끼
+        Reed = 4,    // 늪 작은 섬의 갈대 → 갈대
     }
 
     public static class ZoneGatherRules
@@ -44,6 +45,7 @@ namespace BrambleSong.Logic
             {
                 case TerrainNode.Sap: return CraftMaterial.Wood;
                 case TerrainNode.Moss: return CraftMaterial.Moss;
+                case TerrainNode.Reed: return CraftMaterial.Reed;
                 default: return CraftMaterial.Stone;
             }
         }
@@ -74,7 +76,7 @@ namespace BrambleSong.Logic
         public static int Gather(SaveData save, HabitatId h, int zone, int n, TerrainNode kind)
         {
             if (!VillageRules.MarkSpot(save, h, NodeIndex(zone, n))) return 0;
-            int amount = AmountOf(kind, zone);
+            int amount = n >= NodesPerZone ? IsletRules.NodeAmount : AmountOf(kind, zone); // 다리를 놓고 건너간 섬의 자리는 양이 정해져 있다
             save.AddMaterial(MaterialOf(kind), amount);
             return amount;
         }

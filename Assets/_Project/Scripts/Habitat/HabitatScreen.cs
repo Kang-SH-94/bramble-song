@@ -118,6 +118,7 @@ namespace BrambleSong
             if (!covered) DrawPrompt(root, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawSignLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore && ctrl.DuetGate == null) DrawWelcomeLabel(root, area, s);
+            if (ctrl.Phase == HabitatPhase.Explore && ctrl.DuetGate == null) DrawLunchLabels(root, area, s);
             if (ctrl.Phase == HabitatPhase.Explore) DrawBeatGuideFixed(area, s);
             // 합주 칸·돌 가락 칸은 지금 눌러야 할 키라서 먼저 자리를 잡고, 알림 말풍선이 이 칸을 비킨다(예전엔 나중에 그려 서로 겹쳤다).
             if (!covered && ctrl.Events != null) ctrl.Events.DrawGui(ctrl, root, s, lv, avoid);
@@ -557,6 +558,7 @@ namespace BrambleSong
         {
             var w = ctrl.Welcome;
             if (w == null || ctrl.WaitingGuest() != null || (ctrl.Sound != null && ctrl.Sound.Raised)) return;
+            for (int i = 0; i < ctrl.Bushes.Count; i++) if (ctrl.Bushes[i].IsGuest && ctrl.LunchOffered(ctrl.Bushes[i])) return; // "내일 다시" 글이 도시락 안내와 어긋난다
             Vector2 top = ctrl.WelcomeTop, player = ctrl.Player.transform.position;
             if (Vector2.Distance(player, top) > WelcomeReadRange) return;
             var lang = BrambleSong.Localization.Loc.Current;
@@ -582,6 +584,33 @@ namespace BrambleSong
             avoid.Reserve(r.x, r.y, r.width, r.height);
             Hud.Box(r, 0.85f);
             Hud.Label(new Rect(r.x + 7 * s, r.y + 4 * s, tw, th), welcomeLabel, st);
+        }
+
+        /// <summary>
+        /// 라비가 달아난 덤불 위 안내: 챙긴 도시락을 놓을 수 있다는 것을 자리에 계속 띄운다. 알림처럼 사라지면 잊고 지나친다.
+        /// 덤불 곁에 서면 머리 위 E 안내가 대신하므로 쉰다. 화면 밖 덤불은 끝으로 당겨 그리지 않는다.
+        /// </summary>
+        private void DrawLunchLabels(GameRoot root, Rect area, float s)
+        {
+            if (ctrl.Sound != null && ctrl.Sound.Raised) return;
+            for (int i = 0; i < ctrl.Bushes.Count; i++)
+            {
+                var b = ctrl.Bushes[i];
+                if (!ctrl.LunchOffered(b) || ctrl.LunchHere(ctrl.Player.transform.position) == b) continue;
+                Vector2 top = HabitatController.TopOf(b.Renderer, b.Pos, 1.4f);
+                var p = root.View.WorldToGui(new Vector3(top.x, top.y, 0));
+                if (p.x < area.x || p.x > area.xMax || p.y < area.y || p.y > area.yMax) continue;
+                string text = Hud.Text("outing.lunch.offer", "여기에 도시락을 놓으면 돌아와요");
+                var st = Hud.Style(11);
+                float tw = Mathf.Min(Mathf.Ceil(Hud.TextWidth(text, st)) + s, NoticeMaxWidth * s), th = Hud.TextHeight(text, st, tw);
+                float bw = tw + 14 * s, bh = th + 8 * s;
+                var r = new Rect(Mathf.Round(Mathf.Clamp(p.x - bw / 2, area.x + 4 * s, area.xMax - bw - 4 * s)),
+                    Mathf.Round(Mathf.Clamp(p.y - bh - 3 * s, area.y + 4 * s, area.yMax - bh - 34 * s)), bw, bh);
+                r.y = Mathf.Round(avoid.PlaceY(r.x, r.y, r.width, r.height, area.y + 4 * s, 2 * s));
+                avoid.Reserve(r.x, r.y, r.width, r.height);
+                Hud.Box(r, 0.85f);
+                Hud.Label(new Rect(r.x + 7 * s, r.y + 4 * s, tw, th), text, st);
+            }
         }
 
         // 숨은 덤불 안내 글: 언어·악기·필요 수·상태가 바뀔 때만 다시 만든다(매 프레임 글 합치기 금지).

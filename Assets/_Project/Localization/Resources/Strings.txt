@@ -1592,6 +1592,7 @@ node.pebbles.prompt	조약돌 줍기	Pick up pebbles	小石を拾う	捡鹅卵�
 node.sap.prompt	수액 받기	Collect sap	樹液を集める	收集树液
 node.crystal.prompt	수정 캐기	Mine crystal	水晶を掘る	挖水晶
 node.moss.prompt	이끼 뜯기	Gather moss	苔を摘む	采苔藓
+node.reed.prompt	갈대 꺾기	Cut reeds	葦を刈る	割芦苇
 play.nobody	근처에 연주에 답할 것이 없어요	Nothing nearby answers your playing	近くに演奏に応えるものはない	附近没有回应演奏的东西
 play.nothing_lower	근처에 얻을 것이 없어 악기를 넣어요	Nothing to find nearby, putting the instrument away	近くに得るものがないので楽器をしまいます	附近没有可得的东西，收起乐器
 companion.music.likes	{0}: 좋아하는 악기예요! {1}/{2}	{0}: Loves this instrument! {1}/{2}	{0}：好きな楽器です！ {1}/{2}	{0}：喜欢这个乐器！ {1}/{2}
@@ -1681,10 +1682,10 @@ tame.swap.take	바꿔서 데려오기	Swap and bring	入れ替えて連れ帰る
 tame.swap.leave	숲으로 돌려보내기	Return to the forest	森へ帰す	放回森林
 tame.swap.done	{0}를 보내고 {1}를 목장에 데려왔어요. +{2}멜	Sent away {0} and brought {1} to the ranch. +{2} Mel	{0}を送り出し、{1}を牧場に連れてきました。+{2}メル	送走了{0}，把{1}带回了牧场。+{2}梅尔
 tame.result.combo	최고 콤보	Best combo	最大コンボ	最高连击
-tame.result.produce	목장 하루 {0}	Ranch {0} / day	牧場で1日の{0}	牧场每日{0}
+tame.result.produce	목장 하루 {0}	Ranch/day {0}	牧場で1日の{0}	牧场每日{0}
 tame.result.produce_extra	{0} +{1}도 함께 · 좋아하는 구역이면 더	plus {0} +{1} · more in its favorite area	{0} +{1}も · 好きな場所ならもっと	另有{0} +{1} · 在喜欢的区域更多
 tame.result.produce_more	좋아하는 구역이면 더	More in its favorite area	好きな場所ならもっと	在喜欢的区域更多
-tame.result.exp	목동 경험치	Shepherd EXP	牧人の経験値	牧人经验
+tame.result.exp	목동 경험치	EXP	牧人経験値	牧人经验
 village.report.card_trained	훈련 레벨 업	Training level-ups	訓練でレベルアップ	训练升级
 village.report.hatched_title	알에서 나온 라비	Hatched Labi	生まれたラビ	孵化的拉比
 village.report.grown_title	다 자란 라비	All grown up	大人になったラビ	长大的拉比
@@ -2542,3 +2543,54 @@ welcome.key.lumi	루미 부르기	Call a Lumi	ルミを呼ぶ	吸引露米
 help.name.invite	마중 자리	Welcome spots	おむかえの席	迎接席
 tutorial.once.invite	만났던 라비를 부품으로 초대할 수 있어요!\n@Instrument 지도에서 초대할 라비 고르기\n지도 위쪽의 마중 자리 칸을 눌러도 열려요.\n@- 부품은 목장에서\n라비에게 일을 맡기면 자리에 놓을 부품이 모여요.	You can invite Labi you have met, using parts!\n@Instrument Pick a guest on the map\nYou can also click the Welcome spots box at the top.\n@- Parts come from the ranch\nLabi with jobs make the parts you set out.	会ったことのあるラビを、部品で招待できます！\n@Instrument 地図で招待するラビを選ぶ\n地図の上のおむかえの席の欄を押しても開きます。\n@- 部品は牧場で\nラビにお仕事をまかせると、席に置く部品がたまります。	可以用零件邀请见过的拉比！\n@Instrument 在地图上选择要邀请的拉比\n点击地图上方的迎接席栏也能打开。\n@- 零件来自牧场\n让拉比工作，就能攒下摆席用的零件。
 tutorial.once.invite.p2	초대한 라비는 자기가 좋아하는 시간에 와 있어요.\n@- 하트가 있는 지역으로 가요\n지도에 언제 오는지 적혀 있어요. 도착하면 화살표가 길을 알려 줘요.\n@- 놓쳐도 괜찮아요\n놀라 달아나도 자리는 남아요. 다음 날 다시 와요.	Your guest comes at the hours it likes.\n@- Go to the area with a heart\nThe map shows when it comes. Once there, an arrow points the way.\n@- It's fine to miss it\nThe spot stays even if it runs. It returns the next day.	招待したラビは、好きな時間に来ています。\n@- ハートのある地域へ行く\n地図にいつ来るか書いてあります。着くと矢印が道を教えてくれます。\n@- のがしても大丈夫\n驚いて逃げても席は残ります。次の日にまた来ます。	被邀请的拉比会在喜欢的时间到来。\n@- 前往有爱心标记的区域\n地图上写着它什么时候来。到达后箭头会指路。\n@- 错过也没关系\n受惊跑掉后席位还在，第二天它会再来。
+outing.title	나들이 채비	Outing kit	おでかけの支度	外出准备
+outing.sub	부품으로 만들어 {0}가지까지 챙겨요. 안 쓴 것은 다음에도 남고, 빼면 부품이 돌아와요.	Make up to {0} kinds from parts. Unused ones stay for next time, and taking one out returns its parts.	部品で作って{0}種類まで用意します。使わなかった分は次も残り、外すと部品が戻ります。	用零件制作，最多带{0}种。没用完的下次还在，取出就会退还零件。
+outing.count	챙긴 것 {0}/{1}	Packed {0}/{1}	用意 {0}/{1}	已带 {0}/{1}
+outing.chip	나들이 채비 {0}/{1}	Outing kit {0}/{1}	おでかけの支度 {0}/{1}	外出准备 {0}/{1}
+outing.chip_short	채비: {0} 다 씀	Kit: {0} used up	支度: {0}なし	准备: {0}用完了
+outing.make	하나 만들기	Make one	ひとつ作る	做一个
+outing.take	하나 빼기	Take one out	ひとつ外す	取出一个
+outing.made	{0}개 챙김	{0} packed	{0}個用意	已带{0}个
+outing.ran_out	다 썼어요	Used up	使い切りました	用完了
+outing.left	x{0}	x{0}	x{0}	x{0}
+outing.max	한 가지는 {0}개까지 만들어 둘 수 있어요.	You can keep up to {0} of each kind.	ひとつの種類は{0}個まで作っておけます。	每种最多可以做好{0}个。
+outing.hungry	더 만들면 내일 아침 일하는 라비가 먹을 먹이가 모자라요. 그래도 만들 수 있어요.	Making more leaves too little food for your working Labi tomorrow morning. You can still make it.	もっと作ると、明日の朝はたらくラビの食べ物が足りなくなります。それでも作れます。	再做的话，明早工作的拉比就不够吃了。不过仍然可以制作。
+outing.full	{0}가지까지 챙길 수 있어요. 챙긴 것 하나를 모두 빼면 이것을 만들 수 있어요.	You can carry {0} kinds. Take all of one kind out to make this.	用意できるのは{0}種類までです。どれか一種類を全部外すとこれを作れます。	最多能带{0}种。把其中一种全部取出，就能制作这个。
+outing.note.snack	길들인 뒤 결과 창에서 {0} 키를 누르거나 간식 칸을 누르면 나눠 줘요.	After taming, press {0} or click the snack box in the result window to share it.	手なずけたあと、結果の画面で{0}キーか、おやつの欄を押すと分けられます。	驯服后，在结果窗口按{0}键或点击点心格即可分享。
+outing.note.lunch	라비가 달아난 자리에 가서 {0} 키를 누르면 놓아요. 한 마리에 한 번이에요.	Go to where the Labi ran off and press {0} to set it down. Once per Labi.	ラビが逃げた場所へ行って{0}キーを押すと置きます。同じラビには一度だけです。	走到拉比逃走的地方按{0}键放下。每只一次。
+outing.note.tool	알맞은 동료가 없을 때 그 앞에서 {0} 키를 누르면 써요. 지역 사이를 막은 길은 못 열어요.	With no fitting companion, press {0} in front of it. It cannot open paths blocked between areas.	合う仲間がいないとき、その前で{0}キーを押すと使います。エリアの間をふさぐ道は開けられません。	没有合适的同伴时，在它前面按{0}键使用。打不开区域之间被堵住的路。
+outing.note.bridge	늪 물가의 말뚝 앞에서 {0} 키를 누르면 다리를 놓아요. 섬에 있는 것은 걸어가서 직접 주워요.	Press {0} at the posts on the swamp shore to lay it. Walk over and pick things up yourself.	沼の岸の杭の前で{0}キーを押すと橋をかけます。島のものは歩いて行って自分で拾います。	在沼泽岸边的木桩前按{0}键架桥。岛上的东西要走过去自己捡。
+outing.note.swamp	늪에서만 써요. 늪이 열리면 만들 수 있어요.	Only for the swamp. You can make it once the swamp opens.	沼でだけ使います。沼に行けるようになると作れます。	只在沼泽使用。沼泽开放后就能制作。
+outing.snack	간식	Snack	おやつ	点心
+outing.snack.effect	이미 친구인 라비를 또 길들였을 때 나눠 주면 재료를 선물 받아요 (하루 {0}번)	Share it after taming a kind you already know and get materials ({0} a day)	もう友だちの種類を手なずけたとき分けると素材をもらえます (一日{0}回)	再次驯服已是朋友的种类时分享，会收到材料（每天{0}次）
+outing.snack.use	간식 나눠주기	Share a snack	おやつを分ける	分享点心
+outing.lunch	라비 도시락	Labi lunchbox	ラビのお弁当	拉比便当
+outing.lunch.effect	라비가 달아난 자리에 놓으면 다시 돌아와요	Set it where a Labi ran off and it comes back	ラビが逃げた場所に置くと戻ってきます	放在拉比逃走的地方，它就会回来
+outing.lunch.use	라비 도시락 놓기	Set the lunchbox down	お弁当を置く	放下拉比便当
+outing.lunch.offer	여기에 도시락을 놓으면 돌아와요	Set a lunchbox here and it will come back	ここにお弁当を置くと戻ってきます	在这里放下便当，它就会回来
+outing.bridge	판자 다리	Plank bridge	板の橋	木板桥
+outing.bridge.effect	늪 물가에 다리를 놓고 작은 섬까지 걸어가요	Lay it at the swamp shore and walk to a little island	沼の岸にかけて、小さな島まで歩いて渡れます	架在沼泽岸边，走到小岛上
+outing.bridge.use	판자 다리 놓기	Lay the plank bridge	板の橋をかける	架上木板桥
+outing.bridge.used	건너가 봐요!	Walk across!	渡ってみましょう！	走过去看看吧！
+outing.ladder	줄사다리	Rope ladder	なわばしご	绳梯
+outing.ladder.effect	높은 둥지에 동료 없이 올라가요	Climb to a high nest without a companion	高い巣に仲間なしでのぼれます	没有同伴也能爬上高处的鸟巢
+outing.ladder.use	줄사다리 걸기	Hang the rope ladder	なわばしごをかける	挂上绳梯
+outing.ladder.used	줄사다리를 타고 둥지를 살폈어요!	You climbed the ladder to the nest!	なわばしごで巣を調べました！	爬上绳梯查看了鸟巢！
+outing.echostone	울림돌	Echo stone	ひびき石	回声石
+outing.echostone.effect	무거운 바위를 동료 없이 울려서 굴려요	Hum a heavy boulder out of place without a companion	重い岩を仲間なしでひびかせて転がします	没有同伴也能用回响滚开重岩石
+outing.echostone.use	울림돌 놓기	Set the echo stone	ひびき石を置く	放下回声石
+outing.echostone.used	울림돌이 웅웅 울려 바위가 굴러갔어요!\n바위 밑에 돌 조각이 쌓여 있었어요.	The echo stone hummed and the boulder rolled away!\nThere were loose stones under it.	ひびき石がうなり、岩が転がりました！\n岩の下に石のかけらがたまっていました。	回声石嗡嗡作响，岩石滚开了！\n岩石下面堆着碎石。
+outing.spent	{0} -{1} ({2}개 남음)	{0} -{1} ({2} left)	{0} -{1} (残り{2})	{0} -{1}（剩{2}个）
+outing.hint.short	챙긴 {0}을(를) 다 썼어요. 지도에서 더 만들어 와요.	You used up your {0}. Make more on the map.	用意した{0}を使い切りました。地図でまた作ってきましょう。	带来的{0}用完了。在地图上再做一些吧。
+outing.hint.pack	지도에서 {0}을(를) 만들어 오면 혼자서도 돼요.	Make a {0} on the map and you can do it alone.	地図で{0}を作ってくれば、ひとりでもできます。	在地图上做好{0}带来，一个人也能行。
+outing.hint.exit	길을 막은 것은 너무 커서 챙긴 도구로는 안 돼요.	What blocks this path is too big for the tool you packed.	道をふさぐものは大きすぎて、用意した道具では無理です。	堵路的东西太大，带来的工具不管用。
+islet.need	물 건너에 작은 섬이 있어요. 판자 다리를 놓으면 걸어서 갈 수 있어요.	There is a little island across the water. A plank bridge would let you walk there.	水の向こうに小さな島があります。板の橋をかければ歩いて行けます。	水对面有座小岛。架上木板桥就能走过去。
+islet.prompt.look	작은 섬 바라보기	Look at the island	小さな島をながめる	眺望小岛
+islet.prompt.box	상자 열기	Open the box	箱を開ける	打开箱子
+islet.box	물에 떠내려온 상자예요. 멜이 들어 있었어요!	A box that drifted here. There was Mel inside!	流れ着いた箱です。メルが入っていました！	漂来的箱子，里面有梅尔！
+outing.lunch.back	도시락 냄새에 {0} 돌아왔어요!\n흔들리는 곳에서 다시 불러 봐요.	{0} smelled the lunchbox and came back!\nCall again where it rustles.	お弁当のにおいで{0}戻ってきました！\nゆれている所でまた呼んでみましょう。	{0}闻到便当香味回来了！\n在晃动的地方再呼唤一次吧。
+outing.snack.gift	간식 선물	Snack gift	おやつ返し	点心回礼
+outing.snack.both	{0}, {1} +{2}	{0}, {1} +{2}	{0}、{1} +{2}	{0}，{1} +{2}
+help.name.outing	나들이 채비	Outing kit	おでかけの支度	外出准备
+tutorial.once.outing	목장 부품으로 나들이에 쓸 것을 만들 수 있어요!\n@Party 지도에서 만들어 챙기기\n지도 위쪽의 나들이 채비 칸을 눌러도 열려요. 두 가지까지 챙겨요.\n@- 안 쓰면 그대로 남아요\n다음 나들이에도 가져가요. 도로 빼면 부품이 모두 돌아와요.	You can turn ranch parts into things for outings!\n@Party Make and pack on the map\nYou can also click the Outing kit box at the top. Carry up to two kinds.\n@- Unused ones stay\nThey come along next time too. Take one out and all its parts return.	牧場の部品でおでかけに使うものを作れます！\n@Party 地図で作って用意する\n地図の上のおでかけの支度の欄を押しても開きます。二種類まで持てます。\n@- 使わなければそのまま残ります\n次のおでかけにも持っていきます。外すと部品がすべて戻ります。	可以用牧场零件制作外出用的东西！\n@Party 在地图上制作并带上\n点击地图上方的外出准备栏也能打开。最多带两种。\n@- 不用就一直留着\n下次外出也会带着。取出后零件会全部退还。
+tutorial.once.outing.p2	챙긴 것은 골라서 직접 써요.\n@Interact 그 자리 앞에서 쓰기\n늪 물가에 다리를 놓고, 높은 둥지와 바위를 혼자 살펴요. 라비가 달아난 자리에는 도시락을 놓아요.\n@- 간식은 결과 창에서\n친구인 라비를 또 길들이면 간식 칸을 눌러 나눠 줄 수 있어요.	You choose when to use what you packed.\n@Interact Use it at its spot\nBridge the swamp water, check high nests and boulders alone, or set a lunchbox where a Labi ran off.\n@- Snacks in the result window\nWhen you tame a kind you already know, click the snack box to share.	用意したものは自分で選んで使います。\n@Interact その場所の前で使う\n沼の岸に橋をかけ、高い巣や岩をひとりで調べます。ラビが逃げた場所にはお弁当を置きます。\n@- おやつは結果の画面で\n友だちの種類をまた手なずけたら、おやつの欄を押して分けられます。	带上的东西由你决定何时使用。\n@Interact 在对应的地方使用\n在沼泽岸边架桥，独自查看高处鸟巢和岩石。拉比逃走的地方可以放下便当。\n@- 点心在结果窗口使用\n再次驯服已是朋友的种类时，点击点心格就能分享。
