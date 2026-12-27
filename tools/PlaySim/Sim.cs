@@ -197,7 +197,7 @@ sealed class Sim
         if (rng.NextDouble() < p.ClaimDone) ClaimMilestones();
         Build();
         CraftSongs();
-        if (morning) InviteLabi();
+        if (morning) { InviteLabi(); PackOuting(); }
         if (morning && rng.NextDouble() < p.SongDone) SingTodaySong();
         if (!morning && rng.NextDouble() < p.SerenadeDone) Serenade();
         if (rng.NextDouble() < p.BreedDone) Breed();
@@ -679,11 +679,29 @@ sealed class Sim
         foreach (var cid in ctx.CompanionSpecies) { party.Species.Add(cid); party.Abilities.Add(MonsterCatalog.Get(cid).Ability); }
         for (int g = 0; g < zone.Gates.Length; g++)
         {
-            if (!GateRules.CanOpen(zone.Gates[g].Kind, party) || rng.NextDouble() >= p.EventDone) continue;
+            bool byTool = !GateRules.CanOpen(zone.Gates[g].Kind, party);
+            if (byTool && (!Report.UseOuting || !OutingRules.CanOpen(Save, zone.Gates[g].Kind)) || rng.NextDouble() >= p.EventDone) continue;
+            if (byTool)
+            {
+                if (GateRules.OpenedToday(Save, h, zone.GateOffset + g)) continue;
+                var tool = OutingRules.ToolFor(zone.Gates[g].Kind).Value;
+                OutingRules.Use(Save, tool);
+                OutingUses[(int)tool]++;
+            }
             int[] mats = Save.Materials.ToArray();
             var got = GateRules.Open(Save, h, zone.GateOffset + g, zone.Gates[g].Kind, new R(rng));
             if (got == null) continue;
             Count("막힌 자리", got.Coins);
+            TrackMaterialDelta(mats);
+        }
+        // 늪 작은 섬(진짜 규칙): 챙긴 판자로 다리를 놓고 건너가 이끼·갈대·상자를 직접 줍는다.
+        if (Report.UseOuting && IsletRules.For(h, z) != null && OutingRules.Ready(Save, OutingItem.Bridge) && rng.NextDouble() < p.EventDone && IsletRules.Lay(Save, z))
+        {
+            OutingUses[(int)OutingItem.Bridge]++;
+            int[] mats = Save.Materials.ToArray();
+            ZoneGatherRules.Gather(Save, h, z, IsletRules.MossNode, TerrainNode.Moss);
+            ZoneGatherRules.Gather(Save, h, z, IsletRules.ReedNode, TerrainNode.Reed);
+            Count("작은 섬 상자", IsletRules.OpenBox(Save, z, new R(rng)));
             TrackMaterialDelta(mats);
         }
         // 테이밍.
@@ -714,7 +732,7 @@ sealed class Sim
         if (!Save.OwnedInstruments.Contains(spec.LikedInstrument)) { today.NoInstrument++; return; }
         if (!TameLevelRules.CanTame(spec.Grade, Level)) { today.TooHard++; return; }
         if (guest != null) GuestMeets++;
-        if (!CallOver(spec)) { Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id)); return; }
+        if (!CallOver(spec) && !(LunchBack() && CallOver(spec))) { Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id)); return; }
         today.Attempts++;
         today.Minutes += MinTame;
         MeetingRules.Met(Save);
@@ -724,6 +742,7 @@ sealed class Sim
         today.Minutes += tried.Seconds / 60;
         int g = Math.Min(6, spec.Grade);
         TameTries[g]++;
+        if (!tried.Ok && LunchBack() && CallOver(spec)) tried = Skill.Tame(p, spec, Save, new R(rng), rng);
         if (!tried.Ok) { Save.DayFled.Add(EncounterRules.FledKey(h, spec.Id)); return; }
         TameWins[g]++;
         if (guest != null)
@@ -732,6 +751,31 @@ sealed class Sim
             WelcomeRules.Befriended(Save, guest);
         }
         Tamed(spec, false, h, CalmGrade.Bonus(tried.Rank));
+    }
+
+    // ---------------- 나들이 채비 ----------------
+
+    /// <summary>쓴 횟수(OutingItem 순서).</summary>
+    public readonly int[] OutingUses = new int[5];
+
+    const int FoodForGuests = 8;
+
+    bool LunchBack()
+    {
+        if (!Report.UseOuting || !OutingRules.Use(Save, OutingItem.Lunch)) return false;
+        OutingUses[(int)OutingItem.Lunch]++;
+        return true;
+    }
+
+    /// <summary>가지마다 둘씩 채워 둔다. 성향마다 고르는 순서가 다르다. 라비 아침 먹이와 초대할 먹이는 남긴다.</summary>
+    void PackOuting()
+    {
+        if (!Report.UseOuting || !OutingRules.Available(Save) || rng.NextDouble() >= p.InviteDone) return;
+        var order = p.Route == Route.Deep ? new[] { OutingItem.Ladder, OutingItem.Bridge, OutingItem.Snack } : p.Route == Route.Casual ? new[] { OutingItem.Lunch, OutingItem.Snack } : new[] { OutingItem.Snack, OutingItem.Ladder, OutingItem.Lunch };
+        foreach (var i in order)
+            while (OutingRules.Count(Save, i) < 2 && !OutingRules.LeavesWorkersHungry(Save, i)
+                && (OutingRules.CostOf(i).Kind != RanchPart.LabiFood || RanchWorkRules.PartCount(Save, RanchPart.LabiFood) - OutingRules.CostOf(i).Amount >= FoodForGuests)
+                && OutingRules.Make(Save, i)) { }
     }
 
     // ---------------- 마중 자리 ----------------
@@ -887,7 +931,17 @@ sealed class Sim
         cfg.RanchWork?.OnTame(Save);
         TameLog.Add((Save.Day, spec.Id));
         TameCount[spec.Id] = TameCount.TryGetValue(spec.Id, out var c) ? c + 1 : 1;
-        if (!first) today.RepeatTames++;
+        if (!first)
+        {
+            today.RepeatTames++;
+            RanchProduce gift;
+            int[] mats = Save.Materials.ToArray();
+            if (!fierce && Report.UseOuting && OutingRules.ShareSnack(Save, spec, out gift))
+            {
+                OutingUses[(int)OutingItem.Snack]++;
+                TrackMaterialDelta(mats);
+            }
+        }
         else
         {
             Save.DexFor(spec.Id).Caught = true;

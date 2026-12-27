@@ -109,6 +109,12 @@ namespace BrambleSong
             return true;
         }
 
+        /// <summary>놀라 달아난 초대 손님이 도시락 냄새에 돌아왔다.</summary>
+        private void GuestReturned(BushSpot b)
+        {
+            if (Welcome != null && b.IsGuest) WelcomeNow = WelcomeState.Here;
+        }
+
         /// <summary>루미일 확률: 솜실과 조율 결정을 더 놓은 자리의 라비면 높다.</summary>
         private double VariantChance()
         {

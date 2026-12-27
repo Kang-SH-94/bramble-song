@@ -28,8 +28,10 @@ namespace BrambleSong
                 // 구역: 길·물·숲 그늘을 칠한 땅 그림 한 장(HabitatTerrain).
                 if (habitat.Map != null) HabitatTerrain.Create(root, habitat);
             }
+            var islet = IsletRules.For(habitat);
             foreach (var p in layout.Props)
             {
+                if (islet != null && (islet.OnBridge(p.At.X, p.At.Y) || islet.OnLand(p.At.X, p.At.Y))) continue; // 다리와 섬 위에 물풀이 서지 않게
                 // 구운 바닥에는 벽 칸의 숲·덤불(샘가·늪·동굴은 트인 땅을 막는 무더기까지)이 이미 있다: 나머지만 따로 놓는다.
                 if (baked && grove && !NewArtRules.DrawPropOverBakedGrove()) continue;
                 if (baked && !NewArtRules.DrawPropOverBakedHabitat(habitat.Id, habitat.Map.At(p.At.X, p.At.Y) == ZoneTerrain.Wall, p.Blocks)) continue;

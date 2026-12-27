@@ -50,6 +50,7 @@ namespace BrambleSong.Logic
         SongEnergy = 10, // 목장 "노래 기운" 막대(장면 오른쪽 위에, 연주에 차오르는 모습)
         TodaySong = 11,  // 지도 위쪽 "오늘의 노래" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
         Welcome = 13,    // 지도 안내 줄의 "마중 자리" 칸(장면 왼쪽 위에, 지도에서 바로 알아보게)
+        Outing = 14,     // 지도 안내 줄의 "나들이 채비" 칸(장면 왼쪽 위에)
         FogMarks = 12,   // 보스전 안개 장막: 부름 방울의 키가 보였다가 칠 때 "?"로 가려지는 모습
     }
 
@@ -210,6 +211,17 @@ namespace BrambleSong.Logic
                 L("welcome.mat", 0, 0.48f, 4, 0f, false, null, false),
                 L("welcome.set.card", 0, 0.48f, 4, 0f, false, null, false),
                 L("fx.heart.loop", 2, 0.72f, 42, 3f, false, null, true));
+            // 나들이 채비: 지도 칸과 챙겨 나선 목동 / 늪에 놓은 판자 다리를 건너 상자로 가는 목동(다리와 섬은 배경 그림에 있다)
+            AddWithWidget(map, "tutorial.once.outing", "habitat.glade.ground", TutorialArtWidget.Outing, 0f, 0,
+                L("habitat.glade.tree", 0, 0.95f, 30, 0f, false, null, false),
+                L("outing.ladder", 0, 0.80f, 4, 0f, false, null, false),
+                L("outing.echostone", 0, 0.62f, 4, 0f, false, null, false),
+                L("player.act.flute", 2, 0.34f, 4, 3f, false, "s", false));
+            Add(map, "tutorial.once.outing.p2", "habitat.swamp.ground",
+                L("outing.islet.box", 0, 0.78f, 34, 0f, false, null, false),
+                L("player.walk", 4, 0.42f, 24, 6f, false, "s", false),
+                L("outing.islet.reed", 0, 0.85f, 16, 0f, false, null, false),
+                L("outing.islet.post", 0, 0.29f, 14, 0f, false, null, false));
             Add(map, "tutorial.once.hidden", "habitat.glade.ground",
                 L("habitat.glade.tree", 0, 0.95f, 42, 0f, false, null, false),
                 L("habitat.glade.grass", 0, 0.08f, 42, 0f, false, null, false),

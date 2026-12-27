@@ -103,11 +103,18 @@ namespace BrambleSong
                 return lines;
             }
             helper = HelperFor(g.Spot.Kind, ctrl.Companions);
+            string who = helper != null ? HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가") : ""; // 한국어 조사(이/가)를 이름에 붙인다
+            return OpenBy(g, ctrl, save, random, Hud.Format("gate.opened." + g.Spot.Kind.ToString().ToLowerInvariant(), "{0} 열었어요!", who));
+        }
+
+        /// <summary>막힌 자리를 열고 얻은 것을 준다. opened = 누가 무엇으로 열었는지 첫 줄(동료, 또는 챙겨 온 도구).</summary>
+        public List<string> OpenBy(Gate g, HabitatController ctrl, SaveData save, IRandom random, string opened)
+        {
+            var lines = new List<string>();
             var r = GateRules.Open(save, ctrl.Habitat.Id, g.SaveIndex, g.Spot.Kind, random);
             g.Opened = true;
             if (r == null) return lines;
-            string who = helper != null ? HintText.J(HintText.MonsterName(helper.Spec.Id), "이", "가") : ""; // 한국어 조사(이/가)를 이름에 붙인다
-            lines.Add(Hud.Format("gate.opened." + g.Spot.Kind.ToString().ToLowerInvariant(), "{0} 열었어요!", who));
+            lines.Add(opened);
             if (r.EggSpecies != null)
                 lines.Add(DayFlow.CanHatch(save)
                     ? Hud.Format("gate.egg", "{0}의 알을 찾았어요! 오늘 밤 목장에서 깨요.", HintText.MonsterName(r.EggSpecies))

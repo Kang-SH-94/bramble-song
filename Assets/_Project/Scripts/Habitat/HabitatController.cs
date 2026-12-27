@@ -31,6 +31,10 @@ namespace BrambleSong
         public bool Done;
         /// <summary>부르다가 놀라게(지루하게) 한 횟수. 자리를 떠났다 와도 이어서 센다.</summary>
         public int CallStartles;
+        /// <summary>도시락으로 한 번 돌아온 라비(OutingRules). 다음에 놀라면 정말 달아난다.</summary>
+        public bool LunchUsed;
+        /// <summary>라비가 달아났고, 챙긴 도시락을 놓으면 돌아오는 덤불.</summary>
+        public bool LunchWaiting;
         /// <summary>마중 자리로 초대한 라비가 숨은 덤불.</summary>
         public bool IsGuest;
         /// <summary>흔적 길 끝 덤불(금빛 변종이 숨어든 곳). 흔적을 끝까지 따라가면 켜진다.</summary>
@@ -113,6 +117,11 @@ namespace BrambleSong
         public bool RanchSwapDuplicate;
         /// <summary>바꿀지 고르기를 마쳤다.</summary>
         public bool RanchSwapDecided;
+        /// <summary>결과 창에서 간식을 나눠 줄 수 있는지(이미 친구인 종을 또 길들였을 때). 주면 꺼지고 HasGift가 켜진다.</summary>
+        public bool CanSnack;
+        /// <summary>간식을 나눠 먹고 받은 선물(OutingRules.ShareSnack). 결과 창에 카드 하나를 더한다.</summary>
+        public bool HasGift;
+        public RanchProduce Gift;
     }
 
     /// <summary>서식지 한 번 다녀온 결과. 지도로 돌아가면 한 번 보여 준다.</summary>
@@ -316,7 +325,10 @@ namespace BrambleSong
             // 덤불·막힌 자리·재료 자리·노래 자리가 다시 생긴다(사용자 결정). 자리 그림을 만들기(Gates·Extras·덤불) 전에 지운다.
             if (Habitat.Map != null)
             {
+                // 제자리에서 시간만 보냈으면 놓아 둔 다리는 남긴다(섬에 서 있다가 돌아갈 길이 사라지지 않게).
+                bool keepBridge = stayAt.HasValue && IsletRules.For(Habitat) != null && IsletRules.Laid(save, Habitat.Zone);
                 ZoneMemoryRules.ResetZoneGathered(save, habitatId, Habitat.Zone);
+                if (keepBridge) IsletRules.MarkLaid(save, Habitat.Zone);
                 ZoneMemoryRules.MarkVisited(save, habitatId, Habitat.Zone);
                 zoneMemory = ZoneMemoryRules.Find(save, habitatId, Habitat.Zone, true);
             }
@@ -371,6 +383,7 @@ namespace BrambleSong
             Gates = HabitatGates.Create(transform, Habitat, save);
             Exits = HabitatExits.Create(transform, Habitat);
             Extras = HabitatZoneExtras.Create(transform, Habitat, save);
+            islet = HabitatIslet.Create(transform, Habitat, layout, save, Extras);
             BuildBushes();
             var startCell = ZoneRules.ArrivalCell(Habitat, arrival);
             // 돌아온 길(Back)은 위쪽 출구 두 칸 아래 칸 가운데에 선다. 예전엔 +1.5라 잠긴 위 길의 바위 줄(출구 한 칸 아래)과 겹쳐
@@ -408,6 +421,7 @@ namespace BrambleSong
             var gateCells = new List<GridPoint>();
             foreach (var g in Habitat.Gates) gateCells.Add(g.At);
             AvoidWelcome(gateCells);
+            AvoidIslet(gateCells);
             // 별빛 숲에는 흔적 길·우연한 사건이 없다(별똥별로 들어온 특별한 밤 자체가 사건).
             var trailPlan = InStarGrove ? null
                 : TrailBossRules.Waiting(save, habitatId) ? TrailRules.PlanWaiting(Habitat, layout, ctx, Plan, gateCells) // 못 이기고 떠난 첫 우두머리는 다음에 와도 기다린다
@@ -726,6 +740,12 @@ namespace BrambleSong
                 case HabitatPhase.BossConcert: UpdateBossConcert(); break;
                 case HabitatPhase.StormConcert: break; // 공연 판(BandConcert)이 스스로 돌고, 끝나면 StormEncounter가 알린다
                 case HabitatPhase.Result:
+                    if (Result != null && Result.CanSnack && TameResultWindow.Done && PlayInput.NotePressed == TameResultWindow.SnackNote)
+                    {
+                        // 간식은 창을 닫지 않는다: 선물 카드로 바뀐 것을 보고 나서 동료·계속을 고른다.
+                        ShareSnack(Result);
+                        break;
+                    }
                     if (AskingRanchSwap)
                     {
                         // 목장이 가득 차 바꿀지 묻는 중: 1(또는 E) 바꾸기, 2 숲으로 돌려보내기. 고르면 바로 닫는다.
@@ -978,6 +998,17 @@ namespace BrambleSong
                 GatherNode(node);
                 return;
             }
+            if (IsletHere(Player.transform.position))
+            {
+                UseIslet(Player.transform.position);
+                return;
+            }
+            var lunch = LunchHere(Player.transform.position);
+            if (lunch != null)
+            {
+                PlaceLunch(lunch);
+                return;
+            }
             var gate = Gates.Nearest(Player.transform.position);
             if (gate != null)
             {
@@ -1097,7 +1128,7 @@ namespace BrambleSong
         // ---------- 구역 재료 자리·노래 자리 ----------
 
         // 안내 글 키를 미리 만들어 둔다(매 프레임 문자열 합치기를 하지 않게). TerrainNode 순서와 같다.
-        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt" };
+        private static readonly string[] NodePromptKeys = { "node.pebbles.prompt", "node.sap.prompt", "node.crystal.prompt", "node.moss.prompt", "node.reed.prompt" };
 
         private void GatherNode(HabitatZoneExtras.Node node)
         {
@@ -1577,9 +1608,10 @@ namespace BrambleSong
             var party = HabitatGates.Party(Companions);
             if (!GateRules.CanOpen(gate.Spot.Kind, party))
             {
+                if (OpenWithTool(gate)) return; // 동료가 없으면 챙겨 온 도구로(동료가 있으면 부품을 쓰지 않는다)
                 // 못 연다: 무엇이 필요한지만 알려 준다(눌렀을 때 결과가 보이게, 작업 규칙 10번).
                 AudioService.PlaySfx(SoundKeys.BushRustle, 0.6f, 0.05f);
-                NotifyAt(HabitatGates.NeedText(gate.Spot.Kind) + BoulderBest(gate.Spot.Kind), GatePoint(gate), NoticeTone.Warn);
+                NotifyAt(HabitatGates.NeedText(gate.Spot.Kind) + BoulderBest(gate.Spot.Kind) + ToolHint(gate.Spot.Kind), GatePoint(gate), NoticeTone.Warn);
                 return;
             }
             RaiseInstrument();
@@ -1824,9 +1856,11 @@ namespace BrambleSong
                 return Prompt(HabitatPrompt.Stone, Events.StonePrompt());
             var node = Extras != null ? Extras.NearNode(p) : null;
             if (node != null) return Prompt(HabitatPrompt.Node, Hud.Text(NodePromptKeys[(int)node.Kind], "줍기"));
+            if (IsletHere(p)) return Prompt(HabitatPrompt.Islet, IsletPrompt(p));
+            if (LunchHere(p) != null) return Prompt(HabitatPrompt.Lunch, Hud.Text(OutingRules.UseKey(OutingItem.Lunch), "라비 도시락 놓기"));
             var gate = Gates != null ? Gates.Nearest(p) : null;
             if (gate != null)
-                return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : HabitatGates.Prompt(gate));
+                return Prompt(HabitatPrompt.Gate, GateRules.CanOpen(gate.Spot.Kind, HabitatGates.Party(Companions)) ? Hud.Text("gate.prompt.duet", "동료와 합주하기") : ToolPrompt(gate.Spot.Kind) ?? HabitatGates.Prompt(gate));
             var reach = NearestReachBush();
             if (reach != null)
                 return Prompt(HabitatPrompt.Bush, reach.TargetId != null && !reach.Done
@@ -2081,7 +2115,9 @@ namespace BrambleSong
             ExploreAlert = 0;
             AudioService.PlaySfx(SoundKeys.MonsterFlee);
             Say(message);
-            if (GuestStartled(b)) Warn(WelcomeText.State(save, Welcome, WelcomeNow));
+            bool guest = GuestStartled(b);
+            if (OfferLunch(b)) return; // "오늘은 다시 안 나와요" 대신 덤불 위에 도시락 안내가 뜬다(HabitatScreen.DrawLunchLabels)
+            if (guest) Warn(WelcomeText.State(save, Welcome, WelcomeNow));
             else Say(Hud.Text("habitat.fled_hint", "오늘 이 서식지에서는 다시 안 나와요. 다른 서식지나 내일을 노려 보세요."));
         }
 
@@ -3139,6 +3175,7 @@ namespace BrambleSong
             summary.Coins += res.Reward;
             var dex = save.DexFor(spec.Id);
             res.IsNew = !dex.Caught; // 도감에 적기 전에 본다: 처음 만난 종이면 결과 창에 "NEW"
+            res.CanSnack = !res.IsNew && !fierce && OutingRules.CanShareSnack(save);
             if (!res.RanchFull)
             {
                 summary.Caught.Add(variant ? Hud.Format("result.lumi_name", "{0}(루미)", HintText.MonsterName(spec.Id)) : HintText.MonsterName(spec.Id)); // 루미(색 다른 변종)는 이름 뒤에 표시(★는 등급 별과 헷갈려 뺐다)
@@ -3755,7 +3792,7 @@ namespace BrambleSong
             if (e.Locked && !GateRules.CanOpen(e.LockKind, HabitatGates.Party(Companions)))
             {
                 // 두 줄을 한 말풍선에(같은 자리 말풍선은 바꿔 쓰니 따로 띄우면 앞 줄이 지워진다).
-                WarnHere(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind) + BoulderBest(e.LockKind));
+                WarnHere(Hud.Text("zone.locked", "길이 막혀 있어요.") + "\n" + HabitatGates.NeedText(e.LockKind) + BoulderBest(e.LockKind) + ExitToolNote(e.LockKind));
                 return;
             }
             if (!HabitatUnlockRules.IsOpen(save, e.ToHabitat))

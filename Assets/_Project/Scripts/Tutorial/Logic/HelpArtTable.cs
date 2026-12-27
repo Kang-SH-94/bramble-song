@@ -58,6 +58,7 @@ namespace BrambleSong.Logic
             {
                 case "habitat.glade.ground": return Folder + (NeedsWide(scene) ? "flower" : "glade");
                 case "habitat.spring.ground": return Folder + "spring";
+                case "habitat.swamp.ground": return Folder + "swamp"; // 섬과 놓인 다리까지 그려져 있다(art-authoring/outing-prep/helpcard.py)
                 case "habitat.cave.ground": return Folder + "cave";
                 case "village.ground": return Folder + "village";
                 default: return null;

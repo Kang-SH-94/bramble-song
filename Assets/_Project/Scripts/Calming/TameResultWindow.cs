@@ -23,7 +23,7 @@ namespace BrambleSong
             public int Target, Shown;
             public string ShownText;
             public Color Color;
-            public bool Exp;
+            public bool Exp, Snack;
         }
 
         private struct Row
@@ -79,6 +79,12 @@ namespace BrambleSong
         public static bool Done { get { return res == null || Now >= TameResultRules.DoneAt(cards.Count); } }
 
         public static void Skip() { skipped = true; }
+
+        /// <summary>간식 나눠 주기 키(가락 키 가운데 몇 번째). 1·2번은 동료로·마을로가 쓴다.</summary>
+        public const int SnackNote = 2;
+
+        /// <summary>창이 떠 있는 동안 받은 것이 바뀌었다(간식 선물): 카드만 다시 만든다. 처음부터 다시 나타나지 않는다.</summary>
+        public static void Refresh() { if (res != null) Build(res); }
 
         private static void Open(TamingResult r)
         {
@@ -148,6 +154,20 @@ namespace BrambleSong
             });
             if (r.Fierce)
                 cards.Add(new Card { Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(CraftMaterial.Fang)), Label = HintText.MaterialName(CraftMaterial.Fang), Prefix = "+", Target = BuildingRules.FangsFromFierce, Shown = -1, Color = UiSkin.Text });
+            if (r.CanSnack)
+                cards.Add(new Card
+                {
+                    Snack = true, Label = Hud.Text("outing.snack.use", "간식 나눠주기"), Sub = OutingText.Left(OutingItem.Snack),
+                    ShownText = GameInput.KeyLabel(GameInput.Play[SnackNote]), Color = UiSkin.KeyText,
+                });
+            if (r.HasGift)
+                cards.Add(new Card
+                {
+                    Icon = SpriteRegistry.Get(VillageRules.MaterialHudIconKey(r.Gift.Main)), Label = Hud.Text("outing.snack.gift", "간식 선물") + "\n" + (r.Gift.ExtraAmount > 0
+                        ? Hud.Format("outing.snack.both", "{0}, {1} +{2}", HintText.MaterialName(r.Gift.Main), HintText.MaterialName(r.Gift.Extra), r.Gift.ExtraAmount)
+                        : HintText.MaterialName(r.Gift.Main)), // 카드에 덧붙임 줄 자리가 없어 덤 재료까지 이름 줄에 적는다
+                    Prefix = "+", Target = r.Gift.MainAmount, Shown = -1, Color = UiSkin.Good,
+                });
             if (!r.RanchFull)
             {
                 // 목장은 멜 대신 종류별 재료를 낸다(RanchProduceRules): 첫 재료 아이콘과 하루 개수, 덤 재료는 아랫줄에.
@@ -417,6 +437,11 @@ namespace BrambleSong
                 }
                 UiSkin.Frame(full, s, UiSkin.NoteFill);
                 var c = cards[i];
+                if (c.Snack)
+                {
+                    DrawSnackOffer(full, c, s);
+                    continue;
+                }
                 int shown = VisitResultRules.CountValue(c.Target, t, at - VisitResultRules.PopSeconds + TameResultRules.PopSeconds);
                 if (shown != c.Shown) { c.Shown = shown; c.ShownText = c.Prefix + shown + c.Suffix; cards[i] = c; }
                 // 글 칸은 나무 테(5칸) 안쪽으로: 예전엔 4칸만 비켜 "목장에 두면 하루"가 테에 걸려 잘려 보였다(12-17 지적).
@@ -451,6 +476,25 @@ namespace BrambleSong
                 double since = t - (at + TameResultRules.PopSeconds);
                 if (since < 0.6) ResultFx.Sparkle(full.xMax - 10 * s, full.y + 10 * s, s, t, 0f, (float)(1 - since / 0.6));
             }
+        }
+
+        /// <summary>간식 나눠 주기 칸: 받은 것이 아니라 누를 수 있는 단추라 금빛 바탕에 키를 보인다. 칸 어디를 눌러도 된다.</summary>
+        private static void DrawSnackOffer(Rect full, Card c, float s)
+        {
+            bool hover = Done && Hud.ClickArea(full, ClickAction.Note0 + SnackNote);
+            // 옆의 받은 것 종이와 한눈에 갈리게 고른 칸과 같은 금빛 종이를 쓴다
+            if (!UiParts.Draw(UiPart.NoteOn, full, s, 0.6f)) UiSkin.Frame(full, s, UiSkin.AccentFill);
+            PictureCache.DrawFit(new Rect(full.center.x - 15 * s, full.y + 6 * s, 30 * s, 30 * s), PictureCache.Get(OutingRules.PicturePath(OutingItem.Snack)), Color.white);
+            // 남은 수는 글에 섞지 않고 그림 옆 숫자로 둔다("나눠 주기 간식 2개"가 이상하다는 지적)
+            UiSkin.Label(new Rect(full.center.x + 14 * s, full.y + 18 * s, full.xMax - full.center.x - 18 * s, 18 * s), c.Sub, Hud.Style(11, TextAnchor.MiddleLeft), UiSkin.KeyText);
+            var ks = Hud.Style(11, TextAnchor.MiddleCenter);
+            float kw = Mathf.Max(20 * s, Hud.TextWidth(c.ShownText, ks) + 8 * s);
+            var kr = new Rect(Mathf.Round(full.center.x - kw / 2), full.y + 36 * s, kw, 18 * s);
+            UiSkin.KeyFaceRect(kr, s, hover);
+            UiSkin.Label(new Rect(kr.x, kr.y - s, kr.width, kr.height), c.ShownText, ks, UiSkin.KeyText);
+            var ls = Hud.Style(11, TextAnchor.UpperCenter);
+            float w = full.width - 2 * TameResultRules.CardTextInset * s;
+            UiSkin.Label(new Rect(full.x + TameResultRules.CardTextInset * s, full.y + 56 * s, w, Hud.TextHeight(c.Label, ls, w)), c.Label, ls, UiSkin.KeyText);
         }
 
         private static Color RankColor(CalmRank r)
