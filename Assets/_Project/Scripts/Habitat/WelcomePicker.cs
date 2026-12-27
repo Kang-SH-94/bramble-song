@@ -16,7 +16,7 @@ namespace BrambleSong
     public sealed class WelcomePicker
     {
         private static readonly Color Shade = new Color(0.03f, 0.05f, 0.04f, 0.62f);
-        private static readonly Color Unmet = new Color(0.16f, 0.14f, 0.12f, 0.92f);   // 흔적만 읽은 라비는 그림자로
+        private static readonly Color Unmet = new Color(0f, 0f, 0f, 0.85f);          // 흔적만 읽은 라비는 도감과 같은 그림자로
         private static readonly Color Asleep = new Color(1f, 1f, 1f, 0.45f);          // 지금은 초대할 수 없는 라비
 
         private readonly struct CostText
@@ -111,11 +111,11 @@ namespace BrambleSong
             slotsText = Hud.Format("welcome.pick.slots", "자리 {0}/{1}", WelcomeRules.List(save).Count, WelcomeRules.Slots(save));
             pageText = Hud.Format("welcome.pick.page", "{0}/{1}쪽", Page + 1, Pages);
             names.Clear();
-            foreach (var o in options) names.Add(HintText.MonsterName(o.Spec.Id));
+            foreach (var o in options) names.Add(WelcomeRules.IsKnown(save, o.Spec.Id) ? HintText.MonsterName(o.Spec.Id) : "???");
             costs.Clear();
             var c = Current;
             if (c == null) return;
-            met = c.Caught || ZoneMemoryRules.HasMet(save, c.Habitat, c.Zone, c.Spec.Id);
+            met = WelcomeRules.IsKnown(save, c.Spec.Id);
             whereText = HintText.HabitatName(c.Habitat) + " " + Hud.Text(ZoneRules.NameKey(c.Habitat, c.Zone), "");
             whenText = c.Spec.Times.Length == 0 ? Hud.Text("welcome.pick.anytime", "아무 때나 와 있어요") : Hud.Format("welcome.pick.when", "{0}에 와요", HintText.Times(c.Spec.Times));
             bool placed = c.Block == WelcomeBlock.Placed;
@@ -219,7 +219,7 @@ namespace BrambleSong
             var o = options[i];
             GladeGui.Paper(r, i == index);
             if (Event.current.type != EventType.Repaint) return;
-            bool known = o.Caught || ZoneMemoryRules.HasMet(save, o.Habitat, o.Zone, o.Spec.Id);
+            bool known = WelcomeRules.IsKnown(save, o.Spec.Id);
             bool can = o.Block == WelcomeBlock.None || o.Block == WelcomeBlock.Placed || o.Block == WelcomeBlock.NeedsParts;
             DrawFace(new UiRect(r.X + 21, r.Y + 8, 60, 60), o.Spec.Id, known, can);
             GladeGui.Fit(new UiRect(r.X + 5, r.Y + 73, r.W - 10, 18), names[i], can ? UiSkin.Text : UiSkin.Dim);

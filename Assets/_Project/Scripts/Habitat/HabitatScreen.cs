@@ -564,7 +564,7 @@ namespace BrambleSong
             {
                 welcomeLabelState = ctrl.WelcomeNow;
                 welcomeLabelLang = lang;
-                welcomeLabel = WelcomeText.State(w, ctrl.WelcomeNow);
+                welcomeLabel = WelcomeText.State(root.Save, w, ctrl.WelcomeNow);
             }
             // 들어서며 띄운 알림에 같은 글이 아직 떠 있으면 쉰다(같은 말풍선 두 개가 겹쳐 뜬다).
             for (int i = 0; i < ctrl.Notices.Count; i++)

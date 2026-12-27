@@ -57,6 +57,9 @@ namespace BrambleSong.Tests
             var o = Find(s, "mouse");
             Assert.IsNotNull(o);
             Assert.AreEqual(1, o.Zone);
+            Assert.IsFalse(WelcomeRules.IsKnown(s, "mouse"), "흔적만 읽은 라비는 그림자와 ???로 가린다");
+            ZoneMemoryRules.RecordMet(s, HabitatId.Spring, 0, "mouse");
+            Assert.IsTrue(WelcomeRules.IsKnown(s, "mouse"), "다른 지역에서 만났어도 아는 라비다");
         }
 
         [Test]

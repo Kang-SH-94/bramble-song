@@ -175,6 +175,18 @@ namespace BrambleSong.Logic
             return found;
         }
 
+        /// <summary>
+        /// 모습과 이름을 보여 줘도 되는 라비인지: 친구가 됐거나 어디서든 만났다. 흔적만 읽은 라비는 그림자와 "???"로 가린다
+        /// (만나기 전에 누구인지 다 보이면 만나는 재미가 없다, 사용자 12-27).
+        /// </summary>
+        public static bool IsKnown(SaveData save, string speciesId)
+        {
+            if (IsCaught(save, speciesId)) return true;
+            if (save.ZoneMemories == null) return false;
+            foreach (var m in save.ZoneMemories) if (m != null && m.Met != null && m.Met.Contains(speciesId)) return true;
+            return false;
+        }
+
         /// <summary>초대할 수 있는 라비 모두. 아직 친구가 아닌 라비, 쉬운 등급 차례.</summary>
         public static List<WelcomeOption> Options(SaveData save)
         {

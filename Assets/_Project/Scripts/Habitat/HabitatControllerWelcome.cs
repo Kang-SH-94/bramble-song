@@ -84,10 +84,10 @@ namespace BrambleSong
         private void TellWelcome()
         {
             if (Welcome == null) return;
-            string name = HintText.MonsterName(Welcome.SpeciesId);
+            string name = WelcomeText.Name(save, Welcome.SpeciesId);
             if (WelcomeNow != WelcomeState.Here)
             {
-                TrailNote(WelcomeText.State(Welcome, WelcomeNow));
+                TrailNote(WelcomeText.State(save, Welcome, WelcomeNow));
                 return;
             }
             var b = GuestBush();
@@ -154,11 +154,17 @@ namespace BrambleSong
     /// <summary>마중 자리 상태 글. 서식지 이름표와 지도, 초대 창이 같은 말을 쓴다.</summary>
     public static class WelcomeText
     {
+        /// <summary>글에 넣을 이름. 흔적만 읽고 아직 못 만난 라비는 이름 대신 "라비"라고만 한다("초대한 라비가 와 있어요!").</summary>
+        public static string Name(SaveData save, string speciesId)
+        {
+            return WelcomeRules.IsKnown(save, speciesId) ? HintText.MonsterName(speciesId) : Hud.Text("welcome.unmet", "라비");
+        }
+
         /// <summary>와 있지 않은 까닭과 언제 오는지.</summary>
-        public static string State(WelcomeSpot w, WelcomeState state)
+        public static string State(SaveData save, WelcomeSpot w, WelcomeState state)
         {
             var spec = MonsterCatalog.Get(w.SpeciesId);
-            string name = HintText.J(HintText.MonsterName(w.SpeciesId), "이", "가");
+            string name = HintText.J(Name(save, w.SpeciesId), "이", "가");
             switch (state)
             {
                 case WelcomeState.Here: return Hud.Format("welcome.state.here", "{0} 와 있어요!", name);
