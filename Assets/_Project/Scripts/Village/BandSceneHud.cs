@@ -289,13 +289,20 @@ namespace BrambleSong.Village
 
         // ---------- 무대 ----------
 
-        private static readonly Color[][] BeamColors =
+        /// <summary>무대 조명 색(BandSceneRules.BeamHexOf 표를 색으로 바꾼 것). 처음 한 번만 만든다.</summary>
+        private static readonly Color[][] BeamColors = MakeBeamColors();
+
+        private static Color[][] MakeBeamColors()
         {
-            new Color[] { new Color32(190, 170, 255, 255), new Color32(255, 190, 170, 255), new Color32(255, 226, 170, 255) },
-            new Color[] { new Color32(150, 190, 255, 255), new Color32(255, 206, 150, 255), new Color32(200, 150, 255, 255) },
-            new Color[] { new Color32(120, 220, 230, 255), new Color32(190, 150, 255, 255), new Color32(255, 210, 140, 255) },
-            new Color[] { new Color32(255, 170, 190, 255), new Color32(255, 214, 150, 255), new Color32(214, 160, 255, 255) },
-        };
+            var all = new Color[System.Enum.GetValues(typeof(BandScene)).Length][];
+            for (int i = 0; i < all.Length; i++)
+            {
+                var hex = BandSceneRules.BeamHexOf((BandScene)i);
+                all[i] = new Color[hex.Length];
+                for (int k = 0; k < hex.Length; k++) all[i][k] = new Color32((byte)(hex[k] >> 16), (byte)(hex[k] >> 8), (byte)hex[k], 255);
+            }
+            return all;
+        }
 
         private void DrawStage(BandConcert c, Rect view, double now, float beat, float pulse, bool fx)
         {
@@ -434,7 +441,7 @@ namespace BrambleSong.Village
         private void DrawRoad(BandConcert c, double now, float beat, float pulse, bool fx, bool blind)
         {
             const float bottom = RhythmRoad.DesignHeight, start = RhythmRoad.TopY;
-            for (int side = 0; side < 2; side++) Piece(road.Road, side == 0, start, bottom, Color.white);
+            road.DrawRoad(cx, top, u, GameSettings.RoadClear);
             // 누름 빛은 판정선 바로 위만 짧게(길 전체를 칠하면 내려오는 노트를 가린다는 지적)
             int half = keys / 2;
             for (int lane = 0; lane < keys; lane++)

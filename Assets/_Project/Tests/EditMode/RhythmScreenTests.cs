@@ -165,6 +165,26 @@ namespace BrambleSong.Tests
         }
 
         [Test]
+        public void EverySceneHasPicturesAndLightColors()
+        {
+            // 무대를 더하고 조명 색 표를 빠뜨리면 공연 화면 전체가 안 그려진다
+            foreach (BandScene scene in Enum.GetValues(typeof(BandScene)))
+            {
+                Assert.AreEqual(3, BandSceneRules.BeamHexOf(scene).Length, scene + " 조명 색");
+                foreach (bool climax in new[] { false, true })
+                    Assert.IsTrue(File.Exists(Resource(BandSceneRules.FileOf(scene, climax))), scene + " 무대 그림");
+            }
+        }
+
+        [Test]
+        public void MerryAndCalmSongsHaveTheirOwnStages()
+        {
+            Assert.AreEqual(BandScene.FestivalSquare, BandSceneRules.SceneOf(BandSongId.Festival));
+            Assert.AreEqual(BandScene.MoonLake, BandSceneRules.SceneOf(BandSongId.MoonLullaby));
+            Assert.AreEqual(BandScene.StarHill, BandSceneRules.SceneOf(BandSongId.LouderStars));
+        }
+
+        [Test]
         public void EveryFrameHasItsPictures()
         {
             // 파일 이름은 RhythmSkin 표와 같다(엔진 코드라 여기서 직접 읽지 못한다).

@@ -6,7 +6,7 @@ using System;
 namespace BrambleSong.Logic
 {
     /// <summary>무대 그림. 파일 이름은 BandSceneRules.FileOf.</summary>
-    public enum BandScene { MorningVillage = 0, StarHill = 1, StormSky = 2, VelvetClub = 3 }
+    public enum BandScene { MorningVillage = 0, StarHill = 1, StormSky = 2, VelvetClub = 3, FestivalSquare = 4, MoonLake = 5 }
 
     /// <summary>맞혔을 때 날리는 조각의 모양 묶음.</summary>
     public enum SceneBits { Star = 0, Leaf = 1, Petal = 2 }
@@ -30,8 +30,13 @@ namespace BrambleSong.Logic
                 case BandSongId.HillMarch:
                 case BandSongId.ForestRun: return BandScene.MorningVillage;
             }
-            // 밤 언덕 무대는 등불과 별이 있어 신나는 곡과 조용한 밤 노래에 모두 어울리고, 낮 분위기의 즐거운 곡은 마을 무대가 어울린다.
-            return SongFinderRules.MoodOf(song) == SongMood.Merry ? BandScene.MorningVillage : BandScene.StarHill;
+            // 즐거운 곡은 깃발이 걸린 축제 광장, 잔잔한 곡은 달밤 호숫가, 나머지 신나는 곡은 등불과 별이 있는 밤 언덕.
+            switch (SongFinderRules.MoodOf(song))
+            {
+                case SongMood.Merry: return BandScene.FestivalSquare;
+                case SongMood.Calm: return BandScene.MoonLake;
+                default: return BandScene.StarHill;
+            }
         }
 
         /// <summary>그림 파일 이름(Resources/RhythmStage/). climax면 하모니 타임 그림.</summary>
@@ -41,14 +46,31 @@ namespace BrambleSong.Logic
             {
                 case BandScene.StarHill: return climax ? "RhythmStage/star_f" : "RhythmStage/star";
                 case BandScene.StormSky: return climax ? "RhythmStage/storm_f" : "RhythmStage/storm";
+                case BandScene.FestivalSquare: return climax ? "RhythmStage/festival_f" : "RhythmStage/festival";
+                case BandScene.MoonLake: return climax ? "RhythmStage/lake_f" : "RhythmStage/lake";
                 case BandScene.VelvetClub: return climax ? "RhythmStage/velvet_f" : "RhythmStage/velvet";
                 default: return climax ? "RhythmStage/morning_f" : "RhythmStage/morning";
             }
         }
 
+        /// <summary>무대 조명 색 세 가지(0xRRGGBB). 새 무대를 더하면 여기에도 꼭 넣는다(RhythmScreenTests가 지킴).</summary>
+        public static int[] BeamHexOf(BandScene scene)
+        {
+            switch (scene)
+            {
+                case BandScene.MorningVillage: return new[] { 0xBEAAFF, 0xFFBEAA, 0xFFE2AA };
+                case BandScene.StarHill: return new[] { 0x96BEFF, 0xFFCE96, 0xC896FF };
+                case BandScene.StormSky: return new[] { 0x78DCE6, 0xBE96FF, 0xFFD28C };
+                case BandScene.VelvetClub: return new[] { 0xFFAABE, 0xFFD696, 0xD6A0FF };
+                case BandScene.FestivalSquare: return new[] { 0xFFC896, 0xFFAAAA, 0xFFE6AA };
+                case BandScene.MoonLake: return new[] { 0x96E0DC, 0xDCE6FF, 0xFFE2A0 };
+                default: return new int[0];
+            }
+        }
+
         public static SceneBits BitsOf(BandScene scene)
         {
-            return scene == BandScene.StormSky ? SceneBits.Leaf : scene == BandScene.VelvetClub ? SceneBits.Petal : SceneBits.Star;
+            return scene == BandScene.StormSky ? SceneBits.Leaf : scene == BandScene.VelvetClub || scene == BandScene.FestivalSquare ? SceneBits.Petal : SceneBits.Star;
         }
     }
 
