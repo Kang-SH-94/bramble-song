@@ -1,4 +1,4 @@
-// 역할: 의상 세트(별빛 무대) 규칙 테스트 — 사기·갈아입기·색과 같이 못 입기, 옛 저장, 낱장 그림이 빠짐없는지.
+// 역할: 의상 세트(별빛 무대·벨벳 밤무대) 규칙 테스트 — 사기·갈아입기·색과 같이 못 입기, 옛 저장, 낱장 그림이 빠짐없는지.
 using System.Collections.Generic;
 using BrambleSong.Logic;
 using NUnit.Framework;
@@ -134,26 +134,34 @@ namespace BrambleSong.Tests
         }
 
         [Test]
-        public void EveryPlainShepherdFrameHasAStarFrame()
+        public void EveryPlainShepherdFrameHasAnOutfitFrame()
         {
-            var star = new HashSet<string>();
-            foreach (var e in OutfitStarAtlasTable.Entries)
+            CheckFrames(OutfitSet.StarStage, OutfitStarAtlasTable.Entries, OutfitStarAtlasTable.AtlasWidth, OutfitStarAtlasTable.AtlasHeight);
+            CheckFrames(OutfitSet.VelvetNight, OutfitVelvetAtlasTable.Entries, OutfitVelvetAtlasTable.AtlasWidth, OutfitVelvetAtlasTable.AtlasHeight);
+            for (int i = 1; i < OutfitSetRules.Count; i++) Assert.IsNotNull(NewArtRules.OutfitPrefix((OutfitSet)i), "의상 낱장 이름이 없다: " + i);
+        }
+
+        private static void CheckFrames(OutfitSet set, NewArtAtlasTable.Entry[] entries, int width, int height)
+        {
+            string prefix = NewArtRules.OutfitPrefix(set);
+            var frames = new HashSet<string>();
+            foreach (var e in entries)
             {
-                Assert.IsTrue(star.Add(e.Key), "같은 칸이 두 번: " + e.Key);
-                Assert.IsTrue(e.X >= 0 && e.Y >= 0 && e.X + e.W <= OutfitStarAtlasTable.AtlasWidth && e.Y + e.H <= OutfitStarAtlasTable.AtlasHeight, e.Key);
+                Assert.IsTrue(frames.Add(e.Key), "같은 칸이 두 번: " + e.Key);
+                Assert.IsTrue(e.X >= 0 && e.Y >= 0 && e.X + e.W <= width && e.Y + e.H <= height, e.Key);
             }
             int checkedFrames = 0;
             foreach (var e in NewArtAtlasTable.Entries)
             {
                 if (!e.Key.StartsWith(NewArtRules.MaleBase) && !e.Key.StartsWith(NewArtRules.FemaleBase)) continue;
-                Assert.IsTrue(star.Contains(NewArtRules.StarPrefix + e.Key), "별빛 무대 낱장이 없다: " + e.Key);
+                Assert.IsTrue(frames.Contains(prefix + e.Key), set + " 낱장이 없다: " + e.Key);
                 checkedFrames++;
             }
             Assert.Greater(checkedFrames, 20);
-            foreach (var key in star)
-                if (!key.StartsWith(NewArtRules.BlendShadowPrefix)) Assert.IsTrue(star.Contains(NewArtRules.BlendShadowPrefix + key.Replace(NewArtRules.LeftLightSuffix, "")), "발밑 그림자가 없다: " + key);
-            string left = NewArtRules.StarPrefix + "player.walk.1" + NewArtRules.LeftLightSuffix;
-            if (NewArtRules.ShepherdEnabled) Assert.AreEqual(left, NewArtRules.AtlasKey(left, star.Contains), "GroundBlend가 왼쪽 보기 그림을 찾을 수 있어야 한다");
+            foreach (var key in frames)
+                if (!key.StartsWith(NewArtRules.BlendShadowPrefix)) Assert.IsTrue(frames.Contains(NewArtRules.BlendShadowPrefix + key.Replace(NewArtRules.LeftLightSuffix, "")), "발밑 그림자가 없다: " + key);
+            string left = prefix + "player.walk.1" + NewArtRules.LeftLightSuffix;
+            if (NewArtRules.ShepherdEnabled) Assert.AreEqual(left, NewArtRules.AtlasKey(left, frames.Contains), "GroundBlend가 왼쪽 보기 그림을 찾을 수 있어야 한다");
         }
     }
 }

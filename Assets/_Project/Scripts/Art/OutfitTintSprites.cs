@@ -12,6 +12,7 @@ namespace BrambleSong.Art
     public static class OutfitTintSprites
     {
         private const string PortraitStarMale = "NewArt/wardrobe_star_m", PortraitStarFemale = "NewArt/wardrobe_star_f";
+        private const string PortraitVelvetMale = "NewArt/wardrobe_velvet_m", PortraitVelvetFemale = "NewArt/wardrobe_velvet_f";
         private const string PortraitMale = "NewArt/wardrobe_m", PortraitFemale = "NewArt/wardrobe_f";
         /// <summary>옷장 큰 모습 한 장에 나란히 든 칸 수(눈 뜬 모습, 감은 모습).</summary>
         public const int PortraitFrames = 2;
@@ -202,7 +203,7 @@ namespace BrambleSong.Art
             if (stamp == portraitStamp) return portrait;
             DropPortrait();
             portraitStamp = stamp; // 못 만들어도 매 프레임 다시 하지 않는다
-            var tex = NewArtSprites.LoadReadable(set == OutfitSet.StarStage ? (female ? PortraitStarFemale : PortraitStarMale) : female ? PortraitFemale : PortraitMale);
+            var tex = NewArtSprites.LoadReadable(PortraitPath(set, female));
             if (tex == null) return null;
             int w = tex.width, h = tex.height;
             var px = tex.GetPixels32();
@@ -223,6 +224,13 @@ namespace BrambleSong.Art
                 }
             portrait = NewTexture(w, h, px, FilterMode.Bilinear);
             return portrait;
+        }
+
+        private static string PortraitPath(OutfitSet set, bool female)
+        {
+            if (set == OutfitSet.StarStage) return female ? PortraitStarFemale : PortraitStarMale;
+            if (set == OutfitSet.VelvetNight) return female ? PortraitVelvetFemale : PortraitVelvetMale;
+            return female ? PortraitFemale : PortraitMale;
         }
 
         /// <summary>옷장 창을 닫을 때 큰 모습을 버린다(메모리).</summary>
