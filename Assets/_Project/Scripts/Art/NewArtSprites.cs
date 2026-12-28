@@ -28,6 +28,7 @@ namespace BrambleSong
         private const string IsletAtlasPath = "NewArt/islet_atlas"; // 늪 작은 섬과 판자 다리
         // "별빛 무대" 의상을 입은 목동 낱장(남녀 걷기, 왼쪽 보기 빛, 발밑 그림자).
         private const string StarAtlasPath = "NewArt/outfit_star_atlas";
+        private const string VelvetAtlasPath = "NewArt/outfit_velvet_atlas"; // "벨벳 밤무대"
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static Dictionary<string, Sprite> sprites;
@@ -39,9 +40,9 @@ namespace BrambleSong
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Dictionary<string, Sprite> resolved = new Dictionary<string, Sprite>();
 
-        // 평상복 낱장 → 별빛 무대 낱장
+        // 의상 번호마다: 평상복 낱장 → 그 의상의 낱장(처음 입거나 볼 때 만든다)
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
-        private static readonly Dictionary<Sprite, Sprite> starSprites = new Dictionary<Sprite, Sprite>();
+        private static readonly Dictionary<Sprite, Sprite>[] outfitSprites = new Dictionary<Sprite, Sprite>[OutfitSetRules.Count];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -51,7 +52,7 @@ namespace BrambleSong
             textures.Clear();
             hasKey = null;
             resolved.Clear();
-            starSprites.Clear();
+            System.Array.Clear(outfitSprites, 0, outfitSprites.Length);
         }
 
         /// <summary>새 그림이 있으면 그 Sprite, 아니면 null(옛 그림 표를 본다).</summary>
@@ -69,7 +70,7 @@ namespace BrambleSong
         {
             var s = Plain(key);
             if (s == null) return null;
-            return set == OutfitSet.StarStage ? InStar(s) : Art.OutfitTintSprites.Try(s, combo);
+            return set != OutfitSet.None ? InOutfit(s, set) : Art.OutfitTintSprites.Try(s, combo);
         }
 
         // 옷을 입히기 전 그림
@@ -88,17 +89,24 @@ namespace BrambleSong
         /// <summary>목동 낱장(그림자·작은 창·뼈대를 끈 걷기)을 입은 옷으로: 의상 세트면 그 옷의 같은 장, 아니면 옷장 색을 칠한 장.</summary>
         private static Sprite Dressed(Sprite plain)
         {
-            return Art.OutfitTintSprites.WornSet == OutfitSet.StarStage ? InStar(plain) : Art.OutfitTintSprites.Worn(plain);
+            var set = Art.OutfitTintSprites.WornSet;
+            return set != OutfitSet.None ? InOutfit(plain, set) : Art.OutfitTintSprites.Worn(plain);
         }
 
-        private static Sprite InStar(Sprite plain)
+        private static Sprite InOutfit(Sprite plain, OutfitSet set)
         {
             Sprite s;
-            if (starSprites.TryGetValue(plain, out s)) return s;
+            var made = outfitSprites[(int)set];
+            if (made != null && made.TryGetValue(plain, out s)) return s;
             // 의상 묶음은 처음 입거나 옷장에서 볼 때만 푼다(안 산 사람은 메모리를 쓰지 않는다)
-            if (starSprites.Count == 0) AddAtlas(StarAtlasPath, OutfitStarAtlasTable.Entries);
-            if (!sprites.TryGetValue(NewArtRules.StarPrefix + plain.name, out s)) s = plain;
-            starSprites[plain] = s; // 이름 합치기는 그림마다 한 번만(작업 규칙 1번)
+            if (made == null)
+            {
+                outfitSprites[(int)set] = made = new Dictionary<Sprite, Sprite>();
+                if (set == OutfitSet.StarStage) AddAtlas(StarAtlasPath, OutfitStarAtlasTable.Entries);
+                else if (set == OutfitSet.VelvetNight) AddAtlas(VelvetAtlasPath, OutfitVelvetAtlasTable.Entries);
+            }
+            if (!sprites.TryGetValue(NewArtRules.OutfitPrefix(set) + plain.name, out s)) s = plain;
+            made[plain] = s; // 이름 합치기는 그림마다 한 번만(작업 규칙 1번)
             return s;
         }
 

@@ -99,6 +99,9 @@ namespace BrambleSong.Logic
         /// <summary>라비 부르기를 한 번 눌러 켜고 끌지. 꺼져 있으면(기본) 누르고 있는 동안만 분다. 옛 옵션 파일엔 없는 값이라 기본 false로 읽힌다.</summary>
         public bool CallToggle;
 
+        /// <summary>공연창 노트 길 바탕의 투명도 0~100. 0이면 뒤가 전혀 안 비친다. 뒤가 비쳐 노트가 안 보인다는 사람과 비치는 것이 좋다는 사람이 있어 고르게 한다. 옛 옵션 파일엔 없는 값이라 처음 값으로 읽힌다.</summary>
+        public int RoadClear = SettingsRules.RoadClearDefault;
+
         public SettingsData Clone()
         {
             return (SettingsData)MemberwiseClone();
@@ -117,6 +120,9 @@ namespace BrambleSong.Logic
         public const int VolumeStep = 10;
         /// <summary>노트 치는 소리의 처음 크기. 이 값에서 배율이 1이고, 더 크게도 할 수 있게 100보다 낮게 둔다.</summary>
         public const int NoteHitVolumeDefault = 70;
+
+        /// <summary>노트 길 투명도의 처음 값(%). 밝은 무대에서도 막 나타난 노트가 또렷하고, 뒤 무대는 은은하게 비치는 만큼.</summary>
+        public const int RoadClearDefault = 40;
 
         public const int AudioOffsetMin = -150;
         public const int AudioOffsetMax = 150;
@@ -156,6 +162,7 @@ namespace BrambleSong.Logic
             data.MusicVolume = Clamp(data.MusicVolume, VolumeMin, VolumeMax);
             data.SfxVolume = Clamp(data.SfxVolume, VolumeMin, VolumeMax);
             data.NoteHitVolume = Clamp(data.NoteHitVolume, VolumeMin, VolumeMax);
+            data.RoadClear = Clamp(data.RoadClear, VolumeMin, VolumeMax);
             data.AudioOffsetMs = Clamp(data.AudioOffsetMs, AudioOffsetMin, AudioOffsetMax);
             if (data.KeyBindings == null) data.KeyBindings = string.Empty;
         }

@@ -165,7 +165,7 @@ namespace BrambleSong.UI
             Hud.Fill(r, UiSkin.StageBack);
             PictureCache.DrawCover(r, PictureCache.Get(BandSceneRules.FileOf(BandScene.StarHill, false)), new Color(0.6f, 0.6f, 0.68f, 1));
             road.Build(skin, lanes, u, false);
-            for (int side = 0; side < 2; side++) BandRoadArt.Draw(road.Road, cx, top, u, side == 0, RhythmRoad.TopY, RhythmRoad.DesignHeight, Color.white);
+            road.DrawRoad(cx, top, u, SettingsRules.RoadClearDefault);
 
             float noteW = RhythmRoad.LaneWidth(lanes) * RhythmRoad.NoteFill;
             for (int lane = 0; lane < lanes; lane++)

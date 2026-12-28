@@ -11,8 +11,8 @@ namespace BrambleSong.Tests
     {
         private const float Frame = 1f / 60f;
 
-        // 남녀 × 의상(평상복, 별빛 무대): 새 의상을 더하면 여기에도 더한다
-        private static readonly (bool female, OutfitSet set)[] Looks = { (false, OutfitSet.None), (true, OutfitSet.None), (false, OutfitSet.StarStage), (true, OutfitSet.StarStage) };
+        // 남녀 × 의상(평상복, 별빛 무대, 벨벳 밤무대): 새 의상을 더하면 여기에도 더한다
+        private static readonly (bool female, OutfitSet set)[] Looks = { (false, OutfitSet.None), (true, OutfitSet.None), (false, OutfitSet.StarStage), (true, OutfitSet.StarStage), (false, OutfitSet.VelvetNight), (true, OutfitSet.VelvetNight) };
 
         private static RigAffine[] PoseOf(ShepherdRigMotion m, RigJoints j)
         {
@@ -65,7 +65,7 @@ namespace BrambleSong.Tests
                     float top = float.MinValue, low = float.MaxValue;
                     foreach (var v in y) { top = Math.Max(top, v); low = Math.Min(low, v); }
                     // 움직이지 않은 뼈로는 원본 그림 그대로다(무게 합이 1). 여백까지 약 95칸, 발밑은 0 근처.
-                    Assert.AreEqual(set == OutfitSet.None ? 94f : 92f, top, 3f); // 별빛 무대는 모자가 없어 그만큼 낮다
+                    Assert.AreEqual(set == OutfitSet.None ? 94f : 92f, top, 3f); // 공연 의상은 모자가 없어 그만큼 낮다
                     Assert.AreEqual(-1f, low, 2f);
                 }
         }
@@ -419,7 +419,7 @@ namespace BrambleSong.Tests
                         foreach (var p in j.Hem) Assert.Less(b[(int)RigBone.Skirt].Apply(p).Y, rest + 2f, "방향 " + view + ": 옷자락이 땅 밑으로 내려간다");
                     }
                 }
-            Assert.AreEqual(6, longClothes, "긴 의상(남·여 × 세 방향)에 옷자락 자리가 빠졌다");
+            Assert.AreEqual((OutfitSetRules.Count - 1) * 2 * ShepherdRigView.Count, longClothes, "긴 의상(의상마다 남·여 × 세 방향)에 옷자락 자리가 빠졌다");
         }
 
         [Test]

@@ -26,7 +26,10 @@ namespace BrambleSong
         /// <summary>난간 그림이 화면 아래 끝까지 이어지는 진행 범위(-0.02 ~ 1.15).</summary>
         private const float RailStart = 0.02f, RailSpan = 1.17f;
 
+        /// <summary>칸 줄·난간·모서리 장식. 바탕은 투명도를 바꿀 수 있게 따로 그린다(DrawRoad).</summary>
         public Piece Road { get; private set; }
+        /// <summary>길 바탕: 먼 쪽이 옅은 것과 전체가 진한 것(흰 그림에 바탕색을 칠해 그린다). 투명도를 바꿀 때 큰 그림을 다시 굽지 않으려고 둘로 나눴다.</summary>
+        private Piece floor, solid;
         /// <summary>오른쪽 반의 칸마다(가운데에서 바깥 차례).</summary>
         public Piece[] Ribbons { get; private set; }
         public Piece[] PressGlows { get; private set; }
@@ -53,6 +56,8 @@ namespace BrambleSong
             builtScale = scale;
             builtCorners = corners;
             Road = BakeRoad(skin, keys, scale, corners);
+            floor = BakeStrip(0, RhythmRoad.HalfWidth(keys) + 1, 2, RhythmRoad.TopY, RoadBottom, RhythmRoad.FloorAlphaAtY);
+            solid = BakeStrip(0, RhythmRoad.HalfWidth(keys) + 1, 2, RhythmRoad.TopY, RoadBottom, false);
             int half = keys / 2;
             Ribbons = new Piece[half];
             PressGlows = new Piece[half];
@@ -69,15 +74,32 @@ namespace BrambleSong
         public void Release()
         {
             Drop(Road);
+            Drop(floor);
+            Drop(solid);
             Drop(Gauge);
             Drop(Shine);
             if (Ribbons != null) foreach (var p in Ribbons) Drop(p);
             if (PressGlows != null) foreach (var p in PressGlows) Drop(p);
-            Road = Gauge = Shine = null;
+            Road = floor = solid = Gauge = Shine = null;
             Ribbons = PressGlows = null;
         }
 
         private static void Drop(Piece p) { if (p != null && p.Texture != null) Object.Destroy(p.Texture); }
+
+        /// <summary>노트 길 전체(바탕 + 줄·난간)를 그린다. clear = 바탕 투명도(0~100, 0이면 뒤가 안 비침). 난간과 노트는 투명해지지 않는다.</summary>
+        public void DrawRoad(float centerX, float top, float u, int clear)
+        {
+            if (Road == null) return;
+            var color = builtSkin.Floor;
+            for (int side = 0; side < 2; side++)
+            {
+                color.a = RhythmRoad.FloorLayer(clear);
+                Draw(floor, centerX, top, u, side == 0, RhythmRoad.TopY, RoadBottom, color);
+                color.a = RhythmRoad.SolidLayer(clear);
+                Draw(solid, centerX, top, u, side == 0, RhythmRoad.TopY, RoadBottom, color);
+                Draw(Road, centerX, top, u, side == 0, RhythmRoad.TopY, RoadBottom, Color.white);
+            }
+        }
 
         /// <summary>
         /// 조각을 그린다. centerX·top은 화면 픽셀(길 가운데, 화면 위 끝), u는 설계 1픽셀의 화면 크기. fromY~toY만 잘라 그린다(설계 픽셀).
@@ -103,6 +125,12 @@ namespace BrambleSong
         /// <summary>칸을 따라 원근으로 좁아지는 흰 띠. glow면 아래가 진하고 위로 사라진다.</summary>
         private static Piece BakeStrip(float offset, float half, float soft, float y0, float y1, bool glow)
         {
+            return BakeStrip(offset, half, soft, y0, y1, y => { float row = glow ? (y - y0) / (y1 - y0) : 1f; return row * row; });
+        }
+
+        /// <summary>rowAlpha = 높이(설계 픽셀)마다의 진하기.</summary>
+        private static Piece BakeStrip(float offset, float half, float soft, float y0, float y1, System.Func<float, float> rowAlpha)
+        {
             float kTop = RhythmRoad.ScaleAtY(y0), kBottom = RhythmRoad.ScaleAtY(y1), pad = soft + 2;
             var p = new Piece { Y0 = y0, Y1 = y1, X0 = Mathf.Max(0, (offset - half) * Mathf.Min(kTop, kBottom) - pad), X1 = (offset + half) * kBottom + pad };
             int w = Mathf.CeilToInt((p.X1 - p.X0) * SoftScale), h = Mathf.CeilToInt((y1 - y0) * SoftScale);
@@ -110,7 +138,7 @@ namespace BrambleSong
             for (int j = 0; j < h; j++)
             {
                 float y = y0 + (j + 0.5f) / h * (y1 - y0), k = RhythmRoad.ScaleAtY(y);
-                float row = glow ? (j + 0.5f) / h : 1f;
+                float row = rowAlpha(y);
                 for (int i = 0; i < w; i++)
                 {
                     float x = p.X0 + (i + 0.5f) / w * (p.X1 - p.X0);
@@ -118,7 +146,7 @@ namespace BrambleSong
                     float a = outside <= 0 ? 1f : 1f - outside / (soft * Mathf.Max(0.4f, k));
                     a = Mathf.Clamp01(a);
                     if (outside > 0) a *= a * 0.7f; // 가장자리 밖은 옅게 번진다
-                    px[(h - 1 - j) * w + i] = new Color32(255, 255, 255, (byte)(255 * a * row * row));
+                    px[(h - 1 - j) * w + i] = new Color32(255, 255, 255, (byte)(255 * a * row));
                 }
             }
             p.Texture = Upload(px, w, h);
@@ -201,7 +229,6 @@ namespace BrambleSong
             {
                 float y = p.Y0 + (j + 0.5f) * step, k = RhythmRoad.ScaleAtY(y);
                 float railL = half * k, railR = outer * k, t = (y - p.Y0) / (p.Y1 - p.Y0);
-                float floorA = t < 0.35f ? Mathf.Lerp(0.3f, 0.82f, t / 0.35f) : Mathf.Lerp(0.82f, 0.95f, (t - 0.35f) / 0.65f);
                 float at = (RhythmRoad.ProgressAtY(y) + RailStart) / RailSpan * skin.Repeat, atNext = (RhythmRoad.ProgressAtY(y + step) + RailStart) / RailSpan * skin.Repeat;
                 int n = Mathf.FloorToInt(at);
                 float rv = at - n;
@@ -213,8 +240,6 @@ namespace BrambleSong
                     var c = Color.clear;
                     if (x < railL + 1)
                     {
-                        c = skin.Floor;
-                        c.a = floorA;
                         for (int q = 0; q < inner; q++)
                         {
                             float d = Mathf.Abs(x - lines[q] * k) - 0.75f;

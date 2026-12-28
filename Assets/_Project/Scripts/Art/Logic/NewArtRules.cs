@@ -180,6 +180,10 @@ namespace BrambleSong.Logic
         public const string FemaleBase = "player_f.";
         /// <summary>"별빛 무대" 의상을 입은 목동 낱장 이름 앞부분(뒤에 평상복 낱장 이름).</summary>
         public const string StarPrefix = "star.";
+        /// <summary>"벨벳 밤무대" 의상을 입은 목동 낱장 이름 앞부분.</summary>
+        public const string VelvetPrefix = "velvet.";
+        /// <summary>의상 낱장 이름 앞부분. 낱장이 없는 평상복은 null.</summary>
+        public static string OutfitPrefix(OutfitSet set) { return set == OutfitSet.StarStage ? StarPrefix : set == OutfitSet.VelvetNight ? VelvetPrefix : null; }
         /// <summary>새 목동 그림에는 아직 연주·줍기·응원 동작이 없다. 옛 픽셀 그림이 섞여 보이지 않게 옆모습 대기 그림으로 대신한다.</summary>
         public const string ActPart = "act.";
         // 미리 합쳐 둔 대신 그림 키(부를 때 문자열을 합치면 새 메모리가 생긴다, 작업 규칙 1번).
@@ -205,7 +209,7 @@ namespace BrambleSong.Logic
             if (key.StartsWith(OutingAtlasTable.Prefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 나들이 도구
             if (key.StartsWith(NeighborPrefix, System.StringComparison.Ordinal)) return NeighborsEnabled && has(key) ? key : null;
             if (!ShepherdEnabled) return null;
-            if (key.StartsWith(StarPrefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 왼쪽 보기 빛(GroundBlend가 묻는다)
+            if (key.StartsWith(StarPrefix, System.StringComparison.Ordinal) || key.StartsWith(VelvetPrefix, System.StringComparison.Ordinal)) return has(key) ? key : null; // 왼쪽 보기 빛(GroundBlend가 묻는다)
             string b = key.StartsWith(MaleBase, System.StringComparison.Ordinal) ? MaleBase
                 : key.StartsWith(FemaleBase, System.StringComparison.Ordinal) ? FemaleBase : null;
             if (b == null) return null;

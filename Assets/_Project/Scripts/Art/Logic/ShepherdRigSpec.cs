@@ -147,8 +147,8 @@ namespace BrambleSong.Logic
                 {
                     if (p.View != v) continue;
                     // 앞·뒷모습: 원본 팔은 팔꿈치까지만 쓰고, 그 아래는 악기를 잡는 팔뚝 그림으로 바꾼다
-                    if (p.Name == "al") { own.Add(Above(p, j.Elbow1.Y + keep)); if (v == Back) own.Add(fore1); continue; }
-                    if (p.Name == "ar") { own.Add(Above(p, j.Elbow2.Y + keep)); if (v == Back) own.Add(fore2); continue; }
+                    if (p.Name == "al") { AddArm(own, v, Above(p, j.Elbow1.Y + keep), fore1); continue; }
+                    if (p.Name == "ar") { AddArm(own, v, Above(p, j.Elbow2.Y + keep), fore2); continue; }
                     // 피리는 입에 물어 얼굴 앞, 나머지는 턱 아래라 얼굴 뒤
                     if (any && v != Back && p.Name == (held == HeldInstrument.Flute ? "arm" : "head")) { own.Add(thing); AddFarHand(held, v, j, parts, own); }
                     own.Add(p);
@@ -166,18 +166,21 @@ namespace BrambleSong.Logic
         public static ShepherdRigTable.Part[] PartsOf(bool female, OutfitSet set)
         {
             if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemale : ShepherdRigTable.StarMale;
+            if (set == OutfitSet.VelvetNight) return female ? ShepherdRigTable.VelvetFemale : ShepherdRigTable.VelvetMale;
             return female ? ShepherdRigTable.Female : ShepherdRigTable.Male;
         }
 
         public static ShepherdRigTable.Part[] HeldOf(bool female, OutfitSet set)
         {
             if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemaleHeld : ShepherdRigTable.StarMaleHeld;
+            if (set == OutfitSet.VelvetNight) return female ? ShepherdRigTable.VelvetFemaleHeld : ShepherdRigTable.VelvetMaleHeld;
             return female ? ShepherdRigTable.FemaleHeld : ShepherdRigTable.MaleHeld;
         }
 
         public static int HeightOf(bool female, OutfitSet set)
         {
             if (set == OutfitSet.StarStage) return female ? ShepherdRigTable.StarFemaleHeight : ShepherdRigTable.StarMaleHeight;
+            if (set == OutfitSet.VelvetNight) return female ? ShepherdRigTable.VelvetFemaleHeight : ShepherdRigTable.VelvetMaleHeight;
             return female ? ShepherdRigTable.FemaleHeight : ShepherdRigTable.MaleHeight;
         }
 
@@ -185,6 +188,16 @@ namespace BrambleSong.Logic
         private const float ElbowKeep = 4f;
         /// <summary>주울 때 뒷모습은 팔뚝이 안쪽으로 많이 꺾여 4칸만 남기면 팔꿈치에 틈이 보인다. 팔뚝을 위에 그리니 더 남겨도 가려진다.</summary>
         private const float PickElbowKeep = 18f;
+
+        // 뒷모습에서는 앞으로 접은 팔이 몸에 가린다. 팔을 몸 위에 그리는 의상(벨벳 밤무대 여자)도 이때는 몸 아래로 넣는다: 안 그러면 손이 등에 붙어 보인다
+        private static void AddArm(List<ShepherdRigTable.Part> own, int view, ShepherdRigTable.Part upper, ShepherdRigTable.Part fore)
+        {
+            if (view != Back) { own.Add(upper); return; }
+            int at = own.FindIndex(p => p.Name == "body");
+            if (at < 0) at = own.Count;
+            own.Insert(at, fore);
+            own.Insert(at, upper);
+        }
 
         // 옆모습에서 위에서 치는 악기(북·건반)는 반대쪽 손이 악기 위로 올라온다
         private static void AddFarHand(HeldInstrument held, int view, RigJoints j, ShepherdRigTable.Part[] parts, List<ShepherdRigTable.Part> to)
@@ -315,6 +328,7 @@ namespace BrambleSong.Logic
         public static RigJoints JointsOf(bool female, int view, OutfitSet set = OutfitSet.None)
         {
             if (set == OutfitSet.StarStage) return ShepherdRigStarSpec.JointsOf(female, view);
+            if (set == OutfitSet.VelvetNight) return ShepherdRigVelvetSpec.JointsOf(female, view);
             if (female)
                 switch (view)
                 {

@@ -40,6 +40,36 @@ namespace BrambleSong.Logic
 
         public static float ProgressAtY(float y) { return 1f - (1f / ScaleAtY(y) - 1f) / Depth; }
 
+        /// <summary>
+        /// 노트 길 바탕의 진하기(투명도 RoadClearBase일 때). 먼 쪽은 무대가 비치고 가까운 쪽은 진하다.
+        /// </summary>
+        public static float FloorAlphaAtY(float y)
+        {
+            float t = (y - TopY) / (DesignHeight - TopY);
+            return t < 0.35f ? 0.3f + 0.52f * t / 0.35f : 0.82f + 0.13f * (t - 0.35f) / 0.65f;
+        }
+
+        /// <summary>바탕 그림이 구운 그대로 나오는 투명도(%). 이보다 낮으면 어둡게 한 겹 더 깔고, 높으면 바탕을 옅게 한다.</summary>
+        public const int RoadClearBase = 60;
+
+        /// <summary>투명도 clear(0~100)에서 바탕 그림을 그리는 진하기(0~1).</summary>
+        public static float FloorLayer(int clear)
+        {
+            return clear <= RoadClearBase ? 1f : Math.Max(0f, (100f - clear) / (100 - RoadClearBase));
+        }
+
+        /// <summary>투명도 clear(0~100)에서 바탕 위에 한 겹 더 까는 어두운 판의 진하기(0~1). 0%면 1이라 뒤가 전혀 안 비친다.</summary>
+        public static float SolidLayer(int clear)
+        {
+            return clear >= RoadClearBase ? 0f : Math.Min(1f, 1f - clear / (float)RoadClearBase);
+        }
+
+        /// <summary>두 겹을 합친 바탕의 진하기(1 = 뒤가 안 비침).</summary>
+        public static float FloorCover(float y, int clear)
+        {
+            return 1f - (1f - FloorAlphaAtY(y) * FloorLayer(clear)) * (1f - SolidLayer(clear));
+        }
+
         /// <summary>노트 진행. 남은 시간이 다가오는 시간과 같으면 0, 판정 순간이면 1.</summary>
         public static float Progress(double noteTime, double now, double approachSeconds)
         {
