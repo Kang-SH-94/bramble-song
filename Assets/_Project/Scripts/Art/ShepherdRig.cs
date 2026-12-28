@@ -95,7 +95,9 @@ namespace BrambleSong.Art
         internal static Texture2D LoadArt(bool female, out int outfit)
         {
             outfit = OutfitTintSprites.WornCombo;
-            if (OutfitTintSprites.WornSet == OutfitSet.StarStage) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_star_f" : "NewArt/shepherd_rig_star_m");
+            var set = OutfitTintSprites.WornSet;
+            if (set == OutfitSet.StarStage) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_star_f" : "NewArt/shepherd_rig_star_m");
+            if (set == OutfitSet.VelvetNight) return NewArtSprites.LoadRigTexture(female ? "NewArt/shepherd_rig_velvet_f" : "NewArt/shepherd_rig_velvet_m");
             return OutfitTintSprites.LoadRig(female ? "NewArt/shepherd_rig_f" : "NewArt/shepherd_rig_m", female, outfit);
         }
 

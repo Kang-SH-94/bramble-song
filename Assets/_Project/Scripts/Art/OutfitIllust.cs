@@ -11,8 +11,8 @@ namespace BrambleSong.Art
     public static class OutfitIllust
     {
         // OutfitSet 번호 순서. 의상을 더하면 그림과 함께 끝에 적는다(OutfitSetTests가 빠진 그림을 잡는다).
-        private static readonly string[] male = { "NewArt/illust_m", "NewArt/illust_star_m" };
-        private static readonly string[] female = { "NewArt/illust_f", "NewArt/illust_star_f" };
+        private static readonly string[] male = { "NewArt/illust_m", "NewArt/illust_star_m", "NewArt/illust_velvet_m" };
+        private static readonly string[] female = { "NewArt/illust_f", "NewArt/illust_star_f", "NewArt/illust_velvet_f" };
 
         [NoAutoStaticsCleanup] // 빠른 Play(도메인 다시 읽기 끔): 이 클래스의 ResetStatics가 Play마다 직접 되돌린다
         private static readonly Texture2D[] loaded = new Texture2D[OutfitSetRules.Count];
