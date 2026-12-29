@@ -23,6 +23,7 @@ namespace BrambleSong.Logic
             "elk", "skymanta", "ursa", "galaxyturtle",                                                              // 045~048
             "songbird",                                                                                             // 049
             "dandelion", "catkin", "mushtrio", "echoling", "geode", "konpeito",                                     // 050~055 동물이 아닌 라비(12-28)
+            "crackle",                                                                                              // 056 라디오 라비(12-29)
             // 새 라비는 여기(맨 끝)에만 더한다.
         };
 

@@ -24,6 +24,8 @@ namespace BrambleSong.Logic.Sound
             "bison",
             // 동물이 아닌 라비 6종(12-28): 끝에만 더한다
             "dandelion", "catkin", "mushtrio", "echoling", "geode", "konpeito",
+            // 라디오 라비(12-29)
+            "crackle",
         };
 
         public static IEnumerable<SoundEntry> Entries()
@@ -303,6 +305,14 @@ namespace BrambleSong.Logic.Sound
                     Fx.Note(b, 0.13, Voice.MusicBox, 83, 0.2, 0.36f, seed + 1);
                     Fx.Note(b, 0.24, Voice.MusicBox, 81, 0.2, 0.32f, seed + 2);
                     Fx.Note(b, 0.33, Voice.MusicBox, 79, 0.3, 0.32f, seed + 3);
+                    return 0.35f;
+                case "crackle":
+                    // 라디오 맞추는 소리: 지직거리는 잡음 사이로 주파수가 미끄러지다가 작은 신호 음악 두 음이 잡힌다.
+                    Fx.Noise(b, 0, 0.12, 1700, 1300, 0.8, 0.2f, 0.01, seed);
+                    Fx.Noise(b, 0.16, 0.16, 1300, 1900, 0.8, 0.16f, 0.01, seed + 1);
+                    Fx.Tone(b, 0.06, 0.26, 420, 780, 0.2f, 5, 0.03);
+                    Fx.Note(b, 0.36, Voice.MusicBox, 77, 0.25, 0.36f, seed + 2);
+                    Fx.Note(b, 0.5, Voice.MusicBox, 81, 0.4, 0.36f, seed + 3);
                     return 0.35f;
                 default: Squeaks(b, 1500, 2, 0.08, 0.1); return 0.2f;
             }

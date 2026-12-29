@@ -23,10 +23,11 @@ namespace BrambleSong.Tests
             // + 흔적 우두머리 4종(12-18): 풀·물·이끼·흙 하나씩(사는 서식지 속성)
             // + 별빛 숲 13종(12-20): 별 10, 손님 이끼(꿈나무늘보)·흙(운석코뿔소)·전기(망원경카멜레온) 하나씩
             // + 동물이 아닌 라비 6종(12-28): 바람 2(홀씨뭉치·메아리꼬마), 물·이끼·흙·별 하나씩
+            // + 지지직(12-29): 늪에 사는 라디오라 전기
             var expect = new Dictionary<LabiElement, int>
             {
                 { LabiElement.Leaf, 8 }, { LabiElement.Water, 6 }, { LabiElement.Moss, 9 }, { LabiElement.Earth, 11 },
-                { LabiElement.Wind, 5 }, { LabiElement.Star, 14 }, { LabiElement.Electric, 2 }, { LabiElement.Sea, 0 },
+                { LabiElement.Wind, 5 }, { LabiElement.Star, 14 }, { LabiElement.Electric, 3 }, { LabiElement.Sea, 0 },
             };
             var count = new Dictionary<LabiElement, int>();
             foreach (var s in MonsterCatalog.All.Values)

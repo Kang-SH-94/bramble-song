@@ -2633,3 +2633,8 @@ calm.g.part.cap	갓	Caps	かさ	菌盖
 calm.g.part.petal	꽃귀	Petals	花の耳	花耳
 calm.g.part.crystal	수정	Crystal	すいしょう	水晶
 calm.g.part.candy	사탕 혹	Bumps	つの	糖角
+monster.crackle.name	지지직	Crackle	ジジジラジ	滋滋机
+monster.crackle.desc	늪에 버려진 낡은 라디오에 자장가 조각이 스며들어 깨어난 라비예요.\n저녁이 되면 먼 곳의 노래를 찾아 안테나를 이리저리 돌려요.\n마음에 드는 노래가 잡히면 지지직 소리를 멈추고 가만히 들려줘요.	A Labi that woke up when a piece of lullaby seeped into an old radio left in the swamp.\nIn the evening it turns its antenna here and there, looking for faraway songs.\nWhen it finds one it likes, the crackling stops and it plays the song for you.	沼に捨てられた古いラジオに子守歌のかけらがしみこんで目を覚ましたラビです。\n夕方になると、遠くの歌を探してアンテナをあちこちに回します。\n気に入った歌が見つかると、ジジジという音を止めてそっと聞かせてくれます。	摇篮曲的碎片渗进被丢在沼泽里的旧收音机，于是醒来的拉比。\n一到傍晚，它就把天线转来转去，寻找远方的歌。\n找到喜欢的歌时，滋滋声就会停下，静静地放给你听。
+monster.crackle.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.crackle	한밤의 신청곡	Midnight Request	真夜中のリクエスト	午夜点歌
+calm.g.part.antenna	안테나	Antenna	アンテナ	天线

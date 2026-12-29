@@ -114,6 +114,7 @@ namespace BrambleSong.Logic
                 t["echoling"] = P(CraftMaterial.SongCrystal, 1, CraftMaterial.Down, 1);
                 t["geode"] = P(CraftMaterial.Scale, 1, CraftMaterial.Stone, 1);
                 t["konpeito"] = P(CraftMaterial.Stone, 2);
+                t["crackle"] = P(CraftMaterial.Scale, 1, CraftMaterial.Wood, 1);
                 table = t;
                 return table;
             }

@@ -134,6 +134,7 @@ namespace BrambleSong.Logic
             // 동물이 아닌 라비(12-28): 메아리꼬마는 메아리, 화음버섯은 셋이 함께 긴 화음
             { "dandelion", P(BandPart.Melody, 1) }, { "catkin", P(BandPart.Melody, 0) }, { "mushtrio", P(BandPart.Harmony, 0) },
             { "echoling", P(BandPart.Sparkle, 1) }, { "geode", P(BandPart.Sparkle, 0) }, { "konpeito", P(BandPart.Sparkle, 2) },
+            { "crackle", P(BandPart.Rhythm, 1) }, // 지지직거리는 소리가 셰이커 같다
         };
 
         private static int P(BandPart part, int style)

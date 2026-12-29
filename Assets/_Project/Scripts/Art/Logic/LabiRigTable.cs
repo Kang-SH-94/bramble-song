@@ -15,7 +15,7 @@ namespace BrambleSong.Logic
 
     public static class LabiRigTable
     {
-        public const int AtlasWidth = 1024, AtlasHeight = 1664;
+        public const int AtlasWidth = 1024, AtlasHeight = 1744;
         /// <summary>그림판은 게임 그림판(1칸 64)보다 이만큼 촘촘하다.</summary>
         public const int Dense = 2;
 
@@ -29,7 +29,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 101, Y = 74, W = 704, H = 685, Foot = new RigPoint(530, 735), Tall = 650,
-                        AtlasX = 566, AtlasY = 1362, LeftX = 671, LeftY = 1362, AtlasW = 102, AtlasH = 99,
+                        AtlasX = 91, AtlasY = 1488, LeftX = 196, LeftY = 1488, AtlasW = 102, AtlasH = 99,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 650, 378, 120, 130, 650, 270),
@@ -41,7 +41,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 450, Y = 310, W = 317, H = 407, Foot = new RigPoint(608, 708), Tall = 388,
-                        AtlasX = 776, AtlasY = 1362, LeftX = 856, LeftY = 1362, AtlasW = 77, AtlasH = 99,
+                        AtlasX = 301, AtlasY = 1488, LeftX = 381, LeftY = 1488, AtlasW = 77, AtlasH = 99,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 608, 506.5f, 85, 90, 608, 430),
@@ -52,7 +52,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 840, Y = 316, W = 377, H = 470, Foot = new RigPoint(995, 712), Tall = 387,
-                        AtlasX = 692, AtlasY = 1017, LeftX = 786, LeftY = 1017, AtlasW = 91, AtlasH = 114,
+                        AtlasX = 236, AtlasY = 1149, LeftX = 330, LeftY = 1149, AtlasW = 91, AtlasH = 114,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 990, 522, 80, 90, 990, 450),
@@ -81,10 +81,10 @@ namespace BrambleSong.Logic
                         },
                         Legs = new[]
                         {
-                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(228, 300), Knee = new RigPoint(203, 352), Ankle = new RigPoint(232, 392), X = 189.88f, Y = 291.94f, W = 81.24f, H = 120.99f, AtlasX = 610, AtlasY = 1568, LeftX = 642, LeftY = 1568, AtlasW = 29, AtlasH = 43 },
-                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(330, 296), Knee = new RigPoint(331, 356), Ankle = new RigPoint(336, 398), X = 301.93f, Y = 289.12f, W = 64.43f, H = 126.62f, AtlasX = 558, AtlasY = 1568, LeftX = 584, LeftY = 1568, AtlasW = 23, AtlasH = 45 },
-                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(178, 284), Knee = new RigPoint(150, 350), Ankle = new RigPoint(170, 398), X = 133.85f, Y = 272.24f, W = 78.44f, H = 143.50f, AtlasX = 414, AtlasY = 1568, LeftX = 445, LeftY = 1568, AtlasW = 28, AtlasH = 51 },
-                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(294, 284), Knee = new RigPoint(296, 352), Ankle = new RigPoint(302, 404), X = 257.11f, Y = 272.24f, W = 70.03f, H = 154.76f, AtlasX = 358, AtlasY = 1568, LeftX = 386, LeftY = 1568, AtlasW = 25, AtlasH = 55 },
+                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(228, 300), Knee = new RigPoint(203, 352), Ankle = new RigPoint(232, 392), X = 189.88f, Y = 291.94f, W = 81.24f, H = 120.99f, AtlasX = 93, AtlasY = 1693, LeftX = 125, LeftY = 1693, AtlasW = 29, AtlasH = 43 },
+                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(330, 296), Knee = new RigPoint(331, 356), Ankle = new RigPoint(336, 398), X = 301.93f, Y = 289.12f, W = 64.43f, H = 126.62f, AtlasX = 41, AtlasY = 1693, LeftX = 67, LeftY = 1693, AtlasW = 23, AtlasH = 45 },
+                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(178, 284), Knee = new RigPoint(150, 350), Ankle = new RigPoint(170, 398), X = 133.85f, Y = 272.24f, W = 78.44f, H = 143.50f, AtlasX = 912, AtlasY = 1592, LeftX = 943, LeftY = 1592, AtlasW = 28, AtlasH = 51 },
+                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(294, 284), Knee = new RigPoint(296, 352), Ankle = new RigPoint(302, 404), X = 257.11f, Y = 272.24f, W = 70.03f, H = 154.76f, AtlasX = 856, AtlasY = 1592, LeftX = 884, LeftY = 1592, AtlasW = 25, AtlasH = 55 },
                         },
                     },
                     new LabiShape
@@ -128,7 +128,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 148, Y = 82, W = 727, H = 664, Foot = new RigPoint(580, 728), Tall = 633,
-                        AtlasX = 230, AtlasY = 643, LeftX = 371, LeftY = 643, AtlasW = 138, AtlasH = 126,
+                        AtlasX = 783, AtlasY = 643, LeftX = 0, LeftY = 777, AtlasW = 138, AtlasH = 126,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 650, 445, 150, 110, 650, 310),
@@ -140,7 +140,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 435, Y = 358, W = 317, H = 361, Foot = new RigPoint(642, 708), Tall = 340,
-                        AtlasX = 0, AtlasY = 643, LeftX = 115, LeftY = 643, AtlasW = 112, AtlasH = 127,
+                        AtlasX = 553, AtlasY = 643, LeftX = 668, LeftY = 643, AtlasW = 112, AtlasH = 127,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 642, 537.5f, 75, 60, 642, 470),
@@ -152,7 +152,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 850, Y = 362, W = 369, H = 356, Foot = new RigPoint(990, 702), Tall = 334,
-                        AtlasX = 698, AtlasY = 499, LeftX = 832, LeftY = 499, AtlasW = 131, AtlasH = 128,
+                        AtlasX = 285, AtlasY = 643, LeftX = 419, LeftY = 643, AtlasW = 131, AtlasH = 128,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 965, 532, 80, 50, 965, 460),
@@ -171,7 +171,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 171, Y = 89, W = 679, H = 663, Foot = new RigPoint(560, 732), Tall = 632,
-                        AtlasX = 890, AtlasY = 1137, LeftX = 0, LeftY = 1252, AtlasW = 110, AtlasH = 107,
+                        AtlasX = 410, AtlasY = 1268, LeftX = 523, LeftY = 1268, AtlasW = 110, AtlasH = 107,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 700, 476, 140, 160, 700, 350),
@@ -182,7 +182,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 443, Y = 328, W = 345, H = 390, Foot = new RigPoint(618, 708), Tall = 370,
-                        AtlasX = 480, AtlasY = 1137, LeftX = 578, LeftY = 1137, AtlasW = 95, AtlasH = 108,
+                        AtlasX = 0, AtlasY = 1268, LeftX = 98, LeftY = 1268, AtlasW = 95, AtlasH = 108,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 618, 581, 90, 90, 618, 500),
@@ -195,7 +195,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 834, Y = 334, W = 371, H = 387, Foot = new RigPoint(1020, 710), Tall = 365,
-                        AtlasX = 676, AtlasY = 1137, LeftX = 783, LeftY = 1137, AtlasW = 104, AtlasH = 108,
+                        AtlasX = 196, AtlasY = 1268, LeftX = 303, LeftY = 1268, AtlasW = 104, AtlasH = 108,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 1020, 541, 90, 100, 1020, 460),
@@ -264,7 +264,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 172, Y = 76, W = 671, H = 674, Foot = new RigPoint(560, 730), Tall = 642,
-                        AtlasX = 0, AtlasY = 1362, LeftX = 103, LeftY = 1362, AtlasW = 100, AtlasH = 101,
+                        AtlasX = 531, AtlasY = 1379, LeftX = 634, LeftY = 1379, AtlasW = 100, AtlasH = 101,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 690, 358, 120, 120, 690, 250),
@@ -275,7 +275,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 436, Y = 314, W = 344, H = 406, Foot = new RigPoint(606, 708), Tall = 386,
-                        AtlasX = 206, AtlasY = 1362, LeftX = 295, LeftY = 1362, AtlasW = 86, AtlasH = 101,
+                        AtlasX = 737, AtlasY = 1379, LeftX = 826, LeftY = 1379, AtlasW = 86, AtlasH = 101,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 606, 497.5f, 75, 75, 606, 430),
@@ -287,7 +287,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 813, Y = 314, W = 346, H = 399, Foot = new RigPoint(985, 700), Tall = 378,
-                        AtlasX = 384, AtlasY = 1362, LeftX = 475, LeftY = 1362, AtlasW = 88, AtlasH = 101,
+                        AtlasX = 915, AtlasY = 1379, LeftX = 0, LeftY = 1488, AtlasW = 88, AtlasH = 101,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 985, 497.5f, 75, 75, 985, 430),
@@ -346,7 +346,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 170, Y = 62, W = 680, H = 686, Foot = new RigPoint(600, 735), Tall = 660,
-                        AtlasX = 456, AtlasY = 1017, LeftX = 574, LeftY = 1017, AtlasW = 115, AtlasH = 116,
+                        AtlasX = 0, AtlasY = 1149, LeftX = 118, LeftY = 1149, AtlasW = 115, AtlasH = 116,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Wing1, 530, 360, 0, 1).Within(50, 540, 340, -0.94f, -0.33f),
@@ -358,7 +358,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 429, Y = 284, W = 370, H = 437, Foot = new RigPoint(621, 710), Tall = 418,
-                        AtlasX = 0, AtlasY = 1017, LeftX = 102, LeftY = 1017, AtlasW = 99, AtlasH = 117,
+                        AtlasX = 556, AtlasY = 1028, LeftX = 658, LeftY = 1028, AtlasW = 99, AtlasH = 117,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Wing1, 565, 480, 0, 1).Within(35, 558, 470, -0.91f, -0.41f),
@@ -371,7 +371,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 809, Y = 308, W = 396, H = 422, Foot = new RigPoint(1000, 720), Tall = 402,
-                        AtlasX = 718, AtlasY = 773, LeftX = 831, LeftY = 773, AtlasW = 110, AtlasH = 118,
+                        AtlasX = 294, AtlasY = 906, LeftX = 407, LeftY = 906, AtlasW = 110, AtlasH = 118,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Wing1, 990, 500, 0, 1).Within(60, 1000, 0, -1, 0, 0, 625, 0, -1),
@@ -391,7 +391,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 168, Y = 77, W = 708, H = 671, Foot = new RigPoint(600, 735), Tall = 645,
-                        AtlasX = 204, AtlasY = 1017, LeftX = 330, LeftY = 1017, AtlasW = 123, AtlasH = 117,
+                        AtlasX = 760, AtlasY = 1028, LeftX = 886, LeftY = 1028, AtlasW = 123, AtlasH = 117,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Low1, 510, 560, 0, 1).Within(30, 490, 0, -1, 0, 400, 440, -0.44f, 0.9f),
@@ -406,7 +406,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 406, Y = 352, W = 391, H = 365, Foot = new RigPoint(606, 700), Tall = 340,
-                        AtlasX = 788, AtlasY = 643, LeftX = 0, LeftY = 773, AtlasW = 127, AtlasH = 120,
+                        AtlasX = 417, AtlasY = 777, LeftX = 547, LeftY = 777, AtlasW = 127, AtlasH = 120,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Low1, 555, 590, 0, 1).Within(25, 556, 0, -1, 0, 0, 540, 0, 1),
@@ -421,7 +421,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 791, Y = 352, W = 411, H = 366, Foot = new RigPoint(996, 700), Tall = 340,
-                        AtlasX = 512, AtlasY = 643, LeftX = 650, LeftY = 643, AtlasW = 135, AtlasH = 121,
+                        AtlasX = 141, AtlasY = 777, LeftX = 279, LeftY = 777, AtlasW = 135, AtlasH = 121,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Low1, 992, 585, 0, 1).Within(40, 998, 0, -1, 0, 0, 525, 0, 1),
@@ -451,10 +451,10 @@ namespace BrambleSong.Logic
                         },
                         Legs = new[]
                         {
-                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(172, 312), Knee = new RigPoint(172, 336), Ankle = new RigPoint(178, 356), X = 131.43f, Y = 299.30f, W = 71.95f, H = 67.27f, AtlasX = 898, AtlasY = 1568, LeftX = 933, LeftY = 1568, AtlasW = 32, AtlasH = 30 },
-                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(288, 300), Knee = new RigPoint(288, 330), Ankle = new RigPoint(296, 358), X = 257.35f, Y = 294.82f, W = 60.71f, H = 78.48f, AtlasX = 838, AtlasY = 1568, LeftX = 868, LeftY = 1568, AtlasW = 27, AtlasH = 35 },
-                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(108, 304), Knee = new RigPoint(102, 336), Ankle = new RigPoint(124, 368), X = 70.72f, Y = 297.06f, W = 85.45f, H = 85.21f, AtlasX = 756, AtlasY = 1568, LeftX = 797, LeftY = 1568, AtlasW = 38, AtlasH = 38 },
-                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(242, 304), Knee = new RigPoint(242, 338), Ankle = new RigPoint(258, 374), X = 205.63f, Y = 297.06f, W = 85.45f, H = 91.94f, AtlasX = 674, AtlasY = 1568, LeftX = 715, LeftY = 1568, AtlasW = 38, AtlasH = 41 },
+                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(172, 312), Knee = new RigPoint(172, 336), Ankle = new RigPoint(178, 356), X = 131.43f, Y = 299.30f, W = 71.95f, H = 67.27f, AtlasX = 381, AtlasY = 1693, LeftX = 416, LeftY = 1693, AtlasW = 32, AtlasH = 30 },
+                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(288, 300), Knee = new RigPoint(288, 330), Ankle = new RigPoint(296, 358), X = 257.35f, Y = 294.82f, W = 60.71f, H = 78.48f, AtlasX = 321, AtlasY = 1693, LeftX = 351, LeftY = 1693, AtlasW = 27, AtlasH = 35 },
+                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(108, 304), Knee = new RigPoint(102, 336), Ankle = new RigPoint(124, 368), X = 70.72f, Y = 297.06f, W = 85.45f, H = 85.21f, AtlasX = 239, AtlasY = 1693, LeftX = 280, LeftY = 1693, AtlasW = 38, AtlasH = 38 },
+                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(242, 304), Knee = new RigPoint(242, 338), Ankle = new RigPoint(258, 374), X = 205.63f, Y = 297.06f, W = 85.45f, H = 91.94f, AtlasX = 157, AtlasY = 1693, LeftX = 198, LeftY = 1693, AtlasW = 38, AtlasH = 41 },
                         },
                     },
                     new LabiShape
@@ -494,7 +494,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 61, Y = 80, W = 541, H = 604, Foot = new RigPoint(440, 665), Tall = 575,
-                        AtlasX = 569, AtlasY = 1252, LeftX = 666, LeftY = 1252, AtlasW = 94, AtlasH = 105,
+                        AtlasX = 77, AtlasY = 1379, LeftX = 174, LeftY = 1379, AtlasW = 94, AtlasH = 105,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 460, 343.5f, 115, 110, 460, 240),
@@ -505,7 +505,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 220, Y = 105, W = 335, H = 565, Foot = new RigPoint(398, 658), Tall = 545,
-                        AtlasX = 895, AtlasY = 1252, LeftX = 959, LeftY = 1252, AtlasW = 61, AtlasH = 104,
+                        AtlasX = 403, AtlasY = 1379, LeftX = 467, LeftY = 1379, AtlasW = 61, AtlasH = 104,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 395, 345, 100, 80, 395, 255),
@@ -517,7 +517,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 200, Y = 80, W = 366, H = 607, Foot = new RigPoint(390, 668), Tall = 580,
-                        AtlasX = 763, AtlasY = 1252, LeftX = 829, LeftY = 1252, AtlasW = 63, AtlasH = 105,
+                        AtlasX = 271, AtlasY = 1379, LeftX = 337, LeftY = 1379, AtlasW = 63, AtlasH = 105,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 378, 325, 100, 90, 378, 235),
@@ -545,10 +545,10 @@ namespace BrambleSong.Logic
                         },
                         Legs = new[]
                         {
-                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(185, 392), Knee = new RigPoint(165, 452), Ankle = new RigPoint(168, 508), X = 133.88f, Y = 380.42f, W = 91.28f, H = 159.82f, AtlasX = 200, AtlasY = 1568, LeftX = 279, LeftY = 1568, AtlasW = 33, AtlasH = 58 },
-                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(252, 392), Knee = new RigPoint(246, 452), Ankle = new RigPoint(286, 506), X = 205.80f, Y = 369.40f, W = 110.65f, H = 159.82f, AtlasX = 236, AtlasY = 1568, LeftX = 315, LeftY = 1568, AtlasW = 40, AtlasH = 58 },
-                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(482, 430), Knee = new RigPoint(486, 472), Ankle = new RigPoint(496, 515), X = 468.58f, Y = 468.60f, W = 47.02f, H = 68.89f, AtlasX = 968, AtlasY = 1568, LeftX = 988, LeftY = 1568, AtlasW = 17, AtlasH = 25 },
-                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(456, 420), Knee = new RigPoint(462, 472), Ankle = new RigPoint(476, 516), X = 407.73f, Y = 407.98f, W = 105.11f, H = 135.02f, AtlasX = 476, AtlasY = 1568, LeftX = 517, LeftY = 1568, AtlasW = 38, AtlasH = 49 },
+                            new LabiLeg { Bone = LabiBone.LegC, Near = true, Hip = new RigPoint(185, 392), Knee = new RigPoint(165, 452), Ankle = new RigPoint(168, 508), X = 133.88f, Y = 380.42f, W = 91.28f, H = 159.82f, AtlasX = 698, AtlasY = 1592, LeftX = 777, LeftY = 1592, AtlasW = 33, AtlasH = 58 },
+                            new LabiLeg { Bone = LabiBone.LegD, Near = false, Hip = new RigPoint(252, 392), Knee = new RigPoint(246, 452), Ankle = new RigPoint(286, 506), X = 205.80f, Y = 369.40f, W = 110.65f, H = 159.82f, AtlasX = 734, AtlasY = 1592, LeftX = 813, LeftY = 1592, AtlasW = 40, AtlasH = 58 },
+                            new LabiLeg { Bone = LabiBone.LegB, Near = false, Hip = new RigPoint(482, 430), Knee = new RigPoint(486, 472), Ankle = new RigPoint(496, 515), X = 468.58f, Y = 468.60f, W = 47.02f, H = 68.89f, AtlasX = 451, AtlasY = 1693, LeftX = 471, LeftY = 1693, AtlasW = 17, AtlasH = 25 },
+                            new LabiLeg { Bone = LabiBone.LegA, Near = true, Hip = new RigPoint(456, 420), Knee = new RigPoint(462, 472), Ankle = new RigPoint(476, 516), X = 407.73f, Y = 407.98f, W = 105.11f, H = 135.02f, AtlasX = 974, AtlasY = 1592, LeftX = 0, LeftY = 1693, AtlasW = 38, AtlasH = 49 },
                         },
                     },
                     new LabiShape
@@ -586,7 +586,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 142, Y = 48, W = 479, H = 480, Foot = new RigPoint(383, 522), Tall = 465,
-                        AtlasX = 632, AtlasY = 1466, LeftX = 730, LeftY = 1466, AtlasW = 95, AtlasH = 95,
+                        AtlasX = 106, AtlasY = 1592, LeftX = 204, LeftY = 1592, AtlasW = 95, AtlasH = 95,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 440, 390, 100, 80, 480, 300),
@@ -597,7 +597,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 199, Y = 99, W = 614, H = 593, Foot = new RigPoint(506, 686), Tall = 580,
-                        AtlasX = 0, AtlasY = 1568, LeftX = 100, LeftY = 1568, AtlasW = 97, AtlasH = 94,
+                        AtlasX = 498, AtlasY = 1592, LeftX = 598, LeftY = 1592, AtlasW = 97, AtlasH = 94,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 506, 510, 130, 110, 506, 390),
@@ -608,7 +608,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 142, Y = 48, W = 479, H = 480, Foot = new RigPoint(383, 522), Tall = 465,
-                        AtlasX = 828, AtlasY = 1466, LeftX = 926, LeftY = 1466, AtlasW = 95, AtlasH = 95,
+                        AtlasX = 302, AtlasY = 1592, LeftX = 400, LeftY = 1592, AtlasW = 95, AtlasH = 95,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 383, 350, 110, 110, 383, 240),
@@ -626,7 +626,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 196, Y = 29, W = 352, H = 513, Foot = new RigPoint(385, 534), Tall = 498,
-                        AtlasX = 113, AtlasY = 1252, LeftX = 190, LeftY = 1252, AtlasW = 74, AtlasH = 107,
+                        AtlasX = 636, AtlasY = 1268, LeftX = 713, LeftY = 1268, AtlasW = 74, AtlasH = 107,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 400, 330, 110, 90, 440, 220),
@@ -636,7 +636,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 285, Y = 50, W = 461, H = 662, Foot = new RigPoint(515, 706), Tall = 648,
-                        AtlasX = 415, AtlasY = 1252, LeftX = 492, LeftY = 1252, AtlasW = 74, AtlasH = 106,
+                        AtlasX = 938, AtlasY = 1268, LeftX = 0, LeftY = 1379, AtlasW = 74, AtlasH = 106,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 515, 420, 150, 100, 515, 270),
@@ -648,7 +648,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 213, Y = 31, W = 339, H = 508, Foot = new RigPoint(383, 533), Tall = 495,
-                        AtlasX = 267, AtlasY = 1252, LeftX = 341, LeftY = 1252, AtlasW = 71, AtlasH = 107,
+                        AtlasX = 790, AtlasY = 1268, LeftX = 864, LeftY = 1268, AtlasW = 71, AtlasH = 107,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 383, 310, 120, 90, 383, 190),
@@ -665,7 +665,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 100, Y = 63, W = 561, H = 463, Foot = new RigPoint(381, 520), Tall = 452,
-                        AtlasX = 130, AtlasY = 773, LeftX = 277, LeftY = 773, AtlasW = 144, AtlasH = 119,
+                        AtlasX = 677, AtlasY = 777, LeftX = 824, LeftY = 777, AtlasW = 144, AtlasH = 119,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 384, 330, 110, 50, 384, 160),
@@ -676,7 +676,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 160, Y = 95, W = 718, H = 594, Foot = new RigPoint(518, 684), Tall = 585,
-                        AtlasX = 0, AtlasY = 896, LeftX = 145, LeftY = 896, AtlasW = 142, AtlasH = 118,
+                        AtlasX = 520, AtlasY = 906, LeftX = 665, LeftY = 906, AtlasW = 142, AtlasH = 118,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 512, 440, 150, 60, 512, 230),
@@ -687,7 +687,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 107, Y = 63, W = 561, H = 463, Foot = new RigPoint(386, 520), Tall = 452,
-                        AtlasX = 424, AtlasY = 773, LeftX = 571, LeftY = 773, AtlasW = 144, AtlasH = 119,
+                        AtlasX = 0, AtlasY = 906, LeftX = 147, LeftY = 906, AtlasW = 144, AtlasH = 119,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 383, 330, 110, 50, 383, 160),
@@ -705,7 +705,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 185, Y = 73, W = 393, H = 435, Foot = new RigPoint(385, 500), Tall = 426,
-                        AtlasX = 290, AtlasY = 896, LeftX = 400, LeftY = 896, AtlasW = 107, AtlasH = 118,
+                        AtlasX = 810, AtlasY = 906, LeftX = 0, LeftY = 1028, AtlasW = 107, AtlasH = 118,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 390, 410, 120, 90, 430, 290),
@@ -716,7 +716,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 267, Y = 106, W = 493, H = 548, Foot = new RigPoint(514, 648), Tall = 540,
-                        AtlasX = 510, AtlasY = 896, LeftX = 619, LeftY = 896, AtlasW = 106, AtlasH = 118,
+                        AtlasX = 110, AtlasY = 1028, LeftX = 219, LeftY = 1028, AtlasW = 106, AtlasH = 118,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 514, 570, 140, 110, 514, 440),
@@ -727,7 +727,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 186, Y = 72, W = 399, H = 424, Foot = new RigPoint(386, 490), Tall = 418,
-                        AtlasX = 728, AtlasY = 896, LeftX = 842, LeftY = 896, AtlasW = 111, AtlasH = 118,
+                        AtlasX = 328, AtlasY = 1028, LeftX = 442, LeftY = 1028, AtlasW = 111, AtlasH = 118,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 386, 400, 120, 90, 386, 270),
@@ -745,7 +745,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 178, Y = 61, W = 398, H = 475, Foot = new RigPoint(385, 528), Tall = 460,
-                        AtlasX = 880, AtlasY = 1017, LeftX = 0, LeftY = 1137, AtlasW = 93, AtlasH = 112,
+                        AtlasX = 424, AtlasY = 1149, LeftX = 520, LeftY = 1149, AtlasW = 93, AtlasH = 112,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 385, 330, 130, 60, 400, 210),
@@ -755,7 +755,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 268, Y = 86, W = 504, H = 597, Foot = new RigPoint(520, 676), Tall = 583,
-                        AtlasX = 96, AtlasY = 1137, LeftX = 192, LeftY = 1137, AtlasW = 93, AtlasH = 111,
+                        AtlasX = 616, AtlasY = 1149, LeftX = 712, LeftY = 1149, AtlasW = 93, AtlasH = 111,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 520, 410, 170, 70, 520, 260),
@@ -766,7 +766,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 192, Y = 55, W = 393, H = 470, Foot = new RigPoint(388, 518), Tall = 456,
-                        AtlasX = 288, AtlasY = 1137, LeftX = 384, LeftY = 1137, AtlasW = 93, AtlasH = 111,
+                        AtlasX = 808, AtlasY = 1149, LeftX = 904, LeftY = 1149, AtlasW = 93, AtlasH = 111,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 388, 320, 130, 60, 388, 200),
@@ -784,7 +784,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 154, Y = 56, W = 463, H = 449, Foot = new RigPoint(386, 499), Tall = 437,
-                        AtlasX = 0, AtlasY = 1466, LeftX = 105, LeftY = 1466, AtlasW = 102, AtlasH = 99,
+                        AtlasX = 461, AtlasY = 1488, LeftX = 566, LeftY = 1488, AtlasW = 102, AtlasH = 99,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 430, 380, 95, 60, 457, 285),
@@ -796,7 +796,7 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 217, Y = 85, W = 598, H = 573, Foot = new RigPoint(514, 652), Tall = 560,
-                        AtlasX = 420, AtlasY = 1466, LeftX = 526, LeftY = 1466, AtlasW = 103, AtlasH = 98,
+                        AtlasX = 881, AtlasY = 1488, LeftX = 0, LeftY = 1592, AtlasW = 103, AtlasH = 98,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 514, 500, 130, 90, 514, 375),
@@ -808,13 +808,56 @@ namespace BrambleSong.Logic
                     new LabiShape
                     {
                         X = 154, Y = 56, W = 463, H = 449, Foot = new RigPoint(386, 499), Tall = 437,
-                        AtlasX = 210, AtlasY = 1466, LeftX = 315, LeftY = 1466, AtlasW = 102, AtlasH = 99,
+                        AtlasX = 671, AtlasY = 1488, LeftX = 776, LeftY = 1488, AtlasW = 102, AtlasH = 99,
                         Regions = new[]
                         {
                             LabiRegion.At(LabiBone.Head, 386, 370, 110, 100, 386, 250),
                             LabiRegion.At(LabiBone.Ear1, 386, 150, 50, 20, 386, 100),
                             LabiRegion.At(LabiBone.Foot1, 312, 468, 28, 14, 312, 485),
                             LabiRegion.At(LabiBone.Foot2, 464, 468, 28, 14, 464, 485),
+                        },
+                    },
+                },
+            },
+            new LabiRigEntry
+            {
+                Species = "crackle", GameHeight = 64f, Gait = new LabiGait { Move = LabiMove.Waddle, Rate = 1.9f, Height = 0.03f, Tilt = 8f, Squash = 0.04f, Ear = 11f, Head = 2f },
+                Shapes = new[]
+                {
+                    new LabiShape
+                    {
+                        X = 220, Y = 30, W = 344, H = 503, Foot = new RigPoint(392, 528), Tall = 496,
+                        AtlasX = 101, AtlasY = 643, LeftX = 193, LeftY = 643, AtlasW = 89, AtlasH = 130,
+                        Regions = new[]
+                        {
+                            LabiRegion.At(LabiBone.Head, 420, 470, 130, 90, 440, 230),
+                            LabiRegion.At(LabiBone.Ear1, 506, 126, 11, 8, 508, 113, 535, 48),
+                            LabiRegion.At(LabiBone.Foot1, 271, 503, 9, 5, 262, 516, 282, 516),
+                            LabiRegion.At(LabiBone.Foot2, 387, 500, 9, 5, 376, 512, 398, 512),
+                        },
+                    },
+                    new LabiShape
+                    {
+                        X = 254, Y = 42, W = 518, H = 658, Foot = new RigPoint(512, 692), Tall = 645,
+                        AtlasX = 698, AtlasY = 499, LeftX = 804, LeftY = 499, AtlasW = 103, AtlasH = 131,
+                        Regions = new[]
+                        {
+                            LabiRegion.At(LabiBone.Head, 512, 620, 200, 110, 512, 300),
+                            LabiRegion.At(LabiBone.Ear1, 657, 168, 15, 11, 660, 148, 697, 60),
+                            LabiRegion.At(LabiBone.Foot1, 408, 660, 14, 8, 386, 682, 430, 682),
+                            LabiRegion.At(LabiBone.Foot2, 620, 660, 14, 8, 642, 682, 598, 682),
+                        },
+                    },
+                    new LabiShape
+                    {
+                        X = 201, Y = 37, W = 369, H = 491, Foot = new RigPoint(386, 522), Tall = 480,
+                        AtlasX = 910, AtlasY = 499, LeftX = 0, LeftY = 643, AtlasW = 98, AtlasH = 131,
+                        Regions = new[]
+                        {
+                            LabiRegion.At(LabiBone.Head, 386, 470, 150, 90, 386, 230),
+                            LabiRegion.At(LabiBone.Ear1, 288, 143, 11, 8, 285, 128, 256, 54),
+                            LabiRegion.At(LabiBone.Foot1, 312, 500, 9, 5, 294, 514, 330, 514),
+                            LabiRegion.At(LabiBone.Foot2, 460, 500, 9, 5, 478, 514, 442, 514),
                         },
                     },
                 },

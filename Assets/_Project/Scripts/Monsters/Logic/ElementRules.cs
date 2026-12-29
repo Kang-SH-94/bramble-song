@@ -59,6 +59,7 @@ namespace BrambleSong.Logic
                 Put(t, LabiElement.Moss, "mushtrio");
                 Put(t, LabiElement.Earth, "geode");
                 Put(t, LabiElement.Star, "konpeito");
+                Put(t, LabiElement.Electric, "crackle");
                 table = t;
                 return table;
             }
