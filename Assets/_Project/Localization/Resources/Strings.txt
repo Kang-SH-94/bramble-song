@@ -2602,3 +2602,34 @@ outing.snack.both	{0}, {1} +{2}	{0}, {1} +{2}	{0}、{1} +{2}	{0}，{1} +{2}
 help.name.outing	나들이 채비	Outing kit	おでかけの支度	外出准备
 tutorial.once.outing	목장 부품으로 나들이에 쓸 것을 만들 수 있어요!\n@Party 지도에서 만들어 챙기기\n지도 위쪽의 나들이 채비 칸을 눌러도 열려요. 두 가지까지 챙겨요.\n@- 안 쓰면 그대로 남아요\n다음 나들이에도 가져가요. 도로 빼면 부품이 모두 돌아와요.	You can turn ranch parts into things for outings!\n@Party Make and pack on the map\nYou can also click the Outing kit box at the top. Carry up to two kinds.\n@- Unused ones stay\nThey come along next time too. Take one out and all its parts return.	牧場の部品でおでかけに使うものを作れます！\n@Party 地図で作って用意する\n地図の上のおでかけの支度の欄を押しても開きます。二種類まで持てます。\n@- 使わなければそのまま残ります\n次のおでかけにも持っていきます。外すと部品がすべて戻ります。	可以用牧场零件制作外出用的东西！\n@Party 在地图上制作并带上\n点击地图上方的外出准备栏也能打开。最多带两种。\n@- 不用就一直留着\n下次外出也会带着。取出后零件会全部退还。
 tutorial.once.outing.p2	챙긴 것은 골라서 직접 써요.\n@Interact 그 자리 앞에서 쓰기\n늪 물가에 다리를 놓고, 높은 둥지와 바위를 혼자 살펴요. 라비가 달아난 자리에는 도시락을 놓아요.\n@- 간식은 결과 창에서\n친구인 라비를 또 길들이면 간식 칸을 눌러 나눠 줄 수 있어요.	You choose when to use what you packed.\n@Interact Use it at its spot\nBridge the swamp water, check high nests and boulders alone, or set a lunchbox where a Labi ran off.\n@- Snacks in the result window\nWhen you tame a kind you already know, click the snack box to share.	用意したものは自分で選んで使います。\n@Interact その場所の前で使う\n沼の岸に橋をかけ、高い巣や岩をひとりで調べます。ラビが逃げた場所にはお弁当を置きます。\n@- おやつは結果の画面で\n友だちの種類をまた手なずけたら、おやつの欄を押して分けられます。	带上的东西由你决定何时使用。\n@Interact 在对应的地方使用\n在沼泽岸边架桥，独自查看高处鸟巢和岩石。拉比逃走的地方可以放下便当。\n@- 点心在结果窗口使用\n再次驯服已是朋友的种类时，点击点心格就能分享。
+monster.dandelion.name	홀씨뭉치	Puffseed	ワタゲダマ	绒球籽
+monster.dandelion.desc	민들레 홀씨가 뭉쳐서 태어난 동그란 라비예요.\n바람이 불면 몸이 조금 떠올라서 어디로 갈지 자기도 몰라요.\n신이 나면 머리에서 홀씨가 하나둘 날아올라요.	A round Labi born from a clump of dandelion seeds.\nWhen the wind blows it floats up a little, and even it doesn't know where it will land.\nWhen it's happy, seeds drift up from its head one by one.	タンポポの綿毛が集まって生まれた、まんまるなラビ。\n風が吹くと体が少し浮いて、どこへ行くのか自分にもわかりません。\nうれしくなると、頭から綿毛がひとつ、ふたつと飛んでいきます。	由蒲公英种子聚成的圆滚滚的拉比。\n风一吹身体就会轻轻浮起，连它自己也不知道会飘到哪里。\n高兴时，头上的种子会一颗颗飞起来。
+monster.dandelion.ability	능력 없음	No ability	能力なし	没有能力
+boss.skill.dandelion	홀씨 바람	Seed Breeze	わたげの風	绒籽微风
+monster.catkin.name	버들강아지	Willowpuff	ネコヤナギ	银柳芽
+monster.catkin.desc	샘가 버드나무의 꽃눈에서 깨어난 라비예요.\n갈색 껍질을 모자처럼 쓰고 다녀요.\n부끄러우면 껍질을 푹 눌러써서 솜털만 보여요.	A Labi that woke up inside a willow bud by the spring.\nIt wears the brown husk like a hat.\nWhen it feels shy, it pulls the husk down until only fluff shows.	泉のほとりのヤナギの花芽から目を覚ましたラビ。\n茶色い皮を帽子のようにかぶっています。\nはずかしくなると皮を深くかぶって、綿毛しか見えなくなります。	从泉边柳树的花芽里醒来的拉比。\n它把褐色的芽壳当帽子戴。\n害羞时会把芽壳压得低低的，只露出绒毛。
+monster.catkin.ability	능력 없음	No ability	能力なし	没有能力
+boss.skill.catkin	솜털 퐁퐁	Fluff Pop	わたげポンポン	绒毛蹦蹦
+monster.mushtrio.name	화음버섯	Chordcaps	ワオンダケ	和音菇
+monster.mushtrio.desc	한 뿌리에서 자란 버섯 세 남매예요.\n셋이 서로 다른 높이로 노래해서 늘 화음이 돼요.\n막내가 졸면 나머지 둘이 그 음까지 불러 줘요.	Three mushroom siblings grown from one root.\nEach sings at a different height, so they always make a chord.\nWhen the youngest dozes off, the other two sing its note too.	ひとつの根から育ったキノコの三きょうだい。\nそれぞれ違う高さで歌うので、いつも和音になります。\n末っ子が眠ると、残りの二人がその音も歌ってくれます。	从同一条根上长出的蘑菇三兄妹。\n三个各唱不同的高度，总能合成和音。\n最小的犯困时，另外两个会替它把音也唱出来。
+monster.mushtrio.ability	늪에서 경계가 절반만 올라요	Alert rises only half as fast in the swamp	沼では警戒が半分しか上がりません	在沼泽里警戒只涨一半
+boss.skill.mushtrio	세 목소리 화음	Three-Voice Chord	三つの声の和音	三声和音
+monster.echoling.name	메아리꼬마	Echoling	コダマッコ	回声娃
+monster.echoling.desc	동굴에 남은 노래의 메아리가 모여 생긴 라비예요.\n나팔꽃을 닮은 귀로 소리를 모아요.\n들은 가락을 조금 늦게 따라 부르며 놀아요.	A Labi formed from echoes of songs left in the cave.\nIt gathers sounds with ears like morning glories.\nIt plays by singing back what it hears, just a little late.	洞くつに残った歌のこだまが集まって生まれたラビ。\nアサガオに似た耳で音を集めます。\n聞いたメロディを少し遅れてまねして遊びます。	由留在洞穴里的歌声回音聚成的拉比。\n它用牵牛花一样的耳朵收集声音。\n喜欢把听到的旋律慢一点点地跟着唱。
+monster.echoling.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.echoling	되돌아온 노래	Returning Song	かえってきた歌	归来的歌
+monster.geode.name	수정알	Geodling	スイショウダマ	水晶团
+monster.geode.desc	동그란 돌 속에서 수정이 자라 태어난 라비예요.\n겁이 나면 몸을 돌돌 말아 평범한 돌인 척해요.\n마음을 열면 안쪽 수정이 은은하게 빛나요.	A Labi born when crystals grew inside a round stone.\nWhen scared, it curls up and pretends to be a plain rock.\nWhen it opens its heart, the crystals inside glow softly.	まるい石の中で水晶が育って生まれたラビ。\nこわくなると体を丸めて、ただの石のふりをします。\n心を開くと、中の水晶がほんのり光ります。	圆石头里长出水晶后诞生的拉比。\n害怕时会缩成一团，假装是普通的石头。\n敞开心扉后，里面的水晶会发出柔和的光。
+monster.geode.ability	모든 경계가 천천히 올라요	All alert rises more slowly	すべての警戒がゆっくり上がります	所有警戒都涨得更慢
+boss.skill.geode	돌 속 종소리	Bell in the Stone	石の中の鐘	石中钟声
+monster.konpeito.name	별사탕	Sugarstar	コンペイトウ	星星糖
+monster.konpeito.desc	별빛 숲에 떨어진 별 부스러기가 사탕처럼 굳어 생긴 라비예요.\n데굴데굴 굴러다니는 것을 좋아해요.\n기분이 좋으면 혹이 하나씩 차례로 빛나요.	A Labi made of stardust that fell in the Starlit Woods and set like candy.\nIt loves to roll around.\nWhen it's happy, its bumps light up one after another.	星明かりの森に落ちた星のかけらが、飴のように固まって生まれたラビ。\nころころ転がるのが大好きです。\nごきげんなときは、つのが一つずつ順番に光ります。	落在星光森林的星屑像糖果一样凝成的拉比。\n它最喜欢滚来滚去。\n心情好时，身上的小糖角会一个个亮起来。
+monster.konpeito.ability	숨은 라비의 덤불이 멀리서도 흔들려 보여요	Bushes with hidden Labi rustle from far away	隠れたラビの茂みが遠くからでも揺れて見えます	远处也能看到藏着拉比的草丛在晃动
+boss.skill.konpeito	또르르 별빛	Rolling Starlight	ころころ星明かり	滚滚星光
+calm.g.part.fluff	솜털	Fluff	わたげ	绒毛
+calm.g.part.hands	손	Hands	手	小手
+calm.g.part.cheeks	볼	Cheeks	ほっぺ	脸颊
+calm.g.part.cap	갓	Caps	かさ	菌盖
+calm.g.part.petal	꽃귀	Petals	花の耳	花耳
+calm.g.part.crystal	수정	Crystal	すいしょう	水晶
+calm.g.part.candy	사탕 혹	Bumps	つの	糖角

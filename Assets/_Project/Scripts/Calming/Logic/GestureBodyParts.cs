@@ -54,6 +54,13 @@ namespace BrambleSong.Logic
             { "skymanta",     new[] { null, "fin", "eyes", null, "trail", null, null, null } },
             { "ursa",         new[] { "rump", null, null, null, null, null, null, null } },
             { "galaxyturtle", new[] { null, null, "eyes", null, null, null, "shell", null } },
+            // 동물이 아닌 라비(12-28): 꼬리·귀·등이 없는 한 덩어리 몸이라 솜털·손·볼로 바꾼다
+            { "dandelion", new[] { "fluff", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "catkin",    new[] { "fluff", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "mushtrio",  new[] { "cap", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "echoling",  new[] { "petal", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "geode",     new[] { "crystal", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "konpeito",  new[] { "candy", "hands", "eyes", "face", null, null, "cheeks", null } },
         };
 
         [NoAutoStaticsCleanup] // 종마다 늘 같은 값을 만드는 캐시라 빠른 Play에서 남아도 된다

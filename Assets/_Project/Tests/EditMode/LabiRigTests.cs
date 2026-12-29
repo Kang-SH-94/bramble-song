@@ -192,16 +192,21 @@ namespace BrambleSong.Tests
                     int view = Array.IndexOf(e.Shapes, s);
                     var m = new LabiRigMotion(e.Gait, 1);
                     var bones = new RigAffine[LabiRigView.BoneCount];
-                    float min = 9f, max = 0f;
+                    // 날개 없이 떠다니는 종(메아리꼬마)은 날개 대신 머리의 꽃(Ear1)이 살랑거리는지 본다
+                    bool winged = Array.Exists(s.Regions, r => r.Bone == LabiBone.Wing1);
+                    float min = 9f, max = 0f, left = 9f, right = -9f;
                     for (int i = 0; i < 180; i++)
                     {
                         m.Step(Frame, 0f, view, false);
                         m.Pose(s, bones);
                         float width = Math.Abs(bones[(int)LabiBone.Wing1].A);
                         min = Math.Min(min, width); max = Math.Max(max, width);
+                        float sway = bones[(int)LabiBone.Ear1].B;
+                        left = Math.Min(left, sway); right = Math.Max(right, sway);
                         Assert.Greater(m.Lift, 0.05f, e.Species + " 땅에 떨어졌다");
                     }
-                    Assert.Greater(max - min, 0.25f, e.Species + " 날갯짓이 안 보인다");
+                    if (winged) Assert.Greater(max - min, 0.25f, e.Species + " 날갯짓이 안 보인다");
+                    else Assert.Greater(right - left, 0.03f, e.Species + " 떠 있는 동안 굳어 있다");
                 }
             }
         }

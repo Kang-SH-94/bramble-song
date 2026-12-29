@@ -53,6 +53,12 @@ namespace BrambleSong.Logic
                 Put(t, LabiElement.Electric, "chameleon");
                 Put(t, LabiElement.Moss, "sloth");
                 Put(t, LabiElement.Earth, "rhino");
+                // 동물이 아닌 라비(12-28): 바람에 실려 다니는 홀씨와 메아리는 바람, 물가 버들은 물
+                Put(t, LabiElement.Wind, "dandelion", "echoling");
+                Put(t, LabiElement.Water, "catkin");
+                Put(t, LabiElement.Moss, "mushtrio");
+                Put(t, LabiElement.Earth, "geode");
+                Put(t, LabiElement.Star, "konpeito");
                 table = t;
                 return table;
             }

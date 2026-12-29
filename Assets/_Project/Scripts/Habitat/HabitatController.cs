@@ -630,6 +630,8 @@ namespace BrambleSong
                 case "squirrel":
                 case "sheep":
                 case "rabbit":
+                case "dandelion": // 솜털이 떨어져 남는다
+                case "catkin":
                 case "raccoon": return "clue.fur";
                 default: return "clue.tracks.small";
             }

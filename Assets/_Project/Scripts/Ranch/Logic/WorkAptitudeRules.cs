@@ -56,6 +56,10 @@ namespace BrambleSong.Logic
                 Add(t, "crystalpangolin", WorkKind.Stone, 3, WorkKind.Song, 2); Add(t, "elk", WorkKind.Wood, 3, WorkKind.Carry, 2);
                 Add(t, "skymanta", WorkKind.Carry, 3, WorkKind.Song, 2); Add(t, "ursa", WorkKind.Wood, 3, WorkKind.Farm, 2);
                 Add(t, "galaxyturtle", WorkKind.Song, 3, WorkKind.Stone, 2);
+                // 동물이 아닌 라비(12-28): 솜털은 엮기, 버섯은 밭, 수정은 돌, 메아리와 사탕 방울은 노래
+                Add(t, "dandelion", WorkKind.Weave, 1); Add(t, "catkin", WorkKind.Weave, 1); Add(t, "konpeito", WorkKind.Song, 1);
+                Add(t, "mushtrio", WorkKind.Farm, 2); Add(t, "geode", WorkKind.Stone, 2);
+                Add(t, "echoling", WorkKind.Song, 2, WorkKind.Carry, 1);
                 table = t;
                 return t;
             }
