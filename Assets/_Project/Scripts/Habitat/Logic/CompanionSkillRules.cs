@@ -63,7 +63,7 @@ namespace BrambleSong.Logic
                 { "galaxyturtle", SkillFx.Crystal },
                 // 동물이 아닌 라비(12-28)
                 { "dandelion", SkillFx.Wind }, { "catkin", SkillFx.Water }, { "mushtrio", SkillFx.Leaf }, { "echoling", SkillFx.Song },
-                { "geode", SkillFx.Crystal }, { "konpeito", SkillFx.Light },
+                { "geode", SkillFx.Crystal }, { "konpeito", SkillFx.Light }, { "crackle", SkillFx.Song },
             };
         }
     }

@@ -61,6 +61,7 @@ namespace BrambleSong.Logic
             { "echoling",  new[] { "petal", "hands", "eyes", "face", null, null, "cheeks", null } },
             { "geode",     new[] { "crystal", "hands", "eyes", "face", null, null, "cheeks", null } },
             { "konpeito",  new[] { "candy", "hands", "eyes", "face", null, null, "cheeks", null } },
+            { "crackle",   new[] { "antenna", "hands", "eyes", "face", null, null, "cheeks", null } },
         };
 
         [NoAutoStaticsCleanup] // 종마다 늘 같은 값을 만드는 캐시라 빠른 Play에서 남아도 된다

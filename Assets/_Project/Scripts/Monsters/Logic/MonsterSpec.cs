@@ -171,6 +171,8 @@ namespace BrambleSong.Logic
                 Spec("echoling", new[] { HabitatId.Cave }, null, null, Instrument.Flute, Mood.Curious, 10, 11, 3, 6, 15, CompanionAbility.Clue),
                 Spec("geode", new[] { HabitatId.Cave }, new[] { TimeSlot.Morning, TimeSlot.Day }, null, Instrument.Harp, Mood.Anxious, 8, 16, 2, 1, 8, CompanionAbility.Calm),
                 Spec("konpeito", null, Night, null, Instrument.Harp, Mood.Curious, 7, 9, 2, 5, 5, CompanionAbility.Clue),
+                // 지지직(12-29): 늪에 버려진 라디오에 스며든 라비. 라디오가 잘 잡히는 저녁에 나온다. 늪의 첫 전기 속성 손님.
+                Spec("crackle", new[] { HabitatId.Swamp }, new[] { TimeSlot.Evening }, null, Instrument.Drum, Mood.Curious, 8, 13, 3, 2, 8, CompanionAbility.Clue),
             };
             var map = new Dictionary<string, MonsterSpec>();
             foreach (var s in list) map[s.Id] = s;
@@ -245,6 +247,7 @@ namespace BrambleSong.Logic
             map["echoling"].FavoriteArea = RanchArea.Rocks;
             map["geode"].FavoriteArea = RanchArea.Rocks;
             map["konpeito"].FavoriteArea = RanchArea.Light;
+            map["crackle"].FavoriteArea = RanchArea.Light;
             map["echoling"].IsRare = true;
             foreach (var id in StarGroveSpecies) map[id].GroveOnly = true;
             foreach (var id in new[] { "rhino", "scorpion" }) map[id].IsFierce = true;
@@ -265,7 +268,7 @@ namespace BrambleSong.Logic
             SetGrade(map, 6, "elk", "skymanta", "ursa", "galaxyturtle");
             SetGrade(map, 1, "dandelion", "catkin");
             SetGrade(map, 2, "konpeito");
-            SetGrade(map, 3, "mushtrio", "geode");
+            SetGrade(map, 3, "mushtrio", "geode", "crackle");
             SetGrade(map, 4, "echoling");
             return map;
         }

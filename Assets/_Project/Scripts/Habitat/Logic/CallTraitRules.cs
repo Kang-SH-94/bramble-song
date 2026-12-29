@@ -54,6 +54,7 @@ namespace BrambleSong.Logic
             switch (id)
             {
                 case "owl": case "wolf": case "rabbit": case "cometbird": case "chameleon": case "elk": case "skymanta": case "mooncatfish":
+                case "crackle": // 안테나로 먼 소리까지 듣는다
                     return CallTrait.Sharp;
                 case "mistheron": case "turtle": case "deer": case "sheep": case "kiwi": case "sloth": case "tapir": case "galaxyturtle": case "crystalpangolin":
                 case "geode":

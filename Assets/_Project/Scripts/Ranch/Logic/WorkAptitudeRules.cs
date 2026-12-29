@@ -59,6 +59,7 @@ namespace BrambleSong.Logic
                 // 동물이 아닌 라비(12-28): 솜털은 엮기, 버섯은 밭, 수정은 돌, 메아리와 사탕 방울은 노래
                 Add(t, "dandelion", WorkKind.Weave, 1); Add(t, "catkin", WorkKind.Weave, 1); Add(t, "konpeito", WorkKind.Song, 1);
                 Add(t, "mushtrio", WorkKind.Farm, 2); Add(t, "geode", WorkKind.Stone, 2);
+                Add(t, "crackle", WorkKind.Song, 2); // 늘 노래를 틀어 주는 라디오
                 Add(t, "echoling", WorkKind.Song, 2, WorkKind.Carry, 1);
                 table = t;
                 return t;

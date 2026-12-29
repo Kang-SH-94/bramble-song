@@ -66,10 +66,10 @@ namespace BrambleSong.Logic
             //                                   ★1 ★2 ★3 ★4 ★5 ★6
             new RegionPlanRow(0, "grass",     6, 3, 2, 1, 2, 0), // 숲속 빈터 Lv1 (14)
             new RegionPlanRow(1, "water",     5, 4, 2, 1, 1, 0), // 샘가 Lv3 (13)
-            new RegionPlanRow(2, "moss",      4, 4, 2, 1, 2, 0), // 늪 Lv5 (13)
+            new RegionPlanRow(2, "moss",      4, 4, 3, 1, 2, 0), // 늪 Lv5 (14) ★3 하나는 지지직(12-29, 전기)으로 송신탑 고원에서 옮겨 왔다
             new RegionPlanRow(3, "earth",     3, 3, 3, 3, 1, 0), // 동굴 Lv7 (13) ★4 하나는 메아리꼬마(12-28)로 바람 언덕에서 옮겨 왔다
             new RegionPlanRow(4, "wind",      2, 3, 4, 2, 1, 0), // 바람 언덕 풍차밭 Lv9 (12)
-            new RegionPlanRow(5, "electric",  1, 3, 3, 3, 1, 2), // 눈 덮인 송신탑 고원 Lv11 (13)
+            new RegionPlanRow(5, "electric",  1, 3, 2, 3, 1, 2), // 눈 덮인 송신탑 고원 Lv11 (12)
             new RegionPlanRow(6, "sea",       1, 2, 3, 3, 2, 2), // 노을 해안 등대 Lv13 (13)
             new RegionPlanRow(7, "star",      0, 2, 3, 2, 2, 4), // 별빛 천문대 숲 Lv15 (13)
         };
